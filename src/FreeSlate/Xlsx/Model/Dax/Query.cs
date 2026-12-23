@@ -176,7 +176,7 @@ sealed class Query
             var block = RowBlock.Over(frame, filters, made.Place, rows);
             var keys = Array.ConvertAll(made.Order, o => o.Key.Values(block));
             var descending = Array.ConvertAll(made.Order, o => o.Descending);
-            var order = Sorting.Order(keys, descending, rows.Count, run.Collation);
+            var order = new Sorting(keys, descending, run.Collation).Order(0, rows.Count);
             if (made.From.Length > 0)
             {
                 var from = Array.ConvertAll(made.From, f => f.Evaluate(frame, filters));

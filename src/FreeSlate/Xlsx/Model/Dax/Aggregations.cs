@@ -26,6 +26,42 @@ abstract class Aggregation
         Make(values, groups, results, type, run);
     }
 
+    /// <summary>What gives the result of several groups together from that of each; null where that takes more than the results.</summary>
+    /// <param name="count">How many groups there are.</param>
+    protected virtual Union? Union(ColumnStore column, RowSet rows, ReadOnlySpan<int> groups, int count, DaxType type, Run run) => null;
+
+    /// <summary>The same for a value of each row.</summary>
+    protected virtual Union? Union(ReadOnlySpan<ModelValue> values, ReadOnlySpan<int> groups, int count, DaxType type, Run run) => null;
+
+    /// <summary>The results for the elements of a block from what their rows have in a column.</summary>
+    /// <returns>False where the groups of rows that make up an element can only be looked at all together.</returns>
+    public bool Fill(ColumnStore column, Grouping grouping, ModelValue[] values, DaxType type, Run run)
+    {
+        ModelValue[] results;
+        if (grouping.Unions == null)
+            Make(column, grouping.Rows, grouping.GroupOf, results = new ModelValue[grouping.Count], type, run);
+        else if (Union(column, grouping.Rows, grouping.GroupOf, grouping.Count, type, run) is { } union)
+            results = grouping.Unions.Of(union);
+        else
+            return false;
+        grouping.Spread(results, values);
+        return true;
+    }
+
+    /// <summary>The same for a value of each row.</summary>
+    public bool Fill(ReadOnlySpan<ModelValue> each, Grouping grouping, ModelValue[] values, DaxType type, Run run)
+    {
+        ModelValue[] results;
+        if (grouping.Unions == null)
+            Make(each, grouping.GroupOf, results = new ModelValue[grouping.Count], type, run);
+        else if (Union(each, grouping.GroupOf, grouping.Count, type, run) is { } union)
+            results = grouping.Unions.Of(union);
+        else
+            return false;
+        grouping.Spread(results, values);
+        return true;
+    }
+
     protected static DaxException Unfit(string name, DaxType type) => new(DaxError.Meaning, $"{name} cannot take values of the type {type.Called()}.");
 }
 
@@ -51,8 +87,14 @@ sealed class SumAggregation(bool average) : Aggregation
             Several(values, groups, results);
             return;
         }
-        var (sums, counts) = (new double[results.Length], new long[results.Length]);
-        var wholes = new long[results.Length];
+        var (sums, wholes, counts) = Added(values, groups, results.Length, run);
+        for (var group = 0; group < results.Length; group++)
+            results[group] = Result(type, sums[group], wholes[group], counts[group]);
+    }
+
+    static (double[] Sums, long[] Wholes, long[] Counts) Added(ReadOnlySpan<ModelValue> values, ReadOnlySpan<int> groups, int count, Run run)
+    {
+        var (sums, wholes, counts) = (new double[count], new long[count], new long[count]);
         for (var i = 0; i < values.Length; i++)
         {
             ref readonly var value = ref values[i];
@@ -65,9 +107,32 @@ sealed class SumAggregation(bool average) : Aggregation
             else
                 sums[group] += Conversion.Number(value, run);
         }
-        for (var group = 0; group < results.Length; group++)
-            results[group] = Result(type, sums[group], wholes[group], counts[group]);
+        return (sums, wholes, counts);
     }
+
+    /// <summary>
+    /// How many rows there have to be for their floating-point numbers to be added in another order than the rows have, which can change the last digit:
+    /// so many Excel has in several segments at the least, whose sums it adds.
+    /// </summary>
+    const int Many = 1 << 16;
+
+    protected override Union? Union(ReadOnlySpan<ModelValue> values, ReadOnlySpan<int> groups, int count, DaxType type, Run run) =>
+        type is DaxType.Variant || type is not (DaxType.Whole or DaxType.Currency) && values.Length <= Many ? null : Union(Added(values, groups, count, run), type);
+
+    protected override Union? Union(ColumnStore column, RowSet rows, ReadOnlySpan<int> groups, int count, DaxType type, Run run) =>
+        type is DaxType.Variant || column.Type is not (DaxType.Whole or DaxType.Currency) && rows.Count <= Many ? null : Union(Added(column, rows, groups, count), type);
+
+    Union Union((double[] Sums, long[] Wholes, long[] Counts) parts, DaxType type) => groups =>
+    {
+        var (sum, whole, count) = (0.0, 0L, 0L);
+        foreach (var group in groups)
+        {
+            sum += parts.Sums[group];
+            whole += parts.Wholes[group];
+            count += parts.Counts[group];
+        }
+        return Result(type, sum, whole, count);
+    };
 
     static long Units(in ModelValue value) => value.Kind == ModelValue.MoneyKind ? value.Whole : checked(value.Whole * 10000);
 
@@ -98,11 +163,18 @@ sealed class SumAggregation(bool average) : Aggregation
 
     public override void Make(ColumnStore column, RowSet rows, ReadOnlySpan<int> groups, ModelValue[] results, DaxType type, Run run)
     {
+        var (sums, wholes, counts) = Added(column, rows, groups, results.Length);
+        for (var group = 0; group < results.Length; group++)
+            results[group] = Result(type, sums[group], wholes[group], counts[group]);
+    }
+
+    static (double[] Sums, long[] Wholes, long[] Counts) Added(ColumnStore column, RowSet rows, ReadOnlySpan<int> groups, int number)
+    {
         var (codes, list) = (column.Codes, rows.List);
-        var counts = new long[results.Length];
+        var (totals, wholes, counts) = (new double[number], new long[number], new long[number]);
         if (column.Type is DaxType.Whole or DaxType.Currency)
         {
-            var (numbers, sums) = (column.Wholes, new long[results.Length]);
+            var numbers = column.Wholes;
             if (groups.IsEmpty)
             {
                 var (sum, count) = (0L, 0L);
@@ -123,8 +195,8 @@ sealed class SumAggregation(bool average) : Aggregation
                         count += code == 0 ? 0 : 1;
                     }
                 }
-                results[0] = Result(type, 0, sum, count);
-                return;
+                (wholes[0], counts[0]) = (sum, count);
+                return (totals, wholes, counts);
             }
             for (var i = 0; i < groups.Length; i++)
             {
@@ -132,15 +204,12 @@ sealed class SumAggregation(bool average) : Aggregation
                 if (group < 0)
                     continue;
                 var code = codes[list == null ? i : list[i]];
-                sums[group] += numbers[code];
+                wholes[group] += numbers[code];
                 counts[group] += code == 0 ? 0 : 1;
             }
-            for (var group = 0; group < results.Length; group++)
-                results[group] = Result(type, 0, sums[group], counts[group]);
-            return;
+            return (totals, wholes, counts);
         }
         var values = column.Numbers;
-        var totals = new double[results.Length];
         for (var i = 0; i < rows.Count; i++)
         {
             var group = groups.IsEmpty ? 0 : groups[i];
@@ -150,8 +219,7 @@ sealed class SumAggregation(bool average) : Aggregation
             totals[group] += values[code];
             counts[group] += code == 0 ? 0 : 1;
         }
-        for (var group = 0; group < results.Length; group++)
-            results[group] = Result(type, totals[group], 0, counts[group]);
+        return (totals, wholes, counts);
     }
 
     ModelValue Result(DaxType type, double sum, long whole, long count)
@@ -211,6 +279,24 @@ sealed class ExtremeAggregation(bool highest, bool logical = false, bool none = 
         }
     }
 
+    protected override Union? Union(ReadOnlySpan<ModelValue> values, ReadOnlySpan<int> groups, int count, DaxType type, Run run)
+    {
+        if (none)
+            return null;
+        var parts = new ModelValue[count];
+        Make(values, groups, parts, type, run);
+        return some =>
+        {
+            ModelValue best = default;
+            foreach (var group in some)
+            {
+                if (!parts[group].IsBlank && (best.IsBlank || run.Collation.Compare(parts[group], best) is var order && (highest ? order > 0 : order < 0)))
+                    best = parts[group];
+            }
+            return best;
+        };
+    }
+
     public static bool IsNone(in ModelValue value) => value.Kind == ModelValue.DecimalKind && double.IsNaN(value.Number);
 
     public override void Make(ColumnStore column, RowSet rows, ReadOnlySpan<int> groups, ModelValue[] results, DaxType type, Run run)
@@ -220,9 +306,34 @@ sealed class ExtremeAggregation(bool highest, bool logical = false, bool none = 
             base.Make(column, rows, groups, results, type, run);
             return;
         }
+        var best = Best(column, rows, groups, results.Length);
+        for (var group = 0; group < results.Length; group++)
+            results[group] = column.Values[best[group]];
+    }
+
+    protected override Union? Union(ColumnStore column, RowSet rows, ReadOnlySpan<int> groups, int count, DaxType type, Run run)
+    {
+        if (logical && column.Type is DaxType.Logical or DaxType.Text)
+            return null;
+        var (parts, ranks) = (Best(column, rows, groups, count), column.Ranks);
+        return some =>
+        {
+            var best = 0;
+            foreach (var group in some)
+            {
+                if (parts[group] is not 0 and var code && (best == 0 || (highest ? ranks[code] > ranks[best] : ranks[code] < ranks[best])))
+                    best = code;
+            }
+            return column.Values[best];
+        };
+    }
+
+    /// <summary>For each group the code of the lowest or highest value; zero where it has none.</summary>
+    int[] Best(ColumnStore column, RowSet rows, ReadOnlySpan<int> groups, int count)
+    {
         // The codes compared by where their values stand in their order.
         var (codes, list, ranks) = (column.Codes, rows.List, column.Ranks);
-        var best = new int[results.Length];
+        var best = new int[count];
         for (var i = 0; i < rows.Count; i++)
         {
             var group = groups.IsEmpty ? 0 : groups[i];
@@ -235,8 +346,7 @@ sealed class ExtremeAggregation(bool highest, bool logical = false, bool none = 
             if (place == 0 || (highest ? ranks[code] > ranks[place] : ranks[code] < ranks[place]))
                 place = code;
         }
-        for (var group = 0; group < results.Length; group++)
-            results[group] = column.Values[best[group]];
+        return best;
     }
 }
 
@@ -264,9 +374,23 @@ sealed class CountAggregation(Counted counted, bool several = false) : Aggregati
 {
     public override DaxType Type(DaxType values) => counted == Counted.Numbers && values is DaxType.Logical or DaxType.Binary ? throw Unfit("COUNT", values) : DaxType.Whole;
 
-    public override void Make(ReadOnlySpan<ModelValue> values, ReadOnlySpan<int> groups, ModelValue[] results, DaxType type, Run run)
+    public override void Make(ReadOnlySpan<ModelValue> values, ReadOnlySpan<int> groups, ModelValue[] results, DaxType type, Run run) =>
+        Results(Counts(values, groups, results.Length, run), results);
+
+    protected override Union? Union(ReadOnlySpan<ModelValue> values, ReadOnlySpan<int> groups, int count, DaxType type, Run run) =>
+        counted is Counted.Different or Counted.DifferentValues ? null : Union(Counts(values, groups, count, run));
+
+    public static Union Union(long[] counts) => groups =>
     {
-        var counts = new long[results.Length];
+        var count = 0L;
+        foreach (var group in groups)
+            count += counts[group];
+        return Result(count);
+    };
+
+    long[] Counts(ReadOnlySpan<ModelValue> values, ReadOnlySpan<int> groups, int number, Run run)
+    {
+        var counts = new long[number];
         var known = counted is Counted.Different or Counted.DifferentValues ? new HashSet<(int, ModelValue)>(new InGroup(run.Collation)) : null;
         for (var i = 0; i < values.Length; i++)
         {
@@ -286,7 +410,7 @@ sealed class CountAggregation(Counted counted, bool several = false) : Aggregati
             if (counts1)
                 counts[group]++;
         }
-        Results(counts, results);
+        return counts;
     }
 
     sealed class InGroup(Collation collation) : IEqualityComparer<(int Group, ModelValue Value)>
@@ -297,13 +421,42 @@ sealed class CountAggregation(Counted counted, bool several = false) : Aggregati
 
     public override void Make(ColumnStore column, RowSet rows, ReadOnlySpan<int> groups, ModelValue[] results, DaxType type, Run run)
     {
-        var (codes, list, counts) = (column.Codes, rows.List, new long[results.Length]);
+        long[] counts;
         if (counted is Counted.Different or Counted.DifferentValues)
+            Different(column, rows, groups, counts = new long[results.Length]);
+        else
+            counts = Counts(column, rows, groups, results.Length);
+        Results(counts, results);
+    }
+
+    protected override Union? Union(ColumnStore column, RowSet rows, ReadOnlySpan<int> groups, int count, DaxType type, Run run)
+    {
+        if (counted is not (Counted.Different or Counted.DifferentValues))
+            return Union(Counts(column, rows, groups, count));
+        // The rows of all groups are looked at together, each value counts once.
+        var (starts, places) = Tuples.Sorted(groups, count);
+        var (codes, list, met, pass) = (column.Codes, rows.List, new int[column.Values.Length], 0);
+        var first = counted == Counted.DifferentValues ? 1 : 0;
+        return some =>
         {
-            Different(column, rows, groups, counts);
-            Results(counts, results);
-            return;
-        }
+            var number = 0L;
+            pass++;
+            foreach (var group in some)
+            {
+                foreach (var place in places.AsSpan(starts[group]..starts[group + 1]))
+                {
+                    var code = codes[list == null ? place : list[place]];
+                    if (code >= first && met[code] != pass)
+                        (met[code], number) = (pass, number + 1);
+                }
+            }
+            return Result(number);
+        };
+    }
+
+    long[] Counts(ColumnStore column, RowSet rows, ReadOnlySpan<int> groups, int number)
+    {
+        var (codes, list, counts) = (column.Codes, rows.List, new long[number]);
         var empty = counted == Counted.Blanks && column.Type == DaxType.Text ? column.Find(ModelValue.Of("")) : -1;
         for (var i = 0; i < rows.Count; i++)
         {
@@ -314,7 +467,7 @@ sealed class CountAggregation(Counted counted, bool several = false) : Aggregati
             if (counted == Counted.Blanks ? code == 0 || code == empty : code != 0)
                 counts[group]++;
         }
-        Results(counts, results);
+        return counts;
     }
 
     void Different(ColumnStore column, RowSet rows, ReadOnlySpan<int> groups, long[] counts)
@@ -351,12 +504,14 @@ sealed class CountAggregation(Counted counted, bool several = false) : Aggregati
         }
     }
 
-    /// <summary>A count of nothing is a blank.</summary>
     static void Results(long[] counts, ModelValue[] results)
     {
         for (var group = 0; group < results.Length; group++)
-            results[group] = counts[group] == 0 ? default : ModelValue.Of(counts[group]);
+            results[group] = Result(counts[group]);
     }
+
+    /// <summary>A count of nothing is a blank.</summary>
+    static ModelValue Result(long count) => count == 0 ? default : ModelValue.Of(count);
 }
 
 /// <summary>
@@ -434,19 +589,9 @@ sealed class AggregateNode : ScalarNode
 
     public override void Fill(Block block, ModelValue[] values)
     {
-        if (block.Varies(this) && block.GroupingOf(column.Table) is { } grouping)
-        {
-            var results = new ModelValue[grouping.Count];
-            if (grouping.Rows.Blank && aggregation is CountAggregation)
-            {
-                FillOneByOne(block, values);
-                return;
-            }
-            aggregation.Make(column, grouping.Rows, grouping.GroupOf, results, Type, block.Frame.Run);
-            grouping.Spread(results, values);
-            return;
-        }
-        base.Fill(block, values);
+        if (!block.Varies(this) || block.GroupingOf(column.Table, true) is not { } grouping || grouping.Rows.Blank && aggregation is CountAggregation
+            || !aggregation.Fill(column, grouping, values, Type, block.Frame.Run))
+            base.Fill(block, values);
     }
 }
 
@@ -478,7 +623,7 @@ sealed class CountRowsNode : ScalarNode
     public static long[]? Counts(TableNode table, Block block)
     {
         var counts = new long[block.Count];
-        if (table.RowsFor(block) is { } grouping)
+        if (table.RowsFor(block, true) is { } grouping)
         {
             var groups = new long[grouping.Count];
             foreach (var group in grouping.GroupOf)
@@ -486,6 +631,8 @@ sealed class CountRowsNode : ScalarNode
                 if (group >= 0)
                     groups[group]++;
             }
+            if (grouping.Unions != null)
+                groups = Array.ConvertAll(grouping.Unions.Of(CountAggregation.Union(groups)), v => v.Whole);
             for (var i = 0; i < counts.Length; i++)
                 counts[i] = grouping.Groups[i] < 0 ? 0 : groups[grouping.Groups[i]];
             return counts;
@@ -531,22 +678,21 @@ sealed class IterateNode : ScalarNode
         }
         // Where the value of a row is the same whatever cell it counts for, each row is calculated once.
         var same = !block.Varies(value);
-        if (same && table.RowsFor(block) is { } grouping)
+        if (same && table.RowsFor(block, true) is { } grouping)
         {
             var rows = TableValue.Of(grouping.Rows.Table, grouping.Rows.ToArray(false), block.Filters);
             var each = value.Values(RowBlock.Over(block.Frame, block.Filters, place, rows));
-            var results = new ModelValue[grouping.Count];
-            aggregation.Make(each, grouping.GroupOf, results, Type, block.Frame.Run);
-            grouping.Spread(results, values);
+            if (!aggregation.Fill(each, grouping, values, Type, block.Frame.Run))
+                base.Fill(block, values);
             return;
         }
-        if (value.Selects)
+        var all = table.All(block);
+        if (value.Selects && all.Count > 1)
         {
             // ALLSELECTED looks at the rows of one table alone.
             base.Fill(block, values);
             return;
         }
-        var all = table.All(block);
         if (same)
         {
             var results = new ModelValue[all.Count];
@@ -555,11 +701,16 @@ sealed class IterateNode : ScalarNode
                 values[i] = results[all.Of[i]];
             return;
         }
-        foreach (var (from, to, elements, _, each) in all.Values(block, place, value))
+        // Elements with the same table and the same values for its rows have the same result.
+        var some = all.Fewer(block, value, out all, out var of);
+        var own = of == null ? values : new ModelValue[some.Count];
+        foreach (var (from, to, elements, _, each) in all.Values(some, place, value))
         {
             var results = new ModelValue[to - from];
             aggregation.Make(each, from == 0 ? elements : Array.ConvertAll(elements, e => e - from), results, Type, block.Frame.Run);
-            results.CopyTo(values, from);
+            results.CopyTo(own, from);
         }
+        for (var i = 0; of != null && i < of.Length; i++)
+            values[i] = own[of[i]];
     }
 }

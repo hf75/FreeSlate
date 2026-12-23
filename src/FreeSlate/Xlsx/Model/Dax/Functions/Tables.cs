@@ -451,29 +451,109 @@ sealed class ConditionTableNode : TableNode
     }
 }
 
-/// <summary>Rows sorted by keys.</summary>
-static class Sorting
+/// <summary>Keys by which rows are sorted.</summary>
+sealed class Sorting
 {
-    /// <summary>The places of a table's rows in the order of some keys; rows that are the same in all of them stay as they were.</summary>
-    public static int[] Order(ModelValue[][] keys, bool[] descending, int count, Collation collation)
+    readonly ModelValue[][] keys;
+    readonly bool[] descending;
+    readonly Collation collation;
+
+    /// <summary>For a key that has numbers of one type what stands for them, which is compared more quickly; null for others.</summary>
+    readonly double[]?[] numbers;
+
+    /// <param name="keys">For each key the values of the rows.</param>
+    public Sorting(ModelValue[][] keys, bool[] descending, Collation collation) =>
+        (this.keys, this.descending, this.collation, numbers) = (keys, descending, collation, Array.ConvertAll(keys, Numbers));
+
+    static double[]? Numbers(ModelValue[] values)
     {
-        var order = new int[count];
-        for (var i = 0; i < count; i++)
-            order[i] = i;
-        if (keys.Length > 0)
-            Array.Sort(order, (a, b) => Compare(keys, descending, a, b, collation) is var by && by != 0 ? by : a.CompareTo(b));
-        return order;
+        const long Exact = 1L << 53;
+        var kind = Array.Find(values, v => !v.IsBlank).Kind;
+        var whole = kind is ModelValue.WholeKind or ModelValue.MoneyKind;
+        if (!whole && kind is not (ModelValue.DecimalKind or ModelValue.DateKind))
+            return null;
+        var numbers = new double[values.Length];
+        for (var i = 0; i < numbers.Length; i++)
+        {
+            ref readonly var value = ref values[i];
+            // A blank stands before zero and behind all that is less.
+            if (value.IsBlank)
+                numbers[i] = whole ? -0.5 : -double.Epsilon;
+            else if (value.Kind != kind || (whole ? value.Whole is > Exact or < -Exact : double.IsNaN(value.Number)))
+                return null;
+            else
+                numbers[i] = whole ? value.Whole : value.Number;
+        }
+        return numbers;
     }
 
-    public static int Compare(ModelValue[][] keys, bool[] descending, int a, int b, Collation collation)
+    /// <summary>Which of two rows comes first: below zero the first, zero where they are the same in all keys.</summary>
+    public int Compare(int a, int b)
     {
         for (var i = 0; i < keys.Length; i++)
         {
-            var by = collation.Compare(keys[i][a], keys[i][b]);
+            var by = numbers[i] is { } own ? own[a].CompareTo(own[b]) : collation.Compare(keys[i][a], keys[i][b]);
             if (by != 0)
                 return descending[i] ? -by : by;
         }
         return 0;
+    }
+
+    /// <summary>Some rows that stand one after the other in their order; those that are the same in all keys stay as they were.</summary>
+    public int[] Order(int from, int count)
+    {
+        var order = new int[count];
+        for (var i = 0; i < count; i++)
+            order[i] = from + i;
+        if (keys.Length > 0)
+            Array.Sort(order, (a, b) => Compare(a, b) is var by && by != 0 ? by : a.CompareTo(b));
+        return order;
+    }
+
+    /// <summary>The first of some rows in their order, with all that are the same as the last of them.</summary>
+    /// <param name="most">How many; with less than none there is none.</param>
+    public int[] First(int from, int count, long most)
+    {
+        if (most <= 0 || count == 0)
+            return [];
+        if (most >= count || keys.Length == 0)
+            return [.. Enumerable.Range(from, (int)Math.Min(most, count))];
+        var last = (int)most;
+        if (most > count / 4)
+        {
+            var order = Order(from, count);
+            while (last < count && Compare(order[most - 1], order[last]) == 0)
+                last++;
+            return order[..last];
+        }
+        // Few of many: each row is only looked at whether it comes before the last of the best so far.
+        var (best, there) = (new int[last], 0);
+        for (var row = from; row < from + count; row++)
+        {
+            if (there == best.Length && Compare(row, best[^1]) >= 0)
+                continue;
+            var (low, high) = (0, there);
+            while (low < high)
+            {
+                var middle = (low + high) / 2;
+                if (Compare(row, best[middle]) < 0)
+                    high = middle;
+                else
+                    low = middle + 1;
+            }
+            if (there < best.Length)
+                there++;
+            Array.Copy(best, low, best, low + 1, there - low - 1);
+            best[low] = row;
+        }
+        // Those that are the same as the last and stand before it are among the best.
+        List<int>? same = null;
+        for (var row = best[^1] + 1; row < from + count; row++)
+        {
+            if (Compare(row, best[^1]) == 0)
+                (same ??= []).Add(row);
+        }
+        return same == null ? best : [.. best, .. same];
     }
 }
 
@@ -483,13 +563,19 @@ sealed class TopNNode : TableNode
     readonly ScalarNode count;
     readonly TableNode table;
     readonly int place;
-    readonly (ScalarNode Value, bool Descending)[] keys;
+    readonly ScalarNode[] keys;
+    readonly bool[] descending;
     readonly ColumnSet? asked;
+
+    /// <summary>What says which rows are taken: the keys and the number.</summary>
+    readonly PartsNode choice;
 
     public TopNNode(ScalarNode count, TableNode table, int place, (ScalarNode Value, bool Descending)[] keys, ColumnSet? asked) : base(table.Schema)
     {
-        (this.count, this.table, this.place, this.keys, this.asked) = (count, table, place, keys, asked);
-        foreach (var (value, _) in keys)
+        (this.count, this.table, this.place, this.asked) = (count, table, place, asked);
+        (this.keys, descending) = (Array.ConvertAll(keys, k => k.Value), Array.ConvertAll(keys, k => k.Descending));
+        choice = new PartsNode([.. this.keys, count]);
+        foreach (var value in this.keys)
             Uses(value);
         this.WithoutRow(place, table);
         Uses(table);
@@ -505,13 +591,44 @@ sealed class TopNNode : TableNode
         if (rows.Count <= most)
             return rows;
         var block = RowBlock.Over(frame, filters, place, rows);
-        var values = Array.ConvertAll(keys, k => k.Value.Values(block));
-        var descending = Array.ConvertAll(keys, k => k.Descending);
-        var order = Sorting.Order(values, descending, rows.Count, frame.Run.Collation);
-        var last = (int)most;
-        while (last < order.Length && keys.Length > 0 && Sorting.Compare(values, descending, order[most - 1], order[last], frame.Run.Collation) == 0)
-            last++;
-        return rows.Take(order[..last]);
+        return rows.Take(new Sorting(Array.ConvertAll(keys, k => k.Values(block)), descending, frame.Run.Collation).First(0, rows.Count, most));
+    }
+
+    public override BlockTable All(Block block)
+    {
+        if (!block.Varies(this) || choice.Changes)
+            return base.All(block);
+        var all = table.All(block);
+        if (choice.Selects && all.Count > 1)
+            return base.All(block);
+        var some = all.Fewer(block, choice, out all, out var of);
+        var (most, kept, starts) = (count.Values(some), new List<int>(), new int[some.Count + 1]);
+        foreach (var (from, to, elements, rows) in all.Pieces())
+        {
+            block.Frame.Run.Step();
+            // Where all rows of every element are taken nothing is sorted.
+            Sorting? sorting = null;
+            var at = 0;
+            for (var i = from; i < to; i++)
+            {
+                var own = all.RowsOf(all.Of[i]);
+                if (most[i].Whole >= own)
+                    kept.AddRange(rows.AsSpan(at, own));
+                else if (most[i].Whole > 0)
+                {
+                    if (sorting == null)
+                    {
+                        var part = some.Over(place, all.Table, elements, rows);
+                        sorting = new Sorting(Array.ConvertAll(keys, k => k.Values(part)), descending, block.Frame.Run.Collation);
+                    }
+                    foreach (var row in sorting.First(at, own, most[i].Whole))
+                        kept.Add(rows[row]);
+                }
+                at += own;
+                starts[i + 1] = kept.Count;
+            }
+        }
+        return new BlockTable(all.Table.Take([.. kept]), starts, of ?? [.. Enumerable.Range(0, block.Count)]);
     }
 
     public override ColumnSet? Chosen(Frame frame, FilterContext filters) => asked == null ? null : table.Chosen(frame, filters)?.And(asked);
@@ -549,7 +666,7 @@ sealed class SampleNode : TableNode
             return rows;
         var block = RowBlock.Over(frame, filters, place, rows);
         var (values, back) = (Array.ConvertAll(keys, k => k.Value.Values(block)), keys.Length > 0 && keys[0].Descending);
-        var order = Sorting.Order(values, Array.ConvertAll(keys, k => k.Descending != back), rows.Count, frame.Run.Collation);
+        var order = new Sorting(values, Array.ConvertAll(keys, k => k.Descending != back), frame.Run.Collation).Order(0, rows.Count);
         if (back)
             Array.Reverse(order);
         var taken = new int[(int)most];
@@ -619,12 +736,18 @@ sealed class RankXNode : ScalarNode
 
     public override void Fill(Block block, ModelValue[] values)
     {
-        if (!block.Varies(this) || each.Selects || each.Changes)
+        if (!block.Varies(this) || each.Changes)
         {
             base.Fill(block, values);
             return;
         }
         var all = table.All(block);
+        if (each.Selects && all.Count > 1)
+        {
+            // ALLSELECTED looks at the rows of one table alone.
+            base.Fill(block, values);
+            return;
+        }
         value.Fill(block, values);
         var run = block.Frame.Run;
         if (!block.Varies(each))
@@ -638,14 +761,26 @@ sealed class RankXNode : ScalarNode
             }
             return;
         }
-        foreach (var (from, to, _, _, every) in all.Values(block, place, each))
+        // Elements that have the same table and the same values for its rows look into one list.
+        var some = all.Fewer(block, each, out all, out var of);
+        int[] starts = [], places = [];
+        if (of != null)
+            (starts, places) = Tuples.Sorted(of, some.Count);
+        foreach (var (from, to, _, _, every) in all.Values(some, place, each))
         {
             var at = 0;
             for (var i = from; i < to; i++)
             {
                 var count = all.RowsOf(all.Of[i]);
-                values[i] = Rank(Sorted(every.AsSpan(at, count).ToArray(), run.Collation), values[i], run);
+                var sorted = Sorted(every.AsSpan(at, count).ToArray(), run.Collation);
                 at += count;
+                if (of == null)
+                {
+                    values[i] = Rank(sorted, values[i], run);
+                    continue;
+                }
+                foreach (var element in places.AsSpan(starts[i]..starts[i + 1]))
+                    values[element] = Rank(sorted, values[element], run);
             }
         }
     }
@@ -662,13 +797,15 @@ sealed class ConcatenateXNode : ScalarNode
 
     public ConcatenateXNode(TableNode table, int place, ScalarNode value, ScalarNode? delimiter, (ScalarNode Value, bool Descending)[] keys) : base(DaxType.Text)
     {
-        (this.table, this.place, this.value, this.delimiter, this.keys) = (table, place, Uses(value), delimiter, keys);
-        foreach (var (key, _) in keys)
-            Uses(key);
+        (this.table, this.place, this.value, this.delimiter, this.keys) = (table, place, value, delimiter, keys);
+        formulas = Uses(new PartsNode([value, .. keys.Select(k => k.Value)]));
         this.WithoutRow(place, table);
         Uses(table);
         Uses(delimiter);
     }
+
+    /// <summary>What is calculated for each row.</summary>
+    readonly PartsNode formulas;
 
     public override ModelValue Evaluate(Frame frame, FilterContext filters)
     {
@@ -677,9 +814,43 @@ sealed class ConcatenateXNode : ScalarNode
             return default;
         var block = RowBlock.Over(frame, filters, place, rows);
         var texts = value.Values(block);
-        var order = Sorting.Order(Array.ConvertAll(keys, k => k.Value.Values(block)), Array.ConvertAll(keys, k => k.Descending), rows.Count, frame.Run.Collation);
+        var order = new Sorting(Array.ConvertAll(keys, k => k.Value.Values(block)), Array.ConvertAll(keys, k => k.Descending), frame.Run.Collation).Order(0, rows.Count);
         var between = delimiter?.Evaluate(frame, filters).Text ?? "";
         return ModelValue.Of(string.Join(between, order.Select(row => texts[row].Text)));
+    }
+
+    public override void Fill(Block block, ModelValue[] values)
+    {
+        if (!block.Varies(this) || formulas.Changes || delimiter != null && block.Varies(delimiter))
+        {
+            base.Fill(block, values);
+            return;
+        }
+        var all = table.All(block);
+        if (formulas.Selects && all.Count > 1)
+        {
+            base.Fill(block, values);
+            return;
+        }
+        var between = delimiter?.Evaluate(block.Frame, block.Filters).Text ?? "";
+        var some = all.Fewer(block, formulas, out all, out var of);
+        var own = of == null ? values : new ModelValue[some.Count];
+        foreach (var (from, to, elements, rows) in all.Pieces())
+        {
+            block.Frame.Run.Step();
+            var part = some.Over(place, all.Table, elements, rows);
+            var texts = value.Values(part);
+            var sorting = new Sorting(Array.ConvertAll(keys, k => k.Value.Values(part)), Array.ConvertAll(keys, k => k.Descending), block.Frame.Run.Collation);
+            var at = 0;
+            for (var i = from; i < to; i++)
+            {
+                var count = all.RowsOf(all.Of[i]);
+                own[i] = count == 0 ? default : ModelValue.Of(string.Join(between, sorting.Order(at, count).Select(row => texts[row].Text)));
+                at += count;
+            }
+        }
+        for (var i = 0; of != null && i < of.Length; i++)
+            values[i] = own[of[i]];
     }
 }
 
@@ -760,16 +931,60 @@ sealed class NonBlankNode : TableNode
     {
         var rows = table.Evaluate(frame, filters);
         var values = value.Values(RowBlock.Over(frame, filters, place, rows));
-        var (column, best) = (rows.Columns[0], -1);
-        for (var row = 0; row < rows.Count; row++)
-        {
-            if (values[row].IsBlank || column[row].IsBlank)
-                continue;
-            if (best < 0 || frame.Run.Collation.Compare(column[row], column[best]) is var order && (last ? order > 0 : order < 0))
-                best = row;
-        }
+        var best = Best(rows.Columns[0], null, values, 0, rows.Count, frame.Run.Collation);
         found = best < 0 ? default : values[best];
         return rows.Take(best < 0 ? [] : [best]);
+    }
+
+    /// <summary>Which of some rows is the first, or the last, that has a value; below zero for none.</summary>
+    /// <param name="places">Where they stand in the column; null for as many in their order.</param>
+    int Best(Vector column, int[]? places, ModelValue[] values, int from, int count, Collation collation)
+    {
+        var best = -1;
+        var ranks = column.Source?.Ranks;
+        for (var row = from; row < from + count; row++)
+        {
+            if (values[row].IsBlank)
+                continue;
+            var at = places == null ? row : places[row];
+            if (column[at].IsBlank)
+                continue;
+            var than = best < 0 || places == null ? best : places[best];
+            if (best < 0 || (ranks != null ? ranks[column.Code(at)].CompareTo(ranks[column.Code(than)]) : collation.Compare(column[at], column[than])) is var order && (last ? order > 0 : order < 0))
+                best = row;
+        }
+        return best;
+    }
+
+    public override BlockTable All(Block block) => Found(block, null) ?? base.All(block);
+
+    /// <summary>The tables for all elements; null where each has to be made by itself.</summary>
+    /// <param name="found">Takes for each of the tables what the formula gives for its row.</param>
+    public BlockTable? Found(Block block, List<ModelValue>? found)
+    {
+        if (!block.Varies(this) || value.Changes)
+            return null;
+        var all = table.All(block);
+        // ALLSELECTED looks at the rows of one table alone.
+        if (value.Selects && all.Count > 1)
+            return null;
+        var some = all.Fewer(block, value, out all, out var of);
+        var (kept, starts) = (new List<int>(), new int[some.Count + 1]);
+        foreach (var (from, to, _, rows, values) in all.Values(some, place, value))
+        {
+            var at = 0;
+            for (var i = from; i < to; i++)
+            {
+                var count = all.RowsOf(all.Of[i]);
+                var best = Best(all.Table.Columns[0], rows, values, at, count, block.Frame.Run.Collation);
+                found?.Add(best < 0 ? default : values[best]);
+                if (best >= 0)
+                    kept.Add(rows[best]);
+                starts[i + 1] = kept.Count;
+                at += count;
+            }
+        }
+        return new BlockTable(all.Table.Take([.. kept]), starts, of ?? [.. Enumerable.Range(0, block.Count)]);
     }
 }
 
@@ -784,6 +999,18 @@ sealed class NonBlankValueNode : ScalarNode
     {
         table.Evaluate(frame, filters, out var found);
         return found;
+    }
+
+    public override void Fill(Block block, ModelValue[] values)
+    {
+        var found = new List<ModelValue>();
+        if (table.Found(block, found) is not { } all)
+        {
+            base.Fill(block, values);
+            return;
+        }
+        for (var i = 0; i < block.Count; i++)
+            values[i] = found[all.Of[i]];
     }
 }
 
@@ -1090,7 +1317,7 @@ sealed class SubstituteNode : TableNode
     {
         var (rows, others) = (table.Evaluate(frame, filters), other.Evaluate(frame, filters));
         var block = RowBlock.Over(frame, filters, place, others);
-        var order = Sorting.Order(Array.ConvertAll(keys, k => k.Value.Values(block)), Array.ConvertAll(keys, k => k.Descending), others.Count, frame.Run.Collation);
+        var order = new Sorting(Array.ConvertAll(keys, k => k.Value.Values(block)), Array.ConvertAll(keys, k => k.Descending), frame.Run.Collation).Order(0, others.Count);
         var known = new Dictionary<ModelValue[], int>(new RowComparer(frame.Run.Collation));
         for (var i = 0; i < order.Length; i++)
             known.TryAdd(Array.ConvertAll(shared, s => Comparison.Plain(others.Columns[s.Other][order[i]])), i);

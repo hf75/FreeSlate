@@ -478,26 +478,27 @@ sealed class AllSelectedNode : TableNode
     readonly ColumnStore[] columns;
     readonly Transition? transition;
 
+    /// <summary>What it gives, under the filters it goes back to.</summary>
+    readonly TableNode seen;
+
     public AllSelectedNode(Schema schema, TableStore? table, ColumnStore[] columns, Transition? transition) : base(schema)
     {
         (this.table, this.columns, this.transition, Reads, Selects) = (table, columns, transition, Everything, true);
+        (Looks, Selected) = (0, table != null ? new ColumnSet().Add(table) : new ColumnSet().AddAll(columns));
+        seen = table != null ? new ModelTableNode(table, true) : columns.Length == 1 ? new ValuesNode(columns[0], Reach.Seen) : new SeenColumnsNode(schema, columns);
         if (transition != null)
-            Rows = transition.Rows;
+            (Rows, Unseen) = (transition.Rows(ColumnSet.None), transition.Replaced);
     }
 
-    public override TableValue Evaluate(Frame frame, FilterContext filters)
+    public override TableValue Evaluate(Frame frame, FilterContext filters) => seen.Evaluate(frame, Outside(frame, filters));
+
+    /// <summary>What tells the cells of a query from one another is not left where it goes back: mostly one table is that of all.</summary>
+    public override BlockTable All(Block block)
     {
-        var outside = Outside(frame, filters);
-        if (table != null)
-        {
-            var rows = outside.Visible(table);
-            return TableValue.Of(table, rows.List == null && !rows.Blank ? null : rows.ToArray(true), filters);
-        }
-        var seen = outside.Visible(columns[0].Table);
-        if (columns.Length > 1)
-            return AllNode.Distinct(columns, seen, true);
-        var codes = ValuesNode.Codes(columns[0], seen, true);
-        return new TableValue(codes.Length, [new CodeVector(columns[0], codes)], []);
+        var speaks = Columns(block.Filters);
+        var (filters, keys) = transition == null ? (block.Filters, block.Keys) : transition.Apply(block);
+        (filters, keys) = Shadow.Back(filters, keys, speaks);
+        return seen.All(block.With(block.Frame, Only(filters, speaks), [.. keys.Select(k => k.Only(speaks)).OfType<Key>()], false));
     }
 
     /// <summary>
@@ -509,8 +510,10 @@ sealed class AllSelectedNode : TableNode
         var speaks = Columns(filters);
         if (transition != null)
             filters = transition.Apply(frame, filters);
-        return new FilterContext(filters.Store, [.. Shadow.Back(filters, [], speaks).Filters.Filters.Select(f => f.Only(speaks)).OfType<ContextFilter>()], filters.Switches);
+        return Only(Shadow.Back(filters, [], speaks).Filters, speaks);
     }
+
+    static FilterContext Only(FilterContext filters, ColumnSet speaks) => new(filters.Store, [.. filters.Filters.Select(f => f.Only(speaks)).OfType<ContextFilter>()], filters.Switches);
 
     public override ColumnSet Chosen(Frame frame, FilterContext filters) => new ColumnSet().AddAll(Outside(frame, filters).Filters.SelectMany(f => f.Reasons));
 
@@ -518,12 +521,26 @@ sealed class AllSelectedNode : TableNode
     public ColumnSet Columns(FilterContext filters) => table != null ? new ColumnSet().Add(filters.Expand(table)) : new ColumnSet().AddAll(columns);
 }
 
+/// <summary>The rows of values some columns of a table have together in the rows left to see.</summary>
+sealed class SeenColumnsNode : TableNode
+{
+    readonly ColumnStore[] columns;
+
+    public SeenColumnsNode(Schema schema, ColumnStore[] columns) : base(schema) => (this.columns, Reads) = (columns, Bit(columns[0].Table.Index));
+
+    public override TableValue Evaluate(Frame frame, FilterContext filters) => AllNode.Distinct(columns, filters.Visible(columns[0].Table), true);
+}
+
 /// <summary>ALLSELECTED among the filters of CALCULATE, which looks at what the rows at hand have become (see <see cref="ContextChange"/>).</summary>
 sealed class SelectedArgument : FilterArgument
 {
     readonly AllSelectedNode? columns;
 
-    public SelectedArgument(AllSelectedNode? columns) => (this.columns, Reads, Selects) = (columns, Everything, true);
+    public SelectedArgument(AllSelectedNode? columns)
+    {
+        (this.columns, Reads, Selects) = (columns, Everything, true);
+        (Looks, Selected) = (0, columns == null ? ColumnSet.All : columns.Selected);
+    }
 
     /// <summary>The columns it speaks of: without any named all.</summary>
     public ColumnSet Speaks(FilterContext filters) => columns?.Columns(filters) ?? ColumnSet.All;

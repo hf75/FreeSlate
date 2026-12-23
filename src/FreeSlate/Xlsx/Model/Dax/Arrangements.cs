@@ -460,10 +460,11 @@ sealed class Arrangement : Node
         else
         {
             ModelValue[][] values = [[.. Enumerable.Range(0, count).Select(row => vector[row])]];
-            var order = Sorting.Order(values, [false], count, run.Collation);
+            var sorting = new Sorting(values, [false], run.Collation);
+            var order = sorting.Order(0, count);
             for (var at = 0; at < count; at++)
             {
-                ranks[order[at]] = at > 0 && Sorting.Compare(values, [false], order[at - 1], order[at], run.Collation) == 0 ? ranks[order[at - 1]] : at;
+                ranks[order[at]] = at > 0 && sorting.Compare(order[at - 1], order[at]) == 0 ? ranks[order[at - 1]] : at;
                 blank[order[at]] = values[0][order[at]].IsBlank;
             }
         }

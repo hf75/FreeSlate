@@ -19,7 +19,7 @@ sealed class ModelTableNode : TableNode
 
     public override ColumnSet Chosen(Frame frame, FilterContext filters) => new ColumnSet().AddAll(filters.Filters.SelectMany(f => f.Reasons));
 
-    public override Grouping? RowsFor(Block block) => blank ? null : block.GroupingOf(Table);
+    public override Grouping? RowsFor(Block block, bool sets = false) => blank ? null : block.GroupingOf(Table, sets);
 
     public override BlockTable All(Block block)
     {
@@ -125,39 +125,45 @@ sealed class FilterNode : TableNode
 
     public override BlockTable All(Block block)
     {
-        if (!block.Varies(this) || condition.Selects || condition.Changes)
+        if (!block.Varies(this) || condition.Changes)
             return base.All(block);
         var all = table.All(block);
-        if (!block.Varies(condition))
-            return all.Take(Kept(block.Frame, block.Filters, all.Table));
-        var (kept, starts) = (new List<int>(), new int[block.Count + 1]);
+        if (condition.Selects && all.Count > 1)
+            return base.All(block);
+        try
+        {
+            return block.Varies(condition) ? Meeting(condition, block, place, all, Schema.Parts.Length > 0) : all.Take(Kept(block.Frame, block.Filters, all.Table));
+        }
+        catch (DaxException e)
+        {
+            throw Placed(e);
+        }
+    }
+
+    /// <summary>The rows for which a condition holds of the tables of all elements.</summary>
+    /// <param name="ofModel">Whether they are rows of a table of the model.</param>
+    public static BlockTable Meeting(ScalarNode condition, Block block, int place, BlockTable all, bool ofModel)
+    {
+        var some = all.Fewer(block, condition, out all, out var of);
+        var (kept, starts) = (new List<int>(), new int[some.Count + 1]);
         foreach (var (_, _, elements, rows) in all.Pieces())
         {
             block.Frame.Run.Step();
-            int[] met;
-            try
-            {
-                met = RowBlock.Meeting(condition, block.Over(place, all.Table, elements, rows), Schema.Parts.Length > 0);
-            }
-            catch (DaxException e)
-            {
-                throw Placed(e);
-            }
-            foreach (var at in met)
+            foreach (var at in RowBlock.Meeting(condition, some.Over(place, all.Table, elements, rows), ofModel))
             {
                 kept.Add(rows[at]);
                 starts[elements[at] + 1]++;
             }
         }
-        for (var i = 0; i < block.Count; i++)
+        for (var i = 0; i < some.Count; i++)
             starts[i + 1] += starts[i];
-        return new BlockTable(all.Table.Take([.. kept]), starts, [.. Enumerable.Range(0, block.Count)]);
+        return new BlockTable(all.Table.Take([.. kept]), starts, of ?? [.. Enumerable.Range(0, block.Count)]);
     }
 
     /// <summary>For cells that differ by their filters: the condition is looked at once for each row, where it does not depend on them.</summary>
-    public override Grouping? RowsFor(Block block)
+    public override Grouping? RowsFor(Block block, bool sets = false)
     {
-        if (block.Varies(condition) || condition.Changes || table.RowsFor(block) is not { } all)
+        if (block.Varies(condition) || condition.Changes || table.RowsFor(block, sets) is not { } all)
             return null;
         var rows = TableValue.Of(all.Rows.Table, all.Rows.ToArray(false), block.Filters);
         try
@@ -369,6 +375,7 @@ sealed class AddColumnsNode : TableNode
     readonly TableNode table;
     readonly int place;
     readonly ScalarNode[] values;
+    readonly PartsNode formulas;
     readonly bool only;
     readonly ColumnSet? asked;
 
@@ -377,8 +384,7 @@ sealed class AddColumnsNode : TableNode
     public AddColumnsNode(Schema schema, TableNode table, int place, ScalarNode[] values, bool only, ColumnSet? asked = null) : base(schema)
     {
         (this.table, this.place, this.values, this.only, this.asked) = (Uses(table), place, values, only, asked);
-        foreach (var value in values)
-            Uses(value);
+        formulas = Uses(new PartsNode(values));
         this.WithoutRow(place, table);
     }
 
@@ -413,21 +419,24 @@ sealed class AddColumnsNode : TableNode
 
     public override BlockTable All(Block block)
     {
-        if (!block.Varies(this) || Array.Exists(values, v => v.Selects || v.Changes || v is ColumnNode own && own.Place == place))
+        if (!block.Varies(this) || formulas.Changes || Array.Exists(values, v => v is ColumnNode own && own.Place == place))
             return base.All(block);
         var all = table.All(block);
-        // Rows that several elements have are calculated for each of them.
-        var parts = all.Pieces().ToList();
+        if (formulas.Selects && all.Count > 1)
+            return base.All(block);
+        // Rows that several elements have are calculated for each of them that is another to the formulas.
+        var some = all.Fewer(block, formulas, out var own, out var of);
+        var parts = own.Pieces().ToList();
         var rows = parts.Count == 1 ? parts[0].Rows : [.. parts.SelectMany(p => p.Rows)];
-        var starts = new int[block.Count + 1];
-        for (var i = 0; i < block.Count; i++)
-            starts[i + 1] = starts[i] + all.RowsOf(all.Of[i]);
+        var starts = new int[some.Count + 1];
+        for (var i = 0; i < some.Count; i++)
+            starts[i + 1] = starts[i] + own.RowsOf(own.Of[i]);
         var added = Array.ConvertAll(values, value =>
         {
-            var given = parts.ConvertAll(p => value.Values(block.Over(place, all.Table, p.Elements, p.Rows)));
+            var given = parts.ConvertAll(p => value.Values(some.Over(place, own.Table, p.Elements, p.Rows)));
             return (Vector)ValueVector.Of(given.Count == 1 ? given[0] : [.. given.SelectMany(v => v)], starts, block.Frame.Run.Collation);
         });
-        return new BlockTable(Of(all.Table.Take(rows), added), starts, [.. Enumerable.Range(0, block.Count)]);
+        return new BlockTable(Of(own.Table.Take(rows), added), starts, of ?? [.. Enumerable.Range(0, block.Count)]);
     }
 }
 

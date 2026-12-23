@@ -8,11 +8,37 @@ abstract class Node
     /// <summary>Where the part stands in the text of the formula.</summary>
     public int Start, End;
 
-    /// <summary>The tables of the model whose rows left to see it looks at, one bit for each of the first 63; the last stands for all others.</summary>
-    public ulong Reads;
+    ulong reads;
+
+    /// <summary>
+    /// The tables of the model whose rows left to see it looks at, one bit for each of the first 63; the last stands for all others. A part that says
+    /// so itself sees every filter there is.
+    /// </summary>
+    public ulong Reads
+    {
+        get => reads;
+        set
+        {
+            reads = Looks = value;
+            if (value != 0)
+                Unseen = ColumnSet.None;
+        }
+    }
+
+    /// <summary>The same without what only ALLSELECTED looks at, which sees nothing of what tells one cell of a query from another.</summary>
+    public ulong Looks { get; protected set; }
+
+    /// <summary>The columns ALLSELECTED speaks of in it; null where it does not stand there.</summary>
+    public ColumnSet? Selected { get; protected set; }
 
     /// <summary>Whether its value depends on the filters it is calculated under.</summary>
-    public bool UsesFilters => Reads != 0;
+    public bool UsesFilters => reads != 0;
+
+    /// <summary>
+    /// The columns whose filters make no difference to it, as others take their place before it looks at any: a measure calculated for each customer
+    /// does not see which customer was chosen. All of them, where it looks at no filters.
+    /// </summary>
+    public ColumnSet Unseen = ColumnSet.All;
 
     /// <summary>What a part reads that looks at the filters themselves.</summary>
     public const ulong Everything = ~0UL;
@@ -50,7 +76,10 @@ abstract class Node
 
     internal void DependOn(Node node)
     {
-        Reads |= node.Reads;
+        reads |= node.reads;
+        Looks |= node.Looks;
+        Selected = Selected == null ? node.Selected : node.Selected == null ? Selected : Selected.And(node.Selected);
+        Unseen = Unseen.Common(node.Unseen);
         Follows |= node.Follows;
         Selects |= node.Selects;
         Changes |= node.Changes;
@@ -60,6 +89,16 @@ abstract class Node
 
     /// <summary>Says where in the formula something went wrong, for a reason found without a place.</summary>
     protected DaxException Placed(DaxException e) => End > Start ? e.At(Start, End - Start) : e;
+}
+
+/// <summary>Several parts, for what they depend on together.</summary>
+sealed class PartsNode : Node
+{
+    public PartsNode(IEnumerable<Node?> parts)
+    {
+        foreach (var part in parts)
+            Uses(part);
+    }
 }
 
 /// <summary>A part that gives one value.</summary>
@@ -80,10 +119,16 @@ abstract class ScalarNode(DaxType type) : Node
     {
         if (block.Count == 0)
             return;
-        if (block.Varies(this))
-            FillOneByOne(block, values);
-        else
+        if (!block.Varies(this))
             Array.Fill(values, Evaluate(block.Frame, block.Filters), 0, block.Count);
+        else if (!block.EachSet(this, (part, elements) =>
+        {
+            var own = new ModelValue[elements.Length];
+            Fill(part, own);
+            for (var i = 0; i < own.Length; i++)
+                values[elements[i]] = own[i];
+        }))
+            FillOneByOne(block, values);
     }
 
     /// <summary>What <see cref="Fill"/> gives, calculated for each element by itself.</summary>
@@ -222,7 +267,8 @@ abstract class TableNode(Schema schema) : Node
     /// For cells that differ by their filters which of them each row counts for, where the table is made of rows of one of the model and that can be
     /// told in one pass; null where it cannot.
     /// </summary>
-    public virtual Grouping? RowsFor(Block block) => null;
+    /// <param name="sets">Whether several groups may make up the rows of a cell (<see cref="Grouping.Unions"/>).</param>
+    public virtual Grouping? RowsFor(Block block, bool sets = false) => null;
 
     /// <summary>
     /// The tables for all elements of a block, so that what is calculated for their rows can be calculated for all of them at once. Without a better
@@ -230,6 +276,9 @@ abstract class TableNode(Schema schema) : Node
     /// </summary>
     public virtual BlockTable All(Block block)
     {
+        var parts = new List<(BlockTable, int[])>();
+        if (block.EachSet(this, (part, elements) => parts.Add((All(part), elements))))
+            return BlockTable.Joined(Schema, parts, block);
         var (tables, of) = (new List<TableValue>(), new int[block.Count]);
         if (!block.Varies(this))
         {

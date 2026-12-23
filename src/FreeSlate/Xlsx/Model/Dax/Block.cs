@@ -30,11 +30,11 @@ sealed class Block
     readonly Block? outer;
     readonly int[]? places;
 
-    /// <summary>What was found out of the tables of the model for the filters and keys: blocks with the same share it.</summary>
-    readonly Dictionary<TableStore, Grouping?> groupings;
+    /// <summary>What was found out of the tables of the model for the filters and keys, with sets and without: blocks with the same share it.</summary>
+    readonly Dictionary<(TableStore Table, bool Sets), Grouping?> groupings;
 
     Block(Frame frame, FilterContext filters, int count, Key[] keys, (int Place, int[]? Rows)[] rows, List<(int Place, BlockVariable Variable)> variables, Block? outer, int[]? places,
-        Dictionary<TableStore, Grouping?>? groupings = null)
+        Dictionary<(TableStore, bool), Grouping?>? groupings = null)
     {
         (Frame, Count, this.variables, this.outer, this.places, this.groupings) = (frame, count, variables, outer, places, groupings ?? []);
         if (count > 0 && Array.Exists(keys, k => k.IsCommon))
@@ -42,14 +42,13 @@ sealed class Block
             filters = filters.With([], null, [.. keys.Where(k => k.IsCommon).Select(k => k.FilterAt(0))]);
             keys = Array.FindAll(keys, k => !k.IsCommon);
         }
-        if (count > 0 && Array.Exists(rows, IsCommon))
+        if (count > 0 && rows.Length > 0)
         {
+            // What does not depend on a row is calculated at any: the first one.
             foreach (var row in rows)
-            {
-                if (IsCommon(row))
-                    frame.Rows[row.Place] = row.Rows == null ? 0 : row.Rows[0];
-            }
-            rows = Array.FindAll(rows, r => !IsCommon(r));
+                frame.Rows[row.Place] = row.Rows == null ? 0 : row.Rows[0];
+            if (Array.Exists(rows, IsCommon))
+                rows = Array.FindAll(rows, r => !IsCommon(r));
         }
         (Filters, Keys, this.rows) = (filters, keys, rows);
         foreach (var (place, _) in rows)
@@ -72,25 +71,28 @@ sealed class Block
     /// <summary>The rows of a table that differ by what they filter too.</summary>
     public static Block Of(Frame frame, FilterContext filters, Key[] keys, int place, int count) => new(frame, filters, count, keys, [(place, null)], [], null, null);
 
-    ulong? affected;
+    /// <summary>For each key the tables whose rows left to see it makes others.</summary>
+    ulong[]? affected;
 
-    /// <summary>The tables whose rows left to see the keys make others for each element.</summary>
-    ulong Affected
+    /// <summary>Whether what a key filters makes a difference to a part of the formula.</summary>
+    bool Sees(Node node, int key)
     {
-        get
-        {
-            if (affected != null)
-                return affected.Value;
-            var tables = 0UL;
-            foreach (var key in Keys)
-                tables |= key.Affects(Filters);
-            affected = tables;
-            return tables;
-        }
+        affected ??= Array.ConvertAll(Keys, k => k.Affects(Filters));
+        return (node.Reads & affected[key]) != 0 && !Keys[key].IsIn(node.Unseen);
     }
 
     /// <summary>Whether a part of the formula can have another value for each element.</summary>
-    public bool Varies(Node node) => VariesByRow(node) || node.Reads != 0 && Keys.Length > 0 && (node.Reads & Affected) != 0;
+    public bool Varies(Node node)
+    {
+        if (VariesByRow(node))
+            return true;
+        for (var key = 0; key < Keys.Length && node.UsesFilters; key++)
+        {
+            if (Sees(node, key))
+                return true;
+        }
+        return false;
+    }
 
     /// <summary>Whether it can for another reason than the filters.</summary>
     public bool VariesByRow(Node node) => Count != 1 && node.Changes || (node.Rows & rowMask) != 0 || (node.Variables & variableMask) != 0;
@@ -193,37 +195,45 @@ sealed class Block
     }
 
     /// <summary>
-    /// Goes over the elements in groups for which a part of the formula is the same: cells of one year, say, for what only looks at the dates. For
-    /// each group its elements make a block, in which the part does not vary any more.
+    /// Whether it does when the part is calculated for one of the elements, with all this filters: for ALLSELECTED what tells the cells of a query apart
+    /// is no difference then.
     /// </summary>
-    /// <returns>Whether that is possible; false where each element is another.</returns>
-    public bool Each(Node node, Action<Block, int[]> calculate)
+    bool Matters(Node node, int key)
+    {
+        if (!Sees(node, key))
+            return false;
+        return (node.Looks & affected![key]) != 0 || node.Selected != null && (Keys[key].Groups != null || Keys[key].Shadow == null && Keys[key].Columns.Any(node.Selected.Contains));
+    }
+
+    /// <summary>What tells the elements apart for a part of the formula: for each reason a number of each element; null where every one is another.</summary>
+    /// <param name="known">The variables among the reasons, with their values.</param>
+    /// <param name="alone">Whether the part is calculated for single elements, and not under what they have in common.</param>
+    List<int[]>? Apart(Node node, List<(int Place, ModelValue[] Values)>? known, bool alone)
     {
         if (node.Changes || Count < 2)
-            return false;
+            return null;
         var codes = new List<int[]>();
-        foreach (var key in Keys)
+        for (var key = 0; key < Keys.Length; key++)
         {
             // Below zero stands a value the column does not have: a code like any other here.
-            if ((node.Reads & key.Affects(Filters)) != 0)
-                codes.Add(Tuples.Risen(key.Codes));
+            if (alone ? Matters(node, key) : Sees(node, key))
+                codes.Add(Tuples.Risen(Keys[key].Codes));
         }
         foreach (var (place, list) in rows)
         {
             if ((node.Rows & Node.Bit(place)) == 0)
                 continue;
             if (list == null)
-                return false;
+                return null;
             codes.Add(list);
         }
-        var known = new List<(int Place, ModelValue[] Values)>();
         foreach (var place in variables.Select(v => v.Place).Distinct())
         {
             if ((node.Variables & Node.Bit(place)) == 0)
                 continue;
             var values = new ModelValue[Count];
             Variable(place)!.CopyTo(this, values);
-            known.Add((place, values));
+            known?.Add((place, values));
             var (numbers, own) = (new Dictionary<ModelValue, int>(), new int[Count]);
             for (var i = 0; i < own.Length; i++)
             {
@@ -232,6 +242,19 @@ sealed class Block
             }
             codes.Add(own);
         }
+        return codes;
+    }
+
+    /// <summary>
+    /// Goes over the elements in groups for which a part of the formula is the same: cells of one year, say, for what only looks at the dates. For
+    /// each group its elements make a block, in which the part does not vary any more.
+    /// </summary>
+    /// <returns>Whether that is possible; false where each element is another.</returns>
+    public bool Each(Node node, Action<Block, int[]> calculate)
+    {
+        var known = new List<(int Place, ModelValue[] Values)>();
+        if (Apart(node, known, false) is not { } codes)
+            return false;
         var count = Tuples.Groups(System.Runtime.InteropServices.CollectionsMarshal.AsSpan(codes), Count, out var groupOf);
         if (count == Count)
             return false;
@@ -248,11 +271,63 @@ sealed class Block
         return true;
     }
 
-    /// <summary>Which element each row of a table counts for, where one pass over the rows can tell; null where it cannot.</summary>
-    public Grouping? GroupingOf(TableStore table)
+    /// <summary>One of all elements that are the same to a part of the formula: what is worked out for these holds for all.</summary>
+    /// <param name="more">What tells the elements apart besides: for each a number.</param>
+    /// <param name="firsts">Which elements they are.</param>
+    /// <param name="of">For each element which of them it is like.</param>
+    /// <returns>Null where all are different.</returns>
+    public Block? Fewer(Node node, int[]? more, out int[] firsts, out int[] of)
     {
-        if (!groupings.TryGetValue(table, out var grouping))
-            groupings[table] = grouping = Grouping.Of(this, table);
+        (firsts, of) = ([], []);
+        if (Apart(node, null, true) is not { } codes)
+            return null;
+        if (more != null)
+            codes.Add(more);
+        var count = Tuples.Groups(System.Runtime.InteropServices.CollectionsMarshal.AsSpan(codes), Count, out of);
+        if (count == Count)
+            return null;
+        firsts = new int[count];
+        for (int element = 0, next = 0; next < count; element++)
+        {
+            if (of[element] == next)
+                firsts[next++] = element;
+        }
+        return Take(firsts);
+    }
+
+    /// <summary>
+    /// Goes over the elements in groups with the same set, where a formula has made a set of values a filter for each: of several such filters that with
+    /// the fewest sets.
+    /// </summary>
+    /// <returns>False where there is no such filter that the part of the formula sees.</returns>
+    public bool EachSet(Node node, Action<Block, int[]> calculate)
+    {
+        Key? least = null;
+        for (var key = 0; key < Keys.Length; key++)
+        {
+            if (Keys[key].Sets is { } sets && Sees(node, key) && (least == null || sets.Count < least.Sets!.Count))
+                least = Keys[key];
+        }
+        if (least == null)
+            return false;
+        var count = Tuples.Groups([least.Codes], Count, out var groupOf);
+        var (starts, elements) = Tuples.Sorted(groupOf, count);
+        for (var group = 0; group < count; group++)
+        {
+            Frame.Run.Step();
+            var own = elements[starts[group]..starts[group + 1]];
+            calculate(Take(own), own);
+        }
+        return true;
+    }
+
+    /// <summary>Which element each row of a table counts for, where one pass over the rows can tell; null where it cannot.</summary>
+    /// <param name="sets">Whether several groups may make up what counts for an element (<see cref="Grouping.Unions"/>).</param>
+    public Grouping? GroupingOf(TableStore table, bool sets = false)
+    {
+        sets &= Array.Exists(Keys, k => k.Sets != null);
+        if (!groupings.TryGetValue((table, sets), out var grouping))
+            groupings[(table, sets)] = grouping = Grouping.Of(this, table, sets);
         return grouping;
     }
 }
@@ -327,6 +402,25 @@ sealed class BlockTable(TableValue table, int[] starts, int[] of)
     /// <summary>For each element which table is its own.</summary>
     public readonly int[] Of = of;
 
+    /// <summary>Where the rows of each start, and at last where they end.</summary>
+    public int[] Starts => starts;
+
+    /// <summary>The tables of all elements of a block from those of its parts.</summary>
+    /// <param name="parts">Each with the elements it is for.</param>
+    public static BlockTable Joined(Schema schema, List<(BlockTable Tables, int[] Elements)> parts, Block block)
+    {
+        var (all, of) = (new List<int> { 0 }, new int[block.Count]);
+        foreach (var (tables, elements) in parts)
+        {
+            var (first, rows) = (all.Count - 1, all[^1]);
+            for (var table = 0; table < tables.Count; table++)
+                all.Add(block.Frame.Run.Fits((long)rows + tables.Starts[table + 1]));
+            for (var i = 0; i < elements.Length; i++)
+                of[elements[i]] = first + tables.Of[i];
+        }
+        return new BlockTable(GenerateNode.Joined(schema, parts.ConvertAll(p => p.Tables.Table), block.Frame.Run.Collation, true), [.. all], of);
+    }
+
     /// <summary>How many different tables there are.</summary>
     public int Count => starts.Length - 1;
 
@@ -380,6 +474,23 @@ sealed class BlockTable(TableValue table, int[] starts, int[] of)
         }
     }
 
+    /// <summary>
+    /// One of all elements that have the same table and for which a formula gives the same for its rows: the rank among all customers is looked for in
+    /// one list for each year, however many customers there are.
+    /// </summary>
+    /// <param name="own">The tables of these.</param>
+    /// <param name="of">For each element which of them it is like; null where all are different, and then the block is the one there was.</param>
+    public Block Fewer(Block block, Node value, out BlockTable own, out int[]? of)
+    {
+        if (block.Fewer(value, Of, out var firsts, out var likes) is not { } fewer)
+        {
+            (own, of) = (this, null);
+            return block;
+        }
+        (own, of) = (new BlockTable(Table, starts, Array.ConvertAll(firsts, e => Of[e])), likes);
+        return fewer;
+    }
+
     /// <summary>What a formula gives for each row, where it is the same for all elements that have the row.</summary>
     public ModelValue[] Common(Block block, int place, ScalarNode value) => value.Values(RowBlock.Over(block.Frame, block.Filters, place, Table));
 
@@ -400,19 +511,22 @@ sealed class BlockTable(TableValue table, int[] starts, int[] of)
     }
 }
 
-/// <summary>What the elements of a block filter of one column, of a table or by groups of rows: each one value, one row or one group.</summary>
+/// <summary>What the elements of a block filter of one column, of a table, by groups of rows or by sets: each one value, one row, one group or one set.</summary>
 sealed class Key
 {
     public readonly ColumnStore? Column;
 
-    /// <summary>For each element the code of its value, its row of the table or the number of its group.</summary>
+    /// <summary>For each element the code of its value, its row of the table or the number of its group or set.</summary>
     public readonly int[] Codes;
 
-    /// <summary>The table with all its rows belong to, whose rows the codes are; null for a column or groups.</summary>
+    /// <summary>The table with all its rows belong to, whose rows the codes are; null for others.</summary>
     public readonly Expansion? Table;
 
-    /// <summary>The groups the codes are the numbers of; null for a column or a table.</summary>
+    /// <summary>The groups the codes are the numbers of; null for others.</summary>
     public readonly GroupSet? Groups;
+
+    /// <summary>The sets the codes are the numbers of, which a formula has made; null for others.</summary>
+    public readonly FilterSets? Sets;
 
     /// <summary>Columns that are not filtered any more; for groups all whose filters were taken away since.</summary>
     readonly ColumnSet? removed;
@@ -434,7 +548,7 @@ sealed class Key
         foreach (var table in filters.Store.Tables)
         {
             var expansion = filters.Expand(table);
-            if (Column != null ? expansion.Reaches(Column.Table) : Groups?.Touches(expansion) ?? Array.Exists(Table!.Tables, expansion.Reaches))
+            if (Column != null ? expansion.Reaches(Column.Table) : Groups?.Touches(expansion) ?? Sets?.Touches(expansion) ?? Array.Exists(Table!.Tables, expansion.Reaches))
                 tables |= Node.Bit(table.Index);
         }
         return tables;
@@ -446,12 +560,25 @@ sealed class Key
 
     public Key(GroupSet groups, int[] numbers, ColumnSet? removed = null) => (Groups, Codes, this.removed) = (groups, numbers, removed);
 
+    public Key(FilterSets sets, int[] numbers) => (Sets, Codes) = (sets, numbers);
+
     /// <summary>Whether it still filters all it did at first.</summary>
     public bool IsWhole => removed == null || Groups != null && !Groups.Columns.Any(removed.Contains);
 
     public IEnumerable<ColumnStore> Columns => Column != null ? [Column]
+        : Sets != null ? Sets.Columns
         : Groups == null ? new RowsFilter(RowSet.Everything(Table!.Table), Table, removed).Columns
         : removed == null ? Groups.Columns : Groups.Columns.Where(c => !removed.Contains(c));
+
+    /// <summary>What it filters of some columns; null where nothing.</summary>
+    public Key? Only(ColumnSet columns)
+    {
+        var others = new ColumnSet().AddAll(Columns.Where(c => !columns.Contains(c)));
+        return others.IsEmpty ? this : Without(others);
+    }
+
+    /// <summary>Whether all it filters are some columns.</summary>
+    public bool IsIn(ColumnSet columns) => columns.Everything || !columns.IsEmpty && (Column != null ? columns.Contains(Column) : Columns.All(columns.Contains));
 
     public Key Take(int[] elements) => With(Array.ConvertAll(elements, e => Codes[e]), Shadow);
 
@@ -459,6 +586,7 @@ sealed class Key
     public Key Under(Shadow shadow) => With(Codes, shadow);
 
     Key With(int[] codes, Shadow? shadow) => Column != null ? new Key(Column, codes) { Shadow = shadow }
+        : Sets != null ? new Key(Sets, codes)
         : Groups != null ? new Key(Groups, codes, removed) : new Key(Table!, codes, removed) { Shadow = shadow };
 
     /// <summary>Groups without the difference that some columns make: what ALLSELECTED goes back to.</summary>
@@ -475,6 +603,8 @@ sealed class Key
             return new CodesFilter(new CodeSet(Column, code < 0 ? [] : [code])).Of(Shadow);
         if (Groups != null)
             return Groups.FilterOf(code, removed)!;
+        if (Sets != null)
+            return Sets.FilterOf(code);
         var table = Table!.Table;
         return new RowsFilter(code >= table.Rows ? new RowSet(table, [], 0, true) : new RowSet(table, [code], 1, false), Table, removed).Of(Shadow);
     }
@@ -489,6 +619,8 @@ sealed class Key
             var all = removed == null ? columns : removed.And(columns);
             return Groups.Columns.All(all.Contains) ? null : new Key(Groups, Codes, all);
         }
+        if (Sets != null)
+            return Sets.Without(columns) is not { } rest ? null : rest == Sets ? this : new Key(rest, Codes);
         var filter = new RowsFilter(RowSet.Everything(Table!.Table), Table, removed);
         var left = filter.Without(columns);
         return left == null ? null : ReferenceEquals(left, filter) ? this : new Key(Table, Codes, removed == null ? columns : removed.And(columns)) { Shadow = Shadow };
@@ -507,15 +639,18 @@ sealed class Grouping
     /// <summary>For each of them the number of its group; -1 for none.</summary>
     public readonly int[] GroupOf;
 
-    /// <summary>For each element the group whose rows are its own; -1 where no row is.</summary>
+    /// <summary>For each element the group whose rows are its own, or which of the <see cref="Unions"/>; -1 where no row is.</summary>
     public readonly int[] Groups;
 
     /// <summary>How many groups there are; one at least, where no element has any row too.</summary>
     public readonly int Count;
 
-    Grouping(RowSet rows, int[] groupOf, int[] groups, int count) => (Rows, GroupOf, Groups, Count) = (rows, groupOf, groups, count);
+    /// <summary>Where a set of values is filtered for each element the groups that make up what counts; null where one group does.</summary>
+    public readonly Unions? Unions;
 
-    /// <summary>Gives every element what its group has; one without rows has a blank.</summary>
+    Grouping(RowSet rows, int[] groupOf, int[] groups, int count, Unions? unions = null) => (Rows, GroupOf, Groups, Count, Unions) = (rows, groupOf, groups, count, unions);
+
+    /// <summary>Gives every element what its group has, or its groups together; one without rows has a blank.</summary>
     public void Spread(ModelValue[] results, ModelValue[] values)
     {
         for (var i = 0; i < Groups.Length; i++)
@@ -528,10 +663,11 @@ sealed class Grouping
     {
         if (places.Length == Rows.Count)
             return this;
-        return new Grouping(new RowSet(Rows.Table, Array.ConvertAll(places, p => Rows[p]), places.Length, false), Array.ConvertAll(places, p => GroupOf[p]), Groups, Count);
+        return new Grouping(new RowSet(Rows.Table, Array.ConvertAll(places, p => Rows[p]), places.Length, false), Array.ConvertAll(places, p => GroupOf[p]), Groups, Count, Unions);
     }
 
-    public static Grouping? Of(Block block, TableStore table)
+    /// <param name="sets">Whether an element may have the rows of several groups.</param>
+    public static Grouping? Of(Block block, TableStore table, bool sets)
     {
         if (block.Filters.Switches?.Both.Any() ?? false)
             return null;
@@ -539,8 +675,18 @@ sealed class Grouping
         var readers = new List<CodeReader>();
         var codes = new List<int[]>();
         var widths = new List<int>();
+        Key? united = null;
         foreach (var key in block.Keys)
         {
+            if (key.Sets != null)
+            {
+                if (!key.Sets.Touches(expansion))
+                    continue;
+                if (!sets || united != null)
+                    return null;
+                united = key;
+                continue;
+            }
             if (key.Column != null)
             {
                 if (!expansion.Reaches(key.Column.Table))
@@ -564,8 +710,7 @@ sealed class Grouping
             var other = key.Table!.Table;
             if (expansion.Reaches(other) && key.IsWhole && other.Twins == null)
             {
-                // Rows that belong to others by the relationships there are now than when they were read count for none.
-                readers.Add(block.Filters.Expand(other).Agreeing(key.Table) is { } agree ? Agreed(expansion, other, agree) : new CodeReader(expansion, other));
+                readers.Add(RowIn(expansion, other, key.Table, block.Filters));
                 widths.Add(other.Rows + 2);
                 codes.Add(key.Codes);
                 continue;
@@ -577,16 +722,57 @@ sealed class Grouping
         var index = new TupleIndex([.. codes], [.. widths], block.Count);
         var rows = block.Filters.Visible(table);
         var groupOf = new int[rows.Count];
-        if (readers.Count == 0)
-            return new Grouping(rows, groupOf, index.Ids, Math.Max(index.Count, 1));
         for (var i = 0; i < readers.Count; i++)
             readers[i].Next(index, i, rows, groupOf);
-        return new Grouping(rows, groupOf, index.Ids, Math.Max(index.Count, 1));
+        var grouping = new Grouping(rows, groupOf, index.Ids, Math.Max(index.Count, 1));
+        return united == null ? grouping : grouping.United(united, expansion, block);
     }
 
-    /// <summary>For each row of a table the row of another it belongs to, where that is one of some.</summary>
-    static CodeReader Agreed(Expansion from, TableStore other, bool[] some)
+    /// <summary>The same with a group for each member of the sets that are filtered besides; null where that is no way, or a long one.</summary>
+    Grouping? United(Key key, Expansion table, Block block)
     {
+        if (key.Sets!.For(table, block.Filters) is not var (members, readers))
+            return null;
+        var pairCount = Tuples.Groups([key.Codes, Tuples.Risen(Groups)], block.Count, out var pairOf);
+        var (pairs, starts, sum) = (new (int Set, int Other)[pairCount], key.Sets.Starts, 0L);
+        for (int element = 0, next = 0; next < pairCount; element++)
+        {
+            if (pairOf[element] != next)
+                continue;
+            pairs[next++] = (key.Codes[element], Groups[element]);
+            sum += starts[key.Codes[element] + 1] - starts[key.Codes[element]];
+        }
+        // Where the sets are large and few, their rows are looked at for each sooner than their members for each element.
+        if (sum > Math.Max(1L << 22, 2L * key.Sets.Count * Rows.Count))
+            return null;
+        var memberOf = new int[Rows.Count];
+        for (var i = 0; i < readers.Length; i++)
+            readers[i].Next(members, i, Rows, memberOf);
+        var (width, count) = (Math.Max(members.Count, 1), 0);
+        var few = (long)width * Count <= Math.Max(1 << 20, 4L * Rows.Count) ? new int[width * Count] : null;
+        var many = few == null ? new Dictionary<long, int>() : null;
+        for (var i = 0; i < memberOf.Length; i++)
+        {
+            if (memberOf[i] < 0 || GroupOf[i] < 0)
+            {
+                memberOf[i] = -1;
+                continue;
+            }
+            var at = (long)GroupOf[i] * width + memberOf[i];
+            ref var group = ref few != null ? ref few[at] : ref System.Runtime.InteropServices.CollectionsMarshal.GetValueRefOrAddDefault(many!, at, out _);
+            if (group == 0)
+                group = ++count;
+            memberOf[i] = group - 1;
+        }
+        return new Grouping(Rows, memberOf, pairOf, Math.Max(count, 1), new Unions(starts, members.Ids, width, pairs, few, many));
+    }
+
+    /// <summary>Reads for the rows of a table the row of another they belong to. One that belongs to others now than when it was read is none.</summary>
+    /// <param name="read">The other table as it was when its rows were read.</param>
+    public static CodeReader RowIn(Expansion from, TableStore other, Expansion read, FilterContext filters)
+    {
+        if (filters.Expand(other).Agreeing(read) is not { } some)
+            return new CodeReader(from, other);
         var rows = ReferenceEquals(from.Table, other) ? [.. Enumerable.Range(0, other.Rows)] : from.RowsIn(other);
         return new CodeReader(from.Table, Array.ConvertAll(rows, row => row < some.Length && !some[row] ? other.Rows + 1 : row), other.Rows + 2);
     }

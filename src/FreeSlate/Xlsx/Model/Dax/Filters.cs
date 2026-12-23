@@ -9,6 +9,9 @@ sealed class ColumnSet
 
     public static readonly ColumnSet All = new() { Everything = true };
 
+    /// <summary>No column at all; nothing is ever added to it.</summary>
+    public static readonly ColumnSet None = new();
+
     public ColumnSet Add(ColumnStore column)
     {
         columns.Add(column);
@@ -49,6 +52,19 @@ sealed class ColumnSet
         both.columns.UnionWith(columns);
         both.columns.UnionWith(other.columns);
         return both;
+    }
+
+    /// <summary>The columns that are in both.</summary>
+    public ColumnSet Common(ColumnSet other)
+    {
+        if (Everything)
+            return other;
+        if (other.Everything || ReferenceEquals(this, other))
+            return this;
+        var common = new ColumnSet();
+        common.columns.UnionWith(columns);
+        common.columns.IntersectWith(other.columns);
+        return common.IsEmpty ? None : common;
     }
 }
 
