@@ -363,6 +363,11 @@ static class ModelParts
         return connection.Element(main + "extLst")?.Elements(main + "ext").Elements(X15 + "connection").FirstOrDefault();
     }
 
+    /// <summary>The number of the connection to the model itself, by which pivot caches name it; null where the workbook has none.</summary>
+    public static int? ModelConnectionId(OpcPackage package, string workbook) =>
+        Connections(package, workbook)?.Root is { } root && root.Elements(root.Name.Namespace + "connection").FirstOrDefault(IsModel) is { } connection
+            && int.TryParse((string?)connection.Attribute("id"), NumberStyles.None, CultureInfo.InvariantCulture, out var id) ? id : null;
+
     /// <summary>Whether a connection is the one to the model itself.</summary>
     static bool IsModel(XElement connection) => (string?)Extension(connection)?.Attribute("model") is "1" or "true";
 }

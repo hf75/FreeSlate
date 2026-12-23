@@ -43,6 +43,12 @@ public sealed partial class PivotCache
     {
         if (!AllowRefresh)
             throw new InvalidOperationException("The PivotTable report is set not to be refreshed.");
+        if (IsOnModel)
+        {
+            // The tables of the model that come from the workbook are filled anew; the others stay (see DataModel.Refresh).
+            Workbook.Model.Refresh();
+            return;
+        }
         PivotChange.Run(Workbook, PivotTables, this, () =>
         {
             before?.Invoke();

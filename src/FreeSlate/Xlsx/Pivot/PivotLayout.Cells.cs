@@ -216,6 +216,13 @@ sealed partial class PivotLayout
             if ((uint)page.Field >= (uint)definition.Fields.Count)
                 continue;
             var (row, left) = FilterCell(j);
+            if (answers is ModelAnswers { View: var view } && j < view.Pages.Count)
+            {
+                // A filter of the data model has the name of its hierarchy, and shows what the member chosen is called; "All" in every language (measured).
+                Cell(row, left, view.Pages[j].Entry!.Caption, Style(0, button: true));
+                Cell(row, left + 1, view.Pages[j] is { Several: true, Chosen.Count: > 0 } ? words.MultipleItems : view.Pages[j].PageCaption.Length > 0 ? view.Pages[j].PageCaption : words.Blank);
+                continue;
+            }
             Cell(row, left, page.Caption ?? FieldCaption(page.Field), Style(0, button: true));
             var field = definition.Fields[page.Field];
             if (page.Item >= 0 && page.Item < field.Items.Count)
@@ -436,17 +443,20 @@ sealed partial class PivotLayout
                 if ((uint)d >= (uint)dataCount)
                     continue;
                 var value = Value(rowLine, columnLine, d);
+                var format = formats[d];
+                if (answers != null && definition.DataFields[d].NumberFormatId == null && answers.Format(rowLine.Node, columnLine.Node, d) is { } own)
+                    format = Style(own);
                 if (value.IsEmpty)
                 {
                     if (definition.ShowMissing && definition.MissingCaption is { Length: > 0 } missing)
                         value = Caption(missing);
                     // A cell without a value has the data field's number format all the same (measured with the corpus).
-                    else if (formats[d] == 0)
+                    else if (format == 0)
                         continue;
                 }
                 else if (value.IsError && definition.ShowError && definition.ErrorCaption != null)
                     value = Caption(definition.ErrorCaption);
-                cells.Add((top + firstDataRow + i, left + firstDataColumn + j, value, formats[d]));
+                cells.Add((top + firstDataRow + i, left + firstDataColumn + j, value, format));
             }
         }
         return cells;
@@ -565,7 +575,7 @@ sealed partial class PivotLayout
     string FieldCaption(int field) =>
         field < 0 ? definition.DataCaption : definition.Fields[field].Caption ?? (field < cacheFields.Count ? cacheFields[field].Caption : "");
 
-    string DataName(int d) => (uint)d < (uint)dataCount ? definition.DataFields[d].Name : "";
+    string DataName(int d) => (uint)d >= (uint)dataCount ? "" : definition.DataFields[d] is { Name.Length: 0 } data ? FieldCaption(data.Field) : definition.DataFields[d].Name;
 
     (CellValue Value, int Format) StepLabel(Step step) =>
         step.Node is { } node ? ItemLabel(node.Field, node.Place) : (DataName(step.Data), 0);
@@ -658,8 +668,10 @@ sealed partial class PivotLayout
             location.SetAttributeValue("rowPageCount", null);
             location.SetAttributeValue("colPageCount", null);
         }
-        Items(root, "rowItems", Rows.Lines);
-        Items(root, "colItems", Columns.Lines);
+        // A table on the data model without values has no lines on an axis nothing stands on (measured: make 41, "no value").
+        var bare = answers is ModelAnswers && dataCount == 0;
+        Items(root, "rowItems", bare && Rows.Fields.Count == 0 ? [] : Rows.Lines);
+        Items(root, "colItems", bare && Columns.Fields.Count == 0 ? [] : Columns.Lines);
     }
 
     static void Items(XElement root, string name, List<Line> lines)

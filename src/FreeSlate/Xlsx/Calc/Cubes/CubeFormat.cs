@@ -77,6 +77,9 @@ readonly record struct CubeFormat(string? Code, int Id)
         return true;
     }
 
+    /// <summary>The number of the built-in format (numFmtId) it is; null for a code, and for one that says nothing.</summary>
+    public int? BuiltIn => (uint)Id < (uint)places.Length ? places[Id] : null;
+
     /// <summary>The number format it is; null where it says nothing beside General.</summary>
     public NumberFormat? Shown(Culture culture)
     {

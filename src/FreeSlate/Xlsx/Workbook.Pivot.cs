@@ -53,11 +53,21 @@ public sealed partial class Workbook
     /// <exception cref="InvalidOperationException">A cache could not be refreshed (<see cref="PivotCache.Refresh()"/>); those before it are.</exception>
     public void RefreshPivotTables()
     {
+        // The data model first, which other caches may lie on no less than tables of the workbook do.
+        if (PivotCaches.FirstOrDefault(c => c.AllowRefresh && c.IsOnModel) is { } modeled)
+            modeled.Refresh();
         foreach (var cache in PivotCaches)
         {
             if (cache.AllowRefresh && (cache.SourceKind is PivotSourceKind.Range or PivotSourceKind.Table or PivotSourceKind.Name || cache.SourceKind == PivotSourceKind.Consolidation && !cache.HasRangesOutside))
                 cache.Refresh();
         }
+    }
+
+    /// <summary>Lays out the pivot tables on the data model anew: what it says changed.</summary>
+    internal void RenewModelPivots()
+    {
+        foreach (var cache in PivotCaches.Where(c => c.IsOnModel).ToList())
+            PivotChange.Run(this, cache.PivotTables, cache, () => { });
     }
 
     /// <summary>

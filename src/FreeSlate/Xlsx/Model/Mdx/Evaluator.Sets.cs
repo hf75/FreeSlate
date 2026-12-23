@@ -650,6 +650,9 @@ sealed partial class Evaluator
                 : s[3].Hierarchy is { } hierarchy ? Array.IndexOf(set.Hierarchies, hierarchy) : e.ToCount(s[3]);
             if ((uint)place >= (uint)set.Width)
                 return members != null ? s[0] : throw new MdxException("The set has no such hierarchy.");
+            // The members are looked for in their own hierarchy, which may be another one than that to drill down in: so pivot tables ask for the
+            // items of a field inside those of the one around it.
+            var where = members != null && chosen.Width == 1 && Array.IndexOf(set.Hierarchies, chosen.Hierarchies[0]) is >= 0 and var theirs ? theirs : place;
             if (toggle)
             {
                 var up = DrilledUp(set, chosen);
@@ -671,7 +674,7 @@ sealed partial class Evaluator
             {
                 result.Add(set[t]);
                 var member = set[t][place];
-                if (members == null ? member.Depth == depth && member.Calculated == null : lookup.Contains(member))
+                if (members == null ? member.Depth == depth && member.Calculated == null : lookup.Contains(set[t][where]))
                 {
                     if (t + 1 < set.Count && IsBelow(set[t], set[t + 1], place))
                         continue;
@@ -688,7 +691,7 @@ sealed partial class Evaluator
                     Member[] next = [.. tuple];
                     next[place] = child;
                     result.Add(next);
-                    if (recursive && lookup.Contains(child))
+                    if (recursive && where == place && lookup.Contains(child))
                         AddBelow(next, child);
                 }
             }

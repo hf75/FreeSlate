@@ -1,0 +1,281 @@
+# Pivot tables on the data model: what they show, and what Excel writes for them.
+== one field
+base P
+given shop
+olap "row Products[Color]" "value [Total]" "mdx"
+== no value
+base P
+given shop
+olap "row Products[Color]" "mdx"
+== only a value
+base P
+given shop
+olap "value [Total]" "mdx"
+== nothing
+base P
+given shop
+olap "layout compact"
+== rows and columns
+base P
+given shop
+olap "row Products[Color]" "column Dates[Year]" "value [Total]" "mdx"
+== two fields on the rows
+base P
+given shop
+olap "row Products[Color] Products[Product]" "value [Total]" "mdx"
+== two fields in outline form
+base P
+given shop
+olap "row Products[Color] Products[Product]" "value [Total]" "layout outline"
+== two fields in tabular form
+base P
+given shop
+olap "row Products[Color] Products[Product]" "value [Total]" "layout tabular"
+== fields of three tables
+base P
+given shop
+olap "row Regions[Country] Products[Color]" "column Dates[Year] Dates[Quarter]" "value [Total]" "mdx"
+== two values
+base P
+given shop
+olap "row Products[Color]" "value [Total]" "value [Orders]" "mdx"
+== two values on the rows
+base P
+given shop
+olap "row Products[Color]" "value [Total]" "value [Orders]" "values rows" "mdx"
+== two values beside years
+base P
+given shop
+olap "row Products[Color]" "column Dates[Year]" "value [Total]" "value [Orders]" "mdx"
+== an implicit measure
+base P
+given shop
+olap "row Products[Color]" "value sum Sales[Qty]" "mdx"
+== implicit measures of all kinds
+base P
+given shop
+olap "row Products[Color]" "value count Sales[Qty]" "value average Sales[Qty] 'Mean pieces'" "value max Sales[Qty]" "value min Sales[Qty]" "value distinct Sales[Qty]" "value stddev Sales[Qty]" "value stddevp Sales[Qty]" "value var Sales[Qty]" "value varp Sales[Qty]"
+== measures of all types
+base P
+given shop
+olap "row Products[Color]" "value [Share]" "value [Last order]" "value [Best customer]" "value [Any]" "value [Net total]" "value [Seen]"
+== a measure that fails
+base P
+given shop
+olap "row Products[Color]" "value [Wrong]"
+== a filter with one item
+base P
+given shop
+olap "page Products[Color]" "row Dates[Year]" "value [Total]" "choose Products[Color] &[Red]" "mdx"
+== a filter with several items
+base P
+given shop
+olap "page Products[Color]" "row Dates[Year]" "value [Total]" "several Products[Color] &[Red] &[Blue]" "mdx"
+== a filter that shows all
+base P
+given shop
+olap "page Products[Color]" "row Dates[Year]" "value [Total]" "mdx"
+== two filters
+base P
+given shop
+olap "page Products[Color] Regions[Country]" "row Dates[Year]" "value [Total]" "choose Products[Color] &[Blue]" "several Regions[Country] &[Spain] &[Poland]" "mdx"
+== a hierarchy
+base P
+given shop
+olap "row Dates[Calendar]" "value [Total]" "mdx"
+== a hierarchy with an item open
+base P
+given shop
+olap "row Dates[Calendar]" "value [Total]" "open Dates[Calendar][Year] &[2023]" "mdx"
+== a hierarchy open altogether
+base P
+given shop
+olap "row Dates[Calendar]" "value [Total]" "open-all Dates[Calendar][Year]" "open-all Dates[Calendar][Quarter]" "mdx"
+== a hierarchy on the columns and a field inside
+base P
+given shop
+olap "row Products[Kinds]" "column Dates[Calendar]" "value [Orders]" "open Products[Kinds][Colour] &[Red]" "mdx"
+== a hierarchy with a field inside
+base P
+given shop
+olap "row Dates[Calendar] Products[Color]" "value [Total]" "open Dates[Calendar][Year] &[2023]" "mdx"
+== a field with a hierarchy inside
+base P
+given shop
+olap "row Products[Color] Dates[Calendar]" "value [Total]" "open Dates[Calendar][Year] &[2023]" "mdx"
+== a hierarchy with several items as a filter
+base P
+given shop
+olap "page Dates[Calendar]" "row Products[Color]" "value [Total]" "several Dates[Calendar][Year] &[2023] &[2024]" "mdx"
+== a hierarchy as a filter
+base P
+given shop
+olap "page Dates[Calendar]" "row Products[Color]" "value [Total]" "choose Dates[Calendar][Year] &[2023]" "mdx"
+== items shown
+base P
+given shop
+olap "row Products[Color]" "value [Total]" "show Products[Color] &[Red] &[Blue]" "mdx"
+== items shown, one of them without data
+base P
+given shop
+olap "row Products[Color]" "value [Total]" "show Products[Color] &[Red] &[Black]" "mdx"
+== items hidden
+base P
+given shop
+olap "row Products[Color]" "value [Total]" "hide Products[Color] &[Red]" "mdx"
+== items of an inner field shown
+base P
+given shop
+olap "row Products[Color] Products[Product]" "value [Total]" "show Products[Product] &[Apple] &[Kite]" "mdx"
+== items of a hierarchy shown
+base P
+given shop
+olap "row Dates[Calendar]" "value [Total]" "show Dates[Calendar][Year] &[2023] &[2024]" "mdx"
+== the best two
+base P
+given shop
+olap "row Products[Color]" "value [Total]" "top Products[Color] 2 [Total]" "mdx"
+== the worst two products of each color
+base P
+given shop
+olap "row Products[Color] Products[Product]" "value [Total]" "bottom Products[Product] 2 [Total]" "mdx"
+== values greater than
+base P
+given shop
+olap "row Products[Color]" "value [Total]" "greater Products[Color] [Total] 800" "mdx"
+== labels that begin
+base P
+given shop
+olap "row Products[Color]" "value [Total]" "begins Products[Color] B" "mdx"
+== dates between
+base P
+given shop
+olap "row Dates[Date]" "value [Total]" "labels Dates[Date] 35 2023-02-01 2023-03-31" "mdx"
+== values between
+base P
+given shop
+olap "row Products[Color]" "value [Total]" "values-between Products[Color] [Total] 100 1000" "mdx"
+== the best eighty percent
+base P
+given shop
+olap "row Products[Product]" "value [Total]" "top Products[Product] 80 [Total] percent" "mdx"
+== labels that contain, and values too
+base P
+given shop
+olap "row Products[Product]" "value [Total]" "labels Products[Product] 21 l" "greater Products[Product] [Total] 100" "mdx"
+== labels between
+base P
+given shop
+olap "row Products[Product]" "value [Total]" "labels Products[Product] 27 B D" "mdx"
+== labels not like
+base P
+given shop
+olap "row Products[Product]" "value [Total]" "labels Products[Product] 16 Drill" "mdx"
+== dates after
+base P
+given shop
+olap "row Dates[Date]" "value [Total]" "labels Dates[Date] 33 2024-11-01" "mdx"
+== inner values greater than
+base P
+given shop
+olap "row Products[Color] Products[Product]" "value [Total]" "greater Products[Product] [Total] 500" "mdx"
+== labels of two fields
+base P
+given shop
+olap "row Products[Color] Products[Product]" "value [Total]" "labels Products[Product] 21 a" "labels Products[Color] 21 e" "mdx"
+== sorted by the value
+base P
+given shop
+olap "row Products[Color]" "value [Total]" "sort Products[Color] down [Total]" "mdx"
+== sorted down
+base P
+given shop
+olap "row Products[Color] Products[Product]" "value [Total]" "sort Products[Color] down" "mdx"
+== months in their order
+base P
+given shop
+olap "row Dates[Month]" "column Dates[Year]" "value [Orders]" "mdx"
+== no totals
+base P
+given shop
+olap "row Products[Color] Products[Product]" "column Dates[Year]" "value [Total]" "grand rows off" "grand columns off" "subtotals Products[Color] off" "mdx"
+== totals below
+base P
+given shop
+olap "row Products[Color] Products[Product]" "value [Total]" "subtotals bottom"
+== items without data
+base P
+given shop
+olap "row Products[Color]" "value [Total]" "set DisplayEmptyRow true" "mdx"
+== items closed
+base P
+given shop
+olap "row Products[Color] Products[Product]" "value [Total]" "closed Products[Color] &[Red]" "mdx"
+== items closed altogether
+base P
+given shop
+olap "row Products[Color] Products[Product]" "value [Total]" "closed-all Products[Color]" "mdx"
+== labels of all types
+base P
+given shop
+olap "row Categories[Taxed] Products[Price]" "value [Orders]"
+== dates on the rows
+base P
+given shop
+olap "row Sales[ShipDate]" "value [Orders]"
+== numbers with places
+base P
+given shop
+olap "row Products[Weight]" "value [Orders]"
+== formats of the table's own
+base P
+given shop
+olap "row Products[Color]" "value [Total]" "format [Total] 0.0" "caption [Total] Turnover"
+== a field taken off
+base P
+given shop
+olap "row Products[Color] Products[Product]" "value [Total]" "value [Orders]" "off Products[Color]" "remove [Total]" "mdx"
+== shares of all kinds
+base P
+given shop
+olap "row Products[Color]" "column Dates[Year]" "value [Total]" "show-as [Total] 8"
+== shares of the column
+base P
+given shop
+olap "row Products[Color]" "column Dates[Year]" "value [Total]" "show-as [Total] 7"
+== a running total
+base P
+given shop
+olap "row Dates[Year]" "value [Total]" "show-as [Total] 5 Dates[Year]"
+== a rank
+base P
+given shop
+olap "row Products[Color]" "value [Total]" "show-as [Total] 15 Products[Color]"
+== shares of the item above
+base P
+given shop
+olap "row Products[Color] Products[Product]" "value [Total]" "show-as [Total] 10"
+== differences from the year before
+base P
+given shop
+olap "row Dates[Year]" "value [Total]" "show-as [Total] 2 Dates[Year] (previous)"
+== three fields on the rows
+base P
+given shop
+olap "row Regions[Country] Products[Color] Dates[Year]" "value [Orders]" "closed Regions[Country] &[Spain]" "mdx"
+== made formulas
+base P
+given shop
+olap "row Products[Color]" "column Dates[Year]" "value [Total]" "formulas"
+== made formulas of two fields
+base P
+given shop
+olap "page Regions[Country]" "row Products[Color] Products[Product]" "value [Total]" "value [Orders]" "formulas"
+== made formulas with the filters
+base P
+given shop
+olap "page Regions[Country]" "row Products[Color]" "value [Total]" "choose Regions[Country] &[Spain]" "formulas filters"
+== the records of a value
+base P
+given shop
+olap "row Products[Color]" "column Dates[Year]" "value [Total]" "details C6"

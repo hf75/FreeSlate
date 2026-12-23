@@ -50,7 +50,7 @@ static class PivotChange
         void Keep(PivotTable table)
         {
             Ready(table.Sheet);
-            if (table.Answers is KeptAnswers)
+            if (table.Answers is KeptAnswers && !table.IsOnModel)
                 throw new InvalidOperationException("The PivotTable report takes its values from the data model.");
             kept.Add((table, table.Keep(), table.Filled));
         }

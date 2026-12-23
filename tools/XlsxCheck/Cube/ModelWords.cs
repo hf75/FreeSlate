@@ -243,8 +243,15 @@ public sealed class ModelWords : MakeWords
         using var bytes = new MemoryStream();
         using (var stream = part.Open())
             stream.CopyTo(bytes);
+        // Under pivot tables (41) it is the same model again and again: only the measures Excel makes for them are of interest.
+        var brief = file.Entries.Any(e => e.FullName.StartsWith("xl/pivotCache/", StringComparison.Ordinal));
         foreach (var fact in ModelFacts.Of(ModelFile.Read(bytes.ToArray())))
-            yield return "model " + fact.Replace("\n", "\\n");
+        {
+            if (!brief || fact.StartsWith("measure ", StringComparison.Ordinal))
+                yield return "model " + fact.Replace("\n", "\\n");
+        }
+        if (brief)
+            yield break;
         if (Read(file, "xl/connections.xml") is { } connections)
         {
             foreach (var connection in connections.Elements())

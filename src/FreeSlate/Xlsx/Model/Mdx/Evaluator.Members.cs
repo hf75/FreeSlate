@@ -62,6 +62,7 @@ sealed partial class Evaluator
         Text("Caption", (e, of, at) => ToMember(of, at)?.Caption);
         Text("Member_Key", (e, of, at) => ToMember(of, at) is { } member ? Notation.KeyProperty(member) : null);
         all["Member_Value"] = (_, of, _, at) => Each(at, true, [of], (i, a) => ToMember(a[0], at[i]) is { } member ? Result.Of(Notation.Value(member)) : Result.Blank);
+        all["MemberValue"] = all["Member_Value"];
         all["Properties"] = (e, of, arguments, at) =>
         {
             if (arguments is not [{ } name, ..] || arguments.Length > 2 || arguments.Length == 2 && Word(arguments, 1) != "TYPED")

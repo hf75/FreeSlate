@@ -101,11 +101,12 @@ public sealed partial class DataModel
                 }
             }
             var read = which.FindAll(t => !faults.Exists(f => f.Table == t));
-            if (read.Count == 0)
-                return faults;
             foreach (var table in read)
                 table.CheckKeys();
-            Reckon(read, before);
+            if (read.Count > 0)
+                Reckon(read, before);
+            // The pivot tables on the model show what it says now; where one does not fit any longer, the model keeps its rows.
+            Book?.RenewModelPivots();
         }
         catch
         {
