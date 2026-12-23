@@ -148,6 +148,7 @@ chart Treemap A1:A5,C1:C5
 == rows as series, BoxWhisker
 data A1 "Ort|Nord|Süd" "a|5|1" "b|7|2" "c|9|3" "d|4|4"
 chart BoxWhisker A1:C5 by=rows
+engine-only
 == another place and name
 data A1 "Posten|Betrag" "Anfang|100" "Einnahmen|50" "Ausgaben|-30" "Steuern|-20" "Ende|100"
 chart Waterfall A1:B6 at=B8:F20 name=Weg
@@ -306,6 +307,7 @@ chart-options fill=#FFFF00 plot=#EEEEEE
 data A1 "Posten|Betrag" "Anfang|100" "Einnahmen|50" "Ausgaben|-30" "Steuern|-20" "Ende|100"
 chart Waterfall A1:B6
 chart-options fill=none line=none
+engine-only
 == map settings
 data A1 "Land|Wert" "Deutschland|10" "Frankreich|20" "Italien|15" "Spanien|5"
 chart RegionMap A1:B5
@@ -355,7 +357,7 @@ newer-edit delete 1:6
 data A1 "Posten|Betrag" "Anfang|100" "Einnahmen|50" "Ausgaben|-30" "Steuern|-20" "Ende|100"
 chart Waterfall A1:B6
 newer-edit rename "Mein Blatt"
-== sheet copied
+== a sheet copied
 data A1 "Posten|Betrag" "Anfang|100" "Einnahmen|50" "Ausgaben|-30" "Steuern|-20" "Ende|100"
 chart Waterfall A1:B6
 newer-edit copy
@@ -370,13 +372,45 @@ sheet Sheet2
 data A1 "Posten|Betrag" "Anfang|100" "Einnahmen|50" "Ausgaben|-30" "Steuern|-20" "Ende|100"
 chart Waterfall A1:B6
 newer-edit drop
-== data on another sheet
-base Sheet1 Daten
+== the sheet of the cells dropped
 data A1 "Posten|Betrag" "Anfang|100" "Einnahmen|50" "Ausgaben|-30" "Steuern|-20" "Ende|100"
-sheet Daten
-chart Waterfall Sheet1!A1:B6
+chart Waterfall A1:B6 at=F2:M17
+chart-title Titel
+chart-move to=Sheet2
 sheet Sheet1
 newer-edit drop
+== the column of the values deleted
+data A1 "Posten|Betrag" "Anfang|100" "Einnahmen|50" "Ausgaben|-30" "Steuern|-20" "Ende|100"
+chart Waterfall A1:B6
+newer-edit delete B:B
+== the column of the names deleted
+data A1 "Posten|Betrag" "Anfang|100" "Einnahmen|50" "Ausgaben|-30" "Steuern|-20" "Ende|100"
+chart Waterfall A1:B6
+newer-edit delete A:A
+== the second of two columns deleted
+data A1 "Ort|Nord|Süd" "a|5|1" "b|7|2" "c|9|3" "d|4|4"
+chart Waterfall A1:C5
+newer-edit delete C:C
+== the first of two columns deleted
+data A1 "Ort|Nord|Süd" "a|5|1" "b|7|2" "c|9|3" "d|4|4"
+chart Waterfall A1:C5
+newer-edit delete B:B
+== a column of boxes deleted
+data A1 "Gruppe|Nord|Süd" "a|3|4" "a|5|9" "a|8|2" "a|20|7" "b|6|5" "b|7|8" "b|9|1" "b|8|30"
+chart BoxWhisker A1:C9
+newer-edit delete B:B
+== the values of a Pareto chart deleted
+data A1 "Grund|Fälle" "Bruch|12" "Kratzer|40" "Farbe|7" "Maß|21"
+chart Pareto A1:B5
+newer-edit delete B:B
+== the head of a column deleted
+data A1 "Posten|Betrag" "Anfang|100" "Einnahmen|50" "Ausgaben|-30" "Steuern|-20" "Ende|100"
+chart Waterfall A1:B6
+newer-edit delete 1:1
+== a column put between
+data A1 "Posten|Betrag" "Anfang|100" "Einnahmen|50" "Ausgaben|-30" "Steuern|-20" "Ende|100"
+chart Waterfall A1:B6
+newer-edit insert B:B
 == bins of a width
 data A1 "Wert" "3" "5" "8" "9" "11" "12" "12" "14" "15" "17" "21" "26"
 chart Histogram A1:A13

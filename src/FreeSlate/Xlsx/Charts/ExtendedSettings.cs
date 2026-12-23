@@ -372,7 +372,11 @@ public sealed partial class ChartPoint
                 return;
             chart.Change(() =>
             {
-                var totals = SheetSections.Child(SheetSections.Child(series.Element, "layoutPr", ExtendedXml.Series), "subtotals", Layout);
+                var layout = SheetSections.Child(series.Element, "layoutPr", ExtendedXml.Series);
+                // Excel says of the lines between the columns, too, that they are there, once a total is set (measured).
+                if (layout.Element(Cx + "visibility") == null)
+                    Put(layout, new XElement(Cx + "visibility", new XAttribute("connectorLines", "1")), Layout);
+                var totals = SheetSections.Child(layout, "subtotals", Layout);
                 totals.Elements(Cx + "idx").Where(i => ExtendedXml.Number(i, "val") == Index).Remove();
                 if (!value)
                     return;

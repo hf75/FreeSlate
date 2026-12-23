@@ -96,12 +96,13 @@ static class ExtendedMarkup
     /// <summary>The labels a new series has: values outside a waterfall and in a funnel, names in a treemap and a sunburst.</summary>
     static string Labels(ChartKind kind) => kind switch
     {
-        ChartKind.Waterfall => Labels("outEnd", false),
-        ChartKind.Funnel => Labels(null, false),
-        ChartKind.Treemap => Labels("inEnd", true),
-        ChartKind.Sunburst => Labels("ctr", true),
+        ChartKind.Waterfall or ChartKind.Funnel => Labels(LabelPlace(kind), false),
+        ChartKind.Treemap or ChartKind.Sunburst => Labels(LabelPlace(kind), true),
         _ => "",
     };
+
+    /// <summary>Where labels stand that nobody put anywhere; null where the part says nothing of it.</summary>
+    public static string? LabelPlace(ChartKind kind) => kind switch { ChartKind.Waterfall => "outEnd", ChartKind.Treemap => "inEnd", ChartKind.Sunburst => "ctr", _ => null };
 
     public static string Labels(string? place, bool names) =>
         $"<cx:dataLabels{(place == null ? "" : $" pos=\"{place}\"")}><cx:visibility seriesName=\"0\" categoryName=\"{(names ? "1" : "0")}\" value=\"{(names ? "0" : "1")}\"/></cx:dataLabels>";

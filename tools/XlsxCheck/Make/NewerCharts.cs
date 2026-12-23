@@ -93,12 +93,21 @@ sealed class NewerCharts : MakeWords
                         axis.DisplayUnitLabel = label;
                     return true;
                 }
-            // newer-edit insert 3:4 | delete 3:4 | rename Name | copy | drop
+            // newer-edit insert 3:4 | delete 3:4 | delete B:B | rename Name | copy | drop
             case "newer-edit":
                 {
-                    var rows = line.Words.Count > 1 && line[1].Contains(':') ? line[1].Split(':').Select(r => int.Parse(r, Invariant)).ToArray() : [0, 0];
+                    // Rows 3:4, or columns B:B.
+                    var ends = line.Words.Count > 1 && line[1].Contains(':') ? line[1].Split(':') : [];
+                    var columns = ends.Length > 0 && char.IsAsciiLetter(ends[0][0]);
+                    var rows = ends.Length == 0 ? [0, 0] : ends.Select(r => columns ? CellRef.Parse(r + "1").Column + 1 : int.Parse(r, Invariant)).ToArray();
                     switch (line[0])
                     {
+                        case "insert" when columns:
+                            sheet.InsertColumns(rows[0] - 1, rows[1] - rows[0] + 1);
+                            break;
+                        case "delete" when columns:
+                            sheet.DeleteColumns(rows[0] - 1, rows[1] - rows[0] + 1);
+                            break;
                         case "insert":
                             sheet.InsertRows(rows[0] - 1, rows[1] - rows[0] + 1);
                             break;
@@ -130,7 +139,7 @@ sealed class NewerCharts : MakeWords
         {
             _ = line[0] switch
             {
-                "insert" => sheet.Range[line[1]].Insert(), "delete" => sheet.Range[line[1]].Delete(), "rename" => sheet.Name = line[1], "copy" => sheet.Copy(Type.Missing, sheet), _ => sheet.Delete(),
+                "insert" => sheet.Range[line[1]].Insert(), "delete" => sheet.Range[line[1]].Delete(), "rename" => sheet.Name = line[1], "copy" => Copied(sheet), _ => sheet.Delete(),
             };
             return true;
         }
@@ -175,6 +184,14 @@ sealed class NewerCharts : MakeWords
             default:
                 return false;
         }
+    }
+
+    /// <summary>Copies a sheet, and brings it to the front again: Excel shows the copy, the engine leaves that to who calls it.</summary>
+    static bool Copied(dynamic sheet)
+    {
+        sheet.Copy(Type.Missing, sheet);
+        sheet.Activate();
+        return true;
     }
 
     public override IEnumerable<string> Facts(ZipArchive file)

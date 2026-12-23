@@ -60,9 +60,9 @@ sealed class ChartSource
         var map = kind == ChartKind.RegionMap;
         if (map)
         {
-            // A map needs places (measured): a single row of numbers is a place and the values of so many series, and of
-            // several lines of names only the first has the places, the others words that color them as values do.
-            inRows &= byRows == true || rows.Count > 1;
+            // The columns of a map are its series whatever the range's shape (measured: A1:E2 is a place and the values of four
+            // series), and of several lines of names only the first has the places, the others words that color them as values do.
+            inRows = byRows == true;
             (headRows, headColumns) = (inRows ? Math.Min(headRows, 1) : headRows, inRows ? headColumns : Math.Min(headColumns, 1));
             (high, wide) = (rows.Count - headRows, columns.Count - headColumns);
         }

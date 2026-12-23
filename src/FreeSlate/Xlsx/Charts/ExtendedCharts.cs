@@ -165,7 +165,7 @@ static class ExtendedCharts
                 return;
             }
             var made = SheetSections.Child(series, "dataLabels", Series);
-            made.SetAttributeValue("pos", said.Position == DataLabelPosition.Automatic ? null : ChartSeries.Places[(int)said.Position]);
+            made.SetAttributeValue("pos", said.Position == DataLabelPosition.Automatic ? ExtendedMarkup.LabelPlace(kind) : ChartSeries.Places[(int)said.Position]);
             if (said.NumberFormat is { } code)
                 Put(made, new XElement(Cx + "numFmt", new XAttribute("formatCode", code), new XAttribute("sourceLinked", "0")), ExtendedXml.Labels);
             else
