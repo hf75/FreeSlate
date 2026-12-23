@@ -35,6 +35,7 @@ public static class Fetch
             }
 
             Console.WriteLine($"  downloading {download.FileName}");
+            Directory.CreateDirectory(Path.GetDirectoryName(target)!);
             var temp = target + ".part";
             await using (var source = await http.GetStreamAsync(download.Url))
             await using (var file = File.Create(temp))

@@ -47,6 +47,7 @@ public sealed partial class Worksheet
         foreach (var range in ranges)
             Checked(range);
         Formattable("formatCells");
+        Refusals.Unshared(Workbook);
         var (at, where) = (new CellRef(ranges.Min(r => r.Row), ranges.Min(r => r.Column)), string.Join(' ', ranges.Select(r => r.ToMarkup())));
         if (rule.Fault() is { } fault)
             throw new ArgumentException(fault, nameof(rule));
@@ -55,6 +56,7 @@ public sealed partial class Worksheet
         {
             if (FormulaParser.TryParse(formula!, at.Row, at.Column) == null)
                 throw new FormatException($"'{formula}' is no formula.");
+            Workbook.CheckNoLink(formula!, at.Row, at.Column);
         }
         // Values of a pivot table get the rule by the parts of the table they are, which the table keeps.
         var table = Pivot.PivotConditions.Of(this, ranges);
@@ -318,6 +320,7 @@ public sealed partial class Worksheet
     {
         Checked(range);
         Formattable("formatCells");
+        Refusals.Unshared(Workbook);
         Pivot.PivotConditions.Cleared(this, range);
         var edit = new Overwrite(this, range);
         SheetMarkup.Rewrite(this, edit, new ReferenceRewriter(Workbook, edit), SheetMarkup.Kinds.Conditions);

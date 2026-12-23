@@ -116,6 +116,8 @@ public sealed partial class PivotTable
             foreach (var name in new[] { "items", "autoSortScope" })
                 field.Element(Main + name)?.Remove();
         }
+        Changed();
+        Unpick();
         Root.SetAttributeValue("dataOnRows", null);
         Root.SetAttributeValue("dataPosition", null);
         Root.SetAttributeValue("outlineData", "1");
@@ -148,8 +150,12 @@ public sealed partial class PivotTable
                 : new XElement(Main + "field", new XAttribute("x", index)), position);
             if (axis == PivotAxis.Page)
             {
-                // A filter above the table knows no filters of labels or values; items hidden by hand stay so (measured: p155, p157).
+                // A filter above the table knows no filters of labels or values; items hidden by hand stay so (measured: p155, p157),
+                // and so does what a timeline filters.
+                var dates = Slicers.SlicerSync.Fields(this, timelines: true).Contains(index) ? DateFilter(index) : null;
                 RemoveFilters(index, _ => true);
+                if (dates != null)
+                    FilterDates(index, dates, 1);
                 if (before.Items.Any(i => i.Hidden))
                     element.SetAttributeValue("multipleItemSelectionAllowed", "1");
             }

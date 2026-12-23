@@ -65,6 +65,9 @@ sealed class Fitting
     /// <summary>The height of a row of the workbook's default font, in pixels.</summary>
     public int DefaultRow { get; }
 
+    /// <summary>The height of a row without a cell, in pixels.</summary>
+    public int StandardRow => standard > 0 ? standard : DefaultRow;
+
     /// <summary>Whether columns are fitted as though no cells were merged and no text wrapped, as those of a pivot table are before it merges its labels.</summary>
     public bool Flat { get; init; }
 

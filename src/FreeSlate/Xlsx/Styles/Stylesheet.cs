@@ -98,59 +98,15 @@ public sealed partial class Stylesheet
         switch (color.Kind)
         {
             case ColorKind.Rgb:
-                return Tinted(color.Value & 0xFFFFFF, color.Tint);
+                return Shade.Tinted(color.Value & 0xFFFFFF, color.Tint);
             case ColorKind.Indexed:
                 // 64 and 65 are the system's colors for text and background.
-                return color.Value < (uint)indexed.Length ? Tinted(indexed[color.Value], color.Tint) : null;
+                return color.Value < (uint)indexed.Length ? Shade.Tinted(indexed[color.Value], color.Tint) : null;
             case ColorKind.Theme:
-                return color.Value < (uint)theme.Length ? Tinted(theme[color.Value], color.Tint) : null;
+                return color.Value < (uint)theme.Length ? Shade.Tinted(theme[color.Value], color.Tint) : null;
             default:
                 return null;
         }
-    }
-
-    /// <summary>
-    /// A color made lighter (a tint above zero) or darker (below zero) the way Excel does it: by its lightness, hue and
-    /// saturation kept. Excel counts all three in 240 whole steps and a tint in 32,767ths, so that 4472C4 with a tint of
-    /// 0.8 is D9E1F2 where the exact arithmetic of the formulas would make it DAE3F3 (measured with 240 colors and tints:
-    /// tests/corpus/xlsx/questions/make/p11, "colors with tints", "other colors with tints").
-    /// </summary>
-    static uint Tinted(uint rgb, double tint)
-    {
-        const int Steps = 240, Whole = 32767;
-        if (tint == 0 || double.IsNaN(tint))
-            return rgb;
-        int r = (int)(rgb >> 16 & 0xFF), g = (int)(rgb >> 8 & 0xFF), b = (int)(rgb & 0xFF);
-        int max = Math.Max(r, Math.Max(g, b)), min = Math.Min(r, Math.Min(g, b)), sum = max + min, spread = max - min;
-        var lightness = Nearest(sum * Steps, 510);
-        // What the tint leaves of the lightness, and what it adds: parts of a step are dropped.
-        var left = Whole - (int)(Math.Min(Math.Abs(tint), 1) * Whole + 1e-6);
-        var lit = lightness * left / Whole + (tint > 0 ? Steps - Steps * left / Whole : 0);
-        if (spread == 0)
-        {
-            var gray = (uint)Nearest(lit * 255, Steps);
-            return gray << 16 | gray << 8 | gray;
-        }
-        var saturation = Nearest(spread * Steps, lightness <= Steps / 2 ? sum : 510 - sum);
-        // The hue: a third of the steps for each of red, green and blue, and how far the others lie apart.
-        const int Sixth = Steps / 6;
-        int Below(int channel) => Nearest((max - channel) * Sixth, spread);
-        var hue = r == max ? Below(b) - Below(g) : g == max ? 2 * Sixth + Below(r) - Below(b) : 4 * Sixth + Below(g) - Below(r);
-        var high = lit <= Steps / 2 ? Nearest(lit * (Steps + saturation), Steps) : lit + saturation - Nearest(lit * saturation, Steps);
-        var low = 2 * lit - high;
-        return Channel(hue + 2 * Sixth) << 16 | Channel(hue) << 8 | Channel(hue - 2 * Sixth);
-
-        uint Channel(int at)
-        {
-            at = (at + Steps) % Steps;
-            var level = at < Sixth ? low + Nearest((high - low) * at, Sixth)
-                : at < 3 * Sixth ? high
-                : at < 4 * Sixth ? low + Nearest((high - low) * (4 * Sixth - at), Sixth)
-                : low;
-            return (uint)Math.Clamp(Nearest(level * 255, Steps), 0, 255);
-        }
-
-        static int Nearest(int number, int by) => (2 * number + by) / (2 * by);
     }
 
     /// <summary>The code of a number format in the notation of files: the workbook's own, or the one Excel reports for a built-in format.</summary>
@@ -257,6 +213,7 @@ public sealed partial class Stylesheet
             sheet.tableStyles.Add(Styles.TableStyle.Read(style, sheet.differentialFormats));
         if (Child(root, "tableStyles") is { } tableStyles)
             (sheet.DefaultTableStyle, sheet.DefaultPivotStyle) = ((string?)tableStyles.Attribute("defaultTableStyle"), (string?)tableStyles.Attribute("defaultPivotStyle"));
+        sheet.ReadSlicerStyles(root);
         // The workbook's own palette: its colors in the order of their numbers.
         if (Child(Child(root, "colors"), "indexedColors") is { } palette)
         {
@@ -290,7 +247,10 @@ public sealed partial class Stylesheet
                 if (i >= order.Length)
                     break;
                 var color = entry.Elements().FirstOrDefault();
-                var value = color?.Name.LocalName == "sysClr" ? (string?)color.Attribute("lastClr") : (string?)color?.Attribute("val");
+                // Colors of the system are what they are where the workbook is open, whatever they were where it was saved:
+                // the text of windows black and their ground white, as Windows has them.
+                var value = color?.Name.LocalName != "sysClr" ? (string?)color?.Attribute("val")
+                    : (string?)color.Attribute("val") switch { "windowText" => "000000", "window" => "FFFFFF", _ => (string?)color.Attribute("lastClr") };
                 if (value != null)
                     theme[order[i]] = Hex(value) & 0xFFFFFF;
                 i++;

@@ -460,7 +460,9 @@ public static class MakeFacts
     }
 
     /// <summary>An element as what it says: attributes by name without the defaults, elements without anything to say left out.</summary>
-    internal static string Canonical(XElement element, Formats? formats = null)
+    internal static string Canonical(XElement element) => Canonical(element, null);
+
+    static string Canonical(XElement element, Formats? formats)
     {
         var tag = element.Name.LocalName;
         if (tag == "AlternateContent" && element.Elements().FirstOrDefault(e => e.Name.LocalName == "Choice")?.Elements().FirstOrDefault() is { } choice)

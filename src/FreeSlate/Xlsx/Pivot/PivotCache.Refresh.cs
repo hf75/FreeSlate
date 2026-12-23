@@ -84,6 +84,9 @@ public sealed partial class PivotCache
                 if (data.ShowAs != PivotShowAs.Normal && data.BaseField >= 0)
                     listed.Add(data.BaseField);
             }
+            // The fields of slicers and timelines are as those on an axis, wherever they are.
+            onAxis.UnionWith(Slicers.SlicerSync.Fields(table, timelines: false));
+            onAxis.UnionWith(Slicers.SlicerSync.Fields(table, timelines: true));
         }
         listed.UnionWith(onAxis);
         var fieldMap = new int[old.Count];

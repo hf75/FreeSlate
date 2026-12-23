@@ -1,0 +1,5 @@
+# Arabic.
+general=عام|General
+colors=أسود|أبيض|أحمر|أخضر|أزرق|أصفر|أرجواني|سماوي
+automatic=تلقائي
+manual=يدوي

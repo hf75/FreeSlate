@@ -18,6 +18,7 @@ namespace FreeSlate.Xlsx.Pivot
         public static PivotTable Add(Worksheet sheet, CellRef cell, string? source, PivotCache? cache, string? name, IReadOnlyList<PivotRange>? ranges = null)
         {
             RangeEditor.Ready(sheet);
+            Refusals.Unshared(sheet.Workbook);
             if (Refusals.Protection(sheet) != null)
                 throw new InvalidOperationException(Refusals.Protected);
             if (!cell.IsValid)
@@ -58,6 +59,7 @@ namespace FreeSlate.Xlsx.Pivot
                     list.Add(table.NewField(field));
                 list.SetAttributeValue("count", cache.Fields.Count);
                 table.Write();
+                book.ListPivotCache(cache);
                 PivotLayout.Apply([(table, null)]);
                 if (cache.SourceKind == PivotSourceKind.Consolidation)
                     table.Arrange();
@@ -183,9 +185,15 @@ namespace FreeSlate.Xlsx.Pivot
             var (book, sheet) = (table.Workbook, table.Sheet);
             var cache = table.CacheOrNull;
             if (book.Package.Relationships(sheet.Part!).FirstOrDefault(r => !r.External && string.Equals(r.Target, table.Part, StringComparison.OrdinalIgnoreCase)) is { } relationship)
+            {
+                Slicers.SlicerSync.Gone(table);
                 SheetParts.Remove(book.Package, sheet.Part!, relationship);
+            }
             book.ForgetPivot(table.Part);
-            if (cacheToo && cache != null && cache.PivotTables.Count == 0)
+            // A cache that slicers show stays in the workbook with them.
+            if (cache != null && Slicers.SlicerSync.Keeps(cache))
+                book.ListPivotCache(cache);
+            else if (cacheToo && cache != null && cache.PivotTables.Count == 0)
                 Take(cache);
         }
 

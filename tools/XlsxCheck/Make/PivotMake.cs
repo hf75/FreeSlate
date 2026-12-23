@@ -70,6 +70,9 @@ sealed class PivotMake : MakeWords
 
     public override bool Engine(Workbook book, Worksheet sheet, MakeLine line)
     {
+        // Some of the words other scripts have too, and mean something of their own by them.
+        if (book.Sheet("P") == null)
+            return false;
         var made = last is { } known && ReferenceEquals(known.Book, book);
         switch (line.Op)
         {
@@ -224,6 +227,8 @@ sealed class PivotMake : MakeWords
     [SupportedOSPlatform("windows")]
     bool Ask(object app, object book, MakeLine line)
     {
+        if (!Mine(book))
+            return false;
         var made = last is { } known && ReferenceEquals(known.Book, book);
         switch (line.Op)
         {
@@ -394,6 +399,14 @@ sealed class PivotMake : MakeWords
         }
     }
 
+    /// <summary>Whether a workbook is one of these scripts: some of the words other scripts have too, and mean something of their own by them.</summary>
+    [SupportedOSPlatform("windows")]
+    static bool Mine(object book)
+    {
+        var sheets = Com.Get(book, "Worksheets")!;
+        return Enumerable.Range(1, (int)Com.Get(sheets, "Count")!).Any(i => (string)Com.Get(Com.Get(sheets, "Item", i), "Name")! == "P");
+    }
+
     public override bool Excel(dynamic app, dynamic book, dynamic sheet, MakeLine line) => OperatingSystem.IsWindows() && Ask((object)app, (object)book, line);
 
     /// <summary>
@@ -405,11 +418,14 @@ sealed class PivotMake : MakeWords
     {
         const string main = "xl/workbook.xml";
         var relations = MakeFacts.Relations(file, main);
-        var pivots = file.Entries.Any(e => e.FullName.StartsWith("xl/pivotTables/", StringComparison.Ordinal));
+        var pivots = file.Entries.Any(e => e.FullName.StartsWith("xl/pivot", StringComparison.Ordinal));
         List<XElement>? looks = null;
         Dictionary<string, string>? codes = null;
         var names = MakeFacts.Xml(file, main)!.Descendants().Where(e => e.Name.LocalName == "sheet")
             .ToDictionary(e => relations[(string)e.Attributes().First(a => a.Name.LocalName == "id" && a.Name.NamespaceName.Length > 0)].Target, e => (string)e.Attribute("name")!);
+        // Workbooks of other scripts with pivot tables, those about slicers, tell of them in their own way.
+        if (!names.ContainsValue("P") && (!names.ContainsValue(Told) || !pivots))
+            yield break;
         if (names.ContainsValue(Told))
         {
             foreach (var fact in relations.Values.Where(r => r.Type.EndsWith("/pivotCacheDefinition", StringComparison.Ordinal)).OrderBy(r => r.Target, StringComparer.Ordinal).SelectMany(r => Cache(file, r.Target)))

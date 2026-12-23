@@ -46,8 +46,9 @@ public sealed partial class PivotTable
                 continue;
             elements[now] = old.Fields[f].Element!;
             // The table lists the items of the fields on its axes, of those it shows values relative to, and of groups made by
-            // hand and what they group; of others no longer (measured: p119, p132, p188 and the corpus's refreshed tables).
-            var lists = listing && old.Fields[f].Items.Count > 0 && cacheFields[now].Shares || old.Fields[f].Axis != PivotAxis.None || cacheFields[now].Group is { Discrete.Length: > 0 } || old.DataFields.Exists(d => d.ShowAs != PivotShowAs.Normal && d.BaseField == f)
+            // hand and what they group, and of those slicers filter; of others no longer (measured: p119, p132, p188 and the
+            // corpus's refreshed tables).
+            var lists = listing && old.Fields[f].Items.Count > 0 && cacheFields[now].Shares || old.Fields[f].Axis != PivotAxis.None || Slicers.SlicerSync.Filters(this, cacheFields[now].Name) || cacheFields[now].Group is { Discrete.Length: > 0 } || old.DataFields.Exists(d => d.ShowAs != PivotShowAs.Normal && d.BaseField == f)
                 || cacheFields.Any(c => c.Index != now && c.Group is { Discrete.Length: > 0 } group && group.BaseField == now);
             if (!lists)
                 elements[now].Element(main + "items")?.Remove();

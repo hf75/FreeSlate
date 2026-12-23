@@ -18,7 +18,7 @@ public static class MakeEngine
     public static (List<string> Facts, byte[] File) Make(MakeBlock block)
     {
         var refused = new List<string>();
-        using var book = Workbook.Create([.. block.Sheets]);
+        using var book = Workbook.Open(block.Base());
         book.Culture = Culture.DeDE;
         var sheet = book.Sheets[0];
         foreach (var line in block.Lines)
@@ -37,6 +37,8 @@ public static class MakeEngine
                     Console.WriteLine($"    {block.Name}: {line.Source}: {e.Message}");
             }
         }
+        foreach (var words in Extensions.Words)
+            words.Finish(book);
         var file = book.ToArray();
         return ([.. refused, .. MakeFacts.Read(file, block.FitsRows)], file);
     }

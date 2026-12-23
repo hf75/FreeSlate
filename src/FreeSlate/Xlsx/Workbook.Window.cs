@@ -61,7 +61,7 @@ public sealed partial class Workbook
         }
     }
 
-    void ToFront(Worksheet sheet)
+    void ToFront(Worksheet sheet, IReadOnlyList<Worksheet>? selected = null) => Quietly(() =>
     {
         var index = sheets.IndexOf(sheet);
         EnsureWindow().SetAttributeValue("activeTab", index == 0 ? null : index.ToString(CultureInfo.InvariantCulture));
@@ -69,9 +69,9 @@ public sealed partial class Workbook
             activeSheet = sheet;
         // Each sheet says of itself whether its tab is selected: of several selected Excel would change all at once.
         foreach (var other in sheets)
-            other.SelectTab(other == sheet);
+            other.SelectTab(other == sheet || selected != null && selected.Contains(other));
         Touched();
-    }
+    });
 
     /// <summary>Shows or hides a sheet.</summary>
     internal void Show(Worksheet sheet, SheetVisibility visibility)
@@ -135,20 +135,27 @@ public sealed partial class Workbook
     {
         if (ProtectionElement is { } there && Passwords.Has(there, "workbook"))
             throw new InvalidOperationException("The workbook is protected with a password already.");
+        Refusals.Unshared(this);
         ProtectionElement?.Remove();
-        var root = markup.Root!;
-        var main = root.Name.Namespace;
-        var made = new XElement(main + "workbookProtection");
+        var made = MadeProtection();
         if (!string.IsNullOrEmpty(password))
             Passwords.Write(made, password, "workbook", "workbookAlgorithmName", "workbookHashValue", "workbookSaltValue", "workbookSpinCount");
         made.SetAttributeValue("lockStructure", "1");
-        // The schema's place: before the views and the sheets.
+        partChanged = true;
+        Touched();
+    }
+
+    /// <summary>A new element of the workbook's protection in the schema's place: before the views and the sheets.</summary>
+    XElement MadeProtection()
+    {
+        var root = markup.Root!;
+        var main = root.Name.Namespace;
+        var made = new XElement(main + "workbookProtection");
         if ((root.Element(main + "bookViews") ?? root.Element(main + "sheets")) is { } after)
             after.AddBeforeSelf(made);
         else
             root.Add(made);
-        partChanged = true;
-        Touched();
+        return made;
     }
 
     /// <summary>Takes the protection of the workbook's structure away; one with a password asks for it.</summary>
@@ -157,6 +164,7 @@ public sealed partial class Workbook
     {
         if (ProtectionElement is not { } protection)
             return;
+        Refusals.Unshared(this);
         Passwords.Check(protection, password, "workbook", "workbookAlgorithmName", "workbookHashValue", "workbookSaltValue", "workbookSpinCount");
         protection.Remove();
         partChanged = true;
@@ -194,6 +202,8 @@ public sealed partial class Workbook
         // The widths of columns count in digits of Normal's font, and every row is as high as a line of it at least.
         if (style.BuiltinId == 0 && (change.Parts & FreeSlate.Xlsx.Styles.FormatParts.Font) != 0)
             Refont(had);
+        if ((change.Parts & FreeSlate.Xlsx.Styles.FormatParts.Number) != 0)
+            RoundAll();
         Touched();
     }
 
@@ -214,6 +224,7 @@ public sealed partial class Workbook
         if (style.BuiltinId == 0)
             throw new InvalidOperationException("The style Normal cannot be deleted.");
         Styles.DeleteNamedStyle(style);
+        RoundAll();
         Touched();
     }
 }

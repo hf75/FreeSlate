@@ -98,7 +98,8 @@ public static class MakeExcel
                     {
                         var (facts, file) = MakeEngine.Make(block);
                         var kept = excel.Step(() => Again(excel, file, folder));
-                        var mine = facts.Where(f => !f.StartsWith("refused ", StringComparison.Ordinal)).ToList();
+                        kept.RemoveAll(OfSession);
+                        var mine = facts.Where(f => !f.StartsWith("refused ", StringComparison.Ordinal) && !OfSession(f)).ToList();
                         results[name] = MakeCheck.Compare(name, MakeCheck.Compared(kept, block), MakeCheck.Compared(mine, block), verbose);
                     }
                     catch (Exception e) when (e is COMException or IOException or InvalidOperationException or Microsoft.CSharp.RuntimeBinder.RuntimeBinderException)
@@ -123,6 +124,13 @@ public static class MakeExcel
         Checks.Baseline.Update("reopened", results);
         return 0;
     }
+
+    /// <summary>
+    /// What a file opened and saved says of this Excel: it calculates by hand and not before saving, and marks the sheets of other
+    /// workbooks the file keeps no values of.
+    /// </summary>
+    static bool OfSession(string fact) =>
+        fact is "calcPr calcCompleted=0" or "calcPr calcOnSave=0" or "calcPr calcMode=manual" || fact.StartsWith("link ", StringComparison.Ordinal) && fact.Contains(" misses ", StringComparison.Ordinal);
 
     static List<string> Again(ExcelSession excel, byte[] file, string folder)
     {
@@ -366,7 +374,7 @@ public static class MakeExcel
         return local;
     }
 
-    static void Apply(dynamic app, dynamic book, dynamic sheet, MakeLine line)
+    internal static void Apply(dynamic app, dynamic book, dynamic sheet, MakeLine line)
     {
         dynamic Range(int word = 0)
         {

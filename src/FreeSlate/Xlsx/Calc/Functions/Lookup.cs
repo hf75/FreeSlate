@@ -122,8 +122,8 @@ sealed class Wildcards
         parts = [.. list];
     }
 
-    /// <summary>Whether a text as a whole fits the pattern.</summary>
-    public bool Match(ReadOnlySpan<char> text, Culture culture)
+    /// <summary>Whether a text as a whole fits the pattern, by a culture's rules or, without one, to the letter.</summary>
+    public bool Match(ReadOnlySpan<char> text, Culture? culture)
     {
         var (p, t) = (0, 0);
         var (star, mark) = (-1, 0);
@@ -137,7 +137,8 @@ sealed class Wildcards
                     (star, mark) = (p++, t);
                     continue;
                 }
-                if (kind == '?' ? t < text.Length : t + stretch.Length <= text.Length && culture.SameStretch(stretch, text.Slice(t, stretch.Length)))
+                if (kind == '?' ? t < text.Length : t + stretch.Length <= text.Length
+                        && (culture == null ? text.Slice(t, stretch.Length).SequenceEqual(stretch) : culture.SameStretch(stretch, text.Slice(t, stretch.Length))))
                 {
                     p++;
                     t += kind == '?' ? 1 : stretch.Length;
@@ -388,9 +389,10 @@ static partial class Functions
     /// The place of a value in a row or column of values, counted from zero; -1 where it is not found.
     /// Mode 0 finds the first value equal to it (a text may hold wildcards); mode 1 the last value not greater, by
     /// halving a row sorted upwards as Excel halves it; mode -1 the last value not smaller before the first smaller one,
-    /// going through a row sorted downwards. Values of another kind than the one looked up are passed over.
+    /// going through a row sorted downwards. Values of another kind than the one looked up are passed over; <paramref name="leaves"/>
+    /// makes the halving turn to the lower half at one, as MATCH does in a range by the rules of Lotus 1-2-3.
     /// </summary>
-    static int Find(Evaluator e, in Value lookup, in Block block, bool vertical, int mode)
+    static int Find(Evaluator e, in Value lookup, in Block block, bool vertical, int mode, bool leaves = false)
     {
         var filled = vertical ? block.FilledRows : block.FilledColumns;
         var kind = KindOf(lookup);
@@ -449,7 +451,7 @@ static partial class Functions
                 if (cell.Kind == kind)
                     break;
             }
-            if (at > high || at >= filled)
+            if (at > high || at >= filled || at > middle && leaves)
             {
                 high = middle - 1;
                 continue;
@@ -496,7 +498,10 @@ static partial class Functions
             return failure;
         if (block.Rows > 1 && block.Columns > 1)
             return Value.NA;
-        var found = Find(a.E, lookup, block, block.Columns == 1, Math.Sign(mode));
+        var vertical = block.Columns == 1;
+        var found = a.E.Lotus && mode == 0 ? LotusEqual(a.E, lookup, block, vertical, wildcards: true)
+            : a.E.Lotus && block.IsRange && KindOf(lookup) == Kind.Number ? LotusPlace(lookup.IsNumber ? lookup.Number : 0, block, vertical, mode < 0)
+            : Find(a.E, lookup, block, vertical, Math.Sign(mode), leaves: a.E.Lotus && block.IsRange);
         return found < 0 ? Value.NA : found + 1;
     }
 
@@ -509,10 +514,13 @@ static partial class Functions
             return a.Failure;
         if (!Table(a.E, a[1], out var block, out var failure))
             return failure;
-        // The value is looked up first: where it is not found, a wrong column does not matter.
-        var found = Find(a.E, lookup, block, vertical, approximate ? 1 : 0);
+        // The value is looked up first: where it is not found, a wrong column does not matter. By the rules of Lotus 1-2-3 a
+        // text is found only where it is the same, whatever the last argument says, and what is not found is #VALUE!.
+        var lotus = a.E.Lotus;
+        var found = !lotus ? Find(a.E, lookup, block, vertical, approximate ? 1 : 0)
+            : approximate && !lookup.IsText ? LotusUpTo(a.E, lookup, block, vertical) : LotusEqual(a.E, lookup, block, vertical, wildcards: false);
         if (found < 0)
-            return Value.NA;
+            return lotus ? Value.BadValue : Value.NA;
         var width = vertical ? block.Columns : block.Rows;
         if (a[2].IsArray)
         {
@@ -521,6 +529,7 @@ static partial class Functions
             if (wanted.Count > ArrayValue.Largest)
                 return Value.BadNumber;
             var values = new ArrayValue(wanted.Rows, wanted.Columns);
+            var placed = false;
             for (var r = 0; r < wanted.Rows; r++)
             {
                 for (var c = 0; c < wanted.Columns; c++)
@@ -535,7 +544,10 @@ static partial class Functions
                         return Value.BadValue;
                     if (column > width)
                         return Value.BadReference;
-                    values[r, c] = vertical ? block[found, column - 1] : block[column - 1, found];
+                    // By the rules of Lotus 1-2-3 the column a text is looked up in gives its place, counted from zero, and
+                    // what follows it here is 0 (measured: of {1,2} the second, of {2,1} none).
+                    values[r, c] = placed ? Value.Zero : lotus && lookup.IsText && column == 1 ? found : vertical ? block[found, column - 1] : block[column - 1, found];
+                    placed |= lotus && lookup.IsText && column == 1;
                 }
             }
             return Value.Of(values);
@@ -547,6 +559,8 @@ static partial class Functions
             return Value.BadValue;
         if (index > width)
             return Value.BadReference;
+        if (lotus && lookup.IsText && index == 1)
+            return found;
         return vertical ? block[found, index - 1] : block[index - 1, found];
     }
 
@@ -561,7 +575,7 @@ static partial class Functions
         if (!Block.From(a.E, a[1], out var block, out var failure))
             return failure;
         var vertical = block.Rows >= block.Columns;
-        var found = Find(a.E, lookup, block, vertical, 1);
+        var found = a.E.Lotus ? LotusUpTo(a.E, lookup, block, vertical) : Find(a.E, lookup, block, vertical, 1);
         if (found < 0)
             return Value.NA;
         if (!a.Has(2))
