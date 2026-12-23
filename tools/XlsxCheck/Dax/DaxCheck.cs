@@ -21,12 +21,14 @@ public static class DaxCheck
         Other,
     }
 
-    public static int Run(List<DaxQuestions> files, bool list)
+    /// <param name="twice">Whether every question is also calculated one row and one cell at a time, which has to give the same.</param>
+    public static int Run(List<DaxQuestions> files, bool list, bool twice)
     {
         var (books, models) = (new Dictionary<string, DaxBook>(), new Dictionary<string, DataModel>());
         var totals = new int[4];
         var lines = new Dictionary<string, string>(StringComparer.Ordinal);
         var watch = Stopwatch.StartNew();
+        var apart = 0;
         foreach (var file in files)
         {
             if (!books.TryGetValue(file.Model, out var book))
@@ -45,6 +47,12 @@ public static class DaxCheck
                     continue;
                 }
                 var got = Ask(model, question, out var newer, out var reason);
+                if (twice && Ask(model, question, out _, out var other, new DaxOptions { OneByOne = true }) is var single && single != got)
+                {
+                    apart++;
+                    var (one, all) = Difference(single, got);
+                    Console.WriteLine($"{name} {question.Line}: {Shortened(question.Text)}\n    one by one {Shortened(one)}   {other}\n    at once    {Shortened(all)}   {reason}");
+                }
                 var verdict = Compare(question, wanted, got);
                 if (verdict == Verdict.Other && newer && wanted.StartsWith("error", StringComparison.Ordinal))
                     verdict = Verdict.Newer;
@@ -62,8 +70,11 @@ public static class DaxCheck
                 + (counts[2] > 0 ? $"; {counts[2]} newer than Excel's engine" : "") + (open > 0 ? $"; {open} not asked yet" : ""));
         }
         Console.WriteLine($"DAX: {totals[0] + totals[1]} of {totals.Sum() - totals[2]} as Excel, {totals[1]} of them close, {totals[3]} otherwise; {totals[2]} newer than Excel's engine ({watch.ElapsedMilliseconds} ms)");
-        Baseline.Update("dax", lines);
-        return totals[3] == 0 ? 0 : 2;
+        if (twice)
+            Console.WriteLine($"{apart} otherwise where each row and cell is calculated by itself");
+        else
+            Baseline.Update("dax", lines);
+        return totals[3] == 0 && apart == 0 ? 0 : 2;
     }
 
     static string Shortened(string text) => text.Length <= 480 ? text : text[..480] + "…";
@@ -85,12 +96,12 @@ public static class DaxCheck
         }
     }
 
-    static string Ask(DataModel model, DaxQuestion question, out bool newer, out string reason)
+    static string Ask(DataModel model, DaxQuestion question, out bool newer, out string reason, DaxOptions? options = null)
     {
         reason = "";
         try
         {
-            var table = model.Evaluate(question.Query);
+            var table = model.Evaluate(question.Query, null, options);
             newer = FreeSlate.Xlsx.Model.Dax.Query.WasNewer;
             return Line(table, question.Scalar);
         }

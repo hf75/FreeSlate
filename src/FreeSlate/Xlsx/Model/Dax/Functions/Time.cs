@@ -161,8 +161,20 @@ sealed class DaySpan
     /// <summary>Whether no day of the column between the first seen and the last is missing among them.</summary>
     public bool IsUnbroken => From(Last) - From(First) + 1 == Seen.Distinct().Count();
 
-    /// <summary>Whether the last day seen ends a month and the one before it is seen too.</summary>
-    public bool EndsMonth => DayShift.EndsMonth(Last) && Array.Exists(Seen, d => Math.Floor(d) == Math.Floor(Last) - 1);
+    /// <summary>
+    /// The days seen as a stretch that can be moved by months: where the first of several is the first the column has in its month it begins with the
+    /// month, and where the last is the last there it ends with it.
+    /// </summary>
+    public (double From, double To) Whole
+    {
+        get
+        {
+            if (First == Last)
+                return (First, Last);
+            var (month, end) = (Period.Month.Start(First), Period.Month.End(Last));
+            return (days[From(month)] == First ? month : First, days[From(Math.BitIncrement(end + 1 - 1e-9)) - 1] == Last ? end : Last);
+        }
+    }
 }
 
 /// <summary>A function that gives days of a column by those of it that are seen.</summary>
@@ -243,7 +255,7 @@ sealed class DaysNode : DayNode
             return Period.Year;
         if (syntax is ConstantSyntax { Value: { IsBlank: false } value })
         {
-            var day = value.Type is ModelType.WholeNumber or ModelType.DecimalNumber ? value.Number : double.NaN;
+            var day = value.Type is ModelType.WholeNumber or ModelType.DecimalNumber or ModelType.TrueFalse ? value.Number : double.NaN;
             if (value.Type == ModelType.Text ? DaxDates.TryRead(value.Text, b.Store.Collation.Culture, DateTime.Now, out day) : DaxDates.IsDate(day))
                 return new Period(DaxDates.Date(day).Month, DaxDates.Date(day).Day);
         }
@@ -317,9 +329,9 @@ sealed class DaysInPeriodNode : DayNode
 }
 
 /// <summary>
-/// DATEADD and SAMEPERIODLASTYEAR: from the first day seen, moved, to the last. Those that are seen may leave out no day of the column. Where the last
-/// two of a month are among them, the days go on to the end of a longer month (documented and measured: 26 to 28 February a month on are 26 to 31
-/// March, the 28th alone is the 28th).
+/// DATEADD and SAMEPERIODLASTYEAR: from the first day seen, moved, to the last. Those that are seen may leave out no day of the column. By months whole
+/// ones stay whole (documented and measured: 26 to 28 February a month on are 26 to 31 March, the 28th alone is the 28th), and whole is a month of
+/// which all days the column has are seen (measured: with the 6th and the 14th alone in January 2022 a month on gives every day of February).
 /// </summary>
 sealed class MovedDaysNode : DayNode
 {
@@ -335,7 +347,10 @@ sealed class MovedDaysNode : DayNode
             return [];
         if (!days.IsUnbroken)
             throw new DaxException(DaxError.Meaning, "Days can only be moved where none is missing between the first and the last.");
-        return days.Between(DayShift.By(days.First, count, interval), days.EndsMonth ? DayShift.ByEnds(days.Last, count, interval) : DayShift.By(days.Last, count, interval));
+        if (interval == "DAY")
+            return days.Between(DayShift.By(days.First, count, interval), DayShift.By(days.Last, count, interval));
+        var (from, to) = days.Whole;
+        return days.Between(DayShift.By(from, count, interval), from == to ? DayShift.By(to, count, interval) : DayShift.ByEnds(to, count, interval));
     }
 }
 
