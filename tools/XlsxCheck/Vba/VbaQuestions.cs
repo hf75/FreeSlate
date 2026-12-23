@@ -20,13 +20,19 @@ public sealed partial class VbaQuestions
     public required List<(string Module, string Function)> Functions { get; init; }
     public required string Hash { get; init; }
 
-    public string Name => System.IO.Path.GetFileNameWithoutExtension(Path);
+    /// <summary>The file's name without its ending, behind the folder it lies in where that is one of the questions' own: "vbaexcel2/01-places".</summary>
+    public string Name => System.IO.Path.ChangeExtension(System.IO.Path.GetRelativePath(Folder, Path), null).Replace('\\', '/');
     public string AnswersPath => System.IO.Path.ChangeExtension(Path, ".answers");
 
     public static string Folder => System.IO.Path.Combine(Repo.Corpus, "questions", "vba");
 
+    /// <summary>
+    /// The files whose names have one of the words in them. The questions about Excel's objects lie in folders of their own, one for each group of
+    /// objects: they are among them where a word names the folder ("vbaexcel2", "vbaexcel2/01").
+    /// </summary>
     public static List<VbaQuestions> All(IReadOnlyList<string> filters) =>
-        [.. Directory.GetFiles(Folder, "*.bas").Where(f => !System.IO.Path.GetFileName(f).StartsWith('_')).Order(StringComparer.Ordinal).Select(Read)
+        [.. Directory.GetFiles(Folder, "*.bas").Concat(Directory.GetDirectories(Folder).Where(d => filters.Any(f => f.StartsWith(System.IO.Path.GetFileName(d), StringComparison.OrdinalIgnoreCase))).SelectMany(d => Directory.GetFiles(d, "*.bas")))
+            .Where(f => !System.IO.Path.GetFileName(f).StartsWith('_')).Order(StringComparer.Ordinal).Select(Read)
             .Where(q => filters.Count == 0 || filters.Any(f => q.Name.Contains(f, StringComparison.OrdinalIgnoreCase)))];
 
     public static VbaQuestions Read(string path)
@@ -49,7 +55,10 @@ public sealed partial class VbaQuestions
         }
         Close();
         if (!text.Contains("Function Show(", StringComparison.Ordinal))
-            modules.Add(("Helpers", File.ReadAllText(System.IO.Path.Combine(Folder, "_helpers.bas"), Encoding.UTF8).ReplaceLineEndings("\n")));
+        {
+            var own = System.IO.Path.Combine(System.IO.Path.GetDirectoryName(path)!, "_helpers.bas");
+            modules.Add(("Helpers", File.ReadAllText(File.Exists(own) ? own : System.IO.Path.Combine(Folder, "_helpers.bas"), Encoding.UTF8).ReplaceLineEndings("\n")));
+        }
         return new VbaQuestions
         {
             Path = path, Modules = modules, Functions = functions, AsksCompiler = text.StartsWith("' Compiled one by one", StringComparison.Ordinal),
