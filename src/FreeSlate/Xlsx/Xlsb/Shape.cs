@@ -229,8 +229,9 @@ sealed class Shape
         string? mark = null;
         while (reader.Read())
         {
+            // Before the root stands nothing but its mark; what a damaged part has there goes.
             if (reader.Type == Brt.ACBegin)
-                mark = ReadAlternate(reader, markup, context);
+                mark = ReadAlternate(reader, Markup.Piece(), context);
             else if (Starts(reader.Type))
             {
                 Read(reader, markup, context, mark);

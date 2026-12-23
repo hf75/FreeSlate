@@ -278,15 +278,20 @@ public sealed partial class Stylesheet
 
     static uint Hex(string? text) => uint.TryParse(text, NumberStyles.AllowHexSpecifier, CultureInfo.InvariantCulture, out var value) ? value : 0;
 
+    /// <summary>
+    /// A color element. Where a program wrote several of its attributes, Excel takes the theme's color before the one by
+    /// red, green and blue, and that before the palette's and the automatic one (measured, in whatever order they stand:
+    /// theme="1" rgb="FFFF0000" is the text color of the theme).
+    /// </summary>
     internal static StyleColor? ReadColor(XElement? color)
     {
         if (color == null)
             return null;
         var tint = Number(color, "tint") ?? 0;
-        if ((string?)color.Attribute("rgb") is { } rgb)
-            return new StyleColor(ColorKind.Rgb, Hex(rgb), tint);
         if (Int(color, "theme") is { } themed)
             return new StyleColor(ColorKind.Theme, (uint)Math.Max(0, themed), tint);
+        if ((string?)color.Attribute("rgb") is { } rgb)
+            return new StyleColor(ColorKind.Rgb, Hex(rgb), tint);
         if (Int(color, "indexed") is { } number)
             return new StyleColor(ColorKind.Indexed, (uint)Math.Max(0, number), tint);
         return new StyleColor(ColorKind.Automatic, 0, tint);

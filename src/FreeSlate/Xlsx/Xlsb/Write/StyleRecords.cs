@@ -503,7 +503,7 @@ sealed class StyleRecords
         records.Set16(at, count);
 
         void Characters(int number, string text) =>
-            Property(number, 2 + 2 * text.Length).U16(text.Length).Bytes(Encoding.Unicode.GetBytes(text));
+            Property(number, 2 + 2 * text.Length).U16(text.Length).Characters(text);
 
         static bool? Truth(XElement element, string attribute) => Text(element, attribute) is { } text ? Exchange.Truth(text) : null;
     }

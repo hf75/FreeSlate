@@ -466,7 +466,7 @@ static class StylesPart
             if (Find(0x18) is { } name && name.Length >= 2)
             {
                 var length = BinaryPrimitives.ReadUInt16LittleEndian(name);
-                xml.Element("name", "val", Encoding.Unicode.GetString(name, 2, Math.Min(length * 2, name.Length - 2)));
+                xml.Element("name", "val", Wide.Read(name.AsSpan(2, Math.Min(length * 2, name.Length - 2))));
             }
             if (Find(0x23) is { } family)
                 xml.Element("family", "val", family[0]);
@@ -483,7 +483,7 @@ static class StylesPart
             if (Find(0x26) is { } code && code.Length >= 2)
             {
                 var length = BinaryPrimitives.ReadUInt16LittleEndian(code);
-                var text = code.Length >= 2 + length * 2 ? Encoding.Unicode.GetString(code, 2, length * 2)
+                var text = code.Length >= 2 + length * 2 ? Wide.Read(code.AsSpan(2, length * 2))
                     : code.Length >= 3 + length ? Encoding.Latin1.GetString(code, 3, length) : "";
                 xml.Escaped("formatCode", text);
             }

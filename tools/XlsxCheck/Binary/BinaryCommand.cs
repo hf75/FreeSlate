@@ -9,22 +9,29 @@ namespace XlsxCheck.Binary;
 /// The check of writing .xlsb. "records" writes the workbooks Excel saved in both formats (questions/xlsb/books.txt,
 /// from its .xlsx) and holds the records against those of Excel's .xlsb of the same session; "read" turns Excel's .xlsb
 /// back into the parts of an .xlsx file and holds these against Excel's; "again" reads Excel's .xlsb, writes it once
-/// more and holds the records against those it was read from, which leaves out all Excel does otherwise in its two files.
+/// more and holds the records against those it was read from, which leaves out all Excel does otherwise in its two files;
+/// "back" writes every workbook the engine opens and reads it again, which has to give the same workbook; "excel" has
+/// Excel open what the engine writes of the workbooks and holds what it makes of it against what it makes of themselves.
 /// </summary>
 public sealed class BinaryCommand : ICheckCommand
 {
     public string Name => "xlsbwrite";
-    public string Help => "[records|made|read|again|ask] [part of a name …] [--part=…] [--show=N] [--keep=folder]: writes workbooks as .xlsb; records: against the records of Excel's own .xlsb of the same workbooks; made: of those Excel made for it (ask); read: Excel's .xlsb against its .xlsx; again: Excel's .xlsb read and written against itself";
+    public string Help => "[records|made|read|again|back|excel|ask|speed|damage] [part of a name …] [--part=…] [--show=N] [--keep=folder]: writes workbooks as .xlsb; records: against the records of Excel's own .xlsb of the same workbooks; made: of those Excel made for it (ask); read: Excel's .xlsb against its .xlsx; again: Excel's .xlsb read and written against itself; back: every workbook written and read again against itself (no Excel); excel [--saved] [--kept]: what Excel finds in the engine's .xlsb of a workbook against what it finds in the workbook (saved: in Excel's own of it; kept: only what Excel was asked before); speed [cells]: how long a large sheet takes; damage [--times=N] [--from=N]: files with damaged records are read without harm";
 
     public int Run(List<string> words, List<string> options)
     {
         string? Option(string name) => options.Find(o => o.StartsWith($"--{name}=", StringComparison.Ordinal))?[(name.Length + 3)..];
         var show = Option("show") is { } s ? int.Parse(s) : 2;
-        var what = words.Count > 0 && words[0] is "records" or "made" or "read" or "again" or "ask" ? words[0] : "records";
+        var what = words.Count > 0 && words[0] is "records" or "made" or "read" or "again" or "back" or "excel" or "ask" or "speed" or "damage" ? words[0] : "records";
         var filters = words.Where(w => w != what).ToList();
         List<string> only = Option("part") is { } parts ? [.. parts.Split(',')] : [];
         return what switch
         {
+            "back" => BackCheck.Run(filters, show, only, Option("keep")),
+            "damage" when OperatingSystem.IsWindows() => DamageCheck.Run(Both(projects: true).Where(b => filters.Count == 0 || filters.Exists(f => b.Name.Contains(f, StringComparison.OrdinalIgnoreCase))).Select(b => (b.Name, b.Binary)),
+                Option("times") is { } times ? int.Parse(times) : 20, Option("from") is { } start ? int.Parse(start) : 0, show),
+            "speed" => SpeedCheck.Run(filters.Count > 0 ? int.Parse(filters[0]) : 1_000_000),
+            "excel" when OperatingSystem.IsWindows() => FeatureBooks.Own(!options.Contains("--kept")) + OpenCheck.Run(Sources(options.Contains("--saved")), filters, show, only, ask: !options.Contains("--kept"), options.Contains("--saved") ? "saved" : "ours"),
             "ask" when OperatingSystem.IsWindows() => FeatureBooks.Run(filters),
             "read" when OperatingSystem.IsWindows() => ReadBinary.Run(Both(filters.Exists(f => f.StartsWith("projects", StringComparison.Ordinal))), filters, show, only, Option("keep")),
             "again" when OperatingSystem.IsWindows() => Records([.. Both(projects: true).Select(b => (b.Name, b.Binary, b.Binary))], filters, show, only, Option("keep")),
@@ -49,6 +56,21 @@ public sealed class BinaryCommand : ICheckCommand
             books.Add(("made/" + name, Path.Combine(FeatureBooks.Folder(name), "excel.xlsb"), Path.Combine(FeatureBooks.Folder(name), "excel.xlsx")));
         foreach (var name in projects ? XlsbBooks.Projects() : [])
             books.Add(("projects/" + name, XlsbBooks.ProjectFile(name), Path.Combine(XlsbBooks.Folder("projects/" + name), "excel.xlsx")));
+        return books;
+    }
+
+    /// <summary>The workbooks Excel is to open as the engine writes them: the chosen ones as they are, or as Excel saved them, and those Excel made; what Excel saved of each.</summary>
+    [System.Runtime.Versioning.SupportedOSPlatform("windows")]
+    static List<(string Name, string Source, string Truth)> Sources(bool saved)
+    {
+        var books = new List<(string, string, string)>();
+        foreach (var name in XlsbBooks.Chosen())
+        {
+            var truth = Path.Combine(XlsbBooks.Folder("corpus/" + name), "excel.xlsx");
+            books.Add((name, saved ? truth : Repo.File(name), truth));
+        }
+        foreach (var name in FeatureBooks.Made().Where(n => n != "macros"))
+            books.Add(("made/" + name, Path.Combine(FeatureBooks.Folder(name), "excel.xlsx"), Path.Combine(FeatureBooks.Folder(name), "own.xlsx")));
         return books;
     }
 

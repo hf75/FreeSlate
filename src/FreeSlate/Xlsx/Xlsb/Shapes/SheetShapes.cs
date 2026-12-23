@@ -354,7 +354,7 @@ static class SheetShapes
         x.U32("horizontalDpi", 600);
         x.U32("verticalDpi", 600);
         x.U32("copies", 1);
-        x.I32("firstPageNumber", 1);
+        x.U32("firstPageNumber", 1);
         x.U32("fitToWidth", 1);
         x.U32("fitToHeight", 1);
         // How the page stands is said by two bits: whether it is known, and whether it lies.
@@ -436,7 +436,8 @@ static class SheetShapes
         var view = x.Attribute("view");
         x.Put(4, Exchange.Gather(x.Element, CustomFlags)
             | options | (view == "pageBreakPreview" ? 1u << 26 : 0) | (view == "pageLayout" ? 1u << 27 : 0)
-            | ((string?)splits?.Attribute("ySplit") is not (null or "0") ? 1u << 17 : 0) | ((string?)splits?.Attribute("xSplit") is not (null or "0") ? 1u << 18 : 0));
+            // Measured: the first of the two bits is that of the columns.
+            | ((string?)splits?.Attribute("xSplit") is not (null or "0") ? 1u << 17 : 0) | ((string?)splits?.Attribute("ySplit") is not (null or "0") ? 1u << 18 : 0));
         var corner = x.Attribute("topLeftCell") is { } text && CellRef.TryParse(text, out var cell) ? cell : default;
         Exchange.Put(x.Records, new RangeRef(corner.Row, corner.Column, corner.Row, corner.Column));
     }, Pane, Selection, RowBreaks, ColumnBreaks, Margins, PrintOptions, PageSetup, HeaderFooter, FilterShapes.TableFilter)

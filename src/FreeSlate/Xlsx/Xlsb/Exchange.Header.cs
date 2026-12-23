@@ -75,7 +75,7 @@ sealed partial class Exchange
         if ((flags & 8) != 0)
         {
             var count = BinaryPrimitives.ReadUInt16LittleEndian(Take(2));
-            header.Relationship = Encoding.Unicode.GetString(Take(count * 2));
+            header.Relationship = Wide.Read(Take(count * 2));
         }
         return header;
     }
@@ -120,8 +120,7 @@ sealed partial class Exchange
         }
         if (relationship != null)
         {
-            writer.U16(relationship.Length);
-            writer.Bytes(Encoding.Unicode.GetBytes(relationship));
+            writer.U16(relationship.Length).Characters(relationship);
         }
     }
 }

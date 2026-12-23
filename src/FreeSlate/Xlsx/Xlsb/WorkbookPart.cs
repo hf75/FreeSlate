@@ -158,8 +158,12 @@ static class WorkbookPart
         return (plain, name.Scope >= 0 && name.Scope < book.Sheets.Count ? book.Sheets[name.Scope] : "", markup.ToArray());
     }
 
-    /// <summary>A formula's text as an element's content: ST_Xstring's escapes, then the markup's.</summary>
-    internal static string FormulaContent(string text) => XmlOut.Escape(Strings.XString.Encode(text), attribute: false);
+    /// <summary>
+    /// The end of a start tag and a formula's text as the element's content: ST_Xstring's escapes, then the markup's;
+    /// blanks at either end are kept by name, as Excel writes them.
+    /// </summary>
+    internal static string FormulaContent(string text) =>
+        (text.Length > 0 && (char.IsWhiteSpace(text[0]) || char.IsWhiteSpace(text[^1])) ? " xml:space=\"preserve\">" : ">") + XmlOut.Escape(Strings.XString.Encode(text), attribute: false);
 
     /// <summary>The cells between two rows and two columns as a reference.</summary>
     internal static string Range(int r1, int c1, int r2, int c2)

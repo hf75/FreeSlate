@@ -392,6 +392,14 @@ static class FormulaReader
                 return "#REF!";
             var xti = book.Xtis[ixti];
             var link = book.Links[xti.Link];
+            if (link.Kind is LinkKind.Self or LinkKind.Same)
+            {
+                // One of this workbook's said with where it belongs: Sheet2!Rate, and [0]!Rate of the workbook itself.
+                if (index == 0 || index > book.Names.Count)
+                    return "#REF!";
+                var own = book.Names[(int)index - 1];
+                return (own.Scope >= 0 && own.Scope < book.Sheets.Count ? Culture.EnUS.SheetName(book.Sheets[own.Scope]) : "[0]") + "!" + own.Name;
+            }
             if (index == 0 || index > link.Names.Count)
                 return "#REF!";
             var name = link.Names[(int)index - 1];
@@ -576,11 +584,12 @@ static class FormulaReader
             var range = names is { Length: 2 };
             if (names != null)
                 items.Add(range ? "[" + Escape(names[0]) + "]:[" + Escape(names[1]) + "]" : "[" + Escape(names[0]) + "]");
-            // One item alone stands in the table's brackets themselves: Table1[#All], Table1[Amount].
+            // One item alone stands in the table's brackets themselves: Table1[#All], Table1[Amount]; a column whose name
+            // begins or ends with a blank in brackets of its own, Table1[[Amount ]] (measured with 34 names).
             if (items.Count == 0)
                 return table + "[]";
             if (items.Count == 1 && !range)
-                return table + items[0];
+                return names is [var only] && (only.StartsWith(' ') || only.EndsWith(' ')) ? table + "[" + items[0] + "]" : table + items[0];
             var inner = string.Join(commaSpace ? ", " : ",", items);
             return table + (bracketSpace ? "[ " + inner + " ]" : "[" + inner + "]");
         }
@@ -649,7 +658,7 @@ static class FormulaReader
 
     /// <summary>
     /// A number as formulas write it: the fewest digits that read back as the number, written out where that takes no
-    /// more than twenty-one characters (0.000000000000001), else with an exponent without leading zeros (1E-300).
+    /// more than twenty-one characters besides the sign (0.000000000000001), else with an exponent without leading zeros (1E-300).
     /// </summary>
     public static string Number(double value)
     {
@@ -657,7 +666,7 @@ static class FormulaReader
         var e = text.IndexOf('E');
         if (e < 0)
             return text;
-        if (value.ToString("0.####################", CultureInfo.InvariantCulture) is { Length: <= 21 } plain && double.Parse(plain, CultureInfo.InvariantCulture) == value)
+        if (value.ToString("0.####################", CultureInfo.InvariantCulture) is var plain && plain.Length <= (value < 0 ? 22 : 21) && double.Parse(plain, CultureInfo.InvariantCulture) == value)
             return plain;
         var digits = e + 2;
         while (digits < text.Length - 1 && text[digits] == '0')
@@ -712,7 +721,7 @@ static class FormulaReader
     {
         if (i + count * 2 > rgce.Length)
             throw Damaged("cut short");
-        var text = Encoding.Unicode.GetString(rgce.Slice(i, count * 2));
+        var text = Wide.Read(rgce.Slice(i, count * 2));
         i += count * 2;
         return text;
     }

@@ -102,7 +102,7 @@ static class XString
     public static string EncodeAttribute(string text)
     {
         text = Encode(text);
-        return text.AsSpan().IndexOfAny('\t', '\n') < 0 ? text : text.Replace("\n", "_x000a_").Replace("\t", "_x0009_");
+        return text.Replace("_x000D_", "_x000d_").Replace("\n", "_x000a_").Replace("\t", "_x0009_");
     }
 
     static void Escape(StringBuilder result, char c) =>

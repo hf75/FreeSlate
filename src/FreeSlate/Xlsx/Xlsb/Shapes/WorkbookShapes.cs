@@ -109,7 +109,7 @@ static class WorkbookShapes
     })
     { Marked = 0x1002, Mark = "xr2:uid" });
 
-    /// <summary>The categories of functions the user made; one that only counts Excel's own has no records.</summary>
+    /// <summary>The categories of functions the user made. Excel reads and forgets them (it keeps neither a count nor a category of an .xlsx file); here they stay.</summary>
     public static readonly Shape FunctionGroups = new("functionGroups", Brt.BeginFnGroup, Brt.EndFnGroup, x => x.U8("builtInGroupCount", 16), new Shape("functionGroup", Brt.FnGroup, 0, x => x.Text("name", "")));
 
     public static readonly Shape Calculation = new("calcPr", Brt.CalcProp, 0, x =>

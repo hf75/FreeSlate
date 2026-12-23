@@ -202,7 +202,7 @@ sealed class Markup
     }
 
     /// <summary>An element whose content is a formula.</summary>
-    public Markup Formula(string name, string text) => Start(name).Text(XString.Encode(text)).End();
+    public Markup Formula(string name, string text) => TextElement(name, text);
 
     /// <summary>Markup as it is.</summary>
     public Markup Raw(string markup)

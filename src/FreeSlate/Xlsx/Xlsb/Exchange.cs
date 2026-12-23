@@ -314,7 +314,7 @@ sealed partial class Exchange
         var count = BinaryPrimitives.ReadUInt32LittleEndian(Take(4));
         if (count > (uint)Left / 2)
             throw new InvalidDataException("A record is cut short.");
-        var read = Encoding.Unicode.GetString(Take((int)count * 2));
+        var read = Wide.Read(Take((int)count * 2));
         if (attribute != null && read != otherwise)
             markup!.Escaped(attribute, read);
         return read;
@@ -733,6 +733,10 @@ sealed partial class Exchange
             return;
         }
         var read = color == null ? new StyleColor(ColorKind.Indexed, (uint)none) : Stylesheet.ReadColor(color)!.Value;
+        // An index the palette does not have is the automatic color, and that one has no tint (measured with 99); 81 is
+        // the color of the texts of notes.
+        if (read.Kind == ColorKind.Automatic || read.Kind == ColorKind.Indexed && read.Value > 65 && read.Value != 81)
+            read = StyleColor.Automatic;
         // The slight push keeps a tint whose digits were cut in the sixteen bits it was made from.
         var tint = (int)Math.Clamp(Math.Truncate(read.Tint * 32767 + Math.Sign(read.Tint) * 1e-4), short.MinValue, short.MaxValue);
         uint shown;

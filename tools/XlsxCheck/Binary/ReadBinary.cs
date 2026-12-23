@@ -66,7 +66,7 @@ static class ReadBinary
             using (engine)
             using (var excel = OpcPackage.Open(File.ReadAllBytes(truth)))
             {
-                Parts(compare, name, excel, engine, parts);
+                compare.Packages(name, excel, engine, parts);
                 if (parts.Count > 0 && !parts.Contains("cells"))
                     continue;
                 using var theirs = Repo.Opened(File.ReadAllBytes(truth), WorkbookFormat.OpenXml);
@@ -107,23 +107,5 @@ static class ReadBinary
         Console.WriteLine($"xlsbwrite read: {books} workbooks, {failed} not opened; parts {compare.Parts.Sum(p => p.Value.Same)} the same, {compare.Parts.Sum(p => p.Value.Other)} otherwise; "
             + $"sheets' cells {sheets} the same, {others} otherwise ({cells} cells); {time.Elapsed.TotalSeconds:0} s");
         return failed == 0 ? 0 : 1;
-    }
-
-    /// <summary>Holds every part of markup against the other package's.</summary>
-    static void Parts(MarkupCompare compare, string name, OpcPackage excel, OpcPackage engine, List<string> parts)
-    {
-        bool Wanted(string part) => part.EndsWith(".xml", StringComparison.OrdinalIgnoreCase) && part != OpcPackage.ContentTypesPart && (parts.Count == 0 || parts.Contains(MarkupCompare.Kind(part)));
-        foreach (var part in excel.PartNames.Where(Wanted).Order(StringComparer.Ordinal))
-        {
-            if (engine.Exists(part))
-                compare.Compare(name, excel, engine, part);
-            else
-                compare.Alone(name, part, excel: true);
-        }
-        foreach (var part in engine.PartNames.Where(Wanted).Order(StringComparer.Ordinal))
-        {
-            if (!excel.Exists(part))
-                compare.Alone(name, part, excel: false);
-        }
     }
 }

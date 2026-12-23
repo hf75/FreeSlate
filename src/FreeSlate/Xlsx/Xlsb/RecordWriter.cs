@@ -1,5 +1,4 @@
 using System.Buffers.Binary;
-using System.Text;
 
 namespace FreeSlate.Xlsx.Xlsb;
 
@@ -132,9 +131,14 @@ sealed class RecordWriter
     /// <summary>A text after the count of its characters in four bytes (XLWideString).</summary>
     public RecordWriter Text(ReadOnlySpan<char> text)
     {
-        var room = Room(4 + text.Length * 2);
-        BinaryPrimitives.WriteInt32LittleEndian(room, text.Length);
-        Encoding.Unicode.GetBytes(text, room[4..]);
+        I32(text.Length);
+        return Characters(text);
+    }
+
+    /// <summary>Characters without their count.</summary>
+    public RecordWriter Characters(ReadOnlySpan<char> text)
+    {
+        Wide.Write(text, Room(text.Length * 2));
         return this;
     }
 

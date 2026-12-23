@@ -58,6 +58,17 @@ static class FeatureBooks
         return failed == 0 ? 0 : 1;
     }
 
+    /// <summary>Has Excel open its own .xlsb of each and save it as .xlsx: what it finds in the format by itself (own.xlsx).</summary>
+    public static int Own(bool ask)
+    {
+        var open = Made().Where(n => n != "macros").Select(n => (Path.Combine(Path.GetFullPath(Folder(n)), "excel.xlsb"), Path.Combine(Path.GetFullPath(Folder(n)), "own.xlsx"))).Where(f => File.Exists(f.Item1) && !File.Exists(f.Item2)).ToList();
+        if (!ask || open.Count == 0)
+            return 0;
+        foreach (var (file, answer) in XlsbTruth.Open(open).Where(a => a.Value.ContainsKey("error")))
+            Console.WriteLine($"  Excel does not open its own {file}: {answer["error"]}");
+        return 0;
+    }
+
     static List<string> notes = [];
 
     /// <summary>Whether an exception is an answer of Excel's.</summary>

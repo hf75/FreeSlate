@@ -67,7 +67,7 @@ sealed class WorkbookRecords
         Put(WorkbookShapes.Protection);
         Put(WorkbookShapes.Windows);
         Put(WorkbookShapes.Sheets, always: true);
-        if (Child("functionGroups") is { } groups && groups.Elements().Any(e => e.Name.LocalName == "functionGroup"))
+        if (Child("functionGroups") is { } groups && (groups.HasElements || groups.Attribute("builtInGroupCount") != null))
             WorkbookShapes.FunctionGroups.Write(records, groups, context);
         Externals();
     }

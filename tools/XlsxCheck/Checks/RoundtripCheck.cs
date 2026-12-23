@@ -205,7 +205,11 @@ public static class RoundtripCheck
         }
     }
 
-    internal static long SameSheet(Worksheet before, Worksheet after, List<string> notes, bool markup = true)
+    /// <summary>
+    /// Holds a sheet against what became of it; without its markup where that is compared elsewhere. In records every row
+    /// has a height and every formula a value: a sheet read from them has these also where they were not said.
+    /// </summary>
+    internal static long SameSheet(Worksheet before, Worksheet after, List<string> notes, bool markup = true, bool records = false)
     {
         long cells = 0;
         var name = before.Name;
@@ -232,6 +236,8 @@ public static class RoundtripCheck
             }
         }
 
+        var standard = System.Text.RegularExpressions.Regex.Match(after.Sections.FirstOrDefault(s => s.Name == "sheetFormatPr")?.Markup ?? "", " defaultRowHeight=\"([^\"]*)\"") is { Success: true } height
+            ? double.Parse(height.Groups[1].Value, System.Globalization.CultureInfo.InvariantCulture) : double.NaN;
         var named = new HashSet<long>();
         static bool Named(in Cell cell) => cell.Kind == ValueKind.Error && (CellError)(byte)cell.Number is var error && error.Stored() != error.Text();
         var rows = Math.Max(before.Cells.RowCount, after.Cells.RowCount);
@@ -245,7 +251,8 @@ public static class RoundtripCheck
                 Note($"row {r + 1} {(a == null ? "appeared" : "is gone")}");
                 continue;
             }
-            if (!Same(a.Height, b.Height) || !Same(a.Descent, b.Descent) || a.Style != b.Style || a.Flags != b.Flags || a.OutlineLevel != b.OutlineLevel)
+            // Heights are twentieths of a point in records, and one that is the sheet's own is not said.
+            if (!Same(a.Height, b.Height) && !(records && (double.IsNaN(a.Height) || Math.Abs(a.Height - (double.IsNaN(b.Height) ? standard : b.Height)) <= 0.026)) || !Same(a.Descent, b.Descent) || a.Style != b.Style && !(records && (a.Flags & RowFlags.CustomFormat) == 0) || a.Flags != b.Flags || a.OutlineLevel != b.OutlineLevel)
                 Note($"row {r + 1}: height {a.Height}/{b.Height}, descent {a.Descent}/{b.Descent}, style {a.Style}/{b.Style}, flags {a.Flags}/{b.Flags}, level {a.OutlineLevel}/{b.OutlineLevel}");
             if (a.Count != b.Count)
             {
@@ -263,8 +270,18 @@ public static class RoundtripCheck
                     Note($"row {r + 1}: column {x.Column} -> {y.Column}");
                     break;
                 }
-                if (x.Kind != y.Kind || !x.Number.Equals(y.Number) && !(double.IsNaN(x.Number) && double.IsNaN(y.Number)))
+                if (records && x is { Kind: ValueKind.Empty, Formula: not null })
+                {
+                    if (y.Formula == null)
+                        Note($"{place}: the formula is gone");
+                }
+                else if (x.Kind != y.Kind || !x.Number.Equals(y.Number) && !(double.IsNaN(x.Number) && double.IsNaN(y.Number)))
                     Note($"{place}: {x.Value} -> {y.Value}");
+                else if (x.Kind == ValueKind.Text && records && x.TextItem is RichText rich && y.TextItem is RichText read && rich.Text == read.Text)
+                {
+                    if (Binary.MarkupCompare.Difference(rich.Markup, read.Markup) is { } difference)
+                        Note($"{place}: runs of a text: {difference}");
+                }
                 else if (x.Kind == ValueKind.Text && !SameText(x.TextItem, y.TextItem))
                     Note($"{place}: text {ReadCheck.Short(x.TextItem?.ToString() ?? "")} -> {ReadCheck.Short(y.TextItem?.ToString() ?? "")}");
                 if (x.Style != y.Style)

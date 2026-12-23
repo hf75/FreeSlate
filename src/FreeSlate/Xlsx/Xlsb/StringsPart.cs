@@ -11,15 +11,19 @@ static class StringsPart
         var xml = new Markup();
         xml.Start("sst").Attr("xmlns", Exchange.Namespace("x"));
         var reader = new RecordReader(part);
+        var begun = false;
         while (reader.Read())
         {
             var data = reader.Data;
             switch (reader.Type)
             {
                 case Brt.BeginSst:
-                    xml.Attr("count", data.U32()).Attr("uniqueCount", data.U32());
+                    if (!begun)
+                        xml.Attr("count", data.U32()).Attr("uniqueCount", data.U32());
+                    begun = true;
                     break;
                 case Brt.SSTItem:
+                    begun = true;
                     xml.Start("si");
                     RichText(xml, ref data, runFonts);
                     xml.End();

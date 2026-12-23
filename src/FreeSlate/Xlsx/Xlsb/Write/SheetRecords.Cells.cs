@@ -140,16 +140,18 @@ sealed partial class SheetRecords
         var table = (cell.Flags & CellFlags.TableAnchor) != 0 ? sheet.DataTables.GetValueOrDefault(Grid.Key(r, c)) : null;
         if (table != null)
             DataTable(table);
-        if (cm != 0)
-            records.Begin(Brt.CellMeta).U32(cm).End();
-        if (vm != 0)
-            records.Begin(Brt.ValueMeta).U32(vm).End();
         var look = (uint)cell.Style & 0xFFFFFF | (extra is { Phonetic: true } ? PhoneticShown : 0);
         if (cell.Formula is { } formula)
         {
-            FormulaCell(r, c, look, in cell, formula);
-            return;
+            var begun = records.Count;
+            Metadata(cm, vm);
+            if (FormulaCell(r, c, look, in cell, formula))
+                return;
+            // A formula the format has no tokens for: the cell keeps its value, as Excel leaves it when it repairs a file.
+            records.Cut(begun);
+            cm = 0;
         }
+        Metadata(cm, vm);
         if ((cell.Flags & CellFlags.ArrayPart) != 0 && Covering(r, c) is { } array)
         {
             // What an array formula fills names the cell that holds it.
@@ -168,6 +170,10 @@ sealed partial class SheetRecords
             case ValueKind.Number:
                 records.Begin(Brt.CellReal).I32(c).U32(look).F64(cell.Number).End();
                 break;
+            // So are the texts, which stand in the cell as those of formulas do (measured).
+            case ValueKind.Text when Tabled(r, c):
+                records.Begin(Brt.CellSt).I32(c).U32(look).Text(cell.TextItem as string ?? cell.TextItem!.ToString()!).End();
+                break;
             case ValueKind.Text:
                 records.Begin(Brt.CellIsst).I32(c).U32(look).I32(writer.Texts.Place(cell.TextItem!, cell.Style)).End();
                 break;
@@ -181,6 +187,14 @@ sealed partial class SheetRecords
                 records.Begin(Brt.CellBlank).I32(c).U32(look).End();
                 break;
         }
+    }
+
+    void Metadata(uint cell, uint value)
+    {
+        if (cell != 0)
+            records.Begin(Brt.CellMeta).U32(cell).End();
+        if (value != 0)
+            records.Begin(Brt.ValueMeta).U32(value).End();
     }
 
     /// <summary>Whether a data table fills a cell.</summary>
@@ -236,31 +250,35 @@ sealed partial class SheetRecords
         return null;
     }
 
-    void FormulaCell(int r, int c, uint look, in Cell cell, Formula formula)
+    /// <summary>Writes a calculated cell; false where its formula cannot be said in tokens.</summary>
+    bool FormulaCell(int r, int c, uint look, in Cell cell, Formula formula)
     {
         var always = (cell.Flags & CellFlags.Always) != 0 ? 2 : 0;
         var tokens = context.Tokens!;
         if ((cell.Flags & CellFlags.ArrayAnchor) != 0 && sheet.Arrays.GetValueOrDefault(Grid.Key(r, c)) is { } array)
         {
+            if (!Encode(formula, TokenPlace.Array, r, c))
+            {
+                covering.RemoveAll(a => a.Row == r && a.Column == c);
+                return false;
+            }
             Value(in cell, c, look);
             records.U16(always);
             Member(r, c);
             records.End();
-            Encode(formula, TokenPlace.Array, r, c);
             records.Begin(Brt.ArrFmla);
             Exchange.Put(records, array.Range);
             records.U8(array.Always ? 1 : 0);
             context.Put(records);
             records.End();
-            return;
+            return true;
         }
         if (groups.TryGetValue(formula, out var group) && !group.Apart)
         {
             var first = group.Row < 0;
             if (first)
             {
-                Encode(formula, TokenPlace.Shared, r, c);
-                group.Apart = !tokens.Shareable;
+                group.Apart = !Encode(formula, TokenPlace.Shared, r, c) || !tokens.Shareable;
                 (group.Row, group.Column) = (r, c);
             }
             if (!group.Apart)
@@ -276,23 +294,21 @@ sealed partial class SheetRecords
                     context.Put(records);
                     records.End();
                 }
-                return;
+                return true;
             }
         }
-        Encode(formula, TokenPlace.Cell, r, c);
+        if (!Encode(formula, TokenPlace.Cell, r, c))
+            return false;
         Value(in cell, c, look);
         records.U16(always);
         context.Put(records);
         records.End();
+        return true;
     }
 
     /// <summary>Turns a cell's formula into tokens.</summary>
-    void Encode(Formula formula, TokenPlace place, int r, int c)
-    {
-        if (FormulaText.Parts(formula) is { } parts && context.Tokens!.Write(parts, r, c, place))
-            return;
-        context.Encode(formula.Text, place, r, c);
-    }
+    bool Encode(Formula formula, TokenPlace place, int r, int c) =>
+        FormulaText.Parts(formula) is { } parts && context.Tokens!.Write(parts, r, c, place) || context.Encode(formula.Text, place, r, c);
 
     void DataTable(DataTable table)
     {

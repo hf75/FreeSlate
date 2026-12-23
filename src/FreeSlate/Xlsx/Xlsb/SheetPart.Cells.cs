@@ -22,6 +22,22 @@ static partial class SheetPart
     {
         /// <summary>How many shared formulas there are.</summary>
         public int Shared;
+
+        /// <summary>The cells data tables fill, as far as the rows have not passed them.</summary>
+        public readonly List<RangeRef> Tables = [];
+
+        /// <summary>Whether a data table fills a cell.</summary>
+        public bool Fill(int row, int column)
+        {
+            for (var i = Tables.Count - 1; i >= 0; i--)
+            {
+                if (Tables[i].LastRow < row)
+                    Tables.RemoveAt(i);
+                else if (Tables[i].Contains(row, column))
+                    return true;
+            }
+            return false;
+        }
     }
 
     /// <summary>Reads the rows and cells up to the end of the sheet's data.</summary>
@@ -94,7 +110,7 @@ static partial class SheetPart
                     break;
                 case Brt.Table:
                     // It stands before the first of its cells (measured), which has its value alone.
-                    table = Table(ref data);
+                    table = Table(ref data, groups);
                     break;
                 default:
                     context.Diagnostics.Skipped(context.Part, type);
@@ -164,6 +180,10 @@ static partial class SheetPart
             case Brt.CellIsst or ShortIsst:
                 (cell.Type, cell.Value) = ("s", data.U32().ToString(CultureInfo.InvariantCulture));
                 break;
+            case Brt.CellSt or ShortSt when groups.Fill(cell.Row, cell.Column):
+                // What a data table fills has its text by itself, as a formula has its result.
+                (cell.Type, cell.Value) = ("str", data.Text());
+                break;
             case Brt.CellSt or ShortSt or Brt.CellRString:
                 cell.Type = "inlineStr";
                 Start(xml, cell).Start("is");
@@ -196,7 +216,7 @@ static partial class SheetPart
         var extra = data.Left >= 4 ? data.Bytes(data.Count()) : [];
         if (tokens.Length != 5 || tokens[0] != 0x01 || extra.Length < 4)
         {
-            Cell(xml, cell, "<f" + always + ">" + WorkbookPart.FormulaContent(Text(tokens, extra, FormulaPlace.Cell, cell, context)) + "</f>");
+            Cell(xml, cell, "<f" + always + WorkbookPart.FormulaContent(Text(tokens, extra, FormulaPlace.Cell, cell, context)) + "</f>");
             return false;
         }
         // PtgExp: the cell belongs to a group whose first cell it names.
@@ -238,17 +258,19 @@ static partial class SheetPart
         if (array)
         {
             groups[(cell.Row, cell.Column)] = -1;
-            return "<f t=\"array\"" + (kept ? " aca=\"1\"" : "") + " ref=\"" + area + "\"" + always + ">" + text + "</f>";
+            return "<f t=\"array\"" + (kept ? " aca=\"1\"" : "") + " ref=\"" + area + "\"" + always + text + "</f>";
         }
         var number = groups.Shared++;
         groups[(cell.Row, cell.Column)] = number;
-        return "<f t=\"shared\" ref=\"" + area + "\"" + always + " si=\"" + number.ToString(CultureInfo.InvariantCulture) + "\">" + text + "</f>";
+        return "<f t=\"shared\" ref=\"" + area + "\"" + always + " si=\"" + number.ToString(CultureInfo.InvariantCulture) + "\"" + text + "</f>";
     }
 
     /// <summary>The formula element of a table of values: what is put into which cells.</summary>
-    static string Table(ref Fields data)
+    static string Table(ref Fields data, Groups groups)
     {
         var area = Rfx(ref data);
+        if (RangeRef.TryParse(area, out var range))
+            groups.Tables.Add(range);
         var (one, two) = (Exchange.Place(data.I32(), data.I32()), Exchange.Place(data.I32(), data.I32()));
         var flags = data.U8();
         var both = (flags & 2) != 0;
