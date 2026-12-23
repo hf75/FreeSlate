@@ -1,0 +1,8 @@
+{"hash":"fd979fa8e7f207c0","excel":"16.0.20625","asked":"2026-12-23T18:10:31","language":"list separator ','","decimal":","}
+{"q":"?looks A1:D10","at":"Ties!A1:D10","looks":{"A1":"fill=FFFF00","B1":"fill=FFFF00","A2":"fill=FFFF00","B2":"fill=FFFF00","A3":"fill=FFFF00","B3":"fill=FFFF00","D4":"fill=FFFF00","C8":"fill=FFFF00","D8":"fill=FFFF00","C10":"fill=FFFF00","D10":"fill=FFFF00"}}
+{"q":"?looks A1:F7","at":"Percent!A1:F7","looks":{"E1":"fill=FFFF00","F1":"fill=FFFF00","E2":"fill=FFFF00","F2":"fill=FFFF00","D3":"fill=FFFF00","F3":"fill=FFFF00","B4":"fill=FFFF00","D4":"fill=FFFF00","F4":"fill=FFFF00","A5":"fill=FFFF00","B5":"fill=FFFF00","C5":"fill=FFFF00","D5":"fill=FFFF00","F5":"fill=FFFF00"}}
+{"q":"?looks A1:D5","at":"Errors!A1:D5","looks":{"B1":"fill=FFFF00","B2":"fill=FFFF00","C4":"fill=FFFF00","D4":"fill=FFFF00","A5":"fill=FFFF00","C5":"fill=FFFF00","D5":"fill=FFFF00"}}
+{"q":"?looks A1:D4","at":"More!A1:D4","looks":{"A1":"fill=FFFF00","C1":"fill=FFFF00","D1":"fill=FFFF00","A2":"fill=FFFF00","C2":"fill=FFFF00","D2":"fill=FFFF00","C3":"fill=FFFF00"}}
+{"q":"?looks A1:C4","at":"Areas!A1:C4","looks":{"A1":"fill=00FF00","C1":"fill=FFFF00","A2":"fill=00FF00","C2":"fill=FFFF00","C3":"fill=FFFF00"}}
+{"q":"?looks A1:A4","at":"Merged!A1:A4","looks":{"A1":"fill=FFFF00","A2":"fill=FFFF00","A3":"fill=FFFF00","A4":"fill=00FF00"}}
+{"q":"?looks A1:A3","at":"Close!A1:A3","looks":{"A2":"fill=FFFF00"}}

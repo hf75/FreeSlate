@@ -145,7 +145,7 @@ sealed partial class WorkbookObject(Workbook book) : BookPart(book)
         t.Kept("CompatibilityVersion As Long", 1);
         t.Kept("ExternalCodeServiceTimeout As Long", 0);
         t.Kept("WorkIdentity As String", "");
-        t.Kept("Final As Boolean", false);
+        t.Property("Final As Boolean", o => o.Book.IsFinal, (o, value) => o.Book.IsFinal = value.ToBoolean());
         t.Property("UserControl As Boolean", _ => throw ExcelErrors.NoSuchMember(), (_, _) => throw ExcelErrors.NoSuchMember());
         t.Get("CaseSensitive As Boolean", _ => false);
         t.Get("UseWholeCellCriteria As Boolean", _ => true);

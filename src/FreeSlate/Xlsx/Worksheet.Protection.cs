@@ -205,8 +205,13 @@ static class Passwords
             throw new PasswordException("The protection needs a password.");
         if ((string?)protection.Attribute(hash) is { Length: > 0 } wanted)
         {
-            var bytes = (string?)protection.Attribute(salt) is { } text ? Convert.FromBase64String(text) : [];
-            var made = OfficeCrypto.PasswordHash((string?)protection.Attribute(algorithm) ?? "SHA-512", bytes, password, (int)(SheetSections.Number(protection, spins) ?? 0));
+            // A file is not trusted: more rounds than Excel ever takes are none, and a salt that is damaged fits no password.
+            var rounds = SheetSections.Number(protection, spins) ?? 0;
+            var text = (string?)protection.Attribute(salt) ?? "";
+            var bytes = new byte[text.Length];
+            if (rounds is not (>= 0 and <= 10_000_000) || !Convert.TryFromBase64String(text, bytes, out var length))
+                throw new PasswordException("The password is wrong.", wrongPassword: true);
+            var made = OfficeCrypto.PasswordHash((string?)protection.Attribute(algorithm) ?? "SHA-512", bytes[..length], password, (int)rounds);
             if (Convert.ToBase64String(made) == wanted)
                 return;
         }

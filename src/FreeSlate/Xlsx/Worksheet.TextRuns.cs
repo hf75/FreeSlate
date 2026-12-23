@@ -17,7 +17,7 @@ public sealed partial class Worksheet
         if (Unsafe.IsNullRef(in cell) || cell.TextItem is not { } item)
             return [];
         var font = Workbook.Styles.CellFormat(cell.Style).Font;
-        return item is RichText rich && rich.Runs(font) is { Count: > 0 } runs ? runs : [new RichTextRun(item.ToString()!, font)];
+        return item is RichText rich && rich.Runs(font, Workbook.Styles.DefaultFont) is { Count: > 0 } runs ? runs : [new RichTextRun(item.ToString()!, font)];
     }
 
     /// <summary>The pieces of the text of a cell by its name ("B3").</summary>

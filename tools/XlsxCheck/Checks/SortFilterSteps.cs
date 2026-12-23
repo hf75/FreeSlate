@@ -71,7 +71,7 @@ public static class SortFilterSteps
                     var line = SortLine.Parse(step.Text, step.Line);
                     var keys = line.Keys.Select(k => new SortField(k.Index, k.Descending)
                     {
-                        On = k.Fill != null ? SortOn.CellColor : k.Font != null ? SortOn.FontColor : k.IconSet != null ? SortOn.Icon : SortOn.Values,
+                        On = k.Fill != null ? SortOn.CellColor : k.Font != null ? SortOn.FontColor : k.IconSet != null || k.NoIcon ? SortOn.Icon : SortOn.Values,
                         Color = k.Fill ?? k.Font,
                         IconSet = k.IconSet,
                         Icon = k.Icon,
@@ -156,7 +156,7 @@ public static class SortFilterSteps
         FilterLineKind.Font => ColumnFilter.Font(line.Color),
         FilterLineKind.AutomaticFont => ColumnFilter.Font(null),
         FilterLineKind.Icon => ColumnFilter.WithIcon(line.IconSet!, line.Icon),
-        FilterLineKind.NoIcon => throw new NotSupportedException("filters by no icon are still to come"),
+        FilterLineKind.NoIcon => ColumnFilter.WithoutIcon(),
         _ => throw new NotSupportedException($"{line.Kind} is not known here"),
     };
 
