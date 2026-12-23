@@ -14,10 +14,12 @@ sealed class ModelTableNode : TableNode
     public override TableValue Evaluate(Frame frame, FilterContext filters)
     {
         var rows = filters.Visible(Table);
-        return TableValue.Of(Table, rows.List == null && !(blank && rows.Blank) ? null : rows.ToArray(blank));
+        return TableValue.Of(Table, rows.List == null && !(blank && rows.Blank) ? null : rows.ToArray(blank), filters);
     }
 
-    public override Grouping? RowsFor(Block block) => blank ? null : block.GroupingOf(Table);
+    public override ColumnSet Chosen(Frame frame, FilterContext filters) => new ColumnSet().AddAll(filters.Filters.SelectMany(f => f.Reasons));
+
+    public override Grouping? RowsFor(Block block, bool sets = false) => blank ? null : block.GroupingOf(Table, sets);
 
     public override BlockTable All(Block block)
     {
@@ -25,8 +27,10 @@ sealed class ModelTableNode : TableNode
             return base.All(block);
         // One table for each group, and an empty one for elements without rows.
         var (starts, places) = Tuples.Sorted(grouping.GroupOf, grouping.Count);
-        return new BlockTable(TableValue.Of(Table, Array.ConvertAll(places, p => grouping.Rows[p])), [.. starts, places.Length], Array.ConvertAll(grouping.Groups, g => g < 0 ? grouping.Count : g));
+        return new BlockTable(TableValue.Of(Table, Array.ConvertAll(places, p => grouping.Rows[p]), block.Filters), [.. starts, places.Length], Array.ConvertAll(grouping.Groups, g => g < 0 ? grouping.Count : g));
     }
+
+    public override Origin? From(Origins all) => all.At(Table);
 }
 
 /// <summary>One value from a table of one column: the only one there is, a blank where there is none.</summary>
@@ -46,6 +50,8 @@ sealed class OnlyValueNode : ScalarNode
             _ => throw Placed(new DaxException(DaxError.Value, "A table of several rows stands where one value is expected.")),
         };
     }
+
+    public override Origin? From(Origins all) => all.Of(table) is { } rows ? rows with { IsWithin = false } : null;
 }
 
 /// <summary>A table written out: { (1, "a"), (2, "b") }.</summary>
@@ -77,6 +83,8 @@ sealed class WrittenNode : TableNode
         }
         return new TableValue(rows.Length, columns, []);
     }
+
+    public override Origin? From(Origins all) => Origins.Open([.. rows.SelectMany(r => r).Select(all.Of)]);
 }
 
 /// <summary>A table whose rows are known when the formula is read: DATATABLE.</summary>
@@ -91,12 +99,16 @@ sealed class FilterNode : TableNode
     readonly TableNode table;
     readonly int place;
     readonly ScalarNode condition;
+    readonly ColumnSet? asked;
 
-    public FilterNode(TableNode table, int place, ScalarNode condition) : base(table.Schema)
+    /// <param name="asked">The columns of the row the condition reads (<see cref="Binder.Reading"/>).</param>
+    public FilterNode(TableNode table, int place, ScalarNode condition, ColumnSet? asked) : base(table.Schema)
     {
-        (this.table, this.place, this.condition) = (Uses(table), place, Uses(condition));
+        (this.table, this.place, this.condition, this.asked, Keeps) = (Uses(table), place, Uses(condition), asked, table.Keeps);
         this.WithoutRow(place, table);
     }
+
+    public override ColumnSet? Chosen(Frame frame, FilterContext filters) => asked == null ? null : table.Chosen(frame, filters)?.And(asked);
 
     public override TableValue Evaluate(Frame frame, FilterContext filters)
     {
@@ -119,41 +131,48 @@ sealed class FilterNode : TableNode
 
     public override BlockTable All(Block block)
     {
-        if (!block.Varies(this) || condition.Selects || condition.Changes)
+        if (!block.Varies(this) || condition.Changes)
             return base.All(block);
         var all = table.All(block);
-        if (!block.Varies(condition))
-            return all.Take(Kept(block.Frame, block.Filters, all.Table));
-        var (kept, starts) = (new List<int>(), new int[block.Count + 1]);
+        if (condition.Selects && all.Count > 1)
+            return base.All(block);
+        try
+        {
+            return block.Varies(condition) ? Meeting(condition, block, place, all, Schema.Parts.Length > 0) : all.Take(Kept(block.Frame, block.Filters, all.Table));
+        }
+        catch (DaxException e)
+        {
+            throw Placed(e);
+        }
+    }
+
+    /// <summary>The rows for which a condition holds of the tables of all elements.</summary>
+    /// <param name="ofModel">Whether they are rows of a table of the model.</param>
+    public static BlockTable Meeting(ScalarNode condition, Block block, int place, BlockTable all, bool ofModel)
+    {
+        var some = all.Fewer(block, condition, out all, out var of);
+        var (kept, starts) = (new List<int>(), new int[some.Count + 1]);
         foreach (var (_, _, elements, rows) in all.Pieces())
         {
             block.Frame.Run.Step();
-            int[] met;
-            try
-            {
-                met = RowBlock.Meeting(condition, block.Over(place, all.Table, elements, rows), Schema.Parts.Length > 0);
-            }
-            catch (DaxException e)
-            {
-                throw Placed(e);
-            }
-            foreach (var at in met)
+            foreach (var at in RowBlock.Meeting(condition, some.Over(place, all.Table, elements, rows), ofModel))
             {
                 kept.Add(rows[at]);
                 starts[elements[at] + 1]++;
             }
+            block.Fits(kept.Count);
         }
-        for (var i = 0; i < block.Count; i++)
+        for (var i = 0; i < some.Count; i++)
             starts[i + 1] += starts[i];
-        return new BlockTable(all.Table.Take([.. kept]), starts, [.. Enumerable.Range(0, block.Count)]);
+        return new BlockTable(all.Table.Take([.. kept]), starts, of ?? [.. Enumerable.Range(0, block.Count)]);
     }
 
     /// <summary>For cells that differ by their filters: the condition is looked at once for each row, where it does not depend on them.</summary>
-    public override Grouping? RowsFor(Block block)
+    public override Grouping? RowsFor(Block block, bool sets = false)
     {
-        if (block.Varies(condition) || condition.Changes || table.RowsFor(block) is not { } all)
+        if (block.Varies(condition) || condition.Changes || condition.Selects || table.RowsFor(block, sets) is not { } all)
             return null;
-        var rows = TableValue.Of(all.Rows.Table, all.Rows.ToArray(false));
+        var rows = TableValue.Of(all.Rows.Table, all.Rows.ToArray(false), block.Filters);
         try
         {
             return all.Take(Kept(block.Frame, block.Filters, rows));
@@ -162,6 +181,15 @@ sealed class FilterNode : TableNode
         {
             return null;
         }
+    }
+
+    public override Origin? From(Origins all)
+    {
+        var rows = all.Of(table);
+        var met = all.Over(place, rows, condition);
+        // Nothing is left of an empty table, and nothing where the condition holds for no row.
+        var none = met is { Without: { } holds } && !Conversion.Logical(holds, all.Run).Logical ? met with { Without = default(ModelValue) } : null;
+        return (all.Least(rows, none) ?? Origins.Open(rows, met)) is { } origin ? origin with { IsWithin = rows is { IsWithin: true } } : null;
     }
 }
 
@@ -246,6 +274,8 @@ sealed class ValuesNode : TableNode
         return new BlockTable(new TableValue(codes.Length, [new CodeVector(Column, codes)], []), starts, Array.ConvertAll(grouping.Groups, g => g < 0 ? grouping.Count : g));
     }
 
+    public override Origin? From(Origins all) => all.At(Column.Table);
+
     /// <summary>The codes some rows have in a column, each once, in the order of their first rows in the table.</summary>
     /// <param name="blank">Whether the row for keys without partner counts.</param>
     public static int[] Codes(ColumnStore column, RowSet rows, bool blank)
@@ -294,11 +324,13 @@ sealed class ValuesNode : TableNode
 /// <summary>ALL and ALLNOBLANKROW of several columns, or of a table.</summary>
 sealed class AllNode(Schema schema, ColumnStore[] columns, TableStore? table, bool blank) : TableNode(schema)
 {
+    public override ColumnSet Chosen(Frame frame, FilterContext filters) => new();
+
     public override TableValue Evaluate(Frame frame, FilterContext filters)
     {
         if (table == null)
             return Of(columns, frame.Run, blank);
-        return TableValue.Of(table, blank && table.HasBlankRow ? RowSet.Everything(table).ToArray(true) : null);
+        return TableValue.Of(table, blank && table.HasBlankRow ? RowSet.Everything(table).ToArray(true) : null, filters);
     }
 
     /// <summary>The rows of values some columns of one table have together, each once.</summary>
@@ -336,6 +368,8 @@ sealed class DistinctNode : TableNode
 
     public DistinctNode(TableNode table) : base(table.Schema) => this.table = Uses(table);
 
+    public override ColumnSet? Chosen(Frame frame, FilterContext filters) => table.Chosen(frame, filters);
+
     public override TableValue Evaluate(Frame frame, FilterContext filters) => Of(table.Evaluate(frame, filters), frame.Run.Collation);
 
     public static TableValue Of(TableValue rows, Collation collation)
@@ -351,6 +385,8 @@ sealed class DistinctNode : TableNode
         }
         return rows.Take(firsts);
     }
+
+    public override Origin? From(Origins all) => all.Of(table);
 }
 
 /// <summary>ADDCOLUMNS and SELECTCOLUMNS: for each row of a table values of formulas, with the table's own columns before them or without.</summary>
@@ -359,14 +395,16 @@ sealed class AddColumnsNode : TableNode
     readonly TableNode table;
     readonly int place;
     readonly ScalarNode[] values;
+    readonly PartsNode formulas;
     readonly bool only;
+    readonly ColumnSet? asked;
 
     /// <param name="only">Whether the table's own columns are left out: SELECTCOLUMNS.</param>
-    public AddColumnsNode(Schema schema, TableNode table, int place, ScalarNode[] values, bool only) : base(schema)
+    /// <param name="asked">The columns of the row the formulas read (<see cref="Binder.Reading"/>).</param>
+    public AddColumnsNode(Schema schema, TableNode table, int place, ScalarNode[] values, bool only, ColumnSet? asked = null) : base(schema)
     {
-        (this.table, this.place, this.values, this.only) = (Uses(table), place, values, only);
-        foreach (var value in values)
-            Uses(value);
+        (this.table, this.place, this.values, this.only, this.asked) = (Uses(table), place, values, only, asked);
+        formulas = Uses(new PartsNode(values));
         this.WithoutRow(place, table);
     }
 
@@ -397,23 +435,35 @@ sealed class AddColumnsNode : TableNode
     TableValue Of(TableValue rows, Vector[] added) =>
         only ? new TableValue(rows.Count, added, []) : new TableValue(rows.Count, [.. rows.Columns, .. added], rows.Parts);
 
+    public override ColumnSet? Chosen(Frame frame, FilterContext filters) => asked == null ? null : table.Chosen(frame, filters)?.And(asked);
+
     public override BlockTable All(Block block)
     {
-        if (!block.Varies(this) || Array.Exists(values, v => v.Selects || v.Changes || v is ColumnNode own && own.Place == place))
+        if (!block.Varies(this) || formulas.Changes || Array.Exists(values, v => v is ColumnNode own && own.Place == place))
             return base.All(block);
         var all = table.All(block);
-        // Rows that several elements have are calculated for each of them.
-        var parts = all.Pieces().ToList();
+        if (formulas.Selects && all.Count > 1)
+            return base.All(block);
+        // Rows that several elements have are calculated for each of them that is another to the formulas.
+        var some = all.Fewer(block, formulas, out var own, out var of);
+        some.Fits(own.Of.Sum(table => (long)own.RowsOf(table)));
+        var parts = own.Pieces().ToList();
         var rows = parts.Count == 1 ? parts[0].Rows : [.. parts.SelectMany(p => p.Rows)];
-        var starts = new int[block.Count + 1];
-        for (var i = 0; i < block.Count; i++)
-            starts[i + 1] = starts[i] + all.RowsOf(all.Of[i]);
+        var starts = new int[some.Count + 1];
+        for (var i = 0; i < some.Count; i++)
+            starts[i + 1] = starts[i] + own.RowsOf(own.Of[i]);
         var added = Array.ConvertAll(values, value =>
         {
-            var given = parts.ConvertAll(p => value.Values(block.Over(place, all.Table, p.Elements, p.Rows)));
+            var given = parts.ConvertAll(p => value.Values(some.Over(place, own.Table, p.Elements, p.Rows)));
             return (Vector)ValueVector.Of(given.Count == 1 ? given[0] : [.. given.SelectMany(v => v)], starts, block.Frame.Run.Collation);
         });
-        return new BlockTable(Of(all.Table.Take(rows), added), starts, [.. Enumerable.Range(0, block.Count)]);
+        return new BlockTable(Of(own.Table.Take(rows), added), starts, of ?? [.. Enumerable.Range(0, block.Count)]);
+    }
+
+    public override Origin? From(Origins all)
+    {
+        var rows = all.Of(table);
+        return rows is not { IsBlank: false } ? rows : Origins.Open([rows, .. values.Select(v => all.Over(place, rows, v))]) is { } origin ? origin with { IsWithin = rows.IsWithin } : null;
     }
 }
 
@@ -431,6 +481,8 @@ sealed class RowNode : TableNode
 
     public override TableValue Evaluate(Frame frame, FilterContext filters) =>
         new(1, Array.ConvertAll(values, v => (Vector)new ValueVector([v.Evaluate(frame, filters)])), []);
+
+    public override Origin? From(Origins all) => Origins.Open(Array.ConvertAll(values, all.Of));
 }
 
 /// <summary>CROSSJOIN: every row of the first table with every row of the next.</summary>
@@ -463,6 +515,12 @@ sealed class CrossJoinNode : TableNode
                 (first[at], second[at]) = (l, r);
         }
         return left.Take(first).With(right.Take(second));
+    }
+
+    public override Origin? From(Origins all)
+    {
+        var parts = Array.ConvertAll(tables, all.Of);
+        return (all.Least(parts) ?? Origins.Open(parts)) is { } origin ? origin with { IsWithin = Array.TrueForAll(parts, p => p is { IsWithin: true }) } : null;
     }
 }
 
@@ -509,10 +567,17 @@ sealed class GenerateNode : TableNode
         return rows.Take([.. first]).With(Joined(other.Schema, made, frame.Run.Collation));
     }
 
+    public override Origin? From(Origins all)
+    {
+        var rows = all.Of(table);
+        var made = all.Over(place, rows, other);
+        return (all.Least(rows, this.all ? null : made) ?? Origins.Open(rows, made)) is { } origin ? origin with { IsWithin = rows is { IsWithin: true } && made is { IsWithin: true } } : null;
+    }
+
     /// <summary>A row of blanks.</summary>
     public static TableValue Blank(Schema schema)
     {
-        var parts = Array.ConvertAll(schema.Parts, p => new BaseRows(p, [p.Rows]));
+        var parts = Array.ConvertAll(schema.Parts, p => new BaseRows(p.Model.Expand(p), [p.Rows]));
         return new TableValue(1, Array.ConvertAll(schema.Columns, c => c.Part >= 0 ? (Vector)new BaseVector(c.Source!, parts[c.Part]) : new ConstantVector(default)), parts);
     }
 
@@ -532,7 +597,7 @@ sealed class GenerateNode : TableNode
                 for (var row = 0; row < table.Count; row++)
                     rows[at++] = table.Parts[p][row];
             }
-            parts[p] = new BaseRows(schema.Parts[p], rows);
+            parts[p] = new BaseRows((tables.Find(t => t.Count > 0) ?? tables[0]).Parts[p].Expansion, rows);
         }
         var columns = new Vector[schema.Columns.Length];
         for (var c = 0; c < columns.Length; c++)
@@ -602,6 +667,12 @@ sealed class UnionNode : TableNode
             values[row] = Conversion.To(vector[row], common, run);
         return new ValueVector(values);
     }
+
+    public override Origin? From(Origins all)
+    {
+        var parts = Array.ConvertAll(tables, all.Of);
+        return Origins.Open(parts) is not { } origin ? null : Array.TrueForAll(parts, p => p!.IsBlank) ? origin with { Without = default(ModelValue), IsWithin = Array.TrueForAll(parts, p => p!.IsWithin) } : origin;
+    }
 }
 
 /// <summary>INTERSECT and EXCEPT: the rows of a table that another has too, or has not.</summary>
@@ -625,6 +696,12 @@ sealed class MeetNode : TableNode
                 kept.Add(row);
         }
         return kept.Count == rows.Count ? rows : rows.Take([.. kept]);
+    }
+
+    public override Origin? From(Origins all)
+    {
+        var (rows, others) = (all.Of(table), all.Of(other));
+        return (all.Least(rows, both ? others : null) ?? Origins.Open(rows, others)) is { } origin ? origin with { IsWithin = rows is { IsWithin: true } } : null;
     }
 }
 

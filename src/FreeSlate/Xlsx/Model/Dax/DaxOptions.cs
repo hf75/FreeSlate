@@ -32,4 +32,10 @@ public sealed class DaxOptions
 
     /// <summary>Calculates every row and cell by itself: checks hold what is calculated for many at once against it.</summary>
     internal bool OneByOne { get; init; }
+
+    /// <summary>
+    /// How many cells of a grouping are calculated at once: where there would be more they come in parts, and only those for which a row behind the
+    /// formulas is left to see (<see cref="Dax.Origins"/>).
+    /// </summary>
+    internal int MostCells { get; init; } = 1 << 20;
 }
