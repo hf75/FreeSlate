@@ -3189,7 +3189,8 @@ areas:
           Formulas/FormulaParser reads A1 formulas into a tree that keeps whitespace, FormulaWriter prints them as
           files store them and as Excel shows them in the user's language (German names and separators measured from
           Excel); typed ones are read as Excel reads them, with its corrections and refusals (`XlsxCheck functions`:
-          160,401 shown and 89,389 typed formulas as Excel's). Cells named by numbers (R1C1, in German Z1S1) are a
+          160,405 shown and 89,389 typed formulas as Excel's). Formulas of up to 16,384 operators are read, as many as
+          Excel has room for, and walked down their left side in loops. Cells named by numbers (R1C1, in German Z1S1) are a
           second way to write the same tree: ReferenceStyle on Formula, FormulaLocal, SetFormula, SetFormulaLocal,
           names and Address, Worksheet.ConvertFormula, FormulaToLocal and FormulaFromLocal between languages and
           styles; held against Excel on 7,881 questions, 5,000 of them formulas of all other questions put into R1C1
@@ -3244,8 +3245,8 @@ areas:
           Worksheet.EvaluateSteps gives a FormulaEvaluation: the text as it stands, the place of the part that is
           next, Evaluate with its value, StepIn with the cell it names. The steps are learned from one real run of the
           evaluator (branches not taken are never steps, ranges stay references inside functions, arrays are shown as
-          constants, an empty cell as 0). `XlsxCheck steps` works out the 11,428 formulas of a choice of the corpus in
-          25,211 steps: the last one is the cell's value, and 9,767 texts between, calculated as formulas, give the
+          constants, an empty cell as 0). `XlsxCheck steps` works out the 11,437 formulas of a choice of the corpus in
+          25,225 steps: the last one is the cell's value, and 9,772 texts between, calculated as formulas, give the
           same.
         office: >-
           Excel offers this only in a dialog, which no program can ask: the order and the look of the steps follow its
