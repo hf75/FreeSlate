@@ -22,6 +22,7 @@ static class CellEditor
         foreach (var each in book.Sheets)
             each.Load();
         Refusals.Check(edit);
+        book.Sharing(edit);
 
         var drawings = DrawingEdits.Before(edit);
         var rewriter = new ReferenceRewriter(book, edit) { Tables = TableEdits.Lost(edit) };
@@ -38,11 +39,14 @@ static class CellEditor
             if (each.HasCells && SheetMarkup.Rewrite(each, edit, rewriter))
                 each.Touch();
         }
-        TableEdits.Rewrite(edit, rewriter);
+        // The tables come after the drawings: a slicer goes with its column, a filter that is gone shows rows again.
         drawings.After();
+        TableEdits.Rewrite(edit, rewriter);
         CommentEdits.Rewrite(edit);
         ChartEdits.Rewrite(book, rewriter);
         PivotEdits.Rewrite(edit);
+        XmlData.XmlBindings.Rewrite(edit);
+        Sorting.NamedViewPart.Rewrite(edit);
         sheet.MarkupChanged();
         sheet.Touch();
         book.FormulasChanged = true;

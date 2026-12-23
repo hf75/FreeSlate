@@ -258,6 +258,9 @@ public sealed record CellAlignment
     /// <summary>The text's rotation: 0 to 90 degrees counterclockwise, 91 to 180 for 1 to 90 degrees clockwise, 255 for letters one below the other.</summary>
     public int TextRotation { get; init; }
 
+    /// <summary>The degrees a text is turned by, from 90 for one that rises to -90 for one that falls.</summary>
+    internal int Degrees => TextRotation <= 90 ? TextRotation : 90 - TextRotation;
+
     /// <summary>The reading order: 0 by the content, 1 left to right, 2 right to left.</summary>
     public int ReadingOrder { get; init; }
 
@@ -384,6 +387,10 @@ public sealed class DifferentialFormat
     public bool? Bold { get; init; }
     public bool? Italic { get; init; }
     public bool? Strike { get; init; }
+    public bool? Outline { get; init; }
+    public bool? Shadow { get; init; }
+    public bool? Condense { get; init; }
+    public bool? Extend { get; init; }
     public UnderlineStyle? Underline { get; init; }
     public StyleColor? FontColor { get; init; }
 

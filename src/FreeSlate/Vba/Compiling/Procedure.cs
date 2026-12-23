@@ -1,0 +1,89 @@
+using FreeSlate.Vba.Syntax;
+
+namespace FreeSlate.Vba.Compiling;
+
+/// <summary>A procedure of the program: its parameters and, once it was compiled, the machine's code for it.</summary>
+sealed class Procedure
+{
+    public required string Name { get; init; }
+    public required ProgramModule Module { get; init; }
+    public required ProcedureKind Kind { get; init; }
+    public ProcedureDeclaration? Syntax { get; init; }
+
+    public Access Access { get; init; }
+
+    public VbaParameter[] Parameters { get; set; } = [];
+
+    /// <summary>What it gives; Empty for what gives nothing.</summary>
+    public DataType Result { get; set; } = DataType.Empty;
+
+    public bool IsFunction => Kind is ProcedureKind.Function or ProcedureKind.PropertyGet;
+
+    /// <summary>How many arguments a call has to give at least.</summary>
+    public int Required { get; set; }
+
+    public bool HasParamArray => Parameters.Length > 0 && Parameters[^1].IsParamArray;
+
+    // ---- What the compiler makes
+
+    public bool IsCompiled { get; set; }
+
+    /// <summary>What is wrong with it: a procedure with errors is refused when it is called.</summary>
+    public List<VbaCompileError> Errors { get; } = [];
+
+    public Instruction[] Code = [];
+
+    /// <summary>What instructions name by a number: constants, and procedures, members, types, variables of modules.</summary>
+    public VbaValue[] Constants = [];
+    public object[] Links = [];
+
+    /// <summary>The slots of a frame: what it gives, the object, the parameters, the variables, then what expressions need.</summary>
+    public int FrameSize { get; set; }
+
+    /// <summary>The first slot behind the parameters, and what the slots from there on hold at the beginning.</summary>
+    public int FirstLocal { get; set; }
+    public VbaValue[] Locals { get; set; } = [];
+
+    /// <summary>The variables that need something of their own made for each call: arrays and user-defined types.</summary>
+    public (int Slot, DataType Type)[] Made { get; set; } = [];
+
+    public VbaValue ResultInitial;
+
+    /// <summary>Where the statements begin in the code, in its order.</summary>
+    public StatementPlace[] Statements { get; set; } = [];
+
+    /// <summary>Whether some of them are marked, so that the machine looks there whether it stands.</summary>
+    public bool IsArmed { get; set; }
+
+    /// <summary>The variables a debugger shows.</summary>
+    public VariableSymbol[] Variables { get; set; } = [];
+
+    /// <summary>The first slot of the values of expressions: nothing is in them where a statement begins.</summary>
+    public int FirstTemp { get; set; }
+
+    /// <summary>The slots of variables that may hold objects, counted down where the procedure ends.</summary>
+    public int[] Counted { get; set; } = [];
+
+    /// <summary>The slots in which For Each keeps what it goes over: arrays are locked until the loop is left.</summary>
+    public int[] Walks { get; set; } = [];
+
+    /// <summary>The index of the statement an instruction belongs to; -1 before the first.</summary>
+    public int StatementAt(int pc)
+    {
+        var (low, high) = (0, Statements.Length - 1);
+        while (low <= high)
+        {
+            var middle = (low + high) / 2;
+            if (Statements[middle].Code <= pc)
+                low = middle + 1;
+            else
+                high = middle - 1;
+        }
+        return high;
+    }
+
+    public override string ToString() => Module.Name + "." + Name;
+}
+
+/// <summary>A statement: where its code begins, and where it stands in the text.</summary>
+readonly record struct StatementPlace(int Code, int Start, int End);

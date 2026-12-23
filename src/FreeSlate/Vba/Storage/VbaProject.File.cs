@@ -55,6 +55,8 @@ public sealed partial class VbaProject
         var project = Read(Find(root) ?? throw new InvalidDataException("The file holds no project."));
         if (project.origin!.Storage == root)
             project.origin = project.origin with { File = file };
+        else
+            project.signed = SignaturesOf(root.Stream(PropertySet.DocumentSummaryStream));
         return project;
     }
 
@@ -70,7 +72,7 @@ public sealed partial class VbaProject
         var text = VbaText.Read(directory.Encoding.GetString(storage.Stream("PROJECT") ?? []));
         var project = new VbaProject
         {
-            name = directory.Name, Description = directory.Description, Constants = directory.Constants, HelpFile = directory.HelpFile, HelpContextId = (int)directory.HelpContext, codePage = directory.CodePage, id = text.Id,
+            name = directory.Name, Description = text.Description ?? directory.Description, Constants = directory.Constants, HelpFile = text.HelpFile ?? directory.HelpFile, HelpContextId = (int)directory.HelpContext, codePage = directory.CodePage, id = text.Id,
         };
         project.references.AddRange(directory.References);
         project.TakeProtection(text);

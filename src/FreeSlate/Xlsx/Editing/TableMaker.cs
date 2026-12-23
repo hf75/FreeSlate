@@ -34,6 +34,7 @@ static class TableMaker
         if (Refusals.Protection(sheet) != null)
             throw new InvalidOperationException(Refusals.Protected);
         var book = sheet.Workbook;
+        Refusals.Unshared(book);
         if (name != null)
             CheckName(book, name);
         // A table has a row of data at least: a header alone gets an empty one below it.
@@ -117,19 +118,19 @@ static class TableMaker
         return names;
     }
 
-    /// <summary>The id a new table gets: one more than the highest of the workbook's tables.</summary>
-    static int NextId(Workbook book)
+    /// <summary>The id a new table gets: one more than the highest of the workbook's tables, and of the cells bound to XML maps, which are counted with them.</summary>
+    internal static int NextId(Workbook book)
     {
         var package = book.Package;
         return 1 + book.Tables.Select(t => t.Part).Where(p => p != null && package.Exists(p))
             .Select(p => int.TryParse((string?)package.ReadXml(p!).Root!.Attribute("id"), NumberStyles.Integer, CultureInfo.InvariantCulture, out var n) ? n : 0)
-            .DefaultIfEmpty(0).Max();
+            .Append(XmlData.XmlBindings.HighestCell(book)).Max();
     }
 
     /// <summary>The name Excel gives a new table: its word for tables in the workbook's language and a number, its id where that is free.</summary>
     static string FreeName(Workbook book, int id)
     {
-        var word = book.Culture.Name.StartsWith("de", StringComparison.OrdinalIgnoreCase) ? "Tabelle" : "Table";
+        var word = book.Culture.Language.Table;
         for (var n = id; ; n++)
         {
             var name = word + n.ToString(CultureInfo.InvariantCulture);
@@ -141,7 +142,7 @@ static class TableMaker
     /// <summary>Refuses a name that is none for a table, or that another table or a name of the workbook has.</summary>
     internal static void CheckName(Workbook book, string name)
     {
-        if (name.Length is 0 or > 255 || !FormulaParser.IsName(name))
+        if (name.Length is 0 or > 255 || !FormulaParser.IsName(name, book.Culture))
             throw new InvalidOperationException(BadName);
         if (book.Tables[name] != null || book.Names[name] != null)
             throw new InvalidOperationException(TakenName);

@@ -61,8 +61,8 @@ public sealed class ExcelSession : IDisposable
     /// </summary>
     public TimeSpan StepLimit { get; set; } = TimeSpan.FromSeconds(120);
 
-    /// <summary>Whether the watchdog ended Excel; a broken session is to be replaced by a new one.</summary>
-    public bool Broken { get; private set; }
+    /// <summary>Whether the watchdog ended Excel, or it ended itself; a broken session is to be replaced by a new one.</summary>
+    public bool Broken { get => field || process is { HasExited: true }; private set; }
 
     public T Step<T>(Func<T> work)
     {
@@ -73,7 +73,26 @@ public sealed class ExcelSession : IDisposable
             Broken = true;
             try { process.Kill(); } catch (Exception e) when (e is InvalidOperationException or System.ComponentModel.Win32Exception) { }
         }, null, StepLimit, Timeout.InfiniteTimeSpan);
-        return work();
+        try
+        {
+            return work();
+        }
+        catch (COMException e) when (e.HResult is unchecked((int)0x800706BA) or unchecked((int)0x800706BE))
+        {
+            // No Excel answers any more: it is about to end where it has not yet.
+            process.WaitForExit(5000);
+            throw;
+        }
+    }
+
+    /// <summary>
+    /// Ends the Excel this session started at once, where it stands in something it would not come back from (a program that does not compile):
+    /// the call that waits for it fails, and the session is <see cref="Broken"/>.
+    /// </summary>
+    public void End()
+    {
+        Broken = true;
+        try { process?.Kill(); } catch (Exception e) when (e is InvalidOperationException or System.ComponentModel.Win32Exception) { }
     }
 
     /// <summary>

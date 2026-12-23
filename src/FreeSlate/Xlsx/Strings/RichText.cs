@@ -128,7 +128,8 @@ public sealed class RichText
         return runs;
     }
 
-    IEnumerable<XElement> Elements()
+    /// <summary>The children of the string item; none of markup that is none.</summary>
+    internal IEnumerable<XElement> Elements()
     {
         try
         {
@@ -193,6 +194,10 @@ public sealed class RichText
             Bold = Flag("b"),
             Italic = Flag("i"),
             Strike = Flag("strike"),
+            Outline = Flag("outline"),
+            Shadow = Flag("shadow"),
+            Condense = Flag("condense"),
+            Extend = Flag("extend"),
             Underline = underline,
             VerticalAlign = Value("vertAlign") switch
             {
@@ -208,6 +213,7 @@ public sealed class RichText
             },
             Color = Child(properties, "color") is { } color ? RunColor(color) : font.Color,
             Family = int.TryParse(Value("family"), NumberStyles.Integer, CultureInfo.InvariantCulture, out var family) ? family : font.Family,
+            Charset = int.TryParse(Value("charset"), NumberStyles.Integer, CultureInfo.InvariantCulture, out var charset) ? charset : (Value("rFont") ?? font.Name) == font.Name ? font.Charset : -1,
         };
     }
 

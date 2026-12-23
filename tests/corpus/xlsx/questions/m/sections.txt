@@ -1,0 +1,132 @@
+# Queries of a workbook: what they know of each other. All are shared members of one section. Excel takes no name with a
+# dot in it, so none can stand in the way of a function of the library.
+
+query One = 1
+query Two = One + 1
+query Letter = "a"
+query Fails = error "x"
+query Unknown = nothing + 1
+query UnknownPart = [a = nothing, b = 1]
+query Itself = Itself + 1
+query Factorial = (n) => if n <= 1 then 1 else n * @Factorial(n - 1)
+query FactorialPlain = (n) => if n <= 1 then 1 else n * FactorialPlain(n - 1)
+query Round = Trip + 1
+query Trip = Round + 1
+query With blank = 3
+query Described = 7 meta [IsParameterQuery = true, Type = "Number"]
+query Numbers = List.Transform({1..3}, each _ * One)
+query Rows = #table({"a", "b"}, {{1, 2}, {3, 4}})
+query UsesSection = Section1!One + Section1!Two
+query UsesQuestion = 1
+
+# --- One by the name of another.
+? One
+? Two
+? Letter & "b"
+? One + Two
+? Numbers
+? Rows
+? Rows{1}[b]
+? Factorial(5)
+? #"With blank"
+? let One = 5 in One + Two
+? [One = 5, b = One]
+? (One) => One + 1
+? ((One) => One + 1)(9)
+? {One, Two}{1}
+? each One
+
+# --- Behind an @.
+? @One
+? @Factorial(4)
+? @nothing
+
+# --- By the name of the section.
+? Section1!One
+? Section1!Two + 1
+? Section1!#"With blank"
+? #"Section1"!One
+? Section1 ! One
+? Section2!One
+? Section1!Nothing
+? section1!One
+? let One = 5 in Section1!One
+? UsesSection
+? Section1
+? Section1[One]
+
+# --- Errors of others.
+? Fails
+? try Fails
+? try Fails otherwise 1
+? Unknown
+? try Unknown
+? (try Unknown)[Error][Detail]
+? (try Unknown)[Error][Reason]
+? UnknownPart
+? UnknownPart[b]
+? if true then 1 else Unknown
+? {1, Unknown}{0}
+? {1, nothing}{0}
+? nothing
+? nothing + alsonothing
+? let a = nothing in 1
+
+# --- One that needs itself.
+? Itself
+? try Itself
+? Round
+? try Round otherwise 0
+? FactorialPlain(3)
+? let Itself = 1 in Itself
+
+# --- Metadata.
+? Described
+? Described + 1
+? Value.Metadata(Described)
+? Value.Metadata(Section1!Described)
+? Value.Metadata(#shared[Described])
+? Value.Metadata(One)
+? Value.Metadata(Factorial)
+
+# --- What is there.
+? #shared[One]
+? #shared[Section1]?
+? #shared[Answers] is table
+? Record.HasFields(#shared, {"One", "Two", "Unknown", "Answers", "Question 1", "Text.Combine"})
+? Record.HasFields(#shared, "#shared")
+? List.Count(Record.FieldNames(#shared)) - List.Count(Record.FieldNames(#sections[Section1]))
+? Value.Type(#shared) = type record
+? List.IsDistinct(Record.FieldNames(#shared))
+? #sections[Section1][One]
+? Record.FieldNames(#sections)
+? Value.Type(#sections)
+? List.FirstN(Record.FieldNames(#sections[Section1]), 3)
+? Record.HasFields(#sections[Section1], {"One", "Unknown", "Answers"})
+? #sections[Section1][Unknown]
+? #sections[Section1][Factorial](3)
+? #sections[Section2]?
+? #shared[Unknown]
+? #shared[Fails]
+? Record.Field(#shared, "With blank")
+
+# --- Evaluate.
+? Expression.Evaluate("One")
+? Expression.Evaluate("One", #shared)
+? Expression.Evaluate("One + Two", [One = 10, Two = 20])
+? Expression.Evaluate("Section1!One")
+? Expression.Evaluate("Section1!One", #shared)
+? Expression.Evaluate("Section1!One", #sections)
+? Expression.Evaluate("#sections")
+? Record.FieldNames(Expression.Evaluate("#sections", #shared))
+? Expression.Evaluate("#shared[One]", #shared)
+? Expression.Evaluate("Unknown", #shared)
+? Expression.Evaluate("Factorial(3)", #shared)
+
+# --- Values that are the same wherever they are used.
+? Factorial = Factorial
+? Factorial = Section1!Factorial
+? #shared[Factorial] = Factorial
+? Value.Type(One)
+? Value.Type(Factorial)
+? Value.Type(Rows)

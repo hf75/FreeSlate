@@ -1,0 +1,75 @@
+# What cells show through codes with tags, digits and calendars of other languages. "[$-ja-JP-x-gannen]" is not asked
+# here: Excel shows its code as "[$]" and loses what it says when the code is given to another cell.
+A1 = 46096.75
+A1 tryformat [$-107041E]d/m/yyyy
+?show A1
+A1 tryformat [$-D000000]0
+?show A1
+A1 tryformat [$-2060401]d/m/yyyy;@
+?show A1
+A1 tryformat [$-1970000]B2d/m/yyyy;@
+?show A1
+A1 tryformat [$-1010000]d/m/yy;@
+?show A1
+A1 tryformat [$-FC19]dd mmmm yyyy
+?show A1
+A1 tryformat [$-ar-SA]d/m/yyyy
+?show A1
+A1 tryformat [$-41E]d mmm yyyy
+?show A1
+A1 tryformat [$-1B000000]0
+?show A1
+A1 tryformat [DBNum1][$-804]General
+?show A1
+A1 tryformat [DBNum1][$-411]General
+?show A1
+A1 tryformat [$-1E000804]General
+?show A1
+A1 tryformat [$-1C0A]d mmm
+?show A1
+A1 tryformat [$-fil-PH]d mmm
+?show A1
+A1 tryformat [$-409]d mmm
+?show A1
+A1 tryformat [$$-409]0.00
+?show A1
+A1 tryformat [$-F800]dddd
+?show A1
+A1 tryformat [$-F400]h:mm
+?show A1
+A1 tryformat [$€-2]0
+?show A1
+A1 tryformat [$-7F]mmm
+?show A1
+A1 tryformat [$-19]mmm
+?show A1
+A1 tryformat [$-80C]mmm
+?show A1
+A1 tryformat [$-0]mmm
+?show A1
+A1 tryformat [$-130000]d/m/yyyy
+?show A1
+A1 = 46096.75
+A1 tryformat B2d/m/yyyy
+?show A1
+A1 = 46096.75
+A1 tryformat b2dd/mm/yyyy
+?show A1
+A1 = 46096.75
+A1 tryformat B1d/m/yyyy
+?show A1
+A1 = 46096.75
+A1 tryformat [$-401]B2dd/mm/yy
+?show A1
+A1 = 46096.75
+A1 tryformat [$-ar-SA,206]d/m/yyyy
+?show A1
+A1 = 46096.75
+A1 tryformat [$-th-TH,D07]d/m/yyyy
+?show A1
+A1 = 46096.75
+A1 tryformat [$-,D00]0
+?show A1
+A1 = 46096.75
+A1 tryformat [$-1970401]B2dd mmmm yyyy
+?show A1

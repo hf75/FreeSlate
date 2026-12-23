@@ -411,6 +411,12 @@ public sealed record TextItem(string Text, double X, double[] Positions, double 
 
     public bool RightToLeft { get; init; }
 
+    /// <summary>
+    /// Whether right-to-left text stands where its positions say, each the left edge of a character, as left-to-right text
+    /// does; else its font's advances place it from its right end. A browser places it by its font in both cases.
+    /// </summary>
+    public bool Placed { get; init; }
+
     /// <summary>The run's width from X.</summary>
     public double Width { get; init; }
 

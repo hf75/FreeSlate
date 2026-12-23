@@ -1,0 +1,24 @@
+# People and whom they report to; one whose chief is missing, one without a name.
+table Staff: [Key] whole, [Name] text, [Chief] whole, [Code] text, [ChiefCode] text
+1 | Ada | | a | 
+2 | Bob | 1 | b | a
+3 | Cleo | 1 | c | a
+4 | Dan | 2 | d | b
+5 | Eve | 4 | e | d
+6 | Finn | 3 | f | c
+7 | | 6 | g | f
+table Lost: [Key] whole, [Chief] whole
+1 | 
+2 | 9
+3 | 2
+table Ring: [Key] whole, [Chief] whole
+1 | 2
+2 | 1
+table Twins: [Key] whole, [Chief] whole
+1 | 
+1 | 
+2 | 1
+table Gone: [Key] whole, [Chief] whole
+1 | 
+ | 1
+3 | 1

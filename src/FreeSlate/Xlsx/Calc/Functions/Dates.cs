@@ -63,13 +63,13 @@ static partial class Functions
         Set("DATEVALUE", static (ref Args a) =>
         {
             if (!a[0].IsText)
-                return a[0].IsError ? a[0] : Value.BadValue;
+                return Moment(ref a);
             return a.E.Calc.TryDateTime(a[0].Text, out var number) ? Math.Floor(number) : Value.BadValue;
         });
         Set("TIMEVALUE", static (ref Args a) =>
         {
             if (!a[0].IsText)
-                return a[0].IsError ? a[0] : Value.BadValue;
+                return Moment(ref a);
             return a.E.Calc.TryDateTime(a[0].Text, out var number) ? number - Math.Floor(number) : Value.BadValue;
         });
         Set("DAYS", static (ref Args a) =>
@@ -85,6 +85,10 @@ static partial class Functions
         Set("EDATE", static (ref Args a) => Months(ref a, end: false));
         Set("EOMONTH", static (ref Args a) => Months(ref a, end: true));
     }
+
+    /// <summary>What DATEVALUE and TIMEVALUE give for anything but a text: nothing, but by the rules of Lotus 1-2-3 the number it is (TIMEVALUE(5) is 5).</summary>
+    static Value Moment(ref Args a) =>
+        a[0].IsError ? a[0] : !a.E.Lotus ? Value.BadValue : a[0].Kind is Kind.Number or Kind.Logical ? Value.Raw(a[0].Number) : Value.Zero;
 
     /// <summary>An argument as the number of a day; null with the arguments failed where it names none.</summary>
     static int? Day(ref Args a, int index)

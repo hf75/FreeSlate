@@ -67,7 +67,7 @@ static partial class Functions
         {
             Kind.Number => CellValue.From(value.Number),
             Kind.Text => a.E.Calc.TryNumber(value.Text.Trim(' '), out var number) ? CellValue.From(number) : CellValue.From(value.Text),
-            Kind.Logical => CellValue.From(value.Logical),
+            Kind.Logical => a.E.Lotus ? CellValue.From(value.Number) : CellValue.From(value.Logical),
             _ => CellValue.From(0.0),
         };
     }

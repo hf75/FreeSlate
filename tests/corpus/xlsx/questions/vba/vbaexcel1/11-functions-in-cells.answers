@@ -1,0 +1,155 @@
+# hash=98DB56CF7A84B654 excel=16.0.20625 asked=2026-12-23
+== Simple
+$=Tax(A1) D19
+$=Tax(A1,0.5) D50
+$=tax(A1,A2) D300
+$=Tax(A3) err 2015
+$=Tax() err 2015
+$=Tax(1,2,3) err 2015
+$=Tax(A1,) D19
+$=Tax(A1:A2) err 2015
+$=Tax("5") D0,95
+$=Tax(TRUE) D-0,19
+$=Tax(A9) D0
+$=Tax(1/0) err 2015
+$=Tax(A1)+1 D20
+$=Module1.Tax(A1) D19
+$=Questions.xlsm!Tax(A1) D19
+$=Quotient(1,0) err 2007
+$=NotThere() err 2042
+$=IFERROR(NotThere(),5) D5
+$=Errs() E40040
+$=Again(5) D120
+$=OfNothing() D0
+$=OfNull() D0
+$=OfObject() $Microsoft Excel
+$=OfDay() D43832
+$General
+$=OfMoney() D12,5
+$General
+$=OfText(A1) $<100>
+$=OfText(A9) $<>
+$=OfText(A1:A2) err 2015
+$=OfText(B1) $<True>
+$=OfWhole(2.5) D2
+$=OfWhole(40000) err 2036
+$=OfDate(43832) $2020-01-02
+$=OfDate("2020-01-02") $2020-01-02
+$=OfFlag(5) $-1
+$=OfFlag(A3) err 2015
+$=Unseen() D1
+$=NoFunction() D0
+$=Nothing_there() err 2029
+$=Changes(A1) D99
+D100
+$=Reads() D100
+$=Sum(5) D5
+$=AB12() err 2023
+$=OfSheet(1) err 2029
+$=Sheet1.OfSheet(1) D0
+$=OfSheet2() D2
+== Arguments
+$=KindOf(1) $Double
+$=KindOf(1.5) $Double
+$=KindOf("x") $String
+$=KindOf(TRUE) $Boolean
+$=KindOf(A1) $Range
+$=KindOf(A1:B2) $Range
+$=KindOf({1,2}) $Variant()
+$=KindOf(A1+1) $Double
+$=KindOf(A1&"x") $String
+$=KindOf(A9) $Range
+$=KindOf(NA()) $Error
+$=KindOf() err 2015
+$=KindOf(A1:A2*2) $Error
+$=KindOf(INDIRECT("A1")) $Range
+$=KindOf(OFFSET(A1,1,0)) $Range
+$=KindOf(IF(TRUE,A1)) $Range
+$=KindOf(+A1) $Double
+$=KindOf((A1,B1)) $Range
+$=KindOf(TODAY()) $Double
+$=KindsOf() $-1:
+$=KindsOf(1,,A1) $2:Double,Error,Range,
+$=KindsOf(1,"x",A1:A2,{1;2}) $3:Double,String,Range,Variant(),
+$=IsMissed() B-1
+$=IsMissed(A1) B0
+$=IsMissed(A9) B0
+$=KindsOf(,) $1:Error,Error,
+$=ReadsArray({1,2;3,4}) $Variant()22Double
+$=ReadsArray({1,2,3}) E40040
+$=ReadsArray(A1:B3) $Variant()32Double
+$=ReadsArray(A1:A2*2) $Error
+$=ReadsArray(5) $Double
+$=SumOf(A1:A3) D103
+$=SumOf(A1) D100
+$=SumOf(5) err 2015
+$=SumOf({1,2}) err 2015
+$=SumOf(A1:A2,1) err 2015
+$=SumOf((A1,A2)) D103
+$=SumOf(Sheet1!A1:A2) D103
+== Results
+$=Below(A1) D3
+$=SUM(Below(A1)) D3
+$=ROW(Below(A1)) D2
+$=AsVariantRange(A1:A2) err 2015
+$=SUM(AsVariantRange(A1:A2)) D103
+$=SUM(ManyOf(3)) D14
+$=INDEX(ManyOf(3),2) D4
+$=SUM(TableOf(2,3)) D102
+$=COLUMNS(TableOf(2,3)) D3
+$=ROWS(ManyOf(4)) D1
+$=ManyOf(3) D1
+$1,4,9
+$11,12,23
+$err 2015EmptyEmptyEmptyEmpty
+$D3D0
+$D1D4err 2042
+$=DaysOf(A1:A2) D100
+$=ManyOf(0) E40040
+== FromWhere
+$Range$C$7$C$7Sheet1$A$5
+$Range$C$8:$C$9$C$8Sheet1$C$8
+D24
+$Range$A$5$A$5Sheet1$A$5
+== CountedCalls
+$1 1
+L1
+L2
+L3
+L3
+L4
+L4
+L5
+L6
+L7
+L7
+L10
+L12
+L12
+L14
+$15 15
+L15
+== Chained
+D7,22
+D14,44
+$D0
+$D1
+== WithinFunctions
+E1004
+$100EmptySheet11$A$5
+E40040
+D100
+== Written
+$=Tax( A1, 0.5)
+$=Tax( A1; 0,5)
+$=Tax( RC[-3], 0.5)
+$=unknown_One(A1)err 2029
+$=Tax(A1,0.5)D50
+$=Tax(A2)err 2015
+== Described
+I0
+I0
+I0
+I0
+E1004
+I0

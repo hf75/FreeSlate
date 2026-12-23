@@ -139,9 +139,11 @@ public sealed partial class ChartRenderer
             return extreme;
         }
 
-        var minVal = ResolvePos(positions?.Element(Cx + "min"), dataMin);
-        var maxVal = ResolvePos(positions?.Element(Cx + "max"), dataMax);
-        double? midVal = diverging ? ResolvePos(positions?.Element(Cx + "mid"), (minVal + maxVal) / 2.0) : null;
+        // The schema calls them min, mid and max, the files Office writes minPosition and so on.
+        XElement? Position(string name) => positions?.Element(Cx + (name + "Position")) ?? positions?.Element(Cx + name);
+        var minVal = ResolvePos(Position("min"), dataMin);
+        var maxVal = ResolvePos(Position("max"), dataMax);
+        double? midVal = diverging ? ResolvePos(Position("mid"), (minVal + maxVal) / 2.0) : null;
 
         return new ValueColorScale
         {

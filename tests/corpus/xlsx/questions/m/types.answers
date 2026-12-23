@@ -1,0 +1,500 @@
+{"excel":"16.0.20625","asked":"2026-12-23T15:26:43"}
+{"q":"Value.Type(1)","a":"type number"}
+{"q":"Value.Type(\"a\")","a":"type text"}
+{"q":"Value.Type(null)","a":"type null"}
+{"q":"Value.Type(true)","a":"type logical"}
+{"q":"Value.Type(#date(2024,1,1))","a":"type date"}
+{"q":"Value.Type(#time(1,1,1))","a":"type time"}
+{"q":"Value.Type(#datetime(2024,1,1,1,1,1))","a":"type datetime"}
+{"q":"Value.Type(#datetimezone(2024,1,1,1,1,1,1,1))","a":"type datetimezone"}
+{"q":"Value.Type(#duration(1,1,1,1))","a":"type duration"}
+{"q":"Value.Type(#binary({1}))","a":"type binary"}
+{"q":"Value.Type({1})","a":"type list"}
+{"q":"Value.Type({})","a":"type list"}
+{"q":"Value.Type([a=1])","a":"type [a = any]"}
+{"q":"Value.Type([])","a":"type []"}
+{"q":"Value.Type(#table({\"a\"},{{1}}))","a":"type table [a = any]"}
+{"q":"Value.Type(each _)","a":"type function (_ as any) as any"}
+{"q":"Value.Type((x as number, optional y) as text => \"a\")","a":"type function (x as number, optional y as any) as text"}
+{"q":"Value.Type(type number)","a":"type type"}
+{"q":"Value.Type(type {number})","a":"type type"}
+{"q":"Value.Type(List.Count)","a":"type function (list as list) as number"}
+{"q":"Value.Type(1.5)","a":"type number"}
+{"q":"Value.Type(Int64.From(1))","a":"type number"}
+{"q":"Value.Type(Currency.From(1))","a":"type number"}
+{"q":"Value.Type(Percentage.From(1))","a":"type number"}
+{"q":"Value.Type(Text.NewGuid())","a":"type text"}
+{"q":"Value.Type(List.Transform({1}, each _))","a":"type list"}
+{"q":"Value.Type({1..3})","a":"type list"}
+{"q":"Value.Type(Record.AddField([a=1], \"b\", 2))","a":"type [a = any, b = number]"}
+{"q":"Value.Type(1 meta [a=1])","a":"type number"}
+{"q":"Value.Type(Value.ReplaceType(1, type number))","a":"type number"}
+{"q":"Value.ReplaceType(1, Int64.Type)","a":"<Int64.Type> 1"}
+{"q":"Value.ReplaceType(1, type nullable number)","a":"error Expression.Error | [Value = 1, Type = type nullable number]"}
+{"q":"Value.ReplaceType(1, type any)","a":"error Expression.Error | [Value = 1, Type = type any]"}
+{"q":"Value.ReplaceType(1, type text)","a":"error Expression.Error | [Value = 1, Type = type text]"}
+{"q":"Value.ReplaceType(null, type text)","a":"error Expression.Error | [Value = null, Type = type text]"}
+{"q":"Value.ReplaceType(null, type nullable text)","a":"error Expression.Error | [Value = null, Type = type nullable text]"}
+{"q":"Value.ReplaceType(null, type null)","a":"null"}
+{"q":"Value.ReplaceType(\"a\", type text)","a":"\"a\""}
+{"q":"Value.ReplaceType({1}, type {number})","a":"<{number}> {1}"}
+{"q":"Value.ReplaceType({1}, type {text})","a":"<{text}> {1}"}
+{"q":"Value.ReplaceType({1}, type list)","a":"{1}"}
+{"q":"Value.ReplaceType({1}, type [a=number])","a":"error Expression.Error | [Value = {1}, Type = type [a = number]]"}
+{"q":"Value.ReplaceType([a=1], type [a=number])","a":"<[a = number]> [a = 1]"}
+{"q":"Value.ReplaceType([a=1], type [a=text])","a":"<[a = text]> [a = 1]"}
+{"q":"Value.ReplaceType([a=1], type [b=number])","a":"<[b = number]> [b = 1]"}
+{"q":"Value.ReplaceType([a=1], type [a=number, b=number])","a":"error Expression.Error | [Value = [a = 1], Type = type [a = number, b = number]]"}
+{"q":"Value.ReplaceType([a=1], type [a=number, optional b=number])","a":"error Expression.Error | [Value = [a = 1], Type = type [a = number, optional b = number]]"}
+{"q":"Value.ReplaceType([a=1,b=2], type [a=number])","a":"error Expression.Error | [Value = [a = 1, b = 2], Type = type [a = number]]"}
+{"q":"Value.ReplaceType([a=1,b=2], type [a=number, ...])","a":"error Expression.Error | [Value = [a = 1, b = 2], Type = type [a = number, ...]]"}
+{"q":"Value.ReplaceType([a=1,b=2], type [b=number, a=number])","a":"<[b = number, a = number]> [b = 1, a = 2]"}
+{"q":"Value.ReplaceType([a=1], type record)","a":"error Expression.Error | [Value = [a = 1], Type = type record]"}
+{"q":"Value.ReplaceType(#table({\"a\",\"b\"},{{1,\"x\"}}), tab)","a":"table [a = number, b = nullable text] {{1, \"x\"}}"}
+{"q":"Value.ReplaceType(#table({\"x\",\"y\"},{{1,\"x\"}}), tab)","a":"table [a = number, b = nullable text] {{1, \"x\"}}"}
+{"q":"Value.ReplaceType(#table({\"a\"},{{1}}), tab)","a":"error Expression.Error | [Value = table [a = any] {{1}}, Type = type table [a = number, b = nullable text]]"}
+{"q":"Value.ReplaceType(#table({\"a\",\"b\"},{{1,\"x\"}}), type table)","a":"error Expression.Error | [Value = table [a = any, b = any] {{1, \"x\"}}, Type = type table]"}
+{"q":"Value.ReplaceType(#table({\"a\",\"b\"},{{1,\"x\"}}), type table [b = text, a = number])","a":"table [b = text, a = number] {{1, \"x\"}}"}
+{"q":"Value.ReplaceType(each _, type function (x as number) as number)","a":"function (x as number) as number"}
+{"q":"Value.ReplaceType(each _, type function (x as number, y as number) as number)","a":"error Expression.Error | [Value = function (_ as any) as any, Type = type function (x as number, y as number) as number]"}
+{"q":"Value.ReplaceType(each _, type function)","a":"error Expression.Error | null"}
+{"q":"Value.ReplaceType((x, optional y) => x, type function (x as number) as number)","a":"error Expression.Error | [Value = function (x as any, optional y as any) as any, Type = type function (x as number) as number]"}
+{"q":"Value.ReplaceType((x, optional y) => x, type function (a as number, optional b as text) as number)","a":"function (a as number, optional b as nullable text) as number"}
+{"q":"Value.ReplaceType((x, optional y) => x, type function (a as number, b as text) as number)","a":"error Expression.Error | [Value = function (x as any, optional y as any) as any, Type = type function (a as number, b as text) as number]"}
+{"q":"Value.ReplaceType(each _, type function (x as number) as number)(\"a\")","a":"\"a\""}
+{"q":"Value.ReplaceType((x as number) => x, type function (x as text) as text)(\"a\")","a":"error Expression.Error | [Value = \"a\", Type = type number]"}
+{"q":"Value.ReplaceType(type number, type type)","a":"type number"}
+{"q":"Value.ReplaceType(1, null)","a":"error Expression.Error | [Value = null, Type = type type]"}
+{"q":"Value.ReplaceType(1, 2)","a":"error Expression.Error | [Value = 2, Type = type type]"}
+{"q":"Value.ReplaceType(1 meta [a=1], Int64.Type)","a":"<Int64.Type> 1 meta [a = 1]"}
+{"q":"Value.ReplaceType({1} meta [a=1], type {number})","a":"<{number}> {1} meta [a = 1]"}
+{"q":"Value.ReplaceType(1, type number meta [a=1])","a":"1"}
+{"q":"Value.Metadata(Value.Type(Value.ReplaceType(1, type number meta [a=1])))","a":"[a = 1]"}
+{"q":"Value.ReplaceType({1,2}, type {number}){0}","a":"1"}
+{"q":"Value.ReplaceType([a={1}], type [a={number}])[a]","a":"{1}"}
+{"q":"Value.ReplaceType(Value.ReplaceType(1, Int64.Type), type number)","a":"1"}
+{"q":"{Value.ReplaceType(1, Int64.Type)}","a":"{<Int64.Type> 1}"}
+{"q":"Value.ReplaceType(1, Int64.Type) + 1","a":"2"}
+{"q":"Value.ReplaceType({1}, type {number}) & {2}","a":"{1, 2}"}
+{"q":"Value.ReplaceType([a=1], type [a=number])[[a]]","a":"<[a = number]> [a = 1]"}
+{"q":"Value.Is(1, type number)","a":"true"}
+{"q":"Value.Is(1, type text)","a":"false"}
+{"q":"Value.Is(null, type number)","a":"false"}
+{"q":"Value.Is(null, type nullable number)","a":"true"}
+{"q":"Value.Is(1, Int64.Type)","a":"true"}
+{"q":"Value.Is(1.5, Int64.Type)","a":"true"}
+{"q":"Value.Is({1}, type {number})","a":"true"}
+{"q":"Value.Is({1}, type {text})","a":"true"}
+{"q":"Value.Is([a=1], type [a=number])","a":"true"}
+{"q":"Value.Is([a=1], type [b=number])","a":"true"}
+{"q":"Value.Is(#table({\"a\"},{}), type table [b=number])","a":"true"}
+{"q":"Value.Is(each _, fun)","a":"true"}
+{"q":"Value.Is(1, type any)","a":"true"}
+{"q":"Value.Is(1, type none)","a":"false"}
+{"q":"Value.Is(1, null)","a":"error Expression.Error | [Value = null, Type = type type]"}
+{"q":"Value.As(1, type number)","a":"1"}
+{"q":"Value.As(1, type text)","a":"error Expression.Error | [Value = 1, Type = type text]"}
+{"q":"Value.As(null, type text)","a":"error Expression.Error | [Value = null, Type = type text]"}
+{"q":"Value.As(null, type nullable text)","a":"null"}
+{"q":"Value.As(1, Int64.Type)","a":"1"}
+{"q":"Value.As(1.5, Int64.Type)","a":"1.5"}
+{"q":"Value.As(\"a\", Int64.Type)","a":"error Expression.Error | [Value = \"a\", Type = type Int64.Type]"}
+{"q":"Value.As({1}, type {number})","a":"{1}"}
+{"q":"Value.As({1}, type {text})","a":"{1}"}
+{"q":"Value.As([a=1], type [b=number])","a":"[a = 1]"}
+{"q":"Value.As(\"a\", Guid.Type)","a":"\"a\""}
+{"q":"Type.Is(type number, type number)","a":"true"}
+{"q":"Type.Is(type number, type nullable number)","a":"true"}
+{"q":"Type.Is(type nullable number, type number)","a":"false"}
+{"q":"Type.Is(type number, type any)","a":"true"}
+{"q":"Type.Is(type any, type number)","a":"false"}
+{"q":"Type.Is(type none, type number)","a":"false"}
+{"q":"Type.Is(type null, type nullable number)","a":"true"}
+{"q":"Type.Is(type null, type number)","a":"false"}
+{"q":"Type.Is(type number, type none)","a":"false"}
+{"q":"Type.Is(Int64.Type, type number)","a":"true"}
+{"q":"Type.Is(type number, Int64.Type)","a":"true"}
+{"q":"Type.Is(Int64.Type, Int32.Type)","a":"true"}
+{"q":"Type.Is(Int64.Type, Int64.Type)","a":"true"}
+{"q":"Type.Is(type nullable Int64.Type, type nullable number)","a":"true"}
+{"q":"Type.Is(Guid.Type, type text)","a":"true"}
+{"q":"Type.Is(type {number}, type list)","a":"true"}
+{"q":"Type.Is(type list, type {number})","a":"false"}
+{"q":"Type.Is(type {number}, type {number})","a":"false"}
+{"q":"Type.Is(type {number}, type {text})","a":"false"}
+{"q":"Type.Is(type {number}, type {any})","a":"true"}
+{"q":"Type.Is(type [a=number], type record)","a":"true"}
+{"q":"Type.Is(type record, type [a=number])","a":"false"}
+{"q":"Type.Is(type [a=number], type [a=number])","a":"false"}
+{"q":"Type.Is(type [a=number], type [a=any])","a":"false"}
+{"q":"Type.Is(type [a=number, b=text], type [a=number])","a":"false"}
+{"q":"Type.Is(type [a=number, b=text], type [a=number, ...])","a":"false"}
+{"q":"Type.Is(type [a=number], type [a=number, optional b=text])","a":"false"}
+{"q":"Type.Is(type [b=text, a=number], type [a=number, b=text])","a":"false"}
+{"q":"Type.Is(tab, type table)","a":"true"}
+{"q":"Type.Is(type table, tab)","a":"false"}
+{"q":"Type.Is(tab, tab)","a":"true"}
+{"q":"Type.Is(tab, type table [a=number])","a":"false"}
+{"q":"Type.Is(type table [a=number], type table [a=number])","a":"false"}
+{"q":"Type.Is(fun, type function)","a":"true"}
+{"q":"Type.Is(type function, fun)","a":"false"}
+{"q":"Type.Is(type function (a as number) as number, type function (a as number) as number)","a":"false"}
+{"q":"Type.Is(type function (a as any) as number, type function (a as number) as any)","a":"false"}
+{"q":"Type.Is(type function (a as number) as any, type function (a as any) as number)","a":"false"}
+{"q":"Type.Is(type number, type type)","a":"false"}
+{"q":"Type.Is(null, type number)","a":"error Expression.Error | [Value = null, Type = type type]"}
+{"q":"Type.Is(type any, type nullable anynonnull)","a":"true"}
+{"q":"Type.Is(type anynonnull, type any)","a":"true"}
+{"q":"Type.Is(type any, type anynonnull)","a":"false"}
+{"q":"Type.IsNullable(type number)","a":"false"}
+{"q":"Type.IsNullable(type nullable number)","a":"true"}
+{"q":"Type.IsNullable(type any)","a":"true"}
+{"q":"Type.IsNullable(type null)","a":"true"}
+{"q":"Type.IsNullable(type none)","a":"false"}
+{"q":"Type.IsNullable(type anynonnull)","a":"false"}
+{"q":"Type.IsNullable(1)","a":"error Expression.Error | [Value = 1, Type = type type]"}
+{"q":"Type.NonNullable(type nullable number)","a":"type number"}
+{"q":"Type.NonNullable(type number)","a":"type number"}
+{"q":"Type.NonNullable(type any)","a":"type anynonnull"}
+{"q":"Type.NonNullable(type null)","a":"type none"}
+{"q":"Type.NonNullable(type none)","a":"type none"}
+{"q":"Type.NonNullable(type nullable {number})","a":"type {number}"}
+{"q":"Type.NonNullable(type nullable Int64.Type)","a":"type Int64.Type"}
+{"q":"Type.ListItem(type {number})","a":"type number"}
+{"q":"Type.ListItem(type list)","a":"type any"}
+{"q":"Type.ListItem(type nullable {number})","a":"type number"}
+{"q":"Type.ListItem(type number)","a":"error Expression.Error | [Value = type number, Type = type list]"}
+{"q":"Type.ForRecord([a=[Type=type number, Optional=false], b=[Type=type text, Optional=true]], false)","a":"type [a = number, optional b = text]"}
+{"q":"Type.ForRecord([a=[Type=type number, Optional=false]], true)","a":"type [a = number, ...]"}
+{"q":"Type.ForRecord([], false)","a":"type []"}
+{"q":"Type.ForRecord([], true)","a":"type record"}
+{"q":"Type.ForRecord([a=type number], false)","a":"error Expression.Error | [Value = type number, Key = \"Optional\"]"}
+{"q":"Type.ForRecord([a=[Type=type number]], false)","a":"error Expression.Error | [Type = type number]"}
+{"q":"Type.ForRecord([a=[Optional=false]], false)","a":"error Expression.Error | [Optional = false]"}
+{"q":"Type.ForRecord([a=[Type=type number, Optional=null]], false)","a":"error Expression.Error | [Value = null, Type = type logical]"}
+{"q":"Type.ForRecord([a=[Type=1, Optional=false]], false)","a":"error Expression.Error | [Value = 1, Type = type type]"}
+{"q":"Type.ForRecord([a=[Type=type number, Optional=false, X=1]], false)","a":"type [a = number]"}
+{"q":"Type.RecordFields(row)","a":"[a = [Type = type number, Optional = false], b = [Type = type nullable text, Optional = false]]"}
+{"q":"Type.RecordFields(type [a=number, optional b=text])","a":"[a = [Type = type number, Optional = false], b = [Type = type text, Optional = true]]"}
+{"q":"Type.RecordFields(type record)","a":"[]"}
+{"q":"Type.RecordFields(type [])","a":"[]"}
+{"q":"Type.RecordFields(type nullable [a=number])","a":"[a = [Type = type number, Optional = false]]"}
+{"q":"Type.RecordFields(type number)","a":"error Expression.Error | [Value = type number, Type = type record]"}
+{"q":"Type.IsOpenRecord(type record)","a":"true"}
+{"q":"Type.IsOpenRecord(row)","a":"false"}
+{"q":"Type.IsOpenRecord(type [a=number, ...])","a":"true"}
+{"q":"Type.IsOpenRecord(type number)","a":"error Expression.Error | [Value = type number, Type = type record]"}
+{"q":"Type.OpenRecord(row)","a":"type [a = number, b = nullable text, ...]"}
+{"q":"Type.OpenRecord(type record)","a":"type record"}
+{"q":"Type.OpenRecord(type number)","a":"error Expression.Error | [Value = type number, Type = type record]"}
+{"q":"Type.ClosedRecord(type [a=number, ...])","a":"type [a = number]"}
+{"q":"Type.ClosedRecord(row)","a":"type [a = number, b = nullable text]"}
+{"q":"Type.ClosedRecord(type record)","a":"type []"}
+{"q":"Type.ClosedRecord(type number)","a":"error Expression.Error | [Value = type number, Type = type record]"}
+{"q":"Type.TableRow(tab)","a":"type [a = number, b = nullable text]"}
+{"q":"Type.TableRow(type table)","a":"type record"}
+{"q":"Type.TableRow(type nullable table [a=number])","a":"type [a = number]"}
+{"q":"Type.TableRow(type number)","a":"error Expression.Error | [Value = type number, Type = type table]"}
+{"q":"Type.TableColumn(tab, \"a\")","a":"type number"}
+{"q":"Type.TableColumn(tab, \"b\")","a":"type nullable text"}
+{"q":"Type.TableColumn(tab, \"c\")","a":"error Expression.Error | \"c\""}
+{"q":"Type.TableColumn(type table, \"a\")","a":"error Expression.Error | \"a\""}
+{"q":"Type.TableColumn(type number, \"a\")","a":"error Expression.Error | [Value = type number, Type = type table]"}
+{"q":"Type.TableKeys(tab)","a":"{}"}
+{"q":"Type.TableKeys(type table)","a":"{}"}
+{"q":"Type.TableKeys(type number)","a":"error Expression.Error | [Value = type number, Type = type table]"}
+{"q":"Type.AddTableKey(tab, {\"a\"}, true)","a":"type table [a = number, b = nullable text] key a"}
+{"q":"Type.AddTableKey(tab, {\"a\"}, false)","a":"type table [a = number, b = nullable text] unique a"}
+{"q":"Type.AddTableKey(tab, {\"a\",\"b\"}, true)","a":"type table [a = number, b = nullable text] key a+b"}
+{"q":"Type.AddTableKey(tab, {\"c\"}, true)","a":"error Expression.Error | \"c\""}
+{"q":"Type.AddTableKey(tab, {}, true)","a":"type table [a = number, b = nullable text] key "}
+{"q":"Type.AddTableKey(tab, {\"a\",\"a\"}, true)","a":"type table [a = number, b = nullable text] key a+a"}
+{"q":"Type.AddTableKey(Type.AddTableKey(tab, {\"a\"}, true), {\"b\"}, true)","a":"error Expression.Error | type table [a = number, b = nullable text] key a"}
+{"q":"Type.AddTableKey(Type.AddTableKey(tab, {\"a\"}, true), {\"b\"}, false)","a":"type table [a = number, b = nullable text] key a unique b"}
+{"q":"Type.AddTableKey(Type.AddTableKey(tab, {\"a\"}, true), {\"a\"}, false)","a":"type table [a = number, b = nullable text] key a unique a"}
+{"q":"Type.AddTableKey(tab, \"a\", true)","a":"error Expression.Error | [Value = \"a\", Type = type {text}]"}
+{"q":"Type.AddTableKey(type number, {\"a\"}, true)","a":"error Expression.Error | [Value = type number, Type = type table]"}
+{"q":"Type.ReplaceTableKeys(tab, {[Columns={\"a\"}, Primary=true]})","a":"type table [a = number, b = nullable text] key a"}
+{"q":"Type.ReplaceTableKeys(tab, {[Columns={\"a\"}, Primary=true], [Columns={\"b\"}, Primary=false]})","a":"type table [a = number, b = nullable text] key a unique b"}
+{"q":"Type.ReplaceTableKeys(tab, {})","a":"type table [a = number, b = nullable text]"}
+{"q":"Type.ReplaceTableKeys(tab, {[Columns={\"c\"}, Primary=true]})","a":"error Expression.Error | \"c\""}
+{"q":"Type.ReplaceTableKeys(tab, {[Columns={\"a\"}]})","a":"error Expression.Error | [Columns = {\"a\"}]"}
+{"q":"Type.ReplaceTableKeys(tab, {[Columns={\"a\"}, Primary=true], [Columns={\"b\"}, Primary=true]})","a":"error Expression.Error | {[Columns = {\"a\"}, Primary = true], [Columns = {\"b\"}, Primary = true]}"}
+{"q":"Type.TableKeys(Type.ReplaceTableKeys(tab, {[Columns={\"a\"}, Primary=true]}))","a":"{[Columns = {\"a\"}, Primary = true]}"}
+{"q":"Type.TablePartitionKey(tab)","a":"null"}
+{"q":"Type.TablePartitionKey(Type.ReplaceTablePartitionKey(tab, {\"a\"}))","a":"{\"a\"}"}
+{"q":"Type.ReplaceTablePartitionKey(tab, {\"a\"})","a":"type table [a = number, b = nullable text]"}
+{"q":"Type.ReplaceTablePartitionKey(tab, {\"c\"})","a":"error Expression.Error | \"c\""}
+{"q":"Type.ReplaceTablePartitionKey(tab, null)","a":"type table [a = number, b = nullable text]"}
+{"q":"Type.ForFunction([ReturnType = type number, Parameters = [X = type number]], 1)","a":"type function (X as number) as number"}
+{"q":"Type.ForFunction([ReturnType = type number, Parameters = [X = type number, Y = type text]], 1)","a":"type function (X as number, optional Y as nullable text) as number"}
+{"q":"Type.ForFunction([ReturnType = type number, Parameters = []], 0)","a":"type function () as number"}
+{"q":"Type.ForFunction([ReturnType = type number, Parameters = [X = type number]], 2)","a":"type function (X as number) as number"}
+{"q":"Type.ForFunction([ReturnType = type number, Parameters = [X = type number]], -1)","a":"error Expression.Error | [Record = [X = type number], Index = -1]"}
+{"q":"Type.ForFunction([ReturnType = type number], 0)","a":"error Expression.Error | [ReturnType = type number]"}
+{"q":"Type.ForFunction([Parameters = []], 0)","a":"error Expression.Error | [Parameters = []]"}
+{"q":"Type.ForFunction([ReturnType = 1, Parameters = []], 0)","a":"error Expression.Error | [Value = 1, Type = type type]"}
+{"q":"Type.FunctionParameters(fun)","a":"[a = type number, b = type nullable text]"}
+{"q":"Type.FunctionParameters(type function)","a":"error Expression.Error | null"}
+{"q":"Type.FunctionParameters(type function () as any)","a":"[]"}
+{"q":"Type.FunctionParameters(type number)","a":"error Expression.Error | [Value = type number, Type = type function]"}
+{"q":"Type.FunctionRequiredParameters(fun)","a":"1"}
+{"q":"Type.FunctionRequiredParameters(type function)","a":"error Expression.Error | null"}
+{"q":"Type.FunctionReturn(fun)","a":"type logical"}
+{"q":"Type.FunctionReturn(type function)","a":"error Expression.Error | null"}
+{"q":"Type.FunctionReturn(type number)","a":"error Expression.Error | [Value = type number, Type = type function]"}
+{"q":"Type.Union({type number, type text})","a":"type any"}
+{"q":"Type.Union({type number, type number})","a":"type number"}
+{"q":"Type.Union({type number, type nullable number})","a":"type nullable number"}
+{"q":"Type.Union({type number, type null})","a":"type nullable number"}
+{"q":"Type.Union({type number})","a":"type number"}
+{"q":"Type.Union({})","a":"type none"}
+{"q":"Type.Union({type any, type number})","a":"type any"}
+{"q":"Type.Union({type none, type number})","a":"type number"}
+{"q":"Type.Union({Int64.Type, type number})","a":"type number"}
+{"q":"Type.Union({Int64.Type, Int64.Type})","a":"type Int64.Type"}
+{"q":"Type.Union({Int64.Type, Int32.Type})","a":"type number"}
+{"q":"Type.Union({type {number}, type {text}})","a":"type list"}
+{"q":"Type.Union({type {number}, type {number}})","a":"type {number}"}
+{"q":"Type.Union({type {number}, type list})","a":"type list"}
+{"q":"Type.Union({type [a=number], type [a=number]})","a":"type [a = number]"}
+{"q":"Type.Union({type [a=number], type [a=text]})","a":"type [a = any]"}
+{"q":"Type.Union({type [a=number], type [b=text]})","a":"type [optional a = number, optional b = text]"}
+{"q":"Type.Union({type [a=number, b=text], type [b=text, a=number]})","a":"type [b = text, a = number]"}
+{"q":"Type.Union({type [a=number], type record})","a":"type record"}
+{"q":"Type.Union({type [a=number, ...], type [a=number]})","a":"type [a = number, ...]"}
+{"q":"Type.Union({tab, tab})","a":"type table [a = number, b = nullable text]"}
+{"q":"Type.Union({type table [a=number], type table [b=text]})","a":"type table"}
+{"q":"Type.Union({type table [a=number], type table [a=text]})","a":"type table [a = any]"}
+{"q":"Type.Union({fun, fun})","a":"type function (a as number, optional b as nullable text) as logical"}
+{"q":"Type.Union({fun, type function})","a":"type function (a as number, optional b as nullable text) as logical"}
+{"q":"Type.Union({type number, type date, type null})","a":"type any"}
+{"q":"Type.Union({type number, type {number}})","a":"type any"}
+{"q":"Type.Union({1})","a":"error Expression.Error | [Value = 1, Type = type type]"}
+{"q":"Type.Facets(type number)","a":"<[NumericPrecisionBase = nullable Int32.Type, NumericPrecision = nullable Int32.Type, NumericScale = nullable Int32.Type, IsSigned = nullable logical, DateTimePrecision = nullable Int32.Type, IsUtc = nullable logical, MaxLength = nullable Int64.Type, IsVariableLength = nullable logical, NativeTypeName = nullable text, NativeDefaultExpression = nullable text, NativeExpression = nullable text]> [NumericPrecisionBase = null, NumericPrecision = null, NumericScale = null, IsSigned = null, DateTimePrecision = null, IsUtc = null, MaxLength = null, IsVariableLength = null, NativeTypeName = null, NativeDefaultExpression = null, NativeExpression = null]"}
+{"q":"Type.Facets(Int64.Type)","a":"<[NumericPrecisionBase = nullable Int32.Type, NumericPrecision = nullable Int32.Type, NumericScale = nullable Int32.Type, IsSigned = nullable logical, DateTimePrecision = nullable Int32.Type, IsUtc = nullable logical, MaxLength = nullable Int64.Type, IsVariableLength = nullable logical, NativeTypeName = nullable text, NativeDefaultExpression = nullable text, NativeExpression = nullable text]> [NumericPrecisionBase = null, NumericPrecision = null, NumericScale = null, IsSigned = null, DateTimePrecision = null, IsUtc = null, MaxLength = null, IsVariableLength = null, NativeTypeName = null, NativeDefaultExpression = null, NativeExpression = null]"}
+{"q":"Type.Facets(type text)","a":"<[NumericPrecisionBase = nullable Int32.Type, NumericPrecision = nullable Int32.Type, NumericScale = nullable Int32.Type, IsSigned = nullable logical, DateTimePrecision = nullable Int32.Type, IsUtc = nullable logical, MaxLength = nullable Int64.Type, IsVariableLength = nullable logical, NativeTypeName = nullable text, NativeDefaultExpression = nullable text, NativeExpression = nullable text]> [NumericPrecisionBase = null, NumericPrecision = null, NumericScale = null, IsSigned = null, DateTimePrecision = null, IsUtc = null, MaxLength = null, IsVariableLength = null, NativeTypeName = null, NativeDefaultExpression = null, NativeExpression = null]"}
+{"q":"Type.Facets(type {number})","a":"<[NumericPrecisionBase = nullable Int32.Type, NumericPrecision = nullable Int32.Type, NumericScale = nullable Int32.Type, IsSigned = nullable logical, DateTimePrecision = nullable Int32.Type, IsUtc = nullable logical, MaxLength = nullable Int64.Type, IsVariableLength = nullable logical, NativeTypeName = nullable text, NativeDefaultExpression = nullable text, NativeExpression = nullable text]> [NumericPrecisionBase = null, NumericPrecision = null, NumericScale = null, IsSigned = null, DateTimePrecision = null, IsUtc = null, MaxLength = null, IsVariableLength = null, NativeTypeName = null, NativeDefaultExpression = null, NativeExpression = null]"}
+{"q":"Type.Facets(type table)","a":"<[NumericPrecisionBase = nullable Int32.Type, NumericPrecision = nullable Int32.Type, NumericScale = nullable Int32.Type, IsSigned = nullable logical, DateTimePrecision = nullable Int32.Type, IsUtc = nullable logical, MaxLength = nullable Int64.Type, IsVariableLength = nullable logical, NativeTypeName = nullable text, NativeDefaultExpression = nullable text, NativeExpression = nullable text]> [NumericPrecisionBase = null, NumericPrecision = null, NumericScale = null, IsSigned = null, DateTimePrecision = null, IsUtc = null, MaxLength = null, IsVariableLength = null, NativeTypeName = null, NativeDefaultExpression = null, NativeExpression = null]"}
+{"q":"Type.ReplaceFacets(type number, [NumericPrecision = 5])","a":"error Expression.Error | [NumericPrecision = 5]"}
+{"q":"Type.ReplaceFacets(type number, [NumericPrecisionBase = 10, NumericPrecision = 5, NumericScale = 2])","a":"type number with [NumericPrecisionBase = 10, NumericPrecision = 5, NumericScale = 2]"}
+{"q":"Type.ReplaceFacets(type text, [MaxLength = 10, IsVariableLength = true])","a":"type text with [MaxLength = 10, IsVariableLength = true]"}
+{"q":"Type.ReplaceFacets(type text, [])","a":"type text"}
+{"q":"Type.ReplaceFacets(type text, [Foo = 1])","a":"error Expression.Error | [Foo = 1]"}
+{"q":"Type.ReplaceFacets(type text, [MaxLength = \"a\"])","a":"error Expression.Error | [Value = \"a\", Type = type number]"}
+{"q":"Type.ReplaceFacets(type text, [MaxLength = null])","a":"type text"}
+{"q":"Type.ReplaceFacets(type text, [NumericPrecision = 5])","a":"error Expression.Error | [NumericPrecision = 5]"}
+{"q":"Type.ReplaceFacets(type nullable text, [MaxLength = 10])","a":"type nullable text with [MaxLength = 10]"}
+{"q":"Type.ReplaceFacets(Int64.Type, [NumericPrecision = 5])","a":"error Expression.Error | [NumericPrecision = 5]"}
+{"q":"Type.ReplaceFacets(type {number}, [MaxLength = 5])","a":"type {number}"}
+{"q":"Type.ReplaceFacets(1, [MaxLength = 5])","a":"error Expression.Error | [Value = 1, Type = type type]"}
+{"q":"Type.Facets(Type.ReplaceFacets(type text, [MaxLength = 10]))","a":"<[NumericPrecisionBase = nullable Int32.Type, NumericPrecision = nullable Int32.Type, NumericScale = nullable Int32.Type, IsSigned = nullable logical, DateTimePrecision = nullable Int32.Type, IsUtc = nullable logical, MaxLength = nullable Int64.Type, IsVariableLength = nullable logical, NativeTypeName = nullable text, NativeDefaultExpression = nullable text, NativeExpression = nullable text]> [NumericPrecisionBase = null, NumericPrecision = null, NumericScale = null, IsSigned = null, DateTimePrecision = null, IsUtc = null, MaxLength = 10, IsVariableLength = null, NativeTypeName = null, NativeDefaultExpression = null, NativeExpression = null]"}
+{"q":"Type.Facets(Type.ReplaceFacets(Type.ReplaceFacets(type text, [MaxLength = 10]), [NativeTypeName = \"x\"]))","a":"<[NumericPrecisionBase = nullable Int32.Type, NumericPrecision = nullable Int32.Type, NumericScale = nullable Int32.Type, IsSigned = nullable logical, DateTimePrecision = nullable Int32.Type, IsUtc = nullable logical, MaxLength = nullable Int64.Type, IsVariableLength = nullable logical, NativeTypeName = nullable text, NativeDefaultExpression = nullable text, NativeExpression = nullable text]> [NumericPrecisionBase = null, NumericPrecision = null, NumericScale = null, IsSigned = null, DateTimePrecision = null, IsUtc = null, MaxLength = null, IsVariableLength = null, NativeTypeName = \"x\", NativeDefaultExpression = null, NativeExpression = null]"}
+{"q":"Type.ReplaceFacets(type text, [MaxLength = 10]) = Type.ReplaceFacets(type text, [MaxLength = 10])","a":"true"}
+{"q":"Type.ReplaceFacets(type text, [MaxLength = 10]) = type text","a":"true"}
+{"q":"Type.Is(Type.ReplaceFacets(type text, [MaxLength = 10]), type text)","a":"true"}
+{"q":"Type.TableSchema(tab)","a":"table [Name = text, Position = number, TypeName = text, Kind = text, IsNullable = logical, NumericPrecisionBase = nullable Int32.Type, NumericPrecision = nullable Int32.Type, NumericScale = nullable Int32.Type, IsSigned = nullable logical, DateTimePrecision = nullable Int32.Type, IsUtc = nullable logical, MaxLength = nullable Int64.Type, IsVariableLength = nullable logical, NativeTypeName = nullable text, NativeDefaultExpression = nullable text, NativeExpression = nullable text, Description = nullable text, IsWritable = nullable logical, FieldCaption = nullable text] {{\"a\", 0, \"Number.Type\", \"number\", false, null, null, null, null, null, null, null, null, null, null, null, null, null, null}, {\"b\", 1, \"Text.Type\", \"text\", true, null, null, null, null, null, null, null, null, null, null, null, null, null, null}}"}
+{"q":"Type.TableSchema(type table [a=Int64.Type, b=nullable Currency.Type, c={number}, d=[x=number], e=any, f=logical, g=Guid.Type, h=table, i=function])","a":"table [Name = text, Position = number, TypeName = text, Kind = text, IsNullable = logical, NumericPrecisionBase = nullable Int32.Type, NumericPrecision = nullable Int32.Type, NumericScale = nullable Int32.Type, IsSigned = nullable logical, DateTimePrecision = nullable Int32.Type, IsUtc = nullable logical, MaxLength = nullable Int64.Type, IsVariableLength = nullable logical, NativeTypeName = nullable text, NativeDefaultExpression = nullable text, NativeExpression = nullable text, Description = nullable text, IsWritable = nullable logical, FieldCaption = nullable text] {{\"a\", 0, \"Int64.Type\", \"number\", false, null, null, null, null, null, null, null, null, null, null, null, null, null, null}, {\"b\", 1, \"Currency.Type\", \"number\", true, null, null, null, null, null, null, null, null, null, null, null, null, null, null}, {\"c\", 2, \"List.Type\", \"list\", false, null, null, null, null, null, null, null, null, null, null, null, null, null, null}, {\"d\", 3, \"Record.Type\", \"record\", false, null, null, null, null, null, null, null, null, null, null, null, null, null, null}, {\"e\", 4, \"Any.Type\", \"any\", true, null, null, null, null, null, null, null, null, null, null, null, null, null, null}, {\"f\", 5, \"Logical.Type\", \"logical\", false, null, null, null, null, null, null, null, null, null, null, null, null, null, null}, {\"g\", 6, \"Text.Type\", \"text\", false, null, null, null, null, null, null, null, null, null, null, null, null, null, null}, {\"h\", 7, \"Table.Type\", \"table\", false, null, null, null, null, null, null, null, null, null, null, null, null, null, null}, {\"i\", 8, \"Function.Type\", \"function\", false, null, null, null, null, null, null, null, null, null, null, null, null, null, null}}"}
+{"q":"Type.TableSchema(type table [a=date, b=time, c=datetime, d=datetimezone, e=duration, f=binary, g=type, h=null, i=none, j=anynonnull])","a":"table [Name = text, Position = number, TypeName = text, Kind = text, IsNullable = logical, NumericPrecisionBase = nullable Int32.Type, NumericPrecision = nullable Int32.Type, NumericScale = nullable Int32.Type, IsSigned = nullable logical, DateTimePrecision = nullable Int32.Type, IsUtc = nullable logical, MaxLength = nullable Int64.Type, IsVariableLength = nullable logical, NativeTypeName = nullable text, NativeDefaultExpression = nullable text, NativeExpression = nullable text, Description = nullable text, IsWritable = nullable logical, FieldCaption = nullable text] {{\"a\", 0, \"Date.Type\", \"date\", false, null, null, null, null, null, null, null, null, null, null, null, null, null, null}, {\"b\", 1, \"Time.Type\", \"time\", false, null, null, null, null, null, null, null, null, null, null, null, null, null, null}, {\"c\", 2, \"DateTime.Type\", \"datetime\", false, null, null, null, null, null, null, null, null, null, null, null, null, null, null}, {\"d\", 3, \"DateTimeZone.Type\", \"datetimezone\", false, null, null, null, null, null, null, null, null, null, null, null, null, null, null}, {\"e\", 4, \"Duration.Type\", \"duration\", false, null, null, null, null, null, null, null, null, null, null, null, null, null, null}, {\"f\", 5, \"Binary.Type\", \"binary\", false, null, null, null, null, null, null, null, null, null, null, null, null, null, null}, {\"g\", 6, \"Type.Type\", \"type\", false, null, null, null, null, null, null, null, null, null, null, null, null, null, null}, {\"h\", 7, \"Null.Type\", \"null\", true, null, null, null, null, null, null, null, null, null, null, null, null, null, null}, {\"i\", 8, \"None.Type\", \"none\", false, null, null, null, null, null, null, null, null, null, null, null, null, null, null}, {\"j\", 9, \"Any.Type\", \"any\", false, null, null, null, null, null, null, null, null, null, null, null, null, null, null}}"}
+{"q":"Type.TableSchema(type table)","a":"table [Name = text, Position = number, TypeName = text, Kind = text, IsNullable = logical, NumericPrecisionBase = nullable Int32.Type, NumericPrecision = nullable Int32.Type, NumericScale = nullable Int32.Type, IsSigned = nullable logical, DateTimePrecision = nullable Int32.Type, IsUtc = nullable logical, MaxLength = nullable Int64.Type, IsVariableLength = nullable logical, NativeTypeName = nullable text, NativeDefaultExpression = nullable text, NativeExpression = nullable text, Description = nullable text, IsWritable = nullable logical, FieldCaption = nullable text] {}"}
+{"q":"Type.TableSchema(type number)","a":"error Expression.Error | [Value = type number, Type = type table]"}
+{"q":"Value.Equals(1, 1)","a":"true"}
+{"q":"Value.Equals(1, 1.0)","a":"true"}
+{"q":"Value.Equals(1, \"1\")","a":"false"}
+{"q":"Value.Equals(null, null)","a":"true"}
+{"q":"Value.Equals(\"a\", \"A\")","a":"false"}
+{"q":"Value.Equals(\"a\", \"A\", Comparer.OrdinalIgnoreCase)","a":"error Expression.Error | [Value = function (x as any, y as any) as number, Type = type nullable number]"}
+{"q":"Value.Equals(0.1 + 0.2, 0.3)","a":"false"}
+{"q":"Value.Equals(0.1 + 0.2, 0.3, Precision.Double)","a":"false"}
+{"q":"Value.Equals(0.1 + 0.2, 0.3, Precision.Decimal)","a":"true"}
+{"q":"Value.Equals({1}, {1})","a":"true"}
+{"q":"Value.Equals(#nan, #nan)","a":"false"}
+{"q":"Value.NullableEquals(1, 1)","a":"true"}
+{"q":"Value.NullableEquals(null, 1)","a":"null"}
+{"q":"Value.NullableEquals(1, null)","a":"null"}
+{"q":"Value.NullableEquals(null, null)","a":"null"}
+{"q":"Value.NullableEquals(1, 2)","a":"false"}
+{"q":"Value.NullableEquals(0.1 + 0.2, 0.3, Precision.Decimal)","a":"true"}
+{"q":"Value.Compare(1, 2)","a":"-1"}
+{"q":"Value.Compare(2, 1)","a":"1"}
+{"q":"Value.Compare(1, 1)","a":"0"}
+{"q":"Value.Compare(\"a\", \"b\")","a":"-1"}
+{"q":"Value.Compare(\"a\", \"B\")","a":"1"}
+{"q":"Value.Compare(null, 1)","a":"-1"}
+{"q":"Value.Compare(1, null)","a":"1"}
+{"q":"Value.Compare(null, null)","a":"0"}
+{"q":"Value.Compare(1, \"a\")","a":"-1"}
+{"q":"Value.Compare(\"a\", 1)","a":"1"}
+{"q":"Value.Compare(true, false)","a":"1"}
+{"q":"Value.Compare(#date(2024,1,1), #date(2024,1,2))","a":"-1"}
+{"q":"Value.Compare(#date(2024,1,1), #datetime(2024,1,1,0,0,0))","a":"-1"}
+{"q":"Value.Compare({1}, {2})","a":"error Expression.Error | [Operator = \"<\", Left = {1}, Right = {2}]"}
+{"q":"Value.Compare({1}, 1)","a":"error Expression.Error | [Operator = \"<\", Left = {1}, Right = 1]"}
+{"q":"Value.Compare([a=1], [a=2])","a":"error Expression.Error | [Operator = \"<\", Left = [a = 1], Right = [a = 2]]"}
+{"q":"Value.Compare(#nan, 1)","a":"-1"}
+{"q":"Value.Compare(1, #nan)","a":"1"}
+{"q":"Value.Compare(type number, type text)","a":"error Expression.Error | [Operator = \"<\", Left = type number, Right = type text]"}
+{"q":"Value.Compare(0.1 + 0.2, 0.3, Precision.Decimal)","a":"0"}
+{"q":"Value.Compare(0.1 + 0.2, 0.3)","a":"1"}
+{"q":"Value.Add(1, 2)","a":"3"}
+{"q":"Value.Add(null, 2)","a":"null"}
+{"q":"Value.Add(\"a\", 2)","a":"error Expression.Error | [Operator = \"+\", Left = \"a\", Right = 2]"}
+{"q":"Value.Add(0.1, 0.2)","a":"0.30000000000000004"}
+{"q":"Value.Add(0.1, 0.2, Precision.Double)","a":"0.30000000000000004"}
+{"q":"Value.Add(0.1, 0.2, Precision.Decimal)","a":"0.3"}
+{"q":"Value.Add(1, 1, null)","a":"2"}
+{"q":"Value.Add(1, 1, 5)","a":"error Expression.Error | 5"}
+{"q":"Value.Add(1e300, 1, Precision.Decimal)","a":"error Expression.Error | 1.0000000000000001E+300"}
+{"q":"Value.Add(#infinity, 1, Precision.Decimal)","a":"error Expression.Error | #infinity"}
+{"q":"Value.Add(#nan, 1, Precision.Decimal)","a":"error Expression.Error | #nan"}
+{"q":"Value.Add(#date(2024,1,1), #duration(1,0,0,0))","a":"date 2024-01-02"}
+{"q":"Value.Add(#date(2024,1,1), #duration(1,0,0,0), Precision.Decimal)","a":"date 2024-01-02"}
+{"q":"Value.Add(79228162514264337593543950335, 1, Precision.Decimal)","a":"#infinity"}
+{"q":"Value.Subtract(3, 2)","a":"1"}
+{"q":"Value.Subtract(0.3, 0.1)","a":"0.19999999999999998"}
+{"q":"Value.Subtract(0.3, 0.1, Precision.Decimal)","a":"0.2"}
+{"q":"Value.Subtract(#date(2024,1,2), #date(2024,1,1))","a":"duration 1.00:00:00"}
+{"q":"Value.Multiply(2, 3)","a":"6"}
+{"q":"Value.Multiply(1.1, 1.1)","a":"1.2100000000000002"}
+{"q":"Value.Multiply(1.1, 1.1, Precision.Decimal)","a":"1.21"}
+{"q":"Value.Multiply(1e20, 1e20, Precision.Decimal)","a":"#infinity"}
+{"q":"Value.Divide(1, 3)","a":"0.33333333333333331"}
+{"q":"Value.Divide(1, 3, Precision.Decimal)","a":"0.3333333333333333333333333333"}
+{"q":"Value.Divide(1, 0, Precision.Decimal)","a":"#infinity"}
+{"q":"Value.Divide(0, 0, Precision.Decimal)","a":"#nan"}
+{"q":"Value.Divide(-1, 0, Precision.Decimal)","a":"-#infinity"}
+{"q":"Value.Divide(1, 0)","a":"#infinity"}
+{"q":"Value.Divide(null, 0)","a":"null"}
+{"q":"Value.Divide(#duration(1,0,0,0), 2)","a":"duration 12:00:00"}
+{"q":"Value.FromText(\"1\")","a":"1"}
+{"q":"Value.FromText(\"1.5\")","a":"15"}
+{"q":"Value.FromText(\"1,5\")","a":"1.5"}
+{"q":"Value.FromText(\"1.5\", \"en-US\")","a":"1.5"}
+{"q":"Value.FromText(\"a\")","a":"\"a\""}
+{"q":"Value.FromText(\"\")","a":"null"}
+{"q":"Value.FromText(null)","a":"null"}
+{"q":"Value.FromText(\"true\")","a":"true"}
+{"q":"Value.FromText(\"null\")","a":"null"}
+{"q":"Value.FromText(\"TRUE\")","a":"true"}
+{"q":"Value.FromText(\"31.01.2024\")","a":"31012024"}
+{"q":"Value.FromText(\"01/31/2024\", \"en-US\")","a":"date 2024-01-31"}
+{"q":"Value.FromText(\"2024-01-31\")","a":"date 2024-01-31"}
+{"q":"Value.FromText(\"2024-01-31T12:30:00\")","a":"datetime 2024-01-31 12:30:00"}
+{"q":"Value.FromText(\"2024-01-31T12:30:00Z\")","a":"datetime 2024-01-31 13:30:00"}
+{"q":"Value.FromText(\"2024-01-31T12:30:00+01:00\")","a":"datetimezone 2024-01-31 12:30:00+01:00"}
+{"q":"Value.FromText(\"12:30\")","a":"time 12:30:00"}
+{"q":"Value.FromText(\"12:30:15\")","a":"time 12:30:15"}
+{"q":"Value.FromText(\"1.02:03:04\")","a":"duration 1.02:03:04"}
+{"q":"Value.FromText(\"P1D\")","a":"duration 1.00:00:00"}
+{"q":"Value.FromText(\"5%\")","a":"0.05"}
+{"q":"Value.FromText(\"$5\", \"en-US\")","a":"5"}
+{"q":"Value.FromText(\"5 €\")","a":"5"}
+{"q":"Value.FromText(\"1e3\")","a":"1000"}
+{"q":"Value.FromText(\"0x1F\")","a":"\"0x1F\""}
+{"q":"Value.FromText(\"(5)\", \"en-US\")","a":"-5"}
+{"q":"Value.FromText(\" 5 \")","a":"5"}
+{"q":"Value.FromText(\"abc def\")","a":"\"abc def\""}
+{"q":"Value.FromText(1)","a":"1"}
+{"q":"Value.FromText(#date(2024,1,1))","a":"date 2024-01-01"}
+{"q":"Value.VersionIdentity(1)","a":"null"}
+{"q":"Value.Versions(1)","a":"error Expression.Error | 1"}
+{"q":"Value.Optimize(1)","a":"1"}
+{"q":"Value.Lineage(1)","a":"[Name = \"\", Value = null, To = {}]"}
+{"q":"Value.Traits(1)","a":"table [Provider = text, Identifier = text, Value = any] {}"}
+{"q":"Value.Expression(1)","a":"error Expression.Error | null"}
+{"q":"Value.Alternates({1})","a":"error Expression.Error | function (alternates as list) as any"}
+{"q":"Value.ViewError(1)","a":"error Expression.Error | [Value = 1, Type = type record]"}
+{"q":"Value.ViewFunction(each _)","a":"function (_ as any) as any"}
+{"q":"Embedded.Value(\"a\", \"b\")","a":"\"a\""}
+{"q":"Value.Firewall(\"a\")","a":"failed: 0x800A03EC"}
+{"q":"Value.NativeQuery(1, \"a\")","a":"error Expression.Error | 1"}
+{"q":"Function.Invoke(List.Sum, {{1,2}})","a":"3"}
+{"q":"Function.Invoke((x, y) => x + y, {1, 2})","a":"3"}
+{"q":"Function.Invoke((x, y) => x + y, {1})","a":"error Expression.Error | [Pattern = null, Arguments = {1}]"}
+{"q":"Function.Invoke((x, optional y) => y, {1})","a":"null"}
+{"q":"Function.Invoke(() => 1, {})","a":"1"}
+{"q":"Function.Invoke(1, {})","a":"error Expression.Error | [Value = 1, Type = type function]"}
+{"q":"Function.Invoke((x) => x, null)","a":"error Expression.Error | [Value = null, Type = type list]"}
+{"q":"Function.Invoke((x as text) => x, {1})","a":"error Expression.Error | [Value = 1, Type = type text]"}
+{"q":"Function.InvokeAfter(() => 1, #duration(0,0,0,0))","a":"1"}
+{"q":"Function.InvokeAfter(() => 1, #duration(0,0,0,0.001))","a":"1"}
+{"q":"Function.IsDataSource(List.Sum)","a":"false"}
+{"q":"Function.IsDataSource(each _)","a":"false"}
+{"q":"Function.InvokeWithErrorContext(() => 1, \"a\")","a":"1"}
+{"q":"Function.InvokeWithErrorContext(() => error \"b\", \"a\")","a":"error Expression.Error | b | null"}
+{"q":"Function.From(type function (a as number, b as number) as number, List.Sum)(2, 1)","a":"3"}
+{"q":"Function.From(type function (a as text, b as text) as text, (l) => l{0} & l{1})(\"2\", \"1\")","a":"\"21\""}
+{"q":"Function.From(type function (a as number, optional b as number) as number, (l) => l)(2)","a":"{2}"}
+{"q":"Function.From(type function (a as number) as number, (l) => l)(\"a\")","a":"{\"a\"}"}
+{"q":"Function.From(type function (a as number) as number, (l) => \"b\")(1)","a":"\"b\""}
+{"q":"Function.From(type function (a as number) as number, List.Sum)","a":"function (a as number) as number"}
+{"q":"Function.From(type number, List.Sum)","a":"error Expression.Error | [Value = type number, Type = type function]"}
+{"q":"Function.From(type function, List.Sum)","a":"error Expression.Error | null"}
+{"q":"Function.From(null, List.Sum)","a":"error Expression.Error | [Value = null, Type = type type]"}
+{"q":"Function.ScalarVector(type function (a as number) as number, each _)","a":"function (a as number) as number"}
+{"q":"Type.Facets(Type.ReplaceFacets(type text, [NumericPrecisionBase = 10, NumericPrecision = 5]))","a":"<[NumericPrecisionBase = nullable Int32.Type, NumericPrecision = nullable Int32.Type, NumericScale = nullable Int32.Type, IsSigned = nullable logical, DateTimePrecision = nullable Int32.Type, IsUtc = nullable logical, MaxLength = nullable Int64.Type, IsVariableLength = nullable logical, NativeTypeName = nullable text, NativeDefaultExpression = nullable text, NativeExpression = nullable text]> [NumericPrecisionBase = 10, NumericPrecision = 5, NumericScale = null, IsSigned = null, DateTimePrecision = null, IsUtc = null, MaxLength = null, IsVariableLength = null, NativeTypeName = null, NativeDefaultExpression = null, NativeExpression = null]"}
+{"q":"Type.Facets(Type.ReplaceFacets(type number, [NumericPrecisionBase = 10, NumericPrecision = 5]))","a":"<[NumericPrecisionBase = nullable Int32.Type, NumericPrecision = nullable Int32.Type, NumericScale = nullable Int32.Type, IsSigned = nullable logical, DateTimePrecision = nullable Int32.Type, IsUtc = nullable logical, MaxLength = nullable Int64.Type, IsVariableLength = nullable logical, NativeTypeName = nullable text, NativeDefaultExpression = nullable text, NativeExpression = nullable text]> [NumericPrecisionBase = 10, NumericPrecision = 5, NumericScale = null, IsSigned = null, DateTimePrecision = null, IsUtc = null, MaxLength = null, IsVariableLength = null, NativeTypeName = null, NativeDefaultExpression = null, NativeExpression = null]"}
+{"q":"Type.ReplaceFacets(Int64.Type, [NumericPrecision = 5]) = Int64.Type","a":"error Expression.Error | [NumericPrecision = 5]"}
+{"q":"Type.ReplaceFacets(Int64.Type, []) = Int64.Type","a":"true"}
+{"q":"Type.Union({type function (a as number) as any, type function (b as text) as any})","a":"type function (p0 as any) as any"}
+{"q":"Type.Is(type none, type any)","a":"true"}
+{"q":"Value.Compare(1, {1})","a":"-1"}
+{"q":"Value.FromText(\"2024-01-31T00:00:00\")","a":"datetime 2024-01-31 00:00:00"}
+{"q":"Value.FromText(\"2024-01-31T00:00:00+01:00\")","a":"datetimezone 2024-01-31 00:00:00+01:00"}
+{"q":"Value.FromText(\"abc\")","a":"\"abc\""}
+{"q":"Value.FromText(\"1.234,5\")","a":"1234.5"}
+{"q":"Type.Union({type function (a as number) as any, type function (b as number) as any})","a":"type function (b as number) as any"}
+{"q":"Type.Union({type function (a as number, b as text) as any, type function (a as number, c as text) as any})","a":"type function (a as number, c as text) as any"}
+{"q":"Type.Union({type function (a as number, b as text) as any, type function (a as text, c as text) as any})","a":"type function (a as any, p1 as text) as any"}
+{"q":"Type.Union({type function (a as number, b as text) as any, type function (a as text, b as text) as any})","a":"type function (a as any, b as text) as any"}
+{"q":"Type.Union({type function (a as number) as text, type function (b as number) as number})","a":"type function (p0 as number) as any"}
+{"q":"Type.Union({type function (a as {number}) as text, type function (b as {number}) as text})","a":"type function (a as {number}) as text"}
+{"q":"Type.Union({type function (a as number) as text, type function (optional a as number) as text})","a":"type function (optional a as nullable number) as text"}
+{"q":"Type.Union({type function (a as {number}) as text, type function (b as {number}) as text, type function (c as {number}) as text})","a":"type function (a as {number}) as text"}
+{"q":"Type.Union({type function (a as number) as text, type function (b as number) as text, type function (c as number) as text})","a":"type function (c as number) as text"}
+{"q":"Type.Union({type function (a as {number}) as text, type function (b as {text}) as text})","a":"type function (p0 as list) as text"}
+{"q":"Type.Union({type function (a as {number}) as text, type function (b as {number}) as number})","a":"type function (p0 as {number}) as any"}
+{"q":"Type.Union({type function (a as number) as {number}, type function (b as number) as {number}})","a":"type function (a as number) as {number}"}
+{"q":"Type.Union({type function (a as number) as [x = number], type function (b as number) as [x = number]})","a":"type function (b as number) as [x = number]"}
+{"q":"Type.Union({type function (a as number, b as {number}) as text, type function (c as number, d as {number}) as text})","a":"type function (a as number, b as {number}) as text"}
+{"q":"Type.Union({type {number}, type {number}}) = type {number}","a":"false"}
+{"q":"let t = type {number} in Type.Union({t, t}) = t","a":"true"}
+{"q":"let t = type {number} in Type.Union({type function (a as t) as text, type function (b as t) as text})","a":"type function (b as {number}) as text"}
+{"q":"let t = type {number} in Type.Is(type function (a as t) as text, type function (b as t) as text)","a":"false"}
+{"q":"Type.Is(type function (a as number) as text, type function (b as number) as text)","a":"false"}
+{"q":"type function (a as number) as text = type function (b as number) as text","a":"false"}
+{"q":"type function (a as number) as text = type function (a as number) as text","a":"false"}
+{"q":"Type.Union({type function (optional a as number) as text, type function (a as number) as text})","a":"type function (optional a as nullable number) as text"}
+{"q":"Type.Union({type function (optional a as number) as text, type function (optional b as number) as text})","a":"type function (optional b as nullable number) as text"}
+{"q":"Type.Union({type function (a as number, optional b as text) as text, type function (a as number, b as text) as text})","a":"type function (a as number, optional b as nullable text) as text"}
+{"q":"Type.Union({type function (a as number, optional b as text) as text, type function (a as number) as text})","a":"type function (a as number, optional b as nullable text) as text"}
+{"q":"Type.Union({type function () as text, type function (a as number) as text})","a":"type function (optional p0 as any) as text"}
+{"q":"Type.Union({type function () as text, type function () as number})","a":"type function () as any"}
+{"q":"Type.Union({type function (optional a as any) as text, type function (a as any) as text})","a":"type function (optional a as any) as text"}
+{"q":"Type.Union({type function (optional a as nullable number) as text, type function (a as number) as text})","a":"type function (optional a as nullable number) as text"}
+{"q":"Type.Union({type function () as text, type function (optional a as number) as text})","a":"type function (optional a as nullable number) as text"}
+{"q":"Type.Union({type function (a as number) as text, type function (a as number, b as text) as text})","a":"type function (a as number, optional p1 as any) as text"}
+{"q":"Type.Union({type function (a as number, b as text) as text, type function (a as number) as text})","a":"type function (a as number, optional p1 as any) as text"}
+{"q":"Type.Union({type function (a as number) as text, type function (a as number, b as text, optional c as logical) as text})","a":"type function (a as number, optional p1 as any, optional p2 as any) as text"}
+{"q":"Type.Union({type function (a as number) as text, type function (a as text, optional b as text) as text})","a":"type function (a as any, optional p1 as any) as text"}
+{"q":"Type.Union({type function (p1 as number, b as text) as text, type function (p1 as text, c as text) as text})","a":"type function (p1 as any, p2 as text) as text"}
+{"q":"Type.Union({type function (p1 as number, b as text) as text, type function (c as text, p1 as text) as text})","a":"type function (p0 as any, p2 as text) as text"}
+{"q":"let t = type {number}, u = type {number} in {Type.Union({t, u}) = t, Type.Union({t, u}) = u}","a":"{true, false}"}
+{"q":"let t = type [x = number], u = type [x = number] in {Type.Union({t, u}) = t, Type.Union({t, u}) = u}","a":"{false, true}"}
+{"q":"let t = type {number}, u = type {nullable number} in {Type.Union({t, u}) = t, Type.Union({t, u}) = u, Type.Union({u, t}) = t, Type.Union({u, t}) = u}","a":"{false, true, false, true}"}
+{"q":"let t = type table [x = number], u = type table [x = number] in {Type.Union({t, u}) = t, Type.Union({t, u}) = u}","a":"{false, true}"}
+{"q":"let t = type function (a as number) as text, u = type function (b as number) as text in {Type.Union({t, u}) = t, Type.Union({t, u}) = u}","a":"{false, true}"}
+{"q":"Type.Union({type function (a as number, optional b as text) as text, type function (a as number) as any})","a":"type function (a as number, optional p1 as any) as any"}
+{"q":"Type.Union({type function (a as number, optional b as text) as number, type function (a as number) as text})","a":"type function (a as number, optional p1 as any) as any"}
+{"q":"Type.Union({type function (a as number) as text, type function (optional b as number, optional c as text) as text})","a":"type function (optional b as nullable number, optional c as nullable text) as text"}
+{"q":"Type.Union({type function (a as number, b as text) as text, type function (c as number, optional d as text) as text})","a":"type function (c as number, optional d as nullable text) as text"}
+{"q":"Type.Union({type function (a as number, b as text, c as text) as text, type function (a as number, d as text, e as text) as text})","a":"type function (a as number, d as text, e as text) as text"}
+{"q":"Type.Union({type function (p1 as number, b as text, c as text) as text, type function (p1 as text, d as text, e as text) as text})","a":"type function (p1 as any, p2 as text, p3 as text) as text"}
+{"q":"Type.Union({type function (a as number, p2 as text) as text, type function (a as number) as text})","a":"type function (a as number, optional p1 as any) as text"}
+{"q":"Type.Union({type function (a as number, p1 as text) as text, type function (a as number) as text})","a":"type function (a as number, optional p2 as any) as text"}
+{"q":"Type.Union({type function (p1 as number, b as number) as text, type function (p1 as text, c as text) as text})","a":"type function (p1 as any, p2 as any) as text"}
+{"q":"let t = type table [x = number], u = type table [x = nullable number] in {Type.Union({t, u}) = t, Type.Union({t, u}) = u, Type.Union({u, t}) = t, Type.Union({u, t}) = u}","a":"{false, true, false, true}"}
+{"q":"let t = type table [x = number, y = text], u = type table [y = text, x = number] in {Type.Union({t, u}) = t, Type.Union({t, u}) = u, Type.Union({t, u})}","a":"{false, true, type table [y = text, x = number]}"}
+{"q":"let t = Type.AddTableKey(type table [x = number], {\"x\"}, true), u = type table [x = number] in {Type.Union({t, u}) = t, Type.Union({u, t}) = t, Type.TableKeys(Type.Union({t, u})), Type.TableKeys(Type.Union({u, t}))}","a":"{false, true, {}, {[Columns = {\"x\"}, Primary = true]}}"}
+{"q":"let t = Type.AddTableKey(type table [x = number], {\"x\"}, true) in {Type.Union({t, t}) = t, Type.TableKeys(Type.Union({t, t}))}","a":"{true, {[Columns = {\"x\"}, Primary = true]}}"}
+{"q":"Type.TableKeys(Type.Union({Type.AddTableKey(type table [x = number], {\"x\"}, true), Type.AddTableKey(type table [x = nullable number], {\"x\"}, true)}))","a":"{[Columns = {\"x\"}, Primary = true]}"}

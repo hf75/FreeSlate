@@ -28,7 +28,7 @@ namespace FreeSlate.Xlsx.Printing;
 /// the baseline and stands 16 pixels lower, and beside text 24 pixels wider (h-pictures).</item>
 /// </list>
 /// </summary>
-static class HeaderFooter
+static partial class HeaderFooter
 {
     const double Pt = Paper.Point;
     const double Css = Pt * 96 / 72;
@@ -45,9 +45,11 @@ static class HeaderFooter
     /// <summary>
     /// A run as it prints: its font at the size it prints at, its advance and the lean after it, how far its baseline
     /// stands below the line's (above it for a superscript), and how far it reaches above and below the line's baseline;
-    /// for a picture its height as Pixels and the width it is drawn at as Drawn.
+    /// for a picture its height as Pixels and the width it is drawn at as Drawn. Of a text that is not simply set from left
+    /// to right the width of each character, and whether it goes from right to left.
     /// </summary>
-    readonly record struct Piece(Run Run, ResolvedFont Font, FontWidths Widths, int Pixels, int Advance, int Lean, int Rise, int Above, int Below, int Drawn = 0);
+    readonly record struct Piece(Run Run, ResolvedFont Font, FontWidths Widths, int Pixels, int Advance, int Lean, int Rise, int Above, int Below, int Drawn = 0,
+        int[]? Advances = null, bool FromRight = false);
 
     /// <summary>The distance of the sections from the paper's edges where they do not align with the page's margins.</summary>
     const double FixedInches = 0.75;
@@ -77,13 +79,16 @@ static class HeaderFooter
         var (from, to) = settings.HeaderFooter.AlignWithMargins
             ? (print.Left, print.PageWidth - print.Right)
             : (Paper.InchPixels(FixedInches), print.PageWidth - Paper.InchPixels(FixedInches));
+        var mirrored = Mirrored(print, parts);
         foreach (var (where, lines) in parts)
         {
             if (lines.All(line => line.All(run => run.Empty)))
                 continue;
-            var laid = lines.Select(line => line.Select(run => Lay(run, print, scale)).ToList()).ToList();
+            var laid = lines.Select(line => line.SelectMany(run => Split(Lay(run, print, scale), print)).ToList()).ToList();
             var alone = lines.Count == 1 && lines[0].Count == 1;
             var inset = alone && lines[0][0].Picture == null ? Inset : 0;
+            var turned = inset > 0 && print.Sheet.View.RightToLeft;
+            var fromRight = FromRight(lines);
             // A picture among text or lines stands lower than the baseline, beside text it is wider.
             if (!alone)
             {
@@ -124,13 +129,13 @@ static class HeaderFooter
             for (var i = 0; i < laid.Count; i++)
             {
                 var width = laid[i].Sum(p => p.Advance + p.Lean);
-                double x = where switch
+                double x = Side(where, mirrored) switch
                 {
                     'L' => from + inset,
                     'R' => to - inset - width,
-                    _ => Math.Floor((from + to - width) / 2.0 + 0.5) - inset / 2,
-                };
-                foreach (var piece in laid[i])
+                    _ => Math.Floor((from + to - width) / 2.0 + 0.5) + (turned ? inset : -inset) / 2,
+                } + (turned ? 1 + laid[i][^1].Lean : 0);
+                foreach (var piece in Seen(laid[i], fromRight))
                 {
                     if (piece.Run.Picture is { } picture)
                         items.Add(new ImageItem(picture.Uri, x * Css, (baselines[i] + piece.Rise - piece.Pixels) * Css, piece.Drawn * Css, piece.Pixels * Css));
@@ -183,7 +188,7 @@ static class HeaderFooter
         var run = piece.Run;
         var data = piece.Font.Data;
         var pixels = piece.Pixels;
-        items.Add(Text(run.Text, x, baseline, piece.Widths, piece.Font, pixels, run.Color, run.Bold, run.Italic, piece.Advance));
+        items.Add(piece.Advances != null ? Item(piece, x, baseline) : Text(run.Text, x, baseline, piece.Widths, piece.Font, pixels, run.Color, run.Bold, run.Italic, piece.Advance));
         var thickness = Math.Max(1, Math.Round(data.UnderlineThickness * pixels, MidpointRounding.AwayFromZero));
         var under = baseline + Math.Round(data.UnderlinePosition * pixels, MidpointRounding.AwayFromZero);
         switch (run.Underline)
@@ -388,9 +393,7 @@ static class HeaderFooter
                     // "-" keeps the font's family and changes its style alone.
                     if (name is not ("-" or ""))
                         family = name;
-                    bold = style.Contains("Bold", StringComparison.OrdinalIgnoreCase) || style.Contains("Fett", StringComparison.OrdinalIgnoreCase);
-                    italic = style.Contains("Italic", StringComparison.OrdinalIgnoreCase) || style.Contains("Kursiv", StringComparison.OrdinalIgnoreCase)
-                             || style.Contains("Oblique", StringComparison.OrdinalIgnoreCase);
+                    (bold, italic) = job.Culture.Language.FontStyle(style);
                     break;
                 default:
                     if (char.IsAsciiDigit(next))
@@ -441,18 +444,15 @@ sealed class PrintJob(string fileName, string folder, DateTime printed, Culture 
     public int Pages { get; set; }
 
     /// <summary>The date as the system writes it short: 21.12.2026 in German, 12/21/2026 in English.</summary>
-    public string Date() => Culture.Name.StartsWith("de", StringComparison.OrdinalIgnoreCase)
-        ? $"{Two(Printed.Day)}.{Two(Printed.Month)}.{Printed.Year.ToString(CultureInfo.InvariantCulture)}"
-        : $"{Printed.Month.ToString(CultureInfo.InvariantCulture)}/{Printed.Day.ToString(CultureInfo.InvariantCulture)}/{Printed.Year.ToString(CultureInfo.InvariantCulture)}";
+    public string Date() => Shown(Culture.Words.BuiltIn[14]);
 
     /// <summary>The time as the system writes it short: 14:05 in German, 2:05 PM in English.</summary>
-    public string Time()
-    {
-        if (Culture.Name.StartsWith("de", StringComparison.OrdinalIgnoreCase))
-            return $"{Two(Printed.Hour)}:{Two(Printed.Minute)}";
-        var hour = Printed.Hour % 12 == 0 ? 12 : Printed.Hour % 12;
-        return $"{hour.ToString(CultureInfo.InvariantCulture)}:{Two(Printed.Minute)} {(Printed.Hour < 12 ? "AM" : "PM")}";
-    }
+    public string Time() => Shown(Culture.Words.ShortTime);
 
-    static string Two(int value) => value.ToString("00", CultureInfo.InvariantCulture);
+    string Shown(string code)
+    {
+        // The minutes that have begun, not rounded to: 14:05 until it is 14:06.
+        var minute = new DateTime(Printed.Year, Printed.Month, Printed.Day, Printed.Hour, Printed.Minute, 0);
+        return Formats.NumberFormat.Parse(code)!.Format(CellValue.From(minute.ToOADate()), Culture).Text;
+    }
 }

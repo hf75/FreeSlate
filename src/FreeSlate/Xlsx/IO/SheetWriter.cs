@@ -50,6 +50,8 @@ static class SheetWriter
     static void WriteData(XmlOut output, Worksheet sheet, SharedStrings strings, string own)
     {
         var cells = sheet.Cells;
+        // A sheet shown in a named view is written with the rows hidden it hides itself.
+        var ownRows = Sorting.NamedViewPart.OwnRows(sheet);
         var groups = Groups(cells);
         var next = 0;
         Span<char> place = stackalloc char[16];
@@ -65,7 +67,8 @@ static class SheetWriter
                 output.Raw(" customFormat=\"1\"");
             if (!double.IsNaN(row.Height))
                 output.Attribute("ht", row.Height);
-            if ((row.Flags & RowFlags.Hidden) != 0)
+            var hidden = (row.Flags & RowFlags.Hidden) != 0;
+            if (ownRows?.Invoke(r, hidden) ?? hidden)
                 output.Raw(" hidden=\"1\"");
             if ((row.Flags & RowFlags.CustomHeight) != 0)
                 output.Raw(" customHeight=\"1\"");
@@ -205,7 +208,7 @@ static class SheetWriter
             output.Raw("/>");
             return;
         }
-        var text = own ? formula.Text : FormulaText.At(formula, r, c);
+        var text = sheet.Workbook.SavedFormula(own ? formula.Text : FormulaText.At(formula, r, c));
         output.Raw(NeedsPreserve(text) ? " xml:space=\"preserve\">" : ">").Text(text).Raw("</f>");
     }
 
@@ -223,7 +226,8 @@ static class SheetWriter
                 if ((cell.Flags & (CellFlags.Formula | CellFlags.ArrayAnchor)) != CellFlags.Formula || cell.Formula is not { } formula)
                     continue;
                 var c = cell.Column;
-                if (formula.Row == r && formula.Column == c)
+                // One that reads another workbook Excel writes for every cell (measured).
+                if (formula.Row == r && formula.Column == c || ExternalLinks.NamesOne(formula.Text))
                     continue;
                 groups ??= new Dictionary<Formula, Group>(ReferenceEqualityComparer.Instance);
                 if (groups.TryGetValue(formula, out var group))

@@ -1,0 +1,723 @@
+{"excel":"16.0.20625","asked":"2026-12-23T15:26:42"}
+{"q":"List.Count({1,2,3})","a":"3"}
+{"q":"List.Count({})","a":"0"}
+{"q":"List.Count(null)","a":"error Expression.Error | [Value = null, Type = type list]"}
+{"q":"List.Count({null})","a":"1"}
+{"q":"List.NonNullCount({1,null,2})","a":"2"}
+{"q":"List.NonNullCount({})","a":"0"}
+{"q":"List.IsEmpty({})","a":"true"}
+{"q":"List.IsEmpty({null})","a":"false"}
+{"q":"List.IsEmpty(null)","a":"error Expression.Error | [Value = null, Type = type list]"}
+{"q":"List.IsDistinct({1,2,3})","a":"true"}
+{"q":"List.IsDistinct({1,2,2})","a":"false"}
+{"q":"List.IsDistinct({})","a":"true"}
+{"q":"List.IsDistinct({\"a\",\"A\"})","a":"true"}
+{"q":"List.IsDistinct({\"a\",\"A\"}, Comparer.OrdinalIgnoreCase)","a":"false"}
+{"q":"List.IsDistinct({1,2,3}, each Number.Mod(_, 2))","a":"false"}
+{"q":"List.IsDistinct({null,null})","a":"false"}
+{"q":"List.First({1,2})","a":"1"}
+{"q":"List.First({})","a":"null"}
+{"q":"List.First({}, 7)","a":"7"}
+{"q":"List.First({1,2}, 7)","a":"1"}
+{"q":"List.First(null)","a":"error Expression.Error | [Value = null, Type = type list]"}
+{"q":"List.FirstN({1,2,3}, 2)","a":"{1, 2}"}
+{"q":"List.FirstN({1,2,3}, 0)","a":"{}"}
+{"q":"List.FirstN({1,2,3}, 5)","a":"{1, 2, 3}"}
+{"q":"List.FirstN({1,2,3}, -1)","a":"error Expression.Error | -1"}
+{"q":"List.FirstN({1,2,3}, 1.5)","a":"error Expression.Error | 1.5"}
+{"q":"List.FirstN({3,4,5,-1,7,8,2}, each _ > 0)","a":"{3, 4, 5}"}
+{"q":"List.FirstN({1,2,3}, each _ > 5)","a":"{}"}
+{"q":"List.FirstN({1,2,3}, null)","a":"error Expression.Error | {1, 2, 3}"}
+{"q":"List.FirstN({}, 1)","a":"{}"}
+{"q":"List.Last({1,2})","a":"2"}
+{"q":"List.Last({})","a":"null"}
+{"q":"List.Last({}, 7)","a":"7"}
+{"q":"List.LastN({1,2,3}, 2)","a":"{2, 3}"}
+{"q":"List.LastN({1,2,3}, 5)","a":"{1, 2, 3}"}
+{"q":"List.LastN({1,2,3}, 0)","a":"{}"}
+{"q":"List.LastN({3,4,5,-1,7,8,2}, each _ > 0)","a":"{7, 8, 2}"}
+{"q":"List.LastN({1,2,3})","a":"error Expression.Error | {1, 2, 3}"}
+{"q":"List.LastN({1,2,3}, null)","a":"error Expression.Error | {1, 2, 3}"}
+{"q":"List.LastN({1,2,3}, -1)","a":"error Expression.Error | -1"}
+{"q":"List.Single({1})","a":"1"}
+{"q":"List.Single({})","a":"error Expression.Error | at "}
+{"q":"List.Single({1,2})","a":"error Expression.Error | {1, 2}"}
+{"q":"List.SingleOrDefault({1})","a":"1"}
+{"q":"List.SingleOrDefault({})","a":"null"}
+{"q":"List.SingleOrDefault({}, -1)","a":"-1"}
+{"q":"List.SingleOrDefault({1,2})","a":"error Expression.Error | {1, 2}"}
+{"q":"List.Skip({1,2,3})","a":"{2, 3}"}
+{"q":"List.Skip({1,2,3}, 2)","a":"{3}"}
+{"q":"List.Skip({1,2,3}, 5)","a":"{}"}
+{"q":"List.Skip({1,2,3}, 0)","a":"{1, 2, 3}"}
+{"q":"List.Skip({1,2,3}, -1)","a":"error Expression.Error | -1"}
+{"q":"List.Skip({5,4,2,6,1}, each _ > 3)","a":"{2, 6, 1}"}
+{"q":"List.Skip({1,2,3}, null)","a":"{2, 3}"}
+{"q":"List.Range({1,2,3,4,5}, 2)","a":"{3, 4, 5}"}
+{"q":"List.Range({1,2,3,4,5}, 2, 2)","a":"{3, 4}"}
+{"q":"List.Range({1,2,3,4,5}, 5)","a":"{}"}
+{"q":"List.Range({1,2,3,4,5}, 6)","a":"{}"}
+{"q":"List.Range({1,2,3,4,5}, 6, 2)","a":"{}"}
+{"q":"List.Range({1,2,3,4,5}, 3, 5)","a":"{4, 5}"}
+{"q":"List.Range({1,2,3,4,5}, -1)","a":"error Expression.Error | -1"}
+{"q":"List.Range({1,2,3,4,5}, 1, -1)","a":"error Expression.Error | -1"}
+{"q":"List.Range({1,2,3,4,5}, 1, null)","a":"{2, 3, 4, 5}"}
+{"q":"List.Alternate({1..10}, 1)","a":"{2, 3, 4, 5, 6, 7, 8, 9, 10}"}
+{"q":"List.Alternate({1..10}, 1, 1)","a":"{2, 4, 6, 8, 10}"}
+{"q":"List.Alternate({1..10}, 1, 1, 1)","a":"{1, 3, 5, 7, 9}"}
+{"q":"List.Alternate({1..10}, 1, 2, 1)","a":"{1, 3, 4, 6, 7, 9, 10}"}
+{"q":"List.Alternate({1..10}, 2, 3, 0)","a":"{3, 4, 5, 8, 9, 10}"}
+{"q":"List.Alternate({1..10}, 0, 1)","a":"{1, 2, 3, 4, 5, 6, 7, 8, 9, 10}"}
+{"q":"List.Alternate({1..10}, 1, 0)","a":"{}"}
+{"q":"List.Alternate({1..10}, -1, 1)","a":"error Expression.Error | -1"}
+{"q":"List.Alternate({1..10}, 3)","a":"{4, 5, 6, 7, 8, 9, 10}"}
+{"q":"List.Positions({\"a\",\"b\"})","a":"{0, 1}"}
+{"q":"List.Positions({})","a":"{}"}
+{"q":"List.Positions(null)","a":"error Expression.Error | [Value = null, Type = type list]"}
+{"q":"List.Contains({1,2,3}, 2)","a":"true"}
+{"q":"List.Contains({1,2,3}, 5)","a":"false"}
+{"q":"List.Contains({1,2,null}, null)","a":"true"}
+{"q":"List.Contains({}, 1)","a":"false"}
+{"q":"List.Contains({\"a\"}, \"A\")","a":"false"}
+{"q":"List.Contains({\"a\"}, \"A\", Comparer.OrdinalIgnoreCase)","a":"true"}
+{"q":"List.Contains({1,2,3}, 1, each _ - 1)","a":"true"}
+{"q":"List.Contains({1,2,3}, 12, (x, y) => x = y - 10)","a":"true"}
+{"q":"List.Contains({[a=1]}, [a=1])","a":"true"}
+{"q":"List.Contains({{1}}, {1})","a":"true"}
+{"q":"List.Contains({1,2,3}, \"1\")","a":"false"}
+{"q":"List.ContainsAll({1,2,3}, {1,2})","a":"true"}
+{"q":"List.ContainsAll({1,2,3}, {1,5})","a":"false"}
+{"q":"List.ContainsAll({1,2,3}, {})","a":"true"}
+{"q":"List.ContainsAll({}, {1})","a":"false"}
+{"q":"List.ContainsAny({1,2,3}, {5,1})","a":"true"}
+{"q":"List.ContainsAny({1,2,3}, {5,6})","a":"false"}
+{"q":"List.ContainsAny({1,2,3}, {})","a":"false"}
+{"q":"List.ContainsAny({\"a\"}, {\"A\"}, Comparer.OrdinalIgnoreCase)","a":"true"}
+{"q":"List.PositionOf({1,2,3,2}, 2)","a":"1"}
+{"q":"List.PositionOf({1,2,3,2}, 5)","a":"-1"}
+{"q":"List.PositionOf({1,2,3,2}, 2, Occurrence.Last)","a":"3"}
+{"q":"List.PositionOf({1,2,3,2}, 2, Occurrence.All)","a":"{1, 3}"}
+{"q":"List.PositionOf({1,2,3,2}, 5, Occurrence.All)","a":"{}"}
+{"q":"List.PositionOf({1,2,3,2}, 2, 1)","a":"3"}
+{"q":"List.PositionOf({1,2,3,2}, 2, 5)","a":"{1, 3}"}
+{"q":"List.PositionOf({\"a\",\"B\"}, \"b\", Occurrence.First, Comparer.OrdinalIgnoreCase)","a":"1"}
+{"q":"List.PositionOf({1,2,3,2}, 3, Occurrence.First, each _ - 1)","a":"2"}
+{"q":"List.PositionOf({}, 1)","a":"-1"}
+{"q":"List.PositionOfAny({1,2,3,2}, {2,3})","a":"1"}
+{"q":"List.PositionOfAny({1,2,3,2}, {2,3}, Occurrence.Last)","a":"3"}
+{"q":"List.PositionOfAny({1,2,3,2}, {2,3}, Occurrence.All)","a":"{1, 2, 3}"}
+{"q":"List.PositionOfAny({1,2,3,2}, {7})","a":"-1"}
+{"q":"List.PositionOfAny({1,2,3,2}, {7}, Occurrence.All)","a":"{}"}
+{"q":"List.FindText({\"a\",\"b\",\"ab\"}, \"a\")","a":"{\"a\", \"ab\"}"}
+{"q":"List.FindText({\"a\",\"b\",\"AB\"}, \"a\")","a":"{\"a\"}"}
+{"q":"List.FindText({\"a\", [x=\"cab\"], {\"za\"}, 1}, \"a\")","a":"{\"a\", [x = \"cab\"], {\"za\"}}"}
+{"q":"List.FindText({}, \"a\")","a":"{}"}
+{"q":"List.FindText({\"abc\"}, \"\")","a":"{\"abc\"}"}
+{"q":"List.MatchesAll({11,12,13}, each _ > 10)","a":"true"}
+{"q":"List.MatchesAll({1,2,3}, each _ > 10)","a":"false"}
+{"q":"List.MatchesAll({}, each false)","a":"true"}
+{"q":"List.MatchesAny({9,10,11}, each _ > 10)","a":"true"}
+{"q":"List.MatchesAny({}, each true)","a":"false"}
+{"q":"List.MatchesAll({1}, each 1)","a":"error Expression.Error | [Operator = \"not\", Value = 1]"}
+{"q":"List.MatchesAny({1}, each null)","a":"false"}
+{"q":"List.AllTrue({true, true, 2 > 0})","a":"true"}
+{"q":"List.AllTrue({true, false})","a":"false"}
+{"q":"List.AllTrue({})","a":"true"}
+{"q":"List.AllTrue({true, null})","a":"true"}
+{"q":"List.AllTrue({false, null})","a":"false"}
+{"q":"List.AllTrue({1})","a":"error Expression.Error | [Value = 1, Type = type logical]"}
+{"q":"List.AnyTrue({true, false})","a":"true"}
+{"q":"List.AnyTrue({false, false})","a":"false"}
+{"q":"List.AnyTrue({})","a":"false"}
+{"q":"List.AnyTrue({false, null})","a":"false"}
+{"q":"List.AnyTrue({true, null})","a":"true"}
+{"q":"List.AnyTrue({null})","a":"false"}
+{"q":"List.Select({1,-3,4,9,-2}, each _ > 0)","a":"{1, 4, 9}"}
+{"q":"List.Select({1,2}, each null)","a":"{}"}
+{"q":"List.Select({1,2}, each 1)","a":"error Expression.Error | [Value = 1, Type = type logical]"}
+{"q":"List.Select({}, each true)","a":"{}"}
+{"q":"List.Select(null, each true)","a":"error Expression.Error | [Value = null, Type = type list]"}
+{"q":"List.Transform({1,2}, each _ + 1)","a":"{2, 3}"}
+{"q":"List.Transform({}, each _)","a":"{}"}
+{"q":"List.Transform({1,\"a\"}, each _ + 1)","a":"{2, error Expression.Error | [Operator = \"+\", Left = \"a\", Right = 1]}"}
+{"q":"List.Transform({1,2}, Text.From)","a":"{\"1\", \"2\"}"}
+{"q":"List.Transform({1,2}, (x, y) => x)","a":"{error Expression.Error | [Pattern = null, Arguments = {1}], error Expression.Error | [Pattern = null, Arguments = {2}]}"}
+{"q":"List.Transform({1,2}, (x, optional y) => y)","a":"{null, null}"}
+{"q":"List.TransformMany({1,2}, each {_, _ * 10}, (x, y) => x + y)","a":"{2, 11, 4, 22}"}
+{"q":"List.TransformMany({[Name=\"a\", Pets={\"x\",\"y\"}], [Name=\"b\", Pets={}]}, each [Pets], (p, q) => [Name=p[Name], Pet=q])","a":"{[Name = \"a\", Pet = \"x\"], [Name = \"a\", Pet = \"y\"]}"}
+{"q":"List.TransformMany({1}, each 1, (x, y) => x)","a":"error Expression.Error | [Value = 1, Type = type list]"}
+{"q":"List.RemoveItems({1,2,3,4,2,5,5}, {2,4,6})","a":"{1, 3, 5, 5}"}
+{"q":"List.RemoveItems({1,2}, {})","a":"{1, 2}"}
+{"q":"List.RemoveItems({\"a\",\"A\"}, {\"a\"})","a":"{\"A\"}"}
+{"q":"List.RemoveMatchingItems({1,2,3,4,5,5}, {1,5})","a":"{2, 3, 4}"}
+{"q":"List.RemoveMatchingItems({\"a\",\"A\",\"b\"}, {\"a\"}, Comparer.OrdinalIgnoreCase)","a":"{\"b\"}"}
+{"q":"List.RemoveNulls({1,null,2})","a":"{1, 2}"}
+{"q":"List.RemoveNulls({})","a":"{}"}
+{"q":"List.RemoveFirstN({1,2,3}, 2)","a":"{3}"}
+{"q":"List.RemoveFirstN({1,2,3})","a":"{2, 3}"}
+{"q":"List.RemoveFirstN({5,4,2,6,1}, each _ > 3)","a":"{2, 6, 1}"}
+{"q":"List.RemoveFirstN({1,2,3}, null)","a":"{2, 3}"}
+{"q":"List.RemoveLastN({1,2,3}, 2)","a":"{1}"}
+{"q":"List.RemoveLastN({1,2,3})","a":"{1, 2}"}
+{"q":"List.RemoveLastN({5,4,2,6,4}, each _ > 3)","a":"{5, 4, 2}"}
+{"q":"List.RemoveLastN({1,2,3}, 5)","a":"{}"}
+{"q":"List.RemoveLastN({1,2,3}, null)","a":"{1, 2}"}
+{"q":"List.RemoveRange({1,2,3,4,-6,-2,-1,5}, 4, 3)","a":"{1, 2, 3, 4, 5}"}
+{"q":"List.RemoveRange({1,2,3}, 1)","a":"{1, 3}"}
+{"q":"List.RemoveRange({1,2,3}, 3)","a":"error Expression.Error | {1, 2, 3}"}
+{"q":"List.RemoveRange({1,2,3}, 4)","a":"error Expression.Error | {1, 2, 3}"}
+{"q":"List.RemoveRange({1,2,3}, 2, 5)","a":"error Expression.Error | {1, 2, 3}"}
+{"q":"List.RemoveRange({1,2,3}, -1)","a":"error Expression.Error | -1"}
+{"q":"List.InsertRange({1,2,5}, 2, {3,4})","a":"{1, 2, 3, 4, 5}"}
+{"q":"List.InsertRange({1,2,5}, 3, {3,4})","a":"{1, 2, 5, 3, 4}"}
+{"q":"List.InsertRange({1,2,5}, 4, {3,4})","a":"error Expression.Error | {1, 2, 5}"}
+{"q":"List.InsertRange({1,2,5}, -1, {3,4})","a":"error Expression.Error | -1"}
+{"q":"List.InsertRange({}, 0, {1})","a":"{1}"}
+{"q":"List.ReplaceRange({1,2,7,8,9,5}, 2, 3, {3,4})","a":"{1, 2, 3, 4, 5}"}
+{"q":"List.ReplaceRange({1,2,3}, 1, 0, {9})","a":"{1, 9, 2, 3}"}
+{"q":"List.ReplaceRange({1,2,3}, 3, 0, {9})","a":"{1, 2, 3, 9}"}
+{"q":"List.ReplaceRange({1,2,3}, 2, 5, {9})","a":"error Expression.Error | {1, 2, 3}"}
+{"q":"List.ReplaceRange({1,2,3}, 5, 1, {9})","a":"error Expression.Error | {1, 2, 3}"}
+{"q":"List.ReplaceMatchingItems({1,2,3,4,5}, {{5,-5},{1,-1}})","a":"{-1, 2, 3, 4, -5}"}
+{"q":"List.ReplaceMatchingItems({\"a\",\"A\"}, {{\"a\",\"x\"}}, Comparer.OrdinalIgnoreCase)","a":"{\"x\", \"x\"}"}
+{"q":"List.ReplaceMatchingItems({1,2}, {})","a":"{1, 2}"}
+{"q":"List.ReplaceMatchingItems({1,2}, {{1}})","a":"error Expression.Error | {{1}}"}
+{"q":"List.ReplaceMatchingItems({1,2}, {{1,2},{2,3}})","a":"{2, 3}"}
+{"q":"List.ReplaceValue({\"a\",\"B\",\"a\",\"a\"}, \"a\", \"A\", Replacer.ReplaceText)","a":"{\"A\", \"B\", \"A\", \"A\"}"}
+{"q":"List.ReplaceValue({1,2,1}, 1, 9, Replacer.ReplaceValue)","a":"{9, 2, 9}"}
+{"q":"List.ReplaceValue({\"abc\",1}, \"b\", \"X\", Replacer.ReplaceText)","a":"{\"aXc\", 1}"}
+{"q":"List.ReplaceValue({1,2}, 1, 9, (v, o, n) => v + n)","a":"{10, 11}"}
+{"q":"List.Reverse({1..5})","a":"{5, 4, 3, 2, 1}"}
+{"q":"List.Reverse({})","a":"{}"}
+{"q":"List.Combine({{1,2},{3,4}})","a":"{1, 2, 3, 4}"}
+{"q":"List.Combine({{1,2},{},{3,{4,5}}})","a":"{1, 2, 3, {4, 5}}"}
+{"q":"List.Combine({})","a":"<{none}> {}"}
+{"q":"List.Combine({1})","a":"error Expression.Error | [Value = 1, Type = type list]"}
+{"q":"List.Combine({{1},null})","a":"error Expression.Error | [Value = null, Type = type list]"}
+{"q":"List.Repeat({1,2}, 3)","a":"{1, 2, 1, 2, 1, 2}"}
+{"q":"List.Repeat({1,2}, 0)","a":"{}"}
+{"q":"List.Repeat({1,2}, -1)","a":"error Expression.Error | -1"}
+{"q":"List.Repeat({}, 3)","a":"{}"}
+{"q":"List.Split({1..10}, 3)","a":"{{1, 2, 3}, {4, 5, 6}, {7, 8, 9}, {10}}"}
+{"q":"List.Split({1..10}, 5)","a":"{{1, 2, 3, 4, 5}, {6, 7, 8, 9, 10}}"}
+{"q":"List.Split({}, 3)","a":"{}"}
+{"q":"List.Split({1,2}, 0)","a":"error Expression.Error | 0"}
+{"q":"List.Split({1,2}, -1)","a":"error Expression.Error | -1"}
+{"q":"List.Buffer({1,2})","a":"{1, 2}"}
+{"q":"List.Buffer(null)","a":"error Expression.Error | [Value = null, Type = type list]"}
+{"q":"List.Zip({{1,2},{3,4}})","a":"{{1, 3}, {2, 4}}"}
+{"q":"List.Zip({{1,2},{3}})","a":"{{1, 3}, {2, null}}"}
+{"q":"List.Zip({{1,2}})","a":"{{1}, {2}}"}
+{"q":"List.Zip({})","a":"{}"}
+{"q":"List.Zip({{},{1}})","a":"{{null, 1}}"}
+{"q":"List.Zip({1})","a":"error Expression.Error | [Value = 1, Type = type list]"}
+{"q":"List.Distinct({1,1,2,3,3,3})","a":"{1, 2, 3}"}
+{"q":"List.Distinct({\"a\",\"A\",\"b\"})","a":"{\"a\", \"A\", \"b\"}"}
+{"q":"List.Distinct({\"a\",\"A\",\"b\"}, Comparer.OrdinalIgnoreCase)","a":"{\"a\", \"b\"}"}
+{"q":"List.Distinct({1,2,3,4}, each Number.Mod(_, 2))","a":"{1, 2}"}
+{"q":"List.Distinct({null,1,null})","a":"{null, 1}"}
+{"q":"List.Distinct({})","a":"{}"}
+{"q":"List.Distinct({1, 1.0, \"1\"})","a":"{1, \"1\"}"}
+{"q":"List.Distinct({{1},{1},[a=1],[a=1]})","a":"{{1}, [a = 1]}"}
+{"q":"List.Distinct({#nan, #nan})","a":"{#nan, #nan}"}
+{"q":"List.Distinct({0.0, -0.0})","a":"{0}"}
+{"q":"List.Union({{1..5},{2..6},{3..7}})","a":"{1, 2, 3, 4, 5, 6, 7}"}
+{"q":"List.Union({{1,1},{1}})","a":"{1, 1}"}
+{"q":"List.Union({{1},{1,1}})","a":"{1, 1}"}
+{"q":"List.Union({{1,2},{2,3}})","a":"{1, 2, 3}"}
+{"q":"List.Union({})","a":"{}"}
+{"q":"List.Union({{\"a\"},{\"A\"}}, Comparer.OrdinalIgnoreCase)","a":"{\"a\"}"}
+{"q":"List.Union({{null},{null}})","a":"{null}"}
+{"q":"List.Intersect({{1..5},{2..6},{3..7}})","a":"{3, 4, 5}"}
+{"q":"List.Intersect({{1,1,2},{1,1,1}})","a":"{1, 1}"}
+{"q":"List.Intersect({{1,2},{3}})","a":"{}"}
+{"q":"List.Intersect({{1,2}})","a":"{1, 2}"}
+{"q":"List.Intersect({})","a":"{}"}
+{"q":"List.Intersect({{\"a\",\"b\"},{\"A\"}}, Comparer.OrdinalIgnoreCase)","a":"{\"a\"}"}
+{"q":"List.Difference({1,2,3,4,5}, {4,5,3})","a":"{1, 2}"}
+{"q":"List.Difference({1,2}, {1,2,3})","a":"{}"}
+{"q":"List.Difference({1,1,2}, {1})","a":"{1, 2}"}
+{"q":"List.Difference({\"a\",\"A\"}, {\"a\"}, Comparer.OrdinalIgnoreCase)","a":"{\"A\"}"}
+{"q":"List.Difference({}, {1})","a":"{}"}
+{"q":"List.Sort(n)","a":"{1, 1, 2, 3, 4, 5, 6, 9}"}
+{"q":"List.Sort(n, Order.Descending)","a":"{9, 6, 5, 4, 3, 2, 1, 1}"}
+{"q":"List.Sort(n, Order.Ascending)","a":"{1, 1, 2, 3, 4, 5, 6, 9}"}
+{"q":"List.Sort(s)","a":"{\"A\", \"B\", \"C\", \"a\", \"b\", \"c\"}"}
+{"q":"List.Sort(s, Order.Descending)","a":"{\"c\", \"b\", \"a\", \"C\", \"B\", \"A\"}"}
+{"q":"List.Sort(s, Comparer.OrdinalIgnoreCase)","a":"{\"a\", \"A\", \"b\", \"B\", \"C\", \"c\"}"}
+{"q":"List.Sort(s, {each Text.Upper(_), Order.Ascending})","a":"{\"a\", \"A\", \"b\", \"B\", \"C\", \"c\"}"}
+{"q":"List.Sort(s, {{each Text.Upper(_), Order.Ascending}, {each _, Order.Descending}})","a":"{\"a\", \"A\", \"b\", \"B\", \"c\", \"C\"}"}
+{"q":"List.Sort(n, (x, y) => Value.Compare(y, x))","a":"{9, 6, 5, 4, 3, 2, 1, 1}"}
+{"q":"List.Sort(n, (x, y) => Value.Compare(1/x, 1/y))","a":"{9, 6, 5, 4, 3, 2, 1, 1}"}
+{"q":"List.Sort(n, each -_)","a":"{9, 6, 5, 4, 3, 2, 1, 1}"}
+{"q":"List.Sort({1,null,\"a\",true,#date(2024,1,1)})","a":"{null, date 2024-01-01, 1, true, \"a\"}"}
+{"q":"List.Sort({null,1,null,0})","a":"{null, null, 0, 1}"}
+{"q":"List.Sort({true,false,true})","a":"{false, true, true}"}
+{"q":"List.Sort({#nan,1,-1,#infinity,-#infinity})","a":"{#nan, -#infinity, -1, 1, #infinity}"}
+{"q":"List.Sort({\"1\",1})","a":"{1, \"1\"}"}
+{"q":"List.Sort({{2},{1}})","a":"error Expression.Error | [Operator = \"<\", Left = {2}, Right = {1}]"}
+{"q":"List.Sort({[a=2],[a=1]})","a":"error Expression.Error | [Operator = \"<\", Left = [a = 2], Right = [a = 1]]"}
+{"q":"List.Sort({})","a":"{}"}
+{"q":"List.Sort({1})","a":"{1}"}
+{"q":"List.Sort({{1}})","a":"{{1}}"}
+{"q":"List.Sort({\"é\",\"e\",\"f\",\"E\",\"z\",\"ä\",\"a\"})","a":"{\"E\", \"a\", \"e\", \"f\", \"z\", \"ä\", \"é\"}"}
+{"q":"List.Sort({\"é\",\"e\",\"f\",\"E\",\"z\",\"ä\",\"a\"}, Comparer.FromCulture(\"de-DE\"))","a":"{\"a\", \"ä\", \"e\", \"E\", \"é\", \"f\", \"z\"}"}
+{"q":"List.Sort({\"é\",\"e\",\"f\",\"E\",\"z\",\"ä\",\"a\"}, Comparer.FromCulture(\"de-DE\", true))","a":"{\"a\", \"ä\", \"e\", \"E\", \"é\", \"f\", \"z\"}"}
+{"q":"List.Sort({\"a-b\",\"ab\",\"a b\",\"aB\",\"a_b\"}, Comparer.FromCulture(\"en-US\"))","a":"{\"a b\", \"a_b\", \"ab\", \"a-b\", \"aB\"}"}
+{"q":"List.Sort({{1,\"b\"},{1,\"a\"},{0,\"c\"}}, each _{0})","a":"{{0, \"c\"}, {1, \"a\"}, {1, \"b\"}}"}
+{"q":"List.Sort({3,2,1}, 5)","a":"{3, 2, 1}"}
+{"q":"List.Sort({3,2,1}, {Order.Descending})","a":"error Expression.Error | [Value = 1, Type = type function]"}
+{"q":"List.Sort({#duration(1,0,0,0),#duration(0,1,0,0)})","a":"{duration 01:00:00, duration 1.00:00:00}"}
+{"q":"List.Sort({#time(2,0,0),#date(2024,1,1),#datetime(2024,1,1,0,0,0),#datetimezone(2024,1,1,0,0,0,0,0),#duration(1,0,0,0),1,\"a\",true,null,#binary({1})})","a":"{null, time 02:00:00, date 2024-01-01, datetime 2024-01-01 00:00:00, datetimezone 2024-01-01 00:00:00+00:00, duration 1.00:00:00, 1, true, \"a\", binary 01}"}
+{"q":"List.Max(n)","a":"9"}
+{"q":"List.Max({})","a":"null"}
+{"q":"List.Max({}, -1)","a":"-1"}
+{"q":"List.Max({1,null,3})","a":"3"}
+{"q":"List.Max({null,null})","a":"null"}
+{"q":"List.Max({\"a\",\"b\"})","a":"\"b\""}
+{"q":"List.Max({1,\"a\"})","a":"\"a\""}
+{"q":"List.Max({\"a\",\"B\"}, null, Comparer.OrdinalIgnoreCase)","a":"\"B\""}
+{"q":"List.Max({1,2,3}, null, each -_)","a":"1"}
+{"q":"List.Max({1,null}, null, null, false)","a":"1"}
+{"q":"List.Max({1,null}, null, null, true)","a":"1"}
+{"q":"List.Max({#nan,1})","a":"1"}
+{"q":"List.Max({#date(2024,1,1),#date(2024,1,2)})","a":"date 2024-01-02"}
+{"q":"List.Min(n)","a":"1"}
+{"q":"List.Min({})","a":"null"}
+{"q":"List.Min({}, -1)","a":"-1"}
+{"q":"List.Min({1,null,3})","a":"1"}
+{"q":"List.Min({1,null,3}, null, null, false)","a":"1"}
+{"q":"List.Min({\"b\",\"a\"})","a":"\"a\""}
+{"q":"List.Min({#nan,1})","a":"#nan"}
+{"q":"List.MaxN({3,4,5,-1,7,8,2}, 5)","a":"{8, 7, 5, 4, 3}"}
+{"q":"List.MaxN({3,4,5}, 0)","a":"{}"}
+{"q":"List.MaxN({3,4,5}, 9)","a":"{5, 4, 3}"}
+{"q":"List.MaxN({3,4,5,-1,7,8,2}, each _ > 4)","a":"{8, 7, 5}"}
+{"q":"List.MaxN({3,null,5}, 3)","a":"{5, 3}"}
+{"q":"List.MaxN({3,null,5}, 3, null, true)","a":"{5, 3, null}"}
+{"q":"List.MaxN({3,null,5}, 3, null, false)","a":"{5, 3}"}
+{"q":"List.MaxN({3,4,5}, 2, each -_)","a":"{3, 4}"}
+{"q":"List.MinN({3,4,5,-1,7,8,2}, 5)","a":"{-1, 2, 3, 4, 5}"}
+{"q":"List.MinN({3,4,5,-1,7,8,2}, each _ < 4)","a":"{-1, 2, 3}"}
+{"q":"List.MinN({3,null,5}, 3)","a":"{3, 5}"}
+{"q":"List.MinN({3,null,5}, 3, null, false)","a":"{3, 5}"}
+{"q":"List.Median(n)","a":"3.5"}
+{"q":"List.Median({5,3,1,7,9})","a":"5"}
+{"q":"List.Median({})","a":"null"}
+{"q":"List.Median({1,2})","a":"1.5"}
+{"q":"List.Median({\"a\",\"b\",\"c\"})","a":"\"b\""}
+{"q":"List.Median({\"a\",\"b\"})","a":"\"a\""}
+{"q":"List.Median({1,null,3})","a":"2"}
+{"q":"List.Median({#date(2024,1,1),#date(2024,1,4)})","a":"date 2024-01-01"}
+{"q":"List.Percentile({5,3,1,7,9}, 0.25)","a":"3"}
+{"q":"List.Percentile({5,3,1,7,9}, 0.25, [PercentileMode=PercentileMode.SqlDisc])","a":"3"}
+{"q":"List.Percentile({5,3,1,7,9}, 0.25, [PercentileMode=PercentileMode.SqlCont])","a":"3"}
+{"q":"List.Percentile({5,3,1,7,9}, 0.25, [PercentileMode=PercentileMode.ExcelExc])","a":"2"}
+{"q":"List.Percentile({5,3,1,7,9}, 0.25, [PercentileMode=PercentileMode.ExcelInc])","a":"3"}
+{"q":"List.Percentile({5,3,1,7,9}, {0.25, 0.5, 0.75})","a":"{3, 5, 7}"}
+{"q":"List.Percentile({5,3,1,7,9}, 0.1, [PercentileMode=PercentileMode.ExcelExc])","a":"null"}
+{"q":"List.Percentile({5,3,1,7,9}, 0)","a":"1"}
+{"q":"List.Percentile({5,3,1,7,9}, 1)","a":"9"}
+{"q":"List.Percentile({5,3,1,7,9}, 1.5)","a":"error Expression.Error | 1.5"}
+{"q":"List.Percentile({5,3,1,7,9}, -1)","a":"error Expression.Error | -1"}
+{"q":"List.Percentile({}, 0.5)","a":"null"}
+{"q":"List.Percentile({1,null,3}, 0.5)","a":"2"}
+{"q":"List.Percentile({\"a\",\"b\"}, 0.5)","a":"error Expression.Error | \"a\""}
+{"q":"List.Percentile({1,2,3,4}, 0.4)","a":"2.2000000000000002"}
+{"q":"List.Mode({\"A\",1,2,3,3,4,5})","a":"3"}
+{"q":"List.Mode({\"A\",1,2,3,3,4,5,5})","a":"5"}
+{"q":"List.Mode({})","a":"null"}
+{"q":"List.Mode({null,null,1})","a":"null"}
+{"q":"List.Modes({\"A\",1,2,3,3,4,5,5})","a":"{3, 5}"}
+{"q":"List.Modes({})","a":"{}"}
+{"q":"List.Modes({1,2})","a":"{1, 2}"}
+{"q":"List.Sum(n)","a":"31"}
+{"q":"List.Sum({})","a":"null"}
+{"q":"List.Sum({null})","a":"null"}
+{"q":"List.Sum({1,null,2})","a":"3"}
+{"q":"List.Sum({1,\"a\"})","a":"error Expression.Error | [Value = \"a\", Type = type number]"}
+{"q":"List.Sum({\"a\"})","a":"error Expression.Error | [Operator = \"-\", Left = \"a\", Right = \"a\"]"}
+{"q":"List.Sum({0.1,0.2,0.3})","a":"0.60000000000000009"}
+{"q":"List.Sum({0.1,0.2,0.3}, Precision.Double)","a":"0.60000000000000009"}
+{"q":"List.Sum({0.1,0.2,0.3}, Precision.Decimal)","a":"0.6"}
+{"q":"List.Sum({#duration(1,0,0,0),#duration(0,1,0,0)})","a":"duration 1.01:00:00"}
+{"q":"List.Sum({#date(2024,1,1),#duration(1,0,0,0)})","a":"date 2024-01-02"}
+{"q":"List.Sum({#date(2024,1,1),#date(2024,1,1)})","a":"error Expression.Error | [Operator = \"+\", Left = date 2024-01-01, Right = date 2024-01-01]"}
+{"q":"List.Sum({1e308,1e308})","a":"#infinity"}
+{"q":"List.Sum({9007199254740993})","a":"9007199254740992"}
+{"q":"List.Sum({0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1})","a":"0.99999999999999989"}
+{"q":"List.Sum({1e16,1,-1e16})","a":"0"}
+{"q":"List.Average({3,4,6})","a":"4.333333333333333"}
+{"q":"List.Average({})","a":"null"}
+{"q":"List.Average({null})","a":"null"}
+{"q":"List.Average({1,null,3})","a":"2"}
+{"q":"List.Average({1,\"a\"})","a":"error Expression.Error | [Operator = \"-\", Left = \"a\", Right = 1]"}
+{"q":"List.Average({#date(2024,1,1),#date(2024,1,2),#date(2024,1,3)})","a":"date 2024-01-02"}
+{"q":"List.Average({#date(2024,1,1),#date(2024,1,2)})","a":"date 2024-01-01"}
+{"q":"List.Average({#duration(1,0,0,0),#duration(2,0,0,0)})","a":"duration 1.12:00:00"}
+{"q":"List.Average({#time(1,0,0),#time(3,0,0)})","a":"time 02:00:00"}
+{"q":"List.Average({#datetime(2024,1,1,0,0,0),#datetime(2024,1,2,0,0,0)})","a":"datetime 2024-01-01 12:00:00"}
+{"q":"List.Average({0.1,0.2}, Precision.Decimal)","a":"0.15"}
+{"q":"List.Product({1,2,3,3,4,5,5})","a":"1800"}
+{"q":"List.Product({})","a":"null"}
+{"q":"List.Product({2,null})","a":"2"}
+{"q":"List.Product({0.1,0.1}, Precision.Decimal)","a":"0.01"}
+{"q":"List.Product({\"a\"})","a":"error Expression.Error | [Operator = \"*\", Left = \"a\", Right = \"a\"]"}
+{"q":"List.StandardDeviation({1..5})","a":"1.5811388300841898"}
+{"q":"List.StandardDeviation({1})","a":"0"}
+{"q":"List.StandardDeviation({})","a":"null"}
+{"q":"List.StandardDeviation({1,null,3})","a":"1.4142135623730951"}
+{"q":"List.StandardDeviation({1,1,1})","a":"0"}
+{"q":"List.StandardDeviation({\"a\",\"b\"})","a":"error Expression.Error | [Operator = \"-\", Left = \"b\", Right = \"a\"]"}
+{"q":"List.Covariance({1,2,3}, {1,2,3})","a":"0.66666666666666607"}
+{"q":"List.Covariance({1,2,3}, {3,5,1})","a":"-0.66666666666666696"}
+{"q":"List.Covariance({}, {})","a":"null"}
+{"q":"List.Covariance({1}, {1})","a":"0"}
+{"q":"List.Covariance({1,2}, {1})","a":"error Expression.Error | {1}"}
+{"q":"List.Covariance({1,null}, {1,2})","a":"error Expression.Error | {1}"}
+{"q":"List.Accumulate({1,2,3,4,5}, 0, (state, current) => state + current)","a":"15"}
+{"q":"List.Accumulate({}, 7, (state, current) => state + current)","a":"7"}
+{"q":"List.Accumulate({1,2}, \"\", (s, c) => s & Text.From(c))","a":"\"12\""}
+{"q":"List.Generate(() => 10, each _ > 0, each _ - 1)","a":"{10, 9, 8, 7, 6, 5, 4, 3, 2, 1}"}
+{"q":"List.Generate(() => [x=1, y={}], each [x] < 4, each [x=[x]+1, y=[y] & {[x]}], each [y])","a":"{{}, {1}, {1, 2}}"}
+{"q":"List.Generate(() => 1, each false, each _)","a":"{}"}
+{"q":"List.Generate(() => 1, each _ < 3, each _ + 1, null)","a":"{1, 2}"}
+{"q":"List.FirstN(List.Generate(() => 1, each true, each _ * 2), 5)","a":"{1, 2, 4, 8, 16}"}
+{"q":"List.Generate(() => 1, each if _ < 3 then true else error \"stop\", each _ + 1)","a":"error Expression.Error | stop | null"}
+{"q":"List.Generate(() => 1, each null, each _ + 1)","a":"error Expression.Error | [Value = null, Type = type logical]"}
+{"q":"List.Generate(1, each _ < 3, each _ + 1)","a":"error Expression.Error | [Value = 1, Type = type function]"}
+{"q":"List.Numbers(1, 10)","a":"{1, 2, 3, 4, 5, 6, 7, 8, 9, 10}"}
+{"q":"List.Numbers(1, 5, 2)","a":"{1, 3, 5, 7, 9}"}
+{"q":"List.Numbers(1, 5, 0.1)","a":"{1, 1.1000000000000001, 1.2, 1.3, 1.3999999999999999}"}
+{"q":"List.Numbers(1, 5, 0)","a":"{1, 1, 1, 1, 1}"}
+{"q":"List.Numbers(1, 5, -1)","a":"{1, 0, -1, -2, -3}"}
+{"q":"List.Numbers(1, 0)","a":"{}"}
+{"q":"List.Numbers(1, -1)","a":"error Expression.Error | -1"}
+{"q":"List.Numbers(0.5, 3)","a":"{0.5, 1.5, 2.5}"}
+{"q":"List.Numbers(1, 5, null)","a":"{1, 2, 3, 4, 5}"}
+{"q":"List.Dates(#date(2024,12,30), 4, #duration(1,0,0,0))","a":"{date 2024-12-30, date 2024-12-31, date 2025-01-01, date 2025-01-02}"}
+{"q":"List.Dates(#date(2024,12,30), 3, #duration(0,12,0,0))","a":"{date 2024-12-30, date 2024-12-30, date 2024-12-31}"}
+{"q":"List.Dates(#date(2024,12,30), 0, #duration(1,0,0,0))","a":"{}"}
+{"q":"List.Dates(#date(2024,12,30), -1, #duration(1,0,0,0))","a":"error Expression.Error | -1"}
+{"q":"List.Dates(#date(9999,12,30), 4, #duration(1,0,0,0))","a":"error Expression.Error | null"}
+{"q":"List.Times(#time(23,0,0), 4, #duration(0,1,0,0))","a":"{time 23:00:00, time 00:00:00, time 01:00:00, time 02:00:00}"}
+{"q":"List.Times(#time(12,0,0), 2, #duration(1,0,0,0))","a":"{time 12:00:00, time 12:00:00}"}
+{"q":"List.DateTimes(#datetime(2024,12,31,23,55,0), 3, #duration(0,0,5,0))","a":"{datetime 2024-12-31 23:55:00, datetime 2025-01-01 00:00:00, datetime 2025-01-01 00:05:00}"}
+{"q":"List.DateTimeZones(#datetimezone(2024,12,31,23,55,0,-8,0), 3, #duration(0,0,5,0))","a":"{datetimezone 2024-12-31 23:55:00-08:00, datetimezone 2025-01-01 00:00:00-08:00, datetimezone 2025-01-01 00:05:00-08:00}"}
+{"q":"List.Durations(#duration(0,1,0,0), 3, #duration(0,1,0,0))","a":"{duration 01:00:00, duration 02:00:00, duration 03:00:00}"}
+{"q":"List.Durations(#duration(0,1,0,0), 3, #duration(0,-1,0,0))","a":"{duration 01:00:00, duration 00:00:00, duration -01:00:00}"}
+{"q":"List.Random(null)","a":"error Expression.Error | [Value = null, Type = type number]"}
+{"q":"List.ConformToPageReader({1,2})","a":"table [Result = any] {{table [Value = number] {{1}}}, {table [Value = number] {{2}}}}"}
+{"q":"Value.Type(List.Transform(Value.ReplaceType({1}, type {number}), each _))","a":"type list"}
+{"q":"Value.Type(List.Select(Value.ReplaceType({1}, type {number}), each true))","a":"type list"}
+{"q":"Value.Type(List.FirstN(Value.ReplaceType({1}, type {number}), 1))","a":"type {number}"}
+{"q":"Value.Type(List.Skip(Value.ReplaceType({1}, type {number}), 1))","a":"type {number}"}
+{"q":"Value.Type(List.Sort(Value.ReplaceType({1}, type {number})))","a":"type {number}"}
+{"q":"Value.Type(List.Reverse(Value.ReplaceType({1}, type {number})))","a":"type list"}
+{"q":"Value.Type(List.Distinct(Value.ReplaceType({1}, type {number})))","a":"type {number}"}
+{"q":"Value.Type(List.Combine({Value.ReplaceType({1}, type {number}), Value.ReplaceType({1}, type {number})}))","a":"type {number}"}
+{"q":"Value.Type(List.Buffer(Value.ReplaceType({1}, type {number})))","a":"type {number}"}
+{"q":"Value.Type(List.Numbers(1, 3))","a":"type list"}
+{"q":"Value.Type(List.Dates(#date(2024,1,1), 1, #duration(1,0,0,0)))","a":"type list"}
+{"q":"Value.Type(List.RemoveNulls(Value.ReplaceType({1}, type {nullable number})))","a":"type list"}
+{"q":"Value.Type(List.Positions({1}))","a":"type list"}
+{"q":"Value.Type(List.Zip({{1}}))","a":"type list"}
+{"q":"Value.Type(List.Split({1}, 1))","a":"type list"}
+{"q":"Value.Type(Text.ToList(\"a\"))","a":"type list"}
+{"q":"Value.Type(Text.Split(\"a\", \",\"))","a":"type list"}
+{"q":"List.Transform(List.Sort(List.Transform({0..9}, each {Number.Mod(_ * 7, 3), _}), each _{0}), each _{1})","a":"{0, 3, 6, 9, 1, 4, 7, 2, 5, 8}"}
+{"q":"List.Transform(List.Sort(List.Transform({0..15}, each {Number.Mod(_ * 7, 3), _}), each _{0}), each _{1})","a":"{0, 3, 6, 9, 12, 15, 1, 4, 7, 10, 13, 2, 5, 8, 11, 14}"}
+{"q":"List.Transform(List.Sort(List.Transform({0..16}, each {Number.Mod(_ * 7, 3), _}), each _{0}), each _{1})","a":"{0, 12, 3, 9, 6, 15, 13, 10, 16, 4, 1, 7, 5, 11, 2, 14, 8}"}
+{"q":"List.Transform(List.Sort(List.Transform({0..19}, each {Number.Mod(_ * 7, 3), _}), each _{0}), each _{1})","a":"{0, 15, 12, 18, 6, 9, 3, 4, 7, 10, 13, 1, 16, 19, 8, 11, 2, 14, 17, 5}"}
+{"q":"List.Transform(List.Sort(List.Transform({0..39}, each {Number.Mod(_ * 7, 5), _}), each _{0}), each _{1})","a":"{0, 20, 15, 30, 10, 25, 35, 5, 23, 8, 33, 28, 13, 3, 38, 18, 6, 21, 1, 36, 16, 26, 11, 31, 34, 29, 19, 14, 9, 4, 24, 39, 27, 22, 17, 12, 32, 7, 2, 37}"}
+{"q":"List.Transform(List.Sort(List.Transform({0..99}, each {Number.Mod(_ * 7, 5), _}), each _{0}), each _{1})","a":"{0, 60, 70, 55, 50, 45, 75, 40, 35, 80, 30, 25, 85, 20, 15, 65, 95, 90, 5, 10, 3, 98, 43, 78, 38, 73, 53, 8, 93, 33, 48, 28, 58, 23, 68, 13, 88, 18, 63, 83, 71, 56, 96, 1, 61, 51, 16, 81, 46, 6, 76, 41, 36, 66, 31, 21, 26, 11, 86, 91, 89, 84, 74, 79, 69, 94, 49, 29, 4, 9, 14, 19, 24, 64, 34, 39, 99, 54, 44, 59, 97, 2, 62, 7, 92, 12, 57, 17, 77, 87, 22, 72, 27, 52, 82, 32, 47, 37, 42, 67}"}
+{"q":"List.Transform(List.Sort(List.Transform({0..39}, each {Number.Mod(_ * 7, 5), _}), {each _{0}, Order.Descending}), each _{1})","a":"{37, 2, 32, 27, 7, 22, 17, 12, 19, 34, 29, 24, 14, 39, 4, 9, 11, 1, 36, 31, 6, 26, 16, 21, 23, 8, 13, 38, 28, 18, 33, 3, 20, 15, 35, 30, 5, 25, 10, 0}"}
+{"q":"List.Transform(List.Sort(List.Transform({0..19}, each {Number.Mod(_ * 7, 3), _}), (a, b) => Value.Compare(a{0}, b{0})), each _{1})","a":"{0, 15, 12, 18, 6, 9, 3, 4, 7, 10, 13, 1, 16, 19, 8, 11, 2, 14, 17, 5}"}
+{"q":"List.Transform(List.Sort(List.Transform({0..19}, each {Number.Mod(_ * 7, 3), Number.Mod(_, 2), _}), {{each _{0}, Order.Ascending}, {each _{1}, Order.Descending}}), each _{2})","a":"{9, 15, 3, 12, 18, 6, 0, 7, 13, 1, 19, 4, 10, 16, 11, 17, 5, 8, 2, 14}"}
+{"q":"List.Transform(List.Sort(List.Transform({0..19}, each {0, _}), each _{0}), each _{1})","a":"{0, 17, 16, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 18, 19}"}
+{"q":"List.Transform(List.Sort({{0,0},{0,1}}, each _{0}), each _{1})","a":"{0, 1}"}
+{"q":"List.Transform(List.Sort({{0,0},{0,1},{0,2}}, each _{0}), each _{1})","a":"{0, 1, 2}"}
+{"q":"List.Transform(List.Sort({{1,0},{1,1},{0,2}}, each _{0}), each _{1})","a":"{2, 1, 0}"}
+{"q":"List.Transform(List.Sort({{1,0},{0,1},{1,2},{0,3}}, each _{0}), each _{1})","a":"{1, 3, 0, 2}"}
+{"q":"List.Sort({\"b\",\"B\",\"a\",\"A\"}, Comparer.OrdinalIgnoreCase)","a":"{\"a\", \"A\", \"b\", \"B\"}"}
+{"q":"List.Sort({\"B\",\"b\",\"A\",\"a\"}, Comparer.OrdinalIgnoreCase)","a":"{\"A\", \"a\", \"B\", \"b\"}"}
+{"q":"Table.Column(Table.Sort(#table({\"k\",\"n\"}, List.Transform({0..19}, each {Number.Mod(_ * 7, 3), _})), \"k\"), \"n\")","a":"{0, 15, 12, 18, 6, 9, 3, 4, 7, 10, 13, 1, 16, 19, 8, 11, 2, 14, 17, 5}"}
+{"q":"Table.Column(Table.Sort(#table({\"k\",\"n\"}, List.Transform({0..39}, each {Number.Mod(_ * 7, 5), _})), {{\"k\", Order.Descending}}), \"n\")","a":"{37, 2, 32, 27, 7, 22, 17, 12, 19, 34, 29, 24, 14, 39, 4, 9, 11, 1, 36, 31, 6, 26, 16, 21, 23, 8, 13, 38, 28, 18, 33, 3, 20, 15, 35, 30, 5, 25, 10, 0}"}
+{"q":"Table.Column(Table.Sort(#table({\"k\",\"n\"}, {{1,0},{1,1},{0,2}}), \"k\"), \"n\")","a":"{2, 1, 0}"}
+{"q":"List.Transform(List.MaxN(List.Transform({0..9}, each {Number.Mod(_ * 7, 3), _}), 6, each _{0}), each _{1})","a":"{8, 5, 2, 1, 7, 4}"}
+{"q":"List.Transform(List.MinN(List.Transform({0..9}, each {Number.Mod(_ * 7, 3), _}), 6, each _{0}), each _{1})","a":"{6, 0, 9, 3, 4, 1}"}
+{"q":"List.Max({{1,0},{1,1},{0,2}}, null, each _{0}){1}","a":"0"}
+{"q":"List.Min({{1,0},{1,1},{0,2},{0,3}}, null, each _{0}){1}","a":"2"}
+{"q":"List.Sort({2,3,1}, 5)","a":"{3, 2, 1}"}
+{"q":"List.Sort({2,3,1}, -1)","a":"{3, 2, 1}"}
+{"q":"List.Sort({2,3,1}, 0.5)","a":"{3, 2, 1}"}
+{"q":"List.Sort({2,3,1}, true)","a":"{3, 2, 1}"}
+{"q":"List.Sort({2,3,1}, \"a\")","a":"{3, 2, 1}"}
+{"q":"List.Sort({2,3,1}, {})","a":"{2, 3, 1}"}
+{"q":"List.Sort({2,3,1}, {each _})","a":"{1, 2, 3}"}
+{"q":"List.Sort({2,3,1}, {each _, 5})","a":"{3, 2, 1}"}
+{"q":"List.Sort({2,3,1}, {each _, each _})","a":"{1, 2, 3}"}
+{"q":"List.Sort({2,3,1}, {each _, 1, 2})","a":"error Expression.Error | [Value = 2, Type = type function]"}
+{"q":"List.Sort({2,3,1}, {{each _}})","a":"{1, 2, 3}"}
+{"q":"List.Sort({2,3,1}, {{each -_}, {each _, 1}})","a":"{3, 2, 1}"}
+{"q":"List.Sort({2,3,1}, {{1}})","a":"{3, 2, 1}"}
+{"q":"List.Sort({2,3,1}, (a, b) => \"x\")","a":"error Expression.Error | [Value = \"x\", Type = type number]"}
+{"q":"List.Sort({2,3,1}, (a, b) => null)","a":"error Expression.Error | [Value = null, Type = type number]"}
+{"q":"List.Sort({2,3,1}, (a, b) => true)","a":"error Expression.Error | [Value = true, Type = type number]"}
+{"q":"List.Sort({2,3,1}, (a, b) => 0.5)","a":"error Expression.Error | 0.5"}
+{"q":"List.Sort({2,3,1}, (a) => error \"x\")","a":"error Expression.Error | x | null"}
+{"q":"List.Sort({2,3,1}, () => 1)","a":"error Expression.Error | [Pattern = null, Arguments = {2, 3}]"}
+{"q":"List.Sort({2,3,1}, (a, optional b) => a)","a":"{1, 3, 2}"}
+{"q":"List.Sort({2,3,1}, (a, b, c) => 1)","a":"error Expression.Error | [Pattern = null, Arguments = {2, 3}]"}
+{"q":"List.Sum(List.Repeat({0.1}, 1000))","a":"99.999999999998593"}
+{"q":"List.Sum(List.Repeat({0.1}, 10000))","a":"1000.0000000001588"}
+{"q":"List.Average(List.Repeat({0.1}, 1000))","a":"0.10000000000000001"}
+{"q":"List.Average({0.1, 0.2, 0.3})","a":"0.20000000000000001"}
+{"q":"List.Average({1e16, 1, -1e16})","a":"0"}
+{"q":"List.Average({1e308, 1e308})","a":"1E+308"}
+{"q":"List.Average({0.1, 0.2, 0.4, 0.7})","a":"0.34999999999999998"}
+{"q":"List.Average({9007199254740993})","a":"9007199254740992"}
+{"q":"List.Average({1, 2}, Precision.Decimal)","a":"1.5"}
+{"q":"List.Average({#date(2024,1,1), 1})","a":"error Expression.Error | [Operator = \"-\", Left = 1, Right = date 2024-01-01]"}
+{"q":"List.Average({\"a\"})","a":"error Expression.Error | [Operator = \"-\", Left = \"a\", Right = \"a\"]"}
+{"q":"List.Average({#duration(0,0,0,1), #duration(0,0,0,2), #duration(0,0,0,2)})","a":"duration 00:00:01.6666666"}
+{"q":"List.Average({#date(2024,1,1), #datetime(2024,1,2,0,0,0)})","a":"error Expression.Error | [Operator = \"-\", Left = datetime 2024-01-02 00:00:00, Right = date 2024-01-01]"}
+{"q":"List.Product(List.Repeat({1.1}, 50))","a":"117.39085287969573"}
+{"q":"List.Product({1, \"a\"})","a":"error Expression.Error | [Operator = \"*\", Left = 1, Right = \"a\"]"}
+{"q":"List.Product({#duration(1,0,0,0), 2})","a":"error Expression.Error | [Operator = \"*\", Left = duration 1.00:00:00, Right = duration 1.00:00:00]"}
+{"q":"List.Product({#duration(1,0,0,0)})","a":"error Expression.Error | [Operator = \"*\", Left = duration 1.00:00:00, Right = duration 1.00:00:00]"}
+{"q":"List.StandardDeviation({0.1, 0.2, 0.4, 0.7})","a":"0.26457513110645903"}
+{"q":"List.StandardDeviation({1e9, 1000000001, 1000000002})","a":"1"}
+{"q":"List.StandardDeviation({1, 2, 3, 4, 5, 6, 7, 100})","a":"34"}
+{"q":"List.StandardDeviation({1, \"a\"})","a":"error Expression.Error | [Operator = \"-\", Left = \"a\", Right = 1]"}
+{"q":"List.StandardDeviation({#date(2024,1,1), #date(2024,1,3)})","a":"error Expression.Error | [Operator = \"*\", Left = duration 1.00:00:00, Right = duration 2.00:00:00]"}
+{"q":"List.StandardDeviation({#duration(1,0,0,0), #duration(2,0,0,0)})","a":"error Expression.Error | [Operator = \"*\", Left = duration 12:00:00, Right = duration 1.00:00:00]"}
+{"q":"List.StandardDeviation({null})","a":"null"}
+{"q":"List.StandardDeviation({\"a\"})","a":"error Expression.Error | [Value = \"a\", Type = type number]"}
+{"q":"List.Covariance({0.1, 0.2, 0.4, 0.7}, {3, 5, 1, 2})","a":"-0.1875"}
+{"q":"List.Covariance({1, 2}, {\"a\", \"b\"})","a":"error Expression.Error | [Value = \"a\", Type = type number]"}
+{"q":"List.Covariance({#duration(1,0,0,0)}, {1})","a":"error Expression.Error | [Value = duration 1.00:00:00, Type = type number]"}
+{"q":"List.Sum({1, #duration(1,0,0,0)})","a":"error Expression.Error | [Value = duration 1.00:00:00, Type = type number]"}
+{"q":"List.Sum({#duration(1,0,0,0), 1})","a":"error Expression.Error | [Operator = \"+\", Left = duration 1.00:00:00, Right = 1]"}
+{"q":"List.Sum({#duration(1,0,0,0), \"a\"})","a":"error Expression.Error | [Operator = \"+\", Left = duration 1.00:00:00, Right = \"a\"]"}
+{"q":"List.Sum({\"a\", \"b\"})","a":"error Expression.Error | [Operator = \"-\", Left = \"a\", Right = \"a\"]"}
+{"q":"List.Sum({true, true})","a":"error Expression.Error | [Operator = \"-\", Left = true, Right = true]"}
+{"q":"List.Sum({{1}, {2}})","a":"error Expression.Error | [Operator = \"-\", Left = {1}, Right = {1}]"}
+{"q":"List.Sum({#date(2024,1,1)})","a":"date 2024-01-01"}
+{"q":"List.Sum({#time(1,0,0), #duration(0,1,0,0)})","a":"time 02:00:00"}
+{"q":"List.Sum({null, 1})","a":"1"}
+{"q":"List.Sum({1, 2}, 5)","a":"error Expression.Error | 5"}
+{"q":"List.Percentile({\"a\",\"b\",\"c\"}, 0.5)","a":"error Expression.Error | \"a\""}
+{"q":"List.Percentile({\"a\"}, 0.5)","a":"error Expression.Error | \"a\""}
+{"q":"List.Percentile({\"a\",\"b\",\"c\"}, 0.5, [PercentileMode = PercentileMode.SqlDisc])","a":"error Expression.Error | \"a\""}
+{"q":"List.Percentile({#date(2024,1,1), #date(2024,1,4)}, 0.5)","a":"date 2024-01-02"}
+{"q":"List.Percentile({#datetime(2024,1,1,0,0,0), #datetime(2024,1,4,0,0,0)}, 0.5)","a":"datetime 2024-01-02 12:00:00"}
+{"q":"List.Percentile({#duration(1,0,0,0), #duration(2,0,0,0)}, 0.5)","a":"duration 1.12:00:00"}
+{"q":"List.Percentile({1, \"a\"}, 0.5)","a":"error Expression.Error | \"a\""}
+{"q":"List.Percentile({1, 2, 3, 4}, 0.4, [PercentileMode = PercentileMode.ExcelExc])","a":"2"}
+{"q":"List.Percentile({1, 2, 3, 4}, 0.4, [PercentileMode = PercentileMode.SqlDisc])","a":"2"}
+{"q":"List.Percentile({1, 2, 3, 4}, 0.5, [PercentileMode = PercentileMode.SqlDisc])","a":"2"}
+{"q":"List.Percentile({1, 2, 3, 4}, 0, [PercentileMode = PercentileMode.SqlDisc])","a":"1"}
+{"q":"List.Percentile({1, 2, 3, 4}, 1, [PercentileMode = PercentileMode.ExcelExc])","a":"null"}
+{"q":"List.Percentile({1, 2, 3, 4}, 0.4, [PercentileMode = 0])","a":"error Expression.Error | 0"}
+{"q":"List.Percentile({1, 2, 3, 4}, 0.4, [PercentileMode = 5])","a":"error Expression.Error | 5"}
+{"q":"List.Percentile({1, 2, 3, 4}, 0.4, [Foo = 5])","a":"error Expression.Error | null"}
+{"q":"List.Percentile({1, 2, 3, 4}, 0.4, [])","a":"2.2000000000000002"}
+{"q":"List.Percentile({1, 2, 3, 4}, {})","a":"error Parameter.Error | at "}
+{"q":"List.Percentile({1, 2, 3, 4}, {0.5, \"a\"})","a":"error Expression.Error | [Value = \"a\", Type = type number]"}
+{"q":"List.Percentile({1, 2, 3, 4}, null)","a":"error Expression.Error | [Value = null, Type = type number]"}
+{"q":"List.Percentile({1, 2, 3, 4}, \"a\")","a":"error Expression.Error | [Value = \"a\", Type = type number]"}
+{"q":"List.Percentile({3, 1, 2}, 0.3)","a":"1.6000000000000001"}
+{"q":"List.Median({1, \"a\"})","a":"1"}
+{"q":"List.Median({1, 2, \"a\"})","a":"2"}
+{"q":"List.Median({#datetime(2024,1,1,0,0,0), #datetime(2024,1,4,0,0,0)})","a":"datetime 2024-01-02 12:00:00"}
+{"q":"List.Median({#duration(1,0,0,0), #duration(2,0,0,0)})","a":"duration 1.12:00:00"}
+{"q":"List.Median({1, 2, 3, 4}, Order.Descending)","a":"2.5"}
+{"q":"List.Median({1, 2, 3, 4}, each -_)","a":"2.5"}
+{"q":"List.Mode({1, 1, 2, 2}, each 0)","a":"1"}
+{"q":"List.Modes({\"a\", \"A\", \"b\"}, Comparer.OrdinalIgnoreCase)","a":"{\"a\"}"}
+{"q":"List.Mode({\"a\", \"A\", \"b\"}, Comparer.OrdinalIgnoreCase)","a":"\"a\""}
+{"q":"List.First(List.Combine({{1}, error \"x\"}))","a":"1"}
+{"q":"List.Combine({{1}, error \"x\"})","a":"error Expression.Error | x | null"}
+{"q":"List.Combine({{1}, 2})","a":"error Expression.Error | [Value = 2, Type = type list]"}
+{"q":"List.Combine(1)","a":"error Expression.Error | [Value = 1, Type = type list]"}
+{"q":"Value.Type(List.Combine({Value.ReplaceType({1}, type {number}), Value.ReplaceType({\"a\"}, type {text})}))","a":"type list"}
+{"q":"Value.Type(List.Combine({Value.ReplaceType({1}, type {number}), {1}}))","a":"type list"}
+{"q":"Value.Type(List.Combine({{1}, {2}}))","a":"type list"}
+{"q":"Value.Type(List.Combine({Value.ReplaceType({1}, type {number}), Value.ReplaceType({null}, type {nullable number})}))","a":"type {nullable number}"}
+{"q":"Value.Type(List.Union({Value.ReplaceType({1}, type {number}), Value.ReplaceType({1}, type {number})}))","a":"type list"}
+{"q":"Value.Type(List.Intersect({Value.ReplaceType({1}, type {number}), Value.ReplaceType({1}, type {number})}))","a":"type list"}
+{"q":"Value.Type(List.Difference(Value.ReplaceType({1}, type {number}), {}))","a":"type list"}
+{"q":"Value.Type(List.InsertRange(Value.ReplaceType({1}, type {number}), 0, {2}))","a":"type list"}
+{"q":"Value.Type(List.RemoveRange(Value.ReplaceType({1}, type {number}), 0))","a":"type list"}
+{"q":"Value.Type(List.ReplaceRange(Value.ReplaceType({1}, type {number}), 0, 1, {2}))","a":"type list"}
+{"q":"Value.Type(List.RemoveItems(Value.ReplaceType({1}, type {number}), {2}))","a":"type list"}
+{"q":"Value.Type(List.RemoveMatchingItems(Value.ReplaceType({1}, type {number}), {2}))","a":"type list"}
+{"q":"Value.Type(List.ReplaceMatchingItems(Value.ReplaceType({1}, type {number}), {{1, 2}}))","a":"type list"}
+{"q":"Value.Type(List.ReplaceValue(Value.ReplaceType({1}, type {number}), 1, 2, Replacer.ReplaceValue))","a":"type list"}
+{"q":"Value.Type(List.Repeat(Value.ReplaceType({1}, type {number}), 2))","a":"type list"}
+{"q":"Value.Type(List.Range(Value.ReplaceType({1}, type {number}), 0))","a":"type {number}"}
+{"q":"Value.Type(List.Alternate(Value.ReplaceType({1}, type {number}), 1))","a":"type {number}"}
+{"q":"Value.Type(List.LastN(Value.ReplaceType({1}, type {number}), 1))","a":"type list"}
+{"q":"Value.Type(List.RemoveLastN(Value.ReplaceType({1}, type {number}), 1))","a":"type list"}
+{"q":"Value.Type(List.MaxN(Value.ReplaceType({1}, type {number}), 1))","a":"type list"}
+{"q":"Value.Type(List.FindText(Value.ReplaceType({\"a\"}, type {text}), \"a\"))","a":"type list"}
+{"q":"Value.Type(List.Split(Value.ReplaceType({1}, type {number}), 1))","a":"type list"}
+{"q":"Value.Type(List.Split(Value.ReplaceType({1}, type {number}), 1){0})","a":"type {number}"}
+{"q":"Value.Type(List.Zip({Value.ReplaceType({1}, type {number})}))","a":"type list"}
+{"q":"Value.Type(List.Numbers(1, 2))","a":"type list"}
+{"q":"Value.Type(List.Dates(#date(2024,1,1), 2, #duration(1,0,0,0)))","a":"type list"}
+{"q":"Value.Type(List.Random(2))","a":"type list"}
+{"q":"Value.Type(List.Transform({1}, (x) as number => x))","a":"type list"}
+{"q":"Value.Type(List.Generate(() => 1, each _ < 3, each _ + 1))","a":"type list"}
+{"q":"Value.Type(List.TransformMany({1}, each {_}, (x, y) as number => x))","a":"type list"}
+{"q":"Value.Type(List.FirstN(Value.ReplaceType({1}, type {number}), each true))","a":"type {number}"}
+{"q":"Value.Type(List.Skip(Value.ReplaceType({1}, type {number}), each false))","a":"type {number}"}
+{"q":"List.ReplaceValue({\"abc\", null, 1, {\"b\"}}, \"b\", \"X\", Replacer.ReplaceText)","a":"{\"aXc\", null, 1, {\"b\"}}"}
+{"q":"List.ReplaceValue({1, 2}, 1, null, Replacer.ReplaceValue)","a":"{null, 2}"}
+{"q":"List.ReplaceValue({1, 2}, 1, 5, (v, o, n) => v + o + n)","a":"{7, 8}"}
+{"q":"List.ReplaceValue({1, 2}, 1, 5, (v, o, n) => error \"x\")","a":"{1, 2}"}
+{"q":"List.ConformToPageReader({})","a":"table [Result = any] {}"}
+{"q":"List.ConformToPageReader({1, \"a\"}, [])","a":"table [Result = any] {{table [Value = number] {{1}}}, {table [Value = text] {{\"a\"}}}}"}
+{"q":"List.ConformToPageReader({[a = 1], [a = 2]})","a":"table [Result = any] {{table [Name = text, Value = any] {{\"a\", 1}}}, {table [Name = text, Value = any] {{\"a\", 2}}}}"}
+{"q":"List.Sort({\"10\", \"9\"}, Number.From)","a":"error DataFormat.Error | \"9\""}
+{"q":"List.Sort({\"b\", \"a\"}, Text.Upper)","a":"error DataFormat.Error | \"a\""}
+{"q":"List.Distinct({\"a\", \"A\"}, Text.Lower)","a":"error Expression.Error | function (text as nullable text, optional culture as nullable text) as nullable text"}
+{"q":"List.Contains({\"a\"}, \"A\", Text.Lower)","a":"error DataFormat.Error | \"A\""}
+{"q":"List.Distinct({1, 2, 3}, (a, optional b) => true)","a":"error Expression.Error | function (a as any, optional b as any) as any"}
+{"q":"List.Distinct({1, 2, 3}, (a, b) => 0)","a":"error Expression.Error | function (a as any, b as any) as any"}
+{"q":"List.Sort({3, 1, 2}, {})","a":"{3, 1, 2}"}
+{"q":"List.Sort(List.Transform({0..19}, each Number.Mod(_ * 7, 3)), {})","a":"{0, 2, 1, 0, 2, 1, 0, 2, 1, 0, 2, 1, 0, 2, 1, 0, 2, 1, 0, 1}"}
+{"q":"List.Sort(List.Transform({0..19}, each {Number.Mod(_ * 7, 3), _}), {(x) => x{0}, 1, (x) => x{1}, 1})","a":"error Expression.Error | [Pattern = null, Arguments = {0, 0}]"}
+{"q":"List.Sort(List.Transform({0..19}, each {Number.Mod(_ * 7, 3), _}), {{(x) => x{0}, 1}, {(x) => x{1}, 0}})","a":"{{2, 2}, {2, 5}, {2, 8}, {2, 11}, {2, 14}, {2, 17}, {1, 1}, {1, 4}, {1, 7}, {1, 10}, {1, 13}, {1, 16}, {1, 19}, {0, 0}, {0, 3}, {0, 6}, {0, 9}, {0, 12}, {0, 15}, {0, 18}}"}
+{"q":"List.Sort({3, 1, 2}, {each _, null})","a":"error Expression.Error | [Value = null, Type = type function]"}
+{"q":"List.Sort({3, 1, 2}, false)","a":"{3, 2, 1}"}
+{"q":"List.Sort({3, 1, 2}, true)","a":"{3, 2, 1}"}
+{"q":"List.MaxN(List.Transform({0..29}, each {Number.Mod(_ * 7, 3), _}), 5, (x) => x{0})","a":"{{2, 5}, {2, 2}, {2, 29}, {2, 11}, {2, 8}}"}
+{"q":"List.MinN(List.Transform({0..29}, each {Number.Mod(_ * 7, 3), _}), 5, (x) => x{0})","a":"{{0, 9}, {0, 0}, {0, 6}, {0, 3}, {0, 27}}"}
+{"q":"List.MaxN(List.Transform({0..99}, each {Number.Mod(_ * 37, 7), _}), 12, (x) => x{0})","a":"{{6, 59}, {6, 24}, {6, 94}, {6, 66}, {6, 17}, {6, 45}, {6, 10}, {6, 73}, {6, 87}, {6, 80}, {6, 52}, {6, 38}}"}
+{"q":"List.MinN(List.Transform({0..99}, each {Number.Mod(_ * 37, 7), _}), 12, (x) => x{0})","a":"{{0, 77}, {0, 35}, {0, 14}, {0, 21}, {0, 0}, {0, 49}, {0, 42}, {0, 70}, {0, 63}, {0, 98}, {0, 91}, {0, 84}}"}
+{"q":"List.MaxN(List.Transform({0..99}, each Number.Mod(_ * 37, 101)), 12)","a":"{100, 99, 98, 97, 96, 95, 94, 93, 92, 91, 90, 89}"}
+{"q":"List.MaxN({5, 3, 9, 1, 7}, each _ > 3)","a":"{9, 7, 5}"}
+{"q":"List.MinN({5, 3, 9, 1, 7}, each _ < 6)","a":"{1, 3, 5}"}
+{"q":"List.MaxN({5, 3, 9, 1, 7}, each _ > 100)","a":"{}"}
+{"q":"List.MaxN({5, 3, 9, 1, 7}, 0)","a":"{}"}
+{"q":"List.MaxN({5, 3, 9, 1, 7}, 10)","a":"{9, 7, 5, 3, 1}"}
+{"q":"List.MaxN({5, null, 9}, 3)","a":"{9, 5}"}
+{"q":"List.MinN({5, null, 9}, 2, null, true)","a":"{null, 5}"}
+{"q":"List.MinN({5, null, 9}, 2, null, false)","a":"{5, 9}"}
+{"q":"List.ConformToPageReader({null, {1}, #table({\"a\"}, {{1}})})","a":"table [Result = any] {{table [Value = null] {{null}}}, {table [Value = any] {{1}}}, {table [a = any] {{1}}}}"}
+{"q":"List.Median({#time(1,0,0), #time(3,0,0)})","a":"time 02:00:00"}
+{"q":"List.Median({#duration(1,0,0,0), #duration(3,0,0,0)})","a":"duration 2.00:00:00"}
+{"q":"List.Median({#datetime(2024,1,1,0,0,0), #datetime(2024,1,2,0,0,0)})","a":"datetime 2024-01-01 12:00:00"}
+{"q":"List.Sort(six, {(x) => x{0}, 1, (x, y) => Value.Compare(x, y)})","a":"{{2, 2}, {2, 5}, {1, 1}, {1, 4}, {0, 0}, {0, 3}}"}
+{"q":"List.Sort(six, {(x) => x{0}, 1, (x, y) => Value.Compare(y, x)})","a":"{{0, 0}, {0, 3}, {1, 1}, {1, 4}, {2, 2}, {2, 5}}"}
+{"q":"List.Sort(six, {(x) => x{0}, 1, (x, y) => Value.Compare(y, x), 1})","a":"{{0, 0}, {0, 3}, {1, 1}, {1, 4}, {2, 2}, {2, 5}}"}
+{"q":"List.Sort(six, {(x) => x{0}, (x, y) => Value.Compare(y, x)})","a":"{{2, 2}, {2, 5}, {1, 1}, {1, 4}, {0, 0}, {0, 3}}"}
+{"q":"List.Sort(six, {(x) => x{0}, (x, y) => Value.Compare(y{1}, x{1})})","a":"error Expression.Error | [Value = 0, Type = type list]"}
+{"q":"List.Sort(six, {(x) => x{0}, (x) => x{1}})","a":"{{0, 0}, {0, 3}, {1, 1}, {1, 4}, {2, 2}, {2, 5}}"}
+{"q":"List.Sort(six, {(x) => x{0}, 1, (x) => x{1}})","a":"error Expression.Error | [Pattern = null, Arguments = {1, 0}]"}
+{"q":"List.Sort(six, {(x) => x{0}, 0, (x) => x{1}})","a":"error Expression.Error | [Pattern = null, Arguments = {1, 0}]"}
+{"q":"List.Sort(six, {(x) => x{0}, 1, {(x) => x{1}, 1}})","a":"error Expression.Error | [Value = {function (x as any) as any, 1}, Type = type function]"}
+{"q":"List.Sort(six, {(x) => x{0}, {(x) => x{1}, 1}})","a":"{{0, 3}, {0, 0}, {1, 4}, {1, 1}, {2, 5}, {2, 2}}"}
+{"q":"List.Sort(six, {{(x) => x{0}, 1}, (x) => x{1}})","a":"{{2, 2}, {2, 5}, {1, 1}, {1, 4}, {0, 0}, {0, 3}}"}
+{"q":"List.Sort(six, {{(x) => x{0}, 1}, (x) => x{1}, 1})","a":"error Expression.Error | [Value = 1, Type = type function]"}
+{"q":"List.Sort(six, {{(x) => x{0}, 1, (x, y) => Value.Compare(y, x)}})","a":"{{0, 0}, {0, 3}, {1, 1}, {1, 4}, {2, 2}, {2, 5}}"}
+{"q":"List.Sort(six, {{(x) => x{0}, 1, (x, y) => Value.Compare(y, x), 1}})","a":"{{0, 0}, {0, 3}, {1, 1}, {1, 4}, {2, 2}, {2, 5}}"}
+{"q":"List.Sort(six, {{(x) => x{0}, (x) => x{1}}})","a":"error Expression.Error | [Pattern = null, Arguments = {1, 0}]"}
+{"q":"List.Sort(six, {{(x) => x{0}, null}})","a":"error Expression.Error | [Value = null, Type = type function]"}
+{"q":"List.Sort(six, {{(x) => x{0}, 1}, null})","a":"error Expression.Error | [Value = null, Type = type function]"}
+{"q":"List.Sort(six, {(x, y) => Value.Compare(y{0}, x{0}), 1})","a":"error Expression.Error | [Pattern = null, Arguments = {{1, 1}}]"}
+{"q":"List.Sort(six, {(x, y) => Value.Compare(y{0}, x{0}), (x) => x{1}})","a":"error Expression.Error | [Pattern = null, Arguments = {{1, 1}}]"}
+{"q":"List.Sort(six, {(x, y) => Value.Compare(y{0}, x{0}), 0, (x) => x{1}})","a":"error Expression.Error | [Pattern = null, Arguments = {{1, 1}}]"}
+{"q":"List.Sort(six, {null})","a":"error Expression.Error | [Value = null, Type = type function]"}
+{"q":"List.Sort(six, {{}})","a":"error Expression.Error | at "}
+{"q":"List.Sort(six, {{}, {(x) => x{0}, 1}})","a":"error Expression.Error | at "}
+{"q":"List.Max(six, null, {(x) => x{0}, 1})","a":"{0, 0}"}
+{"q":"List.Max(six, null, {(x) => x{0}, (x) => x{1}})","a":"{2, 5}"}
+{"q":"List.Distinct({1}, (a, b) => 0)","a":"error Expression.Error | function (a as any, b as any) as any"}
+{"q":"List.Distinct({}, (a, b) => 0)","a":"error Expression.Error | function (a as any, b as any) as any"}
+{"q":"List.IsDistinct({1, 2}, (a, b) => a = b)","a":"error Expression.Error | function (a as any, b as any) as any"}
+{"q":"List.Union({{1, 2}, {2, 3}}, (a, b) => a = b)","a":"error Expression.Error | function (a as any, b as any) as any"}
+{"q":"List.Intersect({{1, 2}, {2, 3}}, (a, b) => a = b)","a":"error Expression.Error | function (a as any, b as any) as any"}
+{"q":"List.Difference({1, 2}, {2, 3}, (a, b) => a = b)","a":"error Expression.Error | function (a as any, b as any) as any"}
+{"q":"List.Mode({1, 2, 2}, (a, b) => a = b)","a":"error Expression.Error | function (a as any, b as any) as any"}
+{"q":"List.Modes({1, 2, 2}, (a, b) => a = b)","a":"error Expression.Error | function (a as any, b as any) as any"}
+{"q":"List.ContainsAny({1, 2}, {12}, (a, b) => a = b - 10)","a":"true"}
+{"q":"List.ContainsAll({1, 2}, {12}, (a, b) => a = b - 10)","a":"true"}
+{"q":"List.PositionOf({1, 2}, 12, Occurrence.First, (a, b) => a = b - 10)","a":"1"}
+{"q":"List.PositionOf({1, 2, 2}, 12, Occurrence.All, (a, b) => a = b - 10)","a":"{1, 2}"}
+{"q":"List.PositionOfAny({1, 2}, {12}, Occurrence.First, (a, b) => a = b - 10)","a":"1"}
+{"q":"List.RemoveMatchingItems({1, 2, 3}, {12}, (a, b) => a = b - 10)","a":"error Expression.Error | function (a as any, b as any) as any"}
+{"q":"List.ReplaceMatchingItems({1, 2, 3}, {{12, \"x\"}}, (a, b) => a = b - 10)","a":"error Expression.Error | function (a as any, b as any) as any"}
+{"q":"List.Distinct({\"a\", \"A\"}, {each _, (a, b) => 0})","a":"error Expression.Error | function (a as any, b as any) as any"}
+{"q":"List.Distinct({\"a\", \"A\"}, {each _, Comparer.OrdinalIgnoreCase})","a":"{\"a\"}"}
+{"q":"List.Distinct({\"a\", \"A\"}, {Comparer.OrdinalIgnoreCase, each _})","a":"error Expression.Error | function (_ as any) as any"}
+{"q":"List.Contains({\"a\"}, \"A\", {Text.Lower, Comparer.Ordinal})","a":"true"}
+{"q":"List.Contains({\"a\"}, \"A\", {each Text.Lower(_), Comparer.Ordinal})","a":"true"}
+{"q":"List.Contains({\"a\"}, \"b\", {each _, (a, b) => 0})","a":"error Expression.Error | [Value = 0, Type = type logical]"}
+{"q":"List.Distinct({\"a\", \"A\"}, () => 1)","a":"error Expression.Error | function () as any"}
+{"q":"List.Contains({\"a\"}, \"A\", () => 1)","a":"error Expression.Error | [Pattern = null, Arguments = {\"a\", \"A\"}]"}
+{"q":"List.Distinct({\"a\", \"A\"}, (a, b, c) => 1)","a":"error Expression.Error | function (a as any, b as any, c as any) as any"}
+{"q":"List.Contains({\"a\"}, \"A\", (a, b, c) => 1)","a":"error Expression.Error | [Pattern = null, Arguments = {\"a\", \"A\"}]"}
+{"q":"List.Distinct({1, 2}, Value.Compare)","a":"error Expression.Error | function (value1 as any, value2 as any, optional precision as nullable number) as number"}
+{"q":"List.Contains({1, 2}, 2, Value.Compare)","a":"error Expression.Error | [Value = -1, Type = type logical]"}
+{"q":"List.Distinct({1, 2}, Value.Equals)","a":"error Expression.Error | function (value1 as any, value2 as any, optional precision as nullable number) as logical"}
+{"q":"List.Contains({1, 2}, 2, Value.Equals)","a":"true"}
+{"q":"List.Contains({1, 2}, 2, (a, b) => null)","a":"error Expression.Error | [Value = null, Type = type logical]"}
+{"q":"List.Contains({1, 2}, 2, (a, b) => \"x\")","a":"error Expression.Error | [Value = \"x\", Type = type logical]"}
+{"q":"List.Contains({1, 2}, 2, (a, b) => 5)","a":"error Expression.Error | [Value = 5, Type = type logical]"}
+{"q":"List.Contains({1, 2}, 2, (a, b) => true)","a":"true"}
+{"q":"List.Union({{#nan}, {#nan}})","a":"{}"}
+{"q":"List.Intersect({{#nan}, {#nan}})","a":"{}"}
+{"q":"List.Difference({#nan}, {#nan})","a":"{#nan}"}
+{"q":"List.Contains({#nan}, #nan)","a":"false"}
+{"q":"List.Modes({#nan, #nan, 1})","a":"{#nan}"}
+{"q":"List.ConformToPageReader({{1, \"a\"}, {}, {{1}}})","a":"table [Result = any] {{table [Value = any] {{1}, {\"a\"}}}, {table [Value = any] {}}, {table [Value = any] {{{1}}}}}"}
+{"q":"List.ConformToPageReader({#table(type table [a = number], {{1}}), #table({\"a\", \"b\"}, {})})","a":"table [Result = any] {{table [a = number] {{1}}}, {table [a = any, b = any] {}}}"}
+{"q":"List.ConformToPageReader({#date(2024, 1, 1), true, type number, each _, #binary({1})})","a":"table [Result = any] {{table [Value = date] {{date 2024-01-01}}}, {table [Value = logical] {{true}}}, {table [Value = type] {{type number}}}, {table [Value = type] {{type number}}}, {table [Value = binary] {{binary 01}}}}"}
+{"q":"List.ConformToPageReader({1, 2}, [Implementation = \"x\"])","a":"error Expression.Error | null"}
+{"q":"List.ConformToPageReader({[a = {1}, b = [c = 1]]})","a":"table [Result = any] {{table [Name = text, Value = any] {{\"a\", {1}}, {\"b\", [c = 1]}}}}"}
+{"q":"List.ConformToPageReader({error \"x\"})","a":"error Expression.Error | x | null"}
+{"q":"List.ConformToPageReader({Value.ReplaceType({1}, type {number})})","a":"table [Result = any] {{table [Value = any] {{1}}}}"}
+{"q":"List.Sort(six, {{1, (x, y) => Value.Compare(y{1}, x{1})}})","a":"error Expression.Error | [Value = 1, Type = type function]"}
+{"q":"List.Sort(six, {{1, (x) => x{1}}})","a":"error Expression.Error | [Value = 1, Type = type function]"}
+{"q":"List.Sort(six, {{0, (x) => x{1}}})","a":"error Expression.Error | [Value = 0, Type = type function]"}
+{"q":"List.Sort(six, {{(x, y) => Value.Compare(y{0}, x{0})}})","a":"{{2, 2}, {2, 5}, {1, 1}, {1, 4}, {0, 0}, {0, 3}}"}
+{"q":"List.Sort(six, {(x, y) => Value.Compare(y{0}, x{0})})","a":"error Expression.Error | [Pattern = null, Arguments = {{1, 1}}]"}
+{"q":"List.Sort(six, {{(x) => x{0}, 1, (x, y) => Value.Compare(y, x), 0}})","a":"{{0, 0}, {0, 3}, {1, 1}, {1, 4}, {2, 2}, {2, 5}}"}
+{"q":"List.Sort(six, {(x) => x{0}, (x) => -x{1}})","a":"{{0, 3}, {0, 0}, {1, 4}, {1, 1}, {2, 5}, {2, 2}}"}
+{"q":"List.Sort(six, {(x) => x{0}, \"a\"})","a":"error Expression.Error | [Value = \"a\", Type = type function]"}
+{"q":"List.Sort(six, {(x) => x{0}, false})","a":"error Expression.Error | [Value = false, Type = type function]"}
+{"q":"List.Sort({1}, each error \"x\")","a":"{1}"}
+{"q":"List.Sort({1, 2}, each if _ = 1 then error \"a\" else error \"b\")","a":"error Expression.Error | a | null"}
+{"q":"List.Sort({1, 2, 3}, each if _ = 1 then error \"a\" else if _ = 2 then error \"b\" else error \"c\")","a":"error Expression.Error | a | null"}
+{"q":"List.Sort({1, 2, 3, 4}, each if _ = 1 then error \"a\" else if _ = 2 then error \"b\" else error \"c\")","a":"error Expression.Error | b | null"}
+{"q":"List.Sort({1, 2}, {each _, each error \"x\"})","a":"{1, 2}"}
+{"q":"List.Sort({1, 1}, {each _, each error \"x\"})","a":"error Expression.Error | x | null"}
+{"q":"List.ConformToPageReader({1, each _ + 1, each _ * 10})","a":"error Expression.Error | [Operator = \"+\", Left = table [Value = number] {{1}}, Right = 1]"}
+{"q":"List.ConformToPageReader({1, (x) => x, 5})","a":"table [Result = any] {{table [Value = number] {{1}}}, {table [Value = number] {{1}}}, {table [Value = number] {{5}}}}"}
+{"q":"List.Modes({{#nan}, {#nan}, 1})","a":"failed: 0x800A03EC"}
+{"q":"List.Mode({#nan, #nan, 1})","a":"#nan"}
+{"q":"List.Union({{#nan, 1}, {1, 1}})","a":"{1, 1}"}
+{"q":"List.Distinct({{#nan}, {#nan}})","a":"{{#nan}, {#nan}}"}
+{"q":"List.Sort({2, 3, 1}, {{\"a\"}})","a":"{3, 2, 1}"}
+{"q":"List.Sort({2, 3, 1}, {{true}})","a":"{3, 2, 1}"}
+{"q":"List.Sort({2, 3, 1}, {{null}})","a":"{1, 2, 3}"}
+{"q":"List.Sort({2, 3, 1}, {{0}})","a":"{1, 2, 3}"}
+{"q":"List.Sort({2, 3, 1}, {{{1}}})","a":"{3, 2, 1}"}
+{"q":"List.Sort(six, {{(x) => x{0}, \"a\"}})","a":"error Expression.Error | [Value = \"a\", Type = type function]"}
+{"q":"List.Sort(six, {{(x) => x{0}, true}})","a":"error Expression.Error | [Value = true, Type = type function]"}
+{"q":"List.Sort(six, {{(x) => x{0}, {1}}})","a":"error Expression.Error | [Value = {1}, Type = type function]"}
+{"q":"List.Sort(six, {{{(x) => x{0}, 1}}})","a":"error Expression.Error | [Operator = \"<\", Left = {1, 1}, Right = {0, 0}]"}
+{"q":"List.Sort(six, {{(x) => x{0}, 0.5}})","a":"{{2, 2}, {2, 5}, {1, 1}, {1, 4}, {0, 0}, {0, 3}}"}
+{"q":"List.Sort(six, {(x) => x{0}, 0.5})","a":"{{2, 2}, {2, 5}, {1, 1}, {1, 4}, {0, 0}, {0, 3}}"}
+{"q":"List.ConformToPageReader({(x) => x})","a":"table [Result = any] {{table [Value = null] {{null}}}}"}
+{"q":"List.ConformToPageReader({() => 1})","a":"table [Result = any] {{table [Value = number] {{1}}}}"}
+{"q":"List.ConformToPageReader({1, () => 2})","a":"table [Result = any] {{table [Value = number] {{1}}}, {table [Value = number] {{2}}}}"}
+{"q":"List.ConformToPageReader({1, (x) => 2, (x) => x})","a":"table [Result = any] {{table [Value = number] {{1}}}, {table [Value = number] {{2}}}, {table [Value = number] {{2}}}}"}
+{"q":"List.ConformToPageReader({1, (x) => null, (x) => x})","a":"table [Result = any] {{table [Value = number] {{1}}}, {table [Value = null] {{null}}}, {table [Value = null] {{null}}}}"}
+{"q":"List.ConformToPageReader({(x) => (y) => 1})","a":"table [Result = any] {{table [Value = function (y as any) as any] {{function (y as any) as any}}}}"}
+{"q":"List.ConformToPageReader({1, (x) => [a = 1], (x) => x{0}})","a":"table [Result = any] {{table [Value = number] {{1}}}, {table [Name = text, Value = any] {{\"a\", 1}}}, {table [Name = text, Value = any] {{\"Name\", \"a\"}, {\"Value\", 1}}}}"}
+{"q":"List.ConformToPageReader({{1, 2}, (x) => Table.RowCount(x)})","a":"table [Result = any] {{table [Value = any] {{1}, {2}}}, {table [Value = number] {{2}}}}"}
+{"q":"List.ConformToPageReader({null, true, \"a\"})","a":"table [Result = any] {{table [Value = null] {{null}}}, {table [Value = logical] {{true}}}, {table [Value = text] {{\"a\"}}}}"}

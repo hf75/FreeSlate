@@ -92,6 +92,9 @@ static partial class Functions
                 continue;
             }
             var value = calc.Read(sheet, row, range.Column + column);
+            // By the rules of Lotus 1-2-3 a text is a zero to all that count or calculate.
+            if (e.Lotus && how is not (Gather.CountAll or Gather.Get))
+                value = Evaluator.Counted(value);
             switch (how)
             {
                 case Gather.Count:
@@ -189,7 +192,7 @@ static partial class Functions
     {
         Kind.Text => value.Text,
         Kind.Empty => "",
-        Kind.Number or Kind.Logical => e.ToText(value, out var text, out _) ? text : null,
+        Kind.Number or Kind.Logical => Operators.ToText(value, e.Culture, out var text, out _) ? text : null,
         _ => null,
     };
 
@@ -199,11 +202,12 @@ static partial class Functions
     /// nor "Äb"; "" takes every text, the empty one too, but no empty cell; wildcards work, and "a~" asks for "a*" itself);
     /// everything else asks what it asks of COUNTIF ("1" takes the number 1 and the text " 1", not 15; "WAHR" takes TRUE).
     /// </summary>
-    static Criterion Ask(in Value value, Calculator calc)
+    static Criterion Ask(in Value value, Evaluator e)
     {
-        if (value.IsText && Begins(value.Text, calc))
-            return Criterion.Of(Value.Of("=" + value.Text + "*"), calc);
-        return Criterion.Of(value, calc);
+        // By the rules of Lotus 1-2-3 a text asks for the texts that are the same as a whole; "" still takes every text.
+        if (value.IsText && (e.Lotus ? value.Text.Length == 0 : Begins(value.Text, e.Calc)))
+            return Criterion.Of(Value.Of("=" + value.Text + "*"), e.Calc);
+        return Criterion.Of(value, e.Calc, e.Lotus);
     }
 
     /// <summary>Whether COUNTIF would read a text as a text to compare with: no sign in front, no number, no logical value, no error by its name.</summary>
@@ -214,7 +218,7 @@ static partial class Functions
         if (calc.TryNumber(text, out _))
             return false;
         var culture = calc.Culture;
-        if (string.Equals(text, culture.TrueText, StringComparison.OrdinalIgnoreCase) || string.Equals(text, culture.FalseText, StringComparison.OrdinalIgnoreCase))
+        if (culture.IsTrue(text) || culture.IsFalse(text))
             return false;
         if (text.Length > 0 && text[0] == '#')
         {
@@ -240,7 +244,7 @@ static partial class Functions
         return value.Kind switch
         {
             Kind.Number or Kind.Logical => !Arithmetic.IsNothing(value.Number),
-            Kind.Text => string.Equals(value.Text, e.Culture.TrueText, StringComparison.OrdinalIgnoreCase),
+            Kind.Text => e.Culture.IsTrue(value.Text),
             _ => false,
         };
     }
@@ -309,7 +313,8 @@ static partial class Functions
     /// asks nothing, and a row that asks nothing takes every record, so do the empty rows of a range that goes beyond the
     /// sheet's last row (measured with N:N). Under a name that is no field's, an empty name too (even where the database
     /// has an empty name), a value holds for every record or for none (see <see cref="Truth"/>), and a formula is
-    /// calculated for each record (see <see cref="Computed"/>).
+    /// calculated for each record (see <see cref="Computed"/>). By the rules of Lotus 1-2-3 it is the other way round
+    /// (measured): a formula is calculated for each record under a field's name, and what stands under another name asks nothing.
     /// </summary>
     sealed class Conditions
     {
@@ -345,11 +350,13 @@ static partial class Functions
                 for (var c = 0; c < range.Columns && !never; c++)
                 {
                     var column = range.Column + c;
-                    if (fields[c] >= 0)
+                    if (e.Lotus && fields[c] < 0)
+                        continue;
+                    if (fields[c] >= 0 && !(e.Lotus && Formula(sheet, r, column) != null))
                     {
                         var value = calc.Read(sheet, r, column);
                         if (!value.IsEmpty)
-                            row.Add(new Condition(fields[c], Ask(value, calc), null));
+                            row.Add(new Condition(fields[c], Ask(value, e), null));
                         continue;
                     }
                     if (Formula(sheet, r, column) is { } parts)
@@ -462,9 +469,14 @@ static partial class Functions
                     if (Moves(reference))
                         moving.Add(reference);
                     break;
-                case BinaryNode binary:
-                    Collect(binary.Left);
-                    Collect(binary.Right);
+                case BinaryNode:
+                    // Down the left side without calling itself: a sum of a thousand terms is a thousand operators deep.
+                    var rights = new Stack<Node>();
+                    for (; node is BinaryNode binary; node = binary.Left)
+                        rights.Push(binary.Right);
+                    Collect(node);
+                    while (rights.TryPop(out var right))
+                        Collect(right);
                     break;
                 case UnaryNode unary:
                     Collect(unary.Operand);
@@ -538,12 +550,19 @@ static partial class Functions
                         (at.Row1, at.Column1, at.Row2, at.Column2) = (cells.Row, cells.Column, cells.LastRow, cells.LastColumn);
                         return at;
                     }
-                case BinaryNode binary:
+                case BinaryNode:
                     {
-                        var left = Copy(binary.Left, outside, moved, ref index);
-                        var right = Copy(binary.Right, outside, moved, ref index);
-                        return ReferenceEquals(left, binary.Left) && ReferenceEquals(right, binary.Right)
-                            ? binary : new BinaryNode(binary.Op, left, right, binary.OpSpace) { Space = binary.Space };
+                        var links = new Stack<BinaryNode>();
+                        for (; node is BinaryNode link; node = link.Left)
+                            links.Push(link);
+                        var left = Copy(node, outside, moved, ref index);
+                        while (links.TryPop(out var binary))
+                        {
+                            var right = Copy(binary.Right, outside, moved, ref index);
+                            left = ReferenceEquals(left, binary.Left) && ReferenceEquals(right, binary.Right)
+                                ? binary : new BinaryNode(binary.Op, left, right, binary.OpSpace) { Space = binary.Space };
+                        }
+                        return left;
                     }
                 case UnaryNode unary:
                     {

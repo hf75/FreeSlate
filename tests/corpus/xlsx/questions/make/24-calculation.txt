@@ -1,0 +1,220 @@
+# How a workbook is calculated: with the numbers its cells show, by hand, but for data tables; and what it says of itself.
+== displayed: what is there is rounded
+base Values
+put A1 1.23456
+format A1 number=0.00
+put A2 =A1*3
+format A2 number=0.0
+put A3 =A2+1
+put A4 0.333333333333333333
+put A5 =1/3
+put A6 1234567.891
+format A6 number="0.00,"
+put A7 0.12345
+format A7 number="0.0%"
+put A8 12345.678
+format A8 number=0.0E+00
+put A9 0.3
+format A9 number="# ?/?"
+put A10 -2.345
+format A10 number="0;0.00"
+put A11 45000.123456789
+format A11 number=yyyy-mm-dd
+put A12 =SUM(A1:A11)
+book displayed=1
+== displayed: typed, formatted and calculated afterwards
+base Values
+book displayed=1
+format A1:A4 number=0.0
+put A1 2.25
+put A2 2.35
+put A3 =A1+0.04
+put A4 =A3+A2
+put B1 2.25
+format B1 number=0.0
+put B2 =1/3
+format B2 number=0.0
+format B2 number=0.000
+put B3 0.126
+copy-to A1 C1
+format C1 number=0
+put C2 1.55
+copy-to C1 C2
+== displayed: switched off again
+base Values
+put A1 1.26
+format A1 number=0.0
+put A2 =A1/3
+format A2 number=0.0
+book displayed=1
+book displayed=0
+put A3 =A2*2
+calculate
+== displayed: a style of many cells
+base Values
+book displayed=1
+put A1 1.2345
+put A2 =A1*2
+change-style Normal number=0.00
+put A3 =A1*3
+== displayed: spilled and entered as arrays
+base Values
+put A1 1.26
+put A2 2.37
+format A1:C4 number=0.0
+put C1 =A1*1.1
+book displayed=1
+put C2 =A2*1.1
+== by hand: a change waits
+base Values Other
+book mode=manual before-saving=0
+put A1 1
+put B1 =A1+1
+put C1 =B1*10
+put A1 5
+== by hand: a sheet is calculated
+base Values Other
+book mode=manual before-saving=0
+put A1 1
+put B1 =A1+1
+sheet Other
+put A1 =Values!B1*2
+put A2 =A1+1
+sheet Values
+put A1 5
+sheet Other
+calculate sheet
+== by hand: the first sheet and then the other
+base Values Other
+book mode=manual before-saving=0
+put A1 1
+put B1 =A1+1
+sheet Other
+put A1 =Values!B1*2
+put A2 =A1+1
+sheet Values
+put A1 5
+calculate sheet
+sheet Other
+calculate sheet
+== by hand: a range is calculated
+base Values
+book mode=manual before-saving=0
+put A1 1
+put C1 =B1+1
+put B1 =A1+1
+put D1 =C1+1
+put E1 =D1+1
+put A1 5
+calculate C1:E1
+== by hand: ranges one after the other
+base Values
+book mode=manual before-saving=0
+put A1 1
+put C1 =B1+1
+put B1 =A1+1
+put D1 =C1+1
+put A1 5
+calculate B1
+calculate D1
+== by hand: everything calculated
+base Values
+book mode=manual before-saving=0
+put A1 1
+put B1 =A1+1
+put A1 5
+calculate
+== by hand: before it is saved
+base Values
+book mode=manual
+put A1 1
+put B1 =A1+1
+put A1 5
+calculate
+== by hand and then by itself
+base Values
+book mode=manual before-saving=0
+put A1 1
+put B1 =A1+1
+put A1 5
+book mode=automatic
+== but for data tables
+base Values
+put A1 1
+put D2 1
+put D3 2
+put E1 =A1*10
+what-if D1:E3 column=A1
+book mode=tables
+put A1 2
+put D3 3
+put F1 =E3+1
+== but for data tables: with formulas that read them
+base Values
+put A1 1
+put D2 1
+put D3 2
+put E1 =A1*10
+what-if D1:E3 column=A1
+put F1 =E3+1
+put G1 =F1*2
+put H1 =E2+A1
+book mode=tables
+put D3 3
+put A1 2
+== but for data tables: a formula typed that reads one
+base Values
+put A1 1
+put D2 1
+put D3 2
+put E1 =A1*10
+what-if D1:E3 column=A1
+put F1 =E3+1
+book mode=tables
+put D3 3
+put G1 =F1*2
+== but for data tables: a new one
+base Values
+book mode=tables
+put A1 1
+put D2 1
+put D3 2
+put E1 =A1*10
+what-if D1:E3 column=A1
+put F1 =E3+1
+== by hand: a new data table
+base Values
+book mode=manual before-saving=0
+put A1 1
+put D2 1
+put D3 2
+put E1 =A1*10
+what-if D1:E3 column=A1
+put F1 =E3+1
+== but for data tables: asked for
+base Values
+book mode=tables
+put A1 1
+put D2 1
+put D3 2
+put E1 =A1*10
+what-if D1:E3 column=A1
+put F1 =E3+1
+put D3 3
+calculate
+== everything every time
+book everything=1
+== what a workbook says of itself
+book objects=none links=never link-values=0 table-borders=0 pivot-list=0 pivot-filter=1 compatibility=1 recovers=0
+== other choices
+book objects=placeholders links=always
+== chosen and taken back
+book objects=none links=always link-values=0 table-borders=0 pivot-list=0 pivot-filter=1 recovers=0 everything=1
+book objects=all links=user link-values=1 table-borders=1 pivot-list=1 pivot-filter=0 recovers=1 everything=0
+== days from 1904
+base Values
+put A1 45000
+format A1 number=yyyy-mm-dd
+put A2 =YEAR(A1)
+put A3 =DATE(2024,2,29)
+book from-1904=1

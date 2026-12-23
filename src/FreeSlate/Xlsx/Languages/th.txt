@@ -1,0 +1,6 @@
+# Thai.
+dates=ปดวชนท
+general=ทั่วไป|General
+table=ตาราง
+automatic=อัตโนมัติ
+manual=ด้วยตนเอง

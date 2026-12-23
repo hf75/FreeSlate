@@ -29,7 +29,10 @@ public sealed partial class Worksheet
     /// <summary>Refuses a change to an object where the sheet and its objects are protected.</summary>
     internal void Drawable()
     {
-        RangeEditor.Ready(this);
+        // The chart of a sheet of its own can be changed, too.
+        if (Kind != SheetKind.Chart)
+            RangeEditor.Ready(this);
+        Refusals.Unshared(Workbook);
         if (Refusals.Protection(this) is { } protection && SheetSections.Flag(protection, "objects", false))
             throw new InvalidOperationException(Refusals.Protected);
     }
@@ -127,7 +130,8 @@ public sealed partial class Worksheet
     /// <summary>Puts a chart of cells on the sheet over cells: sheet.AddChart(ChartKind.Column, "A1:C5", "E2:L17").</summary>
     /// <param name="data">
     /// The cells of the data with the names of its rows and columns, as Excel reads them: A1:C5, areas beside one another
-    /// (A1:A5,C1:C5), those of another sheet (Data!A1:C5), or a table's name.
+    /// (A1:A5,C1:C5), those of another sheet (Data!A1:C5), or a table's name. An empty cell gives a chart without series, to
+    /// which <see cref="Chart.AddSeries"/> adds some.
     /// </param>
     /// <param name="seriesInRows">Whether each row is a series, or each column; null for what Excel makes of the range: the longer side has the points.</param>
     public Chart AddChart(ChartKind kind, string data, string at, bool? seriesInRows = null)
@@ -152,18 +156,20 @@ public sealed partial class Worksheet
     /// <summary>Puts a chart of series known already on the sheet, at a place and in a size in points.</summary>
     internal Chart AddChart(ChartKind kind, ChartSource source, (double Left, double Top, double Width, double Height) box) => AddChart(kind, source, Points(box.Left, box.Top, box.Width, box.Height));
 
-    Chart AddChart(ChartKind kind, ChartSource source, (long, long, long, long) box)
+    Chart AddChart(ChartKind kind, ChartSource source, (long X, long Y, long Width, long Height) box)
     {
         Drawable();
         ChartMarkup.Check(kind, source.Series.Count);
-        var document = ChartMarkup.Chart(kind, source);
-        ChartValues.Fill(document, this);
-        return AddObject(box, null, ObjectNames.Chart(Workbook.Culture), (part, id, name) =>
+        if (ExtendedMarkup.Is(kind))
         {
-            var package = Workbook.Package;
-            var made = SheetParts.Free(package, "/xl/charts/chart", ".xml");
-            return DrawingMarkup.Chart(id, name, SheetParts.Add(package, part, made, PackageParts.Bytes(document), OfficeRelationships + "/chart", "application/vnd.openxmlformats-officedocument.drawingml.chart+xml"));
-        }).Chart!;
+            var made = ExtendedCharts.Make(this, kind, source);
+            return AddObject(box, null, ObjectNames.Chart(Workbook.Culture), (part, id, name) => ExtendedMarkup.Frame(kind, id, name, ExtendedCharts.Add(Workbook, part, kind, made), box, Workbook.Culture)).Chart!;
+        }
+        var document = ChartMarkup.Chart(kind, source);
+        ChartCaches.Renew(document, this);
+        var chart = AddObject(box, null, ObjectNames.Chart(Workbook.Culture), (part, id, name) => DrawingMarkup.Chart(id, name, ChartMarkup.Add(Workbook, part, document))).Chart!;
+        chart.Remember(kind);
+        return chart;
     }
 
     /// <summary>Puts an object on the sheet over all others: anchored to the cells it lies over, named by its kind and number.</summary>
@@ -194,6 +200,13 @@ public sealed partial class Worksheet
 
     /// <summary>Takes an object off the sheet, with the parts it alone names; the last one takes the drawing with it.</summary>
     internal void RemoveDrawing(string part, XElement anchor)
+    {
+        RemoveObject(part, anchor);
+        // The hidden names by which a chart of a newer kind calls its cells go with it.
+        ExtendedNames.Sweep(Workbook);
+    }
+
+    void RemoveObject(string part, XElement anchor)
     {
         var package = Workbook.Package;
         var root = anchor.Parent!;

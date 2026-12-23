@@ -1,0 +1,68 @@
+# Excel 16.0.20625, model texts E2249C7F9BEC
+= COUNTROWS(FILTER(Words, Words[Word] IN {"Straße"}))	whole 1
+= COUNTROWS(FILTER(Words, Words[Word] IN {"strasse", "ß"}))	whole 3
+= CALCULATE(COUNTROWS(Words), Words[Word] IN {"Straße"})	whole 1
+= CALCULATE(COUNTROWS(Words), Words[Word] IN {"strasse", "ß"})	whole 3
+= COUNTROWS(FILTER(Words, Words[Word] <> "Straße"))	whole 54
+= COUNTROWS(FILTER(Words, NOT(Words[Word] = "Straße")))	whole 54
+= CALCULATE(COUNTROWS(Words), Words[Word] <> "Straße")	whole 54
+= COUNTROWS(FILTER(Words, Words[Word] >= "Straße"))	whole 7
+= COUNTROWS(FILTER(Words, Words[Word] >= "strasse"))	whole 7
+= COUNTROWS(FILTER(Words, Words[Word] <= "Straße"))	whole 51
+= COUNTROWS(FILTER(Words, Words[Word] <= "strasse"))	whole 51
+= COUNTROWS(FILTER(Words, Words[Word] < "strasse"))	whole 48
+= COUNTROWS(FILTER(Words, Words[Word] > "strasse"))	whole 4
+= CALCULATE(COUNTROWS(Words), Words[Word] >= "strasse")	whole 7
+= COUNTROWS(FILTER(Words, "Straße" = Words[Word]))	whole 1
+= CALCULATE(COUNTROWS(Words), "Straße" = Words[Word])	whole 1
+= COUNTROWS(FILTER(Words, Words[Word] & "" = "Straße"))	whole 3
+= CALCULATE(COUNTROWS(Words), Words[Word] & "" = "Straße")	whole 3
+= COUNTROWS(FILTER(VALUES(Words[Word]), Words[Word] = "Straße"))	whole 1
+= COUNTROWS(FILTER(ALL(Words[Word]), Words[Word] = "ss"))	whole 1
+? ADDCOLUMNS(FILTER(Words, Words[Id] > 7 && Words[Id] < 11), "e", Words[Word] = "Straße", "f", Words[Word] = "strasse", "g", Words[Word] & "" = "strasse", "h", Words[Word] IN {"strasse"}, "i", SWITCH(Words[Word], "Straße", 1, 2))	{Words[Id]:whole, Words[Word]:text, [e]:logical, [f]:logical, [g]:logical, [h]:logical, [i]:whole} 8; "Straße"; TRUE; FALSE; TRUE; TRUE; 1 | 9; "strasse"; FALSE; TRUE; TRUE; TRUE; 2 | 10; "strasse"; FALSE; TRUE; TRUE; TRUE; 2
+? FILTER(Words, VAR w = Words[Word] RETURN w = "Straße")	{Words[Id]:whole, Words[Word]:text} 8; "Straße" | 9; "strasse" | 10; "strasse"
+? FILTER(Words, EXACT(Words[Word], "strasse"))	{Words[Id]:whole, Words[Word]:text} 9; "strasse" | 10; "strasse"
+= LOOKUPVALUE(Words[Id], Words[Word], "Straße")	whole 8
+= LOOKUPVALUE(Words[Id], Words[Word], "straße")	whole 8
+= LOOKUPVALUE(Words[Id], Words[Word], "ss")	whole 50
+= LOOKUPVALUE(Words[Id], Words[Word], "zebra")	error value
+= LOOKUPVALUE(Words[Id], Words[Word], "nowhere")	whole ~
+= LOOKUPVALUE(Words[Word], Words[Id], 3)	text "apple"
+= CONTAINS(Words, Words[Word], "Straße")	logical TRUE
+= CONTAINS(Words, Words[Word], "straße", Words[Id], 8)	logical TRUE
+= CONTAINS(Words, Words[Word], "strasse", Words[Id], 8)	logical FALSE
+= COUNTROWS(INTERSECT(VALUES(Words[Word]), {"STRASSE"}))	whole 1
+= COUNTROWS(EXCEPT(VALUES(Words[Word]), {"STRASSE"}))	whole 43
+= COUNTROWS(EXCEPT(VALUES(Words[Word]), {"STRAßE"}))	whole 43
+= COUNTROWS(DISTINCT({"ss","ß"}))	whole 2
+= COUNTROWS(DISTINCT({"fi","ﬁ"}))	whole 2
+= COUNTROWS(DISTINCT({"²","2"}))	whole 2
+= COUNTROWS(DISTINCT({"é","e","É"}))	whole 2
+= SWITCH("ß", "ss", 1, 2)	whole 1
+= "a " = "a"	logical FALSE
+= LEN("a ")	whole 2
+= LEN(MAXX({"a "}, [Value]))	whole 2
+= COUNTROWS(FILTER(Words, Words[Word] = "a "))	whole ~
+= CALCULATE(COUNTROWS(Words), Words[Word] = "a ")	whole ~
+? {"a ", "a"}	{[Value]:text} "a " | "a"
+? DISTINCT({"a ", "a"})	{[Value]:text} "a " | "a"
+? {"b", "B ", "B"}	{[Value]:text} "b" | "B " | "b"
+? SELECTCOLUMNS({("A", 1), ("a", 2), ("a ", 3)}, "x", [Value1], "n", LEN([Value1]), "c", UNICODE([Value1]))	{[x]:text, [n]:whole, [c]:whole} "A"; 1; 65 | "A"; 1; 65 | "a "; 2; 97
+? SUMMARIZE(Words, Words[Word], "n", MIN(Words[Id]))	{Words[Word]:text, [n]:whole} ~; 45 | "apple"; 1 | "äpfel"; 4 | "apfel"; 6 | "Straße"; 8 | "strasse"; 9 | "co-op"; 11 | "coop"; 12 | "co op"; 14 | "co-ops"; 15 | "zebra"; 16 | "élan"; 18 | "elan"; 19 | "ñu"; 21 | "nu"; 22 | "Œuvre"; 23 | "oeuvre"; 24 | "10"; 25 | "9"; 26 | "1"; 27 | "01"; 28 | "_a"; 29 | "-a"; 30 | "'a"; 31 | "(a"; 32 | "$a"; 33 | "ǆ"; 34 | "ı"; 35 | "I"; 36 | "İ"; 38 | "a"; 39 | " a"; 41 | "ﬁ"; 42 | "fi"; 43 | ""; 44 | "K"; 46 | "Å"; 47 | "ß"; 49 | "ss"; 50 | "ø"; 51 | "o"; 52 | "p"; 53 | "þ"; 54 | "th"; 55
+? GROUPBY({("A", 1), ("a", 2), ("b", 3)}, [Value1], "n", SUMX(CURRENTGROUP(), [Value2]))	{[Value1]:text, [n]:whole} "A"; 3 | "b"; 3
+? TOPN(3, Words, Words[Word], DESC)	{Words[Id]:whole, Words[Word]:text} 55; "th" | 16; "zebra" | 17; "zebra"
+? TOPN(4, VALUES(Words[Word]), Words[Word], ASC)	{Words[Word]:text} "$a" | "" | " a" | ~
+= RANKX(ALL(Words[Word]), Words[Word], "strasse")	whole 4
+= RANKX(ALL(Words[Word]), Words[Word], "Straße")	whole 4
+= CONCATENATEX(FILTER(Words, Words[Id] > 45), Words[Word], "|", Words[Word])	text "Å|Å|K|o|ø|p|ss|ß|þ|th"
+= CONCATENATEX(FILTER(Words, Words[Id] > 45), Words[Word], "|", Words[Word], DESC)	text "th|þ|ß|ss|p|ø|o|K|Å|Å"
+= CONCATENATEX(VALUES(Words[Word]), Words[Word], "|", Words[Word])	text "|| a|$a|(a|_a|01|1|10|9|a|'a|-a|Å|apfel|äpfel|apple|co op|coop|co-op|co-ops|ǆ|elan|élan|fi|ﬁ|I|ı|İ|K|nu|ñu|o|ø|oeuvre|Œuvre|p|ss|ß|strasse|Straße|þ|th|zebra"
+= MAXX(FILTER(Words, Words[Id] IN {8, 9}), Words[Word])	text "Straße"
+= MINX(FILTER(Words, Words[Id] IN {8, 9}), Words[Word])	text "strasse"
+= MAXX(FILTER(Words, Words[Id] IN {2, 3}), Words[Word] & "x")	text "applex"
+= COUNTROWS(FILTER(Words, SEARCH("ss", Words[Word], 1, 0) > 0))	whole 5
+= COUNTROWS(FILTER(Words, FIND("ss", Words[Word], 1, 0) > 0))	whole 4
+= COUNTROWS(FILTER(Words, LEFT(Words[Word], 1) = "A"))	whole 7
+= COUNTROWS(FILTER(Words, ISBLANK(Words[Word])))	whole 1
+= COUNTROWS(FILTER(Words, Words[Word] = BLANK()))	whole 2
+= COUNTROWS(FILTER(Words, LEN(Words[Word]) = 0))	whole 2

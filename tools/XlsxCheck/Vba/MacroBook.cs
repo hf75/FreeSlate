@@ -12,7 +12,14 @@ namespace XlsxCheck.Vba;
 /// </summary>
 public static class MacroBook
 {
-    /// <summary>A workbook with one sheet ("Sheet1") and standard modules, each a name and its source text.</summary>
+    /// <summary>What the source text of a class begins with, behind its name: a module that begins so becomes a class, every other a standard module.</summary>
+    public const string ClassHead = "Attribute VB_Base = \"0{FCFB3D2A-A0FA-1068-A738-08002B3371B5}\"\nAttribute VB_GlobalNameSpace = False\nAttribute VB_Creatable = False\n"
+        + "Attribute VB_PredeclaredId = False\nAttribute VB_Exposed = False\nAttribute VB_TemplateDerived = False\nAttribute VB_Customizable = False\n";
+
+    /// <summary>Whether a module of the name is the one of the workbook or of its sheet.</summary>
+    public static bool IsDocument(string name) => name is "ThisWorkbook" or "Sheet1";
+
+    /// <summary>A workbook with one sheet ("Sheet1") and modules, each a name and its source text; one named "ThisWorkbook" or "Sheet1" is the code behind that.</summary>
     public static byte[] Make(params ReadOnlySpan<(string Name, string Source)> modules)
     {
         using var file = new MemoryStream();
@@ -46,7 +53,14 @@ public static class MacroBook
             ("Sheet1", Document("Sheet1", "00020820"), true),
         };
         foreach (var (name, source) in modules)
-            all.Add((name, $"Attribute VB_Name = \"{name}\"\r\n{source.ReplaceLineEndings("\r\n")}", false));
+        {
+            var body = source.ReplaceLineEndings("\r\n");
+            var known = all.FindIndex(m => m.Document && m.Name == name);
+            if (known >= 0)
+                all[known] = (name, all[known].Source + body, true);
+            else
+                all.Add((name, $"Attribute VB_Name = \"{name}\"\r\n{body}", false));
+        }
 
         static string Document(string name, string type) =>
             $"Attribute VB_Name = \"{name}\"\r\nAttribute VB_Base = \"0{{{type}-0000-0000-C000-000000000046}}\"\r\nAttribute VB_GlobalNameSpace = False\r\nAttribute VB_Creatable = False\r\n"
@@ -69,9 +83,10 @@ public static class MacroBook
         Record(0x000C, []);
         Record(0x003C, []);
         Reference("stdole", "*\\G{00020430-0000-0000-C000-000000000046}#2.0#0#C:\\Windows\\System32\\stdole2.tlb#OLE Automation");
+        Reference("Office", "*\\G{2DF8D04C-5BFA-101B-BDE5-00AA0044DE52}#2.0#0#C:\\Program Files\\Common Files\\Microsoft Shared\\OFFICE16\\MSO.DLL#Microsoft Office 16.0 Object Library");
         Record(0x000F, Two(all.Count));
         Record(0x0013, Two(0xFFFF));
-        foreach (var (name, _, document) in all)
+        foreach (var (name, source, document) in all)
         {
             Record(0x0019, Ansi(name));
             Record(0x0047, Encoding.Unicode.GetBytes(name));
@@ -82,7 +97,7 @@ public static class MacroBook
             Record(0x0031, Four(0));
             Record(0x001E, Four(0));
             Record(0x002C, Two(0xFFFF));
-            Record(document ? 0x0022 : 0x0021, []);
+            Record(document || IsClass(source) ? 0x0022 : 0x0021, []);
             Record(0x002B, []);
         }
         Record(0x0010, []);
@@ -101,8 +116,8 @@ public static class MacroBook
         }
 
         var text = new StringBuilder($"ID=\"{Id}\"\r\n");
-        foreach (var (name, _, document) in all)
-            text.Append(document ? $"Document={name}/&H00000000\r\n" : $"Module={name}\r\n");
+        foreach (var (name, source, document) in all)
+            text.Append(document ? $"Document={name}/&H00000000\r\n" : IsClass(source) ? $"Class={name}\r\n" : $"Module={name}\r\n");
         text.Append("Name=\"VBAProject\"\r\nHelpContextID=\"0\"\r\nVersionCompatible32=\"393222000\"\r\n");
         text.Append($"CMG=\"{Hidden(Id, [0, 0, 0, 0])}\"\r\nDPB=\"{Hidden(Id, [0])}\"\r\nGC=\"{Hidden(Id, [0xFF])}\"\r\n\r\n");
         text.Append("[Host Extender Info]\r\n&H00000001={3832D640-CF90-11CF-8E43-00A0C911005A};VBE;&H00000000\r\n\r\n[Workspace]\r\n");
@@ -119,6 +134,8 @@ public static class MacroBook
             streams.Add(("VBA/" + name, Compress(Ansi(source))));
         return CompoundFileWriter.Write([.. streams]);
     }
+
+    static bool IsClass(string source) => source.Contains("Attribute VB_Base = \"0{FCFB3D2A-", StringComparison.Ordinal);
 
     static byte[] Ansi(string text) => Encoding.Latin1.GetBytes(text);
     static byte[] Two(int value) => [(byte)value, (byte)(value >> 8)];

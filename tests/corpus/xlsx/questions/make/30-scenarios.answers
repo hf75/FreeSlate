@@ -1,0 +1,596 @@
+# Excel 16.0.20625
+== add	DAD7727ECD2F
+refused scenario "best" D1 1
+refused scenario "Formula" D1 "=B1"
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cell A1 filled
+Sheet1: cell B1 filled
+Sheet1: cell A2 filled
+Sheet1: cell B2 filled number 9
+Sheet1: cell B3 filled number 'dd/mm/yyyy'
+Sheet1: cell B4 filled
+Sheet1: cell B5 filled
+Sheet1: cell B6 formula
+Sheet1: scenarios current=0
+Sheet1: scenario 'Base' locked count=7 comment='Erstellt von U am D': B1='100', B2='0,1' (9), B3='46053' (164), B4='text', B5='WAHR', B6='200', B7=''
+Sheet1: scenario 'Best' locked count=3 comment='The best\nof all': B1='200', B2='0,25', D3='31.12.2026'
+Sheet1: scenario 'Few' locked count=3 comment='Erstellt von U am D': B1='1', B2='2', B3='46053' (164)
+Sheet1: scenario 'Hidden' locked hidden count=1 comment='Erstellt von U am D': D1='5%'
+Sheet1: scenario 'Open' count=1 comment='Erstellt von U am D': D1='1234567,891'
+Sheet1: scenario 'Small' locked count=4 comment='': D1='0,0000000001', D2='0,333333333333333', D3='-5', D4='1E+30'
+Sheet1: scenario 'Twice' locked count=2 comment='Erstellt von U am D': D1='1', D2='2'
+Sheet1: value A1 'Price'
+Sheet1: value B1 100
+Sheet1: value A2 'Rate'
+Sheet1: value B2 0.1
+Sheet1: value B3 46053
+Sheet1: value B4 'text'
+Sheet1: value B5 TRUE
+Sheet1: value B6 =B1*2 -> 200
+== change	15CB9070291E
+refused scenario-change "None" B1 1
+refused scenario-delete "None"
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cell B1 filled
+Sheet1: cell B2 filled number 9
+Sheet1: cell B4 filled
+Sheet1: scenarios current=0
+Sheet1: scenario 'Worst' locked count=2 comment='Mine\nModifiziert von U am D': B4='8', B1='50'
+Sheet1: scenario 'Third' locked count=1 comment='Erstellt von U am D': B1='3'
+Sheet1: value B1 100
+Sheet1: value B2 0.1
+Sheet1: value B4 7
+== show	9BF97ABB85C8
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cell B1 filled
+Sheet1: cell C1 filled number 9
+Sheet1: cell B2 filled number 9
+Sheet1: cell C2 filled number 14
+Sheet1: cell B3 formula
+Sheet1: cell C3 filled number 3
+Sheet1: cell C4 filled number 20
+Sheet1: cell B5 filled
+Sheet1: cell C5 filled
+Sheet1: cell C6 filled
+Sheet1: cell C7 filled
+Sheet1: cell C8 filled number 16
+Sheet1: scenarios current=2 show=2
+Sheet1: scenario 'Numbers' locked count=2 comment='Erstellt von U am D': B1='200', B2='0,25'
+Sheet1: scenario 'Typed' locked count=8 comment='Erstellt von U am D': C1='5%', C2='31.12.2026', C3='1.000', C4='12:30', C5='WAHR', C6=''7', C7='1,5', C8='1/2'
+Sheet1: scenario 'Texts' locked count=2 comment='Erstellt von U am D': B1='abc', B5='x y'
+Sheet1: value B1 'abc'
+Sheet1: value C1 0.05
+Sheet1: value B2 0.25
+Sheet1: value C2 46387
+Sheet1: value B3 =B1*(1+B2) -> #VALUE!
+Sheet1: value C3 1000
+Sheet1: value C4 0.520833333333
+Sheet1: value B5 'x y'
+Sheet1: value C5 TRUE
+Sheet1: value C6 ''7'
+Sheet1: value C7 1.5
+Sheet1: value C8 46054
+== edits	FD3B5E9201B6
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: scenarios current=0
+Sheet1: scenario 'Cells' locked count=3 comment='Erstellt von U am D': Z1='1', B4='3', E4='4'
+Sheet1: scenario 'Far' locked count=2 comment='Erstellt von U am D': G20='6', H20='7'
+== merge	2C44A6565E6D
+refused scenario-merge Empty
+sheet 1 Data
+sheet 2 Other
+sheet 3 Empty
+Data: cell B1 filled
+Data: scenarios current=0
+Data: scenario 'Best' locked count=1 comment='Erstellt von U am D': B1='1'
+Data: scenario 'Own' locked count=1 comment='Erstellt von U am D': B2='2'
+Data: scenario 'Best D' locked count=1 comment='Erstellt von U am D': B1='3'
+Data: scenario 'Mine' hidden count=2 comment='Mine': C1='4', C2='5'
+Data: scenario 'Best D 1' locked count=1 comment='Erstellt von U am D': B1='3'
+Data: scenario 'Mine D' hidden count=2 comment='Mine': C1='4', C2='5'
+Other: scenarios current=0
+Other: scenario 'Best' locked count=1 comment='Erstellt von U am D': B1='3'
+Other: scenario 'Mine' hidden count=2 comment='Mine': C1='4', C2='5'
+Data: value B1 1
+== protected	B774B88A373B
+refused scenario-change "Locked" B1 4
+refused scenario-delete "Locked"
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cell B1 filled
+Sheet1: <sheetProtection objects=1 scenarios=1/>
+Sheet1: scenarios current=0 show=0
+Sheet1: scenario 'Locked' locked count=1 comment='Erstellt von U am D': B1='1'
+Sheet1: scenario 'New' count=1 comment='Erstellt von U am D': B1='3'
+Sheet1: value B1 1
+== report	88F106B83CD2
+sheet 1 Szenariobericht
+sheet 2 Model
+sheet 3 Other
+name <definedName name=Price>Model!$B$1</definedName>
+name <definedName name=Total>Model!$B$7</definedName>
+Szenariobericht: <sheetPr><outlinePr summaryBelow=0/></sheetPr>
+Szenariobericht: <sheetView showGridLines=0/>
+Szenariobericht: default outlineLevelRow=1
+Szenariobericht: default outlineLevelCol=1
+Szenariobericht: cols C:C width=5.425781 customWidth=1 bestFit=1
+Szenariobericht: cols D:G width=22.570312 customWidth=1 bestFit=1 outlineLevel=1
+Szenariobericht: cell B2 filled font<b/><sz val=12/><color indexed=9/> <fill><patternFill patternType=solid><fgColor indexed=20/><bgColor indexed=24/></patternFill></fill> <border><top style=medium></top></border> <alignment horizontal=left/>
+Szenariobericht: cell C2 font<b/><sz val=12/><color indexed=9/> <fill><patternFill patternType=solid><fgColor indexed=20/><bgColor indexed=24/></patternFill></fill> <border><top style=medium></top></border> <alignment horizontal=left/>
+Szenariobericht: cell D2 font<sz val=10/><color indexed=9/> <fill><patternFill patternType=solid><fgColor indexed=20/><bgColor indexed=24/></patternFill></fill> <border><top style=medium></top></border> <alignment horizontal=right/>
+Szenariobericht: cell E2 font<sz val=10/><color indexed=9/> <fill><patternFill patternType=solid><fgColor indexed=20/><bgColor indexed=24/></patternFill></fill> <border><top style=medium></top></border> <alignment horizontal=right/>
+Szenariobericht: cell F2 font<sz val=10/><color indexed=9/> <fill><patternFill patternType=solid><fgColor indexed=20/><bgColor indexed=24/></patternFill></fill> <border><top style=medium></top></border> <alignment horizontal=right/>
+Szenariobericht: cell G2 font<sz val=10/><color indexed=9/> <fill><patternFill patternType=solid><fgColor indexed=20/><bgColor indexed=24/></patternFill></fill> <border><top style=medium></top></border> <alignment horizontal=right/>
+Szenariobericht: row 3 collapsed
+Szenariobericht: cell B3 font<b/><sz val=12/><color indexed=9/> <fill><patternFill patternType=solid><fgColor indexed=20/><bgColor indexed=24/></patternFill></fill> <border><bottom style=thin></bottom></border> <alignment horizontal=left/>
+Szenariobericht: cell C3 font<b/><sz val=12/><color indexed=9/> <fill><patternFill patternType=solid><fgColor indexed=20/><bgColor indexed=24/></patternFill></fill> <border><bottom style=thin></bottom></border> <alignment horizontal=left/>
+Szenariobericht: cell D3 filled font<sz val=10/><color indexed=9/> <fill><patternFill patternType=solid><fgColor indexed=20/><bgColor indexed=24/></patternFill></fill> <border><bottom style=thin></bottom></border> <alignment horizontal=right/>
+Szenariobericht: cell E3 filled font<sz val=10/><color indexed=9/> <fill><patternFill patternType=solid><fgColor indexed=20/><bgColor indexed=24/></patternFill></fill> <border><bottom style=thin></bottom></border> <alignment horizontal=right/>
+Szenariobericht: cell F3 filled font<sz val=10/><color indexed=9/> <fill><patternFill patternType=solid><fgColor indexed=20/><bgColor indexed=24/></patternFill></fill> <border><bottom style=thin></bottom></border> <alignment horizontal=right/>
+Szenariobericht: cell G3 filled font<sz val=10/><color indexed=9/> <fill><patternFill patternType=solid><fgColor indexed=20/><bgColor indexed=24/></patternFill></fill> <border><bottom style=thin></bottom></border> <alignment horizontal=right/>
+Szenariobericht: row 4 hidden level=1
+Szenariobericht: cell B4 font<b/><color indexed=8/> <fill><patternFill patternType=solid><fgColor indexed=22/><bgColor indexed=24/></patternFill></fill> <alignment horizontal=left/>
+Szenariobericht: cell C4 font<b/><color indexed=8/> <fill><patternFill patternType=solid><fgColor indexed=22/><bgColor indexed=24/></patternFill></fill> <alignment horizontal=left/>
+Szenariobericht: cell E4 filled font<sz val=8/> <alignment vertical=top wrapText=1/>
+Szenariobericht: cell F4 filled font<sz val=8/> <alignment vertical=top wrapText=1/>
+Szenariobericht: cell G4 filled font<sz val=8/> <alignment vertical=top wrapText=1/>
+Szenariobericht: cell B5 filled font<b/><color indexed=18/> <fill><patternFill patternType=solid><fgColor indexed=22/><bgColor indexed=24/></patternFill></fill> <border><top style=thin></top><bottom style=thin></bottom></border> <alignment horizontal=left/>
+Szenariobericht: cell C5 font<b/><color indexed=18/> <fill><patternFill patternType=solid><fgColor indexed=22/><bgColor indexed=24/></patternFill></fill> <border><top style=thin></top><bottom style=thin></bottom></border> <alignment horizontal=left/>
+Szenariobericht: cell D5 <border><top style=thin></top><bottom style=thin></bottom></border>
+Szenariobericht: cell E5 <border><top style=thin></top><bottom style=thin></bottom></border>
+Szenariobericht: cell F5 <border><top style=thin></top><bottom style=thin></bottom></border>
+Szenariobericht: cell G5 <border><top style=thin></top><bottom style=thin></bottom></border>
+Szenariobericht: row 6 level=1
+Szenariobericht: cell B6 font<b/><color indexed=8/> <fill><patternFill patternType=solid><fgColor indexed=22/><bgColor indexed=24/></patternFill></fill> <alignment horizontal=left/>
+Szenariobericht: cell C6 filled font<b/><color indexed=8/> <fill><patternFill patternType=solid><fgColor indexed=22/><bgColor indexed=24/></patternFill></fill> <alignment horizontal=left/>
+Szenariobericht: cell D6 filled
+Szenariobericht: cell E6 filled <fill><patternFill patternType=solid><fgColor indexed=22/><bgColor indexed=7/></patternFill></fill>
+Szenariobericht: cell F6 filled <fill><patternFill patternType=solid><fgColor indexed=22/><bgColor indexed=7/></patternFill></fill>
+Szenariobericht: cell G6 filled
+Szenariobericht: row 7 level=1
+Szenariobericht: cell B7 font<b/><color indexed=8/> <fill><patternFill patternType=solid><fgColor indexed=22/><bgColor indexed=24/></patternFill></fill> <alignment horizontal=left/>
+Szenariobericht: cell C7 filled font<b/><color indexed=8/> <fill><patternFill patternType=solid><fgColor indexed=22/><bgColor indexed=24/></patternFill></fill> <alignment horizontal=left/>
+Szenariobericht: cell D7 filled number 9
+Szenariobericht: cell E7 filled number 9 <fill><patternFill patternType=solid><fgColor indexed=22/><bgColor indexed=7/></patternFill></fill>
+Szenariobericht: cell F7 filled number 9 <fill><patternFill patternType=solid><fgColor indexed=22/><bgColor indexed=7/></patternFill></fill>
+Szenariobericht: cell G7 filled number 9
+Szenariobericht: row 8 level=1
+Szenariobericht: cell B8 font<b/><color indexed=8/> <fill><patternFill patternType=solid><fgColor indexed=22/><bgColor indexed=24/></patternFill></fill> <alignment horizontal=left/>
+Szenariobericht: cell C8 filled font<b/><color indexed=8/> <fill><patternFill patternType=solid><fgColor indexed=22/><bgColor indexed=24/></patternFill></fill> <alignment horizontal=left/>
+Szenariobericht: cell D8 filled number 'dd/mm/yyyy'
+Szenariobericht: cell E8 filled number 'dd/mm/yyyy'
+Szenariobericht: cell F8 filled number 'dd/mm/yyyy' <fill><patternFill patternType=solid><fgColor indexed=22/><bgColor indexed=7/></patternFill></fill>
+Szenariobericht: cell G8 filled number 'dd/mm/yyyy'
+Szenariobericht: row 9 level=1
+Szenariobericht: cell B9 font<b/><color indexed=8/> <fill><patternFill patternType=solid><fgColor indexed=22/><bgColor indexed=24/></patternFill></fill> <alignment horizontal=left/>
+Szenariobericht: cell C9 filled font<b/><color indexed=8/> <fill><patternFill patternType=solid><fgColor indexed=22/><bgColor indexed=24/></patternFill></fill> <alignment horizontal=left/>
+Szenariobericht: cell D9 filled
+Szenariobericht: cell E9 filled
+Szenariobericht: cell F9 filled
+Szenariobericht: cell G9 filled <fill><patternFill patternType=solid><fgColor indexed=22/><bgColor indexed=7/></patternFill></fill>
+Szenariobericht: row 10 level=1
+Szenariobericht: cell B10 font<b/><color indexed=8/> <fill><patternFill patternType=solid><fgColor indexed=22/><bgColor indexed=24/></patternFill></fill> <alignment horizontal=left/>
+Szenariobericht: cell C10 filled font<b/><color indexed=8/> <fill><patternFill patternType=solid><fgColor indexed=22/><bgColor indexed=24/></patternFill></fill> <alignment horizontal=left/>
+Szenariobericht: cell D10 filled
+Szenariobericht: cell E10 filled
+Szenariobericht: cell F10 filled
+Szenariobericht: cell G10 filled <fill><patternFill patternType=solid><fgColor indexed=22/><bgColor indexed=7/></patternFill></fill>
+Szenariobericht: cell B11 filled font<b/><color indexed=18/> <fill><patternFill patternType=solid><fgColor indexed=22/><bgColor indexed=24/></patternFill></fill> <border><top style=thin></top><bottom style=thin></bottom></border> <alignment horizontal=left/>
+Szenariobericht: cell C11 font<b/><color indexed=18/> <fill><patternFill patternType=solid><fgColor indexed=22/><bgColor indexed=24/></patternFill></fill> <border><top style=thin></top><bottom style=thin></bottom></border> <alignment horizontal=left/>
+Szenariobericht: cell D11 <border><top style=thin></top><bottom style=thin></bottom></border>
+Szenariobericht: cell E11 <border><top style=thin></top><bottom style=thin></bottom></border>
+Szenariobericht: cell F11 <border><top style=thin></top><bottom style=thin></bottom></border>
+Szenariobericht: cell G11 <border><top style=thin></top><bottom style=thin></bottom></border>
+Szenariobericht: row 12 level=1
+Szenariobericht: cell B12 font<b/><color indexed=8/> <fill><patternFill patternType=solid><fgColor indexed=22/><bgColor indexed=24/></patternFill></fill> <alignment horizontal=left/>
+Szenariobericht: cell C12 filled font<b/><color indexed=8/> <fill><patternFill patternType=solid><fgColor indexed=22/><bgColor indexed=24/></patternFill></fill> <alignment horizontal=left/>
+Szenariobericht: cell D12 filled
+Szenariobericht: cell E12 filled
+Szenariobericht: cell F12 filled
+Szenariobericht: cell G12 filled
+Szenariobericht: row 13 level=1
+Szenariobericht: cell B13 font<b/><color indexed=8/> <fill><patternFill patternType=solid><fgColor indexed=22/><bgColor indexed=24/></patternFill></fill> <alignment horizontal=left/>
+Szenariobericht: cell C13 filled font<b/><color indexed=8/> <fill><patternFill patternType=solid><fgColor indexed=22/><bgColor indexed=24/></patternFill></fill> <alignment horizontal=left/>
+Szenariobericht: cell D13 filled
+Szenariobericht: cell E13 filled
+Szenariobericht: cell F13 filled
+Szenariobericht: cell G13 filled
+Szenariobericht: row 14 level=1
+Szenariobericht: cell B14 font<b/><color indexed=8/> <fill><patternFill patternType=solid><fgColor indexed=22/><bgColor indexed=24/></patternFill></fill> <border><bottom style=medium></bottom></border> <alignment horizontal=left/>
+Szenariobericht: cell C14 filled font<b/><color indexed=8/> <fill><patternFill patternType=solid><fgColor indexed=22/><bgColor indexed=24/></patternFill></fill> <border><bottom style=medium></bottom></border> <alignment horizontal=left/>
+Szenariobericht: cell D14 <border><bottom style=medium></bottom></border>
+Szenariobericht: cell E14 <border><bottom style=medium></bottom></border>
+Szenariobericht: cell F14 <border><bottom style=medium></bottom></border>
+Szenariobericht: cell G14 <border><bottom style=medium></bottom></border>
+Szenariobericht: cell B15 filled
+Szenariobericht: cell B16 filled
+Szenariobericht: cell B17 filled
+Szenariobericht: <pageMargins bottom=0.787402 footer=0.3 header=0.3 left=0.7 right=0.7 top=0.787402/>
+Model: cell A1 filled
+Model: cell B1 filled
+Model: cell B2 filled number 9
+Model: cell B3 filled number 'dd/mm/yyyy'
+Model: cell B4 filled
+Model: cell B5 filled
+Model: cell B6 formula
+Model: cell B7 formula
+Model: scenarios current=0 sqref=B6:B7 D2
+Model: scenario 'Worst' locked count=2 comment='Erstellt von U am D': B1='50', B2='0,3'
+Model: scenario 'Best' locked count=3 comment='The best\nof all': B1='200', B2='0,05', B3='46100'
+Model: scenario 'Third one with a long name' locked hidden count=2 comment='A comment that is rather long, longer than the column is wide, to see how it breaks': B4='other', B5='FALSCH'
+Szenariobericht: value B2 'Szenariobericht'
+Szenariobericht: value D3 'Aktuelle Werte:'
+Szenariobericht: value E3 'Worst'
+Szenariobericht: value F3 'Best'
+Szenariobericht: value G3 'Third one with a long name'
+Szenariobericht: value E4 'Erstellt von U am D'
+Szenariobericht: value F4 'The best\nof all'
+Szenariobericht: value G4 'A comment that is rather long, longer than the column is wide, to see how it breaks'
+Szenariobericht: value B5 'Veränderbare Zellen:'
+Szenariobericht: value C6 'Price'
+Szenariobericht: value D6 100
+Szenariobericht: value E6 50
+Szenariobericht: value F6 200
+Szenariobericht: value G6 100
+Szenariobericht: value C7 '$B$2'
+Szenariobericht: value D7 0.1
+Szenariobericht: value E7 0.3
+Szenariobericht: value F7 0.05
+Szenariobericht: value G7 0.1
+Szenariobericht: value C8 '$B$3'
+Szenariobericht: value D8 46053
+Szenariobericht: value E8 46053
+Szenariobericht: value F8 46100
+Szenariobericht: value G8 46053
+Szenariobericht: value C9 '$B$4'
+Szenariobericht: value D9 'text'
+Szenariobericht: value E9 'text'
+Szenariobericht: value F9 'text'
+Szenariobericht: value G9 'other'
+Szenariobericht: value C10 '$B$5'
+Szenariobericht: value D10 TRUE
+Szenariobericht: value E10 TRUE
+Szenariobericht: value F10 TRUE
+Szenariobericht: value G10 FALSE
+Szenariobericht: value B11 'Ergebniszellen:'
+Szenariobericht: value C12 '$B$6'
+Szenariobericht: value D12 200
+Szenariobericht: value E12 100
+Szenariobericht: value F12 400
+Szenariobericht: value G12 200
+Szenariobericht: value C13 'Total'
+Szenariobericht: value D13 110
+Szenariobericht: value E13 65
+Szenariobericht: value F13 210
+Szenariobericht: value G13 110
+Szenariobericht: value C14 '$D$2'
+Szenariobericht: value B15 'Hinweis: Die Aktuelle Wertespalte repräsentiert die Werte der veränderbaren'
+Szenariobericht: value B16 'Zellen zum Zeitpunkt, als der Szenariobericht erstellt wurde. Veränderbare Zellen'
+Szenariobericht: value B17 'für Szenarien sind in grau hervorgehoben.'
+Model: value A1 'Price'
+Model: value B1 100
+Model: value B2 0.1
+Model: value B3 46053
+Model: value B4 'text'
+Model: value B5 TRUE
+Model: value B6 =B1*2 -> 200
+Model: value B7 =B1*(1+B2) -> 110
+== report without results	BDB74B5E9F78
+bookview activeTab=1
+bookview firstSheet=1
+sheet 1 Szenariobericht
+sheet 2 Szenariobericht 2
+sheet 3 Model
+sheet 4 Other
+Szenariobericht: <sheetPr><outlinePr summaryBelow=0/></sheetPr>
+Szenariobericht: <sheetView showGridLines=0/>
+Szenariobericht: default outlineLevelRow=1
+Szenariobericht: default outlineLevelCol=1
+Szenariobericht: cols C:C width=5.285156 customWidth=1 bestFit=1
+Szenariobericht: cols D:G width=12.855469 customWidth=1 bestFit=1 outlineLevel=1
+Szenariobericht: cell B2 filled font<b/><sz val=12/><color indexed=9/> <fill><patternFill patternType=solid><fgColor indexed=20/><bgColor indexed=24/></patternFill></fill> <border><top style=medium></top></border> <alignment horizontal=left/>
+Szenariobericht: cell C2 font<b/><sz val=12/><color indexed=9/> <fill><patternFill patternType=solid><fgColor indexed=20/><bgColor indexed=24/></patternFill></fill> <border><top style=medium></top></border> <alignment horizontal=left/>
+Szenariobericht: cell D2 font<sz val=10/><color indexed=9/> <fill><patternFill patternType=solid><fgColor indexed=20/><bgColor indexed=24/></patternFill></fill> <border><top style=medium></top></border> <alignment horizontal=right/>
+Szenariobericht: cell E2 font<sz val=10/><color indexed=9/> <fill><patternFill patternType=solid><fgColor indexed=20/><bgColor indexed=24/></patternFill></fill> <border><top style=medium></top></border> <alignment horizontal=right/>
+Szenariobericht: cell F2 font<sz val=10/><color indexed=9/> <fill><patternFill patternType=solid><fgColor indexed=20/><bgColor indexed=24/></patternFill></fill> <border><top style=medium></top></border> <alignment horizontal=right/>
+Szenariobericht: cell G2 font<sz val=10/><color indexed=9/> <fill><patternFill patternType=solid><fgColor indexed=20/><bgColor indexed=24/></patternFill></fill> <border><top style=medium></top></border> <alignment horizontal=right/>
+Szenariobericht: row 3 collapsed
+Szenariobericht: cell B3 font<b/><sz val=12/><color indexed=9/> <fill><patternFill patternType=solid><fgColor indexed=20/><bgColor indexed=24/></patternFill></fill> <border><bottom style=thin></bottom></border> <alignment horizontal=left/>
+Szenariobericht: cell C3 font<b/><sz val=12/><color indexed=9/> <fill><patternFill patternType=solid><fgColor indexed=20/><bgColor indexed=24/></patternFill></fill> <border><bottom style=thin></bottom></border> <alignment horizontal=left/>
+Szenariobericht: cell D3 filled font<sz val=10/><color indexed=9/> <fill><patternFill patternType=solid><fgColor indexed=20/><bgColor indexed=24/></patternFill></fill> <border><bottom style=thin></bottom></border> <alignment horizontal=right/>
+Szenariobericht: cell E3 filled font<sz val=10/><color indexed=9/> <fill><patternFill patternType=solid><fgColor indexed=20/><bgColor indexed=24/></patternFill></fill> <border><bottom style=thin></bottom></border> <alignment horizontal=right/>
+Szenariobericht: cell F3 filled font<sz val=10/><color indexed=9/> <fill><patternFill patternType=solid><fgColor indexed=20/><bgColor indexed=24/></patternFill></fill> <border><bottom style=thin></bottom></border> <alignment horizontal=right/>
+Szenariobericht: cell G3 filled font<sz val=10/><color indexed=9/> <fill><patternFill patternType=solid><fgColor indexed=20/><bgColor indexed=24/></patternFill></fill> <border><bottom style=thin></bottom></border> <alignment horizontal=right/>
+Szenariobericht: row 4 hidden level=1
+Szenariobericht: cell B4 font<b/><color indexed=8/> <fill><patternFill patternType=solid><fgColor indexed=22/><bgColor indexed=24/></patternFill></fill> <alignment horizontal=left/>
+Szenariobericht: cell C4 font<b/><color indexed=8/> <fill><patternFill patternType=solid><fgColor indexed=22/><bgColor indexed=24/></patternFill></fill> <alignment horizontal=left/>
+Szenariobericht: cell E4 filled font<sz val=8/> <alignment vertical=top wrapText=1/>
+Szenariobericht: cell F4 filled font<sz val=8/> <alignment vertical=top wrapText=1/>
+Szenariobericht: cell G4 filled font<sz val=8/> <alignment vertical=top wrapText=1/>
+Szenariobericht: cell B5 filled font<b/><color indexed=18/> <fill><patternFill patternType=solid><fgColor indexed=22/><bgColor indexed=24/></patternFill></fill> <border><top style=thin></top><bottom style=thin></bottom></border> <alignment horizontal=left/>
+Szenariobericht: cell C5 font<b/><color indexed=18/> <fill><patternFill patternType=solid><fgColor indexed=22/><bgColor indexed=24/></patternFill></fill> <border><top style=thin></top><bottom style=thin></bottom></border> <alignment horizontal=left/>
+Szenariobericht: cell D5 <border><top style=thin></top><bottom style=thin></bottom></border>
+Szenariobericht: cell E5 <border><top style=thin></top><bottom style=thin></bottom></border>
+Szenariobericht: cell F5 <border><top style=thin></top><bottom style=thin></bottom></border>
+Szenariobericht: cell G5 <border><top style=thin></top><bottom style=thin></bottom></border>
+Szenariobericht: row 6 level=1
+Szenariobericht: cell B6 font<b/><color indexed=8/> <fill><patternFill patternType=solid><fgColor indexed=22/><bgColor indexed=24/></patternFill></fill> <alignment horizontal=left/>
+Szenariobericht: cell C6 filled font<b/><color indexed=8/> <fill><patternFill patternType=solid><fgColor indexed=22/><bgColor indexed=24/></patternFill></fill> <alignment horizontal=left/>
+Szenariobericht: cell D6 filled
+Szenariobericht: cell E6 filled <fill><patternFill patternType=solid><fgColor indexed=22/><bgColor indexed=7/></patternFill></fill>
+Szenariobericht: cell F6 filled
+Szenariobericht: cell G6 filled
+Szenariobericht: row 7 level=1
+Szenariobericht: cell B7 font<b/><color indexed=8/> <fill><patternFill patternType=solid><fgColor indexed=22/><bgColor indexed=24/></patternFill></fill> <alignment horizontal=left/>
+Szenariobericht: cell C7 filled font<b/><color indexed=8/> <fill><patternFill patternType=solid><fgColor indexed=22/><bgColor indexed=24/></patternFill></fill> <alignment horizontal=left/>
+Szenariobericht: cell E7 filled <fill><patternFill patternType=solid><fgColor indexed=22/><bgColor indexed=7/></patternFill></fill>
+Szenariobericht: row 8 level=1
+Szenariobericht: cell B8 font<b/><color indexed=8/> <fill><patternFill patternType=solid><fgColor indexed=22/><bgColor indexed=24/></patternFill></fill> <alignment horizontal=left/>
+Szenariobericht: cell C8 filled font<b/><color indexed=8/> <fill><patternFill patternType=solid><fgColor indexed=22/><bgColor indexed=24/></patternFill></fill> <alignment horizontal=left/>
+Szenariobericht: cell D8 filled number 'dd/mm/yyyy'
+Szenariobericht: cell E8 filled number 'dd/mm/yyyy'
+Szenariobericht: cell F8 <fill><patternFill patternType=solid><fgColor indexed=22/><bgColor indexed=7/></patternFill></fill>
+Szenariobericht: cell G8 filled number 'dd/mm/yyyy' <fill><patternFill patternType=solid><fgColor indexed=22/><bgColor indexed=7/></patternFill></fill>
+Szenariobericht: row 9 level=1
+Szenariobericht: cell B9 font<b/><color indexed=8/> <fill><patternFill patternType=solid><fgColor indexed=22/><bgColor indexed=24/></patternFill></fill> <alignment horizontal=left/>
+Szenariobericht: cell C9 filled font<b/><color indexed=8/> <fill><patternFill patternType=solid><fgColor indexed=22/><bgColor indexed=24/></patternFill></fill> <alignment horizontal=left/>
+Szenariobericht: cell G9 filled <fill><patternFill patternType=solid><fgColor indexed=22/><bgColor indexed=7/></patternFill></fill>
+Szenariobericht: cell B10 font<b/><color indexed=18/> <fill><patternFill patternType=solid><fgColor indexed=22/><bgColor indexed=24/></patternFill></fill> <border><top style=thin></top><bottom style=medium></bottom></border> <alignment horizontal=left/>
+Szenariobericht: cell C10 font<b/><color indexed=18/> <fill><patternFill patternType=solid><fgColor indexed=22/><bgColor indexed=24/></patternFill></fill> <border><top style=thin></top><bottom style=medium></bottom></border> <alignment horizontal=left/>
+Szenariobericht: cell D10 <border><top style=thin></top><bottom style=medium></bottom></border>
+Szenariobericht: cell E10 <border><top style=thin></top><bottom style=medium></bottom></border>
+Szenariobericht: cell F10 <border><top style=thin></top><bottom style=medium></bottom></border>
+Szenariobericht: cell G10 <border><top style=thin></top><bottom style=medium></bottom></border>
+Szenariobericht: cell B11 filled
+Szenariobericht: cell B12 filled
+Szenariobericht: cell B13 filled
+Szenariobericht: <pageMargins bottom=0.787402 footer=0.3 header=0.3 left=0.7 right=0.7 top=0.787402/>
+Szenariobericht 2: <sheetPr><outlinePr summaryBelow=0/></sheetPr>
+Szenariobericht 2: <sheetView showGridLines=0/>
+Szenariobericht 2: default outlineLevelRow=1
+Szenariobericht 2: default outlineLevelCol=1
+Szenariobericht 2: cols C:C width=5.285156 customWidth=1 bestFit=1
+Szenariobericht 2: cols D:G width=12.855469 customWidth=1 bestFit=1 outlineLevel=1
+Szenariobericht 2: cell B2 filled font<b/><sz val=12/><color indexed=9/> <fill><patternFill patternType=solid><fgColor indexed=20/><bgColor indexed=24/></patternFill></fill> <border><top style=medium></top></border> <alignment horizontal=left/>
+Szenariobericht 2: cell C2 font<b/><sz val=12/><color indexed=9/> <fill><patternFill patternType=solid><fgColor indexed=20/><bgColor indexed=24/></patternFill></fill> <border><top style=medium></top></border> <alignment horizontal=left/>
+Szenariobericht 2: cell D2 font<sz val=10/><color indexed=9/> <fill><patternFill patternType=solid><fgColor indexed=20/><bgColor indexed=24/></patternFill></fill> <border><top style=medium></top></border> <alignment horizontal=right/>
+Szenariobericht 2: cell E2 font<sz val=10/><color indexed=9/> <fill><patternFill patternType=solid><fgColor indexed=20/><bgColor indexed=24/></patternFill></fill> <border><top style=medium></top></border> <alignment horizontal=right/>
+Szenariobericht 2: cell F2 font<sz val=10/><color indexed=9/> <fill><patternFill patternType=solid><fgColor indexed=20/><bgColor indexed=24/></patternFill></fill> <border><top style=medium></top></border> <alignment horizontal=right/>
+Szenariobericht 2: cell G2 font<sz val=10/><color indexed=9/> <fill><patternFill patternType=solid><fgColor indexed=20/><bgColor indexed=24/></patternFill></fill> <border><top style=medium></top></border> <alignment horizontal=right/>
+Szenariobericht 2: row 3 collapsed
+Szenariobericht 2: cell B3 font<b/><sz val=12/><color indexed=9/> <fill><patternFill patternType=solid><fgColor indexed=20/><bgColor indexed=24/></patternFill></fill> <border><bottom style=thin></bottom></border> <alignment horizontal=left/>
+Szenariobericht 2: cell C3 font<b/><sz val=12/><color indexed=9/> <fill><patternFill patternType=solid><fgColor indexed=20/><bgColor indexed=24/></patternFill></fill> <border><bottom style=thin></bottom></border> <alignment horizontal=left/>
+Szenariobericht 2: cell D3 filled font<sz val=10/><color indexed=9/> <fill><patternFill patternType=solid><fgColor indexed=20/><bgColor indexed=24/></patternFill></fill> <border><bottom style=thin></bottom></border> <alignment horizontal=right/>
+Szenariobericht 2: cell E3 filled font<sz val=10/><color indexed=9/> <fill><patternFill patternType=solid><fgColor indexed=20/><bgColor indexed=24/></patternFill></fill> <border><bottom style=thin></bottom></border> <alignment horizontal=right/>
+Szenariobericht 2: cell F3 filled font<sz val=10/><color indexed=9/> <fill><patternFill patternType=solid><fgColor indexed=20/><bgColor indexed=24/></patternFill></fill> <border><bottom style=thin></bottom></border> <alignment horizontal=right/>
+Szenariobericht 2: cell G3 filled font<sz val=10/><color indexed=9/> <fill><patternFill patternType=solid><fgColor indexed=20/><bgColor indexed=24/></patternFill></fill> <border><bottom style=thin></bottom></border> <alignment horizontal=right/>
+Szenariobericht 2: row 4 hidden level=1
+Szenariobericht 2: cell B4 font<b/><color indexed=8/> <fill><patternFill patternType=solid><fgColor indexed=22/><bgColor indexed=24/></patternFill></fill> <alignment horizontal=left/>
+Szenariobericht 2: cell C4 font<b/><color indexed=8/> <fill><patternFill patternType=solid><fgColor indexed=22/><bgColor indexed=24/></patternFill></fill> <alignment horizontal=left/>
+Szenariobericht 2: cell E4 filled font<sz val=8/> <alignment vertical=top wrapText=1/>
+Szenariobericht 2: cell F4 filled font<sz val=8/> <alignment vertical=top wrapText=1/>
+Szenariobericht 2: cell G4 filled font<sz val=8/> <alignment vertical=top wrapText=1/>
+Szenariobericht 2: cell B5 filled font<b/><color indexed=18/> <fill><patternFill patternType=solid><fgColor indexed=22/><bgColor indexed=24/></patternFill></fill> <border><top style=thin></top><bottom style=thin></bottom></border> <alignment horizontal=left/>
+Szenariobericht 2: cell C5 font<b/><color indexed=18/> <fill><patternFill patternType=solid><fgColor indexed=22/><bgColor indexed=24/></patternFill></fill> <border><top style=thin></top><bottom style=thin></bottom></border> <alignment horizontal=left/>
+Szenariobericht 2: cell D5 <border><top style=thin></top><bottom style=thin></bottom></border>
+Szenariobericht 2: cell E5 <border><top style=thin></top><bottom style=thin></bottom></border>
+Szenariobericht 2: cell F5 <border><top style=thin></top><bottom style=thin></bottom></border>
+Szenariobericht 2: cell G5 <border><top style=thin></top><bottom style=thin></bottom></border>
+Szenariobericht 2: row 6 level=1
+Szenariobericht 2: cell B6 font<b/><color indexed=8/> <fill><patternFill patternType=solid><fgColor indexed=22/><bgColor indexed=24/></patternFill></fill> <alignment horizontal=left/>
+Szenariobericht 2: cell C6 filled font<b/><color indexed=8/> <fill><patternFill patternType=solid><fgColor indexed=22/><bgColor indexed=24/></patternFill></fill> <alignment horizontal=left/>
+Szenariobericht 2: cell D6 filled
+Szenariobericht 2: cell E6 filled <fill><patternFill patternType=solid><fgColor indexed=22/><bgColor indexed=7/></patternFill></fill>
+Szenariobericht 2: cell F6 filled
+Szenariobericht 2: cell G6 filled
+Szenariobericht 2: row 7 level=1
+Szenariobericht 2: cell B7 font<b/><color indexed=8/> <fill><patternFill patternType=solid><fgColor indexed=22/><bgColor indexed=24/></patternFill></fill> <alignment horizontal=left/>
+Szenariobericht 2: cell C7 filled font<b/><color indexed=8/> <fill><patternFill patternType=solid><fgColor indexed=22/><bgColor indexed=24/></patternFill></fill> <alignment horizontal=left/>
+Szenariobericht 2: cell E7 filled <fill><patternFill patternType=solid><fgColor indexed=22/><bgColor indexed=7/></patternFill></fill>
+Szenariobericht 2: row 8 level=1
+Szenariobericht 2: cell B8 font<b/><color indexed=8/> <fill><patternFill patternType=solid><fgColor indexed=22/><bgColor indexed=24/></patternFill></fill> <alignment horizontal=left/>
+Szenariobericht 2: cell C8 filled font<b/><color indexed=8/> <fill><patternFill patternType=solid><fgColor indexed=22/><bgColor indexed=24/></patternFill></fill> <alignment horizontal=left/>
+Szenariobericht 2: cell D8 filled number 'dd/mm/yyyy'
+Szenariobericht 2: cell E8 filled number 'dd/mm/yyyy'
+Szenariobericht 2: cell F8 <fill><patternFill patternType=solid><fgColor indexed=22/><bgColor indexed=7/></patternFill></fill>
+Szenariobericht 2: cell G8 filled number 'dd/mm/yyyy' <fill><patternFill patternType=solid><fgColor indexed=22/><bgColor indexed=7/></patternFill></fill>
+Szenariobericht 2: row 9 level=1
+Szenariobericht 2: cell B9 font<b/><color indexed=8/> <fill><patternFill patternType=solid><fgColor indexed=22/><bgColor indexed=24/></patternFill></fill> <alignment horizontal=left/>
+Szenariobericht 2: cell C9 filled font<b/><color indexed=8/> <fill><patternFill patternType=solid><fgColor indexed=22/><bgColor indexed=24/></patternFill></fill> <alignment horizontal=left/>
+Szenariobericht 2: cell G9 filled <fill><patternFill patternType=solid><fgColor indexed=22/><bgColor indexed=7/></patternFill></fill>
+Szenariobericht 2: cell B10 filled font<b/><color indexed=18/> <fill><patternFill patternType=solid><fgColor indexed=22/><bgColor indexed=24/></patternFill></fill> <border><top style=thin></top><bottom style=thin></bottom></border> <alignment horizontal=left/>
+Szenariobericht 2: cell C10 font<b/><color indexed=18/> <fill><patternFill patternType=solid><fgColor indexed=22/><bgColor indexed=24/></patternFill></fill> <border><top style=thin></top><bottom style=thin></bottom></border> <alignment horizontal=left/>
+Szenariobericht 2: cell D10 <border><top style=thin></top><bottom style=thin></bottom></border>
+Szenariobericht 2: cell E10 <border><top style=thin></top><bottom style=thin></bottom></border>
+Szenariobericht 2: cell F10 <border><top style=thin></top><bottom style=thin></bottom></border>
+Szenariobericht 2: cell G10 <border><top style=thin></top><bottom style=thin></bottom></border>
+Szenariobericht 2: row 11 level=1
+Szenariobericht 2: cell B11 font<b/><color indexed=8/> <fill><patternFill patternType=solid><fgColor indexed=22/><bgColor indexed=24/></patternFill></fill> <border><bottom style=medium></bottom></border> <alignment horizontal=left/>
+Szenariobericht 2: cell C11 filled font<b/><color indexed=8/> <fill><patternFill patternType=solid><fgColor indexed=22/><bgColor indexed=24/></patternFill></fill> <border><bottom style=medium></bottom></border> <alignment horizontal=left/>
+Szenariobericht 2: cell D11 filled <border><bottom style=medium></bottom></border>
+Szenariobericht 2: cell E11 filled <border><bottom style=medium></bottom></border>
+Szenariobericht 2: cell F11 filled <border><bottom style=medium></bottom></border>
+Szenariobericht 2: cell G11 filled <border><bottom style=medium></bottom></border>
+Szenariobericht 2: cell B12 filled
+Szenariobericht 2: cell B13 filled
+Szenariobericht 2: cell B14 filled
+Szenariobericht 2: <pageMargins bottom=0.787402 footer=0.3 header=0.3 left=0.7 right=0.7 top=0.787402/>
+Model: cell B1 filled number 'dd/mm/yyyy'
+Model: cell C2 number 9
+Model: cell D4 filled
+Model: cell E9 number 20
+Model: scenarios current=0 sqref=D4
+Model: scenario 'Order' locked count=2 comment='Erstellt von U am D': D4='5', C2='5%'
+Model: scenario 'Blank' locked count=1 comment='Erstellt von U am D': B1=''
+Model: scenario 'Dates' locked count=2 comment='Erstellt von U am D': B1='31.12.2026', E9='12:30'
+Szenariobericht: value B2 'Szenariobericht'
+Szenariobericht: value D3 'Aktuelle Werte:'
+Szenariobericht: value E3 'Order'
+Szenariobericht: value F3 'Blank'
+Szenariobericht: value G3 'Dates'
+Szenariobericht: value E4 'Erstellt von U am D'
+Szenariobericht: value F4 'Erstellt von U am D'
+Szenariobericht: value G4 'Erstellt von U am D'
+Szenariobericht: value B5 'Veränderbare Zellen:'
+Szenariobericht: value C6 '$D$4'
+Szenariobericht: value D6 5
+Szenariobericht: value E6 5
+Szenariobericht: value F6 5
+Szenariobericht: value G6 5
+Szenariobericht: value C7 '$C$2'
+Szenariobericht: value E7 0.05
+Szenariobericht: value C8 '$B$1'
+Szenariobericht: value D8 100
+Szenariobericht: value E8 100
+Szenariobericht: value G8 46387
+Szenariobericht: value C9 '$E$9'
+Szenariobericht: value G9 0.520833333333
+Szenariobericht: value B11 'Hinweis: Die Aktuelle Wertespalte repräsentiert die Werte der veränderbaren'
+Szenariobericht: value B12 'Zellen zum Zeitpunkt, als der Szenariobericht erstellt wurde. Veränderbare Zellen'
+Szenariobericht: value B13 'für Szenarien sind in grau hervorgehoben.'
+Szenariobericht 2: value B2 'Szenariobericht'
+Szenariobericht 2: value D3 'Aktuelle Werte:'
+Szenariobericht 2: value E3 'Order'
+Szenariobericht 2: value F3 'Blank'
+Szenariobericht 2: value G3 'Dates'
+Szenariobericht 2: value E4 'Erstellt von U am D'
+Szenariobericht 2: value F4 'Erstellt von U am D'
+Szenariobericht 2: value G4 'Erstellt von U am D'
+Szenariobericht 2: value B5 'Veränderbare Zellen:'
+Szenariobericht 2: value C6 '$D$4'
+Szenariobericht 2: value D6 5
+Szenariobericht 2: value E6 5
+Szenariobericht 2: value F6 5
+Szenariobericht 2: value G6 5
+Szenariobericht 2: value C7 '$C$2'
+Szenariobericht 2: value E7 0.05
+Szenariobericht 2: value C8 '$B$1'
+Szenariobericht 2: value D8 100
+Szenariobericht 2: value E8 100
+Szenariobericht 2: value G8 46387
+Szenariobericht 2: value C9 '$E$9'
+Szenariobericht 2: value G9 0.520833333333
+Szenariobericht 2: value B10 'Ergebniszellen:'
+Szenariobericht 2: value C11 '$D$4'
+Szenariobericht 2: value D11 5
+Szenariobericht 2: value E11 5
+Szenariobericht 2: value F11 5
+Szenariobericht 2: value G11 5
+Szenariobericht 2: value B12 'Hinweis: Die Aktuelle Wertespalte repräsentiert die Werte der veränderbaren'
+Szenariobericht 2: value B13 'Zellen zum Zeitpunkt, als der Szenariobericht erstellt wurde. Veränderbare Zellen'
+Szenariobericht 2: value B14 'für Szenarien sind in grau hervorgehoben.'
+Model: value B1 100
+Model: value D4 5
+== report of names	FB24700838EF
+sheet 1 Szenariobericht
+sheet 2 Model
+sheet 3 Other
+name <definedName name=Alpha>Model!$B$1</definedName>
+name <definedName name=Both>Model!$B$1:$B$2</definedName>
+name <definedName name=Calc>Model!$B$2*1</definedName>
+name <definedName name=Relative>Model!B3</definedName>
+name <definedName name=Zeta>Model!$B$1</definedName>
+Szenariobericht: <sheetPr><outlinePr summaryBelow=0/></sheetPr>
+Szenariobericht: <sheetView showGridLines=0/>
+Szenariobericht: default outlineLevelRow=1
+Szenariobericht: default outlineLevelCol=1
+Szenariobericht: cols C:C width=6.140625 customWidth=1 bestFit=1
+Szenariobericht: cols D:E width=12.855469 customWidth=1 bestFit=1 outlineLevel=1
+Szenariobericht: cell B2 filled font<b/><sz val=12/><color indexed=9/> <fill><patternFill patternType=solid><fgColor indexed=20/><bgColor indexed=24/></patternFill></fill> <border><top style=medium></top></border> <alignment horizontal=left/>
+Szenariobericht: cell C2 font<b/><sz val=12/><color indexed=9/> <fill><patternFill patternType=solid><fgColor indexed=20/><bgColor indexed=24/></patternFill></fill> <border><top style=medium></top></border> <alignment horizontal=left/>
+Szenariobericht: cell D2 font<sz val=10/><color indexed=9/> <fill><patternFill patternType=solid><fgColor indexed=20/><bgColor indexed=24/></patternFill></fill> <border><top style=medium></top></border> <alignment horizontal=right/>
+Szenariobericht: cell E2 font<sz val=10/><color indexed=9/> <fill><patternFill patternType=solid><fgColor indexed=20/><bgColor indexed=24/></patternFill></fill> <border><top style=medium></top></border> <alignment horizontal=right/>
+Szenariobericht: row 3 collapsed
+Szenariobericht: cell B3 font<b/><sz val=12/><color indexed=9/> <fill><patternFill patternType=solid><fgColor indexed=20/><bgColor indexed=24/></patternFill></fill> <border><bottom style=thin></bottom></border> <alignment horizontal=left/>
+Szenariobericht: cell C3 font<b/><sz val=12/><color indexed=9/> <fill><patternFill patternType=solid><fgColor indexed=20/><bgColor indexed=24/></patternFill></fill> <border><bottom style=thin></bottom></border> <alignment horizontal=left/>
+Szenariobericht: cell D3 filled font<sz val=10/><color indexed=9/> <fill><patternFill patternType=solid><fgColor indexed=20/><bgColor indexed=24/></patternFill></fill> <border><bottom style=thin></bottom></border> <alignment horizontal=right/>
+Szenariobericht: cell E3 filled font<sz val=10/><color indexed=9/> <fill><patternFill patternType=solid><fgColor indexed=20/><bgColor indexed=24/></patternFill></fill> <border><bottom style=thin></bottom></border> <alignment horizontal=right/>
+Szenariobericht: row 4 hidden level=1
+Szenariobericht: cell B4 font<b/><color indexed=8/> <fill><patternFill patternType=solid><fgColor indexed=22/><bgColor indexed=24/></patternFill></fill> <alignment horizontal=left/>
+Szenariobericht: cell C4 font<b/><color indexed=8/> <fill><patternFill patternType=solid><fgColor indexed=22/><bgColor indexed=24/></patternFill></fill> <alignment horizontal=left/>
+Szenariobericht: cell E4 filled font<sz val=8/> <alignment vertical=top wrapText=1/>
+Szenariobericht: cell B5 filled font<b/><color indexed=18/> <fill><patternFill patternType=solid><fgColor indexed=22/><bgColor indexed=24/></patternFill></fill> <border><top style=thin></top><bottom style=thin></bottom></border> <alignment horizontal=left/>
+Szenariobericht: cell C5 font<b/><color indexed=18/> <fill><patternFill patternType=solid><fgColor indexed=22/><bgColor indexed=24/></patternFill></fill> <border><top style=thin></top><bottom style=thin></bottom></border> <alignment horizontal=left/>
+Szenariobericht: cell D5 <border><top style=thin></top><bottom style=thin></bottom></border>
+Szenariobericht: cell E5 <border><top style=thin></top><bottom style=thin></bottom></border>
+Szenariobericht: row 6 level=1
+Szenariobericht: cell B6 font<b/><color indexed=8/> <fill><patternFill patternType=solid><fgColor indexed=22/><bgColor indexed=24/></patternFill></fill> <alignment horizontal=left/>
+Szenariobericht: cell C6 filled font<b/><color indexed=8/> <fill><patternFill patternType=solid><fgColor indexed=22/><bgColor indexed=24/></patternFill></fill> <alignment horizontal=left/>
+Szenariobericht: cell D6 filled
+Szenariobericht: cell E6 filled <fill><patternFill patternType=solid><fgColor indexed=22/><bgColor indexed=7/></patternFill></fill>
+Szenariobericht: row 7 level=1
+Szenariobericht: cell B7 font<b/><color indexed=8/> <fill><patternFill patternType=solid><fgColor indexed=22/><bgColor indexed=24/></patternFill></fill> <alignment horizontal=left/>
+Szenariobericht: cell C7 filled font<b/><color indexed=8/> <fill><patternFill patternType=solid><fgColor indexed=22/><bgColor indexed=24/></patternFill></fill> <alignment horizontal=left/>
+Szenariobericht: cell D7 filled
+Szenariobericht: cell E7 filled <fill><patternFill patternType=solid><fgColor indexed=22/><bgColor indexed=7/></patternFill></fill>
+Szenariobericht: row 8 level=1
+Szenariobericht: cell B8 font<b/><color indexed=8/> <fill><patternFill patternType=solid><fgColor indexed=22/><bgColor indexed=24/></patternFill></fill> <alignment horizontal=left/>
+Szenariobericht: cell C8 filled font<b/><color indexed=8/> <fill><patternFill patternType=solid><fgColor indexed=22/><bgColor indexed=24/></patternFill></fill> <alignment horizontal=left/>
+Szenariobericht: cell D8 filled
+Szenariobericht: cell E8 filled <fill><patternFill patternType=solid><fgColor indexed=22/><bgColor indexed=7/></patternFill></fill>
+Szenariobericht: cell B9 filled font<b/><color indexed=18/> <fill><patternFill patternType=solid><fgColor indexed=22/><bgColor indexed=24/></patternFill></fill> <border><top style=thin></top><bottom style=thin></bottom></border> <alignment horizontal=left/>
+Szenariobericht: cell C9 font<b/><color indexed=18/> <fill><patternFill patternType=solid><fgColor indexed=22/><bgColor indexed=24/></patternFill></fill> <border><top style=thin></top><bottom style=thin></bottom></border> <alignment horizontal=left/>
+Szenariobericht: cell D9 <border><top style=thin></top><bottom style=thin></bottom></border>
+Szenariobericht: cell E9 <border><top style=thin></top><bottom style=thin></bottom></border>
+Szenariobericht: row 10 level=1
+Szenariobericht: cell B10 font<b/><color indexed=8/> <fill><patternFill patternType=solid><fgColor indexed=22/><bgColor indexed=24/></patternFill></fill> <alignment horizontal=left/>
+Szenariobericht: cell C10 filled font<b/><color indexed=8/> <fill><patternFill patternType=solid><fgColor indexed=22/><bgColor indexed=24/></patternFill></fill> <alignment horizontal=left/>
+Szenariobericht: cell D10 filled
+Szenariobericht: cell E10 filled
+Szenariobericht: row 11 level=1
+Szenariobericht: cell B11 font<b/><color indexed=8/> <fill><patternFill patternType=solid><fgColor indexed=22/><bgColor indexed=24/></patternFill></fill> <alignment horizontal=left/>
+Szenariobericht: cell C11 filled font<b/><color indexed=8/> <fill><patternFill patternType=solid><fgColor indexed=22/><bgColor indexed=24/></patternFill></fill> <alignment horizontal=left/>
+Szenariobericht: cell D11 filled
+Szenariobericht: cell E11 filled
+Szenariobericht: row 12 level=1
+Szenariobericht: cell B12 font<b/><color indexed=8/> <fill><patternFill patternType=solid><fgColor indexed=22/><bgColor indexed=24/></patternFill></fill> <border><bottom style=medium></bottom></border> <alignment horizontal=left/>
+Szenariobericht: cell C12 filled font<b/><color indexed=8/> <fill><patternFill patternType=solid><fgColor indexed=22/><bgColor indexed=24/></patternFill></fill> <border><bottom style=medium></bottom></border> <alignment horizontal=left/>
+Szenariobericht: cell D12 filled <border><bottom style=medium></bottom></border>
+Szenariobericht: cell E12 filled <border><bottom style=medium></bottom></border>
+Szenariobericht: cell B13 filled
+Szenariobericht: cell B14 filled
+Szenariobericht: cell B15 filled
+Szenariobericht: <pageMargins bottom=0.787402 footer=0.3 header=0.3 left=0.7 right=0.7 top=0.787402/>
+Model: cell B1 filled
+Model: cell B2 filled
+Model: cell B3 filled
+Model: scenarios current=0 sqref=B1:B3
+Model: scenario 'One' locked count=3 comment='Erstellt von U am D': B1='4', B2='5', B3='6'
+Szenariobericht: value B2 'Szenariobericht'
+Szenariobericht: value D3 'Aktuelle Werte:'
+Szenariobericht: value E3 'One'
+Szenariobericht: value E4 'Erstellt von U am D'
+Szenariobericht: value B5 'Veränderbare Zellen:'
+Szenariobericht: value C6 'Alpha'
+Szenariobericht: value D6 1
+Szenariobericht: value E6 4
+Szenariobericht: value C7 '$B$2'
+Szenariobericht: value D7 2
+Szenariobericht: value E7 5
+Szenariobericht: value C8 '$B$3'
+Szenariobericht: value D8 3
+Szenariobericht: value E8 6
+Szenariobericht: value B9 'Ergebniszellen:'
+Szenariobericht: value C10 'Alpha'
+Szenariobericht: value D10 1
+Szenariobericht: value E10 4
+Szenariobericht: value C11 '$B$2'
+Szenariobericht: value D11 2
+Szenariobericht: value E11 5
+Szenariobericht: value C12 '$B$3'
+Szenariobericht: value D12 3
+Szenariobericht: value E12 6
+Szenariobericht: value B13 'Hinweis: Die Aktuelle Wertespalte repräsentiert die Werte der veränderbaren'
+Szenariobericht: value B14 'Zellen zum Zeitpunkt, als der Szenariobericht erstellt wurde. Veränderbare Zellen'
+Szenariobericht: value B15 'für Szenarien sind in grau hervorgehoben.'
+Model: value B1 1
+Model: value B2 2
+Model: value B3 3
+== no scenarios	2AAB41F51D62
+refused scenario-summary B1
+sheet 1 Sheet1
+sheet 2 Sheet2

@@ -1,0 +1,690 @@
+{"excel":"16.0.20625","asked":"2026-12-23T15:26:43"}
+{"q":"Record.FieldCount(r)","a":"3"}
+{"q":"Record.FieldCount([])","a":"0"}
+{"q":"Record.FieldCount(null)","a":"error Expression.Error | [Value = null, Type = type record]"}
+{"q":"Record.FieldNames(r)","a":"<{text}> {\"a\", \"b\", \"c\"}"}
+{"q":"Record.FieldNames([])","a":"<{text}> {}"}
+{"q":"Record.FieldValues(r)","a":"{1, \"x\", null}"}
+{"q":"Record.FieldValues([])","a":"{}"}
+{"q":"Record.Field(r, \"a\")","a":"1"}
+{"q":"Record.Field(r, \"x\")","a":"error Expression.Error | [a = 1, b = \"x\", c = null]"}
+{"q":"Record.Field(r, null)","a":"error Expression.Error | [Value = null, Type = type text]"}
+{"q":"Record.Field(null, \"a\")","a":"error Expression.Error | [Value = null, Type = type record]"}
+{"q":"Record.FieldOrDefault(r, \"a\")","a":"1"}
+{"q":"Record.FieldOrDefault(r, \"x\")","a":"null"}
+{"q":"Record.FieldOrDefault(r, \"x\", 5)","a":"5"}
+{"q":"Record.FieldOrDefault(r, \"c\", 5)","a":"null"}
+{"q":"Record.FieldOrDefault(null, \"a\", 5)","a":"5"}
+{"q":"Record.FieldOrDefault([a = error \"e\"], \"a\", 5)","a":"error Expression.Error | e | null"}
+{"q":"Record.HasFields(r, \"a\")","a":"true"}
+{"q":"Record.HasFields(r, {\"a\", \"b\"})","a":"true"}
+{"q":"Record.HasFields(r, {\"a\", \"x\"})","a":"false"}
+{"q":"Record.HasFields(r, {})","a":"true"}
+{"q":"Record.HasFields(r, 1)","a":"error Expression.Error | 1"}
+{"q":"Record.HasFields(r, \"A\")","a":"false"}
+{"q":"Record.AddField(r, \"d\", 5)","a":"<[a = any, b = any, c = any, d = number]> [a = 1, b = \"x\", c = null, d = 5]"}
+{"q":"Record.AddField(r, \"a\", 5)","a":"error Expression.Error | [Name = \"a\", Value = null]"}
+{"q":"Record.AddField(r, \"d\", () => 5, true)","a":"[a = 1, b = \"x\", c = null, d = 5]"}
+{"q":"Record.AddField(r, \"d\", () => error \"z\", true)","a":"[a = 1, b = \"x\", c = null, d = error Expression.Error | z | null]"}
+{"q":"Record.AddField(r, \"d\", () => 5, false)","a":"<[a = any, b = any, c = any, d = function () as any]> [a = 1, b = \"x\", c = null, d = function () as any]"}
+{"q":"Record.AddField(r, \"d\", 5, true)","a":"error Expression.Error | [Value = 5, Type = type function]"}
+{"q":"Record.AddField(r, null, 5)","a":"error Expression.Error | [Value = null, Type = type text]"}
+{"q":"Record.Combine({[a = 1], [b = 2]})","a":"[a = 1, b = 2]"}
+{"q":"Record.Combine({[a = 1], [a = 2]})","a":"[a = 2]"}
+{"q":"Record.Combine({})","a":"[]"}
+{"q":"Record.Combine({[a = 1], null})","a":"error Expression.Error | [Value = null, Type = type record]"}
+{"q":"Record.RemoveFields(r, \"a\")","a":"[b = \"x\", c = null]"}
+{"q":"Record.RemoveFields(r, {\"a\", \"c\"})","a":"[b = \"x\"]"}
+{"q":"Record.RemoveFields(r, \"x\")","a":"error Expression.Error | [a = 1, b = \"x\", c = null]"}
+{"q":"Record.RemoveFields(r, \"x\", MissingField.Ignore)","a":"[a = 1, b = \"x\", c = null]"}
+{"q":"Record.RemoveFields(r, \"x\", MissingField.UseNull)","a":"[a = 1, b = \"x\", c = null]"}
+{"q":"Record.RemoveFields(r, {\"a\", \"x\"}, MissingField.Ignore)","a":"[b = \"x\", c = null]"}
+{"q":"Record.RemoveFields(r, {})","a":"[a = 1, b = \"x\", c = null]"}
+{"q":"Record.RemoveFields(r, {\"a\", \"a\"})","a":"error Expression.Error | [Name = \"a\", Value = null]"}
+{"q":"Record.RemoveFields(r, 1)","a":"error Expression.Error | 1"}
+{"q":"Record.RemoveFields(r, \"x\", 7)","a":"error Expression.Error | 7"}
+{"q":"Record.SelectFields(r, \"a\")","a":"[a = 1]"}
+{"q":"Record.SelectFields(r, {\"c\", \"a\"})","a":"[c = null, a = 1]"}
+{"q":"Record.SelectFields(r, \"x\")","a":"error Expression.Error | [a = 1, b = \"x\", c = null]"}
+{"q":"Record.SelectFields(r, {\"a\", \"x\"}, MissingField.Ignore)","a":"[a = 1]"}
+{"q":"Record.SelectFields(r, {\"a\", \"x\"}, MissingField.UseNull)","a":"<[a = any, x = null]> [a = 1, x = null]"}
+{"q":"Record.SelectFields(r, {})","a":"[]"}
+{"q":"Record.SelectFields(r, {\"a\", \"a\"})","a":"error Expression.Error | [Name = \"a\", Value = null]"}
+{"q":"Record.RenameFields(r, {\"a\", \"z\"})","a":"[z = 1, b = \"x\", c = null]"}
+{"q":"Record.RenameFields(r, {{\"a\", \"z\"}, {\"b\", \"y\"}})","a":"[z = 1, y = \"x\", c = null]"}
+{"q":"Record.RenameFields(r, {{\"a\", \"b\"}, {\"b\", \"a\"}})","a":"[b = 1, a = \"x\", c = null]"}
+{"q":"Record.RenameFields(r, {\"a\", \"b\"})","a":"error Expression.Error | [Name = \"b\", Value = null]"}
+{"q":"Record.RenameFields(r, {\"x\", \"y\"})","a":"error Expression.Error | [a = 1, b = \"x\", c = null]"}
+{"q":"Record.RenameFields(r, {\"x\", \"y\"}, MissingField.Ignore)","a":"[a = 1, b = \"x\", c = null]"}
+{"q":"Record.RenameFields(r, {\"x\", \"y\"}, MissingField.UseNull)","a":"<[a = any, b = any, c = any, y = null]> [a = 1, b = \"x\", c = null, y = null]"}
+{"q":"Record.RenameFields(r, {})","a":"[a = 1, b = \"x\", c = null]"}
+{"q":"Record.RenameFields(r, {\"a\"})","a":"error Expression.Error | {\"a\"}"}
+{"q":"Record.RenameFields(r, {\"a\", \"a\"})","a":"[a = 1, b = \"x\", c = null]"}
+{"q":"Record.RenameFields(r, {{\"a\", \"z\"}, {\"a\", \"y\"}})","a":"error Expression.Error | [Name = \"a\", Value = null]"}
+{"q":"Record.ReorderFields(r, {\"c\", \"a\"})","a":"[c = null, b = \"x\", a = 1]"}
+{"q":"Record.ReorderFields(r, {\"c\", \"b\", \"a\"})","a":"[c = null, b = \"x\", a = 1]"}
+{"q":"Record.ReorderFields(r, {\"b\"})","a":"[a = 1, b = \"x\", c = null]"}
+{"q":"Record.ReorderFields(r, {\"x\"})","a":"error Expression.Error | [a = 1, b = \"x\", c = null]"}
+{"q":"Record.ReorderFields(r, {\"x\", \"a\"}, MissingField.Ignore)","a":"[b = \"x\", c = null, a = 1]"}
+{"q":"Record.ReorderFields(r, {\"x\", \"a\"}, MissingField.UseNull)","a":"<[x = null, b = any, c = any, a = any]> [x = null, b = \"x\", c = null, a = 1]"}
+{"q":"Record.ReorderFields([a=1,b=2,c=3,d=4,e=5], {\"d\",\"b\"})","a":"[a = 1, d = 4, c = 3, b = 2, e = 5]"}
+{"q":"Record.TransformFields([a = \"1\", b = \"2\"], {\"a\", Number.From})","a":"<[a = nullable number, b = any]> [a = 1, b = \"2\"]"}
+{"q":"Record.TransformFields([a = \"1\", b = \"2\"], {{\"a\", Number.From}, {\"b\", each _ & \"!\"}})","a":"<[a = nullable number, b = any]> [a = 1, b = \"2!\"]"}
+{"q":"Record.TransformFields([a = \"1\"], {\"x\", Number.From})","a":"error Expression.Error | [a = \"1\"]"}
+{"q":"Record.TransformFields([a = \"1\"], {\"x\", Number.From}, MissingField.Ignore)","a":"[a = \"1\"]"}
+{"q":"Record.TransformFields([a = \"1\"], {\"x\", each 5}, MissingField.UseNull)","a":"[a = \"1\", x = 5]"}
+{"q":"Record.TransformFields([a = \"1\"], {})","a":"[a = \"1\"]"}
+{"q":"Record.TransformFields([a = \"q\"], {\"a\", Number.From})","a":"<[a = nullable number]> [a = error DataFormat.Error | \"q\"]"}
+{"q":"Record.TransformFields([a = 1], {\"a\", each _ + 1, type number})","a":"error Expression.Error | {\"a\", function (_ as any) as any, type number}"}
+{"q":"Record.FromList({1, 2}, {\"a\", \"b\"})","a":"[a = 1, b = 2]"}
+{"q":"Record.FromList({1}, {\"a\", \"b\"})","a":"error Expression.Error | {1}"}
+{"q":"Record.FromList({1, 2, 3}, {\"a\", \"b\"})","a":"error Expression.Error | {1, 2, 3}"}
+{"q":"Record.FromList({}, {})","a":"[]"}
+{"q":"Record.FromList({1, 2}, type [a = number, b = number])","a":"<[a = number, b = number]> [a = 1, b = 2]"}
+{"q":"Record.FromList({1, 2}, {\"a\", \"a\"})","a":"error Expression.Error | [Name = \"a\", Value = null]"}
+{"q":"Record.FromList({1}, type [a = number, optional b = number])","a":"error Expression.Error | {1}"}
+{"q":"Record.FromTable(#table({\"Name\", \"Value\"}, {{\"a\", 1}, {\"b\", 2}}))","a":"[a = 1, b = 2]"}
+{"q":"Record.FromTable(#table({\"x\", \"y\"}, {{\"a\", 1}}))","a":"error Expression.Error | [x = \"a\", y = 1]"}
+{"q":"Record.FromTable(#table({\"Name\", \"Value\", \"z\"}, {{\"a\", 1, 2}}))","a":"[a = 1]"}
+{"q":"Record.FromTable(#table({\"Name\", \"Value\"}, {{\"a\", 1}, {\"a\", 2}}))","a":"error Expression.Error | [Name = \"a\", Value = null]"}
+{"q":"Record.FromTable(#table({\"Name\", \"Value\"}, {}))","a":"[]"}
+{"q":"Record.ToList(r)","a":"{1, \"x\", null}"}
+{"q":"Record.ToList([])","a":"{}"}
+{"q":"Record.ToList([a = error \"e\"])","a":"{error Expression.Error | e | null}"}
+{"q":"Record.ToTable(r)","a":"table [Name = text, Value = any] {{\"a\", 1}, {\"b\", \"x\"}, {\"c\", null}}"}
+{"q":"Record.ToTable([])","a":"table [Name = text, Value = any] {}"}
+{"q":"Geography.FromWellKnownText(\"POINT(0 0)\")","a":"[Kind = \"POINT\", Longitude = 0, Latitude = 0]"}
+{"q":"Record.Type","a":"type record"}
+{"q":"MissingField.Error","a":"0"}
+{"q":"MissingField.Ignore","a":"1"}
+{"q":"MissingField.UseNull","a":"2"}
+{"q":"Value.Type(Record.AddField(Value.ReplaceType([a=1], type [a=number]), \"b\", 2))","a":"type [a = number, b = number]"}
+{"q":"Value.Type(Record.SelectFields(Value.ReplaceType([a=1,b=2], type [a=number,b=number]), \"a\"))","a":"type [a = number]"}
+{"q":"Value.Type(Record.RemoveFields(Value.ReplaceType([a=1,b=2], type [a=number,b=number]), \"a\"))","a":"type [b = number]"}
+{"q":"Value.Type(Record.RenameFields(Value.ReplaceType([a=1,b=2], type [a=number,b=number]), {\"a\",\"z\"}))","a":"type [z = number, b = number]"}
+{"q":"Value.Type(Record.ReorderFields(Value.ReplaceType([a=1,b=2], type [a=number,b=number]), {\"b\",\"a\"}))","a":"type [b = number, a = number]"}
+{"q":"Value.Type(Record.TransformFields(Value.ReplaceType([a=1,b=2], type [a=number,b=number]), {\"a\", each \"x\"}))","a":"type [a = any, b = number]"}
+{"q":"Value.Type(Record.TransformFields(Value.ReplaceType([a=1,b=2], type [a=number,b=number]), {\"a\", each \"x\", type text}))","a":"error Expression.Error | {\"a\", function (_ as any) as any, type text}"}
+{"q":"Value.Type(Record.FromList({1}, {\"a\"}))","a":"type [a = any]"}
+{"q":"Value.Type(Record.FromList({1}, type [a=number]))","a":"type [a = number]"}
+{"q":"Value.Type(Record.Combine({Value.ReplaceType([a=1], type [a=number]), [b=1]}))","a":"type [a = number, b = any]"}
+{"q":"Value.Type(Record.ToTable([a=1]))","a":"type table [Name = text, Value = any]"}
+{"q":"Splitter.SplitByNothing()(\"a,b\")","a":"{\"a,b\"}"}
+{"q":"Splitter.SplitByNothing()(null)","a":"{null}"}
+{"q":"Splitter.SplitByNothing()(1)","a":"{1}"}
+{"q":"Splitter.SplitTextByDelimiter(\",\")(\"a,b,c\")","a":"{\"a\", \"b\", \"c\"}"}
+{"q":"Splitter.SplitTextByDelimiter(\",\")(\"a,\"\"b,c\"\",d\")","a":"{\"a\", \"b,c\", \"d\"}"}
+{"q":"Splitter.SplitTextByDelimiter(\",\", QuoteStyle.Csv)(\"a,\"\"b,c\"\",d\")","a":"{\"a\", \"b,c\", \"d\"}"}
+{"q":"Splitter.SplitTextByDelimiter(\",\", QuoteStyle.None)(\"a,\"\"b,c\"\",d\")","a":"{\"a\", \"\\\"b\", \"c\\\"\", \"d\"}"}
+{"q":"Splitter.SplitTextByDelimiter(\",\")(\"a,\"\"b\"\"\"\"c\"\",d\")","a":"{\"a\", \"b\\\"c\", \"d\"}"}
+{"q":"Splitter.SplitTextByDelimiter(\",\")(\"a,b\"\"c\"\",d\")","a":"{\"a\", \"bc\", \"d\"}"}
+{"q":"Splitter.SplitTextByDelimiter(\",\")(\"\"\"a\"\"b,c\")","a":"{\"ab\", \"c\"}"}
+{"q":"Splitter.SplitTextByDelimiter(\",\")(\"\"\"a,b\")","a":"{\"a,b\"}"}
+{"q":"Splitter.SplitTextByDelimiter(\",\")(\"\")","a":"{\"\"}"}
+{"q":"Splitter.SplitTextByDelimiter(\",\")(null)","a":"{}"}
+{"q":"Splitter.SplitTextByDelimiter(\",\")(\",\")","a":"{\"\", \"\"}"}
+{"q":"Splitter.SplitTextByDelimiter(\", \")(\"a, b,c\")","a":"{\"a\", \"b,c\"}"}
+{"q":"Splitter.SplitTextByDelimiter(\"\")(\"abc\")","a":"error Expression.Error | \"\""}
+{"q":"Splitter.SplitTextByDelimiter(\"--\")(\"a--b---c\")","a":"{\"a\", \"b\", \"-c\"}"}
+{"q":"Splitter.SplitTextByDelimiter(\",\")(1)","a":"error Expression.Error | [Value = 1, Type = type text]"}
+{"q":"Splitter.SplitTextByDelimiter(null)","a":"error Expression.Error | [Value = null, Type = type text]"}
+{"q":"Splitter.SplitTextByDelimiter(\",\", 5)","a":"error Expression.Error | 5"}
+{"q":"Splitter.SplitTextByDelimiter(\",\", null)(\"a,\"\"b,c\"\"\")","a":"{\"a\", \"b,c\"}"}
+{"q":"Splitter.SplitTextByDelimiter(\",\")","a":"function (line as any) as any meta [Text.ToText = true]"}
+{"q":"Splitter.SplitTextByAnyDelimiter({\",\", \";\"})(\"a,b;c\")","a":"{\"a\", \"b\", \"c\"}"}
+{"q":"Splitter.SplitTextByAnyDelimiter({\",\", \";\"})(\"a,\"\"b;c\"\",d\")","a":"{\"a\", \"b;c\", \"d\"}"}
+{"q":"Splitter.SplitTextByAnyDelimiter({\",\", \";\"}, QuoteStyle.Csv)(\"a,\"\"b;c\"\",d\")","a":"{\"a\", \"b;c\", \"d\"}"}
+{"q":"Splitter.SplitTextByAnyDelimiter({\",\", \";\"}, QuoteStyle.None)(\"a,\"\"b;c\"\",d\")","a":"{\"a\", \"\\\"b\", \"c\\\"\", \"d\"}"}
+{"q":"Splitter.SplitTextByAnyDelimiter({\",\", \";\"}, QuoteStyle.Csv, false)(\"a,\"\"b;c,d\")","a":"{\"a\", \"b;c,d\"}"}
+{"q":"Splitter.SplitTextByAnyDelimiter({\",\", \";\"}, QuoteStyle.Csv, true)(\"a,\"\"b;c,d\")","a":"{\"a,b\", \"c\", \"d\"}"}
+{"q":"Splitter.SplitTextByAnyDelimiter({\"a\", \"ab\"})(\"xaby\")","a":"{\"x\", \"by\"}"}
+{"q":"Splitter.SplitTextByAnyDelimiter({})(\"abc\")","a":"{\"abc\"}"}
+{"q":"Splitter.SplitTextByAnyDelimiter({\",\", \";\"})(null)","a":"{}"}
+{"q":"Splitter.SplitTextByEachDelimiter({\",\", \";\"})(\"a,b;c,d\")","a":"{\"a\", \"b\", \"c,d\"}"}
+{"q":"Splitter.SplitTextByEachDelimiter({\",\", \",\"})(\"a,b;c,d,e\")","a":"{\"a\", \"b;c\", \"d,e\"}"}
+{"q":"Splitter.SplitTextByEachDelimiter({\",\", \";\"}, QuoteStyle.None, true)(\"a,b;c,d\")","a":"{\"a,b\", \"c\", \"d\"}"}
+{"q":"Splitter.SplitTextByEachDelimiter({\",\"}, QuoteStyle.None, true)(\"a,b;c,d\")","a":"{\"a,b;c\", \"d\"}"}
+{"q":"Splitter.SplitTextByEachDelimiter({\",\"}, QuoteStyle.Csv)(\"a,\"\"b,c\"\",d\")","a":"{\"a\", \"b,c,d\"}"}
+{"q":"Splitter.SplitTextByEachDelimiter({\";\", \",\"})(\"a,b,c\")","a":"{\"a,b,c\"}"}
+{"q":"Splitter.SplitTextByEachDelimiter({})(\"abc\")","a":"{\"abc\"}"}
+{"q":"Splitter.SplitTextByEachDelimiter({\",\"})(null)","a":"{}"}
+{"q":"Splitter.SplitTextByLengths({2, 3})(\"AB123\")","a":"{\"AB\", \"123\"}"}
+{"q":"Splitter.SplitTextByLengths({2, 3})(\"AB1234\")","a":"{\"AB\", \"123\"}"}
+{"q":"Splitter.SplitTextByLengths({2, 3})(\"AB\")","a":"{\"AB\", \"\"}"}
+{"q":"Splitter.SplitTextByLengths({2, 3})(\"A\")","a":"{\"A\", \"\"}"}
+{"q":"Splitter.SplitTextByLengths({2, 3}, true)(\"RedmondWA98052\")","a":"{\"980\", \"52\"}"}
+{"q":"Splitter.SplitTextByLengths({5, 2}, true)(\"RedmondWA98052\")","a":"{\"WA\", \"98052\"}"}
+{"q":"Splitter.SplitTextByLengths({0, 2})(\"abc\")","a":"{\"\", \"ab\"}"}
+{"q":"Splitter.SplitTextByLengths({-1})(\"abc\")","a":"error Expression.Error | -1"}
+{"q":"Splitter.SplitTextByLengths({})(\"abc\")","a":"{}"}
+{"q":"Splitter.SplitTextByLengths({2})(null)","a":"{}"}
+{"q":"Splitter.SplitTextByPositions({0, 3, 4})(\"ABC|12345\")","a":"{\"ABC\", \"|\", \"12345\"}"}
+{"q":"Splitter.SplitTextByPositions({0, 5}, true)(\"Redmond98052\")","a":"{\"Redmond\", \"98052\"}"}
+{"q":"Splitter.SplitTextByPositions({2, 4})(\"abcdef\")","a":"{\"cd\", \"ef\"}"}
+{"q":"Splitter.SplitTextByPositions({0, 9})(\"abc\")","a":"{\"abc\", \"\"}"}
+{"q":"Splitter.SplitTextByPositions({3, 1})(\"abcdef\")","a":"error Expression.Error | 1"}
+{"q":"Splitter.SplitTextByPositions({-1})(\"abc\")","a":"error Expression.Error | -1"}
+{"q":"Splitter.SplitTextByPositions({})(\"abc\")","a":"{}"}
+{"q":"Splitter.SplitTextByPositions({0, 1})(null)","a":"{}"}
+{"q":"Splitter.SplitTextByRanges({{0, 4}, {2, 10}})(\"codelimiter\")","a":"{\"code\", \"delimiter\"}"}
+{"q":"Splitter.SplitTextByRanges({{0, 5}, {6, 2}}, true)(\"RedmondWA?98052\")","a":"{\"WA\", \"98052\"}"}
+{"q":"Splitter.SplitTextByRanges({{0, 2}})(\"abcdef\")","a":"{\"ab\"}"}
+{"q":"Splitter.SplitTextByRanges({{4, 9}})(\"abcdef\")","a":"{\"ef\"}"}
+{"q":"Splitter.SplitTextByRanges({{9, 2}})(\"abcdef\")","a":"{\"\"}"}
+{"q":"Splitter.SplitTextByRanges({})(\"abc\")","a":"{}"}
+{"q":"Splitter.SplitTextByRanges({{0, 1}})(null)","a":"{}"}
+{"q":"Splitter.SplitTextByRepeatedLengths(3)(\"12345678\")","a":"{\"123\", \"456\", \"78\"}"}
+{"q":"Splitter.SplitTextByRepeatedLengths(3, true)(\"87654321\")","a":"{\"87\", \"654\", \"321\"}"}
+{"q":"Splitter.SplitTextByRepeatedLengths(0)(\"abc\")","a":"{\"\"}"}
+{"q":"Splitter.SplitTextByRepeatedLengths(3)(\"\")","a":"{}"}
+{"q":"Splitter.SplitTextByRepeatedLengths(3)(null)","a":"{}"}
+{"q":"Splitter.SplitTextByWhitespace()(\"a b#(tab)c\")","a":"{\"a\", \"b\", \"c\"}"}
+{"q":"Splitter.SplitTextByWhitespace()(\"a  b\")","a":"{\"a\", \"b\"}"}
+{"q":"Splitter.SplitTextByWhitespace()(\" a \")","a":"{\"\", \"a\", \"\"}"}
+{"q":"Splitter.SplitTextByWhitespace(QuoteStyle.None)(\"a \"\"b c\"\" d\")","a":"{\"a\", \"\\\"b\", \"c\\\"\", \"d\"}"}
+{"q":"Splitter.SplitTextByWhitespace()(\"a \"\"b c\"\" d\")","a":"{\"a\", \"b c\", \"d\"}"}
+{"q":"Splitter.SplitTextByWhitespace(QuoteStyle.Csv)(\"a \"\"b c\"\" d\")","a":"{\"a\", \"b c\", \"d\"}"}
+{"q":"Splitter.SplitTextByWhitespace()(\"a#(00A0)b#(lf)c\")","a":"{\"a\", \"b\", \"c\"}"}
+{"q":"Splitter.SplitTextByWhitespace()(null)","a":"{}"}
+{"q":"Splitter.SplitTextByCharacterTransition({\"A\"..\"Z\"}, {\"a\"..\"z\"})(\"Abc\")","a":"{\"A\", \"bc\"}"}
+{"q":"Splitter.SplitTextByCharacterTransition({\"a\"..\"z\"}, {\"0\"..\"9\"})(\"abc123def456\")","a":"{\"abc\", \"123def\", \"456\"}"}
+{"q":"Splitter.SplitTextByCharacterTransition({\"a\"..\"z\"}, {\"A\"..\"Z\"})(\"aBcDe\")","a":"{\"a\", \"Bc\", \"De\"}"}
+{"q":"Splitter.SplitTextByCharacterTransition((c) => not List.Contains({\"A\"..\"Z\"}, c), {\"A\"..\"Z\"})(\"aBcDe\")","a":"{\"a\", \"Bc\", \"De\"}"}
+{"q":"Splitter.SplitTextByCharacterTransition({\"a\"}, {\"a\"})(\"aaa\")","a":"{\"a\", \"a\", \"a\"}"}
+{"q":"Splitter.SplitTextByCharacterTransition({\"a\"}, {\"b\"})(\"\")","a":"{\"\"}"}
+{"q":"Splitter.SplitTextByCharacterTransition({\"a\"}, {\"b\"})(null)","a":"{}"}
+{"q":"Combiner.CombineTextByDelimiter(\";\")({\"a\", \"b\", \"c\"})","a":"\"a;b;c\""}
+{"q":"Combiner.CombineTextByDelimiter(\";\")({\"a\", \"b;c\", \"d\"})","a":"\"a;\\\"b;c\\\";d\""}
+{"q":"Combiner.CombineTextByDelimiter(\";\", QuoteStyle.Csv)({\"a\", \"b;c\", \"d\"})","a":"\"a;\\\"b;c\\\";d\""}
+{"q":"Combiner.CombineTextByDelimiter(\";\", QuoteStyle.None)({\"a\", \"b;c\", \"d\"})","a":"\"a;b;c;d\""}
+{"q":"Combiner.CombineTextByDelimiter(\";\", QuoteStyle.Csv)({\"a\", \"b\"\"c\", \"d\"})","a":"\"a;\\\"b\\\"\\\"c\\\";d\""}
+{"q":"Combiner.CombineTextByDelimiter(\";\", QuoteStyle.Csv)({\"a#(lf)b\", \" c\", \"\"})","a":"\"\\\"a\\nb\\\"; c;\""}
+{"q":"Combiner.CombineTextByDelimiter(\";\")({\"a\", null, \"b\"})","a":"\"a;;b\""}
+{"q":"Combiner.CombineTextByDelimiter(\";\")({})","a":"\"\""}
+{"q":"Combiner.CombineTextByDelimiter(\"\")({\"a\", \"b\"})","a":"\"ab\""}
+{"q":"Combiner.CombineTextByDelimiter(\";\")({1, 2})","a":"error Expression.Error | [Value = 1, Type = type text]"}
+{"q":"Combiner.CombineTextByDelimiter(\";\")(null)","a":"error Expression.Error | [Value = null, Type = type list]"}
+{"q":"Combiner.CombineTextByDelimiter(\";\")","a":"function (list as list) as text"}
+{"q":"Combiner.CombineTextByEachDelimiter({\"=\", \"+\"})({\"a\", \"b\", \"c\"})","a":"\"a=b+c\""}
+{"q":"Combiner.CombineTextByEachDelimiter({\"=\"})({\"a\", \"b\", \"c\"})","a":"\"a=bc\""}
+{"q":"Combiner.CombineTextByEachDelimiter({\"=\", \"+\", \"-\"})({\"a\", \"b\"})","a":"\"a=b\""}
+{"q":"Combiner.CombineTextByEachDelimiter({})({\"a\", \"b\"})","a":"\"ab\""}
+{"q":"Combiner.CombineTextByEachDelimiter({\"=\"}, QuoteStyle.Csv)({\"a=b\", \"c\"})","a":"\"\\\"a=b\\\"=c\""}
+{"q":"Combiner.CombineTextByLengths({1, 2, 3})({\"aa\", \"bbb\", \"cccc\"})","a":"\"abbccc\""}
+{"q":"Combiner.CombineTextByLengths({1, 2, 3}, \"*********\")({\"aa\", \"bbb\", \"cccc\"})","a":"\"abbccc***\""}
+{"q":"Combiner.CombineTextByLengths({3, 3})({\"a\", \"b\"})","a":"\"a  b\""}
+{"q":"Combiner.CombineTextByLengths({3, 3}, \"123456789\")({\"a\", \"b\"})","a":"\"a23b56789\""}
+{"q":"Combiner.CombineTextByLengths({3})({\"a\", \"b\"})","a":"\"a\""}
+{"q":"Combiner.CombineTextByLengths({3, 3})({\"a\"})","a":"\"a  \""}
+{"q":"Combiner.CombineTextByPositions({0, 5, 10})({\"abc\", \"defg\", \"h\"})","a":"\"abc  defg h\""}
+{"q":"Combiner.CombineTextByPositions({0, 2})({\"abcd\", \"x\"})","a":"\"abx\""}
+{"q":"Combiner.CombineTextByPositions({0, 5, 10}, \"----------------\")({\"abc\", \"defg\", \"h\"})","a":"\"abc--defg-h-----\""}
+{"q":"Combiner.CombineTextByPositions({2, 0})({\"a\", \"b\"})","a":"error Expression.Error | 0"}
+{"q":"Combiner.CombineTextByRanges({{0, 1}, {3, 2}, {6, 3}})({\"aa\", \"bbb\", \"cccc\"})","a":"\"a  bb ccc\""}
+{"q":"Combiner.CombineTextByRanges({{0, 1}, {3, 2}, {6, 3}}, \"012345678\")({\"aa\", \"bbb\", \"cccc\"})","a":"\"a12bb5ccc\""}
+{"q":"Combiner.CombineTextByRanges({{0, 3}, {1, 1}})({\"aaa\", \"b\"})","a":"\"aba\""}
+{"q":"Replacer.ReplaceText(\"the quick\", \"quick\", \"slow\")","a":"\"the slow\""}
+{"q":"Replacer.ReplaceText(\"abcabc\", \"b\", \"\")","a":"\"acac\""}
+{"q":"Replacer.ReplaceText(null, \"b\", \"x\")","a":"null"}
+{"q":"Replacer.ReplaceText(\"abc\", \"\", \"x\")","a":"\"abc\""}
+{"q":"Replacer.ReplaceText(1, \"1\", \"2\")","a":"error Expression.Error | [Value = 1, Type = type nullable text]"}
+{"q":"Replacer.ReplaceValue(11, 11, 10)","a":"10"}
+{"q":"Replacer.ReplaceValue(11, 12, 10)","a":"11"}
+{"q":"Replacer.ReplaceValue(null, null, 10)","a":"10"}
+{"q":"Replacer.ReplaceValue(\"a\", \"A\", 10)","a":"\"a\""}
+{"q":"Replacer.ReplaceValue({1}, {1}, 2)","a":"2"}
+{"q":"Comparer.Ordinal(\"a\", \"b\")","a":"-1"}
+{"q":"Comparer.Ordinal(\"b\", \"a\")","a":"1"}
+{"q":"Comparer.Ordinal(\"a\", \"a\")","a":"0"}
+{"q":"Comparer.Ordinal(\"a\", \"A\")","a":"1"}
+{"q":"Comparer.Ordinal(\"a\", \"é\")","a":"-1"}
+{"q":"Comparer.Ordinal(null, \"a\")","a":"error Expression.Error | [Operator = \"<\", Left = null, Right = \"a\"]"}
+{"q":"Comparer.Ordinal(\"a\", null)","a":"error Expression.Error | [Operator = \"<\", Left = \"a\", Right = null]"}
+{"q":"Comparer.Ordinal(null, null)","a":"0"}
+{"q":"Comparer.Ordinal(1, 2)","a":"-1"}
+{"q":"Comparer.Ordinal(\"a\", 1)","a":"error Expression.Error | [Operator = \"<\", Left = \"a\", Right = 1]"}
+{"q":"Comparer.OrdinalIgnoreCase(\"a\", \"A\")","a":"0"}
+{"q":"Comparer.OrdinalIgnoreCase(\"Abc\", \"abd\")","a":"-1"}
+{"q":"Comparer.OrdinalIgnoreCase(\"ä\", \"Ä\")","a":"0"}
+{"q":"Comparer.OrdinalIgnoreCase(\"ß\", \"SS\")","a":"1"}
+{"q":"Comparer.OrdinalIgnoreCase(1, 2)","a":"-1"}
+{"q":"Comparer.OrdinalIgnoreCase(\"_\", \"A\")","a":"1"}
+{"q":"Comparer.OrdinalIgnoreCase(\"_\", \"a\")","a":"1"}
+{"q":"Comparer.FromCulture(\"en-US\")(\"a\", \"b\")","a":"-1"}
+{"q":"Comparer.FromCulture(\"en-US\")(\"a\", \"A\")","a":"-1"}
+{"q":"Comparer.FromCulture(\"en-US\")(\"A\", \"a\")","a":"1"}
+{"q":"Comparer.FromCulture(\"en-US\", true)(\"a\", \"A\")","a":"0"}
+{"q":"Comparer.FromCulture(\"en-US\")(\"a\", \"é\")","a":"-1"}
+{"q":"Comparer.FromCulture(\"en-US\")(\"co-op\", \"coop\")","a":"1"}
+{"q":"Comparer.FromCulture(\"en-US\")(\"co-op\", \"coup\")","a":"-1"}
+{"q":"Comparer.FromCulture(\"en-US\")(\"æ\", \"ae\")","a":"0"}
+{"q":"Comparer.FromCulture(\"de-DE\")(\"ß\", \"ss\")","a":"0"}
+{"q":"Comparer.FromCulture(\"de-DE\", true)(\"Straße\", \"STRASSE\")","a":"0"}
+{"q":"Comparer.FromCulture(\"sv-SE\")(\"ä\", \"z\")","a":"1"}
+{"q":"Comparer.FromCulture(\"de-DE\")(\"ä\", \"z\")","a":"-1"}
+{"q":"Comparer.FromCulture(\"en-US\")(\"a\", null)","a":"1"}
+{"q":"Comparer.FromCulture(\"en-US\")(1, 2)","a":"-1"}
+{"q":"Comparer.FromCulture(\"xx-XX\")","a":"error DataFormat.Error | \"xx-XX\""}
+{"q":"Comparer.FromCulture(\"\")(\"a\", \"B\")","a":"-1"}
+{"q":"Comparer.FromCulture(\"en-US\")","a":"function (x as any, y as any) as number"}
+{"q":"Comparer.Equals(Comparer.OrdinalIgnoreCase, \"a\", \"A\")","a":"true"}
+{"q":"Comparer.Equals(Comparer.Ordinal, \"a\", \"A\")","a":"false"}
+{"q":"Comparer.Equals(Comparer.FromCulture(\"en-US\"), \"1\", \"A\")","a":"false"}
+{"q":"Comparer.Equals(each 0, \"1\", \"A\")","a":"error Expression.Error | [Pattern = null, Arguments = {\"1\", \"A\"}]"}
+{"q":"Culture.Current","a":"\"de-DE\""}
+{"q":"Occurrence.First","a":"0"}
+{"q":"Occurrence.Last","a":"1"}
+{"q":"Occurrence.All","a":"2"}
+{"q":"Occurrence.Optional","a":"0"}
+{"q":"Occurrence.Required","a":"1"}
+{"q":"Occurrence.Repeating","a":"2"}
+{"q":"Order.Ascending","a":"0"}
+{"q":"Order.Descending","a":"1"}
+{"q":"QuoteStyle.None","a":"0"}
+{"q":"QuoteStyle.Csv","a":"1"}
+{"q":"RelativePosition.FromStart","a":"0"}
+{"q":"RelativePosition.FromEnd","a":"1"}
+{"q":"RoundingMode.Up","a":"0"}
+{"q":"RoundingMode.Down","a":"1"}
+{"q":"RoundingMode.AwayFromZero","a":"2"}
+{"q":"RoundingMode.TowardZero","a":"3"}
+{"q":"RoundingMode.ToEven","a":"4"}
+{"q":"Precision.Double","a":"0"}
+{"q":"Precision.Decimal","a":"1"}
+{"q":"TextEncoding.Utf8","a":"65001"}
+{"q":"TextEncoding.Utf16","a":"1200"}
+{"q":"TextEncoding.Unicode","a":"1200"}
+{"q":"TextEncoding.BigEndianUnicode","a":"1201"}
+{"q":"TextEncoding.Ascii","a":"20127"}
+{"q":"TextEncoding.Windows","a":"1252"}
+{"q":"BinaryEncoding.Base64","a":"0"}
+{"q":"BinaryEncoding.Hex","a":"1"}
+{"q":"Compression.None","a":"-1"}
+{"q":"Compression.GZip","a":"0"}
+{"q":"Compression.Deflate","a":"1"}
+{"q":"Compression.Snappy","a":"2"}
+{"q":"Compression.Brotli","a":"3"}
+{"q":"Compression.LZ4","a":"4"}
+{"q":"Compression.Zstandard","a":"5"}
+{"q":"ByteOrder.LittleEndian","a":"0"}
+{"q":"ByteOrder.BigEndian","a":"1"}
+{"q":"PercentileMode.ExcelInc","a":"1"}
+{"q":"PercentileMode.ExcelExc","a":"2"}
+{"q":"PercentileMode.SqlCont","a":"4"}
+{"q":"PercentileMode.SqlDisc","a":"3"}
+{"q":"TraceLevel.Critical","a":"1"}
+{"q":"TraceLevel.Error","a":"2"}
+{"q":"TraceLevel.Warning","a":"4"}
+{"q":"TraceLevel.Information","a":"8"}
+{"q":"TraceLevel.Verbose","a":"16"}
+{"q":"JoinKind.Inner","a":"0"}
+{"q":"GroupKind.Local","a":"0"}
+{"q":"ExtraValues.Error","a":"1"}
+{"q":"CsvStyle.QuoteAfterDelimiter","a":"0"}
+{"q":"Splitter.SplitByNothing()","a":"function (line as any) as any"}
+{"q":"Splitter.SplitTextByAnyDelimiter({\",\"})","a":"function (line as any) as any meta [Text.ToText = true]"}
+{"q":"Splitter.SplitTextByEachDelimiter({\",\"})","a":"function (line as any) as any meta [Text.ToText = true]"}
+{"q":"Splitter.SplitTextByLengths({1})","a":"function (list as nullable text) as list meta [Text.ToText = true]"}
+{"q":"Splitter.SplitTextByPositions({0})","a":"function (list as nullable text) as list meta [Text.ToText = true]"}
+{"q":"Splitter.SplitTextByRanges({{0, 1}})","a":"function (list as nullable text) as list meta [Text.ToText = true]"}
+{"q":"Splitter.SplitTextByRepeatedLengths(1)","a":"function (list as nullable text) as list meta [Text.ToText = true]"}
+{"q":"Splitter.SplitTextByWhitespace()","a":"function (line as any) as any meta [Text.ToText = true]"}
+{"q":"Splitter.SplitTextByCharacterTransition({\"a\"}, {\"b\"})","a":"function (line as any) as any meta [Text.ToText = true]"}
+{"q":"Combiner.CombineTextByEachDelimiter({\",\"})","a":"function (list as list) as text"}
+{"q":"Combiner.CombineTextByLengths({1})","a":"function (fields as list) as text"}
+{"q":"Combiner.CombineTextByPositions({0})","a":"function (fields as list) as text"}
+{"q":"Combiner.CombineTextByRanges({{0, 1}})","a":"function (fields as list) as text"}
+{"q":"Value.Metadata(Splitter.SplitTextByDelimiter(\",\"))","a":"[Text.ToText = true]"}
+{"q":"Value.Metadata(Splitter.SplitTextByDelimiter)","a":"[]"}
+{"q":"Value.Metadata(Combiner.CombineTextByDelimiter(\",\"))","a":"[]"}
+{"q":"Splitter.SplitTextByDelimiter(\",\") = Splitter.SplitTextByDelimiter(\",\")","a":"true"}
+{"q":"Splitter.SplitTextByDelimiter(\",\")(\"a\"\"\"\"b,c\")","a":"{\"ab\", \"c\"}"}
+{"q":"Splitter.SplitTextByDelimiter(\",\")(\"\"\"\"\"\")","a":"{\"\"}"}
+{"q":"Splitter.SplitTextByDelimiter(\",\")(\"a,\"\"\"\"\")","a":"{\"a\", \"\"}"}
+{"q":"Splitter.SplitTextByDelimiter(\",\")(\"\"\"a\"\" ,b\")","a":"{\"a \", \"b\"}"}
+{"q":"Splitter.SplitTextByDelimiter(\"\"\"\")(\"a\"\"b\"\"c\")","a":"{\"a\", \"b\", \"c\"}"}
+{"q":"Splitter.SplitTextByDelimiter(\"\"\"\", QuoteStyle.None)(\"a\"\"b\"\"c\")","a":"{\"a\", \"b\", \"c\"}"}
+{"q":"Splitter.SplitTextByDelimiter(\",\")(\"a#(lf)b,c\")","a":"{\"a\\nb\", \"c\"}"}
+{"q":"Splitter.SplitTextByDelimiter(\"aa\")(\"aaab\")","a":"{\"\", \"ab\"}"}
+{"q":"Splitter.SplitTextByDelimiter(\"A\")(\"banana\")","a":"{\"banana\"}"}
+{"q":"Splitter.SplitTextByDelimiter(\",\")(#date(2024,1,2))","a":"error Expression.Error | [Value = date 2024-01-02, Type = type text]"}
+{"q":"Splitter.SplitTextByDelimiter(\",\")(true)","a":"error Expression.Error | [Value = true, Type = type text]"}
+{"q":"Splitter.SplitTextByDelimiter(\",\")({\"a,b\"})","a":"error Expression.Error | [Value = {\"a,b\"}, Type = type text]"}
+{"q":"Splitter.SplitTextByDelimiter(1)","a":"error Expression.Error | [Value = 1, Type = type text]"}
+{"q":"Splitter.SplitTextByDelimiter(\",\", \"x\")","a":"error Expression.Error | [Value = \"x\", Type = type nullable number]"}
+{"q":"Splitter.SplitTextByAnyDelimiter({\",\", \"\"})(\"a,b\")","a":"error Expression.Error | {\",\", \"\"}"}
+{"q":"Splitter.SplitTextByAnyDelimiter({\",\", 1})(\"a,b\")","a":"error Expression.Error | {\",\", 1}"}
+{"q":"Splitter.SplitTextByAnyDelimiter({\",\", null})(\"a,b\")","a":"error Expression.Error | {\",\", null}"}
+{"q":"Splitter.SplitTextByAnyDelimiter(\",\")(\"a,b\")","a":"error Expression.Error | [Value = \",\", Type = type list]"}
+{"q":"Splitter.SplitTextByAnyDelimiter({})(\"a\"\"b,c\"\"d\")","a":"{\"ab,cd\"}"}
+{"q":"Splitter.SplitTextByAnyDelimiter({\"ab\", \"a\"})(\"xaby\")","a":"{\"x\", \"y\"}"}
+{"q":"Splitter.SplitTextByAnyDelimiter({\",\", \";\"}, QuoteStyle.None, true)(\"a,b;c\")","a":"{\"a\", \"b\", \"c\"}"}
+{"q":"Splitter.SplitTextByAnyDelimiter({\"aa\"}, QuoteStyle.None, true)(\"baaac\")","a":"{\"ba\", \"c\"}"}
+{"q":"Splitter.SplitTextByAnyDelimiter({\",\", \";\"})(1)","a":"error Expression.Error | [Value = 1, Type = type text]"}
+{"q":"Splitter.SplitTextByEachDelimiter({\",\", \"\"})(\"a,b,c\")","a":"error Expression.Error | {\",\", \"\"}"}
+{"q":"Splitter.SplitTextByEachDelimiter({\"\", \",\"})(\"a,b,c\")","a":"error Expression.Error | {\"\", \",\"}"}
+{"q":"Splitter.SplitTextByEachDelimiter({\",\"})(\"a\"\"b\"\"c\")","a":"{\"abc\"}"}
+{"q":"Splitter.SplitTextByEachDelimiter({\",\"}, QuoteStyle.Csv, true)(\"a,\"\"b,c\"\",d\")","a":"{\"a,b,c\", \"d\"}"}
+{"q":"Splitter.SplitTextByEachDelimiter({\",\"})(1)","a":"error Expression.Error | [Value = 1, Type = type text]"}
+{"q":"Splitter.SplitTextByLengths({1.5})(\"abc\")","a":"error Expression.Error | 1.5"}
+{"q":"Splitter.SplitTextByLengths({\"a\"})(\"abc\")","a":"error Expression.Error | \"a\""}
+{"q":"Splitter.SplitTextByLengths({null})(\"abc\")","a":"error Expression.Error | null"}
+{"q":"Splitter.SplitTextByLengths({2, -1})(\"abc\")","a":"error Expression.Error | -1"}
+{"q":"Splitter.SplitTextByLengths({2})(1)","a":"error Expression.Error | [Value = 1, Type = type nullable text]"}
+{"q":"Splitter.SplitTextByLengths({2, 2}, true)(\"abc\")","a":"{\"a\", \"bc\"}"}
+{"q":"Splitter.SplitTextByPositions({1, 1})(\"abc\")","a":"{\"\", \"bc\"}"}
+{"q":"Splitter.SplitTextByPositions({0, 2, 9, 12})(\"abc\")","a":"{\"ab\", \"c\", \"\", \"\"}"}
+{"q":"Splitter.SplitTextByPositions({9})(\"abc\")","a":"{\"\"}"}
+{"q":"Splitter.SplitTextByPositions({2, 4}, true)(\"abcdef\")","a":"{\"ab\", \"cd\"}"}
+{"q":"Splitter.SplitTextByPositions({0, 9}, true)(\"abc\")","a":"{\"\", \"abc\"}"}
+{"q":"Splitter.SplitTextByPositions({0})(1)","a":"error Expression.Error | [Value = 1, Type = type nullable text]"}
+{"q":"Splitter.SplitTextByRanges({{-1, 2}})(\"abc\")","a":"error Expression.Error | {-1, 2}"}
+{"q":"Splitter.SplitTextByRanges({{0, -1}})(\"abc\")","a":"error Expression.Error | {0, -1}"}
+{"q":"Splitter.SplitTextByRanges({{0}})(\"abc\")","a":"error Expression.Error | {0}"}
+{"q":"Splitter.SplitTextByRanges({{0, 1, 2}})(\"abc\")","a":"error Expression.Error | {0, 1, 2}"}
+{"q":"Splitter.SplitTextByRanges({1})(\"abc\")","a":"error Expression.Error | 1"}
+{"q":"Splitter.SplitTextByRanges({{0, null}})(\"abc\")","a":"{\"abc\"}"}
+{"q":"Splitter.SplitTextByRanges({{2, 9}}, true)(\"abcdef\")","a":"{\"abcd\"}"}
+{"q":"Splitter.SplitTextByRepeatedLengths(-1)(\"abc\")","a":"error Expression.Error | -1"}
+{"q":"Splitter.SplitTextByRepeatedLengths(0)(\"\")","a":"{\"\"}"}
+{"q":"Splitter.SplitTextByRepeatedLengths(3)(1)","a":"error Expression.Error | [Value = 1, Type = type nullable text]"}
+{"q":"Splitter.SplitTextByWhitespace()(\"\")","a":"{\"\"}"}
+{"q":"Splitter.SplitTextByWhitespace()(\"   \")","a":"{\"\", \"\"}"}
+{"q":"Splitter.SplitTextByWhitespace(QuoteStyle.None)(\"a  b\")","a":"{\"a\", \"b\"}"}
+{"q":"Splitter.SplitTextByWhitespace()(\"a#(200B)b#(3000)c#(feff)d\")","a":"{\"a\\u200Bb\", \"c\\uFEFFd\"}"}
+{"q":"Splitter.SplitTextByWhitespace()(1)","a":"error Expression.Error | [Value = 1, Type = type text]"}
+{"q":"Splitter.SplitTextByCharacterTransition({\"ab\"}, {\"c\"})(\"abc\")","a":"error Expression.Error | [Value = \"ab\"]"}
+{"q":"Splitter.SplitTextByCharacterTransition(\"a\", {\"b\"})(\"ab\")","a":"error Expression.Error | [Value = \"a\", Type = type function]"}
+{"q":"Splitter.SplitTextByCharacterTransition({\"a\"}, each 1)(\"ab\")","a":"error Expression.Error | [Value = 1, Type = type logical]"}
+{"q":"Splitter.SplitTextByCharacterTransition({\"a\"}, each null)(\"ab\")","a":"error Expression.Error | [Value = null, Type = type logical]"}
+{"q":"Splitter.SplitTextByCharacterTransition({\"a\"}, {\"b\"})(1)","a":"error Expression.Error | [Value = 1, Type = type text]"}
+{"q":"Splitter.SplitTextByCharacterTransition({}, {})(\"ab\")","a":"{\"ab\"}"}
+{"q":"Splitter.SplitByNothing()()","a":"error Expression.Error | [Pattern = null, Arguments = {}]"}
+{"q":"Combiner.CombineTextByDelimiter(\", \")({\"a,b\", \"c, d\"})","a":"\"a,b, \\\"c, d\\\"\""}
+{"q":"Combiner.CombineTextByDelimiter(\";\")({\"a#(cr)b\", \"c\"})","a":"\"\\\"a\\rb\\\";c\""}
+{"q":"Combiner.CombineTextByDelimiter(null)({\"a\", \"b\"})","a":"error Expression.Error | [Value = null, Type = type text]"}
+{"q":"Combiner.CombineTextByDelimiter(\",\", 5)({\"a\", \"b\"})","a":"error Expression.Error | 5"}
+{"q":"Combiner.CombineTextByDelimiter(\"\")({\"a\"\"b\", \"c\"})","a":"\"\\\"a\\\"\\\"b\\\"c\""}
+{"q":"Combiner.CombineTextByDelimiter(\";\")({\"\"\"\"})","a":"\"\\\"\\\"\\\"\\\"\""}
+{"q":"Combiner.CombineTextByEachDelimiter({\"=\"})({\"a\", \"b=c\", \"d=e\"})","a":"\"a=b=cd=e\""}
+{"q":"Combiner.CombineTextByEachDelimiter({\"=\", \"+\"})({\"a+\", \"b=\", \"c\"})","a":"\"a+=b=+c\""}
+{"q":"Combiner.CombineTextByEachDelimiter({\"=\", \"+\"})({\"a\", null, \"c\"})","a":"\"a=+c\""}
+{"q":"Combiner.CombineTextByEachDelimiter({\"=\", 1})({\"a\", \"b\", \"c\"})","a":"error Expression.Error | {\"=\", 1}"}
+{"q":"Combiner.CombineTextByEachDelimiter({\"=\", 1})({\"a\", \"b\"})","a":"error Expression.Error | {\"=\", 1}"}
+{"q":"Combiner.CombineTextByLengths({2, -1})({\"a\", \"b\"})","a":"error Expression.Error | -1"}
+{"q":"Combiner.CombineTextByLengths({3, 3})({\"a\", null})","a":"\"a  \""}
+{"q":"Combiner.CombineTextByLengths({3, 3})({\"a\", 1})","a":"error Expression.Error | [Value = 1, Type = type text]"}
+{"q":"Combiner.CombineTextByLengths({3, 3})({})","a":"\"   \""}
+{"q":"Combiner.CombineTextByLengths({3, 3}, \"ab\")({\"x\"})","a":"\"xb \""}
+{"q":"Combiner.CombineTextByLengths({3, 3}, \"ab\")({\"x\", \"y\"})","a":"\"xb y\""}
+{"q":"Combiner.CombineTextByPositions({2, 4})({\"a\", \"b\"})","a":"\"  a b\""}
+{"q":"Combiner.CombineTextByPositions({0, 5})({\"a\"})","a":"\"a    \""}
+{"q":"Combiner.CombineTextByPositions({0})({\"abc\", \"d\"})","a":"\"abc\""}
+{"q":"Combiner.CombineTextByPositions({-1})({\"abc\"})","a":"error Expression.Error | -1"}
+{"q":"Combiner.CombineTextByRanges({{0, 2}, {5, 2}})({\"a\"})","a":"\"a    \""}
+{"q":"Combiner.CombineTextByRanges({{2, 2}})({\"abc\"})","a":"\"  ab\""}
+{"q":"Combiner.CombineTextByRanges({{0, null}})({\"abc\"})","a":"\"abc\""}
+{"q":"Combiner.CombineTextByRanges({{-1, 2}})({\"abc\"})","a":"error Expression.Error | {-1, 2}"}
+{"q":"Combiner.CombineTextByRanges({{0}})({\"abc\"})","a":"error Expression.Error | {0}"}
+{"q":"Comparer.FromCulture(\"en-US\")(\"Co-op\", \"coop\")","a":"1"}
+{"q":"Comparer.FromCulture(\"en-US\")(\"co-op\", \"Coop\")","a":"-1"}
+{"q":"Comparer.FromCulture(\"en-US\")(\"a\", \"\")","a":"1"}
+{"q":"Comparer.FromCulture(\"en-US\")(\"\", \"\")","a":"0"}
+{"q":"Comparer.FromCulture(\"en-US\")(\"a-b\", \"ab-\")","a":"1"}
+{"q":"Comparer.FromCulture(\"en-US\")(\"a b\", \"ab\")","a":"-1"}
+{"q":"Comparer.FromCulture(\"en-US\")(\"a_b\", \"ab\")","a":"-1"}
+{"q":"Comparer.FromCulture(\"en-US\")(\"1\", \"a\")","a":"-1"}
+{"q":"Comparer.FromCulture(\"en-US\")(\"10\", \"9\")","a":"-1"}
+{"q":"Comparer.FromCulture(\"en-US\")(\"résumé\", \"resume\")","a":"1"}
+{"q":"Comparer.FromCulture(\"en-US\")(\"résumé\", \"Resume\")","a":"1"}
+{"q":"Comparer.FromCulture(\"en-US\")(\"Résumé\", \"resumf\")","a":"-1"}
+{"q":"Comparer.FromCulture(\"en-US\", true)(\"æ\", \"AE\")","a":"0"}
+{"q":"Comparer.FromCulture(\"en-US\")(\"Æ\", \"ae\")","a":"1"}
+{"q":"Comparer.FromCulture(\"de-DE\")(\"ß\", \"SS\")","a":"-1"}
+{"q":"Comparer.FromCulture(\"de-DE\")(\"Ä\", \"ä\")","a":"1"}
+{"q":"Comparer.FromCulture(\"de-DE\")(\"Äpfel\", \"Apfel\")","a":"1"}
+{"q":"Comparer.FromCulture(\"de-DE\")(\"Äpfel\", \"Apfelbaum\")","a":"-1"}
+{"q":"Comparer.FromCulture(\"es-ES\")(\"ñ\", \"o\")","a":"-1"}
+{"q":"Comparer.FromCulture(\"es-ES\")(\"ñ\", \"nz\")","a":"1"}
+{"q":"Comparer.FromCulture(\"en-US\")(\"ñ\", \"nz\")","a":"-1"}
+{"q":"Comparer.FromCulture(\"cs-CZ\")(\"ch\", \"h\")","a":"1"}
+{"q":"Comparer.FromCulture(\"cs-CZ\")(\"ch\", \"i\")","a":"-1"}
+{"q":"Comparer.FromCulture(\"da-DK\")(\"aa\", \"z\")","a":"1"}
+{"q":"Comparer.FromCulture(\"tr-TR\", true)(\"i\", \"I\")","a":"1"}
+{"q":"Comparer.FromCulture(\"tr-TR\", true)(\"i\", \"İ\")","a":"0"}
+{"q":"Comparer.FromCulture(\"en-US\")(1, \"a\")","a":"-1"}
+{"q":"Comparer.FromCulture(\"en-US\")(\"a\", 1)","a":"1"}
+{"q":"Comparer.FromCulture(\"en-US\")({1}, \"a\")","a":"error Expression.Error | [Operator = \"<\", Left = {1}, Right = \"a\"]"}
+{"q":"Comparer.FromCulture(\"en-US\")({1}, {1})","a":"error Expression.Error | [Operator = \"<\", Left = {1}, Right = {1}]"}
+{"q":"Comparer.OrdinalIgnoreCase(null, \"a\")","a":"error Expression.Error | [Operator = \"<\", Left = null, Right = \"a\"]"}
+{"q":"Comparer.OrdinalIgnoreCase(\"a\", 1)","a":"error Expression.Error | [Operator = \"<\", Left = \"a\", Right = 1]"}
+{"q":"Comparer.Ordinal({1}, {1})","a":"error Expression.Error | [Operator = \"<\", Left = {1}, Right = {1}]"}
+{"q":"Comparer.Ordinal({1}, {2})","a":"error Expression.Error | [Operator = \"<\", Left = {1}, Right = {2}]"}
+{"q":"Comparer.Equals(Comparer.Ordinal, 1, \"a\")","a":"false"}
+{"q":"Comparer.Equals(Comparer.Ordinal, null, null)","a":"true"}
+{"q":"Comparer.Equals((x, y) => 0, 1, 2)","a":"true"}
+{"q":"Comparer.Equals((x, y) => true, 1, 2)","a":"false"}
+{"q":"Comparer.Equals((x, y) => \"a\", 1, 2)","a":"false"}
+{"q":"Comparer.Equals((x, y) => null, 1, 2)","a":"false"}
+{"q":"List.Sort({\"co-op\", \"coop\", \"Coop\", \"co op\", \"CO-OP\", \"cop\", \"é\", \"e\", \"f\", \"E\", \"É\"}, Comparer.FromCulture(\"en-US\"))","a":"{\"co op\", \"coop\", \"co-op\", \"Coop\", \"CO-OP\", \"cop\", \"e\", \"E\", \"é\", \"É\", \"f\"}"}
+{"q":"List.Sort({\"b\", \"a\", \"_\", \"A\", \"B\", \"-\", \"1\", \"ä\", \"Z\", \"z\"}, Comparer.FromCulture(\"de-DE\"))","a":"{\"-\", \"_\", \"1\", \"a\", \"A\", \"ä\", \"b\", \"B\", \"z\", \"Z\"}"}
+{"q":"List.Sort({\"b\", \"a\", \"_\", \"A\", \"B\", \"-\", \"1\", \"ä\", \"Z\", \"z\"}, Comparer.FromCulture(\"de-DE\", true))","a":"{\"-\", \"_\", \"1\", \"a\", \"A\", \"ä\", \"b\", \"B\", \"Z\", \"z\"}"}
+{"q":"List.Sort({\"b\", \"a\", \"_\", \"A\", \"B\", \"-\", \"1\", \"ä\", \"Z\", \"z\"}, Comparer.OrdinalIgnoreCase)","a":"{\"-\", \"1\", \"a\", \"A\", \"b\", \"B\", \"Z\", \"z\", \"_\", \"ä\"}"}
+{"q":"List.Distinct({\"a\", \"A\", \"ä\", \"Ä\", \"b\"}, Comparer.FromCulture(\"de-DE\", true))","a":"{\"a\", \"ä\", \"b\"}"}
+{"q":"List.Distinct({\"ß\", \"ss\", \"SS\", \"s\"}, Comparer.FromCulture(\"de-DE\"))","a":"{\"ß\", \"SS\", \"s\"}"}
+{"q":"List.Distinct({\"ß\", \"ss\", \"SS\", \"s\"}, Comparer.FromCulture(\"de-DE\", true))","a":"{\"ß\", \"s\"}"}
+{"q":"List.Distinct({\"ß\", \"ss\", \"SS\", \"s\", \"ẞ\"}, Comparer.OrdinalIgnoreCase)","a":"{\"ß\", \"ss\", \"s\", \"ẞ\"}"}
+{"q":"Replacer.ReplaceText(\"abc\", \"b\", null)","a":"error Expression.Error | [Value = null, Type = type text]"}
+{"q":"Replacer.ReplaceText(\"abc\", null, \"x\")","a":"error Expression.Error | [Value = null, Type = type text]"}
+{"q":"Replacer.ReplaceText(\"aaa\", \"aa\", \"b\")","a":"\"ba\""}
+{"q":"Replacer.ReplaceValue(1, \"a\", 2)","a":"1"}
+{"q":"Geography.FromWellKnownText(\"POINT(1.5 -2)\")","a":"[Kind = \"POINT\", Longitude = 1.5, Latitude = -2]"}
+{"q":"Geography.FromWellKnownText(\"point (1 2)\")","a":"[Kind = \"POINT\", Longitude = 1, Latitude = 2]"}
+{"q":"Geography.FromWellKnownText(\"POINT(1 2 3)\")","a":"[Kind = \"POINT\", Longitude = 1, Latitude = 2, Z = 3]"}
+{"q":"Geography.FromWellKnownText(\"SRID=4326;POINT(1 2)\")","a":"[Kind = \"POINT\", Longitude = 1, Latitude = 2]"}
+{"q":"Geography.FromWellKnownText(\"LINESTRING(1 2, 3 4)\")","a":"[Kind = \"LINESTRING\", Points = {[Kind = \"POINT\", Longitude = 1, Latitude = 2], [Kind = \"POINT\", Longitude = 3, Latitude = 4]}]"}
+{"q":"Geography.FromWellKnownText(\"POLYGON((0 0, 1 0, 1 1, 0 0))\")","a":"[Kind = \"POLYGON\", Rings = {[Kind = \"LINESTRING\", Points = {[Kind = \"POINT\", Longitude = 0, Latitude = 0], [Kind = \"POINT\", Longitude = 1, Latitude = 0], [Kind = \"POINT\", Longitude = 1, Latitude = 1], [Kind = \"POINT\", Longitude = 0, Latitude = 0]}]}]"}
+{"q":"Geography.FromWellKnownText(\"MULTIPOINT((1 2), (3 4))\")","a":"[Kind = \"MULTIPOINT\", Components = {[Kind = \"POINT\", Longitude = 1, Latitude = 2], [Kind = \"POINT\", Longitude = 3, Latitude = 4]}]"}
+{"q":"Geography.FromWellKnownText(\"GEOMETRYCOLLECTION(POINT(1 2), LINESTRING(1 2, 3 4))\")","a":"[Kind = \"GEOMETRYCOLLECTION\", Components = {[Kind = \"POINT\", Longitude = 1, Latitude = 2], [Kind = \"LINESTRING\", Points = {[Kind = \"POINT\", Longitude = 1, Latitude = 2], [Kind = \"POINT\", Longitude = 3, Latitude = 4]}]}]"}
+{"q":"Geography.FromWellKnownText(\"POINT EMPTY\")","a":"[Kind = \"POINT\", Longitude = #nan, Latitude = #nan]"}
+{"q":"Geography.FromWellKnownText(\"abc\")","a":"error DataFormat.Error | \"abc\""}
+{"q":"Geography.FromWellKnownText(\"\")","a":"error DataFormat.Error | \"\""}
+{"q":"Geography.FromWellKnownText(null)","a":"null"}
+{"q":"Geometry.FromWellKnownText(\"POINT(1.5 -2)\")","a":"[Kind = \"POINT\", X = 1.5, Y = -2]"}
+{"q":"Geometry.FromWellKnownText(\"LINESTRING(1 2, 3 4)\")","a":"[Kind = \"LINESTRING\", Points = {[Kind = \"POINT\", X = 1, Y = 2], [Kind = \"POINT\", X = 3, Y = 4]}]"}
+{"q":"Geography.ToWellKnownText([Kind = \"POINT\", Longitude = 1.5, Latitude = -2])","a":"\"POINT(1.5 -2)\""}
+{"q":"Geography.ToWellKnownText(GeographyPoint.From(1.5, -2))","a":"\"POINT(1.5 -2)\""}
+{"q":"Geometry.ToWellKnownText([Kind = \"POINT\", X = 1.5, Y = -2])","a":"\"POINT(1.5 -2)\""}
+{"q":"Geometry.ToWellKnownText(GeometryPoint.From(1.5, -2, 3, 4))","a":"\"POINT(1.5 -2 3 4)\""}
+{"q":"Geometry.ToWellKnownText(Geometry.FromWellKnownText(\"LINESTRING(1 2, 3 4)\"))","a":"\"LINESTRING(1 2, 3 4)\""}
+{"q":"Geometry.ToWellKnownText(Geometry.FromWellKnownText(\"POLYGON((0 0, 1 0, 1 1, 0 0))\"))","a":"\"POLYGON((0 0, 1 0, 1 1, 0 0))\""}
+{"q":"Geometry.ToWellKnownText(Geometry.FromWellKnownText(\"SRID=5;POINT(1 2)\"))","a":"\"SRID=5;POINT(1 2)\""}
+{"q":"Geometry.ToWellKnownText(Geometry.FromWellKnownText(\"SRID=5;POINT(1 2)\"), true)","a":"\"POINT(1 2)\""}
+{"q":"Geography.ToWellKnownText(null)","a":"null"}
+{"q":"GeographyPoint.From(1.5, -2)","a":"[Kind = \"POINT\", Longitude = 1.5, Latitude = -2]"}
+{"q":"GeographyPoint.From(1.5, -2, 3, 4, 5)","a":"[Kind = \"POINT\", Longitude = 1.5, Latitude = -2, Z = 3, M = 4, SRID = 5]"}
+{"q":"GeometryPoint.From(1.5, -2)","a":"[Kind = \"POINT\", X = 1.5, Y = -2]"}
+{"q":"GeometryPoint.From(1.5, -2, 3, 4, 5)","a":"[Kind = \"POINT\", X = 1.5, Y = -2, Z = 3, M = 4, SRID = 5]"}
+{"q":"Splitter.SplitTextByDelimiter(\",\", QuoteStyle.Csv, CsvStyle.QuoteAfterDelimiter)(\"a,b\"\"c\"\",d\")","a":"{\"a\", \"b\\\"c\\\"\", \"d\"}"}
+{"q":"Splitter.SplitTextByDelimiter(\",\", QuoteStyle.Csv, CsvStyle.QuoteAfterDelimiter)(\"a,\"\"b,c\"\",d\")","a":"{\"a\", \"b,c\", \"d\"}"}
+{"q":"Splitter.SplitTextByDelimiter(\",\", QuoteStyle.Csv, CsvStyle.QuoteAfterDelimiter)(\"a,\"\"b\"\"c,d\")","a":"{\"a\", \"bc\", \"d\"}"}
+{"q":"Splitter.SplitTextByDelimiter(\",\", QuoteStyle.Csv, CsvStyle.QuoteAfterDelimiter)(\"\"\"a\"\"\"\"b\"\",\"\"c\"\" ,d\")","a":"{\"a\\\"b\", \"c \", \"d\"}"}
+{"q":"Splitter.SplitTextByDelimiter(\",\", QuoteStyle.Csv, CsvStyle.QuoteAfterDelimiter)(\"\"\"a\"\"b\"\"c\"\",d\")","a":"{\"ab\\\"c\\\"\", \"d\"}"}
+{"q":"Splitter.SplitTextByDelimiter(\",\", QuoteStyle.Csv, CsvStyle.QuoteAfterDelimiter)(\" \"\"a,b\"\",c\")","a":"{\" \\\"a\", \"b\\\"\", \"c\"}"}
+{"q":"Splitter.SplitTextByDelimiter(\",\", QuoteStyle.Csv, CsvStyle.QuoteAlways)(\"a,b\"\"c,d\"\"e\")","a":"{\"a\", \"bc,de\"}"}
+{"q":"Splitter.SplitTextByDelimiter(\",\", QuoteStyle.None, CsvStyle.QuoteAlways)(\"a,b\"\"c,d\"\"e\")","a":"error Expression.Error | null"}
+{"q":"Splitter.SplitTextByDelimiter(\",\", QuoteStyle.Csv, 5)(\"a,b\")","a":"error Expression.Error | 5"}
+{"q":"Splitter.SplitTextByDelimiter(\",\", null, CsvStyle.QuoteAfterDelimiter)(\"a,b\"\"c\"\",d\")","a":"{\"a\", \"b\\\"c\\\"\", \"d\"}"}
+{"q":"Splitter.SplitTextByLengths({1}) = Splitter.SplitTextByLengths({1})","a":"true"}
+{"q":"Splitter.SplitTextByDelimiter(\",\") = Splitter.SplitTextByDelimiter(\";\")","a":"false"}
+{"q":"Splitter.SplitTextByDelimiter(\",\") = Splitter.SplitTextByDelimiter(\",\", null)","a":"true"}
+{"q":"Splitter.SplitTextByDelimiter(\",\") = Splitter.SplitTextByDelimiter(\",\", QuoteStyle.Csv)","a":"false"}
+{"q":"Splitter.SplitTextByAnyDelimiter({\",\", \";\"}) = Splitter.SplitTextByAnyDelimiter({\",\", \";\"})","a":"true"}
+{"q":"Splitter.SplitTextByWhitespace() = Splitter.SplitTextByWhitespace()","a":"true"}
+{"q":"Splitter.SplitByNothing() = Splitter.SplitByNothing()","a":"true"}
+{"q":"Combiner.CombineTextByDelimiter(\",\") = Combiner.CombineTextByDelimiter(\",\")","a":"false"}
+{"q":"Combiner.CombineTextByDelimiter(\",\") = Combiner.CombineTextByDelimiter(\";\")","a":"false"}
+{"q":"Combiner.CombineTextByLengths({1}) = Combiner.CombineTextByLengths({1})","a":"true"}
+{"q":"Comparer.FromCulture(\"de-DE\") = Comparer.FromCulture(\"de-DE\")","a":"false"}
+{"q":"Comparer.FromCulture(\"de-DE\") = Comparer.FromCulture(\"en-US\")","a":"false"}
+{"q":"Comparer.FromCulture(\"de-DE\") = Comparer.FromCulture(\"de-de\")","a":"false"}
+{"q":"Comparer.Ordinal = Comparer.Ordinal","a":"true"}
+{"q":"BinaryFormat.ByteOrder(BinaryFormat.Byte, ByteOrder.LittleEndian) = BinaryFormat.ByteOrder(BinaryFormat.Byte, ByteOrder.LittleEndian)","a":"false"}
+{"q":"BinaryFormat.Byte = BinaryFormat.Byte","a":"true"}
+{"q":"Splitter.SplitTextByRanges({{null, 1}})(\"abc\")","a":"error Expression.Error | [Value = null, Type = type number]"}
+{"q":"Comparer.Equals(Comparer.Ordinal, {1}, {1})","a":"true"}
+{"q":"Comparer.Equals(Comparer.Ordinal, 1, 1.0)","a":"true"}
+{"q":"Comparer.Equals(Comparer.Ordinal, 1, \"1\")","a":"false"}
+{"q":"Comparer.Equals(Comparer.OrdinalIgnoreCase, [a = 1], [a = 1])","a":"true"}
+{"q":"Comparer.Equals((x, y) => error \"no\", 1, 1)","a":"error Expression.Error | no | null"}
+{"q":"Comparer.Equals(Comparer.FromCulture(\"en-US\", true), \"straße\", \"STRASSE\")","a":"true"}
+{"q":"Comparer.Equals(Comparer.FromCulture(\"en-US\"), \"a-b\", \"ab\")","a":"false"}
+{"q":"Comparer.Equals(Comparer.FromCulture(\"en-US\", true), 1, 1)","a":"true"}
+{"q":"Comparer.FromCulture(\"da-DK\")(\"æ\", \"z\")","a":"1"}
+{"q":"Comparer.FromCulture(\"da-DK\")(\"ø\", \"o\")","a":"1"}
+{"q":"Comparer.FromCulture(\"hu-HU\")(\"cs\", \"cz\")","a":"1"}
+{"q":"Comparer.FromCulture(\"hr-HR\")(\"lj\", \"lz\")","a":"1"}
+{"q":"Comparer.FromCulture(\"lt-LT\")(\"y\", \"k\")","a":"-1"}
+{"q":"Comparer.FromCulture(\"et-EE\")(\"z\", \"t\")","a":"-1"}
+{"q":"Comparer.FromCulture(\"de_DE\")(\"a\", \"b\")","a":"-1"}
+{"q":"Comparer.FromCulture(\"xx-YY\")(\"a\", \"b\")","a":"error DataFormat.Error | \"xx-YY\""}
+{"q":"Geometry.FromWellKnownText(\"LINESTRING EMPTY\")","a":"[Kind = \"LINESTRING\", Points = {}]"}
+{"q":"Geometry.FromWellKnownText(\"POLYGON EMPTY\")","a":"[Kind = \"POLYGON\", Rings = {}]"}
+{"q":"Geometry.FromWellKnownText(\"MULTIPOINT EMPTY\")","a":"[Kind = \"MULTIPOINT\", Components = {}]"}
+{"q":"Geometry.FromWellKnownText(\"GEOMETRYCOLLECTION EMPTY\")","a":"[Kind = \"GEOMETRYCOLLECTION\", Components = {}]"}
+{"q":"Geometry.FromWellKnownText(\"MULTIPOINT(1 2, 3 4)\")","a":"error DataFormat.Error | \"MULTIPOINT(1 2, 3 4)\""}
+{"q":"Geometry.FromWellKnownText(\"MULTILINESTRING((1 2, 3 4), (5 6, 7 8))\")","a":"[Kind = \"MULTILINESTRING\", Components = {[Kind = \"LINESTRING\", Points = {[Kind = \"POINT\", X = 1, Y = 2], [Kind = \"POINT\", X = 3, Y = 4]}], [Kind = \"LINESTRING\", Points = {[Kind = \"POINT\", X = 5, Y = 6], [Kind = \"POINT\", X = 7, Y = 8]}]}]"}
+{"q":"Geometry.FromWellKnownText(\"MULTIPOLYGON(((0 0, 1 0, 1 1, 0 0)), ((5 5, 6 5, 6 6, 5 5)))\")","a":"[Kind = \"MULTIPOLYGON\", Components = {[Kind = \"POLYGON\", Rings = {[Kind = \"LINESTRING\", Points = {[Kind = \"POINT\", X = 0, Y = 0], [Kind = \"POINT\", X = 1, Y = 0], [Kind = \"POINT\", X = 1, Y = 1], [Kind = \"POINT\", X = 0, Y = 0]}]}], [Kind = \"POLYGON\", Rings = {[Kind = \"LINESTRING\", Points = {[Kind = \"POINT\", X = 5, Y = 5], [Kind = \"POINT\", X = 6, Y = 5], [Kind = \"POINT\", X = 6, Y = 6], [Kind = \"POINT\", X = 5, Y = 5]}]}]}]"}
+{"q":"Geometry.FromWellKnownText(\"CIRCULARSTRING(1 2, 3 4, 5 6)\")","a":"error DataFormat.Error | \"CIRCULARSTRING(1 2, 3 4, 5 6)\""}
+{"q":"Geometry.FromWellKnownText(\"COMPOUNDCURVE((1 2, 3 4), CIRCULARSTRING(3 4, 5 6, 7 8))\")","a":"error DataFormat.Error | \"COMPOUNDCURVE((1 2, 3 4), CIRCULARSTRING(3 4, 5 6, 7 8))\""}
+{"q":"Geometry.FromWellKnownText(\"CURVEPOLYGON((0 0, 1 0, 1 1, 0 0))\")","a":"error DataFormat.Error | \"CURVEPOLYGON((0 0, 1 0, 1 1, 0 0))\""}
+{"q":"Geography.FromWellKnownText(\"FULLGLOBE\")","a":"[Kind = \"FULLGLOBE\"]"}
+{"q":"Geometry.FromWellKnownText(\"TRIANGLE((0 0, 1 0, 1 1, 0 0))\")","a":"error DataFormat.Error | \"TRIANGLE((0 0, 1 0, 1 1, 0 0))\""}
+{"q":"Geometry.FromWellKnownText(\"POINT(1 2 3 4)\")","a":"[Kind = \"POINT\", X = 1, Y = 2, Z = 3, M = 4]"}
+{"q":"Geometry.FromWellKnownText(\"POINT(1 2 NULL 4)\")","a":"[Kind = \"POINT\", X = 1, Y = 2, M = 4]"}
+{"q":"Geometry.FromWellKnownText(\"POINT(1 2 null)\")","a":"[Kind = \"POINT\", X = 1, Y = 2]"}
+{"q":"Geometry.FromWellKnownText(\"POINT Z (1 2 3)\")","a":"error DataFormat.Error | \"POINT Z (1 2 3)\""}
+{"q":"Geometry.FromWellKnownText(\"POINT M (1 2 3)\")","a":"error DataFormat.Error | \"POINT M (1 2 3)\""}
+{"q":"Geometry.FromWellKnownText(\"POINT ZM (1 2 3 4)\")","a":"error DataFormat.Error | \"POINT ZM (1 2 3 4)\""}
+{"q":"Geometry.FromWellKnownText(\"POINT(1 2 3 4 5)\")","a":"error DataFormat.Error | \"POINT(1 2 3 4 5)\""}
+{"q":"Geometry.FromWellKnownText(\"POINT(1e2 -.5)\")","a":"[Kind = \"POINT\", X = 100, Y = -0.5]"}
+{"q":"Geometry.FromWellKnownText(\"POINT(+1 2.)\")","a":"error DataFormat.Error | \"POINT(+1 2.)\""}
+{"q":"Geometry.FromWellKnownText(\"POINT(1)\")","a":"error DataFormat.Error | \"POINT(1)\""}
+{"q":"Geometry.FromWellKnownText(\"POINT()\")","a":"error DataFormat.Error | \"POINT()\""}
+{"q":"Geometry.FromWellKnownText(\"POINT(1,2)\")","a":"error DataFormat.Error | \"POINT(1,2)\""}
+{"q":"Geometry.FromWellKnownText(\"POINT(1 2\")","a":"error DataFormat.Error | \"POINT(1 2\""}
+{"q":"Geometry.FromWellKnownText(\"POINT(1 2) x\")","a":"[Kind = \"POINT\", X = 1, Y = 2]"}
+{"q":"Geometry.FromWellKnownText(\"  POINT ( 1   2 )  \")","a":"[Kind = \"POINT\", X = 1, Y = 2]"}
+{"q":"Geometry.FromWellKnownText(\"POINT(a b)\")","a":"error DataFormat.Error | \"POINT(a b)\""}
+{"q":"Geometry.FromWellKnownText(\"POINT(NaN 1)\")","a":"error DataFormat.Error | \"POINT(NaN 1)\""}
+{"q":"Geometry.FromWellKnownText(\"SRID=0;POINT(1 2)\")","a":"[Kind = \"POINT\", X = 1, Y = 2]"}
+{"q":"Geometry.FromWellKnownText(\"SRID=4326;POINT(1 2)\")","a":"[Kind = \"POINT\", X = 1, Y = 2, SRID = 4326]"}
+{"q":"Geometry.FromWellKnownText(\"srid=5;POINT(1 2)\")","a":"[Kind = \"POINT\", X = 1, Y = 2, SRID = 5]"}
+{"q":"Geometry.FromWellKnownText(\"SRID=5; POINT(1 2)\")","a":"[Kind = \"POINT\", X = 1, Y = 2, SRID = 5]"}
+{"q":"Geometry.FromWellKnownText(\"SRID=5;LINESTRING(1 2, 3 4)\")","a":"[Kind = \"LINESTRING\", Points = {[Kind = \"POINT\", X = 1, Y = 2, SRID = 5], [Kind = \"POINT\", X = 3, Y = 4, SRID = 5]}, SRID = 5]"}
+{"q":"Geometry.FromWellKnownText(\"SRID=x;POINT(1 2)\")","a":"error DataFormat.Error | \"SRID=x;POINT(1 2)\""}
+{"q":"Geometry.FromWellKnownText(\"SRID=5\")","a":"error DataFormat.Error | \"SRID=5\""}
+{"q":"Geometry.FromWellKnownText(\"LINESTRING(1 2)\")","a":"error DataFormat.Error | \"LINESTRING(1 2)\""}
+{"q":"Geometry.FromWellKnownText(\"POLYGON((0 0, 1 0, 1 1))\")","a":"error DataFormat.Error | \"POLYGON((0 0, 1 0, 1 1))\""}
+{"q":"Geometry.FromWellKnownText(\"POLYGON(0 0, 1 0, 1 1, 0 0)\")","a":"error DataFormat.Error | \"POLYGON(0 0, 1 0, 1 1, 0 0)\""}
+{"q":"Geometry.FromWellKnownText(\"GEOMETRYCOLLECTION(GEOMETRYCOLLECTION(POINT(1 2)))\")","a":"[Kind = \"GEOMETRYCOLLECTION\", Components = {[Kind = \"GEOMETRYCOLLECTION\", Components = {[Kind = \"POINT\", X = 1, Y = 2]}]}]"}
+{"q":"Geography.FromWellKnownText(\"POINT(200 100)\")","a":"error DataFormat.Error | \"POINT(200 100)\""}
+{"q":"Geography.FromWellKnownText(\"SRID=5;POINT(1 2)\")","a":"[Kind = \"POINT\", Longitude = 1, Latitude = 2, SRID = 5]"}
+{"q":"Geometry.ToWellKnownText(Geometry.FromWellKnownText(\"POINT(1 2 NULL 4)\"))","a":"\"POINT(1 2 null 4)\""}
+{"q":"Geometry.ToWellKnownText(Geometry.FromWellKnownText(\"POINT EMPTY\"))","a":"\"POINT EMPTY\""}
+{"q":"Geometry.ToWellKnownText(Geometry.FromWellKnownText(\"LINESTRING EMPTY\"))","a":"\"LINESTRING EMPTY\""}
+{"q":"Geometry.ToWellKnownText(Geometry.FromWellKnownText(\"MULTIPOINT((1 2), (3 4))\"))","a":"\"MULTIPOINT((1 2), (3 4))\""}
+{"q":"Geometry.ToWellKnownText(Geometry.FromWellKnownText(\"MULTILINESTRING((1 2, 3 4), (5 6, 7 8))\"))","a":"\"MULTILINESTRING((1 2, 3 4), (5 6, 7 8))\""}
+{"q":"Geometry.ToWellKnownText(Geometry.FromWellKnownText(\"MULTIPOLYGON(((0 0, 1 0, 1 1, 0 0)), ((5 5, 6 5, 6 6, 5 5)))\"))","a":"\"MULTIPOLYGON(((0 0, 1 0, 1 1, 0 0)), ((5 5, 6 5, 6 6, 5 5)))\""}
+{"q":"Geometry.ToWellKnownText(Geometry.FromWellKnownText(\"GEOMETRYCOLLECTION(POINT(1 2), LINESTRING(1 2, 3 4))\"))","a":"\"GEOMETRYCOLLECTION(POINT(1 2), LINESTRING(1 2, 3 4))\""}
+{"q":"Geometry.ToWellKnownText(Geometry.FromWellKnownText(\"CIRCULARSTRING(1 2, 3 4, 5 6)\"))","a":"error DataFormat.Error | \"CIRCULARSTRING(1 2, 3 4, 5 6)\""}
+{"q":"Geometry.ToWellKnownText([Kind = \"point\", X = 1, Y = 2])","a":"\"POINT(1 2)\""}
+{"q":"Geometry.ToWellKnownText([Kind = \"POINT\", X = 1])","a":"error DataFormat.Error | [Kind = \"POINT\", X = 1]"}
+{"q":"Geometry.ToWellKnownText([X = 1, Y = 2])","a":"error DataFormat.Error | [X = 1, Y = 2]"}
+{"q":"Geometry.ToWellKnownText([Kind = \"SHAPE\", X = 1, Y = 2])","a":"error DataFormat.Error | [Kind = \"SHAPE\", X = 1, Y = 2]"}
+{"q":"Geometry.ToWellKnownText([Kind = \"POINT\", X = \"1\", Y = 2])","a":"error DataFormat.Error | [Kind = \"POINT\", X = \"1\", Y = 2]"}
+{"q":"Geometry.ToWellKnownText([Kind = \"POINT\", Longitude = 1, Latitude = 2])","a":"error DataFormat.Error | [Kind = \"POINT\", Longitude = 1, Latitude = 2]"}
+{"q":"Geometry.ToWellKnownText([Kind = \"POINT\", X = 0.1, Y = 1e20])","a":"\"POINT(0.1 1E+20)\""}
+{"q":"Geometry.ToWellKnownText([Kind = \"POINT\", X = 1, Y = 2, M = 4])","a":"\"POINT(1 2 null 4)\""}
+{"q":"Geometry.ToWellKnownText([Kind = \"POINT\", X = 1, Y = 2, Z = 3, SRID = 4326])","a":"\"SRID=4326;POINT(1 2 3)\""}
+{"q":"Geometry.ToWellKnownText([Kind = \"POINT\", X = 1, Y = 2, SRID = 0])","a":"\"SRID=0;POINT(1 2)\""}
+{"q":"Geography.ToWellKnownText([Kind = \"POINT\", Longitude = 1, Latitude = 2, SRID = 4326])","a":"\"SRID=4326;POINT(1 2)\""}
+{"q":"Geography.ToWellKnownText([Kind = \"POINT\", Longitude = 1, Latitude = 2, SRID = 5])","a":"\"SRID=5;POINT(1 2)\""}
+{"q":"Geometry.ToWellKnownText([Kind = \"LINESTRING\", Points = {}])","a":"\"LINESTRING EMPTY\""}
+{"q":"Geometry.ToWellKnownText([])","a":"error DataFormat.Error | []"}
+{"q":"GeographyPoint.From(1, 2, null, 4)","a":"[Kind = \"POINT\", Longitude = 1, Latitude = 2, M = 4]"}
+{"q":"GeographyPoint.From(1, 2, null, null, 4326)","a":"[Kind = \"POINT\", Longitude = 1, Latitude = 2]"}
+{"q":"GeographyPoint.From(200, 100)","a":"[Kind = \"POINT\", Longitude = 200, Latitude = 100]"}
+{"q":"GeographyPoint.From(1, null)","a":"error Expression.Error | [Value = null, Type = type Double.Type]"}
+{"q":"GeometryPoint.From(1, 2, null, null, 0)","a":"[Kind = \"POINT\", X = 1, Y = 2]"}
+{"q":"Value.Type(GeographyPoint.From(1, 2))","a":"type [Kind = any, Longitude = any, Latitude = any]"}
+{"q":"Geometry.FromWellKnownText(\"POINT(+1 2)\")","a":"[Kind = \"POINT\", X = 1, Y = 2]"}
+{"q":"Geometry.FromWellKnownText(\"POINT(1 2.)\")","a":"error DataFormat.Error | \"POINT(1 2.)\""}
+{"q":"Geometry.FromWellKnownText(\"POINT(1 2e)\")","a":"error DataFormat.Error | \"POINT(1 2e)\""}
+{"q":"Geography.FromWellKnownText(\"POINT(200 10)\")","a":"[Kind = \"POINT\", Longitude = 200, Latitude = 10]"}
+{"q":"Geography.FromWellKnownText(\"POINT(180 90)\")","a":"[Kind = \"POINT\", Longitude = 180, Latitude = 90]"}
+{"q":"Geography.FromWellKnownText(\"POINT(15069 0)\")","a":"[Kind = \"POINT\", Longitude = 15069, Latitude = 0]"}
+{"q":"Geography.FromWellKnownText(\"POINT(15070 0)\")","a":"error DataFormat.Error | \"POINT(15070 0)\""}
+{"q":"Geography.FromWellKnownText(\"POINT(-15069 -90)\")","a":"[Kind = \"POINT\", Longitude = -15069, Latitude = -90]"}
+{"q":"Geography.FromWellKnownText(\"POINT(0 90.1)\")","a":"error DataFormat.Error | \"POINT(0 90.1)\""}
+{"q":"Geometry.FromWellKnownText(\"FULLGLOBE\")","a":"error DataFormat.Error | \"FULLGLOBE\""}
+{"q":"Geography.FromWellKnownText(\"fullglobe x\")","a":"[Kind = \"FULLGLOBE\"]"}
+{"q":"Geography.FromWellKnownText(\"SRID=5;FULLGLOBE\")","a":"[Kind = \"FULLGLOBE\", SRID = 5]"}
+{"q":"Geography.ToWellKnownText([Kind = \"FULLGLOBE\"])","a":"\"FULLGLOBE\""}
+{"q":"Geography.ToWellKnownText([Kind = \"FULLGLOBE\", SRID = 5])","a":"\"SRID=5;FULLGLOBE\""}
+{"q":"Geometry.ToWellKnownText([Kind = \"FULLGLOBE\"])","a":"error DataFormat.Error | [Kind = \"FULLGLOBE\"]"}
+{"q":"Geometry.FromWellKnownText(\"LINESTRING(1 2, 1 2)\")","a":"[Kind = \"LINESTRING\", Points = {[Kind = \"POINT\", X = 1, Y = 2], [Kind = \"POINT\", X = 1, Y = 2]}]"}
+{"q":"Geometry.FromWellKnownText(\"LINESTRING(1 2, 3 4, EMPTY)\")","a":"error DataFormat.Error | \"LINESTRING(1 2, 3 4, EMPTY)\""}
+{"q":"Geometry.FromWellKnownText(\"POLYGON((0 0, 0 0, 0 0, 0 0))\")","a":"[Kind = \"POLYGON\", Rings = {[Kind = \"LINESTRING\", Points = {[Kind = \"POINT\", X = 0, Y = 0], [Kind = \"POINT\", X = 0, Y = 0], [Kind = \"POINT\", X = 0, Y = 0], [Kind = \"POINT\", X = 0, Y = 0]}]}]"}
+{"q":"Geometry.FromWellKnownText(\"POLYGON((0 0, 1 0, 0 0))\")","a":"error DataFormat.Error | \"POLYGON((0 0, 1 0, 0 0))\""}
+{"q":"Geometry.FromWellKnownText(\"POLYGON((0 0, 1 0, 1 1, 0 1))\")","a":"error DataFormat.Error | \"POLYGON((0 0, 1 0, 1 1, 0 1))\""}
+{"q":"Geography.FromWellKnownText(\"POLYGON((0 0, 1 0, 1 1, 0 1))\")","a":"error DataFormat.Error | \"POLYGON((0 0, 1 0, 1 1, 0 1))\""}
+{"q":"Geometry.FromWellKnownText(\"POLYGON((0 0, 1 0, 1 1, 0 0), (2 2, 3 2, 3 3, 2 2))\")","a":"[Kind = \"POLYGON\", Rings = {[Kind = \"LINESTRING\", Points = {[Kind = \"POINT\", X = 0, Y = 0], [Kind = \"POINT\", X = 1, Y = 0], [Kind = \"POINT\", X = 1, Y = 1], [Kind = \"POINT\", X = 0, Y = 0]}], [Kind = \"LINESTRING\", Points = {[Kind = \"POINT\", X = 2, Y = 2], [Kind = \"POINT\", X = 3, Y = 2], [Kind = \"POINT\", X = 3, Y = 3], [Kind = \"POINT\", X = 2, Y = 2]}]}]"}
+{"q":"Geometry.FromWellKnownText(\"POLYGON(EMPTY, (0 0, 1 0, 1 1, 0 0))\")","a":"[Kind = \"POLYGON\", Rings = {[Kind = \"LINESTRING\", Points = {[Kind = \"POINT\", X = 0, Y = 0], [Kind = \"POINT\", X = 1, Y = 0], [Kind = \"POINT\", X = 1, Y = 1], [Kind = \"POINT\", X = 0, Y = 0]}]}]"}
+{"q":"Geometry.FromWellKnownText(\"MULTIPOINT((1 2), EMPTY)\")","a":"[Kind = \"MULTIPOINT\", Components = {[Kind = \"POINT\", X = 1, Y = 2], [Kind = \"POINT\", X = #nan, Y = #nan]}]"}
+{"q":"Geometry.FromWellKnownText(\"MULTILINESTRING(EMPTY, (1 2, 3 4))\")","a":"[Kind = \"MULTILINESTRING\", Components = {[Kind = \"LINESTRING\", Points = {}], [Kind = \"LINESTRING\", Points = {[Kind = \"POINT\", X = 1, Y = 2], [Kind = \"POINT\", X = 3, Y = 4]}]}]"}
+{"q":"Geometry.FromWellKnownText(\"GEOMETRYCOLLECTION(POINT EMPTY)\")","a":"[Kind = \"GEOMETRYCOLLECTION\", Components = {[Kind = \"POINT\", X = #nan, Y = #nan]}]"}
+{"q":"Geometry.FromWellKnownText(\"SRID=5;GEOMETRYCOLLECTION(POINT(1 2), LINESTRING(1 2, 3 4))\")","a":"[Kind = \"GEOMETRYCOLLECTION\", Components = {[Kind = \"POINT\", X = 1, Y = 2, SRID = 5], [Kind = \"LINESTRING\", Points = {[Kind = \"POINT\", X = 1, Y = 2, SRID = 5], [Kind = \"POINT\", X = 3, Y = 4, SRID = 5]}, SRID = 5]}, SRID = 5]"}
+{"q":"Geometry.FromWellKnownText(\"SRID=5;POINT EMPTY\")","a":"[Kind = \"POINT\", X = #nan, Y = #nan, SRID = 5]"}
+{"q":"Geometry.FromWellKnownText(\"SRID=5;POLYGON((0 0, 1 0, 1 1, 0 0))\")","a":"[Kind = \"POLYGON\", Rings = {[Kind = \"LINESTRING\", Points = {[Kind = \"POINT\", X = 0, Y = 0, SRID = 5], [Kind = \"POINT\", X = 1, Y = 0, SRID = 5], [Kind = \"POINT\", X = 1, Y = 1, SRID = 5], [Kind = \"POINT\", X = 0, Y = 0, SRID = 5]}, SRID = 5]}, SRID = 5]"}
+{"q":"Geometry.FromWellKnownText(\"SRID=-5;POINT(1 2)\")","a":"[Kind = \"POINT\", X = 1, Y = 2, SRID = -5]"}
+{"q":"Geometry.FromWellKnownText(\"SRID=5.5;POINT(1 2)\")","a":"error DataFormat.Error | \"SRID=5.5;POINT(1 2)\""}
+{"q":"Geometry.FromWellKnownText(\"SRID = 5;POINT(1 2)\")","a":"[Kind = \"POINT\", X = 1, Y = 2, SRID = 5]"}
+{"q":"Geometry.FromWellKnownText(\"SRID=99999999999;POINT(1 2)\")","a":"error DataFormat.Error | \"SRID=99999999999;POINT(1 2)\""}
+{"q":"Geometry.FromWellKnownText(\"POINT(1 2 null null)\")","a":"[Kind = \"POINT\", X = 1, Y = 2]"}
+{"q":"Geometry.FromWellKnownText(\"POINT(null 2)\")","a":"error DataFormat.Error | \"POINT(null 2)\""}
+{"q":"Geometry.FromWellKnownText(\"POINT(1 2);\")","a":"[Kind = \"POINT\", X = 1, Y = 2]"}
+{"q":"Geometry.FromWellKnownText(\"POINTS(1 2)\")","a":"error DataFormat.Error | \"POINTS(1 2)\""}
+{"q":"Geometry.FromWellKnownText(\"POINT 1 2\")","a":"error DataFormat.Error | \"POINT 1 2\""}
+{"q":"Geometry.FromWellKnownText(\"POINTEMPTY\")","a":"error DataFormat.Error | \"POINTEMPTY\""}
+{"q":"Geometry.FromWellKnownText(\"POINT#(tab)(1#(lf)2)\")","a":"[Kind = \"POINT\", X = 1, Y = 2]"}
+{"q":"Geometry.ToWellKnownText([Kind = \"LINESTRING\", Points = {[Kind = \"POINT\", X = 1, Y = 2]}])","a":"\"LINESTRING(1 2)\""}
+{"q":"Geometry.ToWellKnownText([Kind = \"LINESTRING\", Points = {[X = 1, Y = 2], [X = 3, Y = 4]}])","a":"error DataFormat.Error | [Kind = \"LINESTRING\", Points = {[X = 1, Y = 2], [X = 3, Y = 4]}]"}
+{"q":"Geometry.ToWellKnownText([Kind = \"LINESTRING\", Points = {1, 2}])","a":"error DataFormat.Error | [Kind = \"LINESTRING\", Points = {1, 2}]"}
+{"q":"Geometry.ToWellKnownText([Kind = \"LINESTRING\"])","a":"error Expression.Error | [Kind = \"LINESTRING\"]"}
+{"q":"Geometry.ToWellKnownText([Kind = \"POLYGON\", Rings = {[Kind = \"LINESTRING\", Points = {[Kind = \"POINT\", X = 0, Y = 0], [Kind = \"POINT\", X = 1, Y = 0]}]}])","a":"error DataFormat.Error | [Kind = \"POLYGON\", Rings = {[Kind = \"LINESTRING\", Points = {[Kind = \"POINT\", X = 0, Y = 0], [Kind = \"POINT\", X = 1, Y = 0]}]}]"}
+{"q":"Geometry.ToWellKnownText([Kind = \"MULTIPOINT\", Components = {[Kind = \"LINESTRING\", Points = {}]}])","a":"error DataFormat.Error | [Kind = \"MULTIPOINT\", Components = {[Kind = \"LINESTRING\", Points = {}]}]"}
+{"q":"Geometry.ToWellKnownText([Kind = \"GEOMETRYCOLLECTION\", Components = {[Kind = \"POINT\", X = 1, Y = 2, SRID = 5]}])","a":"\"SRID=5;GEOMETRYCOLLECTION(POINT(1 2))\""}
+{"q":"Geometry.ToWellKnownText([Kind = \"LINESTRING\", Points = {[Kind = \"POINT\", X = 1, Y = 2, SRID = 5], [Kind = \"POINT\", X = 3, Y = 4, SRID = 5]}])","a":"\"SRID=5;LINESTRING(1 2, 3 4)\""}
+{"q":"Geography.ToWellKnownText([Kind = \"POINT\", Longitude = 200, Latitude = 100])","a":"\"POINT(200 100)\""}
+{"q":"Geometry.ToWellKnownText([Kind = \"POINT\", X = 1/3, Y = 123456789.123456789])","a":"\"POINT(0.333333333333333 123456789.123457)\""}
+{"q":"Geometry.ToWellKnownText([Kind = \"POINT\", X = null, Y = 2])","a":"error DataFormat.Error | [Kind = \"POINT\", X = null, Y = 2]"}
+{"q":"Geometry.ToWellKnownText([Kind = \"POINT\", X = #nan, Y = #nan])","a":"\"POINT EMPTY\""}
+{"q":"Geometry.ToWellKnownText([Kind = \"POINT\", X = 1, Y = 2, Extra = 5])","a":"error DataFormat.Error | [Kind = \"POINT\", X = 1, Y = 2, Extra = 5]"}
+{"q":"Geometry.ToWellKnownText([Kind = null, X = 1, Y = 2])","a":"error DataFormat.Error | [Kind = null, X = 1, Y = 2]"}
+{"q":"Geometry.ToWellKnownText([Kind = \"POINT\", X = 1, Y = 2, SRID = 5], null)","a":"\"SRID=5;POINT(1 2)\""}
+{"q":"Geometry.ToWellKnownText([Kind = \"POINT\", X = 1, Y = 2, SRID = null])","a":"error DataFormat.Error | [Kind = \"POINT\", X = 1, Y = 2, SRID = null]"}
+{"q":"GeographyPoint.From(\"1\", 2)","a":"error Expression.Error | [Value = \"1\", Type = type Double.Type]"}
+{"q":"GeographyPoint.From(1, 2, null, null, 5.5)","a":"error Expression.Error | 5.5"}
+{"q":"Geometry.ToWellKnownText([Kind = \"GEOMETRYCOLLECTION\", SRID = 4, Components = {[Kind = \"POINT\", X = 1, Y = 2, SRID = 5]}])","a":"error DataFormat.Error | [Kind = \"GEOMETRYCOLLECTION\", SRID = 4, Components = {[Kind = \"POINT\", X = 1, Y = 2, SRID = 5]}]"}
+{"q":"Geometry.ToWellKnownText([Kind = \"GEOMETRYCOLLECTION\", Components = {[Kind = \"POINT\", X = 1, Y = 2, SRID = 5], [Kind = \"POINT\", X = 1, Y = 2, SRID = 6]}])","a":"error DataFormat.Error | [Kind = \"GEOMETRYCOLLECTION\", Components = {[Kind = \"POINT\", X = 1, Y = 2, SRID = 5], [Kind = \"POINT\", X = 1, Y = 2, SRID = 6]}]"}
+{"q":"Geometry.ToWellKnownText([Kind = \"GEOMETRYCOLLECTION\", Components = {[Kind = \"POINT\", X = 1, Y = 2], [Kind = \"POINT\", X = 1, Y = 2, SRID = 6]}])","a":"\"SRID=6;GEOMETRYCOLLECTION(POINT(1 2), POINT(1 2))\""}
+{"q":"Geometry.ToWellKnownText([Kind = \"POLYGON\", Rings = {}])","a":"\"POLYGON EMPTY\""}
+{"q":"Geometry.ToWellKnownText([Kind = \"GEOMETRYCOLLECTION\", Components = {[Kind = \"LINESTRING\"]}])","a":"error Expression.Error | [Kind = \"LINESTRING\"]"}
+{"q":"Geometry.ToWellKnownText([Kind = \"POINT\", X = 1e20, Y = 1e-7])","a":"\"POINT(1E+20 1E-07)\""}
+{"q":"Geometry.ToWellKnownText([Kind = \"GEOMETRYCOLLECTION\", SRID = 4, Components = {[Kind = \"POINT\", X = 1, Y = 2]}])","a":"\"SRID=4;GEOMETRYCOLLECTION(POINT(1 2))\""}
+{"q":"Geometry.ToWellKnownText([Kind = \"GEOMETRYCOLLECTION\", SRID = 4, Components = {[Kind = \"POINT\", X = 1, Y = 2, SRID = 4]}])","a":"\"SRID=4;GEOMETRYCOLLECTION(POINT(1 2))\""}
+{"q":"Geometry.ToWellKnownText([Kind = \"GEOMETRYCOLLECTION\", Components = {[Kind = \"GEOMETRYCOLLECTION\", Components = {[Kind = \"POINT\", X = 1, Y = 2, SRID = 5], [Kind = \"POINT\", X = 1, Y = 2, SRID = 6]}]}])","a":"error DataFormat.Error | [Kind = \"GEOMETRYCOLLECTION\", Components = {[Kind = \"POINT\", X = 1, Y = 2, SRID = 5], [Kind = \"POINT\", X = 1, Y = 2, SRID = 6]}]"}
+{"q":"Geometry.ToWellKnownText([Kind = \"LINESTRING\", Points = {[Kind = \"POINT\", X = 1, Y = 2, SRID = 5], [Kind = \"POINT\", X = 1, Y = 3, SRID = 5]}])","a":"\"SRID=5;LINESTRING(1 2, 1 3)\""}
+{"q":"Geography.ToWellKnownText([Kind = \"GEOMETRYCOLLECTION\", Components = {[Kind = \"POINT\", Longitude = 1, Latitude = 2, SRID = 4326], [Kind = \"POINT\", Longitude = 1, Latitude = 2]}])","a":"\"SRID=4326;GEOMETRYCOLLECTION(POINT(1 2), POINT(1 2))\""}
+{"q":"Geometry.ToWellKnownText([Kind = \"GEOMETRYCOLLECTION\", SRID = 4, Components = {[Kind = \"POINT\", X = 1, Y = 2, SRID = 5]}], true)","a":"error DataFormat.Error | [Kind = \"GEOMETRYCOLLECTION\", SRID = 4, Components = {[Kind = \"POINT\", X = 1, Y = 2, SRID = 5]}]"}
