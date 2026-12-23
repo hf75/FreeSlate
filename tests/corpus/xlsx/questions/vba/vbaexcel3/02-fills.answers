@@ -1,0 +1,427 @@
+# hash=EFD5BB978C7D051E excel=16.0.20625 asked=2026-12-23
+== Plain
+Visible L-1, Type L1, Transparency S0, Pattern L-2, GradientColorType L-2, GradientStyle L-2, GradientVariant L0, GradientDegree E70, PresetGradientType L-2, GradientAngle E440
+TextureType L-2, PresetTexture L-2, TextureName E70, TextureTile E5, RotateWithObject L0, TextureOffsetX E5, TextureHorizontalScale E5, TextureAlignment E5
+RGB L8544277, Type L2, SchemeColor L21, ObjectThemeColor L5, TintAndShade S0, Brightness S0
+RGB L16777215, Type L1, SchemeColor L9, ObjectThemeColor L0, TintAndShade S0, Brightness S0
+RGB L255, Type L1, SchemeColor L10, ObjectThemeColor L0, TintAndShade S0, Brightness S0
+Visible L-1, Type L1, Transparency S0, Pattern L-2, GradientColorType L-2, GradientStyle L-2, GradientVariant L0, GradientDegree E70, PresetGradientType L-2, GradientAngle E440
+TextureType L-2, PresetTexture L-2, TextureName E70, TextureTile E5, RotateWithObject L0, TextureOffsetX E5, TextureHorizontalScale E5, TextureAlignment E5
+L65535
+ColorFormat
+RGB L3305961, Type L2, SchemeColor L53, ObjectThemeColor L6, TintAndShade S0, Brightness S0
+RGB L11385842, Type L2, SchemeColor L47, ObjectThemeColor L6, TintAndShade S0,4, Brightness S0
+RGB L5534180, Type L2, SchemeColor L10, ObjectThemeColor L6, TintAndShade S0,4, Brightness S-0,25
+RGB L14607610, Type L2, SchemeColor L47, ObjectThemeColor L6, TintAndShade S0,4, Brightness S0,6
+RGB L255, Type L2, SchemeColor L10, ObjectThemeColor L0, TintAndShade S0, Brightness S0
+RGB L26367, Type L2, SchemeColor L53, ObjectThemeColor L0, TintAndShade S0, Brightness S0
+RGB L0, Type L2, SchemeColor L8, ObjectThemeColor L13, TintAndShade S0, Brightness S0
+RGB L16777215, Type L2, SchemeColor L9, ObjectThemeColor L14, TintAndShade S0, Brightness S0
+RGB L16777215, Type L2, SchemeColor L9, ObjectThemeColor L2, TintAndShade S0, Brightness S0
+E-2147024809
+RGB L16777215, Type L2, SchemeColor L9, ObjectThemeColor L2, TintAndShade S0, Brightness S0
+E-2147024809
+L16777215
+L16777215
+== Seen
+Visible L0, Type L1, Transparency S0, Pattern L-2, GradientColorType L-2, GradientStyle L-2, GradientVariant L0, GradientDegree E70, PresetGradientType L-2, GradientAngle E440
+TextureType L-2, PresetTexture L-2, TextureName E70, TextureTile E5, RotateWithObject L0, TextureOffsetX E5, TextureHorizontalScale E5, TextureAlignment E5
+RGB L8544277, Type L2, SchemeColor L21, ObjectThemeColor L5, TintAndShade S0, Brightness S0
+Visible L-1, Type L1, Transparency S0, Pattern L-2, GradientColorType L-2, GradientStyle L-2, GradientVariant L0, GradientDegree E70, PresetGradientType L-2, GradientAngle E440
+TextureType L-2, PresetTexture L-2, TextureName E70, TextureTile E5, RotateWithObject L0, TextureOffsetX E5, TextureHorizontalScale E5, TextureAlignment E5
+RGB L8544277, Type L2, SchemeColor L21, ObjectThemeColor L5, TintAndShade S0, Brightness S0
+L197121
+L197121
+L-1
+L592137
+S0,3
+E-2147024809
+S0,3
+E-2147024809
+S0,3
+Visible L-1, Type L1, Transparency S0,3, Pattern L-2, GradientColorType L-2, GradientStyle L-2, GradientVariant L0, GradientDegree E70, PresetGradientType L-2, GradientAngle E440
+TextureType L-2, PresetTexture L-2, TextureName E70, TextureTile E5, RotateWithObject L0, TextureOffsetX E5, TextureHorizontalScale E5, TextureAlignment E5
+L592137
+S0,3
+== Gradients
+Visible L-1, Type L3, Transparency S0, Pattern L-2, GradientColorType L2, GradientStyle L1, GradientVariant L1, GradientDegree E70, PresetGradientType L-2, GradientAngle S90
+TextureType L-2, PresetTexture L-2, TextureName E70, TextureTile E5, RotateWithObject L-1, TextureOffsetX E5, TextureHorizontalScale E5, TextureAlignment E5
+RGB L255, Type L1, SchemeColor L10, ObjectThemeColor L0, TintAndShade S0, Brightness S0
+RGB L16777215, Type L1, SchemeColor L9, ObjectThemeColor L0, TintAndShade S0, Brightness S0
+L2
+S0 | L255 | S0
+S1 | L16777215 | S0
+Visible L-1, Type L3, Transparency S0, Pattern L-2, GradientColorType L2, GradientStyle L2, GradientVariant L2, GradientDegree E70, PresetGradientType L-2, GradientAngle S180
+TextureType L-2, PresetTexture L-2, TextureName E70, TextureTile E5, RotateWithObject L-1, TextureOffsetX E5, TextureHorizontalScale E5, TextureAlignment E5
+S0 | L255
+S1 | L16777215
+Visible L-1, Type L3, Transparency S0, Pattern L-2, GradientColorType L2, GradientStyle L3, GradientVariant L3, GradientDegree S0,5, PresetGradientType L-2, GradientAngle S45
+TextureType L-2, PresetTexture L-2, TextureName E70, TextureTile E5, RotateWithObject L-1, TextureOffsetX E5, TextureHorizontalScale E5, TextureAlignment E5
+S0 | L255
+S0,5 | L16777215
+S1 | L255
+Visible L-1, Type L3, Transparency S0, Pattern L-2, GradientColorType L1, GradientStyle L7, GradientVariant L1, GradientDegree S0,5, PresetGradientType L-2, GradientAngle E440
+TextureType L-2, PresetTexture L-2, TextureName E70, TextureTile E5, RotateWithObject L-1, TextureOffsetX E5, TextureHorizontalScale E5, TextureAlignment E5
+Visible L-1, Type L3, Transparency S0, Pattern L-2, GradientColorType L1, GradientStyle L1, GradientVariant L1, GradientDegree S0,2, PresetGradientType L-2, GradientAngle S90
+TextureType L-2, PresetTexture L-2, TextureName E70, TextureTile E5, RotateWithObject L-1, TextureOffsetX E5, TextureHorizontalScale E5, TextureAlignment E5
+S0 | L255
+S1 | L170
+Visible L-1, Type L3, Transparency S0, Pattern L-2, GradientColorType L3, GradientStyle L1, GradientVariant L1, GradientDegree E70, PresetGradientType L20, GradientAngle S90
+TextureType L-2, PresetTexture L-2, TextureName E70, TextureTile E5, RotateWithObject L-1, TextureOffsetX E5, TextureHorizontalScale E5, TextureAlignment E5
+S0 | L22146
+S0,13 | L43263
+S0,28 | L22146
+S0,43 | L43263
+S0,58 | L22146
+S0,72 | L43263
+S0,87 | L22146
+S1 | L43263
+S45
+L3
+L3
+S0 | L22146
+S1 | L43263
+S0,5 | L65280
+S0,3 | L460809 | S0,5
+L2
+E-2147024809
+E-2147024809
+== Styles
+L1 | L1 | L1 | L1 | L2 | L255
+S90
+L1 | L2 | L1 | L2 | L2 | L255
+S270
+L1 | L3 | L1 | L3 | L3 | L255
+S90
+L1 | L4 | L1 | L4 | L3 | L255
+S270
+L2 | L1 | L2 | L1 | L2 | L255
+S0
+L2 | L2 | L2 | L2 | L2 | L255
+S180
+L2 | L3 | L2 | L3 | L3 | L255
+S0
+L2 | L4 | L2 | L4 | L3 | L255
+S180
+L3 | L1 | L3 | L1 | L2 | L255
+S45
+L3 | L2 | L3 | L2 | L2 | L255
+S225
+L3 | L3 | L3 | L3 | L3 | L255
+S45
+L3 | L4 | L3 | L4 | L3 | L255
+S225
+L4 | L1 | L4 | L1 | L2 | L255
+S135
+L4 | L2 | L4 | L2 | L2 | L255
+S315
+L4 | L3 | L4 | L3 | L3 | L255
+S135
+L4 | L4 | L4 | L4 | L3 | L255
+S315
+L5 | L1 | L5 | L1 | L2 | L255
+E-2147467259
+L5 | L2 | L5 | L2 | L2 | L255
+E-2147467259
+L5 | L3 | L5 | L3 | L2 | L255
+E-2147467259
+L5 | L4 | L5 | L4 | L2 | L255
+E-2147467259
+E-2147024809
+L6 | L1 | L5 | L4 | L2 | L255
+E-2147467259
+E-2147024809
+L6 | L2 | L5 | L4 | L2 | L255
+E-2147467259
+E-2147024809
+L6 | L3 | L5 | L4 | L2 | L255
+E-2147467259
+E-2147024809
+L6 | L4 | L5 | L4 | L2 | L255
+E-2147467259
+L7 | L1 | L7 | L1 | L2 | L255
+E-2147467259
+L7 | L2 | L7 | L1 | L2 | L255
+E-2147467259
+L7 | L3 | L7 | L3 | L3 | L255
+E-2147467259
+L7 | L4 | L7 | L3 | L3 | L255
+E-2147467259
+== Patterns
+Visible L-1, Type L2, Transparency S0, Pattern L14, GradientColorType L-2, GradientStyle L-2, GradientVariant L0, GradientDegree E70, PresetGradientType L-2, GradientAngle E440
+TextureType L-2, PresetTexture L-2, TextureName E70, TextureTile E5, RotateWithObject L0, TextureOffsetX E5, TextureHorizontalScale E5, TextureAlignment E5
+RGB L8544277, Type L2, SchemeColor L21, ObjectThemeColor L5, TintAndShade S0, Brightness S0
+RGB L16777215, Type L1, SchemeColor L9, ObjectThemeColor L0, TintAndShade S0, Brightness S0
+RGB L197121, Type L1, SchemeColor L8, ObjectThemeColor L0, TintAndShade S0, Brightness S0
+RGB L66051, Type L1, SchemeColor L8, ObjectThemeColor L0, TintAndShade S0, Brightness S0
+L1
+L2
+L3
+L4
+L5
+L6
+L7
+L8
+L9
+L10
+L11
+L12
+L13
+L14
+L15
+L16
+L17
+L18
+L19
+L20
+L21
+L22
+L23
+L24
+L25
+L26
+L27
+L28
+L29
+L30
+L31
+L32
+L33
+L34
+L35
+L36
+L37
+L38
+L39
+L40
+L41
+L42
+L43
+L44
+L45
+L46
+L47
+L48
+L49
+L50
+L51
+L52
+L53
+L54
+!-2147024809
+55 E-2147024809
+Visible L-1, Type L4, Transparency S0, Pattern L-2, GradientColorType L-2, GradientStyle L-2, GradientVariant L0, GradientDegree E70, PresetGradientType L-2, GradientAngle E440
+TextureType L-2, PresetTexture L-2, TextureName E70, TextureTile L-1, RotateWithObject L-1, TextureOffsetX S0, TextureHorizontalScale S1, TextureAlignment L0
+Visible L-1, Type L4, Transparency S0, Pattern L-2, GradientColorType L-2, GradientStyle L-2, GradientVariant L0, GradientDegree E70, PresetGradientType L-2, GradientAngle E440
+TextureType L-2, PresetTexture L-2, TextureName E70, TextureTile L-1, RotateWithObject L-1, TextureOffsetX S0, TextureHorizontalScale S1, TextureAlignment L0
+== Lines
+Visible L-1, Weight S1,5, DashStyle L1, Style L1, Transparency S0, Pattern L-2, InsetPen L0, BeginArrowheadStyle L1, BeginArrowheadLength L2, BeginArrowheadWidth L2, EndArrowheadStyle L1
+RGB L3351556, Type L2, SchemeColor L56, ObjectThemeColor L5, TintAndShade S-0,85, Brightness S0
+RGB L16777215, Type L1, SchemeColor L9, ObjectThemeColor L0, TintAndShade S0, Brightness S0
+Visible L-1, Weight S2,25, DashStyle L1, Style L1
+RGB L32768, Type L1, SchemeColor L17, ObjectThemeColor L0, TintAndShade S0, Brightness S0
+L1
+L2
+L3
+L4
+L5
+L6
+L7
+L8
+L9
+L10
+L11
+L12
+!-2147024809
+13 E-2147024809
+L1
+L2
+L3
+L4
+L5
+!-2147024809
+6 E-2147024809
+Visible L0, Weight S2,25, DashStyle L12, Style L5
+Visible L-1, Weight S2,25, DashStyle L12, Style L5
+RGB L32768, Type L1, SchemeColor L17, ObjectThemeColor L0, TintAndShade S0, Brightness S0
+L0
+L0
+E-2147024809
+S5
+E-2147024809
+S5
+S0
+S0,5
+RGB L3057486, Type L2, SchemeColor L57, ObjectThemeColor L10, TintAndShade S0, Brightness S0
+S0,5
+L-1
+E-2147024809
+L1
+== Arrows
+Visible L-1, Weight S1,5, DashStyle L1, Style L1, Transparency S0, Pattern L-2, InsetPen L0, BeginArrowheadStyle L1, BeginArrowheadLength L2, BeginArrowheadWidth L2, EndArrowheadStyle L1, EndArrowheadLength L2, EndArrowheadWidth L2
+RGB L8544277, Type L2, SchemeColor L21, ObjectThemeColor L5, TintAndShade S0, Brightness S0
+L1
+L2
+L3
+L4
+L5
+L6
+!-2147024809
+7 E-2147024809
+BeginArrowheadStyle L6, BeginArrowheadLength L1, BeginArrowheadWidth L1, EndArrowheadStyle L2, EndArrowheadLength L3, EndArrowheadWidth L3
+EndArrowheadStyle L1, EndArrowheadLength L3, EndArrowheadWidth L3
+E-2147024809
+Visible L-1, Weight S0,75, DashStyle L1, Style L1
+RGB L12369084, Type L2, SchemeColor L22, ObjectThemeColor L2, TintAndShade S-0,5, Brightness S0
+RGB L16777215, Type L2, SchemeColor L9, ObjectThemeColor L2, TintAndShade S0, Brightness S0
+Visible L-1, Type L1, Transparency S0, Pattern L-2, GradientColorType L-2, GradientStyle L-2, GradientVariant L0, GradientDegree E70, PresetGradientType L-2, GradientAngle E440
+TextureType L-2, PresetTexture L-2, TextureName E70, TextureTile E5, RotateWithObject L0, TextureOffsetX E5, TextureHorizontalScale E5, TextureAlignment E5
+Visible L0, Weight S-2,147484E+09, DashStyle L-2, Style L-2
+RGB L16777215, Type L1, SchemeColor L9, ObjectThemeColor L0, TintAndShade S0, Brightness S0
+RGB L16777215, Type L1, SchemeColor L9, ObjectThemeColor L0, TintAndShade S0, Brightness S0
+Visible L0, Type L-2, Transparency S1, Pattern L-2, GradientColorType L-2, GradientStyle L-2, GradientVariant L0, GradientDegree E70, PresetGradientType L-2, GradientAngle E440
+TextureType L-2, PresetTexture L-2, TextureName E70, TextureTile E5, RotateWithObject L0, TextureOffsetX E5, TextureHorizontalScale E5, TextureAlignment E5
+Visible L0, Weight S-2,147484E+09, DashStyle L-2, Style L-2
+== Theme
+!-2147024809
+0 E-2147024809
+L1 | L1 | L0 | L8 | L2
+L2 | L2 | L16777215 | L9 | L2
+L3 | L3 | L4270094 | L56 | L2
+L4 | L4 | L15263976 | L9 | L2
+L5 | L5 | L8544277 | L21 | L2
+L6 | L6 | L3305961 | L53 | L2
+L7 | L7 | L2386713 | L57 | L2
+L8 | L8 | L13999631 | L40 | L2
+L9 | L9 | L9644960 | L25 | L2
+L10 | L10 | L3057486 | L57 | L2
+L11 | L11 | L8812614 | L49 | L2
+L12 | L12 | L8216726 | L25 | L2
+L13 | L13 | L0 | L8 | L2
+L14 | L14 | L16777215 | L9 | L2
+L15 | L15 | L4270094 | L56 | L2
+L16 | L16 | L15263976 | L9 | L2
+!-2147024809
+17 E-2147024809
+L0 | L0 | L0 | L2
+L1 | L16777215 | L1 | L2
+L2 | L255 | L2 | L2
+L3 | L65280 | L3 | L2
+L4 | L16711680 | L4 | L2
+L5 | L65535 | L5 | L2
+L6 | L16711935 | L6 | L2
+L7 | L16776960 | L7 | L2
+L8 | L0 | L8 | L2
+L9 | L16777215 | L9 | L2
+L10 | L255 | L10 | L2
+L11 | L65280 | L11 | L2
+L12 | L16711680 | L12 | L2
+L13 | L65535 | L13 | L2
+L14 | L16711935 | L14 | L2
+L15 | L16776960 | L15 | L2
+L16 | L128 | L16 | L2
+L17 | L32768 | L17 | L2
+L18 | L8388608 | L18 | L2
+L19 | L32896 | L19 | L2
+L20 | L8388736 | L20 | L2
+L21 | L8421376 | L21 | L2
+L22 | L12632256 | L22 | L2
+L23 | L8421504 | L23 | L2
+L24 | L16751001 | L24 | L2
+L25 | L6697881 | L25 | L2
+L26 | L13434879 | L26 | L2
+L27 | L16777164 | L27 | L2
+L28 | L6684774 | L28 | L2
+L29 | L8421631 | L29 | L2
+L30 | L13395456 | L30 | L2
+L31 | L16764108 | L31 | L2
+L32 | L8388608 | L32 | L2
+L33 | L16711935 | L33 | L2
+L34 | L65535 | L34 | L2
+L35 | L16776960 | L35 | L2
+L36 | L8388736 | L36 | L2
+L37 | L128 | L37 | L2
+L38 | L8421376 | L38 | L2
+L39 | L16711680 | L39 | L2
+L40 | L16763904 | L40 | L2
+L41 | L16777164 | L41 | L2
+L42 | L13434828 | L42 | L2
+L43 | L10092543 | L43 | L2
+L44 | L16764057 | L44 | L2
+L45 | L13408767 | L45 | L2
+L46 | L16751052 | L46 | L2
+L47 | L10079487 | L47 | L2
+L48 | L16737843 | L48 | L2
+L49 | L13421619 | L49 | L2
+L50 | L52377 | L50 | L2
+L51 | L52479 | L51 | L2
+L52 | L39423 | L52 | L2
+L53 | L26367 | L53 | L2
+L54 | L10053222 | L54 | L2
+L55 | L9868950 | L55 | L2
+L56 | L6697728 | L56 | L2
+L57 | L6723891 | L57 | L2
+L58 | L13056 | L58 | L2
+L59 | L13107 | L59 | L2
+L60 | L13209 | L60 | L2
+L61 | L6697881 | L61 | L2
+L62 | L10040115 | L62 | L2
+L63 | L3355443 | L63 | L2
+L64 | L0 | L64 | L2
+L65 | L16777215 | L65 | L2
+L66 | L6579300 | L66 | L2
+L8544277
+L0 | L1
+L16777215 | L2
+L4270094 | L3
+L15263976 | L4
+L8544277 | L5
+L3305961 | L6
+L2386713 | L7
+L13999631 | L8
+L9644960 | L9
+L3057486 | L10
+L8812614 | L11
+L8216726 | L12
+E-2147024809
+L12
+$Aptos Display
+$Aptos Narrow
+L3
+$ThemeEffectScheme
+== Tints
+L0 | S-1 | S0
+L0 | S0 | S-1
+L0 | S-1 | S0
+L3942917 | S-0,8 | S0
+L1708804 | S0 | S-0,8
+L1256543 | S-0,8 | S0
+L5520650 | S-0,6 | S0
+L3417608 | S0 | S-0,6
+L1982596 | S-0,6 | S0
+L6703886 | S-0,4 | S0
+L5126669 | S0 | S-0,4
+L2510495 | S-0,4 | S0
+L7689746 | S-0,2 | S0
+L6835473 | S0 | S-0,2
+L2906805 | S-0,2 | S0
+L8544277 | S0 | S0
+L8544277 | S0 | S0
+L3302600 | S0 | S0
+L10851197 | S0,2 | S0
+L12619295 | S0 | S0,2
+L8623573 | S0,2 | S0
+L12695210 | S0,4 | S0
+L14790982 | S0 | S0,4
+L11385056 | S0,4 | S0
+L14209740 | S0,6 | S0
+L15453059 | S0 | S0,6
+L13489131 | S0,6 | S0
+L15592167 | S0,8 | S0
+L16115137 | S0 | S0,8
+L15264501 | S0,8 | S0
+L16777215 | S1 | S0
+L16777215 | S0 | S1
+L16777215 | S1 | S0
+E-2147024809
+E-2147024809

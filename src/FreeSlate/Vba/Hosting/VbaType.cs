@@ -541,6 +541,13 @@ public sealed class VbaTypeBuilder<T> where T : class
             Known(name).Support = VbaSupport.Harmless;
     }
 
+    /// <summary>Properties, named with commas between, that are given an object itself and not what it is worth (<see cref="VbaTypeMember.TakesObjects"/>).</summary>
+    public void TakesObjects(string members)
+    {
+        foreach (var name in members.Split(',', StringSplitOptions.TrimEntries))
+            Known(name).TakesObjects = true;
+    }
+
     /// <summary>Members, named with commas between, that lists of members leave out.</summary>
     public void Hide(string members)
     {

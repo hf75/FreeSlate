@@ -1,0 +1,67 @@
+# hash=1F947E7E4F430D0C excel=16.0.20625 asked=2026-12-23
+== Added
+Name $Picture 2, Type L13, AutoShapeType L1, Left S10, Top S20, Width S100, Height S60, LockAspectRatio L0, AlternativeText $, ShapeStyle L0, ID L3, Placement L2, ConnectionSiteCount L4
+Rotation S0, Connector L0, HasChart L0, Vertices E440, TextEffect E5, Title $, Decorative L0, BlackWhiteMode L1
+$Picture 4 | S120 | S20 | S59,9925 | S29,9962
+$Picture 6 | S120 | S80 | S30 | S29,9962
+$Picture 8 | S120 | S120 | S59,9925 | S100
+$Picture 10 | L11 | S50 | S25
+$Picture 12 | L13 | S50 | S25
+E1004
+L6
+$Picture
+$Picture
+== Sized
+S60 | S60
+S90 | S60
+S10 | S20 | S90 | S29,9962
+S10,0001 | S20 | S59,9925 | S29,9962
+S10,0001 | S0 | S59,9925 | S59,9924
+S10,0001 | S0 | S29,9963 | S14,9981
+S10,0001 | S0 | S89,9889 | S44,9943
+== Formatted
+Brightness S0,5, Contrast S0,5, ColorType L1, CropLeft S0, CropTop S0, CropRight S0, CropBottom S0, TransparencyColor L-2147483648, TransparentBackground L-1
+S0,7
+S0,3
+S0,8
+S0,2
+E-2147024809
+S0,8
+L2
+L3
+L4
+S0,85 | S0,15
+L1
+S0,5 | S0,5
+L197121
+L-1
+L-1
+L0
+S11,9997 | S34,003 | S20 | S95,997 | S60
+S6,0001 | S34,003 | S20 | S95,997 | S47,9985
+S-10,0002 | S34,003 | S20 | S115,9994 | S47,9985
+S0 | S10,0009 | S20 | S140,0015 | S47,9985
+PictureOffsetX S-10,0017, PictureOffsetY S6,0008, PictureWidth S119,9995, PictureHeight S60,0005, ShapeLeft S10,0009, ShapeTop S20, ShapeWidth S140,0015, ShapeHeight S47,9985
+L-1 | S2 | L-1
+L9 | $Picture 2 | L13
+== Inserted
+Name $Picture 2, Left D120, Top D60, Width D59,992519, Height D29,99622, Index L1, Placement L2, Locked B-1, PrintObject B-1, Visible B-1, Enabled E1004, ZOrder L1, OnAction $, Formula $, Shadow B0, TopLeftCell Empty, BottomRightCell Empty
+$Picture
+$Worksheet
+L-1
+D200 | D100 | D40 | D20
+D200 | D100 | D40 | D40
+L1 | B0 | $Picture 4
+L2
+$Pictures
+$Picture 2
+D200
+E1004
+E1004
+E1004
+L2
+L11
+E1004
+$Picture
+L1
+L0

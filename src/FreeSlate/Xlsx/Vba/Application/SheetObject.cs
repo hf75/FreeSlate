@@ -275,16 +275,3 @@ sealed partial class WorksheetObject(Worksheet sheet) : SheetObject(sheet)
         return options;
     }
 }
-
-/// <summary>A sheet that is a chart and nothing else, until the charts have an object of their own (<see cref="ExcelApplication.MakeSheet"/>).</summary>
-sealed class ChartSheetObject(Worksheet sheet) : SheetObject(sheet)
-{
-    public static readonly VbaType Described = VbaType.Of<ChartSheetObject>("Chart", t =>
-    {
-        Describe(t, "Chart");
-        t.Raises("Activate, Deactivate");
-        t.Inherits(Shared);
-    });
-
-    public override VbaType Type => Described;
-}

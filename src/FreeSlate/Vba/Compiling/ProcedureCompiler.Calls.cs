@@ -701,9 +701,9 @@ sealed partial class ProcedureCompiler
         }
         else if (call.Member is { } member)
         {
-            // Members of the host's objects are given what an object is worth: "Cells(1, 1) = Cells(2, 1)" the value of the other cell.
+            // Members of the host's objects are given what an object is worth: "Cells(1, 1) = Cells(2, 1)" the value of the other cell; some take the object itself.
             if ((member.Kinds & VbaMemberKinds.Let) != 0)
-                EmitMember(call, member, arguments, VbaMemberKinds.Let, (Plain(value), source));
+                EmitMember(call, member, arguments, VbaMemberKinds.Let, (member.TakesObjects ? value : Plain(value), source));
             else if (MayBeObject(member.Result) && (member.Kinds & (VbaMemberKinds.Get | VbaMemberKinds.Method)) != 0)
                 LetDefault(EmitCall(call, VbaMemberKinds.Get | VbaMemberKinds.Method), value, call.Place, source);
             else if (member.GivesNothing)

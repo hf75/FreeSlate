@@ -1,0 +1,245 @@
+# hash=885AEED3E13B3D02 excel=16.0.20625 asked=2026-12-23
+== Frame
+MarginLeft S7,2, MarginTop S3,6, MarginRight S7,2, MarginBottom S3,6, AutoMargins E1004, Orientation L1, HorizontalAlignment L-4131, VerticalAlignment L-4160, AutoSize E1004, ReadingOrder L-2, VerticalOverflow L1, HorizontalOverflow L1
+$
+L0
+$Hello World
+L11
+$Hello
+$World
+!1004
+$Hel
+Name $Aptos Narrow, Size D11, Bold B0, Italic B0, Underline L-4142, Strikethrough B0, Subscript B0, Superscript B0, Color L16777215, ColorIndex L2, ThemeColor E1004, TintAndShade S0, FontStyle $Regular, Background E1004, ThemeFont L0
+Name $Aptos Narrow, Size D11, Bold B0, Italic B0, Underline L-4142, Strikethrough B0, Subscript B0, Superscript B0, Color L-2147483648, ColorIndex E440, ThemeColor E1004, TintAndShade S-2,147484E+09, FontStyle $Regular, Background E1004, ThemeFont L0
+Name $Aptos Narrow, Size D11, Bold B-1, Italic B0, Underline L-4142, Strikethrough B0, Subscript B0, Superscript B0, Color L255, ColorIndex L3, ThemeColor E1004, TintAndShade S0, FontStyle $Bold, Background E1004, ThemeFont L0
+Name $Aptos Narrow, Size D11, Bold B0, Italic B0, Underline L-4142, Strikethrough B0, Subscript B0, Superscript B0, Color L16777215, ColorIndex L2, ThemeColor E1004, TintAndShade S0, FontStyle $Regular, Background E1004, ThemeFont L0
+$Hello Moon and more
+$Oh 
+$
+!1004
+MarginLeft S10, MarginTop S3,6, MarginRight S7,2, MarginBottom S3,6, AutoMargins E1004, Orientation L1, HorizontalAlignment L-4108, VerticalAlignment L-4108, AutoSize E1004, ReadingOrder L-2, VerticalOverflow L1, HorizontalOverflow L1
+!1004
+L2
+E1004
+L-4130
+L-4108
+!1004
+S10
+!1004
+== Breaks
+$One
+Two
+Three
+Four
+L18
+$One
+Two
+Three
+Four
+L3
+$One
+Two
+Three
+Four\x0BFive
+L3
+L23
+$One
+Two
+Three
+Four\x0BFive
+$Three
+
+$Three
+Four\x0BFive
+!-2147024809
+$e
+Tw
+$Two
+L5
+L1
+L3
+L5
+L15
+L9
+== Frame2
+MarginLeft S7,2, MarginTop S3,6, MarginRight S7,2, MarginBottom S3,6, Orientation L1, HorizontalAnchor L1, VerticalAnchor L1, PathFormat L0, WarpFormat L0, WordArtformat L-2, WordWrap L-1, AutoSize L0, HasText L0, NoTextRotation L0
+L0
+L-1
+Name $Aptos Narrow, Size S11, Bold L0, Italic L0, UnderlineStyle L0, Strike L0, StrikeThrough L0, DoubleStrikeThrough L0, Caps L0, Allcaps L0, Smallcaps L0, BaselineOffset S0, Subscript L0, Superscript L0, Spacing S0, Kerning S0
+NameAscii $Aptos Narrow, NameFarEast $+mn-ea, NameComplexScript $+mn-cs, NameOther $, Embedded L0, Embeddable L-1, AutorotateNumbers L0, Equalize L0, SoftEdgeFormat L0, WordArtformat L-2
+RGB L16777215, Type L2, ObjectThemeColor L2
+Alignment L1, FirstLineIndent S0, LeftIndent S0, RightIndent S0, IndentLevel L1, SpaceBefore S0, SpaceAfter S0, SpaceWithin S1, LineRuleBefore L0, LineRuleAfter L0, LineRuleWithin L-1, TextDirection L-2, WordWrap L-1, HangingPunctuation L-1, FarEastLineBreakLevel L-1, BaselineAlignment L5
+MarginLeft S0, MarginTop S1,5, MarginRight S7,2, MarginBottom S3,6, Orientation L1, HorizontalAnchor L2, VerticalAnchor L3, PathFormat L0, WarpFormat L0, WordArtformat L-2, WordWrap L0, AutoSize L1, HasText L-1, NoTextRotation L0
+L2
+L0
+L4
+L3
+E-2147024809
+E-2147024809
+S0
+L-1
+L4
+L0
+L2
+Number L1, Spacing S7, TextDirection L1
+L0
+$
+== Letters3
+Name $Arial, Size S18, Bold L-1, Italic L-1, UnderlineStyle L2, Strike L1, StrikeThrough L-1, DoubleStrikeThrough L0, Caps L1, Allcaps L0, Smallcaps L-1, BaselineOffset S0, Subscript L0, Superscript L0, Spacing S2, Kerning S12
+NameAscii $Arial, NameFarEast $+mn-ea, NameComplexScript $+mn-cs, NameOther $, Embedded L0, Embeddable L-1, AutorotateNumbers L0, Equalize L0, SoftEdgeFormat L0, WordArtformat L-2
+RGB L13107200, Type L1, ObjectThemeColor L0
+Name $Arial, Size S18, Bold L-2, Italic L-1, UnderlineStyle L2, Strike L1, StrikeThrough L-1, DoubleStrikeThrough L0, Caps L1, Allcaps L0, Smallcaps L-1, BaselineOffset S0, Subscript L0, Superscript L0, Spacing S2, Kerning S12
+NameAscii $Arial, NameFarEast $+mn-ea, NameComplexScript $+mn-cs, NameOther $, Embedded L0, Embeddable L-1, AutorotateNumbers L0, Equalize L0, SoftEdgeFormat L0, WordArtformat L-2
+RGB L-2147483648, Type L-2, ObjectThemeColor L-2
+Name $Arial, Size S9,5, Bold L0, Italic L-1, UnderlineStyle L2, Strike L1, StrikeThrough L-1, DoubleStrikeThrough L0, Caps L1, Allcaps L0, Smallcaps L-1, BaselineOffset S0, Subscript L0, Superscript L0, Spacing S2, Kerning S12
+NameAscii $Arial, NameFarEast $+mn-ea, NameComplexScript $+mn-cs, NameOther $, Embedded L0, Embeddable L-1, AutorotateNumbers L0, Equalize L0, SoftEdgeFormat L0, WordArtformat L-2
+RGB L3305961, Type L2, ObjectThemeColor L6
+L3
+$Some  | L1 | L5
+$text | L6 | L4
+$ here | L10 | L5
+L0
+L1
+L2
+L3
+L4
+L5
+L6
+L7
+L8
+L9
+L10
+L11
+L12
+L13
+L14
+L15
+L16
+L17
+!-2147024809
+18 E-2147024809
+L-1 | L0 | S0,3
+L0 | L-1 | S-0,25
+L-1 | L0 | S0,5
+L0 | L0 | S0
+L2 | L0 | L-1
+L1 | L-1 | L0
+L0 | L0 | L0
+L2 | L-1 | L0
+L1 | L0 | L-1
+L0 | L0 | L0
+L65535
+L255
+Visible L-1, Weight S0,75
+Visible L-1, Blur S5, OffsetX S2,08, OffsetY S2,08
+S5
+L1
+E-2147024809
+S18
+S500
+E-2147024809
+S500
+$Aptos Narrow
+$
+== Paragraphs
+Alignment L1, FirstLineIndent S0, LeftIndent S0, RightIndent S0, IndentLevel L1, SpaceBefore S0, SpaceAfter S0, SpaceWithin S1, LineRuleBefore L0, LineRuleAfter L0, LineRuleWithin L-1, TextDirection L-2, WordWrap L-1, HangingPunctuation L-1, FarEastLineBreakLevel L-1, BaselineAlignment L5
+Alignment L3, FirstLineIndent S-9, LeftIndent S54, RightIndent S0, IndentLevel L2, SpaceBefore S6, SpaceAfter S3, SpaceWithin S1,5, LineRuleBefore L0, LineRuleAfter L0, LineRuleWithin L-1, TextDirection L-2, WordWrap L-1, HangingPunctuation L-1, FarEastLineBreakLevel L-1, BaselineAlignment L5
+Alignment L-2, FirstLineIndent S-2,147484E+09, LeftIndent S-2,147484E+09, RightIndent S0, IndentLevel L32768, SpaceBefore S-2,147484E+09, SpaceAfter S-2,147484E+09, SpaceWithin S-2,147484E+09, LineRuleBefore L-2, LineRuleAfter L-2, LineRuleWithin L-2, TextDirection L-2, WordWrap L-1, HangingPunctuation L-1, FarEastLineBreakLevel L-1, BaselineAlignment L5
+L1
+L2
+L3
+L4
+L5
+L6
+L7
+!-2147024809
+8 E-2147024809
+!-2147024809
+9 E-2147024809
+L0 | S20
+L-1 | S0
+L-1 | S0,5
+Visible L0, Type L0, Style L3, Character L8226, StartValue L1, Number L1, RelativeSize S1, UseTextColor L-1, UseTextFont L-1
+Visible L-1, Type L2, Style L3, Character L8226, StartValue L1, Number L1, RelativeSize S1, UseTextColor L-1, UseTextFont L0
+Visible L-1, Type L1, Style L3, Character L8226, StartValue L1, Number L1, RelativeSize S0,8, UseTextColor L0, UseTextFont L0
+$Arial
+Visible L-1, Type L2, Style L2, Character L8226, StartValue L4, Number L4, RelativeSize S0,8, UseTextColor L0, UseTextFont L0
+Visible L0, Type L0, Style L3, Character L8226, StartValue L1, Number L1, RelativeSize S0,8, UseTextColor L0, UseTextFont L-1
+L0
+S72
+L2
+S30 | L1
+S90 | L3
+L1
+FirstMargin S0, LeftMargin S0
+L9
+L0
+== Pieces
+L12
+$The 
+$quick 
+$brown 
+$fox
+$. 
+$It 
+$jumps
+$! 
+$Over 
+$the 
+$lazy 
+$dog
+$The quick brown fox. 
+$It jumps! 
+$Over the lazy dog
+$fox | L17 | L3
+B0
+$
+$slow
+$The slow brown fox. It jumps! Over the lazy dog
+$ - end | L48 | L6
+$Start:  | L1 | L7
+$Start: The slow brown fox. It jumps! Over the lazy dog - end
+$The slow brown fox. It jumps! Over the lazy dog - end
+$THE SLOW BROWN FOX. IT JUMPS! OVER THE LAZY DOG - END
+$The Slow Brown Fox. It Jumps! Over The Lazy Dog - End
+$The slow brown fox. It jumps! Over the lazy dog - end
+$tHE SLOW BROWN FOX. iT JUMPS! oVER THE LAZY DOG - END
+$the slow brown fox. it jumps! over the lazy dog - end
+$the slow brown fox. it jumps! over the lazy dog - end.
+$the slow brown fox. it jumps! over the lazy dog - end
+$  padded
+!-2147024809
+L10
+L1031
+$TextRange2
+$Font2
+$ParagraphFormat2
+$Shape
+$TextFrame2
+$Shape
+$Characters
+$Rectangle
+$Font
+$Characters
+Start L1, Length L10, Count L1
+== Box
+Name $Aptos Narrow, Size D11, Bold B0, Italic B0, Underline L-4142, Strikethrough B0, Subscript B0, Superscript B0, Color L0, ColorIndex L-4105, ThemeColor E1004, TintAndShade S0, FontStyle $Regular, Background E1004, ThemeFont L0
+MarginLeft S7,2, MarginTop S3,6, MarginRight S7,2, MarginBottom S3,6, AutoMargins E1004, Orientation L1, HorizontalAlignment L-4131, VerticalAlignment L-4160, AutoSize B0, ReadingOrder L-2, VerticalOverflow L1, HorizontalOverflow L1
+MarginLeft S7,2, MarginTop S3,6, HorizontalAnchor L1, VerticalAnchor L1, WordWrap L-1, AutoSize L0, HasText L-1
+Name $Courier New, Size D14, Bold B0, Italic B0, Underline L2, Strikethrough B0, Subscript B0, Superscript B0, Color L255, ColorIndex L3, ThemeColor E1004, TintAndShade S0, FontStyle $Regular, Background E1004, ThemeFont L0
+Name $Courier New, Size D14, Bold B0, Italic B0, Underline L2, Strikethrough B0, Subscript B0, Superscript B0, Color L255, ColorIndex L3, ThemeColor E1004, TintAndShade S0, FontStyle $Regular, Background E1004, ThemeFont L0
+Name $Courier New, Size D14, Bold B0, Italic B-1, Underline L-4142, Strikethrough B0, Subscript B0, Superscript B0, Color L255, ColorIndex L3, ThemeColor E1004, TintAndShade S0, FontStyle $Italic, Background E1004, ThemeFont L0
+Name $Courier New, Size D14, Bold B0, Italic B0, Underline L2, Strikethrough B0, Subscript B0, Superscript B-1, Color L255, ColorIndex L3, ThemeColor E1004, TintAndShade S0, FontStyle $Regular, Background E1004, ThemeFont L0
+!1004
+Name $Courier New, Size D14, Bold B0, Italic B0, Underline L2, Strikethrough B0, Subscript B0, Superscript B-1, Color L255, ColorIndex L3, ThemeColor E1004, TintAndShade S0, FontStyle $Regular, Background E1004, ThemeFont L0
+Name $Courier New, Size D14, Bold B0, Italic B0, Underline L2, Strikethrough B0, Subscript B0, Superscript B-1, Color L11184895, ColorIndex L3, ThemeColor E1004, TintAndShade S0,4, FontStyle $Regular, Background E1004, ThemeFont L0
+Name $Courier New, Size D14, Bold B-1, Italic B-1, Underline L2, Strikethrough B0, Subscript B0, Superscript B-1, Color L11184895, ColorIndex L3, ThemeColor E1004, TintAndShade S0,4, FontStyle $Bold Italic, Background E1004, ThemeFont L0
+L5
+L3
+L2
+Name $Aptos Narrow, Size D11, Bold B0, Italic B0, Underline L-4142, Strikethrough B0, Subscript B0, Superscript B0, Color L0, ColorIndex L-4105, ThemeColor E1004, TintAndShade S0, FontStyle $Regular, Background E1004, ThemeFont L0
+AutoSize B-1, HorizontalAlignment L-4131, VerticalAlignment L-4160
+E438
+E438
+L0
+E-2147024809

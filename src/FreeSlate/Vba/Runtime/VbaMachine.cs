@@ -381,7 +381,14 @@ public sealed partial class VbaMachine
         var given = new VbaArguments(this, arranged, 0, arranged.Length);
         if (Guard is { } guard && !guard.Allows(found, kinds, given))
             return default;
-        return call.Invoke(target, given, out var result, out var waiting) ? new(result) : waiting;
+        try
+        {
+            return call.Invoke(target, given, out var result, out var waiting) ? new(result) : waiting;
+        }
+        catch (VbaException e) when (LateErrors.IsOther(e, target))
+        {
+            throw LateErrors.Of(e);
+        }
     }
 
     async ValueTask<VbaValue> CallOwn(VbaInstance? made, ProgramModule module, Symbol symbol, VbaMemberKinds kinds, VbaValue[] arguments)

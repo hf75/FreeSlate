@@ -1,0 +1,643 @@
+# hash=A44043D2DF19EE8D excel=16.0.20625 asked=2026-12-23
+== Facts
+$PT | $I5:K22 | $I5:K22 | L6 | L0 | L0 | L0 | L6
+$$I$6:$K$22
+E1004
+E1004
+E1004
+Name $PT, Value $PT, SourceData $Data!Z1S1:Z25S6, Version L8, CacheIndex L1, Location E445, GrandTotalName $Gesamtergebnis, RefreshName_ E438, TableStyle2 $PivotStyleLight16, DisplayFieldCaptions B-1, RowGrand B-1, ColumnGrand B-1, HasAutoFormat B-1
+DisplayErrorString B0, DisplayNullString B-1, ErrorString $, NullString $, MergeLabels B0, PageFieldOrder L1, PageFieldWrapCount L0, PreserveFormatting B-1, SaveData B-1, PrintTitles B0, RepeatItemsOnEachPrintedPage B-1
+TotalsAnnotation B0, CompactRowIndent L1, InGridDropZones B0, DisplayMemberPropertyTooltips B-1, DisplayContextTooltips B-1, ShowDrillIndicators B-1, PrintDrillIndicators B0, AllowMultipleFilters B0, SortUsingCustomLists B-1
+FieldListSortAscending B0, ShowValuesRow B0, CalculatedMembersInFilters B0, EnableDrilldown B-1, EnableFieldList B-1, EnableFieldDialog B-1, EnableWizard B-1, EnableWriteback B0, DisplayEmptyRow E1004, DisplayEmptyColumn E1004, DisplayImmediateItems B-1
+SubtotalHiddenPageItems B0, VisualTotals B-1, ViewCalculatedMembers E1004, ManualUpdate B0, MDX E1004, SmallGrid B0, CompactLayoutRowHeader $Zeilenbeschriftungen, CompactLayoutColumnHeader $Spaltenbeschriftungen, AlternativeText $, Summary $, Tag $, VacatedStyle $, ShowTableStyleRowStripes B0
+ShowTableStyleRowHeaders B-1, ShowTableStyleColumnHeaders B-1, ShowTableStyleColumnStripes B0, ShowTableStyleLastColumn B-1, PivotSelection E1004, SelectionMode E1004, Hidden B0, ChangeList E1004, LayoutRowDefault L0, ShowPageMultipleItemLabel B-1
+!9
+Index L1, RecordCount L24, SourceType L1, SourceData $Data!Z1S1:Z25S6, Version L8, MissingItemsLimit L-1, RefreshOnFileOpen B0, EnableRefresh B-1, BackgroundQuery B0, OLAP B0, OptimizeCache B0, SavePassword B0, CommandText E1004, Connection E1004, IsConnected E1004, RefreshPeriod E1004, UpgradeOnRefresh B0
+Name $Region, SourceName $Region, Caption $Region, Value $Region, Orientation D1, Position D1, DataType L-4158, Function E1004, NumberFormat E1004, TotalLevels D1, ShowDetail E1004, DragToRow B-1, LayoutForm L1, LayoutSubtotalLocation L1, LayoutBlankLine B0, LayoutCompactRow B-1, SubtotalName $, ShowAllItems B0, AutoSortOrder L-4135, AutoSortField $Region, IsCalculated B0, MemberPropertyCaption E1004
+L3
+Name $Rep, SourceName $Rep, Caption $Rep, Value $Rep, Orientation D1, Position D2, DataType L-4158, Function E1004, NumberFormat E1004, TotalLevels D1, ShowDetail E1004, DragToRow B-1, LayoutForm L1, LayoutSubtotalLocation L1, LayoutBlankLine B0, LayoutCompactRow B-1, SubtotalName $, ShowAllItems B0, AutoSortOrder L-4135, AutoSortField $Rep, IsCalculated B0, MemberPropertyCaption E1004
+L4
+Name $Year, SourceName $Year, Caption $Year, Value $Year, Orientation D2, Position D1, DataType L-4145, Function E1004, NumberFormat $General, TotalLevels D1, ShowDetail E1004, DragToRow B-1, LayoutForm L1, LayoutSubtotalLocation L1, LayoutBlankLine B0, LayoutCompactRow B-1, SubtotalName $, ShowAllItems B0, AutoSortOrder L-4135, AutoSortField $Year, IsCalculated B0, MemberPropertyCaption E1004
+L2
+Name $Amount, SourceName $Amount, Caption $Amount, Value $Amount, Orientation D0, Position err 2042, DataType L-4145, Function E1004, NumberFormat $General, TotalLevels D1, ShowDetail E1004, DragToRow B-1, LayoutForm L1, LayoutSubtotalLocation L1, LayoutBlankLine B0, LayoutCompactRow B-1, SubtotalName $, ShowAllItems B0, AutoSortOrder L-4135, AutoSortField $Amount, IsCalculated B0, MemberPropertyCaption E1004
+L24
+Name $Units, SourceName $Units, Caption $Units, Value $Units, Orientation D0, Position err 2042, DataType L-4145, Function E1004, NumberFormat $General, TotalLevels D1, ShowDetail E1004, DragToRow B-1, LayoutForm L1, LayoutSubtotalLocation L1, LayoutBlankLine B0, LayoutCompactRow B-1, SubtotalName $, ShowAllItems B0, AutoSortOrder L-4135, AutoSortField $Units, IsCalculated B0, MemberPropertyCaption E1004
+L5
+Name $Day, SourceName $Day, Caption $Day, Value $Day, Orientation D0, Position err 2042, DataType D2, Function E1004, NumberFormat $m/d/yyyy, TotalLevels D1, ShowDetail E1004, DragToRow B-1, LayoutForm L1, LayoutSubtotalLocation L1, LayoutBlankLine B0, LayoutCompactRow B-1, SubtotalName $, ShowAllItems B0, AutoSortOrder L-4135, AutoSortField $Day, IsCalculated B0, MemberPropertyCaption E1004
+L24
+Name $Sum of Amount, SourceName $Amount, Caption $Sum of Amount, Value $Sum of Amount, Orientation D4, Position D1, DataType L-4145, Function L-4157, NumberFormat $General, Calculation L-4143, BaseField E1004, BaseItem E1004, SubtotalName E1004, TotalLevels D1
+L0
+Name $Werte, SourceName E1004, Caption $Werte, Value $Werte, Orientation L0, Position E1004, DataType L-4158
+L1
+E1004
+E1004
+$Werte
+$Sum of Amount
+$Day
+E1004
+E1004
+== Items
+I5:L22 I5:L22
+Sum of Amount;Spaltenbeschriftungen;;;
+Zeilenbeschriftungen;2023;2024;Gesamtergebnis;
+East;580;1060;1640;
+Ann;100;220;320;
+Bob;190;310;500;
+Cid;160;280;440;
+Dan;130;250;380;
+North;660;1140;1800;
+Ann;180;300;480;
+Bob;150;270;420;
+Cid;120;240;360;
+Dan;210;330;540;
+West;620;1100;1720;
+Ann;140;260;400;
+Bob;110;230;340;
+Cid;200;320;520;
+Dan;170;290;460;
+Gesamtergebnis;1860;3300;5160;
+Name $East, Value $East, SourceName $East, Caption $East, Position D1, Visible B-1, ShowDetail B-1, DrilledDown E1004, RecordCount L8, IsCalculated B0, Formula E1004, StandardFormula E1004, ParentShowDetail err 2042
+!9
+Name $North, Value $North, SourceName $North, Caption $North, Position D2, Visible B-1, ShowDetail B-1, DrilledDown E1004, RecordCount L8, IsCalculated B0, Formula E1004, StandardFormula E1004, ParentShowDetail err 2042
+!9
+Name $West, Value $West, SourceName $West, Caption $West, Position D3, Visible B-1, ShowDetail B-1, DrilledDown E1004, RecordCount L8, IsCalculated B0, Formula E1004, StandardFormula E1004, ParentShowDetail err 2042
+!9
+$2023
+D2
+E1004
+I5:L17 I5:L17
+Sum of Amount;Spaltenbeschriftungen;;;
+Zeilenbeschriftungen;2023;2024;Gesamtergebnis;
+North;660;1140;1800;
+Ann;180;300;480;
+Bob;150;270;420;
+Cid;120;240;360;
+Dan;210;330;540;
+West;620;1100;1720;
+Ann;140;260;400;
+Bob;110;230;340;
+Cid;200;320;520;
+Dan;170;290;460;
+Gesamtergebnis;1280;2240;3520;
+E1004
+L1 | L2 | L3 | $East | B0
+$West | $East | $North | L-4135
+$Far | $West | D1
+E1004
+E5
+I5:L18 I5:L18
+Sum of Amount;Spaltenbeschriftungen;;;
+Zeilenbeschriftungen;2023;2024;Gesamtergebnis;
+Far;620;1100;1720;
+Ann;140;260;400;
+Bob;110;230;340;
+Cid;200;320;520;
+Dan;170;290;460;
+East;580;1060;1640;
+North;660;1140;1800;
+Ann;180;300;480;
+Bob;150;270;420;
+Cid;120;240;360;
+Dan;210;330;540;
+Gesamtergebnis;1860;3300;5160;
+E1004
+E1004
+E1004
+== Fields
+[B0;B0;B0;B0;B0;B0;B0;B0;B0;B0;B0;B0]
+B0
+[B0;B-1;B0;B-1;B0;B0;B0;B0;B0;B0;B0;B0]
+I5:L28 I5:L28
+Sum of Amount;Spaltenbeschriftungen;;;
+Zeilenbeschriftungen;2023;2024;Gesamtergebnis;
+East;;;;
+Ann;100;220;320;
+Bob;190;310;500;
+Cid;160;280;440;
+Dan;130;250;380;
+East Summe;580;1060;1640;
+East Mittelwert;145;265;205;
+North;;;;
+Ann;180;300;480;
+Bob;150;270;420;
+Cid;120;240;360;
+Dan;210;330;540;
+North Summe;660;1140;1800;
+North Mittelwert;165;285;225;
+West;;;;
+Ann;140;260;400;
+Bob;110;230;340;
+Cid;200;320;520;
+Dan;170;290;460;
+West Summe;620;1100;1720;
+West Mittelwert;155;275;215;
+Gesamtergebnis;1860;3300;5160;
+[B-1;B0;B0;B0;B0;B0;B0;B0;B0;B0;B0;B0]
+L2 | $Sum of Amount | $Ann
+E1004
+L-4135 | L-4160 | L10 | $
+I5:L22 I5:L22
+Sum of Amount;Spaltenbeschriftungen;;;
+Zeilenbeschriftungen;2023;2024;Gesamtergebnis;
+East;580;1060;1640;
+Bob;190;310;500;
+Cid;160;280;440;
+Dan;130;250;380;
+Ann;100;220;320;
+North;660;1140;1800;
+Dan;210;330;540;
+Ann;180;300;480;
+Bob;150;270;420;
+Cid;120;240;360;
+West;620;1100;1720;
+Cid;200;320;520;
+Dan;170;290;460;
+Ann;140;260;400;
+Bob;110;230;340;
+Gesamtergebnis;1860;3300;5160;
+E1004
+L2 | $Summe von Units | L-4157 | D2 | $Summe von Units | L4
+$Mittelwert von Units | $Mittelwert von Units | $Units
+E1004
+$Units  | L-4106
+$Units 
+L2 | D2 | L2 | $Year | $Werte | L7
+I5:O23 I5:O23
+;Spaltenbeschriftungen;;;;;;
+;2023;;2024;;Gesamt: Units ;Gesamt: Sum of Amount;
+Zeilenbeschriftungen;Units ;Sum of Amount;Units ;Sum of Amount;;;
+East;3,00;580;2,50;1060;2,75;1640;
+Bob;5,00;190;2,00;310;3,50;500;
+Cid;2,00;160;4,00;280;3,00;440;
+Dan;4,00;130;1,00;250;2,50;380;
+Ann;1,00;100;3,00;220;2,00;320;
+North;2,50;660;3,25;1140;2,88;1800;
+Dan;2,00;210;4,00;330;3,00;540;
+Ann;4,00;180;1,00;300;2,50;480;
+Bob;1,00;150;3,00;270;2,00;420;
+Cid;3,00;120;5,00;240;4,00;360;
+West;2,75;620;3,50;1100;3,13;1720;
+Cid;1,00;200;3,00;320;2,00;520;
+Dan;3,00;170;5,00;290;4,00;460;
+Ann;5,00;140;2,00;260;3,50;400;
+Bob;2,00;110;4,00;230;3,00;340;
+Gesamtergebnis;2,75;1860;3,08;3300;2,92;5160;
+I5:M38 I5:M38
+;;Spaltenbeschriftungen;;;
+Zeilenbeschriftungen;Region;2023;2024;Gesamtergebnis;
+Units ;East;3,00;2,50;2,75;
+;Bob;5,00;2,00;3,50;
+;Cid;2,00;4,00;3,00;
+;Dan;4,00;1,00;2,50;
+;Ann;1,00;3,00;2,00;
+;North;2,50;3,25;2,88;
+;Dan;2,00;4,00;3,00;
+;Ann;4,00;1,00;2,50;
+;Bob;1,00;3,00;2,00;
+;Cid;3,00;5,00;4,00;
+;West;2,75;3,50;3,13;
+;Cid;1,00;3,00;2,00;
+;Dan;3,00;5,00;4,00;
+;Ann;5,00;2,00;3,50;
+;Bob;2,00;4,00;3,00;
+Sum of Amount;East;580;1060;1640;
+;Bob;190;310;500;
+;Cid;160;280;440;
+;Dan;130;250;380;
+;Ann;100;220;320;
+;North;660;1140;1800;
+;Dan;210;330;540;
+;Ann;180;300;480;
+;Bob;150;270;420;
+;Cid;120;240;360;
+;West;620;1100;1720;
+;Cid;200;320;520;
+;Dan;170;290;460;
+;Ann;140;260;400;
+;Bob;110;230;340;
+Gesamt: Units ;;2,75;3,08;2,92;
+Gesamt: Sum of Amount;;1860;3300;5160;
+L1
+L7 | $0.00%
+PivotItem
+$(All)
+PivotItem | $Bob | L1 | B0 | B0
+I5:L10 I3:L10
+Rep;Bob;;;
+;;;;
+Units ;Spaltenbeschriftungen;;;
+Zeilenbeschriftungen;2023;2024;Gesamtergebnis;
+East;187,50%;66,67%;123,53%;
+North;37,50%;100,00%;70,59%;
+West;75,00%;133,33%;105,88%;
+Gesamtergebnis;100,00%;100,00%;100,00%;
+PivotItem
+PivotItem
+I5:L10 I3:L10
+Rep;(Mehrere Elemente);;;
+;;;;
+Units ;Spaltenbeschriftungen;;;
+Zeilenbeschriftungen;2023;2024;Gesamtergebnis;
+East;143,48%;67,74%;100,00%;
+North;78,26%;116,13%;100,00%;
+West;78,26%;116,13%;100,00%;
+Gesamtergebnis;100,00%;100,00%;100,00%;
+E1004
+E1004
+E1004
+E1004
+E1004
+E1004
+E1004
+L0
+E1004
+== Cells_
+I5:O19 I3:O19
+Day;(Alle);;;;;;
+;;;;;;;
+;Spaltenbeschriftungen;;;;;;
+;2023;;2024;;Gesamt: Sum of Amount;Gesamt: Summe von Units;
+Zeilenbeschriftungen;Sum of Amount;Summe von Units;Sum of Amount;Summe von Units;;;
+East;580;12;1060;10;1640;22;
+Ann;100;1;220;3;320;4;
+Bob;190;5;310;2;500;7;
+Cid;160;2;280;4;440;6;
+Dan;130;4;250;1;380;5;
+North;660;10;1140;13;1800;23;
+Ann;180;4;300;1;480;5;
+Bob;150;1;270;3;420;4;
+Cid;120;3;240;5;360;8;
+Dan;210;2;330;4;540;6;
+West;620;11;1100;14;1720;25;
+Gesamtergebnis;1860;33;3300;37;5160;70;
+I3 5 Day E1004 2 E1004 E1004 E1004
+J3 6 Day (All) 6 E1004 E1004 E1004
+K3 E1004 E1004 E1004 E1004 E1004 E1004 E1004
+L3 E1004 E1004 E1004 E1004 E1004 E1004 E1004
+M3 E1004 E1004 E1004 E1004 E1004 E1004 E1004
+N3 E1004 E1004 E1004 E1004 E1004 E1004 E1004
+O3 E1004 E1004 E1004 E1004 E1004 E1004 E1004
+I4 E1004 E1004 E1004 E1004 E1004 E1004 E1004
+J4 E1004 E1004 E1004 E1004 E1004 E1004 E1004
+K4 E1004 E1004 E1004 E1004 E1004 E1004 E1004
+L4 E1004 E1004 E1004 E1004 E1004 E1004 E1004
+M4 E1004 E1004 E1004 E1004 E1004 E1004 E1004
+N4 E1004 E1004 E1004 E1004 E1004 E1004 E1004
+O4 E1004 E1004 E1004 E1004 E1004 E1004 E1004
+I5 9 Werte E1004 3 E1004 E1004 E1004
+J5 9 Year E1004 -4110 E1004 E1004 E1004
+K5 9 E1004 E1004 E1004 E1004 E1004 E1004
+L5 9 E1004 E1004 E1004 E1004 E1004 E1004
+M5 9 E1004 E1004 E1004 E1004 E1004 E1004
+N5 9 E1004 E1004 E1004 E1004 E1004 E1004
+O5 9 E1004 E1004 E1004 E1004 E1004 E1004
+I6 9 Werte E1004 3 E1004 E1004 E1004
+J6 1 Year 2023 5 E1004 E1004 E1004
+K6 1 Year 2023 5 E1004 E1004 E1004
+L6 1 Year 2024 5 E1004 E1004 E1004
+M6 1 Year 2024 5 E1004 E1004 E1004
+N6 3 Sum of Amount Sum of Amount 7 Sum of Amount E1004 E1004
+O6 3 Summe von Units Summe von Units 7 Summe von Units E1004 E1004
+I7 9 Region E1004 -4153 E1004 E1004 E1004
+J7 4 Sum of Amount Sum of Amount 7 Sum of Amount E1004 E1004
+K7 4 Summe von Units Summe von Units 7 Summe von Units E1004 E1004
+L7 4 Sum of Amount Sum of Amount 7 Sum of Amount E1004 E1004
+M7 4 Summe von Units Summe von Units 7 Summe von Units E1004 E1004
+N7 3 Sum of Amount Sum of Amount 7 Sum of Amount E1004 E1004
+O7 3 Summe von Units Summe von Units 7 Summe von Units E1004 E1004
+I8 1 Region East 4 E1004 E1004 E1004
+J8 0 Sum of Amount Sum of Amount 8 Sum of Amount 1 1
+K8 0 Summe von Units Summe von Units 8 Summe von Units 1 1
+L8 0 Sum of Amount Sum of Amount 8 Sum of Amount 1 1
+M8 0 Summe von Units Summe von Units 8 Summe von Units 1 1
+N8 0 Sum of Amount Sum of Amount 8 Sum of Amount 1 0
+O8 0 Summe von Units Summe von Units 8 Summe von Units 1 0
+I9 1 Rep Ann 4 E1004 E1004 E1004
+J9 0 Sum of Amount Sum of Amount 8 Sum of Amount 2 1
+K9 0 Summe von Units Summe von Units 8 Summe von Units 2 1
+L9 0 Sum of Amount Sum of Amount 8 Sum of Amount 2 1
+M9 0 Summe von Units Summe von Units 8 Summe von Units 2 1
+N9 0 Sum of Amount Sum of Amount 8 Sum of Amount 2 0
+O9 0 Summe von Units Summe von Units 8 Summe von Units 2 0
+I10 1 Rep Bob 4 E1004 E1004 E1004
+J10 0 Sum of Amount Sum of Amount 8 Sum of Amount 2 1
+K10 0 Summe von Units Summe von Units 8 Summe von Units 2 1
+L10 0 Sum of Amount Sum of Amount 8 Sum of Amount 2 1
+M10 0 Summe von Units Summe von Units 8 Summe von Units 2 1
+N10 0 Sum of Amount Sum of Amount 8 Sum of Amount 2 0
+O10 0 Summe von Units Summe von Units 8 Summe von Units 2 0
+I11 1 Rep Cid 4 E1004 E1004 E1004
+J11 0 Sum of Amount Sum of Amount 8 Sum of Amount 2 1
+K11 0 Summe von Units Summe von Units 8 Summe von Units 2 1
+L11 0 Sum of Amount Sum of Amount 8 Sum of Amount 2 1
+M11 0 Summe von Units Summe von Units 8 Summe von Units 2 1
+N11 0 Sum of Amount Sum of Amount 8 Sum of Amount 2 0
+O11 0 Summe von Units Summe von Units 8 Summe von Units 2 0
+I12 1 Rep Dan 4 E1004 E1004 E1004
+J12 0 Sum of Amount Sum of Amount 8 Sum of Amount 2 1
+K12 0 Summe von Units Summe von Units 8 Summe von Units 2 1
+L12 0 Sum of Amount Sum of Amount 8 Sum of Amount 2 1
+M12 0 Summe von Units Summe von Units 8 Summe von Units 2 1
+N12 0 Sum of Amount Sum of Amount 8 Sum of Amount 2 0
+O12 0 Summe von Units Summe von Units 8 Summe von Units 2 0
+I13 1 Region North 4 E1004 E1004 E1004
+E1004
+$J8
+$N19
+D1640
+E1004
+E1004
+== Tabular
+E1004
+I5 "Sum of Amount" 4 Sum of Amount Sum of Amount 7
+J5 "" 9 Sum of Amount Sum of Amount 7
+K5 "Year" 5 Year E1004 -4110
+L5 "" 9 E1004 E1004 E1004
+M5 "" 9 E1004 E1004 E1004
+I6 "Region" 5 Region E1004 -4153
+J6 "Rep" 5 Rep E1004 -4153
+K6 "2023" 1 Year 2023 5
+L6 "2024" 1 Year 2024 5
+M6 "Gesamtergebnis" 3 Sum of Amount Sum of Amount 7
+I7 "East" 1 Region East 4
+J7 "Ann" 1 Rep Ann 4
+I8 "" 1 Region East 4
+J8 "Bob" 1 Rep Bob 4
+I9 "East Ergebnis" 2 Region East 4
+J9 "" 2 Region East 4
+I10 "" 9 E1004 E1004 E1004
+J10 "" 9 E1004 E1004 E1004
+I11 "North" 1 Region North 4
+J11 "Ann" 1 Rep Ann 4
+I12 "" 1 Region North 4
+J12 "Bob" 1 Rep Bob 4
+I13 "North Ergebnis" 2 Region North 4
+J13 "" 2 Region North 4
+I14 "" 9 E1004 E1004 E1004
+J14 "" 9 E1004 E1004 E1004
+I15 "Gesamtergebnis" 3 Sum of Amount Sum of Amount 7
+J15 "" 3 Sum of Amount Sum of Amount 7
+I5 "Sum of Amount" 4 Sum of Amount Sum of Amount 7
+J5 "" 9 Sum of Amount Sum of Amount 7
+K5 "Year" 5 Year E1004 -4110
+L5 "" 9 E1004 E1004 E1004
+M5 "" 9 E1004 E1004 E1004
+I6 "Region" 5 Region E1004 -4153
+J6 "Rep" 5 Rep E1004 -4153
+K6 "2023" 1 Year 2023 5
+L6 "2024" 1 Year 2024 5
+M6 "Gesamtergebnis" 3 Sum of Amount Sum of Amount 7
+I7 "East" 1 Region East 4
+J7 "Ann" 1 Rep Ann 4
+I8 "" 1 Region East 4
+J8 "Bob" 1 Rep Bob 4
+I9 "East Summe" 7 Region East 4
+J9 "" 7 Region East 4
+I10 "East Mittelwert" 7 Region East 4
+J10 "" 7 Region East 4
+I11 "North" 1 Region North 4
+J11 "Ann" 1 Rep Ann 4
+I12 "" 1 Region North 4
+J12 "Bob" 1 Rep Bob 4
+I13 "North Summe" 7 Region North 4
+J13 "" 7 Region North 4
+I14 "North Mittelwert" 7 Region North 4
+J14 "" 7 Region North 4
+I15 "Gesamtergebnis" 3 Sum of Amount Sum of Amount 7
+J15 "" 3 Sum of Amount Sum of Amount 7
+I5 "Sum of Amount" 4 Sum of Amount Sum of Amount 7
+J5 "Spaltenbeschriftungen" 9 Year E1004 -4110
+K5 "" 9 E1004 E1004 E1004
+L5 "" 9 E1004 E1004 E1004
+I6 "Zeilenbeschriftungen" 9 Region E1004 -4153
+J6 "2023" 1 Year 2023 5
+K6 "2024" 1 Year 2024 5
+L6 "Gesamtergebnis" 3 Sum of Amount Sum of Amount 7
+I7 "East" 1 Region East 4
+I8 "Ann" 1 Rep Ann 4
+I9 "Bob" 1 Rep Bob 4
+I10 "East Summe" 7 Region East 4
+I11 "East Mittelwert" 7 Region East 4
+I12 "North" 1 Region North 4
+I13 "Ann" 1 Rep Ann 4
+I14 "Bob" 1 Rep Bob 4
+I15 "North Summe" 7 Region North 4
+I16 "North Mittelwert" 7 Region North 4
+I17 "Gesamtergebnis" 3 Sum of Amount Sum of Amount 7
+== Places
+L0 | L1 | L1 | L1 | B-1
+L1 | L1 | B-1
+I5:L16
+L0 | L1 | $I5:M16
+L1 | L1 | L0 | L1 | B0
+L0 | L1 | B0
+I5:M16
+L1 | L1 | $I5:M16
+L2 | L1 | L1 | L1 | B0
+L1 | L1 | B0
+I5:M16
+L1 | L1 | $I5:L16
+L0 | L2 | L1 | L1 | B-1
+L1 | L2 | B-1
+I5:L19
+L0 | L2 | $I5:M16
+L1 | L2 | L0 | L1 | B0
+L0 | L2 | B0
+I5:M16
+L1 | L1 | $I5:M16
+L2 | L2 | L1 | L1 | B0
+L1 | L2 | B0
+I5:M19
+L1 | L1 | $I5:L16
+== Versions
+L1 | L0 | L1 | B-1 | B-1 | L1 | L0 | B0 | $I5:L37 | $Daten
+L2 | L8 | L8 | B0 | B-1 | L17 | L1 | B-1 | $I5:K21 | $Werte
+L3 | L3 | L3 | B0 | B-1 | L17 | L1 | B-1 | $I5:K22 | $Werte
+L4 | L0 | L1 | B-1 | B-1 | L1 | L0 | B0 | $I5:L37 | $Daten
+L5 | L0 | L1 | B-1 | B-1 | L1 | L0 | B0 | $I5:L37 | $Daten
+E5
+E91
+E91
+E91
+!91
+== Older
+Version L1, Name $Old, DisplayFieldCaptions B-1, InGridDropZones B-1, TableStyle2 $\x00, ShowDrillIndicators B-1
+$Summe von Amount | L-4157 | D1
+I5:M14 I3:M14
+Rep;(Alle);;;;
+;;;;;
+;;Year;;;
+Region;Daten;2023;2024;Gesamtergebnis;
+East;Revenue;580;1060;1640;
+;Number;4;4;8;
+North;Revenue;660;1140;1800;
+;Number;4;4;8;
+West;Revenue;620;1100;1720;
+;Number;4;4;8;
+Gesamt: Revenue;;1860;3300;5160;
+Gesamt: Number;;12;12;24;
+$Daten
+$Daten
+$Daten
+E1004
+L-4105 | L-4160 | L2 | $Revenue
+I5:M12 I3:M12
+Rep;(Alle);;;;
+;;;;;
+;;Year;;;
+Region;Daten;2023;2024;Gesamtergebnis;
+North;Revenue;660;1140;1800;
+;Number;4;4;8;
+West;Revenue;620;1100;1720;
+;Number;4;4;8;
+Gesamt: Revenue;;1280;2240;3520;
+Gesamt: Number;;8;8;16;
+I5:K11 I5:K11
+;Daten;;
+Rep;Revenue;Number;
+Ann;1200;6;
+Bob;1260;6;
+Cid;1320;6;
+Dan;1380;6;
+Gesamtergebnis;5160;24;
+L1 | $Price | $=Amount/Units | B-1 | $Summe von Price | L8
+$=Amount*2
+E1004
+L5 | L1 | $=Ann+Bob
+I5:L12 I5:L12
+;Daten;;;
+Rep;Revenue;Number;Summe von Price;
+Ann;1200;6;2400;
+Bob;1260;6;2520;
+Cid;1320;6;2640;
+Dan;1380;6;2760;
+Two;2460;12;4920;
+Gesamtergebnis;7620;36;15240;
+B-1
+L0
+$Wiz | L0 | $I5:J6
+== Filters
+Active B-1, FilterType L17, Order L-1, Name $, Description $, Value1 $D, Value2 Empty, IsMemberPropertyFilter B0
+$Rep
+E1004
+I5:L13 I5:L13
+Sum of Amount;Spaltenbeschriftungen;;;
+Zeilenbeschriftungen;2023;2024;Gesamtergebnis;
+East;130;250;380;
+Dan;130;250;380;
+North;210;330;540;
+Dan;210;330;540;
+West;170;290;460;
+Dan;170;290;460;
+Gesamtergebnis;510;870;1380;
+L2 | L2 | L17
+I5:L6 I5:L6
+Sum of Amount;Spaltenbeschriftungen;;;
+Zeilenbeschriftungen;2023;2024;Gesamtergebnis;
+I5:L13 I5:L13
+Sum of Amount;Spaltenbeschriftungen;;;
+Zeilenbeschriftungen;2023;2024;Gesamtergebnis;
+East;130;250;380;
+Dan;130;250;380;
+North;210;330;540;
+Dan;210;330;540;
+West;170;290;460;
+Dan;170;290;460;
+Gesamtergebnis;510;870;1380;
+E1004
+I5:L13 I5:L13
+Sum of Amount;Spaltenbeschriftungen;;;
+Zeilenbeschriftungen;2023;2024;Gesamtergebnis;
+East;130;250;380;
+Dan;130;250;380;
+North;210;330;540;
+Dan;210;330;540;
+West;170;290;460;
+Dan;170;290;460;
+Gesamtergebnis;510;870;1380;
+L0 | B-1
+I5:M22 I5:M22
+Sum of Amount;;Year;;;
+Region;Rep;2023;2024;Gesamtergebnis;
+East;Ann;100;220;320;
+East;Bob;190;310;500;
+East;Cid;160;280;440;
+East;Dan;130;250;380;
+East Ergebnis;;580;1060;1640;
+North;Ann;180;300;480;
+North;Bob;150;270;420;
+North;Cid;120;240;360;
+North;Dan;210;330;540;
+North Ergebnis;;660;1140;1800;
+West;Ann;140;260;400;
+West;Bob;110;230;340;
+West;Cid;200;320;520;
+West;Dan;170;290;460;
+West Ergebnis;;620;1100;1720;
+Gesamtergebnis;;1860;3300;5160;
+I5:M25 I5:M25
+Sum of Amount;;Year;;;
+Region;Rep;2023;2024;Gesamtergebnis;
+East;;580;1060;1640;
+East;Ann;100;220;320;
+East;Bob;190;310;500;
+East;Cid;160;280;440;
+East;Dan;130;250;380;
+;;;;;
+North;;660;1140;1800;
+North;Ann;180;300;480;
+North;Bob;150;270;420;
+North;Cid;120;240;360;
+North;Dan;210;330;540;
+;;;;;
+West;;620;1100;1720;
+West;Ann;140;260;400;
+West;Bob;110;230;340;
+West;Cid;200;320;520;
+West;Dan;170;290;460;
+;;;;;
+Gesamtergebnis;;1860;3300;5160;
+I5:K22 I5:K22
+;;;
+;;;
+;;;
+;;;
+;;;
+;;;
+;;;
+;;;
+;;;
+;;;
+;;;
+;;;
+;;;
+;;;
+;;;
+;;;
+;;;
+;;;
+== Slicing
+Name $Datenschnitt_Region, Index L1, SourceName $Region, OLAP B0, List B0, SourceType L1, SlicerCacheType L1, CrossFilterType L2, SortItems L2, SortUsingCustomLists B-1, ShowAllItems B-1, FilterCleared B-1, RequireManualUpdate B0, VisibleSlicerItemsList E5
+Name $Region, Caption $Region, Left D50, Top D200, Width D144, Height D194,25, RowHeight D20,25, ColumnWidth D130,5, NumberOfColumns L1, DisplayHeader B-1, Locked B-1, DisableMoveResizeUI B0, Style $SlicerStyleLight1, SlicerCacheType L1
+$Region | L25 | L-2 | $Worksheet | $Workbook | L3 | L3
+$SlicerStyleLight1
+Name $East, Caption $East, Value $East, SourceName $East, SourceNameStandard $East, Selected B0, HasData B-1
+Name $North, Caption $North, Value $North, SourceName $North, SourceNameStandard $North, Selected B-1, HasData B-1
+Name $West, Caption $West, Value $West, SourceName $West, SourceNameStandard $West, Selected B-1, HasData B-1
+B0 | L2 | $I5:L17
+B-1 | L3
+E5
+E9
+Name $NativeZeitachse_Day, Index L2, SourceName $Day, SlicerCacheType L2, FilterCleared B-1
+Name $Day, Caption $Day, Left D250, Top D200, Width D262,5, Height D108, Style $TimeSlicerStyleLight1, DisplayHeader E1004
+E445
+E1004
+E1004
+L0 | L1 | L3
+StartDate T45323, EndDate T45412, FilterType L35, FilterValue1 T45323, FilterValue2 T45412, SingleRangeFilterState B-1
+Level L2, ShowHeader B-1, ShowSelectionLabel B-1, ShowTimeLevel B-1, ShowHorizontalScrollbar B-1
+D360
+L2 | L2 | $TableStyle | $TableStyle
+E5
+E9
+L1

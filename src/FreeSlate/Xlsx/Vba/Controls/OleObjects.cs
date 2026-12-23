@@ -4,14 +4,14 @@ using FreeSlate.Vba.Dialogs;
 namespace FreeSlate.Xlsx.Vba;
 
 /// <summary>An object of another program on a sheet: an ActiveX control, whose members for macros are those of Object, or something embedded.</summary>
-sealed class OleObject(SheetDrawing drawing) : SheetPart(drawing.Sheet)
+sealed class OleObject(SheetDrawing drawing) : OldSet(drawing.Sheet, "OLEObject")
 {
-    const string NoClipboard = "needs a clipboard, which macros have none of here";
-
     public static readonly VbaType Described = VbaType.Of<OleObject>("OLEObject", t =>
     {
+        // Looks, clipboard, ShapeRange and Select are as those of all things drawn.
+        Describe(t, "OLEObject");
         t.Get("Object As Object", (o, a) => o.Control(a.Machine) ?? throw ExcelErrors.CannotGet("Object", "OLEObject"));
-        t.Property("Name As String", o => o.Drawing.Name, (o, v) => o.Drawing.Name = v);
+        t.Property("Name As String", o => o.Drawing.Name, (o, v) => ShapeObject.Rename(o.Excel, o.Drawing, v.ToText()));
         t.Property("Left As Double", o => o.Drawing.Left, (o, v) => o.Drawing.Left = v);
         t.Property("Top As Double", o => o.Drawing.Top, (o, v) => o.Drawing.Top = v);
         t.Property("Width As Double", o => o.Drawing.Width, (o, v) => o.Drawing.Width = v);
@@ -29,23 +29,23 @@ sealed class OleObject(SheetDrawing drawing) : SheetPart(drawing.Sheet)
         t.Get("Index As Long", o => o.Index);
         t.Get("ZOrder As Long", o => o.Sheet.Drawings.ToList().FindIndex(d => d.Kept?.Id == o.id) + 1);
         t.Get("progID As String", o => o.ProgramId);
-        // xlOLEControl or xlOLEEmbed.
-        t.Get("OLEType As Variant", o => o.Drawing.Kind == DrawingKind.ActiveX ? 2 : 1);
+        // xlOLEControl, xlOLELink or xlOLEEmbed.
+        t.Get("OLEType As Variant", o => o.Drawing.Kind == DrawingKind.ActiveX ? 2 : o.Drawing.Embedded?.IsLinked == true ? 0 : 1);
+        t.Get("SourceName As String", o => o.Drawing.Embedded?.LinkPath ?? throw ExcelErrors.CannotGet("SourceName", "OLEObject"));
         t.Method("BringToFront() As Variant", (o, _) => o.Drawing.BringToFront());
         t.Method("SendToBack() As Variant", (o, _) => o.Drawing.SendToBack());
         t.Method("Delete() As Variant", (o, _) => o.Delete());
         t.Method("Activate() As Variant", (o, a) => o.Control(a.Machine) is { } control ? control.Dialog!.SetFocusAsync(control) : throw ExcelErrors.MethodFailed("Activate", "OLEObject"));
-        t.Refused("Copy, CopyPicture, Cut, Duplicate", NoClipboard);
-        t.Refused("Select", "is not done here: use Shapes(name).Select");
         t.Refused("Update, Verb", "needs the program the object belongs to");
-        t.Refused("ShapeRange, Border, Interior, Shadow", "is not done here: use Shapes(name)");
-        t.Refused("AutoLoad, AutoUpdate, SourceName", "belongs to linked objects, which are not followed here");
+        t.Refused("AutoLoad, AutoUpdate", "belongs to linked objects, which are not followed here");
         t.Refused("AltHTML", "belongs to web pages of old, which are not written here");
         t.Raises("GotFocus, LostFocus");
         t.Inherits(Shared);
     });
 
     public override VbaType Type => Described;
+
+    public override IReadOnlyList<SheetDrawing> Drawings => [Drawing];
 
     public override object Identity => (OriginSheet, id);
 
@@ -100,7 +100,7 @@ sealed class OleObject(SheetDrawing drawing) : SheetPart(drawing.Sheet)
         }
     }
 
-    internal string ProgramId => Drawing.ActiveX?.ProgramId is { Length: > 0 } known ? known : throw ExcelErrors.CannotGet("progID", "OLEObject");
+    internal string ProgramId => EmbeddedObjects.ProgramOf(Drawing) is { Length: > 0 } known ? known : throw ExcelErrors.CannotGet("progID", "OLEObject");
 
     /// <summary>Its number among the objects of other programs on the sheet, from 1.</summary>
     internal int Index => OleObjects.On(Sheet).FindIndex(d => d.Kept?.Id == id) + 1;
@@ -111,10 +111,11 @@ sealed class OleObject(SheetDrawing drawing) : SheetPart(drawing.Sheet)
 }
 
 /// <summary>The objects of other programs on a sheet: its ActiveX controls and what is embedded.</summary>
-sealed class OleObjects(Worksheet sheet) : SheetPart(sheet)
+sealed class OleObjects(Worksheet sheet) : OldSet(sheet, "OLEObjects")
 {
     public static readonly VbaType Described = VbaType.Of<OleObjects>("OLEObjects", t =>
     {
+        Describe(t, "OLEObject");
         t.Get("Count As Long", o => On(o.Sheet).Count);
         t.Method("Item(Index) As Object", (o, a) => At(o.Sheet, a[0]));
         t.Property("Visible As Boolean", o => On(o.Sheet).TrueForAll(d => !d.Hidden), (o, v) => On(o.Sheet).ForEach(d => d.Hidden = !v));
@@ -131,8 +132,9 @@ sealed class OleObjects(Worksheet sheet) : SheetPart(sheet)
         t.Method("BringToFront() As Variant", (o, _) => All(o).ForEach(one => one.Drawing.BringToFront()));
         t.Method("SendToBack() As Variant", (o, _) => All(o).AsEnumerable().Reverse().ToList().ForEach(one => one.Drawing.SendToBack()));
         t.Method("Delete() As Variant", (o, _) => On(o.Sheet).AsEnumerable().Reverse().ToList().ForEach(d => d.Delete()));
-        t.Refused("Add", "needs the program the new object belongs to");
-        t.Refused("Copy, CopyPicture, Cut, Duplicate, Select, ZOrder, ShapeRange, Border, Interior, Shadow, AutoLoad, SourceName, Group", "is done for one object at a time here");
+        t.Method("Add([ClassType], [Filename], [Link], [DisplayAsIcon], [IconFileName], [IconIndex], [IconLabel], [Left], [Top], [Width], [Height]) As OLEObject",
+            (o, a) => new OleObject(EmbeddedObjects.Made(o.Sheet, o.Excel, a)));
+        t.Refused("AutoLoad, SourceName", "is done for one object at a time here");
         t.Default("Item");
         t.Each(o => On(o.Sheet).Select(d => (VbaValue)new OleObject(d)));
         t.Inherits(Shared);
@@ -140,7 +142,9 @@ sealed class OleObjects(Worksheet sheet) : SheetPart(sheet)
 
     public override VbaType Type => Described;
 
-    internal static List<SheetDrawing> On(Worksheet sheet) => [.. sheet.Drawings.Where(d => d.Kind is DrawingKind.ActiveX or DrawingKind.Embedded)];
+    public override IReadOnlyList<SheetDrawing> Drawings => On(Sheet);
+
+    internal static List<SheetDrawing> On(Worksheet sheet) => [.. sheet.Drawings.Where(EmbeddedObjects.Fits)];
 
     static List<OleObject> All(OleObjects o) => On(o.Sheet).ConvertAll(d => new OleObject(d));
 

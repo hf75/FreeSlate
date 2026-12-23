@@ -8,7 +8,7 @@ namespace FreeSlate.Xlsx.Queries;
 static class Loading
 {
     /// <summary>The style Excel gives the tables of queries (measured; a table made by a user has another).</summary>
-    const string TableStyle = "TableStyleMedium7";
+    internal const string TableStyle = "TableStyleMedium7";
 
     /// <summary>Loads a query (measured with what Excel's own list of queries writes into files, and with ListObjects.Add).</summary>
     /// <param name="through">The connection to load through; null for any that fills nothing yet.</param>

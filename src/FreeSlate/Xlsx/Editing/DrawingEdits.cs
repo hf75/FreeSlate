@@ -253,8 +253,9 @@ sealed class DrawingEdits
         {
             this.sheet = sheet;
             sheet.MarkupChanged();
+            var widths = sheet.ColumnsInPixels();
             for (var c = 0; c < Grid.Columns; c++)
-                columnLeft[c + 1] = columnLeft[c] + sheet.ColumnPixels(c) * PixelEmus;
+                columnLeft[c + 1] = columnLeft[c] + widths[c] * PixelEmus;
             fitting = new Fitting(sheet);
             defaultRow = fitting.Unlisted;
             rowTop.Add(0);

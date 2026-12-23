@@ -245,7 +245,14 @@ sealed partial class Execution
             }
             (call.Known, call.KnownType) = (known, type);
         }
-        return CallFound(call, (VbaTypeMember)call.Known!, target, i, slot);
+        try
+        {
+            return CallFound(call, (VbaTypeMember)call.Known!, target, i, slot);
+        }
+        catch (VbaException e) when (LateErrors.IsOther(e, target))
+        {
+            throw LateErrors.Of(e);
+        }
     }
 
     /// <summary>An instruction to be done when the procedure or the member called now has given what it works on.</summary>
@@ -284,7 +291,7 @@ sealed partial class Execution
             // Nothing is no text and no number.
             if (kinds == VbaMemberKinds.Let && (member.Kinds & VbaMemberKinds.Let) != 0 && member.Result is { IsObject: false, IsVariant: false } && Dereferenced(stack.Slots[slot + First + indices]).IsNothing)
                 throw VbaErrors.Mismatch();
-            if (AsksForValue(call, i, slot + First + indices, out var step))
+            if (!member.TakesObjects && AsksForValue(call, i, slot + First + indices, out var step))
                 return step;
             // "c = 5" for a Collection: its default member cannot take that.
             if (call.Name.Length == 0 && indices < member.ParameterList.Count(p => !p.IsOptional && !p.IsParamArray))

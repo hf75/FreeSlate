@@ -1,0 +1,83 @@
+# hash=35BBF2D2814FC925 excel=16.0.20625 asked=2026-12-23
+== Connected
+$Straight Arrow Connector 3 | L1 | L0 | L0
+S110 | S65 | S90 | S75 | L0 | L0 | S0
+L-1 | $Rectangle 1 | L4 | $Oval 2 | L3
+$Elbow Connector 4 | L2 | L0 | L0
+S110 | S65 | S90 | S75 | L0 | L0 | S0
+L-1 | $Rectangle 1 | L4 | $Oval 2 | L3
+$Curved Connector 5 | L3 | L0 | L0
+S110 | S65 | S90 | S75 | L0 | L0 | S0
+L-1 | $Rectangle 1 | L4 | $Oval 2 | L3
+L1 | L1 | S120 | S10 | S70 | S150 | L-1 | L0 | S270 | L1
+L1 | L3 | S95 | S35 | S90 | S120 | L-1 | L0 | S270 | L2
+L1 | L5 | S100 | S30 | S110 | S150 | L-1 | L0 | S270 | L3
+L1 | L7 | S125 | S5 | S90 | S180 | L-1 | L0 | S270 | L2
+L2 | L1 | S50 | S65 | S180 | S55 | L-1 | L-1 | S180 | L2
+L2 | L3 | S50 | S65 | S150 | S75 | L-1 | L-1 | S180 | L1
+L2 | L5 | S50 | S65 | S180 | S95 | L-1 | L-1 | S180 | L2
+L2 | L7 | S50 | S65 | S210 | S75 | L-1 | L-1 | S180 | L3
+L3 | L1 | S135 | S25 | S40 | S150 | L-1 | L0 | S270 | L1
+L3 | L3 | S110 | S50 | S60 | S120 | L-1 | L0 | S270 | L0
+L3 | L5 | S115 | S45 | S80 | S150 | L-1 | L0 | S270 | L1
+L3 | L7 | S140 | S20 | S60 | S180 | L-1 | L0 | S270 | L2
+L4 | L1 | S110 | S65 | S120 | S55 | L0 | L0 | S0 | L0
+L4 | L3 | S110 | S65 | S90 | S75 | L0 | L0 | S0 | L1
+L4 | L5 | S110 | S65 | S120 | S95 | L0 | L0 | S0 | L2
+L4 | L7 | S110 | S65 | S150 | S75 | L0 | L0 | S0 | L1
+E-2147024809
+L0
+E1004
+L-1
+L3 | $Verbinder: gewinkelt 21
+L4 | L2 | S110 | S65 | S98,7868 | S60,8579
+S70 | S65 | S138,7868 | S60,8579
+== Drawn
+$FreeformBuilder
+L5 | L138 | $Freeform 1 | S280 | S300 | S80 | S72,5
+12: (300;300;0;0) (360;300;0;1) (360;350;0;1) (340;380;1;1) (320;380;1;1) (300;350;1;1) (286,7;346,7;1;0) (280;338,3;1;0) (280;330;1;0) (280;321,7;1;0) (295,8;306,2;1;0) (300;300;1;0)
+$Freeform 2 | L10009 | L0
+3: (400;300;0;0) (460;300;0;1) (440;340;0;0)
+3: (400;400;0;0) (480;390;0;1) (440;440;0;1)
+S400,0001 | S390 | S80 | S50
+4: (400;400;0;0) (480;390;0;1) (470;430;0;1) (440;440;0;1)
+6: (400;400;1;0) (426,7;396,7;1;1) (453,3;393,3;1;1) (480;390;1;1) (470;430;0;1) (440;440;0;1)
+L3
+E-2147024809
+L3
+L5
+L0
+== Lines1
+$Freeform 1 | L5 | S500 | S300 | S60,0001 | S40,0001 | L0
+4: (500;300;0;0) (560;300;0;1) (560;340;0;1) (500;340;0;0)
+$Freeform 2 | L5 | S500 | S300 | S60,0001 | S40,0001 | L0
+4: (500;300;1;0) (560;300;1;0) (560;340;1;0) (500;340;1;0)
+$Freeform 3 | L5 | S500 | S300 | S60,0001 | S40,0001 | L-1
+3: (500;300;0;0) (560;300;0;1) (560;340;0;1)
+== Callouts
+$Line Callout 1 (No Border) 1 | L2 | L113 | L4
+Type L1, Accent L0, Border L0, Angle L3, AutoAttach L0, AutoLength L0, Drop S5,625, DropType L1, Gap S6,6664, Length S36,9732
+$Line Callout 1 (No Border) 2 | L2 | L113 | L4
+Type L1, Accent L0, Border L0, Angle L3, AutoAttach L0, AutoLength L0, Drop S5,625, DropType L1, Gap S6,6664, Length S36,9732
+$Line Callout 2 (No Border) 3 | L2 | L119 | L6
+Type L3, Accent L0, Border L0, Angle L3, AutoAttach L0, AutoLength L0, Drop S5,625, DropType L1, Gap S6,6664, Length S6,6672
+$Line Callout 3 (No Border) 4 | L2 | L120 | L8
+Type L4, Accent L0, Border L0, Angle L2, AutoAttach L0, AutoLength L0, Drop S5,625, DropType L1, Gap S6,6664, Length S6,6672
+L-1 | L112
+L-1 | L124
+L1 | L122
+S10
+S9 | L1
+Type L1, Accent L0, Border L-1
+== WordArt
+$Rectangle 1 | L1 | L1 | S60 | S100 | L0 | L0
+Text $Word Art, FontName $Arial, FontSize S20, FontBold L0, FontItalic L0, Alignment L2, KernedPairs L0, NormalizedHeight L0, PresetShape E5, PresetTextEffect L-2, RotatedChars L0, Tracking S1
+$Changed
+L-1
+L-1
+S30
+$Verdana
+L1 | L1
+L5 | L4
+S1,5 | S500
+Text $abc, FontName $Aptos Narrow, FontSize S11, FontBold L0, FontItalic L0, Alignment L1, PresetShape E5, PresetTextEffect L-2
