@@ -1052,3 +1052,87 @@ Formula2R1C1	D30	=RC1:RC[16380]	=$A30:XFD30	=$A30:XFD30	=RC1:RC[16380]	=ZS1:ZS(1
 Formula2R1C1	D30	=R[-29]C:R[1048546]C	=D:D	=D:D	=C	=S	#SPILL!
 Formula2R1C1	D30	=R1C:R[1048546]C	=D$1:D1048576	=D$1:D1048576	=R1C:R[1048546]C	=Z1S:Z(1048546)S	#SPILL!
 Formula2R1C1	D30	=R[-29]C:R1048576C	=D1:D$1048576	=D1:D$1048576	=R[-29]C:R1048576C	=Z(-29)S:Z1048576S	#SPILL!
+Formula2Local	D30	=TRUE	='TRUE'	=TRUE	='TRUE'	=TRUE	#NAME?
+Formula2Local	D30	=SUM	=SUM	=SUM	=SUM	=SUM	#NAME?
+Formula2Local	D30	=TRUE+1	='TRUE'+1	=TRUE+1	='TRUE'+1	=TRUE+1	#NAME?
+Formula2Local	D30	=ABS	=ABS	=ABS	=ABS	=ABS	#CALC!
+Formula2Local	D30	=SUMME	=SUM	=SUMME	=SUM	=SUMME	#CALC!
+Formula2Local	D30	=NACHZEILE({1.2};SUM)	=BYROW({1,2},SUM)	=NACHZEILE({1.2};SUM)	=BYROW({1,2},SUM)	=NACHZEILE({1.2};SUM)	#VALUE!
+Formula2Local	D30	=NACHZEILE({1.2};SUMME)	=BYROW({1,2},SUM)	=NACHZEILE({1.2};SUMME)	=BYROW({1,2},SUM)	=NACHZEILE({1.2};SUMME)	3
+Formula2Local	D30	=NACHZEILE({1.2};ABS)	=BYROW({1,2},ABS)	=NACHZEILE({1.2};ABS)	=BYROW({1,2},ABS)	=NACHZEILE({1.2};ABS)	#CALC!
+Formula2Local	D30	=TRUE()	='TRUE'()	=TRUE()	='TRUE'()	=TRUE()	#NAME?
+Formula2Local	D30	=SUM(1;2)	=SUM(1,2)	=SUM(1;2)	=SUM(1,2)	=SUM(1;2)	#NAME?
+Formula2Local	D30	=IF	=IF	=IF	=IF	=IF	#NAME?
+Formula2Local	D30	=WENN	=IF	=WENN	=IF	=WENN	#CALC!
+Formula2Local	D30	=SEQUENCE	=SEQUENCE	=SEQUENCE	=SEQUENCE	=SEQUENCE	#NAME?
+Formula2Local	D30	=SEQUENZ	=SEQUENCE	=SEQUENZ	=SEQUENCE	=SEQUENZ	#CALC!
+Formula2Local	D30	=WENNFEHLER(TRUE;5)	=IFERROR('TRUE',5)	=WENNFEHLER(TRUE;5)	=IFERROR('TRUE',5)	=WENNFEHLER(TRUE;5)	5
+Formula2Local	D30	=LET(SUM;1;SUM+1)	=LET(SUM,1,SUM+1)	=LET(SUM;1;SUM+1)	=LET(SUM,1,SUM+1)	=LET(SUM;1;SUM+1)	2
+Formula2Local	D30	=LET(TRUE;1;TRUE+1)	=LET(TRUE,1,TRUE+1)	=LET(TRUE;1;TRUE+1)	=LET(TRUE,1,TRUE+1)	=LET(TRUE;1;TRUE+1)	2
+Formula2Local	D30	=Foo:Bar!A1	=Foo:Bar!A1	=Foo:Bar!A1	=Foo:Bar!R[-29]C[-3]	=Foo:Bar!Z(-29)S(-3)	#NAME?
+Formula2Local	D30	=Data:Foo!A1	=Data:Foo!A1	=Data:Foo!A1	=Data:Foo!R[-29]C[-3]	=Data:Foo!Z(-29)S(-3)	#NAME?
+Formula2Local	D30	=Foo:Z!A1	=Foo:Z!A1	=Foo:'Z'!A1	=Foo:Z!R[-29]C[-3]	=Foo:'Z'!Z(-29)S(-3)	#NAME?
+Formula2Local	D30	=1Two!A1	='1Two'!A1	='1Two'!A1	='1Two'!R[-29]C[-3]	='1Two'!Z(-29)S(-3)	#REF!
+Formula2Local	D30	=a:b(1)	=A:B(1)	=A:B(1)	=C[-3]:C[-2](1)	=S(-3):S(-2)(1)	#REF!
+Formula2Local	D30	=A1:SUMME(1)	refused
+Formula2	D30	=SUMME	=SUMME	=SUMME	=SUMME	=SUMME	#NAME?
+Formula2	D30	=WAHR	=WAHR	='WAHR'	=WAHR	='WAHR'	#NAME?
+Formula2	D30	=Foo:Bar!A1	=Foo:Bar!A1	=Foo:Bar!A1	=Foo:Bar!R[-29]C[-3]	=Foo:Bar!Z(-29)S(-3)	#NAME?
+Formula2	D30	=Foo:R1!A1	=Foo:'R1'!A1	=Foo:'R1'!A1	=Foo:'R1'!R[-29]C[-3]	=Foo:'R1'!Z(-29)S(-3)	#NAME?
+Formula2	D30	=Foo:R!A1	=Foo:'R'!A1	=Foo:'R'!A1	=Foo:'R'!R[-29]C[-3]	=Foo:'R'!Z(-29)S(-3)	#NAME?
+Formula2	D30	='Foo:R'!A1	='Foo:[R]R'!A1	='Foo:[R]R'!A1	='Foo:[R]R'!R[-29]C[-3]	='Foo:[R]R'!Z(-29)S(-3)	#REF!
+Formula2	D30	=1Two!A1	='1Two'!A1	='1Two'!A1	='1Two'!R[-29]C[-3]	='1Two'!Z(-29)S(-3)	#REF!
+Formula2	D30	=1Two:Foo!A1	='1Two:[Foo]Foo'!A1	='1Two:[Foo]Foo'!A1	='1Two:[Foo]Foo'!R[-29]C[-3]	='1Two:[Foo]Foo'!Z(-29)S(-3)	#REF!
+Formula2	D30	=a:b(1)	=A:B(1)	=A:B(1)	=C[-3]:C[-2](1)	=S(-3):S(-2)(1)	#REF!
+Formula2	D30	=ISERROR(a:b(1))	=ISERROR(A:B(1))	=ISTFEHLER(A:B(1))	=ISERROR(C[-3]:C[-2](1))	=ISTFEHLER(S(-3):S(-2)(1))	TRUE
+Formula2R1C1	D30	=Foo:Bar!R1C1	=Foo:Bar!$A$1	=Foo:Bar!$A$1	=Foo:Bar!R1C1	=Foo:Bar!Z1S1	#NAME?
+Formula2R1C1	D30	=Foo:R!R1C1	=Foo:'Foo:[R]R'!$A$1	=Foo:'Foo:[R]R'!$A$1	=Foo:'Foo:[R]R'!R1C1	=Foo:'Foo:[R]R'!Z1S1	#NAME?
+Formula2R1C1	D30	=a1:Two!R1C1	='A1':Two!$A$1	='A1':Two!$A$1	=A1:Two!R1C1	=A1:Two!Z1S1	#NAME?
+Formula2R1C1	D30	=1Two!R1C1	='1Two'!$A$1	='1Two'!$A$1	='1Two'!R1C1	='1Two'!Z1S1	#REF!
+Formula2R1C1	D30	=a1:1Two!R1C1	='A1':'1Two'!$A$1	='A1':'1Two'!$A$1	=A1:'1Two'!R1C1	=A1:'1Two'!Z1S1	#NAME?
+Formula2R1C1	D30	=a:b(1)	=a:b(1)	=a:b(1)	=a:b(1)	=a:b(1)	#NAME?
+Formula2R1C1	D30	=IFERROR(x:y(1),5)	=IFERROR(x:y(1),5)	=WENNFEHLER(x:y(1);5)	=IFERROR(x:y(1),5)	=WENNFEHLER(x:y(1);5)	5
+Formula2R1C1	D30	=Total:abc(1)	=Total:abc(1)	=Total:abc(1)	=Total:abc(1)	=Total:abc(1)	#NAME?
+Formula2	D30	=BYROW({1,2},nobody)	=BYROW({1,2},nobody)	=NACHZEILE({1.2};nobody)	=BYROW({1,2},nobody)	=NACHZEILE({1.2};nobody)	#VALUE!
+Formula2	D30	=BYCOL({1,2},nobody)	=BYCOL({1,2},nobody)	=NACHSPALTE({1.2};nobody)	=BYCOL({1,2},nobody)	=NACHSPALTE({1.2};nobody)	#VALUE!
+Formula2	D30	=MAP({1,2},nobody)	=MAP({1,2},nobody)	=MAP({1.2};nobody)	=MAP({1,2},nobody)	=MAP({1.2};nobody)	#VALUE!
+Formula2	D30	=REDUCE(0,{1,2},nobody)	=REDUCE(0,{1,2},nobody)	=REDUCE(0;{1.2};nobody)	=REDUCE(0,{1,2},nobody)	=REDUCE(0;{1.2};nobody)	#VALUE!
+Formula2	D30	=SCAN(0,{1,2},nobody)	=SCAN(0,{1,2},nobody)	=SCAN(0;{1.2};nobody)	=SCAN(0,{1,2},nobody)	=SCAN(0;{1.2};nobody)	#VALUE!
+Formula2	D30	=MAKEARRAY(1,2,nobody)	=MAKEARRAY(1,2,nobody)	=MATRIXERSTELLEN(1;2;nobody)	=MAKEARRAY(1,2,nobody)	=MATRIXERSTELLEN(1;2;nobody)	#VALUE!
+Formula2	D30	=GROUPBY({1;2},{1;2},nobody)	=GROUPBY({1;2},{1;2},nobody)	=GRUPPIERENNACH({1;2};{1;2};nobody)	=GROUPBY({1;2},{1;2},nobody)	=GRUPPIERENNACH({1;2};{1;2};nobody)	#NAME?
+Formula2	D30	=BYROW({1,2},#N/A)	=BYROW({1,2},#N/A)	=NACHZEILE({1.2};#NV)	=BYROW({1,2},#N/A)	=NACHZEILE({1.2};#NV)	#VALUE!
+Formula2	D30	=BYCOL({1,2},#N/A)	=BYCOL({1,2},#N/A)	=NACHSPALTE({1.2};#NV)	=BYCOL({1,2},#N/A)	=NACHSPALTE({1.2};#NV)	#VALUE!
+Formula2	D30	=MAP({1,2},#N/A)	=MAP({1,2},#N/A)	=MAP({1.2};#NV)	=MAP({1,2},#N/A)	=MAP({1.2};#NV)	#VALUE!
+Formula2	D30	=REDUCE(0,{1,2},#N/A)	=REDUCE(0,{1,2},#N/A)	=REDUCE(0;{1.2};#NV)	=REDUCE(0,{1,2},#N/A)	=REDUCE(0;{1.2};#NV)	#VALUE!
+Formula2	D30	=SCAN(0,{1,2},#N/A)	=SCAN(0,{1,2},#N/A)	=SCAN(0;{1.2};#NV)	=SCAN(0,{1,2},#N/A)	=SCAN(0;{1.2};#NV)	#VALUE!
+Formula2	D30	=MAKEARRAY(1,2,#N/A)	=MAKEARRAY(1,2,#N/A)	=MATRIXERSTELLEN(1;2;#NV)	=MAKEARRAY(1,2,#N/A)	=MATRIXERSTELLEN(1;2;#NV)	#VALUE!
+Formula2	D30	=GROUPBY({1;2},{1;2},#N/A)	=GROUPBY({1;2},{1;2},#N/A)	=GRUPPIERENNACH({1;2};{1;2};#NV)	=GROUPBY({1;2},{1;2},#N/A)	=GRUPPIERENNACH({1;2};{1;2};#NV)	#N/A
+Formula2	D30	=BYROW({1,2},1)	=BYROW({1,2},1)	=NACHZEILE({1.2};1)	=BYROW({1,2},1)	=NACHZEILE({1.2};1)	#VALUE!
+Formula2	D30	=MAP({1,2},1)	=MAP({1,2},1)	=MAP({1.2};1)	=MAP({1,2},1)	=MAP({1.2};1)	#VALUE!
+Formula2	D30	=REDUCE(0,{1,2},1)	=REDUCE(0,{1,2},1)	=REDUCE(0;{1.2};1)	=REDUCE(0,{1,2},1)	=REDUCE(0;{1.2};1)	#VALUE!
+Formula2	D30	=BYROW({1,2},Total)	=BYROW({1,2},Total)	=NACHZEILE({1.2};Total)	=BYROW({1,2},Total)	=NACHZEILE({1.2};Total)	#VALUE!
+Formula2	D30	=MAP({1,2},Total)	=MAP({1,2},Total)	=MAP({1.2};Total)	=MAP({1,2},Total)	=MAP({1.2};Total)	#VALUE!
+Formula2	D30	=IFERROR(BYROW({1,2},nobody),5)	=IFERROR(BYROW({1,2},nobody),5)	=WENNFEHLER(NACHZEILE({1.2};nobody);5)	=IFERROR(BYROW({1,2},nobody),5)	=WENNFEHLER(NACHZEILE({1.2};nobody);5)	5
+Formula2	D30	=ERROR.TYPE(BYROW({1,2},nobody))	=ERROR.TYPE(BYROW({1,2},nobody))	=FEHLER.TYP(NACHZEILE({1.2};nobody))	=ERROR.TYPE(BYROW({1,2},nobody))	=FEHLER.TYP(NACHZEILE({1.2};nobody))	3
+Formula2	D30	=ISOMITTED(nobody)	=ISOMITTED(nobody)	=WURDEAUSGELASSEN(nobody)	=ISOMITTED(nobody)	=WURDEAUSGELASSEN(nobody)	FALSE
+Formula2	D30	=nobody(1)	=nobody(1)	=nobody(1)	=nobody(1)	=nobody(1)	#NAME?
+Formula2	D30	=nobody(1 ,2)	=nobody(1,2)	=nobody(1;2)	=nobody(1,2)	=nobody(1;2)	#NAME?
+Formula2	D30	=SUM(1 ,2)	=SUM(1,2)	=SUMME(1;2)	=SUM(1,2)	=SUMME(1;2)	3
+Formula2	D30	=SUM(1, 2 )	=SUM(1, 2 )	=SUMME(1; 2 )	=SUM(1, 2 )	=SUMME(1; 2 )	3
+Formula2Local	D30	=NACHZEILE({1.2};nobody)	=BYROW({1,2},nobody)	=NACHZEILE({1.2};nobody)	=BYROW({1,2},nobody)	=NACHZEILE({1.2};nobody)	#VALUE!
+Formula2Local	D30	=LET('z';1;'z'+1)	refused
+Formula2Local	D30	=LET('abc';1;abc+1)	refused
+Formula2Local	D30	=LET('Total';1;Total+1)	refused
+Formula2Local	D30	=LAMBDA('z';z+1)(1)	refused
+Formula2Local	D30	=LAMBDA('abc';abc+1)(1)	refused
+Formula2Local	D30	=SUMME(1 ;2)	=SUM(1,2)	=SUMME(1;2)	=SUM(1,2)	=SUMME(1;2)	3
+Formula2Local	D30	=SUM(1 ;2)	=SUM(1,2)	=SUM(1;2)	=SUM(1,2)	=SUM(1;2)	#NAME?
+Formula2Local	D30	=nobody(1 ;2)	=nobody(1,2)	=nobody(1;2)	=nobody(1,2)	=nobody(1;2)	#NAME?
+Formula2Local	D30	=SUM(1; 2 )	=SUM(1, 2 )	=SUM(1; 2 )	=SUM(1, 2 )	=SUM(1; 2 )	#NAME?
+Formula2Local	D30	=TRUE(1)	='TRUE'(1)	=TRUE(1)	='TRUE'(1)	=TRUE(1)	#NAME?
+Formula2Local	D30	=WAHR(1)	refused
+Formula2Local	D30	=IF(1;2;3)	=IF(1,2,3)	=IF(1;2;3)	=IF(1,2,3)	=IF(1;2;3)	#NAME?
+Formula2Local	D30	=SUM(A1:A3)	=SUM(A1:A3)	=SUM(A1:A3)	=SUM(R[-29]C[-3]:R[-27]C[-3])	=SUM(Z(-29)S(-3):Z(-27)S(-3))	#NAME?
+Formula2Local	D30	=Data!SUM	=Data!SUM	=Data!SUM	=Data!SUM	=Data!SUM	#NAME?
+Formula2Local	D30	=Data!SUM(1)	=Data!SUM(1)	=Data!SUM(1)	=Data!SUM(1)	=Data!SUM(1)	#NAME?
+Formula2Local	D30	=NACHZEILE({1.2};IF)	=BYROW({1,2},IF)	=NACHZEILE({1.2};IF)	=BYROW({1,2},IF)	=NACHZEILE({1.2};IF)	#VALUE!

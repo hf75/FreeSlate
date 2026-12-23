@@ -31,6 +31,8 @@ B3:E8 datatable A1,B1            a data table over the range (what-if analysis),
 iterate 100 0.001                iterative calculation on, with the most iterations and the smallest change; "iterate
                                  off" turns it off. Excel calculates after every cell it is given, every question and
                                  every question emptied, and for a sheet added and named; the replay does as often
+lotus on                         the sheet's formulas calculated by the rules of Lotus 1-2-3; "lotus off" as Excel's
+                                 own again
 
 ? =SUM(A1:A3)                    a question: the formula at a free cell of the current sheet
 ?legacy =A1:A3*2                 the same as a formula of older files
@@ -55,12 +57,13 @@ shows it}`; a result of several values has `"rows"`, `"columns"` and its values 
 The folders: `core` holds what the calculation itself does (values, operators, references, names, arrays, the
 functions the engine began with), `classes` what each function does with a range, an array or a missing argument
 where it expects one value, `names` the German names of the functions and the signs of the language, `formats`
-what cells show (below), `languages` what number formats make of tags that name a language, a calendar or digits
-(`[$-411]`, `[$-2060401]`, `[$-ja-JP]`, `[DBNum1]`, `B2`) and which names `LET` may give, `info` what `CELL` and
-`INFO` tell of cells and of Excel (its files use the lines about formats, alignment and protection below, which the
-engine's check gives its cells too). Questions about the machine do not belong here: their answers name the one who
-asked. Ask what such an answer is (`ISTEXT(INFO("directory"))`), not the answer, and `CELL("filename")` only of a
-workbook that was never saved.
+what cells show (below), `ets` the forecasts by exponential smoothing (`FORECAST.ETS` and its kin), `lotus` what sheets
+calculated by the rules of Lotus 1-2-3 give, `languages` what number formats make of tags that name a language, a
+calendar or digits (`[$-411]`, `[$-2060401]`, `[$-ja-JP]`, `[DBNum1]`, `B2`) and which names `LET` may give, `info` what
+`CELL` and `INFO` tell of cells and of Excel (its files use the lines about formats, alignment and protection below,
+which the engine's check gives its cells too). Questions about the machine do not belong here: their answers name the
+one who asked. Ask what such an answer is (`ISTEXT(INFO("directory"))`), not the answer, and `CELL("filename")` only of
+a workbook that was never saved.
 
 ## Questions about formats
 
@@ -227,6 +230,8 @@ formulas.tsv     cell, Formula2, Formula2R1C1, Formula2R1C1Local: some thousands
                  chosen by `r1c1 collect`; the engine writes each in both languages and reads them back
 typed.tsv        member, cell, the text put into it; Formula2, Formula2Local, Formula2R1C1, Formula2R1C1Local and the value
                  the cell has then, or "refused"
+sheets.tsv       the same in a workbook whose sheets have names that begin with a digit or read as something else (2024, R,
+                 Z1S1, TRUE, A1), typed without quotes
 names.tsv        texts taken for names: the name, and "refused" or how Excel keeps it
 refers.tsv       formulas of names put in by each member of Name, as the four members show them from three active cells
 converted.tsv    Application.ConvertFormula: the formula, from and to which style, ToAbsolute, RelativeTo, the answer
@@ -283,7 +288,10 @@ to their contents (`width B auto`, `height 3 auto`). What Excel wrote into its o
 `XlsxCheck fitted` fits every row of the corpus's workbooks and holds the heights against those in the files (on
 2026-12-23: 95,888 of 95,969 rows of 819 workbooks as Excel; most of the others stand in files another program wrote
 in Excel's name). The later ones make sparklines, change the theme, change the default font with the widths that follow
-it, set document properties, and give cells formats and fonts their column has no room for.
+it, set document properties, and give cells formats and fonts their column has no room for. Those numbered 24 say how a
+workbook is calculated and what it says of itself, link it to other workbooks (which stand in a folder of their own while
+Excel is asked) and type formulas as Lotus 1-2-3 had them; their words are in `Make/CalcWords.cs`, `Make/LinkWords.cs` and
+`Make/LotusWords.cs`.
 
 ## Pivot tables
 
@@ -292,10 +300,95 @@ it, set document properties, and give cells formats and fonts their column has n
 against them in five parts: the model it reads, the cells it lays out, refreshing, making the same tables through the
 public interface, and `GETPIVOTDATA`.
 
+## Digital signatures
+
+`signatures.tsv` holds what Excel says of workbooks the checks make and sign themselves (`Signed/SignatureCases`), each with
+something of its own: another hash or kind of key, a part changed, added or left out, a certificate that has run out. A line is
+a signature: the case, the verdicts on the content and on the certificate, who signed, who gave the certificate, the text on the
+line, the comment. `signatures-links.tsv` holds which relationships have to be signed: the type, the part that has one, the
+verdict with it signed and with it left out. `XlsxCheck signatures-truth [case…]` and `XlsxCheck signatures-truth links` ask
+Excel; `XlsxCheck small signatures` holds the engine against the answers.
+
+## The history of a shared workbook
+
+The scripts in `history/` change a shared workbook as several users do and ask what its history says then. A block begins
+with a workbook of two sheets: `Data` with 1 to 12 in A1:A12, t1 to t12 in B1:B12, `=A5*2` in C2 and `=SUM(A4:A6)` in C3,
+and `More` with `=Data!A5+1` in A1. Its lines are those of `make/` and `sheet`, `set`, `enter`, `clear`, `array`, `insert`,
+`delete`, `move`, `add-sheet`, `rename` and others (`HistoryEngine.Do`):
+
+```
+== row, moved out
+name Total =Data!$A$1:$A$5       what stands before the first user is done before the workbook is shared
+by Ann                           the lines after it are Ann's; the workbook is saved at the end of them
+insert 5:5
+set A5 1
+by Ben
+open                             closes the workbook and opens it again: Excel remembers more of what was done in it than the file
+move A5 F9
+? list                           a question: the changes as Excel's sheet "History" lists them
+? reject who=Ann ; open ; list   commands on a copy one after the other: list, accept and reject, for a part of the changes
+                                 with when=review, when=saved, when=turn2 (from the day on the second user saved it), who=Ann,
+                                 where=A1:A9 (of the sheet that is shown; "sheet More" shows another) or where=More!A1; "open"
+                                 opens the saved workbook anew
+! cell name Total\t=1            what the engine says otherwise of the question above it, and why in a comment: the fact that
+                                 stands in place of Excel's with the same beginning up to the tab, or is there as well; without
+                                 a tab Excel's is left out. "! - log" leaves out all facts that begin so, "! + log …" has one
+                                 in their place
+```
+
+`XlsxCheck history-truth [block…]` asks Excel about blocks that are new or changed (`--redo` about all) and keeps its answers
+beside the script (`.answers`): what each user's save wrote into the logs, what the cells hold otherwise, the lines of each list.
+Excel writes the name of its own user into the history; the answers have the users of the script, whose saves are a day apart
+within the last three weeks (Excel drops older ones), and "Zoe" for the one who asks. Of a block that is about formats the cells say as
+well how a certain number looks in them, whether they are bold or italic, and their fill. Excel lays out its lists for the
+default printer: as long as that does not answer no list is asked for.
+
+`XlsxCheck small history` holds the engine against them, twice for each question: on the history the engine wrote for the same
+changes and on the one Excel wrote. Not held against each other are changes of formats and notes, which Excel logs without
+listing them, what the formats in a log consist of, and the references a rejection says it gave back (the cells show them).
+`XlsxCheck history-truth --engine` has Excel answer the questions on the engine's workbooks, which it has to open without
+repairing them.
+
 ## Pages and pictures of the screen
 
 The workbooks in `../print` are printed by Excel into PDF files (`XlsxCheck print-reference`), those in `../view` shown in
 its window at four zooms (`XlsxCheck view-reference`); `XlsxCheck print` and `XlsxCheck view` hold the engine's pages and
 windows against them. The PDF files and pictures are not versioned: they are made again where Excel is.
+
+## The formula language of Power Query
+
+The files in `m/` ask for the values of expressions in M. Their lines are others:
+
+```
+# a comment
+six := List.Transform({0..5}, each _ * 7)     a name the questions of the file may use
+query One = Two + 1                           a query of the workbook: in a file that has some, every question is a query
+                                              too, so that it sees the others as those of a workbook do
+
+? List.Sum({1, 2})                            a question: the value of an expression
+? let a = 1
+  in a + 1                                    lines that are indented go on with the one before
+?! let f = () => @f() in f()                  a question that may end the evaluation it is part of: it is asked on its own
+```
+
+Excel evaluates them as queries and writes down what came out; the engine writes with the same function, itself in M
+(`MashupQuestions.Describe`): the value with its type and its metadata, and of an error the reason and the detail. The
+message of an error is left out: Excel's are German here, the engine's its own. The answers stand beside each file
+(`.answers`), after a line that says when it was asked, which is the clock the engine is given.
+
+`XlsxCheck m [file…]` holds the engine against the answers, without Excel; `--list` names what differs. `XlsxCheck m ask
+[file…]` asks Excel for those that are missing (`--redo` for all), `XlsxCheck m try file…` prints what Excel says and
+keeps nothing. Differences there is a reason for stand in `m/known.tsv`: the file, the question and the reason.
+
+Ask what any day answers alike: whether `Date.From(DateTime.FromText("10:12"))` is today, not which day it is.
+`regions.txt` asks 56 regions how they write numbers and dates; the table of all 605 (`mashupRegions.bin`) was made from
+the same question. The last section of `dates.txt` has 81 regions read what they write. Asked of all, the engine reads and
+refuses what Excel does in 31 ways of writing a date, but for a few in twelve small languages (Dzongkha, Lao, Maltese,
+Yiddish …), where it also reads long dates that Excel refuses. `alphabets.txt` has words sorted in 81 regions: by their
+alphabets, by what accents weigh, by scripts, by the letters of Arabic, Hebrew, Thai and the kana, by signs that are made
+of letters. The cells of a workbook order words the same way (`core/41-accents.txt`). Asked of all, what stands elsewhere
+in Excel are rare letters of the Latin and the Cyrillic alphabet, a few letters in the languages of the Sami, in Romansh
+and in Uyghur, and in Japanese, Korean and Chinese the syllables of Hangul, which Windows puts between the characters.
+The examples of Microsoft's documentation are not here, being its text.
 
 `XlsxCheck` without a command lists all checks.

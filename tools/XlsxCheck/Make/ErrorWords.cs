@@ -10,6 +10,8 @@ namespace XlsxCheck.Make;
 /// </summary>
 sealed class ErrorWords : MakeWords
 {
+    public override string Scripts => "23-";
+
     static ErrorCheck Checks(MakeLine line)
     {
         var checks = ErrorCheck.None;
@@ -26,7 +28,7 @@ sealed class ErrorWords : MakeWords
             case "regard":
                 sheet.IgnoreErrors(line[0], Checks(line), line.Op == "ignore");
                 return true;
-            case "typed":
+            case "enter":
                 book.Culture = Culture.DeDE;
                 foreach (var cell in Cells(line[0]))
                     sheet.Enter(cell.Row, cell.Column, line[1]);
@@ -99,7 +101,7 @@ sealed class ErrorWords : MakeWords
                         sheet.Cells[cell.Row + 1, cell.Column + 1].Errors.Item[int.Parse(word, CultureInfo.InvariantCulture)].Ignore = line.Op == "ignore";
                 }
                 return true;
-            case "typed":
+            case "enter":
                 Range().FormulaLocal = line[1];
                 return true;
             case "insert-rows":

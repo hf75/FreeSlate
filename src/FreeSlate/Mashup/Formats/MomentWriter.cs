@@ -31,31 +31,29 @@ static class MomentWriter
     /// <summary>The same for a time that is read, where every h is meant, letters in quotes too (measured: "HH'h'mm" does not read 10h12).</summary>
     public static string HoursRead(string format) => format.Length > 1 && !format.Contains('t') ? format.Replace('h', 'H') : format;
 
+    /// <summary>The picture a format stands for: a letter for one of the region's, all else for itself; null for a letter that means the same in every region, or none.</summary>
+    public static string? PictureOf(string format, DateTimeFormatInfo dates) => format.Length != 1 ? format : format[0] switch
+    {
+        'd' => dates.ShortDatePattern,
+        'D' => dates.LongDatePattern,
+        't' => dates.ShortTimePattern,
+        'T' => dates.LongTimePattern,
+        'f' => dates.LongDatePattern + " " + dates.ShortTimePattern,
+        'F' => dates.FullDateTimePattern,
+        'g' => dates.ShortDatePattern + " " + dates.ShortTimePattern,
+        'G' => dates.ShortDatePattern + " " + dates.LongTimePattern,
+        'M' or 'm' => dates.MonthDayPattern,
+        'Y' or 'y' => dates.YearMonthPattern,
+        _ => null,
+    };
+
     static string Standard(DateTime moment, TimeSpan? offset, char letter, MCulture culture, Func<DateTime, TimeSpan>? local)
     {
         var dates = culture.Dates;
+        if (PictureOf(letter.ToString(), dates) is { } picture)
+            return Picture(moment, offset, picture, culture, local);
         switch (letter)
         {
-            case 'd':
-                return Picture(moment, offset, dates.ShortDatePattern, culture, local);
-            case 'D':
-                return Picture(moment, offset, dates.LongDatePattern, culture, local);
-            case 't':
-                return Picture(moment, offset, dates.ShortTimePattern, culture, local);
-            case 'T':
-                return Picture(moment, offset, dates.LongTimePattern, culture, local);
-            case 'f':
-                return Picture(moment, offset, dates.LongDatePattern + " " + dates.ShortTimePattern, culture, local);
-            case 'F':
-                return Picture(moment, offset, dates.FullDateTimePattern, culture, local);
-            case 'g':
-                return Picture(moment, offset, dates.ShortDatePattern + " " + dates.ShortTimePattern, culture, local);
-            case 'G':
-                return Picture(moment, offset, dates.ShortDatePattern + " " + dates.LongTimePattern, culture, local);
-            case 'M' or 'm':
-                return Picture(moment, offset, dates.MonthDayPattern, culture, local);
-            case 'Y' or 'y':
-                return Picture(moment, offset, dates.YearMonthPattern, culture, local);
             case 'O' or 'o':
                 return Picture(moment, offset, "yyyy-MM-ddTHH:mm:ss.fffffffK", MCulture.Invariant);
             case 'R' or 'r':

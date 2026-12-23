@@ -39,7 +39,7 @@ public sealed class DefinedName
     /// <param name="style">How cells are named: as the workbook shows them (<see cref="Workbook.ReferenceStyle"/>) where it is left out.</param>
     /// <param name="culture">Another language than the workbook's.</param>
     public string RefersToLocal(CellRef active, ReferenceStyle? style = null, Culture? culture = null) =>
-        "=" + (Parts is { } parts ? FormulaWriter.Show(parts, active.Row, active.Column, culture ?? Book?.Culture ?? Culture.EnUS, null, (style ?? Book?.ReferenceStyle) == ReferenceStyle.R1C1) : Text);
+        "=" + (Parts is { } parts ? FormulaWriter.Show(Book != null && Text.Contains('[') ? Book.WithPaths(parts) : parts, active.Row, active.Column, culture ?? Book?.Culture ?? Culture.EnUS, null, (style ?? Book?.ReferenceStyle) == ReferenceStyle.R1C1) : Text);
 
     /// <summary>Whether the name is hidden from the user's lists of names.</summary>
     public bool Hidden
@@ -186,9 +186,8 @@ public sealed partial class DefinedNames : IReadOnlyCollection<DefinedName>
     {
         ArgumentException.ThrowIfNullOrEmpty(name);
         ArgumentNullException.ThrowIfNull(formula);
-        formula = TypedFormula.Prefixed(Notation.Read(formula.StartsWith('=') ? formula[1..] : formula, 0, 0, style));
         CheckName(name);
-        return Put(name, formula, sheet);
+        return Put(name, book.Numbered(TypedFormula.Prefixed(Notation.Read(formula.StartsWith('=') ? formula[1..] : formula, 0, 0, style)), 0, 0), sheet);
     }
 
     /// <summary>
@@ -209,7 +208,7 @@ public sealed partial class DefinedNames : IReadOnlyCollection<DefinedName>
         ArgumentNullException.ThrowIfNull(formula);
         ArgumentNullException.ThrowIfNull(active);
         CheckName(name);
-        return Put(name, formula.StartsWith('=') ? Typed(formula) : Constant(formula), sheet);
+        return Put(name, formula.StartsWith('=') ? book.Numbered(Typed(formula), 0, 0) : Constant(formula), sheet);
 
         string Typed(string text) =>
             FormulaWriter.Write(Notation.On(active, FormulaParser.Parse(active.FormulaFromLocal(text, at, null, style, culture), at.Row, at.Column)), 0, 0);

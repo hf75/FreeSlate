@@ -173,6 +173,7 @@ sealed partial class Evaluator
         outermost.Clear();
         chain.Clear();
         Trace?.Clear();
+        (Lotus, cellsCount, itemsCount) = (sheet.LotusEvaluation, false, false);
     }
 
     /// <summary>Notes that the formula cannot be calculated; the value given back in its place does not matter.</summary>
@@ -541,7 +542,7 @@ sealed partial class Evaluator
                     switch (act)
                     {
                         case Act.Cut:
-                            return node is RefNode { Sheet.Book: not null } external ? Cut(external, array) : Item(array.First);
+                            return Item(array.First);
                         case Act.Place:
                             if (array.Count > 1)
                                 Placed = true;
@@ -599,7 +600,7 @@ sealed partial class Evaluator
 
     Value Work(BinaryNode node, in Value left, in Value right, bool last) =>
         node.Joins ? Join(node.Op, left, right)
-        : !left.IsArray && !right.IsArray ? Operators.Apply(node.Op, left, right, Calc, last)
+        : !left.IsArray && !right.IsArray ? Apply(node.Op, left, right, last)
         : Lift(node.Op, left, right, last);
 
     /// <summary>An operator worked over arrays item by item; a single value serves every item.</summary>
@@ -615,7 +616,7 @@ sealed partial class Evaluator
         if ((long)heldRows * heldColumns > ArrayValue.Largest)
             return Value.BadNumber;
         var rest = heldRows < rows || heldColumns < columns
-            ? Operators.Apply(op, a != null ? Plain(a.Rest) : left, b != null ? Plain(b.Rest) : right, Calc, last)
+            ? Apply(op, a != null ? Plain(a.Rest) : left, b != null ? Plain(b.Rest) : right, last)
             : default;
         var result = new ArrayValue(rows, columns, heldRows, heldColumns, rest);
         var held = result.Held;
@@ -626,7 +627,7 @@ sealed partial class Evaluator
             {
                 var x = a != null ? Plain(a.Spread(r, c)) : left;
                 var y = b != null ? Plain(b.Spread(r, c)) : right;
-                held[at++] = Operators.Apply(op, x, y, Calc, last);
+                held[at++] = Apply(op, x, y, last);
             }
         }
         return Value.Of(result);
@@ -648,10 +649,10 @@ sealed partial class Evaluator
     }
 
     /// <summary>The minus sign before a value. A number that counts as nothing has no sign to turn, and stays as it is.</summary>
-    Value Negate(in Value value) => Operators.ToNumber(value, Calc, out var number, out var failure)
+    Value Negate(in Value value) => ToNumber(value, out var number, out var failure)
         ? Value.Raw(Arithmetic.IsNothing(number) ? number : -number) : failure;
 
-    Value Percent(in Value value) => Operators.ToNumber(value, Calc, out var number, out var failure) ? Value.Of(Arithmetic.Divide(number, 100)) : failure;
+    Value Percent(in Value value) => ToNumber(value, out var number, out var failure) ? Value.Of(Arithmetic.Divide(number, 100)) : failure;
 
     Value Postfix(PostfixNode node, State state)
     {
@@ -703,8 +704,6 @@ sealed partial class Evaluator
         var value = Eval(operand, state, single: Mode == FormulaKind.Plain);
         if (value.IsReference)
             return Intersect(value.Reference);
-        if (value.IsArray && operand is RefNode { Sheet.Book: not null } external)
-            return Cut(external, value.Array);
         return value.IsArray ? Item(value.Array.First) : value;
     }
 
@@ -888,13 +887,13 @@ sealed partial class Evaluator
             for (var i = 0; i < arguments.Length; i++)
                 before[i] = i == first || i > first && arguments[i].Kind == Kind.Error ? Value.Empty : arguments[i];
             var probe = new Args(this, before);
-            function.Call!(ref probe);
+            Calculated(function, ref probe);
             var failure = probe.Failed && probe.FailedAt < first ? probe.Failure : bad;
             Release(mark);
             return failure;
         }
         var args = new Args(this, arguments);
-        var result = function.Call!(ref args);
+        var result = Calculated(function, ref args);
         return args.Failed ? args.Failure : result;
     }
 
@@ -905,7 +904,7 @@ sealed partial class Evaluator
     Value InvokeAddIn(Function function, ReadOnlySpan<Value> arguments)
     {
         var args = new Args(this, arguments, function);
-        var result = function.Call!(ref args);
+        var result = Calculated(function, ref args);
         if (args.Failed)
             return args.Failure;
         if (result.Kind == Kind.Error)
@@ -1227,6 +1226,8 @@ sealed partial class Evaluator
     /// <summary>A value as a number: a text that reads as one is one, a logical value is 1 or 0, nothing is 0; a single cell is read.</summary>
     public bool ToNumber(in Value value, out double number, out Value failure)
     {
+        if (Lotus)
+            return LotusNumber(value.Kind <= Kind.Missing ? value : One(value), out number, out failure);
         if (value.Kind <= Kind.Missing)
             return Operators.ToNumber(value, Calc, out number, out failure);
         return Operators.ToNumber(One(value), Calc, out number, out failure);
@@ -1235,6 +1236,8 @@ sealed partial class Evaluator
     /// <summary>A value as a text: a number as it is written in general, a logical value as its word.</summary>
     public bool ToText(in Value value, out string text, out Value failure)
     {
+        if (Lotus)
+            return LotusText(value.Kind <= Kind.Missing ? value : One(value), out text, out failure);
         if (value.Kind <= Kind.Missing)
             return Operators.ToText(value, Culture, out text, out failure);
         return Operators.ToText(One(value), Culture, out text, out failure);
@@ -1256,10 +1259,10 @@ sealed partial class Evaluator
                 logical = false;
                 return true;
             case Kind.Text:
-                if (Culture.IsTrue(one.Text))
+                if (!Lotus && Culture.IsTrue(one.Text))
                     return logical = true;
                 logical = false;
-                if (Culture.IsFalse(one.Text))
+                if (Lotus || Culture.IsFalse(one.Text))
                     return true;
                 failure = Value.BadValue;
                 return false;

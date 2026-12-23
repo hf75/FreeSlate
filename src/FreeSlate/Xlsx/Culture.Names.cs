@@ -14,6 +14,16 @@ public sealed partial class Culture
     /// <summary>The same in the culture's letters alone: what stands between apostrophes where a formula is shown.</summary>
     internal bool ReadsByNumbers(ReadOnlySpan<char> word) => IsByNumbers(word, RowLetter, ColumnLetter);
 
+    /// <summary>
+    /// Whether a word that is a sheet's name reads as something else before an exclamation mark, or as the first of two
+    /// sheets, where it is typed without quotes (measured in a German Excel): a logical value of the language (=TRUE!A1 in
+    /// English, =WAHR!A1 in German), and what no name may be because it reads as rows and columns by numbers, but for
+    /// those in the letters of the language and nothing else: German refuses =R!A1, =R1!A1, =R1C1!A1 and =R1x!A1 and
+    /// takes =Z!A1 and =Z1S1!A1, and refuses =Z1x!A1 as English refuses =R1x!A1.
+    /// </summary>
+    internal bool HidesSheet(ReadOnlySpan<char> word) =>
+        IsTrue(word) || IsFalse(word) || IsByNumbers(word) && !ByNumbers(word, RowLetter, ColumnLetter);
+
     /// <summary>What a word has of a row or a column: no letter, the letter alone, the letter with a number, or a number no row or column has.</summary>
     enum Line : byte { None, Own, Number, Beyond }
 

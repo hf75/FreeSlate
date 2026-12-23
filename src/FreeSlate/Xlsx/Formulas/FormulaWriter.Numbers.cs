@@ -42,23 +42,35 @@ static partial class FormulaWriter
         }
     }
 
-    /// <summary>The name of a formula typed by numbers that reads as a cell in A1, without the prefix files write before it (_xlnm.A1); null for any other.</summary>
+    /// <summary>
+    /// The name of a formula typed by numbers that reads as a cell in A1, or one that is a logical value in English,
+    /// without the prefix files write before it (_xlnm.A1, _xlnm.TRUE); null for any other.
+    /// </summary>
     internal static string? CellName(string name) =>
-        name.StartsWith(FormulaParser.CellPrefix, StringComparison.OrdinalIgnoreCase) && CellRef.TryParse(name.AsSpan(FormulaParser.CellPrefix.Length), out _)
-            ? name[FormulaParser.CellPrefix.Length..] : null;
+        name.StartsWith(FormulaParser.CellPrefix, StringComparison.OrdinalIgnoreCase)
+        && name.AsSpan(FormulaParser.CellPrefix.Length) is var bare && (CellRef.TryParse(bare, out _) || FormulaParser.IsLogical(bare)) ? bare.ToString() : null;
 
     /// <summary>
     /// A name as Excel shows it: between apostrophes where it reads as something else, a cell in A1 (a formula typed by
-    /// numbers can name A1) or cells with points between them (A1...B2), or rows and columns by their numbers in the
-    /// culture's letters (Z1S1, S in German). It takes none of these back from its user (measured: ='A1' is refused).
+    /// numbers can name A1) or cells with points between them (A1...B2), rows and columns by their numbers in the
+    /// culture's letters (Z1S1, S in German), or a logical value of the culture's (=WAHR typed in English is ='WAHR' in
+    /// German). It takes none of these back from its user (measured: ='A1' is refused). The prefix of what nobody has
+    /// defined is not shown: _xludf.SUM(1,2), typed in German as =SUM(1;2), is =SUM(1,2) in English too (measured).
     /// </summary>
     static void Name(StringBuilder text, string name, Culture shown, bool byNumbers)
     {
+        if (name.StartsWith("_xludf.", StringComparison.OrdinalIgnoreCase))
+            name = name[7..];
         if (Calc.Evaluator.Parameter(name) is var parameter && !ReferenceEquals(parameter, name))
+        {
             text.Append(parameter);
-        else if (CellName(name) is var cell && (!byNumbers && (cell != null || FormulaParser.IsCells(name)) || shown.ReadsByNumbers(cell ?? name)))
-            text.Append('\'').Append(cell ?? name).Append('\'');
+            return;
+        }
+        var cell = CellName(name);
+        var bare = cell ?? name;
+        if (!byNumbers && (cell != null && !FormulaParser.IsLogical(cell) || FormulaParser.IsCells(name)) || shown.ReadsByNumbers(bare) || shown.IsTrue(bare) || shown.IsFalse(bare))
+            text.Append('\'').Append(bare).Append('\'');
         else
-            text.Append(cell ?? name);
+            text.Append(bare);
     }
 }

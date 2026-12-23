@@ -194,7 +194,10 @@ sealed partial class RangeObject
         }
         // Where the user calculates, a formula is calculated once when it is entered (measured).
         if (writer.GaveFormula && !Excel.CalculatesItself)
-            sheet.Calculate([.. areas]);
+        {
+            foreach (var area in areas)
+                sheet.Calculate(area);
+        }
         var told = Excel.Changed(sheet, [.. areas]);
         return writer.Refused == null ? told : Refuse(told, writer.Refused);
 

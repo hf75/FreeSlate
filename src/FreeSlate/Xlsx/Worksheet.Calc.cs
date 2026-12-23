@@ -138,7 +138,7 @@ public sealed partial class Worksheet
     string Plain(string formula, int row, int column, Culture? language, bool close, ReferenceStyle style, out string dynamic, out string typed)
     {
         dynamic = Typed(formula, row, column, _ => true, out var signs, language, close, style);
-        typed = FormulaWriter.Show(FormulaParser.Parse(dynamic, row, column), row, column, Culture.EnUS);
+        typed = FormulaWriter.Show(FormulaParser.TryParse(dynamic, row, column) ?? throw new FormatException($"'{formula}' cannot be kept."), row, column, Culture.EnUS);
         var needed = new bool[signs];
         for (var i = 0; i < signs; i++)
             needed[i] = !Older(Typed(formula, row, column, j => j != i, out _, language, close, style), row, column, typed, out _);
@@ -215,6 +215,7 @@ public sealed partial class Worksheet
         if (results.Count > 1 << 22)
             throw new ArgumentException("The range of a data table is too large.", nameof(range));
         CheckTied(results);
+        Editing.Refusals.Unshared(Workbook);
         Edited();
         // What the cells held makes way, arrays and tables they began with all their cells; then the table takes them.
         for (var r = results.Row; r <= results.LastRow; r++)
@@ -230,7 +231,8 @@ public sealed partial class Worksheet
             for (var c = results.Column; c <= results.LastColumn; c++)
             {
                 ref var held = ref Cells.Ensure(r, c);
-                (held.Kind, held.Number, held.Item) = (ValueKind.Empty, 0, null);
+                // Zeros until it is calculated, as in Excel.
+                (held.Kind, held.Number, held.Item) = (ValueKind.Number, 0, null);
                 held.Flags = (held.Flags & ~(CellFlags.ArrayPart | CellFlags.TableAnchor)) | (r == results.Row && c == results.Column ? CellFlags.TableAnchor : CellFlags.ArrayPart);
             }
         }

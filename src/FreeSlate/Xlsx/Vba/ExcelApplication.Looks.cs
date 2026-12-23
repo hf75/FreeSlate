@@ -60,14 +60,16 @@ public sealed partial class ExcelApplication
     /// <summary>Calculates the formulas of some cells: at once and no others, those that read them when the workbook is calculated next.</summary>
     internal void Calculate(RangeObject cells)
     {
-        cells.Sheet.Calculate([.. cells.Areas]);
+        foreach (var area in cells.Areas)
+            cells.Sheet.Calculate(area);
         Pend(cells.Book);
     }
 
     /// <summary>The formulas of some cells are calculated with the workbook's next calculation, whether anything they read changed or not.</summary>
     internal void Dirty(RangeObject cells)
     {
-        cells.Sheet.Renew([.. cells.Areas]);
+        foreach (var area in cells.Areas)
+            cells.Sheet.MarkForCalculation(area);
         Pend(cells.Book);
     }
 }

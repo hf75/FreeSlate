@@ -1,5 +1,6 @@
 using System.Text;
 using FreeSlate.Xlsx.Calc;
+using FreeSlate.Xlsx.Editing;
 using FreeSlate.Xlsx.Formulas;
 
 namespace FreeSlate.Xlsx;
@@ -144,10 +145,10 @@ public sealed class FormulaEvaluation
     /// <summary>
     /// Goes into the cell the part worked out next names: its formula step by step, or its value where it has none
     /// (Excel's "Step In"; back outside, <see cref="Evaluate"/> puts that value in the cell's place). Null where the part
-    /// names no single cell.
+    /// names no single cell, and for a cell of another workbook, into which Excel does not go either.
     /// </summary>
     public FormulaEvaluation? StepIn() =>
-        Cells is { Range.IsSingleCell: true } cells ? cells.Sheet.EvaluateSteps(cells.Range.Row, cells.Range.Column) : null;
+        Cells is { Range.IsSingleCell: true } cells && cells.Sheet.Workbook == Sheet.Workbook ? cells.Sheet.EvaluateSteps(cells.Range.Row, cells.Range.Column) : null;
 
     public override string ToString() => Text;
 
@@ -189,12 +190,12 @@ public sealed class FormulaEvaluation
     /// <summary>The formula with the values of the parts done in their places, and a mark in that of one part.</summary>
     string Write(in Step marked, char mark = default)
     {
-        var filling = new Filling(done, marked, mark, cuts);
+        var filling = new Filling(Sheet.Workbook, done, marked, mark, cuts);
         var filled = filling.Of(formula!);
         return "=" + FormulaWriter.Show(filled, first.Row, first.Column, culture, filling.Cuts, byNumbers);
     }
 
-    sealed class Filling(Dictionary<Node, string> values, Step marked, char mark, HashSet<Node>? cuts) : NodeRewriter
+    sealed class Filling(Workbook book, Dictionary<Node, string> values, Step marked, char mark, HashSet<Node>? cuts) : NodeRewriter
     {
         /// <summary>The parts an at sign stands before, those written anew among them.</summary>
         public readonly HashSet<Node>? Cuts = cuts is { Count: > 0 } ? new(cuts, ReferenceEqualityComparer.Instance) : null;
@@ -207,7 +208,14 @@ public sealed class FormulaEvaluation
 
         public ParsedFormula Of(ParsedFormula formula) => new(Visit(formula.Root), formula.Trailing);
 
-        protected override Node Reference(RefNode node) => node;
+        // What is of another workbook stands there with that one's path, as everywhere a formula is shown.
+        protected override Node Reference(RefNode node) => node.Sheet?.Book != null ? Linked(node) : node;
+
+        protected override Node Named(NameNode node) => node.Sheet?.Book != null ? Linked(node) : node;
+
+        protected override Node Table(TableRefNode table) => table.Table?.Contains('!') == true ? Linked(table) : table;
+
+        Node Linked(Node node) => book.WithPaths(new ParsedFormula(node, "")).Root;
 
         protected override Node? Instead(Node node) =>
             ReferenceEquals(node, marked.Part) ? new ShownNode(marked.Signed ? "@" + mark : mark.ToString()) { Space = node.Space }
@@ -340,14 +348,28 @@ public sealed class FormulaEvaluation
                 {
                     if (text.Length > 0)
                         text.Append(culture.ListSeparator);
+                    if (area.Sheet.Workbook != Sheet.Workbook)
+                    {
+                        text.Append(Linked(area.Sheet, area.Range));
+                        continue;
+                    }
                     if (area.Sheet != Sheet)
-                        text.Append(culture.SheetName(area.Sheet.Name)).Append('!');
+                        text.Append(culture.SheetName(area.Sheet.Name, byNumbers)).Append('!');
                     text.Append(area.Range.Address(style: byNumbers ? ReferenceStyle.R1C1 : ReferenceStyle.A1, culture: culture));
                 }
                 return text.ToString();
             default:
                 return "0";
         }
+    }
+
+    /// <summary>Cells of another workbook, whose path stands before the sheet's name.</summary>
+    string Linked(Worksheet sheet, RangeRef range)
+    {
+        var book = Sheet.Workbook;
+        var number = 1 + book.Links.Books.FindIndex(b => Enumerable.Range(0, b.Sheets.Count).Any(i => b.Held(i) == sheet));
+        var cells = FormulaParser.Parse(LinkRewriter.Prefix(FormulaWriter.Number(number, Culture.EnUS), sheet.Name, null).Text + "!" + range.Address(), 0, 0);
+        return FormulaWriter.Show(book.WithPaths(cells), 0, 0, culture, null, byNumbers);
     }
 
     string Shown(ArrayValue array)

@@ -18,7 +18,7 @@ public static class MakeEngine
     public static (List<string> Facts, byte[] File) Make(MakeBlock block)
     {
         var refused = new List<string>();
-        using var book = Workbook.Create([.. block.Sheets]);
+        using var book = block.Book();
         book.Culture = Culture.DeDE;
         var sheet = book.Sheets[0];
         foreach (var line in block.Lines)
@@ -37,6 +37,8 @@ public static class MakeEngine
                     Console.WriteLine($"    {block.Name}: {line.Source}: {e.Message}");
             }
         }
+        foreach (var words in Extensions.Words)
+            words.Finish(book);
         var file = book.ToArray();
         return ([.. refused, .. MakeFacts.Read(file, block.FitsRows)], file);
     }
@@ -402,7 +404,7 @@ public static class MakeEngine
                 book.Unprotect(line.Get("password"));
                 break;
             default:
-                if (DrawingsEngine.Apply(sheet, line) || Extensions.Words.Any(w => w.Engine(book, sheet, line)))
+                if (DrawingsEngine.Apply(sheet, line) || Extensions.WordsOf(line).Any(w => w.Engine(book, sheet, line)))
                     break;
                 throw new InvalidDataException($"Line {line.Number}: '{line.Op}' is no operation.");
         }

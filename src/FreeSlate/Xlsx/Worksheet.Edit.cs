@@ -151,5 +151,6 @@ public sealed partial class Worksheet
         merged = null;
         conditions = null;
         ignoring = null;
+        lotus = null;
     }
 }

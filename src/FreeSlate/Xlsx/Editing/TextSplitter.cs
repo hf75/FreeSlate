@@ -13,6 +13,7 @@ static class TextSplitter
     {
         if (!sheet.HasCells)
             throw new InvalidOperationException($"{sheet.Name} is no sheet of cells.");
+        Refusals.Unshared(sheet.Workbook);
         if (range.Columns != 1)
             throw new InvalidOperationException(OneColumn);
         sheet.Load();

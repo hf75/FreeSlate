@@ -37,7 +37,7 @@ readonly struct Formatting
     public FormatChange AsChange() => change ?? new FormatChange
     {
         NumberFormat = NumberFormat, FontName = FontName, FontScheme = Scheme is FontScheme.None ? null : Scheme, FontSize = FontSize, Bold = Bold, Italic = Italic, Strike = Strike, Underline = Underline,
-        VerticalAlign = VerticalAlign, Outline = Outline, Shadow = Shadow, FontColor = FontColor, Fill = Fill, Border = Border, Horizontal = Horizontal, Vertical = Vertical, WrapText = WrapText,
+        VerticalAlign = VerticalAlign, FontOutline = Outline, FontShadow = Shadow, FontColor = FontColor, Fill = Fill, Border = Border, Horizontal = Horizontal, Vertical = Vertical, WrapText = WrapText,
         ShrinkToFit = ShrinkToFit, Indent = Indent, TextRotation = Rotation, ReadingOrder = ReadingOrder, JustifyLastLine = JustifyLastLine, Locked = Locked, FormulaHidden = FormulaHidden,
     };
 
@@ -46,8 +46,8 @@ readonly struct Formatting
     public bool? Bold => font?.Bold ?? change?.Bold;
     public bool? Italic => font?.Italic ?? change?.Italic;
     public bool? Strike => font?.Strike ?? change?.Strike;
-    public bool? Outline => font?.Outline ?? change?.Outline;
-    public bool? Shadow => font?.Shadow ?? change?.Shadow;
+    public bool? Outline => font?.Outline ?? change?.FontOutline;
+    public bool? Shadow => font?.Shadow ?? change?.FontShadow;
     public UnderlineStyle? Underline => font?.Underline ?? change?.Underline;
     public FontVerticalAlign? VerticalAlign => font?.VerticalAlign ?? change?.VerticalAlign;
     public FontScheme? Scheme => font?.Scheme ?? change?.FontScheme;

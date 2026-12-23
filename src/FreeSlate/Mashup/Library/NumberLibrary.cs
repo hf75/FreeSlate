@@ -194,7 +194,7 @@ static class NumberLibrary
 
     static MValue Both(Call call, Func<double, double, double> function) => call[0] is MNumber a && call[1] is MNumber b ? MNumber.Of(function(a.Double, b.Double)) : MNull.Value;
 
-    static long Whole(MValue value) => ((MNumber)value).TryWhole(out var whole) ? whole : throw MException.Expression("The number is no whole one of 64 bits.", value);
+    static long Whole(MValue value) => (value as MNumber ?? throw MException.NotOfType(value, MType.Number)).TryWhole(out var whole) ? whole : throw MException.Expression("The number is no whole one of 64 bits.", value);
 
     /// <summary>A number that counts something: a whole one from 0 on.</summary>
     static double Count(MValue value) =>
@@ -324,8 +324,8 @@ static class NumberLibrary
         MDate date => Days(date.Start, value),
         MDateTime moment => Days(moment.Moment, value),
         MDateTimeZone moment => Days(DateLibrary.Local(engine, moment).DateTime, value),
-        MTime time => MNumber.Of(time.SinceMidnight.TotalDays),
-        MDuration duration => MNumber.Of(duration.Length.TotalDays),
+        MTime time => MNumber.Of(DateLibrary.Total(time.SinceMidnight, TimeSpan.TicksPerDay)),
+        MDuration duration => MNumber.Of(DateLibrary.Total(duration.Length, TimeSpan.TicksPerDay)),
         _ => throw MException.Format("The value cannot be made a number.", value),
     };
 

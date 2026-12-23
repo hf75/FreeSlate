@@ -110,12 +110,30 @@ sealed class SheetOutline
 }
 
 /// <summary>
+/// The way a sheet's columns run in a window or on a page of a width. A sheet from right to left is laid out as one from
+/// left to right and turned round only where something is drawn, looked for or told: Excel's window of such a sheet is
+/// the mirror image of the other's to the pixel, its lines, frames, marks and buttons, the borders "left" and "right" and
+/// the dashes along them; texts, pictures, gradients and patterns stand in the turned places as they are.
+/// </summary>
+readonly record struct SheetFlow(bool FromRight, double Width)
+{
+    /// <summary>Where something so wide begins from the left that is laid out at a place.</summary>
+    public double X(double x, double width = 0) => FromRight ? Width - x - width : x;
+
+    /// <summary>What the column at the right of another has more: one, or one less.</summary>
+    public int Step => FromRight ? -1 : 1;
+}
+
+/// <summary>
 /// How a sheet's window is divided (all in its pixels): beside and above the headings the outlines of the rows and the
 /// columns, then the headings, then the cells in one pane or, where rows or columns are frozen or the window is split,
-/// in two or four.
+/// in two or four. All of it is laid out as if the columns ran from left to right (see <see cref="Flow"/>).
 /// </summary>
 sealed class WindowLayout
 {
+    /// <summary>The way the columns run: what turns the places of a sheet from right to left round.</summary>
+    public SheetFlow Flow => new(View.RightToLeft, Width);
+
     /// <summary>The bar between the panes of a split window: a light pixel and three of a darker gray.</summary>
     public const int Bar = 4;
 
@@ -124,7 +142,7 @@ sealed class WindowLayout
     public required int Width { get; init; }
     public required int Height { get; init; }
 
-    /// <summary>The room of the outlines: that of the rows left of the headings, that of the columns above them.</summary>
+    /// <summary>The room of the outlines: that of the rows before the headings, that of the columns above them.</summary>
     public required int Left { get; init; }
     public required int Top { get; init; }
 

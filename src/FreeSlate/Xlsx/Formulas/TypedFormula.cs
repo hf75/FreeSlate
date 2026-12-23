@@ -21,9 +21,9 @@ static class TypedFormula
     /// </summary>
     /// <param name="byNumbers">Whether the formula names its cells by numbers (R1C1, in the culture's letters).</param>
     /// <exception cref="FormulaException">The text is no formula.</exception>
-    public static ParsedFormula Read(string text, int row, int column, Culture culture, bool close = true, bool byNumbers = false)
+    public static ParsedFormula Read(string text, int row, int column, Culture culture, bool close = true, bool byNumbers = false, bool lotus = false)
     {
-        var syntax = Syntax.Typed(culture, byNumbers);
+        var syntax = Syntax.Typed(culture, byNumbers, lotus);
         for (var added = 0; ; added++)
         {
             try
@@ -258,8 +258,13 @@ static class TypedFormula
                     return new TableRefNode(alone.Name, "[]") { Space = name.Space };
                 case TableRefNode reference:
                     return Reference(reference);
-                case NameNode { Sheet: null, Quoted: false } name when !defined(name.Name, null) && Functions.Find(culture.EnglishFunction(name.Name)) is { } function && !function.Is(FunctionFlags.Foreign):
-                    return new NameNode(null, Eta + function.Name) { Space = name.Space };
+                case NameNode { Sheet: null, Quoted: false } name when !defined(name.Name, null) && FormulaParser.Called(name.Name, culture) is var called:
+                    // A function by its name in the language; by its English one it is a name nobody has defined where the
+                    // language has another (measured: =SUM in German is #NAME? and stays =SUM in English, =SUMME is the
+                    // function). Excel writes such a name as it is, and reads it with the prefix as the same.
+                    return called.StartsWith("_xludf.", StringComparison.Ordinal) ? new NameNode(null, called) { Space = name.Space }
+                        : Functions.Find(called) is { } real && !real.Is(FunctionFlags.Foreign) ? new NameNode(null, Eta + real.Name) { Space = name.Space }
+                        : node;
                 default:
                     return node;
             }
@@ -289,16 +294,12 @@ static class TypedFormula
 
         /// <summary>
         /// A prefix of sheets as Excel writes it anew: with the capitals the sheets have, in quotes where the names need
-        /// them ('tabelle1'!A1 is Tabelle1!A1); null where it is written so. A sheet the workbook has not gets its
-        /// quotes too (measured: =R!R1C1 is ='R'!$A$1).
+        /// them ('tabelle1'!A1 is Tabelle1!A1); null where it is written so, or names a sheet the workbook has not.
         /// </summary>
         SheetPrefix? Named(SheetPrefix prefix)
         {
-            if (prefix.First == null)
+            if (prefix.First == null || sheet(prefix.First) is not { } first)
                 return null;
-            if (sheet(prefix.First) is not { } first)
-                return checks && prefix.Last == null && prefix.Text == prefix.First && Culture.EnUS.SheetName(prefix.First) is var quoted && quoted != prefix.Text
-                    ? new SheetPrefix(quoted, null, prefix.First, null) : null;
             var last = prefix.Last == null ? null : sheet(prefix.Last);
             if (prefix.Last != null && last == null)
                 return null;
@@ -358,7 +359,7 @@ static class TypedFormula
                 rewritten = new Node[arguments.Length];
                 for (var i = 0; i < arguments.Length; i++)
                 {
-                    if (i % 2 == 0 && i < arguments.Length - 1 && arguments[i] is NameNode { Sheet: null } name)
+                    if (i % 2 == 0 && i < arguments.Length - 1 && arguments[i] is NameNode { Sheet: null, Quoted: false } name)
                     {
                         rewritten[i] = Named(name);
                         given.Add(Bare(name.Name));
@@ -373,7 +374,7 @@ static class TypedFormula
                 rewritten = new Node[arguments.Length];
                 for (var i = 0; i < arguments.Length - 1; i++)
                 {
-                    if (arguments[i] is NameNode { Sheet: null } name)
+                    if (arguments[i] is NameNode { Sheet: null, Quoted: false } name)
                     {
                         rewritten[i] = Named(name);
                         given.Add(Bare(name.Name));
@@ -421,7 +422,7 @@ static class TypedFormula
 
         static string Bare(string name) => name.StartsWith(Parameter, StringComparison.OrdinalIgnoreCase) ? name[Parameter.Length..] : Unmarked(name);
 
-        /// <summary>A name typed by numbers without the prefix files write before one that reads as a cell in A1 (_xlnm.A1).</summary>
+        /// <summary>A name without the prefix files write before one that reads as a cell in A1 or a logical value (_xlnm.A1, _xlnm.TRUE).</summary>
         static string Unmarked(string name) => FormulaWriter.CellName(name) ?? name;
 
         bool Given(string name)

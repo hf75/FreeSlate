@@ -60,7 +60,7 @@ sealed class CellPattern
     {
         NumberFormat = b.NumberFormat ?? a.NumberFormat, FontName = b.FontScheme != null ? null : b.FontName ?? a.FontName, FontScheme = b.FontName != null ? null : b.FontScheme ?? a.FontScheme,
         FontSize = b.FontSize ?? a.FontSize, Bold = b.Bold ?? a.Bold, Italic = b.Italic ?? a.Italic, Strike = b.Strike ?? a.Strike, Underline = b.Underline ?? a.Underline,
-        VerticalAlign = b.VerticalAlign ?? a.VerticalAlign, Outline = b.Outline ?? a.Outline, Shadow = b.Shadow ?? a.Shadow, FontColor = b.FontColor ?? a.FontColor, Fill = b.Fill ?? a.Fill,
+        VerticalAlign = b.VerticalAlign ?? a.VerticalAlign, FontOutline = b.FontOutline ?? a.FontOutline, FontShadow = b.FontShadow ?? a.FontShadow, FontColor = b.FontColor ?? a.FontColor, Fill = b.Fill ?? a.Fill,
         Border = b.Border ?? a.Border, Horizontal = b.Horizontal ?? a.Horizontal, Vertical = b.Vertical ?? a.Vertical, WrapText = b.WrapText ?? a.WrapText, ShrinkToFit = b.ShrinkToFit ?? a.ShrinkToFit,
         Indent = b.Indent ?? a.Indent, TextRotation = b.TextRotation ?? a.TextRotation, ReadingOrder = b.ReadingOrder ?? a.ReadingOrder, JustifyLastLine = b.JustifyLastLine ?? a.JustifyLastLine,
         Locked = b.Locked ?? a.Locked, FormulaHidden = b.FormulaHidden ?? a.FormulaHidden,

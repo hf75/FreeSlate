@@ -56,7 +56,7 @@ public static class UndoCheck
                         steps.Add((line.Source, book => MakeEngine.Apply(book, book.Sheet(on) ?? throw new InvalidOperationException("no sheet " + on), line)));
                     }
                 }
-                Play($"{Path.GetFileNameWithoutExtension(script)}/{block.Name}", () => Workbook.Create([.. block.Sheets]), steps, false, tally);
+                Play($"{Path.GetFileNameWithoutExtension(script)}/{block.Name}", block.Book, steps, false, tally);
             }
         }
         foreach (var script in PivotScript.All(filters))
@@ -149,7 +149,10 @@ public static class UndoCheck
     /// <summary>What the parts of the workbook say: without the results of formulas and what the window shows.</summary>
     static Dictionary<string, string> State(Workbook book)
     {
-        var parts = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        var parts = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["links"] = string.Join("; ", book.LinkSources.Select(l => $"{l.Path} {l.State} ({string.Join(", ", l.Sheets)})")),
+        };
         using var zip = new ZipArchive(new MemoryStream(book.ToArray()));
         List<string> texts = [];
         if (zip.Entries.FirstOrDefault(e => e.FullName.EndsWith("sharedStrings.xml", StringComparison.OrdinalIgnoreCase)) is { } shared)
@@ -281,6 +284,13 @@ public static class UndoCheck
     static void Calculate(Workbook book, string step, Tally tally)
     {
         book.Recalculate();
+        if (book.NeedsCalculation)
+        {
+            // Data tables that are calculated only when asked for wait after every change.
+            if (book.CalculationMode != CalculationMode.AutomaticExceptTables)
+                tally.Fail($"{step}: calculated, and yet something waits");
+            return;
+        }
         if (RecalcCheck.Differs(book) is { } difference)
             tally.Fail($"{step}: calculated: {difference}");
         tally.Calculated++;

@@ -250,6 +250,8 @@ public sealed partial class Worksheet
                 return FormulaText.At(formula, r, c);
             if (Workbook.Tables.At(this, r, c) is { } own)
                 parts = new OwnTableNames(own.Name).Of(parts);
+            if (formula.Text.Contains('['))
+                parts = Workbook.WithPaths(parts);
             return FormulaWriter.Show(parts, r, c, culture, plain ? Workbook.Calculator.Cuts(parts, this, r, c) : null, style == ReferenceStyle.R1C1);
         }
     }
@@ -413,6 +415,7 @@ public sealed partial class Worksheet
         ref var cell = ref Formatted(row, column);
         Unlink(ref cell, row, column);
         cell.SetValue(value);
+        Round(row, column);
         Refit(row, row);
     }
 
@@ -420,7 +423,9 @@ public sealed partial class Worksheet
     /// Gives a cell a formula, written as the file writes it (English names, commas between arguments), with or without
     /// the equals sign in front; the prefixes files give newer functions (_xlfn.) may be left out. The cell keeps the
     /// value it has until the workbook is calculated. In the style R1C1 the formula names cells by numbers
-    /// ("=R[-1]C*2", Excel's FormulaR1C1); one in A1 that names cells so is read so too, as Excel reads it.
+    /// ("=R[-1]C*2", Excel's FormulaR1C1); one in A1 that names cells so is read so too, as Excel reads it. A text in A1
+    /// that is no formula is kept as it is written, as one of a file is, and calculates to nothing;
+    /// <see cref="SetFormulaLocal(int, int, string, ReferenceStyle?, Culture?)"/> refuses it, in English too, as Excel does.
     /// </summary>
     /// <exception cref="FormatException">The formula names cells by numbers and cannot be read.</exception>
     public void SetFormula(int row, int column, string formula, ReferenceStyle style = ReferenceStyle.A1)
@@ -437,7 +442,7 @@ public sealed partial class Worksheet
         var text = formula.StartsWith('=') ? formula[1..] : formula;
         if (text.Length == 0)
             throw new ArgumentException("The formula is empty.", nameof(formula));
-        text = TypedFormula.Prefixed(Notation.Read(text, row, column, style), row, column);
+        text = Workbook.Numbered(TypedFormula.Prefixed(Notation.Read(text, row, column, style), row, column), row, column);
         if (Workbook.Tables.Count > 0)
             text = Workbook.Tables.Named(text, this, row, column);
         CheckTied(new RangeRef(row, column, row, column));

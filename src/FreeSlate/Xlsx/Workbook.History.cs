@@ -54,7 +54,11 @@ public sealed partial class Workbook
         public Dictionary<Worksheet, XElement>? Entries { get; init; }
         public Worksheet? Active { get; init; }
         public (bool Names, bool Sheets, bool Part, bool Formulas) Flags { get; init; }
+        public required FreeSlate.Xlsx.Sharing.SharedState Shared { get; init; }
         public required MacroState Macros { get; init; }
+
+        /// <summary>What is known of the links to other workbooks beside what their parts say.</summary>
+        public Dictionary<string, ExternalBook.Story>? Links { get; init; }
 
         /// <summary>What the sheets read so far hold beside their rows; a sheet read later is added then.</summary>
         public Dictionary<Worksheet, SheetContent> Contents { get; } = [];
@@ -64,7 +68,8 @@ public sealed partial class Workbook
         /// <summary>Whether the state is another one in nothing but what the window shows and what the calculation did.</summary>
         public bool Holds(State other)
         {
-            if (!Package.Same(other.Package) || !ReferenceEquals(Rest, other.Rest) || !ReferenceEquals(Names, other.Names) || !ReferenceEquals(Sheets, other.Sheets) || !Macros.Same(other.Macros))
+            if (!Package.Same(other.Package) || !ReferenceEquals(Rest, other.Rest) || !ReferenceEquals(Names, other.Names) || !ReferenceEquals(Sheets, other.Sheets)
+                || Shared != other.Shared || !Macros.Same(other.Macros))
                 return false;
             foreach (var (sheet, content) in Contents)
             {
@@ -85,6 +90,9 @@ public sealed partial class Workbook
         public bool HidesNew { get; init; }
         public bool Changed { get; init; }
 
+        /// <summary>The named view the sheet is shown in.</summary>
+        public Xlsx.Sorting.EnteredView? Entered { get; init; }
+
         const string Views = "sheetViews";
 
         public static SheetContent Take(Worksheet sheet, SheetContent? before)
@@ -95,12 +103,12 @@ public sealed partial class Workbook
                 same = before!.Sections[i] == (sections[i].Name, sections[i].Markup);
             var (extras, arrays, tables) = (sheet.Extras.Copy(), sheet.Arrays.Copy(), sheet.DataTables.Copy());
             if (same && ReferenceEquals(extras, before!.Extras) && ReferenceEquals(arrays, before.Arrays) && ReferenceEquals(tables, before.DataTables)
-                && before.HidesNew == sheet.Cells.HidesNew && before.Changed == sheet.Changed)
+                && before.HidesNew == sheet.Cells.HidesNew && before.Changed == sheet.Changed && ReferenceEquals(before.Entered, sheet.EnteredView))
                 return before;
             return new SheetContent
             {
                 Sections = same ? before!.Sections : sections.Select(s => (s.Name, s.Markup)).ToArray(), Extras = extras, Arrays = arrays, DataTables = tables, HidesNew = sheet.Cells.HidesNew,
-                Changed = sheet.Changed,
+                Changed = sheet.Changed, Entered = sheet.EnteredView,
             };
         }
 
@@ -108,7 +116,7 @@ public sealed partial class Workbook
         {
             if (ReferenceEquals(this, other))
                 return true;
-            if (HidesNew != other.HidesNew || !ReferenceEquals(Extras, other.Extras) || !ReferenceEquals(DataTables, other.DataTables))
+            if (HidesNew != other.HidesNew || !ReferenceEquals(Extras, other.Extras) || !ReferenceEquals(DataTables, other.DataTables) || !ReferenceEquals(Entered, other.Entered))
                 return false;
             if (!ReferenceEquals(Arrays, other.Arrays))
             {
@@ -138,6 +146,8 @@ public sealed partial class Workbook
                 changed = true;
             }
             changed |= !ReferenceEquals(sheet.Extras.Copy(), Extras) || !ReferenceEquals(sheet.Arrays.Copy(), Arrays) || !ReferenceEquals(sheet.DataTables.Copy(), DataTables);
+            changed |= !ReferenceEquals(sheet.EnteredView, Entered);
+            sheet.EnteredView = Entered;
             sheet.Extras.Restore(Extras);
             sheet.Arrays.Restore(Arrays);
             sheet.DataTables.Restore(DataTables);
@@ -151,11 +161,13 @@ public sealed partial class Workbook
     internal State Take(State? before)
     {
         Keep();
+        WriteLinks();
         if (kept == null)
         {
             var root = new XElement(markup.Root!);
             var rest = new XElement(root);
-            rest.Elements().Where(e => e.Name.LocalName == "bookViews").Remove();
+            // Names and sheets are compared as such; their markup is only written when the workbook is saved.
+            rest.Elements().Where(e => e.Name.LocalName is "bookViews" or "definedNames" or "sheets").Remove();
             kept = (root, before != null && XNode.DeepEquals(rest, before.Rest) ? before.Rest : rest);
         }
         else if (before != null && !ReferenceEquals(kept.Value.Quiet, before.Rest) && XNode.DeepEquals(kept.Value.Quiet, before.Rest))
@@ -168,11 +180,38 @@ public sealed partial class Workbook
             Names = before != null && names.AsSpan().SequenceEqual(before.Names) ? before.Names : names,
             Sheets = before != null && looks.AsSpan().SequenceEqual(before.Sheets) ? before.Sheets : looks,
             Front = ActiveSheet, Entries = sheetEntries?.ToDictionary(e => e.Key, e => new XElement(e.Value)), Active = activeSheet,
-            Flags = (namesChanged, sheetsChanged, partChanged, FormulasChanged), Macros = TakeMacros(before?.Macros),
+            Flags = (namesChanged, sheetsChanged, partChanged, FormulasChanged), Shared = shared, Macros = TakeMacros(before?.Macros),
+            Links = links == null ? linkStories : links.Tell(),
         };
         foreach (var sheet in sheets.Where(s => s.IsLoaded))
             state.Contents[sheet] = SheetContent.Take(sheet, before?.Contents.GetValueOrDefault(sheet));
         return state;
+    }
+
+    /// <summary>
+    /// Does something that changes the workbook only to see what comes of it, and puts back what the workbook held
+    /// before: nothing of it is left to be undone, and the step under way goes on.
+    /// </summary>
+    internal void Attempt(Action change)
+    {
+        var journal = Keep();
+        var (step, edited) = (journal.Step, journal.Edited);
+        var before = Take(null);
+        var changes = new List<Change>();
+        journal.Step = changes;
+        journal.Next();
+        try
+        {
+            change();
+        }
+        finally
+        {
+            journal.Step = null;
+            journal.Revert(changes);
+            Restore(before);
+            (journal.Step, journal.Edited) = (step, edited);
+            journal.Next();
+        }
     }
 
     /// <summary>
@@ -182,6 +221,7 @@ public sealed partial class Workbook
     internal void Restore(State state, State? window = null)
     {
         var other = false;
+        linkStories = state.Links;
         var parts = Package.Restore(state.Package);
         if (parts.Count > 0)
         {
@@ -194,12 +234,20 @@ public sealed partial class Workbook
                 other = true;
             }
             if (parts.Any(p => p.Contains("table", StringComparison.OrdinalIgnoreCase) || Package.ContentType(p).Contains("table+xml", StringComparison.OrdinalIgnoreCase)))
-                TablesChanged();
+                ForgetTables();
+            if (parts.Any(p => p.Contains("externalLink", StringComparison.OrdinalIgnoreCase)))
+            {
+                links = null;
+                other = true;
+            }
         }
         if (kept is not { } now || !ReferenceEquals(now.Root, state.Root))
         {
             other |= kept?.Quiet is not { } rest || !ReferenceEquals(rest, state.Rest) && !XNode.DeepEquals(rest, state.Rest);
             markup.Root!.ReplaceWith(new XElement(state.Root));
+            links = null;
+            date1904 = Setting("date1904", false);
+            displayed = CalculationSetting("fullPrecision") is "0" or "false";
             kept = (state.Root, state.Rest);
         }
         other |= Names.Restore(state.Names);
@@ -213,18 +261,21 @@ public sealed partial class Workbook
                 sheets.Add(sheet);
             }
             SheetsVersion++;
-            TablesChanged();
+            ForgetTables();
             other = true;
         }
         (sheetEntries, activeSheet) = (state.Entries?.ToDictionary(e => e.Key, e => new XElement(e.Value)), state.Active);
         foreach (var (sheet, content) in state.Contents)
         {
+            var lotus = sheet.LotusEvaluation;
             if (content.Restore(sheet, window?.Contents.GetValueOrDefault(sheet)))
                 other |= content.DataTables.Count > 0;
             sheet.MarkupChanged();
+            other |= sheet.LotusEvaluation != lotus;
             sheet.ValuesChanged();
         }
         (namesChanged, sheetsChanged, partChanged, FormulasChanged) = state.Flags;
+        shared = state.Shared;
         RestoreMacros(state.Macros, parts.Any(p => string.Equals(p, MacrosPart, StringComparison.OrdinalIgnoreCase)));
         if (window != null && ActiveSheet != window.Front && sheets.Contains(window.Front) && window.Front.Visibility == SheetVisibility.Visible)
             ToFront(window.Front);

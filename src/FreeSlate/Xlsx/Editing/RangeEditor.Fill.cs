@@ -88,7 +88,7 @@ static partial class RangeEditor
         // What the cells filled had goes; what the source has of rules reaches over them.
         Overwrite(sheet, placed, !contents ? CellClear.Formats : formats ? CellClear.All : CellClear.Contents, erase: contents && formats, notes: false);
         var kinds = (formats ? SheetMarkup.Kinds.Conditions : 0) | (contents ? SheetMarkup.Kinds.Validations : 0);
-        if (contents && !formats)
+        if (contents && !formats && !book.Refuses)
         {
             var edit = new Overwrite(sheet, placed);
             SheetMarkup.Rewrite(sheet, edit, new ReferenceRewriter(book, edit), SheetMarkup.Kinds.Validations);
@@ -139,7 +139,9 @@ static partial class RangeEditor
         {
             TableEditor.Grow(sheet, source.Union(placed), right: true);
             RangeTables.Settle(book, null, (sheet, placed), []);
+            book.ReadLinked(sheet, placed);
         }
+        sheet.Round(placed);
         Done(book, [sheet]);
     }
 
@@ -266,6 +268,7 @@ static partial class RangeEditor
             return;
         sheet.Refit(range.Row, range.LastRow);
         RangeTables.Settle(book, null, (sheet, range), []);
+        sheet.Round(range);
         Done(book, [sheet]);
 
         static bool Rising(int k, double number, double first) => number >= first;

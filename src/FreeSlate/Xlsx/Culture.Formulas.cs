@@ -85,10 +85,11 @@ public sealed partial class Culture
 
     /// <summary>
     /// A sheet's name as a formula writes it before the exclamation mark: between apostrophes (its own doubled)
-    /// unless it is a plain word that cannot be taken for anything else: a cell, a row or column named by numbers
-    /// (in English or in the culture's letters), a logical value. Measured from what ADDRESS gives.
+    /// unless it is a plain word that cannot be taken for anything else: a cell (not where cells are named by numbers:
+    /// 'A1'!$A$1 is A1!R1C1), a row or column named by numbers (in English or in the culture's letters), a logical
+    /// value of the culture's. Measured from what ADDRESS gives and from formulas (questions/r1c1/sheets).
     /// </summary>
-    internal string SheetName(string name)
+    internal string SheetName(string name, bool byNumbers = false)
     {
         if (name.Length == 0)
             return name;
@@ -102,7 +103,7 @@ public sealed partial class Culture
             if (sheet.Length == 0)
                 return name;
         }
-        return Word(sheet, first: true) && !Reserved(sheet) ? name : Quoted(name);
+        return Word(sheet, first: true) && !Reserved(sheet, byNumbers) ? name : Quoted(name);
 
         static string Quoted(string name) => "'" + name.Replace("'", "''") + "'";
 
@@ -145,30 +146,10 @@ public sealed partial class Culture
         return any && at == word.Length;
     }
 
-    /// <summary>Whether a word reads as something else than a name: a logical value, a cell (A1), or rows and columns by numbers (R1C1, in the culture's letters too).</summary>
-    bool Reserved(ReadOnlySpan<char> word)
-    {
-        if (IsTrue(word) || IsFalse(word))
-            return true;
-        if (CellRef.TryParse(word, out _))
-            return true;
-        return ByNumbers(word, 'R', 'C') || ByNumbers(word, RowLetter, ColumnLetter) || BeginsByNumbers(word);
-
-        // A row and a column with their numbers at the start, in either language's letters, whatever follows: R1S1, Z1S1a.
-        bool BeginsByNumbers(ReadOnlySpan<char> word)
-        {
-            var at = 0;
-            if (at >= word.Length || char.ToUpperInvariant(word[at]) is var r && r != 'R' && r != RowLetter)
-                return false;
-            var digits = ++at;
-            while (at < word.Length && char.IsAsciiDigit(word[at]))
-                at++;
-            if (at == digits || at >= word.Length || char.ToUpperInvariant(word[at]) is var c && c != 'C' && c != ColumnLetter)
-                return false;
-            digits = ++at;
-            while (at < word.Length && char.IsAsciiDigit(word[at]))
-                at++;
-            return at > digits;
-        }
-    }
+    /// <summary>
+    /// Whether a word reads as something else than a name: a logical value, a cell (A1), or rows and columns by numbers
+    /// (R1C1, in the culture's letters too), and whatever begins as one with its number (R1x, Z1S1a in German).
+    /// </summary>
+    bool Reserved(ReadOnlySpan<char> word, bool byNumbers) =>
+        IsTrue(word) || IsFalse(word) || !byNumbers && CellRef.TryParse(word, out _) || ByNumbers(word, 'R', 'C') || ByNumbers(word, RowLetter, ColumnLetter) || IsByNumbers(word);
 }

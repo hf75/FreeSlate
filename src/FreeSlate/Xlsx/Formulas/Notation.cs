@@ -18,6 +18,9 @@ static class Notation
     {
         if (style == ReferenceStyle.R1C1)
             return FromNumbers(text, row, column);
+        // So may the name of a sheet that begins with a digit stand without quotes (Range.Formula = "=2024!A1").
+        if (NamesNumberedSheet(text) && FormulaParser.TryParse(text, row, column) is { } sheets)
+            text = (text.StartsWith('=') ? "=" : "") + FormulaWriter.Write(sheets, row, column);
         // Two points between cells are the colon to Excel (Range.Formula = "=SUM(A1..B2)" is =SUM(A1:B2)).
         if (text.Contains("..", StringComparison.Ordinal) && FormulaParser.TryParse(text, row, column, Syntax.FileByPoints) is { } areas)
             text = (text.StartsWith('=') ? "=" : "") + FormulaWriter.Write(areas, row, column);
@@ -40,6 +43,20 @@ static class Notation
         {
             throw new FormatException(e.Message, e);
         }
+    }
+
+    /// <summary>Whether a word that begins with a digit stands before an exclamation mark.</summary>
+    static bool NamesNumberedSheet(string text)
+    {
+        for (var mark = text.IndexOf('!'); mark > 0; mark = text.IndexOf('!', mark + 1))
+        {
+            var at = mark;
+            while (at > 0 && (char.IsLetterOrDigit(text[at - 1]) || text[at - 1] is '_' or '.' or ':'))
+                at--;
+            if (at < mark && char.IsAsciiDigit(text[at]))
+                return true;
+        }
+        return false;
     }
 
     /// <summary>Whether a formula in A1 holds a word that could be rows and columns by their numbers and is no cell: only then it is worth reading.</summary>

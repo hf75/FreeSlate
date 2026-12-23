@@ -268,7 +268,7 @@ public sealed partial class FormulaDraft
         if (TokenAt(position) is { Kind: FormulaTokenKind.Reference or FormulaTokenKind.Table } token && token.End == position)
             (start, end) = (token.Start, token.End);
         var text = tables && InTable(cells) is { } part ? part
-            : (cells.Sheet == sheet ? "" : culture.SheetName(cells.Sheet.Name) + "!")
+            : (cells.Sheet == sheet ? "" : culture.SheetName(cells.Sheet.Name, byNumbers) + "!")
               + (byNumbers ? cells.Range.Address(false, false, ReferenceStyle.R1C1, new CellRef(row, column), culture) : cells.Range.ToString());
         caret = start + text.Length;
         return With(start, end, text);

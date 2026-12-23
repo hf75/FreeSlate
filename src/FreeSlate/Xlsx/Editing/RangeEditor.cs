@@ -96,6 +96,8 @@ static partial class RangeEditor
         RangeTables.Settle(book, null, (target, placed), []);
         if (renamed.Count > 0)
             CopyTables(book, renamed, target, down, right);
+        book.ReadLinked(target, placed);
+        target.Round(placed);
         Done(book, [target]);
     }
 
@@ -233,6 +235,7 @@ static partial class RangeEditor
         // Tables the block holds whole go with it, unless they land on another table: then they are gone.
         var tables = book.Tables.Where(t => ReferenceEquals(t.Sheet, sheet) && t.Part != null && range.Contains(t.Range)).ToList();
         var edit = new BlockMove(sheet, range, target, destination);
+        book.Sharing(edit);
         var landing = book.Tables.Any(t => ReferenceEquals(t.Sheet, target) && !tables.Contains(t) && t.Range.Intersects(edit.Destination));
         var gone = landing ? tables.Select(t => t.Name).ToHashSet(StringComparer.OrdinalIgnoreCase) : [];
 
@@ -292,6 +295,8 @@ static partial class RangeEditor
         ChartEdits.Rewrite(book, rewriter);
         PivotEdits.Rewrite(edit);
         book.Moved(edit);
+        XmlData.XmlBindings.Rewrite(edit);
+        Sorting.NamedViewPart.Rewrite(edit);
         Done(book, edit.Sheets);
     }
 
@@ -484,7 +489,9 @@ static partial class RangeEditor
     /// their contents with the array formulas and data tables they hold; their formats, merged ranges and formats by
     /// condition; their validations, hyperlinks and notes. Formats by condition and validations keep their other cells,
     /// their formulas written for their first cell anew (measured: C1:C5 with A1 is C4:C5 with A4 once A1:C3 is cleared
-    /// of everything).
+    /// of everything). In a shared workbook merged ranges, formats by condition, validations and hyperlinks stay as they
+    /// are, and cells merged are not cleared of their formats alone (measured: A1:F3 cleared of everything keeps all
+    /// four; cleared of its formats only the merged C1:C2 stay yellow).
     /// </summary>
     /// <param name="erase">Whether the cells themselves go, for others to be put there.</param>
     /// <param name="notes">Whether notes go with everything else (a fill leaves them).</param>
@@ -499,7 +506,20 @@ static partial class RangeEditor
             if (what != CellClear.Formats)
                 Contents(sheet, range);
             if (what != CellClear.Contents)
-                ClearFormats(sheet, range);
+            {
+                List<RangeRef> areas = [range];
+                foreach (var merge in what == CellClear.Formats && sheet.Workbook.Refuses ? Merges(sheet) : [])
+                    areas = [.. areas.SelectMany(a => Outside(a, merge))];
+                areas.ForEach(a => ClearFormats(sheet, a));
+            }
+        }
+        if (sheet.Workbook.Refuses)
+        {
+            if (all && notes)
+                CommentEdits.Rewrite(new Overwrite(sheet, range));
+            if (all)
+                RangeSparklines.Remove(sheet, range);
+            return;
         }
         if (what != CellClear.Contents)
             RemoveMerges(sheet, range);
@@ -603,6 +623,7 @@ static partial class RangeEditor
         foreach (var (r, c, _) in Inherited(sheet, range))
             cells.Ensure(r, c).Style = 0;
         Relined(sheet, range.Row, range.LastRow);
+        sheet.Round(range);
     }
 
     /// <summary>The cells of a range the sheet does not have whose row or column gives them a format, with it; of a whole column the rows of a format alone.</summary>
@@ -831,9 +852,10 @@ static partial class RangeEditor
         }
     }
 
+    /// <summary>Merges ranges as others are; not in a shared workbook, where a copy of merged cells is not merged (measured).</summary>
     internal static void AddMerges(Worksheet sheet, List<RangeRef> merges)
     {
-        if (merges.Count == 0)
+        if (merges.Count == 0 || sheet.Workbook.Refuses)
             return;
         var (section, element) = Section(sheet, "mergeCells");
         foreach (var merge in merges)
@@ -864,10 +886,13 @@ static partial class RangeEditor
         return links;
     }
 
-    /// <summary>Hyperlinks go to their new cells and lead where they led (measured: the link of C3 to Data!A10 is one of O32 to Data!A10).</summary>
+    /// <summary>
+    /// Hyperlinks go to their new cells and lead where they led (measured: the link of C3 to Data!A10 is one of O32 to
+    /// Data!A10); in a shared workbook a copy has none (measured).
+    /// </summary>
     static void AddLinks(Worksheet sheet, Worksheet target, List<Link> links, int down, int right)
     {
-        if (links.Count == 0)
+        if (links.Count == 0 || target.Workbook.Refuses)
             return;
         var (section, element) = Section(target, "hyperlinks");
         var package = target.Workbook.Package;
@@ -1057,11 +1082,12 @@ static partial class RangeEditor
     /// <summary>
     /// Puts the formats by condition and validations copied in place: each format by condition as a format of its own
     /// (measured: A1:A10 copied from A1:C5 to M30 gives a second format of M30:M34), a validation with one of the sheet
-    /// that reads alike where there is one (B1:B10 gives B1:B10 N30:N34), else as one of its own.
+    /// that reads alike where there is one (B1:B10 gives B1:B10 N30:N34), else as one of its own. In a shared workbook
+    /// copies have neither (measured).
     /// </summary>
     static void AddPieces(Worksheet sheet, List<Piece> pieces, bool given = false)
     {
-        if (pieces.Count == 0)
+        if (pieces.Count == 0 || sheet.Workbook.Refuses)
             return;
         var priority = sheet.Sections.Where(s => s.Name == "conditionalFormatting" && s.Markup != null)
             .Select(s => SheetMarkup.Parse(s.Markup!)).OfType<XElement>()
@@ -1168,11 +1194,8 @@ static partial class RangeEditor
         var made = new List<(Table, string, string, int)>();
         if (tables.Count == 0)
             return made;
-        var package = book.Package;
         var names = book.Tables.Select(t => t.Name).ToHashSet(StringComparer.OrdinalIgnoreCase);
-        var id = book.Tables.Select(t => t.Part).Where(p => p != null && package.Exists(p))
-            .Select(p => int.TryParse((string?)package.ReadXml(p!).Root!.Attribute("id"), NumberStyles.Integer, CultureInfo.InvariantCulture, out var n) ? n : 0)
-            .DefaultIfEmpty(0).Max();
+        var id = TableMaker.NextId(book) - 1;
         foreach (var table in tables)
         {
             var number = ++id + 1;
@@ -1200,6 +1223,7 @@ static partial class RangeEditor
             root.SetAttributeValue("id", id);
             root.SetAttributeValue("name", name);
             root.SetAttributeValue("displayName", name);
+            XmlData.XmlBindings.Unbind(root);
             root.Attributes().Where(a => a.Name.LocalName == "uid").Remove();
             var range = Offset(table.Range, down, right);
             root.SetAttributeValue("ref", range.ToMarkup());

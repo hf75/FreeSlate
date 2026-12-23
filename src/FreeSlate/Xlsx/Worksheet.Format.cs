@@ -155,7 +155,7 @@ public sealed partial class Worksheet
         return Workbook.Styles.NamedStyles.FirstOrDefault(s => s.FormatIndex == index)?.Name ?? "Normal";
     }
 
-    static List<RangeRef> Ranges(string ranges)
+    internal static List<RangeRef> Ranges(string ranges)
     {
         ArgumentNullException.ThrowIfNull(ranges);
         var list = new List<RangeRef>();
@@ -265,6 +265,7 @@ public sealed partial class Worksheet
             Cells.Ensure(r, c).Style = style;
         Refit(range.Row, range.LastRow, made.Any(m => Fitting.Wide(Workbook.Styles.CellFormat(m.Key)) || Fitting.Wide(Workbook.Styles.CellFormat(m.Value))));
         Bare(range);
+        Round(range);
         Touch();
     }
 
