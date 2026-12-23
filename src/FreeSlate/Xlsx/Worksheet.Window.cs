@@ -124,7 +124,7 @@ public sealed partial class Worksheet
     }
 
     /// <param name="selecting">Whether only what is selected changes: what the sheet is drawn from stays as it is.</param>
-    void ChangeView(Action<XElement> change, bool selecting = false)
+    internal void ChangeView(Action<XElement> change, bool selecting = false)
     {
         SheetSections.Change(this, "sheetViews", views =>
         {
@@ -235,7 +235,7 @@ public sealed partial class Worksheet
     // ---------------------------------------------------------------- selection
 
     /// <summary>The selection of the active pane; null where the sheet says nothing of one (A1 is selected).</summary>
-    static XElement? Selected(XElement? view)
+    internal static XElement? Selected(XElement? view)
     {
         var active = (string?)view?.Elements().FirstOrDefault(e => e.Name.LocalName == "pane")?.Attribute("activePane") ?? "topLeft";
         return view?.Elements().LastOrDefault(e => e.Name.LocalName == "selection" && ((string?)e.Attribute("pane") ?? "topLeft") == active);

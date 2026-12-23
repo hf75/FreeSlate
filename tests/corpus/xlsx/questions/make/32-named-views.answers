@@ -1,0 +1,1886 @@
+# Excel 16.0.20625
+== kept	0C0B178B3797
+sheet 1 Range
+sheet 2 Table
+name <definedName hidden=1 localSheetId=0 name=_xlnm._FilterDatabase>Range!$A$1:$C$8</definedName>
+Range: cell A1 filled
+Range: cell B1 filled
+Range: cell C1 filled
+Range: cell E1 filled
+Range: cell A2 filled
+Range: cell B2 filled
+Range: cell C2 filled
+Range: cell A3 filled
+Range: cell B3 filled
+Range: cell C3 filled
+Range: cell A4 filled
+Range: cell B4 filled
+Range: cell C4 filled
+Range: cell A5 filled
+Range: cell B5 filled
+Range: cell C5 filled
+Range: cell A6 filled
+Range: cell B6 filled
+Range: cell C6 filled
+Range: cell A7 filled
+Range: cell B7 filled
+Range: cell C7 filled
+Range: cell A8 filled
+Range: cell B8 filled
+Range: cell C8 filled
+Range: <autoFilter ref=A1:C8/>
+Table: cell A1 filled
+Table: cell B1 filled
+Table: cell C1 filled
+Table: cell E1 filled
+Table: cell A2 filled
+Table: cell B2 filled
+Table: cell C2 filled
+Table: cell A3 filled
+Table: cell B3 filled
+Table: cell C3 filled
+Table: cell A4 filled
+Table: cell B4 filled
+Table: cell C4 filled
+Table: cell A5 filled
+Table: cell B5 filled
+Table: cell C5 filled
+Table: cell A6 filled
+Table: cell B6 filled
+Table: cell C6 filled
+Table: cell A7 filled
+Table: cell B7 filled
+Table: cell C7 filled
+Table: cell A8 filled
+Table: cell B8 filled
+Table: cell C8 filled
+Range: sheet view "Beta"
+Range: sheet view "Beta" filters A1:C8 of table 0
+Range: sheet view "Beta" A1:C8: <columnFilter colId=1><filter colId=1><filters><filter val=b/><filter val=c/></filters></filter></columnFilter>
+Range: sheet view "Beta" A1:C8: <columnFilter colId=2><filter colId=2><filters><filter val=3/><filter val=7/></filters></filter></columnFilter>
+Range: sheet view "Only a"
+Range: sheet view "Only a" filters A1:C8 of table 0
+Range: sheet view "Only a" A1:C8: <columnFilter colId=1><filter colId=1><filters><filter val=a/></filters></filter></columnFilter>
+Range: sheet view "Only a" A1:C8: <sortRules/>
+Range: sheet view "Only a" A1:C8: <sortRule colId=2><sortCondition descending=1 ref=C1:C8/></sortRule>
+Table: sheet view "Of table"
+Table: sheet view "Of table" filters A1:C8 of table 1
+Table: sheet view "Of table" A1:C8: <columnFilter colId=1><filter colId=1><filters><filter val=b/></filters></filter></columnFilter>
+Table: sheet view "Of table" A1:C8: <sortRules/>
+Table: sheet view "Of table" A1:C8: <sortRule colId=0><sortCondition ref=A1:A8/></sortRule>
+== rows in	371D5CD22A3F
+sheet 1 Range
+sheet 2 Table
+name <definedName hidden=1 localSheetId=0 name=_xlnm._FilterDatabase>Range!$A$1:$C$9</definedName>
+Range: cell A1 filled
+Range: cell B1 filled
+Range: cell C1 filled
+Range: cell A2 filled
+Range: cell B2 filled
+Range: cell C2 filled
+Range: cell A4 filled
+Range: cell B4 filled
+Range: cell C4 filled
+Range: cell A5 filled
+Range: cell B5 filled
+Range: cell C5 filled
+Range: cell A6 filled
+Range: cell B6 filled
+Range: cell C6 filled
+Range: cell A7 filled
+Range: cell B7 filled
+Range: cell C7 filled
+Range: cell A8 filled
+Range: cell B8 filled
+Range: cell C8 filled
+Range: cell A9 filled
+Range: cell B9 filled
+Range: cell C9 filled
+Range: <autoFilter ref=A1:C9/>
+Table: cell A1 filled
+Table: cell B1 filled
+Table: cell C1 filled
+Table: cell A2 filled
+Table: cell B2 filled
+Table: cell C2 filled
+Table: cell A4 filled
+Table: cell B4 filled
+Table: cell C4 filled
+Table: cell A5 filled
+Table: cell B5 filled
+Table: cell C5 filled
+Table: cell A6 filled
+Table: cell B6 filled
+Table: cell C6 filled
+Table: cell A7 filled
+Table: cell B7 filled
+Table: cell C7 filled
+Table: cell A8 filled
+Table: cell B8 filled
+Table: cell C8 filled
+Table: cell A9 filled
+Table: cell B9 filled
+Table: cell C9 filled
+Range: sheet view "Beta"
+Range: sheet view "Beta" filters A1:C9 of table 0
+Range: sheet view "Beta" A1:C9: <columnFilter colId=1><filter colId=1><filters><filter val=b/><filter val=c/></filters></filter></columnFilter>
+Range: sheet view "Beta" A1:C9: <columnFilter colId=2><filter colId=2><filters><filter val=3/><filter val=7/></filters></filter></columnFilter>
+Range: sheet view "Only a"
+Range: sheet view "Only a" filters A1:C9 of table 0
+Range: sheet view "Only a" A1:C9: <columnFilter colId=1><filter colId=1><filters><filter val=a/></filters></filter></columnFilter>
+Range: sheet view "Only a" A1:C9: <sortRules/>
+Range: sheet view "Only a" A1:C9: <sortRule colId=2><sortCondition descending=1 ref=C1:C9/></sortRule>
+Table: sheet view "Of table"
+Table: sheet view "Of table" filters A1:C9 of table 1
+Table: sheet view "Of table" A1:C9: <columnFilter colId=1><filter colId=1><filters><filter val=b/></filters></filter></columnFilter>
+Table: sheet view "Of table" A1:C9: <sortRules/>
+Table: sheet view "Of table" A1:C9: <sortRule colId=0><sortCondition ref=A1:A9/></sortRule>
+== rows above	7A298AE7AF68
+sheet 1 Range
+sheet 2 Table
+name <definedName hidden=1 localSheetId=0 name=_xlnm._FilterDatabase>Range!$A$3:$C$10</definedName>
+Range: cell A3 filled
+Range: cell B3 filled
+Range: cell C3 filled
+Range: cell A4 filled
+Range: cell B4 filled
+Range: cell C4 filled
+Range: cell A5 filled
+Range: cell B5 filled
+Range: cell C5 filled
+Range: cell A6 filled
+Range: cell B6 filled
+Range: cell C6 filled
+Range: cell A7 filled
+Range: cell B7 filled
+Range: cell C7 filled
+Range: cell A8 filled
+Range: cell B8 filled
+Range: cell C8 filled
+Range: cell A9 filled
+Range: cell B9 filled
+Range: cell C9 filled
+Range: cell A10 filled
+Range: cell B10 filled
+Range: cell C10 filled
+Range: <autoFilter ref=A3:C10/>
+Table: cell A3 filled
+Table: cell B3 filled
+Table: cell C3 filled
+Table: cell A4 filled
+Table: cell B4 filled
+Table: cell C4 filled
+Table: cell A5 filled
+Table: cell B5 filled
+Table: cell C5 filled
+Table: cell A6 filled
+Table: cell B6 filled
+Table: cell C6 filled
+Table: cell A7 filled
+Table: cell B7 filled
+Table: cell C7 filled
+Table: cell A8 filled
+Table: cell B8 filled
+Table: cell C8 filled
+Table: cell A9 filled
+Table: cell B9 filled
+Table: cell C9 filled
+Table: cell A10 filled
+Table: cell B10 filled
+Table: cell C10 filled
+Range: sheet view "Beta"
+Range: sheet view "Beta" filters A3:C10 of table 0
+Range: sheet view "Beta" A3:C10: <columnFilter colId=1><filter colId=1><filters><filter val=b/><filter val=c/></filters></filter></columnFilter>
+Range: sheet view "Beta" A3:C10: <columnFilter colId=2><filter colId=2><filters><filter val=3/><filter val=7/></filters></filter></columnFilter>
+Range: sheet view "Only a"
+Range: sheet view "Only a" filters A3:C10 of table 0
+Range: sheet view "Only a" A3:C10: <columnFilter colId=1><filter colId=1><filters><filter val=a/></filters></filter></columnFilter>
+Range: sheet view "Only a" A3:C10: <sortRules/>
+Range: sheet view "Only a" A3:C10: <sortRule colId=2><sortCondition descending=1 ref=C3:C10/></sortRule>
+Table: sheet view "Of table"
+Table: sheet view "Of table" filters A3:C10 of table 1
+Table: sheet view "Of table" A3:C10: <columnFilter colId=1><filter colId=1><filters><filter val=b/></filters></filter></columnFilter>
+Table: sheet view "Of table" A3:C10: <sortRules/>
+Table: sheet view "Of table" A3:C10: <sortRule colId=0><sortCondition ref=A3:A10/></sortRule>
+== rows out	6BB2DE1D5C99
+sheet 1 Range
+sheet 2 Table
+name <definedName hidden=1 localSheetId=0 name=_xlnm._FilterDatabase>Range!$A$1:$C$6</definedName>
+Range: cell A1 filled
+Range: cell B1 filled
+Range: cell C1 filled
+Range: cell A2 filled
+Range: cell B2 filled
+Range: cell C2 filled
+Range: cell A3 filled
+Range: cell B3 filled
+Range: cell C3 filled
+Range: cell A4 filled
+Range: cell B4 filled
+Range: cell C4 filled
+Range: cell A5 filled
+Range: cell B5 filled
+Range: cell C5 filled
+Range: cell A6 filled
+Range: cell B6 filled
+Range: cell C6 filled
+Range: <autoFilter ref=A1:C6/>
+Table: cell A1 filled
+Table: cell B1 filled
+Table: cell C1 filled
+Table: cell A2 filled
+Table: cell B2 filled
+Table: cell C2 filled
+Table: cell A3 filled
+Table: cell B3 filled
+Table: cell C3 filled
+Table: cell A4 filled
+Table: cell B4 filled
+Table: cell C4 filled
+Table: cell A5 filled
+Table: cell B5 filled
+Table: cell C5 filled
+Table: cell A6 filled
+Table: cell B6 filled
+Table: cell C6 filled
+Range: sheet view "Beta"
+Range: sheet view "Beta" filters A1:C6 of table 0
+Range: sheet view "Beta" A1:C6: <columnFilter colId=1><filter colId=1><filters><filter val=b/><filter val=c/></filters></filter></columnFilter>
+Range: sheet view "Beta" A1:C6: <columnFilter colId=2><filter colId=2><filters><filter val=3/><filter val=7/></filters></filter></columnFilter>
+Range: sheet view "Only a"
+Range: sheet view "Only a" filters A1:C6 of table 0
+Range: sheet view "Only a" A1:C6: <columnFilter colId=1><filter colId=1><filters><filter val=a/></filters></filter></columnFilter>
+Range: sheet view "Only a" A1:C6: <sortRules/>
+Range: sheet view "Only a" A1:C6: <sortRule colId=2><sortCondition descending=1 ref=C1:C6/></sortRule>
+Table: sheet view "Of table"
+Table: sheet view "Of table" filters A1:C6 of table 1
+Table: sheet view "Of table" A1:C6: <columnFilter colId=1><filter colId=1><filters><filter val=b/></filters></filter></columnFilter>
+Table: sheet view "Of table" A1:C6: <sortRules/>
+Table: sheet view "Of table" A1:C6: <sortRule colId=0><sortCondition ref=A1:A6/></sortRule>
+== header out	A934AE537A9F
+refused delete-lines 1:1
+sheet 1 Range
+sheet 2 Table
+Range: cell A1 filled
+Range: cell B1 filled
+Range: cell C1 filled
+Range: cell A2 filled
+Range: cell B2 filled
+Range: cell C2 filled
+Range: cell A3 filled
+Range: cell B3 filled
+Range: cell C3 filled
+Range: cell A4 filled
+Range: cell B4 filled
+Range: cell C4 filled
+Range: cell A5 filled
+Range: cell B5 filled
+Range: cell C5 filled
+Range: cell A6 filled
+Range: cell B6 filled
+Range: cell C6 filled
+Range: cell A7 filled
+Range: cell B7 filled
+Range: cell C7 filled
+Table: cell A1 filled
+Table: cell B1 filled
+Table: cell C1 filled
+Table: cell A2 filled
+Table: cell B2 filled
+Table: cell C2 filled
+Table: cell A3 filled
+Table: cell B3 filled
+Table: cell C3 filled
+Table: cell A4 filled
+Table: cell B4 filled
+Table: cell C4 filled
+Table: cell A5 filled
+Table: cell B5 filled
+Table: cell C5 filled
+Table: cell A6 filled
+Table: cell B6 filled
+Table: cell C6 filled
+Table: cell A7 filled
+Table: cell B7 filled
+Table: cell C7 filled
+Table: cell A8 filled
+Table: cell B8 filled
+Table: cell C8 filled
+Range: sheet view "Beta"
+Range: sheet view "Only a"
+Table: sheet view "Of table"
+Table: sheet view "Of table" filters A1:C8 of table 1
+Table: sheet view "Of table" A1:C8: <columnFilter colId=1><filter colId=1><filters><filter val=b/></filters></filter></columnFilter>
+Table: sheet view "Of table" A1:C8: <sortRules/>
+Table: sheet view "Of table" A1:C8: <sortRule colId=0><sortCondition ref=A1:A8/></sortRule>
+== all rows out	C61664BABD32
+sheet 1 Range
+sheet 2 Table
+Range: sheet view "Beta"
+Range: sheet view "Only a"
+Table: sheet view "Of table"
+== column in	275A56871371
+sheet 1 Range
+sheet 2 Table
+name <definedName hidden=1 localSheetId=0 name=_xlnm._FilterDatabase>Range!$A$1:$D$8</definedName>
+Range: cell A1 filled
+Range: cell C1 filled
+Range: cell D1 filled
+Range: cell A2 filled
+Range: cell C2 filled
+Range: cell D2 filled
+Range: cell A3 filled
+Range: cell C3 filled
+Range: cell D3 filled
+Range: cell A4 filled
+Range: cell C4 filled
+Range: cell D4 filled
+Range: cell A5 filled
+Range: cell C5 filled
+Range: cell D5 filled
+Range: cell A6 filled
+Range: cell C6 filled
+Range: cell D6 filled
+Range: cell A7 filled
+Range: cell C7 filled
+Range: cell D7 filled
+Range: cell A8 filled
+Range: cell C8 filled
+Range: cell D8 filled
+Range: <autoFilter ref=A1:D8/>
+Table: cell A1 filled
+Table: cell B1 filled
+Table: cell C1 filled
+Table: cell D1 filled
+Table: cell A2 filled
+Table: cell C2 filled
+Table: cell D2 filled
+Table: cell A3 filled
+Table: cell C3 filled
+Table: cell D3 filled
+Table: cell A4 filled
+Table: cell C4 filled
+Table: cell D4 filled
+Table: cell A5 filled
+Table: cell C5 filled
+Table: cell D5 filled
+Table: cell A6 filled
+Table: cell C6 filled
+Table: cell D6 filled
+Table: cell A7 filled
+Table: cell C7 filled
+Table: cell D7 filled
+Table: cell A8 filled
+Table: cell C8 filled
+Table: cell D8 filled
+Range: sheet view "Beta"
+Range: sheet view "Beta" filters A1:D8 of table 0
+Range: sheet view "Beta" A1:D8: <columnFilter colId=2><filter colId=2><filters><filter val=b/><filter val=c/></filters></filter></columnFilter>
+Range: sheet view "Beta" A1:D8: <columnFilter colId=3><filter colId=3><filters><filter val=3/><filter val=7/></filters></filter></columnFilter>
+Range: sheet view "Only a"
+Range: sheet view "Only a" filters A1:D8 of table 0
+Range: sheet view "Only a" A1:D8: <columnFilter colId=2><filter colId=2><filters><filter val=a/></filters></filter></columnFilter>
+Range: sheet view "Only a" A1:D8: <sortRules/>
+Range: sheet view "Only a" A1:D8: <sortRule colId=3><sortCondition descending=1 ref=D1:D8/></sortRule>
+Table: sheet view "Of table"
+Table: sheet view "Of table" filters A1:D8 of table 1
+Table: sheet view "Of table" A1:D8: <columnFilter colId=2><filter colId=2><filters><filter val=b/></filters></filter></columnFilter>
+Table: sheet view "Of table" A1:D8: <sortRules/>
+Table: sheet view "Of table" A1:D8: <sortRule colId=0><sortCondition ref=A1:A8/></sortRule>
+== columns before	6A8A9B655656
+sheet 1 Range
+sheet 2 Table
+name <definedName hidden=1 localSheetId=0 name=_xlnm._FilterDatabase>Range!$C$1:$E$8</definedName>
+Range: cell C1 filled
+Range: cell D1 filled
+Range: cell E1 filled
+Range: cell C2 filled
+Range: cell D2 filled
+Range: cell E2 filled
+Range: cell C3 filled
+Range: cell D3 filled
+Range: cell E3 filled
+Range: cell C4 filled
+Range: cell D4 filled
+Range: cell E4 filled
+Range: cell C5 filled
+Range: cell D5 filled
+Range: cell E5 filled
+Range: cell C6 filled
+Range: cell D6 filled
+Range: cell E6 filled
+Range: cell C7 filled
+Range: cell D7 filled
+Range: cell E7 filled
+Range: cell C8 filled
+Range: cell D8 filled
+Range: cell E8 filled
+Range: <autoFilter ref=C1:E8/>
+Table: cell C1 filled
+Table: cell D1 filled
+Table: cell E1 filled
+Table: cell C2 filled
+Table: cell D2 filled
+Table: cell E2 filled
+Table: cell C3 filled
+Table: cell D3 filled
+Table: cell E3 filled
+Table: cell C4 filled
+Table: cell D4 filled
+Table: cell E4 filled
+Table: cell C5 filled
+Table: cell D5 filled
+Table: cell E5 filled
+Table: cell C6 filled
+Table: cell D6 filled
+Table: cell E6 filled
+Table: cell C7 filled
+Table: cell D7 filled
+Table: cell E7 filled
+Table: cell C8 filled
+Table: cell D8 filled
+Table: cell E8 filled
+Range: sheet view "Beta"
+Range: sheet view "Beta" filters C1:E8 of table 0
+Range: sheet view "Beta" C1:E8: <columnFilter colId=1><filter colId=1><filters><filter val=b/><filter val=c/></filters></filter></columnFilter>
+Range: sheet view "Beta" C1:E8: <columnFilter colId=2><filter colId=2><filters><filter val=3/><filter val=7/></filters></filter></columnFilter>
+Range: sheet view "Only a"
+Range: sheet view "Only a" filters C1:E8 of table 0
+Range: sheet view "Only a" C1:E8: <columnFilter colId=1><filter colId=1><filters><filter val=a/></filters></filter></columnFilter>
+Range: sheet view "Only a" C1:E8: <sortRules/>
+Range: sheet view "Only a" C1:E8: <sortRule colId=2><sortCondition descending=1 ref=E1:E8/></sortRule>
+Table: sheet view "Of table"
+Table: sheet view "Of table" filters C1:E8 of table 1
+Table: sheet view "Of table" C1:E8: <columnFilter colId=1><filter colId=1><filters><filter val=b/></filters></filter></columnFilter>
+Table: sheet view "Of table" C1:E8: <sortRules/>
+Table: sheet view "Of table" C1:E8: <sortRule colId=0><sortCondition ref=C1:C8/></sortRule>
+== column out	2FAD7D19E421
+sheet 1 Range
+sheet 2 Table
+name <definedName hidden=1 localSheetId=0 name=_xlnm._FilterDatabase>Range!$A$1:$B$8</definedName>
+Range: cell A1 filled
+Range: cell B1 filled
+Range: cell A2 filled
+Range: cell B2 filled
+Range: cell A3 filled
+Range: cell B3 filled
+Range: cell A4 filled
+Range: cell B4 filled
+Range: cell A5 filled
+Range: cell B5 filled
+Range: cell A6 filled
+Range: cell B6 filled
+Range: cell A7 filled
+Range: cell B7 filled
+Range: cell A8 filled
+Range: cell B8 filled
+Range: <autoFilter ref=A1:B8/>
+Table: cell A1 filled
+Table: cell B1 filled
+Table: cell A2 filled
+Table: cell B2 filled
+Table: cell A3 filled
+Table: cell B3 filled
+Table: cell A4 filled
+Table: cell B4 filled
+Table: cell A5 filled
+Table: cell B5 filled
+Table: cell A6 filled
+Table: cell B6 filled
+Table: cell A7 filled
+Table: cell B7 filled
+Table: cell A8 filled
+Table: cell B8 filled
+Range: sheet view "Beta"
+Range: sheet view "Beta" filters A1:B8 of table 0
+Range: sheet view "Beta" A1:B8: <columnFilter colId=1><filter colId=1><filters><filter val=3/><filter val=7/></filters></filter></columnFilter>
+Range: sheet view "Only a"
+Range: sheet view "Only a" filters A1:B8 of table 0
+Range: sheet view "Only a" A1:B8: <sortRules/>
+Range: sheet view "Only a" A1:B8: <sortRule colId=1><sortCondition descending=1 ref=B1:B8/></sortRule>
+Table: sheet view "Of table"
+Table: sheet view "Of table" filters A1:B8 of table 1
+Table: sheet view "Of table" A1:B8: <sortRules/>
+Table: sheet view "Of table" A1:B8: <sortRule colId=0><sortCondition ref=A1:A8/></sortRule>
+== last column out	71A2D0C90065
+sheet 1 Range
+sheet 2 Table
+name <definedName hidden=1 localSheetId=0 name=_xlnm._FilterDatabase>Range!$A$1:$B$8</definedName>
+Range: cell A1 filled
+Range: cell B1 filled
+Range: cell A2 filled
+Range: cell B2 filled
+Range: cell A3 filled
+Range: cell B3 filled
+Range: cell A4 filled
+Range: cell B4 filled
+Range: cell A5 filled
+Range: cell B5 filled
+Range: cell A6 filled
+Range: cell B6 filled
+Range: cell A7 filled
+Range: cell B7 filled
+Range: cell A8 filled
+Range: cell B8 filled
+Range: <autoFilter ref=A1:B8/>
+Table: cell A1 filled
+Table: cell B1 filled
+Table: cell A2 filled
+Table: cell B2 filled
+Table: cell A3 filled
+Table: cell B3 filled
+Table: cell A4 filled
+Table: cell B4 filled
+Table: cell A5 filled
+Table: cell B5 filled
+Table: cell A6 filled
+Table: cell B6 filled
+Table: cell A7 filled
+Table: cell B7 filled
+Table: cell A8 filled
+Table: cell B8 filled
+Range: sheet view "Beta"
+Range: sheet view "Beta" filters A1:B8 of table 0
+Range: sheet view "Beta" A1:B8: <columnFilter colId=1><filter colId=1><filters><filter val=b/><filter val=c/></filters></filter></columnFilter>
+Range: sheet view "Only a"
+Range: sheet view "Only a" filters A1:B8 of table 0
+Range: sheet view "Only a" A1:B8: <columnFilter colId=1><filter colId=1><filters><filter val=a/></filters></filter></columnFilter>
+Table: sheet view "Of table"
+Table: sheet view "Of table" filters A1:B8 of table 1
+Table: sheet view "Of table" A1:B8: <columnFilter colId=1><filter colId=1><filters><filter val=b/></filters></filter></columnFilter>
+Table: sheet view "Of table" A1:B8: <sortRules/>
+Table: sheet view "Of table" A1:B8: <sortRule colId=0><sortCondition ref=A1:A8/></sortRule>
+== several edits	DA50E1CCB151
+sheet 1 Range
+sheet 2 Table
+name <definedName hidden=1 localSheetId=0 name=_xlnm._FilterDatabase>Range!$A$1:$B$10</definedName>
+Range: cell B1 filled
+Range: cell B4 filled
+Range: cell B5 filled
+Range: cell B6 filled
+Range: cell B7 filled
+Range: cell B8 filled
+Range: cell B9 filled
+Range: cell B10 filled
+Range: <autoFilter ref=A1:B10/>
+Table: cell A1 filled
+Table: cell B1 filled
+Table: cell B4 filled
+Table: cell B5 filled
+Table: cell B6 filled
+Table: cell B7 filled
+Table: cell B8 filled
+Table: cell B9 filled
+Table: cell B10 filled
+Range: sheet view "Beta"
+Range: sheet view "Beta" filters A1:B10 of table 0
+Range: sheet view "Beta" A1:B10: <columnFilter colId=1><filter colId=1><filters><filter val=b/><filter val=c/></filters></filter></columnFilter>
+Range: sheet view "Only a"
+Range: sheet view "Only a" filters A1:B10 of table 0
+Range: sheet view "Only a" A1:B10: <columnFilter colId=1><filter colId=1><filters><filter val=a/></filters></filter></columnFilter>
+Table: sheet view "Of table"
+Table: sheet view "Of table" filters A1:B10 of table 1
+Table: sheet view "Of table" A1:B10: <columnFilter colId=1><filter colId=1><filters><filter val=b/></filters></filter></columnFilter>
+== moved	AF23A1A3F122
+sheet 1 Range
+sheet 2 Table
+name <definedName hidden=1 localSheetId=0 name=_xlnm._FilterDatabase>Range!$E$3:$G$10</definedName>
+Range: cell E3 filled
+Range: cell F3 filled
+Range: cell G3 filled
+Range: cell E4 filled
+Range: cell F4 filled
+Range: cell G4 filled
+Range: cell E5 filled
+Range: cell F5 filled
+Range: cell G5 filled
+Range: cell E6 filled
+Range: cell F6 filled
+Range: cell G6 filled
+Range: cell E7 filled
+Range: cell F7 filled
+Range: cell G7 filled
+Range: cell E8 filled
+Range: cell F8 filled
+Range: cell G8 filled
+Range: cell E9 filled
+Range: cell F9 filled
+Range: cell G9 filled
+Range: cell E10 filled
+Range: cell F10 filled
+Range: cell G10 filled
+Range: <autoFilter ref=E3:G10/>
+Table: cell E3 filled
+Table: cell F3 filled
+Table: cell G3 filled
+Table: cell E4 filled
+Table: cell F4 filled
+Table: cell G4 filled
+Table: cell E5 filled
+Table: cell F5 filled
+Table: cell G5 filled
+Table: cell E6 filled
+Table: cell F6 filled
+Table: cell G6 filled
+Table: cell E7 filled
+Table: cell F7 filled
+Table: cell G7 filled
+Table: cell E8 filled
+Table: cell F8 filled
+Table: cell G8 filled
+Table: cell E9 filled
+Table: cell F9 filled
+Table: cell G9 filled
+Table: cell E10 filled
+Table: cell F10 filled
+Table: cell G10 filled
+Range: sheet view "Beta"
+Range: sheet view "Beta" filters E3:G10 of table 0
+Range: sheet view "Beta" E3:G10: <columnFilter colId=1><filter colId=1><filters><filter val=b/><filter val=c/></filters></filter></columnFilter>
+Range: sheet view "Beta" E3:G10: <columnFilter colId=2><filter colId=2><filters><filter val=3/><filter val=7/></filters></filter></columnFilter>
+Range: sheet view "Only a"
+Range: sheet view "Only a" filters E3:G10 of table 0
+Range: sheet view "Only a" E3:G10: <columnFilter colId=1><filter colId=1><filters><filter val=a/></filters></filter></columnFilter>
+Range: sheet view "Only a" E3:G10: <sortRules/>
+Range: sheet view "Only a" E3:G10: <sortRule colId=2><sortCondition descending=1 ref=G3:G10/></sortRule>
+Table: sheet view "Of table"
+Table: sheet view "Of table" filters E3:G10 of table 1
+Table: sheet view "Of table" E3:G10: <columnFilter colId=1><filter colId=1><filters><filter val=b/></filters></filter></columnFilter>
+Table: sheet view "Of table" E3:G10: <sortRules/>
+Table: sheet view "Of table" E3:G10: <sortRule colId=0><sortCondition ref=E3:E10/></sortRule>
+== filter off	171E457BD9B8
+sheet 1 Range
+sheet 2 Table
+name <definedName hidden=1 localSheetId=0 name=_xlnm._FilterDatabase>Range!$A$1:$C$8</definedName>
+Range: cell A1 filled
+Range: cell B1 filled
+Range: cell C1 filled
+Range: cell A2 filled
+Range: cell B2 filled
+Range: cell C2 filled
+Range: cell A3 filled
+Range: cell B3 filled
+Range: cell C3 filled
+Range: cell A4 filled
+Range: cell B4 filled
+Range: cell C4 filled
+Range: cell A5 filled
+Range: cell B5 filled
+Range: cell C5 filled
+Range: cell A6 filled
+Range: cell B6 filled
+Range: cell C6 filled
+Range: cell A7 filled
+Range: cell B7 filled
+Range: cell C7 filled
+Range: cell A8 filled
+Range: cell B8 filled
+Range: cell C8 filled
+Table: cell A1 filled
+Table: cell B1 filled
+Table: cell C1 filled
+Table: cell A2 filled
+Table: cell B2 filled
+Table: cell C2 filled
+Table: cell A3 filled
+Table: cell B3 filled
+Table: cell C3 filled
+Table: cell A4 filled
+Table: cell B4 filled
+Table: cell C4 filled
+Table: cell A5 filled
+Table: cell B5 filled
+Table: cell C5 filled
+Table: cell A6 filled
+Table: cell B6 filled
+Table: cell C6 filled
+Table: cell A7 filled
+Table: cell B7 filled
+Table: cell C7 filled
+Table: cell A8 filled
+Table: cell B8 filled
+Table: cell C8 filled
+Range: sheet view "Beta"
+Range: sheet view "Only a"
+Table: sheet view "Of table"
+== filter off and on	BF193E5A75F0
+sheet 1 Range
+sheet 2 Table
+name <definedName hidden=1 localSheetId=0 name=_xlnm._FilterDatabase>Range!$A$1:$C$8</definedName>
+Range: cell A1 filled
+Range: cell B1 filled
+Range: cell C1 filled
+Range: cell A2 filled
+Range: cell B2 filled
+Range: cell C2 filled
+Range: cell A3 filled
+Range: cell B3 filled
+Range: cell C3 filled
+Range: cell A4 filled
+Range: cell B4 filled
+Range: cell C4 filled
+Range: cell A5 filled
+Range: cell B5 filled
+Range: cell C5 filled
+Range: cell A6 filled
+Range: cell B6 filled
+Range: cell C6 filled
+Range: cell A7 filled
+Range: cell B7 filled
+Range: cell C7 filled
+Range: cell A8 filled
+Range: cell B8 filled
+Range: cell C8 filled
+Range: <autoFilter ref=A1:C8/>
+Table: cell A1 filled
+Table: cell B1 filled
+Table: cell C1 filled
+Table: cell A2 filled
+Table: cell B2 filled
+Table: cell C2 filled
+Table: cell A3 filled
+Table: cell B3 filled
+Table: cell C3 filled
+Table: cell A4 filled
+Table: cell B4 filled
+Table: cell C4 filled
+Table: cell A5 filled
+Table: cell B5 filled
+Table: cell C5 filled
+Table: cell A6 filled
+Table: cell B6 filled
+Table: cell C6 filled
+Table: cell A7 filled
+Table: cell B7 filled
+Table: cell C7 filled
+Table: cell A8 filled
+Table: cell B8 filled
+Table: cell C8 filled
+Range: sheet view "Beta"
+Range: sheet view "Only a"
+Table: sheet view "Of table"
+== filtered beside	4E2B336DB0C8
+sheet 1 Range
+sheet 2 Table
+name <definedName hidden=1 localSheetId=0 name=_xlnm._FilterDatabase>Range!$A$1:$C$8</definedName>
+Range: <sheetPr filterMode=1/>
+Range: cell A1 filled
+Range: cell B1 filled
+Range: cell C1 filled
+Range: row 2 hidden
+Range: cell A2 filled
+Range: cell B2 filled
+Range: cell C2 filled
+Range: cell A3 filled
+Range: cell B3 filled
+Range: cell C3 filled
+Range: row 4 hidden
+Range: cell A4 filled
+Range: cell B4 filled
+Range: cell C4 filled
+Range: row 5 hidden
+Range: cell A5 filled
+Range: cell B5 filled
+Range: cell C5 filled
+Range: cell A6 filled
+Range: cell B6 filled
+Range: cell C6 filled
+Range: row 7 hidden
+Range: cell A7 filled
+Range: cell B7 filled
+Range: cell C7 filled
+Range: row 8 hidden
+Range: cell A8 filled
+Range: cell B8 filled
+Range: cell C8 filled
+Range: <autoFilter ref=A1:C8><filterColumn colId=1><filters><filter val=b/></filters></filterColumn></autoFilter>
+Table: cell A1 filled
+Table: cell B1 filled
+Table: cell C1 filled
+Table: cell A2 filled
+Table: cell B2 filled
+Table: cell C2 filled
+Table: row 3 hidden
+Table: cell A3 filled
+Table: cell B3 filled
+Table: cell C3 filled
+Table: cell A4 filled
+Table: cell B4 filled
+Table: cell C4 filled
+Table: row 5 hidden
+Table: cell A5 filled
+Table: cell B5 filled
+Table: cell C5 filled
+Table: row 6 hidden
+Table: cell A6 filled
+Table: cell B6 filled
+Table: cell C6 filled
+Table: row 7 hidden
+Table: cell A7 filled
+Table: cell B7 filled
+Table: cell C7 filled
+Table: row 8 hidden
+Table: cell A8 filled
+Table: cell B8 filled
+Table: cell C8 filled
+Range: sheet view "Beta"
+Range: sheet view "Beta" filters A1:C8 of table 0
+Range: sheet view "Beta" A1:C8: <columnFilter colId=1><filter colId=1><filters><filter val=b/><filter val=c/></filters></filter></columnFilter>
+Range: sheet view "Beta" A1:C8: <columnFilter colId=2><filter colId=2><filters><filter val=3/><filter val=7/></filters></filter></columnFilter>
+Range: sheet view "Only a"
+Range: sheet view "Only a" filters A1:C8 of table 0
+Range: sheet view "Only a" A1:C8: <columnFilter colId=1><filter colId=1><filters><filter val=a/></filters></filter></columnFilter>
+Range: sheet view "Only a" A1:C8: <sortRules/>
+Range: sheet view "Only a" A1:C8: <sortRule colId=2><sortCondition descending=1 ref=C1:C8/></sortRule>
+Table: sheet view "Of table"
+Table: sheet view "Of table" filters A1:C8 of table 1
+Table: sheet view "Of table" A1:C8: <columnFilter colId=1><filter colId=1><filters><filter val=b/></filters></filter></columnFilter>
+Table: sheet view "Of table" A1:C8: <sortRules/>
+Table: sheet view "Of table" A1:C8: <sortRule colId=0><sortCondition ref=A1:A8/></sortRule>
+== no table any more	5B010095B2C5
+sheet 1 Range
+sheet 2 Table
+name <definedName hidden=1 localSheetId=0 name=_xlnm._FilterDatabase>Range!$A$1:$C$8</definedName>
+Range: cell A1 filled
+Range: cell B1 filled
+Range: cell C1 filled
+Range: cell A2 filled
+Range: cell B2 filled
+Range: cell C2 filled
+Range: cell A3 filled
+Range: cell B3 filled
+Range: cell C3 filled
+Range: cell A4 filled
+Range: cell B4 filled
+Range: cell C4 filled
+Range: cell A5 filled
+Range: cell B5 filled
+Range: cell C5 filled
+Range: cell A6 filled
+Range: cell B6 filled
+Range: cell C6 filled
+Range: cell A7 filled
+Range: cell B7 filled
+Range: cell C7 filled
+Range: cell A8 filled
+Range: cell B8 filled
+Range: cell C8 filled
+Range: <autoFilter ref=A1:C8/>
+Table: cell A1 filled font<b/><color theme=0/> <fill><patternFill patternType=solid><fgColor theme=4/><bgColor theme=4/></patternFill></fill> <border><left style=thin><color theme=4 tint=0.399976/></left><top style=thin><color theme=4 tint=0.399976/></top></border>
+Table: cell B1 filled font<b/><color theme=0/> <fill><patternFill patternType=solid><fgColor theme=4/><bgColor theme=4/></patternFill></fill> <border><top style=thin><color theme=4 tint=0.399976/></top></border>
+Table: cell C1 filled font<b/><color theme=0/> <fill><patternFill patternType=solid><fgColor theme=4/><bgColor theme=4/></patternFill></fill> <border><right style=thin><color theme=4 tint=0.399976/></right><top style=thin><color theme=4 tint=0.399976/></top></border>
+Table: cell A2 filled <fill><patternFill patternType=solid><fgColor theme=4 tint=0.799982/><bgColor theme=4 tint=0.799982/></patternFill></fill> <border><left style=thin><color theme=4 tint=0.399976/></left><top style=thin><color theme=4 tint=0.399976/></top></border>
+Table: cell B2 filled <fill><patternFill patternType=solid><fgColor theme=4 tint=0.799982/><bgColor theme=4 tint=0.799982/></patternFill></fill> <border><top style=thin><color theme=4 tint=0.399976/></top></border>
+Table: cell C2 filled <fill><patternFill patternType=solid><fgColor theme=4 tint=0.799982/><bgColor theme=4 tint=0.799982/></patternFill></fill> <border><right style=thin><color theme=4 tint=0.399976/></right><top style=thin><color theme=4 tint=0.399976/></top></border>
+Table: cell A3 filled <border><left style=thin><color theme=4 tint=0.399976/></left><top style=thin><color theme=4 tint=0.399976/></top></border>
+Table: cell B3 filled <border><top style=thin><color theme=4 tint=0.399976/></top></border>
+Table: cell C3 filled <border><right style=thin><color theme=4 tint=0.399976/></right><top style=thin><color theme=4 tint=0.399976/></top></border>
+Table: cell A4 filled <fill><patternFill patternType=solid><fgColor theme=4 tint=0.799982/><bgColor theme=4 tint=0.799982/></patternFill></fill> <border><left style=thin><color theme=4 tint=0.399976/></left><top style=thin><color theme=4 tint=0.399976/></top></border>
+Table: cell B4 filled <fill><patternFill patternType=solid><fgColor theme=4 tint=0.799982/><bgColor theme=4 tint=0.799982/></patternFill></fill> <border><top style=thin><color theme=4 tint=0.399976/></top></border>
+Table: cell C4 filled <fill><patternFill patternType=solid><fgColor theme=4 tint=0.799982/><bgColor theme=4 tint=0.799982/></patternFill></fill> <border><right style=thin><color theme=4 tint=0.399976/></right><top style=thin><color theme=4 tint=0.399976/></top></border>
+Table: cell A5 filled <border><left style=thin><color theme=4 tint=0.399976/></left><top style=thin><color theme=4 tint=0.399976/></top></border>
+Table: cell B5 filled <border><top style=thin><color theme=4 tint=0.399976/></top></border>
+Table: cell C5 filled <border><right style=thin><color theme=4 tint=0.399976/></right><top style=thin><color theme=4 tint=0.399976/></top></border>
+Table: cell A6 filled <fill><patternFill patternType=solid><fgColor theme=4 tint=0.799982/><bgColor theme=4 tint=0.799982/></patternFill></fill> <border><left style=thin><color theme=4 tint=0.399976/></left><top style=thin><color theme=4 tint=0.399976/></top></border>
+Table: cell B6 filled <fill><patternFill patternType=solid><fgColor theme=4 tint=0.799982/><bgColor theme=4 tint=0.799982/></patternFill></fill> <border><top style=thin><color theme=4 tint=0.399976/></top></border>
+Table: cell C6 filled <fill><patternFill patternType=solid><fgColor theme=4 tint=0.799982/><bgColor theme=4 tint=0.799982/></patternFill></fill> <border><right style=thin><color theme=4 tint=0.399976/></right><top style=thin><color theme=4 tint=0.399976/></top></border>
+Table: cell A7 filled <border><left style=thin><color theme=4 tint=0.399976/></left><top style=thin><color theme=4 tint=0.399976/></top></border>
+Table: cell B7 filled <border><top style=thin><color theme=4 tint=0.399976/></top></border>
+Table: cell C7 filled <border><right style=thin><color theme=4 tint=0.399976/></right><top style=thin><color theme=4 tint=0.399976/></top></border>
+Table: cell A8 filled <fill><patternFill patternType=solid><fgColor theme=4 tint=0.799982/><bgColor theme=4 tint=0.799982/></patternFill></fill> <border><left style=thin><color theme=4 tint=0.399976/></left><top style=thin><color theme=4 tint=0.399976/></top><bottom style=thin><color theme=4 tint=0.399976/></bottom></border>
+Table: cell B8 filled <fill><patternFill patternType=solid><fgColor theme=4 tint=0.799982/><bgColor theme=4 tint=0.799982/></patternFill></fill> <border><top style=thin><color theme=4 tint=0.399976/></top><bottom style=thin><color theme=4 tint=0.399976/></bottom></border>
+Table: cell C8 filled <fill><patternFill patternType=solid><fgColor theme=4 tint=0.799982/><bgColor theme=4 tint=0.799982/></patternFill></fill> <border><right style=thin><color theme=4 tint=0.399976/></right><top style=thin><color theme=4 tint=0.399976/></top><bottom style=thin><color theme=4 tint=0.399976/></bottom></border>
+Range: sheet view "Beta"
+Range: sheet view "Beta" filters A1:C8 of table 0
+Range: sheet view "Beta" A1:C8: <columnFilter colId=1><filter colId=1><filters><filter val=b/><filter val=c/></filters></filter></columnFilter>
+Range: sheet view "Beta" A1:C8: <columnFilter colId=2><filter colId=2><filters><filter val=3/><filter val=7/></filters></filter></columnFilter>
+Range: sheet view "Only a"
+Range: sheet view "Only a" filters A1:C8 of table 0
+Range: sheet view "Only a" A1:C8: <columnFilter colId=1><filter colId=1><filters><filter val=a/></filters></filter></columnFilter>
+Range: sheet view "Only a" A1:C8: <sortRules/>
+Range: sheet view "Only a" A1:C8: <sortRule colId=2><sortCondition descending=1 ref=C1:C8/></sortRule>
+Table: sheet view "Of table"
+== table larger	30ED65D6ED89
+sheet 1 Range
+sheet 2 Table
+name <definedName hidden=1 localSheetId=0 name=_xlnm._FilterDatabase>Range!$A$1:$C$8</definedName>
+Range: cell A1 filled
+Range: cell B1 filled
+Range: cell C1 filled
+Range: cell A2 filled
+Range: cell B2 filled
+Range: cell C2 filled
+Range: cell A3 filled
+Range: cell B3 filled
+Range: cell C3 filled
+Range: cell A4 filled
+Range: cell B4 filled
+Range: cell C4 filled
+Range: cell A5 filled
+Range: cell B5 filled
+Range: cell C5 filled
+Range: cell A6 filled
+Range: cell B6 filled
+Range: cell C6 filled
+Range: cell A7 filled
+Range: cell B7 filled
+Range: cell C7 filled
+Range: cell A8 filled
+Range: cell B8 filled
+Range: cell C8 filled
+Range: <autoFilter ref=A1:C8/>
+Table: cell A1 filled
+Table: cell B1 filled
+Table: cell C1 filled
+Table: cell D1 filled
+Table: cell A2 filled
+Table: cell B2 filled
+Table: cell C2 filled
+Table: cell A3 filled
+Table: cell B3 filled
+Table: cell C3 filled
+Table: cell A4 filled
+Table: cell B4 filled
+Table: cell C4 filled
+Table: cell A5 filled
+Table: cell B5 filled
+Table: cell C5 filled
+Table: cell A6 filled
+Table: cell B6 filled
+Table: cell C6 filled
+Table: cell A7 filled
+Table: cell B7 filled
+Table: cell C7 filled
+Table: cell A8 filled
+Table: cell B8 filled
+Table: cell C8 filled
+Range: sheet view "Beta"
+Range: sheet view "Beta" filters A1:C8 of table 0
+Range: sheet view "Beta" A1:C8: <columnFilter colId=1><filter colId=1><filters><filter val=b/><filter val=c/></filters></filter></columnFilter>
+Range: sheet view "Beta" A1:C8: <columnFilter colId=2><filter colId=2><filters><filter val=3/><filter val=7/></filters></filter></columnFilter>
+Range: sheet view "Only a"
+Range: sheet view "Only a" filters A1:C8 of table 0
+Range: sheet view "Only a" A1:C8: <columnFilter colId=1><filter colId=1><filters><filter val=a/></filters></filter></columnFilter>
+Range: sheet view "Only a" A1:C8: <sortRules/>
+Range: sheet view "Only a" A1:C8: <sortRule colId=2><sortCondition descending=1 ref=C1:C8/></sortRule>
+Table: sheet view "Of table"
+Table: sheet view "Of table" filters A1:D10 of table 1
+Table: sheet view "Of table" A1:D10: <columnFilter colId=1><filter colId=1><filters><filter val=b/></filters></filter></columnFilter>
+Table: sheet view "Of table" A1:D10: <sortRules/>
+Table: sheet view "Of table" A1:D10: <sortRule colId=0><sortCondition ref=A1:A10/></sortRule>
+== table smaller	01D256203100
+sheet 1 Range
+sheet 2 Table
+name <definedName hidden=1 localSheetId=0 name=_xlnm._FilterDatabase>Range!$A$1:$C$8</definedName>
+Range: cell A1 filled
+Range: cell B1 filled
+Range: cell C1 filled
+Range: cell A2 filled
+Range: cell B2 filled
+Range: cell C2 filled
+Range: cell A3 filled
+Range: cell B3 filled
+Range: cell C3 filled
+Range: cell A4 filled
+Range: cell B4 filled
+Range: cell C4 filled
+Range: cell A5 filled
+Range: cell B5 filled
+Range: cell C5 filled
+Range: cell A6 filled
+Range: cell B6 filled
+Range: cell C6 filled
+Range: cell A7 filled
+Range: cell B7 filled
+Range: cell C7 filled
+Range: cell A8 filled
+Range: cell B8 filled
+Range: cell C8 filled
+Range: <autoFilter ref=A1:C8/>
+Table: cell A1 filled
+Table: cell B1 filled
+Table: cell C1 filled
+Table: cell A2 filled
+Table: cell B2 filled
+Table: cell C2 filled
+Table: cell A3 filled
+Table: cell B3 filled
+Table: cell C3 filled
+Table: cell A4 filled
+Table: cell B4 filled
+Table: cell C4 filled
+Table: cell A5 filled
+Table: cell B5 filled
+Table: cell C5 filled
+Table: cell A6 filled
+Table: cell B6 filled
+Table: cell C6 filled
+Table: cell A7 filled
+Table: cell B7 filled
+Table: cell C7 filled
+Table: cell A8 filled
+Table: cell B8 filled
+Table: cell C8 filled
+Range: sheet view "Beta"
+Range: sheet view "Beta" filters A1:C8 of table 0
+Range: sheet view "Beta" A1:C8: <columnFilter colId=1><filter colId=1><filters><filter val=b/><filter val=c/></filters></filter></columnFilter>
+Range: sheet view "Beta" A1:C8: <columnFilter colId=2><filter colId=2><filters><filter val=3/><filter val=7/></filters></filter></columnFilter>
+Range: sheet view "Only a"
+Range: sheet view "Only a" filters A1:C8 of table 0
+Range: sheet view "Only a" A1:C8: <columnFilter colId=1><filter colId=1><filters><filter val=a/></filters></filter></columnFilter>
+Range: sheet view "Only a" A1:C8: <sortRules/>
+Range: sheet view "Only a" A1:C8: <sortRule colId=2><sortCondition descending=1 ref=C1:C8/></sortRule>
+Table: sheet view "Of table"
+Table: sheet view "Of table" filters A1:B5 of table 1
+Table: sheet view "Of table" A1:B5: <columnFilter colId=1><filter colId=1><filters><filter val=b/></filters></filter></columnFilter>
+Table: sheet view "Of table" A1:B5: <sortRules/>
+Table: sheet view "Of table" A1:B5: <sortRule colId=0><sortCondition ref=A1:A5/></sortRule>
+== sheets copied	81450CAA5496
+bookview activeTab=2
+bookview firstSheet=2
+sheet 1 Range (2)
+sheet 2 Range
+sheet 3 Table (2)
+sheet 4 Table
+name <definedName hidden=1 localSheetId=1 name=_xlnm._FilterDatabase>Range!$A$1:$C$8</definedName>
+name <definedName hidden=1 localSheetId=0 name=_xlnm._FilterDatabase>'Range (2)'!$A$1:$C$8</definedName>
+Range (2): cell A1 filled
+Range (2): cell B1 filled
+Range (2): cell C1 filled
+Range (2): cell A2 filled
+Range (2): cell B2 filled
+Range (2): cell C2 filled
+Range (2): cell A3 filled
+Range (2): cell B3 filled
+Range (2): cell C3 filled
+Range (2): cell A4 filled
+Range (2): cell B4 filled
+Range (2): cell C4 filled
+Range (2): cell A5 filled
+Range (2): cell B5 filled
+Range (2): cell C5 filled
+Range (2): cell A6 filled
+Range (2): cell B6 filled
+Range (2): cell C6 filled
+Range (2): cell A7 filled
+Range (2): cell B7 filled
+Range (2): cell C7 filled
+Range (2): cell A8 filled
+Range (2): cell B8 filled
+Range (2): cell C8 filled
+Range (2): <autoFilter ref=A1:C8/>
+Range: cell A1 filled
+Range: cell B1 filled
+Range: cell C1 filled
+Range: cell A2 filled
+Range: cell B2 filled
+Range: cell C2 filled
+Range: cell A3 filled
+Range: cell B3 filled
+Range: cell C3 filled
+Range: cell A4 filled
+Range: cell B4 filled
+Range: cell C4 filled
+Range: cell A5 filled
+Range: cell B5 filled
+Range: cell C5 filled
+Range: cell A6 filled
+Range: cell B6 filled
+Range: cell C6 filled
+Range: cell A7 filled
+Range: cell B7 filled
+Range: cell C7 filled
+Range: cell A8 filled
+Range: cell B8 filled
+Range: cell C8 filled
+Range: <autoFilter ref=A1:C8/>
+Table (2): cell A1 filled
+Table (2): cell B1 filled
+Table (2): cell C1 filled
+Table (2): cell A2 filled
+Table (2): cell B2 filled
+Table (2): cell C2 filled
+Table (2): cell A3 filled
+Table (2): cell B3 filled
+Table (2): cell C3 filled
+Table (2): cell A4 filled
+Table (2): cell B4 filled
+Table (2): cell C4 filled
+Table (2): cell A5 filled
+Table (2): cell B5 filled
+Table (2): cell C5 filled
+Table (2): cell A6 filled
+Table (2): cell B6 filled
+Table (2): cell C6 filled
+Table (2): cell A7 filled
+Table (2): cell B7 filled
+Table (2): cell C7 filled
+Table (2): cell A8 filled
+Table (2): cell B8 filled
+Table (2): cell C8 filled
+Table: cell A1 filled
+Table: cell B1 filled
+Table: cell C1 filled
+Table: cell A2 filled
+Table: cell B2 filled
+Table: cell C2 filled
+Table: cell A3 filled
+Table: cell B3 filled
+Table: cell C3 filled
+Table: cell A4 filled
+Table: cell B4 filled
+Table: cell C4 filled
+Table: cell A5 filled
+Table: cell B5 filled
+Table: cell C5 filled
+Table: cell A6 filled
+Table: cell B6 filled
+Table: cell C6 filled
+Table: cell A7 filled
+Table: cell B7 filled
+Table: cell C7 filled
+Table: cell A8 filled
+Table: cell B8 filled
+Table: cell C8 filled
+Range (2): sheet view "Beta"
+Range (2): sheet view "Beta" filters A1:C8 of table 0
+Range (2): sheet view "Beta" A1:C8: <columnFilter colId=1><filter colId=1><filters><filter val=b/><filter val=c/></filters></filter></columnFilter>
+Range (2): sheet view "Beta" A1:C8: <columnFilter colId=2><filter colId=2><filters><filter val=3/><filter val=7/></filters></filter></columnFilter>
+Range (2): sheet view "Only a"
+Range (2): sheet view "Only a" filters A1:C8 of table 0
+Range (2): sheet view "Only a" A1:C8: <columnFilter colId=1><filter colId=1><filters><filter val=a/></filters></filter></columnFilter>
+Range (2): sheet view "Only a" A1:C8: <sortRules/>
+Range (2): sheet view "Only a" A1:C8: <sortRule colId=2><sortCondition descending=1 ref=C1:C8/></sortRule>
+Range: sheet view "Beta"
+Range: sheet view "Beta" filters A1:C8 of table 0
+Range: sheet view "Beta" A1:C8: <columnFilter colId=1><filter colId=1><filters><filter val=b/><filter val=c/></filters></filter></columnFilter>
+Range: sheet view "Beta" A1:C8: <columnFilter colId=2><filter colId=2><filters><filter val=3/><filter val=7/></filters></filter></columnFilter>
+Range: sheet view "Only a"
+Range: sheet view "Only a" filters A1:C8 of table 0
+Range: sheet view "Only a" A1:C8: <columnFilter colId=1><filter colId=1><filters><filter val=a/></filters></filter></columnFilter>
+Range: sheet view "Only a" A1:C8: <sortRules/>
+Range: sheet view "Only a" A1:C8: <sortRule colId=2><sortCondition descending=1 ref=C1:C8/></sortRule>
+Table (2): sheet view "Of table"
+Table (2): sheet view "Of table" filters A1:C8 of table 2
+Table (2): sheet view "Of table" A1:C8: <columnFilter colId=1><filter colId=1><filters><filter val=b/></filters></filter></columnFilter>
+Table (2): sheet view "Of table" A1:C8: <sortRules/>
+Table (2): sheet view "Of table" A1:C8: <sortRule colId=0><sortCondition ref=A1:A8/></sortRule>
+Table: sheet view "Of table"
+Table: sheet view "Of table" filters A1:C8 of table 1
+Table: sheet view "Of table" A1:C8: <columnFilter colId=1><filter colId=1><filters><filter val=b/></filters></filter></columnFilter>
+Table: sheet view "Of table" A1:C8: <sortRules/>
+Table: sheet view "Of table" A1:C8: <sortRule colId=0><sortCondition ref=A1:A8/></sortRule>
+== copy edited	C1B8AC1F3C5D
+bookview activeTab=1
+bookview firstSheet=1
+sheet 1 Range
+sheet 2 Table (2)
+sheet 3 Table
+name <definedName hidden=1 localSheetId=0 name=_xlnm._FilterDatabase>Range!$A$1:$C$8</definedName>
+Range: cell A1 filled
+Range: cell B1 filled
+Range: cell C1 filled
+Range: cell A2 filled
+Range: cell B2 filled
+Range: cell C2 filled
+Range: cell A3 filled
+Range: cell B3 filled
+Range: cell C3 filled
+Range: cell A4 filled
+Range: cell B4 filled
+Range: cell C4 filled
+Range: cell A5 filled
+Range: cell B5 filled
+Range: cell C5 filled
+Range: cell A6 filled
+Range: cell B6 filled
+Range: cell C6 filled
+Range: cell A7 filled
+Range: cell B7 filled
+Range: cell C7 filled
+Range: cell A8 filled
+Range: cell B8 filled
+Range: cell C8 filled
+Range: <autoFilter ref=A1:C8/>
+Table (2): cell A1 filled
+Table (2): cell B1 filled
+Table (2): cell C1 filled
+Table (2): cell D1 filled
+Table (2): cell A2 filled
+Table (2): cell C2 filled
+Table (2): cell D2 filled
+Table (2): cell A3 filled
+Table (2): cell C3 filled
+Table (2): cell D3 filled
+Table (2): cell A4 filled
+Table (2): cell C4 filled
+Table (2): cell D4 filled
+Table (2): cell A5 filled
+Table (2): cell C5 filled
+Table (2): cell D5 filled
+Table (2): cell A6 filled
+Table (2): cell C6 filled
+Table (2): cell D6 filled
+Table (2): cell A7 filled
+Table (2): cell C7 filled
+Table (2): cell D7 filled
+Table (2): cell A8 filled
+Table (2): cell C8 filled
+Table (2): cell D8 filled
+Table: cell A1 filled
+Table: cell B1 filled
+Table: cell C1 filled
+Table: cell A2 filled
+Table: cell B2 filled
+Table: cell C2 filled
+Table: cell A3 filled
+Table: cell B3 filled
+Table: cell C3 filled
+Table: cell A4 filled
+Table: cell B4 filled
+Table: cell C4 filled
+Table: cell A5 filled
+Table: cell B5 filled
+Table: cell C5 filled
+Table: cell A6 filled
+Table: cell B6 filled
+Table: cell C6 filled
+Table: cell A7 filled
+Table: cell B7 filled
+Table: cell C7 filled
+Table: cell A8 filled
+Table: cell B8 filled
+Table: cell C8 filled
+Range: sheet view "Beta"
+Range: sheet view "Beta" filters A1:C8 of table 0
+Range: sheet view "Beta" A1:C8: <columnFilter colId=1><filter colId=1><filters><filter val=b/><filter val=c/></filters></filter></columnFilter>
+Range: sheet view "Beta" A1:C8: <columnFilter colId=2><filter colId=2><filters><filter val=3/><filter val=7/></filters></filter></columnFilter>
+Range: sheet view "Only a"
+Range: sheet view "Only a" filters A1:C8 of table 0
+Range: sheet view "Only a" A1:C8: <columnFilter colId=1><filter colId=1><filters><filter val=a/></filters></filter></columnFilter>
+Range: sheet view "Only a" A1:C8: <sortRules/>
+Range: sheet view "Only a" A1:C8: <sortRule colId=2><sortCondition descending=1 ref=C1:C8/></sortRule>
+Table (2): sheet view "Of table"
+Table (2): sheet view "Of table" filters A1:D8 of table 2
+Table (2): sheet view "Of table" A1:D8: <columnFilter colId=2><filter colId=2><filters><filter val=b/></filters></filter></columnFilter>
+Table (2): sheet view "Of table" A1:D8: <sortRules/>
+Table (2): sheet view "Of table" A1:D8: <sortRule colId=0><sortCondition ref=A1:A8/></sortRule>
+Table: sheet view "Of table"
+Table: sheet view "Of table" filters A1:C8 of table 1
+Table: sheet view "Of table" A1:C8: <columnFilter colId=1><filter colId=1><filters><filter val=b/></filters></filter></columnFilter>
+Table: sheet view "Of table" A1:C8: <sortRules/>
+Table: sheet view "Of table" A1:C8: <sortRule colId=0><sortCondition ref=A1:A8/></sortRule>
+== sheet out	9643A796A299
+sheet 1 Range
+name <definedName hidden=1 localSheetId=0 name=_xlnm._FilterDatabase>Range!$A$1:$C$8</definedName>
+Range: cell A1 filled
+Range: cell B1 filled
+Range: cell C1 filled
+Range: cell A2 filled
+Range: cell B2 filled
+Range: cell C2 filled
+Range: cell A3 filled
+Range: cell B3 filled
+Range: cell C3 filled
+Range: cell A4 filled
+Range: cell B4 filled
+Range: cell C4 filled
+Range: cell A5 filled
+Range: cell B5 filled
+Range: cell C5 filled
+Range: cell A6 filled
+Range: cell B6 filled
+Range: cell C6 filled
+Range: cell A7 filled
+Range: cell B7 filled
+Range: cell C7 filled
+Range: cell A8 filled
+Range: cell B8 filled
+Range: cell C8 filled
+Range: <autoFilter ref=A1:C8/>
+Range: sheet view "Beta"
+Range: sheet view "Beta" filters A1:C8 of table 0
+Range: sheet view "Beta" A1:C8: <columnFilter colId=1><filter colId=1><filters><filter val=b/><filter val=c/></filters></filter></columnFilter>
+Range: sheet view "Beta" A1:C8: <columnFilter colId=2><filter colId=2><filters><filter val=3/><filter val=7/></filters></filter></columnFilter>
+Range: sheet view "Only a"
+Range: sheet view "Only a" filters A1:C8 of table 0
+Range: sheet view "Only a" A1:C8: <columnFilter colId=1><filter colId=1><filters><filter val=a/></filters></filter></columnFilter>
+Range: sheet view "Only a" A1:C8: <sortRules/>
+Range: sheet view "Only a" A1:C8: <sortRule colId=2><sortCondition descending=1 ref=C1:C8/></sortRule>
+== sheet renamed	11C7853BB78B
+sheet 1 Other
+sheet 2 Table
+name <definedName hidden=1 localSheetId=0 name=_xlnm._FilterDatabase>Other!$A$1:$C$8</definedName>
+Other: cell A1 filled
+Other: cell B1 filled
+Other: cell C1 filled
+Other: cell A2 filled
+Other: cell B2 filled
+Other: cell C2 filled
+Other: cell A3 filled
+Other: cell B3 filled
+Other: cell C3 filled
+Other: cell A4 filled
+Other: cell B4 filled
+Other: cell C4 filled
+Other: cell A5 filled
+Other: cell B5 filled
+Other: cell C5 filled
+Other: cell A6 filled
+Other: cell B6 filled
+Other: cell C6 filled
+Other: cell A7 filled
+Other: cell B7 filled
+Other: cell C7 filled
+Other: cell A8 filled
+Other: cell B8 filled
+Other: cell C8 filled
+Other: <autoFilter ref=A1:C8/>
+Table: cell A1 filled
+Table: cell B1 filled
+Table: cell C1 filled
+Table: cell A2 filled
+Table: cell B2 filled
+Table: cell C2 filled
+Table: cell A3 filled
+Table: cell B3 filled
+Table: cell C3 filled
+Table: cell A4 filled
+Table: cell B4 filled
+Table: cell C4 filled
+Table: cell A5 filled
+Table: cell B5 filled
+Table: cell C5 filled
+Table: cell A6 filled
+Table: cell B6 filled
+Table: cell C6 filled
+Table: cell A7 filled
+Table: cell B7 filled
+Table: cell C7 filled
+Table: cell A8 filled
+Table: cell B8 filled
+Table: cell C8 filled
+Other: sheet view "Beta"
+Other: sheet view "Beta" filters A1:C8 of table 0
+Other: sheet view "Beta" A1:C8: <columnFilter colId=1><filter colId=1><filters><filter val=b/><filter val=c/></filters></filter></columnFilter>
+Other: sheet view "Beta" A1:C8: <columnFilter colId=2><filter colId=2><filters><filter val=3/><filter val=7/></filters></filter></columnFilter>
+Other: sheet view "Only a"
+Other: sheet view "Only a" filters A1:C8 of table 0
+Other: sheet view "Only a" A1:C8: <columnFilter colId=1><filter colId=1><filters><filter val=a/></filters></filter></columnFilter>
+Other: sheet view "Only a" A1:C8: <sortRules/>
+Other: sheet view "Only a" A1:C8: <sortRule colId=2><sortCondition descending=1 ref=C1:C8/></sortRule>
+Table: sheet view "Of table"
+Table: sheet view "Of table" filters A1:C8 of table 1
+Table: sheet view "Of table" A1:C8: <columnFilter colId=1><filter colId=1><filters><filter val=b/></filters></filter></columnFilter>
+Table: sheet view "Of table" A1:C8: <sortRules/>
+Table: sheet view "Of table" A1:C8: <sortRule colId=0><sortCondition ref=A1:A8/></sortRule>
+== names	AFF7BB41A756
+sheet 1 Range
+sheet 2 Table
+name <definedName hidden=1 localSheetId=0 name=_xlnm._FilterDatabase>Range!$A$1:$C$8</definedName>
+Range: cell A1 filled
+Range: cell B1 filled
+Range: cell C1 filled
+Range: cell A2 filled
+Range: cell B2 filled
+Range: cell C2 filled
+Range: cell A3 filled
+Range: cell B3 filled
+Range: cell C3 filled
+Range: cell A4 filled
+Range: cell B4 filled
+Range: cell C4 filled
+Range: cell A5 filled
+Range: cell B5 filled
+Range: cell C5 filled
+Range: cell A6 filled
+Range: cell B6 filled
+Range: cell C6 filled
+Range: cell A7 filled
+Range: cell B7 filled
+Range: cell C7 filled
+Range: cell A8 filled
+Range: cell B8 filled
+Range: cell C8 filled
+Range: <autoFilter ref=A1:C8/>
+Table: cell A1 filled
+Table: cell B1 filled
+Table: cell C1 filled
+Table: cell A2 filled
+Table: cell B2 filled
+Table: cell C2 filled
+Table: cell A3 filled
+Table: cell B3 filled
+Table: cell C3 filled
+Table: cell A4 filled
+Table: cell B4 filled
+Table: cell C4 filled
+Table: cell A5 filled
+Table: cell B5 filled
+Table: cell C5 filled
+Table: cell A6 filled
+Table: cell B6 filled
+Table: cell C6 filled
+Table: cell A7 filled
+Table: cell B7 filled
+Table: cell C7 filled
+Table: cell A8 filled
+Table: cell B8 filled
+Table: cell C8 filled
+Range: sheet view "a/b:c*d?[e]"
+Range: sheet view "a/b:c*d?[e]" filters A1:C8 of table 0
+Range: sheet view "alpha"
+Range: sheet view "alpha" filters A1:C8 of table 0
+Range: sheet view "Ansicht1"
+Range: sheet view "Ansicht1" filters A1:C8 of table 0
+Range: sheet view "Beta (2)"
+Range: sheet view "Beta (2)" filters A1:C8 of table 0
+Range: sheet view "Beta (2)" A1:C8: <columnFilter colId=1><filter colId=1><filters><filter val=b/><filter val=c/></filters></filter></columnFilter>
+Range: sheet view "Beta (2)" A1:C8: <columnFilter colId=2><filter colId=2><filters><filter val=3/><filter val=7/></filters></filter></columnFilter>
+Range: sheet view "Beta (3)"
+Range: sheet view "Beta (3)" filters A1:C8 of table 0
+Range: sheet view "Beta (3)" A1:C8: <columnFilter colId=1><filter colId=1><filters><filter val=b/><filter val=c/></filters></filter></columnFilter>
+Range: sheet view "Beta (3)" A1:C8: <columnFilter colId=2><filter colId=2><filters><filter val=3/><filter val=7/></filters></filter></columnFilter>
+Range: sheet view "Beta (4)"
+Range: sheet view "Beta (4)" filters A1:C8 of table 0
+Range: sheet view "Beta (4)" A1:C8: <columnFilter colId=1><filter colId=1><filters><filter val=b/><filter val=c/></filters></filter></columnFilter>
+Range: sheet view "Beta (4)" A1:C8: <columnFilter colId=2><filter colId=2><filters><filter val=3/><filter val=7/></filters></filter></columnFilter>
+Range: sheet view "Gamma"
+Range: sheet view "Gamma" filters A1:C8 of table 0
+Range: sheet view "Gamma" A1:C8: <columnFilter colId=1><filter colId=1><filters><filter val=a/></filters></filter></columnFilter>
+Range: sheet view "Gamma" A1:C8: <sortRules/>
+Range: sheet view "Gamma" A1:C8: <sortRule colId=2><sortCondition descending=1 ref=C1:C8/></sortRule>
+Range: sheet view "ONE"
+Range: sheet view "ONE" filters A1:C8 of table 0
+Range: sheet view "Only a"
+Range: sheet view "Only a" filters A1:C8 of table 0
+Range: sheet view "Only a" A1:C8: <columnFilter colId=1><filter colId=1><filters><filter val=a/></filters></filter></columnFilter>
+Range: sheet view "Only a" A1:C8: <sortRules/>
+Range: sheet view "Only a" A1:C8: <sortRule colId=2><sortCondition descending=1 ref=C1:C8/></sortRule>
+Range: sheet view "Zed"
+Range: sheet view "Zed" filters A1:C8 of table 0
+Table: sheet view "Of table"
+Table: sheet view "Of table" filters A1:C8 of table 1
+Table: sheet view "Of table" A1:C8: <columnFilter colId=1><filter colId=1><filters><filter val=b/></filters></filter></columnFilter>
+Table: sheet view "Of table" A1:C8: <sortRules/>
+Table: sheet view "Of table" A1:C8: <sortRule colId=0><sortCondition ref=A1:A8/></sortRule>
+== names refused	E789DE0E26FB
+refused sheet-view "beta"
+refused sheet-view " "
+refused sheet-view-rename "Beta" "ONLY A"
+refused sheet-view-rename "Beta" ""
+refused sheet-view-copy "Beta" as="Only a"
+refused sheet-view-delete "Beta"
+sheet 1 Range
+sheet 2 Table
+name <definedName hidden=1 localSheetId=0 name=_xlnm._FilterDatabase>Range!$A$1:$C$8</definedName>
+Range: cell A1 filled
+Range: cell B1 filled
+Range: cell C1 filled
+Range: cell A2 filled
+Range: cell B2 filled
+Range: cell C2 filled
+Range: cell A3 filled
+Range: cell B3 filled
+Range: cell C3 filled
+Range: cell A4 filled
+Range: cell B4 filled
+Range: cell C4 filled
+Range: cell A5 filled
+Range: cell B5 filled
+Range: cell C5 filled
+Range: cell A6 filled
+Range: cell B6 filled
+Range: cell C6 filled
+Range: cell A7 filled
+Range: cell B7 filled
+Range: cell C7 filled
+Range: cell A8 filled
+Range: cell B8 filled
+Range: cell C8 filled
+Range: <autoFilter ref=A1:C8/>
+Table: cell A1 filled
+Table: cell B1 filled
+Table: cell C1 filled
+Table: cell A2 filled
+Table: cell B2 filled
+Table: cell C2 filled
+Table: cell A3 filled
+Table: cell B3 filled
+Table: cell C3 filled
+Table: cell A4 filled
+Table: cell B4 filled
+Table: cell C4 filled
+Table: cell A5 filled
+Table: cell B5 filled
+Table: cell C5 filled
+Table: cell A6 filled
+Table: cell B6 filled
+Table: cell C6 filled
+Table: cell A7 filled
+Table: cell B7 filled
+Table: cell C7 filled
+Table: cell A8 filled
+Table: cell B8 filled
+Table: cell C8 filled
+Range: sheet view "Only a"
+Range: sheet view "Only a" filters A1:C8 of table 0
+Range: sheet view "Only a" A1:C8: <columnFilter colId=1><filter colId=1><filters><filter val=a/></filters></filter></columnFilter>
+Range: sheet view "Only a" A1:C8: <sortRules/>
+Range: sheet view "Only a" A1:C8: <sortRule colId=2><sortCondition descending=1 ref=C1:C8/></sortRule>
+Table: sheet view "Of table"
+Table: sheet view "Of table" filters A1:C8 of table 1
+Table: sheet view "Of table" A1:C8: <columnFilter colId=1><filter colId=1><filters><filter val=b/></filters></filter></columnFilter>
+Table: sheet view "Of table" A1:C8: <sortRules/>
+Table: sheet view "Of table" A1:C8: <sortRule colId=0><sortCondition ref=A1:A8/></sortRule>
+== two unnamed	41DC0F1846EE
+sheet 1 Range
+sheet 2 Table
+name <definedName hidden=1 localSheetId=0 name=_xlnm._FilterDatabase>Range!$A$1:$C$8</definedName>
+Range: cell A1 filled
+Range: cell B1 filled
+Range: cell C1 filled
+Range: cell A2 filled
+Range: cell B2 filled
+Range: cell C2 filled
+Range: cell A3 filled
+Range: cell B3 filled
+Range: cell C3 filled
+Range: cell A4 filled
+Range: cell B4 filled
+Range: cell C4 filled
+Range: cell A5 filled
+Range: cell B5 filled
+Range: cell C5 filled
+Range: cell A6 filled
+Range: cell B6 filled
+Range: cell C6 filled
+Range: cell A7 filled
+Range: cell B7 filled
+Range: cell C7 filled
+Range: cell A8 filled
+Range: cell B8 filled
+Range: cell C8 filled
+Range: <autoFilter ref=A1:C8/>
+Table: cell A1 filled
+Table: cell B1 filled
+Table: cell C1 filled
+Table: cell A2 filled
+Table: cell B2 filled
+Table: cell C2 filled
+Table: cell A3 filled
+Table: cell B3 filled
+Table: cell C3 filled
+Table: cell A4 filled
+Table: cell B4 filled
+Table: cell C4 filled
+Table: cell A5 filled
+Table: cell B5 filled
+Table: cell C5 filled
+Table: cell A6 filled
+Table: cell B6 filled
+Table: cell C6 filled
+Table: cell A7 filled
+Table: cell B7 filled
+Table: cell C7 filled
+Table: cell A8 filled
+Table: cell B8 filled
+Table: cell C8 filled
+Range: sheet view "Ansicht1"
+Range: sheet view "Ansicht1" filters A1:C8 of table 0
+Range: sheet view "Ansicht2"
+Range: sheet view "Ansicht2" filters A1:C8 of table 0
+Range: sheet view "Beta"
+Range: sheet view "Beta" filters A1:C8 of table 0
+Range: sheet view "Beta" A1:C8: <columnFilter colId=1><filter colId=1><filters><filter val=b/><filter val=c/></filters></filter></columnFilter>
+Range: sheet view "Beta" A1:C8: <columnFilter colId=2><filter colId=2><filters><filter val=3/><filter val=7/></filters></filter></columnFilter>
+Range: sheet view "Only a"
+Range: sheet view "Only a" filters A1:C8 of table 0
+Range: sheet view "Only a" A1:C8: <columnFilter colId=1><filter colId=1><filters><filter val=a/></filters></filter></columnFilter>
+Range: sheet view "Only a" A1:C8: <sortRules/>
+Range: sheet view "Only a" A1:C8: <sortRule colId=2><sortCondition descending=1 ref=C1:C8/></sortRule>
+Table: sheet view "Of table"
+Table: sheet view "Of table" filters A1:C8 of table 1
+Table: sheet view "Of table" A1:C8: <columnFilter colId=1><filter colId=1><filters><filter val=b/></filters></filter></columnFilter>
+Table: sheet view "Of table" A1:C8: <sortRules/>
+Table: sheet view "Of table" A1:C8: <sortRule colId=0><sortCondition ref=A1:A8/></sortRule>
+== none left	DD9198BA8F78
+sheet 1 Range
+sheet 2 Table
+name <definedName hidden=1 localSheetId=0 name=_xlnm._FilterDatabase>Range!$A$1:$C$8</definedName>
+Range: cell A1 filled
+Range: cell B1 filled
+Range: cell C1 filled
+Range: cell A2 filled
+Range: cell B2 filled
+Range: cell C2 filled
+Range: cell A3 filled
+Range: cell B3 filled
+Range: cell C3 filled
+Range: cell A4 filled
+Range: cell B4 filled
+Range: cell C4 filled
+Range: cell A5 filled
+Range: cell B5 filled
+Range: cell C5 filled
+Range: cell A6 filled
+Range: cell B6 filled
+Range: cell C6 filled
+Range: cell A7 filled
+Range: cell B7 filled
+Range: cell C7 filled
+Range: cell A8 filled
+Range: cell B8 filled
+Range: cell C8 filled
+Range: <autoFilter ref=A1:C8/>
+Table: cell A1 filled
+Table: cell B1 filled
+Table: cell C1 filled
+Table: cell A2 filled
+Table: cell B2 filled
+Table: cell C2 filled
+Table: cell A3 filled
+Table: cell B3 filled
+Table: cell C3 filled
+Table: cell A4 filled
+Table: cell B4 filled
+Table: cell C4 filled
+Table: cell A5 filled
+Table: cell B5 filled
+Table: cell C5 filled
+Table: cell A6 filled
+Table: cell B6 filled
+Table: cell C6 filled
+Table: cell A7 filled
+Table: cell B7 filled
+Table: cell C7 filled
+Table: cell A8 filled
+Table: cell B8 filled
+Table: cell C8 filled
+Table: sheet view "Of table"
+Table: sheet view "Of table" filters A1:C8 of table 1
+Table: sheet view "Of table" A1:C8: <columnFilter colId=1><filter colId=1><filters><filter val=b/></filters></filter></columnFilter>
+Table: sheet view "Of table" A1:C8: <sortRules/>
+Table: sheet view "Of table" A1:C8: <sortRule colId=0><sortCondition ref=A1:A8/></sortRule>
+== first view	BB6B24FAFD01
+sheet 1 Data
+sheet 2 Second
+Data: cell A1 filled
+Data: cell B1 filled
+Data: cell C1 filled
+Data: cell A2 filled
+Data: cell B2 filled
+Data: cell C2 filled
+Data: cell A3 filled
+Data: cell B3 filled
+Data: cell C3 filled
+Data: cell A4 filled
+Data: cell B4 filled
+Data: cell C4 filled
+Data: cell A5 filled
+Data: cell B5 filled
+Data: cell C5 filled
+Data: sheet view "Mine"
+== first view of a filter	8D75FE2176CC
+sheet 1 Data
+sheet 2 Second
+name <definedName hidden=1 localSheetId=0 name=_xlnm._FilterDatabase>Data!$A$1:$C$5</definedName>
+Data: cell A1 filled
+Data: cell B1 filled
+Data: cell C1 filled
+Data: cell E1 filled
+Data: cell A2 filled
+Data: cell B2 filled
+Data: cell C2 filled
+Data: cell A3 filled
+Data: cell B3 filled
+Data: cell C3 filled
+Data: cell A4 filled
+Data: cell B4 filled
+Data: cell C4 filled
+Data: cell A5 filled
+Data: cell B5 filled
+Data: cell C5 filled
+Data: <autoFilter ref=A1:C5/>
+Data: sheet view "Mine"
+Data: sheet view "Mine" filters A1:C5 of table 0
+== first view of a filtered sheet	7015C3C9BB71
+sheet 1 Data
+sheet 2 Second
+name <definedName hidden=1 localSheetId=0 name=_xlnm._FilterDatabase>Data!$A$1:$C$5</definedName>
+Data: <sheetPr filterMode=1/>
+Data: cell A1 filled
+Data: cell B1 filled
+Data: cell C1 filled
+Data: row 2 hidden
+Data: cell A2 filled
+Data: cell B2 filled
+Data: cell C2 filled
+Data: cell A3 filled
+Data: cell B3 filled
+Data: cell C3 filled
+Data: row 4 hidden
+Data: cell A4 filled
+Data: cell B4 filled
+Data: cell C4 filled
+Data: row 5 hidden
+Data: cell A5 filled
+Data: cell B5 filled
+Data: cell C5 filled
+Data: <autoFilter ref=A1:C5><filterColumn colId=1><filters><filter val=b/></filters></filterColumn></autoFilter>
+Data: sheet view "Mine"
+Data: sheet view "Mine" filters A1:C5 of table 0
+Data: sheet view "Mine" A1:C5: <columnFilter colId=1><filter colId=1><filters><filter val=a/></filters></filter></columnFilter>
+Data: sheet view "Second"
+Data: sheet view "Second" filters A1:C5 of table 0
+Data: sheet view "Second" A1:C5: <columnFilter colId=1><filter colId=1><filters><filter val=b/></filters></filter></columnFilter>
+== first view of tables	EEAC60403533
+sheet 1 Data
+sheet 2 Second
+Data: cell A1 filled
+Data: cell B1 filled
+Data: cell C1 filled
+Data: cell G1 filled
+Data: cell H1 filled
+Data: cell A2 filled
+Data: cell B2 filled
+Data: cell C2 filled
+Data: cell G2 filled
+Data: cell H2 filled
+Data: row 3 hidden
+Data: cell A3 filled
+Data: cell B3 filled
+Data: cell C3 filled
+Data: cell G3 filled
+Data: cell H3 filled
+Data: cell A4 filled
+Data: cell B4 filled
+Data: cell C4 filled
+Data: row 5 hidden
+Data: cell A5 filled
+Data: cell B5 filled
+Data: cell C5 filled
+Data: sheet view "Mine"
+Data: sheet view "Mine" filters A1:C5 of table 1
+Data: sheet view "Mine" A1:C5: <columnFilter colId=1><filter colId=1><filters><filter val=a/></filters></filter></columnFilter>
+Data: sheet view "Mine" filters G1:H3 of table 2
+== view before the filter	9CF5954BF3D4
+sheet 1 Data
+sheet 2 Second
+name <definedName hidden=1 localSheetId=0 name=_xlnm._FilterDatabase>Data!$A$1:$C$5</definedName>
+Data: <sheetPr filterMode=1/>
+Data: cell A1 filled
+Data: cell B1 filled
+Data: cell C1 filled
+Data: cell A2 filled
+Data: cell B2 filled
+Data: cell C2 filled
+Data: row 3 hidden
+Data: cell A3 filled
+Data: cell B3 filled
+Data: cell C3 filled
+Data: cell A4 filled
+Data: cell B4 filled
+Data: cell C4 filled
+Data: row 5 hidden
+Data: cell A5 filled
+Data: cell B5 filled
+Data: cell C5 filled
+Data: <autoFilter ref=A1:C5><filterColumn colId=1><filters><filter val=a/></filters></filterColumn></autoFilter>
+Data: sheet view "Mine"
+Data: sheet view "Second"
+Data: sheet view "Second" filters A1:C5 of table 0
+Data: sheet view "Second" A1:C5: <columnFilter colId=1><filter colId=1><filters><filter val=a/></filters></filter></columnFilter>
+== protected	F50714D8B3E4
+sheet 1 Data
+sheet 2 Second
+name <definedName hidden=1 localSheetId=0 name=_xlnm._FilterDatabase>Data!$A$1:$C$5</definedName>
+Data: cell A1 filled
+Data: cell B1 filled
+Data: cell C1 filled
+Data: cell A2 filled
+Data: cell B2 filled
+Data: cell C2 filled
+Data: cell A3 filled
+Data: cell B3 filled
+Data: cell C3 filled
+Data: cell A4 filled
+Data: cell B4 filled
+Data: cell C4 filled
+Data: cell A5 filled
+Data: cell B5 filled
+Data: cell C5 filled
+Data: <sheetProtection objects=1 scenarios=1/>
+Data: <autoFilter ref=A1:C5/>
+Data: sheet view "Yours"
+Data: sheet view "Yours" filters A1:C5 of table 0
+== chars	0E079CA5E03B
+refused sheet-view "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy"
+sheet 1 Range
+sheet 2 Table
+name <definedName hidden=1 localSheetId=0 name=_xlnm._FilterDatabase>Range!$A$1:$C$8</definedName>
+Range: cell A1 filled
+Range: cell B1 filled
+Range: cell C1 filled
+Range: cell A2 filled
+Range: cell B2 filled
+Range: cell C2 filled
+Range: cell A3 filled
+Range: cell B3 filled
+Range: cell C3 filled
+Range: cell A4 filled
+Range: cell B4 filled
+Range: cell C4 filled
+Range: cell A5 filled
+Range: cell B5 filled
+Range: cell C5 filled
+Range: cell A6 filled
+Range: cell B6 filled
+Range: cell C6 filled
+Range: cell A7 filled
+Range: cell B7 filled
+Range: cell C7 filled
+Range: cell A8 filled
+Range: cell B8 filled
+Range: cell C8 filled
+Range: <autoFilter ref=A1:C8/>
+Table: cell A1 filled
+Table: cell B1 filled
+Table: cell C1 filled
+Table: cell A2 filled
+Table: cell B2 filled
+Table: cell C2 filled
+Table: cell A3 filled
+Table: cell B3 filled
+Table: cell C3 filled
+Table: cell A4 filled
+Table: cell B4 filled
+Table: cell C4 filled
+Table: cell A5 filled
+Table: cell B5 filled
+Table: cell C5 filled
+Table: cell A6 filled
+Table: cell B6 filled
+Table: cell C6 filled
+Table: cell A7 filled
+Table: cell B7 filled
+Table: cell C7 filled
+Table: cell A8 filled
+Table: cell B8 filled
+Table: cell C8 filled
+Range: sheet view "Beta"
+Range: sheet view "Beta" filters A1:C8 of table 0
+Range: sheet view "Beta" A1:C8: <columnFilter colId=1><filter colId=1><filters><filter val=b/><filter val=c/></filters></filter></columnFilter>
+Range: sheet view "Beta" A1:C8: <columnFilter colId=2><filter colId=2><filters><filter val=3/><filter val=7/></filters></filter></columnFilter>
+Range: sheet view "Only a"
+Range: sheet view "Only a" filters A1:C8 of table 0
+Range: sheet view "Only a" A1:C8: <columnFilter colId=1><filter colId=1><filters><filter val=a/></filters></filter></columnFilter>
+Range: sheet view "Only a" A1:C8: <sortRules/>
+Range: sheet view "Only a" A1:C8: <sortRule colId=2><sortCondition descending=1 ref=C1:C8/></sortRule>
+Range: sheet view "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+Range: sheet view "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx" filters A1:C8 of table 0
+Table: sheet view "Of table"
+Table: sheet view "Of table" filters A1:C8 of table 1
+Table: sheet view "Of table" A1:C8: <columnFilter colId=1><filter colId=1><filters><filter val=b/></filters></filter></columnFilter>
+Table: sheet view "Of table" A1:C8: <sortRules/>
+Table: sheet view "Of table" A1:C8: <sortRule colId=0><sortCondition ref=A1:A8/></sortRule>

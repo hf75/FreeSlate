@@ -1,0 +1,47 @@
+<t>
+  <anyURI>http://a.b/c</anyURI>
+  <base64Binary>QUJD</base64Binary>
+  <boolean>true</boolean>
+  <byte>-5</byte>
+  <date>2026-01-31</date>
+  <dateTime>2026-01-31T10:30:00</dateTime>
+  <decimal>12.50</decimal>
+  <double>1.5E3</double>
+  <duration>P1D</duration>
+  <float>0.1</float>
+  <gDay>---15</gDay>
+  <gMonth>--04</gMonth>
+  <gMonthDay>--04-15</gMonthDay>
+  <gYear>2026</gYear>
+  <gYearMonth>2026-04</gYearMonth>
+  <hexBinary>0A1B</hexBinary>
+  <ID>a1</ID>
+  <int>0042</int>
+  <integer>123456789012345678</integer>
+  <language>de</language>
+  <long>1234567890123</long>
+  <Name>n</Name>
+  <NCName>nc</NCName>
+  <negativeInteger>-3</negativeInteger>
+  <NMTOKEN>12</NMTOKEN>
+  <nonNegativeInteger>+4</nonNegativeInteger>
+  <nonPositiveInteger>-0</nonPositiveInteger>
+  <normalizedString> a  b </normalizedString>
+  <positiveInteger>77</positiveInteger>
+  <QName>q</QName>
+  <short>-300</short>
+  <string> =1+1 </string>
+  <time>10:30:00</time>
+  <token>t  k</token>
+  <unsignedByte>200</unsignedByte>
+  <unsignedInt>4000000000</unsignedInt>
+  <unsignedLong>18446744073709551615</unsignedLong>
+  <unsignedShort>65535</unsignedShort>
+  <anyType>12</anyType>
+  <anySimpleType>13</anySimpleType>
+  <colour>red</colour>
+  <price cur="EUR">9.90</price>
+  <many>1 2 3</many>
+  <either>5</either>
+  <bare>14</bare>
+</t>

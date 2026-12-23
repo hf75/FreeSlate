@@ -31,7 +31,7 @@ sealed class PagePainter : SheetPainter
     readonly double left, top, cellsLeft, cellsTop;
 
     PagePainter(PrintPage page, PrintJob job, int[] rows, int[] columns, double left, double top)
-        : base(page.Sheet, job.Paint, rows, columns, left + page.Sheet.HeadingWidth, top + page.Sheet.HeadingHeight)
+        : base(page.Sheet, job.Paint, new(page.Sheet.FromRight, page.Sheet.PageWidth), rows, columns, left + page.Sheet.HeadingWidth, top + page.Sheet.HeadingHeight)
     {
         this.page = page;
         this.job = job;
@@ -47,7 +47,9 @@ sealed class PagePainter : SheetPainter
         var width = print.HeadingWidth + columns.Sum(print.ColumnWidth);
         var height = print.HeadingHeight + rows.Sum(print.RowHeight);
         // Centred, the cells move by half the room left, in whole pixels (tests/corpus/xlsx/print/p-center).
-        var left = settings.CenterHorizontally ? print.Left + Math.Floor((print.PageWidth - print.Left - print.Right - width) / 2.0) - 4 : print.Left + 4;
+        // A sheet from right to left is laid out from the right margin, and turned as it is drawn (see SheetFlow).
+        var before = print.FromRight ? print.Right : print.Left;
+        var left = settings.CenterHorizontally ? before + Math.Floor((print.PageWidth - print.Left - print.Right - width) / 2.0) - 4 : before + 4;
         var top = settings.CenterVertically ? print.Top + Math.Floor((print.PageHeight - print.Top - print.Bottom - height) / 2.0) - 4 : print.Top + 4;
         return new PagePainter(page, job, rows, columns, left, top);
     }
@@ -58,7 +60,20 @@ sealed class PagePainter : SheetPainter
     /// <summary>A thin line is 8 pixels wide, scaled as the sheet is; each width is rounded by itself (c-linescale).</summary>
     protected override int LineWidth(int thins) => Math.Max(1, Scaled(8 * thins));
 
-    protected override void Gridline(double x, double y, double width, double height) => Bar(x, y, width, height);
+    protected override void Gridline(double x, double y, double width, double height) => Bar(flow.FromRight && height > width ? x - width : x, y, width, height);
+
+    /// <summary>
+    /// Of a sheet from right to left Excel prints the lines of a thin pen between the columns, the gridlines, the headings'
+    /// edges and the frame's sides 8 pixels right of where the lines across them and the texts say the columns part
+    /// (c-borders-grid, c-borders and p-headings turned round).
+    /// </summary>
+    protected override double Aside => flow.FromRight && !overCells ? 8 : 0;
+
+    /// <summary>
+    /// Drawings begin 7 pixels left of where they are turned to, and where a sheet prints its gridlines and headings as much
+    /// further right as those lines (d-objects, d-extent and d-layout turned round).
+    /// </summary>
+    protected override double DrawingsAside => !flow.FromRight ? 0 : print.Settings.Gridlines || print.Settings.Headings ? 1 : -7;
 
     /// <summary>A page's scene: its cells, gridlines, headings, frame, header and footer.</summary>
     public static PageScene Paint(PrintPage page, PrintJob job, int number, string paper)
@@ -129,8 +144,11 @@ sealed class PagePainter : SheetPainter
         var pixels = print.FontPixels(font.Size);
         var resolved = PrintMetrics.Font(family, font.Family, font.Bold, font.Italic);
         var widths = print.Metrics.Widths(family, font.Family, pixels, font.Bold, font.Italic);
-        var vertical = PrintMetrics.Vertical(resolved.Data, pixels);
-        var line = print.HeadingHeight;
+        // The row numbers stand where the texts of a default row do, the column letters where the font of the size they print
+        // in stands with its top 4 pixels under that of their row (scales, c-linescale).
+        var gap = PrintMetrics.ScaledBaseline(print.Metrics.DefaultBaseline, print.Scale);
+        var (ascent, _, leading) = Vertical(font);
+        var letterGap = print.HeadingHeight - ascent - leading - 4;
         var (headingRight, headingBottom) = (cellsLeft, cellsTop);
         // The edges between the row numbers and between the column letters, and the two that part them from the cells.
         Bar(cellsLeft - 4, top, 8, ys[^1] - top);
@@ -142,7 +160,7 @@ sealed class PagePainter : SheetPainter
             if (i > 0)
                 Bar(left, ys[i] - 4, headingRight - left, 8);
             var label = (rows[i] + 1).ToString(CultureInfo.InvariantCulture);
-            Label(label, left, headingRight, ys[i], ys[i + 1], widths, resolved, pixels, vertical, line);
+            Label(label, left, headingRight, ys[i], ys[i + 1], widths, resolved, pixels, gap);
         }
         for (var j = 0; j < columns.Length; j++)
         {
@@ -150,17 +168,18 @@ sealed class PagePainter : SheetPainter
                 continue;
             if (j > 0)
                 Bar(xs[j] - 4, top, 8, headingBottom - top);
-            Label(byNumbers ? (columns[j] + 1).ToString(CultureInfo.InvariantCulture) : CellRef.ColumnName(columns[j]), xs[j], xs[j + 1], top, headingBottom, widths, resolved, pixels, vertical, line);
+            Label(byNumbers ? (columns[j] + 1).ToString(CultureInfo.InvariantCulture) : CellRef.ColumnName(columns[j]), xs[j], xs[j + 1], top, headingBottom, widths, resolved, pixels, letterGap);
         }
     }
 
-    void Label(string text, double from, double to, double rowTop, double rowBottom, FontWidths widths, ResolvedFont font, int pixels,
-        (int Ascent, int Descent, int Leading) vertical, int line)
+    void Label(string text, double from, double to, double rowTop, double rowBottom, FontWidths widths, ResolvedFont font, int pixels, int gap)
     {
         var width = widths.Width(text);
-        var x = from + Math.Floor((to - from - width) / 2) + 4;
-        var baseline = rowBottom - (line - vertical.Ascent - vertical.Leading - 3);
-        var label = Text(text, x, baseline, widths, font, pixels, RgbColor.Black, bold: false, italic: false);
+        (from, to) = flow.FromRight ? (flow.X(to), flow.X(from)) : (from, to);
+        // 4 pixels right of the middle, on a sheet from right to left 3 left of it.
+        var room = Math.Floor((to - from - width) / 2);
+        var x = flow.FromRight ? to - room - 3 - width : from + room + 4;
+        var label = Text(text, x, rowBottom - gap, widths, font, pixels, RgbColor.Black, bold: false, italic: false);
         items.Add(new ClipItem(from * Pt, rowTop * Pt, (to - from) * Pt, (rowBottom - rowTop) * Pt, [label]));
     }
 
@@ -183,7 +202,8 @@ sealed class PagePainter : SheetPainter
     {
         if (width <= 0 || height <= 0)
             return;
-        Rect(x, y, width, height);
+        x = flow.X(x, width) + (height > width ? Aside : 0);
+        items.Add(new RectItem(x * Pt, y * Pt, width * Pt, height * Pt, RgbColor.Black));
         const double cap = Hairline / 2;
         if (width >= height)
             items.Add(new LineItem((x + 0.5) * Pt - cap, (y + 0.5) * Pt, (x + width - 0.5) * Pt + cap, (y + 0.5) * Pt, Hairline, RgbColor.Black));
