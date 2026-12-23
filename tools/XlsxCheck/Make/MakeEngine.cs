@@ -396,7 +396,7 @@ public static class MakeEngine
                 book.Unprotect(line.Get("password"));
                 break;
             default:
-                if (DrawingsEngine.Apply(sheet, line))
+                if (DrawingsEngine.Apply(sheet, line) || Extensions.Words.Any(w => w.Engine(book, sheet, line)))
                     break;
                 throw new InvalidDataException($"Line {line.Number}: '{line.Op}' is no operation.");
         }

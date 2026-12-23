@@ -89,6 +89,8 @@ public static class MakeFacts
             if ((string?)sheet.Attribute(XName.Get("id", OfficeRelationships)) is { } id && relations.TryGetValue(id, out var relation) && Xml(zip, relation.Target) is { } root)
                 facts.AddRange(Sheet(zip, relation.Target, root, formats, heights).Select(f => $"{name}: {f}"));
         }
+        foreach (var words in Extensions.Words)
+            facts.AddRange(words.Facts(zip));
         // One of Excel's own styles that no cell has says nothing.
         facts.RemoveAll(f => f.StartsWith("style [", StringComparison.Ordinal) && f[..(f.IndexOf(']') + 1)] is var used && !used.Contains("custom", StringComparison.Ordinal) && !facts.Exists(other => !ReferenceEquals(other, f) && other.EndsWith(used, StringComparison.Ordinal)));
         return facts;

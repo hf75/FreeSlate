@@ -15,9 +15,26 @@ static class SmallCheck
 {
     static int steps, wrong;
 
-    public static int Run()
+    /// <param name="names">Which of the steps in files of their own to take, and only those; none for all steps.</param>
+    public static int Run(List<string> names)
     {
         (steps, wrong) = (0, 0);
+        foreach (var more in XlsxCheck.Extensions.Steps.Where(s => names.Count == 0 || names.Contains(s.Name)))
+        {
+            var place = Directory.CreateTempSubdirectory("xlsxcheck").FullName;
+            try
+            {
+                more.Run(place);
+            }
+            finally
+            {
+                Directory.Delete(place, true);
+            }
+            Console.WriteLine($"  {more.Name}: {more.Steps} steps, {more.Wrong} otherwise");
+            (steps, wrong) = (steps + more.Steps, wrong + more.Wrong);
+        }
+        if (names.Count > 0)
+            return wrong;
         var folder = Directory.CreateTempSubdirectory("xlsxcheck").FullName;
         try
         {

@@ -31,7 +31,7 @@ switch (command)
     case "xlsb":
         return XlsbCheck.Read(filters, rest.Contains("--verbose"));
     case "small":
-        return SmallCheck.Run();
+        return SmallCheck.Run(filters);
     case "read":
         return ReadCheck.Run(Repo.Selected(filters), rest.Contains("--verbose"));
     case "formulas":
@@ -143,6 +143,8 @@ switch (command)
     case "truth" or "ask" or "rewritten" or "oracle" or "prefixes" or "entries" or "csvtruth" or "edits" or "print-reference" or "view-reference" or "xlstruth" or "pivottruth" or "make":
         Console.Error.WriteLine($"'{command}' needs Excel and therefore Windows.");
         return 1;
+    case var name when Extensions.Commands.FirstOrDefault(c => c.Name == name) is { } more:
+        return more.Run(filters, rest.Where(a => a.StartsWith("--", StringComparison.Ordinal)).ToList());
     default:
         Console.WriteLine("""
             XlsxCheck: checks the workbook engine against Excel.
@@ -234,5 +236,7 @@ switch (command)
                                projects' .xls files as .xlsx (artifacts/xlsx/formats/xls); --corpus or --projects
                                only one of the two, --redo again where done before
             """);
+        foreach (var more in Extensions.Commands)
+            Console.WriteLine($"  {more.Name,-16} {more.Help.ReplaceLineEndings("\n").Replace("\n", "\n" + new string(' ', 19))}");
         return 0;
 }

@@ -738,9 +738,14 @@ public static class MakeExcel
                 book.Unprotect(line.Get("password") ?? "");
                 break;
             default:
-                if (!DrawingsExcel.Apply(app, sheet, line, Path.GetTempPath(), new Func<string, int>(kind => ChartKinds[kind])))
-                    throw new FormatException($"Line {line.Number}: '{line.Op}' is no operation.");
-                break;
+                if (DrawingsExcel.Apply(app, sheet, line, Path.GetTempPath(), new Func<string, int>(kind => ChartKinds[kind])))
+                    break;
+                foreach (var words in Extensions.Words)
+                {
+                    if ((bool)words.Excel(app, book, sheet, line))
+                        return;
+                }
+                throw new FormatException($"Line {line.Number}: '{line.Op}' is no operation.");
         }
     }
 
