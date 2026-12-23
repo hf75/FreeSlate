@@ -13,7 +13,8 @@ sealed partial class BookWriter
             const int Most = 32;
             var section = Section("scenarios");
             var all = Children(section, "scenario").Select(s => (Scenario: s, Cells: Children(s, "inputCells")
-                .Select(c => CellRef.TryParse(Text(c, "r") ?? "", out var cell) && cell.Row < BookWriter.Rows && cell.Column < BookWriter.Columns && !Flag(c, "deleted") ? (Cell: cell, Value: XString.Decode(Text(c, "val") ?? "")) : ((CellRef, string)?)null)
+                .Select(c => CellRef.TryParse(Text(c, "r") ?? "", out var cell) && cell.Row < BookWriter.Rows && cell.Column < BookWriter.Columns && !Flag(c, "deleted")
+                    ? (Cell: cell, Value: XString.Decode(Text(c, "val") ?? ""), Format: Whole(c, "numFmtId") ?? 0) : ((CellRef Cell, string Value, int Format)?)null)
                 .Where(c => c != null).Select(c => c!.Value).Take(Most).ToList())).Where(s => s.Cells.Count > 0).ToList();
             if (all.Count == 0)
                 return;
@@ -24,19 +25,23 @@ sealed partial class BookWriter
             Output.End();
             foreach (var (scenario, cells) in all)
             {
-                // The format keeps who made a scenario; the engine writes only what the workbook says.
+                // The format keeps who made a scenario; the engine writes only what the workbook says. A blank stands for nobody:
+                // Excel 16 opens scenarios without a user, but ends when it is to save them as .xlsx (measured).
                 var (name, user, comment) = (Cut(XString.Decode(Text(scenario, "name") ?? ""), 255), Cut(XString.Decode(Text(scenario, "user") ?? ""), 52), Cut(XString.Decode(Text(scenario, "comment") ?? ""), 255));
+                if (user.Length == 0)
+                    user = " ";
                 Output.Begin(Rt.Scenario).U16(cells.Count).U8(Flag(scenario, "locked") ? 1 : 0).U8(Flag(scenario, "hidden") ? 1 : 0).U8(name.Length).U8(comment.Length).U8(user.Length);
-                Output.Uncounted(name);
-                if (user.Length > 0)
-                    Output.Text(user);
+                Output.Uncounted(name).Text(user);
                 if (comment.Length > 0)
                     Output.Text(comment);
-                foreach (var (cell, _) in cells)
+                foreach (var (cell, _, _) in cells)
                     Output.U16(cell.Row).U16(cell.Column);
-                foreach (var (_, value) in cells)
+                foreach (var (_, value, _) in cells)
                     Output.Text(Cut(value, 218));
-                Output.Zeros(2 * cells.Count).End();
+                // The specification calls these words unused; they are the number formats (measured).
+                foreach (var (_, _, format) in cells)
+                    Output.U16(owner.styles.FormatPlace(format));
+                Output.End();
             }
         }
 

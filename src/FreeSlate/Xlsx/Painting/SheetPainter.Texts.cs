@@ -924,7 +924,7 @@ abstract partial class SheetPainter
     {
         if (sheet.RichText(row, column) is { } own && own.Text == text)
         {
-            var runs = own.Runs(font);
+            var runs = own.Runs(font, styles.DefaultFont);
             if (runs.Count > 0)
             {
                 rich = true;

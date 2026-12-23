@@ -46,6 +46,9 @@ sealed partial class TokenWriter(TokenFormat format, TokenTables tables)
     /// <summary>.xls has no tokens for the formula: #VALUE! stands in its place, as Excel writes it, and the cell keeps its value.</summary>
     public bool Replaced { get; private set; }
 
+    /// <summary>.xls has not the rows or columns the formula written last names: #REF! stands in their place.</summary>
+    public bool Clipped { get; private set; }
+
     /// <summary>
     /// Whether several cells can share the formula written last. Cells of other sheets and workbooks, tables, constants
     /// of arrays and joined or intersected areas cannot be shared: Excel refuses a file that does it (measured), and
@@ -73,7 +76,7 @@ sealed partial class TokenWriter(TokenFormat format, TokenTables tables)
         arrays = place is TokenPlace.Array or TokenPlace.Name or TokenPlace.Rule or TokenPlace.Value;
         distances = place is not (TokenPlace.Cell or TokenPlace.Array);
         (count, extraCount, volatility, functionDepth, singled) = (0, 0, false, 0, 0);
-        (Replaced, Shareable, Problem) = (false, true, null);
+        (Replaced, Clipped, Shareable, Problem) = (false, false, true, null);
         intersected = -1;
         chain.Clear();
         try

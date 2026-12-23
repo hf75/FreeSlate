@@ -62,13 +62,16 @@ sealed partial class BookWriter
                 if (kind == 3 && formula.Root is TextNode list)
                 {
                     given = true;
-                    var entries = Cut(list.Value, 255).Replace(',', '\0');
+                    var entries = Kept(list.Value, 255, ranges[0]).Replace(',', '\0');
                     return new FormulaTokens(new BiffWriter().U8(0x17).ShortText(entries).ToArray(), []);
                 }
-                return owner.Encode(text, FormulaPlace.Range, Index, ranges[0].Row, ranges[0].Column) is { Extra.Length: 0 } written ? written : null;
+                return owner.Encode(formula, kind == 3 ? TokenPlace.List : TokenPlace.Validation, Index, ranges[0].Row, ranges[0].Column) is { Extra.Length: 0 } written ? written : null;
             }
             if (Formula(first) is not { } one || Formula(kind is 0 or 3 or 7 ? null : second) is not { } two)
+            {
+                Lost(CompatibilityProblem.Validations, CompatibilityLoss.Content, ranges[0]);
                 return 0;
+            }
             var flags = kind | Math.Max(0, Array.IndexOf(ValidationStyles, Text(rule, "errorStyle") ?? "stop")) << 4 | (given ? 0x80 : 0) | (Flag(rule, "allowBlank") ? 0x100 : 0)
                 | (Flag(rule, "showDropDown") ? 0x200 : 0) | Math.Max(0, Array.IndexOf(InputModes, Text(rule, "imeMode") ?? "noControl")) << 10
                 | (Flag(rule, "showInputMessage") ? 0x40000 : 0) | (Flag(rule, "showErrorMessage") ? 0x80000 : 0) | sign << 20;
@@ -90,7 +93,7 @@ sealed partial class BookWriter
             return count;
 
             // None is a text of one character of nothing.
-            void Message(string name, int most) => records.Text(Cut(XString.Decode(Text(rule, name) ?? ""), most) is { Length: > 0 } text ? text : "\0");
+            void Message(string name, int most) => records.Text(Kept(XString.Decode(Text(rule, name) ?? ""), most, ranges[0]) is { Length: > 0 } text ? text : "\0");
         }
     }
 }

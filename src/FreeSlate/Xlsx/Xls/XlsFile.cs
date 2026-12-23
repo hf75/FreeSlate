@@ -24,11 +24,22 @@ static class XlsFile
     {
         if (IsRecords(bytes))
             return XlsReader.Read(XlsCrypto.Decrypt(bytes, password), sheetName);
-        var book = XlsReader.Read(XlsCrypto.Decrypt(Stream(bytes, out _), password), sheetName);
+        var stream = XlsCrypto.Decrypt(Stream(bytes, out _), password);
+        var book = XlsReader.Read(stream, sheetName);
         var root = new Lazy<CompoundStorage?>(() => Storages(bytes));
         book.Storage = name => root.Value?.Storage(name);
-        if (book.Version >= 0x0600 && root.Value is { } storages)
-            (book.Project, book.ProjectSignatures) = Project(storages);
+        if (book.Version < 0x0600)
+            return book;
+        (book.Records, book.File) = (stream, root.Value);
+        if (book.File is not { } file)
+            return book;
+        // The data of pivot tables are encrypted with the workbook, each of their streams as one from its beginning on (measured).
+        if (file.Storage(PivotNumbers.Storage) is { } pivots && XlsCrypto.Seal.Of(stream, password) is { } seal)
+        {
+            foreach (var (_, data) in pivots.Streams)
+                seal.Encrypt(data, whole: true);
+        }
+        (book.Project, book.ProjectSignatures) = Project(file);
         return book;
     }
 
