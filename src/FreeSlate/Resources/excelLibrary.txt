@@ -282,7 +282,7 @@ enum XlFormulaVersion xlReplaceFormula = 0, xlReplaceFormula2
 enum XlCellControlType xlTypeNone = 0, xlTypeUnknown, xlTypeCheckbox
 enum XlPythonMarshalMode xlPythonObject = 1, xlExcelValue
 enum XlPythonRuntime xlStable = 0, xlLatest
-type AboveAverage
+type AboveAverage open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -303,7 +303,7 @@ type AboveAverage
  gl ScopeType As XlPivotConditionScope
  gl CalcFor As XlCalcFor
  gl NumStdDev As Long
-type Action
+type Action open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -313,7 +313,7 @@ type Action
  g Coordinate As String
  g Content As String
  m Execute
-type Actions
+type Actions open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -321,7 +321,7 @@ type Actions
  gn _NewEnum As Object
  g Item(Index) As Action
  g Count As Long
-type AddIn
+type AddIn open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -337,7 +337,7 @@ type AddIn
  g progID As String
  g CLSID As String
  g IsOpen As Boolean
-type AddIns
+type AddIns open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -346,7 +346,7 @@ type AddIns
  g Item(Index) As AddIn
  gn _NewEnum As Object
  gd _Default(Index) As AddIn
-type AddIns2
+type AddIns2 open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -361,20 +361,20 @@ type Adjustments
  g Parent As Object
  g Count As Long
  gld Item(Index As Long) As Single
-type AllowEditRange
+type AllowEditRange open
  gl Title As String
  gs Range As Range
  m ChangePassword(Password As String)
  m Delete
  m Unprotect([Password])
  g Users As UserAccessList
-type AllowEditRanges
+type AllowEditRanges open
  g Count As Long
  g Item(Index) As AllowEditRange
  m Add(Title As String, Range As Range, [Password]) As AllowEditRange
  gd _Default(Index) As AllowEditRange
  gn _NewEnum As Object
-type Application
+type Application open
  g Application As Application
  g Creator As XlCreator
  g Parent As Application
@@ -760,7 +760,7 @@ type Application
  eh RemoteWorkbookNewChart(Wb As Workbook, Ch As Chart)
  eh RemoteSheetBeforeDelete(Sh As Object)
  eh RemoteSheetPivotTableUpdate(Sh As Object, Target As PivotTable)
-type Arc hidden
+type Arc hidden open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -804,7 +804,7 @@ type Arc hidden
  gl ReadingOrder As Long
  g Border As Border
  g Interior As Interior
-type Arcs hidden
+type Arcs hidden open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -849,7 +849,7 @@ type Arcs hidden
  m Group As GroupObject
  m Item(Index) As Object
  mn _NewEnum As Object
-type Areas
+type Areas open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -857,14 +857,14 @@ type Areas
  g Item(Index As Long) As Range
  gn _NewEnum As Object
  gd _Default(Index As Long) As Range
-type Author
+type Author open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
  g Name As String
  g ProviderID As String
  g UserID As String
-type AutoCorrect
+type AutoCorrect open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -882,7 +882,7 @@ type AutoCorrect
  glh TruncateLeadingZeros As Boolean
  glh TruncateLargeNumbers As Boolean
  glh ConvertNumbersWithECharacter As Boolean
-type AutoFilter
+type AutoFilter open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -893,14 +893,14 @@ type AutoFilter
  m ApplyFilter
  m ShowAllData
  g Sort As Sort
-type AutoRecover
+type AutoRecover open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
  gl Enabled As Boolean
  gl Time As Long
  gl Path As String
-type Axes
+type Axes open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -908,7 +908,7 @@ type Axes
  m Item(Type As XlAxisType, [AxisGroup As XlAxisGroup = 1]) As Axis
  mn _NewEnum As Object
  md _Default(Type As XlAxisType, [AxisGroup As XlAxisGroup = 1]) As Axis
-type Axis
+type Axis open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -962,7 +962,7 @@ type Axis
  gl CategorySortOrder As XlCategorySortOrder
  m SetProperty(ID As String, Value)
  m GetProperty(ID As String) As Variant
-type AxisTitle
+type AxisTitle open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -995,7 +995,7 @@ type AxisTitle
  gl FormulaR1C1Local As String
  m SetProperty(ID As String, Value)
  m GetProperty(ID As String) As Variant
-type Border
+type Border open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -1005,7 +1005,7 @@ type Border
  gl Weight
  gl ThemeColor
  gl TintAndShade
-type Borders
+type Borders open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -1020,7 +1020,7 @@ type Borders
  gd _Default(Index As XlBordersIndex) As Border
  gl ThemeColor
  gl TintAndShade
-type Button hidden
+type Button hidden open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -1068,7 +1068,7 @@ type Button hidden
  gl DismissButton As Boolean
  gl HelpButton As Boolean
  gl PhoneticAccelerator
-type Buttons hidden
+type Buttons hidden open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -1117,7 +1117,7 @@ type Buttons hidden
  m Group As GroupObject
  m Item(Index) As Object
  mn _NewEnum As Object
-type CalculatedFields
+type CalculatedFields open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -1127,7 +1127,7 @@ type CalculatedFields
  gd _Default(Field) As PivotField
  mn _NewEnum As Object
  m Add(Name As String, Formula As String, [UseStandardFormula]) As PivotField
-type CalculatedItems
+type CalculatedItems open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -1137,7 +1137,7 @@ type CalculatedItems
  gd _Default(Field) As PivotItem
  mn _NewEnum As Object
  m Add(Name As String, Formula As String, [UseStandardFormula]) As PivotItem
-type CalculatedMember
+type CalculatedMember open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -1157,7 +1157,7 @@ type CalculatedMember
  g ParentHierarchy As String
  g ParentMember As String
  g NumberFormat As XlCalcMemNumberFormatType
-type CalculatedMembers
+type CalculatedMembers open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -1186,20 +1186,20 @@ type CalloutFormat
  gl Gap As Single
  g Length As Single
  gl Type As MsoCalloutType
-type CategoryCollection
+type CategoryCollection open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
  g Count As Long
  m Item(Index) As ChartCategory
  md _Default(Index) As ChartCategory
-type CellControl
+type CellControl open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
  g Type
  m SetCheckbox
-type CellFormat
+type CellFormat open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -1219,7 +1219,7 @@ type CellFormat
  gl FormulaHidden
  gl MergeCells
  m Clear
-type Characters
+type Characters open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -1406,7 +1406,7 @@ type Chart
  e Calculate
  eh RemoteResize
  eh RemoteSeriesChange(SeriesIndex As Long, PointIndex As Long)
-type ChartArea
+type ChartArea open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -1429,13 +1429,13 @@ type ChartArea
  g Format As ChartFormat
  gl RoundedCorners As Boolean
  m ClearContents As Variant
-type ChartCategory
+type ChartCategory open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
  g Name As String
  gl IsFiltered As Boolean
-type ChartColorFormat hidden
+type ChartColorFormat hidden open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -1443,7 +1443,7 @@ type ChartColorFormat hidden
  g RGB As Long
  gd _Default As Long
  g Type As Long
-type ChartFillFormat hidden
+type ChartFillFormat hidden open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -1468,7 +1468,7 @@ type ChartFillFormat hidden
  g TextureType As MsoTextureType
  g Type As MsoFillType
  gl Visible As MsoTriState
-type ChartFormat
+type ChartFormat open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -1482,7 +1482,7 @@ type ChartFormat
  g ThreeD As ThreeDFormat
  g Adjustments As Adjustments
  gl AutoShapeType As MsoAutoShapeType
-type ChartGroup
+type ChartGroup open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -1523,14 +1523,14 @@ type ChartGroup
  gl BinsOverflowValue As Double
  gl BinsUnderflowEnabled As Boolean
  gl BinsUnderflowValue As Double
-type ChartGroups
+type ChartGroups open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
  g Count As Long
  m Item(Index) As ChartGroup
  mn _NewEnum As Object
-type ChartObject
+type ChartObject open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -1566,7 +1566,7 @@ type ChartObject
  gh Interior As Interior
  gl Shadow As Boolean
  m Copy As Variant
-type ChartObjects
+type ChartObjects open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -1601,7 +1601,7 @@ type ChartObjects
  m Item(Index) As Object
  mn _NewEnum As Object
  md _Default(Index) As Object
-type Charts
+type Charts open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -1622,14 +1622,14 @@ type Charts
  mh _PrintOut([From], [To], [Copies], [Preview], [ActivePrinter], [PrintToFile], [Collate], [PrToFileName])
  m PrintOut([From], [To], [Copies], [Preview], [ActivePrinter], [PrintToFile], [Collate], [PrToFileName])
  m Add2([Before], [After], [Count], [NewLayout]) As Chart
-type ChartSeriesGradientStopData
+type ChartSeriesGradientStopData open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
  g StopColor As SeriesGradientStopColorFormat
  gl StopPositionType As XlGradientStopPositionType
  gl StopValue As String
-type ChartTitle
+type ChartTitle open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -1662,12 +1662,12 @@ type ChartTitle
  gl FormulaR1C1Local As String
  m SetProperty(ID As String, Value)
  m GetProperty(ID As String) As Variant
-type ChartView
+type ChartView open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
  g Sheet As Object
-type CheckBox hidden
+type CheckBox hidden open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -1708,7 +1708,7 @@ type CheckBox hidden
  gl LinkedCell As String
  gl PhoneticAccelerator
  gl Value
-type CheckBoxes hidden
+type CheckBoxes hidden open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -1760,7 +1760,7 @@ type ColorFormat
  gl TintAndShade As Single
  gl ObjectThemeColor As MsoThemeColorIndex
  gl Brightness As Single
-type ColorScale
+type ColorScale open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -1776,17 +1776,17 @@ type ColorScale
  g PTCondition As Boolean
  gl ScopeType As XlPivotConditionScope
  g ColorScaleCriteria As ColorScaleCriteria
-type ColorScaleCriteria
+type ColorScaleCriteria open
  g Count As Long
  gd _Default(Index) As ColorScaleCriterion
  gn _NewEnum As Object
  g Item(Index) As ColorScaleCriterion
-type ColorScaleCriterion
+type ColorScaleCriterion open
  g Index As Long
  gl Type As XlConditionValueTypes
  gl Value
  g FormatColor As FormatColor
-type ColorStop
+type ColorStop open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -1795,7 +1795,7 @@ type ColorStop
  gl ThemeColor As Long
  gl TintAndShade
  gl Position As Double
-type ColorStops
+type ColorStops open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -1805,7 +1805,7 @@ type ColorStops
  gd _Default(Index) As ColorStop
  gn _NewEnum As Object
  m Clear
-type Comment
+type Comment open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -1816,7 +1816,7 @@ type Comment
  m Delete
  m Next As Comment
  m Previous As Comment
-type Comments
+type Comments open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -1824,7 +1824,7 @@ type Comments
  m Item(Index As Long) As Comment
  gd _Default(Index As Long) As Comment
  gn _NewEnum As Object
-type CommentsThreaded
+type CommentsThreaded open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -1832,7 +1832,7 @@ type CommentsThreaded
  m Item(Index As Long) As CommentThreaded
  gd _Default(Index As Long) As CommentThreaded
  gn _NewEnum As Object
-type CommentThreaded
+type CommentThreaded open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -1845,14 +1845,14 @@ type CommentThreaded
  m Next As CommentThreaded
  m Previous As CommentThreaded
  gl Resolved As Boolean
-type ConditionValue
+type ConditionValue open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
  m Modify(newtype As XlConditionValueTypes, [newvalue])
  g Type As XlConditionValueTypes
  g Value
-type Connections
+type Connections open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -1864,7 +1864,7 @@ type Connections
  gn _NewEnum As Object
  m Add2(Name As String, Description As String, ConnectionString, CommandText, [lCmdtype], [CreateModelConnection], [ImportRelationships]) As WorkbookConnection
  m AddFromFile(Filename As String, [CreateModelConnection], [ImportRelationships]) As WorkbookConnection
-type ConnectorFormat
+type ConnectorFormat open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -1879,7 +1879,7 @@ type ConnectorFormat
  g EndConnectedShape As Shape
  g EndConnectionSite As Long
  gl Type As MsoConnectorType
-type ControlFormat
+type ControlFormat open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -1902,7 +1902,7 @@ type ControlFormat
  gl SmallChange As Long
  gld _Default As Long
  gl Value As Long
-type Corners hidden
+type Corners hidden open
  g Application As Application
  g Creator As XlCreator
  gh Parent As Object
@@ -1955,7 +1955,7 @@ type CubeFields
  gn _NewEnum As Object
  m AddSet(Name As String, Caption As String) As CubeField
  m GetMeasure(AttributeHierarchy, Function As XlConsolidationFunction, [Caption]) As CubeField
-type CustomProperties
+type CustomProperties open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -1964,7 +1964,7 @@ type CustomProperties
  gd _Default(Index) As CustomProperty
  g Item(Index) As CustomProperty
  gn _NewEnum As Object
-type CustomProperty
+type CustomProperty open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -1972,7 +1972,7 @@ type CustomProperty
  gl Value
  gd _Default
  m Delete
-type CustomView
+type CustomView open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -1981,7 +1981,7 @@ type CustomView
  g RowColSettings As Boolean
  m Show
  m Delete
-type CustomViews
+type CustomViews open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -1990,7 +1990,7 @@ type CustomViews
  m Add(ViewName As String, [PrintSettings], [RowColSettings]) As CustomView
  gd _Default(ViewName) As CustomView
  gn _NewEnum As Object
-type Databar
+type Databar open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -2017,13 +2017,13 @@ type Databar
  g AxisColor As Object
  g BarBorder As DataBarBorder
  g NegativeBarFormat As NegativeBarFormat
-type DataBarBorder
+type DataBarBorder open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
  gl Type As XlDataBarBorderType
  g Color As Object
-type DataFeedConnection
+type DataFeedConnection open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -2043,7 +2043,7 @@ type DataFeedConnection
  m CancelRefresh
  m Refresh
  m SaveAsODC(ODCFileName As String, [Description], [Keywords])
-type DataLabel
+type DataLabel open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -2090,7 +2090,7 @@ type DataLabel
  gl Width As Double
  m SetProperty(ID As String, Value)
  m GetProperty(ID As String) As Variant
-type DataLabels
+type DataLabels open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -2129,7 +2129,7 @@ type DataLabels
  gl ShowRange As Boolean
  m SetProperty(ID As String, Value)
  m GetProperty(ID As String) As Variant
-type DataTable
+type DataTable open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -2143,7 +2143,7 @@ type DataTable
  m Delete
  glh AutoScaleFont
  g Format As ChartFormat
-type DefaultPivotTableLayoutOptions
+type DefaultPivotTableLayoutOptions open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -2213,7 +2213,7 @@ type DefaultWebOptions
  g FolderSuffix As String
  gl TargetBrowser As MsoTargetBrowser
  gl SaveNewWebPagesAsWebArchives As Boolean
-type Diagram hidden
+type Diagram hidden open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -2262,12 +2262,12 @@ type DiagramNodes hidden
  m SelectAll
  g Parent As Object
  g Count As Long
-type Dialog
+type Dialog open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
  m Show([Arg1], [Arg2], [Arg3], [Arg4], [Arg5], [Arg6], [Arg7], [Arg8], [Arg9], [Arg10], [Arg11], [Arg12], [Arg13], [Arg14], [Arg15], [Arg16], [Arg17], [Arg18], [Arg19], [Arg20], [Arg21], [Arg22], [Arg23], [Arg24], [Arg25], [Arg26], [Arg27], [Arg28], [Arg29], [Arg30]) As Boolean
-type DialogFrame hidden
+type DialogFrame hidden open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -2286,7 +2286,7 @@ type DialogFrame hidden
  m CheckSpelling([CustomDictionary], [IgnoreUppercase], [AlwaysSuggest], [SpellLang]) As Variant
  gl LockedText As Boolean
  gl Text As String
-type Dialogs
+type Dialogs open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -2294,7 +2294,7 @@ type Dialogs
  g Item(Index As XlBuiltInDialog) As Dialog
  gd _Default(Index As XlBuiltInDialog) As Dialog
  gn _NewEnum As Object
-type DialogSheet hidden
+type DialogSheet hidden open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -2397,7 +2397,7 @@ type DialogSheet hidden
  gl Focus
  m Hide([Cancel]) As Boolean
  m Show As Boolean
-type DialogSheets hidden
+type DialogSheets hidden open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -2418,12 +2418,12 @@ type DialogSheets hidden
  mh _PrintOut([From], [To], [Copies], [Preview], [ActivePrinter], [PrintToFile], [Collate], [PrToFileName])
  m PrintOut([From], [To], [Copies], [Preview], [ActivePrinter], [PrintToFile], [Collate], [PrToFileName])
  m Add2([Before], [After], [Count], [NewLayout]) As Object
-type DialogSheetView
+type DialogSheetView open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
  g Sheet As Object
-type DisplayFormat
+type DisplayFormat open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -2445,7 +2445,7 @@ type DisplayFormat
  g ShrinkToFit
  g VerticalAlignment
  g WrapText
-type DisplayUnitLabel
+type DisplayUnitLabel open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -2477,7 +2477,7 @@ type DisplayUnitLabel
  gl FormulaR1C1Local As String
  m SetProperty(ID As String, Value)
  m GetProperty(ID As String) As Variant
-type DownBars
+type DownBars open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -2490,7 +2490,7 @@ type DownBars
  g Format As ChartFormat
  m SetProperty(ID As String, Value)
  m GetProperty(ID As String) As Variant
-type Drawing hidden
+type Drawing hidden open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -2538,7 +2538,7 @@ type Drawing hidden
  m AddVertex(Left As Double, Top As Double) As Variant
  m Reshape(Vertex As Long, Insert As Boolean, [Left], [Top]) As Variant
  g Vertices([Index1], [Index2])
-type DrawingObjects hidden
+type DrawingObjects hidden open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -2615,7 +2615,7 @@ type DrawingObjects hidden
  m Group As GroupObject
  m LinkCombo([Link]) As Variant
  mn _NewEnum As Object
-type Drawings hidden
+type Drawings hidden open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -2662,7 +2662,7 @@ type Drawings hidden
  m Group As GroupObject
  m Item(Index) As Object
  mn _NewEnum As Object
-type DropDown hidden
+type DropDown hidden open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -2707,7 +2707,7 @@ type DropDown hidden
  g Characters([Start], [Length]) As Characters
  gl DropDownLines As Long
  gl Text As String
-type DropDowns hidden
+type DropDowns hidden open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -2751,7 +2751,7 @@ type DropDowns hidden
  m Group As GroupObject
  m Item(Index) As Object
  mn _NewEnum As Object
-type DropLines
+type DropLines open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -2760,7 +2760,7 @@ type DropLines
  g Border As Border
  m Delete As Variant
  g Format As ChartFormat
-type EditBox hidden
+type EditBox hidden open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -2798,7 +2798,7 @@ type EditBox hidden
  g LinkedObject As String
  gl MultiLine As Boolean
  gl PasswordEdit As Boolean
-type EditBoxes hidden
+type EditBoxes hidden open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -2836,13 +2836,13 @@ type EditBoxes hidden
  m Group As GroupObject
  m Item(Index) As Variant
  mn _NewEnum As Object
-type Error
+type Error open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
  g Value As Boolean
  gl Ignore As Boolean
-type ErrorBars
+type ErrorBars open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -2855,7 +2855,7 @@ type ErrorBars
  g Format As ChartFormat
  m SetProperty(ID As String, Value)
  m GetProperty(ID As String) As Variant
-type ErrorCheckingOptions
+type ErrorCheckingOptions open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -2872,20 +2872,20 @@ type ErrorCheckingOptions
  gl InconsistentTableFormula As Boolean
  gl MisleadingNumberFormats As Boolean
  glh OutdatedLinkedDataType As Boolean
-type Errors
+type Errors open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
  g Item(Index) As Error
  gd _Default(Index) As Error
-type FileExportConverter
+type FileExportConverter open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
  g Extensions As String
  g Description As String
  g FileFormat As Long
-type FileExportConverters
+type FileExportConverters open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -2930,7 +2930,7 @@ type FillFormat
  gl RotateWithObject As MsoTriState
  g PictureEffects As PictureEffects
  gl GradientAngle As Single
-type Filter
+type Filter open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -2940,7 +2940,7 @@ type Filter
  g Criteria2
  gl Operator As XlAutoFilterOperator
  g Count As Long
-type Filters
+type Filters open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -2948,7 +2948,7 @@ type Filters
  gd _Default(Index As Long) As Filter
  g Item(Index As Long) As Filter
  gn _NewEnum As Object
-type Floor
+type Floor open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -2962,7 +2962,7 @@ type Floor
  m Paste
  gl Thickness As Long
  g Format As ChartFormat
-type Font
+type Font open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -2983,7 +2983,7 @@ type Font
  gl ThemeColor
  gl TintAndShade
  gl ThemeFont As XlThemeFont
-type FormatColor
+type FormatColor open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -2991,7 +2991,7 @@ type FormatColor
  gl ColorIndex As XlColorIndex
  gl ThemeColor
  gl TintAndShade
-type FormatCondition
+type FormatCondition open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -3017,7 +3017,7 @@ type FormatCondition
  m SetLastPriority
  g PTCondition As Boolean
  gl ScopeType As XlPivotConditionScope
-type FormatConditions
+type FormatConditions open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -3033,13 +3033,13 @@ type FormatConditions
  m AddTop10 As Object
  m AddAboveAverage As Object
  m AddUniqueValues As Object
-type FreeformBuilder
+type FreeformBuilder open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
  m AddNodes(SegmentType As MsoSegmentType, EditingType As MsoEditingType, X1 As Single, Y1 As Single, [X2], [Y2], [X3], [Y3])
  m ConvertToShape As Shape
-type FullSeriesCollection
+type FullSeriesCollection open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -3097,7 +3097,7 @@ type Global
  g Worksheets As Sheets
  g Excel4IntlMacroSheets As Sheets
  g Excel4MacroSheets As Sheets
-type Graphic
+type Graphic open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -3112,7 +3112,7 @@ type Graphic
  gl Height As Single
  gl LockAspectRatio As MsoTriState
  gl Width As Single
-type Gridlines
+type Gridlines open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -3123,7 +3123,7 @@ type Gridlines
  g Format As ChartFormat
  m SetProperty(ID As String, Value)
  m GetProperty(ID As String) As Variant
-type GroupBox hidden
+type GroupBox hidden open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -3159,7 +3159,7 @@ type GroupBox hidden
  gl Accelerator
  gl Display3DShading As Boolean
  gl PhoneticAccelerator
-type GroupBoxes hidden
+type GroupBoxes hidden open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -3196,7 +3196,7 @@ type GroupBoxes hidden
  m Group As GroupObject
  m Item(Index) As Object
  mn _NewEnum As Object
-type GroupObject hidden
+type GroupObject hidden open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -3241,7 +3241,7 @@ type GroupObject hidden
  m Ungroup As Object
  gl VerticalAlignment
  gl ReadingOrder As Long
-type GroupObjects hidden
+type GroupObjects hidden open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -3286,7 +3286,7 @@ type GroupObjects hidden
  m Group As GroupObject
  m Item(Index) As Object
  mn _NewEnum As Object
-type GroupShapes
+type GroupShapes open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -3295,10 +3295,10 @@ type GroupShapes
  md _Default(Index) As Shape
  gn _NewEnum As Object
  g Range(Index) As ShapeRange
-type HeaderFooter
+type HeaderFooter open
  gl Text As String
  g Picture As Graphic
-type HiLoLines
+type HiLoLines open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -3307,7 +3307,7 @@ type HiLoLines
  g Border As Border
  m Delete As Variant
  g Format As ChartFormat
-type HPageBreak
+type HPageBreak open
  g Application As Application
  g Creator As XlCreator
  g Parent As Worksheet
@@ -3316,7 +3316,7 @@ type HPageBreak
  gl Type As XlPageBreak
  g Extent As XlPageBreakExtent
  gs Location As Range
-type HPageBreaks
+type HPageBreaks open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -3325,7 +3325,7 @@ type HPageBreaks
  gd _Default(Index As Long) As HPageBreak
  gn _NewEnum As Object
  m Add(Before As Object) As HPageBreak
-type Hyperlink
+type Hyperlink open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -3342,7 +3342,7 @@ type Hyperlink
  gl ScreenTip As String
  gl TextToDisplay As String
  m CreateNewDocument(Filename As String, EditNow As Boolean, Overwrite As Boolean)
-type Hyperlinks
+type Hyperlinks open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -3352,24 +3352,24 @@ type Hyperlinks
  gd _Default(Index) As Hyperlink
  gn _NewEnum As Object
  m Delete
-type ICanvasShapes hidden
-type Icon
+type ICanvasShapes hidden open
+type Icon open
  g Application As Application
  g Creator As XlCreator
  g Parent As IconSet
  g Index As Long
-type IconCriteria
+type IconCriteria open
  g Count As Long
  gd _Default(Index) As IconCriterion
  gn _NewEnum As Object
  g Item(Index) As IconCriterion
-type IconCriterion
+type IconCriterion open
  g Index As Long
  gl Type As XlConditionValueTypes
  gl Value
  gl Operator As Long
  gl Icon As XlIcon
-type IconSet
+type IconSet open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -3378,7 +3378,7 @@ type IconSet
  gd _Default(Index) As Icon
  gn _NewEnum As Object
  g Item(Index) As Icon
-type IconSetCondition
+type IconSetCondition open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -3398,7 +3398,7 @@ type IconSetCondition
  gl Formula As String
  gl IconSet
  g IconCriteria As IconCriteria
-type IconSets
+type IconSets open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -3406,7 +3406,7 @@ type IconSets
  gd _Default(Index) As Object
  gn _NewEnum As Object
  g Item(Index) As Object
-type IDummy hidden
+type IDummy hidden open
  m _ActiveSheetOrChart As Long
  m RGB As Long
  m ChDir As Long
@@ -3420,7 +3420,7 @@ type IDummy hidden
  m ThemeColorScheme As Long
  m ThemeEffectScheme As Long
  m Load As Long
-type Interior
+type Interior open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -3435,18 +3435,18 @@ type Interior
  gl PatternThemeColor
  gl PatternTintAndShade
  g Gradient As Object
-type IRtdServer
+type IRtdServer open
  m ServerStart(CallbackObject As IRTDUpdateEvent) As Long
  m ConnectData(TopicID As Long, Strings As Variant(), ByRef GetNewValues As Boolean) As Variant
  m RefreshData(ByRef TopicCount As Long) As Variant()
  m DisconnectData(TopicID As Long)
  m Heartbeat As Long
  m ServerTerminate
-type IRTDUpdateEvent
+type IRTDUpdateEvent open
  m UpdateNotify
  gl HeartbeatInterval As Long
  m Disconnect
-type Label hidden
+type Label hidden open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -3481,7 +3481,7 @@ type Label hidden
  gl Text As String
  gl Accelerator
  gl PhoneticAccelerator
-type Labels hidden
+type Labels hidden open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -3517,7 +3517,7 @@ type Labels hidden
  m Group As GroupObject
  m Item(Index) As Object
  mn _NewEnum As Object
-type LeaderLines
+type LeaderLines open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -3525,7 +3525,7 @@ type LeaderLines
  m Delete
  m Select
  g Format As ChartFormat
-type Legend
+type Legend open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -3549,7 +3549,7 @@ type Legend
  g Format As ChartFormat
  m SetProperty(ID As String, Value)
  m GetProperty(ID As String) As Variant
-type LegendEntries
+type LegendEntries open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -3557,7 +3557,7 @@ type LegendEntries
  m Item(Index) As LegendEntry
  mn _NewEnum As Object
  md _Default(Index) As LegendEntry
-type LegendEntry
+type LegendEntry open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -3572,7 +3572,7 @@ type LegendEntry
  g Width As Double
  g Height As Double
  g Format As ChartFormat
-type LegendKey
+type LegendKey open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -3599,7 +3599,7 @@ type LegendKey
  gl Shadow As Boolean
  gl PictureUnit2 As Double
  g Format As ChartFormat
-type Line hidden
+type Line hidden open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -3631,7 +3631,7 @@ type Line hidden
  gl ArrowHeadStyle
  gl ArrowHeadWidth
  g Border As Border
-type LinearGradient
+type LinearGradient open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -3656,7 +3656,7 @@ type LineFormat
  gl Visible As MsoTriState
  gl Weight As Single
  gl InsetPen As MsoTriState
-type Lines hidden
+type Lines hidden open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -3689,14 +3689,14 @@ type Lines hidden
  m Group As GroupObject
  m Item(Index) As Object
  mn _NewEnum As Object
-type LinkFormat
+type LinkFormat open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
  gl AutoUpdate As Boolean
  gl Locked As Boolean
  m Update
-type ListBox hidden
+type ListBox hidden open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -3738,7 +3738,7 @@ type ListBox hidden
  m RemoveItem(Index As Long, [Count]) As Variant
  gl Selected([Index])
  gl Value As Long
-type ListBoxes hidden
+type ListBoxes hidden open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -3779,7 +3779,7 @@ type ListBoxes hidden
  m Group As GroupObject
  m Item(Index) As Object
  mn _NewEnum As Object
-type ListColumn
+type ListColumn open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -3794,7 +3794,7 @@ type ListColumn
  gh SharePointFormula As String
  g DataBodyRange As Range
  g Total As Range
-type ListColumns
+type ListColumns open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -3803,7 +3803,7 @@ type ListColumns
  gn _NewEnum As Object
  g Item(Index) As ListColumn
  g Count As Long
-type ListDataFormat
+type ListDataFormat open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -3820,7 +3820,7 @@ type ListDataFormat
  g Type As XlListDataType
  g ReadOnly As Boolean
  g AllowFillIn As Boolean
-type ListObject
+type ListObject open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -3866,7 +3866,7 @@ type ListObject
  gl ShowAutoFilterDropDown As Boolean
  g AutoFilter As AutoFilter
  g Sort As Sort
-type ListObjects
+type ListObjects open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -3876,7 +3876,7 @@ type ListObjects
  g Item(Index) As ListObject
  g Count As Long
  m Add([SourceType As XlListObjectSourceType = 1], [Source], [LinkSource], [XlListObjectHasHeaders As XlYesNoGuess = 0], [Destination], [TableStyleName]) As ListObject
-type ListRow
+type ListRow open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -3884,7 +3884,7 @@ type ListRow
  g Index As Long
  gh InvalidData As Boolean
  g Range As Range
-type ListRows
+type ListRows open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -3894,7 +3894,7 @@ type ListRows
  g Item(Index) As ListRow
  g Count As Long
  m Add([Position], [AlwaysInsert]) As ListRow
-type Mailer
+type Mailer open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -3907,7 +3907,7 @@ type Mailer
  gl Subject As String
  gl ToRecipients
  gl WhichAddress
-type Menu hidden
+type Menu hidden open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -3916,7 +3916,7 @@ type Menu hidden
  gl Enabled As Boolean
  g Index As Long
  g MenuItems As MenuItems
-type MenuBar hidden
+type MenuBar hidden open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -3927,7 +3927,7 @@ type MenuBar hidden
  g Index As Long
  g Menus As Menus
  m Reset
-type MenuBars hidden
+type MenuBars hidden open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -3936,7 +3936,7 @@ type MenuBars hidden
  gd _Default(Index) As MenuBar
  g Item(Index) As MenuBar
  gn _NewEnum As Object
-type MenuItem hidden
+type MenuItem hidden open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -3949,7 +3949,7 @@ type MenuItem hidden
  g Index As Long
  gl OnAction As String
  gl StatusBar As String
-type MenuItems hidden
+type MenuItems hidden open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -3959,7 +3959,7 @@ type MenuItems hidden
  gd _Default(Index) As Object
  g Item(Index) As Object
  gn _NewEnum As Object
-type Menus hidden
+type Menus hidden open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -3968,7 +3968,7 @@ type Menus hidden
  gd _Default(Index) As Menu
  g Item(Index) As Menu
  gn _NewEnum As Object
-type Model
+type Model open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -4008,7 +4008,7 @@ type Model3DFormat
  m IncrementRotationX(Increment As Single)
  m IncrementRotationY(Increment As Single)
  m IncrementRotationZ(Increment As Single)
-type ModelChanges
+type ModelChanges open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -4023,13 +4023,13 @@ type ModelChanges
  g MeasuresAdded As ModelMeasureNames
  g UnknownChange As Boolean
  g Source As XlModelChangeSource
-type ModelColumnChange
+type ModelColumnChange open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
  g TableName As String
  g ColumnName As String
-type ModelColumnChanges
+type ModelColumnChanges open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -4037,13 +4037,13 @@ type ModelColumnChanges
  m Item(Index) As ModelColumnChange
  gd _Default(Index) As ModelColumnChange
  gn _NewEnum As Object
-type ModelColumnName
+type ModelColumnName open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
  g TableName As String
  g ColumnName As String
-type ModelColumnNames
+type ModelColumnNames open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -4051,7 +4051,7 @@ type ModelColumnNames
  m Item(Index) As ModelColumnName
  gd _Default(Index) As ModelColumnName
  gn _NewEnum As Object
-type ModelConnection
+type ModelConnection open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -4059,48 +4059,48 @@ type ModelConnection
  gl CommandType As XlCmdType
  g ADOConnection As Object
  g CalculatedMembers As CalculatedMembers
-type ModelFormatBoolean
+type ModelFormatBoolean open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
-type ModelFormatCurrency
+type ModelFormatCurrency open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
  gl Symbol As String
  gl DecimalPlaces As Long
-type ModelFormatDate
+type ModelFormatDate open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
  gl FormatString As String
-type ModelFormatDecimalNumber
+type ModelFormatDecimalNumber open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
  gl UseThousandSeparator As Boolean
  gl DecimalPlaces As Long
-type ModelFormatGeneral
+type ModelFormatGeneral open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
-type ModelFormatPercentageNumber
+type ModelFormatPercentageNumber open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
  gl UseThousandSeparator As Boolean
  gl DecimalPlaces As Long
-type ModelFormatScientificNumber
+type ModelFormatScientificNumber open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
  gl DecimalPlaces As Long
-type ModelFormatWholeNumber
+type ModelFormatWholeNumber open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
  gl UseThousandSeparator As Boolean
-type ModelMeasure
+type ModelMeasure open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -4110,13 +4110,13 @@ type ModelMeasure
  gl FormatInformation
  gl Description As String
  m Delete
-type ModelMeasureName
+type ModelMeasureName open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
  g TableName As String
  g MeasureName As String
-type ModelMeasureNames
+type ModelMeasureNames open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -4124,7 +4124,7 @@ type ModelMeasureNames
  m Item(Index) As ModelMeasureName
  gd _Default(Index) As ModelMeasureName
  gn _NewEnum As Object
-type ModelMeasures
+type ModelMeasures open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -4133,7 +4133,7 @@ type ModelMeasures
  gd _Default(Index) As ModelMeasure
  gn _NewEnum As Object
  m Add(MeasureName As String, AssociatedTable As ModelTable, Formula As String, FormatInformation, [Description]) As ModelMeasure
-type ModelRelationship
+type ModelRelationship open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -4143,7 +4143,7 @@ type ModelRelationship
  g PrimaryKeyColumn As ModelTableColumn
  gl Active As Boolean
  m Delete
-type ModelRelationships
+type ModelRelationships open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -4153,7 +4153,7 @@ type ModelRelationships
  gn _NewEnum As Object
  m Add(ForeignKeyColumn As ModelTableColumn, PrimaryKeyColumn As ModelTableColumn) As ModelRelationship
  m DetectRelationships(PivotTable As PivotTable)
-type ModelTable
+type ModelTable open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -4164,14 +4164,14 @@ type ModelTable
  m Refresh
  g RecordCount As Long
  mh Dummy1(NewName As String)
-type ModelTableColumn
+type ModelTableColumn open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
  g Name As String
  g DataType As Long
  mh Dummy1(NewName As String)
-type ModelTableColumns
+type ModelTableColumns open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -4179,13 +4179,13 @@ type ModelTableColumns
  m Item(Index) As ModelTableColumn
  gd _Default(Index) As ModelTableColumn
  gn _NewEnum As Object
-type ModelTableNameChange
+type ModelTableNameChange open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
  g TableNameOld As String
  g TableNameNew As String
-type ModelTableNameChanges
+type ModelTableNameChanges open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -4193,14 +4193,14 @@ type ModelTableNameChanges
  m Item(Index) As ModelTableNameChange
  gd _Default(Index) As ModelTableNameChange
  gn _NewEnum As Object
-type ModelTableNames
+type ModelTableNames open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
  g Count As Long
  m Item(Index) As String
  gd _Default(Index) As String
-type ModelTables
+type ModelTables open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -4208,7 +4208,7 @@ type ModelTables
  m Item(Index) As ModelTable
  gd _Default(Index) As ModelTable
  gn _NewEnum As Object
-type Module hidden
+type Module hidden open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -4241,7 +4241,7 @@ type Module hidden
  mh _PrintOut([From], [To], [Copies], [Preview], [ActivePrinter], [PrintToFile], [Collate])
  m PrintOut([From], [To], [Copies], [Preview], [ActivePrinter], [PrintToFile], [Collate])
  m SaveAs(Filename As String, [FileFormat], [Password], [WriteResPassword], [ReadOnlyRecommended], [CreateBackup], [AddToMru], [TextCodepage], [TextVisualLayout])
-type Modules hidden
+type Modules hidden open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -4261,19 +4261,19 @@ type Modules hidden
  mh _PrintOut([From], [To], [Copies], [Preview], [ActivePrinter], [PrintToFile], [Collate], [PrToFileName])
  m PrintOut([From], [To], [Copies], [Preview], [ActivePrinter], [PrintToFile], [Collate], [PrToFileName], [IgnorePrintAreas])
  m Add2([Before], [After], [Count], [NewLayout]) As Object
-type ModuleView
+type ModuleView open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
  g Sheet As Object
-type MultiThreadedCalculation
+type MultiThreadedCalculation open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
  gl Enabled As Boolean
  gl ThreadMode As XlThreadMode
  gl ThreadCount As Long
-type Name
+type Name open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -4296,7 +4296,7 @@ type Name
  gl Comment As String
  gl WorkbookParameter As Boolean
  g ValidWorkbookParameter As Boolean
-type NamedSheetView
+type NamedSheetView open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -4304,7 +4304,7 @@ type NamedSheetView
  m Duplicate([Name]) As NamedSheetView
  m Activate
  m Delete
-type NamedSheetViewCollection
+type NamedSheetViewCollection open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -4316,7 +4316,7 @@ type NamedSheetViewCollection
  m GetItem(Name As String) As NamedSheetView
  m GetItemAt(Index As Long) As NamedSheetView
  gn _NewEnum As Object
-type Names
+type Names open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -4325,7 +4325,7 @@ type Names
  md _Default([Index], [IndexLocal], [RefersTo]) As Name
  g Count As Long
  gn _NewEnum As Object
-type NegativeBarFormat
+type NegativeBarFormat open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -4333,7 +4333,7 @@ type NegativeBarFormat
  gl BorderColorType As XlDataBarNegativeColorType
  g Color As Object
  g BorderColor As Object
-type ODBCConnection
+type ODBCConnection open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -4357,13 +4357,13 @@ type ODBCConnection
  gl ServerCredentialsMethod As XlCredentialsMethod
  gl ServerSSOApplicationID As String
  gl AlwaysUseConnectionFile As Boolean
-type ODBCError
+type ODBCError open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
  g SqlState As String
  g ErrorString As String
-type ODBCErrors
+type ODBCErrors open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -4371,7 +4371,7 @@ type ODBCErrors
  m Item(Index As Long) As ODBCError
  gd _Default(Index As Long) As ODBCError
  mn _NewEnum As Object
-type OLEDBConnection
+type OLEDBConnection open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -4410,7 +4410,7 @@ type OLEDBConnection
  m Reconnect
  g CalculatedMembers As CalculatedMembers
  gl LocaleID As Long
-type OLEDBError
+type OLEDBError open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -4419,7 +4419,7 @@ type OLEDBError
  g Native As Long
  g Number As Long
  g Stage As Long
-type OLEDBErrors
+type OLEDBErrors open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -4427,7 +4427,7 @@ type OLEDBErrors
  m Item(Index As Long) As OLEDBError
  gd _Default(Index As Long) As OLEDBError
  mn _NewEnum As Object
-type OLEFormat
+type OLEFormat open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -4435,7 +4435,7 @@ type OLEFormat
  g Object As Object
  g progID As String
  m Verb([Verb])
-type OLEObject
+type OLEObject open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -4480,7 +4480,7 @@ type OLEObject
  glh AltHTML As String
  e GotFocus
  e LostFocus
-type OLEObjects
+type OLEObjects open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -4514,7 +4514,7 @@ type OLEObjects
  mh Group As GroupObject
  m Item(Index) As Object
  mn _NewEnum As Object
-type OptionButton hidden
+type OptionButton hidden open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -4556,7 +4556,7 @@ type OptionButton hidden
  gl PhoneticAccelerator
  gl Value
  g GroupBox As GroupBox
-type OptionButtons hidden
+type OptionButtons hidden open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -4599,7 +4599,7 @@ type OptionButtons hidden
  m Group As GroupObject
  m Item(Index) As Object
  mn _NewEnum As Object
-type Outline
+type Outline open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -4607,7 +4607,7 @@ type Outline
  m ShowLevels([RowLevels], [ColumnLevels]) As Variant
  gl SummaryColumn As XlSummaryColumn
  gl SummaryRow As XlSummaryRow
-type Oval hidden
+type Oval hidden open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -4652,7 +4652,7 @@ type Oval hidden
  g Border As Border
  g Interior As Interior
  gl Shadow As Boolean
-type Ovals hidden
+type Ovals hidden open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -4698,19 +4698,19 @@ type Ovals hidden
  m Group As GroupObject
  m Item(Index) As Object
  mn _NewEnum As Object
-type Page
+type Page open
  g LeftHeader As HeaderFooter
  g CenterHeader As HeaderFooter
  g RightHeader As HeaderFooter
  g LeftFooter As HeaderFooter
  g CenterFooter As HeaderFooter
  g RightFooter As HeaderFooter
-type Pages
+type Pages open
  g Item(Index) As Page
  gd _Default(Index) As Page
  g Count As Long
  gn _NewEnum As Object
-type PageSetup
+type PageSetup open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -4760,7 +4760,7 @@ type PageSetup
  g Pages As Pages
  g EvenPage As Page
  g FirstPage As Page
-type Pane
+type Pane open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -4774,14 +4774,14 @@ type Pane
  m ScrollIntoView(Left As Long, Top As Long, Width As Long, Height As Long, [Start])
  m PointsToScreenPixelsX(Points As Long) As Long
  m PointsToScreenPixelsY(Points As Long) As Long
-type Panes
+type Panes open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
  g Count As Long
  g Item(Index As Long) As Pane
  gd _Default(Index As Long) As Pane
-type Parameter
+type Parameter open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -4793,7 +4793,7 @@ type Parameter
  gl Name As String
  m SetParam(Type As XlParameterType, Value)
  gl RefreshOnChange As Boolean
-type Parameters
+type Parameters open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -4803,7 +4803,7 @@ type Parameters
  gd _Default(Index) As Parameter
  m Delete
  mn _NewEnum As Object
-type Phonetic
+type Phonetic open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -4812,7 +4812,7 @@ type Phonetic
  gl Alignment As Long
  g Font As Font
  gl Text As String
-type Phonetics
+type Phonetics open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -4829,7 +4829,7 @@ type Phonetics
  gl Text As String
  gd _Default(Index As Long) As Object
  gn _NewEnum As Object
-type Picture hidden
+type Picture hidden open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -4877,7 +4877,7 @@ type PictureFormat
  gl TransparencyColor As MsoRGBType
  gl TransparentBackground As MsoTriState
  g Crop As Crop
-type Pictures hidden
+type Pictures hidden open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -4912,12 +4912,12 @@ type Pictures hidden
  m Item(Index) As Object
  mn _NewEnum As Object
  m Paste([Link]) As Picture
-type PivotAxis
+type PivotAxis open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
  g PivotLines As PivotLines
-type PivotCache
+type PivotCache open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -4959,7 +4959,7 @@ type PivotCache
  g Version As XlPivotTableVersionList
  gl UpgradeOnRefresh As Boolean
  m CreatePivotChart(ChartDestination, [XlChartType], [Left], [Top], [Width], [Height]) As Shape
-type PivotCaches
+type PivotCaches open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -4969,7 +4969,7 @@ type PivotCaches
  mn _NewEnum As Object
  mh Add(SourceType As XlPivotTableSourceType, [SourceData]) As PivotCache
  m Create(SourceType As XlPivotTableSourceType, [SourceData], [Version]) As PivotCache
-type PivotCell
+type PivotCell open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -4991,7 +4991,7 @@ type PivotCell
  g CellChanged As XlCellChangedState
  g MDX As String
  g ServerActions As Actions
-type PivotField
+type PivotField open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -5083,14 +5083,14 @@ type PivotField
  gl ShowDetail As Boolean
  gl RepeatLabels As Boolean
  m AutoGroup
-type PivotFields
+type PivotFields open
  g Application As Application
  g Creator As XlCreator
  g Parent As PivotTable
  g Count As Long
  m Item(Index) As Object
  mn _NewEnum As Object
-type PivotFilter
+type PivotFilter open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -5108,7 +5108,7 @@ type PivotFilter
  g MemberPropertyField As PivotField
  g IsMemberPropertyFilter As Boolean
  gl WholeDayFilter As Boolean
-type PivotFilters
+type PivotFilters open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -5118,7 +5118,7 @@ type PivotFilters
  g Count As Long
  mh Add(Type As XlPivotFilterType, [DataField], [Value1], [Value2], [Order], [Name], [Description], [MemberPropertyField]) As PivotFilter
  m Add2(Type As XlPivotFilterType, [DataField], [Value1], [Value2], [Order], [Name], [Description], [MemberPropertyField], [WholeDayFilter]) As PivotFilter
-type PivotFormula
+type PivotFormula open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -5128,7 +5128,7 @@ type PivotFormula
  gl Value As String
  gl Index As Long
  gl StandardFormula As String
-type PivotFormulas
+type PivotFormulas open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -5138,7 +5138,7 @@ type PivotFormulas
  gd _Default(Index) As PivotFormula
  mn _NewEnum As Object
  m Add(Formula As String, [UseStandardFormula]) As PivotFormula
-type PivotItem
+type PivotItem open
  g Application As Application
  g Creator As XlCreator
  g Parent As PivotField
@@ -5163,7 +5163,7 @@ type PivotItem
  gl StandardFormula As String
  g SourceNameStandard As String
  m DrillTo(Field As String)
-type PivotItemList
+type PivotItemList open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -5171,7 +5171,7 @@ type PivotItemList
  m Item(Index) As PivotItem
  gd _Default(Field) As PivotItem
  mn _NewEnum As Object
-type PivotItems
+type PivotItems open
  g Application As Application
  g Creator As XlCreator
  g Parent As PivotField
@@ -5179,7 +5179,7 @@ type PivotItems
  g Count As Long
  m Item(Index) As Object
  mn _NewEnum As Object
-type PivotLayout
+type PivotLayout open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -5195,7 +5195,7 @@ type PivotLayout
  g PivotTable As PivotTable
  glh InnerDetail As String
  mh AddFields([RowFields], [ColumnFields], [PageFields], [AppendField])
-type PivotLine
+type PivotLine open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -5203,7 +5203,7 @@ type PivotLine
  g Position As Long
  g PivotLineCells As PivotLineCells
  g PivotLineCellsFull As PivotLineCells
-type PivotLineCells
+type PivotLineCells open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -5212,7 +5212,7 @@ type PivotLineCells
  g Item(Index) As PivotCell
  g Count As Long
  g Full As Boolean
-type PivotLines
+type PivotLines open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -5220,7 +5220,7 @@ type PivotLines
  gn _NewEnum As Object
  g Item(Index) As PivotLine
  g Count As Long
-type PivotTable
+type PivotTable open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -5364,7 +5364,7 @@ type PivotTable
  m ApplyLayout
  gl AutoRefresh As Boolean
  glh Dummy16 As String
-type PivotTableChangeList
+type PivotTableChangeList open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -5373,7 +5373,7 @@ type PivotTableChangeList
  g Item(Index) As ValueChange
  g Count As Long
  m Add(Tuple As String, Value As Double, [AllocationValue], [AllocationMethod], [AllocationWeightExpression]) As ValueChange
-type PivotTables
+type PivotTables open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -5381,7 +5381,7 @@ type PivotTables
  m Item(Index) As PivotTable
  mn _NewEnum As Object
  m Add(PivotCache As PivotCache, TableDestination, [TableName], [ReadData], [DefaultVersion]) As PivotTable
-type PivotValueCell
+type PivotValueCell open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -5389,7 +5389,7 @@ type PivotValueCell
  g Value
  m ShowDetail
  g ServerActions As Actions
-type PlotArea
+type PlotArea open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -5415,7 +5415,7 @@ type PlotArea
  g Format As ChartFormat
  m SetProperty(ID As String, Value)
  m GetProperty(ID As String) As Variant
-type Point
+type Point open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -5458,7 +5458,7 @@ type Point
  gl IsTotal As Boolean
  m SetProperty(ID As String, Value)
  m GetProperty(ID As String) As Variant
-type Points
+type Points open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -5466,7 +5466,7 @@ type Points
  m Item(Index As Long) As Point
  mn _NewEnum As Object
  md _Default(Index As Long) As Point
-type ProtectedViewWindow
+type ProtectedViewWindow open
  gd _Default As String
  gl Caption As String
  gl EnableResize As Boolean
@@ -5482,7 +5482,7 @@ type ProtectedViewWindow
  m Activate
  m Close As Boolean
  m Edit([WriteResPassword], [UpdateLinks]) As Workbook
-type ProtectedViewWindows
+type ProtectedViewWindows open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -5491,7 +5491,7 @@ type ProtectedViewWindows
  gn _NewEnum As Object
  gd _Default(Index) As ProtectedViewWindow
  m Open(Filename As String, [Password], [AddToMru], [RepairMode]) As ProtectedViewWindow
-type Protection
+type Protection open
  g AllowFormattingCells As Boolean
  g AllowFormattingColumns As Boolean
  g AllowFormattingRows As Boolean
@@ -5504,7 +5504,7 @@ type Protection
  g AllowFiltering As Boolean
  g AllowUsingPivotTables As Boolean
  g AllowEditRanges As AllowEditRanges
-type PublishedDoc hidden
+type PublishedDoc hidden open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -5512,7 +5512,7 @@ type PublishedDoc hidden
  g DisclosureScope As Long
  g Url As String
  g PublishedDate As Date
-type PublishedDocs hidden
+type PublishedDocs hidden open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -5534,7 +5534,7 @@ type PublishObject
  gl Title As String
  gl Filename As String
  gl AutoRepublish As Boolean
-type PublishObjects
+type PublishObjects open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -5545,7 +5545,7 @@ type PublishObjects
  gn _NewEnum As Object
  m Delete
  m Publish
-type Queries
+type Queries open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -5555,7 +5555,7 @@ type Queries
  gd _Default(NameOrIndex) As WorkbookQuery
  gn _NewEnum As Object
  gl FastCombine As Boolean
-type QueryTable
+type QueryTable open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -5629,7 +5629,7 @@ type QueryTable
  g Sort As Sort
  e BeforeRefresh(ByRef Cancel As Boolean)
  e AfterRefresh(Success As Boolean)
-type QueryTables
+type QueryTables open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -5638,13 +5638,13 @@ type QueryTables
  m Item(Index) As QueryTable
  gd _Default(Index) As QueryTable
  mn _NewEnum As Object
-type QuickAnalysis
+type QuickAnalysis open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
  m Show([XlQuickAnalysisMode As XlQuickAnalysisMode = 0])
  m Hide([XlQuickAnalysisMode As XlQuickAnalysisMode = 0])
-type Range
+type Range open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -5860,7 +5860,7 @@ type Range
  m ResetContents
  m RemoveControls
  m TogglePythonMarshalMode([MarshalMode])
-type Ranges
+type Ranges open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -5868,7 +5868,7 @@ type Ranges
  gn _NewEnum As Object
  g Item(Index) As Range
  g Count As Long
-type RecentFile
+type RecentFile open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -5877,7 +5877,7 @@ type RecentFile
  g Index As Long
  m Open As Workbook
  m Delete
-type RecentFiles
+type RecentFiles open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -5887,7 +5887,7 @@ type RecentFiles
  gd _Default(Index As Long) As RecentFile
  m Add(Name As String) As RecentFile
  gn _NewEnum As Object
-type Rectangle hidden
+type Rectangle hidden open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -5933,7 +5933,7 @@ type Rectangle hidden
  g Interior As Interior
  gl Shadow As Boolean
  gl RoundedCorners As Boolean
-type Rectangles hidden
+type Rectangles hidden open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -5980,7 +5980,7 @@ type Rectangles hidden
  m Group As GroupObject
  m Item(Index) As Object
  mn _NewEnum As Object
-type RectangularGradient
+type RectangularGradient open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -5989,14 +5989,14 @@ type RectangularGradient
  gl RectangleBottom As Double
  gl RectangleLeft As Double
  gl RectangleRight As Double
-type Research
+type Research open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
  m Query(ServiceID As String, [QueryString], [QueryLanguage], [UseSelection], [LaunchQuery]) As Variant
  m IsResearchService(ServiceID As String) As Boolean
  m SetLanguagePair(LanguageFrom As Long, LanguageTo As Long) As Variant
-type RoutingSlip
+type RoutingSlip open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -6008,11 +6008,11 @@ type RoutingSlip
  g Status As XlRoutingSlipStatus
  gl Subject
  gl TrackStatus As Boolean
-type RTD
+type RTD open
  gl ThrottleInterval As Long
  m RefreshData
  m RestartServers
-type Scenario
+type Scenario open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -6026,7 +6026,7 @@ type Scenario
  gl Name As String
  m Show As Variant
  g Values([Index])
-type Scenarios
+type Scenarios open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -6036,7 +6036,7 @@ type Scenarios
  m Item(Index) As Scenario
  m Merge(Source) As Variant
  mn _NewEnum As Object
-type ScrollBar hidden
+type ScrollBar hidden open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -6072,7 +6072,7 @@ type ScrollBar hidden
  gl SmallChange As Long
  gl Value As Long
  gl LargeChange As Long
-type ScrollBars hidden
+type ScrollBars hidden open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -6109,7 +6109,7 @@ type ScrollBars hidden
  m Group As GroupObject
  m Item(Index) As Object
  mn _NewEnum As Object
-type Series
+type Series open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -6180,7 +6180,7 @@ type Series
  g SeriesColorMaxGradientStop As ChartSeriesGradientStopData
  m SetProperty(ID As String, Value)
  m GetProperty(ID As String) As Variant
-type SeriesCollection
+type SeriesCollection open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -6192,7 +6192,7 @@ type SeriesCollection
  m Paste([Rowcol As XlRowCol = -4105], [SeriesLabels], [CategoryLabels], [Replace], [NewSeries]) As Variant
  m NewSeries As Series
  md _Default(Index) As Series
-type SeriesGradientStopColorFormat
+type SeriesGradientStopColorFormat open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -6201,7 +6201,7 @@ type SeriesGradientStopColorFormat
  gl RGB As Long
  gl Transparency As Single
  g Type As MsoColorType
-type SeriesLines
+type SeriesLines open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -6212,7 +6212,7 @@ type SeriesLines
  g Format As ChartFormat
  m SetProperty(ID As String, Value)
  m GetProperty(ID As String) As Variant
-type ServerViewableItems
+type ServerViewableItems open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -6240,7 +6240,7 @@ type ShadowFormat
  gl Blur As Single
  gl Size As Single
  gl RotateWithShape As MsoTriState
-type Shape
+type Shape open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -6350,7 +6350,7 @@ type ShapeNodes
  m SetEditingType(Index As Long, EditingType As MsoEditingType)
  m SetPosition(Index As Long, X1 As Single, Y1 As Single)
  m SetSegmentType(Index As Long, SegmentType As MsoSegmentType)
-type ShapeRange
+type ShapeRange open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -6431,7 +6431,7 @@ type ShapeRange
  gl GraphicStyle As MsoGraphicStyleIndex
  g Model3D As Model3DFormat
  gl Decorative As MsoTriState
-type Shapes
+type Shapes open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -6483,7 +6483,7 @@ type Sheets
  mh _PrintOut([From], [To], [Copies], [Preview], [ActivePrinter], [PrintToFile], [Collate], [PrToFileName])
  m PrintOut([From], [To], [Copies], [Preview], [ActivePrinter], [PrintToFile], [Collate], [PrToFileName], [IgnorePrintAreas])
  m Add2([Before], [After], [Count], [NewLayout]) As Object
-type SheetViews
+type SheetViews open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -6491,7 +6491,7 @@ type SheetViews
  mn _NewEnum As Object
  g Item(Index) As Object
  gd _Default(Index) As Object
-type Slicer
+type Slicer open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -6517,7 +6517,7 @@ type Slicer
  g ActiveItem As SlicerItem
  g TimelineViewState As TimelineViewState
  g SlicerCacheType As XlSlicerCacheType
-type SlicerCache
+type SlicerCache open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -6547,7 +6547,7 @@ type SlicerCache
  gl RequireManualUpdate As Boolean
  g ListObject As ListObject
  m ClearDateFilter
-type SlicerCacheLevel
+type SlicerCacheLevel open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -6558,7 +6558,7 @@ type SlicerCacheLevel
  gl CrossFilterType As XlSlicerCrossFilterType
  gl SortItems As XlSlicerSort
  g VisibleSlicerItemsList
-type SlicerCacheLevels
+type SlicerCacheLevels open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -6566,7 +6566,7 @@ type SlicerCacheLevels
  g Item([Level]) As SlicerCacheLevel
  gd _Default([Level]) As SlicerCacheLevel
  gn _NewEnum As Object
-type SlicerCaches
+type SlicerCaches open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -6576,7 +6576,7 @@ type SlicerCaches
  gn _NewEnum As Object
  mh Add(Source, SourceField, [Name]) As SlicerCache
  m Add2(Source, SourceField, [Name], [SlicerCacheType]) As SlicerCache
-type SlicerItem
+type SlicerItem open
  g Application As Application
  g Creator As XlCreator
  g Parent As SlicerCache
@@ -6587,7 +6587,7 @@ type SlicerItem
  g Value As String
  gl Selected As Boolean
  g HasData As Boolean
-type SlicerItems
+type SlicerItems open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -6595,7 +6595,7 @@ type SlicerItems
  g Item(Index) As SlicerItem
  gd _Default(Index) As SlicerItem
  gn _NewEnum As Object
-type SlicerPivotTables
+type SlicerPivotTables open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -6605,7 +6605,7 @@ type SlicerPivotTables
  gn _NewEnum As Object
  m AddPivotTable(PivotTable As PivotTable)
  m RemovePivotTable(PivotTable)
-type Slicers
+type Slicers open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -6614,7 +6614,7 @@ type Slicers
  gd _Default(Index) As Slicer
  gn _NewEnum As Object
  m Add(SlicerDestination, [Level], [Name], [Caption], [Top], [Left], [Width], [Height]) As Slicer
-type SmartTag hidden
+type SmartTag hidden open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -6626,7 +6626,7 @@ type SmartTag hidden
  m Delete
  g SmartTagActions As SmartTagActions
  g Properties As CustomProperties
-type SmartTagAction hidden
+type SmartTagAction hidden open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -6641,7 +6641,7 @@ type SmartTagAction hidden
  gl ListSelection As Long
  gl RadioGroupSelection As Long
  g ActiveXControl As Object
-type SmartTagActions hidden
+type SmartTagActions hidden open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -6649,13 +6649,13 @@ type SmartTagActions hidden
  gd _Default(Index) As SmartTagAction
  g Item(Index) As SmartTagAction
  gn _NewEnum As Object
-type SmartTagOptions hidden
+type SmartTagOptions hidden open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
  gl DisplaySmartTags As XlSmartTagDisplayMode
  gl EmbedSmartTags As Boolean
-type SmartTagRecognizer hidden
+type SmartTagRecognizer hidden open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -6663,7 +6663,7 @@ type SmartTagRecognizer hidden
  g progID As String
  gd _Default As String
  g FullName As String
-type SmartTagRecognizers hidden
+type SmartTagRecognizers hidden open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -6672,7 +6672,7 @@ type SmartTagRecognizers hidden
  gd _Default(Index) As SmartTagRecognizer
  gn _NewEnum As Object
  gl Recognize As Boolean
-type SmartTags hidden
+type SmartTags hidden open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -6680,7 +6680,7 @@ type SmartTags hidden
  g Count As Long
  gd _Default(Index) As SmartTag
  gn _NewEnum As Object
-type Sort
+type Sort open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -6692,7 +6692,7 @@ type Sort
  g SortFields As SortFields
  m SetRange(Rng As Range)
  m Apply
-type SortField
+type SortField open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -6707,7 +6707,7 @@ type SortField
  m ModifyKey(Key As Range)
  m SetIcon(Icon As Icon)
  gl SubField
-type SortFields
+type SortFields open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -6718,7 +6718,7 @@ type SortFields
  gd _Default(Index) As SortField
  gn _NewEnum As Object
  m Add2(Key As Range, [SortOn], [Order], [CustomOrder], [DataOption], [SubField]) As SortField
-type SoundNote
+type SoundNote open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -6726,26 +6726,26 @@ type SoundNote
  m Import(Filename As String) As Variant
  m Play As Variant
  m Record As Variant
-type SparkAxes
+type SparkAxes open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
  g Vertical As SparkVerticalAxis
  g Horizontal As SparkHorizontalAxis
-type SparkColor
+type SparkColor open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
  gl Visible As Boolean
  g Color As FormatColor
-type SparkHorizontalAxis
+type SparkHorizontalAxis open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
  g Axis As SparkColor
  g IsDateAxis As Boolean
  gl RightToLeftPlotOrder As Boolean
-type Sparkline
+type Sparkline open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -6753,7 +6753,7 @@ type Sparkline
  gl SourceData As String
  m ModifyLocation(Range As Range)
  m ModifySourceData(Formula As String)
-type SparklineGroup
+type SparklineGroup open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -6776,7 +6776,7 @@ type SparklineGroup
  gl DisplayHidden As Boolean
  gl LineWeight
  gl PlotBy As XlSparklineRowCol
-type SparklineGroups
+type SparklineGroups open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -6789,7 +6789,7 @@ type SparklineGroups
  m ClearGroups
  m Group(Location As Range)
  m Ungroup
-type SparkPoints
+type SparkPoints open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -6799,7 +6799,7 @@ type SparkPoints
  g Lowpoint As SparkColor
  g Firstpoint As SparkColor
  g Lastpoint As SparkColor
-type SparkVerticalAxis
+type SparkVerticalAxis open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -6807,11 +6807,11 @@ type SparkVerticalAxis
  gl CustomMinScaleValue
  gl MaxScaleType As XlSparkScale
  gl CustomMaxScaleValue
-type Speech
+type Speech open
  m Speak(Text As String, [SpeakAsync], [SpeakXML], [Purge])
  gl Direction As XlSpeakDirection
  gl SpeakCellOnEnter As Boolean
-type SpellingOptions
+type SpellingOptions open
  gl DictLang As Long
  gl UserDict As String
  gl IgnoreCaps As Boolean
@@ -6831,7 +6831,7 @@ type SpellingOptions
  gl SpanishModes As XlSpanishModes
  gl PortugalReform As XlPortugueseReform
  gl BrazilReform As XlPortugueseReform
-type Spinner hidden
+type Spinner hidden open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -6866,7 +6866,7 @@ type Spinner hidden
  gl Min As Long
  gl SmallChange As Long
  gl Value As Long
-type Spinners hidden
+type Spinners hidden open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -6902,7 +6902,7 @@ type Spinners hidden
  m Group As GroupObject
  m Item(Index) As Object
  mn _NewEnum As Object
-type Style
+type Style open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -6934,7 +6934,7 @@ type Style
  gl WrapText As Boolean
  gd _Default As String
  gl ReadingOrder As Long
-type Styles
+type Styles open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -6944,7 +6944,7 @@ type Styles
  m Merge(Workbook) As Variant
  gn _NewEnum As Object
  gd _Default(Index) As Style
-type Tab
+type Tab open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -6952,7 +6952,7 @@ type Tab
  gl ColorIndex As XlColorIndex
  gl ThemeColor As XlThemeColor
  gl TintAndShade
-type TableObject
+type TableObject open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -6970,7 +6970,7 @@ type TableObject
  gl AdjustColumnWidth As Boolean
  g ListObject As ListObject
  g WorkbookConnection As WorkbookConnection
-type TableStyle
+type TableStyle open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -6985,7 +6985,7 @@ type TableStyle
  m Duplicate([NewTableStyleName]) As TableStyle
  gl ShowAsAvailableSlicerStyle As Boolean
  gl ShowAsAvailableTimelineStyle As Boolean
-type TableStyleElement
+type TableStyleElement open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -6995,7 +6995,7 @@ type TableStyleElement
  g Font As Font
  gl StripeSize As Long
  m Clear
-type TableStyleElements
+type TableStyleElements open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -7003,7 +7003,7 @@ type TableStyleElements
  m Item(Index As XlTableStyleElementType) As TableStyleElement
  gd _Default(Index As XlTableStyleElementType) As TableStyleElement
  gn _NewEnum As Object
-type TableStyles
+type TableStyles open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -7012,7 +7012,7 @@ type TableStyles
  m Item(Index) As TableStyle
  gd _Default(Index) As TableStyle
  gn _NewEnum As Object
-type TextBox hidden
+type TextBox hidden open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -7058,7 +7058,7 @@ type TextBox hidden
  g Interior As Interior
  gl RoundedCorners As Boolean
  gl Shadow As Boolean
-type TextBoxes hidden
+type TextBoxes hidden open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -7105,7 +7105,7 @@ type TextBoxes hidden
  m Group As GroupObject
  m Item(Index) As Object
  mn _NewEnum As Object
-type TextConnection
+type TextConnection open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -7145,7 +7145,7 @@ type TextEffectFormat
  gl RotatedChars As MsoTriState
  gl Text As String
  gl Tracking As Single
-type TextFrame
+type TextFrame open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -7225,7 +7225,7 @@ type ThreeDFormat
  gl FieldOfView As Single
  gl ProjectText As MsoTriState
  gl LightAngle As Single
-type TickLabels
+type TickLabels open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -7244,7 +7244,7 @@ type TickLabels
  gl Alignment As Long
  gl MultiLevel As Boolean
  g Format As ChartFormat
-type TimelineState
+type TimelineState open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -7255,7 +7255,7 @@ type TimelineState
  g FilterValue2
  g SingleRangeFilterState As Boolean
  m SetFilterDateRange(StartDate, EndDate) As XlFilterStatus
-type TimelineViewState
+type TimelineViewState open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -7264,7 +7264,7 @@ type TimelineViewState
  gl ShowTimeLevel As Boolean
  gl ShowHorizontalScrollbar As Boolean
  gl Level As XlTimelineLevel
-type Toolbar hidden
+type Toolbar hidden open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -7280,7 +7280,7 @@ type Toolbar hidden
  gl Top As Long
  gl Visible As Boolean
  gl Width As Long
-type ToolbarButton hidden
+type ToolbarButton hidden open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -7303,7 +7303,7 @@ type ToolbarButton hidden
  m Reset
  gl StatusBar As String
  gl Width As Long
-type ToolbarButtons hidden
+type ToolbarButtons hidden open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -7312,7 +7312,7 @@ type ToolbarButtons hidden
  g Item(Index As Long) As ToolbarButton
  gn _NewEnum As Object
  gd _Default(Index As Long) As ToolbarButton
-type Toolbars hidden
+type Toolbars hidden open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -7321,7 +7321,7 @@ type Toolbars hidden
  gd _Default(Index) As Toolbar
  g Item(Index) As Toolbar
  gn _NewEnum As Object
-type Top10
+type Top10 open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -7349,7 +7349,7 @@ type TreeviewControl
  g Parent As Object
  gl Hidden
  gl Drilled
-type Trendline
+type Trendline open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -7375,7 +7375,7 @@ type Trendline
  g Format As ChartFormat
  m SetProperty(ID As String, Value)
  m GetProperty(ID As String) As Variant
-type Trendlines
+type Trendlines open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -7384,7 +7384,7 @@ type Trendlines
  m Item([Index]) As Trendline
  mn _NewEnum As Object
  md _Default([Index]) As Trendline
-type UniqueValues
+type UniqueValues open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -7403,7 +7403,7 @@ type UniqueValues
  m ModifyAppliesToRange(Range As Range)
  g PTCondition As Boolean
  gl ScopeType As XlPivotConditionScope
-type UpBars
+type UpBars open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -7416,7 +7416,7 @@ type UpBars
  g Format As ChartFormat
  m SetProperty(ID As String, Value)
  m GetProperty(ID As String) As Variant
-type UsedObjects
+type UsedObjects open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -7424,18 +7424,18 @@ type UsedObjects
  gn _NewEnum As Object
  gd _Default(Index) As Object
  g Item(Index) As Object
-type UserAccess
+type UserAccess open
  g Name As String
  gl AllowEdit As Boolean
  m Delete
-type UserAccessList
+type UserAccessList open
  g Count As Long
  g Item(Index) As UserAccess
  m Add(Name As String, AllowEdit As Boolean) As UserAccess
  m DeleteAll
  gd _Default(Index) As UserAccess
  gn _NewEnum As Object
-type Validation
+type Validation open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -7457,7 +7457,7 @@ type Validation
  gl ShowInput As Boolean
  g Type As Long
  g Value As Boolean
-type ValueChange
+type ValueChange open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -7470,7 +7470,7 @@ type ValueChange
  g AllocationMethod As XlAllocationMethod
  g AllocationWeightExpression As String
  m Delete
-type VPageBreak
+type VPageBreak open
  g Application As Application
  g Creator As XlCreator
  g Parent As Worksheet
@@ -7479,7 +7479,7 @@ type VPageBreak
  gl Type As XlPageBreak
  g Extent As XlPageBreakExtent
  gs Location As Range
-type VPageBreaks
+type VPageBreaks open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -7488,7 +7488,7 @@ type VPageBreaks
  gd _Default(Index As Long) As VPageBreak
  gn _NewEnum As Object
  m Add(Before As Object) As VPageBreak
-type Walls
+type Walls open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -7503,13 +7503,13 @@ type Walls
  gl PictureUnit
  gl Thickness As Long
  g Format As ChartFormat
-type Watch
+type Watch open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
  m Delete
  g Source
-type Watches
+type Watches open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -7536,7 +7536,7 @@ type WebOptions
  g FolderSuffix As String
  m UseDefaultFolderSuffix
  gl TargetBrowser As MsoTargetBrowser
-type Window
+type Window open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -7608,7 +7608,7 @@ type Window
  gl DisplayWhitespace As Boolean
  g Hwnd As Long
  gl DisplayDataTypeIcons As Boolean
-type Windows
+type Windows open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -7621,7 +7621,7 @@ type Windows
  m BreakSideBySide As Boolean
  gl SyncScrollingSideBySide As Boolean
  m ResetPositionsSideBySide
-type Workbook
+type Workbook open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -7893,7 +7893,7 @@ type Workbook
  eh RemoteSheetBeforeDelete(Sh As Object)
  eh RemoteSheetPivotTableUpdate(Sh As Object, Target As PivotTable)
  eh RemoteSheetPivotTableChangeSync(Sh As Object, Target As PivotTable)
-type WorkbookConnection
+type WorkbookConnection open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -7913,7 +7913,7 @@ type WorkbookConnection
  g DataFeedConnection As DataFeedConnection
  g InModel As Boolean
  g ModelTables As ModelTables
-type WorkbookQuery
+type WorkbookQuery open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -8092,14 +8092,14 @@ type Worksheet
  eh RemoteBeforeDelete
  eh RemotePivotTableUpdate(Target As PivotTable)
  eh RemotePivotTableChangeSync(Target As PivotTable)
-type WorksheetDataConnection
+type WorksheetDataConnection open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
  g Connection
  gl CommandText
  gl CommandType As XlCmdType
-type WorksheetFunction
+type WorksheetFunction open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -8520,7 +8520,7 @@ type WorksheetFunction
  m StockHistory(Arg1, Arg2, [Arg3], [Arg4], [Arg5], [Arg6], [Arg7], [Arg8], [Arg9], [Arg10], [Arg11], [Arg12], [Arg13], [Arg14], [Arg15], [Arg16], [Arg17], [Arg18], [Arg19], [Arg20], [Arg21], [Arg22], [Arg23], [Arg24], [Arg25], [Arg26], [Arg27], [Arg28], [Arg29]) As Variant
  m ValueToText(Arg1, [Arg2]) As String
  m ArrayToText(Arg1, [Arg2]) As String
-type Worksheets
+type Worksheets open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -8542,7 +8542,7 @@ type Worksheets
  mh _PrintOut([From], [To], [Copies], [Preview], [ActivePrinter], [PrintToFile], [Collate], [PrToFileName])
  m PrintOut([From], [To], [Copies], [Preview], [ActivePrinter], [PrintToFile], [Collate], [PrToFileName], [IgnorePrintAreas])
  m Add2([Before], [After], [Count], [NewLayout]) As Object
-type WorksheetView
+type WorksheetView open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -8553,7 +8553,7 @@ type WorksheetView
  gl DisplayOutline As Boolean
  gl DisplayZeros As Boolean
  gl DisplayDataTypeIcons As Boolean
-type XmlDataBinding
+type XmlDataBinding open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -8562,7 +8562,7 @@ type XmlDataBinding
  m LoadSettings(Url As String)
  m ClearSettings
  g SourceUrl As String
-type XmlMap
+type XmlMap open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -8585,7 +8585,7 @@ type XmlMap
  m Export(Url As String, [Overwrite]) As XlXmlExportResult
  m ExportXml(ByRef Data As String) As XlXmlExportResult
  g WorkbookConnection As WorkbookConnection
-type XmlMaps
+type XmlMaps open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -8594,14 +8594,14 @@ type XmlMaps
  g Item(Index) As XmlMap
  g Count As Long
  gn _NewEnum As Object
-type XmlNamespace
+type XmlNamespace open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
  gd _Default As String
  g Uri As String
  g Prefix As String
-type XmlNamespaces
+type XmlNamespaces open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -8611,14 +8611,14 @@ type XmlNamespaces
  g Value As String
  gn _NewEnum As Object
  m InstallManifest(Path As String, [InstallForAllUsers])
-type XmlSchema
+type XmlSchema open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
  g Namespace As XmlNamespace
  g XML As String
  g Name As String
-type XmlSchemas
+type XmlSchemas open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object
@@ -8626,7 +8626,7 @@ type XmlSchemas
  g Item(Index) As XmlSchema
  g Count As Long
  gn _NewEnum As Object
-type XPath
+type XPath open
  g Application As Application
  g Creator As XlCreator
  g Parent As Object

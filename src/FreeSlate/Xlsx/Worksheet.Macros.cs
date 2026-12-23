@@ -50,6 +50,9 @@ public sealed partial class Worksheet
     /// <summary>The module behind the sheet, which holds what runs when its cells are changed or selected; null where it has none (<see cref="Workbook.AddMacros"/> gives it one).</summary>
     public VbaModule? Module => Workbook.ModuleOf(CodeName);
 
+    /// <summary>Whether a formula of the sheet was calculated since this was set to false: macros are told which sheets were.</summary>
+    internal bool WasCalculated { get; set; }
+
     internal void SetCodeName(string? name)
     {
         if (name == CodeName)

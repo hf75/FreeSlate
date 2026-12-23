@@ -22,6 +22,7 @@ static class Subtotals
     {
         if (!sheet.HasCells)
             throw new InvalidOperationException($"{sheet.Name} is no sheet of cells.");
+        Refusals.Unshared(sheet.Workbook);
         if (column < range.Column || column > range.LastColumn || totals.Count == 0 || totals.Any(t => t < range.Column || t > range.LastColumn))
             throw new ArgumentException("The columns must be some of the range's.", nameof(column));
         sheet.Load();
@@ -191,6 +192,7 @@ static class Subtotals
     {
         if (!sheet.HasCells)
             throw new InvalidOperationException($"{sheet.Name} is no sheet of cells.");
+        Refusals.Unshared(sheet.Workbook);
         sheet.Load();
         range = range with { LastRow = Math.Min(range.LastRow, Math.Max(range.Row, sheet.Cells.RowCount - 1)) };
         var totals = Enumerable.Range(range.Row, range.Rows).Where(r => IsTotal(sheet, r, range)).ToList();

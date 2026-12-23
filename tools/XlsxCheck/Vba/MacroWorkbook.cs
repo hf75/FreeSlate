@@ -32,6 +32,7 @@ sealed class MacroWorkbook
     public MacroWorkbook(IEnumerable<(string Name, string Source)> modules, DateTime now)
     {
         Surroundings = new Host(now);
+        Surroundings.Disk.CreateFolder(Folder);
         Application = new ExcelApplication(Surroundings);
         var empty = Workbook.Create();
         empty.Culture = Culture.DeDE;

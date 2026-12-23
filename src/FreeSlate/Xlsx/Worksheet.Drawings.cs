@@ -32,6 +32,7 @@ public sealed partial class Worksheet
         // The chart of a sheet of its own can be changed, too.
         if (Kind != SheetKind.Chart)
             RangeEditor.Ready(this);
+        Refusals.Unshared(Workbook);
         if (Refusals.Protection(this) is { } protection && SheetSections.Flag(protection, "objects", false))
             throw new InvalidOperationException(Refusals.Protected);
     }
