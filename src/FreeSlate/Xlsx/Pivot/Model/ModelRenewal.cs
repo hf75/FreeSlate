@@ -284,8 +284,8 @@ static class ModelRenewal
         Axis("rowFields", "rowHierarchiesUsage", "rowHierarchyUsage", view.Rows, answers.Rows);
         Axis("colFields", "colHierarchiesUsage", "colHierarchyUsage", view.Columns, answers.Columns);
         PivotMarkup.Replace(root, "pageFields", view.Pages.Count == 0 ? null : new XElement(main + "pageFields", new XAttribute("count", view.Pages.Count), view.Pages.Select(p => new XElement(main + "pageField",
-            new XAttribute("fld", Place(p.Entry!, 1)), new XAttribute("hier", fields.Place(p.Entry!.Unique)), new XAttribute("name", PivotMarkup.Encode(p.Several ? p.Alone ?? p.Entry.All : p.Page)),
-            new XAttribute("cap", PivotMarkup.Encode(p.Several && p.Alone == null ? "All" : p.Shown(table.Workbook)))))), PivotMarkup.TableOrder);
+            new XAttribute("fld", Place(p.Entry!, 1)), new XAttribute("hier", fields.Place(p.Entry!.Unique)), new XAttribute("name", PivotMarkup.Encode((p.Several ? p.Alone : p.Page) ?? p.Entry.All)),
+            new XAttribute("cap", PivotMarkup.Encode((p.Several && p.Alone == null ? null : p.Shown(table.Workbook)) ?? "All"))))), PivotMarkup.TableOrder);
         Hierarchies();
         table.Changed();
         table.Write();

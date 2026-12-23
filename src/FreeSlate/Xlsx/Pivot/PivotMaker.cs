@@ -125,6 +125,10 @@ namespace FreeSlate.Xlsx.Pivot
         {
             book.SettleModel();
             var connection = Model.ModelParts.ModelConnectionId(book.Package, book.PartName) ?? throw new InvalidOperationException("The workbook has no connection to its data model.");
+            // Excel does not refresh in the background any more what pivot tables hang on (measured: the attribute is there with cube functions only, and
+            // gone with the first pivot table; Excel drops it too when it opens and saves a file that has both).
+            if (book.Connections[Model.ModelParts.ModelConnection] is { InBackground: true } asked)
+                asked.InBackground = false;
             var x14 = PivotDefinition.X14;
             var root = new XElement(main + "pivotCacheDefinition", new XAttribute("saveData", "0"), new XAttribute("refreshedDate", "0"), new XAttribute("createdVersion", "8"), new XAttribute("refreshedVersion", "8"),
                 new XAttribute("minRefreshableVersion", "3"), new XAttribute("recordCount", "0"), new XAttribute("supportSubquery", "1"), new XAttribute("supportAdvancedDrill", "1"),

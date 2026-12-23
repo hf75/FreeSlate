@@ -83,8 +83,9 @@ sealed partial class WorkbookMetadata
 
         string[]? Names(XElement of)
         {
-            var names = of.Elements(main + "n").Select(n => Text(n.Attribute("x"))).ToArray();
-            return Array.IndexOf(names, null) >= 0 ? null : names!;
+            var listed = of.Elements(main + "n").ToList();
+            var names = listed.Select(n => Text(n.Attribute("x"))).OfType<string>().ToArray();
+            return names.Length == listed.Count ? names : null;
         }
     }
 

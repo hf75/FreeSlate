@@ -297,6 +297,7 @@ sealed class ModelPivotSteps : SmallSteps
         table.AddDataField("[Total]");
         const string first = "Row Labels Total|Ink 2|Pens 40|Grand Total 42";
         Is("a pivot table on it", first, Text(report));
+        Is("not refreshed in the background", false, book.Connections.First(c => c.Kind == ConnectionKind.Model).InBackground);
         book.History.Begin("Formula");
         query.Formula = Rows("{\"Pens\", 41, 1.25, #date(2024,1,5), 1}, {\"Glue\", 3, 2, #date(2024,1,7), 2}");
         book.History.Begin("Refresh");
