@@ -166,6 +166,9 @@ public sealed class VbaArray
         }
     }
 
+    /// <summary>The object that stands for an element of a ParamArray whose argument was a variable declared as one: a value goes to its default member. Null else.</summary>
+    internal bool IsObjectsPlace(int position) => type.Kind == VbaKind.Variant && Unsafe.As<VbaValue[]>(data)[position] is { kind: VbaKind.Reference, high: (int)VbaKind.Object };
+
     /// <summary>Puts a value into an element: one of the elements' type, as the machine converted it before.</summary>
     internal void SetRaw(int position, in VbaValue value)
     {

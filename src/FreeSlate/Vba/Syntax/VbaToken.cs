@@ -64,11 +64,11 @@ public readonly struct VbaToken
 enum VbaWord : byte
 {
     None,
-    AddressOf, And, Any, As, Attribute, Boolean, ByRef, Byte, ByVal, Call, Case, CDecl, Circle, Close, Const, Currency, Date, Debug, Decimal, Declare, DefBool, DefByte, DefCur, DefDate,
+    Abs, AddressOf, And, Any, Array, As, Attribute, Boolean, ByRef, Byte, ByVal, Call, Case, CBool, CByte, CCur, CDate, CDbl, CDec, CDecl, CInt, Circle, CLng, CLngLng, CLngPtr, Close, Const, CSng, CStr, Currency, CVar, CVErr, Date, Debug, Decimal, Declare, DefBool, DefByte, DefCur, DefDate,
     DefDbl, DefDec, DefInt, DefLng, DefLngLng, DefLngPtr, DefObj, DefSng, DefStr, DefVar, Dim, Do, DoEvents, Double, Each, Else, ElseIf, Empty, End, EndIf, Enum, Eqv, Erase, Event,
-    Exit, False, Fix, For, Friend, Function, Get, Global, GoSub, GoTo, If, Imp, Implements, In, Input, Int, Integer, Is, LBound, Len, Let, Like, Lock, Long, LongLong,
+    Exit, False, Fix, For, Friend, Function, Get, Global, GoSub, GoTo, If, Imp, Implements, In, Input, InputB, Int, Integer, Is, LBound, Len, LenB, Let, Like, Lock, Long, LongLong,
     LongPtr, Loop, LSet, Me, Mod, New, Next, Not, Nothing, Null, On, Open, Option, Optional, Or, ParamArray, Preserve, Print, Private, PSet, Public, Put, RaiseEvent,
-    ReDim, Rem, Resume, Return, RSet, Scale, Seek, Select, Set, Shared, Single, Spc, Static, Stop, String, Sub, Tab, Then, To, True, Type, TypeOf, UBound, Unlock, Until, Variant,
+    ReDim, Rem, Resume, Return, RSet, Scale, Seek, Select, Set, Sgn, Shared, Single, Spc, Static, Stop, String, Sub, Tab, Then, To, True, Type, TypeOf, UBound, Unlock, Until, Variant,
     Wend, While, With, WithEvents, Write, Xor,
 
     Access, Alias, Append, Assert, Base, Binary, Compare, Database, Error, Explicit, Lib, Line, Mid, MidB, Module, Name, Object, Output, Property, PtrSafe, Random, Read, Reset, Step, Text,

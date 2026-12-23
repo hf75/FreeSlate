@@ -63,7 +63,7 @@ public enum VbaKind : byte
 [SuppressMessage("Usage", "CA2225", Justification = "The conversions have named counterparts.")]
 public struct VbaValue
 {
-    /// <summary>A text (string, or <see cref="OddText"/> for an odd number of bytes; null is vbNullString), an object, an array, a record; for a reference what holds the place.</summary>
+    /// <summary>A text (string, <see cref="OddText"/> for an odd number of bytes, <see cref="GrownText"/> or <see cref="PiecedText"/> for a long one that a loop changes; null is vbNullString), an object, an array, a record; for a reference what holds the place.</summary>
     internal object? o;
 
     /// <summary>Whole numbers of all sizes and Boolean (-1), Double, Single and Date as the bits of a double, Currency in ten thousandths, the lower 64 bits of a Decimal.</summary>
@@ -181,13 +181,13 @@ public struct VbaValue
     public readonly VbaObject? AsObject => kind == VbaKind.Object ? (VbaObject?)o : null;
 
     /// <summary>The object it is as one of a class of the host's; null for any other.</summary>
-    public readonly T? As<T>() where T : class => kind == VbaKind.Object ? o as T : null;
+    public readonly T? As<T>() where T : class => kind == VbaKind.Object ? o as T ?? (o as VbaInstance)?.Base as T : null;
 
     /// <summary>The array it is; null for what is none.</summary>
     public readonly VbaArray? AsArray => kind == VbaKind.Array ? (VbaArray)o! : null;
 
     /// <summary>The number of an error value (2042 for CVErr(2042)); 0 for what is none.</summary>
-    public readonly int ErrorNumber => kind == VbaKind.Error ? (int)(bits & 0xFFFF) : 0;
+    public readonly int ErrorNumber => kind != VbaKind.Error ? 0 : (uint)bits >> 16 == 0x800A ? (int)(bits & 0xFFFF) : (int)bits;
 
     /// <summary>The number in it as a double, without looking whether there is one.</summary>
     internal readonly double Number
@@ -261,9 +261,16 @@ sealed class OddText(string characters, byte last)
     public string Characters { get; } = characters;
     public byte Last { get; } = last;
 
-    public static string Of(object? text) => text is OddText odd ? odd.Characters : (string?)text ?? "";
+    /// <summary>The characters of whatever a value holds as its text.</summary>
+    public static string Of(object? text) => text switch { null => "", OddText odd => odd.Characters, GrownText grown => grown.Characters, PiecedText pieced => pieced.Characters, _ => (string)text };
 
-    public static int ByteCount(object? text) => text is OddText odd ? odd.Characters.Length * 2 + 1 : ((string?)text)?.Length * 2 ?? 0;
+    /// <summary>How many they are.</summary>
+    public static int Length(object? text) => text switch { GrownText grown => grown.Length, PiecedText pieced => pieced.Length, _ => Of(text).Length };
+
+    /// <summary>Some of them.</summary>
+    public static string Part(object? text, int from, int count) => text switch { GrownText grown => grown.Part(from, count), PiecedText pieced => pieced.Part(from, count), _ => Of(text).Substring(from, count) };
+
+    public static int ByteCount(object? text) => Length(text) * 2 + (text is OddText ? 1 : 0);
 
     /// <summary>The bytes of a text, the lower one of each character first.</summary>
     public static byte[] Bytes(object? text)

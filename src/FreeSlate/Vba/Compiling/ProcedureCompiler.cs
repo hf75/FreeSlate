@@ -5,9 +5,13 @@ namespace FreeSlate.Vba.Compiling;
 /// <summary>Where a value is and of which type: a slot of the frame, or a constant where the number is below 0.</summary>
 /// <param name="IsFresh">Whether it was made just now and is nobody else's: an array in it need not be copied.</param>
 /// <param name="IsPlain">Whether it is no object and no array for sure, though its type is Variant: what operators give.</param>
-readonly record struct Operand(int Slot, DataType Type, bool IsFresh = false, bool IsPlain = false)
+/// <param name="IsKept">Whether an array in it may be one an object keeps, though a call gave it: a Collection's item.</param>
+readonly record struct Operand(int Slot, DataType Type, bool IsFresh = false, bool IsPlain = false, bool IsKept = false)
 {
     public bool IsConstant => Slot < 0;
+
+    /// <summary>Whether an array in it is to be copied when it goes to a variable or a parameter.</summary>
+    public bool IsShared => !IsFresh || IsKept;
 }
 
 /// <summary>
@@ -35,6 +39,7 @@ sealed partial class ProcedureCompiler
     readonly List<object> links = [];
     readonly Dictionary<object, int> linkNumbers = new(ReferenceEqualityComparer.Instance);
     readonly List<StatementPlace> statements = [];
+    readonly List<(int Code, int Number)> lines = [];
 
     readonly Dictionary<string, VariableSymbol> variables = new(StringComparer.OrdinalIgnoreCase);
     readonly Dictionary<string, ConstantSymbol> localConstants = new(StringComparer.OrdinalIgnoreCase);
@@ -43,6 +48,9 @@ sealed partial class ProcedureCompiler
 
     /// <summary>The slots in which For Each keeps what it goes over.</summary>
     readonly List<int> walks = [];
+
+    /// <summary>The slots no name leads to.</summary>
+    readonly List<int> hidden = [];
 
     readonly int firstTemp;
     int top, highest;
@@ -93,31 +101,54 @@ sealed partial class ProcedureCompiler
             var map = module.Maps[contract] = [];
             foreach (var wanted in contract.Procedures)
             {
-                if (wanted.Access != Access.Public || wanted == contract.Initialize || wanted == contract.Terminate)
+                if (wanted.Access != Access.Public)
                     continue;
-                var name = contract.Name + "_" + wanted.Name;
-                var found = module.Procedures.Find(p => p.Name.Equals(name, StringComparison.OrdinalIgnoreCase) && (p.Kind == wanted.Kind || p.Kind is ProcedureKind.Sub or ProcedureKind.Function && wanted.Kind is ProcedureKind.Sub or ProcedureKind.Function));
-                if (found == null)
-                    module.Note(VbaErrorCode.MissingImplementation, syntax, name);
-                else
+                if (Implementation(wanted.Name, wanted.Kind) is not { } found)
+                    continue;
+                if (found.Kind != wanted.Kind || !found.Result.Equals(wanted.Result) || !VbaParameter.AreSame(found.Parameters, wanted.Parameters, withDefaults: true))
+                    Mismatch(found, wanted.Name);
+                map[wanted] = found;
+            }
+            // A public variable is a property: Get and Let, or Get and Set with a ByVal parameter for one of an object's type, or all three, with ByRef parameters, for a Variant.
+            foreach (var variable in contract.Variables)
+            {
+                if (variable.Access != Access.Public || variable.Syntax == null)
+                    continue;
+                var held = variable.Type.IsNew ? DataType.Of(variable.Type.Class!) : variable.Type;
+                if (Implementation(variable.Name, ProcedureKind.PropertyGet) is not { } get)
+                    continue;
+                if (!get.Result.Equals(held) || get.Parameters.Length > 0)
+                    Mismatch(get, variable.Name);
+                if (held.IsVariant || !held.IsObject)
+                    CheckSetter(ProcedureKind.PropertyLet);
+                else if (Named(variable.Name, ProcedureKind.PropertyLet) is { } unasked)
+                    Mismatch(unasked, variable.Name);
+                if (held.IsVariant || held.IsObject)
+                    CheckSetter(ProcedureKind.PropertySet);
+
+                void CheckSetter(ProcedureKind kind)
                 {
-                    if (!Same(found, wanted))
-                        module.Note(VbaErrorCode.EventMismatch, found.Syntax!.NameStart, found.Syntax.NameStart + found.Name.Length, wanted.Name);
-                    map[wanted] = found;
+                    if (Implementation(variable.Name, kind) is { } setter && (setter.Parameters is not [var value] || !value.Type.Equals(held) || value.IsByRef != held.IsVariant || value.IsOptional))
+                        Mismatch(setter, variable.Name);
                 }
             }
-        }
 
-        static bool Same(Procedure a, Procedure b)
-        {
-            if (a.Parameters.Length != b.Parameters.Length || a.Kind != b.Kind || !a.Result.Equals(b.Result))
-                return false;
-            for (var i = 0; i < a.Parameters.Length; i++)
+            Procedure? Named(string member, ProcedureKind kind)
             {
-                if (!a.Parameters[i].Type.Equals(b.Parameters[i].Type) || a.Parameters[i].IsByRef != b.Parameters[i].IsByRef)
-                    return false;
+                var name = contract.Name + "_" + member;
+                return module.Procedures.Find(p => p.Name.Equals(name, StringComparison.OrdinalIgnoreCase) && (p.Kind == kind || p.Kind is ProcedureKind.Sub or ProcedureKind.Function && kind is ProcedureKind.Sub or ProcedureKind.Function));
             }
-            return true;
+
+            // The name of a member with an underscore is none that can be implemented (measured).
+            Procedure? Implementation(string member, ProcedureKind kind)
+            {
+                if (!member.Contains('_') && Named(member, kind) is { } found)
+                    return found;
+                module.Note(VbaErrorCode.MissingImplementation, syntax, contract.Name + "_" + member);
+                return null;
+            }
+
+            void Mismatch(Procedure found, string member) => module.Note(VbaErrorCode.EventMismatch, found.Syntax!.NameStart, found.Syntax.NameStart + found.Name.Length, member);
         }
     }
 
@@ -135,6 +166,10 @@ sealed partial class ProcedureCompiler
         if (procedure.IsFunction && !variables.ContainsKey(procedure.Name))
             variables.Add(procedure.Name, new VariableSymbol(procedure.Name, Access.Private, procedure.Result, Storage.Local, ResultSlot, syntax.NameStart, syntax.NameStart + syntax.Name.Length) { Module = module });
         CollectLabels(syntax.Body);
+        // The line that declares the procedure is the first one a debugger stands at.
+        Begin(syntax.Start, Math.Max(syntax.Start, syntax.HeadEnd));
+        if (!Counts)
+            Emit(Op.None);
         CompileBlock(syntax.Body);
         Begin(syntax.FootStart, Math.Max(syntax.FootStart, syntax.End));
         Emit(Op.Return);
@@ -165,10 +200,15 @@ sealed partial class ProcedureCompiler
             target.Made = [.. target.Made, (ResultSlot, target.Result)];
         if (Counts)
         {
-            target.Counted = [.. locals.Select((type, i) => (Slot: FirstLocal + i, type)).Where(l => l.type.HoldsObjects).Select(l => l.Slot),
-                .. target.Parameters.Select((p, i) => (Slot: FirstParameter + i, p.Type, p.IsByRef)).Where(p => p.Type.HoldsObjects && !p.IsByRef).Select(p => p.Slot)];
+            // What For Each and With hold goes first, then the parameters and variables. (Excel goes through them by its table of names, "b" before "c" but "q" before "b": here it is
+            // the order of the declarations.)
+            target.Counted = [.. hidden.Where(slot => locals[slot - FirstLocal].HoldsObjects),
+                .. target.Parameters.Select((p, i) => (Slot: FirstParameter + i, p.Type, p.IsByRef)).Where(p => !p.IsByRef)
+                    .Concat(locals.Select((type, i) => (Slot: FirstLocal + i, Type: type, false)).Where(l => !hidden.Contains(l.Slot)))
+                    .Where(v => v.Type.HoldsObjects).Select(v => v.Slot)];
         }
         target.Variables = [.. shown];
+        target.LocalConstants = [.. localConstants.Values];
         target.IsCompiled = true;
     }
 
@@ -183,9 +223,30 @@ sealed partial class ProcedureCompiler
         target.Constants = [.. constants];
         target.Links = [.. links];
         target.Statements = [.. statements];
+        target.Lines = [.. lines];
     }
 
     void Note(VbaErrorCode code, Node node, string? detail = null) => module.Note(code, node, detail);
+
+    /// <summary>
+    /// Office reads the arguments of a call before it looks at what is called, and a value before what takes it, and tells the first error it finds (measured: "Nope y" and "Two y, z, w" complain of y,
+    /// "y = Nope(1)" of Nope). Errors that were noted since a number of them, before a place in the text, are found behind that.
+    /// </summary>
+    void FindBehind(int noted, int before, int end)
+    {
+        if (module.Errors.Count == noted)
+            return;
+        // Those that come to stand at the same place keep their order.
+        VbaCompileError[] found = [.. module.Errors.Skip(noted).OrderBy(e => e.FoundAt)];
+        for (var i = 0; i < found.Length; i++)
+            module.Errors[noted + i] = found[i].Start < before && found[i].FoundAt < end ? found[i] with { FoundAt = end } : found[i];
+    }
+
+    void FindBehind(int noted, List<Argument> arguments, bool all = false)
+    {
+        if (module.Errors.Count > noted && arguments.Find(a => a.Value != null)?.Value is { } first && arguments.FindLast(a => a.Value != null)?.Value is { } last)
+            FindBehind(noted, all ? int.MaxValue : first.Start, last.End);
+    }
 
     // ---- Emitting
 
@@ -272,7 +333,10 @@ sealed partial class ProcedureCompiler
     {
         var slot = FirstLocal + locals.Count;
         for (var i = 0; i < count; i++)
+        {
             locals.Add(type ?? DataType.Variant);
+            hidden.Add(slot + i);
+        }
         CheckLine();
         return slot;
     }
@@ -303,9 +367,16 @@ sealed partial class ProcedureCompiler
         if (localConstants.TryGetValue(name, out var constant))
             return constant;
         if (module.Names.TryGetValue(name, out var symbol))
-            return symbol;
+            return module.Doubled.Contains(name) ? new[] { symbol, symbol } : symbol;
         if (module.BaseType?.Find(name) is { } member)
             return member;
-        return program.FindGlobal(name, module);
+        var found = program.FindGlobal(name, module);
+        if (IsType(found))
+            return null;
+        module.Use((found as Symbol)?.Module ?? found as ProgramModule);
+        return found;
     }
+
+    /// <summary>Whether something is a type and nothing else: where a value is wanted its name is one nobody knows ("x = Collection"). A module of functions and an enumeration are more.</summary>
+    static bool IsType(object? found) => found is VbaType { IsModule: false } or DataType or ProgramModule { IsClass: true, Source.HasDefaultInstance: false };
 }

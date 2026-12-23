@@ -1973,7 +1973,7 @@ model row Sales: "Tape" | 3 | 5 | 15 | 30
 connection ThisWorkbookDataModel kind 5
 connection WorksheetConnection_Sales kind 102 rangePr _xlcn.WorksheetConnection_Sales1
 model table Sales by WorksheetConnection_Sales
-connection <connection background=1 description="Data Model" keepAlive=1 minRefreshableVersion=5 name=ThisWorkbookDataModel refreshedVersion=8 type=5><dbPr command=Model commandType=1 connection="Data Model Connection"/><olapPr rowDrillCount=1000 sendLocale=1/><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id="" model=1/></ext></extLst></connection>
+connection <connection background=1 description=Datenmodell keepAlive=1 minRefreshableVersion=5 name=ThisWorkbookDataModel refreshedVersion=8 type=5><dbPr command=Model commandType=1 connection="Data Model Connection"/><olapPr rowDrillCount=1000 sendLocale=1/><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id="" model=1/></ext></extLst></connection>
 connection <connection minRefreshableVersion=5 name=WorksheetConnection_Sales refreshedVersion=8 type=102><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Sales><rangePr sourceName=_xlcn.WorksheetConnection_Sales1/></connection></ext></extLst></connection>
 Data: table Sales A1:C4
 Data: table Sales <autoFilter ref=A1:C4/>
@@ -2012,7 +2012,7 @@ model row Sales: "Pens" | 12 | 1 | ~
 connection ThisWorkbookDataModel kind 5
 connection WorksheetConnection_Sales kind 102 rangePr _xlcn.WorksheetConnection_Sales1
 model table Sales by WorksheetConnection_Sales
-connection <connection background=1 description="Data Model" keepAlive=1 minRefreshableVersion=5 name=ThisWorkbookDataModel refreshedVersion=8 type=5><dbPr command=Model commandType=1 connection="Data Model Connection"/><olapPr rowDrillCount=1000 sendLocale=1/><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id="" model=1/></ext></extLst></connection>
+connection <connection background=1 description=Datenmodell keepAlive=1 minRefreshableVersion=5 name=ThisWorkbookDataModel refreshedVersion=8 type=5><dbPr command=Model commandType=1 connection="Data Model Connection"/><olapPr rowDrillCount=1000 sendLocale=1/><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id="" model=1/></ext></extLst></connection>
 connection <connection minRefreshableVersion=5 name=WorksheetConnection_Sales refreshedVersion=8 type=102><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Sales><rangePr sourceName=_xlcn.WorksheetConnection_Sales1/></connection></ext></extLst></connection>
 Data: table Sales A1:C3
 Data: table Sales <autoFilter ref=A1:C3/>
@@ -2048,7 +2048,7 @@ model row Sales: "Pens" | 12 | ~
 connection ThisWorkbookDataModel kind 5
 connection WorksheetConnection_Sales kind 102 rangePr _xlcn.WorksheetConnection_Sales1
 model table Sales by WorksheetConnection_Sales
-connection <connection background=1 description="Data Model" keepAlive=1 minRefreshableVersion=5 name=ThisWorkbookDataModel refreshedVersion=8 type=5><dbPr command=Model commandType=1 connection="Data Model Connection"/><olapPr rowDrillCount=1000 sendLocale=1/><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id="" model=1/></ext></extLst></connection>
+connection <connection background=1 description=Datenmodell keepAlive=1 minRefreshableVersion=5 name=ThisWorkbookDataModel refreshedVersion=8 type=5><dbPr command=Model commandType=1 connection="Data Model Connection"/><olapPr rowDrillCount=1000 sendLocale=1/><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id="" model=1/></ext></extLst></connection>
 connection <connection minRefreshableVersion=5 name=WorksheetConnection_Sales refreshedVersion=8 type=102><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Sales><rangePr sourceName=_xlcn.WorksheetConnection_Sales1/></connection></ext></extLst></connection>
 Data: table Sales A1:B3
 Data: table Sales <autoFilter ref=A1:B3/>
@@ -2085,7 +2085,7 @@ model row Sales: "Pens" | "none" | 1 | ~
 connection ThisWorkbookDataModel kind 5
 connection WorksheetConnection_Sales kind 102 rangePr _xlcn.WorksheetConnection_Sales1
 model table Sales by WorksheetConnection_Sales
-connection <connection background=1 description="Data Model" keepAlive=1 minRefreshableVersion=5 name=ThisWorkbookDataModel refreshedVersion=8 type=5><dbPr command=Model commandType=1 connection="Data Model Connection"/><olapPr rowDrillCount=1000 sendLocale=1/><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id="" model=1/></ext></extLst></connection>
+connection <connection background=1 description=Datenmodell keepAlive=1 minRefreshableVersion=5 name=ThisWorkbookDataModel refreshedVersion=8 type=5><dbPr command=Model commandType=1 connection="Data Model Connection"/><olapPr rowDrillCount=1000 sendLocale=1/><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id="" model=1/></ext></extLst></connection>
 connection <connection minRefreshableVersion=5 name=WorksheetConnection_Sales refreshedVersion=8 type=102><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Sales><rangePr sourceName=_xlcn.WorksheetConnection_Sales1/></connection></ext></extLst></connection>
 Data: table Sales A1:C3
 Data: table Sales <autoFilter ref=A1:C3/>
@@ -2140,7 +2140,7 @@ connection WorksheetConnection_Products kind 102 rangePr _xlcn.WorksheetConnecti
 connection WorksheetConnection_Sales kind 102 rangePr _xlcn.WorksheetConnection_Sales1
 model table Sales by WorksheetConnection_Sales
 model table Products by WorksheetConnection_Products
-connection <connection background=1 description="Data Model" keepAlive=1 minRefreshableVersion=5 name=ThisWorkbookDataModel refreshedVersion=8 type=5><dbPr command=Model commandType=1 connection="Data Model Connection"/><olapPr rowDrillCount=1000 sendLocale=1/><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id="" model=1/></ext></extLst></connection>
+connection <connection background=1 description=Datenmodell keepAlive=1 minRefreshableVersion=5 name=ThisWorkbookDataModel refreshedVersion=8 type=5><dbPr command=Model commandType=1 connection="Data Model Connection"/><olapPr rowDrillCount=1000 sendLocale=1/><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id="" model=1/></ext></extLst></connection>
 connection <connection minRefreshableVersion=5 name=WorksheetConnection_Products refreshedVersion=8 type=102><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Products><rangePr sourceName=_xlcn.WorksheetConnection_Products1/></connection></ext></extLst></connection>
 connection <connection minRefreshableVersion=5 name=WorksheetConnection_Sales refreshedVersion=8 type=102><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Sales><rangePr sourceName=_xlcn.WorksheetConnection_Sales1/></connection></ext></extLst></connection>
 Data: table Products E1:F3
@@ -2184,7 +2184,7 @@ model row Sales: "Pens" | 12 | 1 | ~
 connection ThisWorkbookDataModel kind 5
 connection WorksheetConnection_Sales kind 102 rangePr _xlcn.WorksheetConnection_Sales1
 model table Sales by WorksheetConnection_Sales
-connection <connection background=1 description="Data Model" keepAlive=1 minRefreshableVersion=5 name=ThisWorkbookDataModel refreshedVersion=8 type=5><dbPr command=Model commandType=1 connection="Data Model Connection"/><olapPr rowDrillCount=1000 sendLocale=1/><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id="" model=1/></ext></extLst></connection>
+connection <connection background=1 description=Datenmodell keepAlive=1 minRefreshableVersion=5 name=ThisWorkbookDataModel refreshedVersion=8 type=5><dbPr command=Model commandType=1 connection="Data Model Connection"/><olapPr rowDrillCount=1000 sendLocale=1/><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id="" model=1/></ext></extLst></connection>
 connection <connection minRefreshableVersion=5 name=WorksheetConnection_Sales refreshedVersion=8 type=102><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Sales><rangePr sourceName=_xlcn.WorksheetConnection_Sales1/></connection></ext></extLst></connection>
 Data: table Sales A1:C3
 Data: table Sales <autoFilter ref=A1:C3/>
@@ -2222,7 +2222,7 @@ model row Sales: "Pens" | 12 | 1
 connection ThisWorkbookDataModel kind 5
 connection WorksheetConnection_Sales kind 102 rangePr _xlcn.WorksheetConnection_Sales1
 model table Sales by WorksheetConnection_Sales
-connection <connection background=1 description="Data Model" keepAlive=1 minRefreshableVersion=5 name=ThisWorkbookDataModel refreshedVersion=8 type=5><dbPr command=Model commandType=1 connection="Data Model Connection"/><olapPr rowDrillCount=1000 sendLocale=1/><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id="" model=1/></ext></extLst></connection>
+connection <connection background=1 description=Datenmodell keepAlive=1 minRefreshableVersion=5 name=ThisWorkbookDataModel refreshedVersion=8 type=5><dbPr command=Model commandType=1 connection="Data Model Connection"/><olapPr rowDrillCount=1000 sendLocale=1/><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id="" model=1/></ext></extLst></connection>
 connection <connection minRefreshableVersion=5 name=WorksheetConnection_Sales refreshedVersion=8 type=102><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Sales><rangePr sourceName=_xlcn.WorksheetConnection_Sales1/></connection></ext></extLst></connection>
 Data: table Sales A1:C3
 Data: table Sales <autoFilter ref=A1:C3/>
@@ -2258,7 +2258,7 @@ model row Sales: "Pens" | 12 | 1
 connection ThisWorkbookDataModel kind 5
 connection WorksheetConnection_Sales kind 102 rangePr _xlcn.WorksheetConnection_Sales1
 model table Sales by WorksheetConnection_Sales
-connection <connection background=1 description="Data Model" keepAlive=1 minRefreshableVersion=5 name=ThisWorkbookDataModel refreshedVersion=8 type=5><dbPr command=Model commandType=1 connection="Data Model Connection"/><olapPr rowDrillCount=1000 sendLocale=1/><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id="" model=1/></ext></extLst></connection>
+connection <connection background=1 description=Datenmodell keepAlive=1 minRefreshableVersion=5 name=ThisWorkbookDataModel refreshedVersion=8 type=5><dbPr command=Model commandType=1 connection="Data Model Connection"/><olapPr rowDrillCount=1000 sendLocale=1/><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id="" model=1/></ext></extLst></connection>
 connection <connection minRefreshableVersion=5 name=WorksheetConnection_Sales refreshedVersion=8 type=102><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Sales><rangePr sourceName=_xlcn.WorksheetConnection_Sales1/></connection></ext></extLst></connection>
 Data: table Sales A1:C3
 Data: table Sales <autoFilter ref=A1:C3/>
@@ -2294,7 +2294,7 @@ model row Sales: 7 | "7" | 2
 connection ThisWorkbookDataModel kind 5
 connection WorksheetConnection_Sales kind 102 rangePr _xlcn.WorksheetConnection_Sales1
 model table Sales by WorksheetConnection_Sales
-connection <connection background=1 description="Data Model" keepAlive=1 minRefreshableVersion=5 name=ThisWorkbookDataModel refreshedVersion=8 type=5><dbPr command=Model commandType=1 connection="Data Model Connection"/><olapPr rowDrillCount=1000 sendLocale=1/><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id="" model=1/></ext></extLst></connection>
+connection <connection background=1 description=Datenmodell keepAlive=1 minRefreshableVersion=5 name=ThisWorkbookDataModel refreshedVersion=8 type=5><dbPr command=Model commandType=1 connection="Data Model Connection"/><olapPr rowDrillCount=1000 sendLocale=1/><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id="" model=1/></ext></extLst></connection>
 connection <connection minRefreshableVersion=5 name=WorksheetConnection_Sales refreshedVersion=8 type=102><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Sales><rangePr sourceName=_xlcn.WorksheetConnection_Sales1/></connection></ext></extLst></connection>
 Data: table Sales A1:C3
 Data: table Sales <autoFilter ref=A1:C3/>
@@ -2328,7 +2328,7 @@ model row Sales: "Pens" | 12
 connection ThisWorkbookDataModel kind 5
 connection WorksheetConnection_Sales kind 102 rangePr _xlcn.WorksheetConnection_Sales1
 model table Sales by WorksheetConnection_Sales
-connection <connection background=1 description="Data Model" keepAlive=1 minRefreshableVersion=5 name=ThisWorkbookDataModel refreshedVersion=8 type=5><dbPr command=Model commandType=1 connection="Data Model Connection"/><olapPr rowDrillCount=1000 sendLocale=1/><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id="" model=1/></ext></extLst></connection>
+connection <connection background=1 description=Datenmodell keepAlive=1 minRefreshableVersion=5 name=ThisWorkbookDataModel refreshedVersion=8 type=5><dbPr command=Model commandType=1 connection="Data Model Connection"/><olapPr rowDrillCount=1000 sendLocale=1/><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id="" model=1/></ext></extLst></connection>
 connection <connection minRefreshableVersion=5 name=WorksheetConnection_Sales refreshedVersion=8 type=102><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Sales><rangePr sourceName=_xlcn.WorksheetConnection_Sales1/></connection></ext></extLst></connection>
 Data: table Sales A1:B3
 Data: table Sales <autoFilter ref=A1:B3/>
@@ -2367,7 +2367,7 @@ model row Sales: "Pens" | 3 | 5
 connection ThisWorkbookDataModel kind 5
 connection WorksheetConnection_Sales kind 102 rangePr _xlcn.WorksheetConnection_Sales1
 model table Sales by WorksheetConnection_Sales
-connection <connection background=1 description="Data Model" keepAlive=1 minRefreshableVersion=5 name=ThisWorkbookDataModel refreshedVersion=8 type=5><dbPr command=Model commandType=1 connection="Data Model Connection"/><olapPr rowDrillCount=1000 sendLocale=1/><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id="" model=1/></ext></extLst></connection>
+connection <connection background=1 description=Datenmodell keepAlive=1 minRefreshableVersion=5 name=ThisWorkbookDataModel refreshedVersion=8 type=5><dbPr command=Model commandType=1 connection="Data Model Connection"/><olapPr rowDrillCount=1000 sendLocale=1/><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id="" model=1/></ext></extLst></connection>
 connection <connection minRefreshableVersion=5 name=WorksheetConnection_Sales refreshedVersion=8 type=102><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Sales><rangePr sourceName=_xlcn.WorksheetConnection_Sales1/></connection></ext></extLst></connection>
 Data: table Sales A1:C4
 Data: table Sales <autoFilter ref=A1:C4/>
@@ -2405,7 +2405,7 @@ model row Sales: "Pens" | 12 | 1
 connection ThisWorkbookDataModel kind 5
 connection WorksheetConnection_Sales kind 102 rangePr _xlcn.WorksheetConnection_Sales1
 model table Sales by WorksheetConnection_Sales
-connection <connection background=1 description="Data Model" keepAlive=1 minRefreshableVersion=5 name=ThisWorkbookDataModel refreshedVersion=8 type=5><dbPr command=Model commandType=1 connection="Data Model Connection"/><olapPr rowDrillCount=1000 sendLocale=1/><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id="" model=1/></ext></extLst></connection>
+connection <connection background=1 description=Datenmodell keepAlive=1 minRefreshableVersion=5 name=ThisWorkbookDataModel refreshedVersion=8 type=5><dbPr command=Model commandType=1 connection="Data Model Connection"/><olapPr rowDrillCount=1000 sendLocale=1/><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id="" model=1/></ext></extLst></connection>
 connection <connection minRefreshableVersion=5 name=WorksheetConnection_Sales refreshedVersion=8 type=102><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Sales><rangePr sourceName=_xlcn.WorksheetConnection_Sales1/></connection></ext></extLst></connection>
 Data: table Sales A1:C3
 Data: table Sales <autoFilter ref=A1:C3/>
@@ -2440,7 +2440,7 @@ model row Sales: "Pens" | 12
 connection ThisWorkbookDataModel kind 5
 connection WorksheetConnection_Sales kind 102 rangePr _xlcn.WorksheetConnection_Sales1
 model table Sales by WorksheetConnection_Sales
-connection <connection background=1 description="Data Model" keepAlive=1 minRefreshableVersion=5 name=ThisWorkbookDataModel refreshedVersion=8 type=5><dbPr command=Model commandType=1 connection="Data Model Connection"/><olapPr rowDrillCount=1000 sendLocale=1/><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id="" model=1/></ext></extLst></connection>
+connection <connection background=1 description=Datenmodell keepAlive=1 minRefreshableVersion=5 name=ThisWorkbookDataModel refreshedVersion=8 type=5><dbPr command=Model commandType=1 connection="Data Model Connection"/><olapPr rowDrillCount=1000 sendLocale=1/><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id="" model=1/></ext></extLst></connection>
 connection <connection minRefreshableVersion=5 name=WorksheetConnection_Sales refreshedVersion=8 type=102><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Sales><rangePr sourceName=_xlcn.WorksheetConnection_Sales1/></connection></ext></extLst></connection>
 Data: table Sales A1:B3
 Data: table Sales <autoFilter ref=A1:B3/>
@@ -2473,7 +2473,7 @@ model row Sales: "Pens" | 12
 connection ThisWorkbookDataModel kind 5
 connection WorksheetConnection_Sales kind 102 rangePr _xlcn.WorksheetConnection_Sales1
 model table Sales by WorksheetConnection_Sales
-connection <connection background=1 description="Data Model" keepAlive=1 minRefreshableVersion=5 name=ThisWorkbookDataModel refreshedVersion=8 type=5><dbPr command=Model commandType=1 connection="Data Model Connection"/><olapPr rowDrillCount=1000 sendLocale=1/><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id="" model=1/></ext></extLst></connection>
+connection <connection background=1 description=Datenmodell keepAlive=1 minRefreshableVersion=5 name=ThisWorkbookDataModel refreshedVersion=8 type=5><dbPr command=Model commandType=1 connection="Data Model Connection"/><olapPr rowDrillCount=1000 sendLocale=1/><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id="" model=1/></ext></extLst></connection>
 connection <connection minRefreshableVersion=5 name=WorksheetConnection_Sales refreshedVersion=8 type=102><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Sales><rangePr sourceName=_xlcn.WorksheetConnection_Sales1/></connection></ext></extLst></connection>
 Data: table Sales A1:B3
 Data: table Sales <autoFilter ref=A1:B3/>
@@ -2503,7 +2503,7 @@ model row Days: 2024-01-06 00:00:00.000 | 7
 connection ThisWorkbookDataModel kind 5
 connection WorksheetConnection_Days kind 102 rangePr _xlcn.WorksheetConnection_Days1
 model table Days by WorksheetConnection_Days
-connection <connection background=1 description="Data Model" keepAlive=1 minRefreshableVersion=5 name=ThisWorkbookDataModel refreshedVersion=8 type=5><dbPr command=Model commandType=1 connection="Data Model Connection"/><olapPr rowDrillCount=1000 sendLocale=1/><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id="" model=1/></ext></extLst></connection>
+connection <connection background=1 description=Datenmodell keepAlive=1 minRefreshableVersion=5 name=ThisWorkbookDataModel refreshedVersion=8 type=5><dbPr command=Model commandType=1 connection="Data Model Connection"/><olapPr rowDrillCount=1000 sendLocale=1/><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id="" model=1/></ext></extLst></connection>
 connection <connection minRefreshableVersion=5 name=WorksheetConnection_Days refreshedVersion=8 type=102><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Days><rangePr sourceName=_xlcn.WorksheetConnection_Days1/></connection></ext></extLst></connection>
 Data: table Days A1:B3
 Data: table Days <autoFilter ref=A1:B3/>
@@ -2531,7 +2531,7 @@ model row Days: 7
 connection ThisWorkbookDataModel kind 5
 connection WorksheetConnection_Days kind 102 rangePr _xlcn.WorksheetConnection_Days1
 model table Days by WorksheetConnection_Days
-connection <connection background=1 description="Data Model" keepAlive=1 minRefreshableVersion=5 name=ThisWorkbookDataModel refreshedVersion=8 type=5><dbPr command=Model commandType=1 connection="Data Model Connection"/><olapPr rowDrillCount=1000 sendLocale=1/><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id="" model=1/></ext></extLst></connection>
+connection <connection background=1 description=Datenmodell keepAlive=1 minRefreshableVersion=5 name=ThisWorkbookDataModel refreshedVersion=8 type=5><dbPr command=Model commandType=1 connection="Data Model Connection"/><olapPr rowDrillCount=1000 sendLocale=1/><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id="" model=1/></ext></extLst></connection>
 connection <connection minRefreshableVersion=5 name=WorksheetConnection_Days refreshedVersion=8 type=102><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Days><rangePr sourceName=_xlcn.WorksheetConnection_Days1/></connection></ext></extLst></connection>
 Data: table Days A1:A3
 Data: table Days <autoFilter ref=A1:A3/>
@@ -2560,7 +2560,7 @@ model row Days: 2024-01-05 00:00:00.000 | 7
 connection ThisWorkbookDataModel kind 5
 connection WorksheetConnection_Days kind 102 rangePr _xlcn.WorksheetConnection_Days1
 model table Days by WorksheetConnection_Days
-connection <connection background=1 description="Data Model" keepAlive=1 minRefreshableVersion=5 name=ThisWorkbookDataModel refreshedVersion=8 type=5><dbPr command=Model commandType=1 connection="Data Model Connection"/><olapPr rowDrillCount=1000 sendLocale=1/><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id="" model=1/></ext></extLst></connection>
+connection <connection background=1 description=Datenmodell keepAlive=1 minRefreshableVersion=5 name=ThisWorkbookDataModel refreshedVersion=8 type=5><dbPr command=Model commandType=1 connection="Data Model Connection"/><olapPr rowDrillCount=1000 sendLocale=1/><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id="" model=1/></ext></extLst></connection>
 connection <connection minRefreshableVersion=5 name=WorksheetConnection_Days refreshedVersion=8 type=102><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Days><rangePr sourceName=_xlcn.WorksheetConnection_Days1/></connection></ext></extLst></connection>
 Data: table Days A1:B3
 Data: table Days <autoFilter ref=A1:B3/>
@@ -2591,7 +2591,7 @@ model row Days: 2024-01-06 00:00:00.000 | 7
 connection ThisWorkbookDataModel kind 5
 connection WorksheetConnection_Days kind 102 rangePr _xlcn.WorksheetConnection_Days1
 model table Days by WorksheetConnection_Days
-connection <connection background=1 description="Data Model" keepAlive=1 minRefreshableVersion=5 name=ThisWorkbookDataModel refreshedVersion=8 type=5><dbPr command=Model commandType=1 connection="Data Model Connection"/><olapPr rowDrillCount=1000 sendLocale=1/><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id="" model=1/></ext></extLst></connection>
+connection <connection background=1 description=Datenmodell keepAlive=1 minRefreshableVersion=5 name=ThisWorkbookDataModel refreshedVersion=8 type=5><dbPr command=Model commandType=1 connection="Data Model Connection"/><olapPr rowDrillCount=1000 sendLocale=1/><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id="" model=1/></ext></extLst></connection>
 connection <connection minRefreshableVersion=5 name=WorksheetConnection_Days refreshedVersion=8 type=102><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Days><rangePr sourceName=_xlcn.WorksheetConnection_Days1/></connection></ext></extLst></connection>
 Data: table Days A1:B3
 Data: table Days <autoFilter ref=A1:B3/>
@@ -2649,7 +2649,7 @@ connection WorksheetConnection_Keys kind 102 rangePr _xlcn.WorksheetConnection_K
 connection WorksheetConnection_Sales kind 102 rangePr _xlcn.WorksheetConnection_Sales1
 model table Sales by WorksheetConnection_Sales
 model table Keys by WorksheetConnection_Keys
-connection <connection background=1 description="Data Model" keepAlive=1 minRefreshableVersion=5 name=ThisWorkbookDataModel refreshedVersion=8 type=5><dbPr command=Model commandType=1 connection="Data Model Connection"/><olapPr rowDrillCount=1000 sendLocale=1/><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id="" model=1/></ext></extLst></connection>
+connection <connection background=1 description=Datenmodell keepAlive=1 minRefreshableVersion=5 name=ThisWorkbookDataModel refreshedVersion=8 type=5><dbPr command=Model commandType=1 connection="Data Model Connection"/><olapPr rowDrillCount=1000 sendLocale=1/><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id="" model=1/></ext></extLst></connection>
 connection <connection minRefreshableVersion=5 name=WorksheetConnection_Keys refreshedVersion=8 type=102><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Keys><rangePr sourceName=_xlcn.WorksheetConnection_Keys1/></connection></ext></extLst></connection>
 connection <connection minRefreshableVersion=5 name=WorksheetConnection_Sales refreshedVersion=8 type=102><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Sales><rangePr sourceName=_xlcn.WorksheetConnection_Sales1/></connection></ext></extLst></connection>
 Data: table Keys E1:F4
@@ -2712,7 +2712,7 @@ connection WorksheetConnection_Keys kind 102 rangePr _xlcn.WorksheetConnection_K
 connection WorksheetConnection_Sales kind 102 rangePr _xlcn.WorksheetConnection_Sales1
 model table Sales by WorksheetConnection_Sales
 model table Keys by WorksheetConnection_Keys
-connection <connection background=1 description="Data Model" keepAlive=1 minRefreshableVersion=5 name=ThisWorkbookDataModel refreshedVersion=8 type=5><dbPr command=Model commandType=1 connection="Data Model Connection"/><olapPr rowDrillCount=1000 sendLocale=1/><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id="" model=1/></ext></extLst></connection>
+connection <connection background=1 description=Datenmodell keepAlive=1 minRefreshableVersion=5 name=ThisWorkbookDataModel refreshedVersion=8 type=5><dbPr command=Model commandType=1 connection="Data Model Connection"/><olapPr rowDrillCount=1000 sendLocale=1/><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id="" model=1/></ext></extLst></connection>
 connection <connection minRefreshableVersion=5 name=WorksheetConnection_Keys refreshedVersion=8 type=102><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Keys><rangePr sourceName=_xlcn.WorksheetConnection_Keys1/></connection></ext></extLst></connection>
 connection <connection minRefreshableVersion=5 name=WorksheetConnection_Sales refreshedVersion=8 type=102><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Sales><rangePr sourceName=_xlcn.WorksheetConnection_Sales1/></connection></ext></extLst></connection>
 Data: table Keys E1:F3

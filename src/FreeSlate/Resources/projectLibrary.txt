@@ -63,7 +63,7 @@ type CodePanes
  mn _NewEnum As Object
  glh Current As CodePane
 type CommandBarEvents open
- e Click(CommandBarControl As Object, handled As Boolean, CancelDefault As Boolean)
+ e Click(CommandBarControl As Object, ByRef handled As Boolean, ByRef CancelDefault As Boolean)
 type Component open
  gh Application As Application
  gh Parent As Components

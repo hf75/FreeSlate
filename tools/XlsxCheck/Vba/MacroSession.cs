@@ -82,6 +82,8 @@ public static class MacroSession
                 catch (Exception e) when (e is COMException or Microsoft.CSharp.RuntimeBinder.RuntimeBinderException)
                 {
                     answers.Add("failed: " + (said.Length > 0 ? said : e.Message));
+                    if (HasFallen(e))
+                        excel.End();
                     if (excel.Broken)
                         break;
                 }
@@ -95,14 +97,22 @@ public static class MacroSession
         {
             if (!excel.Broken)
             {
-                if (inWorkbook)
+                try
                 {
-                    app.EnableEvents = false;
-                    app.Calculation = -4135;
+                    if (inWorkbook)
+                    {
+                        app.EnableEvents = false;
+                        app.Calculation = -4135;
+                    }
+                    app.AutomationSecurity = NoMacros;
+                    if (book != null)
+                        ExcelSession.Close(book);
                 }
-                app.AutomationSecurity = NoMacros;
-                if (book != null)
-                    ExcelSession.Close(book);
+                catch (COMException e) when (HasFallen(e))
+                {
+                    // It gave its answer and fell over behind it.
+                    excel.End();
+                }
             }
             Directory.Delete(own, recursive: true);
         }
@@ -132,6 +142,9 @@ public static class MacroSession
                 other.Close(SaveChanges: false);
         }
     }
+
+    /// <summary>Whether Excel fell over: nobody answers a call any more.</summary>
+    static bool HasFallen(Exception e) => (uint)e.HResult is 0x800706BE or 0x800706BA or 0x80010108 or 0x80010105;
 
     public static bool IsCompileError(string text) => text.StartsWith("Fehler beim Kompilieren", StringComparison.Ordinal) || text.StartsWith("Compile error", StringComparison.Ordinal);
 

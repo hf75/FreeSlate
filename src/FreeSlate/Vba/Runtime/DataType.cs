@@ -41,7 +41,7 @@ sealed class DataType
 
     public static DataType Of(IObjectType type) => type.DataType ??= new DataType(VbaKind.Object) { Class = type };
 
-    public DataType AsNew() => new(Kind) { Class = Class, IsNew = true };
+    public DataType AsNew() => Class == null ? this : new(Kind) { Class = Class, IsNew = true };
 
     public static DataType ArrayOf(DataType element, (int Lower, int Count)[]? bounds = null) =>
         bounds == null ? element.array ??= new DataType(VbaKind.Array) { Element = element } : new DataType(VbaKind.Array) { Element = element, Bounds = bounds };
@@ -49,6 +49,9 @@ sealed class DataType
     DataType? array;
 
     public bool IsArray => Kind == VbaKind.Array;
+
+    /// <summary>An array of bytes, which is a text where one is needed and takes one.</summary>
+    public bool IsBytes => Kind == VbaKind.Array && Element!.Kind == VbaKind.Byte;
     public bool IsObject => Kind == VbaKind.Object;
     public bool IsVariant => Kind == VbaKind.Variant;
     public bool IsRecord => Kind == VbaKind.Record;

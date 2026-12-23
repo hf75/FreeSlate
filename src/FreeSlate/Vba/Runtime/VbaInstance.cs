@@ -8,6 +8,7 @@ sealed class VbaInstance : VbaObject
     internal VbaInstance(ProgramModule type, VbaMachine machine)
     {
         (Class, Machine) = (type, machine);
+        machine.PrepareStatics(type);
         Fields = [.. type.Initial];
         for (var i = 0; i < Fields.Length; i++)
         {
@@ -41,6 +42,8 @@ sealed class VbaInstance : VbaObject
     public bool Is(IObjectType type) => ReferenceEquals(type, Class) || Class.Implemented.Exists(i => ReferenceEquals(i.Type, type)) || type is VbaType host && Implements(host);
 
     public bool Implements(VbaType type) => Class.Implemented.Exists(i => ReferenceEquals(i.Type, type)) || Class.BaseType?.Is(type) == true;
+
+    internal override bool HasDefault => Class.DefaultMember != null || Class.DefaultVariable != null || Base?.HasDefault == true;
 
     internal override VbaValue GetDefault() => Machine.GetDefault(this);
 

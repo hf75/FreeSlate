@@ -1,0 +1,217 @@
+# hash=A1F522207B117C4D excel=16.0.20625 asked=2026-12-23
+== Name1 85D173FB
+failed: Fehler beim Kompilieren: Variable nicht definiert
+== Name2 36B50DDB
+failed: Fehler beim Kompilieren: Sub oder Function nicht definiert
+== Name3 D8A3353A
+failed: Fehler beim Kompilieren: Sub oder Function nicht definiert
+== Name4 42AB6029
+failed: Fehler beim Kompilieren: Sub oder Function nicht definiert
+== Name5 A39A7931
+failed: Fehler beim Kompilieren: Sub oder Function nicht definiert
+== Name6 A56059EB
+failed: Fehler beim Kompilieren: Sub oder Function nicht definiert
+== Name7 9E637665
+failed: Fehler beim Kompilieren: Variable nicht definiert
+== Name8 9D256481
+failed: Fehler beim Kompilieren: Variable nicht definiert
+== Name9 60E5ABD2
+failed: Fehler beim Kompilieren: Benutzerdefinierter Typ nicht definiert
+== Name10 03BF7D01
+failed: Fehler beim Kompilieren: Benutzerdefinierter Typ nicht definiert
+== Name11 CE5251AE
+failed: Fehler beim Kompilieren: Benutzerdefinierter Typ nicht definiert
+== Name12 CEE3E09A
+failed: Fehler beim Kompilieren: Benutzerdefinierter Typ nicht definiert
+== Name13 97BD7A51
+failed: Laufzeitfehler '91': Objektvariable oder With-Blockvariable nicht festgelegt
+== Name14 F9371A83
+failed: Fehler beim Kompilieren: Methode oder Datenobjekt nicht gefunden
+== Name15 1AAD3D61
+failed: Fehler beim Kompilieren: Methode oder Datenobjekt nicht gefunden
+== Name16 2451AF50
+failed: Fehler beim Kompilieren: Methode oder Datenobjekt nicht gefunden
+== Name17 3C2B31A2
+failed: Fehler beim Kompilieren: Methode oder Datenobjekt nicht gefunden
+== Name18 CA97B292
+failed: Fehler beim Kompilieren: Methode oder Datenobjekt nicht gefunden
+== Name19 18E93CEF
+failed: Fehler beim Kompilieren: Ungültiger Bezeichner
+== Name20 636B1B27
+failed: Fehler beim Kompilieren: Ungültiger Bezeichner
+== Name21 25277C58
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Name22 1FD62350
+failed: Fehler beim Kompilieren: Variable oder Prozedur anstelle eines Moduls erwartet
+== Name23 3EAF30CB
+failed: Fehler beim Kompilieren: Variable oder Prozedur anstelle eines Projekts erwartet
+== Name24 84F6EDC7
+failed: Fehler beim Kompilieren: Variable nicht definiert
+== Name25 9476F792
+failed: Fehler beim Kompilieren: Variable oder Prozedur anstelle eines Moduls erwartet
+== Name26 35949E16
+failed: Fehler beim Kompilieren: Variable nicht definiert
+== Name27 B293628D
+failed: Fehler beim Kompilieren: Function oder Variable erwartet
+== Name28 11093374
+failed: Fehler beim Kompilieren: Function oder Variable erwartet
+== Name29 9680A11F
+failed: Fehler beim Kompilieren: Function oder Variable erwartet
+== Name30 F64C420C
+failed: Fehler beim Kompilieren: Funktionsaufruf auf der linken Seite der Zuweisung muß den Typ Variant oder Object zurückgeben
+== Name31 090EB8AC
+failed: Fehler beim Kompilieren: Funktionsaufruf auf der linken Seite der Zuweisung muß den Typ Variant oder Object zurückgeben
+== Name32 2E66D868
+failed: Fehler beim Kompilieren: Zuweisung zu einer Konstanten nicht zulässig
+== Name33 C3374569
+failed: Fehler beim Kompilieren: Zuweisung zu einer Konstanten nicht zulässig
+== Name34 B9D2C779
+failed: Fehler beim Kompilieren: Zuweisung zu einer Konstanten nicht zulässig
+== Name35 0D4AC430
+failed: Fehler beim Kompilieren: Funktionsaufruf auf der linken Seite der Zuweisung muß den Typ Variant oder Object zurückgeben
+== Name36 60956648
+failed: Fehler beim Kompilieren: Unzulässige Verwendung des Schlüsselworts Me
+== Name37 F7ECCC0C
+failed: Fehler beim Kompilieren: Unzulässige Verwendung des Schlüsselworts Me
+== Name38 94DD0427
+failed: Laufzeitfehler '424': Objekt erforderlich
+== Name39 C8E630D8
+failed: Fehler beim Kompilieren: Mehrfachdeklaration im aktuellen Gültigkeitsbereich
+== Name40 2851BD88
+failed: Fehler beim Kompilieren: Mehrfachdeklaration im aktuellen Gültigkeitsbereich
+== Name41 C69EBC37
+failed: Fehler beim Kompilieren: Mehrfachdeklaration im aktuellen Gültigkeitsbereich
+== Name42 FB37FEE7
+failed: Fehler beim Kompilieren: Methode oder Datenobjekt nicht gefunden
+== Name43 01727172
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Name44 B3D5E1C3
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Name45 0800B15C
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Name46 DE66E4A6
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Name47 3C47B9D2
+failed: Laufzeitfehler '438': Objekt unterstützt diese Eigenschaft oder Methode nicht
+== Name48 C1BF49F6
+ok
+== Name49 D04D9F82
+failed: Fehler beim Kompilieren: Methode oder Datenobjekt nicht gefunden
+== Name50 1CE3B59D
+ok
+== Name51 7549B639
+failed: Fehler beim Kompilieren: Variable oder Prozedur anstelle eines Projekts erwartet
+== Name52 D2E5D251
+ok
+== Name53 2AEEE68C
+failed: Fehler beim Kompilieren: Ein Modul hat einen unzulässigen Typ
+== Name54 6622AB4D
+failed: Fehler beim Kompilieren: Benutzerdefinierter Typ anstelle eines Projekts erwartet
+== Name55 9F809D52
+ok
+== Name56 44EB1EF2
+failed: Fehler beim Kompilieren: Typen unverträglich
+== Name57 0E8CE482
+ok
+== Name58 D67F5DD6
+failed: Fehler beim Kompilieren: Function oder Variable erwartet
+== Name59 D385A4F6
+failed: Fehler beim Kompilieren: Ungültiger Bezeichner
+== Name60 B9765A06
+failed: Fehler beim Kompilieren: Ungültiger Bezeichner
+== Name61 283D6BEC
+failed: Fehler beim Kompilieren: Dieser Typ der Automatisierung wird in Visual Basic nicht unterstützt.
+== Name62 B417936E
+ok
+== Name63 977B45CA
+failed: Fehler beim Kompilieren: Variable nicht definiert
+== Name64 40EE5319
+ok
+== Name65 DD6D4ACF
+failed: Fehler beim Kompilieren: Argument ist nicht optional
+== Name66 B5E3B283
+failed: Fehler beim Kompilieren: Argument ist nicht optional
+== Name67 FF97EB3A
+ok
+== Name68 7D833D89
+ok
+== Name69 33998730
+failed: Laufzeitfehler '424': Objekt erforderlich
+== Name70 4BF8BDFD
+failed: Fehler beim Kompilieren: Function oder Variable erwartet
+== Name71 DD485E82
+failed: Fehler beim Kompilieren: Function oder Variable erwartet
+== Name72 7869628F
+ok
+== Twice1 797B28AB
+failed: Fehler beim Kompilieren: Mehrdeutiger Name: F
+== Twice2 90C86BC4
+failed: Fehler beim Kompilieren: Mehrdeutiger Name: F
+== Twice3 99F6EC85
+failed: Fehler beim Kompilieren: Mehrdeutiger Name: a
+== Twice4 44539DCD
+failed: Fehler beim Kompilieren: Mehrdeutiger Name: a
+== Twice5 9D772C5A
+failed: Fehler beim Kompilieren: Mehrdeutiger Name: F
+== Twice6 73B640EB
+failed: Fehler beim Kompilieren: Mehrdeutiger Name: F
+== Twice7 3C50B404
+failed: Fehler beim Kompilieren: Mehrdeutiger Name: a
+== Twice8 FFF47ED4
+failed: Fehler beim Kompilieren: Mehrdeutiger Name: R
+== Twice9 78EF8373
+failed: Fehler beim Kompilieren: Mehrdeutiger Name: R
+== Twice10 B304E2C2
+failed: Fehler beim Kompilieren: Mehrdeutiger Name: R
+== Twice11 F0E61D1E
+ok
+== Twice12 359CE8FA
+failed: Fehler beim Kompilieren: Mehrdeutiger Name: b
+== Twice13 B3EAEC9A
+failed: Fehler beim Kompilieren: Mehrdeutiger Name: b
+== Twice14 5D3AC598
+failed: Fehler beim Kompilieren: Mehrdeutiger Name: b
+== Twice15 2C45DDFC
+failed: Fehler beim Kompilieren: Mehrdeutiger Name: F
+== Twice16 56EE05C5
+ok
+== Twice17 9A2111A1
+ok
+== Twice18 B3B11278
+ok
+== Twice19 A5F5AAB2
+ok
+== Twice20 3F75AE67
+ok
+== Twice21 528D9334
+ok
+== Twice22 E5D14D42
+ok
+== Twice23 EC99A1F8
+ok
+== Twice24 9CE95505
+ok
+== Twice25 6625ED6B
+failed: Fehler beim Kompilieren: Mehrdeutiger Name: A
+== Twice26 81655B8B
+ok
+== Twice27 B681F65C
+ok
+== Twice28 C80BB143
+failed: Fehler beim Kompilieren: Sub oder Function nicht definiert
+== Twice29 8CEFC64D
+failed: Fehler beim Kompilieren: Methode oder Datenobjekt nicht gefunden
+== Twice30 D3533C7F
+failed: Fehler beim Kompilieren: Variable oder Prozedur anstelle eines Moduls erwartet
+== Twice31 F4E66D64
+failed: Fehler beim Kompilieren: Variable oder Prozedur anstelle eines Moduls erwartet
+== Twice32 F1B8FFAB
+failed: Fehler beim Kompilieren: Mehrdeutiger Name: v
+== Twice33 960458BA
+failed: Fehler beim Kompilieren: Mehrdeutiger Name: R
+== Twice34 6FDA99A0
+ok
+== Twice35 7BC3F069
+failed: Fehler beim Kompilieren: Mehrdeutiger Name: P
+== Twice36 31A776F0
+failed: Fehler beim Kompilieren: Mehrdeutiger Name: P

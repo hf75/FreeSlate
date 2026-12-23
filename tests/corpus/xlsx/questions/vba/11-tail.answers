@@ -1,0 +1,155 @@
+# hash=0A2002450E06BCF2 excel=16.0.20625 asked=2026-12-23
+== Item1 5DEF07A2
+failed: Laufzeitfehler '52': Dateiname oder -nummer falsch
+== Item2 97F6CC77
+failed: Laufzeitfehler '52': Dateiname oder -nummer falsch
+== Item3 8086C39F
+failed: Laufzeitfehler '52': Dateiname oder -nummer falsch
+== Item4 114AF3BF
+failed: Laufzeitfehler '52': Dateiname oder -nummer falsch
+== Item5 D2115752
+failed: Fehler beim Kompilieren: Variable erforderlich - Zuweisung an diesen Ausdruck nicht möglich
+== Item6 E59B3881
+ok
+== Item7 A69065D5
+ok
+== Item8 C6D38AEA
+ok
+== Item9 FACAB596
+failed: Fehler beim Kompilieren: Variable erforderlich - Zuweisung an diesen Ausdruck nicht möglich
+== Item10 181B0960
+failed: Fehler beim Kompilieren: Variable erforderlich - Zuweisung an diesen Ausdruck nicht möglich
+== Item11 12B3F643
+ok
+== Item12 C4665033
+ok
+== Item13 5B31CCE8
+failed: Laufzeitfehler '52': Dateiname oder -nummer falsch
+== Item14 9F3E13E6
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Item15 D1D52949
+failed: Laufzeitfehler '13': Typen unverträglich
+== Item16 E15B1863
+failed: Laufzeitfehler '9': Index außerhalb des gültigen Bereichs
+== Item17 1F8B5500
+ok
+== Item18 F6703690
+ok
+== Item19 BC10D927
+ok
+== Item20 26BCBE1E
+ok
+== Behind1 29E2D2E9
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Behind2 1DF1521F
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Behind3 3379BAC9
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Behind4 088A0443
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Behind5 F1AF59ED
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Behind6 3E2903D0
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Behind7 51656CFA
+ok
+== Behind8 DCEC4A18
+ok
+== Behind9 6DE04A18
+failed: Laufzeitfehler '449': Argument ist nicht optional
+== Behind10 280B547D
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Behind11 763D37D5
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Behind12 7D85D4FA
+ok
+== Behind13 A1BCD72C
+ok
+== Behind14 D02F0AB5
+ok
+== Behind15 449E8FE2
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Behind16 2FD727E0
+ok
+== Behind17 F7185850
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Behind18 B9F7EF9E
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Behind19 AA2535A2
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Behind20 5A4D1294
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Behind21 2C15D229
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Behind22 11AB8454
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Behind23 A91C931E
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Behind24 9D6BB3ED
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Print1 57E0B940
+failed: Laufzeitfehler '438': Objekt unterstützt diese Eigenschaft oder Methode nicht
+== Print2 496DFC2C
+failed: Laufzeitfehler '438': Objekt unterstützt diese Eigenschaft oder Methode nicht
+== Print3 FD0F0A18
+failed: Laufzeitfehler '438': Objekt unterstützt diese Eigenschaft oder Methode nicht
+== Print4 86BA8AAF
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Print5 227957A2
+failed: Laufzeitfehler '438': Objekt unterstützt diese Eigenschaft oder Methode nicht
+== Print6 3AD6ED35
+failed: Laufzeitfehler '438': Objekt unterstützt diese Eigenschaft oder Methode nicht
+== Print7 06BEB4A5
+failed: Laufzeitfehler '438': Objekt unterstützt diese Eigenschaft oder Methode nicht
+== Print8 BBEF55A0
+failed: Laufzeitfehler '438': Objekt unterstützt diese Eigenschaft oder Methode nicht
+== Print9 6F57A19F
+failed: Laufzeitfehler '438': Objekt unterstützt diese Eigenschaft oder Methode nicht
+== Print10 CCCE2F4B
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Print11 E6C3A823
+failed: Laufzeitfehler '438': Objekt unterstützt diese Eigenschaft oder Methode nicht
+== Print12 28C56292
+failed: Laufzeitfehler '438': Objekt unterstützt diese Eigenschaft oder Methode nicht
+== Print13 F54AF49A
+failed: Laufzeitfehler '438': Objekt unterstützt diese Eigenschaft oder Methode nicht
+== Print14 A1FB63F0
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Print15 3D64BE3E
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Print16 FB350057
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Print17 D1441F37
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Print18 5D430091
+failed: Laufzeitfehler '438': Objekt unterstützt diese Eigenschaft oder Methode nicht
+== Print19 43D27275
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Print20 4796A999
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Print21 91BAFFCC
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Print22 3A224F8E
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Print23 70A99C2C
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Print24 88A7CC2C
+failed: Laufzeitfehler '438': Objekt unterstützt diese Eigenschaft oder Methode nicht
+== Nbsp1 4ECE1BB2
+ok
+== Nbsp2 CECF6F65
+failed: Fehler beim Kompilieren: Variable nicht definiert
+== Nbsp3 12B449F6
+failed: Fehler beim Kompilieren: Variable nicht definiert
+== Nbsp4 1BD5F6BC
+ok
+== Nbsp5 56ED61DB
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Nbsp6 754BE811
+failed: Fehler beim Kompilieren: Variable nicht definiert
+== Nbsp7 D84E752B
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Nbsp8 E1DAFC63
+ok
+== Nbsp9 6E93BF10
+failed: Fehler beim Kompilieren: Variable nicht definiert

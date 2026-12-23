@@ -15,6 +15,8 @@ sealed class CollectionObject : VbaObject, ICountsObjects
         t.Each(o => o.Items());
         t.Create(() => new CollectionObject());
         t.Default("Item");
+        // Excel's compiler takes any name behind a Collection; what it does not have is an error only when it runs.
+        t.Extensible();
     });
 
     sealed class Entry
@@ -29,7 +31,8 @@ sealed class CollectionObject : VbaObject, ICountsObjects
     /// <summary>The items stand from <see cref="first"/> on: taking the first out moves none.</summary>
     Entry[] slots = [];
     int first, count;
-    readonly Dictionary<string, Entry> keys = new(StringComparer.OrdinalIgnoreCase);
+    /// <summary>The items with a key; two keys are one that are the same with Option Compare Text ("SS" finds "ß").</summary>
+    Dictionary<string, Entry>? keys;
     readonly List<Position> walks = [];
 
     sealed class Position
@@ -60,13 +63,17 @@ sealed class CollectionObject : VbaObject, ICountsObjects
         }
     }
 
-    /// <summary>The place of an item, from 0: a text is a key, anything else a number.</summary>
+    /// <summary>The place of an item, from 0: a text is a key, anything else a number. In an empty collection every question is error 5, else a number beyond the items is error 9.</summary>
     int Find(VbaValue index, VbaRegion region)
     {
+        if (count == 0)
+            throw VbaErrors.Invalid();
         if (index.AsObject is { } o)
             index = o.GetDefault();
+        if (index.IsNull)
+            throw VbaErrors.Mismatch();
         if (index.kind == VbaKind.String)
-            return keys.TryGetValue(index.Characters, out var entry) ? PlaceOf(entry) : throw VbaErrors.Invalid();
+            return keys != null && keys.TryGetValue(index.Characters, out var entry) ? PlaceOf(entry) : throw VbaErrors.Invalid();
         var number = region.ToLong(index);
         return number >= 1 && number <= count ? number - 1 : throw VbaErrors.Raise(VbaErrors.Subscript);
     }
@@ -98,14 +105,20 @@ sealed class CollectionObject : VbaObject, ICountsObjects
         string? key = null;
         if (a.Has(1))
         {
-            var given = a[1].AsObject is { } o ? o.GetDefault() : a[1];
-            key = given.kind == VbaKind.String ? given.Characters : throw VbaErrors.Mismatch();
+            var given = a[1].AsObject is { } o ? o.HasDefault ? o.GetDefault() : VbaValue.Nothing : a[1];
+            if (given.kind != VbaKind.String)
+            {
+                // A number is never a key; that of an item is refused as if it were its key.
+                var isPlace = (given.IsNumber || given.kind == VbaKind.Date) && a.Region.ToDouble(given) is var number && Math.Abs(number) < int.MaxValue && a.Region.ToLong(given) is var place1 && place1 >= 1 && place1 <= count;
+                throw isPlace ? VbaErrors.Raise(VbaErrors.KeyExists) : VbaErrors.Mismatch();
+            }
+            key = given.Characters;
         }
         if (a.Has(2) && a.Has(3))
             throw VbaErrors.Invalid();
         var place = a.Has(2) ? Find(a[2], a.Region) : a.Has(3) ? Find(a[3], a.Region) + 1 : count;
         var entry = new Entry { Value = value, Key = key };
-        if (key != null && !keys.TryAdd(key, entry))
+        if (key != null && !(keys ??= new(a.Region.Alike)).TryAdd(key, entry))
             throw VbaErrors.Raise(VbaErrors.KeyExists);
         if (first + count == slots.Length)
         {
@@ -117,9 +130,10 @@ sealed class CollectionObject : VbaObject, ICountsObjects
         slots[first + place] = entry;
         entry.Place = first + place;
         count++;
+        // A loop knows the item it comes to next: what is put in before that one is not visited, nor what comes behind the last one.
         foreach (var walk in walks)
         {
-            if (place < walk.Next)
+            if (place <= walk.Next)
                 walk.Next++;
         }
         if (a.Caller is { Counts: true } machine)
@@ -130,7 +144,7 @@ sealed class CollectionObject : VbaObject, ICountsObjects
     {
         var entry = slots[first + place];
         if (entry.Key != null)
-            keys.Remove(entry.Key);
+            keys?.Remove(entry.Key);
         if (place < count / 2)
         {
             System.Array.Copy(slots, first, slots, first + 1, place);
@@ -155,7 +169,7 @@ sealed class CollectionObject : VbaObject, ICountsObjects
     {
         var gone = entries.ToArray();
         (slots, first, count) = ([], 0, 0);
-        keys.Clear();
+        keys?.Clear();
         foreach (var entry in gone)
             machine.Drop(entry.Value);
     }

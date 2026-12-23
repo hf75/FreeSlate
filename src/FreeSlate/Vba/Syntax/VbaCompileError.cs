@@ -22,13 +22,14 @@ public enum VbaErrorCode : byte
     TooManyLocals, OptionalWithoutParameter, ModuleNotType, PtrSafeRequired, TypeCannotBeNothing,
 
     // Names and members
-    VariableNotDefined, ProcedureNotDefined, LabelNotDefined, LabelTwice, MemberNotFound, InvalidQualifier, InvalidReference, ModuleNotVariable, ProjectNotVariable, EnumNotVariable, TypeNotVariable, ExpectedProcedure, ExpectedArray,
+    VariableNotDefined, ProcedureNotDefined, LabelNotDefined, LabelTwice, MemberNotFound, InvalidQualifier, QualifierNotCollection, InvalidReDim, InvalidReference, ModuleNotVariable, ProjectNotVariable, EnumNotVariable, TypeNotVariable, ExpectedProcedure, ExpectedArray,
     ExpectedFunction, InvalidMe, NotCreatable, UnknownLibraryMember, ExternalNameNotDefined,
 
     // Types and calls
     TypeMismatch, ByRefMismatch, ArgumentCount, ArgumentNotOptional, NamedArgumentNotFound, NamedArgumentTwice, NamedWithParamArray, InvalidArgumentSyntax, AssignToConstant, AssignToArray, AssignToReadOnly, ReadWriteOnly, AssignToFunction,
     ObjectRequired, SetNotAllowed, InvalidUseOfObject, InvalidUseOfAddressOf, ForVariableInUse, ForEachVariable, ForEachArrayVariable, ForEachGroup, WithObject, TypeToVariant, ArrayDimensionCount, WrongKindOfDefault, NullInvalid,
-    ProcedureTooLarge, TooComplex, VariableRequired,
+    ProcedureTooLarge, TooComplex, VariableRequired, MethodWithoutObject, ArrayOrTypeExpected, InvalidUseOfProperty, ProjectNotType, ForEachTypeArray,
+    TextRequired, NotInObjectModule, DivisionByZero, ConditionalElseIf, ConstantTwice, TooManyParameters, CircularConstant,
 }
 
 /// <summary>
@@ -44,6 +45,35 @@ public enum VbaErrorCode : byte
 /// <param name="Column">The character of the line, from 0.</param>
 public sealed record VbaCompileError(string Module, VbaErrorCode Code, string Message, int Start, int Length, int Line, int Column)
 {
+    /// <summary>Where Office comes upon it: what a block lacks shows at the end of its procedure, not where the block begins.</summary>
+    internal int FoundAt { get; init; } = Start;
+
+    /// <summary>Whether the text cannot be read there. Office reads a line before it looks at what is in it.</summary>
+    internal bool IsSyntax { get; init; }
+
+    /// <summary>Whether its line is none the language has: Office's editor shows it in red and leaves it as it was typed.</summary>
+    internal bool IsUnread { get; init; }
+
+    internal static bool MakesUnread(VbaErrorCode code) => code is VbaErrorCode.Syntax or VbaErrorCode.InvalidCharacter or VbaErrorCode.Overflow or VbaErrorCode.NameTooLong or VbaErrorCode.TooManyLineContinuations
+        or VbaErrorCode.Expected or VbaErrorCode.ExpectedExpression or VbaErrorCode.ExpectedEndOfStatement or VbaErrorCode.ExpectedName or VbaErrorCode.ExpectedVariable or VbaErrorCode.InvalidTypeCharacter
+        or VbaErrorCode.ParameterlessAttribute or VbaErrorCode.InvalidArgumentSyntax or VbaErrorCode.OnlyInObjectModule or VbaErrorCode.TooManyDimensions or VbaErrorCode.TooManyParameters or VbaErrorCode.InvalidOptionalType
+        or VbaErrorCode.OptionalWithoutParameter or VbaErrorCode.ParamArrayInvalid or VbaErrorCode.ParamArrayWithOptional or VbaErrorCode.ArrayByValue or VbaErrorCode.ArgumentRequiredForProperty
+        or VbaErrorCode.ConditionalConstant or VbaErrorCode.TooComplex;
+
+    /// <summary>Whether it is the module's, though it stands in a procedure.</summary>
+    internal bool IsOfModule { get; init; }
+
+    /// <summary>What Office finds when the procedure is at its end: labels nobody declared.</summary>
+    internal const int AtTheEnd = int.MaxValue;
+
+    /// <summary>
+    /// The errors in the order in which Office would come upon them, for it says the first only: line by line, in each what cannot be read before anything else (measured with some 150 procedures
+    /// that have two errors each).
+    /// </summary>
+    internal static VbaCompileError[] InOrder(IEnumerable<VbaCompileError> errors, ModuleSyntax module) => [.. errors.OrderBy(e => e.Order(module))];
+
+    internal (int Line, bool, int FoundAt) Order(ModuleSyntax module) => (module.LineEndOf(FoundAt), !IsSyntax, FoundAt);
+
     public override string ToString() => $"{Module}, line {Line + 1}: {Message}";
 }
 
@@ -129,6 +159,8 @@ static class VbaMessages
         VbaErrorCode.InvalidImplements => "Implements needs the name of a class.",
         VbaErrorCode.MissingImplementation => "The class has to have {0}.",
         VbaErrorCode.CircularType => "The type {0} holds itself.",
+        VbaErrorCode.CircularConstant => "The constant {0} depends on itself.",
+        VbaErrorCode.TooManyParameters => "A procedure has at most 60 parameters.",
         VbaErrorCode.TypeNotForward => "The type {0} is used before it is declared.",
         VbaErrorCode.ArrayByValue => "An array is given ByRef.",
         VbaErrorCode.TypeByValue => "A user-defined type is given ByRef.",
@@ -151,6 +183,8 @@ static class VbaMessages
         VbaErrorCode.LabelTwice => "The label {0} is there already.",
         VbaErrorCode.MemberNotFound => "There is no member {0}.",
         VbaErrorCode.InvalidQualifier => "What stands before the dot has no members.",
+        VbaErrorCode.QualifierNotCollection => "What stands before the exclamation mark has no items.",
+        VbaErrorCode.InvalidReDim => "ReDim cannot be used here.",
         VbaErrorCode.InvalidReference => "A dot without an object stands outside of a With.",
         VbaErrorCode.ModuleNotVariable => "{0} is a module, where a variable or a procedure is needed.",
         VbaErrorCode.ProjectNotVariable => "{0} is a project or a library, where a variable or a procedure is needed.",
@@ -192,6 +226,16 @@ static class VbaMessages
         VbaErrorCode.NullInvalid => "Null cannot stand here.",
         VbaErrorCode.ProcedureTooLarge => "The procedure is too large.",
         VbaErrorCode.TooComplex => "The expression is too complex.",
+        VbaErrorCode.MethodWithoutObject => "Print needs an object or a file.",
+        VbaErrorCode.ArrayOrTypeExpected => "An array of the parameter's type is needed here, or a user-defined type.",
+        VbaErrorCode.InvalidUseOfProperty => "The property {0} cannot be used so: it stands alone, or Set is not for it.",
+        VbaErrorCode.DivisionByZero => "A constant is divided by zero.",
+        VbaErrorCode.ConditionalElseIf => "An #ElseIf stands behind an #If or another #ElseIf.",
+        VbaErrorCode.ConstantTwice => "The constant {0} of conditional compilation is set already.",
+        VbaErrorCode.TextRequired => "LSet and RSet put a text into a variable for texts; LSet also puts one user-defined type into another.",
+        VbaErrorCode.NotInObjectModule => "This cannot stand in a class.",
+        VbaErrorCode.ProjectNotType => "{0} is a project or a library, where a type is needed.",
+        VbaErrorCode.ForEachTypeArray => "For Each cannot go over an array of a user-defined type or of texts of fixed length.",
         _ => code.ToString(),
     }).Replace("{0}", detail ?? "this");
 }

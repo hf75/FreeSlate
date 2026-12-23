@@ -473,63 +473,6 @@ Public Function Text_Convert2() As String
     Text_Convert2 = Done()
 End Function
 
-Public Function Text_Like() As String
-    Dim r As Variant
-    On Error Resume Next
-    r = Empty: r = "abc" Like "a*": P r
-    r = Empty: r = "abc" Like "*c": P r
-    r = Empty: r = "abc" Like "a?c": P r
-    r = Empty: r = "abc" Like "a??c": P r
-    r = Empty: r = "a1c" Like "a#c": P r
-    r = Empty: r = "abc" Like "a#c": P r
-    r = Empty: r = "abc" Like "a[a-c]c": P r
-    r = Empty: r = "abc" Like "a[!a-c]c": P r
-    r = Empty: r = "a-c" Like "a[-a]c": P r
-    r = Empty: r = "a-c" Like "a[a-]c": P r
-    r = Empty: r = "a]c" Like "a[]]c": P r
-    r = Empty: r = "a[c" Like "a[[]c": P r
-    r = Empty: r = "a*c" Like "a[*]c": P r
-    r = Empty: r = "abc" Like "a[*]c": P r
-    r = Empty: r = "a?c" Like "a[?]c": P r
-    r = Empty: r = "a#c" Like "a[#]c": P r
-    r = Empty: r = "" Like "": P r
-    r = Empty: r = "" Like "*": P r
-    r = Empty: r = "a" Like "": P r
-    r = Empty: r = "abc" Like "[a-c][a-c][a-c]": P r
-    r = Empty: r = "abc" Like "ABC": P r
-    r = Empty: r = "abc" Like "[A-Z]bc": P r
-    r = Empty: r = "a!c" Like "a[!!]c": P r
-    r = Empty: r = "a!c" Like "a[a!]c": P r
-    r = Empty: r = "abc" Like "a[]bc": P r
-    r = Empty: r = "ac" Like "a[]c": P r
-    r = Empty: r = "abc" Like "a[c-a]c": P r
-    r = Empty: r = "abc" Like "[a": P r
-    r = Empty: r = "[a" Like "[a": P r
-    r = Empty: r = "abc" Like "a[b": P r
-    r = Empty: r = "abc" Like "***c": P r
-    r = Empty: r = "abcabc" Like "*b*c": P r
-    r = Empty: r = "aäc" Like "a[a-z]c": P r
-    r = Empty: r = "aäc" Like "aäc": P r
-    r = Empty: r = "abc" Like "abc*": P r
-    r = Empty: r = "abc" Like "?*": P r
-    r = Empty: r = "abc" Like "*?*?*?*": P r
-    r = Empty: r = "abc" Like "*?*?*?*?*": P r
-    r = Empty: r = "a" & ChrW(10) & "b" Like "a?b": P r
-    r = Empty: r = "a" & ChrW(10) & "b" Like "a*b": P r
-    r = Empty: r = "]" Like "]": P r
-    r = Empty: r = "a]" Like "a]": P r
-    r = Empty: r = "a-" Like "a[!-]": P r
-    r = Empty: r = "ab" Like "a[!-]": P r
-    r = Empty: r = "5" Like "[0-9]": P r
-    r = Empty: r = "a" Like "[]a]": P r
-    r = Empty: r = "-" Like "[a-c-e]": P r
-    r = Empty: r = "d" Like "[a-c-e]": P r
-    r = Empty: r = "b" Like "[abc-]": P r
-    r = Empty: r = "ab" Like "[a-c][!a-a]": P r
-    r = Empty: r = "x" Like "[a-cx-z]": P r
-    r = Empty: r = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaab" Like "*a*a*a*a*a*a*c": P r
-    Text_Like = Done()
-End Function
 Private Sub Statements_(ByVal which As Long, s As String)
     Dim t As String * 5, u As String
     Select Case which

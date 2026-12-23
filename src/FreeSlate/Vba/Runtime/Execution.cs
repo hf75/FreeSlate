@@ -49,9 +49,6 @@ struct Frame
     /// <summary>What On Error says: 0 for nothing, -1 for the next statement, else the instruction where the handler begins.</summary>
     public int Handler;
 
-    /// <summary>The number of the line passed last, and of the one an error was in.</summary>
-    public int Line, ErrorLine;
-
     /// <summary>The statement an error was in, for Resume.</summary>
     public int ErrorStatement;
 
@@ -60,6 +57,15 @@ struct Frame
 
     /// <summary>Whether the handler is at work: another error goes to the caller.</summary>
     public bool Handling;
+
+    /// <summary>Whether it handles an event: an error it does not handle itself ends the run, whatever the procedure that raised the event says of errors.</summary>
+    public bool IsEvent;
+
+    /// <summary>Where what it gives stands in the order in which objects nobody takes end, 0 where that is its own place.</summary>
+    public int Order;
+
+    /// <summary>The objects nobody holds any more since its statement began.</summary>
+    public LetGoList? LetGo;
 
     /// <summary>An instruction to be done again when the procedure called for its operand has ended.</summary>
     public bool HasPending;
@@ -94,6 +100,9 @@ sealed partial class Execution
     /// <summary>Rounds of loops and calls until <see cref="Look"/> looks around, and how many it gave out the last time.</summary>
     int budget = Quantum, given = Quantum;
     const int Quantum = 1000;
+
+    /// <summary>With the instruction for "&amp;": what it makes goes back to where the first text came from, see <see cref="GrownText"/>.</summary>
+    internal const int Growing = 2048;
     long sliceEnd = long.MaxValue;
 
     /// <summary>What the host answers later, and where it goes.</summary>
@@ -121,6 +130,9 @@ sealed partial class Execution
     public int Depth => count;
 
     public ReadOnlySpan<Frame> Frames => frames.AsSpan(0, count);
+
+    /// <summary>What the statement of the innermost procedure lets go.</summary>
+    public LetGoList LetGoNow => count > 0 ? frames[count - 1].LetGo ??= new() : machine.Loose;
 
     /// <summary>What the first procedure gave, when it is done.</summary>
     public VbaValue Result => stack.Slots[0];
@@ -222,12 +234,15 @@ sealed partial class Execution
     /// <summary>Gives everything up: the run was stopped or an exception of the host's goes through it.</summary>
     public void Abort() => Unwind(floor);
 
+    /// <summary>Whether others are to have a turn now.</summary>
+    public bool IsSliceOver => sliceEnd != long.MaxValue && Stopwatch.GetTimestamp() >= sliceEnd;
+
     /// <summary>Looks around: whether somebody wants it to stop, whether the slice is over.</summary>
     bool Look()
     {
         machine.Count(given - Math.Max(budget, 0));
         given = budget = machine.LeftSteps < Quantum ? (int)machine.LeftSteps : Quantum;
-        return sliceEnd != long.MaxValue && Stopwatch.GetTimestamp() >= sliceEnd;
+        return IsSliceOver;
     }
 
     // ---- Frames
@@ -275,7 +290,7 @@ sealed partial class Execution
     }
 
     /// <summary>The innermost procedure ends; true where the run is done with it.</summary>
-    bool Leave(bool exits)
+    bool Leave()
     {
         ref var frame = ref frames[count - 1];
         var procedure = frame.Procedure;
@@ -285,24 +300,41 @@ sealed partial class Execution
         {
             // Objects only this procedure held end before the caller goes on. What it gives stays: the caller has it from now on.
             LetGo(ref frame);
-            if (machine.HasCandidates)
+            if (frame.LetGo is { IsEmpty: false })
             {
                 frame.Pc--;
                 if (Sweep())
                     return false;
             }
-            if (count > floor + 1 && procedure.Result.HoldsObjects)
-                machine.Drop(stack.Slots[frame.Base]);
         }
-        if (exits && frame.Handling)
+        // The end of a handler is the end of its error.
+        if (frame.Handling)
             machine.Error.Clear();
         goSubCount -= frame.GoSubs;
-        var (start, to) = (frame.Base, frame.ResultTo);
-        frame = default;
-        count--;
+        var (start, to, order) = (frame.Base, frame.ResultTo, frame.Order);
+        Pop();
         if (to >= 0)
             stack.Slots[to] = stack.Slots[start];
+        if (machine.Counts && count > floor && procedure.Result.HoldsObjects)
+            machine.Drop(stack.Slots[start], to >= 0 ? to : order != 0 ? order : start);
         return count == floor;
+    }
+
+    /// <summary>
+    /// The place of an argument in the order in which the objects end that nobody took: those in a ParamArray first, then those for parameters of a class, then those for
+    /// Variants, each from the first on.
+    /// </summary>
+    static int PlaceOf(int slot, int kind) => kind switch { 1 => slot + (1 << 24), 2 => slot - (1 << 24), _ => slot };
+
+    /// <summary>The innermost procedure is over; what it let go and a caller's expression still works with is the caller's.</summary>
+    void Pop()
+    {
+        ref var frame = ref frames[count - 1];
+        var rest = frame.LetGo;
+        frame = default;
+        count--;
+        if (rest is { IsEmpty: false })
+            LetGoNow.Take(rest);
     }
 
     void LetGo(ref Frame frame)
@@ -327,8 +359,7 @@ sealed partial class Execution
             if (machine.Counts)
                 LetGo(ref frame);
             goSubCount -= frame.GoSubs;
-            frame = default;
-            count--;
+            Pop();
         }
     }
 
@@ -357,7 +388,7 @@ sealed partial class Execution
             error.Places = Places();
         var handler = count - 1;
         while (handler >= floor && (frames[handler].Handler == 0 || frames[handler].Handling))
-            handler--;
+            handler = frames[handler].IsEvent ? -1 : handler - 1;
         machine.Error.Take(error, machine.Project.Name);
         if (handler < floor)
         {
@@ -378,8 +409,7 @@ sealed partial class Execution
         ref var frame = ref frames[handler];
         frame.HasPending = false;
         frame.ErrorStatement = frame.Procedure.StatementAt(Math.Max(0, pc - 1));
-        frame.ErrorLine = frame.Line;
-        machine.Error.Line = frame.Line;
+        machine.Error.Line = frame.Procedure.LineAt(Math.Max(0, pc - 1));
         if (frame.Handler < 0)
         {
             frame.Pc = NextStatement(frame.Procedure, frame.ErrorStatement);
@@ -415,6 +445,7 @@ sealed partial class Execution
     void SetHandler(ref Frame frame, int handler)
     {
         machine.Error.Clear();
+        machine.Error.Line = 0;
         if (handler == -2)
             frame.Handling = false;
         else
@@ -427,12 +458,13 @@ sealed partial class Execution
             throw VbaErrors.Raise(VbaErrors.ResumeWithoutError);
         frame.Handling = false;
         machine.Error.Clear();
+        machine.Error.Line = 0;
         return kind switch { 0 => frame.Procedure.Statements[Math.Max(0, frame.ErrorStatement)].Code, 1 => NextStatement(frame.Procedure, frame.ErrorStatement), _ => target };
     }
 
     /// <summary>The Error statement: an error by its number, with the text the language has for it.</summary>
     static VbaException RaiseNumber(int number) => number is <= 0 or > 65535 ? VbaErrors.Invalid() : new VbaException(number);
 
-    /// <summary>The line the running procedure's error was in (Erl).</summary>
-    public int ErrorLine => count > 0 ? frames[count - 1].ErrorLine : 0;
+    /// <summary>Whether the module of the running procedure compares texts by language (Option Compare Text).</summary>
+    public bool ComparesText => count > 0 && frames[count - 1].Procedure.Module.ComparesText;
 }

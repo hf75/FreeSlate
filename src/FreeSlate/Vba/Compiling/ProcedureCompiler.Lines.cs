@@ -18,9 +18,14 @@ sealed partial class ProcedureCompiler
         var asked = line.TrimStart().StartsWith('?');
         var text = asked ? line.TrimStart()[1..] : line;
         var before = module.Errors.Count;
-        var (body, value, syntax) = VbaParser.ReadLine(text, expression: true);
-        if (!asked && syntax.Errors.Count > 0)
-            (body, value, syntax) = VbaParser.ReadLine(text, expression: false);
+        var (body, value, syntax) = VbaParser.ReadLine(text, expression: asked);
+        // "a = 5" gives a value to a. What is no statement, or only names something, is an expression if it can be.
+        if (!asked && (syntax.Errors.Count > 0 || body.Statements is [CallStatement { SaysCall: false }]))
+        {
+            var other = VbaParser.ReadLine(text, expression: true);
+            if (other.Module.Errors.Count == 0 || syntax.Errors.Count > 0 && other.Module.Errors[0].Start > syntax.Errors[0].Start)
+                (body, value, syntax) = other;
+        }
         if (syntax.Errors.Count > 0)
             throw new VbaCompileException([.. syntax.Errors]);
         var procedure = new Procedure
@@ -29,10 +34,7 @@ sealed partial class ProcedureCompiler
         };
         room = Math.Max(room, FirstParameter + procedure.Parameters.Length);
         var compiler = new ProcedureCompiler(procedure, room + 1 + LineSlots) { isLine = true, lineBase = room };
-        foreach (var variable in context?.Variables ?? [])
-            compiler.variables.TryAdd(variable.Name, variable);
-        if (context is { IsFunction: true })
-            compiler.variables.TryAdd(context.Name, new VariableSymbol(context.Name, Access.Private, context.Result, Storage.Local, ResultSlot, 0, 0) { Module = module });
+        compiler.See(context);
         compiler.Begin(0, text.Length);
         // A line that is a call without a value ("Update 5") is no expression.
         if (value != null && !(value is NameExpression or MemberExpression or IndexExpression && compiler.GivesNothing(value)))
