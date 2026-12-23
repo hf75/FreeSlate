@@ -138,35 +138,9 @@ static class MissingLibrary
         SqlExpression.ToExpression(sql as text, environment as record) as text
         Sybase.Database(server as text, database as text, optional options as nullable [optional CreateNavigationProperties = nullable logical, optional NavigationPropertyNameGenerator = nullable function, optional Query = nullable text, optional CommandTimeout = nullable duration, optional ConnectionTimeout = nullable duration, optional HierarchicalNavigation = nullable logical]) as table
         Table.AddFuzzyClusterColumn(table as table, columnName as text, newColumnName as text, optional options as nullable [optional Culture = nullable text, optional IgnoreCase = nullable logical, optional IgnoreSpace = nullable logical, optional SimilarityColumnName = nullable text, optional Threshold = nullable number, optional TransformationTable = nullable table]) as table
-        Table.Combine(tables as list, optional columns as any) as table
-        Table.ConformToPageReader(table as table, shapingFunction as function) as table
-        Table.DemoteHeaders(table as table) as table
-        Table.FilterWithDataTable(table as table, dataTableIdentifier as text) as any
-        Table.FromPartitions(partitionColumn as text, partitions as list, optional partitionColumnType as nullable type) as table
         Table.FuzzyGroup(table as table, key as any, aggregatedColumns as list, optional options as nullable [optional Culture = nullable text, optional IgnoreCase = nullable logical, optional IgnoreSpace = nullable logical, optional SimilarityColumnName = nullable text, optional Threshold = nullable number, optional TransformationTable = nullable table]) as table
         Table.FuzzyJoin(table1 as table, key1 as any, table2 as table, key2 as any, optional joinKind as nullable number, optional joinOptions as nullable [optional ConcurrentRequests = nullable number, optional Culture = nullable text, optional IgnoreCase = nullable logical, optional IgnoreSpace = nullable logical, optional NumberOfMatches = nullable number, optional SimilarityColumnName = nullable text, optional Threshold = nullable number, optional TransformationTable = nullable table]) as table
         Table.FuzzyNestedJoin(table1 as table, key1 as any, table2 as table, key2 as any, newColumnName as text, optional joinKind as nullable number, optional joinOptions as nullable [optional ConcurrentRequests = nullable number, optional Culture = nullable text, optional IgnoreCase = nullable logical, optional IgnoreSpace = nullable logical, optional NumberOfMatches = nullable number, optional SimilarityColumnName = nullable text, optional Threshold = nullable number, optional TransformationTable = nullable table]) as table
-        Table.Group(table as table, key as any, aggregatedColumns as list, optional groupKind as nullable number, optional comparer as nullable function) as table
-        Table.Keys(table as table) as list
-        Table.Partition(table as table, column as text, groups as number, hash as function) as list
-        Table.PartitionKey(table as table) as nullable list
-        Table.PartitionValues(table as table) as table
-        Table.Pivot(table as table, pivotValues as {text}, attributeColumn as text, valueColumn as text, optional aggregationFunction as nullable function) as table
-        Table.Profile(table as table, optional additionalAggregates as nullable list) as table
-        Table.PromoteHeaders(table as table, optional options as nullable record) as table
-        Table.ReplaceKeys(table as table, keys as list) as table
-        Table.ReplacePartitionKey(table as table, partitionKey as nullable list) as table
-        Table.ReplaceRelationshipIdentity(value as any, identity as text) as any
-        Table.Schema(table as table) as table
-        Table.TransformColumnTypes(table as table, typeTransformations as list, optional culture as any) as table
-        Table.Transpose(table as table, optional columns as any) as table
-        Table.Unpivot(table as table, pivotColumns as {text}, attributeColumn as text, valueColumn as text) as table
-        Table.UnpivotOtherColumns(table as table, pivotColumns as {text}, attributeColumn as text, valueColumn as text) as table
-        Table.View(table as nullable table, handlers as record) as table
-        Table.ViewError(errorRecord as record) as record
-        Table.ViewFunction(function as function) as function
-        Table.WithErrorContext(value as any, context as text) as any
-        Tables.GetRelationships(tables as table, optional dataColumn as nullable text) as table
         Teradata.Database(server as text, optional options as nullable [optional CreateNavigationProperties = nullable logical, optional NavigationPropertyNameGenerator = nullable function, optional Query = nullable text, optional CommandTimeout = nullable duration, optional ConnectionTimeout = nullable duration, optional HierarchicalNavigation = nullable logical]) as table
         Value.Firewall(key as text) as any
         Web.BrowserContents(url as text, optional options as nullable [optional ApiKeyName = nullable text, optional WaitFor = nullable [optional Selector = nullable text, optional Timeout = nullable duration]]) as text

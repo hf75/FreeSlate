@@ -5,7 +5,7 @@ static class TableOrder
 {
     public static void Add(LibraryBuilder to)
     {
-        to.Function("Table.Sort", "(table as table, comparisonCriteria as any) as table", c => SortedTable.Of(c.Table(0), c[1], false, c.Engine.Cancellation));
+        to.Function("Table.Sort", "(table as table, comparisonCriteria as any) as table", c => TableViews.Sorted(c.Table(0), c[1], false, c.Engine.Cancellation));
         // The greatest are the first of the table sorted the other way around, and found like these.
         to.Function("Table.Max", "(table as table, comparisonCriteria as any, optional default as any) as any", c => Extreme(c, true));
         to.Function("Table.Min", "(table as table, comparisonCriteria as any, optional default as any) as any", c => Extreme(c, false));
@@ -15,9 +15,9 @@ static class TableOrder
     }
 
     static MValue Extreme(Call call, bool greatest) =>
-        TableRows.Head(SortedTable.Of(call.Table(0), call[1], greatest, call.Engine.Cancellation), 1).Rows.FirstOrDefault()?.TakenOut ?? call[2];
+        TableRows.Head(TableViews.Sorted(call.Table(0), call[1], greatest, call.Engine.Cancellation), 1).Rows.FirstOrDefault()?.TakenOut ?? call[2];
 
-    static MValue Extremes(Call call, bool greatest) => TableRows.FirstOf(SortedTable.Of(call.Table(0), call[1], greatest, call.Engine.Cancellation), call[2]);
+    static MValue Extremes(Call call, bool greatest) => TableRows.FirstOf(TableViews.Sorted(call.Table(0), call[1], greatest, call.Engine.Cancellation), call[2]);
 
     /// <summary>
     /// The rows sorted, with a column that says which place each has. Equal rows share theirs and leave the next ones out

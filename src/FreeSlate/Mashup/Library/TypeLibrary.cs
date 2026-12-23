@@ -189,12 +189,12 @@ static class TypeLibrary
                 MTypeBase.AnyNonNull => "Any",
                 var known => known.ToString(),
             };
-            // Of the names of the library only those of numbers are told (measured: the TypeName of a column of Guid.Type is Text.Type).
+            // Of the names of the library only those of numbers and of characters are told (measured: the TypeName of a column of Guid.Type is Text.Type, that of one of Day.Type Number.Type).
             var facets = Facets(type);
             var described = type.Metadata;
             rows.Add(new MRecord(SchemaLayout.Columns,
             [
-                MText.Of(name), MNumber.Of(rows.Count), MText.Of(type.Base == MTypeBase.Number && type.Name != null ? type.Name : kind + ".Type"), MText.Of(kind.ToLowerInvariant()), MLogical.Of(type.IsNullable),
+                MText.Of(name), MNumber.Of(rows.Count), MText.Of(type.Name is { } word && (word == "Character.Type" || TableTypes.IsOfNumbers(word)) ? word : kind + ".Type"), MText.Of(kind.ToLowerInvariant()), MLogical.Of(type.IsNullable),
                 .. facets.FieldArray, described.Find("Documentation.FieldDescription") ?? MNull.Value, described.Find("Documentation.IsWritable") ?? MNull.Value, described.Find("Documentation.FieldCaption") ?? MNull.Value,
             ]));
         }

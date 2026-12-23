@@ -36,6 +36,9 @@ public sealed class MException : Exception
     /// </summary>
     internal bool EndsRun { get; private init; }
 
+    /// <summary>Whether a view was to end in the error, so that the step is not done without it (<c>Table.ViewError</c>).</summary>
+    internal bool IsOfView { get; init; }
+
     // --- The errors the language itself raises -------------------------------------------------------------------
 
     internal const string ExpressionError = "Expression.Error";

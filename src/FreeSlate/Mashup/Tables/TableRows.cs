@@ -15,7 +15,7 @@ static class TableRows
         Likes(to);
         to.Function("Table.Buffer", "(table as table, optional options as nullable [optional BufferMode = nullable number]) as table", Buffer);
         // What comes behind it is not done before what stands ahead of it.
-        to.Function("Table.StopFolding", "(table as table) as table", c => new Slice(c.Table(0), 0, long.MaxValue));
+        to.Function("Table.StopFolding", "(table as table) as table", c => c.Table(0) is var table && table.Layout.PartitionValues == null ? new Slice(table, 0, long.MaxValue) : MTable.Stream(table.Layout, () => table.Rows));
     }
 
     // --- Rows alone, and how many there are -----------------------------------------------------------------------
@@ -282,7 +282,8 @@ static class TableRows
     /// <summary>
     /// The rows that meet a condition; what says nothing (null) is not met. One that is always the same does not look at the
     /// rows. Others are done as far below the steps that made the table as can be, and where only a part of one can, that
-    /// part alone: conditions one after the other until one has to stay (all measured).
+    /// part alone: conditions one after the other until one has to stay. Where some went, Excel looks at the others once
+    /// more, now from the last to the first, but for the two that stand first (all measured, with two to seven of them).
     /// </summary>
     internal static MTable Selected(MTable table, MFunction condition)
     {
@@ -293,11 +294,24 @@ static class TableRows
             return all;
         if (whole.Places == null || condition.Conjuncts is not { Count: > 1 } parts)
             return new FilteredTable(table, whole);
-        var (chosen, below) = (table, 0);
-        while (below < parts.Count && (chosen as MadeTable)?.Choose(RowCondition.Of(table, parts[below])) is { } lower)
-            (chosen, below) = (lower, below + 1);
-        // What was asked before is asked once more, in its place: the others may rely on it.
-        return below == parts.Count ? chosen : new FilteredTable(chosen, whole);
+        var chosen = table;
+        while (true)
+        {
+            var left = new List<MFunction>();
+            foreach (var part in parts)
+            {
+                if (left.Count == 0 && (chosen as MadeTable)?.Choose(RowCondition.Of(table, part)) is { } lower)
+                    chosen = lower;
+                else
+                    left.Add(part);
+            }
+            if (left.Count == 0)
+                return chosen;
+            // What was asked before is asked once more, in its place: the others may rely on it.
+            if (left.Count == parts.Count || left.Count < 3)
+                return new FilteredTable(chosen, whole);
+            parts = [.. left.Skip(2).Reverse(), left[0], left[1]];
+        }
     }
 
     /// <summary>Only what the cells themselves are counts, not what lies in them.</summary>
@@ -425,7 +439,7 @@ static class TableRows
         return mode == 1 ? kept.Read() : kept;
     }
 
-    internal sealed class Kept(MTable source, CancellationToken cancel) : MTable(source.Layout)
+    internal sealed class Kept(MTable source, CancellationToken cancel) : MTable(source.Layout.PartitionValues == null ? source.Layout : source.Layout.WithPartitionKey(source.Layout.PartitionKey))
     {
         readonly MRecord[]?[] rows = new MRecord[]?[1];
 

@@ -78,7 +78,7 @@ static class ValueLibrary
         to.Function("Value.ResourceExpression", "(value as any) as any", _ => throw MException.Expression("No expression is known for the value."));
         to.Function("Value.Alternates", "(alternates as list) as any", c => throw MException.Expression("The values stand for nothing a source could choose from.", c.Self));
         to.Function("Value.NativeQuery", "(target as any, query as text, optional parameters as any, optional options as nullable record) as any",
-            c => throw MException.Expression("The value takes no queries in a language of its own.", c[0]));
+            c => ViewedTable.Asked(c[0])?.Ask("OnNativeQuery", c[1], c[2], c[3]) ?? throw MException.Expression("The value takes no queries in a language of its own.", c[0]));
         to.Function("Value.ViewError", "(errorRecord as record) as record", c => c[0]);
         to.Function("Value.ViewFunction", "(function as function) as function", c => c[0]);
         to.Function("Embedded.Value", "(value as any, path as text) as any", c => c[0]);

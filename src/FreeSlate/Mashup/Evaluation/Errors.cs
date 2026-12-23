@@ -33,7 +33,7 @@ static class Errors
             format = message;
         var detail = record.Find("Detail") ?? MNull.Value;
         var code = record.Find("ErrorCode") ?? MNull.Value;
-        return new MException(((MText)reason).Text, (message as MText)?.Text, detail, MException.RecordOf(reason, message, detail, format, parameters, code));
+        return new MException(((MText)reason).Text, (message as MText)?.Text, detail, MException.RecordOf(reason, message, detail, format, parameters, code)) { IsOfView = record.IsOfView };
     }
 
     /// <summary>

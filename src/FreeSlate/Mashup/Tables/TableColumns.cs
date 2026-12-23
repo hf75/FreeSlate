@@ -200,7 +200,7 @@ static class TableColumns
             "(table as table, newColumnName as text, optional initialValue as nullable number, optional increment as nullable number, optional columnType as nullable type) as table", c =>
         {
             var table = c.Table(0);
-            return new Indexed(table, table.Layout.And(c.Text(1), c[4] as MType ?? MType.Number), c.Number(2, 0), c.Number(3, 1));
+            return new Indexed(table, table.Layout.And(c.Text(1), c[4] as MType ?? MType.Number).WithoutPartitionValues, c.Number(2, 0), c.Number(3, 1));
         });
     }
 
@@ -462,7 +462,7 @@ static class TableColumns
                 cells[i] = function.Constant is { } constant && Called(function) ? constant : MDelayed.Of(() => function.Invoke(cell.Value));
             }
             return cells;
-        }, [.. functions.Select((f, i) => f == null ? i : -1)], Array.TrueForAll(changed, i => functions[i]!.Reads != null) ? changed : null, Passing.All, true);
+        }, [.. functions.Select((f, i) => f == null ? i : -1)], Array.TrueForAll(changed, i => functions[i]!.Reads != null) ? changed : null, Passing.All, columns.Count > 1);
         return lacking.Count == 0 ? made : MOperators.Columns(made, columns.And([.. lacking]), true);
 
         void Set(int place, MFunction function, MType? type)

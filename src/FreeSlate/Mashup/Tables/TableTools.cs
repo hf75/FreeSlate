@@ -75,7 +75,7 @@ static class TableTools
 
     /// <summary>The columns of a table and one more, with the keys as they are.</summary>
     public static MTableType And(this MTableType layout, string name, MType type) => layout.Columns.Contains(name) ? throw MException.Twice(name)
-        : MTableType.Of(MRecordType.Exactly(layout.Columns.And(name), [.. layout.Row.Fields, new MField(type)], false), layout.Keys).WithPartitionKey(layout.PartitionKey);
+        : MTableType.Of(MRecordType.Exactly(layout.Columns.And(name), [.. layout.Row.Fields, new MField(type)], false), layout.Keys).WithPartitionKey(layout.PartitionKey, layout.PartitionValues);
 
     /// <summary>Columns under names and with types of their own, and those keys of a table all of whose columns are still there.</summary>
     /// <param name="layout">The table.</param>
@@ -92,12 +92,14 @@ static class TableTools
                 keys.Add(new MTableKey(columns!, key.IsPrimary));
         }
         var made = MTableType.Of(MRecordType.Exactly(names, fields, false), keys);
-        return layout.PartitionKey is MList partitions && partitions.Values.Select(p => stays(((MText)p).Text)).ToArray() is var parts && !parts.Contains(null)
-            ? made.WithPartitionKey(MList.OfTexts(parts!)) : made;
+        string?[]? parts = layout.PartitionKey is MList partitions ? [.. partitions.Values.Select(p => stays(((MText)p).Text))] : null;
+        string?[]? values = layout.PartitionValues is { } known ? [.. known.Columns.Select(stays)] : null;
+        return parts == null && values == null ? made : made.WithPartitionKey(parts == null || parts.Contains(null) ? null : MList.OfTexts(parts!), values == null || values.Contains(null) ? null
+            : new TypedTable(layout.PartitionValues!, MTableType.Of(MRecordType.Exactly(MKeys.Unique(values!), layout.PartitionValues!.Layout.Row.Fields.ToArray(), false))));
     }
 
     /// <summary>The table without keys.</summary>
-    public static MTableType WithoutKeys(this MTableType layout) => layout.Keys.Count == 0 && layout.PartitionKey == null ? layout : MTableType.Of(layout.Row);
+    public static MTableType WithoutKeys(this MTableType layout) => layout.Keys.Count == 0 && layout.PartitionKey == null && layout.PartitionValues == null ? layout : MTableType.Of(layout.Row);
 
     // --- Rows made of rows ---------------------------------------------------------------------------------------
 
@@ -117,7 +119,14 @@ static class TableTools
     /// <param name="layout">The columns of the new one.</param>
     /// <param name="places">Where they come from.</param>
     /// <param name="raises">Whether a row that is an error ends the table.</param>
-    public static MTable Chosen(MTable table, MTableType layout, int[] places, bool raises = false) => new MappedTable(table, layout, row =>
+    public static MTable Chosen(MTable table, MTableType layout, int[] places, bool raises = false) =>
+        ViewedTable.Asked(table) is not { } view ? Picked(table, layout, places, raises)
+        : view.Answers("OnSelectColumns") ? view.Choose(layout, places, raises)
+        // Where columns go nothing else is asked behind it (measured with OnTake).
+        : Picked(places.Count(p => p >= 0) < table.Columns.Count ? view.Plain : table, layout, places, raises);
+
+    /// <summary>The same where no function is asked for it.</summary>
+    public static MTable Picked(MTable table, MTableType layout, int[] places, bool raises) => new MappedTable(table, layout, row =>
     {
         var cells = new MReference[places.Length];
         for (var i = 0; i < cells.Length; i++)

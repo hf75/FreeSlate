@@ -202,7 +202,7 @@ sealed class Closure(MashupEngine engine, MFunctionType signature, Code body, bo
 
     internal override Reading? Reads => Reading.Of(body, signature.Names.Count, frame);
 
-    // In the order Excel looks at them: those that lie deeper come later (measured: of "a and b and c" c is the first, then a and b).
+    // In the order Excel looks at them: those that lie deeper come later (measured: of "(a and b) and c" c is the first, then a and b).
     internal override IReadOnlyList<MFunction> Conjuncts
     {
         get
@@ -310,8 +310,24 @@ sealed class ChainCode(Code first, OperatorCode[] operators) : Code
     /// <summary>The most operators in a row that are looked at one by one.</summary>
     const int MostApart = 64;
 
-    public override (Code Left, Code Right)? Both => operators.Length > MostApart || operators[^1] is not JunctionCode { Settles: false } last ? null
-        : (operators.Length == 1 ? first : new ChainCode(first, operators[..^1]), last.Right);
+    /// <summary>A row of <c>and</c> lies in Excel's hands like a match of tournament: by twos, those by twos again (measured with two to seven).</summary>
+    public override (Code Left, Code Right)? Both
+    {
+        get
+        {
+            var from = operators.Length;
+            while (from > 0 && operators[from - 1] is JunctionCode { Settles: false })
+                from--;
+            if (from == operators.Length || operators.Length - from > MostApart)
+                return null;
+            var half = 1;
+            while (half * 2 <= operators.Length - from)
+                half *= 2;
+            return (Chain(first, operators[..(from + half - 1)]), Chain(operators[from + half - 1].Right, operators[(from + half)..]));
+        }
+    }
+
+    static Code Chain(Code first, OperatorCode[] operators) => operators.Length == 0 ? first : new ChainCode(first, operators);
 }
 
 /// <summary>The operators and, or: false and true, once seen, settle the matter whatever stands behind; null leaves it open.</summary>

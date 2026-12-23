@@ -51,9 +51,12 @@ static class NumberLibrary
                 return MNull.Value;
             if (!number.TryDecimal(out var exact) || (exact = Rounded(exact, 4, RoundingOf(c, 2))) is < -922337203685477.5808m or > 922337203685477.5807m)
                 throw MException.Expression("The number is too large for a sum of money.", c.Self);
-            return MNumber.Of(exact);
+            // Nothing, where it came of a number below it or of half a unit, is Excel's -0 (measured with 1 / x).
+            return MNumber.Of(exact == 0 && number.Double is < 0 or 0.00005 ? decimal.Negate(Math.Abs(exact)) : exact);
         });
-        to.Function("Percentage.From", "(value as any, optional culture as nullable text) as nullable Percentage.Type", c => From(c.Engine, c[0], c.Culture(1)));
+        // Shares are decimals (measured: a third is 0.333333333333333, and 1e300 has none).
+        to.Function("Percentage.From", "(value as any, optional culture as nullable text) as nullable Percentage.Type", c =>
+            From(c.Engine, c[0], c.Culture(1)) is not MNumber number ? MNull.Value : number.TryDecimal(out var exact) ? MNumber.Of(exact) : throw MException.Expression("The number is too large for a decimal.", number));
 
         // --- Arithmetic.
         Exact("Number.Abs", Math.Abs, Math.Abs);
@@ -324,8 +327,8 @@ static class NumberLibrary
         MDate date => Days(date.Start, value),
         MDateTime moment => Days(moment.Moment, value),
         MDateTimeZone moment => Days(DateLibrary.Local(engine, moment).DateTime, value),
-        MTime time => MNumber.Of(time.SinceMidnight.TotalDays),
-        MDuration duration => MNumber.Of(duration.Length.TotalDays),
+        MTime time => MNumber.Of(DateLibrary.Total(time.SinceMidnight, TimeSpan.TicksPerDay)),
+        MDuration duration => MNumber.Of(DateLibrary.Total(duration.Length, TimeSpan.TicksPerDay)),
         _ => throw MException.Format("The value cannot be made a number.", value),
     };
 

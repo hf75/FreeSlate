@@ -57,12 +57,13 @@ abstract class MadeTable(MTableType layout) : MTable(layout)
 /// <summary>A condition on the rows of a table.</summary>
 /// <param name="Holds">Whether a row meets it.</param>
 /// <param name="Places">The columns it looks at; null where it may look at all there is.</param>
-sealed record RowCondition(Func<MRecord, bool> Holds, int[]? Places)
+/// <param name="Function">What a formula wrote for it, for a view that is asked; null where that looks at other columns than there are.</param>
+sealed record RowCondition(Func<MRecord, bool> Holds, int[]? Places, MFunction? Function = null)
 {
     public static RowCondition Of(MTable table, MFunction condition)
     {
         int[]? places = condition.Reads is { IsWhole: false } reading ? [.. reading.Fields.Select(table.Columns.IndexOf)] : null;
-        return new RowCondition(row => ListLibrary.Holds(condition, row.TakenOut), places == null || places.Contains(-1) ? null : places);
+        return new RowCondition(row => ListLibrary.Holds(condition, row.TakenOut), places == null || places.Contains(-1) ? null : places, condition);
     }
 
     /// <summary>The condition for the rows a table is made of; null where it looks at something that is not among these as it is.</summary>
@@ -338,8 +339,7 @@ sealed class AppendedTable(MTableType layout, MTable[] parts) : MadeTable(layout
 
     public override MTable Choose(RowCondition condition) => Each(p => Chosen(p, condition));
 
-    // Of joins the first rows are taken as all of them come (measured).
-    public override MTable First(long count) => new TableRows.Slice(Each(p => p is JoinedTable ? new TableRows.Slice(p, 0, count) : TableRows.Head(p, count)), 0, count);
+    public override MTable First(long count) => new TableRows.Slice(Each(p => TableRows.Head(p, count)), 0, count);
 
     public override MTable Distinguish(DistinctRows alike) => alike.Here(Each(alike.Of));
 

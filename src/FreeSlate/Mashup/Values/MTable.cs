@@ -53,7 +53,7 @@ public abstract class MTable : MValue
     public static MTable Stream(MTableType layout, Func<IEnumerable<MRecord>> rows)
     {
         ArgumentNullException.ThrowIfNull(rows);
-        return new Streamed(layout, rows);
+        return new Streamed(layout.WithoutPartitionValues, rows);
     }
 
     /// <summary>The columns with their types, and the keys.</summary>
@@ -88,11 +88,22 @@ public abstract class MTable : MValue
     /// <summary>The row at a place; null where the table ends before it.</summary>
     public virtual MRecord? At(int index) => index < 0 ? null : Rows.Skip(index).FirstOrDefault();
 
-    /// <summary>The cells of a column from the first row on. A row that is an error ends them with it (measured: <c>Table.Column</c> of such a table is an error).</summary>
-    public virtual MList Column(int column)
+    /// <summary>
+    /// The cells of a column from the first row on. A row that is an error ends them with it, but for a table of this
+    /// column alone, where it is one of the cells (measured with <c>Table.Column</c>).
+    /// </summary>
+    public virtual MList Column(int column) => new Cells(this, column).Typed(Layout.Row.Fields[column].Type);
+
+    sealed class Cells(MTable table, int column) : MList
     {
-        var rows = this;
-        return MList.Stream(() => rows.Rows.Select(row => row.TakenOut[column])).Typed(Layout.Row.Fields[column].Type);
+        readonly MList items = Stream(() => table.Rows.Select(row => table.Columns.Count == 1 ? row[column] : row.TakenOut[column]));
+
+        public override IEnumerable<MReference> Items => items.Items;
+
+        // As many as there are rows, also where one of these is an error (measured).
+        public override bool TryCount(out long count) => table.TryCount(out count) || items.TryCount(out count);
+
+        public override MReference? At(int index) => items.At(index);
     }
 
     public override MKind Kind => MKind.Table;

@@ -120,6 +120,9 @@ public sealed class MRecord : MValue
     /// <summary>The error a row of a table is in place of a record; null for all other records.</summary>
     internal MException? Error { get; private init; }
 
+    /// <summary>Whether it describes an error a view means, which nobody passes over (<c>Table.ViewError</c>).</summary>
+    internal bool IsOfView { get; init; }
+
     /// <summary>A row of a table with the same cells under other names of the columns; one that is an error stays one.</summary>
     internal MRecord Under(MKeys names) => Error == null ? new MRecord(names, fields) : Failed(names, Error);
 

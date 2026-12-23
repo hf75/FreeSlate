@@ -18,3 +18,14 @@ tables-left.txt	d{0}[m]	The record's metadata are there in both; the function th
 tables-left.txt	d[m]	The record's metadata are there in both; the function that describes values does not see them in Excel
 tables-rows.txt	Table.MaxN(Table.AddKey(s, {"i"}, true), "n", 2)	Excel breaks on the key: its answer holds an error that holds the table that holds the error
 tables-steps.txt	firsts(Table.Join(l2(9), "i", r(12, g), "k", JoinKind.Inner, JoinAlgorithm.LeftIndex), {1, 2, 3, 4})	The first rows of a join whose algorithm is asked for by name; the engine takes the usual one for it
+tables-last.txt	Table.PartitionValues(Table.Distinct(fp, "id"))	What tells the parts of a table apart is not handed on by every step
+tables-last.txt	Table.PartitionValues(Table.FillDown(fp, {"p"}))	What tells the parts of a table apart is not handed on by every step
+tables-last.txt	Table.AggregateTableColumn(Table.NestedJoin(Table.AddKey(a, {"id"}, true), "id", b, "key", "new"), "new", {{"price", List.Sum, "sum"}})	The rows are the same; Excel, where the table has a key, opens the column and groups what comes, in the order of the join
+tables-shape.txt	Table.Pivot(p, {"a", "b", "c"}, "attr", "attr")	The column with the names is that with the values, too: Excel puts the values of the first column into the cells
+tables-view.txt	Table.Sort(all, each -[a])	Excel asks a view for a column of what is sorted by; the engine works it out itself
+tables-view.txt	Table.NestedJoin(j, "k", all, "a", "n")	Excel asks the view for the rows of each key; the engine reads it
+tables-view.txt	Table.Profile(all)	Excel asks the view for a group; the engine reads it
+tables-view.txt	Table.ExpandListColumn(all, "a")	Excel asks the view for a column whose name it makes up; the engine reads it
+tables-view.txt	Table.Partition(all, "a", 2, each _)	Excel asks the view for the rows of each part; the engine reads it
+tables-view.txt	Table.AddColumn(w([OnAddColumns = (constructors) => mark(constructors)]), "c", each [a] + 1, type number)	The same but for what stands deep in an error that holds itself
+tables-view.txt	Table.Sort(Table.RenameColumns(state({}), {"a", "z"}), "z")	Excel sorts a view before its columns are renamed

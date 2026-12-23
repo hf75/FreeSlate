@@ -77,7 +77,10 @@ static class TableJoins
             fields.Add(rightIsOuter ? field with { Type = field.Type.Nullable } : field);
         }
         var keys = kind == JoinKind.Inner ? Joined(left.Layout, leftKeys, right.Layout, rightKeys) : [];
-        var layout = MTableType.Of(MRecordType.Exactly(MKeys.Unique([.. names]), [.. fields], false), keys);
+        // How a database keeps the one is so for the whole where all its rows may be there and no others (measured for each kind).
+        var layout = MTableType.Of(MRecordType.Exactly(MKeys.Unique([.. names]), [.. fields], false), keys).WithPartitionKey(
+            kind is JoinKind.Inner or JoinKind.LeftOuter or JoinKind.LeftAnti or JoinKind.LeftSemi && left.Layout.PartitionKey is { } key ? key
+            : kind is JoinKind.Inner or JoinKind.RightOuter or JoinKind.RightAnti or JoinKind.RightSemi ? right.Layout.PartitionKey : null);
         return JoinedTable.Of(layout, new JoinSide(left, leftKeys), new JoinSide(right, rightKeys), kind, algorithm, cells, call.Engine.Cancellation);
     }
 
@@ -132,8 +135,9 @@ static class TableJoins
         }
         return kind == JoinKind.LeftOuter && SortedTable.Under(left, n => n, Made) is { } sorted ? sorted : Made(left);
 
-        // Only where all rows of the left table stay do its keys. The type of the new column says nothing of those of the other.
-        MTableType Layout(MTable left) => (kind == JoinKind.LeftOuter ? left.Layout : left.Layout.WithoutKeys()).And(name, right.Layout.WithoutKeys());
+        // Of which kinds the keys of the left table stay is measured for each. The type of the new column says nothing of those of the other.
+        MTableType Layout(MTable left) => (kind is JoinKind.Inner or JoinKind.LeftOuter or JoinKind.LeftSemi ? left.Layout.WithoutPartitionValues
+            : left.Layout.WithoutKeys().WithPartitionKey(kind == JoinKind.LeftAnti ? left.Layout.PartitionKey : null)).And(name, right.Layout.WithoutKeys());
 
         MTable Made(MTable left) => new NestedTable(Layout(left), new JoinSide(left, leftKeys), new JoinSide(right, rightKeys), kind, cancel);
     }
@@ -170,7 +174,7 @@ static class TableJoins
     {
         var table = call.Table(0);
         var place = TableTools.Place(table, call.Text(1));
-        var fields = TableTools.Names(call[2]);
+        var fields = TableTools.NamesOnce(call[2]);
         var names = call.Has(3) ? TableTools.Names(call[3]) : fields;
         if (names.Count != fields.Count)
             throw MException.Expression("As many new names are needed as fields are taken.", call[3]);
@@ -287,7 +291,11 @@ static class TableJoins
             names.Add(TableTools.Name(name.Value));
         }
         Free(table, place, names);
-        return TableTools.RowByRow(table, Placed(table.Layout, place, names, asked.Select(a => a.Function.Signature.Result)), row =>
+        // Where the table has keys the other columns together are one of the summary (measured).
+        var layout = Placed(table.Layout, place, names, asked.Select(a => a.Function.Signature.Result));
+        if (table.Layout.Keys.Count > 0)
+            layout = layout.WithKeys([new MTableKey([.. table.Columns.Where((_, i) => i != place)], true)]);
+        return TableTools.RowByRow(table, layout, row =>
         {
             var cells = Around(row, place, asked.Count);
             var cell = row[place];

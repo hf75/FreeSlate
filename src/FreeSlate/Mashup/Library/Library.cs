@@ -48,8 +48,16 @@ sealed class LibraryBuilder
     /// <param name="name">Its name.</param>
     /// <param name="signature">Its parameters and result as M writes them: "(list as list, optional precision as nullable number) as any".</param>
     /// <param name="code">What it does. The number of arguments and their kinds were checked before; one left out is null.</param>
-    public void Function(string name, [StringSyntax("M")] string signature, LibraryCode code) =>
+    public void Function(string name, [StringSyntax("M")] string signature, LibraryCode code)
+    {
+        functions[name] = (signature, code);
         members[name] = (engine, called) => new LibraryFunction(engine, called, new Lazy<MFunctionType>(() => Signature(signature), LazyThreadSafetyMode.None), code);
+    }
+
+    readonly Dictionary<string, (string Signature, LibraryCode Code)> functions = new(StringComparer.Ordinal);
+
+    /// <summary>Puts other code around that of a function that was added before.</summary>
+    public void Around(string name, Func<LibraryCode, LibraryCode> around) => Function(name, functions[name].Signature, around(functions[name].Code));
 
     /// <summary>A value that is always the same: a type, a constant.</summary>
     public void Value(string name, MValue value) => members[name] = (_, _) => value;

@@ -186,6 +186,8 @@ sealed class NestedTable : MadeTable
 
     NestedTable With(MTable table) => new(Layout, left with { Table = table }, right, kind, cancel);
 
+    public override MTable Unsorted => left.Table is MadeTable made && made.Unsorted is var table && table != made ? With(table) : this;
+
     bool KeepsLeft => kind == JoinKind.LeftOuter;
 
     // The first rows of a left table that is still to be sorted are those of the sorted one (measured with a function that says the order).
