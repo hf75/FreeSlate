@@ -61,6 +61,12 @@ P: cell A8 filled <alignment horizontal=left/>
 P: cell B8 filled
 P: cell C8 filled
 P: cell D8 filled
+Tabelle1: table <table displayName=Tabelle1 id=1 name=Tabelle1 ref=A1:F5 totalsRowShown=0><autoFilter ref=A1:F5/><tableColumns><tableColumn id=1 name=A/><tableColumn id=2 name=B/><tableColumn id=3 name=C/><tableColumn id=4 name=D/><tableColumn id=5 name=N/><tableColumn id=6 name=M/></tableColumns><tableStyleInfo name=TableStyleMedium2 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/></table>
+Tabelle1: values 1: "A" | "B" | "C" | "D" | "N" | "M"
+Tabelle1: values 2: "Ax" | "Bx" | "Cx" | "Dx" | 1 | 100
+Tabelle1: values 3: "Ax" | "Bx" | "Cx" | "Dy" | 2 | 99
+Tabelle1: values 4: "Ax" | "By" | "Cx" | "Dy" | 6 | 95
+Tabelle1: values 5: "Ax" | "By" | "Cx" | "Dx" | 5 | 96
 P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
 P: pivot PivotTable1 <location firstDataCol=1 firstDataRow=2 firstHeaderRow=1 ref=A3:D8/>
 P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
@@ -161,6 +167,18 @@ P: cell A8 filled <alignment horizontal=left/>
 P: cell B8 filled
 P: cell C8 filled
 P: cell D8 filled
+Tabelle1: table <table displayName=Tabelle1 id=1 name=Tabelle1 ref=A1:F5 totalsRowShown=0><autoFilter ref=A1:F5/><tableColumns><tableColumn id=1 name=A/><tableColumn id=2 name=B/><tableColumn id=3 name=C/><tableColumn id=4 name=D/><tableColumn id=5 name=N/><tableColumn id=6 name=M/></tableColumns><tableStyleInfo name=TableStyleMedium2 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/></table>
+Tabelle1: values 1: "A" | "B" | "C" | "D" | "N" | "M"
+Tabelle1: values 2: "Ax" | "Bx" | "Cx" | "Dx" | 1 | 100
+Tabelle1: values 3: "Ax" | "Bx" | "Cx" | "Dy" | 2 | 99
+Tabelle1: values 4: "Ax" | "By" | "Cx" | "Dy" | 6 | 95
+Tabelle1: values 5: "Ax" | "By" | "Cx" | "Dx" | 5 | 96
+Tabelle2: table <table displayName=Tabelle2 id=2 name=Tabelle2 ref=A1:F5 totalsRowShown=0><autoFilter ref=A1:F5/><tableColumns><tableColumn id=1 name=A/><tableColumn id=2 name=B/><tableColumn id=3 name=C/><tableColumn id=4 name=D/><tableColumn id=5 name=N/><tableColumn id=6 name=M/></tableColumns><tableStyleInfo name=TableStyleMedium2 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/></table>
+Tabelle2: values 1: "A" | "B" | "C" | "D" | "N" | "M"
+Tabelle2: values 2: "Ay" | "By" | "Cy" | "Dy" | 16 | 85
+Tabelle2: values 3: "Ay" | "By" | "Cy" | "Dx" | 15 | 86
+Tabelle2: values 4: "Ay" | "Bx" | "Cy" | "Dy" | 12 | 89
+Tabelle2: values 5: "Ay" | "Bx" | "Cy" | "Dx" | 11 | 90
 P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
 P: pivot PivotTable1 <location firstDataCol=1 firstDataRow=2 firstHeaderRow=1 ref=A3:D8/>
 P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
@@ -250,6 +268,16 @@ P: cell A8 filled <alignment horizontal=left/>
 P: cell B8 filled
 P: cell C8 filled
 P: cell D8 filled
+Tabelle1: table <table displayName=Tabelle1 id=1 name=Tabelle1 ref=A1:F9 totalsRowShown=0><autoFilter ref=A1:F9/><tableColumns><tableColumn id=1 name=A/><tableColumn id=2 name=B/><tableColumn id=3 name=C/><tableColumn id=4 name=D/><tableColumn id=5 name=N/><tableColumn id=6 name=M/></tableColumns><tableStyleInfo name=TableStyleMedium2 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/></table>
+Tabelle1: values 1: "A" | "B" | "C" | "D" | "N" | "M"
+Tabelle1: values 2: "Ax" | "Bx" | "Cx" | "Dx" | 1 | 100
+Tabelle1: values 3: "Ax" | "Bx" | "Cx" | "Dy" | 2 | 99
+Tabelle1: values 4: "Ax" | "By" | "Cx" | "Dx" | 5 | 96
+Tabelle1: values 5: "Ax" | "By" | "Cx" | "Dy" | 6 | 95
+Tabelle1: values 6: "Ax" | "Bx" | "Cy" | "Dx" | 3 | 98
+Tabelle1: values 7: "Ax" | "Bx" | "Cy" | "Dy" | 4 | 97
+Tabelle1: values 8: "Ax" | "By" | "Cy" | "Dx" | 7 | 94
+Tabelle1: values 9: "Ax" | "By" | "Cy" | "Dy" | 8 | 93
 P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
 P: pivot PivotTable1 <location firstDataCol=1 firstDataRow=2 firstHeaderRow=1 ref=A3:D8/>
 P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
@@ -363,6 +391,20 @@ P: cell A8 filled <alignment horizontal=left/>
 P: cell B8 filled
 P: cell C8 filled
 P: cell D8 filled
+Tabelle1: table <table displayName=Tabelle1 id=1 name=Tabelle1 ref=A1:F13 totalsRowShown=0><autoFilter ref=A1:F13/><tableColumns><tableColumn id=1 name=A/><tableColumn id=2 name=B/><tableColumn id=3 name=C/><tableColumn id=4 name=D/><tableColumn id=5 name=N/><tableColumn id=6 name=M/></tableColumns><tableStyleInfo name=TableStyleMedium2 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/></table>
+Tabelle1: values 1: "A" | "B" | "C" | "D" | "N" | "M"
+Tabelle1: values 2: "Ax" | "Bx" | "Cx" | "Dx" | 1 | 100
+Tabelle1: values 3: "Ax" | "Bx" | "Cx" | "Dy" | 2 | 99
+Tabelle1: values 4: "Ax" | "By" | "Cx" | "Dx" | 5 | 96
+Tabelle1: values 5: "Ax" | "By" | "Cx" | "Dy" | 6 | 95
+Tabelle1: values 6: "Ay" | "Bx" | "Cx" | "Dx" | 9 | 92
+Tabelle1: values 7: "Ay" | "Bx" | "Cx" | "Dy" | 10 | 91
+Tabelle1: values 8: "Ay" | "By" | "Cx" | "Dy" | 14 | 87
+Tabelle1: values 9: "Ay" | "By" | "Cx" | "Dx" | 13 | 88
+Tabelle1: values 10: "Az" | "By" | "Cx" | "Dy" | 22 | 79
+Tabelle1: values 11: "Az" | "By" | "Cx" | "Dx" | 21 | 80
+Tabelle1: values 12: "Az" | "Bx" | "Cx" | "Dy" | 18 | 83
+Tabelle1: values 13: "Az" | "Bx" | "Cx" | "Dx" | 17 | 84
 P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
 P: pivot PivotTable1 <location firstDataCol=1 firstDataRow=2 firstHeaderRow=1 ref=A3:D8/>
 P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
@@ -548,6 +590,32 @@ P: cell A8 filled <alignment horizontal=left/>
 P: cell B8 filled
 P: cell C8 filled
 P: cell D8 filled
+Tabelle1: table <table displayName=Tabelle1 id=1 name=Tabelle1 ref=A1:F25 totalsRowShown=0><autoFilter ref=A1:F25/><tableColumns><tableColumn id=1 name=A/><tableColumn id=2 name=B/><tableColumn id=3 name=C/><tableColumn id=4 name=D/><tableColumn id=5 name=N/><tableColumn id=6 name=M/></tableColumns><tableStyleInfo name=TableStyleMedium2 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/></table>
+Tabelle1: values 1: "A" | "B" | "C" | "D" | "N" | "M"
+Tabelle1: values 2: "Ax" | "Bx" | "Cx" | "Dx" | 1 | 100
+Tabelle1: values 3: "Ax" | "Bx" | "Cx" | "Dy" | 2 | 99
+Tabelle1: values 4: "Ax" | "By" | "Cx" | "Dx" | 5 | 96
+Tabelle1: values 5: "Ax" | "By" | "Cx" | "Dy" | 6 | 95
+Tabelle1: values 6: "Ax" | "Bx" | "Cy" | "Dx" | 3 | 98
+Tabelle1: values 7: "Ax" | "Bx" | "Cy" | "Dy" | 4 | 97
+Tabelle1: values 8: "Ax" | "By" | "Cy" | "Dx" | 7 | 94
+Tabelle1: values 9: "Ax" | "By" | "Cy" | "Dy" | 8 | 93
+Tabelle1: values 10: "Ay" | "Bx" | "Cx" | "Dx" | 9 | 92
+Tabelle1: values 11: "Ay" | "Bx" | "Cx" | "Dy" | 10 | 91
+Tabelle1: values 12: "Ay" | "By" | "Cx" | "Dx" | 13 | 88
+Tabelle1: values 13: "Ay" | "By" | "Cx" | "Dy" | 14 | 87
+Tabelle1: values 14: "Ay" | "Bx" | "Cy" | "Dx" | 11 | 90
+Tabelle1: values 15: "Ay" | "Bx" | "Cy" | "Dy" | 12 | 89
+Tabelle1: values 16: "Ay" | "By" | "Cy" | "Dx" | 15 | 86
+Tabelle1: values 17: "Ay" | "By" | "Cy" | "Dy" | 16 | 85
+Tabelle1: values 18: "Az" | "Bx" | "Cx" | "Dx" | 17 | 84
+Tabelle1: values 19: "Az" | "Bx" | "Cx" | "Dy" | 18 | 83
+Tabelle1: values 20: "Az" | "By" | "Cx" | "Dx" | 21 | 80
+Tabelle1: values 21: "Az" | "By" | "Cx" | "Dy" | 22 | 79
+Tabelle1: values 22: "Az" | "Bx" | "Cy" | "Dx" | 19 | 82
+Tabelle1: values 23: "Az" | "Bx" | "Cy" | "Dy" | 20 | 81
+Tabelle1: values 24: "Az" | "By" | "Cy" | "Dx" | 23 | 78
+Tabelle1: values 25: "Az" | "By" | "Cy" | "Dy" | 24 | 77
 P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
 P: pivot PivotTable1 <location firstDataCol=1 firstDataRow=2 firstHeaderRow=1 ref=A3:D8/>
 P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
@@ -637,6 +705,12 @@ P: cell A14 filled <alignment horizontal=left/>
 P: cell B14 filled
 P: cell C14 filled
 P: cell D14 filled
+Tabelle1: table <table displayName=Tabelle1 id=1 name=Tabelle1 ref=A1:F5 totalsRowShown=0><autoFilter ref=A1:F5/><tableColumns><tableColumn id=1 name=A/><tableColumn id=2 name=B/><tableColumn id=3 name=C/><tableColumn id=4 name=D/><tableColumn id=5 name=N/><tableColumn id=6 name=M/></tableColumns><tableStyleInfo name=TableStyleMedium2 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/></table>
+Tabelle1: values 1: "A" | "B" | "C" | "D" | "N" | "M"
+Tabelle1: values 2: "Ax" | "Bx" | "Cx" | "Dx" | 1 | 100
+Tabelle1: values 3: "Ax" | "Bx" | "Cx" | "Dy" | 2 | 99
+Tabelle1: values 4: "Ax" | "By" | "Cx" | "Dy" | 6 | 95
+Tabelle1: values 5: "Ax" | "By" | "Cx" | "Dx" | 5 | 96
 P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
 P: pivot PivotTable1 <location firstDataCol=1 firstDataRow=2 firstHeaderRow=1 ref=A3:D14/>
 P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
@@ -714,6 +788,10 @@ P: cell A14 filled <alignment horizontal=left/>
 P: cell B14 filled
 P: cell C14 filled
 P: cell D14 filled
+Tabelle1: table <table displayName=Tabelle1 id=1 name=Tabelle1 ref=A1:F3 totalsRowShown=0><autoFilter ref=A1:F3/><tableColumns><tableColumn id=1 name=A/><tableColumn id=2 name=B/><tableColumn id=3 name=C/><tableColumn id=4 name=D/><tableColumn id=5 name=N/><tableColumn id=6 name=M/></tableColumns><tableStyleInfo name=TableStyleMedium2 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/></table>
+Tabelle1: values 1: "A" | "B" | "C" | "D" | "N" | "M"
+Tabelle1: values 2: "Ax" | "Bx" | "Cy" | "Dy" | 4 | 97
+Tabelle1: values 3: "Ax" | "Bx" | "Cy" | "Dx" | 3 | 98
 P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
 P: pivot PivotTable1 <location firstDataCol=1 firstDataRow=2 firstHeaderRow=1 ref=A3:D14/>
 P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
@@ -830,6 +908,16 @@ P: cell A14 filled
 P: cell C14 filled
 P: cell D14 filled
 P: cell E14 filled
+Tabelle1: table <table displayName=Tabelle1 id=1 name=Tabelle1 ref=A1:F9 totalsRowShown=0><autoFilter ref=A1:F9/><tableColumns><tableColumn id=1 name=A/><tableColumn id=2 name=B/><tableColumn id=3 name=C/><tableColumn id=4 name=D/><tableColumn id=5 name=N/><tableColumn id=6 name=M/></tableColumns><tableStyleInfo name=TableStyleMedium2 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/></table>
+Tabelle1: values 1: "A" | "B" | "C" | "D" | "N" | "M"
+Tabelle1: values 2: "Ax" | "Bx" | "Cx" | "Dx" | 1 | 100
+Tabelle1: values 3: "Ax" | "Bx" | "Cx" | "Dy" | 2 | 99
+Tabelle1: values 4: "Ax" | "Bx" | "Cy" | "Dx" | 3 | 98
+Tabelle1: values 5: "Ax" | "Bx" | "Cy" | "Dy" | 4 | 97
+Tabelle1: values 6: "Ax" | "By" | "Cx" | "Dx" | 5 | 96
+Tabelle1: values 7: "Ax" | "By" | "Cx" | "Dy" | 6 | 95
+Tabelle1: values 8: "Ax" | "By" | "Cy" | "Dx" | 7 | 94
+Tabelle1: values 9: "Ax" | "By" | "Cy" | "Dy" | 8 | 93
 P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 compact=0 compactData=0 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
 P: pivot PivotTable1 <location firstDataCol=2 firstDataRow=2 firstHeaderRow=1 ref=A3:E14/>
 P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
@@ -911,6 +999,12 @@ P: cell A12 filled <alignment horizontal=left/>
 P: cell B12 filled
 P: cell C12 filled
 P: cell D12 filled
+Tabelle1: table <table displayName=Tabelle1 id=1 name=Tabelle1 ref=A1:F5 totalsRowShown=0><autoFilter ref=A1:F5/><tableColumns><tableColumn id=1 name=A/><tableColumn id=2 name=B/><tableColumn id=3 name=C/><tableColumn id=4 name=D/><tableColumn id=5 name=N/><tableColumn id=6 name=M/></tableColumns><tableStyleInfo name=TableStyleMedium2 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/></table>
+Tabelle1: values 1: "A" | "B" | "C" | "D" | "N" | "M"
+Tabelle1: values 2: "Ax" | "Bx" | "Cx" | "Dx" | 1 | 100
+Tabelle1: values 3: "Ax" | "Bx" | "Cx" | "Dy" | 2 | 99
+Tabelle1: values 4: "Ax" | "By" | "Cx" | "Dy" | 6 | 95
+Tabelle1: values 5: "Ax" | "By" | "Cx" | "Dx" | 5 | 96
 P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
 P: pivot PivotTable1 <location firstDataCol=1 firstDataRow=2 firstHeaderRow=1 ref=A3:D12/>
 P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
@@ -992,6 +1086,16 @@ P: cell C6 filled
 P: cell A7 filled <alignment horizontal=left/>
 P: cell B7 filled
 P: cell C7 filled
+Tabelle1: table <table displayName=Tabelle1 id=1 name=Tabelle1 ref=A1:F9 totalsRowShown=0><autoFilter ref=A1:F9/><tableColumns><tableColumn id=1 name=A/><tableColumn id=2 name=B/><tableColumn id=3 name=C/><tableColumn id=4 name=D/><tableColumn id=5 name=N/><tableColumn id=6 name=M/></tableColumns><tableStyleInfo name=TableStyleMedium2 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/></table>
+Tabelle1: values 1: "A" | "B" | "C" | "D" | "N" | "M"
+Tabelle1: values 2: "Ay" | "By" | "Cy" | "Dy" | 16 | 85
+Tabelle1: values 3: "Ay" | "By" | "Cy" | "Dx" | 15 | 86
+Tabelle1: values 4: "Ay" | "By" | "Cx" | "Dy" | 14 | 87
+Tabelle1: values 5: "Ay" | "By" | "Cx" | "Dx" | 13 | 88
+Tabelle1: values 6: "Ay" | "Bx" | "Cy" | "Dy" | 12 | 89
+Tabelle1: values 7: "Ay" | "Bx" | "Cy" | "Dx" | 11 | 90
+Tabelle1: values 8: "Ay" | "Bx" | "Cx" | "Dy" | 10 | 91
+Tabelle1: values 9: "Ay" | "Bx" | "Cx" | "Dx" | 9 | 92
 P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
 P: pivot PivotTable1 <location firstDataCol=1 firstDataRow=1 firstHeaderRow=0 ref=A3:C7/>
 P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
@@ -1045,6 +1149,12 @@ P: cell A6 filled <alignment horizontal=left/>
 P: cell B6 filled
 P: cell A7 filled <alignment horizontal=left/>
 P: cell B7 filled
+Tabelle1: table <table displayName=Tabelle1 id=1 name=Tabelle1 ref=A1:F5 totalsRowShown=0><autoFilter ref=A1:F5/><tableColumns><tableColumn id=1 name=A/><tableColumn id=2 name=B/><tableColumn id=3 name=C/><tableColumn id=4 name=D/><tableColumn id=5 name=N/><tableColumn id=6 name=M/></tableColumns><tableStyleInfo name=TableStyleMedium2 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/></table>
+Tabelle1: values 1: "A" | "B" | "C" | "D" | "N" | "M"
+Tabelle1: values 2: "Ay" | "By" | "Cy" | "Dy" | 16 | 85
+Tabelle1: values 3: "Ay" | "By" | "Cx" | "Dy" | 14 | 87
+Tabelle1: values 4: "Ay" | "Bx" | "Cy" | "Dy" | 12 | 89
+Tabelle1: values 5: "Ay" | "Bx" | "Cx" | "Dy" | 10 | 91
 P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
 P: pivot PivotTable1 <location colPageCount=1 firstDataCol=1 firstDataRow=1 firstHeaderRow=1 ref=A3:B7 rowPageCount=1/>
 P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
@@ -1120,6 +1230,16 @@ P: cell A5 filled <alignment horizontal=left/>
 P: cell B5 filled
 P: cell A6 filled <alignment horizontal=left/>
 P: cell B6 filled
+Tabelle1: table <table displayName=Tabelle1 id=1 name=Tabelle1 ref=A1:F9 totalsRowShown=0><autoFilter ref=A1:F9/><tableColumns><tableColumn id=1 name=A/><tableColumn id=2 name=B/><tableColumn id=3 name=C/><tableColumn id=4 name=D/><tableColumn id=5 name=N/><tableColumn id=6 name=M/></tableColumns><tableStyleInfo name=TableStyleMedium2 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/></table>
+Tabelle1: values 1: "A" | "B" | "C" | "D" | "N" | "M"
+Tabelle1: values 2: "Az" | "By" | "Cy" | "Dy" | 24 | 77
+Tabelle1: values 3: "Az" | "By" | "Cy" | "Dx" | 23 | 78
+Tabelle1: values 4: "Az" | "By" | "Cx" | "Dy" | 22 | 79
+Tabelle1: values 5: "Az" | "By" | "Cx" | "Dx" | 21 | 80
+Tabelle1: values 6: "Ax" | "By" | "Cx" | "Dx" | 5 | 96
+Tabelle1: values 7: "Ax" | "By" | "Cx" | "Dy" | 6 | 95
+Tabelle1: values 8: "Ax" | "By" | "Cy" | "Dx" | 7 | 94
+Tabelle1: values 9: "Ax" | "By" | "Cy" | "Dy" | 8 | 93
 P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
 P: pivot PivotTable1 <location colPageCount=1 firstDataCol=1 firstDataRow=1 firstHeaderRow=1 ref=A3:B6 rowPageCount=1/>
 P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
@@ -1253,6 +1373,24 @@ P: cell A7 filled <alignment horizontal=left/>
 P: cell B7 filled
 P: cell C7 filled
 P: cell D7 filled
+Tabelle1: table <table displayName=Tabelle1 id=1 name=Tabelle1 ref=A1:F17 totalsRowShown=0><autoFilter ref=A1:F17/><tableColumns><tableColumn id=1 name=A/><tableColumn id=2 name=B/><tableColumn id=3 name=C/><tableColumn id=4 name=D/><tableColumn id=5 name=N/><tableColumn id=6 name=M/></tableColumns><tableStyleInfo name=TableStyleMedium2 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/></table>
+Tabelle1: values 1: "A" | "B" | "C" | "D" | "N" | "M"
+Tabelle1: values 2: "Ax" | "Bx" | "Cx" | "Dx" | 1 | 100
+Tabelle1: values 3: "Ax" | "Bx" | "Cx" | "Dy" | 2 | 99
+Tabelle1: values 4: "Ax" | "By" | "Cx" | "Dx" | 5 | 96
+Tabelle1: values 5: "Ax" | "By" | "Cx" | "Dy" | 6 | 95
+Tabelle1: values 6: "Ax" | "Bx" | "Cy" | "Dx" | 3 | 98
+Tabelle1: values 7: "Ax" | "Bx" | "Cy" | "Dy" | 4 | 97
+Tabelle1: values 8: "Ax" | "By" | "Cy" | "Dx" | 7 | 94
+Tabelle1: values 9: "Ax" | "By" | "Cy" | "Dy" | 8 | 93
+Tabelle1: values 10: "Az" | "By" | "Cx" | "Dy" | 22 | 79
+Tabelle1: values 11: "Az" | "By" | "Cx" | "Dx" | 21 | 80
+Tabelle1: values 12: "Az" | "Bx" | "Cx" | "Dy" | 18 | 83
+Tabelle1: values 13: "Az" | "Bx" | "Cx" | "Dx" | 17 | 84
+Tabelle1: values 14: "Az" | "By" | "Cy" | "Dy" | 24 | 77
+Tabelle1: values 15: "Az" | "By" | "Cy" | "Dx" | 23 | 78
+Tabelle1: values 16: "Az" | "Bx" | "Cy" | "Dy" | 20 | 81
+Tabelle1: values 17: "Az" | "Bx" | "Cy" | "Dx" | 19 | 82
 P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
 P: pivot PivotTable1 <location firstDataCol=1 firstDataRow=2 firstHeaderRow=1 ref=A3:D7/>
 P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
@@ -1370,6 +1508,18 @@ P: cell A13 filled <alignment horizontal=left/>
 P: cell B13 filled
 P: cell C13 filled
 P: cell D13 filled
+Tabelle1: table <table displayName=Tabelle1 id=1 name=Tabelle1 ref=A1:F5 totalsRowShown=0><autoFilter ref=A1:F5/><tableColumns><tableColumn id=1 name=A/><tableColumn id=2 name=B/><tableColumn id=3 name=C/><tableColumn id=4 name=D/><tableColumn id=5 name=N/><tableColumn id=6 name=M/></tableColumns><tableStyleInfo name=TableStyleMedium2 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/></table>
+Tabelle1: values 1: "A" | "B" | "C" | "D" | "N" | "M"
+Tabelle1: values 2: "Ax" | "Bx" | "Cx" | "Dx" | 1 | 100
+Tabelle1: values 3: "Ax" | "Bx" | "Cx" | "Dy" | 2 | 99
+Tabelle1: values 4: "Ax" | "Bx" | "Cx" | "Dy" | 6 | 95
+Tabelle1: values 5: "Ax" | "Bx" | "Cx" | "Dx" | 5 | 96
+Tabelle2: table <table displayName=Tabelle2 id=2 name=Tabelle2 ref=A1:F5 totalsRowShown=0><autoFilter ref=A1:F5/><tableColumns><tableColumn id=1 name=A/><tableColumn id=2 name=B/><tableColumn id=3 name=C/><tableColumn id=4 name=D/><tableColumn id=5 name=N/><tableColumn id=6 name=M/></tableColumns><tableStyleInfo name=TableStyleMedium2 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/></table>
+Tabelle2: values 1: "A" | "B" | "C" | "D" | "N" | "M"
+Tabelle2: values 2: "Ax" | "Bx" | "Cy" | "Dy" | 8 | 93
+Tabelle2: values 3: "Ax" | "Bx" | "Cy" | "Dx" | 7 | 94
+Tabelle2: values 4: "Ax" | "Bx" | "Cy" | "Dx" | 3 | 98
+Tabelle2: values 5: "Ax" | "Bx" | "Cy" | "Dy" | 4 | 97
 P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
 P: pivot PivotTable1 <location firstDataCol=1 firstDataRow=2 firstHeaderRow=1 ref=A3:D13/>
 P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
@@ -1547,6 +1697,32 @@ P: cell A6 filled <alignment horizontal=left/>
 P: cell B6 filled
 P: cell C6 filled
 P: cell D6 filled
+Tabelle1: table <table displayName=Tabelle1 id=1 name=Tabelle1 ref=A1:F25 totalsRowShown=0><autoFilter ref=A1:F25/><tableColumns><tableColumn id=1 name=A/><tableColumn id=2 name=B/><tableColumn id=3 name=C/><tableColumn id=4 name=D/><tableColumn id=5 name=N/><tableColumn id=6 name=M/></tableColumns><tableStyleInfo name=TableStyleMedium2 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/></table>
+Tabelle1: values 1: "A" | "B" | "C" | "D" | "N" | "M"
+Tabelle1: values 2: "Ax" | "Bx" | "Cx" | "Dx" | 1 | 100
+Tabelle1: values 3: "Ax" | "Bx" | "Cx" | "Dy" | 2 | 99
+Tabelle1: values 4: "Ax" | "By" | "Cx" | "Dx" | 5 | 96
+Tabelle1: values 5: "Ax" | "By" | "Cx" | "Dy" | 6 | 95
+Tabelle1: values 6: "Ax" | "Bx" | "Cy" | "Dx" | 3 | 98
+Tabelle1: values 7: "Ax" | "Bx" | "Cy" | "Dy" | 4 | 97
+Tabelle1: values 8: "Ax" | "By" | "Cy" | "Dx" | 7 | 94
+Tabelle1: values 9: "Ax" | "By" | "Cy" | "Dy" | 8 | 93
+Tabelle1: values 10: "Ay" | "Bx" | "Cx" | "Dx" | 9 | 92
+Tabelle1: values 11: "Ay" | "Bx" | "Cx" | "Dy" | 10 | 91
+Tabelle1: values 12: "Ay" | "By" | "Cx" | "Dx" | 13 | 88
+Tabelle1: values 13: "Ay" | "By" | "Cx" | "Dy" | 14 | 87
+Tabelle1: values 14: "Ay" | "Bx" | "Cy" | "Dx" | 11 | 90
+Tabelle1: values 15: "Ay" | "Bx" | "Cy" | "Dy" | 12 | 89
+Tabelle1: values 16: "Ay" | "By" | "Cy" | "Dx" | 15 | 86
+Tabelle1: values 17: "Ay" | "By" | "Cy" | "Dy" | 16 | 85
+Tabelle1: values 18: "Az" | "Bx" | "Cx" | "Dx" | 17 | 84
+Tabelle1: values 19: "Az" | "Bx" | "Cx" | "Dy" | 18 | 83
+Tabelle1: values 20: "Az" | "By" | "Cx" | "Dx" | 21 | 80
+Tabelle1: values 21: "Az" | "By" | "Cx" | "Dy" | 22 | 79
+Tabelle1: values 22: "Az" | "Bx" | "Cy" | "Dx" | 19 | 82
+Tabelle1: values 23: "Az" | "Bx" | "Cy" | "Dy" | 20 | 81
+Tabelle1: values 24: "Az" | "By" | "Cy" | "Dx" | 23 | 78
+Tabelle1: values 25: "Az" | "By" | "Cy" | "Dy" | 24 | 77
 P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
 P: pivot PivotTable1 <location firstDataCol=1 firstDataRow=2 firstHeaderRow=1 ref=A3:D6/>
 P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
@@ -1628,6 +1804,16 @@ P: cell A6 filled <alignment horizontal=left/>
 P: cell B6 filled
 P: cell C6 filled
 P: cell D6 filled
+Tabelle1: table <table displayName=Tabelle1 id=1 name=Tabelle1 ref=A1:F9 totalsRowShown=0><autoFilter ref=A1:F9/><tableColumns><tableColumn id=1 name=A/><tableColumn id=2 name=B/><tableColumn id=3 name=C/><tableColumn id=4 name=D/><tableColumn id=5 name=N/><tableColumn id=6 name=M/></tableColumns><tableStyleInfo name=TableStyleMedium2 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/></table>
+Tabelle1: values 1: "A" | "B" | "C" | "D" | "N" | "M"
+Tabelle1: values 2: "Ay" | "By" | "Cx" | "Dy" | 14 | 87
+Tabelle1: values 3: "Ay" | "By" | "Cx" | "Dx" | 13 | 88
+Tabelle1: values 4: "Ay" | "Bx" | "Cx" | "Dy" | 10 | 91
+Tabelle1: values 5: "Ay" | "Bx" | "Cx" | "Dx" | 9 | 92
+Tabelle1: values 6: "Ay" | "By" | "Cy" | "Dy" | 16 | 85
+Tabelle1: values 7: "Ay" | "By" | "Cy" | "Dx" | 15 | 86
+Tabelle1: values 8: "Ay" | "Bx" | "Cy" | "Dy" | 12 | 89
+Tabelle1: values 9: "Ay" | "Bx" | "Cy" | "Dx" | 11 | 90
 P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
 P: pivot PivotTable1 <location firstDataCol=1 firstDataRow=2 firstHeaderRow=1 ref=A3:D6/>
 P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
@@ -1837,6 +2023,54 @@ P: cell A5 filled <alignment horizontal=left/>
 P: cell B5 filled
 P: cell A6 filled <alignment horizontal=left/>
 P: cell B6 filled
+Tabelle1: table <table displayName=Tabelle1 id=1 name=Tabelle1 ref=A1:D47 totalsRowShown=0><autoFilter ref=A1:D47/><tableColumns><tableColumn dataDxfId=1 id=1 name=When/><tableColumn dataDxfId=0 id=2 name=Day/><tableColumn id=3 name=Kind/><tableColumn id=4 name=Amount/></tableColumns><tableStyleInfo name=TableStyleMedium2 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/></table>
+Tabelle1: values 1: "When" | "Day" | "Kind" | "Amount"
+Tabelle1: values 2: 45175.775694444441 | 45175 | "in" | 41
+Tabelle1: values 3: 45318.15625 | 45318 | "in" | 173
+Tabelle1: values 4: 44987.545138888891 | 44987 | "in" | 115
+Tabelle1: values 5: 45645.160416666666 | 45645 | "in" | 125
+Tabelle1: values 6: 45318.790972222225 | 45318 | "in" | 109
+Tabelle1: values 7: 45050.019444444442 | 45050 | "in" | 126
+Tabelle1: values 8: 44888.618055555555 | 44888 | "in" | 193
+Tabelle1: values 9: 45572.490277777775 | 45572 | "in" | 38
+Tabelle1: values 10: 45239.647916666669 | 45239 | "in" | 250
+Tabelle1: values 11: 45568.793749999997 | 45568 | "in" | 72
+Tabelle1: values 12: 45229.865972222222 | 45229 | "in" | 60
+Tabelle1: values 13: 45222.413194444445 | 45222 | "in" | 295
+Tabelle1: values 14: 44917.34375 | 44917 | "in" | 39
+Tabelle1: values 15: 45145.410416666666 | 45145 | "in" | 124
+Tabelle1: values 16: 45361.677777777775 | 45361 | "in" | 15
+Tabelle1: values 17: 45057.409722222219 | 45057 | "in" | 275
+Tabelle1: values 18: 45041.713194444441 | 45041 | "in" | 25
+Tabelle1: values 19: 45078.275694444441 | 45078 | "in" | 141
+Tabelle1: values 20: 45072.243055555555 | 45072 | "in" | 285
+Tabelle1: values 21: 44907.029861111114 | 44907 | "in" | 77
+Tabelle1: values 22: 45134.566666666666 | 45134 | "in" | 72
+Tabelle1: values 23: 45424.564583333333 | 45424 | "in" | 188
+Tabelle1: values 24: 45330.355555555558 | 45330 | "in" | 63
+Tabelle1: values 25: 45176.505555555559 | 45176 | "in" | 273
+Tabelle1: values 26: 45650.788194444445 | 45650 | "in" | 116
+Tabelle1: values 27: 44924.060416666667 | 44924 | "in" | 212
+Tabelle1: values 28: 44901.051388888889 | 44901 | "in" | 286
+Tabelle1: values 29: 45465.561805555553 | 45465 | "in" | 60
+Tabelle1: values 30: 44951.26666666667 | 44951 | "in" | 45
+Tabelle1: values 31: 45617.34652777778 | 45617 | "in" | 40
+Tabelle1: values 32: 45641.770833333336 | 45641 | "in" | 265
+Tabelle1: values 33: 45327.931944444441 | 45327 | "in" | 200
+Tabelle1: values 34: 45369.576388888891 | 45369 | "in" | 254
+Tabelle1: values 35: 45297.5625 | 45297 | "in" | 241
+Tabelle1: values 36: 45145.755555555559 | 45145 | "in" | 226
+Tabelle1: values 37: 44888.638194444444 | 44888 | "in" | 112
+Tabelle1: values 38: 45336.263194444444 | 45336 | "in" | 295
+Tabelle1: values 39: 44900.181250000001 | 44900 | "in" | 23
+Tabelle1: values 40: 44970.473611111112 | 44970 | "in" | 94
+Tabelle1: values 41: 44917.925000000003 | 44917 | "in" | 107
+Tabelle1: values 42: 45626.093055555553 | 45626 | "in" | 43
+Tabelle1: values 43: 45515.291666666664 | 45515 | "in" | 268
+Tabelle1: values 44: 45206.098611111112 | 45206 | "in" | 4
+Tabelle1: values 45: 45034.376388888886 | 45034 | "in" | 104
+Tabelle1: values 46: 45287.087500000001 | 45287 | "in" | 155
+Tabelle1: values 47: 45127.71597222222 | 45127 | "in" | 282
 P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
 P: pivot PivotTable1 <location firstDataCol=1 firstDataRow=1 firstHeaderRow=1 ref=A3:B6/>
 P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
@@ -1914,6 +2148,20 @@ P: cell A7 filled <alignment horizontal=left/>
 P: cell B7 filled
 P: cell A8 filled <alignment horizontal=left/>
 P: cell B8 filled
+Tabelle1: table <table displayName=Tabelle1 id=1 name=Tabelle1 ref=A1:D13 totalsRowShown=0><autoFilter ref=A1:D13/><tableColumns><tableColumn dataDxfId=1 id=1 name=When/><tableColumn dataDxfId=0 id=2 name=Day/><tableColumn id=3 name=Kind/><tableColumn id=4 name=Amount/></tableColumns><tableStyleInfo name=TableStyleMedium2 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/></table>
+Tabelle1: values 1: "When" | "Day" | "Kind" | "Amount"
+Tabelle1: values 2: 44917.354861111111 | 44917 | "out" | 114
+Tabelle1: values 3: 44911.920138888891 | 44911 | "out" | 159
+Tabelle1: values 4: 44924.060416666667 | 44924 | "in" | 212
+Tabelle1: values 5: 44908.218055555553 | 44908 | "out" | 102
+Tabelle1: values 6: 44917.925000000003 | 44917 | "in" | 107
+Tabelle1: values 7: 44900.181250000001 | 44900 | "in" | 23
+Tabelle1: values 8: 44888.618055555555 | 44888 | "in" | 193
+Tabelle1: values 9: 44888.638194444444 | 44888 | "in" | 112
+Tabelle1: values 10: 44901.051388888889 | 44901 | "in" | 286
+Tabelle1: values 11: 44897.574999999997 | 44897 | "out" | 248
+Tabelle1: values 12: 44907.029861111114 | 44907 | "in" | 77
+Tabelle1: values 13: 44917.34375 | 44917 | "in" | 39
 P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
 P: pivot PivotTable1 <location firstDataCol=1 firstDataRow=1 firstHeaderRow=1 ref=A3:B8/>
 P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
@@ -2003,6 +2251,10 @@ P: cell A33 filled <alignment horizontal=left indent=1/>
 P: cell B33 filled
 P: cell A34 filled <alignment horizontal=left/>
 P: cell B34 filled
+Tabelle1: table <table displayName=Tabelle1 id=1 name=Tabelle1 ref=A1:D3 totalsRowShown=0><autoFilter ref=A1:D3/><tableColumns><tableColumn dataDxfId=1 id=1 name=When/><tableColumn dataDxfId=0 id=2 name=Day/><tableColumn id=3 name=Kind/><tableColumn id=4 name=Amount/></tableColumns><tableStyleInfo name=TableStyleMedium2 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/></table>
+Tabelle1: values 1: "When" | "Day" | "Kind" | "Amount"
+Tabelle1: values 2: 44888.638194444444 | 44888 | "in" | 112
+Tabelle1: values 3: 44888.618055555555 | 44888 | "in" | 193
 P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
 P: pivot PivotTable1 <location firstDataCol=1 firstDataRow=1 firstHeaderRow=1 ref=A3:B34/>
 P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
@@ -2106,6 +2358,27 @@ P: cell A7 filled <alignment horizontal=left/>
 P: cell B7 filled
 P: cell A8 filled <alignment horizontal=left/>
 P: cell B8 filled
+Tabelle1: table <table displayName=Tabelle1 id=1 name=Tabelle1 ref=A1:D20 totalsRowShown=0><autoFilter ref=A1:D20/><tableColumns><tableColumn id=1 name=Age/><tableColumn id=2 name=Score/><tableColumn id=3 name=Group/><tableColumn id=4 name=Amount/></tableColumns><tableStyleInfo name=TableStyleMedium2 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/></table>
+Tabelle1: values 1: "Age" | "Score" | "Group" | "Amount"
+Tabelle1: values 2: 37 | 136.11000000000001 | "G4" | 156
+Tabelle1: values 3: 42 | 106.6 | "G1" | 180
+Tabelle1: values 4: 38 | -10.58 | "G2" | 52
+Tabelle1: values 5: 53 | -24.15 | "G1" | 358
+Tabelle1: values 6: 50 | 112.82 | "G4" | 294
+Tabelle1: values 7: 51 | 51.65 | "G1" | 267
+Tabelle1: values 8: 38 | -43.66 | "G1" | 202
+Tabelle1: values 9: 43 | 34.08 | "G3" | 313
+Tabelle1: values 10: 55 | 113.33 | "G1" | 239
+Tabelle1: values 11: 46 | 64.08 | "G2" | 53
+Tabelle1: values 12: 38 | 8.57 | "G3" | 194
+Tabelle1: values 13: 44 | 41.89 | "G2" | 186
+Tabelle1: values 14: 41 | 98.68 | "G3" | 244
+Tabelle1: values 15: 42 | -13.28 | "G3" | 142
+Tabelle1: values 16: 46 | 57.14 | "G2" | 129
+Tabelle1: values 17: 53 | 77.67 | "G4" | 405
+Tabelle1: values 18: 45 | 83.26 | "G3" | 242
+Tabelle1: values 19: 46 | 87.11 | "G3" | 329
+Tabelle1: values 20: 43 | 66.88 | "G1" | 56
 P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
 P: pivot PivotTable1 <location firstDataCol=1 firstDataRow=1 firstHeaderRow=1 ref=A3:B8/>
 P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
@@ -2229,6 +2502,23 @@ P: cell A7 filled <alignment horizontal=left/>
 P: cell B7 filled
 P: cell A8 filled <alignment horizontal=left/>
 P: cell B8 filled
+Tabelle1: table <table displayName=Tabelle1 id=1 name=Tabelle1 ref=A1:F16 totalsRowShown=0><autoFilter ref=A1:F16/><tableColumns><tableColumn id=1 name=Region/><tableColumn id=2 name=Product/><tableColumn id=3 name=Rep/><tableColumn dataDxfId=0 id=4 name=Date/><tableColumn id=5 name=Amount/><tableColumn id=6 name=Units/></tableColumns><tableStyleInfo name=TableStyleMedium2 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/></table>
+Tabelle1: values 1: "Region" | "Product" | "Rep" | "Date" | "Amount" | "Units"
+Tabelle1: values 2: "East" | "Bananas" | "Flo" | 45270 | 636.83000000000004 | 36
+Tabelle1: values 3: "East" | "Elderberries" | "Eve" | 44937 | 395.75 | 39
+Tabelle1: values 4: "East" | "Elderberries" | "Bob" | 45645 | 831.8 | 25
+Tabelle1: values 5: "East" | "Apples" | "Dee" | 45098 | 426.18 | 37
+Tabelle1: values 6: "East" | "Dates" | "Dee" | 45072 | 446.51 | 46
+Tabelle1: values 7: "East" | "Dates" | "Ann" | 45036 | 520.20000000000005 | 34
+Tabelle1: values 8: "East" | "Bananas" | "Bob" | 45502 | 394.02 | 44
+Tabelle1: values 9: "East" | "Elderberries" | "Dee" | 45102 | 510.69 | 39
+Tabelle1: values 10: "East" | "Dates" | "Eve" | 45244 | 15.5 | 47
+Tabelle1: values 11: "East" | "Bananas" | "Eve" | 45584 | 790.32 | 2
+Tabelle1: values 12: "East" | "Bananas" | "Dee" | 45202 | 549.98 | 14
+Tabelle1: values 13: "East" | "Dates" | "Bob" | 45614 | 304.91000000000003 | 48
+Tabelle1: values 14: "East" | "Cherries" | "Bob" | 45027 | 410.99 | 29
+Tabelle1: values 15: "East" | "Dates" | "Dee" | 45067 | 300.13 | 18
+Tabelle1: values 16: "East" | "Apples" | "Eve" | 45361 | 863.68 | 31
 P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
 P: pivot PivotTable1 <location firstDataCol=1 firstDataRow=1 firstHeaderRow=1 ref=A3:B8/>
 P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
@@ -2295,6 +2585,12 @@ P: cell A8 filled <alignment horizontal=left/>
 P: cell B8 filled
 P: cell C8 filled
 P: cell D8 filled
+Tabelle1: table <table displayName=Tabelle1 id=1 name=Tabelle1 ref=A1:F5 totalsRowShown=0><autoFilter ref=A1:F5/><tableColumns><tableColumn id=1 name=A/><tableColumn id=2 name=B/><tableColumn id=3 name=C/><tableColumn id=4 name=D/><tableColumn id=5 name=N/><tableColumn id=6 name=M/></tableColumns><tableStyleInfo name=TableStyleMedium2 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/></table>
+Tabelle1: values 1: "A" | "B" | "C" | "D" | "N" | "M"
+Tabelle1: values 2: "Ay" | "By" | "Cy" | "Dy" | 16 | 85
+Tabelle1: values 3: "Ay" | "By" | "Cy" | "Dx" | 15 | 86
+Tabelle1: values 4: "Ay" | "Bx" | "Cy" | "Dy" | 12 | 89
+Tabelle1: values 5: "Ay" | "Bx" | "Cy" | "Dx" | 11 | 90
 P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
 P: pivot PivotTable1 <location firstDataCol=1 firstDataRow=2 firstHeaderRow=1 ref=A3:D8/>
 P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
@@ -2340,6 +2636,8 @@ P: cell A9 filled <alignment horizontal=left/>
 P: cell B9 filled
 P: cell C9 filled
 P: cell D9 filled
+Tabelle1: table <table displayName=Tabelle1 id=1 insertRow=1 name=Tabelle1 ref=A1:F2 totalsRowShown=0><autoFilter ref=A1:F2/><tableColumns><tableColumn id=1 name=A/><tableColumn id=2 name=B/><tableColumn id=3 name=C/><tableColumn id=4 name=D/><tableColumn id=5 name=N/><tableColumn id=6 name=M/></tableColumns><tableStyleInfo name=TableStyleMedium2 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/></table>
+Tabelle1: values 1: "A" | "B" | "C" | "D" | "N" | "M"
 P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
 P: pivot PivotTable1 <location firstDataCol=1 firstDataRow=2 firstHeaderRow=1 ref=A3:D9/>
 P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
@@ -2405,6 +2703,12 @@ P: cell A8 filled <alignment horizontal=left/>
 P: cell B8 filled number 10
 P: cell C8 filled number 10
 P: cell D8 filled number 10
+Tabelle1: table <table displayName=Tabelle1 id=1 name=Tabelle1 ref=A1:F5 totalsRowShown=0><autoFilter ref=A1:F5/><tableColumns><tableColumn id=1 name=A/><tableColumn id=2 name=B/><tableColumn id=3 name=C/><tableColumn id=4 name=D/><tableColumn id=5 name=N/><tableColumn id=6 name=M/></tableColumns><tableStyleInfo name=TableStyleMedium2 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/></table>
+Tabelle1: values 1: "A" | "B" | "C" | "D" | "N" | "M"
+Tabelle1: values 2: "Ay" | "By" | "Cy" | "Dy" | 16 | 85
+Tabelle1: values 3: "Ay" | "By" | "Cy" | "Dx" | 15 | 86
+Tabelle1: values 4: "Ay" | "Bx" | "Cy" | "Dy" | 12 | 89
+Tabelle1: values 5: "Ay" | "Bx" | "Cy" | "Dx" | 11 | 90
 P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
 P: pivot PivotTable1 <location firstDataCol=1 firstDataRow=2 firstHeaderRow=1 ref=A3:D8/>
 P: pivot PivotTable1 data field T number '10'
@@ -2471,6 +2775,12 @@ P: cell A8 filled <alignment horizontal=left/>
 P: cell B8 filled
 P: cell C8 filled
 P: cell D8 filled
+Tabelle1: table <table displayName=Tabelle1 id=1 name=Tabelle1 ref=A1:F5 totalsRowShown=0><autoFilter ref=A1:F5/><tableColumns><tableColumn id=1 name=A/><tableColumn id=2 name=B/><tableColumn id=3 name=C/><tableColumn id=4 name=D/><tableColumn id=5 name=N/><tableColumn id=6 name=M/></tableColumns><tableStyleInfo name=TableStyleMedium2 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/></table>
+Tabelle1: values 1: "A" | "B" | "C" | "D" | "N" | "M"
+Tabelle1: values 2: "Ax" | "Bx" | "Cx" | "Dx" | 1 | 100
+Tabelle1: values 3: "Ax" | "Bx" | "Cx" | "Dy" | 2 | 99
+Tabelle1: values 4: "Ax" | "By" | "Cx" | "Dy" | 6 | 95
+Tabelle1: values 5: "Ax" | "By" | "Cx" | "Dx" | 5 | 96
 P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
 P: pivot PivotTable1 <location firstDataCol=1 firstDataRow=2 firstHeaderRow=1 ref=A3:D8/>
 P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
@@ -2568,6 +2878,23 @@ P: cell A7 filled <alignment horizontal=left/>
 P: cell B7 filled
 P: cell A8 filled <alignment horizontal=left/>
 P: cell B8 filled
+Tabelle1: table <table displayName=Tabelle1 id=1 name=Tabelle1 ref=A1:E16 totalsRowShown=0><autoFilter ref=A1:E16/><tableColumns><tableColumn id=1 name=Region/><tableColumn id=2 name=Product/><tableColumn id=3 name=Flag/><tableColumn id=4 name=Amount/><tableColumn id=5 name=Units/></tableColumns><tableStyleInfo name=TableStyleMedium2 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/></table>
+Tabelle1: values 1: "Region" | "Product" | "Flag" | "Amount" | "Units"
+Tabelle1: values 2: "East" | "Cherries" | 1 | 113 | 10
+Tabelle1: values 3: "East" | "Cherries" | 81 | 1
+Tabelle1: values 4: "East" | "Apples" | 1 | -144 | 1
+Tabelle1: values 5: "East" | "Cherries" | 0 | 599 | 14
+Tabelle1: values 6: "East" | "Cherries" | 31 | 3
+Tabelle1: values 7: "East" | "Apples" | 1 | 163 | #DIV/0!
+Tabelle1: values 8: "East" | "Bananas" | 1 | 40 | 12
+Tabelle1: values 9: "East" | "Cherries" | 1 | 435 | #DIV/0!
+Tabelle1: values 10: "East" | "Apples" | 1 | 620 | 0
+Tabelle1: values 11: "East" | "Cherries" | 1 | 72 | 10
+Tabelle1: values 12: "East" | 1 | 639 | 1
+Tabelle1: values 13: "East" | "Apples" | 3 | 5
+Tabelle1: values 14: "East" | "Apples" | 0 | 56 | 12
+Tabelle1: values 15: "East" | "Apples" | 164 | 10
+Tabelle1: values 16: "East" | "Bananas" | -154 | 18
 P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
 P: pivot PivotTable1 <location firstDataCol=1 firstDataRow=1 firstHeaderRow=1 ref=A3:B8/>
 P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
@@ -2607,6 +2934,11 @@ P: cell A7 filled <alignment horizontal=left/>
 P: cell B7 filled
 P: cell A8 filled <alignment horizontal=left/>
 P: cell B8 filled
+Tabelle1: table <table displayName=Tabelle1 id=1 name=Tabelle1 ref=A1:E4 totalsRowShown=0><autoFilter ref=A1:E4/><tableColumns><tableColumn id=1 name=Region/><tableColumn id=2 name=Product/><tableColumn id=3 name=Flag/><tableColumn id=4 name=Amount/><tableColumn id=5 name=Units/></tableColumns><tableStyleInfo name=TableStyleMedium2 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/></table>
+Tabelle1: values 1: "Region" | "Product" | "Flag" | "Amount" | "Units"
+Tabelle1: values 2: "Cherries" | 0 | 309 | 5
+Tabelle1: values 3: "Bananas" | 387 | 10
+Tabelle1: values 4: "Bananas" | 1 | 728 | #DIV/0!
 P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
 P: pivot PivotTable1 <location firstDataCol=1 firstDataRow=1 firstHeaderRow=1 ref=A3:B8/>
 P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
@@ -2680,6 +3012,24 @@ P: cell A6 filled <alignment horizontal=left/>
 P: cell B6 filled
 P: cell A7 filled <alignment horizontal=left/>
 P: cell B7 filled
+Tabelle1: table <table displayName=Tabelle1 id=1 name=Tabelle1 ref=A1:C17 totalsRowShown=0><autoFilter ref=A1:C17/><tableColumns><tableColumn id=1 name=Value/><tableColumn id=2 name=Kind/><tableColumn id=3 name=Amount/></tableColumns><tableStyleInfo name=TableStyleMedium2 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/></table>
+Tabelle1: values 1: "Value" | "Kind" | "Amount"
+Tabelle1: values 2: 1 | "k1" | 0
+Tabelle1: values 3: 45397 | "k1" | 16
+Tabelle1: values 4: 0 | "k1" | 7
+Tabelle1: values 5: 45355 | "k1" | 9
+Tabelle1: values 6: #N/A | "k1" | 15
+Tabelle1: values 7: 1 | "k1" | 6
+Tabelle1: values 8: "TRUE" | "k1" | 1
+Tabelle1: values 9: 2.5 | "k1" | 14
+Tabelle1: values 10: 10000000000 | "k1" | 5
+Tabelle1: values 11: "k1" | 10
+Tabelle1: values 12: -1 | "k1" | 13
+Tabelle1: values 13: 45376 | "k1" | 4
+Tabelle1: values 14: "b" | "k1" | 2
+Tabelle1: values 15: 0 | "k1" | 12
+Tabelle1: values 16: "1" | "k1" | 3
+Tabelle1: values 17: "x" | "k1" | 11
 P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
 P: pivot PivotTable1 <location firstDataCol=1 firstDataRow=1 firstHeaderRow=1 ref=A3:B7/>
 P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
@@ -2845,6 +3195,32 @@ P: cell A3 filled
 P: cell B3 filled
 P: cell A4 filled
 P: cell B4 filled
+Tabelle1: table <table displayName=Tabelle1 id=1 name=Tabelle1 ref=A1:F25 totalsRowShown=0><autoFilter ref=A1:F25/><tableColumns><tableColumn id=1 name=A/><tableColumn id=2 name=B/><tableColumn id=3 name=C/><tableColumn id=4 name=D/><tableColumn id=5 name=N/><tableColumn id=6 name=M/></tableColumns><tableStyleInfo name=TableStyleMedium2 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/></table>
+Tabelle1: values 1: "A" | "B" | "C" | "D" | "N" | "M"
+Tabelle1: values 2: "Ax" | "Bx" | "Cx" | "Dx" | 1 | 100
+Tabelle1: values 3: "Ax" | "Bx" | "Cx" | "Dy" | 2 | 99
+Tabelle1: values 4: "Ax" | "Bx" | "Cy" | "Dx" | 3 | 98
+Tabelle1: values 5: "Ax" | "Bx" | "Cy" | "Dy" | 4 | 97
+Tabelle1: values 6: "Ax" | "By" | "Cx" | "Dx" | 5 | 96
+Tabelle1: values 7: "Ax" | "By" | "Cx" | "Dy" | 6 | 95
+Tabelle1: values 8: "Ax" | "By" | "Cy" | "Dx" | 7 | 94
+Tabelle1: values 9: "Ax" | "By" | "Cy" | "Dy" | 8 | 93
+Tabelle1: values 10: "Ay" | "Bx" | "Cx" | "Dx" | 9 | 92
+Tabelle1: values 11: "Ay" | "Bx" | "Cx" | "Dy" | 10 | 91
+Tabelle1: values 12: "Ay" | "Bx" | "Cy" | "Dx" | 11 | 90
+Tabelle1: values 13: "Ay" | "Bx" | "Cy" | "Dy" | 12 | 89
+Tabelle1: values 14: "Ay" | "By" | "Cx" | "Dx" | 13 | 88
+Tabelle1: values 15: "Ay" | "By" | "Cx" | "Dy" | 14 | 87
+Tabelle1: values 16: "Ay" | "By" | "Cy" | "Dx" | 15 | 86
+Tabelle1: values 17: "Ay" | "By" | "Cy" | "Dy" | 16 | 85
+Tabelle1: values 18: "Az" | "Bx" | "Cx" | "Dx" | 17 | 84
+Tabelle1: values 19: "Az" | "Bx" | "Cx" | "Dy" | 18 | 83
+Tabelle1: values 20: "Az" | "Bx" | "Cy" | "Dx" | 19 | 82
+Tabelle1: values 21: "Az" | "Bx" | "Cy" | "Dy" | 20 | 81
+Tabelle1: values 22: "Az" | "By" | "Cx" | "Dx" | 21 | 80
+Tabelle1: values 23: "Az" | "By" | "Cx" | "Dy" | 22 | 79
+Tabelle1: values 24: "Az" | "By" | "Cy" | "Dx" | 23 | 78
+Tabelle1: values 25: "Az" | "By" | "Cy" | "Dy" | 24 | 77
 P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
 P: pivot PivotTable1 <location firstDataCol=0 firstDataRow=1 firstHeaderRow=0 ref=A3:B4/>
 P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
@@ -3007,6 +3383,32 @@ P: <sheetView><selection activeCell=A4 sqref=A4/></sheetView>
 P: cols A:A width=4 customWidth=1 bestFit=1
 P: cell A3 filled
 P: cell A4 filled
+Tabelle1: table <table displayName=Tabelle1 id=1 name=Tabelle1 ref=A1:F25 totalsRowShown=0><autoFilter ref=A1:F25/><tableColumns><tableColumn id=1 name=A/><tableColumn id=2 name=B/><tableColumn id=3 name=C/><tableColumn id=4 name=D/><tableColumn id=5 name=N/><tableColumn id=6 name=M/></tableColumns><tableStyleInfo name=TableStyleMedium2 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/></table>
+Tabelle1: values 1: "A" | "B" | "C" | "D" | "N" | "M"
+Tabelle1: values 2: "Ax" | "Bx" | "Cx" | "Dx" | 1 | 100
+Tabelle1: values 3: "Ax" | "Bx" | "Cx" | "Dy" | 2 | 99
+Tabelle1: values 4: "Ax" | "Bx" | "Cy" | "Dx" | 3 | 98
+Tabelle1: values 5: "Ax" | "Bx" | "Cy" | "Dy" | 4 | 97
+Tabelle1: values 6: "Ax" | "By" | "Cx" | "Dx" | 5 | 96
+Tabelle1: values 7: "Ax" | "By" | "Cx" | "Dy" | 6 | 95
+Tabelle1: values 8: "Ax" | "By" | "Cy" | "Dx" | 7 | 94
+Tabelle1: values 9: "Ax" | "By" | "Cy" | "Dy" | 8 | 93
+Tabelle1: values 10: "Ay" | "Bx" | "Cx" | "Dx" | 9 | 92
+Tabelle1: values 11: "Ay" | "Bx" | "Cx" | "Dy" | 10 | 91
+Tabelle1: values 12: "Ay" | "Bx" | "Cy" | "Dx" | 11 | 90
+Tabelle1: values 13: "Ay" | "Bx" | "Cy" | "Dy" | 12 | 89
+Tabelle1: values 14: "Ay" | "By" | "Cx" | "Dx" | 13 | 88
+Tabelle1: values 15: "Ay" | "By" | "Cx" | "Dy" | 14 | 87
+Tabelle1: values 16: "Ay" | "By" | "Cy" | "Dx" | 15 | 86
+Tabelle1: values 17: "Ay" | "By" | "Cy" | "Dy" | 16 | 85
+Tabelle1: values 18: "Az" | "Bx" | "Cx" | "Dx" | 17 | 84
+Tabelle1: values 19: "Az" | "Bx" | "Cx" | "Dy" | 18 | 83
+Tabelle1: values 20: "Az" | "Bx" | "Cy" | "Dx" | 19 | 82
+Tabelle1: values 21: "Az" | "Bx" | "Cy" | "Dy" | 20 | 81
+Tabelle1: values 22: "Az" | "By" | "Cx" | "Dx" | 21 | 80
+Tabelle1: values 23: "Az" | "By" | "Cx" | "Dy" | 22 | 79
+Tabelle1: values 24: "Az" | "By" | "Cy" | "Dx" | 23 | 78
+Tabelle1: values 25: "Az" | "By" | "Cy" | "Dy" | 24 | 77
 P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
 P: pivot PivotTable1 <location firstDataCol=0 firstDataRow=1 firstHeaderRow=1 ref=A3:A4/>
 P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
@@ -3072,6 +3474,12 @@ P: cell A8 filled <alignment horizontal=left/>
 P: cell B8 filled
 P: cell C8 filled
 P: cell D8 filled
+Tabelle1: table <table displayName=Tabelle1 id=1 name=Tabelle1 ref=A1:F5 totalsRowShown=0><autoFilter ref=A1:F5/><tableColumns><tableColumn id=1 name=A/><tableColumn id=2 name=B/><tableColumn id=3 name=C/><tableColumn id=4 name=D/><tableColumn id=5 name=N/><tableColumn id=6 name=M/></tableColumns><tableStyleInfo name=TableStyleMedium2 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/></table>
+Tabelle1: values 1: "A" | "B" | "C" | "D" | "N" | "M"
+Tabelle1: values 2: "Ax" | "Bx" | "Cx" | "Dx" | 1 | 100
+Tabelle1: values 3: "Ax" | "Bx" | "Cx" | "Dy" | 2 | 99
+Tabelle1: values 4: "Ax" | "By" | "Cx" | "Dy" | 6 | 95
+Tabelle1: values 5: "Ax" | "By" | "Cx" | "Dx" | 5 | 96
 P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
 P: pivot PivotTable1 <location firstDataCol=1 firstDataRow=2 firstHeaderRow=1 ref=A3:D8/>
 P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
@@ -3137,6 +3545,12 @@ P: cell A8 filled <alignment horizontal=left/>
 P: cell B8 filled
 P: cell C8 filled
 P: cell D8 filled
+Tabelle1: table <table displayName=Tabelle1 id=1 name=Tabelle1 ref=A1:F5 totalsRowShown=0><autoFilter ref=A1:F5/><tableColumns><tableColumn id=1 name=A/><tableColumn id=2 name=B/><tableColumn id=3 name=C/><tableColumn id=4 name=D/><tableColumn id=5 name=N/><tableColumn id=6 name=M/></tableColumns><tableStyleInfo name=TableStyleMedium2 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/></table>
+Tabelle1: values 1: "A" | "B" | "C" | "D" | "N" | "M"
+Tabelle1: values 2: "Ax" | "Bx" | "Cx" | "Dx" | 1 | 100
+Tabelle1: values 3: "Ax" | "Bx" | "Cx" | "Dy" | 2 | 99
+Tabelle1: values 4: "Ax" | "By" | "Cx" | "Dy" | 6 | 95
+Tabelle1: values 5: "Ax" | "By" | "Cx" | "Dx" | 5 | 96
 P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
 P: pivot PivotTable1 <location firstDataCol=1 firstDataRow=2 firstHeaderRow=1 ref=A3:D8/>
 P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
@@ -3202,6 +3616,12 @@ P: cell A8 filled <alignment horizontal=left/>
 P: cell B8 filled number 2
 P: cell C8 filled number 2
 P: cell D8 filled number 2
+Tabelle1: table <table displayName=Tabelle1 id=1 name=Tabelle1 ref=A1:F5 totalsRowShown=0><autoFilter ref=A1:F5/><tableColumns><tableColumn id=1 name=A/><tableColumn id=2 name=B/><tableColumn id=3 name=C/><tableColumn id=4 name=D/><tableColumn id=5 name=N/><tableColumn id=6 name=M/></tableColumns><tableStyleInfo name=TableStyleMedium2 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/></table>
+Tabelle1: values 1: "A" | "B" | "C" | "D" | "N" | "M"
+Tabelle1: values 2: "Ax" | "Bx" | "Cx" | "Dx" | 1 | 100
+Tabelle1: values 3: "Ax" | "Bx" | "Cx" | "Dy" | 2 | 99
+Tabelle1: values 4: "Ax" | "By" | "Cx" | "Dy" | 6 | 95
+Tabelle1: values 5: "Ax" | "By" | "Cx" | "Dx" | 5 | 96
 P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
 P: pivot PivotTable1 <location firstDataCol=1 firstDataRow=2 firstHeaderRow=1 ref=A3:D8/>
 P: pivot PivotTable1 data field T number '2'
@@ -3274,6 +3694,10 @@ P: cell A5 filled <alignment horizontal=left/>
 P: cell B5 filled
 P: cell A6 filled <alignment horizontal=left/>
 P: cell B6 filled
+Tabelle1: table <table displayName=Tabelle1 id=1 name=Tabelle1 ref=A1:F3 totalsRowShown=0><autoFilter ref=A1:F3/><tableColumns><tableColumn id=1 name=Kind/><tableColumn id=2 name=2023/><tableColumn id=3 name=01.03.2024/><tableColumn id=4 name=Amount/><tableColumn id=5 name=amount2/><tableColumn id=6 name=Amount3/></tableColumns><tableStyleInfo name=TableStyleMedium2 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/></table>
+Tabelle1: values 1: "Kind" | "2023" | "01.03.2024" | "Amount" | "amount2" | "Amount3"
+Tabelle1: values 2: "a" | 4 | 8 | 12 | 16 | 20
+Tabelle1: values 3: "a" | 2 | 4 | 6 | 8 | 10
 P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
 P: pivot PivotTable1 <location firstDataCol=1 firstDataRow=1 firstHeaderRow=1 ref=A3:B6/>
 P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>

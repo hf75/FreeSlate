@@ -510,6 +510,7 @@ public static partial class PivotCheck
                         case "RepeatLabels": field.RepeatLabels = on; break;
                         case "ShowAllItems": field.ShowAllItems = on; break;
                         case "Subtotals" when value is "none" or "off": field.AutomaticSubtotal = false; break;
+                        case "Subtotals" when value == "automatic": field.AutomaticSubtotal = true; break;
                         case "Subtotals": field.Subtotals = [.. rest[1..].Select(Function)]; break;
                         default: throw new FormatException(step.Text);
                     }

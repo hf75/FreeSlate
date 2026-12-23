@@ -698,3 +698,256 @@ condition B5 cell greaterThan 5 fill=#FFFF00
 pivot-scope B5 data
 insert-rows 1:2
 pivot-done
+== all values, no scope
+base P
+pivot cube "row A" "column C" "value N sum T"
+condition B5:D8 cell greaterThan 5 fill=#FFFF00
+pivot-done
+== some values, no scope
+base P
+pivot cube "row A" "column C" "value N sum T"
+condition B5:C7 cell greaterThan 5 fill=#FFFF00
+pivot refresh
+pivot-done
+== a row of values, no scope
+base P
+pivot cube "row A" "row B" "column C" "value N sum T"
+condition B6:D6 cell greaterThan 5 fill=#FFFF00
+pivot-done
+== values of two data fields, no scope
+base P
+pivot cube "row A" "value N sum T" "value M sum U"
+condition B4:C7 cell greaterThan 5 fill=#FFFF00
+pivot-done
+== one row of two data fields, no scope
+base P
+pivot cube "row A" "value N sum T" "value M sum U"
+condition B5:C5 cell greaterThan 5 fill=#FFFF00
+pivot-done
+== cells here and there, no scope
+base P
+pivot cube "row A" "column C" "value N sum T"
+condition B5:B6,D8 cell greaterThan 5 fill=#FFFF00
+pivot refresh
+pivot-done
+== labels and values, not refreshed
+base P
+pivot cube "row A" "column C" "value N sum T"
+condition A5:D7 cell greaterThan 5 fill=#FFFF00
+pivot-done
+== the report, not refreshed
+base P
+pivot cube "row A" "column C" "value N sum T"
+condition A3:D8 cell greaterThan 5 fill=#FFFF00
+pivot-done
+== labels and values, a scope given
+base P
+pivot cube "row A" "column C" "value N sum T"
+condition A5:D7 cell greaterThan 5 fill=#FFFF00
+pivot-scope B5 data
+pivot-done
+== a grand total of two fields: fields
+base P
+pivot cube "row A" "row B" "column C" "column D" "value N sum T"
+condition B15 cell greaterThan 5 fill=#FFFF00
+pivot-scope B15 fields
+pivot-done
+== a total of a row of two fields: fields
+base P
+pivot cube "row A" "row B" "column C" "column D" "value N sum T"
+condition H6 cell greaterThan 5 fill=#FFFF00
+pivot-scope H6 fields
+pivot-done
+== the last cell of two fields: fields
+base P
+pivot cube "row A" "row B" "column C" "column D" "value N sum T"
+condition H15 cell greaterThan 5 fill=#FFFF00
+pivot-scope H15 fields
+pivot-done
+== a subtotal on the columns: fields
+base P
+pivot cube "row A" "row B" "column C" "column D" "value N sum T"
+condition D7 cell greaterThan 5 fill=#FFFF00
+pivot-scope D7 fields
+pivot-done
+== a report without columns: fields
+base P
+pivot cube "row A" "row B" "value N sum T"
+condition B5 cell greaterThan 5 fill=#FFFF00
+pivot-scope B5 fields
+pivot-done
+== fields and an item closed
+base P
+pivot cube "row A" "row B" "column C" "value N sum T"
+condition B6 cell greaterThan 5 fill=#FFFF00
+pivot-scope B6 fields
+pivot "collapse A Ax"
+pivot-done
+== fields without lines of their own
+base P
+pivot cube "row A" "row B" "column C" "value N sum T" "layout tabular" "set field A Subtotals off"
+condition C5 cell greaterThan 5 fill=#FFFF00
+pivot-scope C5 fields
+pivot-done
+== the top of the values, shown
+base P
+pivot sales "row Region" "column Rep" "value Amount sum T"
+condition B5 top 1 fill=#FFFF00
+pivot-scope B5 data
+pivot-shown
+pivot-done
+== the top of the fields, shown
+base P
+pivot sales "row Region" "column Rep" "value Amount sum T"
+condition B5 top 1 fill=#FFFF00
+pivot-scope B5 fields
+pivot-shown
+pivot-done
+== the top of the fields for rows, shown
+base P
+pivot sales "row Region" "column Rep" "value Amount sum T"
+condition B5 top 1 fill=#FFFF00
+pivot-scope B5 fields for=rows
+pivot-shown
+pivot-done
+== the top of the fields for columns, shown
+base P
+pivot sales "row Region" "column Rep" "value Amount sum T"
+condition B5 top 1 fill=#FFFF00
+pivot-scope B5 fields for=columns
+pivot-shown
+pivot-done
+== the average of the fields for rows, shown
+base P
+pivot sales "row Region" "column Rep" "value Amount sum T"
+condition B5 average above fill=#FFFF00
+pivot-scope B5 fields for=rows
+pivot-shown
+pivot-done
+== the average of the fields for columns, shown
+base P
+pivot sales "row Region" "column Rep" "value Amount sum T"
+condition B5 average above fill=#FFFF00
+pivot-scope B5 fields for=columns
+pivot-shown
+pivot-done
+== duplicates of the fields for rows, shown
+base P
+pivot sales "row Region" "column Rep" "value Amount count T"
+condition B5 duplicate fill=#FFFF00
+pivot-scope B5 fields for=rows
+pivot-shown
+pivot-done
+== duplicates of the fields for columns, shown
+base P
+pivot sales "row Region" "column Rep" "value Amount count T"
+condition B5 duplicate fill=#FFFF00
+pivot-scope B5 fields for=columns
+pivot-shown
+pivot-done
+== the top of inner items for rows, shown
+base P
+pivot sales "row Region" "row Product" "column Rep" "value Amount sum T"
+condition B6 top 1 fill=#FFFF00
+pivot-scope B6 fields for=rows
+pivot-shown
+pivot-done
+== the top of inner items for columns, shown
+base P
+pivot sales "row Region" "row Product" "column Rep" "value Amount sum T"
+condition B6 top 1 fill=#FFFF00
+pivot-scope B6 fields for=columns
+pivot-shown
+pivot-done
+== the top of outer items for rows, shown
+base P
+pivot sales "row Region" "row Product" "column Rep" "value Amount sum T"
+condition B5 top 1 fill=#FFFF00
+pivot-scope B5 fields for=rows
+pivot-shown
+pivot-done
+== the top of outer items for columns, shown
+base P
+pivot sales "row Region" "row Product" "column Rep" "value Amount sum T"
+condition B5 top 1 fill=#FFFF00
+pivot-scope B5 fields for=columns
+pivot-shown
+pivot-done
+== the top of inner columns for rows, shown
+base P
+pivot sales "row Region" "column Product" "column Rep" "value Amount sum T"
+condition B6 top 1 fill=#FFFF00
+pivot-scope B6 fields for=rows
+pivot-shown
+pivot-done
+== the top of inner columns for columns, shown
+base P
+pivot sales "row Region" "column Product" "column Rep" "value Amount sum T"
+condition B6 top 1 fill=#FFFF00
+pivot-scope B6 fields for=columns
+pivot-shown
+pivot-done
+== the top of three fields for rows, shown
+base P
+pivot sales "row Region" "row Product" "row Rep" "value Amount sum T"
+condition B6 top 1 fill=#FFFF00
+pivot-scope B6 fields for=rows
+pivot-shown
+pivot-done
+== a scale of the values, shown
+base P
+pivot sales "row Region" "column Rep" "value Amount sum T"
+condition B5 scale min:#F8696B percentile:50:#FFEB84 max:#63BE7B
+pivot-scope B5 data
+pivot-shown
+pivot-done
+== a scale of the fields, shown
+base P
+pivot sales "row Region" "column Rep" "value Amount sum T"
+condition B5 scale min:#F8696B percentile:50:#FFEB84 max:#63BE7B
+pivot-scope B5 fields
+pivot-shown
+pivot-done
+== a condition and the report moved
+base P
+pivot cube "row A" "column C" "value N sum T"
+condition B5 cell greaterThan 5 fill=#FFFF00
+pivot-scope B5 data
+pivot "set table Location P!$F$10"
+pivot-done
+== a condition and the report cleared
+base P
+pivot cube "row A" "column C" "value N sum T"
+condition B5 cell greaterThan 5 fill=#FFFF00
+pivot-scope B5 data
+pivot "do table ClearTable"
+pivot-done
+== a condition and the report cleared of cells
+base P
+pivot cube "row A" "column C" "value N sum T"
+condition B5 cell greaterThan 5 fill=#FFFF00
+pivot-scope B5 data
+clear-all A3:D8
+pivot-done
+== a condition cleared of a part of its cells
+base P
+pivot cube "row A" "row B" "column C" "value N sum T"
+condition B5 cell greaterThan 5 fill=#FFFF00
+pivot-scope B5 data
+clear-conditions B6:C8
+pivot-done
+== two conditions of the same cells
+base P
+pivot cube "row A" "column C" "value N sum T"
+condition B5 cell greaterThan 5 fill=#FFFF00
+pivot-scope B5 data
+condition B5 cell lessThan 100 bold=1
+pivot-scope B5 data
+pivot-done
+== a condition and a field taken off and put back
+base P
+pivot cube "row A" "row B" "column C" "value N sum T"
+condition B6 cell greaterThan 5 fill=#FFFF00
+pivot-scope B6 fields
+pivot "remove B" "row B"
+pivot-done

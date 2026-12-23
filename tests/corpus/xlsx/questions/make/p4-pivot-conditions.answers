@@ -1,0 +1,4226 @@
+# Excel 16.0.20625
+== one value: selection	0F8736ECFCAB
+sheet 1 P
+P: <sheetView><selection activeCell=B5 sqref=B5/></sheetView>
+P: cols A:A width=22.425781 customWidth=1 bestFit=1
+P: cols B:B width=23.710938 customWidth=1 bestFit=1
+P: cols C:C width=4 customWidth=1 bestFit=1
+P: cols D:D width=15.570312 customWidth=1 bestFit=1
+P: cell A3 filled
+P: cell B3 filled
+P: cell A4 filled
+P: cell B4 filled
+P: cell C4 filled
+P: cell D4 filled
+P: cell A5 filled <alignment horizontal=left/>
+P: cell B5 filled
+P: cell C5 filled
+P: cell D5 filled
+P: cell A6 filled <alignment horizontal=left/>
+P: cell B6 filled
+P: cell C6 filled
+P: cell D6 filled
+P: cell A7 filled <alignment horizontal=left/>
+P: cell B7 filled
+P: cell C7 filled
+P: cell D7 filled
+P: cell A8 filled <alignment horizontal=left/>
+P: cell B8 filled
+P: cell C8 filled
+P: cell D8 filled
+P: cf B5 pivot <cfRule look={<fill><patternFill><bgColor rgb=FFFFFF00/></patternFill></fill>} operator=greaterThan priority=1 type=cellIs><formula>5</formula></cfRule>
+P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
+P: pivot PivotTable1 <location firstDataCol=1 firstDataRow=2 firstHeaderRow=1 ref=A3:D8/>
+P: pivot PivotTable1 conditional format priority=1: type=data collapsedLevelsAreSubtotals=1 fieldPosition=0 -2(selected=0):0 0:0 2(selected=0):0
+P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
+== one value: selection, refreshed	27C9474D75F7
+sheet 1 P
+P: <sheetView><selection activeCell=B5 sqref=B5/></sheetView>
+P: cols A:A width=22.425781 customWidth=1 bestFit=1
+P: cols B:B width=23.710938 customWidth=1 bestFit=1
+P: cols C:C width=4 customWidth=1 bestFit=1
+P: cols D:D width=15.570312 customWidth=1 bestFit=1
+P: cell A3 filled
+P: cell B3 filled
+P: cell A4 filled
+P: cell B4 filled
+P: cell C4 filled
+P: cell D4 filled
+P: cell A5 filled <alignment horizontal=left/>
+P: cell B5 filled
+P: cell C5 filled
+P: cell D5 filled
+P: cell A6 filled <alignment horizontal=left/>
+P: cell B6 filled
+P: cell C6 filled
+P: cell D6 filled
+P: cell A7 filled <alignment horizontal=left/>
+P: cell B7 filled
+P: cell C7 filled
+P: cell D7 filled
+P: cell A8 filled <alignment horizontal=left/>
+P: cell B8 filled
+P: cell C8 filled
+P: cell D8 filled
+P: cf B5 pivot <cfRule look={<fill><patternFill><bgColor rgb=FFFFFF00/></patternFill></fill>} operator=greaterThan priority=1 type=cellIs><formula>5</formula></cfRule>
+P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
+P: pivot PivotTable1 <location firstDataCol=1 firstDataRow=2 firstHeaderRow=1 ref=A3:D8/>
+P: pivot PivotTable1 conditional format priority=1: type=data collapsedLevelsAreSubtotals=1 fieldPosition=0 -2(selected=0):0 0:0 2(selected=0):0
+P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
+== a total of a row: selection	C094A3FEA23C
+sheet 1 P
+P: <sheetView><selection activeCell=D5 sqref=D5/></sheetView>
+P: cols A:A width=22.425781 customWidth=1 bestFit=1
+P: cols B:B width=23.710938 customWidth=1 bestFit=1
+P: cols C:C width=4 customWidth=1 bestFit=1
+P: cols D:D width=15.570312 customWidth=1 bestFit=1
+P: cell A3 filled
+P: cell B3 filled
+P: cell A4 filled
+P: cell B4 filled
+P: cell C4 filled
+P: cell D4 filled
+P: cell A5 filled <alignment horizontal=left/>
+P: cell B5 filled
+P: cell C5 filled
+P: cell D5 filled
+P: cell A6 filled <alignment horizontal=left/>
+P: cell B6 filled
+P: cell C6 filled
+P: cell D6 filled
+P: cell A7 filled <alignment horizontal=left/>
+P: cell B7 filled
+P: cell C7 filled
+P: cell D7 filled
+P: cell A8 filled <alignment horizontal=left/>
+P: cell B8 filled
+P: cell C8 filled
+P: cell D8 filled
+P: cf D5 pivot <cfRule look={<fill><patternFill><bgColor rgb=FFFFFF00/></patternFill></fill>} operator=greaterThan priority=1 type=cellIs><formula>5</formula></cfRule>
+P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
+P: pivot PivotTable1 <location firstDataCol=1 firstDataRow=2 firstHeaderRow=1 ref=A3:D8/>
+P: pivot PivotTable1 conditional format priority=1: type=data grandCol=1 collapsedLevelsAreSubtotals=1 fieldPosition=0 -2(selected=0):0 0:0
+P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
+== a grand total: selection	B25FB03F2E56
+sheet 1 P
+P: <sheetView><selection activeCell=B8 sqref=B8/></sheetView>
+P: cols A:A width=22.425781 customWidth=1 bestFit=1
+P: cols B:B width=23.710938 customWidth=1 bestFit=1
+P: cols C:C width=4 customWidth=1 bestFit=1
+P: cols D:D width=15.570312 customWidth=1 bestFit=1
+P: cell A3 filled
+P: cell B3 filled
+P: cell A4 filled
+P: cell B4 filled
+P: cell C4 filled
+P: cell D4 filled
+P: cell A5 filled <alignment horizontal=left/>
+P: cell B5 filled
+P: cell C5 filled
+P: cell D5 filled
+P: cell A6 filled <alignment horizontal=left/>
+P: cell B6 filled
+P: cell C6 filled
+P: cell D6 filled
+P: cell A7 filled <alignment horizontal=left/>
+P: cell B7 filled
+P: cell C7 filled
+P: cell D7 filled
+P: cell A8 filled <alignment horizontal=left/>
+P: cell B8 filled
+P: cell C8 filled
+P: cell D8 filled
+P: cf B8 pivot <cfRule look={<fill><patternFill><bgColor rgb=FFFFFF00/></patternFill></fill>} operator=greaterThan priority=1 type=cellIs><formula>5</formula></cfRule>
+P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
+P: pivot PivotTable1 <location firstDataCol=1 firstDataRow=2 firstHeaderRow=1 ref=A3:D8/>
+P: pivot PivotTable1 conditional format priority=1: type=data grandRow=1 outline=0 collapsedLevelsAreSubtotals=1 fieldPosition=0 -2(selected=0):0 2(selected=0):0
+P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
+== the last cell: selection	A06C9851EBEF
+sheet 1 P
+P: <sheetView><selection activeCell=D8 sqref=D8/></sheetView>
+P: cols A:A width=22.425781 customWidth=1 bestFit=1
+P: cols B:B width=23.710938 customWidth=1 bestFit=1
+P: cols C:C width=4 customWidth=1 bestFit=1
+P: cols D:D width=15.570312 customWidth=1 bestFit=1
+P: cell A3 filled
+P: cell B3 filled
+P: cell A4 filled
+P: cell B4 filled
+P: cell C4 filled
+P: cell D4 filled
+P: cell A5 filled <alignment horizontal=left/>
+P: cell B5 filled
+P: cell C5 filled
+P: cell D5 filled
+P: cell A6 filled <alignment horizontal=left/>
+P: cell B6 filled
+P: cell C6 filled
+P: cell D6 filled
+P: cell A7 filled <alignment horizontal=left/>
+P: cell B7 filled
+P: cell C7 filled
+P: cell D7 filled
+P: cell A8 filled <alignment horizontal=left/>
+P: cell B8 filled
+P: cell C8 filled
+P: cell D8 filled
+P: cf D8 pivot <cfRule look={<fill><patternFill><bgColor rgb=FFFFFF00/></patternFill></fill>} operator=greaterThan priority=1 type=cellIs><formula>5</formula></cfRule>
+P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
+P: pivot PivotTable1 <location firstDataCol=1 firstDataRow=2 firstHeaderRow=1 ref=A3:D8/>
+P: pivot PivotTable1 conditional format priority=1: type=data grandRow=1 grandCol=1 outline=0 collapsedLevelsAreSubtotals=1 fieldPosition=0 -2(selected=0):0
+P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
+== all values: selection	EE8B8C6D8236
+sheet 1 P
+P: <sheetView><selection activeCell=B5 sqref=B5:D8/></sheetView>
+P: cols A:A width=22.425781 customWidth=1 bestFit=1
+P: cols B:B width=23.710938 customWidth=1 bestFit=1
+P: cols C:C width=4 customWidth=1 bestFit=1
+P: cols D:D width=15.570312 customWidth=1 bestFit=1
+P: cell A3 filled
+P: cell B3 filled
+P: cell A4 filled
+P: cell B4 filled
+P: cell C4 filled
+P: cell D4 filled
+P: cell A5 filled <alignment horizontal=left/>
+P: cell B5 filled
+P: cell C5 filled
+P: cell D5 filled
+P: cell A6 filled <alignment horizontal=left/>
+P: cell B6 filled
+P: cell C6 filled
+P: cell D6 filled
+P: cell A7 filled <alignment horizontal=left/>
+P: cell B7 filled
+P: cell C7 filled
+P: cell D7 filled
+P: cell A8 filled <alignment horizontal=left/>
+P: cell B8 filled
+P: cell C8 filled
+P: cell D8 filled
+P: cf B5 pivot <cfRule look={<fill><patternFill><bgColor rgb=FFFFFF00/></patternFill></fill>} operator=greaterThan priority=1 type=cellIs><formula>5</formula></cfRule>
+P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
+P: pivot PivotTable1 <location firstDataCol=1 firstDataRow=2 firstHeaderRow=1 ref=A3:D8/>
+P: pivot PivotTable1 conditional format priority=1: type=data collapsedLevelsAreSubtotals=1 fieldPosition=0 -2(selected=0):0 0:0 2(selected=0):0
+P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
+== some values: selection	6F99B57AE2B6
+sheet 1 P
+P: <sheetView><selection activeCell=B5 sqref=B5:C7/></sheetView>
+P: cols A:A width=22.425781 customWidth=1 bestFit=1
+P: cols B:B width=23.710938 customWidth=1 bestFit=1
+P: cols C:C width=4 customWidth=1 bestFit=1
+P: cols D:D width=15.570312 customWidth=1 bestFit=1
+P: cell A3 filled
+P: cell B3 filled
+P: cell A4 filled
+P: cell B4 filled
+P: cell C4 filled
+P: cell D4 filled
+P: cell A5 filled <alignment horizontal=left/>
+P: cell B5 filled
+P: cell C5 filled
+P: cell D5 filled
+P: cell A6 filled <alignment horizontal=left/>
+P: cell B6 filled
+P: cell C6 filled
+P: cell D6 filled
+P: cell A7 filled <alignment horizontal=left/>
+P: cell B7 filled
+P: cell C7 filled
+P: cell D7 filled
+P: cell A8 filled <alignment horizontal=left/>
+P: cell B8 filled
+P: cell C8 filled
+P: cell D8 filled
+P: cf B5 pivot <cfRule look={<fill><patternFill><bgColor rgb=FFFFFF00/></patternFill></fill>} operator=greaterThan priority=1 type=cellIs><formula>5</formula></cfRule>
+P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
+P: pivot PivotTable1 <location firstDataCol=1 firstDataRow=2 firstHeaderRow=1 ref=A3:D8/>
+P: pivot PivotTable1 conditional format priority=1: type=data collapsedLevelsAreSubtotals=1 fieldPosition=0 -2(selected=0):0 0:0 2(selected=0):0
+P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
+== an item of two fields: selection	6D875DBEDC37
+sheet 1 P
+P: <sheetView><selection activeCell=B5 sqref=B5/></sheetView>
+P: cols A:A width=22.425781 customWidth=1 bestFit=1
+P: cols B:B width=23.710938 customWidth=1 bestFit=1
+P: cols C:C width=4 customWidth=1 bestFit=1
+P: cols D:D width=15.570312 customWidth=1 bestFit=1
+P: cell A3 filled
+P: cell B3 filled
+P: cell A4 filled
+P: cell B4 filled
+P: cell C4 filled
+P: cell D4 filled
+P: cell A5 filled <alignment horizontal=left/>
+P: cell B5 filled
+P: cell C5 filled
+P: cell D5 filled
+P: cell A6 filled <alignment horizontal=left indent=1/>
+P: cell B6 filled
+P: cell C6 filled
+P: cell D6 filled
+P: cell A7 filled <alignment horizontal=left indent=1/>
+P: cell B7 filled
+P: cell C7 filled
+P: cell D7 filled
+P: cell A8 filled <alignment horizontal=left/>
+P: cell B8 filled
+P: cell C8 filled
+P: cell D8 filled
+P: cell A9 filled <alignment horizontal=left indent=1/>
+P: cell B9 filled
+P: cell C9 filled
+P: cell D9 filled
+P: cell A10 filled <alignment horizontal=left indent=1/>
+P: cell B10 filled
+P: cell C10 filled
+P: cell D10 filled
+P: cell A11 filled <alignment horizontal=left/>
+P: cell B11 filled
+P: cell C11 filled
+P: cell D11 filled
+P: cell A12 filled <alignment horizontal=left indent=1/>
+P: cell B12 filled
+P: cell C12 filled
+P: cell D12 filled
+P: cell A13 filled <alignment horizontal=left indent=1/>
+P: cell B13 filled
+P: cell C13 filled
+P: cell D13 filled
+P: cell A14 filled <alignment horizontal=left/>
+P: cell B14 filled
+P: cell C14 filled
+P: cell D14 filled
+P: cf B5 pivot <cfRule look={<fill><patternFill><bgColor rgb=FFFFFF00/></patternFill></fill>} operator=greaterThan priority=1 type=cellIs><formula>5</formula></cfRule>
+P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
+P: pivot PivotTable1 <location firstDataCol=1 firstDataRow=2 firstHeaderRow=1 ref=A3:D14/>
+P: pivot PivotTable1 conditional format priority=1: type=data collapsedLevelsAreSubtotals=1 fieldPosition=0 -2(selected=0):0 0:0 2(selected=0):0
+P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
+== an inner item: selection	19F063AB9864
+sheet 1 P
+P: <sheetView><selection activeCell=B6 sqref=B6/></sheetView>
+P: cols A:A width=22.425781 customWidth=1 bestFit=1
+P: cols B:B width=23.710938 customWidth=1 bestFit=1
+P: cols C:C width=4 customWidth=1 bestFit=1
+P: cols D:D width=15.570312 customWidth=1 bestFit=1
+P: cell A3 filled
+P: cell B3 filled
+P: cell A4 filled
+P: cell B4 filled
+P: cell C4 filled
+P: cell D4 filled
+P: cell A5 filled <alignment horizontal=left/>
+P: cell B5 filled
+P: cell C5 filled
+P: cell D5 filled
+P: cell A6 filled <alignment horizontal=left indent=1/>
+P: cell B6 filled
+P: cell C6 filled
+P: cell D6 filled
+P: cell A7 filled <alignment horizontal=left indent=1/>
+P: cell B7 filled
+P: cell C7 filled
+P: cell D7 filled
+P: cell A8 filled <alignment horizontal=left/>
+P: cell B8 filled
+P: cell C8 filled
+P: cell D8 filled
+P: cell A9 filled <alignment horizontal=left indent=1/>
+P: cell B9 filled
+P: cell C9 filled
+P: cell D9 filled
+P: cell A10 filled <alignment horizontal=left indent=1/>
+P: cell B10 filled
+P: cell C10 filled
+P: cell D10 filled
+P: cell A11 filled <alignment horizontal=left/>
+P: cell B11 filled
+P: cell C11 filled
+P: cell D11 filled
+P: cell A12 filled <alignment horizontal=left indent=1/>
+P: cell B12 filled
+P: cell C12 filled
+P: cell D12 filled
+P: cell A13 filled <alignment horizontal=left indent=1/>
+P: cell B13 filled
+P: cell C13 filled
+P: cell D13 filled
+P: cell A14 filled <alignment horizontal=left/>
+P: cell B14 filled
+P: cell C14 filled
+P: cell D14 filled
+P: cf B6 pivot <cfRule look={<fill><patternFill><bgColor rgb=FFFFFF00/></patternFill></fill>} operator=greaterThan priority=1 type=cellIs><formula>5</formula></cfRule>
+P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
+P: pivot PivotTable1 <location firstDataCol=1 firstDataRow=2 firstHeaderRow=1 ref=A3:D14/>
+P: pivot PivotTable1 conditional format priority=1: type=data collapsedLevelsAreSubtotals=1 fieldPosition=0 -2(selected=0):0 0(selected=0):0 1:0 2(selected=0):0
+P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
+== a subtotal: selection	7F5D9D611288
+sheet 1 P
+P: <sheetView><selection activeCell=C7 sqref=C7/></sheetView>
+P: cols A:A width=22.425781 customWidth=1 bestFit=1
+P: cols B:D width=4.425781 customWidth=1 bestFit=1
+P: cols E:E width=15.570312 customWidth=1 bestFit=1
+P: cell A3 filled
+P: cell C3 filled
+P: cell A4 filled
+P: cell B4 filled
+P: cell C4 filled
+P: cell D4 filled
+P: cell E4 filled
+P: cell A5 filled
+P: cell B5 filled
+P: cell C5 filled
+P: cell D5 filled
+P: cell E5 filled
+P: cell B6 filled
+P: cell C6 filled
+P: cell D6 filled
+P: cell E6 filled
+P: cell A7 filled
+P: cell C7 filled
+P: cell D7 filled
+P: cell E7 filled
+P: cell A8 filled
+P: cell B8 filled
+P: cell C8 filled
+P: cell D8 filled
+P: cell E8 filled
+P: cell B9 filled
+P: cell C9 filled
+P: cell D9 filled
+P: cell E9 filled
+P: cell A10 filled
+P: cell C10 filled
+P: cell D10 filled
+P: cell E10 filled
+P: cell A11 filled
+P: cell B11 filled
+P: cell C11 filled
+P: cell D11 filled
+P: cell E11 filled
+P: cell B12 filled
+P: cell C12 filled
+P: cell D12 filled
+P: cell E12 filled
+P: cell A13 filled
+P: cell C13 filled
+P: cell D13 filled
+P: cell E13 filled
+P: cell A14 filled
+P: cell C14 filled
+P: cell D14 filled
+P: cell E14 filled
+P: cf C7 pivot <cfRule look={<fill><patternFill><bgColor rgb=FFFFFF00/></patternFill></fill>} operator=greaterThan priority=1 type=cellIs><formula>5</formula></cfRule>
+P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 compact=0 compactData=0 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
+P: pivot PivotTable1 <location firstDataCol=2 firstDataRow=2 firstHeaderRow=1 ref=A3:E14/>
+P: pivot PivotTable1 conditional format priority=1: type=data outline=0 collapsedLevelsAreSubtotals=1 fieldPosition=0 -2(selected=0):0 0(selected=0,defaultSubtotal):0 2(selected=0):0
+P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
+== an inner item of a tabular report: selection	6E011E2BE9C3
+sheet 1 P
+P: <sheetView><selection activeCell=C5 sqref=C5/></sheetView>
+P: cols A:A width=22.425781 customWidth=1 bestFit=1
+P: cols B:D width=4.425781 customWidth=1 bestFit=1
+P: cols E:E width=15.570312 customWidth=1 bestFit=1
+P: cell A3 filled
+P: cell C3 filled
+P: cell A4 filled
+P: cell B4 filled
+P: cell C4 filled
+P: cell D4 filled
+P: cell E4 filled
+P: cell A5 filled
+P: cell B5 filled
+P: cell C5 filled
+P: cell D5 filled
+P: cell E5 filled
+P: cell B6 filled
+P: cell C6 filled
+P: cell D6 filled
+P: cell E6 filled
+P: cell A7 filled
+P: cell C7 filled
+P: cell D7 filled
+P: cell E7 filled
+P: cell A8 filled
+P: cell B8 filled
+P: cell C8 filled
+P: cell D8 filled
+P: cell E8 filled
+P: cell B9 filled
+P: cell C9 filled
+P: cell D9 filled
+P: cell E9 filled
+P: cell A10 filled
+P: cell C10 filled
+P: cell D10 filled
+P: cell E10 filled
+P: cell A11 filled
+P: cell B11 filled
+P: cell C11 filled
+P: cell D11 filled
+P: cell E11 filled
+P: cell B12 filled
+P: cell C12 filled
+P: cell D12 filled
+P: cell E12 filled
+P: cell A13 filled
+P: cell C13 filled
+P: cell D13 filled
+P: cell E13 filled
+P: cell A14 filled
+P: cell C14 filled
+P: cell D14 filled
+P: cell E14 filled
+P: cf C5 pivot <cfRule look={<fill><patternFill><bgColor rgb=FFFFFF00/></patternFill></fill>} operator=greaterThan priority=1 type=cellIs><formula>5</formula></cfRule>
+P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 compact=0 compactData=0 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
+P: pivot PivotTable1 <location firstDataCol=2 firstDataRow=2 firstHeaderRow=1 ref=A3:E14/>
+P: pivot PivotTable1 conditional format priority=1: type=data outline=0 collapsedLevelsAreSubtotals=1 fieldPosition=0 -2(selected=0):0 0(selected=0):0 1(selected=0):0 2(selected=0):0
+P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
+== one of two data fields: selection	C9E6FA4C294A
+sheet 1 P
+P: <sheetView><selection activeCell=C4 sqref=C4/></sheetView>
+P: cols A:A width=22.425781 customWidth=1 bestFit=1
+P: cols B:B width=4 customWidth=1 bestFit=1
+P: cols C:C width=5 customWidth=1 bestFit=1
+P: cell A3 filled
+P: cell B3 filled
+P: cell C3 filled
+P: cell A4 filled <alignment horizontal=left/>
+P: cell B4 filled
+P: cell C4 filled
+P: cell A5 filled <alignment horizontal=left/>
+P: cell B5 filled
+P: cell C5 filled
+P: cell A6 filled <alignment horizontal=left/>
+P: cell B6 filled
+P: cell C6 filled
+P: cell A7 filled <alignment horizontal=left/>
+P: cell B7 filled
+P: cell C7 filled
+P: cf C4 pivot <cfRule look={<fill><patternFill><bgColor rgb=FFFFFF00/></patternFill></fill>} operator=greaterThan priority=1 type=cellIs><formula>5</formula></cfRule>
+P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
+P: pivot PivotTable1 <location firstDataCol=1 firstDataRow=1 firstHeaderRow=0 ref=A3:C7/>
+P: pivot PivotTable1 conditional format priority=1: type=data collapsedLevelsAreSubtotals=1 fieldPosition=0 -2(selected=0):1 0:0
+P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
+== data fields on the rows: selection	A0F308BCC0D1
+sheet 1 P
+P: <sheetView><selection activeCell=B5 sqref=B5/></sheetView>
+P: cols A:A width=22.425781 customWidth=1 bestFit=1
+P: cols B:C width=5 customWidth=1 bestFit=1
+P: cell A3 filled
+P: cell A4 filled <alignment horizontal=left/>
+P: cell A5 filled <alignment horizontal=left indent=1/>
+P: cell A6 filled <alignment horizontal=left indent=2/>
+P: cell B6 filled
+P: cell A7 filled <alignment horizontal=left indent=2/>
+P: cell B7 filled
+P: cell A8 filled <alignment horizontal=left indent=1/>
+P: cell A9 filled <alignment horizontal=left indent=2/>
+P: cell B9 filled
+P: cell A10 filled <alignment horizontal=left indent=2/>
+P: cell B10 filled
+P: cell A11 filled <alignment horizontal=left/>
+P: cell B11 filled
+P: cell A12 filled <alignment horizontal=left/>
+P: cell B12 filled
+P: cell A13 filled <alignment horizontal=left/>
+P: cell A14 filled <alignment horizontal=left indent=1/>
+P: cell A15 filled <alignment horizontal=left indent=2/>
+P: cell B15 filled
+P: cell A16 filled <alignment horizontal=left indent=2/>
+P: cell B16 filled
+P: cell A17 filled <alignment horizontal=left indent=1/>
+P: cell A18 filled <alignment horizontal=left indent=2/>
+P: cell B18 filled
+P: cell A19 filled <alignment horizontal=left indent=2/>
+P: cell B19 filled
+P: cell A20 filled <alignment horizontal=left/>
+P: cell B20 filled
+P: cell A21 filled <alignment horizontal=left/>
+P: cell B21 filled
+P: cell A22 filled <alignment horizontal=left/>
+P: cell A23 filled <alignment horizontal=left indent=1/>
+P: cell A24 filled <alignment horizontal=left indent=2/>
+P: cell B24 filled
+P: cell A25 filled <alignment horizontal=left indent=2/>
+P: cell B25 filled
+P: cell A26 filled <alignment horizontal=left indent=1/>
+P: cell A27 filled <alignment horizontal=left indent=2/>
+P: cell B27 filled
+P: cell A28 filled <alignment horizontal=left indent=2/>
+P: cell B28 filled
+P: cell A29 filled <alignment horizontal=left/>
+P: cell B29 filled
+P: cell A30 filled <alignment horizontal=left/>
+P: cell B30 filled
+P: cell A31 filled <alignment horizontal=left/>
+P: cell B31 filled
+P: cell A32 filled <alignment horizontal=left/>
+P: cell B32 filled
+P: cf B5 pivot <cfRule look={<fill><patternFill><bgColor rgb=FFFFFF00/></patternFill></fill>} operator=greaterThan priority=1 type=cellIs><formula>5</formula></cfRule>
+P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte dataOnRows=1 indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
+P: pivot PivotTable1 <location firstDataCol=1 firstDataRow=1 firstHeaderRow=1 ref=A3:B32/>
+P: pivot PivotTable1 conditional format priority=1: type=data collapsedLevelsAreSubtotals=1 fieldPosition=0 0(selected=0):0 1:0
+P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
+== data fields on the rows, inner item: selection	660B44AD12E2
+sheet 1 P
+P: <sheetView><selection activeCell=B7 sqref=B7/></sheetView>
+P: cols A:A width=22.425781 customWidth=1 bestFit=1
+P: cols B:C width=5 customWidth=1 bestFit=1
+P: cell A3 filled
+P: cell A4 filled <alignment horizontal=left/>
+P: cell A5 filled <alignment horizontal=left indent=1/>
+P: cell A6 filled <alignment horizontal=left indent=2/>
+P: cell B6 filled
+P: cell A7 filled <alignment horizontal=left indent=2/>
+P: cell B7 filled
+P: cell A8 filled <alignment horizontal=left indent=1/>
+P: cell A9 filled <alignment horizontal=left indent=2/>
+P: cell B9 filled
+P: cell A10 filled <alignment horizontal=left indent=2/>
+P: cell B10 filled
+P: cell A11 filled <alignment horizontal=left/>
+P: cell B11 filled
+P: cell A12 filled <alignment horizontal=left/>
+P: cell B12 filled
+P: cell A13 filled <alignment horizontal=left/>
+P: cell A14 filled <alignment horizontal=left indent=1/>
+P: cell A15 filled <alignment horizontal=left indent=2/>
+P: cell B15 filled
+P: cell A16 filled <alignment horizontal=left indent=2/>
+P: cell B16 filled
+P: cell A17 filled <alignment horizontal=left indent=1/>
+P: cell A18 filled <alignment horizontal=left indent=2/>
+P: cell B18 filled
+P: cell A19 filled <alignment horizontal=left indent=2/>
+P: cell B19 filled
+P: cell A20 filled <alignment horizontal=left/>
+P: cell B20 filled
+P: cell A21 filled <alignment horizontal=left/>
+P: cell B21 filled
+P: cell A22 filled <alignment horizontal=left/>
+P: cell A23 filled <alignment horizontal=left indent=1/>
+P: cell A24 filled <alignment horizontal=left indent=2/>
+P: cell B24 filled
+P: cell A25 filled <alignment horizontal=left indent=2/>
+P: cell B25 filled
+P: cell A26 filled <alignment horizontal=left indent=1/>
+P: cell A27 filled <alignment horizontal=left indent=2/>
+P: cell B27 filled
+P: cell A28 filled <alignment horizontal=left indent=2/>
+P: cell B28 filled
+P: cell A29 filled <alignment horizontal=left/>
+P: cell B29 filled
+P: cell A30 filled <alignment horizontal=left/>
+P: cell B30 filled
+P: cell A31 filled <alignment horizontal=left/>
+P: cell B31 filled
+P: cell A32 filled <alignment horizontal=left/>
+P: cell B32 filled
+P: cf B7 pivot <cfRule look={<fill><patternFill><bgColor rgb=FFFFFF00/></patternFill></fill>} operator=greaterThan priority=1 type=cellIs><formula>5</formula></cfRule>
+P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte dataOnRows=1 indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
+P: pivot PivotTable1 <location firstDataCol=1 firstDataRow=1 firstHeaderRow=1 ref=A3:B32/>
+P: pivot PivotTable1 conditional format priority=1: type=data collapsedLevelsAreSubtotals=1 fieldPosition=0 -2:1 0(selected=0):0 1(selected=0):0
+P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
+== an item hidden: selection	E897ECCABD29
+sheet 1 P
+P: <sheetView><selection activeCell=B5 sqref=B5/></sheetView>
+P: cols A:A width=22.425781 customWidth=1 bestFit=1
+P: cols B:B width=23.710938 customWidth=1 bestFit=1
+P: cols C:C width=4 customWidth=1 bestFit=1
+P: cols D:D width=15.570312 customWidth=1 bestFit=1
+P: cell A3 filled
+P: cell B3 filled
+P: cell A4 filled
+P: cell B4 filled
+P: cell C4 filled
+P: cell D4 filled
+P: cell A5 filled <alignment horizontal=left/>
+P: cell B5 filled
+P: cell C5 filled
+P: cell D5 filled
+P: cell A6 filled <alignment horizontal=left/>
+P: cell B6 filled
+P: cell C6 filled
+P: cell D6 filled
+P: cell A7 filled <alignment horizontal=left/>
+P: cell B7 filled
+P: cell C7 filled
+P: cell D7 filled
+P: cf B5 pivot <cfRule look={<fill><patternFill><bgColor rgb=FFFFFF00/></patternFill></fill>} operator=greaterThan priority=1 type=cellIs><formula>5</formula></cfRule>
+P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
+P: pivot PivotTable1 <location firstDataCol=1 firstDataRow=2 firstHeaderRow=1 ref=A3:D7/>
+P: pivot PivotTable1 conditional format priority=1: type=data collapsedLevelsAreSubtotals=1 fieldPosition=0 -2(selected=0):0 0:0 2(selected=0):0
+P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
+== its item hidden: selection	BB8D4A756FE8
+sheet 1 P
+P: <sheetView><selection activeCell=B6 sqref=B6/></sheetView>
+P: cols A:A width=22.425781 customWidth=1 bestFit=1
+P: cols B:B width=23.710938 customWidth=1 bestFit=1
+P: cols C:C width=4 customWidth=1 bestFit=1
+P: cols D:D width=15.570312 customWidth=1 bestFit=1
+P: cell A3 filled
+P: cell B3 filled
+P: cell A4 filled
+P: cell B4 filled
+P: cell C4 filled
+P: cell D4 filled
+P: cell A5 filled <alignment horizontal=left/>
+P: cell B5 filled
+P: cell C5 filled
+P: cell D5 filled
+P: cell A6 filled <alignment horizontal=left/>
+P: cell B6 filled
+P: cell C6 filled
+P: cell D6 filled
+P: cell A7 filled <alignment horizontal=left/>
+P: cell B7 filled
+P: cell C7 filled
+P: cell D7 filled
+P: cf  pivot <cfRule look={<fill><patternFill><bgColor rgb=FFFFFF00/></patternFill></fill>} operator=greaterThan priority=1 type=cellIs><formula>5</formula></cfRule>
+P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
+P: pivot PivotTable1 <location firstDataCol=1 firstDataRow=2 firstHeaderRow=1 ref=A3:D7/>
+P: pivot PivotTable1 conditional format priority=1: type=data collapsedLevelsAreSubtotals=1 fieldPosition=0 -2(selected=0):0 0:1 2(selected=0):0
+P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
+== its item hidden and shown: selection	E203A911D12F
+sheet 1 P
+P: <sheetView><selection activeCell=B6 sqref=B6/></sheetView>
+P: cols A:A width=22.425781 customWidth=1 bestFit=1
+P: cols B:B width=23.710938 customWidth=1 bestFit=1
+P: cols C:C width=4 customWidth=1 bestFit=1
+P: cols D:D width=15.570312 customWidth=1 bestFit=1
+P: cell A3 filled
+P: cell B3 filled
+P: cell A4 filled
+P: cell B4 filled
+P: cell C4 filled
+P: cell D4 filled
+P: cell A5 filled <alignment horizontal=left/>
+P: cell B5 filled
+P: cell C5 filled
+P: cell D5 filled
+P: cell A6 filled <alignment horizontal=left/>
+P: cell B6 filled
+P: cell C6 filled
+P: cell D6 filled
+P: cell A7 filled <alignment horizontal=left/>
+P: cell B7 filled
+P: cell C7 filled
+P: cell D7 filled
+P: cell A8 filled <alignment horizontal=left/>
+P: cell B8 filled
+P: cell C8 filled
+P: cell D8 filled
+P: cf B6 pivot <cfRule look={<fill><patternFill><bgColor rgb=FFFFFF00/></patternFill></fill>} operator=greaterThan priority=1 type=cellIs><formula>5</formula></cfRule>
+P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
+P: pivot PivotTable1 <location firstDataCol=1 firstDataRow=2 firstHeaderRow=1 ref=A3:D8/>
+P: pivot PivotTable1 conditional format priority=1: type=data collapsedLevelsAreSubtotals=1 fieldPosition=0 -2(selected=0):0 0:1 2(selected=0):0
+P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
+== a field added: selection	321D3CEFB9DD
+sheet 1 P
+P: <sheetView><selection activeCell=B5 sqref=B5/></sheetView>
+P: cols A:A width=22.425781 customWidth=1 bestFit=1
+P: cols B:B width=23.710938 customWidth=1 bestFit=1
+P: cols C:C width=4 customWidth=1 bestFit=1
+P: cols D:D width=15.570312 customWidth=1 bestFit=1
+P: cell A3 filled
+P: cell B3 filled
+P: cell A4 filled
+P: cell B4 filled
+P: cell C4 filled
+P: cell D4 filled
+P: cell A5 filled <alignment horizontal=left/>
+P: cell B5 filled
+P: cell C5 filled
+P: cell D5 filled
+P: cell A6 filled <alignment horizontal=left indent=1/>
+P: cell B6 filled
+P: cell C6 filled
+P: cell D6 filled
+P: cell A7 filled <alignment horizontal=left indent=1/>
+P: cell B7 filled
+P: cell C7 filled
+P: cell D7 filled
+P: cell A8 filled <alignment horizontal=left/>
+P: cell B8 filled
+P: cell C8 filled
+P: cell D8 filled
+P: cell A9 filled <alignment horizontal=left indent=1/>
+P: cell B9 filled
+P: cell C9 filled
+P: cell D9 filled
+P: cell A10 filled <alignment horizontal=left indent=1/>
+P: cell B10 filled
+P: cell C10 filled
+P: cell D10 filled
+P: cell A11 filled <alignment horizontal=left/>
+P: cell B11 filled
+P: cell C11 filled
+P: cell D11 filled
+P: cell A12 filled <alignment horizontal=left indent=1/>
+P: cell B12 filled
+P: cell C12 filled
+P: cell D12 filled
+P: cell A13 filled <alignment horizontal=left indent=1/>
+P: cell B13 filled
+P: cell C13 filled
+P: cell D13 filled
+P: cell A14 filled <alignment horizontal=left/>
+P: cell B14 filled
+P: cell C14 filled
+P: cell D14 filled
+P: cf B5 pivot <cfRule look={<fill><patternFill><bgColor rgb=FFFFFF00/></patternFill></fill>} operator=greaterThan priority=1 type=cellIs><formula>5</formula></cfRule>
+P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
+P: pivot PivotTable1 <location firstDataCol=1 firstDataRow=2 firstHeaderRow=1 ref=A3:D14/>
+P: pivot PivotTable1 conditional format priority=1: type=data collapsedLevelsAreSubtotals=1 fieldPosition=0 -2(selected=0):0 0:0 2(selected=0):0
+P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
+== a field taken off: selection	01EBA8679738
+sheet 1 P
+P: <sheetView><selection activeCell=B6 sqref=B6/></sheetView>
+P: cols A:A width=22.425781 customWidth=1 bestFit=1
+P: cols B:B width=23.710938 customWidth=1 bestFit=1
+P: cols C:C width=4 customWidth=1 bestFit=1
+P: cols D:D width=15.570312 customWidth=1 bestFit=1
+P: cell A3 filled
+P: cell B3 filled
+P: cell A4 filled
+P: cell B4 filled
+P: cell C4 filled
+P: cell D4 filled
+P: cell A5 filled <alignment horizontal=left/>
+P: cell B5 filled
+P: cell C5 filled
+P: cell D5 filled
+P: cell A6 filled <alignment horizontal=left/>
+P: cell B6 filled
+P: cell C6 filled
+P: cell D6 filled
+P: cell A7 filled <alignment horizontal=left/>
+P: cell B7 filled
+P: cell C7 filled
+P: cell D7 filled
+P: cell A8 filled <alignment horizontal=left/>
+P: cell B8 filled
+P: cell C8 filled
+P: cell D8 filled
+P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
+P: pivot PivotTable1 <location firstDataCol=1 firstDataRow=2 firstHeaderRow=1 ref=A3:D8/>
+P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
+== the other field taken off: selection	9BABC10CA0E0
+sheet 1 P
+P: <sheetView><selection activeCell=B6 sqref=B6/></sheetView>
+P: cols A:A width=22.425781 customWidth=1 bestFit=1
+P: cols B:C width=4 customWidth=1 bestFit=1
+P: cols D:D width=15.570312 customWidth=1 bestFit=1
+P: cell A3 filled
+P: cell B3 filled
+P: cell A4 filled <alignment horizontal=left/>
+P: cell B4 filled
+P: cell A5 filled <alignment horizontal=left indent=1/>
+P: cell B5 filled
+P: cell A6 filled <alignment horizontal=left indent=1/>
+P: cell B6 filled
+P: cell A7 filled <alignment horizontal=left/>
+P: cell B7 filled
+P: cell A8 filled <alignment horizontal=left indent=1/>
+P: cell B8 filled
+P: cell A9 filled <alignment horizontal=left indent=1/>
+P: cell B9 filled
+P: cell A10 filled <alignment horizontal=left/>
+P: cell B10 filled
+P: cell A11 filled <alignment horizontal=left indent=1/>
+P: cell B11 filled
+P: cell A12 filled <alignment horizontal=left indent=1/>
+P: cell B12 filled
+P: cell A13 filled <alignment horizontal=left/>
+P: cell B13 filled
+P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
+P: pivot PivotTable1 <location firstDataCol=1 firstDataRow=1 firstHeaderRow=1 ref=A3:B13/>
+P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
+== a second data field: selection	33E9CA817BD2
+sheet 1 P
+P: <sheetView><selection activeCell=B5 sqref=B5/></sheetView>
+P: cols A:A width=22.425781 customWidth=1 bestFit=1
+P: cols B:B width=23.710938 customWidth=1 bestFit=1
+P: cols C:C width=5 customWidth=1 bestFit=1
+P: cols D:D width=4 customWidth=1 bestFit=1
+P: cols E:E width=5 customWidth=1 bestFit=1
+P: cols F:F width=9.855469 customWidth=1 bestFit=1
+P: cols G:G width=10.285156 customWidth=1 bestFit=1
+P: cell B3 filled
+P: cell B4 filled
+P: cell D4 filled
+P: cell F4 filled
+P: cell G4 filled
+P: cell A5 filled
+P: cell B5 filled
+P: cell C5 filled
+P: cell D5 filled
+P: cell E5 filled
+P: cell A6 filled <alignment horizontal=left/>
+P: cell B6 filled
+P: cell C6 filled
+P: cell D6 filled
+P: cell E6 filled
+P: cell F6 filled
+P: cell G6 filled
+P: cell A7 filled <alignment horizontal=left/>
+P: cell B7 filled
+P: cell C7 filled
+P: cell D7 filled
+P: cell E7 filled
+P: cell F7 filled
+P: cell G7 filled
+P: cell A8 filled <alignment horizontal=left/>
+P: cell B8 filled
+P: cell C8 filled
+P: cell D8 filled
+P: cell E8 filled
+P: cell F8 filled
+P: cell G8 filled
+P: cell A9 filled <alignment horizontal=left/>
+P: cell B9 filled
+P: cell C9 filled
+P: cell D9 filled
+P: cell E9 filled
+P: cell F9 filled
+P: cell G9 filled
+P: cf B6 pivot <cfRule look={<fill><patternFill><bgColor rgb=FFFFFF00/></patternFill></fill>} operator=greaterThan priority=1 type=cellIs><formula>5</formula></cfRule>
+P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
+P: pivot PivotTable1 <location firstDataCol=1 firstDataRow=3 firstHeaderRow=1 ref=A3:G9/>
+P: pivot PivotTable1 conditional format priority=1: type=data collapsedLevelsAreSubtotals=1 fieldPosition=0 -2(selected=0):0 0:0 2(selected=0):0
+P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
+== its data field taken off: selection	85CD6FAD6554
+sheet 1 P
+P: <sheetView><selection activeCell=C4 sqref=C4/></sheetView>
+P: cols A:A width=22.425781 customWidth=1 bestFit=1
+P: cols B:B width=4 customWidth=1 bestFit=1
+P: cols C:C width=5 customWidth=1 bestFit=1
+P: cell A3 filled
+P: cell B3 filled
+P: cell A4 filled <alignment horizontal=left/>
+P: cell B4 filled
+P: cell A5 filled <alignment horizontal=left/>
+P: cell B5 filled
+P: cell A6 filled <alignment horizontal=left/>
+P: cell B6 filled
+P: cell A7 filled <alignment horizontal=left/>
+P: cell B7 filled
+P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
+P: pivot PivotTable1 <location firstDataCol=1 firstDataRow=1 firstHeaderRow=1 ref=A3:B7/>
+P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
+== a scale: selection	0A83F731DC97
+sheet 1 P
+P: <sheetView><selection activeCell=B5 sqref=B5:C7/></sheetView>
+P: cols A:A width=22.425781 customWidth=1 bestFit=1
+P: cols B:B width=23.710938 customWidth=1 bestFit=1
+P: cols C:C width=4 customWidth=1 bestFit=1
+P: cols D:D width=15.570312 customWidth=1 bestFit=1
+P: cell A3 filled
+P: cell B3 filled
+P: cell A4 filled
+P: cell B4 filled
+P: cell C4 filled
+P: cell D4 filled
+P: cell A5 filled <alignment horizontal=left/>
+P: cell B5 filled
+P: cell C5 filled
+P: cell D5 filled
+P: cell A6 filled <alignment horizontal=left/>
+P: cell B6 filled
+P: cell C6 filled
+P: cell D6 filled
+P: cell A7 filled <alignment horizontal=left/>
+P: cell B7 filled
+P: cell C7 filled
+P: cell D7 filled
+P: cell A8 filled <alignment horizontal=left/>
+P: cell B8 filled
+P: cell C8 filled
+P: cell D8 filled
+P: cf B5 pivot <cfRule priority=1 type=colorScale><colorScale><cfvo type=min/><cfvo type=percentile val=50/><cfvo type=max/><color rgb=FFF8696B/><color rgb=FFFFEB84/><color rgb=FF63BE7B/></colorScale></cfRule>
+P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
+P: pivot PivotTable1 <location firstDataCol=1 firstDataRow=2 firstHeaderRow=1 ref=A3:D8/>
+P: pivot PivotTable1 conditional format priority=1: type=data collapsedLevelsAreSubtotals=1 fieldPosition=0 -2(selected=0):0 0:0 2(selected=0):0
+P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
+== a bar: selection	FBEBE5552650
+sheet 1 P
+P: <sheetView><selection activeCell=B5 sqref=B5:C7/></sheetView>
+P: cols A:A width=22.425781 customWidth=1 bestFit=1
+P: cols B:B width=23.710938 customWidth=1 bestFit=1
+P: cols C:C width=4 customWidth=1 bestFit=1
+P: cols D:D width=15.570312 customWidth=1 bestFit=1
+P: cell A3 filled
+P: cell B3 filled
+P: cell A4 filled
+P: cell B4 filled
+P: cell C4 filled
+P: cell D4 filled
+P: cell A5 filled <alignment horizontal=left/>
+P: cell B5 filled
+P: cell C5 filled
+P: cell D5 filled
+P: cell A6 filled <alignment horizontal=left/>
+P: cell B6 filled
+P: cell C6 filled
+P: cell D6 filled
+P: cell A7 filled <alignment horizontal=left/>
+P: cell B7 filled
+P: cell C7 filled
+P: cell D7 filled
+P: cell A8 filled <alignment horizontal=left/>
+P: cell B8 filled
+P: cell C8 filled
+P: cell D8 filled
+P: cf B5 pivot <cfRule priority=1 type=dataBar><dataBar><cfvo type=min/><cfvo type=max/><color rgb=FF638EC6/></dataBar><extLst><ext uri={B025F937-C7B1-47D3-B67F-A62EFF666E3E}><id>{id}</id></ext></extLst></cfRule>
+P: x14 <conditionalFormatting pivot=1><cfRule id={id} type=dataBar><dataBar axisPosition=none maxLength=100 minLength=0 negativeBarColorSameAsPositive=1><cfvo type=min/><cfvo type=max/></dataBar></cfRule><sqref>B5</sqref></conditionalFormatting>
+P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
+P: pivot PivotTable1 <location firstDataCol=1 firstDataRow=2 firstHeaderRow=1 ref=A3:D8/>
+P: pivot PivotTable1 conditional format priority=1: type=data collapsedLevelsAreSubtotals=1 fieldPosition=0 -2(selected=0):0 0:0 2(selected=0):0
+P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
+== icons: selection	A16E9CDD78C7
+sheet 1 P
+P: <sheetView><selection activeCell=B5 sqref=B5:C7/></sheetView>
+P: cols A:A width=22.425781 customWidth=1 bestFit=1
+P: cols B:B width=23.710938 customWidth=1 bestFit=1
+P: cols C:C width=4 customWidth=1 bestFit=1
+P: cols D:D width=15.570312 customWidth=1 bestFit=1
+P: cell A3 filled
+P: cell B3 filled
+P: cell A4 filled
+P: cell B4 filled
+P: cell C4 filled
+P: cell D4 filled
+P: cell A5 filled <alignment horizontal=left/>
+P: cell B5 filled
+P: cell C5 filled
+P: cell D5 filled
+P: cell A6 filled <alignment horizontal=left/>
+P: cell B6 filled
+P: cell C6 filled
+P: cell D6 filled
+P: cell A7 filled <alignment horizontal=left/>
+P: cell B7 filled
+P: cell C7 filled
+P: cell D7 filled
+P: cell A8 filled <alignment horizontal=left/>
+P: cell B8 filled
+P: cell C8 filled
+P: cell D8 filled
+P: cf B5 pivot <cfRule priority=1 type=iconSet><iconSet><cfvo type=percent val=0/><cfvo type=percent val=33/><cfvo type=percent val=67/></iconSet></cfRule>
+P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
+P: pivot PivotTable1 <location firstDataCol=1 firstDataRow=2 firstHeaderRow=1 ref=A3:D8/>
+P: pivot PivotTable1 conditional format priority=1: type=data collapsedLevelsAreSubtotals=1 fieldPosition=0 -2(selected=0):0 0:0 2(selected=0):0
+P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
+== new icons: selection	A8FD1C0AC4EA
+sheet 1 P
+P: <sheetView><selection activeCell=B5 sqref=B5:C7/></sheetView>
+P: cols A:A width=22.425781 customWidth=1 bestFit=1
+P: cols B:B width=23.710938 customWidth=1 bestFit=1
+P: cols C:C width=4 customWidth=1 bestFit=1
+P: cols D:D width=15.570312 customWidth=1 bestFit=1
+P: cell A3 filled
+P: cell B3 filled
+P: cell A4 filled
+P: cell B4 filled
+P: cell C4 filled
+P: cell D4 filled
+P: cell A5 filled <alignment horizontal=left/>
+P: cell B5 filled
+P: cell C5 filled
+P: cell D5 filled
+P: cell A6 filled <alignment horizontal=left/>
+P: cell B6 filled
+P: cell C6 filled
+P: cell D6 filled
+P: cell A7 filled <alignment horizontal=left/>
+P: cell B7 filled
+P: cell C7 filled
+P: cell D7 filled
+P: cell A8 filled <alignment horizontal=left/>
+P: cell B8 filled
+P: cell C8 filled
+P: cell D8 filled
+P: x14 <conditionalFormatting pivot=1><cfRule id={id} priority=1 type=iconSet><iconSet iconSet=3Stars><cfvo type=percent><f>0</f></cfvo><cfvo type=percent><f>33</f></cfvo><cfvo type=percent><f>67</f></cfvo></iconSet></cfRule><sqref>B5</sqref></conditionalFormatting>
+P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
+P: pivot PivotTable1 <location firstDataCol=1 firstDataRow=2 firstHeaderRow=1 ref=A3:D8/>
+P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
+P: pivot PivotTable1 x14 conditional format priority=1: type=data collapsedLevelsAreSubtotals=1 fieldPosition=0 -2(selected=0):0 0:0 2(selected=0):0
+== one value: fields	397049A716C9
+sheet 1 P
+P: <sheetView><selection activeCell=B5 sqref=B5/></sheetView>
+P: cols A:A width=22.425781 customWidth=1 bestFit=1
+P: cols B:B width=23.710938 customWidth=1 bestFit=1
+P: cols C:C width=4 customWidth=1 bestFit=1
+P: cols D:D width=15.570312 customWidth=1 bestFit=1
+P: cell A3 filled
+P: cell B3 filled
+P: cell A4 filled
+P: cell B4 filled
+P: cell C4 filled
+P: cell D4 filled
+P: cell A5 filled <alignment horizontal=left/>
+P: cell B5 filled
+P: cell C5 filled
+P: cell D5 filled
+P: cell A6 filled <alignment horizontal=left/>
+P: cell B6 filled
+P: cell C6 filled
+P: cell D6 filled
+P: cell A7 filled <alignment horizontal=left/>
+P: cell B7 filled
+P: cell C7 filled
+P: cell D7 filled
+P: cell A8 filled <alignment horizontal=left/>
+P: cell B8 filled
+P: cell C8 filled
+P: cell D8 filled
+P: cf B5:C7 pivot <cfRule look={<fill><patternFill><bgColor rgb=FFFFFF00/></patternFill></fill>} operator=greaterThan priority=1 type=cellIs><formula>5</formula></cfRule>
+P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
+P: pivot PivotTable1 <location firstDataCol=1 firstDataRow=2 firstHeaderRow=1 ref=A3:D8/>
+P: pivot PivotTable1 conditional format scope=field priority=1: outline=0 collapsedLevelsAreSubtotals=1 fieldPosition=0 -2(selected=0):0 0(selected=0):* 2(selected=0):*
+P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
+== one value: fields, refreshed	DD3446D7701F
+sheet 1 P
+P: <sheetView><selection activeCell=B5 sqref=B5/></sheetView>
+P: cols A:A width=22.425781 customWidth=1 bestFit=1
+P: cols B:B width=23.710938 customWidth=1 bestFit=1
+P: cols C:C width=4 customWidth=1 bestFit=1
+P: cols D:D width=15.570312 customWidth=1 bestFit=1
+P: cell A3 filled
+P: cell B3 filled
+P: cell A4 filled
+P: cell B4 filled
+P: cell C4 filled
+P: cell D4 filled
+P: cell A5 filled <alignment horizontal=left/>
+P: cell B5 filled
+P: cell C5 filled
+P: cell D5 filled
+P: cell A6 filled <alignment horizontal=left/>
+P: cell B6 filled
+P: cell C6 filled
+P: cell D6 filled
+P: cell A7 filled <alignment horizontal=left/>
+P: cell B7 filled
+P: cell C7 filled
+P: cell D7 filled
+P: cell A8 filled <alignment horizontal=left/>
+P: cell B8 filled
+P: cell C8 filled
+P: cell D8 filled
+P: cf B5:C7 pivot <cfRule look={<fill><patternFill><bgColor rgb=FFFFFF00/></patternFill></fill>} operator=greaterThan priority=1 type=cellIs><formula>5</formula></cfRule>
+P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
+P: pivot PivotTable1 <location firstDataCol=1 firstDataRow=2 firstHeaderRow=1 ref=A3:D8/>
+P: pivot PivotTable1 conditional format scope=field priority=1: outline=0 collapsedLevelsAreSubtotals=1 fieldPosition=0 -2(selected=0):0 0(selected=0):* 2(selected=0):*
+P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
+== a total of a row: fields	182B75C95D58
+sheet 1 P
+P: <sheetView><selection activeCell=D5 sqref=D5/></sheetView>
+P: cols A:A width=22.425781 customWidth=1 bestFit=1
+P: cols B:B width=23.710938 customWidth=1 bestFit=1
+P: cols C:C width=4 customWidth=1 bestFit=1
+P: cols D:D width=15.570312 customWidth=1 bestFit=1
+P: cell A3 filled
+P: cell B3 filled
+P: cell A4 filled
+P: cell B4 filled
+P: cell C4 filled
+P: cell D4 filled
+P: cell A5 filled <alignment horizontal=left/>
+P: cell B5 filled
+P: cell C5 filled
+P: cell D5 filled
+P: cell A6 filled <alignment horizontal=left/>
+P: cell B6 filled
+P: cell C6 filled
+P: cell D6 filled
+P: cell A7 filled <alignment horizontal=left/>
+P: cell B7 filled
+P: cell C7 filled
+P: cell D7 filled
+P: cell A8 filled <alignment horizontal=left/>
+P: cell B8 filled
+P: cell C8 filled
+P: cell D8 filled
+P: cf B5:C7 pivot <cfRule look={<fill><patternFill><bgColor rgb=FFFFFF00/></patternFill></fill>} operator=greaterThan priority=1 type=cellIs><formula>5</formula></cfRule>
+P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
+P: pivot PivotTable1 <location firstDataCol=1 firstDataRow=2 firstHeaderRow=1 ref=A3:D8/>
+P: pivot PivotTable1 conditional format scope=field priority=1: outline=0 collapsedLevelsAreSubtotals=1 fieldPosition=0 -2(selected=0):0 0(selected=0):* 2(selected=0):*
+P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
+== a grand total: fields	6B4670252826
+sheet 1 P
+P: <sheetView><selection activeCell=B8 sqref=B8/></sheetView>
+P: cols A:A width=22.425781 customWidth=1 bestFit=1
+P: cols B:B width=23.710938 customWidth=1 bestFit=1
+P: cols C:C width=4 customWidth=1 bestFit=1
+P: cols D:D width=15.570312 customWidth=1 bestFit=1
+P: cell A3 filled
+P: cell B3 filled
+P: cell A4 filled
+P: cell B4 filled
+P: cell C4 filled
+P: cell D4 filled
+P: cell A5 filled <alignment horizontal=left/>
+P: cell B5 filled
+P: cell C5 filled
+P: cell D5 filled
+P: cell A6 filled <alignment horizontal=left/>
+P: cell B6 filled
+P: cell C6 filled
+P: cell D6 filled
+P: cell A7 filled <alignment horizontal=left/>
+P: cell B7 filled
+P: cell C7 filled
+P: cell D7 filled
+P: cell A8 filled <alignment horizontal=left/>
+P: cell B8 filled
+P: cell C8 filled
+P: cell D8 filled
+P: cf B5:C7 pivot <cfRule look={<fill><patternFill><bgColor rgb=FFFFFF00/></patternFill></fill>} operator=greaterThan priority=1 type=cellIs><formula>5</formula></cfRule>
+P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
+P: pivot PivotTable1 <location firstDataCol=1 firstDataRow=2 firstHeaderRow=1 ref=A3:D8/>
+P: pivot PivotTable1 conditional format scope=field priority=1: outline=0 collapsedLevelsAreSubtotals=1 fieldPosition=0 -2(selected=0):0 0(selected=0):* 2(selected=0):*
+P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
+== the last cell: fields	F88E0BD5FDE0
+sheet 1 P
+P: <sheetView><selection activeCell=D8 sqref=D8/></sheetView>
+P: cols A:A width=22.425781 customWidth=1 bestFit=1
+P: cols B:B width=23.710938 customWidth=1 bestFit=1
+P: cols C:C width=4 customWidth=1 bestFit=1
+P: cols D:D width=15.570312 customWidth=1 bestFit=1
+P: cell A3 filled
+P: cell B3 filled
+P: cell A4 filled
+P: cell B4 filled
+P: cell C4 filled
+P: cell D4 filled
+P: cell A5 filled <alignment horizontal=left/>
+P: cell B5 filled
+P: cell C5 filled
+P: cell D5 filled
+P: cell A6 filled <alignment horizontal=left/>
+P: cell B6 filled
+P: cell C6 filled
+P: cell D6 filled
+P: cell A7 filled <alignment horizontal=left/>
+P: cell B7 filled
+P: cell C7 filled
+P: cell D7 filled
+P: cell A8 filled <alignment horizontal=left/>
+P: cell B8 filled
+P: cell C8 filled
+P: cell D8 filled
+P: cf B5:C7 pivot <cfRule look={<fill><patternFill><bgColor rgb=FFFFFF00/></patternFill></fill>} operator=greaterThan priority=1 type=cellIs><formula>5</formula></cfRule>
+P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
+P: pivot PivotTable1 <location firstDataCol=1 firstDataRow=2 firstHeaderRow=1 ref=A3:D8/>
+P: pivot PivotTable1 conditional format scope=field priority=1: outline=0 collapsedLevelsAreSubtotals=1 fieldPosition=0 -2(selected=0):0 0(selected=0):* 2(selected=0):*
+P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
+== all values: fields	D997C484A917
+sheet 1 P
+P: <sheetView><selection activeCell=B5 sqref=B5:D8/></sheetView>
+P: cols A:A width=22.425781 customWidth=1 bestFit=1
+P: cols B:B width=23.710938 customWidth=1 bestFit=1
+P: cols C:C width=4 customWidth=1 bestFit=1
+P: cols D:D width=15.570312 customWidth=1 bestFit=1
+P: cell A3 filled
+P: cell B3 filled
+P: cell A4 filled
+P: cell B4 filled
+P: cell C4 filled
+P: cell D4 filled
+P: cell A5 filled <alignment horizontal=left/>
+P: cell B5 filled
+P: cell C5 filled
+P: cell D5 filled
+P: cell A6 filled <alignment horizontal=left/>
+P: cell B6 filled
+P: cell C6 filled
+P: cell D6 filled
+P: cell A7 filled <alignment horizontal=left/>
+P: cell B7 filled
+P: cell C7 filled
+P: cell D7 filled
+P: cell A8 filled <alignment horizontal=left/>
+P: cell B8 filled
+P: cell C8 filled
+P: cell D8 filled
+P: cf B5:C7 pivot <cfRule look={<fill><patternFill><bgColor rgb=FFFFFF00/></patternFill></fill>} operator=greaterThan priority=1 type=cellIs><formula>5</formula></cfRule>
+P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
+P: pivot PivotTable1 <location firstDataCol=1 firstDataRow=2 firstHeaderRow=1 ref=A3:D8/>
+P: pivot PivotTable1 conditional format scope=field priority=1: outline=0 collapsedLevelsAreSubtotals=1 fieldPosition=0 -2(selected=0):0 0(selected=0):* 2(selected=0):*
+P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
+== some values: fields	6A4844B14DE2
+sheet 1 P
+P: <sheetView><selection activeCell=B5 sqref=B5:C7/></sheetView>
+P: cols A:A width=22.425781 customWidth=1 bestFit=1
+P: cols B:B width=23.710938 customWidth=1 bestFit=1
+P: cols C:C width=4 customWidth=1 bestFit=1
+P: cols D:D width=15.570312 customWidth=1 bestFit=1
+P: cell A3 filled
+P: cell B3 filled
+P: cell A4 filled
+P: cell B4 filled
+P: cell C4 filled
+P: cell D4 filled
+P: cell A5 filled <alignment horizontal=left/>
+P: cell B5 filled
+P: cell C5 filled
+P: cell D5 filled
+P: cell A6 filled <alignment horizontal=left/>
+P: cell B6 filled
+P: cell C6 filled
+P: cell D6 filled
+P: cell A7 filled <alignment horizontal=left/>
+P: cell B7 filled
+P: cell C7 filled
+P: cell D7 filled
+P: cell A8 filled <alignment horizontal=left/>
+P: cell B8 filled
+P: cell C8 filled
+P: cell D8 filled
+P: cf B5:C7 pivot <cfRule look={<fill><patternFill><bgColor rgb=FFFFFF00/></patternFill></fill>} operator=greaterThan priority=1 type=cellIs><formula>5</formula></cfRule>
+P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
+P: pivot PivotTable1 <location firstDataCol=1 firstDataRow=2 firstHeaderRow=1 ref=A3:D8/>
+P: pivot PivotTable1 conditional format scope=field priority=1: outline=0 collapsedLevelsAreSubtotals=1 fieldPosition=0 -2(selected=0):0 0(selected=0):* 2(selected=0):*
+P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
+== an item of two fields: fields	F498BE6409C5
+sheet 1 P
+P: <sheetView><selection activeCell=B5 sqref=B5/></sheetView>
+P: cols A:A width=22.425781 customWidth=1 bestFit=1
+P: cols B:B width=23.710938 customWidth=1 bestFit=1
+P: cols C:C width=4 customWidth=1 bestFit=1
+P: cols D:D width=15.570312 customWidth=1 bestFit=1
+P: cell A3 filled
+P: cell B3 filled
+P: cell A4 filled
+P: cell B4 filled
+P: cell C4 filled
+P: cell D4 filled
+P: cell A5 filled <alignment horizontal=left/>
+P: cell B5 filled
+P: cell C5 filled
+P: cell D5 filled
+P: cell A6 filled <alignment horizontal=left indent=1/>
+P: cell B6 filled
+P: cell C6 filled
+P: cell D6 filled
+P: cell A7 filled <alignment horizontal=left indent=1/>
+P: cell B7 filled
+P: cell C7 filled
+P: cell D7 filled
+P: cell A8 filled <alignment horizontal=left/>
+P: cell B8 filled
+P: cell C8 filled
+P: cell D8 filled
+P: cell A9 filled <alignment horizontal=left indent=1/>
+P: cell B9 filled
+P: cell C9 filled
+P: cell D9 filled
+P: cell A10 filled <alignment horizontal=left indent=1/>
+P: cell B10 filled
+P: cell C10 filled
+P: cell D10 filled
+P: cell A11 filled <alignment horizontal=left/>
+P: cell B11 filled
+P: cell C11 filled
+P: cell D11 filled
+P: cell A12 filled <alignment horizontal=left indent=1/>
+P: cell B12 filled
+P: cell C12 filled
+P: cell D12 filled
+P: cell A13 filled <alignment horizontal=left indent=1/>
+P: cell B13 filled
+P: cell C13 filled
+P: cell D13 filled
+P: cell A14 filled <alignment horizontal=left/>
+P: cell B14 filled
+P: cell C14 filled
+P: cell D14 filled
+P: cf B11:C11 B5:C5 B8:C8 pivot <cfRule look={<fill><patternFill><bgColor rgb=FFFFFF00/></patternFill></fill>} operator=greaterThan priority=1 type=cellIs><formula>5</formula></cfRule>
+P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
+P: pivot PivotTable1 <location firstDataCol=1 firstDataRow=2 firstHeaderRow=1 ref=A3:D14/>
+P: pivot PivotTable1 conditional format scope=field priority=1: outline=0 collapsedLevelsAreSubtotals=1 fieldPosition=0 -2(selected=0):0 0(selected=0):* 2(selected=0):*
+P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
+== an inner item: fields	9126B6DD0A7B
+sheet 1 P
+P: <sheetView><selection activeCell=B6 sqref=B6/></sheetView>
+P: cols A:A width=22.425781 customWidth=1 bestFit=1
+P: cols B:B width=23.710938 customWidth=1 bestFit=1
+P: cols C:C width=4 customWidth=1 bestFit=1
+P: cols D:D width=15.570312 customWidth=1 bestFit=1
+P: cell A3 filled
+P: cell B3 filled
+P: cell A4 filled
+P: cell B4 filled
+P: cell C4 filled
+P: cell D4 filled
+P: cell A5 filled <alignment horizontal=left/>
+P: cell B5 filled
+P: cell C5 filled
+P: cell D5 filled
+P: cell A6 filled <alignment horizontal=left indent=1/>
+P: cell B6 filled
+P: cell C6 filled
+P: cell D6 filled
+P: cell A7 filled <alignment horizontal=left indent=1/>
+P: cell B7 filled
+P: cell C7 filled
+P: cell D7 filled
+P: cell A8 filled <alignment horizontal=left/>
+P: cell B8 filled
+P: cell C8 filled
+P: cell D8 filled
+P: cell A9 filled <alignment horizontal=left indent=1/>
+P: cell B9 filled
+P: cell C9 filled
+P: cell D9 filled
+P: cell A10 filled <alignment horizontal=left indent=1/>
+P: cell B10 filled
+P: cell C10 filled
+P: cell D10 filled
+P: cell A11 filled <alignment horizontal=left/>
+P: cell B11 filled
+P: cell C11 filled
+P: cell D11 filled
+P: cell A12 filled <alignment horizontal=left indent=1/>
+P: cell B12 filled
+P: cell C12 filled
+P: cell D12 filled
+P: cell A13 filled <alignment horizontal=left indent=1/>
+P: cell B13 filled
+P: cell C13 filled
+P: cell D13 filled
+P: cell A14 filled <alignment horizontal=left/>
+P: cell B14 filled
+P: cell C14 filled
+P: cell D14 filled
+P: cf B12:C13 B6:C7 B9:C10 pivot <cfRule look={<fill><patternFill><bgColor rgb=FFFFFF00/></patternFill></fill>} operator=greaterThan priority=1 type=cellIs><formula>5</formula></cfRule>
+P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
+P: pivot PivotTable1 <location firstDataCol=1 firstDataRow=2 firstHeaderRow=1 ref=A3:D14/>
+P: pivot PivotTable1 conditional format scope=field priority=1: outline=0 collapsedLevelsAreSubtotals=1 fieldPosition=0 -2(selected=0):0 1(selected=0):* 2(selected=0):*
+P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
+== a subtotal: fields	3238405FF879
+sheet 1 P
+P: <sheetView><selection activeCell=C7 sqref=C7/></sheetView>
+P: cols A:A width=22.425781 customWidth=1 bestFit=1
+P: cols B:D width=4.425781 customWidth=1 bestFit=1
+P: cols E:E width=15.570312 customWidth=1 bestFit=1
+P: cell A3 filled
+P: cell C3 filled
+P: cell A4 filled
+P: cell B4 filled
+P: cell C4 filled
+P: cell D4 filled
+P: cell E4 filled
+P: cell A5 filled
+P: cell B5 filled
+P: cell C5 filled
+P: cell D5 filled
+P: cell E5 filled
+P: cell B6 filled
+P: cell C6 filled
+P: cell D6 filled
+P: cell E6 filled
+P: cell A7 filled
+P: cell C7 filled
+P: cell D7 filled
+P: cell E7 filled
+P: cell A8 filled
+P: cell B8 filled
+P: cell C8 filled
+P: cell D8 filled
+P: cell E8 filled
+P: cell B9 filled
+P: cell C9 filled
+P: cell D9 filled
+P: cell E9 filled
+P: cell A10 filled
+P: cell C10 filled
+P: cell D10 filled
+P: cell E10 filled
+P: cell A11 filled
+P: cell B11 filled
+P: cell C11 filled
+P: cell D11 filled
+P: cell E11 filled
+P: cell B12 filled
+P: cell C12 filled
+P: cell D12 filled
+P: cell E12 filled
+P: cell A13 filled
+P: cell C13 filled
+P: cell D13 filled
+P: cell E13 filled
+P: cell A14 filled
+P: cell C14 filled
+P: cell D14 filled
+P: cell E14 filled
+P: cf C10:D10 C13:D13 C7:D7 pivot <cfRule look={<fill><patternFill><bgColor rgb=FFFFFF00/></patternFill></fill>} operator=greaterThan priority=1 type=cellIs><formula>5</formula></cfRule>
+P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 compact=0 compactData=0 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
+P: pivot PivotTable1 <location firstDataCol=2 firstDataRow=2 firstHeaderRow=1 ref=A3:E14/>
+P: pivot PivotTable1 conditional format scope=field priority=1: outline=0 collapsedLevelsAreSubtotals=1 fieldPosition=0 -2(selected=0):0 0(selected=0,defaultSubtotal):* 2(selected=0):*
+P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
+== an inner item of a tabular report: fields	C755643B662C
+sheet 1 P
+P: <sheetView><selection activeCell=C5 sqref=C5/></sheetView>
+P: cols A:A width=22.425781 customWidth=1 bestFit=1
+P: cols B:D width=4.425781 customWidth=1 bestFit=1
+P: cols E:E width=15.570312 customWidth=1 bestFit=1
+P: cell A3 filled
+P: cell C3 filled
+P: cell A4 filled
+P: cell B4 filled
+P: cell C4 filled
+P: cell D4 filled
+P: cell E4 filled
+P: cell A5 filled
+P: cell B5 filled
+P: cell C5 filled
+P: cell D5 filled
+P: cell E5 filled
+P: cell B6 filled
+P: cell C6 filled
+P: cell D6 filled
+P: cell E6 filled
+P: cell A7 filled
+P: cell C7 filled
+P: cell D7 filled
+P: cell E7 filled
+P: cell A8 filled
+P: cell B8 filled
+P: cell C8 filled
+P: cell D8 filled
+P: cell E8 filled
+P: cell B9 filled
+P: cell C9 filled
+P: cell D9 filled
+P: cell E9 filled
+P: cell A10 filled
+P: cell C10 filled
+P: cell D10 filled
+P: cell E10 filled
+P: cell A11 filled
+P: cell B11 filled
+P: cell C11 filled
+P: cell D11 filled
+P: cell E11 filled
+P: cell B12 filled
+P: cell C12 filled
+P: cell D12 filled
+P: cell E12 filled
+P: cell A13 filled
+P: cell C13 filled
+P: cell D13 filled
+P: cell E13 filled
+P: cell A14 filled
+P: cell C14 filled
+P: cell D14 filled
+P: cell E14 filled
+P: cf C11:D12 C5:D6 C8:D9 pivot <cfRule look={<fill><patternFill><bgColor rgb=FFFFFF00/></patternFill></fill>} operator=greaterThan priority=1 type=cellIs><formula>5</formula></cfRule>
+P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 compact=0 compactData=0 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
+P: pivot PivotTable1 <location firstDataCol=2 firstDataRow=2 firstHeaderRow=1 ref=A3:E14/>
+P: pivot PivotTable1 conditional format scope=field priority=1: outline=0 collapsedLevelsAreSubtotals=1 fieldPosition=0 -2(selected=0):0 1(selected=0):* 2(selected=0):*
+P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
+== one of two data fields: fields	1FB3CF6978C5
+sheet 1 P
+P: <sheetView><selection activeCell=C4 sqref=C4/></sheetView>
+P: cols A:A width=22.425781 customWidth=1 bestFit=1
+P: cols B:B width=4 customWidth=1 bestFit=1
+P: cols C:C width=5 customWidth=1 bestFit=1
+P: cell A3 filled
+P: cell B3 filled
+P: cell C3 filled
+P: cell A4 filled <alignment horizontal=left/>
+P: cell B4 filled
+P: cell C4 filled
+P: cell A5 filled <alignment horizontal=left/>
+P: cell B5 filled
+P: cell C5 filled
+P: cell A6 filled <alignment horizontal=left/>
+P: cell B6 filled
+P: cell C6 filled
+P: cell A7 filled <alignment horizontal=left/>
+P: cell B7 filled
+P: cell C7 filled
+P: cf C4:C6 pivot <cfRule look={<fill><patternFill><bgColor rgb=FFFFFF00/></patternFill></fill>} operator=greaterThan priority=1 type=cellIs><formula>5</formula></cfRule>
+P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
+P: pivot PivotTable1 <location firstDataCol=1 firstDataRow=1 firstHeaderRow=0 ref=A3:C7/>
+P: pivot PivotTable1 conditional format scope=field priority=1: outline=0 collapsedLevelsAreSubtotals=1 fieldPosition=0 -2(selected=0):1 0(selected=0):*
+P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
+== data fields on the rows: fields	BBD9AF32F4AA
+sheet 1 P
+P: <sheetView><selection activeCell=B5 sqref=B5/></sheetView>
+P: cols A:A width=22.425781 customWidth=1 bestFit=1
+P: cols B:C width=5 customWidth=1 bestFit=1
+P: cell A3 filled
+P: cell A4 filled <alignment horizontal=left/>
+P: cell A5 filled <alignment horizontal=left indent=1/>
+P: cell A6 filled <alignment horizontal=left indent=2/>
+P: cell B6 filled
+P: cell A7 filled <alignment horizontal=left indent=2/>
+P: cell B7 filled
+P: cell A8 filled <alignment horizontal=left indent=1/>
+P: cell A9 filled <alignment horizontal=left indent=2/>
+P: cell B9 filled
+P: cell A10 filled <alignment horizontal=left indent=2/>
+P: cell B10 filled
+P: cell A11 filled <alignment horizontal=left/>
+P: cell B11 filled
+P: cell A12 filled <alignment horizontal=left/>
+P: cell B12 filled
+P: cell A13 filled <alignment horizontal=left/>
+P: cell A14 filled <alignment horizontal=left indent=1/>
+P: cell A15 filled <alignment horizontal=left indent=2/>
+P: cell B15 filled
+P: cell A16 filled <alignment horizontal=left indent=2/>
+P: cell B16 filled
+P: cell A17 filled <alignment horizontal=left indent=1/>
+P: cell A18 filled <alignment horizontal=left indent=2/>
+P: cell B18 filled
+P: cell A19 filled <alignment horizontal=left indent=2/>
+P: cell B19 filled
+P: cell A20 filled <alignment horizontal=left/>
+P: cell B20 filled
+P: cell A21 filled <alignment horizontal=left/>
+P: cell B21 filled
+P: cell A22 filled <alignment horizontal=left/>
+P: cell A23 filled <alignment horizontal=left indent=1/>
+P: cell A24 filled <alignment horizontal=left indent=2/>
+P: cell B24 filled
+P: cell A25 filled <alignment horizontal=left indent=2/>
+P: cell B25 filled
+P: cell A26 filled <alignment horizontal=left indent=1/>
+P: cell A27 filled <alignment horizontal=left indent=2/>
+P: cell B27 filled
+P: cell A28 filled <alignment horizontal=left indent=2/>
+P: cell B28 filled
+P: cell A29 filled <alignment horizontal=left/>
+P: cell B29 filled
+P: cell A30 filled <alignment horizontal=left/>
+P: cell B30 filled
+P: cell A31 filled <alignment horizontal=left/>
+P: cell B31 filled
+P: cell A32 filled <alignment horizontal=left/>
+P: cell B32 filled
+P: cf B15 B18 B24 B27 B6 B9 pivot <cfRule look={<fill><patternFill><bgColor rgb=FFFFFF00/></patternFill></fill>} operator=greaterThan priority=1 type=cellIs><formula>5</formula></cfRule>
+P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte dataOnRows=1 indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
+P: pivot PivotTable1 <location firstDataCol=1 firstDataRow=1 firstHeaderRow=1 ref=A3:B32/>
+P: pivot PivotTable1 conditional format scope=field priority=1: outline=0 collapsedLevelsAreSubtotals=1 fieldPosition=0 -2(selected=0):0 1(selected=0):*
+P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
+== data fields on the rows, inner item: fields	DA6F887B0E87
+sheet 1 P
+P: <sheetView><selection activeCell=B7 sqref=B7/></sheetView>
+P: cols A:A width=22.425781 customWidth=1 bestFit=1
+P: cols B:C width=5 customWidth=1 bestFit=1
+P: cell A3 filled
+P: cell A4 filled <alignment horizontal=left/>
+P: cell A5 filled <alignment horizontal=left indent=1/>
+P: cell A6 filled <alignment horizontal=left indent=2/>
+P: cell B6 filled
+P: cell A7 filled <alignment horizontal=left indent=2/>
+P: cell B7 filled
+P: cell A8 filled <alignment horizontal=left indent=1/>
+P: cell A9 filled <alignment horizontal=left indent=2/>
+P: cell B9 filled
+P: cell A10 filled <alignment horizontal=left indent=2/>
+P: cell B10 filled
+P: cell A11 filled <alignment horizontal=left/>
+P: cell B11 filled
+P: cell A12 filled <alignment horizontal=left/>
+P: cell B12 filled
+P: cell A13 filled <alignment horizontal=left/>
+P: cell A14 filled <alignment horizontal=left indent=1/>
+P: cell A15 filled <alignment horizontal=left indent=2/>
+P: cell B15 filled
+P: cell A16 filled <alignment horizontal=left indent=2/>
+P: cell B16 filled
+P: cell A17 filled <alignment horizontal=left indent=1/>
+P: cell A18 filled <alignment horizontal=left indent=2/>
+P: cell B18 filled
+P: cell A19 filled <alignment horizontal=left indent=2/>
+P: cell B19 filled
+P: cell A20 filled <alignment horizontal=left/>
+P: cell B20 filled
+P: cell A21 filled <alignment horizontal=left/>
+P: cell B21 filled
+P: cell A22 filled <alignment horizontal=left/>
+P: cell A23 filled <alignment horizontal=left indent=1/>
+P: cell A24 filled <alignment horizontal=left indent=2/>
+P: cell B24 filled
+P: cell A25 filled <alignment horizontal=left indent=2/>
+P: cell B25 filled
+P: cell A26 filled <alignment horizontal=left indent=1/>
+P: cell A27 filled <alignment horizontal=left indent=2/>
+P: cell B27 filled
+P: cell A28 filled <alignment horizontal=left indent=2/>
+P: cell B28 filled
+P: cell A29 filled <alignment horizontal=left/>
+P: cell B29 filled
+P: cell A30 filled <alignment horizontal=left/>
+P: cell B30 filled
+P: cell A31 filled <alignment horizontal=left/>
+P: cell B31 filled
+P: cell A32 filled <alignment horizontal=left/>
+P: cell B32 filled
+P: cf B10 B16 B19 B25 B28 B7 pivot <cfRule look={<fill><patternFill><bgColor rgb=FFFFFF00/></patternFill></fill>} operator=greaterThan priority=1 type=cellIs><formula>5</formula></cfRule>
+P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte dataOnRows=1 indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
+P: pivot PivotTable1 <location firstDataCol=1 firstDataRow=1 firstHeaderRow=1 ref=A3:B32/>
+P: pivot PivotTable1 conditional format scope=field priority=1: outline=0 collapsedLevelsAreSubtotals=1 fieldPosition=0 -2(selected=0):1 1(selected=0):*
+P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
+== an item hidden: fields	B9B7A3903C8A
+sheet 1 P
+P: <sheetView><selection activeCell=B5 sqref=B5/></sheetView>
+P: cols A:A width=22.425781 customWidth=1 bestFit=1
+P: cols B:B width=23.710938 customWidth=1 bestFit=1
+P: cols C:C width=4 customWidth=1 bestFit=1
+P: cols D:D width=15.570312 customWidth=1 bestFit=1
+P: cell A3 filled
+P: cell B3 filled
+P: cell A4 filled
+P: cell B4 filled
+P: cell C4 filled
+P: cell D4 filled
+P: cell A5 filled <alignment horizontal=left/>
+P: cell B5 filled
+P: cell C5 filled
+P: cell D5 filled
+P: cell A6 filled <alignment horizontal=left/>
+P: cell B6 filled
+P: cell C6 filled
+P: cell D6 filled
+P: cell A7 filled <alignment horizontal=left/>
+P: cell B7 filled
+P: cell C7 filled
+P: cell D7 filled
+P: cf B5:C6 pivot <cfRule look={<fill><patternFill><bgColor rgb=FFFFFF00/></patternFill></fill>} operator=greaterThan priority=1 type=cellIs><formula>5</formula></cfRule>
+P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
+P: pivot PivotTable1 <location firstDataCol=1 firstDataRow=2 firstHeaderRow=1 ref=A3:D7/>
+P: pivot PivotTable1 conditional format scope=field priority=1: outline=0 collapsedLevelsAreSubtotals=1 fieldPosition=0 -2(selected=0):0 0(selected=0):* 2(selected=0):*
+P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
+== its item hidden: fields	7BD0ADE563E5
+sheet 1 P
+P: <sheetView><selection activeCell=B6 sqref=B6/></sheetView>
+P: cols A:A width=22.425781 customWidth=1 bestFit=1
+P: cols B:B width=23.710938 customWidth=1 bestFit=1
+P: cols C:C width=4 customWidth=1 bestFit=1
+P: cols D:D width=15.570312 customWidth=1 bestFit=1
+P: cell A3 filled
+P: cell B3 filled
+P: cell A4 filled
+P: cell B4 filled
+P: cell C4 filled
+P: cell D4 filled
+P: cell A5 filled <alignment horizontal=left/>
+P: cell B5 filled
+P: cell C5 filled
+P: cell D5 filled
+P: cell A6 filled <alignment horizontal=left/>
+P: cell B6 filled
+P: cell C6 filled
+P: cell D6 filled
+P: cell A7 filled <alignment horizontal=left/>
+P: cell B7 filled
+P: cell C7 filled
+P: cell D7 filled
+P: cf B5:C6 pivot <cfRule look={<fill><patternFill><bgColor rgb=FFFFFF00/></patternFill></fill>} operator=greaterThan priority=1 type=cellIs><formula>5</formula></cfRule>
+P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
+P: pivot PivotTable1 <location firstDataCol=1 firstDataRow=2 firstHeaderRow=1 ref=A3:D7/>
+P: pivot PivotTable1 conditional format scope=field priority=1: outline=0 collapsedLevelsAreSubtotals=1 fieldPosition=0 -2(selected=0):0 0(selected=0):* 2(selected=0):*
+P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
+== its item hidden and shown: fields	7A78363F3BB1
+sheet 1 P
+P: <sheetView><selection activeCell=B6 sqref=B6/></sheetView>
+P: cols A:A width=22.425781 customWidth=1 bestFit=1
+P: cols B:B width=23.710938 customWidth=1 bestFit=1
+P: cols C:C width=4 customWidth=1 bestFit=1
+P: cols D:D width=15.570312 customWidth=1 bestFit=1
+P: cell A3 filled
+P: cell B3 filled
+P: cell A4 filled
+P: cell B4 filled
+P: cell C4 filled
+P: cell D4 filled
+P: cell A5 filled <alignment horizontal=left/>
+P: cell B5 filled
+P: cell C5 filled
+P: cell D5 filled
+P: cell A6 filled <alignment horizontal=left/>
+P: cell B6 filled
+P: cell C6 filled
+P: cell D6 filled
+P: cell A7 filled <alignment horizontal=left/>
+P: cell B7 filled
+P: cell C7 filled
+P: cell D7 filled
+P: cell A8 filled <alignment horizontal=left/>
+P: cell B8 filled
+P: cell C8 filled
+P: cell D8 filled
+P: cf B5:C7 pivot <cfRule look={<fill><patternFill><bgColor rgb=FFFFFF00/></patternFill></fill>} operator=greaterThan priority=1 type=cellIs><formula>5</formula></cfRule>
+P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
+P: pivot PivotTable1 <location firstDataCol=1 firstDataRow=2 firstHeaderRow=1 ref=A3:D8/>
+P: pivot PivotTable1 conditional format scope=field priority=1: outline=0 collapsedLevelsAreSubtotals=1 fieldPosition=0 -2(selected=0):0 0(selected=0):* 2(selected=0):*
+P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
+== a field added: fields	28350D85D033
+sheet 1 P
+P: <sheetView><selection activeCell=B5 sqref=B5/></sheetView>
+P: cols A:A width=22.425781 customWidth=1 bestFit=1
+P: cols B:B width=23.710938 customWidth=1 bestFit=1
+P: cols C:C width=4 customWidth=1 bestFit=1
+P: cols D:D width=15.570312 customWidth=1 bestFit=1
+P: cell A3 filled
+P: cell B3 filled
+P: cell A4 filled
+P: cell B4 filled
+P: cell C4 filled
+P: cell D4 filled
+P: cell A5 filled <alignment horizontal=left/>
+P: cell B5 filled
+P: cell C5 filled
+P: cell D5 filled
+P: cell A6 filled <alignment horizontal=left indent=1/>
+P: cell B6 filled
+P: cell C6 filled
+P: cell D6 filled
+P: cell A7 filled <alignment horizontal=left indent=1/>
+P: cell B7 filled
+P: cell C7 filled
+P: cell D7 filled
+P: cell A8 filled <alignment horizontal=left/>
+P: cell B8 filled
+P: cell C8 filled
+P: cell D8 filled
+P: cell A9 filled <alignment horizontal=left indent=1/>
+P: cell B9 filled
+P: cell C9 filled
+P: cell D9 filled
+P: cell A10 filled <alignment horizontal=left indent=1/>
+P: cell B10 filled
+P: cell C10 filled
+P: cell D10 filled
+P: cell A11 filled <alignment horizontal=left/>
+P: cell B11 filled
+P: cell C11 filled
+P: cell D11 filled
+P: cell A12 filled <alignment horizontal=left indent=1/>
+P: cell B12 filled
+P: cell C12 filled
+P: cell D12 filled
+P: cell A13 filled <alignment horizontal=left indent=1/>
+P: cell B13 filled
+P: cell C13 filled
+P: cell D13 filled
+P: cell A14 filled <alignment horizontal=left/>
+P: cell B14 filled
+P: cell C14 filled
+P: cell D14 filled
+P: cf B11:C11 B5:C5 B8:C8 pivot <cfRule look={<fill><patternFill><bgColor rgb=FFFFFF00/></patternFill></fill>} operator=greaterThan priority=1 type=cellIs><formula>5</formula></cfRule>
+P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
+P: pivot PivotTable1 <location firstDataCol=1 firstDataRow=2 firstHeaderRow=1 ref=A3:D14/>
+P: pivot PivotTable1 conditional format scope=field priority=1: outline=0 collapsedLevelsAreSubtotals=1 fieldPosition=0 -2(selected=0):0 0(selected=0):* 2(selected=0):*
+P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
+== a field taken off: fields	8FF1C2859F0E
+sheet 1 P
+P: <sheetView><selection activeCell=B6 sqref=B6/></sheetView>
+P: cols A:A width=22.425781 customWidth=1 bestFit=1
+P: cols B:B width=23.710938 customWidth=1 bestFit=1
+P: cols C:C width=4 customWidth=1 bestFit=1
+P: cols D:D width=15.570312 customWidth=1 bestFit=1
+P: cell A3 filled
+P: cell B3 filled
+P: cell A4 filled
+P: cell B4 filled
+P: cell C4 filled
+P: cell D4 filled
+P: cell A5 filled <alignment horizontal=left/>
+P: cell B5 filled
+P: cell C5 filled
+P: cell D5 filled
+P: cell A6 filled <alignment horizontal=left/>
+P: cell B6 filled
+P: cell C6 filled
+P: cell D6 filled
+P: cell A7 filled <alignment horizontal=left/>
+P: cell B7 filled
+P: cell C7 filled
+P: cell D7 filled
+P: cell A8 filled <alignment horizontal=left/>
+P: cell B8 filled
+P: cell C8 filled
+P: cell D8 filled
+P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
+P: pivot PivotTable1 <location firstDataCol=1 firstDataRow=2 firstHeaderRow=1 ref=A3:D8/>
+P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
+== the other field taken off: fields	0236AFA7B650
+sheet 1 P
+P: <sheetView><selection activeCell=B6 sqref=B6/></sheetView>
+P: cols A:A width=22.425781 customWidth=1 bestFit=1
+P: cols B:C width=4 customWidth=1 bestFit=1
+P: cols D:D width=15.570312 customWidth=1 bestFit=1
+P: cell A3 filled
+P: cell B3 filled
+P: cell A4 filled <alignment horizontal=left/>
+P: cell B4 filled
+P: cell A5 filled <alignment horizontal=left indent=1/>
+P: cell B5 filled
+P: cell A6 filled <alignment horizontal=left indent=1/>
+P: cell B6 filled
+P: cell A7 filled <alignment horizontal=left/>
+P: cell B7 filled
+P: cell A8 filled <alignment horizontal=left indent=1/>
+P: cell B8 filled
+P: cell A9 filled <alignment horizontal=left indent=1/>
+P: cell B9 filled
+P: cell A10 filled <alignment horizontal=left/>
+P: cell B10 filled
+P: cell A11 filled <alignment horizontal=left indent=1/>
+P: cell B11 filled
+P: cell A12 filled <alignment horizontal=left indent=1/>
+P: cell B12 filled
+P: cell A13 filled <alignment horizontal=left/>
+P: cell B13 filled
+P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
+P: pivot PivotTable1 <location firstDataCol=1 firstDataRow=1 firstHeaderRow=1 ref=A3:B13/>
+P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
+== a second data field: fields	ED586457960B
+sheet 1 P
+P: <sheetView><selection activeCell=B5 sqref=B5/></sheetView>
+P: cols A:A width=22.425781 customWidth=1 bestFit=1
+P: cols B:B width=23.710938 customWidth=1 bestFit=1
+P: cols C:C width=5 customWidth=1 bestFit=1
+P: cols D:D width=4 customWidth=1 bestFit=1
+P: cols E:E width=5 customWidth=1 bestFit=1
+P: cols F:F width=9.855469 customWidth=1 bestFit=1
+P: cols G:G width=10.285156 customWidth=1 bestFit=1
+P: cell B3 filled
+P: cell B4 filled
+P: cell D4 filled
+P: cell F4 filled
+P: cell G4 filled
+P: cell A5 filled
+P: cell B5 filled
+P: cell C5 filled
+P: cell D5 filled
+P: cell E5 filled
+P: cell A6 filled <alignment horizontal=left/>
+P: cell B6 filled
+P: cell C6 filled
+P: cell D6 filled
+P: cell E6 filled
+P: cell F6 filled
+P: cell G6 filled
+P: cell A7 filled <alignment horizontal=left/>
+P: cell B7 filled
+P: cell C7 filled
+P: cell D7 filled
+P: cell E7 filled
+P: cell F7 filled
+P: cell G7 filled
+P: cell A8 filled <alignment horizontal=left/>
+P: cell B8 filled
+P: cell C8 filled
+P: cell D8 filled
+P: cell E8 filled
+P: cell F8 filled
+P: cell G8 filled
+P: cell A9 filled <alignment horizontal=left/>
+P: cell B9 filled
+P: cell C9 filled
+P: cell D9 filled
+P: cell E9 filled
+P: cell F9 filled
+P: cell G9 filled
+P: cf B6:B8 D6:D8 pivot <cfRule look={<fill><patternFill><bgColor rgb=FFFFFF00/></patternFill></fill>} operator=greaterThan priority=1 type=cellIs><formula>5</formula></cfRule>
+P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
+P: pivot PivotTable1 <location firstDataCol=1 firstDataRow=3 firstHeaderRow=1 ref=A3:G9/>
+P: pivot PivotTable1 conditional format scope=field priority=1: outline=0 collapsedLevelsAreSubtotals=1 fieldPosition=0 -2(selected=0):0 0(selected=0):* 2(selected=0):*
+P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
+== its data field taken off: fields	AE97BCB7618C
+sheet 1 P
+P: <sheetView><selection activeCell=C4 sqref=C4/></sheetView>
+P: cols A:A width=22.425781 customWidth=1 bestFit=1
+P: cols B:B width=4 customWidth=1 bestFit=1
+P: cols C:C width=5 customWidth=1 bestFit=1
+P: cell A3 filled
+P: cell B3 filled
+P: cell A4 filled <alignment horizontal=left/>
+P: cell B4 filled
+P: cell A5 filled <alignment horizontal=left/>
+P: cell B5 filled
+P: cell A6 filled <alignment horizontal=left/>
+P: cell B6 filled
+P: cell A7 filled <alignment horizontal=left/>
+P: cell B7 filled
+P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
+P: pivot PivotTable1 <location firstDataCol=1 firstDataRow=1 firstHeaderRow=1 ref=A3:B7/>
+P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
+== a scale: fields	C46AF22B17EC
+sheet 1 P
+P: <sheetView><selection activeCell=B5 sqref=B5:C7/></sheetView>
+P: cols A:A width=22.425781 customWidth=1 bestFit=1
+P: cols B:B width=23.710938 customWidth=1 bestFit=1
+P: cols C:C width=4 customWidth=1 bestFit=1
+P: cols D:D width=15.570312 customWidth=1 bestFit=1
+P: cell A3 filled
+P: cell B3 filled
+P: cell A4 filled
+P: cell B4 filled
+P: cell C4 filled
+P: cell D4 filled
+P: cell A5 filled <alignment horizontal=left/>
+P: cell B5 filled
+P: cell C5 filled
+P: cell D5 filled
+P: cell A6 filled <alignment horizontal=left/>
+P: cell B6 filled
+P: cell C6 filled
+P: cell D6 filled
+P: cell A7 filled <alignment horizontal=left/>
+P: cell B7 filled
+P: cell C7 filled
+P: cell D7 filled
+P: cell A8 filled <alignment horizontal=left/>
+P: cell B8 filled
+P: cell C8 filled
+P: cell D8 filled
+P: cf B5:C7 pivot <cfRule priority=1 type=colorScale><colorScale><cfvo type=min/><cfvo type=percentile val=50/><cfvo type=max/><color rgb=FFF8696B/><color rgb=FFFFEB84/><color rgb=FF63BE7B/></colorScale></cfRule>
+P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
+P: pivot PivotTable1 <location firstDataCol=1 firstDataRow=2 firstHeaderRow=1 ref=A3:D8/>
+P: pivot PivotTable1 conditional format scope=field priority=1: outline=0 collapsedLevelsAreSubtotals=1 fieldPosition=0 -2(selected=0):0 0(selected=0):* 2(selected=0):*
+P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
+== a bar: fields	78919486E482
+sheet 1 P
+P: <sheetView><selection activeCell=B5 sqref=B5:C7/></sheetView>
+P: cols A:A width=22.425781 customWidth=1 bestFit=1
+P: cols B:B width=23.710938 customWidth=1 bestFit=1
+P: cols C:C width=4 customWidth=1 bestFit=1
+P: cols D:D width=15.570312 customWidth=1 bestFit=1
+P: cell A3 filled
+P: cell B3 filled
+P: cell A4 filled
+P: cell B4 filled
+P: cell C4 filled
+P: cell D4 filled
+P: cell A5 filled <alignment horizontal=left/>
+P: cell B5 filled
+P: cell C5 filled
+P: cell D5 filled
+P: cell A6 filled <alignment horizontal=left/>
+P: cell B6 filled
+P: cell C6 filled
+P: cell D6 filled
+P: cell A7 filled <alignment horizontal=left/>
+P: cell B7 filled
+P: cell C7 filled
+P: cell D7 filled
+P: cell A8 filled <alignment horizontal=left/>
+P: cell B8 filled
+P: cell C8 filled
+P: cell D8 filled
+P: cf B5:C7 pivot <cfRule priority=1 type=dataBar><dataBar><cfvo type=min/><cfvo type=max/><color rgb=FF638EC6/></dataBar><extLst><ext uri={B025F937-C7B1-47D3-B67F-A62EFF666E3E}><id>{id}</id></ext></extLst></cfRule>
+P: x14 <conditionalFormatting pivot=1><cfRule id={id} type=dataBar><dataBar axisPosition=none maxLength=100 minLength=0 negativeBarColorSameAsPositive=1><cfvo type=min/><cfvo type=max/></dataBar></cfRule><sqref>B5:C7</sqref></conditionalFormatting>
+P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
+P: pivot PivotTable1 <location firstDataCol=1 firstDataRow=2 firstHeaderRow=1 ref=A3:D8/>
+P: pivot PivotTable1 conditional format scope=field priority=1: outline=0 collapsedLevelsAreSubtotals=1 fieldPosition=0 -2(selected=0):0 0(selected=0):* 2(selected=0):*
+P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
+== icons: fields	492D53220193
+sheet 1 P
+P: <sheetView><selection activeCell=B5 sqref=B5:C7/></sheetView>
+P: cols A:A width=22.425781 customWidth=1 bestFit=1
+P: cols B:B width=23.710938 customWidth=1 bestFit=1
+P: cols C:C width=4 customWidth=1 bestFit=1
+P: cols D:D width=15.570312 customWidth=1 bestFit=1
+P: cell A3 filled
+P: cell B3 filled
+P: cell A4 filled
+P: cell B4 filled
+P: cell C4 filled
+P: cell D4 filled
+P: cell A5 filled <alignment horizontal=left/>
+P: cell B5 filled
+P: cell C5 filled
+P: cell D5 filled
+P: cell A6 filled <alignment horizontal=left/>
+P: cell B6 filled
+P: cell C6 filled
+P: cell D6 filled
+P: cell A7 filled <alignment horizontal=left/>
+P: cell B7 filled
+P: cell C7 filled
+P: cell D7 filled
+P: cell A8 filled <alignment horizontal=left/>
+P: cell B8 filled
+P: cell C8 filled
+P: cell D8 filled
+P: cf B5:C7 pivot <cfRule priority=1 type=iconSet><iconSet><cfvo type=percent val=0/><cfvo type=percent val=33/><cfvo type=percent val=67/></iconSet></cfRule>
+P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
+P: pivot PivotTable1 <location firstDataCol=1 firstDataRow=2 firstHeaderRow=1 ref=A3:D8/>
+P: pivot PivotTable1 conditional format scope=field priority=1: outline=0 collapsedLevelsAreSubtotals=1 fieldPosition=0 -2(selected=0):0 0(selected=0):* 2(selected=0):*
+P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
+== new icons: fields	B83FE42DE8CE
+sheet 1 P
+P: <sheetView><selection activeCell=B5 sqref=B5:C7/></sheetView>
+P: cols A:A width=22.425781 customWidth=1 bestFit=1
+P: cols B:B width=23.710938 customWidth=1 bestFit=1
+P: cols C:C width=4 customWidth=1 bestFit=1
+P: cols D:D width=15.570312 customWidth=1 bestFit=1
+P: cell A3 filled
+P: cell B3 filled
+P: cell A4 filled
+P: cell B4 filled
+P: cell C4 filled
+P: cell D4 filled
+P: cell A5 filled <alignment horizontal=left/>
+P: cell B5 filled
+P: cell C5 filled
+P: cell D5 filled
+P: cell A6 filled <alignment horizontal=left/>
+P: cell B6 filled
+P: cell C6 filled
+P: cell D6 filled
+P: cell A7 filled <alignment horizontal=left/>
+P: cell B7 filled
+P: cell C7 filled
+P: cell D7 filled
+P: cell A8 filled <alignment horizontal=left/>
+P: cell B8 filled
+P: cell C8 filled
+P: cell D8 filled
+P: x14 <conditionalFormatting pivot=1><cfRule id={id} priority=1 type=iconSet><iconSet iconSet=3Stars><cfvo type=percent><f>0</f></cfvo><cfvo type=percent><f>33</f></cfvo><cfvo type=percent><f>67</f></cfvo></iconSet></cfRule><sqref>B5:C7</sqref></conditionalFormatting>
+P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
+P: pivot PivotTable1 <location firstDataCol=1 firstDataRow=2 firstHeaderRow=1 ref=A3:D8/>
+P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
+P: pivot PivotTable1 x14 conditional format scope=field priority=1: outline=0 collapsedLevelsAreSubtotals=1 fieldPosition=0 -2(selected=0):0 0(selected=0):* 2(selected=0):*
+== one value: data	51BB1EC5BAF6
+sheet 1 P
+P: <sheetView><selection activeCell=B5 sqref=B5/></sheetView>
+P: cols A:A width=22.425781 customWidth=1 bestFit=1
+P: cols B:B width=23.710938 customWidth=1 bestFit=1
+P: cols C:C width=4 customWidth=1 bestFit=1
+P: cols D:D width=15.570312 customWidth=1 bestFit=1
+P: cell A3 filled
+P: cell B3 filled
+P: cell A4 filled
+P: cell B4 filled
+P: cell C4 filled
+P: cell D4 filled
+P: cell A5 filled <alignment horizontal=left/>
+P: cell B5 filled
+P: cell C5 filled
+P: cell D5 filled
+P: cell A6 filled <alignment horizontal=left/>
+P: cell B6 filled
+P: cell C6 filled
+P: cell D6 filled
+P: cell A7 filled <alignment horizontal=left/>
+P: cell B7 filled
+P: cell C7 filled
+P: cell D7 filled
+P: cell A8 filled <alignment horizontal=left/>
+P: cell B8 filled
+P: cell C8 filled
+P: cell D8 filled
+P: cf B5:D8 pivot <cfRule look={<fill><patternFill><bgColor rgb=FFFFFF00/></patternFill></fill>} operator=greaterThan priority=1 type=cellIs><formula>5</formula></cfRule>
+P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
+P: pivot PivotTable1 <location firstDataCol=1 firstDataRow=2 firstHeaderRow=1 ref=A3:D8/>
+P: pivot PivotTable1 conditional format scope=data priority=1: outline=0 fieldPosition=0 -2(selected=0):0
+P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
+== one value: data, refreshed	97D08E695671
+sheet 1 P
+P: <sheetView><selection activeCell=B5 sqref=B5/></sheetView>
+P: cols A:A width=22.425781 customWidth=1 bestFit=1
+P: cols B:B width=23.710938 customWidth=1 bestFit=1
+P: cols C:C width=4 customWidth=1 bestFit=1
+P: cols D:D width=15.570312 customWidth=1 bestFit=1
+P: cell A3 filled
+P: cell B3 filled
+P: cell A4 filled
+P: cell B4 filled
+P: cell C4 filled
+P: cell D4 filled
+P: cell A5 filled <alignment horizontal=left/>
+P: cell B5 filled
+P: cell C5 filled
+P: cell D5 filled
+P: cell A6 filled <alignment horizontal=left/>
+P: cell B6 filled
+P: cell C6 filled
+P: cell D6 filled
+P: cell A7 filled <alignment horizontal=left/>
+P: cell B7 filled
+P: cell C7 filled
+P: cell D7 filled
+P: cell A8 filled <alignment horizontal=left/>
+P: cell B8 filled
+P: cell C8 filled
+P: cell D8 filled
+P: cf B5:D8 pivot <cfRule look={<fill><patternFill><bgColor rgb=FFFFFF00/></patternFill></fill>} operator=greaterThan priority=1 type=cellIs><formula>5</formula></cfRule>
+P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
+P: pivot PivotTable1 <location firstDataCol=1 firstDataRow=2 firstHeaderRow=1 ref=A3:D8/>
+P: pivot PivotTable1 conditional format scope=data priority=1: outline=0 fieldPosition=0 -2(selected=0):0
+P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
+== a total of a row: data	89CA1E9FC2EF
+sheet 1 P
+P: <sheetView><selection activeCell=D5 sqref=D5/></sheetView>
+P: cols A:A width=22.425781 customWidth=1 bestFit=1
+P: cols B:B width=23.710938 customWidth=1 bestFit=1
+P: cols C:C width=4 customWidth=1 bestFit=1
+P: cols D:D width=15.570312 customWidth=1 bestFit=1
+P: cell A3 filled
+P: cell B3 filled
+P: cell A4 filled
+P: cell B4 filled
+P: cell C4 filled
+P: cell D4 filled
+P: cell A5 filled <alignment horizontal=left/>
+P: cell B5 filled
+P: cell C5 filled
+P: cell D5 filled
+P: cell A6 filled <alignment horizontal=left/>
+P: cell B6 filled
+P: cell C6 filled
+P: cell D6 filled
+P: cell A7 filled <alignment horizontal=left/>
+P: cell B7 filled
+P: cell C7 filled
+P: cell D7 filled
+P: cell A8 filled <alignment horizontal=left/>
+P: cell B8 filled
+P: cell C8 filled
+P: cell D8 filled
+P: cf B5:D8 pivot <cfRule look={<fill><patternFill><bgColor rgb=FFFFFF00/></patternFill></fill>} operator=greaterThan priority=1 type=cellIs><formula>5</formula></cfRule>
+P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
+P: pivot PivotTable1 <location firstDataCol=1 firstDataRow=2 firstHeaderRow=1 ref=A3:D8/>
+P: pivot PivotTable1 conditional format scope=data priority=1: outline=0 fieldPosition=0 -2(selected=0):0
+P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
+== a grand total: data	FC5771D1389D
+sheet 1 P
+P: <sheetView><selection activeCell=B8 sqref=B8/></sheetView>
+P: cols A:A width=22.425781 customWidth=1 bestFit=1
+P: cols B:B width=23.710938 customWidth=1 bestFit=1
+P: cols C:C width=4 customWidth=1 bestFit=1
+P: cols D:D width=15.570312 customWidth=1 bestFit=1
+P: cell A3 filled
+P: cell B3 filled
+P: cell A4 filled
+P: cell B4 filled
+P: cell C4 filled
+P: cell D4 filled
+P: cell A5 filled <alignment horizontal=left/>
+P: cell B5 filled
+P: cell C5 filled
+P: cell D5 filled
+P: cell A6 filled <alignment horizontal=left/>
+P: cell B6 filled
+P: cell C6 filled
+P: cell D6 filled
+P: cell A7 filled <alignment horizontal=left/>
+P: cell B7 filled
+P: cell C7 filled
+P: cell D7 filled
+P: cell A8 filled <alignment horizontal=left/>
+P: cell B8 filled
+P: cell C8 filled
+P: cell D8 filled
+P: cf B5:D8 pivot <cfRule look={<fill><patternFill><bgColor rgb=FFFFFF00/></patternFill></fill>} operator=greaterThan priority=1 type=cellIs><formula>5</formula></cfRule>
+P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
+P: pivot PivotTable1 <location firstDataCol=1 firstDataRow=2 firstHeaderRow=1 ref=A3:D8/>
+P: pivot PivotTable1 conditional format scope=data priority=1: outline=0 fieldPosition=0 -2(selected=0):0
+P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
+== the last cell: data	0F2F57B90384
+sheet 1 P
+P: <sheetView><selection activeCell=D8 sqref=D8/></sheetView>
+P: cols A:A width=22.425781 customWidth=1 bestFit=1
+P: cols B:B width=23.710938 customWidth=1 bestFit=1
+P: cols C:C width=4 customWidth=1 bestFit=1
+P: cols D:D width=15.570312 customWidth=1 bestFit=1
+P: cell A3 filled
+P: cell B3 filled
+P: cell A4 filled
+P: cell B4 filled
+P: cell C4 filled
+P: cell D4 filled
+P: cell A5 filled <alignment horizontal=left/>
+P: cell B5 filled
+P: cell C5 filled
+P: cell D5 filled
+P: cell A6 filled <alignment horizontal=left/>
+P: cell B6 filled
+P: cell C6 filled
+P: cell D6 filled
+P: cell A7 filled <alignment horizontal=left/>
+P: cell B7 filled
+P: cell C7 filled
+P: cell D7 filled
+P: cell A8 filled <alignment horizontal=left/>
+P: cell B8 filled
+P: cell C8 filled
+P: cell D8 filled
+P: cf B5:D8 pivot <cfRule look={<fill><patternFill><bgColor rgb=FFFFFF00/></patternFill></fill>} operator=greaterThan priority=1 type=cellIs><formula>5</formula></cfRule>
+P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
+P: pivot PivotTable1 <location firstDataCol=1 firstDataRow=2 firstHeaderRow=1 ref=A3:D8/>
+P: pivot PivotTable1 conditional format scope=data priority=1: outline=0 fieldPosition=0 -2(selected=0):0
+P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
+== all values: data	6AD923FFE2E7
+sheet 1 P
+P: <sheetView><selection activeCell=B5 sqref=B5:D8/></sheetView>
+P: cols A:A width=22.425781 customWidth=1 bestFit=1
+P: cols B:B width=23.710938 customWidth=1 bestFit=1
+P: cols C:C width=4 customWidth=1 bestFit=1
+P: cols D:D width=15.570312 customWidth=1 bestFit=1
+P: cell A3 filled
+P: cell B3 filled
+P: cell A4 filled
+P: cell B4 filled
+P: cell C4 filled
+P: cell D4 filled
+P: cell A5 filled <alignment horizontal=left/>
+P: cell B5 filled
+P: cell C5 filled
+P: cell D5 filled
+P: cell A6 filled <alignment horizontal=left/>
+P: cell B6 filled
+P: cell C6 filled
+P: cell D6 filled
+P: cell A7 filled <alignment horizontal=left/>
+P: cell B7 filled
+P: cell C7 filled
+P: cell D7 filled
+P: cell A8 filled <alignment horizontal=left/>
+P: cell B8 filled
+P: cell C8 filled
+P: cell D8 filled
+P: cf B5:D8 pivot <cfRule look={<fill><patternFill><bgColor rgb=FFFFFF00/></patternFill></fill>} operator=greaterThan priority=1 type=cellIs><formula>5</formula></cfRule>
+P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
+P: pivot PivotTable1 <location firstDataCol=1 firstDataRow=2 firstHeaderRow=1 ref=A3:D8/>
+P: pivot PivotTable1 conditional format scope=data priority=1: outline=0 fieldPosition=0 -2(selected=0):0
+P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
+== some values: data	FAA5BDBA9CFB
+sheet 1 P
+P: <sheetView><selection activeCell=B5 sqref=B5:C7/></sheetView>
+P: cols A:A width=22.425781 customWidth=1 bestFit=1
+P: cols B:B width=23.710938 customWidth=1 bestFit=1
+P: cols C:C width=4 customWidth=1 bestFit=1
+P: cols D:D width=15.570312 customWidth=1 bestFit=1
+P: cell A3 filled
+P: cell B3 filled
+P: cell A4 filled
+P: cell B4 filled
+P: cell C4 filled
+P: cell D4 filled
+P: cell A5 filled <alignment horizontal=left/>
+P: cell B5 filled
+P: cell C5 filled
+P: cell D5 filled
+P: cell A6 filled <alignment horizontal=left/>
+P: cell B6 filled
+P: cell C6 filled
+P: cell D6 filled
+P: cell A7 filled <alignment horizontal=left/>
+P: cell B7 filled
+P: cell C7 filled
+P: cell D7 filled
+P: cell A8 filled <alignment horizontal=left/>
+P: cell B8 filled
+P: cell C8 filled
+P: cell D8 filled
+P: cf B5:D8 pivot <cfRule look={<fill><patternFill><bgColor rgb=FFFFFF00/></patternFill></fill>} operator=greaterThan priority=1 type=cellIs><formula>5</formula></cfRule>
+P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
+P: pivot PivotTable1 <location firstDataCol=1 firstDataRow=2 firstHeaderRow=1 ref=A3:D8/>
+P: pivot PivotTable1 conditional format scope=data priority=1: outline=0 fieldPosition=0 -2(selected=0):0
+P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
+== an item of two fields: data	329F0B4983DA
+sheet 1 P
+P: <sheetView><selection activeCell=B5 sqref=B5/></sheetView>
+P: cols A:A width=22.425781 customWidth=1 bestFit=1
+P: cols B:B width=23.710938 customWidth=1 bestFit=1
+P: cols C:C width=4 customWidth=1 bestFit=1
+P: cols D:D width=15.570312 customWidth=1 bestFit=1
+P: cell A3 filled
+P: cell B3 filled
+P: cell A4 filled
+P: cell B4 filled
+P: cell C4 filled
+P: cell D4 filled
+P: cell A5 filled <alignment horizontal=left/>
+P: cell B5 filled
+P: cell C5 filled
+P: cell D5 filled
+P: cell A6 filled <alignment horizontal=left indent=1/>
+P: cell B6 filled
+P: cell C6 filled
+P: cell D6 filled
+P: cell A7 filled <alignment horizontal=left indent=1/>
+P: cell B7 filled
+P: cell C7 filled
+P: cell D7 filled
+P: cell A8 filled <alignment horizontal=left/>
+P: cell B8 filled
+P: cell C8 filled
+P: cell D8 filled
+P: cell A9 filled <alignment horizontal=left indent=1/>
+P: cell B9 filled
+P: cell C9 filled
+P: cell D9 filled
+P: cell A10 filled <alignment horizontal=left indent=1/>
+P: cell B10 filled
+P: cell C10 filled
+P: cell D10 filled
+P: cell A11 filled <alignment horizontal=left/>
+P: cell B11 filled
+P: cell C11 filled
+P: cell D11 filled
+P: cell A12 filled <alignment horizontal=left indent=1/>
+P: cell B12 filled
+P: cell C12 filled
+P: cell D12 filled
+P: cell A13 filled <alignment horizontal=left indent=1/>
+P: cell B13 filled
+P: cell C13 filled
+P: cell D13 filled
+P: cell A14 filled <alignment horizontal=left/>
+P: cell B14 filled
+P: cell C14 filled
+P: cell D14 filled
+P: cf B5:D14 pivot <cfRule look={<fill><patternFill><bgColor rgb=FFFFFF00/></patternFill></fill>} operator=greaterThan priority=1 type=cellIs><formula>5</formula></cfRule>
+P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
+P: pivot PivotTable1 <location firstDataCol=1 firstDataRow=2 firstHeaderRow=1 ref=A3:D14/>
+P: pivot PivotTable1 conditional format scope=data priority=1: outline=0 fieldPosition=0 -2(selected=0):0
+P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
+== an inner item: data	50CD4E51D216
+sheet 1 P
+P: <sheetView><selection activeCell=B6 sqref=B6/></sheetView>
+P: cols A:A width=22.425781 customWidth=1 bestFit=1
+P: cols B:B width=23.710938 customWidth=1 bestFit=1
+P: cols C:C width=4 customWidth=1 bestFit=1
+P: cols D:D width=15.570312 customWidth=1 bestFit=1
+P: cell A3 filled
+P: cell B3 filled
+P: cell A4 filled
+P: cell B4 filled
+P: cell C4 filled
+P: cell D4 filled
+P: cell A5 filled <alignment horizontal=left/>
+P: cell B5 filled
+P: cell C5 filled
+P: cell D5 filled
+P: cell A6 filled <alignment horizontal=left indent=1/>
+P: cell B6 filled
+P: cell C6 filled
+P: cell D6 filled
+P: cell A7 filled <alignment horizontal=left indent=1/>
+P: cell B7 filled
+P: cell C7 filled
+P: cell D7 filled
+P: cell A8 filled <alignment horizontal=left/>
+P: cell B8 filled
+P: cell C8 filled
+P: cell D8 filled
+P: cell A9 filled <alignment horizontal=left indent=1/>
+P: cell B9 filled
+P: cell C9 filled
+P: cell D9 filled
+P: cell A10 filled <alignment horizontal=left indent=1/>
+P: cell B10 filled
+P: cell C10 filled
+P: cell D10 filled
+P: cell A11 filled <alignment horizontal=left/>
+P: cell B11 filled
+P: cell C11 filled
+P: cell D11 filled
+P: cell A12 filled <alignment horizontal=left indent=1/>
+P: cell B12 filled
+P: cell C12 filled
+P: cell D12 filled
+P: cell A13 filled <alignment horizontal=left indent=1/>
+P: cell B13 filled
+P: cell C13 filled
+P: cell D13 filled
+P: cell A14 filled <alignment horizontal=left/>
+P: cell B14 filled
+P: cell C14 filled
+P: cell D14 filled
+P: cf B5:D14 pivot <cfRule look={<fill><patternFill><bgColor rgb=FFFFFF00/></patternFill></fill>} operator=greaterThan priority=1 type=cellIs><formula>5</formula></cfRule>
+P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
+P: pivot PivotTable1 <location firstDataCol=1 firstDataRow=2 firstHeaderRow=1 ref=A3:D14/>
+P: pivot PivotTable1 conditional format scope=data priority=1: outline=0 fieldPosition=0 -2(selected=0):0
+P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
+== a subtotal: data	B73B98F4DE16
+sheet 1 P
+P: <sheetView><selection activeCell=C7 sqref=C7/></sheetView>
+P: cols A:A width=22.425781 customWidth=1 bestFit=1
+P: cols B:D width=4.425781 customWidth=1 bestFit=1
+P: cols E:E width=15.570312 customWidth=1 bestFit=1
+P: cell A3 filled
+P: cell C3 filled
+P: cell A4 filled
+P: cell B4 filled
+P: cell C4 filled
+P: cell D4 filled
+P: cell E4 filled
+P: cell A5 filled
+P: cell B5 filled
+P: cell C5 filled
+P: cell D5 filled
+P: cell E5 filled
+P: cell B6 filled
+P: cell C6 filled
+P: cell D6 filled
+P: cell E6 filled
+P: cell A7 filled
+P: cell C7 filled
+P: cell D7 filled
+P: cell E7 filled
+P: cell A8 filled
+P: cell B8 filled
+P: cell C8 filled
+P: cell D8 filled
+P: cell E8 filled
+P: cell B9 filled
+P: cell C9 filled
+P: cell D9 filled
+P: cell E9 filled
+P: cell A10 filled
+P: cell C10 filled
+P: cell D10 filled
+P: cell E10 filled
+P: cell A11 filled
+P: cell B11 filled
+P: cell C11 filled
+P: cell D11 filled
+P: cell E11 filled
+P: cell B12 filled
+P: cell C12 filled
+P: cell D12 filled
+P: cell E12 filled
+P: cell A13 filled
+P: cell C13 filled
+P: cell D13 filled
+P: cell E13 filled
+P: cell A14 filled
+P: cell C14 filled
+P: cell D14 filled
+P: cell E14 filled
+P: cf C5:E14 pivot <cfRule look={<fill><patternFill><bgColor rgb=FFFFFF00/></patternFill></fill>} operator=greaterThan priority=1 type=cellIs><formula>5</formula></cfRule>
+P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 compact=0 compactData=0 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
+P: pivot PivotTable1 <location firstDataCol=2 firstDataRow=2 firstHeaderRow=1 ref=A3:E14/>
+P: pivot PivotTable1 conditional format scope=data priority=1: outline=0 fieldPosition=0 -2(selected=0):0
+P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
+== an inner item of a tabular report: data	77846F8BD0EB
+sheet 1 P
+P: <sheetView><selection activeCell=C5 sqref=C5/></sheetView>
+P: cols A:A width=22.425781 customWidth=1 bestFit=1
+P: cols B:D width=4.425781 customWidth=1 bestFit=1
+P: cols E:E width=15.570312 customWidth=1 bestFit=1
+P: cell A3 filled
+P: cell C3 filled
+P: cell A4 filled
+P: cell B4 filled
+P: cell C4 filled
+P: cell D4 filled
+P: cell E4 filled
+P: cell A5 filled
+P: cell B5 filled
+P: cell C5 filled
+P: cell D5 filled
+P: cell E5 filled
+P: cell B6 filled
+P: cell C6 filled
+P: cell D6 filled
+P: cell E6 filled
+P: cell A7 filled
+P: cell C7 filled
+P: cell D7 filled
+P: cell E7 filled
+P: cell A8 filled
+P: cell B8 filled
+P: cell C8 filled
+P: cell D8 filled
+P: cell E8 filled
+P: cell B9 filled
+P: cell C9 filled
+P: cell D9 filled
+P: cell E9 filled
+P: cell A10 filled
+P: cell C10 filled
+P: cell D10 filled
+P: cell E10 filled
+P: cell A11 filled
+P: cell B11 filled
+P: cell C11 filled
+P: cell D11 filled
+P: cell E11 filled
+P: cell B12 filled
+P: cell C12 filled
+P: cell D12 filled
+P: cell E12 filled
+P: cell A13 filled
+P: cell C13 filled
+P: cell D13 filled
+P: cell E13 filled
+P: cell A14 filled
+P: cell C14 filled
+P: cell D14 filled
+P: cell E14 filled
+P: cf C5:E14 pivot <cfRule look={<fill><patternFill><bgColor rgb=FFFFFF00/></patternFill></fill>} operator=greaterThan priority=1 type=cellIs><formula>5</formula></cfRule>
+P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 compact=0 compactData=0 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
+P: pivot PivotTable1 <location firstDataCol=2 firstDataRow=2 firstHeaderRow=1 ref=A3:E14/>
+P: pivot PivotTable1 conditional format scope=data priority=1: outline=0 fieldPosition=0 -2(selected=0):0
+P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
+== one of two data fields: data	A6CEE9AD6483
+sheet 1 P
+P: <sheetView><selection activeCell=C4 sqref=C4/></sheetView>
+P: cols A:A width=22.425781 customWidth=1 bestFit=1
+P: cols B:B width=4 customWidth=1 bestFit=1
+P: cols C:C width=5 customWidth=1 bestFit=1
+P: cell A3 filled
+P: cell B3 filled
+P: cell C3 filled
+P: cell A4 filled <alignment horizontal=left/>
+P: cell B4 filled
+P: cell C4 filled
+P: cell A5 filled <alignment horizontal=left/>
+P: cell B5 filled
+P: cell C5 filled
+P: cell A6 filled <alignment horizontal=left/>
+P: cell B6 filled
+P: cell C6 filled
+P: cell A7 filled <alignment horizontal=left/>
+P: cell B7 filled
+P: cell C7 filled
+P: cf C4:C7 pivot <cfRule look={<fill><patternFill><bgColor rgb=FFFFFF00/></patternFill></fill>} operator=greaterThan priority=1 type=cellIs><formula>5</formula></cfRule>
+P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
+P: pivot PivotTable1 <location firstDataCol=1 firstDataRow=1 firstHeaderRow=0 ref=A3:C7/>
+P: pivot PivotTable1 conditional format scope=data priority=1: outline=0 fieldPosition=0 -2(selected=0):1
+P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
+== data fields on the rows: data	7D629894366B
+sheet 1 P
+P: <sheetView><selection activeCell=B5 sqref=B5/></sheetView>
+P: cols A:A width=22.425781 customWidth=1 bestFit=1
+P: cols B:C width=5 customWidth=1 bestFit=1
+P: cell A3 filled
+P: cell A4 filled <alignment horizontal=left/>
+P: cell A5 filled <alignment horizontal=left indent=1/>
+P: cell A6 filled <alignment horizontal=left indent=2/>
+P: cell B6 filled
+P: cell A7 filled <alignment horizontal=left indent=2/>
+P: cell B7 filled
+P: cell A8 filled <alignment horizontal=left indent=1/>
+P: cell A9 filled <alignment horizontal=left indent=2/>
+P: cell B9 filled
+P: cell A10 filled <alignment horizontal=left indent=2/>
+P: cell B10 filled
+P: cell A11 filled <alignment horizontal=left/>
+P: cell B11 filled
+P: cell A12 filled <alignment horizontal=left/>
+P: cell B12 filled
+P: cell A13 filled <alignment horizontal=left/>
+P: cell A14 filled <alignment horizontal=left indent=1/>
+P: cell A15 filled <alignment horizontal=left indent=2/>
+P: cell B15 filled
+P: cell A16 filled <alignment horizontal=left indent=2/>
+P: cell B16 filled
+P: cell A17 filled <alignment horizontal=left indent=1/>
+P: cell A18 filled <alignment horizontal=left indent=2/>
+P: cell B18 filled
+P: cell A19 filled <alignment horizontal=left indent=2/>
+P: cell B19 filled
+P: cell A20 filled <alignment horizontal=left/>
+P: cell B20 filled
+P: cell A21 filled <alignment horizontal=left/>
+P: cell B21 filled
+P: cell A22 filled <alignment horizontal=left/>
+P: cell A23 filled <alignment horizontal=left indent=1/>
+P: cell A24 filled <alignment horizontal=left indent=2/>
+P: cell B24 filled
+P: cell A25 filled <alignment horizontal=left indent=2/>
+P: cell B25 filled
+P: cell A26 filled <alignment horizontal=left indent=1/>
+P: cell A27 filled <alignment horizontal=left indent=2/>
+P: cell B27 filled
+P: cell A28 filled <alignment horizontal=left indent=2/>
+P: cell B28 filled
+P: cell A29 filled <alignment horizontal=left/>
+P: cell B29 filled
+P: cell A30 filled <alignment horizontal=left/>
+P: cell B30 filled
+P: cell A31 filled <alignment horizontal=left/>
+P: cell B31 filled
+P: cell A32 filled <alignment horizontal=left/>
+P: cell B32 filled
+P: cf B11 B15 B18 B20 B24 B27 B29 B31 B6 B9 pivot <cfRule look={<fill><patternFill><bgColor rgb=FFFFFF00/></patternFill></fill>} operator=greaterThan priority=1 type=cellIs><formula>5</formula></cfRule>
+P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte dataOnRows=1 indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
+P: pivot PivotTable1 <location firstDataCol=1 firstDataRow=1 firstHeaderRow=1 ref=A3:B32/>
+P: pivot PivotTable1 conditional format scope=data priority=1: outline=0 fieldPosition=0 -2(selected=0):0
+P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
+== data fields on the rows, inner item: data	8454A57F5495
+sheet 1 P
+P: <sheetView><selection activeCell=B7 sqref=B7/></sheetView>
+P: cols A:A width=22.425781 customWidth=1 bestFit=1
+P: cols B:C width=5 customWidth=1 bestFit=1
+P: cell A3 filled
+P: cell A4 filled <alignment horizontal=left/>
+P: cell A5 filled <alignment horizontal=left indent=1/>
+P: cell A6 filled <alignment horizontal=left indent=2/>
+P: cell B6 filled
+P: cell A7 filled <alignment horizontal=left indent=2/>
+P: cell B7 filled
+P: cell A8 filled <alignment horizontal=left indent=1/>
+P: cell A9 filled <alignment horizontal=left indent=2/>
+P: cell B9 filled
+P: cell A10 filled <alignment horizontal=left indent=2/>
+P: cell B10 filled
+P: cell A11 filled <alignment horizontal=left/>
+P: cell B11 filled
+P: cell A12 filled <alignment horizontal=left/>
+P: cell B12 filled
+P: cell A13 filled <alignment horizontal=left/>
+P: cell A14 filled <alignment horizontal=left indent=1/>
+P: cell A15 filled <alignment horizontal=left indent=2/>
+P: cell B15 filled
+P: cell A16 filled <alignment horizontal=left indent=2/>
+P: cell B16 filled
+P: cell A17 filled <alignment horizontal=left indent=1/>
+P: cell A18 filled <alignment horizontal=left indent=2/>
+P: cell B18 filled
+P: cell A19 filled <alignment horizontal=left indent=2/>
+P: cell B19 filled
+P: cell A20 filled <alignment horizontal=left/>
+P: cell B20 filled
+P: cell A21 filled <alignment horizontal=left/>
+P: cell B21 filled
+P: cell A22 filled <alignment horizontal=left/>
+P: cell A23 filled <alignment horizontal=left indent=1/>
+P: cell A24 filled <alignment horizontal=left indent=2/>
+P: cell B24 filled
+P: cell A25 filled <alignment horizontal=left indent=2/>
+P: cell B25 filled
+P: cell A26 filled <alignment horizontal=left indent=1/>
+P: cell A27 filled <alignment horizontal=left indent=2/>
+P: cell B27 filled
+P: cell A28 filled <alignment horizontal=left indent=2/>
+P: cell B28 filled
+P: cell A29 filled <alignment horizontal=left/>
+P: cell B29 filled
+P: cell A30 filled <alignment horizontal=left/>
+P: cell B30 filled
+P: cell A31 filled <alignment horizontal=left/>
+P: cell B31 filled
+P: cell A32 filled <alignment horizontal=left/>
+P: cell B32 filled
+P: cf B10 B12 B16 B19 B21 B25 B28 B30 B32 B7 pivot <cfRule look={<fill><patternFill><bgColor rgb=FFFFFF00/></patternFill></fill>} operator=greaterThan priority=1 type=cellIs><formula>5</formula></cfRule>
+P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte dataOnRows=1 indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
+P: pivot PivotTable1 <location firstDataCol=1 firstDataRow=1 firstHeaderRow=1 ref=A3:B32/>
+P: pivot PivotTable1 conditional format scope=data priority=1: outline=0 fieldPosition=0 -2(selected=0):1
+P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
+== an item hidden: data	E50B7C8605B3
+sheet 1 P
+P: <sheetView><selection activeCell=B5 sqref=B5/></sheetView>
+P: cols A:A width=22.425781 customWidth=1 bestFit=1
+P: cols B:B width=23.710938 customWidth=1 bestFit=1
+P: cols C:C width=4 customWidth=1 bestFit=1
+P: cols D:D width=15.570312 customWidth=1 bestFit=1
+P: cell A3 filled
+P: cell B3 filled
+P: cell A4 filled
+P: cell B4 filled
+P: cell C4 filled
+P: cell D4 filled
+P: cell A5 filled <alignment horizontal=left/>
+P: cell B5 filled
+P: cell C5 filled
+P: cell D5 filled
+P: cell A6 filled <alignment horizontal=left/>
+P: cell B6 filled
+P: cell C6 filled
+P: cell D6 filled
+P: cell A7 filled <alignment horizontal=left/>
+P: cell B7 filled
+P: cell C7 filled
+P: cell D7 filled
+P: cf B5:D7 pivot <cfRule look={<fill><patternFill><bgColor rgb=FFFFFF00/></patternFill></fill>} operator=greaterThan priority=1 type=cellIs><formula>5</formula></cfRule>
+P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
+P: pivot PivotTable1 <location firstDataCol=1 firstDataRow=2 firstHeaderRow=1 ref=A3:D7/>
+P: pivot PivotTable1 conditional format scope=data priority=1: outline=0 fieldPosition=0 -2(selected=0):0
+P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
+== its item hidden: data	A2CEB6D15607
+sheet 1 P
+P: <sheetView><selection activeCell=B6 sqref=B6/></sheetView>
+P: cols A:A width=22.425781 customWidth=1 bestFit=1
+P: cols B:B width=23.710938 customWidth=1 bestFit=1
+P: cols C:C width=4 customWidth=1 bestFit=1
+P: cols D:D width=15.570312 customWidth=1 bestFit=1
+P: cell A3 filled
+P: cell B3 filled
+P: cell A4 filled
+P: cell B4 filled
+P: cell C4 filled
+P: cell D4 filled
+P: cell A5 filled <alignment horizontal=left/>
+P: cell B5 filled
+P: cell C5 filled
+P: cell D5 filled
+P: cell A6 filled <alignment horizontal=left/>
+P: cell B6 filled
+P: cell C6 filled
+P: cell D6 filled
+P: cell A7 filled <alignment horizontal=left/>
+P: cell B7 filled
+P: cell C7 filled
+P: cell D7 filled
+P: cf B5:D7 pivot <cfRule look={<fill><patternFill><bgColor rgb=FFFFFF00/></patternFill></fill>} operator=greaterThan priority=1 type=cellIs><formula>5</formula></cfRule>
+P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
+P: pivot PivotTable1 <location firstDataCol=1 firstDataRow=2 firstHeaderRow=1 ref=A3:D7/>
+P: pivot PivotTable1 conditional format scope=data priority=1: outline=0 fieldPosition=0 -2(selected=0):0
+P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
+== its item hidden and shown: data	F676C96D60F7
+sheet 1 P
+P: <sheetView><selection activeCell=B6 sqref=B6/></sheetView>
+P: cols A:A width=22.425781 customWidth=1 bestFit=1
+P: cols B:B width=23.710938 customWidth=1 bestFit=1
+P: cols C:C width=4 customWidth=1 bestFit=1
+P: cols D:D width=15.570312 customWidth=1 bestFit=1
+P: cell A3 filled
+P: cell B3 filled
+P: cell A4 filled
+P: cell B4 filled
+P: cell C4 filled
+P: cell D4 filled
+P: cell A5 filled <alignment horizontal=left/>
+P: cell B5 filled
+P: cell C5 filled
+P: cell D5 filled
+P: cell A6 filled <alignment horizontal=left/>
+P: cell B6 filled
+P: cell C6 filled
+P: cell D6 filled
+P: cell A7 filled <alignment horizontal=left/>
+P: cell B7 filled
+P: cell C7 filled
+P: cell D7 filled
+P: cell A8 filled <alignment horizontal=left/>
+P: cell B8 filled
+P: cell C8 filled
+P: cell D8 filled
+P: cf B5:D8 pivot <cfRule look={<fill><patternFill><bgColor rgb=FFFFFF00/></patternFill></fill>} operator=greaterThan priority=1 type=cellIs><formula>5</formula></cfRule>
+P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
+P: pivot PivotTable1 <location firstDataCol=1 firstDataRow=2 firstHeaderRow=1 ref=A3:D8/>
+P: pivot PivotTable1 conditional format scope=data priority=1: outline=0 fieldPosition=0 -2(selected=0):0
+P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
+== a field added: data	1FF2C06DED89
+sheet 1 P
+P: <sheetView><selection activeCell=B5 sqref=B5/></sheetView>
+P: cols A:A width=22.425781 customWidth=1 bestFit=1
+P: cols B:B width=23.710938 customWidth=1 bestFit=1
+P: cols C:C width=4 customWidth=1 bestFit=1
+P: cols D:D width=15.570312 customWidth=1 bestFit=1
+P: cell A3 filled
+P: cell B3 filled
+P: cell A4 filled
+P: cell B4 filled
+P: cell C4 filled
+P: cell D4 filled
+P: cell A5 filled <alignment horizontal=left/>
+P: cell B5 filled
+P: cell C5 filled
+P: cell D5 filled
+P: cell A6 filled <alignment horizontal=left indent=1/>
+P: cell B6 filled
+P: cell C6 filled
+P: cell D6 filled
+P: cell A7 filled <alignment horizontal=left indent=1/>
+P: cell B7 filled
+P: cell C7 filled
+P: cell D7 filled
+P: cell A8 filled <alignment horizontal=left/>
+P: cell B8 filled
+P: cell C8 filled
+P: cell D8 filled
+P: cell A9 filled <alignment horizontal=left indent=1/>
+P: cell B9 filled
+P: cell C9 filled
+P: cell D9 filled
+P: cell A10 filled <alignment horizontal=left indent=1/>
+P: cell B10 filled
+P: cell C10 filled
+P: cell D10 filled
+P: cell A11 filled <alignment horizontal=left/>
+P: cell B11 filled
+P: cell C11 filled
+P: cell D11 filled
+P: cell A12 filled <alignment horizontal=left indent=1/>
+P: cell B12 filled
+P: cell C12 filled
+P: cell D12 filled
+P: cell A13 filled <alignment horizontal=left indent=1/>
+P: cell B13 filled
+P: cell C13 filled
+P: cell D13 filled
+P: cell A14 filled <alignment horizontal=left/>
+P: cell B14 filled
+P: cell C14 filled
+P: cell D14 filled
+P: cf B5:D14 pivot <cfRule look={<fill><patternFill><bgColor rgb=FFFFFF00/></patternFill></fill>} operator=greaterThan priority=1 type=cellIs><formula>5</formula></cfRule>
+P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
+P: pivot PivotTable1 <location firstDataCol=1 firstDataRow=2 firstHeaderRow=1 ref=A3:D14/>
+P: pivot PivotTable1 conditional format scope=data priority=1: outline=0 fieldPosition=0 -2(selected=0):0
+P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
+== a field taken off: data	B95125C7C45E
+sheet 1 P
+P: <sheetView><selection activeCell=B6 sqref=B6/></sheetView>
+P: cols A:A width=22.425781 customWidth=1 bestFit=1
+P: cols B:B width=23.710938 customWidth=1 bestFit=1
+P: cols C:C width=4 customWidth=1 bestFit=1
+P: cols D:D width=15.570312 customWidth=1 bestFit=1
+P: cell A3 filled
+P: cell B3 filled
+P: cell A4 filled
+P: cell B4 filled
+P: cell C4 filled
+P: cell D4 filled
+P: cell A5 filled <alignment horizontal=left/>
+P: cell B5 filled
+P: cell C5 filled
+P: cell D5 filled
+P: cell A6 filled <alignment horizontal=left/>
+P: cell B6 filled
+P: cell C6 filled
+P: cell D6 filled
+P: cell A7 filled <alignment horizontal=left/>
+P: cell B7 filled
+P: cell C7 filled
+P: cell D7 filled
+P: cell A8 filled <alignment horizontal=left/>
+P: cell B8 filled
+P: cell C8 filled
+P: cell D8 filled
+P: cf B5:D8 pivot <cfRule look={<fill><patternFill><bgColor rgb=FFFFFF00/></patternFill></fill>} operator=greaterThan priority=1 type=cellIs><formula>5</formula></cfRule>
+P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
+P: pivot PivotTable1 <location firstDataCol=1 firstDataRow=2 firstHeaderRow=1 ref=A3:D8/>
+P: pivot PivotTable1 conditional format scope=data priority=1: outline=0 fieldPosition=0 -2(selected=0):0
+P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
+== the other field taken off: data	A7822681443D
+sheet 1 P
+P: <sheetView><selection activeCell=B6 sqref=B6/></sheetView>
+P: cols A:A width=22.425781 customWidth=1 bestFit=1
+P: cols B:C width=4 customWidth=1 bestFit=1
+P: cols D:D width=15.570312 customWidth=1 bestFit=1
+P: cell A3 filled
+P: cell B3 filled
+P: cell A4 filled <alignment horizontal=left/>
+P: cell B4 filled
+P: cell A5 filled <alignment horizontal=left indent=1/>
+P: cell B5 filled
+P: cell A6 filled <alignment horizontal=left indent=1/>
+P: cell B6 filled
+P: cell A7 filled <alignment horizontal=left/>
+P: cell B7 filled
+P: cell A8 filled <alignment horizontal=left indent=1/>
+P: cell B8 filled
+P: cell A9 filled <alignment horizontal=left indent=1/>
+P: cell B9 filled
+P: cell A10 filled <alignment horizontal=left/>
+P: cell B10 filled
+P: cell A11 filled <alignment horizontal=left indent=1/>
+P: cell B11 filled
+P: cell A12 filled <alignment horizontal=left indent=1/>
+P: cell B12 filled
+P: cell A13 filled <alignment horizontal=left/>
+P: cell B13 filled
+P: cf B4:B13 pivot <cfRule look={<fill><patternFill><bgColor rgb=FFFFFF00/></patternFill></fill>} operator=greaterThan priority=1 type=cellIs><formula>5</formula></cfRule>
+P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
+P: pivot PivotTable1 <location firstDataCol=1 firstDataRow=1 firstHeaderRow=1 ref=A3:B13/>
+P: pivot PivotTable1 conditional format scope=data priority=1: outline=0 fieldPosition=0 -2(selected=0):0
+P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
+== a second data field: data	DF13CE457ECC
+sheet 1 P
+P: <sheetView><selection activeCell=B5 sqref=B5/></sheetView>
+P: cols A:A width=22.425781 customWidth=1 bestFit=1
+P: cols B:B width=23.710938 customWidth=1 bestFit=1
+P: cols C:C width=5 customWidth=1 bestFit=1
+P: cols D:D width=4 customWidth=1 bestFit=1
+P: cols E:E width=5 customWidth=1 bestFit=1
+P: cols F:F width=9.855469 customWidth=1 bestFit=1
+P: cols G:G width=10.285156 customWidth=1 bestFit=1
+P: cell B3 filled
+P: cell B4 filled
+P: cell D4 filled
+P: cell F4 filled
+P: cell G4 filled
+P: cell A5 filled
+P: cell B5 filled
+P: cell C5 filled
+P: cell D5 filled
+P: cell E5 filled
+P: cell A6 filled <alignment horizontal=left/>
+P: cell B6 filled
+P: cell C6 filled
+P: cell D6 filled
+P: cell E6 filled
+P: cell F6 filled
+P: cell G6 filled
+P: cell A7 filled <alignment horizontal=left/>
+P: cell B7 filled
+P: cell C7 filled
+P: cell D7 filled
+P: cell E7 filled
+P: cell F7 filled
+P: cell G7 filled
+P: cell A8 filled <alignment horizontal=left/>
+P: cell B8 filled
+P: cell C8 filled
+P: cell D8 filled
+P: cell E8 filled
+P: cell F8 filled
+P: cell G8 filled
+P: cell A9 filled <alignment horizontal=left/>
+P: cell B9 filled
+P: cell C9 filled
+P: cell D9 filled
+P: cell E9 filled
+P: cell F9 filled
+P: cell G9 filled
+P: cf B6:B9 D6:D9 F6:F9 pivot <cfRule look={<fill><patternFill><bgColor rgb=FFFFFF00/></patternFill></fill>} operator=greaterThan priority=1 type=cellIs><formula>5</formula></cfRule>
+P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
+P: pivot PivotTable1 <location firstDataCol=1 firstDataRow=3 firstHeaderRow=1 ref=A3:G9/>
+P: pivot PivotTable1 conditional format scope=data priority=1: outline=0 fieldPosition=0 -2(selected=0):0
+P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
+== its data field taken off: data	F0D0DCE2A288
+sheet 1 P
+P: <sheetView><selection activeCell=C4 sqref=C4/></sheetView>
+P: cols A:A width=22.425781 customWidth=1 bestFit=1
+P: cols B:B width=4 customWidth=1 bestFit=1
+P: cols C:C width=5 customWidth=1 bestFit=1
+P: cell A3 filled
+P: cell B3 filled
+P: cell A4 filled <alignment horizontal=left/>
+P: cell B4 filled
+P: cell A5 filled <alignment horizontal=left/>
+P: cell B5 filled
+P: cell A6 filled <alignment horizontal=left/>
+P: cell B6 filled
+P: cell A7 filled <alignment horizontal=left/>
+P: cell B7 filled
+P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
+P: pivot PivotTable1 <location firstDataCol=1 firstDataRow=1 firstHeaderRow=1 ref=A3:B7/>
+P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
+== a scale: data	02A6137A3DE9
+sheet 1 P
+P: <sheetView><selection activeCell=B5 sqref=B5:C7/></sheetView>
+P: cols A:A width=22.425781 customWidth=1 bestFit=1
+P: cols B:B width=23.710938 customWidth=1 bestFit=1
+P: cols C:C width=4 customWidth=1 bestFit=1
+P: cols D:D width=15.570312 customWidth=1 bestFit=1
+P: cell A3 filled
+P: cell B3 filled
+P: cell A4 filled
+P: cell B4 filled
+P: cell C4 filled
+P: cell D4 filled
+P: cell A5 filled <alignment horizontal=left/>
+P: cell B5 filled
+P: cell C5 filled
+P: cell D5 filled
+P: cell A6 filled <alignment horizontal=left/>
+P: cell B6 filled
+P: cell C6 filled
+P: cell D6 filled
+P: cell A7 filled <alignment horizontal=left/>
+P: cell B7 filled
+P: cell C7 filled
+P: cell D7 filled
+P: cell A8 filled <alignment horizontal=left/>
+P: cell B8 filled
+P: cell C8 filled
+P: cell D8 filled
+P: cf B5:D8 pivot <cfRule priority=1 type=colorScale><colorScale><cfvo type=min/><cfvo type=percentile val=50/><cfvo type=max/><color rgb=FFF8696B/><color rgb=FFFFEB84/><color rgb=FF63BE7B/></colorScale></cfRule>
+P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
+P: pivot PivotTable1 <location firstDataCol=1 firstDataRow=2 firstHeaderRow=1 ref=A3:D8/>
+P: pivot PivotTable1 conditional format scope=data priority=1: outline=0 fieldPosition=0 -2(selected=0):0
+P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
+== a bar: data	DADCBB1678C7
+sheet 1 P
+P: <sheetView><selection activeCell=B5 sqref=B5:C7/></sheetView>
+P: cols A:A width=22.425781 customWidth=1 bestFit=1
+P: cols B:B width=23.710938 customWidth=1 bestFit=1
+P: cols C:C width=4 customWidth=1 bestFit=1
+P: cols D:D width=15.570312 customWidth=1 bestFit=1
+P: cell A3 filled
+P: cell B3 filled
+P: cell A4 filled
+P: cell B4 filled
+P: cell C4 filled
+P: cell D4 filled
+P: cell A5 filled <alignment horizontal=left/>
+P: cell B5 filled
+P: cell C5 filled
+P: cell D5 filled
+P: cell A6 filled <alignment horizontal=left/>
+P: cell B6 filled
+P: cell C6 filled
+P: cell D6 filled
+P: cell A7 filled <alignment horizontal=left/>
+P: cell B7 filled
+P: cell C7 filled
+P: cell D7 filled
+P: cell A8 filled <alignment horizontal=left/>
+P: cell B8 filled
+P: cell C8 filled
+P: cell D8 filled
+P: cf B5:D8 pivot <cfRule priority=1 type=dataBar><dataBar><cfvo type=min/><cfvo type=max/><color rgb=FF638EC6/></dataBar><extLst><ext uri={B025F937-C7B1-47D3-B67F-A62EFF666E3E}><id>{id}</id></ext></extLst></cfRule>
+P: x14 <conditionalFormatting pivot=1><cfRule id={id} type=dataBar><dataBar axisPosition=none maxLength=100 minLength=0 negativeBarColorSameAsPositive=1><cfvo type=min/><cfvo type=max/></dataBar></cfRule><sqref>B5:D8</sqref></conditionalFormatting>
+P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
+P: pivot PivotTable1 <location firstDataCol=1 firstDataRow=2 firstHeaderRow=1 ref=A3:D8/>
+P: pivot PivotTable1 conditional format scope=data priority=1: outline=0 fieldPosition=0 -2(selected=0):0
+P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
+== icons: data	3AEFB5DB4245
+sheet 1 P
+P: <sheetView><selection activeCell=B5 sqref=B5:C7/></sheetView>
+P: cols A:A width=22.425781 customWidth=1 bestFit=1
+P: cols B:B width=23.710938 customWidth=1 bestFit=1
+P: cols C:C width=4 customWidth=1 bestFit=1
+P: cols D:D width=15.570312 customWidth=1 bestFit=1
+P: cell A3 filled
+P: cell B3 filled
+P: cell A4 filled
+P: cell B4 filled
+P: cell C4 filled
+P: cell D4 filled
+P: cell A5 filled <alignment horizontal=left/>
+P: cell B5 filled
+P: cell C5 filled
+P: cell D5 filled
+P: cell A6 filled <alignment horizontal=left/>
+P: cell B6 filled
+P: cell C6 filled
+P: cell D6 filled
+P: cell A7 filled <alignment horizontal=left/>
+P: cell B7 filled
+P: cell C7 filled
+P: cell D7 filled
+P: cell A8 filled <alignment horizontal=left/>
+P: cell B8 filled
+P: cell C8 filled
+P: cell D8 filled
+P: cf B5:D8 pivot <cfRule priority=1 type=iconSet><iconSet><cfvo type=percent val=0/><cfvo type=percent val=33/><cfvo type=percent val=67/></iconSet></cfRule>
+P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
+P: pivot PivotTable1 <location firstDataCol=1 firstDataRow=2 firstHeaderRow=1 ref=A3:D8/>
+P: pivot PivotTable1 conditional format scope=data priority=1: outline=0 fieldPosition=0 -2(selected=0):0
+P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
+== new icons: data	7EE369F694F3
+sheet 1 P
+P: <sheetView><selection activeCell=B5 sqref=B5:C7/></sheetView>
+P: cols A:A width=22.425781 customWidth=1 bestFit=1
+P: cols B:B width=23.710938 customWidth=1 bestFit=1
+P: cols C:C width=4 customWidth=1 bestFit=1
+P: cols D:D width=15.570312 customWidth=1 bestFit=1
+P: cell A3 filled
+P: cell B3 filled
+P: cell A4 filled
+P: cell B4 filled
+P: cell C4 filled
+P: cell D4 filled
+P: cell A5 filled <alignment horizontal=left/>
+P: cell B5 filled
+P: cell C5 filled
+P: cell D5 filled
+P: cell A6 filled <alignment horizontal=left/>
+P: cell B6 filled
+P: cell C6 filled
+P: cell D6 filled
+P: cell A7 filled <alignment horizontal=left/>
+P: cell B7 filled
+P: cell C7 filled
+P: cell D7 filled
+P: cell A8 filled <alignment horizontal=left/>
+P: cell B8 filled
+P: cell C8 filled
+P: cell D8 filled
+P: x14 <conditionalFormatting pivot=1><cfRule id={id} priority=1 type=iconSet><iconSet iconSet=3Stars><cfvo type=percent><f>0</f></cfvo><cfvo type=percent><f>33</f></cfvo><cfvo type=percent><f>67</f></cfvo></iconSet></cfRule><sqref>B5:D8</sqref></conditionalFormatting>
+P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
+P: pivot PivotTable1 <location firstDataCol=1 firstDataRow=2 firstHeaderRow=1 ref=A3:D8/>
+P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
+P: pivot PivotTable1 x14 conditional format scope=data priority=1: outline=0 fieldPosition=0 -2(selected=0):0
+== a condition without a scope	B33ECA35E4C1
+sheet 1 P
+P: <sheetView><selection activeCell=B5 sqref=B5/></sheetView>
+P: cols A:A width=22.425781 customWidth=1 bestFit=1
+P: cols B:B width=23.710938 customWidth=1 bestFit=1
+P: cols C:C width=4 customWidth=1 bestFit=1
+P: cols D:D width=15.570312 customWidth=1 bestFit=1
+P: cell A3 filled
+P: cell B3 filled
+P: cell A4 filled
+P: cell B4 filled
+P: cell C4 filled
+P: cell D4 filled
+P: cell A5 filled <alignment horizontal=left/>
+P: cell B5 filled
+P: cell C5 filled
+P: cell D5 filled
+P: cell A6 filled <alignment horizontal=left/>
+P: cell B6 filled
+P: cell C6 filled
+P: cell D6 filled
+P: cell A7 filled <alignment horizontal=left/>
+P: cell B7 filled
+P: cell C7 filled
+P: cell D7 filled
+P: cell A8 filled <alignment horizontal=left/>
+P: cell B8 filled
+P: cell C8 filled
+P: cell D8 filled
+P: cf B5 pivot <cfRule look={<fill><patternFill><bgColor rgb=FFFFFF00/></patternFill></fill>} operator=greaterThan priority=1 type=cellIs><formula>5</formula></cfRule>
+P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
+P: pivot PivotTable1 <location firstDataCol=1 firstDataRow=2 firstHeaderRow=1 ref=A3:D8/>
+P: pivot PivotTable1 conditional format priority=1: type=data collapsedLevelsAreSubtotals=1 fieldPosition=0 -2(selected=0):0 0:0 2(selected=0):0
+P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
+== a condition without a scope, refreshed	6655C351AA47
+sheet 1 P
+P: <sheetView><selection activeCell=B5 sqref=B5/></sheetView>
+P: cols A:A width=22.425781 customWidth=1 bestFit=1
+P: cols B:B width=23.710938 customWidth=1 bestFit=1
+P: cols C:C width=4 customWidth=1 bestFit=1
+P: cols D:D width=15.570312 customWidth=1 bestFit=1
+P: cell A3 filled
+P: cell B3 filled
+P: cell A4 filled
+P: cell B4 filled
+P: cell C4 filled
+P: cell D4 filled
+P: cell A5 filled <alignment horizontal=left/>
+P: cell B5 filled
+P: cell C5 filled
+P: cell D5 filled
+P: cell A6 filled <alignment horizontal=left/>
+P: cell B6 filled
+P: cell C6 filled
+P: cell D6 filled
+P: cell A7 filled <alignment horizontal=left/>
+P: cell B7 filled
+P: cell C7 filled
+P: cell D7 filled
+P: cell A8 filled <alignment horizontal=left/>
+P: cell B8 filled
+P: cell C8 filled
+P: cell D8 filled
+P: cf B5 pivot <cfRule look={<fill><patternFill><bgColor rgb=FFFFFF00/></patternFill></fill>} operator=greaterThan priority=1 type=cellIs><formula>5</formula></cfRule>
+P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
+P: pivot PivotTable1 <location firstDataCol=1 firstDataRow=2 firstHeaderRow=1 ref=A3:D8/>
+P: pivot PivotTable1 conditional format priority=1: type=data collapsedLevelsAreSubtotals=1 fieldPosition=0 -2(selected=0):0 0:0 2(selected=0):0
+P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
+== conditions on labels	9E5278844377
+sheet 1 P
+P: <sheetView><selection activeCell=A5 sqref=A5:A7/></sheetView>
+P: cols A:A width=22.425781 customWidth=1 bestFit=1
+P: cols B:B width=23.710938 customWidth=1 bestFit=1
+P: cols C:C width=4 customWidth=1 bestFit=1
+P: cols D:D width=15.570312 customWidth=1 bestFit=1
+P: cell A3 filled
+P: cell B3 filled
+P: cell A4 filled
+P: cell B4 filled
+P: cell C4 filled
+P: cell D4 filled
+P: cell A5 filled <alignment horizontal=left/>
+P: cell B5 filled
+P: cell C5 filled
+P: cell D5 filled
+P: cell A6 filled <alignment horizontal=left/>
+P: cell B6 filled
+P: cell C6 filled
+P: cell D6 filled
+P: cell A7 filled <alignment horizontal=left/>
+P: cell B7 filled
+P: cell C7 filled
+P: cell D7 filled
+P: cell A8 filled <alignment horizontal=left/>
+P: cell B8 filled
+P: cell C8 filled
+P: cell D8 filled
+P: cf A5:A7 <cfRule look={<fill><patternFill><bgColor rgb=FFFFFF00/></patternFill></fill>} operator=containsText priority=1 text=x type=containsText><formula>NOT(ISERROR(SEARCH("x",A5)))</formula></cfRule>
+P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
+P: pivot PivotTable1 <location firstDataCol=1 firstDataRow=2 firstHeaderRow=1 ref=A3:D8/>
+P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
+== a condition on labels and values	92DEF0CC2F47
+sheet 1 P
+P: <sheetView><selection activeCell=A5 sqref=A5:D7/></sheetView>
+P: cols A:A width=22.425781 customWidth=1 bestFit=1
+P: cols B:B width=23.710938 customWidth=1 bestFit=1
+P: cols C:C width=4 customWidth=1 bestFit=1
+P: cols D:D width=15.570312 customWidth=1 bestFit=1
+P: cell A3 filled
+P: cell B3 filled
+P: cell A4 filled
+P: cell B4 filled
+P: cell C4 filled
+P: cell D4 filled
+P: cell A5 filled <alignment horizontal=left/>
+P: cell B5 filled
+P: cell C5 filled
+P: cell D5 filled
+P: cell A6 filled <alignment horizontal=left/>
+P: cell B6 filled
+P: cell C6 filled
+P: cell D6 filled
+P: cell A7 filled <alignment horizontal=left/>
+P: cell B7 filled
+P: cell C7 filled
+P: cell D7 filled
+P: cell A8 filled <alignment horizontal=left/>
+P: cell B8 filled
+P: cell C8 filled
+P: cell D8 filled
+P: cf A5:A7 <cfRule look={<fill><patternFill><bgColor rgb=FFFFFF00/></patternFill></fill>} operator=greaterThan priority=1 type=cellIs><formula>5</formula></cfRule>
+P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
+P: pivot PivotTable1 <location firstDataCol=1 firstDataRow=2 firstHeaderRow=1 ref=A3:D8/>
+P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
+== a condition on the report	6BB2AD6799FC
+sheet 1 P
+P: <sheetView><selection activeCell=A3 sqref=A3:D8/></sheetView>
+P: cols A:A width=22.425781 customWidth=1 bestFit=1
+P: cols B:B width=23.710938 customWidth=1 bestFit=1
+P: cols C:C width=4 customWidth=1 bestFit=1
+P: cols D:D width=15.570312 customWidth=1 bestFit=1
+P: cell A3 filled
+P: cell B3 filled
+P: cell A4 filled
+P: cell B4 filled
+P: cell C4 filled
+P: cell D4 filled
+P: cell A5 filled <alignment horizontal=left/>
+P: cell B5 filled
+P: cell C5 filled
+P: cell D5 filled
+P: cell A6 filled <alignment horizontal=left/>
+P: cell B6 filled
+P: cell C6 filled
+P: cell D6 filled
+P: cell A7 filled <alignment horizontal=left/>
+P: cell B7 filled
+P: cell C7 filled
+P: cell D7 filled
+P: cell A8 filled <alignment horizontal=left/>
+P: cell B8 filled
+P: cell C8 filled
+P: cell D8 filled
+P: cf A3:D4 A5:A8 <cfRule look={<fill><patternFill><bgColor rgb=FFFFFF00/></patternFill></fill>} operator=greaterThan priority=1 type=cellIs><formula>5</formula></cfRule>
+P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
+P: pivot PivotTable1 <location firstDataCol=1 firstDataRow=2 firstHeaderRow=1 ref=A3:D8/>
+P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
+== a condition on more than the report	A7DA40F0763C
+sheet 1 P
+P: <sheetView><selection sqref=A1:F10/></sheetView>
+P: cols A:A width=22.425781 customWidth=1 bestFit=1
+P: cols B:B width=23.710938 customWidth=1 bestFit=1
+P: cols C:C width=4 customWidth=1 bestFit=1
+P: cols D:D width=15.570312 customWidth=1 bestFit=1
+P: cell A3 filled
+P: cell B3 filled
+P: cell A4 filled
+P: cell B4 filled
+P: cell C4 filled
+P: cell D4 filled
+P: cell A5 filled <alignment horizontal=left/>
+P: cell B5 filled
+P: cell C5 filled
+P: cell D5 filled
+P: cell A6 filled <alignment horizontal=left/>
+P: cell B6 filled
+P: cell C6 filled
+P: cell D6 filled
+P: cell A7 filled <alignment horizontal=left/>
+P: cell B7 filled
+P: cell C7 filled
+P: cell D7 filled
+P: cell A8 filled <alignment horizontal=left/>
+P: cell B8 filled
+P: cell C8 filled
+P: cell D8 filled
+P: cf A1:F4 A5:A8 A9:F10 E5:F8 <cfRule look={<fill><patternFill><bgColor rgb=FFFFFF00/></patternFill></fill>} operator=greaterThan priority=1 type=cellIs><formula>5</formula></cfRule>
+P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
+P: pivot PivotTable1 <location firstDataCol=1 firstDataRow=2 firstHeaderRow=1 ref=A3:D8/>
+P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
+== a condition on a column	91E0203E5C37
+sheet 1 P
+P: <sheetView><selection activeCell=B1 sqref=B1:B1048576/></sheetView>
+P: cols A:A width=22.425781 customWidth=1 bestFit=1
+P: cols B:B width=23.710938 customWidth=1 bestFit=1
+P: cols C:C width=4 customWidth=1 bestFit=1
+P: cols D:D width=15.570312 customWidth=1 bestFit=1
+P: cell A3 filled
+P: cell B3 filled
+P: cell A4 filled
+P: cell B4 filled
+P: cell C4 filled
+P: cell D4 filled
+P: cell A5 filled <alignment horizontal=left/>
+P: cell B5 filled
+P: cell C5 filled
+P: cell D5 filled
+P: cell A6 filled <alignment horizontal=left/>
+P: cell B6 filled
+P: cell C6 filled
+P: cell D6 filled
+P: cell A7 filled <alignment horizontal=left/>
+P: cell B7 filled
+P: cell C7 filled
+P: cell D7 filled
+P: cell A8 filled <alignment horizontal=left/>
+P: cell B8 filled
+P: cell C8 filled
+P: cell D8 filled
+P: cf B1:B4 B9:B1048576 <cfRule look={<fill><patternFill><bgColor rgb=FFFFFF00/></patternFill></fill>} operator=greaterThan priority=1 type=cellIs><formula>5</formula></cfRule>
+P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
+P: pivot PivotTable1 <location firstDataCol=1 firstDataRow=2 firstHeaderRow=1 ref=A3:D8/>
+P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
+== a condition beside the report	39E61B0A8BE0
+sheet 1 P
+P: <sheetView><selection activeCell=F5 sqref=F5:F7/></sheetView>
+P: cols A:A width=22.425781 customWidth=1 bestFit=1
+P: cols B:B width=23.710938 customWidth=1 bestFit=1
+P: cols C:C width=4 customWidth=1 bestFit=1
+P: cols D:D width=15.570312 customWidth=1 bestFit=1
+P: cell A3 filled
+P: cell B3 filled
+P: cell A4 filled
+P: cell B4 filled
+P: cell C4 filled
+P: cell D4 filled
+P: cell A5 filled <alignment horizontal=left/>
+P: cell B5 filled
+P: cell C5 filled
+P: cell D5 filled
+P: cell A6 filled <alignment horizontal=left/>
+P: cell B6 filled
+P: cell C6 filled
+P: cell D6 filled
+P: cell A7 filled <alignment horizontal=left/>
+P: cell B7 filled
+P: cell C7 filled
+P: cell D7 filled
+P: cell A8 filled <alignment horizontal=left/>
+P: cell B8 filled
+P: cell C8 filled
+P: cell D8 filled
+P: cf F5:F7 <cfRule look={<fill><patternFill><bgColor rgb=FFFFFF00/></patternFill></fill>} operator=greaterThan priority=1 type=cellIs><formula>5</formula></cfRule>
+P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
+P: pivot PivotTable1 <location firstDataCol=1 firstDataRow=2 firstHeaderRow=1 ref=A3:D8/>
+P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
+== a condition of a formula	6E0EF3C5B7F4
+sheet 1 P
+P: <sheetView><selection activeCell=B5 sqref=B5:C7/></sheetView>
+P: cols A:A width=22.425781 customWidth=1 bestFit=1
+P: cols B:B width=23.710938 customWidth=1 bestFit=1
+P: cols C:C width=4 customWidth=1 bestFit=1
+P: cols D:D width=15.570312 customWidth=1 bestFit=1
+P: cell A3 filled
+P: cell B3 filled
+P: cell A4 filled
+P: cell B4 filled
+P: cell C4 filled
+P: cell D4 filled
+P: cell A5 filled <alignment horizontal=left/>
+P: cell B5 filled
+P: cell C5 filled
+P: cell D5 filled
+P: cell A6 filled <alignment horizontal=left/>
+P: cell B6 filled
+P: cell C6 filled
+P: cell D6 filled
+P: cell A7 filled <alignment horizontal=left/>
+P: cell B7 filled
+P: cell C7 filled
+P: cell D7 filled
+P: cell A8 filled <alignment horizontal=left/>
+P: cell B8 filled
+P: cell C8 filled
+P: cell D8 filled
+P: cf B5:D8 pivot <cfRule look={<fill><patternFill><bgColor rgb=FFFFFF00/></patternFill></fill>} priority=1 type=expression><formula>B5>C$8</formula></cfRule>
+P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
+P: pivot PivotTable1 <location firstDataCol=1 firstDataRow=2 firstHeaderRow=1 ref=A3:D8/>
+P: pivot PivotTable1 conditional format scope=data priority=1: outline=0 fieldPosition=0 -2(selected=0):0
+P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
+== a condition of a formula, the report moved	9E75DC728B6A
+sheet 1 P
+P: <sheetView><selection activeCell=B5 sqref=B5:C7/></sheetView>
+P: cols A:A width=22.425781 customWidth=1 bestFit=1
+P: cols B:B width=23.710938 customWidth=1 bestFit=1
+P: cols C:C width=4 customWidth=1 bestFit=1
+P: cols D:D width=15.570312 customWidth=1 bestFit=1
+P: cell A3 filled
+P: cell B3 filled
+P: cell A4 filled
+P: cell B4 filled
+P: cell C4 filled
+P: cell D4 filled
+P: cell A5 filled <alignment horizontal=left/>
+P: cell B5 filled
+P: cell C5 filled
+P: cell D5 filled
+P: cell A6 filled <alignment horizontal=left indent=1/>
+P: cell B6 filled
+P: cell C6 filled
+P: cell D6 filled
+P: cell A7 filled <alignment horizontal=left indent=1/>
+P: cell B7 filled
+P: cell C7 filled
+P: cell D7 filled
+P: cell A8 filled <alignment horizontal=left/>
+P: cell B8 filled
+P: cell C8 filled
+P: cell D8 filled
+P: cell A9 filled <alignment horizontal=left indent=1/>
+P: cell B9 filled
+P: cell C9 filled
+P: cell D9 filled
+P: cell A10 filled <alignment horizontal=left indent=1/>
+P: cell B10 filled
+P: cell C10 filled
+P: cell D10 filled
+P: cell A11 filled <alignment horizontal=left/>
+P: cell B11 filled
+P: cell C11 filled
+P: cell D11 filled
+P: cell A12 filled <alignment horizontal=left indent=1/>
+P: cell B12 filled
+P: cell C12 filled
+P: cell D12 filled
+P: cell A13 filled <alignment horizontal=left indent=1/>
+P: cell B13 filled
+P: cell C13 filled
+P: cell D13 filled
+P: cell A14 filled <alignment horizontal=left/>
+P: cell B14 filled
+P: cell C14 filled
+P: cell D14 filled
+P: cf B5 pivot <cfRule look={<fill><patternFill><bgColor rgb=FFFFFF00/></patternFill></fill>} priority=1 type=expression><formula>$A5="Ax"</formula></cfRule>
+P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
+P: pivot PivotTable1 <location firstDataCol=1 firstDataRow=2 firstHeaderRow=1 ref=A3:D14/>
+P: pivot PivotTable1 conditional format priority=1: type=data collapsedLevelsAreSubtotals=1 fieldPosition=0 -2(selected=0):0 0:0 2(selected=0):0
+P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
+== the top for all	B514C743B4F3
+sheet 1 P
+P: <sheetView><selection activeCell=B5 sqref=B5:C7/></sheetView>
+P: cols A:A width=22.425781 customWidth=1 bestFit=1
+P: cols B:B width=23.710938 customWidth=1 bestFit=1
+P: cols C:C width=4 customWidth=1 bestFit=1
+P: cols D:D width=15.570312 customWidth=1 bestFit=1
+P: cell A3 filled
+P: cell B3 filled
+P: cell A4 filled
+P: cell B4 filled
+P: cell C4 filled
+P: cell D4 filled
+P: cell A5 filled <alignment horizontal=left/>
+P: cell B5 filled
+P: cell C5 filled
+P: cell D5 filled
+P: cell A6 filled <alignment horizontal=left/>
+P: cell B6 filled
+P: cell C6 filled
+P: cell D6 filled
+P: cell A7 filled <alignment horizontal=left/>
+P: cell B7 filled
+P: cell C7 filled
+P: cell D7 filled
+P: cell A8 filled <alignment horizontal=left/>
+P: cell B8 filled
+P: cell C8 filled
+P: cell D8 filled
+P: cf B5:D8 pivot <cfRule look={<fill><patternFill><bgColor rgb=FFFFFF00/></patternFill></fill>} priority=1 rank=2 type=top10/>
+P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
+P: pivot PivotTable1 <location firstDataCol=1 firstDataRow=2 firstHeaderRow=1 ref=A3:D8/>
+P: pivot PivotTable1 conditional format scope=data type=all priority=1: outline=0 fieldPosition=0 -2(selected=0):0
+P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
+== the average for all	77CE185CAAB0
+sheet 1 P
+P: <sheetView><selection activeCell=B5 sqref=B5:C7/></sheetView>
+P: cols A:A width=22.425781 customWidth=1 bestFit=1
+P: cols B:B width=23.710938 customWidth=1 bestFit=1
+P: cols C:C width=4 customWidth=1 bestFit=1
+P: cols D:D width=15.570312 customWidth=1 bestFit=1
+P: cell A3 filled
+P: cell B3 filled
+P: cell A4 filled
+P: cell B4 filled
+P: cell C4 filled
+P: cell D4 filled
+P: cell A5 filled <alignment horizontal=left/>
+P: cell B5 filled
+P: cell C5 filled
+P: cell D5 filled
+P: cell A6 filled <alignment horizontal=left/>
+P: cell B6 filled
+P: cell C6 filled
+P: cell D6 filled
+P: cell A7 filled <alignment horizontal=left/>
+P: cell B7 filled
+P: cell C7 filled
+P: cell D7 filled
+P: cell A8 filled <alignment horizontal=left/>
+P: cell B8 filled
+P: cell C8 filled
+P: cell D8 filled
+P: cf B5:D8 pivot <cfRule look={<fill><patternFill><bgColor rgb=FFFFFF00/></patternFill></fill>} priority=1 type=aboveAverage/>
+P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
+P: pivot PivotTable1 <location firstDataCol=1 firstDataRow=2 firstHeaderRow=1 ref=A3:D8/>
+P: pivot PivotTable1 conditional format scope=data type=all priority=1: outline=0 fieldPosition=0 -2(selected=0):0
+P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
+== the top for rows	0652A932A46F
+refused pivot-scope B5 data for=rows
+sheet 1 P
+P: <sheetView><selection activeCell=B5 sqref=B5:C7/></sheetView>
+P: cols A:A width=22.425781 customWidth=1 bestFit=1
+P: cols B:B width=23.710938 customWidth=1 bestFit=1
+P: cols C:C width=4 customWidth=1 bestFit=1
+P: cols D:D width=15.570312 customWidth=1 bestFit=1
+P: cell A3 filled
+P: cell B3 filled
+P: cell A4 filled
+P: cell B4 filled
+P: cell C4 filled
+P: cell D4 filled
+P: cell A5 filled <alignment horizontal=left/>
+P: cell B5 filled
+P: cell C5 filled
+P: cell D5 filled
+P: cell A6 filled <alignment horizontal=left/>
+P: cell B6 filled
+P: cell C6 filled
+P: cell D6 filled
+P: cell A7 filled <alignment horizontal=left/>
+P: cell B7 filled
+P: cell C7 filled
+P: cell D7 filled
+P: cell A8 filled <alignment horizontal=left/>
+P: cell B8 filled
+P: cell C8 filled
+P: cell D8 filled
+P: cf B5:D8 pivot <cfRule look={<fill><patternFill><bgColor rgb=FFFFFF00/></patternFill></fill>} priority=1 rank=2 type=top10/>
+P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
+P: pivot PivotTable1 <location firstDataCol=1 firstDataRow=2 firstHeaderRow=1 ref=A3:D8/>
+P: pivot PivotTable1 conditional format scope=data type=all priority=1: outline=0 fieldPosition=0 -2(selected=0):0
+P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
+== the average for rows	58C346A99934
+refused pivot-scope B5 data for=rows
+sheet 1 P
+P: <sheetView><selection activeCell=B5 sqref=B5:C7/></sheetView>
+P: cols A:A width=22.425781 customWidth=1 bestFit=1
+P: cols B:B width=23.710938 customWidth=1 bestFit=1
+P: cols C:C width=4 customWidth=1 bestFit=1
+P: cols D:D width=15.570312 customWidth=1 bestFit=1
+P: cell A3 filled
+P: cell B3 filled
+P: cell A4 filled
+P: cell B4 filled
+P: cell C4 filled
+P: cell D4 filled
+P: cell A5 filled <alignment horizontal=left/>
+P: cell B5 filled
+P: cell C5 filled
+P: cell D5 filled
+P: cell A6 filled <alignment horizontal=left/>
+P: cell B6 filled
+P: cell C6 filled
+P: cell D6 filled
+P: cell A7 filled <alignment horizontal=left/>
+P: cell B7 filled
+P: cell C7 filled
+P: cell D7 filled
+P: cell A8 filled <alignment horizontal=left/>
+P: cell B8 filled
+P: cell C8 filled
+P: cell D8 filled
+P: cf B5:D8 pivot <cfRule look={<fill><patternFill><bgColor rgb=FFFFFF00/></patternFill></fill>} priority=1 type=aboveAverage/>
+P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
+P: pivot PivotTable1 <location firstDataCol=1 firstDataRow=2 firstHeaderRow=1 ref=A3:D8/>
+P: pivot PivotTable1 conditional format scope=data priority=1: outline=0 fieldPosition=0 -2(selected=0):0
+P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
+== the top for columns	E7CEC9A8019D
+refused pivot-scope B5 data for=columns
+sheet 1 P
+P: <sheetView><selection activeCell=B5 sqref=B5:C7/></sheetView>
+P: cols A:A width=22.425781 customWidth=1 bestFit=1
+P: cols B:B width=23.710938 customWidth=1 bestFit=1
+P: cols C:C width=4 customWidth=1 bestFit=1
+P: cols D:D width=15.570312 customWidth=1 bestFit=1
+P: cell A3 filled
+P: cell B3 filled
+P: cell A4 filled
+P: cell B4 filled
+P: cell C4 filled
+P: cell D4 filled
+P: cell A5 filled <alignment horizontal=left/>
+P: cell B5 filled
+P: cell C5 filled
+P: cell D5 filled
+P: cell A6 filled <alignment horizontal=left/>
+P: cell B6 filled
+P: cell C6 filled
+P: cell D6 filled
+P: cell A7 filled <alignment horizontal=left/>
+P: cell B7 filled
+P: cell C7 filled
+P: cell D7 filled
+P: cell A8 filled <alignment horizontal=left/>
+P: cell B8 filled
+P: cell C8 filled
+P: cell D8 filled
+P: cf B5:D8 pivot <cfRule look={<fill><patternFill><bgColor rgb=FFFFFF00/></patternFill></fill>} priority=1 rank=2 type=top10/>
+P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
+P: pivot PivotTable1 <location firstDataCol=1 firstDataRow=2 firstHeaderRow=1 ref=A3:D8/>
+P: pivot PivotTable1 conditional format scope=data type=all priority=1: outline=0 fieldPosition=0 -2(selected=0):0
+P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
+== the average for columns	FD7928E02098
+refused pivot-scope B5 data for=columns
+sheet 1 P
+P: <sheetView><selection activeCell=B5 sqref=B5:C7/></sheetView>
+P: cols A:A width=22.425781 customWidth=1 bestFit=1
+P: cols B:B width=23.710938 customWidth=1 bestFit=1
+P: cols C:C width=4 customWidth=1 bestFit=1
+P: cols D:D width=15.570312 customWidth=1 bestFit=1
+P: cell A3 filled
+P: cell B3 filled
+P: cell A4 filled
+P: cell B4 filled
+P: cell C4 filled
+P: cell D4 filled
+P: cell A5 filled <alignment horizontal=left/>
+P: cell B5 filled
+P: cell C5 filled
+P: cell D5 filled
+P: cell A6 filled <alignment horizontal=left/>
+P: cell B6 filled
+P: cell C6 filled
+P: cell D6 filled
+P: cell A7 filled <alignment horizontal=left/>
+P: cell B7 filled
+P: cell C7 filled
+P: cell D7 filled
+P: cell A8 filled <alignment horizontal=left/>
+P: cell B8 filled
+P: cell C8 filled
+P: cell D8 filled
+P: cf B5:D8 pivot <cfRule look={<fill><patternFill><bgColor rgb=FFFFFF00/></patternFill></fill>} priority=1 type=aboveAverage/>
+P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
+P: pivot PivotTable1 <location firstDataCol=1 firstDataRow=2 firstHeaderRow=1 ref=A3:D8/>
+P: pivot PivotTable1 conditional format scope=data priority=1: outline=0 fieldPosition=0 -2(selected=0):0
+P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
+== the top for rows of the fields	5C35CD2F9566
+sheet 1 P
+P: <sheetView><selection activeCell=B5 sqref=B5:C7/></sheetView>
+P: cols A:A width=22.425781 customWidth=1 bestFit=1
+P: cols B:B width=23.710938 customWidth=1 bestFit=1
+P: cols C:C width=4 customWidth=1 bestFit=1
+P: cols D:D width=15.570312 customWidth=1 bestFit=1
+P: cell A3 filled
+P: cell B3 filled
+P: cell A4 filled
+P: cell B4 filled
+P: cell C4 filled
+P: cell D4 filled
+P: cell A5 filled <alignment horizontal=left/>
+P: cell B5 filled
+P: cell C5 filled
+P: cell D5 filled
+P: cell A6 filled <alignment horizontal=left/>
+P: cell B6 filled
+P: cell C6 filled
+P: cell D6 filled
+P: cell A7 filled <alignment horizontal=left/>
+P: cell B7 filled
+P: cell C7 filled
+P: cell D7 filled
+P: cell A8 filled <alignment horizontal=left/>
+P: cell B8 filled
+P: cell C8 filled
+P: cell D8 filled
+P: cf B5:C7 pivot <cfRule look={<fill><patternFill><bgColor rgb=FFFFFF00/></patternFill></fill>} priority=1 rank=2 type=top10/>
+P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
+P: pivot PivotTable1 <location firstDataCol=1 firstDataRow=2 firstHeaderRow=1 ref=A3:D8/>
+P: pivot PivotTable1 conditional format scope=field type=row priority=1: outline=0 collapsedLevelsAreSubtotals=1 fieldPosition=0 -2(selected=0):0 0(selected=0):* 2(selected=0):*
+P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
+== duplicates for the columns	846C21AB879F
+refused pivot-scope B5 data for=columns
+sheet 1 P
+P: <sheetView><selection activeCell=B5 sqref=B5:C7/></sheetView>
+P: cols A:A width=22.425781 customWidth=1 bestFit=1
+P: cols B:B width=23.710938 customWidth=1 bestFit=1
+P: cols C:C width=4 customWidth=1 bestFit=1
+P: cols D:D width=15.570312 customWidth=1 bestFit=1
+P: cell A3 filled
+P: cell B3 filled
+P: cell A4 filled
+P: cell B4 filled
+P: cell C4 filled
+P: cell D4 filled
+P: cell A5 filled <alignment horizontal=left/>
+P: cell B5 filled
+P: cell C5 filled
+P: cell D5 filled
+P: cell A6 filled <alignment horizontal=left/>
+P: cell B6 filled
+P: cell C6 filled
+P: cell D6 filled
+P: cell A7 filled <alignment horizontal=left/>
+P: cell B7 filled
+P: cell C7 filled
+P: cell D7 filled
+P: cell A8 filled <alignment horizontal=left/>
+P: cell B8 filled
+P: cell C8 filled
+P: cell D8 filled
+P: cf B5:D8 pivot <cfRule look={<fill><patternFill><bgColor rgb=FFFFFF00/></patternFill></fill>} priority=1 type=duplicateValues/>
+P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
+P: pivot PivotTable1 <location firstDataCol=1 firstDataRow=2 firstHeaderRow=1 ref=A3:D8/>
+P: pivot PivotTable1 conditional format scope=data priority=1: outline=0 fieldPosition=0 -2(selected=0):0
+P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
+== two conditions	33FC30E79C4A
+sheet 1 P
+P: <sheetView><selection activeCell=B5 sqref=B5/></sheetView>
+P: cols A:A width=22.425781 customWidth=1 bestFit=1
+P: cols B:B width=23.710938 customWidth=1 bestFit=1
+P: cols C:C width=4 customWidth=1 bestFit=1
+P: cols D:D width=15.570312 customWidth=1 bestFit=1
+P: cell A3 filled
+P: cell B3 filled
+P: cell A4 filled
+P: cell B4 filled
+P: cell C4 filled
+P: cell D4 filled
+P: cell A5 filled <alignment horizontal=left/>
+P: cell B5 filled
+P: cell C5 filled
+P: cell D5 filled
+P: cell A6 filled <alignment horizontal=left/>
+P: cell B6 filled
+P: cell C6 filled
+P: cell D6 filled
+P: cell A7 filled <alignment horizontal=left/>
+P: cell B7 filled
+P: cell C7 filled
+P: cell D7 filled
+P: cell A8 filled <alignment horizontal=left/>
+P: cell B8 filled
+P: cell C8 filled
+P: cell D8 filled
+P: cf B5:D8 pivot <cfRule look={<fill><patternFill><bgColor rgb=FFFFFF00/></patternFill></fill>} operator=greaterThan priority=1 type=cellIs><formula>5</formula></cfRule>
+P: cf B5:C7 pivot <cfRule look={<font><b/><i val=0/></font>} operator=lessThan priority=2 type=cellIs><formula>100</formula></cfRule>
+P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
+P: pivot PivotTable1 <location firstDataCol=1 firstDataRow=2 firstHeaderRow=1 ref=A3:D8/>
+P: pivot PivotTable1 conditional format scope=data priority=1: outline=0 fieldPosition=0 -2(selected=0):0
+P: pivot PivotTable1 conditional format scope=field priority=2: outline=0 collapsedLevelsAreSubtotals=1 fieldPosition=0 -2(selected=0):0 0(selected=0):* 2(selected=0):*
+P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
+== two conditions, the second first	96CD3CC31B1A
+sheet 1 P
+P: <sheetView><selection activeCell=B5 sqref=B5/></sheetView>
+P: cols A:A width=22.425781 customWidth=1 bestFit=1
+P: cols B:B width=23.710938 customWidth=1 bestFit=1
+P: cols C:C width=4 customWidth=1 bestFit=1
+P: cols D:D width=15.570312 customWidth=1 bestFit=1
+P: cell A3 filled
+P: cell B3 filled
+P: cell A4 filled
+P: cell B4 filled
+P: cell C4 filled
+P: cell D4 filled
+P: cell A5 filled <alignment horizontal=left/>
+P: cell B5 filled
+P: cell C5 filled
+P: cell D5 filled
+P: cell A6 filled <alignment horizontal=left/>
+P: cell B6 filled
+P: cell C6 filled
+P: cell D6 filled
+P: cell A7 filled <alignment horizontal=left/>
+P: cell B7 filled
+P: cell C7 filled
+P: cell D7 filled
+P: cell A8 filled <alignment horizontal=left/>
+P: cell B8 filled
+P: cell C8 filled
+P: cell D8 filled
+P: cf B5:D8 pivot <cfRule look={<fill><patternFill><bgColor rgb=FFFFFF00/></patternFill></fill>} operator=greaterThan priority=2 type=cellIs><formula>5</formula></cfRule>
+P: cf B5 pivot <cfRule look={<font><b/><i val=0/></font>} operator=lessThan priority=1 type=cellIs><formula>100</formula></cfRule>
+P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
+P: pivot PivotTable1 <location firstDataCol=1 firstDataRow=2 firstHeaderRow=1 ref=A3:D8/>
+P: pivot PivotTable1 conditional format scope=data priority=2: outline=0 fieldPosition=0 -2(selected=0):0
+P: pivot PivotTable1 conditional format priority=1: type=data collapsedLevelsAreSubtotals=1 fieldPosition=0 -2(selected=0):0 0:0 2(selected=0):0
+P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
+== a condition cleared	98D9D7D953ED
+sheet 1 P
+P: <sheetView><selection activeCell=B5 sqref=B5/></sheetView>
+P: cols A:A width=22.425781 customWidth=1 bestFit=1
+P: cols B:B width=23.710938 customWidth=1 bestFit=1
+P: cols C:C width=4 customWidth=1 bestFit=1
+P: cols D:D width=15.570312 customWidth=1 bestFit=1
+P: cell A3 filled
+P: cell B3 filled
+P: cell A4 filled
+P: cell B4 filled
+P: cell C4 filled
+P: cell D4 filled
+P: cell A5 filled <alignment horizontal=left/>
+P: cell B5 filled
+P: cell C5 filled
+P: cell D5 filled
+P: cell A6 filled <alignment horizontal=left/>
+P: cell B6 filled
+P: cell C6 filled
+P: cell D6 filled
+P: cell A7 filled <alignment horizontal=left/>
+P: cell B7 filled
+P: cell C7 filled
+P: cell D7 filled
+P: cell A8 filled <alignment horizontal=left/>
+P: cell B8 filled
+P: cell C8 filled
+P: cell D8 filled
+P: cf B6:D7 B8:D8 C5 D5 pivot <cfRule look={<fill><patternFill><bgColor rgb=FFFFFF00/></patternFill></fill>} operator=greaterThan priority=1 type=cellIs><formula>5</formula></cfRule>
+P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
+P: pivot PivotTable1 <location firstDataCol=1 firstDataRow=2 firstHeaderRow=1 ref=A3:D8/>
+P: pivot PivotTable1 conditional format priority=1: type=data collapsedLevelsAreSubtotals=1 fieldPosition=0 -2(selected=0):0 0:1,2 + type=data grandRow=1 outline=0 collapsedLevelsAreSubtotals=1 fieldPosition=0 -2(selected=0):0 + type=data collapsedLevelsAreSubtotals=1 fieldPosition=0 -2(selected=0):0 0:0 2(selected=0):1 + type=data grandCol=1 collapsedLevelsAreSubtotals=1 fieldPosition=0 -2(selected=0):0 0:0
+P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
+== a condition cleared of one cell	27C2D2C66E88
+sheet 1 P
+P: <sheetView><selection activeCell=B5 sqref=B5:C7/></sheetView>
+P: cols A:A width=22.425781 customWidth=1 bestFit=1
+P: cols B:B width=23.710938 customWidth=1 bestFit=1
+P: cols C:C width=4 customWidth=1 bestFit=1
+P: cols D:D width=15.570312 customWidth=1 bestFit=1
+P: cell A3 filled
+P: cell B3 filled
+P: cell A4 filled
+P: cell B4 filled
+P: cell C4 filled
+P: cell D4 filled
+P: cell A5 filled <alignment horizontal=left/>
+P: cell B5 filled
+P: cell C5 filled
+P: cell D5 filled
+P: cell A6 filled <alignment horizontal=left/>
+P: cell B6 filled
+P: cell C6 filled
+P: cell D6 filled
+P: cell A7 filled <alignment horizontal=left/>
+P: cell B7 filled
+P: cell C7 filled
+P: cell D7 filled
+P: cell A8 filled <alignment horizontal=left/>
+P: cell B8 filled
+P: cell C8 filled
+P: cell D8 filled
+P: cf B5:D5 B6 B7:D7 B8:D8 D6 pivot <cfRule look={<fill><patternFill><bgColor rgb=FFFFFF00/></patternFill></fill>} operator=greaterThan priority=1 type=cellIs><formula>5</formula></cfRule>
+P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
+P: pivot PivotTable1 <location firstDataCol=1 firstDataRow=2 firstHeaderRow=1 ref=A3:D8/>
+P: pivot PivotTable1 conditional format priority=1: type=data collapsedLevelsAreSubtotals=1 fieldPosition=0 -2(selected=0):0 0:0 + type=data collapsedLevelsAreSubtotals=1 fieldPosition=0 -2(selected=0):0 0:2 + type=data grandRow=1 outline=0 collapsedLevelsAreSubtotals=1 fieldPosition=0 -2(selected=0):0 + type=data collapsedLevelsAreSubtotals=1 fieldPosition=0 -2(selected=0):0 0:1 2(selected=0):0 + type=data grandCol=1 collapsedLevelsAreSubtotals=1 fieldPosition=0 -2(selected=0):0 0:1
+P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
+== a condition cleared of all cells	F6F418203729
+sheet 1 P
+P: <sheetView><selection activeCell=B5 sqref=B5:C7/></sheetView>
+P: cols A:A width=22.425781 customWidth=1 bestFit=1
+P: cols B:B width=23.710938 customWidth=1 bestFit=1
+P: cols C:C width=4 customWidth=1 bestFit=1
+P: cols D:D width=15.570312 customWidth=1 bestFit=1
+P: cell A3 filled
+P: cell B3 filled
+P: cell A4 filled
+P: cell B4 filled
+P: cell C4 filled
+P: cell D4 filled
+P: cell A5 filled <alignment horizontal=left/>
+P: cell B5 filled
+P: cell C5 filled
+P: cell D5 filled
+P: cell A6 filled <alignment horizontal=left/>
+P: cell B6 filled
+P: cell C6 filled
+P: cell D6 filled
+P: cell A7 filled <alignment horizontal=left/>
+P: cell B7 filled
+P: cell C7 filled
+P: cell D7 filled
+P: cell A8 filled <alignment horizontal=left/>
+P: cell B8 filled
+P: cell C8 filled
+P: cell D8 filled
+P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
+P: pivot PivotTable1 <location firstDataCol=1 firstDataRow=2 firstHeaderRow=1 ref=A3:D8/>
+P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
+== a condition and an item closed	FDCFB0574F99
+sheet 1 P
+P: <sheetView><selection activeCell=B6 sqref=B6/></sheetView>
+P: cols A:A width=22.425781 customWidth=1 bestFit=1
+P: cols B:B width=23.710938 customWidth=1 bestFit=1
+P: cols C:C width=4 customWidth=1 bestFit=1
+P: cols D:D width=15.570312 customWidth=1 bestFit=1
+P: cell A3 filled
+P: cell B3 filled
+P: cell A4 filled
+P: cell B4 filled
+P: cell C4 filled
+P: cell D4 filled
+P: cell A5 filled <alignment horizontal=left/>
+P: cell B5 filled
+P: cell C5 filled
+P: cell D5 filled
+P: cell A6 filled <alignment horizontal=left/>
+P: cell B6 filled
+P: cell C6 filled
+P: cell D6 filled
+P: cell A7 filled <alignment horizontal=left indent=1/>
+P: cell B7 filled
+P: cell C7 filled
+P: cell D7 filled
+P: cell A8 filled <alignment horizontal=left indent=1/>
+P: cell B8 filled
+P: cell C8 filled
+P: cell D8 filled
+P: cell A9 filled <alignment horizontal=left/>
+P: cell B9 filled
+P: cell C9 filled
+P: cell D9 filled
+P: cell A10 filled <alignment horizontal=left indent=1/>
+P: cell B10 filled
+P: cell C10 filled
+P: cell D10 filled
+P: cell A11 filled <alignment horizontal=left indent=1/>
+P: cell B11 filled
+P: cell C11 filled
+P: cell D11 filled
+P: cell A12 filled <alignment horizontal=left/>
+P: cell B12 filled
+P: cell C12 filled
+P: cell D12 filled
+P: cf B5:D12 pivot <cfRule look={<fill><patternFill><bgColor rgb=FFFFFF00/></patternFill></fill>} operator=greaterThan priority=1 type=cellIs><formula>5</formula></cfRule>
+P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
+P: pivot PivotTable1 <location firstDataCol=1 firstDataRow=2 firstHeaderRow=1 ref=A3:D12/>
+P: pivot PivotTable1 conditional format scope=data priority=1: outline=0 fieldPosition=0 -2(selected=0):0
+P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
+== a condition and another form	E4BAE43255BD
+sheet 1 P
+P: <sheetView><selection activeCell=B6 sqref=B6/></sheetView>
+P: cols A:A width=22.425781 customWidth=1 bestFit=1
+P: cols B:D width=4.425781 customWidth=1 bestFit=1
+P: cols E:E width=15.570312 customWidth=1 bestFit=1
+P: cell A3 filled
+P: cell C3 filled
+P: cell A4 filled
+P: cell B4 filled
+P: cell C4 filled
+P: cell D4 filled
+P: cell E4 filled
+P: cell A5 filled
+P: cell B5 filled
+P: cell C5 filled
+P: cell D5 filled
+P: cell E5 filled
+P: cell B6 filled
+P: cell C6 filled
+P: cell D6 filled
+P: cell E6 filled
+P: cell A7 filled
+P: cell C7 filled
+P: cell D7 filled
+P: cell E7 filled
+P: cell A8 filled
+P: cell B8 filled
+P: cell C8 filled
+P: cell D8 filled
+P: cell E8 filled
+P: cell B9 filled
+P: cell C9 filled
+P: cell D9 filled
+P: cell E9 filled
+P: cell A10 filled
+P: cell C10 filled
+P: cell D10 filled
+P: cell E10 filled
+P: cell A11 filled
+P: cell B11 filled
+P: cell C11 filled
+P: cell D11 filled
+P: cell E11 filled
+P: cell B12 filled
+P: cell C12 filled
+P: cell D12 filled
+P: cell E12 filled
+P: cell A13 filled
+P: cell C13 filled
+P: cell D13 filled
+P: cell E13 filled
+P: cell A14 filled
+P: cell C14 filled
+P: cell D14 filled
+P: cell E14 filled
+P: cf C5:E14 pivot <cfRule look={<fill><patternFill><bgColor rgb=FFFFFF00/></patternFill></fill>} operator=greaterThan priority=1 type=cellIs><formula>5</formula></cfRule>
+P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 compact=0 compactData=0 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
+P: pivot PivotTable1 <location firstDataCol=2 firstDataRow=2 firstHeaderRow=1 ref=A3:E14/>
+P: pivot PivotTable1 conditional format scope=data priority=1: outline=0 fieldPosition=0 -2(selected=0):0
+P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
+== a condition and a field moved to the columns	E35251B4AE94
+sheet 1 P
+P: <sheetView><selection activeCell=B6 sqref=B6/></sheetView>
+P: cols A:A width=22.425781 customWidth=1 bestFit=1
+P: cols B:B width=23.710938 customWidth=1 bestFit=1
+P: cols C:C width=3.140625 customWidth=1 bestFit=1
+P: cols D:D width=11.140625 customWidth=1 bestFit=1
+P: cols E:E width=5 customWidth=1 bestFit=1
+P: cols F:F width=3.140625 customWidth=1 bestFit=1
+P: cols G:G width=11.140625 customWidth=1 bestFit=1
+P: cols H:H width=15.570312 customWidth=1 bestFit=1
+P: cell A3 filled
+P: cell B3 filled
+P: cell B4 filled
+P: cell D4 filled
+P: cell E4 filled
+P: cell G4 filled
+P: cell H4 filled
+P: cell A5 filled
+P: cell B5 filled
+P: cell C5 filled
+P: cell E5 filled
+P: cell F5 filled
+P: cell A6 filled <alignment horizontal=left/>
+P: cell B6 filled
+P: cell C6 filled
+P: cell D6 filled
+P: cell E6 filled
+P: cell F6 filled
+P: cell G6 filled
+P: cell H6 filled
+P: cell A7 filled <alignment horizontal=left/>
+P: cell B7 filled
+P: cell C7 filled
+P: cell D7 filled
+P: cell E7 filled
+P: cell F7 filled
+P: cell G7 filled
+P: cell H7 filled
+P: cell A8 filled <alignment horizontal=left/>
+P: cell B8 filled
+P: cell C8 filled
+P: cell D8 filled
+P: cell E8 filled
+P: cell F8 filled
+P: cell G8 filled
+P: cell H8 filled
+P: cell A9 filled <alignment horizontal=left/>
+P: cell B9 filled
+P: cell C9 filled
+P: cell D9 filled
+P: cell E9 filled
+P: cell F9 filled
+P: cell G9 filled
+P: cell H9 filled
+P: cf B6:H9 pivot <cfRule look={<fill><patternFill><bgColor rgb=FFFFFF00/></patternFill></fill>} operator=greaterThan priority=1 type=cellIs><formula>5</formula></cfRule>
+P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
+P: pivot PivotTable1 <location firstDataCol=1 firstDataRow=3 firstHeaderRow=1 ref=A3:H9/>
+P: pivot PivotTable1 conditional format scope=data priority=1: outline=0 fieldPosition=0 -2(selected=0):0
+P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
+== a condition and a new item	792895D94753
+sheet 1 P
+P: <sheetView><selection activeCell=B5 sqref=B5:C7/></sheetView>
+P: cols A:A width=22.425781 customWidth=1 bestFit=1
+P: cols B:B width=23.710938 customWidth=1 bestFit=1
+P: cols C:C width=4 customWidth=1 bestFit=1
+P: cols D:D width=15.570312 customWidth=1 bestFit=1
+P: cell A3 filled
+P: cell B3 filled
+P: cell A4 filled
+P: cell B4 filled
+P: cell C4 filled
+P: cell D4 filled
+P: cell A5 filled <alignment horizontal=left/>
+P: cell B5 filled
+P: cell C5 filled
+P: cell D5 filled
+P: cell A6 filled <alignment horizontal=left/>
+P: cell B6 filled
+P: cell C6 filled
+P: cell D6 filled
+P: cell A7 filled <alignment horizontal=left/>
+P: cell B7 filled
+P: cell C7 filled
+P: cell D7 filled
+P: cell A8 filled <alignment horizontal=left/>
+P: cell B8 filled
+P: cell D8 filled
+P: cell A9 filled <alignment horizontal=left/>
+P: cell B9 filled
+P: cell C9 filled
+P: cell D9 filled
+P: cf B5 pivot <cfRule look={<fill><patternFill><bgColor rgb=FFFFFF00/></patternFill></fill>} operator=greaterThan priority=1 type=cellIs><formula>5</formula></cfRule>
+P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
+P: pivot PivotTable1 <location firstDataCol=1 firstDataRow=2 firstHeaderRow=1 ref=A3:D9/>
+P: pivot PivotTable1 conditional format priority=1: type=data collapsedLevelsAreSubtotals=1 fieldPosition=0 -2(selected=0):0 0:0 2(selected=0):0
+P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
+== a condition and items sorted	4709E3EBE5D1
+sheet 1 P
+P: <sheetView><selection activeCell=B5 sqref=B5/></sheetView>
+P: cols A:A width=22.425781 customWidth=1 bestFit=1
+P: cols B:B width=23.710938 customWidth=1 bestFit=1
+P: cols C:C width=4 customWidth=1 bestFit=1
+P: cols D:D width=15.570312 customWidth=1 bestFit=1
+P: cell A3 filled
+P: cell B3 filled
+P: cell A4 filled
+P: cell B4 filled
+P: cell C4 filled
+P: cell D4 filled
+P: cell A5 filled <alignment horizontal=left/>
+P: cell B5 filled
+P: cell C5 filled
+P: cell D5 filled
+P: cell A6 filled <alignment horizontal=left/>
+P: cell B6 filled
+P: cell C6 filled
+P: cell D6 filled
+P: cell A7 filled <alignment horizontal=left/>
+P: cell B7 filled
+P: cell C7 filled
+P: cell D7 filled
+P: cell A8 filled <alignment horizontal=left/>
+P: cell B8 filled
+P: cell C8 filled
+P: cell D8 filled
+P: cf B7 pivot <cfRule look={<fill><patternFill><bgColor rgb=FFFFFF00/></patternFill></fill>} operator=greaterThan priority=1 type=cellIs><formula>5</formula></cfRule>
+P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
+P: pivot PivotTable1 <location firstDataCol=1 firstDataRow=2 firstHeaderRow=1 ref=A3:D8/>
+P: pivot PivotTable1 conditional format priority=1: type=data collapsedLevelsAreSubtotals=1 fieldPosition=0 -2(selected=0):0 0:2 2(selected=0):0
+P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
+== a condition and rows inserted above	DD245B3AA2D1
+sheet 1 P
+P: <sheetView><selection activeCell=B5 sqref=B5/></sheetView>
+P: cols A:A width=22.425781 customWidth=1 bestFit=1
+P: cols B:B width=23.710938 customWidth=1 bestFit=1
+P: cols C:C width=4 customWidth=1 bestFit=1
+P: cols D:D width=15.570312 customWidth=1 bestFit=1
+P: cell A5 filled
+P: cell B5 filled
+P: cell A6 filled
+P: cell B6 filled
+P: cell C6 filled
+P: cell D6 filled
+P: cell A7 filled <alignment horizontal=left/>
+P: cell B7 filled
+P: cell C7 filled
+P: cell D7 filled
+P: cell A8 filled <alignment horizontal=left/>
+P: cell B8 filled
+P: cell C8 filled
+P: cell D8 filled
+P: cell A9 filled <alignment horizontal=left/>
+P: cell B9 filled
+P: cell C9 filled
+P: cell D9 filled
+P: cell A10 filled <alignment horizontal=left/>
+P: cell B10 filled
+P: cell C10 filled
+P: cell D10 filled
+P: cf B7:D10 pivot <cfRule look={<fill><patternFill><bgColor rgb=FFFFFF00/></patternFill></fill>} operator=greaterThan priority=1 type=cellIs><formula>5</formula></cfRule>
+P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
+P: pivot PivotTable1 <location firstDataCol=1 firstDataRow=2 firstHeaderRow=1 ref=A5:D10/>
+P: pivot PivotTable1 conditional format scope=data priority=1: outline=0 fieldPosition=0 -2(selected=0):0
+P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>

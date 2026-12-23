@@ -65,13 +65,13 @@ pivot-done
 
 == the first field tabular alone
 base P
-pivot cube "row A" "row B" "column C" "value N sum T" "set field A LayoutForm tabular"
+pivot cube "row A" "row B" "column C" "value N sum T" "set field A LayoutForm xlTabular"
 pivot refresh
 pivot-done
 
 == the second field tabular alone
 base P
-pivot cube "row A" "row B" "column C" "value N sum T" "set field B LayoutForm tabular"
+pivot cube "row A" "row B" "column C" "value N sum T" "set field B LayoutForm xlTabular"
 pivot refresh
 pivot-done
 

@@ -81,12 +81,43 @@ sealed partial class PivotLayout
             foreach (var (row, column, value, style) in cells)
                 Cell(row, column, value, style);
         }
+        else
+            Frame();
         Definition();
         table.Write();
         PivotFormats.Lay(table);
         // Excel makes the table's columns as wide as they need whenever it lays the table out, unless told not to.
         if (table.AutoFit && Editing.Refusals.Protection(table.Sheet) == null)
-            table.Sheet.AutoFitColumns(Taken);
+            table.Sheet.AutoFitColumns(Taken, Together);
+    }
+
+    /// <summary>
+    /// The columns of a table are not all fitted each by itself. Where the labels of the row fields stand in columns of
+    /// their own, only the last of these is fitted, the others keep their width; and unless the column fields are compact,
+    /// the columns of the innermost items below one item share the width the widest of them needs, the captions above
+    /// them included (measured: make p6 and p7).
+    /// </summary>
+    void Together(int[] needed)
+    {
+        Array.Clear(needed, 0, Math.Clamp(firstDataColumn - 1, 0, needed.Length));
+        if (Empty || Columns.Fields.Count == 0 || Compact(Columns, 0))
+            return;
+        for (var j = 0; j < Columns.Lines.Count; j++)
+        {
+            var first = j;
+            if (!Inner(j))
+                continue;
+            while (j + 1 < Columns.Lines.Count && Inner(j + 1) && Columns.Lines[j + 1].Repeat >= Columns.Fields.Count - 1)
+                j++;
+            var last = Math.Min(firstDataColumn + j, needed.Length - 1);
+            var widest = 0;
+            for (var c = firstDataColumn + first; c <= last; c++)
+                widest = Math.Max(widest, needed[c]);
+            for (var c = firstDataColumn + first; c <= last; c++)
+                needed[c] = widest;
+        }
+
+        bool Inner(int line) => Columns.Lines[line].Type == "data" && Columns.Lines[line].Path.Count == Columns.Fields.Count;
     }
 
     // ------------------------------------------------------------------------------------------------------------
@@ -104,11 +135,33 @@ sealed partial class PivotLayout
         var key = (numberFormat, indent, left, button);
         if (styles.TryGetValue(key, out var known))
             return known;
-        var alignment = left || indent > 0 ? new CellAlignment { Horizontal = HorizontalAlignment.Left, Indent = Math.Min(indent, 250) } : null;
+        // On top of what the workbook's default format says of the alignment.
+        var alignment = left || indent > 0 ? Styles.CellFormat(0).Alignment with { Horizontal = HorizontalAlignment.Left, Indent = Math.Min(indent, 250) } : null;
         var index = Styles.EnsureCellFormat(0, numberFormat, null, alignment, null);
         if (button)
             index = Styles.EnsurePivotButton(index, true);
         return styles[key] = index;
+    }
+
+    /// <summary>
+    /// The place of a table with nothing in it yet: gray lines around it, and between its cells lines in the color of the
+    /// window, which hide the grid (measured with the empty tables of the corpus).
+    /// </summary>
+    void Frame()
+    {
+        var (gray, window) = (new BorderEdge(BorderStyle.Thin, StyleColor.FromRgb(0xABABAB)), new BorderEdge(BorderStyle.Thin, StyleColor.FromPalette(65)));
+        for (var row = Location.Row; row <= Location.LastRow; row++)
+        {
+            for (var column = Location.Column; column <= Location.LastColumn; column++)
+            {
+                var border = new Xlsx.Styles.CellBorder
+                {
+                    Left = column == Location.Column ? gray : window, Top = row == Location.Row ? gray : window,
+                    Right = column == Location.LastColumn ? gray : default, Bottom = row == Location.LastRow ? gray : default,
+                };
+                Cell(row, column, CellValue.Empty, Styles.EnsureBorders(0, border));
+            }
+        }
     }
 
     void Cell(int row, int column, CellValue value, int style = 0)
@@ -317,7 +370,8 @@ sealed partial class PivotLayout
                 {
                     if (definition.ShowMissing && definition.MissingCaption is { Length: > 0 } missing)
                         value = Caption(missing);
-                    else
+                    // A cell without a value has the data field's number format all the same (measured with the corpus).
+                    else if (formats[d] == 0)
                         continue;
                 }
                 else if (value.IsError && definition.ShowError && definition.ErrorCaption != null)

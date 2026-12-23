@@ -28,12 +28,16 @@ public sealed partial class Worksheet
     }
 
     /// <summary>Makes the columns of a range as wide as the contents of the range's cells need.</summary>
-    public void AutoFitColumns(RangeRef range)
+    public void AutoFitColumns(RangeRef range) => AutoFitColumns(range, null);
+
+    /// <summary>Makes the columns of a range as wide as its cells need, after a change of the pixels found for each: 0 leaves a column as it is.</summary>
+    internal void AutoFitColumns(RangeRef range, Action<int[]>? change)
     {
         Checked(range);
         Formattable("formatColumns");
         Load();
         var needed = new Fitting(this, Zoom).Columns(range.Column, range.LastColumn, range.Row, range.LastRow);
+        change?.Invoke(needed);
         for (var i = 0; i < needed.Length; i++)
         {
             if (needed[i] > 0)

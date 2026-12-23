@@ -20,9 +20,12 @@ namespace XlsxCheck.Make;
 /// pivot-format "A[Ax] 'Total N'" 0 fill=#FFFF00   the cells PivotSelect names by a mode get a look
 /// pivot-scope B5 data for=rows              the last conditional format of the cell is for all values of the data field
 /// pivot-details B5                          the records of a value on a sheet of their own
+/// pivot-shown                               the colors the cells of the table show, their conditional formats and all, on a sheet Shown
+/// clear-all A3:D8                           cells cleared of all they have
 /// border-all B5:C7 thin                     Range.Borders as a whole gets a style
 /// insert-rows 1:2                           rows inserted above these
 /// pivot-done                                the data's sheet deleted: what cells look like is told of the table's sheet alone
+/// pivot-done values                         the same, and what the table's cells hold and what its cache says is told as well
 /// </code>
 /// A script's workbook begins with the sheet P ("base P").
 /// </summary>
@@ -41,12 +44,20 @@ sealed class PivotMake : MakeWords
     /// <summary>The steps of a line: the first word of a block's first line names the data the table is made of.</summary>
     static IEnumerable<PivotStep> Steps(MakeLine line, bool made) => line.Words.Skip(made ? 0 : 1).Select(word => PivotScript.Step(word, line.Number));
 
-    /// <summary>The first steps of a table: its data, and where it stands.</summary>
+    /// <summary>The first steps of a table: its data, and where it stands; the ranges it consolidates come before it.</summary>
     static IEnumerable<PivotStep> Begin(MakeLine line)
     {
+        if (line.Words.Exists(w => w.StartsWith("consolidate ", StringComparison.Ordinal)))
+            return [];
         using var source = PivotData.All[line[0]]();
         return [PivotScript.Step($"source Data!A1:{source.Sheets[0].UsedRange!.Value.Last}", line.Number), PivotScript.Step("place P!A3", line.Number)];
     }
+
+    /// <summary>The sheet the values of whose cells are told, too.</summary>
+    const string Told = "Values";
+
+    /// <summary>The sheet of the colors the table's cells show.</summary>
+    const string Shown = "Shown";
 
     public override bool Engine(Workbook book, Worksheet sheet, MakeLine line)
     {
@@ -57,17 +68,19 @@ sealed class PivotMake : MakeWords
                 if (!made)
                 {
                     using var source = PivotData.All[line[0]]();
-                    var from = source.Sheets[0];
-                    var data = book.AddSheet(after: book.Sheets[^1]);
-                    data.Name = "Data";
-                    var used = from.UsedRange!.Value;
-                    for (var r = 0; r <= used.LastRow; r++)
+                    foreach (var from in source.Sheets)
                     {
-                        for (var c = 0; c <= used.LastColumn; c++)
+                        var data = book.AddSheet(after: book.Sheets[^1]);
+                        data.Name = from.Name;
+                        var used = from.UsedRange!.Value;
+                        for (var r = 0; r <= used.LastRow; r++)
                         {
-                            data.SetValue(r, c, from[r, c]);
-                            if (from.Style(r, c).NumberFormatCode is { Length: > 0 } format && format != "General")
-                                data.SetNumberFormat(r, c, format);
+                            for (var c = 0; c <= used.LastColumn; c++)
+                            {
+                                data.SetValue(r, c, from[r, c]);
+                                if (from.Style(r, c).NumberFormatCode is { Length: > 0 } format && format != "General")
+                                    data.SetNumberFormat(r, c, format);
+                            }
                         }
                     }
                 }
@@ -83,6 +96,25 @@ sealed class PivotMake : MakeWords
             case "insert-rows":
                 sheet.InsertRows(RangeRef.Parse(line[0]).Row, RangeRef.Parse(line[0]).Rows);
                 return true;
+            case "clear-all":
+                sheet.ClearCells(RangeRef.Parse(line[0]));
+                return true;
+            case "pivot-shown":
+                {
+                    var from = book.Sheet("P")!;
+                    var shown = book.AddSheet(after: book.Sheets[^1]);
+                    shown.Name = Shown;
+                    var range = from.PivotTables[0].Location;
+                    for (var r = range.Row; r <= range.LastRow; r++)
+                    {
+                        for (var c = range.Column; c <= range.LastColumn; c++)
+                        {
+                            if (from.DisplayFormat(r, c).Fill is { Pattern: FillPattern.Solid, Foreground: { } color })
+                                shown.SetValue(r, c, (double)(book.Styles.Resolve(color) ?? 0));
+                        }
+                    }
+                    return true;
+                }
             case "pivot-format":
                 {
                     var table = book.Sheet("P")!.PivotTables[0];
@@ -91,12 +123,21 @@ sealed class PivotMake : MakeWords
                     return true;
                 }
             case "pivot-done":
-                book.DeleteSheet(book.Sheet("Data")!);
+                foreach (var data in DataSheets)
+                {
+                    if (book.Sheet(data) is { } gone)
+                        book.DeleteSheet(gone);
+                }
+                if (line.Words is ["values"])
+                    book.Sheet("P")!.Name = Told;
                 return true;
             default:
                 return false;
         }
     }
+
+    /// <summary>The names of the sheets the data of all sets stand on.</summary>
+    static readonly string[] DataSheets = ["Data", "North", "South", "West"];
 
     [SupportedOSPlatform("windows")]
     bool Ask(object app, object book, MakeLine line)
@@ -113,7 +154,8 @@ sealed class PivotMake : MakeWords
                         source.Save(path);
                     var sheets = Com.Get(book, "Worksheets");
                     var from = Com.Call(Com.Get(app, "Workbooks"), "Open", path, 0, true)!;
-                    Com.Call(Com.Get(Com.Get(from, "Worksheets"), "Item", 1), "Copy", Type.Missing, Com.Get(sheets, "Item", (int)Com.Get(sheets, "Count")!)!);
+                    for (var i = 1; i <= (int)Com.Get(Com.Get(from, "Worksheets"), "Count")!; i++)
+                        Com.Call(Com.Get(Com.Get(from, "Worksheets"), "Item", i), "Copy", Type.Missing, Com.Get(sheets, "Item", (int)Com.Get(sheets, "Count")!)!);
                     Com.Call(from, "Close", false);
                     Com.Call(Com.Get(sheets, "Item", "P"), "Activate");
                 }
@@ -141,6 +183,28 @@ sealed class PivotMake : MakeWords
             case "pivot-details":
                 Com.Set(Table("Range", line[0]), "ShowDetail", true);
                 return true;
+            case "clear-all":
+                Com.Call(Table("Range", line[0]), "Clear");
+                return true;
+            case "pivot-shown":
+                {
+                    var from = Com.Get(Player(book, () => new PivotTruth.Player(book)).Table, "TableRange1")!;
+                    var sheets = Com.Get(book, "Worksheets");
+                    var shown = Com.Call(sheets, "Add", Type.Missing, Com.Get(sheets, "Item", (int)Com.Get(sheets, "Count")!)!)!;
+                    Com.Set(shown, "Name", Shown);
+                    foreach (var cell in (System.Collections.IEnumerable)Com.Get(from, "Cells")!)
+                    {
+                        var interior = Com.Get(Com.Get(cell, "DisplayFormat"), "Interior");
+                        const int none = -4142;
+                        if (Convert.ToInt32(Com.Get(interior, "Pattern")) == none)
+                            continue;
+                        // Excel's colors have the red in their lowest byte.
+                        var color = Convert.ToInt32(Com.Get(interior, "Color"));
+                        Com.Set(Com.Get(Com.Get(shown, "Cells"), "Item", (int)Com.Get(cell, "Row")!, (int)Com.Get(cell, "Column")!), "Value", (double)((color & 255) << 16 | color & 0xFF00 | color >> 16 & 255));
+                    }
+                    Com.Call(Com.Get(sheets, "Item", "P"), "Activate");
+                    return true;
+                }
             case "pivot-format":
                 {
                     var table = Player(book, () => new PivotTruth.Player(book)).Table;
@@ -150,8 +214,17 @@ sealed class PivotMake : MakeWords
                     return true;
                 }
             case "pivot-done":
-                Com.Call(Com.Get(Com.Get(book, "Worksheets"), "Item", "Data"), "Delete");
-                return true;
+                {
+                    var sheets = Com.Get(book, "Worksheets");
+                    for (var i = (int)Com.Get(sheets, "Count")!; i >= 1; i--)
+                    {
+                        if (DataSheets.Contains((string)Com.Get(Com.Get(sheets, "Item", i), "Name")!))
+                            Com.Call(Com.Get(sheets, "Item", i), "Delete");
+                    }
+                    if (line.Words is ["values"])
+                        Com.Set(Com.Get(sheets, "Item", "P"), "Name", Told);
+                    return true;
+                }
             default:
                 return false;
         }
@@ -176,8 +249,18 @@ sealed class PivotMake : MakeWords
         Dictionary<string, string>? codes = null;
         var names = MakeFacts.Xml(file, main)!.Descendants().Where(e => e.Name.LocalName == "sheet")
             .ToDictionary(e => relations[(string)e.Attributes().First(a => a.Name.LocalName == "id" && a.Name.NamespaceName.Length > 0)].Target, e => (string)e.Attribute("name")!);
+        if (names.ContainsValue(Told))
+        {
+            foreach (var fact in relations.Values.Where(r => r.Type.EndsWith("/pivotCacheDefinition", StringComparison.Ordinal)).OrderBy(r => r.Target, StringComparer.Ordinal).SelectMany(r => Cache(file, r.Target)))
+                yield return fact;
+        }
         foreach (var (part, sheet) in names)
         {
+            if (names.ContainsValue(Told) || sheet == Shown)
+            {
+                foreach (var row in Values(file, relations, MakeFacts.Xml(file, part)!, places: sheet == Shown))
+                    yield return $"{sheet}: {row}";
+            }
             foreach (var relation in MakeFacts.Relations(file, part).Values.Where(r => r.Type.EndsWith("/pivotTable", StringComparison.Ordinal)).OrderBy(r => r.Target, StringComparer.Ordinal))
             {
                 if (looks == null || codes == null)
@@ -189,8 +272,21 @@ sealed class PivotMake : MakeWords
                 var root = MakeFacts.Xml(file, relation.Target)!;
                 var name = $"{sheet}: pivot {(string?)root.Attribute("name")}";
                 yield return $"{name} {Own(root)}";
+                if (names.ContainsValue(Told))
+                {
+                    var place = 0;
+                    foreach (var field in root.Elements().Where(e => e.Name.LocalName == "pivotFields").Elements())
+                        yield return $"{name} field {place++} {string.Join(" ", field.Attributes().Select(a => $"{a.Name.LocalName}={a.Value}").Order(StringComparer.Ordinal))}: {string.Join(" ", field.Elements().Select(e => MakeFacts.Canonical(e)))}";
+                }
                 foreach (var element in root.Elements())
                 {
+                    if (names.ContainsValue(Told) && element.Name.LocalName is "pageFields" or "rowFields" or "colFields" or "filters" or "rowHierarchiesUsage")
+                        yield return $"{name} {MakeFacts.Canonical(element)}";
+                    if (names.ContainsValue(Told) && element.Name.LocalName == "extLst")
+                    {
+                        foreach (var extension in element.Elements().Elements().Where(e => e.HasAttributes))
+                            yield return $"{name} extension {MakeFacts.Canonical(extension)}";
+                    }
                     if (element.Name.LocalName is "location" or "pivotTableStyleInfo")
                         yield return $"{name} {MakeFacts.Canonical(element)}";
                     else if (element.Name.LocalName == "dataFields")
@@ -226,7 +322,7 @@ sealed class PivotMake : MakeWords
                 }
             }
             // The tables the details of a value are shown as, with what stands in them.
-            foreach (var relation in MakeFacts.Relations(file, part).Values.Where(r => pivots && r.Type.EndsWith("/table", StringComparison.Ordinal)).OrderBy(r => r.Target, StringComparer.Ordinal))
+            foreach (var relation in MakeFacts.Relations(file, part).Values.Where(r => pivots && !names.ContainsValue(Told) && r.Type.EndsWith("/table", StringComparison.Ordinal)).OrderBy(r => r.Target, StringComparer.Ordinal))
             {
                 yield return $"{sheet}: table {MakeFacts.Canonical(MakeFacts.Xml(file, relation.Target)!)}";
                 foreach (var row in Values(file, relations, MakeFacts.Xml(file, part)!))
@@ -235,8 +331,36 @@ sealed class PivotMake : MakeWords
         }
     }
 
+    /// <summary>What a cache's definition says: its own attributes, its source, its fields with their items, and its records.</summary>
+    static IEnumerable<string> Cache(ZipArchive file, string part)
+    {
+        var root = MakeFacts.Xml(file, part)!;
+        yield return "cache " + string.Join(" ", root.Attributes().Where(a => !a.IsNamespaceDeclaration && a.Name.NamespaceName.Length == 0 && a.Name.LocalName is not ("refreshedBy" or "refreshedDate" or "refreshedDateIso"))
+            .Select(a => $"{a.Name.LocalName}={a.Value}").Order(StringComparer.Ordinal));
+        foreach (var element in root.Elements())
+        {
+            if (element.Name.LocalName == "cacheFields")
+            {
+                foreach (var field in element.Elements())
+                    yield return "cache " + MakeFacts.Canonical(field);
+            }
+            else if (element.Name.LocalName != "extLst")
+                yield return "cache " + MakeFacts.Canonical(element);
+        }
+        var records = MakeFacts.Relations(file, part).Values.FirstOrDefault(r => r.Type.EndsWith("/pivotCacheRecords", StringComparison.Ordinal));
+        if (records.Target == null)
+        {
+            yield return "cache without records";
+            yield break;
+        }
+        var number = 0;
+        foreach (var record in MakeFacts.Xml(file, records.Target)!.Elements().Take(60))
+            yield return $"cache record {++number}: {string.Concat(record.Elements().Select(e => MakeFacts.Canonical(e)))}";
+    }
+
     /// <summary>The values of a sheet, a line for each row.</summary>
-    static IEnumerable<string> Values(ZipArchive file, Dictionary<string, MakeFacts.Relation> relations, XElement sheet)
+    /// <param name="places">Whether each value stands behind its cell.</param>
+    static IEnumerable<string> Values(ZipArchive file, Dictionary<string, MakeFacts.Relation> relations, XElement sheet, bool places = false)
     {
         var texts = relations.Values.FirstOrDefault(r => r.Type.EndsWith("/sharedStrings", StringComparison.Ordinal)) is { } strings
             ? MakeFacts.Xml(file, strings.Target)!.Elements().Select(si => string.Concat(si.Descendants().Where(e => e.Name.LocalName == "t").Select(e => e.Value))).ToList() : [];
@@ -245,6 +369,8 @@ sealed class PivotMake : MakeWords
             var cells = row.Elements().Where(e => e.Name.LocalName == "c").Select(c =>
             {
                 var value = c.Elements().FirstOrDefault(e => e.Name.LocalName == "v")?.Value ?? string.Concat(c.Descendants().Where(e => e.Name.LocalName == "t").Select(e => e.Value));
+                if (places)
+                    return $"{(string?)c.Attribute("r")}={int.Parse(value, System.Globalization.CultureInfo.InvariantCulture):X6}";
                 return (string?)c.Attribute("t") is "s" ? $"\"{texts[int.Parse(value, System.Globalization.CultureInfo.InvariantCulture)]}\"" : (string?)c.Attribute("t") is "inlineStr" or "str" ? $"\"{value}\"" : value;
             });
             yield return $"values {(string?)row.Attribute("r")}: {string.Join(" | ", cells)}";
@@ -274,7 +400,7 @@ sealed class PivotMake : MakeWords
         foreach (var fill in plain.Descendants().Where(e => e.Name.LocalName == "patternFill" && (string?)e.Attribute("patternType") == "solid"))
             fill.Attribute("patternType")!.Remove();
         plain.Descendants().Where(e => e.Name.LocalName is "family" or "charset" || e.Name.LocalName == "scheme" && (string?)e.Attribute("val") == "none").ToList().ForEach(e => e.Remove());
-        foreach (var part in plain.Elements().Where(e => e.Name.LocalName is "font" or "border").ToList())
+        foreach (var part in plain.Descendants().Where(e => e.Name.LocalName is "font" or "border" or "patternFill").ToList())
             part.ReplaceNodes(part.Elements().OrderBy(e => e.Name.LocalName, StringComparer.Ordinal).ToList());
         return "{" + string.Concat(plain.Elements().OrderBy(e => e.Name.LocalName, StringComparer.Ordinal).Select(e => MakeFacts.Canonical(e))) + "}";
     }

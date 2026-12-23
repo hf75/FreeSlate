@@ -107,13 +107,13 @@ pivot-details B5
 pivot-done
 == grouped items
 base P
-pivot sales "row Region" "value Amount sum T" "groupitems Region Both East West"
+pivot sales "row Region" "value Amount sum T" "groupitems Region East West"
 pivot-details B4
 pivot-done
 == a calculated field
 base P
 pivot cube "row A" "column C" "value N sum T"
-pivot "calcfield Double =N*2" "value Double sum D"
+pivot "calcfield Double =N*2" "value Double sum E"
 pivot-details C6
 pivot-done
 == a calculated item
@@ -186,4 +186,75 @@ pivot-done
 base P
 pivot headers "row Kind" "value Amount sum T"
 pivot-details B4
+pivot-done
+== no records
+base P
+pivot gaps "row A" "row B" "column C" "value N sum T"
+pivot-details B8
+pivot-done
+== all records, sorted the other way
+base P
+pivot cube "row A" "column C" "value N sum T"
+pivot "sort A descending"
+pivot-details D8
+pivot-done
+== all records, an item moved
+base P
+pivot cube "row A" "column C" "value N sum T"
+pivot "move A Az 1"
+pivot-details D8
+pivot-done
+== all records, dates grouped
+base P
+pivot dates "row Day" "column Kind" "value Amount sum T" "group Day years"
+pivot-details D9
+pivot-done
+== all records, numbers grouped
+base P
+pivot numbers "row Age" "value Amount sum T" "group Age auto auto 20"
+pivot-details B8
+pivot-done
+== a group of items
+base P
+pivot sales "row Region" "value Amount sum T" "groupitems Region East West"
+pivot-details B4
+pivot-done
+== all records of two data fields
+base P
+pivot cube "row A" "column C" "value N sum T" "value M sum U"
+pivot-details F9
+pivot-done
+== times
+base P
+pivot times "column Time" "value Amount sum T"
+pivot-details B5
+pivot-done
+== a new item since
+base P
+pivot cube "row A" "column C" "value N sum T"
+pivot "change Data!A2 Aa" refresh
+pivot-details D9
+pivot-done
+== several ranges
+base P
+pivot quarters "consolidate North!A1:D4 North" "consolidate South!A1:E5 South" "place P!A3"
+pivot-details B5
+pivot-details F9
+pivot-done
+== a label opened and closed
+base P
+pivot cube "row A" "row B" "column C" "value N sum T"
+label-details A5 false
+label-details A8 false
+label-details A5 true
+pivot-done
+== a label inside opened and closed
+base P
+pivot cube "row A" "row B" "row D" "value N sum T"
+label-details A5 false
+pivot-done
+== a grand total opened
+base P
+pivot cube "row A" "column C" "value N sum T"
+label-details A8 false
 pivot-done

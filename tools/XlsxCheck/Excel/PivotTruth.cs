@@ -193,6 +193,7 @@ public static class PivotTruth
         object? cache;
         object? asked;
         int tables, questions;
+        readonly List<object> consolidated = [];
 
         internal object Table => table ?? throw new FormatException("no pivot table made yet: a 'place' line comes first");
 
@@ -203,6 +204,24 @@ public static class PivotTruth
                 case "source":
                     cache = Call(Get(book, "PivotCaches"), "Create", Database, SourceText(step), Version);
                     break;
+                case "consolidate":
+                    // The range, or a name of one, and its items.
+                    consolidated.Add(new object[] { step.Arg(0).Contains('!') ? SourceText(step) : step.Arg(0) }.Concat(step.Args[1..]).ToArray());
+                    break;
+                case "place" when consolidated.Count > 0:
+                    {
+                        const int consolidation = 3;
+                        cache = Call(Get(book, "PivotCaches"), "Create", consolidation, consolidated.ToArray(), Version);
+                        consolidated.Clear();
+                        Do(step);
+                        break;
+                    }
+                case "do":
+                    {
+                        var (target, rest) = Target(step);
+                        Call(target, rest[0], [.. rest[1..].Select(Constant)]);
+                        break;
+                    }
                 case "table" when step.Args.Length >= 2:
                     {
                         // A table (list object) over a range, named.
@@ -402,16 +421,7 @@ public static class PivotTruth
         /// <summary>set table|field F|data D Property value: a property as Excel's object model names it.</summary>
         void SetProperty(PivotStep step)
         {
-            var (target, rest) = step.Arg(0) switch
-            {
-                "table" => (Table, step.Args[1..]),
-                "field" => (Call(Table, "PivotFields", step.Arg(1))!, step.Args[2..]),
-                "data" => (Call(Get(Table, "DataFields"), "Item", step.Arg(1))!, step.Args[2..]),
-                "item" => (Call(Call(Table, "PivotFields", step.Arg(1)), "PivotItems", step.Arg(2))!, step.Args[3..]),
-                "cache" => (Get(Table, "PivotCache")!, step.Args[1..]),
-                "values" => (Get(Table, "DataPivotField")!, step.Args[1..]),
-                _ => throw new FormatException(step.Text),
-            };
+            var (target, rest) = Target(step);
             if (rest.Length < 2)
                 throw new FormatException(step.Text);
             var property = rest[0];
@@ -427,6 +437,18 @@ public static class PivotTruth
             }
             Set(target, property, property is "NumberFormat" or "Caption" ? rest[1] : Constant(rest[1]));
         }
+
+        /// <summary>The object a line sets or calls something of, and the words after it.</summary>
+        (object Target, string[] Words) Target(PivotStep step) => step.Arg(0) switch
+        {
+            "table" => (Table, step.Args[1..]),
+            "field" => (Call(Table, "PivotFields", step.Arg(1))!, step.Args[2..]),
+            "data" => (Call(Get(Table, "DataFields"), "Item", step.Arg(1))!, step.Args[2..]),
+            "item" => (Call(Call(Table, "PivotFields", step.Arg(1)), "PivotItems", step.Arg(2))!, step.Args[3..]),
+            "cache" => (Get(Table, "PivotCache")!, step.Args[1..]),
+            "values" => (Get(Table, "DataPivotField")!, step.Args[1..]),
+            _ => throw new FormatException(step.Text),
+        };
 
         void Group(PivotStep step)
         {

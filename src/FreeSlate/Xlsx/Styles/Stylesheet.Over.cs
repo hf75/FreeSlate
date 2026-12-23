@@ -199,6 +199,9 @@ public sealed partial class Stylesheet
         if ((other.Lines & ~format.Lines) != 0 || other.NamesPattern && !format.NamesPattern)
             return false;
         var (all, some) = (ChangeOver(format), ChangeOver(other));
+        // No fill names no color: that of the fill before stays behind it (measured: make p1, "filled, then no fill").
+        if (format.Fill is { Gradient: null, Pattern: FillPattern.None, Foreground: null, Background: null } && other.Fill is { } filled && (filled.Gradient != null || filled.Foreground != null || filled.Background != null))
+            return false;
         static bool Kept(object? own, object? asked) => asked == null || own != null;
         return Kept(all.NumberFormat, some.NumberFormat) && Kept(all.FontName ?? (object?)all.FontScheme, some.FontName ?? (object?)some.FontScheme) && Kept(all.FontSize, some.FontSize) && Kept(all.Bold, some.Bold)
             && Kept(all.Italic, some.Italic) && Kept(all.Strike, some.Strike) && Kept(all.Underline, some.Underline) && Kept(all.VerticalAlign, some.VerticalAlign) && Kept(all.FontColor, some.FontColor)

@@ -110,7 +110,7 @@ pivot-done
 
 == rows, compact but one, narrowed
 base P
-pivot sales "row Region" "row Product" "row Rep" "value Amount sum T" "layout tabular" "set field Region LayoutForm outline" "set field Region LayoutCompactRow true"
+pivot sales "row Region" "row Product" "row Rep" "value Amount sum T" "layout tabular" "set field Region LayoutForm xlOutline" "set field Region LayoutCompactRow true"
 width A:D 3
 pivot refresh
 pivot-done
