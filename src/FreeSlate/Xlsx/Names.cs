@@ -16,7 +16,7 @@ public sealed class DefinedName
         Text = text;
     }
 
-    public string Name { get; }
+    public string Name { get; internal set; }
 
     /// <summary>The sheet the name belongs to; null for a name of the workbook.</summary>
     public Worksheet? Sheet { get; }
@@ -80,11 +80,11 @@ public sealed class DefinedName
 
     internal void Reset() => parsed = null;
 
-    internal DefinedNames.Kept Keep() => new(this, Text, hidden, comment);
+    internal DefinedNames.Kept Keep() => new(this, Name, Text, hidden, comment);
 
     internal void Restore(in DefinedNames.Kept kept)
     {
-        (Text, hidden, comment) = (kept.Text, kept.Hidden, kept.Comment);
+        (Name, Text, hidden, comment) = (kept.Called, kept.Text, kept.Hidden, kept.Comment);
         Reset();
     }
 
@@ -92,7 +92,7 @@ public sealed class DefinedName
 }
 
 /// <summary>The defined names of a workbook.</summary>
-public sealed class DefinedNames : IReadOnlyCollection<DefinedName>
+public sealed partial class DefinedNames : IReadOnlyCollection<DefinedName>
 {
     readonly Workbook book;
     readonly List<DefinedName> names = [];
@@ -109,7 +109,7 @@ public sealed class DefinedNames : IReadOnlyCollection<DefinedName>
     internal DefinedNames(Workbook book) => this.book = book;
 
     /// <summary>A name with what it says at a moment.</summary>
-    internal readonly record struct Kept(DefinedName Name, string Text, bool Hidden, string? Comment);
+    internal readonly record struct Kept(DefinedName Name, string Called, string Text, bool Hidden, string? Comment);
 
     internal Kept[] Take()
     {
@@ -170,7 +170,7 @@ public sealed class DefinedNames : IReadOnlyCollection<DefinedName>
     {
         ArgumentException.ThrowIfNullOrEmpty(name);
         ArgumentNullException.ThrowIfNull(formula);
-        formula = TypedFormula.Prefixed(formula);
+        formula = book.Numbered(TypedFormula.Prefixed(formula), 0, 0);
         if (!FormulaParser.IsName(name) && !name.StartsWith("_xlnm.", StringComparison.OrdinalIgnoreCase))
             throw new ArgumentException($"'{name}' cannot be a name: it has to begin with a letter or an underscore, have no spaces, and not read as a cell.", nameof(name));
         return Put(name, formula, sheet);

@@ -23,9 +23,25 @@ static class Refusals
     public const string Pivot = "We can't make this change for the selected cells because it will affect a PivotTable.";
     public const string Filtered = "This will change a filtered range on your worksheet. To complete this task, please remove AutoFilters.";
 
+    /// <summary>What a shared workbook refuses is what its history could not tell.</summary>
+    public const string Shared = "This cannot be done while the workbook is shared.";
+
+    /// <summary>
+    /// Refuses a change Excel does not make while a workbook is shared (measured: cells put in or taken out among others, sheets deleted or
+    /// copied, merged cells, conditional formats, validation, drawings and charts, hyperlinks, tables, protection, groups and subtotals, data
+    /// tables, threads of comments, pivot tables, duplicates removed, texts split into columns, the colors of tabs).
+    /// </summary>
+    public static void Unshared(Workbook book)
+    {
+        if (book.Refuses)
+            throw new InvalidOperationException(Shared);
+    }
+
     public static void Check(LineEdit edit)
     {
         var sheet = edit.Sheet;
+        if (!edit.Whole)
+            Unshared(sheet.Workbook);
         Protection(edit);
         if (edit.Insert)
             OffTheSheet(edit);
@@ -88,8 +104,11 @@ static class Refusals
         }
     }
 
+    /// <summary>The sheet's protection as it holds back whoever changes the sheet now; null for one that is not protected, and for macros where it is meant for users only.</summary>
+    internal static XElement? Protection(Worksheet sheet) => sheet.ProtectsUsersOnly && sheet.Workbook.Application is { IsRunning: true } ? null : ProtectionOf(sheet);
+
     /// <summary>The sheet's protection where the sheet is protected; null for one that is not.</summary>
-    internal static XElement? Protection(Worksheet sheet)
+    internal static XElement? ProtectionOf(Worksheet sheet)
     {
         var section = sheet.Sections.Find(s => s.Name == "sheetProtection" && s.Markup != null);
         if (section == null)

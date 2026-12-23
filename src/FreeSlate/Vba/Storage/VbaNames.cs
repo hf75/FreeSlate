@@ -36,7 +36,7 @@ public sealed partial class VbaProject
     internal bool CanBeNamed(string name) => IsName(name, LongestModule, VbaDirectory.TextOf(codePage)) && !IsTaken(name, null);
 
     /// <summary>Whether a name is a legal one, leaving aside what else has it.</summary>
-    static bool IsName(string name, int longest, Encoding encoding)
+    internal static bool IsName(string name, int longest, Encoding encoding)
     {
         if (name.Length == 0 || name.Length > longest || Reserved.Contains(name))
             return false;

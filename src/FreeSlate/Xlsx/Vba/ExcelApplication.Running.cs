@@ -1,3 +1,4 @@
+using System.Runtime.ExceptionServices;
 using FreeSlate.Vba;
 using FreeSlate.Xlsx.Vba;
 
@@ -96,6 +97,11 @@ public sealed partial class ExcelApplication
         {
             return await machine.RunAsync(procedure, arguments, cancellation);
         }
+        catch (EventFailed failed) when (running == 1)
+        {
+            ExceptionDispatchInfo.Throw(failed.InnerException!);
+            throw;
+        }
         finally
         {
             Ended();
@@ -109,6 +115,11 @@ public sealed partial class ExcelApplication
         try
         {
             return machine.Run(procedure, arguments);
+        }
+        catch (EventFailed failed) when (running == 1)
+        {
+            ExceptionDispatchInfo.Throw(failed.InnerException!);
+            throw;
         }
         finally
         {

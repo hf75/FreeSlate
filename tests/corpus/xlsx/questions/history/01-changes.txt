@@ -1,0 +1,164 @@
+# What the history of a shared workbook keeps of each kind of change, how Excel lists it, and what is left when all of it
+# is rejected. A workbook has the sheet Data, with the numbers 1 to 12 in A1:A12, the texts t1 to t12 in B1:B12, =A5*2 in
+# C2 and =SUM(A4:A6) in C3, and the sheet More with =Data!A5+1 in A1. The changes stand in the order in which the engine
+# tells them: lines and moves first, then cells row by row.
+
+== values
+by Ann
+set A1 100
+set D1 0.1
+set A2 "a text"
+set D2 " with blanks "
+set A3 TRUE
+set D3 =1/0
+clear A4
+set A5 =A6*2
+set D5 1234567890.123456789
+? list
+? reject ; open ; list
+? accept ; open ; list when=review ; reject
+# Once the workbook was closed Excel lists accepted changes among those that are not reviewed again, though it does not reject them.
+! - list
+
+== cells changed again
+by Ann
+set A1 10
+set D1 "new"
+by Ben
+set A1 100
+clear D1
+by Ann
+set A1 1000
+set D1 "newer"
+? list
+? reject who=Ben
+? reject
+
+== rows
+by Ann
+insert 3:4
+set A3 "in"
+? list
+? reject
+by Ben
+delete 10:10
+? list
+? reject
+
+== rows and columns
+by Ann
+insert 3:4
+delete 10:10
+insert B:C
+delete E:E
+set A3 "in"
+set B3 "in"
+? list
+? reject
+# Excel names a column that comes back without the rows that were put in and are out again.
+! - log   <rfmt sheetId="1" xfDxf="1" sqref="E1:E1048574"
+! + log   <rfmt sheetId="1" xfDxf="1" sqref="E1:E1048576" start="0" length="0"><dxf /></rfmt>
+
+== rows deleted together
+by Ann
+delete 4:6
+? list
+? reject
+# Excel puts the rows back in the order 4, 6, 5 and gives each reference the cells of a row that is back in the place its own had then;
+# the engine gives it those it had.
+! cell Data!C2\t=A5*2
+! cell Data!C3\t=SUM(A4:A6)
+! cell More!A1\t=Data!A5+1
+
+== columns deleted together
+by Ann
+delete A:B
+? list
+? reject
+# Excel does not find an area again of which its log does not say where in the formula it stands.
+! cell Data!C3\t=SUM(A4:A6)
+
+== cells moved
+by Ann
+move B1:B2 F1
+move A5 D5
+move A7:B8 A9
+? list
+? reject
+
+== cells moved to the other sheet
+by Ann
+move A4:A6 C3 to=More
+move B3 A1 to=More
+# Excel logs references that name moved cells with their sheet as lost. They are not: the engine leaves them out.
+! - log   <undo index="0" exp="ref" ref3D="1"
+? list
+? reject
+# The formula of More!A1 that comes back does not name the cells again in Excel, which are back as well by then.
+! cell More!A1\t=Data!A5+1
+! - log   <rcc rId="0" sId="2"><nc r="A1">
+! + log   <rcc rId="0" sId="2"><nc r="A1"><f>Data!A5+1</f></nc></rcc>
+
+== a sheet
+by Ann
+add-sheet Third
+rename More "Other sheet"
+set A1 "first"
+set B1 =Data!A1
+? list
+? reject
+
+== a sheet moved and renamed again
+by Ann
+move-sheet More Data
+rename More Others
+rename Others Again
+sheet Data
+set A1 7
+? list
+? reject
+
+== names
+name Total =Data!$A$1:$A$5
+name One =Data!$A$10
+by Ann
+name Total =Data!$A$2:$A$6
+name Two =2
+delete-name One
+? reject
+
+== an array formula
+by Ann
+array F1:F3 =A1:A3*3
+# In a shared workbook Excel reads the other cells of an array formula as though each had one of its own.
+! cell Data!F2\t=A1:A3*3
+! cell Data!F3\t=A1:A3*3
+? list
+? reject
+
+== a change of nothing
+by Ann
+set A1 5
+set A1 1
+by Ben
+set A2 3
+? list
+? reject
+
+== cells in lines that go
+by Ann
+set A5 50
+set B5 "gone"
+delete 5:5
+? list
+? reject
+
+== a formula and what it names
+by Ann
+insert 2:2
+set C3 =A8*3
+by Ben
+delete 8:8
+? list
+? reject who=Ben
+? reject

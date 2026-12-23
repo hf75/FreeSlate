@@ -28,7 +28,13 @@ public sealed partial class ExcelApplication
     public bool EnableEvents
     {
         get => enableEvents;
-        set => Set(ref enableEvents, value, nameof(EnableEvents));
+        set
+        {
+            // What was put off while nobody could tell is done before anybody can.
+            if (value && !enableEvents)
+                SettleAll();
+            Set(ref enableEvents, value, nameof(EnableEvents));
+        }
     }
 
     bool enableEvents = true;
@@ -59,6 +65,32 @@ public sealed partial class ExcelApplication
     }
 
     bool interactive = true;
+
+    /// <summary>When formulas are calculated, by the number of Excel's constants: -4105 after each change, 2 the same but for data tables, -4135 only when a macro or the user wants it.</summary>
+    internal int Calculation { get; private set; } = Automatically;
+
+    const int Automatically = -4105, ExceptTables = 2, Manually = -4135;
+
+    /// <summary>Whether formulas are calculated after each change.</summary>
+    bool CalculatesItself => Calculation != Manually;
+
+    /// <summary>Sets when formulas are calculated. What was left is done when it is no longer up to the user, with its events (measured); a number Excel does not know means manually (measured).</summary>
+    internal async ValueTask SetCalculationAsync(int mode)
+    {
+        mode = mode is Automatically or ExceptTables ? mode : Manually;
+        if (mode == Calculation)
+            return;
+        if (mode == Manually)
+            SettleAll();
+        var before = CalculatesItself;
+        Calculation = mode;
+        Host.SettingChanged(this, "Calculation");
+        if (!before && CalculatesItself)
+        {
+            foreach (var known in opened.ToArray())
+                await CalculateAsync(known.Book, false);
+        }
+    }
 
     void Set<T>(ref T place, T value, string name)
     {

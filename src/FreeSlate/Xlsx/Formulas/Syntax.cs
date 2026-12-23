@@ -20,6 +20,9 @@ sealed class Syntax(char argument, char @decimal, char arrayRow, char arrayColum
     /// </summary>
     public readonly Culture? Culture = culture;
 
+    /// <summary>Whether what Lotus 1-2-3 had is read too: @SUM(A1..A3), @PI, #AND#.</summary>
+    public bool Lotus { get; init; }
+
     /// <summary>Whether a word is one the notation has, in capital or small letters (those of the culture's language).</summary>
     public bool Same(ReadOnlySpan<char> typed, string word) => Culture?.Language.Same(typed, word) ?? typed.Equals(word, StringComparison.OrdinalIgnoreCase);
 
@@ -27,6 +30,6 @@ sealed class Syntax(char argument, char @decimal, char arrayRow, char arrayColum
     public static readonly Syntax File = new(',', '.', ';', ',');
 
     /// <summary>The notation a user of a culture types formulas in.</summary>
-    public static Syntax Typed(Culture culture) =>
-        new(culture.ListSeparator, culture.DecimalSeparator, culture.ArrayRowSeparator, culture.ArrayColumnSeparator, culture);
+    public static Syntax Typed(Culture culture, bool lotus = false) =>
+        new(culture.ListSeparator, culture.DecimalSeparator, culture.ArrayRowSeparator, culture.ArrayColumnSeparator, culture) { Lotus = lotus };
 }
