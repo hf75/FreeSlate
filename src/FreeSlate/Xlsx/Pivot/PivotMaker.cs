@@ -18,6 +18,7 @@ namespace FreeSlate.Xlsx.Pivot
         public static PivotTable Add(Worksheet sheet, CellRef cell, string? source, PivotCache? cache, string? name)
         {
             RangeEditor.Ready(sheet);
+            Refusals.Unshared(sheet.Workbook);
             if (Refusals.Protection(sheet) != null)
                 throw new InvalidOperationException(Refusals.Protected);
             if (!cell.IsValid)

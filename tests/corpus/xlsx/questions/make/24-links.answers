@@ -1,0 +1,307 @@
+# Excel 16.0.20625
+== one cell	2E60128568A1
+sheet 1 Values
+Values: cell A1 formula
+Values: cell A5 filled
+value Values!A1 10 from [1]One!A1
+value Values!A5 'Rates.xlsx'
+link 1: externalLinkPath Rates.xlsx, absoluteUrl file:///…Rates.xlsx, relativeUrl Rates.xlsx
+link 1 sheets: One, Two
+link 1 keeps One!A1 n 10
+== a range, a text, a logical value, an error, an empty cell	C737C95DF176
+sheet 1 Values
+Values: cell A1 formula
+Values: cell A2 formula
+Values: cell A3 formula
+Values: cell A4 formula
+Values: cell A5 formula
+Values: cell A6 formula
+value Values!A1 60 from SUM([1]One!A1:A3)
+value Values!A2 'text!' from [1]One!B1&"!"
+value Values!A3 TRUE from [1]One!B2
+value Values!A4 #DIV/0! from [1]One!B3
+value Values!A5 0 from [1]One!C9
+value Values!A6 6 from COUNTA([1]One!A1:C9)
+link 1: externalLinkPath Rates.xlsx, absoluteUrl file:///…Rates.xlsx, relativeUrl Rates.xlsx
+link 1 sheets: One, Two
+link 1 keeps One!A1 n 10
+link 1 keeps One!B1 str text
+link 1 keeps One!A2 n 20
+link 1 keeps One!B2 b 1
+link 1 keeps One!A3 n 30
+link 1 keeps One!B3 e #DIV/0!
+== whole columns, and sheets with a blank in their name	AC501F296710
+sheet 1 Values
+Values: cell A1 formula
+Values: cell A2 formula
+Values: cell A3 formula
+value Values!A1 3 from SUM('[1]First Sheet'!A:A)
+value Values!A2 4 from SUM('[1]First Sheet'!5:5)
+value Values!A3 7 from [1]Two!A1
+link 1: externalLinkPath My%20Rates.xlsx, absoluteUrl file:///…My%20Rates.xlsx, relativeUrl My%20Rates.xlsx
+link 1 sheets: First Sheet, Two
+link 1 keeps First Sheet!A1 n 1
+link 1 keeps First Sheet!C5 n 4
+link 1 keeps First Sheet!A9 n 2
+link 1 keeps Two!A1 n 7
+== several sheets at once	434E59621B54
+sheet 1 Values
+Values: cell A1 formula
+value Values!A1 22 from SUM([1]One:Three!A1)
+link 1: externalLinkPath Rates.xlsx, absoluteUrl file:///…Rates.xlsx, relativeUrl Rates.xlsx
+link 1 sheets: One, Two, Three
+link 1 keeps One!A1 n 10
+link 1 keeps Two!A1 n 7
+link 1 keeps Three!A1 n 5
+== a name	98872EE54A66
+sheet 1 Values
+Values: cell A1 formula
+Values: cell A2 formula
+Values: cell A3 formula
+value Values!A1 60 from SUM([1]!Total)
+value Values!A2 #REF! from [1]!Rate
+value Values!A3 #NAME? from [1]!Nowhere
+link 1: externalLinkPath Rates.xlsx, absoluteUrl file:///…Rates.xlsx, relativeUrl Rates.xlsx
+link 1 sheets: One
+link 1 name Nowhere
+link 1 name Rate #REF!
+link 1 name Total ='One'!$A$1:$A$3
+link 1 keeps One!A1 n 10
+link 1 keeps One!A2 n 20
+link 1 keeps One!A3 n 30
+== two workbooks	E8CFF213D807
+sheet 1 Values
+Values: cell A1 formula
+Values: cell A2 formula
+Values: cell A3 formula
+Values: cell A5 filled
+value Values!A1 10 from [1]One!A1
+value Values!A2 3 from [2]One!A1
+value Values!A3 30 from [1]One!A1*[2]One!A1
+value Values!A5 'Rates.xlsx, Fees.xlsx'
+link 1: externalLinkPath Rates.xlsx, absoluteUrl file:///…Rates.xlsx, relativeUrl Rates.xlsx
+link 1 sheets: One
+link 1 keeps One!A1 n 10
+link 2: externalLinkPath Fees.xlsx, absoluteUrl file:///…Fees.xlsx, relativeUrl Fees.xlsx
+link 2 sheets: One
+link 2 keeps One!A1 n 3
+== a workbook that is not there	B5677489EF13
+sheet 1 Values
+Values: cell A1 formula
+Values: cell A2 formula
+Values: cell A5 filled
+value Values!A1 #REF! from [1]One!A1
+value Values!A2 'none' from IFERROR([1]One!A1,"none")
+value Values!A5 'Gone.xlsx'
+link 1: externalLinkPath Gone.xlsx, relativeUrl Gone.xlsx
+link 1 sheets: 
+== an array and a spill	C069DDAE3DD2
+sheet 1 Values
+Values: cell A1 formula
+Values: cell A2 filled
+Values: cell A3 filled
+value Values!A1 20 from [1]One!A1:A3*2
+value Values!A2 40
+value Values!A3 60
+link 1: externalLinkPath Rates.xlsx, absoluteUrl file:///…Rates.xlsx, relativeUrl Rates.xlsx
+link 1 sheets: One
+link 1 keeps One!A1 n 10
+link 1 keeps One!A2 n 20
+link 1 keeps One!A3 n 30
+== the names of this workbook	7D5EC58A26BE
+sheet 1 Values
+name <definedName name=Rate>[1]One!$A$2</definedName>
+Values: cell A1 formula
+value Values!A1 21 from Rate+1
+link 1: externalLinkPath Rates.xlsx, absoluteUrl file:///…Rates.xlsx, relativeUrl Rates.xlsx
+link 1 sheets: One
+link 1 keeps One!A2 n 20
+== the values brought over anew	D2E93B81CF1D
+sheet 1 Values
+Values: cell A1 formula
+Values: cell A2 formula
+value Values!A1 11 from [1]One!A1
+value Values!A2 22 from A1*2
+link 1: externalLinkPath Rates.xlsx, absoluteUrl file:///…Rates.xlsx, relativeUrl Rates.xlsx
+link 1 sheets: One
+link 1 keeps One!A1 n 11
+== led to another file	8171FB9AE4F4
+sheet 1 Values
+Values: cell A1 formula
+Values: cell A2 formula
+Values: cell A5 filled
+value Values!A1 3 from [1]One!A1
+value Values!A2 3 from SUM([1]One!A1:A2)
+value Values!A5 'Fees.xlsx'
+link 1: externalLinkPath Fees.xlsx, absoluteUrl file:///…Fees.xlsx, relativeUrl Fees.xlsx
+link 1 sheets: One, Two
+link 1 keeps One!A1 n 3
+== led to a file with a link already	BA7D8D4E1070
+sheet 1 Values
+Values: cell A1 formula
+Values: cell A2 formula
+Values: cell A5 filled
+value Values!A1 3 from [1]One!A1
+value Values!A2 5 from [1]One!A2
+value Values!A5 'Fees.xlsx'
+link 1: externalLinkPath Fees.xlsx, absoluteUrl file:///…Fees.xlsx, relativeUrl Fees.xlsx
+link 1 sheets: One
+link 1 keeps One!A1 n 3
+link 1 keeps One!A2 n 5
+== led to a file that is not there	EB1A3366B60C
+sheet 1 Values
+Values: cell A1 formula
+Values: cell A5 filled
+value Values!A1 #REF! from [1]One!A1
+value Values!A5 'Gone.xlsx'
+link 1: externalLinkPath Gone.xlsx, relativeUrl Gone.xlsx
+link 1 sheets: 
+== led by hand	A505A8594473
+sheet 1 Values
+Values: cell A1 formula
+Values: cell A2 formula
+calcPr calcCompleted=0
+calcPr calcMode=manual
+calcPr calcOnSave=0
+value Values!A1 0 from [1]One!A1
+value Values!A2 11 from A1+1
+link 1: externalLinkPath Fees.xlsx, absoluteUrl file:///…Fees.xlsx, relativeUrl Fees.xlsx
+link 1 sheets: One
+link 1 keeps One!A1 n 3
+== given up	9035AED73C02
+sheet 1 Values
+Values: cell A1 filled
+Values: cell C1 filled
+Values: cell A2 formula
+Values: cell C2 filled
+Values: cell A3 filled
+Values: cell C3 filled
+Values: cell A4 formula
+Values: cell A5 filled
+value Values!A1 20
+value Values!C1 11
+value Values!A2 3 from [1]One!A1
+value Values!C2 21
+value Values!A3 13
+value Values!C3 31
+value Values!A4 23 from A1+A2
+value Values!A5 'Fees.xlsx'
+link 1: externalLinkPath Fees.xlsx, absoluteUrl file:///…Fees.xlsx, relativeUrl Fees.xlsx
+link 1 sheets: One
+link 1 keeps One!A1 n 3
+== given up: names keep it	8F19D81CF6F1
+sheet 1 Values
+name <definedName name=Rate>[1]One!$A$2</definedName>
+Values: cell A1 filled
+Values: cell A2 filled
+value Values!A1 21
+value Values!A2 20
+link 1: externalLinkPath Rates.xlsx, absoluteUrl file:///…Rates.xlsx, relativeUrl Rates.xlsx
+link 1 sheets: One
+link 1 keeps One!A2 n 20
+== none of that name	B16BE59802A8
+refused break-link Fees.xlsx
+refused update-link Fees.xlsx
+refused change-link Fees.xlsx Rates.xlsx
+sheet 1 Values
+Values: cell A1 formula
+value Values!A1 10 from [1]One!A1
+link 1: externalLinkPath Rates.xlsx, absoluteUrl file:///…Rates.xlsx, relativeUrl Rates.xlsx
+link 1 sheets: One
+link 1 keeps One!A1 n 10
+== without the values of others	DED2E6EE0F46
+sheet 1 Values
+Values: cell A1 formula
+workbookPr saveExternalLinkValues=0
+value Values!A1 10 from [1]One!A1
+link 1: externalLinkPath Rates.xlsx, absoluteUrl file:///…Rates.xlsx, relativeUrl Rates.xlsx
+link 1 sheets: One
+== copied	010244954AB8
+sheet 1 Values
+Values: cell A1 formula
+Values: cell B1 formula
+Values: cell A2 formula
+Values: cell A3 formula
+value Values!A1 10 from [1]One!A1
+value Values!B1 5 from [1]One!B1
+value Values!A2 20 from [1]One!A2
+value Values!A3 30 from [1]One!A3
+link 1: externalLinkPath Rates.xlsx, absoluteUrl file:///…Rates.xlsx, relativeUrl Rates.xlsx
+link 1 sheets: One
+link 1 keeps One!A1 n 10
+link 1 keeps One!B1 n 5
+link 1 keeps One!A2 n 20
+link 1 keeps One!A3 n 30
+== brought over by hand	658EF624884A
+sheet 1 Values
+Values: cell A1 formula
+Values: cell A2 formula
+calcPr calcCompleted=0
+calcPr calcMode=manual
+calcPr calcOnSave=0
+value Values!A1 10 from [1]One!A1
+value Values!A2 11 from A1+1
+link 1: externalLinkPath Rates.xlsx, absoluteUrl file:///…Rates.xlsx, relativeUrl Rates.xlsx
+link 1 sheets: One
+link 1 keeps One!A1 n 11
+== led by hand and calculated	122D4D9C558D
+sheet 1 Values
+Values: cell A1 formula
+Values: cell A2 formula
+calcPr calcMode=manual
+calcPr calcOnSave=0
+value Values!A1 3 from [1]One!A1
+value Values!A2 4 from A1+1
+link 1: externalLinkPath Fees.xlsx, absoluteUrl file:///…Fees.xlsx, relativeUrl Fees.xlsx
+link 1 sheets: One
+link 1 keeps One!A1 n 3
+== a sheet's name with signs	090088EF279D
+sheet 1 Values
+Values: cell A1 formula
+Values: cell A2 formula
+value Values!A1 10 from '[1]It''s 5 % #1'!A1
+value Values!A2 12 from SUM('[1]It''s 5 % #1:B'!A1)
+link 1: externalLinkPath Rates.xlsx, absoluteUrl file:///…Rates.xlsx, relativeUrl Rates.xlsx
+link 1 sheets: It's 5 % #1, B
+link 1 keeps It's 5 % #1!A1 n 10
+link 1 keeps B!A1 n 2
+== what needs the workbook itself	8D463C95EA53
+sheet 1 Values
+Values: cell A1 formula
+Values: cell A2 formula
+Values: cell A3 formula
+Values: cell A4 formula
+Values: cell A5 formula
+Values: cell A6 formula
+value Values!A1 #VALUE! from SUMIF([1]One!A1:A3,">10")
+value Values!A2 #VALUE! from SUM(OFFSET([1]One!A1,1,0))
+value Values!A3 2 from SUMPRODUCT(--([1]One!A1:A3>10))
+value Values!A4 20 from INDEX([1]One!A1:A3,2)
+value Values!A5 20 from VLOOKUP(20,[1]One!A1:B3,1,FALSE)
+value Values!A6 3 from MATCH(30,[1]One!A:A,0)
+link 1: externalLinkPath Rates.xlsx, absoluteUrl file:///…Rates.xlsx, relativeUrl Rates.xlsx
+link 1 sheets: One
+link 1 keeps One!A1 n 10
+link 1 keeps One!A2 n 20
+link 1 keeps One!A3 n 30
+== a formula typed anew	F3419DF7B301
+sheet 1 Values
+Values: cell A1 formula
+Values: cell A5 filled
+value Values!A1 20 from [1]One!A2
+value Values!A5 'Rates.xlsx'
+link 1: externalLinkPath Rates.xlsx, absoluteUrl file:///…Rates.xlsx, relativeUrl Rates.xlsx
+link 1 sheets: One
+link 1 keeps One!A1 n 10
+link 1 keeps One!A2 n 20
+== nothing left that needs it	76C3EFC51B72
+sheet 1 Values
+Values: cell A1 filled
+Values: cell A2 formula
+Values: cell A5 filled
+value Values!A1 5
+value Values!A2 3 from [1]One!A1
+value Values!A5 'Fees.xlsx'
+link 1: externalLinkPath Fees.xlsx, absoluteUrl file:///…Fees.xlsx, relativeUrl Fees.xlsx
+link 1 sheets: One
+link 1 keeps One!A1 n 3

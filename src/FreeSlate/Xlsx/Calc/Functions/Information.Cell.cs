@@ -173,7 +173,7 @@ static partial class Functions
                 // What Excel 16 says on the 64 bits of Windows 10 and 11.
                 return Value.Of("Windows (64-bit) NT 10.00");
             case "recalc":
-                return Value.Of(book.CalculatedWhenAsked ? words.Manual : words.Automatic);
+                return Value.Of(book.CalculationMode == CalculationMode.Manual ? words.Manual : words.Automatic);
             case "release":
                 return Value.Of("16.0");
             case "system":

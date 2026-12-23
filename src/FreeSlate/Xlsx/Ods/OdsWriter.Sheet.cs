@@ -78,7 +78,7 @@ sealed partial class OdsWriter
         var visible = of.Visibility == SheetVisibility.Visible;
         var tab = of.TabColor is { } color ? book.Styles.Resolve(color) : null;
         body.Start("table:table").Attr("table:name", of.Name).Attr("table:style-name", styles.Table(Page(of), visible, tab, of.HasCells && of.View.RightToLeft));
-        if (Refusals.Protection(of) != null)
+        if (Refusals.ProtectionOf(of) != null)
             body.Attr("table:protected", "true");
         if (!of.HasCells)
         {
@@ -129,7 +129,7 @@ sealed partial class OdsWriter
             sheet.At(note.Cell.Row, note.Cell.Column).Note = note;
         // A thread of comments, for which the format has no words, comes as a note of all that was written.
         foreach (var thread in of.Comments)
-            sheet.At(thread.Cell.Row, thread.Cell.Column).Note = new CellNote(thread.Cell, string.Join('\n', thread.Comments.Select(c => c.Author + ": " + c.Text)), thread.Author, false);
+            sheet.At(thread.Cell.Row, thread.Cell.Column).Note = new CellNote(thread.Cell, string.Join('\n', thread.Comments.Select(c => of.Workbook.Person(c.Author) + ": " + c.Text)), thread.Author, false);
         foreach (var drawing in of.Drawings)
         {
             if (drawing.From is { } from)
@@ -719,8 +719,8 @@ sealed partial class OdsWriter
         if (special?.Note is { } note)
         {
             line.Start("office:annotation").Attr("office:display", note.Visible ? "true" : null);
-            if (!string.IsNullOrEmpty(note.Author))
-                line.Start("dc:creator").Text(Clean(note.Author)).End();
+            if (book.Person(note.Author) is { Length: > 0 } author)
+                line.Start("dc:creator").Text(Clean(author)).End();
             Paragraphs(line, note.Text);
             line.End();
         }

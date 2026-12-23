@@ -32,7 +32,12 @@ sealed class MachineHost(ExcelApplication application, IVbaHost host) : IVbaHost
 
     public void Beep() => host.Beep();
 
-    public ValueTask DoEvents() => host.DoEvents();
+    /// <summary>What waited for its time runs now (measured), and the program does what it has to do.</summary>
+    public async ValueTask DoEvents()
+    {
+        await application.RunDueAsync();
+        await host.DoEvents();
+    }
 
     public void ShowForm(FormWindow window) => host.ShowForm(window);
 

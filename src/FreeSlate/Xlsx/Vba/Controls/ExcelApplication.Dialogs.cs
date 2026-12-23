@@ -24,4 +24,11 @@ public sealed partial class ExcelApplication
                 await dialog.ReadCellsAsync();
         }
     }
+
+    async ValueTask AffectedBoundAsync(Workbook book)
+    {
+        await ReadBoundAsync();
+        if (Watched().Calculations)
+            await CalculatedAsync(book);
+    }
 }

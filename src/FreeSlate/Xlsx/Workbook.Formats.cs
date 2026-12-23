@@ -73,7 +73,12 @@ namespace FreeSlate
         public void Save(string path, string? password = null)
         {
             ArgumentNullException.ThrowIfNull(path);
-            var bytes = Path.GetExtension(path).ToLowerInvariant() switch
+            File.WriteAllBytes(path, FileOf(Path.GetExtension(path).ToLowerInvariant(), password));
+            Saved = true;
+        }
+
+        /// <summary>The bytes of a file of the kind an ending says (".xlsx").</summary>
+        internal byte[] FileOf(string ending, string? password) => ending switch
             {
                 ".xlsx" => Encrypted(Bytes("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml", macros: false), password),
                 ".xltx" => Encrypted(Bytes("application/vnd.openxmlformats-officedocument.spreadsheetml.template.main+xml", macros: false), password),
@@ -86,8 +91,6 @@ namespace FreeSlate
                 ".ods" => ToArray(WorkbookFormat.OpenDocument, password),
                 _ => ToArray(password),
             };
-            File.WriteAllBytes(path, bytes);
-        }
 
         /// <summary>The workbook as the bytes of its file in Office Open XML, of the kind the workbook is of.</summary>
         /// <param name="password">A password the file is encrypted with; it is asked for on opening.</param>
@@ -111,11 +114,11 @@ namespace FreeSlate
         /// <summary>The bytes of the file with another content type of its main part, which tells the kind of file, and without the macros where that holds none.</summary>
         byte[] Bytes(string? type, bool macros = true)
         {
-            var parts = SavedParts(macros);
+            var parts = WithHistory(SavedParts(macros));
             if (type != null && !string.Equals(type, Package.ContentType(part), StringComparison.OrdinalIgnoreCase))
                 PackageParts.Retype(Package, parts, part, type);
             using var buffer = new MemoryStream();
-            Package.Save(buffer, parts);
+            Package.Save(buffer, PackageSignatures.Settled(Package, parts));
             return buffer.ToArray();
         }
 
