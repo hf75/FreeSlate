@@ -4,20 +4,21 @@ using FreeSlate.Xlsx.Painting;
 namespace FreeSlate.Xlsx.Slicers;
 
 /// <summary>
-/// Where the parts of a slicer lie in its box, in a device's pixels, measured in pictures of Excel's window at 75, 100, 130
-/// and 200 percent and on its pages; all numbers are pixels at 100 percent:
+/// Where the parts of a slicer lie in its box, in a device's pixels, measured in pictures of Excel's window at 18 zooms from
+/// 50 to 400 percent and on its pages; all numbers are pixels at 100 percent:
 /// <list type="bullet">
-/// <item>9 are left around the header and the items. The header is as high as its font asks, at least 22.9 (measured: 22,
-/// 27, 33 and 47 for Calibri of 8, 11, 14 and 20 points); its line is the last row of it, the items begin 5 below. Without
-/// a header they begin 9 below the frame. In a box that is lower the header is as low as that, and nothing is below it, the
-/// frame's line neither.</item>
-/// <item>The items' columns share the room, 3 apart; what does not divide goes to the last ones, a pixel each. An item is
-/// as high as the slicer says, in whole pixels, and the next one stands 3 below.</item>
+/// <item>9 are left around the header and the items. The header is as high as its font asks, at least 23 (measured: its line
+/// is the 22nd, 27th, 33rd and 47th row for Calibri of 8, 11, 14 and 20 points); its line is the last row of it, the items
+/// begin 5 below. Without a header they begin 9 below the frame. In a box that is lower the header is as low as that, and
+/// nothing is below it, the frame's line neither.</item>
+/// <item>The items' columns share the room, 3 apart, in whole pixels. An item is as high as the slicer says, in whole
+/// pixels, and the next one stands 3 below: 5 at 150 percent.</item>
 /// <item>Where not all rows fit, a scroll bar 17 wide takes 22 of the room. Its thumb runs between two arrows, for which
 /// 19 are kept at both ends, and is as much of the way long as whole rows are in sight.</item>
 /// </list>
-/// On paper the box is as wide and high as its cells are printed, the header and the room around the items keep their
-/// sizes, and the rows of items are as much higher or lower as the box is, those beside a scroll bar as the room for them.
+/// On paper the box is as wide and high as its cells are printed; the header, the room around the items and their rows keep
+/// their sizes (19 points and 2.25 between them), so that a row less or a part of one may be in sight. That is how Excel
+/// prints without a window; from one that is shown on a screen of 96 pixels per inch its rows are as much lower as the box is.
 /// </summary>
 sealed class SlicerLayout
 {
@@ -85,21 +86,32 @@ sealed class SlicerLayout
 
     /// <param name="font">How high the header's font is (<see cref="Points"/>).</param>
     /// <param name="stretch">How much higher than on the screen the cells below the box are printed; 1 on a screen.</param>
+    /// <param name="cells">The pixels in which the cells of the window's pane begin.</param>
     /// <param name="scrolled">The row of items a window was scrolled to; null for the one the file says.</param>
-    public SlicerLayout(SheetDevice device, Slicer slicer, int count, double font, double left, double top, double right, double bottom, double stretch, int? scrolled)
+    public SlicerLayout(SheetDevice device, Slicer slicer, int count, double font, double left, double top, double right, double bottom, double stretch, (int X, int Y) cells, int? scrolled)
     {
         (this.left, this.top, this.right, this.bottom, Count) = (left, top, right, bottom, count);
         (unit, paper) = (UnitOf(device), device.OnPaper);
-        (Left, Top) = ((int)Math.Floor(left), (int)Math.Floor(top));
-        (Right, Bottom) = ((int)Math.Ceiling(right), (int)Math.Ceiling(bottom));
         HasHeader = slicer.ShowHeader;
         var header = HeaderHeight(font);
-        HeaderEnd = Math.Min(Bottom, paper ? (int)Math.Round(top + (header + 0.43) * unit) : (int)Math.Floor(top + header * unit) + 1);
-        var head = HasHeader ? header + 5.1 : Margin;
-        ItemsLeft = (int)Math.Floor(left + Margin * unit);
-        ItemsTop = (int)Math.Floor(top + head * unit);
-        // A row of pixels of them is shown however low the box is.
-        ItemsBottom = Math.Max(ItemsTop + 1, paper || unit <= 1 ? (int)Math.Ceiling(bottom - Margin * unit) : (int)Math.Floor(bottom - Margin * unit) + 2);
+        var head = HasHeader ? header + 5 : Margin;
+        // A row of pixels of the items is shown however low the box is.
+        var (across, down) = (new ScreenPlaces(unit, cells.X), new ScreenPlaces(unit, cells.Y));
+        var (x0, y0, x1, y1) = (across.Of(left), down.Of(top), across.Of(right), down.Of(bottom));
+        if (paper)
+        {
+            (Left, Top, Right, Bottom) = ((int)Math.Floor(left), (int)Math.Floor(top), (int)Math.Ceiling(right), (int)Math.Ceiling(bottom));
+            HeaderEnd = Math.Min(Bottom, (int)Math.Round(top + (header + 0.36) * unit));
+            (ItemsLeft, ItemsTop) = ((int)Math.Floor(left + Margin * unit), (int)Math.Floor(top + head * unit));
+            ItemsBottom = Math.Max(ItemsTop + 1, (int)Math.Ceiling(bottom - Margin * unit));
+        }
+        else
+        {
+            (Left, Top, Right, Bottom) = (across.First(x0), down.First(y0), across.End(x1), down.End(y1));
+            HeaderEnd = Math.Min(Bottom, down.End(y0 + Math.Round(header * ScreenPlaces.Pixel)));
+            (ItemsLeft, ItemsTop) = (across.First(x0 + Margin * ScreenPlaces.Pixel), down.RoomFirst(y0 + Math.Round(head * ScreenPlaces.Pixel)));
+            ItemsBottom = Math.Max(ItemsTop + 1, down.RoomEnd(y1 - Margin * ScreenPlaces.Pixel));
+        }
         Columns = slicer.Columns;
         Rows = (count + Columns - 1) / Columns;
 
@@ -107,7 +119,7 @@ sealed class SlicerLayout
         double space;
         if (!paper)
         {
-            (ItemHeight, space) = (Math.Max(1, (int)Math.Round(points * unit)), Math.Round(Space * unit));
+            (ItemHeight, space) = (Math.Max(1, (int)Math.Round(points * unit)), Math.Round(Space * unit, MidpointRounding.AwayFromZero));
             pitch = ItemHeight + space;
             HasBar = Rows * pitch - space > ItemsBottom - ItemsTop;
             WholeRows = Math.Max(1, (int)((ItemsBottom - ItemsTop + space) / pitch));
@@ -119,22 +131,23 @@ sealed class SlicerLayout
             var room = Math.Ceiling((bottom - top) / (unit * stretch) - Margin) - Math.Floor(head);
             HasBar = Rows * (item + Space) - Space > room;
             WholeRows = Math.Max(1, (int)((room + Space) / (item + Space)));
-            var scale = HasBar && room > 0 ? (bottom - Margin * unit - (top + head * unit)) / room : unit * stretch;
-            (ItemHeight, pitch) = (Math.Max(1, (int)Math.Round(item * scale)), (item + Space) * scale);
+            (ItemHeight, pitch) = (Math.Max(1, (int)(points * unit)), (points + Space) * unit);
         }
-        ItemsRight = Math.Max(ItemsLeft, (int)Math.Ceiling(right - (Margin + (HasBar ? BarRoom : 0)) * unit));
+        var beside = Margin + (HasBar ? BarRoom : 0);
+        ItemsRight = Math.Max(ItemsLeft, paper ? (int)Math.Ceiling(right - beside * unit) : across.End(x1 - beside * ScreenPlaces.Pixel));
         // 13, 17, 23 and 35 at 75, 100, 130 and 200 percent.
         bar = paper || unit == 1 ? Bar * unit : Math.Floor(Bar * unit) + 1;
-        BarRight = (int)Math.Ceiling(right - Margin * unit);
+        BarRight = paper ? (int)Math.Ceiling(right - Margin * unit) : across.End(x1 - Margin * ScreenPlaces.Pixel);
         BarLeft = (int)Math.Floor(right - Margin * unit - bar);
         FirstRow = HasBar ? Math.Clamp(scrolled ?? slicer.FirstItem / Columns, 0, LastFirstRow) : 0;
     }
 
     /// <summary>
-    /// The height of a header down to its line in pixels at 100 percent, of the whole points its font is high: measured in
-    /// pictures for Calibri and through the height new slicers have in workbooks of other fonts.
+    /// The height of a header with its line in pixels at 100 percent, of the whole points its font is high: 1.25 of them and 3
+    /// points, at least 17.25 points. Measured in pictures for Calibri and through the height new slicers have in workbooks of
+    /// other fonts, of which it is a part (<see cref="UsualHeight"/>).
     /// </summary>
-    public static double HeaderHeight(double font) => Math.Max(22.9, font * 5 / 3 + 3.93);
+    public static double HeaderHeight(double font) => Math.Max(23, (font * 1.25 + 3) * 96 / 72);
 
     /// <summary>
     /// The whole points a line of a font is high, as far as slicers ask: those of its ascent and those of its descent on a
@@ -177,14 +190,12 @@ sealed class SlicerLayout
         }
         else
         {
-            var space = (int)Math.Round(Space * unit);
-            var (width, rest) = Math.DivRem(total - (Columns - 1L) * space, Columns);
-            if (width < 1)
-                return null;
-            // The last ones are a pixel wider, one fewer than the pixels that are left.
-            var wider = Math.Max(0, column - (Columns - Math.Max(0, rest - 1)));
-            var from = ItemsLeft + column * (width + space) + wider;
-            return ((int)from, (int)(from + width + (column >= Columns - Math.Max(0, rest - 1) ? 1 : 0)));
+            var space = (int)Math.Round(Space * unit, MidpointRounding.AwayFromZero);
+            var width = (total - (Columns - 1L) * space) / Columns;
+            // An item ends a whole width after its exact place cut to pixels, and the next one begins a space after that: of six
+            // in 389 pixels the fourth is one wider, of six in 428 the last four are (46 of 46 slicers found so).
+            int End(int item) => ItemsLeft + (int)((long)item * (total + space) / Columns + width);
+            return width < 1 ? null : (column == 0 ? ItemsLeft : End(column - 1) + space, End(column));
         }
     }
 
@@ -229,17 +240,18 @@ sealed class SlicerLayout
 
     /// <summary>
     /// The square of a sign whose middle is so many pixels before the right side, in the middle of the header: 16 pixels high,
-    /// in a lower header 6 less than that has. Below 100 percent it takes whole pixels, 13 at 75 percent; at 100 percent and
-    /// where it is large it begins at one from above.
+    /// in a lower header 6 less than that has; below 100 percent a pixel more and whole ones, 13 at 75 percent. It begins at a
+    /// whole pixel from above: counted from the frame, but at 100 percent and where it is large from the place of the box.
     /// </summary>
     (double Left, double Top, double Size) Button(double middle)
     {
         var size = Math.Max(1, Math.Min(16 * unit, HeaderEnd - Top - 6 * unit));
-        var (x, y) = (right - middle * unit - size / 2, top + (HeaderEnd - Top - size) / 2);
         if (unit < 1)
-            return (Math.Floor(x), Math.Floor(y), Math.Ceiling(x + size) - Math.Floor(x));
-        return size >= 28 ? (Math.Round(x, MidpointRounding.AwayFromZero), Math.Round(y, MidpointRounding.AwayFromZero), size)
-            : (x, unit == 1 ? Math.Round(y, MidpointRounding.AwayFromZero) : y, size);
+            size = Math.Round(size + 1);
+        var large = size >= 28;
+        var x = right - middle * unit - size / 2;
+        var y = Math.Round((large || unit == 1 ? top : Top) + (HeaderEnd - Top - size) / 2, MidpointRounding.AwayFromZero);
+        return (unit < 1 ? Math.Floor(x) : large ? Math.Round(x, MidpointRounding.AwayFromZero) : x, y, size);
     }
 
     /// <summary>The button of a sign with the ground a click on it takes: 3 pixels more on each side.</summary>
@@ -254,8 +266,8 @@ sealed class SlicerLayout
 
     public double CaptionRight => right - 60 * unit;
 
-    /// <summary>The room for the caption: from below the frame to the header's line.</summary>
-    public (double Top, double Bottom) CaptionRoom(int line) => (Top + (paper ? unit : 1), HeaderEnd - line);
+    /// <summary>The room for the caption: from below the frame, whose line is so wide, to the header's line.</summary>
+    public (double Top, double Bottom) CaptionRoom(int frame, int line) => (Top + Math.Max(frame, paper ? unit : 1), HeaderEnd - line);
 
     /// <summary>The item at a place; -1 for none.</summary>
     public int ItemAt(double x, double y)

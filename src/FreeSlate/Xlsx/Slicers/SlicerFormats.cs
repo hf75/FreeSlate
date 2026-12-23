@@ -1,3 +1,4 @@
+using FreeSlate.Text;
 using FreeSlate.Xlsx.Painting;
 using FreeSlate.Xlsx.Printing;
 using FreeSlate.Xlsx.Styles;
@@ -41,9 +42,9 @@ static class SlicerFormats
     public static CellFormat Of(Stylesheet styles, SlicerStyle style, SlicerStylePart part) =>
         Of(styles, style, part, paper: false, size: part switch { SlicerStylePart.Header => 11, SlicerStylePart.SelectionLabel => 10, _ => 9 });
 
-    /// <summary>Where the parts of a slicer lie whose box begins and ends at places of the device.</summary>
-    public static SlicerLayout Layout(SheetDevice device, Stylesheet styles, Slicer slicer, double left, double top, double right, double bottom, double stretch, SlicerView? view) =>
-        new(device, slicer, slicer.Items.Count, Points(styles, Of(styles, StyleOf(slicer, styles), SlicerStylePart.Header, device.OnPaper).Font), left, top, right, bottom, stretch, view?.Row(slicer));
+    /// <summary>Where the parts of a slicer lie whose box begins and ends at places of the device; the cells of a window's pane begin in the pixels given.</summary>
+    public static SlicerLayout Layout(SheetDevice device, Stylesheet styles, Slicer slicer, double left, double top, double right, double bottom, double stretch, (int X, int Y) cells, SlicerView? view) =>
+        new(device, slicer, slicer.Items.Count, Points(styles, Of(styles, StyleOf(slicer, styles), SlicerStylePart.Header, device.OnPaper).Font), left, top, right, bottom, stretch, cells, view?.Row(slicer));
 
     /// <summary>The height of a slicer's header down to its line, in pixels at 100 percent.</summary>
     public static double Header(Stylesheet styles, Slicer slicer) => SlicerLayout.HeaderHeight(Points(styles, Of(styles, StyleOf(slicer, styles), SlicerStylePart.Header, paper: false).Font));
@@ -73,14 +74,31 @@ static class SlicerFormats
     }
 
     /// <summary>The height of a timeline's header in pixels at 100 percent.</summary>
-    public static double Header(Stylesheet styles, Timeline timeline) => Math.Floor(TimelineLayout.HeaderHeight(Of(styles, StyleOf(timeline, styles), SlicerStylePart.Header).Font.Size));
+    public static double Header(Stylesheet styles, Timeline timeline) => Math.Floor(TimelineLayout.HeaderHeight(timeline.Caption.Length > 0 ? Of(styles, StyleOf(timeline, styles), SlicerStylePart.Header).Font.Size : 0));
 
-    public static TimelineLayout Layout(SheetDevice device, Stylesheet styles, Timeline timeline, double left, double top, double right, double bottom, SlicerView? view)
+    /// <summary>
+    /// The width of a timeline's tiles of a level in pixels at 100 percent: twice the whole pixels of the widest label and 3
+    /// more, months as the culture writes them and not in capitals (measured from 5 to 20 points and in bold: months are 34, 42
+    /// and 88 wide for 7, 9 and 20 points, 44 for 9 points in bold, "Nov" being the widest in German). Excel does so when it
+    /// opens a workbook: where a style is changed later, the tiles stay as they were until then, ours follow it.
+    /// </summary>
+    public static double TileWidth(Stylesheet styles, Timeline timeline, TimelineLevel level)
+    {
+        var font = Of(styles, StyleOf(timeline, styles), SlicerStylePart.PeriodLabel2).Font;
+        var data = TimeFont(font).Data;
+        return 2 * Math.Floor(TimelineWords.For(timeline.Sheet.Workbook.Culture).Sample(level).Max(t => data.Width(t, kerning: false)) * font.Size * 96 / 72 + 3);
+    }
+
+    /// <summary>The font of a timeline's texts, whatever the workbook's is.</summary>
+    public static ResolvedFont TimeFont(CellFont font) => PrintMetrics.Font("Aptos Narrow", 2, font.Bold, font.Italic);
+
+    /// <summary>Where the parts of a timeline lie whose box begins and ends at places of the device, as those of a slicer.</summary>
+    public static TimelineLayout Layout(SheetDevice device, Stylesheet styles, Timeline timeline, double left, double top, double right, double bottom, (int X, int Y) cells, SlicerView? view)
     {
         var style = StyleOf(timeline, styles);
         return new TimelineLayout(device, timeline, timeline.Cache.Bounds,
-            new TimelineLayout.Fonts(Size(SlicerStylePart.Header), Size(SlicerStylePart.SelectionLabel), Size(SlicerStylePart.TimeLevel), Size(SlicerStylePart.PeriodLabel1), Size(SlicerStylePart.PeriodLabel2)),
-            left, top, right, bottom, view?.Day(timeline));
+            new TimelineLayout.Fonts(timeline.Caption.Length > 0 ? Size(SlicerStylePart.Header) : 0, Size(SlicerStylePart.SelectionLabel), Size(SlicerStylePart.TimeLevel), Size(SlicerStylePart.PeriodLabel1), Size(SlicerStylePart.PeriodLabel2)),
+            TileWidth(styles, timeline, timeline.Level), left, top, right, bottom, cells, view?.Day(timeline));
 
         double Size(SlicerStylePart part) => Of(styles, style, part).Font.Size;
     }

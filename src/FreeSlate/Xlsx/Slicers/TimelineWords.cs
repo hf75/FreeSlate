@@ -36,6 +36,15 @@ sealed class TimelineWords
         _ => ($"{Month(start).ToUpperInvariant()} {Number(start.Year)}", Number(start.Day)),
     };
 
+    /// <summary>The labels of a level's tiles by which their width goes.</summary>
+    public IEnumerable<string> Sample(TimelineLevel level) => level switch
+    {
+        TimelineLevel.Years => ["0000"],
+        TimelineLevel.Quarters => Enumerable.Range(0, 4).Select(q => Quarter(new DateTime(2000, 1 + 3 * q, 1))),
+        TimelineLevel.Months => culture.ShortMonths.Take(12),
+        _ => ["00"],
+    };
+
     string Day(DateTime day) => $"{Number(day.Day)} {Month(day)}";
 
     /// <summary>

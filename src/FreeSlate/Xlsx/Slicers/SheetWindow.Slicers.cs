@@ -35,12 +35,15 @@ public sealed partial class SheetWindow
         if (x < at.CellsLeft || y < at.CellsTop || PanelsOf(at) is not { } panels || Topmost(at, x, y) is not { Anchor: { } anchor } box || !panels.Has(anchor.Index) || anchor.Index >= Sheet.Drawings.Count)
             return null;
         var (drawing, styles) = (Sheet.Drawings[anchor.Index], Sheet.Workbook.Styles);
+        // It lies in a pane, whose cells begin a pixel after the line before them.
+        var (rows, columns) = (at.Rows.First(t => y >= t.Start && y < t.End), at.Columns.First(t => x >= t.Start && x < t.End));
+        var cells = (columns.At[0] - 1, rows.At[0] - 1);
         try
         {
             if (panels.Slicer(anchor.Index) is { } slicer)
-                return new SlicerPanel(drawing, slicer, SlicerFormats.Layout(at.Device, styles, slicer, box.Left, box.Top, box.Right, box.Bottom, 1, slicers), null, null);
+                return new SlicerPanel(drawing, slicer, SlicerFormats.Layout(at.Device, styles, slicer, box.Left, box.Top, box.Right, box.Bottom, 1, cells, slicers), null, null);
             if (panels.Timeline(anchor.Index) is { } timeline)
-                return new SlicerPanel(drawing, null, null, timeline, SlicerFormats.Layout(at.Device, styles, timeline, box.Left, box.Top, box.Right, box.Bottom, slicers));
+                return new SlicerPanel(drawing, null, null, timeline, SlicerFormats.Layout(at.Device, styles, timeline, box.Left, box.Top, box.Right, box.Bottom, cells, slicers));
         }
         catch (Exception e) when (e is InvalidDataException or FormatException or InvalidOperationException)
         {

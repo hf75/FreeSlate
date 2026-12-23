@@ -81,10 +81,10 @@ public sealed partial class Timeline
 
     internal TimelineCache? CacheOrNull => CacheName is var name ? Sheet.Workbook.TimelineCaches.FirstOrDefault(c => string.Equals(c.Name, name, StringComparison.OrdinalIgnoreCase)) : null;
 
-    /// <summary>The text in the header; where it is empty the header shows the name of the filter's column.</summary>
+    /// <summary>The text in the header; where a file gives none, that is the name of the filter's column. Where it is empty the header is as low as its button lets it be.</summary>
     public string Caption
     {
-        get => SlicerMarkup.Text(Element, "caption") ?? "";
+        get => SlicerMarkup.Text(Element, "caption") ?? CacheOrNull?.SourceName ?? "";
         set
         {
             ArgumentNullException.ThrowIfNull(value);
@@ -174,9 +174,7 @@ public sealed partial class Timeline
     }
 
     /// <summary>
-    /// Scrolls to the period chosen where nothing of it is in sight: its middle comes to the middle, no further than the
-    /// first and the last day (measured: May 2024 in a timeline from 2023 to 2025 that shows 238 days begins on 18 January
-    /// 2024, on 11 May 2024 where it shows 11 days; the first quarter in part in sight stays where it is). Without a period
+    /// Scrolls to the period chosen where nothing of it is in sight (<see cref="TimelineLayout.Revealed"/>). Without a period
     /// all stays as it is, also where another level leaves room behind the last day. A new timeline ends with that day as one
     /// of months does, also where the period chosen already gives it another level.
     /// Excel does so for a new timeline and another level only when it draws them.
@@ -190,17 +188,14 @@ public sealed partial class Timeline
         var days = (final - first).Days + 1;
         // In whole pixels: a box from 26.7 to 376.7 is 351 of them wide, one from 400 to 750 is 350.
         var (left, right) = (Math.Round(drawing.Left / 0.75, 3), Math.Round((drawing.Left + drawing.Width) / 0.75, 3));
-        double Sight(TimelineLevel level) => TimelineLayout.DaysIn(Math.Ceiling(right) - Math.Floor(left), level);
-        // The first day that shows the last one, with a day more where all of them fit exactly (370 of 1096 days begin with the 728th).
-        double Latest(TimelineLevel level) => Math.Clamp(Math.Floor(Math.Round(days - Sight(level), 6)) + 1, 0, days - 1);
+        double Sight(TimelineLevel level) => TimelineLayout.DaysIn(Math.Ceiling(right) - Math.Floor(left), level, SlicerFormats.TileWidth(Sheet.Workbook.Styles, this, level));
+        double Latest(TimelineLevel level) => TimelineLayout.Latest(Sight(level), days);
         var at = ScrollPosition is { } now ? (now - first).Days : Latest(TimelineLevel.Months);
         if (cache.Period is var (from, last) && last >= first && from <= final)
         {
-            var (start, end, sight) = ((from - first).Days, (last - first).Days + 1, Sight(Level));
             if (chosen)
                 at = Math.Min(at, Latest(Level));
-            if (start >= at + sight || end <= at)
-                at = Math.Clamp(start + (end - start) / 2 - Math.Floor(sight / 2), 0, Latest(Level));
+            at = TimelineLayout.Revealed(at, Sight(Level), days, ((from - first).Days, (last - first).Days + 1));
         }
         if (first.AddDays(at) is var day && day != ScrollPosition)
             Scroll(day);

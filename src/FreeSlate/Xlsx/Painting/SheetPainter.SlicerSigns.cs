@@ -27,7 +27,7 @@ abstract partial class SheetPainter
 
     /// <summary>
     /// The colors of the signs of a slicer, and the ground they stand on. There are three kinds of them, by the luminance of
-    /// the header's ground (measured with 47 colors and grays: 7B7B7B, 0000FF, 008000, C00000 and 4472C4 are dark, 7C7C7C,
+    /// the header's ground (measured with 52 colors and grays: 7B7B7B, 0000FF, 008000, C00000 and 4472C4 are dark, 7C7C7C,
     /// 808000, FF0000, FFC000, FFCC99 and D4D4D4 are gray, D6D6D6, 00FF00, FFFF00 and FFF2CC are light). Where the header has
     /// no ground of its own that of the whole counts, but only if the style has a format for the header at all. A ground of
     /// several colors counts as light.
@@ -76,7 +76,8 @@ abstract partial class SheetPainter
         {
             var (left, top, wide, high) = (Math.Round(x - 2.5 * scale), Math.Round(y - 5 * scale), Math.Round(21 * scale), Math.Round(23 * scale));
             DrawingStop Stop(double place, uint color) => new(place, Over((color, 0.75), of.Ground));
-            Shape(new DrawingGradient([Stop(0, 0xFBEDB1), Stop(0.1, 0xF8E167), Stop(1, 0xFCF5EC)], 90, true, null, (0, 0, 0, 0), (0, 0, 0, 0), true), left, top, wide, high);
+            // Read from its 23 rows at 100 percent: three light ones at the top, then evenly paler down to the last.
+            Shape(new DrawingGradient([Stop(0.065, 0xFBEDB1), Stop(0.11, 0xF9E581), Stop(0.152, 0xF8E167), Stop(0.94, 0xFCF5EC)], 90, true, null, (0, 0, 0, 0), (0, 0, 0, 0), true), left, top, wide, high);
             paths.Add(new PathItem(Path(left, top, 1, true, (1, 0.5), (wide - 1, 0.5), (wide - 0.5, 1), (wide - 0.5, high - 1), (wide - 1, high - 0.5), (1, high - 0.5), (0.5, high - 1), (0.5, 1)), null, Rgb(0x999999), Pt));
         }
         var ink = Rgb(pressed ? OnLight.Line : of.Colors.Line);

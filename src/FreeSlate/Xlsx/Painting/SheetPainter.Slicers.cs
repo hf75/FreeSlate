@@ -47,9 +47,9 @@ abstract partial class SheetPainter
         {
             var pointer = panels.View is { } view && view.Pointer.Index == anchor.Index ? (view.Pointer.X, view.Pointer.Y) : ((double X, double Y)?)null;
             if (panels.Slicer(anchor.Index) is { } slicer)
-                SlicerPanel(slicer, SlicerFormats.Layout(device, styles, slicer, left, top, right, bottom, Stretch(anchor, bottom - top), panels.View), panels.View, pointer);
+                SlicerPanel(slicer, SlicerFormats.Layout(device, styles, slicer, left, top, right, bottom, Stretch(anchor, bottom - top), CellsAt, panels.View), panels.View, pointer);
             else if (panels.Timeline(anchor.Index) is { } timeline)
-                TimelinePanel(timeline, SlicerFormats.Layout(device, styles, timeline, left, top, right, bottom, panels.View), pointer != null);
+                TimelinePanel(timeline, SlicerFormats.Layout(device, styles, timeline, left, top, right, bottom, CellsAt, panels.View), pointer != null);
             else
                 return false;
             drawn.AddRange(items);
@@ -64,6 +64,9 @@ abstract partial class SheetPainter
             items = had;
         }
     }
+
+    /// <summary>The pixels in which the cells of a window's pane begin.</summary>
+    protected virtual (int X, int Y) CellsAt => default;
 
     /// <summary>How much higher than on the screen the cells under an object are printed, beside what the page is scaled by.</summary>
     double Stretch(SheetDrawings.Anchor anchor, double height)
@@ -88,20 +91,21 @@ abstract partial class SheetPainter
         var (whole, header) = (PartOf(style, SlicerStylePart.Whole), PartOf(style, SlicerStylePart.Header));
         Rect(layout.Left, layout.Top, layout.Right - layout.Left, layout.Bottom - layout.Top, Ground);
         Filled(whole.Fill, layout.Left, layout.Top, layout.Right, layout.Bottom, cut: false);
-        // A header whose own format has another line than the one below it is boxed on all sides, over the frame.
-        var boxed = layout.HasHeader && style[SlicerStylePart.Header]?.Border is { } lines && (lines.Left.Style != BorderStyle.None || lines.Right.Style != BorderStyle.None || lines.Top.Style != BorderStyle.None);
+        // A header whose own format has another line than the one below it is boxed on all sides, over the frame; one without a
+        // caption has neither lines nor a ground, one of blanks has (measured).
+        var written = layout.HasHeader && slicer.Caption.Length > 0;
+        var boxed = written && style[SlicerStylePart.Header]?.Border is { } lines && (lines.Left.Style != BorderStyle.None || lines.Right.Style != BorderStyle.None || lines.Top.Style != BorderStyle.None);
         var had = items;
         items = [];
         if (layout.HasHeader)
         {
             // The header's own fill reaches from side to side, its line, or that of the whole, only over the items.
-            if (style[SlicerStylePart.Header]?.Fill != null)
+            if (written && style[SlicerStylePart.Header]?.Fill != null)
                 Filled(header.Fill, layout.Left, layout.Top, layout.Right, layout.HeaderEnd, cut: false);
             var line = EdgeOf(header.Border.Bottom);
-            // A header without a caption has no line, one of blanks has (measured).
-            if (!boxed && slicer.Caption.Length > 0)
+            if (written && !boxed)
                 Side(line, true, layout.HeaderEnd - Math.Max(line.Width, 1), layout.HeaderLine.From, layout.HeaderLine.To);
-            var (roomTop, roomBottom) = layout.CaptionRoom(Math.Max(line.Width, 1));
+            var (roomTop, roomBottom) = layout.CaptionRoom(EdgeOf(whole.Border.Top).Width, Math.Max(line.Width, 1));
             var from = layout.TextLeft;
             Label(slicer.Caption, header.Font, from, layout.CaptionRight, roomTop, roomBottom, items);
             if (!device.OnPaper)
@@ -317,16 +321,20 @@ abstract partial class SheetPainter
         // The lines on paper stand in the middle of their places.
         var half = device.OnPaper ? line / 2 : 0;
         var (x0, y0, x1, y1) = (layout.Left - half, layout.Top - half, layout.Right - half + line, layout.Bottom - half + line);
-        Rect(x0, y0, x1 - x0, y1 - y0, Ground);
-        Painted(whole.Fill, x0, y0, x1, y1);
+        // The cells are seen through a timeline whose style says nothing of the whole (measured), unlike a slicer.
+        if (style[SlicerStylePart.Whole] != null)
+        {
+            Rect(layout.Left, layout.Top, layout.Right - layout.Left, layout.Bottom - layout.Top, Ground);
+            Painted(whole.Fill, layout.Left, layout.Top, layout.Right, layout.Bottom);
+        }
         var had = items;
         items = [];
 
         if (timeline.ShowHeader)
         {
             if (style[SlicerStylePart.Header]?.Fill != null)
-                Painted(header.Fill, x0, y0, x1, layout.HeaderLine - half + 2 * line);
-            Wide(Trimmed(Lined(timeline.Caption is { Length: > 0 } caption ? caption : cache.SourceName), header.Font, layout.CaptionRight - layout.ContentLeft), header.Font, layout.ContentLeft, layout.CaptionBaseline);
+                Painted(header.Fill, layout.Left + line, layout.Top + line, layout.Right, layout.HeaderLine - half + 2 * line);
+            Wide(Trimmed(Lined(timeline.Caption), header.Font, layout.CaptionRight - layout.ContentLeft), header.Font, layout.ContentLeft, layout.CaptionBaseline);
             // The line is the frame's: one of the header's own does not show.
             Side(EdgeOf(frame.Bottom), true, layout.HeaderLine - half, layout.ContentLeft - (device.OnPaper ? 0 : 1), layout.ContentRight);
             if (!device.OnPaper)
@@ -469,7 +477,7 @@ abstract partial class SheetPainter
     /// <summary>The width of a text in a timeline's font, in pixels.</summary>
     double WidthOf(string text, CellFont font) => TimeFont(font).Data.Width(text, kerning: false) * SizeOf(font);
 
-    static ResolvedFont TimeFont(CellFont font) => PrintMetrics.Font("Aptos Narrow", 2, font.Bold, font.Italic);
+    static ResolvedFont TimeFont(CellFont font) => SlicerFormats.TimeFont(font);
 
     /// <summary>The size of a font in the device's pixels, not rounded.</summary>
     double SizeOf(CellFont font) => font.Size / Pt * device.Percent / 100;

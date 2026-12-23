@@ -163,6 +163,8 @@ sealed class ScreenPainter : SheetPainter
     /// <summary>Where patterns and dashes are laid from: the window's corner, but that of the pane for what lies over its cells.</summary>
     (int X, int Y) corner;
 
+    protected override (int X, int Y) CellsAt => corner;
+
     /// <summary>A tile so that the pattern laid with it begins at the corner.</summary>
     byte[] FromCorner(byte[] tile)
     {

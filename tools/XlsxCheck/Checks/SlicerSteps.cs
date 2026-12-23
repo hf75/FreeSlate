@@ -28,6 +28,7 @@ public sealed class SlicerSteps : SmallSteps
         Periods();
         Levels();
         Grips();
+        Fonts();
         Styles();
         Refusals();
         Olap();
@@ -58,9 +59,10 @@ public sealed class SlicerSteps : SmallSteps
         return book;
     }
 
-    /// <summary>The report First: the products on the rows, the sums of Qty beside them.</summary>
+    /// <summary>The report First: the products on the rows, the sums of Qty beside them. Its timelines are German as those of the Excel asked: their tiles are as wide as the names of the months there.</summary>
     static PivotTable Report(Workbook book)
     {
+        book.Culture = Culture.Get("de-DE");
         var table = book.Sheets[1].AddPivotTable("A5", "Sales", "First");
         table.AddRowField("Product");
         table.AddDataField("Qty");
@@ -337,6 +339,51 @@ public sealed class SlicerSteps : SmallSteps
             Drag(what, period, right, by);
         }
         Is("the wheel over a timeline scrolls the cells", false, window.Wheel(200, 136, 1));
+    }
+
+    /// <summary>
+    /// Where the tiles of timelines begin whose style writes their labels in other sizes, counted from the first pixel, as in
+    /// pictures of Excel's window with a workbook that has the styles: all begin with 1 February 2024 by the file.
+    /// </summary>
+    void Fonts()
+    {
+        using var book = Book();
+        var sheet = book.Sheets[2];
+        var timeline = sheet.AddTimeline(Report(book), "Date", 9, 10, 325.5, 105);
+        var style = book.AddTimelineStyle("Sizes", book.Styles.TimelineStyle("TimeSlicerStyleLight1"));
+        timeline.StyleName = style.Name;
+
+        // The first row of the tiles, the first day in sight and the pixels in which the others begin.
+        (int Row, string First, string Begins) Seen()
+        {
+            var window = new SheetWindow(sheet, 1400, 800);
+            var row = Enumerable.Range(20, 200).First(y => window.HitTest(100, y + 0.5).Part == WindowPart.TimelineTile);
+            var days = Enumerable.Range(20, 500).Select(x => (X: x, window.HitTest(x + 0.5, row + 0.5).Day)).Where(p => p.Day != null).ToList();
+            return (row, Day(days[0].Day), string.Join(" ", days.Zip(days.Skip(1)).Where(p => p.First.Day != p.Second.Day).Select(p => p.Second.X - days[0].X)));
+        }
+
+        foreach (var (level, size, bold, first, begins) in new[]
+        {
+            (TimelineLevel.Months, 7.0, false, "2024-02-01", "32 68 102 137 171 206 241 275 310 344 379 414"), (TimelineLevel.Months, 8, false, "2024-02-01", "36 76 114 153 191 230 269 307 347 385"),
+            (TimelineLevel.Months, 14, false, "2024-02-01", "61 128 192 258 322 388"), (TimelineLevel.Months, 14, true, "2024-02-01", "63 132 198 266 332 400"), (TimelineLevel.Months, 20, false, "2024-02-01", "85 176 264 354"),
+            // Not all quarters have room, so that the first one in sight is the one the file says; all years have. Of March and April nothing would be seen with the first days of February.
+            (TimelineLevel.Quarters, 14, false, "2024-01-01", "32 80 129 178 226 275 324"), (TimelineLevel.Years, 14, false, "2023-01-01", "80 160"),
+            (TimelineLevel.Days, 10, false, "2024-03-25", "32 64 96 128 160 192 224 256 288 320 352 384 416"),
+        })
+        {
+            style.Format(SlicerStylePart.PeriodLabel2, new FormatChange { FontSize = size, Bold = bold });
+            timeline.Level = level;
+            if (level == TimelineLevel.Days)
+                timeline.Cache.SetRange(new DateTime(2024, 3, 1), new DateTime(2024, 4, 30));
+            timeline.ScrollPosition = new DateTime(2024, 2, 1);
+            var seen = Seen();
+            Is($"{level} of {size.ToString(CultureInfo.InvariantCulture)} points", (first, begins), (seen.First, seen.Begins));
+        }
+
+        // Without a caption the header is as low as its button lets it be, where a file says none it shows the field's name.
+        var row = Seen().Row;
+        timeline.Caption = "";
+        Is("without a caption", (row - 4, ""), (Seen().Row, timeline.Caption));
     }
 
     /// <summary>Styles of the workbook's own: made, changed, given, taken back and written.</summary>
