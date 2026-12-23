@@ -655,22 +655,26 @@ public sealed partial class Culture
 
     /// <summary>Letters that are two, and a sign that is another (measured one by one, with = against what they are).</summary>
     static readonly System.Buffers.SearchValues<char> joined =
-        System.Buffers.SearchValues.Create("ßẞæÆœŒĳĲǆǅǄǉǈǇǌǋǊǳǲǱþÞﬀﬁﬂﬃﬄﬅﬆꜳꜲȸ㎏\u2024\u02C6");
+        System.Buffers.SearchValues.Create("ßẞæÆœŒĳĲǆǅǄǉǈǇǌǋǊǳǲǱþÞﬀﬁﬂﬃﬄﬅﬆꜳꜲȸ㎏㎜㎝㎞ヿゟーｰゝゞヽヾ\u2024\u02C6");
 
     /// <summary>
     /// A text as it is compared: without the characters that count for nothing, the letters that stand for two
-    /// written out ("ß" is "ss", "æ" is "ae", "þ" is "th", "ﬁ" is "fi").
+    /// written out ("ß" is "ss", "æ" is "ae", "þ" is "th", "ﬁ" is "fi") and those of Arabic without their forms.
     /// </summary>
-    internal static string Written(string text)
+    /// <param name="text">The text.</param>
+    /// <param name="own">Which of æ and þ stay, being letters with a place in the region's alphabet (<see cref="OwnLetters"/>).</param>
+    internal static string Written(string text, (bool Ash, bool Thorn) own = default)
     {
         var span = text.AsSpan();
-        if (span.IndexOfAny(joined) < 0 && span.IndexOfAny(ignored) < 0)
+        if (span.IndexOfAny(joined) < 0 && span.IndexOfAny(ignored) < 0 && !span.ContainsAnyInRange('\uFB50', '\uFEFC'))
             return text;
         var written = new System.Text.StringBuilder(text.Length + 4);
         foreach (var c in text)
         {
             switch (c)
             {
+                case 'æ' or 'Æ' when own.Ash: written.Append(c); break;
+                case 'þ' or 'Þ' when own.Thorn: written.Append(c); break;
                 case 'ß': written.Append("ss"); break;
                 case 'ẞ': written.Append("SS"); break;
                 case 'æ': written.Append("ae"); break;
@@ -704,10 +708,18 @@ public sealed partial class Culture
                 case 'Ꜳ': written.Append("AA"); break;
                 case 'ȸ': written.Append("db"); break;
                 case '㎏': written.Append("kg"); break;
+                case '㎜': written.Append("mm"); break;
+                case '㎝': written.Append("cm"); break;
+                case '㎞': written.Append("km"); break;
+                case 'ー' or 'ｰ' or 'ゝ' or 'ゞ' or 'ヽ' or 'ヾ' when IsRepeated(written): written.Append(written[^1]); break;
+                case 'ヿ': written.Append("コト"); break;
+                case 'ゟ': written.Append("より"); break;
                 case '\u2024': written.Append('.'); break;
                 case '\u02C6': written.Append('^'); break;
                 default:
-                    if (!ignored.Contains(c))
+                    if (OfForm(c) is { } letters)
+                        written.Append(letters);
+                    else if (!ignored.Contains(c))
                         written.Append(c);
                     break;
             }
@@ -739,9 +751,10 @@ public sealed partial class Culture
             return a.Length.CompareTo(b.Length);
         if (!hasOwnLetters && Simple(a) && Simple(b))
             return string.Compare(a, b, StringComparison.OrdinalIgnoreCase) is var simple && simple != 0 || !matchCase ? simple : string.CompareOrdinal(b, a);
-        (a, b) = (Written(a), Written(b));
+        var own = OwnLetters(compare);
+        (a, b) = (Written(a, own), Written(b, own));
         var (plainA, plainB) = (Plain(a), Plain(b));
-        var order = compare.Compare(Ordered(plainA), Ordered(plainB), CompareOptions.IgnoreCase);
+        var order = ByAlphabet(compare, Ordered(plainA), Ordered(plainB));
         if (order != 0)
             return order;
         // Alike but for the case of their letters, as far as the system's order with the case left out tells: with
@@ -750,25 +763,25 @@ public sealed partial class Culture
         if (!string.Equals(plainA, plainB, StringComparison.Ordinal))
         {
             // Letters written in two ways (a letter with its accent, or the accent after the letter) are the same.
-            var (oneA, oneB) = (Casing.Folded(Composed(plainA)), Casing.Folded(Composed(plainB)));
-            order = compare.Compare(oneA, oneB, CompareOptions.None);
+            var (oneA, oneB) = (Folded(Composed(plainA)), Folded(Composed(plainB)));
+            order = Alphabet(compare).Compare(oneA, oneB, CompareOptions.None);
             if (order != 0)
                 return order;
             // What the system's order passes over altogether (control characters, the blank without width) is
             // something to Excel: a text with such a character comes after the same text without it.
             if (!string.Equals(oneA, oneB, StringComparison.Ordinal))
                 return oneA.Length != oneB.Length ? oneA.Length.CompareTo(oneB.Length) : string.CompareOrdinal(oneA, oneB);
-            if (matchCase && compare.Compare(Composed(plainA), Composed(plainB), CompareOptions.None) is var cased && cased != 0)
+            if (matchCase && ByCases(compare, Composed(plainA), Composed(plainB)) is var cased && cased != 0)
                 return cased;
         }
         return ReferenceEquals(plainA, a) && ReferenceEquals(plainB, b) ? 0 : Marks(a, b);
     }
 
     /// <summary>What all texts share that are the same to <see cref="Compare(string, string)"/>, to find them by.</summary>
-    internal static string Key(string text) => Casing.Folded(Composed(Plain(Written(text))));
+    internal static string Key(string text) => Folded(Composed(Plain(Written(text))));
 
-    /// <summary>The same with hyphens and apostrophes in it, and with the case of letters where that counts: what a search looks for.</summary>
-    internal static string Letters(string text, bool ignoreCase) => Composed(Written(text)) is var letters && ignoreCase ? Casing.Folded(letters) : letters;
+    /// <summary>The same with hyphens and apostrophes in it, by the letters a region has, and with the case of letters where that counts: what a search looks for.</summary>
+    internal static string Letters(CompareInfo compare, string text, bool ignoreCase) => Composed(Written(text, OwnLetters(compare))) is var letters && ignoreCase ? Folded(letters) : letters;
 
     static string Composed(string text)
     {
@@ -803,8 +816,9 @@ public sealed partial class Culture
     /// </summary>
     bool UsualOrder => usualOrder ??= Region == null || IsUsual(compare);
 
-    static bool IsUsual(CompareInfo compare)
+    static bool IsUsual(CompareInfo region)
     {
+        var compare = Alphabet(region);
         // Every pair of letters has to stand behind the one before it: "cg", "ch", "ci".
         Span<char> before = ['a', 'a'], pair = ['a', 'a'];
         for (var first = 'a'; first <= 'z'; first++)
@@ -894,19 +908,30 @@ public sealed partial class Culture
 
     /// <summary>
     /// Characters Excel orders among the digits or after them (measured): the fractions by their value, between 0
-    /// and 1 (⅛ before ¼ before ⅓ before ½), the sign of infinity after 9. Each stands as a digit followed by the
-    /// character the system orders last, and for a fraction the digits of its value.
+    /// and 1 (⅛ before ¼ before ⅓ before ½), the sign of infinity after 9 and behind it the Roman numbers, before all
+    /// letters. Each stands as a digit followed by the character the system orders last, and for a fraction the digits
+    /// of its value.
     /// </summary>
-    static readonly Dictionary<char, string> numbered = new()
+    static readonly Dictionary<char, string> numbered = Numbered();
+
+    static Dictionary<char, string> Numbered()
     {
-        ['\u215B'] = "0\uFFFF125", ['\u00BC'] = "0\uFFFF25", ['\u2153'] = "0\uFFFF333333", ['\u00BD'] = "0\uFFFF5",
-        ['\u00BE'] = "0\uFFFF75", ['\u221E'] = "9\uFFFF",
-    };
+        var numbers = new Dictionary<char, string>()
+        {
+            ['\u215B'] = "0\uFFFF125", ['\u00BC'] = "0\uFFFF25", ['\u2153'] = "0\uFFFF333333", ['\u00BD'] = "0\uFFFF5",
+            ['\u00BE'] = "0\uFFFF75", ['\u221E'] = "9\uFFFF",
+        };
+        // Signs that are letters to Excel with a place of their own: № is behind all that begins with n, ㎡ beside m2.
+        (numbers['№'], numbers['℡'], numbers['™'], numbers['㎡'], numbers['㎥']) = ("n\uFFFF", "t\uFFFF", "t\uFFFF\uFFFF", "m2", "m3");
+        for (var i = 0; i < 16; i++)
+            numbers[(char)('Ⅰ' + i)] = numbers[(char)('ⅰ' + i)] = "9\uFFFF" + (char)('a' + i);
+        return numbers;
+    }
 
     /// <summary>Each sign of <see cref="SignOrder"/> and the character that stands for it where texts are first compared.</summary>
     static readonly Dictionary<char, char> signs = Signs();
 
-    static readonly System.Buffers.SearchValues<char> signed = System.Buffers.SearchValues.Create(string.Concat(SignOrder) + "\u215B\u00BC\u2153\u00BD\u00BE\u221E");
+    static readonly System.Buffers.SearchValues<char> signed = System.Buffers.SearchValues.Create(string.Concat(SignOrder) + string.Concat(numbered.Keys));
 
     static Dictionary<char, char> Signs()
     {

@@ -1,0 +1,1902 @@
+# Excel 16.0.20625
+== bound	63EDB5D0A178
+sheet 1 Data
+sheet 2 Second
+Data: <sheetView><selection activeCell=B3 sqref=B3/></sheetView>
+Data: cell B1 number 49
+Data: cell B2 number 1
+Data: cell B3 number 14
+Data: cell A5 filled
+Data: cell B5 filled number 14
+Data: cell C5 filled
+Data: cell D5 filled
+Data: cell E5 filled number 49
+Data: cell B6 number 14
+Data: cell E6 number 49
+Data: value A5 'No'
+Data: value B5 'Day'
+Data: value C5 'Amount'
+Data: value D5 'Paid'
+Data: value E5 'Note'
+xml namespaces 
+xml map 1 "orders_Zuordnung" root=orders schema=Schema1 AutoFit PreserveSortAFLayout PreserveFormat
+xml schema Schema1 
+Data: table 4 Tabelle4 A5:E6 type=xml waits= filter=A5:E6 
+Data: Tabelle4 column "No" unique=no map=1 /orders/order/@no int
+Data: Tabelle4 column "Day" unique=day map=1 /orders/order/day date
+Data: Tabelle4 column "Amount" unique=amount map=1 /orders/order/amount decimal
+Data: Tabelle4 column "Paid" unique=paid map=1 /orders/order/paid boolean
+Data: Tabelle4 column "Note" unique=note map=1 /orders/order/note string
+Data: xml cell B1 name=1 map=1 /orders/shop string
+Data: xml cell B2 name=1 map=1 /orders/@year gYear
+Data: xml cell B3 name=1 map=1 /orders/opened date
+== bound one by one	1FB29AD4D708
+sheet 1 Data
+sheet 2 Second
+Data: <sheetView><selection activeCell=E8 sqref=E8:E9/></sheetView>
+Data: cols A:A width=5.570312 customWidth=1 bestFit=1
+Data: cols B:B width=10.140625 customWidth=1 bestFit=1
+Data: cols C:C width=9.425781 customWidth=1 bestFit=1
+Data: cols E:E width=7.425781 customWidth=1 bestFit=1
+Data: cell B1 filled number 49
+Data: cell H1 filled
+Data: cell B2 filled number 1
+Data: cell B3 filled number 14
+Data: cell A6 filled
+Data: cell B6 filled number 14
+Data: cell C6 filled number 49
+Data: cell E6 filled
+Data: cell A7 filled
+Data: cell B7 filled number 14
+Data: cell C7 filled number 49
+Data: cell E7 filled
+Data: cell A8 filled
+Data: cell B8 filled number 14
+Data: cell C8 filled number 49
+Data: cell E8 filled number 49
+Data: cell A9 filled
+Data: cell B9 filled number 14
+Data: cell E9 filled number 49
+Data: cell E10 filled number 49
+Data: cell E11 filled number 49
+Data: value B1 'Corner'
+Data: value H1 'success'
+Data: value B2 2026
+Data: value B3 36281
+Data: value A6 'no'
+Data: value B6 'day'
+Data: value C6 'note'
+Data: value E6 12.5
+Data: value A7 1
+Data: value B7 46053
+Data: value C7 'first of all'
+Data: value E7 TRUE
+Data: value A8 2
+Data: value B8 46054
+Data: value C8 '007'
+Data: value E8 'item'
+Data: value A9 3
+Data: value B9 46067
+Data: value E9 'Pens'
+Data: value E10 'Ink'
+Data: value E11 'Paper'
+xml namespaces 
+xml map 1 "orders_Zuordnung" root=orders schema=Schema1 AutoFit PreserveSortAFLayout PreserveFormat
+xml schema Schema1 
+Data: table 5 Tabelle5 B6:B9 type=xml waits= filter=B6:B9 
+Data: Tabelle5 column "day" unique=day map=1 /orders/order/day date
+Data: table 4 Tabelle4 A6:A9 type=xml waits= filter=A6:A9 
+Data: Tabelle4 column "no" unique=no map=1 /orders/order/@no int
+Data: xml cell B1 name=1 map=1 /orders/shop string
+Data: xml cell B2 name=1 map=1 /orders/@year gYear
+Data: xml cell B3 name=1 map=1 /orders/opened date
+Data: xml cell E6 name=1 map=1 /orders/order/amount decimal
+Data: xml cell E7 name=1 map=1 /orders/order/paid boolean
+Data: table 9 Tabelle9 E8:E11 type=xml waits= filter=E8:E11 
+Data: Tabelle9 column "item" unique=item map=1 /orders/order/line/item string
+Data: table 6 Tabelle6 C6:C8 type=xml waits= filter=C6:C8 
+Data: Tabelle6 column "note" unique=note map=1 /orders/order/note string
+== filled	8D9E104577A8
+sheet 1 Data
+sheet 2 Second
+Data: <sheetView><selection activeCell=B3 sqref=B3/></sheetView>
+Data: cols A:A width=5.855469 customWidth=1 bestFit=1
+Data: cols B:B width=10.140625 customWidth=1 bestFit=1
+Data: cols C:C width=10.425781 customWidth=1 bestFit=1
+Data: cols D:D width=7.570312 customWidth=1 bestFit=1
+Data: cols E:E width=9.425781 customWidth=1 bestFit=1
+Data: cell B1 filled number 49
+Data: cell H1 filled
+Data: cell B2 filled number 1
+Data: cell B3 filled number 14
+Data: cell A5 filled
+Data: cell B5 filled number 14
+Data: cell C5 filled
+Data: cell D5 filled
+Data: cell E5 filled number 49
+Data: cell A6 filled
+Data: cell B6 filled number 14
+Data: cell C6 filled
+Data: cell D6 filled
+Data: cell E6 filled number 49
+Data: cell A7 filled
+Data: cell B7 filled number 14
+Data: cell C7 filled
+Data: cell D7 filled
+Data: cell E7 number 49
+Data: cell A8 filled
+Data: cell B8 filled number 14
+Data: cell C8 filled
+Data: cell E8 filled number 49
+Data: value B1 'Corner'
+Data: value H1 'success'
+Data: value B2 2026
+Data: value B3 36281
+Data: value A5 'No'
+Data: value B5 'Day'
+Data: value C5 'Amount'
+Data: value D5 'Paid'
+Data: value E5 'Note'
+Data: value A6 1
+Data: value B6 46053
+Data: value C6 12.5
+Data: value D6 TRUE
+Data: value E6 'first of all'
+Data: value A7 2
+Data: value B7 46054
+Data: value C7 7
+Data: value D7 FALSE
+Data: value A8 3
+Data: value B8 46067
+Data: value C8 -0.75
+Data: value E8 '007'
+xml namespaces 
+xml map 1 "orders_Zuordnung" root=orders schema=Schema1 AutoFit PreserveSortAFLayout PreserveFormat
+xml schema Schema1 
+Data: table 4 Tabelle4 A5:E8 type=xml waits= filter=A5:E8 
+Data: Tabelle4 column "No" unique=no map=1 /orders/order/@no int
+Data: Tabelle4 column "Day" unique=day map=1 /orders/order/day date
+Data: Tabelle4 column "Amount" unique=amount map=1 /orders/order/amount decimal
+Data: Tabelle4 column "Paid" unique=paid map=1 /orders/order/paid boolean
+Data: Tabelle4 column "Note" unique=note map=1 /orders/order/note string
+Data: xml cell B1 name=1 map=1 /orders/shop string
+Data: xml cell B2 name=1 map=1 /orders/@year gYear
+Data: xml cell B3 name=1 map=1 /orders/opened date
+== fewer	F5CA4BBDF4DF
+sheet 1 Data
+sheet 2 Second
+Data: <sheetView><selection activeCell=B3 sqref=B3/></sheetView>
+Data: cols A:A width=5.855469 customWidth=1 bestFit=1
+Data: cols B:B width=10.140625 customWidth=1 bestFit=1
+Data: cols C:C width=10.425781 customWidth=1 bestFit=1
+Data: cols D:D width=7.140625 customWidth=1 bestFit=1
+Data: cols E:E width=7.710938 customWidth=1 bestFit=1
+Data: cell B1 filled number 49
+Data: cell H1 filled
+Data: cell B2 number 1
+Data: cell B3 number 14
+Data: cell A5 filled
+Data: cell B5 filled number 14
+Data: cell C5 filled
+Data: cell D5 filled
+Data: cell E5 filled number 49
+Data: cell A6 filled
+Data: cell B6 filled number 14
+Data: cell C6 filled
+Data: cell E6 filled number 49
+Data: value B1 'Other'
+Data: value H1 'success'
+Data: value A5 'No'
+Data: value B5 'Day'
+Data: value C5 'Amount'
+Data: value D5 'Paid'
+Data: value E5 'Note'
+Data: value A6 9
+Data: value B6 46082
+Data: value C6 1
+Data: value E6 'alone'
+xml namespaces 
+xml map 1 "orders_Zuordnung" root=orders schema=Schema1 AutoFit PreserveSortAFLayout PreserveFormat
+xml schema Schema1 
+Data: table 4 Tabelle4 A5:E6 type=xml waits= filter=A5:E6 
+Data: Tabelle4 column "No" unique=no map=1 /orders/order/@no int
+Data: Tabelle4 column "Day" unique=day map=1 /orders/order/day date
+Data: Tabelle4 column "Amount" unique=amount map=1 /orders/order/amount decimal
+Data: Tabelle4 column "Paid" unique=paid map=1 /orders/order/paid boolean
+Data: Tabelle4 column "Note" unique=note map=1 /orders/order/note string
+Data: xml cell B1 name=1 map=1 /orders/shop string
+Data: xml cell B2 name=1 map=1 /orders/@year gYear
+Data: xml cell B3 name=1 map=1 /orders/opened date
+== none	3A2EDEA48FA9
+sheet 1 Data
+sheet 2 Second
+Data: <sheetView><selection activeCell=B3 sqref=B3/></sheetView>
+Data: cols A:A width=5.855469 customWidth=1 bestFit=1
+Data: cols B:B width=6.570312 customWidth=1 bestFit=1
+Data: cols C:C width=10.425781 customWidth=1 bestFit=1
+Data: cols D:D width=7.140625 customWidth=1 bestFit=1
+Data: cols E:E width=7.710938 customWidth=1 bestFit=1
+Data: cell B1 filled number 49
+Data: cell H1 filled
+Data: cell B2 filled number 1
+Data: cell B3 number 14
+Data: cell A5 filled
+Data: cell B5 filled number 14
+Data: cell C5 filled
+Data: cell D5 filled
+Data: cell E5 filled number 49
+Data: value B1 'Empty'
+Data: value H1 'success'
+Data: value B2 2026
+Data: value A5 'No'
+Data: value B5 'Day'
+Data: value C5 'Amount'
+Data: value D5 'Paid'
+Data: value E5 'Note'
+xml namespaces 
+xml map 1 "orders_Zuordnung" root=orders schema=Schema1 AutoFit PreserveSortAFLayout PreserveFormat
+xml schema Schema1 
+Data: table 4 Tabelle4 A5:E6 type=xml waits=1 filter=A5:E6 
+Data: Tabelle4 column "No" unique=no map=1 /orders/order/@no int
+Data: Tabelle4 column "Day" unique=day map=1 /orders/order/day date
+Data: Tabelle4 column "Amount" unique=amount map=1 /orders/order/amount decimal
+Data: Tabelle4 column "Paid" unique=paid map=1 /orders/order/paid boolean
+Data: Tabelle4 column "Note" unique=note map=1 /orders/order/note string
+Data: xml cell B1 name=1 map=1 /orders/shop string
+Data: xml cell B2 name=1 map=1 /orders/@year gYear
+Data: xml cell B3 name=1 map=1 /orders/opened date
+== none and again	F50CA347BE84
+sheet 1 Data
+sheet 2 Second
+Data: <sheetView><selection activeCell=B3 sqref=B3/></sheetView>
+Data: cols A:A width=5.855469 customWidth=1 bestFit=1
+Data: cols B:B width=10.140625 customWidth=1 bestFit=1
+Data: cols C:C width=10.425781 customWidth=1 bestFit=1
+Data: cols D:D width=7.140625 customWidth=1 bestFit=1
+Data: cols E:E width=7.710938 customWidth=1 bestFit=1
+Data: cell B1 filled number 49
+Data: cell H1 filled
+Data: cell B2 filled number 1
+Data: cell B3 number 14
+Data: cell A5 filled
+Data: cell B5 filled number 14
+Data: cell C5 filled
+Data: cell D5 filled
+Data: cell E5 filled number 49
+Data: cell A6 filled
+Data: cell B6 filled number 14
+Data: cell C6 filled
+Data: cell E6 filled number 49
+Data: cell A7 filled
+Data: cell B7 filled number 14
+Data: cell C7 filled
+Data: cell E7 filled number 49
+Data: cell A8 filled
+Data: cell B8 filled number 14
+Data: cell C8 filled
+Data: cell E8 filled number 49
+Data: cell A9 filled
+Data: cell B9 filled number 14
+Data: cell C9 filled
+Data: cell E9 filled number 49
+Data: cell A10 filled
+Data: cell B10 filled number 14
+Data: cell C10 filled
+Data: cell E10 filled number 49
+Data: value B1 'Five'
+Data: value H1 'success'
+Data: value B2 2026
+Data: value A5 'No'
+Data: value B5 'Day'
+Data: value C5 'Amount'
+Data: value D5 'Paid'
+Data: value E5 'Note'
+Data: value A6 1
+Data: value B6 46113
+Data: value C6 1.5
+Data: value E6 'n1'
+Data: value A7 2
+Data: value B7 46114
+Data: value C7 2.5
+Data: value E7 'n2'
+Data: value A8 3
+Data: value B8 46115
+Data: value C8 3.5
+Data: value E8 'n3'
+Data: value A9 4
+Data: value B9 46116
+Data: value C9 4.5
+Data: value E9 'n4'
+Data: value A10 5
+Data: value B10 46117
+Data: value C10 5.5
+Data: value E10 'n5'
+xml namespaces 
+xml map 1 "orders_Zuordnung" root=orders schema=Schema1 AutoFit PreserveSortAFLayout PreserveFormat
+xml schema Schema1 
+Data: table 4 Tabelle4 A5:E10 type=xml waits= filter=A5:E10 
+Data: Tabelle4 column "No" unique=no map=1 /orders/order/@no int
+Data: Tabelle4 column "Day" unique=day map=1 /orders/order/day date
+Data: Tabelle4 column "Amount" unique=amount map=1 /orders/order/amount decimal
+Data: Tabelle4 column "Paid" unique=paid map=1 /orders/order/paid boolean
+Data: Tabelle4 column "Note" unique=note map=1 /orders/order/note string
+Data: xml cell B1 name=1 map=1 /orders/shop string
+Data: xml cell B2 name=1 map=1 /orders/@year gYear
+Data: xml cell B3 name=1 map=1 /orders/opened date
+== appended	9CC092701477
+sheet 1 Data
+sheet 2 Second
+Data: <sheetView><selection activeCell=B3 sqref=B3/></sheetView>
+Data: cols A:A width=5.855469 customWidth=1 bestFit=1
+Data: cols B:B width=10.140625 customWidth=1 bestFit=1
+Data: cols C:C width=10.425781 customWidth=1 bestFit=1
+Data: cols D:D width=7.140625 customWidth=1 bestFit=1
+Data: cols E:E width=7.710938 customWidth=1 bestFit=1
+Data: cell B1 filled number 49
+Data: cell H1 filled
+Data: cell B2 number 1
+Data: cell H2 filled
+Data: cell B3 number 14
+Data: cell H3 filled
+Data: cell A5 filled
+Data: cell B5 filled number 14
+Data: cell C5 filled
+Data: cell D5 filled
+Data: cell E5 filled number 49
+Data: cell A6 filled
+Data: cell B6 filled number 14
+Data: cell C6 filled
+Data: cell E6 filled number 49
+Data: value B1 'Other'
+Data: value H1 'success'
+Data: value H2 'success'
+Data: value H3 'success'
+Data: value A5 'No'
+Data: value B5 'Day'
+Data: value C5 'Amount'
+Data: value D5 'Paid'
+Data: value E5 'Note'
+Data: value A6 9
+Data: value B6 46082
+Data: value C6 1
+Data: value E6 'alone'
+xml namespaces 
+xml map 1 "orders_Zuordnung" root=orders schema=Schema1 AutoFit Append PreserveSortAFLayout PreserveFormat
+xml schema Schema1 
+Data: table 4 Tabelle4 A5:E6 type=xml waits= filter=A5:E6 
+Data: Tabelle4 column "No" unique=no map=1 /orders/order/@no int
+Data: Tabelle4 column "Day" unique=day map=1 /orders/order/day date
+Data: Tabelle4 column "Amount" unique=amount map=1 /orders/order/amount decimal
+Data: Tabelle4 column "Paid" unique=paid map=1 /orders/order/paid boolean
+Data: Tabelle4 column "Note" unique=note map=1 /orders/order/note string
+Data: xml cell B1 name=1 map=1 /orders/shop string
+Data: xml cell B2 name=1 map=1 /orders/@year gYear
+Data: xml cell B3 name=1 map=1 /orders/opened date
+== below	4497C209C904
+sheet 1 Data
+sheet 2 Second
+Data: <sheetView><selection activeCell=B3 sqref=B3/></sheetView>
+Data: cols A:A width=5.855469 customWidth=1 bestFit=1
+Data: cols B:B width=10.140625 customWidth=1 bestFit=1
+Data: cols C:C width=10.425781 customWidth=1 bestFit=1
+Data: cols D:D width=7.570312 customWidth=1 bestFit=1
+Data: cols E:E width=9.425781 customWidth=1 bestFit=1
+Data: cell B1 filled number 49
+Data: cell G1 formula
+Data: cell B2 filled number 1
+Data: cell B3 filled number 14
+Data: cell A5 filled
+Data: cell B5 filled number 14
+Data: cell C5 filled
+Data: cell D5 filled
+Data: cell E5 filled number 49
+Data: cell A6 filled
+Data: cell B6 filled number 14
+Data: cell C6 filled
+Data: cell D6 filled
+Data: cell E6 filled number 49
+Data: cell A7 filled
+Data: cell B7 filled number 14
+Data: cell C7 filled
+Data: cell D7 filled
+Data: cell E7 number 49
+Data: cell F7 filled
+Data: cell A8 filled
+Data: cell B8 filled number 14
+Data: cell C8 filled
+Data: cell E8 filled number 49
+Data: cell F8 filled
+Data: cell A9 filled
+Data: cell F9 filled
+Data: cell A10 filled
+Data: cell C11 filled
+Data: value B1 'Corner'
+Data: value G1 =A9&A10 -> 'belowmore'
+Data: value B2 2026
+Data: value B3 36281
+Data: value A5 'No'
+Data: value B5 'Day'
+Data: value C5 'Amount'
+Data: value D5 'Paid'
+Data: value E5 'Note'
+Data: value A6 1
+Data: value B6 46053
+Data: value C6 12.5
+Data: value D6 TRUE
+Data: value E6 'first of all'
+Data: value A7 2
+Data: value B7 46054
+Data: value C7 7
+Data: value D7 FALSE
+Data: value F7 'beside'
+Data: value A8 3
+Data: value B8 46067
+Data: value C8 -0.75
+Data: value E8 '007'
+Data: value F8 'beside 8'
+Data: value A9 'below'
+Data: value F9 'beside 9'
+Data: value A10 'more'
+Data: value C11 7
+xml namespaces 
+xml map 1 "orders_Zuordnung" root=orders schema=Schema1 AutoFit PreserveSortAFLayout PreserveFormat
+xml schema Schema1 
+Data: table 4 Tabelle4 A5:E8 type=xml waits= filter=A5:E8 
+Data: Tabelle4 column "No" unique=no map=1 /orders/order/@no int
+Data: Tabelle4 column "Day" unique=day map=1 /orders/order/day date
+Data: Tabelle4 column "Amount" unique=amount map=1 /orders/order/amount decimal
+Data: Tabelle4 column "Paid" unique=paid map=1 /orders/order/paid boolean
+Data: Tabelle4 column "Note" unique=note map=1 /orders/order/note string
+Data: xml cell B1 name=1 map=1 /orders/shop string
+Data: xml cell B2 name=1 map=1 /orders/@year gYear
+Data: xml cell B3 name=1 map=1 /orders/opened date
+== below and back	B4A746A1DF40
+sheet 1 Data
+sheet 2 Second
+Data: <sheetView><selection activeCell=B3 sqref=B3/></sheetView>
+Data: cols A:A width=5.855469 customWidth=1 bestFit=1
+Data: cols B:B width=10.140625 customWidth=1 bestFit=1
+Data: cols C:C width=10.425781 customWidth=1 bestFit=1
+Data: cols D:D width=7.140625 customWidth=1 bestFit=1
+Data: cols E:E width=7.710938 customWidth=1 bestFit=1
+Data: cell B1 filled number 49
+Data: cell B2 number 1
+Data: cell B3 number 14
+Data: cell A5 filled
+Data: cell B5 filled number 14
+Data: cell C5 filled
+Data: cell D5 filled
+Data: cell E5 filled number 49
+Data: cell A6 filled
+Data: cell B6 filled number 14
+Data: cell C6 filled
+Data: cell E6 filled number 49
+Data: cell F7 filled
+Data: cell F8 filled
+Data: cell F9 filled
+Data: cell A11 filled
+Data: cell A12 filled
+Data: value B1 'Other'
+Data: value A5 'No'
+Data: value B5 'Day'
+Data: value C5 'Amount'
+Data: value D5 'Paid'
+Data: value E5 'Note'
+Data: value A6 9
+Data: value B6 46082
+Data: value C6 1
+Data: value E6 'alone'
+Data: value F7 'beside'
+Data: value F8 'beside 8'
+Data: value F9 'beside 9'
+Data: value A11 'below'
+Data: value A12 'more'
+xml namespaces 
+xml map 1 "orders_Zuordnung" root=orders schema=Schema1 AutoFit PreserveSortAFLayout PreserveFormat
+xml schema Schema1 
+Data: table 4 Tabelle4 A5:E6 type=xml waits= filter=A5:E6 
+Data: Tabelle4 column "No" unique=no map=1 /orders/order/@no int
+Data: Tabelle4 column "Day" unique=day map=1 /orders/order/day date
+Data: Tabelle4 column "Amount" unique=amount map=1 /orders/order/amount decimal
+Data: Tabelle4 column "Paid" unique=paid map=1 /orders/order/paid boolean
+Data: Tabelle4 column "Note" unique=note map=1 /orders/order/note string
+Data: xml cell B1 name=1 map=1 /orders/shop string
+Data: xml cell B2 name=1 map=1 /orders/@year gYear
+Data: xml cell B3 name=1 map=1 /orders/opened date
+== own columns	5BA46B4919D5
+sheet 1 Data
+sheet 2 Second
+Data: cols A:A width=5.855469 customWidth=1 bestFit=1
+Data: cols B:B width=7.425781 customWidth=1 bestFit=1
+Data: cols C:C width=10.425781 customWidth=1 bestFit=1
+Data: cols D:D width=8.425781 customWidth=1 bestFit=1
+Data: cols E:E width=7.710938 customWidth=1 bestFit=1
+Data: cell A1 filled
+Data: cell B1 filled
+Data: cell C1 filled
+Data: cell D1 filled
+Data: cell E1 filled number 49
+Data: cell A2 filled
+Data: cell B2 filled
+Data: cell C2 filled
+Data: cell D2 formula
+Data: cell E2 filled number 49
+Data: value A1 'No'
+Data: value B1 'Own'
+Data: value C1 'Amount'
+Data: value D1 'Twice'
+Data: value E1 'Note'
+Data: value A2 9
+Data: value B2 'mine'
+Data: value C2 1
+Data: value D2 =C2*2 -> 2
+Data: value E2 'alone'
+xml namespaces 
+xml map 1 "orders_Zuordnung" root=orders schema=Schema1 AutoFit PreserveSortAFLayout PreserveFormat
+xml schema Schema1 
+Data: table 1 Tabelle1 A1:E2 type=xml waits= filter=A1:E2 
+Data: Tabelle1 column "No" unique=no map=1 /orders/order/@no int
+Data: Tabelle1 column "Own" unique=2 
+Data: Tabelle1 column "Amount" unique=amount map=1 /orders/order/amount decimal
+Data: Tabelle1 column "Twice" unique=4 
+Data: Tabelle1 column "Note" unique=note map=1 /orders/order/note string
+== formats kept	8B64BDC102F1
+sheet 1 Data
+sheet 2 Second
+Data: <sheetView><selection activeCell=B3 sqref=B3/></sheetView>
+Data: cols A:A width=5.855469 customWidth=1 bestFit=1
+Data: cols B:C width=10.425781 customWidth=1 bestFit=1
+Data: cols D:D width=7.570312 customWidth=1 bestFit=1
+Data: cols E:E width=9.425781 customWidth=1 bestFit=1
+Data: cell B1 filled number 49 <fill><patternFill patternType=solid><fgColor rgb=FFFFFF00/></patternFill></fill>
+Data: cell B2 filled number 1
+Data: cell B3 filled number 14
+Data: cell A5 filled
+Data: cell B5 filled number 14
+Data: cell C5 filled
+Data: cell D5 filled
+Data: cell E5 filled number 49 <fill><patternFill patternType=solid><fgColor rgb=FFDDEBF7/></patternFill></fill>
+Data: cell A6 filled
+Data: cell B6 filled number 'yyyy\-mm\-dd' font<b/>
+Data: cell C6 filled number 2
+Data: cell D6 filled number 1
+Data: cell E6 filled number 49 <fill><patternFill patternType=solid><fgColor rgb=FFDDEBF7/></patternFill></fill>
+Data: cell A7 filled
+Data: cell B7 filled number 'yyyy\-mm\-dd' font<b/>
+Data: cell C7 filled number 2
+Data: cell D7 filled number 1
+Data: cell E7 number 49 <fill><patternFill patternType=solid><fgColor rgb=FFDDEBF7/></patternFill></fill>
+Data: cell A8 filled
+Data: cell B8 filled number 'yyyy\-mm\-dd' font<b/>
+Data: cell C8 filled number 2
+Data: cell D8 number 1
+Data: cell E8 filled number 49 <fill><patternFill patternType=solid><fgColor rgb=FFDDEBF7/></patternFill></fill>
+Data: value B1 'Corner'
+Data: value B2 2026
+Data: value B3 36281
+Data: value A5 'No'
+Data: value B5 'Day'
+Data: value C5 'Amount'
+Data: value D5 'Paid'
+Data: value E5 'Note'
+Data: value A6 1
+Data: value B6 46053
+Data: value C6 12.5
+Data: value D6 TRUE
+Data: value E6 'first of all'
+Data: value A7 2
+Data: value B7 46054
+Data: value C7 7
+Data: value D7 FALSE
+Data: value A8 3
+Data: value B8 46067
+Data: value C8 -0.75
+Data: value E8 '007'
+xml namespaces 
+xml map 1 "orders_Zuordnung" root=orders schema=Schema1 AutoFit PreserveSortAFLayout PreserveFormat
+xml schema Schema1 
+Data: table 4 Tabelle4 A5:E8 type=xml waits= filter=A5:E8 
+Data: Tabelle4 column "No" unique=no map=1 /orders/order/@no int
+Data: Tabelle4 column "Day" unique=day map=1 /orders/order/day date
+Data: Tabelle4 column "Amount" unique=amount map=1 /orders/order/amount decimal
+Data: Tabelle4 column "Paid" unique=paid map=1 /orders/order/paid boolean
+Data: Tabelle4 column "Note" unique=note map=1 /orders/order/note string
+Data: xml cell B1 name=1 map=1 /orders/shop string
+Data: xml cell B2 name=1 map=1 /orders/@year gYear
+Data: xml cell B3 name=1 map=1 /orders/opened date
+== formats not kept	628D55A327A1
+sheet 1 Data
+sheet 2 Second
+Data: <sheetView><selection activeCell=B3 sqref=B3/></sheetView>
+Data: cols A:A width=5.855469 customWidth=1 bestFit=1
+Data: cols B:C width=10.425781 customWidth=1 bestFit=1
+Data: cols D:D width=7.570312 customWidth=1 bestFit=1
+Data: cols E:E width=9.425781 customWidth=1 bestFit=1
+Data: cell B1 filled number 49 <fill><patternFill patternType=solid><fgColor rgb=FFFFFF00/></patternFill></fill>
+Data: cell B2 filled number 1
+Data: cell B3 filled number 14
+Data: cell A5 filled
+Data: cell B5 filled number 14
+Data: cell C5 filled
+Data: cell D5 filled
+Data: cell E5 filled number 49 <fill><patternFill patternType=solid><fgColor rgb=FFDDEBF7/></patternFill></fill>
+Data: cell A6 filled
+Data: cell B6 filled number 'yyyy\-mm\-dd' font<b/>
+Data: cell C6 filled number 2
+Data: cell D6 filled number 1
+Data: cell E6 filled number 49 <fill><patternFill patternType=solid><fgColor rgb=FFDDEBF7/></patternFill></fill>
+Data: cell A7 filled
+Data: cell B7 filled number 'yyyy\-mm\-dd' font<b/>
+Data: cell C7 filled number 2
+Data: cell D7 filled number 1
+Data: cell E7 number 49 <fill><patternFill patternType=solid><fgColor rgb=FFDDEBF7/></patternFill></fill>
+Data: cell A8 filled
+Data: cell B8 filled number 'yyyy\-mm\-dd' font<b/>
+Data: cell C8 filled number 2
+Data: cell D8 number 1
+Data: cell E8 filled number 49 <fill><patternFill patternType=solid><fgColor rgb=FFDDEBF7/></patternFill></fill>
+Data: value B1 'Corner'
+Data: value B2 2026
+Data: value B3 36281
+Data: value A5 'No'
+Data: value B5 'Day'
+Data: value C5 'Amount'
+Data: value D5 'Paid'
+Data: value E5 'Note'
+Data: value A6 1
+Data: value B6 46053
+Data: value C6 12.5
+Data: value D6 TRUE
+Data: value E6 'first of all'
+Data: value A7 2
+Data: value B7 46054
+Data: value C7 7
+Data: value D7 FALSE
+Data: value A8 3
+Data: value B8 46067
+Data: value C8 -0.75
+Data: value E8 '007'
+xml namespaces 
+xml map 1 "orders_Zuordnung" root=orders schema=Schema1 AutoFit PreserveSortAFLayout
+xml schema Schema1 
+Data: table 4 Tabelle4 A5:E8 type=xml waits= filter=A5:E8 
+Data: Tabelle4 column "No" unique=no map=1 /orders/order/@no int
+Data: Tabelle4 column "Day" unique=day map=1 /orders/order/day date
+Data: Tabelle4 column "Amount" unique=amount map=1 /orders/order/amount decimal
+Data: Tabelle4 column "Paid" unique=paid map=1 /orders/order/paid boolean
+Data: Tabelle4 column "Note" unique=note map=1 /orders/order/note string
+Data: xml cell B1 name=1 map=1 /orders/shop string
+Data: xml cell B2 name=1 map=1 /orders/@year gYear
+Data: xml cell B3 name=1 map=1 /orders/opened date
+== filter	5A7C02AC950A
+sheet 1 Data
+sheet 2 Second
+Data: <sheetView><selection activeCell=B3 sqref=B3/></sheetView>
+Data: cols A:A width=5.855469 customWidth=1 bestFit=1
+Data: cols B:B width=10.140625 customWidth=1 bestFit=1
+Data: cols C:C width=10.425781 customWidth=1 bestFit=1
+Data: cols D:D width=7.140625 customWidth=1 bestFit=1
+Data: cols E:E width=7.710938 customWidth=1 bestFit=1
+Data: cell B1 filled number 49
+Data: cell B2 filled number 1
+Data: cell B3 number 14
+Data: cell A5 filled
+Data: cell B5 filled number 14
+Data: cell C5 filled
+Data: cell D5 filled
+Data: cell E5 filled number 49
+Data: row 6 hidden
+Data: cell A6 filled
+Data: cell B6 filled number 14
+Data: cell C6 filled
+Data: cell E6 filled number 49
+Data: row 7 hidden
+Data: cell A7 filled
+Data: cell B7 filled number 14
+Data: cell C7 filled
+Data: cell E7 filled number 49
+Data: row 8 hidden
+Data: cell A8 filled
+Data: cell B8 filled number 14
+Data: cell C8 filled
+Data: cell E8 filled number 49
+Data: row 9 hidden
+Data: cell A9 filled
+Data: cell B9 filled number 14
+Data: cell C9 filled
+Data: cell E9 filled number 49
+Data: row 10 hidden
+Data: cell A10 filled
+Data: cell B10 filled number 14
+Data: cell C10 filled
+Data: cell E10 filled number 49
+Data: value B1 'Five'
+Data: value B2 2026
+Data: value A5 'No'
+Data: value B5 'Day'
+Data: value C5 'Amount'
+Data: value D5 'Paid'
+Data: value E5 'Note'
+Data: value A6 1
+Data: value B6 46113
+Data: value C6 1.5
+Data: value E6 'n1'
+Data: value A7 2
+Data: value B7 46114
+Data: value C7 2.5
+Data: value E7 'n2'
+Data: value A8 3
+Data: value B8 46115
+Data: value C8 3.5
+Data: value E8 'n3'
+Data: value A9 4
+Data: value B9 46116
+Data: value C9 4.5
+Data: value E9 'n4'
+Data: value A10 5
+Data: value B10 46117
+Data: value C10 5.5
+Data: value E10 'n5'
+xml namespaces 
+xml map 1 "orders_Zuordnung" root=orders schema=Schema1 AutoFit PreserveSortAFLayout PreserveFormat
+xml schema Schema1 
+Data: table 4 Tabelle4 A5:E10 type=xml waits= filter=A5:E10 filterColumn2
+Data: Tabelle4 column "No" unique=no map=1 /orders/order/@no int
+Data: Tabelle4 column "Day" unique=day map=1 /orders/order/day date
+Data: Tabelle4 column "Amount" unique=amount map=1 /orders/order/amount decimal
+Data: Tabelle4 column "Paid" unique=paid map=1 /orders/order/paid boolean
+Data: Tabelle4 column "Note" unique=note map=1 /orders/order/note string
+Data: xml cell B1 name=1 map=1 /orders/shop string
+Data: xml cell B2 name=1 map=1 /orders/@year gYear
+Data: xml cell B3 name=1 map=1 /orders/opened date
+== filter not kept	9A8430061CF1
+sheet 1 Data
+sheet 2 Second
+Data: <sheetView><selection activeCell=B3 sqref=B3/></sheetView>
+Data: cols A:A width=5.855469 customWidth=1 bestFit=1
+Data: cols B:B width=10.140625 customWidth=1 bestFit=1
+Data: cols C:C width=10.425781 customWidth=1 bestFit=1
+Data: cols D:D width=7.140625 customWidth=1 bestFit=1
+Data: cols E:E width=7.710938 customWidth=1 bestFit=1
+Data: cell B1 filled number 49
+Data: cell B2 filled number 1
+Data: cell B3 number 14
+Data: cell A5 filled
+Data: cell B5 filled number 14
+Data: cell C5 filled
+Data: cell D5 filled
+Data: cell E5 filled number 49
+Data: row 6 hidden
+Data: cell A6 filled
+Data: cell B6 filled number 14
+Data: cell C6 filled
+Data: cell E6 filled number 49
+Data: row 7 hidden
+Data: cell A7 filled
+Data: cell B7 filled number 14
+Data: cell C7 filled
+Data: cell E7 filled number 49
+Data: row 8 hidden
+Data: cell A8 filled
+Data: cell B8 filled number 14
+Data: cell C8 filled
+Data: cell E8 filled number 49
+Data: row 9 hidden
+Data: cell A9 filled
+Data: cell B9 filled number 14
+Data: cell C9 filled
+Data: cell E9 filled number 49
+Data: row 10 hidden
+Data: cell A10 filled
+Data: cell B10 filled number 14
+Data: cell C10 filled
+Data: cell E10 filled number 49
+Data: value B1 'Five'
+Data: value B2 2026
+Data: value A5 'No'
+Data: value B5 'Day'
+Data: value C5 'Amount'
+Data: value D5 'Paid'
+Data: value E5 'Note'
+Data: value A6 1
+Data: value B6 46113
+Data: value C6 1.5
+Data: value E6 'n1'
+Data: value A7 2
+Data: value B7 46114
+Data: value C7 2.5
+Data: value E7 'n2'
+Data: value A8 3
+Data: value B8 46115
+Data: value C8 3.5
+Data: value E8 'n3'
+Data: value A9 4
+Data: value B9 46116
+Data: value C9 4.5
+Data: value E9 'n4'
+Data: value A10 5
+Data: value B10 46117
+Data: value C10 5.5
+Data: value E10 'n5'
+xml namespaces 
+xml map 1 "orders_Zuordnung" root=orders schema=Schema1 AutoFit PreserveFormat
+xml schema Schema1 
+Data: table 4 Tabelle4 A5:E10 type=xml waits= filter=A5:E10 filterColumn2
+Data: Tabelle4 column "No" unique=no map=1 /orders/order/@no int
+Data: Tabelle4 column "Day" unique=day map=1 /orders/order/day date
+Data: Tabelle4 column "Amount" unique=amount map=1 /orders/order/amount decimal
+Data: Tabelle4 column "Paid" unique=paid map=1 /orders/order/paid boolean
+Data: Tabelle4 column "Note" unique=note map=1 /orders/order/note string
+Data: xml cell B1 name=1 map=1 /orders/shop string
+Data: xml cell B2 name=1 map=1 /orders/@year gYear
+Data: xml cell B3 name=1 map=1 /orders/opened date
+== totals	AA86A3D73BCA
+sheet 1 Data
+sheet 2 Second
+Data: <sheetView><selection activeCell=B3 sqref=B3/></sheetView>
+Data: cols A:A width=8.570312 customWidth=1 bestFit=1
+Data: cols B:B width=10.140625 customWidth=1 bestFit=1
+Data: cols C:C width=10.425781 customWidth=1 bestFit=1
+Data: cols D:D width=7.140625 customWidth=1 bestFit=1
+Data: cols E:E width=7.710938 customWidth=1 bestFit=1
+Data: cell B1 filled number 49
+Data: cell B2 number 1
+Data: cell B3 number 14
+Data: cell A5 filled
+Data: cell B5 filled number 14
+Data: cell C5 filled
+Data: cell D5 filled
+Data: cell E5 filled number 49
+Data: cell A6 filled
+Data: cell B6 filled number 14
+Data: cell C6 filled
+Data: cell E6 filled number 49
+Data: cell A7 filled
+Data: cell B7 filled number 14
+Data: cell C7 filled
+Data: cell E7 filled number 49
+Data: cell A8 filled
+Data: cell B8 filled number 14
+Data: cell C8 filled
+Data: cell E8 filled number 49
+Data: cell A9 filled
+Data: cell B9 filled number 14
+Data: cell C9 filled
+Data: cell E9 filled number 49
+Data: cell A10 filled
+Data: cell B10 filled number 14
+Data: cell C10 filled
+Data: cell E10 filled number 49
+Data: cell A11 filled
+Data: cell B11 filled number 14
+Data: cell C11 filled
+Data: cell E11 filled number 49
+Data: cell A12 filled
+Data: cell E12 formula
+Data: value B1 'Other'
+Data: value A5 'No'
+Data: value B5 'Day'
+Data: value C5 'Amount'
+Data: value D5 'Paid'
+Data: value E5 'Note'
+Data: value A6 9
+Data: value B6 46082
+Data: value C6 1
+Data: value E6 'alone'
+Data: value A7 1
+Data: value B7 46113
+Data: value C7 1.5
+Data: value E7 'n1'
+Data: value A8 2
+Data: value B8 46114
+Data: value C8 2.5
+Data: value E8 'n2'
+Data: value A9 3
+Data: value B9 46115
+Data: value C9 3.5
+Data: value E9 'n3'
+Data: value A10 4
+Data: value B10 46116
+Data: value C10 4.5
+Data: value E10 'n4'
+Data: value A11 5
+Data: value B11 46117
+Data: value C11 5.5
+Data: value E11 'n5'
+Data: value A12 'Ergebnis'
+Data: value E12 =SUBTOTAL(103,Tabelle4[Note]) -> 6
+xml namespaces 
+xml map 1 "orders_Zuordnung" root=orders schema=Schema1 AutoFit PreserveSortAFLayout PreserveFormat
+xml schema Schema1 
+Data: table 4 Tabelle4 A5:E12 type=xml waits= filter=A5:E11 
+Data: Tabelle4 column "No" unique=no map=1 /orders/order/@no int
+Data: Tabelle4 column "Day" unique=day map=1 /orders/order/day date
+Data: Tabelle4 column "Amount" unique=amount map=1 /orders/order/amount decimal
+Data: Tabelle4 column "Paid" unique=paid map=1 /orders/order/paid boolean
+Data: Tabelle4 column "Note" unique=note map=1 /orders/order/note string
+Data: xml cell B1 name=1 map=1 /orders/shop string
+Data: xml cell B2 name=1 map=1 /orders/@year gYear
+Data: xml cell B3 name=1 map=1 /orders/opened date
+== map deleted	701CE2448777
+sheet 1 Data
+sheet 2 Second
+Data: <sheetView><selection activeCell=H5 sqref=H5/></sheetView>
+Data: cols A:A width=5.855469 customWidth=1 bestFit=1
+Data: cols B:B width=10.140625 customWidth=1 bestFit=1
+Data: cols C:C width=10.425781 customWidth=1 bestFit=1
+Data: cols D:D width=7.570312 customWidth=1 bestFit=1
+Data: cols E:E width=9.425781 customWidth=1 bestFit=1
+Data: cell B1 filled number 49
+Data: cell B2 filled number 1
+Data: cell B3 filled number 14
+Data: cell A5 filled
+Data: cell B5 filled number 14
+Data: cell C5 filled
+Data: cell D5 filled
+Data: cell E5 filled number 49
+Data: cell A6 filled
+Data: cell B6 filled number 14
+Data: cell C6 filled
+Data: cell D6 filled
+Data: cell E6 filled number 49
+Data: cell A7 filled
+Data: cell B7 filled number 14
+Data: cell C7 filled
+Data: cell D7 filled
+Data: cell E7 number 49
+Data: cell A8 filled
+Data: cell B8 filled number 14
+Data: cell C8 filled
+Data: cell E8 filled number 49
+Data: value B1 'Corner'
+Data: value B2 2026
+Data: value B3 36281
+Data: value A5 'No'
+Data: value B5 'Day'
+Data: value C5 'Amount'
+Data: value D5 'Paid'
+Data: value E5 'Note'
+Data: value A6 1
+Data: value B6 46053
+Data: value C6 12.5
+Data: value D6 TRUE
+Data: value E6 'first of all'
+Data: value A7 2
+Data: value B7 46054
+Data: value C7 7
+Data: value D7 FALSE
+Data: value A8 3
+Data: value B8 46067
+Data: value C8 -0.75
+Data: value E8 '007'
+xml namespaces 
+xml map 2 "t_Zuordnung" root=t schema=Schema2 AutoFit PreserveSortAFLayout PreserveFormat
+xml schema Schema2 
+Data: table 4 Tabelle4 A5:E8 type= waits= filter=A5:E8 
+Data: Tabelle4 column "No" unique= 
+Data: Tabelle4 column "Day" unique= 
+Data: Tabelle4 column "Amount" unique= 
+Data: Tabelle4 column "Paid" unique= 
+Data: Tabelle4 column "Note" unique= 
+Data: xml cell H5 name=1 map=2 /t/int int
+== unbound	DAE6041A0DDE
+sheet 1 Data
+sheet 2 Second
+Data: <sheetView><selection activeCell=B3 sqref=B3/></sheetView>
+Data: cols A:A width=5.855469 customWidth=1 bestFit=1
+Data: cols B:B width=10.140625 customWidth=1 bestFit=1
+Data: cols C:C width=10.425781 customWidth=1 bestFit=1
+Data: cols D:D width=7.140625 customWidth=1 bestFit=1
+Data: cols E:E width=7.710938 customWidth=1 bestFit=1
+Data: cell B1 filled number 49
+Data: cell B2 number 1
+Data: cell B3 number 14
+Data: cell A5 filled
+Data: cell B5 filled number 14
+Data: cell C5 filled
+Data: cell D5 filled
+Data: cell E5 filled number 49
+Data: cell A6 filled
+Data: cell B6 filled number 14
+Data: cell C6 filled
+Data: cell E6 filled number 49
+Data: value B1 'Corner'
+Data: value A5 'No'
+Data: value B5 'Day'
+Data: value C5 'Amount'
+Data: value D5 'Paid'
+Data: value E5 'Note'
+Data: value A6 9
+Data: value B6 46082
+Data: value C6 12.5
+Data: value E6 'alone'
+xml namespaces 
+xml map 1 "orders_Zuordnung" root=orders schema=Schema1 AutoFit PreserveSortAFLayout PreserveFormat
+xml schema Schema1 
+Data: table 4 Tabelle4 A5:E6 type=xml waits= filter=A5:E6 
+Data: Tabelle4 column "No" unique=no map=1 /orders/order/@no int
+Data: Tabelle4 column "Day" unique=day map=1 /orders/order/day date
+Data: Tabelle4 column "Amount" unique=amount 
+Data: Tabelle4 column "Paid" unique=paid map=1 /orders/order/paid boolean
+Data: Tabelle4 column "Note" unique=note map=1 /orders/order/note string
+Data: xml cell B2 name=1 map=1 /orders/@year gYear
+Data: xml cell B3 name=1 map=1 /orders/opened date
+== rebound	14C4A54F44B2
+sheet 1 Data
+sheet 2 Second
+Data: <sheetView><selection activeCell=B3 sqref=B3/></sheetView>
+Data: cols A:A width=5.855469 customWidth=1 bestFit=1
+Data: cols B:B width=10.140625 customWidth=1 bestFit=1
+Data: cols C:C width=10.425781 customWidth=1 bestFit=1
+Data: cols D:D width=7.140625 customWidth=1 bestFit=1
+Data: cols E:E width=9.425781 customWidth=1 bestFit=1
+Data: cell B1 filled number 49
+Data: cell B2 filled number 1
+Data: cell B3 filled number 14
+Data: cell A5 filled
+Data: cell B5 filled number 14
+Data: cell C5 filled
+Data: cell D5 filled
+Data: cell E5 filled number 49
+Data: cell A6 filled
+Data: cell B6 filled number 14
+Data: cell D6 filled
+Data: cell E6 filled number 49
+Data: cell A7 filled
+Data: cell B7 filled number 14
+Data: cell D7 filled
+Data: cell E7 number 49
+Data: cell A8 filled
+Data: cell B8 filled number 14
+Data: cell D8 filled
+Data: cell E8 filled number 49
+Data: value B1 'Corner'
+Data: value B2 2026
+Data: value B3 36281
+Data: value A5 'No'
+Data: value B5 'Day'
+Data: value C5 'Amount'
+Data: value D5 'Paid'
+Data: value E5 'Note'
+Data: value A6 1
+Data: value B6 46053
+Data: value D6 12.5
+Data: value E6 'first of all'
+Data: value A7 2
+Data: value B7 46054
+Data: value D7 7
+Data: value A8 3
+Data: value B8 46067
+Data: value D8 -0.75
+Data: value E8 '007'
+xml namespaces 
+xml map 1 "orders_Zuordnung" root=orders schema=Schema1 AutoFit PreserveSortAFLayout PreserveFormat
+xml schema Schema1 
+Data: table 4 Tabelle4 A5:E8 type=xml waits= filter=A5:E8 
+Data: Tabelle4 column "No" unique=no map=1 /orders/order/@no int
+Data: Tabelle4 column "Day" unique=day map=1 /orders/order/day date
+Data: Tabelle4 column "Amount" unique=amount 
+Data: Tabelle4 column "Paid" unique=amount map=1 /orders/order/amount decimal
+Data: Tabelle4 column "Note" unique=note map=1 /orders/order/note string
+Data: xml cell B1 name=1 map=1 /orders/shop string
+Data: xml cell B2 name=1 map=1 /orders/@year gYear
+Data: xml cell B3 name=1 map=1 /orders/opened date
+== edits	4EF76FA8A59C
+refused insert-lines B:B
+sheet 1 Data
+sheet 2 Second
+Data: <sheetView><selection activeCell=B3 sqref=B3/></sheetView>
+Data: cols A:A width=5.855469 customWidth=1 bestFit=1
+Data: cols B:B width=10.140625 customWidth=1 bestFit=1
+Data: cols C:C width=10.425781 customWidth=1 bestFit=1
+Data: cols D:D width=7.140625 customWidth=1 bestFit=1
+Data: cols E:E width=7.710938 customWidth=1 bestFit=1
+Data: cell K1 filled
+Data: cell B3 filled number 49
+Data: cell B4 number 1
+Data: cell B5 number 14
+Data: cell A7 filled
+Data: cell B7 filled number 14
+Data: cell C7 filled
+Data: cell D7 filled
+Data: cell E7 filled number 49
+Data: cell A8 filled
+Data: cell B8 filled number 14
+Data: cell C8 filled
+Data: cell E8 filled number 49
+Data: value K1 'success'
+Data: value B3 'Other'
+Data: value A7 'No'
+Data: value B7 'Day'
+Data: value C7 'Amount'
+Data: value D7 'Paid'
+Data: value E7 'Note'
+Data: value A8 9
+Data: value B8 46082
+Data: value C8 1
+Data: value E8 'alone'
+xml namespaces 
+xml map 1 "orders_Zuordnung" root=orders schema=Schema1 AutoFit PreserveSortAFLayout PreserveFormat
+xml schema Schema1 
+Data: table 4 Tabelle4 A7:E8 type=xml waits= filter=A7:E8 
+Data: Tabelle4 column "No" unique=no map=1 /orders/order/@no int
+Data: Tabelle4 column "Day" unique=day map=1 /orders/order/day date
+Data: Tabelle4 column "Amount" unique=amount map=1 /orders/order/amount decimal
+Data: Tabelle4 column "Paid" unique=paid map=1 /orders/order/paid boolean
+Data: Tabelle4 column "Note" unique=note map=1 /orders/order/note string
+Data: xml cell B3 name=1 map=1 /orders/shop string
+Data: xml cell B4 name=1 map=1 /orders/@year gYear
+Data: xml cell B5 name=1 map=1 /orders/opened date
+== edits 2	8189BB2719CE
+sheet 1 Data
+sheet 2 Second
+Data: <sheetView><selection activeCell=B3 sqref=B3/></sheetView>
+Data: cols A:A width=5.855469 customWidth=1 bestFit=1
+Data: cols B:B width=10.140625 customWidth=1 bestFit=1
+Data: cols C:C width=7.140625 customWidth=1 bestFit=1
+Data: cols D:D width=7.710938 customWidth=1 bestFit=1
+Data: cell K1 filled
+Data: cell B2 number 14
+Data: cell A4 filled
+Data: cell B4 filled number 14
+Data: cell C4 filled
+Data: cell D4 filled number 49
+Data: cell A5 filled
+Data: cell B5 filled number 14
+Data: cell D5 filled number 49
+Second: cols A:A width=6.140625 customWidth=1 bestFit=1
+Second: cell A1 filled number 49
+Data: value K1 'success'
+Data: value A4 'No'
+Data: value B4 'Day'
+Data: value C4 'Paid'
+Data: value D4 'Note'
+Data: value A5 9
+Data: value B5 46082
+Data: value D5 'alone'
+Second: value A1 'Other'
+xml namespaces 
+xml map 1 "orders_Zuordnung" root=orders schema=Schema1 AutoFit PreserveSortAFLayout PreserveFormat
+xml schema Schema1 
+Data: table 4 Tabelle4 A4:D5 type=xml waits= filter=A4:D5 
+Data: Tabelle4 column "No" unique=no map=1 /orders/order/@no int
+Data: Tabelle4 column "Day" unique=day map=1 /orders/order/day date
+Data: Tabelle4 column "Paid" unique=paid map=1 /orders/order/paid boolean
+Data: Tabelle4 column "Note" unique=note map=1 /orders/order/note string
+Data: xml cell B2 name=1 map=1 /orders/opened date
+Second: xml cell A1 name=1 map=1 /orders/shop string
+== columns put in	CCD7EA47B954
+sheet 1 Data
+sheet 2 Second
+Data: cols A:A width=5.855469 customWidth=1 bestFit=1
+Data: cols B:B width=5.855469 customWidth=1
+Data: cols C:C width=10.140625 customWidth=1 bestFit=1
+Data: cols D:D width=10.425781 customWidth=1 bestFit=1
+Data: cols E:E width=7.570312 customWidth=1 bestFit=1
+Data: cols F:F width=9.425781 customWidth=1 bestFit=1
+Data: cell A5 filled
+Data: cell B5 filled
+Data: cell C5 filled number 14
+Data: cell D5 filled
+Data: cell E5 filled
+Data: cell F5 filled number 49
+Data: cell A6 filled
+Data: cell C6 filled number 14
+Data: cell D6 filled
+Data: cell E6 filled
+Data: cell F6 filled number 49
+Data: cell A7 filled
+Data: cell C7 filled number 14
+Data: cell D7 filled
+Data: cell E7 filled
+Data: cell F7 number 49
+Data: cell A8 filled
+Data: cell C8 filled number 14
+Data: cell D8 filled
+Data: cell F8 filled number 49
+Data: value A5 'No'
+Data: value B5 'Spalte1'
+Data: value C5 'Day'
+Data: value D5 'Amount'
+Data: value E5 'Paid'
+Data: value F5 'Note'
+Data: value A6 1
+Data: value C6 46053
+Data: value D6 12.5
+Data: value E6 TRUE
+Data: value F6 'first of all'
+Data: value A7 2
+Data: value C7 46054
+Data: value D7 7
+Data: value E7 FALSE
+Data: value A8 3
+Data: value C8 46067
+Data: value D8 -0.75
+Data: value F8 '007'
+xml namespaces 
+xml map 1 "orders_Zuordnung" root=orders schema=Schema1 AutoFit PreserveSortAFLayout PreserveFormat
+xml schema Schema1 
+Data: table 1 Tabelle1 A5:F8 type=xml waits= filter=A5:F8 
+Data: Tabelle1 column "No" unique=no map=1 /orders/order/@no int
+Data: Tabelle1 column "Spalte1" unique=6 
+Data: Tabelle1 column "Day" unique=day map=1 /orders/order/day date
+Data: Tabelle1 column "Amount" unique=amount map=1 /orders/order/amount decimal
+Data: Tabelle1 column "Paid" unique=paid map=1 /orders/order/paid boolean
+Data: Tabelle1 column "Note" unique=note map=1 /orders/order/note string
+== columns put in left	2C9C3093025D
+sheet 1 Data
+sheet 2 Second
+Data: <sheetView><selection activeCell=B1 sqref=B1/></sheetView>
+Data: cols D:D width=7 customWidth=1 bestFit=1
+Data: cols E:E width=5.855469 customWidth=1 bestFit=1
+Data: cols F:F width=10.140625 customWidth=1 bestFit=1
+Data: cell D1 filled number 49
+Data: cell E5 filled
+Data: cell F5 filled number 14
+Data: cell E6 filled
+Data: cell F6 filled number 14
+Data: cell E7 filled
+Data: cell F7 filled number 14
+Data: cell E8 filled
+Data: cell F8 filled number 14
+Data: value D1 'Corner'
+Data: value E5 'No'
+Data: value F5 'Day'
+Data: value E6 1
+Data: value F6 46053
+Data: value E7 2
+Data: value F7 46054
+Data: value E8 3
+Data: value F8 46067
+xml namespaces 
+xml map 1 "orders_Zuordnung" root=orders schema=Schema1 AutoFit PreserveSortAFLayout PreserveFormat
+xml schema Schema1 
+Data: table 2 Tabelle2 E5:F8 type=xml waits= filter=E5:F8 
+Data: Tabelle2 column "No" unique=no map=1 /orders/order/@no int
+Data: Tabelle2 column "Day" unique=day map=1 /orders/order/day date
+Data: xml cell D1 name=1 map=1 /orders/shop string
+== columns taken out	371C9A5AA8F2
+sheet 1 Data
+sheet 2 Second
+Data: <sheetView><selection activeCell=B3 sqref=B3/></sheetView>
+Data: cols A:A width=5.855469 customWidth=1 bestFit=1
+Data: cols B:B width=10.140625 customWidth=1 bestFit=1
+Data: cols C:C width=10.425781 customWidth=1 bestFit=1
+Data: cols D:D width=9.425781 customWidth=1 bestFit=1
+Data: cell B1 filled number 49
+Data: cell B2 filled number 1
+Data: cell B3 filled number 14
+Data: cell A5 filled
+Data: cell B5 filled number 14
+Data: cell C5 filled
+Data: cell D5 filled number 49
+Data: cell A6 filled
+Data: cell B6 filled number 14
+Data: cell C6 filled
+Data: cell D6 filled number 49
+Data: cell A7 filled
+Data: cell B7 filled number 14
+Data: cell C7 filled
+Data: cell D7 number 49
+Data: cell A8 filled
+Data: cell B8 filled number 14
+Data: cell C8 filled
+Data: cell D8 filled number 49
+Data: value B1 'Corner'
+Data: value B2 2026
+Data: value B3 36281
+Data: value A5 'No'
+Data: value B5 'Day'
+Data: value C5 'Amount'
+Data: value D5 'Note'
+Data: value A6 1
+Data: value B6 46053
+Data: value C6 12.5
+Data: value D6 'first of all'
+Data: value A7 2
+Data: value B7 46054
+Data: value C7 7
+Data: value A8 3
+Data: value B8 46067
+Data: value C8 -0.75
+Data: value D8 '007'
+xml namespaces 
+xml map 1 "orders_Zuordnung" root=orders schema=Schema1 AutoFit PreserveSortAFLayout PreserveFormat
+xml schema Schema1 
+Data: table 4 Tabelle4 A5:D8 type=xml waits= filter=A5:D8 
+Data: Tabelle4 column "No" unique=no map=1 /orders/order/@no int
+Data: Tabelle4 column "Day" unique=day map=1 /orders/order/day date
+Data: Tabelle4 column "Amount" unique=amount map=1 /orders/order/amount decimal
+Data: Tabelle4 column "Note" unique=note map=1 /orders/order/note string
+Data: xml cell B1 name=1 map=1 /orders/shop string
+Data: xml cell B2 name=1 map=1 /orders/@year gYear
+Data: xml cell B3 name=1 map=1 /orders/opened date
+== filter again	076CEF09BEAC
+sheet 1 Data
+sheet 2 Second
+Data: <sheetView><selection activeCell=B3 sqref=B3/></sheetView>
+Data: cols A:A width=5.855469 customWidth=1 bestFit=1
+Data: cols B:B width=10.140625 customWidth=1 bestFit=1
+Data: cols C:C width=10.425781 customWidth=1 bestFit=1
+Data: cols D:D width=7.140625 customWidth=1 bestFit=1
+Data: cols E:E width=7.710938 customWidth=1 bestFit=1
+Data: cell B1 filled number 49
+Data: cell B2 filled number 1
+Data: cell B3 number 14
+Data: cell A5 filled
+Data: cell B5 filled number 14
+Data: cell C5 filled
+Data: cell D5 filled
+Data: cell E5 filled number 49
+Data: row 6 hidden
+Data: cell A6 filled
+Data: cell B6 filled number 14
+Data: cell C6 filled
+Data: cell E6 filled number 49
+Data: row 7 hidden
+Data: cell A7 filled
+Data: cell B7 filled number 14
+Data: cell C7 filled
+Data: cell E7 filled number 49
+Data: cell A8 filled
+Data: cell B8 filled number 14
+Data: cell C8 filled
+Data: cell E8 filled number 49
+Data: cell A9 filled
+Data: cell B9 filled number 14
+Data: cell C9 filled
+Data: cell E9 filled number 49
+Data: row 10 hidden
+Data: cell A10 filled
+Data: cell B10 filled number 14
+Data: cell C10 filled
+Data: cell E10 filled number 49
+Data: value B1 'Five'
+Data: value B2 2026
+Data: value A5 'No'
+Data: value B5 'Day'
+Data: value C5 'Amount'
+Data: value D5 'Paid'
+Data: value E5 'Note'
+Data: value A6 1
+Data: value B6 46113
+Data: value C6 1.5
+Data: value E6 'n1'
+Data: value A7 2
+Data: value B7 46114
+Data: value C7 2.5
+Data: value E7 'n2'
+Data: value A8 3
+Data: value B8 46115
+Data: value C8 3.5
+Data: value E8 'n3'
+Data: value A9 4
+Data: value B9 46116
+Data: value C9 4.5
+Data: value E9 'n4'
+Data: value A10 5
+Data: value B10 46117
+Data: value C10 5.5
+Data: value E10 'n5'
+xml namespaces 
+xml map 1 "orders_Zuordnung" root=orders schema=Schema1 AutoFit PreserveSortAFLayout PreserveFormat
+xml schema Schema1 
+Data: table 4 Tabelle4 A5:E10 type=xml waits= filter=A5:E10 filterColumn0
+Data: Tabelle4 column "No" unique=no map=1 /orders/order/@no int
+Data: Tabelle4 column "Day" unique=day map=1 /orders/order/day date
+Data: Tabelle4 column "Amount" unique=amount map=1 /orders/order/amount decimal
+Data: Tabelle4 column "Paid" unique=paid map=1 /orders/order/paid boolean
+Data: Tabelle4 column "Note" unique=note map=1 /orders/order/note string
+Data: xml cell B1 name=1 map=1 /orders/shop string
+Data: xml cell B2 name=1 map=1 /orders/@year gYear
+Data: xml cell B3 name=1 map=1 /orders/opened date
+== filter grows	B92220CEEF76
+sheet 1 Data
+sheet 2 Second
+Data: <sheetView><selection activeCell=B3 sqref=B3/></sheetView>
+Data: cols A:A width=5.855469 customWidth=1 bestFit=1
+Data: cols B:B width=10.140625 customWidth=1 bestFit=1
+Data: cols C:C width=10.425781 customWidth=1 bestFit=1
+Data: cols D:D width=7.140625 customWidth=1 bestFit=1
+Data: cols E:E width=7.710938 customWidth=1 bestFit=1
+Data: cell B1 filled number 49
+Data: cell B2 filled number 1
+Data: cell B3 number 14
+Data: cell A5 filled
+Data: cell B5 filled number 14
+Data: cell C5 filled
+Data: cell D5 filled
+Data: cell E5 filled number 49
+Data: row 6 hidden
+Data: cell A6 filled
+Data: cell B6 filled number 14
+Data: cell C6 filled
+Data: cell E6 filled number 49
+Data: row 7 hidden
+Data: cell A7 filled
+Data: cell B7 filled number 14
+Data: cell C7 filled
+Data: cell E7 filled number 49
+Data: row 8 hidden
+Data: cell A8 filled
+Data: cell B8 filled number 14
+Data: cell C8 filled
+Data: cell E8 filled number 49
+Data: row 9 hidden
+Data: cell A9 filled
+Data: cell B9 filled number 14
+Data: cell C9 filled
+Data: cell E9 filled number 49
+Data: row 10 hidden
+Data: cell A10 filled
+Data: cell B10 filled number 14
+Data: cell C10 filled
+Data: cell E10 filled number 49
+Data: value B1 'Five'
+Data: value B2 2026
+Data: value A5 'No'
+Data: value B5 'Day'
+Data: value C5 'Amount'
+Data: value D5 'Paid'
+Data: value E5 'Note'
+Data: value A6 1
+Data: value B6 46113
+Data: value C6 1.5
+Data: value E6 'n1'
+Data: value A7 2
+Data: value B7 46114
+Data: value C7 2.5
+Data: value E7 'n2'
+Data: value A8 3
+Data: value B8 46115
+Data: value C8 3.5
+Data: value E8 'n3'
+Data: value A9 4
+Data: value B9 46116
+Data: value C9 4.5
+Data: value E9 'n4'
+Data: value A10 5
+Data: value B10 46117
+Data: value C10 5.5
+Data: value E10 'n5'
+xml namespaces 
+xml map 1 "orders_Zuordnung" root=orders schema=Schema1 AutoFit PreserveSortAFLayout PreserveFormat
+xml schema Schema1 
+Data: table 4 Tabelle4 A5:E10 type=xml waits= filter=A5:E10 filterColumn0
+Data: Tabelle4 column "No" unique=no map=1 /orders/order/@no int
+Data: Tabelle4 column "Day" unique=day map=1 /orders/order/day date
+Data: Tabelle4 column "Amount" unique=amount map=1 /orders/order/amount decimal
+Data: Tabelle4 column "Paid" unique=paid map=1 /orders/order/paid boolean
+Data: Tabelle4 column "Note" unique=note map=1 /orders/order/note string
+Data: xml cell B1 name=1 map=1 /orders/shop string
+Data: xml cell B2 name=1 map=1 /orders/@year gYear
+Data: xml cell B3 name=1 map=1 /orders/opened date
+== filter shrinks	8E4C687DBBED
+sheet 1 Data
+sheet 2 Second
+Data: <sheetView><selection activeCell=B3 sqref=B3/></sheetView>
+Data: cols A:A width=5.855469 customWidth=1 bestFit=1
+Data: cols B:B width=10.140625 customWidth=1 bestFit=1
+Data: cols C:C width=10.425781 customWidth=1 bestFit=1
+Data: cols D:D width=7.140625 customWidth=1 bestFit=1
+Data: cols E:E width=7.710938 customWidth=1 bestFit=1
+Data: cell B1 filled number 49
+Data: cell B2 number 1
+Data: cell B3 number 14
+Data: cell A5 filled
+Data: cell B5 filled number 14
+Data: cell C5 filled
+Data: cell D5 filled
+Data: cell E5 filled number 49
+Data: cell A6 filled
+Data: cell B6 filled number 14
+Data: cell C6 filled
+Data: cell E6 filled number 49
+Data: value B1 'Other'
+Data: value A5 'No'
+Data: value B5 'Day'
+Data: value C5 'Amount'
+Data: value D5 'Paid'
+Data: value E5 'Note'
+Data: value A6 9
+Data: value B6 46082
+Data: value C6 1
+Data: value E6 'alone'
+xml namespaces 
+xml map 1 "orders_Zuordnung" root=orders schema=Schema1 AutoFit PreserveSortAFLayout PreserveFormat
+xml schema Schema1 
+Data: table 4 Tabelle4 A5:E6 type=xml waits= filter=A5:E6 filterColumn0
+Data: Tabelle4 column "No" unique=no map=1 /orders/order/@no int
+Data: Tabelle4 column "Day" unique=day map=1 /orders/order/day date
+Data: Tabelle4 column "Amount" unique=amount map=1 /orders/order/amount decimal
+Data: Tabelle4 column "Paid" unique=paid map=1 /orders/order/paid boolean
+Data: Tabelle4 column "Note" unique=note map=1 /orders/order/note string
+Data: xml cell B1 name=1 map=1 /orders/shop string
+Data: xml cell B2 name=1 map=1 /orders/@year gYear
+Data: xml cell B3 name=1 map=1 /orders/opened date
+== sheets filled	DA086164DBCB
+sheet 1 Data (2)
+sheet 2 Data
+sheet 3 Second
+Data (2): <sheetView><selection activeCell=B3 sqref=B3/></sheetView>
+Data (2): cols A:A width=5.855469 customWidth=1 bestFit=1
+Data (2): cols B:B width=10.140625 customWidth=1 bestFit=1
+Data (2): cols C:C width=10.425781 customWidth=1 bestFit=1
+Data (2): cols D:D width=7.140625 customWidth=1 bestFit=1
+Data (2): cols E:E width=7.710938 customWidth=1 bestFit=1
+Data (2): cell B1 filled number 49
+Data (2): cell B2 number 1
+Data (2): cell B3 number 14
+Data (2): cell A5 filled
+Data (2): cell B5 filled number 14
+Data (2): cell C5 filled
+Data (2): cell D5 filled
+Data (2): cell E5 filled number 49
+Data (2): cell A6 filled
+Data (2): cell B6 filled number 14
+Data (2): cell C6 filled
+Data (2): cell E6 filled number 49
+Data: <sheetView><selection activeCell=B3 sqref=B3/></sheetView>
+Data: cols A:A width=5.855469 customWidth=1 bestFit=1
+Data: cols B:B width=10.140625 customWidth=1 bestFit=1
+Data: cols C:C width=10.425781 customWidth=1 bestFit=1
+Data: cols D:D width=7.140625 customWidth=1 bestFit=1
+Data: cols E:E width=7.710938 customWidth=1 bestFit=1
+Data: cell B1 filled number 49
+Data: cell H1 filled
+Data: cell B2 number 1
+Data: cell B3 number 14
+Data: cell A5 filled
+Data: cell B5 filled number 14
+Data: cell C5 filled
+Data: cell D5 filled
+Data: cell E5 filled number 49
+Data: cell A6 filled
+Data: cell B6 filled number 14
+Data: cell C6 filled
+Data: cell E6 filled number 49
+Data (2): value B1 'Other'
+Data (2): value A5 'No'
+Data (2): value B5 'Day'
+Data (2): value C5 'Amount'
+Data (2): value D5 'Paid'
+Data (2): value E5 'Note'
+Data (2): value A6 9
+Data (2): value B6 46082
+Data (2): value C6 1
+Data (2): value E6 'alone'
+Data: value B1 'Other'
+Data: value H1 'success'
+Data: value A5 'No'
+Data: value B5 'Day'
+Data: value C5 'Amount'
+Data: value D5 'Paid'
+Data: value E5 'Note'
+Data: value A6 9
+Data: value B6 46082
+Data: value C6 1
+Data: value E6 'alone'
+xml namespaces 
+xml map 1 "orders_Zuordnung" root=orders schema=Schema1 AutoFit PreserveSortAFLayout PreserveFormat
+xml schema Schema1 
+Data (2): table 8 Tabelle49 A5:E6 type=xml waits= filter=A5:E6 
+Data (2): Tabelle49 column "No" unique=no map=1 /orders/order/@no int
+Data (2): Tabelle49 column "Day" unique=day map=1 /orders/order/day date
+Data (2): Tabelle49 column "Amount" unique=amount map=1 /orders/order/amount decimal
+Data (2): Tabelle49 column "Paid" unique=paid map=1 /orders/order/paid boolean
+Data (2): Tabelle49 column "Note" unique=note map=1 /orders/order/note string
+Data (2): xml cell B1 name=1 map=1 /orders/shop string
+Data (2): xml cell B2 name=1 map=1 /orders/@year gYear
+Data (2): xml cell B3 name=1 map=1 /orders/opened date
+Data: table 4 Tabelle4 A5:E6 type=xml waits= filter=A5:E6 
+Data: Tabelle4 column "No" unique=no map=1 /orders/order/@no int
+Data: Tabelle4 column "Day" unique=day map=1 /orders/order/day date
+Data: Tabelle4 column "Amount" unique=amount map=1 /orders/order/amount decimal
+Data: Tabelle4 column "Paid" unique=paid map=1 /orders/order/paid boolean
+Data: Tabelle4 column "Note" unique=note map=1 /orders/order/note string
+Data: xml cell B1 name=1 map=1 /orders/shop string
+Data: xml cell B2 name=1 map=1 /orders/@year gYear
+Data: xml cell B3 name=1 map=1 /orders/opened date
+== range copied	12920DDD5605
+sheet 1 Data
+sheet 2 Second
+Data: <sheetView><selection activeCell=B3 sqref=B3/></sheetView>
+Data: cols A:A width=5.855469 customWidth=1 bestFit=1
+Data: cols B:B width=10.140625 customWidth=1 bestFit=1
+Data: cols C:C width=10.425781 customWidth=1 bestFit=1
+Data: cols D:D width=7.570312 customWidth=1 bestFit=1
+Data: cols E:E width=9.425781 customWidth=1 bestFit=1
+Data: cell B1 filled number 49
+Data: cell H1 filled number 49
+Data: cell B2 filled number 1
+Data: cell H2 filled number 1
+Data: cell B3 filled number 14
+Data: cell H3 filled number 14
+Data: cell A5 filled
+Data: cell B5 filled number 14
+Data: cell C5 filled
+Data: cell D5 filled
+Data: cell E5 filled number 49
+Data: cell H5 filled
+Data: cell I5 filled number 14
+Data: cell J5 filled
+Data: cell K5 filled
+Data: cell L5 filled number 49
+Data: cell A6 filled
+Data: cell B6 filled number 14
+Data: cell C6 filled
+Data: cell D6 filled
+Data: cell E6 filled number 49
+Data: cell H6 filled
+Data: cell I6 filled number 14
+Data: cell J6 filled
+Data: cell K6 filled
+Data: cell L6 filled number 49
+Data: cell A7 filled
+Data: cell B7 filled number 14
+Data: cell C7 filled
+Data: cell D7 filled
+Data: cell E7 number 49
+Data: cell H7 filled
+Data: cell I7 filled number 14
+Data: cell J7 filled
+Data: cell K7 filled
+Data: cell L7 number 49
+Data: cell A8 filled
+Data: cell B8 filled number 14
+Data: cell C8 filled
+Data: cell E8 filled number 49
+Data: cell H8 filled
+Data: cell I8 filled number 14
+Data: cell J8 filled
+Data: cell L8 filled number 49
+Data: value B1 'Corner'
+Data: value H1 'Corner'
+Data: value B2 2026
+Data: value H2 2026
+Data: value B3 36281
+Data: value H3 36281
+Data: value A5 'No'
+Data: value B5 'Day'
+Data: value C5 'Amount'
+Data: value D5 'Paid'
+Data: value E5 'Note'
+Data: value H5 'No'
+Data: value I5 'Day'
+Data: value J5 'Amount'
+Data: value K5 'Paid'
+Data: value L5 'Note'
+Data: value A6 1
+Data: value B6 46053
+Data: value C6 12.5
+Data: value D6 TRUE
+Data: value E6 'first of all'
+Data: value H6 1
+Data: value I6 46053
+Data: value J6 12.5
+Data: value K6 TRUE
+Data: value L6 'first of all'
+Data: value A7 2
+Data: value B7 46054
+Data: value C7 7
+Data: value D7 FALSE
+Data: value H7 2
+Data: value I7 46054
+Data: value J7 7
+Data: value K7 FALSE
+Data: value A8 3
+Data: value B8 46067
+Data: value C8 -0.75
+Data: value E8 '007'
+Data: value H8 3
+Data: value I8 46067
+Data: value J8 -0.75
+Data: value L8 '007'
+xml namespaces 
+xml map 1 "orders_Zuordnung" root=orders schema=Schema1 AutoFit PreserveSortAFLayout PreserveFormat
+xml schema Schema1 
+Data: table 5 Tabelle46 H5:L8 type= waits= filter=H5:L8 
+Data: Tabelle46 column "No" unique= 
+Data: Tabelle46 column "Day" unique= 
+Data: Tabelle46 column "Amount" unique= 
+Data: Tabelle46 column "Paid" unique= 
+Data: Tabelle46 column "Note" unique= 
+Data: table 4 Tabelle4 A5:E8 type=xml waits= filter=A5:E8 
+Data: Tabelle4 column "No" unique=no map=1 /orders/order/@no int
+Data: Tabelle4 column "Day" unique=day map=1 /orders/order/day date
+Data: Tabelle4 column "Amount" unique=amount map=1 /orders/order/amount decimal
+Data: Tabelle4 column "Paid" unique=paid map=1 /orders/order/paid boolean
+Data: Tabelle4 column "Note" unique=note map=1 /orders/order/note string
+Data: xml cell B1 name=1 map=1 /orders/shop string
+Data: xml cell B2 name=1 map=1 /orders/@year gYear
+Data: xml cell B3 name=1 map=1 /orders/opened date
+== tables above	DFF446B98F82
+refused insert-lines B:B
+refused insert-lines C:C
+refused delete-lines C:C
+refused delete-lines B:B
+sheet 1 Data
+sheet 2 Second
+Data: cell A2 filled
+Data: cell B2 filled
+Data: cell C2 filled
+Data: cell D2 filled
+Data: cell E2 filled
+== tables beside	0176D4E0CE08
+refused insert-lines 5:5
+refused insert-lines 3:3
+refused delete-lines 5:5
+sheet 1 Data
+sheet 2 Second
+== sheets	DDDD82C5C2F4
+sheet 1 Data (2)
+sheet 2 Copy
+sheet 3 Second
+Data (2): <sheetView><selection activeCell=B3 sqref=B3/></sheetView>
+Data (2): cols A:A width=5.855469 customWidth=1 bestFit=1
+Data (2): cols B:B width=10.140625 customWidth=1 bestFit=1
+Data (2): cols C:C width=10.425781 customWidth=1 bestFit=1
+Data (2): cols D:D width=7.570312 customWidth=1 bestFit=1
+Data (2): cols E:E width=9.425781 customWidth=1 bestFit=1
+Data (2): cell B1 filled number 49
+Data (2): cell B2 filled number 1
+Data (2): cell B3 filled number 14
+Data (2): cell A5 filled
+Data (2): cell B5 filled number 14
+Data (2): cell C5 filled
+Data (2): cell D5 filled
+Data (2): cell E5 filled number 49
+Data (2): cell A6 filled
+Data (2): cell B6 filled number 14
+Data (2): cell C6 filled
+Data (2): cell D6 filled
+Data (2): cell E6 filled number 49
+Data (2): cell A7 filled
+Data (2): cell B7 filled number 14
+Data (2): cell C7 filled
+Data (2): cell D7 filled
+Data (2): cell E7 number 49
+Data (2): cell A8 filled
+Data (2): cell B8 filled number 14
+Data (2): cell C8 filled
+Data (2): cell E8 filled number 49
+Copy: <sheetView><selection activeCell=B3 sqref=B3/></sheetView>
+Copy: cols A:A width=5.855469 customWidth=1 bestFit=1
+Copy: cols B:B width=10.140625 customWidth=1 bestFit=1
+Copy: cols C:C width=10.425781 customWidth=1 bestFit=1
+Copy: cols D:D width=7.570312 customWidth=1 bestFit=1
+Copy: cols E:E width=9.425781 customWidth=1 bestFit=1
+Copy: cell B1 filled number 49
+Copy: cell B2 filled number 1
+Copy: cell B3 filled number 14
+Copy: cell A5 filled
+Copy: cell B5 filled number 14
+Copy: cell C5 filled
+Copy: cell D5 filled
+Copy: cell E5 filled number 49
+Copy: cell A6 filled
+Copy: cell B6 filled number 14
+Copy: cell C6 filled
+Copy: cell D6 filled
+Copy: cell E6 filled number 49
+Copy: cell A7 filled
+Copy: cell B7 filled number 14
+Copy: cell C7 filled
+Copy: cell D7 filled
+Copy: cell E7 number 49
+Copy: cell A8 filled
+Copy: cell B8 filled number 14
+Copy: cell C8 filled
+Copy: cell E8 filled number 49
+Data (2): value B1 'Corner'
+Data (2): value B2 2026
+Data (2): value B3 36281
+Data (2): value A5 'No'
+Data (2): value B5 'Day'
+Data (2): value C5 'Amount'
+Data (2): value D5 'Paid'
+Data (2): value E5 'Note'
+Data (2): value A6 1
+Data (2): value B6 46053
+Data (2): value C6 12.5
+Data (2): value D6 TRUE
+Data (2): value E6 'first of all'
+Data (2): value A7 2
+Data (2): value B7 46054
+Data (2): value C7 7
+Data (2): value D7 FALSE
+Data (2): value A8 3
+Data (2): value B8 46067
+Data (2): value C8 -0.75
+Data (2): value E8 '007'
+Copy: value B1 'Corner'
+Copy: value B2 2026
+Copy: value B3 36281
+Copy: value A5 'No'
+Copy: value B5 'Day'
+Copy: value C5 'Amount'
+Copy: value D5 'Paid'
+Copy: value E5 'Note'
+Copy: value A6 1
+Copy: value B6 46053
+Copy: value C6 12.5
+Copy: value D6 TRUE
+Copy: value E6 'first of all'
+Copy: value A7 2
+Copy: value B7 46054
+Copy: value C7 7
+Copy: value D7 FALSE
+Copy: value A8 3
+Copy: value B8 46067
+Copy: value C8 -0.75
+Copy: value E8 '007'
+xml namespaces 
+xml map 1 "orders_Zuordnung" root=orders schema=Schema1 AutoFit PreserveSortAFLayout PreserveFormat
+xml schema Schema1 
+Data (2): table 8 Tabelle49 A5:E8 type=xml waits= filter=A5:E8 
+Data (2): Tabelle49 column "No" unique=no map=1 /orders/order/@no int
+Data (2): Tabelle49 column "Day" unique=day map=1 /orders/order/day date
+Data (2): Tabelle49 column "Amount" unique=amount map=1 /orders/order/amount decimal
+Data (2): Tabelle49 column "Paid" unique=paid map=1 /orders/order/paid boolean
+Data (2): Tabelle49 column "Note" unique=note map=1 /orders/order/note string
+Data (2): xml cell B1 name=1 map=1 /orders/shop string
+Data (2): xml cell B2 name=1 map=1 /orders/@year gYear
+Data (2): xml cell B3 name=1 map=1 /orders/opened date
+Copy: table 4 Tabelle4 A5:E8 type=xml waits= filter=A5:E8 
+Copy: Tabelle4 column "No" unique=no map=1 /orders/order/@no int
+Copy: Tabelle4 column "Day" unique=day map=1 /orders/order/day date
+Copy: Tabelle4 column "Amount" unique=amount map=1 /orders/order/amount decimal
+Copy: Tabelle4 column "Paid" unique=paid map=1 /orders/order/paid boolean
+Copy: Tabelle4 column "Note" unique=note map=1 /orders/order/note string
+Copy: xml cell B1 name=1 map=1 /orders/shop string
+Copy: xml cell B2 name=1 map=1 /orders/@year gYear
+Copy: xml cell B3 name=1 map=1 /orders/opened date
+== sheet gone	CFD8A905CCA8
+sheet 1 Data
+Data: <sheetView><selection activeCell=B3 sqref=B3/></sheetView>
+Data: cols B:B width=6.140625 customWidth=1 bestFit=1
+Data: cell B1 filled number 49
+Data: cell H1 filled
+Data: cell B2 number 1
+Data: cell B3 number 14
+Data: value B1 'Other'
+Data: value H1 'success'
+xml namespaces 
+xml map 1 "orders_Zuordnung" root=orders schema=Schema1 AutoFit PreserveSortAFLayout PreserveFormat
+xml schema Schema1 
+Data: xml cell B1 name=1 map=1 /orders/shop string
+Data: xml cell B2 name=1 map=1 /orders/@year gYear
+Data: xml cell B3 name=1 map=1 /orders/opened date
+== protected	B59F7ACFAA88
+refused xml-import orders.xml say=H1
+sheet 1 Data
+sheet 2 Second
+Data: <sheetView><selection activeCell=B3 sqref=B3/></sheetView>
+Data: cell B1 number 49
+Data: cell B2 number 1
+Data: cell B3 number 14
+Data: cell A5 filled
+Data: cell B5 filled number 14
+Data: cell C5 filled
+Data: cell D5 filled
+Data: cell E5 filled number 49
+Data: cell B6 number 14
+Data: cell E6 number 49
+Data: <sheetProtection objects=1 scenarios=1/>
+Data: value A5 'No'
+Data: value B5 'Day'
+Data: value C5 'Amount'
+Data: value D5 'Paid'
+Data: value E5 'Note'
+xml namespaces 
+xml map 1 "orders_Zuordnung" root=orders schema=Schema1 AutoFit PreserveSortAFLayout PreserveFormat
+xml schema Schema1 
+Data: table 4 Tabelle4 A5:E6 type=xml waits= filter=A5:E6 
+Data: Tabelle4 column "No" unique=no map=1 /orders/order/@no int
+Data: Tabelle4 column "Day" unique=day map=1 /orders/order/day date
+Data: Tabelle4 column "Amount" unique=amount map=1 /orders/order/amount decimal
+Data: Tabelle4 column "Paid" unique=paid map=1 /orders/order/paid boolean
+Data: Tabelle4 column "Note" unique=note map=1 /orders/order/note string
+Data: xml cell B1 name=1 map=1 /orders/shop string
+Data: xml cell B2 name=1 map=1 /orders/@year gYear
+Data: xml cell B3 name=1 map=1 /orders/opened date

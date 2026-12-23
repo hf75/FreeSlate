@@ -1,0 +1,79 @@
+# How regions write numbers and dates, and what they call months and days. These are 56 of the 605 regions Excel was
+# asked about; the engine's table of regions (Resources/mashupRegions.bin) was made from the answers of all.
+
+probe := (c) => let
+     D = (y, m, d, f) => Date.ToText(#date(y, m, d), f, c),
+     T = (h, m, s, f) => Time.ToText(#time(h, m, s), f, c),
+     N = (x, f) => Number.ToText(x, f, c)
+   in {
+     List.Transform({1..12}, (m) => D(2021, m, 2, "MMMM")),
+     List.Transform({1..12}, (m) => D(2021, m, 2, "MMM")),
+     List.Transform({1..12}, (m) => D(2021, m, 2, "d MMMM")),
+     List.Transform({1..12}, (m) => D(2021, m, 2, "d MMM")),
+     List.Transform({3..9}, (d) => D(2021, 1, d, "dddd")),
+     List.Transform({3..9}, (d) => D(2021, 1, d, "ddd")),
+     {T(1, 0, 0, "tt"), T(13, 0, 0, "tt"), T(13, 0, 0, "%t"), D(2003, 4, 5, "gg"), D(2003, 4, 5, "dd/MM"), T(3, 7, 8, "HH:mm")},
+     {D(2003, 4, 5, "d"), D(2013, 12, 25, "d"), D(2003, 4, 5, "D"), D(2013, 12, 25, "D"), D(2003, 4, 5, "m"), D(2013, 12, 25, "m"), D(2003, 4, 5, "y"), D(2013, 12, 25, "y")},
+     {T(3, 7, 8, "t"), T(15, 7, 8, "t"), T(3, 7, 8, "T"), T(15, 7, 8, "T")},
+     {DateTime.ToText(#datetime(2003, 4, 5, 3, 7, 8), "G", c), DateTime.ToText(#datetime(2003, 4, 5, 3, 7, 8), "F", c), Text.From(#datetime(2003, 4, 5, 3, 7, 8), c), Text.From(#date(2003, 4, 5), c), Text.From(#time(3, 7, 8), c), Text.From(#datetimezone(2003, 4, 5, 3, 7, 8, -3, -30), c)},
+     {N(1234567.891, "N"), N(-1234567.891, "N"), N(1234567.891, "C"), N(-1234567.891, "C"), N(0.5678, "P"), N(-0.5678, "P"), N(1234567890123, "N0"), N(1234567890123, "C0"), N(1234567890123, "P0"),
+      N(#nan, "G"), N(#infinity, "G"), N(-#infinity, "G"), N(1e30, "E2"), N(1e-30, "E2"), N(0.5, "0.0‰"), N(-1.5, "0.0;"), Text.From(-1.5, c)},
+     {Text.Upper("iı", c), Text.Lower("Iİ", c), Date.DayOfWeekName(#date(2021, 1, 3), c), Date.MonthName(#date(2021, 1, 3), c)}
+   }
+
+? probe("en-US")
+? probe("en-GB")
+? probe("en-IN")
+? probe("en-ZA")
+? probe("en-CA")
+? probe("de-DE")
+? probe("de-AT")
+? probe("de-CH")
+? probe("fr-FR")
+? probe("fr-CH")
+? probe("fr-CA")
+? probe("it-IT")
+? probe("it-CH")
+? probe("es-ES")
+? probe("es-MX")
+? probe("pt-BR")
+? probe("pt-PT")
+? probe("nl-NL")
+? probe("nl-BE")
+? probe("da-DK")
+? probe("sv-SE")
+? probe("nb-NO")
+? probe("fi-FI")
+? probe("is-IS")
+? probe("pl-PL")
+? probe("cs-CZ")
+? probe("sk-SK")
+? probe("hu-HU")
+? probe("ro-RO")
+? probe("bg-BG")
+? probe("hr-HR")
+? probe("sl-SI")
+? probe("sr-Latn-RS")
+? probe("el-GR")
+? probe("tr-TR")
+? probe("ru-RU")
+? probe("uk-UA")
+? probe("lt-LT")
+? probe("lv-LV")
+? probe("et-EE")
+? probe("he-IL")
+? probe("ar-SA")
+? probe("ar-EG")
+? probe("fa-IR")
+? probe("ur-PK")
+? probe("hi-IN")
+? probe("bn-BD")
+? probe("th-TH")
+? probe("vi-VN")
+? probe("id-ID")
+? probe("ja-JP")
+? probe("ko-KR")
+? probe("zh-CN")
+? probe("zh-TW")
+? probe("az-Latn-AZ")
+? probe("ka-GE")

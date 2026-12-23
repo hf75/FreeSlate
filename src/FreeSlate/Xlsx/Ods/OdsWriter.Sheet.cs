@@ -284,6 +284,8 @@ sealed partial class OdsWriter
             held.Count = 0;
         }
         written = 0;
+        // A sheet shown in a named view is written with the rows hidden it hides itself.
+        var ownRows = Sorting.NamedViewPart.OwnRows(of);
         for (var r = 0; r < Grid.Rows;)
         {
             while (stop < stops.Length && stops[stop] <= r)
@@ -319,6 +321,7 @@ sealed partial class OdsWriter
                 }
             }
             var hidden = row == null ? cells.HidesNew : (row.Flags & RowFlags.Hidden) != 0;
+            hidden = ownRows?.Invoke(r, hidden) ?? hidden;
             var own = row != null && !double.IsNaN(row.Height);
             var height = own ? row!.Height : row == null ? standard : fitting.Fitted(r) * 0.75;
             var custom = own ? (row!.Flags & RowFlags.CustomHeight) != 0 : fixedly;

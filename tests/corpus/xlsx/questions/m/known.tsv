@@ -10,3 +10,13 @@ text.txt	Logical.FromText(true)	The same error; Excel names type text in it, tho
 text.txt	Guid.From(1)	The same error; Excel names type text in it, though the parameter is nullable
 binaries.txt	Diagnostics.ActivityId()	A number of its own for each run
 binaries.txt	List.Count(Record.FieldNames(#shared))	Excel counts two queries of the check itself
+sections.txt	Factorial = Section1!Factorial	Excel works a query out anew for its long name, which makes another function; the engine works it out once
+evaluation.txt	let f = (z as number) => z + 1 in ItemExpression.From(each f(_))	The same tree; the parameter of the function in it has a name Excel counts up
+evaluation.txt	ItemExpression.From((x as number) => x + 1)	The same tree; the parameter of the function in it has a name Excel counts up
+evaluation.txt	let f = (a, b as number) => a + b in ItemExpression.From(each f(_, _))	The same tree; the parameters of the function in it have names Excel counts up
+evaluation.txt	let f = (a as number, b as number) => a + b in ItemExpression.From(each f(_, 3))	The same tree; the parameters of the function in it have names Excel counts up
+evaluation.txt	let f = (a as number) as text => a in ItemExpression.From(each f(_))	The same tree; the parameters of the function in it have names Excel counts up
+evaluation.txt	let f = (z as number) => z + 1 in ItemExpression.From(each f("a"))	The same tree; the parameters of the function in it have names Excel counts up
+evaluation.txt	let y = error "x" in ItemExpression.From(each _ + y)	The same tree; the record Excel makes for the step that ends in an error also holds a step of its own
+evaluation.txt	let y = error "x" in ItemExpression.From(each y)	The same tree; the record Excel makes for the step that ends in an error also holds a step of its own
+evaluation.txt	ItemExpression.From(Splitter.SplitByNothing())	Excel tells it as a call of the function that makes the splitter, which takes nothing; the engine has no tree for it
