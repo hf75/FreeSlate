@@ -24,17 +24,22 @@ static class XlsFile
         if (IsRecords(bytes))
             return XlsReader.Read(XlsCrypto.Decrypt(bytes, password), sheetName);
         var book = XlsReader.Read(XlsCrypto.Decrypt(Stream(bytes, out _), password), sheetName);
+        var root = new Lazy<CompoundStorage?>(() => Storages(bytes));
+        book.Storage = name => root.Value?.Storage(name);
         if (book.Version >= 0x0600)
-            book.Project = Project(bytes);
+            book.Project = book.Storage("_VBA_PROJECT_CUR") is { } project && Vba.VbaProject.Find(project) != null ? project.As(CompoundStorage.RootName).ToArray() : null;
         return book;
     }
 
-    /// <summary>The project of the macros, a storage beside the workbook stream, as a file of its own; null where there is none, and for a damaged one, without which the workbook is read.</summary>
-    static byte[]? Project(byte[] bytes)
+    /// <summary>
+    /// The storages beside the workbook's stream: the project of the macros, the objects of other programs. Null for a
+    /// damaged file, whose workbook is read without them.
+    /// </summary>
+    static CompoundStorage? Storages(byte[] bytes)
     {
         try
         {
-            return CompoundStorage.Read(bytes).Storage("_VBA_PROJECT_CUR") is { } project && Vba.VbaProject.Find(project) != null ? project.As(CompoundStorage.RootName).ToArray() : null;
+            return CompoundStorage.Read(bytes);
         }
         catch (InvalidDataException)
         {

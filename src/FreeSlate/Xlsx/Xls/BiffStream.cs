@@ -67,6 +67,9 @@ sealed class BiffStream(byte[] data)
     /// <summary>The type of the record at the reader's place without reading it; -1 at the end.</summary>
     public int PeekType() => Position + 4 <= data.Length ? BinaryPrimitives.ReadUInt16LittleEndian(data.AsSpan(Position)) : -1;
 
+    /// <summary>The most bytes a record of BIFF8 holds; what is longer goes on in Continue records.</summary>
+    public const int MostData = 8224;
+
     const ushort ContinueFrt = 0x0812;
 
     /// <summary>Whether a Continue record stands there, or a ContinueFrt record, which goes on with the records of newer features.</summary>
@@ -180,7 +183,7 @@ sealed class BiffRecord
     public int Peek(int at) => at >= 0 && at < Length ? buffer[start + at] : -1;
 
     /// <summary>The place where the data of the Continue record after a place starts; the record's length where none follows.</summary>
-    int NextBreak(int from)
+    public int NextBreak(int from)
     {
         if (breaks != null)
         {
@@ -196,8 +199,6 @@ sealed class BiffRecord
     /// <summary>Whether a Continue record's data starts at a place.</summary>
     bool IsBreak(int at) => breaks != null && System.Array.IndexOf(breaks, at) >= 0;
 
-    /// <summary>Whether a Continue record's data starts at a place (the text of a text box starts with one).</summary>
-    public bool IsBreakAt(int at) => IsBreak(at);
 
     /// <summary>An LPWideString: the count of characters (two bytes), then characters of two bytes each.</summary>
     public string XLUnicodeStringNoCchCounted()

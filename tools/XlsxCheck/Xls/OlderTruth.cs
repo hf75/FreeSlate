@@ -72,6 +72,26 @@ public static class OlderTruth
         return 0;
     }
 
+    /// <summary>Has Excel open files made to ask it something and save each as .xlsx beside it.</summary>
+    public static int Reopen(string folder, bool redo)
+    {
+        var work = Directory.EnumerateFiles(folder, "*.xls").Select(Path.GetFullPath).Where(f => f.EndsWith(".xls", StringComparison.OrdinalIgnoreCase) && (redo || !File.Exists(f + ".xlsx"))).Order(StringComparer.Ordinal).ToList();
+        var failed = 0;
+        if (work.Count > 0 && !InTurn(session =>
+            {
+                foreach (var file in work)
+                {
+                    File.Delete(file + ".xlsx");
+                    if (!Ask(ref session, Path.GetFileName(file), file + ".json", (excel, facts) => XlsTruth.Reopen(excel, file, file + ".xlsx", facts)))
+                        failed++;
+                }
+                return session;
+            }))
+            return 1;
+        Console.WriteLine($"older reopen: {work.Count - failed} of {work.Count} saved");
+        return 0;
+    }
+
     /// <summary>What happened when Excel was asked for a workbook's sheets.</summary>
     static string SheetAnswerOf(string name) => SavedOf(name) + ".sheets.json";
 

@@ -602,8 +602,15 @@ sealed partial class XlsxParts
             Hyperlinks(markup);
             Printing(markup);
             IgnoredErrors(markup);
-            if (sheet.Notes.Count > 0)
-                markup.Raw("<legacyDrawing r:id=\"").Raw(NotesRelationship()).Raw("\"/>");
+            if (DrawingPart() is { } drawing)
+                markup.Raw("<drawing r:id=\"").Raw(drawing).Raw("\"/>");
+            if (OldDrawing() is { } old)
+                markup.Raw("<legacyDrawing r:id=\"").Raw(old).Raw("\"/>");
+            if (HeaderDrawing() is { } header)
+                markup.Raw("<legacyDrawingHF r:id=\"").Raw(header).Raw("\"/>");
+            if (Background() is { } background)
+                markup.Raw("<picture r:id=\"").Raw(background).Raw("\"/>");
+            markup.Raw(EmbeddedObjects()).Raw(Controls());
             Extensions(markup);
             markup.Raw("</").Raw(root).Raw(">");
             return markup.ToArray();
@@ -1562,23 +1569,17 @@ sealed partial class XlsxParts
         // --------------------------------------------------------------------------------------------------------
         // Notes
 
-        string notesRelationship = "";
-
-        string NotesRelationship()
-        {
-            if (notesRelationship.Length == 0)
-                notesRelationship = "rIdNotes";
-            return notesRelationship;
-        }
-
-        /// <summary>Writes the parts the sheet has: its notes and their drawing, and the relationships to them and its hyperlinks' targets.</summary>
+        /// <summary>Writes the part of the sheet's notes, and the relationships to it, the drawings and the hyperlinks' targets.</summary>
         public void WriteRelated(int number)
         {
             if (sheet.Notes.Count > 0)
             {
                 var texts = new Dictionary<int, (string Text, (int At, int Font)[]? Runs)>();
-                foreach (var o in sheet.Objects)
-                    texts.TryAdd(o.Id, (o.Text ?? "", o.Runs));
+                foreach (var box in sheet.Drawing.Texts)
+                {
+                    if (box.Owner is { } o)
+                        texts.TryAdd(o.Id, (box.Text, box.Runs));
+                }
                 var authors = new List<string>();
                 var comments = new XmlOut();
                 comments.Raw(XmlOut.Declaration).Raw("<comments xmlns=\"").Raw(Main).Raw("\"><authors>");
@@ -1604,41 +1605,10 @@ sealed partial class XlsxParts
                 var commentsPart = $"xl/comments{number}.xml";
                 owner.Entry(commentsPart, comments.ToArray());
                 owner.Override("/" + commentsPart, "application/vnd.openxmlformats-officedocument.spreadsheetml.comments+xml");
-                var drawingPart = $"xl/drawings/vmlDrawing{number}.vml";
-                owner.Entry(drawingPart, NotesDrawing(number));
-                relationships.Append("<Relationship Id=\"rIdNotes\" Type=\"").Append(OfficeRelationships).Append("/vmlDrawing\" Target=\"../drawings/vmlDrawing")
-                    .Append(number).Append(".vml\"/>");
                 Relationship(OfficeRelationships + "/comments", $"../comments{number}.xml");
             }
             if (relationships.Length > 0)
                 owner.Entry("xl/" + relationshipsPart, XmlOut.Declaration + "<Relationships xmlns=\"" + PackageRelationships + "\">" + relationships + "</Relationships>");
-        }
-
-        /// <summary>The drawing of the notes' boxes: where each stands and whether it is shown.</summary>
-        byte[] NotesDrawing(int number)
-        {
-            var markup = new StringBuilder();
-            markup.Append("<xml xmlns:v=\"urn:schemas-microsoft-com:vml\" xmlns:o=\"urn:schemas-microsoft-com:office:office\" xmlns:x=\"urn:schemas-microsoft-com:office:excel\">");
-            markup.Append("<o:shapelayout v:ext=\"edit\"><o:idmap v:ext=\"edit\" data=\"").Append(number).Append("\"/></o:shapelayout>");
-            markup.Append("<v:shapetype id=\"_x0000_t202\" coordsize=\"21600,21600\" o:spt=\"202\" path=\"m,l,21600r21600,l21600,xe\"><v:stroke joinstyle=\"miter\"/><v:path gradientshapeok=\"t\" o:connecttype=\"rect\"/></v:shapetype>");
-            var id = number * 1024 + 1;
-            foreach (var note in sheet.Notes)
-            {
-                var (row, column) = (Math.Min(note.Row, 65535), Math.Min(note.Column, 255));
-                markup.Append("<v:shape id=\"_x0000_s").Append(id++).Append("\" type=\"#_x0000_t202\" style=\"position:absolute;margin-left:59.25pt;margin-top:1.5pt;width:108pt;height:59.25pt;z-index:1");
-                if (!note.Shown)
-                    markup.Append(";visibility:hidden");
-                markup.Append("\" fillcolor=\"#ffffe1\" o:insetmode=\"auto\"><v:fill color2=\"#ffffe1\"/><v:shadow color=\"black\" obscured=\"t\"/><v:path o:connecttype=\"none\"/>");
-                markup.Append("<v:textbox style=\"mso-direction-alt:auto\"><div style=\"text-align:left\"></div></v:textbox>");
-                markup.Append("<x:ClientData ObjectType=\"Note\"><x:MoveWithCells/><x:SizeWithCells/><x:Anchor>")
-                    .Append(column + 1).Append(", 15, ").Append(Math.Max(row - 1, 0)).Append(", 10, ").Append(column + 3).Append(", 15, ").Append(row + 3).Append(", 4</x:Anchor>");
-                markup.Append("<x:AutoFill>False</x:AutoFill><x:Row>").Append(row).Append("</x:Row><x:Column>").Append(column).Append("</x:Column>");
-                if (note.Shown)
-                    markup.Append("<x:Visible/>");
-                markup.Append("</x:ClientData></v:shape>");
-            }
-            markup.Append("</xml>");
-            return Encoding.UTF8.GetBytes(markup.ToString());
         }
     }
 

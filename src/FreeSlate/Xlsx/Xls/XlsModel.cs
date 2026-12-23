@@ -216,6 +216,10 @@ sealed class XlsNote
 {
     public int Row, Column, ObjectId;
     public bool Shown;
+
+    /// <summary>Whether the row or the column of its cell was hidden when the workbook was saved.</summary>
+    public bool RowHidden, ColumnHidden;
+
     public string Author = "";
 
     /// <summary>The text of a note of BIFF5 and older, which holds it itself (<see cref="Own"/>); later ones have it in a box of the drawing.</summary>
@@ -223,7 +227,6 @@ sealed class XlsNote
     public bool Own;
 }
 
-/// <summary>A rule of a conditional format (CF or CF12).</summary>
 /// <summary>
 /// A rule of a conditional format: one of a CF record ([MS-XLS] 2.4.42) with what a CFEx record adds to it, or one of a
 /// CF12 record (2.4.43).
@@ -393,9 +396,15 @@ sealed class XlsSheet
     public int? CalcMode, CalcCount, CalcRefMode, CalcIterate, CalcSaveRecalc;
     public double? CalcDelta;
 
-    /// <summary>The drawing records of the sheet joined (pictures, charts, shapes, the boxes of notes) and the objects after them.</summary>
-    public List<byte[]> Drawing = [];
-    public List<(int Id, int Kind, byte[] Data, string? Text, (int At, int Font)[]? Runs)> Objects = [];
+    /// <summary>The pictures, charts, shapes, controls and the boxes of notes.</summary>
+    public readonly XlsDrawing Drawing = new();
+
+    /// <summary>The chart of a sheet that is one.</summary>
+    public XlsChart? Chart;
+
+    /// <summary>The pictures of the header and the footer; the record of the picture behind the cells.</summary>
+    public XlsDrawing? HeaderPictures;
+    public byte[]? Background;
 
     /// <summary>The tables of the sheet (Feature11/Feature12 records), as their records gave them.</summary>
     public List<byte[]> TableRecords = [];
@@ -447,6 +456,12 @@ sealed class XlsBook
     public bool? MultiThreaded;
     public int? ThreadCount;
     public byte[]? DrawingGroup;
+
+    /// <summary>The same for the pictures of headers and footers.</summary>
+    public byte[]? HeaderPictures;
+
+    /// <summary>Finds a storage beside the workbook's stream by its name: an object of another program kept in the file.</summary>
+    public Func<string, Opc.CompoundStorage?>? Storage;
     public int? FileSharingReadOnly;
     public bool RefreshAll;
 

@@ -14,12 +14,15 @@ public sealed class OlderCommand : ICheckCommand
         sheets [filter…]  sheets in the formats of Excel 2, 3 and 4 (only one: 2, 3 or 4) against the same workbooks
         truth [filter…]   have Excel save the chosen workbooks as Excel 5.0/95 and hand out their sheets as Excel 2, 3 and 4
         convert old new [password]   an old file as the .xlsx the engine makes of it
+        reopen folder     have Excel open the .xls files of a folder and save each as .xlsx beside it (--redo)
         """;
 
     public int Run(List<string> words, List<string> options)
     {
         if (words is ["truth", .. var filters])
             return OperatingSystem.IsWindows() ? OlderTruth.Run(filters, options.Contains("--redo")) : 1;
+        if (words is ["reopen", var folder])
+            return OperatingSystem.IsWindows() ? OlderTruth.Reopen(folder, options.Contains("--redo")) : 1;
         if (words is ["convert", var old, var made, .. var password])
         {
             File.WriteAllBytes(made, FreeSlate.Xlsx.Xls.XlsxParts.Write(FreeSlate.Xlsx.Xls.XlsFile.Read(File.ReadAllBytes(old), password.FirstOrDefault())));

@@ -276,6 +276,10 @@ sealed partial class XlsReader
             case Rt.MsoDrawingGroup:
                 book.DrawingGroup = Join(book.DrawingGroup, record.ToArray());
                 break;
+            case Rt.HfPicture:
+                if (HeaderPicture(record) is ({ } store, { } picture) && store)
+                    book.HeaderPictures = Join(book.HeaderPictures, picture);
+                break;
             case Rt.FileSharing:
                 if (record.Length >= 4)
                 {
@@ -848,8 +852,11 @@ sealed partial class XlsReader
             BeginLists(index);
         if (sheet.Substream is not (SheetKind or MacroKind))
         {
-            // A chart sheet or a module: its records are not read into cells.
-            Skip();
+            // A chart sheet, or a module, whose records say nothing about cells.
+            if (sheet.Substream == ChartKind)
+                sheet.Chart = Chart();
+            else
+                Skip();
             return;
         }
         var reader = new SheetReader(this, sheet);
@@ -880,7 +887,6 @@ sealed partial class XlsReader
         int pendingString = -1;
         XlsConditionalFormat? format;
         XlsNote? lastNote;
-        int lastObject = -1;
 
         public void Read()
         {
@@ -894,8 +900,7 @@ sealed partial class XlsReader
                         Finish();
                         return;
                     case Rt.Bof or Rt.Biff4Bof or Rt.Biff3Bof or Rt.Biff2Bof:
-                        // An embedded chart's substream.
-                        owner.Skip();
+                        Chart();
                         break;
                     case Rt.UserSViewBegin:
                         // A user's own view of the sheet: its window and page setup are not the sheet's.
@@ -1111,10 +1116,16 @@ sealed partial class XlsReader
                         Object();
                         break;
                     case Rt.TxO:
-                        Text();
+                        sheet.Drawing.Text(record);
                         break;
                     case Rt.MsoDrawing:
-                        sheet.Drawing.Add(record.ToArray());
+                        sheet.Drawing.Data(record);
+                        break;
+                    case Rt.HfPicture:
+                        HeaderPictures();
+                        break;
+                    case Rt.BkHim:
+                        sheet.Background = record.ToArray();
                         break;
                     case Rt.CondFmt:
                         format = new XlsConditionalFormat();
@@ -1597,72 +1608,11 @@ sealed partial class XlsReader
         {
             var note = new XlsNote { Row = record.U16(), Column = record.U16() };
             var flags = record.U16();
-            note.Shown = (flags & 2) != 0;
+            (note.Shown, note.RowHidden, note.ColumnHidden) = ((flags & 2) != 0, (flags & 0x80) != 0, (flags & 0x100) != 0);
             note.ObjectId = record.U16();
             note.Author = record.Remaining >= 3 ? record.XLUnicodeString() : "";
             sheet.Notes.Add(note);
         }
-
-        /// <summary>An object of the drawing layer ([MS-XLS] 2.4.181 Obj): its kind and number (the text box of a note, a chart, a picture, a control).</summary>
-        void Object()
-        {
-            var data = record.ToArray();
-            // FtCmo first: ft (2), cb (2), ot (2), id (2), flags (2) …
-            if (data.Length < 8 || BinaryPrimitives.ReadUInt16LittleEndian(data) != 0x15)
-                return;
-            var kind = BinaryPrimitives.ReadUInt16LittleEndian(data.AsSpan(4));
-            var id = BinaryPrimitives.ReadUInt16LittleEndian(data.AsSpan(6));
-            sheet.Objects.Add((id, kind, data, null, null));
-            lastObject = sheet.Objects.Count - 1;
-        }
-
-        /// <summary>The text of a text box ([MS-XLS] 2.4.329 TxO): its characters and formatting runs in the Continue records after it.</summary>
-        void Text()
-        {
-            if (record.Length < 14)
-                return;
-            record.Skip(10);
-            var count = record.U16();
-            var runsSize = record.U16();
-            record.Skip(Math.Min(4, record.Remaining)); // the formula of the text: unused bytes
-            // The characters start with a Continue record of their own, whose first byte says how they are stored.
-            var text = "";
-            if (count > 0)
-            {
-                while (record.Position < record.Length && !AtBreak())
-                    record.Skip(1);
-                if (record.Position < record.Length)
-                {
-                    try
-                    {
-                        text = record.Chars(Math.Min(count, record.Remaining), false);
-                    }
-                    catch (InvalidDataException)
-                    {
-                        // A text cut short: the box stays empty.
-                        record.Position = record.Length;
-                    }
-                }
-            }
-            (int, int)[]? runs = null;
-            if (runsSize >= 16 && record.Remaining >= 8)
-            {
-                var number = Math.Min(runsSize / 8 - 1, record.Remaining / 8);
-                runs = new (int, int)[number];
-                for (var i = 0; i < number; i++)
-                {
-                    runs[i] = (record.U16(), record.U16());
-                    record.Skip(4);
-                }
-            }
-            if (lastObject >= 0)
-            {
-                var o = sheet.Objects[lastObject];
-                sheet.Objects[lastObject] = (o.Id, o.Kind, o.Data, text, runs);
-            }
-        }
-
-        bool AtBreak() => record.IsBreakAt(record.Position);
 
         void Hyperlink()
         {
