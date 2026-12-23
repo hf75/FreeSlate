@@ -68,11 +68,11 @@ sealed class PivotMake : MakeWords
     /// <summary>The sheet of the names of ranges.</summary>
     const string Ranges = "Ranges";
 
+    /// <summary>The scripts p1, p2 and so on: some of the words others have too, and mean something of their own by them.</summary>
+    public override string Scripts => "p";
+
     public override bool Engine(Workbook book, Worksheet sheet, MakeLine line)
     {
-        // Some of the words other scripts have too, and mean something of their own by them.
-        if (book.Sheet("P") == null)
-            return false;
         var made = last is { } known && ReferenceEquals(known.Book, book);
         switch (line.Op)
         {
@@ -227,8 +227,6 @@ sealed class PivotMake : MakeWords
     [SupportedOSPlatform("windows")]
     bool Ask(object app, object book, MakeLine line)
     {
-        if (!Mine(book))
-            return false;
         var made = last is { } known && ReferenceEquals(known.Book, book);
         switch (line.Op)
         {
@@ -397,14 +395,6 @@ sealed class PivotMake : MakeWords
                 return "none";
             }
         }
-    }
-
-    /// <summary>Whether a workbook is one of these scripts: some of the words other scripts have too, and mean something of their own by them.</summary>
-    [SupportedOSPlatform("windows")]
-    static bool Mine(object book)
-    {
-        var sheets = Com.Get(book, "Worksheets")!;
-        return Enumerable.Range(1, (int)Com.Get(sheets, "Count")!).Any(i => (string)Com.Get(Com.Get(sheets, "Item", i), "Name")! == "P");
     }
 
     public override bool Excel(dynamic app, dynamic book, dynamic sheet, MakeLine line) => OperatingSystem.IsWindows() && Ask((object)app, (object)book, line);
