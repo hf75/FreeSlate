@@ -6,35 +6,39 @@
 # numbers for that; the short and the long date, the short and the long time in Windows' letters; the words for the two
 # halves of the day; the region whose names it has. A line that begins with = holds the names of a region: the months, the
 # form they have beside a day where it is another, the short months, theirs beside a day, the days from Sunday on, the
-# short days.
+# short days. A line that begins with ! holds what Excel 16 shows otherwise for the region's number in a format code (measured
+# for all of them): the months, the short months, the days, the short days, the words for the two halves of the day. A number
+# below 100 is a language's alone: what Excel shows otherwise than for its main region, and all of it for a language without
+# a region here; a seventh field holds the months by the flag FC00, "user" where Excel shows the user's.
+# The regions of Saudi Arabia and Iran, which count their days by other calendars, have the names of the Gregorian months here.
 af-ZA	436	,_;	R	0 1	yyyy-MM-dd	dddd dd MMMM yyyy	HH:mm	HH:mm:ss	vm.	nm.	af-ZA
 ar-SA	401	.,;	⃁	2 12	dd/MM/yy	dd/MMMM/yyyy	hh:mm tt	hh:mm:ss tt	ص	م	ar-SA
 ar-001	1000	.,;	XDR	3 8	d/M/yyyy	dddd، d MMMM yyyy	h:mm tt	h:mm:ss tt	ص	م	ar-001
-ar-AE	3801	.,;	د.إ.‏	3 8	dd/MM/yyyy	dd MMMM, yyyy	hh:mm tt	hh:mm:ss tt	ص	م	ar-AE
+ar-AE	3801	.,;	د.إ.‏	3 8	dd/MM/yyyy	dd MMMM, yyyy	hh:mm tt	hh:mm:ss tt	ص	م	ar-SA
 ar-BH	3C01	.,;	د.ب.‏	3 8	dd/MM/yyyy	dd MMMM, yyyy	hh:mm tt	hh:mm:ss tt	ص	م	ar-BH
 ar-DJ	1000	.,;	Fdj	3 8	d/M/yyyy	dddd، d MMMM yyyy	h:mm tt	h:mm:ss tt	ص	م	ar-001
 ar-DZ	1401	.,;	د.ج.‏	3 8	dd-MM-yyyy	dd MMMM, yyyy	H:mm	H:mm:ss	ص	م	ar-DZ
-ar-EG	C01	.,;	ج.م.‏	3 8	dd/MM/yyyy	dd MMMM, yyyy	hh:mm tt	hh:mm:ss tt	ص	م	ar-AE
+ar-EG	C01	.,;	ج.م.‏	3 8	dd/MM/yyyy	dd MMMM, yyyy	hh:mm tt	hh:mm:ss tt	ص	م	ar-SA
 ar-ER	1000	.,;	Nfk	3 8	d/M/yyyy	dddd، d MMMM yyyy	h:mm tt	h:mm:ss tt	ص	م	ar-001
 ar-IL	1000	.,;	₪	3 8	d/M/yyyy	dddd، d MMMM yyyy	H:mm	H:mm:ss	ص	م	ar-001
 ar-IQ	801	.,;	د.ع.‏	3 8	dd/MM/yyyy	dd MMMM, yyyy	hh:mm tt	hh:mm:ss tt	ص	م	ar-IQ
 ar-JO	2C01	.,;	د.ا.‏	3 8	dd/MM/yyyy	dd MMMM, yyyy	hh:mm tt	hh:mm:ss tt	ص	م	ar-IQ
 ar-KM	1000	.,;	CF	3 8	d/M/yyyy	dddd، d MMMM yyyy	HH:mm	HH:mm:ss	ص	م	ar-001
-ar-KW	3401	.,;	د.ك.‏	3 8	dd/MM/yyyy	dd MMMM, yyyy	hh:mm tt	hh:mm:ss tt	ص	م	ar-AE
+ar-KW	3401	.,;	د.ك.‏	3 8	dd/MM/yyyy	dd MMMM, yyyy	hh:mm tt	hh:mm:ss tt	ص	م	ar-SA
 ar-LB	3001	.,;	ل.ل.‏	3 8	dd/MM/yyyy	dd MMMM, yyyy	hh:mm tt	hh:mm:ss tt	ص	م	ar-IQ
-ar-LY	1001	.,;	د.ل.‏	3 8	dd/MM/yyyy	dd MMMM, yyyy	hh:mm tt	hh:mm:ss tt	ص	م	ar-AE
+ar-LY	1001	.,;	د.ل.‏	3 8	dd/MM/yyyy	dd MMMM, yyyy	hh:mm tt	hh:mm:ss tt	ص	م	ar-SA
 ar-MA	1801	.,;	د.م.‏	3 8	dd-MM-yyyy	dd MMMM, yyyy	H:mm	H:mm:ss	ص	م	ar-MA
 ar-MR	1000	,.;	أ.م.	3 8	d/M/yyyy	dddd، d MMMM yyyy	h:mm tt	h:mm:ss tt	ص	م	ar-MR
-ar-OM	2001	.,;	ر.ع.‏	3 8	dd/MM/yyyy	dd MMMM, yyyy	hh:mm tt	hh:mm:ss tt	ص	م	ar-AE
+ar-OM	2001	.,;	ر.ع.‏	3 8	dd/MM/yyyy	dd MMMM, yyyy	hh:mm tt	hh:mm:ss tt	ص	م	ar-SA
 ar-PS	1000	.,;	₪	3 8	d/M/yyyy	dddd، d MMMM yyyy	h:mm tt	h:mm:ss tt	ص	م	ar-PS
-ar-QA	4001	.,;	ر.ق.‏	3 8	dd/MM/yyyy	dd MMMM, yyyy	hh:mm tt	hh:mm:ss tt	ص	م	ar-AE
+ar-QA	4001	.,;	ر.ق.‏	3 8	dd/MM/yyyy	dd MMMM, yyyy	hh:mm tt	hh:mm:ss tt	ص	م	ar-SA
 ar-SD	1000	.,;	ج.س.	3 8	d/M/yyyy	dddd، d MMMM yyyy	h:mm tt	h:mm:ss tt	ص	م	ar-001
 ar-SO	1000	.,;	S	3 8	d/M/yyyy	dddd، d MMMM yyyy	h:mm tt	h:mm:ss tt	ص	م	ar-001
 ar-SS	1000	.,;	£	3 8	d/M/yyyy	dddd، d MMMM yyyy	h:mm tt	h:mm:ss tt	ص	م	ar-001
 ar-SY	2801	.,;	ل.س.‏	3 8	dd/MM/yyyy	dd MMMM, yyyy	hh:mm tt	hh:mm:ss tt	ص	م	ar-IQ
 ar-TD	1000	.,;	FCFA	3 8	d/M/yyyy	dddd، d MMMM yyyy	h:mm tt	h:mm:ss tt	ص	م	ar-001
 ar-TN	1C01	.,;	د.ت.‏	3 8	dd-MM-yyyy	dd MMMM, yyyy	H:mm	H:mm:ss	ص	م	ar-DZ
-ar-YE	2401	.,;	ر.ي.‏	3 8	dd/MM/yyyy	dd MMMM, yyyy	hh:mm tt	hh:mm:ss tt	ص	م	ar-AE
+ar-YE	2401	.,;	ر.ي.‏	3 8	dd/MM/yyyy	dd MMMM, yyyy	hh:mm tt	hh:mm:ss tt	ص	م	ar-SA
 az-Latn-AZ	42C	,.;	₼	3 8	dd.MM.yyyy	d MMMM yyyy, dddd	HH:mm	HH:mm:ss	AM	PM	az-Latn-AZ
 be-BY	423	,_;	Br	3 8	dd.MM.yy	d MMMM yyyy	HH:mm	HH:mm:ss			be-BY
 bg-BG	402	,_;	лв.	3 8	d.M.yyyy 'г.'	dd MMMM yyyy 'г.'	H:mm	H:mm:ss			bg-BG
@@ -346,9 +350,8 @@ zh-MO	1404	.,,	MOP	0 1	d/M/yyyy	yyyy'年'M'月'd'日'	H:mm	H:mm:ss	上午	下午
 zh-SG	1004	.,,	$	0 1	d/M/yyyy	yyyy'年'M'月'd'日'	tt h:mm	tt h:mm:ss	上午	下午	zh-SG
 zh-TW	404	.,,	NT$	0 1	yyyy/M/d	yyyy'年'M'月'd'日'	tt hh:mm	tt hh:mm:ss	上午	下午	zh-HK
 =af-ZA	Januarie|Februarie|Maart|April|Mei|Junie|Julie|Augustus|September|Oktober|November|Desember		Jan.|Feb.|Mrt.|Apr.|Mei|Jun.|Jul.|Aug.|Sep.|Okt.|Nov.|Des.		Sondag|Maandag|Dinsdag|Woensdag|Donderdag|Vrydag|Saterdag	So.|Ma.|Di.|Wo.|Do.|Vr.|Sa.
-=ar-SA	محرم|صفر|ربيع الأول|ربيع الثاني|جمادى الأولى|جمادى الثانية|رجب|شعبان|رمضان|شوال|ذو القعدة|ذو الحجة		محرم|صفر|ربيع الأول|ربيع الثاني|جمادى الأولى|جمادى الثانية|رجب|شعبان|رمضان|شوال|ذو القعدة|ذو الحجة		الأحد|الإثنين|الثلاثاء|الأربعاء|الخميس|الجمعة|السبت	الأحد|الإثنين|الثلاثاء|الأربعاء|الخميس|الجمعة|السبت
+=ar-SA	يناير|فبراير|مارس|أبريل|مايو|يونيو|يوليو|أغسطس|سبتمبر|أكتوبر|نوفمبر|ديسمبر		يناير|فبراير|مارس|أبريل|مايو|يونيو|يوليو|أغسطس|سبتمبر|أكتوبر|نوفمبر|ديسمبر		الأحد|الإثنين|الثلاثاء|الأربعاء|الخميس|الجمعة|السبت	الأحد|الإثنين|الثلاثاء|الأربعاء|الخميس|الجمعة|السبت
 =ar-001	يناير|فبراير|مارس|أبريل|مايو|يونيو|يوليو|أغسطس|سبتمبر|أكتوبر|نوفمبر|ديسمبر		يناير|فبراير|مارس|أبريل|مايو|يونيو|يوليو|أغسطس|سبتمبر|أكتوبر|نوفمبر|ديسمبر		الأحد|الاثنين|الثلاثاء|الأربعاء|الخميس|الجمعة|السبت	الأحد|الاثنين|الثلاثاء|الأربعاء|الخميس|الجمعة|السبت
-=ar-AE	يناير|فبراير|مارس|أبريل|مايو|يونيو|يوليو|أغسطس|سبتمبر|أكتوبر|نوفمبر|ديسمبر		يناير|فبراير|مارس|أبريل|مايو|يونيو|يوليو|أغسطس|سبتمبر|أكتوبر|نوفمبر|ديسمبر		الأحد|الإثنين|الثلاثاء|الأربعاء|الخميس|الجمعة|السبت	الأحد|الإثنين|الثلاثاء|الأربعاء|الخميس|الجمعة|السبت
 =ar-BH	يناير|فبراير|مارس|أبريل|مايو|يونيو|يوليو|أغسطس|سبتمبر|أكتوبر|نوفمبر|ديسمبر		يناير|فبراير|مارس|ابريل|مايو|يونيو|يوليو|اغسطس|سبتمبر|اكتوبر|نوفمبر|ديسمبر		الأحد|الإثنين|الثلاثاء|الأربعاء|الخميس|الجمعة|السبت	الأحد|الإثنين|الثلاثاء|الأربعاء|الخميس|الجمعة|السبت
 =ar-DZ	جانفييه|فيفرييه|مارس|أفريل|مي|جوان|جوييه|أوت|سبتمبر|أكتوبر|نوفمبر|ديسمبر		جانفييه|فيفرييه|مارس|أفريل|مي|جوان|جوييه|أوت|سبتمبر|أكتوبر|نوفمبر|ديسمبر		الأحد|الإثنين|الثلاثاء|الأربعاء|الخميس|الجمعة|السبت	الأحد|الإثنين|الثلاثاء|الأربعاء|الخميس|الجمعة|السبت
 =ar-IQ	كانون الثاني|شباط|آذار|نيسان|أيار|حزيران|تموز|آب|أيلول|تشرين الأول|تشرين الثاني|كانون الأول		كانون الثاني|شباط|آذار|نيسان|أيار|حزيران|تموز|آب|أيلول|تشرين الأول|تشرين الثاني|كانون الأول		الأحد|الإثنين|الثلاثاء|الأربعاء|الخميس|الجمعة|السبت	الأحد|الإثنين|الثلاثاء|الأربعاء|الخميس|الجمعة|السبت
@@ -383,7 +386,7 @@ zh-TW	404	.,,	NT$	0 1	yyyy/M/d	yyyy'年'M'月'd'日'	tt hh:mm	tt hh:mm:ss	上午
 =es-US	enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|octubre|noviembre|diciembre		ene|feb|mar|abr|may|jun|jul|ago|sep|oct|nov|dic		domingo|lunes|martes|miércoles|jueves|viernes|sábado	dom|lun|mar|mié|jue|vie|sáb
 =et-EE	jaanuar|veebruar|märts|aprill|mai|juuni|juuli|august|september|oktoober|november|detsember		jaan|veebr|märts|apr|mai|juuni|juuli|aug|sept|okt|nov|dets		pühapäev|esmaspäev|teisipäev|kolmapäev|neljapäev|reede|laupäev	P|E|T|K|N|R|L
 =eu-ES	urtarrila|otsaila|martxoa|apirila|maiatza|ekaina|uztaila|abuztua|iraila|urria|azaroa|abendua		urt.|ots.|mar.|api.|mai.|eka.|uzt.|abu.|ira.|urr.|aza.|abe.		igandea|astelehena|asteartea|asteazkena|osteguna|ostirala|larunbata	ig.|al.|ar.|az.|og.|or.|lr.
-=fa-IR	فروردین|اردیبهشت|خرداد|تیر|مرداد|شهریور|مهر|آبان|آذر|دی|بهمن|اسفند		فروردین|اردیبهشت|خرداد|تیر|مرداد|شهریور|مهر|آبان|آذر|دی|بهمن|اسفند		يكشنبه|دوشنبه|سه شنبه|چهارشنبه|پنجشنبه|جمعه|شنبه	يكشنبه|دوشنبه|سه شنبه|چهارشنبه|پنجشنبه|جمعه|شنبه
+=fa-IR	ژانويه|فوريه|مارس|آوريل|مه|ژوئن|ژوئيه|اوت|سپتامبر|اُكتبر|نوامبر|دسامبر		ژانويه|فوريه|مارس|آوريل|مه|ژوئن|ژوئيه|اوت|سپتامبر|اُكتبر|نوامبر|دسامبر		يكشنبه|دوشنبه|سه شنبه|چهارشنبه|پنجشنبه|جمعه|شنبه	يكشنبه|دوشنبه|سه شنبه|چهارشنبه|پنجشنبه|جمعه|شنبه
 =fi-FI	tammikuu|helmikuu|maaliskuu|huhtikuu|toukokuu|kesäkuu|heinäkuu|elokuu|syyskuu|lokakuu|marraskuu|joulukuu	tammikuuta|helmikuuta|maaliskuuta|huhtikuuta|toukokuuta|kesäkuuta|heinäkuuta|elokuuta|syyskuuta|lokakuuta|marraskuuta|joulukuuta	tammi|helmi|maalis|huhti|touko|kesä|heinä|elo|syys|loka|marras|joulu	tammik.|helmik.|maalisk.|huhtik.|toukok.|kesäk.|heinäk.|elok.|syysk.|lokak.|marrask.|jouluk.	sunnuntai|maanantai|tiistai|keskiviikko|torstai|perjantai|lauantai	su|ma|ti|ke|to|pe|la
 =fil-PH	Enero|Pebrero|Marso|Abril|Mayo|Hunyo|Hulyo|Agosto|Setyembre|Oktubre|Nobyembre|Disyembre		Ene|Peb|Mar|Abr|May|Hun|Hul|Ago|Set|Okt|Nob|Dis		Linggo|Lunes|Martes|Miyerkules|Huwebes|Biyernes|Sabado	Lin|Lun|Mar|Miy|Huw|Biy|Sab
 =fr-FR	janvier|février|mars|avril|mai|juin|juillet|août|septembre|octobre|novembre|décembre		janv.|févr.|mars|avr.|mai|juin|juil.|août|sept.|oct.|nov.|déc.		dimanche|lundi|mardi|mercredi|jeudi|vendredi|samedi	dim.|lun.|mar.|mer.|jeu.|ven.|sam.
@@ -455,3 +458,104 @@ zh-TW	404	.,,	NT$	0 1	yyyy/M/d	yyyy'年'M'月'd'日'	tt hh:mm	tt hh:mm:ss	上午
 =zh-CN	一月|二月|三月|四月|五月|六月|七月|八月|九月|十月|十一月|十二月		1月|2月|3月|4月|5月|6月|7月|8月|9月|10月|11月|12月		星期日|星期一|星期二|星期三|星期四|星期五|星期六	周日|周一|周二|周三|周四|周五|周六
 =zh-HK	一月|二月|三月|四月|五月|六月|七月|八月|九月|十月|十一月|十二月		一月|二月|三月|四月|五月|六月|七月|八月|九月|十月|十一月|十二月		星期日|星期一|星期二|星期三|星期四|星期五|星期六	週日|週一|週二|週三|週四|週五|週六
 =zh-SG	一月|二月|三月|四月|五月|六月|七月|八月|九月|十月|十一月|十二月		一月|二月|三月|四月|五月|六月|七月|八月|九月|十月|十一月|十二月		星期日|星期一|星期二|星期三|星期四|星期五|星期六	周日|周一|周二|周三|周四|周五|周六
+!3C01		يناير|فبراير|مارس|أبريل|مايو|يونيو|يوليو|أغسطس|سبتمبر|أكتوبر|نوفمبر|ديسمبر				
+!1401	يناير|فبراير|مارس|أبريل|مايو|يونيو|يوليو|أغسطس|سبتمبر|أكتوبر|نوفمبر|ديسمبر	يناير|فبراير|مارس|أبريل|مايو|يونيو|يوليو|أغسطس|سبتمبر|أكتوبر|نوفمبر|ديسمبر				
+!1801	يناير|فبراير|مارس|أبريل|مايو|يونيو|يوليو|أغسطس|سبتمبر|أكتوبر|نوفمبر|ديسمبر	يناير|فبراير|مارس|أبريل|مايو|يونيو|يوليو|أغسطس|سبتمبر|أكتوبر|نوفمبر|ديسمبر				
+!1C01	يناير|فبراير|مارس|أبريل|مايو|يونيو|يوليو|أغسطس|سبتمبر|أكتوبر|نوفمبر|ديسمبر	يناير|فبراير|مارس|أبريل|مايو|يونيو|يوليو|أغسطس|سبتمبر|أكتوبر|نوفمبر|ديسمبر				
+!42C	yanvar|fevral|mart|aprel|may|iyun|iyul|avgust|sentyabr|oktyabr|noyabr|dekabr		bazar|bazarçertəsi|çərşənbə axşamı|çərşənbə|cümə axşamı|cümə|şənbə			
+!405		I|II|III|IV|V|VI|VII|VIII|IX|X|XI|XII				
+!452		Ion|Chwef|Maw|Ebr|Mai|Meh|Gorff|Awst|Medi|Hyd|Tach|Rhag				
+!340A					a. m.	p. m.
+!240A		ene.|feb.|mar.|abr.|may.|jun.|jul.|ago.|sep.|oct.|nov.|dic.		dom.|lun.|mar.|mié.|jue.|vie.|sáb.	a. m.	p. m.
+!1C0A		ene.|feb.|mar.|abr.|may.|jun.|jul.|ago.|sep.|oct.|nov.|dic.		dom.|lun.|mar.|mié.|jue.|vie.|sáb.	a. m.	p. m.
+!100A		ene.|feb.|mar.|abr.|may.|jun.|jul.|ago.|sep.|oct.|nov.|dic.		dom.|lun.|mar.|mié.|jue.|vie.|sáb.	a. m.	p. m.
+!480A		ene.|feb.|mar.|abr.|may.|jun.|jul.|ago.|sep.|oct.|nov.|dic.		dom.|lun.|mar.|mié.|jue.|vie.|sáb.		
+!180A		ene.|feb.|mar.|abr.|may.|jun.|jul.|ago.|sep.|oct.|nov.|dic.		dom.|lun.|mar.|mié.|jue.|vie.|sáb.	a. m.	p. m.
+!380A		Ene.|Feb.|Mar.|Abr.|May.|Jun.|Jul.|Ago.|set|Oct.|Nov.|Dic.			a. m.	p. m.
+!421				Mgg|Sen|Sel|Rab|Kam|Jum|Sab		
+!437				კვ.|ორშ.|სამშ.|ოთხშ.|ხუთშ.|პარ.|შაბ.		
+!43F		қаң|ақп|нау|сәу|мам|мау|шіл|там|қыр|қаз|қар|жел		жек|дүй|сей|сәр|бей|жұм|сен		
+!44B	ಜನವರಿ|ಫೆಬ್ರವರಿ|ಮಾರ್ಚ್|ಏಏಪ್ರಿಲ್|ಮೇ|ಜೂನ್|ಜುಲೈ|ಆಗಸ್ಟ್|ಸೆಪ್ಟಂಬರ್|ಅಕ್ಟೋಬರ್|ನವೆಂಬರ್|ಡಿಸೆಂಬರ್					
+!44C	ജനുവരി|ഫെബ്രുവരി|മാര്‍‌ച്ച്|ഏപ്രില്‍|മേയ്|ജൂൺ|ജൂലൈ|ആഗസ്റ്റ്|സെപ്‌റ്റംബര്‍|ഒക്‌ടോബര്‍|നവംബര്‍|ഡിസംബര്‍					
+!450				Ня|Да|Мя|Лха|Пү|Ба|Бя		
+!83E				Ahad|Isnin|Sel|Rabu|Khamis|Jumaat|Sabtu		
+!414				søn|man|tir|ons|tor|fre|lør		
+!818				Du|Lu|Mar|Mie|Jo|Vi|Sâ		
+!41B		1|2|3|4|5|6|7|8|9|10|11|12				
+!41C		jan|shk|mar|pri|maj|qer|krr|gush|sht|tet|nën|dhj				
+!181A		jan|feb|mart|apr|maj|jun|jul|avg|sept|okt|nov|dec				
+!81D				sön|mån|tis|ons|tor|fre|lör		
+!441				Jpl|Jtt|Jnn|Jtn|Alh|Ijm|Jms		
+!4				週日|週一|週二|週三|週四|週五|週六		
+!A		ene.|feb.|mar.|abr.|may.|jun.|jul.|ago.|set|oct.|nov.|dic.			a. m.	p. m.
+!14				søn.|man.|tir.|ons.|tor.|fre.|lør.		
+!17	schaner|favrer|mars|avrigl|matg|zercladur|fanadur|avust|settember|october|november|december	schan.|favr.|mars|avr.|matg|zercl.|fan.|avust|sett.|oct.|nov.|dec.	dumengia|glindesdi|mardi|mesemna|gievgia|venderdi|sonda	du|gli|ma|me|gie|ve|so	AM	PM
+!28	январ|феврал|март|апрел|май|июн|июл|август|сентябр|октябр|ноябр|декабр	янв|фев|мар|апр|май|июн|июл|авг|сен|окт|ноя|дек	Якшанбе|душанбе|сешанбе|чоршанбе|панҷшанбе|ҷумъа|шанбе	пкш|дшб|сшб|чшб|пшб|ҷум|шнб	AM	PM
+!2E	januar|februar|měrc|apryl|meja|junij|julij|awgust|september|oktober|nowember|december	jan|feb|měr|apr|mej|jun|jul|awg|sep|okt|now|dec	njedźela|póndźela|wutora|srjeda|štwórtk|pjatk|sobota	nje|pón|wut|srj|štw|pja|sob	dop.	pop.
+!30	Phesekgong|Hlakola|Hlakubele|Mmese|Motsheanong|Phupjane|Phupu|Phata|Leotshe|Mphalane|Pundungwane|Tshitwe	Phe|Kol|Ube|Mme|Mot|Jan|Upu|Pha|Leo|Mph|Pun|Tsh	Sontaha|Mmantaha|Labobedi|Laboraru|Labone|Labohlane|Moqebelo	Son|Mma|Bed|Rar|Ne|Hla|Moq	AM	PM
+!31	Sunguti|Nyenyenyani|Nyenyankulu|Dzivamisoko|Mudyaxihi|Khotavuxika|Mawuwani|Mhawuri|Ndzhati|Nhlangula|Hukuri|N’wendzamhala	Sun|Yan|Kul|Dzi|Mud|Kho|Maw|Mha|Ndz|Nhl|Huk|N’w	Sonta|Musumbhunuku|Ravumbirhi|Ravunharhu|Ravumune|Ravuntlhanu|Mugqivela	Son|Mus|Bir|Har|Ne|Tlh|Mug	AM	PM
+!32	Ferikgong|Tlhakole|Mopitlwe|Moranang|Motsheganang|Seetebosigo|Phukwi|Phatwe|Lwetse|Diphalane|Ngwanatsele|Sedimonthole	Fer.|Tlh.|Mop.|Mor.|Motsh.|Seet.|Phk.|Pht.|Lwetse.|Diph.|Ngwn.|Sed.	Sontaga|Mosopulogo|Labobedi|Laboraro|Labone|Labotlhano|Matlhatso	Sont.|Mos.|Lab.|Labr.|Labn.|Labt.|Matlh.	AM	PM
+!33	Phando|Luhuhi|Ṱhafamuhwe|Lambamai|Shundunthule|Fulwi|Fulwana|Ṱhangule|Khubvumedzi|Tshimedzi|Ḽara|Nyendavhusiku	Pha|Luh|Ṱhf|Lam|Shu|Lwi|Lwa|Ṱha|Khu|Tsh|Ḽar|Nye	Swondaha|Musumbuluwo|Ḽavhuvhili|Ḽavhuraru|Ḽavhuṋa|Ḽavhuṱanu|Mugivhela	Swo|Mus|Vhi|Rar|Ṋa|Ṱan|Mug	AM	PM
+!34	uJanuwari|uFebuwari|uMatshi|uAprili|uMeyi|uJuni|uJulayi|uAgasti|uSeptemba|uOktobha|uNovemba|uDisemba	uJan.|uFeb.|uMat.|uEpr.|uMey.|uJun.|uJul.|uAg.|uSep.|uOkt.|uNov.|uDis.	Cawe|Mvulo|Lwesibini|Lwesithathu|Lwesine|Lwesihlanu|Mgqibelo	iCa.|uMv.|uLwesib.|uLwesith.|uLwesin.|uLwesihl.|uMgq.	AM	PM
+!35	Januwari|Febhuwari|Mashi|Ephreli|Meyi|Juni|Julayi|Agasti|Septemba|Okthoba|Novemba|Disemba	Jan|Feb|Mas|Eph|Mey|Jun|Jul|Agas|Sep|Okt|Nov|Dis	ISonto|UMsombuluko|ULwesibili|ULwesithathu|ULwesine|ULwesihlanu|UMgqibelo	Son.|Mso.|Bi.|Tha.|Ne.|Hla.|Mgq.	AM	PM
+!38	januar|februar|mars|apríl|mai|juni|juli|august|september|oktober|november|desember	jan|feb|mar|apr|mai|jun|jul|aug|sep|okt|nov|des	sunnudagur|mánadagur|týsdagur|mikudagur|hósdagur|fríggjadagur|leygardagur	sun|mán|týs|mik|hós|frí|ley	um fyr.	um sein.
+!3B	ođđajagemánnu|guovvamánnu|njukčamánnu|cuoŋománnu|miessemánnu|geassemánnu|suoidnemánnu|borgemánnu|čakčamánnu|golggotmánnu|skábmamánnu|juovlamánnu	ođđj|guov|njuk|cuoŋ|mies|geas|suoi|borg|čakč|golg|skáb|juov	sotnabeaivi|vuossárga|maŋŋebárga|gaskavahkku|duorasdat|bearjadat|lávvardat	sotn|vuos|maŋ|gask|duor|bear|láv	i.b.	e.b.
+!3C							user
+!3D	יאַנואַר|פֿעברואַר|מערץ|אַפּריל|מיי|יוני|יולי|אויגוסט|סעפּטעמבער|אקטאבער|נאוועמבער|דעצעמבער	יאַנ|פֿעב|מערץ|אַפּר|מיי|יוני|יולי|אויג|סעפּ|אקט|נאוו|דעצ	זונטיק|מאָנטיק|דינסטיק|מיטוואך|דאנערשטיק|פֿרײַטיק|שבת	יום א|יום ב|יום ג|יום ד|יום ה|יום ו|שבת	פֿאַרמיטאָג	נאָכמיטאָג
+!40	Январь|Февраль|Март|Апрель|Май|Июнь|Июль|Август|Сентябрь|Октябрь|Ноябрь|Декабрь	Янв|Фев|Мар|Апр|Май|Июн|Июл|Авг|Сен|Окт|Ноя|Дек	жекшемби|дүйшөмбү|шейшемби|шаршемби|бейшемби|жума|ишемби	жек.|дүй.|шейш.|шарш.|бейш.|жума|ишм.	тң	тк
+!42	Ýanwar|Fewral|Mart|Aprel|Maý|lýun|lýul|Awgust|Sentýabr|Oktýabr|Noýabr|Dekabr	Ýan|Few|Mart|Apr|Maý|lýun|lýul|Awg|Sen|Okt|Noý|Dek	Ýekşenbe|Duşenbe|Sişenbe|Çarşenbe|Penşenbe|Anna|Şenbe	Ýb|Db|Sb|Çb|Pb|An|Şb	AM	PM
+!44	гыйнвар|февраль|март|апрель|май|июнь|июль|август|сентябрь|октябрь|ноябрь|декабрь	гыйн.|фев.|мар.|апр.|май|июнь|июль|авг.|сен.|окт.|нояб.|дек.	якшәмбе|дүшәмбе|сишәмбе|чәршәмбе|пәнҗешәмбе|җомга|шимбә	якш.|дүш.|сиш.|чәрш.|пәнҗ.|җом.|шим.	AM	PM	Гыйнварның|Февральнең|Мартның|Апрельнең|Майның|Июньнең|Июльнең|Августның|Сентябрьның|Октябрьның|Ноябрьның|Декабрьның
+!48	ଜାନୁୟାରୀ|ଫେବୃଆରୀ|ମାର୍ଚ୍ଚ|ଏପ୍ରିଲ୍‌|ମେ|ଜୁନ୍‌|ଜୁଲାଇ|ଅଗଷ୍ଟ|ସେପ୍ଟେମ୍ବର|ଅକ୍ଟୋବର|ନଭେମ୍ବର|ଡିସେମ୍ବର	ଜାନୁୟାରୀ|ଫେବୃଆରୀ|ମାର୍ଚ୍ଚ|ଏପ୍ରିଲ୍‌|ମେ|ଜୁନ୍‌|ଜୁଲାଇ|ଅଗଷ୍ଟ|ସେପ୍ଟେମ୍ବର|ଅକ୍ଟୋବର|ନଭେମ୍ବର|ଡିସେମ୍ବର	ରବିବାର|ସୋମବାର|ମଙ୍ଗଳବାର|ବୁଧବାର|ଗୁରୁବାର|ଶୁକ୍ରବାର|ଶନିବାର	ରବି.|ସୋମ.|ମଙ୍ଗଳ.|ବୁଧ.|ଗୁରୁ.|ଶୁକ୍ର.|ଶନି.	AM	PM	ଜାନୁୟାରୀ|ଫ୍ରେବୃୟାରୀ|ମାର୍ଚ୍ଚ|ଏପ୍ରିଲ୍|ମେ|ଜୁନ୍|ଜୁଲାଇ|ଅଗଷ୍ଟ|ସେପ୍ଟେମ୍ୱର|ଅକ୍ଟୋବର|ନଭେମ୍ୱର|ଡିସେମ୍ୱର
+!4B							ಜನವರಿಯ|ಫೆಬ್ರವರಿಯ|ಮಾರ್ಚಿನ|ಏಪ್ರಿಲ್ಲಿನ|ಮೇನ|ಜೂನಿನ|ಜುಲೈನ|ಆಗಸ್ಟಿನ|ಸೆಪ್ಟೆಂಬರಿನ|ಅಕ್ಟೋಬರಿನ|ನವೆಂಬರಿನ|ಡಿಸಂಬರಿನ
+!4D	জানুৱাৰী|ফেব্রুৱাৰী|মার্চ|এপ্রিল|মে|জুন|জুলাই|আগষ্ট|চেপ্টেম্বৰ|অক্টোবৰ|নবেম্বৰ|ডিচেম্বৰ	জানু|ফেব্রু|মার্চ|এপ্রিল|মে|জুন|জুলাই|আগষ্ট|চেপ্টে|অক্টো|নবে|ডিচে	ৰবিবাৰ|সোমবাৰ|মঙ্গলবাৰ|বুধবাৰ|বৃহস্পতিবাৰ|শুক্রবাৰ|শনিবাৰ	ৰবি.|সোম.|মঙ্গল.|বুধ.|বৃহ.|শুক্র.|শনি.	পূৰ্বাহ্ন	অপৰাহ্ন
+!4F	जान्युअरी|फेब्रुअरी|मार्चमासः|एप्रिल|मे|जूनमासः|जुलै|ऑगस्ट|सप्टेंबर|ऑक्टोबर|नोव्हेंबर|डिसेंबर	जान्युअरी|फेब्रुअरी|मार्च:|एप्रिल|मे|जुन|जुलै|ऑगस्ट|सप्टेंबर|ऑक्टोबर|नोव्हेंबर|डिसेंबर	रविवासरः|सोमवासरः|मंगलवासरः|बुधवासरः|गुरुवासर:|शुक्रवासरः|शनिवासरः	रवि|सोम|मङ्ग|बुध|गुरु|शुक्र|शनि	AM	PM
+!50				Ня|Да|Мя|Лх|Пү|Ба|Бя		
+!51	སྤྱི་ཟླ་དང་པོ།|སྤྱི་ཟླ་གཉིས་པ།|སྤྱི་ཟླ་གསུམ་པ།|སྤྱི་ཟླ་བཞི་པ།|སྤྱི་ཟླ་ལྔ་པ།|སྤྱི་ཟླ་དྲུག་པ།|སྤྱི་ཟླ་བདུན་པ།|སྤྱི་ཟླ་བརྒྱད་པ།|སྤྱི་ཟླ་དགུ་པ།|སྤྱི་ཟླ་བཅུ་པ།|སྤྱི་ཟླ་བཅུ་གཅིག་པ།|སྤྱི་ཟླ་བཅུ་གཉིས་པ།	ཟླ་ ༡|ཟླ་ ༢|ཟླ་ ༣|ཟླ་ ༤|ཟླ་ ༥|ཟླ་ ༦|ཟླ་ ༧|ཟླ་ ༨|ཟླ་ ༩|ཟླ་ ༡༠|ཟླ་ ༡༡|ཟླ་ ༡༢	གཟའ་ཉི་མ།|གཟའ་ཟླ་བ།|གཟའ་མིག་དམར།|གཟའ་ལྷག་པ།|གཟའ་ཕུར་བུ།|གཟའ་པ་སངས།|གཟའ་སྤེན་པ།	ཉི་མ།|ཟླ་བ།|མིག་དམར།|ལྷག་པ།|ཕུར་བུ།|པ་སངས།|སྤེན་པ།	སྔ་དྲོ	ཕྱི་དྲོ
+!55	ဇန်နဝါရီ|ဖေဖော်ဝါရီ|မတ်|ဧပြီ|မေ|ဇွန်|ဇူလိုင်|ဩဂုတ်|စက်တင်ဘာ|အောက်တိုဘာ|နိုဝင်ဘာ|ဒီဇင်ဘာ	ဇန်|ဖေ|မတ်|ဧ|မေ|ဇွန်|ဇူ|ဩ|စက်|အောက်|နို|ဒီ	တနင်္ဂနွေ|တနင်္လာ|အင်္ဂါ|ဗုဒ္ဓဟူး|ကြာသပတေး|သောကြာ|စနေ	တနင်္ဂနွေ|တနင်္လာ|အင်္ဂါ|ဗုဒ္ဓဟူး|ကြာသပတေး|သောကြာ|စနေ	နံနက်	ညနေ
+!57	जानेवारी|फेब्रुवारी|मार्च|एप्रिल|मे|जून|जुलै|ऑगस्ट|सप्टेंबर|ऑक्टोबर|नोवेम्बर|डिसेंबर	जाने|फेब्रु|मार्च|एप्रिल|मे|जून|जुलै|ऑग.|सप्टें.|ऑक्टो.|नोवे.|डिसें	आयतार|सोमार|मंगळार|बुधवार|बिरेस्तार|सुक्रार|शेनवार	आय.|सोम.|मंगळ.|बुध.|बिरे.|सुक्र.|शेन.	म.पू.	म.नं.
+!58	জানুৱারি|ফেব্রুৱারি|মার্চ|এপ্রিল|মে|জুন|জুলাই|ওগষ্ট|সেপ্টেম্বর|ওক্টোবর|নবেম্বর|ডিসেম্বর	জানু|ফেব্রু|মার|এপ্রি|মে|জুন|জুলা|আগ|সেপ্ট|ওক্টো|নভে|ডিসে	নোংমাইজিং|নিংথৌকাবা|লৈবাকপোকপা|য়ুমশকৈশা|শগোলশেন|ইরাই|থাংজ	নোংমাইজিং|নিংথৌকাবা|লৈবাকপোকপা|য়ুমশকৈশা|শগোলশেন|ইরাই|থাংজ	নুমাং	PM
+!59	جنوري|فروري|مارچ|اپريل|مٔي|جون|جولاءِ|آگست|ستمبر|آکتوبر|نومبر|ڊسمبر	جنوري|فروري|مارچ|اپريل|مٔي|جون|جولاءِ|آگست|ستمبر|آکتوبر|نومبر|ڊسمبر	سومر|اڱارو|اربع|خميس|جمعو|ڇنڇر|آچر	سو|اڱ|ار|خم|جمعو|ڇن|آچ	AM	PM	जनवरी|फरवरी|मार्चु|अप्रैल|मई|जून|जुलाई|अगस्ट|सप्टेंबर|ऑक्टोबर|नवंबर|डिसंबर
+!5A	ܟܢܘܢ ܐܚܪܝ|ܫܒܛ|ܐܕܪ|ܢܝܣܢ|ܐܝܪ|ܚܙܝܪܢ|ܬܡܘܙ|ܐܒ|ܐܝܠܘܠ|ܬܫܪܝ ܩܕܝܡ|ܬܫܪܝ ܐܚܪܝ|ܟܢܘܢ ܩܕܝܡ	܏ܟܢ ܏ܒ|ܫܒܛ|ܐܕܪ|ܢܝܣܢ|ܐܝܪ|ܚܙܝܪܢ|ܬܡܘܙ|ܐܒ|ܐܝܠܘܠ|܏ܬܫ ܏ܐ|܏ܬܫ ܏ܒ|܏ܟܢ ܏ܐ	ܚܕ ܒܫܒܐ|ܬܪܝܢ ܒܫܒܐ|ܬܠܬܐ ܒܫܒܐ|ܐܪܒܥܐ ܒܫܒܐ|ܚܡܫܐ ܒܫܒܐ|ܥܪܘܒܬܐ|ܫܒܬܐ	܏ܐ ܏ܒܫ|܏ܒ ܏ܒܫ|܏ܓ ܏ܒܫ|܏ܕ ܏ܒܫ|܏ܗ ܏ܒܫ|܏ܥܪܘܒ|܏ܫܒ	ܩ.ܛ	ܒ.ܛ
+!5B	ජනවාරි|පෙබරවාරි|මාර්තු|අප්‍රේල්|මැයි|ජූනි|ජූලි|අගෝස්තු|සැප්තැම්බර්|ඔක්තෝබර්|නොවැම්බර්|දෙසැම්බර්	ජන.|පෙබ.|මාර්තු.|අප්‍රේල්.|මැයි|ජූනි|ජූලි|අගෝ.|සැප්.|ඔක්.|නොවැ.|දෙසැ.	ඉරිදා|සඳුදා|අඟහරුවාදා|බදාදා|බ්‍රහස්පතින්දා|සිකුරාදා|සෙනසුරාදා	ඉරිදා|සඳුදා|අඟහ|බදාදා|බ්‍රහස්|සිකු|සෙන	පෙ.ව.	ප.ව.
+!5C	ᎤᏃᎸᏔᏅ|ᎧᎦᎵ|ᎠᏅᏱ|ᏝᏬᏂ|ᎠᏂᏍᎬᏘ|ᏕᎭᎷᏱ|ᎫᏰᏉᏂ|ᎦᎶᏂ|ᏚᎵᏍᏗ|ᏚᏂᏅᏗ|ᏅᏓᏕᏆ|ᎤᏍᎩᏱ	ᎤᏃᎸ|ᎧᎦᎵ|ᎠᏅᏱ|ᏝᏬᏂ|ᎠᏂᏍ|ᏕᎭᎷ|ᎫᏰᏉ|ᎦᎶᏂ|ᏚᎵᏍ|ᏚᏂᏅ|ᏅᏓᏕ|ᎤᏍᎩ	ᎤᎾᏙᏓᏆᏍᎬ|ᎤᎾᏙᏓᏉᏅᎯ|ᏔᎵᏁᎢᎦ|ᏦᎢᏁᎢᎦ|ᏅᎩᏁᎢᎦ|ᏧᎾᎩᎶᏍᏗ|ᎤᎾᏙᏓᏈᏕᎾ	ᏆᏍᎬ|ᏉᏅᎯ|ᏔᎵᏁ|ᏦᎢᏁ|ᏅᎩᏁ|ᏧᎾᎩ|ᏈᏕᎾ	AM	PM
+!5D	Jaannuari|Viivvuari|Maatsi|Iipuri|Mai|Juuni|Julai|Aaggiisi|Sitipiri|Utupiri|Nuvipiri|Tisipiri	Jan|Viv|Mas|Ipu|Mai|Jun|Jul|Agi|Sii|Uut|Nuv|Tis	Naattiinguja|Naggajjau|Aippiq|Pingatsiq|Sitammiq|Tallirmiq|Sivataarvik	Nat|Nag|Aip|Pi|Sit|Tal|Siv	AM	PM	ᔮᓐᓄᐊᕆ|ᕖᕝᕗᐊᕆ|ᒫᑦᓯ|ᐄᐳᕆ|ᒪᐃ|ᔫᓂ|ᔪᓚᐃ|ᐋᒡᒌᓯ|ᓯᑎᐱᕆ|ᐅᑐᐱᕆ|ᓄᕕᐱᕆ|ᑎᓯᐱᕆ
+!5E	ጃንዩወሪ|ፌብሩወሪ|ማርች|ኤፕሪል|ሜይ|ጁን|ጁላይ|ኦገስት|ሴፕቴምበር|ኦክቶበር|ኖቬምበር|ዲሴምበር	ጃንዩ|ፌብሩ|ማርች|ኤፕሪ|ሜይ|ጁን|ጁላይ|ኦገስ|ሴፕቴ|ኦክቶ|ኖቬም|ዲሴም	እሑድ|ሰኞ|ማክሰኞ|ረቡዕ|ሐሙስ|ዓርብ|ቅዳሜ	እሑድ|ሰኞ|ማክሰ|ረቡዕ|ሐሙስ|ዓርብ|ቅዳሜ	ጥዋት	ከሰዓት
+!5F	Yennayer|Furar|Meghres|Yebrir|Magu|Yunyu|Yulyu|Ghuct|Cutenber|Tuber|Nunember|Dujanbir	Yen|Fur|Megh|Yeb|May|Yun|Yul|Ghu|Cut|Tub|Nun|Duj	lh'ed|letnayen|ttlata|larebâa|lexmis|ldjemâa|ssebt	lh'd|let|ttl|lar|lex|ldj|sse	AM	PM	كانون الثاني|شباط|آذار|نيسان|أيار|حزيران|تموز|آب|أيلول|تشرين الأول|تشرين الثاني|كانون الأول
+!60	جنؤری|فرؤری|مارٕچ|اپریل|مئی|جوٗن|جوٗلایی|اگست|ستمبر|اکتوٗبر|نومبر|دسمبر	جنؤری|فرؤری|مارٕچ|اپریل|مئی|جوٗن|جوٗلایی|اگست|ستمبر|اکتوٗبر|نومبر|دسمبر	اَتھوار|ژٔندرٕروار|بۆموار|بودوار|برؠسوار|جُمہ|بٹوار	آتھوار|ژٔندٕروار|بۆموار|بودوار|برؠسوار|جُمہ|بٹوار	AM	PM
+!62	Jannewaris|Febrewaris|Maart|April|Maaie|Juny|July|Augustus|Septimber|Oktober|Novimber|Desimber	jan|feb|Mrt|Apr|maa|Jun|Jul|Aug|sep|Okt|Nov|Des	snein|moandei|tiisdei|woansdei|tongersdei|freed|sneon	sni|moa|tii|woa|ton|fre|sno	AM	PM
+!63	سلواغه|كب|ورى|غويى|غبرګولى|چنګا ښزمرى|زمرى|وږى|تله|لړم|لنڈ ۍ|مرغومى	سلواغه|كب|ورى|غويى|غبرګولى|چنګا ښ|زمرى|وږى|تله|لړم|لنڈ ۍ|مرغومى	يونۍ|دونۍ|درېنۍ|څلرنۍ|پينځنۍ|جمعه|اونۍ	يونۍ|دونۍ|درېنۍ|څلرنۍ|پينځنۍ|جمعه|اونۍ	غ.م.	غ.و.
+!65	ޖަނަވަރީ|ފެބްރުއަރީ|މާރޗް|އޭޕްރިލް|މެއި|ޖޫން|ޖުލައި|އޮގަސްޓް|ސެޕްޓެމްބަރ|އޮކްޓޯބަރ|ނޮވެމްބަރ|ޑިސެމްބަރ	ޖަނަވަރީ|ފެބްރުއަރީ|މާރޗް|އޭޕްރިލް|މެއި|ޖޫން|ޖުލައި|އޮގަސްޓް|ސެޕްޓެމްބަރ|އޮކްޓޯބަރ|ނޮވެމްބަރ|ޑިސެމްބަރ	އާދީއްތަ|ހޯމަ|އަންގާރަ|ބުދަ|ބުރާސްފަތި|ހުކުރު|ހޮނިހިރު	އާދީއްތަ|ހޯމަ|އަންގާރަ|ބުދަ|ބުރާސްފަތި|ހުކުރު|ހޮނިހިރު	މކ	މފ
+!66	January|February|March|April|May|June|July|August|September|October|November|December	Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec	Sunday|Monday|Tuesday|Wednesday|Thursday|Friday|Saturday	Sun|Mon|Tue|Wed|Thu|Fri|Sat	AM	PM
+!67	siilo|colte|mbooy|seeɗto|duujal|korse|morso|juko|siilto|yarkomaa|jolal|bowte	sii|col|mbo|see|duu|kor|mor|juk|slt|yar|jol|bow	dewo|aaɓnde|mawbaare|njeslaare|naasaande|mawnde|hoore-biir	dew|aaɓ|maw|nje|naa|mwd|hbi	AM	PM	samwiee|feeburyee|marsa|awril|me|suyeŋ|sulyee|ut|satambara|oktoobar|nowamburu|deesamburu
+!68	Janairu|Fabrairu|Maris|Afirilu|Mayu|Yuni|Yuli|Agusta|Satumba|Oktoba|Nuwamba|Disamba	Jan|Fab|Mar|Afi|May|Yun|Yul|Agu|Sat|Okt|Nuw|Dis	Lahadi|Litinin|Talata|Laraba|Alhamis|Jummaʼa|Asabar	Lah|Lit|Tal|Lar|Alh|Jum|Asa	SF	YM
+!69	January|February|March|April|May|June|July|August|September|October|November|December	Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec	Sunday|Monday|Tuesday|Wednesday|Thursday|Friday|Saturday	Sun|Mon|Tue|Wed|Thu|Fri|Sat	AM	PM
+!6A	Ṣẹ́rẹ́|Èrèlè|Ẹrẹ̀nà|Ìgbé|Ẹ̀bibi|Òkúdu|Agẹmọ|Ògún|Owewe|Ọ̀wàrà|Bélú|Ọ̀pẹ̀	Ṣẹ́|Èr|Ẹr|Ìg|Ẹ̀b|Òk|Ag|Òg|Ow|Ọ̀w|Bé|Ọ̀p	Ọjọ́ Àìkú|Ọjọ́ Ajé|Ọjọ́ Ìsẹ́gun|Ọjọ́rú|Ọjọ́bọ|Ọjọ́ Ẹtì|Ọjọ́ Àbámẹ́ta	Àìk|Aj|Ìṣg|Ọjr|Ọjb|Ẹt|Àbá	Àárọ̀	Ọ̀sán
+!6B	Qulla puquy|Hatun puquy|Pauqar waray|ayriwa|Aymuray|Inti raymi|Anta Sitwa|Qhapaq Sitwa|Uma raymi|Kantaray|Ayamarq'a|Kapaq Raymi	Qul|Hat|Pau|ayr|Aym|Int|Ant|Qha|Uma|Kan|Aya|Kap	intichaw|killachaw|atipachaw|quyllurchaw|Ch' askachaw|Illapachaw|k'uychichaw	int|kil|ati|quy|Ch'|Ill|k'u	a.m.	p.m.
+!6C	Janaware|Feberware|Matšhe|Aprele|Mei|June|Julae|Agostose|Setemere|Oktoboro|Nofemere|Disemere	Jan|Feb|Matš|Apr|Mei|June|Julae|Agost|Set|Oky|Nof|Dis	Lamorena|Musopologo|Labobedi|Laboraro|Labone|Labohlano|Mokibelo	Lam|Moš|Lbb|Lbr|Lbn|Lbh|Mok	AM	PM
+!6D	ғинуар|февраль|март|апрель|май|июнь|июль|август|сентябрь|октябрь|ноябрь|декабрь	ғин|фев|мар|апр|май|июн|июл|авг|сен|окт|ноя|дек	Йәкшәмбе|Дүшәмбе|Шишәмбе|Шаршамбы|Кесаҙна|Йома|Шәмбе	Йш|Дш|Шш|Шр|Кс|Йм|Шб	AM	PM
+!6F	januaari|februaari|marsi|apriili|maaji|juuni|juuli|aggusti|septembari|oktobari|novembari|decembari	jan|feb|mar|apr|mai|jun|jul|aug|sep|okt|nov|dec	sapaat|ataasinngorneq|marlunngorneq|pingasunngorneq|sisamanngorneq|tallimanngorneq|arfininngorneq	sap.|at.|marl.|ping.|sis.|tall.|arf.	AM	PM
+!70	Jenụwarị|Febụwarị|Machị|Eprelu|Mey|Juun|Julaị|Ọgọst|Septemba|Ọcktọba|Nọvemba|Disemba	Jen|Feb|Mac|Epr|Mey|Jun|Jul|Ọgọ|Sep|Ọkt|Nọv|Dis	Ụbọchị Ụka|Mọnde|Tiuzdee|Wenezdee|Tọọzdee|Fraịdee|Satọdee	Ụka|Mọn|Tiu|Wen|Tọọ|Fraị|Sat	A.M.	P.M.
+!71	January|February|March|April|May|June|July|August|September|October|November|December	Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec	Sunday|Monday|Tuesday|Wednesday|Thursday|Friday|Saturday	Sun|Mon|Tue|Wed|Thu|Fri|Sat	AM	PM
+!72	Amajjii|Guraandhala|Bitooteessa|Elba|Caamsa|Waxabajjii|Adooleessa|Hagayya|Fuulbana|Onkololeessa|Sadaasa|Muddee	Ama|Gur|Bit|Elb|Cam|Wax|Ado|Hag|Ful|Onk|Sad|Mud	Dilbata|Wiixata|Qibxata|Roobii|Kamiisa|Jimaata|Sanbata	Dil|Wix|Qib|Rob|Kam|Jim|San	WD	WB
+!73	ጥሪ|ለካቲት|መጋቢት|ሚያዝያ|ግንቦት|ሰነ|ሓምለ|ነሓሰ|መስከረም|ጥቅምቲ|ሕዳር|ታሕሳስ	ጥሪ|ለካ|መጋ|ሚያ|ግን|ሰነ|ሓም|ነሓ|መስ|ጥቅ|ሕዳ|ታሕ	ሰንበት|ሰኑይ|ሰሉስ|ረቡዕ|ሓሙስ|ዓርቢ|ቀዳም	ሰን|ሰኑ|ሰሉ|ረቡ|ሓሙ|ዓር|ቀዳ	ንጉሆ	ድሕሪ ቐትሪ
+!74	jasyteĩ|jasykõi|jasyapy|jasyrundy|jasypo|jasypoteĩ|jasypokõi|jasypoapy|jasyporundy|jasypa|jasypateĩ|jasypakõi	jteĩ|jkõi|japy|jrun|jpo|jpot|jpok|jpoa|jpor|jpa|jpat|jpak	arateĩ|arakõi|araapy|ararundy|arapo|arapoteĩ|arapokõi	teĩ|kõi|apy|ndy|po|oteĩ|okõi	a.m.	p.m.
+!75	Ianuali|Pepeluali|Malaki|ʻApelila|Mei|Iune|Iulai|ʻAukake|Kepakemapa|ʻOkakopa|Nowemapa|Kekemapa	Ian.|Pep.|Mal.|ʻAp.|Mei|Iun.|Iul.|ʻAu.|Kep.|ʻOk.|Now.|Kek.	Lāpule|Poʻakahi|Poʻalua|Poʻakolu|Poʻahā|Poʻalima|Poʻaono	LP|P1|P2|P3|P4|P5|P6	AM	PM
+!76	Ianuarius|Februarius|Martius|Aprilis|Maius|Iunius|Iulius|Augustus|September|October|November|December	Ian|Feb|Mar|Apr|Mai|Iun|Iul|Aug|Sep|Oct|Nov|Dec	Dominica|dies Lunae|dies Martis|dies Mercurii|dies Iovis|dies Veneris|dies Sabbati	Dom|Lun|Mar|Mer|Iov|Ven|Sab	a.m.	p.m.
+!77	Jannaayo|Febraayo|Maarso|Abriil|May|Juun|Luuliyo|Ogosto|Sebteembar|Oktoobar|Noofeembar|Diseembar	Jan|Feb|Mar|Abr|May|Jun|Lul|Ogs|Seb|Okt|Nof|Dis	Axad|Isniin|Talaado|Arbaco|Khamiis|Jimco|Sabti	Axd|Isn|Tldo|Arbc|Khms|Jmc|Sbti	GH	GD
+!78	ꋍꆪ|ꑍꆪ|ꌕꆪ|ꇖꆪ|ꉬꆪ|ꃘꆪ|ꏃꆪ|ꉆꆪ|ꈬꆪ|ꊰꆪ|ꊯꊪꆪ|ꊰꑋꆪ	ꋍꆪ|ꑍꆪ|ꌕꆪ|ꇖꆪ|ꉬꆪ|ꃘꆪ|ꏃꆪ|ꉆꆪ|ꈬꆪ|ꊰꆪ|ꊯꊪꆪ|ꊰꑋꆪ	ꑭꆏꑍ|ꆏꊂ꒔|ꆏꊂꑍ|ꆏꊂꌕ|ꆏꊂꇖ|ꆏꊂꉬ|ꆏꊂꃘ	ꑭꆏ|ꆏ꒔|ꆏꑍ|ꆏꌕ|ꆏꇖ|ꆏꉬ|ꆏꃘ	ꂵꆪꈌꈐ	ꂵꆪꈌꉈ
+!79	januari|februari|maart|april|mei|juni|juli|augustus|september|oktober|november|december	jan|feb|mrt|apr|mei|jun|jul|aug|sep|okt|nov|dec	diadomingo|dialuna|diamars|diawebs|diarazon|diabierna|diasabra	dom|lun|mar|web|raz|bie|sab	a.m.	p.m.
+!7A	Kiñe Tripantu|Epu|Kila|Meli|Kechu|Cayu|Regle|Purha|Aiya|Marhi|Marhi Kiñe|Marhi Epu	Kiñe Tripantu|Epu|Kila|Meli|Kechu|Cayu|Regle|Purha|Aiya|Marhi|Marhi Kiñe|Marhi Epu	Kiñe Ante|Epu Ante|Kila Ante|Meli Ante|Kechu Ante|Cayu Ante|Regle Ante	Kiñe|Epu|Kila|Meli|Kechu|Cayu|Regle	AM	PM
+!7C	Tsothohrkó:Wa|Enniska|Enniskó:Wa|Onerahtókha|Onerahtohkó:Wa|Ohiari:Ha|Ohiarihkó:Wa|Seskéha|Seskehkó:Wa|Kenténha|Kentenhkó:Wa|Tsothóhrha	Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec	Awentatokentì:ke|Awentataón'ke|Ratironhia'kehronòn:ke|Soséhne|Okaristiiáhne|Ronwaia'tanentaktonhne|Entákta	Sun|Mon|Tue|Wed|Thu|Fri|Sat	AM	PM
+!7E	Genver|Cʼhwevrer|Meurzh|Ebrel|Mae|Mezheven|Gouere|Eost|Gwengolo|Here|Du|Kerzu	Gen.|Cʼhwe.|Meur.|Ebr.|Mae|Mezh.|Goue.|Eost|Gwen.|Here|Du|Kzu.	Sul|Lun|Meurzh|Merc'her|Yaou|Gwener|Sadorn	Sul|Lun|Meu.|Mer.|Yaou|Gwe.|Sad.	A.M.	G.M.
+!80	يانۋار|فېۋرال|مارت|ئاپرېل|ماي|ئىيۇن|ئىيۇل|ئاۋغۇست|سېنتەبىر|ئۆكتەبىر|نويابىر|دېكابىر	1-ئاي|2-ئاي|3-ئاي|4-ئاي|5-ئاي|6-ئاي|7-ئاي|8-ئاي|9-ئاي|10-ئاي|11-ئاي|12-ئاي	يەكشەنبە|دۈشەنبە|سەيشەنبە|چارشەنبە|پەيشەنبە|جۈمە|شەنبە	يە|دۈ|سە|چا|پە|جۈ|شە	چۈشتىن بۇرۇن	چۈشتىن كېيىن	يانۋار|فېۋرال|مارت|ئاپرېل|ماي|ئىيۇن|ئىيۇل|ئاۋغۇست|سىنتەبىر|ئۆكتەبىر|نويابىر|دېكابىر
+!81	Kohitātea|Huitanguru|Poutūterangi|Paengawhāwhā|Mei|Hune|Hūrae|Hereturikōkā|Hepetema|Whiringa ā-nuku|Whiringa ā-rangi|Tīhema	Hān|Pēp|Māe|Āpe|Mei|Hune|Hūr|Āku|Hep|Oke|Noem|Tīhe	Rātapu|Mane|Tūrei|Wenerei|Tāite|Paraire|Rāhoroi	Rāt|Mane|Tūr|Wene|Tāit|Par|Rāh	AM	PM
+!82	genièr|febrièr|març|abril|mai|junh|julhet|agost|setembre|octòbre|novembre|decembre	gen.|feb.|març|abr.|mai|junh|julh|ago.|set.|oct.|nov.|dec.	dimenge|diluns|dimarts|dimècres|dijòus|divendres|dissabte	dg.|dl.|dma.|dmc.|dj.|dv.|ds.	AM	PM
+!83	ghjennaghju|ferraghju|marzu|aprile|maghju|ghjunghju|lugliu|aostu|settembre|ottobre|nuvembre|dicembre	ghje|ferr|marz|apri|magh|ghju|lugl|aost|sett|otto|nuve|dice	dumenica|luni|marti|mercuri|ghjovi|venneri|sabbatu	dum.|lun.|mar.|mer.|ghj.|ven.|sab.	AM	PM
+!84	Januar|Februar|März|April|Mai|Juni|Juli|Auguscht|Septämber|Oktoober|Novämber|Dezämber	Jan|Feb|Mär|Apr|Mai|Jun|Jul|Aug|Sep|Okt|Nov|Dez	Sunntig|Määntig|Ziischtig|Mittwuch|Dunschtig|Friitig|Samschtig	Su.|Mä.|Zi.|Mi.|Du.|Fr.|Sa.	vorm.	nam.	Jänner|Feverje|März|Àpril|Mai|Jüni|Jüli|Augscht|September|Oktower|Nowember|Dezember
+!85	тохсунньу|олунньу|кулун тутар|муус устар|ыам ыйа|бэс ыйа|от ыйа|атырдьых ыйа|балаҕан ыйа|алтынньы|сэтинньи|ахсынньы	Тхс|Олн|Клн|Мсу|Ыам|Бэс|Оты|Атр|Блҕ|Алт|Сэт|Ахс	Өрөбүл|энидиэнньик|Оптуорунньук|Сэрэдээ|Чэппиэр|Бээтинсэ|Субуота	Өр|бн|оп|сэ|чп|бэ|сб	КИ	КК
+!86	nab'e ik'|ukab' ik'|urox ik'|ukaj ik'|uro ik'|uwaq ik'|uwuq ik'|uwajxaq ik'|ub'elej ik'|ulaj ik'|ujulaj ik'|ukab'laj ik'	nab'e|ukab'|urox|ukaj|uro|uwaq|uwuq|uwajxaq|ub'elej|ulaj|ujulaj|ukab'laj	juq'ij|kaq'ij|oxq'ij|kajq'ij|joq'ij|waqq'ij|wuqq'ij	juq'|kaq'|oxq'|kajq'|joq'|waqq'|wuqq'	a.m.	p.m.
+!87	Mutarama|Gashyantare|Werurwe|Mata|Gicurasi|Kamena|Nyakanga|Kanama|Nzeli|Ukwakira|Ugushyingo|Ukuboza	mut.|gas.|wer.|mat.|gic.|kam.|Nyak|kan.|nze.|Ukwak|Ugus|Ukub	Ku cyumweru|Ku wa mbere|Ku wa kabiri|Ku wa gatatu|Ku wa kane|Ku wa gatanu|Ku wa gatandatu	cyu.|mbe.|kab.|gat.|kan.|gnu.|gat.	AM	PM
+!88	Samwiye|Fewriye|Maars|Awril|Me|Suwe|Sullet|Ut|Septàmbar|Oktoobar|Noowàmbar|Desàmbar	Sam.|Few.|Maa|Awr.|Me|Suw|Sul.|Ut|Sept.|Okt.|Now.|Des.	Dibéer|Altine|Talaata|Àllarba|Alxames|Àjjuma|Gaawu	Dib.|Alt.|Tal.|Àll.|Alx.|Àjj.|Gaa.	Sub	Ngo
+!8C	ژانويه|فوريه|مارس|آوريل|مه|ژوئن|ژوئيه|اوت|سپتامبر|اُكتبر|نوامبر|دسامبر	جدی|دلو|حوت|حمل|ثور|جوزا|سرطان|اسد|سنبله|میزان|عقرب|قوس	یکشنبه|دوشنبه|سه‌ شنبه|چهار شنبه|پنجشنبه|جمعه|شنبه	یکشنبه|دوشنبه|سه‌ شنبه|چهار شنبه|پنجشنبه|جمعه|شنبه	ق.ظ	ب.ظ	جنوری|فبروری|مارچ|اپریل|می|جون|جولای|اگست|سپتمبر|اکتوبر|نومبر|دسمبر
+!91	Am Faoilleach|An Gearran|Am Màrt|An Giblean|An Cèitean|An t-Ògmhios|An t-Iuchar|An Lùnastal|An t-Sultain|An Dàmhair|An t-Samhain|An Dùbhlachd	Faoi|Gear|Màrt|Gibl|Cèit|Ògmh|Iuch|Lùna|Sult|Dàmh|Samh|Dùbh	DiDòmhnaich|DiLuain|DiMàirt|DiCiadain|DiarDaoin|DihAoine|DiSathairne	DiD|DiL|DiM|DiC|Dia|Dih|DiS	m	f
+!92	کانوونی دووەم|شوبات|ئازار|نیسان|ئایار|حوزەیران|تەمووز|ئاب|ئەیلوول|تشرینی یەکەم|تشرینی دووەم|کانونی یەکەم	کانوونی دووەم|شوبات|ئازار|نیسان|ئایار|حوزەیران|تەمووز|ئاب|ئەیلوول|تشرینی یەکەم|تشرینی دووەم|کانونی یەکەم	یەکشەممە|دووشەممە|سێشەممە|چوارشەممە|پێنجشەممە|ھەینی|شەممە	یەکشەممە|دووشەممە|سێشەممە|چوارشەممە|پێنجشەممە|ھەینی|شەممە	پ.ن	د.ن

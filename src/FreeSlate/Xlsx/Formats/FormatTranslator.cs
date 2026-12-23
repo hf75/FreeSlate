@@ -104,9 +104,10 @@ static class FormatTranslator
                         code.Append('g', token.Count);
                         break;
                     case TokenKind.AmPm:
-                        code.Append(token.Raw.Length == 5 ? "AM/PM" : token.Raw);
+                        code.Append(token.Raw.Length == 5 && char.IsAscii(token.Raw[0]) ? "AM/PM" : token.Raw);
                         break;
-                    case TokenKind.Day when token.Raw[0] is not ('a' or 'A'):
+                    // The letter of the days in East Asia (aaa, aaaa) is taken over where the notation has no other use for it.
+                    case TokenKind.Day when token.Raw[0] is not ('a' or 'A') || to.IsDateLetter('a'):
                         code.Append(Letter(to.Day, to), Math.Min(token.Count, 4));
                         break;
                     case TokenKind.Hour:

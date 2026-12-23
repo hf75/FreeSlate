@@ -41,6 +41,9 @@ sealed class Region
 
     public readonly DateNames Names;
 
+    /// <summary>The names Excel shows for the region's number in a format code ([$-405]mmm): Windows' own but where the table says otherwise (measured).</summary>
+    public readonly DateNames Tagged;
+
     Region(string line, Table table)
     {
         var parts = line.Split('\t');
@@ -58,6 +61,7 @@ sealed class Region
         DateSeparator = Between(ShortDate, "dMy") ?? "/";
         TimeSeparator = Between(LongTime, "Hhms") ?? ":";
         Names = table.Named(parts[11], parts[9], parts[10]);
+        Tagged = table.Tagged(Number, Names);
 
         static char Sign(char c) => c switch { '_' => '\u00A0', '~' => '\u202F', _ => c };
     }
@@ -180,6 +184,16 @@ sealed class Region
     public static Region? Of(int number) => table.Value.Of(number);
 
     /// <summary>
+    /// The names Excel shows for a language's number alone ([$-C]mmm), which are the low ten bits of its regions' numbers:
+    /// those of its main region, or its own where the table has them; null for a number without names. The months beside a
+    /// day are those of the flag that asks for them ([$-FC19]d mmmm), none where Excel shows the user's then.
+    /// </summary>
+    public static DateNames? OfLanguage(int language) => table.Value.OfLanguage(language);
+
+    /// <summary>The main region of a language by its name alone ("fr"); null for a language without data.</summary>
+    public static Region? Main(string language) => table.Value.Main(language);
+
+    /// <summary>
     /// The region meant by a name the table may not have: the region itself, the language's in the country the name
     /// ends with ("zh-Hans-CN" is "zh-CN"), or the language's main one ("fr", "fr-XX"); null for a language without data.
     /// </summary>
@@ -206,7 +220,7 @@ sealed class Region
     {
         readonly List<string> all = [];
         readonly Dictionary<string, string> lines = new(StringComparer.OrdinalIgnoreCase), names = new(StringComparer.Ordinal), main = new(StringComparer.OrdinalIgnoreCase);
-        readonly Dictionary<int, string> numbers = [];
+        readonly Dictionary<int, string> numbers = [], tagged = [];
         readonly Dictionary<string, Region> read = new(StringComparer.OrdinalIgnoreCase);
 
         public Table()
@@ -221,6 +235,11 @@ sealed class Region
                 if (line[0] == '=')
                 {
                     names[line[1..tab]] = line[(tab + 1)..];
+                    continue;
+                }
+                if (line[0] == '!')
+                {
+                    tagged[int.Parse(line.AsSpan(1, tab - 1), NumberStyles.HexNumber, CultureInfo.InvariantCulture)] = line[(tab + 1)..];
                     continue;
                 }
                 var name = line[..tab];
@@ -248,6 +267,48 @@ sealed class Region
         public Region? Of(int number) => numbers.TryGetValue(number, out var name) ? Of(name) : null;
 
         public Region? Main(string language) => main.TryGetValue(language, out var name) ? Of(name) : null;
+
+        public DateNames? OfLanguage(int language)
+        {
+            // Croatian, Bosnian and Serbian share a number, which is Croatia's (measured); of several regions else the
+            // table's first, which is the language's main one.
+            var region = Of(0x41A);
+            if (language != 0x1A)
+            {
+                region = null;
+                foreach (var name in all)
+                {
+                    var line = lines[name];
+                    var tab = line.IndexOf('\t');
+                    var number = int.Parse(line.AsSpan(tab + 1, line.IndexOf('\t', tab + 1) - tab - 1), NumberStyles.HexNumber, CultureInfo.InvariantCulture);
+                    if (number != NoNumber && (number & 0x3FF) == language)
+                    {
+                        region = Of(name);
+                        break;
+                    }
+                }
+            }
+            if (region == null && !tagged.ContainsKey(language))
+                return null;
+            // Excel has another form of the months beside a day for these languages (measured for all): Russian,
+            // Ukrainian, Belarusian, Lithuanian and Kannada, and for those the table tells.
+            var names = Tagged(language, region?.Tagged ?? DateNames.English);
+            return region != null && language is 0x19 or 0x22 or 0x23 or 0x27
+                ? new DateNames(names.Months, names.ShortMonths, names.Days, names.ShortDays, names.Am, names.Pm, region!.Names.MonthsOfDay) : names;
+        }
+
+        /// <summary>A region's names with what Excel shows otherwise for a number.</summary>
+        public DateNames Tagged(int number, DateNames own)
+        {
+            if (!tagged.TryGetValue(number, out var line))
+                return own.MonthsOfDay == own.Months ? own : new DateNames(own.Months, own.ShortMonths, own.Days, own.ShortDays, own.Am, own.Pm);
+            var parts = line.Split('\t');
+            return new DateNames(Part(0, own.Months), Part(1, own.ShortMonths), Part(2, own.Days), Part(3, own.ShortDays),
+                parts[4].Length > 0 ? parts[4] : own.Am, parts[5].Length > 0 ? parts[5] : own.Pm,
+                parts.Length < 7 ? null : parts[6] == "user" ? [] : parts[6].Split('|'));
+
+            string[] Part(int at, string[] otherwise) => parts[at].Length > 0 ? parts[at].Split('|') : otherwise;
+        }
 
         /// <summary>The names of a set, with the words for the halves of a day; AM and PM where the region has none.</summary>
         public DateNames Named(string set, string am, string pm)

@@ -38,11 +38,11 @@ enum TokenKind : byte
     ElapsedHours,
     ElapsedMinutes,
     ElapsedSeconds,
-    /// <summary>AM/PM or A/P, in the letters the code wrote it with.</summary>
+    /// <summary>AM/PM, A/P or 上午/下午, in the letters the code wrote it with.</summary>
     AmPm,
-    /// <summary>g: the era's name, empty for the calendar in use.</summary>
+    /// <summary>g: the era's letter, sign or name in Japan's calendar, empty in all others.</summary>
     Era,
-    /// <summary>e: the year in four digits.</summary>
+    /// <summary>e: the year of the era in Japan, elsewhere the year in four digits.</summary>
     EraYear,
     /// <summary>b: the year of the Buddhist era.</summary>
     Buddhist,
@@ -50,6 +50,8 @@ enum TokenKind : byte
     DateSeparator,
     /// <summary>What a date code's colon shows: the time separator of the user's country.</summary>
     TimeSeparator,
+    /// <summary>B1 and B2 at a code's beginning: B2 counts days in the calendar of the Hijra where no tag stands before it.</summary>
+    CalendarSwitch,
     /// <summary>m before the rule has said whether it is a month or minutes.</summary>
     MonthOrMinute,
 }
@@ -143,6 +145,27 @@ sealed class FormatSection
 
     /// <summary>The language of [$-409], its low sixteen bits; 0 for none.</summary>
     public int Language;
+
+    /// <summary>
+    /// The calendar and the digits the tag names besides ([$-107041E]: 7 counts the years of Buddha; [$-D000000]: D writes
+    /// Thai digits); 0 for none. The highest bit of the calendar's byte does nothing (measured).
+    /// </summary>
+    public int Calendar, Digits;
+
+    /// <summary>
+    /// B2 at the code's beginning: days are counted in the calendar of the Hijra, unless a tag names another or stands
+    /// before it (measured: "B2[$-409]d/m/yyyy" does, "[$-409]B2d/m/yyyy" does not).
+    /// </summary>
+    public bool Hijri;
+
+    /// <summary>The calendar the section shows dates in; 0 and 1 are the common one.</summary>
+    public int CalendarInUse => Calendar != 0 || !Hijri ? Calendar : Calendars.Hijri;
+
+    /// <summary>The digit of [DBNum1] to [DBNum4], which writes numbers in the East Asian ways; 0 without one.</summary>
+    public int Spelling;
+
+    /// <summary>[$-ja-JP-x-gannen]: the first year of a Japanese era is written 元, not 1.</summary>
+    public bool FirstYearNamed;
 
     /// <summary>[$-F800] and [$-F400]: the section shows the system's long date or its time, whatever else it says.</summary>
     public bool SystemDate, SystemTime;
