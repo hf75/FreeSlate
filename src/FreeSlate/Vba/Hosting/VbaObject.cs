@@ -90,6 +90,9 @@ public abstract class VbaObject
     /// <summary>Whether it has a default member.</summary>
     internal virtual bool HasDefault => Type.Default != null;
 
+    /// <summary>What an object holds under a name of its own, which its type does not know: a page of a multipage, a control a program added to a dialog.</summary>
+    internal virtual VbaObject? Inside(string name) => null;
+
     /// <summary>What the object is worth where a value is needed: what its default member gives.</summary>
     /// <exception cref="VbaException">Error 438: it has no default member.</exception>
     internal virtual VbaValue GetDefault() => (Type.Default ?? throw VbaErrors.Raise(VbaErrors.NoSuchMember)).Call(this, null, VbaMemberKinds.Method | VbaMemberKinds.Get, []);

@@ -97,7 +97,7 @@ public sealed class VbaType : IObjectType
         if (ReferenceEquals(this, other))
             return true;
         Describe();
-        return inherited.Exists(t => t.Is(other));
+        return inherited.Exists(t => t.Is(other)) || standsFor?.Contains(other) == true;
     }
 
     /// <summary>What the procedures of a document's module that handle its events are called before the underscore: "Worksheet" in Worksheet_Change.</summary>
@@ -137,6 +137,9 @@ public sealed class VbaType : IObjectType
     internal Func<object, IEnumerable<VbaValue>>? enumerate;
     internal Func<object, string, VbaMachine?, VbaValue>? evaluate;
     internal readonly List<VbaType> inherited = [];
+
+    /// <summary>Other types a program takes its objects for (TypeOf, Set), though they have none of their members from there.</summary>
+    internal List<VbaType>? standsFor;
 
     DataType? IObjectType.DataType { get; set; }
 
@@ -466,6 +469,11 @@ public sealed class VbaTypeBuilder<T> where T : class
     /// described here goes before; so call this last.
     /// </summary>
     public void Inherits(VbaType other) => type.Inherit(other);
+
+    /// <summary>
+    /// A program that asks takes its objects for objects of another type too, whose members it does not get from there: "TypeOf OptionButton1 Is MSForms.CheckBox" is true.
+    /// </summary>
+    public void StandsFor(VbaType other) => (type.standsFor ??= []).Add(other);
 
     /// <summary>
     /// Members Office has and the host does not do: signatures, one in a line, properties and methods alike. Programs that name them

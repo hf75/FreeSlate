@@ -1,4 +1,5 @@
 using FreeSlate.Vba;
+using FreeSlate.Vba.Dialogs;
 using FreeSlate.Xlsx.Vba;
 
 namespace XlsxCheck.Vba;
@@ -17,7 +18,7 @@ public sealed class VbaMembersCommand : ICheckCommand
     {
         // The events of an object count for themselves: they are raised by the engine or never.
         var all = (Types: 0, Members: 0, Works: 0, Harmless: 0, Refused: 0, Missing: 0, Events: 0);
-        foreach (var library in new[] { ExcelLibrary.Library, OfficeLibrary.Library, ProjectLibrary.Library })
+        foreach (var library in new[] { ExcelLibrary.Library, OfficeLibrary.Library, ProjectLibrary.Library, FormsLibrary.Library })
         {
             var said = library.Check();
             foreach (var line in said)

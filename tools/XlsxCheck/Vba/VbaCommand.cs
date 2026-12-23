@@ -41,7 +41,7 @@ public sealed partial class VbaCommand : ICheckCommand
                 continue;
             }
             var clock = System.Diagnostics.Stopwatch.StartNew();
-            var (s, c, o) = Compare(file, answers, options.Contains("--all") ? int.MaxValue : words.Count > 0 ? 40 : 6);
+            var (s, c, o) = Compare(file, answers, options.Contains("--diff") ? -1 : options.Contains("--all") ? int.MaxValue : words.Count > 0 ? 40 : 6);
             (same, close, other) = (same + s, close + c, other + o);
             Console.WriteLine($"{file.Name}: {s} as Excel, {c} close, {o} otherwise, {clock.Elapsed.TotalSeconds:0.0} s");
         }
@@ -61,7 +61,7 @@ public sealed partial class VbaCommand : ICheckCommand
             try
             {
                 if (file.InWorkbook && (book == null || file.IsEachAlone))
-                    book = new MacroWorkbook(file.Modules, file.AskedOn);
+                    book = new MacroWorkbook(DialogHands.ForEngine(file.Modules), file.AskedOn);
                 machine?.StepLimit = 50_000_000;
                 got = VbaQuestions.Lines(file.AsksCompiler ? Compiled(file, module, function) : book != null ? book.Run(module + "." + function) : machine!.Run(module + "." + function).ToText());
             }
@@ -76,6 +76,8 @@ public sealed partial class VbaCommand : ICheckCommand
                 // As Excel's, the project stands as new after an error nobody caught.
                 machine?.Reset();
             }
+            if (shown < 0)
+                Differ(function, wanted, got);
             var asked = Asked(file, module, function);
             for (var i = 0; i < Math.Max(wanted.Length, got.Length); i++)
             {
@@ -96,6 +98,29 @@ public sealed partial class VbaCommand : ICheckCommand
             }
         }
         return (same, close, other);
+    }
+
+    /// <summary>
+    /// The lines that differ, side by side as they follow each other: what Excel alone has with "-", what we alone have with "+" (with --diff, for the order of events).
+    /// </summary>
+    static void Differ(string function, string[] excel, string[] ours)
+    {
+        // The longest common row of lines, from behind.
+        var common = new int[excel.Length + 1, ours.Length + 1];
+        for (var i = excel.Length - 1; i >= 0; i--)
+        {
+            for (var j = ours.Length - 1; j >= 0; j--)
+                common[i, j] = excel[i] == ours[j] || IsClose(excel[i], ours[j]) ? common[i + 1, j + 1] + 1 : Math.Max(common[i + 1, j], common[i, j + 1]);
+        }
+        for (var (i, j) = (0, 0); i < excel.Length || j < ours.Length;)
+        {
+            if (i < excel.Length && j < ours.Length && (excel[i] == ours[j] || IsClose(excel[i], ours[j])))
+                (i, j) = (i + 1, j + 1);
+            else if (j == ours.Length || i < excel.Length && common[i + 1, j] >= common[i, j + 1])
+                Console.WriteLine($"  {function} {i + 1} - {excel[i++]}");
+            else
+                Console.WriteLine($"  {function} {i + 1} + {ours[j++]}");
+        }
     }
 
     internal static VbaMachine Machine(IEnumerable<(string Name, string Source)> modules, DateTime now)

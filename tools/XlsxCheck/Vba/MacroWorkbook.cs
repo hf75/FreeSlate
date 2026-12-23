@@ -29,6 +29,23 @@ sealed class MacroWorkbook
         public bool AllowsMacros(Workbook book, string path) => true;
 
         public string? GetEnvironment(string name) => name.ToUpperInvariant() is "TEMP" or "TMP" ? Folder : null;
+
+        /// <summary>The dialogs programs show, and what presses keys and the mouse on them.</summary>
+        public DialogHands Hands { get; } = new();
+
+        public void ShowForm(FormWindow window) => Hands.Show(window);
+
+        public ValueTask<VbaValue> CallDeclared(VbaDeclaration declaration, VbaArguments arguments) => new(Hands.Call(declaration.Name, arguments));
+
+        string clipboard = "";
+
+        public ValueTask<string?> ReadClipboard() => new(clipboard);
+
+        public ValueTask WriteClipboard(string text)
+        {
+            clipboard = text;
+            return default;
+        }
     }
 
     public MacroWorkbook(IEnumerable<(string Name, string Source)> modules, DateTime now)
@@ -65,7 +82,19 @@ sealed class MacroWorkbook
         AsUsed();
         // A run that takes longer gives others their turn between its slices; one that does not end is stopped.
         using var limit = new CancellationTokenSource(TimeSpan.FromSeconds(60));
-        return Application.RunAsync(function, [], limit.Token).AsTask().GetAwaiter().GetResult().ToText();
+        var task = Application.RunAsync(function, [], limit.Token).AsTask();
+        // One that waits for the user never ends.
+        if (!task.IsCompleted && !Task.WhenAny(task, Task.Delay(TimeSpan.FromSeconds(70))).ContinueWith(_ => task.IsCompleted, TaskScheduler.Default).GetAwaiter().GetResult())
+            throw new InvalidOperationException("The host answers at once.");
+        var answer = task.GetAwaiter().GetResult();
+        // What a procedure raised that a key or a click had called.
+        if (Surroundings.Hands.Failures is { Count: > 0 } failures)
+        {
+            var first = failures[0];
+            failures.Clear();
+            throw new InvalidOperationException("A dialog: " + first.Message, first);
+        }
+        return answer.ToText();
     }
 
     /// <summary>The settings that are made before each question (MacroSession): what the function before it left behind does not count.</summary>

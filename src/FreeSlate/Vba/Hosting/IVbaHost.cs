@@ -57,6 +57,21 @@ public interface IVbaHost
     {
     }
 
+    /// <summary>
+    /// UserForm.Show: a dialog of the macro's workbook appears. The host opens a window for it, draws what <see cref="FormWindow.Render"/> gives and passes it the mouse
+    /// and the keys; where the dialog is modal the macro waits by itself until the user is done with it.
+    /// </summary>
+    void ShowForm(FormWindow window) => throw Refuse("show dialogs");
+
+    /// <summary>UserForm.PrintForm: prints a dialog as it looks.</summary>
+    void PrintForm(FormWindow window) => throw Refuse("print dialogs");
+
+    /// <summary>The text on the clipboard, for text boxes and a DataObject; null where there is none.</summary>
+    ValueTask<string?> ReadClipboard() => throw Refuse("read the clipboard");
+
+    /// <summary>Puts a text on the clipboard.</summary>
+    ValueTask WriteClipboard(string text) => throw Refuse("use the clipboard");
+
     /// <summary>DoEvents: lets the program around the macro work; the macro goes on when the task ends.</summary>
     ValueTask DoEvents() => default;
 
