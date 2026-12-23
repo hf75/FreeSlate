@@ -236,7 +236,7 @@ sealed partial class Fitting
         if (text.Length == 0)
             return null;
         var font = look.Format.Font;
-        if (value.Kind == ValueKind.Text && sheet.RichText(row, column) is { } rich && rich.Text == text && rich.Runs(font) is { Count: > 0 } runs)
+        if (value.Kind == ValueKind.Text && sheet.RichText(row, column) is { } rich && rich.Text == text && rich.Runs(font, sheet.Workbook.Styles.DefaultFont) is { Count: > 0 } runs)
         {
             var (spans, reach) = (new List<TextSpan>(), new List<(int Above, int Below)>());
             foreach (var run in runs)
@@ -535,7 +535,7 @@ sealed partial class Fitting
 
             if (cell.Kind == ValueKind.Text && cell.TextItem is Strings.RichText rich && ContentOf(row, cell.Column, cell, look) is { } content)
             {
-                lowered?.AddRange(rich.Runs(look.Format.Font).Select(r => r.Font).Where(f => f.VerticalAlign == FontVerticalAlign.Subscript));
+                lowered?.AddRange(rich.Runs(look.Format.Font, sheet.Workbook.Styles.DefaultFont).Select(r => r.Font).Where(f => f.VerticalAlign == FontVerticalAlign.Subscript));
                 reach = look.Wraps && content.Wraps && range == null
                     ? content.Stacked(Lines(content, RoomOf(cell.Column, look.Format.Alignment, Widths(look.Format.Font).DigitWidth))).Below
                     : content.Line.Below;
