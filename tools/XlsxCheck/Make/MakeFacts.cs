@@ -140,7 +140,8 @@ public static class MakeFacts
         {
             switch (element.Name.LocalName)
             {
-                case "dimension":
+                // What the scripts of ToolWords are about is told there.
+                case "dimension" or "scenarios" or "customSheetViews":
                     break;
                 case "sheetProtection":
                     facts.Add(Canonical(element));

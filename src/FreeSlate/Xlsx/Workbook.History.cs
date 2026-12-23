@@ -176,6 +176,32 @@ public sealed partial class Workbook
     }
 
     /// <summary>
+    /// Does something that changes the workbook only to see what comes of it, and puts back what the workbook held
+    /// before: nothing of it is left to be undone, and the step under way goes on.
+    /// </summary>
+    internal void Attempt(Action change)
+    {
+        var journal = Keep();
+        var (step, edited) = (journal.Step, journal.Edited);
+        var before = Take(null);
+        var changes = new List<Change>();
+        journal.Step = changes;
+        journal.Next();
+        try
+        {
+            change();
+        }
+        finally
+        {
+            journal.Step = null;
+            journal.Revert(changes);
+            Restore(before);
+            (journal.Step, journal.Edited) = (step, edited);
+            journal.Next();
+        }
+    }
+
+    /// <summary>
     /// Gives the workbook what it held at a moment, beside the rows of its sheets, which their journal brings back.
     /// Where a state is given for it, the window shows what it showed then.
     /// </summary>
