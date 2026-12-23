@@ -181,6 +181,9 @@ sealed partial class Evaluator
     /// <summary>The cells the formula run last named as its result, where it named cells.</summary>
     public Reference? ResultCells;
 
+    /// <summary>Whether the cells a formula gives are wanted as such, not their values.</summary>
+    public bool WantsCells;
+
     /// <summary>
     /// The formula's result: one value for a plain formula; for an array formula and a dynamic one a value or an
     /// array of values (references among them already read).
@@ -215,6 +218,8 @@ sealed partial class Evaluator
                     if (value.IsReference)
                     {
                         var reference = ResultCells = value.Reference;
+                        if (WantsCells)
+                            return value;
                         value = reference.IsSingleCell ? Calc.Read(reference.Sheet, reference.Range.Row, reference.Range.Column) : ToArray(reference);
                         if (Trace != null)
                             Note(top, value, reference);

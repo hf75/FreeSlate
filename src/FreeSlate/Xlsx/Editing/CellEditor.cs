@@ -45,6 +45,7 @@ static class CellEditor
         PivotEdits.Rewrite(edit);
         sheet.MarkupChanged();
         sheet.Touch();
+        book.Moved(edit);
         book.FormulasChanged = true;
         book.Touched();
     }

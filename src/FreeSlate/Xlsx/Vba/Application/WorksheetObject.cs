@@ -28,6 +28,8 @@ sealed class WorksheetObject(Worksheet sheet) : SheetPart(sheet)
         t.Event("Activate");
         t.Event("Deactivate");
         t.Event("Calculate");
+        SheetCells.Describe(t);
+        Meanwhile.Describe(t);
         t.Inherits(Shared);
     });
 
@@ -44,16 +46,5 @@ sealed class WorksheetObject(Worksheet sheet) : SheetPart(sheet)
     /// The cells Range(Cell1, Cell2) means on a sheet: a text that names cells ("A1:B3", "A1,C3", "Total", "Sales[Amount]"), or the rectangle between two
     /// corners, which are texts or ranges.
     /// </summary>
-    public static RangeObject Range(Worksheet sheet, VbaArguments a, string type)
-    {
-        var first = Corner(a[0]);
-        if (!a.Has(1))
-            return first;
-        var last = Corner(a[1]);
-        if (first.Sheet != last.Sheet)
-            throw ExcelErrors.ObjectFailed("Range", type);
-        return new RangeObject(first.Sheet, first.Areas.Concat(last.Areas).Aggregate((x, y) => x.Union(y)));
-
-        RangeObject Corner(VbaValue value) => value.AsObject is RangeObject cells ? cells : ExcelApplication.Of(sheet.Workbook).CellsOf(sheet, value.ToText()) ?? throw ExcelErrors.ObjectFailed("Range", type);
-    }
+    public static RangeObject Range(Worksheet sheet, VbaArguments a, string type) => RangeTexts.Read(sheet, a, type, type != "Worksheet");
 }

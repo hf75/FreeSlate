@@ -155,7 +155,7 @@ static class Descriptions
     /// <param name="item">The type of what is in it.</param>
     /// <param name="count">How many there are.</param>
     /// <param name="find">What an index means, with the error where there is nothing.</param>
-    /// <param name="each">What For Each goes over; all from 1 to Count where it is left out.</param>
+    /// <param name="each">What For Each goes over; all there are at its beginning where it is left out, so that the loop may delete them.</param>
     /// <param name="index">The name of the parameter.</param>
     public static void Collection<T>(this VbaTypeBuilder<T> t, string item, Func<T, int> count, Func<T, VbaValue, VbaValue> find, Func<T, IEnumerable<VbaValue>>? each = null, string index = "Index") where T : class
     {
@@ -164,7 +164,7 @@ static class Descriptions
         t.Get($"_Default({index}) As {item}", (o, a) => find(o, a[0]));
         t.Hide("_Default");
         t.Default("_Default");
-        t.Each(each ?? (o => Enumerable.Range(1, count(o)).Select(i => find(o, i))));
+        t.Each(each ?? (o => Enumerable.Range(1, count(o)).Select(i => find(o, i)).ToArray()));
     }
 
     /// <summary>Optional parameters with a number, as members have them that take up to thirty arguments: "[Arg3], [Arg4], …".</summary>

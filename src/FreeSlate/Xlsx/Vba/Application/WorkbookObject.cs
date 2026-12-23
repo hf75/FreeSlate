@@ -18,6 +18,8 @@ sealed class WorkbookObject(Workbook book) : BookPart(book)
         t.Get("Excel4MacroSheets As Sheets", o => new SheetsObject(o.Book, SheetGroup.Macros));
         t.Get("Excel4IntlMacroSheets As Sheets", o => new SheetsObject(o.Book, SheetGroup.InternationalMacros));
         t.Get("DialogSheets As Sheets", o => new SheetsObject(o.Book, SheetGroup.Dialogs));
+        BookCells.Describe(t);
+        Meanwhile.Describe(t);
         t.Inherits(Shared);
     });
 

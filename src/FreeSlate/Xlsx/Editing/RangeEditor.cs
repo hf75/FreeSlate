@@ -278,6 +278,7 @@ static partial class RangeEditor
         RangeSparklines.Move(sheet, target, sparklines, edit.Down, edit.Right, rewriter);
         ChartEdits.Rewrite(book, rewriter);
         PivotEdits.Rewrite(edit);
+        book.Moved(edit);
         Done(book, edit.Sheets);
     }
 

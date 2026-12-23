@@ -17,6 +17,8 @@ sealed class ApplicationObject(ExcelApplication excel) : ExcelObject
         t.Property("Interactive As Boolean", o => o.Excel.Interactive, (o, value) => o.Excel.Interactive = value);
         t.Property("Cursor As XlMousePointer", o => o.Excel.Cursor, (o, value) => o.Excel.Cursor = value);
         t.Property("StatusBar", o => o.Excel.StatusBar is { } text ? text : (VbaValue)false, (o, value) => o.Excel.StatusBar = value.Kind == VbaKind.Boolean && !value.ToBoolean() ? null : value.ToText());
+        ApplicationCells.Describe(t);
+        Meanwhile.Describe(t);
         t.Inherits(Shared);
     });
 

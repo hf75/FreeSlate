@@ -14,6 +14,7 @@ sealed class SheetsObject(Workbook book, SheetGroup group, IReadOnlyList<Workshe
     public static readonly VbaType Described = VbaType.Of<SheetsObject>("Sheets", t =>
     {
         t.Collection("Object", o => o.Members.Count, (o, index) => o.Item(index));
+        Meanwhile.Describe(t);
         t.Inherits(Shared);
     });
 

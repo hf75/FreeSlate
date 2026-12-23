@@ -220,7 +220,8 @@ public sealed partial class Worksheet
     /// A cell's formula as a culture shows it; with braces, an array formula entered for a range stands between
     /// them in each of the range's cells ("{=A1:B2*2}"), as the formula bar and FORMULATEXT have it.
     /// </summary>
-    internal string? Shown(int row, int column, Culture culture, bool braces, ReferenceStyle style = ReferenceStyle.A1)
+    /// <param name="signs">Whether an at sign stands where a formula of the older kind takes one value of several: Excel's Formula leaves it out, Formula2 has it.</param>
+    internal string? Shown(int row, int column, Culture culture, bool braces, ReferenceStyle style = ReferenceStyle.A1, bool signs = true)
     {
         Load();
         string? text = null;
@@ -229,7 +230,7 @@ public sealed partial class Worksheet
         if (!Unsafe.IsNullRef(in cell) && cell.Formula is { } formula)
         {
             // A plain formula takes one value where there may be several, and Excel shows where: =@A1:A3.
-            text = Show(formula, row, column, plain: (cell.Flags & CellFlags.ArrayAnchor) == 0);
+            text = Show(formula, row, column, plain: signs && (cell.Flags & CellFlags.ArrayAnchor) == 0);
             entered = (cell.Flags & CellFlags.ArrayAnchor) != 0 && Arrays.TryGetValue(Grid.Key(row, column), out var own) && !own.Dynamic;
         }
         else if (Filling(row, column) is var (first, array, table))

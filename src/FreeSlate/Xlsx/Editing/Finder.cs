@@ -137,7 +137,9 @@ sealed class Finder
         return found;
     }
 
-    public int Replace(string replacement)
+    /// <param name="replacement">What comes in the place of the text.</param>
+    /// <param name="told">Is given the cells that changed, for whoever wants to know them.</param>
+    public int Replace(string replacement, List<CellRef>? told = null)
     {
         var changes = new List<(CellRef Cell, string Text)>();
         foreach (var cell in All())
@@ -167,6 +169,7 @@ sealed class Finder
                 else
                     sheet.Take(r, c, text);
                 done++;
+                told?.Add(cell);
             }
             catch (FormatException)
             {

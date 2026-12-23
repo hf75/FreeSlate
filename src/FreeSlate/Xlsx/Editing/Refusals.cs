@@ -92,7 +92,7 @@ static class Refusals
     internal static XElement? Protection(Worksheet sheet)
     {
         var section = sheet.Sections.Find(s => s.Name == "sheetProtection" && s.Markup != null);
-        if (section == null)
+        if (section == null || sheet.IsUnguarded)
             return null;
         try
         {

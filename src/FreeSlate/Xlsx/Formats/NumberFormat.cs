@@ -470,6 +470,13 @@ public sealed class NumberFormat
         return FormatLexer.Read(code, Notation.English) is { } sections ? FormatTranslator.Write(sections, Notation.English, culture.Words.Notation) : code;
     }
 
+    /// <summary>A code as an American Excel writes it in the notation of files, as the culture's Excel puts it there; null for a code Excel does not take.</summary>
+    internal static string? FiledAmerican(string code, Culture culture) => FromLocal(FromAmerican(code, culture), culture);
+
+    /// <summary>A code of the notation of files as an American Excel writes it, which is how macros see formats: the sign of the user's currency is a dollar sign.</summary>
+    internal static string AmericanOf(string code, Culture culture) =>
+        BuiltInId(code) is var id and >= 0 ? FormatWords.English.BuiltIn[id] : ToAmerican(ToLocal(code, culture), culture) ?? code;
+
     /// <summary>A code of a culture's notation as an American Excel writes it; null for a code the culture's Excel does not take.</summary>
     internal static string? ToAmerican(string localCode, Culture culture)
     {

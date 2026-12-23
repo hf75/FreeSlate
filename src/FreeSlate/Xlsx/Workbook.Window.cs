@@ -183,14 +183,18 @@ public sealed partial class Workbook
     }
 
     /// <summary>Changes a named style, or one of Excel's own the workbook gets now; the cells that have it follow in every part they were not given themselves.</summary>
-    public void ChangeNamedStyle(string name, FreeSlate.Xlsx.Styles.FormatChange change)
+    public void ChangeNamedStyle(string name, FreeSlate.Xlsx.Styles.FormatChange change) => ChangeNamedStyle(name, change, true);
+
+    /// <inheritdoc cref="ChangeNamedStyle(string, FreeSlate.Xlsx.Styles.FormatChange)"/>
+    /// <param name="including">Whether the style includes the parts changed from now on; else those it does not include change for itself alone.</param>
+    internal void ChangeNamedStyle(string name, FreeSlate.Xlsx.Styles.FormatChange change, bool including)
     {
         ArgumentNullException.ThrowIfNull(name);
         ArgumentNullException.ThrowIfNull(change);
         change.Check();
         var style = Styles.EnsureNamedStyle(name, Culture) ?? throw new ArgumentException($"The workbook has no style {name}.", nameof(name));
         var had = DefaultDigit;
-        Styles.ChangeNamedStyle(style, change);
+        Styles.ChangeNamedStyle(style, change, including);
         // The widths of columns count in digits of Normal's font, and every row is as high as a line of it at least.
         if (style.BuiltinId == 0 && (change.Parts & FreeSlate.Xlsx.Styles.FormatParts.Font) != 0)
             Refont(had);
