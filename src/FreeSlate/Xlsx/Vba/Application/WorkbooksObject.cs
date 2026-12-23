@@ -11,7 +11,7 @@ sealed class WorkbooksObject(ExcelApplication excel) : ExcelObject
 
     public static readonly VbaType Described = VbaType.Of<WorkbooksObject>("Workbooks", t =>
     {
-        t.Collection("Workbook", o => o.Excel.BookCount, (o, index) => o.Item(index));
+        t.Collection("Workbook", o => o.Excel.BooksShown.Count, (o, index) => o.Item(index));
         t.Method("Add([Template]) As Workbook", async (o, a) => (VbaValue)new WorkbookObject(await o.Excel.AddAsync(a)));
         t.Method("Open(" + Opening + ", [Local], [CorruptLoad]) As Workbook", async (o, a) => (VbaValue)new WorkbookObject(await o.Excel.OpenAsync(a)));
         t.Method("_Open(" + Opening + ") As Workbook", async (o, a) => (VbaValue)new WorkbookObject(await o.Excel.OpenAsync(a)));
@@ -33,7 +33,9 @@ sealed class WorkbooksObject(ExcelApplication excel) : ExcelObject
 
     WorkbookObject Item(VbaValue index)
     {
-        var place = ArgumentReading.Place(index, excel.BookCount, i => excel.NameOf(excel.BookAt(i)));
-        return new WorkbookObject(excel.BookAt(place >= 0 ? place : throw ExcelErrors.OutOfRange()));
+        // An add-in is no member that is counted, but is found by its name.
+        var books = index.IsText ? excel.Workbooks : excel.BooksShown;
+        var place = ArgumentReading.Place(index, books.Count, i => excel.NameOf(books[i]));
+        return new WorkbookObject(place >= 0 ? books[place] : throw ExcelErrors.OutOfRange());
     }
 }

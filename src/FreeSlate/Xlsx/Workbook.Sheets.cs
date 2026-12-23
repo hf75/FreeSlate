@@ -361,7 +361,9 @@ public sealed partial class Workbook
     }
 
     /// <summary>The name Excel gives a copy: the name without a number in brackets, then the smallest number from 2 free.</summary>
-    string CopyName(string name)
+    string CopyName(string name) => CopyName(name, n => Sheet(n) != null);
+
+    static string CopyName(string name, Func<string, bool> isTaken)
     {
         var stem = name;
         if (stem.EndsWith(')') && stem.LastIndexOf(" (", StringComparison.Ordinal) is > 0 and var open
@@ -371,7 +373,7 @@ public sealed partial class Workbook
         {
             var suffix = $" ({n.ToString(CultureInfo.InvariantCulture)})";
             var candidate = (stem.Length + suffix.Length > 31 ? stem[..(31 - suffix.Length)] : stem) + suffix;
-            if (Sheet(candidate) == null)
+            if (!isTaken(candidate))
                 return candidate;
         }
     }

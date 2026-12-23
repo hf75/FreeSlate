@@ -1,0 +1,50 @@
+# hash=487C013DAA31B82C excel=16.0.20625 asked=2026-12-23
+== ChangesItsOwnCell
+44 44 44
+== Stamped
+book change A1:A3
+book change D4
+7seen
+== EachCell
+A1=1
+B1=2
+A2=3
+B2=4
+book change A1:B2
+A1=
+C1=
+book change A1,C1
+== Counted
+4 1 A1 2x2
+book change A1:B2
+3 2 A1 1x2
+book change A1:B1,D4
+16384 1 A3 1x16384
+book change 3:3
+12 1 D7 2x6
+book change D7:I8
+1048576 1 C1 1048576x1
+book change C:C
+== ChangesAnotherSheet
+change A1
+book change A1
+after
+book change A1
+== LeavesAtOnce
+deactivate 2
+book activate
+-
+activate
+deactivate 2
+book activate
+left 2
+book activate
+2
+== FailsUnderRun
+failed: Laufzeitfehler '1000': stop
+== FailsUnderRunHandled
+failed: Laufzeitfehler '11': Division durch Null
+== CalledByName
+1000own|0|0,25|0|0,75|0|1,25|0|hidden
+== CalledInSheet
+0Empty|0activate

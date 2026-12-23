@@ -97,7 +97,7 @@ public sealed partial class ExcelApplication
         {
             return await machine.RunAsync(procedure, arguments, cancellation);
         }
-        catch (EventFailed failed) when (running == 1)
+        catch (RunFailed failed) when (running == 1)
         {
             ExceptionDispatchInfo.Throw(failed.InnerException!);
             throw;
@@ -116,7 +116,7 @@ public sealed partial class ExcelApplication
         {
             return machine.Run(procedure, arguments);
         }
-        catch (EventFailed failed) when (running == 1)
+        catch (RunFailed failed) when (running == 1)
         {
             ExceptionDispatchInfo.Throw(failed.InnerException!);
             throw;

@@ -8,7 +8,10 @@ enum ReferenceStyle { A1, R1C1 }
 static class NotationShim
 {
     public static string RefersTo(this DefinedName name, CellRef active, ReferenceStyle style) =>
-        style == ReferenceStyle.A1 ? "=" + (name.Parts is { } parts ? FormulaWriter.Write(parts, active.Row, active.Column) : name.Text) : throw new NotSupportedException("Formulas are not written by numbers yet.");
+        style == ReferenceStyle.A1 ? "=" + (name.Parts is { } parts ? FormulaWriter.Write(name.Book?.WithPaths(parts) ?? parts, active.Row, active.Column) : name.Text) : throw new NotSupportedException("Formulas are not written by numbers yet.");
+
+    public static string Named(this Worksheet sheet, string formula, int row, int column) =>
+        formula.Contains('[') && FormulaParser.TryParse(formula.TrimStart('='), row, column) is { } parts ? "=" + FormulaWriter.Write(sheet.Workbook.WithPaths(parts), row, column) : formula;
 
     public static string RefersToLocal(this DefinedName name, CellRef active, ReferenceStyle style) => name.RefersTo(active, style);
 

@@ -41,7 +41,7 @@ sealed class MacroWorkbook
         Book.Culture = Culture.DeDE;
         Book.Clock = () => now;
         Book.FileName = Folder + @"\Questions.xlsm";
-        Application.Open(Book);
+        Application.Open(Book, isReadOnly: true);
         Application.EnableMacros(Book);
     }
 

@@ -43,6 +43,9 @@ abstract class ExcelObject : VbaObject
     /// </summary>
     public virtual object KeptBy => Identity;
 
+    /// <summary>What a property that changes nothing else was set to; the value it has at first where nobody did.</summary>
+    internal VbaValue Kept(string name, VbaValue first) => Excel.KeptOf(KeptBy).TryGetValue(name, out var value) ? value : first;
+
     /// <summary>The object it is a part of; the application where a class says nothing else.</summary>
     public virtual VbaObject? Parent => Excel.Object;
 }

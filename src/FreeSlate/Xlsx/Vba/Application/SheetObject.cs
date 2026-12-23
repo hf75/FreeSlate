@@ -92,12 +92,8 @@ abstract class SheetObject(Worksheet sheet) : SheetPart(sheet)
         return place >= 0 && place < Book.Sheets.Count ? Excel.ObjectOf(Book.Sheets[place]) : VbaValue.Nothing;
     }
 
-    /// <summary>Brings the sheet to the front. A hidden one stays where it is without an error (measured).</summary>
-    async ValueTask ActivateAsync()
-    {
-        if (Sheet.Visibility == SheetVisibility.Visible)
-            await Excel.ActivateAsync(Sheet);
-    }
+    /// <summary>Brings the sheet to the front, a hidden one too.</summary>
+    ValueTask ActivateAsync() => Excel.ActivateAsync(Sheet, evenHidden: true);
 
     async ValueTask RenameAsync(VbaValue value)
     {

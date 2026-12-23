@@ -105,20 +105,31 @@ public sealed partial class ExcelApplication
         return new RangeObject(first.Sheet, areas);
     }
 
-    /// <summary>Application.Run: runs a macro by its name with arguments, and gives what it gives.</summary>
-    internal ValueTask<VbaValue> RunAsync(VbaArguments a)
+    /// <summary>
+    /// Application.Run: runs a macro by its name with arguments, and gives what it gives; nothing where it belongs to a sheet or the workbook (measured). An error in it ends all macros, whatever the
+    /// caller says On Error; that there is none, or that the arguments do not fit, is the caller's to handle (both measured).
+    /// </summary>
+    internal async ValueTask<VbaValue> RunAsync(VbaArguments a)
     {
         if (!a.Has(0))
             throw ExcelErrors.Failed();
         // A number is a registered function of a library, which there is none of here (measured: Error 2015).
         if (!a[0].IsText)
-            return new(VbaValue.Error(2015));
+            return VbaValue.Error(2015);
         var (book, procedure, own) = CallOf(a[0].ToText(), BookOf(a.Caller));
         // The arguments up to the last that was given.
         var given = a.From(1);
         var count = given.Length;
         while (count > 0 && given[count - 1].IsMissing)
             count--;
-        return RunAsync(book, procedure, count == 0 ? own : given[..count], default);
+        try
+        {
+            var result = await RunAsync(book, procedure, count == 0 ? own : given[..count], default);
+            return procedure.IndexOf('.') is > 0 and var dot && book.Macros?[procedure[..dot]] is { Kind: VbaModuleKind.Document } ? VbaValue.Empty : result;
+        }
+        catch (VbaException e) when (running > 0 && e.Places.Count > 0)
+        {
+            throw new RunFailed(e);
+        }
     }
 }

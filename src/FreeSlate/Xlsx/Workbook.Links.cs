@@ -550,7 +550,7 @@ namespace FreeSlate
 
         /// <summary>A formula with the numbers of other workbooks replaced by their paths, as Excel shows it.</summary>
         internal ParsedFormula WithPaths(ParsedFormula parts) =>
-            new LinkRewriter(prefix => Links.Book(prefix.Book!) is { Kind: LinkSourceKind.Workbook } link && PathOf(link) is { Length: > 0 } path ? LinkRewriter.Shown(path, prefix) : prefix).Name(parts) ?? parts;
+            new LinkRewriter(prefix => Links.Book(prefix.Book!) is { Kind: LinkSourceKind.Workbook } link && PathOf(link) is { Length: > 0 } path ? LinkRewriter.Shown(Application?.ShownAs(path, this) ?? path, prefix) : prefix).Name(parts) ?? parts;
 
         // ------------------------------------------------------------------------------------------------------
         // The links' parts

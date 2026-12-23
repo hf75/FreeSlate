@@ -4,12 +4,13 @@ using FreeSlate.Xlsx.Vba;
 namespace FreeSlate.Xlsx;
 
 // What follows a change: formulas are calculated, and procedures of events are called, in the order Excel does both (measured by procedures that wrote down
-// when they were called). Every member of an object that changes something calls one of three methods afterwards, once for the whole of what it did, and
+// when they were called). Every member of an object that changes something calls one of four methods afterwards, once for the whole of what it did, and
 // gives back what this gives, for procedures of events are waited for:
 //
 //   Changed   cells were given values or formulas (Range.Value, Formula): Calculate of each sheet that calculated something, AfterCalculate, then Change
-//   Altered   another command changed cells (clearing, inserting, filling, copying): Change first, the calculation and its events after it
-//   Affected  no cell was changed by it, but formulas may be worth something else (names, sheets, sorting, merging): the calculation and its events only
+//   Altered   cells were cleared, taken out or filled (Clear, ClearContents, ClearFormats, Delete, FillDown, AutoFill, FormulaArray): Calculate, Change, AfterCalculate
+//   Placed    cells came in or were replaced (Insert, Copy and Cut with a destination, Replace, RemoveDuplicates): Change, Calculate, AfterCalculate
+//   Affected  no cell was changed by it, but formulas may be worth something else (names, sheets, sorting, merging, hiding, filtering): the calculation and its events only
 public sealed partial class ExcelApplication
 {
     /// <summary>Cells of a sheet were given values or formulas.</summary>
@@ -18,16 +19,43 @@ public sealed partial class ExcelApplication
     internal ValueTask Changed(Worksheet sheet, params ReadOnlySpan<RangeRef> target)
     {
         Pend(sheet.Workbook);
-        return Watched() is (false, false) ? default : ChangedAsync(sheet, target.ToArray(), calculatesFirst: true);
+        return Watched() is (false, false) ? default : ChangedAsync(sheet, target.ToArray(), Order.CalculationFirst);
     }
 
-    /// <summary>Cells of a sheet were changed by a command: cleared, moved, filled, copied to.</summary>
+    /// <summary>Cells of a sheet were cleared, taken out or filled by a command.</summary>
     /// <param name="sheet">The sheet.</param>
     /// <param name="target">What Target is for the procedures.</param>
     internal ValueTask Altered(Worksheet sheet, params ReadOnlySpan<RangeRef> target)
     {
         Pend(sheet.Workbook);
-        return Watched() is (false, false) ? default : ChangedAsync(sheet, target.ToArray(), calculatesFirst: false);
+        return Watched() is (false, false) ? default : ChangedAsync(sheet, target.ToArray(), Order.ChangeWithin);
+    }
+
+    /// <summary>Cells of a sheet were inserted, copied to, moved or replaced by a command.</summary>
+    /// <param name="sheet">The sheet.</param>
+    /// <param name="target">What Target is for the procedures.</param>
+    internal ValueTask Placed(Worksheet sheet, params ReadOnlySpan<RangeRef> target)
+    {
+        Pend(sheet.Workbook);
+        return Watched() is (false, false) ? default : ChangedAsync(sheet, target.ToArray(), Order.ChangeFirst);
+    }
+
+    /// <summary>The same for a command that did so in several places, or selects cells after it.</summary>
+    /// <param name="book">The workbook.</param>
+    /// <param name="tells">Raises what comes before the calculation: Change for each place (<see cref="ChangeAsync"/>), then SelectionChange.</param>
+    internal async ValueTask PlacedAsync(Workbook book, Func<ValueTask> tells)
+    {
+        Pend(book);
+        await tells();
+        await CalculatedAsync(book);
+    }
+
+    /// <summary>When Change is raised: after the calculation, between its events for the sheets and AfterCalculate, or before it.</summary>
+    enum Order
+    {
+        CalculationFirst,
+        ChangeWithin,
+        ChangeFirst,
     }
 
     /// <summary>Something formulas read was changed that is no cell's content: a name, a sheet, the order of rows.</summary>
@@ -37,14 +65,22 @@ public sealed partial class ExcelApplication
         return Watched().Calculations ? CalculatedAsync(book) : default;
     }
 
-    async ValueTask ChangedAsync(Worksheet sheet, RangeRef[] target, bool calculatesFirst)
+    async ValueTask ChangedAsync(Worksheet sheet, RangeRef[] target, Order order)
     {
-        if (calculatesFirst)
+        if (order == Order.CalculationFirst)
             await CalculatedAsync(sheet.Workbook);
-        await RaiseAsync(sheet, "Change", "SheetChange", new RangeObject(sheet, target));
-        if (!calculatesFirst)
+        else if (order == Order.ChangeWithin && CalculatesItself)
+        {
+            await CalculateAsync(ReadBy(sheet.Workbook), false, () => ChangeAsync(sheet, target));
+            return;
+        }
+        await ChangeAsync(sheet, target);
+        if (order == Order.ChangeFirst)
             await CalculatedAsync(sheet.Workbook);
     }
+
+    /// <summary>Raises Change alone.</summary>
+    internal ValueTask ChangeAsync(Worksheet sheet, params RangeRef[] target) => RaiseAsync(sheet, "Change", "SheetChange", new RangeObject(sheet, target));
 
     // ---- Calculation
     //
@@ -54,8 +90,12 @@ public sealed partial class ExcelApplication
     /// <summary>The formulas of a workbook are to be calculated before the next value is read.</summary>
     internal void Pend(Workbook book)
     {
-        if (opened.Find(o => o.Book == book) is { } known)
-            known.IsPending = true;
+        foreach (var known in opened)
+        {
+            // Those that read of others may read of this one.
+            if (known.Book == book || known.Book.Links.Books.Count > 0)
+                known.IsPending = true;
+        }
     }
 
     /// <summary>Calculates what was put off: whoever reads values of a workbook, or what cells show, calls it first.</summary>
@@ -64,7 +104,22 @@ public sealed partial class ExcelApplication
         if (opened.Find(o => o.Book == book) is not { IsPending: true } known || !CalculatesItself)
             return;
         known.IsPending = false;
+        Follow(known);
         book.Recalculate();
+        if (EnableEvents)
+            Told([known]);
+    }
+
+    /// <summary>
+    /// The sheets of workbooks that calculated something since they were asked for the last time, by the alphabet of their names: Calculate is raised for them in that order (measured). While events are
+    /// switched off nobody asks: with the first calculation afterwards it is raised for those that calculated meanwhile, too (measured).
+    /// </summary>
+    static Worksheet[] Told(IEnumerable<Opened> books)
+    {
+        var sheets = books.SelectMany(b => b.Book.Sheets.Where(s => s.WasCalculated).OrderBy(s => s.Name, StringComparer.OrdinalIgnoreCase)).ToArray();
+        foreach (var sheet in sheets)
+            sheet.WasCalculated = false;
+        return sheets;
     }
 
     /// <summary>The same for reading some cells: values nobody calculates need no calculation.</summary>
@@ -83,35 +138,45 @@ public sealed partial class ExcelApplication
             Settle(known.Book);
     }
 
-    /// <summary>The calculation that follows a change, and its events; nothing where the user calculates (Calculation is xlCalculationManual).</summary>
-    ValueTask CalculatedAsync(Workbook book) => CalculatesItself ? CalculateAsync(book, false) : default;
+    /// <summary>The calculation that follows a change, of the workbook and of those that read of it, and its events; nothing where the user calculates (Calculation is xlCalculationManual).</summary>
+    ValueTask CalculatedAsync(Workbook book) => CalculatesItself ? CalculateAsync(ReadBy(book), false) : default;
 
-    /// <summary>
-    /// Calculates a workbook and raises Calculate for each sheet that had something to calculate, in the order of the tabs, then AfterCalculate, which comes also where there was nothing.
-    /// </summary>
-    async ValueTask CalculateAsync(Workbook book, bool all)
-    {
-        if (opened.Find(o => o.Book == book) is { } known)
-            known.IsPending = false;
-        foreach (var sheet in book.Sheets)
-            sheet.WasCalculated = false;
-        if (all)
-            book.Calculate();
-        else
-            book.Recalculate();
-        if (!Watched().Calculations)
-            return;
-        foreach (var sheet in book.Sheets.Where(s => s.WasCalculated).ToArray())
-            await RaiseAsync(sheet, "Calculate", "SheetCalculate");
-        await RaiseAsync(Object, "AfterCalculate");
-    }
+    /// <summary>A workbook and those that may read of it.</summary>
+    Opened[] ReadBy(Workbook book) => [.. opened.Where(o => o.Book == book || o.Book.Links.Books.Count > 0)];
 
     /// <summary>Application.Calculate and CalculateFull: all workbooks that are open.</summary>
     /// <param name="all">Whether every formula is calculated, not only what changed.</param>
-    internal async ValueTask CalculateAsync(bool all = false)
+    internal ValueTask CalculateAsync(bool all = false) => CalculateAsync([.. opened], all);
+
+    /// <summary>
+    /// Calculates workbooks and raises Calculate for each sheet that had something to calculate, then AfterCalculate, once, which comes also where there was nothing.
+    /// </summary>
+    /// <param name="books">The workbooks.</param>
+    /// <param name="all">Whether every formula is calculated, not only what waits.</param>
+    /// <param name="within">What is to be told between the two.</param>
+    async ValueTask CalculateAsync(Opened[] books, bool all, Func<ValueTask>? within = null)
     {
-        foreach (var known in opened.ToArray())
-            await CalculateAsync(known.Book, all);
+        foreach (var known in books)
+        {
+            known.IsPending = false;
+            Follow(known);
+            if (all)
+                known.Book.Calculate();
+            else
+                known.Book.Recalculate();
+        }
+        if (EnableEvents)
+        {
+            foreach (var sheet in Told(books))
+            {
+                if (sheet.Workbook.Application == this)
+                    await RaiseAsync(sheet, "Calculate", "SheetCalculate");
+            }
+        }
+        if (within != null)
+            await within();
+        if (Watched().Calculations)
+            await RaiseAsync(Object, "AfterCalculate");
     }
 
     // ---- Events
@@ -205,32 +270,43 @@ public sealed partial class ExcelApplication
         return more[^1].ToBoolean();
     }
 
+    /// <summary>
+    /// How deep events stand in each other at most: a procedure of Change that changes its own cell is called by that again, and Excel ends the row there without a word (measured: 44 calls).
+    /// </summary>
+    const int MostNested = 44;
+
+    int nested;
+
     /// <summary>Raises an event of an object in the macros of all workbooks that may run them.</summary>
     internal async ValueTask RaiseAsync(VbaObject source, string name, params VbaValue[] arguments)
     {
+        if (nested >= MostNested)
+            return;
         foreach (var known in opened.ToArray())
         {
             if (!EnableEvents || known is not { AllowsMacros: true, Machine: { } machine } || !machine.Handles(name) || !machine.Handles(source, name))
                 continue;
             running++;
+            nested++;
             try
             {
                 await machine.RaiseAsync(source, name, arguments);
             }
             catch (VbaException e) when (running > 1)
             {
-                throw new EventFailed(e);
+                throw new RunFailed(e);
             }
             finally
             {
+                nested--;
                 Ended();
             }
         }
     }
 
     /// <summary>
-    /// An error of a procedure of an event that nobody handled there. Excel shows it and ends all macros; the one whose statement led to the event cannot catch it by On Error
-    /// (measured), which knows only a <see cref="VbaException"/>. The first run gives it back as that.
+    /// An error of a procedure of an event, or of a macro called by Application.Run, that nobody handled there. Excel shows it and ends all macros; the one whose statement led to it cannot catch it by
+    /// On Error (both measured), which knows only a <see cref="VbaException"/>. The first run gives it back as that.
     /// </summary>
-    sealed class EventFailed(VbaException error) : Exception(error.Message, error);
+    sealed class RunFailed(VbaException error) : Exception(error.Message, error);
 }

@@ -75,8 +75,7 @@ sealed partial class RangeObject
         {
             var place = a.Range(0);
             o.Sheet.MoveCells(o.Area, place.Sheet, place.Area.First);
-            await o.Excel.Altered(o.Sheet, o.Area);
-            await o.Arrive(place);
+            await o.Arrive(place, o);
         });
         t.Method("Calculate", async (o, _) => await o.Excel.Affected(o.Book));
         t.Property("ColumnWidth", o => o.Sheet.ColumnWidth(o.Area.Column), (o, value) => o.Sheet.SetColumnWidth(o.Area.Column, o.Area.LastColumn, value.ToDouble()));
@@ -99,12 +98,17 @@ sealed partial class RangeObject
     }
 
     /// <summary>Cells came to a place: Change, and they are selected.</summary>
-    async ValueTask Arrive(RangeObject place)
+    async ValueTask Arrive(RangeObject place, RangeObject? left = null)
     {
         var there = new RangeRef(place.Area.Row, place.Area.Column, place.Area.Row + Area.Rows - 1, place.Area.Column + Area.Columns - 1);
-        await Excel.Altered(place.Sheet, there);
-        if (place.Sheet == Excel.ActiveSheet)
-            await Excel.SelectAsync(place.Sheet, there);
+        await Excel.PlacedAsync(place.Book, async () =>
+        {
+            if (left != null)
+                await Excel.ChangeAsync(left.Sheet, left.Area);
+            await Excel.ChangeAsync(place.Sheet, there);
+            if (!there.IsSingleCell)
+                await Excel.RaiseAsync(place.Sheet, "SelectionChange", "SheetSelectionChange", new RangeObject(place.Sheet, there));
+        });
     }
 
     /// <summary>How many cells, rows or columns it has.</summary>
@@ -124,7 +128,7 @@ sealed partial class RangeObject
         return CellValues.Of(values);
     }
 
-    VbaValue ReadFormula() => Sheet.Formula(Area.Row, Area.Column) is { } formula ? formula : Read(true);
+    VbaValue ReadFormula() => Sheet.Formula(Area.Row, Area.Column) is { } formula ? Sheet.Named(formula, Area.Row, Area.Column) : Read(true);
 
     /// <summary>Gives the cells a value, a formula, or the values of an array.</summary>
     ValueTask Write(VbaValue value)

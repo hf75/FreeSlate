@@ -86,11 +86,19 @@ public sealed partial class ExcelApplication
         Calculation = mode;
         Host.SettingChanged(this, "Calculation");
         if (!before && CalculatesItself)
-        {
-            foreach (var known in opened.ToArray())
-                await CalculateAsync(known.Book, false);
-        }
+            await CalculateAsync();
     }
+
+    /// <summary>
+    /// The name of the user, which macros read and change (Application.UserName), and which notes and shared workbooks are signed with. It is the program's to give: the engine does not take it from the machine.
+    /// </summary>
+    public string UserName
+    {
+        get => userName;
+        set => Set(ref userName, value, nameof(UserName));
+    }
+
+    string userName = "User";
 
     void Set<T>(ref T place, T value, string name)
     {

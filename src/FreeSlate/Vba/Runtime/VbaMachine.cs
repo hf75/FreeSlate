@@ -74,6 +74,8 @@ public sealed partial class VbaMachine
     public void Add(VbaLibrary library, VbaObject? globals = null)
     {
         ArgumentNullException.ThrowIfNull(library);
+        // Its types belong to it from now on: an object that is asked for a member before would know only those somebody described.
+        library.Describe();
         libraries.Add((library, globals));
         program = null;
     }
