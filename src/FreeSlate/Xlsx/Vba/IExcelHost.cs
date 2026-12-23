@@ -39,6 +39,11 @@ public interface IExcelHost : IVbaHost
     /// <summary>ExportAsFixedFormat: the bytes of a PDF with the pages, which the application writes into the files of the host; null where the program makes none, which is an error in the macro.</summary>
     ValueTask<byte[]?> MakePdf(ExcelPrintJob job) => new((byte[]?)null);
 
+    /// <summary>Chart.Export: the bytes of a picture of a chart, which the application writes into the files of the host; null where the program draws none, which is an error in the macro.</summary>
+    /// <param name="chart">The chart.</param>
+    /// <param name="format">The kind of picture, as the macro names it: PNG, JPG, GIF.</param>
+    ValueTask<byte[]?> DrawChart(Chart chart, string format) => new((byte[]?)null);
+
     /// <summary>A dialog of Excel a macro shows (Dialogs(xlDialogFormatNumber).Show): whether the user left it by its OK button. False here, as if the user had cancelled it.</summary>
     /// <param name="application">The application, whose selection the dialog works on.</param>
     /// <param name="dialog">Its number (XlBuiltInDialog); 0 for the form to fill in a list (ShowDataForm).</param>

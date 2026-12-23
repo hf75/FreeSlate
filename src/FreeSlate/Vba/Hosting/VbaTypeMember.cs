@@ -115,6 +115,9 @@ public sealed class VbaTypeMember
     /// <summary>How far the host does it.</summary>
     public VbaSupport Support { get; internal set; }
 
+    /// <summary>Whether the property is given an object itself and not what it is worth: "s.XValues = Range(...)" has a series show the cells.</summary>
+    public bool TakesObjects { get; internal set; }
+
     /// <summary>What can be done with it in the program whose library it is and not here: a property that can only be read here.</summary>
     public VbaMemberKinds Lacking { get; internal set; }
 

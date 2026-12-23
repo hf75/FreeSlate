@@ -43,7 +43,7 @@ sealed class Font2Object(VbaObject owner, LookPlaces places) : LookPart(owner, p
         t.Property("Size As Single", o => o.Number(p => ((LetterPlace)p).Size), (o, value) =>
         {
             var points = Within(value, 1, 4000);
-            o.Say(p => "sz", p => Dml.Text(points * 100));
+            o.Say(p => "sz", p => Dml.Text(((LetterPlace)p).SizeIn(points)));
         });
         t.Property("Spacing As Single", o => o.Number(p => (Number(p, "spc") ?? 0) / 100), (o, value) => { var points = Within(value, -1584, 1584); o.Say(p => "spc", p => Dml.Text(points * 100)); });
         t.Property("Kerning As Single", o => o.Number(p => (Number(p, "kern") ?? 0) / 100), (o, value) => { var points = Within(value, 0, 4000); o.Say(p => "kern", p => Dml.Text(points * 100)); });

@@ -13,6 +13,9 @@ sealed class LateCall(string name, VbaMemberKinds kinds, string[] names, bool is
     /// <summary>Whether nobody asks for what it gives.</summary>
     public bool IsStatement { get; } = isStatement;
 
+    /// <summary>Whether the object given stands in the slot behind the value it is worth, for members that take objects (<see cref="VbaTypeMember.TakesObjects"/>).</summary>
+    public bool HasObject { get; init; }
+
     /// <summary>What was found the last time, for objects of the same type.</summary>
     public object? KnownType { get; set; }
     public object? Known { get; set; }
@@ -429,7 +432,7 @@ sealed partial class ProcedureCompiler
 
     // ---- What is found when the program runs
 
-    Operand EmitLate(CallTarget call, List<Argument> arguments, VbaMemberKinds kinds, (Operand Value, Node Place)? value, bool isStatement)
+    Operand EmitLate(CallTarget call, List<Argument> arguments, VbaMemberKinds kinds, (Operand Value, Node Place)? value, bool isStatement, Operand? whole = null)
     {
         var names = new List<string>();
         foreach (var argument in arguments)
@@ -443,7 +446,7 @@ sealed partial class ProcedureCompiler
             }
         }
         var more = value != null ? 1 : 0;
-        var frame = Temps(FirstParameter + arguments.Count + more);
+        var frame = Temps(FirstParameter + arguments.Count + more + (whole != null ? 1 : 0));
         Emit(Op.Move, frame + MeSlot, call.Object!.Value.Slot);
         for (var i = 0; i < arguments.Count; i++)
         {
@@ -455,7 +458,9 @@ sealed partial class ProcedureCompiler
         }
         if (value is { } given)
             Emit(Op.Move, frame + FirstParameter + arguments.Count, given.Value.Slot);
-        links.Add(new LateCall(call.Name!, kinds, [.. names], isStatement));
+        if (whole is { } itself)
+            Emit(Op.Move, frame + FirstParameter + arguments.Count + 1, itself.Slot);
+        links.Add(new LateCall(call.Name!, kinds, [.. names], isStatement) { HasObject = whole != null });
         Emit(call.Name!.Length == 0 ? Op.CallDefault : Op.CallLate, frame, links.Count - 1, 0, arguments.Count + more);
         top = frame + 1;
         return new Operand(frame, DataType.Variant, true);
@@ -541,6 +546,7 @@ sealed partial class ProcedureCompiler
     void LetCall(CallTarget call, Operand value, Node source)
     {
         var arguments = call.Arguments ?? [];
+        var raw = value;
         value = MayBeObject(value.Type) ? Plain(value) : value;
         if (call.Group is { } group)
         {
@@ -554,14 +560,14 @@ sealed partial class ProcedureCompiler
         else if (call.Member is { } member)
         {
             if ((member.Kinds & VbaMemberKinds.Let) != 0)
-                EmitMember(call, member, arguments, VbaMemberKinds.Let, (value, source));
+                EmitMember(call, member, arguments, VbaMemberKinds.Let, (member.TakesObjects ? raw : value, source));
             else if (MayBeObject(member.Result) && (member.Kinds & (VbaMemberKinds.Get | VbaMemberKinds.Method)) != 0)
                 LetDefault(EmitCall(call, VbaMemberKinds.Get | VbaMemberKinds.Method), value, call.Place, source);
             else
                 Note((member.Kinds & VbaMemberKinds.Get) != 0 ? VbaErrorCode.AssignToReadOnly : VbaErrorCode.AssignToFunction, call.Place, member.Name);
         }
         else if (call.Name != null)
-            EmitLate(call, arguments, VbaMemberKinds.Let, (value, source), true);
+            EmitLate(call, arguments, VbaMemberKinds.Let, (value, source), true, raw == value ? null : raw);
         else
             Note(VbaErrorCode.AssignToFunction, call.Place);
     }

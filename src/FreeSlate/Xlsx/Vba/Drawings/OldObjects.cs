@@ -29,7 +29,12 @@ abstract class OldSet(Worksheet sheet, string kind) : SheetPart(sheet), IDrawn
             change(drawing);
     }
 
-    IReadOnlyList<DrawingText> Texts => [.. Drawings.Where(d => d.Kind == DrawingKind.Shape).Select(d => d.Words)];
+    /// <summary>The texts of the objects that have one, and where the looks of the objects and of their letters are said.</summary>
+    public IReadOnlyList<DrawingText> Texts => [.. Drawings.Where(d => d.Kind == DrawingKind.Shape).Select(d => d.Words)];
+
+    public LookPlaces Looks => new(Book, _ => [.. Drawings.Select(ShapeObject.PlaceOf)]);
+
+    public LookPlaces Letters => new(Book, changes => [.. Texts.SelectMany(t => t.Places(0, t.Length, changes))]);
 
     /// <summary>Describes what the types have alike.</summary>
     /// <param name="t">The description.</param>
@@ -126,6 +131,16 @@ static partial class OldMembers
     /// <summary>Font, Interior, Border, Characters.</summary>
     public static void DescribeLooks<T>(VbaTypeBuilder<T> t, string kind) where T : OldSet
     {
+        if (kind is not ("Button" or "DropDown" or "ListBox" or "ScrollBar" or "Spinner" or "Label" or "GroupBox" or "EditBox"))
+        {
+            t.Get("Border As Border", o => new DrawnBorderObject(o, o.Looks));
+            if (kind != "Line")
+                t.Get("Interior As Interior", o => new DrawnInteriorObject(o, o.Looks));
+        }
+        if (kind is "" or "Rectangle" or "Oval" or "Arc" or "TextBox" or "GroupObject" or "Drawing" or "Button")
+            t.Get("Font As Font", o => new DrawnFontObject(o, o.Letters));
+        if (kind is not ("Line" or "Picture" or "GroupObject" or "ListBox" or "ScrollBar" or "Spinner"))
+            t.Get("Characters([Start], [Length]) As Characters", (o, a) => DrawnCharactersObject.Of(o, o.Book, o.Texts, a));
     }
 
     /// <summary>OnAction, Formula, Enabled, Copy, and what buttons, boxes and lists have.</summary>
@@ -226,10 +241,14 @@ static partial class OldMembers
     /// <summary>The objects that are none of the shapes of old: charts and embedded files.</summary>
     public static void FindOther(SheetDrawing drawing, ref VbaObject? other)
     {
+        if (drawing.Kind == DrawingKind.Chart)
+            other = new ChartFrameObject(drawing);
     }
 
     public static void FindSelected(SheetDrawing drawing, ref VbaObject? other)
     {
+        if (drawing.Kind == DrawingKind.Chart)
+            other = new ChartAreaObject(ChartObject.Of(drawing));
     }
 }
 

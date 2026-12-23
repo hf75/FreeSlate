@@ -8,7 +8,7 @@ namespace FreeSlate.Xlsx;
 using static Charts.ChartXml;
 
 /// <summary>How the texts of a piece of a chart look: a title, a legend, the labels of an axis or of a series, or all texts of the chart.</summary>
-public sealed class ChartText
+public sealed partial class ChartText
 {
     static readonly string[] Letters = ["ln", "noFill", "solidFill", "gradFill", "blipFill", "pattFill", "grpFill", "effectLst", "effectDag", "highlight", "uLnTx", "uLn", "uFillTx", "uFill", "latin", "ea", "cs", "sym", "hlinkClick", "hlinkMouseOver", "rtl", "extLst"];
 

@@ -19,6 +19,15 @@ sealed class DrawingText(Workbook book, Func<XElement?> body, Func<XElement> mad
     /// <summary>The size of letters nothing is said of, in points.</summary>
     public double UsualSize { get; init; } = 11;
 
+    /// <summary>Whether it is a text of a chart: its paragraphs say how all of their letters look, and the letters repeat nothing of it.</summary>
+    public bool Charted { get; init; }
+
+    /// <summary>How much larger the letters are than what is said for a whole chart, whose title takes over a size a fifth larger.</summary>
+    public double Scale { get; init; } = 1;
+
+    /// <summary>Writes out a text a chart makes up of itself, before some of its letters are changed.</summary>
+    public Action? WriteOut { get; init; }
+
     public Workbook Book => book;
 
     public XElement? Body => body();
@@ -181,6 +190,20 @@ sealed class DrawingText(Workbook book, Func<XElement?> body, Func<XElement> mad
         return properties;
     }
 
+    /// <summary>What a paragraph says of its letters by default, made where it says nothing.</summary>
+    public static XElement MadeUsual(XElement paragraph)
+    {
+        var properties = MadeParagraph(paragraph);
+        if (properties.Element(A + "defRPr") is { } there)
+            return there;
+        var made = new XElement(A + "defRPr");
+        if (properties.Element(A + "extLst") is { } last)
+            last.AddBeforeSelf(made);
+        else
+            properties.Add(made);
+        return made;
+    }
+
     /// <summary>What is said of the letters by default in the paragraph of a piece or in the whole text; null where nothing is.</summary>
     public XElement? Usual(XElement piece)
     {
@@ -200,6 +223,7 @@ sealed class DrawingText(Workbook book, Func<XElement?> body, Func<XElement> mad
         text = text.Replace("\r\n", "\r", StringComparison.Ordinal);
         change(() =>
         {
+            WriteOut?.Invoke();
             var held = Made;
             if (!held.Elements(A + "p").Any())
                 held.Add(new XElement(A + "p"));
@@ -328,6 +352,24 @@ sealed class DrawingText(Workbook book, Func<XElement?> body, Func<XElement> mad
     public IReadOnlyList<LetterPlace> Places(int start, int length, bool splits)
     {
         IReadOnlyList<XElement> pieces = [];
+        if (splits && Charted && start <= 0 && start + length >= Length)
+        {
+            // The paragraphs say it for all of their letters; those that say something of their own have to be told, too.
+            var whole = new List<LetterPlace>();
+            change(() =>
+            {
+                var held = Made;
+                if (!held.Elements(A + "p").Any())
+                    held.Add(new XElement(A + "p"));
+                foreach (var paragraph in All.ToList())
+                {
+                    whole.Add(new LetterPlace(this, paragraph, true));
+                    whole.AddRange(paragraph.Elements().Where(p => IsPiece(p) && Look(p) is { } own && (own.HasElements || own.Attributes().Any(a => a.Name.LocalName is not ("lang" or "altLang" or "dirty" or "err"))))
+                        .Select(p => new LetterPlace(this, p)));
+                }
+            });
+            return whole;
+        }
         if (splits)
         {
             change(() =>
@@ -345,7 +387,11 @@ sealed class DrawingText(Workbook book, Func<XElement?> body, Func<XElement> mad
 }
 
 /// <summary>Where the look of some letters of a text is said.</summary>
-sealed class LetterPlace(DrawingText text, XElement piece) : FormatPlace(text.Book, () => DrawingText.Look(piece), () => DrawingText.MadeLook(piece), text.Change, Dml.LetterOrder)
+/// <param name="text">The text.</param>
+/// <param name="piece">What the letters are in: a run, or the paragraph where it has none.</param>
+/// <param name="usual">Whether it is said for a whole paragraph, whose letters take it over.</param>
+sealed class LetterPlace(DrawingText text, XElement piece, bool usual = false) : FormatPlace(text.Book, () => usual ? piece.Element(Dml.A + "pPr")?.Element(Dml.A + "defRPr") : DrawingText.Look(piece),
+    () => usual ? DrawingText.MadeUsual(piece) : DrawingText.MadeLook(piece), text.Change, Dml.LetterOrder)
 {
     static readonly XNamespace A = Dml.A;
 
@@ -394,4 +440,7 @@ sealed class LetterPlace(DrawingText text, XElement piece) : FormatPlace(text.Bo
     }
 
     public double Size => Number("sz") is { } size ? size / 100 : text.UsualSize;
+
+    /// <summary>What the markup says for a size, in hundredths of a point; where the size is given to a whole chart, its title gets a fifth more.</summary>
+    public double SizeIn(double points) => points * 100 * text.Scale;
 }

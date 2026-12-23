@@ -138,6 +138,9 @@ sealed partial class ShapeObject(SheetDrawing drawing) : ShapeSet(drawing.Sheet)
     /// <summary>The objects a macro gave a name: they are found by nothing else (<see cref="ShapeNames.Find"/>).</summary>
     static readonly object Named = new();
 
+    /// <summary>An object that is still on its sheet, as it is there now.</summary>
+    public static SheetDrawing Alive(SheetDrawing drawing) => Living(drawing);
+
     /// <summary>Gives an object a name.</summary>
     public static void Rename(ExcelApplication excel, SheetDrawing drawing, string name)
     {

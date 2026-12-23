@@ -255,7 +255,7 @@ sealed partial class Execution
         }
         var arranged = Arranged(member, call, stack.Slots.AsSpan(slot + First, indices), hasValue ? 1 : 0);
         if (hasValue)
-            arranged[^1] = Dereferenced(stack.Slots[slot + First + indices]);
+            arranged[^1] = Dereferenced(stack.Slots[slot + First + indices + (member.TakesObjects && call.HasObject ? 1 : 0)]);
         return InvokeArranged(member, kinds, target, slot, arranged) ? Step.Done : Step.Waits;
     }
 
