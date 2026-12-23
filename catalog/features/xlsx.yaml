@@ -983,7 +983,10 @@ areas:
           turned texts that wrap by the fewest lines their column has room for, columns by the present height of the
           row. A step of an indent of turned texts is 63 printer pixels at Calibri 11 and moves the lines along the
           text at right angles. On paper lines from right to left are not stretched when justified or distributed, in
-          windows they are.
+          windows they are. A text centred across cells that is too long for them flows over the empty cells at both
+          sides, one that fills its cell is never shrunk. The widest line of a centred text stands in the middle of the
+          cell, a half pixel left going to its right, and the others in the middle of that line, where it goes to their
+          left (v-straight; v-turned holds the same sheets from right to left).
 
       - id: style.numberFormats
         title: Number formats
@@ -1110,10 +1113,11 @@ areas:
           what the space bar and a click do, DeleteContents what the Delete key does, SheetWindow finds the box under a
           point (WindowPart.CheckBox). Filling, copying, inserting rows and columns, clearing, tables and AutoFit treat
           boxes as Excel does, `Painting/SheetPainter.Values.cs` draws them on screen and paper. Checked by script 29 of
-          questions/make (34 blocks, also opened and saved by Excel), 83 steps of `small boxes` and v-boxes among the
-          pages and windows. Not written: the format of a table's column with a box (`dataDxfId` with
-          `xfpb:DXFComplement`), which Excel keeps beside the cells; not told: controls of other kinds, which no program
-          writes yet (CellControl.Unknown).
+          questions/make (34 blocks, also opened and saved by Excel), 83 steps of `small boxes` and v-boxes, v-straight
+          and v-turned among the pages and windows (v-boxes: 0.979 on paper). Not written: the format of a table's column
+          with a box (`dataDxfId` with `xfpb:DXFComplement`), which Excel keeps beside the cells; not told: controls of
+          other kinds, which no program writes yet (CellControl.Unknown). A box of raised or lowered letters stands a
+          pixel beside Excel's.
         office: >-
           Range.CellControl.SetCheckbox writes FALSE into empty cells and changes no other. A cell shows a box where it
           holds a logical value or nothing (an empty one in a color 61 % of the way to white, and not on paper), else
@@ -1121,7 +1125,10 @@ areas:
           sixth, lines 5/48 thick, the check mark a hole in the filled box; left and right alignment move it, every
           other centers it. The space bar acts where the active cell is itself a box: its value decides for all boxes of
           the selection. The Delete key makes the boxes of a selection FALSE, and takes them away where all of them are
-          FALSE or empty already. A workbook whose cell formats name the complement without the part is refused.
+          FALSE or empty already. A workbook whose cell formats name the complement without the part is refused. On a
+          sheet from right to left an empty box is the mirror image of the one from left to right, a ticked one stands a
+          pixel further right in a window. Through COM even locked cells of a protected sheet get boxes; the engine
+          refuses that unless formatting cells is allowed.
 
   - id: formula
     title: Formulas in the file
@@ -2340,8 +2347,9 @@ areas:
           entities, linked texts, formatted numbers, values with fields of their own, arrays and pictures and assigns
           them to cells. Formulas pass them on and read their fields (A1.Population, FIELDVALUE); copying, filling,
           sorting, filtering, slicers, finding, conditions, completion, validation, subtotals, headers of tables, charts,
-          sparklines, CSV, OpenDocument and DataTypeToText treat them as Excel does. Checked by 1,570 questions on
-          workbooks made by hand after the specification (questions/rich) and 117 steps of `small rich`. A window tells the
+          sparklines, CSV, OpenDocument and DataTypeToText treat them as Excel does. Checked by 1,773 questions on
+          workbooks made by hand after the specification (questions/rich: 1,771 as Excel), 526 on fields behind cells
+          named by numbers (questions/r1c1/fields.tsv) and 143 steps of `small rich`. A window tells the
           icon of an entity under a point (WindowPart.DataTypeIcon). Values of types unknown to the engine
           (Python objects) are kept and shown by their fallback. A pivot table takes them by their texts: its labels hold
           these, not the entities, and two entities of one text are one item.
@@ -2358,7 +2366,12 @@ areas:
           and #CALC!, for #VALUE!. A slicer has them among the texts, #FIELD! and formatted numbers too. A sheet that shows
           its formulas draws no icon for those that give an entity. Labels of a pivot table are the entities; its cache
           keeps names for them (Berlin2) and its records in a part of their own (richPivotRecords); with #FIELD! in it
-          Excel cannot save the workbook.
+          Excel cannot save the workbook. Rules for duplicates count entities, links and pictures with those that are the
+          same; rules for the highest and for averages show nothing where one stands among their cells. A dot names a
+          field behind a cell by numbers whatever it is called (=RC[-3].Population, =R1C1.R1C1), but =RC.Name is a name
+          and =RC.[Name] the field of one. The dot binds tighter than the comma between references and less tightly than
+          the colon and the blank. In a formula of older versions a field is one value where ABS takes one
+          (=SUM(@A1:A4.Population)), all in SUMPRODUCT, INDEX or SORT.
 
       - id: richvalue.types
         title: Rich value types and key flags
@@ -2422,8 +2435,8 @@ areas:
         status: done
         strategy: >-
           CellPicture with its bytes, size, alternative text and sizing; Worksheet.InsertPictureInCell,
-          SetPictureDescription, PlacePictureInCell and PlacePicturesOverCells (also as a reference, a picture that
-          shows its cell); web pictures by RichValue.FromWeb and by IMAGE, whose picture the program gives
+          SetPictureDescription, PlacePictureInCell and PlacePicturesOverCells (also as a reference: the object goes on
+          showing the picture the cell had); web pictures by RichValue.FromWeb and by IMAGE, whose picture the program gives
           (Workbook.PictureSource): the engine fetches nothing, and without one shows the picture the file keeps or
           #CONNECT!. Drawn in windows, on pages and in merged cells (v-pictures: 0.989 on paper). Checked by the
           question file 04-image, 49 steps of `small pictures` and a workbook Excel opened and saved. Not measured: a
@@ -2434,7 +2447,8 @@ areas:
           AutoFit counts its size. IMAGE answers #BLOCKED! for http:, #VALUE! for what is not https, #BUSY! while it
           fetches, #VALUE! when it cannot; a height or width beside another sizing than 3 is #VALUE!. Taken out, the
           picture has its own size by the file's resolution, name and alternative text kept, each one of several 150,000
-          EMU further.
+          EMU further. On a sheet from right to left a picture stands at the left of its cell too unless it is aligned
+          otherwise; one that is to fill, be justified, distributed or centred across cells stands at the right.
 
       - id: richvalue.linkedTypes
         title: Linked data types
@@ -2452,7 +2466,9 @@ areas:
           from a service.
         office: >-
           The icon is as high as the font and moves a text at the left by its height and a pixel; turned and stacked
-          texts have none. Window.DisplayDataTypeIcons off takes it away on screen, paper and from AutoFit.
+          texts have none. It is drawn as a letter is and begins at a whole pixel (13 sizes at 22 zooms from 50 to 400 %).
+          On a sheet from right to left it stands at the right, and a text at the left begins at the cell's edge.
+          Window.DisplayDataTypeIcons off takes it away on screen, paper and from AutoFit.
 
   - id: drawing
     title: Drawings on sheets
@@ -3844,12 +3860,12 @@ areas:
           Formulas/FormulaParser reads A1 formulas into a tree that keeps whitespace, FormulaWriter prints them as
           files store them and as Excel shows them in the user's language (German names and separators measured from
           Excel); typed ones are read as Excel reads them, with its corrections and refusals (`XlsxCheck functions`:
-          168,845 shown and 93,693 typed formulas as Excel's). Formulas of up to 16,384 operators are read, as many as
+          171,197 shown and 95,053 typed formulas as Excel's). Formulas of up to 16,384 operators are read, as many as
           Excel has room for, and walked down their left side in loops. Cells named by numbers (R1C1, in German Z1S1) are a
           second way to write the same tree: ReferenceStyle on Formula, FormulaLocal, SetFormula, SetFormulaLocal,
           names and Address, Worksheet.ConvertFormula, FormulaToLocal and FormulaFromLocal between languages and
-          styles; held against Excel on 8,664 questions, 5,000 of them formulas of all other questions put into R1C1
-          in both languages and back (`XlsxCheck r1c1`: 72 known to differ, named with their reasons in
+          styles; held against Excel on 9,199 questions, 5,000 of them formulas of all other questions put into R1C1
+          in both languages and back (`XlsxCheck r1c1`: 81 known to differ, named with their reasons in
           questions/r1c1/known.tsv).
         office: >-
           Operator ranks, highest first: range `:`, intersection (blank), union `,`, sign, percent, power, `* /`, `+
