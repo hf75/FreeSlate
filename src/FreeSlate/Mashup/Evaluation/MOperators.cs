@@ -387,6 +387,8 @@ static class MOperators
     /// <summary>The one row of a table that has certain values in some columns.</summary>
     static MValue Row(MTable table, MRecord key, bool optional)
     {
+        if (table is IKeyed keyed && keyed.TryFind(key, optional, out var known))
+            return (MValue?)known ?? MNull.Value;
         MRecord? found = null;
         // The errors show the table without its keys (measured).
         MValue Told() => new MRecord(("Key", key), ("Table", table.WithType(table.Layout.WithoutKeys())));

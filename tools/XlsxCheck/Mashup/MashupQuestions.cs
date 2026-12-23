@@ -7,7 +7,9 @@ namespace XlsxCheck.Mashup;
 /// A file of expressions in M and what Excel made of them (tests/corpus/xlsx/questions/m): a line that begins with "?"
 /// asks for the value of an expression, lines after it that are indented go on with it; "name := expression" gives a
 /// name to a value the expressions below may use; "#" begins a comment. "?!" asks an expression on its own, one that
-/// may end the evaluation it is part of. The answers stand beside the file, one line of JSON for each question.
+/// may end the evaluation it is part of. "! names.xlsx" says in which of the files (<see cref="MashupFiles"/>) the
+/// expressions stand, where they ask for the workbook they are in. The answers stand beside the file, one line of JSON for
+/// each question.
 /// </summary>
 public sealed class MashupQuestions
 {
@@ -17,6 +19,9 @@ public sealed class MashupQuestions
 
     /// <summary>The names the file defines, with their expressions.</summary>
     public List<(string Name, string Text)> Names { get; } = [];
+
+    /// <summary>The workbook the expressions stand in; null for an empty one.</summary>
+    public string? Workbook { get; private set; }
 
     public static MashupQuestions Read(string file)
     {
@@ -37,6 +42,8 @@ public sealed class MashupQuestions
                 var alone = all.StartsWith("?!", StringComparison.Ordinal);
                 questions.Asked.Add(new Question(all[(alone ? 2 : 1)..].Trim(), alone, start + 1));
             }
+            else if (all.StartsWith("! ", StringComparison.Ordinal))
+                questions.Workbook = all[2..].Trim();
             else if (all.IndexOf(":=", StringComparison.Ordinal) is var at && at > 0)
                 questions.Names.Add((all[..at].Trim(), all[(at + 2)..].Trim()));
             else
@@ -135,7 +142,7 @@ public sealed class MashupQuestions
     }
 
     /// <summary>What adds the names of the file to a record of names, in M.</summary>
-    public string Named => Names.Count == 0 ? "" : " & [" + string.Join(", ", Names.Select(n => $"#\"{n.Name}\" = {n.Text}")) + "]";
+    public string Named => Names.Count == 0 ? "" : " & [" + string.Join(", ", Names.Select(n => $"#\"{n.Name}\" = {MashupFiles.With(n.Text)}")) + "]";
 
     /// <summary>
     /// The query that evaluates some of the questions: a table of their numbers and the texts of their values. Each is
@@ -146,7 +153,7 @@ public sealed class MashupQuestions
     {
         var query = new StringBuilder("let\n    Describe = ").Append(Describe).Append(",\n    Names = #shared").Append(Named).Append(",\n    Asked = {\n");
         for (var i = 0; i < questions.Count; i++)
-            query.Append("        ").Append(Quoted(questions[i].Text)).Append(i + 1 < questions.Count ? ",\n" : "\n");
+            query.Append("        ").Append(Quoted(MashupFiles.With(questions[i].Text))).Append(i + 1 < questions.Count ? ",\n" : "\n");
         query.Append("    }\nin\n    #table(type table [n = number, v = text], List.Transform(List.Positions(Asked), (i) => {i, Describe(() => Expression.Evaluate(Asked{i}, Names), Asked{i}, ").Append(messages ? "true" : "false").Append(")}))\n");
         return query.ToString();
     }

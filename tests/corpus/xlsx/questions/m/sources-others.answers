@@ -1,0 +1,116 @@
+{"excel":"16.0.20625","asked":"2026-12-23T18:25:02"}
+{"q":"List.Select(Record.FieldNames(#shared), each let f = Record.Field(#shared, _) in f is function and Function.IsDataSource(f))","a":"{\"Resource.Access\", \"CommonDataService.Database\", \"Kusto.Contents\", \"Kusto.Databases\", \"AzureDataExplorer.Contents\", \"AzureDataExplorer.Databases\", \"AzureDataExplorer.KqlDatabase\", \"PowerPlatform.Dataflows\", \"DataLake.Contents\", \"DataLake.Files\", \"Fabric.Warehouse\", \"Lakehouse.Contents\", \"OneLake.SqlAnalytics\", \"OneLake.Contents\", \"MicrosoftGraphMail.Contents\", \"ActiveDirectory.Domains\", \"AdobeAnalytics.Cubes\", \"AdoDotNet.Query\", \"AdoDotNet.DataSource\", \"AnalysisServices.Databases\", \"AnalysisServices.Database\", \"AzureStorage.Blobs\", \"AzureStorage.BlobContents\", \"AzureStorage.DataLake\", \"AzureStorage.DataLakeContents\", \"AzureStorage.Tables\", \"Informix.Database\", \"DB2.Database\", \"Excel.CurrentWorkbook\", \"Exchange.Contents\", \"File.Contents\", \"Folder.Contents\", \"Folder.Files\", \"Hdfs.Contents\", \"Hdfs.Files\", \"HdInsight.Files\", \"HdInsight.Contents\", \"HdInsight.Containers\", \"MySQL.Database\", \"OData.Feed\", \"Odbc.Query\", \"Odbc.DataSource\", \"Odbc.InferOptions\", \"OleDb.Query\", \"OleDb.DataSource\", \"Oracle.Database\", \"PostgreSQL.Database\", \"Salesforce.Data\", \"Salesforce.Reports\", \"SapBusinessWarehouse.Cubes\", \"SapHana.Database\", \"SharePoint.Contents\", \"SharePoint.Files\", \"SharePoint.Tables\", \"Sql.Database\", \"Sql.Databases\", \"Sybase.Database\", \"Teradata.Database\", \"Web.Contents\", \"Web.Headers\", \"Soda.Feed\", \"WebAction.Request\", \"Web.BrowserContents\"}"}
+{"q":"Function.IsDataSource(null)","a":"error Expression.Error | [Value = null, Type = type function]"}
+{"q":"Function.IsDataSource(() => 1)","a":"false"}
+{"q":"Cube.Dimensions(t)","a":"error Expression.Error | table [a = any, b = any] {{1, 2}, {3, 4}}"}
+{"q":"Cube.Measures(t)","a":"error Expression.Error | table [a = any, b = any] {{1, 2}, {3, 4}}"}
+{"q":"Cube.MeasureProperties(t)","a":"error Expression.Error | table [a = any, b = any] {{1, 2}, {3, 4}}"}
+{"q":"Cube.Properties(t)","a":"error Expression.Error | table [a = any, b = any] {{1, 2}, {3, 4}}"}
+{"q":"Cube.Parameters(t)","a":"error Expression.Error | table [a = any, b = any] {{1, 2}, {3, 4}}"}
+{"q":"Cube.DisplayFolders(t)","a":"error Expression.Error | table [a = any, b = any] {{1, 2}, {3, 4}}"}
+{"q":"Cube.AddAndExpandDimensionColumn(t, \"d\", {\"a\"}, \"n\")","a":"error Expression.Error | table [a = any, b = any] {{1, 2}, {3, 4}}"}
+{"q":"Cube.AddMeasureColumn(t, \"m\", \"a\")","a":"error Expression.Error | table [a = any, b = any] {{1, 2}, {3, 4}}"}
+{"q":"Cube.CollapseAndRemoveColumns(t, {\"a\"})","a":"error Expression.Error | table [a = any, b = any] {{1, 2}, {3, 4}}"}
+{"q":"Cube.ApplyParameter(t, \"p\", {1})","a":"error Expression.Error | table [a = any, b = any] {{1, 2}, {3, 4}}"}
+{"q":"Cube.ReplaceDimensions(t, t)","a":"error Expression.Error | table [a = any, b = any] {{1, 2}, {3, 4}}"}
+{"q":"Cube.Transform(t, {})","a":"table [a = any, b = any] {{1, 2}, {3, 4}}"}
+{"q":"Cube.Transform(t, {{Cube.AddMeasureColumn, \"m\", \"a\"}})","a":"error Expression.Error | table [a = any, b = any] {{1, 2}, {3, 4}}"}
+{"q":"Cube.AttributeMemberId(1)","a":"null"}
+{"q":"Cube.AttributeMemberId(null)","a":"null"}
+{"q":"Cube.AttributeMemberProperty(1, \"a\")","a":"error Expression.Error | null"}
+{"q":"Cube.AttributeMemberProperty(null, \"a\")","a":"error Expression.Error | null"}
+{"q":"Cube.MeasureProperty(1, \"a\")","a":"error Expression.Error | null"}
+{"q":"Cube.MeasureProperty(null, \"a\")","a":"error Expression.Error | null"}
+{"q":"Cube.PropertyKey(1)","a":"error Expression.Error | null"}
+{"q":"Cube.PropertyKey(null)","a":"error Expression.Error | null"}
+{"q":"Cube.Dimensions(null)","a":"error Expression.Error | [Value = null, Type = type table]"}
+{"q":"IdentityProvider.Default","a":"function () as any"}
+{"q":"IdentityProvider.Default()","a":"error Expression.Error | null"}
+{"q":"Identity.From(IdentityProvider.Default, \"a\")","a":"<[IdentityProvider = function () as any, Token = any]> [IdentityProvider = function () as any, Token = \"a\"]"}
+{"q":"Identity.From(IdentityProvider.Default, null)","a":"<[IdentityProvider = function () as any, Token = any]> [IdentityProvider = function () as any, Token = null]"}
+{"q":"Identity.From(() => 1, \"a\")","a":"error Expression.Error | function () as any"}
+{"q":"Identity.From(null, \"a\")","a":"error Expression.Error | [Value = null, Type = type function () as any]"}
+{"q":"Identity.IsMemberOf(Identity.From(() => 1, \"a\"), Identity.From(() => 1, \"a\"))","a":"error Expression.Error | function () as any"}
+{"q":"Identity.IsMemberOf([IdentityProvider = () => 1, Token = 1], [IdentityProvider = () => 1, Token = 1])","a":"error Expression.Error | null"}
+{"q":"Identity.IsMemberOf([a = 1], [a = 1])","a":"error Expression.Error | null"}
+{"q":"AccessControlEntry.ConditionToIdentities(() => 1, (context) => true)","a":"error Expression.Error | null"}
+{"q":"AccessControlEntry.ConditionToIdentities(IdentityProvider.Default, (context) => true)","a":"error Expression.Error | null"}
+{"q":"AccessControlEntry.ConditionToIdentities(() => 1, (context) => false)","a":"error Expression.Error | null"}
+{"q":"Value.Firewall(\"a\")","a":"failed: 0x800A03EC"}
+{"q":"Value.Firewall(\"Section1/Answers\")","a":"failed: 0x800A03EC"}
+{"q":"Value.Firewall(null)","a":"error Expression.Error | [Value = null, Type = type text]"}
+{"q":"Resource.Access(\"a\")","a":"error DataSource.Error | function (resource as any, optional nativeQuery as nullable text, optional options as nullable record) as any"}
+{"q":"Resource.Access(null)","a":"error DataSource.Error | function (resource as any, optional nativeQuery as nullable text, optional options as nullable record) as any"}
+{"q":"Resource.Access([Kind = \"Web\", Path = \"a\"])","a":"error DataSource.Error | function (resource as any, optional nativeQuery as nullable text, optional options as nullable record) as any"}
+{"q":"DirectQueryCapabilities.From(null)","a":"table [Name = any, Value = any] {}"}
+{"q":"DirectQueryCapabilities.From({})","a":"table [Name = any, Value = any] {}"}
+{"q":"DirectQueryCapabilities.From([a = 1])","a":"table [Name = any, Value = any] {}"}
+{"q":"DirectQueryCapabilities.From(t)","a":"table [Name = any, Value = any] {}"}
+{"q":"DirectQueryCapabilities.From(1)","a":"table [Name = any, Value = any] {}"}
+{"q":"DirectQueryCapabilities.From(\"a\")","a":"table [Name = any, Value = any] {}"}
+{"q":"SqlExpression.SchemaFrom(t)","a":"error Expression.Error | \"NativeDefaultExpression\""}
+{"q":"SqlExpression.SchemaFrom(n)","a":"error Expression.Error | \"NativeDefaultExpression\""}
+{"q":"SqlExpression.SchemaFrom(Value.Type(n))","a":"error Expression.Error | [Value = type table [a = number, b = text], Type = type table]"}
+{"q":"SqlExpression.SchemaFrom([n = n])","a":"error Expression.Error | [Value = [n = table [a = number, b = text] {{1, \"x\"}, {3, \"y\"}}], Type = type table]"}
+{"q":"SqlExpression.SchemaFrom([n = Value.Type(n)])","a":"error Expression.Error | [Value = [n = type table [a = number, b = text]], Type = type table]"}
+{"q":"SqlExpression.SchemaFrom(1)","a":"error Expression.Error | [Value = 1, Type = type table]"}
+{"q":"SqlExpression.SchemaFrom(null)","a":"error Expression.Error | [Value = null, Type = type table]"}
+{"q":"SqlExpression.ToExpression(\"select 1\", [])","a":"\"(environment) => Table.RenameColumns(let\\r\\n    t1258 = Table.FromRows({{}}, {}),\\r\\n    t1262 = Table.AddColumn(t1258, \\\"f93f84353d9e41de95c05c6e5c213415..1\\\", (t1259) => 1, Int64.Type),\\r\\n    t1263 = Table.SelectColumns(t1262, {\\\"f93f84353d9e41de95c05c6e5c213415..1\\\"})\\r\\nin\\r\\n    t1263, {{\\\"f93f84353d9e41de95c05c6e5c213415..1\\\", \\\"f93f84353d9e41de95c05c6e5c213415.1\\\"}})\""}
+{"q":"SqlExpression.ToExpression(\"select a from n\", [n = n])","a":"\"(environment) => Table.RenameColumns(let\\r\\n    t1605 = Table.PrefixColumns(environment[n], \\\"n\\\"),\\r\\n    t1608 = Table.SelectColumns(t1605, {\\\"n.a\\\"})\\r\\nin\\r\\n    t1608, {{\\\"n.a\\\", \\\"a\\\"}})\""}
+{"q":"SqlExpression.ToExpression(\"select a from n\", [n = SqlExpression.SchemaFrom(n)])","a":"error Expression.Error | \"NativeDefaultExpression\""}
+{"q":"SqlExpression.ToExpression(\"select a, b from n where a > 1 order by b\", [n = n])","a":"\"(environment) => Table.RenameColumns(let\\r\\n    t1611 = Table.PrefixColumns(environment[n], \\\"n\\\"),\\r\\n    t1613 = Table.SelectRows(t1611, (t1612) => t1612[n.a] > 1),\\r\\n    t1617 = Table.Sort(t1613, {{(t1616) => t1616[n.b], Order.Ascending}}),\\r\\n    t1618 = Table.SelectColumns(t1617, {\\\"n.a\\\", \\\"n.b\\\"})\\r\\nin\\r\\n    t1618, {{\\\"n.a\\\", \\\"a\\\"}, {\\\"n.b\\\", \\\"b\\\"}})\""}
+{"q":"SqlExpression.ToExpression(\"select b, sum(a) as s from n group by b\", [n = n])","a":"\"(environment) => Table.RenameColumns(let\\r\\n    t1620 = Table.PrefixColumns(environment[n], \\\"n\\\"),\\r\\n    t1625 = Table.Group(t1620, {\\\"n.b\\\"}, {{\\\"s\\\", (t1621) => List.Sum(t1621[n.a])}}),\\r\\n    t1626 = Table.SelectColumns(t1625, {\\\"n.b\\\", \\\"s\\\"})\\r\\nin\\r\\n    t1626, {{\\\"n.b\\\", \\\"b\\\"}, {\\\"s\\\", \\\"s\\\"}})\""}
+{"q":"SqlExpression.ToExpression(\"nonsense\", [n = n])","a":"error Expression.Error | \"nonsense\""}
+{"q":"RData.FromBinary(#binary({}))","a":"error DataFormat.Error | null"}
+{"q":"RData.FromBinary(#binary({1, 2, 3}))","a":"error DataFormat.Error | null"}
+{"q":"Excel.ShapeTable(t)","a":"table [a = any, b = any] {{1, 2}, {3, 4}}"}
+{"q":"Excel.ShapeTable(n)","a":"table [a = number, b = text] {{1, \"x\"}, {3, \"y\"}}"}
+{"q":"Excel.ShapeTable(n, [])","a":"table [a = number, b = text] {{1, \"x\"}, {3, \"y\"}}"}
+{"q":"Excel.ShapeTable(n, [MaxDepth = 1])","a":"table [a = number, b = text] {{1, \"x\"}, {3, \"y\"}}"}
+{"q":"Excel.ShapeTable(n, [ApiVersion = \"1\"])","a":"error Expression.Error | [DataSourceName = \"Excel.ShapeTable\", ApiVersion = {\"ExcelDesktop.0\", \"ExcelOnline.0\"}]"}
+{"q":"Excel.ShapeTable(n, [Other = \"1\"])","a":"error Expression.Error | null"}
+{"q":"Excel.ShapeTable(#table({\"l\"}, {{{1, 2}}, {[c = 1]}, {n}}))","a":"table [l = any] {{\"[List]\"}, {\"[Record]\"}, {\"[Table]\"}}"}
+{"q":"Excel.ShapeTable(#table({\"l\"}, {{{1, 2}}, {[c = 1]}, {n}}), [MaxDepth = 0])","a":"table [l = any] {{\"[List]\"}, {\"[Record]\"}, {\"[Table]\"}}"}
+{"q":"Excel.ShapeTable(#table({\"l\"}, {{#binary({1})}, {type text}, {() => 1}, {error \"e\"}, {#date(2024, 1, 2)}, {#duration(1, 0, 0, 0)}}))","a":"table [l = any] {{\"[Binary]\"}, {\"[Type]\"}, {\"[Function]\"}, {error Expression.Error | e | null}, {date 2024-01-02}, {duration 1.00:00:00}}"}
+{"q":"Value.Type(Excel.ShapeTable(n))","a":"type table [a = number, b = text]"}
+{"q":"Excel.RichDocument","a":"null"}
+{"q":"Web.Contents(null)","a":"error Expression.Error | [Value = null, Type = type text]"}
+{"q":"Web.Contents(1)","a":"error Expression.Error | [Value = 1, Type = type text]"}
+{"q":"Web.Contents(\"\")","a":"error DataFormat.Error | \"\""}
+{"q":"Web.Contents(\"a\")","a":"error DataSource.Error | \"a\""}
+{"q":"Web.Contents(\"a/b\")","a":"error DataSource.Error | \"a/b\""}
+{"q":"Web.Contents(\"ftp://localhost/a\")","a":"error DataSource.Error | <[DataSourceKind = text, DataSourcePath = text, Url = text]> [DataSourceKind = \"Ftp\", DataSourcePath = \"ftp://localhost/a\", Url = \"ftp://localhost/a\"]"}
+{"q":"Web.Contents(\"file:///c:/a\")","a":"error DataSource.Error | \"file:///c:/a\""}
+{"q":"Web.Contents(\"http://\")","a":"error DataFormat.Error | \"http://\""}
+{"q":"Web.Contents(\"a\", [])","a":"error DataSource.Error | \"a\""}
+{"q":"Web.Contents(\"a\", [Other = 1])","a":"error Expression.Error | null"}
+{"q":"Web.Contents(\"a\", [Query = 1])","a":"error DataSource.Error | \"a\""}
+{"q":"Web.Contents(\"a\", [Headers = 1])","a":"error Expression.Error | [Value = 1, Type = type record]"}
+{"q":"Web.Contents(\"a\", [Timeout = 1])","a":"error Expression.Error | [Value = 1, Type = type duration]"}
+{"q":"Web.Contents(\"a\", [RelativePath = 1])","a":"error Expression.Error | [Value = 1, Type = type text]"}
+{"q":"Web.Contents(\"a\", [Content = \"text\"])","a":"error Expression.Error | [Value = \"text\", Type = type binary]"}
+{"q":"Web.Contents(\"a\", [IsRetry = 1])","a":"error Expression.Error | [Value = 1, Type = type logical]"}
+{"q":"Web.Contents(\"a\", [ManualStatusHandling = 404])","a":"error Expression.Error | [Value = 404, Type = type list]"}
+{"q":"Web.Contents(\"a\", 1)","a":"error Expression.Error | [Value = 1, Type = type nullable [optional Query = nullable record, optional ApiKeyName = nullable text, optional Headers = nullable record, optional Timeout = nullable duration, optional ExcludedFromCacheKey = nullable list, optional IsRetry = nullable logical, optional ManualStatusHandling = nullable list, optional RelativePath = nullable text, optional Content = nullable binary]]"}
+{"q":"Web.Headers(\"a\")","a":"error DataSource.Error | \"a\""}
+{"q":"Web.Headers(null)","a":"error Expression.Error | [Value = null, Type = type text]"}
+{"q":"Web.Headers(\"a\", [Content = #binary({})])","a":"error Expression.Error | binary "}
+{"q":"Web.BrowserContents(\"a\")","a":"error DataSource.Error | [Url = \"https://a/\", HttpStatusCode = 0, ErrorCode = \"HostNameNotResolved\"]"}
+{"q":"Web.BrowserContents(null)","a":"error Expression.Error | [Value = null, Type = type text]"}
+{"q":"Web.BrowserContents(\"a\", [Other = 1])","a":"error DataSource.Error | 1"}
+{"q":"OData.Feed(\"a\")","a":"error DataSource.Error | <[DataSourceKind = text, DataSourcePath = text]> [DataSourceKind = \"OData\", DataSourcePath = \"http://a/\"]"}
+{"q":"OData.Feed(\"\")","a":"error DataFormat.Error | \"\""}
+{"q":"OData.Feed(null)","a":"error Expression.Error | [Value = null, Type = type text]"}
+{"q":"OData.Feed(\"a\", null, [Other = 1])","a":"error Expression.Error | null"}
+{"q":"OData.Feed(\"a\", 1)","a":"error Expression.Error | [Value = 1, Type = type nullable record]"}
+{"q":"OData.Feed(\"a\", null, 1)","a":"error Expression.Error | 1"}
+{"q":"OData.Feed(\"a\", [a = 1], [Headers = [a = \"1\"]])","a":"error Expression.Error | null"}
+{"q":"Pdf.Tables(#binary({}))","a":"error DataSource.Error | null"}
+{"q":"Pdf.Tables(#binary({1, 2, 3}))","a":"error DataSource.Error | null"}
+{"q":"Pdf.Tables(#binary({}), [Other = 1])","a":"error Expression.Error | null"}
+{"q":"Pdf.Tables(#binary({}), [Implementation = \"9\"])","a":"error Expression.Error | null"}
+{"q":"Pdf.Tables(#binary({}), [StartPage = 0])","a":"error Expression.Error | null"}
+{"q":"Pdf.Tables(#binary({}), [StartPage = 2, EndPage = 1])","a":"error Expression.Error | null"}
+{"q":"Pdf.Tables(#binary({}), [MultiPageTables = 1])","a":"error Expression.Error | null"}
+{"q":"Pdf.Tables(null)","a":"error Expression.Error | [Value = null, Type = type binary]"}
+{"q":"Pdf.Tables(\"a\")","a":"error Expression.Error | [Value = \"a\", Type = type binary]"}

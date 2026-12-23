@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using System.Globalization;
 using System.Text.Json;
+using FreeSlate;
 using FreeSlate.Mashup;
 
 namespace XlsxCheck.Mashup;
@@ -8,12 +9,25 @@ namespace XlsxCheck.Mashup;
 /// <summary>Evaluates the expressions of questions/m with the engine and holds their values against Excel's.</summary>
 static class MashupCheck
 {
-    /// <summary>What the machine of the Excel that answered told it.</summary>
-    sealed class Asked(DateTime when) : IMashupHost
+    /// <summary>What the machine of the Excel that answered told it, and the files made for the questions.</summary>
+    sealed class Asked(DateTime when, string? workbook) : IMashupHost
     {
         public string Region => "de-DE";
         public TimeZoneInfo TimeZone { get; } = TimeZoneInfo.FindSystemTimeZoneById("W. Europe Standard Time");
         public DateTimeOffset Now => new(when, TimeZone.GetUtcOffset(when));
+        public Workbook? CurrentWorkbook { get; } = workbook == null ? null : Opened(Path.Combine(MashupFiles.Folder, workbook));
+        public byte[] ReadFile(string path) => Directory.Exists(Allowed(path)) ? throw new MException("Expression.Error", "This is a folder.", MText.Of(path)) : File.ReadAllBytes(path);
+        public IEnumerable<MashupFile> ReadFolder(string path) => new DirectoryInfo(Allowed(path)).EnumerateFileSystemInfos().Select(MashupFile.Of);
+
+        static Workbook Opened(string path)
+        {
+            var book = Workbook.Open(path);
+            // The Excel that was asked speaks German, and calls the names of its own so.
+            book.Culture = FreeSlate.Xlsx.Culture.Get("de-DE");
+            return book;
+        }
+
+        static string Allowed(string path) => Path.GetFullPath(path).StartsWith(MashupFiles.Folder, StringComparison.OrdinalIgnoreCase) ? path : throw new FileNotFoundException("There is no such file here.", path);
     }
 
     /// <summary>The questions the engine answers otherwise than Excel for a reason: known.tsv beside the questions names them with it.</summary>
@@ -98,8 +112,8 @@ static class MashupCheck
             using var limit = new CancellationTokenSource(TimeSpan.FromSeconds(20));
             try
             {
-                var describe = (MFunction)new MashupEngine(new Asked(when), limit.Token).Evaluate(query);
-                return ((MText)describe.Invoke(MText.Of(question.Text))).Text;
+                var describe = (MFunction)new MashupEngine(new Asked(when, questions.Workbook), limit.Token).Evaluate(query);
+                return MashupFiles.Without(((MText)describe.Invoke(MText.Of(MashupFiles.With(question.Text)))).Text);
             }
             catch (MException error)
             {
