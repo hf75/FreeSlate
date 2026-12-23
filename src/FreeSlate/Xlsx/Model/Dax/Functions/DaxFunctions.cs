@@ -100,6 +100,7 @@ static partial class DaxFunctions
         AddFinance(all);
         AddParents(all);
         AddWindows(all);
+        AddVisuals(all);
         AddInfo(all);
         return all;
     }

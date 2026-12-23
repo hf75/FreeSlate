@@ -24,6 +24,9 @@ public static class DaxRename
                     if (question.Text[0] is not ('=' or '?') || question.Ordered)
                         continue;
                     var text = question.Text[1..].Trim();
+                    // What says how things are called says something else then.
+                    if (Array.Exists(Names, n => text.Contains(n, StringComparison.OrdinalIgnoreCase)))
+                        continue;
                     var before = Ask(model, text, question.Text[0] == '?');
                     if (before.StartsWith("error", StringComparison.Ordinal))
                         continue;
@@ -76,6 +79,8 @@ public static class DaxRename
         Console.WriteLine($"{asked} formulas under other names, {apart} otherwise; {restored} have their text again");
         return apart == 0 ? 0 : 2;
     }
+
+    static readonly string[] Names = ["TOCSV(", "TOJSON(", "COLUMNSTATISTICS(", "INFO.", "NAMEOF("];
 
     static string Shortened(string text) => text.Length > 200 ? text[..200] + "…" : text;
 

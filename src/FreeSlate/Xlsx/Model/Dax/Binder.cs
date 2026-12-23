@@ -85,7 +85,11 @@ sealed partial class Binder
         return ConvertNode.To(node, type);
     }
 
-    public TableNode Table(Syntax syntax) => Bind(syntax) as TableNode ?? throw Wrong("A table is expected here.", syntax);
+    public TableNode Table(Syntax syntax)
+    {
+        wanted = syntax;
+        return Bind(syntax) as TableNode ?? throw Wrong("A table is expected here.", syntax);
+    }
 
     public Node Bind(Syntax syntax)
     {
@@ -140,12 +144,16 @@ sealed partial class Binder
     {
         if (Variable(name.Table!) is { } variable)
             return Means(name, null, variable);
+        if (!name.Quoted && !DaxWords.IsPlain(name.Table!, true))
+            throw new DaxException(DaxError.Syntax, $"{name.Table} is a word of the language{(IsKnown(name) ? $": the table is written '{name.Table}'" : "")}.", name.Start, name.Length);
         if (Program.Tables.TryGetValue(name.Table!, out var made))
             return Means(name, null, new VariableTableNode(made.Place, (TableNode)made.Value, true));
         if (Store[name.Table!] is { } table)
             return Means(name, table, new ModelTableNode(table));
-        throw Unknown($"There is no table or variable {DaxLexer.Table(name.Table!)}.", name);
+        throw Unknown($"There is no table or variable {DaxLexer.Table(name.Table!)}{Visually}.", name);
     }
+
+    string Visually => Visual == null ? "" : " in the visual, whose calculations see nothing else";
 
     /// <summary>Notes what a name means, for somebody who asks.</summary>
     public T Means<T>(NameSyntax name, object? meaning, T made)
@@ -204,8 +212,12 @@ sealed partial class Binder
             return InCondition ? throw Wrong($"The measure {name} cannot stand in a condition among the filters of CALCULATE; FILTER takes one.", name)
                 : new MeasureNode(measure, measure.Body(Program), Transition());
         }
-        return null;
+        // In the calculation of a visual [Sales] is what the cell has, also after COLLAPSE has gone to another.
+        return Visual != null && Find(name) is { } own ? Means(name, own, Cell(own)) : null;
     }
+
+    /// <summary>Whether a name without brackets is that of a variable or a table.</summary>
+    public bool IsKnown(NameSyntax name) => Variable(name.Table!) != null || Program.Tables.ContainsKey(name.Table!) || Store[name.Table!] != null;
 
     /// <summary>Whether there is a row at hand that has the column.</summary>
     public bool HasRow(ColumnStore column) => scopes.Exists(s => s.Open == null && !s.Hidden && s.Schema.Find(column) >= 0);
@@ -220,8 +232,8 @@ sealed partial class Binder
                 : $"The column {column} has no single value here: there is no row at hand. An aggregation such as SUM or MAX gives one.", name);
         }
         if (name.Table != null && Store[name.Table] == null && !Program.Tables.ContainsKey(name.Table))
-            return Unknown($"There is no table {DaxLexer.Table(name.Table)}.", name);
-        return Unknown($"There is no column or measure {name}.", name);
+            return Unknown($"There is no table {DaxLexer.Table(name.Table)}{Visually}.", name);
+        return Unknown($"There is no column or measure {name}{Visually}.", name);
     }
 
     /// <summary>The column of the model a name means; null where there is none.</summary>

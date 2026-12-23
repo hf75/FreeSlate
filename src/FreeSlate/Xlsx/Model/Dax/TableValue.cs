@@ -9,7 +9,7 @@ sealed record ColumnInfo(string? Table, string Name, DaxType Type, ColumnStore? 
     /// <summary>The name as results show it: Sales[Amount] or [Total].</summary>
     public string FullName => (Table ?? "") + "[" + Name + "]";
 
-    public static ColumnInfo Of(ColumnStore column, int part = -1) => new(column.Table.Name, column.Name, column.Type, column, part, column.Model?.Format ?? "");
+    public static ColumnInfo Of(ColumnStore column, int part = -1) => new(column.Table.Name, column.Name, column.Type, column, part, column.Format);
 }
 
 /// <summary>What is known of a table before it is calculated: its columns and the tables of the model whose rows it takes whole.</summary>

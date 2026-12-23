@@ -220,6 +220,9 @@ sealed class Arrangement : Node
     readonly Uniqueness uniqueness;
     readonly Transition? outside;
 
+    /// <summary>For each row the part it is in besides, where the table is known beforehand: that of a visual.</summary>
+    readonly int[]? split;
+
     /// <summary>Whether an order that was worked out can serve again, and whether it depends on the filters.</summary>
     readonly bool isKept, isFiltered;
 
@@ -241,9 +244,10 @@ sealed class Arrangement : Node
     /// <param name="matches">Those with rows at hand first, and of the others those of one table together.</param>
     /// <param name="outside">What the rows at hand further out become for the measures among the keys.</param>
     /// <param name="isDirect">Whether the keys read those rows, or variables, themselves.</param>
-    public Arrangement(TableNode table, int place, (int Column, ColumnStore? Source, int Part)[] parts, OrderKey[] keys, RowMatch[] matches, Uniqueness uniqueness, Transition? outside, bool isDirect)
+    public Arrangement(TableNode table, int place, (int Column, ColumnStore? Source, int Part)[] parts, OrderKey[] keys, RowMatch[] matches, Uniqueness uniqueness, Transition? outside, bool isDirect,
+        int[]? split = null)
     {
-        (this.table, this.place, this.parts, this.keys, this.matches, this.uniqueness, this.outside) = (table, place, parts, keys, matches, uniqueness, outside);
+        (this.table, this.place, this.parts, this.keys, this.matches, this.uniqueness, this.outside, this.split) = (table, place, parts, keys, matches, uniqueness, outside, split);
         var ordering = new Keys(keys);
         Uses(Order = new Ordered(ordering, place, table));
         foreach (var match in matches)
@@ -437,10 +441,11 @@ sealed class Arrangement : Node
     {
         var count = rows.Count;
         run.Step();
-        var partCount = Tuples.Groups([.. parts.Select(p => Tuples.Risen(Summary.Vector(rows, p.Column, p.Source, p.Part).Codes(count, run.Collation)))], count, out var partOf);
+        var own = parts.Select(p => Tuples.Risen(Summary.Vector(rows, p.Column, p.Source, p.Part).Codes(count, run.Collation)));
+        var partCount = Tuples.Groups([.. split == null ? own : own.Append(split)], count, out var partOf);
         var ranks = new List<int[]>(keys.Length + 1);
         for (var i = 0; i < keys.Length; i++)
-            ranks.Add(Ranked(values[i] is { } own ? ValueVector.Of(own, run.Collation) : rows.Columns[keys[i].Column], count, keys[i].Descending, keys[i].Blanks, run));
+            ranks.Add(Ranked(values[i] is { } made ? ValueVector.Of(made, run.Collation) : rows.Columns[keys[i].Column], count, keys[i].Descending, keys[i].Blanks, run));
         var order = Sorted(partOf, ranks, count);
         if (uniqueness != Uniqueness.None && HasTwins())
         {

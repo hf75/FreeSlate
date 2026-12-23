@@ -41,7 +41,7 @@ sealed class RelatedNode : ScalarNode
 
     public RelatedNode(int place, int part, ColumnStore column) : base(column.Type)
     {
-        (this.place, this.part, this.column, Format) = (place, part, column, column.Model?.Format ?? "");
+        (this.place, this.part, this.column, Format) = (place, part, column, column.Format);
         (Rows, Follows) = (Bit(place), true);
     }
 

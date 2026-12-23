@@ -375,7 +375,7 @@ sealed class SelectedValueNode : ScalarNode
     readonly ScalarNode? otherwise;
 
     public SelectedValueNode(ColumnStore column, ScalarNode? otherwise) : base(otherwise == null ? column.Type : DaxTypes.Common(column.Type, otherwise.Type)) =>
-        (this.column, this.otherwise, Format, Reads) = (column, Uses(otherwise), column.Model?.Format ?? "", Bit(column.Table.Index));
+        (this.column, this.otherwise, Format, Reads) = (column, Uses(otherwise), column.Format, Bit(column.Table.Index));
 
     public override ModelValue Evaluate(Frame frame, FilterContext filters)
     {
@@ -424,7 +424,7 @@ sealed class LookUpNode : ScalarNode
     public LookUpNode(ColumnStore result, (ColumnStore Column, ScalarNode Value)[] pairs, ScalarNode? otherwise) :
         base(otherwise == null ? result.Type : DaxTypes.Common(result.Type, otherwise.Type))
     {
-        (this.result, this.pairs, this.otherwise, Format) = (result, pairs, Uses(otherwise), result.Model?.Format ?? "");
+        (this.result, this.pairs, this.otherwise, Format) = (result, pairs, Uses(otherwise), result.Format);
         foreach (var (_, value) in pairs)
             Uses(value);
     }

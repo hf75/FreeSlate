@@ -33,11 +33,11 @@ sealed class Program
         Store = store;
         foreach (var table in store.Tables)
         {
-            foreach (var measure in table.Table!.Measures)
+            foreach (var measure in table.Table?.Measures ?? [])
                 measures[measure.Name] = new Measure(measure.Name, table, measure.Formula, null) { Format = measure.Format, Model = measure };
         }
         // What makes a measure a key figure are measures of their own, which formulas can name: in a file the goal of [Total] is [_Total Goal].
-        foreach (var measure in store.Tables.SelectMany(t => t.Table!.Measures))
+        foreach (var measure in store.Tables.SelectMany(t => t.Table?.Measures ?? []))
         {
             if (measure.Kpi is not { } kpi)
                 continue;

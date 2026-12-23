@@ -17,16 +17,27 @@ sealed class ModelStore
     /// <summary>Columns a query adds, with their tables by name.</summary>
     readonly (string Table, string Name, ModelData Data)[] added = [];
 
-    /// <summary>The model with one more column, for a query that defines it.</summary>
-    public ModelStore With(TableStore table, string name, ModelData data) => new(Model, this, [.. added, (table.Name, name, data)]) { version = version };
+    /// <summary>Tables a query adds.</summary>
+    readonly MadeTable[] made = [];
 
-    ModelStore(DataModel model, ModelStore? before, params (string Table, string Name, ModelData Data)[] added)
+    /// <summary>The model with one more column, for a query that defines it.</summary>
+    public ModelStore With(TableStore table, string name, ModelData data) => new(Model, this, false, [.. added, (table.Name, name, data)], made) { version = version };
+
+    /// <summary>The model with one more table, for a query that defines it.</summary>
+    public ModelStore With(MadeTable table) => new(Model, this, false, added, [.. made, table]) { version = version };
+
+    /// <summary>A model of such a table alone: what the calculations of a visual see.</summary>
+    public ModelStore Alone(MadeTable table) => new(Model, this, true, [], [table]) { version = version };
+
+    /// <param name="isAlone">Whether the tables of the model are left out.</param>
+    ModelStore(DataModel model, ModelStore? before, bool isAlone, (string Table, string Name, ModelData Data)[] added, MadeTable[] made)
     {
-        (Model, this.added) = (model, added);
+        (Model, this.added, this.made) = (model, added, made);
         Collation = before != null && before.Collation.Culture == CultureOf(model.Language) ? before.Collation : new Collation(CultureOf(model.Language));
-        Tables = new TableStore[model.Tables.Count];
+        var own = isAlone ? 0 : model.Tables.Count;
+        Tables = new TableStore[own + made.Length];
         named = new Dictionary<string, TableStore>(Tables.Length, StringComparer.OrdinalIgnoreCase);
-        for (var i = 0; i < Tables.Length; i++)
+        for (var i = 0; i < own; i++)
         {
             var table = model.Tables[i];
             var store = new TableStore(this, i, table.Name, table.Rows, table);
@@ -38,15 +49,15 @@ sealed class ModelStore
                 var same = kept == null ? null : k < kept.Columns.Length && ReferenceEquals(kept.Columns[k].Model, column) ? kept.Columns[k] : Array.Find(kept.Columns, c => ReferenceEquals(c.Model, column));
                 store.Columns[k] = same != null && same.IsOf(column) ? new ColumnStore(store, k, same) : new ColumnStore(store, k, column);
             }
-            foreach (var (home, name, data) in added)
-            {
-                if (DataModel.Same(home, table.Name))
-                    store.Columns = [.. store.Columns, new ColumnStore(store, store.Columns.Length, name, data)];
-            }
-            Tables[i] = store;
-            named[table.Name] = store;
+            Add(store);
         }
-        Relations = new Relation[model.Relationships.Count];
+        for (var i = 0; i < made.Length; i++)
+        {
+            var store = new TableStore(this, own + i, made[i].Name, made[i].Rows, null);
+            store.Columns = [.. made[i].Columns.Select((c, k) => new ColumnStore(store, k, c.Name, c.Data, c.Format))];
+            Add(store);
+        }
+        Relations = new Relation[isAlone ? 0 : model.Relationships.Count];
         for (var i = 0; i < Relations.Length; i++)
         {
             var relationship = model.Relationships[i];
@@ -56,6 +67,17 @@ sealed class ModelStore
             to.Table.Downs.Add(Relations[i]);
         }
         expansions = new Expansion?[Tables.Length];
+
+        void Add(TableStore store)
+        {
+            foreach (var (home, name, data) in added)
+            {
+                if (DataModel.Same(home, store.Name))
+                    store.Columns = [.. store.Columns, new ColumnStore(store, store.Columns.Length, name, data)];
+            }
+            Tables[store.Index] = store;
+            named[store.Name] = store;
+        }
     }
 
     /// <summary>
@@ -75,7 +97,7 @@ sealed class ModelStore
         lock (model.StoreLock)
         {
             if (model.Store is not { } store || store.version != model.Version || store.Collation.Culture != CultureOf(model.Language))
-                model.Store = store = new ModelStore(model, model.Store) { version = model.Version };
+                model.Store = store = new ModelStore(model, model.Store, false, [], []) { version = model.Version };
             return store;
         }
     }
@@ -123,6 +145,11 @@ sealed class ModelStore
         }
     }
 }
+
+/// <summary>A table that a query adds to the model, with columns that are its own.</summary>
+sealed record MadeTable(string Name, int Rows, MadeColumn[] Columns);
+
+sealed record MadeColumn(string Name, ModelData Data, string Format);
 
 /// <summary>
 /// A table with all tables its rows belong to a row of: the relationships from many to one, one after the other. A formula sees such a row as one

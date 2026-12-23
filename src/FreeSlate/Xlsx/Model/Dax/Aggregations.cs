@@ -591,7 +591,7 @@ sealed class AggregateNode : ScalarNode
     readonly ColumnStore column;
 
     public AggregateNode(Aggregation aggregation, ColumnStore column) : base(aggregation.Type(column.Type)) =>
-        (this.aggregation, this.column, Reads, Format) = (aggregation, column, Bit(column.Table.Index), aggregation is CountAggregation ? "" : column.Model?.Format ?? "");
+        (this.aggregation, this.column, Reads, Format) = (aggregation, column, Bit(column.Table.Index), aggregation is CountAggregation ? "" : column.Format);
 
     public override ModelValue Evaluate(Frame frame, FilterContext filters)
     {

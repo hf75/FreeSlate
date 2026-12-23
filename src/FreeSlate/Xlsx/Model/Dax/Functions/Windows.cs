@@ -69,6 +69,9 @@ sealed class WindowCall(CallSyntax call)
     public CallSyntax? OrderBy, PartitionBy, MatchBy;
     public BlankPlace Blanks;
 
+    /// <summary>In the calculation of a visual the words for the axes in the place of a table, and what parts them.</summary>
+    public Syntax? Axes, Reset;
+
     public static WindowCall Of(Binder b, CallSyntax call, int from)
     {
         var read = new WindowCall(call);
@@ -94,8 +97,14 @@ sealed class WindowCall(CallSyntax call)
                         throw Binder.Wrong("Where blanks stand is said twice.", word);
                     (read.Blanks, blanks) = (place, true);
                     break;
-                case var word when IsAxis(b.Word(word)):
-                    throw Binder.Wrong($"{((NameSyntax)word).Table} belongs to the axes of a visual, and here is none.", word);
+                case var word when (IsAxis(b.Word(word)) || IsReset(b.Word(word))) && !b.IsKnown((NameSyntax)word):
+                    if (b.Visual == null)
+                        throw Binder.Wrong($"{((NameSyntax)word).Table} belongs to the axes of a visual, and here is none.", word);
+                    Name(ref IsReset(b.Word(word)) ? ref read.Reset : ref read.Axes, word);
+                    break;
+                case var reset when b.Visual != null && (reset is NameSyntax { Column: not null } || Number(reset) != null):
+                    Name(ref read.Reset, reset);
+                    break;
                 case var table when read is { Table: null, OrderBy: null, PartitionBy: null, MatchBy: null } && !blanks:
                     read.Table = table;
                     break;
@@ -105,13 +114,25 @@ sealed class WindowCall(CallSyntax call)
         }
         return read;
 
+        void Name(ref Syntax? into, Syntax word) => into = into == null ? word : throw Binder.Wrong($"{call.Name} takes one axis and one reset.", word);
+
         void Take(ref CallSyntax? into, CallSyntax clause) => into = into == null ? clause : throw Binder.Wrong($"{clause.Name} stands here twice.", clause);
     }
 
     /// <summary>Where a word says that blanks stand.</summary>
     static BlankPlace? Blank(string? word) => word switch { "DEFAULT" or "KEEP" => BlankPlace.Usual, "FIRST" => BlankPlace.First, "LAST" => BlankPlace.Last, _ => null };
 
-    static bool IsAxis(string? word) => word != null && word.Split(' ') is var words && Array.TrueForAll(words, w => w is "ROWS" or "COLUMNS" or "ROWPAGES" or "NONE" or "HIGHESTPARENT" or "LOWESTPARENT");
+    public static bool IsAxis(string? word) => word != null && Array.TrueForAll(word.Split(' '), w => w is "ROWS" or "COLUMNS" or "ROWPAGES");
+
+    static bool IsReset(string? word) => word is "NONE" or "HIGHESTPARENT" or "LOWESTPARENT";
+
+    /// <summary>A whole number that is written out, with or without a minus.</summary>
+    public static long? Number(Syntax? syntax) => syntax switch
+    {
+        ConstantSyntax { Value: { IsBlank: false, Type: ModelType.WholeNumber } value } => value.Whole,
+        UnarySyntax { Op: Operator.Minus, Operand: ConstantSyntax { Value: { IsBlank: false, Type: ModelType.WholeNumber } value } } => -value.Whole,
+        _ => null,
+    };
 
     /// <summary>The keys of ORDERBY: each a formula, and behind it which way it goes and where its blanks stand.</summary>
     public List<(Syntax Key, bool Descending, BlankPlace Blanks)> Keys(Binder b)
@@ -158,6 +179,10 @@ sealed partial class Binder
     /// <summary>Makes ready the table of a window function with its order, and by what the row at hand is found in it.</summary>
     public Arrangement Arrange(WindowCall call, WindowKind kind)
     {
+        if (Visual != null && call.Table == null)
+            return Along(call, kind);
+        if ((call.Axes ?? call.Reset) is { } word)
+            throw Wrong($"{call.Call.Name} goes along the axes of the visual or through a table, not both.", word);
         var name = call.Call.Name;
         var sorted = call.Keys(this);
         var parts = call.PartitionBy?.Arguments ?? [];
@@ -189,13 +214,7 @@ sealed partial class Binder
         var partition = Array.ConvertAll(parts, p => Of(p, "PARTITIONBY"));
         var matched = Array.ConvertAll(call.MatchBy?.Arguments ?? [], m => Of(m, "MATCHBY"));
         var outside = Transition();
-        var before = direct;
-        direct = 0;
-        var keys = Over(table, out var place, () => sorted.ConvertAll(s => Scalar(s.Key) is var value && value is ColumnNode column && column.Place == Innermost
-            ? new OrderKey(column.Column, null, s.Descending, s.Blanks) : new OrderKey(-1, value, s.Descending, s.Blanks)));
-        // A place beyond those with a bit of their own cannot be told from others.
-        var isDirect = place >= 63 || (direct & ~Node.Bit(place)) != 0;
-        direct |= before;
+        var keys = Keys(table, sorted, out var place, out var isDirect);
         if (keys.Count == 0)
         {
             for (var i = 0; i < schema.Columns.Length; i++)
@@ -268,6 +287,20 @@ sealed partial class Binder
             }
             return isNeeded ? throw Wrong($"No row at hand has the column {info.FullName}, by which {name} looks for it.", call.Call) : null;
         }
+    }
+
+    /// <summary>The keys a table is sorted by, made ready for its rows.</summary>
+    /// <param name="isDirect">Whether they read rows further out themselves.</param>
+    List<OrderKey> Keys(TableNode table, List<(Syntax Key, bool Descending, BlankPlace Blanks)> sorted, out int place, out bool isDirect)
+    {
+        var before = direct;
+        direct = 0;
+        var keys = Over(table, out place, () => sorted.ConvertAll(s => Scalar(s.Key) is var value && value is ColumnNode column && column.Place == Innermost
+            ? new OrderKey(column.Column, null, s.Descending, s.Blanks) : new OrderKey(-1, value, s.Descending, s.Blanks)));
+        // A place beyond those with a bit of their own cannot be told from others.
+        isDirect = place >= 63 || (direct & ~Node.Bit(place)) != 0;
+        direct |= before;
+        return keys;
     }
 
     /// <summary>The rows at hand that have a column of the model; below zero where none do.</summary>

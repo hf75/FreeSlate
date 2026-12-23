@@ -297,7 +297,9 @@ sealed class DaxParser
                         return Expression();
                     case DaxWord.Asc or DaxWord.Desc:
                         return Direction();
-                    case DaxWord.None or >= DaxWord.With:
+                    case DaxWord.Rows or DaxWord.Columns or DaxWord.RowPages when Following == Lexeme.Word && IsAxis(tokens[at + 1]):
+                        return Axes();
+                    case DaxWord.None or DaxWord.Function or >= DaxWord.With:
                         return Following == Lexeme.Open ? Call() : Name();
                     case DaxWord.Table or DaxWord.Column or DaxWord.Measure when Following is Lexeme.Comma or Lexeme.Close:
                         // NAMEOF(Sales[Qty], TABLE): there they say what is asked for.
@@ -334,8 +336,12 @@ sealed class DaxParser
             return new NameSyntax(token.Start, token.End, name, null, token.Kind == Lexeme.Quoted);
         var column = Text(Now);
         at++;
-        return new NameSyntax(token.Start, Behind, name, column, token.Kind == Lexeme.Quoted);
+        return NoWord(new NameSyntax(token.Start, Behind, name, column, token.Kind == Lexeme.Quoted), token);
     }
+
+    /// <summary>Refuses a table's name that is a word of the language and stands without quotation marks (measured).</summary>
+    NameSyntax NoWord(NameSyntax name, Token token) => name.Quoted || DaxWords.IsPlain(name.Table!, false) ? name
+        : throw new DaxException(DaxError.Syntax, $"{name.Table} is a word of the language: the table is written '{name.Table}'.", token.Start, token.Length);
 
     /// <summary>( expression ), or several values that belong together: ( a, b ).</summary>
     Syntax Parentheses()
@@ -367,6 +373,18 @@ sealed class DaxParser
             at += 2;
         }
         return new NameSyntax(start.Start, Behind, word, null, false);
+    }
+
+    bool IsAxis(Token token) => DaxWords.Of(Span(token)) is DaxWord.Rows or DaxWord.Columns or DaxWord.RowPages;
+
+    /// <summary>Several axes of a visual one after the other: ROWS COLUMNS.</summary>
+    NameSyntax Axes()
+    {
+        var start = Now.Start;
+        var words = new List<string>();
+        while (Kind == Lexeme.Word && IsAxis(Now))
+            words.Add(Text(tokens[at++]));
+        return new NameSyntax(start, Behind, string.Join(' ', words), null, false);
     }
 
     RowsSyntax Rows()
@@ -443,7 +461,8 @@ sealed class DaxParser
         at++;
         if (Kind is not (Lexeme.Word or Lexeme.Quoted))
             throw Kind is Lexeme.End or Lexeme.Bad ? Unexpected() : Wrong("The name of a table is missing.");
-        var name = Name();
+        var first = Now;
+        var name = NoWord(Name(), first);
         if (name.Column == null != (kind == DaxWord.Table))
             throw new DaxException(DaxError.Syntax, kind == DaxWord.Table ? "A table has a name without brackets." : "The name is written Table[Name].", name.Start, name.Length);
         Take(Lexeme.Equal, "'='");
@@ -494,10 +513,9 @@ sealed class DaxParser
         var axes = new List<AxisSyntax>();
         while (Passed(DaxWord.Axis))
         {
-            var rows = Word == DaxWord.Rows;
-            if (!rows && Word != DaxWord.Columns)
-                throw Wrong("ROWS or COLUMNS is missing.");
-            at++;
+            if (!IsAxis(Now))
+                throw Wrong("ROWS, COLUMNS or ROWPAGES is missing.");
+            var name = Text(tokens[at++]).ToUpperInvariant();
             var groups = new List<AxisGroup>();
             while (Passed(DaxWord.Group))
             {
@@ -507,8 +525,10 @@ sealed class DaxParser
                 while (Passed(Lexeme.Comma));
                 groups.Add(new AxisGroup(columns, Passed(DaxWord.Total) ? Column() : null));
             }
-            axes.Add(new AxisSyntax(rows, groups, [.. OrderBy()]));
+            axes.Add(new AxisSyntax(name, groups, OrderBy()));
         }
+        if (axes.Count == 0)
+            throw Wrong("AXIS is missing.");
         string? densify = null;
         if (Passed(DaxWord.Densify))
             densify = Text(Take(Lexeme.Text, "The name of the column that tells added rows"));

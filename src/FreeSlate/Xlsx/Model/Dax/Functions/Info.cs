@@ -264,7 +264,7 @@ sealed class StatisticsNode : TableNode
         if (filters.Filters.Length > 0)
             throw new DaxException(DaxError.Value, "COLUMNSTATISTICS tells about whole columns; nothing may be filtered.");
         var rows = new List<ModelValue[]>();
-        foreach (var column in run.Store.Tables.SelectMany(t => t.Columns))
+        foreach (var column in run.Store.Tables.Where(t => t.Table != null).SelectMany(t => t.Columns))
         {
             run.Step();
             var there = new bool[column.Values.Length];
