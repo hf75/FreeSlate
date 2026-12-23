@@ -1,0 +1,20 @@
+# Columns that need every number of bits, runs of several lengths, numbers with and without a dictionary.
+query Widths <<
+let
+  t0 = Table.FromList(List.Numbers(0, 20000), Splitter.SplitByNothing(), {"Index"}),
+  t1 = Table.TransformColumnTypes(t0, {{"Index", Int64.Type}}),
+  mix = List.Accumulate({1..14}, t1, (t, k) => Table.AddColumn(t, "M" & Text.From(k), (r) => Number.Mod(r[Index] * 7919, Number.Power(2, k)) * 3 - 5, Int64.Type)),
+  hash = List.Accumulate({1, 2, 5, 9, 13}, mix, (t, k) => Table.AddColumn(t, "H" & Text.From(k), (r) => Number.Mod(Number.Mod(r[Index] * 7919, Number.Power(2, k)) * 1103515245 + 12345, 2147483648) * 1000003, Int64.Type)),
+  runs = List.Accumulate({10, 64, 100, 1000, 6000}, hash, (t, k) => Table.AddColumn(t, "R" & Text.From(k), (r) => Number.IntegerDivide(r[Index], k), Int64.Type)),
+  real = Table.AddColumn(runs, "Real", each Number.Sqrt([Index] * 17 - 100000), type number),
+  tens = Table.AddColumn(real, "Tens", each if [Index] < 5 then null else ([Index] - 700) / 10, type number),
+  cent = Table.AddColumn(tens, "Cent", each Number.Mod([Index] * 37, 5000) / 100, type number),
+  money = Table.AddColumn(cent, "Money", each Number.Mod([Index] * 37, 5000) / 10000 - 1, Currency.Type),
+  rich = Table.AddColumn(money, "Rich", each if Number.Mod([Index], 7) = 0 then null else [Index] * 1234567.8901, Currency.Type),
+  when = Table.AddColumn(rich, "When", each #datetime(1890, 1, 1, 0, 0, 0) + #duration([Index], 0, [Index] * 7, 0), type datetime),
+  day = Table.AddColumn(when, "Day", each #date(1890, 1, 1) + #duration(Number.Mod([Index] * 31, 9000), 0, 0, 0), type date),
+  flag = Table.AddColumn(day, "Flag", each if Number.Mod([Index], 3) = 0 then null else Number.Mod([Index], 5) = 0, type logical),
+  big = Table.AddColumn(flag, "Big", each if Number.Mod([Index], 2) = 0 then 9223372036854770000 - [Index] else -9223372036854770000 + [Index], Int64.Type)
+in big
+>>
+load Widths

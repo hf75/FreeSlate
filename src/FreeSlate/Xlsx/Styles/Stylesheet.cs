@@ -98,48 +98,14 @@ public sealed partial class Stylesheet
         switch (color.Kind)
         {
             case ColorKind.Rgb:
-                return Tinted(color.Value & 0xFFFFFF, color.Tint);
+                return Shade.Tinted(color.Value & 0xFFFFFF, color.Tint);
             case ColorKind.Indexed:
                 // 64 and 65 are the system's colors for text and background.
-                return color.Value < (uint)indexed.Length ? Tinted(indexed[color.Value], color.Tint) : null;
+                return color.Value < (uint)indexed.Length ? Shade.Tinted(indexed[color.Value], color.Tint) : null;
             case ColorKind.Theme:
-                return color.Value < (uint)theme.Length ? Tinted(theme[color.Value], color.Tint) : null;
+                return color.Value < (uint)theme.Length ? Shade.Tinted(theme[color.Value], color.Tint) : null;
             default:
                 return null;
-        }
-    }
-
-    /// <summary>A color made lighter (a tint above zero) or darker (below zero) the way Excel does it: by its lightness, hue and saturation kept.</summary>
-    static uint Tinted(uint rgb, double tint)
-    {
-        if (tint == 0)
-            return rgb;
-        double r = (rgb >> 16 & 0xFF) / 255.0, g = (rgb >> 8 & 0xFF) / 255.0, b = (rgb & 0xFF) / 255.0;
-        double max = Math.Max(r, Math.Max(g, b)), min = Math.Min(r, Math.Min(g, b));
-        double hue = 0, saturation = 0, lightness = (max + min) / 2;
-        if (max != min)
-        {
-            var delta = max - min;
-            saturation = lightness > 0.5 ? delta / (2 - max - min) : delta / (max + min);
-            hue = max == r ? (g - b) / delta + (g < b ? 6 : 0) : max == g ? (b - r) / delta + 2 : (r - g) / delta + 4;
-            hue /= 6;
-        }
-        lightness = tint < 0 ? lightness * (1 + tint) : lightness * (1 - tint) + tint;
-        if (saturation == 0)
-        {
-            var gray = (uint)Math.Round(lightness * 255);
-            return gray << 16 | gray << 8 | gray;
-        }
-        var q = lightness < 0.5 ? lightness * (1 + saturation) : lightness + saturation - lightness * saturation;
-        var p = 2 * lightness - q;
-        return Channel(p, q, hue + 1.0 / 3) << 16 | Channel(p, q, hue) << 8 | Channel(p, q, hue - 1.0 / 3);
-
-        static uint Channel(double p, double q, double t)
-        {
-            if (t < 0) t += 1;
-            if (t > 1) t -= 1;
-            var value = t < 1.0 / 6 ? p + (q - p) * 6 * t : t < 0.5 ? q : t < 2.0 / 3 ? p + (q - p) * (2.0 / 3 - t) * 6 : p;
-            return (uint)Math.Clamp(Math.Round(value * 255), 0, 255);
         }
     }
 
@@ -280,7 +246,10 @@ public sealed partial class Stylesheet
                 if (i >= order.Length)
                     break;
                 var color = entry.Elements().FirstOrDefault();
-                var value = color?.Name.LocalName == "sysClr" ? (string?)color.Attribute("lastClr") : (string?)color?.Attribute("val");
+                // Colors of the system are what they are where the workbook is open, whatever they were where it was saved:
+                // the text of windows black and their ground white, as Windows has them.
+                var value = color?.Name.LocalName != "sysClr" ? (string?)color?.Attribute("val")
+                    : (string?)color.Attribute("val") switch { "windowText" => "000000", "window" => "FFFFFF", _ => (string?)color.Attribute("lastClr") };
                 if (value != null)
                     theme[order[i]] = Hex(value) & 0xFFFFFF;
                 i++;
