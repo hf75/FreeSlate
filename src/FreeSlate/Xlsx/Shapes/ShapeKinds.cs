@@ -202,6 +202,7 @@ static class ShapeKinds
         180|chartX|0||Form|
         181|chartStar|0||Form|
         182|chartPlus|0||Form|
+        183|lineInv|2|Straight Connector|Gerader Verbinder|
         """;
 
     static readonly Lazy<Kind[]> All = new(() => [.. Table.Split('\n').Select(line => line.Trim().Split('|')).Select(p =>

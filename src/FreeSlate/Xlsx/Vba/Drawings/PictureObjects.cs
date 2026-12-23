@@ -20,7 +20,7 @@ sealed class PictureFormatObject(ShapeSet shapes) : SheetPart(shapes.Sheet)
         t.Property("ColorType As MsoPictureColorType", o => o.ColorType, (o, value) => o.SetColorType(value.ToInt32()));
         foreach (var (name, side) in new[] { ("CropLeft", 0), ("CropTop", 1), ("CropRight", 2), ("CropBottom", 3) })
             t.Property(name + " As Single", o => (float)o.Cut(side), (o, value) => o.Crop(side, value.ToDouble()));
-        t.Property("TransparencyColor As MsoRGBType", o => o.Clear is { } clear && Dml.Color(clear.Element(A + "clrFrom")) is { } color ? o.Colored(color) : LookPart.MixedColor, (o, value) =>
+        t.Property("TransparencyColor As Long", o => o.Clear is { } clear && Dml.Color(clear.Element(A + "clrFrom")) is { } color ? o.Colored(color) : LookPart.MixedColor, (o, value) =>
         {
             var color = value.ToInt32() is >= 0 and <= 0xFFFFFF and var number ? number : throw DrawingErrors.Bad();
             var hex = $"{color & 0xFF:X2}{color >> 8 & 0xFF:X2}{color >> 16:X2}";
@@ -31,10 +31,9 @@ sealed class PictureFormatObject(ShapeSet shapes) : SheetPart(shapes.Sheet)
         });
         t.Property("TransparentBackground As MsoTriState", o => o.Clear != null || !o.wasCleared ? -1 : 0, (o, value) =>
         {
-            if (LookPart.Flag(value))
-                return;
-            o.Effect("clrChange", null);
-            o.wasCleared = true;
+            o.wasCleared = !LookPart.Flag(value);
+            if (o.wasCleared)
+                o.Effect("clrChange", null);
         });
         t.Get("Crop As Crop", o => new CropObject(o));
         t.Inherits(Shared);

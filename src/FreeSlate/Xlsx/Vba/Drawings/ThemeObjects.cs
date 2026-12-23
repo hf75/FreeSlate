@@ -19,8 +19,10 @@ sealed class ThemeObject(Workbook book) : BookPart(book)
 /// <summary>ThemeColorScheme: the twelve colors, the dark and the light ones first (the workbook has each light one before its dark one).</summary>
 sealed class ThemeColorsObject(ThemeObject theme) : BookPart(theme.Book)
 {
-    /// <summary>Where the colors stand in the workbook's theme.</summary>
+    /// <summary>Where the colors stand in the workbook's theme, and their names there.</summary>
     static readonly int[] Places = [1, 0, 3, 2, 4, 5, 6, 7, 8, 9, 10, 11];
+
+    static readonly string[] Names = ["dk1", "lt1", "dk2", "lt2", "accent1", "accent2", "accent3", "accent4", "accent5", "accent6", "hlink", "folHlink"];
 
     public static readonly VbaType Described = VbaType.Of<ThemeColorsObject>("ThemeColorScheme", t =>
     {
@@ -28,17 +30,22 @@ sealed class ThemeColorsObject(ThemeObject theme) : BookPart(theme.Book)
         t.Method("Colors(Index As MsoThemeColorSchemeIndex) As ThemeColor", (o, a) => new ThemeColorObject(o, a[0].ToInt32() is >= 1 and var place && place <= Places.Length ? place : throw DrawingErrors.Bad()));
         t.Default("Colors");
         t.Each(o => Enumerable.Range(1, Places.Length).Select(i => (VbaValue)new ThemeColorObject(o, i)));
-        t.Method("GetCustomColor(Name As String) As MsoRGBType", (_, _) => throw DrawingErrors.Bad());
-        t.Unsupported("Load, Save", "themes are not read from files of their own");
+        t.Method("GetCustomColor(Name As String) As Long", (_, _) => throw DrawingErrors.Bad());
+        t.Refused("Load, Save", "themes are not read from files of their own");
         t.Inherits(Shared);
     });
 
+    static int Part(double part) => (int)Math.Round(Math.Clamp(part, 0, 1) * 255);
+
     public int this[int place]
     {
-        get => (int)Colors.Turned(Book.Theme.Colors[Places[place - 1]]);
+        // What drawings are colored with: a file without a theme has the colors of Excel's own there (measured).
+        get => Book.DrawingColors.Theme.Colors.TryGetValue(Names[place - 1], out var color) ? Part(color.R) | Part(color.G) << 8 | Part(color.B) << 16 : 0;
         set
         {
             var colors = Book.Theme.Colors.ToArray();
+            for (var i = 0; i < Places.Length; i++)
+                colors[Places[i]] = (uint)Colors.Turned((uint)this[i + 1]);
             colors[Places[place - 1]] = (uint)Colors.Turned((uint)value);
             Book.Theme = Book.Theme with { Colors = colors };
         }
@@ -53,7 +60,7 @@ sealed class ThemeColorObject(ThemeColorsObject colors, int place) : BookPart(co
 {
     public static readonly VbaType Described = VbaType.Of<ThemeColorObject>("ThemeColor", t =>
     {
-        t.Property("RGB As MsoRGBType", o => o.All[o.Place], (o, value) => o.All[o.Place] = value.ToInt32() is >= 0 and <= 0xFFFFFF and var color ? color : throw DrawingErrors.Bad());
+        t.Property("RGB As Long", o => o.All[o.Place], (o, value) => o.All[o.Place] = value.ToInt32() is >= 0 and <= 0xFFFFFF and var color ? color : throw DrawingErrors.Bad());
         t.Default("RGB");
         t.Get("ThemeColorSchemeIndex As MsoThemeColorSchemeIndex", o => o.Place);
         t.Inherits(Shared);
@@ -75,7 +82,7 @@ sealed class ThemeFontSchemeObject(ThemeObject theme) : BookPart(theme.Book)
     {
         t.Get("MajorFont As ThemeFonts", o => new ThemeFontsObject(o, true));
         t.Get("MinorFont As ThemeFonts", o => new ThemeFontsObject(o, false));
-        t.Unsupported("Load, Save", "themes are not read from files of their own");
+        t.Refused("Load, Save", "themes are not read from files of their own");
         t.Inherits(Shared);
     });
 
@@ -114,7 +121,7 @@ sealed class ThemeFontObject(ThemeFontsObject fonts, int place) : BookPart(fonts
 
     string Name
     {
-        get => place != 1 ? "" : fonts.Major ? Book.Theme.HeadingFont : Book.Theme.BodyFont;
+        get => place != 1 ? "" : fonts.Major ? Book.DrawingColors.Theme.MajorLatin : Book.DrawingColors.Theme.MinorLatin;
         set
         {
             if (place == 1)
@@ -131,7 +138,7 @@ sealed class ThemeEffectsObject(ThemeObject theme) : BookPart(theme.Book)
 {
     public static readonly VbaType Described = VbaType.Of<ThemeEffectsObject>("ThemeEffectScheme", t =>
     {
-        t.Unsupported("Load", "themes are not read from files of their own");
+        t.Refused("Load", "themes are not read from files of their own");
         t.Inherits(Shared);
     });
 

@@ -36,6 +36,17 @@ static partial class OfficeLibrary
 {
     static partial void AddDrawings(VbaLibrary l)
     {
+        // Both libraries have these; the objects are the same, with the members Excel's has.
+        foreach (var type in new[]
+        {
+            ColorObject.Described, FillObject.Described, LineObject.Described, ShadowObject.Described, DepthObject.Described, TextFrame2Object.Described, AdjustmentsObject.Described, CalloutObject.Described,
+            ConnectorObject.Described, FreeformBuilderObject.Described, GroupShapesObject.Described, PictureFormatObject.Described, ShapeObject.Described, ShapeNodeObject.Described, ShapeNodesObject.Described,
+            ShapeRangeObject.Described, ShapesObject.Described, TextEffectObject.Described,
+        })
+        {
+            type.Library = ExcelLibrary.Library;
+            l.Add(type);
+        }
         l.Add(GradientStopsObject.Described);
         l.Add(GradientStopObject.Described);
         l.Add(GlowObject.Described);

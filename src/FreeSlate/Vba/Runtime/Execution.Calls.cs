@@ -203,7 +203,14 @@ sealed partial class Execution
         var type = target.Type;
         if (call.KnownType != type)
             (call.Known, call.KnownType) = (type.Find(call.Name) ?? throw VbaErrors.Raise(VbaErrors.NoSuchMember), type);
-        return CallFound(call, (VbaTypeMember)call.Known!, target, i, slot);
+        try
+        {
+            return CallFound(call, (VbaTypeMember)call.Known!, target, i, slot);
+        }
+        catch (VbaException e) when (LateErrors.IsOther(e))
+        {
+            throw LateErrors.Of(e);
+        }
     }
 
     /// <summary>An instruction to be done when the procedure or the member called now has given what it works on.</summary>

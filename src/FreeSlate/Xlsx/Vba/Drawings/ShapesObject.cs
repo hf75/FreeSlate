@@ -42,8 +42,8 @@ sealed partial class ShapesObject(Worksheet sheet) : SheetPart(sheet)
         t.Method($"AddPicture({PictureFile}) As Shape", (o, a) => new ShapeObject(o.AddPicture(a)));
         t.Method($"AddPicture2({PictureFile}, Compress As MsoPictureCompress) As Shape", (o, a) => new ShapeObject(o.AddPicture(a)));
         t.Refused("AddDiagram, AddCanvas", "is of diagrams and canvases of old, which Excel has no longer");
-        t.Unsupported("Add3DModel", "models in three dimensions are kept, but not made");
-        t.Unsupported("AddSmartArt", "SmartArt is kept and shown, but not made");
+        t.Refused("Add3DModel", "models in three dimensions are kept, but not made");
+        t.Refused("AddSmartArt", "SmartArt is kept and shown, but not made");
         DescribeOthers(t);
         t.Inherits(Shared);
     });
@@ -138,7 +138,7 @@ sealed partial class ShapesObject(Worksheet sheet) : SheetPart(sheet)
         if (curves && (found.Count - 1) % 3 != 0)
             throw ExcelErrors.Failed();
         var closed = OutlineEdits.Closes(found);
-        return new ShapeObject(Sheet.AddOutline(found, closed));
+        return new ShapeObject(Sheet.AddOutline(found, closed, curves));
     }
 
     /// <summary>
@@ -184,6 +184,8 @@ sealed partial class ShapesObject(Worksheet sheet) : SheetPart(sheet)
             throw ExcelErrors.Failed();
         var made = Sheet.AddPicture(picture, Placed(a[3]), Placed(a[4]), width == -1 ? own.Width : width, height == -1 ? own.Height : height);
         made.KeepsRatio = false;
+        if (LookPart.Flag(a[1]))
+            made.LinkTo(ExcelApplication.PathOf(a, a[0].ToText()));
         return Sheet.Renumber(made);
     }
 

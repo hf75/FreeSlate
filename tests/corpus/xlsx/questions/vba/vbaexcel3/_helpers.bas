@@ -117,5 +117,6 @@ Public Function Fresh() As Worksheet
         End If
     Next
     Fresh.Name = "Data"
+    Fresh.StandardWidth = 10.71
     Fresh.Activate
 End Function

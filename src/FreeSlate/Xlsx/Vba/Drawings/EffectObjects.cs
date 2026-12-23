@@ -30,8 +30,8 @@ sealed class ShadowObject(VbaObject owner, LookPlaces places) : LookPart(owner, 
             var points = Within(value, 0, 1584);
             o.Each(p => Effects(p).Blur = points);
         });
-        t.Property("OffsetX As Single", o => o.Number(p => Effects(p).Offset.X), (o, value) => { var points = Within(value, -1584, 1584); o.Each(p => Effects(p).Offset = (points, Effects(p).Offset.Y)); });
-        t.Property("OffsetY As Single", o => o.Number(p => Effects(p).Offset.Y), (o, value) => { var points = Within(value, -1584, 1584); o.Each(p => Effects(p).Offset = (Effects(p).Offset.X, points)); });
+        t.Property("OffsetX As Single", o => o.Number(p => Shift(Effects(p).Offset.X)), (o, value) => { var points = Within(value, -1584, 1584); o.Each(p => Effects(p).Offset = (points, Effects(p).Offset.Y)); });
+        t.Property("OffsetY As Single", o => o.Number(p => Shift(Effects(p).Offset.Y)), (o, value) => { var points = Within(value, -1584, 1584); o.Each(p => Effects(p).Offset = (Effects(p).Offset.X, points)); });
         t.Method("IncrementOffsetX(Increment As Single)", (o, a) => { var points = a[0].ToDouble(); o.Each(p => Effects(p).Offset = (Effects(p).Offset.X + points, Effects(p).Offset.Y)); });
         t.Method("IncrementOffsetY(Increment As Single)", (o, a) => { var points = a[0].ToDouble(); o.Each(p => Effects(p).Offset = (Effects(p).Offset.X, Effects(p).Offset.Y + points)); });
         t.Property("Transparency As Single", o => o.Number(p => Effects(p).KnowsShadow ? Effects(p).ShadowTransparency : null), (o, value) =>
@@ -58,6 +58,9 @@ sealed class ShadowObject(VbaObject owner, LookPlaces places) : LookPart(owner, 
     });
 
     static EffectFormat Effects(FormatPlace place) => new(place);
+
+    /// <summary>A shift that is nothing where an angle left a hair of it.</summary>
+    static double Shift(double points) => Math.Abs(points) < 1e-6 ? 0 : points;
 
     ColorObject Fore => new(this, Places, p => Effects(p).ShadowColor);
 

@@ -263,7 +263,7 @@ sealed class BulletFormat2Object(VbaObject owner, Workbook book, Func<IReadOnlyL
             });
         }
         t.Get("Font As Font2", o => new Font2Object(o, new LookPlaces(o.Book, changes => [.. o.Paragraphs.SelectMany(p => Letters(p).Places(0, 1, changes))])));
-        t.Unsupported("Picture", "pictures before paragraphs are kept, but not made");
+        t.Refused("Picture", "pictures before paragraphs are kept, but not made");
         t.Inherits(Shared);
     });
 

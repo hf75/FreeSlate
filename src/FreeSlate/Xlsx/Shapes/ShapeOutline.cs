@@ -89,6 +89,53 @@ static class ShapeOutline
             if (found.Count > 100_000)
                 break;
         }
+        Tell(found, closed);
+        return found;
+    }
+
+    /// <summary>
+    /// Says which points are corners, as Excel tells them of a file, which does not (measured): neither the ends of an outline nor the points where a curve goes on as it came, but the ends of lines and
+    /// where a curve breaks; the two points that bend a curve go with its end.
+    /// </summary>
+    static void Tell(List<OutlineNode> nodes, bool closed)
+    {
+        for (var i = 0; i < nodes.Count; i += i + 1 < nodes.Count && nodes[i + 1].Curves ? 3 : 1)
+        {
+            var isEnd = i == 0 || i == nodes.Count - 1 && (!closed || Math.Abs(nodes[i].X - nodes[0].X) + Math.Abs(nodes[i].Y - nodes[0].Y) < 1e-6);
+            var corner = !isEnd && (!nodes[i].Curves || i + 1 >= nodes.Count || !nodes[i + 1].Curves || Breaks(nodes[i - 1], nodes[i], nodes[i + 1]));
+            nodes[i] = nodes[i] with { Corner = corner };
+            if (nodes[i].Curves && i >= 2)
+                (nodes[i - 1], nodes[i - 2]) = (nodes[i - 1] with { Corner = corner }, nodes[i - 2] with { Corner = corner });
+        }
+
+        static bool Breaks(OutlineNode before, OutlineNode at, OutlineNode after)
+        {
+            var (ax, ay, bx, by) = (at.X - before.X, at.Y - before.Y, after.X - at.X, after.Y - at.Y);
+            return Math.Abs(ax * by - ay * bx) > 0.02 * Math.Sqrt((ax * ax + ay * ay) * (bx * bx + by * by)) || ax * bx + ay * by < 0;
+        }
+    }
+
+    /// <summary>The points a preset outline is drawn with, the last one where the first one is.</summary>
+    public static List<OutlineNode> Drawn(XElement geometry, double left, double top, double width, double height, out bool closed)
+    {
+        var found = new List<OutlineNode>();
+        closed = false;
+        var definition = geometry.Name.LocalName == "prstGeom" ? PresetGeometries.Get((string?)geometry.Attribute("prst") ?? "") : GeometryDefinition.Parse(geometry);
+        if (definition == null || GeometryEvaluator.Evaluate(definition, Math.Max(1, width * 12700), Math.Max(1, height * 12700)).Paths.FirstOrDefault() is not { } path)
+            return found;
+        foreach (var segment in path.Segments)
+        {
+            if (segment.Command == 'M' && found.Count > 0)
+                break;
+            closed |= segment.Command == 'Z';
+            var values = segment.Values;
+            // A path is given in pixels, of which there are 96 in an inch.
+            if (segment.Command is 'M' or 'L' or 'C')
+            {
+                for (var i = 0; i + 1 < values.Length; i += 2)
+                    found.Add(new OutlineNode(left + values[i] * 0.75, top + values[i + 1] * 0.75, segment.Command == 'C', segment.Command != 'M'));
+            }
+        }
         return found;
     }
 
@@ -117,14 +164,14 @@ static class ShapeOutline
     }
 
     /// <summary>An outline of points, with the box around it in points of the sheet. One that ends where it began is closed.</summary>
-    public static (XElement Geometry, double Left, double Top, double Width, double Height) Make(IReadOnlyList<OutlineNode> nodes, bool closed)
+    public static (XElement Geometry, double Left, double Top, double Width, double Height) Make(IReadOnlyList<OutlineNode> nodes, bool closed, bool roomy = false)
     {
         // The box is that of what is drawn: a curve bulges less than its points say.
         var box = (Left: double.MaxValue, Top: double.MaxValue, Right: double.MinValue, Bottom: double.MinValue);
         void Take(double x, double y) => box = (Math.Min(box.Left, x), Math.Min(box.Top, y), Math.Max(box.Right, x), Math.Max(box.Bottom, y));
         foreach (var node in nodes)
         {
-            if (!node.Curves)
+            if (!node.Curves || roomy)
                 Take(node.X, node.Y);
         }
         for (var i = 0; i < nodes.Count; i++)

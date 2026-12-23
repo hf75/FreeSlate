@@ -38,8 +38,8 @@ abstract class OldSet(Worksheet sheet, string kind) : SheetPart(sheet), IDrawn
     {
         t.Get("ShapeRange As ShapeRange", o => new ShapeRangeObject(o.Sheet, o.Drawings));
         t.Get("ZOrder As Long", o => o.Told(d => ShapeObject.PlaceInOrder(d)));
-        t.Property("Left As Double", o => o.Told(d => d.Left), (o, value) => o.Each(d => d.Place(Math.Max(0, value.ToDouble()), d.Top, d.Width, d.Height)));
-        t.Property("Top As Double", o => o.Told(d => d.Top), (o, value) => o.Each(d => d.Place(d.Left, Math.Max(0, value.ToDouble()), d.Width, d.Height)));
+        t.Property("Left As Double", o => o.Told(d => d.Left), (o, value) => o.Each(d => ShapeObject.Put(d, value.ToDouble(), d.Top, d.Width, d.Height)));
+        t.Property("Top As Double", o => o.Told(d => d.Top), (o, value) => o.Each(d => ShapeObject.Put(d, d.Left, value.ToDouble(), d.Width, d.Height)));
         t.Property("Width As Double", o => o.Told(d => d.Width), (o, value) => o.Each(d => ShapeObject.Widen(d, Math.Max(0, value.ToDouble()))));
         t.Property("Height As Double", o => o.Told(d => d.Height), (o, value) => o.Each(d => ShapeObject.Raise(d, Math.Max(0, value.ToDouble()))));
         t.Property("Locked As Boolean", o => o.Told(d => d.Locked), (o, value) => o.Each(d => d.Locked = value.ToBoolean()));
@@ -256,10 +256,10 @@ sealed class OldObjects(Worksheet sheet, IReadOnlyList<SheetDrawing>? some, stri
                 t.Method($"Add({Ends}) As Line", (o, a) => OldObject.Of(o.Sheet.AddConnector(0, Math.Max(0, a[0].ToDouble()), Math.Max(0, a[1].ToDouble()), Math.Max(0, a[2].ToDouble()), Math.Max(0, a[3].ToDouble()))));
                 break;
             case "Arc":
-                t.Unsupported("Add", "arcs are made by Shapes.AddShape(msoShapeArc, …)");
+                t.Refused("Add", "arcs are made by Shapes.AddShape(msoShapeArc, …)");
                 break;
             case "Drawing":
-                t.Unsupported("Add", "outlines are drawn by Shapes.BuildFreeform");
+                t.Refused("Add", "outlines are drawn by Shapes.BuildFreeform");
                 break;
             case "Picture":
                 t.Method("Insert(Filename As String, [Converter]) As Picture", (o, a) => o.Insert(a));
@@ -305,12 +305,14 @@ sealed class OldObjects(Worksheet sheet, IReadOnlyList<SheetDrawing>? some, stri
         return OldObject.Of(((ShapeObject)made.AsObject!).Drawing);
     }
 
-    /// <summary>A picture from a file, in its own size, with its corner at that of the cell that takes what is typed (measured). It keeps the relation of its sides.</summary>
+    /// <summary>A picture from a file, in its own size, with its corner at that of the cell that takes what is typed (measured). It keeps the relation of its sides and the way to its file.</summary>
     VbaObject Insert(VbaArguments a)
     {
         var picture = ShapesObject.Read(Excel, a, a[0].ToText());
-        var (left, top) = Sheet.CornerOf(Sheet.ActiveCell);
-        return OldObject.Of(Sheet.Renumber(Sheet.AddPicture(picture, left, top)));
+        var (left, top, _, _) = Sheet.BoxOf(new RangeRef(Sheet.ActiveCell));
+        var made = Sheet.AddPicture(picture, left, top);
+        made.LinkTo(ExcelApplication.PathOf(a, a[0].ToText()));
+        return OldObject.Of(Sheet.Renumber(made));
     }
 }
 

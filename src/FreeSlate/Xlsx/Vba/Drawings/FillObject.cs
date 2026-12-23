@@ -105,8 +105,8 @@ sealed class FillObject(VbaObject owner, LookPlaces places) : LookPart(owner, pl
             var on = Flag(value);
             o.Each(p => Fill(p).Turns = on);
         });
-        t.Unsupported("PresetTextured", "the pictures of Office's textures do not belong to this engine");
-        t.Unsupported("PictureEffects", "effects on pictures are kept, but not changed");
+        t.Refused("PresetTextured", "the pictures of Office's textures do not belong to this engine");
+        t.Refused("PictureEffects", "effects on pictures are kept, but not changed");
         t.Inherits(Shared);
     });
 
@@ -135,8 +135,8 @@ sealed class GradientStopsObject(FillObject fill, FormatPlace place) : BookPart(
     public static readonly VbaType Described = VbaType.Of<GradientStopsObject>("GradientStops", t =>
     {
         t.Collection("GradientStop", o => o.Stops.Count, (o, index) => ArgumentReading.Place(index, o.Stops.Count) is >= 0 and var at ? new GradientStopObject(o, at) : throw DrawingErrors.Bad());
-        t.Method("Insert(RGB As MsoRGBType, Position As Single, [Transparency As Single = 0], [Index As Long = -1], [Brightness As Single = 0])", (o, a) => o.Insert(a));
-        t.Method("Insert2(RGB As MsoRGBType, Position As Single, [Transparency As Single = 0], [Index As Long = -1], [Brightness As Single = 0])", (o, a) => o.Insert(a));
+        t.Method("Insert(RGB As Long, Position As Single, [Transparency As Single = 0], [Index As Long = -1], [Brightness As Single = 0])", (o, a) => o.Insert(a));
+        t.Method("Insert2(RGB As Long, Position As Single, [Transparency As Single = 0], [Index As Long = -1], [Brightness As Single = 0])", (o, a) => o.Insert(a));
         t.Method("Delete([Index As Long = -1])", (o, a) =>
         {
             var at = a.Whole(0, -1);

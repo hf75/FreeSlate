@@ -94,12 +94,12 @@ abstract class ShapeSet(Worksheet sheet) : SheetPart(sheet)
         });
 
         // Where it lies: numbers below zero are zero, and members that keep the relation of width and height change both.
-        t.Property("Left As Single", o => o.Number(d => d.Left), (o, value) => o.Each(d => d.Place(Math.Max(0, value.ToDouble()), d.Top, d.Width, d.Height)));
-        t.Property("Top As Single", o => o.Number(d => d.Top), (o, value) => o.Each(d => d.Place(d.Left, Math.Max(0, value.ToDouble()), d.Width, d.Height)));
+        t.Property("Left As Single", o => o.Number(d => d.Left), (o, value) => o.Each(d => ShapeObject.Put(d, value.ToDouble(), d.Top, d.Width, d.Height)));
+        t.Property("Top As Single", o => o.Number(d => d.Top), (o, value) => o.Each(d => ShapeObject.Put(d, d.Left, value.ToDouble(), d.Width, d.Height)));
         t.Property("Width As Single", o => o.Number(d => d.Width), (o, value) => o.Each(d => ShapeObject.Widen(d, Math.Max(0, value.ToDouble()))));
         t.Property("Height As Single", o => o.Number(d => d.Height), (o, value) => o.Each(d => ShapeObject.Raise(d, Math.Max(0, value.ToDouble()))));
-        t.Method("IncrementLeft(Increment As Single)", (o, a) => o.Each(d => d.Place(Math.Max(0, d.Left + a[0].ToDouble()), d.Top, d.Width, d.Height)));
-        t.Method("IncrementTop(Increment As Single)", (o, a) => o.Each(d => d.Place(d.Left, Math.Max(0, d.Top + a[0].ToDouble()), d.Width, d.Height)));
+        t.Method("IncrementLeft(Increment As Single)", (o, a) => o.Each(d => ShapeObject.Put(d, d.Left + a[0].ToDouble(), d.Top, d.Width, d.Height)));
+        t.Method("IncrementTop(Increment As Single)", (o, a) => o.Each(d => ShapeObject.Put(d, d.Left, d.Top + a[0].ToDouble(), d.Width, d.Height)));
         t.Method("ScaleWidth(Factor As Single, RelativeToOriginalSize As MsoTriState, [Scale])", (o, a) => o.Scale(a, true));
         t.Method("ScaleHeight(Factor As Single, RelativeToOriginalSize As MsoTriState, [Scale])", (o, a) => o.Scale(a, false));
         t.Property("LockAspectRatio As MsoTriState", o => o.Tri(d => d.KeepsRatio), (o, value) =>
@@ -173,7 +173,7 @@ abstract class ShapeSet(Worksheet sheet) : SheetPart(sheet)
             foreach (var drawing in Leaves(o.Drawings))
                 drawing.TakeLook(look);
         });
-        t.Unsupported("SetShapesDefaultProperties", "new shapes get the look Excel gives them");
+        t.Refused("SetShapesDefaultProperties", "new shapes get the look Excel gives them");
 
         // Its text and its outline.
         t.Get("TextFrame As TextFrame", o => new TextFrameObject(o, o.Book, () => o.Texts));
@@ -185,13 +185,13 @@ abstract class ShapeSet(Worksheet sheet) : SheetPart(sheet)
         t.Get("Callout As CalloutFormat", o => new CalloutObject(o));
         t.Get("ConnectorFormat As ConnectorFormat", o => new ConnectorObject(o));
         t.Get("PictureFormat As PictureFormat", o => new PictureFormatObject(o));
-        t.Method("RerouteConnections", o => o.Each(ConnectorObject.Reroute));
+        t.Method("RerouteConnections", o => o.Each(ConnectorObject.RerouteAll));
 
         // What else it may be.
         t.Get("HasChart As MsoTriState", o => o.Tri(d => d.Kind == DrawingKind.Chart));
         t.Get("Chart As Chart", o => ShapeObject.ChartOf(o.One) ?? throw DrawingErrors.Bad());
         t.Refused("HasDiagram, HasDiagramNode, Diagram, DiagramNode, CanvasItems, CanvasCropLeft, CanvasCropTop, CanvasCropRight, CanvasCropBottom", "is of diagrams and canvases of old, which Excel has no longer");
-        t.Unsupported("Model3D", "models in three dimensions are kept, but show their picture only");
+        t.Refused("Model3D", "models in three dimensions are kept, but show their picture only");
 
         // What becomes of it.
         t.Method("Delete", o =>
@@ -222,10 +222,13 @@ abstract class ShapeSet(Worksheet sheet) : SheetPart(sheet)
             var (left, top, width, height) = (drawing.Left, drawing.Top, drawing.Width, drawing.Height);
             var size = original ? ShapeObject.OriginalSize(drawing) ?? throw DrawingErrors.Bad() : (width, height);
             var (w, h) = across ? (size.Item1 * factor, height) : (width, size.Item2 * factor);
-            if (drawing.KeepsRatio)
+            // Measured from its own size a picture that keeps its proportions gets both sides from there.
+            if (drawing.KeepsRatio && original)
+                (w, h) = (size.Item1 * factor, size.Item2 * factor);
+            else if (drawing.KeepsRatio)
                 (w, h) = across ? (w, width > 0 ? height * w / width : height) : (height > 0 ? width * h / height : width, h);
             var part = from / 2.0;
-            drawing.Place(Math.Max(0, left + (width - w) * (across || drawing.KeepsRatio ? part : 0)), Math.Max(0, top + (height - h) * (!across || drawing.KeepsRatio ? part : 0)), w, h);
+            ShapeObject.Put(drawing, left + (width - w) * (across || drawing.KeepsRatio ? part : 0), top + (height - h) * (!across || drawing.KeepsRatio ? part : 0), w, h);
         });
     }
 }

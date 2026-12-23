@@ -18,8 +18,8 @@ sealed class DepthObject(VbaObject owner, LookPlaces places) : LookPart(owner, p
         t.Property("Depth As Single", o => o.Number(p => Depth(p).Depth), (o, value) => { var points = Within(value, 0, 9600); o.Each(p => Depth(p).Depth = points); });
         t.Property("ContourWidth As Single", o => o.Number(p => Depth(p).Contour), (o, value) => { var points = Within(value, 0, 1584); o.Each(p => Depth(p).Contour = points); });
         t.Property("Z As Single", o => o.Number(p => Depth(p) is { Visible: true } depth ? depth.Above : null), (o, value) => { var points = Within(value, -4000, 4000); o.Each(p => Depth(p).Above = points); });
-        t.Get("ExtrusionColor As ColorFormat", o => new ColorObject(o, o.Places, p => Depth(p).ExtrusionColor));
-        t.Get("ContourColor As ColorFormat", o => new ColorObject(o, o.Places, p => Depth(p).ContourColor));
+        t.Get("ExtrusionColor As ColorFormat", o => new ColorObject(o, o.Places, p => Depth(p).ExtrusionColor, MixedChoice));
+        t.Get("ContourColor As ColorFormat", o => new ColorObject(o, o.Places, p => Depth(p).ContourColor, MixedChoice));
         t.Property("ExtrusionColorType As MsoExtrusionColorType", o => o.Choice(p => Depth(p).HasExtrusionColor ? 2 : 1), (o, value) =>
         {
             if (Whole(value, 1, 2) == 1)

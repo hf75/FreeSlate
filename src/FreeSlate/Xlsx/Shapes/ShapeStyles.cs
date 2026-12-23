@@ -94,13 +94,18 @@ static class ShapeStyles
         if (properties.Elements().Any(e => e.Name.LocalName is "effectLst" or "effectDag" or "scene3d" or "sp3d"))
             return 0;
         var (said, fill, line) = (Plain(style), Plain(Dml.Fill(properties)), Plain(properties.Element(A + "ln")));
-        var isLine = shape.Name.LocalName == "cxnSp";
-        for (var i = isLine ? FirstLine : 1; i < (isLine ? FirstLine + LineCount : ShapeCount + 1); i++)
+        // An outline that is open has a style for lines (measured).
+        return shape.Name.LocalName == "cxnSp" ? Find(FirstLine, LineCount) : Find(1, ShapeCount) is > 0 and var found ? found : Find(FirstLine, LineCount);
+
+        int Find(int first, int count)
         {
-            if (Of(i) is { } made && Plain(made.Style) == said && Plain(made.Fill) == fill && Plain(made.Line) == line)
-                return i;
+            for (var i = first; i < first + count; i++)
+            {
+                if (Of(i) is { } made && Plain(made.Style) == said && Plain(made.Fill) == fill && Plain(made.Line) == line)
+                    return i;
+            }
+            return 0;
         }
-        return 0;
     }
 
     static readonly string[] Grounds = ["lt1", "lt2", "dk2", "dk1"];

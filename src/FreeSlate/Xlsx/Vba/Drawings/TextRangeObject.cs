@@ -103,11 +103,12 @@ sealed class TextRange2Object(VbaObject parent, Workbook book, IReadOnlyList<Tex
             found.First.Write(a[1].ToText());
             return found;
         });
+        t.Method("Select", _ => { });
         t.Harmless("Select");
-        t.Unsupported("Cut, Copy, Paste, PasteSpecial", "texts within shapes have no clipboard here");
-        t.Unsupported("MathZones", "formulas within shapes are kept, but not changed");
-        t.Unsupported("InsertChartField", "fields within the labels of charts are kept, but not made");
-        t.Unsupported("BoundLeft, BoundTop, BoundWidth, BoundHeight, RotatedBounds", "where the lines of a text lie is not told");
+        t.Refused("Cut, Copy, Paste, PasteSpecial", "texts within shapes have no clipboard here");
+        t.Refused("MathZones", "formulas within shapes are kept, but not changed");
+        t.Refused("InsertChartField", "fields within the labels of charts are kept, but not made");
+        t.Refused("BoundLeft, BoundTop, BoundWidth, BoundHeight, RotatedBounds", "where the lines of a text lie is not told");
         t.Inherits(Shared);
     });
 

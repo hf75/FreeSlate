@@ -11,14 +11,17 @@ sealed class AdjustmentsObject(ShapeSet shapes) : SheetPart(shapes.Sheet)
         t.Get("Count As Long", o => o.Shapes.Drawings is [var first, ..] ? first.Adjustments.Count : 0);
         t.Property("Item(Index As Long) As Single", (o, a) =>
         {
+            // One behind the last is error 5, one before the first the number of the system's (measured).
             var numbers = o.Shapes.Drawings[0].Adjustments;
-            return a[0].ToInt32() is >= 1 and var place && place <= numbers.Count ? (float)numbers[place - 1] : throw DrawingErrors.Bad();
+            var place = a[0].ToInt32() is >= 1 and var given ? given : throw DrawingErrors.Bad();
+            return place <= numbers.Count ? (float)numbers[place - 1] : throw ExcelErrors.Invalid();
         }, (o, a, value) =>
         {
             foreach (var drawing in o.Shapes.Drawings)
             {
-                if (a[0].ToInt32() is not (>= 1 and var place) || place > drawing.Adjustments.Count)
-                    throw DrawingErrors.Bad();
+                var place = a[0].ToInt32() is >= 1 and var given ? given : throw DrawingErrors.Bad();
+                if (place > drawing.Adjustments.Count)
+                    throw ExcelErrors.Invalid();
                 drawing.Adjust(place - 1, value.ToDouble());
             }
         });
@@ -67,10 +70,10 @@ sealed class ShapeNodesObject(ShapeSet shape, SheetDrawing drawing) : SheetPart(
 
     public SheetDrawing Drawing => shape.Drawings.Contains(drawing) ? drawing : throw ExcelErrors.Deleted();
 
-    /// <summary>Changes the points; those of a preset shape are none a macro can change (measured).</summary>
+    /// <summary>Changes the points; a preset shape has an outline of its own from then on (measured).</summary>
     void Change(Action<List<OutlineNode>> change)
     {
-        var nodes = Drawing.Nodes(out var closed);
+        var nodes = Drawing.DrawnNodes(out var closed);
         if (nodes.Count == 0)
             throw DrawingErrors.Bad();
         change(nodes);
@@ -99,10 +102,10 @@ sealed class ShapeNodeObject(ShapeNodesObject nodes, int place) : SheetPart(node
         t.Inherits(Shared);
     });
 
-    OutlineNode Node => nodes.Drawing.Nodes(out _) is var all && place < all.Count ? all[place] : throw DrawingErrors.Bad();
+    OutlineNode Node => nodes.Drawing.DrawnNodes(out _) is var all && place < all.Count ? all[place] : throw DrawingErrors.Bad();
 
     /// <summary>The point a curve begins at counts to it (measured).</summary>
-    bool Curves => nodes.Drawing.Nodes(out _) is var all && place < all.Count ? all[place].Curves || place + 1 < all.Count && all[place + 1].Curves && (place == 0 || all[place - 1].Curves || !all[place].Curves && place == 0) : throw DrawingErrors.Bad();
+    bool Curves => nodes.Drawing.DrawnNodes(out _) is var all && place < all.Count ? all[place].Curves || place + 1 < all.Count && all[place + 1].Curves && (place == 0 || all[place - 1].Curves || !all[place].Curves && place == 0) : throw DrawingErrors.Bad();
 
     public override VbaType Type => Described;
 
@@ -244,8 +247,8 @@ sealed class ConnectorObject(ShapeSet shape) : SheetPart(shape.Sheet)
             t.Method(name + "Connect(ConnectedShape As Shape, ConnectionSite As Long)", (o, a) => o.Connect(begins, a));
             t.Method(name + "Disconnect", o => o.Drawing.Tie(begins, null, 0));
             t.Get(name + "Connected As MsoTriState", o => o.Drawing.Tied(begins) != null ? -1 : 0);
-            t.Get(name + "ConnectedShape As Shape", o => o.Held(begins) is { } held ? new ShapeObject(held) : throw DrawingErrors.Bad());
-            t.Get(name + "ConnectionSite As Long", o => o.Drawing.Tied(begins) is { } tied ? tied.Site + 1 : throw DrawingErrors.Bad());
+            t.Get(name + "ConnectedShape As Shape", o => o.Held(begins) is { } held ? new ShapeObject(held) : throw ExcelErrors.Failed());
+            t.Get(name + "ConnectionSite As Long", o => o.Drawing.Tied(begins) is { } tied ? tied.Site + 1 : -1);
         }
         t.Property("Type As MsoConnectorType", o => KindOf(o.Drawing), (o, value) =>
         {
@@ -289,7 +292,44 @@ sealed class ConnectorObject(ShapeSet shape) : SheetPart(shape.Sheet)
         if (all.Find(d => d.Number == begin.Number)?.Sites() is not { } from || all.Find(d => d.Number == end.Number)?.Sites() is not { } to || begin.Site >= from.Count || end.Site >= to.Count)
             return;
         var (a, b) = (from[begin.Site], to[end.Site]);
-        connector.Lead((a.X, a.Y), (b.X, b.Y), (int)Math.Round(((a.Way % 360 + 360) % 360) / 90) % 4);
+        connector.Lead((a.X, a.Y), (b.X, b.Y), Way(a.Way), Way(b.Way));
+
+        static int Way(double degrees) => (int)Math.Round((degrees % 360 + 360) % 360 / 90) % 4;
+    }
+
+    /// <summary>Takes the connectors that hang on a shape along when it was moved, turned or got another size (measured).</summary>
+    public static void Follow(SheetDrawing shape)
+    {
+        if (!shape.HasTies)
+            return;
+        var tied = drawingsOf(shape.Sheet).Where(d => d.Kind == DrawingKind.Connector && (d.Tied(true)?.Number == shape.Number || d.Tied(false)?.Number == shape.Number)).ToList();
+        if (tied.Count == 0)
+            return;
+        var all = drawingsOf(shape.Sheet).ToList();
+        foreach (var connector in tied)
+        {
+            foreach (var begins in new[] { true, false })
+            {
+                if (connector.Tied(begins) is { } tie && all.Find(d => d.Number == tie.Number) is { } held)
+                    connector.Tie(begins, held, tie.Site);
+            }
+            Route(connector);
+        }
+    }
+
+    /// <summary>What RerouteConnections does: a connector goes to the nearest places of its shapes, and so do all that hang on another shape.</summary>
+    public static void RerouteAll(SheetDrawing drawing)
+    {
+        if (drawing.Kind == DrawingKind.Connector)
+        {
+            Reroute(drawing);
+            return;
+        }
+        foreach (var connector in drawingsOf(drawing.Sheet).Where(d => d.Kind == DrawingKind.Connector && d.Tied(true) != null && d.Tied(false) != null).ToList())
+        {
+            if (connector.Tied(true)!.Value.Number == drawing.Number || connector.Tied(false)!.Value.Number == drawing.Number)
+                Reroute(connector);
+        }
     }
 
     /// <summary>Hangs a connector on the places of its two shapes that lie nearest to each other.</summary>

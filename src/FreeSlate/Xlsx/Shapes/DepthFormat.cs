@@ -161,9 +161,9 @@ sealed class DepthFormat(FormatPlace place)
         set => AlterBody(body => body.SetAttributeValue("z", Dml.Text(value * 12700)));
     }
 
-    public ColorSlot ExtrusionColor => Colored("extrusionClr", 0);
+    public ColorSlot ExtrusionColor => Colored("extrusionClr", 0xFFFFFF);
 
-    public ColorSlot ContourColor => Colored("contourClr", 0xFFFFFF);
+    public ColorSlot ContourColor => Colored("contourClr", 0);
 
     public bool HasExtrusionColor => Body?.Element(A + "extrusionClr") != null;
 

@@ -20,7 +20,7 @@ sealed partial class ShapeObject(SheetDrawing drawing) : ShapeSet(drawing.Sheet)
         t.Get("HasSmartArt As MsoTriState", o => o.Drawing.IsSmartArt ? -1 : 0);
         t.Get("SmartArt As SmartArt", o => throw (o.Drawing.IsSmartArt ? ExcelErrors.NotDone("SmartArt is kept and shown, but not changed") : DrawingErrors.Bad()));
         t.Refused("Script", "belongs to web pages of old, which are not written here");
-        t.Unsupported("PlacePictureInCell", "pictures over cells stay there");
+        t.Refused("PlacePictureInCell", "pictures over cells stay there");
         DescribeKinds(t);
         t.Inherits(Shared);
     });
@@ -46,11 +46,11 @@ sealed partial class ShapeObject(SheetDrawing drawing) : ShapeSet(drawing.Sheet)
     {
         DrawingKind.Chart => 3,
         DrawingKind.Group => 6,
-        DrawingKind.Picture => 13,
+        DrawingKind.Picture => drawing.IsLinked ? 11 : 13,
         DrawingKind.Connector => drawing.Preset is "line" or "lineInv" ? 9 : 1,
         DrawingKind.Shape when drawing.IsTextBox => 17,
         DrawingKind.Shape when drawing.Preset == null => 5,
-        DrawingKind.Shape => KindOf(drawing) switch { >= 109 and <= 124 => 2, 183 => 9, _ => 1 },
+        DrawingKind.Shape => KindOf(drawing) switch { >= 109 and <= 124 => 2, _ => 1 },
         _ => drawing.IsSmartArt ? 24 : drawing.IsSlicer ? 25 : 1,
     };
 
@@ -158,17 +158,25 @@ sealed partial class ShapeObject(SheetDrawing drawing) : ShapeSet(drawing.Sheet)
             drawing.Name = name;
     }
 
+    /// <summary>Moves an object and gives it a size, never left of the sheet or above it, with the connectors that hang on it.</summary>
+    public static void Put(SheetDrawing drawing, double left, double top, double width, double height)
+    {
+        drawing.Place(Math.Max(0, left), Math.Max(0, top), width, height);
+        ConnectorObject.Follow(drawing);
+    }
+
     public static void Widen(SheetDrawing drawing, double width) =>
-        drawing.Place(drawing.Left, drawing.Top, width, drawing.KeepsRatio && drawing.Width > 0 ? drawing.Height * width / drawing.Width : drawing.Height);
+        Put(drawing, drawing.Left, drawing.Top, width, drawing.KeepsRatio && drawing.Width > 0 ? drawing.Height * width / drawing.Width : drawing.Height);
 
     public static void Raise(SheetDrawing drawing, double height) =>
-        drawing.Place(drawing.Left, drawing.Top, drawing.KeepsRatio && drawing.Height > 0 ? drawing.Width * height / drawing.Height : drawing.Width, height);
+        Put(drawing, drawing.Left, drawing.Top, drawing.KeepsRatio && drawing.Height > 0 ? drawing.Width * height / drawing.Height : drawing.Width, height);
 
     public static void Turn(SheetDrawing drawing, double degrees)
     {
         if (!double.IsFinite(degrees) || Math.Abs(degrees) > 1e6)
             throw DrawingErrors.Bad();
         drawing.Rotation = (degrees % 360 + 360) % 360;
+        ConnectorObject.Follow(drawing);
     }
 
     /// <summary>The size a picture has by its own number of pixels, in points; null for an object that is no picture.</summary>

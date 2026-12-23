@@ -132,6 +132,19 @@ public sealed partial class SheetDrawing
     // ---- The outline
 
     /// <summary>Gives a shape another outline, by the name files give it; its numbers are those the new one begins with.</summary>
+    /// <summary>Whether a picture says which file outside it was taken from and follows.</summary>
+    internal bool IsLinked => Kind == DrawingKind.Picture && Shape.Descendants(A + "blip").FirstOrDefault()?.Attribute(XName.Get("link", RangeEditor.RelationshipsNamespace)) != null;
+
+    /// <summary>Notes with a picture the file it was taken from, beside the bytes that are in the workbook.</summary>
+    internal void LinkTo(string path) => Change(() =>
+    {
+        if (Shape.Descendants(A + "blip").FirstOrDefault() is { } blip)
+        {
+            blip.SetAttributeValue(XName.Get("link", RangeEditor.RelationshipsNamespace),
+                RangeEditor.AddRelationship(Sheet.Workbook.Package, part, "http://schemas.openxmlformats.org/officeDocument/2006/relationships/image", "file:///" + path, true));
+        }
+    });
+
     internal void Reshape(string preset) => Change(() =>
     {
         if (Geometry is { } geometry)
@@ -153,7 +166,15 @@ public sealed partial class SheetDrawing
         return Geometry is { } geometry ? ShapeOutline.Nodes(geometry, Left, Top, Width, Height, out closed) : [];
     }
 
-    internal int NodeCount => ShapeOutline.Count(Geometry, Width, Height);
+    /// <summary>How many points the outline has: those a file lists, or what a preset one is drawn with.</summary>
+    internal int NodeCount => Nodes(out _) is { Count: > 0 and var listed } ? listed : ShapeOutline.Count(Geometry, Width, Height);
+
+    /// <summary>The points of an outline as they can be changed: a preset one gives those it is drawn with.</summary>
+    internal List<OutlineNode> DrawnNodes(out bool closed)
+    {
+        var nodes = Nodes(out closed);
+        return nodes.Count == 0 && Geometry is { } geometry ? ShapeOutline.Drawn(geometry, Left, Top, Width, Height, out closed) : nodes;
+    }
 
     /// <summary>Gives the shape an outline of points on the sheet.</summary>
     internal void Reshape(IReadOnlyList<OutlineNode> nodes, bool closed) => Change(() =>
@@ -248,6 +269,9 @@ public sealed partial class SheetDrawing
 
     XElement? Joint => Shape.Name.LocalName == "cxnSp" ? Shape.Elements().FirstOrDefault()?.Elements().FirstOrDefault(e => e.Name.LocalName == "cNvCxnSpPr") : null;
 
+    /// <summary>Whether any connector of the sheet hangs on a shape: a quick look for those who move many.</summary>
+    internal bool HasTies => Shape.Document?.Root is { } root && root.Descendants().Any(e => e.Name == A + "stCxn" || e.Name == A + "endCxn");
+
     /// <summary>What a connector hangs on at one end: the number of the object and the place there, from 0; null where it is loose.</summary>
     internal (int Number, int Site)? Tied(bool begins) =>
         Joint?.Element(A + (begins ? "stCxn" : "endCxn")) is { } end ? ((int)Dml.Number(end, "id", 0), (int)Dml.Number(end, "idx", 0)) : null;
@@ -295,22 +319,66 @@ public sealed partial class SheetDrawing
     });
 
     /// <summary>
-    /// Draws a bent or curved connector from one place to another that leaves the first one to the right (0), down (1), left (2) or up (3): its outline begins to the right, so its box is turned.
+    /// Draws a bent or curved connector from one place to another that leaves both straight away: to the right (0), down (1), left (2) or up (3). Its outline begins to the right, so its box is turned by
+    /// the first way, and the second one says in how many bends it gets there. Measured with a rectangle and an ellipse for all sixteen pairs (questions/vba/vbaexcel3/08-outlines); around a shape that
+    /// stands in between it goes no way of its own, as Excel does.
     /// </summary>
-    internal void Lead((double X, double Y) from, (double X, double Y) to, int way) => Change(() =>
+    internal void Lead((double X, double Y) from, (double X, double Y) to, int way, int arrival) => Change(() =>
     {
-        if (Transform is not { } transform)
+        // How far it goes out before it turns.
+        const double Out = 18;
+        if (Transform is not { } transform || Geometry is not { } geometry)
             return;
         // Seen in the turned box, where the way out is to the right.
         var turned = way * Math.PI / 2;
         var (dx, dy) = (to.X - from.X, to.Y - from.Y);
         var (along, across) = (dx * Math.Cos(turned) + dy * Math.Sin(turned), dy * Math.Cos(turned) - dx * Math.Sin(turned));
+        var bends = (string?)geometry.Attribute("prst") is { } name && name.StartsWith("curved", StringComparison.Ordinal) ? "curvedConnector" : "bentConnector";
+        var parts = new List<double>();
+        var apart = (arrival - way + 4) % 4;
+        double Part(double distance, double whole) => Math.Abs(whole) < 1e-6 ? 0.5 : distance / whole;
+        if (apart is 1 or 3)
+        {
+            // The end is reached from above or below.
+            var side = apart == 1 ? 1 : -1;
+            if (along > 0 && side * across < 0)
+                bends += "2";
+            else
+            {
+                bends += "4";
+                parts.Add(along > 0 ? 0.5 : Part(Out, along));
+                parts.Add(Part(across + side * Out, across));
+            }
+        }
+        else if (apart == 0)
+        {
+            bends += "3";
+            parts.Add(Part(Math.Max(0, along) + Out, along));
+        }
+        else if (along > 0)
+        {
+            bends += "3";
+            parts.Add(0.5);
+        }
+        else
+        {
+            bends += "5";
+            parts.AddRange([Part(Out, along), 0.5, Part(along - Out, along)]);
+        }
+        geometry.SetAttributeValue("prst", bends);
+        geometry.Element(A + "avLst")?.Remove();
+        geometry.AddFirst(new XElement(A + "avLst", parts.Select((part, i) =>
+            new XElement(A + "gd", new XAttribute("name", $"adj{i + 1}"), new XAttribute("fmla", "val " + ((long)Math.Round(Math.Clamp(part, -1e4, 1e4) * 100000)).ToString(CultureInfo.InvariantCulture))))));
+
         var (width, height) = (Math.Abs(along), Math.Abs(across));
         var middle = ((from.X + to.X) / 2, (from.Y + to.Y) / 2);
-        // A box that is turned upside down is written turned the other way and mirrored: Excel keeps the turn as it is and mirrors what goes back.
+        var (flipsAcross, flipsDown) = (along < 0, across < 0);
+        // A turned box is always written mirrored, where need be turned the other way about (measured).
+        if (way != 0 && !flipsAcross)
+            (way, flipsAcross, flipsDown) = ((way + 2) % 4, true, !flipsDown);
         transform.SetAttributeValue("rot", null);
-        transform.SetAttributeValue("flipH", along < 0 ? "1" : null);
-        transform.SetAttributeValue("flipV", across < 0 ? "1" : null);
+        transform.SetAttributeValue("flipH", flipsAcross ? "1" : null);
+        transform.SetAttributeValue("flipV", flipsDown ? "1" : null);
         static long Whole(double value) => (long)Math.Round(value * Emu);
         Move(Whole(middle.Item1 - width / 2), Whole(middle.Item2 - height / 2), Whole(width), Whole(height), way * 90);
     });

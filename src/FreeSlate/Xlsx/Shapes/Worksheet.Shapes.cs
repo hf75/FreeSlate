@@ -52,11 +52,11 @@ public sealed partial class Worksheet
         });
     }
 
-    /// <summary>The corner of a cell on the sheet, in points.</summary>
-    internal (double Left, double Top) CornerOf(CellRef cell)
+    /// <summary>Where cells lie on the sheet, in points.</summary>
+    internal (double Left, double Top, double Width, double Height) BoxOf(RangeRef area)
     {
-        var (x, y, _, _) = Area(new RangeRef(cell), new DrawingEdits.Geometry(this));
-        return (x / EmuPerPoint, y / EmuPerPoint);
+        var (x, y, w, h) = Area(area, new DrawingEdits.Geometry(this));
+        return (x / EmuPerPoint, y / EmuPerPoint, w / EmuPerPoint, h / EmuPerPoint);
     }
 
     /// <summary>
@@ -74,10 +74,24 @@ public sealed partial class Worksheet
         return Drawings[^1];
     }
 
-    /// <summary>Puts a shape with an outline of points on the sheet; one that is not closed looks like a line.</summary>
-    internal SheetDrawing AddOutline(IReadOnlyList<OutlineNode> nodes, bool closed)
+    /// <summary>The pixels of all columns; those of one run have one width, which is looked up once.</summary>
+    internal int[] ColumnsInPixels()
     {
-        var (geometry, left, top, width, height) = ShapeOutline.Make(nodes, closed);
+        var pixels = new int[Grid.Columns];
+        var before = (First: -1, Last: -1);
+        for (var c = 0; c < pixels.Length; c++)
+        {
+            var run = Column(c) is { } found ? (found.First, found.Last) : (First: Grid.Columns, Last: Grid.Columns);
+            pixels[c] = run == before ? pixels[c - 1] : ColumnPixels(c);
+            before = run;
+        }
+        return pixels;
+    }
+
+    /// <summary>Puts a shape with an outline of points on the sheet; one that is not closed looks like a line.</summary>
+    internal SheetDrawing AddOutline(IReadOnlyList<OutlineNode> nodes, bool closed, bool roomy = false)
+    {
+        var (geometry, left, top, width, height) = ShapeOutline.Make(nodes, closed, roomy);
         var box = Points(Math.Max(0, left), Math.Max(0, top), width, height);
         return AddObject(box, null, Workbook.Culture.Name.StartsWith("de", StringComparison.OrdinalIgnoreCase) ? "Freihandform: Form" : "Freeform: Shape", (_, id, name) =>
         {

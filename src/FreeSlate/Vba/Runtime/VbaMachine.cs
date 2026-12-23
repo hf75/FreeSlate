@@ -309,7 +309,14 @@ public sealed partial class VbaMachine
         var arranged = found.Arrange(hasValue && arguments.Length > 0 ? arguments.AsSpan(0, arguments.Length - 1) : arguments, hasValue ? 1 : 0);
         if (hasValue && arguments.Length > 0)
             arranged[^1] = arguments[^1];
-        return call.Invoke(target, new VbaArguments(this, arranged, 0, arranged.Length), out var result, out var waiting) ? new(result) : waiting;
+        try
+        {
+            return call.Invoke(target, new VbaArguments(this, arranged, 0, arranged.Length), out var result, out var waiting) ? new(result) : waiting;
+        }
+        catch (VbaException e) when (LateErrors.IsOther(e))
+        {
+            throw LateErrors.Of(e);
+        }
     }
 
     async ValueTask<VbaValue> CallOwn(VbaInstance? made, ProgramModule module, Symbol symbol, VbaMemberKinds kinds, VbaValue[] arguments)

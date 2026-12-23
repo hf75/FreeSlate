@@ -192,7 +192,7 @@ static class Descriptions
         t.Get($"_Default({index}) As {item}", (o, a) => find(o, a[0]));
         t.Hide("_Default");
         t.Default("_Default");
-        t.Each(each ?? (o => Enumerable.Range(1, count(o)).Select(i => find(o, i))));
+        t.Each(each ?? (o => Enumerable.Range(1, count(o)).Select(i => find(o, i)).ToArray()));
     }
 
     /// <summary>Optional parameters with a number, as members have them that take up to thirty arguments: "[Arg3], [Arg4], …".</summary>
