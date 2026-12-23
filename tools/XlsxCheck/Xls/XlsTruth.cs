@@ -56,17 +56,11 @@ public static class XlsTruth
         for (var start = 0; start < work.Count; start += Batch)
         {
             var batch = work.Skip(start).Take(Batch).ToList();
-            using var turn = new Mutex(false, "Local\\FreeSlate-XlsxCheck-Excel");
-            try
+            using var turn = new ExcelTurn();
+            if (!turn.WaitOne(TimeSpan.FromMinutes(30)))
             {
-                if (!turn.WaitOne(TimeSpan.FromMinutes(30)))
-                {
-                    Console.Error.WriteLine("xlstruth: another run has held Excel for 30 minutes; try again.");
-                    return 1;
-                }
-            }
-            catch (AbandonedMutexException)
-            {
+                Console.Error.WriteLine("xlstruth: another run has held Excel for 30 minutes; try again.");
+                return 1;
             }
             try
             {
@@ -91,7 +85,7 @@ public static class XlsTruth
             }
             finally
             {
-                turn.ReleaseMutex();
+                turn.Release();
             }
             Console.WriteLine($"  {Math.Min(start + Batch, work.Count)} of {work.Count}, {clock.Elapsed.TotalSeconds:F0} s");
         }

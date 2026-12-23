@@ -36,7 +36,7 @@ public static class XlsbTruth
         // A batch at a time, Excel given back between them, so that other runs get their turn.
         foreach (var batch in work.Chunk(25))
         {
-            using var turn = Turn.Take();
+            using var turn = Turn();
             if (turn == null)
                 return 1;
             ExcelSession? excel = null;
@@ -148,7 +148,7 @@ public static class XlsbTruth
         var answers = new Dictionary<string, Dictionary<string, object?>>(StringComparer.OrdinalIgnoreCase);
         foreach (var batch in files.Chunk(25))
         {
-            using var turn = Turn.Take();
+            using var turn = Turn();
             if (turn == null)
                 return answers;
             ExcelSession? excel = null;
@@ -184,35 +184,14 @@ public static class XlsbTruth
         return answers;
     }
 
-    /// <summary>The turn at Excel all runs on this machine take (the mutex CsvTruth and the others use).</summary>
-    sealed class Turn : IDisposable
+    /// <summary>A turn at Excel, or none within half an hour.</summary>
+    static ExcelTurn? Turn()
     {
-        readonly Mutex mutex;
-
-        Turn(Mutex mutex) => this.mutex = mutex;
-
-        public static Turn? Take()
-        {
-            var mutex = new Mutex(false, "Local\\FreeSlate-XlsxCheck-Excel");
-            try
-            {
-                if (!mutex.WaitOne(TimeSpan.FromMinutes(30)))
-                {
-                    Console.Error.WriteLine("xlsb: another run has held Excel for 30 minutes; try again.");
-                    mutex.Dispose();
-                    return null;
-                }
-            }
-            catch (AbandonedMutexException)
-            {
-            }
-            return new Turn(mutex);
-        }
-
-        public void Dispose()
-        {
-            mutex.ReleaseMutex();
-            mutex.Dispose();
-        }
+        var turn = new ExcelTurn();
+        if (turn.WaitOne(TimeSpan.FromMinutes(30)))
+            return turn;
+        Console.Error.WriteLine("xlsb: other runs have held Excel for 30 minutes; try again.");
+        turn.Dispose();
+        return null;
     }
 }

@@ -144,18 +144,12 @@ public static class Entries
         var folder = Path.Combine(Path.GetTempPath(), "FreeSlate-entries-" + Environment.ProcessId);
         Directory.CreateDirectory(folder);
         var path = Path.Combine(folder, "entries.xlsx");
-        // One Excel at a time: sessions of several working trees ask in turn.
-        using var turn = new Mutex(false, "Local\\FreeSlate-XlsxCheck-Excel");
-        try
+        // Runs of several working trees ask in turn.
+        using var turn = new ExcelTurn();
+        if (!turn.WaitOne(TimeSpan.FromMinutes(20)))
         {
-            if (!turn.WaitOne(TimeSpan.FromMinutes(20)))
-            {
-                Console.Error.WriteLine("entries: another run has held Excel for 20 minutes; try again.");
-                return 1;
-            }
-        }
-        catch (AbandonedMutexException)
-        {
+            Console.Error.WriteLine("entries: another run has held Excel for 20 minutes; try again.");
+            return 1;
         }
         var refused = 0;
         try
@@ -205,7 +199,7 @@ public static class Entries
         }
         finally
         {
-            turn.ReleaseMutex();
+            turn.Release();
         }
         var stored = StoredFormats(path, asked.Count);
         Directory.Delete(folder, recursive: true);
