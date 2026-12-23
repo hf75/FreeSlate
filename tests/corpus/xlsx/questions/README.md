@@ -219,6 +219,49 @@ drawings each edit changes. `XlsxCheck edited` holds the engine against it, `Xls
 ?valid B2                        whether a cell's value is one its validation allows
 ```
 
+## Formulas with cells named by numbers
+
+`r1c1/` holds how Excel reads and writes formulas that name cells by numbers (R1C1, in German Z1S1), one question a line,
+columns separated by tabs (`XlsxCheck r1c1 ask` puts them to Excel, `XlsxCheck r1c1` holds the engine against the
+answers):
+
+```
+formulas.tsv     cell, Formula2, Formula2R1C1, Formula2R1C1Local: some thousands of the formulas of all other questions,
+                 chosen by `r1c1 collect`; the engine writes each in both languages and reads them back
+typed.tsv        member, cell, the text put into it; Formula2, Formula2Local, Formula2R1C1, Formula2R1C1Local and the value
+                 the cell has then, or "refused"
+sheets.tsv       the same in a workbook whose sheets have names that begin with a digit or read as something else (2024, R,
+                 Z1S1, TRUE, A1), typed without quotes
+names.tsv        texts taken for names: the name, and "refused" or how Excel keeps it
+refers.tsv       formulas of names put in by each member of Name, as the four members show them from three active cells
+converted.tsv    Application.ConvertFormula: the formula, from and to which style, ToAbsolute, RelativeTo, the answer
+addresses.tsv    Range.Address in both styles
+known.tsv        questions the engine answers otherwise and why that stays so; a run counts them apart
+```
+
+## Cells that fail Excel's error checks
+
+`errorchecks/` holds small sheets and which of its error checks Excel says their cells fail (`Range.Errors`). A sheet
+begins with `== name`; its lines are done one after the other:
+
+```
+A1 5                 what cells hold: a number, TRUE, "text", '5 (typed with an apostrophe), =formula ($here is the sheet's name)
+A1 old =A1:A3        a formula put in by Range.Formula; also: array (FormulaArray), typed (FormulaLocal, in German)
+A1 number 0.00       a number format; also: locked 0, hide (rows as 9:9), merge, clear, delete, insert, protect
+A1 list a,b          a validation by a list; "valid 1|3|=$E$5" one by type, operator and limits (Excel's numbers);
+                     "noblank" turns its choice to ignore blank cells off
+A1:B9 table Sales    a table
+total name =$A$1     a name
+A1 ignore 3          a check ignored
+? A1:C9              the cells asked about
+> C3:5,7 C5:1        the answer: cells and the checks they fail (1 to 10, in the order of XlErrorChecks; 11 stands for
+                     a value the cell's validation does not allow, Validation.Value); "refused:B4" is a line Excel did not take
+~ B4:8 why           a difference that is known and stays: a cell and a check, or a line only Excel refuses
+```
+
+`XlsxCheck errorchecks ask` puts them to Excel, `XlsxCheck errorchecks` holds `Worksheet.ErrorChecks` and `Accepts`
+against the answers.
+
 ## Making and formatting workbooks
 
 The scripts in `make/` hold what the public interface does to a workbook against what Excel does: each block (a line
@@ -311,5 +354,41 @@ repairing them.
 The workbooks in `../print` are printed by Excel into PDF files (`XlsxCheck print-reference`), those in `../view` shown in
 its window at four zooms (`XlsxCheck view-reference`); `XlsxCheck print` and `XlsxCheck view` hold the engine's pages and
 windows against them. The PDF files and pictures are not versioned: they are made again where Excel is.
+
+## The formula language of Power Query
+
+The files in `m/` ask for the values of expressions in M. Their lines are others:
+
+```
+# a comment
+six := List.Transform({0..5}, each _ * 7)     a name the questions of the file may use
+query One = Two + 1                           a query of the workbook: in a file that has some, every question is a query
+                                              too, so that it sees the others as those of a workbook do
+
+? List.Sum({1, 2})                            a question: the value of an expression
+? let a = 1
+  in a + 1                                    lines that are indented go on with the one before
+?! let f = () => @f() in f()                  a question that may end the evaluation it is part of: it is asked on its own
+```
+
+Excel evaluates them as queries and writes down what came out; the engine writes with the same function, itself in M
+(`MashupQuestions.Describe`): the value with its type and its metadata, and of an error the reason and the detail. The
+message of an error is left out: Excel's are German here, the engine's its own. The answers stand beside each file
+(`.answers`), after a line that says when it was asked, which is the clock the engine is given.
+
+`XlsxCheck m [file…]` holds the engine against the answers, without Excel; `--list` names what differs. `XlsxCheck m ask
+[file…]` asks Excel for those that are missing (`--redo` for all), `XlsxCheck m try file…` prints what Excel says and
+keeps nothing. Differences there is a reason for stand in `m/known.tsv`: the file, the question and the reason.
+
+Ask what any day answers alike: whether `Date.From(DateTime.FromText("10:12"))` is today, not which day it is.
+`regions.txt` asks 56 regions how they write numbers and dates; the table of all 605 (`mashupRegions.bin`) was made from
+the same question. The last section of `dates.txt` has 81 regions read what they write. Asked of all, the engine reads and
+refuses what Excel does in 31 ways of writing a date, but for a few in twelve small languages (Dzongkha, Lao, Maltese,
+Yiddish …), where it also reads long dates that Excel refuses. `alphabets.txt` has words sorted in 81 regions: by their
+alphabets, by what accents weigh, by scripts, by the letters of Arabic, Hebrew, Thai and the kana, by signs that are made
+of letters. The cells of a workbook order words the same way (`core/41-accents.txt`). Asked of all, what stands elsewhere
+in Excel are rare letters of the Latin and the Cyrillic alphabet, a few letters in the languages of the Sami, in Romansh
+and in Uyghur, and in Japanese, Korean and Chinese the syllables of Hangul, which Windows puts between the characters.
+The examples of Microsoft's documentation are not here, being its text.
 
 `XlsxCheck` without a command lists all checks.

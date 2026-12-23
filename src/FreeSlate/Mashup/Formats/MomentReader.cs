@@ -7,39 +7,44 @@ namespace FreeSlate.Mashup;
 /// left to the writer ("31. Dezember 2010", "Dec 31 2010"); or by a format and no other way.
 /// </summary>
 /// <remarks>
-/// What texts are taken was measured. A text for a date may not tell a time, not even midnight, one for a time no date;
-/// what is told with the letter Z or the offset +00:00 becomes the time of the place. Another offset ("+05:00") does so
-/// for a time alone; a date with a time refuses it but for the kind that keeps it.
+/// What texts are taken was measured, also by having each of the 605 regions read what it writes. A text for a date may
+/// not tell a time, not even midnight, nor look like it, one for a time no date (<see cref="MCulture.ShowsTime"/>); but
+/// what the region writes itself by its patterns is read whatever it looks like. What is told with the letter Z or the
+/// offset +00:00 becomes the time of the place. Another offset ("+05:00") does so for a time alone; a date with a time
+/// refuses it but for the kind that keeps it.
 /// </remarks>
-static class MomentReader
+static partial class MomentReader
 {
     const DateTimeStyles Loose = DateTimeStyles.AllowWhiteSpaces | DateTimeStyles.NoCurrentDateDefault | DateTimeStyles.RoundtripKind;
 
     /// <summary>What a text tells: a moment, whether it has a date and a time, and the zone it has one of.</summary>
     readonly record struct Told(DateTime Moment, bool HasDate, bool HasTime, TimeSpan? Offset, bool IsUniversal);
 
+    /// <summary>What a text is asked for: the last is a moment with a zone.</summary>
+    enum Sought { Date, Time, Moment, Zoned }
+
     // --- By kind --------------------------------------------------------------------------------------------------
 
     public static MValue Date(MashupEngine engine, MText text, MCulture culture, string? format = null)
     {
-        if (Read(engine, text.Text, culture, format) is not { HasDate: true } told || (format == null ? told.HasTime || told.Offset != null : told.Moment.TimeOfDay != TimeSpan.Zero) || Local(engine, told) is not { } moment)
+        if (Read(engine, text.Text, culture, format, Sought.Date) is not { HasDate: true } told || (format == null ? told.HasTime || told.Offset != null : told.Moment.TimeOfDay != TimeSpan.Zero) || Local(engine, told) is not { } moment)
             throw Wrong(text, "date");
         return new MDate(DateOnly.FromDateTime(moment));
     }
 
     public static MValue Time(MashupEngine engine, MText text, MCulture culture, string? format = null)
     {
-        if (Read(engine, text.Text, culture, format, true) is not { } told || told.HasDate && format == null || Local(engine, told with { IsUniversal = true }) is not { } moment)
+        if (Read(engine, text.Text, culture, format, Sought.Time) is not { } told || told.HasDate && format == null || Local(engine, told with { IsUniversal = true }) is not { } moment)
             throw MException.Expression("The text is no time.", text);
         return new MTime(moment.TimeOfDay);
     }
 
     public static MValue DateTime(MashupEngine engine, MText text, MCulture culture, string? format = null) =>
-        Read(engine, text.Text, culture, format) is { } told && Local(engine, told) is { } moment ? new MDateTime(told.HasDate ? moment : Today(engine) + moment.TimeOfDay) : throw Wrong(text, "date with a time");
+        Read(engine, text.Text, culture, format, Sought.Moment) is { } told && Local(engine, told) is { } moment ? new MDateTime(told.HasDate ? moment : Today(engine) + moment.TimeOfDay) : throw Wrong(text, "date with a time");
 
     public static MValue DateTimeZone(MashupEngine engine, MText text, MCulture culture, string? format = null)
     {
-        if (Read(engine, text.Text, culture, format) is not { } told)
+        if (Read(engine, text.Text, culture, format, Sought.Zoned) is not { } told)
             throw Wrong(text, "date with a time and a zone");
         var moment = told.HasDate ? told.Moment : Today(engine) + told.Moment.TimeOfDay;
         try
@@ -55,7 +60,8 @@ static class MomentReader
     /// <summary>The date, moment, time or duration a text tells; null for one that tells none.</summary>
     public static MValue? Any(MashupEngine engine, string text, MCulture culture)
     {
-        if (Read(engine, text, culture, null) is { } told)
+        // The dates and times the region writes are such, whatever else they look like.
+        if ((Own(engine, text, culture, Sought.Date) ?? Own(engine, text, culture, Sought.Time) ?? Read(engine, text, culture, null, Sought.Moment)) is { } told)
         {
             if (told.Offset is { } offset && !told.IsUniversal)
             {
@@ -98,29 +104,90 @@ static class MomentReader
 
     // --- Reading --------------------------------------------------------------------------------------------------
 
-    static Told? Read(MashupEngine engine, string text, MCulture culture, string? format, bool time = false)
+    static Told? Read(MashupEngine engine, string text, MCulture culture, string? format, Sought sought)
     {
+        var isTime = sought == Sought.Time;
         if (format != null)
-            return Exact(text, culture, time ? MomentWriter.HoursRead(format) : format);
-        // Of a time there are no more than seven digits of a second; behind a date the others are rounded.
-        if (time && text.LastIndexOf('.') is var point && point >= 0 && text.Length - point > 8 && text.AsSpan(point + 1).IndexOfAnyExceptInRange('0', '9') is < 0 or > 7)
-            return null;
-        return Iso(text.AsSpan().Trim(), time) ?? Regional(engine, text, culture);
+            return Exact(engine, text, culture, isTime ? MomentWriter.HoursRead(format) : format);
+        if (Iso(text.AsSpan().Trim(), isTime) is { } told)
+            return told;
+        return Own(engine, text, culture, sought) ?? (isTime && culture.ShowsDate(text) ? null : Regional(engine, text, culture));
     }
 
-    static Told? Exact(string text, MCulture culture, string format)
+    /// <summary>What the region writes itself: a date by its short and its long pattern, a time likewise, both by the two long ones; but no moment with a zone.</summary>
+    static Told? Own(MashupEngine engine, string text, MCulture culture, Sought sought)
     {
+        var dates = culture.Dates;
+        var told = sought switch
+        {
+            Sought.Date => ByPicture(engine, text, dates.ShortDatePattern, culture) ?? ByPicture(engine, text, dates.LongDatePattern, culture),
+            Sought.Time => ByPicture(engine, text, dates.ShortTimePattern, culture) ?? ByPicture(engine, text, dates.LongTimePattern, culture),
+            Sought.Moment => ByPicture(engine, text, dates.FullDateTimePattern, culture),
+            _ => null,
+        };
+        return told == null ? null : told.Value with { HasTime = sought != Sought.Date };
+    }
+
+    static Told? Exact(MashupEngine engine, string text, MCulture culture, string format)
+    {
+        var picture = MomentWriter.PictureOf(format, culture.Dates);
+        if (culture.HasOtherYears && picture != null)
+            return ByPicture(engine, text, picture, culture) is not { } day ? null : day.HasDate ? day : day with { Moment = Today(engine) + day.Moment.TimeOfDay, HasDate = true };
         try
         {
-            if (!DateTimeOffset.TryParseExact(text, format, culture.Dates, DateTimeStyles.AssumeUniversal, out var moment))
+            if (!DateTimeOffset.TryParseExact(text, format, culture.Dates, DateTimeStyles.AssumeUniversal, out var told))
                 return null;
             System.DateTime.TryParseExact(text, format, culture.Dates, DateTimeStyles.RoundtripKind, out var plain);
-            return plain.Kind == DateTimeKind.Unspecified ? new Told(moment.DateTime, true, true, null, false) : new Told(moment.DateTime, true, true, moment.Offset, plain.Kind == DateTimeKind.Utc);
+            var moment = told.DateTime;
+            // What the format does not ask for .NET takes from the clock of the machine; here it is that of the host.
+            if (picture != null && !Asks(picture, 'y'))
+            {
+                var now = DateLibrary.LocalNow(engine);
+                if (Asks(picture, 'd') || Asks(picture, 'M'))
+                {
+                    if (moment.Day > System.DateTime.DaysInMonth(now.Year, moment.Month))
+                        return null;
+                    moment = moment.AddYears(now.Year - moment.Year);
+                }
+                else
+                {
+                    moment = now.Date + moment.TimeOfDay;
+                }
+            }
+            return plain.Kind == DateTimeKind.Unspecified ? new Told(moment, true, true, null, false) : new Told(moment, true, true, told.Offset, plain.Kind == DateTimeKind.Utc);
         }
         catch (FormatException)
         {
             return null;
         }
+    }
+
+    /// <summary>Whether a picture has a letter outside of quotes, a d for the number of the day and not for its name.</summary>
+    static bool Asks(string picture, char letter)
+    {
+        for (var i = 0; i < picture.Length; i++)
+        {
+            if (picture[i] is '\'' or '"')
+            {
+                i = picture.IndexOf(picture[i], i + 1);
+                if (i < 0)
+                    return false;
+            }
+            else if (picture[i] == '\\')
+            {
+                i++;
+            }
+            else if (picture[i] == letter)
+            {
+                var count = 1;
+                while (i + count < picture.Length && picture[i + count] == letter)
+                    count++;
+                if (letter != 'd' || count <= 2)
+                    return true;
+                i += count - 1;
+            }
+        }
+        return false;
     }
 
     /// <summary>
@@ -184,6 +251,9 @@ static class MomentReader
                     var start = ++at;
                     while (at < text.Length && char.IsAsciiDigit(text[at]))
                         at++;
+                    // Of a time alone there are no more than seven digits of a second (measured), behind a date the others are rounded.
+                    if (time && at - start > 7)
+                        return null;
                     ticks = (long)decimal.Round(decimal.Parse("0." + text[start..Math.Min(at, start + 20)].ToString(), CultureInfo.InvariantCulture) * TimeSpan.TicksPerSecond, MidpointRounding.AwayFromZero);
                 }
             }
@@ -229,14 +299,19 @@ static class MomentReader
     /// <summary>As the region writes dates and times; .NET's reader knows the many ways to do so.</summary>
     static Told? Regional(MashupEngine engine, string text, MCulture culture)
     {
-        if (!System.DateTime.TryParse(text, culture.Dates, Loose, out var plain))
+        if (culture.HasOtherYears && ByCalendar(engine, text, culture) is { } day)
+            return day;
+        // .NET's reader knows I and i for one letter.
+        if (culture.HasDotlessI)
+            text = culture.Lower(text);
+        if (!System.DateTime.TryParse(text, culture.Reading, Loose, out var plain))
             return null;
         var hasDate = plain.Date != default;
         var moment = System.DateTime.SpecifyKind(plain, DateTimeKind.Unspecified);
         TimeSpan? offset = null;
         if (plain.Kind != DateTimeKind.Unspecified)
         {
-            if (!DateTimeOffset.TryParse(text, culture.Dates, DateTimeStyles.AllowWhiteSpaces | DateTimeStyles.AssumeUniversal, out var zoned))
+            if (!DateTimeOffset.TryParse(text, culture.Reading, DateTimeStyles.AllowWhiteSpaces | DateTimeStyles.AssumeUniversal, out var zoned))
                 return null;
             (moment, offset) = (hasDate ? zoned.DateTime : new DateTime(zoned.TimeOfDay.Ticks), zoned.Offset);
         }
@@ -250,11 +325,11 @@ static class MomentReader
         }
         if (hasDate && culture.HasOtherYears)
         {
-            if (culture.Moment(moment.Year, moment.Month, moment.Day) is not { } day)
+            if (culture.Moment(moment.Year, moment.Month, moment.Day) is not { } there)
                 return null;
-            moment = day + moment.TimeOfDay;
+            moment = there + moment.TimeOfDay;
         }
-        return new Told(moment, hasDate, text.Contains(':') || moment.TimeOfDay != TimeSpan.Zero, offset, plain.Kind == DateTimeKind.Utc);
+        return new Told(moment, hasDate, moment.TimeOfDay != TimeSpan.Zero || culture.ShowsTime(text), offset, plain.Kind == DateTimeKind.Utc);
     }
 
     /// <summary>How many numbers a text has before its first colon.</summary>

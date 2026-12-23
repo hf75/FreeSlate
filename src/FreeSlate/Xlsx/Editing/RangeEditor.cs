@@ -281,6 +281,8 @@ static partial class RangeEditor
         RangeSparklines.Move(sheet, target, sparklines, edit.Down, edit.Right, rewriter);
         ChartEdits.Rewrite(book, rewriter);
         PivotEdits.Rewrite(edit);
+        XmlData.XmlBindings.Rewrite(edit);
+        Sorting.NamedViewPart.Rewrite(edit);
         Done(book, edit.Sheets);
     }
 
@@ -480,6 +482,7 @@ static partial class RangeEditor
     internal static void Overwrite(Worksheet sheet, RangeRef range, CellClear what, bool erase = false, bool notes = true)
     {
         var all = what == CellClear.All;
+        Checking.IgnoredErrors.Renewed(sheet, range);
         if (erase)
             Erase(sheet, range);
         else
@@ -527,6 +530,7 @@ static partial class RangeEditor
     /// <summary>Takes the values and formulas of cells away, with the arrays and data tables they hold; the cells keep their formats.</summary>
     internal static void Contents(Worksheet sheet, RangeRef range)
     {
+        Checking.IgnoredErrors.Renewed(sheet, range);
         var cells = sheet.Cells;
         var dynamic = sheet.Arrays.Where(a => a.Value.Dynamic && range.Contains(Grid.Cell(a.Key))).Select(a => a.Value.Range).ToList();
         for (var r = range.Row; r <= Math.Min(range.LastRow, cells.RowCount - 1); r++)
@@ -1174,11 +1178,8 @@ static partial class RangeEditor
         var made = new List<(Table, string, string, int)>();
         if (tables.Count == 0)
             return made;
-        var package = book.Package;
         var names = book.Tables.Select(t => t.Name).ToHashSet(StringComparer.OrdinalIgnoreCase);
-        var id = book.Tables.Select(t => t.Part).Where(p => p != null && package.Exists(p))
-            .Select(p => int.TryParse((string?)package.ReadXml(p!).Root!.Attribute("id"), NumberStyles.Integer, CultureInfo.InvariantCulture, out var n) ? n : 0)
-            .DefaultIfEmpty(0).Max();
+        var id = TableMaker.NextId(book) - 1;
         foreach (var table in tables)
         {
             var number = ++id + 1;
@@ -1206,6 +1207,7 @@ static partial class RangeEditor
             root.SetAttributeValue("id", id);
             root.SetAttributeValue("name", name);
             root.SetAttributeValue("displayName", name);
+            XmlData.XmlBindings.Unbind(root);
             root.Attributes().Where(a => a.Name.LocalName == "uid").Remove();
             var range = Offset(table.Range, down, right);
             root.SetAttributeValue("ref", range.ToMarkup());

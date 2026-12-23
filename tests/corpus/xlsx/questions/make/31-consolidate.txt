@@ -1,0 +1,387 @@
+# Consolidating ranges of several sheets (XlsxCheck make 31-consolidate asks Excel, XlsxCheck made holds the engine against it).
+
+== functions
+base Sum Q1 Q2 Q3
+sheet Q1
+rows A1 "Item" "Jan" "Feb" "Mar" / "Pens" 1 2 3 / "Ink" 4 _ 6 / "Paper" 7 "x" TRUE
+format B2:D4 number="0.00"
+format B1:D1 bold=1
+sheet Q2
+rows A1 "Item" "Feb" "Apr" "Jan" / "Ink" 10 20 30 / "Glue" 40 50 60 / "pens" 70 80 90 / "Pens" 100 200 300
+format B2:D5 number="#,##0"
+sheet Q3
+rows B2 "Art" "Jan" / "Clips" 1000 / "Pens" 2000
+sheet Sum
+consolidate A1 function=sum "Q1!B2:D4" "Q2!B2:D5"
+consolidate A7 function=count "Q1!B2:D4" "Q2!B2:D5"
+consolidate A13 function=average "Q1!B2:D4" "Q2!B2:D5"
+consolidate A19 function=max "Q1!B2:D4" "Q2!B2:D5"
+consolidate A25 function=min "Q1!B2:D4" "Q2!B2:D5"
+consolidate A31 function=product "Q1!B2:D4" "Q2!B2:D5"
+consolidate A37 function=countNums "Q1!B2:D4" "Q2!B2:D5"
+consolidate A43 function=stdDev "Q1!B2:D4" "Q2!B2:D5"
+consolidate A49 function=stdDevp "Q1!B2:D4" "Q2!B2:D5"
+consolidate A55 function=var "Q1!B2:D4" "Q2!B2:D5"
+consolidate A61 function=varp "Q1!B2:D4" "Q2!B2:D5"
+
+== labels
+base Sum Q1 Q2 Q3
+sheet Q1
+rows A1 "Item" "Jan" "Feb" "Mar" / "Pens" 1 2 3 / "Ink" 4 _ 6 / "Paper" 7 "x" TRUE
+format B2:D4 number="0.00"
+format B1:D1 bold=1
+sheet Q2
+rows A1 "Item" "Feb" "Apr" "Jan" / "Ink" 10 20 30 / "Glue" 40 50 60 / "pens" 70 80 90 / "Pens" 100 200 300
+format B2:D5 number="#,##0"
+sheet Q3
+rows B2 "Art" "Jan" / "Clips" 1000 / "Pens" 2000
+sheet Sum
+consolidate A1 top=1 left=1 "Q1!A1:D4" "Q2!A1:D5" "Q3!B2:C4"
+consolidate A10 top=1 left=1 "Q3!B2:C4" "Q2!A1:D5" "Q1!A1:D4"
+consolidate A20 left=1 "Q1!A1:D4" "Q2!A1:D5" "Q3!B2:C4"
+consolidate A30 top=1 function=average "Q1!A1:D4" "Q2!A1:D5" "Q3!B2:C4"
+consolidate A40:F48 top=1 left=1 "Q1!A1:D4" "Q2!A1:D5" "Q3!B2:C4"
+consolidate A50:F53 top=1 left=1 "Q1!A1:D4" "Q2!A1:D5" "Q3!B2:C4"
+consolidate A60:C62 top=1 left=1 "Q1!A1:D4" "Q2!A1:D5" "Q3!B2:C4"
+consolidate A70:C70 top=1 left=1 "Q1!A1:D4" "Q2!A1:D5" "Q3!B2:C4"
+consolidate A80:A82 top=1 left=1 "Q1!A1:D4" "Q2!A1:D5" "Q3!B2:C4"
+consolidate A90:B91 "Q1!B2:D4" "Q2!B2:D5"
+consolidate A100:B100 "Q1!B2:D4" "Q2!B2:D5"
+consolidate A110:A111 "Q1!B2:D4" "Q2!B2:D5"
+
+== labels given
+base Sum Q1 Q2 Q3
+sheet Q1
+rows A1 "Item" "Jan" "Feb" "Mar" / "Pens" 1 2 3 / "Ink" 4 _ 6 / "Paper" 7 "x" TRUE
+format B2:D4 number="0.00"
+format B1:D1 bold=1
+sheet Q2
+rows A1 "Item" "Feb" "Apr" "Jan" / "Ink" 10 20 30 / "Glue" 40 50 60 / "pens" 70 80 90 / "Pens" 100 200 300
+format B2:D5 number="#,##0"
+sheet Q3
+rows B2 "Art" "Jan" / "Clips" 1000 / "Pens" 2000
+sheet Sum
+rows A1 _ "Jan" "Mar" / "Paper" _ _ / "Pens" _ _
+consolidate A1:C3 top=1 left=1 "Q1!A1:D4" "Q2!A1:D5" "Q3!B2:C4"
+rows A10 _ "Jan" "Mar" / "Paper" 1 2 / "P*" 3 4 / "?lue" 5 6 / _ 7 8 / _ 9 9 / _ 9 9
+consolidate A10:C16 top=1 left=1 "Q1!A1:D4" "Q2!A1:D5" "Q3!B2:C4"
+rows A20 "Paper" 1 / "Old" 2
+consolidate A20 left=1 "Q1!A1:D4" "Q2!A1:D5" "Q3!B2:C4"
+rows A30 "Jan" "Feb" / 1 2
+consolidate A30 top=1 "Q1!A1:D4" "Q2!A1:D5" "Q3!B2:C4"
+rows A40 "corner" 1 / 2 3
+consolidate A40 top=1 left=1 "Q1!A1:D4" "Q2!A1:D5" "Q3!B2:C4"
+rows A50 "corner" "Mar" _ "Jan" / "Pens" 1 2 3 / 4 5 6 7
+consolidate A50:D50 top=1 left=1 "Q1!A1:D4" "Q2!A1:D5" "Q3!B2:C4"
+rows A60 "Pens" 1 2 3 / "Ink" 1 2 3
+consolidate A60:C60 left=1 "Q1!A1:D4" "Q2!A1:D5" "Q3!B2:C4"
+rows A70 _ "Jan" / "Pens" _ / "pens" _ / "~*" _ / "" _
+consolidate A70:B74 top=1 left=1 "Q1!A1:D4" "Q2!A1:D5" "Q3!B2:C4"
+rows A80 _ "Jan" "old" / "Nothing" 7 8 / "Pens" 9 10
+consolidate A80:C82 top=1 left=1 "Q1!A1:D4" "Q2!A1:D5" "Q3!B2:C4"
+rows A90 _ "J*" / _ _ / "?????" _ / _ _
+consolidate A90:C94 top=1 left=1 "Q1!A1:D4" "Q2!A1:D5" "Q3!B2:C4"
+
+== kinds of labels
+base Sum A B
+sheet A
+format A8:A14 number="@"
+rows A1 _ 46053 "dup" "dup" TRUE / 46054 1 2 3 4 / TRUE 5 6 7 8 / 0.5 9 "text" _ FALSE / =1/0 3 / =NA() 4 / =1/0 5 / "5" 1 / "1,50" 2 / "10%" 3 / "01.01.2026" 4 / " 7" 5 / "8,0" 6 / "1E2" 7 / "P*" 8 / "<5" 9 / " " 10 / =T(5) 11 / "a b" 12
+format B1 number="dd/mm/yyyy"
+format A2 number="dd/mm/yyyy"
+format A4 number="0%"
+format A8:A14 number="General"
+sheet B
+format A12 number="@"
+rows A1 _ "dup" 46053 / 46054 100 200 / "WAHR" 300 400 / 5 1 1 / 1.5 2 2 / 0.1 3 3 / 46023 4 4 / 7 5 5 / 8 6 6 / 100 7 7 / "Pens" 8 8 / "3" 9 9 / "A  B" 10 10
+format A12 number="General"
+sheet Sum
+consolidate A1 top=1 left=1 "A!A1:E19" "B!A1:C13"
+consolidate H1 top=1 left=1 "B!A1:C13"
+consolidate N1 left=1 "B!A1:C13" "A!A2:E19"
+
+== kinds of values
+base Sum A B
+sheet A
+rows A1 "a" 0.1 1 =1/0 "t" / "b" 0.2 "x" =NA() _ / "a" -0.3 TRUE 5 7 / "c" 46053 0.5 1 _ / "d" _ _ _ _ / "e" "x" _ _ _
+format B4 number="dd/mm/yyyy"
+format C4 number="0%"
+format B1:B3 number="0.00"
+format D1:D3 number="0.000"
+hide 2:2
+sheet B
+rows A1 "a" 0.2 2 =NA() 3 / "c" 1 0.25 =1/0 "y" / "d" 2 _ _ 4
+format E1:E3 number="0.0"
+sheet Sum
+format B1:E5 bold=1 number="0.0000"
+consolidate A1 left=1 function=sum "A!A1:E6" "B!A1:E3"
+consolidate A8 left=1 function=count "A!A1:E6" "B!A1:E3"
+consolidate A15 left=1 function=average "A!A1:E6" "B!A1:E3"
+consolidate A22 left=1 function=max "A!A1:E6" "B!A1:E3"
+consolidate A29 left=1 function=min "A!A1:E6" "B!A1:E3"
+consolidate A36 left=1 function=product "A!A1:E6" "B!A1:E3"
+consolidate A43 left=1 function=countNums "A!A1:E6" "B!A1:E3"
+consolidate A50 left=1 function=stdDev "A!A1:E6" "B!A1:E3"
+consolidate A57 left=1 function=stdDevp "A!A1:E6" "B!A1:E3"
+consolidate A64 left=1 function=var "A!A1:E6" "B!A1:E3"
+consolidate A71 left=1 function=varp "A!A1:E6" "B!A1:E3"
+
+== links
+base Sum Q1 Q2 Q3
+sheet Q1
+rows A1 "Item" "Jan" "Feb" "Mar" / "Pens" 1 2 3 / "Ink" 4 _ 6 / "Paper" 7 "x" TRUE
+format B2:D4 number="0.00"
+format B1:D1 bold=1
+sheet Q2
+rows A1 "Item" "Feb" "Apr" "Jan" / "Ink" 10 20 30 / "Glue" 40 50 60 / "pens" 70 80 90 / "Pens" 100 200 300
+format B2:D5 number="#,##0"
+sheet Q3
+rows B2 "Art" "Jan" / "Clips" 1000 / "Pens" 2000
+sheet Sum
+consolidate A1 top=1 left=1 links=1 "Q1!A1:D4" "Q2!A1:D5" "Q3!B2:C4"
+set H3 "beside"
+set H10 =D10*2
+
+== links otherwise
+base Sum Q1 Q2 Q3 Left Top Place Given
+sheet Q1
+rows A1 "Item" "Jan" "Feb" "Mar" / "Pens" 1 2 3 / "Ink" 4 _ 6 / "Paper" 7 "x" TRUE
+format B2:D4 number="0.00"
+format B1:D1 bold=1
+sheet Q2
+rows A1 "Item" "Feb" "Apr" "Jan" / "Ink" 10 20 30 / "Glue" 40 50 60 / "pens" 70 80 90 / "Pens" 100 200 300
+format B2:D5 number="#,##0"
+sheet Q3
+rows B2 "Art" "Jan" / "Clips" 1000 / "Pens" 2000
+sheet Sum
+sheet Left
+consolidate B2 left=1 links=1 "Q1!A1:D4" "Q2!A1:D5" "Q3!B2:C4"
+sheet Top
+consolidate B2 top=1 links=1 "Q1!A1:D4" "Q2!A1:D5" "Q3!B2:C4"
+sheet Place
+consolidate B2 function=average links=1 "Q1!B2:D4" "Q2!B2:D5"
+sheet Given
+rows A20 _ "Jan" "Feb" / "P*" _ _ / "None" _ _ / "I*" _ _
+consolidate A20:C23 top=1 left=1 links=1 "Q1!A1:D4" "Q2!A1:D5" "Q3!B2:C4"
+
+== functions of links
+base Sum Q1 Q2 Q3
+sheet Q1
+rows A1 "Item" "Jan" "Feb" "Mar" / "Pens" 1 2 3 / "Ink" 4 _ 6 / "Paper" 7 "x" TRUE
+format B2:D4 number="0.00"
+format B1:D1 bold=1
+sheet Q2
+rows A1 "Item" "Feb" "Apr" "Jan" / "Ink" 10 20 30 / "Glue" 40 50 60 / "pens" 70 80 90 / "Pens" 100 200 300
+format B2:D5 number="#,##0"
+sheet Q3
+rows B2 "Art" "Jan" / "Clips" 1000 / "Pens" 2000
+sheet Sum
+consolidate A2 function=sum links=1 "Q1!B2" "Q2!B2"
+consolidate A5 function=count links=1 "Q1!B2" "Q2!B2"
+consolidate A8 function=average links=1 "Q1!B2" "Q2!B2"
+consolidate A11 function=max links=1 "Q1!B2" "Q2!B2"
+consolidate A14 function=min links=1 "Q1!B2" "Q2!B2"
+consolidate A17 function=product links=1 "Q1!B2" "Q2!B2"
+consolidate A20 function=countNums links=1 "Q1!B2" "Q2!B2"
+consolidate A23 function=stdDev links=1 "Q1!B2" "Q2!B2"
+consolidate A26 function=stdDevp links=1 "Q1!B2" "Q2!B2"
+consolidate A29 function=var links=1 "Q1!B2" "Q2!B2"
+consolidate A32 function=varp links=1 "Q1!B2" "Q2!B2"
+
+== place
+base Sum A B Links
+sheet A
+rows A1 _ "x" "y" / "one" 1 _ / "two" _ 4
+sheet B
+rows A1 _ "x" "z" / "one" 10 _ / "three" 5 6
+sheet Sum
+name Total =Links!$D$4
+rows C3 _ "old" "old" "old" "right" / "old" "old" "old" "old" "right" / "old" "old" "old" "old" "right" / "old" "old" "old" "old" "right" / "below" "below" "below" "below" "right"
+rows A6 "left"
+rows M4 "far"
+format C3:G7 bold=1 number="0.000"
+format 5:5 fill=#FFFF00
+width C:C 20
+width D:D 5
+consolidate C3 top=1 left=1 "A!A1:C3" "B!A1:C3"
+sheet Links
+rows C3 _ "old" "old" "old" "right" / "old" "old" "old" "old" "right" / "old" "old" "old" "old" "right" / "old" "old" "old" "old" "right" / "below" "below" "below" "below" "right"
+rows A6 "left"
+rows M4 "far"
+format C3:G7 bold=1 number="0.000"
+format 5:5 fill=#FFFF00
+width C:C 20
+width D:D 5
+consolidate C3 top=1 left=1 links=1 "A!A1:C3" "B!A1:C3"
+
+== narrow
+base Sum A B W0 W1 W2 W3 W4 W5 W6 W7 W8
+sheet A
+rows A1 _ "x" "y" / "one" 1 _ / "two" _ 4
+sheet B
+rows A1 _ "x" "z" / "one" 10 _ / "three" 5 6
+sheet Sum
+width A:A 1.5
+consolidate A2 left=1 links=1 "A!A1:C3" "B!A1:C3"
+sheet W0
+width B:B 2.86
+consolidate B2 left=1 links=1 "A!A2:B2"
+sheet W1
+width B:B 3.57
+consolidate B2 left=1 links=1 "A!A2:B2"
+sheet W2
+width B:B 4.29
+consolidate B2 left=1 links=1 "A!A2:B2"
+sheet W3
+width B:B 5
+consolidate B2 left=1 links=1 "A!A2:B2"
+sheet W4
+width B:B 5.14
+consolidate B2 left=1 links=1 "A!A2:B2"
+sheet W5
+width B:B 5.71
+consolidate B2 left=1 links=1 "A!A2:B2"
+sheet W6
+width B:B 6.43
+consolidate B2 left=1 links=1 "A!A2:B2"
+sheet W7
+width B:B 7.14
+consolidate B2 left=1 links=1 "A!A2:B2"
+sheet W8
+width B:B 7.86
+consolidate B2 left=1 links=1 "A!A2:B2"
+
+== order
+base Sum "Zeta" "alpha" "Beta" "Q1" "Q10" "Q2" "my sheet" "x_y" "Äpfel"
+sheet "Zeta"
+rows A1 "Zeta" 1
+sheet "alpha"
+rows A1 "alpha" 1
+sheet "Beta"
+rows A1 "Beta" 1
+sheet "Q1"
+rows A1 "Q1" 1
+sheet "Q10"
+rows A1 "Q10" 1
+sheet "Q2"
+rows A1 "Q2" 1
+sheet "my sheet"
+rows A1 "my sheet" 1
+sheet "x_y"
+rows A1 "x_y" 1
+sheet "Äpfel"
+rows A1 "Äpfel" 1
+sheet Zeta
+rows C5 "Zeta C5" 1
+rows A9 "Zeta A9" 1 / "Zeta A10" 1
+sheet Sum
+consolidate A1 left=1 "Zeta!A1:B1" "alpha!A1:B1" "Beta!A1:B1" "Q1!A1:B1" "Q10!A1:B1" "Q2!A1:B1" "'my sheet'!A1:B1" "x_y!A1:B1" "Äpfel!A1:B1" "Zeta!C5:D5" "Zeta!A10:B10" "Zeta!A9:B9"
+
+== names
+base Sum Q1 Q2 Q3 More
+name Whole ='Q1'!$A$1:$D$4
+name Alpha ='Q3'!$B$2:$C$4
+name Zone ='Q1'!$A$1:$D$4
+sheet Q2
+local-name Local ='Q2'!$A$1:$D$5
+local-name Another ='Q2'!$A$1:$D$2
+sheet Q1
+rows A1 "Item" "Jan" "Feb" "Mar" / "Pens" 1 2 3 / "Ink" 4 _ 6 / "Paper" 7 "x" TRUE
+format B2:D4 number="0.00"
+format B1:D1 bold=1
+sheet Q2
+rows A1 "Item" "Feb" "Apr" "Jan" / "Ink" 10 20 30 / "Glue" 40 50 60 / "pens" 70 80 90 / "Pens" 100 200 300
+format B2:D5 number="#,##0"
+sheet Q3
+rows B2 "Art" "Jan" / "Clips" 1000 / "Pens" 2000
+sheet Sum
+consolidate A1 top=1 left=1 "Q1!A:D" "Q2!A1:D1000"
+consolidate A10 top=1 left=1 "Whole" "Q2!Local" "Q3!B2:C4"
+sheet More
+consolidate A1 top=1 left=1 "Zone" "Q2!Another" "Q3!B2:C4" "Alpha" "Q1!A1:D4" "Q2!A3:D5"
+
+== edits
+base Sum Q1 Q2 Q3
+sheet Q1
+rows A1 "Item" "Jan" "Feb" "Mar" / "Pens" 1 2 3 / "Ink" 4 _ 6 / "Paper" 7 "x" TRUE
+format B2:D4 number="0.00"
+format B1:D1 bold=1
+sheet Q2
+rows A1 "Item" "Feb" "Apr" "Jan" / "Ink" 10 20 30 / "Glue" 40 50 60 / "pens" 70 80 90 / "Pens" 100 200 300
+format B2:D5 number="#,##0"
+sheet Q3
+rows B2 "Art" "Jan" / "Clips" 1000 / "Pens" 2000
+sheet Sum
+consolidate A1 top=1 left=1 "Q1!A1:D4" "Q2!A1:D5" "Q3!B2:C4"
+sheet Q1
+insert-lines 1:1
+insert-lines B:B
+sheet Q2
+rename-sheet "Q2 new"
+sheet Sum
+insert-lines 1:2
+sheet-copy
+delete-sheet Q3
+
+== edits of links
+base Sum Q1 Q2 Q3
+sheet Q1
+rows A1 "Item" "Jan" "Feb" "Mar" / "Pens" 1 2 3 / "Ink" 4 _ 6 / "Paper" 7 "x" TRUE
+format B2:D4 number="0.00"
+format B1:D1 bold=1
+sheet Q2
+rows A1 "Item" "Feb" "Apr" "Jan" / "Ink" 10 20 30 / "Glue" 40 50 60 / "pens" 70 80 90 / "Pens" 100 200 300
+format B2:D5 number="#,##0"
+sheet Q3
+rows B2 "Art" "Jan" / "Clips" 1000 / "Pens" 2000
+sheet Sum
+consolidate A1 left=1 links=1 "Q1!A1:D4" "Q2!A1:D5" "Q3!B2:C4"
+sheet Q1
+insert-lines 1:1
+delete-lines B:B
+sheet Q2
+rename-sheet "Q2 new"
+
+== refused
+base Sum Q1 Q2 Q3
+sheet Q1
+rows A1 "Item" "Jan" "Feb" "Mar" / "Pens" 1 2 3 / "Ink" 4 _ 6 / "Paper" 7 "x" TRUE
+format B2:D4 number="0.00"
+format B1:D1 bold=1
+sheet Q2
+rows A1 "Item" "Feb" "Apr" "Jan" / "Ink" 10 20 30 / "Glue" 40 50 60 / "pens" 70 80 90 / "Pens" 100 200 300
+format B2:D5 number="#,##0"
+sheet Q3
+rows B2 "Art" "Jan" / "Clips" 1000 / "Pens" 2000
+sheet Sum
+sheet Q1
+consolidate B2 top=1 left=1 "Q1!A1:D4" "Q2!A1:D5" "Q3!B2:C4"
+consolidate F1 top=1 left=1 "Q1!A1:D4" "Q2!A1:D5"
+consolidate A20 top=1 left=1 links=1 "Q1!A1:D4" "Q2!A1:D5" "Q3!B2:C4"
+consolidate A1:A9 "Q1!B5:C9" "Q2!A1:D5"
+rows G22 "Item" "Jan" / "Pens" 5
+consolidate F21 top=1 left=1 "Q1!G22:H23" "Q2!A1:D5"
+sheet Sum
+consolidate A1 top=1 left=1 "Q3!B2:C4"
+protect
+consolidate A10 top=1 left=1 "Q3!B2:C4"
+sheet Q2
+format F1:M20 locked=0
+protect
+consolidate F1 top=1 left=1 "Q3!B2:C4"
+
+== merged
+base Sum Q1 Q2 Q3
+sheet Q1
+rows A1 "Item" "Jan" "Feb" "Mar" / "Pens" 1 2 3 / "Ink" 4 _ 6 / "Paper" 7 "x" TRUE
+format B2:D4 number="0.00"
+format B1:D1 bold=1
+sheet Q2
+rows A1 "Item" "Feb" "Apr" "Jan" / "Ink" 10 20 30 / "Glue" 40 50 60 / "pens" 70 80 90 / "Pens" 100 200 300
+format B2:D5 number="#,##0"
+sheet Q3
+rows B2 "Art" "Jan" / "Clips" 1000 / "Pens" 2000
+sheet Sum
+merge B2:C2
+rows B2 5
+consolidate A1 top=1 left=1 "Q1!A1:D4" "Q2!A1:D5" "Q3!B2:C4"

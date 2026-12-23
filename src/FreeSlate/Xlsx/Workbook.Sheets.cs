@@ -96,6 +96,7 @@ public sealed partial class Workbook
             throw new InvalidOperationException("A workbook must keep at least one visible sheet.");
         var module = SoundMacros == null ? null : sheet.Module;
         LoadAll();
+        Xlsx.Slicers.SlicerEdits.Deleting(sheet);
         var change = new SheetChange(SheetChangeKind.Delete, sheet, sheets.ToList()) { Tables = TablesOf(sheet) };
         var rewriter = new SheetRewriter(change);
         SheetEdits.Sheets(this, sheets.Where(s => s != sheet), rewriter);
@@ -136,6 +137,7 @@ public sealed partial class Workbook
         SheetEdits.Names(this, Names, rewriter);
         SheetEdits.Charts(this, rewriter);
         SheetEdits.PivotSources(this, sheet.Name, name);
+        Consolidator.Renamed(this, sheet.Name, name);
         SheetsChanging();
         sheet.Name = name;
         SheetsChanged();
@@ -203,8 +205,10 @@ public sealed partial class Workbook
         var type = Package.Relationships(this.part).First(r => string.Equals(r.Target, sheet.Part, StringComparison.OrdinalIgnoreCase)).Type;
         SheetParts.Add(Package, this.part, part, bytes, type, Package.ContentType(sheet.Part));
         var copies = SheetParts.CopyRelated(Package, sheet.Part, part);
+        Xlsx.XmlData.XmlBindings.Renumber(this, part, copies);
         var copy = new Worksheet(this, name, sheet.Kind, sheet.Visibility, part);
         var tables = CopyTables(sheet, copies);
+        Xlsx.Sorting.NamedViewPart.Copied(this, part, copies);
         foreach (var copied in copies.Values)
             NewTable(copied);
         var order = sheets.ToList();
@@ -215,7 +219,12 @@ public sealed partial class Workbook
         {
             copy.Load();
             Unselect(copy);
+            // Custom views know nothing of a sheet made after them (measured).
+            copy.Sections.RemoveAll(s => s.Name == "customSheetViews");
             SingleMerges(copy);
+            // Nothing is ignored for the cells of a copy (measured).
+            if (copy.Sections.RemoveAll(s => s.Name == "ignoredErrors") > 0)
+                copy.MarkupChanged();
             // Entries of the metadata that were made while the copy was written are not in the file: they are asked for anew.
             foreach (var (key, extra) in copy.Extras.Where(e => Metadata.IsAdded(e.Value.CellMetadata, e.Value.ValueMetadata)).ToList())
                 copy.Extras[key] = extra with { CellMetadata = 0, ValueMetadata = 0 };
@@ -255,6 +264,7 @@ public sealed partial class Workbook
         if (tables.Count > 0)
             TablesChanged();
         SheetsChanged();
+        Xlsx.Slicers.SlicerEdits.Copied(sheet, copy, copies);
         return copy;
     }
 
@@ -278,8 +288,7 @@ public sealed partial class Workbook
         }
         var renamed = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
         var names = Tables.Select(t => t.Name).ToHashSet(StringComparer.OrdinalIgnoreCase);
-        var id = Tables.Select(t => t.Part).Where(p => p != null && Package.Exists(p))
-            .Select(p => int.TryParse((string?)Package.ReadXml(p!).Root!.Attribute("id"), out var n) ? n : 0).DefaultIfEmpty(0).Max();
+        var id = Math.Max(TableMaker.NextId(this), Xlsx.XmlData.XmlBindings.HighestCell(Package, copies[sheet.Part!]) + 1) - 1;
         foreach (var (original, made) in copies.Where(c => c.Key.Contains("/tables/", StringComparison.OrdinalIgnoreCase))
                      .OrderBy(c => listed.IndexOf(c.Key) is >= 0 and var at ? at : int.MaxValue))
         {
@@ -316,8 +325,16 @@ public sealed partial class Workbook
         var main = root.Name.Namespace;
         foreach (var relationship in Package.Relationships(part).Where(r => r.Is("pivotCacheDefinition") && !r.External && !used.Contains(r.Target)).ToList())
         {
+            // A cache slicers still show stays with them.
+            if (Package.Exists(relationship.Target) && CacheOf(relationship.Target) is var cache && Xlsx.Slicers.SlicerSync.Keeps(cache))
+            {
+                ListPivotCache(cache);
+                continue;
+            }
             root.Element(main + "pivotCaches")?.Elements(main + "pivotCache")
                 .Where(e => e.Attributes().Any(a => a.Name.LocalName == "id" && a.Name.Namespace != XNamespace.None && a.Value == relationship.Id)).Remove();
+            if (KeptCacheEntry(relationship.Id) != null)
+                ChangeExtensions(e => Xlsx.Slicers.SlicerParts.Unlist(e, relationship.Id));
             SheetParts.Remove(Package, part, relationship);
         }
         if (root.Element(main + "pivotCaches") is { HasElements: false } caches)

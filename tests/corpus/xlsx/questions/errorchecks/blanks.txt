@@ -1,0 +1,478 @@
+# Formulas that name empty cells (check 7).
+
+== references to empty cells
+X1:X3 5
+Y1 5
+Y3 5
+X5 =""
+X6 "a"
+X7 '
+X8:X9 merge
+X8 5
+ec_blank name =$here!$Z$1
+A1 =Z1
+A3 =Z1+1
+A5 =SUM(Z1)
+A7 =SUM(Z1:Z3)
+A9 =SUM(Y1:Y3)
+A11 =SUM(X1:X3)
+A13 =Y1
+A15 =Y2
+A17 =Y1:Y3
+A19 =IF(Z1="",1,2)
+A21 =ISBLANK(Z1)
+A23 =COUNTA(Z1:Z3)
+A25 =Other!B1
+A27 =Other!A1
+A29 =SUM(Other!B1:B3)
+A31 =SUM(Other!A1:B3)
+A33 =ec_blank
+A35 =OFFSET(X1,0,2)
+A37 =INDIRECT("Z1")
+A39 =INDEX(Z1:Z3,1)
+A41 =INDEX(Y1:Y3,2)
+A43 =Z:Z
+A45 =SUM(Z:Z)
+A47 =X5
+A49 =X6
+A51 =X7
+A53 =VLOOKUP(1,X1:Z3,2,0)
+A55 =IF(1,X1,Z1)
+A57 =IF(0,Z1,X1)
+A59 =Z1&"a"
+A61 =ROW(Z1)
+A63 =COLUMNS(Z1:Z3)
+A65 =X1+Z1
+A67 =SUM(X1,Z1)
+A69 =@Z1:Z99
+A71 =Z1#
+A73 =CELL("row",Z1)
+A75 =(Z1)
+A77 =-Z1
+A79 =SUM(X1:X4)
+A81 =SUM(X4:X5)
+A83 =SUM(X8:X9)
+A85 =X9
+? A1:A86
+> A1:7 A3:7 A5:7 A7:7 A9:7 A15:7 A17:1,7 A19:7 A21:7 A23:7 A25:7 A29:7 A31:7 A33:7 A39:7 A41:7 A43:1,7 A45:7 A53:1,7 A55:7 A57:7 A59:7 A61:7 A63:7 A65:7 A67:7 A69:7 A71:1,7 A73:7 A75:7 A77:7 A83:7 A85:7
+
+== ranges of several sheets
+A1:A5 5
+C3 =SUM(Other:$here!A1:A4)
+C5 =SUM(Other!A1:A4)
+C7 =SUM(Other!A1:A5)
+C9 =SUM(Other!A2:A5)
+? A1:C9
+> C3:1,5 C5:5 C9:5
+
+== blanks: past the last row, the formula beside
+A1:A3 5
+C1 =SUM(A1:A4)
+? C1
+> C1:7
+
+== blanks: past the last row, a longer range
+A1:A3 5
+C1 =SUM(A1:A99)
+? C1
+> C1:7
+
+== blanks: in a row without cells, a row below used
+A1:A3 5
+C1 =SUM(A1:A4)
+E6 5
+? C1
+>
+
+== blanks: in a row with another cell
+A1:A3 5
+C1 =SUM(A1:A4)
+E4 5
+? C1
+> C1:7
+
+== blanks: in a row with another cell to the left
+C1:C3 5
+E1 =SUM(C1:C4)
+A4 5
+? E1
+> E1:7
+
+== blanks: the formula two below
+A1:A3 5
+A5 =SUM(A1:A4)
+? A5
+>
+
+== blanks: the formula in the row of the blank
+A1:A3 5
+C4 =SUM(A1:A4)
+? C4
+> C4:7
+
+== blanks: first, its row without cells
+A2:A4 5
+C2 =SUM(A1:A4)
+? C2
+> C2:7
+
+== blanks: first, its row with another cell
+A2:A4 5
+C2 =SUM(A1:A4)
+E1 5
+? C2
+> C2:7
+
+== blanks: first of a range from row 5 on, its row without cells
+A6:A8 5
+C6 =SUM(A5:A8)
+A2 5
+? C6
+>
+
+== blanks: first of a range from row 5 on, its row with another cell
+A6:A8 5
+C6 =SUM(A5:A8)
+A2 5
+E5 5
+? C6
+> C6:7
+
+== blanks: a gap, its row without cells
+A1:A3 5
+A5:A7 5
+C1 =SUM(A1:A7)
+? C1
+>
+
+== blanks: a gap, its row with another cell
+A1:A3 5
+A5:A7 5
+C1 =SUM(A1:A7)
+E4 5
+? C1
+> C1:7
+
+== blanks: a gap of two rows without cells
+A1:A3 5
+A6:A8 5
+C1 =SUM(A1:A8)
+? C1
+>
+
+== blanks: a cell with a format alone
+A1:A3 5
+A4 number 0.00
+C1 =SUM(A1:A4)
+? C1
+> C1:7
+
+== blanks: a cell with a format alone, a row below used
+A1:A3 5
+A4 number 0.00
+E6 5
+C1 =SUM(A1:A4)
+? C1
+> C1:7
+
+== blanks: right of the last column
+A1:C1 5
+A3 =SUM(A1:D1)
+? A3
+> A3:7
+
+== blanks: right of the row, a wider row elsewhere
+A1:C1 5
+A3 =SUM(A1:D1)
+F5 5
+? A3
+> A3:7
+
+== blanks: right of the row, a cell further right
+A1:C1 5
+A3 =SUM(A1:D1)
+F1 5
+? A3
+> A3:7
+
+== blanks: left of the row
+B1:D1 5
+A3 =SUM(A1:D1)
+? A3
+> A3:7
+
+== blanks: left of the row, wider elsewhere
+C1:E1 5
+A3 =SUM(B1:E1)
+A5 5
+? A3
+> A3:7
+
+== blanks: a gap in a row
+A1:B1 5
+D1:E1 5
+A3 =SUM(A1:E1)
+? A3
+> A3:7
+
+== blanks: two dimensions, a column more
+A1:B3 5
+E1 =SUM(A1:C3)
+? E1
+> E1:7
+
+== blanks: two dimensions, a column more, the row wider
+A1:B3 5
+G2 =SUM(A1:C3)
+? G2
+> G2:7
+
+== blanks: two dimensions, a column more, the formula below
+A1:B3 5
+A5 =SUM(A1:C3)
+? A5
+> A5:7
+
+== blanks: two dimensions, a row more
+A1:B3 5
+A6 =SUM(A1:B4)
+? A6
+>
+
+== blanks: two dimensions, a row more, past the last
+A1:B3 5
+D1 =SUM(A1:B4)
+? D1
+> D1:7
+
+== blanks: two dimensions, a blank inside
+A1:B1 5
+A2 5
+A3:B3 5
+A6 =SUM(A1:B3)
+? A6
+> A6:7
+
+== blanks: two dimensions, a blank inside at the row's start
+A1:B1 5
+B2 5
+A3:B3 5
+A6 =SUM(A1:B3)
+? A6
+> A6:7
+
+== blanks: two dimensions, an empty column between
+A1:A3 5
+C1:C3 5
+A6 =SUM(A1:C3)
+? A6
+> A6:7
+
+== blanks: two dimensions, a row without cells between
+A1:B1 5
+A3:B3 5
+A6 =SUM(A1:B3)
+? A6
+>
+
+== blanks: whole column
+A1:A3 5
+C1 =SUM(A:A)
+? C1
+> C1:7
+
+== blanks: whole column with nothing
+A1:A3 5
+C1 =SUM(E:E)
+? C1
+> C1:7
+
+== blanks: whole columns
+A1:B3 5
+D1 =SUM(A:B)
+? D1
+> D1:7
+
+== blanks: whole columns, one with nothing
+A1:B3 5
+E1 =SUM(A:C)
+? E1
+> E1:7
+
+== blanks: whole row
+A1:C1 5
+A3 =SUM(1:1)
+? A3
+> A3:7
+
+== blanks: whole row with nothing
+A1:C1 5
+A3 =SUM(5:5)
+? A3
+> A3:7
+
+== blanks: of another sheet, past its last row
+A1 =SUM(Other!A1:A9)
+A2 =SUM(Other!A4:A6)
+A3 =SUM(Other!A1:B5)
+A4 =SUM(Other!B1:C5)
+A5 =SUM(Other!A6:A7)
+A6 =Other!A6
+A7 =Other!B2
+A8 =SUM(Other!A5:B5)
+? A1:A8
+> A1:7 A2:5,7 A3:7 A4:7 A5:5,7 A6:7 A7:7 A8:7
+
+== blanks: all of the range, rows with other cells
+A1:A9 5
+C1 =SUM(E1:E3)
+C2 =SUM(E1:G9)
+C3 =E1
+C4 =E99
+? C1:C4
+> C1:7 C2:7 C3:7 C4:7
+
+== blanks: all of the range, rows without cells
+A1 5
+C1 =SUM(E5:E7)
+C2 =SUM(E5:G9)
+A20 5
+C3 =SUM(A5:A7)
+? C1:C3
+> C1:7 C2:7 C3:7
+
+== blanks: in names, unions and intersections
+A1:A3 5
+A5:A7 5
+E4 5
+bl_a name =$here!$A$1:$A$4
+bl_b name =$here!$A$1:$A$3
+C1 =SUM(bl_a)
+C2 =SUM(bl_b)
+C3 =SUM((A1:A3,A5:A7))
+C5 =SUM((A1:A4,A5:A7))
+C6 =SUM(A1:A4 A1:A3)
+C7 =SUM(A1:A4 A4:A5)
+C9 =LET(x,A4,x+1)
+C11 =A4:A4
+C12 =A1:A4:A3
+C13 =SUM(A1:A3)+A4*0
+C14 =IFERROR(A4,1)
+C15 =CHOOSE(1,A1,A4)
+C16 =OFFSET(A4,1,0)
+C17 =INDIRECT("A4")+A1
+C18 =ROW(A4:A5)
+C19 =ec_no_such+A1
+? C1:C19
+> C1:7 C5:7 C6:5 C7:7 C9:7 C11:7 C12:1,5,7 C13:7 C14:7 C15:7 C16:7 C18:1,5,7 C19:1
+
+== blanks: in a table
+A1 "h"
+B1 "k"
+A2:A6 5
+B2:B3 5
+A1:B6 table BlTable
+E9 5
+D2 =SUM(BlTable[h])
+D3 =SUM(BlTable[k])
+D4 =SUM(BlTable[])
+D5 =SUM(B2:B6)
+D6 =BlTable[@k]
+D7 =SUM(BlTable[#All])
+? D2:D7
+> D3:7 D4:7 D5:7 D6:7 D7:7
+
+== empty cells of another sheet
+C1:C5 5
+A1 =SUM(Other!A1:B1)
+A2 =SUM(Other!A1:B2)
+A3 =SUM(Other!A1:B3)
+A4 =SUM(Other!A1:B4)
+A5 =SUM(Other!A1:B5)
+A6 =SUM(Other!A2:B3)
+A7 =SUM(Other!A1:C3)
+A8 =SUM(Other!B1:B3)
+A9 =SUM(Other!A1:B6)
+A10 =COUNT(Other!A1:B3)
+A11 =Other!A1+Other!B3
+A12 =SUM(Other:$here!C1:C3)
+A13 =SUM(Other:$here!A1:A5)
+A14 =SUM(Other:$here!C1:C5)
+A15 =SUM(Other:$here!E1)
+? A1:A15
+> A1:7 A2:7 A3:7 A4:7 A5:7 A6:7 A7:7 A8:7 A9:7 A10:7 A11:7 A12:1,5 A13:1 A14:1 A15:1,7
+
+== cells two ranges share
+C1:E9 5
+A1 =C1 C2
+A3 =SUM(C1:C3 D1:D3)
+A5 =SUM(C1:C3 C2:D2)
+A7 =SUM(C1:C3 C3:C12)
+A9 =SUM(C1:C12 C3:C4)
+A11 =SUM(C1:C12 C10:C12)
+A13 =SUM(C1:F3 D1:D3)
+A15 =SUM(C1:C3 F1:F3)
+A17 =SUM(1:3 C:C)
+A19 =SUM(1:3 F:F)
+A21 =SUM(C:C 5:5)
+A23 =SUM(C:C 12:12)
+? A1:A25
+> A1:1 A3:1,5 A5:5 A11:7 A13:5 A15:1,5,7 A19:7 A23:7
+
+== ranges of several sheets, all of them
+C1:C5 5
+E1:E4 5
+E5 "a"
+G1:G3 5
+A1 =SUM($3d!A1:A4)
+A3 =SUM($3d!C1:C3)
+A5 =SUM($3d!C1:C5)
+A7 =SUM($3d!A1:A5)
+A9 =SUM($3d!E1:E4)
+A11 =SUM($3d!C3)
+A13 =SUM($3d!I1)
+A15 =SUM($3d!A1:C1)
+A17 =SUM($3d!G1:G3)
+A19 =SUM($3d!G1:G4)
+A21 =SUM(C1:C3)+SUM($3d!C4:C5)
+A23 =SUM(C1:C3)+SUM($3d!A4:A5)
+? A1:A24
+> A1:7 A3:7 A5:7 A7:7 A9:7 A11:7 A13:7 A15:7 A17:7 A19:7 A21:5,7 A23:5,7
+
+== ranges of several sheets, all cells filled
+A1:A5 5
+B2 5
+C1 =SUM($3d!A1:A5)
+C2 =SUM($3d!A2)
+C3 =SUM($3d!A1:A4)
+C4 =SUM($3d!B2)
+C5 =SUM($3d!A1:A6)
+C6 =COUNT($3d!A1)
+C7 =SUM(A1:A3)+SUM($3d!A4:A5)
+C8 =SUM(A1:A3)+SUM(Other!A4:A5)
+C9 =SUM(A1:A3,A4:A5)
+? C1:C9
+> C4:7 C5:7 C7:5
+
+== empty cells of another sheet, more
+C1:C5 5
+A1 =SUM(Other!A1:B1)
+A2 =SUM(Other!A1:B2)
+A3 =SUM(Other!A1:B3)
+A4 =SUM(Other!A1:B4)
+A5 =SUM(Other!A1:B5)
+A6 =SUM(Other!A2:B3)
+A7 =SUM(Other!A1:C3)
+A8 =SUM(Other!B1:B3)
+A9 =SUM(Other!A1:B6)
+A10 =COUNT(Other!A1:B3)
+A11 =Other!A1+Other!B3
+A12 =SUM(Other!A:A)
+A13 =Other!A:A
+A14 =SUM(Other!1:1)
+A15 =SUM(Other!A1:A5)
+A16 =SUM(Other!A1:A6)
+A17 =SUM(Other!A5:B5)
+A18 =SUM(Other!A6:A7)
+? A1:A18
+> A1:7 A2:7 A3:7 A4:7 A5:7 A6:7 A7:7 A8:7 A9:7 A10:7 A11:7 A12:7 A13:1,7 A14:7 A16:7 A17:7 A18:5,7

@@ -57,6 +57,7 @@ namespace FreeSlate.Xlsx.Pivot
                     list.Add(table.NewField(field));
                 list.SetAttributeValue("count", cache.Fields.Count);
                 table.Write();
+                book.ListPivotCache(cache);
                 PivotLayout.Apply([(table, null)]);
             }
             catch
@@ -138,13 +139,19 @@ namespace FreeSlate.Xlsx.Pivot
             var (book, sheet) = (table.Workbook, table.Sheet);
             var cache = table.CacheOrNull;
             if (book.Package.Relationships(sheet.Part!).FirstOrDefault(r => !r.External && string.Equals(r.Target, table.Part, StringComparison.OrdinalIgnoreCase)) is { } relationship)
+            {
+                Slicers.SlicerSync.Gone(table);
                 SheetParts.Remove(book.Package, sheet.Part!, relationship);
+            }
             book.ForgetPivot(table.Part);
-            if (cacheToo && cache != null && cache.PivotTables.Count == 0)
+            // A cache that slicers show stays in the workbook with them.
+            if (cache != null && Slicers.SlicerSync.Keeps(cache))
+                book.ListPivotCache(cache);
+            else if (cacheToo && cache != null && cache.PivotTables.Count == 0)
                 Take(cache);
         }
 
-        static void Take(PivotCache cache)
+        internal static void Take(PivotCache cache)
         {
             var book = cache.Workbook;
             if (book.Package.Relationships(book.PartName).FirstOrDefault(r => !r.External && string.Equals(r.Target, cache.Part, StringComparison.OrdinalIgnoreCase)) is not { } relationship)

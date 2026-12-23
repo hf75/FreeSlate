@@ -67,6 +67,7 @@ static class TableEdits
         if (sheet.Part == null)
             return;
         var changed = false;
+        var unfiltered = new List<string>();
         foreach (var table in book.Tables.Where(t => ReferenceEquals(t.Sheet, sheet) && t.Part != null).ToList())
         {
             var (named, range) = (sheet, table.Range);
@@ -90,7 +91,12 @@ static class TableEdits
                 root.SetAttributeValue("ref", range.ToMarkup());
                 touched = true;
                 if (!edit.Rows)
+                {
+                    var filters = root.Descendants(main + "filterColumn").Count();
                     touched |= Columns(root, main, table, range, edit);
+                    if (root.Descendants(main + "filterColumn").Count() < filters)
+                        unfiltered.Add(table.Part!);
+                }
             }
             foreach (var filter in root.Elements(main + "autoFilter"))
             {
@@ -128,6 +134,9 @@ static class TableEdits
         }
         if (changed)
             book.TablesChanged();
+        // The rows the filter of a column hid that was taken out are shown again, but for those the other filters hide (measured).
+        foreach (var table in book.Tables.Where(t => unfiltered.Contains(t.Part)).ToList())
+            Sorting.Filtering.Reapply(table);
     }
 
     /// <summary>The first row of a table's data an edit of rows leaves in place or moves; null where it leaves none.</summary>
@@ -196,7 +205,7 @@ static class TableEdits
             {
                 name = TableEditor.NewName(table.Sheet.Workbook, name, names);
                 names.Add(name);
-                var made = new XElement(main + "tableColumn", new XAttribute("id", ++id), new XAttribute("name", RangeTables.Markup(name)));
+                var made = new XElement(main + "tableColumn", new XAttribute("id", ++id), XmlData.XmlBindings.UniqueName(root, id), new XAttribute("name", RangeTables.Markup(name)));
                 anchor.AddAfterSelf(made);
                 anchor = made;
                 if (table.HeaderRows > 0)
