@@ -15,6 +15,7 @@ enter D10 "1E+20"
 ? list
 ? reject
 
+# Excel's list is typed from what the cells show: the 1,2E+3 of a cell with the format ##0.0E+0 comes out as 1,20E+03. The engine lists what the cell shows.
 == numbers of cells with a format
 format D1 number="0.00"
 format D2 number="#,##0"
@@ -50,6 +51,7 @@ set D10 1234.5678
 set D11 1234.5678
 set D12 1234.5678
 ? list
+! list 4\tAnn\tÄnderung in der Zelle\tData\tE2\t1,2E+3\t<leer>
 
 == a line with formats
 format A7:B7 bold=1 fill=#FF0000

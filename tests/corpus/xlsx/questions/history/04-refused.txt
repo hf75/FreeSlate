@@ -31,6 +31,7 @@ thread D9 "a word"
 ! + refused Ann: unvalidate A1:A5
 ? list
 
+# Excel counts the print area among the names of a workbook; the engine has it with the page of the sheet.
 == taken
 by Ann
 format D1:D3 fill=#FFFF00
@@ -43,6 +44,7 @@ width E:E 20
 height 9:9 30
 print-area A1:B12
 sort A1:B12
+! - cell name Data!Print_Area
 ? list
 
 # Excel takes the command to take a validation away without a word, and leaves the validation where it is; the engine says so.
