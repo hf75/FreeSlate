@@ -74,6 +74,16 @@ print/p-sheets.xlsx	4/4	0.9993
 print/p-styleonly.xlsx	1/1	1.0000
 print/p-titles.xlsx	12/12	0.9787
 print/p-widths.xlsx	4/4	0.9519
+print/r-align.xlsx	20/20	0.9119
+print/r-borders.xlsx	1/1	0.9059
+print/r-heads.xlsx	4/4	0.9368
+print/r-last.xlsx	28/28	0.7916
+print/r-objects.xlsx	3/3	0.8297
+print/r-order.xlsx	14/14	0.9749
+print/r-orderwrap.xlsx	6/6	0.9457
+print/r-stacked.xlsx	4/4	0.9809
+print/r-titles.xlsx	12/12	0.9527
+print/r-turned.xlsx	7/7	0.8159
 print/s-aptosn11.xlsx	17/17	0.9484
 print/s-arial10.xlsx	17/17	0.9265
 print/s-calibri11.xlsx	17/17	0.9388
