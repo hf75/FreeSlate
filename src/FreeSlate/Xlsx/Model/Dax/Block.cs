@@ -278,7 +278,7 @@ sealed class BlockVariable(Block block, ScalarNode node)
                 // It is read in the middle of something else, which goes on where it was.
                 block.Aside(() => node.Fill(block, all));
             }
-            catch (DaxException e) when (e.Error == DaxError.Value)
+            catch (DaxException e) when (e.IsOfOne)
             {
                 error = e;
                 throw;
@@ -305,7 +305,7 @@ sealed class BlockVariable(Block block, ScalarNode node)
             {
                 _ = Values;
             }
-            catch (DaxException e) when (e.Error == DaxError.Value)
+            catch (DaxException e) when (e.IsOfOne)
             {
             }
         }

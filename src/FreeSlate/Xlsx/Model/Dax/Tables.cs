@@ -158,7 +158,7 @@ sealed class FilterNode : TableNode
         {
             return all.Take(Kept(block.Frame, block.Filters, rows));
         }
-        catch (DaxException e) when (e.Error == DaxError.Value)
+        catch (DaxException e) when (e.IsOfOne)
         {
             return null;
         }

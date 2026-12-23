@@ -104,7 +104,8 @@ abstract class ScalarNode(DaxType type) : Node
     public ModelValue[] Values(Block block, DaxException?[] errors)
     {
         var values = new ModelValue[block.Count];
-        Part(block, null);
+        if (block.Count > 0)
+            Part(block, null);
         return values;
 
         void Part(Block part, int[]? places)
@@ -117,7 +118,7 @@ abstract class ScalarNode(DaxType type) : Node
                 else
                     Fill(part, own);
             }
-            catch (DaxException e) when (e.Error == DaxError.Value)
+            catch (DaxException e) when (e.IsOfOne)
             {
                 if (part.Count > 1)
                 {
@@ -131,7 +132,7 @@ abstract class ScalarNode(DaxType type) : Node
                 {
                     FillOneByOne(part, own);
                 }
-                catch (DaxException one) when (one.Error == DaxError.Value)
+                catch (DaxException one) when (one.IsOfOne)
                 {
                     (own[0], errors[places?[0] ?? 0]) = (default, one);
                 }
@@ -159,6 +160,8 @@ abstract class ScalarNode(DaxType type) : Node
     public ModelValue[] Values(Block block)
     {
         var values = new ModelValue[block.Count];
+        if (block.Count == 0)
+            return values;
         if (block.Count <= Most || UsesFilters)
         {
             Part(block, values);
@@ -185,7 +188,7 @@ abstract class ScalarNode(DaxType type) : Node
                     return;
                 }
             }
-            catch (DaxException e) when (e.Error == DaxError.Value)
+            catch (DaxException e) when (e.IsOfOne)
             {
             }
             FillOneByOne(some, into);
