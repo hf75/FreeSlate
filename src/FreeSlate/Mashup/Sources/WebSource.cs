@@ -22,13 +22,13 @@ static class WebSource
     {
         to.Function("Web.Contents", $"(url as text, optional options as nullable [{Common}, optional Content = nullable binary]) as binary", c =>
         {
-            var options = c.Options(1, "Query");
+            var options = c.Options(1, Later);
             var content = options.Option("Content") as MBinary;
             // That a text is no address shows when it is looked for there; only without anything to look for at once.
             if (Address(c, 0) is not { } address)
-                return new MBinary(() => throw NoAddress(c, 0));
+                return new MBinary(() => throw (options.Option("Timeout") is { } time and not MDuration ? MException.NotOfType(time, MType.Named["Duration.Type"]) : NoAddress(c, 0)));
             var asked = Asked(c, address, content == null ? "GET" : "POST", options, content);
-            var url = asked.Request.Url;
+            var url = asked.Url;
             // Nothing is asked for before somebody looks into the bytes, or at what is told of them.
             return new MBinary(() => asked.Answer.Value.Content).WithMetadata(new MRecord(
                 ("Content.Type", MDelayed.Of(() => MText.Of(KindOf(asked.Answer.Value)))),
@@ -41,7 +41,7 @@ static class WebSource
             // A request for headers sends nothing: the content is an error by itself (measured).
             if ((c[1] as MRecord)?.Option("Content") is { } content)
                 throw MException.Expression("A request for headers takes no content.", content);
-            var options = c.Options(1, "Query");
+            var options = c.Options(1, Later);
             var answer = Asked(c, Address(c, 0) ?? throw NoAddress(c, 0), "HEAD", options, null).Answer.Value;
             return Headers(answer, false).WithMetadata(new MRecord(("Response.Status", MNumber.Of(answer.Status))));
         });
@@ -52,11 +52,17 @@ static class WebSource
 
     // --- Requests -------------------------------------------------------------------------------------------------
 
+    /// <summary>
+    /// A time to wait that is none is an error when the request is sent, as single headers are; a wrong option of another
+    /// name is one at once, and a query that is no record is passed over (measured).
+    /// </summary>
+    static readonly string[] Later = ["Query", "Timeout"];
+
     /// <summary>A request and its answer, which is asked for once, when somebody needs it.</summary>
-    /// <param name="Request">The request.</param>
+    /// <param name="Url">The address.</param>
     /// <param name="Any">The answer whatever it is.</param>
     /// <param name="Answer">The same; an error where it is none to go on with.</param>
-    readonly record struct Question(MashupRequest Request, Once<MashupResponse> Any, Once<MashupResponse> Answer);
+    readonly record struct Question(string Url, Once<MashupResponse> Any, Once<MashupResponse> Answer);
 
     static Question Asked(Call call, Uri address, string method, MRecord options, MBinary? content)
     {
@@ -64,15 +70,24 @@ static class WebSource
             throw OnlyWeb(call, 0);
         if (address.Scheme == "ftp" && FirstOf("Headers", "Content", "Timeout") is { } unknown)
             throw MException.Expression($"The option \"{unknown}\" is there for http and https alone.", call[0]);
-        var request = new MashupRequest
+        // These four are not to be null, all others are left out then (measured).
+        foreach (var (name, type) in new[] { ("IsRetry", MType.Logical), ("ManualStatusHandling", MType.List), ("ExcludedFromCacheKey", MType.List), ("ApiKeyName", MType.Text) })
         {
-            Url = Whole(address, options), Source = Place(address), Method = method, Content = content?.Bytes, Cancellation = call.Engine.Cancellation,
-            Headers = Sent(options.Option("Headers") as MRecord ?? MRecord.Empty), Timeout = (options.Option("Timeout") as MDuration)?.Length, ApiKeyName = (options.Option("ApiKeyName") as MText)?.Text,
-            IsRetry = options.Option("IsRetry") is MLogical { IsTrue: true }, NotInCacheKey = [.. (options.Option("ExcludedFromCacheKey") as MList)?.Values.OfType<MText>().Select(t => t.Text) ?? []],
-        };
+            if (options.Names.Contains(name) && options.Option(name) == null)
+                throw MException.NotOfType(MNull.Value, type);
+        }
+        var url = Whole(address, options);
         var known = new HashSet<int>((options.Option("ManualStatusHandling") as MList)?.Values.Select(Call.Whole) ?? []);
-        var any = new Once<MashupResponse>(() => Got(call, request));
-        return new(request, any, new(() => any.Value is var answer && (answer.Status is >= 200 and < 300 || known.Contains(answer.Status)) ? answer : throw NotGiven(call, request, answer, address.Fragment)));
+        var request = new Once<MashupRequest>(() => new MashupRequest
+        {
+            Url = url, Source = Place(address), Method = method, Content = content?.Bytes, Cancellation = call.Engine.Cancellation,
+            Headers = Sent(call, Said<MRecord>("Headers", MType.Record) ?? MRecord.Empty), Timeout = Said<MDuration>("Timeout", MType.Named["Duration.Type"])?.Length, ApiKeyName = (options.Option("ApiKeyName") as MText)?.Text,
+            IsRetry = options.Option("IsRetry") is MLogical { IsTrue: true }, NotInCacheKey = [.. (options.Option("ExcludedFromCacheKey") as MList)?.Values.OfType<MText>().Select(t => t.Text) ?? []],
+        });
+        var any = new Once<MashupResponse>(() => Got(call, request.Value));
+        return new(url, any, new(() => any.Value is var answer && (answer.Status is >= 200 and < 300 || known.Contains(answer.Status)) ? answer : throw NotGiven(call, request.Value, answer, address.Fragment)));
+
+        T? Said<T>(string name, MType type) where T : MValue => options.Option(name) switch { null => null, T value => value, var other => throw MException.NotOfType(other, type) };
 
         string? FirstOf(params ReadOnlySpan<string> names)
         {
@@ -142,8 +157,9 @@ static class WebSource
 
     /// <summary>
     /// The address with what the options add to it: a further path, of which nothing leads out of the first one ("../b"
-    /// behind "/a" is "/a/b"), then names with values; one the address has already gives way ("?a=1" with [a = "2"] is
-    /// "?a=2"). An address of a file has no question mark: it becomes part of its name (all measured).
+    /// behind "/a" is "/a/b"), then names with values; one the address has already, whatever its case, gets the new value
+    /// where it stands first ("?c=3&A=1&a=5" with [a = "2"] is "?c=3&A=2"). An address of a file has no question mark: it
+    /// becomes part of its name (all measured).
     /// </summary>
     static string Whole(Uri address, MRecord options)
     {
@@ -159,8 +175,17 @@ static class WebSource
         }
         if (options.Option("Query") is MRecord given)
         {
-            var kept = query.Split('&', StringSplitOptions.RemoveEmptyEntries).Where(part => !given.Names.Contains(Uri.UnescapeDataString(part.Split('=')[0])));
-            query = Joined(string.Join('&', kept), SurroundingsLibrary.Query(given));
+            var known = query.Split('&', StringSplitOptions.RemoveEmptyEntries).Select(part => (Name: part.Split('=')[0], Text: part)).ToList();
+            for (var i = 0; i < given.Count; i++)
+            {
+                bool IsIt((string Name, string Text) part) => Uri.UnescapeDataString(part.Name).Equals(given.Names[i], StringComparison.OrdinalIgnoreCase);
+                var at = known.FindIndex(IsIt);
+                var added = SurroundingsLibrary.Query(new MRecord((at < 0 ? given.Names[i] : Uri.UnescapeDataString(known[at].Name), given[i])));
+                known.RemoveAll(IsIt);
+                if (added.Length > 0)
+                    known.Insert(at < 0 ? known.Count : at, (Uri.EscapeDataString(given.Names[i]), added));
+            }
+            query = string.Join('&', known.Select(k => k.Text));
         }
         return new Uri((query.Length > 0 ? path + "?" + query : path) + end).AbsoluteUri;
 
@@ -187,7 +212,7 @@ static class WebSource
     /// The headers a request is sent with. Of names that differ in case alone the values go together; a character beyond the
     /// first 256 loses its upper half; some are not for formulas to say, and one is a moment (all measured).
     /// </summary>
-    static List<KeyValuePair<string, string>> Sent(MRecord headers)
+    static List<KeyValuePair<string, string>> Sent(Call call, MRecord headers)
     {
         var sent = new List<KeyValuePair<string, string>>();
         for (var i = 0; i < headers.Count; i++)
@@ -196,7 +221,11 @@ static class WebSource
             if (name.Equals("If-Modified-Since", StringComparison.OrdinalIgnoreCase))
             {
                 var moment = (value as MDateTime ?? throw MException.NotOfType(value, MType.Named["DateTime.Type"])).Moment;
-                sent.Add(KeyValuePair.Create(name, moment.ToUniversalTime().ToString("r", CultureInfo.InvariantCulture)));
+                var zone = call.Ask(value, h => h.TimeZone);
+                // The hour a clock leaves out in spring is none of that place.
+                if (zone.IsInvalidTime(moment = DateTime.SpecifyKind(moment, DateTimeKind.Unspecified)))
+                    moment += TimeSpan.FromHours(1);
+                sent.Add(KeyValuePair.Create(name, TimeZoneInfo.ConvertTimeToUtc(moment, zone).ToString("r", CultureInfo.InvariantCulture)));
                 continue;
             }
             var text = Text(value).Trim();
@@ -230,29 +259,44 @@ static class WebSource
     static string? Header(MashupResponse answer, string name)
     {
         var values = answer.Headers.Where(h => h.Key.Equals(name, StringComparison.OrdinalIgnoreCase)).Select(h => h.Value).ToList();
-        return values.Count == 0 ? null : string.Join(", ", values);
+        return values.Count == 0 ? null : string.Join(",", values);
     }
 
     static string? Kind(MashupResponse answer) => Header(answer, "Content-Type");
 
     /// <summary>
-    /// What an answer is: what it says, without what stands behind a semicolon, or what it looks like. Measured are a text
-    /// (JSON, XML and tables with commas are no more than that), a page, a workbook and an empty answer; other bytes are
-    /// decided like the empty one.
+    /// What an answer is: what it says, without what stands behind a semicolon, or what it looks like (measured with some
+    /// thirty beginnings, but for the mark of UTF-16). JSON and a table with commas are no more than a text, and so is a page
+    /// without one of four words.
     /// </summary>
     static string KindOf(MashupResponse answer)
     {
         if (Kind(answer) is { } said)
             return said.Split(';')[0].Trim().ToLowerInvariant();
         var content = answer.Content.AsSpan();
-        if (content.StartsWith("PK\u0003\u0004"u8) && content.IndexOf("xl/workbook.xml"u8) >= 0)
-            return "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+        if (content.StartsWith("PK\u0003\u0004"u8))
+            return content.IndexOf("xl/workbook.xml"u8) >= 0 ? "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" : "application/x-zip-compressed";
+        foreach (var (beginning, kind) in Beginnings)
+        {
+            if (content.StartsWith(beginning))
+                return kind;
+        }
         var start = content[..Math.Min(content.Length, 512)];
-        if (start.IsEmpty || start.ContainsAnyInRange((byte)0, (byte)8))
+        if (start.IsEmpty || start.IndexOfAny(Controls) >= 0)
             return "application/octet-stream";
         var text = Encoding.Latin1.GetString(start);
-        return text.Contains("<html", StringComparison.OrdinalIgnoreCase) || text.Contains("<!doctype html", StringComparison.OrdinalIgnoreCase) ? "text/html" : "text/plain";
+        return Array.Exists(OfPages, word => text.Contains(word, StringComparison.OrdinalIgnoreCase)) ? "text/html" : text.StartsWith("<?xml", StringComparison.Ordinal) ? "text/xml" : "text/plain";
     }
+
+    static readonly (byte[] Beginning, string Kind)[] Beginnings =
+    [
+        ("%PDF-"u8.ToArray(), "application/pdf"), ("GIF8"u8.ToArray(), "image/gif"), ("{\\rtf"u8.ToArray(), "text/richtext"), ([(byte)'I', (byte)'I', (byte)'*', 0], "image/tiff"), ([0, 0, 1, 0], "image/x-icon"), ([0xFF, 0xFE], "text/plain"),
+    ];
+
+    static readonly string[] OfPages = ["<html", "<head", "<body", "<table"];
+
+    /// <summary>Characters no text has.</summary>
+    static readonly SearchValues<byte> Controls = SearchValues.Create([.. Enumerable.Range(0, 32).Except([9, 10, 11, 12, 13]).Select(b => (byte)b)]);
 
     /// <summary>The headers of an answer that formulas see; all others are left out (measured with forty).</summary>
     static readonly string[] Seen =

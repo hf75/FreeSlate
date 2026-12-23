@@ -122,3 +122,9 @@ sources-web.txt	got("/answer?text=a", [Query = null, RelativePath = null, Header
 sources-web.txt	got("/echo/connection/", [Headers = [Connection = "close"]])	Excel writes the word with a capital
 sources-web.txt	got("/echo/expect/", [Headers = [Expect = "100-continue"]])	the text of Excel's own message
 sources-web.txt	try got("/answer?status=404") catch (e) => [a = e[Reason], b = e[Message.Format]]	the text of Excel's own message
+sources-web.txt	info("/answer?text=a&header=SERVER:x&header=etag:y&header=age:1&header=Age:2")[Headers]	a header the server writes twice with other letters
+sources-web.txt	List.Transform({"%25PDF-1.4%0A1", "%89PNG%0D%0A%1A%0A%00%00%00%0DIHDR", "GIF89a%01%00%01%00", "%FF%D8%FF%E0%00%10JFIF%00", "%00%01%02%03", "PK%03%04abc", "a%00b", "%E4", "a%01b", "a%1Bb", "%FF%FEa%00", "%1F%8B%08%00", "{%5Crtf1 a}", "BM%00%00%00%00", "%D0%CF%11%E0%A1%B1%1A%E1", "II*%00", "%00%00%01%00", "ID3", "RIFF%00%00%00%00WAVE"}, (q) => info("/answer?latin=" & q)[Content.Type])	a text that ends with a character 0
+sources-csv.txt	Csv.Document(#binary({97, 44, 0x2B, 0x41, 0x4F, 0x51, 0x2D}), [Encoding = 65000])	the code UTF-7 is not there
+sources-csv.txt	Table.TransformColumnTypes(w, {{"Column1", type text}})[Column1]	which steps look at a row that is an error and which do not
+sources-csv.txt	Table.PromoteHeaders(w)	which steps look at a row that is an error and which do not
+sources-csv.txt	Table.AddColumn(w, "n", each 1)[n]	which steps look at a row that is an error and which do not
