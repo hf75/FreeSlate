@@ -90,7 +90,7 @@ static class BuiltinTableStyles
         var table = family.StartsWith('T');
         // Of seven styles the second to the seventh are in the accents 1 to 6; the last three dark ones for tables in two accents each.
         var accent = family == "TableStyleDark" && number > 8 ? 4 + (number - 9) * 2 : (number - 1) % 7 + 3;
-        var style = new TableStyle(family + number.ToString(CultureInfo.InvariantCulture)) { Builtin = true, ForTables = table, ForPivotTables = !table };
+        var style = new TableStyle(family + number.ToString(CultureInfo.InvariantCulture)) { Builtin = true }.Offered(table, !table);
         foreach (var part in parts.Split('|'))
         {
             var words = part.Split(' ');
