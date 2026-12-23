@@ -2983,7 +2983,7 @@ areas:
           are 0. Names with a text among them make a strCache, several lines of names a multiLvlStrCache,
           innermost first. Cells that went leave #REF! and a single 1. One row or column: what stands before the
           last run of one sort is the name. Blocks: the empty corner tells the names, and the rows are the
-          series where the block is not higher than wide.
+          series where the block is not higher than wide. At most 255 series: 256 columns are refused.
 
       - id: chart.barColumn
         title: Bar and column charts
@@ -3277,8 +3277,9 @@ areas:
           (ChartSeries.ParentLabels), histogram and Pareto (ChartGroup.Bins), box and whisker (ChartSeries.Box),
           map (ChartSeries.Map); labels, titles, legend, axes with units, colors of points and parts, letters.
           Drawn by ChartRendererEx, on sheets by the rules of Excel's pages (ChartRendererExcel, some 170 charts
-          printed); a map only from the shapes its file keeps. Held against Excel by script 37 and the workbooks
-          k-*. Left out: labels with a text of their own, names of regions Excel would ask its service for.
+          printed), in a window with bars on its pixels (view/k-charts); a map only from the shapes its file keeps.
+          Held against Excel by script 37 and the workbooks k-*. Left out: labels with a text of their own, names
+          of regions Excel would ask its service for.
         office: >-
           Names _xlchart.v1.N (v2 for funnels, v5 for maps) hold the ranges, hidden in the workbook; the file is
           refused without a style and a color part, whose number is 395 (waterfall), 419, 410, 381, 366

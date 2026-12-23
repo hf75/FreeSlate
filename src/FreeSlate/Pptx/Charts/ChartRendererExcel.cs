@@ -110,12 +110,13 @@ public sealed partial class ChartRenderer
     static double ExcelCentered(TextStyle style, double center) => center + (Ascent(style) - Descent(style)) / 2;
 
     /// <summary>
-    /// A bar, a box or a cell: on paper with its edges where they are (measured: to the printer's 600 dots an inch), in a window
-    /// on whole pixels, a bar on those that lie in it whole, so that a line of the ground shows between the columns of a
-    /// histogram (measured at 100 % with a waterfall, a funnel and a histogram; boxes and cells are not measured there).
+    /// A bar or a box: on paper with its edges where they are (measured: to the printer's 600 dots an inch), in a window on
+    /// whole pixels, a bar on those that lie in it whole, so that a line of the ground shows between the columns of a
+    /// histogram (measured at 100 % with a waterfall, a funnel and a histogram; the boxes of box charts are not measured
+    /// there). The cells of a treemap have their edges between the pixels, too (measured at 75, 100 and 130 %).
     /// </summary>
-    string ExcelBar(Box box, Fill fill, Outline? outline, bool cell = false) =>
-        Rect(slide.Presentation.Screen == 0 || cell ? box : InnerPixels(box), fill, outline, snap: slide.Presentation.Screen != 0);
+    string ExcelBar(Box box, Fill fill, Outline? outline, bool middle = false) =>
+        Rect(slide.Presentation.Screen == 0 || middle ? box : InnerPixels(box), fill, outline, snap: slide.Presentation.Screen != 0);
 
     /// <summary>The pixels of the window that lie in a box whole, one at least.</summary>
     Box InnerPixels(Box box)
@@ -710,7 +711,7 @@ public sealed partial class ChartRenderer
         var svg = new StringBuilder();
         var dressed = new StringBuilder();
         var names = new StringBuilder();
-        void Cell(HierarchyNode node, Box box, Fill fill) => (parts.Dressed(node) ? dressed : svg).Append(ExcelBar(box, fill, parts.Border(node), cell: true));
+        void Cell(HierarchyNode node, Box box, Fill fill) => (parts.Dressed(node) ? dressed : svg).Append(Rect(box, fill, parts.Border(node), snap: false));
         void Lay(HierarchyNode node, Box box)
         {
             if (node.Children.Count == 0)
