@@ -245,7 +245,7 @@ areas:
         strategy: >-
           The date system and the compatibility version are read and calculated with, and so is iterative calculation
           (Iterate, MaxIterations, MaxChange). The reference style (refMode) is Workbook.ReferenceStyle: with R1C1,
-          formulas are shown and typed with cells named by numbers (GetFormulaLocal, Enter, Draft, names, conditions,
+          formulas are shown and typed with cells named by numbers (FormulaLocal, Enter, Draft, names, conditions,
           validations), and the headings of columns are numbers in windows and on pages. When to calculate is the
           application's choice: Calculate for everything, Recalculate for what waits, Worksheet.Calculate for a sheet with
           its data tables or a range, MarkForCalculation to let cells wait. CalculationMode, CalculatesBeforeSaving,
