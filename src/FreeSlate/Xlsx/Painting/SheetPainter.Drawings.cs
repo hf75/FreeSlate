@@ -35,8 +35,11 @@ abstract partial class SheetPainter
             var (left, top, right, bottom) = Place(device, anchor, rows, ys, columns, xs, Shift);
             if (double.IsNaN(left + top + right + bottom) || anchor.Covers(left, top, right, bottom) is var covers && (covers.Right < pageLeft || covers.Left > pageRight || covers.Bottom < pageTop || covers.Top > pageBottom))
                 continue;
-            var drawn = anchor.Kept is { Kind: KeptKind.Control } control ? ControlPainter.OnPaper(device, new SheetControl(device.Sheet, control.Id), left, top, right, bottom)
-                : drawings.Render(anchor, paint, left * Pt, top * Pt, Math.Max(0, right - left) * Pt, Math.Max(0, bottom - top) * Pt);
+            List<SceneItem> drawn = [];
+            if (anchor.Kept is { Kind: KeptKind.Control } control)
+                drawn = ControlPainter.OnPaper(device, new SheetControl(device.Sheet, control.Id), left, top, right, bottom);
+            else if (!Panel(anchor, left, top, right, bottom, drawn))
+                drawn = drawings.Render(anchor, paint, left * Pt, top * Pt, Math.Max(0, right - left) * Pt, Math.Max(0, bottom - top) * Pt);
             if (drawn.Count == 0)
                 continue;
             items.Add(new ClipItem(pageLeft * Pt, pageTop * Pt, (pageRight - pageLeft) * Pt, (pageBottom - pageTop) * Pt, drawn));

@@ -31,7 +31,7 @@ sealed partial class OdsWriter
 
     void Draw(Markup output, Worksheet sheet, SheetDrawing drawing)
     {
-        if (drawing.Kind is DrawingKind.Group or DrawingKind.Other or DrawingKind.Control or DrawingKind.ActiveX or DrawingKind.Embedded)
+        if (drawing.Kind is DrawingKind.Group or DrawingKind.Other or DrawingKind.Control or DrawingKind.ActiveX or DrawingKind.Embedded or DrawingKind.Slicer or DrawingKind.Timeline)
             return;
         var (left, top) = (drawing.Left, drawing.Top);
         double? endX = null, endY = null;

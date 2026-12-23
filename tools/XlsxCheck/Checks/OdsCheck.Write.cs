@@ -384,7 +384,7 @@ public static partial class OdsCheck
             result.Count("headers", at, Headers(a), Headers(b), true);
         Same("print", at, [string.Join(",", a.PrintArea), .. a.RowBreaks.Select(x => "row " + x), .. a.ColumnBreaks.Select(x => "column " + x), $"{a.PrintTitleRows} {a.PrintTitleColumns}"],
             [string.Join(",", b.PrintArea), .. b.RowBreaks.Select(x => "row " + x), .. b.ColumnBreaks.Select(x => "column " + x), $"{b.PrintTitleRows} {b.PrintTitleColumns}"]);
-        static IEnumerable<string> Objects(Worksheet s) => s.Drawings.Where(d => d.Kind is not (DrawingKind.Group or DrawingKind.Other or DrawingKind.Control or DrawingKind.ActiveX or DrawingKind.Embedded)).Select(d => $"{d.Kind} {Math.Round(d.Left)},{Math.Round(d.Top)} {Math.Round(d.Width)}x{Math.Round(d.Height)}{(d.Chart is { } chart ? $" {chart.Kind} {chart.Series.Count}" : "")}");
+        static IEnumerable<string> Objects(Worksheet s) => s.Drawings.Where(d => d.Kind is not (DrawingKind.Group or DrawingKind.Other or DrawingKind.Control or DrawingKind.ActiveX or DrawingKind.Embedded or DrawingKind.Slicer or DrawingKind.Timeline)).Select(d => $"{d.Kind} {Math.Round(d.Left)},{Math.Round(d.Top)} {Math.Round(d.Width)}x{Math.Round(d.Height)}{(d.Chart is { } chart ? $" {chart.Kind} {chart.Series.Count}" : "")}");
         Same("drawings", at, Objects(a), Objects(b));
     }
 

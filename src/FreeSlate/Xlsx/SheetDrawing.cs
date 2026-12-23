@@ -15,7 +15,7 @@ public enum DrawingKind
     Shape,
     Connector,
     Group,
-    /// <summary>SmartArt, a slicer or anything else a sheet can hold: it is kept, and can be moved.</summary>
+    /// <summary>SmartArt or anything else a sheet can hold: it is kept, and can be moved.</summary>
     Other,
     /// <summary>A form control: a button, a check box, a list and so on (<see cref="SheetDrawing.Control"/>).</summary>
     Control,
@@ -25,6 +25,10 @@ public enum DrawingKind
     Embedded,
     /// <summary>Handwriting, drawn with a pen (<see cref="SheetDrawing.Ink"/>).</summary>
     Ink,
+    /// <summary>A slicer (<see cref="SheetDrawing.Slicer"/>).</summary>
+    Slicer,
+    /// <summary>A timeline (<see cref="SheetDrawing.Timeline"/>).</summary>
+    Timeline,
 }
 
 /// <summary>What becomes of an object when the cells beneath it move or change their size.</summary>
@@ -135,6 +139,8 @@ public sealed partial class SheetDrawing
         "grpSp" => DrawingKind.Group,
         "contentPart" when DrawingInk.PartOf(Sheet.Workbook, part, Shape) != null => DrawingKind.Ink,
         "graphicFrame" when Data()?.Attribute("uri")?.Value.Contains("/chart", StringComparison.Ordinal) == true => DrawingKind.Chart,
+        "graphicFrame" when SlicerName != null => DrawingKind.Slicer,
+        "graphicFrame" when TimelineName != null => DrawingKind.Timeline,
         _ => DrawingKind.Other,
     };
 
@@ -147,12 +153,20 @@ public sealed partial class SheetDrawing
         set
         {
             ArgumentException.ThrowIfNullOrWhiteSpace(value);
-            Change(() =>
+            // A slicer and its object have one name.
+            if (Slicer is { } slicer)
+                slicer.Name = value;
+            else if (Timeline is { } timeline)
+                timeline.Name = value;
+            else
             {
-                foreach (var named in Everywhere)
-                    named.SetAttributeValue("name", value);
-                Kept?.Rename(value);
-            });
+                Change(() =>
+                {
+                    foreach (var named in Everywhere)
+                        named.SetAttributeValue("name", value);
+                    Kept?.Rename(value);
+                });
+            }
         }
     }
 
@@ -188,12 +202,15 @@ public sealed partial class SheetDrawing
         });
     }
 
-    XElement Client => Anchor.Element(Xdr + "clientData") ?? throw new InvalidOperationException("The object was deleted.");
+    XElement Client => Said ?? throw new InvalidOperationException("The object was deleted.");
+
+    /// <summary>What the file says of printing and locking; a damaged one may leave it out, the usual holds then.</summary>
+    XElement? Said => Anchor.Element(Xdr + "clientData");
 
     /// <summary>Whether the object is printed with its sheet.</summary>
     public bool Prints
     {
-        get => Kept?.Prints ?? SheetSections.Flag(Client, "fPrintsWithSheet", true);
+        get => Kept?.Prints ?? (Said is not { } said || SheetSections.Flag(said, "fPrintsWithSheet", true));
         set => Change(() =>
         {
             // The hidden shape of a control in the drawing goes on saying what it did (measured).
@@ -207,7 +224,7 @@ public sealed partial class SheetDrawing
     /// <summary>Whether the object cannot be changed while the sheet and its objects are protected.</summary>
     public bool Locked
     {
-        get => Kept?.Locked ?? SheetSections.Flag(Client, "fLocksWithSheet", true);
+        get => Kept?.Locked ?? (Said is not { } said || SheetSections.Flag(said, "fLocksWithSheet", true));
         set
         {
             if (parent != null)
@@ -275,6 +292,7 @@ public sealed partial class SheetDrawing
         foreach (var other in DrawingAnchors.Others(Anchor))
             Seat(other, from, to, placement);
         anchor = Seat(Anchor, from, to, placement);
+        Refit(anchor, box);
     }
 
     static XElement Seat(XElement old, (int, long, int, long) from, (int, long, int, long) to, DrawingPlacement placement)
@@ -491,6 +509,16 @@ public sealed partial class SheetDrawing
     /// <summary>Takes the object off the sheet, with what belongs to it alone.</summary>
     public void Delete()
     {
+        if (Slicer is { } slicer)
+            slicer.Delete();
+        else if (Timeline is { } timeline)
+            timeline.Delete();
+        else
+            Drop();
+    }
+
+    void Drop()
+    {
         Sheet.Drawable();
         // The controls of a group stand in other parts too.
         var controls = Shape.Name.LocalName == "grpSp" ? AllMembers.Select(m => m.Kept).OfType<KeptObject>().ToList() : [];
@@ -499,7 +527,7 @@ public sealed partial class SheetDrawing
         else if (Kept is { } kept)
             Sheet.RemoveKept(kept);
         else
-            Sheet.RemoveDrawing(part, Anchor);
+            Take();
         foreach (var control in controls)
             Sheet.RemoveKept(control);
     }

@@ -110,13 +110,27 @@ public enum WindowPart
     RowLevel,
     /// <summary>A numbered button that shows so many levels of the outline of the columns.</summary>
     ColumnLevel,
+    /// <summary>The button of an item of a slicer.</summary>
+    SlicerItem,
+    /// <summary>The button of a slicer's header with which clicks choose several items.</summary>
+    SeveralButton,
+    /// <summary>The button of the header of a slicer or a timeline that clears the filter.</summary>
+    ClearButton,
+    /// <summary>The scroll bar of a slicer or a timeline, its arrows too.</summary>
+    ScrollBar,
+    /// <summary>A tile of a timeline; the day is its first one.</summary>
+    TimelineTile,
+    /// <summary>The grip at an end of the period of a timeline, by which it is made longer or shorter; the day is the first or the last of it.</summary>
+    TimelineHandle,
+    /// <summary>The level of a timeline, a click on which opens the list of the levels (<see cref="Slicers.Timeline.Level"/>).</summary>
+    TimelineLevel,
 }
 
 /// <summary>
 /// What lies at a place of a sheet's window: a cell, the row or column of a heading (its other number is 0), or an
-/// object over the cells; the level in the outline of a group or of a numbered button.
+/// object over the cells; the level in the outline of a group or of a numbered button; the item of a slicer, the day of a timeline.
 /// </summary>
-public readonly record struct WindowHit(WindowPart Part, CellRef Cell = default, SheetDrawing? Drawing = null, int Level = 0)
+public readonly record struct WindowHit(WindowPart Part, CellRef Cell = default, SheetDrawing? Drawing = null, int Level = 0, Slicers.SlicerItem? Item = null, DateTime? Day = null)
 {
     /// <summary>The member of a group that lies there, where Drawing is the group; null for an object that is none.</summary>
     public SheetDrawing? Member { get; init; }
@@ -386,7 +400,7 @@ public sealed partial class SheetWindow
             return Line(at.Rows, y) is >= 0 and var row ? new WindowHit(WindowPart.RowHeading, new CellRef(row, 0)) : default;
         }
         if (ObjectAt(at, x, y) is { } drawing)
-            return drawing;
+            return PartAt(drawing, x, y);
         // A dialog sheet's cells are nothing to a user but the grid beneath the controls.
         if (!Sheet.HasCells)
             return default;
@@ -562,6 +576,7 @@ public sealed partial class SheetWindow
     public PageScene Paint()
     {
         var at = Current;
+        _ = PanelsOf(at);
         var point = at.Device.Point;
         var scene = new PageScene { Number = 1, Paper = "window", Width = width * point, Height = height * point };
         WindowPainter.Paint(scene, at, paint, Colors, ShowSelection && Sheet.HasCells ? Sheet.Selection : [], Sheet.ActiveCell, Pressed);

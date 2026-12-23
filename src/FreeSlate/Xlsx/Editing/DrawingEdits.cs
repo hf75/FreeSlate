@@ -245,7 +245,9 @@ sealed class DrawingEdits
         /// <summary>The pixels of a row without a height of its own.</summary>
         public int DefaultRow => defaultRow;
 
-        public Geometry(Worksheet sheet)
+        /// <param name="sheet">The sheet.</param>
+        /// <param name="rows">How many rows to look at, where the places below them are not asked for; <see cref="Reach"/> looks at more.</param>
+        public Geometry(Worksheet sheet, int rows = Grid.Rows)
         {
             this.sheet = sheet;
             sheet.MarkupChanged();
@@ -254,8 +256,15 @@ sealed class DrawingEdits
             fitting = new Fitting(sheet);
             defaultRow = fitting.Unlisted;
             rowTop.Add(0);
-            for (var r = 0; r < sheet.Cells.RowCount; r++)
+            for (var r = 0; r < Math.Min(sheet.Cells.RowCount, rows); r++)
                 rowTop.Add(rowTop[^1] + RowPixels(r) * PixelEmus);
+        }
+
+        /// <summary>Looks at so many rows more that they reach below a place.</summary>
+        public void Reach(long y)
+        {
+            while (rowTop.Count <= sheet.Cells.RowCount && rowTop[^1] <= y)
+                rowTop.Add(rowTop[^1] + RowPixels(rowTop.Count - 1) * PixelEmus);
         }
 
         int RowPixels(int r) => RowPixels(sheet, fitting, r);

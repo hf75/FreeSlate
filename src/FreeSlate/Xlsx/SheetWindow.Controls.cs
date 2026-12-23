@@ -126,6 +126,15 @@ public sealed partial class SheetWindow
         return null;
     }
 
+    /// <summary>The anchor of the object the mouse meets at a place, and where it lies; null for none.</summary>
+    (SheetDrawings.Anchor? Anchor, double Left, double Top, double Right, double Bottom) Topmost(WindowLayout at, double x, double y)
+    {
+        if (ObjectAt(at, x, y)?.Drawing is not { } met)
+            return default;
+        var index = met.Index;
+        return ScreenPainter.Placed(at.Device, at.Rows.First(t => y >= t.Start && y < t.End), at.Columns.First(t => x >= t.Start && x < t.End)).FirstOrDefault(p => p.Anchor.Index == index);
+    }
+
     // ---------------------------------------------------------------- the button of the mouse
 
     /// <summary>

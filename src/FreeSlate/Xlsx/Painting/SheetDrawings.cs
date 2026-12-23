@@ -79,6 +79,9 @@ sealed class SheetDrawings
     /// <summary>Whether the objects are drawn for paper, and whether for a window itself rather than for a picture in it.</summary>
     bool paper, window;
 
+    /// <summary>The slicers and timelines among the objects; null where there are none.</summary>
+    public Slicers.SlicerPanels? Panels { get; private init; }
+
     /// <summary>The anchored objects in the order they are drawn, the later over the earlier.</summary>
     public List<Anchor> Anchors { get; } = [];
 
@@ -112,7 +115,9 @@ sealed class SheetDrawings
         }
         if (document == null && kept.Count == 0)
             return null;
-        var drawings = new SheetDrawings(sheet, part) { nesting = device.Nesting, paper = device.OnPaper, window = !device.OnPaper && device.Nesting == null };
+        // What an alternative of a slicer says goes when the shape is taken that stands for it.
+        var panels = document != null ? Slicers.SlicerPanels.Read(sheet, document) : null;
+        var drawings = new SheetDrawings(sheet, part) { Panels = panels, nesting = device.Nesting, paper = device.OnPaper, window = !device.OnPaper && device.Nesting == null };
         if (kept.Count > 0)
             drawings.Read(kept, device);
         if (document?.Root is not { } root)
