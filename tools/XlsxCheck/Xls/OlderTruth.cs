@@ -92,6 +92,47 @@ public static class OlderTruth
         return 0;
     }
 
+    /// <summary>Has Excel open the packages the engine made of old files (the .xlsx files of a folder) and says which of them it repairs or refuses.</summary>
+    public static int Opened(string folder)
+    {
+        var work = Directory.EnumerateFiles(folder, "*.xlsx").Select(Path.GetFullPath).Order(StringComparer.Ordinal).ToList();
+        var (next, taken) = (0, 0);
+        var others = new List<string>();
+        while (next < work.Count)
+        {
+            if (!InTurn(session =>
+                {
+                    var turn = System.Diagnostics.Stopwatch.StartNew();
+                    while (next < work.Count && turn.Elapsed < Turn)
+                    {
+                        var file = work[next++];
+                        try
+                        {
+                            session ??= new ExcelSession { StepLimit = TimeSpan.FromMinutes(1) };
+                            string? caption = null;
+                            With(session, file, book => caption = Excel.Edits.Repaired(book));
+                            if (caption == null)
+                                taken++;
+                            else
+                                others.Add($"{Path.GetFileName(file)}: repaired");
+                        }
+                        catch (Exception e) when (e is COMException or IOException or Microsoft.CSharp.RuntimeBinder.RuntimeBinderException or InvalidCastException or System.Reflection.TargetInvocationException)
+                        {
+                            others.Add($"{Path.GetFileName(file)}: {(e.InnerException ?? e).Message.ReplaceLineEndings(" ")}");
+                            session = Recover(session);
+                        }
+                    }
+                    return session;
+                }))
+                return 1;
+            Console.WriteLine($"  {next} of {work.Count}");
+        }
+        foreach (var other in others)
+            Console.WriteLine("    " + other);
+        Console.WriteLine($"older opened: {taken} of {work.Count} as they are");
+        return others.Count == 0 ? 0 : 1;
+    }
+
     /// <summary>
     /// Has Excel save the .xlsx files of a folder as workbooks of Excel 97 to 2003 (NAME.8.xls) and of Excel 5.0 and 95
     /// (NAME.5.xls) beside them, and each of these as .xlsx again.
