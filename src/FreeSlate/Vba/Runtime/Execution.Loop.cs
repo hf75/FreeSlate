@@ -128,7 +128,7 @@ sealed partial class Execution
             case Op.SetObject:
             {
                 ref var from = ref At(ref slots, constants, i.B);
-                CheckObject(from, i.C < 0 ? null : links[i.C], i.D == 1);
+                CheckObject(from, i.C < 0 ? null : links[i.C], i.D);
                 Unsafe.Add(ref slots, i.A) = from;
                 goto next;
             }
@@ -488,6 +488,9 @@ sealed partial class Execution
                     Unsafe.Add(ref slots, i.A) = VbaOperators.Not(x, region);
                 goto next;
             }
+            case Op.NotArray:
+                Unsafe.Add(ref slots, i.A) = NotOf(At(ref slots, constants, i.B));
+                goto next;
             case Op.Negate:
             {
                 ref var x = ref At(ref slots, constants, i.B);
@@ -768,7 +771,7 @@ sealed partial class Execution
             case Op.SetCounted:
             {
                 ref var from = ref At(ref slots, constants, i.B);
-                CheckObject(from, i.C < 0 ? null : links[i.C], i.D == 1);
+                CheckObject(from, i.C < 0 ? null : links[i.C], i.D);
                 machine.Replace(ref Unsafe.Add(ref slots, i.A), from);
                 goto next;
             }

@@ -254,7 +254,7 @@ failed: Laufzeitfehler '20': Resume ohne Fehler
 == Block127 0E92C959
 failed: Fehler beim Kompilieren: Syntaxfehler
 == Block128 A1E3F6EC
-failed: Das Makro ''macros-daf731f1bd024920abe5bf221ac8a62b.xlsm'!TBlock128.Block128' kann nicht ausgeführt werden. Das Makro ist möglicherweise in dieser Arbeitsmappe nicht verfügbar, oder alle Makros wurden deaktiviert.
+failed: Fehler beim Kompilieren: Mehrfachdeklaration im aktuellen Gültigkeitsbereich
 == Block129 6A653581
 failed: Fehler beim Kompilieren: Syntaxfehler
 == Block130 DA8AA69F
@@ -308,7 +308,7 @@ failed: Fehler beim Kompilieren: End Function erwartet
 == End19 6EEC7DCF
 failed: Fehler beim Kompilieren: Syntaxfehler
 == End20 5275C1D2
-failed: Das Makro ''macros-1b75ea50ab214d78885df0d31ed19f30.xlsm'!TEnd20.End20' kann nicht ausgeführt werden. Das Makro ist möglicherweise in dieser Arbeitsmappe nicht verfügbar, oder alle Makros wurden deaktiviert.
+failed: Fehler beim Kompilieren: Benutzerdefinierter Typ nicht definiert
 == A 5275C1D2
 failed: Fehler beim Kompilieren: End Function erwartet
 == End21 D6D2AC55
@@ -328,9 +328,9 @@ ok
 == End28 1F23D9BA
 ok
 == End29 F82D4E49
-failed: Das Makro ''macros-650f1dcada5c45e9a76fedf5b8341c69.xlsm'!TEnd29.End29' kann nicht ausgeführt werden. Das Makro ist möglicherweise in dieser Arbeitsmappe nicht verfügbar, oder alle Makros wurden deaktiviert.
+failed: Fehler beim Kompilieren: Benutzerdefinierter Typ nicht definiert
 == End30 56E5A559
-failed: Das Makro ''macros-66bf2a4656064229b64c8f93a0898e33.xlsm'!TEnd30.End30' kann nicht ausgeführt werden. Das Makro ist möglicherweise in dieser Arbeitsmappe nicht verfügbar, oder alle Makros wurden deaktiviert.
+failed: Fehler beim Kompilieren: Sie müssen einen # If-Block mit # EndIf abschließen
 == End31 8ED54490
 ok
 == End32 7135265E

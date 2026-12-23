@@ -319,9 +319,16 @@ sealed partial class ProcedureCompiler
         if (localConstants.TryGetValue(name, out var constant))
             return constant;
         if (module.Names.TryGetValue(name, out var symbol))
-            return symbol;
+            return module.Doubled.Contains(name) ? new[] { symbol, symbol } : symbol;
         if (module.BaseType?.Find(name) is { } member)
             return member;
-        return program.FindGlobal(name, module);
+        var found = program.FindGlobal(name, module);
+        if (IsType(found))
+            return null;
+        module.Use((found as Symbol)?.Module ?? found as ProgramModule);
+        return found;
     }
+
+    /// <summary>Whether something is a type and nothing else: where a value is wanted its name is one nobody knows ("x = Collection"). A module of functions and an enumeration are more.</summary>
+    static bool IsType(object? found) => found is VbaType { IsModule: false } or DataType or ProgramModule { IsClass: true, Source.HasDefaultInstance: false };
 }

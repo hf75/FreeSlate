@@ -67,17 +67,18 @@ sealed partial class VbaParser
             case VbaTokenKind.Keyword when token.Word == VbaWord.New:
                 at++;
                 var made = ReadType();
+                // "New Long" and "New Object" are no expressions.
+                if (made.Word != VbaWord.None)
+                    throw new Refused(VbaErrorCode.Syntax, token.Start, LastEnd, null);
                 return new NewExpression(token.Start, LastEnd, made);
             case VbaTokenKind.Keyword when token.Word == VbaWord.TypeOf:
                 at++;
                 var tested = ReadPostfix();
                 Need(VbaWord.Is);
                 var type = ReadType();
+                if (tested is LiteralExpression || type.Word is not (VbaWord.None or VbaWord.Object))
+                    throw new Refused(VbaErrorCode.Syntax, token.Start, LastEnd, null);
                 return new TypeOfExpression(token.Start, LastEnd, tested, type);
-            case VbaTokenKind.Keyword when token.Word == VbaWord.AddressOf:
-                at++;
-                var procedure = ReadPostfix();
-                return new AddressOfExpression(token.Start, LastEnd, procedure);
         }
         return ReadPostfix();
     }
@@ -104,7 +105,13 @@ sealed partial class VbaParser
                     throw Unexpected(VbaErrorCode.TooComplex);
                 var arguments = ReadArguments();
                 depth--;
+                // The functions that are words of the language have parentheses and nothing behind them: "Len(a).b" is no expression, only "Array(1)(0)" is one.
+                var ends = value is NameExpression && tokens[lastParenthesis - 1] is { Kind: VbaTokenKind.Keyword, Word: var function } && function != VbaWord.Array && IsFunctionWord(function);
+                if (ends && tokens[lastParenthesis - 1].Word is VbaWord.LBound or VbaWord.UBound && arguments is [{ Value: not (NameExpression or MemberExpression or IndexExpression) }, ..])
+                    throw new Refused(VbaErrorCode.Syntax, value.Start, LastEnd, null);
                 value = new IndexExpression(value.Start, LastEnd, value, arguments);
+                if (ends)
+                    break;
             }
             else if ((token.Is('.') || token.Is('!')) && !token.Spaced)
             {
@@ -123,8 +130,12 @@ sealed partial class VbaParser
     }
 
     /// <summary>The words that stand for a value or a function, though no name of a program's own.</summary>
-    static bool IsOperandWord(VbaWord word) => word is VbaWord.Date or VbaWord.String or VbaWord.Len or VbaWord.LBound or VbaWord.UBound or VbaWord.Int or VbaWord.Fix or VbaWord.Input or VbaWord.DoEvents
-        or VbaWord.Me or VbaWord.True or VbaWord.False or VbaWord.Nothing or VbaWord.Empty or VbaWord.Null or VbaWord.Seek or VbaWord.Scale or VbaWord.Debug;
+    static bool IsOperandWord(VbaWord word) => IsFunctionWord(word) || word is VbaWord.Date or VbaWord.String or VbaWord.Input or VbaWord.InputB or VbaWord.DoEvents
+        or VbaWord.Me or VbaWord.True or VbaWord.False or VbaWord.Nothing or VbaWord.Empty or VbaWord.Null or VbaWord.Seek or VbaWord.Scale;
+
+    /// <summary>The functions whose names are words of the language.</summary>
+    static bool IsFunctionWord(VbaWord word) => word is VbaWord.Abs or VbaWord.Array or VbaWord.CBool or VbaWord.CByte or VbaWord.CCur or VbaWord.CDate or VbaWord.CDbl or VbaWord.CDec or VbaWord.CInt or VbaWord.CLng
+        or VbaWord.CLngLng or VbaWord.CLngPtr or VbaWord.CSng or VbaWord.CStr or VbaWord.CVar or VbaWord.CVErr or VbaWord.Fix or VbaWord.Int or VbaWord.LBound or VbaWord.Len or VbaWord.LenB or VbaWord.Sgn or VbaWord.UBound;
 
     Expression ReadPrimary()
     {
@@ -176,6 +187,9 @@ sealed partial class VbaParser
                         return new MeExpression(token.Start, token.End);
                     case var word when IsOperandWord(word):
                         at++;
+                        // Array is nothing without what it is made of.
+                        if (word == VbaWord.Array && !Current.Is('('))
+                            throw Unexpected(VbaErrorCode.Expected, "(");
                         return new NameExpression(token.Start, token.End, TextOf(token), token.Suffix);
                 }
                 break;
@@ -188,21 +202,21 @@ sealed partial class VbaParser
     {
         if (Try(')'))
             return [];
-        var arguments = ReadArgumentList(closed: true);
+        var arguments = ReadArgumentList();
         Need(')');
         return arguments;
     }
 
     /// <summary>Arguments with commas between: each a value, nothing, or "name:=value"; behind one with a name all have names.</summary>
-    List<Argument> ReadArgumentList(bool closed)
+    List<Argument> ReadArgumentList()
     {
         var arguments = new List<Argument>();
         var named = false;
         do
         {
-            if (Current.Is(',') || closed && Current.Is(')') || !closed && AtEnd)
+            if (Current.Is(','))
             {
-                // Left out: "Show , 2".
+                // Left out: "Show , 2". The last one cannot be: "Show 1," is no statement.
                 if (named)
                     throw Unexpected(VbaErrorCode.InvalidArgumentSyntax);
                 arguments.Add(new Argument(null));
@@ -227,6 +241,13 @@ sealed partial class VbaParser
     Expression ReadArgumentValue(out bool byValue)
     {
         byValue = Try(VbaWord.ByVal);
+        // The address of a procedure can be given to another and used nowhere else.
+        if (Current is { Kind: VbaTokenKind.Keyword, Word: VbaWord.AddressOf })
+        {
+            var start = Take().Start;
+            var procedure = ReadPostfix();
+            return new AddressOfExpression(start, LastEnd, procedure);
+        }
         // "Input(5, #1)": the number of a file may have its sign here too.
         Try('#');
         var value = ReadExpression();

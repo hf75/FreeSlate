@@ -15,6 +15,8 @@ sealed class ErrObject(VbaMachine machine) : VbaObject
         t.Method("Raise(Number As Long, [Source], [Description], [HelpFile], [HelpContext])", (o, a) => throw o.Raised(a), "Raises an error.");
         t.Default("Number");
         t.Extensible();
+        // "New ErrObject" compiles; Windows knows no such class when it runs.
+        t.Create(_ => throw new VbaException(unchecked((int)0x80040154), "Class not registered"));
     });
 
     public override VbaType Type => Described;

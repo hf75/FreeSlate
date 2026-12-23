@@ -65,8 +65,12 @@ public sealed partial class VbaQuestions
                 return;
             if (!isClass && !(asksCompiler && name.Contains('_', StringComparison.Ordinal)))
             {
+                // The program that is to compile or not may hold functions of its own ("Function A()"): of module "TName1" only "Name1" is the question.
                 foreach (Match m in Question().Matches(source))
-                    functions.Add((name, m.Groups[1].Value));
+                {
+                    if (!asksCompiler || name.Equals("T" + m.Groups[1].Value, StringComparison.OrdinalIgnoreCase))
+                        functions.Add((name, m.Groups[1].Value));
+                }
             }
             modules.Add((name, isClass ? MacroBook.ClassHead + source : source));
         }
@@ -168,7 +172,7 @@ public sealed class VbaAskCommand : ICheckCommand
     {
         if (!OperatingSystem.IsWindows())
             return 1;
-        var files = VbaQuestions.All(words).Where(q => options.Contains("--redo") || q.Answers() == null).ToList();
+        var files = VbaQuestions.All(words).Where(q => options.Contains("--redo") || q.Answers() is not { } known || q.AsksCompiler && known.Values.Any(a => NoMacro(a.FirstOrDefault() ?? ""))).ToList();
         if (files.Count == 0)
         {
             Console.WriteLine("vba-ask: nothing new to ask");
@@ -176,6 +180,9 @@ public sealed class VbaAskCommand : ICheckCommand
         }
         return OwnDesktop.IsHere ? Ask(files, options.Contains("--redo")) : OwnDesktop.RunAgain();
     }
+
+    /// <summary>Whether Excel says that it cannot run the macro: it does not know it.</summary>
+    internal static bool NoMacro(string answer) => answer.StartsWith("failed: ", StringComparison.Ordinal) && answer.Contains("kann nicht ausgeführt werden", StringComparison.Ordinal);
 
     [SupportedOSPlatform("windows")]
     static int Ask(List<VbaQuestions> files, bool again)
@@ -192,12 +199,18 @@ public sealed class VbaAskCommand : ICheckCommand
             {
                 var from = clock.Elapsed;
                 var answers = file.AsksCompiler && !again ? file.Answers(current: false) ?? [] : [];
+                foreach (var function in answers.Where(a => NoMacro(a.Value.FirstOrDefault() ?? "")).Select(a => a.Key).ToList())
+                    answers.Remove(function);
                 var twice = false;
                 while (file.Functions.Where(f => !answers.ContainsKey(f.Function)).ToList() is { Count: > 0 } rest)
                 {
                     if (file.AsksCompiler)
                         rest = [.. rest.TakeWhile(f => f.Module == rest[0].Module)];
-                    var said = MacroSession.Run(excel, folder, file.ModulesOf(rest[0].Module), [.. rest.Select(f => f.Module + "." + f.Function)]);
+                    var modules = file.ModulesOf(rest[0].Module);
+                    var said = MacroSession.Run(excel, folder, modules, [.. rest.Select(f => f.Module + "." + f.Function)]);
+                    // A module whose declarations are wrong has no macros for Excel: what is wrong with it is said where another module calls it.
+                    if (file.AsksCompiler && said is [var none] && NoMacro(none))
+                        said = MacroSession.Run(excel, folder, [.. modules, ("Caller", $"Public Function Called() As String\n    Called = {rest[0].Module}.{rest[0].Function}\nEnd Function\n")], ["Caller.Called"]);
                     for (var i = 0; i < said.Count; i++)
                         answers[rest[i].Function] = VbaQuestions.Lines(said[i]);
                     if (!excel.Broken)

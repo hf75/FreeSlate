@@ -102,12 +102,13 @@ sealed partial class ProcedureCompiler
             if (argument.Value != null)
                 matched[i] = argument;
         }
-        for (var i = 0; i < single; i++)
+        // What is missing may be what was named wrongly.
+        for (var i = 0; i < single && !wrong; i++)
         {
             if (matched[i] == null && !parameters[i].IsOptional)
             {
                 Note(VbaErrorCode.ArgumentNotOptional, place, parameters[i].Name);
-                wrong = true;
+                return null;
             }
         }
         return wrong ? null : matched;
@@ -252,7 +253,7 @@ sealed partial class ProcedureCompiler
     }
 
     /// <summary>An argument for a parameter of a procedure of the program.</summary>
-    void EmitArgument(VbaParameter parameter, Argument argument, int slot)
+    void EmitArgument(VbaParameter parameter, Argument argument, int slot, bool isDeclared = false)
     {
         var type = parameter.Type;
         var expression = argument.Value!;
@@ -263,6 +264,9 @@ sealed partial class ProcedureCompiler
         }
         if (!parameter.IsByRef || argument.ByValue)
         {
+            // ByVal in the call is for Declare: what a procedure of the program takes ByRef it is not given so.
+            if (parameter.IsByRef && !isDeclared)
+                Note(VbaErrorCode.TypeMismatch, expression);
             EmitByValue(expression, type, slot);
             return;
         }
@@ -274,19 +278,19 @@ sealed partial class ProcedureCompiler
             if (type.IsArray || type.IsRecord)
             {
                 if (place.Kind != PlaceKind.None && !place.Type.Equals(type) && !(type.IsArray && place.Type.IsArray && place.Type.Element!.Equals(type.Element!)))
-                    Note(VbaErrorCode.TypeMismatch, expression);
+                    Note(type.IsRecord && place.Type.IsRecord ? VbaErrorCode.ByRefMismatch : VbaErrorCode.ArrayOrTypeExpected, expression);
                 Emit(Op.Move, slot, Load(place).Slot);
                 return;
             }
             if (place.Type.IsRecord)
             {
-                Note(type.IsVariant ? VbaErrorCode.TypeToVariant : VbaErrorCode.TypeMismatch, expression);
+                Note(type.IsVariant ? VbaErrorCode.TypeToVariant : VbaErrorCode.ByRefMismatch, expression);
                 return;
             }
             if (place.Type.IsArray)
             {
                 if (!type.IsVariant)
-                    Note(VbaErrorCode.TypeMismatch, expression);
+                    Note(VbaErrorCode.ByRefMismatch, expression);
                 Emit(Op.Move, slot, Load(place).Slot);
                 return;
             }
@@ -319,7 +323,7 @@ sealed partial class ProcedureCompiler
     };
 
     /// <summary>Whether a variable of the one class may be given for a parameter of the other: any object where nothing is said of it.</summary>
-    static bool FitsClass(DataType from, DataType to) => !to.IsObject || to.Class == null || from.Class == to.Class || from.Class is VbaType a && to.Class is VbaType b && a.Is(b) || from.Class is ProgramModule c && c.Implemented.Exists(i => i.Type == to.Class);
+    static bool FitsClass(DataType from, DataType to) => !to.IsObject || to.Class == null || from.Class == null || from.Class == to.Class || from.Class is VbaType a && to.Class is VbaType b && a.Is(b) || from.Class is ProgramModule c && c.Implemented.Exists(i => i.Type == to.Class);
 
     /// <summary>An argument's value alone; an array for a Variant is a copy.</summary>
     void EmitByValue(Expression expression, DataType type, int slot)
@@ -357,7 +361,7 @@ sealed partial class ProcedureCompiler
         };
         if (found is ProcedureGroup { Call: { Module.IsStandard: true } procedure })
             return Constant(VbaValue.Object(new ProcedureAddress(procedure)), DataType.Of(VbaKind.LongLong));
-        Note(VbaErrorCode.InvalidUseOfAddressOf, address);
+        Note(found switch { null => VbaErrorCode.VariableNotDefined, VariableSymbol or ConstantSymbol or VbaValue => VbaErrorCode.ExpectedProcedure, _ => VbaErrorCode.InvalidUseOfAddressOf }, address.Procedure, (address.Procedure as NameExpression)?.Name);
         return Constant(VbaValue.LongLong(0));
     }
 
@@ -368,6 +372,11 @@ sealed partial class ProcedureCompiler
         var parameters = member.ParameterList;
         if (Match(parameters, parameters.Length, arguments, call.Place, noNames: member.DeclaringType.IsModule && parameters.Length > 0 && parameters[^1].IsParamArray) is not { } matched)
             return Discard(arguments, member.Result);
+        if (member.Name is "LBound" or "UBound" && IsStandard(member) && matched[0]!.Value is { } asked && PeekType(asked) is { IsArray: false, IsVariant: false } or { IsArray: false, FixedLength: > 0 })
+        {
+            Note(VbaErrorCode.ExpectedArray, asked);
+            return Constant(0);
+        }
         if (member.Name is "Len" or "LenB" && member.DeclaringType is { IsModule: true, Library: var library } && library == VbaStandard.Library && LengthOf(matched[0]!, member.Name == "LenB") is { } length)
             return length;
         // What is left out at the end is not given at all, where nothing stands for it.
@@ -482,7 +491,7 @@ sealed partial class ProcedureCompiler
             else if (parameter.TypeName == "Any")
                 EmitAny(argument, slot);
             else
-                EmitArgument(parameter, argument, slot);
+                EmitArgument(parameter, argument, slot, isDeclared: true);
         }
         Emit(Op.CallDeclared, frame, Link(declare), 0, matched.Length);
         top = frame + 1;
@@ -545,18 +554,17 @@ sealed partial class ProcedureCompiler
         }
         if (type.IsArray)
         {
-            if (type.Bounds != null)
-                Note(VbaErrorCode.AssignToArray, target);
-            else if (value.Type.IsArray && value.Type.Element!.Equals(type.Element!) || value.Type.IsVariant || type.IsBytes && value.Type.Kind == VbaKind.String)
+            // An array of fixed size takes nothing, one without only an array of its type or what a Variant holds.
+            if (type.Bounds == null && (value.Type.IsArray && value.Type.Element!.Equals(type.Element!) || value.Type.IsVariant || type.IsBytes && value.Type.Kind == VbaKind.String))
                 Emit(Op.CopyArray, Load(place).Slot, value.Slot, value.IsFresh && value.Type.IsArray ? 1 : 0);
             else
-                Note(VbaErrorCode.TypeMismatch, target);
+                Note(VbaErrorCode.AssignToArray, target);
             return;
         }
         if (type.IsRecord)
         {
             if (value.Type.Record != type.Record)
-                Note(value.Type.IsVariant ? VbaErrorCode.TypeToVariant : VbaErrorCode.TypeMismatch, source);
+                Note(IsNothing(value) ? VbaErrorCode.InvalidUseOfObject : value.Type.IsVariant ? VbaErrorCode.TypeToVariant : VbaErrorCode.TypeMismatch, source);
             else
                 Emit(Op.CopyRecord, Load(place).Slot, value.Slot);
             return;
@@ -612,8 +620,14 @@ sealed partial class ProcedureCompiler
                 EmitProcedure(call, let, arguments, (value, source));
             else if (group.Get is { Result: var type } && MayBeObject(type) || group.Call is { IsFunction: true, Result: var other } && MayBeObject(other))
                 LetDefault(EmitCall(call, VbaMemberKinds.Get | VbaMemberKinds.Method), value, call.Place, source);
+            else if (group.Call is { IsFunction: false } sub)
+            {
+                // What a Sub lacks is said before that it gives nothing to be changed.
+                if (Match(sub.Parameters, sub.Parameters.Length, arguments, call.Place) != null)
+                    Note(VbaErrorCode.ExpectedFunction, call.Place, group.Name);
+            }
             else
-                Note(group.Call != null ? VbaErrorCode.AssignToFunction : VbaErrorCode.AssignToReadOnly, call.Place, group.Name);
+                Note(group.Call != null ? VbaErrorCode.AssignToFunction : group.Set != null ? VbaErrorCode.InvalidUseOfProperty : VbaErrorCode.AssignToReadOnly, call.Place, group.Name);
         }
         else if (call.Member is { } member)
         {
@@ -622,6 +636,11 @@ sealed partial class ProcedureCompiler
                 EmitMember(call, member, arguments, VbaMemberKinds.Let, (Plain(value), source));
             else if (MayBeObject(member.Result) && (member.Kinds & (VbaMemberKinds.Get | VbaMemberKinds.Method)) != 0)
                 LetDefault(EmitCall(call, VbaMemberKinds.Get | VbaMemberKinds.Method), value, call.Place, source);
+            else if (member.GivesNothing)
+            {
+                if (Match(member.ParameterList, member.ParameterList.Length, arguments, call.Place) != null)
+                    Note(VbaErrorCode.ExpectedFunction, call.Place, member.Name);
+            }
             else
                 Note((member.Kinds & VbaMemberKinds.Get) != 0 ? VbaErrorCode.AssignToReadOnly : VbaErrorCode.AssignToFunction, call.Place, member.Name);
         }
@@ -655,12 +674,6 @@ sealed partial class ProcedureCompiler
     /// <summary>"Set a = b": the object was worked out before.</summary>
     void EmitSet(Place place, Operand value, Node target, Node source)
     {
-        // "Set v = Null" and "Set v = Empty" are errors only when they run.
-        if (!MayBeObject(value.Type) && value.Type.Kind is not (VbaKind.Null or VbaKind.Empty))
-        {
-            Note(VbaErrorCode.ObjectRequired, source);
-            return;
-        }
         var type = place.Type;
         switch (place.Kind)
         {
@@ -669,13 +682,30 @@ sealed partial class ProcedureCompiler
             case PlaceKind.Value:
                 Note(VbaErrorCode.AssignToFunction, target);
                 return;
+            case PlaceKind.FieldOf when !MayBeObject(type):
+                // The public variable of an object is a property to others, and this one is not set but given.
+                Note(VbaErrorCode.InvalidUseOfProperty, target, place.Variable!.Name);
+                return;
+            case PlaceKind.Call when Settable(place.Call!):
+                break;
             case PlaceKind.Call:
-                SetCall(place.Call!, value, source);
+                Note(VbaErrorCode.InvalidUseOfProperty, target, place.Call!.Group?.Name ?? place.Call.Member?.Name);
                 return;
         }
-        if (!MayBeObject(type))
+        if (place.Kind != PlaceKind.Call && !MayBeObject(type))
         {
-            Note(VbaErrorCode.ObjectRequired, target);
+            Note(type.IsArray ? VbaErrorCode.AssignToArray : VbaErrorCode.ObjectRequired, target);
+            return;
+        }
+        // "Set v = Null" and "Set v = Empty" are errors only when they run. What is no object for sure a Variant refuses because it is none, a variable of a class because the types differ.
+        if (!MayBeObject(value.Type) && value.Type.Kind is not (VbaKind.Null or VbaKind.Empty))
+        {
+            Note(type.IsObject ? VbaErrorCode.TypeMismatch : VbaErrorCode.ObjectRequired, source);
+            return;
+        }
+        if (place.Kind == PlaceKind.Call)
+        {
+            SetCall(place.Call!, value, source);
             return;
         }
         var slot = place.Kind == PlaceKind.Slot && !Counts ? place.A : Temp();
@@ -683,6 +713,10 @@ sealed partial class ProcedureCompiler
         if (slot != place.A || place.Kind != PlaceKind.Slot)
             StoreRaw(place, slot);
     }
+
+    /// <summary>Whether Set can stand before a member: a property that takes objects, or one that gives an object whose default member may.</summary>
+    static bool Settable(CallTarget call) => call.Group is { Call: null } group ? group.Set != null || group.Get is { Result: var type } && MayBeObject(type)
+        : call.Member is not { } member || (member.Kinds & VbaMemberKinds.Set) != 0 || MayBeObject(member.Result) || member.GivesNothing;
 
     void SetCall(CallTarget call, Operand value, Node source)
     {

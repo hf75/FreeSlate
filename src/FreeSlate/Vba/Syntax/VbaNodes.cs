@@ -195,6 +195,7 @@ sealed class TypeDeclaration(int start, int end, Access access, string name, Lis
 {
     public Access Access { get; } = access;
     public string Name { get; } = name;
+    public int NameStart { get; init; }
     public List<Declarator> Fields { get; } = fields;
 }
 
@@ -202,6 +203,7 @@ sealed class EnumDeclaration(int start, int end, Access access, string name, Lis
 {
     public Access Access { get; } = access;
     public string Name { get; } = name;
+    public int NameStart { get; init; }
     public List<Declarator> Members { get; } = members;
 }
 
@@ -214,6 +216,7 @@ sealed class EventDeclaration(int start, int end, Access access, string name, Li
 {
     public Access Access { get; } = access;
     public string Name { get; } = name;
+    public int NameStart { get; init; }
     public List<Parameter> Parameters { get; } = parameters;
 }
 
@@ -355,11 +358,14 @@ sealed class CaseClause(int start, int headEnd, List<CaseTest>? tests, Block bod
     public Block Body { get; } = body;
 }
 
-sealed class SelectStatement(int start, int end, Expression value, List<CaseClause> cases) : Statement(start, end)
+sealed class SelectStatement(int start, int end, Expression value, Block head, List<CaseClause> cases) : Statement(start, end)
 {
     public Expression Value { get; } = value;
+
+    /// <summary>The declarations before the first Case.</summary>
+    public Block Head { get; } = head;
     public List<CaseClause> Cases { get; } = cases;
-    public override IEnumerable<Block> Blocks => Cases.Select(c => c.Body);
+    public override IEnumerable<Block> Blocks => Cases.Select(c => c.Body).Prepend(Head);
     public int FootStart { get; init; }
 }
 
@@ -495,6 +501,9 @@ sealed class PrintStatement(int start, int end, Expression? file, List<PrintItem
     public Expression? File { get; } = file;
     public List<PrintItem> Items { get; } = items;
     public bool IsWrite { get; } = isWrite;
+
+    /// <summary>Whether it says Print without a file and without an object: "Print 5", "? 5".</summary>
+    public bool IsPlain { get; init; }
 }
 
 sealed class AssertStatement(int start, int end, Expression condition) : Statement(start, end)

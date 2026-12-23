@@ -17,10 +17,17 @@ sealed partial class Execution
     static VbaInstance InstanceOf(in VbaValue value) => ObjectOf(value) as VbaInstance ?? throw VbaErrors.Raise(VbaErrors.NoSuchMember);
 
     /// <summary>Set: the value has to be an object, or Nothing, and one of the class the variable is declared with. A value for a Variant is error 13, for an object's variable error 424.</summary>
-    static void CheckObject(in VbaValue value, object? type, bool isVariant)
+    /// <param name="value">What Set gives.</param>
+    /// <param name="type">The class it has to be of, null for any.</param>
+    /// <param name="target">What it is for: 0 a variable declared as an object, 1 a Variant, 2 what With keeps, which may be anything.</param>
+    static void CheckObject(in VbaValue value, object? type, int target)
     {
         if (value.kind != VbaKind.Object)
-            throw VbaErrors.Raise(isVariant ? VbaErrors.TypeMismatch : VbaErrors.ObjectRequired);
+        {
+            if (target == 2)
+                return;
+            throw VbaErrors.Raise(target == 1 ? VbaErrors.TypeMismatch : VbaErrors.ObjectRequired);
+        }
         if (type != null && value.o != null && !VbaType.Fits(value, DataType.Of((IObjectType)type)))
             throw VbaErrors.Mismatch();
     }
@@ -32,8 +39,16 @@ sealed partial class Execution
         return ReferenceEquals(a.o, b.o) || a.o is VbaObject x && b.o is VbaObject y && Equals(x.Identity, y.Identity);
     }
 
+    /// <summary>
+    /// What Not makes of an array: Excel turns the bits of its address around, which is 0 as long as the array has no elements. Programs ask with "Not Not a" whether it has some, so the number
+    /// stands for nothing else here either.
+    /// </summary>
+    static VbaValue NotOf(in VbaValue array) => VbaValue.LongLong(array.o is VbaArray { Rank: > 0 } made ? ~(0x10000L + (uint)System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(made)) : -1);
+
     static bool IsOf(in VbaValue value, object? type)
     {
+        if (value.kind == VbaKind.Empty)
+            return false;
         if (value.kind != VbaKind.Object)
             throw VbaErrors.Raise(VbaErrors.ObjectRequired);
         if (value.o == null)
@@ -429,7 +444,7 @@ sealed partial class Execution
             throw VbaErrors.Mismatch();
         if (type.IsObject)
         {
-            CheckObject(value, type.Class, false);
+            CheckObject(value, type.Class, 0);
             stored = value;
         }
         else if (type.IsVariant)

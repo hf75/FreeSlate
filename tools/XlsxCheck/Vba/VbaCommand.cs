@@ -36,6 +36,9 @@ public sealed partial class VbaCommand : ICheckCommand
         public List<string> Printed { get; } = [];
 
         public void Print(string text, bool endsLine) => Printed.Add(text);
+
+        /// <summary>None of the questions calls a library that is there.</summary>
+        public ValueTask<VbaValue> CallDeclared(VbaDeclaration declaration, VbaArguments arguments) => throw new VbaException(53, "File not found: " + declaration.Library);
     }
 
     public int Run(List<string> words, List<string> options)
@@ -43,12 +46,15 @@ public sealed partial class VbaCommand : ICheckCommand
         var (same, close, other, missing) = (0, 0, 0, 0);
         foreach (var file in VbaQuestions.All(words))
         {
-            if (file.Answers() is not { } answers)
+            // Programs asked one by one have their answers as soon as Excel gave them.
+            if (file.Answers(current: !file.AsksCompiler) is not { } answers)
             {
                 Console.WriteLine($"{file.Name}: Excel was not asked yet, or the questions changed since");
                 missing += file.Functions.Count;
                 continue;
             }
+            var unasked = file.Functions.RemoveAll(f => !answers.ContainsKey(f.Function));
+            missing += unasked;
             var clock = System.Diagnostics.Stopwatch.StartNew();
             var (s, c, o) = Compare(file, answers, options.Contains("--all") ? int.MaxValue : words.Count > 0 ? 40 : 6);
             (same, close, other) = (same + s, close + c, other + o);
@@ -57,6 +63,9 @@ public sealed partial class VbaCommand : ICheckCommand
         Console.WriteLine($"vba: {same} answers as Excel, {close} close, {other} otherwise, {missing} not asked");
         return other > 0 ? 1 : 0;
     }
+
+    /// <summary>What a question may take: a program that never ends is one that does not answer.</summary>
+    const long MostSteps = 20_000_000;
 
     static (int Same, int Close, int Other) Compare(VbaQuestions file, Dictionary<string, string[]> answers, int shown)
     {
@@ -68,7 +77,7 @@ public sealed partial class VbaCommand : ICheckCommand
             string[] got;
             try
             {
-                machine.StepLimit = 20_000_000;
+                machine.StepLimit = MostSteps;
                 got = VbaQuestions.Lines(file.AsksCompiler ? Compiled(file, module, function, wanted.FirstOrDefault() ?? "") : machine.Run(module + "." + function).ToText());
             }
             catch (Exception e)
@@ -116,6 +125,7 @@ public sealed partial class VbaCommand : ICheckCommand
     static string Compiled(VbaQuestions file, string module, string function, string wanted)
     {
         var machine = Machine(file.ModulesOf(module), file.AskedOn);
+        machine.StepLimit = MostSteps;
         try
         {
             return machine.Run(module + "." + function).ToText();

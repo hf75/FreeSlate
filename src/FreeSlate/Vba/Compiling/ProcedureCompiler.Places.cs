@@ -151,7 +151,7 @@ sealed partial class ProcedureCompiler
             case VariableSymbol variable:
                 return LocateVariable(variable);
             case ConstantSymbol constant:
-                program.Evaluate(constant, FindLocalConstant);
+                program.Evaluate(constant, FindLocal);
                 return Place.Of(Constant(constant.Value, constant.Type));
             case VbaValue value:
                 return Place.Of(Constant(value));
@@ -180,9 +180,6 @@ sealed partial class ProcedureCompiler
             case EnumSymbol or VbaEnumeration:
                 Note(VbaErrorCode.EnumNotVariable, place, name);
                 return Nowhere;
-            case TypeSymbol or VbaType or DataType:
-                Note(VbaErrorCode.TypeNotVariable, place, name);
-                return Nowhere;
             case VbaLibrary or VbaProject:
                 Note(VbaErrorCode.ProjectNotVariable, place, name);
                 return Nowhere;
@@ -198,7 +195,7 @@ sealed partial class ProcedureCompiler
         }
     }
 
-    ConstantSymbol? FindLocalConstant(string name) => localConstants.GetValueOrDefault(name);
+    Symbol? FindLocal(string name) => localConstants.TryGetValue(name, out var constant) ? constant : variables.GetValueOrDefault(name);
 
     Place LocateVariable(VariableSymbol variable) => new(variable.Storage switch
     {
@@ -225,7 +222,7 @@ sealed partial class ProcedureCompiler
             MemberExpression { Target: { } target, Bang: false } member when Namespace(target) is { } outer => FindInside(outer, member.Name),
             _ => null,
         };
-        return found is VbaLibrary or VbaProject or EnumSymbol or VbaEnumeration or VbaType { IsModule: true } or ProgramModule { IsStandard: true } or ProgramModule { IsClass: true, Source.HasDefaultInstance: false } ? found : null;
+        return found is VbaLibrary or VbaProject or EnumSymbol or VbaEnumeration or VbaType { IsModule: true } or ProgramModule { IsStandard: true } ? found : null;
     }
 
     object? FindInside(object owner, string name)
@@ -248,6 +245,7 @@ sealed partial class ProcedureCompiler
             case VbaType type:
                 return type.Find(name);
             case ProgramModule other:
+                module.Use(other);
                 return other.Names.TryGetValue(name, out var symbol) && (symbol.Access != Access.Private || other == module) && (other.IsStandard || symbol is EnumSymbol or ConstantSymbol) ? symbol : null;
             default:
                 return null;
@@ -259,7 +257,7 @@ sealed partial class ProcedureCompiler
         if (member.Target != null && !member.Bang && Namespace(member.Target) is { } owner)
         {
             var found = FindInside(owner, member.Name);
-            if (found != null)
+            if (found != null && !IsType(found))
                 return LocateFound(found, member, member.Name, member.Suffix, isCalled: true);
             Note(owner is VbaLibrary ? VbaErrorCode.UnknownLibraryMember : VbaErrorCode.MemberNotFound, member, member.Name);
             return Nowhere;
@@ -353,8 +351,16 @@ sealed partial class ProcedureCompiler
         // "a()" is the array itself.
         if (index.Arguments.Count == 0 && place.Type.IsArray)
             return place;
+        if (!place.Type.IsArray && !MayBeObject(place.Type))
+        {
+            // What a member or a function without parameters gives takes no arguments; a variable that is no array is none.
+            Note(place.Kind is PlaceKind.Call or PlaceKind.FieldOf ? VbaErrorCode.ArgumentCount : VbaErrorCode.ExpectedArray, index, NameOf(index.Target));
+            return Nowhere;
+        }
         return Indexed(Load(place), index, index.Arguments);
     }
+
+    static string? NameOf(Expression expression) => expression switch { NameExpression name => name.Name, MemberExpression member => member.Name, IndexExpression index => NameOf(index.Target), _ => null };
 
     /// <summary>A value with arguments behind it: an element of an array, or what an object's default member gives.</summary>
     Place Indexed(Operand target, Expression place, List<Argument> arguments)
@@ -388,8 +394,8 @@ sealed partial class ProcedureCompiler
             if (type.BaseType?.Default is { } inherited)
                 return Called(new CallTarget(place) { Member = inherited, Object = target, Arguments = arguments });
         }
-        Note(target.Type.IsObject ? VbaErrorCode.ArgumentCount : VbaErrorCode.ExpectedArray, place, (place as IndexExpression)?.Target is NameExpression name ? name.Name : null);
-        return Nowhere;
+        // A class without a default member: that is an error when it runs (438).
+        return Called(new CallTarget(place) { Name = "", Object = target, Arguments = arguments });
     }
 
     Place Element(Operand array, Expression place, List<Argument> arguments)

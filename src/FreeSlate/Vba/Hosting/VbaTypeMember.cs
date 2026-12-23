@@ -52,6 +52,26 @@ public sealed class VbaParameter
     /// <summary>What a procedure's parameter is given where the argument is left out: the default, or the empty value of its type.</summary>
     internal VbaValue Omitted => !Default.IsMissing || Type.IsVariant ? Default : Type.Initial;
 
+    /// <summary>
+    /// Whether two declarations ask for the same: as many parameters, of the same types, by reference or not. The procedures of a property have the names in common too; one may have
+    /// optional ones where the other has not.
+    /// </summary>
+    internal static bool AreSame(IReadOnlyList<VbaParameter> some, IReadOnlyList<VbaParameter> others, bool withNames = false)
+    {
+        if (some.Count != others.Count)
+            return false;
+        for (var i = 0; i < some.Count; i++)
+        {
+            var (one, other) = (some[i], others[i]);
+            if (one.IsByRef != other.IsByRef || one.IsParamArray != other.IsParamArray || !IsSame(one.Type, other.Type) || withNames && !one.Name.Equals(other.Name, StringComparison.OrdinalIgnoreCase))
+                return false;
+        }
+        return true;
+    }
+
+    /// <summary>Whether two types are one; an enumeration is a Long.</summary>
+    internal static bool IsSame(DataType one, DataType other) => one.Equals(other);
+
     /// <summary>As a signature shows it: "[Length As Long = 5]".</summary>
     public override string ToString()
     {

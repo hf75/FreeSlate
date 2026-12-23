@@ -15,6 +15,8 @@ sealed class CollectionObject : VbaObject, ICountsObjects
         t.Each(o => o.Items());
         t.Create(() => new CollectionObject());
         t.Default("Item");
+        // Excel's compiler takes any name behind a Collection; what it does not have is an error only when it runs.
+        t.Extensible();
     });
 
     sealed class Entry

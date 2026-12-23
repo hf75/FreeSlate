@@ -1,4 +1,4 @@
-# hash=unfinished excel=16.0.20625 asked=2026-12-23
+# hash=60466099D62D5F15 excel=16.0.20625 asked=2026-12-23
 == Class1 FB46C374
 failed: Fehler beim Kompilieren: Ein öffentlicher benutzerdefinierter Typ kann nicht innerhalb eines Objektmoduls definiert werden
 == Class2 FE5BAE85
@@ -127,3 +127,137 @@ failed: Fehler beim Kompilieren: In diesem Objektmodul muß 'v' für die Schnitt
 ok
 == Class64 30C98B1B
 failed: Fehler beim Kompilieren: Methode oder Datenobjekt nicht gefunden
+== Class65 253FD8D2
+ok
+== Class66 4A8C7312
+failed: Laufzeitfehler '13': Typen unverträglich
+== Class67 8219B632
+ok
+== Class68 A51CE5F8
+ok
+== Class69 CF1C3559
+failed: Fehler beim Kompilieren: Keine gültige Schnittstelle für 'Implements'
+== Class70 FD64BED6
+ok
+== Class71 4A5705BF
+failed: Fehler beim Kompilieren: Deklaration der Prozedur entspricht nicht der Beschreibung eines Ereignisses oder einer Prozedur mit demselben Namen
+== Class72 C18416B5
+failed: Fehler beim Kompilieren: Deklaration der Prozedur entspricht nicht der Beschreibung eines Ereignisses oder einer Prozedur mit demselben Namen
+== Class73 0152A3C4
+ok
+== Class74 A34F0B7C
+failed: Fehler beim Kompilieren: Deklaration der Prozedur entspricht nicht der Beschreibung eines Ereignisses oder einer Prozedur mit demselben Namen
+== Class75 8EB604FE
+failed: Fehler beim Kompilieren: Deklaration der Prozedur entspricht nicht der Beschreibung eines Ereignisses oder einer Prozedur mit demselben Namen
+== Class76 B9D8EBB0
+ok
+== Class77 0AFB8F0C
+failed: Fehler beim Kompilieren: Deklaration der Prozedur entspricht nicht der Beschreibung eines Ereignisses oder einer Prozedur mit demselben Namen
+== Class78 0586ADB0
+failed: Fehler beim Kompilieren: Deklaration der Prozedur entspricht nicht der Beschreibung eines Ereignisses oder einer Prozedur mit demselben Namen
+== Class79 6B8B7519
+failed: Fehler beim Kompilieren: Deklaration der Prozedur entspricht nicht der Beschreibung eines Ereignisses oder einer Prozedur mit demselben Namen
+== Class80 01027D8D
+ok
+== Class81 5067D5D0
+failed: Fehler beim Kompilieren: Deklaration der Prozedur entspricht nicht der Beschreibung eines Ereignisses oder einer Prozedur mit demselben Namen
+== Class82 F38A2023
+ok
+== Class83 644B261A
+ok
+== Class84 C7C83A21
+ok
+== Class85 FAF7D56C
+failed: Fehler beim Kompilieren: Konstanten, Zeichenfolgen fester Länge, benutzerdefinierte Datenfelder und Declare-Anweisungen sind als Public-Elemente von Objektmodulen nicht zugelassen.
+== Class86 A9DBA293
+ok
+== Class87 8C95E385
+ok
+== Class88 71F627E7
+ok
+== Class89 B724542E
+failed: Fehler beim Kompilieren: Private Enum-Typen und benutzerdefinierte Typen können nicht als Parameter oder Rückgabetypen für öffentliche Prozeduren oder als öffentliche Datenelemente verwendet werden
+== Class90 C46D3D4B
+ok
+== Class91 21E22827
+failed: Fehler beim Kompilieren: Konstanten, Zeichenfolgen fester Länge, benutzerdefinierte Datenfelder und Declare-Anweisungen sind als Public-Elemente von Objektmodulen nicht zugelassen.
+== Class92 8DFB75C9
+failed: Fehler beim Kompilieren: Private Enum-Typen und benutzerdefinierte Typen können nicht als Parameter oder Rückgabetypen für öffentliche Prozeduren oder als öffentliche Datenelemente verwendet werden
+== Class93 4B494DE2
+failed: Laufzeitfehler '424': Objekt erforderlich
+== Class94 1DEF8F76
+failed: Fehler beim Kompilieren: Unzulässige Verwendung des Schlüsselworts Me
+== Class95 726B6DBE
+failed: Laufzeitfehler '438': Objekt unterstützt diese Eigenschaft oder Methode nicht
+== Class96 4CD9FB26
+failed: Laufzeitfehler '438': Objekt unterstützt diese Eigenschaft oder Methode nicht
+== Class97 995BED7C
+failed: Fehler beim Kompilieren: Methode oder Datenobjekt nicht gefunden
+== Class98 D1C9FFCA
+failed: Fehler beim Kompilieren: Erwartet: Anweisung oder Anweisungsende
+== Class99 2DB6C02E
+failed: Fehler beim Kompilieren: Methode oder Datenobjekt nicht gefunden
+== Class100 0B88193A
+failed: Fehler beim Kompilieren: Unzulässige Verwendung des AddressOf-Operators
+== Class101 D14306F8
+ok
+== Class102 9BCDED85
+ok
+== Class103 F3EFB71B
+ok
+== Class104 BCC35DBD
+ok
+== Class105 F6BE8D41
+failed: Fehler beim Kompilieren: Benutzerdefinierter Typ nicht definiert
+== Class106 7347797D
+failed: Fehler beim Kompilieren: Benutzerdefinierter Typ nicht definiert
+== Class107 8A72E07C
+ok
+== Class108 4C7EFB7E
+failed: Fehler beim Kompilieren: Benutzerdefinierter Typ nicht definiert
+== Class109 733E412D
+ok
+== Class110 9D5B43FC
+ok
+== Class111 44360E85
+ok
+== Class112 6830DF39
+failed: Fehler beim Kompilieren: Erwartet: Sub oder Function oder Property
+== Class113 8C6002AA
+ok
+== Class114 4241B48B
+failed: Laufzeitfehler '438': Objekt unterstützt diese Eigenschaft oder Methode nicht
+== Class115 BFCEFC40
+failed: Fehler beim Kompilieren: Erwartet: Bezeichner
+== Class116 803AB8E2
+failed: Fehler beim Kompilieren: Erwartet: Bezeichner
+== Class117 E792439F
+ok
+== Class118 98E8D483
+failed: Fehler beim Kompilieren: Benutzerdefinierter Typ nicht definiert
+== Class119 C8D25970
+failed: Fehler beim Kompilieren: Erwartet: Bezeichner
+== Class120 F66A2DF9
+failed: Fehler beim Kompilieren: Erwartet: Anweisungsende
+== Class121 AEF0F471
+ok
+== Class122 72F0AA1B
+ok
+== Class123 C660ED8D
+ok
+== Class124 8B86AAB2
+ok
+== Class125 25283824
+failed: Fehler beim Kompilieren: Erwartet: Datenfeld
+== Class126 1F684DAD
+ok
+== Class127 32EAA25E
+ok
+== Class128 4D64864C
+failed: Fehler beim Kompilieren: Erwartet: Anweisungsende
+== Class129 DBBF50AC
+ok
+== Class130 03DC8258
+ok
+== Class131 189F6656
+ok

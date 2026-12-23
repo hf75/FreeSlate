@@ -158,15 +158,29 @@ public sealed partial class VbaMachine
             ProcedureCompiler.Compile(procedure);
             Arm(procedure);
         }
-        if (procedure.Errors.Count > 0)
-            throw new VbaCompileException([.. procedure.Errors.OrderBy(e => e.Start)]);
+        var errors = VbaCompileError.InOrder(procedure.Errors);
+        // What does not read comes first, then what is wrong with the classes and modules it names, then the rest.
+        if (errors is not [{ IsSyntax: true }, ..])
+        {
+            foreach (var other in procedure.Uses)
+                Check(other);
+        }
+        if (errors.Length > 0)
+            throw new VbaCompileException(errors);
     }
 
-    internal static void Check(ProgramModule module)
+    /// <summary>The declarations of a module and of those it names are in order.</summary>
+    internal static void Check(ProgramModule module) => Check(module, []);
+
+    static void Check(ProgramModule module, HashSet<ProgramModule> seen)
     {
+        if (!seen.Add(module))
+            return;
         ProcedureCompiler.Check(module);
         if (module.Errors.Count > 0)
-            throw new VbaCompileException([.. module.Errors.OrderBy(e => e.Start)]);
+            throw new VbaCompileException(VbaCompileError.InOrder(module.Errors));
+        foreach (var other in module.Uses)
+            Check(other, seen);
     }
 
     /// <summary>
