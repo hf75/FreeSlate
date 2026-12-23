@@ -23,7 +23,7 @@ namespace FreeSlate.Xlsx
     /// <summary>Something of a workbook another kind of file cannot hold as it is.</summary>
     public enum CompatibilityProblem
     {
-        /// <summary>Cells beyond the last row or column of the format's sheets (65,536 rows and 256 columns in .xls), and ranges of filters and tables that reach beyond.</summary>
+        /// <summary>Cells, notes and drawings beyond the last row or column of the format's sheets (65,536 rows and 256 columns in .xls), and ranges of filters and tables that reach beyond.</summary>
         CellsBeyondSheet,
 
         /// <summary>References to cells beyond the last row or column, which become #REF!.</summary>
@@ -59,7 +59,7 @@ namespace FreeSlate.Xlsx
         /// <summary>Tables: older versions know lists without styles and formulas of columns.</summary>
         Tables,
 
-        /// <summary>Pivot tables of the data model, of a server for analysis or with more than 256 fields: only their cells stay.</summary>
+        /// <summary>Pivot tables of the data model, of a server for analysis, with more than 256 fields, or of a program that does not say which lines they show: only their cells stay.</summary>
         PivotTables,
 
         /// <summary>Values of pivot tables shown as ranks or as shares of a parent, which become plain ones.</summary>
@@ -91,6 +91,24 @@ namespace FreeSlate.Xlsx
 
         /// <summary>Gradients in cells, which older versions show as one color.</summary>
         Gradients,
+
+        /// <summary>Charts of the kinds Excel 2016 brought (waterfall, treemap, maps), which are left out, as Excel does.</summary>
+        LaterCharts,
+
+        /// <summary>
+        /// Shapes with outlines, effects, texts or colors of later versions, SmartArt among them: older versions show the nearest
+        /// they have; the original stays beside it, where later versions find it.
+        /// </summary>
+        LaterShapes,
+
+        /// <summary>Comments with answers, which become notes with the names and words of all.</summary>
+        CommentThreads,
+
+        /// <summary>
+        /// Embedded objects and ActiveX controls of which only the picture is saved: contents of a kind the file does not
+        /// take, controls whose properties are texts, and all of them in a file with a password.
+        /// </summary>
+        ObjectContents,
     }
 
     /// <summary>What a workbook loses in another kind of file, as Excel's "Check Compatibility" tells it.</summary>
@@ -181,6 +199,10 @@ namespace FreeSlate.Xlsx
             CompatibilityProblem.ManyCellFormats => "Versions before Excel 2007 do not open files with more than 4,000 formats of cells.",
             CompatibilityProblem.Colors => "Colors that are not in the palette are shown as the nearest ones by older versions.",
             CompatibilityProblem.Gradients => "Gradients in cells are shown as one color by older versions.",
+            CompatibilityProblem.LaterCharts => "Charts of the newer kinds are not saved.",
+            CompatibilityProblem.LaterShapes => "Shapes and SmartArt are shown by older versions with the nearest they have.",
+            CompatibilityProblem.CommentThreads => "Comments with answers become notes.",
+            CompatibilityProblem.ObjectContents => "Embedded objects or controls are saved as pictures of them.",
             _ => problem.ToString(),
         };
     }
