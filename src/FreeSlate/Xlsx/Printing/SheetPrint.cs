@@ -467,9 +467,10 @@ sealed class SheetPrint : SheetDevice
     /// Rows or columns broken into pages: each page takes those that fit into the room, at least one, and ends before a
     /// break set by hand; the titles take room from every page that does not begin among them.
     /// </summary>
-    static List<Span> Split((int First, int Last) span, Func<int, int> size, int room, List<int> breaks, (int First, int Last)? titles)
+    static List<Span> Split((int First, int Last) span, Func<int, int> size, int room, List<int> breaks, (int First, int Last)? titles) => [.. Cut(span, size, room, breaks, titles)];
+
+    static IEnumerable<Span> Cut((int First, int Last) span, Func<int, int> size, int room, List<int> breaks, (int First, int Last)? titles)
     {
-        var pages = new List<Span>();
         var titleSize = 0;
         if (titles is { } t)
         {
@@ -495,12 +496,39 @@ sealed class SheetPrint : SheetDevice
                 used += extent;
                 position++;
             }
-            pages.Add(new Span(start, position - 1, withTitles));
+            yield return new Span(start, position - 1, withTitles);
             if (position == start)
                 position++;
         }
-        return pages;
     }
+
+    /// <summary>The largest whole percentage up to the sheet's own at which rows (or columns) fit on one page, with the titles it repeats; 10 at the least.</summary>
+    public int ScaleFor(bool rows, int first, int last)
+    {
+        Func<int, int> size = rows ? Row100 : Column100;
+        for (var scale = Scale; scale > 10; scale--)
+        {
+            var room = rows ? PageHeight - Top - Bottom - 8 - HeadingHeightAt(scale) : PageWidth - Left - Right - 8 - HeadingWidthAt(scale);
+            if ((rows ? Settings.TitleRows : Settings.TitleColumns) is { } titles && first > titles.Last)
+            {
+                for (var line = titles.First; line <= titles.Last; line++)
+                    room -= PrintMetrics.Scaled(size(line), scale);
+            }
+            for (var line = first; line <= last && room >= 0; line++)
+                room -= PrintMetrics.Scaled(size(line), scale);
+            if (room >= 0)
+                return scale;
+        }
+        return 10;
+    }
+
+    /// <summary>The rows (or columns) of page after page from the sheet's first to its last one, as the page layout shows them: whatever it prints.</summary>
+    public IEnumerable<Span> Strips(bool rows) => rows
+        ? Cut((0, Grid.Rows - 1), r => PrintMetrics.Scaled(Row100(r), Scale), PageHeight - Top - Bottom - 8 - HeadingHeight, Settings.FitToPage ? [] : Settings.RowBreaks, Settings.TitleRows)
+        : Cut((0, Grid.Columns - 1), c => PrintMetrics.Scaled(Column100(c), Scale), PageWidth - Left - Right - 8 - HeadingWidth, Settings.FitToPage ? [] : Settings.ColumnBreaks, Settings.TitleColumns);
+
+    /// <summary>The last row and column that would print without a print area; -1 for a sheet without any.</summary>
+    public (int Row, int Column) LastUsed => WithDrawings(Printed(Sheet) is { } cells ? Overflowed(cells) : null) is { } used ? (used.LastRow, used.LastColumn) : (-1, -1);
 }
 
 /// <summary>A run of rows or of columns on a page, from First to Last; with the print titles before it where it has them.</summary>

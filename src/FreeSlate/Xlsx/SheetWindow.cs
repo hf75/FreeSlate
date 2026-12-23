@@ -70,6 +70,21 @@ public sealed record SheetWindowColors
     public uint OutlineButton { get; init; } = 0xE4E4E4;
     public uint OutlineEdge { get; init; } = 0x828790;
     public uint OutlineLine { get; init; } = 0xABABAB;
+
+    /// <summary>The page layout: the ground around the pages, their frames, the ground of pages no cell lies on, the gray words, and the lines and numbers of the rulers.</summary>
+    public uint Desk { get; init; } = 0xF0F0F0;
+    public uint PageEdge { get; init; } = 0xC6C6C6;
+    public uint EmptyPage { get; init; } = 0xF2F2F2;
+    public uint Hint { get; init; } = 0xB0B0B0;
+    public uint RulerLine { get; init; } = 0xABABAB;
+
+    /// <summary>The ground around the chart of a chart sheet.</summary>
+    public uint ChartGround { get; init; } = 0xF6F6F6;
+
+    /// <summary>The preview of the page breaks: its lines, the numbers of the pages, and the ground where nothing prints.</summary>
+    public uint PageBreak { get; init; } = 0x0000D0;
+    public uint PageNumber { get; init; } = 0x969696;
+    public uint Outside { get; init; } = 0xA0A0A0;
 }
 
 /// <summary>A place in a sheet's window, in its pixels from its top left.</summary>
@@ -131,6 +146,12 @@ public enum WindowPart
     TimelineLevel,
     /// <summary>The box of a cell's note that shows.</summary>
     Note,
+    /// <summary>In the page layout a page's header; the level is 1, 2 or 3 for its left, middle or right part, the cell the page's first.</summary>
+    PageHeader,
+    /// <summary>In the page layout a page's footer, as its header.</summary>
+    PageFooter,
+    /// <summary>In the preview of the page breaks a line between pages or around what prints; <see cref="SheetWindow.PageLineAt"/> tells which.</summary>
+    PageLine,
 }
 
 /// <summary>
@@ -175,6 +196,8 @@ public sealed partial class SheetWindow
         zoom = Math.Clamp(sheet.View.Zoom, 10, 400);
         var corner = sheet.ScrolledCell;
         (firstRow, firstColumn) = (corner.Row, corner.Column);
+        if (corner != default)
+            toCell = corner;
     }
 
     public Worksheet Sheet { get; }
@@ -233,6 +256,7 @@ public sealed partial class SheetWindow
     public void ScrollTo(int row, int column)
     {
         var (frozenRows, frozenColumns) = Frozen;
+        toCell = new CellRef(Math.Clamp(row, 0, Grid.Rows - 1), Math.Clamp(column, 0, Grid.Columns - 1));
         firstRow = Math.Clamp(row, frozenRows, Grid.Rows - 1);
         firstColumn = Math.Clamp(column, frozenColumns, Grid.Columns - 1);
         (offsetX, offsetY, layout) = (0, 0, null);
@@ -245,6 +269,11 @@ public sealed partial class SheetWindow
     public void ScrollBy(int x, int y)
     {
         var at = Current;
+        if (at.Pages != null)
+        {
+            (pagesX, pagesY, layout) = (Math.Max(0, pagesX + x * at.Flow.Step), Math.Max(0, pagesY + y), null);
+            return;
+        }
         var (frozenRows, frozenColumns) = Frozen;
         (firstColumn, offsetX) = Scrolled(firstColumn, offsetX + x * at.Flow.Step, frozenColumns, Grid.Columns, at.Device.ColumnWidth);
         (firstRow, offsetY) = Scrolled(firstRow, offsetY + y, frozenRows, Grid.Rows, at.Device.RowHeight);
@@ -264,6 +293,11 @@ public sealed partial class SheetWindow
     public void ScrollIntoView(RangeRef range)
     {
         var at = Current;
+        if (at.Pages is { } pages)
+        {
+            ScrollPagesTo(at, pages, range);
+            return;
+        }
         var (frozenRows, frozenColumns) = Frozen;
         (firstRow, offsetY) = Shown(range.Row, range.LastRow, firstRow, offsetY, frozenRows, at.Rows[^1].Size, at.Device.RowHeight);
         (firstColumn, offsetX) = Shown(range.Column, range.LastColumn, firstColumn, offsetX, frozenColumns, at.Columns[^1].Size, at.Device.ColumnWidth);
@@ -308,7 +342,7 @@ public sealed partial class SheetWindow
         {
             // Another zoom draws the same objects and conditional formats: what was read of them stays.
             var same = device != null && deviceKey with { Zoom = zoom, Dpi = dpi } == key;
-            (device, deviceKey, layout) = (new ScreenDevice(Sheet, zoom, dpi, same ? device : null), key, null);
+            (device, deviceKey, layout) = (new ScreenDevice(Sheet, zoom, dpi, same ? device : null) { Paper = view.Mode == SheetViewMode.PageLayout ? same && device!.Paper is { } paper ? paper : new SheetPrint(Sheet) : null }, key, null);
         }
         return device;
     }
@@ -322,6 +356,8 @@ public sealed partial class SheetWindow
             var device = Device(view);
             if (layout is { } known && known.View == view)
                 return known;
+            if (device.Paper != null)
+                return layout = LayPages(view, device);
             var (frozenRows, frozenColumns) = Frozen;
             (firstRow, firstColumn) = (Math.Max(firstRow, frozenRows), Math.Max(firstColumn, frozenColumns));
             var (down, across) = Sheet.SplitPixels;
@@ -380,7 +416,7 @@ public sealed partial class SheetWindow
         if (at.Flow.FromRight)
             x = Math.BitDecrement(at.Flow.X(x));
         if (x < at.Left || y < at.Top)
-            return OutlineAt(at, x, y);
+            return at.Pages == null ? OutlineAt(at, x, y) : x < at.CellsLeft && y < at.CellsTop && at.View.Headings ? new WindowHit(WindowPart.Corner) : default;
         var (inRows, inColumns) = (x < at.CellsLeft, y < at.CellsTop);
         if (inRows && inColumns)
             return new WindowHit(WindowPart.Corner);
@@ -400,6 +436,8 @@ public sealed partial class SheetWindow
             return new WindowHit(WindowPart.Note, note);
         if (DrawingAt(at, drawn, y) is { } drawing)
             return PartAt(new WindowHit(WindowPart.Drawing, new CellRef(Math.Max(0, Line(at.Rows, y)), Math.Max(0, Line(at.Columns, x))), drawing), drawn, y);
+        if (LineAt(at, x, y) is { } line)
+            return new WindowHit(WindowPart.PageLine, line.Rows ? new CellRef(Math.Min(line.At, Grid.Rows - 1), 0) : new CellRef(0, Math.Min(line.At, Grid.Columns - 1)));
         var cell = new CellRef(Line(at.Rows, y), Line(at.Columns, x));
         if (ShowSelection && Sheet.Selection is [var selected] && Place(at, selected) is { } frame)
         {
@@ -411,7 +449,7 @@ public sealed partial class SheetWindow
                 return new WindowHit(WindowPart.SelectionEdge, cell.Row >= 0 && cell.Column >= 0 ? cell : selected.First);
         }
         if (cell.Row < 0 || cell.Column < 0)
-            return default;
+            return at.Pages is { } pages ? PageAt(pages, x, y) : default;
         if (at.Device.FilterButtons.ContainsKey(Grid.Key(cell.Row, cell.Column)) && Place(at, new RangeRef(cell)) is { } bounds
             && WindowPainter.FilterButton(bounds.Right, bounds.Bottom) is var button && x >= button.X && x < button.X + WindowPainter.ButtonSize && y >= button.Y && y < button.Y + WindowPainter.ButtonSize)
             return new WindowHit(WindowPart.FilterButton, cell);
@@ -585,6 +623,8 @@ public sealed partial class SheetWindow
         get
         {
             var at = Current;
+            if (at.Pages is { Down: [var up, ..] down, Across: [var before, ..] across })
+                return new RangeRef(up.Lines.First, before.Lines.First, down[^1].Lines.Last, across[^1].Lines.Last);
             var (rows, columns) = (at.Rows[^1].Lines, at.Columns[^1].Lines);
             return new RangeRef(rows.Length > 0 ? rows[0] : firstRow, columns.Length > 0 ? columns[0] : firstColumn, rows.Length > 0 ? rows[^1] : firstRow, columns.Length > 0 ? columns[^1] : firstColumn);
         }

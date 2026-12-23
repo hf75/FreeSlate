@@ -28,11 +28,12 @@ sealed partial class ScreenPainter : SheetPainter
 
     /// <summary>
     /// The cells of rows and columns, the first of them beginning at a pixel of the window (counted from its right for a
-    /// sheet from right to left); <paramref name="keeps"/> is what keeps the pictures the items name.
+    /// sheet from right to left); <paramref name="keeps"/> is what keeps the pictures the items name; gridlines show in the
+    /// places of <paramref name="within"/> alone, where some are given.
     /// </summary>
-    public static List<SceneItem> Paint(ScreenDevice device, SvgPaint paint, SheetWindowColors colors, SheetFlow flow, int[] rows, int[] columns, double left, double top, bool gridlines, List<SceneItem> corners, out object? keeps)
+    public static List<SceneItem> Paint(ScreenDevice device, SvgPaint paint, SheetWindowColors colors, SheetFlow flow, int[] rows, int[] columns, double left, double top, bool gridlines, List<SceneItem> corners, out object? keeps, List<WindowRect>? within = null)
     {
-        var painter = new ScreenPainter(device, paint, colors, flow, rows, columns, left - 1, top - 1);
+        var painter = new ScreenPainter(device, paint, colors, flow, rows, columns, left - 1, top - 1) { within = within };
         painter.PaintCells(gridlines, corners);
         keeps = painter.keeps;
         return painter.items;
@@ -157,7 +158,22 @@ sealed partial class ScreenPainter : SheetPainter
 
     protected override RgbColor Ground => Rgb(colors.Ground);
 
-    protected override void Gridline(double x, double y, double width, double height) => Rect(x, y, width, height, Rgb(colors.GridLines));
+    List<WindowRect>? within;
+
+    protected override void Gridline(double x, double y, double width, double height)
+    {
+        if (within == null)
+        {
+            Rect(x, y, width, height, Rgb(colors.GridLines));
+            return;
+        }
+        foreach (var place in within)
+        {
+            var (left, top, right, bottom) = (Math.Max(x, place.X), Math.Max(y, place.Y), Math.Min(x + width, place.Right), Math.Min(y + height, place.Bottom));
+            if (right > left && bottom > top)
+                Rect(left, top, right - left, bottom - top, Rgb(colors.GridLines));
+        }
+    }
 
     protected override int GradientRise => 0;
 

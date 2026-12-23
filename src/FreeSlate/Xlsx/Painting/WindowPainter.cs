@@ -14,7 +14,7 @@ namespace FreeSlate.Xlsx.Painting;
 /// the outlines grow with it. The places are those of a sheet from left to right: what draws (Rect, Clip and At, which
 /// path data is made of) turns them round for one from right to left.
 /// </summary>
-sealed class WindowPainter
+sealed partial class WindowPainter
 {
     /// <summary>The size of a filter's button in pixels.</summary>
     public const int ButtonSize = 17;
@@ -41,9 +41,14 @@ sealed class WindowPainter
     public static void Paint(PageScene scene, WindowLayout at, SvgPaint paint, SheetWindowColors colors, IReadOnlyList<RangeRef> selection, CellRef active, SheetNotes.Box? pointed = null)
     {
         var painter = new WindowPainter(scene, at, colors, selection, active);
-        painter.Rect(0, 0, at.Width, at.Height, colors.Ground);
+        painter.Rect(0, 0, at.Width, at.Height, at.Pages == null ? colors.Ground : colors.Desk);
+        if (at.Pages is { } pages)
+            painter.Clip(pages.Left, pages.Top, at.Width - pages.Left, at.Height - pages.Top, painter.Drawn(() => painter.PageGrounds(pages, paint, scene)));
         var panes = at.Rows.SelectMany(rows => at.Columns.Select(columns => (Rows: rows, Columns: columns)))
             .Where(p => p.Rows.Lines.Length > 0 && p.Columns.Lines.Length > 0 && p.Rows.Size > 0 && p.Columns.Size > 0).ToList();
+        var breaks = at.Breaks;
+        foreach (var (rows, columns) in breaks != null ? panes : [])
+            painter.Clipped(rows, columns, 0, painter.Drawn(() => painter.PageGround(breaks!, rows, columns)));
         if (at.Device.Background is var (picture, wide, high))
         {
             foreach (var (rows, columns) in panes)
@@ -52,10 +57,12 @@ sealed class WindowPainter
         foreach (var (rows, columns) in panes)
         {
             var corners = painter.Drawn(() => painter.Corners(rows, columns));
-            var cells = ScreenPainter.Paint(at.Device, paint, colors, at.Flow, rows.Lines, columns.Lines, columns.At[0], rows.At[0], at.View.GridLines, corners, out var keeps);
+            var cells = ScreenPainter.Paint(at.Device, paint, colors, at.Flow, rows.Lines, columns.Lines, columns.At[0], rows.At[0], at.View.GridLines, corners, out var keeps, breaks != null ? Within(breaks, rows, columns) : null);
             scene.Keeps = SheetPainter.Both(scene.Keeps, keeps);
             painter.Clipped(rows, columns, 0, cells);
             painter.Clipped(rows, columns, 0, painter.Drawn(() => painter.Buttons(rows, columns)));
+            if (breaks != null)
+                painter.Clipped(rows, columns, 0, painter.Drawn(() => painter.PageLines(breaks, rows, columns)));
         }
         if (at.View.Headings)
             painter.Headings();
@@ -69,13 +76,21 @@ sealed class WindowPainter
             painter.Clipped(rows, columns, 0, ScreenPainter.Notes(at.Device, paint, at.Flow, rows, columns, out keeps));
             scene.Keeps = SheetPainter.Both(scene.Keeps, keeps);
         }
-        painter.Panes();
+        if (at.Pages != null)
+        {
+            if (at.View.Ruler)
+                painter.Rulers(at.Pages);
+        }
+        else
+            painter.Panes();
         // A note that shows only for a while lies over the panes and what parts them.
         if (pointed != null)
         {
             painter.Clip(at.CellsLeft, at.CellsTop, at.Width - at.CellsLeft, at.Height - at.CellsTop, ScreenPainter.Pointed(at, paint, pointed, out var keeps));
             scene.Keeps = SheetPainter.Both(scene.Keeps, keeps);
         }
+        if (at.Pages != null)
+            return;
         if (at.Left > 0)
             painter.Outline(at.Device.RowOutline, at.Rows, rows: true);
         if (at.Top > 0)
@@ -143,7 +158,7 @@ sealed class WindowPainter
     void Clipped(Track rows, Track columns, int over, List<SceneItem> drawn)
     {
         var (left, top) = (columns.At[0] == columns.Start ? over : 0, rows.At[0] == rows.Start ? over : 0);
-        var (right, bottom) = (columns == at.Columns[^1] ? 0 : over, rows == at.Rows[^1] ? 0 : over);
+        var (right, bottom) = (columns == at.Columns[^1] && at.Pages == null ? 0 : over, rows == at.Rows[^1] && at.Pages == null ? 0 : over);
         Clip(columns.Start - left, rows.Start - top, columns.Size + left + right, rows.Size + top + bottom, drawn);
     }
 
@@ -343,11 +358,22 @@ sealed class WindowPainter
         var widths = device.Widths(device.FontName, font.Family, pixels, font.Bold, font.Italic);
         var descent = device.Vertical(resolved.Data, pixels).Descent;
         var (left, top, cellsLeft, cellsTop) = (at.Left, at.Top, at.CellsLeft, at.CellsTop);
-        Rect(left, top, at.Width - left, at.HeadingHeight, colors.Heading);
-        Rect(left, top, at.HeadingWidth, at.Height - top, colors.Heading);
-        // Beside outlines the corner is a pixel larger.
-        var (beside, above) = (left > 0 ? 1 : 0, top > 0 ? 1 : 0);
-        Rect(left - beside, top - above, at.HeadingWidth + beside - 1, at.HeadingHeight + above - 1, colors.Heading);
+        if (at.Pages == null)
+        {
+            Rect(left, top, at.Width - left, at.HeadingHeight, colors.Heading);
+            Rect(left, top, at.HeadingWidth, at.Height - top, colors.Heading);
+            // Beside outlines the corner is a pixel larger.
+            var (beside, above) = (left > 0 ? 1 : 0, top > 0 ? 1 : 0);
+            Rect(left - beside, top - above, at.HeadingWidth + beside - 1, at.HeadingHeight + above - 1, colors.Heading);
+        }
+        else
+        {
+            // In the page layout they stand beside the cells of each page.
+            foreach (var track in at.Columns)
+                Rect(track.Start - 1, top, track.Size + 1, at.HeadingHeight, colors.Heading);
+            foreach (var track in at.Rows)
+                Rect(left, track.Start - 1, at.HeadingWidth, track.Size + 1, colors.Heading);
+        }
         // A label is cut where its row is too low for it or its column too narrow (measured).
         void Label(string text, double from, double to, double baseline, double low, double high, uint color)
         {
@@ -382,10 +408,23 @@ sealed class WindowPainter
             }, (place, state) => Fade(place, left, cellsLeft - 1, vertical: false, state))));
         }
         // The lines beside the corner are those before the first headings.
-        Fade(cellsLeft - 1, top, cellsTop - 1, vertical: true, First(at.Columns[0], rows: false));
-        Fade(cellsTop - 1, left, cellsLeft - 1, vertical: false, First(at.Rows[0], rows: true));
-        Rect(cellsLeft - 1, cellsTop - 1, 1, at.Height - cellsTop + 1, colors.HeadingEdge);
-        Rect(cellsLeft - 1, cellsTop - 1, at.Width - cellsLeft + 1, 1, colors.HeadingEdge);
+        foreach (var track in at.Pages == null ? at.Columns[..1] : at.Columns)
+        {
+            Fade((at.Pages == null ? cellsLeft : track.Start) - 1, top, cellsTop - 1, vertical: true, First(track, rows: false));
+            if (at.Pages != null)
+                Rect(track.Start - 1, cellsTop - 1, track.Size + 1, 1, colors.HeadingEdge);
+        }
+        foreach (var track in at.Pages == null ? at.Rows[..1] : at.Rows)
+        {
+            Fade((at.Pages == null ? cellsTop : track.Start) - 1, left, cellsLeft - 1, vertical: false, First(track, rows: true));
+            if (at.Pages != null)
+                Rect(cellsLeft - 1, track.Start - 1, 1, track.Size + 1, colors.HeadingEdge);
+        }
+        if (at.Pages == null)
+        {
+            Rect(cellsLeft - 1, cellsTop - 1, 1, at.Height - cellsTop + 1, colors.HeadingEdge);
+            Rect(cellsLeft - 1, cellsTop - 1, at.Width - cellsLeft + 1, 1, colors.HeadingEdge);
+        }
         foreach (var (track, rows) in at.Columns.Select(t => (t, false)).Concat(at.Rows.Select(t => (t, true))))
         {
             for (var i = 0; i < track.Lines.Length; i++)
@@ -403,7 +442,7 @@ sealed class WindowPainter
             }
         }
         // The corner's triangle, four pixels from the lines beside it and from the window's edge.
-        var (x, y, high) = (cellsLeft - 4, cellsTop - 4, at.HeadingHeight - 8.15);
+        var (x, y, high) = at.Pages == null ? (cellsLeft - 4, cellsTop - 4, at.HeadingHeight - 8.15) : (Math.Floor(cellsLeft / 2.0) + 1, top - 9, at.View.Ruler ? Math.Min(at.HeadingHeight - 8.15, 14.85) : 0);
         if (high > 0)
         {
             var color = selection.Any(r => r.IsWholeColumns && r.IsWholeRows) ? Rgb(colors.Selection) : Between(Rgb(colors.Heading), Rgb(colors.HeadingLine), 0.63);
