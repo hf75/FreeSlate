@@ -126,7 +126,7 @@ sealed partial class ControlPainter
     {
         Ground();
         var size = 13 * zoom;
-        var (x, y) = (x0 + 5 * zoom, (y0 + y1 - size) / 2);
+        var (x, y) = (Turned(x0 + 5 * zoom, size), (y0 + y1 - size) / 2);
         if (control.Kind == ControlKind.CheckBox)
         {
             Rect(x, y, size, size, control.State == ControlState.Mixed ? Between : White);
@@ -141,29 +141,43 @@ sealed partial class ControlPainter
             if (control.State == ControlState.On)
                 Path(Circle(middle, center, size * 0.28), Black);
         }
-        Texts(x0 + 19 * zoom);
+        Texts(turned ? x0 : x0 + 19 * zoom);
     }
+
+    /// <summary>Where a part so wide begins that is laid out from a place on.</summary>
+    double Turned(double x, double width) => turned ? x0 + x1 - x - width : x;
 
     void PrintGroup()
     {
         var width = 1.2 * zoom;
         var (from, to) = (x0, x0);
-        if (control.TextRuns.Count > 0)
+        if (Titles() is { Count: > 0 } title)
         {
-            var (at, drawn) = (x0 + 13 * zoom, new List<SceneItem>());
-            foreach (var run in control.TextRuns.Select(r => new Laid(this, r, outlines: true)))
+            var (wide, drawn) = (title.Sum(r => r.Width), new List<SceneItem>());
+            (from, to) = (x0 + 8 * zoom, Math.Min(x1, x0 + 19 * zoom + wide));
+            (from, to) = (Turned(from, to - from), Turned(from, to - from) + to - from);
+            var at = Turned(x0 + 13 * zoom, wide);
+            foreach (var run in title)
             {
                 run.Draw(0, run.Text.Length, at, y0 + 6.5 * zoom, drawn);
                 at += run.Width;
             }
-            (from, to) = (x0 + 8 * zoom, Math.Min(x1, at + 6 * zoom));
             items.AddRange(drawn);
         }
         Rect(x0, y0, from - x0, width, Black);
         Rect(to, y0, x1 - to, width, Black);
         Rect(x0, y1 - width, x1 - x0, width, Black);
         Rect(x0, y0, width, y1 - y0, Black);
-        Rect(x1 - width, y0, width, y1 - y0, Black);
+        // On a sheet from right to left the picture ends within that line.
+        Rect(x1 - (turned ? Fine : width), y0, turned ? Fine : width, y1 - y0, turned ? Faint : Black);
+    }
+
+    /// <summary>What the bars of lists and scroll bars have in the room of their arrows on a sheet from right to left: a frame of two lines around the whole, open to the trough.</summary>
+    void Rooms(double x, double y, double width, double height)
+    {
+        Rect(x, y, width, height, White);
+        Outline(x, y, x + width, y + height, Fine, Dark);
+        Outline(x + Fine, y + Fine, x + width - Fine, y + height - Fine, Fine, Shadow);
     }
 
     void PrintList()
@@ -173,11 +187,12 @@ sealed partial class ControlPainter
         var first = control.FirstEntry - 1;
         var shown = control.Kept.Lines((y1 - y0) / zoom);
         var (pitch, bar) = ((y1 - y0) / shown, x1 - Math.Min(22 * zoom, x1 - x0));
+        var field = Turned(x0, bar - x0);
         Rect(x0, y0, x1 - x0, y1 - y0, White);
         // Beside the bar the list has no frame.
-        Rect(x0, y0, Fine, y1 - y0, Faint);
-        Rect(x0, y0, bar - x0, Fine, Rgb(0x565656));
-        Rect(x0, y1 - Fine, bar - x0, Fine, Rgb(0x565656));
+        Rect(Turned(x0, Fine), y0, Fine, y1 - y0, Faint);
+        Rect(field, y0, bar - x0, Fine, Rgb(0x565656));
+        Rect(field, y1 - Fine, bar - x0, Fine, Rgb(0x565656));
         var drawn = new List<SceneItem>();
         for (var i = 0; i < shown && first + i < entries.Count; i++)
         {
@@ -187,29 +202,34 @@ sealed partial class ControlPainter
             if (chosen.Contains(first + i + 1))
             {
                 // The frame leaves out the text's place.
-                var (thick, end) = (3 * Fine, laid is [TextItem { Width: var wide }, ..] ? x0 + 5 * zoom + wide / pt : x0 + 5 * zoom);
+                var (thick, end) = (3 * Fine, x0 + 5 * zoom + (laid is [TextItem text, ..] ? text.Width / pt : 0));
                 foreach (var (x, top, width, height) in new[] { (x0, y, thick, pitch), (bar - thick, y, thick, pitch), (x0, y, 4 * zoom, thick), (x0, y + pitch - thick, 4 * zoom, thick), (end, y, bar - end, thick), (end, y + pitch - thick, bar - end, thick) })
-                    drawn.Add(new RectItem(x * pt, top * pt, Math.Max(0, width) * pt, height * pt, Black));
+                    drawn.Add(new RectItem(Turned(x, Math.Max(0, width)) * pt, top * pt, Math.Max(0, width) * pt, height * pt, Black));
             }
             drawn.AddRange(laid);
         }
-        items.Add(new ClipItem(x0 * pt, y0 * pt, (bar - x0) * pt, (y1 - y0) * pt, drawn));
+        items.Add(new ClipItem(field * pt, y0 * pt, (bar - x0) * pt, (y1 - y0) * pt, drawn));
         var arrow = Math.Min(x1 - bar, (y1 - y0) / 2);
-        Rect(bar, y0, x1 - bar, y1 - y0, Face);
+        // The bar, from where to where: at the left edge where the control is turned.
+        var (from, wide, to) = (Turned(bar, x1 - bar), x1 - bar, Turned(bar, x1 - bar) + x1 - bar);
+        if (turned)
+            Rooms(from, y0, wide, y1 - y0);
+        else
+            Rect(from, y0, wide, y1 - y0, Face);
         if (entries.Count <= shown)
         {
             // Without a thumb the bar is empty between the room of its arrows.
-            Rect(bar, y0 + arrow, x1 - bar, y1 - y0 - 2 * arrow, White);
-            Rect(x1 - Fine, y0 + arrow, Fine, y1 - y0 - 2 * arrow, Rim);
+            Rect(from, y0 + arrow, wide, y1 - y0 - 2 * arrow, White);
+            Rect(to - Fine, y0 + arrow, Fine, y1 - y0 - 2 * arrow, Rim);
             return;
         }
         var room = y1 - y0 - 2 * arrow;
         var length = room * shown / entries.Count;
         var at = y0 + arrow + (room - length) * first / (entries.Count - shown);
-        Rect(bar, y0 + arrow, x1 - bar, room, Trough);
-        Rect(bar, at, x1 - bar, length, Face);
-        Rect(bar, at + length - Fine, x1 - bar, Fine, Between);
-        Rect(x1 - Fine, at, Fine, length, Between);
+        Rect(from, y0 + arrow, wide, room, Trough);
+        Rect(from, at, wide, length, Face);
+        Rect(from, at + length - Fine, wide, Fine, Between);
+        Rect(to - Fine, at, Fine, length, Between);
     }
 
     void PrintDrop()
@@ -222,10 +242,12 @@ sealed partial class ControlPainter
         {
             var drawn = new List<SceneItem>();
             Entry(entries[chosen - 1], x0 + 5 * zoom, y0 + zoom, y1 - y0, null, drawn);
-            items.Add(new ClipItem(x0 * pt, y0 * pt, (button - x0) * pt, (y1 - y0) * pt, drawn));
+            items.Add(new ClipItem(Turned(x0, button - x0) * pt, y0 * pt, (button - x0) * pt, (y1 - y0) * pt, drawn));
         }
-        Rect(button, y0 + Fine, x1 - Fine - button, y1 - y0 - 2 * Fine, Face);
-        Arrow(button, y0, x1 - button, y1 - y0, up: false);
+        Rect(Turned(button, x1 - Fine - button), y0 + Fine, x1 - Fine - button, y1 - y0 - 2 * Fine, Face);
+        if (turned)
+            Rect(x0 + x1 - button, y0, 1.5 * Fine, y1 - y0, Shadow);
+        Arrow(Turned(button, x1 - button), y0, x1 - button, y1 - y0, up: false);
     }
 
     /// <summary>A bar between the squares its arrows would have, a raised line across it where it stands.</summary>
@@ -233,9 +255,14 @@ sealed partial class ControlPainter
     {
         var (least, most) = (control.Minimum, control.Maximum);
         var share = most > least ? (double)(control.Value - least) / (most - least) : 0;
-        Rect(x0, y0, x1 - x0, y1 - y0, White);
+        if (turned)
+            Rooms(x0, y0, x1 - x0, y1 - y0);
+        else
+            Rect(x0, y0, x1 - x0, y1 - y0, White);
         if (control.Horizontal)
         {
+            // It alone runs the other way on a sheet from right to left, which it does not on the screen.
+            share = turned ? 1 - share : share;
             var arrow = Math.Min(y1 - y0, (x1 - x0) / 2);
             var (start, room) = (x0 + arrow, x1 - x0 - 2 * arrow);
             if (room <= 0)

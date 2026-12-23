@@ -17,6 +17,7 @@ static class Refusals
 
     public const string MergedSizes = "To do this, all the merged cells need to be the same size.";
     public const string Table = "This won't work because it would move cells in a table on your worksheet.";
+    public const string Tables = "This won't work because it would change more than one table on your worksheet at once.";
     public const string TableHeader = "This won't work: it would take the header row of a table and leave the rest of the table.";
     public const string OffSheet = "Microsoft Excel can't insert new cells because it would push non-empty cells off the end of the worksheet.";
     public const string Protected = "The cell or chart you're trying to change is on a protected sheet.";
@@ -73,6 +74,16 @@ static class Refusals
             if (Cuts(edit, location))
                 throw new InvalidOperationException(Pivot);
         }
+        // Whole lines may go through one table, but not touch another one with it (measured: column B put in with tables in A5:E6
+        // and B1:C2 is refused, and so is B taken out; where every table they touch begins with the first of them, B5:E6 and
+        // C1:D2 with B:C, putting them in moves both; tables they hold whole are taken out together). A cell bound to XML by
+        // itself is a table in this.
+        if (edit.Whole)
+        {
+            var touched = sheet.Workbook.Tables.Where(t => ReferenceEquals(t.Sheet, sheet)).Select(t => t.Range).Concat(XmlData.XmlBindings.Cells(sheet)).Where(r => Touches(edit, r)).ToList();
+            if (touched.Count > 1 && touched.Any(r => edit.Insert ? (edit.Rows ? r.Row : r.Column) < edit.At : !TakenOut(edit, r)))
+                throw new InvalidOperationException(Tables);
+        }
         foreach (var table in sheet.Workbook.Tables)
         {
             if (!ReferenceEquals(table.Sheet, sheet))
@@ -85,6 +96,9 @@ static class Refusals
                 throw new InvalidOperationException(TableHeader);
         }
     }
+
+    /// <summary>Whether a range has cells in the lines of an edit, those put in counted from where they go.</summary>
+    static bool Touches(LineEdit edit, RangeRef range) => (edit.Rows ? range.Row : range.Column) <= edit.At + edit.Count - 1 && (edit.Rows ? range.LastRow : range.LastColumn) >= edit.At;
 
     /// <summary>The range of the sheet's filter, if it has one.</summary>
     static RangeRef? Filter(Worksheet sheet) =>

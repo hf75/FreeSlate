@@ -141,10 +141,11 @@ static class LivePictures
                 return (printed.Items, printed.Width * Paper.Point / 0.75, printed.Height * Paper.Point / 0.75);
             }
             var colors = new SheetWindowColors();
-            var (corners, buttons) = WindowPainter.CellMarks(device, colors, rows, columns);
-            var items = ScreenPainter.Paint(device, paint, colors, rows.Lines, columns.Lines, 1, 1, sheet.View.GridLines, corners, out var cells);
+            var flow = new SheetFlow(sheet.View.RightToLeft, columns.At[^1]);
+            var (corners, buttons) = WindowPainter.CellMarks(device, colors, flow, rows, columns);
+            var items = ScreenPainter.Paint(device, paint, colors, flow, rows.Lines, columns.Lines, 1, 1, sheet.View.GridLines, corners, out var cells);
             items.AddRange(buttons);
-            items.AddRange(ScreenPainter.Objects(device, paint, rows, columns, out var objects));
+            items.AddRange(ScreenPainter.Objects(device, paint, flow, rows, columns, out var objects));
             foreach (var one in (object?[])[cells, objects])
             {
                 if (one != null)

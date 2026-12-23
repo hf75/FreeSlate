@@ -11,7 +11,8 @@ namespace FreeSlate.Xlsx.Painting;
 /// Draws a sheet's window, measured in pictures of Excel 16's window: the panes with their cells (ScreenPainter), the
 /// marks of notes and the buttons of filters, what is selected, the objects over the cells, the headings, the lines
 /// between the panes, and the outlines. Frames, marks and buttons are as large at every zoom, headings and the room of
-/// the outlines grow with it.
+/// the outlines grow with it. The places are those of a sheet from left to right: what draws (Rect, Clip and At, which
+/// path data is made of) turns them round for one from right to left.
 /// </summary>
 sealed class WindowPainter
 {
@@ -22,6 +23,7 @@ sealed class WindowPainter
     const double Shading = 0.22;
 
     readonly WindowLayout at;
+    readonly SheetFlow flow;
     readonly ScreenDevice device;
     readonly SheetWindowColors colors;
     readonly IReadOnlyList<RangeRef> selection;
@@ -31,20 +33,20 @@ sealed class WindowPainter
 
     WindowPainter(PageScene scene, WindowLayout at, SheetWindowColors colors, IReadOnlyList<RangeRef> selection, CellRef active)
     {
-        (this.at, device, this.colors, this.selection, items, pt) = (at, at.Device, colors, selection, scene.Items, at.Device.Point);
+        (this.at, flow, device, this.colors, this.selection, items, pt) = (at, at.Flow, at.Device, colors, selection, scene.Items, at.Device.Point);
         this.active = device.Sheet.MergedRange(active.Row, active.Column) ?? new RangeRef(active);
     }
 
     /// <summary>For what lies in cells alone.</summary>
-    WindowPainter(ScreenDevice device, SheetWindowColors colors) => (at, this.device, this.colors, selection, items, pt) = (null!, device, colors, [], [], device.Point);
+    WindowPainter(ScreenDevice device, SheetWindowColors colors, SheetFlow flow) => (at, this.flow, this.device, this.colors, selection, items, pt) = (null!, flow, device, colors, [], [], device.Point);
 
     /// <summary>
     /// The marks in the corners of cells, which lie under their texts, and the buttons of filters over them, for a picture
     /// of cells: it has the corners of notes and of failed checks as the window has them (measured).
     /// </summary>
-    public static (List<SceneItem> Corners, List<SceneItem> Buttons) CellMarks(ScreenDevice device, SheetWindowColors colors, Track rows, Track columns)
+    public static (List<SceneItem> Corners, List<SceneItem> Buttons) CellMarks(ScreenDevice device, SheetWindowColors colors, SheetFlow flow, Track rows, Track columns)
     {
-        var painter = new WindowPainter(device, colors);
+        var painter = new WindowPainter(device, colors, flow);
         return (painter.Drawn(() => painter.Corners(rows, columns)), painter.Drawn(() => painter.Buttons(rows, columns)));
     }
 
@@ -57,7 +59,7 @@ sealed class WindowPainter
         foreach (var (rows, columns) in panes)
         {
             var corners = painter.Drawn(() => painter.Corners(rows, columns));
-            var cells = ScreenPainter.Paint(at.Device, paint, colors, rows.Lines, columns.Lines, columns.At[0], rows.At[0], at.View.GridLines, corners, out var keeps);
+            var cells = ScreenPainter.Paint(at.Device, paint, colors, at.Flow, rows.Lines, columns.Lines, columns.At[0], rows.At[0], at.View.GridLines, corners, out var keeps);
             scene.Keeps ??= keeps;
             painter.Clipped(rows, columns, 0, cells);
             painter.Clipped(rows, columns, 0, painter.Drawn(() => painter.Buttons(rows, columns)));
@@ -68,7 +70,7 @@ sealed class WindowPainter
         foreach (var (rows, columns) in panes)
         {
             painter.Selection(rows, columns);
-            var objects = ScreenPainter.Objects(at.Device, paint, rows, columns, out var keeps, pressed);
+            var objects = ScreenPainter.Objects(at.Device, paint, at.Flow, rows, columns, out var keeps, pressed);
             scene.Keeps ??= keeps;
             painter.Clipped(rows, columns, 0, objects);
         }
@@ -88,7 +90,7 @@ sealed class WindowPainter
     void Rect(double x, double y, double width, double height, RgbColor color)
     {
         if (width > 0 && height > 0)
-            items.Add(new RectItem(x * pt, y * pt, width * pt, height * pt, color));
+            items.Add(new RectItem(flow.X(x, width) * pt, y * pt, width * pt, height * pt, color));
     }
 
     void Frame(double left, double top, double right, double bottom, double thick, uint color)
@@ -112,7 +114,7 @@ sealed class WindowPainter
     void Clip(double x, double y, double width, double height, List<SceneItem> drawn)
     {
         if (drawn.Count > 0 && width > 0 && height > 0)
-            items.Add(new ClipItem(x * pt, y * pt, width * pt, height * pt, drawn));
+            items.Add(new ClipItem(flow.X(x, width) * pt, y * pt, width * pt, height * pt, drawn));
     }
 
     /// <summary>Items cut at a pane, or as many pixels beyond the lines around it as a frame reaches over them.</summary>
@@ -328,8 +330,9 @@ sealed class WindowPainter
         // A label is cut where its row is too low for it or its column too narrow (measured).
         void Label(string text, double from, double to, double baseline, double low, double high, uint color)
         {
+            // From right to left a label stands a pixel further right than turned round (measured).
             var wide = widths.Width(text);
-            var x = from + Math.Ceiling((to - from - wide) / 2);
+            var x = flow.X(from + Math.Ceiling((to - from - wide) / 2), wide) + (flow.FromRight ? 1 : 0);
             var label = SheetPainter.Text(text, x, baseline, widths, resolved, pixels, pt, Rgb(color), false, false);
             if (wide > to - from || high - low < pixels)
                 Clip(from, low, to - from, high - low, [label]);
@@ -388,7 +391,7 @@ sealed class WindowPainter
     }
 
     /// <summary>A place in the window as path data has it.</summary>
-    string At(double x, double y) => string.Create(CultureInfo.InvariantCulture, $"{x * pt:0.####} {y * pt:0.####}");
+    string At(double x, double y) => string.Create(CultureInfo.InvariantCulture, $"{flow.X(x) * pt:0.####} {y * pt:0.####}");
 
     /// <summary>How much of a row or column is selected.</summary>
     enum Part
@@ -535,7 +538,7 @@ sealed class WindowPainter
             var font = device.Sheet.Workbook.Styles.DefaultFont;
             var resolved = PrintMetrics.Font(device.FontName, font.Family, false, false);
             var widths = device.Widths(device.FontName, font.Family, pixels, false, false);
-            items.Add(SheetPainter.Text(label, x + (unit + 1 - widths.Width(label)) / 2, y + (unit - 6) / 2 + 8, widths, resolved, pixels, pt, Rgb(colors.ButtonText), false, false));
+            items.Add(SheetPainter.Text(label, flow.X(x, unit) + (unit + 1 - widths.Width(label)) / 2, y + (unit - 6) / 2 + 8, widths, resolved, pixels, pt, Rgb(colors.ButtonText), false, false));
         }
         if (at.View.Headings)
         {

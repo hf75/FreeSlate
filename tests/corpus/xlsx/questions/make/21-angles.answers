@@ -1,0 +1,559 @@
+# Excel 16.0.20625
+== rows of turned texts that wrap	591251CC99FA
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: row 1 fitted=66
+Sheet1: cell A1 filled <alignment textRotation=90 wrapText=1/>
+Sheet1: row 2 fitted=66
+Sheet1: cell A2 filled <alignment textRotation=180 wrapText=1/>
+Sheet1: row 3 fitted=60
+Sheet1: cell A3 filled <alignment textRotation=45 wrapText=1/>
+Sheet1: row 4 fitted=60
+Sheet1: cell A4 filled <alignment textRotation=135 wrapText=1/>
+Sheet1: row 5 fitted=60
+Sheet1: cell A5 filled <alignment textRotation=15 wrapText=1/>
+Sheet1: row 6 fitted=60
+Sheet1: cell A6 filled <alignment textRotation=75 wrapText=1/>
+== rows of turned texts that wrap in wide columns	56C14EBF5194
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cols A:A width=30.710938 customWidth=1
+Sheet1: row 1 fitted=25
+Sheet1: cell A1 filled <alignment textRotation=90 wrapText=1/>
+Sheet1: cell A2 filled <alignment textRotation=45 wrapText=1/>
+Sheet1: cell A3 filled <alignment textRotation=135 wrapText=1/>
+Sheet1: cell A4 filled <alignment textRotation=15 wrapText=1/>
+== rows of turned texts with lines of their own	0CDC885AA609
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: row 1 fitted=110
+Sheet1: cell A1 filled <alignment textRotation=90 wrapText=1/>
+Sheet1: row 2 fitted=110
+Sheet1: cell A2 filled <alignment textRotation=180 wrapText=1/>
+Sheet1: row 3 fitted=80
+Sheet1: cell A3 filled <alignment textRotation=45 wrapText=1/>
+Sheet1: row 4 fitted=80
+Sheet1: cell A4 filled <alignment textRotation=135 wrapText=1/>
+Sheet1: row 5 fitted=49
+Sheet1: cell A5 filled <alignment textRotation=15 wrapText=1/>
+Sheet1: row 6 fitted=80
+Sheet1: cell A6 filled <alignment textRotation=75 wrapText=1/>
+== rows of turned texts with lines of their own that do not wrap	76574E02D45E
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: row 1 fitted=179
+Sheet1: cell A1 filled <alignment textRotation=90/>
+Sheet1: row 2 fitted=137
+Sheet1: cell A2 filled <alignment textRotation=45/>
+Sheet1: row 3 fitted=66
+Sheet1: cell A3 filled <alignment textRotation=105/>
+== rows of turned texts that are justified	07324AC38D52
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: row 1 fitted=66
+Sheet1: cell A1 filled <alignment horizontal=justify textRotation=90/>
+Sheet1: row 2 fitted=66
+Sheet1: cell A2 filled <alignment textRotation=90 vertical=justify/>
+Sheet1: row 3 fitted=60
+Sheet1: cell A3 filled <alignment horizontal=distributed textRotation=45/>
+Sheet1: row 4 fitted=60
+Sheet1: cell A4 filled <alignment textRotation=45 vertical=distributed/>
+== rows of stacked texts that wrap	087A9EA7C787
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: row 1 fitted=102
+Sheet1: cell A1 filled <alignment textRotation=255 wrapText=1/>
+Sheet1: row 2 fitted=102
+Sheet1: cell A2 filled <alignment horizontal=justify textRotation=255/>
+Sheet1: row 3 fitted=102
+Sheet1: cell A3 filled <alignment textRotation=255 vertical=distributed/>
+Sheet1: row 4 fitted=82
+Sheet1: cell A4 filled <alignment textRotation=255 wrapText=1/>
+Sheet1: row 5 fitted=182
+Sheet1: cell A5 filled <alignment textRotation=255/>
+Sheet1: row 6 fitted=282
+Sheet1: cell A6 filled <alignment textRotation=255/>
+== columns of turned texts that wrap	A6A67EF68B8C
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cols A:B width=3.710938 customWidth=1 bestFit=1
+Sheet1: cols C:D width=18.855469 customWidth=1 bestFit=1
+Sheet1: cols E:E width=23.570312 customWidth=1 bestFit=1
+Sheet1: cols F:F width=9.570312 customWidth=1 bestFit=1
+Sheet1: cell A1 filled <alignment textRotation=90 wrapText=1/>
+Sheet1: cell B1 filled <alignment textRotation=180 wrapText=1/>
+Sheet1: cell C1 filled <alignment textRotation=45 wrapText=1/>
+Sheet1: cell D1 filled <alignment textRotation=135 wrapText=1/>
+Sheet1: cell E1 filled <alignment textRotation=15 wrapText=1/>
+Sheet1: cell F1 filled <alignment textRotation=255 wrapText=1/>
+== columns of turned texts that wrap in a high row	3F225E732478
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cols A:B width=9.425781 customWidth=1 bestFit=1
+Sheet1: cols C:C width=15.710938 customWidth=1 bestFit=1
+Sheet1: cols D:D width=17.710938 customWidth=1 bestFit=1
+Sheet1: cols E:E width=23.570312 customWidth=1 bestFit=1
+Sheet1: cols F:F width=23.855469 customWidth=1 bestFit=1
+Sheet1: row 1 px=80
+Sheet1: cell A1 filled <alignment textRotation=90 wrapText=1/>
+Sheet1: cell B1 filled <alignment textRotation=180 wrapText=1/>
+Sheet1: cell C1 filled <alignment textRotation=45 wrapText=1/>
+Sheet1: cell D1 filled <alignment textRotation=135 wrapText=1/>
+Sheet1: cell E1 filled <alignment textRotation=15 wrapText=1/>
+Sheet1: cell F1 filled <alignment textRotation=255 wrapText=1/>
+== columns of turned texts with lines of their own	E24CE15E1C6C
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cols A:B width=9.425781 customWidth=1 bestFit=1
+Sheet1: cols C:C width=17.570312 customWidth=1 bestFit=1
+Sheet1: cols D:D width=21.855469 customWidth=1 bestFit=1
+Sheet1: cols E:E width=27.855469 customWidth=1 bestFit=1
+Sheet1: cols F:F width=9.570312 customWidth=1 bestFit=1
+Sheet1: cell A1 filled <alignment textRotation=90 wrapText=1/>
+Sheet1: cell B1 filled <alignment textRotation=180 wrapText=1/>
+Sheet1: cell C1 filled <alignment textRotation=45 wrapText=1/>
+Sheet1: cell D1 filled <alignment textRotation=135 wrapText=1/>
+Sheet1: cell E1 filled <alignment textRotation=15 wrapText=1/>
+Sheet1: cell F1 filled <alignment textRotation=255 wrapText=1/>
+== rows of texts turned upright in a column of 4	501D871BFE74
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cols A:A width=4.710938 customWidth=1
+Sheet1: row 1 fitted=165
+Sheet1: cell A1 filled <alignment textRotation=90 wrapText=1/>
+Sheet1: row 2 fitted=71
+Sheet1: cell A2 filled <alignment textRotation=90 wrapText=1/>
+Sheet1: row 3 fitted=150
+Sheet1: cell A3 filled <alignment textRotation=90 wrapText=1/>
+Sheet1: row 4 fitted=162
+Sheet1: cell A4 filled <alignment textRotation=90 wrapText=1/>
+Sheet1: row 5 fitted=161
+Sheet1: cell A5 filled <alignment textRotation=90 wrapText=1/>
+Sheet1: row 6 fitted=351
+Sheet1: cell A6 filled <alignment textRotation=90 wrapText=1/>
+Sheet1: row 7 fitted=463
+Sheet1: cell A7 filled <alignment textRotation=90 wrapText=1/>
+== rows of texts turned upright in a column of 14	89B93E381A90
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cols A:A width=14.710938 customWidth=1
+Sheet1: row 1 fitted=53
+Sheet1: cell A1 filled <alignment textRotation=90 wrapText=1/>
+Sheet1: row 2 fitted=25
+Sheet1: cell A2 filled <alignment textRotation=90 wrapText=1/>
+Sheet1: row 3 fitted=52
+Sheet1: cell A3 filled <alignment textRotation=90 wrapText=1/>
+Sheet1: row 4 fitted=47
+Sheet1: cell A4 filled <alignment textRotation=90 wrapText=1/>
+Sheet1: row 5 fitted=66
+Sheet1: cell A5 filled <alignment textRotation=90 wrapText=1/>
+Sheet1: row 6 fitted=104
+Sheet1: cell A6 filled <alignment textRotation=90 wrapText=1/>
+Sheet1: row 7 fitted=131
+Sheet1: cell A7 filled <alignment textRotation=90 wrapText=1/>
+== rows of texts turned upright in a column of 30	ED890F68B16F
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cols A:A width=30.710938 customWidth=1
+Sheet1: row 1 fitted=25
+Sheet1: cell A1 filled <alignment textRotation=90 wrapText=1/>
+Sheet1: cell A2 filled <alignment textRotation=90 wrapText=1/>
+Sheet1: row 3 fitted=25
+Sheet1: cell A3 filled <alignment textRotation=90 wrapText=1/>
+Sheet1: row 4 fitted=25
+Sheet1: cell A4 filled <alignment textRotation=90 wrapText=1/>
+Sheet1: row 5 fitted=21
+Sheet1: cell A5 filled <alignment textRotation=90 wrapText=1/>
+Sheet1: row 6 fitted=45
+Sheet1: cell A6 filled <alignment textRotation=90 wrapText=1/>
+Sheet1: row 7 fitted=61
+Sheet1: cell A7 filled <alignment textRotation=90 wrapText=1/>
+== rows of texts at 45 degrees in a column of 14	60BFAADAF575
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cols A:A width=14.710938 customWidth=1
+Sheet1: row 1 fitted=40
+Sheet1: cell A1 filled <alignment textRotation=45 wrapText=1/>
+Sheet1: cell A2 filled <alignment textRotation=45 wrapText=1/>
+Sheet1: row 3 fitted=40
+Sheet1: cell A3 filled <alignment textRotation=45 wrapText=1/>
+Sheet1: row 4 fitted=40
+Sheet1: cell A4 filled <alignment textRotation=45 wrapText=1/>
+Sheet1: row 5 fitted=40
+Sheet1: cell A5 filled <alignment textRotation=45 wrapText=1/>
+Sheet1: row 6 fitted=100
+Sheet1: cell A6 filled <alignment textRotation=45 wrapText=1/>
+Sheet1: row 7 fitted=120
+Sheet1: cell A7 filled <alignment textRotation=45 wrapText=1/>
+Sheet1: row 8 fitted=120
+Sheet1: cell A8 filled <alignment textRotation=45 wrapText=1/>
+== rows of texts at 15 degrees in a column of 14	0BED0D9D17FA
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cols A:A width=14.710938 customWidth=1
+Sheet1: row 1 fitted=40
+Sheet1: cell A1 filled <alignment textRotation=15 wrapText=1/>
+Sheet1: cell A2 filled <alignment textRotation=15 wrapText=1/>
+Sheet1: row 3 fitted=40
+Sheet1: cell A3 filled <alignment textRotation=15 wrapText=1/>
+Sheet1: row 4 fitted=40
+Sheet1: cell A4 filled <alignment textRotation=15 wrapText=1/>
+Sheet1: row 5 fitted=40
+Sheet1: cell A5 filled <alignment textRotation=15 wrapText=1/>
+Sheet1: row 6 fitted=100
+Sheet1: cell A6 filled <alignment textRotation=15 wrapText=1/>
+Sheet1: row 7 fitted=120
+Sheet1: cell A7 filled <alignment textRotation=15 wrapText=1/>
+Sheet1: row 8 fitted=64
+Sheet1: cell A8 filled <alignment textRotation=15 wrapText=1/>
+== rows of texts at -30 degrees in a column of 9	F8C1B827EE1B
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cols A:A width=9.710938 customWidth=1
+Sheet1: row 1 fitted=60
+Sheet1: cell A1 filled <alignment textRotation=120 wrapText=1/>
+Sheet1: row 2 fitted=40
+Sheet1: cell A2 filled <alignment textRotation=120 wrapText=1/>
+Sheet1: row 3 fitted=60
+Sheet1: cell A3 filled <alignment textRotation=120 wrapText=1/>
+Sheet1: row 4 fitted=60
+Sheet1: cell A4 filled <alignment textRotation=120 wrapText=1/>
+Sheet1: row 5 fitted=60
+Sheet1: cell A5 filled <alignment textRotation=120 wrapText=1/>
+Sheet1: row 6 fitted=160
+Sheet1: cell A6 filled <alignment textRotation=120 wrapText=1/>
+Sheet1: row 7 fitted=200
+Sheet1: cell A7 filled <alignment textRotation=120 wrapText=1/>
+Sheet1: row 8 fitted=100
+Sheet1: cell A8 filled <alignment textRotation=120 wrapText=1/>
+== rows of texts at 80 degrees in a column of 20	4ADB227CCCB1
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cols A:A width=20.710938 customWidth=1
+Sheet1: row 1 fitted=40
+Sheet1: cell A1 filled <alignment textRotation=80 wrapText=1/>
+Sheet1: cell A2 filled <alignment textRotation=80 wrapText=1/>
+Sheet1: row 3 fitted=40
+Sheet1: cell A3 filled <alignment textRotation=80 wrapText=1/>
+Sheet1: row 4 fitted=40
+Sheet1: cell A4 filled <alignment textRotation=80 wrapText=1/>
+Sheet1: row 5 fitted=40
+Sheet1: cell A5 filled <alignment textRotation=80 wrapText=1/>
+Sheet1: row 6 fitted=80
+Sheet1: cell A6 filled <alignment textRotation=80 wrapText=1/>
+Sheet1: row 7 fitted=80
+Sheet1: cell A7 filled <alignment textRotation=80 wrapText=1/>
+Sheet1: row 8 fitted=120
+Sheet1: cell A8 filled <alignment textRotation=80 wrapText=1/>
+== rows of stacked texts in a column of 9	CA4073E46377
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cols A:A width=9.710938 customWidth=1
+Sheet1: row 1 fitted=182
+Sheet1: cell A1 filled <alignment textRotation=255 wrapText=1/>
+Sheet1: row 2 fitted=62
+Sheet1: cell A2 filled <alignment textRotation=255 wrapText=1/>
+Sheet1: row 3 fitted=122
+Sheet1: cell A3 filled <alignment textRotation=255 wrapText=1/>
+Sheet1: row 4 fitted=142
+Sheet1: cell A4 filled <alignment textRotation=255 wrapText=1/>
+Sheet1: row 5 fitted=182
+Sheet1: cell A5 filled <alignment textRotation=255 wrapText=1/>
+Sheet1: row 6 fitted=442
+Sheet1: cell A6 filled <alignment textRotation=255 wrapText=1/>
+Sheet1: row 7 fitted=542
+Sheet1: cell A7 filled <alignment textRotation=255 wrapText=1/>
+== rows of stacked texts in a column of 20	1D26ABEBE42E
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cols A:A width=20.710938 customWidth=1
+Sheet1: row 1 fitted=102
+Sheet1: cell A1 filled <alignment textRotation=255 wrapText=1/>
+Sheet1: row 2 fitted=42
+Sheet1: cell A2 filled <alignment textRotation=255 wrapText=1/>
+Sheet1: row 3 fitted=62
+Sheet1: cell A3 filled <alignment textRotation=255 wrapText=1/>
+Sheet1: row 4 fitted=82
+Sheet1: cell A4 filled <alignment textRotation=255 wrapText=1/>
+Sheet1: row 5 fitted=82
+Sheet1: cell A5 filled <alignment textRotation=255 wrapText=1/>
+Sheet1: row 6 fitted=202
+Sheet1: cell A6 filled <alignment textRotation=255 wrapText=1/>
+Sheet1: row 7 fitted=262
+Sheet1: cell A7 filled <alignment textRotation=255 wrapText=1/>
+== columns of texts at 90 in a row of 45	ED390AD6413C
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cols A:A width=12.285156 customWidth=1 bestFit=1
+Sheet1: cols B:B width=6.570312 customWidth=1 bestFit=1
+Sheet1: cols C:C width=9.425781 customWidth=1 bestFit=1
+Sheet1: cols D:D width=12.285156 customWidth=1 bestFit=1
+Sheet1: cols E:E width=15.140625 customWidth=1 bestFit=1
+Sheet1: cols F:F width=26.570312 customWidth=1 bestFit=1
+Sheet1: cols G:G width=32.285156 customWidth=1 bestFit=1
+Sheet1: cols H:H width=26.570312 customWidth=1 bestFit=1
+Sheet1: row 1 px=60
+Sheet1: cell A1 filled <alignment textRotation=90 wrapText=1/>
+Sheet1: cell B1 filled <alignment textRotation=90 wrapText=1/>
+Sheet1: cell C1 filled <alignment textRotation=90 wrapText=1/>
+Sheet1: cell D1 filled <alignment textRotation=90 wrapText=1/>
+Sheet1: cell E1 filled <alignment textRotation=90 wrapText=1/>
+Sheet1: cell F1 filled <alignment textRotation=90 wrapText=1/>
+Sheet1: cell G1 filled <alignment textRotation=90 wrapText=1/>
+Sheet1: cell H1 filled <alignment textRotation=90 wrapText=1/>
+== columns of texts at 90 in a row of 90	98BCFF1223C3
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cols A:A width=6.570312 customWidth=1 bestFit=1
+Sheet1: cols B:B width=3.710938 customWidth=1 bestFit=1
+Sheet1: cols C:E width=6.570312 customWidth=1 bestFit=1
+Sheet1: cols F:F width=12.285156 customWidth=1 bestFit=1
+Sheet1: cols G:G width=15.140625 customWidth=1 bestFit=1
+Sheet1: cols H:H width=18 customWidth=1 bestFit=1
+Sheet1: row 1 px=120
+Sheet1: cell A1 filled <alignment textRotation=90 wrapText=1/>
+Sheet1: cell B1 filled <alignment textRotation=90 wrapText=1/>
+Sheet1: cell C1 filled <alignment textRotation=90 wrapText=1/>
+Sheet1: cell D1 filled <alignment textRotation=90 wrapText=1/>
+Sheet1: cell E1 filled <alignment textRotation=90 wrapText=1/>
+Sheet1: cell F1 filled <alignment textRotation=90 wrapText=1/>
+Sheet1: cell G1 filled <alignment textRotation=90 wrapText=1/>
+Sheet1: cell H1 filled <alignment textRotation=90 wrapText=1/>
+== columns of texts at 45 in a row of 45	CCCF032FC126
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cols A:A width=15.710938 customWidth=1 bestFit=1
+Sheet1: cols B:B width=8.710938 customWidth=1 bestFit=1
+Sheet1: cols C:C width=15.710938 customWidth=1 bestFit=1
+Sheet1: cols D:D width=15 customWidth=1 bestFit=1
+Sheet1: cols E:E width=14 customWidth=1 bestFit=1
+Sheet1: cols F:F width=34.425781 customWidth=1 bestFit=1
+Sheet1: cols G:G width=43.425781 customWidth=1 bestFit=1
+Sheet1: cols H:H width=35 customWidth=1 bestFit=1
+Sheet1: row 1 px=60
+Sheet1: cell A1 filled <alignment textRotation=45 wrapText=1/>
+Sheet1: cell B1 filled <alignment textRotation=45 wrapText=1/>
+Sheet1: cell C1 filled <alignment textRotation=45 wrapText=1/>
+Sheet1: cell D1 filled <alignment textRotation=45 wrapText=1/>
+Sheet1: cell E1 filled <alignment textRotation=45 wrapText=1/>
+Sheet1: cell F1 filled <alignment textRotation=45 wrapText=1/>
+Sheet1: cell G1 filled <alignment textRotation=45 wrapText=1/>
+Sheet1: cell H1 filled <alignment textRotation=45 wrapText=1/>
+== columns of texts at 45 in a row of 90	CF244FA193D7
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cols A:A width=13.855469 customWidth=1 bestFit=1
+Sheet1: cols B:B width=9.425781 customWidth=1 bestFit=1
+Sheet1: cols C:C width=17.425781 customWidth=1 bestFit=1
+Sheet1: cols D:D width=17.855469 customWidth=1 bestFit=1
+Sheet1: cols E:E width=15.285156 customWidth=1 bestFit=1
+Sheet1: cols F:F width=19.570312 customWidth=1 bestFit=1
+Sheet1: cols G:G width=24.570312 customWidth=1 bestFit=1
+Sheet1: cols H:H width=32.425781 customWidth=1 bestFit=1
+Sheet1: row 1 px=120
+Sheet1: cell A1 filled <alignment textRotation=45 wrapText=1/>
+Sheet1: cell B1 filled <alignment textRotation=45 wrapText=1/>
+Sheet1: cell C1 filled <alignment textRotation=45 wrapText=1/>
+Sheet1: cell D1 filled <alignment textRotation=45 wrapText=1/>
+Sheet1: cell E1 filled <alignment textRotation=45 wrapText=1/>
+Sheet1: cell F1 filled <alignment textRotation=45 wrapText=1/>
+Sheet1: cell G1 filled <alignment textRotation=45 wrapText=1/>
+Sheet1: cell H1 filled <alignment textRotation=45 wrapText=1/>
+== columns of texts at -45 in a row of 45	3D721D64BC51
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cols A:A width=17.140625 customWidth=1 bestFit=1
+Sheet1: cols B:B width=11.570312 customWidth=1 bestFit=1
+Sheet1: cols C:C width=15.710938 customWidth=1 bestFit=1
+Sheet1: cols D:D width=17.285156 customWidth=1 bestFit=1
+Sheet1: cols E:E width=17.140625 customWidth=1 bestFit=1
+Sheet1: cols F:F width=38 customWidth=1 bestFit=1
+Sheet1: cols G:G width=45.710938 customWidth=1 bestFit=1
+Sheet1: cols H:H width=37.855469 customWidth=1 bestFit=1
+Sheet1: row 1 px=60
+Sheet1: cell A1 filled <alignment textRotation=135 wrapText=1/>
+Sheet1: cell B1 filled <alignment textRotation=135 wrapText=1/>
+Sheet1: cell C1 filled <alignment textRotation=135 wrapText=1/>
+Sheet1: cell D1 filled <alignment textRotation=135 wrapText=1/>
+Sheet1: cell E1 filled <alignment textRotation=135 wrapText=1/>
+Sheet1: cell F1 filled <alignment textRotation=135 wrapText=1/>
+Sheet1: cell G1 filled <alignment textRotation=135 wrapText=1/>
+Sheet1: cell H1 filled <alignment textRotation=135 wrapText=1/>
+== columns of texts at -45 in a row of 90	448EFA6F28D0
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cols A:A width=18 customWidth=1 bestFit=1
+Sheet1: cols B:B width=9.425781 customWidth=1 bestFit=1
+Sheet1: cols C:C width=17.425781 customWidth=1 bestFit=1
+Sheet1: cols D:D width=22 customWidth=1 bestFit=1
+Sheet1: cols E:E width=19.425781 customWidth=1 bestFit=1
+Sheet1: cols F:F width=25.570312 customWidth=1 bestFit=1
+Sheet1: cols G:G width=28.855469 customWidth=1 bestFit=1
+Sheet1: cols H:H width=36.710938 customWidth=1 bestFit=1
+Sheet1: row 1 px=120
+Sheet1: cell A1 filled <alignment textRotation=135 wrapText=1/>
+Sheet1: cell B1 filled <alignment textRotation=135 wrapText=1/>
+Sheet1: cell C1 filled <alignment textRotation=135 wrapText=1/>
+Sheet1: cell D1 filled <alignment textRotation=135 wrapText=1/>
+Sheet1: cell E1 filled <alignment textRotation=135 wrapText=1/>
+Sheet1: cell F1 filled <alignment textRotation=135 wrapText=1/>
+Sheet1: cell G1 filled <alignment textRotation=135 wrapText=1/>
+Sheet1: cell H1 filled <alignment textRotation=135 wrapText=1/>
+== columns of texts at 15 in a row of 45	F9BFD10149CB
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cols A:A width=19.285156 customWidth=1 bestFit=1
+Sheet1: cols B:B width=10.570312 customWidth=1 bestFit=1
+Sheet1: cols C:C width=21.425781 customWidth=1 bestFit=1
+Sheet1: cols D:D width=22 customWidth=1 bestFit=1
+Sheet1: cols E:E width=18.570312 customWidth=1 bestFit=1
+Sheet1: cols F:F width=33.710938 customWidth=1 bestFit=1
+Sheet1: cols G:G width=44.425781 customWidth=1 bestFit=1
+Sheet1: cols H:H width=64.710938 customWidth=1 bestFit=1
+Sheet1: row 1 px=60
+Sheet1: cell A1 filled <alignment textRotation=15 wrapText=1/>
+Sheet1: cell B1 filled <alignment textRotation=15 wrapText=1/>
+Sheet1: cell C1 filled <alignment textRotation=15 wrapText=1/>
+Sheet1: cell D1 filled <alignment textRotation=15 wrapText=1/>
+Sheet1: cell E1 filled <alignment textRotation=15 wrapText=1/>
+Sheet1: cell F1 filled <alignment textRotation=15 wrapText=1/>
+Sheet1: cell G1 filled <alignment textRotation=15 wrapText=1/>
+Sheet1: cell H1 filled <alignment textRotation=15 wrapText=1/>
+== columns of texts at 15 in a row of 90	6DFB22641314
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cols A:A width=23.570312 customWidth=1 bestFit=1
+Sheet1: cols B:B width=10.570312 customWidth=1 bestFit=1
+Sheet1: cols C:C width=21.425781 customWidth=1 bestFit=1
+Sheet1: cols D:D width=23.140625 customWidth=1 bestFit=1
+Sheet1: cols E:E width=23 customWidth=1 bestFit=1
+Sheet1: cols F:F width=49.285156 customWidth=1 bestFit=1
+Sheet1: cols G:G width=53.285156 customWidth=1 bestFit=1
+Sheet1: cols H:H width=69.570312 customWidth=1 bestFit=1
+Sheet1: row 1 px=120
+Sheet1: cell A1 filled <alignment textRotation=15 wrapText=1/>
+Sheet1: cell B1 filled <alignment textRotation=15 wrapText=1/>
+Sheet1: cell C1 filled <alignment textRotation=15 wrapText=1/>
+Sheet1: cell D1 filled <alignment textRotation=15 wrapText=1/>
+Sheet1: cell E1 filled <alignment textRotation=15 wrapText=1/>
+Sheet1: cell F1 filled <alignment textRotation=15 wrapText=1/>
+Sheet1: cell G1 filled <alignment textRotation=15 wrapText=1/>
+Sheet1: cell H1 filled <alignment textRotation=15 wrapText=1/>
+== columns of texts at -15 in a row of 45	8730D8BE3C35
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cols A:A width=28 customWidth=1 bestFit=1
+Sheet1: cols B:B width=10.570312 customWidth=1 bestFit=1
+Sheet1: cols C:C width=21.425781 customWidth=1 bestFit=1
+Sheet1: cols D:D width=33.425781 customWidth=1 bestFit=1
+Sheet1: cols E:E width=29.855469 customWidth=1 bestFit=1
+Sheet1: cols F:F width=44 customWidth=1 bestFit=1
+Sheet1: cols G:G width=54.140625 customWidth=1 bestFit=1
+Sheet1: cols H:H width=76 customWidth=1 bestFit=1
+Sheet1: row 1 px=60
+Sheet1: cell A1 filled <alignment textRotation=105 wrapText=1/>
+Sheet1: cell B1 filled <alignment textRotation=105 wrapText=1/>
+Sheet1: cell C1 filled <alignment textRotation=105 wrapText=1/>
+Sheet1: cell D1 filled <alignment textRotation=105 wrapText=1/>
+Sheet1: cell E1 filled <alignment textRotation=105 wrapText=1/>
+Sheet1: cell F1 filled <alignment textRotation=105 wrapText=1/>
+Sheet1: cell G1 filled <alignment textRotation=105 wrapText=1/>
+Sheet1: cell H1 filled <alignment textRotation=105 wrapText=1/>
+== columns of texts at -15 in a row of 90	0DFCD2480C75
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cols A:A width=23.570312 customWidth=1 bestFit=1
+Sheet1: cols B:B width=10.570312 customWidth=1 bestFit=1
+Sheet1: cols C:C width=21.425781 customWidth=1 bestFit=1
+Sheet1: cols D:D width=23.140625 customWidth=1 bestFit=1
+Sheet1: cols E:E width=23 customWidth=1 bestFit=1
+Sheet1: cols F:F width=49.285156 customWidth=1 bestFit=1
+Sheet1: cols G:G width=64.570312 customWidth=1 bestFit=1
+Sheet1: cols H:H width=69.570312 customWidth=1 bestFit=1
+Sheet1: row 1 px=120
+Sheet1: cell A1 filled <alignment textRotation=105 wrapText=1/>
+Sheet1: cell B1 filled <alignment textRotation=105 wrapText=1/>
+Sheet1: cell C1 filled <alignment textRotation=105 wrapText=1/>
+Sheet1: cell D1 filled <alignment textRotation=105 wrapText=1/>
+Sheet1: cell E1 filled <alignment textRotation=105 wrapText=1/>
+Sheet1: cell F1 filled <alignment textRotation=105 wrapText=1/>
+Sheet1: cell G1 filled <alignment textRotation=105 wrapText=1/>
+Sheet1: cell H1 filled <alignment textRotation=105 wrapText=1/>
+== columns of texts at 75 in a row of 45	AE7E9E18524F
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cols A:A width=14.285156 customWidth=1 bestFit=1
+Sheet1: cols B:B width=7.285156 customWidth=1 bestFit=1
+Sheet1: cols C:C width=11.285156 customWidth=1 bestFit=1
+Sheet1: cols D:D width=13 customWidth=1 bestFit=1
+Sheet1: cols E:E width=16.710938 customWidth=1 bestFit=1
+Sheet1: cols F:F width=28.710938 customWidth=1 bestFit=1
+Sheet1: cols G:G width=35.140625 customWidth=1 bestFit=1
+Sheet1: cols H:H width=29 customWidth=1 bestFit=1
+Sheet1: row 1 px=60
+Sheet1: cell A1 filled <alignment textRotation=75 wrapText=1/>
+Sheet1: cell B1 filled <alignment textRotation=75 wrapText=1/>
+Sheet1: cell C1 filled <alignment textRotation=75 wrapText=1/>
+Sheet1: cell D1 filled <alignment textRotation=75 wrapText=1/>
+Sheet1: cell E1 filled <alignment textRotation=75 wrapText=1/>
+Sheet1: cell F1 filled <alignment textRotation=75 wrapText=1/>
+Sheet1: cell G1 filled <alignment textRotation=75 wrapText=1/>
+Sheet1: cell H1 filled <alignment textRotation=75 wrapText=1/>
+== columns of texts at 75 in a row of 90	B41F2AB92B8B
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cols A:A width=8.425781 customWidth=1 bestFit=1
+Sheet1: cols B:B width=6.140625 customWidth=1 bestFit=1
+Sheet1: cols C:D width=8.425781 customWidth=1 bestFit=1
+Sheet1: cols E:E width=8.855469 customWidth=1 bestFit=1
+Sheet1: cols F:F width=15.140625 customWidth=1 bestFit=1
+Sheet1: cols G:G width=16.855469 customWidth=1 bestFit=1
+Sheet1: cols H:H width=21.285156 customWidth=1 bestFit=1
+Sheet1: row 1 px=120
+Sheet1: cell A1 filled <alignment textRotation=75 wrapText=1/>
+Sheet1: cell B1 filled <alignment textRotation=75 wrapText=1/>
+Sheet1: cell C1 filled <alignment textRotation=75 wrapText=1/>
+Sheet1: cell D1 filled <alignment textRotation=75 wrapText=1/>
+Sheet1: cell E1 filled <alignment textRotation=75 wrapText=1/>
+Sheet1: cell F1 filled <alignment textRotation=75 wrapText=1/>
+Sheet1: cell G1 filled <alignment textRotation=75 wrapText=1/>
+Sheet1: cell H1 filled <alignment textRotation=75 wrapText=1/>
+== columns of stacked texts in a row of 45	B3468E930E71
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cols A:A width=32.425781 customWidth=1 bestFit=1
+Sheet1: cols B:B width=12.425781 customWidth=1 bestFit=1
+Sheet1: cols C:C width=26.710938 customWidth=1 bestFit=1
+Sheet1: cols D:D width=32.425781 customWidth=1 bestFit=1
+Sheet1: cols E:E width=29.570312 customWidth=1 bestFit=1
+Sheet1: cols F:F width=72.425781 customWidth=1 bestFit=1
+Sheet1: cols G:G width=98.140625 customWidth=1 bestFit=1
+Sheet1: cols H:H width=58.140625 customWidth=1 bestFit=1
+Sheet1: row 1 px=60
+Sheet1: cell A1 filled <alignment textRotation=255 wrapText=1/>
+Sheet1: cell B1 filled <alignment textRotation=255 wrapText=1/>
+Sheet1: cell C1 filled <alignment textRotation=255 wrapText=1/>
+Sheet1: cell D1 filled <alignment textRotation=255 wrapText=1/>
+Sheet1: cell E1 filled <alignment textRotation=255 wrapText=1/>
+Sheet1: cell F1 filled <alignment textRotation=255 wrapText=1/>
+Sheet1: cell G1 filled <alignment textRotation=255 wrapText=1/>
+Sheet1: cell H1 filled <alignment textRotation=255 wrapText=1/>
+== columns of stacked texts in a row of 90	6689B0C5DB64
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cols A:A width=18.140625 customWidth=1 bestFit=1
+Sheet1: cols B:B width=6.710938 customWidth=1 bestFit=1
+Sheet1: cols C:C width=18.140625 customWidth=1 bestFit=1
+Sheet1: cols D:E width=15.285156 customWidth=1 bestFit=1
+Sheet1: cols F:F width=35.285156 customWidth=1 bestFit=1
+Sheet1: cols G:G width=55.285156 customWidth=1 bestFit=1
+Sheet1: cols H:H width=26.710938 customWidth=1 bestFit=1
+Sheet1: row 1 px=120
+Sheet1: cell A1 filled <alignment textRotation=255 wrapText=1/>
+Sheet1: cell B1 filled <alignment textRotation=255 wrapText=1/>
+Sheet1: cell C1 filled <alignment textRotation=255 wrapText=1/>
+Sheet1: cell D1 filled <alignment textRotation=255 wrapText=1/>
+Sheet1: cell E1 filled <alignment textRotation=255 wrapText=1/>
+Sheet1: cell F1 filled <alignment textRotation=255 wrapText=1/>
+Sheet1: cell G1 filled <alignment textRotation=255 wrapText=1/>
+Sheet1: cell H1 filled <alignment textRotation=255 wrapText=1/>

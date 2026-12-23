@@ -89,11 +89,15 @@ public static class ViewCheck
         return missed > 0 ? 1 : 0;
     }
 
-    /// <summary>A pixel each of the cells in a window that fail one of the error checks, green where they are marked: the second one in, as wide borders cover the first.</summary>
+    /// <summary>
+    /// A pixel each of the cells in a window that fail one of the error checks, green where they are marked: the second one
+    /// in, as wide borders cover the first; from the right on a sheet from right to left.
+    /// </summary>
     internal static List<(int X, int Y)> Corners(SheetWindow window) =>
         [.. window.Sheet.ErrorMarks(window.Visible).Select(m => window.Bounds(window.Sheet.MergedRange(m.Cell.Row, m.Cell.Column) ?? new RangeRef(m.Cell)))
             .Where(b => b is { Width: > 2, Height: > 2, X: >= 0, Y: >= 0 })
-            .Select(b => b!.Value).Select(b => b is { Width: > 6, Height: > 6 } ? ((int)b.X + 1, (int)b.Y + 1) : ((int)b.X, (int)b.Y)).Where(p => p.Item1 < Width && p.Item2 < Height)];
+            .Select(b => (Place: b!.Value, In: b is { Width: > 6, Height: > 6 } ? 1 : 0))
+            .Select(b => ((int)(window.Sheet.View.RightToLeft ? b.Place.Right - 1 - b.In : b.Place.X + b.In), (int)b.Place.Y + b.In)).Where(p => p.Item1 < Width && p.Item2 < Height)];
 
     /// <summary>Whether a picture shows one of these corners green.</summary>
     internal static bool Checked(SKBitmap picture, List<(int X, int Y)> corners) =>
@@ -105,7 +109,7 @@ public static class ViewCheck
         var (asked, lost) = (0, new List<string>());
         foreach (var drawing in window.Sheet.Drawings)
             // In the middle of a group box lies what it holds, or the cells, as in the hole of a shape without a fill.
-            if (drawing.Control?.Kind != ControlKind.GroupBox && (drawing.Kind != DrawingKind.Shape || drawing.Look.Filled) && window.Bounds(drawing) is { Width: > 2, Height: > 2 } place && place.X + place.Width / 2 < window.Width && place.Y + place.Height / 2 < window.Height)
+            if (drawing.Control?.Kind != ControlKind.GroupBox && (drawing.Kind != DrawingKind.Shape || drawing.Look.Filled) && window.Bounds(drawing) is { Width: > 2, Height: > 2 } place && Inside(place))
             {
                 asked++;
                 if (window.HitTest(place.X + place.Width / 2, place.Y + place.Height / 2) is var hit && hit.Part is WindowPart.Cell or WindowPart.None)
@@ -114,7 +118,7 @@ public static class ViewCheck
         var seen = window.Visible;
         for (var r = seen.Row; r <= seen.LastRow; r++)
             for (var c = seen.Column; c <= seen.LastColumn; c++)
-                if (window.Bounds(new RangeRef(r, c, r, c)) is { Width: > 1, Height: > 1 } place && place.X + place.Width / 2 < window.Width && place.Y + place.Height / 2 < window.Height)
+                if (window.Bounds(new RangeRef(r, c, r, c)) is { Width: > 1, Height: > 1 } place && Inside(place))
                 {
                     asked++;
                     var hit = window.HitTest(place.X + place.Width / 2, place.Y + place.Height / 2);
@@ -122,6 +126,9 @@ public static class ViewCheck
                         lost.Add($"{new CellRef(r, c)} at {place.X},{place.Y} is {hit.Part} {hit.Cell}");
                 }
         return (asked, lost);
+
+        // Whether the middle of a place shows: the last columns may be cut off, those of a sheet from right to left at the left.
+        bool Inside(WindowRect place) => place.X + place.Width / 2 is var x && x >= 0 && x < window.Width && place.Y + place.Height / 2 < window.Height;
     }
 
     /// <summary>The brightness of a picture's pixels, a little blurred, so that the smoothing of letters counts less than their places.</summary>

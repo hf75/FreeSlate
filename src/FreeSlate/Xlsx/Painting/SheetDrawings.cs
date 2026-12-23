@@ -50,6 +50,9 @@ sealed class SheetDrawings
         /// <summary>How many objects of its group lie beneath it.</summary>
         public int Layer => Among?.First ?? Kept?.Leaf ?? 0;
 
+        /// <summary>Of a control or an embedded object in a group the place of the group: on a sheet from right to left that is turned, not what lies in it.</summary>
+        public Anchor? Group { get; init; }
+
         /// <summary>The cells a picture of cells shows; null for any other object.</summary>
         public string? Cells { get; init; } = LivePictures.Reference(Shape);
 
@@ -231,6 +234,8 @@ sealed class SheetDrawings
             Anchors.Add(placed with
             {
                 Kept = one,
+                Group = one is { Drawn: null, Group: { } group } && DrawingEdits.Marker(group, "from") is { } first && DrawingEdits.Marker(group, "to") is { } last
+                    ? new Anchor(first.Column, first.ColumnOffset, first.Row, first.RowOffset, last.Column, last.ColumnOffset, last.Row, last.RowOffset, false, 0, 0, group) : null,
                 Source = source,
                 Look = ObjectLook.Of(one),
                 // Files of before 2010 have a picture of cells in the VML alone.
@@ -315,7 +320,10 @@ sealed class SheetDrawings
             new ObjectFrame(0, 0, 0, 0, frame.Turn, frame.Across, frame.Down).Write(dressed);
             return Drawn(dressed, paint, frame.X, frame.Y, frame.Width, frame.Height);
         }
-        return LivePictures.Draw(sheet, cells, frame, LivePictures.Cut(picture), paint, nesting, within, paper) is not { } live ? null
+        // Its image is played into a pixel of the window less than the frame has, at each zoom (measured), as all metafiles are.
+        var less = paper || presentation is not { Screen: > 0 and var screen } ? 0 : 0.75 / screen;
+        var image = frame with { Width = Math.Max(0, frame.Width - less), Height = Math.Max(0, frame.Height - less) };
+        return LivePictures.Draw(sheet, cells, image, LivePictures.Cut(picture), paint, nesting, within, paper) is not { } live ? null
             : [.. Bare(picture, frame, paint, line: false), .. live, .. Bare(picture, frame, paint, line: true)];
     }
 

@@ -31,6 +31,13 @@ sealed partial class ControlPainter
     readonly int left, top, right, bottom;
     /// <summary>The edges as they lie between pixels, by which texts are placed.</summary>
     readonly double x0, y0, x1, y1;
+    /// <summary>
+    /// Whether the control stands on a sheet from right to left, where its parts lie as in a mirror: the sign of a check
+    /// box at the right, with its text at the left edge, the title of a group box towards the right, the bar of a list and
+    /// the button of a drop-down list at the left and their entries at the right (measured). Texts keep their alignment,
+    /// plates their shadows; a scroll bar lies as elsewhere, but on paper.
+    /// </summary>
+    readonly bool turned;
     readonly List<SceneItem> items = [];
 
     ControlPainter(SheetDevice device, SheetControl control, ControlPart pressed, double left, double top, double right, double bottom, OpenedList? opened = null)
@@ -40,7 +47,11 @@ sealed partial class ControlPainter
         (zoom, pt) = (device.Percent / 100 * (device.OnPaper ? 0.75 / device.Point : 1), device.Point);
         (x0, y0, x1, y1) = (left, top, right, bottom);
         (this.left, this.top, this.right, this.bottom) = (Round(left), Round(top), Round(right), Round(bottom));
+        turned = device.Sheet.HasCells && device.Sheet.View.RightToLeft;
     }
+
+    /// <summary>Where a part so wide begins that is laid out from a pixel on.</summary>
+    int Across(int x, int width) => turned ? left + right + 1 - x - width : x;
 
     static int Round(double value) => (int)Math.Floor(value + 0.5);
 
@@ -410,8 +421,9 @@ sealed partial class ControlPainter
         };
         // The sign stands in the middle of the height at 100 percent, half a pixel lower, and is stretched from there.
         var size = sunken ? 12 : 13;
-        Sign(sign, left + Scaled(5), top + Scaled((Round((y1 - y0) / zoom) - size + 1) / 2), Math.Max(3, Scaled(size)), sunken ? Math.Max(1, Scaled(13) - Scaled(12)) : 0);
-        Texts(x0 + 19 * zoom);
+        var (wide, edge) = (Math.Max(3, Scaled(size)), sunken ? Math.Max(1, Scaled(13) - Scaled(12)) : 0);
+        Sign(sign, Across(left + Scaled(5), wide), top + Scaled((Round((y1 - y0) / zoom) - size + 1) / 2), wide, edge);
+        Texts(turned ? x0 : x0 + 19 * zoom);
     }
 
     /// <summary>
@@ -436,13 +448,14 @@ sealed partial class ControlPainter
             return;
         }
         // On a dialog sheet it stands a pixel higher and farther to the right (measured at 100 percent).
-        var (at, drawn) = (TitleStart + (InDialog ? 1 : 0), new List<SceneItem>());
+        var (at, drawn) = (turned ? x0 + x1 - TitleStart - laid.Sum(r => r.Width) : TitleStart + (InDialog ? 1 : 0), new List<SceneItem>());
         foreach (var run in laid)
         {
             run.Draw(0, run.Text.Length, at, Baseline(y0 + (InDialog ? 6 : 7) * zoom), drawn);
             at += run.Width;
         }
-        Title(left + Scaled(8), TitleEnd(laid));
+        var (begins, ends) = (left + Scaled(8), TitleEnd(laid));
+        Title(turned ? Across(ends, 0) : begins, turned ? Across(begins, 0) : ends);
         // A title longer than the box goes on beyond it.
         items.AddRange(drawn);
 
@@ -524,13 +537,16 @@ sealed partial class ControlPainter
             {
                 // The first begins at the frame.
                 var start = i == 0 ? top + edge : above;
-                drawn.Add(new RectItem(from * pt, start * pt, (to - from) * pt, (below - start) * pt, Chosen));
+                drawn.Add(new RectItem(Across(from, to - from) * pt, start * pt, (to - from) * pt, (below - start) * pt, Chosen));
             }
             Entry(entries[first + i], left + beside + Scaled(4), above, pitch, on ? White : null, drawn);
         }
-        items.Add(new ClipItem(from * pt, (top + 1) * pt, (to - from) * pt, (bottom - top - 1) * pt, drawn));
+        items.Add(new ClipItem(Across(from, to - from) * pt, (top + 1) * pt, (to - from) * pt, (bottom - top - 1) * pt, drawn));
         if (opened != null && entries.Count <= shown)
             return;
+        // Turned, it leaves the line of white between itself and the frame.
+        if (turned)
+            (bar, last) = (Across(last, 0) + 1, Across(bar, 0) + 1);
         Rect(bar, begins, last - bar, stop - begins, Face);
         if (entries.Count > shown)
             Knob(bar, begins, last, stop, true, shown / (double)entries.Count, (double)first / (entries.Count - shown));
@@ -543,13 +559,13 @@ sealed partial class ControlPainter
         }
     }
 
-    /// <summary>The text of an entry, in the middle of a height from a pixel on.</summary>
+    /// <summary>The text of an entry, in the middle of a height from a pixel on; it ends as far from the other edge where the control is turned.</summary>
     void Entry(string text, double x, double y, double height, RgbColor? ink, List<SceneItem> drawn)
     {
         if (text.Length == 0)
             return;
         var laid = new Laid(this, new RichTextRun(text, EntryFont), outlines: false);
-        laid.Draw(0, text.Length, x, y + Math.Floor((height - laid.Ascent - laid.Descent) / 2) + laid.Ascent, drawn, ink);
+        laid.Draw(0, text.Length, turned ? left + right + 2 - x - laid.Width : x, y + Math.Floor((height - laid.Ascent - laid.Descent) / 2) + laid.Ascent, drawn, ink);
     }
 
     /// <summary>
@@ -667,8 +683,9 @@ sealed partial class ControlPainter
         {
             var drawn = new List<SceneItem>();
             Entry(entries[chosen - 1], left + (sunken ? 2 : 1) + Scaled(4), top + 1, bottom - top, null, drawn);
-            items.Add(new ClipItem((left + 1) * pt, (top + 1) * pt, (x0 - left - 1) * pt, (bottom - top - 1) * pt, drawn));
+            items.Add(new ClipItem(Across(left + 1, x0 - left - 1) * pt, (top + 1) * pt, (x0 - left - 1) * pt, (bottom - top - 1) * pt, drawn));
         }
+        (x0, x1) = (Across(x0, x1 + 1 - x0), Across(x0, x1 + 1 - x0) + x1 - x0);
         Plate(x0, y0, x1, y1, pressed == ControlPart.Face);
         Arrow(x0, y0, x1 - x0 + 1, y1 - y0 + 1, false);
     }

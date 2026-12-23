@@ -93,13 +93,13 @@ public sealed partial class SheetWindow
         return new WindowHit(WindowPart.Drawing, default, list.Drawing) { Control = part, Entry = entry };
     }
 
-    /// <summary>What lies at a place over objects, the uppermost first; null for the cells beneath them.</summary>
+    /// <summary>What lies at a place over objects, given as it is drawn, the uppermost first; null for the cells beneath them.</summary>
     WindowHit? ObjectAt(WindowLayout at, double x, double y)
     {
-        if (at.Device.Drawings == null || at.Rows.FirstOrDefault(t => y >= t.Start && y < t.End) is not { } rows || at.Columns.FirstOrDefault(t => x >= t.Start && x < t.End) is not { } columns)
+        if (at.Device.Drawings == null || Pane(at, x, y) is not var (rows, columns))
             return null;
         IReadOnlyList<SheetDrawing>? all = null;
-        foreach (var (anchor, left, top, right, bottom) in ScreenPainter.Placed(at.Device, rows, columns).Reverse())
+        foreach (var (anchor, left, top, right, bottom) in ScreenPainter.Placed(at.Device, at.Flow, rows, columns).Reverse())
         {
             // A turned shape reaches beyond the box it is anchored by, and the mouse meets a line from beside it.
             var reach = anchor.Kept is { Kind: Objects.KeptKind.Control } ? 1 : 2 * Objects.ShapeHits.Reach + (right - left + bottom - top) / 2;
@@ -109,7 +109,7 @@ public sealed partial class SheetWindow
             if (anchor.Index >= all.Count)
                 continue;
             var drawing = all[anchor.Index];
-            var hit = new WindowHit(WindowPart.Drawing, new CellRef(Math.Max(0, Line(at.Rows, y)), Math.Max(0, Line(at.Columns, x))), drawing);
+            var hit = new WindowHit(WindowPart.Drawing, new CellRef(Math.Max(0, Line(at.Rows, y)), Math.Max(0, Line(at.Columns, LaidOut(at, x)))), drawing);
             var member = anchor.Kept is { Grouped: not null } own ? drawing.AllMembers.FirstOrDefault(m => m.Kept?.Id == own.Id) : null;
             if (anchor.Kept is not { Kind: Objects.KeptKind.Control } control)
             {
@@ -126,13 +126,13 @@ public sealed partial class SheetWindow
         return null;
     }
 
-    /// <summary>The anchor of the object the mouse meets at a place, and where it lies; null for none.</summary>
+    /// <summary>The anchor of the object the mouse meets at a place, given as it is drawn, and where it lies; null for none.</summary>
     (SheetDrawings.Anchor? Anchor, double Left, double Top, double Right, double Bottom) Topmost(WindowLayout at, double x, double y)
     {
-        if (ObjectAt(at, x, y)?.Drawing is not { } met)
+        if (ObjectAt(at, x, y)?.Drawing is not { } met || Pane(at, x, y) is not var (rows, columns))
             return default;
         var index = met.Index;
-        return ScreenPainter.Placed(at.Device, at.Rows.First(t => y >= t.Start && y < t.End), at.Columns.First(t => x >= t.Start && x < t.End)).FirstOrDefault(p => p.Anchor.Index == index);
+        return ScreenPainter.Placed(at.Device, at.Flow, rows, columns).FirstOrDefault(p => p.Anchor.Index == index);
     }
 
     // ---------------------------------------------------------------- the button of the mouse

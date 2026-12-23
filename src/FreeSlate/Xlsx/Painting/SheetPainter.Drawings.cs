@@ -14,6 +14,7 @@ namespace FreeSlate.Xlsx.Painting;
 /// <item>The page cuts them 4 pixels beyond its last column and row, at the margins before its first.</item>
 /// <item>Objects in print titles print on every page with them (d-layout's L4); a hidden column or row takes no room
 /// under an object (L5).</item>
+/// <item>On a sheet from right to left they stand at the turned places as they are, not mirrored.</item>
 /// </list>
 /// </summary>
 abstract partial class SheetPainter
@@ -24,30 +25,61 @@ abstract partial class SheetPainter
     /// <summary>How far right of and below a line between cells what is drawn over the cells begins.</summary>
     protected virtual int Shift => -4;
 
+    /// <summary>How far right of its turned place a drawing stands on a sheet from right to left.</summary>
+    protected virtual double DrawingsAside => 0;
+
     protected virtual void Drawings()
     {
         if (rows.Length == 0 || columns.Length == 0 || device.Drawings is not { } drawings)
             return;
         var (pageLeft, pageTop, pageRight, pageBottom) = (xs[0] - 4, ys[0] - 4, xs[^1] + 4, ys[^1] + 4);
         var any = false;
+        double At(double left, double right) => flow.X(left, right - left) + DrawingsAside;
         foreach (var anchor in drawings.Anchors)
         {
             var (left, top, right, bottom) = Place(device, anchor, rows, ys, columns, xs, Shift);
             if (double.IsNaN(left + top + right + bottom) || anchor.Covers(left, top, right, bottom) is var covers && (covers.Right < pageLeft || covers.Left > pageRight || covers.Bottom < pageTop || covers.Top > pageBottom))
                 continue;
+            right = Math.Max(left, right);
+            var (x, width) = (Turned(device, flow, anchor, rows, ys, columns, xs, Shift, left, right) + DrawingsAside, right - left);
             List<SceneItem> drawn = [];
             if (anchor.Kept is { Kind: KeptKind.Control } control)
-                drawn = ControlPainter.OnPaper(device, new SheetControl(device.Sheet, control.Id), left, top, right, bottom);
-            else if (!Panel(anchor, left, top, right, bottom, drawn))
-                drawn = drawings.Render(anchor, paint, left * Pt, top * Pt, Math.Max(0, right - left) * Pt, Math.Max(0, bottom - top) * Pt);
+                drawn = ControlPainter.OnPaper(device, new SheetControl(device.Sheet, control.Id), x, top, x + width, bottom);
+            else if (!Turned(anchor, left, top, right, bottom, drawn))
+                drawn = drawings.Render(anchor, paint, x * Pt, top * Pt, width * Pt, Math.Max(0, bottom - top) * Pt);
             if (drawn.Count == 0)
                 continue;
-            items.Add(new ClipItem(pageLeft * Pt, pageTop * Pt, (pageRight - pageLeft) * Pt, (pageBottom - pageTop) * Pt, drawn));
+            items.Add(new ClipItem(At(pageLeft, pageRight) * Pt, pageTop * Pt, (pageRight - pageLeft) * Pt, (pageBottom - pageTop) * Pt, drawn));
             any = true;
         }
         // Only now all of them have been taken.
         if (any)
             keeps ??= drawings.Pictures;
+    }
+
+    /// <summary>
+    /// Where an object begins that is laid out between two places: on a sheet from right to left it is turned round with the
+    /// columns, but for what lies in a group, which keeps its place in that.
+    /// </summary>
+    protected static double Turned(SheetDevice device, SheetFlow flow, SheetDrawings.Anchor anchor, int[] rows, double[] ys, int[] columns, double[] xs, int shift, double left, double right)
+    {
+        if (!flow.FromRight || anchor.Group is not { } group)
+            return flow.X(left, right - left);
+        var (from, _, to, _) = Place(device, group, rows, ys, columns, xs, shift);
+        return double.IsNaN(from + to) ? flow.X(left, right - left) : flow.X(from, to - from) + left - from;
+    }
+
+    /// <summary>Whether what is drawn is a slicer or a timeline over the cells: its lines stand where they are turned to.</summary>
+    protected bool overCells;
+
+    /// <summary>Draws a slicer or a timeline, which are turned round with the columns, at the place objects have beside the cells (l-slicers turned round).</summary>
+    bool Turned(SheetDrawings.Anchor anchor, double left, double top, double right, double bottom, List<SceneItem> drawn)
+    {
+        var cells = flow;
+        (flow, overCells) = (cells with { Width = cells.Width + DrawingsAside }, true);
+        var panel = Panel(anchor, left, top, right, bottom, drawn);
+        (flow, overCells) = (cells, false);
+        return panel;
     }
 
     /// <summary>Where an object lies among lines of rows and columns, in the device's pixels; NaN for an edge between print titles and a page's own cells.</summary>

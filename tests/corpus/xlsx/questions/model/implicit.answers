@@ -1,0 +1,26 @@
+# 6d1c396ef8de4113 Excel 16.0.20625
+table Sales: 3 rows
+column Sales[Region]: Text
+column Sales[Amount]: DecimalNumber
+column Sales[When]: Date
+column Sales[Paid]: TrueFalse
+measure Sales[Summe von Amount]; = SUM('Sales'[Amount])
+measure Sales[Anzahl von Amount]; = COUNTA('Sales'[Amount])
+measure Sales[Mittelwert von Amount]; = AVERAGE('Sales'[Amount])
+measure Sales[Max von Amount]; = MAX('Sales'[Amount])
+measure Sales[Min von Amount]; = MIN('Sales'[Amount])
+measure Sales[STDDEV von Amount]; = STDEV.S('Sales'[Amount])
+measure Sales[STDDEVP von Amount]; = STDEV.P('Sales'[Amount])
+measure Sales[VAR von Amount]; = VAR.S('Sales'[Amount])
+measure Sales[VARP von Amount]; = VAR.P('Sales'[Amount])
+measure Sales[Anzahl verschiedene Region]; = DISTINCTCOUNT('Sales'[Region])
+measure Sales[Anzahl von Region]; = COUNTA('Sales'[Region])
+measure Sales[Best]; format #,0.00; = MAX(Sales[Amount])
+values Sales[Region]: 3af5262c6e10a77f
+values Sales[Amount]: 72ca73d20522b87f
+values Sales[When]: 3a95df6435efab99
+values Sales[Paid]: 6cb414a00542a130
+values Sales: b8b19494485e6316
+row Sales: "North" | 10.5 | 2024-01-31 00:00:00.000 | true
+row Sales: "North" | 30.25 | 2024-03-31 00:00:00.000 | true
+row Sales: "South" | 20.0 | 2024-02-29 00:00:00.000 | false

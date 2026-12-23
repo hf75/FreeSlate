@@ -55,6 +55,9 @@ sealed partial class ControlPainter
     {
         if (x < left || x > right + 1 || y < top || y > bottom + 1)
             return (ControlPart.None, 0);
+        // The parts of what is turned lie as in a mirror, but not those of a scroll bar.
+        if (turned && control.Kind != ControlKind.ScrollBar)
+            x = left + right + 1 - x;
         switch (opened != null ? ControlKind.ListBox : control.Kind)
         {
             case ControlKind.GroupBox:

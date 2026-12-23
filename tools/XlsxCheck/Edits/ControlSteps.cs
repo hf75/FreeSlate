@@ -134,9 +134,45 @@ public sealed class ControlSteps : SmallSteps
         sized.Left = 100.1;
         sized.Width = 30.4;
         Is("and a little more", "99.75 30.75", Where(sized.Left, sized.Width));
+        FromRight();
         Damaged();
 
         static string Where(double at, double size) => FormattableString.Invariant($"{Math.Round(at, 3)} {Math.Round(size, 3)}");
+    }
+
+    /// <summary>On a sheet from right to left the parts of controls lie as in a mirror, and the mouse meets them there; a group is turned as a whole.</summary>
+    void FromRight()
+    {
+        using var book = Workbook.Create("Sheet");
+        var sheet = book.Sheets[0];
+        for (var i = 1; i <= 9; i++)
+            sheet[i - 1, 11] = "Entry " + i;
+        sheet.View = sheet.View with { RightToLeft = true };
+        var list = sheet.AddControl(ControlKind.ListBox, 60, 30, 90, 60);
+        list.InputRange = "L1:L9";
+        var drop = sheet.AddControl(ControlKind.DropDown, 60, 120, 90, 18);
+        drop.InputRange = "L1:L9";
+        var bar = sheet.AddControl(ControlKind.ScrollBar, 60, 150, 90, 18);
+        (bar.Minimum, bar.Maximum, bar.SmallChange, bar.Value) = (0, 10, 1, 5);
+        var group = sheet.Group(sheet.AddShape("rect", 200, 30, 30, 30), sheet.AddControl(ControlKind.CheckBox, 260, 30, 60, 18).Drawing);
+        var window = new SheetWindow(sheet, 1000, 600);
+        var right = window.Bounds(new RangeRef(0, 0, 0, 0))!.Value.Right;
+        var top = window.Bounds(new RangeRef(0, 0, 0, 0))!.Value.Y;
+        // Places count from the edge the columns begin at, as on another sheet.
+        ControlPart At(double x, double y) => window.HitTest(right - x, top + y).Control;
+        Is("turned: the list's bar is at its left", (ControlPart.Entry, ControlPart.Back), (At(80 + 10, 50), At(80 + 110, 45)));
+        window.Press(right - 100, top + 40 + 2 + 13 + 6);
+        window.Release(right - 100, top + 40 + 2 + 13 + 6);
+        Is("an entry is chosen", 2, list.Value);
+        window.Press(right - 190, top + 170);
+        window.Release(right - 190, top + 170);
+        Is("the drop-down list opens under its field", (drop.Id, 1), (window.OpenList?.Id ?? 0, window.HitTest(right - 100, top + 190).Entry));
+        window.CloseList();
+        window.Press(right - 195, top + 210);
+        window.Release(right - 195, top + 210);
+        Is("a scroll bar runs as elsewhere: its left arrow goes back", 4, bar.Value);
+        var (shape, check) = (window.Bounds(group.Members[0])!.Value, window.Bounds(group.Members[1])!.Value);
+        Is("a group is turned as a whole", "-427 -348", FormattableString.Invariant($"{Math.Round(shape.X - right)} {Math.Round(check.X - right)}"));
     }
 
     /// <summary>A control whose settings are damaged is what its shape in the VML says; one that says nothing of itself either is left out.</summary>
