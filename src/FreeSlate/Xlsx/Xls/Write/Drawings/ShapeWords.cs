@@ -233,8 +233,18 @@ sealed class ShapeWords
     /// <param name="locked">Whether the text is locked when the sheet is protected.</param>
     public void Write(BiffWriter output, FormulaTokens? link, bool locked)
     {
-        var words = Path != null ? "" : text.ToString();
-        output.Begin(Rt.TxO).U16((Path != null ? 1 : across) << 1 | (Path != null ? 1 : down) << 4 | (locked ? 0x200 : 0)).U16(Path != null ? 0 : turn).Zeros(6);
+        var marks = (Path != null ? 1 : across) << 1 | (Path != null ? 1 : down) << 4 | (locked ? 0x200 : 0);
+        Write(output, Path != null ? "" : text.ToString(), fonts, marks, Path != null ? 0 : turn, link);
+    }
+
+    /// <summary>The record of a text with its characters and fonts.</summary>
+    /// <param name="fonts">Where each font begins, and its number.</param>
+    /// <param name="marks">How the text is aligned and whether it is locked.</param>
+    /// <param name="turn">How it is turned.</param>
+    /// <param name="link">The cell whose text it shows; null for none.</param>
+    public static void Write(BiffWriter output, string words, IReadOnlyList<(int Start, int Font)> fonts, int marks, int turn, FormulaTokens? link)
+    {
+        output.Begin(Rt.TxO).U16(marks).U16(turn).Zeros(6);
         output.U16(words.Length).U16(words.Length == 0 ? 0 : (fonts.Count + 1) * 8).U16(0);
         ObjectFormula(output, link);
         output.End();

@@ -121,10 +121,12 @@ sealed partial class BookWriter
 
         /// <summary>
         /// A place in the format's own parts of cells, within the columns and rows it has. Excel counts in whole pixels here
-        /// (measured: 98,765 EMU, 10.4 pixels, in a column of 64 become 160 of 1,024), and a corner that lies beyond its
-        /// cell stays so on the left and above, where it is drawn at the cell's end, and moves to the end on the right and below.
+        /// (measured: 98,765 EMU, 10.4 pixels, in a column of 64 become 160 of 1,024) against the row's height in points as it
+        /// is, not as it is shown (977,900 EMU, 103 pixels, in a row of 122 points become 162 of 256). A corner that lies beyond
+        /// its cell stays so on the left and above, where it is drawn at the cell's end, and moves to the end on the right and below.
         /// </summary>
-        Spot SpotOf(in ShapePackage.Place cells, int moving)
+        /// <param name="beyond">Whether a corner on the right and below stays beyond its cell, too, as those of notes and controls do.</param>
+        Spot SpotOf(in ShapePackage.Place cells, int moving, bool beyond = false)
         {
             static (int, int) Within(int cell, long offset, int count, int parts, Func<int, double> pixels, bool last)
             {
@@ -135,11 +137,14 @@ sealed partial class BookWriter
                 return (cell, size <= 0 ? 0 : (int)Math.Clamp(Math.Round(into / size * parts, MidpointRounding.AwayFromZero), 0, last ? parts : short.MaxValue));
             }
             var (left, leftPart) = Within(cells.Column, cells.ColumnOffset, Columns, 1024, Screen.ScreenWidth, false);
-            var (top, topPart) = Within(cells.Row, cells.RowOffset, Rows, 256, Screen.ScreenHeight, false);
-            var (right, rightPart) = Within(cells.ToColumn, cells.ToColumnOffset, Columns, 1024, Screen.ScreenWidth, true);
-            var (bottom, bottomPart) = Within(cells.ToRow, cells.ToRowOffset, Rows, 256, Screen.ScreenHeight, true);
+            var (top, topPart) = Within(cells.Row, cells.RowOffset, Rows, 256, Height, false);
+            var (right, rightPart) = Within(cells.ToColumn, cells.ToColumnOffset, Columns, 1024, Screen.ScreenWidth, !beyond);
+            var (bottom, bottomPart) = Within(cells.ToRow, cells.ToRowOffset, Rows, 256, Height, !beyond);
             return new Spot(false, moving, left, leftPart, top, topPart, right, rightPart, bottom, bottomPart);
         }
+
+        /// <summary>A row's height in pixels, with their fractions where its points make some.</summary>
+        double Height(int row) => Screen.ScreenHeight(row) is > 0 and var shown ? sheet.Cells.Row(row) is { } line && !double.IsNaN(line.Height) ? line.Height * 96 / 72 : shown : 0;
 
         /// <summary>How far it is, in EMU, from a place in one cell to one in a later.</summary>
         static double Between(int from, long offset, int to, long toOffset, int count, Func<int, double> pixels)
@@ -323,7 +328,7 @@ sealed partial class BookWriter
         ShapeLooks Looks(ShapeProperties properties)
         {
             int Named(string id, XElement fill) => owner.Picture(FreeSlate.Drawing.Theme.PartOf(fill) ?? part, id);
-            return new ShapeLooks(properties, Colors, Named, owner.pictures.Add);
+            return new ShapeLooks(properties, Colors, Named, owner.art.Pictures.Add);
         }
 
         static int FlagsOf(XElement element, in Stand stand) => stand.Flags | (Flag(element, "fPublished") ? 0x08 : 0);

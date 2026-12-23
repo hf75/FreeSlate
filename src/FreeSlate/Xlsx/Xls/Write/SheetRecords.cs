@@ -83,6 +83,7 @@ sealed partial class BookWriter
             var widths = IndexRecord(bounds);
             Calculation();
             Page();
+            Background();
             Protection();
             Columns(widths);
             Scenarios();
@@ -120,6 +121,9 @@ sealed partial class BookWriter
         /// afterwards (<see cref="DrawingGroup"/>).
         /// </summary>
         partial void Drawings();
+
+        /// <summary>The place of a picture behind the sheet.</summary>
+        partial void Background();
 
         /// <summary>What a sheet says about calculation, which is the workbook's: every sheet repeats it.</summary>
         void Calculation()

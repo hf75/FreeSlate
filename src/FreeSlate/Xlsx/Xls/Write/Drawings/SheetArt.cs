@@ -12,16 +12,13 @@ sealed partial class BookWriter
     /// (Obj), behind that the start of its text and the text (TxO). The lengths of the containers count the whole tree
     /// without those records. Notes come first, then the buttons of filters, then the objects in the order they lie.
     /// </summary>
-    sealed partial class SheetArt(BookWriter owner, Worksheet sheet, int index)
+    sealed partial class SheetArt(BookWriter owner, Worksheet sheet, int index, DrawingStore store)
     {
         const ushort Drawing = 0xF002, Group = 0xF003, Shape = 0xF004, Rules = 0xF005, DrawingFacts = 0xF008, GroupFrame = 0xF009, ShapeFacts = 0xF00A,
             TextPlace = 0xF00D, ChildPlace = 0xF00F, CellPlace = 0xF010, ObjectPlace = 0xF011, Connection = 0xF012;
 
         /// <summary>What a shape is, as the marks beside its number.</summary>
         const int IsGroup = 0x001, IsChild = 0x002, IsPatriarch = 0x004, IsObject = 0x010, HasMaster = 0x020, FlippedH = 0x040, FlippedV = 0x080, IsConnector = 0x100, Placed = 0x200, Typed = 0x800;
-
-        /// <summary>The shapes one cluster of numbers has room for.</summary>
-        const int Cluster = 1024;
 
         /// <summary>The most objects a sheet has here; Excel numbers them with two bytes.</summary>
         const int Most = 60_000;
@@ -74,7 +71,7 @@ sealed partial class BookWriter
         {
             if (number == 0)
             {
-                number = ++owner.drawings;
+                number = store.Drawing();
                 whole = Open(Drawing);
                 art.U16(number << 4).U16(DrawingFacts).I32(8).Zeros(8);
                 facts = art.Length - 8;
@@ -91,15 +88,10 @@ sealed partial class BookWriter
         int Next()
         {
             if (left == 0)
-            {
-                owner.clusters.Add((number, 0));
-                (last, left) = (owner.clusters.Count * Cluster - 1, Cluster);
-            }
+                (last, left) = (store.Numbers(number), DrawingStore.Cluster);
             left--;
             count++;
-            last++;
-            owner.clusters[^1] = (number, last % Cluster + 1);
-            owner.shapes++;
+            store.Use(number, ++last);
             return last;
         }
 
@@ -132,17 +124,23 @@ sealed partial class BookWriter
         // ------------------------------------------------------------------------------------------------------------
         // Records
 
-        /// <summary>Writes the drawing's records, if the sheet has a shape.</summary>
-        public void Write(BiffWriter output)
+        /// <summary>The whole tree, of a drawing that has a shape.</summary>
+        ReadOnlySpan<byte> Finish()
         {
-            if (number == 0)
-                return;
             Close(tree);
             Connections();
             Close(whole);
             art.PutI32(facts, count);
             art.PutI32(facts + 4, last);
-            var bytes = art.Written;
+            return art.Written;
+        }
+
+        /// <summary>Writes the drawing's records, if the sheet has a shape.</summary>
+        public void Write(BiffWriter output)
+        {
+            if (number == 0)
+                return;
+            var bytes = Finish();
             var at = 0;
             foreach (var (end, records) in cuts)
             {
@@ -182,12 +180,15 @@ sealed partial class BookWriter
         /// <param name="kind">The kind (ot).</param>
         /// <param name="flags">Whether it is locked and printed, and how it is painted.</param>
         /// <param name="more">Writes what belongs to the kind.</param>
-        byte[] Known(int kind, int flags, Action<BiffWriter>? more = null)
+        /// <param name="ends">Whether an end follows; behind a list there is none.</param>
+        byte[] Known(int kind, int flags, Action<BiffWriter>? more = null, bool ends = true)
         {
             var output = new BiffWriter();
             output.Begin(Rt.Obj).U16(0x15).U16(0x12).U16(kind).U16(++objects).U16(flags).Zeros(12);
             more?.Invoke(output);
-            output.U32(0).End();
+            if (ends)
+                output.U32(0);
+            output.End();
             return output.ToArray();
         }
     }

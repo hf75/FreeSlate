@@ -272,7 +272,8 @@ static class DrawCompare
                 facts.Add(new Fact(about, before, ""));
             foreach (var attribute in e.Attributes().Where(a => !a.IsNamespaceDeclaration).OrderBy(a => a.Name.LocalName, StringComparer.Ordinal))
             {
-                var value = attribute.Value;
+                // Whether Excel says that a text runs from left to right depends on what it opened before (measured: the same file both ways).
+                var value = attribute.Value.Replace(";direction:ltr", "", StringComparison.Ordinal);
                 if (attribute.Name.LocalName is "shapeId" or "idmap" || name == "cNvPr" && attribute.Name.LocalName == "id")
                     continue;
                 if (attribute.Name.Namespace == R || attribute.Name.LocalName == "relid")

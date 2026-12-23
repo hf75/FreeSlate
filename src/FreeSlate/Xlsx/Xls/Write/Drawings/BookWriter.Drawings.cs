@@ -7,14 +7,8 @@ namespace FreeSlate.Xlsx.Xls;
 // What the drawings of all sheets share.
 sealed partial class BookWriter
 {
-    /// <summary>The pictures of the drawings, each once.</summary>
-    readonly PictureStore pictures = new();
-
-    /// <summary>For each 1,024 numbers of shapes the drawing that uses them and how many of them it does.</summary>
-    readonly List<(int Drawing, int Used)> clusters = [];
-
-    /// <summary>How many drawings there are, and how many shapes in them.</summary>
-    int drawings, shapes;
+    /// <summary>What the drawings of the sheets share, and what the pictures of their headers and footers do.</summary>
+    readonly DrawingStore art = new(), headerArt = new();
 
     ColorContext? colors;
 
@@ -45,25 +39,29 @@ sealed partial class BookWriter
 
     /// <summary>The number of a picture by the name a part's relationship has for it; 0 for none.</summary>
     int Picture(string part, string id) =>
-        book.Package.Relationship(part, id) is { External: false } relationship && Exists(relationship.Target) ? pictures.Add(Bytes(relationship.Target)) : 0;
+        book.Package.Relationship(part, id) is { External: false } relationship && Exists(relationship.Target) ? art.Pictures.Add(Bytes(relationship.Target)) : 0;
 
     partial void DrawingGroup()
     {
-        const ushort Group = 0xF000, Facts = 0xF006, MenuColors = 0xF11E;
-        if (drawings == 0 && pictures.Count == 0)
-            return;
-        var art = new BiffWriter();
-        art.U16(0xF).U16(Group).I32(0);
-        // The numbers of shapes that are given out.
-        var most = clusters.Count == 0 ? 1024 : clusters.Count * 1024 + clusters[^1].Used;
-        art.U16(0).U16(Facts).I32(16 + clusters.Count * 8).I32(most).I32(clusters.Count + 1).I32(shapes).I32(drawings);
-        foreach (var (drawing, used) in clusters)
-            art.I32(drawing).I32(used);
-        pictures.Write(art);
-        // What a shape has that says nothing of it: colors of the palette's window.
-        new ShapeProperties().Marks(0xBF, 0x0008_0008).Set(0x181, 0x0800_0041).Set(0x1C0, 0x0800_0040).Write(art);
-        art.U16(4 << 4).U16(MenuColors).I32(16).I32(0x0800_000D).I32(0x0800_000C).I32(0x0800_0017).I32(0x1000_00F7);
-        art.PutI32(4, art.Length - 8);
-        output.Begin(Rt.MsoDrawingGroup).Bytes(art.Written).End();
+        if (!headerArt.IsEmpty)
+            HeaderPicture(output, group: true, headerArt.ToArray(new ShapeProperties().Picture(0x186, 0).Picture(0x1C5, 0), [0x0000_FFFF, 0x00FF_0000, 0x0080_8080, 0x1000_00F7]));
+        // Colors of the palette's window.
+        if (!art.IsEmpty)
+            output.Begin(Rt.MsoDrawingGroup).Bytes(art.ToArray(new ShapeProperties().Marks(0xBF, 0x0008_0008).Set(0x181, 0x0800_0041).Set(0x1C0, 0x0800_0040),
+                [0x0800_000D, 0x0800_000C, 0x0800_0017, 0x1000_00F7])).End();
+    }
+
+    /// <summary>
+    /// A drawing of the pictures in headers and footers, or what these drawings share ([MS-XLS] 2.4.138 HFPicture): in as
+    /// many records as it takes, all but the first marked as going on.
+    /// </summary>
+    static void HeaderPicture(BiffWriter output, bool group, ReadOnlySpan<byte> bytes)
+    {
+        const int Head = 14, Goes = 4;
+        for (var at = 0; at < bytes.Length; at += BiffWriter.Largest - Head)
+        {
+            output.Begin(Rt.HfPicture).U16(Rt.HfPicture).Zeros(10).U8((group ? 2 : 1) | (at > 0 ? Goes : 0)).U8(0);
+            output.Bytes(bytes[at..Math.Min(bytes.Length, at + BiffWriter.Largest - Head)]).End();
+        }
     }
 }

@@ -85,8 +85,10 @@ public static class DrawTruth
     }
 
     /// <summary>Writes the workbooks as .xls and has Excel open and save them again.</summary>
+    /// <param name="rest">Whether to go on with the files an earlier run has written and not asked about.</param>
     [SupportedOSPlatform("windows")]
-    public static int Ask(List<string> filters) => Convert([.. Make(filters).Written.Select(n => (OursOf(n), OursOf(n)))], redo: true);
+    public static int Ask(List<string> filters, bool rest) =>
+        Convert([.. (rest ? Books(filters).Where(n => File.Exists(OursOf(n))) : Make(filters).Written).Select(n => (OursOf(n), OursOf(n)))], redo: !rest);
 
     /// <summary>Has Excel save workbooks as .xls (where the first name is no .xls already) and the .xls as .xlsx.</summary>
     [SupportedOSPlatform("windows")]
