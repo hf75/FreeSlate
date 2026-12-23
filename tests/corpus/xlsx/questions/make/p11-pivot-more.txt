@@ -1,0 +1,418 @@
+# What pivot tables do besides: colors with tints, conditional formats over gaps, reports cleared, the records of dates.
+
+== colors with tints
+base P
+theme-color 0 #FFFFFF
+theme-color 1 #000000
+theme-color 2 #44546A
+theme-color 3 #E7E6E6
+theme-color 4 #4472C4
+theme-color 5 #ED7D31
+theme-color 6 #A5A5A5
+theme-color 7 #FFC000
+theme-color 8 #5B9BD5
+theme-color 9 #70AD47
+format A1 fill=theme:0:0.8
+format A2 fill=theme:0:0.6
+format A3 fill=theme:0:0.4
+format A4 fill=theme:0:0.2
+format A5 fill=theme:0:0.05
+format A6 fill=theme:0:0.35
+format A7 fill=theme:0:0.15
+format A8 fill=theme:0:-0.05
+format A9 fill=theme:0:-0.15
+format A10 fill=theme:0:-0.25
+format A11 fill=theme:0:-0.35
+format A12 fill=theme:0:-0.5
+format B1 fill=theme:1:0.8
+format B2 fill=theme:1:0.6
+format B3 fill=theme:1:0.4
+format B4 fill=theme:1:0.2
+format B5 fill=theme:1:0.05
+format B6 fill=theme:1:0.35
+format B7 fill=theme:1:0.15
+format B8 fill=theme:1:-0.05
+format B9 fill=theme:1:-0.15
+format B10 fill=theme:1:-0.25
+format B11 fill=theme:1:-0.35
+format B12 fill=theme:1:-0.5
+format C1 fill=theme:2:0.8
+format C2 fill=theme:2:0.6
+format C3 fill=theme:2:0.4
+format C4 fill=theme:2:0.2
+format C5 fill=theme:2:0.05
+format C6 fill=theme:2:0.35
+format C7 fill=theme:2:0.15
+format C8 fill=theme:2:-0.05
+format C9 fill=theme:2:-0.15
+format C10 fill=theme:2:-0.25
+format C11 fill=theme:2:-0.35
+format C12 fill=theme:2:-0.5
+format D1 fill=theme:3:0.8
+format D2 fill=theme:3:0.6
+format D3 fill=theme:3:0.4
+format D4 fill=theme:3:0.2
+format D5 fill=theme:3:0.05
+format D6 fill=theme:3:0.35
+format D7 fill=theme:3:0.15
+format D8 fill=theme:3:-0.05
+format D9 fill=theme:3:-0.15
+format D10 fill=theme:3:-0.25
+format D11 fill=theme:3:-0.35
+format D12 fill=theme:3:-0.5
+format E1 fill=theme:4:0.8
+format E2 fill=theme:4:0.6
+format E3 fill=theme:4:0.4
+format E4 fill=theme:4:0.2
+format E5 fill=theme:4:0.05
+format E6 fill=theme:4:0.35
+format E7 fill=theme:4:0.15
+format E8 fill=theme:4:-0.05
+format E9 fill=theme:4:-0.15
+format E10 fill=theme:4:-0.25
+format E11 fill=theme:4:-0.35
+format E12 fill=theme:4:-0.5
+format F1 fill=theme:5:0.8
+format F2 fill=theme:5:0.6
+format F3 fill=theme:5:0.4
+format F4 fill=theme:5:0.2
+format F5 fill=theme:5:0.05
+format F6 fill=theme:5:0.35
+format F7 fill=theme:5:0.15
+format F8 fill=theme:5:-0.05
+format F9 fill=theme:5:-0.15
+format F10 fill=theme:5:-0.25
+format F11 fill=theme:5:-0.35
+format F12 fill=theme:5:-0.5
+format G1 fill=theme:6:0.8
+format G2 fill=theme:6:0.6
+format G3 fill=theme:6:0.4
+format G4 fill=theme:6:0.2
+format G5 fill=theme:6:0.05
+format G6 fill=theme:6:0.35
+format G7 fill=theme:6:0.15
+format G8 fill=theme:6:-0.05
+format G9 fill=theme:6:-0.15
+format G10 fill=theme:6:-0.25
+format G11 fill=theme:6:-0.35
+format G12 fill=theme:6:-0.5
+format H1 fill=theme:7:0.8
+format H2 fill=theme:7:0.6
+format H3 fill=theme:7:0.4
+format H4 fill=theme:7:0.2
+format H5 fill=theme:7:0.05
+format H6 fill=theme:7:0.35
+format H7 fill=theme:7:0.15
+format H8 fill=theme:7:-0.05
+format H9 fill=theme:7:-0.15
+format H10 fill=theme:7:-0.25
+format H11 fill=theme:7:-0.35
+format H12 fill=theme:7:-0.5
+format I1 fill=theme:8:0.8
+format I2 fill=theme:8:0.6
+format I3 fill=theme:8:0.4
+format I4 fill=theme:8:0.2
+format I5 fill=theme:8:0.05
+format I6 fill=theme:8:0.35
+format I7 fill=theme:8:0.15
+format I8 fill=theme:8:-0.05
+format I9 fill=theme:8:-0.15
+format I10 fill=theme:8:-0.25
+format I11 fill=theme:8:-0.35
+format I12 fill=theme:8:-0.5
+format J1 fill=theme:9:0.8
+format J2 fill=theme:9:0.6
+format J3 fill=theme:9:0.4
+format J4 fill=theme:9:0.2
+format J5 fill=theme:9:0.05
+format J6 fill=theme:9:0.35
+format J7 fill=theme:9:0.15
+format J8 fill=theme:9:-0.05
+format J9 fill=theme:9:-0.15
+format J10 fill=theme:9:-0.25
+format J11 fill=theme:9:-0.35
+format J12 fill=theme:9:-0.5
+pivot-shown A1:J12
+
+== other colors with tints
+base P
+theme-color 0 #F3F1E0
+theme-color 1 #0B2A3C
+theme-color 2 #7F3F00
+theme-color 3 #12E0C3
+theme-color 4 #3355EE
+theme-color 5 #C80A5F
+theme-color 6 #808000
+theme-color 7 #00B050
+theme-color 8 #9900CC
+theme-color 9 #D9E021
+format A1 fill=theme:0:0.8
+format A2 fill=theme:0:0.6
+format A3 fill=theme:0:0.4
+format A4 fill=theme:0:0.25
+format A5 fill=theme:0:0.1
+format A6 fill=theme:0:-0.1
+format A7 fill=theme:0:-0.25
+format A8 fill=theme:0:-0.5
+format A9 fill=theme:0:0.0499893
+format A10 fill=theme:0:-0.0999786
+format A11 fill=theme:0:0.7999817
+format A12 fill=theme:0:-0.749992
+format B1 fill=theme:1:0.8
+format B2 fill=theme:1:0.6
+format B3 fill=theme:1:0.4
+format B4 fill=theme:1:0.25
+format B5 fill=theme:1:0.1
+format B6 fill=theme:1:-0.1
+format B7 fill=theme:1:-0.25
+format B8 fill=theme:1:-0.5
+format B9 fill=theme:1:0.0499893
+format B10 fill=theme:1:-0.0999786
+format B11 fill=theme:1:0.7999817
+format B12 fill=theme:1:-0.749992
+format C1 fill=theme:2:0.8
+format C2 fill=theme:2:0.6
+format C3 fill=theme:2:0.4
+format C4 fill=theme:2:0.25
+format C5 fill=theme:2:0.1
+format C6 fill=theme:2:-0.1
+format C7 fill=theme:2:-0.25
+format C8 fill=theme:2:-0.5
+format C9 fill=theme:2:0.0499893
+format C10 fill=theme:2:-0.0999786
+format C11 fill=theme:2:0.7999817
+format C12 fill=theme:2:-0.749992
+format D1 fill=theme:3:0.8
+format D2 fill=theme:3:0.6
+format D3 fill=theme:3:0.4
+format D4 fill=theme:3:0.25
+format D5 fill=theme:3:0.1
+format D6 fill=theme:3:-0.1
+format D7 fill=theme:3:-0.25
+format D8 fill=theme:3:-0.5
+format D9 fill=theme:3:0.0499893
+format D10 fill=theme:3:-0.0999786
+format D11 fill=theme:3:0.7999817
+format D12 fill=theme:3:-0.749992
+format E1 fill=theme:4:0.8
+format E2 fill=theme:4:0.6
+format E3 fill=theme:4:0.4
+format E4 fill=theme:4:0.25
+format E5 fill=theme:4:0.1
+format E6 fill=theme:4:-0.1
+format E7 fill=theme:4:-0.25
+format E8 fill=theme:4:-0.5
+format E9 fill=theme:4:0.0499893
+format E10 fill=theme:4:-0.0999786
+format E11 fill=theme:4:0.7999817
+format E12 fill=theme:4:-0.749992
+format F1 fill=theme:5:0.8
+format F2 fill=theme:5:0.6
+format F3 fill=theme:5:0.4
+format F4 fill=theme:5:0.25
+format F5 fill=theme:5:0.1
+format F6 fill=theme:5:-0.1
+format F7 fill=theme:5:-0.25
+format F8 fill=theme:5:-0.5
+format F9 fill=theme:5:0.0499893
+format F10 fill=theme:5:-0.0999786
+format F11 fill=theme:5:0.7999817
+format F12 fill=theme:5:-0.749992
+format G1 fill=theme:6:0.8
+format G2 fill=theme:6:0.6
+format G3 fill=theme:6:0.4
+format G4 fill=theme:6:0.25
+format G5 fill=theme:6:0.1
+format G6 fill=theme:6:-0.1
+format G7 fill=theme:6:-0.25
+format G8 fill=theme:6:-0.5
+format G9 fill=theme:6:0.0499893
+format G10 fill=theme:6:-0.0999786
+format G11 fill=theme:6:0.7999817
+format G12 fill=theme:6:-0.749992
+format H1 fill=theme:7:0.8
+format H2 fill=theme:7:0.6
+format H3 fill=theme:7:0.4
+format H4 fill=theme:7:0.25
+format H5 fill=theme:7:0.1
+format H6 fill=theme:7:-0.1
+format H7 fill=theme:7:-0.25
+format H8 fill=theme:7:-0.5
+format H9 fill=theme:7:0.0499893
+format H10 fill=theme:7:-0.0999786
+format H11 fill=theme:7:0.7999817
+format H12 fill=theme:7:-0.749992
+format I1 fill=theme:8:0.8
+format I2 fill=theme:8:0.6
+format I3 fill=theme:8:0.4
+format I4 fill=theme:8:0.25
+format I5 fill=theme:8:0.1
+format I6 fill=theme:8:-0.1
+format I7 fill=theme:8:-0.25
+format I8 fill=theme:8:-0.5
+format I9 fill=theme:8:0.0499893
+format I10 fill=theme:8:-0.0999786
+format I11 fill=theme:8:0.7999817
+format I12 fill=theme:8:-0.749992
+format J1 fill=theme:9:0.8
+format J2 fill=theme:9:0.6
+format J3 fill=theme:9:0.4
+format J4 fill=theme:9:0.25
+format J5 fill=theme:9:0.1
+format J6 fill=theme:9:-0.1
+format J7 fill=theme:9:-0.25
+format J8 fill=theme:9:-0.5
+format J9 fill=theme:9:0.0499893
+format J10 fill=theme:9:-0.0999786
+format J11 fill=theme:9:0.7999817
+format J12 fill=theme:9:-0.749992
+pivot-shown A1:J12
+
+== the average of the fields, gaps, shown
+base P
+pivot sales "row Region" "column Rep" "value Amount sum T"
+condition B5 average above fill=#FFFF00
+pivot-scope B5 fields
+pivot-shown
+pivot-done
+
+== the average of the values, gaps, shown
+base P
+pivot sales "row Region" "column Rep" "value Amount sum T"
+condition B5 average below fill=#FFFF00
+pivot-scope B5 data
+pivot-shown
+pivot-done
+
+== the average of cells, gaps, shown
+base P
+pivot sales "row Region" "column Rep" "value Amount sum T"
+condition B5:G8 average above fill=#FFFF00
+pivot-shown
+pivot-done
+
+== a report cleared, all
+base P
+pivot cube "row A" "column C" "value N sum T"
+clear-all A3:D8
+pivot-done
+
+== a report with a filter cleared, all, without the filter
+base P
+pivot cube "row A" "column C" "value N sum T" "page D"
+clear-all A3:D8
+pivot-done
+
+== a report with a filter cleared, all
+base P
+pivot cube "row A" "column C" "value N sum T" "page D"
+clear-all A1:D8
+pivot-done
+
+== a report with a filter cleared, all, with more
+base P
+pivot cube "row A" "column C" "value N sum T" "page D"
+set F9 1
+format F9 fill=#FFFF00
+clear-all A1:F20
+pivot-done
+
+== a part of a report cleared, all
+base P
+pivot cube "row A" "column C" "value N sum T"
+clear-all A3:C8
+pivot-done
+
+== the filter of a report cleared, all
+base P
+pivot cube "row A" "column C" "value N sum T" "page D"
+clear-all A1:B1
+pivot-done
+
+== labels of a report cleared, all
+base P
+pivot cube "row A" "column C" "value N sum T"
+clear-all A5:A6
+pivot-done
+
+== a report cleared, contents
+base P
+pivot cube "row A" "column C" "value N sum T"
+clear-contents A3:D8
+pivot-done
+
+== a report with a filter cleared, contents, without the filter
+base P
+pivot cube "row A" "column C" "value N sum T" "page D"
+clear-contents A3:D8
+pivot-done
+
+== a report with a filter cleared, contents
+base P
+pivot cube "row A" "column C" "value N sum T" "page D"
+clear-contents A1:D8
+pivot-done
+
+== a report with a filter cleared, contents, with more
+base P
+pivot cube "row A" "column C" "value N sum T" "page D"
+set F9 1
+format F9 fill=#FFFF00
+clear-contents A1:F20
+pivot-done
+
+== a part of a report cleared, contents
+base P
+pivot cube "row A" "column C" "value N sum T"
+clear-contents A3:C8
+pivot-done
+
+== the filter of a report cleared, contents
+base P
+pivot cube "row A" "column C" "value N sum T" "page D"
+clear-contents A1:B1
+pivot-done
+
+== labels of a report cleared, contents
+base P
+pivot cube "row A" "column C" "value N sum T"
+clear-contents A5:A6
+pivot-done
+
+== two reports cleared at once
+base P
+pivot cube "row A" "column C" "value N sum T"
+pivot "place P!G3" "row B" "value M sum U"
+clear-all A3:K12
+pivot-done
+
+== a report cleared, given formats
+base P
+pivot cube "row A" "column C" "value N sum T"
+pivot-format "A[Ax]" 0 fill=#FFFF00
+clear-contents A3:D8
+pivot-done
+
+== details of dates and numbers
+base P
+pivot forms "row Kind" "value N sum T"
+pivot-details B4
+pivot-done
+
+== details of whole days
+base P
+pivot forms "row Kind" "value N sum T"
+pivot-details B5
+pivot-done
+
+== details of a consolidation
+base P
+pivot quarters "consolidate North!A1:D4 North" "consolidate South!A1:E5 South" "place P!A3"
+pivot-details B6
+pivot-done
+
+== details of all of a consolidation
+base P
+pivot quarters "consolidate West!A1:D6 West" "place P!A3"
+pivot-details E9
+pivot-done

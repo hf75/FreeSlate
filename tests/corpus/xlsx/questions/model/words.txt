@@ -1,0 +1,13 @@
+# Columns with names that mean something to the engine: Excel refuses Key0 to Key100, LCID1033, Member_Key, Catalog_Name, Cube_Name and Is_PlaceholderMember.
+table Words <<
+Children_Cardinality	Caption	Custom_Rollup	Type	Custom_Rollup_Properties	Description	Dimension_Unique_Name	Value	Hierarchy_Unique_Name	Key_2	ID	KeyA	Is_DataMember	Schema_Name	Key	Measures	LCID	All	Level_Number	Members	Level_Unique_Name	Children	Member_Caption	RowNumber	Member_Name	Null	Member_Type	Select	Member_Unique_Name	Order	Member_Value	Name	Parent_Count	Parent_Level	Parent_Unique_Name	Skipped_Levels	Unary_Operator	Unique_Name
+1	2	3	4	5	6	7	8	9	10	11	12	13	14	15	16	17	18	19	20	21	22	23	24	25	26	27	28	29	30	31	32	33	34	35	36	37	38
+2	3	4	5	6	7	8	9	10	11	12	13	14	15	16	17	18	19	20	21	22	23	24	25	26	27	28	29	30	31	32	33	34	35	36	37	38	39
+>>
+tomodel Words
+# Such whose other names are taken.
+table Taken <<
+Name	Name_	Name__	Id_	ID	key	KEY_	Row
+'a	'b	'c	1	2	3	4	5
+>>
+tomodel Taken

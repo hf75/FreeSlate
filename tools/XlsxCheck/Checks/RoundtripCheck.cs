@@ -1,5 +1,6 @@
 using System.Collections.Concurrent;
 using System.Diagnostics;
+using System.Xml.Linq;
 using FreeSlate;
 using FreeSlate.Opc;
 using FreeSlate.Xlsx;
@@ -15,7 +16,8 @@ namespace XlsxCheck.Checks;
 /// workbook: every cell with its value, formula and format, every row with what it is given, the arrays and data
 /// tables, and everything else each sheet part said; and writing that once more has to give the same bytes again.
 /// Whatever the engine does not act on (a VBA project, queries, the data model, controls, signatures, any part that is
-/// no sheet) has to come out of that save as the bytes it was.
+/// no sheet) has to come out of that save as the bytes it was. Charts alone may differ, in what they keep of their cells:
+/// programs that write wrong or no values there get the right ones, and are counted.
 /// </summary>
 public static class RoundtripCheck
 {
@@ -23,6 +25,7 @@ public static class RoundtripCheck
     {
         public string Line = "";
         public long Cells;
+        public int Charts;
         public bool Opened;
         public List<string> Notes = [];
     }
@@ -35,11 +38,13 @@ public static class RoundtripCheck
         var lines = new Dictionary<string, string>();
         var (opened, clean) = (0, 0);
         long cells = 0;
+        var charts = 0;
         foreach (var name in names)
         {
             var result = results[name];
             lines[name] = result.Line;
             cells += result.Cells;
+            charts += result.Charts;
             if (result.Opened)
             {
                 opened++;
@@ -53,7 +58,7 @@ public static class RoundtripCheck
                     Console.WriteLine($"    {note}");
             }
         }
-        Console.WriteLine($"roundtrip: {names.Count} workbooks, {opened} opened, {clean} of them the same after saving; {cells:N0} cells; {clock.Elapsed.TotalSeconds:F1} s");
+        Console.WriteLine($"roundtrip: {names.Count} workbooks, {opened} opened, {clean} of them the same after saving; {cells:N0} cells; {charts} charts got the values of their cells; {clock.Elapsed.TotalSeconds:F1} s");
         Baseline.Update("roundtrip", lines);
         return 0;
     }
@@ -96,7 +101,7 @@ public static class RoundtripCheck
                 // Every sheet written from its cells: the same workbook when read again.
                 book.TouchAll();
                 var written = book.ToArray();
-                OtherParts(original, Repo.Password(name), written, book, notes);
+                result.Charts = OtherParts(original, Repo.Password(name), written, book, notes);
                 using var again = Workbook.Open(written);
                 if (again.Sheets.Count != book.Sheets.Count)
                     notes.Add($"sheets {book.Sheets.Count} -> {again.Sheets.Count}");
@@ -147,9 +152,10 @@ public static class RoundtripCheck
 
     /// <summary>
     /// After a save that wrote every sheet anew: the parts that are no sheets and not what cells point into (the shared
-    /// texts, the metadata with its rich values) are the bytes they were.
+    /// texts, the metadata with its rich values) are the bytes they were. The number of charts that keep other values of their
+    /// cells and are else as they were.
     /// </summary>
-    static void OtherParts(byte[] original, string? password, byte[] saved, Workbook book, List<string> notes)
+    static int OtherParts(byte[] original, string? password, byte[] saved, Workbook book, List<string> notes)
     {
         using var before = OpcPackage.Open(original, password);
         using var after = OpcPackage.Open(saved);
@@ -176,6 +182,7 @@ public static class RoundtripCheck
         // A workbook that gets its first shared text gets the part for it, named by the content types and the workbook's relationships.
         var added = after.PartNames.Where(p => !names.Contains(p)).ToList();
         var gained = added.Count > 0 && added.All(p => IsStrings(after, p));
+        var charts = 0;
         // Digital signatures go with the first change, named by the content types and the relationships of the package.
         static bool IsSignature(string part) => part.StartsWith("/_xmlsignatures/", StringComparison.OrdinalIgnoreCase);
         var signed = names.Any(IsSignature);
@@ -188,13 +195,45 @@ public static class RoundtripCheck
             if (!after.Exists(part))
                 notes.Add($"written anew: {part} is gone");
             else if (!before.ReadBytes(part).AsSpan().SequenceEqual(after.ReadBytes(part)))
-                notes.Add($"written anew: {part} changed");
+            {
+                if (part.Contains("/charts/", StringComparison.OrdinalIgnoreCase) && Chart(before.ReadXml(part)) == Chart(after.ReadXml(part)))
+                    charts++;
+                else
+                    notes.Add($"written anew: {part} changed");
+            }
         }
         if (!gained)
         {
             foreach (var part in added)
                 notes.Add($"written anew: {part} appeared");
         }
+        return charts;
+    }
+
+    /// <summary>
+    /// What a chart says without what it keeps of its cells: their values, whether these are numbers or words, what the axes
+    /// take over from them, and the labels written out for programs that do not know those of cells.
+    /// </summary>
+    static string Chart(XDocument chart)
+    {
+        var root = new XElement(chart.Root!);
+        foreach (var kept in root.Descendants().Where(e => e.Name.LocalName.EndsWith("Cache", StringComparison.Ordinal) || e.Name.LocalName is "baseTimeUnit" or "lblAlgn" or "noMultiLvlLbl" or "xForSave"
+            || e.Name.LocalName == "numFmt" && (string?)e.Attribute("sourceLinked") is "1" or "true" || e.Name.LocalName == "bubbleSize" && e.Elements().All(l => l.Name.LocalName == "numLit")
+            || e.Name.LocalName == "v" && e.Parent!.Name.LocalName == "txData").ToList())
+        {
+            if (kept.Name.LocalName != "xForSave")
+                kept.Remove();
+            else
+                kept.Ancestors().FirstOrDefault(e => e.Name.LocalName == "dLbl")?.Remove();
+        }
+        foreach (var piece in root.Descendants().ToList())
+        {
+            if (piece.Name.LocalName is "numRef" or "strRef" or "multiLvlStrRef")
+                piece.Name = "ref";
+            else if (piece.Name.LocalName == "dateAx")
+                piece.Name = piece.Name.Namespace + "catAx";
+        }
+        return root.ToString(SaveOptions.DisableFormatting);
     }
 
     static void SameParts(byte[] original, byte[] saved, List<string> notes)

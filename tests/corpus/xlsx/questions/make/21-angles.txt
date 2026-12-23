@@ -1,0 +1,394 @@
+# Rows and columns fitted to texts that are turned or stacked in their cells and wrap. (Asked before any text or sheet from right to left: after one
+# Excel lets the spaces at the ends of lines count. Letters stacked before they wrap keep the row as high as they made it.)
+== rows of turned texts that wrap
+set A1 "Umsatz im ersten Quartal"
+set A2 "Umsatz im ersten Quartal"
+set A3 "Umsatz im ersten Quartal"
+set A4 "Umsatz im ersten Quartal"
+set A5 "Umsatz im ersten Quartal"
+set A6 "Umsatz im ersten Quartal"
+format A1:A6 wrap=1
+format A1 rotation=90
+format A2 rotation=-90
+format A3 rotation=45
+format A4 rotation=-45
+format A5 rotation=15
+format A6 rotation=75
+height 1:6 auto
+== rows of turned texts that wrap in wide columns
+width A:A 30
+set A1 "Umsatz im ersten Quartal"
+set A2 "Umsatz im ersten Quartal"
+set A3 "Umsatz im ersten Quartal"
+set A4 "Umsatz im ersten Quartal"
+format A1:A4 wrap=1
+format A1 rotation=90
+format A2 rotation=45
+format A3 rotation=-45
+format A4 rotation=15
+height 1:4 auto
+== rows of turned texts with lines of their own
+set A1 "Eins\nZweiundzwanzig\nDrei"
+set A2 "Eins\nZweiundzwanzig\nDrei"
+set A3 "Eins\nZweiundzwanzig\nDrei"
+set A4 "Eins\nZweiundzwanzig\nDrei"
+set A5 "Eins\nZweiundzwanzig\nDrei"
+set A6 "Eins\nZweiundzwanzig\nDrei"
+format A1:A6 wrap=1
+format A1 rotation=90
+format A2 rotation=-90
+format A3 rotation=45
+format A4 rotation=-45
+format A5 rotation=15
+format A6 rotation=75
+height 1:6 auto
+== rows of turned texts with lines of their own that do not wrap
+set A1 "Eins\nZweiundzwanzig\nDrei"
+set A2 "Eins\nZweiundzwanzig\nDrei"
+set A3 "Eins\nZweiundzwanzig\nDrei"
+format A1:A3 wrap=0
+format A1 rotation=90
+format A2 rotation=45
+format A3 rotation=-15
+height 1:3 auto
+== rows of turned texts that are justified
+set A1 "Umsatz im ersten Quartal"
+set A2 "Umsatz im ersten Quartal"
+set A3 "Umsatz im ersten Quartal"
+set A4 "Umsatz im ersten Quartal"
+format A1 rotation=90 h=justify
+format A2 rotation=90 v=justify
+format A3 rotation=45 h=distributed
+format A4 rotation=45 v=distributed
+height 1:4 auto
+== rows of stacked texts that wrap
+set A1 "Umsatz im Jahr"
+set A2 "Umsatz im Jahr"
+set A3 "Umsatz im Jahr"
+set A4 "Eins\nZwei"
+set A5 "Eins\nZwei"
+set A6 "Umsatz im Jahr"
+format A1 wrap=1
+format A2 h=justify
+format A3 v=distributed
+format A4 wrap=1
+format A5 wrap=0
+format A1:A6 rotation=stacked
+height 1:6 auto
+== columns of turned texts that wrap
+set A1 "Umsatz im ersten Quartal"
+set B1 "Umsatz im ersten Quartal"
+set C1 "Umsatz im ersten Quartal"
+set D1 "Umsatz im ersten Quartal"
+set E1 "Umsatz im ersten Quartal"
+set F1 "Umsatz im ersten Quartal"
+format A1:F1 wrap=1
+format A1 rotation=90
+format B1 rotation=-90
+format C1 rotation=45
+format D1 rotation=-45
+format E1 rotation=15
+format F1 rotation=stacked
+width A:F auto
+== columns of turned texts that wrap in a high row
+set A1 "Umsatz im ersten Quartal"
+set B1 "Umsatz im ersten Quartal"
+set C1 "Umsatz im ersten Quartal"
+set D1 "Umsatz im ersten Quartal"
+set E1 "Umsatz im ersten Quartal"
+set F1 "Umsatz im ersten Quartal"
+format A1:F1 wrap=1
+format A1 rotation=90
+format B1 rotation=-90
+format C1 rotation=45
+format D1 rotation=-45
+format E1 rotation=15
+format F1 rotation=stacked
+height 1:1 60
+width A:F auto
+== columns of turned texts with lines of their own
+set A1 "Eins\nZweiundzwanzig\nDrei"
+set B1 "Eins\nZweiundzwanzig\nDrei"
+set C1 "Eins\nZweiundzwanzig\nDrei"
+set D1 "Eins\nZweiundzwanzig\nDrei"
+set E1 "Eins\nZweiundzwanzig\nDrei"
+set F1 "Eins\nZweiundzwanzig\nDrei"
+format A1:F1 wrap=1
+format A1 rotation=90
+format B1 rotation=-90
+format C1 rotation=45
+format D1 rotation=-45
+format E1 rotation=15
+format F1 rotation=stacked
+width A:F auto
+== rows of texts turned upright in a column of 4
+width A:A 4
+set A1 "Umsatz im ersten Quartal"
+set A2 "Umsatz im"
+set A3 "Umsatz Umsatz Umsatz"
+set A4 "Zweiundzwanzigtausend"
+set A5 "1234 5678 1234 5678 1234"
+set A6 "Kosten der Einrichtung und des Betriebs im ersten Jahr"
+set A7 "Ein sehr langer Satz, der in vielen Zeilen steht, weil er nicht in eine passt"
+format A1:A7 wrap=1 rotation=90
+height 1:7 auto
+== rows of texts turned upright in a column of 14
+width A:A 14
+set A1 "Umsatz im ersten Quartal"
+set A2 "Umsatz im"
+set A3 "Umsatz Umsatz Umsatz"
+set A4 "Zweiundzwanzigtausend"
+set A5 "1234 5678 1234 5678 1234"
+set A6 "Kosten der Einrichtung und des Betriebs im ersten Jahr"
+set A7 "Ein sehr langer Satz, der in vielen Zeilen steht, weil er nicht in eine passt"
+format A1:A7 wrap=1 rotation=90
+height 1:7 auto
+== rows of texts turned upright in a column of 30
+width A:A 30
+set A1 "Umsatz im ersten Quartal"
+set A2 "Umsatz im"
+set A3 "Umsatz Umsatz Umsatz"
+set A4 "Zweiundzwanzigtausend"
+set A5 "1234 5678 1234 5678 1234"
+set A6 "Kosten der Einrichtung und des Betriebs im ersten Jahr"
+set A7 "Ein sehr langer Satz, der in vielen Zeilen steht, weil er nicht in eine passt"
+format A1:A7 wrap=1 rotation=90
+height 1:7 auto
+== rows of texts at 45 degrees in a column of 14
+width A:A 14
+set A1 "Umsatz im ersten Quartal"
+set A2 "Umsatz im"
+set A3 "Umsatz Umsatz Umsatz"
+set A4 "Zweiundzwanzigtausend"
+set A5 "1234 5678 1234 5678 1234"
+set A6 "Kosten der Einrichtung und des Betriebs im ersten Jahr"
+set A7 "Ein sehr langer Satz, der in vielen Zeilen steht, weil er nicht in eine passt"
+set A8 "Eins\nZwei\nDrei\nVier\nUnd noch eine lange Zeile"
+format A1:A8 wrap=1 rotation=45
+height 1:8 auto
+== rows of texts at 15 degrees in a column of 14
+width A:A 14
+set A1 "Umsatz im ersten Quartal"
+set A2 "Umsatz im"
+set A3 "Umsatz Umsatz Umsatz"
+set A4 "Zweiundzwanzigtausend"
+set A5 "1234 5678 1234 5678 1234"
+set A6 "Kosten der Einrichtung und des Betriebs im ersten Jahr"
+set A7 "Ein sehr langer Satz, der in vielen Zeilen steht, weil er nicht in eine passt"
+set A8 "Eins\nZwei\nDrei\nVier\nUnd noch eine lange Zeile"
+format A1:A8 wrap=1 rotation=15
+height 1:8 auto
+== rows of texts at -30 degrees in a column of 9
+width A:A 9
+set A1 "Umsatz im ersten Quartal"
+set A2 "Umsatz im"
+set A3 "Umsatz Umsatz Umsatz"
+set A4 "Zweiundzwanzigtausend"
+set A5 "1234 5678 1234 5678 1234"
+set A6 "Kosten der Einrichtung und des Betriebs im ersten Jahr"
+set A7 "Ein sehr langer Satz, der in vielen Zeilen steht, weil er nicht in eine passt"
+set A8 "Eins\nZwei\nDrei\nVier\nUnd noch eine lange Zeile"
+format A1:A8 wrap=1 rotation=-30
+height 1:8 auto
+== rows of texts at 80 degrees in a column of 20
+width A:A 20
+set A1 "Umsatz im ersten Quartal"
+set A2 "Umsatz im"
+set A3 "Umsatz Umsatz Umsatz"
+set A4 "Zweiundzwanzigtausend"
+set A5 "1234 5678 1234 5678 1234"
+set A6 "Kosten der Einrichtung und des Betriebs im ersten Jahr"
+set A7 "Ein sehr langer Satz, der in vielen Zeilen steht, weil er nicht in eine passt"
+set A8 "Eins\nZwei\nDrei\nVier\nUnd noch eine lange Zeile"
+format A1:A8 wrap=1 rotation=80
+height 1:8 auto
+== rows of stacked texts in a column of 9
+width A:A 9
+set A1 "Umsatz im ersten Quartal"
+set A2 "Umsatz im"
+set A3 "Umsatz Umsatz Umsatz"
+set A4 "Zweiundzwanzigtausend"
+set A5 "1234 5678 1234 5678 1234"
+set A6 "Kosten der Einrichtung und des Betriebs im ersten Jahr"
+set A7 "Ein sehr langer Satz, der in vielen Zeilen steht, weil er nicht in eine passt"
+format A1:A7 wrap=1 rotation=stacked
+height 1:7 auto
+== rows of stacked texts in a column of 20
+width A:A 20
+set A1 "Umsatz im ersten Quartal"
+set A2 "Umsatz im"
+set A3 "Umsatz Umsatz Umsatz"
+set A4 "Zweiundzwanzigtausend"
+set A5 "1234 5678 1234 5678 1234"
+set A6 "Kosten der Einrichtung und des Betriebs im ersten Jahr"
+set A7 "Ein sehr langer Satz, der in vielen Zeilen steht, weil er nicht in eine passt"
+format A1:A7 wrap=1 rotation=stacked
+height 1:7 auto
+== columns of texts at 90 in a row of 45
+set A1 "Umsatz im ersten Quartal"
+set B1 "Umsatz im"
+set C1 "Umsatz Umsatz Umsatz"
+set D1 "Zweiundzwanzigtausend"
+set E1 "1234 5678 1234 5678 1234"
+set F1 "Kosten der Einrichtung und des Betriebs im ersten Jahr"
+set G1 "Ein sehr langer Satz, der in vielen Zeilen steht, weil er nicht in eine passt"
+set H1 "Eins\nZwei\nDrei\nVier\nUnd noch eine lange Zeile"
+format A1:H1 wrap=1 rotation=90
+height 1:1 45
+width A:H auto
+== columns of texts at 90 in a row of 90
+set A1 "Umsatz im ersten Quartal"
+set B1 "Umsatz im"
+set C1 "Umsatz Umsatz Umsatz"
+set D1 "Zweiundzwanzigtausend"
+set E1 "1234 5678 1234 5678 1234"
+set F1 "Kosten der Einrichtung und des Betriebs im ersten Jahr"
+set G1 "Ein sehr langer Satz, der in vielen Zeilen steht, weil er nicht in eine passt"
+set H1 "Eins\nZwei\nDrei\nVier\nUnd noch eine lange Zeile"
+format A1:H1 wrap=1 rotation=90
+height 1:1 90
+width A:H auto
+== columns of texts at 45 in a row of 45
+set A1 "Umsatz im ersten Quartal"
+set B1 "Umsatz im"
+set C1 "Umsatz Umsatz Umsatz"
+set D1 "Zweiundzwanzigtausend"
+set E1 "1234 5678 1234 5678 1234"
+set F1 "Kosten der Einrichtung und des Betriebs im ersten Jahr"
+set G1 "Ein sehr langer Satz, der in vielen Zeilen steht, weil er nicht in eine passt"
+set H1 "Eins\nZwei\nDrei\nVier\nUnd noch eine lange Zeile"
+format A1:H1 wrap=1 rotation=45
+height 1:1 45
+width A:H auto
+== columns of texts at 45 in a row of 90
+set A1 "Umsatz im ersten Quartal"
+set B1 "Umsatz im"
+set C1 "Umsatz Umsatz Umsatz"
+set D1 "Zweiundzwanzigtausend"
+set E1 "1234 5678 1234 5678 1234"
+set F1 "Kosten der Einrichtung und des Betriebs im ersten Jahr"
+set G1 "Ein sehr langer Satz, der in vielen Zeilen steht, weil er nicht in eine passt"
+set H1 "Eins\nZwei\nDrei\nVier\nUnd noch eine lange Zeile"
+format A1:H1 wrap=1 rotation=45
+height 1:1 90
+width A:H auto
+== columns of texts at -45 in a row of 45
+set A1 "Umsatz im ersten Quartal"
+set B1 "Umsatz im"
+set C1 "Umsatz Umsatz Umsatz"
+set D1 "Zweiundzwanzigtausend"
+set E1 "1234 5678 1234 5678 1234"
+set F1 "Kosten der Einrichtung und des Betriebs im ersten Jahr"
+set G1 "Ein sehr langer Satz, der in vielen Zeilen steht, weil er nicht in eine passt"
+set H1 "Eins\nZwei\nDrei\nVier\nUnd noch eine lange Zeile"
+format A1:H1 wrap=1 rotation=-45
+height 1:1 45
+width A:H auto
+== columns of texts at -45 in a row of 90
+set A1 "Umsatz im ersten Quartal"
+set B1 "Umsatz im"
+set C1 "Umsatz Umsatz Umsatz"
+set D1 "Zweiundzwanzigtausend"
+set E1 "1234 5678 1234 5678 1234"
+set F1 "Kosten der Einrichtung und des Betriebs im ersten Jahr"
+set G1 "Ein sehr langer Satz, der in vielen Zeilen steht, weil er nicht in eine passt"
+set H1 "Eins\nZwei\nDrei\nVier\nUnd noch eine lange Zeile"
+format A1:H1 wrap=1 rotation=-45
+height 1:1 90
+width A:H auto
+== columns of texts at 15 in a row of 45
+set A1 "Umsatz im ersten Quartal"
+set B1 "Umsatz im"
+set C1 "Umsatz Umsatz Umsatz"
+set D1 "Zweiundzwanzigtausend"
+set E1 "1234 5678 1234 5678 1234"
+set F1 "Kosten der Einrichtung und des Betriebs im ersten Jahr"
+set G1 "Ein sehr langer Satz, der in vielen Zeilen steht, weil er nicht in eine passt"
+set H1 "Eins\nZwei\nDrei\nVier\nUnd noch eine lange Zeile"
+format A1:H1 wrap=1 rotation=15
+height 1:1 45
+width A:H auto
+== columns of texts at 15 in a row of 90
+set A1 "Umsatz im ersten Quartal"
+set B1 "Umsatz im"
+set C1 "Umsatz Umsatz Umsatz"
+set D1 "Zweiundzwanzigtausend"
+set E1 "1234 5678 1234 5678 1234"
+set F1 "Kosten der Einrichtung und des Betriebs im ersten Jahr"
+set G1 "Ein sehr langer Satz, der in vielen Zeilen steht, weil er nicht in eine passt"
+set H1 "Eins\nZwei\nDrei\nVier\nUnd noch eine lange Zeile"
+format A1:H1 wrap=1 rotation=15
+height 1:1 90
+width A:H auto
+== columns of texts at -15 in a row of 45
+set A1 "Umsatz im ersten Quartal"
+set B1 "Umsatz im"
+set C1 "Umsatz Umsatz Umsatz"
+set D1 "Zweiundzwanzigtausend"
+set E1 "1234 5678 1234 5678 1234"
+set F1 "Kosten der Einrichtung und des Betriebs im ersten Jahr"
+set G1 "Ein sehr langer Satz, der in vielen Zeilen steht, weil er nicht in eine passt"
+set H1 "Eins\nZwei\nDrei\nVier\nUnd noch eine lange Zeile"
+format A1:H1 wrap=1 rotation=-15
+height 1:1 45
+width A:H auto
+== columns of texts at -15 in a row of 90
+set A1 "Umsatz im ersten Quartal"
+set B1 "Umsatz im"
+set C1 "Umsatz Umsatz Umsatz"
+set D1 "Zweiundzwanzigtausend"
+set E1 "1234 5678 1234 5678 1234"
+set F1 "Kosten der Einrichtung und des Betriebs im ersten Jahr"
+set G1 "Ein sehr langer Satz, der in vielen Zeilen steht, weil er nicht in eine passt"
+set H1 "Eins\nZwei\nDrei\nVier\nUnd noch eine lange Zeile"
+format A1:H1 wrap=1 rotation=-15
+height 1:1 90
+width A:H auto
+== columns of texts at 75 in a row of 45
+set A1 "Umsatz im ersten Quartal"
+set B1 "Umsatz im"
+set C1 "Umsatz Umsatz Umsatz"
+set D1 "Zweiundzwanzigtausend"
+set E1 "1234 5678 1234 5678 1234"
+set F1 "Kosten der Einrichtung und des Betriebs im ersten Jahr"
+set G1 "Ein sehr langer Satz, der in vielen Zeilen steht, weil er nicht in eine passt"
+set H1 "Eins\nZwei\nDrei\nVier\nUnd noch eine lange Zeile"
+format A1:H1 wrap=1 rotation=75
+height 1:1 45
+width A:H auto
+== columns of texts at 75 in a row of 90
+set A1 "Umsatz im ersten Quartal"
+set B1 "Umsatz im"
+set C1 "Umsatz Umsatz Umsatz"
+set D1 "Zweiundzwanzigtausend"
+set E1 "1234 5678 1234 5678 1234"
+set F1 "Kosten der Einrichtung und des Betriebs im ersten Jahr"
+set G1 "Ein sehr langer Satz, der in vielen Zeilen steht, weil er nicht in eine passt"
+set H1 "Eins\nZwei\nDrei\nVier\nUnd noch eine lange Zeile"
+format A1:H1 wrap=1 rotation=75
+height 1:1 90
+width A:H auto
+== columns of stacked texts in a row of 45
+set A1 "Umsatz im ersten Quartal"
+set B1 "Umsatz im"
+set C1 "Umsatz Umsatz Umsatz"
+set D1 "Zweiundzwanzigtausend"
+set E1 "1234 5678 1234 5678 1234"
+set F1 "Kosten der Einrichtung und des Betriebs im ersten Jahr"
+set G1 "Ein sehr langer Satz, der in vielen Zeilen steht, weil er nicht in eine passt"
+set H1 "Eins\nZwei\nDrei\nVier\nUnd noch eine lange Zeile"
+format A1:H1 wrap=1 rotation=stacked
+height 1:1 45
+width A:H auto
+== columns of stacked texts in a row of 90
+set A1 "Umsatz im ersten Quartal"
+set B1 "Umsatz im"
+set C1 "Umsatz Umsatz Umsatz"
+set D1 "Zweiundzwanzigtausend"
+set E1 "1234 5678 1234 5678 1234"
+set F1 "Kosten der Einrichtung und des Betriebs im ersten Jahr"
+set G1 "Ein sehr langer Satz, der in vielen Zeilen steht, weil er nicht in eine passt"
+set H1 "Eins\nZwei\nDrei\nVier\nUnd noch eine lange Zeile"
+format A1:H1 wrap=1 rotation=stacked
+height 1:1 90
+width A:H auto

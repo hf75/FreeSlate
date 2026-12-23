@@ -1,0 +1,31 @@
+# 16.0.20625
+# 30EB3166927FB24E
+== cells B5:D7
+format collapsedLevelsAreSubtotals=1 fieldPosition=0 0:0
+format collapsedLevelsAreSubtotals=1 fieldPosition=0 0:1
+format collapsedLevelsAreSubtotals=1 fieldPosition=0 0:2
+== cells B5:D6
+format collapsedLevelsAreSubtotals=1 fieldPosition=0 0:0
+format collapsedLevelsAreSubtotals=1 fieldPosition=0 0:1
+== cells A5:A6
+format dataOnly=0 labelOnly=1 fieldPosition=0 0:0,1
+== cells A5:A7
+format dataOnly=0 labelOnly=1 fieldPosition=0 0:*
+== cells B6:D7
+format collapsedLevelsAreSubtotals=1 fieldPosition=0 0:1
+format collapsedLevelsAreSubtotals=1 fieldPosition=0 0:2
+== cells A6:D6
+format collapsedLevelsAreSubtotals=1 fieldPosition=0 0:1
+format dataOnly=0 labelOnly=1 fieldPosition=0 0:1
+== cells B5:C7
+format collapsedLevelsAreSubtotals=1 fieldPosition=0 0:0 2(selected=0):*
+format collapsedLevelsAreSubtotals=1 fieldPosition=0 0:1 2(selected=0):*
+format collapsedLevelsAreSubtotals=1 fieldPosition=0 0:2 2(selected=0):*
+== cells D5:D7
+format field=0 grandCol=1 collapsedLevelsAreSubtotals=1 axis=axisRow fieldPosition=0 0:0
+format field=0 grandCol=1 collapsedLevelsAreSubtotals=1 axis=axisRow fieldPosition=0 0:1
+format field=0 grandCol=1 collapsedLevelsAreSubtotals=1 axis=axisRow fieldPosition=0 0:2
+== cells A4
+format field=0 type=button dataOnly=0 labelOnly=1 outline=0 axis=axisRow fieldPosition=0
+== cells A3
+format type=origin dataOnly=0 labelOnly=1 outline=0 fieldPosition=0

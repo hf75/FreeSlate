@@ -1,0 +1,54 @@
+# Cells of a table with no totals, two fields on the rows in tabular form.
+data cube
+source Data!A1:F25
+place P!A3
+row A
+row B
+column C
+value N sum "Total N"
+layout tabular
+set field A Subtotals off
+set table RowGrand false
+set table ColumnGrand false
+
+cells A3
+cells B3
+cells C3
+cells D3
+cells A4
+cells B4
+cells C4
+cells D4
+cells A5
+cells B5
+cells C5
+cells D5
+cells A6
+cells B6
+cells C6
+cells D6
+cells A7
+cells B7
+cells C7
+cells D7
+cells A5:A10
+cells B5:B10
+cells C5:D10
+cells C5:C10
+cells A5:D5
+cells C5:D5
+cells A5:B6
+cells A3:D10
+cells A5:A6
+cells C5:C6
+cells C5:D8
+cells C6:D7
+cells C7:D10
+cells A5:A8
+cells A6:A7
+cells B6:B7
+cells C5:D7
+cells B5:B8
+cells A5:B8
+cells C6:D8
+cells C5:C8

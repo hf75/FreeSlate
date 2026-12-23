@@ -760,7 +760,7 @@ static partial class TableEditor
     }
 
     static void Keep(XElement column, FormatChange look, Stylesheet styles) =>
-        column.SetAttributeValue("dataDxfId", look.Parts == 0 ? null : styles.AddDifferentialFormat(Stylesheet.Differential(look, styles, whole: false)));
+        column.SetAttributeValue("dataDxfId", look.Parts == 0 ? null : styles.AddDifferentialFormat(Stylesheet.Differential(look, styles, named: true)));
 
     /// <summary>
     /// Gives the cells of data their formats: the old ones by their rows, new cells that of their column.

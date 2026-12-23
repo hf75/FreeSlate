@@ -1,0 +1,75 @@
+# Cells of a table with two filters above it.
+data cube
+source Data!A1:F25
+place P!A3
+page C
+page D
+row A
+column B
+value N sum "Total N"
+
+cells A3
+cells B3
+cells C3
+cells D3
+cells A4
+cells B4
+cells C4
+cells D4
+cells A5
+cells B5
+cells C5
+cells D5
+cells A6
+cells B6
+cells C6
+cells D6
+cells A7
+cells B7
+cells C7
+cells D7
+cells A8
+cells B8
+cells C8
+cells D8
+cells A9
+cells B9
+cells C9
+cells D9
+cells A10
+cells B10
+cells C10
+cells D10
+cells A3:B4
+cells A3:A4
+cells B3:B4
+cells A3:B3
+cells A3:D10
+cells A6:D10
+cells A5:D5
+cells A2:D10
+pick "C" 0
+pick "C" 1
+pick "C" 2
+pick "C" 3
+pick "C" 15
+pick "D" 0
+pick "D" 1
+pick "D" 2
+pick "D" 3
+pick "D" 15
+pick "C[All]" 0
+pick "C[All]" 1
+pick "C[All]" 2
+pick "C[All]" 3
+pick "C[All]" 15
+pick "D[All]" 0
+pick "D[All]" 1
+pick "D[All]" 2
+pick "D[All]" 3
+pick "D[All]" 15
+pick "" 0
+pick "" 1
+pick "" 2
+pick "" 3
+pick "" 15

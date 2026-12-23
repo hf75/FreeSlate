@@ -1,0 +1,260 @@
+# The records of a value on a sheet of their own.
+== a value
+base P
+pivot cube "row A" "column C" "value N sum T"
+pivot-details B5
+pivot-done
+== two values
+base P
+pivot cube "row A" "column C" "value N sum T"
+pivot-details B5
+pivot-details C6
+pivot-done
+== a total of a row
+base P
+pivot cube "row A" "column C" "value N sum T"
+pivot-details D5
+pivot-done
+== a total of a column
+base P
+pivot cube "row A" "column C" "value N sum T"
+pivot-details B8
+pivot-done
+== all records
+base P
+pivot cube "row A" "column C" "value N sum T"
+pivot-details D8
+pivot-done
+== an item with others inside
+base P
+pivot cube "row A" "row B" "column C" "value N sum T"
+pivot-details B5
+pivot-done
+== an inner item
+base P
+pivot cube "row A" "row B" "column C" "value N sum T"
+pivot-details C6
+pivot-done
+== a subtotal
+base P
+pivot cube "row A" "row B" "column C" "value N sum T" "layout tabular"
+pivot-details E7
+pivot-done
+== a closed item
+base P
+pivot cube "row A" "row B" "column C" "value N sum T"
+pivot "collapse A Ax"
+pivot-details B5
+pivot-done
+== the second data field
+base P
+pivot cube "row A" "value N sum T" "value M sum U"
+pivot-details C5
+pivot-done
+== a filter that shows one item
+base P
+pivot cube "page D" "row A" "value N sum T" "filter D Dy"
+pivot-details B5
+pivot-done
+== a filter that shows some items
+base P
+pivot cube "page A" "row B" "value N sum T" "hide A Ay"
+pivot-details B5
+pivot-done
+== hidden items in the grand total
+base P
+pivot cube "row A" "column C" "value N sum T"
+pivot "hide A Ay"
+pivot-details D7
+pivot-done
+== a value without records
+base P
+pivot gaps "row A" "row B" "column C" "value N sum T"
+pivot-details B6
+pivot-details C6
+pivot-done
+== a filter by value
+base P
+pivot cube "row A" "column C" "value N sum T"
+pivot "pfilter A xlTopCount 1 T"
+pivot-details D6
+pivot-done
+== a filter by caption
+base P
+pivot cube "row A" "column C" "value N sum T"
+pivot "pfilter A xlCaptionContains y"
+pivot-details D6
+pivot-done
+== records with dates
+base P
+pivot dates "row Kind" "value Amount sum T"
+pivot-details B4
+pivot-done
+== grouped dates
+base P
+pivot dates "row Day" "value Amount sum T" "group Day years"
+pivot-details B4
+pivot-done
+== grouped by months and years
+base P
+pivot dates "row Day" "value Amount sum T" "group Day months years"
+pivot-details B5
+pivot-done
+== grouped numbers
+base P
+pivot numbers "row Age" "value Amount sum T" "group Age auto auto 20"
+pivot-details B5
+pivot-done
+== grouped items
+base P
+pivot sales "row Region" "value Amount sum T" "groupitems Region East West"
+pivot-details B4
+pivot-done
+== a calculated field
+base P
+pivot cube "row A" "column C" "value N sum T"
+pivot "calcfield Double =N*2" "value Double sum E"
+pivot-details C6
+pivot-done
+== a calculated item
+base P
+pivot cube "row A" "column C" "value N sum T"
+pivot "calcitem A Sum =Ax+Ay"
+pivot-details B8
+pivot-done
+== percent of the total
+base P
+pivot cube "row A" "column C" "value N sum T"
+pivot "set data T Calculation percentOfTotal"
+pivot-details C6
+pivot-done
+== a count
+base P
+pivot cube "row A" "column C" "value N count T"
+pivot-details B5
+pivot-done
+== blanks and errors
+base P
+pivot blanks "row Region" "value Units count T"
+pivot-details B4
+pivot-done
+== blank labels
+base P
+pivot blanks "row Region" "value Units count T"
+pivot-details B7
+pivot-done
+== values of every type
+base P
+pivot types "row Kind" "value Amount sum T"
+pivot-details B4
+pivot-done
+== data fields only
+base P
+pivot cube "value N sum T" "value M sum U"
+pivot-details A4
+pivot-done
+== one data field only
+base P
+pivot cube "value N sum T"
+pivot-details A4
+pivot-done
+== a source changed since
+base P
+pivot cube "row A" "column C" "value N sum T"
+pivot "change Data!E2 1000"
+pivot-details B5
+pivot-done
+== fields renamed
+base P
+pivot cube "row A" "column C" "value N sum T"
+pivot "set field A Caption Letter"
+pivot-details B5
+pivot-done
+== numbers of formats
+base P
+pivot cube "row A" "column C" "value N sum T"
+pivot "set data T NumberFormat 0.00"
+pivot-details B5
+pivot-done
+== details not allowed
+base P
+pivot cube "row A" "column C" "value N sum T"
+pivot "set table EnableDrilldown false"
+pivot-details B5
+pivot-done
+== names with dates as headers
+base P
+pivot headers "row Kind" "value Amount sum T"
+pivot-details B4
+pivot-done
+== no records
+base P
+pivot gaps "row A" "row B" "column C" "value N sum T"
+pivot-details B8
+pivot-done
+== all records, sorted the other way
+base P
+pivot cube "row A" "column C" "value N sum T"
+pivot "sort A descending"
+pivot-details D8
+pivot-done
+== all records, an item moved
+base P
+pivot cube "row A" "column C" "value N sum T"
+pivot "move A Az 1"
+pivot-details D8
+pivot-done
+== all records, dates grouped
+base P
+pivot dates "row Day" "column Kind" "value Amount sum T" "group Day years"
+pivot-details D9
+pivot-done
+== all records, numbers grouped
+base P
+pivot numbers "row Age" "value Amount sum T" "group Age auto auto 20"
+pivot-details B8
+pivot-done
+== a group of items
+base P
+pivot sales "row Region" "value Amount sum T" "groupitems Region East West"
+pivot-details B4
+pivot-done
+== all records of two data fields
+base P
+pivot cube "row A" "column C" "value N sum T" "value M sum U"
+pivot-details F9
+pivot-done
+== times
+base P
+pivot times "column Time" "value Amount sum T"
+pivot-details B5
+pivot-done
+== a new item since
+base P
+pivot cube "row A" "column C" "value N sum T"
+pivot "change Data!A2 Aa" refresh
+pivot-details D9
+pivot-done
+== several ranges
+base P
+pivot quarters "consolidate North!A1:D4 North" "consolidate South!A1:E5 South" "place P!A3"
+pivot-details B5
+pivot-details F9
+pivot-done
+== a label opened and closed
+base P
+pivot cube "row A" "row B" "column C" "value N sum T"
+label-details A5 false
+label-details A8 false
+label-details A5 true
+pivot-done
+== a label inside opened and closed
+base P
+pivot cube "row A" "row B" "row D" "value N sum T"
+label-details A5 false
+pivot-done
+== a grand total opened
+base P
+pivot cube "row A" "column C" "value N sum T"
+label-details A8 false
+pivot-done

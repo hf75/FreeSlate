@@ -1,0 +1,15 @@
+<t>
+  <boolean>TRUE</boolean>
+  <date>1900-01-01</date>
+  <dateTime>2026-01-31T24:00:00</dateTime>
+  <decimal>.5</decimal>
+  <double>NaN</double>
+  <float>-0</float>
+  <gYear>2026Z</gYear>
+  <gYearMonth>2026-13</gYearMonth>
+  <int>007</int>
+  <integer></integer>
+  <string>x	y
+z</string>
+  <anyType> a </anyType>
+</t>

@@ -33,7 +33,7 @@ public sealed partial class PivotCache
     }
 
     /// <summary>Takes the records a connection gave in place of the old ones, and lays out every pivot table that summarizes them.</summary>
-    internal void Refill(SourceCells source) => Refresh(null, () => Outside(source));
+    internal void Refill(SourceCells source) => Refresh(null, source: () => Outside(source));
 
     /// <summary>Asks the connection the cache takes its records from.</summary>
     void RefreshOutside()
