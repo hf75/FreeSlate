@@ -1,0 +1,60 @@
+# a83f49b6e15109c3 Excel 16.0.20625
+table Texts: 3000 rows
+column Texts[Index]: WholeNumber
+column Texts[Name]: Text
+column Texts[Greek]: Text
+column Texts[Script]: Text
+column Texts[Mixed]: Text
+column Texts[Few]: Text
+column Texts[Long]: Text
+column Texts[Face]: Text
+column Texts[Odd]: Text
+column Texts[Skew]: Text
+table Alike: 31 rows
+column Alike[Index]: WholeNumber
+column Alike[Case]: Text
+values Texts[Index]: 1c4a2da409dc84c0
+values Texts[Name]: 3b3623650c3a6724
+values Texts[Greek]: 0fb901f15e862399
+values Texts[Script]: 6c82e1d96a9a9ca6
+values Texts[Mixed]: 72bdf7aaf7b7b887
+values Texts[Few]: 54e473a5e0e0bc74
+values Texts[Long]: 9ca16f10e453a266
+values Texts[Face]: 62f8d005e1d16432
+values Texts[Odd]: f4c714544bce9482
+values Texts[Skew]: 732cef95c96b654f
+values Texts: a650af919dd3db66
+values Alike[Index]: da53e443fff30db9
+values Alike[Case]: ab8ef38fec509ba2
+values Alike: c5e1513aa5229ca2
+row Alike: 1 | "abc"
+row Alike: 10 | "a­bc"
+row Alike: 11 | "あ"
+row Alike: 12 | "ア"
+row Alike: 13 | "I"
+row Alike: 14 | "I"
+row Alike: 15 | "ı"
+row Alike: 16 | "İ"
+row Alike: 17 | "Ǆ"
+row Alike: 18 | "Ǆ"
+row Alike: 19 | "Ǆ"
+row Alike: 2 | "abc"
+row Alike: 20 | "Σ"
+row Alike: 21 | "Σ"
+row Alike: 22 | "Σ"
+row Alike: 23 | "a\tb"
+row Alike: 24 | "a b"
+row Alike: 25 | "  lead"
+row Alike: 26 | ""
+row Alike: 27 | " "
+row Alike: 28 | ""
+row Alike: 29 | "ẞ"
+row Alike: 3 | "abc"
+row Alike: 30 | "ß"
+row Alike: 31 | "ss"
+row Alike: 4 | "abc"
+row Alike: 5 | "äbc"
+row Alike: 6 | "äbc"
+row Alike: 7 | "ａbc"
+row Alike: 8 | "äbc"
+row Alike: 9 | "a-bc"

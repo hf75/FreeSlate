@@ -1,0 +1,582 @@
+# When values are worked out: only what is asked for, once, and errors where they are read.
+
+count := (n) => List.Count(List.Numbers(1, n))
+
+# --- Steps, fields and items are evaluated when they are needed.
+? let a = error "x" in 1
+? let a = error "x", b = 2 in b
+? [a = error "x"][a]
+? [a = error "x", b = 1]
+? {error "x", 1}{1}
+? {error "x", 1}
+? List.Count({error "x", 1})
+? List.First({1, error "x"})
+? List.Last({error "x", 1})
+? List.FirstN({1, 2, error "x"}, 2)
+? List.Sum({1, error "x"})
+? List.Transform({1, 2}, (x) => error "x")
+? List.Count(List.Transform({1, 2}, (x) => error "x"))
+? List.Select({1, 2, 3}, (x) => if x = 2 then error "x" else true)
+? Record.FieldNames([a = error "x"])
+? Record.FieldValues([a = error "x", b = 1])
+? #table({"a"}, {{error "x"}, {1}})
+? #table({"a"}, {{error "x"}, {1}}){1}
+? #table({"a"}, {{1}, error "x"})
+? #table({"a"}, {{1}, error "x"}){0}
+? #table({"a"}, {{1}, error "x"}){1}
+? Table.RowCount(#table({"a"}, {{1}, error "x"}))
+? if true then 1 else error "x"
+? if error "x" then 1 else 2
+? ((x) => 1)(error "x")
+? ((x, optional y) => 1)(1, error "x")
+? (each 1)(error "x")
+? {1, 2}{error "x"}
+? (error "x"){0}
+? (error "x")[a]
+? (error "x")(1)
+? (error "x") + (error "y")
+? 1 + (error "y")
+? (error "x") and false
+? false and (error "x")
+? true or (error "x")
+? null and (error "x")
+? null or (error "x")
+? (error "x") = 1
+? 1 = (error "x")
+? {error "x"} = {error "y"}
+? {1, error "x"} = {2, error "y"}
+? {1, error "x"} = {1, error "y"}
+? {1, error "x"} = {1}
+? [a = 1, b = error "x"] = [a = 2, b = error "x"]
+? [a = 1, b = error "x"] = [a = 1]
+? 1 meta (error "x")
+? 1 meta [a = error "x"]
+? Value.Metadata(1 meta [a = error "x"])
+? [a = 1] & [b = error "x"]
+? let x = {1, error "a"} in x{0}
+? let f = (x) => x{0} in f({1, error "a"})
+? -(error "x")
+? (error "x") is number
+? (error "x") as number
+? type (error "x")
+? type {error "x"}
+
+# --- Values that need themselves.
+? let a = @a in a
+? let a = b, b = a in a
+? let a = b + 1, b = a + 1 in b
+? [a = b, b = a][a]
+? let a = {1, @a} in a{1}{1}{1}{0}
+? let a = [b = 1, c = @a[b]] in a[c]
+? let a = {b}, b = {a} in b{0}{0}{0}{0} = 1
+? let a = try @a otherwise 5 in a
+? let a = 1 + (try @a otherwise 5) in a
+? let l = {0, l{0} + 1} in 1
+? let l = {0, @l{0} + 1, @l{1} + 1, @l{2} + 1} in l
+? let l = List.Generate(() => 1, (x) => x < 100, (x) => x * 2) in l
+? let even = (n) => if n = 0 then true else odd(n - 1), odd = (n) => if n = 0 then false else even(n - 1) in even(100)
+? let fib = (n) => if n < 2 then n else @fib(n - 1) + @fib(n - 2) in fib(15)
+
+# --- Functions calling themselves deeply.
+?! let f = (n) => if n = 0 then 0 else 1 + @f(n - 1) in f(1000)
+?! let f = (n) => if n = 0 then 0 else 1 + @f(n - 1) in f(10000)
+?! let f = (n) => if n = 0 then 0 else @f(n - 1) in f(1000)
+?! let f = (n) => if n = 0 then 0 else @f(n - 1) in f(10000)
+?! let f = (n) => if n = 0 then 0 else @f(n - 1) in f(100000)
+
+# --- Errors: what may be raised.
+? error "text"
+? error ""
+? error null
+? error 1
+? error true
+? error {1}
+? error []
+? error [Reason = "r"]
+? error [Message = "m"]
+? error [Detail = 1]
+? error [Reason = "r", Message = "m"]
+? error [Reason = "r", Message = "m", Detail = {1, 2}]
+? error [Reason = "r", Message = "m", Detail = 1, Other = 2]
+? error [Reason = null, Message = null, Detail = null]
+? error [Reason = 1, Message = "m"]
+? error [Reason = "r", Message = 1]
+? error [Reason = "r", Message.Format = "#{0} and #{1}", Message.Parameters = {1, "b"}]
+? error [Reason = "r", Message = "m", Message.Format = "#{0} and #{1}", Message.Parameters = {1, "b"}]
+? error [Reason = "r", Message.Format = "#{0} and #{1}", Message.Parameters = {1}]
+? error [Reason = "r", Message.Format = "#{a}", Message.Parameters = [a = 1]]
+? error [Reason = "r", Message.Format = "plain"]
+? error [Reason = "r", Message.Parameters = {1}]
+? error [Reason = "r", Message = "m", ErrorCode = "E1"]
+? error Error.Record("r")
+? error Error.Record("r", "m")
+? error Error.Record("r", "m", "d")
+? error Error.Record("r", "m", "d", {1})
+? error Error.Record("r", "m #{0}", "d", {1})
+? error Error.Record("r", "m", "d", {1}, "E1")
+? error Error.Record("r", null, null)
+? error Error.Record("", "m")
+? error (try error "a")[Error]
+? error (try error [Reason = "r", Message = "m", Detail = 5])[Error]
+? error (error "inner")
+? error [Reason = "r", Message = "m", Detail = error "inner"]
+? error [Reason = error "inner"]
+
+# --- Error.Record as a value.
+? Error.Record("r")
+? Error.Record("r", "m", 1)
+? Error.Record("r", "m #{0}", null, {1})
+? Error.Record("r", "m #{0}", null, {1}, "E")
+? Record.FieldNames(Error.Record("r"))
+? Value.Type(Error.Record("r"))
+? Error.Record(null)
+? Error.Record(1)
+? Error.Record("r", 1)
+
+# --- try.
+? try 1
+? try error "a"
+? try error [Reason = "r", Message = "m", Detail = 1]
+? try 1 / 0
+? try "a" + 1
+? (try 1)[HasError]
+? (try error "a")[HasError]
+? (try error "a")[Error][Message]
+? (try error "a")[Error][Reason]
+? (try error "a")[Error][Detail]
+? (try error "a")[Error][Message.Format]
+? (try error "a")[Error][Message.Parameters]
+? (try error "a")[Error][ErrorCode]
+? (try error "a")[Value]
+? (try 1)[Error]
+? (try 1)[Value]
+? Record.FieldNames(try 1)
+? Record.FieldNames(try error "a")
+? Value.Type(try 1)
+? Value.Type(try error "a")
+? Value.Type((try error "a")[Error])
+? try {error "a"}
+? (try {error "a"})[HasError]
+? try [a = error "a"]
+? (try [a = error "a"])[Value][a]
+? try (try error "a")
+? try error "a" otherwise {1}
+? try error "a" otherwise null
+? try 1 otherwise error "b"
+? try {error "a"} otherwise 1
+? try {error "a"}{0} otherwise 1
+? try [a = error "b"][a] otherwise 1
+? try error "a" catch (e) => e
+? try error "a" catch (e) => e[Reason]
+? try error [Reason = "r", Message = "m", Detail = {1}] catch (e) => e[Detail]
+? try 1 catch (e) => 2
+? try error "a" catch () => 2
+? try error "a" catch (e) => try error "b" catch (e) => e[Message]
+? let x = try error "a" in x[Error][Message]
+? let x = try Number.FromText("abc") in x[HasError]
+? (try Number.FromText("abc"))[Error][Reason]
+? try foo otherwise 1
+? try let a = 1 in a + "x" otherwise 2
+? try 1 as text otherwise "no"
+? (try 1 as text)[Error][Detail]
+? (try [a = 1][b])[Error][Detail]
+? (try [a = 1][b])[Error][Reason]
+? (try {1}{1})[Error][Reason]
+? (try #date(2024, 13, 1))[Error][Reason]
+? (try #date(2024, 13, 1))[Error][Detail]
+? (try Date.FromText("abc"))[Error][Reason]
+? (try Date.FromText("abc"))[Error][Detail]
+? (try Json.Document("{"))[Error][Reason]
+? (try Record.Field([a = 1], "b"))[Error][Reason]
+? (try List.First({}, error "z"))[Error][Message]
+? (try ...)[Error][Reason]
+? (try Expression.Evaluate("1 +"))[Error][Reason]
+
+# --- What an error remembers.
+? let e = try error "a", f = try error e[Error] in f[Error] = e[Error]
+? let e = error "a" in {try e, try e}
+? let x = [a = error "q"], y = try x[a], z = try x[a] in {y[HasError], z[HasError]}
+
+# --- Metadata.
+? 1 meta [a = 1]
+? {1 meta [a = 1]}
+? [x = 1 meta [a = 1]]
+? [x = 1 meta [a = 1]][x]
+? (1 meta [a = 1]) meta [b = 2]
+? (1 meta [a = 1]) meta [a = 2]
+? (1 meta [a = 1]) meta []
+? Value.Metadata(1)
+? Value.Metadata(1 meta [])
+? Value.Metadata({1} meta [a = 1])
+? Value.Metadata(null meta [a = 1])
+? Value.RemoveMetadata(1 meta [a = 1])
+? Value.RemoveMetadata(1 meta [a = 1, b = 2], "a")
+? Value.RemoveMetadata(1 meta [a = 1, b = 2], {"a", "b"})
+? Value.RemoveMetadata(1 meta [a = 1, b = 2], {"c"})
+? Value.ReplaceMetadata(1 meta [a = 1], [b = 2])
+? Value.ReplaceMetadata(1, [b = 2])
+? Value.ReplaceMetadata(1, null)
+? let x = 1 meta [a = 1] in x
+? let f = (x) => Value.Metadata(x) in f(1 meta [a = 1])
+? let f = (x) => x in f(1 meta [a = 1])
+? (1 meta [a = 1]) + 0
+? (1 meta [a = 1]) as number
+? if (true meta [a = 1]) then 1 else 2
+? {1 meta [a = 1]}{0}
+? List.First({1 meta [a = 1]})
+? List.Transform({1 meta [a = 1]}, each _)
+? List.Sum({1 meta [a = 1]})
+? Text.Upper("a" meta [a = 1])
+? #table({"a"}, {{1 meta [a = 1]}}){0}[a]
+? "a" meta [a = 1, b = "x", c = {1}, d = [e = 2]]
+? "a" meta [a = "b" meta [c = "d"]]
+? type number meta [a = 1]
+? (type number) meta [a = 1]
+? ((x) => x) meta [a = 1]
+? (((x) => x) meta [a = 1])(5)
+? Value.Metadata(((x) => x) meta [a = 1])
+? Value.Metadata(type number)
+? Value.Metadata((x) => x)
+? Value.Metadata(Value.Type((x) => x))
+? 1 meta null
+? 1 meta "a"
+? 1 meta {1}
+
+# --- Texts as formulas.
+? Expression.Evaluate("1 + 1")
+? Expression.Evaluate("List.Count({1,2})")
+? Expression.Evaluate("List.Count({1,2})", #shared)
+? Expression.Evaluate("List.Count({1,2})", [List.Count = List.Count])
+? Expression.Evaluate("a + b", [a = 1, b = 2])
+? Expression.Evaluate("a + b", [a = 1])
+? Expression.Evaluate("a", [a = error "x"])
+? Expression.Evaluate("[a]", [_ = [a = 5]])
+? Expression.Evaluate("_", [_ = 5])
+? Expression.Evaluate("let x = 1 in x", null)
+? Expression.Evaluate("#date(2024,1,1)")
+? Expression.Evaluate("#date(2024,1,1)", [])
+? Expression.Evaluate("#shared")
+? Expression.Evaluate("Record.FieldCount(#shared)", #shared) > 0
+? Expression.Evaluate("type number")
+? Expression.Evaluate("(x) => x + 1")(2)
+? Expression.Evaluate("Expression.Evaluate(""1 + 2"")", #shared)
+? Expression.Evaluate("")
+? Expression.Evaluate(" ")
+? Expression.Evaluate("// nothing")
+? Expression.Evaluate(null)
+? Expression.Evaluate(1)
+? Expression.Evaluate("a b")
+? Expression.Evaluate("""")
+? Expression.Evaluate("1#(lf)+#(lf)foo")
+? Expression.Evaluate("1#(cr)#(lf)+#(cr)foo")
+? Expression.Evaluate("""#(0001F600)"" & foo")
+? Expression.Evaluate("#(tab)foo")
+? Expression.Constant(1)
+? Expression.Constant("a""b#(lf)")
+? Expression.Constant(null)
+? Expression.Constant(true)
+? Expression.Constant({1})
+? Expression.Constant([a = 1])
+? Expression.Constant(#date(2024,1,2))
+? Expression.Constant(#time(1,2,3))
+? Expression.Constant(#datetime(2024,1,2,3,4,5.5))
+? Expression.Constant(#datetimezone(2024,1,2,3,4,5,1,30))
+? Expression.Constant(#duration(1,2,3,4))
+? Expression.Constant(#binary({1,2}))
+? Expression.Constant(type number)
+? Expression.Constant(1.5)
+? Expression.Constant(-1.5)
+? Expression.Constant(#infinity)
+? Expression.Constant(#nan)
+? Expression.Constant(0.1)
+? Expression.Constant(1/3)
+? Expression.Constant(1e100)
+? Expression.Constant(each _)
+? Expression.Constant(#table({"a"},{{1}}))
+? Expression.Identifier("a")
+? Expression.Identifier("a b")
+? Expression.Identifier("let")
+? Expression.Identifier("a.b")
+? Expression.Identifier("a.")
+? Expression.Identifier("1a")
+? Expression.Identifier("")
+? Expression.Identifier("a""b")
+? Expression.Identifier("ä")
+? Expression.Identifier("#date")
+? Expression.Identifier(null)
+? Expression.Identifier("a#(lf)")
+
+# --- What the language's own functions make of their arguments.
+? #date(2024, 1, 1)
+? #date(2024.5, 1, 1)
+? #date("2024", 1, 1)
+? #date(null, 1, 1)
+? #date(2024, null, 1)
+? #date(0, 1, 1)
+? #date(10000, 1, 1)
+? #date(2024, 0, 1)
+? #date(2024, 2, 30)
+? #date(2023, 2, 29)
+? #date(2024, 1)
+? #date(2024, 1, 1, 1)
+? #date(9999, 12, 31)
+? #date(1, 1, 1)
+? #time(1, 2, 3)
+? #time(1, 2, 3.4567891)
+? #time(1, 2, 3.45678919)
+? #time(24, 0, 0)
+? #time(24, 0, 1)
+? #time(23, 60, 0)
+? #time(23, 0, 60)
+? #time(-1, 0, 0)
+? #time(1.5, 0, 0)
+? #time(null, 0, 0)
+? #time("1", 0, 0)
+? #datetime(2024, 1, 1, 12, 30, 15.5)
+? #datetime(2024, 1, 1, 24, 0, 0)
+? #datetime(2024, 1, 1, 0, 60, 0)
+? #datetime(null, 1, 1, 0, 0, 0)
+? #datetimezone(2024, 1, 1, 12, 0, 0, 14, 0)
+? #datetimezone(2024, 1, 1, 12, 0, 0, 15, 0)
+? #datetimezone(2024, 1, 1, 12, 0, 0, -14, 0)
+? #datetimezone(2024, 1, 1, 12, 0, 0, 0, 60)
+? #datetimezone(2024, 1, 1, 12, 0, 0, 1, -30)
+? #datetimezone(2024, 1, 1, 12, 0, 0, -1, -30)
+? #datetimezone(1, 1, 1, 0, 0, 0, 1, 0)
+? #datetimezone(2024, 1, 1, 12, 0, 0, null, 0)
+? #duration(1, 2, 3, 4)
+? #duration(0, 25, 61, 61)
+? #duration(1.5, 0, 0, 0)
+? #duration(0, 1.5, 0, 0)
+? #duration(0, 0, 0, 1.5)
+? #duration(-1, 0, 0, 0)
+? #duration(1, -1, 0, 0)
+? #duration(1e10, 0, 0, 0)
+? #duration(null, 0, 0, 0)
+? #duration("1", 0, 0, 0)
+? #binary({1, 255, 0})
+? #binary({256})
+? #binary({-1})
+? #binary({1.5})
+? #binary({null})
+? #binary({"a"})
+? #binary("AQI=")
+? #binary("abc")
+? #binary(null)
+? #binary(1)
+? #binary({})
+? #binary(#binary({1}))
+? #table({"a", "b"}, {{1, 2}, {3, 4}})
+? #table({"a", "b"}, {})
+? #table({}, {})
+? #table({}, {{}})
+? #table({}, {{}, {}})
+? #table({"a"}, {{1, 2}})
+? #table({"a", "b"}, {{1}, {1, 2}})
+? #table({"a", "a"}, {})
+? #table({"a", "A"}, {{1, 2}})
+? #table(null, {{1, 2}, {3, 4}})
+? #table(null, {})
+? #table(2, {{1, 2}, {3, 4}})
+? #table(1, {{1, 2}})
+? #table(0, {})
+? #table({1}, {{1}})
+? #table({"a", null}, {{1, 2}})
+? #table(type table [a = number, b = text], {{1, "x"}, {"y", 2}})
+? #table(type table [a = number], {{1, 2}})
+? #table(type table, {{1}})
+? #table(type number, {{1}})
+? #table(type table [a = Int64.Type], {{1.5}})
+? #table(type table [a = number, optional b = text], {})
+? #table("a", {{1}})
+? #table({"a"}, {1})
+? #table({"a"}, null)
+? #table({"a"}, 1)
+? #table({"a"}, {[a = 1]})
+? #table({"a"}, #table({"x"}, {{1}}))
+? #table({""}, {{1}})
+? #table(type table [a = number], {{1}}){0}
+? Value.Type(#table(type table [a = number], {{1}}){0})
+? Value.Type(#table({"a"}, {{1}}){0})
+? Value.Type(#table(type table [a = number], {{1}})[a])
+? Value.Type(#table({"a"}, {{1}})[a])
+? Value.Type(#table(type table [a = number], {{1}})[[a]])
+? Value.Type(#table(type table [a = number, b = text], {{1, "x"}}){[a = 1]})
+? Value.Type(Table.AddKey(#table(type table [a = number, b = text], {{1, "x"}}), {"a"}, true)[[a]])
+? Value.Type(Table.AddKey(#table(type table [a = number, b = text], {{1, "x"}}), {"a"}, true)[[b]])
+
+# --- Formats of messages once more, durations.
+? error Error.Record("r", "#{0}", null, {1.5})
+? error Error.Record("r", "#{0}", null, {#date(2024,1,2)})
+? error Error.Record("r", "#{0} #{1}", null, {1})
+? error Error.Record("r", "#{0}", null, {"a"}, "c")
+? (try error Error.Record("r", "#{0}", null, {1.5}, "c"))[Error]
+? #duration(0,0,1.5,0)
+? #duration(0,1.5,0,0)
+? #duration(1.5,0,0,0)
+? #duration(0,0,0,1.5)
+? #duration(0,0,0,90061.5)
+? #duration(-1,0,0,1)
+
+# --- Rows that are errors, and what the functions of tables make of them.
+? #table({"a","b"}, {{1}, {1,2}}){0}
+? #table({"a","b"}, {{1}, {1,2}}){0}[a]
+? #table({"a"}, {1}){0}
+? Table.ToRecords(#table({"a"}, {{1}, error "x"}))
+? Table.ToRows(#table({"a"}, {{1}, error "x"}))
+? Table.Column(#table({"a"}, {{1}, error "x"}), "a")
+? #table({"a"}, {{1}, error "x"})[a]
+? #table({"a"}, {{1}, error "x"})[[a]]
+? #table({"a"}, {{1}, error "x"}){[a = 1]}
+? #table({"a"}, {error "x", {1}}){[a = 1]}
+? Table.SelectRows(#table({"a"}, {{1}, error "x"}), each true)
+? Table.SelectRows(#table({"a"}, {{1}, error "x"}), each [a] = 1)
+? Table.SelectRows(#table({"a"}, {{1}, {error "x"}}), each [a] = 1)
+? Table.AddColumn(#table({"a"}, {{1}, error "x"}), "b", each 2)
+? Table.AddColumn(#table({"a"}, {{1}, error "x"}), "b", each [a])
+? Table.AddColumn(#table({"a"}, {{1}, error "x"}), "b", each 2){1}
+? Table.AddColumn(#table({"a"}, {{1}, {error "x"}}), "b", each 2){1}[b]
+? Table.TransformColumns(#table({"a"}, {{1}, error "x"}), {"a", each 5})
+? Table.RemoveRowsWithErrors(#table({"a"}, {{1}, error "x"}))
+? Table.SelectRowsWithErrors(#table({"a"}, {{1}, error "x"}))
+? Table.ReplaceErrorValues(#table({"a"}, {{1}, error "x"}), {"a", 0})
+? Table.FirstN(#table({"a"}, {{1}, error "x"}), 2)
+? Table.Skip(#table({"a"}, {{1}, error "x"}), 1)
+? Table.Last(#table({"a"}, {{1}, error "x"}))
+? Table.FromRecords({[a = 1], error "x"})
+? Table.FromRows({{1}, error "x"}, {"a"})
+? Table.FromRows({{1}, {1, 2}}, {"a"})
+? Table.FromList({1, error "x"}, Splitter.SplitByNothing())
+? Table.FromColumns({{1, error "x"}})
+? #table({"a"}, {{1}}) & #table({"a"}, {error "x"})
+? Table.Combine({#table({"a"}, {{1}}), #table({"a"}, {error "x"})})
+? Table.Sort(#table({"a"}, {{1}, error "x"}), "a")
+? Table.Buffer(#table({"a"}, {{1}, error "x"}))
+? Table.IsEmpty(#table({"a"}, {error "x"}))
+? Record.Field(#table({"a"}, {{error "x"}}){0}, "a")
+? Table.RowCount(#table({"a"}, {{1}, {1, 2}, 3}))
+? Table.Transpose(#table({"a"}, {{1}, error "x"}))
+? #table({"a"}, {{1}, error "x"}) = #table({"a"}, {{1}, error "x"})
+? List.Count(Table.ToRecords(#table({"a"}, {{1}, error "x"})))
+? Value.Type(#table(type table, {{1}}))
+? #table(type table, {})
+? Table.ColumnNames(#table(type table, {{1}}))
+? Value.Type(Table.AddKey(#table({"a", "b"}, {}), {"a"}, true))
+? Value.Type(Table.AddKey(Table.AddKey(#table({"a", "b"}, {}), {"a"}, true), {"b"}, true))
+? Value.Type(Table.AddKey(Table.AddKey(#table({"a", "b"}, {}), {"a"}, true), {"a"}, false))
+? Value.Type(Table.AddKey(#table({"a", "b"}, {}), {"a", "b"}, false))
+? Table.AddKey(#table({"a"}, {{1}}), {"x"}, true)
+? Table.AddKey(#table({"a"}, {{1}}), {}, true)
+? Table.AddKey(#table({"a"}, {{1}}), {"a", "a"}, true)
+? Table.AddKey(#table({"a"}, {{1}}), {1}, true)
+? Table.Keys(Table.AddKey(#table({"a"}, {{1}}), {"a"}, true))
+
+# --- The trees of functions.
+? ItemExpression.From(each _ <> null)
+? ItemExpression.From(each _)
+? ItemExpression.From(each 1)
+? ItemExpression.From(each "a")
+? ItemExpression.From(each -_)
+? ItemExpression.From(each +_)
+? ItemExpression.From(each not _)
+? ItemExpression.From(each _ + 1)
+? ItemExpression.From(each _ - 1)
+? ItemExpression.From(each _ * 2)
+? ItemExpression.From(each _ / 2)
+? ItemExpression.From(each _ & "a")
+? ItemExpression.From(each _ = 1)
+? ItemExpression.From(each _ < 1)
+? ItemExpression.From(each _ <= 1)
+? ItemExpression.From(each _ > 1)
+? ItemExpression.From(each _ >= 1)
+? ItemExpression.From(each _ and true)
+? ItemExpression.From(each _ or true)
+? ItemExpression.From(each _ ?? 1)
+? ItemExpression.From(each _ is number)
+? ItemExpression.From(each _ as number)
+? ItemExpression.From(each if _ then 1 else 2)
+? ItemExpression.From(each [a])
+? ItemExpression.From(each [a]?)
+? ItemExpression.From(each [a][b])
+? ItemExpression.From(each [[a]])
+? ItemExpression.From(each _{0})
+? ItemExpression.From(each {_, 1})
+? ItemExpression.From(each [x = _])
+? ItemExpression.From(each Text.Length(_))
+? ItemExpression.From(each (_))
+? ItemExpression.From(each 1 + 2)
+? ItemExpression.From(each let x = 1 in _ + x)
+? ItemExpression.From(each error "x")
+? ItemExpression.From(each try _)
+? ItemExpression.From(each _ meta [])
+? ItemExpression.From(each (x) => x)
+? ItemExpression.From(each type number)
+? ItemExpression.From((x) => x)
+? ItemExpression.From((x) => x = 1)
+? ItemExpression.From((x, y) => x)
+? ItemExpression.From(() => 1)
+? ItemExpression.From(Text.Length)
+? let y = 5 in ItemExpression.From(each _ + y)
+? let y = 5 in ItemExpression.From(each y)
+? let f = (z) => z in ItemExpression.From(each f(_))
+? ItemExpression.From(each [a] = #date(2024,1,1))
+? ItemExpression.From(each List.Contains({1, 2}, _))
+? RowExpression.From(each [CustomerName] = "ALFKI")
+? RowExpression.From(each [a] > 1 and [b] < 2)
+? RowExpression.Column("a")
+? RowExpression.Row
+? ItemExpression.Item
+? RowExpression.Row = ItemExpression.Item
+? RowExpression.Row[Function][Value]()
+
+# --- Types as schemas of JSON.
+? Json.SchemaFromType(type [Name = text, Age = nullable number])
+? Json.SchemaFromType(type number)
+? Json.SchemaFromType(type text)
+? Json.SchemaFromType(type logical)
+? Json.SchemaFromType(type null)
+? Json.SchemaFromType(type any)
+? Json.SchemaFromType(type anynonnull)
+? Json.SchemaFromType(type none)
+? Json.SchemaFromType(type date)
+? Json.SchemaFromType(type time)
+? Json.SchemaFromType(type datetime)
+? Json.SchemaFromType(type datetimezone)
+? Json.SchemaFromType(type duration)
+? Json.SchemaFromType(type binary)
+? Json.SchemaFromType(type list)
+? Json.SchemaFromType(type {number})
+? Json.SchemaFromType(type record)
+? Json.SchemaFromType(type [a = number, optional b = text])
+? Json.SchemaFromType(type [a = number, ...])
+? Json.SchemaFromType(type [])
+? Json.SchemaFromType(type table)
+? Json.SchemaFromType(type table [a = number])
+? Json.SchemaFromType(type function)
+? Json.SchemaFromType(type type)
+? Json.SchemaFromType(type nullable date)
+? Json.SchemaFromType(type nullable {number})
+? Record.RemoveFields(Json.SchemaFromType(Int64.Type), {"title", "description"})
+? Record.RemoveFields(Json.SchemaFromType(Currency.Type), {"title", "description"})
+? Record.RemoveFields(Json.SchemaFromType(Guid.Type), {"title", "description"})
+? Json.SchemaFromType(type {[a = {number}]})
+? Json.SchemaFromType(type [a = [b = [c = number]]], [MaxDepth = 1])
+? Json.SchemaFromType(type [a = [b = [c = number]]], [MaxDepth = 2])
+? Json.SchemaFromType(type number, [SchemaVersion = "x"])
+? Json.SchemaFromType(type number, [Foo = 1])
+? Json.SchemaFromType(type number meta [Documentation.Description = "d"])
+? Json.SchemaFromType(type [a = (type number meta [Documentation.FieldDescription = "d", Documentation.AllowedValues = {1, 2}])])
+
+# --- Views of bytes.
+? Binary.Length(Binary.View(null, [GetLength = () => 12, GetStream = () => Text.ToBinary("hello world!")]))
+? Binary.View(null, [GetLength = () => 12, GetStream = () => Text.ToBinary("hello world!")])
+? Binary.View(null, [GetStream = () => Text.ToBinary("a")])
+? Binary.View(#binary({1}), [])
+? Binary.Length(Binary.View(#binary({1}), [GetLength = () => 5]))
+? Binary.Length(Binary.View(#binary({1}), [GetLength = () => error "x"]))
+? Binary.Length(Binary.View(#binary({1}), [GetLength = () => ...]))
+? Binary.Range(Binary.View(#binary({1,2,3}), [OnRange = (o, c) => #binary({9})]), 1, 1)
+? Binary.View(null, [])
+? Binary.ViewError([Reason = "a"])
+? Binary.ViewFunction((x) => x)
+? Binary.ViewFunction((x) => x)(5)

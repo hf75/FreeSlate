@@ -1,0 +1,11 @@
+# The names of the Hijri months by region, the Hebrew calendar far away.
+# The Hebrew calendar more than thousand years ahead is some days off in Excel; not asked here.
+
+# seventh round: where the calendar of Mecca follows its table, the Hebrew calendar far away, names of the Hijri months by region
+? =TEXT(DATE(2029,1,1)+29.5*SEQUENCE(430,1,0),"[$-170401]T/M/JJJJ")
+? =TEXT(DATE(2063,4,1)+SEQUENCE(410,1,0),"[$-170401]T/M/JJJJ")
+? =TEXT(DATE(1900,3,1)+15*SEQUENCE(200,1,0),"[$-170401]T/M/JJJJ")
+? =TEXT(DATE(2200,1,1)+5003*SEQUENCE(550,1,0),"[$-60401]T/M/JJJJ")
+? =TEXT(DATE(2200,1,1)+5003*SEQUENCE(550,1,0),"[$-160429]T/M/JJJJ")
+? =TEXT(DATE(2200,1,1)+5003*SEQUENCE(550,1,0),"[$-100439]T/M/JJJJ")
+? =TEXT(DATE(2023,7,25)+30*SEQUENCE(12,1,0),{"[$-60001]MMMM","[$-60C01]MMMM","[$-60801]MMMM","[$-61001]MMMM","[$-61801]MMMM","[$-62801]MMMM","[$-63801]MMMM","[$-64001]MMMM","[$-60000]MMMM","B2MMMM","[$-60460]MMMM","[$-6048C]MMMM","[$-60480]MMMM"})

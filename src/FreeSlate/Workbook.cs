@@ -132,9 +132,29 @@ public sealed partial class Workbook : IDisposable
     public void Save(Stream output) => Package.Save(output, SavedParts());
 
     /// <summary>The parts that differ from those of the package the workbook was opened from, those that go as null.</summary>
-    Dictionary<string, byte[]?> SavedParts()
+    /// <param name="macros">Whether the file is to hold the macros, where there are any.</param>
+    /// <param name="cells">Whether the parts of sheets, their texts and what the workbook says of cells are among them; a writer of another format takes those from the sheets.</param>
+    internal Dictionary<string, byte[]?> SavedParts(bool macros = true, bool cells = true)
     {
         var parts = new Dictionary<string, byte[]?>(StringComparer.OrdinalIgnoreCase);
+        if (cells)
+            SaveCells(parts);
+        if (WriteNames() | WriteSheets() | partChanged)
+            parts[part] = WorkbookPart();
+        SaveStyles(parts);
+        // The calculation chain lists cells with formulas; where those changed, Excel builds it anew from a file without one.
+        if (FormulasChanged && Package.FirstRelationship(part, "calcChain") is { External: false } chain)
+            PackageParts.Remove(Package, parts, part, chain);
+        Xlsx.Charts.ChartCaches.Save(this, namesChanged, parts);
+        SaveMacros(parts, macros);
+        return parts;
+    }
+
+    /// <summary>The name of the workbook's own part.</summary>
+    internal string Part => part;
+
+    void SaveCells(Dictionary<string, byte[]?> parts)
+    {
         metadata?.Begin();
         foreach (var sheet in sheets.Where(s => s.Changed && s.Part != null))
             parts[sheet.Part!] = SheetWriter.Write(sheet, Strings);
@@ -149,14 +169,6 @@ public sealed partial class Workbook : IDisposable
             parts[name] = strings.Write(Package.Exists(name) ? Package.ReadBytes(name) : null, markup.Root!.Name.NamespaceName);
         }
         metadata?.Write(Package, parts, part, markup.Root!.Name.NamespaceName);
-        if (WriteNames() | WriteSheets() | partChanged)
-            parts[part] = WorkbookPart();
-        SaveStyles(parts);
-        // The calculation chain lists cells with formulas; where those changed, Excel builds it anew from a file without one.
-        if (FormulasChanged && Package.FirstRelationship(part, "calcChain") is { External: false } chain)
-            PackageParts.Remove(Package, parts, part, chain);
-        Xlsx.Charts.ChartCaches.Save(this, namesChanged, parts);
-        return parts;
     }
 
     static bool Flag(XAttribute? attribute) => attribute?.Value is "1" or "true" or "on";

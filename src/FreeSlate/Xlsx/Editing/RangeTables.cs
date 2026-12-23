@@ -215,7 +215,7 @@ static class RangeTables
         : value.IsError ? CellErrors.Text(value.Error) : "";
 
     /// <summary>The word Excel names new columns with in the workbook's language.</summary>
-    internal static string Word(Workbook book) => book.Culture.Name.StartsWith("de", StringComparison.OrdinalIgnoreCase) ? "Spalte" : "Column";
+    internal static string Word(Workbook book) => book.Culture.Language.TableColumn;
 
     /// <summary>A column's name as the table's part holds it: line breaks and other control characters written out (two_x000a_lines).</summary>
     internal static string Markup(string name)

@@ -1,0 +1,17 @@
+# Which texts are one value and in what order they stand: every character alone and between others, all texts of up to three of twelve characters.
+query Letters <<
+let
+  Codes = List.Select({32..65533}, each _ < 55296 or _ > 57343),
+  Source = #table(type table [Code = Int64.Type, Alone = text, Between = text], List.Transform(Codes, each {_, Character.FromNumber(_), "x" & Character.FromNumber(_) & "x"}))
+in Source
+>>
+load Letters
+query Combined <<
+let
+  Signs = {"a", "A", "b", "á", "ä", "-", "'", " ", "1", "_", "ß", "s"},
+  Two = List.Combine(List.Transform(Signs, (x) => List.Transform(Signs, (y) => x & y))),
+  Three = List.Combine(List.Transform(Two, (x) => List.Transform(Signs, (y) => x & y))),
+  Source = #table(type table [Index = Int64.Type, Text = text], List.Transform(List.Positions(Signs & Two & Three), (i) => {i, (Signs & Two & Three){i}}))
+in Source
+>>
+load Combined

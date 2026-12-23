@@ -75,6 +75,7 @@ public sealed partial class Workbook
         CheckStructure();
         if (sheet.Visibility == SheetVisibility.Visible && sheets.Count(s => s.Visibility == SheetVisibility.Visible) == 1)
             throw new InvalidOperationException("A workbook must keep at least one visible sheet.");
+        var module = SoundMacros == null ? null : sheet.Module;
         LoadAll();
         ExtendedCharts.Unhook(this, sheet);
         var change = new SheetChange(SheetChangeKind.Delete, sheet, sheets.ToList()) { Tables = TablesOf(sheet) };
@@ -87,6 +88,8 @@ public sealed partial class Workbook
         if (sheet.Part != null && Package.Relationships(part).FirstOrDefault(r => !r.External && string.Equals(r.Target, sheet.Part, StringComparison.OrdinalIgnoreCase)) is { } relationship)
             SheetParts.Remove(Package, part, relationship);
         sheets.Remove(sheet);
+        if (module != null)
+            Macros!.Remove(module);
         DropPivotCaches();
         SheetEdits.Charts(this, rewriter);
         ExtendedNames.Sweep(this);
@@ -170,6 +173,7 @@ public sealed partial class Workbook
         Check(sheet);
         var index = Place(before, after, true);
         CheckStructure();
+        var codeName = CodeNameOfCopy(sheet);
         LoadAll();
         var name = CopyName(sheet.Name);
         if (sheet.Part == null)
@@ -198,6 +202,7 @@ public sealed partial class Workbook
                 copy.Extras[key] = extra with { CellMetadata = 0, ValueMetadata = 0 };
             copy.Touch();
         }
+        CopyModule(sheet, copy, codeName);
         SheetEdits.Sheets(this, [copy], rewriter);
         SheetEdits.Charts(this, rewriter, copies.Values.Where(p => p.StartsWith("/xl/charts/chart", StringComparison.OrdinalIgnoreCase)));
         ExtendedNames.Copy(this, copies.Values, r => FormulaParser.TryParse(r, 0, 0) is { } parsed && rewriter.Name(parsed) is { } made ? FormulaWriter.Write(made, 0, 0) : null);
@@ -354,16 +359,7 @@ public sealed partial class Workbook
     }
 
     /// <summary>The word Excel names new sheets with in the workbook's language.</summary>
-    string SheetWord() => Culture.Name.Split('-')[0].ToLowerInvariant() switch
-    {
-        "de" => "Tabelle",
-        "fr" => "Feuil",
-        "es" => "Hoja",
-        "it" => "Foglio",
-        "nl" => "Blad",
-        "pt" => "Planilha",
-        _ => "Sheet",
-    };
+    string SheetWord() => Culture.Language.Sheet;
 
     Dictionary<string, string> TablesOf(Worksheet sheet) =>
         Tables.Where(t => t.Sheet == sheet).ToDictionary(t => t.Name, t => t.Name, StringComparer.OrdinalIgnoreCase);

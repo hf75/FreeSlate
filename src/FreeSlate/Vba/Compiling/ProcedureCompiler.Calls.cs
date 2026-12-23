@@ -1,0 +1,663 @@
+using FreeSlate.Vba.Library;
+using FreeSlate.Vba.Syntax;
+
+namespace FreeSlate.Vba.Compiling;
+
+/// <summary>A call whose member is found when the program runs: its name, what is wanted, and the names of arguments given by name (the last ones).</summary>
+sealed class LateCall(string name, VbaMemberKinds kinds, string[] names, bool isStatement)
+{
+    public string Name { get; } = name;
+    public VbaMemberKinds Kinds { get; } = kinds;
+    public string[] ArgumentNames { get; } = names;
+
+    /// <summary>Whether nobody asks for what it gives.</summary>
+    public bool IsStatement { get; } = isStatement;
+
+    /// <summary>What was found the last time, for objects of the same type.</summary>
+    public object? KnownType { get; set; }
+    public object? Known { get; set; }
+}
+
+sealed partial class ProcedureCompiler
+{
+    /// <summary>Calls something for what it gives, or as a statement.</summary>
+    Operand EmitCall(CallTarget call, VbaMemberKinds kinds, bool isStatement = false)
+    {
+        var arguments = call.Arguments ?? [];
+        if (call.Group is { } group)
+        {
+            var procedure = group.Call ?? group.Get;
+            if (procedure == null)
+            {
+                Note(VbaErrorCode.ReadWriteOnly, call.Place, group.Name);
+                return Constant(VbaValue.Empty, group.First.Parameters.Length > 0 ? group.First.Parameters[^1].Type : DataType.Variant);
+            }
+            if (!isStatement && !procedure.IsFunction)
+                Note(VbaErrorCode.ExpectedFunction, call.Place, group.Name);
+            return EmitProcedure(call, procedure, arguments, null);
+        }
+        if (call.Member is { } member)
+        {
+            if (!isStatement && member.GivesNothing)
+                Note(VbaErrorCode.ExpectedFunction, call.Place, member.Name);
+            if ((member.Kinds & kinds) == 0)
+            {
+                Note((member.Kinds & VbaMemberKinds.Event) != 0 ? VbaErrorCode.MemberNotFound : VbaErrorCode.ReadWriteOnly, call.Place, member.Name);
+                return Constant(VbaValue.Empty, member.Result);
+            }
+            return EmitMember(call, member, arguments, kinds, null);
+        }
+        if (call.Declare is { } declare)
+        {
+            if (!isStatement && declare.Result.Kind == VbaKind.Empty)
+                Note(VbaErrorCode.ExpectedFunction, call.Place, declare.Name);
+            return EmitDeclared(call, declare, arguments);
+        }
+        return EmitLate(call, arguments, kinds, null, isStatement);
+    }
+
+    // ---- Which argument belongs to which parameter
+
+    /// <summary>
+    /// The arguments by their parameters: null for one that was left out. Those behind the parameters belong to a ParamArray.
+    /// </summary>
+    Argument?[]? Match(VbaParameter[] parameters, int count, List<Argument> arguments, Node place, bool noNames = false)
+    {
+        var open = count > 0 && count == parameters.Length && parameters[^1].IsParamArray;
+        var single = open ? count - 1 : count;
+        var matched = new Argument?[Math.Max(count, open ? arguments.Count : 0)];
+        var named = false;
+        var wrong = false;
+        for (var i = 0; i < arguments.Count; i++)
+        {
+            var argument = arguments[i];
+            if (argument.Name != null)
+            {
+                named = true;
+                var index = System.Array.FindIndex(parameters, 0, count, p => p.Name.Equals(argument.Name, StringComparison.OrdinalIgnoreCase));
+                if (open || noNames)
+                {
+                    Note(VbaErrorCode.NamedWithParamArray, argument.Value!);
+                    return null;
+                }
+                if (index < 0 || matched[index] != null)
+                {
+                    module.Note(index < 0 ? VbaErrorCode.NamedArgumentNotFound : VbaErrorCode.NamedArgumentTwice, argument.NameStart, argument.NameStart + argument.Name.Length, argument.Name);
+                    wrong = true;
+                    continue;
+                }
+                matched[index] = argument;
+                continue;
+            }
+            if (named)
+            {
+                Note(VbaErrorCode.InvalidArgumentSyntax, argument.Value ?? place);
+                return null;
+            }
+            if (i >= matched.Length)
+            {
+                Note(VbaErrorCode.ArgumentCount, place);
+                return null;
+            }
+            if (argument.Value != null)
+                matched[i] = argument;
+        }
+        for (var i = 0; i < single; i++)
+        {
+            if (matched[i] == null && !parameters[i].IsOptional)
+            {
+                Note(VbaErrorCode.ArgumentNotOptional, place, parameters[i].Name);
+                wrong = true;
+            }
+        }
+        return wrong ? null : matched;
+    }
+
+    /// <summary>Arguments of a call that cannot be made are read all the same, for the errors in them.</summary>
+    Operand Discard(List<Argument> arguments, DataType type)
+    {
+        foreach (var argument in arguments)
+        {
+            if (argument.Value != null)
+                Read(argument.Value);
+        }
+        return Constant(type.IsArray || type.IsRecord ? VbaValue.Empty : type.Initial, type);
+    }
+
+    // ---- Procedures of the program
+
+    /// <summary>Calls a procedure; of a property that is given a value, the value goes to its last parameter.</summary>
+    Operand EmitProcedure(CallTarget call, Procedure called, List<Argument> arguments, (Operand Value, Node Place)? value)
+    {
+        var parameters = called.Parameters;
+        var count = parameters.Length - (value != null ? 1 : 0);
+        if (count < 0 || Match(parameters, count, arguments, call.Place) is not { } matched)
+            return Discard(arguments, called.Result);
+        // A text of fixed length cannot be given ByRef itself, for the procedure may make it longer or shorter: it is given a copy, which
+        // comes back cut to the length. Where it goes is found out before the call.
+        List<(Place Place, int Index)>? fixedTexts = null;
+        for (var i = 0; i < count; i++)
+        {
+            if (parameters[i] is { IsByRef: true, Type.Kind: VbaKind.String } && matched[i] is { ByValue: false, Value: { } expression } && PeekType(expression) is { FixedLength: > 0 })
+                (fixedTexts ??= []).Add((Locate(expression), i));
+        }
+        var frame = Temps(FirstParameter + parameters.Length);
+        if (call.Object is { } target)
+            Emit(Op.Move, frame + MeSlot, target.Slot);
+        for (var i = 0; i < count; i++)
+        {
+            var slot = frame + FirstParameter + i;
+            if (parameters[i].IsParamArray)
+                EmitRest(matched.AsSpan(i), slot);
+            else if (fixedTexts?.Find(t => t.Index == i) is { Place.Kind: not PlaceKind.None } text)
+                Emit(Op.Move, slot, Load(text.Place).Slot);
+            else if (matched[i] is { } argument)
+                EmitArgument(parameters[i], argument, slot);
+            else
+                EmitOmitted(parameters[i], slot);
+        }
+        if (value is { } given)
+        {
+            var type = parameters[^1].Type;
+            var fitted = Coerce(given.Value, type, given.Place);
+            Emit(Op.Move, frame + FirstParameter + count, fitted.Slot);
+        }
+        if (called.Module.IsClass && call.Object is { Slot: not MeSlot })
+            Emit(Op.CallMethod, frame, Link(called));
+        else
+            Emit(Op.Call, frame, Link(called));
+        if (fixedTexts != null)
+        {
+            foreach (var (place, index) in fixedTexts)
+            {
+                var slot = frame + FirstParameter + index;
+                Emit(Op.Fit, slot, slot, place.Type.FixedLength);
+                StoreRaw(place, slot);
+            }
+        }
+        top = frame + 1;
+        return new Operand(frame, called.Result, true);
+    }
+
+    /// <summary>What a parameter holds whose argument was left out.</summary>
+    void EmitOmitted(VbaParameter parameter, int slot) => Emit(Op.Move, slot, Constant(parameter.Omitted, parameter.Type).Slot);
+
+    /// <summary>All further arguments as an array of Variants, each a place where it is one.</summary>
+    void EmitRest(ReadOnlySpan<Argument?> rest, int slot)
+    {
+        var count = rest.Length;
+        while (count > 0 && rest[count - 1] == null)
+            count--;
+        var first = Temps(count);
+        for (var i = 0; i < count; i++)
+        {
+            if (rest[i] is not { } argument)
+                Emit(Op.Move, first + i, Constant(VbaValue.Missing).Slot);
+            else
+                EmitAny(argument, first + i);
+        }
+        Emit(Op.MakeArray, slot, first, count);
+    }
+
+    /// <summary>An argument for a parameter nothing is known of: a place where it is one, else its value.</summary>
+    void EmitAny(Argument argument, int slot)
+    {
+        var expression = argument.Value!;
+        if (!argument.ByValue && expression is NameExpression or MemberExpression or IndexExpression)
+        {
+            var place = Locate(expression);
+            if (place.Type.IsRecord)
+                Note(VbaErrorCode.TypeToVariant, expression);
+            if (place.Type.IsArray || !Refer(place, slot))
+                Emit(Op.Move, slot, Load(place).Slot);
+            return;
+        }
+        var value = Read(expression);
+        if (value.Type.IsRecord)
+            Note(VbaErrorCode.TypeToVariant, expression);
+        if (value.Slot != slot)
+            Emit(Op.Move, slot, value.Slot);
+    }
+
+    /// <summary>An argument for a parameter of a procedure of the program.</summary>
+    void EmitArgument(VbaParameter parameter, Argument argument, int slot)
+    {
+        var type = parameter.Type;
+        var expression = argument.Value!;
+        if (expression is AddressOfExpression address)
+        {
+            Emit(Op.Move, slot, AddressOf(address).Slot);
+            return;
+        }
+        if (!parameter.IsByRef || argument.ByValue)
+        {
+            EmitByValue(expression, type, slot);
+            return;
+        }
+        if (expression is NameExpression or MemberExpression or IndexExpression)
+        {
+            var place = Locate(expression);
+            if (type.IsArray || type.IsRecord)
+            {
+                if (place.Kind != PlaceKind.None && !place.Type.Equals(type) && !(type.IsArray && place.Type.IsArray && place.Type.Element!.Equals(type.Element!)))
+                    Note(VbaErrorCode.TypeMismatch, expression);
+                Emit(Op.Move, slot, Load(place).Slot);
+                return;
+            }
+            if (place.Type.IsRecord)
+            {
+                Note(type.IsVariant ? VbaErrorCode.TypeToVariant : VbaErrorCode.TypeMismatch, expression);
+                return;
+            }
+            if (place.Type.IsArray)
+            {
+                if (!type.IsVariant)
+                    Note(VbaErrorCode.TypeMismatch, expression);
+                Emit(Op.Move, slot, Load(place).Slot);
+                return;
+            }
+            if (place.Kind is not (PlaceKind.None or PlaceKind.Value or PlaceKind.Call or PlaceKind.FieldOf))
+            {
+                if (place.Type.IsNew)
+                    Load(place);
+                if (type.IsVariant || place.Type.Kind == type.Kind && place.Type.FixedLength == 0 && FitsClass(place.Type, type))
+                {
+                    Refer(place, slot);
+                    return;
+                }
+                Note(VbaErrorCode.ByRefMismatch, expression);
+                return;
+            }
+            var value = Coerce(Load(place), type, expression);
+            Emit(Op.Move, slot, value.Slot);
+            return;
+        }
+        EmitByValue(expression, type, slot);
+    }
+
+    /// <summary>The type of a variable, a field or an element, as far as declarations tell it, without working anything out.</summary>
+    DataType? PeekType(Expression? expression) => expression switch
+    {
+        NameExpression { Bracketed: false } name => (Find(name.Name) as VariableSymbol)?.Type,
+        MemberExpression { Bang: false } member when (member.Target != null ? PeekType(member.Target) : withs.Count > 0 ? withs[^1].Type : null) is { IsRecord: true, Record: { } record } && record.Find(member.Name) is >= 0 and var index => record.Fields[index].Type,
+        IndexExpression index when PeekType(index.Target) is { IsArray: true, Element: { } element } => element,
+        _ => null,
+    };
+
+    /// <summary>Whether a variable of the one class may be given for a parameter of the other: any object where nothing is said of it.</summary>
+    static bool FitsClass(DataType from, DataType to) => !to.IsObject || to.Class == null || from.Class == to.Class || from.Class is VbaType a && to.Class is VbaType b && a.Is(b) || from.Class is ProgramModule c && c.Implemented.Exists(i => i.Type == to.Class);
+
+    /// <summary>An argument's value alone; an array for a Variant is a copy.</summary>
+    void EmitByValue(Expression expression, DataType type, int slot)
+    {
+        if (!type.IsVariant)
+        {
+            ReadInto(expression, type, slot);
+            return;
+        }
+        var value = Read(expression);
+        if (value.Type.IsRecord)
+            Note(VbaErrorCode.TypeToVariant, expression);
+        if (value.Type.IsArray || value.Type.IsVariant && !value.IsFresh && !value.IsConstant)
+            Emit(Op.CopyValue, slot, value.Slot);
+        else if (value.Slot != slot)
+            Emit(Op.Move, slot, value.Slot);
+    }
+
+    Operand AddressOf(AddressOfExpression address)
+    {
+        var found = address.Procedure switch
+        {
+            NameExpression name => Find(name.Name),
+            MemberExpression { Target: { } target } member when Namespace(target) is { } owner => FindInside(owner, member.Name),
+            _ => null,
+        };
+        if (found is ProcedureGroup { Call: { Module.IsStandard: true } procedure })
+            return Constant(VbaValue.Object(new ProcedureAddress(procedure)), DataType.Of(VbaKind.LongLong));
+        Note(VbaErrorCode.InvalidUseOfAddressOf, address);
+        return Constant(VbaValue.LongLong(0));
+    }
+
+    // ---- Members of the host and of libraries
+
+    Operand EmitMember(CallTarget call, VbaTypeMember member, List<Argument> arguments, VbaMemberKinds kinds, (Operand Value, Node Place)? value)
+    {
+        var parameters = member.ParameterList;
+        if (Match(parameters, parameters.Length, arguments, call.Place, noNames: member.DeclaringType.IsModule && parameters.Length > 0 && parameters[^1].IsParamArray) is not { } matched)
+            return Discard(arguments, member.Result);
+        if (member.Name is "Len" or "LenB" && member.DeclaringType is { IsModule: true, Library: var library } && library == VbaStandard.Library && LengthOf(matched[0]!, member.Name == "LenB") is { } length)
+            return length;
+        // What is left out at the end is not given at all, where nothing stands for it.
+        var open = parameters.Length > 0 && parameters[^1].IsParamArray;
+        var count = open && arguments.Count < parameters.Length ? parameters.Length - 1 : matched.Length;
+        var more = value != null ? 1 : 0;
+        var frame = Temps(FirstParameter + count + more);
+        if (call.Library != null)
+            Emit(Op.Global, frame + MeSlot, Link(call.Library));
+        else if (call.Object is { } target)
+            Emit(Op.Move, frame + MeSlot, target.Slot);
+        for (var i = 0; i < count; i++)
+        {
+            var parameter = i < parameters.Length ? parameters[i] : parameters[^1];
+            var slot = frame + FirstParameter + i;
+            if (matched[i] is not { Value: { } expression } argument)
+                Emit(Op.Move, slot, Constant(parameter.IsParamArray ? VbaValue.Missing : parameter.Default).Slot);
+            else if (parameter.IsByRef)
+                EmitAny(argument, slot);
+            else if (parameter.Type.IsVariant || parameter.IsParamArray)
+            {
+                // A function of a library works on values: an object stands for its default member. Members of objects see the object.
+                var read = Read(expression);
+                if (read.Type.IsRecord)
+                    Note(VbaErrorCode.TypeToVariant, expression);
+                if (member.DeclaringType.IsModule && !parameter.IsAny && MayBeObject(read.Type))
+                    Emit(Op.Value, slot, read.Slot, 1);
+                else if (read.Slot != slot)
+                    Emit(Op.Move, slot, read.Slot);
+            }
+            else
+                ReadInto(expression, parameter.Type, slot);
+        }
+        if (value is { } given)
+        {
+            // The value has the type of the property, where that is not an object's class: there the host looks itself.
+            var type = member.Result;
+            var fitted = type.IsVariant || type.IsObject || type.IsArray ? given.Value : Coerce(given.Value, type, given.Place);
+            Emit(Op.Move, frame + FirstParameter + count, fitted.Slot);
+        }
+        Emit(member.DeclaringType.IsModule ? Op.CallLibrary : Op.CallHost, frame, Link(member), (int)kinds, count + more);
+        top = frame + 1;
+        return new Operand(frame, member.Result, true);
+    }
+
+    /// <summary>
+    /// Len of a variable declared with a type of its own is how many bytes the type has, not how long the value's text is: 2 for an Integer that holds 12345.
+    /// An expression of such a type is refused (measured: "Variable required"). Null for texts and Variants, whose text is counted.
+    /// </summary>
+    Operand? LengthOf(Argument argument, bool inMemory)
+    {
+        var expression = argument.Value!;
+        var type = PeekType(expression);
+        if (type == null)
+        {
+            // What is no variable: its type shows when it is compiled, and then it is compiled for nothing.
+            var (before, places, mark) = (Here, statements.Count, top);
+            var errors = module.Errors.Count;
+            type = Read(expression).Type;
+            code.RemoveRange(before, code.Count - before);
+            statements.RemoveRange(places, statements.Count - places);
+            top = mark;
+            if (module.Errors.Count > errors)
+                return Constant(0);
+            if (type.Kind is VbaKind.String or VbaKind.Variant or VbaKind.Object or VbaKind.Null or VbaKind.Empty or VbaKind.Error)
+                return null;
+            Note(type.IsArray ? VbaErrorCode.TypeMismatch : VbaErrorCode.VariableRequired, expression);
+            return Constant(0);
+        }
+        if (type.Kind is VbaKind.String or VbaKind.Variant or VbaKind.Object)
+            return null;
+        if (type.IsArray)
+        {
+            Note(VbaErrorCode.TypeMismatch, expression);
+            return Constant(0);
+        }
+        return Constant(type.IsRecord && inMemory ? RecordBytes.SizeOf(type.Record!) : RecordType.SizeOf(type));
+    }
+
+    Operand EmitDeclared(CallTarget call, DeclareSymbol declare, List<Argument> arguments)
+    {
+        if (Match(declare.Parameters, declare.Parameters.Length, arguments, call.Place) is not { } matched)
+            return Discard(arguments, declare.Result);
+        var frame = Temps(FirstParameter + matched.Length);
+        for (var i = 0; i < matched.Length; i++)
+        {
+            var parameter = i < declare.Parameters.Length ? declare.Parameters[i] : declare.Parameters[^1];
+            var slot = frame + FirstParameter + i;
+            if (matched[i] is not { } argument)
+                EmitOmitted(parameter, slot);
+            else if (argument.Value is AddressOfExpression address)
+                Emit(Op.Move, slot, AddressOf(address).Slot);
+            else if (parameter.TypeName == "Any")
+                EmitAny(argument, slot);
+            else
+                EmitArgument(parameter, argument, slot);
+        }
+        Emit(Op.CallDeclared, frame, Link(declare), 0, matched.Length);
+        top = frame + 1;
+        return new Operand(frame, declare.Result, true);
+    }
+
+    // ---- What is found when the program runs
+
+    Operand EmitLate(CallTarget call, List<Argument> arguments, VbaMemberKinds kinds, (Operand Value, Node Place)? value, bool isStatement)
+    {
+        var names = new List<string>();
+        foreach (var argument in arguments)
+        {
+            if (argument.Name != null)
+                names.Add(argument.Name);
+            else if (names.Count > 0)
+            {
+                Note(VbaErrorCode.InvalidArgumentSyntax, argument.Value ?? call.Place);
+                return Discard(arguments, DataType.Variant);
+            }
+        }
+        var more = value != null ? 1 : 0;
+        var frame = Temps(FirstParameter + arguments.Count + more);
+        Emit(Op.Move, frame + MeSlot, call.Object!.Value.Slot);
+        for (var i = 0; i < arguments.Count; i++)
+        {
+            var slot = frame + FirstParameter + i;
+            if (arguments[i].Value == null)
+                Emit(Op.Move, slot, Constant(VbaValue.Missing).Slot);
+            else
+                EmitAny(arguments[i], slot);
+        }
+        if (value is { } given)
+            Emit(Op.Move, frame + FirstParameter + arguments.Count, given.Value.Slot);
+        links.Add(new LateCall(call.Name!, kinds, [.. names], isStatement));
+        Emit(call.Name!.Length == 0 ? Op.CallDefault : Op.CallLate, frame, links.Count - 1, 0, arguments.Count + more);
+        top = frame + 1;
+        return new Operand(frame, DataType.Variant, true);
+    }
+
+    // ---- Giving a value
+
+    /// <summary>"a = b": the value was worked out before.</summary>
+    void EmitLet(Place place, Operand value, Node target, Node source)
+    {
+        var type = place.Type;
+        switch (place.Kind)
+        {
+            case PlaceKind.None:
+                return;
+            case PlaceKind.Call:
+                LetCall(place.Call!, value, source);
+                return;
+            case PlaceKind.Value:
+                if (MayBeObject(type) && target is not ParenthesizedExpression)
+                    LetDefault(Load(place), value, target, source);
+                else
+                    Note(place.Variable == null && target is NameExpression ? VbaErrorCode.AssignToConstant : VbaErrorCode.AssignToFunction, target);
+                return;
+        }
+        if (type.IsArray)
+        {
+            if (type.Bounds != null)
+                Note(VbaErrorCode.AssignToArray, target);
+            else if (value.Type.IsArray && value.Type.Element!.Equals(type.Element!) || value.Type.IsVariant)
+                Emit(Op.CopyArray, Load(place).Slot, value.Slot, value.IsFresh && value.Type.IsArray ? 1 : 0);
+            else
+                Note(VbaErrorCode.TypeMismatch, target);
+            return;
+        }
+        if (type.IsRecord)
+        {
+            if (value.Type.Record != type.Record)
+                Note(value.Type.IsVariant ? VbaErrorCode.TypeToVariant : VbaErrorCode.TypeMismatch, source);
+            else
+                Emit(Op.CopyRecord, Load(place).Slot, value.Slot);
+            return;
+        }
+        if (type.IsObject)
+        {
+            LetDefault(Load(place), value, target, source);
+            return;
+        }
+        if (type.IsVariant)
+        {
+            if (value.Type.IsRecord)
+            {
+                Note(VbaErrorCode.TypeToVariant, source);
+                return;
+            }
+            var simple = value.IsPlain || !MayBeObject(value.Type) && !value.Type.IsArray;
+            if (place.Kind == PlaceKind.Slot)
+            {
+                if (value.Slot != place.A || !simple)
+                    Emit(Counts ? Op.LetCounted : simple ? Op.Move : Op.Let, place.A, value.Slot, value.IsFresh ? 1 : 0);
+                return;
+            }
+            if (!simple)
+            {
+                var plain = Temp();
+                Emit(Op.Let, plain, value.Slot, value.IsFresh ? 1 : 0);
+                value = new Operand(plain, DataType.Variant);
+            }
+            StoreRaw(place, value.Slot);
+            return;
+        }
+        if (value.Type.IsArray || value.Type.IsRecord)
+        {
+            Note(VbaErrorCode.TypeMismatch, source);
+            return;
+        }
+        var fitted = Coerce(value, type, source, place.Kind == PlaceKind.Slot ? place.A : -1);
+        if (place.Kind != PlaceKind.Slot || fitted.Slot != place.A)
+            StoreRaw(place, fitted.Slot);
+    }
+
+    /// <summary>Gives a value to a property; one that can only be read may give an object that takes it.</summary>
+    void LetCall(CallTarget call, Operand value, Node source)
+    {
+        var arguments = call.Arguments ?? [];
+        value = MayBeObject(value.Type) ? Plain(value) : value;
+        if (call.Group is { } group)
+        {
+            if (group.Let is { } let)
+                EmitProcedure(call, let, arguments, (value, source));
+            else if (group.Get is { Result: var type } && MayBeObject(type) || group.Call is { IsFunction: true, Result: var other } && MayBeObject(other))
+                LetDefault(EmitCall(call, VbaMemberKinds.Get | VbaMemberKinds.Method), value, call.Place, source);
+            else
+                Note(group.Call != null ? VbaErrorCode.AssignToFunction : VbaErrorCode.AssignToReadOnly, call.Place, group.Name);
+        }
+        else if (call.Member is { } member)
+        {
+            if ((member.Kinds & VbaMemberKinds.Let) != 0)
+                EmitMember(call, member, arguments, VbaMemberKinds.Let, (value, source));
+            else if (MayBeObject(member.Result) && (member.Kinds & (VbaMemberKinds.Get | VbaMemberKinds.Method)) != 0)
+                LetDefault(EmitCall(call, VbaMemberKinds.Get | VbaMemberKinds.Method), value, call.Place, source);
+            else
+                Note((member.Kinds & VbaMemberKinds.Get) != 0 ? VbaErrorCode.AssignToReadOnly : VbaErrorCode.AssignToFunction, call.Place, member.Name);
+        }
+        else if (call.Name != null)
+            EmitLate(call, arguments, VbaMemberKinds.Let, (value, source), true);
+        else
+            Note(VbaErrorCode.AssignToFunction, call.Place);
+    }
+
+    /// <summary>Gives a value to an object: its default member takes it.</summary>
+    void LetDefault(Operand target, Operand value, Node place, Node source)
+    {
+        value = MayBeObject(value.Type) ? Plain(value) : value;
+        switch (target.Type.Class)
+        {
+            case VbaType { Default: { } member }:
+                LetCall(new CallTarget((Expression)place) { Member = member, Object = target }, value, source);
+                break;
+            case ProgramModule { DefaultMember: { } group }:
+                LetCall(new CallTarget((Expression)place) { Group = group, Object = target }, value, source);
+                break;
+            case ProgramModule { BaseType.Default: { } inherited }:
+                LetCall(new CallTarget((Expression)place) { Member = inherited, Object = target }, value, source);
+                break;
+            case null:
+                EmitLate(new CallTarget((Expression)place) { Name = "", Object = target }, [], VbaMemberKinds.Let, (value, source), true);
+                break;
+            default:
+                Note(VbaErrorCode.InvalidUseOfObject, place);
+                break;
+        }
+    }
+
+    /// <summary>"Set a = b": the object was worked out before.</summary>
+    void EmitSet(Place place, Operand value, Node target, Node source)
+    {
+        if (!MayBeObject(value.Type))
+        {
+            Note(VbaErrorCode.ObjectRequired, source);
+            return;
+        }
+        var type = place.Type;
+        switch (place.Kind)
+        {
+            case PlaceKind.None:
+                return;
+            case PlaceKind.Value:
+                Note(VbaErrorCode.AssignToFunction, target);
+                return;
+            case PlaceKind.Call:
+                SetCall(place.Call!, value, source);
+                return;
+        }
+        if (!MayBeObject(type))
+        {
+            Note(VbaErrorCode.ObjectRequired, target);
+            return;
+        }
+        var slot = place.Kind == PlaceKind.Slot && !Counts ? place.A : Temp();
+        Emit(Op.SetObject, slot, value.Slot, type.Class == null || value.Type.Class == type.Class ? -1 : Link(type.Class));
+        if (slot != place.A || place.Kind != PlaceKind.Slot)
+            StoreRaw(place, slot);
+    }
+
+    void SetCall(CallTarget call, Operand value, Node source)
+    {
+        var arguments = call.Arguments ?? [];
+        if (!(value.IsConstant && constants[~value.Slot].IsNothing) && value.Type.IsVariant)
+        {
+            var checkedObject = Temp();
+            Emit(Op.SetObject, checkedObject, value.Slot, -1);
+            value = new Operand(checkedObject, DataType.Object);
+        }
+        if (call.Group is { } group)
+        {
+            if (group.Set is { } set)
+                EmitProcedure(call, set, arguments, (value, source));
+            else
+                Note(group.Call != null ? VbaErrorCode.AssignToFunction : VbaErrorCode.SetNotAllowed, call.Place, group.Name);
+        }
+        else if (call.Member is { } member)
+        {
+            // A property described with one way to take a value takes objects by it too.
+            if ((member.Kinds & (VbaMemberKinds.Set | VbaMemberKinds.Let)) != 0)
+                EmitMember(call, member, arguments, (member.Kinds & VbaMemberKinds.Set) != 0 ? VbaMemberKinds.Set : VbaMemberKinds.Let, (value, source));
+            else
+                Note((member.Kinds & VbaMemberKinds.Get) != 0 ? VbaErrorCode.AssignToReadOnly : VbaErrorCode.AssignToFunction, call.Place, member.Name);
+        }
+        else if (call.Name != null)
+            EmitLate(call, arguments, VbaMemberKinds.Set, (value, source), true);
+        else
+            Note(VbaErrorCode.AssignToFunction, call.Place);
+    }
+}
+
+/// <summary>What AddressOf gives: a procedure for the host to call.</summary>
+sealed class ProcedureAddress(Procedure procedure) : VbaObject
+{
+    public Procedure Procedure { get; } = procedure;
+
+    static readonly VbaType Described = VbaType.Of<ProcedureAddress>("Procedure", _ => { });
+
+    public override VbaType Type => Described;
+}

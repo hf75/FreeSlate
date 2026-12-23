@@ -1,0 +1,9 @@
+# Bulgarian.
+general=General|Общ
+colors=Черно|Бяло|Червено|Зелено|Синьо|Жълто|Магента|Циан
+sheet=Лист
+book=Книга
+table=Таблица
+column=Колона
+automatic=Автоматично
+manual=Ръчно

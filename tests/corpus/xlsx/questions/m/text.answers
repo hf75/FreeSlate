@@ -1,0 +1,589 @@
+{"excel":"16.0.20625","asked":"2026-12-23T12:42:46"}
+{"q":"Text.Length(\"abc\")","a":"3"}
+{"q":"Text.Length(\"\")","a":"0"}
+{"q":"Text.Length(null)","a":"null"}
+{"q":"Text.Length(\"ä€\uD83D\uDE00\")","a":"4"}
+{"q":"Text.Length(1)","a":"error Expression.Error | [Value = 1, Type = type nullable text]"}
+{"q":"Text.At(\"abc\", 0)","a":"\"a\""}
+{"q":"Text.At(\"abc\", 2)","a":"\"c\""}
+{"q":"Text.At(\"abc\", 3)","a":"error Expression.Error | 3"}
+{"q":"Text.At(\"abc\", -1)","a":"error Expression.Error | -1"}
+{"q":"Text.At(\"abc\", 1.5)","a":"error Expression.Error | 1.5"}
+{"q":"Text.At(\"abc\", 1e10)","a":"error Expression.Error | 10000000000"}
+{"q":"Text.At(null, 0)","a":"null"}
+{"q":"Text.At(\"abc\", null)","a":"error Expression.Error | [Value = null, Type = type number]"}
+{"q":"Text.At(\"a\uD83D\uDE00\", 1)","a":"utf-16 fdff"}
+{"q":"Text.Start(\"abc\", 2)","a":"\"ab\""}
+{"q":"Text.Start(\"abc\", 0)","a":"\"\""}
+{"q":"Text.Start(\"abc\", 5)","a":"\"abc\""}
+{"q":"Text.Start(\"abc\", -1)","a":"error Expression.Error | -1"}
+{"q":"Text.Start(\"abc\", 1.5)","a":"error Expression.Error | 1.5"}
+{"q":"Text.Start(\"\", 1)","a":"\"\""}
+{"q":"Text.Start(null, 1)","a":"null"}
+{"q":"Text.Start(null, -1)","a":"null"}
+{"q":"Text.End(\"abc\", 2)","a":"\"bc\""}
+{"q":"Text.End(\"abc\", 0)","a":"\"\""}
+{"q":"Text.End(\"abc\", 5)","a":"\"abc\""}
+{"q":"Text.End(\"abc\", -1)","a":"error Expression.Error | -1"}
+{"q":"Text.End(null, 1)","a":"null"}
+{"q":"Text.Range(\"abcde\", 1)","a":"\"bcde\""}
+{"q":"Text.Range(\"abcde\", 1, 2)","a":"\"bc\""}
+{"q":"Text.Range(\"abcde\", 1, null)","a":"\"bcde\""}
+{"q":"Text.Range(\"abcde\", 5)","a":"\"\""}
+{"q":"Text.Range(\"abcde\", 5, 0)","a":"\"\""}
+{"q":"Text.Range(\"abcde\", 6)","a":"error Expression.Error | 6"}
+{"q":"Text.Range(\"abcde\", 1, 5)","a":"error Expression.Error | 5"}
+{"q":"Text.Range(\"abcde\", 1, 4)","a":"\"bcde\""}
+{"q":"Text.Range(\"abcde\", -1)","a":"error Expression.Error | -1"}
+{"q":"Text.Range(\"abcde\", 1, -1)","a":"error Expression.Error | -1"}
+{"q":"Text.Range(null, 1, 2)","a":"null"}
+{"q":"Text.Middle(\"abcde\", 1)","a":"\"bcde\""}
+{"q":"Text.Middle(\"abcde\", 1, 2)","a":"\"bc\""}
+{"q":"Text.Middle(\"abcde\", 1, null)","a":"\"bcde\""}
+{"q":"Text.Middle(\"abcde\", 5)","a":"\"\""}
+{"q":"Text.Middle(\"abcde\", 6)","a":"\"\""}
+{"q":"Text.Middle(\"abcde\", 6, 2)","a":"\"\""}
+{"q":"Text.Middle(\"abcde\", 1, 50)","a":"\"bcde\""}
+{"q":"Text.Middle(\"abcde\", -1)","a":"error Expression.Error | -1"}
+{"q":"Text.Middle(\"abcde\", 1, -1)","a":"error Expression.Error | -1"}
+{"q":"Text.Middle(null, 1, 2)","a":"null"}
+{"q":"Text.Middle(\"abcde\", 1.5, 2)","a":"error Expression.Error | 1.5"}
+{"q":"Text.Repeat(\"ab\", 3)","a":"\"ababab\""}
+{"q":"Text.Repeat(\"ab\", 0)","a":"\"\""}
+{"q":"Text.Repeat(\"\", 3)","a":"\"\""}
+{"q":"Text.Repeat(\"ab\", -1)","a":"error Expression.Error | -1"}
+{"q":"Text.Repeat(\"ab\", 1.5)","a":"error Expression.Error | 1.5"}
+{"q":"Text.Repeat(null, 3)","a":"null"}
+{"q":"Text.Insert(\"abc\", 1, \"XY\")","a":"\"aXYbc\""}
+{"q":"Text.Insert(\"abc\", 0, \"XY\")","a":"\"XYabc\""}
+{"q":"Text.Insert(\"abc\", 3, \"XY\")","a":"\"abcXY\""}
+{"q":"Text.Insert(\"abc\", 4, \"XY\")","a":"error Expression.Error | 4"}
+{"q":"Text.Insert(\"abc\", -1, \"XY\")","a":"error Expression.Error | -1"}
+{"q":"Text.Insert(null, 0, \"XY\")","a":"null"}
+{"q":"Text.Insert(\"abc\", 1, null)","a":"error Expression.Error | [Value = null, Type = type text]"}
+{"q":"Text.Remove(\"abcabc\", \"b\")","a":"\"acac\""}
+{"q":"Text.Remove(\"abcabc\", {\"a\", \"c\"})","a":"\"bb\""}
+{"q":"Text.Remove(\"abcabc\", {})","a":"\"abcabc\""}
+{"q":"Text.Remove(\"abcabc\", \"bc\")","a":"error Expression.Error | [Value = \"bc\"]"}
+{"q":"Text.Remove(\"abcabc\", {\"bc\"})","a":"error Expression.Error | [Value = \"bc\"]"}
+{"q":"Text.Remove(\"abcabc\", \"\")","a":"error Expression.Error | [Value = \"\"]"}
+{"q":"Text.Remove(\"abcabc\", null)","a":"error Expression.Error | null"}
+{"q":"Text.Remove(\"abcabc\", {null})","a":"error Expression.Error | [Value = null, Type = type text]"}
+{"q":"Text.Remove(\"abcabc\", {\"a\"..\"b\"})","a":"\"cc\""}
+{"q":"Text.Remove(\"abcabc\", 1)","a":"error Expression.Error | 1"}
+{"q":"Text.Remove(null, \"a\")","a":"null"}
+{"q":"Text.Select(\"abcabc\", \"b\")","a":"\"bb\""}
+{"q":"Text.Select(\"abcabc\", {\"a\", \"c\"})","a":"\"acac\""}
+{"q":"Text.Select(\"abcabc\", {})","a":"\"\""}
+{"q":"Text.Select(\"abcabc\", \"bc\")","a":"error Expression.Error | [Value = \"bc\"]"}
+{"q":"Text.Select(\"abcabc\", {\"bc\"})","a":"error Expression.Error | [Value = \"bc\"]"}
+{"q":"Text.Select(\"a1b2\", {\"0\"..\"9\"})","a":"\"12\""}
+{"q":"Text.Select(\"abcabc\", null)","a":"error Expression.Error | null"}
+{"q":"Text.Select(\"abcabc\", 1)","a":"error Expression.Error | 1"}
+{"q":"Text.Select(null, \"a\")","a":"null"}
+{"q":"Text.RemoveRange(\"abcde\", 1)","a":"\"acde\""}
+{"q":"Text.RemoveRange(\"abcde\", 1, 2)","a":"\"ade\""}
+{"q":"Text.RemoveRange(\"abcde\", 1, null)","a":"\"acde\""}
+{"q":"Text.RemoveRange(\"abcde\", 0, 5)","a":"\"\""}
+{"q":"Text.RemoveRange(\"abcde\", 4, 1)","a":"\"abcd\""}
+{"q":"Text.RemoveRange(\"abcde\", 5)","a":"error Expression.Error | null"}
+{"q":"Text.RemoveRange(\"abcde\", 4, 2)","a":"error Expression.Error | 2"}
+{"q":"Text.RemoveRange(\"abcde\", -1)","a":"error Expression.Error | -1"}
+{"q":"Text.RemoveRange(\"abcde\", 1, -1)","a":"error Expression.Error | -1"}
+{"q":"Text.RemoveRange(null, 1)","a":"null"}
+{"q":"Text.Replace(\"abcabc\", \"b\", \"XY\")","a":"\"aXYcaXYc\""}
+{"q":"Text.Replace(\"abcabc\", \"bc\", \"\")","a":"\"aa\""}
+{"q":"Text.Replace(\"abcabc\", \"\", \"X\")","a":"\"abcabc\""}
+{"q":"Text.Replace(\"abcabc\", \"B\", \"X\")","a":"\"abcabc\""}
+{"q":"Text.Replace(\"aaa\", \"aa\", \"b\")","a":"\"ba\""}
+{"q":"Text.Replace(\"\", \"\", \"a\")","a":"\"\""}
+{"q":"Text.Replace(null, \"a\", \"b\")","a":"null"}
+{"q":"Text.Replace(\"abc\", null, \"b\")","a":"error Expression.Error | [Value = null, Type = type text]"}
+{"q":"Text.Replace(\"abc\", \"a\", null)","a":"error Expression.Error | [Value = null, Type = type text]"}
+{"q":"Text.ReplaceRange(\"abcde\", 1, 2, \"XYZ\")","a":"\"aXYZde\""}
+{"q":"Text.ReplaceRange(\"abcde\", 1, 0, \"XYZ\")","a":"\"aXYZbcde\""}
+{"q":"Text.ReplaceRange(\"abcde\", 5, 0, \"XYZ\")","a":"\"abcdeXYZ\""}
+{"q":"Text.ReplaceRange(\"abcde\", 0, 5, \"\")","a":"\"\""}
+{"q":"Text.ReplaceRange(\"abcde\", 4, 2, \"XYZ\")","a":"\"abcdXYZ\""}
+{"q":"Text.ReplaceRange(\"abcde\", -1, 2, \"XYZ\")","a":"error Expression.Error | -1"}
+{"q":"Text.ReplaceRange(\"abcde\", 1, -2, \"XYZ\")","a":"error Expression.Error | -2"}
+{"q":"Text.ReplaceRange(null, 1, 2, \"XYZ\")","a":"null"}
+{"q":"Text.Reverse(\"abc\")","a":"\"cba\""}
+{"q":"Text.Reverse(\"\")","a":"\"\""}
+{"q":"Text.Reverse(null)","a":"null"}
+{"q":"Text.Reverse(\"a\uD83D\uDE00b\")","a":"utf-16 6200fdfffdff6100"}
+{"q":"Text.Reverse(\"e#(0301)a\")","a":"\"áe\""}
+{"q":"Text.PadStart(\"ab\", 5)","a":"\"   ab\""}
+{"q":"Text.PadStart(\"ab\", 5, \"*\")","a":"\"***ab\""}
+{"q":"Text.PadStart(\"ab\", 5, null)","a":"\"   ab\""}
+{"q":"Text.PadStart(\"ab\", 2)","a":"\"ab\""}
+{"q":"Text.PadStart(\"ab\", 1)","a":"\"ab\""}
+{"q":"Text.PadStart(\"ab\", 0)","a":"\"ab\""}
+{"q":"Text.PadStart(\"ab\", -1)","a":"error Expression.Error | -1"}
+{"q":"Text.PadStart(\"ab\", 5, \"xy\")","a":"error Expression.Error | [Value = \"xy\"]"}
+{"q":"Text.PadStart(\"ab\", 5, \"\")","a":"error Expression.Error | [Value = \"\"]"}
+{"q":"Text.PadStart(null, 5)","a":"null"}
+{"q":"Text.PadStart(\"ab\", 2.5)","a":"error Expression.Error | 2.5"}
+{"q":"Text.PadEnd(\"ab\", 5)","a":"\"ab   \""}
+{"q":"Text.PadEnd(\"ab\", 5, \"*\")","a":"\"ab***\""}
+{"q":"Text.PadEnd(\"ab\", 1)","a":"\"ab\""}
+{"q":"Text.PadEnd(\"ab\", -1)","a":"error Expression.Error | -1"}
+{"q":"Text.PadEnd(\"ab\", 5, \"xy\")","a":"error Expression.Error | [Value = \"xy\"]"}
+{"q":"Text.PadEnd(null, 5)","a":"null"}
+{"q":"Text.Trim(\"  a b  \")","a":"\"a b\""}
+{"q":"Text.Trim(\"#(tab)#(lf) a #(cr)\")","a":"\"a\""}
+{"q":"Text.Trim(\"#(00A0)a#(2003)\")","a":"\"a\""}
+{"q":"Text.Trim(\"#(200B)a#(FEFF)\")","a":"\"\\u200Ba\\uFEFF\""}
+{"q":"Text.Trim(\"#(0085)a#(2028)\")","a":"\"a\""}
+{"q":"Text.Trim(\"xxaxx\", \"x\")","a":"\"a\""}
+{"q":"Text.Trim(\"xyaxy\", {\"x\", \"y\"})","a":"\"a\""}
+{"q":"Text.Trim(\" a \", \"x\")","a":"\" a \""}
+{"q":"Text.Trim(\"xxaxx\", \"xx\")","a":"error Expression.Error | [Value = \"xx\"]"}
+{"q":"Text.Trim(\"xxaxx\", {\"xx\"})","a":"error Expression.Error | [Value = \"xx\"]"}
+{"q":"Text.Trim(\"xxaxx\", {})","a":"\"xxaxx\""}
+{"q":"Text.Trim(\"  a  \", {})","a":"\"a\""}
+{"q":"Text.Trim(\"  a  \", null)","a":"\"a\""}
+{"q":"Text.Trim(\"  a  \", \"\")","a":"error Expression.Error | [Value = \"\"]"}
+{"q":"Text.Trim(null)","a":"null"}
+{"q":"Text.Trim(\"\")","a":"\"\""}
+{"q":"Text.Trim(\"   \")","a":"\"\""}
+{"q":"Text.Trim(\"xax\", 1)","a":"error Expression.Error | 1"}
+{"q":"Text.TrimStart(\"  a  \")","a":"\"a  \""}
+{"q":"Text.TrimStart(\"xxaxx\", \"x\")","a":"\"axx\""}
+{"q":"Text.TrimStart(\"xyaxy\", {\"y\", \"x\"})","a":"\"axy\""}
+{"q":"Text.TrimStart(null)","a":"null"}
+{"q":"Text.TrimEnd(\"  a  \")","a":"\"  a\""}
+{"q":"Text.TrimEnd(\"xxaxx\", \"x\")","a":"\"xxa\""}
+{"q":"Text.TrimEnd(\"xyaxy\", {\"y\", \"x\"})","a":"\"xya\""}
+{"q":"Text.TrimEnd(null)","a":"null"}
+{"q":"Text.Clean(\"a#(lf)b#(tab)c#(cr)d\")","a":"\"abcd\""}
+{"q":"Text.Clean(\"a#(0000)b#(001F)c#(007F)d#(0080)e#(009F)f#(00A0)g\")","a":"\"abcdef\\u00A0g\""}
+{"q":"Text.Clean(\"a#(00AD)b#(200B)c#(200E)d#(2028)e#(FEFF)f\")","a":"\"a\\u00ADb\\u200Bc\\u200Ed\\u2028e\\uFEFFf\""}
+{"q":"Text.Clean(\"a#(E000)b#(FFFF)c#(D800)d\")","a":"utf-16 610000e06200ffff6300fdff6400"}
+{"q":"Text.Clean(\"\")","a":"\"\""}
+{"q":"Text.Clean(null)","a":"null"}
+{"q":"Text.Upper(\"aBcäßé\")","a":"\"ABCÄßÉ\""}
+{"q":"Text.Upper(\"ıiİI\")","a":"\"IIİI\""}
+{"q":"Text.Upper(\"ıiİI\", \"tr-TR\")","a":"\"IİİI\""}
+{"q":"Text.Upper(\"i\", \"az-Latn-AZ\")","a":"\"İ\""}
+{"q":"Text.Upper(\"i\", \"en-US\")","a":"\"I\""}
+{"q":"Text.Upper(\"ǆ ﬁ ŉ ά ς\")","a":"\"Ǆ \\uFB01 ŉ Ά Σ\""}
+{"q":"Text.Upper(null)","a":"null"}
+{"q":"Text.Upper(\"a\", \"xx-XX\")","a":"error DataFormat.Error | \"xx-XX\""}
+{"q":"Text.Upper(\"a\", \"\")","a":"\"A\""}
+{"q":"Text.Upper(\"a\", null)","a":"\"A\""}
+{"q":"Text.Lower(\"AbCÄẞÉ\")","a":"\"abcäßé\""}
+{"q":"Text.Lower(\"ıiİI\")","a":"\"ıiii\""}
+{"q":"Text.Lower(\"ıiİI\", \"tr-TR\")","a":"\"ıiiı\""}
+{"q":"Text.Lower(\"ΟΔΥΣΣΕΥΣ\")","a":"\"οδυσσευσ\""}
+{"q":"Text.Lower(\"Ǆ ǅ Σ\")","a":"\"ǆ ǆ σ\""}
+{"q":"Text.Lower(null)","a":"null"}
+{"q":"Text.Proper(\"the QUICK brown fox\")","a":"\"The Quick Brown Fox\""}
+{"q":"Text.Proper(\"o'neill mc-donald\")","a":"\"O'Neill Mc-Donald\""}
+{"q":"Text.Proper(\"it's 3rd 4TH a1b2\")","a":"\"It'S 3Rd 4Th A1B2\""}
+{"q":"Text.Proper(\"hello_world hello.world hello/world\")","a":"\"Hello_World Hello.World Hello/World\""}
+{"q":"Text.Proper(\"ÄPFEL äpfel ñandú\")","a":"\"Äpfel Äpfel Ñandú\""}
+{"q":"Text.Proper(\"\")","a":"\"\""}
+{"q":"Text.Proper(null)","a":"null"}
+{"q":"Text.Proper(\"a#(lf)b#(tab)c\")","a":"\"A\\nB\\tC\""}
+{"q":"Text.Proper(\"ABC def GHI\")","a":"\"Abc Def Ghi\""}
+{"q":"Text.Proper(\"istanbul\", \"tr-TR\")","a":"\"İstanbul\""}
+{"q":"Text.Proper(\"ǆ\")","a":"\"Ǆ\""}
+{"q":"Text.Proper(\"can’t won`t\")","a":"\"Can\\u2019T Won`T\""}
+{"q":"Text.Proper(\"x-ray (abc) \"\"def\"\" [ghi]\")","a":"\"X-Ray (Abc) \\\"Def\\\" [Ghi]\""}
+{"q":"Text.Proper(\"d'artagnan l''a 'abc'\")","a":"\"D'Artagnan L''A 'Abc'\""}
+{"q":"Text.Contains(\"abc\", \"b\")","a":"true"}
+{"q":"Text.Contains(\"abc\", \"B\")","a":"false"}
+{"q":"Text.Contains(\"abc\", \"\")","a":"true"}
+{"q":"Text.Contains(\"\", \"\")","a":"true"}
+{"q":"Text.Contains(null, \"a\")","a":"null"}
+{"q":"Text.Contains(\"abc\", null)","a":"error Expression.Error | [Value = null, Type = type text]"}
+{"q":"Text.Contains(\"abc\", \"B\", Comparer.OrdinalIgnoreCase)","a":"true"}
+{"q":"Text.Contains(\"abc\", \"B\", Comparer.Ordinal)","a":"false"}
+{"q":"Text.Contains(\"abc\", \"B\", Comparer.FromCulture(\"en-US\", true))","a":"true"}
+{"q":"Text.Contains(\"abc\", \"B\", Comparer.FromCulture(\"en-US\", false))","a":"false"}
+{"q":"Text.Contains(\"Straße\", \"ss\", Comparer.FromCulture(\"de-DE\", true))","a":"true"}
+{"q":"Text.Contains(\"abc\", \"b\", null)","a":"true"}
+{"q":"Text.Contains(\"abc\", \"b\", (x, y) => 0)","a":"error Expression.Error | function (x as any, y as any) as any"}
+{"q":"Text.Contains(\"abc\", \"b\", each 0)","a":"error Expression.Error | function (_ as any) as any"}
+{"q":"Text.Contains(\"abc\", 1)","a":"error Expression.Error | [Value = 1, Type = type text]"}
+{"q":"Text.StartsWith(\"abc\", \"ab\")","a":"true"}
+{"q":"Text.StartsWith(\"abc\", \"AB\")","a":"false"}
+{"q":"Text.StartsWith(\"abc\", \"AB\", Comparer.OrdinalIgnoreCase)","a":"true"}
+{"q":"Text.StartsWith(\"abc\", \"\")","a":"true"}
+{"q":"Text.StartsWith(\"abc\", \"abcd\")","a":"false"}
+{"q":"Text.StartsWith(null, \"a\")","a":"null"}
+{"q":"Text.StartsWith(\"abc\", \"ab\", Comparer.FromCulture(\"de-DE\", true))","a":"true"}
+{"q":"Text.EndsWith(\"abc\", \"bc\")","a":"true"}
+{"q":"Text.EndsWith(\"abc\", \"BC\")","a":"false"}
+{"q":"Text.EndsWith(\"abc\", \"BC\", Comparer.OrdinalIgnoreCase)","a":"true"}
+{"q":"Text.EndsWith(\"abc\", \"\")","a":"true"}
+{"q":"Text.EndsWith(null, \"a\")","a":"null"}
+{"q":"Text.PositionOf(\"abcabc\", \"b\")","a":"1"}
+{"q":"Text.PositionOf(\"abcabc\", \"x\")","a":"-1"}
+{"q":"Text.PositionOf(\"abcabc\", \"B\")","a":"-1"}
+{"q":"Text.PositionOf(\"abcabc\", \"\")","a":"0"}
+{"q":"Text.PositionOf(\"abcabc\", \"b\", Occurrence.First)","a":"1"}
+{"q":"Text.PositionOf(\"abcabc\", \"b\", Occurrence.Last)","a":"4"}
+{"q":"Text.PositionOf(\"abcabc\", \"b\", Occurrence.All)","a":"{1, 4}"}
+{"q":"Text.PositionOf(\"abcabc\", \"x\", Occurrence.All)","a":"{}"}
+{"q":"Text.PositionOf(\"abcabc\", \"x\", Occurrence.Last)","a":"-1"}
+{"q":"Text.PositionOf(\"aaaa\", \"aa\", Occurrence.All)","a":"{0, 2}"}
+{"q":"Text.PositionOf(\"abcabc\", \"\", Occurrence.All)","a":"{0, 1, 2, 3, 4, 5}"}
+{"q":"Text.PositionOf(\"abcabc\", \"\", Occurrence.Last)","a":"5"}
+{"q":"Text.PositionOf(\"\", \"\", Occurrence.First)","a":"0"}
+{"q":"Text.PositionOf(\"abcabc\", \"b\", 5)","a":"{1, 4}"}
+{"q":"Text.PositionOf(\"abcabc\", \"b\", -1)","a":"{1, 4}"}
+{"q":"Text.PositionOf(\"abcabc\", \"b\", null)","a":"1"}
+{"q":"Text.PositionOf(\"abcabc\", \"B\", Occurrence.First, Comparer.OrdinalIgnoreCase)","a":"1"}
+{"q":"Text.PositionOf(\"abcabc\", \"B\", Occurrence.All, Comparer.OrdinalIgnoreCase)","a":"{1, 4}"}
+{"q":"Text.PositionOf(\"abcabc\", \"B\", Occurrence.Last, Comparer.OrdinalIgnoreCase)","a":"4"}
+{"q":"Text.PositionOf(\"abcabc\", \"B\", Occurrence.All, Comparer.FromCulture(\"en-US\", true))","a":"{1, 4}"}
+{"q":"Text.PositionOf(null, \"b\")","a":"error Expression.Error | [Value = null, Type = type text]"}
+{"q":"Text.PositionOf(\"a\", null)","a":"error Expression.Error | [Value = null, Type = type text]"}
+{"q":"Text.PositionOfAny(\"abcabc\", {\"c\", \"b\"})","a":"1"}
+{"q":"Text.PositionOfAny(\"abcabc\", {\"x\"})","a":"-1"}
+{"q":"Text.PositionOfAny(\"abcabc\", {})","a":"-1"}
+{"q":"Text.PositionOfAny(\"abcabc\", {\"c\", \"b\"}, Occurrence.Last)","a":"5"}
+{"q":"Text.PositionOfAny(\"abcabc\", {\"c\", \"b\"}, Occurrence.All)","a":"{1, 2, 4, 5}"}
+{"q":"Text.PositionOfAny(\"abcabc\", {\"x\"}, Occurrence.All)","a":"{}"}
+{"q":"Text.PositionOfAny(\"abcabc\", {\"bc\"})","a":"error Expression.Error | [Value = \"bc\"]"}
+{"q":"Text.PositionOfAny(\"abcabc\", {\"bc\"}, Occurrence.All)","a":"error Expression.Error | [Value = \"bc\"]"}
+{"q":"Text.PositionOfAny(\"abcabc\", {null})","a":"error Expression.Error | [Value = null, Type = type text]"}
+{"q":"Text.PositionOfAny(\"abcabc\", {1})","a":"error Expression.Error | [Value = 1, Type = type text]"}
+{"q":"Text.PositionOfAny(null, {\"a\"})","a":"error Expression.Error | [Value = null, Type = type text]"}
+{"q":"Text.PositionOfAny(\"abcabc\", \"b\")","a":"error Expression.Error | [Value = \"b\", Type = type list]"}
+{"q":"Text.BeforeDelimiter(\"111-222-333\", \"-\")","a":"\"111\""}
+{"q":"Text.BeforeDelimiter(\"111-222-333\", \"-\", 0)","a":"\"111\""}
+{"q":"Text.BeforeDelimiter(\"111-222-333\", \"-\", 1)","a":"\"111-222\""}
+{"q":"Text.BeforeDelimiter(\"111-222-333\", \"-\", 2)","a":"\"111-222-333\""}
+{"q":"Text.BeforeDelimiter(\"111-222-333\", \"-\", 5)","a":"\"111-222-333\""}
+{"q":"Text.BeforeDelimiter(\"111-222-333\", \"-\", {0, RelativePosition.FromStart})","a":"\"111\""}
+{"q":"Text.BeforeDelimiter(\"111-222-333\", \"-\", {0, RelativePosition.FromEnd})","a":"\"111-222\""}
+{"q":"Text.BeforeDelimiter(\"111-222-333\", \"-\", {1, RelativePosition.FromEnd})","a":"\"111\""}
+{"q":"Text.BeforeDelimiter(\"111-222-333\", \"-\", {2, RelativePosition.FromEnd})","a":"\"\""}
+{"q":"Text.BeforeDelimiter(\"111-222-333\", \"-\", {3, RelativePosition.FromEnd})","a":"\"\""}
+{"q":"Text.BeforeDelimiter(\"111-222-333\", \"x\")","a":"\"111-222-333\""}
+{"q":"Text.BeforeDelimiter(\"111-222-333\", \"\")","a":"error Expression.Error | \"\""}
+{"q":"Text.BeforeDelimiter(\"111-222-333\", \"-\", -1)","a":"\"\""}
+{"q":"Text.BeforeDelimiter(\"111-222-333\", \"-\", \"a\")","a":"error Expression.Error | [Value = \"a\", Type = type list]"}
+{"q":"Text.BeforeDelimiter(\"111-222-333\", \"-\", {0})","a":"error Expression.Error | {0}"}
+{"q":"Text.BeforeDelimiter(\"111-222-333\", \"-\", null)","a":"\"111\""}
+{"q":"Text.BeforeDelimiter(\"111-222-333\", null)","a":"error Expression.Error | [Value = null, Type = type text]"}
+{"q":"Text.BeforeDelimiter(null, \"-\")","a":"\"\""}
+{"q":"Text.BeforeDelimiter(\"a--b--c\", \"--\", 1)","a":"\"a--b\""}
+{"q":"Text.BeforeDelimiter(\"aXbxc\", \"x\")","a":"\"aXb\""}
+{"q":"Text.AfterDelimiter(\"111-222-333\", \"-\")","a":"\"222-333\""}
+{"q":"Text.AfterDelimiter(\"111-222-333\", \"-\", 1)","a":"\"333\""}
+{"q":"Text.AfterDelimiter(\"111-222-333\", \"-\", 2)","a":"\"\""}
+{"q":"Text.AfterDelimiter(\"111-222-333\", \"-\", {0, RelativePosition.FromEnd})","a":"\"333\""}
+{"q":"Text.AfterDelimiter(\"111-222-333\", \"-\", {1, RelativePosition.FromEnd})","a":"\"222-333\""}
+{"q":"Text.AfterDelimiter(\"111-222-333\", \"-\", {2, RelativePosition.FromEnd})","a":"\"111-222-333\""}
+{"q":"Text.AfterDelimiter(\"111-222-333\", \"x\")","a":"\"\""}
+{"q":"Text.AfterDelimiter(\"111-222-333\", \"\")","a":"error Expression.Error | \"\""}
+{"q":"Text.AfterDelimiter(null, \"-\")","a":"\"\""}
+{"q":"Text.AfterDelimiter(\"111-\", \"-\")","a":"\"\""}
+{"q":"Text.AfterDelimiter(\"111-222-333\", \"-\", -1)","a":"\"111-222-333\""}
+{"q":"Text.BetweenDelimiters(\"111 (222) 333 (444)\", \"(\", \")\")","a":"\"222\""}
+{"q":"Text.BetweenDelimiters(\"111 (222) 333 (444)\", \"(\", \")\", 1)","a":"\"444\""}
+{"q":"Text.BetweenDelimiters(\"111 (222) 333 (444)\", \"(\", \")\", 1, 0)","a":"\"444\""}
+{"q":"Text.BetweenDelimiters(\"111 (222) 333 (444)\", \"(\", \")\", 0, 1)","a":"\"222) 333 (444\""}
+{"q":"Text.BetweenDelimiters(\"111 (222) 333 (444)\", \"(\", \")\", {0, RelativePosition.FromEnd})","a":"\"444\""}
+{"q":"Text.BetweenDelimiters(\"111 (222) 333 (444)\", \"(\", \")\", {1, RelativePosition.FromEnd}, {1, RelativePosition.FromStart})","a":"\"222) 333 (444\""}
+{"q":"Text.BetweenDelimiters(\"111 (222) 333 (444)\", \"(\", \")\", {1, RelativePosition.FromEnd}, {0, RelativePosition.FromEnd})","a":"\"111 \""}
+{"q":"Text.BetweenDelimiters(\"111 (222) 333 (444)\", \"(\", \")\", {1, RelativePosition.FromEnd}, {1, RelativePosition.FromEnd})","a":"\"111 \""}
+{"q":"Text.BetweenDelimiters(\"111 (222\", \"(\", \")\")","a":"\"222\""}
+{"q":"Text.BetweenDelimiters(\"111 222)\", \"(\", \")\")","a":"\"\""}
+{"q":"Text.BetweenDelimiters(\"111 222\", \"(\", \")\")","a":"\"\""}
+{"q":"Text.BetweenDelimiters(\"a|b|c\", \"|\", \"|\")","a":"\"b\""}
+{"q":"Text.BetweenDelimiters(\"a|b|c|d\", \"|\", \"|\", 0, 1)","a":"\"b|c\""}
+{"q":"Text.BetweenDelimiters(\"a|b|c\", \"|\", \"|\", 1)","a":"\"c\""}
+{"q":"Text.BetweenDelimiters(null, \"(\", \")\")","a":"\"\""}
+{"q":"Text.BetweenDelimiters(\"abc\", \"\", \"c\")","a":"error Expression.Error | \"\""}
+{"q":"Text.BetweenDelimiters(\"abc\", \"a\", \"\")","a":"error Expression.Error | \"\""}
+{"q":"Text.ToList(\"abc\")","a":"{\"a\", \"b\", \"c\"}"}
+{"q":"Text.ToList(\"\")","a":"{}"}
+{"q":"Text.ToList(null)","a":"error Expression.Error | [Value = null, Type = type text]"}
+{"q":"Text.Split(\"a,b,c\", \",\")","a":"{\"a\", \"b\", \"c\"}"}
+{"q":"Text.Split(\"a,b,c\", \";\")","a":"{\"a,b,c\"}"}
+{"q":"Text.Split(\"a,b,c\", \"\")","a":"{\"a,b,c\"}"}
+{"q":"Text.Split(\"\", \",\")","a":"{\"\"}"}
+{"q":"Text.Split(\",a,,\", \",\")","a":"{\"\", \"a\", \"\", \"\"}"}
+{"q":"Text.Split(\"a--b\", \"--\")","a":"{\"a\", \"b\"}"}
+{"q":"Text.Split(\"a---b\", \"--\")","a":"{\"a\", \"-b\"}"}
+{"q":"Text.Split(\"aXbxc\", \"x\")","a":"{\"aXb\", \"c\"}"}
+{"q":"Text.Split(null, \",\")","a":"error Expression.Error | [Value = null, Type = type text]"}
+{"q":"Text.Split(\"a\", null)","a":"error Expression.Error | [Value = null, Type = type text]"}
+{"q":"Text.SplitAny(\"a,b;c\", \",;\")","a":"{\"a\", \"b\", \"c\"}"}
+{"q":"Text.SplitAny(\"a,b;c\", \"\")","a":"{\"a,b;c\"}"}
+{"q":"Text.SplitAny(\"a b#(tab)c\", \"\")","a":"{\"a\", \"b\", \"c\"}"}
+{"q":"Text.SplitAny(\"\", \",\")","a":"{\"\"}"}
+{"q":"Text.SplitAny(\";,\", \",;\")","a":"{\"\", \"\", \"\"}"}
+{"q":"Text.SplitAny(null, \",\")","a":"error Expression.Error | [Value = null, Type = type text]"}
+{"q":"Text.Combine({\"a\", \"b\", \"c\"})","a":"\"abc\""}
+{"q":"Text.Combine({\"a\", \"b\", \"c\"}, \", \")","a":"\"a, b, c\""}
+{"q":"Text.Combine({\"a\", null, \"c\"}, \", \")","a":"\"a, c\""}
+{"q":"Text.Combine({null, null}, \", \")","a":"\"\""}
+{"q":"Text.Combine({}, \", \")","a":"\"\""}
+{"q":"Text.Combine({\"a\", \"\", \"c\"}, \", \")","a":"\"a, , c\""}
+{"q":"Text.Combine({\"a\", 1}, \", \")","a":"error Expression.Error | [Value = 1, Type = type text]"}
+{"q":"Text.Combine({\"a\", \"b\"}, null)","a":"\"ab\""}
+{"q":"Text.Combine(null, \",\")","a":"error Expression.Error | [Value = null, Type = type list]"}
+{"q":"Text.Combine({\"a\", error \"x\"}, \",\")","a":"error Expression.Error | x | null"}
+{"q":"Text.Combine({\"a\"}, 1)","a":"error Expression.Error | [Value = 1, Type = type nullable text]"}
+{"q":"Text.Format(\"#{0}, #{1}, and #{2}.\", {17, 7, 22})","a":"\"17, 7, and 22.\""}
+{"q":"Text.Format(\"a #[x] b #[y z]\", [x = 1, y z = \"q\"])","a":"\"a 1 b q\""}
+{"q":"Text.Format(\"#[a] #[b]\", [a = #date(2024,3,4), b = 1.5])","a":"\"04.03.2024 1,5\""}
+{"q":"Text.Format(\"#[a] #[b]\", [a = #date(2024,3,4), b = 1.5], \"en-US\")","a":"\"3/4/2024 1.5\""}
+{"q":"Text.Format(\"#{0}\", {})","a":"error Expression.Error | null"}
+{"q":"Text.Format(\"#{1}\", {1})","a":"error Expression.Error | null"}
+{"q":"Text.Format(\"#[b]\", [a = 1])","a":"error Expression.Error | null"}
+{"q":"Text.Format(\"plain\", {})","a":"\"plain\""}
+{"q":"Text.Format(\"#\", {1})","a":"\"#\""}
+{"q":"Text.Format(\"##{0}\", {1})","a":"\"#1\""}
+{"q":"Text.Format(\"#{0\", {1})","a":"error DataFormat.Error | 0"}
+{"q":"Text.Format(\"#{a}\", {1})","a":"error Expression.Error | \"a\""}
+{"q":"Text.Format(\"#[a\", [a = 1])","a":"error DataFormat.Error | 0"}
+{"q":"Text.Format(\"#{0}\", {null})","a":"\"null\""}
+{"q":"Text.Format(\"#{0}\", {{1}})","a":"\"list\""}
+{"q":"Text.Format(\"#{0}\", {true})","a":"\"true\""}
+{"q":"Text.Format(\"#{0}\", [a = 1])","a":"\"1\""}
+{"q":"Text.Format(\"#[a]\", {1})","a":"error Expression.Error | null"}
+{"q":"Text.Format(\"#{-1}\", {1})","a":"error Expression.Error | null"}
+{"q":"Text.Format(\"#{ 0 }\", {1})","a":"\"1\""}
+{"q":"Text.Format(\"#[ a ]\", [a = 1])","a":"error Expression.Error | null"}
+{"q":"Text.Format(\"#[a]#[a]\", [a = 1])","a":"\"11\""}
+{"q":"Text.Format(\"\", {1})","a":"\"\""}
+{"q":"Text.Format(null, {1})","a":"error Expression.Error | [Value = null, Type = type text]"}
+{"q":"Text.Format(\"#{0}\", null)","a":"error Expression.Error | type null"}
+{"q":"Text.Format(\"#{0} %\", {0.5}, \"de-DE\")","a":"\"0,5 %\""}
+{"q":"Text.From(1)","a":"\"1\""}
+{"q":"Text.From(1.5)","a":"\"1,5\""}
+{"q":"Text.From(1.5, \"en-US\")","a":"\"1.5\""}
+{"q":"Text.From(-1.5, \"de-DE\")","a":"\"-1,5\""}
+{"q":"Text.From(1e20)","a":"\"100000000000000000000\""}
+{"q":"Text.From(1e15)","a":"\"1000000000000000\""}
+{"q":"Text.From(1e16)","a":"\"10000000000000000\""}
+{"q":"Text.From(1e-5)","a":"\"1E-05\""}
+{"q":"Text.From(0.0001)","a":"\"0,0001\""}
+{"q":"Text.From(1/3, \"en-US\")","a":"\"0.33333333333333331\""}
+{"q":"Text.From(0.1 + 0.2, \"en-US\")","a":"\"0.30000000000000004\""}
+{"q":"Text.From(#infinity, \"en-US\")","a":"\"∞\""}
+{"q":"Text.From(-#infinity, \"en-US\")","a":"\"-∞\""}
+{"q":"Text.From(#nan, \"en-US\")","a":"\"NaN\""}
+{"q":"Text.From(#infinity)","a":"\"∞\""}
+{"q":"Text.From(#nan)","a":"\"NaN\""}
+{"q":"Text.From(\"a\")","a":"\"a\""}
+{"q":"Text.From(null)","a":"null"}
+{"q":"Text.From(true)","a":"\"true\""}
+{"q":"Text.From(false, \"de-DE\")","a":"\"false\""}
+{"q":"Text.From(#date(2024,3,4))","a":"\"04.03.2024\""}
+{"q":"Text.From(#date(2024,3,4), \"en-US\")","a":"\"3/4/2024\""}
+{"q":"Text.From(#date(2024,3,4), \"en-GB\")","a":"\"04/03/2024\""}
+{"q":"Text.From(#date(2024,3,4), \"ja-JP\")","a":"\"2024/03/04\""}
+{"q":"Text.From(#time(1,2,3))","a":"\"01:02\""}
+{"q":"Text.From(#time(1,2,3), \"en-US\")","a":"\"1:02 AM\""}
+{"q":"Text.From(#time(13,2,3.5), \"en-US\")","a":"\"1:02 PM\""}
+{"q":"Text.From(#datetime(2024,3,4,13,2,3))","a":"\"04.03.2024 13:02:03\""}
+{"q":"Text.From(#datetime(2024,3,4,13,2,3), \"en-US\")","a":"\"3/4/2024 1:02:03 PM\""}
+{"q":"Text.From(#datetime(2024,3,4,0,0,0), \"en-US\")","a":"\"3/4/2024 12:00:00 AM\""}
+{"q":"Text.From(#datetimezone(2024,3,4,13,2,3,1,30))","a":"\"04.03.2024 13:02:03 +01:30\""}
+{"q":"Text.From(#datetimezone(2024,3,4,13,2,3,1,30), \"en-US\")","a":"\"3/4/2024 1:02:03 PM +01:30\""}
+{"q":"Text.From(#datetimezone(2024,3,4,13,2,3,-5,0), \"en-US\")","a":"\"3/4/2024 1:02:03 PM -05:00\""}
+{"q":"Text.From(#duration(1,2,3,4))","a":"\"1.02:03:04\""}
+{"q":"Text.From(#duration(0,2,3,4.5), \"en-US\")","a":"\"02:03:04.5000000\""}
+{"q":"Text.From(#duration(-1,0,0,0))","a":"\"-1.00:00:00\""}
+{"q":"Text.From(#binary({1,2,3}))","a":"\"AQID\""}
+{"q":"Text.From({1})","a":"error Expression.Error | [Value = {1}, Type = type text]"}
+{"q":"Text.From([a=1])","a":"error Expression.Error | [Value = [a = 1], Type = type text]"}
+{"q":"Text.From(#table({\"a\"},{}))","a":"error Expression.Error | [Value = table [a = any] {}, Type = type text]"}
+{"q":"Text.From(type number)","a":"error Expression.Error | [Value = type number, Type = type text]"}
+{"q":"Text.From(each _)","a":"error Expression.Error | [Value = function (_ as any) as any, Type = type text]"}
+{"q":"Text.From(1.5, \"xx-XX\")","a":"error DataFormat.Error | \"xx-XX\""}
+{"q":"Text.From(12345678901234567890)","a":"\"12345678901234567890\""}
+{"q":"Text.From(0.1234567890123456789, \"en-US\")","a":"\"0.1234567890123456789\""}
+{"q":"Text.ToBinary(\"aä€\")","a":"binary 61c3a4e282ac"}
+{"q":"Text.ToBinary(\"aä€\", TextEncoding.Utf8)","a":"binary 61c3a4e282ac"}
+{"q":"Text.ToBinary(\"aä€\", TextEncoding.Utf8, true)","a":"binary efbbbf61c3a4e282ac"}
+{"q":"Text.ToBinary(\"aä€\", TextEncoding.Unicode)","a":"binary 6100e400ac20"}
+{"q":"Text.ToBinary(\"aä€\", TextEncoding.Unicode, true)","a":"binary fffe6100e400ac20"}
+{"q":"Text.ToBinary(\"aä€\", TextEncoding.BigEndianUnicode)","a":"binary 006100e420ac"}
+{"q":"Text.ToBinary(\"aä€\", TextEncoding.BigEndianUnicode, true)","a":"binary feff006100e420ac"}
+{"q":"Text.ToBinary(\"aä€\", TextEncoding.Ascii)","a":"binary 613f3f"}
+{"q":"Text.ToBinary(\"aä€\", TextEncoding.Windows)","a":"binary 61e480"}
+{"q":"Text.ToBinary(\"aä€\", 28591)","a":"binary 61e43f"}
+{"q":"Text.ToBinary(\"aä€\", 850)","a":"binary 61843f"}
+{"q":"Text.ToBinary(\"aä€\", 932)","a":"binary 61613f"}
+{"q":"Text.ToBinary(\"aä€\", 99999)","a":"error Expression.Error | 99999"}
+{"q":"Text.ToBinary(\"a\", -1)","a":"error Expression.Error | -1"}
+{"q":"Text.ToBinary(\"a\", null, true)","a":"binary efbbbf61"}
+{"q":"Text.ToBinary(\"a\", null, false)","a":"binary 61"}
+{"q":"Text.ToBinary(\"\")","a":"binary "}
+{"q":"Text.ToBinary(null)","a":"null"}
+{"q":"Text.ToBinary(\"\uD83D\uDE00\")","a":"binary f09f9880"}
+{"q":"Text.ToBinary(\"#(D83D)\")","a":"binary efbfbd"}
+{"q":"Text.FromBinary(#binary({97,195,164,226,130,172}))","a":"\"aä€\""}
+{"q":"Text.FromBinary(#binary({97,195,164,226,130,172}), TextEncoding.Windows)","a":"\"aÃ¤â\\u201A¬\""}
+{"q":"Text.FromBinary(#binary({97,195,164,226,130,172}), TextEncoding.Ascii)","a":"\"a?????\""}
+{"q":"Text.FromBinary(#binary({97,0,228,0,172,32}), TextEncoding.Unicode)","a":"\"aä€\""}
+{"q":"Text.FromBinary(#binary({0,97,0,228,32,172}), TextEncoding.BigEndianUnicode)","a":"\"aä€\""}
+{"q":"Text.FromBinary(#binary({239,187,191,97}))","a":"\"a\""}
+{"q":"Text.FromBinary(#binary({239,187,191,97}), TextEncoding.Utf8)","a":"\"a\""}
+{"q":"Text.FromBinary(#binary({239,187,191,97}), TextEncoding.Windows)","a":"\"ï»¿a\""}
+{"q":"Text.FromBinary(#binary({255,254,97,0}))","a":"\"a\""}
+{"q":"Text.FromBinary(#binary({255,254,97,0}), TextEncoding.Unicode)","a":"\"a\""}
+{"q":"Text.FromBinary(#binary({254,255,0,97}))","a":"\"a\""}
+{"q":"Text.FromBinary(#binary({97,255,98}))","a":"\"a\\uFFFDb\""}
+{"q":"Text.FromBinary(#binary({97,195}))","a":"\"a\\uFFFD\""}
+{"q":"Text.FromBinary(#binary({}))","a":"\"\""}
+{"q":"Text.FromBinary(null)","a":"null"}
+{"q":"Text.FromBinary(#binary({97}), 99999)","a":"error Expression.Error | 99999"}
+{"q":"Text.FromBinary(#binary({128,129,130,159,160}), TextEncoding.Windows)","a":"\"€\\u0081\\u201AŸ\\u00A0\""}
+{"q":"Text.InferNumberType(\"1\")","a":"type Int8.Type"}
+{"q":"Text.InferNumberType(\"1.5\", \"en-US\")","a":"type Double.Type"}
+{"q":"Text.InferNumberType(\"1,5\")","a":"type Double.Type"}
+{"q":"Text.InferNumberType(\"5%\")","a":"type Percentage.Type"}
+{"q":"Text.InferNumberType(\"$5\", \"en-US\")","a":"type Currency.Type"}
+{"q":"Text.InferNumberType(\"5 €\")","a":"type Currency.Type"}
+{"q":"Text.InferNumberType(\"1e5\")","a":"type Int32.Type"}
+{"q":"Text.InferNumberType(\"99999999999999999999\")","a":"type Double.Type"}
+{"q":"Text.InferNumberType(\"a\")","a":"error DataFormat.Error | \"a\""}
+{"q":"Text.InferNumberType(\"\")","a":"error DataFormat.Error | \"\""}
+{"q":"Text.InferNumberType(null)","a":"error Expression.Error | [Value = null, Type = type text]"}
+{"q":"Character.FromNumber(65)","a":"\"A\""}
+{"q":"Character.FromNumber(8364)","a":"\"€\""}
+{"q":"Character.FromNumber(0)","a":"\"\\u0000\""}
+{"q":"Character.FromNumber(9)","a":"\"\\t\""}
+{"q":"Character.FromNumber(65535)","a":"\"\\uFFFF\""}
+{"q":"Character.FromNumber(65536)","a":"utf-16 00d800dc"}
+{"q":"Character.FromNumber(128512)","a":"utf-16 3dd800de"}
+{"q":"Character.FromNumber(1114111)","a":"utf-16 ffdbffdf"}
+{"q":"Character.FromNumber(1114112)","a":"error Expression.Error | 1114112"}
+{"q":"Character.FromNumber(55296)","a":"error Expression.Error | 55296"}
+{"q":"Character.FromNumber(-1)","a":"error Expression.Error | -1"}
+{"q":"Character.FromNumber(65.5)","a":"error Expression.Error | 65.5"}
+{"q":"Character.FromNumber(null)","a":"null"}
+{"q":"Character.FromNumber(\"65\")","a":"error Expression.Error | [Value = \"65\", Type = type nullable number]"}
+{"q":"Character.ToNumber(\"A\")","a":"65"}
+{"q":"Character.ToNumber(\"€\")","a":"8364"}
+{"q":"Character.ToNumber(\"\uD83D\uDE00\")","a":"128512"}
+{"q":"Character.ToNumber(\"AB\")","a":"65"}
+{"q":"Character.ToNumber(\"\")","a":"error DataFormat.Error | \"\""}
+{"q":"Character.ToNumber(null)","a":"null"}
+{"q":"Character.ToNumber(1)","a":"error Expression.Error | [Value = 1, Type = type nullable Character.Type]"}
+{"q":"Lines.FromText(\"a#(lf)b\")","a":"<{text}> {\"a\", \"b\"}"}
+{"q":"Lines.FromText(\"a#(cr)#(lf)b#(cr)#(lf)\")","a":"<{text}> {\"a\", \"b\"}"}
+{"q":"Lines.FromText(\"a#(cr)b\")","a":"<{text}> {\"a\", \"b\"}"}
+{"q":"Lines.FromText(\"a#(lf)#(lf)b\")","a":"<{text}> {\"a\", \"\", \"b\"}"}
+{"q":"Lines.FromText(\"\")","a":"<{text}> {}"}
+{"q":"Lines.FromText(\"#(lf)\")","a":"<{text}> {\"\"}"}
+{"q":"Lines.FromText(\"a#(0085)b#(2028)c#(2029)d#(000B)e#(000C)f\")","a":"<{text}> {\"a\\u0085b\\u2028c\\u2029d\\u000Be\\u000Cf\"}"}
+{"q":"Lines.FromText(\"a#(lf)b\", null, true)","a":"<{text}> {\"a\\n\", \"b\"}"}
+{"q":"Lines.FromText(\"a#(cr)#(lf)b#(lf)\", null, true)","a":"<{text}> {\"a\\r\\n\", \"b\\n\"}"}
+{"q":"Lines.FromText(\"a,\"\"b#(lf)c\"\"#(lf)d\", QuoteStyle.None)","a":"<{text}> {\"a,\\\"b\", \"c\\\"\", \"d\"}"}
+{"q":"Lines.FromText(\"a,\"\"b#(lf)c\"\"#(lf)d\", QuoteStyle.Csv)","a":"<{text}> {\"a,\\\"b\\nc\\\"\", \"d\"}"}
+{"q":"Lines.FromText(\"a,\"\"b#(lf)c\"\"#(lf)d\", QuoteStyle.Csv, true)","a":"<{text}> {\"a,\\\"b\\nc\\\"\\n\", \"d\"}"}
+{"q":"Lines.FromText(\"a\"\"b#(lf)c\"\"#(lf)d\", QuoteStyle.Csv)","a":"<{text}> {\"a\\\"b\\nc\\\"\", \"d\"}"}
+{"q":"Lines.FromText(\"a\", 5)","a":"error Expression.Error | 5"}
+{"q":"Lines.FromText(null)","a":"error Expression.Error | [Value = null, Type = type text]"}
+{"q":"Lines.FromBinary(Text.ToBinary(\"a#(lf)ä\"))","a":"<{text}> {\"a\", \"ä\"}"}
+{"q":"Lines.FromBinary(Text.ToBinary(\"a#(lf)ä\"), null, null, TextEncoding.Windows)","a":"<{text}> {\"a\", \"Ã¤\"}"}
+{"q":"Lines.FromBinary(Text.ToBinary(\"a#(lf)ä\", TextEncoding.Unicode, true))","a":"<{text}> {\"a\", \"ä\"}"}
+{"q":"Lines.FromBinary(Text.ToBinary(\"a#(lf)ä\", TextEncoding.Utf8, true))","a":"<{text}> {\"a\", \"ä\"}"}
+{"q":"Lines.FromBinary(#binary({}))","a":"<{text}> {}"}
+{"q":"Lines.ToText({\"a\", \"b\"})","a":"\"a\\r\\nb\\r\\n\""}
+{"q":"Lines.ToText({\"a\", \"b\"}, \"|\")","a":"\"a|b|\""}
+{"q":"Lines.ToText({\"a\", \"b\"}, null)","a":"\"a\\r\\nb\\r\\n\""}
+{"q":"Lines.ToText({}, \"|\")","a":"\"\""}
+{"q":"Lines.ToText({\"a\", null}, \"|\")","a":"error Expression.Error | [Value = null, Type = type text]"}
+{"q":"Lines.ToText({\"a\", 1}, \"|\")","a":"error Expression.Error | [Value = 1, Type = type text]"}
+{"q":"Lines.ToText({\"a\", \"b\"}, \"\")","a":"\"ab\""}
+{"q":"Lines.ToBinary({\"a\", \"ä\"})","a":"binary 610d0ac3a40d0a"}
+{"q":"Lines.ToBinary({\"a\", \"ä\"}, \"|\")","a":"binary 617cc3a47c"}
+{"q":"Lines.ToBinary({\"a\", \"ä\"}, \"|\", TextEncoding.Unicode)","a":"binary 61007c00e4007c00"}
+{"q":"Lines.ToBinary({\"a\", \"ä\"}, \"|\", TextEncoding.Unicode, true)","a":"binary fffe61007c00e4007c00"}
+{"q":"Lines.ToBinary({\"a\", \"ä\"}, \"|\", TextEncoding.Utf8, true)","a":"binary efbbbf617cc3a47c"}
+{"q":"Lines.ToBinary({\"a\", \"ä\"}, \"|\", null, false)","a":"binary 617cc3a47c"}
+{"q":"Lines.ToBinary({}, \"|\")","a":"binary "}
+{"q":"Logical.From(true)","a":"true"}
+{"q":"Logical.From(0)","a":"false"}
+{"q":"Logical.From(1)","a":"true"}
+{"q":"Logical.From(-2.5)","a":"true"}
+{"q":"Logical.From(#nan)","a":"true"}
+{"q":"Logical.From(\"true\")","a":"true"}
+{"q":"Logical.From(\"TRUE\")","a":"true"}
+{"q":"Logical.From(\"False\")","a":"false"}
+{"q":"Logical.From(\" true \")","a":"true"}
+{"q":"Logical.From(\"yes\")","a":"error Expression.Error | \"yes\""}
+{"q":"Logical.From(\"1\")","a":"error Expression.Error | \"1\""}
+{"q":"Logical.From(\"\")","a":"null"}
+{"q":"Logical.From(null)","a":"null"}
+{"q":"Logical.From({true})","a":"error DataFormat.Error | {true}"}
+{"q":"Logical.From(#date(2024,1,1))","a":"error DataFormat.Error | date 2024-01-01"}
+{"q":"Logical.FromText(\"true\")","a":"true"}
+{"q":"Logical.FromText(\"FALSE\")","a":"false"}
+{"q":"Logical.FromText(\"wahr\")","a":"error Expression.Error | \"wahr\""}
+{"q":"Logical.FromText(\"0\")","a":"error Expression.Error | \"0\""}
+{"q":"Logical.FromText(null)","a":"null"}
+{"q":"Logical.FromText(true)","a":"error Expression.Error | [Value = true, Type = type text]"}
+{"q":"Logical.ToText(true)","a":"\"true\""}
+{"q":"Logical.ToText(false)","a":"\"false\""}
+{"q":"Logical.ToText(null)","a":"null"}
+{"q":"Logical.ToText(1)","a":"error Expression.Error | [Value = 1, Type = type nullable logical]"}
+{"q":"Text.Length(Text.NewGuid())","a":"36"}
+{"q":"Text.NewGuid() = Text.NewGuid()","a":"false"}
+{"q":"Text.Select(Text.Start(Text.NewGuid(), 24), \"-\")","a":"\"----\""}
+{"q":"Guid.From(\"05FE1DAD-C8C2-4F3B-A4C2-D194116B4967\")","a":"\"05fe1dad-c8c2-4f3b-a4c2-d194116b4967\""}
+{"q":"Guid.From(\"05fe1dad-c8c2-4f3b-a4c2-d194116b4967\")","a":"\"05fe1dad-c8c2-4f3b-a4c2-d194116b4967\""}
+{"q":"Guid.From(\"05FE1DADC8C24F3BA4C2D194116B4967\")","a":"\"05fe1dad-c8c2-4f3b-a4c2-d194116b4967\""}
+{"q":"Guid.From(\"{05FE1DAD-C8C2-4F3B-A4C2-D194116B4967}\")","a":"\"05fe1dad-c8c2-4f3b-a4c2-d194116b4967\""}
+{"q":"Guid.From(\"(05FE1DAD-C8C2-4F3B-A4C2-D194116B4967)\")","a":"\"05fe1dad-c8c2-4f3b-a4c2-d194116b4967\""}
+{"q":"Guid.From(\"{0x05FE1DAD,0xC8C2,0x4F3B,{0xA4,0xC2,0xD1,0x94,0x11,0x6B,0x49,0x67}}\")","a":"\"05fe1dad-c8c2-4f3b-a4c2-d194116b4967\""}
+{"q":"Guid.From(\" 05FE1DAD-C8C2-4F3B-A4C2-D194116B4967 \")","a":"\"05fe1dad-c8c2-4f3b-a4c2-d194116b4967\""}
+{"q":"Guid.From(\"abc\")","a":"error DataFormat.Error | \"abc\""}
+{"q":"Guid.From(\"\")","a":"null"}
+{"q":"Guid.From(null)","a":"null"}
+{"q":"Guid.From(1)","a":"error Expression.Error | [Value = 1, Type = type text]"}
+{"q":"Value.Type(Guid.From(\"05FE1DAD-C8C2-4F3B-A4C2-D194116B4967\"))","a":"type text"}
+{"q":"Text.InferNumberType(\"1,0\")","a":"type Int8.Type"}
+{"q":"Text.InferNumberType(\"300\")","a":"type Int16.Type"}
+{"q":"Text.InferNumberType(\"70000\")","a":"type Int32.Type"}
+{"q":"Text.InferNumberType(\"5000000000\")","a":"type Int64.Type"}
+{"q":"Text.InferNumberType(\"1e30\")","a":"type Double.Type"}
+{"q":"Text.InferNumberType(\"-128\")","a":"type Int8.Type"}
+{"q":"Text.InferNumberType(\"128\")","a":"type Int16.Type"}
+{"q":"Text.Format(\"ab#{0\", {1})","a":"error DataFormat.Error | 2"}
+{"q":"Text.Format(\"#{0}\", {[a = 1]})","a":"\"record\""}
+{"q":"Text.Format(\"#{0}\", {#table({\"a\"}, {})})","a":"\"table\""}
+{"q":"Text.Format(\"#{0}\", {each _})","a":"\"function\""}
+{"q":"Text.Format(\"#{0}\", {type number})","a":"\"type\""}
+{"q":"Text.Format(\"#{0}\", {#binary({1})})","a":"\"AQ==\""}
+{"q":"Text.Format(\"#{0}\", {#duration(1,2,3,4)})","a":"\"1.02:03:04\""}
+{"q":"Text.Format(\"#{0}\", {#date(2024,1,2)}, \"en-US\")","a":"\"1/2/2024\""}
+{"q":"Text.Format(\"#{0}\", {1234.5}, \"en-US\")","a":"\"1234.5\""}
+{"q":"Text.Format(\"#[a][b]\", [a = 1])","a":"\"1[b]\""}
+{"q":"Text.Format(\"#{0}}\", {1})","a":"\"1}\""}
+{"q":"Text.Format(\"#{ 0}\", {1})","a":"\"1\""}
+{"q":"Text.Format(\"#{0.5}\", {1})","a":"error Expression.Error | \"0.5\""}
+{"q":"Text.Format(\"#[]\", [a = 1])","a":"error Expression.Error | null"}
+{"q":"Text.Contains(\"Straße\", \"ss\", Comparer.FromCulture(\"de-DE\"))","a":"true"}
+{"q":"Text.Contains(\"Strasse\", \"ß\", Comparer.FromCulture(\"de-DE\"))","a":"true"}
+{"q":"Text.PositionOf(\"Straße\", \"ss\", Occurrence.First, Comparer.FromCulture(\"de-DE\"))","a":"4"}
+{"q":"Text.PositionOf(\"Straßeß\", \"s\", Occurrence.All, Comparer.FromCulture(\"de-DE\"))","a":"{}"}
+{"q":"Text.PositionOf(\"Straße ss\", \"ss\", Occurrence.All, Comparer.FromCulture(\"de-DE\"))","a":"{4, 7}"}
+{"q":"Text.Contains(\"co-op\", \"coo\", Comparer.FromCulture(\"en-US\"))","a":"false"}
+{"q":"Text.Contains(\"co-op\", \"oo\", Comparer.FromCulture(\"en-US\"))","a":"false"}
+{"q":"Text.Contains(\"coop\", \"o-o\", Comparer.FromCulture(\"en-US\"))","a":"false"}
+{"q":"Text.PositionOf(\"aeæ\", \"ae\", Occurrence.All, Comparer.FromCulture(\"en-US\"))","a":"{0, 2}"}
+{"q":"Text.Contains(\"résumé\", \"resume\", Comparer.FromCulture(\"en-US\", true))","a":"false"}
+{"q":"Text.Contains(\"e#(0301)\", \"é\", Comparer.FromCulture(\"en-US\"))","a":"true"}
+{"q":"Text.Contains(\"abc\", \"\", Comparer.FromCulture(\"en-US\"))","a":"true"}
+{"q":"Text.PositionOf(\"abc\", \"\", Occurrence.All, Comparer.FromCulture(\"en-US\"))","a":"{0, 1, 2}"}
+{"q":"Text.StartsWith(\"Æon\", \"ae\", Comparer.FromCulture(\"en-US\", true))","a":"true"}
+{"q":"Text.EndsWith(\"Fuß\", \"ss\", Comparer.FromCulture(\"de-DE\", true))","a":"true"}
+{"q":"Text.StartsWith(\"abc\", \"\", Comparer.OrdinalIgnoreCase)","a":"true"}
+{"q":"Text.Contains(\"STRASSE\", \"ß\", Comparer.OrdinalIgnoreCase)","a":"false"}
+{"q":"Text.Contains(\"ı\", \"I\", Comparer.OrdinalIgnoreCase)","a":"false"}
+{"q":"Text.Contains(\"i\", \"I\", Comparer.FromCulture(\"tr-TR\", true))","a":"false"}
+{"q":"Text.Contains(\"abc\", \"x\", (a, b) => 0)","a":"error Expression.Error | function (a as any, b as any) as any"}
+{"q":"Text.Contains(\"abc\", \"x\", (a, b) => if a = \"abc\" then 0 else 1)","a":"error Expression.Error | function (a as any, b as any) as any"}
