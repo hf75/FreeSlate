@@ -83,7 +83,7 @@ public sealed class MashupCommand : ICheckCommand
                 {
                     excel ??= new MashupExcel();
                     foreach (var (question, answer) in excel.Ask(questions, open))
-                        known[question] = answer;
+                        known[question] = MashupQuestions.Undocumented(answer);
                 }
                 var asked = questions.Asked.Select(q => q.Text).Distinct().ToList();
                 if (open.Count > 0 || asked.Count != known.Count)

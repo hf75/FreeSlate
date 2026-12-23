@@ -8,7 +8,8 @@ static class DateLibrary
     public static void Add(LibraryBuilder to)
     {
         to.Choices("Day", "Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday");
-        to.Value("TimeZone.Current", e => MText.Of(e.Host.TimeZone.StandardName));
+        // The name Windows has for the zone, whatever the system calls it.
+        to.Value("TimeZone.Current", e => MText.Of(TimeZoneInfo.TryConvertIanaIdToWindowsId(e.Host.TimeZone.Id, out var windows) ? windows : e.Host.TimeZone.Id));
         Froms(to);
         Texts(to);
         Parts(to);
@@ -26,7 +27,7 @@ static class DateLibrary
         MDate date => date.Start,
         MDateTime moment => moment.Moment,
         MDateTimeZone moment => moment.Moment.DateTime,
-        _ => throw MException.NotOfType(value, MType.DateTime),
+        _ => throw MException.Expression("The value has no date.", value),
     };
 
     /// <summary>The same for the kinds with a time: the time of a time counts from the first day.</summary>
@@ -35,7 +36,7 @@ static class DateLibrary
         MTime time => new DateTime(time.SinceMidnight.Ticks),
         MDateTime moment => moment.Moment,
         MDateTimeZone moment => moment.Moment.DateTime,
-        _ => throw MException.NotOfType(value, MType.Time),
+        _ => throw MException.Expression("The value has no time.", value),
     };
 
     /// <summary>A moment as a value of the kind another one has, with its zone.</summary>
@@ -74,7 +75,7 @@ static class DateLibrary
             MDateTime moment => new MDate(DateOnly.FromDateTime(moment.Moment)),
             MDateTimeZone moment => new MDate(DateOnly.FromDateTime(Local(c.Engine, moment).DateTime)),
             MNumber number => new MDate(DateOnly.FromDateTime(Numbered(number))),
-            MText text => MomentReader.Date(text, c.Culture(1)),
+            MText text => IsBlank(text) ? MNull.Value : MomentReader.Date(c.Engine, text, c.Culture(1)),
             _ => throw NoKindOf(c[0], "date"),
         });
         to.Function("Time.From", "(value as any, optional culture as nullable text) as nullable time", c => c[0] switch
@@ -82,8 +83,8 @@ static class DateLibrary
             MNull or MTime => c[0],
             MDateTime moment => new MTime(moment.Moment.TimeOfDay),
             MDateTimeZone moment => new MTime(Local(c.Engine, moment).TimeOfDay),
-            MNumber number => number.Double is >= 0 and < 1 ? new MTime(Numbered(number).TimeOfDay) : throw MException.Expression("A time is made of a number from 0 up to 1.", number),
-            MText text => MomentReader.Time(text, c.Culture(1)),
+            MNumber number => number.Double is >= 0 and < 1 ? new MTime(Numbered(number).TimeOfDay) : throw MException.Format("A time is made of a number from 0 up to 1.", number),
+            MText text => IsBlank(text) ? MNull.Value : MomentReader.Time(c.Engine, text, c.Culture(1)),
             _ => throw NoKindOf(c[0], "time"),
         });
         to.Function("DateTime.From", "(value as any, optional culture as nullable text) as nullable datetime", c => c[0] switch
@@ -93,7 +94,7 @@ static class DateLibrary
             MTime time => new MDateTime(Zero + time.SinceMidnight),
             MDateTimeZone moment => new MDateTime(Local(c.Engine, moment).DateTime),
             MNumber number => new MDateTime(Numbered(number)),
-            MText text => MomentReader.DateTime(text, c.Culture(1)),
+            MText text => IsBlank(text) ? MNull.Value : MomentReader.DateTime(c.Engine, text, c.Culture(1)),
             _ => throw NoKindOf(c[0], "datetime"),
         });
         to.Function("DateTimeZone.From", "(value as any, optional culture as nullable text) as nullable datetimezone", c => c[0] switch
@@ -103,7 +104,7 @@ static class DateLibrary
             MTime time => Here(c.Engine, Zero + time.SinceMidnight),
             MDateTime moment => Here(c.Engine, moment.Moment),
             MNumber number => Here(c.Engine, Numbered(number)),
-            MText text => MomentReader.DateTimeZone(text, c.Culture(1), c.Engine),
+            MText text => IsBlank(text) ? MNull.Value : MomentReader.DateTimeZone(c.Engine, text, c.Culture(1)),
             _ => throw NoKindOf(c[0], "datetimezone"),
         });
         to.Function("DateTime.FromFileTime", "(fileTime as nullable number) as nullable datetime", c =>
@@ -115,7 +116,10 @@ static class DateLibrary
     /// <summary>The day numbers count from.</summary>
     static readonly DateTime Zero = new(1899, 12, 30);
 
-    static MException NoKindOf(MValue value, string kind) => MException.Expression($"The value cannot be made a {kind}.", value);
+    static MException NoKindOf(MValue value, string kind) => MException.Format($"The value cannot be made a {kind}.", value);
+
+    /// <summary>A text without a letter is null where it is to become another value.</summary>
+    internal static bool IsBlank(MText text) => string.IsNullOrWhiteSpace(text.Text);
 
     /// <summary>The moment a number of days since the end of 1899 stands for; the part of a day counts forward, before that day too.</summary>
     static DateTime Numbered(MNumber number)
@@ -126,21 +130,21 @@ static class DateLibrary
         }
         catch (ArgumentException)
         {
-            throw MException.Expression("The number is none that stands for a date.", number);
+            throw MException.Format("The number is none that stands for a date.", number);
         }
     }
 
     static MDateTimeZone FileTime(Call call)
     {
         if (!((MNumber)call[0]).TryWhole(out var ticks) || ticks < 0 || ticks > DateTime.MaxValue.Ticks - FileTimeZero.Ticks)
-            throw MException.Expression("The number is no time of a file.", call[0]);
+            throw MException.Format("The number is no time of a file.", call[0]);
         return new MDateTimeZone(new DateTimeOffset(FileTimeZero.AddTicks(ticks), TimeSpan.Zero));
     }
 
     static readonly DateTime FileTimeZero = new(1601, 1, 1);
 
     /// <summary>A moment as the clocks here told it.</summary>
-    static DateTimeOffset Local(MashupEngine engine, MDateTimeZone moment)
+    internal static DateTimeOffset Local(MashupEngine engine, MDateTimeZone moment)
     {
         try
         {
@@ -162,37 +166,48 @@ static class DateLibrary
         ToText("Time", "time", "nullable time", "t");
         ToText("DateTime", "dateTime", "nullable datetime", "G");
         ToText("DateTimeZone", "dateTimeZone", "nullable datetimezone", "");
-        FromText("Date", "nullable date", (text, format, culture, _) => MomentReader.Date(text, culture, format));
-        FromText("Time", "nullable time", (text, format, culture, _) => MomentReader.Time(text, culture, format));
-        FromText("DateTime", "nullable datetime", (text, format, culture, _) => MomentReader.DateTime(text, culture, format));
-        FromText("DateTimeZone", "nullable datetimezone", (text, format, culture, engine) => MomentReader.DateTimeZone(text, culture, engine, format));
+        FromText("Date", "nullable date", MomentReader.Date);
+        FromText("Time", "nullable time", MomentReader.Time);
+        FromText("DateTime", "nullable datetime", MomentReader.DateTime);
+        FromText("DateTimeZone", "nullable datetimezone", MomentReader.DateTimeZone);
 
         void ToText(string kind, string parameter, string type, string usual) =>
             to.Function(kind + ".ToText", $"({parameter} as {type}, optional options as any, optional culture as nullable text) as nullable text", c =>
             {
                 if (!c.Has(0))
                     return MNull.Value;
-                var (format, culture) = Options(c, 1);
+                var (format, culture) = Options(c, 1, true);
                 if (c.Has(2))
-                    culture = c.Culture(2);
-                return MText.Of(Written(c[0], format ?? usual, culture));
+                    culture = c.CultureOrUsual(2);
+                return MText.Of(Written(c.Engine, c[0], format ?? usual, culture));
             });
 
-        void FromText(string kind, string type, Func<MText, string?, MCulture, MashupEngine, MValue> read) =>
+        void FromText(string kind, string type, Func<MashupEngine, MText, MCulture, string?, MValue> read) =>
             to.Function(kind + ".FromText", $"(text as nullable text, optional options as any) as {type}", c =>
             {
                 if (c[0] is not MText text)
                     return MNull.Value;
                 // A text in place of the options names the region.
-                var (format, culture) = c[1] is MText ? (null, c.Culture(1)) : Options(c, 1);
-                return read(text, format, culture, c.Engine);
+                var (format, culture) = c[1] is MText ? (null, c.Culture(1)) : Options(c, 1, false);
+                if (IsBlank(text))
+                    return MNull.Value;
+                try
+                {
+                    return read(c.Engine, text, culture, format);
+                }
+                catch (MException wrong) when (format != null && ReferenceEquals(wrong.Detail, text))
+                {
+                    // Where a format was named, the error tells it.
+                    throw MException.Format($"{wrong.Message} of the format \"{format}\"".Replace(". of", " of") + ".",
+                        new MRecord(("Input", text), ("Format", MText.Of(format)), ("Culture", c[1] is MRecord options && options.Find("Culture") is { } named ? named : MNull.Value)));
+                }
             });
     }
 
     static readonly string[] OptionNames = ["Format", "Culture"];
 
     /// <summary>A format and a region: a record of options, or the format alone.</summary>
-    static (string? Format, MCulture Culture) Options(Call call, int parameter)
+    static (string? Format, MCulture Culture) Options(Call call, int parameter, bool usual)
     {
         switch (call[parameter])
         {
@@ -202,16 +217,14 @@ static class DateLibrary
                 return (format.Text, call.Engine.Culture);
             case MRecord options:
             {
-                foreach (var name in options.Names)
-                {
-                    if (!OptionNames.Contains(name))
-                        throw MException.Expression($"There is no option \"{name}\" here.", MText.Of(name));
-                }
+                if (options.Names.FirstOrDefault(n => !OptionNames.Contains(n)) is { } unknown)
+                    throw new MException("Parameter.Error", $"There is no option \"{unknown}\" here.", options);
                 var (format, culture) = (options.Find("Format"), options.Find("Culture"));
-                return (Text(format), Text(culture) is { } region ? MCulture.Find(region) ?? throw MException.Expression($"There is no region \"{region}\".", culture) : call.Engine.Culture);
+                return (Text(format), Text(culture) is not { } region ? call.Engine.Culture
+                    : MCulture.Find(region) ?? (usual ? call.Engine.Culture : throw MException.Format($"There is no region \"{region}\".", culture)));
             }
             default:
-                throw MException.NotOfType(call[parameter], MType.Record);
+                throw MException.NotOfType(call[parameter], MType.Text);
         }
 
         static string? Text(MValue? value) => value switch
@@ -222,17 +235,17 @@ static class DateLibrary
         };
     }
 
-    /// <summary>A moment as a text; an empty format stands for the usual one of a moment with a zone.</summary>
-    public static string Written(MValue value, string format, MCulture culture)
+    /// <summary>A moment as a text; an empty format stands for the date and the time as the region writes them.</summary>
+    public static string Written(MashupEngine engine, MValue value, string format, MCulture culture)
     {
         try
         {
             return value switch
             {
-                MDate date => MomentWriter.Write(date.Start, null, format, culture),
-                MTime time => MomentWriter.Write(new DateTime(time.SinceMidnight.Ticks % TimeSpan.TicksPerDay), null, format, culture),
-                MDateTime moment => MomentWriter.Write(moment.Moment, null, format, culture),
-                MDateTimeZone moment => MomentWriter.Write(moment.Moment.DateTime, moment.Moment.Offset, format.Length > 0 ? format : $"{culture.Dates.ShortDatePattern} {culture.Dates.LongTimePattern} zzz", culture),
+                MDate date => Write(date.Start, null, format.Length > 0 ? format : "G"),
+                MTime time => Write(new DateTime(time.SinceMidnight.Ticks % TimeSpan.TicksPerDay), null, format.Length > 0 ? MomentWriter.HoursOf(format) : "G"),
+                MDateTime moment => Write(moment.Moment, null, format.Length > 0 ? format : "G"),
+                MDateTimeZone moment => Write(moment.Moment.DateTime, moment.Moment.Offset, format.Length > 0 ? format : $"{culture.Dates.ShortDatePattern} {culture.Dates.LongTimePattern} zzz"),
                 _ => throw MException.NotOfType(value, MType.DateTime),
             };
         }
@@ -240,39 +253,42 @@ static class DateLibrary
         {
             throw MException.Expression(wrong.Message, MText.Of(format));
         }
+
+        string Write(DateTime moment, TimeSpan? offset, string picture) =>
+            MomentWriter.Write(moment, offset, picture, culture, at => engine.Host.TimeZone.GetUtcOffset(DateTime.SpecifyKind(at, DateTimeKind.Unspecified)));
     }
 
     // --- Parts ----------------------------------------------------------------------------------------------------
 
     static void Parts(LibraryBuilder to)
     {
-        Of(to, "Date.Year", "", "nullable number", c => MNumber.Of(Moment(c[0]).Year));
-        Of(to, "Date.Month", "", "nullable number", c => MNumber.Of(Moment(c[0]).Month));
-        Of(to, "Date.Day", "", "nullable number", c => MNumber.Of(Moment(c[0]).Day));
-        Of(to, "Date.QuarterOfYear", "", "nullable number", c => MNumber.Of((Moment(c[0]).Month + 2) / 3));
-        Of(to, "Date.DayOfYear", "", "nullable number", c => MNumber.Of(Moment(c[0]).DayOfYear));
-        Of(to, "Date.DaysInMonth", "", "nullable number", c => MNumber.Of(DateTime.DaysInMonth(Moment(c[0]).Year, Moment(c[0]).Month)));
+        Of(to, "Date.Year", "", "nullable Int32.Type", c => MNumber.Of(Moment(c[0]).Year));
+        Of(to, "Date.Month", "", "nullable Int32.Type", c => MNumber.Of(Moment(c[0]).Month));
+        Of(to, "Date.Day", "", "nullable Int32.Type", c => MNumber.Of(Moment(c[0]).Day));
+        Of(to, "Date.QuarterOfYear", "", "nullable Int32.Type", c => MNumber.Of((Moment(c[0]).Month + 2) / 3));
+        Of(to, "Date.DayOfYear", "", "nullable Int32.Type", c => MNumber.Of(Moment(c[0]).DayOfYear));
+        Of(to, "Date.DaysInMonth", "", "nullable Int32.Type", c => MNumber.Of(DateTime.DaysInMonth(Moment(c[0]).Year, Moment(c[0]).Month)));
         Of(to, "Date.IsLeapYear", "", "nullable logical", c => MLogical.Of(DateTime.IsLeapYear(Moment(c[0]).Year)));
         Of(to, "Date.DayOfWeek", ", optional firstDayOfWeek as nullable number", "nullable number", c => MNumber.Of(DaysInWeek(Moment(c[0]), First(c, 1))));
-        Of(to, "Date.WeekOfMonth", ", optional firstDayOfWeek as nullable number", "nullable number", c =>
+        Of(to, "Date.WeekOfMonth", ", optional firstDayOfWeek as nullable number", "nullable Int32.Type", c =>
         {
             var day = Moment(c[0]);
             return MNumber.Of((day.Day - 1 + DaysInWeek(day.AddDays(1 - day.Day), First(c, 1))) / 7 + 1);
         });
-        Of(to, "Date.WeekOfYear", ", optional firstDayOfWeek as nullable number", "nullable number", c =>
+        Of(to, "Date.WeekOfYear", ", optional firstDayOfWeek as nullable number", "nullable Int32.Type", c =>
         {
             var day = Moment(c[0]);
             return MNumber.Of((day.DayOfYear - 1 + DaysInWeek(new DateTime(day.Year, 1, 1), First(c, 1))) / 7 + 1);
         });
         to.Function("Date.DayOfWeekName", "(date as any, optional culture as nullable text) as nullable text", c => c.Has(0) ? MText.Of(MomentWriter.Write(Moment(c[0]), null, "dddd", c.Culture(1))) : MNull.Value);
         to.Function("Date.MonthName", "(date as any, optional culture as nullable text) as nullable text", c => c.Has(0) ? MText.Of(MomentWriter.Write(Moment(c[0]), null, "MMMM", c.Culture(1))) : MNull.Value);
-        Of(to, "Time.Hour", "", "nullable number", c => MNumber.Of(Hours(c[0]).Hour));
-        Of(to, "Time.Minute", "", "nullable number", c => MNumber.Of(Hours(c[0]).Minute));
+        Of(to, "Time.Hour", "", "nullable Int32.Type", c => MNumber.Of(Hours(c[0]).Hour));
+        Of(to, "Time.Minute", "", "nullable Int32.Type", c => MNumber.Of(Hours(c[0]).Minute));
         Of(to, "Time.Second", "", "nullable number", c => Second(Hours(c[0])));
         to.Function("DateTime.Date", "(dateTime as any) as nullable date", c => c.Has(0) ? new MDate(DateOnly.FromDateTime(Moment(c[0]))) : MNull.Value);
         to.Function("DateTime.Time", "(dateTime as any) as nullable time", c => c.Has(0) ? c[0] is MTime ? c[0] : new MTime(Hours(c[0]).TimeOfDay) : MNull.Value);
-        to.Function("DateTimeZone.ZoneHours", "(dateTimeZone as nullable datetimezone) as nullable number", c => c[0] is MDateTimeZone moment ? MNumber.Of(moment.Moment.Offset.Hours) : MNull.Value);
-        to.Function("DateTimeZone.ZoneMinutes", "(dateTimeZone as nullable datetimezone) as nullable number", c => c[0] is MDateTimeZone moment ? MNumber.Of(moment.Moment.Offset.Minutes) : MNull.Value);
+        to.Function("DateTimeZone.ZoneHours", "(dateTimeZone as nullable datetimezone) as nullable Int32.Type", c => c[0] is MDateTimeZone moment ? MNumber.Of(moment.Moment.Offset.Hours) : MNull.Value);
+        to.Function("DateTimeZone.ZoneMinutes", "(dateTimeZone as nullable datetimezone) as nullable Int32.Type", c => c[0] is MDateTimeZone moment ? MNumber.Of(moment.Moment.Offset.Minutes) : MNull.Value);
 
         to.Function("Date.ToRecord", "(date as date) as record", c => new MRecord(DateKeys, [.. DateParts(Moment(c[0]))], null));
         to.Function("Time.ToRecord", "(time as time) as record", c => new MRecord(TimeKeys, [.. TimeParts(Hours(c[0]))], null));
@@ -426,9 +442,9 @@ static class DateLibrary
         Near(to, "Date", "Month", Moment, (d, _) => Month(d), (d, n) => d.AddMonths(n), "months");
         Near(to, "Date", "Quarter", Moment, (d, _) => Quarter(d), (d, n) => d.AddMonths(checked(3 * n)), "quarters");
         Near(to, "Date", "Year", Moment, (d, _) => Year(d), (d, n) => d.AddYears(n), "years");
-        Near(to, "DateTime", "Hour", Hours, (d, _) => Hour(d), (d, n) => d.AddHours(n), "hours");
-        Near(to, "DateTime", "Minute", Hours, (d, _) => new DateTime(d.Ticks - d.Ticks % TimeSpan.TicksPerMinute), (d, n) => d.AddMinutes(n), "minutes");
-        Near(to, "DateTime", "Second", Hours, (d, _) => new DateTime(d.Ticks - d.Ticks % TimeSpan.TicksPerSecond), (d, n) => d.AddSeconds(n), "seconds");
+        Near(to, "DateTime", "Hour", Moment, (d, _) => Hour(d), (d, n) => d.AddHours(n), "hours");
+        Near(to, "DateTime", "Minute", Moment, (d, _) => new DateTime(d.Ticks - d.Ticks % TimeSpan.TicksPerMinute), (d, n) => d.AddMinutes(n), "minutes");
+        Near(to, "DateTime", "Second", Moment, (d, _) => new DateTime(d.Ticks - d.Ticks % TimeSpan.TicksPerSecond), (d, n) => d.AddSeconds(n), "seconds");
         Of(to, "Date.IsInYearToDate", "", "nullable logical", c =>
         {
             var (day, now) = (Moment(c[0]), LocalNow(c.Engine).DateTime);
@@ -436,12 +452,14 @@ static class DateLibrary
         });
     }
 
-    static DateTimeOffset LocalNow(MashupEngine engine) => TimeZoneInfo.ConvertTime(engine.Now, engine.Host.TimeZone);
+    internal static DateTimeOffset LocalNow(MashupEngine engine) => TimeZoneInfo.ConvertTime(engine.Now, engine.Host.TimeZone);
 
     static TimeSpan Offset(Call call)
     {
-        var offset = TimeSpan.FromMinutes(call.Whole(1) * 60.0 + call.Whole(2, 0));
-        return offset.Duration() <= TimeSpan.FromHours(14) ? offset : throw MException.Expression("No zone lies so far from universal time.");
+        // Hours may have a fraction, minutes that are no whole ones are cut off.
+        var minutes = Math.Truncate(call.Number(1) * 60 + call.Number(2, 0));
+        var offset = Math.Abs(minutes) <= 14 * 60 ? TimeSpan.FromMinutes(minutes) : TimeSpan.MaxValue;
+        return offset < TimeSpan.MaxValue ? offset : throw MException.Expression("No zone lies so far from universal time.");
     }
 
     static void Near(LibraryBuilder to, string group, string unit, Func<MValue, DateTime> moment, Func<DateTime, int, DateTime> start, Func<DateTime, int, DateTime> add, string counted)
@@ -456,6 +474,8 @@ static class DateLibrary
         {
             var week = (int)call.Engine.Culture.Dates.FirstDayOfWeek;
             var now = start(LocalNow(call.Engine).DateTime, week);
+            if (call[0] is not (MDate or MDateTime or MDateTimeZone))
+                throw NoKindOf(call[0], "date");
             var there = moment(call[0]);
             try
             {
@@ -472,9 +492,9 @@ static class DateLibrary
 
     static void Durations(LibraryBuilder to)
     {
-        Part("Duration.Days", d => MNumber.Of(d.Days));
-        Part("Duration.Hours", d => MNumber.Of(d.Hours));
-        Part("Duration.Minutes", d => MNumber.Of(d.Minutes));
+        Part("Duration.Days", d => MNumber.Of(d.Days), "Int32.Type");
+        Part("Duration.Hours", d => MNumber.Of(d.Hours), "Int32.Type");
+        Part("Duration.Minutes", d => MNumber.Of(d.Minutes), "Int32.Type");
         Part("Duration.Seconds", Seconds);
         Part("Duration.TotalDays", d => MNumber.Of(d.TotalDays));
         Part("Duration.TotalHours", d => MNumber.Of(d.TotalHours));
@@ -486,17 +506,17 @@ static class DateLibrary
             return new MRecord(DurationKeys, MNumber.Of(length.Days), MNumber.Of(length.Hours), MNumber.Of(length.Minutes), Seconds(length));
         });
         to.Function("Duration.ToText", "(duration as nullable duration, optional format as nullable text) as nullable text", c =>
-            c.Has(1) ? throw MException.Expression("Durations have no formats.", c[1]) : c[0] is MDuration length ? MText.Of(length.Length.ToString("c", CultureInfo.InvariantCulture)) : MNull.Value);
-        to.Function("Duration.FromText", "(text as nullable text) as nullable duration", c => c[0] is MText text ? MomentReader.Duration(text) : MNull.Value);
+            c.Has(1) ? throw MException.Expression("Durations have no formats.") : c[0] is MDuration length ? MText.Of(length.Length.ToString("c", CultureInfo.InvariantCulture)) : MNull.Value);
+        to.Function("Duration.FromText", "(text as nullable text) as nullable duration", c => c[0] is MText text && !IsBlank(text) ? MomentReader.Duration(text) : MNull.Value);
         to.Function("Duration.From", "(value as any) as nullable duration", c => c[0] switch
         {
             MNull or MDuration => c[0],
-            MNumber number => MOperators.Multiply(new MDuration(TimeSpan.FromDays(1)), number),
-            MText text => MomentReader.Duration(text),
+            MNumber number => Math.Abs(number.Double) < TimeSpan.MaxValue.TotalDays ? MOperators.Multiply(new MDuration(TimeSpan.FromDays(1)), number) : throw NoKindOf(number, "duration"),
+            MText text => IsBlank(text) ? MNull.Value : MomentReader.Duration(text),
             _ => throw NoKindOf(c[0], "duration"),
         });
 
-        void Part(string name, Func<TimeSpan, MValue> part) => to.Function(name, "(duration as nullable duration) as nullable number", c => c[0] is MDuration length ? part(length.Length) : MNull.Value);
+        void Part(string name, Func<TimeSpan, MValue> part, string type = "number") => to.Function(name, $"(duration as nullable duration) as nullable {type}", c => c[0] is MDuration length ? part(length.Length) : MNull.Value);
 
         static MValue Seconds(TimeSpan length)
         {

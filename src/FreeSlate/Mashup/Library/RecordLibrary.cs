@@ -17,8 +17,8 @@ static class RecordLibrary
     public static void Add(LibraryBuilder to)
     {
         to.Choices("MissingField", "Error", "Ignore", "UseNull");
-        to.Function("Record.FieldCount", "(record as record) as number", c => MNumber.Of(c.Record(0).Count));
-        to.Function("Record.FieldNames", "(record as record) as list", c => MList.OfTexts(c.Record(0).Names));
+        to.Function("Record.FieldCount", "(record as record) as Int32.Type", c => MNumber.Of(c.Record(0).Count));
+        to.Function("Record.FieldNames", "(record as record) as list", c => MList.OfTexts(c.Record(0).Names).Typed(MType.Text));
         to.Function("Record.FieldValues", "(record as record) as list", c => MList.Of([.. c.Record(0).Fields]));
         to.Function("Record.Field", "(record as record, field as text) as any", c => c.Record(0)[c.Text(1)]);
         to.Function("Record.FieldOrDefault", "(record as nullable record, field as text, optional defaultValue as any) as any",
@@ -28,9 +28,12 @@ static class RecordLibrary
         {
             var record = c.Record(0);
             if (record.Names.Contains(c.Text(1)))
-                throw MException.Expression($"The record has a field \"{c.Text(1)}\" already.", new MRecord(("Name", c[1]), ("Value", c[2])));
-            var value = c.Logical(3) && c[2] is var given ? MDelayed.Of(() => (given as MFunction ?? throw MException.NotOfType(given, MType.Function)).Invoke()) : (MReference)c[2];
-            return record.With(new MRecord((c.Text(1), value)));
+                throw MException.Twice(c.Text(1));
+            // The field has the type of its value (measured); that of one worked out later is not known.
+            if (!c.Logical(3))
+                return Added(record, c.Text(1), c[2], c[2].Type);
+            var function = c[2] as MFunction ?? throw MException.NotOfType(c[2], MType.Function);
+            return Added(record, c.Text(1), MDelayed.Of(() => function.Invoke()), MType.Any);
         });
         to.Function("Record.Combine", "(records as list) as record",
             c => c.List(0).Values.Aggregate(MRecord.Empty, (all, next) => all.With(next as MRecord ?? throw MException.NotOfType(next, MType.Record))));
@@ -49,6 +52,7 @@ static class RecordLibrary
         {
             var record = c.Record(0);
             var (names, missing) = (Names(c[1]), MissingOf(c, 2));
+            Once(names);
             if (missing == Missing.Error && names.Find(n => !record.Names.Contains(n)) is { } lacking)
                 throw MException.NoField(record, lacking);
             return MOperators.Fields(record, MKeys.Unique([.. record.Names.Where(n => !names.Contains(n))]), false);
@@ -58,27 +62,39 @@ static class RecordLibrary
             var record = c.Record(0);
             var missing = MissingOf(c, 2);
             var names = record.Names.ToArray();
-            foreach (var (from, to) in Pairs(c.List(1)))
+            var changes = Pairs(c.List(1)).ToList();
+            Once([.. changes.Select(p => p.From)]);
+            var lacking = new List<string>();
+            foreach (var (from, to) in changes)
             {
                 var at = record.Names.IndexOf(from);
-                if (at < 0 && missing == Missing.Error)
-                    throw MException.NoField(record, from);
                 if (at >= 0)
                     names[at] = to;
+                else if (missing == Missing.Error)
+                    throw MException.NoField(record, from);
+                else if (missing == Missing.UseNull)
+                    lacking.Add(to);
             }
-            return Renamed(record, MKeys.Of(names));
+            var renamed = Renamed(record, MKeys.Of(names));
+            foreach (var name in lacking)
+                renamed = renamed.Names.Contains(name) ? throw MException.Twice(name) : Added(renamed, name, MNull.Value, MType.Null);
+            return renamed;
         });
         to.Function("Record.ReorderFields", "(record as record, fieldOrder as list, optional missingField as nullable number) as record", c =>
         {
             var record = c.Record(0);
             var (names, missing) = (Names(c[1]), MissingOf(c, 2));
+            Once(names);
             if (missing == Missing.Error && names.Find(n => !record.Names.Contains(n)) is { } lacking)
                 throw MException.NoField(record, lacking);
-            var there = new Queue<string>(names.Where(record.Names.Contains));
-            // The named fields take the places they had among themselves, in the new order; the others stay.
-            var ordered = record.Names.Select(n => names.Contains(n) ? there.Dequeue() : n).ToList();
-            if (missing == Missing.UseNull)
-                ordered.AddRange(names.Where(n => !record.Names.Contains(n)));
+            // Where a named field stands comes the next of the names, there or not; the names left over come last
+            // (measured: {"x", "a"} makes [x, b, c, a] of [a, b, c]).
+            var (ordered, next) = (new List<string>(), 0);
+            foreach (var name in record.Names)
+                ordered.Add(names.Contains(name) ? names[next++] : name);
+            ordered.AddRange(names[next..]);
+            if (missing == Missing.Ignore)
+                ordered.RemoveAll(n => !record.Names.Contains(n));
             return MOperators.Fields(record, MKeys.Unique([.. ordered]), true);
         });
         to.Function("Record.TransformFields", "(record as record, transformOperations as list, optional missingField as nullable number) as record", Transform);
@@ -87,52 +103,70 @@ static class RecordLibrary
             var values = c.List(0).ToArray();
             var type = c[1] as MRecordType;
             var names = type?.Names ?? MKeys.Of([.. Names(c[1])]);
-            if (names.Count != values.Length)
-                throw MException.Expression("There are more fields than values, or fewer.", new MRecord(("Fields", MNumber.Of(names.Count)), ("Values", MNumber.Of(values.Length))));
+            if (names.Count != values.Length || type != null && type.Fields.Any(f => f.IsOptional))
+                throw MException.Expression("There are more fields than values, or fewer.", c[0]);
             return new MRecord(names, values, type == null ? null : MMarks.Of(type, null));
         });
         to.Function("Record.FromTable", "(table as table) as record", c =>
         {
             var table = c.Table(0);
             var (name, value) = (table.Columns.IndexOf("Name"), table.Columns.IndexOf("Value"));
-            if (name < 0 || value < 0)
-                throw MException.NoColumn(name < 0 ? "Name" : "Value");
             var rows = table.Rows.ToList();
+            if ((name < 0 || value < 0) && rows.Count > 0)
+                throw MException.NoField(rows[0], name < 0 ? "Name" : "Value");
             return new MRecord(MKeys.Of([.. rows.Select(r => r[name].Value is MText text ? text.Text : throw MException.NotOfType(r[name].Value, MType.Text))]), [.. rows.Select(r => r[value])], null);
         });
         to.Function("Record.ToList", "(record as record) as list", c => MList.Of([.. c.Record(0).Fields]));
-        to.Function("Record.ToTable", "(record as record) as table", c =>
-        {
-            var record = c.Record(0);
-            var layout = MTableType.OfAny(MKeys.Of("Name", "Value"));
-            return MTable.Of(layout, [.. Enumerable.Range(0, record.Count).Select(i => new MRecord(layout.Columns, MText.Of(record.Names[i]), record[i]))]);
-        });
+        to.Function("Record.ToTable", "(record as record) as table", c => Table(c.Record(0)));
     }
 
+    /// <summary>A row for each field of a record, with its name and its value.</summary>
+    internal static MTable Table(MRecord record)
+    {
+        var layout = MTableType.Of(MRecordType.Of(MKeys.Of("Name", "Value"), [MType.Text, MType.Any]));
+        return MTable.Of(layout, [.. Enumerable.Range(0, record.Count).Select(i => new MRecord(layout.Columns, MText.Of(record.Names[i]), record[i]))]);
+    }
+
+    /// <summary>Changes of fields by functions; a field changed has the type the function says it gives.</summary>
     static MRecord Transform(Call call)
     {
         var record = call.Record(0);
         var missing = MissingOf(call, 2);
-        var values = record.Fields.ToArray();
-        var types = Enumerable.Range(0, record.Count).Select(record.TypeOf).ToArray();
+        var names = record.Names.ToList();
+        var values = record.Fields.ToArray().ToList();
+        var types = Enumerable.Range(0, record.Count).Select(record.TypeOf).ToList();
         foreach (var operation in Operations(call.List(1)))
         {
             var parts = operation.ToArray();
-            if (parts.Length is not (2 or 3) || parts[0].Value is not MText name)
+            if (parts.Length != 2 || parts[0].Value is not MText name)
                 throw MException.Expression("A change is a list of a field's name and a function.", operation);
             var function = parts[1].Value as MFunction ?? throw MException.NotOfType(parts[1].Value, MType.Function);
-            var at = record.Names.IndexOf(name.Text);
+            var at = names.IndexOf(name.Text);
             if (at < 0)
             {
                 if (missing == Missing.Error)
                     throw MException.NoField(record, name.Text);
-                continue;
+                if (missing == Missing.Ignore)
+                    continue;
+                at = names.Count;
+                names.Add(name.Text);
+                values.Add(MNull.Value);
+                types.Add(MType.Any);
             }
             var before = values[at];
             values[at] = MDelayed.Of(() => function.Invoke(before.Value));
-            types[at] = parts.Length > 2 && parts[2].Value is MType type ? type : MType.Any;
+            types[at] = function.Signature.Result;
         }
-        return new MRecord(record.Names, values, types.All(t => t.Same(MType.Any)) ? null : MMarks.Of(MRecordType.Of(record.Names, types), null));
+        var keys = names.Count == record.Count ? record.Names : MKeys.Unique([.. names]);
+        return new MRecord(keys, [.. values], types.All(t => t.Same(MType.Any)) ? null : MMarks.Of(MRecordType.Of(keys, [.. types]), null));
+    }
+
+    /// <summary>The record with a field more.</summary>
+    static MRecord Added(MRecord record, string name, MReference value, MType type)
+    {
+        var names = record.Names.And(name);
+        var types = record.Types == null && type.Same(MType.Any) ? null : MRecordType.Of(names, [.. Enumerable.Range(0, record.Count).Select(record.TypeOf), type]);
+        return new MRecord(names, [.. record.Fields, value], types == null ? null : MMarks.Of(types, null));
     }
 
     // --- What others use too --------------------------------------------------------------------------------------
@@ -146,7 +180,7 @@ static class RecordLibrary
     {
         MText text => [text.Text],
         MList list => [.. list.Values.Select(n => n is MText text ? text.Text : throw MException.NotOfType(n, MType.Text))],
-        _ => throw MException.NotOfType(value, MType.List),
+        _ => throw MException.Expression("Names are given as a text or a list of texts.", value),
     };
 
     static void Once(List<string> names)

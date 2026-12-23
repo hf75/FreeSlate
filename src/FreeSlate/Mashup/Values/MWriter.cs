@@ -143,13 +143,14 @@ static class MWriter
         return string.Create(CultureInfo.InvariantCulture, $"{(time.Ticks == TimeSpan.TicksPerDay ? 24 : time.Hours)}, {time.Minutes}, {seconds:0.#######}");
     }
 
-    /// <summary>A number as a formula writes it.</summary>
+    /// <summary>A number as a formula writes it: fifteen digits, or seventeen where these do not lead back to it (measured: "0.33333333333333331").</summary>
     public static string NumberText(MNumber number)
     {
         if (!number.IsReal && number.TryDecimal(out var exact))
             return exact.ToString(CultureInfo.InvariantCulture);
         var real = number.Double;
-        return double.IsNaN(real) ? "#nan" : double.IsPositiveInfinity(real) ? "#infinity" : double.IsNegativeInfinity(real) ? "-#infinity" : real.ToString("R", CultureInfo.InvariantCulture);
+        return double.IsNaN(real) ? "#nan" : double.IsPositiveInfinity(real) ? "#infinity" : double.IsNegativeInfinity(real) ? "-#infinity" : double.Parse(real.ToString("G15", CultureInfo.InvariantCulture), CultureInfo.InvariantCulture) == real
+            ? real.ToString("G15", CultureInfo.InvariantCulture) : real.ToString("G17", CultureInfo.InvariantCulture);
     }
 
     /// <summary>A text as a formula writes it: in quotes, with escapes for what cannot stand in a line.</summary>

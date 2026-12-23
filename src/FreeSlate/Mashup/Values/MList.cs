@@ -131,8 +131,15 @@ public abstract class MList : MValue
         public override MReference? At(int index) => index >= 0 && index < count ? MNumber.Of(first + index) : null;
     }
 
+    /// <summary>A stream whose type is found when somebody asks for it: a list where nothing is known of the items.</summary>
+    internal static MList Stream(Func<IEnumerable<MReference>> items, Func<MType> type) => new Streamed(items) { type = new Lazy<MType>(type) };
+
     sealed class Streamed(Func<IEnumerable<MReference>> items) : MList
     {
+        internal Lazy<MType>? type;
+
+        protected override MType PlainType => type?.Value ?? base.PlainType;
+
         /// <summary>What was worked out since an item was asked for by its place; shared by all copies of the list.</summary>
         sealed class Kept(IEnumerable<MReference> source)
         {

@@ -26,13 +26,13 @@ public sealed class MKeys : IReadOnlyList<string>
         ArgumentNullException.ThrowIfNull(names);
         if (names.Count == 0)
             return Empty;
-        var keys = new MKeys([.. names]);
-        for (var i = 1; i < names.Count; i++)
+        var seen = new HashSet<string>(names.Count, StringComparer.Ordinal);
+        foreach (var name in names)
         {
-            if (keys.IndexOf(names[i]) != i)
-                throw MException.Twice(names[i]);
+            if (!seen.Add(name))
+                throw MException.Twice(name);
         }
-        return keys;
+        return new MKeys([.. names]);
     }
 
     /// <summary>Names of which none comes twice, as whoever gives them knows.</summary>
@@ -108,6 +108,20 @@ public sealed class MRecord : MValue
     }
 
     public static MRecord Empty { get; } = new(MKeys.Empty);
+
+    /// <summary>A row of a table that is an error itself: so is each of its cells, and the row where it is taken out of its table.</summary>
+    internal static MRecord Failed(MKeys names, MException error)
+    {
+        var cells = new MReference[names.Count];
+        Array.Fill(cells, MDelayed.Failed(error));
+        return new MRecord(names, cells) { Error = error };
+    }
+
+    /// <summary>The error a row of a table is in place of a record; null for all other records.</summary>
+    internal MException? Error { get; private init; }
+
+    /// <summary>A row of a table as a value of its own.</summary>
+    internal MRecord TakenOut => Error == null ? this : throw Error;
 
     public MKeys Names { get; }
 

@@ -6,31 +6,47 @@ namespace FreeSlate.Mashup;
 static class Errors
 {
     /// <summary>What "error x" raises: a text is the message, a record says all of it.</summary>
-    public static MException Raised(MValue value)
+    public static MException Raised(MValue value) => value switch
     {
-        switch (value)
-        {
-            case MText text:
-                return new MException(MException.ExpressionError, text.Text);
-            case MNull:
-                return new MException(MException.ExpressionError, "");
-            case MRecord record:
-                return FromRecord(record);
-            default:
-                return MException.NotOfType(value, MType.Record);
-        }
-    }
+        MText text => new MException(MException.ExpressionError, text.Text),
+        MRecord record => FromRecord(record),
+        _ => MException.NotOfType(value, MType.Record),
+    };
 
+    /// <summary>
+    /// The error a record describes. Without a reason it is "Expression.Error"; a format with places for values
+    /// (Message.Format) goes before a message.
+    /// </summary>
     static MException FromRecord(MRecord record)
     {
-        var reason = record.Find("Reason") ?? MNull.Value;
+        var reason = record.Find("Reason") ?? MText.Of(MException.ExpressionError);
+        if (reason is not MText)
+            return MException.NotOfType(reason, MType.Text);
         var format = record.Find("Message.Format") ?? MNull.Value;
         var parameters = record.Find("Message.Parameters") ?? MNull.Value;
         var message = record.Find("Message") ?? MNull.Value;
+        if (message is not (MText or MNull))
+            return MException.NotOfType(message, MType.Text);
+        if (!format.IsNull)
+            message = Message(format, parameters);
+        else
+            format = message;
         var detail = record.Find("Detail") ?? MNull.Value;
         var code = record.Find("ErrorCode") ?? MNull.Value;
-        return new MException((reason as MText)?.Text ?? MException.ExpressionError, (message as MText)?.Text, detail,
-            MException.RecordOf(reason, message, detail, format, parameters, code));
+        return new MException(((MText)reason).Text, (message as MText)?.Text, detail, MException.RecordOf(reason, message, detail, format, parameters, code));
+    }
+
+    /// <summary>
+    /// A message made of a format and the values for its places (#{0}). Numbers and dates in it are written as no region
+    /// in particular does.
+    /// </summary>
+    public static MValue Message(MValue format, MValue parameters)
+    {
+        if (format is not MText text)
+            return format.IsNull ? format : throw MException.NotOfType(format, MType.Text);
+        if (parameters is not (MNull or MList))
+            throw MException.NotOfType(parameters, MType.List);
+        return parameters.IsNull ? text : MText.Of(TextLibrary.Format(text.Text, parameters, MCulture.Invariant));
     }
 
     /// <summary>The value of a text that stands in place of a formula (#!"…"): the error it is one.</summary>

@@ -9,11 +9,11 @@ static class BinaryLibrary
     public static void Add(LibraryBuilder to)
     {
         to.Choices("BinaryEncoding", "Base64", "Hex");
-        Choice(to, "TextEncoding", ("Utf16", TextCode.Utf16), ("Unicode", TextCode.Utf16), ("BigEndianUnicode", TextCode.BigEndian), ("Windows", TextCode.Windows), ("Ascii", TextCode.Ascii), ("Utf8", TextCode.Utf8));
-        Choice(to, "Compression", ("None", -1), ("GZip", 0), ("Deflate", 1), ("Snappy", 2), ("Brotli", 3), ("LZ4", 4), ("Zstandard", 5));
-        to.Choices("BufferMode", "Eager", "Delayed");
+        to.Choices("TextEncoding", ("Utf16", TextCode.Utf16), ("Unicode", TextCode.Utf16), ("BigEndianUnicode", TextCode.BigEndian), ("Windows", TextCode.Windows), ("Ascii", TextCode.Ascii), ("Utf8", TextCode.Utf8));
+        to.Choices("Compression", ("None", -1), ("GZip", 0), ("Deflate", 1), ("Snappy", 2), ("Brotli", 3), ("LZ4", 4), ("Zstandard", 5));
+        to.Choices("BufferMode", ("Eager", 1), ("Delayed", 2));
 
-        to.Function("Binary.Length", "(binary as nullable binary) as nullable number", c => c.Has(0) ? MNumber.Of(c.Bytes(0).Length) : MNull.Value);
+        to.Function("Binary.Length", "(binary as nullable binary) as nullable Int32.Type", c => c.Has(0) ? MNumber.Of(c.Bytes(0).Length) : MNull.Value);
         to.Function("Binary.ApproximateLength", "(binary as nullable binary) as nullable number", c => c.Has(0) ? MNumber.Of(c.Bytes(0).Length) : MNull.Value);
         to.Function("Binary.Buffer", "(binary as nullable binary) as nullable binary", c => c.Has(0) ? new MBinary(c.Bytes(0)) : MNull.Value);
         to.Function("Binary.Combine", "(binaries as list) as binary", c =>
@@ -27,21 +27,21 @@ static class BinaryLibrary
         {
             MNull or MBinary => c[0],
             MText text => new MBinary(Read(text, c, 1)),
-            _ => throw MException.Expression("The value cannot be made a binary.", c[0]),
+            _ => throw MException.Format("The value cannot be made a binary.", c[0]),
         });
         to.Function("Binary.FromText", "(text as nullable text, optional encoding as nullable number) as nullable binary", c => c[0] is MText text ? new MBinary(Read(text, c, 1)) : MNull.Value);
         to.Function("Binary.ToText", "(binary as nullable binary, optional encoding as nullable number) as nullable text", c =>
             !c.Has(0) ? MNull.Value : MText.Of(IsHex(c, 1) ? Convert.ToHexStringLower(c.Bytes(0)) : Convert.ToBase64String(c.Bytes(0))));
         to.Function("Binary.FromList", "(list as list) as binary", c => new MBinary([.. c.List(0).Values.Select(Byte)]));
         to.Function("Binary.ToList", "(binary as binary) as list", c => MList.Of([.. c.Bytes(0).Select(b => MNumber.Of(b))]));
-        to.Function("Binary.Range", "(binary as binary, offset as number, optional count as nullable number) as binary", c =>
+        to.Function("Binary.Range", "(binary as binary, offset as Int32.Type, optional count as nullable Int32.Type) as binary", c =>
         {
             var bytes = c.Bytes(0);
             var (offset, count) = (Count(c, 1), c.Has(2) ? Count(c, 2) : int.MaxValue);
             offset = Math.Min(offset, bytes.Length);
             return new MBinary(bytes[offset..(offset + Math.Min(count, bytes.Length - offset))]);
         });
-        to.Function("Binary.Split", "(binary as binary, pageSize as number) as list", c =>
+        to.Function("Binary.Split", "(binary as binary, pageSize as Int64.Type) as list", c =>
         {
             var (bytes, size) = (c.Bytes(0), c.Whole(1));
             return size > 0 ? MList.Of([.. bytes.Chunk(size).Select(p => new MBinary(p))]) : throw MException.Expression("The number must be greater than zero.", c[1]);
@@ -52,16 +52,9 @@ static class BinaryLibrary
         to.Function("Text.ToBinary", "(text as nullable text, optional encoding as nullable number, optional includeByteOrderMark as nullable logical) as nullable binary",
             c => c.Has(0) ? new MBinary(TextCode.Bytes(c.Text(0), TextCode.Of(c, 1), c.Logical(2))) : MNull.Value);
         to.Function("Text.FromBinary", "(binary as nullable binary, optional encoding as nullable number) as nullable text",
-            c => c.Has(0) ? MText.Of(TextCode.Text(c.Bytes(0), TextCode.Of(c, 1))) : MNull.Value);
+            c => c.Has(0) ? MText.Of(TextCode.Text(c, 0, 1)) : MNull.Value);
 
         Lines(to);
-    }
-
-    /// <summary>Names of numbers that do not count from zero on.</summary>
-    internal static void Choice(LibraryBuilder to, string group, params ReadOnlySpan<(string Name, int Number)> names)
-    {
-        foreach (var (name, number) in names)
-            to.Value($"{group}.{name}", MNumber.Of(number));
     }
 
     static int Count(Call call, int parameter) => call.Whole(parameter) is var count && count >= 0 ? count : throw MException.Expression("The number must not be negative.", call[parameter]);
@@ -76,17 +69,33 @@ static class BinaryLibrary
         _ => throw MException.Expression("The number stands for no way to write bytes: BinaryEncoding.Base64 and BinaryEncoding.Hex do.", call[parameter]),
     };
 
-    static byte[] Read(MText text, Call call, int parameter)
+    static byte[] Read(MText text, Call call, int parameter) =>
+        IsHex(call, parameter) ? OfHexadecimal(text) : OfBase64(text) ?? throw MException.Expression("The text is not in base 64.", text);
+
+    /// <summary>The bytes a text in base 64 stands for; blanks and ends of lines in it do not count. Null for a text that is none.</summary>
+    internal static byte[]? OfBase64(MText text)
     {
-        var hex = IsHex(call, parameter);
         try
         {
-            return hex ? Convert.FromHexString(text.Text) : Convert.FromBase64String(text.Text);
+            return Convert.FromBase64String(text.Text);
         }
         catch (FormatException)
         {
-            throw MException.Format(hex ? "The text holds no bytes in hexadecimal digits." : "The text holds no bytes in base 64.", text);
+            return null;
         }
+    }
+
+    static byte[] OfHexadecimal(MText text)
+    {
+        var digits = text.Text;
+        if (digits.Length % 2 != 0 || digits.Any(char.IsWhiteSpace))
+            throw MException.Format("The text holds no bytes in hexadecimal digits.", text);
+        foreach (var c in digits)
+        {
+            if (!char.IsAsciiHexDigit(c))
+                throw MException.Format("The character is no hexadecimal digit.", MText.Of(c.ToString()));
+        }
+        return Convert.FromHexString(digits);
     }
 
     // --- Packed bytes ---------------------------------------------------------------------------------------------
@@ -133,7 +142,7 @@ static class BinaryLibrary
         }
         catch (InvalidDataException)
         {
-            throw MException.Format("The bytes are not packed this way.", call[0]);
+            throw MException.Format("The bytes are not packed this way.");
         }
     }
 
@@ -142,9 +151,9 @@ static class BinaryLibrary
     static void Lines(LibraryBuilder to)
     {
         to.Function("Lines.FromText", "(text as text, optional quoteStyle as any, optional includeLineSeparators as nullable logical) as list",
-            c => MList.OfTexts(Cut(c.Text(0), IsQuoting(c[1]), c.Logical(2))));
+            c => MList.OfTexts(Cut(c.Text(0), IsQuoting(c[1]), c.Logical(2))).Typed(MType.Text));
         to.Function("Lines.FromBinary", "(binary as binary, optional quoteStyle as any, optional includeLineSeparators as nullable logical, optional encoding as nullable number) as list",
-            c => MList.OfTexts(Cut(TextCode.Text(c.Bytes(0), TextCode.Of(c, 3)), IsQuoting(c[1]), c.Logical(2))));
+            c => MList.OfTexts(Cut(TextCode.Text(c, 0, 3), IsQuoting(c[1]), c.Logical(2))).Typed(MType.Text));
         to.Function("Lines.ToText", "(lines as list, optional lineSeparator as nullable text) as text", c => MText.Of(Joined(c)));
         to.Function("Lines.ToBinary", "(lines as list, optional lineSeparator as nullable text, optional encoding as nullable number, optional includeByteOrderMark as nullable logical) as binary",
             c => new MBinary(TextCode.Bytes(Joined(c), TextCode.Of(c, 2), c.Logical(3))));
@@ -158,11 +167,17 @@ static class BinaryLibrary
         return text.ToString();
     }
 
-    static bool IsQuoting(MValue style) => style switch
+    /// <summary>Whether quotes count (<c>QuoteStyle.Type</c>).</summary>
+    internal static bool IsQuoting(MValue style, bool other = false) => style switch
     {
-        MNull => false,
-        MNumber => Call.Whole(style) == 1,
-        MRecord options => options.Find("QuoteStyle") is MNumber number && Call.Whole(number) == 1,
+        MNull => other,
+        MNumber number => number.Double switch
+        {
+            0 => false,
+            1 => true,
+            _ => throw MException.Expression("The number stands for nothing here: QuoteStyle.None and QuoteStyle.Csv do.", style),
+        },
+        MRecord options => IsQuoting(options.Find("QuoteStyle") ?? MNull.Value, other),
         _ => throw MException.NotOfType(style, MType.Number),
     };
 

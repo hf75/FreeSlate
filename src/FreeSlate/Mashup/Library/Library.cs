@@ -12,7 +12,7 @@ delegate MValue LibraryCode(Call call);
 static class Library
 {
     /// <summary>The groups, in the order they are added.</summary>
-    static readonly Action<LibraryBuilder>[] Groups = [LanguageLibrary.Add, ValueLibrary.Add, TypeLibrary.Add, RecordLibrary.Add, TextLibrary.Add, NumberLibrary.Add, ListLibrary.Add, DateLibrary.Add, BinaryLibrary.Add, TableLibrary.Add];
+    static readonly Action<LibraryBuilder>[] Groups = [MissingLibrary.Add, LanguageLibrary.Add, ValueLibrary.Add, TypeLibrary.Add, RecordLibrary.Add, TextLibrary.Add, TextFunctionLibrary.Add, NumberLibrary.Add, ListLibrary.Add, DateLibrary.Add, BinaryLibrary.Add, BinaryFormatLibrary.Add, JsonLibrary.Add, SurroundingsLibrary.Add, TableLibrary.Add];
 
     static readonly LibraryBuilder Members = Build();
 
@@ -61,34 +61,26 @@ sealed class LibraryBuilder
     public void Missing(string name, string signature) =>
         Function(name, signature, _ => throw MException.Expression($"The function {name} is not there yet.", MText.Of(name)));
 
-    /// <summary>Names of numbers that stand for a choice: JoinKind.Inner is 0.</summary>
+    /// <summary>Names of numbers that stand for a choice, counted from 0 (JoinKind.Inner is 0), and the type they are named after.</summary>
     public void Choices(string group, params ReadOnlySpan<string> names)
     {
+        Value(group + ".Type", MType.Number);
         for (var i = 0; i < names.Length; i++)
             Value($"{group}.{names[i]}", MNumber.Of(i));
     }
 
-    /// <summary>Reads a signature. Its names may be words of the language, which formulas could not name parameters by ("type as type").</summary>
-    static MFunctionType Signature(string text)
+    /// <summary>The same where the numbers do not count on.</summary>
+    public void Choices(string group, params ReadOnlySpan<(string Name, int Number)> choices)
     {
-        var close = text.LastIndexOf(") as ", StringComparison.Ordinal);
-        var (names, types, required) = (new List<string>(), new List<MType>(), 0);
-        foreach (var part in text[1..close].Split(", ", StringSplitOptions.RemoveEmptyEntries))
-        {
-            var at = part.IndexOf(" as ", StringComparison.Ordinal);
-            var name = part[..at];
-            if (name.StartsWith("optional ", StringComparison.Ordinal))
-                name = name["optional ".Length..];
-            else
-                required++;
-            names.Add(name);
-            types.Add(Type(part[(at + 4)..]));
-        }
-        return new MFunctionType(MKeys.Unique([.. names]), types, required, Type(text[(close + 5)..]));
-
-        static MType Type(string word) => word.StartsWith("nullable ", StringComparison.Ordinal) ? Type(word["nullable ".Length..]).Nullable
-            : MType.OfWord(word) ?? throw new FormatException($"\"{word}\" is no type.");
+        Value(group + ".Type", MType.Number);
+        foreach (var (name, number) in choices)
+            Value($"{group}.{name}", MNumber.Of(number));
     }
+
+    /// <summary>A type as a formula would write it behind the word type.</summary>
+    internal static MType Type(string text) => new SignatureReader(text).Type();
+
+    internal static MFunctionType Signature(string text) => new SignatureReader("function " + text).Type() as MFunctionType ?? throw new FormatException($"\"{text}\" is no signature.");
 }
 
 /// <summary>A function of the library.</summary>
@@ -114,6 +106,9 @@ readonly struct Call(MashupEngine engine, string name, MValue[] arguments)
     public string Function => name;
 
     public MValue[] Arguments => arguments;
+
+    /// <summary>The function that was called.</summary>
+    public MValue Self => Library.Find(engine, name)!;
 
     public MValue this[int parameter] => arguments[parameter];
 
@@ -156,5 +151,8 @@ readonly struct Call(MashupEngine engine, string name, MValue[] arguments)
 
     /// <summary>The region an argument names; that of the run where it is left out.</summary>
     public MCulture Culture(int parameter) =>
-        arguments[parameter] is MText text ? MCulture.Find(text.Text) ?? throw MException.Expression($"There is no region \"{text.Text}\".", text) : engine.Culture;
+        arguments[parameter] is MText text ? MCulture.Find(text.Text) ?? throw MException.Format($"There is no region \"{text.Text}\".", text) : engine.Culture;
+
+    /// <summary>The same for functions that take the region of the run in place of one that does not exist, as those do that write numbers and dates by a format.</summary>
+    public MCulture CultureOrUsual(int parameter) => arguments[parameter] is MText text && MCulture.Find(text.Text) is { } named ? named : engine.Culture;
 }

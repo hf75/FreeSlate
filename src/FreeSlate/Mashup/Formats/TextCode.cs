@@ -48,17 +48,23 @@ static class TextCode
 
     public static byte[] Bytes(string text, Encoding code, bool mark) => mark ? [.. code.GetPreamble(), .. code.GetBytes(text)] : code.GetBytes(text);
 
-    /// <summary>The text bytes stand for. A mark at their beginning tells the code whatever the call says.</summary>
+    /// <summary>
+    /// The text the bytes of an argument stand for. Where the call names no code, a mark at their beginning tells it, and
+    /// otherwise it is UTF-8; of a code the call names only its own mark is left out (measured).
+    /// </summary>
+    public static string Text(Call call, int bytes, int code) => call.Has(code) ? Text(call.Bytes(bytes), Of(call, code)) : Text(call.Bytes(bytes));
+
+    public static string Text(ReadOnlySpan<byte> bytes) => Text(bytes, bytes switch
+    {
+        [0xFF, 0xFE, 0, 0, ..] => Encoding.UTF32,
+        [0xFF, 0xFE, ..] => Encoding.Unicode,
+        [0xFE, 0xFF, ..] => Encoding.BigEndianUnicode,
+        _ => Encoding.UTF8,
+    });
+
     public static string Text(ReadOnlySpan<byte> bytes, Encoding code)
     {
-        var (size, marked) = bytes switch
-        {
-            [0xEF, 0xBB, 0xBF, ..] => (3, Encoding.UTF8),
-            [0xFF, 0xFE, 0, 0, ..] => (4, Encoding.UTF32),
-            [0xFF, 0xFE, ..] => (2, Encoding.Unicode),
-            [0xFE, 0xFF, ..] => (2, Encoding.BigEndianUnicode),
-            _ => (0, code),
-        };
-        return marked.GetString(bytes[size..]);
+        var mark = code.GetPreamble();
+        return code.GetString(mark.Length > 0 && bytes.StartsWith(mark) ? bytes[mark.Length..] : bytes);
     }
 }

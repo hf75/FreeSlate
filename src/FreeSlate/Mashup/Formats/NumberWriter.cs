@@ -17,10 +17,9 @@ static class NumberWriter
             return special;
         if (!number.IsReal)
             return General(Digits.Of(number, 29), 0, 'E', info, 29);
+        // Fifteen digits, or seventeen where these do not lead back to the number.
         var digits = Digits.Of(number.Double, 15);
-        if (Back(digits) != number.Double)
-            digits = Digits.Of(number.Double, 17);
-        return General(digits, 0, 'E', info, 15);
+        return Back(digits) == number.Double ? General(digits, 0, 'E', info, 15) : General(Digits.Of(number.Double, 17), 0, 'E', info, 17);
     }
 
     static double Back(Digits digits) => digits.IsZero ? 0 : (digits.IsNegative ? -1 : 1) * double.Parse("0." + digits.Text + "E" + digits.Scale.ToString(CultureInfo.InvariantCulture), CultureInfo.InvariantCulture);
@@ -45,11 +44,18 @@ static class NumberWriter
     {
         if (format.Length == 0)
             return Plain(number, info);
-        number = Settled(number);
+        // A whole number that calculating gave and that is too large for 64 bits is written without a look at the format
+        // (measured: 2 to the power of 64 by "N0" is 18446744073709600000, without separators).
         var standard = IsStandard(format, out var letter, out var precision);
         var kind = char.ToUpperInvariant(letter);
         if (standard && kind is 'D' or 'X' && standard)
             return Whole(number, letter, precision, info);
+        if (number.IsReal && Settled(number) is { IsReal: false } settled)
+        {
+            number = settled;
+            if (!number.TryWhole(out _))
+                return Plain(number, info);
+        }
         if (Special(number.Double, info) is { } special)
             return special;
         if (!standard)
@@ -120,11 +126,11 @@ static class NumberWriter
     static string Sign(Digits digits, NumberFormatInfo info) => digits is { IsNegative: true, IsZero: false } ? info.NegativeSign : "";
 
     // Where the sign, the symbol and the number stand, by the numbers the fields of a NumberFormatInfo use for them.
-    static readonly string[] NumberNegative = ["(n)", "-n", "- n", "n-", "n -"];
-    static readonly string[] CurrencyPositive = ["$n", "n$", "$ n", "n $"];
-    static readonly string[] CurrencyNegative = ["($n)", "-$n", "$-n", "$n-", "(n$)", "-n$", "n-$", "n$-", "-n $", "-$ n", "n $-", "$ n-", "$ -n", "n- $", "($ n)", "(n $)", "$- n"];
-    static readonly string[] PercentPositive = ["n $", "n$", "$n", "$ n"];
-    static readonly string[] PercentNegative = ["-n $", "-n$", "-$n", "$-n", "$n-", "n-$", "n$-", "-$ n", "n $-", "$ n-", "$ -n", "n- $"];
+    internal static readonly string[] NumberNegative = ["(n)", "-n", "- n", "n-", "n -"];
+    internal static readonly string[] CurrencyPositive = ["$n", "n$", "$ n", "n $"];
+    internal static readonly string[] CurrencyNegative = ["($n)", "-$n", "$-n", "$n-", "(n$)", "-n$", "n-$", "n$-", "-n $", "-$ n", "n $-", "$ n-", "$ -n", "n- $", "($ n)", "(n $)", "$- n"];
+    internal static readonly string[] PercentPositive = ["n $", "n$", "$n", "$ n"];
+    internal static readonly string[] PercentNegative = ["-n $", "-n$", "-$n", "$-n", "$n-", "n-$", "n$-", "-$ n", "n $-", "$ n-", "$ -n", "n- $"];
 
     static string Pattern(string pattern, string number, string symbol, NumberFormatInfo info)
     {
@@ -191,7 +197,7 @@ static class NumberWriter
         digits = digits.Rounded(precision);
         if (digits.IsZero)
             return "0";
-        var scientific = digits.Scale > precision || digits.Scale < -4;
+        var scientific = digits.Scale > precision || digits.Scale < -3;
         return Sign(digits, info) + (scientific
             ? Scientific(digits, digits.Text.Length - 1, letter, 2, true, info)
             : Fixed(digits, Math.Max(0, digits.Text.Length - digits.Scale), null, null, info.NumberDecimalSeparator));
@@ -201,13 +207,13 @@ static class NumberWriter
     static string Whole(MNumber number, char letter, int precision, NumberFormatInfo info)
     {
         if (!number.TryWhole(out var whole))
-            throw new FormatException("The formats D and X are for whole numbers.");
+            throw MException.Expression("The formats D and X are for whole numbers.", number);
         if (char.ToUpperInvariant(letter) == 'D')
         {
             var digits = Digits.Of(whole);
             return Sign(digits, info) + Fixed(digits, 0, null, null, "").PadLeft(Math.Max(precision, 1), '0');
         }
-        var hexadecimal = whole is >= int.MinValue and <= int.MaxValue ? ((int)whole).ToString("X", CultureInfo.InvariantCulture) : whole.ToString("X", CultureInfo.InvariantCulture);
+        var hexadecimal = whole.ToString("X", CultureInfo.InvariantCulture);
         return (letter == 'x' ? hexadecimal.ToLowerInvariant() : hexadecimal).PadLeft(Math.Max(precision, 1), '0');
     }
 

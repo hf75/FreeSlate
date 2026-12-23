@@ -11,7 +11,7 @@ public abstract class MFunction : MValue
     /// <summary>Calls the function. The number of arguments and their kinds are checked; what is optional may be left out.</summary>
     public abstract MValue Invoke(params MValue[] arguments);
 
-    /// <summary>What stands for the function where two are compared.</summary>
+    /// <summary>What stands for the function where two are compared: they are the same where this is equal.</summary>
     internal virtual object Identity => this;
 
     public sealed override MKind Kind => MKind.Function;
@@ -39,12 +39,25 @@ public abstract class MFunction : MValue
     {
         ArgumentNullException.ThrowIfNull(signature);
         ArgumentNullException.ThrowIfNull(body);
-        return new Given(signature, body);
+        return new Given(signature, body, new object());
     }
 
-    sealed class Given(MFunctionType signature, Func<MValue[], MValue> body) : MFunction
+    /// <summary>A function that a function of the library makes. Two are the same where the same function made them of the same values (measured with a splitter).</summary>
+    internal static MFunction Made(Call maker, MFunctionType signature, Func<MValue[], MValue> body) => new Given(signature, body, new Origin(maker.Function, maker.Arguments));
+
+    sealed class Origin(string maker, MValue[] arguments)
     {
-        readonly object identity = new();
+        readonly string maker = maker;
+        readonly MValue[] arguments = arguments;
+
+        public override bool Equals(object? other) =>
+            other is Origin origin && origin.maker == maker && origin.arguments.AsSpan().SequenceEqual(arguments, ValueEquality.Default);
+
+        public override int GetHashCode() => maker.GetHashCode(StringComparison.Ordinal);
+    }
+
+    sealed class Given(MFunctionType signature, Func<MValue[], MValue> body, object identity) : MFunction
+    {
 
         public override MFunctionType Signature => signature;
 

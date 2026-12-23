@@ -29,6 +29,11 @@ public sealed class MashupEngine
     /// <summary>The moment the run looked at the clock first; it stays the same for all who ask (<c>DateTime.FixedLocalNow</c>).</summary>
     internal DateTimeOffset Now => now ??= Host.Now;
 
+    string? activity;
+
+    /// <summary>What names this run apart from others (<c>Diagnostics.ActivityId</c>).</summary>
+    internal string Activity => activity ??= Guid.NewGuid().ToString();
+
     MCulture? culture;
 
     /// <summary>How numbers and dates are written where a formula names no region.</summary>
@@ -54,7 +59,8 @@ public sealed class MashupEngine
     {
         ArgumentNullException.ThrowIfNull(formula);
         ArgumentNullException.ThrowIfNull(names);
-        return Evaluate(MashupParser.ReadExpression(formula), formula, name => names.Names.IndexOf(name) is var i && i >= 0 ? names[i] : Intrinsic(name));
+        // #shared means these names too, not those of the library (measured: Expression.Evaluate("#shared") is an empty record).
+        return Evaluate(MashupParser.ReadExpression(formula), formula, name => name == "#shared" ? names : names.Names.IndexOf(name) is var i && i >= 0 ? names[i] : Intrinsic(name));
     }
 
     MValue Evaluate(MashupExpression expression, string text, Func<string, MReference?> names)

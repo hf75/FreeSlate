@@ -1,3 +1,5 @@
+using System.Globalization;
+
 namespace FreeSlate.Mashup;
 
 /// <summary>What a type classifies: the values of one kind, all that are not null, or none.</summary>
@@ -152,9 +154,11 @@ public class MType : MValue
     /// <summary>The type without null among its values.</summary>
     public MType NonNullable => bare;
 
-    /// <summary>The same type with other facets; null for none.</summary>
-    internal virtual MType WithFacets(MRecord? facets)
+    /// <summary>The same type with other facets, null for none; types of lists, records, tables and functions have none (measured).</summary>
+    internal MType WithFacets(MRecord? facets)
     {
+        if (GetType() != typeof(MType))
+            return this;
         var made = new MType(Base, Name, facets);
         return IsNullable ? made.Nullable : made;
     }
@@ -167,11 +171,17 @@ public class MType : MValue
         return kind == MKind.Null ? IsNullable : Base == MTypeBase.AnyNonNull || Base != MTypeBase.None && (int)Base - (int)MTypeBase.Logical == (int)kind - (int)MKind.Logical;
     }
 
-    /// <summary>Whether all values of this type are values of another, as far as the kinds tell (<c>Type.Is</c>).</summary>
+    /// <summary>
+    /// Whether all values of this type are values of another (<c>Type.Is</c>). Names (Int64.Type) do not count; a type that
+    /// tells of items, fields, columns or parameters has only itself for its like (measured: type {number} is no type {number}
+    /// written a second time).
+    /// </summary>
     public bool Is(MType type)
     {
         ArgumentNullException.ThrowIfNull(type);
-        return (!IsNullable || type.IsNullable) && (Base == MTypeBase.None || type.Base == MTypeBase.AnyNonNull || type.Base == Base);
+        if (IsNullable && !type.IsNullable)
+            return false;
+        return type.Base == MTypeBase.AnyNonNull || type.Base == Base && (type.GetType() == typeof(MType) || ReferenceEquals(bare, type.bare)) || Base == MTypeBase.None && IsNullable;
     }
 
     /// <summary>
@@ -180,9 +190,12 @@ public class MType : MValue
     /// </summary>
     internal bool Same(MType type) =>
         IsNullable == type.IsNullable && (ReferenceEquals(bare, type.bare)
-            || GetType() == typeof(MType) && type.GetType() == typeof(MType) && Base == type.Base && Name == type.Name && Facets == null && type.Facets == null);
+            || GetType() == typeof(MType) && type.GetType() == typeof(MType) && Base == type.Base && Name == type.Name);
 
-    /// <summary>The narrowest type both types are of; those of different kinds have only any in common.</summary>
+    /// <summary>
+    /// A type for the values of both types (<c>Type.Union</c>). Those of different kinds have only any in common; lists,
+    /// records, tables and functions are joined piece by piece.
+    /// </summary>
     internal static MType Union(MType a, MType b)
     {
         if (a.Same(b))
@@ -193,18 +206,32 @@ public class MType : MValue
             both = b.NonNullable;
         else if (b.Base == MTypeBase.None || a.NonNullable.Same(b.NonNullable))
             both = a.NonNullable;
-        else if (a.Base != b.Base)
+        else if (a.Base == MTypeBase.AnyNonNull || b.Base == MTypeBase.AnyNonNull)
             both = AnyNonNull;
+        else if (a.Base != b.Base)
+            return Any;
         else
             both = (a.NonNullable, b.NonNullable) switch
             {
-                (MListType x, MListType y) => MListType.Of(Union(x.Item, y.Item)),
+                (MListType x, MListType y) => MListType.Of(Joined(x.Item, y.Item)),
                 (MRecordType x, MRecordType y) => MRecordType.Union(x, y),
-                (MTableType x, MTableType y) => MTableType.Of(MRecordType.Union(x.Row, y.Row)),
+                // Tables have no columns that may be missing: only those with the same ones have more in common than to be tables.
+                (MTableType x, MTableType y) when x.Columns.Count == y.Columns.Count && x.Columns.All(y.Columns.Contains) => MTableType.Of(MRecordType.Union(x.Row, y.Row)),
+                (MFunctionType x, MFunctionType y) when x.Types.Count == y.Types.Count && x.Required == y.Required && x.Result.Same(y.Result) && x.Types.Zip(y.Types).All(t => t.First.Same(t.Second)) => y,
+                (MFunctionType x, MFunctionType y) when x.Types.Count == y.Types.Count && x.Required == y.Required =>
+                    new MFunctionType(x.Names.SequenceEqual(y.Names) ? y.Names : Numbered(x.Names.Count), [.. x.Types.Select((t, i) => Joined(t, y.Types[i]))], x.Required, Joined(x.Result, y.Result)),
+                (MFunctionType x, not MFunctionType) => x,
+                (not MFunctionType, MFunctionType y) => y,
                 _ => Plain(a.Base),
             };
         return nullable ? both.Nullable : both;
     }
+
+    /// <summary>The names of parameters that have others in each of two types (measured: p0).</summary>
+    static MKeys Numbered(int count) => MKeys.Unique([.. Enumerable.Range(0, count).Select(i => "p" + i.ToString(CultureInfo.InvariantCulture))]);
+
+    /// <summary>The union for pieces of types, however deep these lie in one another.</summary>
+    internal static MType Joined(MType a, MType b) => DeepStack.IsLow ? DeepStack.Go(() => Union(a, b), MException.TooDeep) : Union(a, b);
 
     internal static MType Plain(MTypeBase type) => type switch
     {
@@ -231,7 +258,7 @@ public class MType : MValue
 /// <summary>The type of lists whose items have a type.</summary>
 public sealed class MListType : MType
 {
-    MListType(MType item, MRecord? facets = null) : base(MTypeBase.List, null, facets) => Item = item;
+    MListType(MType item) : base(MTypeBase.List) => Item = item;
 
     /// <summary>The type of lists of such items; for items of any type the plain type list.</summary>
     public static MType Of(MType item)
@@ -241,12 +268,6 @@ public sealed class MListType : MType
     }
 
     public MType Item { get; }
-
-    internal override MType WithFacets(MRecord? facets)
-    {
-        var made = new MListType(Item, facets);
-        return IsNullable ? made.Nullable : made;
-    }
 }
 
 /// <summary>A field in the type of a record, a column in that of a table.</summary>
@@ -257,7 +278,7 @@ public readonly record struct MField(MType Type, bool IsOptional = false);
 /// <summary>The type of records with certain fields.</summary>
 public sealed class MRecordType : MType
 {
-    MRecordType(MKeys names, MField[] fields, bool open, MRecord? facets = null) : base(MTypeBase.Record, null, facets) => (Names, this.fields, IsOpen) = (names, fields, open);
+    MRecordType(MKeys names, MField[] fields, bool open) : base(MTypeBase.Record) => (Names, this.fields, IsOpen) = (names, fields, open);
 
     readonly MField[] fields;
 
@@ -295,32 +316,30 @@ public sealed class MRecordType : MType
     /// <summary>The type of a field; any for one the type does not name.</summary>
     internal MType TypeOf(string name) => Names.IndexOf(name) is var i && i >= 0 ? fields[i].Type : Any;
 
-    /// <summary>The fields of both; one that only one has may be null.</summary>
+    /// <summary>
+    /// The fields of both: those only the first has, then those of the second. One that only one of them has is optional
+    /// (measured: [x = number, y = text] and [x = number] make [optional y = text, x = number]).
+    /// </summary>
     internal static MRecordType Union(MRecordType a, MRecordType b)
     {
         if (ReferenceEquals(a, b))
             return a;
-        var names = new List<string>(a.Names);
+        var names = new List<string>();
         var types = new List<MField>();
-        for (var i = 0; i < a.fields.Length; i++)
+        foreach (var (name, field) in a.Names.Zip(a.fields))
         {
-            var at = b.Names.IndexOf(a.Names[i]);
-            types.Add(new MField(at < 0 ? a.fields[i].Type.Nullable : Union(a.fields[i].Type, b.fields[at].Type)));
-        }
-        for (var i = 0; i < b.fields.Length; i++)
-        {
-            if (a.Names.Contains(b.Names[i]))
+            if (b.Names.Contains(name))
                 continue;
-            names.Add(b.Names[i]);
-            types.Add(new MField(b.fields[i].Type.Nullable));
+            names.Add(name);
+            types.Add(field with { IsOptional = true });
         }
-        return new MRecordType(names.Count == a.Names.Count ? a.Names : MKeys.Unique([.. names]), [.. types], a.IsOpen || b.IsOpen);
-    }
-
-    internal override MType WithFacets(MRecord? facets)
-    {
-        var made = new MRecordType(Names, fields, IsOpen, facets);
-        return IsNullable ? made.Nullable : made;
+        foreach (var (name, field) in b.Names.Zip(b.fields))
+        {
+            var at = a.Names.IndexOf(name);
+            names.Add(name);
+            types.Add(at < 0 ? field with { IsOptional = true } : new MField(Joined(a.fields[at].Type, field.Type), field.IsOptional || a.fields[at].IsOptional));
+        }
+        return new MRecordType(names.Count == b.Names.Count ? b.Names : MKeys.Unique([.. names]), [.. types], a.IsOpen || b.IsOpen);
     }
 }
 
@@ -332,7 +351,7 @@ public sealed record MTableKey(IReadOnlyList<string> Columns, bool IsPrimary);
 /// <summary>The type of tables with certain columns and keys.</summary>
 public sealed class MTableType : MType
 {
-    MTableType(MRecordType row, IReadOnlyList<MTableKey> keys, MRecord? facets = null) : base(MTypeBase.Table, null, facets) => (Row, Keys) = (row, keys);
+    MTableType(MRecordType row, IReadOnlyList<MTableKey> keys) : base(MTypeBase.Table) => (Row, Keys) = (row, keys);
 
     public static MTableType Of(MRecordType row, params IReadOnlyList<MTableKey> keys)
     {
@@ -344,30 +363,22 @@ public sealed class MTableType : MType
     /// <summary>The type of a table with columns of any type.</summary>
     public static MTableType OfAny(MKeys columns) => new(MRecordType.OfAny(columns), []);
 
+    /// <summary>What a table is that was given <c>type table</c> for its columns: it has none, and its type says nothing of them.</summary>
+    internal static MTableType Unknown { get; } = OfAny(MKeys.Empty);
+
     /// <summary>The columns as the fields of a row.</summary>
     public MRecordType Row { get; }
 
     public MKeys Columns => Row.Names;
-
-    MMarks? rowMarks;
-
-    /// <summary>What the rows of such a table are marked with: the types of their cells; null where nothing is known of these.</summary>
-    internal MMarks? RowMarks => rowMarks ??= Row.Fields.All(f => f.Type.Same(Any)) ? null : MMarks.Of(Row, null);
 
     public IReadOnlyList<MTableKey> Keys { get; }
 
     /// <summary>What a database would say of the table (<c>Type.ReplaceTablePartitionKey</c>); null for nothing.</summary>
     internal MValue? PartitionKey { get; private init; }
 
-    internal MTableType WithKeys(IReadOnlyList<MTableKey> keys) => new(Row, keys, Facets) { PartitionKey = PartitionKey };
+    internal MTableType WithKeys(IReadOnlyList<MTableKey> keys) => new(Row, keys) { PartitionKey = PartitionKey };
 
-    internal MTableType WithPartitionKey(MValue? key) => new(Row, Keys, Facets) { PartitionKey = key };
-
-    internal override MType WithFacets(MRecord? facets)
-    {
-        var made = new MTableType(Row, Keys, facets) { PartitionKey = PartitionKey };
-        return IsNullable ? made.Nullable : made;
-    }
+    internal MTableType WithPartitionKey(MValue? key) => new(Row, Keys) { PartitionKey = key };
 }
 
 /// <summary>The type of functions with certain parameters.</summary>

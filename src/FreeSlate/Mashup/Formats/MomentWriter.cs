@@ -14,40 +14,48 @@ static class MomentWriter
     /// <param name="offset">How far that place lies from universal time; null for a moment without a zone.</param>
     /// <param name="format">The format.</param>
     /// <param name="culture">The region.</param>
+    /// <param name="local">The offset of the place the formula runs for, at a moment; formats that ask for a zone take it where the moment has none.</param>
     /// <exception cref="FormatException">The format is none.</exception>
-    public static string Write(DateTime moment, TimeSpan? offset, string format, MCulture culture)
+    public static string Write(DateTime moment, TimeSpan? offset, string format, MCulture culture, Func<DateTime, TimeSpan>? local = null)
     {
-        if (format.Length == 1)
-            return Standard(moment, offset, format[0], culture);
         // A percent sign in front makes a single letter a picture.
-        return Picture(moment, offset, format, culture);
+        return format.Length == 1 ? Standard(moment, offset, format[0], culture, local) : Picture(moment, offset, format, culture, local);
     }
 
-    static string Standard(DateTime moment, TimeSpan? offset, char letter, MCulture culture)
+    /// <summary>
+    /// The format a time is written by. One that shows no half of the day means the hours of the whole day where it has
+    /// two letters h (measured: "hh:mm" writes 13:14, "h:mm" 1:14).
+    /// </summary>
+    public static string HoursOf(string format) => format.Length > 1 && !format.Contains('t') ? format.Replace("hh", "HH", StringComparison.Ordinal) : format;
+
+    /// <summary>The same for a time that is read, where every h is meant, letters in quotes too (measured: "HH'h'mm" does not read 10h12).</summary>
+    public static string HoursRead(string format) => format.Length > 1 && !format.Contains('t') ? format.Replace('h', 'H') : format;
+
+    static string Standard(DateTime moment, TimeSpan? offset, char letter, MCulture culture, Func<DateTime, TimeSpan>? local)
     {
         var dates = culture.Dates;
         switch (letter)
         {
             case 'd':
-                return Picture(moment, offset, dates.ShortDatePattern, culture);
+                return Picture(moment, offset, dates.ShortDatePattern, culture, local);
             case 'D':
-                return Picture(moment, offset, dates.LongDatePattern, culture);
+                return Picture(moment, offset, dates.LongDatePattern, culture, local);
             case 't':
-                return Picture(moment, offset, dates.ShortTimePattern, culture);
+                return Picture(moment, offset, dates.ShortTimePattern, culture, local);
             case 'T':
-                return Picture(moment, offset, dates.LongTimePattern, culture);
+                return Picture(moment, offset, dates.LongTimePattern, culture, local);
             case 'f':
-                return Picture(moment, offset, dates.LongDatePattern + " " + dates.ShortTimePattern, culture);
+                return Picture(moment, offset, dates.LongDatePattern + " " + dates.ShortTimePattern, culture, local);
             case 'F':
-                return Picture(moment, offset, dates.FullDateTimePattern, culture);
+                return Picture(moment, offset, dates.FullDateTimePattern, culture, local);
             case 'g':
-                return Picture(moment, offset, dates.ShortDatePattern + " " + dates.ShortTimePattern, culture);
+                return Picture(moment, offset, dates.ShortDatePattern + " " + dates.ShortTimePattern, culture, local);
             case 'G':
-                return Picture(moment, offset, dates.ShortDatePattern + " " + dates.LongTimePattern, culture);
+                return Picture(moment, offset, dates.ShortDatePattern + " " + dates.LongTimePattern, culture, local);
             case 'M' or 'm':
-                return Picture(moment, offset, dates.MonthDayPattern, culture);
+                return Picture(moment, offset, dates.MonthDayPattern, culture, local);
             case 'Y' or 'y':
-                return Picture(moment, offset, dates.YearMonthPattern, culture);
+                return Picture(moment, offset, dates.YearMonthPattern, culture, local);
             case 'O' or 'o':
                 return Picture(moment, offset, "yyyy-MM-ddTHH:mm:ss.fffffffK", MCulture.Invariant);
             case 'R' or 'r':
@@ -56,15 +64,18 @@ static class MomentWriter
                 return Picture(moment, offset, "yyyy-MM-ddTHH:mm:ss", MCulture.Invariant);
             case 'u':
                 return Picture(offset is { } zone ? moment - zone : moment, offset, "yyyy-MM-dd HH:mm:ss'Z'", MCulture.Invariant);
+            case 'U' when offset == null && local != null:
+                return Picture(moment - local(moment), offset, dates.FullDateTimePattern, culture, local);
             default:
                 throw new FormatException($"\"{letter}\" is no format of dates and times.");
         }
     }
 
-    static string Picture(DateTime moment, TimeSpan? offset, string picture, MCulture culture)
+    static string Picture(DateTime moment, TimeSpan? offset, string picture, MCulture culture, Func<DateTime, TimeSpan>? local = null)
     {
         var text = new StringBuilder();
         var dates = culture.Dates;
+        var (year, month, day) = culture.HasOtherYears && picture.AsSpan().IndexOfAny("dMy") >= 0 ? culture.Parts(moment) : (moment.Year, moment.Month, moment.Day);
         for (var i = 0; i < picture.Length;)
         {
             var c = picture[i];
@@ -76,7 +87,7 @@ static class MomentWriter
                 case 'd':
                     text.Append(count switch
                     {
-                        1 or 2 => Number(culture.Day(moment), count),
+                        1 or 2 => Number(day, count),
                         3 => dates.AbbreviatedDayNames[(int)moment.DayOfWeek],
                         _ => dates.DayNames[(int)moment.DayOfWeek],
                     });
@@ -84,13 +95,12 @@ static class MomentWriter
                 case 'M':
                     text.Append(count switch
                     {
-                        1 or 2 => Number(culture.Month(moment), count),
-                        3 => (HasDay(picture) ? dates.AbbreviatedMonthGenitiveNames : dates.AbbreviatedMonthNames)[culture.Month(moment) - 1],
-                        _ => (HasDay(picture) ? dates.MonthGenitiveNames : dates.MonthNames)[culture.Month(moment) - 1],
+                        1 or 2 => Number(month, count),
+                        3 => (HasDay(picture, i, count) ? dates.AbbreviatedMonthGenitiveNames : dates.AbbreviatedMonthNames)[month - 1],
+                        _ => (HasDay(picture, i, count) ? dates.MonthGenitiveNames : dates.MonthNames)[month - 1],
                     });
                     break;
                 case 'y':
-                    var year = culture.Year(moment);
                     text.Append(count <= 2 ? Number(year % 100, count) : Number(year, count));
                     break;
                 case 'g':
@@ -130,7 +140,7 @@ static class MomentWriter
                     break;
                 }
                 case 'z':
-                    text.Append(Zone(offset ?? culture.LocalOffset(moment), count));
+                    text.Append(Zone(offset ?? local?.Invoke(moment) ?? throw new FormatException("There is no zone to write."), count));
                     break;
                 case 'K':
                     for (var n = 0; n < count; n++)
@@ -189,31 +199,16 @@ static class MomentWriter
         };
     }
 
-    /// <summary>Whether a picture shows the number of the day: then some languages write the month otherwise (1 stycznia).</summary>
-    static bool HasDay(string picture)
+    /// <summary>
+    /// Whether a picture has the number of the day beside a month: then some languages write the month otherwise (2 stycznia).
+    /// The nearest d counts, the one before the month first, and it does so in quotes too: Catalan's "MMMM 'de' yyyy"
+    /// gives "d’abril de 2003" (measured), where a month alone is "abril".
+    /// </summary>
+    static bool HasDay(string picture, int at, int length)
     {
-        for (var i = 0; i < picture.Length; i++)
-        {
-            switch (picture[i])
-            {
-                case '\\':
-                    i++;
-                    break;
-                case '\'' or '"':
-                    i = picture.IndexOf(picture[i], i + 1);
-                    if (i < 0)
-                        return false;
-                    break;
-                case 'd':
-                    var count = 1;
-                    while (i + count < picture.Length && picture[i + count] == 'd')
-                        count++;
-                    if (count <= 2)
-                        return true;
-                    i += count - 1;
-                    break;
-            }
-        }
-        return false;
+        if (at > 0 && picture.LastIndexOf('d', at - 1) is var before && before >= 0 && (before < 2 || picture[before - 1] != 'd' || picture[before - 2] != 'd'))
+            return true;
+        var behind = picture.IndexOf('d', at + length);
+        return behind >= 0 && (behind + 2 >= picture.Length || picture[behind + 1] != 'd' || picture[behind + 2] != 'd');
     }
 }

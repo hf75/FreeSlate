@@ -26,7 +26,7 @@ public abstract class MNumber : MValue
 
     public static MNumber Of(long value) => value is >= -1 and < 257 ? Small[value + 1] : new Whole(value);
 
-    public static MNumber Of(decimal value) => new Exact(value);
+    public static MNumber Of(decimal value) => new Exact(value, (double)value);
 
     /// <summary>The number as a decimal, a double rounded to its first fifteen digits; false where a decimal cannot hold it.</summary>
     internal abstract bool TryDecimal(out decimal value);
@@ -47,10 +47,7 @@ public abstract class MNumber : MValue
 
     internal abstract MNumber Negated { get; }
 
-    /// <summary>
-    /// A number as a formula writes it: whole numbers and those with more digits than a double keeps for certain stay
-    /// exact where a decimal holds them (measured: 0.1 is a double, 0.1234567890123456 is not).
-    /// </summary>
+    /// <summary>A number as a formula writes it.</summary>
     internal static MNumber FromLiteral(ReadOnlySpan<char> text)
     {
         if (text.Length <= 18 && long.TryParse(text, NumberStyles.None, CultureInfo.InvariantCulture, out var whole))
@@ -58,29 +55,22 @@ public abstract class MNumber : MValue
         var real = double.Parse(text, NumberStyles.AllowDecimalPoint | NumberStyles.AllowExponent, CultureInfo.InvariantCulture);
         if (!decimal.TryParse(text, NumberStyles.AllowDecimalPoint | NumberStyles.AllowExponent, CultureInfo.InvariantCulture, out var exact) || exact == 0 && real != 0)
             return Of(real);
-        if (text.IndexOfAny('.', 'e', 'E') < 0)
-            return Of(exact);
-        return Math.Abs(real) < 7.9e28 && (decimal)real == exact ? Of(real) : Of(exact);
+        return text.IndexOfAny('.', 'e', 'E') < 0 ? Of(exact) : FromText(exact, real);
     }
 
+    /// <summary>
+    /// A number that was read, as a decimal and as the nearest double. The decimal is kept where the number has more than
+    /// fifteen digits, or more than fifteen behind the point; otherwise it is a double (measured: 0.1 and 1e-15 are
+    /// doubles, 0.1234567890123456 and 1e-16 are not).
+    /// </summary>
+    internal static MNumber FromText(decimal exact, double real) =>
+        Math.Abs(real) < 7.9e28 && (decimal)real == exact && decimal.Round(exact, 15) == exact ? Of(real) : new Exact(exact, real);
+
+    /// <summary>A number in base sixteen: its last 64 bits, without a sign.</summary>
     internal static MNumber FromHexadecimal(ReadOnlySpan<char> digits)
     {
-        if (digits.TrimStart('0').Length <= 15)
-            return Of(long.Parse(digits, NumberStyles.AllowHexSpecifier, CultureInfo.InvariantCulture));
-        // Digit by digit: exact as long as a decimal holds the number, a double beyond.
-        decimal exact = 0;
-        double real = 0;
-        var fits = true;
-        foreach (var c in digits)
-        {
-            var digit = char.IsAsciiDigit(c) ? c - '0' : (c | 0x20) - 'a' + 10;
-            real = real * 16 + digit;
-            if (fits && exact > (decimal.MaxValue - digit) / 16)
-                fits = false;
-            if (fits)
-                exact = exact * 16 + digit;
-        }
-        return fits ? Of(exact) : Of(real);
+        var bits = ulong.Parse(digits[^Math.Min(digits.Length, 16)..], NumberStyles.AllowHexSpecifier, CultureInfo.InvariantCulture);
+        return bits <= long.MaxValue ? Of((long)bits) : Of((decimal)bits);
     }
 
     class Real(double value) : MNumber
@@ -134,10 +124,11 @@ public abstract class MNumber : MValue
         internal override MMarks Marks => marks;
     }
 
-    class Exact(decimal value) : MNumber
+    /// <param name="value">The number.</param>
+    /// <param name="real">The nearest double; another one stands for the decimals that calculating gives, whose way to a double rounds twice.</param>
+    class Exact(decimal value, double real) : MNumber
     {
-        // Through its text: the conversion of .NET rounds twice (0.12345678901234567890123 became the double above the nearest).
-        public override double Double { get; } = double.Parse(value.ToString(CultureInfo.InvariantCulture), CultureInfo.InvariantCulture);
+        public override double Double => real;
 
         internal override bool TryDecimal(out decimal number)
         {
@@ -154,12 +145,12 @@ public abstract class MNumber : MValue
             return true;
         }
 
-        internal override MNumber Negated => new Exact(-value);
+        internal override MNumber Negated => new Exact(-value, -real);
 
-        internal override MValue Marked(MMarks? marks) => marks == null ? new Exact(value) : new MarkedExact(value, marks);
+        internal override MValue Marked(MMarks? marks) => marks == null ? new Exact(value, real) : new MarkedExact(value, real, marks);
     }
 
-    sealed class MarkedExact(decimal value, MMarks marks) : Exact(value)
+    sealed class MarkedExact(decimal value, double real, MMarks marks) : Exact(value, real)
     {
         internal override MMarks Marks => marks;
     }

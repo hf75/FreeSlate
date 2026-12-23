@@ -5,9 +5,9 @@ static class ListLibrary
 {
     public static void Add(LibraryBuilder to)
     {
-        to.Choices("Occurrence", "First", "Last", "All");
+        to.Choices("Occurrence", ("First", 0), ("Last", 1), ("All", 2), ("Optional", 0), ("Required", 1), ("Repeating", 2));
         to.Choices("Order", "Ascending", "Descending");
-        to.Choices("PercentileMode", "ExcelInc", "ExcelExc", "SqlDisc", "SqlCont");
+        to.Choices("PercentileMode", ("ExcelInc", 1), ("ExcelExc", 2), ("SqlDisc", 3), ("SqlCont", 4));
         Counts(to);
         Parts(to);
         Searches(to);
@@ -34,14 +34,20 @@ static class ListLibrary
         to.Function("List.MatchesAll", "(list as list, condition as function) as logical", c =>
         {
             var condition = c.Callback(1);
-            return MLogical.Of(c.List(0).Values.All(v => Holds(condition, v)));
+            // It asks for one that does not meet the condition, which an answer that is neither yes nor no shows (measured).
+            return MLogical.Of(!c.List(0).Values.Any(v => condition.Invoke(v) switch
+            {
+                MLogical logical => !logical.IsTrue,
+                MNull => true,
+                var other => throw MException.Expression("The condition is neither true nor false.", new MRecord(("Operator", MText.Of("not")), ("Value", other))),
+            }));
         });
         to.Function("List.MatchesAny", "(list as list, condition as function) as logical", c =>
         {
             var condition = c.Callback(1);
             return MLogical.Of(c.List(0).Values.Any(v => Holds(condition, v)));
         });
-        to.Function("List.AllTrue", "(list as list) as logical", c => MLogical.Of(c.List(0).Values.All(IsTrue)));
+        to.Function("List.AllTrue", "(list as list) as logical", c => MLogical.Of(c.List(0).Values.All(v => v.IsNull || IsTrue(v))));
         to.Function("List.AnyTrue", "(list as list) as logical", c => MLogical.Of(c.List(0).Values.Any(IsTrue)));
     }
 
@@ -74,7 +80,7 @@ static class ListLibrary
             var list = c.List(0);
             if (c[1] is MFunction condition)
                 return Same(list, () => list.Items.TakeWhile(i => Holds(condition, i.Value)));
-            var count = Count(c, 1);
+            var count = c.Has(1) ? Count(c, 1) : throw NoCount(c);
             return Same(list, () => list.Items.Take(count));
         });
         to.Function("List.LastN", "(list as list, optional countOrCondition as any) as any", c =>
@@ -83,10 +89,10 @@ static class ListLibrary
             if (c[1] is MFunction condition)
             {
                 var items = list.ToArray();
-                return Same(list, items[Trailing(items, condition)..]);
+                return MList.Of(items[Trailing(items, condition)..]);
             }
-            var count = Count(c, 1);
-            return Same(list, list.Items.TakeLast(count));
+            var count = c.Has(1) ? Count(c, 1) : throw NoCount(c);
+            return MList.Of([.. list.Items.TakeLast(count)]);
         });
         LibraryCode skip = c =>
         {
@@ -104,10 +110,10 @@ static class ListLibrary
             if (c[1] is MFunction condition)
             {
                 var items = list.ToArray();
-                return Same(list, items[..Trailing(items, condition)]);
+                return MList.Of(items[..Trailing(items, condition)]);
             }
             var count = c.Has(1) ? Count(c, 1) : 1;
-            return Same(list, () => list.Items.SkipLast(count));
+            return Kept(list, () => list.Items.SkipLast(count));
         });
         to.Function("List.Range", "(list as list, offset as number, optional count as nullable number) as list", c =>
         {
@@ -120,14 +126,14 @@ static class ListLibrary
         {
             var list = c.List(0);
             var (count, keep, offset) = (Count(c, 1), c.Has(2) ? Count(c, 2) : 0, c.Has(3) ? Count(c, 3) : 0);
-            return Same(list, () => list.Items.Where((_, i) => i < offset || (c.Has(2) && keep > 0 ? (i - offset) % ((long)count + keep) >= count : i - offset >= count)));
+            return Same(list, () => list.Items.Where((_, i) => i < offset || (c.Has(2) ? keep > 0 && (i - offset) % ((long)count + keep) >= count : i - offset >= count)));
         });
         to.Function("List.Positions", "(list as list) as list", c => MList.Range(0, c.List(0).Count, c.Engine.Cancellation));
-        to.Function("List.Split", "(list as list, pageSize as number) as list", c =>
+        to.Function("List.Split", "(list as list, pageSize as Int32.Type) as list", c =>
         {
             var list = c.List(0);
             var size = c.Whole(1);
-            return size > 0 ? MList.Stream(() => list.Items.Chunk(size).Select(p => MList.Of(p))) : throw Negative(c, 1);
+            return size > 0 ? MList.Stream(() => list.Items.Chunk(size).Select(p => MList.Of(p).Typed(list.ItemType))) : throw Negative(c, 1);
         });
     }
 
@@ -150,13 +156,18 @@ static class ListLibrary
         return at;
     }
 
+    static MException NoCount(Call call) => MException.Expression("A number of items or a condition is asked for.", call[0]);
+
     static MException Negative(Call call, int parameter) => MException.Expression("The number must not be negative.", call[parameter]);
 
     /// <summary>A number of items: whole and not negative.</summary>
     static int Count(Call call, int parameter) => call.Whole(parameter) is var count && count >= 0 ? count : throw Negative(call, parameter);
 
     /// <summary>Items of a list as a list of the same type; worked out as somebody goes through them, or now where the source is short.</summary>
-    static MList Same(MList source, Func<IEnumerable<MReference>> items) => (source.TryCount(out var count) && count <= Short ? MList.Of([.. items()]) : MList.Stream(items)).Typed(source.ItemType);
+    static MList Same(MList source, Func<IEnumerable<MReference>> items) => Kept(source, items).Typed(source.ItemType);
+
+    /// <summary>The same without the type of the items: the functions differ in whether they keep it (all measured).</summary>
+    static MList Kept(MList source, Func<IEnumerable<MReference>> items) => source.TryCount(out var count) && count <= Short ? MList.Of([.. items()]) : MList.Stream(items);
 
     static MList Same(MList source, IEnumerable<MReference> items) => MList.Of([.. items]).Typed(source.ItemType);
 
@@ -202,7 +213,7 @@ static class ListLibrary
         to.Function("List.FindText", "(list as list, text as text) as list", c =>
         {
             var (list, text) = (c.List(0), c.Text(1));
-            return Same(list, () => list.Items.Where(i => Holds(i.Value)));
+            return Kept(list, () => list.Items.Where(i => Holds(i.Value)));
 
             bool Holds(MValue value) => value switch
             {
@@ -234,7 +245,7 @@ static class ListLibrary
         to.Function("List.Select", "(list as list, selection as function) as list", c =>
         {
             var (list, selection) = (c.List(0), c.Callback(1));
-            return Same(list, () => list.Items.Where(i => Holds(selection, i.Value)));
+            return Kept(list, () => list.Items.Where(i => Holds(selection, i.Value)));
         });
         to.Function("List.Transform", "(list as list, transform as function) as list", c =>
         {
@@ -255,26 +266,26 @@ static class ListLibrary
         {
             var gone = Keys(c.List(1), Equation.Of(MNull.Value));
             var list = c.List(0);
-            return Same(list, () => list.Items.Where(i => !gone.Contains(i.Value)));
+            return Kept(list, () => list.Items.Where(i => !gone.Contains(i.Value)));
         });
         to.Function("List.RemoveMatchingItems", "(list1 as list, list2 as list, optional equationCriteria as any) as list", c =>
         {
             var equation = Equation.Of(c[2]);
             var gone = Keys(c.List(1), equation);
             var list = c.List(0);
-            return Same(list, () => list.Items.Where(i => !gone.Contains(equation.Key(i.Value))));
+            return Kept(list, () => list.Items.Where(i => !gone.Contains(equation.Key(i.Value))));
         });
         to.Function("List.RemoveNulls", "(list as list) as list", c =>
         {
             var list = c.List(0);
-            return Same(list, () => list.Items.Where(i => !i.Value.IsNull));
+            return Kept(list, () => list.Items.Where(i => !i.Value.IsNull));
         });
         to.Function("List.RemoveRange", "(list as list, index as number, optional count as nullable number) as list", c =>
         {
             var list = c.List(0);
             var (index, count) = (Count(c, 1), c.Has(2) ? Count(c, 2) : 1);
             var items = list.ToArray();
-            return index <= items.Length && count <= items.Length - index ? Same(list, [.. items[..index], .. items[(index + count)..]]) : throw Outside(c);
+            return index <= items.Length && count <= items.Length - index ? MList.Of([.. items[..index], .. items[(index + count)..]]) : throw Outside(c);
         });
         to.Function("List.InsertRange", "(list as list, index as number, values as list) as list", c =>
         {
@@ -296,7 +307,7 @@ static class ListLibrary
             {
                 var parts = (pair as MList ?? throw MException.NotOfType(pair, MType.List)).ToArray();
                 if (parts.Length != 2)
-                    throw MException.Expression("A replacement is a list of the old and the new value.", pair);
+                    throw MException.Expression("A replacement is a list of the old and the new value.", c[1]);
                 changes.TryAdd(equation.Key(parts[0].Value), parts[1]);
             }
             var list = c.List(0);
@@ -305,18 +316,18 @@ static class ListLibrary
         to.Function("List.ReplaceValue", "(list as list, oldValue as any, newValue as any, replacer as function) as list", c =>
         {
             var (list, old, other, replacer) = (c.List(0), c[1], c[2], c.Callback(3));
-            return MList.Stream(() => list.Items.Select(i => MDelayed.Of(() => replacer.Invoke(i.Value, old, other))));
+            return MList.Stream(() => list.Items.Select(i => MDelayed.Of(() => Replaced(replacer, i.Value, old, other))));
         });
-        to.Function("List.Reverse", "(list as list) as list", c => Same(c.List(0), Enumerable.Reverse(c.List(0).ToArray())));
+        to.Function("List.Reverse", "(list as list) as list", c => MList.Of([.. Enumerable.Reverse(c.List(0).ToArray())]));
         to.Function("List.Combine", "(lists as list) as list", c =>
         {
             var lists = c.List(0);
-            return MList.Stream(() => lists.Values.SelectMany(l => l is MList list ? list.Items : throw MException.NotOfType(l, MType.List)));
+            return MList.Stream(() => lists.Values.SelectMany(l => l is MList list ? list.Items : throw MException.NotOfType(l, MType.List)), () => TypeOf(lists));
         });
         to.Function("List.Repeat", "(list as list, count as number) as list", c =>
         {
             var (list, count, cancel) = (c.List(0), Count(c, 1), c.Engine.Cancellation);
-            return MList.Stream(() => Again(list, count, cancel)).Typed(list.ItemType);
+            return MList.Stream(() => Again(list, count, cancel));
         });
         to.Function("List.Buffer", "(list as list) as list", c =>
         {
@@ -333,7 +344,36 @@ static class ListLibrary
         });
     }
 
-    static MException Outside(Call call) => MException.Expression("The place lies outside of the list.", call[1]);
+    /// <summary>The type of some lists together; no list at all is one of nothing (measured: {none}).</summary>
+    static MType TypeOf(MList lists)
+    {
+        var type = MType.None;
+        var first = true;
+        foreach (var value in lists.Values)
+        {
+            var item = (value as MList ?? throw MException.NotOfType(value, MType.List)).ItemType;
+            type = first ? item : MType.Joined(type, item);
+            first = false;
+            if (type.Same(MType.Any))
+                return MType.List;
+        }
+        return MListType.Of(type);
+    }
+
+    /// <summary>What a function puts in the place of a value; where it raises an error the value stays (measured, also why a text is not replaced in what is none).</summary>
+    internal static MValue Replaced(MFunction replacer, MValue value, MValue old, MValue other)
+    {
+        try
+        {
+            return replacer.Invoke(value, old, other);
+        }
+        catch (MException error) when (!error.EndsRun)
+        {
+            return value;
+        }
+    }
+
+    static MException Outside(Call call) => MException.Expression("The place lies outside of the list.", call[0]);
 
     static IEnumerable<MReference> Again(MList list, int count, CancellationToken cancel)
     {
@@ -400,7 +440,7 @@ static class ListLibrary
         {
             var equation = Equation.Of(c[2]);
             var counts = Counted(c.List(1), equation);
-            return Same(c.List(0), c.List(0).Items.Where(i => !Taken(counts, equation.Key(i.Value))));
+            return MList.Of([.. c.List(0).Items.Where(i => !Taken(counts, equation.Key(i.Value)))]);
         });
     }
 
@@ -427,34 +467,35 @@ static class ListLibrary
 
     static void Orders(LibraryBuilder to)
     {
-        to.Function("List.Sort", "(list as list, optional comparisonCriteria as any) as list", c => Same(c.List(0), Ordering.Sorted(c.List(0).ToArray(), c[1], c.Engine.Cancellation)));
+        to.Function("List.Sort", "(list as list, optional comparisonCriteria as any) as list", c => Same(c.List(0), Ordering.Of(c[1]).Sorted(c.List(0).ToArray(), c.Engine.Cancellation)));
         to.Function("List.Max", "(list as list, optional default as any, optional comparisonCriteria as any, optional includeNulls as nullable logical) as any", c => Extreme(c, -1));
         to.Function("List.Min", "(list as list, optional default as any, optional comparisonCriteria as any, optional includeNulls as nullable logical) as any", c => Extreme(c, 1));
         to.Function("List.MaxN", "(list as list, countOrCondition as any, optional comparisonCriteria as any, optional includeNulls as nullable logical) as list", c => Extremes(c, true));
         to.Function("List.MinN", "(list as list, countOrCondition as any, optional comparisonCriteria as any, optional includeNulls as nullable logical) as list", c => Extremes(c, false));
         to.Function("List.Median", "(list as list, optional comparisonCriteria as any) as any", c =>
         {
-            var items = Ordering.Sorted([.. c.List(0).Items.Where(i => !i.Value.IsNull)], c[1], c.Engine.Cancellation);
+            var items = Ordering.Of(c[1]).Sorted([.. c.List(0).Items.Where(i => !i.Value.IsNull)], c.Engine.Cancellation);
             if (items.Length == 0)
                 return MNull.Value;
             var (low, high) = (items[(items.Length - 1) / 2].Value, items[items.Length / 2].Value);
-            return items.Length % 2 == 1 || !items.All(i => i.Value.Kind == low.Kind) ? low : Between(low, high, 0.5);
+            // Between two dates there is none here (measured), though there is one for percentiles.
+            return items.Length % 2 == 1 || low is MDate || !items.All(i => i.Value.Kind == low.Kind) ? low : Between(low, high, 0.5);
         });
-        to.Function("List.Percentile", "(list as list, percentiles as any, optional options as nullable record) as any", Percentile);
-        to.Function("List.Mode", "(list as list, optional equationCriteria as any) as any", c => Modes(c).Last().Value);
+        to.Function("List.Percentile", "(list as list, percentiles as any, optional options as nullable [optional PercentileMode = nullable number, optional Precision = nullable number]) as any", Percentile);
+        to.Function("List.Mode", "(list as list, optional equationCriteria as any) as any", c => Modes(c) is { Count: > 0 } modes ? modes[^1].Value : MNull.Value);
         to.Function("List.Modes", "(list as list, optional equationCriteria as any) as list", c => MList.Of([.. Modes(c)]));
     }
 
     /// <summary>The largest or smallest item; nulls count only where the call says so.</summary>
     static MValue Extreme(Call call, int sign)
     {
-        var comparison = Ordering.Of(call[2]);
+        var ordering = Ordering.Of(call[2]);
         MValue? best = null;
         foreach (var value in call.List(0).Values)
         {
-            if (value.IsNull && !call.Logical(3, true))
+            if (value.IsNull && !call.Logical(3))
                 continue;
-            if (best == null || comparison(value, best) * sign < 0)
+            if (best == null || ordering.Compare(value, best) * sign < 0)
                 best = value;
         }
         return best ?? call[1];
@@ -462,30 +503,40 @@ static class ListLibrary
 
     static MList Extremes(Call call, bool largest)
     {
-        var comparison = Ordering.Of(call[2]);
-        MReference[] items = [.. call.List(0).Items.Where(i => call.Logical(3, true) || !i.Value.IsNull)];
-        Ordering.Merge(items, (a, b) => largest ? comparison(b.Value, a.Value) : comparison(a.Value, b.Value), call.Engine.Cancellation);
-        return Same(call.List(0), call[1] is MFunction condition ? items.TakeWhile(i => Holds(condition, i.Value)) : items.Take(Count(call, 1)));
+        var (ordering, cancel) = (Ordering.Of(call[2]), call.Engine.Cancellation);
+        var items = call.List(0).Items.Where(i => call.Logical(3) || !i.Value.IsNull);
+        if (call[1] is not MFunction condition)
+            return MList.Of(Ordering.First(items, Count(call, 1), Compare, cancel));
+        var sorted = items.ToArray();
+        Ordering.Sort(sorted, Compare, cancel);
+        return MList.Of([.. sorted.TakeWhile(i => Holds(condition, i.Value))]);
+
+        int Compare(MReference a, MReference b) => largest ? ordering.Compare(b.Value, a.Value) : ordering.Compare(a.Value, b.Value);
     }
 
     /// <summary>A value between two of a kind, a part of the way from the first to the second; the first where the kind has none between.</summary>
     static MValue Between(MValue low, MValue high, double part) => (low, high) switch
     {
         (MNumber a, MNumber b) => MNumber.Of(a.Double + (b.Double - a.Double) * part),
-        (MDuration or MTime or MDateTime or MDateTimeZone, _) when low.Kind == high.Kind => MOperators.Add(low, MOperators.Multiply(MOperators.Subtract(high, low), MNumber.Of(part))),
+        (MDuration or MDate or MTime or MDateTime or MDateTimeZone, _) when low.Kind == high.Kind => MOperators.Add(low, MOperators.Multiply(MOperators.Subtract(high, low), MNumber.Of(part))),
         _ => low,
     };
 
     static MValue Percentile(Call call)
     {
-        var mode = call[2] is MRecord options && options.Find("PercentileMode") is { IsNull: false } given ? Call.Whole(given) : 0;
-        if (mode is < 0 or > 3)
+        var mode = call[2] is MRecord options && options.Find("PercentileMode") is { IsNull: false } given ? Call.Whole(given) : 1;
+        if (mode is < 1 or > 4)
             throw MException.Expression("The number stands for no way to find percentiles.", MNumber.Of(mode));
+        if (call[2] is MRecord all && all.Names.FirstOrDefault(n => n is not ("PercentileMode" or "Precision")) is { } unknown)
+            throw MException.Expression($"There is no option \"{unknown}\".");
         MReference[] items = [.. call.List(0).Items.Where(i => !i.Value.IsNull)];
-        items = Ordering.Sorted(items, MNull.Value, call.Engine.Cancellation);
+        if (items.FirstOrDefault(i => i.Value is not (MNumber or MDuration or MDate or MTime or MDateTime or MDateTimeZone)) is { } other)
+            throw MException.Expression("The value has no place between others.", other.Value);
+        items = Ordering.Of(MNull.Value).Sorted(items, call.Engine.Cancellation);
         return call[1] switch
         {
             MNumber one => At(one),
+            MList { Count: 0 } none => throw new MException("Parameter.Error", "No percentile is asked for.", none),
             MList many => MList.Of([.. many.Values.Select(At)]),
             _ => throw MException.NotOfType(call[1], MType.Number),
         };
@@ -499,12 +550,12 @@ static class ListLibrary
                 return MNull.Value;
             var place = mode switch
             {
-                1 => part * (items.Length + 1) - 1,
-                2 => Math.Max(Math.Ceiling(part * items.Length), 1) - 1,
+                2 => part * (items.Length + 1) - 1,
+                3 => Math.Max(Math.Ceiling(part * items.Length), 1) - 1,
                 _ => part * (items.Length - 1),
             };
             if (place < 0 || place > items.Length - 1)
-                throw MException.Expression("The list has too few items for this percentile.", percentile);
+                return MNull.Value;
             var below = (int)Math.Floor(place);
             return place == below ? items[below].Value : Between(items[below].Value, items[below + 1].Value, place - below);
         }
@@ -521,7 +572,7 @@ static class ListLibrary
             counts[key] = counts.TryGetValue(key, out var there) ? (there.First, there.Count + 1, there.Order) : (item, 1, counts.Count);
         }
         if (counts.Count == 0)
-            throw MException.Expression("The list has no items.", call[0]);
+            return [];
         var most = counts.Values.Max(c => c.Count);
         return [.. counts.Values.Where(c => c.Count == most).OrderBy(c => c.Order).Select(c => c.First)];
     }
@@ -535,36 +586,45 @@ static class ListLibrary
         to.Function("List.Product", "(numbersList as list, optional precision as nullable number) as nullable number", c =>
         {
             MValue product = MNull.Value;
+            var exact = ValueLibrary.IsDecimal(c[1]);
             foreach (var value in c.List(0).Values.Where(v => !v.IsNull))
-                product = product.IsNull ? Numeric(value) : ValueLibrary.IsDecimal(c[1]) ? ValueLibrary.Exactly(product, Numeric(value), decimal.Multiply, MOperators.Multiply) : MOperators.Multiply(product, value);
+            {
+                if (value is not MNumber)
+                    throw MException.Operator("*", product.IsNull ? value : product, value);
+                product = product.IsNull ? value.Bare : exact ? ValueLibrary.Exactly(product, value, decimal.Multiply, MOperators.Multiply) : MOperators.Multiply(product, value);
+            }
             return product;
         });
         to.Function("List.StandardDeviation", "(numbersList as list) as nullable number", c =>
         {
-            double[] numbers = [.. c.List(0).Values.Where(v => !v.IsNull).Select(v => Numeric(v).Double)];
-            if (numbers.Length == 0)
+            MValue[] values = [.. c.List(0).Values.Where(v => !v.IsNull)];
+            if (values.Length == 0)
                 return MNull.Value;
+            if (values is [not MNumber, var next, ..])
+            {
+                // The errors show how it goes: the distance from the mean so far, times that from the new mean.
+                var distance = MOperators.Subtract(next, values[0]);
+                MOperators.Multiply(MOperators.Subtract(next, MOperators.Add(values[0], MOperators.Divide(distance, MNumber.Of(2)))), distance);
+            }
             // The mean and the sum of the squares move along with each number: no difference of two large sums.
             var (mean, squares) = (0.0, 0.0);
-            for (var i = 0; i < numbers.Length; i++)
+            for (var i = 0; i < values.Length; i++)
             {
-                var off = numbers[i] - mean;
+                if (values[i] is not MNumber number)
+                    throw i == 0 ? MException.NotOfType(values[i], MType.Number) : MException.Operator("-", values[i], MNumber.Of(mean));
+                var off = number.Double - mean;
                 mean += off / (i + 1);
-                squares += off * (numbers[i] - mean);
+                squares += off * (number.Double - mean);
             }
-            return MNumber.Of(Math.Sqrt(squares / (numbers.Length - 1)));
+            return MNumber.Of(values.Length == 1 ? 0 : Math.Sqrt(squares / (values.Length - 1)));
         });
         to.Function("List.Covariance", "(numberList1 as list, numberList2 as list) as nullable number", c =>
         {
-            double[] x = [.. c.List(0).Values.Select(v => Numeric(v).Double)], y = [.. c.List(1).Values.Select(v => Numeric(v).Double)];
+            var (x, y) = (Numbers(c.List(0)), Numbers(c.List(1)));
             if (x.Length != y.Length)
-                throw MException.Expression("Both lists need as many numbers.");
-            if (x.Length == 0)
-                return MNull.Value;
-            var (meanX, meanY, sum) = (x.Average(), y.Average(), 0.0);
-            for (var i = 0; i < x.Length; i++)
-                sum += (x[i] - meanX) * (y[i] - meanY);
-            return MNumber.Of(sum / x.Length);
+                throw MException.Expression("Both lists need as many numbers.", MList.Of([.. (x.Length < y.Length ? x : y).Select(MNumber.Of)]));
+            // The mean of the products without the product of the means: what is lost by that is lost in Excel too.
+            return x.Length == 0 ? MNull.Value : MNumber.Of(Mean([.. x.Zip(y, (a, b) => a * b)]) - Mean(x) * Mean(y));
         });
         to.Function("List.Accumulate", "(list as list, seed as any, accumulator as function) as any", c =>
         {
@@ -575,9 +635,19 @@ static class ListLibrary
         });
     }
 
-    static MNumber Numeric(MValue value) => value as MNumber ?? throw MException.NotOfType(value, MType.Number);
+    /// <summary>The numbers of a list, without what is null.</summary>
+    static double[] Numbers(MList list) => [.. list.Values.Where(v => !v.IsNull).Select(v => (v as MNumber ?? throw MException.NotOfType(v, MType.Number)).Double)];
 
-    /// <summary>The sum of what is not null; null where nothing is.</summary>
+    /// <summary>The mean as Excel finds it, moving along with each number (measured by its last digits: the covariance of {1,2,3} with itself is 0.66666666666666607).</summary>
+    static double Mean(double[] numbers)
+    {
+        var mean = 0.0;
+        for (var i = 0; i < numbers.Length; i++)
+            mean += (numbers[i] - mean) / (i + 1);
+        return mean;
+    }
+
+    /// <summary>The sum of what is not null; null where nothing is. What the first is the others have to go with.</summary>
     static MValue Sum(Call call, int precision, out long count)
     {
         MValue sum = MNull.Value;
@@ -588,7 +658,17 @@ static class ListLibrary
             if (value.IsNull)
                 continue;
             count++;
-            sum = sum.IsNull ? value : exact ? ValueLibrary.Exactly(sum, value, decimal.Add, MOperators.Add) : MOperators.Add(sum, value);
+            if (sum.IsNull)
+                sum = value switch
+                {
+                    MNumber number => exact ? number.Bare : MNumber.Of(number.Double),
+                    MDuration or MDate or MTime or MDateTime or MDateTimeZone => value.Bare,
+                    _ => throw MException.Operator("-", value, value),
+                };
+            else if (sum is MNumber && value is not MNumber)
+                throw MException.NotOfType(value, MType.Number);
+            else
+                sum = exact ? ValueLibrary.Exactly(sum, value, decimal.Add, MOperators.Add) : MOperators.Add(sum, value);
         }
         return sum;
     }
@@ -600,24 +680,25 @@ static class ListLibrary
         {
             case null:
                 return MNull.Value;
-            case MNumber or MDuration:
-            {
-                var sum = Sum(call, 1, out var count);
-                return ValueLibrary.IsDecimal(call[1]) ? ValueLibrary.Exactly(sum, MNumber.Of(count), decimal.Divide, MOperators.Divide) : MOperators.Divide(sum, MNumber.Of(count));
-            }
+            case MNumber when ValueLibrary.IsDecimal(call[1]):
+                return ValueLibrary.Exactly(Sum(call, 1, out var all), MNumber.Of(all), decimal.Divide, MOperators.Divide);
+            case MNumber:
+                return MNumber.Of(Mean([.. call.List(0).Values.Where(v => !v.IsNull).Select(v => v is MNumber number ? number.Double : throw MException.Operator("-", v, first))]));
+            case MDuration:
+                return MOperators.Divide(Sum(call, 1, out var count), MNumber.Of(count));
             case MDate or MTime or MDateTime or MDateTimeZone:
             {
                 // Moments have no sum, but the lengths from the first of them to the others do.
-                var (ticks, count) = (0.0, 0L);
+                var (ticks, items) = (0.0, 0L);
                 foreach (var value in call.List(0).Values.Where(v => !v.IsNull))
                 {
                     ticks += ((MDuration)MOperators.Subtract(value, first)).Length.Ticks;
-                    count++;
+                    items++;
                 }
-                return MOperators.Add(first, new MDuration(new TimeSpan((long)(ticks / count))));
+                return MOperators.Add(first, new MDuration(new TimeSpan((long)(ticks / items))));
             }
             default:
-                throw MException.NotOfType(first, MType.Number);
+                throw MException.Operator("-", first, first);
         }
     }
 
@@ -632,7 +713,7 @@ static class ListLibrary
 
             IEnumerable<MReference> Made()
             {
-                for (var state = initial.Invoke(); Holds(condition, state); state = next.Invoke(state))
+                for (var state = initial.Invoke(); condition.Invoke(state) is var goesOn && (goesOn as MLogical ?? throw MException.NotOfType(goesOn, MType.Logical)).IsTrue; state = next.Invoke(state))
                 {
                     cancel.ThrowIfCancellationRequested();
                     var now = state;
@@ -655,7 +736,19 @@ static class ListLibrary
             var random = c.Has(1) ? new Random(c.Whole(1)) : new Random();
             return MList.Of([.. Enumerable.Range(0, Count(c, 0)).Select(_ => MNumber.Of(random.NextDouble()))]);
         });
-        to.Missing("List.ConformToPageReader", "(list as list, optional options as nullable record) as table");
+        to.Function("List.ConformToPageReader", "(list as list, optional options as nullable record) as table", c =>
+        {
+            // A table with a table of one row and column for each item: the form pages of a source have.
+            // A record gives a row for each of its fields.
+            var (list, layout) = (c.List(0), MTableType.OfAny(MKeys.Of("Result")));
+            return MTable.Stream(layout, () => list.Items.Select(i => new MRecord(layout.Columns, MDelayed.Of(() =>
+            {
+                if (i.Value is MRecord record)
+                    return RecordLibrary.Table(record);
+                var page = MTableType.Of(MRecordType.Of(MKeys.Of("Value"), [MType.OfKind(i.Value.Kind)]));
+                return MTable.Of(page, [new MRecord(page.Columns, i)]);
+            }))));
+        });
 
         void Moments(string name, string kind) => to.Function(name, $"(start as {kind}, count as number, step as duration) as list", c =>
         {

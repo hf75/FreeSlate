@@ -70,6 +70,47 @@ public sealed class MashupQuestions
 
     static readonly JsonSerializerOptions Plain = new() { Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping };
 
+    /// <summary>
+    /// An answer without what Excel tells of its own functions and constants in metadata: their names and descriptions
+    /// (these are Microsoft's texts and nothing the engine is to say), marks for what is to be kept out of its logs, and
+    /// the buttons its connectors have in the window for new queries.
+    /// </summary>
+    public static string Undocumented(string answer)
+    {
+        for (var from = 0; ;)
+        {
+            var at = answer.IndexOf(" meta [", from, StringComparison.Ordinal);
+            if (at < 0)
+                return answer;
+            from = at + 7;
+            var name = answer.AsSpan(from);
+            if (!name.StartsWith("Documentation.") && !name.StartsWith("Is.Pii") && !name.StartsWith("DataSource.") && !name.StartsWith("Publish ="))
+                continue;
+            // To the bracket that closes the record; those in texts do not count.
+            var (end, depth, quoted) = (from, 1, false);
+            for (; end < answer.Length && depth > 0; end++)
+            {
+                switch (answer[end])
+                {
+                    case '\\' when quoted:
+                        end++;
+                        break;
+                    case '"':
+                        quoted = !quoted;
+                        break;
+                    case '[' when !quoted:
+                        depth++;
+                        break;
+                    case ']' when !quoted:
+                        depth--;
+                        break;
+                }
+            }
+            answer = answer.Remove(at, end - at);
+            from = at;
+        }
+    }
+
     public static void Write(string file, IReadOnlyDictionary<string, object> head, IEnumerable<(string Question, string Answer)> answers)
     {
         var text = new StringBuilder();

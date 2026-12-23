@@ -10,12 +10,18 @@ namespace FreeSlate.Mashup;
 /// through them, so a million rows need no more memory than one, as long as nothing has to see them all at once. What has
 /// to (sorting, grouping) reads them into an array and gives a table made by <see cref="Of(MTableType, IReadOnlyList{MRecord})"/>.</item>
 /// <item>A row is a record. All rows of a table share the names of its columns (the same <see cref="MKeys"/>), so a field is
-/// found by its place: look for the column once with <see cref="Columns"/> and read <c>row[place]</c>.</item>
+/// found by its place: look for the column once with <see cref="Columns"/> and read <c>row[place]</c>. The record knows
+/// nothing of the types of the columns (measured: the row of a table [a = number] has the type [a = any]).</item>
 /// <item>A cell is a reference (<see cref="MReference"/>): <c>row[place]</c> does not evaluate it, <c>.Value</c> does and
 /// throws where the cell holds an error. A function that only moves cells hands the references on and so keeps errors
 /// where they are. A cell that is worked out from others is an <see cref="MDelayed"/>, so the work is done only for
 /// those somebody reads, and once.</item>
-/// <item>A row itself may be an error: then going through the rows throws there.</item>
+/// <item>A row can be an error itself: a table made of {{1}, error "x"} has two rows. Such a row is made by
+/// <c>MRecord.Failed</c>; all its cells are that error, so whoever only reads cells need not care. A function that makes
+/// new rows out of old ones keeps it an error: <c>row.Error is { } error ? MRecord.Failed(names, error) : …</c> (measured
+/// with Table.AddColumn, whose new column raises the row's error though its function does not look at the row). Who gives a
+/// row out of its table asks for <c>row.TakenOut</c>, which throws. Going through the rows throws only where a source or a
+/// condition fails.</item>
 /// <item>The type (<see cref="Layout"/>) says what the columns are meant to hold and which are keys. Nothing looks whether
 /// the cells do.</item>
 /// <item>Whatever gives rows without an end, or reads them from outside, looks now and then whether the run was cancelled
@@ -89,12 +95,9 @@ public abstract class MTable : MValue
         return MList.Stream(() => rows.Rows.Select(row => row[column])).Typed(Layout.Row.Fields[column].Type);
     }
 
-    /// <summary>What a row is marked with: the types of its cells.</summary>
-    internal MMarks? RowMarks => Layout.RowMarks;
-
     public override MKind Kind => MKind.Table;
 
-    protected override MType PlainType => Layout;
+    protected override MType PlainType => ReferenceEquals(Layout, MTableType.Unknown) ? MType.Table : Layout;
 
     internal override MMarks? Marks => marks;
 

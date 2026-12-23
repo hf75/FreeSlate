@@ -1,4 +1,4 @@
-{"excel":"16.0.20625","asked":"2026-12-23T10:34:48"}
+{"excel":"16.0.20625","asked":"2026-12-23T11:25:54"}
 {"q":"1 + 2 * 3","a":"7"}
 {"q":"(1 + 2) * 3","a":"9"}
 {"q":"10 - 2 - 3","a":"5"}
@@ -611,3 +611,66 @@
 {"q":"not {1}","a":"error Expression.Error | [Operator = \"not\", Value = {1}]"}
 {"q":"not #date(2024,1,1)","a":"error Expression.Error | [Operator = \"not\", Value = date 2024-01-01]"}
 {"q":"-type number","a":"error Expression.Error | [Operator = \"-\", Value = type number]"}
+{"q":"Value.Type(Value.ReplaceType({1}, type {number}) & {2})","a":"type list"}
+{"q":"Value.Type({2} & Value.ReplaceType({1}, type {number}))","a":"type list"}
+{"q":"Value.Type(Value.ReplaceType({1}, type {number}) & Value.ReplaceType({\"a\"}, type {text}))","a":"type list"}
+{"q":"Value.Type(Value.ReplaceType({1}, type {number}) & Value.ReplaceType({2}, type {nullable number}))","a":"type {nullable number}"}
+{"q":"let t = type {number} in Value.Type(Value.ReplaceType({1}, t) & Value.ReplaceType({2}, t)) = t","a":"false"}
+{"q":"Value.Type({} & Value.ReplaceType({1}, type {number}))","a":"type list"}
+{"q":"Value.Type(Value.ReplaceType({1}, type {number}) & {})","a":"type list"}
+{"q":"Value.Type(Value.ReplaceType({}, type {number}) & {1})","a":"type list"}
+{"q":"#table(type table [a=number],{}) & #table(type table [a=logical],{})","a":"table [a = any] {}"}
+{"q":"#table(type table [a=any],{}) & #table(type table [a=number],{})","a":"table [a = any] {}"}
+{"q":"#table(type table [a=anynonnull],{}) & #table(type table [a=number],{})","a":"table [a = anynonnull] {}"}
+{"q":"#table(type table [a=nullable number],{}) & #table(type table [a=text],{})","a":"table [a = any] {}"}
+{"q":"#table(type table [a=text],{}) & #table(type table [a=Guid.Type],{})","a":"table [a = text] {}"}
+{"q":"#table(type table [a=table [x=number]],{}) & #table(type table [a=table [y=number]],{})","a":"table [a = table] {}"}
+{"q":"#table(type table [a=table [x=number]],{}) & #table(type table [a=table [x=text]],{})","a":"table [a = table [x = any]] {}"}
+{"q":"#table(type table [a=[x=number]],{}) & #table(type table [a=[x=text]],{})","a":"table [a = [x = any]] {}"}
+{"q":"#table(type table [a=[x=number, y=text]],{}) & #table(type table [a=[x=number]],{})","a":"table [a = [x = number, optional y = text]] {}"}
+{"q":"#table(type table [a=[x=number]],{}) & #table(type table [a=[x=number, ...]],{})","a":"table [a = [x = number, ...]] {}"}
+{"q":"#table(type table [a=function (x as number) as text],{}) & #table(type table [a=function (y as number) as text],{})","a":"table [a = function (x as number) as text] {}"}
+{"q":"#table(type table [a=function (x as number) as text],{}) & #table(type table [a=function (x as number) as number],{})","a":"table [a = function (x as number) as any] {}"}
+{"q":"#table(type table [a={number}],{}) & #table(type table [a={number}],{})","a":"table [a = {number}] {}"}
+{"q":"#table(type table [a={number}],{}) & #table(type table [a=list],{})","a":"table [a = list] {}"}
+{"q":"#table(type table [a=number, b=text],{}) & #table(type table [b=text, a=number],{})","a":"table [a = number, b = text] {}"}
+{"q":"#table(type table [a=null],{}) & #table(type table [a=number],{})","a":"table [a = nullable number] {}"}
+{"q":"#table(type table [a=none],{}) & #table(type table [a=number],{})","a":"table [a = number] {}"}
+{"q":"Type.TableKeys(Value.Type(Table.AddKey(#table({\"a\"},{{1}}), {\"a\"}, true) & #table({\"a\"},{{2}})))","a":"{}"}
+{"q":"Type.TableKeys(Value.Type(Table.AddKey(#table({\"a\"},{{1}}), {\"a\"}, true)[[a]]))","a":"{[Columns = {\"a\"}, Primary = true]}"}
+{"q":"#table({\"a\"},{}) = #table({\"a\",\"b\"},{})","a":"true"}
+{"q":"#table({\"a\"},{}) = #table({},{})","a":"true"}
+{"q":"#table({\"a\"},{{1}}) = #table({\"b\"},{{1}})","a":"false"}
+{"q":"#table({\"a\",\"b\"},{{1,2}}) = #table({\"a\"},{{1}})","a":"false"}
+{"q":"#table({},{{},{}}) = #table({},{{}})","a":"false"}
+{"q":"#table({},{{},{}})","a":"table [] {{}, {}}"}
+{"q":"#time(24,0,0) < #time(23,0,0)","a":"false"}
+{"q":"#time(24,0,0) > #time(23,0,0)","a":"true"}
+{"q":"#time(24,0,0) - #duration(0,1,0,0)","a":"time 23:00:00"}
+{"q":"Time.Hour(#time(24,0,0))","a":"0"}
+{"q":"#time(1,0,0) - #time(24,0,0)","a":"duration -23:00:00"}
+{"q":"Value.Compare(#time(24,0,0), #time(1,0,0))","a":"1"}
+{"q":"Value.Add(0.12345678901234567890123, 0, Precision.Decimal) + 0","a":"0.12345678901234569"}
+{"q":"Value.Add(0.1, 0.2, Precision.Decimal) + 0","a":"0.29999999999999999"}
+{"q":"Value.Add(12345678901234567890, 1, Precision.Decimal) + 0","a":"12345678901234600000"}
+{"q":"1e15 + 0.5","a":"1000000000000000.5"}
+{"q":"1e15 + 0.2","a":"1000000000000000.3"}
+{"q":"1e15 + 0.1","a":"1000000000000000.1"}
+{"q":"1e15 + 0.7","a":"1000000000000000.8"}
+{"q":"1e16 / 3","a":"3333333333333333.5"}
+{"q":"123456789012345678 * 10","a":"1234567890123456768"}
+{"q":"-4294967296 * 4294967296","a":"-18446744073709600000"}
+{"q":"0.1 + 0.2 - 0.3","a":"5.5511151231257827E-17"}
+{"q":"1e-7 * 1","a":"9.9999999999999995E-08"}
+{"q":"1e-5 * 3","a":"3.0000000000000004E-05"}
+{"q":"5000000000000000.5 + 0","a":"5000000000000000"}
+{"q":"4503599627370497.5 * 1","a":"4503599627370497"}
+{"q":"4503599627370496.5 * 1","a":"4503599627370496"}
+{"q":"1.0000000000000002 * 1","a":"1.0000000000000002"}
+{"q":"2.2250738585072014e-308 * 1","a":"2.2250738585072014E-308"}
+{"q":"1e28 * 3","a":"30000000000000000000000000000"}
+{"q":"1e28 * 8","a":"79999999999999997000000000000"}
+{"q":"7e28 * 1","a":"70000000000000000000000000000"}
+{"q":"0.5 + 0.0000000000000001","a":"0.50000000000000011"}
+{"q":"2251799813685248.25 * 1","a":"2251799813685248"}
+{"q":"2251799813685248.75 * 1","a":"2251799813685248.5"}

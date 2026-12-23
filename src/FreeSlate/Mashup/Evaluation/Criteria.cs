@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Runtime.ExceptionServices;
 
 namespace FreeSlate.Mashup;
 
@@ -59,20 +60,25 @@ sealed class ValueEquality : IEqualityComparer<MValue>
 /// <summary>Values as keys: equal where a comparer of the library or one of a formula says so.</summary>
 sealed class ComparerEquality(MFunction comparer) : IEqualityComparer<MValue>
 {
-    public bool Equals(MValue? a, MValue? b) => comparer.Invoke(a!, b!) switch
+    /// <summary>The comparers of the library compare texts; of other values they know which are the same.</summary>
+    readonly bool isOwn = comparer is CultureComparer or LibraryFunction { Name: "Comparer.Ordinal" or "Comparer.OrdinalIgnoreCase" };
+
+    public bool Equals(MValue? a, MValue? b) => isOwn && !(a is MText && b is MText) ? MOperators.Equal(a!, b!) : comparer.Invoke(a!, b!) switch
     {
         MNumber order => order.Double == 0,
         MLogical same => same.IsTrue,
         var other => throw MException.NotOfType(other, MType.Number),
     };
 
+    /// <summary>What <c>Comparer.Equals</c> says: only 0 is yes, and no answer is an error (measured with true, null and a text).</summary>
+    public bool Same(MValue a, MValue b) => isOwn ? Equals(a, b) : comparer.Invoke(a, b) is MNumber { Double: 0 };
+
     // Of a comparer nothing tells which values it takes for equal before it is asked, but for those of the library.
-    public int GetHashCode(MValue value) => value is not MText text ? comparer is LibraryFunction or CultureComparer ? ValueEquality.Default.GetHashCode(value) : 0 : comparer switch
+    public int GetHashCode(MValue value) => !isOwn ? 0 : value is not MText text ? ValueEquality.Default.GetHashCode(value) : comparer switch
     {
         LibraryFunction { Name: "Comparer.Ordinal" } => string.GetHashCode(text.Text, StringComparison.Ordinal),
-        LibraryFunction { Name: "Comparer.OrdinalIgnoreCase" } => string.GetHashCode(text.Text, StringComparison.OrdinalIgnoreCase),
-        CultureComparer words => words.Words.GetHashCode(text.Text, words.Options),
-        _ => 0,
+        LibraryFunction => string.GetHashCode(text.Text, StringComparison.OrdinalIgnoreCase),
+        _ => string.GetHashCode(Xlsx.Culture.Key(text.Text), StringComparison.Ordinal),
     };
 }
 
@@ -123,105 +129,183 @@ sealed class Equation
 }
 
 /// <summary>
-/// The order of values: what a <c>comparisonCriteria</c> says. It is a direction (<c>Order.Descending</c>), a function of
-/// one parameter, which gives a key, one of two, which compares, a list of a key and a direction, or a list of such.
+/// The order of values: what a <c>comparisonCriteria</c> says. It is a direction (<c>Order.Descending</c>), a function
+/// of one parameter, which gives a key, one of two, which compares, or a list: of such functions, a direction behind each
+/// or none, and of lists like that. What comes first counts most.
 /// </summary>
-static class Ordering
+/// <remarks>
+/// All measured: 0 is ascending and everything else in its place descending (5, true, "a"); an empty list leaves all as
+/// it is; a direction that stands alone in the outer list is an error, in an inner one it is an order of its own.
+/// </remarks>
+sealed class Ordering
 {
-    public static Comparison<MValue> Of(MValue criteria)
+    /// <summary>One thing the order goes by: the values themselves or their keys, compared as lists are sorted or as a function has it.</summary>
+    readonly record struct Rule(MFunction? Key, MFunction? Comparer, bool Descends)
     {
-        switch (criteria)
+        public MValue Of(MValue value) => Key == null ? value : Key.Invoke(value);
+
+        public int Compare(MValue a, MValue b)
         {
-            case MNull:
-                return Order.Compare;
-            case MNumber:
-                return Direction(criteria) ? (a, b) => Order.Compare(b, a) : Order.Compare;
-            case MFunction function when Equation.IsComparer(function):
-                return (a, b) => Said(function.Invoke(a, b));
-            case MFunction key:
-                return (a, b) => Order.Compare(key.Invoke(a), key.Invoke(b));
-            case MList list:
-            {
-                var parts = list.Values.ToArray();
-                if (parts.Length == 0)
-                    throw MException.Expression("The list says nothing about an order.", list);
-                if (parts.Any(p => p is MList))
-                {
-                    var all = parts.Select(Of).ToArray();
-                    return (a, b) =>
-                    {
-                        foreach (var one in all)
-                        {
-                            if (one(a, b) is var order && order != 0)
-                                return order;
-                        }
-                        return 0;
-                    };
-                }
-                if (parts.Length > 2)
-                    throw MException.Expression("An order is a function that gives a key and a direction.", list);
-                var first = Of(parts[0]);
-                return parts.Length > 1 && Direction(parts[1]) ? (a, b) => first(b, a) : first;
-            }
-            default:
-                throw MException.NotOfType(criteria, MType.Function);
+            var order = Comparer == null ? Order.Compare(a, b) : Said(Comparer.Invoke(a, b));
+            return Descends ? -order : order;
         }
     }
 
-    static bool Direction(MValue value) => Call.Whole(value) switch
+    Ordering(Rule[] rules) => this.rules = rules;
+
+    readonly Rule[] rules;
+
+    public static Ordering Of(MValue criteria) => criteria switch
     {
-        0 => false,
-        1 => true,
-        _ => throw MException.Expression("The number stands for no order: Order.Ascending and Order.Descending do.", value),
+        MNull => new([default]),
+        MFunction function => new([Of(function, false)]),
+        MList list => new([.. Read(list, false)]),
+        _ => new([new Rule(null, null, Descends(criteria))]),
     };
 
-    /// <summary>What a comparer said: a number below, equal to or above zero.</summary>
-    static int Said(MValue order) => order is MNumber number ? Math.Sign(number.Double) : throw MException.NotOfType(order, MType.Number);
+    /// <summary>A function of exactly one parameter gives a key; all others are asked to compare.</summary>
+    static Rule Of(MFunction function, bool descends) => function.Signature.Names.Count == 1 ? new Rule(function, null, descends) : new Rule(null, function, descends);
 
-    /// <summary>
-    /// Sorts: what is equal keeps its order. Keys of a function are worked out once for each value where that is all the
-    /// criteria need.
-    /// </summary>
-    public static MReference[] Sorted(MReference[] items, MValue criteria, CancellationToken cancel)
+    static IEnumerable<Rule> Read(MList list, bool isInner)
     {
-        if (criteria is MFunction key && !Equation.IsComparer(key))
+        var parts = list.Values.ToArray();
+        for (var i = 0; i < parts.Length; i++)
         {
-            var keyed = Array.ConvertAll(items, i => (Key: key.Invoke(i.Value), Item: i));
-            Merge(keyed, (a, b) => Order.Compare(a.Key, b.Key), cancel);
+            switch (parts[i])
+            {
+                case MList inner:
+                    foreach (var rule in Read(inner, true))
+                        yield return rule;
+                    break;
+                case MFunction function:
+                    var directed = i + 1 < parts.Length && parts[i + 1] is not (MFunction or MList);
+                    yield return Of(function, directed && Descends(parts[++i]));
+                    break;
+                default:
+                    yield return isInner ? new Rule(null, null, Descends(parts[i])) : throw MException.NotOfType(parts[i], MType.Function);
+                    break;
+            }
+        }
+    }
+
+    static bool Descends(MValue direction) => direction is not (MNull or MNumber { Double: 0 });
+
+    /// <summary>What a comparer said: a whole number below, equal to or above zero.</summary>
+    static int Said(MValue order) => order is MNumber ? Math.Sign(Call.Whole(order)) : throw MException.NotOfType(order, MType.Number);
+
+    /// <summary>Less than, equal to or greater than zero as a comes before b, beside it or behind it.</summary>
+    public int Compare(MValue a, MValue b)
+    {
+        foreach (var rule in rules)
+        {
+            if (rule.Compare(rule.Of(a), rule.Of(b)) is var order && order != 0)
+                return order;
+        }
+        return 0;
+    }
+
+    /// <summary>Sorts items by their values. The keys are worked out once for each of them.</summary>
+    public MReference[] Sorted(MReference[] items, CancellationToken cancel) => Sorted(items, i => i.Value, cancel);
+
+    /// <summary>Sorts what has values.</summary>
+    public T[] Sorted<T>(T[] items, Func<T, MValue> value, CancellationToken cancel)
+    {
+        if (rules.Length == 0)
+            return items;
+        if (rules is [var only])
+        {
+            var keyed = Array.ConvertAll(items, i => (Key: only.Of(value(i)), Item: i));
+            Sort(keyed, (a, b) => only.Compare(a.Key, b.Key), cancel);
             return Array.ConvertAll(keyed, k => k.Item);
         }
-        var comparison = Of(criteria);
-        var sorted = (MReference[])items.Clone();
-        Merge(sorted, (a, b) => comparison(a.Value, b.Value), cancel);
-        return sorted;
+        var ordered = Array.ConvertAll(items, i => (Keys: Array.ConvertAll(rules, r => r.Of(value(i))), Item: i));
+        Sort(ordered, (a, b) =>
+        {
+            for (var i = 0; i < rules.Length; i++)
+            {
+                if (rules[i].Compare(a.Keys[i], b.Keys[i]) is var order && order != 0)
+                    return order;
+            }
+            return 0;
+        }, cancel);
+        return Array.ConvertAll(ordered, k => k.Item);
     }
 
     /// <summary>
-    /// Sorts an array by merging runs, each twice as long as those before. A comparison may be any function a formula
-    /// gives: errors it raises pass through, and one that contradicts itself ends all the same.
+    /// Sorts an array as Excel does, whose lists and tables go through the sort of .NET's arrays: what is equal does not
+    /// keep its order, and which order it takes can be seen (measured with lists of up to 100 items and few keys: twenty
+    /// equal ones come out as 0, 17, 16, … 1, 18, 19). Errors a comparison raises pass through as they are.
     /// </summary>
-    public static void Merge<T>(T[] items, Comparison<T> compare, CancellationToken cancel)
+    public static void Sort<T>(T[] items, Comparison<T> compare, CancellationToken cancel)
     {
-        var (from, to) = (items, new T[items.Length]);
-        for (long run = 1; run < items.Length; run *= 2)
+        var asked = 0;
+        try
         {
-            cancel.ThrowIfCancellationRequested();
-            for (long start = 0; start < items.Length; start += 2 * run)
+            Array.Sort(items, (a, b) =>
             {
-                var (left, right) = ((int)start, (int)Math.Min(start + run, items.Length));
-                var (middle, end) = (right, (int)Math.Min(start + 2 * run, items.Length));
-                // Two runs that are in order already are taken as they are.
-                if (right < end && compare(from[middle - 1], from[right]) <= 0)
-                {
-                    Array.Copy(from, left, to, left, end - left);
-                    continue;
-                }
-                for (var i = left; i < end; i++)
-                    to[i] = right >= end || left < middle && compare(from[left], from[right]) <= 0 ? from[left++] : from[right++];
-            }
-            (from, to) = (to, from);
+                if ((++asked & 0xFFF) == 0)
+                    cancel.ThrowIfCancellationRequested();
+                return compare(a, b);
+            });
         }
-        if (!ReferenceEquals(from, items))
-            Array.Copy(from, items, items.Length);
+        catch (InvalidOperationException wrapped) when (wrapped.InnerException is { } error)
+        {
+            ExceptionDispatchInfo.Throw(error);
+        }
+        catch (ArgumentException)
+        {
+            throw MException.Expression("The function that compares contradicts itself.");
+        }
+    }
+
+    /// <summary>
+    /// The first so many in an order, as Excel finds them: in a heap whose top is the last of those kept. What is equal
+    /// comes out of it in an order that can be seen (measured: of ten items with the keys 0 to 2 in turn the six greatest
+    /// are 8, 5, 2, 1, 7, 4).
+    /// </summary>
+    public static T[] First<T>(IEnumerable<T> items, int count, Comparison<T> compare, CancellationToken cancel)
+    {
+        var heap = new List<T>();
+        var seen = 0;
+        foreach (var item in items)
+        {
+            if ((++seen & 0xFFF) == 0)
+                cancel.ThrowIfCancellationRequested();
+            var at = heap.Count;
+            heap.Add(item);
+            while (at > 0 && compare(item, heap[(at - 1) / 2]) > 0)
+            {
+                heap[at] = heap[(at - 1) / 2];
+                at = (at - 1) / 2;
+            }
+            heap[at] = item;
+            if (heap.Count > count)
+                TakeTop();
+        }
+        var first = new T[heap.Count];
+        for (var i = first.Length - 1; i >= 0; i--)
+            first[i] = TakeTop();
+        return first;
+
+        T TakeTop()
+        {
+            var (top, last) = (heap[0], heap[^1]);
+            heap.RemoveAt(heap.Count - 1);
+            if (heap.Count == 0)
+                return top;
+            var at = 0;
+            while (at * 2 + 1 is var next && next < heap.Count)
+            {
+                if (next + 1 < heap.Count && compare(heap[next + 1], heap[next]) > 0)
+                    next++;
+                // It sinks below its equals too.
+                if (compare(heap[next], last) < 0)
+                    break;
+                heap[at] = heap[next];
+                at = next;
+            }
+            heap[at] = last;
+            return top;
+        }
     }
 }

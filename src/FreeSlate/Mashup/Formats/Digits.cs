@@ -36,7 +36,8 @@ readonly struct Digits
         // is rounded from many of its digits, where a five goes up (measured: 1e15 + 0.3 is 1000000000000000.3, though
         // the double is 1000000000000000.25 and rounding to even gave a two).
         var digits = Read(Math.Abs(number).ToString("R", CultureInfo.InvariantCulture));
-        if (precision > 15 || digits.Text.Length > precision)
+        // The smallest doubles have fewer digits than fifteen that count, and show them all the same.
+        if (precision > 15 || digits.Text.Length > precision || Math.Abs(number) < 2.2250738585072014E-308)
             digits = Read(Math.Abs(number).ToString("E40", CultureInfo.InvariantCulture)).Rounded(precision);
         return double.IsNegative(number) ? new Digits(true, digits.Text, digits.Scale) : digits;
 

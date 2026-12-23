@@ -51,8 +51,8 @@ static class MOperators
             case (MKind.Date, MKind.Date):
                 return new MDuration(((MDate)a).Start - ((MDate)b).Start);
             case (MKind.Time, MKind.Time):
-                // The end of the day is its beginning here: #time(24,0,0) - #time(0,0,0) is no time at all (measured).
-                return new MDuration(new TimeSpan(((MTime)a).SinceMidnight.Ticks % TimeSpan.TicksPerDay - ((MTime)b).SinceMidnight.Ticks % TimeSpan.TicksPerDay));
+                // Whole days fall away: #time(24,0,0) - #time(0,0,0) is no time at all, #time(1,0,0) - #time(24,0,0) are -23 hours (measured).
+                return new MDuration(new TimeSpan((((MTime)a).SinceMidnight - ((MTime)b).SinceMidnight).Ticks % TimeSpan.TicksPerDay));
             case (MKind.DateTime, MKind.DateTime):
                 return new MDuration(((MDateTime)a).Moment - ((MDateTime)b).Moment);
             case (MKind.DateTimeZone, MKind.DateTimeZone):
@@ -165,17 +165,37 @@ static class MOperators
     static MDateTime Joined(MDate date, MTime time) =>
         date.Date == DateOnly.MaxValue && time.SinceMidnight.Days > 0 ? throw MException.Expression("The date lies beyond the years 1 to 9999.") : new(date.Start + time.SinceMidnight);
 
+    /// <summary>The items of both; what their types have in common stays (measured: {number} and {nullable number} make {nullable number}).</summary>
     static MList Joined(MList a, MList b)
     {
-        if (a.TryCount(out var before) && b.TryCount(out var behind) && before + behind <= 64)
-            return MList.Of([.. a.Items, .. b.Items]);
-        return MList.Stream(() => a.Items.Concat(b.Items));
+        var both = a.TryCount(out var before) && b.TryCount(out var behind) && before + behind <= 64 ? MList.Of([.. a.Items, .. b.Items]) : MList.Stream(() => a.Items.Concat(b.Items));
+        return a.Type is MListType x && b.Type is MListType y ? both.Typed(MType.Joined(y.Item, x.Item)) : both;
+    }
+
+    /// <summary>
+    /// The columns of both tables: those of the first, then what the second has besides. One that only one of them has may be
+    /// null; keys do not stay.
+    /// </summary>
+    internal static MTableType Joined(MTableType a, MTableType b)
+    {
+        var names = a.Columns.ToList();
+        var types = new List<MType>();
+        foreach (var (name, field) in a.Columns.Zip(a.Row.Fields))
+            types.Add(b.Columns.IndexOf(name) is var at && at >= 0 ? MType.Joined(b.Row.Fields[at].Type, field.Type) : field.Type.Nullable);
+        foreach (var (name, field) in b.Columns.Zip(b.Row.Fields))
+        {
+            if (a.Columns.Contains(name))
+                continue;
+            names.Add(name);
+            types.Add(field.Type.Nullable);
+        }
+        return MTableType.Of(MRecordType.Of(names.Count == a.Columns.Count ? a.Columns : MKeys.Unique([.. names]), [.. types]));
     }
 
     /// <summary>The rows of one table and then those of another, under the columns of both; what one lacks is null.</summary>
     static MTable Joined(MTable a, MTable b)
     {
-        var layout = MTableType.Of(MRecordType.Union(a.Layout.Row, b.Layout.Row));
+        var layout = Joined(a.Layout, b.Layout);
         var columns = layout.Columns;
         var places = b.Columns.Select(columns.IndexOf).ToArray();
         var same = columns.Same(b.Columns);
@@ -187,26 +207,26 @@ static class MOperators
             {
                 if (row.Count == columns.Count)
                 {
-                    yield return new MRecord(columns, row.FieldArray, layout.RowMarks);
+                    yield return new MRecord(columns, row.FieldArray);
                     continue;
                 }
                 var cells = new MReference[columns.Count];
                 row.Fields.CopyTo(cells);
                 Array.Fill(cells, MNull.Value, row.Count, cells.Length - row.Count);
-                yield return new MRecord(columns, cells, layout.RowMarks);
+                yield return new MRecord(columns, cells);
             }
             foreach (var row in b.Rows)
             {
                 if (same)
                 {
-                    yield return new MRecord(columns, row.FieldArray, layout.RowMarks);
+                    yield return new MRecord(columns, row.FieldArray);
                     continue;
                 }
                 var cells = new MReference[columns.Count];
                 Array.Fill(cells, MNull.Value);
                 for (var i = 0; i < places.Length; i++)
                     cells[places[i]] = row[i];
-                yield return new MRecord(columns, cells, layout.RowMarks);
+                yield return new MRecord(columns, cells);
             }
         }
     }
@@ -243,7 +263,7 @@ static class MOperators
             case MType type:
                 return type.Same((MType)b);
             case MFunction function:
-                return ReferenceEquals(function.Identity, ((MFunction)b).Identity);
+                return function.Identity.Equals(((MFunction)b).Identity);
         }
         return DeepStack.IsLow ? DeepStack.Go(() => EqualParts(a, b), MException.TooDeep) : EqualParts(a, b);
     }
@@ -272,17 +292,16 @@ static class MOperators
                 return Equal(record, (MRecord)b, null);
             default:
             {
+                // The rows are compared as records: tables without rows are equal whatever their columns (measured).
                 var (table, other) = ((MTable)a, (MTable)b);
-                if (table.Columns.Count != other.Columns.Count)
+                if (table.TryCount(out var count) && other.TryCount(out var counted) && count != counted)
                     return false;
-                var places = table.Columns.Select(other.Columns.IndexOf).ToArray();
-                if (places.Contains(-1) || table.TryCount(out var count) && other.TryCount(out var counted) && count != counted)
-                    return false;
+                var places = table.Columns.Count == other.Columns.Count ? table.Columns.Select(other.Columns.IndexOf).ToArray() : [-1];
                 using var left = table.Rows.GetEnumerator();
                 using var right = other.Rows.GetEnumerator();
                 while (left.MoveNext())
                 {
-                    if (!right.MoveNext() || !Equal(left.Current, right.Current, places))
+                    if (!right.MoveNext() || places.Contains(-1) || !Equal(left.Current, right.Current, places))
                         return false;
                 }
                 return !right.MoveNext();
@@ -381,7 +400,7 @@ static class MOperators
             case MTable table:
             {
                 var place = Place(table, selector);
-                return (MValue?)table.At(place) ?? (optional ? MNull.Value : throw MException.Expression("The table has fewer rows.", table));
+                return (MValue?)table.At(place)?.TakenOut ?? (optional ? MNull.Value : throw MException.Expression("The table has fewer rows.", table));
             }
             case MNull when optional:
                 return MNull.Value;
@@ -492,7 +511,7 @@ static class MOperators
             var cells = new MReference[places.Length];
             for (var i = 0; i < cells.Length; i++)
                 cells[i] = places[i] < 0 ? MNull.Value : row[places[i]];
-            return new MRecord(names, cells, layout.RowMarks);
+            return new MRecord(names, cells);
         }));
     }
 }
