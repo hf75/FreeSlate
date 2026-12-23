@@ -86,7 +86,7 @@ static partial class CommentEdits
         var package = sheet.Workbook.Package;
         var relationships = package.Relationships(sheet.Part);
         if (relationships.FirstOrDefault(r => r.Is("comments") && !r.External && package.Exists(r.Target)) is not { } comments
-            || relationships.FirstOrDefault(r => r.Is("vmlDrawing") && !r.External && package.Exists(r.Target)) is not { } drawing)
+            || Drawing(sheet) is not { } drawing)
             return notes;
         var document = package.ReadXml(comments.Target);
         var authors = document.Root!.Descendants().Where(e => e.Name.LocalName == "author").Select(a => a.Value).ToList();
@@ -136,8 +136,7 @@ static partial class CommentEdits
         if (authors == null)
             document.Root.AddFirst(authors = new XElement(main + "authors"));
         var text = Encoding.UTF8.GetString(package.ReadBytes(drawing));
-        var block = IdMap().Match(text) is { Success: true } map && int.TryParse(map.Groups[1].Value, NumberStyles.Integer, CultureInfo.InvariantCulture, out var b) ? b : 1;
-        var next = ShapeId().Matches(text).Select(m => int.Parse(m.Groups[1].Value, CultureInfo.InvariantCulture)).DefaultIfEmpty(block * 1024).Max();
+        var next = sheet.Workbook.Legacy.Read(drawing).NextId() - 1;
         var (from, to) = (new DrawingEdits.Geometry(source), new DrawingEdits.Geometry(sheet));
         var shapes = new StringBuilder();
         foreach (var note in notes)
@@ -181,13 +180,25 @@ static partial class CommentEdits
     [GeneratedRegex(@"<o:idmap\b[^>]*\bdata=""(\d+)", RegexOptions.IgnoreCase)]
     private static partial Regex IdMap();
 
+    /// <summary>
+    /// The VML drawing with a sheet's notes: the one the sheet names for its objects, which its controls share. Another may
+    /// hold the pictures of its headers and footers.
+    /// </summary>
+    static Opc.Relationship? Drawing(Worksheet sheet) => Objects.LegacyDrawing.Relationship(sheet) ?? sheet.Workbook.Package.Relationships(sheet.Part!)
+        .FirstOrDefault(r => r.Is("vmlDrawing") && !r.External && sheet.Workbook.Package.Exists(r.Target)
+            && !sheet.Sections.Exists(s => s.Name == "legacyDrawingHF" && s.Markup != null && s.Markup.Contains($"\"{r.Id}\"", StringComparison.Ordinal)));
+
+    /// <summary>The type the shapes of notes name, a box of text.</summary>
+    const string BoxType = "<v:shapetype id=\"_x0000_t202\" coordsize=\"21600,21600\" o:spt=\"202\" path=\"m,l,21600r21600,l21600,xe\"><v:stroke joinstyle=\"miter\"/>"
+        + "<v:path gradientshapeok=\"t\" o:connecttype=\"rect\"/></v:shapetype>";
+
     /// <summary>The comments part and the drawing of a sheet's notes, made (with the sheet's legacy drawing) where it has none.</summary>
     static (string Comments, string Drawing) Parts(Worksheet sheet)
     {
         var package = sheet.Workbook.Package;
         var relationships = package.Relationships(sheet.Part!);
         var comments = relationships.FirstOrDefault(r => r.Is("comments") && !r.External && package.Exists(r.Target))?.Target;
-        var drawing = relationships.FirstOrDefault(r => r.Is("vmlDrawing") && !r.External && package.Exists(r.Target))?.Target;
+        var drawing = Drawing(sheet)?.Target;
         if (comments == null)
         {
             comments = SheetParts.Free(package, "/xl/comments", ".xml");
@@ -205,13 +216,17 @@ static partial class CommentEdits
             drawing = SheetParts.Free(package, "/xl/drawings/vmlDrawing", ".vml");
             var markup = "<xml xmlns:v=\"urn:schemas-microsoft-com:vml\" xmlns:o=\"urn:schemas-microsoft-com:office:office\" xmlns:x=\"urn:schemas-microsoft-com:office:excel\">"
                 + $"<o:shapelayout v:ext=\"edit\"><o:idmap v:ext=\"edit\" data=\"{block.ToString(CultureInfo.InvariantCulture)}\"/></o:shapelayout>"
-                + "<v:shapetype id=\"_x0000_t202\" coordsize=\"21600,21600\" o:spt=\"202\" path=\"m,l,21600r21600,l21600,xe\"><v:stroke joinstyle=\"miter\"/>"
-                + "<v:path gradientshapeok=\"t\" o:connecttype=\"rect\"/></v:shapetype></xml>";
+                + BoxType + "</xml>";
             var id = SheetParts.Add(package, sheet.Part!, drawing, Encoding.UTF8.GetBytes(markup), RelationshipTypes + "/vmlDrawing",
                 "application/vnd.openxmlformats-officedocument.vmlDrawing");
             var section = new XElement(XNamespace.Get(sheet.MainNamespace) + "legacyDrawing", new XAttribute(XNamespace.Xmlns + "r", RelationshipTypes), new XAttribute(XName.Get("id", RelationshipTypes), id));
             RangeEditor.Insert(sheet, "legacyDrawing", section.ToString(SaveOptions.DisableFormatting));
             sheet.MarkupChanged();
+        }
+        else if (sheet.Workbook.Legacy.Read(drawing) is var shared && shared.TypeMarkup("_x0000_t202") == null)
+        {
+            shared.AddType("_x0000_t202", BoxType);
+            shared.Write();
         }
         return (comments, drawing);
     }
@@ -354,6 +369,7 @@ static class ChartEdits
             if (changed)
                 package.Replace(part, PackageParts.Bytes(document));
         }
+        Objects.ObjectEdits.Formulas(book.Sheets, rewriter.Fixed);
         Charts.ExtendedCharts.Settle(book);
     }
 }

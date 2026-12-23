@@ -37,7 +37,20 @@ sealed class WindowPainter
         this.active = device.Sheet.MergedRange(active.Row, active.Column) ?? new RangeRef(active);
     }
 
-    public static void Paint(PageScene scene, WindowLayout at, SvgPaint paint, SheetWindowColors colors, IReadOnlyList<RangeRef> selection, CellRef active)
+    /// <summary>For what lies in cells alone.</summary>
+    WindowPainter(ScreenDevice device, SheetWindowColors colors, SheetFlow flow) => (at, this.flow, this.device, this.colors, selection, items, pt) = (null!, flow, device, colors, [], [], device.Point);
+
+    /// <summary>
+    /// The marks in the corners of cells, which lie under their texts, and the buttons of filters over them, for a picture
+    /// of cells: it has the corners of notes and of failed checks as the window has them (measured).
+    /// </summary>
+    public static (List<SceneItem> Corners, List<SceneItem> Buttons) CellMarks(ScreenDevice device, SheetWindowColors colors, SheetFlow flow, Track rows, Track columns)
+    {
+        var painter = new WindowPainter(device, colors, flow);
+        return (painter.Drawn(() => painter.Corners(rows, columns)), painter.Drawn(() => painter.Buttons(rows, columns)));
+    }
+
+    public static void Paint(PageScene scene, WindowLayout at, SvgPaint paint, SheetWindowColors colors, IReadOnlyList<RangeRef> selection, CellRef active, (int Id, ControlPart Part)? pressed = null)
     {
         var painter = new WindowPainter(scene, at, colors, selection, active);
         painter.Rect(0, 0, at.Width, at.Height, colors.Ground);
@@ -57,7 +70,7 @@ sealed class WindowPainter
         foreach (var (rows, columns) in panes)
         {
             painter.Selection(rows, columns);
-            var objects = ScreenPainter.Objects(at.Device, paint, at.Flow, rows, columns, out var keeps);
+            var objects = ScreenPainter.Objects(at.Device, paint, at.Flow, rows, columns, out var keeps, pressed);
             scene.Keeps ??= keeps;
             painter.Clipped(rows, columns, 0, objects);
         }
@@ -209,8 +222,9 @@ sealed class WindowPainter
     {
         var (x, y) = corner;
         var ground = Rgb(colors.Button);
+        // Each row of the shading reaches down to the end, so that nothing shows between them in a turned picture of the cells.
         for (var i = 1; i < ButtonSize - 1; i++)
-            Rect(x + 1, y + i, ButtonSize - 2, 1, Between(Between(ground, new RgbColor(1, 1, 1), 0.6), Between(ground, Rgb(colors.ButtonLine), 0.08), (i - 1) / (ButtonSize - 3.0)));
+            Rect(x + 1, y + i, ButtonSize - 2, ButtonSize - 1 - i, Between(Between(ground, new RgbColor(1, 1, 1), 0.6), Between(ground, Rgb(colors.ButtonLine), 0.08), (i - 1) / (ButtonSize - 3.0)));
         Frame(x, y, x + ButtonSize, y + ButtonSize, 1, colors.ButtonLine);
         if (!filters)
         {

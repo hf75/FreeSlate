@@ -1,4 +1,5 @@
 using System.Xml.Linq;
+using FreeSlate.Xlsx.Objects;
 
 namespace FreeSlate.Xlsx.Slicers;
 
@@ -21,10 +22,8 @@ sealed class SlicerPanels
     {
         Dictionary<int, (string, bool)>? frames = null;
         var index = -1;
-        foreach (var anchor in drawing.Root?.Elements() ?? [])
+        foreach (var anchor in drawing.Root is { } root ? DrawingAnchors.Of(root) : [])
         {
-            if (anchor.Name.LocalName is not ("twoCellAnchor" or "oneCellAnchor" or "absoluteAnchor"))
-                continue;
             index++;
             if ((anchor.Child("graphicFrame") ?? anchor.Child("AlternateContent").Children("Choice").Select(c => c.Child("graphicFrame")).FirstOrDefault(f => f != null)) is not { } frame
                 || frame.Child("graphic").Child("graphicData") is not { } data)
