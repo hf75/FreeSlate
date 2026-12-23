@@ -25,7 +25,7 @@ static partial class ModelScript
     /// <param name="stored">The model the script was read with, null for a new script.</param>
     public static void Write(XElement script, DataModel model, StoredModel? stored)
     {
-        XElement commands = script.Child("Commands")!, looks = script.Child("CalculationProperties")!;
+        XElement commands = script.Need("Commands"), looks = script.Need("CalculationProperties");
         var before = stored?.Measures.Keys.ToDictionary(m => m.Name, StringComparer.OrdinalIgnoreCase) ?? [];
         // Which measures of the file are what they were, by what they were called.
         var changed = new List<(ModelMeasure Measure, ModelMeasure? Was)>();

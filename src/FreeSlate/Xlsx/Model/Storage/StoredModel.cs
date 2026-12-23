@@ -24,6 +24,11 @@ sealed class StoredTable
 
     public required StorageObject Storage { get; init; }
 
+    HashSet<string>? columnsKept;
+
+    /// <summary>Whether the file has the values of a column. A damaged one may define columns it has no values of; they are read as blanks.</summary>
+    public bool HasValues(string column) => (columnsKept ??= Storage.Collection("Columns").Select(c => c.Name).ToHashSet(StringComparer.Ordinal)).Contains(column);
+
     /// <summary>The columns, hierarchies and relationships (those that lead from the table to others) of the model by their numbers in the file.</summary>
     public Dictionary<string, ModelColumn> Columns { get; } = new(StringComparer.Ordinal);
     public Dictionary<string, ModelHierarchy> Hierarchies { get; } = new(StringComparer.Ordinal);

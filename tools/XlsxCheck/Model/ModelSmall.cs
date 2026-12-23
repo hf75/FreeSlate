@@ -370,6 +370,24 @@ sealed class ModelSmall : SmallSteps
             }
         }
         Is("damaged parts", "", otherwise);
+
+        // Without a list that every definition of Excel's has, the model is changed and written all the same.
+        foreach (var (file, list) in ((string, string)[])[("Items.1.dim.xml", "Hierarchies"), ("Items.1.dim.xml", "AttributeRelationships"), ("Items.0.det.xml", "Dimensions"),
+            ("Sales.0.det.xml", "Attributes"), ("Model.0.cub.xml", "Hierarchies"), ("MdxScript.0.scr.xml", "CalculationProperties")])
+        {
+            var taken = 0;
+            var model = ModelFile.Read(Rewritten(part, file, text =>
+            {
+                int from = text.IndexOf($"<{list}", StringComparison.Ordinal), to = text.IndexOf($"</{list}>", StringComparison.Ordinal), end = text.IndexOf('>', from) + 1;
+                taken = (text[end - 2] == '/' ? end : to + list.Length + 3) - from;
+                return text.Remove(from, taken);
+            }));
+            var items = model["Items"]!;
+            items.AddMeasure("More", "1").Format = "0";
+            items.AddHierarchy("Way", items["Group"]!, items["Name"]!);
+            items["Weight"]!.Hidden = true;
+            Is($"{file} without {list}", "True ", $"{taken > 0} {Difference(Facts(model), Facts(ModelFile.Read(ModelFile.Write(model))))}");
+        }
     }
 
     static List<string> Facts(DataModel model) => [.. ModelFacts.Of(model), .. ModelUses.Of(model)];

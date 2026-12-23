@@ -17,6 +17,16 @@ static partial class DefinitionText
         return result.ToArray();
     }
 
+    /// <summary>An element every definition of Excel's has; put in at the end where a damaged file lacks it.</summary>
+    public static XElement Need(this XElement of, string name)
+    {
+        if (of.Child(name) is { } known)
+            return known;
+        var added = Definitions.New(name);
+        of.Add(added);
+        return added;
+    }
+
     /// <summary>
     /// Gives an element within another a text. Where there is none it is added behind the last of those named that is there; one of a later version
     /// of the format ("ddl300_300:FormatString") that gets no text is taken out, as it then is not written at all.
@@ -53,7 +63,7 @@ static partial class DefinitionText
     {
         var notes = of.Child("Annotations");
         if (notes == null)
-            of.Child(behind)!.AddAfterSelf(notes = Definitions.New("Annotations"));
+            of.Need(behind).AddAfterSelf(notes = Definitions.New("Annotations"));
         var note = Definitions.Note(name, value);
         if (notes.Elements().FirstOrDefault(n => n.Text("Name") == name) is { } known)
             known.ReplaceWith(note);

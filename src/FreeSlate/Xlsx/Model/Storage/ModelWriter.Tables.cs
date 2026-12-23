@@ -49,7 +49,7 @@ sealed partial class ModelWriter
                 definition.Put("LastProcessed", Definitions.Time(now));
         }
 
-        var attributes = dimension.Child("Attributes")!;
+        var attributes = dimension.Need("Attributes");
         var known = Known(attributes, "ID");
         var place = RowNumberPlace(table, attributes, "ID");
         var rowNumber = known.GetValueOrDefault(table.RowNumber) ?? Definitions.Attribute(table.RowNumber, table.RowNumber, null);
@@ -58,7 +58,7 @@ sealed partial class ModelWriter
         Arrange(attributes, columns);
 
         // The number of a row leads to all else in it but for what others are sorted by: to that those lead.
-        var relations = rowNumber.Child("AttributeRelationships")!;
+        var relations = rowNumber.Need("AttributeRelationships");
         known = Known(relations, "AttributeID");
         var sorting = table.Table.Columns.Select(c => c.SortBy).ToHashSet();
         var sorted = was?.Columns.Select(c => c.SortBy).ToHashSet() ?? [];
@@ -180,9 +180,9 @@ sealed partial class ModelWriter
                 var other = Definitions.Attribute(id, column.Name, TypeName(column.Type), Binding(table, column, attribute), column.Formula);
                 attribute.Child("InferredDatatype")?.Remove();
                 if (other.Child("InferredDatatype") is { } inferred)
-                    attribute.Child("KeyColumns")!.AddBeforeSelf(inferred);
-                attribute.Child("KeyColumns")!.ReplaceWith(other.Child("KeyColumns"));
-                attribute.Child("NameColumn")!.ReplaceWith(other.Child("NameColumn"));
+                    attribute.Need("KeyColumns").AddBeforeSelf(inferred);
+                attribute.Need("KeyColumns").ReplaceWith(other.Child("KeyColumns"));
+                attribute.Need("NameColumn").ReplaceWith(other.Child("NameColumn"));
             }
         }
         if ((was?.Description ?? "") != column.Description)
@@ -205,7 +205,7 @@ sealed partial class ModelWriter
         {
             attribute.Put("OrderBy", order == null ? "Key" : "AttributeKey");
             attribute.Put("OrderByAttributeID", order ?? "");
-            var relations = attribute.Child("AttributeRelationships")!;
+            var relations = attribute.Need("AttributeRelationships");
             relations.Elements().Where(r => r.Text("AttributeID") == orderBefore).Remove();
             if (order != null)
                 relations.Add(Definitions.SortedBy(order, column.SortBy!.Name));
@@ -219,7 +219,7 @@ sealed partial class ModelWriter
 
     void DescribeHierarchies(WrittenTable table)
     {
-        var list = table.Dimension.Object.Child("Hierarchies")!;
+        var list = table.Dimension.Object.Need("Hierarchies");
         var known = Known(list, "ID");
         var read = Read(table.Table)?.Hierarchies;
         var taken = new HashSet<string>(table.Columns.Values, StringComparer.OrdinalIgnoreCase) { table.RowNumber };
@@ -251,7 +251,7 @@ sealed partial class ModelWriter
                         throw new InvalidOperationException($"The hierarchy {hierarchy} has two levels {level.Name}.");
                 }
                 levels.Clear();
-                Arrange(definition.Child("Levels")!, [.. hierarchy.Levels.Select(l => Definitions.Level(ModelIds.For(l.Name, levels), DataModel.Named(l.Name),
+                Arrange(definition.Need("Levels"), [.. hierarchy.Levels.Select(l => Definitions.Level(ModelIds.For(l.Name, levels), DataModel.Named(l.Name),
                     table.Columns.GetValueOrDefault(l.Column) ?? throw new InvalidOperationException($"The hierarchy {hierarchy} has a level of another table.")))]);
             }
             wanted.Add(definition);
@@ -277,7 +277,7 @@ sealed partial class ModelWriter
         else
         {
             if (list == null)
-                dimension.Child("Hierarchies")!.AddAfterSelf(list = Definitions.New("ddl300_300:Relationships"));
+                dimension.Need("Hierarchies").AddAfterSelf(list = Definitions.New("ddl300_300:Relationships"));
             Arrange(list, [.. wanted.OrderBy(r => known.ContainsKey(r.Text("ID")) ? list.Elements().TakeWhile(e => e != r).Count() : int.MaxValue)]);
         }
     }
@@ -294,13 +294,13 @@ sealed partial class ModelWriter
     /// <summary>Puts into the object that counts a table's rows its columns and those of the tables filters reach it from.</summary>
     void Relate(WrittenTable table)
     {
-        var dimensions = table.MeasureGroup.Object.Child("Dimensions")!;
+        var dimensions = table.MeasureGroup.Object.Need("Dimensions");
         var wanted = new List<XElement>();
         foreach (var own in dimensions.Elements())
         {
             if (own.TypeOf() == "DegenerateMeasureGroupDimension")
             {
-                Arrange(own.Child("Attributes")!, GroupAttributes(own, table, null, XmlConvert.EncodeLocalName(table.Table.Name)));
+                Arrange(own.Need("Attributes"), GroupAttributes(own, table, null, XmlConvert.EncodeLocalName(table.Table.Name)));
                 wanted.Add(own);
             }
         }
@@ -319,7 +319,7 @@ sealed partial class ModelWriter
                 if (reference == null || reference.Text("RelationshipID") != (direct ? relationship.Id : "") || reference.Text("IntermediateCubeDimensionID") != relationship.Many.Id
                     || reference.Text("IntermediateGranularityAttributeID") != relationship.ManyColumn)
                     reference = Definitions.Reference(relationship.One.Id, relationship.Many.Id, relationship.ManyColumn, direct ? relationship.Id : null);
-                Arrange(reference.Child("Attributes")!, GroupAttributes(reference, relationship.One, relationship.OneColumn, null));
+                Arrange(reference.Need("Attributes"), GroupAttributes(reference, relationship.One, relationship.OneColumn, null));
                 wanted.Add(reference);
             }
         }
@@ -331,7 +331,7 @@ sealed partial class ModelWriter
     /// <param name="own">What the group calls its own table; null for others.</param>
     List<XElement> GroupAttributes(XElement dimension, WrittenTable table, string? sought, string? own)
     {
-        var attributes = dimension.Child("Attributes")!;
+        var attributes = dimension.Need("Attributes");
         var known = Known(attributes, "AttributeID");
         var place = RowNumberPlace(table, attributes, "AttributeID");
         var result = new List<XElement>();
@@ -355,7 +355,7 @@ sealed partial class ModelWriter
     /// <summary>Puts into the cube what field lists show.</summary>
     void DescribeCube()
     {
-        var list = cube.Object.Child("Dimensions")!;
+        var list = cube.Object.Need("Dimensions");
         var known = Known(list, "DimensionID");
         var wanted = new List<XElement>();
         foreach (var table in tables)
@@ -368,10 +368,10 @@ sealed partial class ModelWriter
             if ((was?.Hidden ?? false) != table.Table.Hidden)
                 shown.Put("Visible", table.Table.Hidden ? "false" : "true");
 
-            var attributes = shown.Child("Attributes")!;
+            var attributes = shown.Need("Attributes");
             var columns = Known(attributes, "AttributeID");
             var place = RowNumberPlace(table, attributes, "AttributeID");
-            var described = table.Dimension.Object.Child("Attributes")!;
+            var described = table.Dimension.Object.Need("Attributes");
             var all = new List<XElement>();
             foreach (var column in table.Table.Columns)
             {
@@ -392,7 +392,7 @@ sealed partial class ModelWriter
             all.Insert(place, rowNumber);
             Arrange(attributes, all);
 
-            var hierarchies = shown.Child("Hierarchies")!;
+            var hierarchies = shown.Need("Hierarchies");
             var opened = Known(hierarchies, "HierarchyID");
             all = [];
             foreach (var (hierarchy, id) in table.Hierarchies)
