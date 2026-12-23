@@ -356,4 +356,40 @@ The workbooks in `../print` are printed by Excel into PDF files (`XlsxCheck prin
 its window at four zooms (`XlsxCheck view-reference`); `XlsxCheck print` and `XlsxCheck view` hold the engine's pages and
 windows against them. The PDF files and pictures are not versioned: they are made again where Excel is.
 
+## The formula language of Power Query
+
+The files in `m/` ask for the values of expressions in M. Their lines are others:
+
+```
+# a comment
+six := List.Transform({0..5}, each _ * 7)     a name the questions of the file may use
+query One = Two + 1                           a query of the workbook: in a file that has some, every question is a query
+                                              too, so that it sees the others as those of a workbook do
+
+? List.Sum({1, 2})                            a question: the value of an expression
+? let a = 1
+  in a + 1                                    lines that are indented go on with the one before
+?! let f = () => @f() in f()                  a question that may end the evaluation it is part of: it is asked on its own
+```
+
+Excel evaluates them as queries and writes down what came out; the engine writes with the same function, itself in M
+(`MashupQuestions.Describe`): the value with its type and its metadata, and of an error the reason and the detail. The
+message of an error is left out: Excel's are German here, the engine's its own. The answers stand beside each file
+(`.answers`), after a line that says when it was asked, which is the clock the engine is given.
+
+`XlsxCheck m [file…]` holds the engine against the answers, without Excel; `--list` names what differs. `XlsxCheck m ask
+[file…]` asks Excel for those that are missing (`--redo` for all), `XlsxCheck m try file…` prints what Excel says and
+keeps nothing. Differences there is a reason for stand in `m/known.tsv`: the file, the question and the reason.
+
+Ask what any day answers alike: whether `Date.From(DateTime.FromText("10:12"))` is today, not which day it is.
+`regions.txt` asks 56 regions how they write numbers and dates; the table of all 605 (`mashupRegions.bin`) was made from
+the same question. The last section of `dates.txt` has 81 regions read what they write. Asked of all, the engine reads and
+refuses what Excel does in 31 ways of writing a date, but for a few in twelve small languages (Dzongkha, Lao, Maltese,
+Yiddish …), where it also reads long dates that Excel refuses. `alphabets.txt` has words sorted in 81 regions: by their
+alphabets, by what accents weigh, by scripts, by the letters of Arabic, Hebrew, Thai and the kana, by signs that are made
+of letters. The cells of a workbook order words the same way (`core/41-accents.txt`). Asked of all, what stands elsewhere
+in Excel are rare letters of the Latin and the Cyrillic alphabet, a few letters in the languages of the Sami, in Romansh
+and in Uyghur, and in Japanese, Korean and Chinese the syllables of Hangul, which Windows puts between the characters.
+The examples of Microsoft's documentation are not here, being its text.
+
 `XlsxCheck` without a command lists all checks.
