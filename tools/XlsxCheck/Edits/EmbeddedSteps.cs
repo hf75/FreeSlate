@@ -3,6 +3,7 @@ using System.Globalization;
 using System.Text;
 using FreeSlate;
 using FreeSlate.Opc;
+using FreeSlate.Vba;
 using FreeSlate.Xlsx;
 using FreeSlate.Xlsx.Editing;
 using FreeSlate.Xlsx.Objects;
@@ -188,21 +189,36 @@ public sealed class EmbeddedSteps : SmallSteps
 
         // A bar from -5 to 200 at 42, steps of 2 and 20: the bits 5, 6, 7, 11 and 12.
         var bar = Add(1025, "DFD181E0-5E2F-11CE-A449-00AA004A803D", "persistStreamInit", "", Block(1 << 5 | 1 << 6 | 1 << 7 | 1 << 11 | 1 << 12, [-5, 200, 42, 2, 20]), " linkedCell=\"B2\"").ActiveX!;
-        Is("a scroll bar", (ActiveXKind.ScrollBar, "Forms.ScrollBar.1", "42", -5, 200, 2, 20, "B2", true), (bar.Kind, bar.ProgramId, bar.Value, bar.Minimum, bar.Maximum, bar.SmallChange, bar.LargeChange, bar.LinkedCell, bar.Enabled));
+        Is("a scroll bar", "ScrollBar Forms.ScrollBar.1 42 -5 200 2 20 B2 True", FormattableString.Invariant($"{bar.Kind} {bar.ProgramId} {bar.Value} {bar["Min"]} {bar["Max"]} {bar["SmallChange"]} {bar["LargeChange"]} {bar.LinkedCell} {bar.Enabled}"));
         // One that says nothing has the values the format gives such a control, and one switched off has its bit away.
         var spin = Add(1026, "79176FB0-B7F2-11CE-97EF-00AA006D2776", "persistStreamInit", "", Block(1 << 2, [0x19]), " disabled=\"1\"").ActiveX!;
-        Is("a spin button", (ActiveXKind.SpinButton, "0", 0, 100, 1, false), (spin.Kind, spin.Value, spin.Minimum, spin.Maximum, spin.SmallChange, spin.Enabled));
-        // A caption of a byte for each letter stands behind the values, and the size behind that.
-        var button = Add(1027, "D7053240-CE69-11CD-A777-00DD01143C57", "persistStreamInit", "", [.. Block(1 << 3 | 1 << 5 | 1 << 6, [unchecked((int)0x80000005), 3], [.. "Press"u8, 0, 0, 0, 100, 0, 0, 0, 50, 0, 0, 0])], "").ActiveX!;
-        Is("a button", (ActiveXKind.CommandButton, "Press", "100;50", "3"), (button.Kind, button.Caption, button.Properties["Size"], button.Properties["MousePointer"]));
+        Is("a spin button", "SpinButton 0 0 100 1 False", FormattableString.Invariant($"{spin.Kind} {spin.Value} {spin["Min"]} {spin["Max"]} {spin["SmallChange"]} {spin.Enabled}"));
+        // A caption of a byte for each letter stands behind the values, the size behind that, and the font of its text, which says nothing here, at the end.
+        var button = Add(1027, "D7053240-CE69-11CD-A777-00DD01143C57", "persistStreamInit", "", [.. Block(1 << 3 | 1 << 5 | 1 << 6, [unchecked((int)0x80000005), 3], [.. "Press"u8, 0, 0, 0, 100, 0, 0, 0, 50, 0, 0, 0]), .. Block(0, [])], "").ActiveX!;
+        Is("a button", "CommandButton Press 3", FormattableString.Invariant($"{button.Kind} {button.Caption} {button["MousePointer"]}"));
         // By name in the part itself.
         var box = Add(1028, "8BD21D10-EC42-11CE-9E0D-00AA006002F3", "persistPropertyBag", "<ax:ocxPr ax:name=\"Value\" ax:value=\"Some text\"/><ax:ocxPr ax:name=\"VariousPropertyBits\" ax:value=\"746604569\"/>", null, " linkedCell=\"Sheet1!$C$3\"").ActiveX!;
-        Is("a text box", (ActiveXKind.TextBox, "Some text", "Sheet1!$C$3", false), (box.Kind, box.Value, box.LinkedCell, box.Enabled));
+        Is("a text box", "TextBox Some text Sheet1!$C$3 False", $"{box.Kind} {box.Value} {box.LinkedCell} {box.Enabled}");
         // A list with a text of two bytes a letter: the 64 bits of its mask.
-        var list = Add(1029, "8BD21D30-EC42-11CE-9E0D-00AA006002F3", "persistStreamInit", "", Wide(1L << 6 | 1L << 14 | 1L << 22, [3, 0, 12, 0, 4, 0, 0, 0], [0xDC, 0, 0x2D, 0x4E]), " listFillRange=\"A1:A5\"").ActiveX!;
-        Is("a list", (ActiveXKind.ComboBox, "\u00DC\u4E2D", "12", "A1:A5"), (list.Kind, list.Value, list.Properties["ListRows"], list.InputRange));
+        var list = Add(1029, "8BD21D30-EC42-11CE-9E0D-00AA006002F3", "persistStreamInit", "", [.. Wide(1L << 6 | 1L << 14 | 1L << 22, [3, 0, 12, 0, 4, 0, 0, 0], [0xDC, 0, 0x2D, 0x4E]), .. Block(0, [])], " listFillRange=\"A1:A5\"").ActiveX!;
+        Is("a list", "ComboBox \u00DC\u4E2D 12 A1:A5", FormattableString.Invariant($"{list.Kind} {list.Value} {list["ListRows"]} {list.InputRange}"));
         var other = Add(1030, "11111111-2222-3333-4444-555555555555", "persistStorage", "", [1, 2, 3], "").ActiveX!;
-        Is("of another program", (ActiveXKind.Other, "", "{11111111-2222-3333-4444-555555555555}", 0), (other.Kind, other.ProgramId, other.ClassId, other.Properties.Count));
+        Is("of another program", (VbaControlKind.Other, "", "{11111111-2222-3333-4444-555555555555}", 0), (other.Kind, other.ProgramId, other.ClassId, other.PropertyNames.Count));
+        // Set by a program, with the cell it is linked to.
+        book.History.Begin("set");
+        bar.Value = 43;
+        box["Text"] = "typed";
+        box.Value = "other";
+        (button.Caption, button["BackColor"]) = ("Go", 0x00FF00);
+        Is("changed", "43 43 other other Go 65280", FormattableString.Invariant($"{bar.Value} {sheet["B2"]} {box.Value} {sheet["C3"]} {button.Caption} {button["BackColor"]}"));
+        Refused<InvalidOperationException>("beyond its end", () => bar.Value = 201);
+        Refused<InvalidOperationException>("no property of a button", () => button["Min"] = 1);
+        Refused<InvalidOperationException>("no control known here", () => other["Caption"] = "x");
+        bar.LinkedCell = "$D$4";
+        Refused<InvalidOperationException>("no cell", () => bar.LinkedCell = "no such name");
+        Is("linked to another", ("$D$4", true), (bar.LinkedCell, sheet["D4"].IsEmpty));
+        book.History.Undo();
+        Is("undone", "42 True Some text Press B2", FormattableString.Invariant($"{bar.Value} {sheet["B2"].IsEmpty} {box.Value} {button.Caption} {bar.LinkedCell}"));
         // What it is linked to follows edits.
         sheet.InsertRows(1, 1);
         Is("a second row put in", ("B3", "Sheet1!$C$4", "A1:A6"), (bar.LinkedCell, box.LinkedCell, list.InputRange));
@@ -215,14 +231,14 @@ public sealed class EmbeddedSteps : SmallSteps
         using var package2 = OpcPackage.Open(path);
         Is("deleted with its parts", (5, 4), (package2.PartNames.Count(n => n.StartsWith("/xl/activeX/activeX", StringComparison.Ordinal) && n.EndsWith(".xml", StringComparison.Ordinal)), package2.PartNames.Count(n => n.EndsWith(".bin", StringComparison.Ordinal) && n.Contains("activeX", StringComparison.Ordinal))));
         // Cut off anywhere it says what is there.
-        var data = Block(1 << 3 | 1 << 5, [unchecked((int)0x80000005)], [.. "Press"u8, 0, 0, 0, 100, 0, 0, 0, 50, 0, 0, 0]);
+        byte[] data = [.. Block(1 << 3 | 1 << 5, [unchecked((int)0x80000005)], [.. "Press"u8, 0, 0, 0, 100, 0, 0, 0, 50, 0, 0, 0]), .. Block(0, [])];
         var bin = "/xl/activeX/activeX3.bin";
         for (var cut = 0; cut < data.Length; cut++)
         {
             package.Replace(bin, [.. new Guid("D7053240-CE69-11CD-A777-00DD01143C57").ToByteArray(), .. data[..cut]]);
             _ = new ActiveXControl(button.Drawing).Caption;
         }
-        Is("one cut off", ("Press", false), (new ActiveXControl(button.Drawing).Caption, new ActiveXControl(button.Drawing).Properties.ContainsKey("Size")));
+        Is("one cut off says nothing", ("", VbaControlKind.Other), (button.Caption, button.Kind));
 
         static byte[] Block(uint mask, int[] values, byte[]? extra = null)
         {
