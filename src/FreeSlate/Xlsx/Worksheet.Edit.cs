@@ -128,6 +128,11 @@ public sealed partial class Worksheet
 
     static void PutIn(LineEdit edit)
     {
+        if (TableEditor.Emptied(edit) is { Count: > 0 } emptied)
+        {
+            TableEditor.Empty(edit, emptied);
+            return;
+        }
         CellEditor.Apply(edit);
         if (!edit.Behind || edit.Last >= edit.Max)
             return;

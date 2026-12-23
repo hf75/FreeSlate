@@ -314,6 +314,19 @@ public sealed partial class Table
     /// <exception cref="ArgumentException">The table has no column of the name.</exception>
     public void AutoFilter(string column, ColumnFilter? criteria) => AutoFilter(Known(column) + 1, criteria);
 
+    /// <summary>What a column of the table's filter keeps; null where the filter is turned off or the column's keeps everything.</summary>
+    /// <param name="field">The column's number in the table, from 1.</param>
+    public ColumnFilter? FilterOf(int field) => FilterReading.Of(Sheet.Workbook, FilterReading.Column(Filtering.Markup(Current), field));
+
+    /// <summary>Shows or hides the button of a column of the table's filter; what the column keeps stays as it is.</summary>
+    /// <param name="field">The column's number in the table, from 1.</param>
+    /// <exception cref="InvalidOperationException">The filter is turned off, or the table has no such column, or its sheet is protected.</exception>
+    public void ShowFilterButton(int field, bool visible) => Filtering.Button(Current, field, visible);
+
+    /// <summary>Whether a column of the table's filter shows its button; false where the filter is turned off.</summary>
+    /// <param name="field">The column's number in the table, from 1.</param>
+    public bool ShowsFilterButton(int field) => Filtering.HasButton(Filtering.Markup(Current), field);
+
     /// <summary>Shows every row of the table and takes the filters of its columns away; the filter stays on.</summary>
     public void ShowAllData() => Filtering.ShowAll(Current);
 

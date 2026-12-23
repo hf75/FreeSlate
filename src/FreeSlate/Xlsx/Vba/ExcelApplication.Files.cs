@@ -308,6 +308,9 @@ public sealed partial class ExcelApplication
 
     VbaFiles FilesNeeded() => Host.Files ?? throw new VbaException(70, "Permission denied: macros may not use files here.");
 
+    /// <summary>The bytes of a file a macro names; null where there is none.</summary>
+    internal byte[]? FileOf(string path) => FilesNeeded() is var files && files.Find(path) is { IsFolder: false } ? BytesOf(files, path) : null;
+
     /// <summary>The whole path of what a macro writes, from the folder it is in.</summary>
     internal static string PathOf(VbaArguments a, string path) => a.Machine.Files.Whole(path);
 

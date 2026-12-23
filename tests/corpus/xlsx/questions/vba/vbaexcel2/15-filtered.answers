@@ -1,0 +1,72 @@
+# hash=E960A7634E12FF18 excel=16.0.20625 asked=2026-12-23
+== ByFilter
+$1: $a;D0;=B2*10|$b;D2;=B3*10|$a;D0;=B4*10|$b;D4;=B5*10|$a;D0;=B6*10|$b;D6;=B7*10|Empty;Empty;Empty
+$2: $a;=1+1;=B2*10|$b;D2;=B3*10|$a;=1+1;=B4*10|$b;D4;=B5*10|$a;=1+1;=B6*10|$b;D6;=B7*10|Empty;Empty;Empty
+$3: $a;D7;=B2*10|$b;D2;=B3*10|$a;D7;=B4*10|$b;D4;=B5*10|$a;D5;=B6*10|$b;D6;=B7*10|Empty;Empty;Empty
+$4: $a;Empty;=B2*10|$b;D2;=B3*10|$a;Empty;=B4*10|$b;D4;=B5*10|$a;Empty;=B6*10|$b;D6;=B7*10|Empty;Empty;Empty
+$5: $a;D1;=B2*10|$b;D2;=B3*10|$a;D3;=B4*10|$b;D4;=B5*10|$a;D5;=B6*10|$b;D6;=B7*10|Empty;Empty;Empty
+$255 16777215 255
+$6: $a;D1;=B2*10|$b;D2;=B3*10|$a;D3;=B4*10|$b;D4;=B5*10|$a;D5;=B6*10|$b;D6;=B7*10|Empty;Empty;Empty
+$D1|D3|D5|Empty|Empty|Empty|Empty
+$7: $a;D1;=B2*10|$b;D2;=B3*10|$b;D4;=B4*10|$b;D6;=B5*10|Empty;Empty;Empty|Empty;Empty;Empty|Empty;Empty;Empty
+$8: $a;D1;=B2*10|$b;D2;=B3*10|$b;D4;=B4*10|$b;D6;=B5*10|Empty;Empty;Empty|Empty;Empty;Empty|Empty;Empty;Empty
+$9: $a;D1;=B2*10|$b;D2;=B3*10|Empty;Empty;Empty|$a;D3;=B5*10|$b;D4;=B6*10|$a;D5;=B7*10|$b;D6;=B8*10
+$10: $a;D1;=B2*10|$b;D2;=B3*10|$a;D1;=B4*10|$b;D4;=B5*10|$a;D1;=B6*10|$b;D6;=B7*10|Empty;Empty;Empty
+$11: $a;D1;=B2*10|$b;D2;=B3*10|$a;D3;=B4*10|$b;D4;=B5*10|$a;D5;=B6*10|$b;D6;=B7*10|Empty;Empty;Empty
+$Wahr Falsch
+$12: $a;Empty;=B2*10|$b;D2;=B3*10|$a;Empty;=B4*10|$b;D4;=B5*10|$a;Empty;=B6*10|$b;D6;=B7*10|Empty;Empty;Empty
+$13: $a;Empty;=B2*10|$b;D2;=B3*10|$a;Empty;=B4*10|$b;D4;=B5*10|$a;Empty;=B6*10|$b;D6;=B7*10|Empty;Empty;Empty
+$16777215 16777215 16777215
+$14: $a;D1;=B2*10|$b;D2;=B3*10|$a;D3;=B4*10|$b;D4;=B5*10|$a;D5;=B6*10|$b;D6;=B7*10|Empty;Empty;Empty
+$15: $a;D5;=B2*10|$b;D2;=B3*10|$a;D3;=B4*10|$b;D4;=B5*10|$a;D1;=B6*10|$b;D6;=B7*10|Empty;Empty;Empty
+$16: $a;D1;=B2*10|$b;D2;=B3*10|$a;D3;=B4*10|$b;D4;=B5*10|$a;D55;=B6*10|$b;D6;=B7*10|Empty;Empty;Empty
+$17: $a;D1;=B2*10|$b;D2;=B3*10|$a;D3;=B4*10|$b;D4;=B5*10|$a;D5;=B6*10|$b;D6;=B7*10|Empty;Empty;Empty
+$0.0 General
+$18: $a;D1;=B2*10|$b;D2;=B3*10|$a;D3;=B4*10|$b;D4;=B5*10|$a;D5;=B6*10|$b;D6;=B7*10|Empty;Empty;Empty
+$20 15
+$19: $a;D1;=B2*10|$b;D2;=B3*10|$a;D1;=B4*10|$b;D4;=B5*10|$a;D1;=B6*10|$b;D6;=B7*10|Empty;Empty;Empty
+$20: $a;D1;=B2*10|$b;D77;=B3*10|$a;D3;=B4*10|$b;D4;=B5*10|$a;D5;=B6*10|$b;D6;=B7*10|Empty;Empty;Empty
+$21: $a;=A2;=B2*10|$b;D2;=B3*10|$a;=A4;=B4*10|$b;D4;=B5*10|$a;=A6;=B6*10|$b;D6;=B7*10|Empty;Empty;Empty
+$22: $a;$z;=B2*10|$b;D2;=B3*10|$a;D3;=B4*10|$b;D4;=B5*10|$a;$z;=B6*10|$b;D6;=B7*10|Empty;Empty;Empty
+== ByHand
+$1: $a;D0;=B2*10|$b;D0;=B3*10|$a;D0;=B4*10|$b;D0;=B5*10|$a;D0;=B6*10|$b;D0;=B7*10|Empty;Empty;Empty
+$2: $a;=1+1;=B2*10|$b;=1+1;=B3*10|$a;=1+1;=B4*10|$b;=1+1;=B5*10|$a;=1+1;=B6*10|$b;=1+1;=B7*10|Empty;Empty;Empty
+$3: $a;D7;=B2*10|$b;D8;=B3*10|$a;D9;=B4*10|$b;D4;=B5*10|$a;D5;=B6*10|$b;D6;=B7*10|Empty;Empty;Empty
+$4: $a;Empty;=B2*10|$b;Empty;=B3*10|$a;Empty;=B4*10|$b;Empty;=B5*10|$a;Empty;=B6*10|$b;Empty;=B7*10|Empty;Empty;Empty
+$5: $a;D1;=B2*10|$b;D2;=B3*10|$a;D3;=B4*10|$b;D4;=B5*10|$a;D5;=B6*10|$b;D6;=B7*10|Empty;Empty;Empty
+$255 255 255
+$6: $a;D1;=B2*10|$b;D2;=B3*10|$a;D3;=B4*10|$b;D4;=B5*10|$a;D5;=B6*10|$b;D6;=B7*10|Empty;Empty;Empty
+$D1|D2|D3|D4|D5|D6|Empty
+$7: $a;D1;=B2*10|$b;D6;=B3*10|Empty;Empty;Empty|Empty;Empty;Empty|Empty;Empty;Empty|Empty;Empty;Empty|Empty;Empty;Empty
+$8: $a;D1;=B2*10|$b;D6;=#REF!*10|$a;Empty;=#REF!*10|$b;Empty;=#REF!*10|$a;Empty;=#REF!*10|$b;Empty;=B3*10|Empty;Empty;Empty
+$9: $a;D1;=B2*10|$b;D2;=B3*10|Empty;Empty;Empty|$a;D3;=B5*10|$b;D4;=B6*10|$a;D5;=B7*10|$b;D6;=B8*10
+$10: $a;D1;=B2*10|$b;D1;=B3*10|$a;D1;=B4*10|$b;D1;=B5*10|$a;D1;=B6*10|$b;D1;=B7*10|Empty;Empty;Empty
+$11: $a;D1;=B2*10|$b;D2;=B3*10|$a;D3;=B4*10|$b;D4;=B5*10|$a;D5;=B6*10|$b;D6;=B7*10|Empty;Empty;Empty
+$Wahr Wahr
+$12: $a;Empty;=B2*10|$b;Empty;=B3*10|$a;Empty;=B4*10|$b;Empty;=B5*10|$a;Empty;=B6*10|$b;Empty;=B7*10|Empty;Empty;Empty
+$13: $a;Empty;=B2*10|$b;Empty;=B3*10|$a;Empty;=B4*10|$b;Empty;=B5*10|$a;Empty;=B6*10|$b;Empty;=B7*10|Empty;Empty;Empty
+$16777215 16777215 16777215
+$14: $a;D1;=B2*10|$b;D2;=B3*10|$a;D3;=B4*10|$b;D4;=B5*10|$a;D5;=B6*10|$b;D6;=B7*10|Empty;Empty;Empty
+$15: $a;D5;=B2*10|$b;D2;=B3*10|$a;D3;=B4*10|$b;D4;=B5*10|$a;D1;=B6*10|$b;D6;=B7*10|Empty;Empty;Empty
+$16: $a;D1;=B2*10|$b;D2;=B3*10|$a;D3;=B4*10|$b;D4;=B5*10|$a;D55;=B6*10|$b;D6;=B7*10|Empty;Empty;Empty
+$17: $a;D1;=B2*10|$b;D2;=B3*10|$a;D3;=B4*10|$b;D4;=B5*10|$a;D5;=B6*10|$b;D6;=B7*10|Empty;Empty;Empty
+$0.0 0.0
+$18: $a;D1;=B2*10|$b;D2;=B3*10|$a;D3;=B4*10|$b;D4;=B5*10|$a;D5;=B6*10|$b;D6;=B7*10|Empty;Empty;Empty
+$20 20
+$19: $a;D1;=B2*10|$b;D2;=B3*10|$a;D3;=B4*10|$b;D4;=B5*10|$a;D5;=B6*10|$b;D6;=B7*10|Empty;Empty;Empty
+$20: $a;D1;=B2*10|$b;D77;=B3*10|$a;D3;=B4*10|$b;D4;=B5*10|$a;D5;=B6*10|$b;D6;=B7*10|Empty;Empty;Empty
+$21: $a;=A2;=B2*10|$b;=A3;=B3*10|$a;=A4;=B4*10|$b;=A5;=B5*10|$a;=A6;=B6*10|$b;=A7;=B7*10|Empty;Empty;Empty
+$22: $a;$z;=B2*10|$b;$z;=B3*10|$a;D3;=B4*10|$b;D4;=B5*10|$a;$z;=B6*10|$b;$z;=B7*10|Empty;Empty;Empty
+== Programs
+$$A$3:$C$3,$A$5:$C$5,$A$7:$C$7
+L9
+L3
+L1
+$3 5 7 
+L12
+$$k;$n;$f|$b;D2;D20|$b;D4;D40|$b;D6;D60|Empty;Empty;Empty
+$$b;D2;D20|$b;D4;D40|$b;D6;D60|Empty;Empty;Empty
+$$k;$n;$f|$a;D1;=B2*10|$a;D3;=B3*10|$a;D5;=B4*10|Empty;Empty;Empty|Empty;Empty;Empty|Empty;Empty;Empty
+!1004
+B-1
+L1

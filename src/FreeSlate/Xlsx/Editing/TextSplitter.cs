@@ -21,7 +21,7 @@ static class TextSplitter
         var lines = new List<string>[range.Rows];
         for (var i = 0; i < lines.Length; i++)
         {
-            var text = sheet.Entered(range.Row + i, range.Column) ?? "";
+            var text = sheet.Entered(range.Row + i, range.Column, options.Notation) ?? "";
             // Only the first line of a text is split (measured).
             if (text.IndexOf('\n') is >= 0 and var end)
                 text = text[..end];
@@ -37,14 +37,23 @@ static class TextSplitter
         // All the cells the longest line fills are written over, also those a shorter one has nothing for (measured).
         RangeEditor.Overwrite(sheet, placed, CellClear.Contents);
         TextColumnKind[] kinds = [.. Enumerable.Range(0, width + options.Columns.Count).Select(f => Kind(options, f)).Where(k => k != TextColumnKind.Skip)];
+        var culture = sheet.Workbook.Culture;
+        var read = options.Notation == null ? null : Culture.English(options.DecimalSeparator ?? culture.DecimalSeparator, options.ThousandsSeparator ?? culture.GroupSeparator);
         for (var i = 0; i < lines.Length; i++)
         {
             for (var f = 0; f < lines[i].Count; f++)
             {
-                if (lines[i][f].Length > 0)
-                    Enter(sheet, placed.Row + i, placed.Column + f, lines[i][f], kinds[f], options);
+                if (lines[i][f] is not { Length: > 0 } part)
+                    continue;
+                var (row, column) = (placed.Row + i, placed.Column + f);
+                // What a macro splits is read as a text file in English is, with the separators of the user or those named (measured).
+                if (read != null && kinds[f] == TextColumnKind.General)
+                    sheet.EnterSplit(row, column, Trailed(part, options), read);
+                else
+                    Enter(sheet, row, column, part, kinds[f], options);
             }
         }
+        TableEditor.Grow(sheet, placed, right: false);
         RangeEditor.Done(sheet.Workbook, [sheet]);
     }
 
@@ -146,9 +155,7 @@ static class TextSplitter
     {
         var culture = book.Culture;
         var (point, group) = (options.DecimalSeparator ?? culture.DecimalSeparator, options.ThousandsSeparator ?? culture.GroupSeparator);
-        var typed = text;
-        if (options.TrailingMinus && text.Length > 1 && text[^1] == '-' && char.IsAsciiDigit(text.TrimStart(' ')[0]))
-            typed = "-" + text[..^1].Trim(' ');
+        var typed = Trailed(text, options);
         if (point == culture.DecimalSeparator && group == culture.GroupSeparator)
             return typed;
         var numeric = typed.Any(char.IsAsciiDigit) && typed.All(c => char.IsAsciiDigit(c) || c == point || c == group || c is ' ' or '+' or '-' or '(' or ')' or '%' or 'E' or 'e' || culture.CurrencySymbol.Contains(c));
@@ -164,6 +171,10 @@ static class TextSplitter
         return typed.Any(char.IsAsciiDigit) && typed.All(c => char.IsAsciiDigit(c) || c == culture.DecimalSeparator || c == culture.GroupSeparator || c is ' ' or '+' or '-') && typed.Count(c => c == culture.DecimalSeparator) == 1
             ? null : typed;
     }
+
+    /// <summary>A number with its minus sign put before it where it stands behind it.</summary>
+    static string Trailed(string text, TextToColumnsOptions options) =>
+        options.TrailingMinus && text.Length > 1 && text[^1] == '-' && text.TrimStart(' ') is { } number && char.IsAsciiDigit(number[0]) ? "-" + text[..^1].Trim(' ') : text;
 
     static readonly char[] between = ['.', '/', '-', ' '];
 

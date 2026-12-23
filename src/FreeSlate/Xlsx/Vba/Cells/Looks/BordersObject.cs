@@ -11,12 +11,12 @@ sealed class BordersObject(LookTarget target) : BookPart(target.Book)
 {
     public static readonly VbaType Described = VbaType.Of<BordersObject>("Borders", t =>
     {
-        t.Get("Count As Long", _ => 6);
+        t.Get("Count As Long", o => o.Sides.Length);
         t.Get("Item(Index As XlBordersIndex) As Border", (o, a) => o.Line(a[0]));
         t.Get("_Default(Index As XlBordersIndex) As Border", (o, a) => o.Line(a[0]));
         t.Hide("_Default");
         t.Default("_Default");
-        t.Each(o => All.Select(place => (VbaObject)new BorderObject(o.Look, place)));
+        t.Each(o => o.Sides.Select(place => (VbaObject)new BorderObject(o.Look, place)));
         t.Property("LineStyle", o => o.Read(l => LineKinds.Style(l.Style)), (o, value) => o.Change(b => b.SetStyle(value)));
         t.Property("Value", o => o.Read(l => LineKinds.Style(l.Style)), (o, value) => o.Change(b => b.SetStyle(value)));
         t.Property("Weight", o => o.Read(l => LineKinds.Weight(l.Style)), (o, value) => o.Change(b => b.SetWeight(value)));
@@ -30,6 +30,9 @@ sealed class BordersObject(LookTarget target) : BookPart(target.Book)
     /// <summary>The lines a range has, in the order For Each goes over them.</summary>
     static readonly BorderPlace[] All = [BorderPlace.Left, BorderPlace.Right, BorderPlace.Top, BorderPlace.Bottom, BorderPlace.DiagonalDown, BorderPlace.DiagonalUp];
 
+    /// <summary>The lines there are: those of a rule have none across the cells (measured).</summary>
+    BorderPlace[] Sides => target.HasEdges ? All : All[..4];
+
     /// <summary>The lines that count for all together.</summary>
     static readonly BorderPlace[] Together = [BorderPlace.Left, BorderPlace.Top, BorderPlace.Bottom, BorderPlace.Right, BorderPlace.InsideVertical, BorderPlace.InsideHorizontal];
 
@@ -41,6 +44,7 @@ sealed class BordersObject(LookTarget target) : BookPart(target.Book)
 
     BorderObject Line(VbaValue index) => new(target, index.ToInt32() switch
     {
+        >= 5 and <= 12 when !target.HasEdges => throw ExcelErrors.CannotGet("Item", "Borders"),
         1 or -4131 => BorderPlace.EachLeft,
         2 or -4152 => BorderPlace.EachRight,
         3 or -4160 => BorderPlace.EachTop,

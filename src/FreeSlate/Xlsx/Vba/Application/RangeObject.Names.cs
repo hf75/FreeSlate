@@ -9,7 +9,14 @@ sealed partial class RangeObject
     {
         t.Get("Name", o => o.OwnName ?? throw ExcelErrors.Failed());
         t.Let("Name", async (o, _, value) => await o.GiveName(value));
-        t.Method("ListNames", async (o, _) => await o.ListNames());
+        // The names that show, each with what it stands for beside it.
+        t.Method("ListNames", async (o, _) =>
+        {
+            o.Excel.CheckEditable(o.Sheet, o.Areas);
+            if (o.Sheet.ListNames(o.Area.Row, o.Area.Column) is { } written)
+                await o.Excel.Placed(o.Sheet, written);
+            return true;
+        });
     }
 
     /// <summary>
@@ -38,24 +45,5 @@ sealed partial class RangeObject
             throw ExcelErrors.Failed();
         NameObject.Give(Book, NameObject.Written(name), this, false, false, at);
         await Excel.Affected(Book);
-    }
-
-    /// <summary>Writes the names that show into the cells from the first on, and beside each what it stands for, as a text.</summary>
-    async ValueTask ListNames()
-    {
-        // Those of the sheet by their names alone: of the names of other sheets it cannot say which they are (not measured).
-        var names = Excel.NamesOf(Book).Where(n => !n.Hidden && !n.IsBuiltIn && (n.Sheet == null || n.Sheet == Sheet)).ToList();
-        if (names.Count == 0)
-            return;
-        var (row, column) = (Area.Row, Area.Column);
-        if (row + names.Count > Grid.Rows || column + 2 > Grid.Columns)
-            throw ExcelErrors.Failed();
-        var place = new RangeRef(row, column, row + names.Count - 1, column + 1);
-        for (var i = 0; i < names.Count; i++)
-        {
-            Sheet[row + i, column] = names[i].Name;
-            Sheet[row + i, column + 1] = NameObject.RefersTo(names[i]);
-        }
-        await Excel.Placed(Sheet, place);
     }
 }

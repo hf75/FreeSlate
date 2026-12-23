@@ -1,0 +1,397 @@
+# hash=C4105D72E7434F13 excel=16.0.20625 asked=2026-12-23
+== Codes
+$#,##0.00 "EUR" > #,##0.00 "EUR" | #.##0,00 "EUR" | 1.234,57 EUR | Double
+$#,##0.00 \\EUR > #,##0.00 EUR | #.##0,00 \\EUR | 1.234,57 EUR | Double
+$#,##0.00 EUR > #,##0.00 EUR | #.##0,00 \\EUR | 1.234,57 EUR | Double
+$EUR#,##0.00 > EUR#,##0.00 | \\EUR#.##0,00 | EUR1.234,57 | Double
+$"EUR"#,##0.00 > "EUR"#,##0.00 | "EUR"#.##0,00 | EUR1.234,57 | Double
+$[$EUR-407] #,##0.00 > [$EUR-407] #,##0.00 | [$EUR-407] #.##0,00 | EUR 1.234,57 | Double
+$[$EUR] #,##0.00 > [$EUR] #,##0.00 | [$EUR] #.##0,00 | EUR 1.234,57 | Double
+$#,##0.00 [$EUR-1] > #,##0.00 [$EUR-1] | #.##0,00 [$EUR-1] | 1.234,57 EUR | Double
+$[$$-409]#,##0.00 > [$$-409]#,##0.00 | [$$-409]#.##0,00 | $1.234,57 | Double
+$"$"#,##0.00 > $#,##0.00 | EUR#.##0,00 | EUR1.234,57 | Currency
+$\\$#,##0.00 > \\$#,##0.00 | $#.##0,00 | $1.234,57 | Double
+$0 $ > 0 $ | 0 EUR | 1235 EUR | Currency
+$0.00 $;-0.00 $ > 0.00 $;-0.00 $ | 0,00 EUR;-0,00 EUR | 1234,57 EUR | Currency
+$0;$0 > 0;$0 | 0;EUR0 | 1235 | Double
+$_($* #,##0.00_) > _($* #,##0.00_) | _(EUR* #.##0,00_) |  EUR                                                 1.234,57  | Currency
+$$ #,##0 > $ #,##0 | EUR #.##0 | EUR 1.235 | Currency
+$0 "$ x" > 0 "$ x" | 0 "$ x" | 1235 $ x | Double
+$[$$] 0 > [$$] 0 | [$$] 0 | $ 1235 | Double
+$[$USD] 0 > [$USD] 0 | [$USD] 0 | USD 1235 | Double
+$r > \\r | \\r | r | Double
+$rr > \\r\\r | \\r\\r | rr | Double
+$W > W | W | W | Double
+$ah > \\ah | \\ah | a13 | Double
+$hr > h\\r | h\\r | 13r | Double
+$wr > w\\r | w\\r | wr | Double
+$wah > w\\ah | w\\ah | wa13 | Double
+$aa > \\a\\a | \\a\\a | aa | Double
+$aaa > aaa | aaa | Mo | Double
+$aaaa > aaaa | aaaa | Montag | Double
+$j > j | \\j | j | Double
+$t > t | \\t | t | Double
+$T > T | \\T | T | Double
+$k > k | k | k | Double
+$z > z | z | z | Double
+$TT > TT | \\T\\T | TT | Double
+$0.TT > 0.TT | 0,\\T\\T | 1235,TT | Double
+!1004
+$T.M > 1004
+$MM.J > mm.J | MM.\\J | 05.J | Date
+!1004
+$.MM > 1004
+$MM. > mm. | MM. | 05. | Date
+!1004
+$n > 1004
+!1004
+$N > 1004
+$u > u | u | u | Double
+$b > bb | bb | 46 | Double
+$bb > bb | bb | 46 | Double
+$g > g | g |  | Double
+$gg > gg | gg |  | Double
+$ee > ee | ee | 1903 | Double
+!1004
+$E > 1004
+$Std > std | s\\tT | 29t18 | Date
+$St. > st. | s\\t. | 29t. | Double
+!1004
+$0 St > 1004
+!1004
+$0 Std > 1004
+$0 r > 0 \\r | 0 \\r | 1235 r | Double
+$0 x > 0 x | 0 x | 1235 x | Double
+!1004
+$0 E > 1004
+!1004
+$0 m > 1004
+!1004
+$0 d > 1004
+$d r > d \\r | T \\r | 18 r | Date
+$0 "r" > 0 "r" | 0 "r" | 1235 r | Double
+$0,00 > #,000 | #.000 | 1.235 | Double
+$0,0 > #,#00 | #.#00 | 1.235 | Double
+$#,# > #,### | #.### | 1.235 | Double
+$0,000 > 0,000 | 0.000 | 1.235 | Double
+$00,000 > 00,000 | 00.000 | 01.235 | Double
+$#,## > #,### | #.### | 1.235 | Double
+$0,0.0 > #,#00.0 | #.#00,0 | 1.234,6 | Double
+$#,##0,0 > ##,#00 | ##.#00 | 1.235 | Double
+$,0 > ,0 | \\,0 | ,1235 | Double
+$0, > 0, | 0. | 1 | Double
+$0,, > 0,, | 0.. | 0 | Double
+$0.0, > 0.0, | 0,0. | 1,2 | Double
+$#,### > #,### | #.### | 1.235 | Double
+$# ##0 > # ##0 | # ##0 | 1 235 | Double
+$##,##0.00 > ##,##0.00 | ##.##0,00 | 1.234,57 | Double
+$#,0 > #,##0 | #.##0 | 1.235 | Double
+$0,# > #,#0# | #.#0# | 1.235 | Double
+$0 0 > 0 0 | 0 0 | 123 5 | Double
+$000,0 > 0,000 | 0.000 | 1.235 | Double
+$#,##0.0,0 > #,##0.00 | #.##0,00 | 1.234,57 | Double
+$#,##0;#,0 > #,##0;#,##0 | #.##0;#.##0 | 1.235 | Double
+$0.0,0 > 0.00 | 0,00 | 1234,57 | Double
+$?,??0 > ?,??0 | ?.??0 | 1.235 | Double
+$0,0% > #,#00% | #.#00% | 123.457% | Double
+$#,#0 x > #,##0 x | #.##0 x | 1.235 x | Double
+$0/00 > 0/00 | 0/00 | 119753/97 | Double
+!1004
+$0,0/0 > 1004
+$dd.mm > dd.mm | TT.MM | 18.05 | Date
+$mm.yy > mm.yy | MM.JJ | 05.03 | Date
+$d.m.yyyy h:mm > d.m.yyyy h:mm | T.M.JJJJ h:mm | 18.5.1903 13:36 | Date
+$dd.mm.yyyy hh:mm > dd.mm.yyyy hh:mm | TT.MM.JJJJ hh:mm | 18.05.1903 13:36 | Date
+$hh:mm:ss > hh:mm:ss | hh:mm:ss | 13:36:29 | Double
+$[hh]:mm > [hh]:mm | [hh]:mm | 29629:36 | Double
+$h:mm AM/PM > h:mm AM/PM | h:mm AM/PM | 1:36 PM | Double
+$d-m-yyyy > d-m-yyyy | T-M-JJJJ | 18-5-1903 | Date
+$yyyy.mm.dd > yyyy.mm.dd | JJJJ.MM.TT | 1903.05.18 | Date
+$d. mmm > d. mmm | T. MMM | 18. Mai | Date
+$dd,mm > dd,mm | TT,MM | 18,05 | Date
+$h.mm > h.mm | h.mm | 13.36 | Double
+$mm:ss.0 > mm:ss.0 | mm:ss,0 | 36:28,8 | Double
+!1004
+$mm:ss,0 > 1004
+$ss.00 > ss.00 | ss,00 | 28,80 | Double
+$yyyy-mm-dd hh:mm:ss.000 > yyyy-mm-dd hh:mm:ss.000 | JJJJ-MM-TT hh:mm:ss,000 | 1903-05-18 13:36:28,800 | Date
+$d/m/yyyy > d/m/yyyy | T.M.JJJJ | 18.5.1903 | Date
+$dd/mm/yyyy;@ > dd/mm/yyyy;@ | TT.MM.JJJJ;@ | 18.05.1903 | Date
+$m/d/yyyy;@ > m/d/yyyy;@ | M.T.JJJJ;@ | 5.18.1903 | Date
+$[$-407]d. mmm. yyyy > [$-407]d. mmm. yyyy | [$-407]T. MMM. JJJJ | 18. Mai. 1903 | Date
+$[$-409]d. mmm. yyyy > [$-409]d. mmm. yyyy | [$-409]T. MMM. JJJJ | 18. May. 1903 | Date
+$mmm yy > mmm yy | MMM JJ | Mai 03 | Date
+$mmm-yy > mmm-yy | MMM JJ | Mai 03 | Date
+$ddd > ddd | TTT | Mo | Date
+$dddd > dddd | TTTT | Montag | Date
+$ddd dd.mm. > ddd dd.mm. | TTT TT.MM. | Mo 18.05. | Date
+$h "Uhr" > h "Uhr" | h "Uhr" | 13 Uhr | Double
+$h \\U\\h\\r > h U\\h\\r | h U\\h\\r | 13 Uhr | Double
+$hh:mm:ss;@ > hh:mm:ss;@ | hh:mm:ss;@ | 13:36:29 | Double
+$h:mm:ss > h:mm:ss | hh:mm:ss | 13:36:29 | Double
+$hh:mm > hh:mm | hh:mm | 13:36 | Double
+$[mm]:ss > [mm]:ss | [mm]:ss | 1777776:29 | Double
+$d.m > d.m | T.M | 18.5 | Date
+$q > q | q | q | Double
+$ww > ww | ww | ww | Double
+== Replaced
+$0.5 by 1.5: D1,5|=SUM(B1,1.5)|T37623|B-1|$1.5 or 0,5|err 2042|D1234,5
+$0,5 by 1,5: D0,5|=SUM(B1,0.5)|T37623|B-1|$0.5 or 1,5|err 2042|D1234,5
+$0,5 by 1.5: D0,5|=SUM(B1,0.5)|T37623|B-1|$0.5 or 1.5|err 2042|D1234,5
+$SUM by MAX: D0,5|=MAX(B1,0.5)|T37623|B-1|$0.5 or 0,5|err 2042|D1234,5
+$SUMME by MAX: D0,5|=SUM(B1,0.5)|T37623|B-1|$0.5 or 0,5|err 2042|D1234,5
+$TRUE by FALSE: D0,5|=SUM(B1,0.5)|T37623|B0|$0.5 or 0,5|err 2042|D1234,5
+$WAHR by FALSCH: D0,5|=SUM(B1,0.5)|T37623|B-1|$0.5 or 0,5|err 2042|D1234,5
+$WAHR by FALSE: D0,5|=SUM(B1,0.5)|T37623|B-1|$0.5 or 0,5|err 2042|D1234,5
+$1/2/2003 by 3/4/2005: D0,5|=SUM(B1,0.5)|T38415|B-1|$0.5 or 0,5|err 2042|D1234,5
+$02.01.2003 by 04.03.2005: D0,5|=SUM(B1,0.5)|T37623|B-1|$0.5 or 0,5|err 2042|D1234,5
+$2003 by 2004: D0,5|=SUM(B1,0.5)|T37988|B-1|$0.5 or 0,5|err 2042|D1234,5
+$#N/A by x: D0,5|=SUM(B1,0.5)|T37623|B-1|$0.5 or 0,5|$x|D1234,5
+$#NV by x: D0,5|=SUM(B1,0.5)|T37623|B-1|$0.5 or 0,5|err 2042|D1234,5
+$1234.5 by 7: D0,5|=SUM(B1,0.5)|T37623|B-1|$0.5 or 0,5|err 2042|D7
+$1234,5 by 7: D0,5|=SUM(B1,0.5)|T37623|B-1|$0.5 or 0,5|err 2042|D1234,5
+$1,234 by 7: D0,5|=SUM(B1,0.5)|T37623|B-1|$0.5 or 0,5|err 2042|D1234,5
+$, by ;: D0,5|=SUM(B1,0.5)|T37623|B-1|$0.5 or 0,5|err 2042|D1234,5
+$. by ,: $0,5|=SUM(B1,0,5)|T37623|B-1|$0,5 or 0,5|err 2042|$1234,5
+$, by .: D0,5|=SUM(B1.0.5)|T37623|B-1|$0.5 or 0.5|err 2042|D1234,5
+$0,5 by 1,5: D1,5|=SUM(B1,1.5)|T37623|B-1|$1.5 or 0,5|err 2042|D1234,5
+$0,5 by 1,5: D1,5|=SUM(B1,0.5)|T37623|B-1|$0.5 or 0,5|err 2042|D1234,5
+$Wahr by Falsch: D0,5|=SUM(B1,0.5)|T37623|B0|$0.5 or 0,5|err 2042|D1234,5
+$02.01.2003 by 04.03.2005: D0,5|=SUM(B1,0.5)|T38415|B-1|$0.5 or 0,5|err 2042|D1234,5
+$0,5 by 12.5.2003: D0,5|=SUM(B1,0.5)|T37623|B-1|$0.5 or 0,5|err 2042|D1234,5
+$0,5 by 5.2.2003: D0,5|=SUM(B1,0.5)|T37623|B-1|$0.5 or 0,5|err 2042|D1234,5
+$0,5 by 50%: D0,5|=SUM(B1,0.5)|T37623|B-1|$0.5 or 0,5|err 2042|D1234,5
+$0,5 by $5: D0,5|=SUM(B1,0.5)|T37623|B-1|$0.5 or 0,5|err 2042|D1234,5
+$0,5 by 5 €: D0,5|=SUM(B1,0.5)|T37623|B-1|$0.5 or 0,5|err 2042|D1234,5
+$0,5 by =1,5: D0,5|=SUM(B1,0.5)|T37623|B-1|$0.5 or 0,5|err 2042|D1234,5
+$0,5 by =1.5: D0,5|=SUM(B1,0.5)|T37623|B-1|$0.5 or 0,5|err 2042|D1234,5
+$0,5 by =SUMME(1;2): D0,5|=SUM(B1,0.5)|T37623|B-1|$0.5 or 0,5|err 2042|D1234,5
+$0,5 by =SUM(1,2): D0,5|=SUM(B1,0.5)|T37623|B-1|$0.5 or 0,5|err 2042|D1234,5
+$0,5 A5 A5
+$0.5 A2 A5
+$SUM( A2 -
+$SUMME( - -
+$TRUE A4 A4
+$WAHR - -
+$1/2/2003 A3 A3
+$02.01.2003 - -
+$#N/A A6 A6
+$#NV - -
+$1234,5 - -
+$1.234,5 - -
+$1,234.5 - A7
+$B1; - -
+$B1, A2 -
+== Blanks_Replaced
+B-1
+$Empty|Empty|Empty
+$$x;$x;$x;$x;Empty|$x;D1;$x;$x;Empty|$x;$x;$x;$x;Empty|$x;$x;$x;$x;Empty|$x;$x;$x;$x;Empty|$x;$x;$x;D2;Empty|Empty;Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty
+$$x;$x;$x;$x;Empty|$x;D1;$x;$x;Empty|$x;$x;$x;$x;Empty|$x;$x;$x;$x;Empty|$x;$x;$x;$x;Empty|$x;$x;$x;D2;Empty|Empty;Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty
+$$x;Empty;Empty;Empty;Empty|Empty;D1;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty|Empty;Empty;Empty;D2;Empty|Empty;Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty
+$D1|D5|D2
+B-1
+$$q|$q|$q
+B-1
+$$q|$q|$q
+== Allowed_While_Protected
+$case 0
+!1004
+!1004
+!1004
+!1004
+!1004
+!1004
+!1004
+!1004
+!1004
+!1004
+!450
+!1004
+!1004
+!1004
+!1004
+!1004
+!1004
+!1004
+!1004
+!1004
+!1004
+!1004
+!1004
+!1004
+!1004
+!1004
+!1004
+!1004
+!1004
+!1004
+!1004
+!1004
+!1004
+!1004
+$case 1
+!1004
+!1004
+!1004
+!1004
+!1004
+!1004
+!1004
+!1004
+!1004
+!1004
+!1004
+!1004
+!1004
+!1004
+!1004
+!1004
+!1004
+!1004
+!1004
+!1004
+!1004
+!1004
+!1004
+!1004
+$case 2
+!1004
+!1004
+!1004
+!1004
+!1004
+!1004
+!1004
+!1004
+!1004
+!1004
+!450
+!1004
+!1004
+!1004
+!1004
+!1004
+!1004
+!1004
+!1004
+!1004
+!1004
+!1004
+!1004
+!1004
+!1004
+!1004
+!1004
+!1004
+$case 3
+!1004
+!1004
+!1004
+!1004
+!1004
+!1004
+!1004
+!1004
+!1004
+!1004
+!450
+!1004
+!1004
+!1004
+!1004
+!1004
+!1004
+!1004
+!1004
+!1004
+!1004
+!1004
+!1004
+!1004
+!1004
+!1004
+!1004
+!1004
+!1004
+!1004
+!1004
+!1004
+!1004
+!1004
+!1004
+$case 4
+!1004
+!1004
+!1004
+!1004
+!1004
+!1004
+!1004
+!1004
+!1004
+!1004
+!450
+!1004
+!1004
+!1004
+!1004
+!1004
+!1004
+!1004
+!1004
+!1004
+!1004
+!1004
+!1004
+!1004
+!1004
+!1004
+!1004
+!1004
+!1004
+!1004
+!1004
+!1004
+!1004
+!1004
+$case 5
+!1004
+!1004
+!1004
+!1004
+!1004
+!1004
+!1004
+!1004
+!1004
+!1004
+!450
+!1004
+!1004
+!1004
+!1004
+!1004
+!1004
+!1004
+!1004
+!1004
+!1004
+!1004
+!1004
+!1004
+!1004
+!1004
+!1004
+!1004
+!1004
+!1004
+!1004
+!1004
+!1004
+!1004
+$case 6
+!1004
+!1004
+!1004
+!1004
+!1004

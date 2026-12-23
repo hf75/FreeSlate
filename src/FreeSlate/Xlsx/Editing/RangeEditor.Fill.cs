@@ -126,7 +126,7 @@ static partial class RangeEditor
                     PutContents(sheet, cells);
                 newLinks.AddRange(links.Where(l => l.Range.Intersects(part)).Select(l => l with { Range = Offset(l.Range.Intersect(part)!.Value, rows, columns) }));
                 if (sparklines.Where(s => part.Contains(s.Cell.Row, s.Cell.Column)).ToList() is { Count: > 0 } drawn)
-                    RangeSparklines.Copy(sheet, sheet, drawn, rows, columns);
+                    RangeSparklines.Copy(sheet, sheet, drawn, [(rows, columns)], filled: true);
             }
             else
                 PutFormats(sheet, part, sheet, (r, c) => new CellRef(r + rows, c + columns));

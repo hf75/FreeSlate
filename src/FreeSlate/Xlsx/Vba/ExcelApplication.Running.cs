@@ -49,6 +49,7 @@ public sealed partial class ExcelApplication
                 return there;
             }
             there.Reset();
+            knownControls.Remove(there);
             machine = there;
         }
         else

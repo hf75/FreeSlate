@@ -45,11 +45,14 @@ sealed class OutlineObject(Worksheet sheet) : SheetPart(sheet)
         {
             if (!a.Has(0) && !a.Has(1))
                 throw ExcelErrors.MethodFailed("ShowLevels", "Outline");
-            o.Sheet.ShowOutlineLevels(Math.Clamp(a.Whole(0, 0), 0, 8), Math.Clamp(a.Whole(1, 0), 0, 8));
+            o.Sheet.ShowOutlineLevels(Depth(a, 0), Depth(a, 1));
             return true;
         });
         t.Inherits(Shared);
     });
+
+    /// <summary>How many levels are shown: 0 leaves them as they are, others than 0 to 8 are refused (measured).</summary>
+    static int Depth(VbaArguments a, int index) => a.Whole(index, 0) is >= 0 and <= 8 and var depth ? depth : throw ExcelErrors.MethodFailed("ShowLevels", "Outline");
 
     static bool Side(VbaValue value, string property, int yes, int no) =>
         value.ToInt32() is var number && (number == yes || number == no) ? number == yes : throw ExcelErrors.CannotSet(property, "Outline");

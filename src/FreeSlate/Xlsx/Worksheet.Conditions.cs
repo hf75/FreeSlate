@@ -122,33 +122,17 @@ public sealed partial class Worksheet
                 Formula(rule.First!);
                 break;
             case ConditionKind.Contains or ConditionKind.NotContains or ConditionKind.BeginsWith or ConditionKind.EndsWith:
-                // A text by a formula is not written as the rule's text.
-                var text = rule.Text!.StartsWith('=') ? rule.Text[1..] : DataValidation.Literal(rule.Text);
                 Set("operator", rule.Kind switch { ConditionKind.Contains => "containsText", ConditionKind.NotContains => "notContains", ConditionKind.BeginsWith => "beginsWith", _ => "endsWith" });
-                Set("text", rule.Text.StartsWith('=') ? null : rule.Text);
-                Formula(rule.Kind switch
-                {
-                    ConditionKind.Contains => $"NOT(ISERROR(SEARCH({text},{cell})))",
-                    ConditionKind.NotContains => $"ISERROR(SEARCH({text},{cell}))",
-                    ConditionKind.BeginsWith => $"LEFT({cell},LEN({text}))={text}",
-                    _ => $"RIGHT({cell},LEN({text}))={text}",
-                });
+                // A text by a formula is not written as the rule's text.
+                Set("text", rule.Text!.StartsWith('=') ? null : rule.Text);
+                Formula(RuleFormula(rule, cell)!);
                 break;
             case ConditionKind.Period:
                 Set("timePeriod", PeriodNames[(int)rule.Period]);
-                Formula(PeriodFormula(rule.Period, cell));
+                Formula(RuleFormula(rule, cell)!);
                 break;
-            case ConditionKind.Blanks:
-                Formula($"LEN(TRIM({cell}))=0");
-                break;
-            case ConditionKind.NoBlanks:
-                Formula($"LEN(TRIM({cell}))>0");
-                break;
-            case ConditionKind.Errors:
-                Formula($"ISERROR({cell})");
-                break;
-            case ConditionKind.NoErrors:
-                Formula($"NOT(ISERROR({cell}))");
+            case ConditionKind.Blanks or ConditionKind.NoBlanks or ConditionKind.Errors or ConditionKind.NoErrors:
+                Formula(RuleFormula(rule, cell)!);
                 break;
             case ConditionKind.Top:
                 Set("percent", rule.Percent ? "1" : null);
@@ -245,6 +229,27 @@ public sealed partial class Worksheet
         ConditionKind.DataBar => "dataBar",
         _ => "iconSet",
     };
+
+    /// <summary>
+    /// The formula Excel writes for a rule that asks for a text, a time, blanks or errors, for the first of its cells (measured); null for a rule of another kind.
+    /// </summary>
+    internal static string? RuleFormula(ConditionalRule rule, string cell)
+    {
+        var text = rule.Text is not { } sought ? "\"\"" : sought.StartsWith('=') ? sought[1..] : DataValidation.Literal(sought);
+        return rule.Kind switch
+        {
+            ConditionKind.Contains => $"NOT(ISERROR(SEARCH({text},{cell})))",
+            ConditionKind.NotContains => $"ISERROR(SEARCH({text},{cell}))",
+            ConditionKind.BeginsWith => $"LEFT({cell},LEN({text}))={text}",
+            ConditionKind.EndsWith => $"RIGHT({cell},LEN({text}))={text}",
+            ConditionKind.Period => PeriodFormula(rule.Period, cell),
+            ConditionKind.Blanks => $"LEN(TRIM({cell}))=0",
+            ConditionKind.NoBlanks => $"LEN(TRIM({cell}))>0",
+            ConditionKind.Errors => $"ISERROR({cell})",
+            ConditionKind.NoErrors => $"NOT(ISERROR({cell}))",
+            _ => null,
+        };
+    }
 
     /// <summary>The formulas Excel writes for the times counted from today (measured).</summary>
     internal static string PeriodFormula(DatePeriod period, string cell) => period switch

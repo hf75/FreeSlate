@@ -1,0 +1,345 @@
+# hash=904D7770749A2F4A excel=16.0.20625 asked=2026-12-23
+== Inserts
+B-1
+$D1;D2;D3;Empty;Empty|D4;Empty;D6;Empty;Empty|D7;D5;D9;Empty;Empty|Empty;D8;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty
+B-1
+$D1;D2;D3;Empty;Empty|D4;Empty;D6;Empty;Empty|D7;D5;D9;Empty;Empty|Empty;D8;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty
+B-1
+$D1;D2;D3;Empty;Empty|D4;Empty;D5;D6;Empty|D7;D8;D9;Empty;Empty|Empty;Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty
+$D1;Empty;Empty;Empty;Empty|D4;D2;D3;Empty;Empty|D7;D5;D6;Empty;Empty|Empty;D8;D9;Empty;Empty|Empty;Empty;Empty;Empty;Empty
+$D1;Empty;D2;D3;Empty|D4;Empty;D5;D6;Empty|D7;D8;D9;Empty;Empty|Empty;Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty
+$Empty;Empty;D3;Empty;Empty|Empty;Empty;D6;Empty;Empty|D1;D2;D9;Empty;Empty|D4;D5;Empty;Empty;Empty|D7;D8;Empty;Empty;Empty
+$Empty;Empty;D1;D2;D3|Empty;Empty;D4;D5;D6|Empty;Empty;D7;D8;D9|Empty;Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty
+$D1;D2;D3;Empty;Empty|Empty;Empty;Empty;Empty;Empty|D4;D5;D6;Empty;Empty|D7;D8;D9;Empty;Empty|Empty;Empty;Empty;Empty;Empty
+$Empty;Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty|D1;D2;D3;Empty;Empty|Empty;Empty;Empty;Empty;Empty|D4;D5;D6;Empty;Empty|D7;D8;D9;Empty;Empty
+$Empty;Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty|D1;Empty;D2;D3;Empty|Empty;Empty;Empty;Empty;Empty|D4;Empty;D5;D6;Empty|D7;Empty;D8;D9;Empty
+$Empty;Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty|D1;Empty;D2;D3;Empty|Empty;Empty;Empty;Empty;Empty|D4;Empty;D5;D6;Empty
+$D1;D2;D3;Empty;Empty|Empty;Empty;Empty;Empty;Empty|D4;D5;D6;Empty;Empty|D7;D8;D9;Empty;Empty|Empty;Empty;Empty;Empty;Empty
+$D1;Empty;D2;D3;Empty|Empty;Empty;Empty;Empty;Empty|D4;Empty;D5;D6;Empty|D7;Empty;D8;D9;Empty|Empty;Empty;Empty;Empty;Empty
+B-1
+$D1;Empty;D3;Empty;Empty|D4;D2;D6;Empty;Empty|D7;D5;D9;Empty;Empty|Empty;Empty;Empty;Empty;Empty|Empty;D8;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty
+B-1
+$Empty;Empty;Empty;Empty;Empty|D1;D2;D3;Empty;Empty|D4;D5;D6;Empty;Empty|Empty;Empty;Empty;Empty;Empty|D7;D8;D9;Empty;Empty|Empty;Empty;Empty;Empty;Empty
+E1004
+$D1;D2;D3;Empty;Empty|D4;D5;D6;Empty;Empty|D7;D8;D9;Empty;Empty|Empty;Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty
+D255
+D16711680
+D255
+D16711680
+D16777215
+E1004
+E1004
+B-1
+E1004
+B-1
+$$B$3
+B-1
+$$C$4
+== Deletes
+B-1
+$D1;D2;D3;D4|D5;D10;D7;D8|D9;D14;D11;D12|D13;D18;D15;D16|D17;Empty;D19;D20
+B-1
+$D1;D2;D3;D4|D5;D7;D8;Empty|D9;D10;D11;D12|D13;D14;D15;D16|D17;D18;D19;D20
+B-1
+$D1;D2;D3;D4|D5;D10;D7;D8|D9;D14;D11;D12|D13;D18;D15;D16|D17;Empty;D19;D20
+$D1;D2;D3;D4|D5;D10;D11;D8|D9;D14;D15;D12|D13;D18;D19;D16|D17;Empty;Empty;D20
+$D1;D2;D3;D4|D5;D7;D8;Empty|D9;D11;D12;Empty|D13;D14;D15;D16|D17;D18;D19;D20
+$D1;D2;D3;D4|D5;D14;D15;D8|D9;D18;D19;D12|D13;Empty;Empty;D16|D17;Empty;Empty;D20
+$D1;D2;D3;D4|D9;D10;D11;D12|D13;D14;D15;D16|D17;D18;D19;D20|Empty;Empty;Empty;Empty
+$D13;D14;D15;D16|D17;D18;D19;D20|Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty
+$D13;D15;D16;Empty|D17;D19;D20;Empty|Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty
+$D16;Empty;Empty;Empty|D20;Empty;Empty;Empty|Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty
+$D5;D6;D7;D8|D13;D14;D15;D16|Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty
+$D5;D2;D3;D4|D9;D6;D7;D8|D13;D10;D15;D12|D17;D14;D19;D16|Empty;D18;Empty;D20
+E1004
+$D1;D2;D3;D4|D5;D6;D7;D8|D9;D10;D11;D12|D13;D14;D15;D16|D17;D18;D19;D20
+$$B$1:$B$2
+$$B$1
+E424
+E424
+B0
+$$B$2:$C$5
+$$C$2:$D$5
+$$C$2:$D$4
+$$C$2:$D$4
+$$C$2:$D$4
+$$H$9:$I$11
+$Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty
+E1004
+B-1
+E1004
+== Copies
+B-1
+$D1;D2;=E5+$A$1|D3;D4;Empty
+B-1
+$0.00
+$Empty;Empty;Empty|D1;D1;Empty|D1;D1;Empty|D1;D1;Empty|Empty;Empty;Empty
+$D1;D2;D1;D2|D1;D2;D1;D2|D1;D2;D1;D2
+$D1;D2;Empty;Empty|Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty
+$D1|D3|Empty|Empty|D1|D3|Empty
+E1004
+$Empty;Empty|Empty;Empty|Empty;Empty
+B-1
+$D1;D2;Empty|D3;Empty;Empty|Empty;Empty;Empty
+B-1
+$D1;D2;Empty|D3;D4;Empty|Empty;Empty;Empty
+$=A1+$A$1
+L0
+E1004
+B-1
+$Empty;D2;=A20+$A$20|D3;D4;Empty
+D1
+B0
+$=A20+$A$20
+$=A1+$A$1
+B-1
+$D1;D2;Empty|D3;D4;Empty
+B-1
+$Empty;Empty;Empty|Empty;Empty;Empty
+E1004
+B-1
+$Empty;Empty;Empty|Empty;Empty;Empty|Empty;Empty;Empty
+$Empty;Empty;Empty
+$Empty;Empty;Empty
+E1004
+$Empty|Empty
+$Empty;Empty
+$=SUM(A1:A3);=SUM(B1:B3);=SUM(C1:C3)|Empty;=SUM(B2:B4);=SUM(C2:C4)
+== Clears
+$5 0.00 Falsch Falsch 1 1
+L2
+$Hyperlink
+Empty
+$Empty 0.00 Falsch Falsch 0 1
+$Empty 0.00 Falsch Wahr 0 1
+B-1
+$D5 General Falsch 0 0
+L1
+L-4142
+L0
+B-1
+B-1
+B-1
+$Empty
+E1004
+$D5;D5;D5
+E1004
+Empty
+$Empty
+!1004
+B-1
+$Empty;Empty;Empty
+$Empty;Empty;Empty
+E1004
+E1004
+== Fills
+B-1
+$D1;=A1*2;$x1|D1;=A2*2;$x1|D1;=A3*2;$x1|D1;=A4*2;$x1|Empty;Empty;Empty
+B-1
+$D1;=A1*2;$x1|D1;=A2*2;$x1|Empty;Empty;$x1|Empty;Empty;$x1|Empty;Empty;Empty
+B-1
+$D5;D5;D5;D5;Empty|=A1;=B1;=C1;=D1;Empty
+B-1
+$D7;D7;D7;D7;Empty|=A1;=B1;=C1;=D1;Empty
+B-1
+$D3|D3|Empty
+B-1
+$D3;D3;Empty
+E1004
+E1004
+B-1
+B-1
+$D3;Empty;D4|D3;Empty;D4|D3;Empty;D4
+$D1|D1|D1|D1|D1
+== Auto_Fills
+B-1
+$D1|D1|D1|D1|D1|D1 General
+B-1
+$D1|D2|D3|D4|D5|D6 General
+B-1
+$D1|D3|D5|D7|D9|D11 General
+B-1
+$D5|D6|D7|D8|D9|D10 General
+B-1
+$D5|D5|D5|D5|D5|D5 General
+B-1
+$D1|D2|D1|D2|D1|D2 General
+B-1
+$D1|D2|Empty|Empty|Empty|Empty General
+B-1
+$D1|D2|D3|D4|D5|D6 General
+B-1
+$T37651|T37652|T37653|T37654|T37655|T37656 m/d/yyyy
+B-1
+$T37652|T37680|T37711|T37741|T37772|T37802 m/d/yyyy
+B-1
+$T37651|T37652|T37655|T37656|T37657|T37658 m/d/yyyy
+B-1
+$T37651|T38016|T38382|T38747|T39112|T39477 m/d/yyyy
+B-1
+$T37651|T37652|T37653|T37654|T37655|T37656 m/d/yyyy
+B-1
+$T37651|T37651|T37651|T37651|T37651|T37651 m/d/yyyy
+B-1
+$$Mon|$Tue|$Wed|$Thu|$Fri|$Sat General
+B-1
+$$Montag|$Dienstag|$Mittwoch|$Donnerstag|$Freitag|$Samstag General
+B-1
+$$Monday|$Tuesday|$Wednesday|$Thursday|$Friday|$Saturday General
+B-1
+$$Jan|$Feb|$Mrz|$Apr|$Mai|$Jun General
+B-1
+$$Januar|$Februar|$März|$April|$Mai|$Juni General
+B-1
+$$January|$February|$March|$April|$May|$June General
+B-1
+$$Item 1|$Item 2|$Item 3|$Item 4|$Item 5|$Item 6 General
+B-1
+$$Item 1|$Item 3|$Item 5|$Item 7|$Item 9|$Item 11 General
+B-1
+$$text|$text|$text|$text|$text|$text General
+B-1
+$$Q1|$Q2|$Q3|$Q4|$Q1|$Q2 General
+B-1
+$$1st|$1st|$1st|$1st|$1st|$1st General
+B-1
+$$x9y|$x9y|$x9y|$x9y|$x9y|$x9y General
+B-1
+$$9x|$9x|$9x|$9x|$9x|$9x General
+B-1
+$D2|D4|D8|D16|D32|D64 General
+B-1
+$D2|D4|D6|D8|D10|D12 General
+B-1
+$D2|D4|D6|D8|D10|D12 General
+B-1
+$D1;D2;D3;D4;D5;D6 General
+B-1
+$=B1|=B2|=B3|=B4|=B5|=B6 General
+B-1
+$=$B1+1;=$B1+1;=$B1+1;=$B1+1;=$B1+1;=$B1+1 General
+B-1
+$B-1|B-1|B-1|B-1|B-1|B-1 General
+B-1
+$D0,5|D0,5|D0,5|D0,5|D0,5|D0,5 General
+B-1
+$D1,5|D2|D2,5|D3|D3,5|D4 General
+B-1
+$D0,166666666666667=3FC5555555555555|D0,208333333333333|D0,25|D0,291666666666667|D0,333333333333333|D0,375 h:mm:ss AM/PM
+B-1
+$$a|D1|$a|D2|$a|D3 General
+B-1
+$D1|$a|D2|$a|D3|$a General
+E1004
+B-1
+E1004
+E1004
+$D1;Empty|D2;Empty|Empty;D1|Empty;D2|Empty;D3
+B-1
+$D1|D2|D3|D4|D5|D6|Empty
+B-1
+$D2;D3;D4;D5;Empty
+B-1
+$D1;$x|D2;$x|D3;$x|D4;$x
+$D1;$x|D2;$x|D3;$x|D4;$x
+$$A$1:$B$2
+== Series_
+B-1
+$D1|D2|D3|D4|D5|Empty
+$D1|D3|D5|D7|D9|Empty
+$D1|D3|D9|D27|Empty|Empty
+$D1|D2|D3|D4|Empty|Empty
+$D1;D2;D3;D4;Empty;Empty|Empty;Empty;Empty;Empty;Empty;Empty
+$T37652|T37680|T37711|T37741|Empty
+$T37652|T37655|T37656|T37657|Empty
+$D1|D3|D5|D7|D9|Empty
+$D1|D3|D5|D7|D9|Empty
+$D1;D5;Empty|D2;D6;Empty|D3;D7;Empty|Empty;Empty;Empty
+$D1;D2;D3|D5;D6;D7|Empty;Empty;Empty|Empty;Empty;Empty
+$$Mon|$Tue|$Wed|$Thu|Empty
+B-1
+$D1|Empty|Empty|Empty|Empty|Empty
+== Merges
+B0
+$D1;D2;D3;D4|D5;D6;Empty;D8|D9;Empty;Empty;D12|D13;D14;D15;D16
+B-1
+B-1
+Null
+B-1
+$$B$2:$C$3
+$$A$1
+E1004
+E1004
+L4
+L2
+$$B$2:$C$3
+$$B$2
+$$B$2:$C$3
+$$B$2
+$$A$2:$C$3
+B0
+$D6;Empty|Empty;Empty
+$$A$1:$C$1$A$2:$C$2$A$3:$C$3
+$D1;Empty;Empty|D5;Empty;Empty|D9;Empty;Empty
+$$A$1:$C$3
+$$B$2
+$$A$1:$C$3
+L-4108
+$$A$1:$B$2
+$$A$4
+$$D$1
+$$A$1:$A$2
+$$A$4
+$$B$1
+B0
+$$H$1:$H$2$J$1:$J$2
+B0
+B0
+== Texts_To_Columns
+B-1
+$$a;$b;$c;Empty|$1;2 3;Empty;Empty;Empty|$x;$y;Empty;Empty
+$$a;$b;$c;Empty|D1;D2;D3;Empty|$x;$y;Empty;Empty
+$$a,;$,c;Empty;Empty|$1;2 3;Empty;Empty;Empty|$x\x09y;Empty;Empty;Empty
+$$1.5;$2003-01-02;$007;Empty
+$T37986;T37986;Empty;Empty
+$$abc;$de;Empty;Empty
+$D1234,5;Empty;Empty;Empty
+$D-5;Empty;Empty;Empty
+$$a,b;$c;Empty;Empty
+E1004
+E1004
+$$p;$q
+B-1
+$$ab cd;$ab;$cd;Empty
+== Duplicates
+$$k;$v|D1;$a|D2;$a|Empty;Empty|Empty;Empty|Empty;Empty
+$$k;$v|D1;$a|D1;$b|D2;$a|Empty;Empty|Empty;Empty
+$$k;$v|D1;$a|D1;$b|Empty;Empty|Empty;Empty|Empty;Empty
+$$k;$v|D1;$a|D1;$b|D2;$a|D1;$A|D1;$a
+$$k;$v|D1;$a|D1;$a|D2;$a|D1;$A|D1;$a
+!1004
+!5
+!1004
+== Other_Commands
+B-1
+D4
+D17
+B0
+E1004
+E1004
+B-1
+$=B9*2;=B9*3|D1;=MEHRFACHOPERATION(,B9)|D2;=MEHRFACHOPERATION(,B9)|D3;=MEHRFACHOPERATION(,B9)
+D3
+B-1
+$$A$1:$B$4
+B-1
+B0
+B-1
+$D12;D13
+B-1
+$D6;D6,5
+$$Smith John;$John|$Miller Ann;$Ann
+$
+$Smith John
+$Miller Ann
+$

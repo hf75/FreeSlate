@@ -1,0 +1,115 @@
+# hash=6EA1942DC03B9A32 excel=16.0.20625 asked=2026-12-23
+== Below_And_Beside
+$Value below: B2:C5 $a;$b;Empty;Empty|D1;D2;Empty;Empty|D3;D4;Empty;Empty|D5;Empty;Empty;Empty|Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty
+$a row below: B2:C5 $a;$b;Empty;Empty|D1;D2;Empty;Empty|D3;D4;Empty;Empty|D5;D5;Empty;Empty|Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty
+$two rows below: B2:C6 $a;$b;Empty;Empty|D1;D2;Empty;Empty|D3;D4;Empty;Empty|D5;D5;Empty;Empty|D5;D5;Empty;Empty|Empty;Empty;Empty;Empty
+$an array below: B2:C6 $a;$b;Empty;Empty|D1;D2;Empty;Empty|D3;D4;Empty;Empty|D1;D2;Empty;Empty|D3;D4;Empty;Empty|Empty;Empty;Empty;Empty
+$a wider row below: B2:C4 $a;$b;Empty;Empty|D1;D2;Empty;Empty|D3;D4;Empty;Empty|D5;D5;D5;Empty|Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty
+$a row further: B2:C4 $a;$b;Empty;Empty|D1;D2;Empty;Empty|D3;D4;Empty;Empty|Empty;Empty;Empty;Empty|D5;Empty;Empty;Empty|Empty;Empty;Empty;Empty
+$a header beside: B2:D4 $a;$b;$x;Empty|D1;D2;Empty;Empty|D3;D4;Empty;Empty|Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty
+$a value beside: B2:D4 $a;$b;$Spalte1;Empty|D1;D2;D5;Empty|D3;D4;Empty;Empty|Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty
+$a column beside: B2:D4 $a;$b;$5;Empty|D1;D2;D5;Empty|D3;D4;D5;Empty|Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty
+$two headers beside: B2:E4 $a;$b;$x;$x2|D1;D2;Empty;Empty|D3;D4;Empty;Empty|Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty
+$Formula below: B2:C5 $a;$b;Empty;Empty|D1;D2;Empty;Empty|D3;D4;Empty;Empty|=1+1;Empty;Empty;Empty|Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty
+$Value2 below: B2:C5 $a;$b;Empty;Empty|D1;D2;Empty;Empty|D3;D4;Empty;Empty|D5;Empty;Empty;Empty|Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty
+$FormulaR1C1 below: B2:C5 $a;$b;Empty;Empty|D1;D2;Empty;Empty|D3;D4;Empty;Empty|D5;Empty;Empty;Empty|Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty
+$Copy below: B2:C5 $a;$b;Empty;Empty|D1;D2;Empty;Empty|D3;D4;Empty;Empty|Empty;D4;Empty;Empty|Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty
+$Empty below: B2:C4 $a;$b;Empty;Empty|D1;D2;Empty;Empty|D3;D4;Empty;Empty|Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty
+$without expansion: B2:C4 $a;$b;Empty;Empty|D1;D2;Empty;Empty|D3;D4;Empty;Empty|D5;Empty;Empty;Empty|Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty
+$below totals: B2:C5 $a;$b;Empty;Empty|D1;D2;Empty;Empty|D3;D4;Empty;Empty|$Ergebnis;=SUBTOTAL(109,[b]);Empty;Empty|D5;Empty;Empty;Empty|Empty;Empty;Empty;Empty
+== Formulas_In_Columns
+$into an empty column: B2:D4 $a;$b;$Spalte1;Empty|D1;D2;=B3*2;Empty|D3;D4;=B4*2;Empty|Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty
+$over a value: B2:C4 $a;$b;Empty;Empty|D1;=B3*2;Empty;Empty|D3;D4;Empty;Empty|Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty
+$a column's name: B2:D4 $a;$b;$Spalte1;Empty|D1;D2;=[@a]+1;Empty|D3;D4;=[@a]+1;Empty|Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty
+$FormulaR1C1: B2:D4 $a;$b;$Spalte1;Empty|D1;D2;=C3;Empty|D3;D4;=C4;Empty|Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty
+$Formula2: B2:D4 $a;$b;$Spalte1;Empty|D1;D2;=B3;Empty|D3;D4;=B4;Empty|Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty
+$the whole column: B2:D4 $a;$b;$Spalte1;Empty|D1;D2;=SUM(T[@[a]:[b]]);Empty|D3;D4;=SUM(T[@[a]:[b]]);Empty|Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty
+$another formula: B2:D4 $a;$b;$Spalte1;Empty|D1;D2;=B3*3;Empty|D3;D4;=B4*3;Empty|Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty
+$beside: B2:D4 $a;$b;$Spalte1;Empty|D1;D2;=[@a];Empty|D3;D4;=[@a];Empty|Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty
+$=T[@a]
+$=T[@a]
+$=T[@a]
+$=T[@a]
+$outside: B2:C4 $a;$b;Empty;Empty|D1;D2;Empty;=T[@a]|D3;D4;Empty;Empty|Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty
+== Unfinished
+!1004
+$=SUM(1,2 >  |  | Empty
+!1004
+$=(1+2 >  |  | Empty
+!1004
+$="a >  |  | Empty
+!1004
+$=1+2) >  |  | Empty
+$=sum(a1:a2) > =SUM(A1:A2) | =SUM(A1:A2) | D0
+$=SUM(A1:A2)   > =SUM(A1:A2) | =SUM(A1:A2) | D0
+$=  SUM( A1 : A2 ) > =  SUM( A1:A2 ) | =  SUM( A1:A2 ) | D0
+$=A1:A2:A3 > =A1:A2:A3 | =@A1:A2:A3 | err 2015
+!1004
+$=SUM(A1;A2) >  |  | Empty
+$=1.5 > =1.5 | =1.5 | D1,5
+!1004
+$=1,5 >  |  | Empty
+!1004
+$={1,2 >  |  | Empty
+!1004
+$=IF(1,2,3,4) >  |  | Empty
+!1004
+$=SUM() >  |  | Empty
+!1004
+$=RAND(1) >  |  | Empty
+$=Data!A1 > =Data!A1 | =Data!A1 | D0
+$=data!a1 > =Data!A1 | =Data!A1 | D0
+$='Data'!A1 > =Data!A1 | =Data!A1 | D0
+$=Nowhere!A1 > =Nowhere!A1 | =Nowhere!A1 | err 2023
+$=[Other.xlsx]Sheet1!A1 > =[Other.xlsx]Sheet1!A1 | =[Other.xlsx]Sheet1!A1 | err 2023
+$=TRUE() > =TRUE() | =TRUE() | B-1
+$=true > =TRUE | =TRUE | B-1
+$=+1 > =1 | =1 | D1
+$=--1 > =--1 | =--1 | D1
+$=A1B > =A1B | =@A1B | err 2029
+$=A1.B2 > =A1.B2 | =A1.B2 | err 2049
+!1004
+$=1 2 >  |  | Empty
+$=A1 B2 > =A1 B2 | =A1 B2 | err 2000
+$=$A1 > =$A1 | =$A1 | D0
+$=A$1:B2 > =A$1:B2 | =@A$1:B2 | err 2015
+$=a:a > =A:A | =@A:A | D0
+$=1:1 > =1:1 | =@1:1 | D0
+$=XFE1 > =XFE1 | =@XFE1 | err 2029
+$=A1048577 > =A1048577 | =@A1048577 | err 2029
+$=_xlfn.CONCAT(1,2) > =CONCAT(1,2) | =CONCAT(1,2) | $12
+$=CONCAT(1,2) > =CONCAT(1,2) | =CONCAT(1,2) | $12
+$=@A1 > =@A1 | =@A1 | D0
+$=A1# > =A1# | =@A1# | err 2023
+$=#REF! > =#REF! | =#REF! | err 2023
+$=#N/A > =#N/A | =#N/A | err 2042
+!1004
+$=#SPILL! >  |  | Empty
+$=1E3 > =1000 | =1000 | D1000
+$=1e-3 > =0.001 | =0.001 | D0,001
+$=.5 > =0.5 | =0.5 | D0,5
+$=5% > =5% | =5% | D0,05
+$=2^3 > =2^3 | =2^3 | D8
+$="a""b" > ="a""b" | ="a""b" | $a"b
+$=N("x") > =N("x") | =N("x") | D0
+!1004
+$2: =SUM(1,2 >  |  | B0
+$2: =@A1 > =@A1 | =@A1 | B0
+$2: =A1# > =A1# | =A1# | B0
+$2: =@SUM(A1:A2) > =@SUM(A1:A2) | =@SUM(A1:A2) | B0
+$2: =SUM(@A1:A2) > =SUM(@A1:A2) | =SUM(@A1:A2) | B0
+$2: =A1:A2+@B1:B2 > =A1:A2+@B1:B2 | =A1:A2+@B1:B2 | B-1
+$2: =TAKE(A1:A9,1) > =TAKE(A1:A9,1) | =TAKE(A1:A9,1) | B0
+!1004
+$L: =SUMME(1;2 >  |  | General
+$L: =summe(a1:a2) > =SUM(A1:A2) | =SUM(A1:A2) | General
+!1004
+$L: =SUMME(A1,5) >  |  | General
+$L: =1,5 > =1.5 | =1.5 | General
+!1004
+$L: =1.5 >  |  | General
+$L: =wahr > =TRUE | =TRUE | General
+$L: 5 % > 0.05 | 0.05 | 0%
+$L: 1.1.24 > 45292 | 45292 | m/d/yyyy
+$L: 1/2 > 46054 | 46054 | d-mmm
+$L: =A1:A2 > =A1:A2 | =@A1:A2 | General

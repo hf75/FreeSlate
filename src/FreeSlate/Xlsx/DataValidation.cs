@@ -34,6 +34,23 @@ public enum ValidationKind
     Custom,
 }
 
+/// <summary>What the input method for East Asian writing is switched to when a cell with the rule is selected.</summary>
+public enum InputMethod
+{
+    /// <summary>It stays as it is.</summary>
+    Unchanged,
+    On,
+    Off,
+    Disabled,
+    Hiragana,
+    FullKatakana,
+    HalfKatakana,
+    FullAlpha,
+    HalfAlpha,
+    FullHangul,
+    HalfHangul,
+}
+
 /// <summary>What happens when a cell is given what its rule does not allow.</summary>
 public enum ValidationStyle
 {
@@ -75,6 +92,8 @@ public sealed record DataValidation
     public bool ShowPrompt { get; init; } = true;
     public string? PromptTitle { get; init; }
     public string? PromptMessage { get; init; }
+
+    public InputMethod InputMethod { get; init; }
 
     /// <summary>Whole numbers. A bound may be a formula ("=B1*2").</summary>
     public static DataValidation Whole(ComparisonOperator comparison, CellValue first, CellValue second = default) => Compared(ValidationKind.Whole, comparison, first, second);

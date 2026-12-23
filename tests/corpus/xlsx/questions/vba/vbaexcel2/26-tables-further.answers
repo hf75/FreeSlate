@@ -1,0 +1,367 @@
+# hash=E385832C3E25DEF4 excel=16.0.20625 asked=2026-12-23
+== Icons_Three
+$1 1: 1 2 3
+2 2: 1 2 3
+3 3: 1 2 3
+4 4: 1 2 3
+5 5: 1 2 3
+6 6: 1 2 3
+7 7: 1 2 3
+== Icons_Four
+$8 8: 1 2 3
+9 9: 1 2 3 4
+10 10: 1 2 3 4
+11 11: 1 2 3 4
+12 12: 1 2 3 4
+13 13: 1 2 3 4
+14 14: 1 2 3 4 5
+== Icons_Five
+$15 15: 1 2 3 4 5
+16 16: 1 2 3 4 5
+17 17: 1 2 3 4 5
+18 18: 1 2 3
+19 19: 1 2 3
+20 20: 1 2 3 4 5
+== Icon_Parents
+failed: Der RPC-Server ist nicht verfügbar. (0x800706BA)
+== Icon_Beyond
+E9
+== Icon_None
+E9
+== Icon_Set_None
+E9
+== Icon_Set_Beyond
+E9
+== Icon_Set_Named
+E9
+== Style_Names
+$TableStyleLight1 | Tabellenformat - Hell 1 | Wahr Wahr Falsch Falsch Falsch 43
+$TableStyleLight2 | Tabellenformat - Hell 2 | Wahr Wahr Falsch Falsch Falsch 43
+$TableStyleLight3 | Tabellenformat - Hell 3 | Wahr Wahr Falsch Falsch Falsch 43
+$TableStyleLight4 | Tabellenformat - Hell 4 | Wahr Wahr Falsch Falsch Falsch 43
+$TableStyleLight5 | Tabellenformat - Hell 5 | Wahr Wahr Falsch Falsch Falsch 43
+$TableStyleLight6 | Tabellenformat - Hell 6 | Wahr Wahr Falsch Falsch Falsch 43
+$TableStyleLight7 | Tabellenformat - Hell 7 | Wahr Wahr Falsch Falsch Falsch 43
+$TableStyleLight8 | Tabellenformat - Hell 8 | Wahr Wahr Falsch Falsch Falsch 43
+$TableStyleLight9 | Tabellenformat - Hell 9 | Wahr Wahr Falsch Falsch Falsch 43
+$TableStyleLight10 | Tabellenformat - Hell 10 | Wahr Wahr Falsch Falsch Falsch 43
+$TableStyleLight11 | Tabellenformat - Hell 11 | Wahr Wahr Falsch Falsch Falsch 43
+$TableStyleLight12 | Tabellenformat - Hell 12 | Wahr Wahr Falsch Falsch Falsch 43
+$TableStyleLight13 | Tabellenformat - Hell 13 | Wahr Wahr Falsch Falsch Falsch 43
+$TableStyleLight14 | Tabellenformat - Hell 14 | Wahr Wahr Falsch Falsch Falsch 43
+$TableStyleLight15 | Tabellenformat - Hell 15 | Wahr Wahr Falsch Falsch Falsch 43
+$TableStyleLight16 | Tabellenformat - Hell 16 | Wahr Wahr Falsch Falsch Falsch 43
+$TableStyleLight17 | Tabellenformat - Hell 17 | Wahr Wahr Falsch Falsch Falsch 43
+$TableStyleLight18 | Tabellenformat - Hell 18 | Wahr Wahr Falsch Falsch Falsch 43
+$TableStyleLight19 | Tabellenformat - Hell 19 | Wahr Wahr Falsch Falsch Falsch 43
+$TableStyleLight20 | Tabellenformat - Hell 20 | Wahr Wahr Falsch Falsch Falsch 43
+$TableStyleLight21 | Tabellenformat - Hell 21 | Wahr Wahr Falsch Falsch Falsch 43
+$TableStyleMedium1 | Tabellenformat - Mittel 1 | Wahr Wahr Falsch Falsch Falsch 43
+$TableStyleMedium2 | Tabellenformat - Mittel 2 | Wahr Wahr Falsch Falsch Falsch 43
+$TableStyleMedium3 | Tabellenformat - Mittel 3 | Wahr Wahr Falsch Falsch Falsch 43
+$TableStyleMedium4 | Tabellenformat - Mittel 4 | Wahr Wahr Falsch Falsch Falsch 43
+$TableStyleMedium5 | Tabellenformat - Mittel 5 | Wahr Wahr Falsch Falsch Falsch 43
+$TableStyleMedium6 | Tabellenformat - Mittel 6 | Wahr Wahr Falsch Falsch Falsch 43
+$TableStyleMedium7 | Tabellenformat - Mittel 7 | Wahr Wahr Falsch Falsch Falsch 43
+$TableStyleMedium8 | Tabellenformat - Mittel 8 | Wahr Wahr Falsch Falsch Falsch 43
+$TableStyleMedium9 | Tabellenformat - Mittel 9 | Wahr Wahr Falsch Falsch Falsch 43
+$TableStyleMedium10 | Tabellenformat - Mittel 10 | Wahr Wahr Falsch Falsch Falsch 43
+$TableStyleMedium11 | Tabellenformat - Mittel 11 | Wahr Wahr Falsch Falsch Falsch 43
+$TableStyleMedium12 | Tabellenformat - Mittel 12 | Wahr Wahr Falsch Falsch Falsch 43
+$TableStyleMedium13 | Tabellenformat - Mittel 13 | Wahr Wahr Falsch Falsch Falsch 43
+$TableStyleMedium14 | Tabellenformat - Mittel 14 | Wahr Wahr Falsch Falsch Falsch 43
+$TableStyleMedium15 | Tabellenformat - Mittel 15 | Wahr Wahr Falsch Falsch Falsch 43
+$TableStyleMedium16 | Tabellenformat - Mittel 16 | Wahr Wahr Falsch Falsch Falsch 43
+$TableStyleMedium17 | Tabellenformat - Mittel 17 | Wahr Wahr Falsch Falsch Falsch 43
+$TableStyleMedium18 | Tabellenformat - Mittel 18 | Wahr Wahr Falsch Falsch Falsch 43
+$TableStyleMedium19 | Tabellenformat - Mittel 19 | Wahr Wahr Falsch Falsch Falsch 43
+$TableStyleMedium20 | Tabellenformat - Mittel 20 | Wahr Wahr Falsch Falsch Falsch 43
+$TableStyleMedium21 | Tabellenformat - Mittel 21 | Wahr Wahr Falsch Falsch Falsch 43
+$TableStyleMedium22 | Tabellenformat - Mittel 22 | Wahr Wahr Falsch Falsch Falsch 43
+$TableStyleMedium23 | Tabellenformat - Mittel 23 | Wahr Wahr Falsch Falsch Falsch 43
+$TableStyleMedium24 | Tabellenformat - Mittel 24 | Wahr Wahr Falsch Falsch Falsch 43
+$TableStyleMedium25 | Tabellenformat - Mittel 25 | Wahr Wahr Falsch Falsch Falsch 43
+$TableStyleMedium26 | Tabellenformat - Mittel 26 | Wahr Wahr Falsch Falsch Falsch 43
+$TableStyleMedium27 | Tabellenformat - Mittel 27 | Wahr Wahr Falsch Falsch Falsch 43
+$TableStyleMedium28 | Tabellenformat - Mittel 28 | Wahr Wahr Falsch Falsch Falsch 43
+$TableStyleDark1 | Tabellenformat - Dunkel 1 | Wahr Wahr Falsch Falsch Falsch 43
+$TableStyleDark2 | Tabellenformat - Dunkel 2 | Wahr Wahr Falsch Falsch Falsch 43
+$TableStyleDark3 | Tabellenformat - Dunkel 3 | Wahr Wahr Falsch Falsch Falsch 43
+$TableStyleDark4 | Tabellenformat - Dunkel 4 | Wahr Wahr Falsch Falsch Falsch 43
+$TableStyleDark5 | Tabellenformat - Dunkel 5 | Wahr Wahr Falsch Falsch Falsch 43
+$TableStyleDark6 | Tabellenformat - Dunkel 6 | Wahr Wahr Falsch Falsch Falsch 43
+$TableStyleDark7 | Tabellenformat - Dunkel 7 | Wahr Wahr Falsch Falsch Falsch 43
+$TableStyleDark8 | Tabellenformat - Dunkel 8 | Wahr Wahr Falsch Falsch Falsch 43
+$TableStyleDark9 | Tabellenformat - Dunkel 9 | Wahr Wahr Falsch Falsch Falsch 43
+$TableStyleDark10 | Tabellenformat - Dunkel 10 | Wahr Wahr Falsch Falsch Falsch 43
+$TableStyleDark11 | Tabellenformat - Dunkel 11 | Wahr Wahr Falsch Falsch Falsch 43
+$PivotStyleLight1 | Pivotformat - Hell 1 | Wahr Falsch Wahr Falsch Falsch 43
+$PivotStyleLight2 | Pivotformat - Hell 2 | Wahr Falsch Wahr Falsch Falsch 43
+$PivotStyleLight3 | Pivotformat - Hell 3 | Wahr Falsch Wahr Falsch Falsch 43
+$PivotStyleLight4 | Pivotformat - Hell 4 | Wahr Falsch Wahr Falsch Falsch 43
+$PivotStyleLight5 | Pivotformat - Hell 5 | Wahr Falsch Wahr Falsch Falsch 43
+$PivotStyleLight6 | Pivotformat - Hell 6 | Wahr Falsch Wahr Falsch Falsch 43
+$PivotStyleLight7 | Pivotformat - Hell 7 | Wahr Falsch Wahr Falsch Falsch 43
+$PivotStyleLight8 | Pivotformat - Hell 8 | Wahr Falsch Wahr Falsch Falsch 43
+$PivotStyleLight9 | Pivotformat - Hell 9 | Wahr Falsch Wahr Falsch Falsch 43
+$PivotStyleLight10 | Pivotformat - Hell 10 | Wahr Falsch Wahr Falsch Falsch 43
+$PivotStyleLight11 | Pivotformat - Hell 11 | Wahr Falsch Wahr Falsch Falsch 43
+$PivotStyleLight12 | Pivotformat - Hell 12 | Wahr Falsch Wahr Falsch Falsch 43
+$PivotStyleLight13 | Pivotformat - Hell 13 | Wahr Falsch Wahr Falsch Falsch 43
+$PivotStyleLight14 | Pivotformat - Hell 14 | Wahr Falsch Wahr Falsch Falsch 43
+$PivotStyleLight15 | Pivotformat - Hell 15 | Wahr Falsch Wahr Falsch Falsch 43
+$PivotStyleLight16 | Pivotformat - Hell 16 | Wahr Falsch Wahr Falsch Falsch 43
+$PivotStyleLight17 | Pivotformat - Hell 17 | Wahr Falsch Wahr Falsch Falsch 43
+$PivotStyleLight18 | Pivotformat - Hell 18 | Wahr Falsch Wahr Falsch Falsch 43
+$PivotStyleLight19 | Pivotformat - Hell 19 | Wahr Falsch Wahr Falsch Falsch 43
+$PivotStyleLight20 | Pivotformat - Hell 20 | Wahr Falsch Wahr Falsch Falsch 43
+$PivotStyleLight21 | Pivotformat - Hell 21 | Wahr Falsch Wahr Falsch Falsch 43
+$PivotStyleLight22 | Pivotformat - Hell 22 | Wahr Falsch Wahr Falsch Falsch 43
+$PivotStyleLight23 | Pivotformat - Hell 23 | Wahr Falsch Wahr Falsch Falsch 43
+$PivotStyleLight24 | Pivotformat - Hell 24 | Wahr Falsch Wahr Falsch Falsch 43
+$PivotStyleLight25 | Pivotformat - Hell 25 | Wahr Falsch Wahr Falsch Falsch 43
+$PivotStyleLight26 | Pivotformat - Hell 26 | Wahr Falsch Wahr Falsch Falsch 43
+$PivotStyleLight27 | Pivotformat - Hell 27 | Wahr Falsch Wahr Falsch Falsch 43
+$PivotStyleLight28 | Pivotformat - Hell 28 | Wahr Falsch Wahr Falsch Falsch 43
+$PivotStyleMedium1 | Pivotformat - Mittel 1 | Wahr Falsch Wahr Falsch Falsch 43
+$PivotStyleMedium2 | Pivotformat - Mittel 2 | Wahr Falsch Wahr Falsch Falsch 43
+$PivotStyleMedium3 | Pivotformat - Mittel 3 | Wahr Falsch Wahr Falsch Falsch 43
+$PivotStyleMedium4 | Pivotformat - Mittel 4 | Wahr Falsch Wahr Falsch Falsch 43
+$PivotStyleMedium5 | Pivotformat - Mittel 5 | Wahr Falsch Wahr Falsch Falsch 43
+$PivotStyleMedium6 | Pivotformat - Mittel 6 | Wahr Falsch Wahr Falsch Falsch 43
+$PivotStyleMedium7 | Pivotformat - Mittel 7 | Wahr Falsch Wahr Falsch Falsch 43
+$PivotStyleMedium8 | Pivotformat - Mittel 8 | Wahr Falsch Wahr Falsch Falsch 43
+$PivotStyleMedium9 | Pivotformat - Mittel 9 | Wahr Falsch Wahr Falsch Falsch 43
+$PivotStyleMedium10 | Pivotformat - Mittel 10 | Wahr Falsch Wahr Falsch Falsch 43
+$PivotStyleMedium11 | Pivotformat - Mittel 11 | Wahr Falsch Wahr Falsch Falsch 43
+$PivotStyleMedium12 | Pivotformat - Mittel 12 | Wahr Falsch Wahr Falsch Falsch 43
+$PivotStyleMedium13 | Pivotformat - Mittel 13 | Wahr Falsch Wahr Falsch Falsch 43
+$PivotStyleMedium14 | Pivotformat - Mittel 14 | Wahr Falsch Wahr Falsch Falsch 43
+$PivotStyleMedium15 | Pivotformat - Mittel 15 | Wahr Falsch Wahr Falsch Falsch 43
+$PivotStyleMedium16 | Pivotformat - Mittel 16 | Wahr Falsch Wahr Falsch Falsch 43
+$PivotStyleMedium17 | Pivotformat - Mittel 17 | Wahr Falsch Wahr Falsch Falsch 43
+$PivotStyleMedium18 | Pivotformat - Mittel 18 | Wahr Falsch Wahr Falsch Falsch 43
+$PivotStyleMedium19 | Pivotformat - Mittel 19 | Wahr Falsch Wahr Falsch Falsch 43
+$PivotStyleMedium20 | Pivotformat - Mittel 20 | Wahr Falsch Wahr Falsch Falsch 43
+$PivotStyleMedium21 | Pivotformat - Mittel 21 | Wahr Falsch Wahr Falsch Falsch 43
+$PivotStyleMedium22 | Pivotformat - Mittel 22 | Wahr Falsch Wahr Falsch Falsch 43
+$PivotStyleMedium23 | Pivotformat - Mittel 23 | Wahr Falsch Wahr Falsch Falsch 43
+$PivotStyleMedium24 | Pivotformat - Mittel 24 | Wahr Falsch Wahr Falsch Falsch 43
+$PivotStyleMedium25 | Pivotformat - Mittel 25 | Wahr Falsch Wahr Falsch Falsch 43
+$PivotStyleMedium26 | Pivotformat - Mittel 26 | Wahr Falsch Wahr Falsch Falsch 43
+$PivotStyleMedium27 | Pivotformat - Mittel 27 | Wahr Falsch Wahr Falsch Falsch 43
+$PivotStyleMedium28 | Pivotformat - Mittel 28 | Wahr Falsch Wahr Falsch Falsch 43
+$PivotStyleDark1 | Pivotformat - Dunkel 1 | Wahr Falsch Wahr Falsch Falsch 43
+$PivotStyleDark2 | Pivotformat - Dunkel 2 | Wahr Falsch Wahr Falsch Falsch 43
+$PivotStyleDark3 | Pivotformat - Dunkel 3 | Wahr Falsch Wahr Falsch Falsch 43
+$PivotStyleDark4 | Pivotformat - Dunkel 4 | Wahr Falsch Wahr Falsch Falsch 43
+$PivotStyleDark5 | Pivotformat - Dunkel 5 | Wahr Falsch Wahr Falsch Falsch 43
+$PivotStyleDark6 | Pivotformat - Dunkel 6 | Wahr Falsch Wahr Falsch Falsch 43
+$PivotStyleDark7 | Pivotformat - Dunkel 7 | Wahr Falsch Wahr Falsch Falsch 43
+$PivotStyleDark8 | Pivotformat - Dunkel 8 | Wahr Falsch Wahr Falsch Falsch 43
+$PivotStyleDark9 | Pivotformat - Dunkel 9 | Wahr Falsch Wahr Falsch Falsch 43
+$PivotStyleDark10 | Pivotformat - Dunkel 10 | Wahr Falsch Wahr Falsch Falsch 43
+$PivotStyleDark11 | Pivotformat - Dunkel 11 | Wahr Falsch Wahr Falsch Falsch 43
+$PivotStyleDark12 | Pivotformat - Dunkel 12 | Wahr Falsch Wahr Falsch Falsch 43
+$PivotStyleDark13 | Pivotformat - Dunkel 13 | Wahr Falsch Wahr Falsch Falsch 43
+$PivotStyleDark14 | Pivotformat - Dunkel 14 | Wahr Falsch Wahr Falsch Falsch 43
+$PivotStyleDark15 | Pivotformat - Dunkel 15 | Wahr Falsch Wahr Falsch Falsch 43
+$PivotStyleDark16 | Pivotformat - Dunkel 16 | Wahr Falsch Wahr Falsch Falsch 43
+$PivotStyleDark17 | Pivotformat - Dunkel 17 | Wahr Falsch Wahr Falsch Falsch 43
+$PivotStyleDark18 | Pivotformat - Dunkel 18 | Wahr Falsch Wahr Falsch Falsch 43
+$PivotStyleDark19 | Pivotformat - Dunkel 19 | Wahr Falsch Wahr Falsch Falsch 43
+$PivotStyleDark20 | Pivotformat - Dunkel 20 | Wahr Falsch Wahr Falsch Falsch 43
+$PivotStyleDark21 | Pivotformat - Dunkel 21 | Wahr Falsch Wahr Falsch Falsch 43
+$PivotStyleDark22 | Pivotformat - Dunkel 22 | Wahr Falsch Wahr Falsch Falsch 43
+$PivotStyleDark23 | Pivotformat - Dunkel 23 | Wahr Falsch Wahr Falsch Falsch 43
+$PivotStyleDark24 | Pivotformat - Dunkel 24 | Wahr Falsch Wahr Falsch Falsch 43
+$PivotStyleDark25 | Pivotformat - Dunkel 25 | Wahr Falsch Wahr Falsch Falsch 43
+$PivotStyleDark26 | Pivotformat - Dunkel 26 | Wahr Falsch Wahr Falsch Falsch 43
+$PivotStyleDark27 | Pivotformat - Dunkel 27 | Wahr Falsch Wahr Falsch Falsch 43
+$PivotStyleDark28 | Pivotformat - Dunkel 28 | Wahr Falsch Wahr Falsch Falsch 43
+$SlicerStyleLight1 | Datenschnittformat - Hell 1 | Wahr Falsch Falsch Wahr Falsch 43
+$SlicerStyleLight2 | Datenschnittformat - Hell 2 | Wahr Falsch Falsch Wahr Falsch 43
+$SlicerStyleLight3 | Datenschnittformat - Hell 3 | Wahr Falsch Falsch Wahr Falsch 43
+$SlicerStyleLight4 | Datenschnittformat - Hell 4 | Wahr Falsch Falsch Wahr Falsch 43
+$SlicerStyleLight5 | Datenschnittformat - Hell 5 | Wahr Falsch Falsch Wahr Falsch 43
+$SlicerStyleLight6 | Datenschnittformat - Hell 6 | Wahr Falsch Falsch Wahr Falsch 43
+$SlicerStyleOther1 | Datenschnittformat Sonstige 1 | Wahr Falsch Falsch Wahr Falsch 43
+$SlicerStyleOther2 | Datenschnittformat Sonstige 2 | Wahr Falsch Falsch Wahr Falsch 43
+$SlicerStyleDark1 | Datenschnittformat - Dunkel 1 | Wahr Falsch Falsch Wahr Falsch 43
+$SlicerStyleDark2 | Datenschnittformat - Dunkel 2 | Wahr Falsch Falsch Wahr Falsch 43
+$SlicerStyleDark3 | Datenschnittformat - Dunkel 3 | Wahr Falsch Falsch Wahr Falsch 43
+$SlicerStyleDark4 | Datenschnittformat - Dunkel 4 | Wahr Falsch Falsch Wahr Falsch 43
+$SlicerStyleDark5 | Datenschnittformat - Dunkel 5 | Wahr Falsch Falsch Wahr Falsch 43
+$SlicerStyleDark6 | Datenschnittformat - Dunkel 6 | Wahr Falsch Falsch Wahr Falsch 43
+$TimeSlicerStyleLight1 | Zeitachsen-Formatvorlage Hell 1 | Wahr Falsch Falsch Falsch Wahr 43
+$TimeSlicerStyleLight2 | Zeitachsen-Formatvorlage Hell 2 | Wahr Falsch Falsch Falsch Wahr 43
+$TimeSlicerStyleLight3 | Zeitachsen-Formatvorlage Hell 3 | Wahr Falsch Falsch Falsch Wahr 43
+$TimeSlicerStyleLight4 | Zeitachsen-Formatvorlage Hell 4 | Wahr Falsch Falsch Falsch Wahr 43
+$TimeSlicerStyleLight5 | Zeitachsen-Formatvorlage Hell 5 | Wahr Falsch Falsch Falsch Wahr 43
+$TimeSlicerStyleLight6 | Zeitachsen-Formatvorlage Hell 6 | Wahr Falsch Falsch Falsch Wahr 43
+$TimeSlicerStyleDark1 | Zeitachsen-Formatvorlage Dunkel 1 | Wahr Falsch Falsch Falsch Wahr 43
+$TimeSlicerStyleDark2 | Zeitachsen-Formatvorlage Dunkel 2 | Wahr Falsch Falsch Falsch Wahr 43
+$TimeSlicerStyleDark3 | Zeitachsen-Formatvorlage Dunkel 3 | Wahr Falsch Falsch Falsch Wahr 43
+$TimeSlicerStyleDark4 | Zeitachsen-Formatvorlage Dunkel 4 | Wahr Falsch Falsch Falsch Wahr 43
+$TimeSlicerStyleDark5 | Zeitachsen-Formatvorlage Dunkel 5 | Wahr Falsch Falsch Falsch Wahr 43
+$TimeSlicerStyleDark6 | Zeitachsen-Formatvorlage Dunkel 6 | Wahr Falsch Falsch Falsch Wahr 43
+== List_Members
+!1004
+E1004
+B-1
+B0
+B-1
+B0
+B0
+B0
+B-1
+!1004
+B0
+E9
+E9
+E9
+L3
+E9
+L2
+$
+$XPath
+$ListObject
+B0
+L-4105
+Null
+B0
+L0
+L-1
+Null
+Null
+B0
+B0
+L0
+Null
+$ListObject
+$ListObject
+$ListObject
+$Worksheet
+$Worksheet
+E1004
+L1
+B0
+B-1
+E1004
+E1004
+E424
+$Data
+!1004
+== New_Style
+TableStyle
+TableStyle
+TableStyle
+$TableStyleDark3
+$Keine
+$Keine
+E424
+$\x00
+TableStyle
+TableStyle
+TableStyle
+TableStyle
+TableStyle
+== Entries
+$$1.5;D2,5;D1234,5;$1,234.5;D1234;D1,234   General General #,##0.00 General #,##0 General
+$$1.2.2024;$31.12.2003;T45293;$13/2/2024;T45418;T45323   General General m/d/yyyy General m/d/yyyy d-mmm-yy
+$D0,520833333333333=3FE0AAAAAAAAAAAB;$WAHR;B-1;$#NV;err 2042;$1.2   h:mm General General General General General
+$=1+1;$=SUMME(1;2);=SUM(1.2);=A1&"x";D5;D-5   General General General General General General
+$D0,05;$5-;$5,5-;$5.5-;D-3;D1000   0% General General General General 0.00E+00
+$D12;C12;$12 $;$Mai 24;T46166;D1,5   #.##0 [$€-1];[Red]-#.##0 [$€-1] $#,##0_);[Red]($#,##0) General General d-mmm # ?/?
+$$5.6.;$1.13;$13.1;T46035;$13/1;T46024   General General General d-mmm General d-mmm
+$D7;D1000;D1;D1000000;$1,000,000;$10.10.10   General #,##0 General #,##0 General General
+$$1.5;Empty;Empty;Empty;Empty;Empty   General General General General General General
+$D1234567891;Empty;Empty;Empty;Empty;Empty   #,##0 General General General General General
+$T45323;Empty;Empty;Empty;Empty;Empty   m/d/yyyy General General General General General
+$B-1;Empty;Empty;Empty;Empty;Empty   General General General General General General
+$err 2042;Empty;Empty;Empty;Empty;Empty   General General General General General General
+$$1/0/1900  12:00:00 AM;Empty;Empty;Empty;Empty;Empty   General General General General General General
+$$1.5;Empty;Empty;Empty;Empty;Empty   General General General General General General
+$$=1.5+2;Empty
+$D1,5;$2,5
+$$1.5;D2,5;Empty;Empty;Empty;Empty   General General General General General General
+$$a;$c;$d;Empty
+$D1;$2;D3;D4
+== Kept_Delimiters
+$$a;$b;c d;$e;Empty;Empty;Empty   General General General General General General
+$$a;$b;c d;$e;Empty;Empty;Empty   General General General General General General
+$$a;$b;$c d;$e;Empty;Empty   General General General General General General
+$$a;$b;$c d;$e;Empty;Empty   General General General General General General
+$$a,b;c d;$e;Empty;Empty;Empty;Empty   General General General General General General
+$$a,b;c d;$e;Empty;Empty;Empty;Empty   General General General General General General
+$$a;$b;c d;$e;Empty;Empty;Empty   General General General General General General
+$$a;$b;Empty;Empty
+$$a;$"b;$c";Empty;Empty;Empty   General General General General General General
+$$5-;D1,5;Empty;Empty
+$$5-;$1.5;Empty;Empty;Empty;Empty   General General General General General General
+$$a;$b cd;Empty;Empty
+$$ab;$cd;Empty;Empty;Empty;Empty   General General General General General General
+$$ab;$cd;Empty;Empty
+== Outlined_Again
+$222221111111 1111111111 1 -4152
+$222221111111 1111111111 1 -4152
+$222221111111 1111111111 1 -4152
+$222221111111 1111111111 1 -4152
+$222221111111 1111111111 1 -4152
+$222221111111 1111111111 1 -4152
+!1004
+$111111111111 1111111111 1 -4152
+$222221111111 1111111111 1 -4152
+!1004
+$111111111111 1111111111 1 -4152
+$222221111111 1111111111 1 -4152
+!1004
+$111111111111 1111111111 1 -4152
+!1004
+$111111111111 1111111111 1 -4152
+$222221111111 1111111111 1 -4152
+$222221111111 1111111111 1 -4152
+$112221111111 1111111111 0 -4152
+$222221111111 1111111111 1 -4152
+$222221111111 1111111111 1 -4152
+!1004
+$111111111111 1111111111 1 -4152
+$222221111111 1111111111 1 -4152
+$222221111111 1111111111 1 -4152
+$221222211111 1111111111 1 -4152
+$221111111111 1111111111 1 -4152
+$221111122111 1111111111 1 -4152
+== Around_Tables
+$all rows deleted: B2:D3 $Item;$Count;$Price;Empty;Empty|Empty;Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty;$beside|$below;Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty
+$whole rows deleted: B2:D3 $Item;$Count;$Price;Empty;Empty|Empty;Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty|$below;Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty
+$whole rows and one more: B2:D3 $Item;$Count;$Price;Empty;Empty|Empty;Empty;Empty;Empty;Empty|$below;Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty
+$cells deleted: B2:D3 $Item;$Count;$Price;Empty;Empty|Empty;Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty|$below;Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty
+$with totals: B2:D4 $Item;$Count;$Price;Empty;Empty|Empty;Empty;Empty;Empty;Empty|$Ergebnis;Empty;=SUBTOTAL(109,[Price]);Empty;Empty|Empty;Empty;Empty;Empty;Empty|$below;Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty
+$a row: B2:D4 $Item;$Count;$Price;Empty;Empty|$ink;D1;D4;Empty;Empty|$pad;D2;D2,25;Empty;Empty|Empty;Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty
+$a part of a row: B2:D4 $Item;$Count;$Price;Empty;Empty|$ink;D1;D4;Empty;Empty|$pad;D2;D2,25;Empty;Empty|Empty;Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty
+$Copy beside: B2:E5 $Item;$Count;$Price;$Spalte1;Empty|$pen;D3;D1,5;D1,5;Empty|$ink;D1;D4;Empty;Empty|$pad;D2;D2,25;Empty;Empty|Empty;Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty
+$a column copied beside: B2:E5 $Item;$Count;$Price;$Price2;Empty|$pen;D3;D1,5;D1,5;Empty|$ink;D1;D4;D4;Empty|$pad;D2;D2,25;D2,25;Empty|Empty;Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty
+$a row copied below: B2:D6 $Item;$Count;$Price;Empty;Empty|$pen;D3;D1,5;Empty;Empty|$ink;D1;D4;Empty;Empty|$pad;D2;D2,25;Empty;Empty|$pad;D2;D2,25;Empty;Empty|Empty;Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty
+$itself copied below: B2:D5 $Item;$Count;$Price;Empty;Empty|$pen;D3;D1,5;Empty;Empty|$ink;D1;D4;Empty;Empty|$pad;D2;D2,25;Empty;Empty|$Item;$Count;$Price;Empty;Empty|$pen;D3;D1,5;Empty;Empty|$ink;D1;D4;Empty;Empty
+$Cut below: B2:D6 $Item;$Count;$Price;Empty;Empty|$pen;D3;D1,5;Empty;Empty|$ink;D1;D4;Empty;Empty|$pad;D2;D2,25;Empty;Empty|D9;Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty
+$FillDown beyond: B2:D6 $Item;$Count;$Price;Empty;Empty|$pen;D3;D1,5;Empty;Empty|$ink;D1;D4;Empty;Empty|$pad;D1;D2,25;Empty;Empty|Empty;D1;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty
+$AutoFill beyond: B2:D7 $Item;$Count;$Price;Empty;Empty|$pen;D3;D1,5;Empty;Empty|$ink;D1;D4;Empty;Empty|$pad;D2;D2,25;Empty;Empty|Empty;D3;Empty;Empty;Empty|Empty;D4;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty
+$FillRight beyond: B2:E5 $Item;$Count;$Price;$Spalte1;Empty|$pen;D3;D1,5;D1,5;Empty|$ink;D1;D4;Empty;Empty|$pad;D2;D2,25;Empty;Empty|Empty;Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty
+$a format below: B2:D5 $Item;$Count;$Price;Empty;Empty|$pen;D3;D1,5;Empty;Empty|$ink;D1;D4;Empty;Empty|$pad;D2;D2,25;Empty;Empty|Empty;Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty
+$FormulaArray below: B2:D6 $Item;$Count;$Price;Empty;Empty|$pen;D3;D1,5;Empty;Empty|$ink;D1;D4;Empty;Empty|$pad;D2;D2,25;Empty;Empty|=1+1;Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty
+$split below: B2:D6 $Item;$Count;$Price;Empty;Empty|$pen;D3;D1,5;Empty;Empty|$ink;D1;D4;Empty;Empty|$pad;D2;D2,25;Empty;Empty|$x;$y;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty
+$an array below: B2:D6 $Item;$Count;$Price;Empty;Empty|$pen;D3;D1,5;Empty;Empty|$ink;D1;D4;Empty;Empty|$pad;D2;D2,25;Empty;Empty|D1;D2;D3;Empty;Empty|Empty;Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty
+$two cells below: B2:D5 $Item;$Count;$Price;Empty;Empty|$pen;D3;D1,5;Empty;Empty|$ink;D1;D4;Empty;Empty|$pad;D2;D2,25;Empty;Empty|D1;Empty;D1;Empty;Empty|Empty;Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty
+== Filters_And_Sorts
+B-1
+$>=1,5
+B-1
+!1004
+B-1
+B0
+!1004
+$$Item;$Count;$Price|$pen;D3;D1,5|$ink;D1;D4|$pad;D2;D2,25
+$$Item;$Count;$Price|$ink;D1;D4|$pad;D2;D2,25|$pen;D3;D1,5
+!1004
+$$Item;$Count;$Price|$pen;D3;D1,5|$pad;D2;D2,25|$ink;D1;D4
+$$Item;$Count;$Price|$ink;D1;D4|$pad;D2;D2,25|$pen;D3;D1,5

@@ -1,0 +1,145 @@
+# hash=B11A0F2DBCE248B1 excel=16.0.20625 asked=2026-12-23
+== ByOneKey
+B-1
+$Name adam Adam Bea Carl Dora
+$$Name;$Town;$Age;$Paid|$adam;$Kiel;D45;D7|$Adam;$Ulm;D9;D0|$Bea;$Bonn;D45;D99|$Carl;$Ulm;D28;D12,5|$Dora;$Ulm;D31;D12,5
+B-1
+$Name adam Bea Dora Carl Adam
+B-1
+$Name adam Adam Bea Carl Dora
+B-1
+$Name Adam Carl Dora adam Bea
+E1004
+$Name Adam Carl Dora adam Bea
+B-1
+$Name Bea adam Adam Carl Dora
+B-1
+$Name Adam Carl Dora adam Bea
+B-1
+$Name Adam adam Bea Carl Dora
+E1004
+$Name Adam adam Bea Carl Dora
+B-1
+$Name Dora Carl Bea Adam adam
+E1004
+$Name Dora Carl Bea Adam adam
+B-1
+$Name Adam Carl Dora Bea adam
+E1004
+$Name Adam Carl Dora Bea adam
+E1004
+$Name Adam Carl Dora Bea adam
+E1004
+B-1
+E1004
+B-1
+$$Adam;$Ulm;D9|$Carl;$Ulm;D28|$Dora;$Ulm;D31|$Bea;$Bonn;D45|$adam;$Kiel;D45
+== ByMoreKeys
+$Name Bea adam Adam Carl Dora
+$Name Dora Carl Adam adam Bea
+$Name Adam adam Carl Dora Bea
+$Name Adam Carl Dora Bea adam
+!1004
+$Name Adam Carl Dora Bea adam
+$Name Adam adam Bea Carl Dora
+L2
+== Headers
+$Name Dora Carl Bea adam Adam
+$adam Adam Bea Carl Dora Name
+$Adam Carl Dora adam Bea Name
+$Adam Carl Dora adam Bea Name
+$a b c d x
+$x 1 2 3 5
+$x a b c d
+$$a;D3|$b;D4|$c;D2|$d;D5|$n;D1
+$$n;$m|$a;D3|$b;D4|$c;D2|$d;D5
+== Kept
+$Name Dora Carl Bea adam Adam
+$Name Bea adam Dora Carl Adam
+!1004
+$Name Bea adam Dora Carl Adam
+$Name adam Adam Bea Carl Dora
+$Name Dora Carl Bea Adam adam
+$Name Adam adam Bea Carl Dora
+$D1;D2;D3;D4
+$D1;D2;D3;D4
+$D0;D9;$Adam;$Ulm|D7;D45;$adam;$Kiel|D99;D45;$Bea;$Bonn|D12,5;D28;$Carl;$Ulm|D12,5;D31;$Dora;$Ulm
+$D0;D9;$Adam;$Ulm|D7;D45;$adam;$Kiel|D12,5;D28;$Carl;$Ulm|D12,5;D31;$Dora;$Ulm|D99;D45;$Bea;$Bonn
+$Fri Mon Sun Tue Wed
+L8
+== Kinds
+$D-3;D7|D5;D2|T43831;D14|="";D11|$7;D5|$ab;D13|$a-b;D12|$b;D1|$B;D8|B0;D9|B-1;D3|err 2042;D6|Empty;D4|Empty;D10
+$err 2042;D6|B-1;D3|B0;D9|$b;D1|$B;D8|$a-b;D12|$ab;D13|$7;D5|="";D11|T43831;D14|D5;D2|D-3;D7|Empty;D4|Empty;D10
+$D-3;D7|D5;D2|$7;D5|T43831;D14|="";D11|$ab;D13|$a-b;D12|$b;D1|$B;D8|B0;D9|B-1;D3|err 2042;D6|Empty;D4|Empty;D10
+$D-3;D7|D5;D2|T43831;D14|="";D11|$7;D5|$ab;D13|$a-b;D12|$b;D1|$B;D8|B0;D9|B-1;D3|err 2042;D6|Empty;D4|Empty;D10
+$$b;D1|D5;D2|B-1;D3|Empty;D4|$7;D5|err 2042;D6|D-3;D7|$B;D8|B0;D9|Empty;D10|="";D11|$a-b;D12|$ab;D13|T43831;D14
+== Formulas
+$D1;=A1*10;=$A$1;=#REF!;Empty;=A1|D2;=A2*10;=$A$1;Empty;Empty;Empty|D3;=A3*10;=$A$1;Empty;Empty;Empty|D4;=A4*10;=$A$1;Empty;Empty;Empty
+$D4;=A1*10;=$A$1;Empty;Empty;=A1|D3;=A2*10;=$A$1;Empty;Empty;Empty|D2;=A3*10;=$A$1;Empty;Empty;Empty|D1;=A4*10;=$A$1;=#REF!;Empty;Empty
+D65535
+D16777215
+$note
+E91
+D15
+!1004
+$D1;=A1*10;=$A$1;=#REF!;Empty;=A1|D3;=A2*10;=$A$1;Empty;Empty;Empty|D2;=A3*10;=$A$1;Empty;Empty;Empty|D4;Empty;=$A$1;Empty;Empty;Empty
+!1004
+== SheetsSort
+$Sort
+L0
+L0
+B0
+L1
+L1
+E1004
+SortField
+L1
+$$A$1:$D$6
+L1
+$Name adam Bea Dora Carl Adam
+$SortField
+$$C$2:$C$6
+L0
+L2
+L0
+L1
+Empty
+E1004
+$Name Adam Carl Dora adam Bea
+$$A$1
+L2
+$Name Adam Carl Dora Bea adam
+L2
+$$A$1
+$Name Dora Carl Bea Adam adam
+$$B$1
+$Name Adam Carl Dora adam Bea
+L1
+L0
+E9
+L1
+== AsRecorded
+$Name Adam Carl Dora Bea adam
+L8
+D255
+$Interior
+$Name Adam Carl Dora Bea adam
+$Name Adam Carl Dora Bea adam
+$Name Adam Carl Dora Bea adam
+L1
+$$A$2:$D$6
+== OfFiltersAndTables
+L0
+$$A$1:$D$6
+L1
+$Name adam Adam Bea Carl Dora
+L0
+L1
+L0
+$$A$1:$D$6
+L1
+$Name adam Bea Dora Carl Adam
+$Name adam Adam Bea Carl Dora
+$Name Bea adam Adam Carl Dora
+L1
+$Adam Carl Dora Bea adam Name

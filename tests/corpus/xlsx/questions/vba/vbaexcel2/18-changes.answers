@@ -1,0 +1,132 @@
+# hash=9E7AACCDE67D18A4 excel=16.0.20625 asked=2026-12-23
+== Members_And_Changes
+$Value: change A1 
+$the same Value: change A1 
+$Value2: change A1 
+$Value of several: change A1:B2 
+$Value of areas: change A1,C3:D4 
+$Value from an array: change A1:B2 
+$Formula: change A3 
+$Formula2: change A3 
+$FormulaArray: change B4:B5 
+$part of an array: 
+$FormulaLocal: change C3 
+$NumberFormat: 
+$Font: 
+$Interior: 
+$Style: 
+$ClearFormats: change A1 
+$ClearContents: change A1 
+$ClearContents of nothing: change G1:G9 
+$Value = Empty: change A1 
+$Clear: change A1 
+$Value of a column: change A1:A9 
+$Copy: change C1:C2 
+$Cut: change A1 change D1 
+$Merge: 
+$UnMerge: 
+$Insert: change A2 
+$Delete: change A2 
+$Insert a row: change 3:3 
+$Delete a row: change 3:3 
+$Insert a column: change C:C 
+$FillDown: change A2:A5 
+$AutoFill: select A2:A8 change A4:A8 
+$DataSeries: change A3:A8 
+$Replace: change A2 change A7 change A9 
+$Replace nothing: 
+$Sort: 
+$RemoveDuplicates: change F1:F4 
+$TextToColumns: 
+$AddComment: 
+$Hyperlinks.Add: change K1 
+$ListObjects.Add: select M1:N3 
+$ListRows.Add: change M4:N4 
+$ListColumns.Add: change O1:O4 change O1 
+$ShowTotals: change M5:O5 change M5 change O5 
+$ListRow.Delete: change M2:O2 
+$Name of a table: 
+$Unlist: 
+$Hidden: 
+$RowHeight: 
+$AutoFilter: 
+$AutoFilterMode: 
+$Name: 
+$Names.Add: 
+$Range.Name: 
+$GoalSeek: 
+!1004
+$Characters.Text: change A1 
+$Dirty: 
+$Calculate: 
+$without events: 
+$Subtotal: 
+$RemoveSubtotal: 
+$Value = Value: change U1:U2 
+== Members_And_Selections
+$Select: select B2 
+$Select the same: 
+$Select several: select B2:C3 
+$Activate within: 
+$Activate outside: select E5 
+$Select areas: select A1,C3 
+$Goto: select F6 
+$Show: 
+$Insert: change 2:2 
+$$F$6
+$Delete: change 2:2 
+$$F$6
+$Delete the selected: change F6 
+$$F$6
+$Merge: 
+$Select in a merged one: select A1:A3 
+$Copy: change E1:F1 select E1:F1 
+$$A$1:$A$3
+$End: 
+$another sheet: 
+$back: 
+$AddComment: 
+$$A$1:$A$3
+== Formats_Of_Formulas
+$=TODAY() | m/d/yyyy | m/d/yyyy | m/d/yyyy | m/d/yyyy | General | m/d/yyyy | m/d/yyyy | 0.0 | Normal
+$=NOW() | m/d/yyyy h:mm | m/d/yyyy h:mm | m/d/yyyy h:mm | m/d/yyyy | General | m/d/yyyy h:mm | m/d/yyyy | 0.0 | Normal
+$=A1 | m/d/yyyy | m/d/yyyy | m/d/yyyy | m/d/yyyy | General | m/d/yyyy | m/d/yyyy | 0.0 | Normal
+$=A1+1 | m/d/yyyy | m/d/yyyy | m/d/yyyy | m/d/yyyy | General | m/d/yyyy | m/d/yyyy | 0.0 | Normal
+$=A1-A1 | General | General | General | m/d/yyyy | General | General | m/d/yyyy | 0.0 | Normal
+$=A2 | 0.00 | 0.00 | 0.00 | m/d/yyyy | General | 0.00 | m/d/yyyy | 0.0 | Normal
+$=A3 | 0% | 0% | 0% | m/d/yyyy | General | 0% | 0% | 0.0 | Normal
+$=A4 | $#,##0.00_);($#,##0.00) | $#,##0.00_);($#,##0.00) | $#,##0.00_);($#,##0.00) | m/d/yyyy | General | $#,##0.00_);($#,##0.00) | $#,##0.00_);($#,##0.00) | 0.0 | Normal
+$=SUM(A2:A3) | 0.00 | 0.00 | 0.00 | m/d/yyyy | General | 0.00 | $#,##0.00_);($#,##0.00) | 0.0 | Normal
+$=TIME(1,2,3) | h:mm AM/PM | h:mm AM/PM | h:mm AM/PM | m/d/yyyy | General | h:mm AM/PM | h:mm AM/PM | 0.0 | Normal
+$=DATE(2003,1,2) | m/d/yyyy | m/d/yyyy | m/d/yyyy | m/d/yyyy | General | m/d/yyyy | m/d/yyyy | 0.0 | Normal
+$=A3*A2 | General | General | General | m/d/yyyy | General | General | m/d/yyyy | 0.0 | Normal
+$=IF(TRUE,A1) | General | General | General | m/d/yyyy | General | General | m/d/yyyy | 0.0 | Normal
+$=HYPERLINK("https://example.org/") | General | General | General | m/d/yyyy | General | General | m/d/yyyy | 0.0 | Hyperlink
+$=PMT(0.1,2,3) | $#,##0.00_);[Red]($#,##0.00) | $#,##0.00_);[Red]($#,##0.00) | $#,##0.00_);[Red]($#,##0.00) | m/d/yyyy | General | $#,##0.00_);[Red]($#,##0.00) | $#,##0.00_);[Red]($#,##0.00) | 0.0 | Normal
+$=ROW(A1) | General | General | General | m/d/yyyy | General | General | $#,##0.00_);[Red]($#,##0.00) | 0.0 | Normal
+$m/d/yyyy
+$m/d/yyyy
+B-1
+== Held_Ranges
+E424
+$$A$1:$C$3
+$$B$2:$B$9
+$$B$2,$E$5
+$$B$2,$G$7
+L2
+$Data
+$$A$1:$A$9
+$$A$1:$A$10
+$$A$1:$B$10
+$$A$1:$B$11
+$$E$1:$E$3
+L1
+E424
+E424
+$$6:$6
+L1
+$$D:$D
+L1
+$$H$1:$H$3
+$Changed
+$Changed

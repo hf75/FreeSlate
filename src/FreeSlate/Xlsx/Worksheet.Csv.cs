@@ -263,6 +263,9 @@ public sealed partial class Worksheet
             PutNumberFormat(row, column, code);
     }
 
+    /// <summary>A part of a text a macro splits, read as from a file; formulas are calculated at once.</summary>
+    internal void EnterSplit(int row, int column, string text, Culture culture) => EnterRead(row, column, text, culture, (Workbook.Clock?.Invoke() ?? DateTime.Now).Year, later: false);
+
     /// <summary>Whether a text begins with a function's name and its opening parenthesis: what makes "@SUM(1)" a formula.</summary>
     static bool FunctionCalled(ReadOnlySpan<char> text, Culture culture)
     {

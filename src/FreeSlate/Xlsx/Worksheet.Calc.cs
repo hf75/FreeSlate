@@ -54,6 +54,8 @@ public sealed partial class Worksheet
         if (range.Count > 1 << 22)
             throw new ArgumentException("The range of an array formula is too large.", nameof(range));
         CheckTied(range);
+        if (!range.IsSingleCell && Workbook.Tables.Any(t => ReferenceEquals(t.Sheet, this) && t.Range.Intersects(range)))
+            throw new InvalidOperationException("An array formula of several cells is not allowed in a table.");
         if (style is { } given)
             formula = Notation.Read(formula, range.Row, range.Column, given, name => Workbook.Names.Find(name, this) != null);
         // What the cells held makes way.

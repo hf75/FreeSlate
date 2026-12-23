@@ -347,7 +347,7 @@ public sealed partial class Workbook
         var number = TableMaker.NextId(this) - 1;
         foreach (var table in from.Tables.ToList())
         {
-            number++;
+            HighestTable = ++number;
             if (tables.Contains(table.Name))
             {
                 var next = number + 1;

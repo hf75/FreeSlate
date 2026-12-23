@@ -27,6 +27,9 @@ abstract class LookTarget(Workbook book, VbaObject owner)
 
     public void Change(FormatChange change) => Change(_ => change);
 
+    /// <summary>Whether its lines have the names of a range's edges (xlEdgeLeft …) beside those of a cell's sides (xlLeft …): those of a rule of conditional formatting have not (measured).</summary>
+    public virtual bool HasEdges => true;
+
     /// <summary>What writing Null to a property does: nothing, but where a look says only what was set, it says nothing of it any more.</summary>
     public virtual void Forget(string property)
     {

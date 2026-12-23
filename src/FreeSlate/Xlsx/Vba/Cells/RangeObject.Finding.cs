@@ -209,9 +209,10 @@ sealed partial class RangeObject
                     found.AddRange(sheet.Special(area, SpecialCells.Conditions));
                 break;
             case -4174:
-                foreach (var area in within)
-                    found.AddRange(sheet.Special(area, SpecialCells.Validations));
-                break;
+                // Rule by rule (measured), not row by row.
+                foreach (var area in Excel.ValidationsOf(sheet).SelectMany(v => v.Ranges).SelectMany(r => within.Select(w => w.Intersect(r))).OfType<RangeRef>())
+                    AreaLists.Add(found, area);
+                return found.Count > 0 ? new RangeObject(sheet, found) : throw None();
             case -4173:
                 {
                     var here = Areas[0].First;
