@@ -167,10 +167,13 @@ public sealed partial class PivotTable
         }
     }
 
-    /// <summary>Data fields without a name of their own have that of their measure, as tables on a data model or a server have them.</summary>
+    /// <summary>
+    /// Data fields without a name of their own have that of their measure in tables on a data model or a server; in others they show none
+    /// (measured with the corpus).
+    /// </summary>
     PivotDefinition Named(PivotDefinition read)
     {
-        if (read.DataFields.Exists(d => d.Name.Length == 0) && CacheOrNull?.Fields is { } fields)
+        if (read.DataFields.Exists(d => d.Name.Length == 0) && CacheOrNull is { Fields: { } fields } cache && cache.Root.Element(cache.Main + "cacheHierarchies") != null)
         {
             foreach (var data in read.DataFields)
             {
