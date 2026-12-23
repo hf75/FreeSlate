@@ -14,8 +14,12 @@ public enum DrawingKind
     Shape,
     Connector,
     Group,
-    /// <summary>SmartArt, a slicer, an ink stroke or anything else a sheet can hold: it is kept, and can be moved.</summary>
+    /// <summary>SmartArt, an ink stroke or anything else a sheet can hold: it is kept, and can be moved.</summary>
     Other,
+    /// <summary>A slicer (<see cref="SheetDrawing.Slicer"/>).</summary>
+    Slicer,
+    /// <summary>A timeline (<see cref="SheetDrawing.Timeline"/>).</summary>
+    Timeline,
 }
 
 /// <summary>What becomes of an object when the cells beneath it move or change their size.</summary>
@@ -32,7 +36,7 @@ public enum DrawingPlacement
 /// An object on a sheet: a picture, a chart, a shape. Places and sizes are in points (a pixel at 100 percent is three
 /// quarters of one), counted from the sheet's first corner.
 /// </summary>
-public sealed class SheetDrawing
+public sealed partial class SheetDrawing
 {
     static readonly XNamespace Xdr = "http://schemas.openxmlformats.org/drawingml/2006/spreadsheetDrawing";
     static readonly XNamespace A = "http://schemas.openxmlformats.org/drawingml/2006/main";
@@ -101,6 +105,8 @@ public sealed class SheetDrawing
         "cxnSp" => DrawingKind.Connector,
         "grpSp" => DrawingKind.Group,
         "graphicFrame" when Data()?.Attribute("uri")?.Value.Contains("/chart", StringComparison.Ordinal) == true => DrawingKind.Chart,
+        "graphicFrame" when SlicerName != null => DrawingKind.Slicer,
+        "graphicFrame" when TimelineName != null => DrawingKind.Timeline,
         _ => DrawingKind.Other,
     };
 
