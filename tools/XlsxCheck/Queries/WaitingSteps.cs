@@ -16,7 +16,7 @@ sealed class WaitingSteps : SmallSteps
     public override string Name => "waiting";
 
     /// <summary>A thread with a queue of things to do, as that of a window or a browser.</summary>
-    sealed class Loop : SynchronizationContext
+    internal sealed class Loop : SynchronizationContext
     {
         readonly Queue<(SendOrPostCallback Do, object? With)> next = new();
         readonly Queue<Action> later = new();
@@ -72,7 +72,7 @@ sealed class WaitingSteps : SmallSteps
     }
 
     /// <summary>What a program can reach, which it has only a while later.</summary>
-    sealed class Late(Loop loop) : IConnectionSource, IMashupHost
+    internal sealed class Late(Loop loop) : IConnectionSource, IMashupHost
     {
         public Dictionary<string, string> All { get; } = [];
         public List<string> Asked { get; } = [];

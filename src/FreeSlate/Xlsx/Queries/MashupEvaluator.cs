@@ -46,7 +46,7 @@ sealed class MashupEvaluator : IQueryEvaluator
     /// </summary>
     static SourceTable Table(string query, MValue value)
     {
-        var result = value.Kind switch { MKind.Null => QueryResult.Null, _ when Enum.TryParse<QueryResult>(value.Kind.ToString(), out var named) => named, _ => QueryResult.Other };
+        var result = Previewing.KindOf(value);
         switch (value)
         {
             case MTable table:
@@ -150,7 +150,8 @@ sealed class MashupEvaluator : IQueryEvaluator
         return to != 0 ? number.TryWhole(out var whole) && whole >= from && whole <= to : type is not ("Decimal.Type" or "Percentage.Type" or "Currency.Type") || number.TryDecimal(out _);
     }
 
-    static SourceType TypeOf(MType type) => type.Base switch
+    /// <summary>What the values of a column of a type are, for a sheet.</summary>
+    internal static SourceType TypeOf(MType type) => type.Base switch
     {
         MTypeBase.None or MTypeBase.AnyNonNull => SourceType.Any,
         MTypeBase.Logical => SourceType.Logical,
