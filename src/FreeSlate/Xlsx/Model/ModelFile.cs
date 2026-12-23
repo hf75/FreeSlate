@@ -15,4 +15,17 @@ public static class ModelFile
         ArgumentNullException.ThrowIfNull(part);
         return ModelReader.Read(part);
     }
+
+    /// <summary>
+    /// Writes a model. One that was read and says what it said gives the bytes it was read from; of one whose measures, formats or relationships
+    /// are others the values stay as they were packed.
+    /// </summary>
+    /// <exception cref="InvalidOperationException">
+    /// Excel would not take the model: columns of a table have different numbers of values, a relationship leads to a column with a value twice.
+    /// </exception>
+    public static byte[] Write(DataModel model)
+    {
+        ArgumentNullException.ThrowIfNull(model);
+        return ModelWriter.Write(model);
+    }
 }

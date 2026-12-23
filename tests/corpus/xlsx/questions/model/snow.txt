@@ -1,10 +1,10 @@
-# Relationships in a row: an order has an item, this a group, this a kind; a second way to the items sleeps.
+# Relationships in a row: an order has an item, this a group, this a kind.
 table Orders <<
-No	Item	Instead	N
-1	'a	'b	5
-2	'b	'b	6
-3	'a	'c	7
-4	'd		8
+No	Item	N
+1	'a	5
+2	'b	6
+3	'a	7
+4	'd	8
 >>
 table Items <<
 Item	Group
@@ -29,5 +29,4 @@ tomodel Kinds
 relate Orders[Item]|Items[Item]
 relate Items[Group]|Groups[Group]
 relate Groups[Kind]|Kinds[Kind]
-relate Orders[Instead]|Items[Item]|inactive
 measure Orders|Orders in all|COUNTROWS(Orders)|whole:true

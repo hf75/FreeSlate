@@ -1,0 +1,42 @@
+# 0ae9a9f2a0727816 Excel 16.0.20625
+table Orders: 4 rows
+column Orders[No]: WholeNumber
+column Orders[Item]: Text
+column Orders[N]: WholeNumber
+measure Orders[Orders in all]; format #,0; = COUNTROWS(Orders)
+table Items: 3 rows
+column Items[Item]: Text
+column Items[Group]: Text
+table Groups: 2 rows
+column Groups[Group]: Text
+column Groups[Kind]: WholeNumber
+table Kinds: 2 rows
+column Kinds[Kind]: WholeNumber
+column Kinds[Name]: Text
+relationship Orders[Item] -> Items[Item]
+relationship Items[Group] -> Groups[Group]
+relationship Groups[Kind] -> Kinds[Kind]
+values Orders[No]: bd8eb327f4739e96
+values Orders[Item]: 509c0c45db9ed920
+values Orders[N]: bd8eb327f4725f96
+values Orders: 813adccd9a0ccbb5
+row Orders: 1 | "a" | 5
+row Orders: 2 | "b" | 6
+row Orders: 3 | "a" | 7
+row Orders: 4 | "d" | 8
+values Items[Item]: 7c85e63463e71a7d
+values Items[Group]: 7c85de3463508f95
+values Items: bb5845ded142b8f2
+row Items: "a" | "g"
+row Items: "b" | "h"
+row Items: "c" | "g"
+values Groups[Group]: a865ca22ec8ea9e3
+values Groups[Kind]: 5ec75b93fa39d309
+values Groups: d44ca8d96ff63192
+row Groups: "g" | 1
+row Groups: "h" | 2
+values Kinds[Kind]: 5ec75b93fa39d309
+values Kinds[Name]: 91a6730544bd5561
+values Kinds: 8ed77993a5a5f093
+row Kinds: 1 | "small"
+row Kinds: 2 | "big"

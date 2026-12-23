@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Xml;
 using System.Xml.Linq;
 
 namespace FreeSlate.Xlsx.Model.Storage;
@@ -48,10 +49,11 @@ static class ModelReader
             var name = dimension.Text("Name");
             if (name.Length == 0 || model[name] != null)
                 throw new InvalidDataException("The data model has a table without a name of its own.");
-            var table = model.AddTable(name);
+            var table = model.Add(name);
             table.Id = id;
             table.Description = dimension.Text("Description");
             table.Hidden = shownAs.Text("Visible") == "false";
+            table.Formula = dimension.Annotation(Definitions.TableFormula)?.Value is { Length: > 0 } formula ? formula : null;
             var storage = new StoredTable
             {
                 Id = id,
@@ -65,6 +67,12 @@ static class ModelReader
                 Storage = StorageObject.Read(StorageFile(group).Bytes()),
             };
             stored.Tables.Add(storage);
+            if (storage.Partition != null && DefinitionText.Object(storage.Partition, "Partition").Child("Source") is { } source && source.TypeOf() == "QueryBinding")
+            {
+                table.SourceKind = ModelSourceKind.External;
+                table.DataSourceId = source.Text("DataSourceID");
+                table.Source = Queried(source.Text("QueryDefinition"));
+            }
             ReadColumns(storage, dimension, shownAs);
             ReadHierarchies(storage, dimension, shownAs);
         }
@@ -72,8 +80,21 @@ static class ModelReader
         void ReadColumns(StoredTable of, XElement dimension, XElement shownAs)
         {
             var values = new Dictionary<string, StorageObject>(StringComparer.Ordinal);
+            // Each column has a value or a blank for each row (Excel keeps blanks of one whose formula is wrong). One without any has blanks too: as many as
+            // the values of another prove that there are, not as many as the description says.
+            StorageObject? full = null;
+            var rows = 0;
             foreach (var column in of.Storage.Collection("Columns"))
+            {
+                var count = Segments.Rows(column.Collection("Segments"));
+                if (count == 0)
+                    continue;
                 values.TryAdd(column.Name, column);
+                full ??= column;
+                if (rows != 0 && rows != count)
+                    throw new InvalidDataException($"The columns of the table {of.Table.Name} of the data model have different numbers of rows.");
+                rows = count;
+            }
             var hidden = shownAs.Items("Attributes").Where(a => a.Text("AttributeHierarchyVisible") == "false").Select(a => a.Text("AttributeID")).ToHashSet(StringComparer.Ordinal);
             // A table of dates says of itself that it is one of time, and of one column that it has the dates.
             var dates = dimension.Text("Type") == "Time";
@@ -88,11 +109,11 @@ static class ModelReader
                     throw new InvalidDataException($"The table {of.Table.Name} of the data model has a column without a name of its own.");
                 values.TryGetValue(id, out var storage);
                 var type = TypeOf(key.Text("DataType"), storage);
-                var count = storage == null ? 0 : Segments.Rows(storage.Collection("Segments"));
                 ModelColumn column = null!;
-                column = of.Table.AddColumn(name, type, count, () =>
+                column = of.Table.AddColumn(name, type, rows, () =>
                 {
-                    var data = storage == null ? ModelData.Empty(type) : ColumnNumbers.Read(type, storage, file => backup[$"{of.DimensionGroup.Folder}\\{file}"]).ToData();
+                    var data = storage != null ? ColumnNumbers.Read(type, storage, FileOf).ToData()
+                        : ModelData.From(type, full == null ? [] : new int[ColumnNumbers.Codes(full, FileOf).Length], [ModelValue.Blank]);
                     of.Loaded[column] = data;
                     return data;
                 });
@@ -103,8 +124,13 @@ static class ModelReader
                     of.Table.DateColumn ??= column;
                 else
                     column.Category = Category(attribute);
-                if (key.Child("Source") is { } source && source.TypeOf() == "ExpressionBinding")
-                    column.Formula = source.Text("Expression");
+                if (key.Child("Source") is { } source)
+                {
+                    if (source.TypeOf() == "ExpressionBinding")
+                        column.Formula = source.Text("Expression");
+                    else if (source.TypeOf() == "ColumnBinding" && XmlConvert.DecodeName(source.Text("ColumnID")) is { Length: > 0 } called && called != name)
+                        column.Source = called;
+                }
                 of.Columns.TryAdd(id, column);
             }
             foreach (var attribute in dimension.Items("Attributes"))
@@ -112,6 +138,8 @@ static class ModelReader
                 if (attribute.Text("OrderBy") is "AttributeKey" or "AttributeName" && of.Columns.TryGetValue(attribute.Text("ID"), out var column))
                     column.SortBy = of.Columns.GetValueOrDefault(attribute.Text("OrderByAttributeID"));
             }
+
+            BackupFile? FileOf(string name) => backup[$"{of.DimensionGroup.Folder}\\{name}"];
         }
 
         void ReadHierarchies(StoredTable of, XElement dimension, XElement shownAs)
@@ -121,7 +149,7 @@ static class ModelReader
             {
                 if (definition.Text("Name") is not { Length: > 0 } name)
                     continue;
-                var hierarchy = of.Table.AddHierarchy(name);
+                var hierarchy = of.Table.AddRead(name);
                 of.Hierarchies.TryAdd(definition.Text("ID"), hierarchy);
                 hierarchy.Description = definition.Text("Description");
                 hierarchy.Hidden = hidden.Contains(definition.Text("ID"));
@@ -143,7 +171,7 @@ static class ModelReader
                 var id = relationship.Text("ID");
                 var active = from.MeasureGroup == null || DefinitionText.Object(from.MeasureGroup, "MeasureGroup").Items("Dimensions").Any(d => d.TypeOf() == "ReferenceMeasureGroupDimension" && d.Text("RelationshipID") == id);
                 if (many.Type == one.Type)
-                    from.Relationships.TryAdd(id, model.Relate(many, one, active));
+                    from.Relationships.TryAdd(id, model.Add(many, one, active));
 
                 ModelColumn? End(string name)
                 {
@@ -153,6 +181,17 @@ static class ModelReader
                 }
             }
         }
+    }
+
+    /// <summary>What a query of a whole table asks for: Types in "SELECT [Types].* FROM [Types]", as Excel writes it for its own queries; any other query as it is.</summary>
+    static string Queried(string query)
+    {
+        var words = query.Trim();
+        var from = words.LastIndexOf(" FROM [", StringComparison.OrdinalIgnoreCase);
+        if (from < 0 || words[^1] != ']')
+            return words;
+        var name = words[(from + 6)..];
+        return words[..from].TrimEnd() == $"SELECT {name}.*" ? name[1..^1].Replace("]]", "]") : words;
     }
 
     /// <summary>The document that defines the object of a group: its first file.</summary>
