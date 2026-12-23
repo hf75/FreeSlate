@@ -2539,14 +2539,15 @@ areas:
           and marks of notes over them, on screen and paper; pictures that show each other end after five levels.
           AddLinkedPicture makes one, and SheetDrawing.Formula names, changes and takes away its cells; the metafile
           for programs that paint nothing is written by the engine (Metafiles/MetafileWriter). Checked by small live,
-          make 26-objects and the windows and pages of o-objects. The copy of the picture Excel writes into the VML
-          for versions before 2010 is not written.
+          make 26-objects and the windows and pages of o-objects and o-turned. The copy of the picture Excel writes into
+          the VML for versions before 2010 is not written.
         office: >-
           The formula takes a range, a cell or a name for one, on another sheet too, and refuses unions, OFFSET,
           INDIRECT, references to tables and unknown names; an ordinary picture given one takes the size of the range
           and loses its fill and line. After opening Excel shows the picture the file keeps, and paints all anew when
           a cell changes. The picture has the gridlines its sheet shows, and on paper the gridlines and headings that
-          sheet prints; on a sheet not shown since the workbook was opened Excel prints the kept picture.
+          sheet prints; cells of a sheet from right to left stand in it as they do there. On a sheet not shown since the
+          workbook was opened Excel prints the kept picture.
 
       - id: drawing.hyperlinks
         title: Hyperlinks on objects
