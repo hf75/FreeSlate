@@ -219,21 +219,22 @@ static partial class Definitions
             .And(New("DimensionID", column.Table), New("Attributes", New("Attribute", New("AttributeID", column.Column))));
 
     /// <summary>What counts the rows of a table and tells which tables it is related to.</summary>
+    /// <param name="count">What the measure that counts them is called.</param>
     /// <param name="query">Whether a query fills the table.</param>
-    public static XElement MeasureGroup(string database, string id, string name, bool query, DateTime now) =>
+    public static XElement MeasureGroup(string database, string id, string name, string count, bool query, DateTime now) =>
         Document(Object("MeasureGroup", name, id, 0, now)
             .With($"LastProcessed={Time(now)} Type=Regular DataAggregation=DataAndCacheAggregatable AggregationPrefix StorageMode@ddl200_200=InMemory ProcessingPriority=0 StorageLocation " +
                   "IgnoreUnrelatedDimensions=true EstimatedRows=0")
             .And(Errors()).With("ProcessingMode=Regular")
-            .And(Caching(), New("Measures", New("Measure", New("Name", Count(name)), New("ID", id))
+            .And(Caching(), New("Measures", New("Measure", New("Name", count), New("ID", id))
                     .With("Description AggregateFunction=Count DataType=BigInt Visible=false MeasureExpression DisplayFolder FormatString BackColor ForeColor FontName FontSize FontFlags")
                     .And(Values("Source", "BigInt", 8, "Automatic").And(Typed("Source", "RowBinding", New("TableID", query ? XmlConvert.EncodeLocalName(id) : "TableID")))).With("Translations")),
                 New("Dimensions", Typed("Dimension", "DegenerateMeasureGroupDimension", New("Attributes")).With("ddl200_200:ShareDimensionStorage=Shared").And(New("CubeDimensionID", id))))
             .With($"Translations StructureVersion=0 CacheVersion=1 DataVersion=0 LastBindingChange=1601-01-01T00:00:00 AggregationDesignFileList").And(New("PartitionFileList", id + ".1.prt.xml")),
             database, "Model");
 
-    /// <summary>What the measure that counts the rows of a table is called.</summary>
-    public static string Count(string table) => "__XL_Count " + table;
+    /// <summary>What the names of the measures begin with that count the rows of tables.</summary>
+    public const string Count = "__XL_Count ";
 
     /// <summary>How a measure group shows a column of a table; null for the type stands for the column that numbers the rows.</summary>
     /// <param name="one">Whether rows of other tables look for its values, so that a blank is an error.</param>

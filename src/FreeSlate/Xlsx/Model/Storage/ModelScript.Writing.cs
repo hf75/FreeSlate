@@ -245,6 +245,8 @@ static partial class ModelScript
         var table = ScriptText.Quote(measure.Table.Name, '\'', '\'');
         foreach (var (_, name, formula) in parts)
         {
+            if (name.Length > DataModel.LongestMeasure)
+                throw new InvalidOperationException($"The name of the key figure {measure.Name} is too long: that of its measure {name} has more than {DataModel.LongestMeasure} characters.");
             string closed;
             try
             {

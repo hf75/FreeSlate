@@ -62,7 +62,7 @@ static partial class ModelScript
         {
             if (helpers.ContainsKey(measure.Name) || model[measure.Table] is not { } table || model.Measure(measure.Name) != null || table[measure.Name] != null || measure.Name.Length == 0)
                 continue;
-            var added = table.AddMeasure(measure.Name, measure.Formula);
+            var added = table.AddRead(measure.Name, measure.Formula);
             added.Implicit = measure.Implicit;
             if (looks.TryGetValue(measure.Name, out var look))
             {

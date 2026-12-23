@@ -20,22 +20,45 @@ public sealed partial class DataModel
     /// <summary>The language texts are compared and sorted in, by its number for Windows (1033 for English, 1031 for German).</summary>
     public int Language { get; set; } = 1033;
 
+    /// <summary>
+    /// How long the name of a table, a column, a hierarchy or a level may be. Excel cuts the names of a sheet's tables and columns to this, and
+    /// refuses a file with longer ones; names of measures may have 255 characters.
+    /// </summary>
+    internal const int LongestName = 100, LongestMeasure = 255;
+
+    /// <summary>A name as Excel's engine takes it: it leaves out blanks at the ends of all but those of measures.</summary>
+    /// <exception cref="InvalidOperationException">The name is too long.</exception>
+    internal static string Named(string name)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(name);
+        name = name.Trim(' ', '\t', '\r', '\n');
+        return name.Length <= LongestName ? name : throw new InvalidOperationException($"The name {name} has more than {LongestName} characters.");
+    }
+
     /// <summary>The table of a name (case does not count); null where there is none.</summary>
     public ModelTable? this[string name] => tables.Find(t => Same(t.Name, name));
 
     /// <summary>The measure of a name (case does not count); null where there is none.</summary>
     public ModelMeasure? Measure(string name) => Measures.FirstOrDefault(m => Same(m.Name, name));
 
-    /// <summary>Adds a table without columns.</summary>
-    /// <exception cref="InvalidOperationException">There is one of the name, or it is "Measures", which all measures of a model stand under.</exception>
+    /// <summary>Adds a table without columns. Blanks at the ends of its name are left out, here and with columns and hierarchies.</summary>
+    /// <exception cref="InvalidOperationException">
+    /// There is one of the name, it has more than 100 characters, or it is "Measures", which all measures of a model stand under.
+    /// </exception>
     public ModelTable AddTable(string name)
     {
-        ArgumentException.ThrowIfNullOrEmpty(name);
+        name = Named(name);
         if (this[name] != null)
             throw new InvalidOperationException($"The model has a table {name}.");
         // Excel refuses a file with such a table; the table Measures of a sheet it calls "A" in the model.
         if (Same(name, "Measures"))
             throw new InvalidOperationException($"A table of a data model cannot be called {name}.");
+        return Add(name);
+    }
+
+    /// <summary>Adds a table as a file has it.</summary>
+    internal ModelTable Add(string name)
+    {
         var table = new ModelTable(this, name);
         tables.Add(table);
         Changed();
@@ -47,7 +70,7 @@ public sealed partial class DataModel
     /// <exception cref="InvalidOperationException">There is one of the name.</exception>
     public ModelTable AddTable(string name, string formula)
     {
-        ArgumentException.ThrowIfNullOrEmpty(name);
+        name = Named(name);
         ArgumentNullException.ThrowIfNull(formula);
         if (this[name] != null)
             throw new InvalidOperationException($"The model has a table {name}.");
@@ -72,7 +95,10 @@ public sealed partial class DataModel
     /// </summary>
     /// <param name="from">The column with the keys, in the table with many rows for one.</param>
     /// <param name="to">The column whose values are unique.</param>
-    /// <exception cref="InvalidOperationException">The columns are of one table, of different types, or the second has values twice.</exception>
+    /// <exception cref="InvalidOperationException">
+    /// The columns are of one table, of different types, or related already; relationships lead from the second table to the first; or active ones
+    /// lead from the first to the second on another way.
+    /// </exception>
     public ModelRelationship Relate(ModelColumn from, ModelColumn to, bool active = true)
     {
         ArgumentNullException.ThrowIfNull(from);
@@ -81,10 +107,56 @@ public sealed partial class DataModel
             throw new InvalidOperationException("A relationship joins two tables.");
         if (from.Type != to.Type)
             throw new InvalidOperationException($"The columns {from} and {to} are of different types.");
-        var relationship = new ModelRelationship(from, to) { Active = active };
+        if (relationships.Exists(r => r.From == from && r.To == to))
+            throw new InvalidOperationException($"The columns {from} and {to} are related already.");
+        // Excel refuses a file whose relationships go in a circle, active or not.
+        if (Led(to.Table, _ => true).Contains(from.Table))
+            throw new InvalidOperationException($"Relationships lead from the table {to.Table.Name} to {from.Table.Name} already.");
+        if (active)
+            CheckWays(from.Table, to.Table, null);
+        return Add(from, to, active);
+    }
+
+    /// <summary>Adds a relationship as a file has it.</summary>
+    internal ModelRelationship Add(ModelColumn from, ModelColumn to, bool active)
+    {
+        var relationship = new ModelRelationship(from, to, active);
         relationships.Add(relationship);
         Changed();
         return relationship;
+    }
+
+    /// <summary>
+    /// Makes sure that an active relationship between two tables does not open a second way between any. Excel does not make such a relationship
+    /// active, and a file that has it gives errors where a filter could take both ways (measured with one from A to C beside those from A to B and
+    /// from B to C).
+    /// </summary>
+    internal void CheckWays(ModelTable from, ModelTable to, ModelRelationship? itself)
+    {
+        bool IsActive(ModelRelationship r) => r.Active && r != itself;
+        var ends = Led(to, IsActive);
+        foreach (var start in Led(from, IsActive, true))
+        {
+            if (Led(start, IsActive).FirstOrDefault(ends.Contains) is { } end)
+                throw new InvalidOperationException($"Active relationships lead from the table {start.Name} to {end.Name} already; the one from {from.Name} to {to.Name} cannot be active too.");
+        }
+    }
+
+    /// <summary>The tables relationships lead to from a table, that one among them; or, going back, those they come from.</summary>
+    HashSet<ModelTable> Led(ModelTable table, Func<ModelRelationship, bool> which, bool back = false)
+    {
+        var found = new HashSet<ModelTable> { table };
+        var open = new Queue<ModelTable>(found);
+        while (open.TryDequeue(out var next))
+        {
+            foreach (var relationship in relationships.Where(which))
+            {
+                ModelTable from = relationship.From.Table, to = relationship.To.Table;
+                if ((back ? to : from) == next && found.Add(back ? from : to))
+                    open.Enqueue(back ? from : to);
+            }
+        }
+        return found;
     }
 
     public void Remove(ModelRelationship relationship)
@@ -183,21 +255,34 @@ public sealed class ModelTable
     /// Adds a column with its values, one for each row. Texts become what Excel's engine makes of them: they lose blanks at their end, and of those
     /// that differ in the case of letters only the first is kept.
     /// </summary>
-    /// <exception cref="InvalidOperationException">There is one of the name, or the table has another number of rows.</exception>
+    /// <exception cref="InvalidOperationException">
+    /// The table has a column, measure or hierarchy of the name, or another number of rows; or the name has more than 100 characters.
+    /// </exception>
     public ModelColumn AddColumn(string name, ModelData data) => AddColumn(name, data, null);
 
     ModelColumn AddColumn(string name, ModelData data, string? formula)
     {
-        ArgumentException.ThrowIfNullOrEmpty(name);
+        name = Free(name);
         ArgumentNullException.ThrowIfNull(data);
-        if (this[name] != null)
-            throw new InvalidOperationException($"The table {Name} has a column {name}.");
         if (columns.Count > 0 && data.Count != Rows)
             throw new InvalidOperationException($"The table {Name} has {Rows} rows, the column {data.Count}.");
         var column = new ModelColumn(this, name, data.Loaded(formula != null)) { Formula = formula };
         columns.Add(column);
         Model.Changed();
         return column;
+    }
+
+    /// <summary>A name for a column as the engine takes it, where nothing in the table is called so: Excel refuses a file with two things of a name.</summary>
+    string Free(string name)
+    {
+        name = DataModel.Named(name);
+        if (this[name] != null)
+            throw new InvalidOperationException($"The table {Name} has a column {name}.");
+        if (measures.Exists(m => DataModel.Same(m.Name, name)))
+            throw new InvalidOperationException($"The table {Name} has a measure {name}.");
+        if (hierarchies.Exists(h => DataModel.Same(h.Name, name)))
+            throw new InvalidOperationException($"The table {Name} has a hierarchy {name}.");
+        return name;
     }
 
     /// <summary>Adds a column of a file, whose values are read when they are asked for.</summary>
@@ -209,13 +294,21 @@ public sealed class ModelTable
     }
 
     /// <summary>Adds a measure: a formula in DAX, calculated for whatever cell of a pivot table asks for it.</summary>
-    /// <exception cref="InvalidOperationException">The model has a measure of the name, or the table a column.</exception>
+    /// <exception cref="InvalidOperationException">The model has a measure of the name, or the table a column; or the name has more than 255 characters.</exception>
     public ModelMeasure AddMeasure(string name, string formula)
     {
         ArgumentException.ThrowIfNullOrEmpty(name);
         ArgumentNullException.ThrowIfNull(formula);
         if (Model.Measure(name) != null || this[name] != null)
             throw new InvalidOperationException($"There is a measure or column {name}.");
+        if (name.Length > DataModel.LongestMeasure)
+            throw new InvalidOperationException($"The name {name} has more than {DataModel.LongestMeasure} characters.");
+        return AddRead(name, formula);
+    }
+
+    /// <summary>Adds a measure as a file has it.</summary>
+    internal ModelMeasure AddRead(string name, string formula)
+    {
         var measure = new ModelMeasure(this, name, formula);
         measures.Add(measure);
         Model.Changed();
@@ -223,9 +316,18 @@ public sealed class ModelTable
     }
 
     /// <summary>Adds a hierarchy: columns from the coarsest to the finest, which pivot tables open level by level.</summary>
+    /// <exception cref="InvalidOperationException">The table has a hierarchy or a column of the name, or it has more than 100 characters.</exception>
     public ModelHierarchy AddHierarchy(string name, params ReadOnlySpan<ModelColumn> levels)
     {
-        ArgumentException.ThrowIfNullOrEmpty(name);
+        name = DataModel.Named(name);
+        if (this[name] != null || hierarchies.Exists(h => DataModel.Same(h.Name, name)))
+            throw new InvalidOperationException($"The table {Name} has a hierarchy or column {name}.");
+        return AddRead(name, levels);
+    }
+
+    /// <summary>Adds a hierarchy as a file has it.</summary>
+    internal ModelHierarchy AddRead(string name, params ReadOnlySpan<ModelColumn> levels)
+    {
         var hierarchy = new ModelHierarchy(this, name);
         foreach (var level in levels)
             hierarchy.Levels.Add(new ModelLevel(level.Name, level));
@@ -239,10 +341,8 @@ public sealed class ModelTable
     /// <exception cref="InvalidOperationException">There is one of the name.</exception>
     public ModelColumn AddColumn(string name, string formula)
     {
-        ArgumentException.ThrowIfNullOrEmpty(name);
+        name = Free(name);
         ArgumentNullException.ThrowIfNull(formula);
-        if (this[name] != null)
-            throw new InvalidOperationException($"The table {Name} has a column {name}.");
         return AddColumn(name, Dax.Recalculation.Column(this, formula, name, DaxOptions.Default), formula);
     }
 
@@ -446,7 +546,7 @@ public sealed class ModelKpi
 /// </summary>
 public sealed class ModelRelationship
 {
-    internal ModelRelationship(ModelColumn from, ModelColumn to) => (From, To) = (from, to);
+    internal ModelRelationship(ModelColumn from, ModelColumn to, bool active) => (From, To, this.active) = (from, to, active);
 
     /// <summary>The column with the keys, in the table with many rows for one.</summary>
     public ModelColumn From { get; }
@@ -455,17 +555,20 @@ public sealed class ModelRelationship
     public ModelColumn To { get; }
 
     /// <summary>Whether filters follow it without a measure asking for it.</summary>
+    /// <exception cref="InvalidOperationException">Active relationships lead from the one table to the other on another way.</exception>
     public bool Active
     {
         get => active;
         set
         {
+            if (value && !active)
+                From.Table.Model.CheckWays(From.Table, To.Table, this);
             active = value;
             From.Table.Model.Changed();
         }
     }
 
-    bool active = true;
+    bool active;
 
     public override string ToString() => $"{From} -> {To}";
 }

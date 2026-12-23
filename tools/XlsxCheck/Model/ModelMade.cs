@@ -28,6 +28,7 @@ sealed class ModelMade : IDisposable
         ("pivot", m => m.Pivot()),
         ("texts", m => m.Texts()),
         ("words", m => m.Words()),
+        ("long", m => m.Long()),
         ("rows", m => m.Rows()),
         ("wide", m => m.Wide()),
     ];
@@ -133,7 +134,7 @@ sealed class ModelMade : IDisposable
             return table;
         table.SourceKind = ModelSourceKind.Worksheet;
         table.Source = name;
-        var sheet = Book.AddSheet(name);
+        var sheet = Book.AddSheet(name[..Math.Min(name.Length, 31)]);
         for (var i = 0; i < titles.Length; i++)
         {
             sheet[0, i] = titles[i];
@@ -311,6 +312,19 @@ sealed class ModelMade : IDisposable
     {
         var words = Table("Words", "Key0 Key2 LCID1033 Member_Key Catalog_Name Cube_Name Is_PlaceholderMember Name Name_", ["1 2 3 4 5 6 7 'a 'b", "2 3 4 5 6 7 8 'c 'd"]);
         Computed(words, "Key3", "Words[Name]&\" \"", ModelType.Text, row => ModelValue.Of(words["Name"]!.Data[row].Text + " "));
+    }
+
+    /// <summary>Names as long as Excel takes them, of tables that begin alike too, whose rows are counted by measures with shorter names.</summary>
+    void Long()
+    {
+        string Name(char first, int length) => string.Concat(Enumerable.Range(0, length).Select(i => (char)('a' + (first - 'a' + i) % 26)));
+        ModelTable sales = Table(Name('a', 90), $"Key {Name('b', 100)}", ["1 2", "2 3", "2 5"]), items = Table(Name('c', 100), $"Key {Name('d', 100)}", ["1 'a", "2 'b"]);
+        foreach (var length in (int[])[89, 100, 99])
+            Table(Name('a', length), "Whole", ["1", "2", "3"], loose: true);
+        Model.Relate(sales["Key"]!, items["Key"]!);
+        items.AddHierarchy(Name('e', 100)).Levels.AddRange([new ModelLevel(Name('f', 100), items[Name('d', 100)]!), new ModelLevel("Key", items["Key"]!)]);
+        sales.AddMeasure(Name('g', 255), $"SUM('{sales.Name}'[{Name('b', 100)}])");
+        sales.AddMeasure(Name('h', 247), $"[{Name('g', 255)}]*2").Kpi = new ModelKpi { Target = "20", Status = $"IF([{Name('g', 255)}]>5,1,-1)", StatusPicture = "Traffic Light - Single" };
     }
 
     void English()

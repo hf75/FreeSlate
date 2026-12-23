@@ -16,6 +16,7 @@ sealed class ModelSmall : SmallSteps
         Changes();
         KeyFigures();
         Names();
+        Ways();
         Refusals();
         Parts(folder);
         Damage();
@@ -207,7 +208,76 @@ sealed class ModelSmall : SmallSteps
         Is("texts that are calculated", "a |a |a", Texts(table["Row"]!));
         Is("texts that are calculated, read again", "a |a |a", Texts(ModelFile.Read(ModelFile.Write(model))["T"]!["Row"]!));
 
+        // Names without blanks at their ends, of 100 characters at most; the measures that count rows have names of their own (measured with such tables).
+        var letters = string.Concat(Enumerable.Range(0, 300).Select(i => (char)('a' + i % 26)));
+        model = new DataModel();
+        Is("a name with blanks", "a b", model.AddTable("\ta b \n").Name);
+        Refused<InvalidOperationException>("the same name with blanks", () => model.AddTable(" a b"));
+        Refused<InvalidOperationException>("a table with a long name", () => model.AddTable(letters[..101]));
+        foreach (var name in (string[])[letters[..89], letters[..90], letters[..100], letters[..98] + " 1"])
+            model.AddTable(name);
+        table = model.AddTable("Same");
+        table.AddColumn(" x ", ModelData.From(ModelType.WholeNumber, [1, 2]));
+        table.AddColumn(letters[..100], ModelData.From(ModelType.WholeNumber, [1, 2]));
+        Refused<InvalidOperationException>("a column with a long name", () => table.AddColumn(letters[..101], ModelData.From(ModelType.WholeNumber, [1, 2])));
+        Refused<InvalidOperationException>("a column called like another", () => table.AddColumn("X", ModelData.From(ModelType.WholeNumber, [1, 2])));
+        Refused<InvalidOperationException>("a hierarchy called like a column", () => table.AddHierarchy("X ", table["x"]!));
+        table.AddHierarchy("Path", table["x"]!, table[letters[..100]]!);
+        Refused<InvalidOperationException>("a hierarchy called like another", () => table.AddHierarchy("path", table["x"]!));
+        Refused<InvalidOperationException>("a column called like a hierarchy", () => table.AddColumn("PATH", ModelData.From(ModelType.WholeNumber, [1, 2])));
+        table.AddMeasure(letters[..247], "SUM(Same[x])").Kpi = new ModelKpi { Target = "4", Status = "1", Trend = "0" };
+        Refused<InvalidOperationException>("a measure with a long name", () => table.AddMeasure(letters[..256], "1"));
+        Refused<InvalidOperationException>("a column called like a measure", () => table.AddColumn(letters[..247], "1"));
+        part = ModelFile.Write(model);
+        Is("names of counts", "__XL_Count a b|1|" + letters[..89] + "|1|" + letters[..88] + "|0|" + letters[..88] + "1|0|" + letters[..88] + "2|0|__XL_Count Same|1",
+            string.Join('|', Files(part).Where(f => f.Key.EndsWith(".det.xml", StringComparison.Ordinal)).Select(f => DefinitionText.Object(DefinitionText.Read(f.Value), "MeasureGroup"))
+                .Select(g => (Name: g.Items("Measures").First().Text("Name"), Whole: "__XL_Count " + g.Text("Name")))
+                .Select(g => (g.Name.StartsWith("__XL_Count abc", StringComparison.Ordinal) ? g.Name[11..] : g.Name) + (g.Name == g.Whole ? "|1" : "|0"))));
+        var again = ModelFile.Read(part);
+        Is("long names read again", true, again.Tables.Select(t => t.Name).SequenceEqual(model.Tables.Select(t => t.Name)) && again.Measure(letters[..247])?.Kpi?.Target == "4" && again["Same"]![letters[..100]] != null);
+        table.AddMeasure(letters[..248], "1").Kpi = new ModelKpi { Target = "4", Status = "1" };
+        Refused<InvalidOperationException>("a key figure with a long name", () => ModelFile.Write(model));
+        table.Remove(model.Measure(letters[..248])!);
+        table.Hierarchies[0].Levels.Add(new ModelLevel("X ", table["x"]!));
+        Refused<InvalidOperationException>("a level twice", () => ModelFile.Write(model));
+
         static string Texts(ModelColumn column) => string.Join('|', Enumerable.Range(0, column.Data.Count).Select(i => column.Data[i].Text));
+    }
+
+    /// <summary>Relationships Excel does not take: a circle, and a second way between two tables over active ones.</summary>
+    void Ways()
+    {
+        var model = new DataModel();
+        ModelTable a = Table("A"), b = Table("B"), c = Table("C"), d = Table("D");
+        var first = model.Relate(a["x"]!, b["k"]!);
+        Refused<InvalidOperationException>("the same relationship twice", () => model.Relate(a["x"]!, b["k"]!, false));
+        Refused<InvalidOperationException>("a second active relationship", () => model.Relate(a["y"]!, b["k"]!));
+        var second = model.Relate(a["y"]!, b["k"]!, false);
+        Refused<InvalidOperationException>("two active relationships", () => second.Active = true);
+        (first.Active, second.Active) = (false, true);
+        model.Relate(b["x"]!, c["k"]!);
+        Refused<InvalidOperationException>("a circle of two tables", () => model.Relate(b["y"]!, a["k"]!, false));
+        Refused<InvalidOperationException>("a circle of three tables", () => model.Relate(c["x"]!, a["k"]!, false));
+        Refused<InvalidOperationException>("a shorter way", () => model.Relate(a["k"]!, c["k"]!));
+        model.Relate(a["k"]!, d["k"]!);
+        Refused<InvalidOperationException>("two ways over other tables", () => model.Relate(d["x"]!, c["k"]!));
+        var sleeping = model.Relate(d["x"]!, c["k"]!, false);
+        model.Relationships[2].Active = false;
+        sleeping.Active = true;
+        Is("relationships", "A[k] -> D[k] 1|A[x] -> B[k] 0|A[y] -> B[k] 1|B[x] -> C[k] 0|D[x] -> C[k] 1", Told(model));
+        var part = ModelFile.Write(model);
+        Is("relationships read again", Told(model), Told(ModelFile.Read(part)));
+
+        ModelTable Table(string name)
+        {
+            var table = model.AddTable(name);
+            foreach (var column in "kxy")
+                table.AddColumn(column.ToString(), ModelData.From(ModelType.WholeNumber, [1, 2]));
+            return table;
+        }
+
+        // The file keeps them with their tables.
+        static string Told(DataModel model) => string.Join('|', model.Relationships.Select(r => $"{r} {(r.Active ? 1 : 0)}").Order(StringComparer.Ordinal));
     }
 
     /// <summary>Models Excel would not take are not written.</summary>

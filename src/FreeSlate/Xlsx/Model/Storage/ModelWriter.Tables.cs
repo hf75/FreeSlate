@@ -32,8 +32,8 @@ sealed partial class ModelWriter
             table.MeasureGroup.Object.Put("Name", name);
             foreach (var measure in table.MeasureGroup.Object.Items("Measures"))
             {
-                if (measure.Text("Name") == Definitions.Count(was.Name))
-                    measure.Put("Name", Definitions.Count(name));
+                if (measure.Text("Name").StartsWith(Definitions.Count, StringComparison.Ordinal))
+                    measure.Put("Name", CountName(name));
             }
             table.Partition.Object.Put("Name", name);
         }
@@ -245,7 +245,13 @@ sealed partial class ModelWriter
             if (was == null || !SameLevels(table, was, hierarchy) || !was.Levels.Select(l => l.Name).SequenceEqual(hierarchy.Levels.Select(l => l.Name)))
             {
                 var levels = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-                Arrange(definition.Child("Levels")!, [.. hierarchy.Levels.Select(l => Definitions.Level(ModelIds.For(l.Name, levels), l.Name,
+                foreach (var level in hierarchy.Levels)
+                {
+                    if (!levels.Add(DataModel.Named(level.Name)))
+                        throw new InvalidOperationException($"The hierarchy {hierarchy} has two levels {level.Name}.");
+                }
+                levels.Clear();
+                Arrange(definition.Child("Levels")!, [.. hierarchy.Levels.Select(l => Definitions.Level(ModelIds.For(l.Name, levels), DataModel.Named(l.Name),
                     table.Columns.GetValueOrDefault(l.Column) ?? throw new InvalidOperationException($"The hierarchy {hierarchy} has a level of another table.")))]);
             }
             wanted.Add(definition);

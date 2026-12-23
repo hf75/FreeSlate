@@ -49,7 +49,7 @@ static class ModelReader
             var name = dimension.Text("Name");
             if (name.Length == 0 || model[name] != null)
                 throw new InvalidDataException("The data model has a table without a name of its own.");
-            var table = model.AddTable(name);
+            var table = model.Add(name);
             table.Id = id;
             table.Description = dimension.Text("Description");
             table.Hidden = shownAs.Text("Visible") == "false";
@@ -134,7 +134,7 @@ static class ModelReader
             {
                 if (definition.Text("Name") is not { Length: > 0 } name)
                     continue;
-                var hierarchy = of.Table.AddHierarchy(name);
+                var hierarchy = of.Table.AddRead(name);
                 of.Hierarchies.TryAdd(definition.Text("ID"), hierarchy);
                 hierarchy.Description = definition.Text("Description");
                 hierarchy.Hidden = hidden.Contains(definition.Text("ID"));
@@ -156,7 +156,7 @@ static class ModelReader
                 var id = relationship.Text("ID");
                 var active = from.MeasureGroup == null || DefinitionText.Object(from.MeasureGroup, "MeasureGroup").Items("Dimensions").Any(d => d.TypeOf() == "ReferenceMeasureGroupDimension" && d.Text("RelationshipID") == id);
                 if (many.Type == one.Type)
-                    from.Relationships.TryAdd(id, model.Relate(many, one, active));
+                    from.Relationships.TryAdd(id, model.Add(many, one, active));
 
                 ModelColumn? End(string name)
                 {
