@@ -1381,7 +1381,7 @@ log <rcc rId="7" ua="1" sId="1"><nc r="D4" /></rcc>
 log <rcft rId="3" ua="1" sheetId="1" />
 log <rcc rId="8" ua="1" sId="1"><nc r="A4"><v>4</v></nc></rcc>
 log <rcft rId="2" ua="1" sheetId="1" />
-== a new sheet among other changes	122C7DFCECF0
+== a new sheet among other changes	C37545F9B900
 cell Data!A1	1000
 cell Data!A10	9
 cell Data!A11	10
@@ -1400,20 +1400,20 @@ cell Third!A1	first
 cell Third!A2	second
 cell sheets	Data, Other, Third
 save maxRId=8 maxSheetId=4 minRId=1 sheets=1,2,3
-log <rcc rId="1" sId="1"><oc r="A1"><v>1</v></oc><nc r="A1"><v>1000</v></nc></rcc>
-log <ris rId="2" sheetId="3" name="[Shared.xlsx]Third" sheetPosition="2" />
-log <rcc rId="3" sId="3"><nc r="A1" t="inlineStr"><is><t>first</t></is></nc></rcc>
+log <ris rId="1" sheetId="3" name="[Shared.xlsx]Third" sheetPosition="2" />
+log <rrc rId="2" sId="1" ref="A9:XFD9" action="insertRow" />
+log <rcc rId="3" sId="1"><oc r="A1"><v>1</v></oc><nc r="A1"><v>1000</v></nc></rcc>
 log <rcc rId="4" sId="1"><oc r="A2"><v>2</v></oc><nc r="A2"><v>2000</v></nc></rcc>
-log <rcc rId="5" sId="3"><nc r="A2" t="inlineStr"><is><t>second</t></is></nc></rcc>
-log <rrc rId="6" sId="1" ref="A9:XFD9" action="insertRow" />
-log <rcc rId="7" sId="1"><nc r="B9"><v>1</v></nc></rcc>
+log <rcc rId="5" sId="1"><nc r="B9"><v>1</v></nc></rcc>
+log <rcc rId="6" sId="3"><nc r="A1" t="inlineStr"><is><t>first</t></is></nc></rcc>
+log <rcc rId="7" sId="3"><nc r="A2" t="inlineStr"><is><t>second</t></is></nc></rcc>
 log <rsnm rId="8" sheetId="2" oldName="[Shared.xlsx]More" newName="[Shared.xlsx]Other" />
 ? list
-list 1	Ann	Änderung in der Zelle	Data	A1	1000	1
-list 2	Ann	Tabelle eingefügt	Third
-list 3	Ann	Änderung in der Zelle	Third	A1	first	<leer>
+list 1	Ann	Tabelle eingefügt	Third
+list 2	Ann	Eingefügte Zeile	Data	9:9
+list 3	Ann	Änderung in der Zelle	Data	A1	1000	1
 list 4	Ann	Änderung in der Zelle	Data	A2	2000	2
-list 5	Ann	Änderung in der Zelle	Third	A2	second	<leer>
-list 6	Ann	Eingefügte Zeile	Data	9:9
-list 7	Ann	Änderung in der Zelle	Data	B9	1	<leer>
+list 5	Ann	Änderung in der Zelle	Data	B9	1	<leer>
+list 6	Ann	Änderung in der Zelle	Third	A1	first	<leer>
+list 7	Ann	Änderung in der Zelle	Third	A2	second	<leer>
 list 8	Ann	Arbeitsblatt umbenannt	Other		Other	More

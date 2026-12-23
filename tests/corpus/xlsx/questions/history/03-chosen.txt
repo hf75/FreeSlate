@@ -39,7 +39,14 @@ set A5 50
 ? reject when=turn3
 ? reject when=turn400
 ? reject who=Cid ; open ; list
+# Once the workbook was closed and opened, Excel lists accepted changes among those not reviewed again, though it does not reject them.
+# The engine lists what is not reviewed.
 ? accept who=Ann ; open ; list when=review ; reject ; open ; list when=review
+! - list 1\tAnn
+! - list 2\tAnn
+! - list 3\tAnn
+! - list 4\tAnn
+! - list 5\tAnn
 ? accept who=Ben ; reject
 ? accept where=A1:A2 ; reject who=Ann
 ? accept when=turn2 ; reject
