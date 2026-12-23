@@ -244,7 +244,20 @@ public sealed class DaxSteps : SmallSteps
         Refused<InvalidOperationException>("a name twice", () => model.Rename(share, "Key"));
         Refused<InvalidOperationException>("a column's name", () => model.Rename(share, "Sold"));
         Refused<InvalidOperationException>("a column of a formula", () => model.Rename(best["Price"]!, "Cost"));
+        // What no table, column or measure can be called when it is added, none can be called later.
+        Refused<InvalidOperationException>("the name of all measures", () => model.Rename(goods, "measures"));
+        Refused<InvalidOperationException>("a long name", () => model.Rename(price, new string('p', 101)));
+        Refused<InvalidOperationException>("a long name of a measure", () => model.Rename(share, new string('p', 256)));
+        goods.AddHierarchy("By price", price);
+        Refused<InvalidOperationException>("a hierarchy's name", () => model.Rename(price, "By price"));
         Is("nothing changed", ("Its goods", "Share"), (goods.Name, share.Name));
+
+        // Where rows come from their table and its columns are called as before.
+        (goods.SourceKind, goods.Source) = (ModelSourceKind.Query, null);
+        var (nameBefore, columnBefore) = (goods.Name, price.Name);
+        model.Rename(goods, " Wares ");
+        model.Rename(price, "Cost");
+        Is("the names where it comes from", $"Wares {nameBefore} Cost {columnBefore}", $"{goods.Name} {goods.Source} {price.Name} {price.Source}");
 
         static string Name(object item) => item switch { ModelTable table => table.Name, ModelColumn column => column.Name, _ => ((ModelMeasure)item).Name };
     }
