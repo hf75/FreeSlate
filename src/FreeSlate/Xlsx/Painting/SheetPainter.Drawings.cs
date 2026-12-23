@@ -1,4 +1,5 @@
 using FreeSlate.Rendering;
+using FreeSlate.Xlsx.Objects;
 
 namespace FreeSlate.Xlsx.Painting;
 
@@ -32,21 +33,42 @@ abstract partial class SheetPainter
         if (rows.Length == 0 || columns.Length == 0 || device.Drawings is not { } drawings)
             return;
         var (pageLeft, pageTop, pageRight, pageBottom) = (xs[0] - 4, ys[0] - 4, xs[^1] + 4, ys[^1] + 4);
+        var any = false;
         double At(double left, double right) => flow.X(left, right - left) + DrawingsAside;
         foreach (var anchor in drawings.Anchors)
         {
             var (left, top, right, bottom) = Place(device, anchor, rows, ys, columns, xs, Shift);
-            if (double.IsNaN(left + top + right + bottom) || right < pageLeft || left > pageRight || bottom < pageTop || top > pageBottom)
+            if (double.IsNaN(left + top + right + bottom) || anchor.Covers(left, top, right, bottom) is var covers && (covers.Right < pageLeft || covers.Left > pageRight || covers.Bottom < pageTop || covers.Top > pageBottom))
                 continue;
             right = Math.Max(left, right);
-            var drawn = new List<SceneItem>();
-            if (!Turned(anchor, left, top, right, bottom, drawn))
-                drawn = drawings.Render(anchor, paint, At(left, right) * Pt, top * Pt, (right - left) * Pt, Math.Max(0, bottom - top) * Pt);
+            // A line to sign on, which stands in the VML alone, is not moved aside (o-turned).
+            var aside = flow.FromRight && anchor.Kept is { Kind: KeptKind.Picture } ? 1 : DrawingsAside;
+            var (x, width) = (Turned(device, flow, anchor, rows, ys, columns, xs, Shift, left, right) + aside, right - left);
+            List<SceneItem> drawn = [];
+            if (anchor.Kept is { Kind: KeptKind.Control } control)
+                drawn = ControlPainter.OnPaper(device, new SheetControl(device.Sheet, control.Id), x, top, x + width, bottom);
+            else if (!Turned(anchor, left, top, right, bottom, drawn))
+                drawn = drawings.Render(anchor, paint, x * Pt, top * Pt, width * Pt, Math.Max(0, bottom - top) * Pt);
             if (drawn.Count == 0)
                 continue;
-            keeps ??= drawings.Pictures;
             items.Add(new ClipItem(At(pageLeft, pageRight) * Pt, pageTop * Pt, (pageRight - pageLeft) * Pt, (pageBottom - pageTop) * Pt, drawn));
+            any = true;
         }
+        // Only now all of them have been taken.
+        if (any)
+            keeps ??= drawings.Pictures;
+    }
+
+    /// <summary>
+    /// Where an object begins that is laid out between two places: on a sheet from right to left it is turned round with the
+    /// columns, but for what lies in a group, which keeps its place in that.
+    /// </summary>
+    protected static double Turned(SheetDevice device, SheetFlow flow, SheetDrawings.Anchor anchor, int[] rows, double[] ys, int[] columns, double[] xs, int shift, double left, double right)
+    {
+        if (!flow.FromRight || anchor.Group is not { } group)
+            return flow.X(left, right - left);
+        var (from, _, to, _) = Place(device, group, rows, ys, columns, xs, shift);
+        return double.IsNaN(from + to) ? flow.X(left, right - left) : flow.X(from, to - from) + left - from;
     }
 
     /// <summary>Whether what is drawn is a slicer or a timeline over the cells: its lines stand where they are turned to.</summary>

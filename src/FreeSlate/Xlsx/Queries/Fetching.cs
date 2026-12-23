@@ -1,0 +1,160 @@
+using System.Globalization;
+using System.Text;
+
+namespace FreeSlate.Xlsx.Queries;
+
+/// <summary>What a connection answered: rows for cells, or why there are none.</summary>
+sealed class Fetched
+{
+    public required Workbook Workbook { get; init; }
+
+    /// <summary>The connection that was asked; null for a query that has none yet.</summary>
+    public WorkbookConnection? Connection { get; init; }
+
+    /// <summary>The query that was evaluated; null where another source answered.</summary>
+    public Query? Query { get; init; }
+
+    /// <summary>The table as its source gave it, for what the query keeps of its columns. Its rows were gone through where there are cells.</summary>
+    public SourceTable? Table { get; init; }
+
+    /// <summary>The table as cells hold it; null for a text file and a page, and for rows that go into no sheet.</summary>
+    public SourceCells? Cells { get; init; }
+
+    /// <summary>The lines of a text file or the cells of a page; null for a table.</summary>
+    public RangeSource? Lines { get; init; }
+
+    /// <summary>The types the query's columns had when it was refreshed last, by their names; none where nobody noted them.</summary>
+    public IReadOnlyDictionary<string, SourceType> Before { get; init; } = new Dictionary<string, SourceType>();
+
+    public string? Error { get; init; }
+
+    public DateTime Time { get; init; }
+
+    /// <summary>In how many rows an error stands in place of a value.</summary>
+    public int Failing => Cells?.Errors ?? (Table?.Rows as IReadOnlyList<object?[]>)?.Count(r => Array.Exists(r, v => v is SourceError)) ?? 0;
+
+    public int Rows => Cells?.Rows.Count ?? Lines?.Rows ?? (Table?.Rows as IReadOnlyList<object?[]>)?.Count ?? 0;
+}
+
+/// <summary>
+/// Asks the source of a connection: the queries' evaluator for a query of the workbook, else what a program registered
+/// (<see cref="WorkbookConnections.Sources"/>). Nothing of the workbook is changed here.
+/// </summary>
+static class Fetching
+{
+    public static async ValueTask<Fetched> Fetch(WorkbookConnection connection, CancellationToken cancel)
+    {
+        var book = connection.Workbook;
+        try
+        {
+            if (connection.QueryName is { } name)
+                return await Fetch(book.Queries[name] ?? throw new InvalidOperationException($"The query '{name}' was not found."), connection, true, cancel).ConfigureAwait(true);
+            return await Ask(connection, cancel).ConfigureAwait(true);
+        }
+        catch (Exception e) when (!Cancelled(e, cancel))
+        {
+            return new Fetched { Workbook = book, Connection = connection, Error = e.Message, Time = Now(book) };
+        }
+    }
+
+    /// <summary>Evaluates a query.</summary>
+    /// <param name="cells">Whether its rows are made into cells of a sheet, as many as one has.</param>
+    public static async ValueTask<Fetched> Fetch(Query query, WorkbookConnection? connection, bool cells, CancellationToken cancel)
+    {
+        var book = query.Workbook;
+        SourceTable? table = null;
+        try
+        {
+            var before = new Dictionary<string, SourceType>(StringComparer.Ordinal);
+            foreach (var column in query.LastColumns)
+                before[column.Name] = column.Type;
+            table = await book.Queries.Evaluator.Evaluate(book, query.Name, cancel).ConfigureAwait(true);
+            if (!cells)
+                table = new SourceTable(table.Columns, table.Rows.ToList()) { Result = table.Result };
+            return new Fetched { Workbook = book, Connection = connection, Query = query, Table = table, Cells = cells ? SourceCells.Of(table, Grid.Rows, cancel) : null, Before = before, Time = Now(book) };
+        }
+        catch (Exception e) when (!Cancelled(e, cancel))
+        {
+            return new Fetched { Workbook = book, Connection = connection, Query = query, Table = table, Error = e.Message, Time = Now(book) };
+        }
+    }
+
+    static bool Cancelled(Exception e, CancellationToken cancel) => e is OperationCanceledException && cancel.IsCancellationRequested;
+
+    internal static DateTime Now(Workbook book) => (book.Clock?.Invoke() ?? DateTime.Now).ToUniversalTime();
+
+    static async ValueTask<Fetched> Ask(WorkbookConnection connection, CancellationToken cancel)
+    {
+        var book = connection.Workbook;
+        var (text, web) = (connection.Text, connection.Web);
+        var kind = connection.Kind;
+        if (kind is ConnectionKind.None)
+            throw new InvalidOperationException("The connection was deleted.");
+        if (kind is ConnectionKind.Model or ConnectionKind.Worksheet or ConnectionKind.XmlMap)
+            throw new InvalidOperationException($"The connection {connection.Name} gives no rows for a sheet.");
+        var values = connection.Parameters.Select(p => (p.Name, Value: Value(connection, p))).ToList();
+        var address = connection.FullConnectionString;
+        if (web != null)
+            address = Placed(address, values);
+        var request = new ConnectionRequest(connection, address, web?.Post is { } post ? Placed(post, values) : connection.Command, [.. values.Select(v => v.Value)]);
+        if (text != null || web != null)
+        {
+            foreach (var source in book.Connections.Sources)
+            {
+                if (await source.Fetch(request, cancel).ConfigureAwait(true) is not { } bytes)
+                    continue;
+                RangeSource lines = text != null ? TextImport.Read(bytes, text, cancel) : WebImport.Read(bytes, web!, book.Styles.DefaultFont.Size, cancel);
+                return new Fetched { Workbook = book, Connection = connection, Lines = lines, Time = Now(book) };
+            }
+        }
+        foreach (var source in book.Connections.Sources)
+        {
+            if (await source.Read(request, cancel).ConfigureAwait(true) is { } table)
+                return new Fetched { Workbook = book, Connection = connection, Table = table, Cells = SourceCells.Of(table, Grid.Rows, cancel), Time = Now(book) };
+        }
+        throw new InvalidOperationException($"No source of Workbook.Connections.Sources answers for the connection {connection.Name}.");
+    }
+
+    /// <summary>The value of a parameter: the one that stays, a cell's, or what the user says.</summary>
+    static CellValue Value(WorkbookConnection connection, ConnectionParameter parameter)
+    {
+        var book = connection.Workbook;
+        switch (parameter.Source)
+        {
+            case ParameterSource.Value:
+                return parameter.Value;
+            case ParameterSource.Cell:
+                if (parameter.Cell is not { } said || Places.Read(book, said, null) is not var (sheet, range))
+                    throw new InvalidOperationException($"The cell of the parameter {parameter.Name} is gone.");
+                sheet.Load();
+                return sheet[range.Row, range.Column];
+            default:
+                return book.Connections.Ask?.Invoke(parameter) ?? throw new InvalidOperationException($"The parameter {parameter.Name} has no value: nobody answers for it (Workbook.Connections.Ask).");
+        }
+    }
+
+    /// <summary>
+    /// An address, or what is sent to it, with the values of its parameters in place of their names: ["symbol"] or
+    /// ["symbol","Which symbol?"]. Signs that mean something in an address are written with their numbers, a blank as a plus.
+    /// </summary>
+    static string Placed(string text, List<(string Name, CellValue Value)> values)
+    {
+        var made = new StringBuilder();
+        var at = 0;
+        foreach (var (start, end, name, _) in WebImport.Parameters(text))
+        {
+            var value = values.Find(v => string.Equals(v.Name, name, StringComparison.OrdinalIgnoreCase)).Value;
+            made.Append(text, at, start - at).Append(Uri.EscapeDataString(Said(value)).Replace("%20", "+", StringComparison.Ordinal));
+            at = end;
+        }
+        return at == 0 ? text : made.Append(text, at, text.Length - at).ToString();
+    }
+
+    static string Said(in CellValue value) => value.Kind switch
+    {
+        ValueKind.Number => value.Number.ToString(CultureInfo.InvariantCulture),
+        ValueKind.Text => value.Text,
+        ValueKind.Logical => value.Logical ? "TRUE" : "FALSE",
+        _ => "",
+    };
+}

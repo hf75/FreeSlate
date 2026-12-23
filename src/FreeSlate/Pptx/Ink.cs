@@ -25,15 +25,19 @@ static class Ink
     sealed record Brush(double Width, RgbColor Color, double Opacity, bool Rectangle, bool Highlighter = false, bool IgnorePressure = false,
         bool FitToCurve = false);
 
-    /// <summary>
-    /// An InkML part drawn into a box of <paramref name="width"/> × <paramref name="height"/> pixels: each trace a path,
-    /// stroked with its brush, or one with the pen's pressure filled as its tapered outline.
-    /// </summary>
-    public static List<SceneItem> Render(XDocument ink, double width, double height)
+    /// <summary>The natural size of ink in pixels: its points and the last brush's width; null for a part without a trace.</summary>
+    public static (double Width, double Height)? Size(XDocument ink)
     {
-        var root = ink.Root;
-        if (root == null)
-            return [];
+        if (ink.Root is not { } root || Traces(root) is not { Traces.Count: > 0 } read)
+            return null;
+        var all = read.Traces.SelectMany(t => t.Points).ToList();
+        var natural = read.Traces[^1].Brush.Width * 96 / 2.54;
+        return ((all.Max(p => p.X) - all.Min(p => p.X)) * read.Unit + natural, (all.Max(p => p.Y) - all.Min(p => p.Y)) * read.Unit + natural);
+    }
+
+    /// <summary>The traces of ink with their brushes, points in the ink's units (channels X and Y wherever they stand) and the pen's pressure as a fraction, and how many pixels a unit is.</summary>
+    static (List<(List<(double X, double Y)> Points, List<double> Pressure, Brush Brush)> Traces, double Unit) Traces(XElement root)
+    {
         var definitions = root.Descendants(InkMl + "definitions").ToList();
         var brushes = definitions.SelectMany(d => d.Elements(InkMl + "brush"))
             .Where(b => b.Attribute(XNamespace.Xml + "id") != null)
@@ -42,8 +46,6 @@ static class Ink
             .Where(c => c.Attribute(XNamespace.Xml + "id") != null)
             .ToDictionary(c => "#" + c.Attribute(XNamespace.Xml + "id")!.Value, c => c);
 
-        // Traces with their brushes, points in the ink's units (channels X and Y wherever they stand) and the pen's
-        // pressure as a fraction (1 without a pressure channel).
         var traces = new List<(List<(double X, double Y)> Points, List<double> Pressure, Brush Brush)>();
         Brush? previousBrush = null;
         // InkActionML adds strokes and may remove them again; the strokes still there are drawn.
@@ -71,28 +73,46 @@ static class Ink
             if (points.Count > 0)
                 traces.Add((points, pressure, brush));
         }
+        // One unit of the ink is 1/1000 cm unless the context says otherwise.
+        return (traces, 96 / 2.54 / Resolution(contexts.Values.FirstOrDefault()));
+    }
+
+    /// <summary>
+    /// An InkML part drawn into a box of <paramref name="width"/> × <paramref name="height"/> pixels: each trace a path,
+    /// stroked with its brush, or one with the pen's pressure filled as its tapered outline.
+    /// </summary>
+    /// <param name="sheet">
+    /// Whether it lies on a sheet of Excel, which stretches the points both ways as soon as the box has another size than its
+    /// natural one in either (measured in Excel 16).
+    /// </param>
+    /// <param name="blends">Whether a highlighter's color is multiplied with what is under it (measured in Excel's window) rather than drawn half transparent.</param>
+    public static List<SceneItem> Render(XDocument ink, double width, double height, bool sheet = false, bool blends = false)
+    {
+        if (ink.Root is not { } root)
+            return [];
+        var (traces, unit) = Traces(root);
         if (traces.Count == 0)
             return [];
 
         var all = traces.SelectMany(t => t.Points).ToList();
         var (minX, maxX, minY, maxY) = (all.Min(p => p.X), all.Max(p => p.X), all.Min(p => p.Y), all.Max(p => p.Y));
-        // One unit of the ink is 1/1000 cm unless the context says otherwise.
-        var unit = 96 / 2.54 / Resolution(contexts.Values.FirstOrDefault());
         var natural = traces[^1].Brush.Width * 96 / 2.54;
-        double Scale(double extent, double box)
-        {
-            var span = extent * unit;
-            return span < 1e-6 || Math.Abs(box - (span + natural)) < 0.75 ? unit : box / extent;
-        }
-        var (sx, sy) = (Scale(maxX - minX, width), Scale(maxY - minY, height));
+        bool Kept(double extent, double box) => Math.Abs(box - (extent * unit + natural)) < 0.75;
+        double Scale(double extent, double box, bool kept) => kept || extent * unit < 1e-6 ? unit : box / extent;
+        var (keptX, keptY) = (Kept(maxX - minX, width), Kept(maxY - minY, height));
+        if (sheet)
+            keptX = keptY = keptX && keptY;
+        var (sx, sy) = (Scale(maxX - minX, width, keptX), Scale(maxY - minY, height, keptY));
         var (ox, oy) = (0.0, 0.0);
         var highlighter = traces.Any(t => t.Brush.Highlighter);
+        var half = highlighter && !blends;
+        var blend = highlighter && blends ? " style=\"mix-blend-mode:multiply\"" : "";
 
         var drawn = new List<SceneItem>();
         foreach (var (points, pressure, brush) in traces)
         {
             var nominal = brush.Width * 96 / 2.54;
-            var opacityOf = highlighter ? Math.Min(brush.Opacity, 0.5) : brush.Opacity;
+            var opacityOf = half ? Math.Min(brush.Opacity, 0.5) : brush.Opacity;
             // With the pen's pressure the width follows it: (0.25 + 1.5 pressure) times the brush width, so half
             // pressure draws the brush's width and full pressure 1.75 times it, tapering smoothly between points
             // (measured); the stroke is drawn as tapered pieces with round joints.
@@ -116,7 +136,7 @@ static class Ink
                                  $"L{Units.Css(x2 - nx * radius[i + 1])} {Units.Css(y2 - ny * radius[i + 1])}L{Units.Css(x - nx * radius[i])} {Units.Css(y - ny * radius[i])}Z");
                 }
                 drawn.Add(new SvgGroupItem($" fill=\"{brush.Color.ToHex()}\"{(opacityOf < 0.999 ? $" opacity=\"{Units.Css4(opacityOf)}\"" : "")}",
-                    [new ShapePathItem(shape.ToString(), new SolidFill(brush.Color), null, " fill-rule=\"nonzero\"")]));
+                    [new ShapePathItem(shape.ToString(), new SolidFill(brush.Color), null, " fill-rule=\"nonzero\"" + blend)]));
                 continue;
             }
             var d = new StringBuilder();
@@ -143,14 +163,14 @@ static class Ink
             var stroke = brush.Width * 96 / 2.54;
             var cap = brush.Rectangle ? "square" : "round";
             var join = brush.Rectangle ? "miter" : "round";
-            var opacity = highlighter ? Math.Min(brush.Opacity, 0.5) : brush.Opacity;
+            var opacity = half ? Math.Min(brush.Opacity, 0.5) : brush.Opacity;
             // The stroke's outline as DrawingML's (round or square tips and joins, SVG's miter limit), translucent as
             // the brush is.
             var outline = new Outline(stroke * Units.EmuPerPixel, new SolidFill(opacity < 0.999 ? brush.Color with { A = opacity } : brush.Color), "solid",
                 brush.Rectangle ? "sq" : "rnd", join, 4, "sng");
             drawn.Add(new ShapePathItem(d.ToString(), Fill.None, outline,
                 $" fill=\"none\" stroke=\"{brush.Color.ToHex()}\" stroke-width=\"{Units.Css(stroke)}\" stroke-linecap=\"{cap}\" stroke-linejoin=\"{join}\""
-                + (opacity < 0.999 ? $" stroke-opacity=\"{Units.Css4(opacity)}\"" : "")));
+                + (opacity < 0.999 ? $" stroke-opacity=\"{Units.Css4(opacity)}\"" : "") + blend));
         }
         return drawn;
     }

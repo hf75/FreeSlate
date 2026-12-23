@@ -35,10 +35,10 @@ namespace FreeSlate.Xlsx.Editing
         /// <param name="column">The first column that changes; null for none.</param>
         public static HeldDrawings? Of(Worksheet sheet, int? row, int? column)
         {
-            if (sheet.Held != null || sheet.DrawingPart is not { } part)
+            if (sheet.Held != null || sheet.DrawingPart is not { } part || sheet.Workbook.Parts.Find(part)?.Root is not { } root)
                 return null;
             List<(XElement Anchor, (int Column, long ColumnOffset, int Row, long RowOffset) From, (int Column, long ColumnOffset, int Row, long RowOffset) To, bool Fixed)>? found = null;
-            foreach (var anchor in sheet.Workbook.Parts.Read(part).Root!.Elements().Where(e => e.Name.LocalName == "twoCellAnchor"))
+            foreach (var anchor in root.Elements().Where(e => e.Name.LocalName == "twoCellAnchor"))
             {
                 if ((string?)anchor.Attribute("editAs") is not ("oneCell" or "absolute") || DrawingEdits.Marker(anchor, "from") is not { } from || DrawingEdits.Marker(anchor, "to") is not { } to)
                     continue;

@@ -3,6 +3,7 @@ using FreeSlate;
 using FreeSlate.Xlsx;
 using FreeSlate.Xlsx.Model;
 using FreeSlate.Xlsx.Pivot;
+using FreeSlate.Xlsx.Queries;
 using FreeSlate.Xlsx.Styles;
 
 namespace XlsxCheck.Cube;
@@ -23,6 +24,7 @@ sealed class ModelPivotSteps : SmallSteps
         Timed();
         Converted();
         Shown();
+        Queried();
     }
 
     /// <summary>A sheet "Data" with two tables that are in the model with a relationship and a measure, and a sheet "Report".</summary>
@@ -274,6 +276,47 @@ sealed class ModelPivotSteps : SmallSteps
         book.History.Undo();
         Is("undo", shown, Text(report));
         Is("a table again", 1, report.PivotTables.Count);
+    }
+
+    /// <summary>A query that loads into the model is refreshed with the workbook, and the pivot table on it with both.</summary>
+    void Queried()
+    {
+        using var book = Workbook.Create("Data", "Report");
+        var report = book.Sheets[1];
+        book.History.Begin("Query");
+        static string Rows(string rows) => $"#table(type table [Item = text, Count = Int64.Type, Price = Currency.Type, Day = date, Any = any], {{{rows}}})";
+        var query = book.Queries.Add("Orders", Rows("{\"Pens\", 40, 1.25, #date(2024,1,5), 1}, {\"Ink\", 2, null, #date(2024,1,6), \"x\"}"));
+        var loaded = query.Load(LoadPlace.Model);
+        Is("the rows", (2, 0, null), (loaded.Rows, loaded.Errors, loaded.Error));
+        var orders = loaded.ModelTable!;
+        Is("the table", "Orders: Item Text, Count WholeNumber, Price Currency, Day Date, Any Text", $"{orders.Name}: {string.Join(", ", orders.Columns.Select(c => $"{c.Name} {c.Type}"))}");
+        Is("where it comes from", (ModelSourceKind.Query, "Orders"), (orders.SourceKind, orders.Source));
+        orders.AddMeasure("Total", "SUM(Orders[Count])");
+        var table = report.AddPivotTable("A3", book.Model, "Report");
+        table.AddRowField("Orders[Item]");
+        table.AddDataField("[Total]");
+        const string first = "Row Labels Total|Ink 2|Pens 40|Grand Total 42";
+        Is("a pivot table on it", first, Text(report));
+        book.History.Begin("Formula");
+        query.Formula = Rows("{\"Pens\", 41, 1.25, #date(2024,1,5), 1}, {\"Glue\", 3, 2, #date(2024,1,7), 2}");
+        book.History.Begin("Refresh");
+        Is("the refresh", "Orders: 2 rows", string.Join("|", book.Refresh()));
+        Is("the other rows", "Row Labels Total|Glue 3|Pens 41|Grand Total 44", Text(report));
+        book.History.Undo();
+        Is("undo", first, Text(report));
+        Is("in the model too", 42.0, book.Model.Calculate("[Total]").Number);
+        book.History.Redo();
+        using var again = Workbook.Open(book.ToArray());
+        Is("from the query still", (ModelSourceKind.Query, "Orders"), (again.Model["Orders"]!.SourceKind, again.Model["Orders"]!.Source));
+        again.Queries["Orders"]!.Name = "Sold";
+        again.Queries["Sold"]!.Formula = Rows("{\"Tape\", 7, 1, #date(2024,1,5), 1}");
+        Is("the query under another name", "Orders: 1 rows", string.Join("|", again.Connections.First(c => c.Kind == ConnectionKind.Model).Refresh()));
+        Is("its rows", "Row Labels Total|Tape 7|Grand Total 7", Text(again.Sheets[1]));
+        again.Queries["Sold"]!.Formula = "Nothing";
+        Is("a query that fails", true, again.Refresh()[0].Error != null);
+        Is("the rows stay", "Row Labels Total|Tape 7|Grand Total 7", Text(again.Sheets[1]));
+        using var third = Workbook.Open(again.ToArray());
+        Is("the name in the file", "Sold", third.Model["Orders"]!.Source);
     }
 
     /// <summary>The rows of the model behind a value.</summary>

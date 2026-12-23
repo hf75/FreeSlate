@@ -64,7 +64,7 @@ static class ModelParts
             if (KindOf(connection) != Worksheet)
             {
                 // Excel calls the connections of its queries "Query - Sales", in the user's language: "Abfrage - Sales".
-                table.SourceKind = table.Source is { Length: > 0 } source && name.EndsWith(" - " + source, StringComparison.OrdinalIgnoreCase) && Extension(connection)?.HasElements != true
+                table.SourceKind = table.Source is { Length: > 0 } source && name.TrimEnd("0123456789".ToCharArray()) is var plain && (name.EndsWith(" - " + source, StringComparison.OrdinalIgnoreCase) || plain.EndsWith(" - " + source, StringComparison.OrdinalIgnoreCase)) && Extension(connection)?.HasElements != true
                     ? ModelSourceKind.Query : ModelSourceKind.External;
                 continue;
             }

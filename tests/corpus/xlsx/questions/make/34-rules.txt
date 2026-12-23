@@ -1,0 +1,81 @@
+# Rules of conditional formats that name cells of other sheets, icons picked one by one, and the rules one by one: taken away, moved, given to other cells and changed.
+== a formula of another sheet
+base First Other
+sheet Other
+set A1 5
+sheet First
+condition B1:B9 formula "=B1=Other!$A$1" fill=#FF0000 bold=1
+condition B1:B9 cell greaterThan "=Other!$A$1" fill=#FFFF00
+condition B1:B9 cell between "=Other!$A$1" "=B$1*2" color=#0000FF
+== a formula of the sheet itself
+base First
+condition B1:B9 formula "=B1=First!$A$1" fill=#FF0000
+== a text of another sheet
+base First Other
+sheet Other
+set A1 "abc"
+sheet First
+condition B1:B9 text contains "=Other!$A$1" fill=#FF0000
+condition C2:C9 text notContains "=Other!$A$1" fill=#FF0000
+condition D2:D9 text begins "=Other!$A$1" fill=#FF0000
+condition E2:E9 text ends "=$A$1" fill=#FF0000
+== thresholds of another sheet
+base First Other
+sheet Other
+set A1 5
+sheet First
+condition B1:B9 scale formula:Other!$A$1:#FF7128 max:#FFEF9C
+condition C1:C9 icons 3Arrows formula:Other!$A$1 percent:67
+== picked icons
+base First
+condition A1:A9 icons 3Arrows percent:33 percent:67 pick=none,3Triangles:2,3Arrows:1
+condition B1:B9 icons 5Quarters percent:20 percent:40 percent:60 percent:80 pick=5Quarters:1,5Quarters:2,5Quarters:3,5Quarters:4,3Arrows:3
+condition C1:C9 icons 4Rating percent:25 percent:50 percent:75 value=0 pick=none,none,none,5Rating:5
+== moved to the front
+base First
+condition A1:A5 cell greaterThan 1 fill=#FF0000
+condition A1:A5 cell greaterThan 2 fill=#00FF00
+condition B1:B5 cell greaterThan 3 fill=#0000FF
+rule-move 3 1
+== moved into the middle
+base First
+condition A1:A5 cell greaterThan 1 fill=#FF0000
+condition A1:A5 cell greaterThan 2 fill=#00FF00
+condition B1:B5 cell greaterThan 3 fill=#0000FF
+condition B1:B5 icons 3Stars percent:33 percent:67
+rule-move 1 3
+== moved to the end
+base First
+condition A1:A5 cell greaterThan 1 fill=#FF0000
+condition A1:A5 cell greaterThan 2 fill=#00FF00
+condition B1:B5 cell greaterThan 3 fill=#0000FF
+rule-last 1
+== taken away
+base First
+condition A1:A5 cell greaterThan 1 fill=#FF0000
+condition A1:A5 cell greaterThan 2 fill=#00FF00
+condition B1:B5 icons 3Stars percent:33 percent:67
+condition C1:C5 bar #638EC6
+rule-gone 4
+rule-gone 3
+rule-gone 1
+== other cells
+base First
+condition A1:A5 formula "=A1=C1" fill=#FF0000
+condition D1:D5 formula "=D1>$E$1" fill=#00FF00
+rule-cells 1 B3:B6
+rule-cells 2 D2:E9
+== other cells of a bar, of icons and of a scale
+base First
+condition A1:A5 bar #638EC6
+condition B1:B5 icons 3Stars percent:33 percent:67
+condition C1:C5 scale min:#FF0000 max:#00FF00
+condition C1:C5 cell greaterThan 3 bold=1
+rule-cells 1 A2:A20
+rule-cells 2 B2:B9,E2:E9
+rule-cells 3 C2:D5
+== another look
+base First
+condition A1:A5 cell greaterThan 1 fill=#FF0000
+condition A1:A5 cell greaterThan 2 fill=#00FF00
+rule-look 2 fill=#0000FF stop=1

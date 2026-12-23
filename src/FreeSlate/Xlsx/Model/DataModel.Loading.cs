@@ -51,7 +51,10 @@ public sealed partial class DataModel
         static string Absolute(CellRef cell) => $"${CellRef.ColumnName(cell.Column)}${cell.Row + 1}";
     }
 
-    ModelTable Load(string name, string source, List<(string Name, ModelData Data)> columns)
+    /// <summary>Makes a table of what a query gave.</summary>
+    internal ModelTable Load(Queries.Query query, List<(string Name, ModelData Data)> columns) => Load(query.Name, query.Name, columns, ModelSourceKind.Query);
+
+    ModelTable Load(string name, string source, List<(string Name, ModelData Data)> columns, ModelSourceKind kind = ModelSourceKind.Worksheet)
     {
         // The name all measures of a model stand under is none for a table: Excel calls the table Measures of a sheet "A".
         if (Same(name, "Measures"))
@@ -64,7 +67,9 @@ public sealed partial class DataModel
         }
         var table = AddTable(free);
         table.Take(columns);
-        (table.SourceKind, table.Source) = (ModelSourceKind.Worksheet, source);
+        (table.SourceKind, table.Source) = (kind, source);
+        if (kind == ModelSourceKind.Query)
+            table.Connection = Book!.Connections.Free(Book.Connections.QueryName(source));
         // From now on a hidden name follows what happens to the cells.
         Book!.SettleModel();
         return table;
@@ -80,7 +85,9 @@ public sealed partial class DataModel
     /// </exception>
     public IReadOnlyList<ModelRefreshFault> Refresh() => Refresh(tables.FindAll(t => t.SourceKind == ModelSourceKind.Worksheet));
 
-    internal List<ModelRefreshFault> Refresh(List<ModelTable> which)
+    /// <param name="which">The tables to fill.</param>
+    /// <param name="given">The columns of those whose rows were fetched already; the others are read from their sheets.</param>
+    internal List<ModelRefreshFault> Refresh(List<ModelTable> which, IReadOnlyDictionary<ModelTable, List<(string Name, ModelData Data)>>? given = null)
     {
         // Formulas of the cells are calculated first, and the workbook knows the places of ranges once it is in step with the model.
         Book?.Recalculate();
@@ -93,7 +100,7 @@ public sealed partial class DataModel
             {
                 try
                 {
-                    table.Take(table.Read());
+                    table.Take(given != null && given.TryGetValue(table, out var fetched) ? fetched : table.Read());
                 }
                 catch (ModelSourceException e)
                 {

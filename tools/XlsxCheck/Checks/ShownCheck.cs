@@ -25,7 +25,7 @@ public static class ShownCheck
     sealed class Result
     {
         public string Line = "";
-        public long Texts, Same, ByFormat, ByWidth, ByRule, OtherValues;
+        public long Texts, Same, ByFormat, ByWidth, OtherValues;
         public bool Compared;
         public List<string> Notes = [];
         public Dictionary<(string Code, int Cause), Kind> Kinds = [];
@@ -38,7 +38,7 @@ public static class ShownCheck
         Parallel.ForEach(names, new ParallelOptions { MaxDegreeOfParallelism = Math.Max(1, Environment.ProcessorCount / 2) }, name => results[name] = Check(name, measurer));
         var lines = new Dictionary<string, string>();
         var (compared, clean) = (0, 0);
-        long texts = 0, same = 0, byFormat = 0, byWidth = 0, byRule = 0, others = 0;
+        long texts = 0, same = 0, byFormat = 0, byWidth = 0, others = 0;
         var kinds = new Dictionary<(string Code, int Cause), Kind>();
         foreach (var name in names)
         {
@@ -47,14 +47,13 @@ public static class ShownCheck
             if (result.Compared)
             {
                 compared++;
-                if (result.ByFormat + result.ByWidth + result.ByRule == 0)
+                if (result.ByFormat + result.ByWidth == 0)
                     clean++;
             }
             texts += result.Texts;
             same += result.Same;
             byFormat += result.ByFormat;
             byWidth += result.ByWidth;
-            byRule += result.ByRule;
             others += result.OtherValues;
             foreach (var (key, kind) in result.Kinds)
             {
@@ -70,14 +69,14 @@ public static class ShownCheck
             }
         }
         Console.WriteLine($"shown: {names.Count} workbooks, {compared} held against Excel, {clean} of them alike in every text{(measurer != null ? "; widths measured by Windows" : "")}");
-        Console.WriteLine($"       {texts:N0} texts compared: {same:N0} same, {byFormat + byWidth + byRule:N0} different, {byFormat:N0} of them by the format, {byWidth:N0} by the column's width"
-                          + $" and {byRule:N0} under a conditional format whose formula the engine does not work out; {others:N0} with Excel's value in place of the file's; {clock.Elapsed.TotalSeconds:F1} s");
-        foreach (var cause in new[] { Format, Width, Rule })
+        Console.WriteLine($"       {texts:N0} texts compared: {same:N0} same, {byFormat + byWidth:N0} different, {byFormat:N0} of them by the format and {byWidth:N0} by the column's width; "
+                          + $"{others:N0} with Excel's value in place of the file's; {clock.Elapsed.TotalSeconds:F1} s");
+        foreach (var cause in new[] { Format, Width })
         {
             var most = kinds.Where(k => k.Key.Cause == cause).OrderByDescending(k => k.Value.Count).Take(verbose ? 60 : 25).ToList();
             if (most.Count == 0)
                 continue;
-            Console.WriteLine(cause == Width ? "most frequent by the column's width:" : cause == Rule ? "most frequent under a conditional format with a formula:" : "most frequent by the format:");
+            Console.WriteLine(cause == Width ? "most frequent by the column's width:" : "most frequent by the format:");
             foreach (var (key, kind) in most)
                 Console.WriteLine($"  {kind.Count,7}  {key.Code}    {kind.Example}");
         }
@@ -85,8 +84,8 @@ public static class ShownCheck
         return 0;
     }
 
-    /// <summary>Why a text differs: the format's text is another, the engine has Excel's text at another width, or a conditional format the engine cannot decide may have a say.</summary>
-    const int Format = 0, Width = 1, Rule = 2;
+    /// <summary>Why a text differs: the format's text is another, or the engine has Excel's text at another width.</summary>
+    const int Format = 0, Width = 1;
 
     static Result Check(string name, TextMeasurer? measurer)
     {
@@ -128,10 +127,10 @@ public static class ShownCheck
                 result.Line = $"fail {e.GetType().Name}: {ReadCheck.Short(e.Message)} {ReadCheck.Short(e.StackTrace?.Split('\n').FirstOrDefault()?.Trim() ?? "")}";
                 return result;
             }
-            var different = result.ByFormat + result.ByWidth + result.ByRule;
+            var different = result.ByFormat + result.ByWidth;
             var counts = $"{result.Texts} texts";
             if (different > 0)
-                counts += $", {different} different, {result.ByWidth} of them by the width{(result.ByRule > 0 ? $" and {result.ByRule} under a conditional format with a formula" : "")}";
+                counts += $", {different} different, {result.ByWidth} of them by the width";
             result.Line = $"{(different == 0 ? "ok" : "diff")} {counts}";
             return result;
         }
@@ -162,10 +161,8 @@ public static class ShownCheck
                 result.Same++;
                 continue;
             }
-            var cause = sheet.IsShownUnsure(cell.Row, cell.Column, value) ? Rule : AtSomeWidth(sheet, value, cell.Row, cell.Column, cell.Text, zoom) ? Width : Format;
-            if (cause == Rule)
-                result.ByRule++;
-            else if (cause == Width)
+            var cause = AtSomeWidth(sheet, value, cell.Row, cell.Column, cell.Text, zoom) ? Width : Format;
+            if (cause == Width)
                 result.ByWidth++;
             else
                 result.ByFormat++;
@@ -179,7 +176,7 @@ public static class ShownCheck
                 result.Kinds[key] = kind = new Kind { Example = note };
             kind.Count++;
             if (result.Notes.Count < 40)
-                result.Notes.Add((cause == Width ? "width: " : cause == Rule ? "rule: " : "format: ") + note);
+                result.Notes.Add((cause == Width ? "width: " : "format: ") + note);
         }
     }
 

@@ -200,6 +200,7 @@ public sealed partial class PivotTable
             Slicers.SlicerSync.Renamed(this, value);
             Root.SetAttributeValue("name", PivotMarkup.Encode(value));
             Write();
+            Workbook.QueryTableParts.Reports();
             Workbook.Edited();
         }
     }
@@ -477,6 +478,14 @@ public sealed partial class PivotTable
         if (Refusals.Protection(Sheet) != null)
             throw new InvalidOperationException(Refusals.Protected);
         PutStyle(attribute, value);
+        Write();
+        Workbook.Revision++;
+    }
+
+    /// <summary>Gives the table another style where its own was deleted, on a protected sheet too.</summary>
+    internal void Restyle(string name)
+    {
+        PutStyle("name", name.Length > 0 ? name : null);
         Write();
         Workbook.Revision++;
     }

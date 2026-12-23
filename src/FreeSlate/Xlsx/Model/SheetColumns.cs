@@ -60,7 +60,7 @@ static class SheetColumns
     /// Excel refuses a range with a number that has a fraction and shows places behind the point (0.5 as "0.0", not as "50.00%"), which seems to be
     /// no intention: here it gives a name as others do.
     /// </summary>
-    static string Name(string header)
+    public static string Name(string header)
     {
         const string blank = "A";
         var name = string.Concat(header.Select(c => c is '\n' or '\r' or '\t' ? ' ' : c)).Trim();

@@ -24,9 +24,12 @@ static class CompoundFileWriter
     }
 
     /// <summary>The file with the streams given by their paths, storages and names separated by slashes.</summary>
-    public static byte[] Write(params ReadOnlySpan<(string Path, byte[] Data)> streams)
+    public static byte[] Write(params ReadOnlySpan<(string Path, byte[] Data)> streams) => Write(Guid.Empty, streams);
+
+    /// <summary>The same of a file that belongs to a program, whose class its root names.</summary>
+    public static byte[] Write(Guid program, params ReadOnlySpan<(string Path, byte[] Data)> streams)
     {
-        var root = new Entry("Root Entry", null);
+        var root = new Entry(CompoundStorage.RootName, null, program == Guid.Empty ? null : new CompoundStorage { ClassId = program });
         var entries = new List<Entry> { root };
         foreach (var (path, data) in streams)
         {

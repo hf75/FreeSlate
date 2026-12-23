@@ -9,10 +9,11 @@ namespace FreeSlate.Xlsx.Xls;
 /// Decryption of an encrypted workbook stream ([MS-XLS] 2.2.10): a FILEPASS record among the first records says how the
 /// records after it are encrypted. RC4 ([MS-OFFCRYPTO] 2.3.6) and RC4 CryptoAPI ([MS-OFFCRYPTO] 2.3.5) derive a key from
 /// the password for each block of 1024 bytes of the stream; the record headers, a few records and the position field of
-/// BOUNDSHEET8 records stay plain while the key stream runs on over them. Without a password Excel's default one is
-/// tried, with which Excel encrypts workbooks whose structure a password protects. XOR obfuscation is not taken.
+/// BOUNDSHEET8 records stay plain while the key stream runs on over them. Workbooks before Excel 97, and some of Excel
+/// 2002 and 2003, are obfuscated by XOR instead (see XlsCrypto.Xor.cs). Without a password Excel's default one is
+/// tried, with which Excel encrypts workbooks whose structure a password protects.
 /// </summary>
-static class XlsCrypto
+static partial class XlsCrypto
 {
     const string DefaultPassword = "VelvetSweatshop";
 
@@ -25,11 +26,14 @@ static class XlsCrypto
             return stream;
         var size = BinaryPrimitives.ReadUInt16LittleEndian(stream.AsSpan(filePass + 2));
         var body = stream.AsSpan(filePass + 4, Math.Min(size, stream.Length - filePass - 4)).ToArray();
+        // Before Excel 97 the record is key and hash; since then it says first which method there is.
+        if (body.Length == 4)
+            return Plain(stream, BinaryPrimitives.ReadUInt16LittleEndian(body), BinaryPrimitives.ReadUInt16LittleEndian(body.AsSpan(2)), password);
         if (body.Length < 6)
             throw new InvalidDataException("The workbook's FILEPASS record is cut short.");
         var type = BinaryPrimitives.ReadUInt16LittleEndian(body);
         if (type == 0)
-            throw new PasswordException("The workbook is obfuscated with XOR, which the reader does not take.");
+            return Plain(stream, BinaryPrimitives.ReadUInt16LittleEndian(body.AsSpan(2)), BinaryPrimitives.ReadUInt16LittleEndian(body.AsSpan(4)), password);
         var (major, minor) = (BinaryPrimitives.ReadUInt16LittleEndian(body.AsSpan(2)), BinaryPrimitives.ReadUInt16LittleEndian(body.AsSpan(4)));
         Func<string, Func<int, byte[]>?> keys = (major, minor) switch
         {
@@ -59,6 +63,9 @@ static class XlsCrypto
         return -1;
     }
 
+    /// <summary>The records that are not encrypted: BOF, FILEPASS, USREXCL, FILELOCK, INTERFACEHDR, RRDINFO and RRDHEAD.</summary>
+    static bool StaysPlain(int type) => type is Rt.Bof or Rt.FilePass or 0x0194 or 0x0195 or 0x00E1 or 0x0196 or 0x0138;
+
     /// <summary>The records after the FILEPASS record decrypted, each byte with the key stream at its place in the stream.</summary>
     static byte[] Apply(byte[] stream, Func<int, byte[]> key)
     {
@@ -71,7 +78,7 @@ static class XlsCrypto
             var size = BinaryPrimitives.ReadUInt16LittleEndian(data.AsSpan(at + 2));
             var end = Math.Min(data.Length, at + 4 + size);
             plain[at] = plain[at + 1] = plain[at + 2] = plain[at + 3] = true;
-            var unencrypted = !after || type is Rt.Bof or Rt.FilePass or 0x0194 or 0x0195 or 0x00E1 or 0x0196 or 0x0138;
+            var unencrypted = !after || StaysPlain(type);
             var from = at + 4;
             if (!unencrypted && type == Rt.BoundSheet8)
                 from = Math.Min(end, at + 8);
@@ -103,26 +110,11 @@ static class XlsCrypto
     {
         if (body.Length < 6 + 48)
             throw new InvalidDataException("The workbook's FILEPASS record is cut short.");
-        var salt = body.AsSpan(6, 16);
-        var first = Md5(Encoding.Unicode.GetBytes(password));
-        var buffer = new byte[21 * 16];
-        for (var i = 0; i < 16; i++)
-        {
-            first.AsSpan(0, 5).CopyTo(buffer.AsSpan(i * 21));
-            salt.CopyTo(buffer.AsSpan(i * 21 + 5));
-        }
-        var spun = Md5(buffer)[..5];
-        byte[] Key(int block)
-        {
-            var input = new byte[9];
-            spun.CopyTo(input, 0);
-            BinaryPrimitives.WriteInt32LittleEndian(input.AsSpan(5), block);
-            return Md5(input);
-        }
-        var cipher = new Rc4(Key(0));
+        var key = Rc4Key(body.AsSpan(6, 16), password);
+        var cipher = new Rc4(key(0));
         var verifier = cipher.Transform(body.AsSpan(22, 16));
         var hash = cipher.Transform(body.AsSpan(38, 16));
-        return Md5(verifier).AsSpan().SequenceEqual(hash) ? Key : null;
+        return Md5(verifier).AsSpan().SequenceEqual(hash) ? key : null;
     }
 
     /// <summary>
@@ -145,19 +137,11 @@ static class XlsCrypto
         var saltSize = BinaryPrimitives.ReadInt32LittleEndian(body.AsSpan(verifierAt));
         if (saltSize != 16)
             throw new InvalidDataException("The workbook's encryption verifier is damaged.");
-        var salt = body.AsSpan(verifierAt + 4, 16).ToArray();
-        var hashed = SHA1.HashData([.. salt, .. Encoding.Unicode.GetBytes(password)]);
-        byte[] Key(int block)
-        {
-            var hash = SHA1.HashData([.. hashed, (byte)block, (byte)(block >> 8), (byte)(block >> 16), (byte)(block >> 24)]);
-            var key = new byte[keyBits == 40 ? 16 : keyBits / 8];
-            hash.AsSpan(0, keyBits / 8).CopyTo(key);
-            return key;
-        }
-        var cipher = new Rc4(Key(0));
+        var key = CryptoApiKey(body.AsSpan(verifierAt + 4, 16), password, keyBits);
+        var cipher = new Rc4(key(0));
         var verifier = cipher.Transform(body.AsSpan(verifierAt + 20, 16));
         var verifierHash = cipher.Transform(body.AsSpan(verifierAt + 40, 20));
-        return SHA1.HashData(verifier).AsSpan().SequenceEqual(verifierHash) ? Key : null;
+        return SHA1.HashData(verifier).AsSpan().SequenceEqual(verifierHash) ? key : null;
     }
 
     /// <summary>The RC4 stream cipher.</summary>

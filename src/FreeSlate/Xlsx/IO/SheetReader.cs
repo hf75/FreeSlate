@@ -13,13 +13,14 @@ namespace FreeSlate.Xlsx;
 /// </summary>
 static class SheetReader
 {
-    const string Ac = "http://schemas.microsoft.com/office/spreadsheetml/2009/9/ac";
+    const string Ac = "http://schemas.microsoft.com/office/spreadsheetml/2009/9/ac", Macros = "http://schemas.microsoft.com/office/excel/2006/main";
 
     public static void Read(Worksheet sheet, byte[] bytes, SharedStrings strings, bool date1904)
     {
         using var reader = XmlReader.Create(new MemoryStream(bytes, false), XmlOut.Document);
         reader.MoveToContent();
-        var main = reader.NamespaceURI;
+        // A macro sheet has a root of its own (xm:macrosheet), and in it what other sheets have.
+        var main = reader.NamespaceURI == Macros && reader.LookupNamespace("") is { Length: > 0 } within ? within : reader.NamespaceURI;
         sheet.MainNamespace = main;
         sheet.RootName = reader.Name;
         var start = new StringBuilder("<").Append(reader.Name);

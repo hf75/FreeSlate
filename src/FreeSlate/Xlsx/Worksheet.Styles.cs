@@ -15,7 +15,8 @@ public sealed partial class Worksheet
 
     List<ColumnRun>? columns;
     bool columnsAscend;
-    ConditionalFormats? conditions;
+    SheetConditions? conditions;
+    (int Revision, int Styles) conditionsAt;
     double defaultWidth = double.NaN;
     int? baseWidth;
     int zoom = 100;
@@ -167,9 +168,11 @@ public sealed partial class Worksheet
     public CellFormat DisplayFormat(int row, int column)
     {
         var format = StyledTables.Apply(row, column, Style(row, column));
-        if (drawn is not { } known || known.Revision != Workbook.Revision)
-            drawn = known = (Workbook.Revision, SheetConditions.Read(this));
-        return known.Conditions.IsEmpty ? format : known.Conditions.Apply(row, column, format, out _, out _);
+        if (Conditions.IsEmpty)
+            return format;
+        // Merged cells show what the first of them does (measured, tests/corpus/xlsx/questions/conditions).
+        var place = MergedRange(row, column)?.First ?? new CellRef(row, column);
+        return Conditions.Apply(place.Row, place.Column, format, out _, out _);
     }
 
     public CellFormat DisplayFormat(string cell)
@@ -178,7 +181,6 @@ public sealed partial class Worksheet
         return DisplayFormat(place.Row, place.Column);
     }
 
-    (int Revision, SheetConditions Conditions)? drawn;
     SheetTables? styled;
 
     /// <summary>The tables of the sheet whose styles format its cells.</summary>
@@ -341,12 +343,12 @@ public sealed partial class Worksheet
         // A value out of a cube has the format of its measure where the cell has none; that of the cell stays General.
         if (format.IsGeneral && value.Kind == ValueKind.Number && Cells.Find(row, column) is var cell && !Unsafe.IsNullRef(in cell) && cell.Cube is { } cube)
             format = cube.Format.Shown(culture) ?? format;
-        if (value.Kind != ValueKind.Error && !Conditions.IsEmpty)
+        if (value.Kind != ValueKind.Error && Conditions.ChangesTexts)
         {
-            var effect = Conditions.At(row, column, value);
-            if (effect.Hidden)
+            var (given, hidden) = Conditions.TextAt(row, column, value);
+            if (hidden)
                 return null;
-            format = effect.Format ?? format;
+            format = given ?? format;
         }
         // A sheet that hides its zeros shows nothing for one, unless the format has a section of its own for zero or
         // none of its sections takes the zero.
@@ -374,16 +376,20 @@ public sealed partial class Worksheet
         }
     }
 
-    /// <summary>The sheet's conditional formats, as far as they change what cells show.</summary>
-    ConditionalFormats Conditions
+    /// <summary>The sheet's conditional formats: what they make of the cells' look and of the texts they show.</summary>
+    internal SheetConditions Conditions
     {
         get
         {
-            if (conditions == null)
+            var at = (Workbook.Revision, Workbook.Styles.Version);
+            if (conditions == null || conditionsAt.Styles != at.Version)
             {
                 Load();
-                conditions = ConditionalFormats.Read(this);
+                conditions = SheetConditions.Read(this);
             }
+            else if (conditionsAt.Revision != at.Revision)
+                conditions.Forget();
+            conditionsAt = at;
             return conditions;
         }
     }
@@ -393,12 +399,6 @@ public sealed partial class Worksheet
     /// and the highest values a conditional format asks for) is worked out anew when it is next needed.
     /// </summary>
     internal void ValuesChanged() => conditions?.Forget();
-
-    /// <summary>
-    /// Whether what the cell shows may depend on a conditional format the engine cannot decide: one with a formula of
-    /// its own that has a number format or stops the rules after it.
-    /// </summary>
-    internal bool IsShownUnsure(int row, int column, in CellValue value) => !Conditions.IsEmpty && Conditions.At(row, column, value).Unsure;
 
     /// <summary>Whether the cell holds a picture: its value is one in place of the error the file writes for older versions, and the cell shows no text.</summary>
     bool IsPicture(int row, int column)

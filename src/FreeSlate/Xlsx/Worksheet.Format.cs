@@ -33,7 +33,7 @@ public sealed partial class Worksheet
     {
         // Pieces of texts in a font of their own take the change, too.
         var texts = (change.Parts & FormatParts.Font) != 0 ? RichTexts(range) : [];
-        Restyle(range, index => Workbook.Styles.EnsureChanged(index, change));
+        Restyle(range, index => Workbook.Styles.EnsureChanged(index, change), said: change);
         foreach (var (row, column, runs) in texts)
             PutRuns(row, column, [.. runs.Select(run => run with { Font = Workbook.Styles.WithChange(run.Font, change) })]);
         if ((change.Parts & (FormatParts.Number | FormatParts.Font | FormatParts.Alignment)) != 0)
@@ -95,7 +95,7 @@ public sealed partial class Worksheet
                         Top = upper ? line : border.Top, Bottom = lower ? line : border.Bottom, Left = near ? line : border.Left, Right = far ? line : border.Right,
                         Diagonal = diagonal, DiagonalDown = down, DiagonalUp = up,
                     });
-                });
+                }, said: new FormatChange());
             }
         }
         // The neighbours' lines at the same edges go.
@@ -108,11 +108,13 @@ public sealed partial class Worksheet
         if (Has(BorderSides.Right) && range.LastColumn < Grid.Columns - 1)
             Without(new RangeRef(range.Row, range.LastColumn + 1, range.LastRow, range.LastColumn + 1), b => b.Left, b => b with { Left = default });
 
+        TableLooks.Formatted(this, range);
+
         void Without(RangeRef neighbours, Func<CellBorder, BorderEdge> edge, Func<CellBorder, CellBorder> rest)
         {
             // Of cells the sheet does not have, only those in a line of a format can have an edge.
             var cells = neighbours.Count > 1 << 16 ? new RangeRef(neighbours.Row, neighbours.Column, Math.Min(neighbours.LastRow, Math.Max(neighbours.Row, Cells.RowCount - 1)), neighbours.LastColumn) : neighbours;
-            Restyle(cells, index => Workbook.Styles.CellFormat(index).Border is var border && edge(border).Style != BorderStyle.None ? Workbook.Styles.EnsureBorders(index, rest(border)) : index, lines: false);
+            Restyle(cells, index => Workbook.Styles.CellFormat(index).Border is var border && edge(border).Style != BorderStyle.None ? Workbook.Styles.EnsureBorders(index, rest(border)) : index, lines: false, said: new FormatChange());
         }
 
         // The first line, the last, and those between them, each with whether it is the first and the last.
@@ -192,7 +194,8 @@ public sealed partial class Worksheet
     /// format themselves; a cell the sheet does not have is made where it would show another format than its row or
     /// column now has (measured: a cell stands where a row made bold crosses a column filled before).
     /// </summary>
-    internal void Restyle(RangeRef range, Func<int, int> change, bool lines = true)
+    /// <param name="said">What the change says, where it is the same for all cells.</param>
+    internal void Restyle(RangeRef range, Func<int, int> change, bool lines = true, FormatChange? said = null)
     {
         Checked(range);
         var made = new Dictionary<int, int>();
@@ -281,6 +284,9 @@ public sealed partial class Worksheet
         Refit(range.Row, range.LastRow, made.Any(m => Fitting.Wide(Workbook.Styles.CellFormat(m.Key)) || Fitting.Wide(Workbook.Styles.CellFormat(m.Value))));
         Bare(range);
         Round(range);
+        if (lines)
+            TableLooks.Formatted(this, range);
+        TableEditor.Formatted(this, range, said);
         Touch();
     }
 

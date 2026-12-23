@@ -39,5 +39,5 @@ public sealed partial class Workbook
 
     /// <summary>Words in the content types of the parts the engine writes.</summary>
     static readonly string[] Own =
-        ["spreadsheetml", "drawing", "relationships+xml", "-properties+xml", "theme+xml", "ms-excel.sheet", "ms-excel.template", "ms-excel.addin", "threadedcomments", "person+xml", "slicer", "timeline", "chart"];
+        ["spreadsheetml", "drawing", "relationships+xml", "-properties+xml", "theme+xml", "ms-excel.sheet", "ms-excel.template", "ms-excel.addin", "threadedcomments", "person+xml", "slicer", "timeline", "chart", "controlproperties"];
 }

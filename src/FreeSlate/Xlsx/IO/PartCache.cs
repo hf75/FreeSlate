@@ -1,3 +1,4 @@
+using System.Xml;
 using System.Xml.Linq;
 using FreeSlate.Opc;
 
@@ -19,6 +20,21 @@ sealed class PartCache(OpcPackage package)
         var document = package.ReadXml(part);
         kept[part] = (bytes, document);
         return document;
+    }
+
+    /// <summary>A part that others can do without: null where the package has none, or one that is no XML.</summary>
+    public XDocument? Find(string part)
+    {
+        if (!package.Exists(part))
+            return null;
+        try
+        {
+            return Read(part);
+        }
+        catch (XmlException)
+        {
+            return null;
+        }
     }
 
     /// <summary>Counts the parts written: what was read from them holds as long as it stays.</summary>

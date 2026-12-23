@@ -460,6 +460,7 @@ public sealed partial class PivotTable
         // Slicers on the data model tell those of their members the tables have values of from the others.
         foreach (var cache in Workbook.SlicerCaches.Where(c => c.IsOnModel && c.PivotTables.Count == 0).ToList())
             cache.RenewMembers();
+        Workbook.QueryTableParts.Reports();
         Sheet.MarkupChanged();
         Workbook.Edited();
     }
