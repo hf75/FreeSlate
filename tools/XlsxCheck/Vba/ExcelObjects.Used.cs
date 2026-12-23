@@ -205,6 +205,7 @@ public sealed partial class ExcelObjects
     /// <summary>Sheets that go to another workbook, with what names cells on them.</summary>
     void Elsewhere()
     {
+        static byte[] Picture(double first) => Make.DrawingsExcel.Picture((int)first + 3, 3, 96);
         Workbook Charted(string name, double first)
         {
             var book = Workbook.Create();
@@ -214,6 +215,7 @@ public sealed partial class ExcelObjects
                 (sheet[i, 0], sheet[i, 1]) = ("p" + i, first + i);
             sheet.SetDynamicFormula(0, 6, "SORT(B1:B4,,-1)");
             sheet["I1"] = CellError.Blocked;
+            sheet.InsertPictureInCell("K1", Picture(first), name + "'s");
             sheet.AddChart(ChartKind.Waterfall, "A1:B4", "D2:J15");
             sheet.AddControl(ControlKind.CheckBox, 700, 20, 90, 20).LinkedCell = "$A$9";
             return book;
@@ -226,6 +228,7 @@ public sealed partial class ExcelObjects
         Is("in the file too", "One!$B$1:$B$4 Two!$B$1:$B$4", string.Join(" ", read.Sheets.Select(s => s.Charts.First().Series[0].Values)));
         read.Calculate();
         Is("with arrays that spill and newer errors", "4 14 Blocked Blocked", $"{read.Sheets[0]["G1"].Number} {read.Sheets[1]["G1"].Number} {read.Sheets[0]["I1"].Error} {read.Sheets[1]["I1"].Error}");
+        Is("and pictures in cells", "One's True, Two's True", string.Join(", ", read.Sheets.Select(s => $"{s["K1"].Rich?.Picture?.Description} {s["K1"].Rich?.Picture?.Data.AsSpan().SequenceEqual(Picture(s["B1"].Number))}")));
         Is("over four cells", "1 11", $"{read.Sheets[0]["G4"].Number} {read.Sheets[1]["G4"].Number}");
         Is("and their controls", "$A$9 $A$9", string.Join(" ", read.Sheets.Select(s => s.Controls[0].LinkedCell)));
         var both = one.CopySheetsToNew([.. one.Sheets]);
