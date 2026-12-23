@@ -310,7 +310,7 @@ static class ChartMaking
     static string FreeCell(Worksheet sheet) => new CellRef(Grid.Rows - 1, Grid.Columns - 1).ToString();
 
     /// <summary>Where a chart stands that is told no place: in the middle of a window of the usual size. Excel takes that of the user's window.</summary>
-    static (double Left, double Top) Middle(ExcelApplication excel, Worksheet sheet, double width, double height)
+    public static (double Left, double Top) Middle(ExcelApplication excel, Worksheet sheet, double width, double height)
     {
         var corner = sheet.BoxOf(new RangeRef(sheet.View.TopLeft));
         return (corner.Item1 + Math.Max(0, (1000 - width) / 2), corner.Item2 + Math.Max(0, (520 - height) / 2));
