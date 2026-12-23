@@ -47,6 +47,12 @@ public sealed record SheetView
     /// <summary>The ruler of the page layout.</summary>
     public bool Ruler { get; init; } = true;
 
+    /// <summary>Whether the page layout shows the pages with their margins, headers and footers.</summary>
+    public bool WhiteSpace { get; init; } = true;
+
+    /// <summary>Whether a chart sheet's chart is as large as the window has room for; else its zoom says it.</summary>
+    public bool ZoomToFit { get; init; }
+
     /// <summary>Whether cells that hold a data type (<see cref="RichKind.Entity"/>) show its icon before their text.</summary>
     public bool DataTypeIcons { get; init; } = true;
 
@@ -60,7 +66,7 @@ public sealed partial class Worksheet
     static readonly string[] ModeNames = ["normal", "pageBreakPreview", "pageLayout"];
     static readonly string[] ZoomNames = ["zoomScaleNormal", "zoomScaleSheetLayoutView", "zoomScalePageLayoutView"];
 
-    XElement? ViewElement => SheetSections.Find(this, "sheetViews")?.Elements().FirstOrDefault(e => e.Name.LocalName == "sheetView");
+    XElement? ViewElement => Kind == SheetKind.Chart ? ChartViewElement : SheetSections.Find(this, "sheetViews")?.Elements().FirstOrDefault(e => e.Name.LocalName == "sheetView");
 
     /// <summary>
     /// How the window shows the sheet: <c>sheet.View = sheet.View with { Zoom = 80, GridLines = false }</c>. A sheet
@@ -69,19 +75,7 @@ public sealed partial class Worksheet
     /// </summary>
     public SheetView View
     {
-        get
-        {
-            var view = ViewElement;
-            var mode = (SheetViewMode)Math.Max(0, Array.IndexOf(ModeNames, (string?)view?.Attribute("view") ?? "normal"));
-            return new SheetView
-            {
-                Mode = mode, Zoom = (int)(SheetSections.Number(view, "zoomScale") ?? 100), GridLines = SheetSections.Flag(view, "showGridLines", true),
-                GridColor = SheetSections.Flag(view, "defaultGridColor", true) ? null : (int)(SheetSections.Number(view, "colorId") ?? 64), Headings = SheetSections.Flag(view, "showRowColHeaders", true),
-                Zeros = SheetSections.Flag(view, "showZeros", true), Formulas = SheetSections.Flag(view, "showFormulas", false), RightToLeft = SheetSections.Flag(view, "rightToLeft", false),
-                OutlineSymbols = SheetSections.Flag(view, "showOutlineSymbols", true), Ruler = SheetSections.Flag(view, "showRuler", true), DataTypeIcons = RichMarkup.ShowsIcons(view),
-                TopLeft = CellRef.TryParse((string?)view?.Attribute("topLeftCell"), out var corner) ? corner : default,
-            };
-        }
+        get => ReadView(ViewElement);
         set
         {
             ArgumentNullException.ThrowIfNull(value);
@@ -117,6 +111,8 @@ public sealed partial class Worksheet
                 SheetSections.Flag(view, "rightToLeft", value.RightToLeft, false);
                 SheetSections.Flag(view, "showOutlineSymbols", value.OutlineSymbols, true);
                 SheetSections.Flag(view, "showRuler", value.Ruler, true);
+                SheetSections.Flag(view, "showWhiteSpace", value.WhiteSpace, true);
+                SheetSections.Flag(view, "zoomToFit", value.ZoomToFit, false);
                 if (value.DataTypeIcons != had.DataTypeIcons)
                     RichMarkup.ShowIcons(view, value.DataTypeIcons);
                 view.SetAttributeValue("topLeftCell", value.TopLeft == default ? null : value.TopLeft.ToString());
@@ -129,9 +125,28 @@ public sealed partial class Worksheet
         }
     }
 
+    static SheetView ReadView(XElement? view)
+    {
+        var mode = (SheetViewMode)Math.Max(0, Array.IndexOf(ModeNames, (string?)view?.Attribute("view") ?? "normal"));
+        return new SheetView
+        {
+            Mode = mode, Zoom = (int)(SheetSections.Number(view, "zoomScale") ?? 100), GridLines = SheetSections.Flag(view, "showGridLines", true),
+            GridColor = SheetSections.Flag(view, "defaultGridColor", true) ? null : (int)(SheetSections.Number(view, "colorId") ?? 64), Headings = SheetSections.Flag(view, "showRowColHeaders", true),
+            Zeros = SheetSections.Flag(view, "showZeros", true), Formulas = SheetSections.Flag(view, "showFormulas", false), RightToLeft = SheetSections.Flag(view, "rightToLeft", false),
+            OutlineSymbols = SheetSections.Flag(view, "showOutlineSymbols", true), Ruler = SheetSections.Flag(view, "showRuler", true), DataTypeIcons = RichMarkup.ShowsIcons(view),
+            WhiteSpace = SheetSections.Flag(view, "showWhiteSpace", true), ZoomToFit = SheetSections.Flag(view, "zoomToFit", false),
+            TopLeft = CellRef.TryParse((string?)view?.Attribute("topLeftCell"), out var corner) ? corner : default,
+        };
+    }
+
     /// <param name="selecting">Whether only what is selected changes: what the sheet is drawn from stays as it is.</param>
     internal void ChangeView(Action<XElement> change, bool selecting = false)
     {
+        if (Kind == SheetKind.Chart)
+        {
+            ChangeChartView(change);
+            return;
+        }
         SheetSections.Change(this, "sheetViews", views =>
         {
             var view = views.Elements().FirstOrDefault(e => e.Name.LocalName == "sheetView");

@@ -561,7 +561,9 @@ public sealed partial class Workbook
             entry.SetAttributeValue("state", sheet.Visibility switch { SheetVisibility.Hidden => "hidden", SheetVisibility.VeryHidden => "veryHidden", _ => null });
             written.Add(entry);
         }
+        var had = list.Elements(main + "sheet").Select(e => (string?)e.Attribute("sheetId")).ToList();
         list.ReplaceNodes(written);
+        WriteFronts(had, written);
         if (root.Element(main + "bookViews")?.Element(main + "workbookView") is { } view)
         {
             var front = activeSheet != null && sheets.IndexOf(activeSheet) is >= 0 and var at ? at

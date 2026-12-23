@@ -38,6 +38,9 @@ sealed class PrintSettings
     /// <summary>How cell errors print: displayed, blank, dash or NA.</summary>
     public string Errors = "displayed";
 
+    /// <summary>How the notes of cells print.</summary>
+    public PrintedNotes Notes;
+
     /// <summary>The margins in inches.</summary>
     public double Left = 0.7, Right = 0.7, Top = 0.75, Bottom = 0.75, Header = 0.3, Footer = 0.3;
 
@@ -178,6 +181,7 @@ sealed class PrintSettings
                     BlackAndWhite = Flag(reader.GetAttribute("blackAndWhite"));
                     Draft = Flag(reader.GetAttribute("draft"));
                     Errors = reader.GetAttribute("errors") ?? Errors;
+                    Notes = (PrintedNotes)Math.Max(0, Array.IndexOf(PageSetup.NoteNames, reader.GetAttribute("cellComments")));
                     break;
                 case "headerFooter" when texts != null:
                     texts.DifferentOddEven = Flag(reader.GetAttribute("differentOddEven"));

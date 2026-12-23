@@ -19,7 +19,7 @@ namespace FreeSlate.Xlsx.Printing;
 /// the outer edges of what prints.</item>
 /// </list>
 /// </summary>
-sealed class PagePainter : SheetPainter
+sealed partial class PagePainter : SheetPainter
 {
     const double Point = Paper.Point;
 
@@ -65,7 +65,7 @@ sealed class PagePainter : SheetPainter
         var page = new PrintPage(print, 0, new Span(rows[0], rows[^1], false), new Span(columns[0], columns[^1], false));
         var painter = new PagePainter(page, new PrintJob("", "", default, print.Sheet.Workbook.Culture, paint), print.HeadingWidth + columns.Sum(print.ColumnWidth), rows, columns, 0, 0);
         painter.Cells();
-        painter.Around();
+        painter.Edges();
         keeps = painter.keeps;
         return (painter.items, painter.xs[^1], painter.ys[^1]);
     }
@@ -107,15 +107,30 @@ sealed class PagePainter : SheetPainter
         if (sheet.Kind == SheetKind.Chart)
         {
             ChartSheet();
-            HeaderFooter.Draw(page, job, items);
+            Around();
+            return;
+        }
+        if (page.Notes is { } lines)
+        {
+            NotePage(lines);
+            Around();
             return;
         }
         Cells();
+        Boxes();
+        Edges();
         Around();
-        HeaderFooter.Draw(page, job, items);
     }
 
+    /// <summary>The page's header and footer.</summary>
     void Around()
+    {
+        HeaderFooter.Draw(page, job, paint, items);
+        Keep(print.Pictures.Kept);
+    }
+
+    /// <summary>The headings beside the cells and the frame around them, where the sheet prints them.</summary>
+    void Edges()
     {
         if (print.Settings.Headings)
             Headings();

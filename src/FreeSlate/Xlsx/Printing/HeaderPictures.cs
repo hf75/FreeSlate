@@ -1,18 +1,24 @@
 using System.Globalization;
 using System.Xml;
 using System.Xml.Linq;
+using FreeSlate.Docx;
+using FreeSlate.Html;
+using FreeSlate.Rendering;
+using FreeSlate.Xlsx.Painting;
 
 namespace FreeSlate.Xlsx.Printing;
 
 /// <summary>
 /// The pictures of a sheet's headers and footers (&amp;G): the shapes of its VML drawing (legacyDrawingHF), named by the
 /// section they stand in, LH, CH and RH for the header's, LF, CF and RF for the footer's, with FIRST or EVEN after the
-/// name for the first page's and the even pages'; each with its picture as a data URI and its size in points.
+/// name for the first page's and the even pages'; each with its picture as a data URI and its size in points. Measured with
+/// n-heads: a crop leaves the size as it is, the rest of the picture fills it; brightness and contrast, grayscale and
+/// black and white change the picture as DrawingML's do (see BlipEffects); a turn or a flip of the shape changes nothing.
 /// </summary>
 sealed class HeaderPictures
 {
-    /// <summary>A picture and the size the drawing gives it, in points.</summary>
-    public sealed record Picture(string Uri, double Width, double Height);
+    /// <summary>A picture and the size the drawing gives it, in points; the shape that draws one that is cropped or changed in its colors.</summary>
+    public sealed record Picture(string Uri, double Width, double Height, XElement? Changed = null);
 
     static readonly XNamespace V = "urn:schemas-microsoft-com:vml";
     static readonly XNamespace O = "urn:schemas-microsoft-com:office:office";
@@ -20,8 +26,19 @@ sealed class HeaderPictures
 
     readonly Dictionary<string, Picture> pictures = new(StringComparer.OrdinalIgnoreCase);
 
+    SheetDrawings? changed;
+
     /// <summary>The picture of a section ("LH", "CFFIRST", ...), or null.</summary>
     public Picture? Of(string name) => pictures.GetValueOrDefault(name);
+
+    /// <summary>What keeps the pictures <see cref="Render"/> drew, or null.</summary>
+    public object? Kept => changed?.Pictures;
+
+    /// <summary>A picture at a place of the page, in points.</summary>
+    public List<SceneItem> Render(Picture picture, SvgPaint paint, double x, double y, double width, double height) =>
+        picture.Changed is { } shape && changed != null
+            ? changed.Render(new SheetDrawings.Anchor(0, 0, 0, 0, 0, 0, 0, 0, false, 0, 0, shape), paint, x, y, width, height)
+            : [new ImageItem(picture.Uri, x * 96 / 72, y * 96 / 72, width * 96 / 72, height * 96 / 72)];
 
     /// <summary>The pictures of a sheet's drawing for its headers and footers, none where it has none or they cannot be read.</summary>
     public static HeaderPictures Read(Worksheet sheet, string? relationship)
@@ -51,7 +68,18 @@ sealed class HeaderPictures
             if (width <= 0 || height <= 0)
                 continue;
             var uri = $"data:{package.ContentType(image.Target)};base64,{Convert.ToBase64String(package.ReadBytes(image.Target))}";
-            result.pictures[name] = new Picture(uri, width, height);
+            var fill = Vml.PictureFill(Ns.A + "blipFill", data!, id);
+            // One color of it may be transparent.
+            if (SheetNotes.Color((string?)data!.Attribute("chromakey")) is { } clear)
+            {
+                XElement Rgb(params object[] inside) => new(Ns.A + "srgbClr", new XAttribute("val", clear.ToHex().TrimStart('#')), inside);
+                fill.Element(Ns.A + "blip")!.AddFirst(new XElement(Ns.A + "clrChange",
+                    new XElement(Ns.A + "clrFrom", Rgb()), new XElement(Ns.A + "clrTo", Rgb(new XElement(Ns.A + "alpha", new XAttribute("val", 0))))));
+            }
+            var plain = fill.Element(Ns.A + "srcRect") == null && !fill.Element(Ns.A + "blip")!.HasElements;
+            if (!plain)
+                result.changed ??= SheetDrawings.Of(sheet, link.Target);
+            result.pictures[name] = new Picture(uri, width, height, plain ? null : SheetDrawings.Rectangle(fill, new XElement(Ns.A + "ln", new XElement(Ns.A + "noFill"))));
         }
         return result;
     }

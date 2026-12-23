@@ -179,6 +179,9 @@ sealed class PrintMetrics
         return (int)Math.Floor(printed / 4);
     }
 
+    /// <summary>The height of so many screen pixels on the printer at 100 percent, as rows map them (header pictures: 107 pixels are 647, n-heads).</summary>
+    public int High(int pixels) => (int)Math.Round((double)pixels * PrinterRow / ScreenRow, MidpointRounding.AwayFromZero);
+
     /// <summary>A column's width on the printer at 100 percent, from its width in screen pixels.</summary>
     public int Column(int pixels) => pixels <= 0 ? 0 : (int)Math.Round((double)pixels * PrinterDigit / ScreenDigit, MidpointRounding.AwayFromZero);
 

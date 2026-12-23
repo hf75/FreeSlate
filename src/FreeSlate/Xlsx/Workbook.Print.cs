@@ -15,4 +15,7 @@ public sealed partial class Workbook
     /// <param name="printed">The time the workbook prints at, which the date and time of headers and footers show; now when null.</param>
     public List<PageScene> Pages(string? sheet = null, bool ignorePrintAreas = false, DateTime? printed = null) =>
         WorkbookPrint.Scenes(this, BookName(Culture) ?? "", Folder ?? "", printed ?? Clock?.Invoke() ?? DateTime.Now, sheet, ignorePrintAreas);
+
+    /// <summary>What headers and footers say of the workbook in a window that shows its pages, of which there are so many.</summary>
+    internal PrintJob PrintNow(int pages) => new(BookName(Culture) ?? "", Folder ?? "", Clock?.Invoke() ?? DateTime.Now, Culture) { Pages = pages };
 }

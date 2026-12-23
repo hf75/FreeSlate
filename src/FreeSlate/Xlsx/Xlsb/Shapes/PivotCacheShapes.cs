@@ -352,7 +352,7 @@ static class PivotCacheShapes
     PivotNames.Records, Shared, Group,
     new Shape("x14:cacheField", Brt.PCDField14, 0, x => { x.Skip(4); x.Bool32("ignore"); }).Of(0xE02, "{63CAB8AC-B538-458D-9797-405883B0398D}"),
     new Shape("x15:cachedUniqueNames", Brt.BeginItemUniqueNames, Brt.EndItemUniqueNames, x => x.Skip(4),
-        new Shape("x15:cachedUniqueName", Brt.ItemUniqueName, 0, x => { x.Skip(4); x.U32("index"); x.Text("name"); }))
+        new Shape("x15:cachedUniqueName", Brt.ItemUniqueName, 0, x => { x.Skip(4); x.U32("index", null); x.Text("name"); }))
         .Of(0xF03, "{4F2E5C28-24EA-4EB8-9CBF-B6C8F9C3D259}")) { Inside = PivotNames.Write };
 
     // ----------------------------------------------------------------------------------------------------------------

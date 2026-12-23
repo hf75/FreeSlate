@@ -20,9 +20,9 @@ static partial class HeaderFooter
     /// <summary>The side a section stands at.</summary>
     static char Side(char where, bool mirrored) => (where, mirrored) switch { ('L', true) => 'R', ('R', true) => 'L', _ => where };
 
-    /// <summary>Whether the sections of a header or footer change their sides.</summary>
+    /// <summary>Whether the sections of a header or footer change their sides; a note with such a letter is enough (measured).</summary>
     static bool Mirrored(SheetPrint print, List<(char Where, List<List<Run>> Lines)> parts) =>
-        print.Sheet.View.RightToLeft && parts.Exists(p => p.Lines.Exists(line => line.Exists(run => Bidi.HasRightToLeft(run.Text))));
+        print.Sheet.View.RightToLeft && (print.Boxes?.RightToLeft == true || parts.Exists(p => p.Lines.Exists(line => line.Exists(run => Bidi.HasRightToLeft(run.Text)))));
 
     /// <summary>Whether a section reads from right to left.</summary>
     static bool FromRight(List<List<Run>> lines) =>
