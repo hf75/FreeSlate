@@ -62,10 +62,10 @@ sealed partial class QueryTables(Workbook book)
     }
 
     /// <summary>The name of the cells of a query table: its own, with a line below in place of every sign no name has (measured: "all_(pre)_certs" is all__pre__certs, "50000 Sales" _50000_Sales).</summary>
-    public static string CellsName(string name)
+    public string CellsName(string name)
     {
         var made = string.Concat(name.Select(c => char.IsLetterOrDigit(c) || c is '_' or '.' or '\\' or '?' ? c : '_'));
-        return made.Length > 0 && FormulaParser.IsName(made) ? made : "_" + made;
+        return made.Length > 0 && FormulaParser.IsName(made, book.Culture) ? made : "_" + made;
     }
 
     /// <summary>A name for a new query table, as Excel numbers them on a sheet: its word for data from outside in the workbook's language.</summary>

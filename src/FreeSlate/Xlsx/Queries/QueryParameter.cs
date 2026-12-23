@@ -1,4 +1,6 @@
 using System.Text;
+using FreeSlate.Mashup;
+using FreeSlate.Mashup.Syntax;
 
 namespace FreeSlate.Xlsx.Queries;
 
@@ -17,63 +19,15 @@ public sealed record QueryParameter(string Value, string Type = "Any", bool Requ
     /// <summary>Reads a formula; null for one that is no parameter.</summary>
     internal static QueryParameter? Read(string formula)
     {
-        if (!formula.Contains("IsParameterQuery", StringComparison.Ordinal) || MLexer.Read(formula, out _) is not { } tokens)
+        if (!formula.Contains("IsParameterQuery", StringComparison.Ordinal) || SectionText.Read(formula) is not { Root: BinaryExpression { Operator: MashupOperator.Meta, Right: RecordExpression said } root } read
+            || Text("IsParameterQuery") != "true")
             return null;
-        // The last meta outside of brackets.
-        var (depth, meta) = (0, -1);
-        for (var i = 0; i < tokens.Count; i++)
-        {
-            if (tokens[i].Is("(") || tokens[i].Is("[") || tokens[i].Is("{"))
-                depth++;
-            else if (tokens[i].Is(")") || tokens[i].Is("]") || tokens[i].Is("}"))
-                depth--;
-            else if (depth == 0 && tokens[i].Is("meta"))
-                meta = i;
-        }
-        if (meta < 1 || !tokens[meta + 1].Is("["))
-            return null;
-        var fields = new Dictionary<string, (int From, int To)>(StringComparer.Ordinal);
-        for (var i = meta + 2; tokens[i].Kind == MTokenKind.Name && tokens[i + 1].Is("=");)
-        {
-            var (field, from) = (tokens[i].Value, i + 2);
-            for (i = from, depth = 0; tokens[i].Kind != MTokenKind.End && (depth > 0 || !tokens[i].Is(",") && !tokens[i].Is("]")); i++)
-            {
-                if (tokens[i].Is("(") || tokens[i].Is("[") || tokens[i].Is("{"))
-                    depth++;
-                else if (tokens[i].Is(")") || tokens[i].Is("]") || tokens[i].Is("}"))
-                    depth--;
-            }
-            if (tokens[i].Kind == MTokenKind.End || i == from)
-                return null;
-            fields.TryAdd(field, (from, i));
-            if (tokens[i].Is(","))
-                i++;
-        }
-        if (Text("IsParameterQuery") != "true")
-            return null;
-        List<string>? values = null;
-        if (fields.TryGetValue("List", out var list) && tokens[list.From].Is("{"))
-        {
-            values = [];
-            var start = list.From + 1;
-            for (int i = start, inside = 0; i < list.To; i++)
-            {
-                if (inside == 0 && (tokens[i].Is(",") || tokens[i].Is("}")))
-                {
-                    if (i > start)
-                        values.Add(formula[tokens[start].Start..tokens[i - 1].End]);
-                    start = i + 1;
-                }
-                else if (tokens[i].Is("(") || tokens[i].Is("[") || tokens[i].Is("{"))
-                    inside++;
-                else if (tokens[i].Is(")") || tokens[i].Is("]") || tokens[i].Is("}"))
-                    inside--;
-            }
-        }
-        return new QueryParameter(formula[tokens[0].Start..tokens[meta - 1].End], fields.TryGetValue("Type", out var type) && tokens[type.From].Kind == MTokenKind.Text ? tokens[type.From].Value : "Any",
-            Text("IsParameterQueryRequired") == "true", values, fields.TryGetValue("ExpressionIdentifier", out var other) && tokens[other.From].Kind == MTokenKind.Name ? tokens[other.From].Value : null, Text("DefaultValue"));
+        var values = Said("List") is ListExpression list ? list.Items.Select(read.TextOf).ToList() : null;
+        return new QueryParameter(read.TextOf(root.Left), Said("Type") is LiteralExpression { Value: MText type } ? type.Text : "Any", Text("IsParameterQueryRequired") == "true", values,
+            (Said("ExpressionIdentifier") as NameExpression)?.Name, Text("DefaultValue"));
 
-        string? Text(string field) => fields.TryGetValue(field, out var place) ? formula[tokens[place.From].Start..tokens[place.To - 1].End] : null;
+        MashupExpression? Said(string field) => said.Fields.FirstOrDefault(f => f.Name.Name == field)?.Value;
+        string? Text(string field) => Said(field) is { } value ? read.TextOf(value) : null;
     }
 
     /// <summary>The formula of a query that is the parameter.</summary>
@@ -83,9 +37,9 @@ public sealed record QueryParameter(string Value, string Type = "Any", bool Requ
         if (Values is { Count: > 0 })
             made.Append("List={").AppendJoin(", ", Values).Append("}, ");
         if (ValuesQuery != null)
-            made.Append("ExpressionIdentifier=").Append(MLexer.Name(ValuesQuery)).Append(", ");
+            made.Append("ExpressionIdentifier=").Append(MashupNames.Text(ValuesQuery)).Append(", ");
         if (Default != null)
             made.Append("DefaultValue=").Append(Default).Append(", ");
-        return made.Append("Type=").Append(MLexer.Text(Type)).Append(", IsParameterQueryRequired=").Append(Required ? "true" : "false").Append(']').ToString();
+        return made.Append("Type=").Append(MWriter.TextText(Type)).Append(", IsParameterQueryRequired=").Append(Required ? "true" : "false").Append(']').ToString();
     }
 }

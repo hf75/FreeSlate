@@ -33,7 +33,7 @@ public static class MashupNames
         {
             return false;
         }
-        return lexer.Kind == Token.Name && !lexer.Quoted && lexer.End == name.Length;
+        return lexer.Kind == Token.Name && !lexer.Quoted && lexer.Start == 0 && lexer.End == name.Length;
     }
 
     internal static bool IsFieldName(string name)

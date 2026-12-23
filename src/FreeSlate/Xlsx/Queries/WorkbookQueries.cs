@@ -73,7 +73,7 @@ public sealed class WorkbookQueries : IReadOnlyList<Query>
             {
                 read = (bytes, null, damage);
             }
-            var members = read.Mashup?.Section.Members ?? [];
+            var members = read.Mashup?.Section.Root.Members ?? [];
             var (queries, rest) = (new Query?[members.Count], new List<Query>(known));
             // A query renamed stays the same by the number Excel gives it; those of a file without numbers by their names, and
             // one whose name undoing a step gave back by its place.
@@ -83,7 +83,7 @@ public sealed class WorkbookQueries : IReadOnlyList<Query>
                 {
                     if (queries[i] != null)
                         continue;
-                    var (name, id) = (members[i].Name.Value, read.Mashup!.Metadata.Text(members[i].Name.Value, "QueryID"));
+                    var (name, id) = (members[i].Name.Name, read.Mashup!.Metadata.Text(members[i].Name.Name, "QueryID"));
                     var same = pass switch
                     {
                         0 => rest.Find(q => id != null && q.Id == id) ?? rest.Find(q => (q.Id == null || id == null) && q.Known == name),
@@ -184,7 +184,7 @@ public sealed class WorkbookQueries : IReadOnlyList<Query>
         ArgumentNullException.ThrowIfNull(formula);
         Change(mashup =>
         {
-            mashup.Section = mashup.Section.Add(name, formula, description);
+            mashup.Section.Add(name, SectionText.Written(formula), attributes: SectionText.Described(description));
             var data = mashup.Metadata;
             data.Remove(name);
             data.SetFlag(name, "IsPrivate", false);
@@ -212,8 +212,7 @@ public sealed class WorkbookQueries : IReadOnlyList<Query>
             free = $"{stem} ({n.ToString(CultureInfo.InvariantCulture)})";
         Change(mashup =>
         {
-            var member = mashup.Section.Find(name);
-            mashup.Section = mashup.Section.Add(free, mashup.Section.Formula(member), mashup.Section.Description(member));
+            mashup.Section.Add(free, mashup.Section.Formula(name)!, attributes: SectionText.Described(mashup.Section.Description(name)));
             var data = mashup.Metadata;
             data.Copy(name, free);
             data.SetText(free, "QueryID", Guid.NewGuid().ToString());
@@ -225,7 +224,7 @@ public sealed class WorkbookQueries : IReadOnlyList<Query>
         return this[free]!;
     }
 
-    internal static IEnumerable<string> StepsOf(string formula) => MLet.Read(formula)?.Steps.Select(s => s.Name.Value) ?? [];
+    internal static IEnumerable<string> StepsOf(string formula) => SectionText.Read(formula)?.Steps.Select(s => s.Name) ?? [];
 
     /// <summary>
     /// Refuses a name no query can have, or one that another has. Measured: a period and a quotation mark are refused, blanks at

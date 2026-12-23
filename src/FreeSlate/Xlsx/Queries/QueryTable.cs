@@ -75,13 +75,13 @@ public sealed partial class QueryTable
     /// that is filled and its row of totals are not among them. Null for a range whose name is gone.
     /// </summary>
     public RangeRef? Range => Table is { } table ? QueryFields.Read(this).Filled(table)
-        : Workbook.Names.FirstOrDefault(n => ReferenceEquals(n.Sheet, Sheet) && string.Equals(n.Name, QueryTables.CellsName(Name), StringComparison.OrdinalIgnoreCase)) is { } cells
+        : Workbook.Names.FirstOrDefault(n => ReferenceEquals(n.Sheet, Sheet) && string.Equals(n.Name, Workbook.QueryTableParts.CellsName(Name), StringComparison.OrdinalIgnoreCase)) is { } cells
             && Places.Read(Workbook, cells.Text, Sheet) is { } place && ReferenceEquals(place.Sheet, Sheet) ? place.Range : null;
 
     /// <summary>Writes the cells it fills under its name on the sheet.</summary>
     internal void Cells(RangeRef range, bool hidden)
     {
-        var name = Workbook.Names.Put(QueryTables.CellsName(Name), Places.Of(Sheet, range), Sheet);
+        var name = Workbook.Names.Put(Workbook.QueryTableParts.CellsName(Name), Places.Of(Sheet, range), Sheet);
         name.Hidden = hidden;
     }
 
@@ -231,7 +231,7 @@ public sealed partial class QueryTable
             throw new InvalidOperationException(Refusals.Protected);
         Workbook.AllOrNothing(() =>
         {
-            var (connection, cells) = (Connection, QueryTables.CellsName(Name));
+            var (connection, cells) = (Connection, Workbook.QueryTableParts.CellsName(Name));
             Workbook.QueryTableParts.Remove(this);
             Workbook.Names.Remove(cells, Sheet);
             if (Table is { } table)

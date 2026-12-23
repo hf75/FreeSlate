@@ -312,51 +312,51 @@ Sheet1: table Pull <queryTable applyAlignmentFormats=0 applyBorderFormats=0 appl
 Sheet1: row 3 holds B 'Date' | C 'Moment' | D 'Zone' | E 'Time' | F 'Span' | G 'Any'
 Sheet1: row 4 holds B 45322 | C 45322.52100694 | D 45322.52083333 | E 0.04309027777778 | F 1.085462962963 | G 45322
 Sheet1: row 6 holds B 59 | C 61.25 | D 36525.95833333 | E 0.9999884259259 | F 1.157407407407E-05 | G 0.25
-== values that do not fit their columns	BDD84F58597F
-sheet 1 Noted
-name <definedName hidden=1 localSheetId=0 name=ExterneDaten_1>Noted!$B$3:$H$5</definedName>
-Noted: cols B:B width=9.285156 customWidth=1 bestFit=1
-Noted: cols C:C width=8.140625 customWidth=1 bestFit=1
-Noted: cols D:D width=10.140625 customWidth=1 bestFit=1
-Noted: cols E:E width=15.140625 customWidth=1 bestFit=1
-Noted: cols F:F width=7.140625 customWidth=1 bestFit=1
-Noted: cols G:G width=10.570312 customWidth=1 bestFit=1
-Noted: cols H:H width=9.285156 customWidth=1 bestFit=1
-Noted: cell B3 filled
-Noted: cell C3 filled
-Noted: cell D3 filled
-Noted: cell E3 filled
-Noted: cell F3 filled
-Noted: cell G3 filled
-Noted: cell H3 filled
-Noted: cell D4 number 14
-Noted: cell E4 number 22
-Noted: cell B5 filled
-Noted: cell C5 filled
-Noted: cell D5 filled number 14
-Noted: cell E5 filled number 22
-Noted: cell F5 filled
-Noted: cell G5 filled
-Noted: cell H5 filled
+== values that do not fit their columns	C09E2BDA7C72
+sheet 1 Sheet1
+sheet 2 Sheet2
+name <definedName hidden=1 localSheetId=0 name=ExterneDaten_1>Sheet1!$B$3:$H$5</definedName>
+Sheet1: cols B:B width=9.285156 customWidth=1 bestFit=1
+Sheet1: cols C:C width=8.140625 customWidth=1 bestFit=1
+Sheet1: cols D:D width=10.140625 customWidth=1 bestFit=1
+Sheet1: cols E:E width=15.140625 customWidth=1 bestFit=1
+Sheet1: cols F:F width=7.140625 customWidth=1 bestFit=1
+Sheet1: cols G:G width=10.570312 customWidth=1 bestFit=1
+Sheet1: cols H:H width=9.285156 customWidth=1 bestFit=1
+Sheet1: cell B3 filled
+Sheet1: cell C3 filled
+Sheet1: cell D3 filled
+Sheet1: cell E3 filled
+Sheet1: cell F3 filled
+Sheet1: cell G3 filled
+Sheet1: cell H3 filled
+Sheet1: cell D4 number 14
+Sheet1: cell E4 number 22
+Sheet1: cell B5 filled
+Sheet1: cell C5 filled
+Sheet1: cell D5 filled number 14
+Sheet1: cell E5 filled number 22
+Sheet1: cell F5 filled
+Sheet1: cell G5 filled
+Sheet1: cell H5 filled
 query section Section1;
 query shared Pull = #table(type table [Whole=Int64.Type,Small=Byte.Type,Date=date,Moment=datetime,Text=text,Number=number,Logical=logical],{{1.5,300,#datetime(2024,1,1,1,0,0),#date(2024,1,1),5,true,1},{2,3,#date(2024,1,1),#datetime(2024,1,1,1,0,0),"t",6,false}});
 queries for de-DE
 queries CanEvaluateFuturePackages=false FirewallEnabled=false
-noted Section1/Pull: AddedToDataModel=l0 BufferNextRefresh=l1 FillColumnNames=s["Whole","Small","Date","Moment","Text","Number","Logical"] FillColumnTypes=sAw0JBwYFAQ== FillCount=l2 FillEnabled=l1 FillErrorCode=sUnknown FillErrorCount=l1 FillObjectType=sTable FillTarget=sPull FillTargetNameCustomized=l1 FillToDataModelEnabled=l0 FilledCompleteResultToWorksheet=l1 IsPrivate=l0 NameUpdatedAfterFill=l0
 connection <connection keepAlive=1 name=Verbindung refreshedVersion=8 saveData=1 type=5><dbPr command="SELECT * FROM [Pull]" connection="Provider=Microsoft.Mashup.OleDb.1;Data Source=$Workbook$;Location=Pull;Extended Properties="""/></connection>
-Noted: table Pull B3:H5 tableType=queryTable
-Noted: table Pull <autoFilter ref=B3:H5/>
-Noted: table Pull <tableStyleInfo name=TableStyleMedium7 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/>
-Noted: table Pull[Whole] own name queryTableFieldId=1
-Noted: table Pull[Small] own name queryTableFieldId=2
-Noted: table Pull[Date] own name queryTableFieldId=3 data<numFmt formatCode=m/d/yyyy/>
-Noted: table Pull[Moment] own name queryTableFieldId=4 data<numFmt formatCode="m/d/yyyy h:mm"/>
-Noted: table Pull[Text] own name queryTableFieldId=5
-Noted: table Pull[Number] own name queryTableFieldId=6
-Noted: table Pull[Logical] own name queryTableFieldId=7
-Noted: table Pull <queryTable applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=1 applyNumberFormats=0 applyPatternFormats=1 applyWidthHeightFormats=0 autoFormatId=0 backgroundRefresh=0 connectionId=Verbindung name=ExterneDaten_1><queryTableRefresh nextId=8><queryTableFields><queryTableField id=1 name=Whole tableColumnId=Whole/><queryTableField id=2 name=Small tableColumnId=Small/><queryTableField id=3 name=Date tableColumnId=Date/><queryTableField id=4 name=Moment tableColumnId=Moment/><queryTableField id=5 name=Text tableColumnId=Text/><queryTableField id=6 name=Number tableColumnId=Number/><queryTableField id=7 name=Logical tableColumnId=Logical/></queryTableFields></queryTableRefresh></queryTable>
-Noted: row 3 holds B 'Whole' | C 'Small' | D 'Date' | E 'Moment' | F 'Text' | G 'Number' | H 'Logical'
-Noted: row 5 holds B 2 | C 3 | D 45292 | E 45292.04166667 | F 't' | G 6 | H FALSE
+Sheet1: table Pull B3:H5 tableType=queryTable
+Sheet1: table Pull <autoFilter ref=B3:H5/>
+Sheet1: table Pull <tableStyleInfo name=TableStyleMedium7 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/>
+Sheet1: table Pull[Whole] own name queryTableFieldId=1
+Sheet1: table Pull[Small] own name queryTableFieldId=2
+Sheet1: table Pull[Date] own name queryTableFieldId=3 data<numFmt formatCode=m/d/yyyy/>
+Sheet1: table Pull[Moment] own name queryTableFieldId=4 data<numFmt formatCode="m/d/yyyy h:mm"/>
+Sheet1: table Pull[Text] own name queryTableFieldId=5
+Sheet1: table Pull[Number] own name queryTableFieldId=6
+Sheet1: table Pull[Logical] own name queryTableFieldId=7
+Sheet1: table Pull <queryTable applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=1 applyNumberFormats=0 applyPatternFormats=1 applyWidthHeightFormats=0 autoFormatId=0 backgroundRefresh=0 connectionId=Verbindung name=ExterneDaten_1><queryTableRefresh nextId=8><queryTableFields><queryTableField id=1 name=Whole tableColumnId=Whole/><queryTableField id=2 name=Small tableColumnId=Small/><queryTableField id=3 name=Date tableColumnId=Date/><queryTableField id=4 name=Moment tableColumnId=Moment/><queryTableField id=5 name=Text tableColumnId=Text/><queryTableField id=6 name=Number tableColumnId=Number/><queryTableField id=7 name=Logical tableColumnId=Logical/></queryTableFields></queryTableRefresh></queryTable>
+Sheet1: row 3 holds B 'Whole' | C 'Small' | D 'Date' | E 'Moment' | F 'Text' | G 'Number' | H 'Logical'
+Sheet1: row 5 holds B 2 | C 3 | D 45292 | E 45292.04166667 | F 't' | G 6 | H FALSE
 == texts that look like something else	839855BBAFA1
 sheet 1 Sheet1
 sheet 2 Sheet2

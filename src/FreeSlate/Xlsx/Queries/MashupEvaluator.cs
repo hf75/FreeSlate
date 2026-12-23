@@ -1,5 +1,4 @@
 using FreeSlate.Mashup;
-using FreeSlate.Mashup.Syntax;
 
 namespace FreeSlate.Xlsx.Queries;
 
@@ -13,37 +12,10 @@ sealed class MashupEvaluator : IQueryEvaluator
     {
         // Each query is a run of its own, as in Excel: two that use a third evaluate it twice.
         var engine = new MashupEngine(workbook.Queries.Host, cancel);
-        return new(Said(() => Table(query, Names(engine, workbook)[query])));
-    }
-
-    /// <summary>What the names in the queries' formulas mean: the library, and before it the queries themselves.</summary>
-    static MRecord Names(MashupEngine engine, Workbook workbook)
-    {
-        var values = new Dictionary<string, MReference>(StringComparer.Ordinal);
-        var library = engine.Shared;
-        for (var i = 0; i < library.Count; i++)
-            values[library.Names[i]] = library[i];
-        values["Excel.CurrentWorkbook"] = CurrentWorkbook.Function(workbook);
-        MRecord? names = null;
-        foreach (var query in workbook.Queries)
-        {
-            var formula = query.Formula;
-            values[query.Known] = MDelayed.Of(() => Evaluate(engine, formula, names!));
-        }
-        return names = new MRecord(MKeys.Unique([.. values.Keys]), [.. values.Values]);
-    }
-
-    static MValue Evaluate(MashupEngine engine, string formula, MRecord names)
-    {
-        try
-        {
-            return engine.Evaluate(formula, names);
-        }
-        catch (MashupSyntaxException wrong)
-        {
-            // A text that is no formula, and one with a name that means nothing: Excel tells them apart by the reason.
-            throw new MException(MNames.Read(formula) == null ? "Expression.SyntaxError" : "Expression.Error", wrong.Message);
-        }
+        engine.Define("Excel.CurrentWorkbook", CurrentWorkbook.Function(workbook));
+        if (workbook.Queries.Current is { } queries)
+            engine.Load(queries.Section);
+        return new(Said(() => Table(query, engine.ValueOf(query))));
     }
 
     /// <summary>Does a piece of the evaluation. Its error is said as Excel says it: [Expression.Error] The name 'x' wasn't recognized.</summary>

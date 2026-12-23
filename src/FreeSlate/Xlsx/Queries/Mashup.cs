@@ -3,6 +3,8 @@ using System.Globalization;
 using System.Text;
 using System.Xml;
 using System.Xml.Linq;
+using FreeSlate.Mashup;
+using FreeSlate.Mashup.Syntax;
 using FreeSlate.Opc;
 
 namespace FreeSlate.Xlsx.Queries;
@@ -25,22 +27,20 @@ sealed class Mashup
     /// <summary>The attributes of the element beside its namespace: an id Excel sends home.</summary>
     string? id;
     byte[] package = [], permissions = [], content = [], bindings = [0];
-    MSection section = MSection.New();
 
-    /// <summary>The section document's formulas.</summary>
-    public MSection Section
+    /// <summary>The section document as the package has it.</summary>
+    string written = "";
+
+    /// <summary>The section document the formulas stand in; what is changed of it is written with the part.</summary>
+    public required MashupSection Section
     {
-        get => section;
-        set
+        get;
+        init
         {
-            if (value.Text == section.Text)
-                return;
-            section = value;
-            sectionChanged = true;
+            field = value;
+            written = value.Text;
         }
     }
-
-    bool sectionChanged;
 
     public required MashupMetadata Metadata { get; init; }
 
@@ -84,7 +84,7 @@ sealed class Mashup
         {
             Put("Config/Package.xml", $"{Head}<Package {Schemas}><Version>{Version}</Version><MinVersion>{MinVersion}</MinVersion><Culture>{culture}</Culture></Package>", true);
             Put("[Content_Types].xml", $"{Head}<Types xmlns=\"http://schemas.openxmlformats.org/package/2006/content-types\"><Default Extension=\"xml\" ContentType=\"text/xml\" /><Default Extension=\"m\" ContentType=\"application/x-ms-m\" /></Types>", true);
-            Put("Formulas/Section1.m", MSection.New().Text, false);
+            Put("Formulas/Section1.m", SectionText.Empty, false);
 
             void Put(string name, string text, bool mark)
             {
@@ -98,7 +98,7 @@ sealed class Mashup
         }
         return new Mashup
         {
-            package = zip.ToArray(), Culture = culture, Metadata = MashupMetadata.New(),
+            package = zip.ToArray(), Culture = culture, Metadata = MashupMetadata.New(), Section = MashupSection.Parse(SectionText.Empty),
             permissions = Permissions(true),
             content = EmptyZip,
         };
@@ -142,8 +142,16 @@ sealed class Mashup
         var at = 4;
         var (package, permissions, metadata, bindings) = (Next(), Next(), Next(), at < bytes.Length ? Next() : [0]);
         using var inner = Inner(package);
-        if (!inner.Exists(SectionPart) || MSection.Read(Decoded(inner.ReadBytes(SectionPart))) is not { } section)
-            throw new InvalidDataException("The formulas of the workbook's queries cannot be read.");
+        MashupSection section;
+        try
+        {
+            section = inner.Exists(SectionPart) ? MashupSection.Parse(Decoded(inner.ReadBytes(SectionPart))) : throw new InvalidDataException("The workbook's queries have no formulas.");
+        }
+        catch (MashupSyntaxException wrong)
+        {
+            // Excel lists none of the queries either where one formula cannot be read (measured: shared B = let x = ;).
+            throw new InvalidDataException("The formulas of the workbook's queries cannot be read.", wrong);
+        }
         string? culture = null;
         try
         {
@@ -153,7 +161,7 @@ sealed class Mashup
         {
         }
         var (data, content) = MashupMetadata.Read(metadata);
-        return new Mashup { id = id, package = package, permissions = permissions, bindings = bindings, section = section, Metadata = data, content = content, Culture = culture };
+        return new Mashup { id = id, package = package, permissions = permissions, bindings = bindings, Section = section, Metadata = data, content = content, Culture = culture };
 
         byte[] Next()
         {
@@ -196,13 +204,13 @@ sealed class Mashup
     /// </summary>
     public byte[] Write()
     {
-        if (sectionChanged)
+        if (Section.Text != written)
         {
             using var inner = Inner(package);
-            inner.Replace(SectionPart, Encoding.UTF8.GetBytes(section.Text));
+            inner.Replace(SectionPart, Encoding.UTF8.GetBytes(Section.Text));
             using var saved = new MemoryStream();
             inner.Save(saved);
-            (package, bindings, sectionChanged) = (saved.ToArray(), [0], false);
+            (package, bindings, written) = (saved.ToArray(), [0], Section.Text);
         }
         using var made = new MemoryStream();
         made.Write([0, 0, 0, 0]);

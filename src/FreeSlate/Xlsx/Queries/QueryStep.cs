@@ -1,4 +1,6 @@
 using System.Collections;
+using FreeSlate.Mashup;
+using FreeSlate.Mashup.Syntax;
 
 namespace FreeSlate.Xlsx.Queries;
 
@@ -14,17 +16,13 @@ public sealed class QueryStep
     string name;
 
     /// <summary>The step's name. A new one takes the place of the old wherever the query names the step.</summary>
-    /// <exception cref="InvalidOperationException">The query has a step of the name, or the name is empty.</exception>
+    /// <exception cref="InvalidOperationException">The query has a step of the name, or something else in it that would take the step's place.</exception>
     public string Name
     {
         get => name;
         set
         {
-            var (let, at) = Now;
-            if (value == name)
-                return;
-            QuerySteps.Check(let, value);
-            steps.Query.Formula = let.Rename(at, value).Text;
+            Change(formula => formula.RenameStep(name, value));
             name = value;
         }
     }
@@ -33,41 +31,25 @@ public sealed class QueryStep
     /// <exception cref="InvalidOperationException">The text is no expression.</exception>
     public string Formula
     {
-        get
-        {
-            var (let, at) = Now;
-            return let.Formula(at);
-        }
-        set
-        {
-            var (let, at) = Now;
-            steps.Query.Formula = let.SetFormula(at, QuerySteps.Expression(value)).Text;
-        }
+        get => Now.Steps.First(s => s.Name == name).Formula;
+        set => Change(formula => formula.SetStep(name, value));
     }
 
-    /// <summary>The step's place among the steps, counted from zero. Moved elsewhere it works on the step before its new place, and the one behind it on it.</summary>
-    /// <exception cref="InvalidOperationException">A step that works on another cannot be the first.</exception>
+    /// <summary>The step's place among the steps, counted from zero. Moved elsewhere it works on the step before its new place, and what follows on it.</summary>
+    /// <exception cref="InvalidOperationException">The step works on others that would stand behind it.</exception>
     public int Index
     {
-        get => Now.At;
-        set
-        {
-            var (let, at) = Now;
-            ArgumentOutOfRangeException.ThrowIfNegative(value);
-            ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(value, let.Steps.Count);
-            steps.Query.Formula = let.Move(at, value).Text;
-        }
+        get => Now.Steps.TakeWhile(s => s.Name != name).Count();
+        set => Change(formula => formula.MoveStep(name, value));
     }
 
-    /// <summary>Takes the step out of the query; steps that worked on it work on the one it worked on.</summary>
-    /// <exception cref="InvalidOperationException">It is the only step, or one that others need and that works on none itself.</exception>
-    public void Delete()
-    {
-        var (let, at) = Now;
-        steps.Query.Formula = let.Remove(at).Text;
-    }
+    /// <summary>Takes the step out of the query; what worked on it works on the step before it.</summary>
+    /// <exception cref="InvalidOperationException">It is the only step, or the first one and others work on it.</exception>
+    public void Delete() => Change(formula => formula.RemoveStep(name));
 
-    (MLet Let, int At) Now => MLet.Read(steps.Query.Formula) is { } let && let.Find(name) is >= 0 and var at ? (let, at) : throw new InvalidOperationException($"The query {steps.Query.Name} has no step {name} any more.");
+    MashupFormula Now => SectionText.Read(steps.Query.Formula) is { } formula && formula.Steps.Any(s => s.Name == name) ? formula : throw new InvalidOperationException($"The query {steps.Query.Name} has no step {name} any more.");
+
+    void Change(Action<MashupFormula> change) => steps.Change(Now, change);
 
     public override string ToString() => name;
 }
@@ -87,7 +69,7 @@ public sealed class QuerySteps : IReadOnlyList<QueryStep>
         {
             var formula = Query.Formula;
             if (read.Formula != formula)
-                read = (formula, MLet.Read(formula) is { } let ? [.. let.Steps.Select(s => new QueryStep(this, s.Name.Value))] : []);
+                read = (formula, SectionText.Read(formula) is { } said ? [.. said.Steps.Select(s => new QueryStep(this, s.Name))] : []);
             return read.Steps;
         }
     }
@@ -104,34 +86,29 @@ public sealed class QuerySteps : IReadOnlyList<QueryStep>
     IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
 
     /// <summary>
-    /// Adds a step behind another one, behind the last where none is given. What worked on that step, the next one or
-    /// what the query gives, works on the new one, as in Excel's query editor.
+    /// Adds a step behind another one, behind the last where none is given. What worked on that step, those that follow and
+    /// what the query gives, works on the new one. A formula without steps becomes the step Source, on which the new one works.
     /// </summary>
     /// <param name="name">The step's name.</param>
     /// <param name="formula">Its expression in the language M, which usually names the step before.</param>
-    /// <exception cref="InvalidOperationException">The query has a step of the name, its formula has no steps, or the text is no expression.</exception>
+    /// <exception cref="InvalidOperationException">The query has a step of the name, its formula is no text in M, or the text given is no expression.</exception>
     public QueryStep Add(string name, string formula, QueryStep? after = null)
     {
-        if (MLet.Read(Query.Formula) is not { } let)
-            throw new InvalidOperationException($"The formula of the query {Query.Name} has no steps.");
-        Check(let, name);
-        var at = after == null ? let.Steps.Count - 1 : let.Find(after.Name);
-        if (at < 0)
-            throw new InvalidOperationException($"The query {Query.Name} has no step {after!.Name} any more.");
-        Query.Formula = let.Insert(at, name, Expression(formula)).Text;
+        Change(SectionText.Read(Query.Formula) ?? throw new InvalidOperationException($"The formula of the query {Query.Name} cannot be read."), said => said.AddStep(name, formula, after?.Name));
         return this[name]!;
     }
 
-    internal static void Check(MLet let, string name)
+    /// <summary>Changes the query's formula, or leaves it where what is asked for is refused.</summary>
+    internal void Change(MashupFormula formula, Action<MashupFormula> change)
     {
-        ArgumentException.ThrowIfNullOrEmpty(name);
-        if (let.Find(name) >= 0)
-            throw new InvalidOperationException($"The query has a step {name}.");
-    }
-
-    internal static string Expression(string formula)
-    {
-        ArgumentNullException.ThrowIfNull(formula);
-        return MNames.Read(formula) != null ? formula.Trim() : throw new InvalidOperationException("The text is no expression of the language M.");
+        try
+        {
+            change(formula);
+        }
+        catch (MashupSyntaxException wrong)
+        {
+            throw new InvalidOperationException($"The text is no expression of the language M. {wrong.Message}", wrong);
+        }
+        Query.Formula = formula.Text;
     }
 }

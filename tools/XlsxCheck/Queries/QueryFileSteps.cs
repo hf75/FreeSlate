@@ -1,5 +1,9 @@
+using System.Buffers.Binary;
 using System.IO.Compression;
+using System.Text;
+using System.Xml.Linq;
 using FreeSlate;
+using FreeSlate.Opc;
 using FreeSlate.Xlsx;
 using FreeSlate.Xlsx.Queries;
 
@@ -17,7 +21,10 @@ sealed class QueryFileSteps : SmallSteps
     {
         Names();
         References();
+        Taken();
         Written();
+        Evaluated();
+        Unreadable(folder);
         Steps_();
         Groups();
         Parameters();
@@ -94,6 +101,105 @@ sealed class QueryFileSteps : SmallSteps
         Is("without quotation marks where it needs none", "Plain + 1", user.Formula);
     }
 
+    /// <summary>Queries named as something the formulas have already, each with what Excel makes of it.</summary>
+    void Taken()
+    {
+        // The formula that uses One, and what it is once One is called Rates; null where Excel refuses the name.
+        foreach (var (formula, wanted) in new[]
+        {
+            ("Rates + One", "Rates + Rates"), ("Rates + 1", "Rates + 1"), ("let Rates = One in Rates", "let Rates = Rates in Rates"),
+            ("[a = let Rates = 5 in Rates, b = One]", "[a = let Rates = 5 in Rates, b = Rates]"), ("[Rates = One, b = 2]", "[Rates = Rates, b = 2]"),
+            ("[Rates = 7, b = Section1!One]", "[Rates = 7, b = Section1!Rates]"), ("let One = ", "let One = "),
+            ("let Rates = 5, T = One in Rates + T", null), ("(Rates) => One + Rates", null),
+        })
+        {
+            using var book = Workbook.Create();
+            var one = book.Queries.Add("One", "1");
+            var other = book.Queries.Add("Other", formula);
+            if (wanted != null)
+            {
+                one.Name = "Rates";
+                Is(formula, wanted, other.Formula);
+                continue;
+            }
+            Refused<InvalidOperationException>(formula, () => one.Name = "Rates");
+            Is(formula + " stays", formula + " beside One", $"{other.Formula} beside {one.Name}");
+        }
+        using var self = Workbook.Create();
+        var query = self.Queries.Add("One", "(x) => if x = 0 then 0 else @One(x - 1)");
+        query.Name = "Rates";
+        Is("a function that calls itself", "(x) => if x = 0 then 0 else @Rates(x - 1)", query.Formula);
+        Is("it is a function", true, query.IsFunction);
+    }
+
+    /// <summary>What a formula means among the others: each query by its name, by that of its section, and all of them.</summary>
+    void Evaluated()
+    {
+        using var book = Workbook.Create();
+        book.Queries.Add("One", "1");
+        book.Queries.Add("Two", "Section1!One + 1");
+        book.Queries.Add("Sum", "#sections[Section1][Two] + #shared[One] + List.Sum({One, Two})");
+        book.Queries.Add("Bad", "1 1");
+        book.Queries.Add("Nobody", "Nothing + 1");
+        object? Value(string query) => book.Queries.Evaluator.Evaluate(book, query, default).Result.Rows.Single()[0];
+        Is("a query by its section", 2.0, Value("Two"));
+        Is("queries by their names", 6.0, Value("Sum"));
+        Refused<InvalidOperationException>("a text that is no formula", () => Value("Bad"));
+        Refused<InvalidOperationException>("a name that means nothing", () => Value("Nobody"));
+        Is("queries used", "One|Two", $"{book.Queries["Two"]!.Uses.Single()}|{string.Join(',', book.Queries["Sum"]!.Uses.Where(q => q.Name == "Two"))}");
+    }
+
+    /// <summary>Comments around formulas, and a document with a formula that cannot be read.</summary>
+    void Unreadable(string folder)
+    {
+        var path = Path.Combine(folder, "unreadable.xlsx");
+        using (var book = Workbook.Create())
+        {
+            book.Queries.Add("One", "1");
+            book.Save(path);
+        }
+        Put("section Section1;\r\n\r\n// before\r\nshared One = /* in front */ 1 // behind\r\n;\r\n/* between */\r\nshared Two =\r\n    // a line\r\n    2;\r\n// at the end\r\n");
+        using (var book = Workbook.Open(path))
+        {
+            Is("comments belong to the formula they stand beside", "/* in front */ 1 // behind|// a line\r\n    2", string.Join('|', book.Queries.Select(q => q.Formula)));
+            book.Queries["Two"]!.Formula = "3";
+            Is("the others stay", "section Section1;\r\n\r\n// before\r\nshared One = /* in front */ 1 // behind\r\n;\r\n/* between */\r\nshared Two =\r\n    3;\r\n// at the end\r\n", book.Queries.Section);
+        }
+        // Excel lists none of the queries then, and adds none.
+        Put("section Section1;\r\n\r\nshared One = 1;\r\n\r\nshared Two = let x = ;");
+        var part = Part(path);
+        using (var book = Workbook.Open(path))
+        {
+            Is("no queries", 0, book.Queries.Count);
+            Refused<InvalidOperationException>("a query beside those nobody can read", () => book.Queries.Add("Three", "3"));
+            book.Sheets[0][0, 0] = CellValue.From(1);
+            book.Save(path);
+        }
+        Is("the part stays", Convert.ToHexString(part), Convert.ToHexString(Part(path)));
+
+        // Another section document in the file.
+        void Put(string section)
+        {
+            var data = Convert.FromBase64String(XDocument.Load(new MemoryStream(Part(path))).Root!.Value);
+            var length = BinaryPrimitives.ReadInt32LittleEndian(data.AsSpan(4));
+            using var made = new MemoryStream();
+            using (var inner = new OpcPackage(new MemoryStream(data, 8, length)))
+            {
+                inner.Replace("/Formulas/Section1.m", Encoding.UTF8.GetBytes(section));
+                inner.Save(made);
+            }
+            var size = new byte[8];
+            BinaryPrimitives.WriteInt32LittleEndian(size.AsSpan(4), (int)made.Length);
+            var root = new XElement(XName.Get("DataMashup", "http://schemas.microsoft.com/DataMashup"), Convert.ToBase64String([.. size, .. made.ToArray(), .. data.AsSpan(8 + length)]));
+            using var file = ZipFile.Open(path, ZipArchiveMode.Update);
+            var entry = file.Entries.First(e => e.FullName.StartsWith("customXml/item1", StringComparison.Ordinal));
+            var name = entry.FullName;
+            entry.Delete();
+            using var stream = file.CreateEntry(name).Open();
+            root.Save(stream);
+        }
+    }
+
     void Written()
     {
         using var book = Workbook.Create();
@@ -134,8 +240,15 @@ sealed class QueryFileSteps : SmallSteps
         query.Steps["Sorted"]!.Index = 1;
         Is("moved", "Source|Sorted|Filtered Rows|Last", string.Join('|', query.Steps));
         Is("moved steps work on those before them", "Table.Sort(Source, \"Qty\")|Table.SelectRows(Sorted, each [Qty] > 1)|Table.LastN(#\"Filtered Rows\", 1)", string.Join('|', query.Steps.Skip(1).Select(s => s.Formula)));
+        query.Steps["Sorted"]!.Index = 2;
+        Is("and back", "Table.SelectRows(Source, each [Qty] > 1)|Table.Sort(#\"Filtered Rows\", \"Qty\")|Table.LastN(Sorted, 1)", string.Join('|', query.Steps.Skip(1).Select(s => s.Formula)));
+        Refused<InvalidOperationException>("a step before the one it works on", () => query.Steps["Sorted"]!.Index = 0);
+        Refused<InvalidOperationException>("the source behind what works on it", () => query.Steps["Source"]!.Index = 2);
         Refused<InvalidOperationException>("two steps of a name", () => query.Steps["Last"]!.Name = "Sorted");
         Refused<InvalidOperationException>("a step that is no expression", () => query.Steps.Add("Wrong", "1 1"));
+        var plain = book.Queries.Add("Plain", "Sales");
+        plain.Steps.Add("Rows", "Table.RowCount(Source)");
+        Is("a formula without steps becomes the first", "Source = Sales|Rows = Table.RowCount(Source)", string.Join('|', plain.Steps.Select(s => $"{s} = {s.Formula}")));
     }
 
     void Groups()

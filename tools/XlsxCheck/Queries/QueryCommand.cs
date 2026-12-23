@@ -3,6 +3,7 @@ using System.Globalization;
 using System.IO.Compression;
 using System.Text;
 using FreeSlate;
+using FreeSlate.Mashup.Syntax;
 using FreeSlate.Opc;
 using FreeSlate.Xlsx;
 using FreeSlate.Xlsx.Queries;
@@ -169,8 +170,8 @@ sealed partial class QueryCommand : ICheckCommand
             first.Description += " changed";
             var step = first.Steps.LastOrDefault();
             if (step is { Name.Length: > 0 } && first.Steps.All(s => s.Name != "One more"))
-                first.Steps.Add("One more", MLexer.Name(step.Name));
-            book.Queries.Add("Added", MLexer.Name(first.Name)).Group = book.Queries.AddGroup("Folder", "Inside");
+                first.Steps.Add("One more", MashupNames.Text(step.Name));
+            book.Queries.Add("Added", MashupNames.Text(first.Name)).Group = book.Queries.AddGroup("Folder", "Inside");
         }
         foreach (var connection in book.Connections.ToList())
         {

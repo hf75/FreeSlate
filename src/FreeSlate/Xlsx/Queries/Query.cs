@@ -1,3 +1,5 @@
+using FreeSlate.Mashup.Syntax;
+
 namespace FreeSlate.Xlsx.Queries;
 
 /// <summary>What a query gave when it was loaded last.</summary>
@@ -66,7 +68,10 @@ public sealed partial class Query
     /// queries. The query's table keeps its name.
     /// </summary>
     /// <remarks>Set by a macro (WorkbookQuery.Name) the connection keeps naming the old query in Excel, and refreshing it fails there.</remarks>
-    /// <exception cref="InvalidOperationException">There is a query of the name, or the name is none.</exception>
+    /// <exception cref="InvalidOperationException">
+    /// There is a query of the name, the name is none, or a query that uses this one has a step or a parameter of that name,
+    /// which would take its place.
+    /// </exception>
     public string Name
     {
         get
@@ -83,7 +88,7 @@ public sealed partial class Query
             var loading = Workbook.Connections.Where(c => c.QueryName == old).ToList();
             queries.Change(mashup =>
             {
-                mashup.Section = mashup.Section.Rename(mashup.Section.Find(old), value);
+                mashup.Section.Rename(old, value);
                 mashup.Metadata.Rename(old, value);
                 if (mashup.Metadata.Time(value, "FillLastUpdated") != null)
                     mashup.Metadata.SetFlag(value, "NameUpdatedAfterFill", true);
@@ -98,7 +103,7 @@ public sealed partial class Query
     /// <summary>The query's formula in the language M. A text that is none is kept as well, as Excel does: the query fails then.</summary>
     public string Formula
     {
-        get => Now.Section.Formula(index);
+        get => Now.Section.Given(name);
         set
         {
             ArgumentNullException.ThrowIfNull(value);
@@ -106,22 +111,24 @@ public sealed partial class Query
                 return;
             Change(mashup =>
             {
-                mashup.Section = mashup.Section.SetFormula(mashup.Section.Find(name), value);
+                mashup.Section.SetFormula(name, SectionText.Written(value));
                 mashup.Metadata.SetSteps(name, WorkbookQueries.StepsOf(value));
             });
         }
     }
 
     /// <summary>
-    /// The queries whose names the formula uses, each once and in the formula's order, as Excel's "Query Dependencies" draws
-    /// them; none where the formula is no text in M.
+    /// The queries whose names the formula uses, each once, as Excel's "Query Dependencies" draws them; none where the formula
+    /// is no text in M.
     /// </summary>
     public IReadOnlyList<Query> Uses
     {
         get
         {
-            var formula = Formula;
-            var names = MNames.Read(formula)?.Uses.Where(u => u.Declared is MNames.Outside or MNames.Member).Select(u => u.Token.Value).Distinct(StringComparer.Ordinal) ?? [];
+            if (SectionText.Read(Formula) is not { } formula)
+                return [];
+            var section = Now.Section.Name;
+            var names = formula.OuterNames.Concat(formula.Root.All.OfType<SectionNameExpression>().Where(n => n.Section.Name == section).Select(n => n.Member.Name)).Distinct(StringComparer.Ordinal);
             return [.. names.Select(n => queries.FirstOrDefault(q => q.Known == n)).OfType<Query>()];
         }
     }
@@ -132,11 +139,11 @@ public sealed partial class Query
     /// <summary>What the query is for; empty where nobody said.</summary>
     public string Description
     {
-        get => Now.Section.Description(index) ?? "";
+        get => Now.Section.Description(name);
         set
         {
             if (value != Description)
-                Change(mashup => mashup.Section = mashup.Section.SetDescription(mashup.Section.Find(name), value));
+                Change(mashup => mashup.Section.SetDescription(name, value));
         }
     }
 
@@ -166,7 +173,27 @@ public sealed partial class Query
     internal Guid? GroupId => Guid.TryParse(Now.Metadata.Text(name, "QueryGroupID"), out var id) ? id : null;
 
     /// <summary>Whether the query gives a function, which other queries call and no sheet can show.</summary>
-    public bool IsFunction => Now.Metadata.Flag(name, "IsFunctionQuery") || LastResult == QueryResult.Function || MNames.Read(Formula) is { IsFunction: true };
+    public bool IsFunction => Now.Metadata.Flag(name, "IsFunctionQuery") || LastResult == QueryResult.Function || SectionText.Read(Formula) is { Root: var root } && GivesFunction(root);
+
+    static bool GivesFunction(MashupExpression expression)
+    {
+        while (true)
+        {
+            switch (expression)
+            {
+                case FunctionExpression or EachExpression:
+                    return true;
+                case ParenthesizedExpression inner:
+                    expression = inner.Value;
+                    break;
+                case BinaryExpression { Operator: MashupOperator.Meta } described:
+                    expression = described.Left;
+                    break;
+                default:
+                    return false;
+            }
+        }
+    }
 
     internal void Change(Action<Mashup> change)
     {
@@ -180,7 +207,7 @@ public sealed partial class Query
     /// </summary>
     public void Delete() => Change(mashup =>
     {
-        mashup.Section = mashup.Section.Remove(mashup.Section.Find(name));
+        mashup.Section.Remove(name);
         mashup.Metadata.Remove(name);
     });
 

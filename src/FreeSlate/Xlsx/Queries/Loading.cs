@@ -139,7 +139,7 @@ static class Loading
         var name = string.Concat(query.Select(c => char.IsLetterOrDigit(c) || c is '_' or '.' or '\\' ? c : '_'));
         if (name.Length > 200)
             name = name[..200];
-        if (name.Length == 0 || !FormulaParser.IsName(name))
+        if (name.Length == 0 || !FormulaParser.IsName(name, book.Culture))
             name = "_" + name;
         var free = name;
         for (var n = 1; book.Tables[free] != null || book.Names[free] != null; n++)
