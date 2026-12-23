@@ -384,7 +384,11 @@ Ask what any day answers alike: whether `Date.From(DateTime.FromText("10:12"))` 
 `regions.txt` asks 56 regions how they write numbers and dates; the table of all 605 (`mashupRegions.bin`) was made from
 the same question. The last section of `dates.txt` has 81 regions read what they write. Asked of all, the engine reads and
 refuses what Excel does in 31 ways of writing a date, but for a few in twelve small languages (Dzongkha, Lao, Maltese,
-Yiddish …), where it also reads long dates that Excel refuses. The examples of Microsoft's documentation are not here,
-being its text.
+Yiddish …), where it also reads long dates that Excel refuses. `alphabets.txt` has words sorted in 81 regions: by their
+alphabets, by what accents weigh, by scripts, by the letters of Arabic, Hebrew, Thai and the kana, by signs that are made
+of letters. The cells of a workbook order words the same way (`core/41-accents.txt`). Asked of all, what stands elsewhere
+in Excel are rare letters of the Latin and the Cyrillic alphabet, a few letters in the languages of the Sami, in Romansh
+and in Uyghur, and in Japanese, Korean and Chinese the syllables of Hangul, which Windows puts between the characters.
+The examples of Microsoft's documentation are not here, being its text.
 
 `XlsxCheck` without a command lists all checks.
