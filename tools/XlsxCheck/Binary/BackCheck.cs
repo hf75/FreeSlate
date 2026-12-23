@@ -39,11 +39,13 @@ static class BackCheck
         return lines;
     }
 
-    public static int Run(List<string> filters, int show, List<string> parts, string? keep)
+    /// <param name="from">A folder whose workbooks are taken instead of those of the projects (those "XlsxCheck made --keep" makes, say).</param>
+    public static int Run(List<string> filters, int show, List<string> parts, string? keep, string? from = null)
     {
         // The texts are compared where the cells are: a workbook written anew has each of them once, in the order of the cells.
         var compare = new MarkupCompare(show) { Silent = true, Leave = ["sharedStrings"] };
-        var names = Repo.Selected(filters);
+        var names = from == null ? Repo.Selected(filters)
+            : Directory.EnumerateFiles(from, "*.xls?").Select(f => Path.GetFileName(f)).Where(n => filters.Count == 0 || filters.Exists(f => n.Contains(f, StringComparison.OrdinalIgnoreCase))).ToList();
         var (books, closed, failed, sheets, others, cells, alike) = (0, 0, 0, 0, 0, 0L, 0);
         var notes = new Dictionary<string, (int Count, string First)>(StringComparer.Ordinal);
         var lines = new List<string>();
@@ -52,7 +54,7 @@ static class BackCheck
         {
             Workbook book;
             byte[] original;
-            using (var file = new FileStream(Repo.File(name), FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete))
+            using (var file = new FileStream(from == null ? Repo.File(name) : Path.Combine(from, name), FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete))
             {
                 original = new byte[file.Length];
                 file.ReadExactly(original);
