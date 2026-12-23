@@ -23,17 +23,11 @@ public static class ViewReference
             Console.WriteLine("view-reference: nothing to do");
             return 0;
         }
-        using var turn = new Mutex(false, "Local\\FreeSlate-XlsxCheck-Excel");
-        try
+        using var turn = new ExcelTurn();
+        if (!turn.WaitOne(TimeSpan.FromMinutes(20)))
         {
-            if (!turn.WaitOne(TimeSpan.FromMinutes(20)))
-            {
-                Console.Error.WriteLine("view-reference: another run has held Excel for 20 minutes; try again.");
-                return 1;
-            }
-        }
-        catch (AbandonedMutexException)
-        {
+            Console.Error.WriteLine("view-reference: another run has held Excel for 20 minutes; try again.");
+            return 1;
         }
         // Pixels are Excel's own, whatever the scale of the screens.
         SetThreadDpiAwarenessContext(-4);
@@ -59,7 +53,7 @@ public static class ViewReference
         }
         finally
         {
-            turn.ReleaseMutex();
+            turn.Release();
         }
         return failed > 0 ? 1 : 0;
     }

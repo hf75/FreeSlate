@@ -48,20 +48,14 @@ public static class PivotTruth
     }
 
     /// <summary>Takes Excel's turn: one run on this machine at a time.</summary>
-    static Mutex? Turn()
+    static ExcelTurn? Turn()
     {
-        var turn = new Mutex(false, "Local\\FreeSlate-XlsxCheck-Excel");
-        try
+        var turn = new ExcelTurn();
+        if (!turn.WaitOne(TimeSpan.FromMinutes(30)))
         {
-            if (!turn.WaitOne(TimeSpan.FromMinutes(30)))
-            {
-                Console.Error.WriteLine("pivottruth: another run has held Excel for 30 minutes; try again.");
-                turn.Dispose();
-                return null;
-            }
-        }
-        catch (AbandonedMutexException)
-        {
+            Console.Error.WriteLine("pivottruth: another run has held Excel for 30 minutes; try again.");
+            turn.Dispose();
+            return null;
         }
         return turn;
     }
@@ -130,7 +124,7 @@ public static class PivotTruth
         }
         finally
         {
-            turn.ReleaseMutex();
+            turn.Release();
             try { Directory.Delete(temp, recursive: true); } catch (IOException) { } catch (UnauthorizedAccessException) { }
         }
         Console.WriteLine($"pivottruth own: {done} scripts played ({refused} with a step Excel refused), {failed} failed");
@@ -618,7 +612,7 @@ public static class PivotTruth
         }
         finally
         {
-            turn.ReleaseMutex();
+            turn.Release();
             try { Directory.Delete(temp, recursive: true); } catch (IOException) { } catch (UnauthorizedAccessException) { }
         }
         Console.WriteLine($"pivottruth corpus: {books.Count} workbooks with pivot tables: {asked} refreshed by Excel, {skipped} skipped, {failed} failed, {there} answered before");
@@ -723,7 +717,7 @@ public static class PivotTruth
         }
         finally
         {
-            turn.ReleaseMutex();
+            turn.Release();
             try { Directory.Delete(temp, recursive: true); } catch (IOException) { } catch (UnauthorizedAccessException) { }
         }
         Console.WriteLine($"pivottruth saved: {files.Count} results of the engine: {opened} opened and refreshed by Excel ({repaired} repaired), {failed} failed");
