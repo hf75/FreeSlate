@@ -1,0 +1,81 @@
+# Which changes Excel means by when, who and where: in the list, and rejecting or accepting them.
+
+== three users
+by Ann
+insert 8:8
+set A1 10
+set A2 20
+set A3 30
+set A13 12.5
+by Ben
+set A1 100
+set A3 3
+set A4 40
+set A8 "in Ann's row"
+by Cid
+set A1 1000
+set A5 50
+? list
+? list who=Ann
+? list who=ann
+? list who=Dora
+? list where=A1:A2
+? list where=Data!A3
+? list who=Ben where=A3:A8
+? list where=8:8
+? list where=$A$13
+? list where=A12
+? list where=A:A
+? list where=8:9
+? list when=review
+? list when=turn2
+? list when=turn2 who=Cid
+? list when=turn400
+? reject where=A1:A2
+? reject who=Ben where=A3:A8
+? reject where=8:8
+? reject who=Dora
+? reject when=turn2
+? reject when=turn3
+? reject when=turn400
+? reject who=Cid ; open ; list
+? accept who=Ann ; open ; list when=review ; reject ; open ; list when=review
+? accept who=Ben ; reject
+? accept where=A1:A2 ; reject who=Ann
+? accept when=turn2 ; reject
+? reject ; reject
+? accept ; accept
+
+== lines and moves
+by Ann
+insert 5:5
+delete 11:11
+move B1:B2 F1
+set A5 "in"
+? list
+? list where=A5
+? list where=C1:C20
+? list where=5:5
+? list where=4:6
+? list where=A11:B11
+? list where=B1
+? list where=F2
+? list where=More!A1:Z99
+? reject where=A5
+? reject where=5:5
+? reject where=C1:C20
+? reject where=B1
+? reject where=F1:F2
+? reject where=A11
+
+== a sheet that was added
+by Ann
+add-sheet Third
+by Ben
+sheet Data
+set A1 3
+? list when=review
+? accept ; open ; list when=review
+# See "values" in 01.
+! - list
+? reject ; open ; list when=review

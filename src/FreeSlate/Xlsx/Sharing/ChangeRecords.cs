@@ -73,15 +73,17 @@ sealed class ChangeRecords(Workbook book, XNamespace main, Func<Worksheet, int> 
     /// <param name="back">Whether the line comes back: then its format is written even where it says nothing.</param>
     public IEnumerable<XElement> Line(LineEdit edit, bool back)
     {
-        var look = LoggedFormat.Of(book.Styles, edit.Rows ? edit.Sheet.Cells.Row(edit.At) is { } row && (row.Flags & RowFlags.CustomFormat) != 0 ? row.Style : 0 : edit.Sheet.ColumnStyle(edit.At));
+        var style = edit.Rows ? edit.Sheet.Cells.Row(edit.At) is { } row && (row.Flags & RowFlags.CustomFormat) != 0 ? row.Style : 0 : edit.Sheet.ColumnStyle(edit.At);
+        var look = LoggedFormat.Of(book.Styles, style);
         yield return new XElement(main + "rfmt", new XAttribute("sheetId", number(edit.Sheet)), new XAttribute("xfDxf", "1"), new XAttribute("sqref", Reference(edit)), new XAttribute("start", "0"), new XAttribute("length", "0"),
             look.Length > 0 ? XElement.Parse($"<dxf xmlns=\"{main.NamespaceName}\">{look}</dxf>") : back ? new XElement(main + "dxf") : null);
-        foreach (var cell in Contents(edit.Sheet, edit.Rows ? new RangeRef(edit.At, 0, edit.Last, Grid.Columns - 1) : new RangeRef(0, edit.At, Grid.Rows - 1, edit.Last)))
+        foreach (var cell in Contents(edit.Sheet, edit.Rows ? new RangeRef(edit.At, 0, edit.Last, Grid.Columns - 1) : new RangeRef(0, edit.At, Grid.Rows - 1, edit.Last), style))
             yield return cell;
     }
 
     /// <summary>The cells of a range that hold something, as records without a number, and the formats of those that have nothing else.</summary>
-    public IEnumerable<XElement> Contents(Worksheet sheet, RangeRef range)
+    /// <param name="line">The format of the line they are in: only what a cell has otherwise is told (measured).</param>
+    public IEnumerable<XElement> Contents(Worksheet sheet, RangeRef range, int line = 0)
     {
         for (var r = range.Row; r <= Math.Min(range.LastRow, sheet.Cells.RowCount - 1); r++)
         {
@@ -91,7 +93,7 @@ sealed class ChangeRecords(Workbook book, XNamespace main, Func<Worksheet, int> 
             {
                 var (column, style) = (row.Cells[i].Column, row.Cells[i].Style);
                 var held = LoggedCell.Of(sheet, r, column);
-                var look = LoggedFormat.Of(book.Styles, style);
+                var look = LoggedFormat.Of(book.Styles, style, line);
                 if (held != null)
                 {
                     yield return new XElement(main + "rcc", new XAttribute("rId", "0"), new XAttribute("sId", number(sheet)), look.Length > 0 ? new XAttribute("dxf", "1") : null, Shown(held, book.Styles.CellFormat(style).NumberFormat(Culture.EnUS)),

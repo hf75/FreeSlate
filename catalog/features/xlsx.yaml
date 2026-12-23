@@ -119,14 +119,21 @@ areas:
       - id: package.signatures
         title: Digital signatures
         description: >-
-          XML signatures over the parts of the package. The engine does not verify them, and a changed workbook cannot
-          keep them.
+          XML signatures over the parts of the package: who signed the workbook, when and what for, and whether it is
+          still what was signed.
         priority: P3
         difficulty: 2
-        status: todo
+        status: done
         strategy: >-
-          Kept in a workbook nobody changed. Verifying them, and leaving them out of a changed workbook, is still to
-          do.
+          Opc/PackageSignatures lists and verifies them for all three formats (`VerifySignatures`): the digests of
+          parts, content types and relationships over canonical XML, SHA-1 to SHA-512, RSA and ECDSA, whether
+          everything is signed that Office asks for, the certificate and its chain up to roots the host gives. A
+          workbook that was changed is saved without them, as in Excel. The engine does not sign.
+        office: >-
+          The verdict on the content does not depend on the certificate: Excel calls a signature valid whose
+          certificate has run out or is not meant for signing. One that leaves out a part or a relationship Office
+          asks for is an error (which ones: questions/signatures-links.tsv), one whose parts were changed since is
+          invalid; parts added later under relationships Office does not know change nothing.
 
       - id: package.properties
         title: Document properties
@@ -1692,9 +1699,17 @@ areas:
         elements: [x:headers, x:header, x:sheetIdMap, x:sheetId, x:reviewedList, x:reviewed]
         priority: P3
         difficulty: 2
-        status: todo
+        status: done
         strategy: >-
-          Kept when the workbook is saved; the engine writes no history of its own.
+          Xlsx/Sharing/ChangeLog reads and writes them. `Workbook.Share` begins a history, `StopSharing` takes it
+          away, `ProtectSharing` keeps it; saving a shared workbook adds a header with a log of what was changed
+          since.
+        office: >-
+          A header names its first change (`minRId`), and the last one (`maxRId`) only where it has several. Accepted
+          changes are listed as reviewed in the header of the save they are from, but for added sheets; what rejects
+          changes is saved with a header of its own that lists its own numbers as reviewed. Excel shares no workbook
+          with a table, and refuses in a shared one what its history has no record for: merging, blocks of cells put
+          in or taken out, deleting sheets, conditions, validations, charts, pictures, links, groups, protection.
 
       - id: revision.cells
         title: Cell and format changes
@@ -1702,9 +1717,17 @@ areas:
         elements: [x:revisions, x:rcc, x:nc, x:oc, x:ndxf, x:odxf, x:rfmt]
         priority: P3
         difficulty: 3
-        status: todo
+        status: done
         strategy: >-
-          Kept when the workbook is saved; the engine writes no history of its own.
+          `Workbook.TrackedChanges` lists them as Excel's sheet "History" does, with filters by when, who and where;
+          `RejectChanges` puts the old contents back, `AcceptChanges` marks the changes as reviewed. Saving logs the
+          cells that differ from what was saved last (Xlsx/Sharing/OwnChanges). Changes of formats are read but, as
+          Excel does not list or reject them, not written.
+        office: >-
+          Each cell has one record in a save, at the place of its last change, however often it was changed. The
+          `numFmtId` beside a change is no number format but the kind of display the binary format knows: 4 for plain
+          numbers, 11 a currency, 13 and 14 percents, 15 and 16 exponents, 17 and 18 fractions, 19 to 27 dates and
+          times, 30 text, 34 an accounting format.
 
       - id: revision.structure
         title: Structure and other changes
@@ -1715,9 +1738,17 @@ areas:
                    x:rcv]
         priority: P3
         difficulty: 3
-        status: todo
+        status: done
         strategy: >-
-          Kept when the workbook is saved; the engine writes no history of its own.
+          Rows, columns, moved cells, sheets and names are read, listed where they are now, rejected and written;
+          notes are listed, and conflicts and rejections name the change they belong to. A change is rejected after
+          the later ones that build on it, in Excel's order, and formulas get back the cells they lost
+          (Xlsx/Sharing/Rejection). Auto formats, query tables and views are kept.
+        office: >-
+          Rows put in together are one record, rows deleted together one each, all at the same place. A change is
+          rejected only after the later changes of its cells or in its lines, whoever made them and even if they were
+          accepted; a sheet that was added stays. `undo` tells which operand of a formula lost its cells; where Excel
+          writes 65535 for it, as it mostly does, the formula keeps its #REF! when the deletion is rejected.
 
       - id: revision.users
         title: Users of a shared workbook
@@ -1725,9 +1756,10 @@ areas:
         elements: [x:users, x:userInfo]
         priority: P3
         difficulty: 1
-        status: todo
+        status: done
         strategy: >-
-          Kept when the workbook is saved; the engine writes no history of its own.
+          `Workbook.SharedUsers` lists them and `RemoveSharedUser` takes one off the list; the engine enters nobody.
+        office: Excel enters its user while it has the workbook open and takes the entry out as it closes it.
 
       - id: revision.ids
         title: Revision ids for co-authoring

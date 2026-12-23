@@ -14,16 +14,16 @@ static class ChangeList
         if (filter.SinceSaveOf is { } user)
             since = history.Log.Saves.FindLastIndex(s => Same(s.User, user));
         var first = since < 0 ? null : history.Log.Saves.Take(since + 1).ToHashSet();
-        return history.Entries.Where(e => Meant(e, filter) && first?.Contains(e.Record.Save) != true);
+        return history.Entries.Where(e => Meant(history, e, filter) && first?.Contains(e.Record.Save) != true);
     }
 
     static bool Same(string a, string b) => string.Equals(a, b, StringComparison.OrdinalIgnoreCase);
 
-    static bool Meant(ChangeHistory.Entry entry, TrackedChangeFilter filter)
+    static bool Meant(ChangeHistory history, ChangeHistory.Entry entry, TrackedChangeFilter filter)
     {
         var save = entry.Record.Save;
         // A sheet that was added is never asked about: accepting all changes leaves it out of those reviewed, and none is left to be (measured).
-        if (filter.Since is { } time && save.Time < time || filter.NotReviewed && (entry.Reviewed || entry.Kind == TrackedChangeKind.SheetAdded))
+        if (filter.Since is { } time && save.Time < time || filter.NotReviewed && (entry.Reviewed || history.Settled.Contains(entry.Record.Id) || entry.Kind == TrackedChangeKind.SheetAdded))
             return false;
         if (filter.Who is { } who && !Same(who, save.User) || filter.But is { } but && Same(but, save.User))
             return false;
@@ -44,7 +44,7 @@ static class ChangeList
     }
 
     /// <summary>A change as Excel lists it, in the words of a culture.</summary>
-    public static TrackedChange Of(ChangeHistory.Entry entry, Culture culture)
+    public static TrackedChange Of(ChangeHistory history, ChangeHistory.Entry entry, Culture culture)
     {
         var words = SharingWords.For(culture);
         var outcome = entry.Record.Undoes ? TrackedChangeOutcome.Undoing : entry.Losing.Count > 0 ? TrackedChangeOutcome.Won : TrackedChangeOutcome.None;
@@ -58,7 +58,8 @@ static class ChangeList
             Kind = entry.Kind,
             Change = words.Changes[(int)entry.Kind],
             Sheet = entry.Sheet ?? entry.Owner,
-            SheetNames = entry.Kind == TrackedChangeKind.Name ? "" : string.Join(", ", new[] { entry.From?.Sheet, entry.Spots.Count > 0 ? entry.Spots[0].Sheet : entry.Sheet }.OfType<Worksheet>().Distinct().Select(s => s.Name)),
+            // A sheet that was added is listed under the name it got then (measured), all others under those they have now.
+            SheetNames = entry.Kind == TrackedChangeKind.Name ? "" : entry.Kind == TrackedChangeKind.SheetAdded ? entry.Name : string.Join(", ", new[] { entry.From?.Sheet, entry.Spots.Count > 0 ? entry.Spots[0].Sheet : entry.Sheet }.OfType<Worksheet>().Distinct().Select(s => s.Name)),
             Ranges = [.. entry.Spots.Where(s => !s.Gone).Select(s => s.Area)],
             FromSheet = entry.From?.Sheet,
             From = entry.From is { Gone: false } from ? from.Area : null,
@@ -71,7 +72,7 @@ static class ChangeList
             Outcome = outcome,
             Result = words.Outcomes[(int)outcome],
             Losing = entry.Losing,
-            Reviewed = entry.Reviewed,
+            Reviewed = entry.Reviewed || history.Settled.Contains(entry.Record.Id),
         };
     }
 
@@ -84,12 +85,12 @@ static class ChangeList
     }
 
     static TrackedContent Given(ChangeHistory.Content content) =>
-        new(content.Value, content.Formula == null ? null : "=" + (content.Parts is { } written ? FormulaWriter.Write(written.Parts, written.Row, written.Column) : content.Formula)) { Rich = content.Rich };
+        new(content.Value, content.Formula == null ? null : "=" + (content.Parts is { } written ? written.Text : content.Formula)) { Rich = content.Rich };
 
     static string Text(ChangeHistory.Entry entry, ChangeHistory.Content content, Culture culture, SharingWords words)
     {
         if (content.Parts is { } written)
-            return "=" + FormulaWriter.Show(written.Parts, written.Row, written.Column, culture);
+            return "=" + FormulaWriter.Show(written.Parts, written.Home.Row, written.Home.Column, culture);
         if (content.Formula != null)
             return "=" + content.Formula;
         return content.Value.Kind switch

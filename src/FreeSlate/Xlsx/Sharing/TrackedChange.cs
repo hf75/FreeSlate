@@ -122,7 +122,10 @@ public sealed record TrackedChangeFilter
     /// <summary>Only changes saved after the last time this user saved the workbook ("Since I last saved").</summary>
     public string? SinceSaveOf { get; init; }
 
-    /// <summary>Only changes that were neither accepted nor rejected yet ("Not yet reviewed").</summary>
+    /// <summary>
+    /// Only changes that were neither accepted nor rejected yet ("Not yet reviewed"). Excel leaves accepted ones out of its list only until
+    /// the workbook is closed (measured); it does not ask about them again, and nor does the engine.
+    /// </summary>
     public bool NotReviewed { get; init; }
 
     /// <summary>Only the changes of this user.</summary>

@@ -1,0 +1,54 @@
+# What a shared workbook refuses, and what it takes. Excel says so of each line; the lines it takes are changes of formats and
+# of what the window shows, which the list does not show.
+
+== refused
+by Ann
+insert A5:B6
+delete A5:B6
+merge A1:B1
+condition A1:A5 cell greaterThan 3 bold=1
+clear-conditions A1:A5
+validate A1:A5 whole between 1 9
+unvalidate A1:A5
+link D1 url="https://example.com/"
+clear-links D1
+group 3:4
+group B:C
+clear-outline A1:C9
+tab #FF0000
+protect
+protect-book
+delete-sheet More
+copy-sheet Data
+table A1:B5
+duplicates A1:B12
+split B1:B3
+subtotal A1:B12
+data-table A1:B5 column=D1
+thread D9 "a word"
+? list
+
+== taken
+by Ann
+format D1:D3 fill=#FFFF00
+border A1:B2 outline thin
+style A3 Good
+note D9 "a word"
+hide 7:7
+hide D:D
+width E:E 20
+height 9:9 30
+print-area A1:B12
+sort A1:B12
+? list
+
+== refused where there is one
+validate A1:A5 whole between 1 9
+condition B1:B5 cell greaterThan 3 bold=1
+link D1 url="https://example.com/"
+group 3:4
+by Ann
+unvalidate A1:A5
+clear-conditions B1:B5
+clear-links D1
+clear-outline A1:C9

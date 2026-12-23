@@ -1,0 +1,182 @@
+# Excel 16.0.20625
+== typed	93A551FB252F
+cell Data!D1	46380 [m/d/yyyy]
+cell Data!D10	1E+20 [0.00E+00]
+cell Data!D2	0.5208333333333334 [h:mm]
+cell Data!D3	0.12 [0%]
+cell Data!D4	12.5 [$#,##0.00_);[Red]($#,##0.00)]
+cell Data!D5	1234 [#,##0]
+cell Data!D6	46380.520833333336 [m/d/yyyy h:mm]
+cell Data!D7	1.5 [# ?/?]
+cell Data!D8	TRUE
+cell Data!D9	#N/A
+save maxRId=10 maxSheetId=3 minRId=1 sheets=1,2
+log <rcc rId="1" sId="1" odxf="1" dxf="1" numFmtId="19"><nc r="D1"><v>46380</v></nc><odxf><numFmt numFmtId="0" formatCode="General" /></odxf><ndxf><numFmt numFmtId="19" formatCode="dd/mm/yyyy" /></ndxf></rcc>
+log <rcc rId="2" sId="1" odxf="1" dxf="1" numFmtId="25"><nc r="D2"><v>0.52083333333333337</v></nc><odxf><numFmt numFmtId="0" formatCode="General" /></odxf><ndxf><numFmt numFmtId="25" formatCode="hh:mm" /></ndxf></rcc>
+log <rcc rId="3" sId="1" odxf="1" dxf="1" numFmtId="13"><nc r="D3"><v>0.12</v></nc><odxf><numFmt numFmtId="0" formatCode="General" /></odxf><ndxf><numFmt numFmtId="13" formatCode="0%" /></ndxf></rcc>
+log <rcc rId="4" sId="1" odxf="1" dxf="1" numFmtId="11"><nc r="D4"><v>12.5</v></nc><odxf><numFmt numFmtId="0" formatCode="General" /></odxf><ndxf><numFmt numFmtId="12" formatCode="#,##0.00\ &quot;€&quot;;[Red]\-#,##0.00\ &quot;€&quot;" /></ndxf></rcc>
+log <rcc rId="5" sId="1" odxf="1" dxf="1" numFmtId="4"><nc r="D5"><v>1234</v></nc><odxf><numFmt numFmtId="0" formatCode="General" /></odxf><ndxf><numFmt numFmtId="3" formatCode="#,##0" /></ndxf></rcc>
+log <rcc rId="6" sId="1" odxf="1" dxf="1" numFmtId="27"><nc r="D6"><v>46380.520833333336</v></nc><odxf><numFmt numFmtId="0" formatCode="General" /></odxf><ndxf><numFmt numFmtId="27" formatCode="dd/mm/yyyy\ hh:mm" /></ndxf></rcc>
+log <rcc rId="7" sId="1" odxf="1" dxf="1" numFmtId="17"><nc r="D7"><v>1.5</v></nc><odxf><numFmt numFmtId="0" formatCode="General" /></odxf><ndxf><numFmt numFmtId="17" formatCode="#\ ?/?" /></ndxf></rcc>
+log <rcc rId="8" sId="1"><nc r="D8" t="b"><v>1</v></nc></rcc>
+log <rcc rId="9" sId="1"><nc r="D9" t="e"><v>#N/A</v></nc></rcc>
+log <rcc rId="10" sId="1" odxf="1" dxf="1" numFmtId="15"><nc r="D10"><v>1E+20</v></nc><odxf><numFmt numFmtId="0" formatCode="General" /></odxf><ndxf><numFmt numFmtId="15" formatCode="0.00E+00" /></ndxf></rcc>
+? list
+list 1	Ann	Änderung in der Zelle	Data	D1	12.24.2026	<leer>
+list 2	Ann	Änderung in der Zelle	Data	D2	12:30	<leer>
+list 3	Ann	Änderung in der Zelle	Data	D3	12%	<leer>
+list 4	Ann	Änderung in der Zelle	Data	D4	$12,50 	<leer>
+list 5	Ann	Änderung in der Zelle	Data	D5	1.234,00	<leer>
+list 6	Ann	Änderung in der Zelle	Data	D6	12.24.2026 12:30	<leer>
+list 7	Ann	Änderung in der Zelle	Data	D7	1 1/2	<leer>
+list 8	Ann	Änderung in der Zelle	Data	D8	WAHR	<leer>
+list 9	Ann	Änderung in der Zelle	Data	D9	#NV	<leer>
+list 10	Ann	Änderung in der Zelle	Data	D10	1,00E+20	<leer>
+? reject
+cell Data!D1
+cell Data!D10
+cell Data!D2
+cell Data!D3
+cell Data!D4
+cell Data!D5
+cell Data!D6
+cell Data!D7
+cell Data!D8
+cell Data!D9
+save maxRId=20 maxSheetId=3 minRId=11 sheets=1,2 reviewed=11,12,13,14,15,16,17,18,19,20
+log <rcc rId="11" ua="1" sId="1" dxf="1"><nc r="D1" /><ndxf><numFmt numFmtId="0" formatCode="General" /></ndxf></rcc>
+log <rcft rId="1" ua="1" sheetId="1" />
+log <rcc rId="12" ua="1" sId="1" dxf="1"><nc r="D10" /><ndxf><numFmt numFmtId="0" formatCode="General" /></ndxf></rcc>
+log <rcft rId="10" ua="1" sheetId="1" />
+log <rcc rId="13" ua="1" sId="1"><nc r="D9" /></rcc>
+log <rcft rId="9" ua="1" sheetId="1" />
+log <rcc rId="14" ua="1" sId="1"><nc r="D8" /></rcc>
+log <rcft rId="8" ua="1" sheetId="1" />
+log <rcc rId="15" ua="1" sId="1" dxf="1"><nc r="D7" /><ndxf><numFmt numFmtId="0" formatCode="General" /></ndxf></rcc>
+log <rcft rId="7" ua="1" sheetId="1" />
+log <rcc rId="16" ua="1" sId="1" dxf="1"><nc r="D6" /><ndxf><numFmt numFmtId="0" formatCode="General" /></ndxf></rcc>
+log <rcft rId="6" ua="1" sheetId="1" />
+log <rcc rId="17" ua="1" sId="1" dxf="1"><nc r="D5" /><ndxf><numFmt numFmtId="0" formatCode="General" /></ndxf></rcc>
+log <rcft rId="5" ua="1" sheetId="1" />
+log <rcc rId="18" ua="1" sId="1" dxf="1"><nc r="D4" /><ndxf><numFmt numFmtId="0" formatCode="General" /></ndxf></rcc>
+log <rcft rId="4" ua="1" sheetId="1" />
+log <rcc rId="19" ua="1" sId="1" dxf="1"><nc r="D3" /><ndxf><numFmt numFmtId="0" formatCode="General" /></ndxf></rcc>
+log <rcft rId="3" ua="1" sheetId="1" />
+log <rcc rId="20" ua="1" sId="1" dxf="1"><nc r="D2" /><ndxf><numFmt numFmtId="0" formatCode="General" /></ndxf></rcc>
+log <rcft rId="2" ua="1" sheetId="1" />
+== numbers of cells with a format	3465D7E1A6A2
+cell Data!D1	1234.5678 [0.00]
+cell Data!D10	1234.5678 [@]
+cell Data!D11	1234.5678 [mmm-yy]
+cell Data!D12	1234.5678 [[h]:mm]
+cell Data!D2	1234.5678 [#,##0]
+cell Data!D3	1234.5678 [0%]
+cell Data!D4	1234.5678 [0.00%]
+cell Data!D5	1234.5678 [0.00E+00]
+cell Data!D6	1234.5678 [# ?/?]
+cell Data!D7	1234.5678 [yyyy-mm-dd]
+cell Data!D8	1234.5678 [h:mm]
+cell Data!D9	1234.5678 [yyyy-mm-dd h:mm]
+cell Data!E1	1234.5678 [h:mm:ss]
+cell Data!E2	1234.5678 [##0.0E+0]
+cell Data!E3	1234.5678 [# ??/??]
+cell Data!E4	1234.5678 [#,##0.00 "EUR"]
+save maxRId=16 maxSheetId=3 minRId=1 sheets=1,2
+log <rcc rId="1" sId="1" numFmtId="4"><nc r="D1"><v>1234.5678</v></nc></rcc>
+log <rcc rId="2" sId="1" numFmtId="26"><nc r="E1"><v>1234.5678</v></nc></rcc>
+log <rcc rId="3" sId="1" numFmtId="4"><nc r="D2"><v>1234.5678</v></nc></rcc>
+log <rcc rId="4" sId="1" numFmtId="16"><nc r="E2"><v>1234.5678</v></nc></rcc>
+log <rcc rId="5" sId="1" numFmtId="13"><nc r="D3"><v>1234.5678</v></nc></rcc>
+log <rcc rId="6" sId="1" numFmtId="18"><nc r="E3"><v>1234.5678</v></nc></rcc>
+log <rcc rId="7" sId="1" numFmtId="14"><nc r="D4"><v>1234.5678</v></nc></rcc>
+log <rcc rId="8" sId="1" numFmtId="4"><nc r="E4"><v>1234.5678</v></nc></rcc>
+log <rcc rId="9" sId="1" numFmtId="15"><nc r="D5"><v>1234.5678</v></nc></rcc>
+log <rcc rId="10" sId="1" numFmtId="17"><nc r="D6"><v>1234.5678</v></nc></rcc>
+log <rcc rId="11" sId="1" numFmtId="19"><nc r="D7"><v>1234.5678</v></nc></rcc>
+log <rcc rId="12" sId="1" numFmtId="25"><nc r="D8"><v>1234.5678</v></nc></rcc>
+log <rcc rId="13" sId="1" numFmtId="27"><nc r="D9"><v>1234.5678</v></nc></rcc>
+log <rcc rId="14" sId="1" numFmtId="30"><nc r="D10"><v>1234.5678</v></nc></rcc>
+log <rcc rId="15" sId="1" numFmtId="22"><nc r="D11"><v>1234.5678</v></nc></rcc>
+log <rcc rId="16" sId="1" numFmtId="23"><nc r="D12"><v>1234.5678</v></nc></rcc>
+? list
+list 1	Ann	Änderung in der Zelle	Data	D1	1.234,57	<leer>
+list 2	Ann	Änderung in der Zelle	Data	E1	13:37:38	<leer>
+list 3	Ann	Änderung in der Zelle	Data	D2	1.234,57	<leer>
+list 4	Ann	Änderung in der Zelle	Data	E2	1,20E+03	<leer>
+list 5	Ann	Änderung in der Zelle	Data	D3	123457%	<leer>
+list 6	Ann	Änderung in der Zelle	Data	E3	1234 46/81	<leer>
+list 7	Ann	Änderung in der Zelle	Data	D4	123456,78%	<leer>
+list 8	Ann	Änderung in der Zelle	Data	E4	1.234,57	<leer>
+list 9	Ann	Änderung in der Zelle	Data	D5	1,23E+03	<leer>
+list 10	Ann	Änderung in der Zelle	Data	D6	1234 4/7	<leer>
+list 11	Ann	Änderung in der Zelle	Data	D7	5.18.1903	<leer>
+list 12	Ann	Änderung in der Zelle	Data	D8	13:37	<leer>
+list 13	Ann	Änderung in der Zelle	Data	D9	5.18.1903 13:37	<leer>
+list 14	Ann	Änderung in der Zelle	Data	D10	1234,5678	<leer>
+list 15	Ann	Änderung in der Zelle	Data	D11	Mai-03	<leer>
+list 16	Ann	Änderung in der Zelle	Data	D12	1:37 PM	<leer>
+== a line with formats	EB974416C116
+cell Data!A10	12
+cell Data!A11
+cell Data!A12
+cell Data!A7	9
+cell Data!A8	10
+cell Data!A9	11
+cell Data!B10	t12
+cell Data!B11
+cell Data!B12
+cell Data!B7	t9
+cell Data!B8	t10
+cell Data!B9	t11
+cell Data!C7
+save maxRId=2 maxSheetId=3 minRId=1 sheets=1,2
+log <rrc rId="1" sId="1" ref="A7:XFD7" action="deleteRow" />
+log   <rfmt sheetId="1" xfDxf="1" sqref="A7:XFD7" start="0" length="0" />
+log   <rcc rId="0" sId="1" dxf="1"><nc r="A7"><v>7</v></nc><ndxf><font><b /><sz val="11" /><color theme="1" /><name val="Calibri" /><family val="2" /><scheme val="minor" /></font><fill><patternFill patternType="solid"><bgColor rgb="FFFF0000" /></patternFill></fill></ndxf></rcc>
+log   <rcc rId="0" sId="1" dxf="1"><nc r="B7" t="inlineStr"><is><t>t7</t></is></nc><ndxf><font><b /><sz val="11" /><color theme="1" /><name val="Calibri" /><family val="2" /><scheme val="minor" /></font><fill><patternFill patternType="solid"><bgColor rgb="FFFF0000" /></patternFill></fill></ndxf></rcc>
+log   <rfmt sheetId="1" sqref="C7" start="0" length="0"><dxf><numFmt numFmtId="2" formatCode="0.00" /></dxf></rfmt>
+log <rrc rId="2" sId="1" ref="A7:XFD7" action="deleteRow" />
+log   <rfmt sheetId="1" xfDxf="1" sqref="A7:XFD7" start="0" length="0"><dxf><font><i /></font></dxf></rfmt>
+log   <rcc rId="0" sId="1"><nc r="A7"><v>8</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="B7" t="inlineStr"><is><t>t8</t></is></nc></rcc>
+? list
+list 1	Ann	Entfernte Zeile	Data	7:7
+list 2	Ann	Entfernte Zeile	Data	7:7
+? reject
+cell Data!A10	10
+cell Data!A11	11
+cell Data!A12	12
+cell Data!A7	7
+cell Data!A8	8
+cell Data!A9	9
+cell Data!B10	t10
+cell Data!B11	t11
+cell Data!B12	t12
+cell Data!B7	t7
+cell Data!B8	t8
+cell Data!B9	t9
+cell Data!C7	 [0.00]
+save maxRId=4 maxSheetId=3 minRId=3 sheets=1,2 reviewed=3,4
+log <rrc rId="3" ua="1" sId="1" ref="A7:XFD7" action="insertRow" />
+log   <rfmt sheetId="1" xfDxf="1" sqref="A7:XFD7" start="0" length="0"><dxf /></rfmt>
+log   <rcc rId="0" sId="1" dxf="1"><nc r="A7"><v>7</v></nc><ndxf><font><b /><sz val="11" /><color theme="1" /><name val="Calibri" /><family val="2" /><scheme val="minor" /></font><fill><patternFill patternType="solid"><bgColor rgb="FFFF0000" /></patternFill></fill></ndxf></rcc>
+log   <rcc rId="0" sId="1" dxf="1"><nc r="B7" t="inlineStr"><is><t>t7</t></is></nc><ndxf><font><b /><sz val="11" /><color theme="1" /><name val="Calibri" /><family val="2" /><scheme val="minor" /></font><fill><patternFill patternType="solid"><bgColor rgb="FFFF0000" /></patternFill></fill></ndxf></rcc>
+log   <rfmt sheetId="1" sqref="C7" start="0" length="0"><dxf><numFmt numFmtId="2" formatCode="0.00" /></dxf></rfmt>
+log <rcft rId="1" ua="1" sheetId="1" />
+log <rrc rId="4" ua="1" sId="1" ref="A8:XFD8" action="insertRow" />
+log   <rfmt sheetId="1" xfDxf="1" sqref="A8:XFD8" start="0" length="0"><dxf><font><i /></font></dxf></rfmt>
+log   <rcc rId="0" sId="1"><nc r="A8"><v>8</v></nc></rcc>
+log   <rcc rId="0" sId="1"><nc r="B8" t="inlineStr"><is><t>t8</t></is></nc></rcc>
+log <rcft rId="2" ua="1" sheetId="1" />
+== a format given after	397E60069123
+cell Data!A1	10 [0.00]
+save maxSheetId=3 minRId=1 sheets=1,2
+log <rfmt sheetId="1" sqref="A1"><dxf><numFmt numFmtId="2" formatCode="0.00" /></dxf></rfmt>
+log <rcc rId="1" sId="1" numFmtId="4"><oc r="A1"><v>1</v></oc><nc r="A1"><v>10</v></nc></rcc>
+save maxSheetId=3 sheets=1,2
+log <rfmt sheetId="1" sqref="A1" start="0" length="2147483647"><dxf><font><i /></font></dxf></rfmt>
+? reject who=Ann
+cell Data!A1	1 [0.00]
+save maxSheetId=3 minRId=2 sheets=1,2 reviewed=2
+log <rcc rId="2" ua="1" sId="1"><nc r="A1"><v>1</v></nc></rcc>
+log <rcft rId="1" ua="1" sheetId="1" />

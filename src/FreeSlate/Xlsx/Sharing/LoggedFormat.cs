@@ -75,12 +75,18 @@ static class LoggedFormat
     public static XElement Number(Stylesheet styles, string code, XName name) =>
         XElement.Parse($"<{name.LocalName} xmlns=\"{name.NamespaceName}\">{Stylesheet.Differential(new FormatChange { NumberFormat = code }, styles)}</{name.LocalName}>");
 
-    /// <summary>The content of the element for a cell format by its place; empty for the first format.</summary>
-    public static string Of(Stylesheet styles, int index)
+    /// <summary>
+    /// Whether a number format is one that comes with what is typed: that of a date, a time, a share, a fraction, an amount. Excel tells it with
+    /// the value, and a format given for itself apart from it, as what rejecting the change leaves alone.
+    /// </summary>
+    public static bool Typed(NumberFormat format) => Shown(format) switch { 0 or 30 or 34 => false, 4 => format.Code is "#,##0" or "#,##0.00", _ => true };
+
+    /// <summary>The content of the element for a cell format by its place: what it has that another one, the first format, has not; empty for nothing.</summary>
+    public static string Of(Stylesheet styles, int index, int from = 0)
     {
-        if (index <= 0 || index >= styles.CellFormats.Count)
+        if (index == from || index < 0 || index >= styles.CellFormats.Count || from < 0 || from >= styles.CellFormats.Count)
             return "";
-        var change = Between(styles.CellFormats[0], styles.CellFormats[index]);
+        var change = Between(styles.CellFormats[from], styles.CellFormats[index]);
         return change.Parts == 0 ? "" : Stylesheet.Differential(change, styles);
     }
 

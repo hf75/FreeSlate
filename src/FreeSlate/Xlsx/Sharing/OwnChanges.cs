@@ -22,6 +22,9 @@ sealed class OwnChanges
     readonly Dictionary<Worksheet, int> numbered = [];
     readonly ChangeRecords records;
     readonly List<XElement> list = [];
+
+    /// <summary>The sheets that were renamed, with the names they had.</summary>
+    readonly List<(Worksheet Sheet, string Name)> renamed = [];
     int last;
 
     /// <param name="then">The workbook as it was, which is changed here.</param>
@@ -47,6 +50,7 @@ sealed class OwnChanges
     public static List<XElement> Of(Workbook book, Workbook then, IReadOnlyList<SharedEdit> edits, XNamespace main, IReadOnlyDictionary<Worksheet, int> numbers, int last)
     {
         var own = new OwnChanges(book, then, main, numbers, last);
+        own.Rename(edits);
         foreach (var edit in edits)
             own.Repeat(edit);
         foreach (var sheet in book.Sheets)
@@ -55,7 +59,22 @@ sealed class OwnChanges
                 own.Compare(sheet, twin);
         }
         own.Names();
+        foreach (var (sheet, name) in own.renamed.Where(r => r.Sheet.Name != r.Name))
+            own.list.Add(own.records.Renamed(++own.last, sheet, name, sheet.Name, false));
         return own.list;
+    }
+
+    /// <summary>Gives the sheets the names they have now: all of a log calls them so, and tells behind all else, and once for each sheet, that it was renamed (measured).</summary>
+    void Rename(IReadOnlyList<SharedEdit> edits)
+    {
+        foreach (var named in edits.OfType<SheetNamed>())
+        {
+            if (!twins.TryGetValue(named.Sheet, out var twin))
+                continue;
+            if (!renamed.Exists(r => ReferenceEquals(r.Sheet, twin)))
+                renamed.Add((twin, twin.Name));
+            then.RenameSheet(twin, named.New);
+        }
     }
 
     void Repeat(SharedEdit edit)
@@ -64,15 +83,12 @@ sealed class OwnChanges
         {
             case SheetMade made:
             {
-                var twin = Twin(made.Sheet, then.Add(made.Name, Math.Min(made.Position, then.Sheets.Count)));
-                list.Add(records.Added(++last, twin, made.Name, made.Position));
+                var twin = Twin(made.Sheet, then.Add(made.Sheet.Name, Math.Min(made.Position, then.Sheets.Count)));
+                list.Add(records.Added(++last, twin, twin.Name, made.Position));
                 break;
             }
-            case SheetNamed named when twins.TryGetValue(named.Sheet, out var twin):
-                list.Add(records.Renamed(++last, twin, named.Old, named.New, false));
-                then.RenameSheet(twin, named.New);
-                break;
             case CellsEdited { Edit: LineEdit lines } cells when twins.TryGetValue(lines.Sheet, out var twin):
+                twin.Load();
                 if (lines.Insert)
                 {
                     var insert = new LineEdit(twin, lines.Rows, true, lines.At, lines.Count, lines.BandFirst, lines.BandLast) { Plain = true };
@@ -95,6 +111,8 @@ sealed class OwnChanges
             case CellsEdited { Edit: BlockMove move } cells when twins.TryGetValue(move.Sheet, out var twin) && twins.TryGetValue(move.Target, out var target):
             {
                 var moved = new BlockMove(twin, move.Block, target, move.Destination.First);
+                twin.Load();
+                target.Load();
                 Before(target, moved.Destination, cells.Gone, moved.OnItsSheet ? moved.Block : null);
                 Whole(twin, moved.Block, false);
                 Whole(target, moved.Destination, false);
@@ -202,8 +220,9 @@ sealed class OwnChanges
                     continue;
                 // A number format that came with what was typed (a date's) is told with it: rejecting the change takes it away again.
                 var (look, looked) = (sheet.Style(r, column), twin.Style(r, column));
-                var typed = held is { Formula: null, Value.Kind: ValueKind.Number } && look.NumberFormatCode != looked.NumberFormatCode;
-                list.Add(records.Cell(++last, twin, new CellRef(r, column), had, held, look.NumberFormat(Culture.EnUS), false,
+                var shown = look.NumberFormat(Culture.EnUS);
+                var typed = held is { Formula: null, Value.Kind: ValueKind.Number } && looked.NumberFormatCode == "General" && LoggedFormat.Typed(shown);
+                list.Add(records.Cell(++last, twin, new CellRef(r, column), had, held, shown, false,
                     typed ? LoggedFormat.Number(book.Styles, looked.NumberFormatCode, records.Main + "odxf") : null, typed ? LoggedFormat.Number(book.Styles, look.NumberFormatCode, records.Main + "ndxf") : null));
             }
         }
@@ -217,7 +236,7 @@ sealed class OwnChanges
     {
         var now = Of(book, s => twins.GetValueOrDefault(s));
         var before = Of(then, s => s);
-        foreach (var key in before.Keys.Concat(now.Keys).Distinct().ToList())
+        foreach (var key in now.Keys.Concat(before.Keys).Distinct().ToList())
         {
             var (had, has) = (before.GetValueOrDefault(key), now.GetValueOrDefault(key));
             if (had?.Text == has?.Text && had?.Hidden == has?.Hidden)

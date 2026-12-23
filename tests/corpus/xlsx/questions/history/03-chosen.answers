@@ -1,0 +1,18 @@
+# Excel 16.0.20625
+== a sheet that was added	3A12FC0967CC
+cell Data!A1	3
+cell sheets	Data, More, Third
+save maxSheetId=4 minRId=1 sheets=1,2,3
+log <ris rId="1" sheetId="3" name="[Shared.xlsx]Third" sheetPosition="2" />
+save maxSheetId=4 minRId=2 sheets=1,2,3
+log <rcc rId="2" sId="1"><oc r="A1"><v>1</v></oc><nc r="A1"><v>3</v></nc></rcc>
+? list when=review
+list 2	Ben	Änderung in der Zelle	Data	A1	3	1
+? accept ; open ; list when=review
+now 2 save maxSheetId=4 minRId=2 sheets=1,2,3 reviewed=2
+list 2	Ben	Änderung in der Zelle	Data	A1	3	1
+? reject ; open ; list when=review
+cell Data!A1	1
+save maxSheetId=4 minRId=3 sheets=1,2,3 reviewed=3
+log <rcc rId="3" ua="1" sId="1"><nc r="A1"><v>1</v></nc></rcc>
+log <rcft rId="2" ua="1" sheetId="1" />

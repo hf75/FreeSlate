@@ -42,7 +42,6 @@ sealed class CellsEdited(SharedEdit? before, CellEdit edit, IReadOnlyList<Logged
 sealed class SheetMade(SharedEdit? before, Worksheet sheet, int position) : SharedEdit(before)
 {
     public readonly Worksheet Sheet = sheet;
-    public readonly string Name = sheet.Name;
     public readonly int Position = position;
 }
 

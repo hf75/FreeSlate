@@ -146,7 +146,7 @@ public sealed partial class Workbook
     /// An empty list for a workbook that is not shared.
     /// </summary>
     public IReadOnlyList<TrackedChange> TrackedChanges(TrackedChangeFilter? filter = null) =>
-        Tracked() is { } history ? [.. ChangeList.Of(history, filter).Select(e => ChangeList.Of(e, Culture))] : [];
+        Tracked() is { } history ? [.. ChangeList.Of(history, filter).Select(e => ChangeList.Of(history, e, Culture))] : [];
 
     /// <summary>
     /// Accepts changes of a shared workbook (Review &gt; Track Changes &gt; Accept/Reject Changes): they stay as they are and are not

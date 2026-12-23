@@ -359,7 +359,7 @@ public static class MakeExcel
         return local;
     }
 
-    static void Apply(dynamic app, dynamic book, dynamic sheet, MakeLine line)
+    internal static void Apply(dynamic app, dynamic book, dynamic sheet, MakeLine line)
     {
         dynamic Range(int word = 0)
         {

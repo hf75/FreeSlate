@@ -1,0 +1,43 @@
+# Excel 16.0.20625
+== refused	1CE72BD62F10
+refused Ann: insert A5:B6
+refused Ann: delete A5:B6
+refused Ann: merge A1:B1
+refused Ann: condition A1:A5 cell greaterThan 3 bold=1
+refused Ann: clear-conditions A1:A5
+refused Ann: validate A1:A5 whole between 1 9
+refused Ann: link D1 url="https://example.com/"
+refused Ann: clear-links D1
+refused Ann: group 3:4
+refused Ann: group B:C
+refused Ann: clear-outline A1:C9
+refused Ann: tab #FF0000
+refused Ann: protect
+refused Ann: protect-book
+refused Ann: delete-sheet More
+refused Ann: copy-sheet Data
+refused Ann: table A1:B5
+refused Ann: duplicates A1:B12
+refused Ann: split B1:B3
+refused Ann: subtotal A1:B12
+refused Ann: data-table A1:B5 column=D1
+refused Ann: thread D9 "a word"
+? list
+== taken	CF18A85A5A6F
+cell name Data!Print_Area	=Data!$A$1:$B$12
+save maxSheetId=3 sheets=1,2
+log <rfmt sheetId="1" sqref="D1:D3" start="0" length="0"><dxf><fill><patternFill patternType="solid"><bgColor rgb="FFFFFF00" /></patternFill></fill></dxf></rfmt>
+log <rfmt sheetId="1" sqref="A1:A2" start="0" length="0"><dxf><border><left style="thin"><color indexed="64" /></left></border></dxf></rfmt>
+log <rfmt sheetId="1" sqref="A1:B1" start="0" length="0"><dxf><border><top style="thin"><color indexed="64" /></top></border></dxf></rfmt>
+log <rfmt sheetId="1" sqref="A2:B2" start="0" length="0"><dxf><border><bottom style="thin"><color indexed="64" /></bottom></border></dxf></rfmt>
+log <rfmt sheetId="1" sqref="B1:B2" start="0" length="0"><dxf><border><right style="thin"><color indexed="64" /></right></border></dxf></rfmt>
+log <rfmt sheetId="1" sqref="A3"><dxf><font><b val="0" /><i val="0" /><strike val="0" /><condense val="0" /><extend val="0" /><outline val="0" /><shadow val="0" /><u val="none" /><vertAlign val="baseline" /><sz val="11" /><color rgb="FF006100" /><name val="Calibri" /><family val="2" /><scheme val="minor" /></font><fill><patternFill patternType="solid"><fgColor indexed="65" /><bgColor rgb="FFC6EFCE" /></patternFill></fill></dxf></rfmt>
+log <rcmt sheetId="1" cell="D9" hiddenColumn="1" newLength="7" />
+log <rdn rId="0" localSheetId="1" customView="1" name="Z_C13D87C3_020B_4DD7_90F4_EF3D338C65D4_.wvu.PrintArea" hidden="1" oldHidden="1"><formula>Data!$A$1:$B$12</formula></rdn>
+log <rdn rId="0" localSheetId="1" customView="1" name="Z_C13D87C3_020B_4DD7_90F4_EF3D338C65D4_.wvu.Rows" hidden="1" oldHidden="1"><formula>Data!$7:$7</formula></rdn>
+log <rdn rId="0" localSheetId="1" customView="1" name="Z_C13D87C3_020B_4DD7_90F4_EF3D338C65D4_.wvu.Cols" hidden="1" oldHidden="1"><formula>Data!$D:$D</formula></rdn>
+? list
+== refused where there is one	A68C832B71D3
+refused Ann: clear-conditions B1:B5
+refused Ann: clear-links D1
+refused Ann: clear-outline A1:C9
