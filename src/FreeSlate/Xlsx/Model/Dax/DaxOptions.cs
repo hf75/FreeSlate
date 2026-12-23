@@ -29,4 +29,7 @@ public sealed class DaxOptions
 
     /// <summary>What CUSTOMDATA gives.</summary>
     public string? CustomData { get; init; }
+
+    /// <summary>Calculates every row and cell by itself: checks hold what is calculated for many at once against it.</summary>
+    internal bool OneByOne { get; init; }
 }

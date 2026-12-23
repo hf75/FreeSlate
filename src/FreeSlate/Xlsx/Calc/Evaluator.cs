@@ -257,10 +257,6 @@ sealed partial class Evaluator
             case ErrorNode error:
                 return Value.Fail(error.Value);
             case RefNode reference:
-                // Where LET or LAMBDA gives names like cells, a cell's reference is a name: one not given is none
-                // (measured: LET(A1,2,SUM(A1,B2)) is #NAME?).
-                if (scope is { Cells: true } && reference is { Sheet: null, Kind: RefKind.Cell })
-                    return Scope.Find(scope, CellName(reference)) is { } named ? named.Value : Value.BadName;
                 return Refer(reference);
             case FunctionNode function:
                 return Function(function, state, single);
@@ -1115,21 +1111,6 @@ sealed partial class Evaluator
 
     public void Pop(Scope? to) => scope = to;
 
-    /// <summary>What names given like cells begin with among the names in reach (no name typed has it).</summary>
-    public const char CellMark = '\u0001';
-
-    /// <summary>
-    /// The name a cell's reference gives LET or LAMBDA, by the cell it points to from the formula's (measured: in
-    /// LET(A1,2,A1) and LAMBDA(A1,A1*3)(2) the name is A1 and the calculation reads it, not the cell).
-    /// </summary>
-    public string CellName(RefNode cell)
-    {
-        var range = cell.Resolve(Row, Column);
-        return CellName(range.Row, range.Column);
-    }
-
-    public static string CellName(int row, int column) => $"{CellMark}{row},{column}";
-
     /// <summary>A parameter's name without the prefix files write before it (_xlpm.).</summary>
     public static string Parameter(string name) => name.StartsWith("_xlpm.", StringComparison.OrdinalIgnoreCase) ? name[6..] : name;
 
@@ -1223,10 +1204,10 @@ sealed partial class Evaluator
                 logical = false;
                 return true;
             case Kind.Text:
-                if (!Lotus && string.Equals(one.Text, Culture.TrueText, StringComparison.OrdinalIgnoreCase))
+                if (!Lotus && Culture.IsTrue(one.Text))
                     return logical = true;
                 logical = false;
-                if (Lotus || string.Equals(one.Text, Culture.FalseText, StringComparison.OrdinalIgnoreCase))
+                if (Lotus || Culture.IsFalse(one.Text))
                     return true;
                 failure = Value.BadValue;
                 return false;

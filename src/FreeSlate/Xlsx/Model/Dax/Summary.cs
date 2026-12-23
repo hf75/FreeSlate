@@ -355,7 +355,7 @@ sealed class SummarizeNode : TableNode
             Uses(value);
         this.WithoutRow(place, table);
         Uses(table);
-        UsesFilters |= Array.Exists(groups, g => g.Column < 0);
+        Follows |= Array.Exists(groups, g => g.Column < 0);
     }
 
     public override TableValue Evaluate(Frame frame, FilterContext filters)
@@ -539,8 +539,9 @@ sealed class SummarizeColumnsNode : TableNode
         {
             foreach (var filter in block.Filters)
                 Uses(filter);
+            foreach (var column in block.Levels.SelectMany(l => l))
+                Reads |= Bit(column.Table.Index);
         }
-        UsesFilters = true;
     }
 
     public override TableValue Evaluate(Frame frame, FilterContext context)
@@ -688,7 +689,8 @@ sealed class AddMissingNode : TableNode
         (this.table, this.all, this.filters, this.subtotals) = (Uses(table), all, filters, subtotals);
         foreach (var filter in filters)
             Uses(filter);
-        UsesFilters = true;
+        foreach (var column in all)
+            Reads |= Bit(column.Table.Index);
     }
 
     public override TableValue Evaluate(Frame frame, FilterContext context)

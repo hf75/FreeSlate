@@ -306,9 +306,6 @@ sealed class Scope(string name, Value value, Scope? parent)
     public Value Value = value;
     public readonly Scope? Parent = parent;
 
-    /// <summary>Whether a name in reach is named like a cell (LET(A1,2,A1)), which the cell's references then read.</summary>
-    public readonly bool Cells = name.StartsWith(Evaluator.CellMark) || parent?.Cells == true;
-
     public static Scope? Find(Scope? scope, string name)
     {
         for (; scope != null; scope = scope.Parent)

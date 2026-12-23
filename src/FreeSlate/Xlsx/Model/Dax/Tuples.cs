@@ -47,6 +47,27 @@ static class Tuples
         return count;
     }
 
+    /// <summary>The rows sorted by their groups, those of one in their order: where each group starts, at last where the rows end, and the rows.</summary>
+    /// <param name="groupOf">For each row its group; below zero for none.</param>
+    public static (int[] Starts, int[] Rows) Sorted(ReadOnlySpan<int> groupOf, int count)
+    {
+        var starts = new int[count + 1];
+        foreach (var group in groupOf)
+        {
+            if (group >= 0)
+                starts[group + 1]++;
+        }
+        for (var group = 0; group < count; group++)
+            starts[group + 1] += starts[group];
+        var (next, rows) = (starts[..count], new int[starts[count]]);
+        for (var row = 0; row < groupOf.Length; row++)
+        {
+            if (groupOf[row] >= 0)
+                rows[next[groupOf[row]]++] = row;
+        }
+        return (starts, rows);
+    }
+
     /// <summary>Splits groups by the codes of one more column.</summary>
     static int Group(int[] codes, int[]? outer, int[] into)
     {

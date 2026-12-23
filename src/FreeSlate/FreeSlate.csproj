@@ -43,6 +43,7 @@
           CopyToOutputDirectory="PreserveNewest" Pack="true" PackagePath="notices/" />
     <EmbeddedResource Include="Resources\*.json" LogicalName="%(Filename)%(Extension)" />
     <EmbeddedResource Include="Resources\hyph-*.gz" LogicalName="%(Filename)%(Extension)" />
+    <EmbeddedResource Include="Xlsx\Languages\*.txt" LogicalName="xlsx-%(Filename)%(Extension)" />
   </ItemGroup>
 
   <ItemGroup>

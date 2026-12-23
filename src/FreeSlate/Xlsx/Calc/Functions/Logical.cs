@@ -268,27 +268,12 @@ static partial class Functions
         var before = e.Names;
         try
         {
-            // A name like a cell's makes every cell's reference of the calculation a name, from its start on.
             for (var i = 0; i + 1 < written.Length; i += 2)
             {
-                if (written[i] is RefNode)
-                {
-                    e.Push(Evaluator.CellMark.ToString(), Value.Empty);
-                    break;
-                }
-            }
-            for (var i = 0; i + 1 < written.Length; i += 2)
-            {
-                // A name's value is calculated with the names before it in reach. A cell's reference gives a name too.
-                var name = written[i] switch
-                {
-                    NameNode { Sheet: null } plain => Evaluator.Parameter(plain.Name),
-                    RefNode { Sheet: null, Kind: RefKind.Cell } cell => e.CellName(cell),
-                    _ => null,
-                };
-                if (name == null)
+                // A name's value is calculated with the names before it in reach.
+                if (written[i] is not NameNode { Sheet: null } name)
                     return Value.BadValue;
-                e.Push(name, e.Operand(written[i + 1], 'R', state));
+                e.Push(Evaluator.Parameter(name.Name), e.Operand(written[i + 1], 'R', state));
             }
             return e.Eval(written[^1], state, single);
         }
@@ -311,12 +296,10 @@ static partial class Functions
             // A parameter that may be left out is written in brackets; files give it a prefix of its own instead.
             var (name, optional) = written[i] switch
             {
-                NameNode { Sheet: null } plain when plain.Name.StartsWith("_xlop.", StringComparison.OrdinalIgnoreCase)
-                    => (CellRef.TryParse(plain.Name.AsSpan(6), out var at) ? Evaluator.CellName(at.Row, at.Column) : plain.Name[6..], true),
+                NameNode { Sheet: null } plain when plain.Name.StartsWith("_xlop.", StringComparison.OrdinalIgnoreCase) => (plain.Name[6..], true),
                 NameNode { Sheet: null } plain => (Evaluator.Parameter(plain.Name), false),
-                RefNode { Sheet: null, Kind: RefKind.Cell } cell => (e.CellName(cell), false),
                 TableRefNode { Table: null or "" } typed when typed.Specifier is ['[', .. var inner, ']'] && inner.Length > 0 && inner.AsSpan().IndexOfAny(" []#@,") < 0
-                    => (CellRef.TryParse(inner, out var cell) ? Evaluator.CellName(cell.Row, cell.Column) : inner, true),
+                    => (inner, true),
                 _ => (null, false),
             };
             // Those that may be left out come last, and no name comes twice (Excel takes no other).
@@ -352,9 +335,9 @@ static partial class Functions
                 case Kind.Text:
                     if (a.E.Lotus)
                         tally.Add(false);
-                    else if (string.Equals(value.Text, tally.Culture.TrueText, StringComparison.OrdinalIgnoreCase))
+                    else if (tally.Culture.IsTrue(value.Text))
                         tally.Add(true);
-                    else if (string.Equals(value.Text, tally.Culture.FalseText, StringComparison.OrdinalIgnoreCase))
+                    else if (tally.Culture.IsFalse(value.Text))
                         tally.Add(false);
                     break;
                 case Kind.Error:

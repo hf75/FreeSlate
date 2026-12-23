@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.IO.Compression;
 using System.Text;
+using FreeSlate.Vba;
 using FreeSlate.Xlsx.Strings;
 
 namespace FreeSlate.Xlsx.Xls;
@@ -119,6 +120,16 @@ sealed partial class XlsxParts
             Entry("xl/vbaProject.bin", project);
             Override("/xl/vbaProject.bin", "application/vnd.ms-office.vbaProject");
             BookRelationship("vbaProject", "vbaProject.bin", "http://schemas.microsoft.com/office/2006/relationships");
+            var links = "";
+            foreach (var (kind, bytes) in book.ProjectSignatures)
+            {
+                var (name, type) = VbaProject.PartOf(kind);
+                Entry("xl/" + name + ".bin", bytes);
+                Override("/xl/" + name + ".bin", "application/vnd.ms-office." + name);
+                links += "<Relationship Id=\"rId" + ((int)kind + 1) + "\" Type=\"" + type + "\" Target=\"" + name + ".bin\"/>";
+            }
+            if (links.Length > 0)
+                Entry("xl/_rels/vbaProject.bin.rels", XmlOut.Declaration + "<Relationships xmlns=\"" + PackageRelationships + "\">" + links + "</Relationships>");
         }
         Entry("xl/workbook.xml", WorkbookPart(sheetIds, externalIds));
         bookRelationships.Append("</Relationships>");
