@@ -12,9 +12,6 @@ sealed partial class BookWriter
 
         void Pivots() { }
         void Consolidation() { }
-        void CustomViews() { }
-        void Conditions() { }
-        void Validations() { }
         void Tables() { }
     }
 }

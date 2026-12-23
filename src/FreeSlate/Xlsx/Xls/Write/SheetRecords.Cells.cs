@@ -270,7 +270,9 @@ sealed partial class BookWriter
         }
 
         /// <summary>A range as two rows and two columns of two bytes each.</summary>
-        void Ref8(in RangeRef range) => Output.U16(range.Row).U16(range.LastRow).U16(range.Column).U16(range.LastColumn);
+        void Ref8(in RangeRef range) => Ref8(Output, range);
+
+        static void Ref8(BiffWriter output, in RangeRef range) => output.U16(range.Row).U16(range.LastRow).U16(range.Column).U16(range.LastColumn);
 
         /// <summary>Ranges as the format writes them after each other: their count, then each. Those beyond the format's sheets are cut or left out.</summary>
         static List<RangeRef> Ranges(string? text)

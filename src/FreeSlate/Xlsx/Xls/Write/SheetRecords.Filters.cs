@@ -182,10 +182,7 @@ sealed partial class BookWriter
                             Output.U8(4).U8(top ? 6 : 3).F64(last);
                         else
                             Output.Zeros(10);
-                        Output.Zeros(10);
-                        if (view != default)
-                            ViewOf(view);
-                        Output.End();
+                        Output.Zeros(10).End();
                     }
                     return;
                 case "dynamicFilter":
@@ -218,15 +215,13 @@ sealed partial class BookWriter
                 second.Write(Output, false);
                 first.WriteText(Output);
                 second.WriteText(Output);
-                if (view != default)
-                    ViewOf(view);
                 Output.End();
                 if (plain)
                     return;
             }
             Output.BeginFuture(Rt.AutoFilter12, range).U16(entry).I32(Flag(column, "hiddenButton") || !Flag(column, "showButton", true) ? 1 : 0).I32(filter).I32(custom);
             Output.I32(filter == 0 ? conditions.Count : 0).I32(filter == 0 ? dates.Count : 0).U16(table == null ? 8 : 0).U32(0).U32(table is { } id ? (uint)id : 0xFFFFFFFF);
-            ViewOf(view);
+            Guid16(Output, view);
             switch (filter)
             {
                 case 1 or 2:
@@ -254,13 +249,6 @@ sealed partial class BookWriter
                 Output.U16(Whole(date, "year", 1000, 9999) ?? 1900).U16(Whole(date, "month", 1, 12) ?? 1).I32(Whole(date, "day", 1, 31) ?? 1);
                 Output.U16(Whole(date, "hour", 0, 23) ?? 0).U16(Whole(date, "minute", 0, 59) ?? 0).U16(Whole(date, "second", 0, 59) ?? 0).Zeros(6).I32(Math.Max(0, part)).End();
             }
-        }
-
-        void ViewOf(Guid view)
-        {
-            Span<byte> number = stackalloc byte[16];
-            view.TryWriteBytes(number);
-            Output.Bytes(number);
         }
 
         /// <summary>A differential format of the workbook by its number; null for none.</summary>

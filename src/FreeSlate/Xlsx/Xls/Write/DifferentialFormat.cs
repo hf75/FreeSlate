@@ -34,6 +34,7 @@ sealed class DifferentialFormat
     /// <param name="styles">The formats of the file, for the palette.</param>
     public DifferentialFormat(XElement? format, StyleTable styles)
     {
+        (HasAny, HasNumber) = (format != null, Child(format, "numFmt") != null);
         // One bit for each property that is not set; what a block of bytes below has clears its own.
         var unset = 0x803F_FFFFu;
         var kind = 0x8002;
@@ -67,7 +68,7 @@ sealed class DifferentialFormat
             unset |= 1u << 26;
             Font(blocks, font, styles);
             Exact(13, Stylesheet.ReadColor(Child(font, "color")));
-            if (Value(Child(font, "scheme")) is "major" or "minor" and { } scheme)
+            if (Value(Child(font, "scheme")) is ("major" or "minor") and { } scheme)
                 full[14] = [(byte)(scheme == "major" ? 1 : 2)];
         }
         if (Child(format, "alignment") is { } alignment)
@@ -149,6 +150,12 @@ sealed class DifferentialFormat
 
     /// <summary>Whether later versions read more than the structure of Excel 97 says.</summary>
     public bool HasMore => count > 0;
+
+    /// <summary>Whether there is a format at all: a rule can be there only to end the others.</summary>
+    public bool HasAny { get; }
+
+    /// <summary>Whether it sets how numbers are shown, which conditional formats could not before Excel 2007.</summary>
+    public bool HasNumber { get; }
 
     /// <summary>What the font sets ([MS-XLS] 2.5.93 DXFFntD): 118 bytes with a mark for everything it leaves as it is.</summary>
     static void Font(BiffWriter output, XElement font, StyleTable styles)

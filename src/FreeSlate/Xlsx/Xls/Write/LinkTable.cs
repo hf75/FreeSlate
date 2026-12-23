@@ -451,14 +451,14 @@ sealed class LinkTable
 
     /// <summary>Writes the names. What a name's formula is made of comes from <paramref name="encode"/>, which may ask for further entries and names.</summary>
     /// <param name="output">The stream.</param>
-    /// <param name="encode">Writes a name's formula as tokens: those that count (their number is given back) and then what they need beside them.</param>
-    public void WriteNames(BiffWriter output, Func<DefinedName, (byte[] Tokens, byte[] Extra)> encode)
+    /// <param name="encode">Gives a name's formula as tokens.</param>
+    public void WriteNames(BiffWriter output, Func<DefinedName, FormulaTokens> encode)
     {
         for (var i = 0; i < names.Count; i++)
         {
             var name = names[i];
             var builtIn = BuiltIn(name.Name);
-            var (tokens, extra) = name.Defined != null ? encode(name.Defined) : name.Flags != 0 ? ([0x1C, 0x1D], []) : (Array.Empty<byte>(), Array.Empty<byte>());
+            var (tokens, extra) = name.Defined != null ? encode(name.Defined) : name.Flags != 0 ? new FormulaTokens([0x1C, 0x1D], []) : new FormulaTokens([], []);
             var markup = name.Defined?.Markup;
             bool Has(string attribute) => (string?)markup?.Attribute(attribute) is "1" or "true";
             var flags = name.Flags | (name.Defined is { Hidden: true } ? 0x0001 : 0) | (builtIn >= 0 ? 0x0020 : 0)
