@@ -17,7 +17,7 @@ public sealed partial class Worksheet
     /// as blocks of their lines.</item>
     /// <item>Values ascending: numbers, then texts (letters in either case alike, as formulas compare them), FALSE and
     /// TRUE, then error values, all alike; empty cells last, also descending. Lines alike by every key keep their
-    /// order. See <see cref="SortField"/> for match case, custom lists, texts read as numbers, colors.</item>
+    /// order. See <see cref="SortField"/> for match case, custom lists, texts read as numbers, colors and icons.</item>
     /// <item>Rows hidden (by hand or by a filter) stay where they are; the others are sorted among the places that are
     /// not hidden. Of the range only the part that holds cells is sorted, merged cells counted whole (A1:B1048576
     /// sorts A1:B4); a range without cells is left as it is.</item>
@@ -37,7 +37,7 @@ public sealed partial class Worksheet
     /// dynamic array's cells), a data table, a pivot table, merged cells of different sizes or merged cells beside cells
     /// that are not, and locked cells of a protected sheet.
     /// </summary>
-    /// <exception cref="NotSupportedException">A key sorts by icons, which is still to come.</exception>
+    /// <exception cref="ArgumentException">A key sorts by an icon there is not.</exception>
     public void Sort(RangeRef range, IReadOnlyList<SortField> keys, SortHeader header = SortHeader.No, bool matchCase = false, SortOrientation orientation = SortOrientation.Rows) =>
         Sorter.Sort(this, range, keys, header, matchCase, orientation);
 

@@ -1,0 +1,366 @@
+# Excel 16.0.20625
+== one of the sheet moved to the front	260D30855444
+sheet 1 P
+P: <sheetView><selection activeCell=B8 sqref=B8/></sheetView>
+P: cols A:A width=22.425781 customWidth=1 bestFit=1
+P: cols B:B width=23.710938 customWidth=1 bestFit=1
+P: cols C:C width=4 customWidth=1 bestFit=1
+P: cols D:D width=15.570312 customWidth=1 bestFit=1
+P: cell A3 filled
+P: cell B3 filled
+P: cell A4 filled
+P: cell B4 filled
+P: cell C4 filled
+P: cell D4 filled
+P: cell A5 filled <alignment horizontal=left/>
+P: cell B5 filled
+P: cell C5 filled
+P: cell D5 filled
+P: cell A6 filled <alignment horizontal=left/>
+P: cell B6 filled
+P: cell C6 filled
+P: cell D6 filled
+P: cell A7 filled <alignment horizontal=left/>
+P: cell B7 filled
+P: cell C7 filled
+P: cell D7 filled
+P: cell A8 filled <alignment horizontal=left/>
+P: cell B8 filled
+P: cell C8 filled
+P: cell D8 filled
+P: cf B5:C7 pivot <cfRule look={<fill><patternFill><bgColor rgb=FFFFFF00/></patternFill></fill>} operator=greaterThan priority=2 type=cellIs><formula>5</formula></cfRule>
+P: cf J1:J3 <cfRule look={<fill><patternFill><bgColor rgb=FFFF0000/></patternFill></fill>} operator=greaterThan priority=1 type=cellIs><formula>1</formula></cfRule>
+P: cf B8 pivot <cfRule look={<font><b/><i val=0/></font>} operator=greaterThan priority=4 type=cellIs><formula>9</formula></cfRule>
+P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
+P: pivot PivotTable1 <location firstDataCol=1 firstDataRow=2 firstHeaderRow=1 ref=A3:D8/>
+P: pivot PivotTable1 conditional format priority=2: type=data collapsedLevelsAreSubtotals=1 fieldPosition=0 -2(selected=0):0 0:0,1,2 2(selected=0):0,1
+P: pivot PivotTable1 conditional format priority=4: type=data grandRow=1 outline=0 collapsedLevelsAreSubtotals=1 fieldPosition=0 -2(selected=0):0 2(selected=0):0
+P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
+== moved to the front	68BAB04712AC
+sheet 1 P
+P: <sheetView><selection activeCell=B8 sqref=B8/></sheetView>
+P: cols A:A width=22.425781 customWidth=1 bestFit=1
+P: cols B:B width=23.710938 customWidth=1 bestFit=1
+P: cols C:C width=4 customWidth=1 bestFit=1
+P: cols D:D width=15.570312 customWidth=1 bestFit=1
+P: cell A3 filled
+P: cell B3 filled
+P: cell A4 filled
+P: cell B4 filled
+P: cell C4 filled
+P: cell D4 filled
+P: cell A5 filled <alignment horizontal=left/>
+P: cell B5 filled
+P: cell C5 filled
+P: cell D5 filled
+P: cell A6 filled <alignment horizontal=left/>
+P: cell B6 filled
+P: cell C6 filled
+P: cell D6 filled
+P: cell A7 filled <alignment horizontal=left/>
+P: cell B7 filled
+P: cell C7 filled
+P: cell D7 filled
+P: cell A8 filled <alignment horizontal=left/>
+P: cell B8 filled
+P: cell C8 filled
+P: cell D8 filled
+P: cf B5:C7 pivot <cfRule look={<fill><patternFill><bgColor rgb=FFFFFF00/></patternFill></fill>} operator=greaterThan priority=2 type=cellIs><formula>5</formula></cfRule>
+P: cf J1:J3 <cfRule look={<fill><patternFill><bgColor rgb=FFFF0000/></patternFill></fill>} operator=greaterThan priority=3 type=cellIs><formula>1</formula></cfRule>
+P: cf B8 pivot <cfRule look={<font><b/><i val=0/></font>} operator=greaterThan priority=1 type=cellIs><formula>9</formula></cfRule>
+P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
+P: pivot PivotTable1 <location firstDataCol=1 firstDataRow=2 firstHeaderRow=1 ref=A3:D8/>
+P: pivot PivotTable1 conditional format priority=2: type=data collapsedLevelsAreSubtotals=1 fieldPosition=0 -2(selected=0):0 0:0,1,2 2(selected=0):0,1
+P: pivot PivotTable1 conditional format priority=1: type=data grandRow=1 outline=0 collapsedLevelsAreSubtotals=1 fieldPosition=0 -2(selected=0):0 2(selected=0):0
+P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
+== moved to the end	2A54B9A2401E
+sheet 1 P
+P: <sheetView><selection activeCell=B8 sqref=B8/></sheetView>
+P: cols A:A width=22.425781 customWidth=1 bestFit=1
+P: cols B:B width=23.710938 customWidth=1 bestFit=1
+P: cols C:C width=4 customWidth=1 bestFit=1
+P: cols D:D width=15.570312 customWidth=1 bestFit=1
+P: cell A3 filled
+P: cell B3 filled
+P: cell A4 filled
+P: cell B4 filled
+P: cell C4 filled
+P: cell D4 filled
+P: cell A5 filled <alignment horizontal=left/>
+P: cell B5 filled
+P: cell C5 filled
+P: cell D5 filled
+P: cell A6 filled <alignment horizontal=left/>
+P: cell B6 filled
+P: cell C6 filled
+P: cell D6 filled
+P: cell A7 filled <alignment horizontal=left/>
+P: cell B7 filled
+P: cell C7 filled
+P: cell D7 filled
+P: cell A8 filled <alignment horizontal=left/>
+P: cell B8 filled
+P: cell C8 filled
+P: cell D8 filled
+P: cf B5:C7 pivot <cfRule look={<fill><patternFill><bgColor rgb=FFFFFF00/></patternFill></fill>} operator=greaterThan priority=4 type=cellIs><formula>5</formula></cfRule>
+P: cf J1:J3 <cfRule look={<fill><patternFill><bgColor rgb=FFFF0000/></patternFill></fill>} operator=greaterThan priority=2 type=cellIs><formula>1</formula></cfRule>
+P: cf B8 pivot <cfRule look={<font><b/><i val=0/></font>} operator=greaterThan priority=3 type=cellIs><formula>9</formula></cfRule>
+P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
+P: pivot PivotTable1 <location firstDataCol=1 firstDataRow=2 firstHeaderRow=1 ref=A3:D8/>
+P: pivot PivotTable1 conditional format priority=4: type=data collapsedLevelsAreSubtotals=1 fieldPosition=0 -2(selected=0):0 0:0,1,2 2(selected=0):0,1
+P: pivot PivotTable1 conditional format priority=3: type=data grandRow=1 outline=0 collapsedLevelsAreSubtotals=1 fieldPosition=0 -2(selected=0):0 2(selected=0):0
+P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
+== one taken away	6C0B02634BB4
+sheet 1 P
+P: <sheetView><selection activeCell=B8 sqref=B8/></sheetView>
+P: cols A:A width=22.425781 customWidth=1 bestFit=1
+P: cols B:B width=23.710938 customWidth=1 bestFit=1
+P: cols C:C width=4 customWidth=1 bestFit=1
+P: cols D:D width=15.570312 customWidth=1 bestFit=1
+P: cell A3 filled
+P: cell B3 filled
+P: cell A4 filled
+P: cell B4 filled
+P: cell C4 filled
+P: cell D4 filled
+P: cell A5 filled <alignment horizontal=left/>
+P: cell B5 filled
+P: cell C5 filled
+P: cell D5 filled
+P: cell A6 filled <alignment horizontal=left/>
+P: cell B6 filled
+P: cell C6 filled
+P: cell D6 filled
+P: cell A7 filled <alignment horizontal=left/>
+P: cell B7 filled
+P: cell C7 filled
+P: cell D7 filled
+P: cell A8 filled <alignment horizontal=left/>
+P: cell B8 filled
+P: cell C8 filled
+P: cell D8 filled
+P: cf J1:J3 <cfRule look={<fill><patternFill><bgColor rgb=FFFF0000/></patternFill></fill>} operator=greaterThan priority=2 type=cellIs><formula>1</formula></cfRule>
+P: cf B8 pivot <cfRule look={<font><b/><i val=0/></font>} operator=greaterThan priority=3 type=cellIs><formula>9</formula></cfRule>
+P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
+P: pivot PivotTable1 <location firstDataCol=1 firstDataRow=2 firstHeaderRow=1 ref=A3:D8/>
+P: pivot PivotTable1 conditional format priority=3: type=data grandRow=1 outline=0 collapsedLevelsAreSubtotals=1 fieldPosition=0 -2(selected=0):0 2(selected=0):0
+P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
+== another look	1CA0B020209E
+sheet 1 P
+P: <sheetView><selection activeCell=B8 sqref=B8/></sheetView>
+P: cols A:A width=22.425781 customWidth=1 bestFit=1
+P: cols B:B width=23.710938 customWidth=1 bestFit=1
+P: cols C:C width=4 customWidth=1 bestFit=1
+P: cols D:D width=15.570312 customWidth=1 bestFit=1
+P: cell A3 filled
+P: cell B3 filled
+P: cell A4 filled
+P: cell B4 filled
+P: cell C4 filled
+P: cell D4 filled
+P: cell A5 filled <alignment horizontal=left/>
+P: cell B5 filled
+P: cell C5 filled
+P: cell D5 filled
+P: cell A6 filled <alignment horizontal=left/>
+P: cell B6 filled
+P: cell C6 filled
+P: cell D6 filled
+P: cell A7 filled <alignment horizontal=left/>
+P: cell B7 filled
+P: cell C7 filled
+P: cell D7 filled
+P: cell A8 filled <alignment horizontal=left/>
+P: cell B8 filled
+P: cell C8 filled
+P: cell D8 filled
+P: cf B5:C7 pivot <cfRule look={<fill><patternFill><bgColor rgb=FF0000FF/></patternFill></fill>} operator=greaterThan priority=1 type=cellIs><formula>5</formula></cfRule>
+P: cf J1:J3 <cfRule look={<fill><patternFill><bgColor rgb=FFFF0000/></patternFill></fill>} operator=greaterThan priority=2 type=cellIs><formula>1</formula></cfRule>
+P: cf B8 pivot <cfRule look={<font><b/><i val=0/></font>} operator=greaterThan priority=3 type=cellIs><formula>9</formula></cfRule>
+P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
+P: pivot PivotTable1 <location firstDataCol=1 firstDataRow=2 firstHeaderRow=1 ref=A3:D8/>
+P: pivot PivotTable1 conditional format priority=1: type=data collapsedLevelsAreSubtotals=1 fieldPosition=0 -2(selected=0):0 0:0,1,2 2(selected=0):0,1
+P: pivot PivotTable1 conditional format priority=3: type=data grandRow=1 outline=0 collapsedLevelsAreSubtotals=1 fieldPosition=0 -2(selected=0):0 2(selected=0):0
+P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
+== other cells of the table	B02CBDD0A53F
+sheet 1 P
+P: <sheetView><selection activeCell=B8 sqref=B8/></sheetView>
+P: cols A:A width=22.425781 customWidth=1 bestFit=1
+P: cols B:B width=23.710938 customWidth=1 bestFit=1
+P: cols C:C width=4 customWidth=1 bestFit=1
+P: cols D:D width=15.570312 customWidth=1 bestFit=1
+P: cell A3 filled
+P: cell B3 filled
+P: cell A4 filled
+P: cell B4 filled
+P: cell C4 filled
+P: cell D4 filled
+P: cell A5 filled <alignment horizontal=left/>
+P: cell B5 filled
+P: cell C5 filled
+P: cell D5 filled
+P: cell A6 filled <alignment horizontal=left/>
+P: cell B6 filled
+P: cell C6 filled
+P: cell D6 filled
+P: cell A7 filled <alignment horizontal=left/>
+P: cell B7 filled
+P: cell C7 filled
+P: cell D7 filled
+P: cell A8 filled <alignment horizontal=left/>
+P: cell B8 filled
+P: cell C8 filled
+P: cell D8 filled
+P: cf B6:C6 pivot <cfRule look={<fill><patternFill><bgColor rgb=FFFFFF00/></patternFill></fill>} operator=greaterThan priority=1 type=cellIs><formula>5</formula></cfRule>
+P: cf J1:J3 <cfRule look={<fill><patternFill><bgColor rgb=FFFF0000/></patternFill></fill>} operator=greaterThan priority=2 type=cellIs><formula>1</formula></cfRule>
+P: cf B8 pivot <cfRule look={<font><b/><i val=0/></font>} operator=greaterThan priority=3 type=cellIs><formula>9</formula></cfRule>
+P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
+P: pivot PivotTable1 <location firstDataCol=1 firstDataRow=2 firstHeaderRow=1 ref=A3:D8/>
+P: pivot PivotTable1 conditional format priority=1: type=data collapsedLevelsAreSubtotals=1 fieldPosition=0 -2(selected=0):0 0:1 2(selected=0):0,1
+P: pivot PivotTable1 conditional format priority=3: type=data grandRow=1 outline=0 collapsedLevelsAreSubtotals=1 fieldPosition=0 -2(selected=0):0 2(selected=0):0
+P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
+== other cells beside the table	AD419DE8B50B
+refused rule-cells 1 K1:K5
+sheet 1 P
+P: <sheetView><selection activeCell=B8 sqref=B8/></sheetView>
+P: cols A:A width=22.425781 customWidth=1 bestFit=1
+P: cols B:B width=23.710938 customWidth=1 bestFit=1
+P: cols C:C width=4 customWidth=1 bestFit=1
+P: cols D:D width=15.570312 customWidth=1 bestFit=1
+P: cell A3 filled
+P: cell B3 filled
+P: cell A4 filled
+P: cell B4 filled
+P: cell C4 filled
+P: cell D4 filled
+P: cell A5 filled <alignment horizontal=left/>
+P: cell B5 filled
+P: cell C5 filled
+P: cell D5 filled
+P: cell A6 filled <alignment horizontal=left/>
+P: cell B6 filled
+P: cell C6 filled
+P: cell D6 filled
+P: cell A7 filled <alignment horizontal=left/>
+P: cell B7 filled
+P: cell C7 filled
+P: cell D7 filled
+P: cell A8 filled <alignment horizontal=left/>
+P: cell B8 filled
+P: cell C8 filled
+P: cell D8 filled
+P: cf B5:C7 pivot <cfRule look={<fill><patternFill><bgColor rgb=FFFFFF00/></patternFill></fill>} operator=greaterThan priority=1 type=cellIs><formula>5</formula></cfRule>
+P: cf J1:J3 <cfRule look={<fill><patternFill><bgColor rgb=FFFF0000/></patternFill></fill>} operator=greaterThan priority=2 type=cellIs><formula>1</formula></cfRule>
+P: cf B8 pivot <cfRule look={<font><b/><i val=0/></font>} operator=greaterThan priority=3 type=cellIs><formula>9</formula></cfRule>
+P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
+P: pivot PivotTable1 <location firstDataCol=1 firstDataRow=2 firstHeaderRow=1 ref=A3:D8/>
+P: pivot PivotTable1 conditional format priority=1: type=data collapsedLevelsAreSubtotals=1 fieldPosition=0 -2(selected=0):0 0:0,1,2 2(selected=0):0,1
+P: pivot PivotTable1 conditional format priority=3: type=data grandRow=1 outline=0 collapsedLevelsAreSubtotals=1 fieldPosition=0 -2(selected=0):0 2(selected=0):0
+P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
+== one of the sheet to cells of the table	7BC54FE50A03
+refused rule-cells 2 B5:C5
+sheet 1 P
+P: <sheetView><selection activeCell=J1 sqref=J1:J3/></sheetView>
+P: cols A:A width=22.425781 customWidth=1 bestFit=1
+P: cols B:B width=23.710938 customWidth=1 bestFit=1
+P: cols C:C width=4 customWidth=1 bestFit=1
+P: cols D:D width=15.570312 customWidth=1 bestFit=1
+P: cell A3 filled
+P: cell B3 filled
+P: cell A4 filled
+P: cell B4 filled
+P: cell C4 filled
+P: cell D4 filled
+P: cell A5 filled <alignment horizontal=left/>
+P: cell B5 filled
+P: cell C5 filled
+P: cell D5 filled
+P: cell A6 filled <alignment horizontal=left/>
+P: cell B6 filled
+P: cell C6 filled
+P: cell D6 filled
+P: cell A7 filled <alignment horizontal=left/>
+P: cell B7 filled
+P: cell C7 filled
+P: cell D7 filled
+P: cell A8 filled <alignment horizontal=left/>
+P: cell B8 filled
+P: cell C8 filled
+P: cell D8 filled
+P: cf B5:C7 pivot <cfRule look={<fill><patternFill><bgColor rgb=FFFFFF00/></patternFill></fill>} operator=greaterThan priority=1 type=cellIs><formula>5</formula></cfRule>
+P: cf J1:J3 <cfRule look={<fill><patternFill><bgColor rgb=FFFF0000/></patternFill></fill>} operator=greaterThan priority=2 type=cellIs><formula>1</formula></cfRule>
+P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
+P: pivot PivotTable1 <location firstDataCol=1 firstDataRow=2 firstHeaderRow=1 ref=A3:D8/>
+P: pivot PivotTable1 conditional format priority=1: type=data collapsedLevelsAreSubtotals=1 fieldPosition=0 -2(selected=0):0 0:0,1,2 2(selected=0):0,1
+P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
+== a bar and icons to other cells of the table	D37E62C159AC
+sheet 1 P
+P: <sheetView><selection activeCell=B5 sqref=B5:C7/></sheetView>
+P: cols A:A width=22.425781 customWidth=1 bestFit=1
+P: cols B:B width=23.710938 customWidth=1 bestFit=1
+P: cols C:C width=4 customWidth=1 bestFit=1
+P: cols D:D width=15.570312 customWidth=1 bestFit=1
+P: cell A3 filled
+P: cell B3 filled
+P: cell A4 filled
+P: cell B4 filled
+P: cell C4 filled
+P: cell D4 filled
+P: cell A5 filled <alignment horizontal=left/>
+P: cell B5 filled
+P: cell C5 filled
+P: cell D5 filled
+P: cell A6 filled <alignment horizontal=left/>
+P: cell B6 filled
+P: cell C6 filled
+P: cell D6 filled
+P: cell A7 filled <alignment horizontal=left/>
+P: cell B7 filled
+P: cell C7 filled
+P: cell D7 filled
+P: cell A8 filled <alignment horizontal=left/>
+P: cell B8 filled
+P: cell C8 filled
+P: cell D8 filled
+P: cf B6:C7 pivot <cfRule priority=1 type=dataBar><dataBar><cfvo type=min/><cfvo type=max/><color rgb=FF638EC6/></dataBar><extLst><ext uri={B025F937-C7B1-47D3-B67F-A62EFF666E3E}><id>{id}</id></ext></extLst></cfRule>
+P: x14 <conditionalFormatting pivot=1><cfRule id={id} type=dataBar><dataBar axisPosition=none maxLength=100 minLength=0 negativeBarColorSameAsPositive=1><cfvo type=min/><cfvo type=max/></dataBar></cfRule><sqref>B6:C7</sqref></conditionalFormatting>
+P: x14 <conditionalFormatting pivot=1><cfRule id={id} priority=2 type=iconSet><iconSet iconSet=3Stars><cfvo type=percent><f>0</f></cfvo><cfvo type=percent><f>33</f></cfvo><cfvo type=percent><f>67</f></cfvo></iconSet></cfRule><sqref>B5:B7</sqref></conditionalFormatting>
+P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
+P: pivot PivotTable1 <location firstDataCol=1 firstDataRow=2 firstHeaderRow=1 ref=A3:D8/>
+P: pivot PivotTable1 conditional format priority=1: type=data collapsedLevelsAreSubtotals=1 fieldPosition=0 -2(selected=0):0 0:1,2 2(selected=0):0,1
+P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
+P: pivot PivotTable1 x14 conditional format priority=2: type=data collapsedLevelsAreSubtotals=1 fieldPosition=0 -2(selected=0):0 0:0,1,2 2(selected=0):0
+== a formula to other cells of the table	FE4A0AA3B0CC
+sheet 1 P
+P: <sheetView><selection activeCell=B5 sqref=B5:C7/></sheetView>
+P: cols A:A width=22.425781 customWidth=1 bestFit=1
+P: cols B:B width=23.710938 customWidth=1 bestFit=1
+P: cols C:C width=4 customWidth=1 bestFit=1
+P: cols D:D width=15.570312 customWidth=1 bestFit=1
+P: cell A3 filled
+P: cell B3 filled
+P: cell A4 filled
+P: cell B4 filled
+P: cell C4 filled
+P: cell D4 filled
+P: cell A5 filled <alignment horizontal=left/>
+P: cell B5 filled
+P: cell C5 filled
+P: cell D5 filled
+P: cell A6 filled <alignment horizontal=left/>
+P: cell B6 filled
+P: cell C6 filled
+P: cell D6 filled
+P: cell A7 filled <alignment horizontal=left/>
+P: cell B7 filled
+P: cell C7 filled
+P: cell D7 filled
+P: cell A8 filled <alignment horizontal=left/>
+P: cell B8 filled
+P: cell C8 filled
+P: cell D8 filled
+P: cf C6:C7 pivot <cfRule look={<fill><patternFill><bgColor rgb=FFFFFF00/></patternFill></fill>} priority=1 type=expression><formula>C6>$C6</formula></cfRule>
+P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
+P: pivot PivotTable1 <location firstDataCol=1 firstDataRow=2 firstHeaderRow=1 ref=A3:D8/>
+P: pivot PivotTable1 conditional format priority=1: type=data collapsedLevelsAreSubtotals=1 fieldPosition=0 -2(selected=0):0 0:1,2 2(selected=0):1
+P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>

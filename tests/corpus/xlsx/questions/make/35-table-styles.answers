@@ -1,0 +1,582 @@
+# Excel 16.0.20625
+== a style without a format	94CC209323CF
+sheet 1 Own
+own style Mine pivot=0 table=0 count=0
+== offered for one or both	B5394D40063A
+sheet 1 Own
+own style One pivot=0 table=1 count=0
+own style Three pivot=1 table=1 count=0
+own style Two pivot=1 table=0 count=0
+== its parts	5C0309AE6CC3
+sheet 1 Own
+own style Mine pivot=0 table=1 count=10
+own style Mine wholeTable size=1 <dxf><fill><patternFill><bgColor rgb=FFFFF2CC/></patternFill></fill><border><left style=thin><color rgb=FFBF9000/></left><right style=thin><color rgb=FFBF9000/></right><top style=thin><color rgb=FFBF9000/></top><bottom style=thin><color rgb=FFBF9000/></bottom><vertical style=thin><color rgb=FFFFD966/></vertical><horizontal style=thin><color rgb=FFFFD966/></horizontal></border></dxf>
+own style Mine headerRow size=1 <dxf><font><b/><color rgb=FFFFFFFF/></font><fill><patternFill><bgColor rgb=FF7F6000/></patternFill></fill></dxf>
+own style Mine totalRow size=1 <dxf><font><b/></font><border><top style=double><color rgb=FF7F6000/></top></border></dxf>
+own style Mine firstColumn size=1 <dxf><font><i/></font></dxf>
+own style Mine lastColumn size=1 <dxf><font><b/><i/><strike/><u/></font></dxf>
+own style Mine firstRowStripe size=2 <dxf><fill><patternFill><bgColor rgb=FFFFE699/></patternFill></fill></dxf>
+own style Mine secondRowStripe size=3 
+own style Mine firstColumnStripe size=9 <dxf><font><color rgb=FFC00000/></font></dxf>
+own style Mine firstHeaderCell size=1 <dxf><border><right style=thick><color rgb=FFFFFFFF/></right></border></dxf>
+own style Mine lastTotalCell size=1 <dxf><fill><patternFill patternType=gray125><fgColor rgb=FFFF0000/><bgColor rgb=FF7F6000/></patternFill></fill></dxf>
+== changed and cleared again	315679D9CBC3
+sheet 1 Own
+own style Mine pivot=0 table=1 count=1
+own style Mine headerRow size=1 <dxf><font><b/><color rgb=FF00FF00/></font><fill><patternFill><bgColor rgb=FFFF0000/></patternFill></fill></dxf>
+== those of pivot tables	7A5A38F3AAFC
+sheet 1 Own
+own style Report pivot=1 table=0 count=10
+own style Report wholeTable size=1 <dxf><font><color rgb=FF1F3864/></font></dxf>
+own style Report firstSubtotalColumn size=1 <dxf><font><b/></font></dxf>
+own style Report firstSubtotalRow size=1 <dxf><font><b/></font></dxf>
+own style Report secondSubtotalRow size=1 <dxf><font><i/></font></dxf>
+own style Report thirdSubtotalRow size=1 <dxf><font><u/></font></dxf>
+own style Report blankRow size=1 <dxf><fill><patternFill><bgColor rgb=FFEEEEEE/></patternFill></fill></dxf>
+own style Report firstColumnSubheading size=1 <dxf><font><b/></font></dxf>
+own style Report secondRowSubheading size=1 <dxf><font><i/></font></dxf>
+own style Report pageFieldLabels size=1 <dxf><fill><patternFill><bgColor rgb=FFDDDDDD/></patternFill></fill></dxf>
+own style Report pageFieldValues size=1 <dxf><fill><patternFill><bgColor rgb=FFCCCCCC/></patternFill></fill></dxf>
+== a copy of Excel's	D47A5F7869BB
+sheet 1 Own
+own style Copy pivot=0 table=1 count=7
+own style Copy wholeTable size=1 <dxf><font><color theme=1/></font><border><left style=thin><color theme=4 tint=0.399976/></left><right style=thin><color theme=4 tint=0.399976/></right><top style=thin><color theme=4 tint=0.399976/></top><bottom style=thin><color theme=4 tint=0.399976/></bottom><horizontal style=thin><color theme=4 tint=0.399976/></horizontal></border></dxf>
+own style Copy headerRow size=1 <dxf><font><b/><color theme=0/></font><fill><patternFill><bgColor theme=4/></patternFill></fill></dxf>
+own style Copy totalRow size=1 <dxf><font><b/><color theme=1/></font><border><top style=double><color theme=4/></top></border></dxf>
+own style Copy firstColumn size=1 <dxf><font><b/><color theme=1/></font></dxf>
+own style Copy lastColumn size=1 <dxf><font><b/><color theme=1/></font></dxf>
+own style Copy firstRowStripe size=1 <dxf><fill><patternFill><bgColor theme=4 tint=0.799982/></patternFill></fill></dxf>
+own style Copy firstColumnStripe size=1 <dxf><fill><patternFill><bgColor theme=4 tint=0.799982/></patternFill></fill></dxf>
+own style Dark pivot=0 table=1 count=7
+own style Dark wholeTable size=1 <dxf><fill><patternFill><bgColor theme=4 tint=0.799982/></patternFill></fill></dxf>
+own style Dark headerRow size=1 <dxf><font><color theme=0/></font><fill><patternFill><bgColor theme=5/></patternFill></fill></dxf>
+own style Dark totalRow size=1 <dxf><font><b/><color theme=1/></font><border><top style=double><color theme=1/></top></border></dxf>
+own style Dark firstColumn size=1 <dxf><font><b/><color theme=1/></font></dxf>
+own style Dark lastColumn size=1 <dxf><font><b/><color theme=1/></font></dxf>
+own style Dark firstRowStripe size=1 <dxf><fill><patternFill><bgColor theme=4 tint=0.599994/></patternFill></fill></dxf>
+own style Dark firstColumnStripe size=1 <dxf><fill><patternFill><bgColor theme=4 tint=0.599994/></patternFill></fill></dxf>
+own style Light pivot=0 table=1 count=7
+own style Light wholeTable size=1 <dxf><font><color theme=1/></font><border><left style=thin><color theme=1/></left><right style=thin><color theme=1/></right><top style=thin><color theme=1/></top><bottom style=thin><color theme=1/></bottom><vertical style=thin><color theme=1/></vertical><horizontal style=thin><color theme=1/></horizontal></border></dxf>
+own style Light headerRow size=1 <dxf><font><b/><color theme=1/></font><border><bottom style=medium><color theme=1/></bottom></border></dxf>
+own style Light totalRow size=1 <dxf><font><b/><color theme=1/></font><border><top style=double><color theme=1/></top></border></dxf>
+own style Light firstColumn size=1 <dxf><font><b/><color theme=1/></font></dxf>
+own style Light lastColumn size=1 <dxf><font><b/><color theme=1/></font></dxf>
+own style Light firstRowStripe size=1 <dxf><fill><patternFill><bgColor theme=0 tint=-0.149998/></patternFill></fill></dxf>
+own style Light firstColumnStripe size=1 <dxf><fill><patternFill><bgColor theme=0 tint=-0.149998/></patternFill></fill></dxf>
+own style Report pivot=1 table=0 count=12
+own style Report wholeTable size=1 <dxf><font><color theme=1/></font></dxf>
+own style Report headerRow size=1 <dxf><font><b/><color theme=0/></font><fill><patternFill><bgColor theme=4/></patternFill></fill><border><top style=medium><color theme=4 tint=-0.249977/></top></border></dxf>
+own style Report totalRow size=1 <dxf><font><b/><color theme=1/></font><border><top style=thin><color theme=4 tint=-0.249977/></top><bottom style=medium><color theme=4 tint=-0.249977/></bottom></border></dxf>
+own style Report firstRowStripe size=1 <dxf><border><top style=thin><color theme=4 tint=0.399976/></top><bottom style=thin><color theme=4 tint=0.399976/></bottom><horizontal style=thin><color theme=4 tint=0.399976/></horizontal></border></dxf>
+own style Report firstColumnStripe size=1 <dxf><border><left style=thin><color theme=4 tint=0.399976/></left><right style=thin><color theme=4 tint=0.399976/></right></border></dxf>
+own style Report firstSubtotalColumn size=1 <dxf><font><b/><color theme=1/></font><border><left style=medium><color theme=4 tint=0.599994/></left><right style=medium><color theme=4 tint=0.599994/></right><top style=medium><color theme=4 tint=0.599994/></top><bottom style=medium><color theme=4 tint=0.599994/></bottom></border></dxf>
+own style Report firstSubtotalRow size=1 <dxf><font><b/><color theme=1/></font><fill><patternFill><bgColor theme=4 tint=0.599994/></patternFill></fill></dxf>
+own style Report secondSubtotalRow size=1 <dxf><font><b/><color theme=1/></font></dxf>
+own style Report firstRowSubheading size=1 <dxf><font><b/><color theme=1/></font><fill><patternFill><bgColor theme=4 tint=0.799982/></patternFill></fill></dxf>
+own style Report secondRowSubheading size=1 <dxf><font><b/><color theme=1/></font></dxf>
+own style Report pageFieldLabels size=1 <dxf><fill><patternFill><bgColor theme=4 tint=0.799982/></patternFill></fill></dxf>
+own style Report pageFieldValues size=1 <dxf><fill><patternFill><bgColor theme=4 tint=0.799982/></patternFill></fill></dxf>
+== a copy of a copy, changed	3D326F2ACC09
+sheet 1 Own
+own style Again pivot=1 table=1 count=6
+own style Again wholeTable size=1 <dxf><font><color theme=1/></font><border><left style=thin><color theme=4 tint=0.399976/></left><right style=thin><color theme=4 tint=0.399976/></right><top style=thin><color theme=4 tint=0.399976/></top><bottom style=thin><color theme=4 tint=0.399976/></bottom><horizontal style=thin><color theme=4 tint=0.399976/></horizontal></border></dxf>
+own style Again totalRow size=1 <dxf><font><b/><color theme=1/></font><border><top style=double><color theme=4/></top></border></dxf>
+own style Again firstColumn size=1 <dxf><font><b/><color theme=1/></font></dxf>
+own style Again lastColumn size=1 <dxf><font><b/><color theme=1/></font></dxf>
+own style Again firstRowStripe size=1 <dxf><fill><patternFill><bgColor rgb=FFFF0000/></patternFill></fill></dxf>
+own style Again firstColumnStripe size=1 <dxf><fill><patternFill><bgColor theme=4 tint=0.799982/></patternFill></fill></dxf>
+own style Copy pivot=0 table=1 count=7
+own style Copy wholeTable size=1 <dxf><font><color theme=1/></font><border><left style=thin><color theme=4 tint=0.399976/></left><right style=thin><color theme=4 tint=0.399976/></right><top style=thin><color theme=4 tint=0.399976/></top><bottom style=thin><color theme=4 tint=0.399976/></bottom><horizontal style=thin><color theme=4 tint=0.399976/></horizontal></border></dxf>
+own style Copy headerRow size=1 <dxf><font><b/><color theme=0/></font><fill><patternFill><bgColor theme=4/></patternFill></fill></dxf>
+own style Copy totalRow size=1 <dxf><font><b/><color theme=1/></font><border><top style=double><color theme=4/></top></border></dxf>
+own style Copy firstColumn size=1 <dxf><font><b/><color theme=1/></font></dxf>
+own style Copy lastColumn size=1 <dxf><font><b/><color theme=1/></font></dxf>
+own style Copy firstRowStripe size=1 <dxf><fill><patternFill><bgColor theme=4 tint=0.799982/></patternFill></fill></dxf>
+own style Copy firstColumnStripe size=1 <dxf><fill><patternFill><bgColor theme=4 tint=0.799982/></patternFill></fill></dxf>
+== a name taken	8F81B8F8A782
+refused own-style mine
+sheet 1 Own
+own style Mine pivot=0 table=0 count=0
+== a size of no stripe's	3105426B06CE
+refused own-part Mine FirstRowStripe stripe=10
+sheet 1 Own
+own style Mine pivot=0 table=1 count=0
+== Excel's own cannot be deleted	857B17F16FFD
+refused own-gone TableStyleMedium2
+sheet 1 Own
+== a font's face	B3651B4C2010
+refused own-part Mine HeaderRow font=Arial
+sheet 1 Own
+own style Mine pivot=0 table=1 count=0
+== given to a table	8999EDCD09CD
+sheet 1 Own
+Own: cell A1 filled
+Own: cell B1 filled
+Own: cell A2 filled
+Own: cell B2 filled
+Own: cell A3 filled
+Own: cell B3 filled
+Own: cell A4 filled
+Own: cell B4 filled
+own style Mine pivot=0 table=1 count=1
+own style Mine headerRow size=1 <dxf><font><b/></font></dxf>
+list List A1:B4 headers=1 totals=0 <tableStyleInfo name=Mine showColumnStripes=1 showFirstColumn=1 showLastColumn=1 showRowStripes=0/>
+== the default of new tables	FF355D61D2C7
+sheet 1 Own
+Own: cell A1 filled
+Own: cell B1 filled
+Own: cell D1 filled
+Own: cell E1 filled
+Own: cell A2 filled
+Own: cell B2 filled
+Own: cell D2 filled
+Own: cell E2 filled
+Own: cell A3 filled
+Own: cell B3 filled
+Own: cell D3 filled
+Own: cell E3 filled
+Own: cell A4 filled
+Own: cell B4 filled
+Own: cell D4 filled
+Own: cell E4 filled
+default styles TableStyleLight9 PivotStyleLight16
+own style Mine pivot=0 table=1 count=0
+list One A1:B4 headers=1 totals=0 <tableStyleInfo name=Mine showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/>
+list Two D1:E4 headers=1 totals=0 <tableStyleInfo name=TableStyleLight9 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/>
+== no default	A1CE508C13F9
+sheet 1 Own
+Own: cell A1 filled
+Own: cell B1 filled
+Own: cell A2 filled
+Own: cell B2 filled
+Own: cell A3 filled
+Own: cell B3 filled
+Own: cell A4 filled
+Own: cell B4 filled
+default styles  PivotStyleLight16
+list One A1:B4 headers=1 totals=0 <tableStyleInfo showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/>
+== a pivot table with it, and the default of new ones	1242E0E00FFF
+sheet 1 Own
+Own: cols E:E width=22.425781 customWidth=1 bestFit=1
+Own: cols F:F width=8.710938 customWidth=1 bestFit=1
+Own: cols I:I width=22.425781 customWidth=1 bestFit=1
+Own: cols J:J width=8.710938 customWidth=1 bestFit=1
+Own: cell A1 filled
+Own: cell B1 filled
+Own: cell E1 filled
+Own: cell F1 filled
+Own: cell I1 filled
+Own: cell J1 filled
+Own: cell A2 filled
+Own: cell B2 filled
+Own: cell E2 filled <alignment horizontal=left/>
+Own: cell F2 filled
+Own: cell I2 filled <alignment horizontal=left/>
+Own: cell J2 filled
+Own: cell A3 filled
+Own: cell B3 filled
+Own: cell E3 filled <alignment horizontal=left/>
+Own: cell F3 filled
+Own: cell I3 filled <alignment horizontal=left/>
+Own: cell J3 filled
+Own: cell A4 filled
+Own: cell B4 filled
+Own: cell E4 filled <alignment horizontal=left/>
+Own: cell F4 filled
+Own: cell I4 filled <alignment horizontal=left/>
+Own: cell J4 filled
+default styles TableStyleMedium2 PivotStyleLight1
+own style Mine pivot=1 table=0 count=0
+report Two <pivotTableStyleInfo name=Mine showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
+report One <pivotTableStyleInfo name=Mine showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
+list List A1:B4 headers=1 totals=0 <tableStyleInfo name=TableStyleMedium2 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/>
+== deleted: its tables get the default	892153CF79CA
+sheet 1 Own
+Own: cols E:E width=22.425781 customWidth=1 bestFit=1
+Own: cols F:F width=8.710938 customWidth=1 bestFit=1
+Own: cell A1 filled
+Own: cell B1 filled
+Own: cell E1 filled
+Own: cell F1 filled
+Own: cell A2 filled
+Own: cell B2 filled
+Own: cell E2 filled <alignment horizontal=left/>
+Own: cell F2 filled
+Own: cell A3 filled
+Own: cell B3 filled
+Own: cell E3 filled <alignment horizontal=left/>
+Own: cell F3 filled
+Own: cell A4 filled
+Own: cell B4 filled
+Own: cell E4 filled <alignment horizontal=left/>
+Own: cell F4 filled
+default styles TableStyleLight9 PivotStyleDark3
+own style Other pivot=0 table=1 count=0
+report One <pivotTableStyleInfo name=PivotStyleDark3 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
+list List A1:B4 headers=1 totals=0 <tableStyleInfo name=TableStyleLight9 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/>
+== deleted while it is the default	5638E8E4C29A
+sheet 1 Own
+Own: cols E:E width=22.425781 customWidth=1 bestFit=1
+Own: cols F:F width=8.710938 customWidth=1 bestFit=1
+Own: cell A1 filled
+Own: cell B1 filled
+Own: cell E1 filled
+Own: cell F1 filled
+Own: cell A2 filled
+Own: cell B2 filled
+Own: cell E2 filled <alignment horizontal=left/>
+Own: cell F2 filled
+Own: cell A3 filled
+Own: cell B3 filled
+Own: cell E3 filled <alignment horizontal=left/>
+Own: cell F3 filled
+Own: cell A4 filled
+Own: cell B4 filled
+Own: cell E4 filled <alignment horizontal=left/>
+Own: cell F4 filled
+report One <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
+list List A1:B4 headers=1 totals=0 <tableStyleInfo name=TableStyleMedium2 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/>
+== a format for whole columns	1552AB822FB1
+sheet 1 Own
+sheet 2 Looks
+style [26]: font<color rgb=FF006100/> <fill><patternFill patternType=solid><fgColor rgb=FFC6EFCE/></patternFill></fill>
+Own: cell A1 filled
+Own: cell B1 filled
+Own: cell C1 filled
+Own: cell D1 filled
+Own: cell A2 filled <fill><patternFill patternType=solid><fgColor rgb=FFFFFF00/></patternFill></fill>
+Own: cell B2 filled number 2 font<b/>
+Own: cell C2 filled font<color rgb=FF006100/> <fill><patternFill patternType=solid><fgColor rgb=FFC6EFCE/></patternFill></fill> style [26]
+Own: cell D2 filled font<i/>
+Own: cell A3 filled <fill><patternFill patternType=solid><fgColor rgb=FFFFFF00/></patternFill></fill>
+Own: cell B3 filled number 2 font<b/>
+Own: cell C3 filled font<color rgb=FF006100/> <fill><patternFill patternType=solid><fgColor rgb=FFC6EFCE/></patternFill></fill> style [26]
+Own: cell D3 filled font<i/>
+Own: cell A4 filled <fill><patternFill patternType=solid><fgColor rgb=FFFFFF00/></patternFill></fill>
+Own: cell B4 filled number 2 font<b/>
+Own: cell C4 filled font<color rgb=FF006100/> <fill><patternFill patternType=solid><fgColor rgb=FFC6EFCE/></patternFill></fill> style [26]
+Own: cell D4 filled
+list List A1:D4 headers=1 totals=0 <tableStyleInfo name=TableStyleMedium2 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/>
+list List column 1 dataDxfId <dxf><fill><patternFill><bgColor rgb=FFFFFF00/></patternFill></fill></dxf>
+list List column 2 dataDxfId <dxf><font><b/></font><numFmt formatCode=0.00/></dxf>
+list List column 3 dataCellStyle [26]
+== rows get the formats of their columns	71A775EE6823
+sheet 1 Own
+sheet 2 Looks
+style [26]: font<color rgb=FF006100/> <fill><patternFill patternType=solid><fgColor rgb=FFC6EFCE/></patternFill></fill>
+Own: cell A1 filled
+Own: cell B1 filled
+Own: cell C1 filled
+Own: cell D1 filled
+Own: cell A2 <fill><patternFill patternType=solid><fgColor rgb=FFFFFF00/></patternFill></fill>
+Own: cell B2 number 2 font<b/>
+Own: cell C2 font<color rgb=FF006100/> <fill><patternFill patternType=solid><fgColor rgb=FFC6EFCE/></patternFill></fill> style [26]
+Own: cell A3 filled <fill><patternFill patternType=solid><fgColor rgb=FFFFFF00/></patternFill></fill>
+Own: cell B3 filled number 2 font<b/>
+Own: cell C3 filled font<color rgb=FF006100/> <fill><patternFill patternType=solid><fgColor rgb=FFC6EFCE/></patternFill></fill> style [26]
+Own: cell D3 filled font<i/>
+Own: cell A4 <fill><patternFill patternType=solid><fgColor rgb=FFFFFF00/></patternFill></fill>
+Own: cell B4 number 2 font<b/>
+Own: cell C4 font<color rgb=FF006100/> <fill><patternFill patternType=solid><fgColor rgb=FFC6EFCE/></patternFill></fill> style [26]
+Own: cell D4 font<i/>
+Own: cell A5 filled <fill><patternFill patternType=solid><fgColor rgb=FFFFFF00/></patternFill></fill>
+Own: cell B5 filled number 2 font<b/>
+Own: cell C5 filled font<color rgb=FF006100/> <fill><patternFill patternType=solid><fgColor rgb=FFC6EFCE/></patternFill></fill> style [26]
+Own: cell D5 filled font<i/>
+Own: cell A6 filled <fill><patternFill patternType=solid><fgColor rgb=FFFFFF00/></patternFill></fill>
+Own: cell B6 filled number 2
+Own: cell C6 filled font<color rgb=FF006100/> <fill><patternFill patternType=solid><fgColor rgb=FFC6EFCE/></patternFill></fill> style [26]
+Own: cell D6 filled
+Own: cell A7 <fill><patternFill patternType=solid><fgColor rgb=FFFFFF00/></patternFill></fill>
+Own: cell B7 number 2 font<b/>
+Own: cell C7 font<color rgb=FF006100/> <fill><patternFill patternType=solid><fgColor rgb=FFC6EFCE/></patternFill></fill> style [26]
+list List A1:D7 headers=1 totals=0 <tableStyleInfo name=TableStyleMedium2 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/>
+list List column 1 dataDxfId <dxf><fill><patternFill><bgColor rgb=FFFFFF00/></patternFill></fill></dxf>
+list List column 2 dataDxfId <dxf><font><b/></font><numFmt formatCode=0.00/></dxf>
+list List column 3 dataCellStyle [26]
+== the lines of a column	4AD25D2B0F72
+sheet 1 Own
+sheet 2 Looks
+Own: cell A1 filled
+Own: cell B1 filled
+Own: cell A2 filled <border><left style=thin><color rgb=FFFF0000/></left><top style=thin><color rgb=FFFF0000/></top><bottom style=thin><color rgb=FFFF0000/></bottom></border>
+Own: cell B2 filled <border><left style=medium><color rgb=FF0000FF/></left><right style=medium><color rgb=FF0000FF/></right><top style=medium><color rgb=FF0000FF/></top></border>
+Own: cell A3 <border><left style=thin><color rgb=FFFF0000/></left><right style=thin><color rgb=FFFF0000/></right><top style=thin><color rgb=FFFF0000/></top><bottom style=thin><color rgb=FFFF0000/></bottom></border>
+Own: cell B3 <border><left style=medium><color rgb=FF0000FF/></left><right style=medium><color rgb=FF0000FF/></right></border>
+Own: cell A4 filled <border><left style=thin><color rgb=FFFF0000/></left><top style=thin><color rgb=FFFF0000/></top><bottom style=thin><color rgb=FFFF0000/></bottom></border>
+Own: cell B4 filled <border><left style=medium><color rgb=FF0000FF/></left><right style=medium><color rgb=FF0000FF/></right></border>
+Own: cell A5 filled <border><left style=thin><color rgb=FFFF0000/></left><top style=thin><color rgb=FFFF0000/></top><bottom style=thin><color rgb=FFFF0000/></bottom></border>
+Own: cell B5 filled <border><left style=medium><color rgb=FF0000FF/></left><right style=medium><color rgb=FF0000FF/></right><bottom style=medium><color rgb=FF0000FF/></bottom></border>
+Own: cell A6 <border><left style=thin><color rgb=FFFF0000/></left><right style=thin><color rgb=FFFF0000/></right><top style=thin><color rgb=FFFF0000/></top><bottom style=thin><color rgb=FFFF0000/></bottom></border>
+Own: cell B6 <border><left style=medium><color rgb=FF0000FF/></left><right style=medium><color rgb=FF0000FF/></right></border>
+list List A1:B6 headers=1 totals=0 <tableStyleInfo name=TableStyleMedium2 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/>
+list List column 1 dataDxfId <dxf><border><left style=thin><color rgb=FFFF0000/></left><right style=thin><color rgb=FFFF0000/></right><top style=thin><color rgb=FFFF0000/></top><bottom style=thin><color rgb=FFFF0000/></bottom></border></dxf>
+list List column 2 dataDxfId <dxf><border><left style=medium><color rgb=FF0000FF/></left><right style=medium><color rgb=FF0000FF/></right></border></dxf>
+== a row between rows of other formats	6826E1690E90
+sheet 1 Own
+sheet 2 Looks
+Own: cell A1 filled
+Own: cell B1 filled
+Own: cell A2 filled <fill><patternFill patternType=solid><fgColor rgb=FFFFFF00/></patternFill></fill>
+Own: cell B2 filled
+Own: cell A3 <fill><patternFill patternType=solid><fgColor rgb=FFFFFF00/></patternFill></fill>
+Own: cell A4 filled <fill><patternFill patternType=solid><fgColor rgb=FF00FF00/></patternFill></fill>
+Own: cell B4 filled
+Own: cell A5 <fill><patternFill patternType=solid><fgColor rgb=FF00FF00/></patternFill></fill>
+Own: cell A6 filled
+Own: cell B6 filled <fill><patternFill patternType=solid><fgColor rgb=FFFF0000/></patternFill></fill>
+Own: cell B7 <fill><patternFill patternType=solid><fgColor rgb=FFFF0000/></patternFill></fill>
+list List A1:B7 headers=1 totals=0 <tableStyleInfo name=TableStyleMedium2 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/>
+== totals and their formats	66C8D3EBCD88
+sheet 1 Own
+sheet 2 Looks
+Own: cell A1 filled
+Own: cell B1 filled
+Own: cell A2 filled
+Own: cell B2 filled number 2
+Own: cell A3 filled
+Own: cell B3 filled number 2
+Own: cell A4 filled
+Own: cell B4 filled number 2
+Own: cell B5 number 2
+Own: cell A6 filled <fill><patternFill patternType=solid><fgColor rgb=FF00FF00/></patternFill></fill>
+Own: cell B6 formula number 2 font<b/> <fill><patternFill patternType=solid><fgColor rgb=FF00FF00/></patternFill></fill>
+list List A1:B6 headers=1 totals=1 <tableStyleInfo name=TableStyleMedium2 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/>
+list List totalsRowDxfId <dxf><fill><patternFill><bgColor rgb=FF00FF00/></patternFill></fill></dxf>
+list List column 1 totalsRowDxfId <dxf><fill><patternFill><bgColor rgb=FF00FF00/></patternFill></fill></dxf>
+list List column 2 dataDxfId <dxf><numFmt formatCode=0.00/></dxf>
+list List column 2 totalsRowDxfId <dxf><font><b/></font><numFmt formatCode=0.00/><fill><patternFill><bgColor rgb=FF00FF00/></patternFill></fill></dxf>
+== headers and their formats	89EE3D2DF551
+sheet 1 Own
+sheet 2 Looks
+Own: cell A2 filled font<i/> <fill><patternFill patternType=solid><fgColor rgb=FF00FF00/></patternFill></fill>
+Own: cell B2 filled font<i/> <fill><patternFill patternType=solid><fgColor rgb=FF00FF00/></patternFill></fill>
+Own: cell A3 filled
+Own: cell B3 filled
+Own: cell A4 filled
+Own: cell B4 filled
+Own: cell A5 filled
+Own: cell B5 filled
+list List A2:B5 headers=1 totals=0 <tableStyleInfo name=TableStyleMedium2 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/>
+list List headerRowDxfId <dxf><font><i/></font><fill><patternFill><bgColor rgb=FF00FF00/></patternFill></fill></dxf>
+== a column more	C668D8E4FA84
+sheet 1 Own
+sheet 2 Looks
+Own: cell A1 filled
+Own: cell B1 filled font<color rgb=FFFF0000/>
+Own: cell C1 filled font<color rgb=FFFF0000/>
+Own: cell A2 filled
+Own: cell B2 filled number 2 font<b/>
+Own: cell C2 number 2 font<b/>
+Own: cell A3 filled
+Own: cell B3 filled number 2 font<b/>
+Own: cell C3 number 2 font<b/>
+Own: cell A4 filled
+Own: cell B4 filled number 2 font<b/>
+Own: cell C4 number 2 font<b/>
+list List A1:C4 headers=1 totals=0 <tableStyleInfo name=TableStyleMedium2 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/>
+list List column 2 dataDxfId <dxf><font><b/></font><numFmt formatCode=0.00/></dxf>
+list List column 3 dataDxfId <dxf><font><b/></font><numFmt formatCode=0.00/></dxf>
+== typed below	5429B6FBC262
+sheet 1 Own
+sheet 2 Looks
+style [27]: font<color rgb=FF9C0006/> <fill><patternFill patternType=solid><fgColor rgb=FFFFC7CE/></patternFill></fill>
+Own: cell A1 filled
+Own: cell B1 filled
+Own: cell A2 filled font<b/>
+Own: cell B2 filled font<color rgb=FF9C0006/> <fill><patternFill patternType=solid><fgColor rgb=FFFFC7CE/></patternFill></fill> style [27]
+Own: cell A3 filled font<b/>
+Own: cell B3 filled font<color rgb=FF9C0006/> <fill><patternFill patternType=solid><fgColor rgb=FFFFC7CE/></patternFill></fill> style [27]
+Own: cell A4 filled font<b/>
+Own: cell B4 filled font<color rgb=FF9C0006/> <fill><patternFill patternType=solid><fgColor rgb=FFFFC7CE/></patternFill></fill> style [27]
+Own: cell A5 filled font<b/>
+Own: cell B5 font<color rgb=FF9C0006/> <fill><patternFill patternType=solid><fgColor rgb=FFFFC7CE/></patternFill></fill> style [27]
+list List A1:B5 headers=1 totals=0 <tableStyleInfo name=TableStyleMedium2 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/>
+list List column 1 dataDxfId <dxf><font><b/></font></dxf>
+list List column 2 dataCellStyle [27]
+== all rows gone and one again	64E903003651
+sheet 1 Own
+sheet 2 Looks
+style [27]: font<color rgb=FF9C0006/> <fill><patternFill patternType=solid><fgColor rgb=FFFFC7CE/></patternFill></fill>
+Own: cell A1 filled
+Own: cell B1 filled
+Own: cell A2 font<b/>
+Own: cell B2 font<color rgb=FF9C0006/> <fill><patternFill patternType=solid><fgColor rgb=FFFFC7CE/></patternFill></fill> style [27]
+Own: cell A3 font<b/>
+Own: cell B3 font<color rgb=FF9C0006/> <fill><patternFill patternType=solid><fgColor rgb=FFFFC7CE/></patternFill></fill> style [27]
+list List A1:B3 headers=1 totals=0 <tableStyleInfo name=TableStyleMedium2 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/>
+list List column 1 dataDxfId <dxf><font><b/></font></dxf>
+list List column 2 dataCellStyle [27]
+== a column formatted anew	765240F4F7F3
+sheet 1 Own
+sheet 2 Looks
+Own: cell A1 filled
+Own: cell B1 filled
+Own: cell A2 filled <fill><patternFill patternType=solid><fgColor rgb=FFFFFF00/></patternFill></fill>
+Own: cell B2 filled
+Own: cell A3 filled <fill><patternFill patternType=solid><fgColor rgb=FFFFFF00/></patternFill></fill>
+Own: cell B3 filled
+Own: cell A4 filled <fill><patternFill patternType=solid><fgColor rgb=FFFFFF00/></patternFill></fill>
+Own: cell B4 filled
+Own: cell A5 <fill><patternFill patternType=solid><fgColor rgb=FFFFFF00/></patternFill></fill>
+list List A1:B5 headers=1 totals=0 <tableStyleInfo name=TableStyleMedium2 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/>
+list List column 1 dataDxfId <dxf><fill><patternFill><bgColor rgb=FFFFFF00/></patternFill></fill></dxf>
+== formats the cells had before the table	F6F4DF02AE20
+sheet 1 Own
+sheet 2 Looks
+style [26]: font<color rgb=FF006100/> <fill><patternFill patternType=solid><fgColor rgb=FFC6EFCE/></patternFill></fill>
+Own: cell A1 filled
+Own: cell B1 filled
+Own: cell C1 filled
+Own: cell A2 filled font<b/>
+Own: cell B2 filled font<color rgb=FF006100/> <fill><patternFill patternType=solid><fgColor rgb=FFC6EFCE/></patternFill></fill> style [26]
+Own: cell C2 filled <alignment horizontal=center wrapText=1/>
+Own: cell A3 filled font<b/>
+Own: cell B3 filled font<color rgb=FF006100/> <fill><patternFill patternType=solid><fgColor rgb=FFC6EFCE/></patternFill></fill> style [26]
+Own: cell C3 filled <alignment horizontal=center wrapText=1/>
+Own: cell A4 filled
+Own: cell B4 filled font<color rgb=FF006100/> <fill><patternFill patternType=solid><fgColor rgb=FFC6EFCE/></patternFill></fill> style [26]
+Own: cell C4 filled <alignment horizontal=center wrapText=1/>
+Own: cell A5 font<b/>
+Own: cell B5 font<color rgb=FF006100/> <fill><patternFill patternType=solid><fgColor rgb=FFC6EFCE/></patternFill></fill> style [26]
+Own: cell C5 <alignment horizontal=center wrapText=1/>
+list List A1:C5 headers=1 totals=0 <tableStyleInfo name=TableStyleMedium2 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/>
+list List column 1 dataDxfId <dxf><font><b/></font></dxf>
+list List column 2 dataCellStyle [26]
+list List column 3 dataDxfId <dxf><alignment horizontal=center indent=0 justifyLastLine=0 readingOrder=0 shrinkToFit=0 textRotation=0 vertical=bottom wrapText=1/></dxf>
+== a range drawn larger	ED253F9EA259
+sheet 1 Own
+sheet 2 Looks
+Own: cell A1 filled
+Own: cell B1 filled
+Own: cell C1 filled
+Own: cell A2 filled font<b/>
+Own: cell B2 filled <alignment horizontal=center wrapText=1/><protection locked=0/>
+Own: cell C2 filled
+Own: cell A3 filled font<b/>
+Own: cell B3 filled <alignment horizontal=center wrapText=1/><protection locked=0/>
+Own: cell C3 filled
+Own: cell A4 filled font<b/>
+Own: cell B4 filled <alignment horizontal=center wrapText=1/><protection locked=0/>
+Own: cell C4 filled font<i/>
+Own: cell A5 font<b/>
+Own: cell B5 <alignment horizontal=center wrapText=1/><protection locked=0/>
+Own: cell A6 font<b/>
+Own: cell B6 <fill><patternFill patternType=solid><fgColor rgb=FFFF0000/></patternFill></fill> <alignment horizontal=center wrapText=1/><protection locked=0/>
+list List A1:C6 headers=1 totals=0 <tableStyleInfo name=TableStyleMedium2 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/>
+list List column 1 dataDxfId <dxf><font><b/></font></dxf>
+list List column 2 dataDxfId <dxf><alignment horizontal=center indent=0 justifyLastLine=0 readingOrder=0 shrinkToFit=0 textRotation=0 vertical=bottom wrapText=1/><protection hidden=0 locked=0/></dxf>
+== lines inside of another kind	A0BE1CE109D3
+sheet 1 Own
+sheet 2 Looks
+Own: cell A1 filled
+Own: cell B1 filled
+Own: cell A2 filled <border><left style=medium><color rgb=FFFF0000/></left><right style=medium><color rgb=FFFF0000/></right><top style=medium><color rgb=FFFF0000/></top><bottom style=thin><color rgb=FF0000FF/></bottom></border>
+Own: cell B2 filled
+Own: cell A3 filled <border><left style=medium><color rgb=FFFF0000/></left><right style=medium><color rgb=FFFF0000/></right><top style=thin><color rgb=FF0000FF/></top><bottom style=thin><color rgb=FF0000FF/></bottom></border>
+Own: cell B3 filled
+Own: cell A4 <border><left style=medium><color rgb=FFFF0000/></left><right style=medium><color rgb=FFFF0000/></right><top style=thin><color rgb=FF0000FF/></top><bottom style=thin><color rgb=FF0000FF/></bottom></border>
+Own: cell A5 filled <border><left style=medium><color rgb=FFFF0000/></left><right style=medium><color rgb=FFFF0000/></right><top style=thin><color rgb=FF0000FF/></top><bottom style=thin><color rgb=FF0000FF/></bottom></border>
+Own: cell B5 filled
+Own: cell A6 filled <border><left style=medium><color rgb=FFFF0000/></left><right style=medium><color rgb=FFFF0000/></right><top style=thin><color rgb=FF0000FF/></top><bottom style=medium><color rgb=FFFF0000/></bottom></border>
+Own: cell B6 filled
+Own: cell A7 <border><left style=medium><color rgb=FFFF0000/></left><right style=medium><color rgb=FFFF0000/></right><top style=thin><color rgb=FF0000FF/></top><bottom style=thin><color rgb=FF0000FF/></bottom></border>
+list List A1:B7 headers=1 totals=0 <tableStyleInfo name=TableStyleMedium2 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/>
+list List column 1 dataDxfId <dxf><border><left style=medium><color rgb=FFFF0000/></left><right style=medium><color rgb=FFFF0000/></right><top style=thin><color rgb=FF0000FF/></top><bottom style=thin><color rgb=FF0000FF/></bottom></border></dxf>
+== what cells have in common	2B39734B50AC
+sheet 1 Own
+sheet 2 Looks
+style [26]: font<color rgb=FF006100/> <fill><patternFill patternType=solid><fgColor rgb=FFC6EFCE/></patternFill></fill>
+Own: cell A1 filled
+Own: cell B1 filled
+Own: cell A2 filled font<i/><color rgb=FF006100/> <fill><patternFill patternType=solid><fgColor rgb=FFC6EFCE/></patternFill></fill> style [26]
+Own: cell B2 filled font<i/> <fill><patternFill patternType=solid><fgColor rgb=FF00FF00/></patternFill></fill>
+Own: cell A3 filled font<i/><color rgb=FF006100/> <fill><patternFill patternType=solid><fgColor rgb=FFC6EFCE/></patternFill></fill> style [26]
+Own: cell B3 filled font<i/> <fill><patternFill patternType=solid><fgColor rgb=FF00FF00/></patternFill></fill>
+Own: cell A4 filled font<i/><color rgb=FF006100/> <fill><patternFill patternType=solid><fgColor rgb=FFC6EFCE/></patternFill></fill> style [26]
+Own: cell B4 filled <fill><patternFill patternType=solid><fgColor rgb=FF00FF00/></patternFill></fill>
+Own: cell A5 font<i/><color rgb=FF006100/> <fill><patternFill patternType=solid><fgColor rgb=FFC6EFCE/></patternFill></fill> style [26]
+Own: cell B5 font<i/> <fill><patternFill patternType=solid><fgColor rgb=FF00FF00/></patternFill></fill>
+list List A1:B5 headers=1 totals=0 <tableStyleInfo name=TableStyleMedium2 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/>
+list List column 1 dataDxfId <dxf><font><i/></font></dxf>
+list List column 1 dataCellStyle [26]
+list List column 2 dataDxfId <dxf><font><i/></font><fill><patternFill><bgColor rgb=FF00FF00/></patternFill></fill></dxf>
+== numbers of totals	FC8FA681154A
+sheet 1 Own
+sheet 2 Looks
+Own: cell A1 filled
+Own: cell B1 filled
+Own: cell C1 filled
+Own: cell D1 filled
+Own: cell A2 filled number 2
+Own: cell B2 filled number 2
+Own: cell C2 filled number 2
+Own: cell D2 filled number 2
+Own: cell A3 filled number 2
+Own: cell B3 filled number 2
+Own: cell C3 filled number 2
+Own: cell D3 filled number 2
+Own: cell A4 filled number 2
+Own: cell B4 filled number 2
+Own: cell C4 filled number 2
+Own: cell D4 filled number '0.0'
+Own: cell A5 formula
+Own: cell B5 formula number 2
+Own: cell C5 formula number 9
+Own: cell D5 formula number 2
+list List A1:D5 headers=1 totals=1 <tableStyleInfo name=TableStyleMedium2 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/>
+list List dataDxfId <dxf><numFmt formatCode=0.00/></dxf>
+list List column 1 dataDxfId <dxf><numFmt formatCode=0.00/></dxf>
+list List column 2 dataDxfId <dxf><numFmt formatCode=0.00/></dxf>
+list List column 3 dataDxfId <dxf><numFmt formatCode=0.00/></dxf>
+list List column 3 totalsRowDxfId <dxf><numFmt formatCode=0%/></dxf>
+list List column 4 dataDxfId <dxf><numFmt formatCode=0.00/></dxf>
+== numbers of totals without a format of the column	EB2CAC1D9460
+sheet 1 Own
+sheet 2 Looks
+Own: cell A1 filled
+Own: cell B1 filled
+Own: cell C1 filled
+Own: cell D1 filled
+Own: cell A2 filled number 2
+Own: cell B2 filled
+Own: cell C2 filled
+Own: cell D2 filled
+Own: cell A3 filled
+Own: cell B3 filled
+Own: cell C3 filled number 9
+Own: cell D3 filled
+Own: cell A4 filled
+Own: cell B4 filled number '0.0'
+Own: cell C4 filled
+Own: cell D4 filled
+Own: cell A5 formula
+Own: cell B5 formula
+Own: cell C5 formula
+Own: cell D5 formula
+list List A1:D5 headers=1 totals=1 <tableStyleInfo name=TableStyleMedium2 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/>
+== a last row with more than its column	B1DE3D727ED3
+sheet 1 Own
+sheet 2 Looks
+Own: cell A1 filled
+Own: cell B1 filled
+Own: cell C1 filled
+Own: cell A2 filled font<b/>
+Own: cell B2 filled <border><left style=thin><color rgb=FF000000/></left><top style=thin><color rgb=FF000000/></top><bottom style=thin><color rgb=FF000000/></bottom></border>
+Own: cell C2 filled <border><left style=thin><color rgb=FF000000/></left><right style=thin><color rgb=FF000000/></right><top style=thin><color rgb=FF000000/></top></border> <alignment horizontal=right/>
+Own: cell A3 filled font<b/>
+Own: cell B3 filled <border><left style=thin><color rgb=FF000000/></left><top style=thin><color rgb=FF000000/></top><bottom style=thin><color rgb=FF000000/></bottom></border>
+Own: cell C3 filled <border><left style=thin><color rgb=FF000000/></left><right style=thin><color rgb=FF000000/></right></border> <alignment horizontal=right/>
+Own: cell A4 filled number 2 font<b/> <fill><patternFill patternType=solid><fgColor rgb=FFFF0000/></patternFill></fill>
+Own: cell B4 filled font<i/> <border><left style=thin><color rgb=FF000000/></left><top style=thin><color rgb=FF000000/></top><bottom style=thin><color rgb=FF000000/></bottom></border>
+Own: cell C4 filled <border><left style=thin><color rgb=FF000000/></left><right style=thin><color rgb=FF000000/></right><bottom style=thin><color rgb=FF000000/></bottom></border> <alignment horizontal=left indent=2/>
+Own: cell A5 number 2 font<b/> <fill><patternFill patternType=solid><fgColor rgb=FFFF0000/></patternFill></fill>
+Own: cell B5 font<i/> <border><left style=thin><color rgb=FF000000/></left><right style=thin><color rgb=FF000000/></right><top style=thin><color rgb=FF000000/></top><bottom style=thin><color rgb=FF000000/></bottom></border>
+Own: cell C5 <border><left style=thin><color rgb=FF000000/></left><right style=thin><color rgb=FF000000/></right></border> <alignment horizontal=right/>
+Own: cell A6 number 2 font<b/> <fill><patternFill patternType=solid><fgColor rgb=FFFF0000/></patternFill></fill>
+Own: cell B6 font<i/> <border><left style=thin><color rgb=FF000000/></left><right style=thin><color rgb=FF000000/></right><top style=thin><color rgb=FF000000/></top><bottom style=thin><color rgb=FF000000/></bottom></border>
+Own: cell C6 <border><left style=thin><color rgb=FF000000/></left><right style=thin><color rgb=FF000000/></right></border> <alignment horizontal=right/>
+list List A1:C6 headers=1 totals=0 <tableStyleInfo name=TableStyleMedium2 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/>
+list List column 1 dataDxfId <dxf><font><b/></font></dxf>
+list List column 2 dataDxfId <dxf><border><left style=thin><color rgb=FF000000/></left><right style=thin><color rgb=FF000000/></right><top style=thin><color rgb=FF000000/></top><bottom style=thin><color rgb=FF000000/></bottom></border></dxf>
+list List column 3 dataDxfId <dxf><alignment horizontal=right indent=0 justifyLastLine=0 readingOrder=0 shrinkToFit=0 textRotation=0 vertical=bottom wrapText=0/><border><left style=thin><color rgb=FF000000/></left><right style=thin><color rgb=FF000000/></right></border></dxf>
