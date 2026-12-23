@@ -1,0 +1,12 @@
+<t>
+  <boolean>0</boolean>
+  <date>1899-12-31</date>
+  <dateTime>1900-01-01T00:00:00</dateTime>
+  <decimal>1.</decimal>
+  <double>1,5</double>
+  <float>12345678.9</float>
+  <gYear>12026</gYear>
+  <int>+7</int>
+  <integer>-00</integer>
+  <time>10:30:00Z</time>
+</t>

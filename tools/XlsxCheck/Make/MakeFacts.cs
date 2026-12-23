@@ -37,8 +37,8 @@ public static class MakeFacts
     /// <summary>Elements that say nothing by themselves.</summary>
     static readonly HashSet<string> Empty = ["sheetPr", "pane", "outlinePr", "pageSetUpPr", "pageSetup", "headerFooter", "selection", "extLst", "ext", "xfrm", "picLocks", "graphicFrameLocks", "cNvPicPr", "cNvGraphicFramePr"];
 
-    /// <summary>The attributes no two writers give alike and that change nothing.</summary>
-    static readonly HashSet<string> Ignored = ["uid", "dyDescent", "count", "uniqueCount", "rId", "shapeId", "codeName", "Ignorable"];
+    /// <summary>The attributes no two writers give alike and that change nothing; startLabels says of a consolidation what leftLabels says, which alone Excel writes.</summary>
+    static readonly HashSet<string> Ignored = ["uid", "dyDescent", "count", "uniqueCount", "rId", "shapeId", "codeName", "Ignorable", "startLabels"];
 
     /// <param name="heights">Whether the heights of rows that go by their content are told too: they hang on the fonts of the computer.</param>
     public static List<string> Read(byte[] file, bool heights = false)
@@ -59,7 +59,8 @@ public static class MakeFacts
                         facts.Add($"sheet {++number} {(string?)sheet.Attribute("name")}{((string?)sheet.Attribute("state") is { } state and not "visible" ? " " + state : "")}");
                     break;
                 case "definedNames":
-                    foreach (var name in element.Elements())
+                    // The names of custom views are told with them (ToolWords).
+                    foreach (var name in element.Elements().Where(n => ((string?)n.Attribute("name"))?.Contains("_.wvu.", StringComparison.Ordinal) != true))
                         facts.Add("name " + Canonical(name));
                     break;
                 case "bookViews":
@@ -140,7 +141,8 @@ public static class MakeFacts
         {
             switch (element.Name.LocalName)
             {
-                case "dimension":
+                // What the scripts of ToolWords are about is told there.
+                case "dimension" or "scenarios" or "customSheetViews":
                     break;
                 case "sheetProtection":
                     facts.Add(Canonical(element));

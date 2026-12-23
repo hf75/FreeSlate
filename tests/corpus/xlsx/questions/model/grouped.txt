@@ -1,0 +1,13 @@
+# Columns Excel calculates for a pivot table that groups dates or times.
+table Sales <<
+Day	At	Amount
+d2022-11-30	d2024-01-31 08:15:00	1
+d2024-01-31	d2024-01-31 09:20:30	2.5
+d2024-02-29	d2024-01-31 09:59:59	3
+	d2024-01-31 23:00:00	4
+d2024-10-05		5
+>>
+tomodel Sales
+pivot Sales[Amount]|sum|Sum of Amount
+group Sales[Day]
+group Sales[At]

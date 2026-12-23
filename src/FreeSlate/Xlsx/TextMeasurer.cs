@@ -152,6 +152,8 @@ sealed class FontFileMeasurer(FontLocator fonts) : TextMeasurer
         int map, mapFormat;
         int ascent, heights, heightCount;
         bool symbol;
+        /// <summary>The width of the Latin letters of a font that has one for all of them, in its units; 0 for any other font.</summary>
+        int single;
 
         public static FontFile? Read(FontFace face)
         {
@@ -185,7 +187,7 @@ sealed class FontFileMeasurer(FontLocator fonts) : TextMeasurer
             var version = U32(start);
             if (version != 0x00010000 && version != 0x4F54544F && version != 0x74727565)
                 return false;
-            int head = 0, hhea = 0, maxp = 0, cmap = 0, hdmx = 0, os2 = 0, vdmx = 0, vdmxLength = 0;
+            int head = 0, hhea = 0, maxp = 0, cmap = 0, hdmx = 0, os2 = 0, post = 0, vdmx = 0, vdmxLength = 0;
             var tables = U16(start + 4);
             for (var i = 0; i < tables; i++)
             {
@@ -200,6 +202,7 @@ sealed class FontFileMeasurer(FontLocator fonts) : TextMeasurer
                     case 0x686D7478: metrics = offset; break;
                     case 0x68646D78: hdmx = offset; break;
                     case 0x4F532F32: os2 = offset; break;
+                    case 0x706F7374: post = offset; break;
                     case 0x56444D58: (vdmx, vdmxLength) = (offset, (int)U32(record + 12)); break;
                 }
             }
@@ -237,6 +240,8 @@ sealed class FontFileMeasurer(FontLocator fonts) : TextMeasurer
                 if (rank > best)
                     (best, map, mapFormat, symbol) = (rank, offset, format, rank == 1);
             }
+            if (best > 0 && post != 0 && U32(post + 12) != 0)
+                single = Advance(Math.Min(Glyph('0'), glyphs - 1));
             return best > 0;
         }
 
@@ -343,9 +348,13 @@ sealed class FontFileMeasurer(FontLocator fonts) : TextMeasurer
                 if (data[record] == pixels)
                     return data[record + 2 + glyph];
             }
-            var advance = U16(metrics + 4 * Math.Min(glyph, longMetrics - 1));
-            return (advance * pixels + unitsPerEm / 2) / unitsPerEm;
+            var advance = Advance(glyph);
+            // In a font whose Latin letters are all as wide as each other the signs of East Asia, twice as wide, take twice
+            // their pixels: MS Gothic's of 11 points 16, not the 15 of its em (measured with eight fonts and four sizes).
+            return advance == 2 * single ? 2 * ((single * pixels + unitsPerEm / 2) / unitsPerEm) : (advance * pixels + unitsPerEm / 2) / unitsPerEm;
         }
+
+        int Advance(int glyph) => U16(metrics + 4 * Math.Min(glyph, longMetrics - 1));
     }
 
     /// <summary>

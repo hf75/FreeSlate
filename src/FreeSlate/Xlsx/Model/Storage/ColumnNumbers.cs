@@ -49,21 +49,10 @@ sealed class ColumnNumbers
     /// <exception cref="InvalidDataException">A file is missing or damaged.</exception>
     public static ColumnNumbers Read(ModelType type, StorageObject column, Func<string, BackupFile?> file)
     {
-        StorageObject? dictionary = null, partition = null;
-        foreach (var data in column.DataObjects)
-        {
-            if (data.Type.Contains("DataDictionary", StringComparison.Ordinal))
-                dictionary = data;
-            else if (data.Type == "XMRawColumnPartitionDataObject")
-                partition ??= data;
-        }
-        var segments = column.Collection("Segments");
-        if (Segments.Rows(segments) == 0)
+        var rows = Codes(column, file);
+        if (rows.Length == 0)
             return new ColumnNumbers(type, [], []);
-        if (partition == null || file(partition.Name) is not { } values)
-            throw new InvalidDataException($"The values of the column {column.Name} of the data model are missing.");
-        var rows = Segments.Read(values.Bytes(), segments);
-
+        var dictionary = column.DataObjects.LastOrDefault(d => d.Type.Contains("DataDictionary", StringComparison.Ordinal));
         if (dictionary == null)
             throw new InvalidDataException($"The column {column.Name} of the data model says nothing about its values.");
         ColumnNumbers numbers;
@@ -90,6 +79,18 @@ sealed class ColumnNumbers
                 throw new InvalidDataException($"The column {column.Name} of the data model is damaged: a row has a value the dictionary does not.");
         }
         return numbers;
+    }
+
+    /// <summary>The numbers of a column alone, one for each row.</summary>
+    /// <exception cref="InvalidDataException">The file is missing or damaged.</exception>
+    public static int[] Codes(StorageObject column, Func<string, BackupFile?> file)
+    {
+        var segments = column.Collection("Segments");
+        if (Segments.Rows(segments) == 0)
+            return [];
+        return column.DataObjects.FirstOrDefault(d => d.Type == "XMRawColumnPartitionDataObject") is { } partition && file(partition.Name) is { } values
+            ? Segments.Read(values.Bytes(), segments)
+            : throw new InvalidDataException($"The values of the column {column.Name} of the data model are missing.");
     }
 
     /// <summary>The values as the model keeps them: those left out that no row has any longer.</summary>
@@ -141,7 +142,8 @@ sealed class ColumnNumbers
     /// Numbers the values of a column for a new file, all with a dictionary: each value a row has gets one number, those the engine takes for one
     /// value the same ("abc" and "ABC", which become the one that comes first).
     /// </summary>
-    public static ColumnNumbers Of(ModelData data)
+    /// <param name="loading">Whether the engine would load the values, which takes the blanks at their end from texts.</param>
+    public static ColumnNumbers Of(ModelData data, bool loading = false)
     {
         var distinct = data.Distinct;
         var codes = data.Codes;
@@ -154,7 +156,7 @@ sealed class ColumnNumbers
         {
             if (numbers[place] == 0)
                 continue;
-            var (value, key) = Kept(distinct[place]);
+            var (value, key) = Kept(distinct[place], loading);
             ref var number = ref CollectionsMarshal.GetValueRefOrAddDefault(known, key, out var exists);
             if (!exists)
             {
@@ -170,13 +172,13 @@ sealed class ColumnNumbers
     }
 
     /// <summary>A value as the engine keeps it, and what it has in common with those it takes for the same: zero is one value, whatever its sign.</summary>
-    static (ModelValue Value, ModelValue Key) Kept(ModelValue value)
+    public static (ModelValue Value, ModelValue Key) Kept(ModelValue value, bool loading = false)
     {
         switch (value.Type)
         {
             case ModelType.Text:
-                var text = ModelTexts.Kept(value.Text);
-                return (ModelValue.Of(text), ModelValue.Of(ModelTexts.Key(text)));
+                var text = loading ? ModelTexts.Kept(value.Text) : value.Text;
+                return (loading ? ModelValue.Of(text) : value, ModelValue.Of(ModelTexts.Key(text)));
             case ModelType.DecimalNumber when value.Number == 0:
                 value = ModelValue.Of(0.0);
                 break;
@@ -218,7 +220,8 @@ sealed class ColumnNumbers
         return a.Type switch
         {
             ModelType.Text => texts(a.Text, b.Text),
-            ModelType.DecimalNumber or ModelType.Date => a.Number.CompareTo(b.Number),
+            // What is no number comes last (measured: questions/model/types).
+            ModelType.DecimalNumber or ModelType.Date => double.IsNaN(a.Number) || double.IsNaN(b.Number) ? double.IsNaN(a.Number).CompareTo(double.IsNaN(b.Number)) : a.Number.CompareTo(b.Number),
             // Bytes stand in the order of the text of Base64 they are kept as.
             ModelType.Binary => string.CompareOrdinal(Convert.ToBase64String(a.Bytes), Convert.ToBase64String(b.Bytes)),
             _ => a.Whole.CompareTo(b.Whole),
