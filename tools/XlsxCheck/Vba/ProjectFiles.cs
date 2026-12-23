@@ -66,7 +66,7 @@ public sealed class VbaFilesCommand : ICheckCommand
         return said.Exists(s => s.Contains("FAILED", StringComparison.Ordinal)) ? 1 : 0;
     }
 
-    static List<string> Files(List<string> filters)
+    internal static List<string> Files(List<string> filters)
     {
         var downloads = Path.Combine(Repo.Data, "spec", "downloads");
         return new[] { Repo.Corpus, Repo.External, Repo.ExternalXls, Repo.ExternalXlsb, Path.Combine(downloads, "testdecks"), Path.Combine(downloads, "testdocs") }.Where(Directory.Exists)
@@ -75,7 +75,7 @@ public sealed class VbaFilesCommand : ICheckCommand
     }
 
     /// <summary>The projects in a file: a part of a package, a storage of a compound file, which then is given whole.</summary>
-    static IEnumerable<(string Name, byte[] Bytes, bool Compound)> Projects(string file)
+    internal static IEnumerable<(string Name, byte[] Bytes, bool Compound)> Projects(string file)
     {
         var name = Path.GetRelativePath(Path.Combine(Repo.Data, "spec", "downloads"), file).Replace('\\', '/');
         var head = new byte[512];

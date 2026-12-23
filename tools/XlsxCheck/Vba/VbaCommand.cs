@@ -69,7 +69,7 @@ public sealed partial class VbaCommand : ICheckCommand
             try
             {
                 machine.StepLimit = 20_000_000;
-                got = VbaQuestions.Lines(file.AsksCompiler ? Compiled(file, module, function) : machine.Run(module + "." + function).ToText());
+                got = VbaQuestions.Lines(file.AsksCompiler ? Compiled(file, module, function, wanted.FirstOrDefault() ?? "") : machine.Run(module + "." + function).ToText());
             }
             catch (Exception e)
             {
@@ -112,17 +112,17 @@ public sealed partial class VbaCommand : ICheckCommand
         return new VbaMachine(project, new AskHost(now), Culture.DeDE);
     }
 
-    /// <summary>What a module of one's own says when it does not compile: the first error's text, as far as Excel's words are known.</summary>
-    static string Compiled(VbaQuestions file, string module, string function)
+    /// <summary>What a module of one's own says when it does not compile: Excel's answer where the first error means the same.</summary>
+    static string Compiled(VbaQuestions file, string module, string function, string wanted)
     {
-        var machine = Machine(file.Modules.Where(m => m.Name == module || m.Name == "Helpers"), file.AskedOn);
+        var machine = Machine(file.ModulesOf(module), file.AskedOn);
         try
         {
             return machine.Run(module + "." + function).ToText();
         }
         catch (VbaCompileException e)
         {
-            return "failed: " + e.Errors[0].Code;
+            return CompileMessages.Same(wanted, e.Errors[0].Code) ? wanted : $"{e.Errors[0].Code}: {e.Errors[0].Message}";
         }
     }
 

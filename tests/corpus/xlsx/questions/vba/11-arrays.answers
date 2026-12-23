@@ -1,0 +1,199 @@
+# hash=46D3D9601C0C4FDD excel=16.0.20625 asked=2026-12-23
+== Array1 CF7C0A42
+failed: Fehler beim Kompilieren: Datenfeld bereits dimensioniert
+== Array2 DE9A4FF6
+failed: Fehler beim Kompilieren: Erwartet: Datenfeld
+== Array3 3691B807
+ok
+== Array4 986B2842
+failed: Fehler beim Kompilieren: Datentyp von Datenfeldelementen kann nicht geändert werden
+== Array5 0C4DD759
+ok
+== Array6 F60CC34A
+failed: Fehler beim Kompilieren: Erwartet: Datenfeld
+== Array7 8F0FBF54
+failed: Laufzeitfehler '13': Typen unverträglich
+== Array8 5DF4F3D7
+failed: Fehler beim Kompilieren: Keine Zuweisung an Datenfeld möglich
+== Array9 9A0B4DA5
+failed: Fehler beim Kompilieren: Keine Zuweisung an Datenfeld möglich
+== Array10 F0ABE728
+ok
+== Array11 022C5E33
+failed: Fehler beim Kompilieren: Keine Zuweisung an Datenfeld möglich
+== Array12 2FC31414
+failed: Fehler beim Kompilieren: Falsche Anzahl an Dimensionen
+== Array13 FF5CE2F1
+failed: Fehler beim Kompilieren: Falsche Anzahl an Dimensionen
+== Array14 E0A2A96A
+failed: Laufzeitfehler '9': Index außerhalb des gültigen Bereichs
+== Array15 6C370B6D
+failed: Fehler beim Kompilieren: Konstanter Ausdruck erforderlich
+== Array16 6D02B844
+failed: Fehler beim Kompilieren: Bereich ohne Werte
+== Array17 FA63EE4A
+failed: Fehler beim Kompilieren: Bereich ohne Werte
+== Array18 A546DCA4
+failed: Fehler beim Kompilieren: Bereich ohne Werte
+== Array19 955B688A
+ok
+== Array20 65C3F6D2
+ok
+== Array21 7C158FA5
+failed: Laufzeitfehler '7': Nicht genügend Speicher
+== Array22 7E104894
+failed: Fehler beim Kompilieren: Erwartet: Datenfeld
+== Array23 AD168A01
+failed: Fehler beim Kompilieren: Erwartet: Datenfeld
+== Array24 F45728D3
+failed: Fehler beim Kompilieren: Typen unverträglich
+== Array25 3C0F12E5
+failed: Fehler beim Kompilieren: Typen unverträglich
+== Array26 EEA8B01D
+failed: Fehler beim Kompilieren: Typen unverträglich
+== Array27 48BDA242
+failed: Fehler beim Kompilieren: Erwartet: Datenfeld
+== Array28 4D62CE10
+failed: Laufzeitfehler '13': Typen unverträglich
+== Array29 93768236
+ok
+== Array30 8DC1F690
+failed: Fehler beim Kompilieren: Typen unverträglich
+== Array31 739681D8
+ok
+== Array32 E0986CE8
+failed: Fehler beim Kompilieren: Mehrfachdeklaration im aktuellen Gültigkeitsbereich
+== Array33 09D98FFF
+failed: Fehler beim Kompilieren: Variable nicht definiert
+== Array34 04E3236A
+ok
+== Array35 668D7739
+ok
+== Array36 C0BF2EC8
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Array37 AC231B54
+ok
+== Array38 B00C85CD
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Array39 8B55EB62
+ok
+== Array40 BCA8976A
+ok
+== Array41 EA5F8B45
+failed: Laufzeitfehler '13': Typen unverträglich
+== Array42 756DE6E5
+ok
+== Array43 742930E1
+ok
+== Array44 2BCF2379
+failed: Fehler beim Kompilieren: Keine Zuweisung an Datenfeld möglich
+== Array45 F78114A4
+failed: Fehler beim Kompilieren: Keine Zuweisung an Datenfeld möglich
+== Array46 C5BD7129
+failed: Laufzeitfehler '13': Typen unverträglich
+== Array47 7BBF76B3
+failed: Fehler beim Kompilieren: Typen unverträglich
+== Array48 33E9CE4D
+ok
+== Array49 2969E246
+ok
+== Array50 05512AA4
+ok
+== Array51 A2E02B7E
+ok
+== Array52 0C9767D0
+failed: Laufzeitfehler '9': Index außerhalb des gültigen Bereichs
+== Array53 03F397A3
+ok
+== Array54 A662FF83
+failed: Fehler beim Kompilieren: Erwartet: Datenfeld
+== Array55 5B5F0313
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Array56 EFD4F7FA
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Array57 F78A8150
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Array58 3919A067
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Array59 7672EBA5
+ok
+== Array60 8E4DFB7C
+ok
+== Array61 99FA9B7D
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Array62 E28926EB
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Array63 BEA8E8C3
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Array64 E16C7C01
+failed: Fehler beim Kompilieren: Ungültiger Bezeichner
+== Array65 9397AC8D
+ok
+== Array66 D3C902CD
+failed: Fehler beim Kompilieren: Ungültiger Bezeichner
+== Array67 82E932EF
+failed: Fehler beim Kompilieren: Datenfeld bereits dimensioniert
+== Array68 8A188B57
+failed: Laufzeitfehler '9': Index außerhalb des gültigen Bereichs
+== Array69 EAE00C4D
+failed: Fehler beim Kompilieren: Falsche Anzahl an Dimensionen
+== Array70 ED9A1CFA
+failed: Laufzeitfehler '9': Index außerhalb des gültigen Bereichs
+== Array71 50BFA58E
+failed: Laufzeitfehler '9': Index außerhalb des gültigen Bereichs
+== Array72 533EE698
+failed: Laufzeitfehler '13': Typen unverträglich
+== Array73 8FC00B27
+ok
+== Array74 5ACB73CC
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Array75 74784294
+failed: Fehler beim Kompilieren: Erwartet: Datenfeld
+== Array76 2F45A107
+failed: Fehler beim Kompilieren: Objekt erforderlich
+== Array77 9F1D85DD
+ok
+== Array78 5E7E454B
+failed: Fehler beim Kompilieren: Objekt erforderlich
+== Array79 A34E94FC
+ok
+== Array80 82CC4EE4
+ok
+== Array81 10880B36
+ok
+== Array82 06384958
+failed: Fehler beim Kompilieren: Typen unverträglich
+== Array83 046B62CD
+ok
+== Array84 C09DA984
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Array85 40E5344F
+failed: Fehler beim Kompilieren: Typen unverträglich
+== Array86 B6A480B3
+ok
+== Array87 E762A9D5
+ok
+== Array88 B47971E1
+ok
+== Array89 143FCE15
+failed: Fehler beim Kompilieren: Unzulässige Verwendung eines Objekts
+== Array90 12B0B02E
+ok
+== Array91 91C066E5
+ok
+== Array92 21345DD4
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Array93 499C092F
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Array94 39AB56F9
+ok
+== Array95 9BCC1C21
+failed: Laufzeitfehler '13': Typen unverträglich
+== Array96 AFBCBCCD
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Array97 BF897210
+failed: Fehler beim Kompilieren: Sub, Function oder Property erwartet
+== Array98 468C0AD6
+failed: Fehler beim Kompilieren: Sub, Function oder Property erwartet
+== Array99 C72597B1
+failed: Fehler beim Kompilieren: Sub, Function oder Property erwartet
