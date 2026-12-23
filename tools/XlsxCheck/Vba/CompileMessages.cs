@@ -104,6 +104,7 @@ static class CompileMessages
         ["Argument in ParamArray kann kein benanntes Argument sein"] = [NamedWithParamArray],
         ["Anweisungen und Zeilenmarken zwischen Select Case und erstem Vorkommen von Case unzulässig"] = [StatementBeforeCase],
         ["Überlauf"] = [Overflow],
+        ["Unzulässige Verwendung von Null"] = [NullInvalid],
         ["Division durch Null"] = [DivisionByZero],
         ["Ungültiger Datentyp für Konstante"] = [InvalidConstantType],
         ["Enum ohne Elemente nicht möglich"] = [EmptyEnum],

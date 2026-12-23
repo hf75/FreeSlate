@@ -11,11 +11,23 @@ sealed partial class ProgramModule : IObjectType
     public ProgramModule(Program program, VbaModule source, ModuleSyntax syntax)
     {
         (Program, Source, Syntax, Name) = (program, source, syntax, source.Name);
-        Errors.AddRange(syntax.Errors.Where(e => !syntax.Procedures.Exists(p => IsIn(p, e))));
+        Errors.AddRange(syntax.Errors.Where(e => OwnerOf(e) == null));
     }
 
-    /// <summary>Whether an error stands in the body of a procedure: it is that one's, and the module's other procedures run all the same.</summary>
-    static bool IsIn(ProcedureDeclaration procedure, VbaCompileError error) => !error.IsOfModule && error.FoundAt >= procedure.HeadEnd && error.FoundAt <= procedure.End;
+    /// <summary>
+    /// The procedure an error belongs to, which is refused when it is called, while the module's others run: the one in whose body it stands, or behind which.
+    /// (Measured: a function runs though "x = 5" stands behind another one; behind itself it stops it.)
+    /// </summary>
+    ProcedureDeclaration? OwnerOf(VbaCompileError error)
+    {
+        var procedures = Syntax.Procedures;
+        var next = error.IsOfModule ? 0 : procedures.FindIndex(p => p.Start > error.FoundAt);
+        var before = next < 0 ? procedures.Count - 1 : next - 1;
+        if (before >= 0 && error.FoundAt >= procedures[before].HeadEnd)
+            return procedures[before];
+        // Where the next procedure begins it shows that this one has no end.
+        return before > 0 && !error.IsOfModule && error.FoundAt <= procedures[before - 1].End ? procedures[before - 1] : null;
+    }
 
     public Program Program { get; }
     public VbaModule Source { get; }
@@ -129,6 +141,9 @@ sealed partial class ProgramModule : IObjectType
     /// <summary>For a class with a default instance: the object that carries its name, once it was needed.</summary>
     public VbaInstance? DefaultInstance { get; set; }
 
+    /// <summary>Whether the types of what its procedures keep between their calls are known: each object has them from its beginning.</summary>
+    public bool KnowsStatics { get; set; }
+
     /// <summary>Whether the interfaces it implements were looked at.</summary>
     public bool IsChecked { get; set; }
 
@@ -205,6 +220,14 @@ sealed partial class ProgramModule : IObjectType
         }
         foreach (var procedure in Syntax.Procedures)
             DeclareProcedure(procedure);
+        foreach (var error in Errors.Where(e => !e.IsSyntax).ToArray())
+        {
+            if (OwnerOf(error) is { } owner && error.Start >= owner.End)
+            {
+                Errors.Remove(error);
+                Procedures.Find(p => p.Syntax == owner)!.Errors.Add(error);
+            }
+        }
         // A public variable can stand for the object too.
         foreach (var variable in Variables)
         {
@@ -317,7 +340,7 @@ sealed partial class ProgramModule : IObjectType
             return;
         var access = Visible(syntax.Access, Access.Public);
         var procedure = new Procedure { Name = syntax.Name, Module = this, Kind = syntax.Kind, Syntax = syntax, Access = access };
-        procedure.Errors.AddRange(Syntax.Errors.Where(e => IsIn(syntax, e)));
+        procedure.Errors.AddRange(Syntax.Errors.Where(e => OwnerOf(e) == syntax));
         Procedures.Add(procedure);
         DeclareStatics(procedure, syntax.Body, syntax.IsStatic);
         var isProperty = syntax.Kind is ProcedureKind.PropertyGet or ProcedureKind.PropertyLet or ProcedureKind.PropertySet;
@@ -562,8 +585,8 @@ sealed partial class ProgramModule : IObjectType
             Note(VbaErrorCode.TooManyDimensions, place);
         for (var i = 0; i < made.Length; i++)
         {
-            var lower = bounds[i].Lower is { } first ? Program.WholeConstant(first, this, local, ConstantUse.Bound) : LowerBound;
-            var upper = Program.WholeConstant(bounds[i].Upper, this, local, ConstantUse.Bound) ?? lower;
+            var lower = bounds[i].Lower is { } first ? Program.WholeConstant(first, this, local, ConstantUse.Number) : LowerBound;
+            var upper = Program.WholeConstant(bounds[i].Upper, this, local, ConstantUse.Number) ?? lower;
             if (upper < lower)
                 Note(VbaErrorCode.RangeInvalid, bounds[i].Upper);
             made[i] = (lower ?? 0, (int)Math.Clamp((long)(upper ?? 0) - (lower ?? 0) + 1, 1, int.MaxValue));
@@ -589,7 +612,7 @@ sealed partial class ProgramModule : IObjectType
             else if (type.IsRecord && syntax.IsOptional)
                 Note(VbaErrorCode.InvalidOptionalType, syntax);
             var parameter = new VbaParameter(syntax.Name, type) { IsOptional = syntax.IsOptional, IsByRef = !syntax.ByValue && !syntax.IsParamArray, IsParamArray = syntax.IsParamArray, typeName = isAny ? "Any" : syntax.Type?.Name };
-            if (syntax.Default is { } value && Program.Constant(value, this) is { } constant)
+            if (syntax.Default is { } value && Program.Constant(value, this, null, ConstantUse.Number) is { } constant)
             {
                 try
                 {

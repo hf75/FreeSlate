@@ -71,6 +71,11 @@ sealed partial class ProcedureCompiler
 
     void CompileBlock(Block block)
     {
+        if (block.Statements.Count > 0 && !System.Runtime.CompilerServices.RuntimeHelpers.TryEnsureSufficientExecutionStack())
+        {
+            Note(VbaErrorCode.TooComplex, block.Statements[0]);
+            return;
+        }
         foreach (var statement in block.Statements)
         {
             CompileStatement(statement);
@@ -335,13 +340,14 @@ sealed partial class ProcedureCompiler
 
     void CompileLet(AssignStatement assign)
     {
-        // That nothing can be assigned to what a function gives is said before its arguments are looked at: "One(1) = 5".
-        if (assign.Target is IndexExpression { Target: NameExpression { Bracketed: false } named } && !variables.ContainsKey(named.Name) && Find(named.Name) is ProcedureGroup { Call: { IsFunction: true, Result: { IsArray: false } given } } && !MayBeObject(given))
+        // That nothing can be assigned to what a function gives is said before its arguments are looked at: "One(1) = 5". ("One()(1) = 5" is fine where it gives an array.)
+        if (assign.Target is IndexExpression { Target: NameExpression { Bracketed: false } named } && !variables.ContainsKey(named.Name) && Find(named.Name) is ProcedureGroup { Call: { IsFunction: true, Result: var given } } && !MayBeObject(given))
         {
             Read(assign.Value);
             Note(VbaErrorCode.AssignToFunction, assign.Target);
             return;
         }
+        MarkGrowth(assign.Target, assign.Value);
         // A variable of the procedure takes the value right where it is worked out.
         if (assign.Target is NameExpression)
         {
@@ -414,7 +420,12 @@ sealed partial class ProcedureCompiler
             Note(VbaErrorCode.ExpectedEndOfStatement, call.Arguments[0].Value ?? (Node)call);
             return;
         }
-        // A property alone is no statement.
+        // A property alone is no statement: neither one of the program's nor the library's Date and Time.
+        if (target.Member is { DeclaringType.IsModule: true } own && (own.Kinds & VbaMemberKinds.Method) == 0 && own.Find(VbaMemberKinds.Let) != null)
+        {
+            Note(VbaErrorCode.InvalidUseOfProperty, call.Target, own.Name);
+            return;
+        }
         if (target.Group is { Call: null } property)
         {
             Note(VbaErrorCode.InvalidUseOfProperty, call.Target, property.Name);
@@ -562,8 +573,8 @@ sealed partial class ProcedureCompiler
         Begin(loop.Start, (loop.Step ?? loop.To).End);
         var place = Locate(loop.Variable);
         var type = place.Type;
-        if (place.Kind is PlaceKind.Value or PlaceKind.Call)
-            Note(VbaErrorCode.ExpectedVariable, loop.Variable);
+        if (place.Kind is PlaceKind.Value or PlaceKind.Call or PlaceKind.FieldOf)
+            Note(place.Kind == PlaceKind.Value ? VbaErrorCode.ExpectedVariable : VbaErrorCode.VariableRequired, loop.Variable);
         else if (!type.IsVariant && (type.IsArray || type.IsRecord || type.IsObject || type.Kind is VbaKind.String or VbaKind.Boolean))
         {
             Note(VbaErrorCode.TypeMismatch, loop.Variable);
@@ -682,8 +693,8 @@ sealed partial class ProcedureCompiler
         CheckInUse(place, loop.Variable);
         var source = Locate(loop.Group);
         var group = Load(source);
-        if (place.Kind is PlaceKind.Value or PlaceKind.Call)
-            Note(VbaErrorCode.ExpectedVariable, loop.Variable);
+        if (place.Kind is PlaceKind.Value or PlaceKind.Call or PlaceKind.FieldOf)
+            Note(place.Kind == PlaceKind.Value ? VbaErrorCode.ExpectedVariable : VbaErrorCode.VariableRequired, loop.Variable);
         else if (group.Type.IsArray && !place.Type.IsVariant)
             Note(VbaErrorCode.ForEachArrayVariable, loop.Variable);
         else if (!MayBeObject(place.Type))
@@ -834,12 +845,14 @@ sealed partial class ProcedureCompiler
 
     void CompileMid(MidStatement mid)
     {
-        var place = Locate(mid.Target);
+        var place = AsVariable(Locate(mid.Target));
         if (place.Type.Kind is not (VbaKind.String or VbaKind.Variant) || place.Kind is PlaceKind.Value)
         {
             Note(place.Kind == PlaceKind.Value ? VbaErrorCode.ExpectedVariable : VbaErrorCode.TypeMismatch, mid.Target);
             return;
         }
+        if (!IsVariable(place, mid.Target))
+            return;
         var numbers = Temps(2);
         ReadInto(mid.From, DataType.Long, numbers);
         if (mid.Length != null)
@@ -859,7 +872,7 @@ sealed partial class ProcedureCompiler
 
     void CompileAlign(AlignStatement align)
     {
-        var place = Locate(align.Target);
+        var place = AsVariable(Locate(align.Target));
         if (place.Type.IsRecord)
         {
             // LSet copies the bytes of one user-defined type into another.
@@ -879,6 +892,8 @@ sealed partial class ProcedureCompiler
             Note(VbaErrorCode.TextRequired, align.Target);
             return;
         }
+        if (!IsVariable(place, align.Target))
+            return;
         var value = ReadAs(align.Value, DataType.Text);
         var there = Coerce(Load(place), DataType.Text, align.Target);
         var text = Temp();
@@ -934,10 +949,12 @@ sealed partial class ProcedureCompiler
         }
     }
 
-    /// <summary>Whether something can be read into a place; else that is noted. (A place nobody knows was noted already.)</summary>
+    /// <summary>
+    /// Whether something can be read into a place; else that is noted. (A place nobody knows was noted already.) The public variable of an object is a property to others, and none.
+    /// </summary>
     bool IsVariable(Place place, Expression expression)
     {
-        if (place.Kind is not (PlaceKind.None or PlaceKind.Value or PlaceKind.Call))
+        if (place.Kind is not (PlaceKind.None or PlaceKind.Value or PlaceKind.Call or PlaceKind.FieldOf))
             return true;
         if (place.Kind != PlaceKind.None)
             Note(VbaErrorCode.VariableRequired, expression);
@@ -1014,7 +1031,7 @@ sealed partial class ProcedureCompiler
             case FileKind.LineInput:
             {
                 var line = CallFile("ReadLine", statement, [number]);
-                var place = Locate(arguments[0]!);
+                var place = AsVariable(Locate(arguments[0]!));
                 if (IsVariable(place, arguments[0]!))
                 {
                     if (place.Type.Kind is not (VbaKind.String or VbaKind.Variant))
@@ -1028,7 +1045,7 @@ sealed partial class ProcedureCompiler
                 foreach (var argument in arguments)
                 {
                     top = firstTemp;
-                    var place = Locate(argument!);
+                    var place = AsVariable(Locate(argument!));
                     if (!IsVariable(place, argument!))
                         continue;
                     if (place.Type.IsRecord || place.Type.IsObject)
@@ -1053,6 +1070,8 @@ sealed partial class ProcedureCompiler
             {
                 var position = arguments[0] == null ? Constant(VbaValue.Missing) : Plain(Read(arguments[0]!));
                 var place = Locate(arguments[1]!);
+                if (statement.Kind == FileKind.Get)
+                    place = AsVariable(place);
                 if (statement.Kind == FileKind.Get && !IsVariable(place, arguments[1]!))
                     break;
                 // An array of objects is refused when it runs.

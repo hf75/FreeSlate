@@ -77,6 +77,9 @@ sealed class Procedure
     /// <summary>The variables a debugger shows.</summary>
     public VariableSymbol[] Variables { get; set; } = [];
 
+    /// <summary>The constants declared in it.</summary>
+    public ConstantSymbol[] LocalConstants { get; set; } = [];
+
     /// <summary>The first slot of the values of expressions: nothing is in them where a statement begins.</summary>
     public int FirstTemp { get; set; }
 

@@ -14,19 +14,11 @@ static partial class VbaStandard
     {
         l.Add(VbaType.Module("Strings", DescribeStrings), VbaType.Module("Conversion", DescribeConversion), VbaType.Module("DateTime", DescribeDateTime), VbaType.Module("Information", DescribeInformation),
             VbaType.Module("Interaction", DescribeInteraction), VbaType.Module("Math", DescribeMath), VbaType.Module("Financial", DescribeFinancial), VbaType.Module("FileSystem", DescribeFileSystem), VbaType.Module("_HiddenModule", DescribeHidden),
-            CollectionObject.Described, ErrObject.Described);
-        // The constants of the module Constants.
-        l.Constant("vbNullString", VbaValue.Text(null));
-        l.Constant("vbNullChar", "\0");
-        l.Constant("vbCrLf", "\r\n");
-        l.Constant("vbNewLine", "\r\n");
-        l.Constant("vbCr", "\r");
-        l.Constant("vbLf", "\n");
-        l.Constant("vbBack", "\b");
-        l.Constant("vbFormFeed", "\f");
-        l.Constant("vbTab", "\t");
-        l.Constant("vbVerticalTab", "\v");
-        l.Constant("vbObjectError", unchecked((int)0x80040000));
+            VbaType.Module("Global", FormsObject.DescribeGlobal), VbaType.Module("Constants", DescribeConstants), VbaType.Module("KeyCodeConstants", DescribeKeys), VbaType.Module("ColorConstants", DescribeColors), VbaType.Module("SystemColorConstants", DescribeSystemColors),
+            CollectionObject.Described, ErrObject.Described,
+            // Since 2025 Office has these in its own library (measured), as Windows is to lose the library they came with. CreateObject("VBScript.RegExp") gives one of them too.
+            RegExpObject.Described, MatchListObject.Described, MatchObject.Described, SubMatchesObject.Described);
+        l.Alias("LONG_PTR", "LongPtr");
         l.Enum("VbVarType",
             "vbEmpty = 0, vbNull, vbInteger, vbLong, vbLongLong = 20, vbSingle = 4, vbDouble, vbCurrency, vbDate, vbString, vbObject, vbError, vbBoolean, vbVariant, vbDataObject, vbDecimal, vbByte = 17, " +
             "vbUserDefinedType = 36, vbArray = 8192");
@@ -50,27 +42,38 @@ static partial class VbaStandard
         l.Enum("VbCallType", "VbMethod = 1, VbGet, VbLet = 4, VbSet = 8");
         l.Enum("VbQueryClose", "vbAppWindows = 2, vbFormMDIForm = 4, vbFormCode = 1, vbFormControlMenu = 0, vbAppTaskManager = 3");
         l.Enum("FormShowConstants", "vbModeless = 0, vbModal");
-        Numbers(l, "KeyCodeConstants",
-            "vbKeyLButton = 1, vbKeyRButton, vbKeyCancel, vbKeyMButton, vbKeyBack = 8, vbKeyTab, vbKeyClear = 12, vbKeyReturn, vbKeyShift = 16, vbKeyControl, vbKeyMenu, vbKeyPause, vbKeyCapital, " +
-            "vbKeyEscape = 27, vbKeySpace = 32, vbKeyPageUp, vbKeyPageDown, vbKeyEnd, vbKeyHome, vbKeyLeft, vbKeyUp, vbKeyRight, vbKeyDown, vbKeySelect, vbKeyPrint, vbKeyExecute, vbKeySnapshot, " +
-            "vbKeyInsert, vbKeyDelete, vbKeyHelp, vbKeyNumlock = 144, vbKeyA = 65, vbKeyB, vbKeyC, vbKeyD, vbKeyE, vbKeyF, vbKeyG, vbKeyH, vbKeyI, vbKeyJ, vbKeyK, vbKeyL, vbKeyM, vbKeyN, vbKeyO, vbKeyP, " +
-            "vbKeyQ, vbKeyR, vbKeyS, vbKeyT, vbKeyU, vbKeyV, vbKeyW, vbKeyX, vbKeyY, vbKeyZ, vbKey0 = 48, vbKey1, vbKey2, vbKey3, vbKey4, vbKey5, vbKey6, vbKey7, vbKey8, vbKey9, vbKeyNumpad0 = 96, " +
-            "vbKeyNumpad1, vbKeyNumpad2, vbKeyNumpad3, vbKeyNumpad4, vbKeyNumpad5, vbKeyNumpad6, vbKeyNumpad7, vbKeyNumpad8, vbKeyNumpad9, vbKeyMultiply, vbKeyAdd, vbKeySeparator, vbKeySubtract, " +
-            "vbKeyDecimal, vbKeyDivide, vbKeyF1, vbKeyF2, vbKeyF3, vbKeyF4, vbKeyF5, vbKeyF6, vbKeyF7, vbKeyF8, vbKeyF9, vbKeyF10, vbKeyF11, vbKeyF12, vbKeyF13, vbKeyF14, vbKeyF15, vbKeyF16");
-        Numbers(l, "ColorConstants",
-            "vbBlack = 0, vbRed = 255, vbGreen = 65280, vbYellow = 65535, vbBlue = 16711680, vbMagenta = 16711935, vbCyan = 16776960, vbWhite = 16777215");
-        Numbers(l, "SystemColorConstants",
-            "vbScrollBars = -2147483648, vbDesktop, vbActiveTitleBar, vbInactiveTitleBar, vbMenuBar, vbWindowBackground, vbWindowFrame, vbMenuText, vbWindowText, vbTitleBarText, vbActiveBorder, " +
-            "vbInactiveBorder, vbApplicationWorkspace, vbHighlight, vbHighlightText, vbButtonFace, vbButtonShadow, vbGrayText, vbButtonText, vbInactiveCaptionText, vb3DHighlight, vb3DFace = -2147483633, " +
-            "vbMsgBox = -2147483625, vbMsgBoxText, vb3DShadow = -2147483632, vb3DDKShadow = -2147483627, vb3DLight, vbInfoText, vbInfoBackground");
     }
 
-    /// <summary>Constants of a module that is no enumeration, written as the members of one.</summary>
-    static void Numbers(VbaLibrary l, string name, string members)
+    static void DescribeConstants(VbaModuleBuilder m)
     {
-        foreach (var (member, value) in new VbaEnumeration(name, members, "").Members)
-            l.Constant(member, value);
+        m.Constant("vbNullString", VbaValue.Text(null));
+        m.Constant("vbNullChar", "\0");
+        m.Constant("vbCrLf", "\r\n");
+        m.Constant("vbNewLine", "\r\n");
+        m.Constant("vbCr", "\r");
+        m.Constant("vbLf", "\n");
+        m.Constant("vbBack", "\b");
+        m.Constant("vbFormFeed", "\f");
+        m.Constant("vbTab", "\t");
+        m.Constant("vbVerticalTab", "\v");
+        m.Constant("vbObjectError", unchecked((int)0x80040000));
     }
+
+    static void DescribeKeys(VbaModuleBuilder m) => m.Constants(
+        "vbKeyLButton = 1, vbKeyRButton, vbKeyCancel, vbKeyMButton, vbKeyBack = 8, vbKeyTab, vbKeyClear = 12, vbKeyReturn, vbKeyShift = 16, vbKeyControl, vbKeyMenu, vbKeyPause, vbKeyCapital, " +
+        "vbKeyEscape = 27, vbKeySpace = 32, vbKeyPageUp, vbKeyPageDown, vbKeyEnd, vbKeyHome, vbKeyLeft, vbKeyUp, vbKeyRight, vbKeyDown, vbKeySelect, vbKeyPrint, vbKeyExecute, vbKeySnapshot, " +
+        "vbKeyInsert, vbKeyDelete, vbKeyHelp, vbKeyNumlock = 144, vbKeyA = 65, vbKeyB, vbKeyC, vbKeyD, vbKeyE, vbKeyF, vbKeyG, vbKeyH, vbKeyI, vbKeyJ, vbKeyK, vbKeyL, vbKeyM, vbKeyN, vbKeyO, vbKeyP, " +
+        "vbKeyQ, vbKeyR, vbKeyS, vbKeyT, vbKeyU, vbKeyV, vbKeyW, vbKeyX, vbKeyY, vbKeyZ, vbKey0 = 48, vbKey1, vbKey2, vbKey3, vbKey4, vbKey5, vbKey6, vbKey7, vbKey8, vbKey9, vbKeyNumpad0 = 96, " +
+        "vbKeyNumpad1, vbKeyNumpad2, vbKeyNumpad3, vbKeyNumpad4, vbKeyNumpad5, vbKeyNumpad6, vbKeyNumpad7, vbKeyNumpad8, vbKeyNumpad9, vbKeyMultiply, vbKeyAdd, vbKeySeparator, vbKeySubtract, " +
+        "vbKeyDecimal, vbKeyDivide, vbKeyF1, vbKeyF2, vbKeyF3, vbKeyF4, vbKeyF5, vbKeyF6, vbKeyF7, vbKeyF8, vbKeyF9, vbKeyF10, vbKeyF11, vbKeyF12, vbKeyF13, vbKeyF14, vbKeyF15, vbKeyF16");
+
+    static void DescribeColors(VbaModuleBuilder m) => m.Constants(
+        "vbBlack = 0, vbRed = 255, vbGreen = 65280, vbYellow = 65535, vbBlue = 16711680, vbMagenta = 16711935, vbCyan = 16776960, vbWhite = 16777215");
+
+    static void DescribeSystemColors(VbaModuleBuilder m) => m.Constants(
+        "vbScrollBars = -2147483648, vbDesktop, vbActiveTitleBar, vbInactiveTitleBar, vbMenuBar, vbWindowBackground, vbWindowFrame, vbMenuText, vbWindowText, vbTitleBarText, vbActiveBorder, " +
+        "vbInactiveBorder, vbApplicationWorkspace, vbHighlight, vbHighlightText, vbButtonFace, vbButtonShadow, vbGrayText, vbButtonText, vbInactiveCaptionText, vb3DHighlight, vb3DFace = -2147483633, " +
+        "vbMsgBox = -2147483625, vbMsgBoxText, vb3DShadow = -2147483632, vb3DDKShadow = -2147483627, vb3DLight, vbInfoText, vbInfoBackground");
 
     /// <summary>A library a project refers to by its name, where the machine brings one of its own; null for any other.</summary>
     public static VbaLibrary? FindReferenced(string name) => name.ToUpperInvariant() switch

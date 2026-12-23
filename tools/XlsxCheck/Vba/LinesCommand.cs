@@ -35,10 +35,13 @@ public sealed class LinesCommand : ICheckCommand
         {
             var asked = Modules(File.ReadAllText(file));
             var wanted = Modules(File.ReadAllText(Path.ChangeExtension(file, ".saved")));
-            var project = new VbaProject("Lines");
+            var project = new VbaProject();
+            // The modules every workbook has stand before.
+            project.Add(VbaModuleKind.Document, "ThisWorkbook");
+            project.Add(VbaModuleKind.Document, "Sheet1");
             foreach (var (name, text) in asked)
-                project.Add(VbaModuleKind.Standard, name, text);
-            VbaEditing.Rewrite(project);
+                project.Add(IsClass(name) ? VbaModuleKind.Class : VbaModuleKind.Standard, name, text);
+            new VbaEditor(new VbaMachine(project)).Rewrite(withLibraries: false);
             foreach (var (name, text) in asked)
             {
                 var (typed, excel, ours) = (text.Split('\n'), wanted.Find(w => w.Name == name).Text.Split('\n'), project[name]!.Code.ReplaceLineEndings("\n").Split('\n'));
@@ -57,6 +60,8 @@ public sealed class LinesCommand : ICheckCommand
         Console.WriteLine($"vba-lines: {same} lines as Excel, {other} otherwise");
         return other > 0 ? 1 : 0;
     }
+
+    static bool IsClass(string name) => name.StartsWith("Class", StringComparison.Ordinal);
 
     internal static List<(string Name, string Text)> Modules(string text)
     {
@@ -83,7 +88,7 @@ public sealed class LinesCommand : ICheckCommand
                 var modules = Modules(File.ReadAllText(file));
                 var (path, copy) = (Path.Combine(folder, "asked.xlsm"), Path.Combine(folder, "saved.xlsm"));
                 File.Delete(copy);
-                File.WriteAllBytes(path, MacroBook.Make([.. modules]));
+                File.WriteAllBytes(path, MacroBook.Make([.. modules.Select(m => IsClass(m.Name) ? (m.Name, MacroBook.ClassHead + m.Text) : m)]));
                 excel.Application.AutomationSecurity = 1;
                 object book = excel.Open(path);
                 excel.Application.AutomationSecurity = 3;

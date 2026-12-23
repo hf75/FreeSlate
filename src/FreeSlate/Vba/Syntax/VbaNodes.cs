@@ -66,6 +66,9 @@ sealed class BinaryExpression(Operator op, Expression left, Expression right) : 
     public Operator Operator { get; } = op;
     public Expression Left { get; } = left;
     public Expression Right { get; } = right;
+
+    /// <summary>For "&amp;": whether the text goes back to where its beginning came from, as in "s = s &amp; a &amp; b".</summary>
+    public bool Grows { get; set; }
 }
 
 sealed class ParenthesizedExpression(int start, int end, Expression inner) : Expression(start, end)

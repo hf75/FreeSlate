@@ -17,7 +17,8 @@ sealed class RegExpObject : VbaObject
         t.Property("IgnoreCase As Boolean", o => o.ignoresCase, (o, value) => o.Change(ref o.ignoresCase, value.bits != 0), "Whether letters in both cases are one.");
         t.Property("Global As Boolean", o => o.isGlobal, (o, value) => o.isGlobal = value.bits != 0, "Whether all places are found and replaced, not the first only.");
         t.Property("Multiline As Boolean", o => o.isMultiline, (o, value) => o.Change(ref o.isMultiline, value.bits != 0), "Whether ^ and $ stand for the beginning and the end of lines too.");
-        t.Method("Execute(sourceString As String) As MatchCollection", (o, a) => o.Execute(a), "Finds the places in a text that match the pattern.");
+        // What it finds is an Object to the compiler, here and below: a wrong name behind the dot is an error only when it runs.
+        t.Method("Execute(sourceString As String) As Object", (o, a) => o.Execute(a), "Finds the places in a text that match the pattern.");
         t.Method("Test(sourceString As String) As Boolean", (o, a) => o.Test(a), "Whether a text has a place that matches the pattern.");
         t.Method("Replace(sourceString As String, replaceVar) As String", (o, a) => o.Replace(a), "A text with other texts at the places that match the pattern: $1 to $99 are the groups, $& is the place itself, $` and $' are what is before and behind it.");
         t.Create(() => new RegExpObject());
@@ -166,7 +167,7 @@ sealed class MatchListObject(List<MatchObject> found) : VbaObject
 {
     public static readonly VbaType Described = VbaType.Of<MatchListObject>("MatchCollection", t =>
     {
-        t.Get("Item(index As Long) As Match", (o, a) => a[0].bits >= 0 && a[0].bits < o.found.Count ? o.found[(int)a[0].bits] : throw VbaErrors.Invalid(), "A match by its number, from 0.");
+        t.Get("Item(index As Long) As Object", (o, a) => a[0].bits >= 0 && a[0].bits < o.found.Count ? o.found[(int)a[0].bits] : throw VbaErrors.Invalid(), "A match by its number, from 0.");
         t.Get("Count As Long", o => o.found.Count, "How many there are.");
         t.Each(o => o.found);
         t.Default("Item");
@@ -185,7 +186,7 @@ sealed class MatchObject(string text, RegExpMatch match) : VbaObject
         t.Get("Value As String", o => o.text[o.match.Start..o.match.End], "The text there.");
         t.Get("FirstIndex As Long", o => o.match.Start, "Where it begins, from 0.");
         t.Get("Length As Long", o => o.match.End - o.match.Start, "How long it is.");
-        t.Get("SubMatches As SubMatches", o => new SubMatchesObject(o), "The texts of the groups of the pattern.");
+        t.Get("SubMatches As Object", o => new SubMatchesObject(o), "The texts of the groups of the pattern.");
         t.Default("Value");
     });
 

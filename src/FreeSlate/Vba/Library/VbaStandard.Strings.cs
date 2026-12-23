@@ -19,8 +19,9 @@ static partial class VbaStandard
         Same(m, "ChrW", "CharCode As Long", a => Long(a, 0) is var code and >= -32768 and <= 65535 ? ((char)code).ToString() : throw VbaErrors.Invalid(), "The character with a Unicode number.");
         Pair(m, "LCase", "", a => a.Region.Lower(Text(a, 0)), "A text in small letters.");
         Pair(m, "UCase", "", a => a.Region.Upper(Text(a, 0)), "A text in capital letters.");
-        Pair(m, "Left", ", Length As Long", a => Text(a, 0) is var text && Count(a, 1) is var count && count < text.Length ? text[..count] : text, "So many characters from the beginning of a text.");
-        Pair(m, "Right", ", Length As Long", a => Text(a, 0) is var text && Count(a, 1) is var count && count < text.Length ? text[^count..] : text, "So many characters from the end of a text.");
+        Pair(m, "Left", ", Length As Long", a => Raw(a) is var text && Count(a, 1) is var count && count < OddText.Length(text) ? OddText.Part(text, 0, count) : OddText.Of(text), "So many characters from the beginning of a text.");
+        Pair(m, "Right", ", Length As Long", a => Raw(a) is var text && Count(a, 1) is var count && OddText.Length(text) is var length && count < length ? OddText.Part(text, length - count, count) : OddText.Of(text),
+            "So many characters from the end of a text.");
         Pair(m, "Mid", ", Start As Long, [Length]", Middle, "Characters from the middle of a text.");
         Pair(m, "LeftB", ", Length As Long", a => OfBytes(a, bytes => bytes[..Math.Min(bytes.Length, Count(a, 1))]), "So many bytes from the beginning of a text.");
         Pair(m, "RightB", ", Length As Long", a => OfBytes(a, bytes => bytes[^Math.Min(bytes.Length, Count(a, 1))..]), "So many bytes from the end of a text.");
@@ -111,10 +112,13 @@ static partial class VbaStandard
 
     static VbaValue Middle(VbaArguments a)
     {
-        var text = Text(a, 0);
-        var (from, count) = Part(text.Length, a);
-        return text.Substring(from, count);
+        var text = Raw(a);
+        var (from, count) = Part(OddText.Length(text), a);
+        return OddText.Part(text, from, count);
     }
+
+    /// <summary>The first argument as a text, of a long one not its characters yet.</summary>
+    static object? Raw(in VbaArguments a) => a[0] is var value && value.kind == VbaKind.String ? value.o : a.Region.ToText(value);
 
     static VbaValue OfBytes(in VbaArguments a, Func<byte[], byte[]> part) => VbaValue.RawText(OddText.From(part(OddText.Bytes(a.Region.ToRawText(a[0])))));
 
@@ -136,7 +140,7 @@ static partial class VbaStandard
 
     static VbaValue Length(in VbaArguments a) => a[0].kind switch
     {
-        VbaKind.String => a[0].Characters.Length,
+        VbaKind.String => OddText.Length(a[0].o),
         VbaKind.Record => a[0].RecordValue.Type.Size,
         VbaKind.Object => throw VbaErrors.Raise(a[0].o == null ? VbaErrors.ObjectNotSet : VbaErrors.NoSuchMember),
         _ => a.Region.ToText(a[0]).Length,

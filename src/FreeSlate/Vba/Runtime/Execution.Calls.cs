@@ -47,10 +47,9 @@ sealed partial class Execution
 
     static bool IsOf(in VbaValue value, object? type)
     {
-        if (value.kind == VbaKind.Empty)
-            return false;
+        // A number, a text or an array in a Variant is of no class; only Nothing cannot be asked (measured).
         if (value.kind != VbaKind.Object)
-            throw VbaErrors.Raise(VbaErrors.ObjectRequired);
+            return false;
         if (value.o == null)
             throw VbaErrors.Raise(VbaErrors.ObjectNotSet);
         return type == null || VbaType.Fits(value, DataType.Of((IObjectType)type));
@@ -542,10 +541,11 @@ sealed partial class Execution
         var hasValue = GivesValue(call.Kinds);
         var indices = hasValue ? i.D - 1 : i.D;
         // What a member without parameters gave (C is 1) is no variable: not even an array takes the arguments then ("o.Items(1)" is an error where "o.Items()(1)" is none).
-        // "a!b" (2) is for objects alone. What a call gave (3) takes a value where it is an object.
-        if (i.C == 1 && holder is { kind: not VbaKind.Object } or { o: null })
+        // "a!b" (2) is for objects alone. What a call gave (3) takes a value where it is an object. With 4 an element of an array is wanted as a place.
+        var from = i.C & 3;
+        if (from == 1 && holder is { kind: not VbaKind.Object } or { o: null })
             throw VbaErrors.Raise(holder.kind == VbaKind.Object ? VbaErrors.NoSuchMember : NoIndices);
-        if (holder.kind != VbaKind.Object && (i.C == 2 || i.C == 3 && hasValue && indices == 0))
+        if (holder.kind != VbaKind.Object && (from == 2 || from == 3 && hasValue && indices == 0))
             throw VbaErrors.Raise(VbaErrors.ObjectRequired);
         switch (holder.kind)
         {
@@ -564,7 +564,7 @@ sealed partial class Execution
                 var position = array.Position(positions);
                 if (!hasValue)
                 {
-                    stack.Slots[slot] = array.Get(position);
+                    stack.Slots[slot] = (i.C & 4) != 0 && holder.high == 0 ? array.Refer(position) : array.Get(position);
                     return Step.Done;
                 }
                 var value = Dereferenced(stack.Slots[slot + First + indices]);

@@ -10,8 +10,8 @@ enum ConstantUse : byte
     /// <summary>What a member of an enumeration is: a name there that is no constant is just that, known or not.</summary>
     Member,
 
-    /// <summary>A bound of an array: Len may stand there.</summary>
-    Bound,
+    /// <summary>A bound of an array, or what an optional parameter is when it is left out: some functions may stand there.</summary>
+    Number,
 }
 
 /// <summary>
@@ -40,9 +40,11 @@ sealed class ConstantReader(Program program, ProgramModule module, Func<string, 
                 return Find(name.Name) ?? (use == ConstantUse.Member || !module.IsExplicit || IsKnown(name.Name) ? Wrong(expression) : Wrong(expression, VbaErrorCode.VariableNotDefined, name.Name));
             case MemberExpression { Bang: false } member:
                 return Member(member) ?? Wrong(expression);
-            case IndexExpression { Target: NameExpression { Name: var function }, Arguments: [{ Name: null, Value: { } text }] } when use == ConstantUse.Bound && VbaWords.Find(function) is VbaWord.Len or VbaWord.LenB or VbaWord.Abs or VbaWord.Int or VbaWord.Fix or VbaWord.Sgn:
-                // "Dim a(Len("ab"))" and "Dim a(Abs(-3))" are fine, "Const C = Len("ab")" is not, nor "Dim a(Asc("a"))".
-                return Read(text) is { } measured ? Work(expression, () => Syntax.ConstantFunctions.Call(VbaWords.Text(VbaWords.Find(function)), measured.Value)) : null;
+            case IndexExpression { Target: NameExpression { Name: var function }, Arguments: [{ Name: null, Value: { } given }] } when use != ConstantUse.Value && Syntax.ConstantFunctions.Has(function):
+                // "Dim a(Len("ab"))", "Dim a(CInt(3.2))" and "a = Abs(-3)" in an Enum are fine, "Const C = Len("ab")" is not, nor "Dim a(Asc("a"))" or "Dim a(CLngPtr(3))".
+                if (VbaWords.Find(function) is VbaWord.CLngLng or VbaWord.CLngPtr)
+                    return Wrong(given, VbaErrorCode.TypeMismatch);
+                return Read(given) is { } measured ? Work(expression, () => Syntax.ConstantFunctions.Call(function, measured.Value)) : null;
             case UnaryExpression unary:
                 if (Read(unary.Operand) is not { } operand)
                     return null;

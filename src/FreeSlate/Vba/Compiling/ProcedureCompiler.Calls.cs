@@ -34,11 +34,13 @@ sealed partial class ProcedureCompiler
     void CheckSign(Expression place, DataType type)
     {
         var (name, suffix) = place switch { NameExpression plain => (plain.Name, plain.Suffix), MemberExpression member => (member.Name, member.Suffix), _ => ("", '\0') };
-        if (suffix == '\0' || Matches(type.IsArray ? type.Element! : type, suffix) || place is NameExpression && VbaWords.IsReserved(VbaWords.Find(name)) && !name.Equals("Array", StringComparison.OrdinalIgnoreCase)
-            || name.Equals("InStr", StringComparison.OrdinalIgnoreCase) || name.Equals("InStrB", StringComparison.OrdinalIgnoreCase))
+        if (suffix == '\0' || TakesAnySign(name) || Matches(type.IsArray ? type.Element! : type, suffix) || place is NameExpression && VbaWords.IsReserved(VbaWords.Find(name)) && !name.Equals("Array", StringComparison.OrdinalIgnoreCase))
             return;
         Note(VbaErrorCode.InvalidTypeCharacter, place);
     }
+
+    /// <summary>Functions Office does not mind any sign behind: "InStr%(a, b)", "String%(5, "a")".</summary>
+    static bool TakesAnySign(string name) => name.ToUpperInvariant() is "INSTR" or "INSTRB" or "STRCOMP" or "STRING" or "INPUT" or "INPUTB";
 
     Operand EmitCallOf(CallTarget call, VbaMemberKinds kinds, bool isStatement)
     {
@@ -261,7 +263,7 @@ sealed partial class ProcedureCompiler
             if (place.Type.IsNew)
                 Load(place);
             if (place.Type.IsArray || !Refer(place, slot))
-                Emit(Op.Move, slot, Load(place).Slot);
+                Emit(Op.Move, slot, (IsItem(place) ? ReferToItem(place.Call!) : Load(place)).Slot);
             return;
         }
         var value = Read(expression);
@@ -325,7 +327,7 @@ sealed partial class ProcedureCompiler
                 Note(VbaErrorCode.ByRefMismatch, expression);
                 return;
             }
-            var value = Coerce(Load(place), type, expression);
+            var value = type.IsVariant && IsItem(place) ? ReferToItem(place.Call!) : Coerce(Load(place), type, expression);
             Emit(Op.Move, slot, value.Slot);
             return;
         }
@@ -479,6 +481,8 @@ sealed partial class ProcedureCompiler
     Operand? LengthOf(Argument argument, bool inMemory)
     {
         var expression = argument.Value!;
+        while (expression is ParenthesizedExpression { Inner: var inner })
+            expression = inner;
         var type = PeekType(expression);
         if (type == null)
         {
@@ -536,7 +540,13 @@ sealed partial class ProcedureCompiler
 
     // ---- What is found when the program runs
 
-    Operand EmitLate(CallTarget call, List<Argument> arguments, VbaMemberKinds kinds, (Operand Value, Node Place)? value, bool isStatement)
+    /// <param name="call">What is called.</param>
+    /// <param name="arguments">Its arguments.</param>
+    /// <param name="kinds">How it is called.</param>
+    /// <param name="value">What a property is given.</param>
+    /// <param name="isStatement">Whether nobody takes the result.</param>
+    /// <param name="isReferred">Whether an element of an array is wanted as a place, not its value.</param>
+    Operand EmitLate(CallTarget call, List<Argument> arguments, VbaMemberKinds kinds, (Operand Value, Node Place)? value, bool isStatement, bool isReferred = false)
     {
         var names = new List<string>();
         foreach (var argument in arguments)
@@ -563,10 +573,21 @@ sealed partial class ProcedureCompiler
         if (value is { } given)
             Emit(Op.Move, frame + FirstParameter + arguments.Count, given.Value.Slot);
         links.Add(new LateCall(call.Name!, kinds, [.. names], isStatement));
-        Emit(call.Name!.Length == 0 ? Op.CallDefault : Op.CallLate, frame, links.Count - 1, call.Place is MemberExpression { Bang: true } ? 2 : call.Object!.Value is { IsFresh: true } or { IsKept: true } ? 3 : 0, arguments.Count + more);
+        Emit(call.Name!.Length == 0 ? Op.CallDefault : Op.CallLate, frame, links.Count - 1, (call.Place is MemberExpression { Bang: true } ? 2 : call.Object!.Value is { IsFresh: true } or { IsKept: true } ? 3 : 0) | (isReferred ? 4 : 0), arguments.Count + more);
         top = frame + 1;
         return new Operand(frame, DataType.Variant, true, IsKept: true);
     }
+
+    /// <summary>
+    /// Whether a place is what stands in parentheses behind a Variant. For Office it is a variable: an element of the array in there changes with it ("P v(1)", "Mid(v(1), 1) = "a""), where an object
+    /// is in there it is what the default member gives, and a change of that is lost (measured).
+    /// </summary>
+    static bool IsItem(Place place) => place.Call is { Name: "", Object.Type.IsVariant: true };
+
+    Operand ReferToItem(CallTarget call) => EmitLate(call, call.Arguments ?? [], VbaMemberKinds.Get | VbaMemberKinds.Method, null, false, isReferred: true);
+
+    /// <summary>The place that something is read into, with one for what stands in parentheses behind a Variant.</summary>
+    Place AsVariable(Place place) => IsItem(place) ? new Place(PlaceKind.Reference, DataType.Variant, ReferToItem(place.Call!).Slot) : place;
 
     // ---- Giving a value
 
@@ -636,7 +657,9 @@ sealed partial class ProcedureCompiler
             StoreRaw(place, value.Slot);
             return;
         }
-        if (value.Type.IsArray && !(value.Type.IsBytes && type.Kind == VbaKind.String) || value.Type.IsRecord)
+        // What Not makes of an array is an address, which only a LongPtr takes.
+        if (value.Type.IsArray && !(value.Type.IsBytes && type.Kind == VbaKind.String) || value.Type.IsRecord
+            || source is UnaryExpression { Operator: Operator.Not, Operand: var turned } && type.Kind != VbaKind.LongLong && PeekType(turned) is { IsArray: true })
         {
             Note(VbaErrorCode.TypeMismatch, source);
             return;

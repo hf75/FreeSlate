@@ -301,7 +301,35 @@ sealed partial class ProcedureCompiler
         }
         CheckNothing(left, binary.Left);
         CheckNothing(right, binary.Right);
-        return EmitPair(binary.Operator, Worth(left, binary.Left), Worth(right, binary.Right), into);
+        return EmitPair(binary.Operator, Worth(left, binary.Left), Worth(right, binary.Right), into, binary.Grows);
+    }
+
+    /// <summary>Marks the operators of "s = s &amp; a &amp; b": what a loop joins to a text so is not to cost the whole text each time.</summary>
+    static void MarkGrowth(Expression target, Expression value)
+    {
+        if (value is not BinaryExpression { Operator: Operator.Concatenate or Operator.Add } last)
+            return;
+        var first = last;
+        while (first.Left is BinaryExpression { Operator: Operator.Concatenate or Operator.Add } inner)
+            first = inner;
+        if (!AreSame(target, first.Left))
+            return;
+        for (var one = last; ; one = (BinaryExpression)one.Left)
+        {
+            one.Grows = true;
+            if (one == first)
+                return;
+        }
+
+        // It is only about speed: that "a(f())" may be another element each time does not matter.
+        static bool AreSame(Expression a, Expression b) => (a, b) switch
+        {
+            (NameExpression x, NameExpression y) => x.Name.Equals(y.Name, StringComparison.OrdinalIgnoreCase),
+            (MemberExpression x, MemberExpression y) => x.Name.Equals(y.Name, StringComparison.OrdinalIgnoreCase) && (x.Target == null && y.Target == null || x.Target != null && y.Target != null && AreSame(x.Target, y.Target)),
+            (IndexExpression x, IndexExpression y) => AreSame(x.Target, y.Target),
+            (MeExpression, MeExpression) => true,
+            _ => false,
+        };
     }
 
     /// <summary>Nothing is no operand of anything but Is.</summary>
@@ -311,25 +339,26 @@ sealed partial class ProcedureCompiler
             Note(VbaErrorCode.InvalidUseOfObject, place);
     }
 
-    Operand EmitPair(Operator op, Operand left, Operand right, (int, DataType)? into)
+    Operand EmitPair(Operator op, Operand left, Operand right, (int, DataType)? into, bool grows = false)
     {
         var (x, y) = (left.Type, right.Type);
         // An object stands for the value of its default member: the machine asks for it where it meets one.
         if (MayBeObject(x) || MayBeObject(y))
-            return EmitVariants(op, left, right, into);
+            return EmitVariants(op, left, right, into, grows);
         var result = ResultOf(op, x.Kind, y.Kind);
         var slot = Target(into, result);
         var quick = Quick(op, x, y, result);
         if (quick != Op.None)
             Emit(quick, slot, left.Slot, right.Slot, quick is Op.CompareL or Op.CompareD ? (int)op : 0);
-        else if (op == Operator.Concatenate)
-            Emit(Op.Concatenate, slot, left.Slot, right.Slot);
+        // Two texts are joined by "+" as by "&".
+        else if (op == Operator.Concatenate || op == Operator.Add && x.Kind == VbaKind.String && y.Kind == VbaKind.String)
+            Emit(Op.Concatenate, slot, left.Slot, right.Slot, grows ? Execution.Growing : 0);
         else
             Emit(IsComparison(op) ? Op.Compare : Op.Binary, slot, left.Slot, right.Slot, (int)op | 256 | (IsComparison(op) ? 1024 : 0) | (module.ComparesText ? 512 : 0));
         return new Operand(slot, result, true);
     }
 
-    Operand EmitVariants(Operator op, Operand left, Operand right, (int, DataType)? into)
+    Operand EmitVariants(Operator op, Operand left, Operand right, (int, DataType)? into, bool grows)
     {
         var known = MayBeObject(left.Type) ? right.Type : left.Type;
         // A Variant beside something that is a number for sure gives no Null only where the Variant is none.
@@ -337,7 +366,7 @@ sealed partial class ProcedureCompiler
         var slot = Target(into, result);
         var quick = op switch { Operator.Add => Op.Add, Operator.Subtract => Op.Subtract, Operator.Multiply => Op.Multiply, Operator.Concatenate => Op.Concatenate, _ => IsComparison(op) ? Op.Compare : Op.Binary };
         var declared = !IsComparison(op) ? 0 : MayBeObject(left.Type) ? MayBeObject(right.Type) ? 0 : 1024 : 256;
-        Emit(quick, slot, left.Slot, right.Slot, (int)op | (module.ComparesText ? 512 : 0) | declared);
+        Emit(quick, slot, left.Slot, right.Slot, (int)op | (module.ComparesText ? 512 : 0) | declared | (grows && quick == Op.Concatenate ? Execution.Growing : 0));
         return new Operand(slot, result, true, true);
     }
 
@@ -469,9 +498,11 @@ sealed partial class ProcedureCompiler
     Operand ReadTypeOf(TypeOfExpression typeOf)
     {
         var operand = Read(typeOf.Operand);
+        var type = program.FindType(typeOf.Type, module);
+        if (operand.Type.IsRecord)
+            return Constant(VbaValue.Boolean(operand.Type.Record == type.Record));
         if (!MayBeObject(operand.Type))
             Note(VbaErrorCode.TypeMismatch, typeOf.Operand);
-        var type = program.FindType(typeOf.Type, module);
         var slot = Temp();
         Emit(Op.TypeOf, slot, operand.Slot, type.Class == null ? -1 : Link(type.Class));
         return new Operand(slot, DataType.Boolean, true);

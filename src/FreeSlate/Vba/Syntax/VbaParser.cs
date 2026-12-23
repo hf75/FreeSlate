@@ -7,7 +7,7 @@ namespace FreeSlate.Vba.Syntax;
 sealed partial class VbaParser
 {
     /// <summary>How deep blocks may stand in each other, and expressions: a text is data, and nobody writes that. (Office takes the 500 parentheses that fit into one line.)</summary>
-    const int MostNested = 200, MostInExpression = 2000;
+    const int MostNested = 1000, MostInExpression = 2000;
 
     readonly string name, text;
     readonly ModuleSyntax module;
@@ -96,6 +96,7 @@ sealed partial class VbaParser
     {
         if (!IsWord(word))
             return false;
+        Mark();
         at++;
         return true;
     }
@@ -129,11 +130,30 @@ sealed partial class VbaParser
 
     void Note(Refused refused) => Note(refused.What.Code, refused.What.Start, refused.What.End, refused.What.Detail);
 
-    internal void Note(VbaErrorCode code, int start, int end, string? detail = null, int foundAt = -1, bool ofModule = false)
+    internal void Note(VbaErrorCode code, int start, int end, string? detail = null, int foundAt = -1, bool ofModule = false, bool isUnread = false)
     {
         var error = Error(module, name, code, start, end, detail);
-        module.Errors.Add(error with { IsSyntax = true, FoundAt = foundAt >= 0 ? foundAt : error.Start, IsOfModule = ofModule });
+        module.Errors.Add(error with { IsSyntax = true, FoundAt = foundAt >= 0 ? foundAt : error.Start, IsOfModule = ofModule, IsUnread = isUnread || VbaCompileError.MakesUnread(code) });
     }
+
+    /// <summary>What an editor wants to know of the lines beside the tree; null where the module is to run.</summary>
+    LineMarks? marks;
+
+    /// <summary>Reads a module for an editor: all lines count, those too that conditional compilation leaves out.</summary>
+    public static (ModuleSyntax Module, LineMarks Marks) ReadLines(string name, string text, bool isStandard)
+    {
+        var (all, lineStarts) = VbaLexer.Read(text);
+        var parser = new VbaParser(name, text, all, lineStarts) { isStandard = isStandard, marks = new LineMarks() };
+        new Conditional(parser, "").Run();
+        parser.ReadModule();
+        return (parser.module, parser.marks);
+    }
+
+    /// <summary>The token here is a word of the language, though it could be a name elsewhere.</summary>
+    void Mark() => marks?.Words.Add(Current.Start);
+
+    /// <summary>What Office's editor writes behind the token just taken.</summary>
+    void Insert(string text) => marks?.After.TryAdd(tokens[at - 1].Start, text);
 
     internal static VbaCompileError Error(ModuleSyntax module, string name, VbaErrorCode code, int start, int end, string? detail)
     {
@@ -188,9 +208,11 @@ sealed partial class VbaParser
     }
 
     /// <summary>Takes a name a program gives itself: no word of the language. In brackets only a type and the members of an enumeration can stand where they are declared.</summary>
-    (string Name, char Suffix, int Start, int End) TakeName(VbaErrorCode otherwise = VbaErrorCode.ExpectedName, bool canBeBracketed = false)
+    (string Name, char Suffix, int Start, int End) TakeName(VbaErrorCode otherwise = VbaErrorCode.ExpectedName, bool canBeBracketed = false, bool isUse = false)
     {
         var token = Current;
+        if (!isUse)
+            marks?.Declared.Add(token.Start);
         if (token.Kind == VbaTokenKind.Bracketed && canBeBracketed)
         {
             at++;
@@ -226,7 +248,7 @@ sealed partial class VbaParser
             catch (Refused refused)
             {
                 if (isBehind)
-                    Note(VbaErrorCode.OnlyCommentsAfterEnd, refused.What.Start, refused.What.End);
+                    Note(VbaErrorCode.OnlyCommentsAfterEnd, refused.What.Start, refused.What.End, isUnread: VbaCompileError.MakesUnread(refused.What.Code));
                 else
                     Note(refused);
                 SkipLine();
@@ -379,7 +401,9 @@ sealed partial class VbaParser
 
     OptionDeclaration ReadOption(int start)
     {
+        Mark();
         var token = Take();
+        Mark();
         switch (token.Word)
         {
             case VbaWord.Explicit:
@@ -402,10 +426,10 @@ sealed partial class VbaParser
     AttributeDeclaration ReadAttribute()
     {
         var start = Take().Start;
-        var (name, _, _, _) = TakeName();
+        var (name, _, _, _) = TakeName(isUse: true);
         string? target = null;
         if (Try('.'))
-            (target, (name, _, _, _)) = (name, TakeName());
+            (target, (name, _, _, _)) = (name, TakeName(isUse: true));
         // Only what files say of modules and their members is taken for an attribute.
         if (!name.StartsWith("VB_", StringComparison.OrdinalIgnoreCase))
             throw new Refused(VbaErrorCode.Syntax, start, LastEnd, null);
@@ -460,6 +484,9 @@ sealed partial class VbaParser
         do
         {
             var withEvents = !isLocal && Current is { Kind: VbaTokenKind.Keyword, Word: VbaWord.WithEvents };
+            // Office's editor shows it in red outside of a class.
+            if (withEvents && isStandard && marks != null)
+                throw Unexpected(VbaErrorCode.OnlyInObjectModule);
             if (withEvents)
                 at++;
             variables.Add(ReadVariable(withEvents));
@@ -538,6 +565,7 @@ sealed partial class VbaParser
         if (token.Kind == VbaTokenKind.Keyword && token.Word is VbaWord.Boolean or VbaWord.Byte or VbaWord.Currency or VbaWord.Date or VbaWord.Double or VbaWord.Integer or VbaWord.Long
             or VbaWord.LongLong or VbaWord.LongPtr or VbaWord.Single or VbaWord.String or VbaWord.Variant || allowAny && token.Is(VbaWord.Any))
         {
+            Mark();
             at++;
             Expression? length = null;
             if (token.Word == VbaWord.String && Current.Is('*'))
@@ -551,7 +579,9 @@ sealed partial class VbaParser
             }
             return new TypeReference(start, LastEnd, null, VbaWords.Text(token.Word)) { IsNew = isNew, Word = token.Word, Length = length };
         }
-        var (name, suffix, _, _) = TakeName(VbaErrorCode.Expected, canBeBracketed: true);
+        if (token.Word == VbaWord.Object && !Next.Is('.'))
+            Mark();
+        var (name, suffix, _, _) = TakeName(VbaErrorCode.Expected, canBeBracketed: true, isUse: true);
         if (suffix != '\0')
             throw new Refused(VbaErrorCode.Syntax, token.Start, token.End, null);
         string? library = null, project = null;
@@ -559,7 +589,7 @@ sealed partial class VbaParser
         {
             if (project != null)
                 throw Unexpected(VbaErrorCode.ExpectedEndOfStatement);
-            (project, library, name) = (library, name, TakeName(canBeBracketed: true).Name);
+            (project, library, name) = (library, name, TakeName(canBeBracketed: true, isUse: true).Name);
         }
         return new TypeReference(start, LastEnd, library, name) { IsNew = isNew, Project = project, Word = library == null && token.Word == VbaWord.Object ? VbaWord.Object : VbaWord.None };
     }
@@ -678,6 +708,8 @@ sealed partial class VbaParser
         Need(VbaWord.Lib);
         var library = TakeText();
         var alias = Try(VbaWord.Alias) ? TakeText() : null;
+        if (!Current.Is('('))
+            Insert(" ()");
         var parameters = ReadParameters(isDeclare: true);
         var type = isFunction && Try(VbaWord.As) ? ReadType() : null;
         if (type != null && Try('('))
@@ -769,6 +801,7 @@ sealed partial class VbaParser
 
     void ReadProcedure(int start, Access access, bool isStatic, bool startsLine)
     {
+        Mark();
         var word = Take().Word;
         var kind = word == VbaWord.Sub ? ProcedureKind.Sub : word == VbaWord.Function ? ProcedureKind.Function : Take().Word switch
         {
@@ -785,6 +818,8 @@ sealed partial class VbaParser
             var isSetter = kind is ProcedureKind.PropertyLet or ProcedureKind.PropertySet;
             if (suffix != '\0' && kind is not (ProcedureKind.Function or ProcedureKind.PropertyGet))
                 Note(VbaErrorCode.InvalidTypeCharacter, nameEnd - 1, nameEnd);
+            if (!Current.Is('('))
+                Insert("()");
             var parameters = ReadParameters(values: isSetter ? 1 : 0);
             if (isSetter && parameters.Count == 0)
                 Note(VbaErrorCode.ArgumentRequiredForProperty, start, LastEnd);

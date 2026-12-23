@@ -166,6 +166,10 @@ sealed partial class ProcedureCompiler
         if (procedure.IsFunction && !variables.ContainsKey(procedure.Name))
             variables.Add(procedure.Name, new VariableSymbol(procedure.Name, Access.Private, procedure.Result, Storage.Local, ResultSlot, syntax.NameStart, syntax.NameStart + syntax.Name.Length) { Module = module });
         CollectLabels(syntax.Body);
+        // The line that declares the procedure is the first one a debugger stands at.
+        Begin(syntax.Start, Math.Max(syntax.Start, syntax.HeadEnd));
+        if (!Counts)
+            Emit(Op.None);
         CompileBlock(syntax.Body);
         Begin(syntax.FootStart, Math.Max(syntax.FootStart, syntax.End));
         Emit(Op.Return);
@@ -204,6 +208,7 @@ sealed partial class ProcedureCompiler
                     .Where(v => v.Type.HoldsObjects).Select(v => v.Slot)];
         }
         target.Variables = [.. shown];
+        target.LocalConstants = [.. localConstants.Values];
         target.IsCompiled = true;
     }
 

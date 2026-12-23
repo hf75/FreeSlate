@@ -167,12 +167,13 @@ sealed partial class ProcedureCompiler
                 // "Left$" is a function of its own beside "Left": one that gives a text. "Left%" is none.
                 if (suffix != '\0' && function.DeclaringType.Library?.FindFunction(function.Name + "$") is { } text)
                 {
-                    if (suffix != '$')
+                    if (suffix == '$')
+                        function = text;
+                    else if (!TakesAnySign(function.Name))
                     {
-                        Note(VbaErrorCode.ProcedureNotDefined, place, name + suffix);
+                        Note(isCalled ? VbaErrorCode.ProcedureNotDefined : VbaErrorCode.VariableNotDefined, place, name + suffix);
                         return Nowhere;
                     }
-                    function = text;
                 }
                 return Called(new CallTarget(place) { Member = function });
             case VbaTypeMember member:
@@ -253,7 +254,7 @@ sealed partial class ProcedureCompiler
                 }
                 return null;
             case VbaType type:
-                return type.Find(name);
+                return type.Find(name) ?? (type.FindConstant(name, out var constant) ? constant : (object?)null);
             case ProgramModule other:
                 module.Use(other);
                 return other.Names.TryGetValue(name, out var symbol) && (symbol.Access != Access.Private || other == module) && (other.IsStandard || symbol is EnumSymbol or ConstantSymbol) ? symbol : null;

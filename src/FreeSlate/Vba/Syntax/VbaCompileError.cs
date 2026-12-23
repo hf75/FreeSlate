@@ -51,6 +51,15 @@ public sealed record VbaCompileError(string Module, VbaErrorCode Code, string Me
     /// <summary>Whether the text cannot be read there. Office reads a line before it looks at what is in it.</summary>
     internal bool IsSyntax { get; init; }
 
+    /// <summary>Whether its line is none the language has: Office's editor shows it in red and leaves it as it was typed.</summary>
+    internal bool IsUnread { get; init; }
+
+    internal static bool MakesUnread(VbaErrorCode code) => code is VbaErrorCode.Syntax or VbaErrorCode.InvalidCharacter or VbaErrorCode.Overflow or VbaErrorCode.NameTooLong or VbaErrorCode.TooManyLineContinuations
+        or VbaErrorCode.Expected or VbaErrorCode.ExpectedExpression or VbaErrorCode.ExpectedEndOfStatement or VbaErrorCode.ExpectedName or VbaErrorCode.ExpectedVariable or VbaErrorCode.InvalidTypeCharacter
+        or VbaErrorCode.ParameterlessAttribute or VbaErrorCode.InvalidArgumentSyntax or VbaErrorCode.OnlyInObjectModule or VbaErrorCode.TooManyDimensions or VbaErrorCode.TooManyParameters or VbaErrorCode.InvalidOptionalType
+        or VbaErrorCode.OptionalWithoutParameter or VbaErrorCode.ParamArrayInvalid or VbaErrorCode.ParamArrayWithOptional or VbaErrorCode.ArrayByValue or VbaErrorCode.ArgumentRequiredForProperty
+        or VbaErrorCode.ConditionalConstant or VbaErrorCode.TooComplex;
+
     /// <summary>Whether it is the module's, though it stands in a procedure.</summary>
     internal bool IsOfModule { get; init; }
 

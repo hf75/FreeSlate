@@ -33,11 +33,13 @@ sealed class VbaLexer
 
     static bool IsBreak(char c) => c is '\r' or '\n' or '\u2028' or '\u2029';
 
-    static bool IsBlank(char c) => c is ' ' or '\t' or '\x19' or '\u3000' or '\xA0' || c > '\x7F' && char.GetUnicodeCategory(c) == UnicodeCategory.SpaceSeparator;
+    /// <summary>A blank. That of 160, which no line is broken at, is none: Excel takes it for a letter of a name.</summary>
+    static bool IsBlank(char c) => c is ' ' or '\t' or '\x19' || c > '\xA0' && char.GetUnicodeCategory(c) == UnicodeCategory.SpaceSeparator;
 
-    internal static bool IsNameStart(char c) => char.IsAsciiLetter(c) || c > '\x7F' && (char.IsLetter(c) || c is >= '\uD800' and < '\uE000');
+    /// <summary>Whether a name can begin with a character: a letter, or any that stands in the upper half of a code page, signs too ([MS-VBAL] 3.3.5.1): "§" and "€" are names.</summary>
+    internal static bool IsNameStart(char c) => char.IsAsciiLetter(c) || c > '\x9F' && !IsBlank(c) && !IsBreak(c);
 
-    internal static bool IsNamePart(char c) => char.IsAsciiLetterOrDigit(c) || c == '_' || c > '\x7F' && (char.IsLetterOrDigit(c) || c is >= '\uD800' and < '\uE000' || char.GetUnicodeCategory(c) is UnicodeCategory.NonSpacingMark or UnicodeCategory.SpacingCombiningMark);
+    internal static bool IsNamePart(char c) => char.IsAsciiLetterOrDigit(c) || c == '_' || c > '\x9F' && !IsBlank(c) && !IsBreak(c);
 
     void Run()
     {
@@ -146,9 +148,9 @@ sealed class VbaLexer
             Comment();
             return;
         }
-        // The sign of a type stands right behind the name: "a!b" is an entry of a, "a!" a Single.
+        // The sign of a type stands right behind the name: "a!b" is an entry of a, "a!" a Single; the number of a file may stand right behind the word: "Print#1, a".
         var suffix = '\0';
-        if (Current is '%' or '&' or '^' or '!' or '#' or '@' or '$' && !(Current == '!' && (IsNameStart(Peek()) || Peek() == '[')))
+        if (Current is '%' or '&' or '^' or '!' or '#' or '@' or '$' && !(Current == '!' && (IsNameStart(Peek()) || Peek() == '[')) && !(Current == '#' && VbaWords.IsReserved(word) && IsNamePart(Peek())))
         {
             suffix = Current;
             at++;
@@ -171,6 +173,19 @@ sealed class VbaLexer
         return true;
     }
 
+    /// <summary>How far the columns of a line are counted, and what they are there.</summary>
+    int counted, column;
+
+    /// <summary>The column of the sign that is read now.</summary>
+    int Column()
+    {
+        if (counted < lineStarts[^1])
+            (counted, column) = (lineStarts[^1], 0);
+        for (; counted < at; counted++)
+            column = text[counted] == '\t' ? (column / 8 + 1) * 8 : column + 1;
+        return column;
+    }
+
     void Text()
     {
         var start = at++;
@@ -183,12 +198,21 @@ sealed class VbaLexer
                     break;
                 at++;
             }
-            value.Append(Current);
+            // Office keeps no tabs: one in a text is the blanks up to the next column that is a multiple of eight (measured).
+            if (Current == '\t')
+                value.Append(' ', 8 - Column() % 8);
+            else
+                value.Append(Current);
             at++;
         }
-        // A text the line ends is closed there, as the editor closes it.
+        // A text the line ends is closed there, as the editor closes it. It goes on in no other line.
         if (Current == '"')
             at++;
+        else if (at - start > 2 && text[at - 1] == '_' && IsBlank(text[at - 2]) && at < text.Length)
+        {
+            Add(VbaTokenKind.Bad, start, at - start, value: VbaErrorCode.Syntax);
+            return;
+        }
         Add(VbaTokenKind.Text, start, at - start, value: value.ToString());
     }
 
@@ -326,10 +350,13 @@ sealed class VbaLexer
             if (both != '\0')
                 (sign, at) = (both, next + 1);
         }
-        else if (sign == ':' && Current == '=')
+        else if (sign == ':')
         {
-            sign = '←';
-            at++;
+            var next = at;
+            while (next < text.Length && IsBlank(text[next]))
+                next++;
+            if (next < text.Length && text[next] == '=')
+                (sign, at) = ('←', next + 1);
         }
         var known = sign is '(' or ')' or ',' or '.' or '!' or '#' or '&' or '*' or '+' or '-' or '/' or ':' or ';' or '<' or '=' or '>' or '?' or '\\' or '^' or '≠' or '≤' or '≥' or '←' or '%' or '$' or '@' or '{' or '}';
         Add(known ? VbaTokenKind.Sign : VbaTokenKind.Bad, start, at - start, suffix: sign, value: known ? null : VbaErrorCode.InvalidCharacter);

@@ -46,7 +46,12 @@ sealed partial class VbaParser
                 while (all[first].Kind == VbaTokenKind.Comment)
                     first++;
                 if (first < end && all[first].Is('#') && IsDirective(all, first + 1))
-                    Directive(all, first + 1, end);
+                {
+                    if (parser.marks == null)
+                        Directive(all, first + 1, end);
+                    else
+                        Check(all, first + 1, end);
+                }
                 else if (Counts)
                 {
                     for (var i = at; i <= end; i++)
@@ -67,6 +72,38 @@ sealed partial class VbaParser
         }
 
         static bool IsDirective(List<VbaToken> all, int at) => all[at].Word is VbaWord.If or VbaWord.ElseIf or VbaWord.Else or VbaWord.EndIf or VbaWord.Const || all[at].Word == VbaWord.End && all[at + 1].Word == VbaWord.If;
+
+        /// <summary>For an editor: whether the line can be read.</summary>
+        void Check(List<VbaToken> all, int at, int end)
+        {
+            var reader = new VbaParser(parser.name, parser.text, parser.module.Tokens, parser.module.LineStarts) { marks = parser.marks };
+            reader.tokens.AddRange(all.GetRange(at, end - at).Where(t => t.Kind != VbaTokenKind.Comment));
+            reader.tokens.Add(all[end]);
+            reader.tokens.Add(all[end]);
+            try
+            {
+                switch (reader.Take().Word)
+                {
+                    case VbaWord.Const:
+                        reader.TakeName();
+                        reader.Need('=');
+                        reader.ReadExpression();
+                        break;
+                    case VbaWord.If or VbaWord.ElseIf:
+                        reader.ReadExpression();
+                        reader.Need(VbaWord.Then);
+                        break;
+                    case VbaWord.End:
+                        reader.at++;
+                        break;
+                }
+                reader.NeedLineEnd();
+            }
+            catch (Refused refused)
+            {
+                parser.Note(refused);
+            }
+        }
 
         void Directive(List<VbaToken> all, int at, int end)
         {

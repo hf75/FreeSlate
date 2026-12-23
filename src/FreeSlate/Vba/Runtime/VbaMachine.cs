@@ -79,7 +79,21 @@ public sealed partial class VbaMachine
     }
 
     /// <summary>The libraries, in the order names are looked up in.</summary>
-    public IReadOnlyList<VbaLibrary> Libraries => Program.Libraries;
+    public IReadOnlyList<VbaLibrary> Libraries => program?.Libraries ?? Gather();
+
+    /// <summary>The libraries given, those the project refers to, and that of the pictures and fonts, which every project has.</summary>
+    List<VbaLibrary> Gather()
+    {
+        var all = libraries.ConvertAll(l => l.Library);
+        foreach (var reference in Project.References)
+        {
+            if (VbaStandard.FindReferenced(reference.Name) is { } known && !all.Exists(l => l.Name.Equals(known.Name, StringComparison.OrdinalIgnoreCase)))
+                all.Add(known);
+        }
+        if (!all.Exists(l => l.Name.Equals("stdole", StringComparison.OrdinalIgnoreCase)))
+            all.Add(StandardOle.Library);
+        return all;
+    }
 
     /// <summary>
     /// Says which object a document's module belongs to: "Me" is the object, its members are called without naming it, and its events call
@@ -110,27 +124,28 @@ public sealed partial class VbaMachine
         {
             if (program != null)
                 return program;
-            var all = libraries.ConvertAll(l => l.Library);
-            foreach (var reference in Project.References)
-            {
-                if (VbaStandard.FindReferenced(reference.Name) is { } known && !all.Exists(l => l.Name.Equals(known.Name, StringComparison.OrdinalIgnoreCase)))
-                    all.Add(known);
-            }
-            if (!all.Exists(l => l.Name.Equals("stdole", StringComparison.OrdinalIgnoreCase)))
-                all.Add(StandardOle.Library);
-            var made = new Program(Project, all);
+            var made = Make();
             documents.Clear();
-            foreach (var (name, what) in attached)
+            foreach (var module in made.Modules)
             {
-                if (made.Find(name) is not { } module)
-                    continue;
-                (module.BaseType, module.Host, module.CreateBase) = (what.Type, what.Document, what.Create);
-                if (what.Document != null)
-                    documents[what.Document.Identity] = module;
+                if (module.Host != null)
+                    documents[module.Host.Identity] = module;
             }
-            made.Bind();
             return program = made;
         }
+    }
+
+    /// <summary>Makes a program of the project as its text is now: the one that will run, or one an editor looks at.</summary>
+    internal Program Make(Func<VbaModule, ModuleSyntax>? read = null)
+    {
+        var made = new Program(Project, Gather(), read);
+        foreach (var (name, what) in attached)
+        {
+            if (made.Find(name) is { } module)
+                (module.BaseType, module.Host, module.CreateBase) = (what.Type, what.Document, what.Create);
+        }
+        made.Bind();
+        return made;
     }
 
     internal bool Counts => program!.Counts;
@@ -176,6 +191,21 @@ public sealed partial class VbaMachine
         throw new VbaCompileException(errors);
     }
 
+    /// <summary>What procedures of a class keep between their calls (Static) belongs to each object from its beginning: the procedures that do are compiled, so that its types are known.</summary>
+    internal void PrepareStatics(ProgramModule type)
+    {
+        if (type.KnowsStatics)
+            return;
+        type.KnowsStatics = true;
+        foreach (var procedure in type.Procedures)
+        {
+            if (procedure.IsCompiled || !type.Variables.Exists(v => v.StaticIn == procedure))
+                continue;
+            ProcedureCompiler.Compile(procedure);
+            Arm(procedure);
+        }
+    }
+
     /// <summary>The declarations of a module and of those it names are in order.</summary>
     internal static void Check(ProgramModule module) => Check(module, []);
 
@@ -212,6 +242,7 @@ public sealed partial class VbaMachine
         Loose.Clear();
         listeners.Clear();
         forms.Clear();
+        LoadedForms.Clear();
         Files.CloseAll();
         Error.Clear();
     }
@@ -240,7 +271,8 @@ public sealed partial class VbaMachine
         if (VbaStandard.Create(className, this) is { } known)
             return known;
         var dot = className.IndexOf('.');
-        if (dot > 0 && Program.FindLibrary(className[..dot])?.FindType(className[(dot + 1)..]) is VbaType type)
+        // The classes of VBA itself are made by New alone (measured: CreateObject("VBA.Collection") is error 429).
+        if (dot > 0 && Program.FindLibrary(className[..dot]) is { } library && library != VbaStandard.Library && library.FindType(className[(dot + 1)..]) is VbaType type)
         {
             type.Describe();
             if (type.create != null)

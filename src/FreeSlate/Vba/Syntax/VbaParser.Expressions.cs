@@ -109,7 +109,7 @@ sealed partial class VbaParser
             {
                 (lastParenthesis, beforeParenthesis) = (at, value);
                 // "a.Line (1, 2)-(3, 4)" is a statement of its own.
-                if (begins && value is MemberExpression && AtDrawing(out _))
+                if (begins && value is MemberExpression { Bang: false, Target: not null } && AtDrawing(out _))
                     break;
                 at++;
                 Nest();
@@ -119,7 +119,8 @@ sealed partial class VbaParser
                 // The functions that are words of the language have parentheses and nothing behind them: "Len(a).b" is no expression, only "Array(1)(0)" is one.
                 var ends = value is NameExpression && tokens[lastParenthesis - 1] is { Kind: VbaTokenKind.Keyword, Word: var function } && function != VbaWord.Array && IsFunctionWord(function);
                 // LBound and UBound take an array with a name and a dimension, no more and no less; no function that is a word is given a procedure.
-                if (ends && (tokens[lastParenthesis - 1].Word is VbaWord.LBound or VbaWord.UBound && !IsArrayAsked(arguments) || arguments.Exists(a => a.Value is AddressOfExpression)))
+                // The others take one value without a name.
+                if (ends && (tokens[lastParenthesis - 1].Word is VbaWord.LBound or VbaWord.UBound ? !IsArrayAsked(arguments) : arguments is not [{ Name: null, Value: not (null or AddressOfExpression) }] && tokens[lastParenthesis - 1].Word != VbaWord.CDec))
                     throw new Refused(VbaErrorCode.Syntax, value.Start, LastEnd, null);
                 value = new IndexExpression(value.Start, LastEnd, value, arguments);
                 if (ends)
@@ -148,7 +149,7 @@ sealed partial class VbaParser
         or VbaWord.Me or VbaWord.True or VbaWord.False or VbaWord.Nothing or VbaWord.Empty or VbaWord.Null or VbaWord.Seek or VbaWord.Scale;
 
     /// <summary>The functions whose names are words of the language.</summary>
-    static bool IsFunctionWord(VbaWord word) => word is VbaWord.Abs or VbaWord.Array or VbaWord.CBool or VbaWord.CByte or VbaWord.CCur or VbaWord.CDate or VbaWord.CDbl or VbaWord.CDec or VbaWord.CInt or VbaWord.CLng
+    internal static bool IsFunctionWord(VbaWord word) => word is VbaWord.Abs or VbaWord.Array or VbaWord.CBool or VbaWord.CByte or VbaWord.CCur or VbaWord.CDate or VbaWord.CDbl or VbaWord.CDec or VbaWord.CInt or VbaWord.CLng
         or VbaWord.CLngLng or VbaWord.CLngPtr or VbaWord.CSng or VbaWord.CStr or VbaWord.CVar or VbaWord.CVErr or VbaWord.Fix or VbaWord.Int or VbaWord.LBound or VbaWord.Len or VbaWord.LenB or VbaWord.Sgn or VbaWord.UBound;
 
     Expression ReadPrimary()
@@ -201,8 +202,8 @@ sealed partial class VbaParser
                         return new MeExpression(token.Start, token.End);
                     case var word when IsOperandWord(word):
                         at++;
-                        // Array is nothing without what it is made of.
-                        if (word == VbaWord.Array && !Current.Is('('))
+                        // Array is nothing without what it is made of, nor are the others that take a value.
+                        if ((IsFunctionWord(word) && word != VbaWord.CDec || word is VbaWord.String or VbaWord.Input or VbaWord.InputB) && !Current.Is('('))
                             throw Unexpected(VbaErrorCode.Expected, "(");
                         return new NameExpression(token.Start, token.End, TextOf(token), token.Suffix);
                 }

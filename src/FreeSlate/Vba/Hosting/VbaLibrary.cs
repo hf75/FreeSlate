@@ -98,7 +98,7 @@ public sealed class VbaLibrary
         }
     }
 
-    /// <summary>The constants that belong to no enumeration.</summary>
+    /// <summary>The constants that belong to no enumeration, those of the library's modules among them.</summary>
     public IReadOnlyList<(string Name, VbaValue Value)> Constants
     {
         get
@@ -127,6 +127,13 @@ public sealed class VbaLibrary
             if (described)
                 return;
             describe(this);
+            foreach (var module in types)
+            {
+                if (!module.IsModule)
+                    continue;
+                module.Describe();
+                constants.AddRange(module.Constants);
+            }
             described = true;
         }
     }
@@ -215,6 +222,31 @@ public sealed class VbaLibrary
                 return true;
         }
         return false;
+    }
+
+    /// <summary>All names of the library as it writes them: types, members, their parameters, enumerations, constants.</summary>
+    internal IEnumerable<string> Spelled()
+    {
+        foreach (var type in Types)
+        {
+            yield return type.Name;
+            foreach (var member in type.Members.Concat(type.RaisedEvents))
+            {
+                if (member.DeclaringType != type || member.Name.EndsWith('$'))
+                    continue;
+                yield return member.Name;
+                foreach (var parameter in member.Parameters)
+                    yield return parameter.Name;
+            }
+        }
+        foreach (var enumeration in Enumerations)
+        {
+            yield return enumeration.Name;
+            foreach (var (member, _) in enumeration.Members)
+                yield return member;
+        }
+        foreach (var (constant, _) in Constants)
+            yield return constant;
     }
 
     /// <summary>

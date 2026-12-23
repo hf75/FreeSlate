@@ -75,7 +75,11 @@ sealed partial class VbaParser
                         break;
                     var start = Current.Start;
                     var end = Next.Kind is VbaTokenKind.Keyword or VbaTokenKind.Name && Current.Word is VbaWord.End or VbaWord.Case ? Next.End : Current.End;
-                    throw new Refused(error, start, end, null);
+                    if (marks == null)
+                        throw new Refused(error, start, end, null);
+                    Note(error, start, end);
+                    ReadCloser();
+                    continue;
                 }
                 if (current != null && StartsProcedure())
                     break;
@@ -124,11 +128,48 @@ sealed partial class VbaParser
             VbaWord.Else or VbaWord.ElseIf => (VbaWord.If, VbaErrorCode.ElseWithoutIf),
             VbaWord.Case => (VbaWord.Select, Next.Word == VbaWord.Else ? VbaErrorCode.CaseElseWithoutSelect : VbaErrorCode.CaseWithoutSelect),
             VbaWord.Next => (VbaWord.For, VbaErrorCode.NextWithoutFor),
-            VbaWord.Loop => (VbaWord.Do, VbaErrorCode.LoopWithoutDo),
-            VbaWord.Wend => (VbaWord.While, VbaErrorCode.WendWithoutWhile),
+            // "Loop = 5" ends nothing: it cannot be read.
+            VbaWord.Loop when open.Contains(VbaWord.Do) || EndsStatement(Next) || Next.Word is VbaWord.While or VbaWord.Until => (VbaWord.Do, VbaErrorCode.LoopWithoutDo),
+            VbaWord.Wend when open.Contains(VbaWord.While) || EndsStatement(Next) => (VbaWord.While, VbaErrorCode.WendWithoutWhile),
             _ => (VbaWord.None, VbaErrorCode.None),
         };
         return error != VbaErrorCode.None;
+
+        static bool EndsStatement(VbaToken token) => token.Kind == VbaTokenKind.EndOfLine || token.Is(':') || token.Is(VbaWord.Else);
+    }
+
+    /// <summary>For an editor, which shows lines that cannot be read: the rest of a line that closes a block nobody has begun yet.</summary>
+    void ReadCloser()
+    {
+        switch (Take().Word)
+        {
+            case VbaWord.End:
+                at++;
+                break;
+            case VbaWord.Next when !AtEnd:
+                do
+                    ReadPostfix();
+                while (Try(','));
+                break;
+            case VbaWord.Loop when Try(VbaWord.While) || Try(VbaWord.Until):
+                ReadExpression();
+                break;
+            case VbaWord.Case when !Try(VbaWord.Else):
+                do
+                    ReadCaseTest();
+                while (Try(','));
+                break;
+            case VbaWord.ElseIf:
+                ReadExpression();
+                Need(VbaWord.Then);
+                return;
+            case VbaWord.Else:
+                if (!AtEnd)
+                    Insert(":");
+                return;
+        }
+        if (!AtEnd)
+            throw Unexpected(VbaErrorCode.ExpectedEndOfStatement);
     }
 
     /// <summary>Whether a procedure begins here, inside another: that one lacks its end.</summary>
@@ -196,6 +237,11 @@ sealed partial class VbaParser
         if (token is not { Kind: VbaTokenKind.Name, Length: 2 } || !text.AsSpan(token.Start, 2).Equals("Go", StringComparison.OrdinalIgnoreCase) || Next is not { Kind: VbaTokenKind.Keyword, Word: VbaWord.To or VbaWord.Sub })
             return false;
         kind = Next.Word == VbaWord.To ? JumpKind.GoTo : JumpKind.GoSub;
+        if (marks != null)
+        {
+            marks.Instead[token.Start] = kind == JumpKind.GoTo ? "GoTo" : "GoSub";
+            marks.Dropped.Add(Next.Start);
+        }
         at += 2;
         return true;
     }
@@ -206,12 +252,15 @@ sealed partial class VbaParser
         var token = Current;
         if (token.Kind == VbaTokenKind.Number && text.AsSpan(token.Start, token.Length).IndexOfAnyExceptInRange('0', '9') < 0)
         {
+            marks?.Labels.Add(token.Start);
             at++;
             Try(':');
             return new LabelStatement(token.Start, token.End, Number(text.AsSpan(token.Start, token.Length)), true);
         }
         if (token.Kind == VbaTokenKind.Name && token.Suffix == '\0' && Next.Is(':'))
         {
+            marks?.Labels.Add(token.Start);
+            marks?.Declared.Add(token.Start);
             at += 2;
             return new LabelStatement(token.Start, token.End, TextOf(token), false);
         }
@@ -233,12 +282,12 @@ sealed partial class VbaParser
             at++;
             return Number(text.AsSpan(token.Start, token.Length));
         }
-        return TakeName(VbaErrorCode.Expected).Name;
+        return TakeName(VbaErrorCode.Expected, isUse: true).Name;
     }
 
     Statement Enter(Func<Statement> read, VbaWord block)
     {
-        if (open.Count >= MostNested)
+        if (open.Count >= MostNested || !System.Runtime.CompilerServices.RuntimeHelpers.TryEnsureSufficientExecutionStack())
             throw Unexpected(VbaErrorCode.TooComplex);
         open.Add(block);
         try
@@ -264,22 +313,31 @@ sealed partial class VbaParser
                 case VbaWord.Mid or VbaWord.MidB when Next.Is('(') && token.Suffix is '\0' or '$' && BehindParentheses(at + 1).Is('='):
                     return ReadMid(start, token.Word == VbaWord.MidB);
                 case VbaWord.Line when Next is { Kind: VbaTokenKind.Keyword, Word: VbaWord.Input }:
-                    at += 2;
+                    Mark();
+                    at++;
+                    Mark();
+                    at++;
                     var file = ReadFileNumber(needsSign: true);
                     Need(',');
                     return new FileStatement(start, LastEnd, FileKind.LineInput, file, [ReadTarget()]) { End = LastEnd };
                 case VbaWord.Line when Next.Is('(') && BehindParentheses(at + 1).Is('-') || Next.Word == VbaWord.Step || Next.Is('-') && tokens[at + 2].Is('('):
+                    Mark();
                     at++;
                     return ReadDrawing(start, null, token.Word);
                 case VbaWord.Width when Next.Is('#') || Next.Kind is VbaTokenKind.Number or VbaTokenKind.Text or VbaTokenKind.Name:
                     at++;
                     return ReadFile(start, FileKind.Width);
                 case VbaWord.Name when StartsOperand(Next) && !Next.Is('(') && !(Next.Is('.') && !Next.Spaced) || Next.Is('(') && Is(BehindParentheses(at + 1), VbaWord.As):
+                    Mark();
                     at++;
                     var from = ReadExpression();
                     Need(VbaWord.As);
                     return new FileStatement(start, LastEnd, FileKind.Rename, from, [ReadExpression()]) { End = LastEnd };
+                case VbaWord.Error when Next.Kind == VbaTokenKind.EndOfLine || Next.Is(':'):
+                    at++;
+                    throw Unexpected(VbaErrorCode.ExpectedExpression);
                 case VbaWord.Error when StartsOperand(Next):
+                    Mark();
                     at++;
                     var number = ReadExpression();
                     return new ErrorStatement(start, LastEnd, number);
@@ -319,7 +377,7 @@ sealed partial class VbaParser
             case VbaWord.Let:
             {
                 at++;
-                var target = ReadPostfix();
+                var target = ReadTarget();
                 Need('=');
                 return new AssignStatement(start, LastEnd, target, ReadExpression(), false) { End = LastEnd };
             }
@@ -376,8 +434,11 @@ sealed partial class VbaParser
             case VbaWord.RaiseEvent when !isStandard:
             {
                 at++;
-                var (name, _, _, _) = TakeName();
+                var (name, _, _, _) = TakeName(isUse: true);
+                var first = at;
                 var arguments = Try('(') ? ReadArguments() : [];
+                if (at == first + 2)
+                    DropParentheses();
                 // An event's arguments have no names.
                 if (arguments.Find(a => a.Name != null) is { } named)
                     throw new Refused(VbaErrorCode.Syntax, named.NameStart, named.Value!.End, null);
@@ -410,6 +471,7 @@ sealed partial class VbaParser
                 return new CloseStatement(start, LastEnd, files);
             }
             case VbaWord.Seek when !Next.Is('(') || Next.Is('#'):
+                Mark();
                 at++;
                 return ReadFile(start, FileKind.Seek);
             case VbaWord.Get:
@@ -423,6 +485,7 @@ sealed partial class VbaParser
                 return ReadLock(start, token.Word == VbaWord.Lock ? FileKind.Lock : FileKind.Unlock);
             case VbaWord.Input:
             {
+                Mark();
                 at++;
                 var file = ReadFileNumber(needsSign: true);
                 var variables = new List<Expression?>();
@@ -439,7 +502,7 @@ sealed partial class VbaParser
             case VbaWord.PSet or VbaWord.Circle or VbaWord.Scale:
                 at++;
                 return ReadDrawing(start, null, token.Word);
-            case VbaWord.Me or VbaWord.Date or VbaWord.String or VbaWord.DoEvents or VbaWord.Int or VbaWord.Fix or VbaWord.Seek or VbaWord.Tab:
+            case VbaWord.Me or VbaWord.Date or VbaWord.String or VbaWord.DoEvents or VbaWord.CDec or VbaWord.Int or VbaWord.Fix or VbaWord.Seek or VbaWord.Tab:
                 return ReadAssignmentOrCall(start);
             case VbaWord.Private or VbaWord.Public or VbaWord.Friend or VbaWord.Global:
                 throw Unexpected(VbaErrorCode.InvalidAttribute);
@@ -498,8 +561,18 @@ sealed partial class VbaParser
     {
         isStatement = true;
         var target = ReadPostfix(out var lastParenthesis, out var beforeParenthesis);
-        if (target is MemberExpression { Bang: false } drawn && AtDrawing(out var method))
-            return ReadDrawing(start, drawn, method);
+        if (target is MemberExpression { Bang: false } drawn)
+        {
+            if (drawn.Target != null && AtDrawing(out var method))
+                return ReadDrawing(start, drawn, method);
+            // Nothing can be called Print but what prints; ".Print 5" behind With is a call like any other.
+            if (drawn.Target != null && tokens[at - 1].Word == VbaWord.Print)
+            {
+                marks?.Words.Add(tokens[at - 1].Start);
+                if (Current.Is('='))
+                    throw Unexpected(VbaErrorCode.Syntax);
+            }
+        }
         if (Try('='))
             return new AssignStatement(start, LastEnd, target, ReadExpression(), false) { End = LastEnd };
         if (lastParenthesis >= 0)
@@ -507,11 +580,15 @@ sealed partial class VbaParser
             // "Show(1, 2)" as a statement is an assignment without its other half, and so is "Show()".
             if (AtEnd && target is IndexExpression { Arguments.Count: not 1 })
                 throw Unexpected(VbaErrorCode.Expected, "=");
+            // "Show (1)(2)" reads as no call at all.
+            if (beforeParenthesis is IndexExpression)
+                throw new Refused(VbaErrorCode.Syntax, tokens[lastParenthesis].Start, LastEnd, null);
             at = lastParenthesis;
             target = beforeParenthesis!;
         }
         if (target is LiteralExpression)
             throw new Refused(VbaErrorCode.Syntax, target.Start, target.End, null);
+        marks?.Arguments.Add(Current.Start);
         var arguments = AtEnd || IsWord(VbaWord.Else) ? [] : ReadArgumentList();
         return new CallStatement(start, LastEnd, target, arguments, false);
     }
@@ -527,7 +604,8 @@ sealed partial class VbaParser
     bool isStatement;
 
     /// <summary>
-    /// Whether the member just read is one of Basic's methods for printing and drawing with a list of its own behind it: "a.Print 5; 6", "a.Line (1, 2)-(3, 4)", "a.Circle (1, 2), 3".
+    /// Whether the member just read is one of Basic's methods for printing and drawing with a list of its own behind it: "a.Print 5; 6", "a.Line (1, 2)-(3, 4)", "a.Circle (1, 2), 3". A statement
+    /// that begins with an object's Circle, PSet or Scale can be nothing else: "a.Scale = 5" is none, "a.Line = 5" is one (measured).
     /// </summary>
     bool AtDrawing(out VbaWord method)
     {
@@ -535,9 +613,8 @@ sealed partial class VbaParser
         return method switch
         {
             VbaWord.Print => HasSemicolon(),
-            VbaWord.PSet or VbaWord.Circle => Current.Is('(') || Current.Word == VbaWord.Step,
-            VbaWord.Line => Current.Is('(') && BehindParentheses(at).Is('-') || Current.Word == VbaWord.Step || Current.Is('-') && Next.Is('('),
-            VbaWord.Scale => Current.Is('(') && BehindParentheses(at).Is('-'),
+            VbaWord.PSet or VbaWord.Circle or VbaWord.Scale => !Current.Is('.') && !Current.Is('!'),
+            VbaWord.Line => !Current.Is('.') && !Current.Is('!') && !Current.Is('='),
             _ => false,
         };
 
@@ -559,6 +636,8 @@ sealed partial class VbaParser
     Statement ReadDrawing(int start, MemberExpression? target, VbaWord method)
     {
         var arguments = new List<Argument>();
+        marks?.Words.Add(tokens[at - 1].Start);
+        marks?.Arguments.Add(Current.Start);
         if (method == VbaWord.Print)
         {
             var printed = ReadPrintItems(start, null, false);
@@ -575,6 +654,8 @@ sealed partial class VbaParser
             ReadPoint();
         if (method is VbaWord.Line or VbaWord.Scale)
         {
+            // It joins two points and stands without blanks there.
+            marks?.Joins.Add(Current.Start);
             Need('-');
             ReadPoint();
         }
@@ -583,6 +664,7 @@ sealed partial class VbaParser
             // "Line (1, 2)-(3, 4), , B": B draws a box and BF fills it.
             if (method == VbaWord.Line && Current is { Kind: VbaTokenKind.Name } sign && TextOf(sign) is var letters && (letters.Equals("B", StringComparison.OrdinalIgnoreCase) || letters.Equals("BF", StringComparison.OrdinalIgnoreCase)))
             {
+                marks?.Instead.Add(sign.Start, letters.ToUpperInvariant());
                 at++;
                 arguments.Add(new Argument(new LiteralExpression(sign.Start, sign.End, VbaValue.Text(letters.ToUpperInvariant()))));
             }
@@ -593,8 +675,7 @@ sealed partial class VbaParser
 
         void ReadPoint()
         {
-            if (Current.Word == VbaWord.Step)
-                at++;
+            Try(VbaWord.Step);
             Need('(');
             arguments.Add(new Argument(ReadExpression()));
             Need(',');
@@ -606,14 +687,29 @@ sealed partial class VbaParser
     Statement ReadCall(int start)
     {
         at++;
+        // The functions that are words of the language give a value and do nothing.
+        if (Current.Kind == VbaTokenKind.Keyword && IsFunctionWord(Current.Word) && Current.Word != VbaWord.CDec)
+            throw Unexpected(VbaErrorCode.Syntax);
         var target = ReadPostfix();
+        if (target is IndexExpression { Target: IndexExpression })
+            throw new Refused(VbaErrorCode.Syntax, target.Start, target.End, null);
+        // "Call Show()" is written without the parentheses.
+        if (target is IndexExpression { Arguments.Count: 0 })
+            DropParentheses();
         return target is IndexExpression index
             ? new CallStatement(start, LastEnd, index.Target, index.Arguments, true)
             : new CallStatement(start, LastEnd, target, [], true);
     }
 
+    void DropParentheses()
+    {
+        marks?.Dropped.Add(tokens[at - 1].Start);
+        marks?.Dropped.Add(tokens[at - 2].Start);
+    }
+
     MidStatement ReadMid(int start, bool bytes)
     {
+        Mark();
         at += 2;
         var target = ReadPostfix();
         Need(',');
@@ -679,6 +775,7 @@ sealed partial class VbaParser
         at++;
         if (Current is { Word: VbaWord.Error, Suffix: '\0' } && !Next.Is('('))
         {
+            Mark();
             at++;
             if (Try(VbaWord.Resume))
             {
@@ -713,6 +810,8 @@ sealed partial class VbaParser
         at++;
         var condition = ReadExpression();
         var goes = Current;
+        if (goes.Word == VbaWord.GoTo || goes.Kind == VbaTokenKind.Name)
+            Insert("Then");
         if (TryGo(out var kind))
         {
             // "If a GoTo 10": the old way to write "If a Then GoTo 10".
@@ -765,7 +864,12 @@ sealed partial class VbaParser
                     }
                 }
                 else
+                {
                     test = null;
+                    // A block's Else stands alone: what follows it is a statement of its own.
+                    if (!AtEnd)
+                        Insert(":");
+                }
                 clauseEnd = LastEnd;
             }
         }, VbaWord.If);
@@ -785,6 +889,9 @@ sealed partial class VbaParser
             clauses.Add(new IfClause(start, condition, ReadLineStatements()) { ConditionEnd = headEnd });
             if (IsWord(VbaWord.Else))
             {
+                // "If a Then b: Else c" is written without the colon.
+                if (tokens[at - 1].Is(':'))
+                    marks?.Dropped.Add(tokens[at - 1].Start);
                 var clause = Take();
                 clauses.Add(new IfClause(clause.Start, null, ReadLineStatements()) { ConditionEnd = clause.End });
             }
@@ -810,6 +917,7 @@ sealed partial class VbaParser
             if (statements.Count == 0 && Current.Kind == VbaTokenKind.Number)
             {
                 var start = Current.Start;
+                Insert("GoTo");
                 statements.Add(new JumpStatement(start, Current.End, JumpKind.GoTo, TakeLabel()));
             }
             else
@@ -863,6 +971,7 @@ sealed partial class VbaParser
 
         Expression ReadStep()
         {
+            Mark();
             at++;
             return ReadExpression();
         }
@@ -1015,6 +1124,8 @@ sealed partial class VbaParser
             var comparison = Comparison(Current);
             if (comparison == Operator.None)
                 throw Unexpected(VbaErrorCode.Expected, "< <= = >= > <>");
+            if (!said)
+                Insert("Is");
             at++;
             return new CaseTest(ReadExpression(), null, comparison);
         }
@@ -1074,10 +1185,14 @@ sealed partial class VbaParser
         {
             if (Current.Word is not (VbaWord.Append or VbaWord.Binary or VbaWord.Input or VbaWord.Output or VbaWord.Random))
                 throw Unexpected(VbaErrorCode.Expected, "Append, Binary, Input, Output, Random");
+            Mark();
             mode = Take().Word;
         }
+        else
+            Insert("For Random");
         if (Current.Word == VbaWord.Access && Current.Kind == VbaTokenKind.Name)
         {
+            Mark();
             at++;
             access = ReadAccess();
             if (access == VbaFileAccess.None)
@@ -1094,6 +1209,9 @@ sealed partial class VbaParser
                 locks = ReadAccess();
         }
         Need(VbaWord.As);
+        // "As#1" is written "As 1" (measured).
+        if (Current.Is('#') && !Current.Spaced)
+            marks?.Dropped.Add(Current.Start);
         var file = ReadFileNumber();
         Expression? length = null;
         if (Current.Word == VbaWord.Len)
@@ -1114,7 +1232,11 @@ sealed partial class VbaParser
     Statement ReadDebug(int start)
     {
         at++;
+        // "Debug . Print a" is none.
+        if (Current.Spaced)
+            throw Unexpected(VbaErrorCode.Syntax);
         Need('.');
+        Mark();
         var token = Current;
         if (token.Word == VbaWord.Print)
         {
@@ -1134,6 +1256,7 @@ sealed partial class VbaParser
     PrintStatement ReadPrintItems(int start, Expression? file, bool isWrite, bool isPlain = false)
     {
         var items = new List<PrintItem>();
+        marks?.Arguments.Add(Current.Start);
         while (!AtEnd && !IsWord(VbaWord.Else))
         {
             if (Current.Is(';') || Current.Is(','))
@@ -1145,6 +1268,8 @@ sealed partial class VbaParser
                     items.Add(new PrintItem(PrintItemKind.Nothing, null, sign));
                 continue;
             }
+            if (items.Count > 0 && items[^1].Sign == '\0')
+                Insert(";");
             if (Current is { Kind: VbaTokenKind.Keyword, Word: VbaWord.Spc })
             {
                 at++;

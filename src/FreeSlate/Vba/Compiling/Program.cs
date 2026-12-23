@@ -10,12 +10,12 @@ sealed partial class Program
 {
     readonly Dictionary<string, ProgramModule> byName = new(StringComparer.OrdinalIgnoreCase);
 
-    public Program(VbaProject project, IReadOnlyList<VbaLibrary> libraries)
+    public Program(VbaProject project, IReadOnlyList<VbaLibrary> libraries, Func<VbaModule, ModuleSyntax>? read = null)
     {
         (Project, Libraries) = (project, libraries);
         foreach (var source in project.Modules)
         {
-            var module = new ProgramModule(this, source, VbaParser.Read(source.Name, source.Code, project.Constants, source.Kind == VbaModuleKind.Standard));
+            var module = new ProgramModule(this, source, read?.Invoke(source) ?? VbaParser.Read(source.Name, source.Code, project.Constants, source.Kind == VbaModuleKind.Standard));
             Modules.Add(module);
             byName.TryAdd(source.Name, module);
         }
@@ -179,10 +179,15 @@ sealed partial class Program
     public (VbaValue Value, DataType Type)? Constant(Expression expression, ProgramModule module, Func<string, Symbol?>? local = null, ConstantUse use = ConstantUse.Value) => new ConstantReader(this, module, local, use).Read(expression);
 
     /// <summary>A whole number that has to be constant: a bound, a length.</summary>
-    public int? WholeConstant(Expression expression, ProgramModule module, Func<string, Symbol?>? local = null, ConstantUse use = ConstantUse.Value)
+    public int? WholeConstant(Expression expression, ProgramModule module, Func<string, Symbol?>? local = null, ConstantUse use = ConstantUse.Value, VbaErrorCode ofNull = VbaErrorCode.TypeMismatch)
     {
         if (Constant(expression, module, local, use) is not { } constant)
             return null;
+        if (constant.Value.IsNull)
+        {
+            module.Note(ofNull, expression);
+            return null;
+        }
         try
         {
             return VbaRegion.English.ToLong(constant.Value);
@@ -213,7 +218,7 @@ sealed partial class Program
         {
             var number = 0;
             if (syntax.Value != null)
-                number = WholeConstant(syntax.Value, module, local, ConstantUse.Member) ?? 0;
+                number = WholeConstant(syntax.Value, module, local, ConstantUse.Member, VbaErrorCode.NullInvalid) ?? 0;
             else if (symbol.Before is { } before)
             {
                 Evaluate(before);

@@ -100,6 +100,9 @@ sealed partial class Execution
     /// <summary>Rounds of loops and calls until <see cref="Look"/> looks around, and how many it gave out the last time.</summary>
     int budget = Quantum, given = Quantum;
     const int Quantum = 1000;
+
+    /// <summary>With the instruction for "&amp;": what it makes goes back to where the first text came from, see <see cref="GrownText"/>.</summary>
+    internal const int Growing = 2048;
     long sliceEnd = long.MaxValue;
 
     /// <summary>What the host answers later, and where it goes.</summary>

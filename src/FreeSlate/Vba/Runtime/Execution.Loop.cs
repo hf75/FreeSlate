@@ -175,7 +175,11 @@ sealed partial class Execution
                 var made = InstanceOf(Unsafe.Add(ref slots, i.B));
                 if (made.Class == links[i.D])
                 {
-                    Unsafe.Add(ref slots, i.A) = made.Fields[i.C];
+                    ref var to = ref Unsafe.Add(ref slots, i.A);
+                    to = made.Fields[i.C];
+                    // To others the variable is a property: an array in it is a copy, and what is put into that is lost ("c.List(1) = 5").
+                    if (to.kind == VbaKind.Array)
+                        to.high = 1;
                     goto next;
                 }
                 now.Pc = pc;
@@ -474,7 +478,7 @@ sealed partial class Execution
                     goto resolveFirst;
                 if (y.kind == VbaKind.Object && y.o != null)
                     goto resolveSecond;
-                Unsafe.Add(ref slots, i.A) = x.kind == VbaKind.String && y.kind == VbaKind.String ? VbaValue.RawText(VbaOperators.Join(x.o, y.o)) : VbaOperators.Concatenate(x, y, region);
+                Unsafe.Add(ref slots, i.A) = x.kind == VbaKind.String && y.kind == VbaKind.String ? VbaValue.RawText((i.D & Growing) != 0 ? GrownText.Join(x.o, y.o) : VbaOperators.Join(x.o, y.o)) : VbaOperators.Concatenate(x, y, region, (i.D & Growing) != 0);
                 goto next;
             }
             case Op.Not:
