@@ -1447,7 +1447,7 @@ areas:
           (CrossFilter). SheetWindow says what lies under a point and carries out clicks, drags and the wheel (Click,
           Drag, Wheel); Painting/SheetPainter.Slicers.cs draws them in the window and on paper. Renaming, copying,
           moving and deleting of the table, its columns, the report and the sheets are followed. Measured with 145
-          questions (scripts make/27-slicers and make/28-pivot-slicers, answered alike), 239 steps of `XlsxCheck small
+          questions (scripts make/27-slicers and make/28-pivot-slicers, answered alike), 253 steps of `XlsxCheck small
           slicers`, and print/l-slicers in the window at 18 zooms and on pages. OLAP sources and the data model: shown
           from what the file keeps, choosing is refused. Not done: the bar that calls a slicer out of date whose table
           has no filter buttons (it has no items then); x15:slicerCachePivotTables and x15:slicerCacheOlapLevelName
@@ -1465,7 +1465,8 @@ areas:
           left over. Printed without a window its rows keep their size, printed from a window at 96 pixels per inch
           they are as much lower as the cells. A second slicer of a column shares the filter of the first. Refused: a
           calculated field, a second filter of a field of the same report, a report of another pivot cache, choosing
-          on a protected sheet that does not allow filtering. Measured with Excel 16.0.20625.
+          on a protected sheet that does not allow filtering, and in a shared workbook every change, choice and
+          deletion, of timelines too (styles for them can be made there). Measured with Excel 16.0.20625.
 
       - id: pivot.timelines
         title: Timelines
