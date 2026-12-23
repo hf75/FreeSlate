@@ -64,7 +64,8 @@ public sealed partial class PivotField
 
     /// <summary>
     /// Shows the items whose labels a condition holds for: "*" and "?" in a text stand for any letters, letters in either
-    /// case are alike, a number compares with numbers. It takes the place of the field's other filters.
+    /// case are alike, a number compares with numbers. It takes the place of the field's other filters of labels and dates;
+    /// one of its values stays beside it.
     /// </summary>
     public void FilterLabels(PivotLabelFilter filter, string value, string? second = null)
     {
@@ -203,9 +204,9 @@ public sealed partial class PivotField
         Change(field =>
         {
             var root = Table.Root;
-            // One filter for each field, unless the table lets a field have one of its labels and one of its values.
-            var several = PivotMarkup.Flag(root, "multipleFieldFilters", true);
-            Table.RemoveFilters(Index, t => !several || FilterDefinition.IsOfValues(t) == data >= 0);
+            // One filter of the labels and one of the values for each field. Excel's object model keeps both whether the
+            // table allows several filters for a field or not: that decides what its menus offer (measured: make p8).
+            Table.RemoveFilters(Index, t => FilterDefinition.IsOfValues(t) == data >= 0);
             var list = PivotMarkup.Child(root, "filters", PivotMarkup.TableOrder);
             var id = list.Elements().Select(f => PivotMarkup.Int(f, "id") ?? 0).DefaultIfEmpty(0).Max() + 1;
             var filter = new XElement(Main + "filter", new XAttribute("fld", Index), new XAttribute("type", type), new XAttribute("evalOrder", "-1"), new XAttribute("id", id));

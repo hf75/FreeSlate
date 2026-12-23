@@ -15,8 +15,48 @@ static partial class PivotFormats
     public static void Given(Worksheet sheet, RangeRef range, FormatChange change, XElement? lines = null, bool whole = false)
     {
         foreach (var table in Touched(sheet, range))
-            Add(table, new PivotReport(table).Areas(range), change, lines, whole);
+            Add(table, new PivotReport(table).Areas(range), Aligned(table, [range], change), lines, whole);
     }
+
+    /// <summary>
+    /// The lines of cells as a table remembers them: around each block of a part and between its rows. Lines between
+    /// columns Excel forgets with the next layout, unless all cells got lines on all sides at once (measured: make p2,
+    /// "values: lines everywhere", and p3, "lines all over at once"); null where nothing is left.
+    /// </summary>
+    public static XElement? Lines(BorderSides sides, BorderEdge line)
+    {
+        if ((sides & BorderSides.All) != BorderSides.All)
+            sides &= ~BorderSides.InsideVertical;
+        return sides == BorderSides.None ? null : Stylesheet.Lines(sides, line);
+    }
+
+    /// <summary>
+    /// A change with all it does to cells: an indent also aligns those on the left that have no alignment yet; where all
+    /// have one it is noted alone (measured: make p1, "a label of compact form indented").
+    /// </summary>
+    public static FormatChange Aligned(PivotTable table, IEnumerable<RangeRef> ranges, FormatChange change)
+    {
+        if (change is not { Indent: > 0, Horizontal: null })
+            return change;
+        var (sheet, styles, filled) = (table.Sheet, table.Workbook.Styles, table.TableRange);
+        foreach (var range in ranges)
+        {
+            if (range.Intersect(filled) is not { } part)
+                continue;
+            for (var row = part.Row; row <= part.LastRow; row++)
+            {
+                for (var column = part.Column; column <= part.LastColumn; column++)
+                {
+                    if (styles.CellFormat(sheet.PivotCellStyle(row, column)).Alignment.Horizontal == HorizontalAlignment.General)
+                        return change with { Horizontal = HorizontalAlignment.Left };
+                }
+            }
+        }
+        return change;
+    }
+
+    /// <summary>The cells of a range that belong to pivot tables which keep their formats.</summary>
+    public static List<RangeRef> Kept(Worksheet sheet, RangeRef range) => [.. Touched(sheet, range).SelectMany(t => t.Filled).Select(f => f.Intersect(range)).OfType<RangeRef>()];
 
     /// <summary>
     /// Takes from the pivot tables that have some of the cells all of their formats: clearing one cell of its formats has
@@ -91,15 +131,27 @@ static partial class PivotFormats
             var cells = parts.SelectMany(report.Cells).ToList();
             filled = before.Exists(f => f.Format!.Fill != null && report.Cells(f.Area!).Exists(r => cells.Exists(c => c.Intersects(r))));
         }
-        var id = styles.AddDifferentialFormat(change, lines, pattern: !filled, whole);
-        var given = styles.DifferentialFormats[id];
+        var given = new List<(PivotArea Part, List<PivotArea> Told, int Id)>();
+        foreach (var part in parts)
+        {
+            var told = part.Told().ToList();
+            var drawn = lines;
+            // The lines a part got one side after the other are one border of it (measured: make p2, "a value: around").
+            if (lines != null && lines.Attribute("outline") == null && told.Select(t => t.ToString()).ToHashSet() is var names
+                && before.FindLast(f => names.Contains(f.Area!.ToString())).Format is { Border: not null, EachCell: false } earlier && Stylesheet.NamesLinesOnly(earlier))
+                drawn = Stylesheet.Joined(lines, earlier);
+            given.Add((part, told, styles.AddDifferentialFormat(change, drawn, pattern: !filled, whole)));
+        }
         foreach (var (old, area, format) in before)
         {
-            if (Stylesheet.NamesAll(given, format!) && parts.Any(area!.Within))
+            if (given.Exists(g => Stylesheet.NamesAll(styles.DifferentialFormats[g.Id], format!) && (area!.Within(g.Part) || g.Told.Exists(area.Within))))
                 old.Remove();
         }
-        foreach (var part in parts.SelectMany(p => p.Told()))
-            formats.Add(new XElement(main + "format", new XAttribute("dxfId", id), part.Write(main)));
+        foreach (var (_, told, id) in given)
+        {
+            foreach (var part in told)
+                formats.Add(new XElement(main + "format", new XAttribute("dxfId", id), part.Write(main)));
+        }
         Counted(table, formats);
         table.Write();
     }

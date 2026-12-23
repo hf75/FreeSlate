@@ -7,7 +7,7 @@ namespace FreeSlate.Xlsx.Pivot;
 // The place of a laid-out table on its sheet, its cells, and what its definition says of it (location, rowItems, colItems).
 sealed partial class PivotLayout
 {
-    int top, left, firstHeaderRow, firstDataRow, firstDataColumn, pageRows;
+    int top, left, firstHeaderRow, firstDataRow, firstDataColumn, pageRows, pageColumns;
     int[] labelColumns = [];
 
     /// <summary>The place of the table without its filters, as the definition gets it.</summary>
@@ -34,7 +34,7 @@ sealed partial class PivotLayout
         else
             (firstHeaderRow, firstDataRow) = (1, 1 + columnFields.Count);
         // The filters stand above the table with a row between: where they have no room, the table moves down.
-        pageRows = definition.PageFields.Count;
+        (pageRows, pageColumns) = definition.FilterRoom;
         if (pageRows > 0 && top < pageRows + 1)
             top = pageRows + 1;
         var (rows, columns) = (firstDataRow + Room(Rows), firstDataColumn + Room(Columns));
@@ -46,7 +46,7 @@ sealed partial class PivotLayout
         }
         rows = Math.Max(rows, 1);
         columns = Math.Max(columns, 1);
-        if (top + rows > Grid.Rows || left + columns > Grid.Columns)
+        if (top + rows > Grid.Rows || left + Math.Max(columns, 3 * pageColumns - 1) > Grid.Columns)
             throw new InvalidOperationException($"The pivot table {definition.Name} does not fit on the sheet.");
         Location = new RangeRef(new CellRef(top, left), new CellRef(top + rows - 1, left + columns - 1));
     }
@@ -66,7 +66,29 @@ sealed partial class PivotLayout
     List<(int Row, int Column, CellValue Value, int Style)> cells = [];
 
     /// <summary>The cells the table takes with its filters above it.</summary>
-    RangeRef Taken => pageRows == 0 ? Location : new RangeRef(Location.Row - 1 - pageRows, Location.Column, Location.LastRow, Math.Max(Location.LastColumn, Location.Column + 1));
+    RangeRef Taken => pageRows == 0 ? Location : new RangeRef(Location.Row - 1 - pageRows, Location.Column, Location.LastRow, Math.Max(Location.LastColumn, Location.Column + 3 * pageColumns - 2));
+
+    /// <summary>The cells the table fills: its own, then of each filter its name and what it shows.</summary>
+    List<RangeRef> Filled
+    {
+        get
+        {
+            var ranges = new List<RangeRef> { Location };
+            for (var j = 0; j < definition.PageFields.Count; j++)
+            {
+                var (row, column) = FilterCell(j);
+                ranges.Add(new RangeRef(row, column, row, column + 1));
+            }
+            return ranges;
+        }
+    }
+
+    /// <summary>The cell of a filter's name: the filters end a row above the table, each has two columns, and one lies between them.</summary>
+    (int Row, int Column) FilterCell(int index)
+    {
+        var (down, across) = definition.FilterPlace(index);
+        return (top - 1 - pageRows + down, left + 3 * across);
+    }
 
     void Write()
     {
@@ -75,11 +97,15 @@ sealed partial class PivotLayout
         Pages();
         if (!Empty)
         {
+            if (definition.MergeItem)
+                Centered();
             Captions();
             RowLabels();
             ColumnLabels();
             foreach (var (row, column, value, style) in cells)
                 Cell(row, column, value, style);
+            if (definition.MergeItem)
+                Editing.RangeEditor.AddMerges(table.Sheet, Merges());
         }
         Frame();
         Definition();
@@ -95,7 +121,7 @@ sealed partial class PivotLayout
     /// The columns of a table are not all fitted each by itself. Where the labels of the row fields stand in columns of
     /// their own, only the last of these is fitted, the others keep their width; and unless the column fields are compact,
     /// the columns of the innermost items below one item share the width the widest of them needs, the captions above
-    /// them included (measured: make p6 and p7).
+    /// them included; the last column of the table is always fitted by itself (measured: make p6, p7, p10 and p12).
     /// </summary>
     void Together(int[] needed)
     {
@@ -117,7 +143,7 @@ sealed partial class PivotLayout
                 needed[c] = widest;
         }
 
-        bool Inner(int line) => Columns.Lines[line].Type == "data" && Columns.Lines[line].Path.Count == Columns.Fields.Count;
+        bool Inner(int line) => line < Columns.Lines.Count - 1 && Columns.Lines[line].Type == "data" && Columns.Lines[line].Path.Count == Columns.Fields.Count;
     }
 
     // ------------------------------------------------------------------------------------------------------------
@@ -125,18 +151,28 @@ sealed partial class PivotLayout
 
     Stylesheet Styles => book.Styles;
 
-    readonly Dictionary<(int Format, int Indent, bool Left, bool Button), int> styles = [];
+    /// <summary>How a text stands in its cell: as its kind does, on the left, in the middle, or in the middle of merged cells, where it wraps.</summary>
+    enum Stand : byte { General, Left, Center, Merged }
 
-    /// <summary>The format of a cell of the table: a number format, the alignment of compact labels, the button of a field.</summary>
-    int Style(int numberFormat, bool left = false, int indent = 0, bool button = false)
+    readonly Dictionary<(int Format, int Indent, Stand Stand, bool Button), int> styles = [];
+
+    /// <summary>The format of a cell of the table: a number format, how its label stands, the button of a field.</summary>
+    int Style(int numberFormat, Stand stand = Stand.General, int indent = 0, bool button = false)
     {
-        if (numberFormat == 0 && !left && indent == 0 && !button)
+        if (numberFormat == 0 && stand == Stand.General && !button)
             return 0;
-        var key = (numberFormat, indent, left, button);
+        var key = (numberFormat, indent, stand, button);
         if (styles.TryGetValue(key, out var known))
             return known;
         // On top of what the workbook's default format says of the alignment.
-        var alignment = left || indent > 0 ? Styles.CellFormat(0).Alignment with { Horizontal = HorizontalAlignment.Left, Indent = Math.Min(indent, 250) } : null;
+        var own = Styles.CellFormat(0).Alignment;
+        var alignment = stand switch
+        {
+            Stand.Left => own with { Horizontal = HorizontalAlignment.Left, Indent = Math.Min(indent, 250) },
+            Stand.Center => own with { Horizontal = HorizontalAlignment.Center },
+            Stand.Merged => own with { Horizontal = HorizontalAlignment.Center, Vertical = VerticalAlignment.Center, WrapText = true },
+            _ => null,
+        };
         var index = Styles.EnsureCellFormat(0, numberFormat, null, alignment, null);
         if (button)
             index = Styles.EnsurePivotButton(index, true);
@@ -161,9 +197,7 @@ sealed partial class PivotLayout
             var page = definition.PageFields[j];
             if ((uint)page.Field >= (uint)definition.Fields.Count)
                 continue;
-            var row = top - 1 - pageRows + j;
-            if (row < 0)
-                continue;
+            var (row, left) = FilterCell(j);
             Cell(row, left, page.Caption ?? FieldCaption(page.Field), Style(0, button: true));
             var field = definition.Fields[page.Field];
             if (page.Item >= 0 && page.Item < field.Items.Count)
@@ -200,14 +234,15 @@ sealed partial class PivotLayout
     void Captions()
     {
         var headerRow = top + firstDataRow - 1;
-        var button = Style(0, button: true);
+        var stand = definition.MergeItem ? Stand.Center : Stand.General;
+        var (button, plain) = (Style(0, stand, button: true), Style(0, stand));
         if (Rows.Fields.Count > 0 && definition.ShowHeaders)
         {
             var done = new HashSet<int>();
             // The first column is headed "Row Labels" where any field on the rows is compact (its own flag, whatever its
             // form; the values field counts not), every other column by the caption of its first field (measured: p077,
             // p081 to p083, and the corpus).
-            var compact = Rows.Fields.Any(f => f >= 0 && definition.Fields[f].Compact);
+            var compact = AnyCompact;
             for (var k = 0; k < Rows.Fields.Count; k++)
             {
                 if (!done.Add(labelColumns[k]))
@@ -236,13 +271,16 @@ sealed partial class PivotLayout
         else if (ClassicCorner)
         {
             Cell(top, left, DataName(0), button);
-            Cell(headerRow, left + firstDataColumn, words.TotalColumn);
+            Cell(headerRow, left + firstDataColumn, words.TotalColumn, plain);
         }
         else if (Columns.Fields.Count == 0 && definition.GridDropZones && Rows.Fields.Count > 0 && dataCount > 0)
-            Cell(headerRow, left + firstDataColumn, words.TotalColumn);
+            Cell(headerRow, left + firstDataColumn, words.TotalColumn, plain);
         else if (Columns.Fields.Count == 0 && dataCount == 1 && Rows.DataLevel < 0)
-            Cell(top, left + firstDataColumn, DataName(0));
+            Cell(top, left + firstDataColumn, DataName(0), plain);
     }
+
+    /// <summary>Whether any field on the rows is compact by its own flag, whatever its form; the field of the data fields counts not.</summary>
+    bool AnyCompact => Rows.Fields.Any(f => f >= 0 && definition.Fields[f].Compact);
 
     /// <summary>The labels of the rows: the items, the data fields' names, the captions of subtotals and grand totals.</summary>
     void RowLabels()
@@ -252,7 +290,9 @@ sealed partial class PivotLayout
         var firstLevels = new Dictionary<int, int>();
         for (var k = 0; k < labelColumns.Length; k++)
             firstLevels.TryAdd(labelColumns[k], k);
-        bool InCompactColumn(int level) => Compact(Rows, level) || level > 0 && labelColumns[level - 1] == labelColumns[level];
+        // Where one field on the rows is compact all labels stand on the left, also those in columns of their own (measured:
+        // make p6 and p10, "the first field tabular alone", p077, p081 to p083).
+        var left = Rows.LastReal >= 0 ? AnyCompact : Rows.Fields.Count > 0 && Compact(Rows, 0);
         for (var i = 0; i < Rows.Lines.Count; i++)
         {
             var line = Rows.Lines[i];
@@ -260,38 +300,47 @@ sealed partial class PivotLayout
             switch (line.Type)
             {
                 case "blank":
+                    if (left)
+                        Cell(row, this.left, CellValue.Empty, Style(0, Stand.Left));
                     continue;
                 case "grand":
-                    Cell(row, left, GrandLabel(Rows, line), Style(FieldFormat(Rows.Fields[0]), left: InCompactColumn(0)));
+                    Cell(row, this.left, GrandLabel(Rows, line), Label(0, FieldFormat(Rows.Fields[0])));
                     continue;
                 case "data":
                     if (line.Path.Count == 0)
                     {
                         // The one line of a table without row fields: the data field's name where there is a column for it.
                         if (firstDataColumn > 0 && dataCount == 1)
-                            Cell(row, left, DataName(0));
+                            Cell(row, this.left, DataName(0), definition.MergeItem ? Style(0, Stand.Center) : 0);
                         continue;
                     }
                     for (var s = 0; s < line.Path.Count; s++)
                     {
                         if (s < line.Repeat && !Repeats(Rows, s))
                             continue;
-                        var column = labelColumns[s];
-                        var compact = InCompactColumn(s);
-                        var indent = compact ? (s - firstLevels[column]) * step : 0;
                         var (value, format) = StepLabel(line.Path[s]);
-                        Cell(row, left + column, value, Style(format, left: compact, indent: indent));
+                        Cell(row, this.left + labelColumns[s], value, Label(s, format));
                     }
                     continue;
                 default:
                     var level = line.Path.Count - 1;
-                    var at = labelColumns[level];
-                    var inCompact = InCompactColumn(level);
-                    Cell(row, left + at, SubtotalLabel(Rows, line), Style(LineFormat(line), left: inCompact, indent: inCompact ? (level - firstLevels[at]) * step : 0));
+                    Cell(row, this.left + labelColumns[level], SubtotalLabel(Rows, line), Label(level, LineFormat(line)));
                     continue;
             }
         }
+
+        int Label(int level, int format)
+        {
+            var shared = InCompactColumn(level);
+            var indent = shared ? (level - firstLevels[labelColumns[level]]) * step : 0;
+            if (definition.MergeItem && !shared)
+                return Style(format, Outline(Rows, level) ? Stand.Center : Stand.Merged);
+            return Style(format, left || shared ? Stand.Left : Stand.General, indent);
+        }
     }
+
+    /// <summary>Whether a level's labels share their column with those of another one.</summary>
+    bool InCompactColumn(int level) => Compact(Rows, level) || level > 0 && labelColumns[level - 1] == labelColumns[level];
 
     /// <summary>Whether the labels of a level are repeated on every line (fillDownLabels), as tabular and outline forms can.</summary>
     bool Repeats(Axis axis, int level) => axis.Fields[level] >= 0 && definition.Fields[axis.Fields[level]].RepeatLabels && !Compact(axis, level);
@@ -299,6 +348,7 @@ sealed partial class PivotLayout
     /// <summary>The labels of the columns: a row of labels for each column field.</summary>
     void ColumnLabels()
     {
+        var stand = definition.MergeItem ? Stand.Merged : Stand.General;
         for (var j = 0; j < Columns.Lines.Count; j++)
         {
             var line = Columns.Lines[j];
@@ -308,17 +358,17 @@ sealed partial class PivotLayout
                 case "blank":
                     continue;
                 case "grand":
-                    Cell(top + firstHeaderRow, column, GrandLabel(Columns, line), Style(FieldFormat(Columns.Fields[0])));
+                    Cell(top + firstHeaderRow, column, GrandLabel(Columns, line), Style(FieldFormat(Columns.Fields[0]), stand));
                     continue;
                 case "data":
                     for (var s = line.Repeat; s < line.Path.Count; s++)
                     {
                         var (value, format) = StepLabel(line.Path[s]);
-                        Cell(top + firstHeaderRow + s, column, value, Style(format));
+                        Cell(top + firstHeaderRow + s, column, value, Style(format, stand));
                     }
                     continue;
                 default:
-                    Cell(top + firstHeaderRow + line.Path.Count - 1, column, SubtotalLabel(Columns, line), Style(LineFormat(line)));
+                    Cell(top + firstHeaderRow + line.Path.Count - 1, column, SubtotalLabel(Columns, line), Style(LineFormat(line), stand));
                     continue;
             }
         }
@@ -533,7 +583,10 @@ sealed partial class PivotLayout
             var source = line.Data >= 0 ? definition.DataFields[line.Data].Field : -1;
             return $"{item} {(source < 0 ? words.Function(function) : words.Caption(function, source < cacheFields.Count ? cacheFields[source].Name : ""))}";
         }
-        return dataBelow ? $"{item} {DataName(line.Data)}" : words.Total(item);
+        if (dataBelow)
+            return $"{item} {DataName(line.Data)}";
+        // A caption of the field's own takes the place of the whole label, a "?" in it that of the item (measured: make p8, "the name of subtotals …").
+        return node != null && definition.Fields[node.Field].SubtotalCaption is { Length: > 0 } caption ? caption.Replace("?", item, StringComparison.Ordinal) : words.Total(item);
     }
 
     string GrandLabel(Axis axis, Line line) =>
@@ -555,7 +608,7 @@ sealed partial class PivotLayout
         if (pageRows > 0)
         {
             location.SetAttributeValue("rowPageCount", PivotMarkup.Text(pageRows));
-            location.SetAttributeValue("colPageCount", "1");
+            location.SetAttributeValue("colPageCount", PivotMarkup.Text(pageColumns));
         }
         else
         {

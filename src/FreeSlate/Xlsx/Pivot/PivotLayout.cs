@@ -134,10 +134,10 @@ sealed partial class PivotLayout
     /// sheets and the definitions. All of them are worked out, and what lies in their way is looked for, before the first
     /// cell changes.
     /// </summary>
-    /// <param name="tables">The tables, each with the cells it took before; null for a new one.</param>
-    public static void Apply(IReadOnlyList<(PivotTable Table, RangeRef? Before)> tables)
+    /// <param name="tables">The tables, each with the cells it filled before; null for a new one.</param>
+    public static void Apply(IReadOnlyList<(PivotTable Table, List<RangeRef>? Before)> tables)
     {
-        var layouts = new List<(PivotLayout Layout, RangeRef? Before)>(tables.Count);
+        var layouts = new List<(PivotLayout Layout, List<RangeRef>? Before)>(tables.Count);
         foreach (var (table, before) in tables)
         {
             table.Sheet.Load();
@@ -159,19 +159,25 @@ sealed partial class PivotLayout
                 if (taken.Intersects(range))
                     throw new InvalidOperationException(Overlap);
             }
-            if (before is { } same && same.Contains(range))
+            var filled = layout.Filled;
+            if (before != null && filled.TrueForAll(f => before.Exists(b => b.Contains(f))))
                 continue;
-            if (sheet.Workbook.Tables.Any(t => ReferenceEquals(t.Sheet, sheet) && t.Range.Intersects(range)))
+            if (sheet.Workbook.Tables.Any(t => ReferenceEquals(t.Sheet, sheet) && filled.Exists(t.Range.Intersects)))
                 throw new InvalidOperationException("A PivotTable report cannot overlap a table.");
-            if (sheet.Arrays.Values.Any(a => a.Range.Intersects(range)))
+            if (sheet.Arrays.Values.Any(a => filled.Exists(a.Range.Intersects)))
                 throw new InvalidOperationException(Editing.Refusals.Array);
-            if (sheet.MergedRanges.Any(m => m.Intersects(range)))
+            // What is merged in the table itself are its own labels.
+            if (sheet.MergedRanges.Any(m => filled.Exists(m.Intersects) && before?.Exists(b => b.Contains(m)) != true))
                 throw new InvalidOperationException(Editing.Refusals.Merged);
         }
         foreach (var (layout, before) in layouts)
         {
-            if (before is { } range)
-                layout.table.Sheet.ClearPivotCells(range);
+            if (before == null)
+                continue;
+            var sheet = layout.table.Sheet;
+            if (sheet.MergedRanges.Count > 0)
+                Editing.RangeEditor.Unmerge(sheet, m => before.Exists(b => b.Contains(m)));
+            before.ForEach(sheet.ClearPivotCells);
         }
         foreach (var (layout, _) in layouts)
             layout.Write();

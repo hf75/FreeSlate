@@ -169,19 +169,19 @@ cache record 21: <x v=2/><x v=1/><x v=0/><x v=0/><n v=21/><n v=80/>
 cache record 22: <x v=2/><x v=1/><x v=0/><x v=1/><n v=22/><n v=79/>
 cache record 23: <x v=2/><x v=1/><x v=1/><x v=0/><n v=23/><n v=78/>
 cache record 24: <x v=2/><x v=1/><x v=1/><x v=1/><n v=24/><n v=77/>
-Values: values 3: "T" |  | "C" | "D" |  |  |  |  | 
-Values: values 4:  |  | "Cx" |  | "Cx Ergebnis" | "Cy" |  | "Cy Ergebnis" | "Gesamtergebnis"
-Values: values 5: "A" | "B" | "Dx" | "Dy" |  | "Dx" | "Dy" |  | 
+Values: values 3: "T" | "C" | "D"
+Values: values 4: "Cx" | "Cx Ergebnis" | "Cy" | "Cy Ergebnis" | "Gesamtergebnis"
+Values: values 5: "A" | "B" | "Dx" | "Dy" | "Dx" | "Dy"
 Values: values 6: "Ax" | "Bx" | 1 | 2 | 3 | 3 | 4 | 7 | 10
-Values: values 7:  | "By" | 5 | 6 | 11 | 7 | 8 | 15 | 26
-Values: values 8: "Ax Ergebnis" |  | 6 | 8 | 14 | 10 | 12 | 22 | 36
+Values: values 7: "By" | 5 | 6 | 11 | 7 | 8 | 15 | 26
+Values: values 8: "Ax Ergebnis" | 6 | 8 | 14 | 10 | 12 | 22 | 36
 Values: values 9: "Ay" | "Bx" | 9 | 10 | 19 | 11 | 12 | 23 | 42
-Values: values 10:  | "By" | 13 | 14 | 27 | 15 | 16 | 31 | 58
-Values: values 11: "Ay Ergebnis" |  | 22 | 24 | 46 | 26 | 28 | 54 | 100
+Values: values 10: "By" | 13 | 14 | 27 | 15 | 16 | 31 | 58
+Values: values 11: "Ay Ergebnis" | 22 | 24 | 46 | 26 | 28 | 54 | 100
 Values: values 12: "Az" | "Bx" | 17 | 18 | 35 | 19 | 20 | 39 | 74
-Values: values 13:  | "By" | 21 | 22 | 43 | 23 | 24 | 47 | 90
-Values: values 14: "Az Ergebnis" |  | 38 | 40 | 78 | 42 | 44 | 86 | 164
-Values: values 15: "Gesamtergebnis" |  | 66 | 72 | 138 | 78 | 84 | 162 | 300
+Values: values 13: "By" | 21 | 22 | 43 | 23 | 24 | 47 | 90
+Values: values 14: "Az Ergebnis" | 38 | 40 | 78 | 42 | 44 | 86 | 164
+Values: values 15: "Gesamtergebnis" | 66 | 72 | 138 | 78 | 84 | 162 | 300
 Values: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 compact=0 compactData=0 dataCaption=Werte indent=0 itemPrintTitles=1 mergeItem=1 multipleFieldFilters=0 useAutoFormatting=1
 Values: pivot PivotTable1 field 0 axis=axisRow compact=0 outline=0 showAll=0: <items><item x=0/><item x=1/><item x=2/><item t=default/></items>
 Values: pivot PivotTable1 field 1 axis=axisRow compact=0 outline=0 showAll=0: <items><item x=0/><item x=1/><item t=default/></items>
@@ -345,9 +345,9 @@ cache record 21: <x v=2/><x v=1/><x v=0/><x v=0/><n v=21/><n v=80/>
 cache record 22: <x v=2/><x v=1/><x v=0/><x v=1/><n v=22/><n v=79/>
 cache record 23: <x v=2/><x v=1/><x v=1/><x v=0/><n v=23/><n v=78/>
 cache record 24: <x v=2/><x v=1/><x v=1/><x v=1/><n v=24/><n v=77/>
-Values: values 3: "T" | "Spaltenbeschriftungen" |  |  |  |  |  | 
-Values: values 4:  | "Cx" |  | "Cx Ergebnis" | "Cy" |  | "Cy Ergebnis" | "Gesamtergebnis"
-Values: values 5: "Zeilenbeschriftungen" | "Dx" | "Dy" |  | "Dx" | "Dy" |  | 
+Values: values 3: "T" | "Spaltenbeschriftungen"
+Values: values 4: "Cx" | "Cx Ergebnis" | "Cy" | "Cy Ergebnis" | "Gesamtergebnis"
+Values: values 5: "Zeilenbeschriftungen" | "Dx" | "Dy" | "Dx" | "Dy"
 Values: values 6: "Ax" | 6 | 8 | 14 | 10 | 12 | 22 | 36
 Values: values 7: "Bx" | 1 | 2 | 3 | 3 | 4 | 7 | 10
 Values: values 8: "By" | 5 | 6 | 11 | 7 | 8 | 15 | 26
@@ -533,19 +533,19 @@ cache record 21: <x v=2/><x v=1/><x v=0/><x v=0/><n v=21/><n v=80/>
 cache record 22: <x v=2/><x v=1/><x v=0/><x v=1/><n v=22/><n v=79/>
 cache record 23: <x v=2/><x v=1/><x v=1/><x v=0/><n v=23/><n v=78/>
 cache record 24: <x v=2/><x v=1/><x v=1/><x v=1/><n v=24/><n v=77/>
-Values: values 3: "T" |  | "C" | "D" |  |  |  |  | 
-Values: values 4:  |  | "Cx" |  | "Cx Ergebnis" | "Cy" |  | "Cy Ergebnis" | "Gesamtergebnis"
-Values: values 5: "A" | "B" | "Dx" | "Dy" |  | "Dx" | "Dy" |  | 
-Values: values 6: "Ax" |  | 6 | 8 | 14 | 10 | 12 | 22 | 36
-Values: values 7:  | "Bx" | 1 | 2 | 3 | 3 | 4 | 7 | 10
-Values: values 8:  | "By" | 5 | 6 | 11 | 7 | 8 | 15 | 26
-Values: values 9: "Ay" |  | 22 | 24 | 46 | 26 | 28 | 54 | 100
-Values: values 10:  | "Bx" | 9 | 10 | 19 | 11 | 12 | 23 | 42
-Values: values 11:  | "By" | 13 | 14 | 27 | 15 | 16 | 31 | 58
-Values: values 12: "Az" |  | 38 | 40 | 78 | 42 | 44 | 86 | 164
-Values: values 13:  | "Bx" | 17 | 18 | 35 | 19 | 20 | 39 | 74
-Values: values 14:  | "By" | 21 | 22 | 43 | 23 | 24 | 47 | 90
-Values: values 15: "Gesamtergebnis" |  | 66 | 72 | 138 | 78 | 84 | 162 | 300
+Values: values 3: "T" | "C" | "D"
+Values: values 4: "Cx" | "Cx Ergebnis" | "Cy" | "Cy Ergebnis" | "Gesamtergebnis"
+Values: values 5: "A" | "B" | "Dx" | "Dy" | "Dx" | "Dy"
+Values: values 6: "Ax" | 6 | 8 | 14 | 10 | 12 | 22 | 36
+Values: values 7: "Bx" | 1 | 2 | 3 | 3 | 4 | 7 | 10
+Values: values 8: "By" | 5 | 6 | 11 | 7 | 8 | 15 | 26
+Values: values 9: "Ay" | 22 | 24 | 46 | 26 | 28 | 54 | 100
+Values: values 10: "Bx" | 9 | 10 | 19 | 11 | 12 | 23 | 42
+Values: values 11: "By" | 13 | 14 | 27 | 15 | 16 | 31 | 58
+Values: values 12: "Az" | 38 | 40 | 78 | 42 | 44 | 86 | 164
+Values: values 13: "Bx" | 17 | 18 | 35 | 19 | 20 | 39 | 74
+Values: values 14: "By" | 21 | 22 | 43 | 23 | 24 | 47 | 90
+Values: values 15: "Gesamtergebnis" | 66 | 72 | 138 | 78 | 84 | 162 | 300
 Values: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 compact=0 compactData=0 dataCaption=Werte indent=0 itemPrintTitles=1 mergeItem=1 multipleFieldFilters=0 outline=1 outlineData=1 useAutoFormatting=1
 Values: pivot PivotTable1 field 0 axis=axisRow compact=0 showAll=0: <items><item x=0/><item x=1/><item x=2/><item t=default/></items>
 Values: pivot PivotTable1 field 1 axis=axisRow compact=0 showAll=0: <items><item x=0/><item x=1/><item t=default/></items>
@@ -664,18 +664,18 @@ cache record 23: <x v=2/><x v=1/><s v=Cy/><x v=0/><n v=23/><n v=78/>
 cache record 24: <x v=2/><x v=1/><s v=Cy/><x v=1/><n v=24/><n v=77/>
 Values: values 3: "A" | "B" | "D" | "T"
 Values: values 4: "Ax" | "Bx" | "Dx" | 4
-Values: values 5:  |  | "Dy" | 6
-Values: values 6:  | "By" | "Dx" | 12
-Values: values 7:  |  | "Dy" | 14
+Values: values 5: "Dy" | 6
+Values: values 6: "By" | "Dx" | 12
+Values: values 7: "Dy" | 14
 Values: values 8: "Ay" | "Bx" | "Dx" | 20
-Values: values 9:  |  | "Dy" | 22
-Values: values 10:  | "By" | "Dx" | 28
-Values: values 11:  |  | "Dy" | 30
+Values: values 9: "Dy" | 22
+Values: values 10: "By" | "Dx" | 28
+Values: values 11: "Dy" | 30
 Values: values 12: "Az" | "Bx" | "Dx" | 36
-Values: values 13:  |  | "Dy" | 38
-Values: values 14:  | "By" | "Dx" | 44
-Values: values 15:  |  | "Dy" | 46
-Values: values 16: "Gesamtergebnis" |  |  | 300
+Values: values 13: "Dy" | 38
+Values: values 14: "By" | "Dx" | 44
+Values: values 15: "Dy" | 46
+Values: values 16: "Gesamtergebnis" | 300
 Values: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 compact=0 compactData=0 dataCaption=Werte indent=0 itemPrintTitles=1 mergeItem=1 multipleFieldFilters=0 useAutoFormatting=1
 Values: pivot PivotTable1 field 0 axis=axisRow compact=0 defaultSubtotal=0 outline=0 showAll=0: <items><item x=0/><item x=1/><item x=2/></items>
 Values: pivot PivotTable1 field 1 axis=axisRow compact=0 defaultSubtotal=0 outline=0 showAll=0: <items><item x=0/><item x=1/></items>
@@ -778,9 +778,9 @@ cache record 21: <x v=2/><s v=By/><x v=0/><s v=Dx/><n v=21/><n v=80/>
 cache record 22: <x v=2/><s v=By/><x v=0/><s v=Dy/><n v=22/><n v=79/>
 cache record 23: <x v=2/><s v=By/><x v=1/><s v=Dx/><n v=23/><n v=78/>
 cache record 24: <x v=2/><s v=By/><x v=1/><s v=Dy/><n v=24/><n v=77/>
-Values: values 3:  | "C" | "Werte" |  |  |  | 
-Values: values 4:  | "Cx" |  | "Cy" |  | "Gesamt: T" | "Gesamt: U"
-Values: values 5: "A" | "T" | "U" | "T" | "U" |  | 
+Values: values 3: "C" | "Werte"
+Values: values 4: "Cx" | "Cy" | "Gesamt: T" | "Gesamt: U"
+Values: values 5: "A" | "T" | "U" | "T" | "U"
 Values: values 6: "Ax" | 14 | 390 | 22 | 382 | 36 | 772
 Values: values 7: "Ay" | 46 | 358 | 54 | 350 | 100 | 708
 Values: values 8: "Az" | 78 | 326 | 86 | 318 | 164 | 644
@@ -892,16 +892,16 @@ cache record 21: <x v=2/><s v=By/><x v=0/><s v=Dx/><n v=21/><n v=80/>
 cache record 22: <x v=2/><s v=By/><x v=0/><s v=Dy/><n v=22/><n v=79/>
 cache record 23: <x v=2/><s v=By/><x v=1/><s v=Dx/><n v=23/><n v=78/>
 cache record 24: <x v=2/><s v=By/><x v=1/><s v=Dy/><n v=24/><n v=77/>
-Values: values 3:  |  | "C" |  | 
+Values: values 3: "C"
 Values: values 4: "A" | "Werte" | "Cx" | "Cy" | "Gesamtergebnis"
 Values: values 5: "Ax" | "T" | 14 | 22 | 36
-Values: values 6:  | "U" | 390 | 382 | 772
+Values: values 6: "U" | 390 | 382 | 772
 Values: values 7: "Ay" | "T" | 46 | 54 | 100
-Values: values 8:  | "U" | 358 | 350 | 708
+Values: values 8: "U" | 358 | 350 | 708
 Values: values 9: "Az" | "T" | 78 | 86 | 164
-Values: values 10:  | "U" | 326 | 318 | 644
-Values: values 11: "Gesamt: T" |  | 138 | 162 | 300
-Values: values 12: "Gesamt: U" |  | 1074 | 1050 | 2124
+Values: values 10: "U" | 326 | 318 | 644
+Values: values 11: "Gesamt: T" | 138 | 162 | 300
+Values: values 12: "Gesamt: U" | 1074 | 1050 | 2124
 Values: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 compact=0 compactData=0 dataCaption=Werte dataOnRows=1 indent=0 itemPrintTitles=1 mergeItem=1 multipleFieldFilters=0 useAutoFormatting=1
 Values: pivot PivotTable1 field 0 axis=axisRow compact=0 outline=0 showAll=0: <items><item x=0/><item x=1/><item x=2/><item t=default/></items>
 Values: pivot PivotTable1 field 1 compact=0 outline=0 showAll=0: 
@@ -985,14 +985,14 @@ cache record 22: <x v=2/><x v=1/><s v=Cx/><s v=Dy/><n v=22/><n v=79/>
 cache record 23: <x v=2/><x v=1/><s v=Cy/><s v=Dx/><n v=23/><n v=78/>
 cache record 24: <x v=2/><x v=1/><s v=Cy/><s v=Dy/><n v=24/><n v=77/>
 Values: values 3: "A" | "B" | "T"
-Values: values 4: "Ax" |  | 36
+Values: values 4: "Ax" | 36
 Values: values 5: "Ay" | "Bx" | 42
-Values: values 6:  | "By" | 58
-Values: values 7: "Ay Ergebnis" |  | 100
+Values: values 6: "By" | 58
+Values: values 7: "Ay Ergebnis" | 100
 Values: values 8: "Az" | "Bx" | 74
-Values: values 9:  | "By" | 90
-Values: values 10: "Az Ergebnis" |  | 164
-Values: values 11: "Gesamtergebnis" |  | 300
+Values: values 9: "By" | 90
+Values: values 10: "Az Ergebnis" | 164
+Values: values 11: "Gesamtergebnis" | 300
 Values: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 compact=0 compactData=0 dataCaption=Werte indent=0 itemPrintTitles=1 mergeItem=1 multipleFieldFilters=0 useAutoFormatting=1
 Values: pivot PivotTable1 field 0 axis=axisRow compact=0 outline=0 showAll=0: <items><item sd=0 x=0/><item x=1/><item x=2/><item t=default/></items>
 Values: pivot PivotTable1 field 1 axis=axisRow compact=0 outline=0 showAll=0: <items><item x=0/><item x=1/><item t=default/></items>
@@ -1247,14 +1247,14 @@ cache record 24: <x v=2/><x v=1/><s v=Cy/><s v=Dy/><n v=24/><n v=77/>
 Values: values 3: "A" | "B" | "T"
 Values: values 4: "Ax" | "Bx" | 10
 Values: values 5: "Ax" | "By" | 26
-Values: values 6: "Ax Ergebnis" |  | 36
+Values: values 6: "Ax Ergebnis" | 36
 Values: values 7: "Ay" | "Bx" | 42
 Values: values 8: "Ay" | "By" | 58
-Values: values 9: "Ay Ergebnis" |  | 100
+Values: values 9: "Ay Ergebnis" | 100
 Values: values 10: "Az" | "Bx" | 74
 Values: values 11: "Az" | "By" | 90
-Values: values 12: "Az Ergebnis" |  | 164
-Values: values 13: "Gesamtergebnis" |  | 300
+Values: values 12: "Az Ergebnis" | 164
+Values: values 13: "Gesamtergebnis" | 300
 Values: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 compact=0 compactData=0 dataCaption=Werte indent=0 itemPrintTitles=1 mergeItem=1 multipleFieldFilters=0 useAutoFormatting=1
 Values: pivot PivotTable1 field 0 axis=axisRow compact=0 outline=0 showAll=0: <items><item x=0/><item x=1/><item x=2/><item t=default/></items> <extLst><ext uri={2946ED86-A175-432a-8AC1-64E0C546D7DE}><pivotField fillDownLabels=1/></ext></extLst>
 Values: pivot PivotTable1 field 1 axis=axisRow compact=0 outline=0 showAll=0: <items><item x=0/><item x=1/><item t=default/></items>
@@ -1961,10 +1961,10 @@ cache record 60: <x v=0/><x v=4/><x v=5/><d v=2023-11-30T00:00:00/><n v=102.36/>
 Values: values 2: "Units" | "(Alle)" | "Product" | "Elderberries"
 Values: values 4: "T" | "Spaltenbeschriftungen"
 Values: values 5: "Zeilenbeschriftungen" | "Ann" | "Bob" | "Dee" | "Eve" | "Flo" | "Gesamtergebnis"
-Values: values 6: "East" |  | 831.8 | 510.69 | 395.75 |  | 1738.24
-Values: values 7: "North" |  | 601.73 |  | 1415.07 | 17.84 | 2034.6399999999999
-Values: values 8: "South" | 297.93 |  |  | 886.56 |  | 1184.49
-Values: values 9: "West" |  |  |  | 612.44 |  | 612.44
+Values: values 6: "East" | 831.8 | 510.69 | 395.75 | 1738.24
+Values: values 7: "North" | 601.73 | 1415.07 | 17.84 | 2034.6399999999999
+Values: values 8: "South" | 297.93 | 886.56 | 1184.49
+Values: values 9: "West" | 612.44 | 612.44
 Values: values 10: "Gesamtergebnis" | 297.93 | 1433.53 | 510.69 | 3309.82 | 17.84 | 5569.8099999999995
 Values: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 pageWrap=1 useAutoFormatting=1
 Values: pivot PivotTable1 field 0 axis=axisRow showAll=0: <items><item x=1/><item x=3/><item x=2/><item x=0/><item t=default/></items>
@@ -2254,12 +2254,12 @@ cache record 23: <x v=4/><x v=0/><s v=Mo/><n v=23/>
 cache record 24: <x v=5/><x v=3/><s v=Alpha/><n v=24/>
 Values: values 3: "T" | "Spaltenbeschriftungen"
 Values: values 4: "Zeilenbeschriftungen" | "Mo" | "Di" | "Fr" | "So" | "Gesamtergebnis"
-Values: values 5: "Jan" | 16 | 28 |  |  | 44
-Values: values 6: "Feb" | 20 | 32 |  |  | 52
-Values: values 7: "Mrz" |  |  | 14 | 26 | 40
-Values: values 8: "Mai" |  |  | 24 | 36 | 60
-Values: values 9: "Okt" |  |  | 34 | 22 | 56
-Values: values 10: "Dez" | 30 | 18 |  |  | 48
+Values: values 5: "Jan" | 16 | 28 | 44
+Values: values 6: "Feb" | 20 | 32 | 52
+Values: values 7: "Mrz" | 14 | 26 | 40
+Values: values 8: "Mai" | 24 | 36 | 60
+Values: values 9: "Okt" | 34 | 22 | 56
+Values: values 10: "Dez" | 30 | 18 | 48
 Values: values 11: "Gesamtergebnis" | 66 | 78 | 72 | 84 | 300
 Values: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
 Values: pivot PivotTable1 field 0 axis=axisRow showAll=0: <items><item x=1/><item x=3/><item x=0/><item x=5/><item x=4/><item x=2/><item t=default/></items>
@@ -2348,12 +2348,12 @@ cache record 23: <x v=4/><x v=0/><s v=Mo/><n v=23/>
 cache record 24: <x v=5/><x v=3/><s v=Alpha/><n v=24/>
 Values: values 3: "T" | "Spaltenbeschriftungen"
 Values: values 4: "Zeilenbeschriftungen" | "Mo" | "Di" | "Fr" | "So" | "Gesamtergebnis"
-Values: values 5: "Jan" | 16 | 28 |  |  | 44
-Values: values 6: "Feb" | 20 | 32 |  |  | 52
-Values: values 7: "Mrz" |  |  | 14 | 26 | 40
-Values: values 8: "Mai" |  |  | 24 | 36 | 60
-Values: values 9: "Okt" |  |  | 34 | 22 | 56
-Values: values 10: "Dez" | 30 | 18 |  |  | 48
+Values: values 5: "Jan" | 16 | 28 | 44
+Values: values 6: "Feb" | 20 | 32 | 52
+Values: values 7: "Mrz" | 14 | 26 | 40
+Values: values 8: "Mai" | 24 | 36 | 60
+Values: values 9: "Okt" | 34 | 22 | 56
+Values: values 10: "Dez" | 30 | 18 | 48
 Values: values 11: "Gesamtergebnis" | 66 | 78 | 72 | 84 | 300
 Values: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 customListSort=0 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
 Values: pivot PivotTable1 field 0 axis=axisRow showAll=0: <items><item x=1/><item x=3/><item x=0/><item x=5/><item x=4/><item x=2/><item t=default/></items>
@@ -2442,12 +2442,12 @@ cache record 23: <x v=4/><x v=0/><s v=Mo/><n v=23/>
 cache record 24: <x v=5/><x v=3/><s v=Alpha/><n v=24/>
 Values: values 3: "T" | "Spaltenbeschriftungen"
 Values: values 4: "Zeilenbeschriftungen" | "So" | "Mo" | "Fr" | "Di" | "Gesamtergebnis"
-Values: values 5: "Dez" |  | 30 |  | 18 | 48
-Values: values 6: "Feb" |  | 20 |  | 32 | 52
-Values: values 7: "Jan" |  | 16 |  | 28 | 44
-Values: values 8: "Mai" | 36 |  | 24 |  | 60
-Values: values 9: "Mrz" | 26 |  | 14 |  | 40
-Values: values 10: "Okt" | 22 |  | 34 |  | 56
+Values: values 5: "Dez" | 30 | 18 | 48
+Values: values 6: "Feb" | 20 | 32 | 52
+Values: values 7: "Jan" | 16 | 28 | 44
+Values: values 8: "Mai" | 36 | 24 | 60
+Values: values 9: "Mrz" | 26 | 14 | 40
+Values: values 10: "Okt" | 22 | 34 | 56
 Values: values 11: "Gesamtergebnis" | 84 | 66 | 72 | 78 | 300
 Values: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 customListSort=0 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
 Values: pivot PivotTable1 field 0 axis=axisRow showAll=0 sortType=ascending: <items><item x=2/><item x=3/><item x=1/><item x=5/><item x=0/><item x=4/><item t=default/></items>
@@ -2528,12 +2528,12 @@ cache record 23: <x v=4/><s v=Fr/><x v=1/><n v=23/>
 cache record 24: <x v=5/><s v=So/><x v=2/><n v=24/>
 Values: values 3: "T" | "Spaltenbeschriftungen"
 Values: values 4: "Zeilenbeschriftungen" | "Alpha" | "Mo" | "Zeta" | "Gesamtergebnis"
-Values: values 5: "Dez" | 48 |  |  | 48
-Values: values 6: "Feb" |  |  | 52 | 52
-Values: values 7: "Jan" |  | 44 |  | 44
-Values: values 8: "Mai" | 60 |  |  | 60
-Values: values 9: "Mrz" |  |  | 40 | 40
-Values: values 10: "Okt" |  | 56 |  | 56
+Values: values 5: "Dez" | 48 | 48
+Values: values 6: "Feb" | 52 | 52
+Values: values 7: "Jan" | 44 | 44
+Values: values 8: "Mai" | 60 | 60
+Values: values 9: "Mrz" | 40 | 40
+Values: values 10: "Okt" | 56 | 56
 Values: values 11: "Gesamtergebnis" | 108 | 100 | 92 | 300
 Values: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 customListSort=0 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
 Values: pivot PivotTable1 field 0 axis=axisRow showAll=0: <items><item x=2/><item x=3/><item x=1/><item x=5/><item x=0/><item x=4/><item t=default/></items>
@@ -3791,15 +3791,15 @@ cache record 22: <x v=2/><x v=1/><s v=Cx/><s v=Dy/><n v=22/><n v=79/>
 cache record 23: <x v=2/><x v=1/><s v=Cy/><s v=Dx/><n v=23/><n v=78/>
 cache record 24: <x v=2/><x v=1/><s v=Cy/><s v=Dy/><n v=24/><n v=77/>
 Values: values 3: "Zeilenbeschriftungen" | "T"
-Values: values 4: "Ax" | 
+Values: values 4: "Ax"
 Values: values 5: "Bx" | 10
 Values: values 6: "By" | 26
 Values: values 7: "Ax Ergebnis" | 36
-Values: values 8: "Ay" | 
+Values: values 8: "Ay"
 Values: values 9: "Bx" | 42
 Values: values 10: "By" | 58
 Values: values 11: "Ay Ergebnis" | 100
-Values: values 12: "Az" | 
+Values: values 12: "Az"
 Values: values 13: "Bx" | 74
 Values: values 14: "By" | 90
 Values: values 15: "Az Ergebnis" | 164
@@ -4044,15 +4044,12 @@ Values: values 3: "A" | "B" | "T"
 Values: values 4: "Ax" | "Bx" | 10
 Values: values 5: "By" | 26
 Values: values 6: "Ax Ergebnis" | 36
-Values: values 7: 
 Values: values 8: "Ay" | "Bx" | 42
 Values: values 9: "By" | 58
 Values: values 10: "Ay Ergebnis" | 100
-Values: values 11: 
 Values: values 12: "Az" | "Bx" | 74
 Values: values 13: "By" | 90
 Values: values 14: "Az Ergebnis" | 164
-Values: values 15: 
 Values: values 16: "Gesamtergebnis" | 300
 Values: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 compact=0 compactData=0 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
 Values: pivot PivotTable1 field 0 axis=axisRow compact=0 insertBlankRow=1 insertPageBreak=1 outline=0 showAll=0: <items><item x=0/><item x=1/><item x=2/><item t=default/></items>
@@ -5080,17 +5077,17 @@ cache record 23: <x v=2/><x v=1/><x v=1/><s v=Dx/><n v=23/><n v=78/>
 cache record 24: <x v=2/><x v=1/><x v=1/><s v=Dy/><n v=24/><n v=77/>
 Values: values 3: "T" | "Spaltenbeschriftungen"
 Values: values 4: "Zeilenbeschriftungen" | "Cx" | "Cy" | "Gesamtergebnis"
-Values: values 5: "Ax" |  |  | 
+Values: values 5: "Ax"
 Values: values 6: "Bx" | 3 | 7 | 10
 Values: values 7: "By" | 11 | 15 | 26
 Values: values 8: "Ax Summe" | 14 | 22 | 36
 Values: values 9: "Ax Anzahl" | 4 | 4 | 8
-Values: values 10: "Ay" |  |  | 
+Values: values 10: "Ay"
 Values: values 11: "Bx" | 19 | 23 | 42
 Values: values 12: "By" | 27 | 31 | 58
 Values: values 13: "Ay Summe" | 46 | 54 | 100
 Values: values 14: "Ay Anzahl" | 4 | 4 | 8
-Values: values 15: "Az" |  |  | 
+Values: values 15: "Az"
 Values: values 16: "Bx" | 35 | 39 | 74
 Values: values 17: "By" | 43 | 47 | 90
 Values: values 18: "Az Summe" | 78 | 86 | 164
@@ -5781,24 +5778,6 @@ cache record 21: <x v=2/><x v=1/><x v=0/><s v=Dx/><n v=21/><n v=80/>
 cache record 22: <x v=2/><x v=1/><x v=0/><s v=Dy/><n v=22/><n v=79/>
 cache record 23: <x v=2/><x v=1/><x v=1/><s v=Dx/><n v=23/><n v=78/>
 cache record 24: <x v=2/><x v=1/><x v=1/><s v=Dy/><n v=24/><n v=77/>
-Values: values 3:  |  | 
-Values: values 4:  |  | 
-Values: values 5:  |  | 
-Values: values 6:  |  | 
-Values: values 7:  |  | 
-Values: values 8:  |  | 
-Values: values 9:  |  | 
-Values: values 10:  |  | 
-Values: values 11:  |  | 
-Values: values 12:  |  | 
-Values: values 13:  |  | 
-Values: values 14:  |  | 
-Values: values 15:  |  | 
-Values: values 16:  |  | 
-Values: values 17:  |  | 
-Values: values 18:  |  | 
-Values: values 19:  |  | 
-Values: values 20:  |  | 
 Values: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 outlineData=1 useAutoFormatting=1
 Values: pivot PivotTable1 field 0 showAll=0: 
 Values: pivot PivotTable1 field 1 showAll=0: 

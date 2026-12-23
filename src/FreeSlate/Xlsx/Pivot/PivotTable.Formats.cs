@@ -67,10 +67,11 @@ public sealed partial class PivotTable
         ArgumentNullException.ThrowIfNull(change);
         change.Check();
         Sheet.Formattable("formatCells");
-        foreach (var range in Ranges(area))
-            Sheet.FormatCells(range, change);
+        var ranges = Ranges(area);
         if (PreserveFormatting)
-            PivotFormats.Add(this, [area], change);
+            PivotFormats.Add(this, [area], PivotFormats.Aligned(this, ranges, change));
+        foreach (var range in ranges)
+            Sheet.FormatCells(range, change);
     }
 
     /// <summary>Formats a part of the table named as in <see cref="Area"/>.</summary>
@@ -84,6 +85,6 @@ public sealed partial class PivotTable
         foreach (var range in Ranges(area))
             Sheet.LineCells(range, sides, style, color);
         if (PreserveFormatting)
-            PivotFormats.Add(this, [area], new FormatChange(), Stylesheet.Lines(sides, Worksheet.Line(style, color)));
+            PivotFormats.Add(this, [area], new FormatChange(), PivotFormats.Lines(sides, Worksheet.Line(style, color)));
     }
 }

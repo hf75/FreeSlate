@@ -83,6 +83,7 @@ sealed class PivotLabels
 {
     readonly Dictionary<long, PivotLabel> labels = [];
     readonly Dictionary<long, bool> fields = [];
+    readonly HashSet<long> spaced = [];
     readonly List<RangeRef> plain = [];
 
     public PivotLabels(IEnumerable<PivotTable> tables)
@@ -107,6 +108,12 @@ sealed class PivotLabels
 
     /// <summary>The cells with a button that filters a field, by their keys, and whether the field is filtered.</summary>
     public IReadOnlyDictionary<long, bool> Fields => fields;
+
+    /// <summary>
+    /// Whether a cell is as wide as one with a filter's button although it shows none: the caption of the data fields in a
+    /// column of their own beside the row fields (measured: make p10, "tabular, two data fields on the rows", and p8, merged).
+    /// </summary>
+    public bool Spaced(int row, int column) => spaced.Count > 0 && spaced.Contains(Grid.Key(row, column));
 
     /// <summary>The ranges without gridlines inside.</summary>
     public IReadOnlyList<RangeRef> Plain => plain;
@@ -178,7 +185,11 @@ sealed class PivotLabels
             return;
         // The compact fields of a column share the caption and its button.
         foreach (var place in frame.Places.Distinct())
+        {
             Add(frame.Data.Row - 1, frame.Body.Column + place, definition.RowFields.Where((_, k) => frame.Places[k] == place));
+            if (definition.RowFields.Where((_, k) => frame.Places[k] == place).All(f => f == -2))
+                spaced.Add(Grid.Key(frame.Data.Row - 1, frame.Body.Column + place));
+        }
         var columns = definition.ColumnFields;
         if (columns.Count == 0 || definition.FirstHeaderRow == 0 || Innermost(columns) < 0)
             return;

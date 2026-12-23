@@ -28,6 +28,7 @@ public static class PivotData
         ["quarters"] = Quarters,
         ["calendar"] = Calendar,
         ["forms"] = Forms,
+        ["places"] = Places,
     };
 
     /// <summary>A generator of numbers that gives the same series on every machine.</summary>
@@ -172,6 +173,27 @@ public static class PivotData
             Put(8, r < 4 ? r : day + (r == 5 ? 0.25 : 0), r < 4 ? "0" : "dd.mm.yyyy");
             Put(9, day, r < 5 ? "dd.mm.yyyy" : "yyyy-mm-dd");
             sheet.SetValue(r, 10, r);
+        }
+        return book;
+    }
+
+    /// <summary>
+    /// Names of places no sheet can have, the name of a sheet there is, one twice but for its letters' case, a blank one and
+    /// a number; notes longer than a column is wide, and numbers of thirteen digits. No dates.
+    /// </summary>
+    static Workbook Places()
+    {
+        var (book, sheet) = Book("Place", "Note", "Big", "N");
+        object?[] places = ["a/b", "P", "A place with a name that is longer than one of a sheet", "[b]:c*", "'q'", "History", null, 5d, "a?b", "Data", "Verlauf"];
+        for (var r = 0; r < places.Length; r++)
+        {
+            if (places[r] is string text)
+                sheet.SetValue(r + 1, 0, text);
+            else if (places[r] is double number)
+                sheet.SetValue(r + 1, 0, number);
+            sheet.SetValue(r + 1, 1, r % 4 == 1 ? "a note that takes far more than a column has" : "short");
+            sheet.SetValue(r + 1, 2, r % 4 == 2 ? 1234567890123d + r : r);
+            sheet.SetValue(r + 1, 3, r + 1);
         }
         return book;
     }

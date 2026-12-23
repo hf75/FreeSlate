@@ -2023,7 +2023,7 @@ P: cell A5 filled <alignment horizontal=left/>
 P: cell B5 filled
 P: cell A6 filled <alignment horizontal=left/>
 P: cell B6 filled
-Tabelle1: table <table displayName=Tabelle1 id=1 name=Tabelle1 ref=A1:D47 totalsRowShown=0><autoFilter ref=A1:D47/><tableColumns><tableColumn dataDxfId=1 id=1 name=When/><tableColumn dataDxfId=0 id=2 name=Day/><tableColumn id=3 name=Kind/><tableColumn id=4 name=Amount/></tableColumns><tableStyleInfo name=TableStyleMedium2 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/></table>
+Tabelle1: table <table displayName=Tabelle1 id=1 name=Tabelle1 ref=A1:D47 totalsRowShown=0><autoFilter ref=A1:D47/><tableColumns><tableColumn dataDxfId="dd/mm/yyyy\ hh:mm" id=1 name=When/><tableColumn dataDxfId=dd/mm/yyyy id=2 name=Day/><tableColumn id=3 name=Kind/><tableColumn id=4 name=Amount/></tableColumns><tableStyleInfo name=TableStyleMedium2 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/></table>
 Tabelle1: values 1: "When" | "Day" | "Kind" | "Amount"
 Tabelle1: values 2: 45175.77569444444 | 45175 | "in" | 41
 Tabelle1: values 3: 45318.15625 | 45318 | "in" | 173
@@ -2148,7 +2148,7 @@ P: cell A7 filled <alignment horizontal=left/>
 P: cell B7 filled
 P: cell A8 filled <alignment horizontal=left/>
 P: cell B8 filled
-Tabelle1: table <table displayName=Tabelle1 id=1 name=Tabelle1 ref=A1:D13 totalsRowShown=0><autoFilter ref=A1:D13/><tableColumns><tableColumn dataDxfId=1 id=1 name=When/><tableColumn dataDxfId=0 id=2 name=Day/><tableColumn id=3 name=Kind/><tableColumn id=4 name=Amount/></tableColumns><tableStyleInfo name=TableStyleMedium2 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/></table>
+Tabelle1: table <table displayName=Tabelle1 id=1 name=Tabelle1 ref=A1:D13 totalsRowShown=0><autoFilter ref=A1:D13/><tableColumns><tableColumn dataDxfId="dd/mm/yyyy\ hh:mm" id=1 name=When/><tableColumn dataDxfId=dd/mm/yyyy id=2 name=Day/><tableColumn id=3 name=Kind/><tableColumn id=4 name=Amount/></tableColumns><tableStyleInfo name=TableStyleMedium2 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/></table>
 Tabelle1: values 1: "When" | "Day" | "Kind" | "Amount"
 Tabelle1: values 2: 44917.35486111111 | 44917 | "out" | 114
 Tabelle1: values 3: 44911.92013888889 | 44911 | "out" | 159
@@ -2251,7 +2251,7 @@ P: cell A33 filled <alignment horizontal=left indent=1/>
 P: cell B33 filled
 P: cell A34 filled <alignment horizontal=left/>
 P: cell B34 filled
-Tabelle1: table <table displayName=Tabelle1 id=1 name=Tabelle1 ref=A1:D3 totalsRowShown=0><autoFilter ref=A1:D3/><tableColumns><tableColumn dataDxfId=1 id=1 name=When/><tableColumn dataDxfId=0 id=2 name=Day/><tableColumn id=3 name=Kind/><tableColumn id=4 name=Amount/></tableColumns><tableStyleInfo name=TableStyleMedium2 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/></table>
+Tabelle1: table <table displayName=Tabelle1 id=1 name=Tabelle1 ref=A1:D3 totalsRowShown=0><autoFilter ref=A1:D3/><tableColumns><tableColumn dataDxfId="dd/mm/yyyy\ hh:mm" id=1 name=When/><tableColumn dataDxfId=dd/mm/yyyy id=2 name=Day/><tableColumn id=3 name=Kind/><tableColumn id=4 name=Amount/></tableColumns><tableStyleInfo name=TableStyleMedium2 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/></table>
 Tabelle1: values 1: "When" | "Day" | "Kind" | "Amount"
 Tabelle1: values 2: 44888.638194444444 | 44888 | "in" | 112
 Tabelle1: values 3: 44888.618055555555 | 44888 | "in" | 193
@@ -2579,7 +2579,7 @@ P: cell A10 filled <alignment horizontal=left indent=1/>
 P: cell B10 filled
 P: cell A11 filled <alignment horizontal=left/>
 P: cell B11 filled
-Tabelle1: table <table displayName=Tabelle1 id=1 name=Tabelle1 ref=A1:F28 totalsRowShown=0><autoFilter ref=A1:F28/><tableColumns><tableColumn id=1 name=Region/><tableColumn id=2 name=Product/><tableColumn id=3 name=Rep/><tableColumn dataDxfId=0 id=4 name=Date/><tableColumn id=5 name=Amount/><tableColumn id=6 name=Units/></tableColumns><tableStyleInfo name=TableStyleMedium2 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/></table>
+Tabelle1: table <table displayName=Tabelle1 id=1 name=Tabelle1 ref=A1:F28 totalsRowShown=0><autoFilter ref=A1:F28/><tableColumns><tableColumn id=1 name=Region/><tableColumn id=2 name=Product/><tableColumn id=3 name=Rep/><tableColumn dataDxfId=dd/mm/yyyy id=4 name=Date/><tableColumn id=5 name=Amount/><tableColumn id=6 name=Units/></tableColumns><tableStyleInfo name=TableStyleMedium2 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/></table>
 Tabelle1: values 1: "Region" | "Product" | "Rep" | "Date" | "Amount" | "Units"
 Tabelle1: values 2: "East" | "Elderberries" | "Bob" | 45645 | 831.8 | 25
 Tabelle1: values 3: "East" | "Apples" | "Dee" | 45098 | 426.18 | 37
@@ -4688,7 +4688,7 @@ P: cell A9 filled <alignment horizontal=left/>
 P: cell B9 filled
 P: cell C9 filled
 P: cell D9 filled
-Tabelle1: table <table displayName=Tabelle1 id=1 name=Tabelle1 ref=A1:D91 totalsRowShown=0><autoFilter ref=A1:D91/><tableColumns><tableColumn dataDxfId=1 id=1 name=When/><tableColumn dataDxfId=0 id=2 name=Day/><tableColumn id=3 name=Kind/><tableColumn id=4 name=Amount/></tableColumns><tableStyleInfo name=TableStyleMedium2 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/></table>
+Tabelle1: table <table displayName=Tabelle1 id=1 name=Tabelle1 ref=A1:D91 totalsRowShown=0><autoFilter ref=A1:D91/><tableColumns><tableColumn dataDxfId="dd/mm/yyyy\ hh:mm" id=1 name=When/><tableColumn dataDxfId=dd/mm/yyyy id=2 name=Day/><tableColumn id=3 name=Kind/><tableColumn id=4 name=Amount/></tableColumns><tableStyleInfo name=TableStyleMedium2 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/></table>
 Tabelle1: values 1: "When" | "Day" | "Kind" | "Amount"
 Tabelle1: values 2: 44888.618055555555 | 44888 | "in" | 193
 Tabelle1: values 3: 44917.34375 | 44917 | "in" | 39
@@ -5409,7 +5409,7 @@ P: cell A10 filled <alignment horizontal=left indent=1/>
 P: cell B10 filled
 P: cell A11 filled <alignment horizontal=left/>
 P: cell B11 filled
-Tabelle1: table <table displayName=Tabelle1 id=1 name=Tabelle1 ref=A1:F28 totalsRowShown=0><autoFilter ref=A1:F28/><tableColumns><tableColumn id=1 name=Region/><tableColumn id=2 name=Product/><tableColumn id=3 name=Rep/><tableColumn dataDxfId=0 id=4 name=Date/><tableColumn id=5 name=Amount/><tableColumn id=6 name=Units/></tableColumns><tableStyleInfo name=TableStyleMedium2 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/></table>
+Tabelle1: table <table displayName=Tabelle1 id=1 name=Tabelle1 ref=A1:F28 totalsRowShown=0><autoFilter ref=A1:F28/><tableColumns><tableColumn id=1 name=Region/><tableColumn id=2 name=Product/><tableColumn id=3 name=Rep/><tableColumn dataDxfId=dd/mm/yyyy id=4 name=Date/><tableColumn id=5 name=Amount/><tableColumn id=6 name=Units/></tableColumns><tableStyleInfo name=TableStyleMedium2 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/></table>
 Tabelle1: values 1: "Region" | "Product" | "Rep" | "Date" | "Amount" | "Units"
 Tabelle1: values 2: "East" | "Elderberries" | "Bob" | 45645 | 831.8 | 25
 Tabelle1: values 3: "East" | "Apples" | "Dee" | 45098 | 426.18 | 37
@@ -5712,7 +5712,7 @@ P: cell C5 filled
 P: cell D5 filled
 P: cell E5 filled
 P: cell F5 filled
-Tabelle1: table <table displayName=Tabelle1 id=1 name=Tabelle1 ref=A1:D4 totalsRowShown=0><autoFilter ref=A1:D4/><tableColumns><tableColumn dataDxfId=1 id=1 name=Time/><tableColumn id=2 name=Span/><tableColumn dataDxfId=0 id=3 name=Early/><tableColumn id=4 name=Amount/></tableColumns><tableStyleInfo name=TableStyleMedium2 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/></table>
+Tabelle1: table <table displayName=Tabelle1 id=1 name=Tabelle1 ref=A1:D4 totalsRowShown=0><autoFilter ref=A1:D4/><tableColumns><tableColumn dataDxfId=hh:mm:ss id=1 name=Time/><tableColumn id=2 name=Span/><tableColumn dataDxfId=dd/mm/yyyy id=3 name=Early/><tableColumn id=4 name=Amount/></tableColumns><tableStyleInfo name=TableStyleMedium2 showColumnStripes=0 showFirstColumn=0 showLastColumn=0 showRowStripes=1/></table>
 Tabelle1: values 1: "Time" | "Span" | "Early" | "Amount"
 Tabelle1: values 2: 0.25 | 0.5 | 120 | 12
 Tabelle1: values 3: 0.25 | 2 | 80 | 8

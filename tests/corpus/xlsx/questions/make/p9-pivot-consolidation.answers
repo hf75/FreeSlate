@@ -81,7 +81,7 @@ Values: values 3: "Summe von Wert" | "Spaltenbeschriftungen"
 Values: values 4: "Zeilenbeschriftungen" | "Jan" | "Feb" | "Mar" | "Apr" | "Gesamtergebnis"
 Values: values 5: "Cards" | 15 | 14 | 17 | 16 | 62
 Values: values 6: "Ink" | 38 | 37 | 44 | 36 | 155
-Values: values 7: "Paper" | 7 |  | 9 |  | 16
+Values: values 7: "Paper" | 7 | 9 | 16
 Values: values 8: "Pens" | 20 | 20 | 24 | 20 | 84
 Values: values 9: "Gesamtergebnis" | 80 | 71 | 94 | 72 | 317
 Values: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 outline=1 outlineData=1 useAutoFormatting=1
@@ -173,7 +173,7 @@ Values: values 3: "Summe von Wert" | "Spaltenbeschriftungen"
 Values: values 4: "Zeilenbeschriftungen" | "Jan" | "Feb" | "Mar" | "Apr" | "Gesamtergebnis"
 Values: values 5: "Cards" | 15 | 14 | 17 | 16 | 62
 Values: values 6: "Ink" | 38 | 37 | 44 | 36 | 155
-Values: values 7: "Paper" | 7 |  | 9 |  | 16
+Values: values 7: "Paper" | 7 | 9 | 16
 Values: values 8: "Pens" | 20 | 20 | 24 | 20 | 84
 Values: values 9: "Gesamtergebnis" | 80 | 71 | 94 | 72 | 317
 Values: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 outline=1 outlineData=1 useAutoFormatting=1
@@ -239,7 +239,7 @@ Values: values 1: "Seite1" | "(Alle)"
 Values: values 3: "Summe von Wert" | "Spaltenbeschriftungen"
 Values: values 4: "Zeilenbeschriftungen" | "Jan" | "Feb" | "Mar" | "Gesamtergebnis"
 Values: values 5: "Ink" | 4 | 5 | 6 | 15
-Values: values 6: "Paper" | 7 |  | 9 | 16
+Values: values 6: "Paper" | 7 | 9 | 16
 Values: values 7: "Pens" | 1 | 2 | 3 | 6
 Values: values 8: "Gesamtergebnis" | 12 | 7 | 18 | 37
 Values: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 outline=1 outlineData=1 useAutoFormatting=1
@@ -253,7 +253,7 @@ Values: pivot PivotTable1 <colFields><field x=1/></colFields>
 Values: pivot PivotTable1 <pageFields><pageField fld=3 hier=-1/></pageFields>
 Values: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
 Values: pivot PivotTable1 extension <pivotTableDefinition hideValuesRow=1/>
-== three ranges, two filters	BEE9740CD479
+== three ranges, two filters	016B9B03894E
 sheet 1 Values
 Values: cols A:A width=22.425781 customWidth=1 bestFit=1
 Values: cols B:B width=23.710938 customWidth=1 bestFit=1
@@ -302,48 +302,48 @@ Values: cell D10 filled
 Values: cell E10 filled
 Values: cell F10 filled
 cache createdVersion=8 minRefreshableVersion=3 recordCount=29 refreshedVersion=8
-cache <cacheSource type=consolidation><consolidation autoPage=0><pages><page><pageItem name=Up/><pageItem name=Down/><pageItem name=Up/></page><page><pageItem name=First/><pageItem name=First/><pageItem name=Second/></page></pages><rangeSets><rangeSet i1=0 i2=0 ref=A1:C3 sheet=North/><rangeSet i1=1 i2=1 ref=A1:D4 sheet=North/><rangeSet i1=2 i2=2 ref=A1:E5 sheet=South/></rangeSets></consolidation></cacheSource>
+cache <cacheSource type=consolidation><consolidation autoPage=0><pages><page><pageItem name=Up/><pageItem name=Up/><pageItem name=Down/></page><page><pageItem name=Second/><pageItem name=First/><pageItem name=First/></page></pages><rangeSets><rangeSet i1=0 i2=0 ref=A1:C3 sheet=North/><rangeSet i1=1 i2=1 ref=A1:D4 sheet=North/><rangeSet i1=2 i2=2 ref=A1:E5 sheet=South/></rangeSets></consolidation></cacheSource>
 cache <cacheField name=Zeile numFmtId=0><sharedItems><s v=Pens/><s v=Ink/><s v=Paper/><s v=Cards/></sharedItems></cacheField>
 cache <cacheField name=Spalte numFmtId=0><sharedItems><s v=Jan/><s v=Feb/><s v=Mar/><s v=Apr/></sharedItems></cacheField>
 cache <cacheField name=Wert numFmtId=0><sharedItems containsBlank=1 containsInteger=1 containsNumber=1 containsString=0 maxValue=25 minValue=1><n v=1/><n v=2/><n v=4/><n v=5/><n v=3/><n v=6/><n v=7/><m/><n v=9/><n v=10/><n v=11/><n v=12/><n v=13/><n v=14/><n v=15/><n v=16/><n v=17/><n v=18/><n v=19/><n v=20/><n v=21/><n v=22/><n v=23/><n v=24/><n v=25/></sharedItems></cacheField>
 cache <cacheField name=Seite1 numFmtId=0><sharedItems><s v=Up/><s v=Down/></sharedItems></cacheField>
-cache <cacheField name=Seite2 numFmtId=0><sharedItems><s v=First/><s v=Second/></sharedItems></cacheField>
+cache <cacheField name=Seite2 numFmtId=0><sharedItems><s v=Second/><s v=First/></sharedItems></cacheField>
 cache record 1: <x v=0/><x v=0/><x v=0/><x v=0/><x v=0/>
 cache record 2: <x v=0/><x v=1/><x v=1/><x v=0/><x v=0/>
 cache record 3: <x v=1/><x v=0/><x v=2/><x v=0/><x v=0/>
 cache record 4: <x v=1/><x v=1/><x v=3/><x v=0/><x v=0/>
-cache record 5: <x v=0/><x v=0/><x v=0/><x v=1/><x v=0/>
-cache record 6: <x v=0/><x v=1/><x v=1/><x v=1/><x v=0/>
-cache record 7: <x v=0/><x v=2/><x v=4/><x v=1/><x v=0/>
-cache record 8: <x v=1/><x v=0/><x v=2/><x v=1/><x v=0/>
-cache record 9: <x v=1/><x v=1/><x v=3/><x v=1/><x v=0/>
-cache record 10: <x v=1/><x v=2/><x v=5/><x v=1/><x v=0/>
-cache record 11: <x v=2/><x v=0/><x v=6/><x v=1/><x v=0/>
-cache record 12: <x v=2/><x v=1/><x v=7/><x v=1/><x v=0/>
-cache record 13: <x v=2/><x v=2/><x v=8/><x v=1/><x v=0/>
-cache record 14: <x v=1/><x v=1/><x v=9/><x v=0/><x v=1/>
-cache record 15: <x v=1/><x v=0/><x v=10/><x v=0/><x v=1/>
-cache record 16: <x v=1/><x v=3/><x v=11/><x v=0/><x v=1/>
-cache record 17: <x v=1/><x v=2/><x v=12/><x v=0/><x v=1/>
-cache record 18: <x v=3/><x v=1/><x v=13/><x v=0/><x v=1/>
-cache record 19: <x v=3/><x v=0/><x v=14/><x v=0/><x v=1/>
-cache record 20: <x v=3/><x v=3/><x v=15/><x v=0/><x v=1/>
-cache record 21: <x v=3/><x v=2/><x v=16/><x v=0/><x v=1/>
-cache record 22: <x v=0/><x v=1/><x v=17/><x v=0/><x v=1/>
-cache record 23: <x v=0/><x v=0/><x v=18/><x v=0/><x v=1/>
-cache record 24: <x v=0/><x v=3/><x v=19/><x v=0/><x v=1/>
-cache record 25: <x v=0/><x v=2/><x v=20/><x v=0/><x v=1/>
-cache record 26: <x v=1/><x v=1/><x v=21/><x v=0/><x v=1/>
-cache record 27: <x v=1/><x v=0/><x v=22/><x v=0/><x v=1/>
-cache record 28: <x v=1/><x v=3/><x v=23/><x v=0/><x v=1/>
-cache record 29: <x v=1/><x v=2/><x v=24/><x v=0/><x v=1/>
+cache record 5: <x v=0/><x v=0/><x v=0/><x v=0/><x v=1/>
+cache record 6: <x v=0/><x v=1/><x v=1/><x v=0/><x v=1/>
+cache record 7: <x v=0/><x v=2/><x v=4/><x v=0/><x v=1/>
+cache record 8: <x v=1/><x v=0/><x v=2/><x v=0/><x v=1/>
+cache record 9: <x v=1/><x v=1/><x v=3/><x v=0/><x v=1/>
+cache record 10: <x v=1/><x v=2/><x v=5/><x v=0/><x v=1/>
+cache record 11: <x v=2/><x v=0/><x v=6/><x v=0/><x v=1/>
+cache record 12: <x v=2/><x v=1/><x v=7/><x v=0/><x v=1/>
+cache record 13: <x v=2/><x v=2/><x v=8/><x v=0/><x v=1/>
+cache record 14: <x v=1/><x v=1/><x v=9/><x v=1/><x v=1/>
+cache record 15: <x v=1/><x v=0/><x v=10/><x v=1/><x v=1/>
+cache record 16: <x v=1/><x v=3/><x v=11/><x v=1/><x v=1/>
+cache record 17: <x v=1/><x v=2/><x v=12/><x v=1/><x v=1/>
+cache record 18: <x v=3/><x v=1/><x v=13/><x v=1/><x v=1/>
+cache record 19: <x v=3/><x v=0/><x v=14/><x v=1/><x v=1/>
+cache record 20: <x v=3/><x v=3/><x v=15/><x v=1/><x v=1/>
+cache record 21: <x v=3/><x v=2/><x v=16/><x v=1/><x v=1/>
+cache record 22: <x v=0/><x v=1/><x v=17/><x v=1/><x v=1/>
+cache record 23: <x v=0/><x v=0/><x v=18/><x v=1/><x v=1/>
+cache record 24: <x v=0/><x v=3/><x v=19/><x v=1/><x v=1/>
+cache record 25: <x v=0/><x v=2/><x v=20/><x v=1/><x v=1/>
+cache record 26: <x v=1/><x v=1/><x v=21/><x v=1/><x v=1/>
+cache record 27: <x v=1/><x v=0/><x v=22/><x v=1/><x v=1/>
+cache record 28: <x v=1/><x v=3/><x v=23/><x v=1/><x v=1/>
+cache record 29: <x v=1/><x v=2/><x v=24/><x v=1/><x v=1/>
 Values: values 1: "Seite1" | "(Alle)"
 Values: values 2: "Seite2" | "(Alle)"
 Values: values 4: "Summe von Wert" | "Spaltenbeschriftungen"
 Values: values 5: "Zeilenbeschriftungen" | "Jan" | "Feb" | "Mar" | "Apr" | "Gesamtergebnis"
 Values: values 6: "Cards" | 15 | 14 | 17 | 16 | 62
 Values: values 7: "Ink" | 42 | 42 | 44 | 36 | 164
-Values: values 8: "Paper" | 7 |  | 9 |  | 16
+Values: values 8: "Paper" | 7 | 9 | 16
 Values: values 9: "Pens" | 21 | 22 | 24 | 20 | 87
 Values: values 10: "Gesamtergebnis" | 85 | 78 | 94 | 72 | 329
 Values: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 outline=1 outlineData=1 useAutoFormatting=1
@@ -351,7 +351,7 @@ Values: pivot PivotTable1 field 0 axis=axisRow showAll=0: <items><item x=3/><ite
 Values: pivot PivotTable1 field 1 axis=axisCol showAll=0: <items><item x=0/><item x=1/><item x=2/><item x=3/><item t=default/></items>
 Values: pivot PivotTable1 field 2 dataField=1 showAll=0: 
 Values: pivot PivotTable1 field 3 axis=axisPage showAll=0: <items><item x=1/><item x=0/><item t=default/></items>
-Values: pivot PivotTable1 field 4 axis=axisPage showAll=0: <items><item x=0/><item x=1/><item t=default/></items>
+Values: pivot PivotTable1 field 4 axis=axisPage showAll=0: <items><item x=1/><item x=0/><item t=default/></items>
 Values: pivot PivotTable1 <location colPageCount=1 firstDataCol=1 firstDataRow=2 firstHeaderRow=1 ref=A4:F10 rowPageCount=2/>
 Values: pivot PivotTable1 <rowFields><field x=0/></rowFields>
 Values: pivot PivotTable1 <colFields><field x=1/></colFields>
@@ -452,7 +452,7 @@ Values: values 6: "Summe von Wert" | "Spaltenbeschriftungen"
 Values: values 7: "Zeilenbeschriftungen" | "Jan" | "Feb" | "Mar" | "Apr" | "Gesamtergebnis"
 Values: values 8: "Cards" | 15 | 14 | 17 | 16 | 62
 Values: values 9: "Ink" | 38 | 37 | 44 | 36 | 155
-Values: values 10: "Paper" | 7 |  | 9 |  | 16
+Values: values 10: "Paper" | 7 | 9 | 16
 Values: values 11: "Pens" | 20 | 20 | 24 | 20 | 84
 Values: values 12: "Gesamtergebnis" | 80 | 71 | 94 | 72 | 317
 Values: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 outline=1 outlineData=1 useAutoFormatting=1
@@ -558,7 +558,7 @@ Values: values 4: "Summe von Wert" | "Spaltenbeschriftungen"
 Values: values 5: "Zeilenbeschriftungen" | "Jan" | "Feb" | "Mar" | "Apr" | "Gesamtergebnis"
 Values: values 6: "Cards" | 15 | 14 | 17 | 16 | 62
 Values: values 7: "Ink" | 38 | 37 | 44 | 36 | 155
-Values: values 8: "Paper" | 7 |  | 9 |  | 16
+Values: values 8: "Paper" | 7 | 9 | 16
 Values: values 9: "Pens" | 20 | 20 | 24 | 20 | 84
 Values: values 10: "Gesamtergebnis" | 80 | 71 | 94 | 72 | 317
 Values: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 outline=1 outlineData=1 useAutoFormatting=1
@@ -617,8 +617,8 @@ Values: cell E9 filled
 cache createdVersion=8 minRefreshableVersion=3 recordCount=15 refreshedVersion=8
 cache <cacheSource type=consolidation><consolidation autoPage=0><pages><page><pageItem name=West/></page></pages><rangeSets><rangeSet i1=0 ref=A1:D6 sheet=West/></rangeSets></consolidation></cacheSource>
 cache <cacheField name=Zeile numFmtId=0><sharedItems containsBlank=1 containsInteger=1 containsMixedTypes=1 containsNumber=1 maxValue=5 minValue=5><s v=Pens/><n v=5/><m/><b v=1/></sharedItems></cacheField>
-cache <cacheField name=Spalte numFmtId=0><sharedItems containsDate=1 containsMixedTypes=1 maxDate=2024-05-02T00:00:00 minDate=1900-01-06T18:40:04><s v=Jan/><n v=2024/><d v=2024-05-01T00:00:00/></sharedItems></cacheField>
-cache <cacheField name=Wert numFmtId=0><sharedItems containsBlank=1 containsDate=1 containsMixedTypes=1 maxDate=1899-12-31T00:35:04 minDate=1899-12-31T00:00:00><s v=none/><b v=1/><e v=#N/A/><n v=2.5/><d v=2023-03-15T00:00:00/><n v=0/><n v=1/><n v=2/><n v=3/><n v=8/><m/><n v=9/><n v=4/></sharedItems></cacheField>
+cache <cacheField name=Spalte numFmtId=0><sharedItems containsDate=1 containsMixedTypes=1><s v=Jan/><n v=2024/><d v=2024-05-01T00:00:00/></sharedItems></cacheField>
+cache <cacheField name=Wert numFmtId=0><sharedItems containsBlank=1 containsDate=1 containsMixedTypes=1><s v=none/><b v=1/><e v=#N/A/><n v=2.5/><d v=2023-03-15T00:00:00/><n v=0/><n v=1/><n v=2/><n v=3/><n v=8/><m/><n v=9/><n v=4/></sharedItems></cacheField>
 cache <cacheField name=Seite1 numFmtId=0><sharedItems><s v=West/></sharedItems></cacheField>
 cache record 1: <x v=0/><x v=0/><x v=0/><x v=0/>
 cache record 2: <x v=0/><x v=1/><x v=1/><x v=0/>
@@ -715,8 +715,8 @@ Values: cell G11 filled
 cache createdVersion=8 minRefreshableVersion=3 recordCount=24 refreshedVersion=8
 cache <cacheSource type=consolidation><consolidation autoPage=0><pages><page><pageItem name=North/><pageItem name=West/></page></pages><rangeSets><rangeSet i1=0 ref=A1:D4 sheet=North/><rangeSet i1=1 ref=A1:D6 sheet=West/></rangeSets></consolidation></cacheSource>
 cache <cacheField name=Zeile numFmtId=0><sharedItems containsBlank=1 containsInteger=1 containsMixedTypes=1 containsNumber=1 maxValue=5 minValue=5><s v=Pens/><s v=Ink/><s v=Paper/><n v=5/><m/><b v=1/></sharedItems></cacheField>
-cache <cacheField name=Spalte numFmtId=0><sharedItems containsDate=1 containsMixedTypes=1 maxDate=2024-05-02T00:00:00 minDate=1900-01-06T18:40:04><s v=Jan/><s v=Feb/><s v=Mar/><n v=2024/><d v=2024-05-01T00:00:00/></sharedItems></cacheField>
-cache <cacheField name=Wert numFmtId=0><sharedItems containsBlank=1 containsDate=1 containsMixedTypes=1 maxDate=1899-12-31T00:35:04 minDate=1899-12-31T00:00:00><n v=1/><n v=2/><n v=3/><n v=4/><n v=5/><n v=6/><n v=7/><m/><n v=9/><s v=none/><b v=1/><e v=#N/A/><n v=2.5/><d v=2023-03-15T00:00:00/><n v=0/><n v=8/></sharedItems></cacheField>
+cache <cacheField name=Spalte numFmtId=0><sharedItems containsDate=1 containsMixedTypes=1><s v=Jan/><s v=Feb/><s v=Mar/><n v=2024/><d v=2024-05-01T00:00:00/></sharedItems></cacheField>
+cache <cacheField name=Wert numFmtId=0><sharedItems containsBlank=1 containsDate=1 containsMixedTypes=1><n v=1/><n v=2/><n v=3/><n v=4/><n v=5/><n v=6/><n v=7/><m/><n v=9/><s v=none/><b v=1/><e v=#N/A/><n v=2.5/><d v=2023-03-15T00:00:00/><n v=0/><n v=8/></sharedItems></cacheField>
 cache <cacheField name=Seite1 numFmtId=0><sharedItems><s v=North/><s v=West/></sharedItems></cacheField>
 cache record 1: <x v=0/><x v=0/><x v=0/><x v=0/>
 cache record 2: <x v=0/><x v=1/><x v=1/><x v=0/>
@@ -745,12 +745,12 @@ cache record 24: <x v=5/><x v=4/><x v=3/><x v=1/>
 Values: values 1: "Seite1" | "(Alle)"
 Values: values 3: "Anzahl von Wert" | "Spaltenbeschriftungen"
 Values: values 4: "Zeilenbeschriftungen" | 2024 | "Jan" | "Feb" | "Mar" | 45413 | "Gesamtergebnis"
-Values: values 5: 5 | 1 | 1 |  |  | 1 | 3
-Values: values 6: "Ink" |  | 1 | 1 | 1 |  | 3
-Values: values 7: "Paper" |  | 1 |  | 1 |  | 2
+Values: values 5: 5 | 1 | 1 | 1 | 3
+Values: values 6: "Ink" | 1 | 1 | 1 | 3
+Values: values 7: "Paper" | 1 | 1 | 2
 Values: values 8: "Pens" | 1 | 3 | 1 | 1 | 2 | 8
-Values: values 9: "WAHR" | 1 | 1 |  |  | 1 | 3
-Values: values 10: "(Leer)" | 1 | 1 |  |  | 1 | 3
+Values: values 9: "WAHR" | 1 | 1 | 1 | 3
+Values: values 10: "(Leer)" | 1 | 1 | 1 | 3
 Values: values 11: "Gesamtergebnis" | 4 | 8 | 2 | 3 | 5 | 22
 Values: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 outline=1 outlineData=1 useAutoFormatting=1
 Values: pivot PivotTable1 field 0 axis=axisRow showAll=0: <items><item x=3/><item x=1/><item x=2/><item x=0/><item x=5/><item x=4/><item t=default/></items>
@@ -845,11 +845,11 @@ cache record 35: <x v=3/><x v=3/><x v=3/><x v=0/>
 Values: values 1: "Seite1" | "(Alle)"
 Values: values 3: "Summe von Wert" | "Spaltenbeschriftungen"
 Values: values 4: "Zeilenbeschriftungen" | "Jan" | "Feb" | "Mar" | "(Leer)" | "Gesamtergebnis"
-Values: values 5: "Ink" | 4 | 5 | 6 |  | 15
-Values: values 6: "Paper" | 7 |  | 9 |  | 16
-Values: values 7: "Pens" | 1 | 2 | 3 |  | 6
-Values: values 8: "(Leer)" |  |  |  |  | 
-Values: values 9: "Gesamtergebnis" | 12 | 7 | 18 |  | 37
+Values: values 5: "Ink" | 4 | 5 | 6 | 15
+Values: values 6: "Paper" | 7 | 9 | 16
+Values: values 7: "Pens" | 1 | 2 | 3 | 6
+Values: values 8: "(Leer)"
+Values: values 9: "Gesamtergebnis" | 12 | 7 | 18 | 37
 Values: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 outline=1 outlineData=1 useAutoFormatting=1
 Values: pivot PivotTable1 field 0 axis=axisRow showAll=0: <items><item x=1/><item x=2/><item x=0/><item x=3/><item t=default/></items>
 Values: pivot PivotTable1 field 1 axis=axisCol showAll=0: <items><item x=0/><item x=1/><item x=2/><item x=3/><item t=default/></items>
@@ -870,7 +870,7 @@ sheet 1 Values
 == a range of headers alone	159CDF9EE757
 refused pivot quarters "consolidate North!A1:D1 North" "place P!A3"
 sheet 1 Values
-== names of ranges	E87734A61EF4
+== names of ranges	CFC7A9C8E282
 sheet 1 Values
 name <definedName name=Upper>#REF!</definedName>
 Values: cols A:A width=22.425781 customWidth=1 bestFit=1
@@ -931,11 +931,11 @@ Values: cell G9 filled
 Values: cell H9 filled
 Values: cell I9 filled
 cache createdVersion=8 minRefreshableVersion=3 recordCount=21 refreshedVersion=8
-cache <cacheSource type=consolidation><consolidation autoPage=0><pages><page><pageItem name=North/><pageItem name=South/></page></pages><rangeSets><rangeSet i1=0 name=Lower/><rangeSet i1=1 name=Upper/></rangeSets></consolidation></cacheSource>
+cache <cacheSource type=consolidation><consolidation autoPage=0><pages><page><pageItem name=South/><pageItem name=North/></page></pages><rangeSets><rangeSet i1=0 name=Lower/><rangeSet i1=1 name=Upper/></rangeSets></consolidation></cacheSource>
 cache <cacheField name=Zeile numFmtId=0><sharedItems><s v=Cards/><s v=pens/><s v=Ink/><s v=Paper/></sharedItems></cacheField>
 cache <cacheField name=Spalte numFmtId=0><sharedItems containsInteger=1 containsMixedTypes=1 containsNumber=1 maxValue=13 minValue=10><n v=10/><n v=11/><n v=12/><n v=13/><s v=Jan/><s v=Feb/><s v=Mar/></sharedItems></cacheField>
 cache <cacheField name=Wert numFmtId=0><sharedItems containsBlank=1 containsInteger=1 containsNumber=1 containsString=0 maxValue=25 minValue=1><n v=14/><n v=15/><n v=16/><n v=17/><n v=18/><n v=19/><n v=20/><n v=21/><n v=22/><n v=23/><n v=24/><n v=25/><n v=1/><n v=2/><n v=3/><n v=4/><n v=5/><n v=6/><n v=7/><m/><n v=9/></sharedItems></cacheField>
-cache <cacheField name=Seite1 numFmtId=0><sharedItems><s v=North/><s v=South/></sharedItems></cacheField>
+cache <cacheField name=Seite1 numFmtId=0><sharedItems><s v=South/><s v=North/></sharedItems></cacheField>
 cache record 1: <x v=0/><x v=0/><x v=0/><x v=0/>
 cache record 2: <x v=0/><x v=1/><x v=1/><x v=0/>
 cache record 3: <x v=0/><x v=2/><x v=2/><x v=0/>
@@ -960,16 +960,16 @@ cache record 21: <x v=3/><x v=6/><x v=20/><x v=1/>
 Values: values 1: "Seite1" | "(Alle)"
 Values: values 3: "Summe von Wert" | "Spaltenbeschriftungen"
 Values: values 4: "Zeilenbeschriftungen" | 10 | 11 | 12 | 13 | "Jan" | "Feb" | "Mar" | "Gesamtergebnis"
-Values: values 5: "Cards" | 14 | 15 | 16 | 17 |  |  |  | 62
+Values: values 5: "Cards" | 14 | 15 | 16 | 17 | 62
 Values: values 6: "Ink" | 22 | 23 | 24 | 25 | 4 | 5 | 6 | 109
-Values: values 7: "Paper" |  |  |  |  | 7 |  | 9 | 16
+Values: values 7: "Paper" | 7 | 9 | 16
 Values: values 8: "pens" | 18 | 19 | 20 | 21 | 1 | 2 | 3 | 84
 Values: values 9: "Gesamtergebnis" | 54 | 57 | 60 | 63 | 12 | 7 | 18 | 271
 Values: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 outline=1 outlineData=1 useAutoFormatting=1
 Values: pivot PivotTable1 field 0 axis=axisRow showAll=0: <items><item x=0/><item x=2/><item x=3/><item x=1/><item t=default/></items>
 Values: pivot PivotTable1 field 1 axis=axisCol showAll=0: <items><item x=0/><item x=1/><item x=2/><item x=3/><item x=4/><item x=5/><item x=6/><item t=default/></items>
 Values: pivot PivotTable1 field 2 dataField=1 showAll=0: 
-Values: pivot PivotTable1 field 3 axis=axisPage showAll=0: <items><item x=0/><item x=1/><item t=default/></items>
+Values: pivot PivotTable1 field 3 axis=axisPage showAll=0: <items><item x=1/><item x=0/><item t=default/></items>
 Values: pivot PivotTable1 <location colPageCount=1 firstDataCol=1 firstDataRow=2 firstHeaderRow=1 ref=A3:I9 rowPageCount=1/>
 Values: pivot PivotTable1 <rowFields><field x=0/></rowFields>
 Values: pivot PivotTable1 <colFields><field x=1/></colFields>
@@ -1062,9 +1062,9 @@ Values: values 1: "Seite1" | "(Alle)"
 Values: values 3: "Summe von Wert" | "Spaltenbeschriftungen"
 Values: values 4: "Zeilenbeschriftungen" | "Jan" | "Feb" | "Mar" | "Apr" | "May" | "Gesamtergebnis"
 Values: values 5: "Ink" | 4 | 37 | 44 | 36 | 34 | 155
-Values: values 6: "Paper" | 7 |  | 9 |  |  | 16
+Values: values 6: "Paper" | 7 | 9 | 16
 Values: values 7: "Pens" | 100 | 20 | 24 | 20 | 19 | 183
-Values: values 8: "Maps" |  | 14 | 17 | 16 | 15 | 62
+Values: values 8: "Maps" | 14 | 17 | 16 | 15 | 62
 Values: values 9: "Gesamtergebnis" | 111 | 71 | 94 | 72 | 68 | 416
 Values: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 outline=1 outlineData=1 useAutoFormatting=1
 Values: pivot PivotTable1 field 0 axis=axisRow showAll=0: <items><item m=1 x=4/><item x=1/><item x=2/><item x=0/><item x=3/><item t=default/></items>
@@ -1131,7 +1131,7 @@ Values: values 1: "Seite1" | "(Alle)"
 Values: values 3: "Summe von Wert" | "Spaltenbeschriftungen"
 Values: values 4: "Zeilenbeschriftungen" | "Jan" | "Feb" | "Mar" | "Gesamtergebnis"
 Values: values 5: "Ink" | 4 | 5 | 6 | 15
-Values: values 6: "Paper" | 7 |  | 9 | 16
+Values: values 6: "Paper" | 7 | 9 | 16
 Values: values 7: "Pens" | 0 | 2 | 3 | 5
 Values: values 8: "Gesamtergebnis" | 11 | 7 | 18 | 36
 Values: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 outline=1 outlineData=1 useAutoFormatting=1
@@ -1223,7 +1223,7 @@ Values: values 1: "Seite1" | "(Alle)"
 Values: values 3: "Summe von Wert" | "Spalte"
 Values: values 4: "Zeile" | "Jan" | "Feb" | "Mar" | "Apr" | "Gesamtergebnis"
 Values: values 5: "Ink" | 38 | 37 | 44 | 36 | 155
-Values: values 6: "Paper" | 7 |  | 9 |  | 16
+Values: values 6: "Paper" | 7 | 9 | 16
 Values: values 7: "Pens" | 20 | 20 | 24 | 20 | 84
 Values: values 8: "Maps" | 15 | 14 | 17 | 16 | 62
 Values: values 9: "Gesamtergebnis" | 80 | 71 | 94 | 72 | 317
@@ -1320,7 +1320,7 @@ Values: values 3: "Summe von Wert" | "Spaltenbeschriftungen"
 Values: values 4: "Zeilenbeschriftungen" | "Jan" | "Feb" | "Mar" | "Apr" | "Gesamtergebnis"
 Values: values 5: "Cards" | 15 | 14 | 17 | 16 | 62
 Values: values 6: "Ink" | 38 | 37 | 44 | 36 | 155
-Values: values 7: "Paper" | 7 |  | 9 |  | 16
+Values: values 7: "Paper" | 7 | 9 | 16
 Values: values 8: "Pens" | 20 | 20 | 24 | 20 | 84
 Values: values 9: "Gesamtergebnis" | 80 | 71 | 94 | 72 | 317
 Values: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 outline=1 outlineData=1 useAutoFormatting=1
@@ -1400,7 +1400,7 @@ Values: values 5: "Seite4" | "(Alle)"
 Values: values 7: "Summe von Wert" | "Spaltenbeschriftungen"
 Values: values 8: "Zeilenbeschriftungen" | "Jan" | "Feb" | "Mar" | "Gesamtergebnis"
 Values: values 9: "Ink" | 4 | 5 | 6 | 15
-Values: values 10: "Paper" | 7 |  | 9 | 16
+Values: values 10: "Paper" | 7 | 9 | 16
 Values: values 11: "Pens" | 1 | 2 | 3 | 6
 Values: values 12: "Gesamtergebnis" | 12 | 7 | 18 | 37
 Values: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 outline=1 outlineData=1 useAutoFormatting=1

@@ -3,6 +3,9 @@ namespace FreeSlate.Xlsx.Pivot;
 // The records behind a value (measured: tests/corpus/xlsx/questions/make, p5).
 sealed partial class PivotLayout
 {
+    /// <summary>How many records of a table's cache have an item of a field, by its place among the field's items.</summary>
+    public static int Count(PivotTable table, int field, int item) => new PivotLayout(table).Places(field).Count(p => p == item);
+
     /// <summary>
     /// The records a table counts for the items of a value, in the order Excel lists them. Hidden items and the filters
     /// above the table keep records away, filters of labels and dates too, but not those of values: the grand total of a

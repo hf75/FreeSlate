@@ -1530,7 +1530,7 @@ P: cell C8 filled
 P: cell D8 filled
 P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
 P: pivot PivotTable1 <location firstDataCol=1 firstDataRow=2 firstHeaderRow=1 ref=A3:D8/>
-P: pivot PivotTable1 format collapsedLevelsAreSubtotals=1 fieldPosition=0 0:0 2(selected=0):0 => {<fill><patternFill><fgColor indexed=65/><bgColor rgb=FFC6EFCE/></patternFill></fill><font><b val=0/><color rgb=FF006100/><condense val=0/><extend val=0/><i val=0/><name val=Calibri/><outline val=0/><scheme val=minor/><shadow val=0/><strike val=0/><sz val=11/><u val=none/><vertAlign val=baseline/></font>}
+P: pivot PivotTable1 format collapsedLevelsAreSubtotals=1 fieldPosition=0 0:0 2(selected=0):0 => {<fill><patternFill><bgColor rgb=FFC6EFCE/><fgColor indexed=65/></patternFill></fill><font><b val=0/><color rgb=FF006100/><condense val=0/><extend val=0/><i val=0/><name val=Calibri/><outline val=0/><scheme val=minor/><shadow val=0/><strike val=0/><sz val=11/><u val=none/><vertAlign val=baseline/></font>}
 P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
 == a style, refreshed	D6507C9E9EFF
 sheet 1 P
@@ -1562,7 +1562,7 @@ P: cell C8 filled
 P: cell D8 filled
 P: pivot PivotTable1 applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
 P: pivot PivotTable1 <location firstDataCol=1 firstDataRow=2 firstHeaderRow=1 ref=A3:D8/>
-P: pivot PivotTable1 format collapsedLevelsAreSubtotals=1 fieldPosition=0 0:0 2(selected=0):0 => {<fill><patternFill><fgColor indexed=65/><bgColor rgb=FFC6EFCE/></patternFill></fill><font><b val=0/><color rgb=FF006100/><condense val=0/><extend val=0/><i val=0/><name val=Calibri/><outline val=0/><scheme val=minor/><shadow val=0/><strike val=0/><sz val=11/><u val=none/><vertAlign val=baseline/></font>}
+P: pivot PivotTable1 format collapsedLevelsAreSubtotals=1 fieldPosition=0 0:0 2(selected=0):0 => {<fill><patternFill><bgColor rgb=FFC6EFCE/><fgColor indexed=65/></patternFill></fill><font><b val=0/><color rgb=FF006100/><condense val=0/><extend val=0/><i val=0/><name val=Calibri/><outline val=0/><scheme val=minor/><shadow val=0/><strike val=0/><sz val=11/><u val=none/><vertAlign val=baseline/></font>}
 P: pivot PivotTable1 <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
 == a style after a fill	E2C6B68E0D06
 sheet 1 P

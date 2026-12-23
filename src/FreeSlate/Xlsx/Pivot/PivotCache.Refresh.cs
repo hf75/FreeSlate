@@ -37,6 +37,8 @@ public sealed partial class PivotCache
     /// <summary>Refreshes the cache, after a change of what it is made of.</summary>
     internal void Refresh(Action? before)
     {
+        if (!AllowRefresh)
+            throw new InvalidOperationException("The PivotTable report is set not to be refreshed.");
         PivotChange.Run(Workbook, PivotTables, this, () =>
         {
             before?.Invoke();
@@ -61,7 +63,7 @@ public sealed partial class PivotCache
         var old = Fields.ToList();
         var columns = source.Names.Length;
         var date1904 = Workbook.Date1904;
-        var keepLost = PivotMarkup.Int(Root, "missingItemsLimit") is not 0;
+        var keepLost = MissingItemsLimit ?? int.MaxValue;
         // Only fields that a table has on an axis, or shows values relative to, keep their values as items, and only on an
         // axis do they keep those the source lost (measured: p098, p119, p138 and the corpus's refreshed tables).
         var (listed, onAxis) = (new HashSet<int>(), new HashSet<int>());
@@ -122,6 +124,7 @@ public sealed partial class PivotCache
                     places[made[i]] = i;
                 var map = itemMap[before.Index] = new int[before.Items.Count];
                 var calculated = new List<int>();
+                var lost = 0;
                 for (var i = 0; i < map.Length; i++)
                 {
                     if (Marked(before, i, "f"))
@@ -129,8 +132,9 @@ public sealed partial class PivotCache
                     else if (places.TryGetValue(before.Items[i], out var place) || Later(before.Items[i]) is { } later && places.TryGetValue(later, out place))
                         map[i] = place;
                     // Dates the source lost Excel forgets at once, whatever the cache's limit (p189 and the corpus).
-                    else if (keepLost && onAxis.Contains(before.Index) && before.Items[i].Kind != PivotValueKind.Date)
+                    else if (lost < keepLost && onAxis.Contains(before.Index) && before.Items[i].Kind != PivotValueKind.Date)
                     {
+                        lost++;
                         map[i] = places[before.Items[i]] = shared!.Count;
                         shared.Add(new SharedItem(before.Items[i], Lost: true));
                     }

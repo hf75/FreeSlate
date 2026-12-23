@@ -24,8 +24,8 @@ public sealed partial class Worksheet
         Formattable("formatCells");
         if (change.Parts == FormatParts.None)
             return;
-        FormatCells(range, change);
         PivotFormats.Given(this, range, change);
+        FormatCells(range, change);
     }
 
     /// <summary>Changes the formats of cells, without a word to the pivot tables they may belong to.</summary>
@@ -57,7 +57,7 @@ public sealed partial class Worksheet
         Formattable("formatCells");
         LineCells(range, sides, style, color);
         if (sides != BorderSides.None)
-            PivotFormats.Given(this, range, new FormatChange(), Stylesheet.Lines(sides, Line(style, color)));
+            PivotFormats.Given(this, range, new FormatChange(), PivotFormats.Lines(sides, Line(style, color)));
     }
 
     internal static BorderEdge Line(BorderStyle style, StyleColor? color) =>
@@ -152,6 +152,9 @@ public sealed partial class Worksheet
             PutRuns(row, column, [.. runs.Select(run => run with { Font = Workbook.Styles.CellFormat(StyleIndex(row, column)).Font })]);
         Widen(range);
         PivotFormats.Given(this, range, Workbook.Styles.Change(style), whole: true);
+        // Cells of a pivot table get the look of the style, but not the style itself (measured: make p1, "a style").
+        foreach (var part in PivotFormats.Kept(this, range))
+            Restyle(part, Workbook.Styles.Unnamed, lines: false);
     }
 
     public void SetNamedStyle(string ranges, string name)

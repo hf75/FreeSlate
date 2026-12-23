@@ -26,7 +26,10 @@ namespace XlsxCheck.Make;
 /// clear-all A3:D8                           cells cleared of all they have
 /// clear-contents A3:D8                      cells cleared of what stands in them
 /// border-all B5:C7 thin                     Range.Borders as a whole gets a style
-/// insert-rows 1:2                           rows inserted above these
+/// insert-rows 1:2 North                     rows inserted above these, of the sheet the tables stand on or of another one
+/// rename-sheet North Nord                   a sheet, or a table (rename-table), gets another name, or goes (delete-sheet)
+/// copy-table-sheet Copy                     the tables' sheet copied to the end, under a name
+/// pivot-ranges "field A" "item A Ax"        the ranges Excel names of the table, of fields and items as texts on a sheet Ranges
 /// pivot-done                                the data's sheet deleted: what cells look like is told of the table's sheet alone
 /// pivot-done values                         the same, and what the table's cells hold and what its cache says is told as well
 /// </code>
@@ -61,6 +64,9 @@ sealed class PivotMake : MakeWords
 
     /// <summary>The sheet of the colors the table's cells show.</summary>
     const string Shown = "Shown";
+
+    /// <summary>The sheet of the names of ranges.</summary>
+    const string Ranges = "Ranges";
 
     public override bool Engine(Workbook book, Worksheet sheet, MakeLine line)
     {
@@ -97,8 +103,29 @@ sealed class PivotMake : MakeWords
                 sheet.SetBorder(line[0], BorderSides.All, BorderStyle.Thin);
                 return true;
             case "insert-rows":
-                sheet.InsertRows(RangeRef.Parse(line[0]).Row, RangeRef.Parse(line[0]).Rows);
+                (line.Words.Count > 1 ? book.Sheet(line[1])! : sheet).InsertRows(RangeRef.Parse(line[0]).Row, RangeRef.Parse(line[0]).Rows);
                 return true;
+            case "rename-sheet":
+                book.Sheet(line[0])!.Name = line[1];
+                return true;
+            case "delete-sheet":
+                book.DeleteSheet(book.Sheet(line[0])!);
+                return true;
+            case "copy-table-sheet":
+                book.CopySheet(book.Sheet("P")!, after: book.Sheets[^1]).Name = line[0];
+                return true;
+            case "rename-table":
+                book.Tables[line[0]]!.Name = line[1];
+                return true;
+            case "pivot-ranges":
+                {
+                    var shown = book.AddSheet(after: book.Sheets[^1]);
+                    shown.Name = Ranges;
+                    var row = 0;
+                    foreach (var text in EngineRanges(book.Sheet("P")!.PivotTables[0], line))
+                        shown.SetValue(row++, 0, text);
+                    return true;
+                }
             case "clear-all":
                 sheet.ClearCells(RangeRef.Parse(line[0]));
                 return true;
@@ -164,6 +191,11 @@ sealed class PivotMake : MakeWords
     /// <summary>The names of the sheets the data of all sets stand on.</summary>
     static readonly string[] DataSheets = ["Data", "North", "South", "West"];
 
+    static IEnumerable<string> EngineRanges(PivotTable table, MakeLine line)
+    {
+        yield break;
+    }
+
     [SupportedOSPlatform("windows")]
     bool Ask(object app, object book, MakeLine line)
     {
@@ -194,8 +226,46 @@ sealed class PivotMake : MakeWords
                 Com.Set(Com.Get(Table("Range", line[0]), "Borders"), "LineStyle", 1);
                 return true;
             case "insert-rows":
-                Com.Call(Com.Get(Table("Range", line[0]), "EntireRow"), "Insert");
+                Com.Call(Com.Get(line.Words.Count > 1 ? Com.Get(Com.Get(Com.Get(book, "Worksheets"), "Item", line[1]), "Range", line[0]) : Table("Range", line[0]), "EntireRow"), "Insert");
                 return true;
+            case "rename-sheet":
+                Com.Set(Com.Get(Com.Get(book, "Worksheets"), "Item", line[0]), "Name", line[1]);
+                return true;
+            case "delete-sheet":
+                Com.Call(Com.Get(Com.Get(book, "Worksheets"), "Item", line[0]), "Delete");
+                return true;
+            case "copy-table-sheet":
+                {
+                    var sheets = Com.Get(book, "Worksheets");
+                    Com.Call(Com.Get(sheets, "Item", "P"), "Copy", Type.Missing, Com.Get(sheets, "Item", (int)Com.Get(sheets, "Count")!)!);
+                    Com.Set(Com.Get(sheets, "Item", (int)Com.Get(sheets, "Count")!), "Name", line[0]);
+                    return true;
+                }
+            case "rename-table":
+                foreach (var of in (System.Collections.IEnumerable)Com.Get(book, "Worksheets")!)
+                {
+                    foreach (var list in (System.Collections.IEnumerable)Com.Get(of, "ListObjects")!)
+                    {
+                        if ((string)Com.Get(list, "Name")! == line[0])
+                        {
+                            Com.Set(list, "Name", line[1]);
+                            return true;
+                        }
+                    }
+                }
+                throw new FormatException("no table " + line[0]);
+            case "pivot-ranges":
+                {
+                    var table = Player(book, () => new PivotTruth.Player(book)).Table;
+                    var texts = ExcelRanges(table, line).ToList();
+                    var sheets = Com.Get(book, "Worksheets");
+                    var shown = Com.Call(sheets, "Add", Type.Missing, Com.Get(sheets, "Item", (int)Com.Get(sheets, "Count")!)!)!;
+                    Com.Set(shown, "Name", Ranges);
+                    for (var i = 0; i < texts.Count; i++)
+                        Com.Set(Com.Get(Com.Get(shown, "Cells"), "Item", i + 1, 1), "Value", texts[i]);
+                    Com.Call(Com.Get(sheets, "Item", "P"), "Activate");
+                    return true;
+                }
             case "pivot-scope":
                 {
                     var conditions = Com.Get(Table("Range", line[0]), "FormatConditions")!;
@@ -264,6 +334,41 @@ sealed class PivotMake : MakeWords
         object Table(string member, params object[] arguments) => Com.Get(Com.Get(Com.Get(book, "Worksheets"), "Item", "P"), member, arguments)!;
     }
 
+    /// <summary>The ranges Excel names: those of the table, then those of the fields and items a line asks for.</summary>
+    static readonly string[] TableRanges = ["TableRange1", "TableRange2", "RowRange", "ColumnRange", "DataBodyRange", "DataLabelRange", "PageRange", "PageRangeCells"];
+
+    [SupportedOSPlatform("windows")]
+    static IEnumerable<string> ExcelRanges(object table, MakeLine line)
+    {
+        foreach (var name in TableRanges)
+            yield return $"{name} {Address(() => Com.Get(table, name))}";
+        foreach (var word in line.Words)
+        {
+            var parts = word.Split(' ');
+            var of = parts[0] switch
+            {
+                "field" => Com.Call(table, "PivotFields", parts[1]),
+                "data" => Com.Get(Com.Get(table, "DataFields"), "Item", parts[1]),
+                "values" => Com.Get(table, "DataPivotField"),
+                "item" => Com.Call(Com.Call(table, "PivotFields", parts[1]), "PivotItems", parts[2]),
+                _ => throw new FormatException(word),
+            };
+            yield return $"{word}: labels {Address(() => Com.Get(of, "LabelRange"))}, data {Address(() => Com.Get(of, "DataRange"))}";
+        }
+
+        static string Address(Func<object?> range)
+        {
+            try
+            {
+                return range() is { } found ? (string)Com.Get(found, "Address", false, false)! : "none";
+            }
+            catch (Exception e) when (Com.Refused(e))
+            {
+                return "none";
+            }
+        }
+    }
+
     public override bool Excel(dynamic app, dynamic book, dynamic sheet, MakeLine line) => OperatingSystem.IsWindows() && Ask((object)app, (object)book, line);
 
     /// <summary>
@@ -287,7 +392,7 @@ sealed class PivotMake : MakeWords
         }
         foreach (var (part, sheet) in names)
         {
-            if (names.ContainsValue(Told) || sheet == Shown)
+            if (names.ContainsValue(Told) || sheet is Shown or Ranges)
             {
                 foreach (var row in Values(file, relations, MakeFacts.Xml(file, part)!, places: sheet == Shown))
                     yield return $"{sheet}: {row}";
@@ -355,7 +460,16 @@ sealed class PivotMake : MakeWords
             // The tables the details of a value are shown as, with what stands in them.
             foreach (var relation in MakeFacts.Relations(file, part).Values.Where(r => pivots && !names.ContainsValue(Told) && r.Type.EndsWith("/table", StringComparison.Ordinal)).OrderBy(r => r.Target, StringComparer.Ordinal))
             {
-                yield return $"{sheet}: table {MakeFacts.Canonical(MakeFacts.Xml(file, relation.Target)!)}";
+                // A column names the format of its data by a number of the workbook: its number format is told in place of it.
+                var table = MakeFacts.Xml(file, relation.Target)!;
+                if (table.Descendants().Attributes("dataDxfId").ToList() is { Count: > 0 } named)
+                {
+                    var styles = MakeFacts.Xml(file, relations.Values.First(r => r.Type.EndsWith("/styles", StringComparison.Ordinal)).Target)!;
+                    var formats = styles.Elements().Where(e => e.Name.LocalName == "dxfs").Elements().ToList();
+                    foreach (var id in named)
+                        id.Value = (string?)formats[(int)id].Elements().FirstOrDefault(e => e.Name.LocalName == "numFmt")?.Attribute("formatCode") ?? "none";
+                }
+                yield return $"{sheet}: table {MakeFacts.Canonical(table)}";
                 foreach (var row in Values(file, relations, MakeFacts.Xml(file, part)!))
                     yield return $"{sheet}: {row}";
             }
@@ -373,7 +487,12 @@ sealed class PivotMake : MakeWords
             if (element.Name.LocalName == "cacheFields")
             {
                 foreach (var field in element.Elements())
+                {
+                    // The first and last date Excel names of a field that holds other values too are none of its own.
+                    foreach (var mixed in field.Elements().Where(e => (string?)e.Attribute("containsMixedTypes") is "1"))
+                        mixed.Attributes().Where(a => a.Name.LocalName is "minDate" or "maxDate").Remove();
                     yield return "cache " + MakeFacts.Canonical(field);
+                }
             }
             else if (element.Name.LocalName != "extLst")
                 yield return "cache " + MakeFacts.Canonical(element);
@@ -397,7 +516,11 @@ sealed class PivotMake : MakeWords
             ? MakeFacts.Xml(file, strings)!.Elements().Select(si => string.Concat(si.Descendants().Where(e => e.Name.LocalName == "t").Select(e => e.Value))).ToList() : [];
         foreach (var row in sheet.Descendants().Where(e => e.Name.LocalName == "row"))
         {
-            var cells = row.Elements().Where(e => e.Name.LocalName == "c").Select(c =>
+            // Cells without a value are told by their formats alone.
+            var filled = row.Elements().Where(e => e.Name.LocalName == "c" && e.Elements().Any(v => v.Name.LocalName is "v" or "is")).ToList();
+            if (filled.Count == 0)
+                continue;
+            var cells = filled.Select(c =>
             {
                 var value = c.Elements().FirstOrDefault(e => e.Name.LocalName == "v")?.Value ?? string.Concat(c.Descendants().Where(e => e.Name.LocalName == "t").Select(e => e.Value));
                 if (places)

@@ -105,6 +105,14 @@ public sealed class PivotArea
             : new[] { References[at].With(items: false, totals: false), References[at].With(items: false) }.SelectMany(r => With([.. References.Take(at), r, .. References.Skip(at + 1)]).Told());
     }
 
+    /// <summary>Whether two parts name the values of the same items, one of them the items' own lines and the other one their totals.</summary>
+    internal bool IsBeside(PivotArea other)
+    {
+        return !LabelOnly && !other.LabelOnly && References.Any(r => r.Totals) != other.References.Any(r => r.Totals) && Plain(this) == Plain(other);
+
+        static string Plain(PivotArea area) => area.With([.. area.References.Select(r => r.With(totals: false))]).ToString();
+    }
+
     internal PivotArea With(IReadOnlyList<Reference> references) => new()
     {
         Type = Type, Field = Field, DataOnly = DataOnly, LabelOnly = LabelOnly, GrandRow = GrandRow, GrandColumn = GrandColumn, CacheIndex = CacheIndex, Outline = Outline,

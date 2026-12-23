@@ -147,8 +147,22 @@ public static class MakeEngine
                     break;
                 }
             case "border":
-                sheet.SetBorder(line[0], Sides[line[1]], LineStyle(line[2]), line.Get("color") is { } color ? Color(color) : null);
-                break;
+                {
+                    var (sides, color) = (Sides[line[1]], line.Get("color") is { } named ? Color(named) : (StyleColor?)null);
+                    if (sheet.PivotTables.Count == 0)
+                    {
+                        sheet.SetBorder(line[0], sides, LineStyle(line[2]), color);
+                        break;
+                    }
+                    // Side by side, as Excel is asked: a pivot table notes each call by itself.
+                    var range = RangeRef.Parse(line[0]);
+                    foreach (var side in new[] { BorderSides.DiagonalDown, BorderSides.DiagonalUp, BorderSides.Left, BorderSides.Top, BorderSides.Bottom, BorderSides.Right, BorderSides.InsideVertical, BorderSides.InsideHorizontal })
+                    {
+                        if ((sides & side) != 0 && (side != BorderSides.InsideVertical || range.Columns > 1) && (side != BorderSides.InsideHorizontal || range.Rows > 1))
+                            sheet.SetBorder(line[0], side, LineStyle(line[2]), color);
+                    }
+                    break;
+                }
             case "style":
                 sheet.SetNamedStyle(line[0], line[1]);
                 break;

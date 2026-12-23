@@ -116,9 +116,48 @@ public sealed partial class Stylesheet
         foreach (var (side, name) in SideNames)
         {
             if ((sides & side) != 0)
-                border.Add(line.Style == BorderStyle.None ? new XElement(name) : new XElement(name, new XAttribute("style", LineName(line.Style)), Written("color", line.Color)));
+                border.Add(Side(name, line));
         }
         return border;
+    }
+
+    static XElement Side(string name, BorderEdge line) =>
+        line.Style == BorderStyle.None ? new XElement(name) : new XElement(name, new XAttribute("style", LineName(line.Style)), Written("color", line.Color));
+
+    /// <summary>The lines of a border, and on the sides it does not name those of an earlier format's.</summary>
+    internal static XElement Joined(XElement lines, DifferentialFormat earlier)
+    {
+        var (border, own) = (new XElement("border", lines.Attributes()), earlier.Border!);
+        foreach (var (side, name) in SideNames)
+        {
+            if (lines.Element(name) is { } given)
+                border.Add(given);
+            else if ((earlier.Lines & side) != 0 && side is not (BorderSides.DiagonalDown | BorderSides.DiagonalUp))
+            {
+                border.Add(Side(name, side switch
+                {
+                    BorderSides.Left => own.Left, BorderSides.Right => own.Right, BorderSides.Top => own.Top, BorderSides.Bottom => own.Bottom,
+                    BorderSides.InsideVertical => own.Vertical, _ => own.Horizontal,
+                }));
+            }
+        }
+        return border;
+    }
+
+    /// <summary>Whether a differential format names nothing but lines.</summary>
+    internal static bool NamesLinesOnly(DifferentialFormat format) => format.Border != null && ChangeOver(format) with { Border = null } is { Parts: FormatParts.None };
+
+    /// <summary>The place of the cell format that looks like another one and is based on no named style but Normal.</summary>
+    internal int Unnamed(int index)
+    {
+        Begin();
+        if ((uint)index >= (uint)cellFormats.Count)
+            return 0;
+        var normal = NamedStyles.FirstOrDefault(s => s.BuiltinId == 0)?.FormatIndex ?? 0;
+        var from = cellFormats[index];
+        if (from.NamedFormatIndex == normal || (uint)normal >= (uint)namedFormats.Count)
+            return index;
+        return Ensure(index, Of(from), from.QuotePrefix, normal, Differing(Of(from), Of(namedFormats[normal])));
     }
 
     static readonly (BorderSides Side, string Name)[] SideNames =
@@ -138,14 +177,14 @@ public sealed partial class Stylesheet
         return made;
     }
 
-    /// <summary>An alignment with all that a change names, the defaults too; an indent makes a cell one aligned left as in <see cref="With(CellAlignment, FormatChange)"/>.</summary>
+    /// <summary>An alignment with all that a change names, the defaults too.</summary>
     static XElement? Aligned(FormatChange change)
     {
         var element = new XElement("alignment");
         void Set(string name, string? value) => element.SetAttributeValue(name, value);
         static string? Flag(bool? flag) => flag is { } on ? on ? "1" : "0" : null;
         static string? Text(int? number) => number?.ToString(System.Globalization.CultureInfo.InvariantCulture);
-        Set("horizontal", (change.Horizontal ?? (change.Indent > 0 ? HorizontalAlignment.Left : null)) is { } horizontal ? HorizontalNames[(int)horizontal] : null);
+        Set("horizontal", change.Horizontal is { } horizontal ? HorizontalNames[(int)horizontal] : null);
         Set("vertical", change.Vertical is { } vertical ? VerticalNames[(int)vertical] : null);
         Set("textRotation", Text(change.TextRotation is < 0 and var turn ? 90 - turn : change.TextRotation));
         Set("wrapText", Flag(change.WrapText));

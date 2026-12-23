@@ -349,6 +349,9 @@ public static partial class PivotCheck
                 case "refresh":
                     Table.Refresh();
                     break;
+                case "do":
+                    Call(step);
+                    break;
                 case "change":
                     {
                         var (sheet, range) = Range(step.Arg(0));
@@ -497,6 +500,33 @@ public static partial class PivotCheck
                         case "DisplayFieldCaptions": Table.ShowHeaders = on; break;
                         case "MergeLabels": Table.MergeLabels = on; break;
                         case "ShowDrillIndicators": Table.ShowButtons = on; break;
+                        case "PageFieldWrapCount": Table.FiltersPerLine = int.Parse(value, CultureInfo.InvariantCulture); break;
+                        case "PageFieldOrder": Table.FiltersAcross = value == "2"; break;
+                        case "InGridDropZones": Table.ClassicLayout = on; break;
+                        case "ShowValuesRow": Table.ShowValuesRow = on; break;
+                        case "SortUsingCustomLists": Table.SortUsingCustomLists = on; break;
+                        case "AllowMultipleFilters": Table.AllowMultipleFilters = on; break;
+                        case "RepeatItemsOnEachPrintedPage": Table.RepeatItemsOnPrintedPages = on; break;
+                        case "PrintTitles": Table.PrintTitles = on; break;
+                        case "PrintDrillIndicators": Table.PrintButtons = on; break;
+                        case "AlternativeText": Table.AltText = value; break;
+                        case "Summary": Table.AltTextSummary = value; break;
+                        case "Tag": Table.Tag = value; break;
+                        case "PageFieldStyle": Table.FilterStyle = value; break;
+                        case "VacatedStyle": Table.VacatedStyle = value; break;
+                        case "DisplayContextTooltips": Table.ShowTooltips = on; break;
+                        case "FieldListSortAscending": Table.SortFieldList = on; break;
+                        case "EnableDrilldown": Table.AllowDetails = on; break;
+                        case "EnableFieldDialog": Table.AllowFieldSettings = on; break;
+                        case "EnableFieldList": Table.AllowFieldList = on; break;
+                        case "EnableWizard": Table.AllowWizard = on; break;
+                        case "EnableDataValueEditing": Table.AllowValueEditing = on; break;
+                        case "SaveData": Table.Cache.SaveData = on; break;
+                        // What Excel reads into its own settings alone, and leaves no trace of in the file.
+                        case "SmallGrid": break;
+                        // Of cubes alone.
+                        case "SubtotalHiddenPageItems" or "DisplayImmediateItems" or "DisplayMemberPropertyTooltips" or "TotalsAnnotation" or "VisualTotals" or "DisplayEmptyRow" or "DisplayEmptyColumn":
+                            throw new InvalidOperationException("Only a table of a cube has " + property + ".");
                         case "TableStyle2": Table.StyleName = value == "" ? null : value; break;
                         default: throw new FormatException(step.Text);
                     }
@@ -511,7 +541,15 @@ public static partial class PivotCheck
                         case "LayoutBlankLine": field.BlankLines = on; break;
                         case "LayoutCompactRow" when field.Form == PivotForm.Tabular: break;
                         case "LayoutCompactRow": field.Form = on ? PivotForm.Compact : PivotForm.Outline; break;
-                        case "LayoutForm": field.Form = PivotForm.Tabular; break;
+                        case "LayoutForm": field.Form = value is "xlOutline" or "1" ? field.Form == PivotForm.Tabular ? PivotForm.Outline : field.Form : PivotForm.Tabular; break;
+                        case "LayoutPageBreak": field.PageBreaks = on; break;
+                        case "SubtotalName": field.SubtotalCaption = value; break;
+                        case "EnableItemSelection": field.ShowFilterButton = on; break;
+                        case "DragToRow": field.DragToRows = on; break;
+                        case "DragToColumn": field.DragToColumns = on; break;
+                        case "DragToPage": field.DragToFilters = on; break;
+                        case "DragToData": field.DragToValues = on; break;
+                        case "DragToHide": field.DragOff = on; break;
                         case "LayoutSubtotalLocation": field.SubtotalsAtTop = value != "bottom"; break;
                         case "Position": field.Position = int.Parse(value, CultureInfo.InvariantCulture); break;
                         case "RepeatLabels": field.RepeatLabels = on; break;
@@ -530,6 +568,17 @@ public static partial class PivotCheck
                     break;
                 case "values":
                     Table.ValuesForm = PivotForm.Tabular;
+                    break;
+                case "cache":
+                    switch (property)
+                    {
+                        case "RefreshOnFileOpen": Table.Cache.RefreshOnLoad = on; break;
+                        case "MissingItemsLimit": Table.Cache.MissingItemsLimit = value == "-1" ? null : int.Parse(value, CultureInfo.InvariantCulture); break;
+                        case "EnableRefresh": Table.Cache.AllowRefresh = on; break;
+                        case "SaveData": Table.Cache.SaveData = on; break;
+                        case "OptimizeCache": Table.Cache.OptimizeMemory = on; break;
+                        default: throw new FormatException(step.Text);
+                    }
                     break;
                 default:
                     var data = Data(step.Arg(1));
@@ -562,6 +611,25 @@ public static partial class PivotCheck
                         default: throw new FormatException(step.Text);
                     }
                     break;
+            }
+        }
+
+        /// <summary>A method of the table or of a field, by the name Excel's object model has for it.</summary>
+        void Call(PivotStep step)
+        {
+            var (target, rest) = step.Arg(0) == "field" ? (Field(step.Arg(1)), step.Args[2..]) : ((PivotField?)null, step.Args[1..]);
+            string? Given(int at) => rest.Length > at && rest[at] != "missing" ? rest[at] : null;
+            switch (rest[0])
+            {
+                case "ClearTable": Table.Clear(); break;
+                case "ClearAllFilters" when target == null: Table.ClearFilters(); break;
+                case "ClearAllFilters": target!.ClearFilters(); break;
+                case "ClearLabelFilters": target!.ClearLabelFilters(); break;
+                case "ClearValueFilters": target!.ClearValueFilters(); break;
+                case "ClearManualFilter": target!.ShowHiddenItems(); break;
+                case "RepeatAllLabels": Table.RepeatLabels(rest[1] is "2" or "repeat"); break;
+                case "SubtotalLocation": Table.PlaceSubtotals(rest[1] is "1" or "top"); break;
+                default: throw new FormatException(step.Text);
             }
         }
 

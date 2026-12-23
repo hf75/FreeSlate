@@ -47,14 +47,14 @@ public sealed partial class Workbook
 
     /// <summary>
     /// Refreshes every pivot cache whose source is in the workbook, and lays out the pivot tables that summarize them;
-    /// those of other sources stay as they are.
+    /// those of other sources stay as they are, and so do those that are not to be refreshed (<see cref="PivotCache.AllowRefresh"/>).
     /// </summary>
     /// <exception cref="InvalidOperationException">A cache could not be refreshed (<see cref="PivotCache.Refresh()"/>); those before it are.</exception>
     public void RefreshPivotTables()
     {
         foreach (var cache in PivotCaches)
         {
-            if (cache.SourceKind is PivotSourceKind.Range or PivotSourceKind.Table or PivotSourceKind.Name)
+            if (cache.AllowRefresh && (cache.SourceKind is PivotSourceKind.Range or PivotSourceKind.Table or PivotSourceKind.Name || cache.SourceKind == PivotSourceKind.Consolidation && !cache.HasRangesOutside))
                 cache.Refresh();
         }
     }

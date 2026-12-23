@@ -114,6 +114,7 @@ public sealed partial class PivotTable
         }
         Root.SetAttributeValue("dataOnRows", null);
         Root.SetAttributeValue("dataPosition", null);
+        Root.SetAttributeValue("outlineData", "1");
     });
 
     static string List(PivotAxis axis) => axis switch { PivotAxis.Row => "rowFields", PivotAxis.Column => "colFields", _ => "pageFields" };
@@ -405,7 +406,10 @@ public sealed partial class PivotTable
         if (Editing.Refusals.Protection(Sheet) != null)
             throw new InvalidOperationException(Editing.Refusals.Protected);
         Sheet.Load();
-        Sheet.ClearPivotCells(TableRange);
+        var filled = Filled;
+        if (Sheet.MergedRanges.Count > 0)
+            Editing.RangeEditor.Unmerge(Sheet, m => filled.Exists(f => f.Contains(m)));
+        filled.ForEach(Sheet.ClearPivotCells);
         PivotConditions.Drop(this);
         PivotMaker.Take(this, cacheToo: true);
         Sheet.MarkupChanged();

@@ -112,8 +112,8 @@ public sealed partial class Stylesheet
     /// <summary>
     /// A color made lighter (a tint above zero) or darker (below zero) the way Excel does it: by its lightness, hue and
     /// saturation kept. Excel counts all three in 240 whole steps and a tint in 32,767ths, so that 4472C4 with a tint of
-    /// 0.8 is D9E1F2 where the exact arithmetic of the formulas would make it DAE3F3 (measured with 126 colors and tints:
-    /// tests/corpus/xlsx/questions/make/p11, "colors with tints").
+    /// 0.8 is D9E1F2 where the exact arithmetic of the formulas would make it DAE3F3 (measured with 240 colors and tints:
+    /// tests/corpus/xlsx/questions/make/p11, "colors with tints", "other colors with tints").
     /// </summary>
     static uint Tinted(uint rgb, double tint)
     {

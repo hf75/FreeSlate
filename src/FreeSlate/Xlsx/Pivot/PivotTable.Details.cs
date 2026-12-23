@@ -50,41 +50,48 @@ public sealed partial class PivotTable
         var sheet = book.AddSheet(before: Sheet);
         try
         {
-            // The built-in formats of a date, and of one with a time.
-            const int day = 14, moment = 22;
+            // The built-in formats of a date, of one with a time, and of a time alone.
+            const int day = 14, moment = 22, time = 21;
             var formatted = new List<(int Column, string Code)>();
-            var dates = false;
+            var dated = false;
             for (var c = 0; c < fields.Count; c++)
             {
                 var field = fields[c];
                 sheet.SetPivotCell(0, c, CellValue.From(field.Name), 0);
-                // Of the formats of the source nothing is left: a field of dates alone is shown as dates, with their times
-                // where one has a time, and the table's markup says so too; among other values only the dates have the
-                // format (measured: "records with dates", "values of every type").
-                var (only, timed) = Dates(field);
-                var style = only && records.Length > 0 ? styles.EnsureCellFormat(0, timed ? moment : day) : 0;
-                if (style != 0)
-                    formatted.Add((c, styles.Code(timed ? moment : day)));
+                // Of the formats of the source nothing is left: each date is shown as what it is; the table says the format
+                // of its column where more than half of its cells have the same one (measured: make p5 and p11, "records
+                // with dates", "times", "values of every type").
+                var dates = new Dictionary<int, int>();
                 for (var r = 0; r < records.Length; r++)
                 {
                     var value = cache.Value(records[r], field.Index);
                     if (value.Kind == PivotValueKind.Missing)
                         continue;
-                    dates |= value.Kind == PivotValueKind.Date;
-                    sheet.SetPivotCell(r + 1, c, value.ToCell(), value.Kind != PivotValueKind.Date || style != 0 ? style : styles.EnsureCellFormat(0, value.Number != Math.Floor(value.Number) ? moment : day));
+                    var format = value.Kind != PivotValueKind.Date ? 0 : value.Number < 1 ? time : value.Number == Math.Floor(value.Number) ? day : moment;
+                    if (format != 0)
+                        dates[format] = dates.GetValueOrDefault(format) + 1;
+                    sheet.SetPivotCell(r + 1, c, value.ToCell(), format == 0 ? 0 : styles.EnsureCellFormat(0, format));
+                }
+                dated |= dates.Count > 0;
+                foreach (var (format, count) in dates)
+                {
+                    if (2 * count > records.Length)
+                        formatted.Add((c, styles.Code(format)));
                 }
             }
             var table = TableMaker.Make(sheet, new RangeRef(0, 0, records.Length, fields.Count - 1), null, headers: true);
             if (formatted.Count > 0)
                 Format(table, formatted);
-            // Dates need wider columns: where there are any, all columns are fitted, none below what a column has anyway.
-            if (dates)
+            // Records with dates have all columns fitted as soon as one of them, a text too, takes more than a column has
+            // anyway; none becomes narrower than that and a pixel (measured: make p5, "grouped items", and p11, "details
+            // of whole days", whose dates fit).
+            var usual = sheet.DefaultPixels();
+            if (dated && Array.Exists(new Fitting(sheet).Columns(0, fields.Count - 1, 1, records.Length), p => p > usual))
             {
-                var usual = sheet.DefaultPixels() + 1;
                 sheet.AutoFitColumns(table.Range, needed =>
                 {
                     for (var c = 0; c < needed.Length; c++)
-                        needed[c] = Math.Max(needed[c], usual);
+                        needed[c] = Math.Max(needed[c], usual + 1);
                 });
             }
             sheet.Select([table.Range], default);
@@ -96,23 +103,6 @@ public sealed partial class PivotTable
             book.DeleteSheet(sheet);
             throw;
         }
-    }
-
-    /// <summary>Whether all values of a field are dates, and whether one of them has a time.</summary>
-    (bool Only, bool Timed) Dates(PivotCacheField field)
-    {
-        var (only, timed) = (false, false);
-        for (var r = 0; r < Cache.RecordCount; r++)
-        {
-            var value = Cache.Value(r, field.Index);
-            if (value.Kind == PivotValueKind.Missing)
-                continue;
-            if (value.Kind != PivotValueKind.Date)
-                return (false, false);
-            only = true;
-            timed |= value.Number != Math.Floor(value.Number);
-        }
-        return (only, timed);
     }
 
     /// <summary>Has columns of a table say the number format of their data, by which rows added later are shown.</summary>
@@ -133,8 +123,15 @@ public sealed partial class PivotTable
     /// fields inside it, closed it stands for all of them.
     /// </summary>
     /// <param name="cell">A cell with an item's label, "A5".</param>
-    /// <exception cref="InvalidOperationException">The cell names no item.</exception>
-    public void ShowDetail(string cell, bool open) => Named(cell).ShowDetail = open;
+    /// <exception cref="InvalidOperationException">The cell names no item, or one no other field lies inside of: <see cref="ShowDetail(string, string)"/> puts one there.</exception>
+    public void ShowDetail(string cell, bool open)
+    {
+        var item = Named(cell);
+        var fields = item.Field.Orientation == PivotAxis.Row ? Definition.RowFields : Definition.ColumnFields;
+        if (item.Field.Index == fields.FindLast(f => f >= 0))
+            throw new InvalidOperationException("No field lies inside the item that could be shown or hidden.");
+        item.ShowDetail = open;
+    }
 
     /// <summary>
     /// Shows the items of a further field inside the one item a label names, as a double click on the label of an

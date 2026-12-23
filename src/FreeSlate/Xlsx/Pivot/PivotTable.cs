@@ -143,7 +143,7 @@ public sealed partial class PivotTable
     internal void Changed() => definition = null;
 
     /// <summary>Lays the table out anew from its definition and its cache, as Excel's refresh does once it has read the source.</summary>
-    internal void Layout() => PivotLayout.Apply([(this, TableRange)]);
+    internal void Layout() => PivotLayout.Apply([(this, Filled)]);
 
     /// <summary>What the definition says, read once for each state of it.</summary>
     internal PivotDefinition Definition
@@ -211,6 +211,23 @@ public sealed partial class PivotTable
             return new RangeRef(new CellRef(top, location.Column), new CellRef(location.LastRow, right));
         }
     }
+
+    /// <summary>The cells of the filters above the table: of each its name and what it shows.</summary>
+    internal IEnumerable<RangeRef> FilterCells
+    {
+        get
+        {
+            var (definition, place) = (Definition, TableRange);
+            for (var i = 0; i < definition.PageFields.Count && definition.RowPageCount > 0; i++)
+            {
+                var (down, across) = definition.FilterPlace(i);
+                yield return new RangeRef(place.Row + down, place.Column + 3 * across, place.Row + down, place.Column + 3 * across + 1);
+            }
+        }
+    }
+
+    /// <summary>All cells the table fills: its own and those of its filters. What stands beside the filters, or between them and the table, is the sheet's.</summary>
+    internal List<RangeRef> Filled => [Location, .. FilterCells];
 
     /// <summary>The rows of the header above the labels and values, counted from the table's first row (location firstHeaderRow).</summary>
     public int FirstHeaderRow => Definition.FirstHeaderRow;

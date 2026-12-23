@@ -18,7 +18,11 @@ public sealed partial class PivotCache
 
     IEnumerable<XElement> RangeSets => Consolidation?.Element(Main + "rangeSets")?.Elements(Main + "rangeSet") ?? [];
 
-    /// <summary>The ranges the cache consolidates, in their order; none for a cache with another source.</summary>
+    /// <summary>
+    /// The ranges the cache consolidates, in their order; none for a cache with another source. They stay in the order they
+    /// are given in, each with its own items: Excel brings them into alphabetical order and hands their items out by place,
+    /// so that a range may end up with those of another one (measured), which is not repeated here.
+    /// </summary>
     public IReadOnlyList<PivotRange> Ranges
     {
         get
@@ -70,6 +74,9 @@ public sealed partial class PivotCache
         var pages = ranges.Max(r => r.Items.Count);
         if (pages > MostPages)
             throw new ArgumentException("A PivotTable report of several ranges has four filters at most.", nameof(ranges));
+        // Refused by Excel: "two ranges, one without an item". An item may be empty: "two ranges, one with an empty item".
+        if (ranges.Any(r => r.Items.Count != pages))
+            throw new InvalidOperationException("All ranges to be consolidated need an item for each of the filters.");
         // Each range has an item of its own in the list, even where two are called the same ("three ranges, two filters").
         var items = Enumerable.Range(0, pages).Select(_ => new List<string>()).ToList();
         var sets = new List<XElement>();

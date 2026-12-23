@@ -1,4 +1,5 @@
 # Pivot tables of several ranges with labels above and on the left: the cache made of them, and the table laid out.
+# The ranges are named in alphabetical order: Excel brings them into it, but leaves their items where they were.
 
 == two ranges, one filter
 base P
@@ -17,7 +18,7 @@ pivot-done values
 
 == three ranges, two filters
 base P
-pivot quarters "consolidate North!A1:D4 Up First" "consolidate South!A1:E5 Down First" "consolidate North!A1:C3 Up Second" "place P!A3"
+pivot quarters "consolidate North!A1:C3 Up Second" "consolidate North!A1:D4 Up First" "consolidate South!A1:E5 Down First" "place P!A3"
 pivot-done values
 
 == two ranges, four filters
@@ -67,7 +68,7 @@ pivot-done values
 
 == names of ranges
 base P
-pivot quarters "name Upper North!$A$1:$D$4" "table Lower South!A1:E5" "consolidate Upper North" "consolidate Lower South" "place P!A3"
+pivot quarters "name Upper North!$A$1:$D$4" "table Lower South!A1:E5" "consolidate Lower South" "consolidate Upper North" "place P!A3"
 pivot-done values
 
 == refreshed

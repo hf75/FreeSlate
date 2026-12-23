@@ -328,7 +328,7 @@ sealed class Fitting
     int Button(int row, int column, in Cell cell, HorizontalAlignment alignment)
     {
         var button = Worksheet.Zoomed(16, zoom);
-        if (!(buttons ??= Sorting.Filtering.Buttons(sheet)).ContainsKey(Grid.Key(row, column)))
+        if (!(buttons ??= Sorting.Filtering.Buttons(sheet)).ContainsKey(Grid.Key(row, column)) && !sheet.StyledTables.Labels.Spaced(row, column))
             return 0;
         return alignment switch
         {

@@ -25,13 +25,13 @@ sealed partial class PivotLayout
     /// <summary>Draws the lines of a table without a style; nothing for one that has one, unless nothing is in it yet.</summary>
     void Frame()
     {
-        if (table.StyleName != null && !Empty)
+        if (table.StyleName != null && !Empty || Empty && definition.GridDropZones)
             return;
-        for (var j = 0; j < pageRows; j++)
+        // Each filter's name and item stand in a box of their own ("filters": A1:B2).
+        foreach (var box in Filled.Skip(1))
         {
-            // Each filter's name and item stand in a box of their own ("filters": A1:B2).
-            for (var column = left; column <= left + 1; column++)
-                Lines(top - 1 - pageRows + j, column, Edge.Gray, Edge.Gray, true, true);
+            for (var column = box.Column; column <= box.LastColumn; column++)
+                Lines(box.Row, column, Edge.Gray, Edge.Gray, true, true);
         }
         var (rows, columns) = (Lines(Rows, Tabular), Lines(Columns, true));
         for (var row = Location.Row; row <= Location.LastRow; row++)

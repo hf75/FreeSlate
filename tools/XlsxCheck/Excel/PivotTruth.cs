@@ -207,7 +207,7 @@ public static class PivotTruth
                     break;
                 case "consolidate":
                     // The range, or a name of one, and its items.
-                    consolidated.Add(new object[] { step.Arg(0).Contains('!') ? SourceText(step) : step.Arg(0) }.Concat(step.Args[1..]).ToArray());
+                    consolidated.Add(new object[] { !step.Arg(0).Contains('!') ? step.Arg(0) : SourceText(step) is string text ? text : Whole(step.Arg(0)) }.Concat(step.Args[1..]).ToArray());
                     break;
                 case "place" when consolidated.Count > 0:
                     {
@@ -390,6 +390,14 @@ public static class PivotTruth
             return $"{Get(sheet, "Name")}!{Get(range, "Address", true, true, -4150)}";
         }
 
+        /// <summary>Whole columns by their first and last cell: ranges to consolidate are given as texts alone.</summary>
+        string Whole(string columns)
+        {
+            var (sheet, range) = Range(columns);
+            var first = (int)Get(range, "Column")!;
+            return FormattableString.Invariant($"{Get(sheet, "Name")}!R1C{first}:R1048576C{first + (int)Get(Get(range, "Columns"), "Count")! - 1}");
+        }
+
         (object Sheet, object Range) Range(string text)
         {
             var bang = text.LastIndexOf('!');
@@ -478,6 +486,8 @@ public static class PivotTruth
     {
         if (word is "true" or "false")
             return word == "true";
+        if (word == "missing")
+            return Type.Missing;
         if (int.TryParse(word, NumberStyles.Integer, CultureInfo.InvariantCulture, out var whole))
             return whole;
         if (double.TryParse(word, NumberStyles.Float, CultureInfo.InvariantCulture, out var number))

@@ -151,7 +151,7 @@ public sealed partial class PivotField
     public bool RepeatLabels
     {
         get => Definition?.RepeatLabels ?? false;
-        set => Change(e => PivotMarkup.SetExtension(e, "{2946ED86-A175-432a-8AC1-64E0C546D7DE}", "pivotField", "fillDownLabels", value ? "1" : null, PivotMarkup.FieldOrder));
+        set => Change(e => SetRepeated(e, value));
     }
 
     /// <summary>Whether the field shows items for which there are no records where it stands.</summary>

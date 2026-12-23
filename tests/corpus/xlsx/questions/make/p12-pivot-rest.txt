@@ -1,0 +1,401 @@
+# What was still open of pivot tables: widths without totals, the classic layout, merged and repeated labels, options one
+# by one, sheets for the items of a filter, fields added, ranges and sheets a cache follows, and the ranges Excel names.
+
+== widths without row totals
+base P
+pivot sales "row Rep" "column Region" "value Amount sum T" "layout tabular" "set table RowGrand false"
+pivot-done
+
+== widths without row totals, two fields
+base P
+pivot sales "row Rep" "column Region" "column Product" "value Amount sum T" "layout tabular" "set table RowGrand false"
+pivot-done
+
+== widths without row totals and subtotals
+base P
+pivot sales "row Rep" "column Region" "column Product" "value Amount sum T" "layout tabular" "set table RowGrand false" "set field Region Subtotals off"
+pivot-done
+
+== widths without row totals, compact
+base P
+pivot sales "row Rep" "column Region" "column Product" "value Amount sum T" "set table RowGrand false"
+pivot-done
+
+== widths without row totals, two data fields
+base P
+pivot sales "row Rep" "column Region" "value Amount sum T" "value Units sum U" "layout tabular" "set table RowGrand false"
+pivot-done
+
+== items shown before there are values
+base P
+pivot cube "row A" "value N sum T" "set table DisplayImmediateItems false"
+pivot-done values
+
+== the list of fields sorted
+base P
+pivot cube "row A" "value N sum T" "set table FieldListSortAscending true"
+pivot-done values
+
+== buttons not shown
+base P
+pivot cube "row A" "row B" "value N sum T" "set table ShowDrillIndicators false"
+pivot-done values
+
+== buttons printed
+base P
+pivot cube "row A" "row B" "value N sum T" "set table PrintDrillIndicators true"
+pivot-done values
+
+== totals marked
+base P
+pivot cube "row A" "row B" "value N sum T" "set table TotalsAnnotation true"
+pivot-done values
+
+== totals of what is shown
+base P
+pivot cube "row A" "row B" "value N sum T" "set table VisualTotals false"
+pivot-done values
+
+== empty rows shown
+base P
+pivot cube "row A" "row B" "value N sum T" "set table DisplayEmptyRow true"
+pivot-done values
+
+== the classic layout, columns alone
+base P
+pivot cube "column A" "set table InGridDropZones true"
+pivot-done values
+
+== the classic layout, rows and columns alone
+base P
+pivot cube "row A" "column C" "set table InGridDropZones true"
+pivot-done values
+
+== the classic layout, two fields on the rows and on the columns alone
+base P
+pivot cube "row A" "row B" "column C" "column D" "layout tabular" "set table InGridDropZones true"
+pivot-done values
+
+== the classic layout, values alone
+base P
+pivot cube "value N sum T" "set table InGridDropZones true"
+pivot-done values
+
+== the classic layout, values of two fields alone
+base P
+pivot cube "value N sum T" "value M sum U" "set table InGridDropZones true"
+pivot-done values
+
+== the classic layout, filters alone
+base P
+pivot cube "page D" "page C" "set table InGridDropZones true"
+pivot-done values
+
+== the classic layout, columns and values
+base P
+pivot cube "column C" "value N sum T" "set table InGridDropZones true"
+pivot-done values
+
+== the classic layout, columns and values of two fields
+base P
+pivot cube "column C" "value N sum T" "value M sum U" "set table InGridDropZones true"
+pivot-done values
+
+== the classic layout, values of two fields on the rows
+base P
+pivot cube "row A" "value N sum T" "value M sum U" "datapos rows" "set table InGridDropZones true"
+pivot-done values
+
+== the classic layout without a style
+base P
+pivot cube "row A" "row B" "column C" "value N sum T" "layout tabular" "set table InGridDropZones true" "set table TableStyle2 """""
+pivot-done values
+
+== the classic layout without a style and columns
+base P
+pivot cube "row A" "row B" "value N sum T" "page D" "layout tabular" "set table InGridDropZones true" "set table TableStyle2 """""
+pivot-done values
+
+== the classic layout without a style, rows alone
+base P
+pivot cube "row A" "set table InGridDropZones true" "set table TableStyle2 """""
+pivot-done values
+
+== the classic layout without a style, nothing in it
+base P
+pivot cube "set table InGridDropZones true" "set table TableStyle2 """""
+pivot-done values
+
+== the classic layout taken back
+base P
+pivot cube "row A" "row B" "value N sum T" "layout tabular" "set table InGridDropZones true" "set table InGridDropZones false"
+pivot-done values
+
+== labels merged, a filter above
+base P
+pivot cube "row A" "row B" "column C" "value N sum T" "page D" "layout tabular" "set table MergeLabels true"
+pivot-done values
+
+== labels merged, no rows
+base P
+pivot cube "column C" "column D" "value N sum T" "set table MergeLabels true"
+pivot-done values
+
+== labels merged, lines left blank
+base P
+pivot cube "row A" "row B" "value N sum T" "layout tabular" "set field A LayoutBlankLine true" "set table MergeLabels true"
+pivot-done values
+
+== labels merged, a column closed
+base P
+pivot cube "row A" "column C" "column D" "value N sum T" "layout tabular" "set table MergeLabels true" "collapse C Cx"
+pivot-done values
+
+== labels merged, forms mixed
+base P
+pivot cube "row A" "row B" "row D" "value N sum T" "layout tabular" "set field B LayoutForm xlOutline" "set table MergeLabels true"
+pivot-done values
+
+== labels merged without a style
+base P
+pivot cube "row A" "row B" "column C" "column D" "value N sum T" "layout tabular" "set table MergeLabels true" "set table TableStyle2 """""
+pivot-done values
+
+== labels merged, subtotals of two functions
+base P
+pivot cube "row A" "row B" "value N sum T" "layout tabular" "set field A Subtotals sum count" "set table MergeLabels true"
+pivot-done values
+
+== labels merged, the classic layout
+base P
+pivot cube "row A" "row B" "column C" "value N sum T" "layout tabular" "set table InGridDropZones true" "set table MergeLabels true"
+pivot-done values
+
+== labels of columns repeated
+base P
+pivot cube "row A" "column C" "column D" "value N sum T" "layout tabular" "set field C RepeatLabels true"
+pivot-done values
+
+== the name of subtotals, two data fields on the rows
+base P
+pivot cube "row A" "row B" "value N sum T" "value M sum U" "datapos rows" "set field A SubtotalName ""All of ?"""
+pivot-done values
+
+== the name of subtotals, two data fields on the rows, outside
+base P
+pivot cube "row A" "row B" "value N sum T" "value M sum U" "datapos rows 1" "set field A SubtotalName ""All of ?""" "do table SubtotalLocation 2"
+pivot-done values
+
+== the name of subtotals on the columns
+base P
+pivot cube "row B" "column A" "column C" "value N sum T" "value M sum U" "set field A SubtotalName ""All of ?"""
+pivot-done values
+
+== a sheet for each item, names of all kinds
+base P
+pivot places "row Note" "value N sum T" "page Place" "do table ShowPages Place"
+
+== a sheet for each item, a rule and formats
+base P
+pivot cube "row A" "value N sum T" "page C"
+pivot-format "A[Ax]" 0 fill=#FFFF00
+condition B5 cell greaterThan 30 fill=#FF0000
+pivot-scope B5 data
+width A 40
+pivot "do table ShowPages C"
+
+== a sheet for each item, two tables on the sheet
+base P
+pivot cube "row A" "value N sum T"
+pivot "place P!E3" "row B" "value M sum U" "page D" "do table ShowPages D"
+
+== a sheet for each item, of a field that is no filter
+base P
+pivot cube "row A" "value N sum T" "page C" "do table ShowPages A"
+
+== the formulas of items listed
+base P
+pivot cube "row A" "value N sum T" "calcitem A Axy ""=Ax+Ay""" "calcitem A Axz ""=Ax*Az""" "calcitem B Bz ""=Bx-By""" "do table ListFormulas"
+
+== the formulas of fields listed
+base P
+pivot cube "row A" "value N sum T" "calcfield Half =N/2" "calcfield Twice ""=Half*4+M""" "do table ListFormulas"
+
+== no formulas listed
+base P
+pivot cube "row A" "value N sum T" "do table ListFormulas"
+
+== fields in place of others
+base P
+pivot cube "row A" "row B" "column C" "page D" "value N sum T" "do table AddFields C"
+pivot-done values
+
+== fields added to others
+base P
+pivot cube "row A" "column B" "value N sum T" "do table AddFields C D missing true"
+pivot-done values
+
+== fields in place of others, a filter too
+base P
+pivot cube "row A" "row B" "value N sum T" "do table AddFields B missing A"
+pivot-done values
+
+== filters wrapped without a style
+base P
+pivot sales "row Region" "value Amount sum T" "page Product" "page Rep" "page Units" "set table PageFieldWrapCount 2" "set table TableStyle2 """""
+pivot-done values
+
+== filters wrapped and no more
+base P
+pivot sales "row Region" "value Amount sum T" "page Product" "page Rep" "page Units" "page Date" "set table PageFieldWrapCount 2" "set table PageFieldWrapCount 0"
+pivot-done values
+
+== details of long texts and numbers
+base P
+pivot places "row Note" "value N sum T"
+pivot-details B6
+
+== details of short texts and a number
+base P
+pivot places "row Place" "value N sum T"
+pivot-details B8
+
+== numbers of a field on the rows formatted
+base P
+pivot cube "row N" "value M sum U" "set field N NumberFormat 0.0"
+pivot-done values
+
+== ranges that grew
+base P
+pivot quarters "consolidate North!A1:D4 North" "consolidate South!A1:E5 South" "place P!A3"
+insert-rows 3:4 North
+insert-rows 1:1 South
+pivot refresh
+pivot-done values
+
+== a range's sheet renamed
+base P
+pivot quarters "consolidate North!A1:D4 North" "consolidate South!A1:E5 South" "place P!A3"
+rename-sheet North Nord
+pivot refresh
+pivot-done values
+
+== a range's sheet deleted
+base P
+pivot quarters "consolidate North!A1:D4 North" "consolidate South!A1:E5 South" "place P!A3"
+delete-sheet North
+pivot refresh
+pivot-done values
+
+== a range's table renamed
+base P
+pivot quarters "table Own North!A1:D4" "consolidate Own North" "consolidate South!A1:E5 South" "place P!A3"
+rename-table Own New
+pivot refresh
+pivot-done values
+
+== a rule whose item is hidden
+base P
+pivot cube "row A" "value N sum T"
+condition B4 cell greaterThan 30 fill=#FF0000
+pivot "hide A Ax"
+pivot-done
+
+== a rule whose item is hidden and shown again
+base P
+pivot cube "row A" "value N sum T"
+condition B4 cell greaterThan 30 fill=#FF0000
+pivot "hide A Ax" "show A Ax"
+pivot-done
+
+== the source of one of two tables
+base P
+pivot cube "row A" "value N sum T"
+pivot "place P!G3" "row B" "value M sum U" "set table SourceData Data!R1C1:R13C6"
+pivot-done values
+
+== a sheet with a table copied
+base P
+pivot cube "row A" "column C" "value N sum T" "page D"
+pivot-format "A[Ax]" 0 fill=#FFFF00
+condition B7 cell greaterThan 30 fill=#FF0000
+pivot-scope B7 data
+copy-table-sheet Copy
+insert-rows 1:2
+pivot refresh
+pivot-done
+
+== filters of labels taken away
+base P
+pivot sales "row Rep" "value Amount sum T" "set table AllowMultipleFilters true" "pfilter Rep xlCaptionDoesNotEqual Ann" "pfilter Rep xlTopCount 3 T" "do field Rep ClearLabelFilters"
+pivot-done values
+
+== filters of values taken away
+base P
+pivot sales "row Rep" "value Amount sum T" "set table AllowMultipleFilters true" "pfilter Rep xlCaptionDoesNotEqual Ann" "pfilter Rep xlTopCount 3 T" "do field Rep ClearValueFilters"
+pivot-done values
+
+== items hidden by hand shown again
+base P
+pivot sales "row Rep" "value Amount sum T" "set table AllowMultipleFilters true" "hide Rep Bob" "pfilter Rep xlTopCount 3 T" "do field Rep ClearManualFilter"
+pivot-done values
+
+== ranges of a table
+base P
+pivot cube "row A" "row B" "column C" "value N sum T" "page D"
+pivot-ranges "field A" "field B" "field C" "field D" "data T" "item A Ax" "item A Az" "item B Bx" "item C Cx" "item D Dx"
+pivot-done
+
+== ranges of a tabular table
+base P
+pivot cube "row A" "row B" "column C" "value N sum T" "value M sum U" "layout tabular"
+pivot-ranges "field A" "field B" "field C" "data T" "data U" "values" "item A Ax" "item B By" "item C Cx"
+pivot-done
+
+== ranges of a table in outline
+base P
+pivot cube "row A" "row B" "value N sum T" "value M sum U" "layout outline" "set table RowGrand false" "set table ColumnGrand false"
+pivot-ranges "field A" "field B" "data T" "data U" "values" "item A Ax" "item B By"
+pivot-done
+
+== ranges of a table with its values on the rows
+base P
+pivot cube "row A" "column C" "value N sum T" "value M sum U" "datapos rows"
+pivot-ranges "field A" "field C" "data T" "data U" "values" "item A Ax" "item C Cx"
+pivot-done
+
+== ranges of a table without columns
+base P
+pivot cube "row A" "value N sum T" "page C" "page D"
+pivot-ranges "field A" "field C" "data T" "item A Ax" "item C Cx"
+pivot-done
+
+== ranges of a table without rows
+base P
+pivot cube "column A" "value N sum T"
+pivot-ranges "field A" "data T" "item A Ax"
+pivot-done
+
+== ranges of a table without values
+base P
+pivot cube "row A" "column C"
+pivot-ranges "field A" "field C" "item A Ax" "item C Cy"
+pivot-done
+
+== ranges of values alone
+base P
+pivot cube "value N sum T"
+pivot-ranges "data T"
+pivot-done
+
+== ranges of a classic table
+base P
+pivot cube "row A" "row B" "value N sum T" "layout tabular" "set table InGridDropZones true"
+pivot-ranges "field A" "field B" "data T" "item A Ax" "item B By"
+pivot-done
+
+== ranges of a table with nothing in it
+base P
+pivot cube
+pivot-ranges
+pivot-done

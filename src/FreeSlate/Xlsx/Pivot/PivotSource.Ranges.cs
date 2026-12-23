@@ -22,6 +22,9 @@ sealed partial class PivotSource
         var (book, ranges) = (cache.Workbook, cache.Ranges);
         var pages = ranges.Count == 0 ? 0 : ranges.Max(r => r.Items.Count);
         var areas = ranges.Select(r => Area(book, cache, r.Source)).ToList();
+        // Refused by Excel: "a range of labels alone", "a range of headers alone".
+        if (areas.Exists(a => a.Range.Rows < 2 || a.Range.Columns < 2))
+            throw new InvalidOperationException("A range to be consolidated holds names in its first column and its first row, and values beside them: it needs two rows and two columns at least.");
         var count = areas.Sum(a => (long)(a.Range.Rows - 1) * (a.Range.Columns - 1));
         if (count > MostRecords)
             throw new InvalidOperationException("The ranges to be consolidated hold more values than can be read.");
