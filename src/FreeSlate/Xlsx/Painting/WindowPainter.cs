@@ -38,7 +38,10 @@ sealed class WindowPainter
     /// <summary>For what lies in cells alone.</summary>
     WindowPainter(ScreenDevice device, SheetWindowColors colors) => (at, this.device, this.colors, selection, items, pt) = (null!, device, colors, [], [], device.Point);
 
-    /// <summary>The marks in the corners of cells, which lie under their texts, and the buttons of filters over them, for a picture of cells alone.</summary>
+    /// <summary>
+    /// The marks in the corners of cells, which lie under their texts, and the buttons of filters over them, for a picture
+    /// of cells: it has the corners of notes and of failed checks as the window has them (measured).
+    /// </summary>
     public static (List<SceneItem> Corners, List<SceneItem> Buttons) CellMarks(ScreenDevice device, SheetWindowColors colors, Track rows, Track columns)
     {
         var painter = new WindowPainter(device, colors);

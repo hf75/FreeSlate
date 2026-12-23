@@ -22,7 +22,7 @@ readonly struct PictureText(Workbook book, string family, double pixels, bool bo
     {
         var positions = new double[text.Length + 1];
         for (var i = 0; i <= text.Length; i++)
-            positions[i] = widths.Width(text[..i]) * scale * Point;
+            positions[i] = widths.Width(text.AsSpan(0, i)) * scale * Point;
         return new TextItem(text, x * Point, positions, baseline * Point, font.Data, pixels * scale * Point, color) { Bold = bold, Width = positions[^1], Features = SheetPainter.Plain };
     }
 

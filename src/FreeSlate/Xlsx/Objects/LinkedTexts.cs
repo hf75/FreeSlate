@@ -31,11 +31,11 @@ static class LinkedTexts
         var changed = false;
         foreach (var shape in within.DescendantsAndSelf().Where(e => e.Name.LocalName == "sp" && (string?)e.Attribute("textlink") is { Length: > 0 }))
         {
-            string? text = null;
-            foreach (var field in Fields(shape))
+            var fields = Fields(shape).ToList();
+            if (fields.Count == 0 || Text(home, (string?)shape.Attribute("textlink")) is not { } text)
+                continue;
+            foreach (var field in fields)
             {
-                if ((text ??= Text(home, (string?)shape.Attribute("textlink"))) == null)
-                    break;
                 var said = field.Element(A + "t");
                 if (said == null)
                     field.Add(said = new XElement(A + "t"));

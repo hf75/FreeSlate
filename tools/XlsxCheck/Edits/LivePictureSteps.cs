@@ -129,6 +129,39 @@ public sealed class LivePictureSteps : SmallSteps
             Is("deleted", "'My other'!$B$2:$C$3", book.Sheets[0].Drawings[0].Formula);
         }
         Printed(Path.Combine(folder, "live-printed.xlsx"));
+        Marked();
+    }
+
+    /// <summary>The corners of cells with notes and of cells that fail a check are in their picture as in the window, not so where nothing is checked (measured).</summary>
+    void Marked()
+    {
+        using var book = Workbook.Create("Sheet");
+        var sheet = book.Sheets[0];
+        sheet.SetNumberFormat("A2", "@");
+        sheet["A2"] = "34";
+        sheet.SetNote("B3", "a note");
+        sheet.AddLinkedPicture("$A$1:$C$4", 300, 30);
+        (int Green, int Red) Marks()
+        {
+            var colors = new SheetWindowColors();
+            var (green, red) = (0, 0);
+            void Look(IEnumerable<SceneItem> items)
+            {
+                foreach (var item in items)
+                {
+                    if (item is IHoldsItems holds)
+                        Look(holds.Items);
+                    else if (item is RectItem { Color: var c })
+                        (green, red) = (green + (Rgb(c) == colors.Error ? 1 : 0), red + (Rgb(c) == colors.Note ? 1 : 0));
+                }
+            }
+            Look(new SheetWindow(sheet, 900, 300).Paint().Items);
+            return (green, red);
+            static uint Rgb(RgbColor c) => (uint)Math.Round(c.R * 255) << 16 | (uint)Math.Round(c.G * 255) << 8 | (uint)Math.Round(c.B * 255);
+        }
+        Is("the marks of cells are in their picture too", (12, 12), Marks());
+        book.BackgroundChecking = false;
+        Is("those of checks only where the workbook is checked", (0, 12), Marks());
     }
 
     /// <summary>On paper the cells of a sheet with printed gridlines and headings come with them; the pictures beside such a picture last as long as their page.</summary>
