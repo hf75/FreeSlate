@@ -80,14 +80,20 @@ static class ModelReader
         void ReadColumns(StoredTable of, XElement dimension, XElement shownAs)
         {
             var values = new Dictionary<string, StorageObject>(StringComparer.Ordinal);
-            // Each column has a value or a blank for each row, one whose formula is wrong has blanks.
-            int? rows = null;
+            // Each column has a value or a blank for each row (Excel keeps blanks of one whose formula is wrong). One without any has blanks too: as many as
+            // the values of another prove that there are, not as many as the description says.
+            StorageObject? full = null;
+            var rows = 0;
             foreach (var column in of.Storage.Collection("Columns"))
             {
-                values.TryAdd(column.Name, column);
                 var count = Segments.Rows(column.Collection("Segments"));
-                if ((rows ??= count) != count)
+                if (count == 0)
+                    continue;
+                values.TryAdd(column.Name, column);
+                full ??= column;
+                if (rows != 0 && rows != count)
                     throw new InvalidDataException($"The columns of the table {of.Table.Name} of the data model have different numbers of rows.");
+                rows = count;
             }
             var hidden = shownAs.Items("Attributes").Where(a => a.Text("AttributeHierarchyVisible") == "false").Select(a => a.Text("AttributeID")).ToHashSet(StringComparer.Ordinal);
             // A table of dates says of itself that it is one of time, and of one column that it has the dates.
@@ -104,9 +110,10 @@ static class ModelReader
                 values.TryGetValue(id, out var storage);
                 var type = TypeOf(key.Text("DataType"), storage);
                 ModelColumn column = null!;
-                column = of.Table.AddColumn(name, type, rows ?? 0, () =>
+                column = of.Table.AddColumn(name, type, rows, () =>
                 {
-                    var data = storage == null ? ModelData.From(type, Enumerable.Repeat(ModelValue.Blank, rows ?? 0)) : ColumnNumbers.Read(type, storage, file => backup[$"{of.DimensionGroup.Folder}\\{file}"]).ToData();
+                    var data = storage != null ? ColumnNumbers.Read(type, storage, FileOf).ToData()
+                        : ModelData.From(type, full == null ? [] : new int[ColumnNumbers.Codes(full, FileOf).Length], [ModelValue.Blank]);
                     of.Loaded[column] = data;
                     return data;
                 });
@@ -131,6 +138,8 @@ static class ModelReader
                 if (attribute.Text("OrderBy") is "AttributeKey" or "AttributeName" && of.Columns.TryGetValue(attribute.Text("ID"), out var column))
                     column.SortBy = of.Columns.GetValueOrDefault(attribute.Text("OrderByAttributeID"));
             }
+
+            BackupFile? FileOf(string name) => backup[$"{of.DimensionGroup.Folder}\\{name}"];
         }
 
         void ReadHierarchies(StoredTable of, XElement dimension, XElement shownAs)

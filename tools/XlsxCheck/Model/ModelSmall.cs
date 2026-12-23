@@ -388,6 +388,32 @@ sealed class ModelSmall : SmallSteps
             items["Weight"]!.Hidden = true;
             Is($"{file} without {list}", "True ", $"{taken > 0} {Difference(Facts(model), Facts(ModelFile.Read(ModelFile.Write(model))))}");
         }
+
+        // A column the file has no values of has blanks, but only for rows the values of others show, not for as many as the file says.
+        const string storage = "Items.0.tbl.xml", records = "(XMColumnSegment.*?<Records[^>]*>)[0-9]+";
+        static string Lost(string text) => text.Replace("name=\"Group\"", "name=\"Else\"", StringComparison.Ordinal);
+        var without = ModelFile.Read(Rewritten(part, storage, Lost));
+        var group = without["Items"]!["Group"]!;
+        Is("a column without values", "5 rows, 5 blanks", $"{group.Rows} rows, {Enumerable.Range(0, group.Data.Count).Count(i => group.Data[i].IsBlank)} blanks");
+        without["Items"]!.AddMeasure("More", "1");
+        Is("a column without values written", "", Difference(Facts(without), Facts(ModelFile.Read(ModelFile.Write(without)))));
+        Refused("a column shorter than the others", text => new System.Text.RegularExpressions.Regex(records).Replace(text, "${1}2", 1));
+        Refused("more rows than values", text => System.Text.RegularExpressions.Regex.Replace(Lost(text), records, "${1}2000000000"));
+
+        void Refused(string what, Func<string, string> change)
+        {
+            var changed = Rewritten(part, storage, change);
+            string said;
+            try
+            {
+                said = "read: " + ModelFile.Read(changed)["Items"]!["Group"]!.Data.Count;
+            }
+            catch (InvalidDataException)
+            {
+                said = "refused";
+            }
+            Is(what, "refused", said);
+        }
     }
 
     static List<string> Facts(DataModel model) => [.. ModelFacts.Of(model), .. ModelUses.Of(model)];

@@ -49,21 +49,10 @@ sealed class ColumnNumbers
     /// <exception cref="InvalidDataException">A file is missing or damaged.</exception>
     public static ColumnNumbers Read(ModelType type, StorageObject column, Func<string, BackupFile?> file)
     {
-        StorageObject? dictionary = null, partition = null;
-        foreach (var data in column.DataObjects)
-        {
-            if (data.Type.Contains("DataDictionary", StringComparison.Ordinal))
-                dictionary = data;
-            else if (data.Type == "XMRawColumnPartitionDataObject")
-                partition ??= data;
-        }
-        var segments = column.Collection("Segments");
-        if (Segments.Rows(segments) == 0)
+        var rows = Codes(column, file);
+        if (rows.Length == 0)
             return new ColumnNumbers(type, [], []);
-        if (partition == null || file(partition.Name) is not { } values)
-            throw new InvalidDataException($"The values of the column {column.Name} of the data model are missing.");
-        var rows = Segments.Read(values.Bytes(), segments);
-
+        var dictionary = column.DataObjects.LastOrDefault(d => d.Type.Contains("DataDictionary", StringComparison.Ordinal));
         if (dictionary == null)
             throw new InvalidDataException($"The column {column.Name} of the data model says nothing about its values.");
         ColumnNumbers numbers;
@@ -90,6 +79,18 @@ sealed class ColumnNumbers
                 throw new InvalidDataException($"The column {column.Name} of the data model is damaged: a row has a value the dictionary does not.");
         }
         return numbers;
+    }
+
+    /// <summary>The numbers of a column alone, one for each row.</summary>
+    /// <exception cref="InvalidDataException">The file is missing or damaged.</exception>
+    public static int[] Codes(StorageObject column, Func<string, BackupFile?> file)
+    {
+        var segments = column.Collection("Segments");
+        if (Segments.Rows(segments) == 0)
+            return [];
+        return column.DataObjects.FirstOrDefault(d => d.Type == "XMRawColumnPartitionDataObject") is { } partition && file(partition.Name) is { } values
+            ? Segments.Read(values.Bytes(), segments)
+            : throw new InvalidDataException($"The values of the column {column.Name} of the data model are missing.");
     }
 
     /// <summary>The values as the model keeps them: those left out that no row has any longer.</summary>
