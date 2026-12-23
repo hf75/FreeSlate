@@ -62,7 +62,7 @@ sealed partial class XlsxParts
             parts = new XlsxParts(book, zip);
             parts.Write();
         }
-        return LaterParts.Add(book, parts.decoder, buffer.ToArray());
+        return LaterParts.Add(book, parts, buffer.ToArray());
     }
 
     void Entry(string name, byte[] content)
@@ -484,14 +484,17 @@ sealed partial class XlsxParts
 
     /// <summary>
     /// The path of an external workbook from the encoded form of a SUPBOOK record ([MS-XLS] 2.5.277 VirtPath): a
-    /// drive, the same drive, folders down and up, given by characters below a blank.
+    /// drive, the same drive, folders down and up, given by characters below a blank. As Excel has it in a package:
+    /// file:/// before drives and servers, folders of others parted by /, blanks as %20.
     /// </summary>
-    static string ExternalPath(string encoded)
+    internal static string ExternalPath(string encoded)
     {
         if (encoded.Length == 0)
             return encoded;
-        // What says how the path begins may stand behind a first \u0001 of its own.
-        if (encoded.Length > 1 && encoded[0] == '\u0001' && encoded[1] < ' ')
+        // The first \u0001 says only that the path is encoded. How it begins says one more character below a blank; without one
+        // it begins beside the workbook (measured: \u0001refs\u0003airport.xls is refs/airport.xls there).
+        var said = encoded.Length > 1 && encoded[0] == '\u0001';
+        if (said)
             encoded = encoded[1..];
         var path = new StringBuilder();
         var at = 0;
@@ -538,7 +541,12 @@ sealed partial class XlsxParts
             }
         }
         var text = path.ToString();
-        return text.Contains("://", StringComparison.Ordinal) ? text : text.Length > 2 && text[1] == ':' ? "file:///" + text : text;
+        if (!said)
+            return text;
+        if (text.Contains("://", StringComparison.Ordinal))
+            return text.Replace('\\', '/').Replace(" ", "%20");
+        text = text.Replace("%", "%25").Replace(" ", "%20").Replace("#", "%23");
+        return text.Length > 2 && text[1] == ':' || text.StartsWith(@"\\", StringComparison.Ordinal) ? "file:///" + text : text.Replace('\\', '/');
     }
 
     // ------------------------------------------------------------------------------------------------------------

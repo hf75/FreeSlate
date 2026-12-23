@@ -103,7 +103,7 @@ sealed partial class LaterParts
         }
 
         /// <summary>What later versions know of a filter's column ([MS-XLS] 2.4.32 AutoFilter12): its values or dates stand in records of their own behind it.</summary>
-        XElement? LaterFilter(int at)
+        XElement? LaterFilter(List<BiffRecord> records, int at)
         {
             var record = records[at];
             record.Position = 12;
@@ -156,7 +156,7 @@ sealed partial class LaterParts
         void TableFilter(int at)
         {
             var (number, view) = Owner(records[at]);
-            if (view == default && number <= int.MaxValue && tables.TryGetValue((int)number, out var table) && table.Filter is { } filter && LaterFilter(at) is { } column)
+            if (view == default && number <= int.MaxValue && tables.TryGetValue((int)number, out var table) && table.Filter is { } filter && LaterFilter(records, at) is { } column)
                 PutColumn(filter, column);
         }
 

@@ -202,7 +202,7 @@ sealed partial class LaterParts
             {
                 // Constants of arrays stand behind the tokens; how long they are only reading them says.
                 var tokens = record.Bytes(record.U16()).ToArray();
-                var text = owner.decoder.Text(new XlsFormula(tokens, record.Span[record.Position..].ToArray()), FormulaPlace.Name, index, table.Range.LastRow, table.Range.Column + place, out var constants);
+                var text = owner.Decoder.Text(new XlsFormula(tokens, record.Span[record.Position..].ToArray()), FormulaPlace.Name, index, table.Range.LastRow, table.Range.Column + place, out var constants);
                 record.Skip(constants);
                 if (text != null)
                     formula = With(Element("totalsRowFormula", ("array", Bit(flags, 0x100))), text);
@@ -295,7 +295,7 @@ sealed partial class LaterParts
                 else
                     return null;
             }
-            return owner.decoder.Text(tokens, place, index, row, column) is { } text ? (text, array) : null;
+            return owner.Decoder.Text(tokens, place, index, row, column) is { } text ? (text, array) : null;
         }
 
         /// <summary>The place of a differential format that stands in a record with its size before it; null for none.</summary>

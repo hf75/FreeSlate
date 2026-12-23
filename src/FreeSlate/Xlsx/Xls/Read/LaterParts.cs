@@ -24,7 +24,8 @@ sealed partial class LaterParts
     const string ContentType = "application/vnd.openxmlformats-officedocument.spreadsheetml.";
 
     readonly XlsBook book;
-    readonly FormulaDecoder decoder;
+    readonly XlsxParts parts;
+    readonly byte[] before;
     readonly OpcPackage package;
     readonly byte[] stream;
     readonly CompoundStorage file;
@@ -35,23 +36,25 @@ sealed partial class LaterParts
     /// <summary>The records of the sheets by the places they begin at: a damaged file may name one twice.</summary>
     readonly Dictionary<int, List<BiffRecord>> sections = [];
 
-    LaterParts(XlsBook book, FormulaDecoder decoder, OpcPackage package, byte[] stream, CompoundStorage file)
+    /// <summary>Reads formulas with the numbers the package gives other workbooks.</summary>
+    FormulaDecoder Decoder => parts.Formulas;
+
+    LaterParts(XlsBook book, XlsxParts parts, byte[] before, OpcPackage package, byte[] stream, CompoundStorage file)
     {
-        (this.book, this.decoder, this.package, this.stream, this.file) = (book, decoder, package, stream, file);
+        (this.book, this.parts, this.before, this.package, this.stream, this.file) = (book, parts, before, package, stream, file);
         globals = Section(0);
     }
 
     /// <summary>The package of a workbook with everything the file says beside its cells and formats.</summary>
     /// <param name="book">The workbook as its records gave it.</param>
-    /// <param name="decoder">Reads formulas with the numbers the package gives other workbooks.</param>
-    /// <param name="package">The package made of it.</param>
-    public static byte[] Add(XlsBook book, FormulaDecoder decoder, byte[] package)
+    /// <param name="parts">What made a package of its cells and formats.</param>
+    /// <param name="package">That package.</param>
+    public static byte[] Add(XlsBook book, XlsxParts parts, byte[] package)
     {
         if (book.Records is not { } stream || book.File is not { } file)
             return package;
         using var opened = OpcPackage.Open(package);
-        var parts = new LaterParts(book, decoder, opened, stream, file);
-        parts.All();
+        new LaterParts(book, parts, package, opened, stream, file).All();
         if (opened.Changes.Replaced.Count == 0)
             return package;
         using var output = new MemoryStream(package.Length + 0x1000);
@@ -61,8 +64,10 @@ sealed partial class LaterParts
 
     void All()
     {
+        Try(SheetNumbers);
         Try(Formats);
         Try(Properties);
+        Try(Views);
         foreach (var (name, part) in SheetParts())
         {
             var index = book.Sheets.FindIndex(s => s.Name == name);
@@ -182,8 +187,9 @@ sealed partial class LaterParts
     // The package
 
     XDocument? workbook;
+    bool changed;
 
-    /// <summary>The root of the workbook's part, to be changed.</summary>
+    /// <summary>The root of the workbook's part; who changes it says so.</summary>
     XElement Workbook => (workbook ??= package.ReadXml(BookPart)).Root!;
 
     static readonly string[] WorkbookOrder =
@@ -217,8 +223,8 @@ sealed partial class LaterParts
 
     void Save()
     {
-        if (workbook != null)
-            package.Replace(BookPart, PackageParts.Bytes(workbook));
+        if (changed)
+            package.Replace(BookPart, PackageParts.Bytes(workbook!));
         if (styles != null)
             package.Replace(StylesPart, PackageParts.Bytes(styles));
     }
@@ -276,9 +282,16 @@ sealed partial class LaterParts
 
         public void All()
         {
+            Try(Scenarios);
+            Try(Consolidation);
+            Try(CustomViews);
+            Try(Watches);
             Try(Tables);
             Save();
         }
+
+        /// <summary>Names the address of another workbook; gives the relationship's id.</summary>
+        string Outside(string kind, string target) => Editing.RangeEditor.AddRelationship(owner.package, part, Office + "/" + kind, target, external: true);
 
         /// <summary>The root of the sheet's part, whose cells are left aside.</summary>
         XElement Root
