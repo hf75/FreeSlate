@@ -39,7 +39,9 @@ static class Sorter
     public static void Sort(Table table, IReadOnlyList<SortField> keys, bool matchCase) =>
         Sort(table.Sheet, table.Range with { LastRow = table.Range.LastRow - table.TotalsRows }, keys, table.HeaderRows > 0 ? SortHeader.Yes : SortHeader.No, matchCase, SortOrientation.Rows, table);
 
-    public static void Sort(Worksheet sheet, RangeRef range, IReadOnlyList<SortField> keys, SortHeader header, bool matchCase, SortOrientation orientation, Table? table = null)
+    /// <param name="table">The table whose data is sorted: its part keeps the sort.</param>
+    /// <param name="kept">What takes the sort's markup where neither the sheet nor a table keeps it.</param>
+    public static void Sort(Worksheet sheet, RangeRef range, IReadOnlyList<SortField> keys, SortHeader header, bool matchCase, SortOrientation orientation, Table? table = null, Action<System.Xml.Linq.XElement>? kept = null)
     {
         ArgumentNullException.ThrowIfNull(keys);
         if (!sheet.HasCells)
@@ -128,7 +130,9 @@ static class Sorter
             Move(sheet, moved, rows ? (data.Column, data.LastColumn) : (data.Row, data.LastRow), rows);
             new SortEdit(sheet, data, rows, moved).Apply();
         }
-        if (table == null)
+        if (kept != null)
+            kept(SortMarkup.State(sheet, data, range, ordered, matchCase, rows, classic: false));
+        else if (table == null)
             SortMarkup.Write(sheet, data, range, ordered, matchCase, rows, classic: header == SortHeader.Guess);
         else if (lines.Count > 0)
             SortMarkup.Write(table, data with { Row = lines[0], LastRow = lines[^1] + step - 1 }, ordered, matchCase);

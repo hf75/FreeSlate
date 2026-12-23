@@ -13,7 +13,7 @@ namespace FreeSlate.Xlsx.Sorting;
 /// </summary>
 static class AdvancedFiltering
 {
-    const string CriteriaName = "_xlnm.Criteria";
+    internal const string CriteriaName = "_xlnm.Criteria";
     const string ExtractName = "_xlnm.Extract";
 
     /// <summary>Excel's words where the list has one row.</summary>
@@ -22,18 +22,20 @@ static class AdvancedFiltering
     /// <summary>Excel's words where the place to copy to names a column the list does not have, or leaves one unnamed.</summary>
     internal const string MissingField = "The extract range has a missing or invalid field name.";
 
-    public static void Filter(Worksheet sheet, RangeRef list, RangeRef? criteria, RangeRef? copyTo, bool unique)
+    /// <param name="criteriaSheet">The sheet of the criteria, where it is not the list's.</param>
+    /// <param name="copySheet">The sheet the rows are copied to, where it is not the list's.</param>
+    public static void Filter(Worksheet sheet, RangeRef list, RangeRef? criteria, RangeRef? copyTo, bool unique, Worksheet? criteriaSheet = null, Worksheet? copySheet = null)
     {
         Filtering.Check(sheet, list);
         if (criteria is { } given)
-            Filtering.Check(sheet, given);
+            Filtering.Check(criteriaSheet ??= sheet, given);
         if (copyTo is { } place)
-            Filtering.Check(sheet, place);
+            Filtering.Check(copySheet ??= sheet, place);
         // The list is the range as given, a cell no more than itself (measured: A2 is refused).
         if (list.Rows < 2)
             throw new InvalidOperationException(OneRow);
         var last = Filtering.Last(sheet, list);
-        var test = criteria is { } range ? Criteria(sheet, list, range) : null;
+        var test = criteria is { } range ? Criteria(sheet, list, criteriaSheet!, range) : null;
         var passed = new List<int>();
         for (var r = list.Row + 1; r <= last; r++)
         {
@@ -56,11 +58,13 @@ static class AdvancedFiltering
             Filtering.FilterMode(sheet, hidden.Count > 0);
         }
         else
-            Copy(sheet, list, passed, target, unique);
+            Copy(sheet, list, passed, copySheet!, target, unique);
         Filtering.Name(sheet, Filtering.DatabaseName, list, hidden: true);
         if (criteria is { } named)
-            Filtering.Name(sheet, CriteriaName, named, hidden: false);
+            Filtering.Name(criteriaSheet!, CriteriaName, named, hidden: false);
         Filtering.Done(sheet);
+        if (copySheet != null && copySheet != sheet)
+            Filtering.Done(copySheet);
     }
 
     /// <summary>The rows of which no row before is alike in the columns given (letters in either case alike, numbers as values).</summary>
@@ -117,23 +121,23 @@ static class AdvancedFiltering
     /// names no column a formula written for the list's first row of data is a condition, anything else lets no row
     /// pass (measured). A formula under a label that names a column is a condition by its value, as a constant is.
     /// </summary>
-    static Func<int, bool> Criteria(Worksheet sheet, RangeRef list, RangeRef criteria)
+    static Func<int, bool> Criteria(Worksheet sheet, RangeRef list, Worksheet place, RangeRef criteria)
     {
         var headers = Headers(sheet, list);
         var alternatives = new List<List<Func<int, bool>>>();
-        var lastRow = Math.Min(criteria.LastRow, sheet.Cells.Bounds() is { } bounds ? Math.Max(bounds.LastRow, criteria.Row + 1) : criteria.Row + 1);
+        var lastRow = Math.Min(criteria.LastRow, place.Cells.Bounds() is { } bounds ? Math.Max(bounds.LastRow, criteria.Row + 1) : criteria.Row + 1);
         for (var r = criteria.Row + 1; r <= lastRow; r++)
         {
             var conditions = new List<Func<int, bool>>();
             for (var c = criteria.Column; c <= criteria.LastColumn; c++)
             {
-                var value = sheet[r, c];
+                var value = place[r, c];
                 if (value.IsEmpty || value.IsText && value.Text.Length == 0)
                     continue;
-                if (headers.TryGetValue(Label(sheet, criteria.Row, c), out var column))
+                if (headers.TryGetValue(Label(place, criteria.Row, c), out var column))
                     conditions.Add(Condition(sheet, column, value));
                 else
-                    conditions.Add(Formula(sheet, r, c, list.Row + 1) ?? (_ => false));
+                    conditions.Add(Formula(place, r, c, list.Row + 1) ?? (_ => false));
             }
             alternatives.Add(conditions);
         }
@@ -259,14 +263,14 @@ static class AdvancedFiltering
     /// rows as there are, and the values below it in its columns are cleared, their formats kept; so does a place of
     /// more rows too small for the rows, while one large enough is cleared and filled within its own rows alone.
     /// </summary>
-    static void Copy(Worksheet sheet, RangeRef list, List<int> rows, RangeRef target, bool unique)
+    static void Copy(Worksheet sheet, RangeRef list, List<int> rows, Worksheet to, RangeRef target, bool unique)
     {
         var headers = Headers(sheet, list);
         var columns = new List<int>();
         var named = false;
         for (var c = target.Column; c <= target.LastColumn; c++)
         {
-            var label = Label(sheet, target.Row, c);
+            var label = Label(to, target.Row, c);
             if (label.Length == 0)
             {
                 columns.Add(-1);
@@ -286,36 +290,36 @@ static class AdvancedFiltering
 
         // What stood in the place's columns below its headers goes: within the place where the rows fit, else all of it.
         var fits = target.Rows > 1 && rows.Count <= target.Rows - 1;
-        var bottom = fits ? target.LastRow : sheet.Cells.Bounds() is { } bounds ? bounds.LastRow : target.Row;
+        var bottom = fits ? target.LastRow : to.Cells.Bounds() is { } bounds ? bounds.LastRow : target.Row;
         for (var r = target.Row + 1; r <= bottom; r++)
         {
-            if (sheet.Cells.Row(r) == null)
+            if (to.Cells.Row(r) == null)
                 continue;
             for (var i = 0; i < columns.Count; i++)
-                sheet[r, target.Column + i] = CellValue.Empty;
+                to[r, target.Column + i] = CellValue.Empty;
         }
         var room = Math.Min(rows.Count, Grid.Rows - 1 - target.Row);
         for (var i = 0; i < columns.Count; i++)
         {
-            var (from, to) = (columns[i], target.Column + i);
+            var (from, column) = (columns[i], target.Column + i);
             if (!named)
-                Put(sheet, target.Row, to, list.Row, from);
+                Put(sheet, list.Row, from, to, target.Row, column);
             for (var k = 0; k < room; k++)
-                Put(sheet, target.Row + 1 + k, to, rows[k], from);
+                Put(sheet, rows[k], from, to, target.Row + 1 + k, column);
         }
         var extract = named ? target : new RangeRef(target.Row, target.Column, target.Row, target.Column + columns.Count - 1);
-        Filtering.Name(sheet, ExtractName, extract, hidden: false);
+        Filtering.Name(to, ExtractName, extract, hidden: false);
     }
 
     /// <summary>A cell's value, without its formula, and its format put in another cell.</summary>
-    static void Put(Worksheet sheet, int row, int column, int fromRow, int fromColumn)
+    static void Put(Worksheet sheet, int fromRow, int fromColumn, Worksheet to, int row, int column)
     {
         var style = sheet.StyleIndex(fromRow, fromColumn);
-        sheet[row, column] = sheet[fromRow, fromColumn];
-        ref var cell = ref sheet.Cells.Edit(row, column);
+        to[row, column] = sheet[fromRow, fromColumn];
+        ref var cell = ref to.Cells.Edit(row, column);
         if (!Unsafe.IsNullRef(in cell))
             cell.Style = style;
         else if (style != 0)
-            sheet.Cells.Ensure(row, column).Style = style;
+            to.Cells.Ensure(row, column).Style = style;
     }
 }

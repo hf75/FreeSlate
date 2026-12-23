@@ -186,7 +186,12 @@ sealed partial class RangeObject
         var writer = new Writer(this, notation);
         // A cell alone is written, whether anybody sees it or not (measured).
         foreach (var area in areas is [{ IsSingleCell: true }] ? areas : Visible(areas))
-            writer.Write(area, value, laid);
+        {
+            if (Book.Tables.Count == 0)
+                writer.Write(area, value, laid);
+            else
+                TableEditor.Give(sheet, area, areas.Count == 1, () => writer.Write(area, value, laid));
+        }
         // Where the user calculates, a formula is calculated once when it is entered (measured).
         if (writer.GaveFormula && !Excel.CalculatesItself)
             sheet.Calculate([.. areas]);

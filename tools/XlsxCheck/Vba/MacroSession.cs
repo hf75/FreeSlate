@@ -81,14 +81,24 @@ public static class MacroSession
                 catch (Exception e) when (e is COMException or Microsoft.CSharp.RuntimeBinder.RuntimeBinderException)
                 {
                     answers.Add("failed: " + (said.Length > 0 ? said : e.Message));
-                    // Excel fell over: nobody answers a call any more.
-                    if ((uint)e.HResult is 0x800706BE or 0x800706BA or 0x80010108 or 0x80010105)
+                    if (HasFallen(e))
                         excel.End();
                     if (excel.Broken)
                         break;
                 }
-                if (inWorkbook && !excel.Broken)
+                if (!inWorkbook || excel.Broken)
+                    continue;
+                try
+                {
                     CloseOthers(app, name, there);
+                }
+                catch (COMException e) when (HasFallen(e))
+                {
+                    // It fell over behind the function's end.
+                    answers[^1] = "failed: " + e.Message;
+                    excel.End();
+                    break;
+                }
             }
             return answers;
         }
@@ -108,6 +118,9 @@ public static class MacroSession
             Directory.Delete(own, recursive: true);
         }
     }
+
+    /// <summary>Whether Excel is gone: nobody answers a call any more.</summary>
+    static bool HasFallen(Exception e) => (uint)e.HResult is 0x800706BE or 0x800706BA or 0x80010108 or 0x80010105;
 
     /// <summary>Excel as a user has it: events, automatic calculation, references as A1, the workbook in front.</summary>
     static void AsUsed(dynamic app, dynamic book)

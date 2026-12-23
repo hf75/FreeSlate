@@ -129,6 +129,12 @@ public sealed class ColumnFilter
     /// <summary>For <see cref="ColumnFilterKind.Top"/>: how many cells, or how many percent of them.</summary>
     public double Count { get; private init; }
 
+    /// <summary>For <see cref="ColumnFilterKind.Top"/> of a filter that was applied: the last of the numbers it keeps, counted then; null before.</summary>
+    public double? Edge { get; private init; }
+
+    /// <summary>The same with the last of the numbers it keeps.</summary>
+    internal ColumnFilter Reaching(double? edge) => new(Kind) { Count = Count, Percent = Percent, Bottom = Bottom, Edge = edge };
+
     public DynamicFilter Dynamic { get; private init; }
 
     /// <summary>For the colors: red, green and blue (0xRRGGBB); null for no fill, or for the automatic font color.</summary>

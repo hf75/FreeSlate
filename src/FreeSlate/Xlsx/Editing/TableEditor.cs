@@ -63,11 +63,13 @@ static class TableEditor
 
     /// <summary>
     /// Gives a column a name; one that has it already gets a number behind it (measured: Price typed over Qty makes the
-    /// column Price of before Price2).
+    /// column Price of before Price2), or where that one stands before it, the column itself.
     /// </summary>
     static void Rename(Table table, int index, string name)
     {
         var columns = table.Columns;
+        if (columns.Take(index).Any(c => string.Equals(c.Name, name, StringComparison.OrdinalIgnoreCase)))
+            name = RangeTables.Unique(name, columns.Where((_, i) => i != index).Select(c => c.Name).ToHashSet(StringComparer.OrdinalIgnoreCase));
         var names = new Dictionary<int, string> { [index] = name };
         for (var i = 0; i < columns.Count; i++)
         {
@@ -359,13 +361,13 @@ static class TableEditor
         return Empty(sheet, range, null);
     }
 
-    static bool Empty(Worksheet sheet, RangeRef range, CellRef? but)
+    static bool Empty(Worksheet sheet, RangeRef range, RangeRef? but)
     {
         for (var r = range.Row; r <= range.LastRow; r++)
         {
             for (var c = range.Column; c <= range.LastColumn; c++)
             {
-                if ((but is not { } cell || cell.Row != r || cell.Column != c) && (!sheet[r, c].IsEmpty || sheet.HasFormula(r, c)))
+                if (but?.Contains(r, c) != true && (!sheet[r, c].IsEmpty || sheet.HasFormula(r, c)))
                     return false;
             }
         }
@@ -471,6 +473,30 @@ static class TableEditor
         // The last row left waits for data again.
         RangeEditor.Overwrite(sheet, range with { Row = first, LastRow = first }, CellClear.Contents);
         Change(table, root => root.SetAttributeValue("insertRow", 1));
+        Done(sheet);
+    }
+
+    /// <summary>The tables that lose all their rows of data to an edit and keep their header row.</summary>
+    public static List<Table> Emptied(LineEdit edit) => edit is not { Rows: true, Insert: false } ? []
+        : [.. edit.Sheet.Workbook.Tables.Where(t => ReferenceEquals(t.Sheet, edit.Sheet) && t.HeaderRows > 0 && edit.BandFirst <= t.Range.Column && edit.BandLast >= t.Range.LastColumn
+            && t.DataRows.First >= edit.At && t.DataRows.Last <= edit.Last && t.Range.Row < edit.At)];
+
+    /// <summary>
+    /// Takes out rows with all the data of tables: one row less goes, and what stands in the one that stays goes instead. It waits for the tables' first data then (measured, with cells and
+    /// with whole rows).
+    /// </summary>
+    public static void Empty(LineEdit edit, List<Table> tables)
+    {
+        var (sheet, band) = (edit.Sheet, new RangeRef(edit.At, edit.BandFirst, edit.At, edit.BandLast));
+        if (edit.Count > 1)
+            CellEditor.Apply(new LineEdit(sheet, true, false, edit.At + 1, edit.Count - 1, edit.BandFirst, edit.BandLast));
+        else if (tables.Exists(t => t.IsEmpty))
+            throw new InvalidOperationException(NoRow);
+        else
+            Refusals.Check(edit);
+        RangeEditor.Overwrite(sheet, band, CellClear.Contents);
+        foreach (var table in tables.Where(t => !t.IsEmpty))
+            Change(table, root => root.SetAttributeValue("insertRow", 1));
         Done(sheet);
     }
 
@@ -826,6 +852,24 @@ static class TableEditor
         };
     }
 
+    /// <summary>
+    /// Takes the tables away that lie wholly in cells whose contents are cleared, or that a program gives values, formulas or nothing (measured: an array of a table's own values takes the
+    /// table away too; copying and filling over it do not, nor does what leaves a row or a column of it out).
+    /// </summary>
+    public static void Drop(Worksheet sheet, RangeRef cells)
+    {
+        var book = sheet.Workbook;
+        if (book.Tables.Count == 0)
+            return;
+        foreach (var table in book.Tables.Where(t => ReferenceEquals(t.Sheet, sheet) && cells.Contains(t.Range)).ToList())
+        {
+            if (Filtering.Range(table) != null)
+                Filtering.Remove(table);
+            Follow(table, null, TableEdits.Lost(book, [table], []));
+            RangeTables.Remove(book, [table]);
+        }
+    }
+
     public static void Delete(Table table)
     {
         var book = Unprotected(table);
@@ -866,7 +910,14 @@ static class TableEditor
         else if (table.TotalsRows > 0 && row == range.LastRow)
             ReadTotal(table, index);
         else if (table.IsEmpty && (!sheet[row, column].IsEmpty || sheet.HasFormula(row, column)))
+        {
             Change(table, root => root.SetAttributeValue("insertRow", null));
+            foreach (var calculated in table.Columns)
+            {
+                if (calculated.Formula is { } formula)
+                    Fill(sheet, new Formula(formula, row, range.Column + calculated.Index), calculated.Dynamic, row, row, empty: true);
+            }
+        }
         else
             return;
         Done(sheet);
@@ -890,6 +941,17 @@ static class TableEditor
     /// </summary>
     public static void Grow(Worksheet sheet, RangeRef placed, bool right)
     {
+        if (sheet.Workbook.Tables.Count == 0)
+            return;
+        // Cells put right below or beside a table are taken as those are that somebody types there (measured for a copy below).
+        if (Growth(sheet, placed) is var (below, taking) && !Empty(sheet, placed, null))
+        {
+            var totals = below.TotalsRows;
+            var added = Take(below, taking);
+            if (totals > 0)
+                added.ForEach(index => ReadTotal(below, index));
+            return;
+        }
         foreach (var table in sheet.Workbook.Tables.Where(t => ReferenceEquals(t.Sheet, sheet) && t.Range.Intersects(placed)).ToList())
         {
             var range = table.Range;
@@ -904,31 +966,82 @@ static class TableEditor
     }
 
     /// <summary>
-    /// The table that takes a cell something is typed into right below or beside it, and the range it has then
-    /// (measured): the row below the last of a table without totals, the column right of the last in the table's rows,
-    /// where all other cells of the row or column within the table are empty.
+    /// The table that takes cells something is put into right below or beside it, and the range it has then (measured):
+    /// the rows below the last of a table without totals, the columns right of the last in the table's rows, where all
+    /// other cells of these rows or columns within the table are empty.
     /// </summary>
-    static (Table Table, RangeRef Range)? Growth(Worksheet sheet, int row, int column)
+    static (Table Table, RangeRef Range)? Growth(Worksheet sheet, RangeRef cells)
     {
         var book = sheet.Workbook;
-        if (!book.ExtendTables || book.Tables.Count == 0 || Refusals.Protection(sheet) != null || book.Tables.At(sheet, row, column) != null)
+        if (!book.ExtendTables || book.Tables.Count == 0 || Refusals.Protection(sheet) != null || book.Tables.At(sheet, cells.Row, cells.Column) != null)
             return null;
         foreach (var table in book.Tables)
         {
             if (!ReferenceEquals(table.Sheet, sheet))
                 continue;
             var range = table.Range;
-            RangeRef line, made;
-            if (row == range.LastRow + 1 && column >= range.Column && column <= range.LastColumn && table.TotalsRows == 0)
-                (line, made) = (range with { Row = row, LastRow = row }, range with { LastRow = row });
-            else if (column == range.LastColumn + 1 && row >= range.Row && row <= range.LastRow)
-                (line, made) = (range with { Column = column, LastColumn = column }, range with { LastColumn = column });
+            RangeRef lines, made;
+            if (cells.Row == range.LastRow + 1 && cells.Column >= range.Column && cells.LastColumn <= range.LastColumn && table.TotalsRows == 0)
+                (lines, made) = (range with { Row = cells.Row, LastRow = cells.LastRow }, range with { LastRow = cells.LastRow });
+            else if (cells.Column == range.LastColumn + 1 && cells.Row >= range.Row && cells.LastRow <= range.LastRow)
+                (lines, made) = (range with { Column = cells.Column, LastColumn = cells.LastColumn }, range with { LastColumn = cells.LastColumn });
             else
                 continue;
-            if (Taken(table, made) == null && Empty(sheet, line, new CellRef(row, column)))
+            if (Taken(table, made) == null && Empty(sheet, lines, cells))
                 return (table, made);
         }
         return null;
+    }
+
+    /// <summary>
+    /// Takes what a program puts into cells, with what Excel does to the tables around them (measured with macros): a table takes the rows below it or the columns beside it that the
+    /// cells begin, a formula below the data too, which is no total here; one for a column whose other cells are empty or have the column's formula is the formula of them all.
+    /// </summary>
+    /// <param name="alone">Whether no other cells are given something with these: only then a table takes those beside it (measured).</param>
+    public static void Give(Worksheet sheet, RangeRef cells, bool alone, Action take)
+    {
+        var book = sheet.Workbook;
+        Drop(sheet, cells);
+        if (book.Tables.Count == 0)
+        {
+            take();
+            return;
+        }
+        var growth = alone ? Growth(sheet, cells) : null;
+        if (growth is var (beside, _) && cells.Column > beside.Range.LastColumn)
+        {
+            book.Taking = (sheet, cells.Row, cells.Column, beside);
+            try
+            {
+                take();
+            }
+            finally
+            {
+                book.Taking = null;
+            }
+        }
+        else
+            take();
+        if (growth is var (table, range) && !Empty(sheet, cells, null))
+        {
+            var totals = table.TotalsRows;
+            var added = Take(table, range);
+            if (totals > 0)
+                added.ForEach(index => ReadTotal(table, index));
+            Done(sheet);
+        }
+        if (!book.FillTableFormulas)
+            return;
+        foreach (var holder in book.Tables.Where(t => ReferenceEquals(t.Sheet, sheet) && t.Range.Intersects(cells)).ToList())
+        {
+            var (first, last) = holder.DataRows;
+            var row = Math.Max(first, cells.Row);
+            for (var c = Math.Max(cells.Column, holder.Range.Column); row <= Math.Min(last, cells.LastRow) && c <= Math.Min(cells.LastColumn, holder.Range.LastColumn); c++)
+            {
+                if (sheet.HasFormula(row, c))
+                    FillColumn(holder, c - holder.Range.Column, row, cells);
+            }
+        }
     }
 
     /// <summary>
@@ -939,7 +1052,7 @@ static class TableEditor
     public static void Type(Worksheet sheet, int row, int column, string text, Action take)
     {
         var book = sheet.Workbook;
-        var growth = text.Length == 0 ? null : Growth(sheet, row, column);
+        var growth = text.Length == 0 ? null : Growth(sheet, new RangeRef(row, column, row, column));
         if (growth is var (beside, _) && column > beside.Range.LastColumn)
         {
             // A formula may name columns of the table by themselves ([@Qty]) as if it had the cell already.
@@ -987,7 +1100,8 @@ static class TableEditor
     /// column's own; not one that would name cells beyond the sheet's edge in one of them (measured: =A3*2 typed into
     /// the seventh row of a table that begins in the first stays that cell's).
     /// </summary>
-    static void FillColumn(Table table, int index, int row)
+    /// <param name="given">The cells a program gave the formula at once: those do not stand in its way.</param>
+    static void FillColumn(Table table, int index, int row, RangeRef? given = null)
     {
         var (sheet, at) = (table.Sheet, table.Range.Column + index);
         var (first, last) = table.DataRows;
@@ -995,14 +1109,17 @@ static class TableEditor
         if (row < first || row > last || index >= table.Columns.Count || !dynamic && sheet.Filling(row, at) != null || sheet.Formula(row, at) is not { } typed)
             return;
         var own = table.Columns[index].Formula is { } known ? new Formula(known, first, at) : null;
+        var formula = new Formula(typed.TrimStart('='), row, at);
+        if (given != null && own != null && FormulaText.At(formula, first, at) == own.Text)
+            return;
         for (var r = first; r <= last; r++)
         {
             if (r == row || sheet[r, at].IsEmpty && !sheet.HasFormula(r, at))
                 continue;
-            if (own == null || sheet.Formula(r, at)?.TrimStart('=') != FormulaText.At(own, r, at))
+            var there = sheet.Formula(r, at)?.TrimStart('=');
+            if ((own == null || there != FormulaText.At(own, r, at)) && (given?.Contains(r, at) != true || there != FormulaText.At(formula, r, at)))
                 return;
         }
-        var formula = new Formula(typed.TrimStart('='), row, at);
         if (FormulaText.Parts(formula) is { } parts && new Checking.CheckedFormula(parts).References.Exists(r => Leaves(r.Cells.Row1, r.Cells.RowAbsolute1) || Leaves(r.Cells.Row2, r.Cells.RowAbsolute2)))
             return;
         Calculate(table, index, FormulaText.At(formula, first, at), dynamic);
@@ -1023,6 +1140,14 @@ static class TableEditor
 
     static List<XElement> Columns(XElement root) =>
         [.. root.Element(root.Name.Namespace + "tableColumns")?.Elements(root.Name.Namespace + "tableColumn") ?? throw new InvalidOperationException("The table has no columns.")];
+
+    /// <summary>Changes what the table's part says of nothing in the cells or formulas.</summary>
+    internal static void Change(Table table, Action<XElement> change, bool alone)
+    {
+        Change(table, change);
+        if (alone)
+            Done(table.Sheet);
+    }
 
     /// <summary>Changes the table's part; the table is what it says from then on.</summary>
     static void Change(Table table, Action<XElement> change)

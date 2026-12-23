@@ -74,7 +74,7 @@ public sealed partial class VbaCommand : ICheckCommand
                 if (e is not (VbaException or VbaCompileException or OperationCanceledException))
                     Console.WriteLine(e.ToString());
                 // As Excel's, the project stands as new after an error nobody caught.
-                machine.Reset();
+                machine?.Reset();
             }
             var asked = Asked(file, module, function);
             for (var i = 0; i < Math.Max(wanted.Length, got.Length); i++)

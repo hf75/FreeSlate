@@ -93,6 +93,13 @@ public sealed partial class Culture
 
     public string CurrencySymbol { get; }
 
+    /// <summary>
+    /// English (United States) with other separators of numbers: how a macro's command reads texts where it leaves the separators to those of the user, or names its own.
+    /// Commas separate arguments all the same, where they are no decimal ones (measured: "=SUM(1,2)" is the sum of 1.2 alone then).
+    /// </summary>
+    internal static Culture English(char point, char group) => point == EnUS.DecimalSeparator && group is ',' or '.' ? EnUS
+        : new("en-US", "en-US", Language.English, point, group, ',', "$", false, EnUS.Months, EnUS.ShortMonths);
+
     /// <summary>English (United States): the notation files use.</summary>
     public static Culture EnUS { get; } = new("en-US", "en-US", Language.English, '.', ',', ',', "$", false,
         ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"],

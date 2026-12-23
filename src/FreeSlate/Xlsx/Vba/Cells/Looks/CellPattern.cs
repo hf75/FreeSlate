@@ -33,26 +33,30 @@ sealed class CellPattern
     }
 
     /// <summary>A property counts no longer.</summary>
-    public void Forget(string property) => Wanted = property switch
+    public void Forget(string property) => Wanted = Without(Wanted, property);
+
+    /// <summary>What is said without what it says of a property.</summary>
+    public static FormatChange Without(FormatChange said, string property) => property switch
     {
-        "Bold" or "Italic" or "FontStyle" => Wanted with { Bold = null, Italic = null },
-        "Strikethrough" => Wanted with { Strike = null },
-        "Superscript" or "Subscript" => Wanted with { VerticalAlign = null },
-        "NumberFormat" or "NumberFormatLocal" => Wanted with { NumberFormat = null },
-        "HorizontalAlignment" => Wanted with { Horizontal = null },
-        "VerticalAlignment" => Wanted with { Vertical = null },
-        "WrapText" => Wanted with { WrapText = null },
-        "ShrinkToFit" => Wanted with { ShrinkToFit = null },
-        "AddIndent" => Wanted with { JustifyLastLine = null },
-        "IndentLevel" => Wanted with { Indent = null },
-        "Orientation" => Wanted with { TextRotation = null },
-        "ReadingOrder" => Wanted with { ReadingOrder = null },
-        "Locked" => Wanted with { Locked = null },
-        "FormulaHidden" => Wanted with { FormulaHidden = null },
-        _ => Wanted,
+        "Bold" or "Italic" or "FontStyle" => said with { Bold = null, Italic = null },
+        "Strikethrough" => said with { Strike = null },
+        "Superscript" or "Subscript" => said with { VerticalAlign = null },
+        "NumberFormat" or "NumberFormatLocal" => said with { NumberFormat = null },
+        "HorizontalAlignment" => said with { Horizontal = null },
+        "VerticalAlignment" => said with { Vertical = null },
+        "WrapText" => said with { WrapText = null },
+        "ShrinkToFit" => said with { ShrinkToFit = null },
+        "AddIndent" => said with { JustifyLastLine = null },
+        "IndentLevel" => said with { Indent = null },
+        "Orientation" => said with { TextRotation = null },
+        "ReadingOrder" => said with { ReadingOrder = null },
+        "Locked" => said with { Locked = null },
+        "FormulaHidden" => said with { FormulaHidden = null },
+        _ => said,
     };
 
-    static FormatChange Merge(FormatChange a, FormatChange b) => new()
+    /// <summary>What is said in <paramref name="a"/> with what is said in <paramref name="b"/> over it.</summary>
+    public static FormatChange Merge(FormatChange a, FormatChange b) => new()
     {
         NumberFormat = b.NumberFormat ?? a.NumberFormat, FontName = b.FontScheme != null ? null : b.FontName ?? a.FontName, FontScheme = b.FontName != null ? null : b.FontScheme ?? a.FontScheme,
         FontSize = b.FontSize ?? a.FontSize, Bold = b.Bold ?? a.Bold, Italic = b.Italic ?? a.Italic, Strike = b.Strike ?? a.Strike, Underline = b.Underline ?? a.Underline,

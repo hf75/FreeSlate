@@ -161,11 +161,22 @@ sealed class VbaLexer
 
     bool Bracketed()
     {
-        var end = at + 1;
-        while (end < text.Length && text[end] != ']' && !IsBreak(text[end]))
-            end++;
-        if (end >= text.Length || text[end] != ']')
+        // Brackets within belong to it, as in the reference to a column of a table, [Sales[Price]].
+        var (end, open, first) = (at + 1, 1, -1);
+        for (; end < text.Length && !IsBreak(text[end]); end++)
+        {
+            if (text[end] == '[')
+                open++;
+            else if (text[end] == ']')
+            {
+                first = first < 0 ? end : first;
+                if (--open == 0)
+                    break;
+            }
+        }
+        if (first < 0)
             return false;
+        end = open == 0 ? end : first;
         Add(VbaTokenKind.Bracketed, at, end + 1 - at, value: text[(at + 1)..end]);
         at = end + 1;
         return true;

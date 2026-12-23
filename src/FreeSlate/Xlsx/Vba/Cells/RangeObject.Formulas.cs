@@ -24,7 +24,9 @@ sealed partial class RangeObject
         t.Get("HasArray", o => o.InArray());
         t.Get("HasSpill", o => o.Spills());
         t.Get("SavedAsArray", o => o.Sheet.IsDynamicArray(o.Area.Row, o.Area.Column));
-        t.Get("CurrentArray As Range", o => o.Tied(o.Area.Row, o.Area.Column) is { } all ? o.On(all) : throw ExcelErrors.Failed("No cells were found."));
+        // Of a data table it is the results with the row and the column of its inputs (measured).
+        t.Get("CurrentArray As Range", o => o.Tied(o.Area.Row, o.Area.Column) is not { } all ? throw ExcelErrors.Failed("No cells were found.")
+            : o.sheet.Filling(o.Area.Row, o.Area.Column) is (_, _, { }) ? o.On(all with { Row = Math.Max(0, all.Row - 1), Column = Math.Max(0, all.Column - 1) }) : o.On(all));
         t.Get("SpillingToRange As Range", o =>
         {
             o.Excel.Settle(o.Book);
@@ -84,6 +86,9 @@ sealed partial class RangeObject
     string FormulaAt(int row, int column, CellNotation notation)
     {
         var given = GivenAs(notation, Book);
+        // The function of a data table has its name in the user's language in every notation (measured).
+        if (sheet.Filling(row, column) is (_, _, { } results))
+            return "=" + results.In(given.Culture, given.Style).Replace(given.Culture.FunctionName("TABLE"), Book.Culture.FunctionName("TABLE"), StringComparison.Ordinal);
         if (sheet.Shown(row, column, given.Culture, false, given.Style, signs: given.Dynamic) is { } formula)
         {
             // What a protected sheet hides macros are not told either (measured).
@@ -155,6 +160,8 @@ sealed partial class RangeObject
             // Read as strictly as a formula of one cell: nothing unfinished is put right.
             var formula = sheet.ReadGiven(text, first.Row, first.Column, GivenAs(CellNotation.Formula, Book));
             sheet.SetArrayFormula(first, "=" + FormulaText.At(formula, first.Row, first.Column));
+            if (first.IsSingleCell)
+                Editing.TableEditor.Grow(sheet, first, right: false);
         }
         catch (Exception e) when (e is FormatException or InvalidOperationException or ArgumentException)
         {

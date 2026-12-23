@@ -51,7 +51,7 @@ static class Filtering
         Unprotected(sheet);
         var area = Area(sheet, range);
         Write(sheet, new XElement(Main(sheet) + "autoFilter", new XAttribute("ref", area.ToMarkup())));
-        Name(sheet, range.IsSingleCell ? area : range);
+        Name(sheet, range.IsSingleCell || range.IsWholeColumns || range.IsWholeRows ? area : range);
         Done(sheet);
     }
 
@@ -77,7 +77,7 @@ static class Filtering
         Hide(sheet, area, hidden);
         Write(sheet, element);
         if (existing == null)
-            Name(sheet, range.IsSingleCell ? area : range);
+            Name(sheet, range.IsSingleCell || range.IsWholeColumns || range.IsWholeRows ? area : range);
         else if (sheet.Workbook.Names.Find(DatabaseName, sheet) is not { Sheet: not null })
             Name(sheet, area);
         Done(sheet);
@@ -87,15 +87,101 @@ static class Filtering
     static void Set(Worksheet sheet, RangeRef area, XElement element, int field, ColumnFilter? criteria)
     {
         var column = criteria == null ? null : FilterColumns.Make(sheet, area, field - 1, criteria);
-        var colId = (field - 1).ToString(CultureInfo.InvariantCulture);
-        element.Elements().Where(e => e.Name.LocalName == "filterColumn" && (string?)e.Attribute("colId") == colId).Remove();
+        var old = FilterReading.Column(element, field);
+        var marks = old?.Attributes().Where(a => a.Name.LocalName is "hiddenButton" or "showButton").Select(a => new XAttribute(a)).ToList() ?? [];
+        old?.Remove();
+        // A button that is hidden stays hidden, whatever the column keeps.
+        if (column == null && marks.Count > 0)
+            column = new XElement(element.Name.Namespace + "filterColumn", new XAttribute("colId", (field - 1).ToString(CultureInfo.InvariantCulture)));
         if (column == null)
             return;
+        column.Add(marks);
+        Insert(element, column, field);
+    }
+
+    /// <summary>Puts the markup of a column in a filter's, in the order of the columns.</summary>
+    static void Insert(XElement element, XElement column, int field)
+    {
         var after = element.Elements().LastOrDefault(e => e.Name.LocalName == "filterColumn" && int.TryParse((string?)e.Attribute("colId"), out var id) && id < field - 1);
         if (after != null)
             after.AddAfterSelf(column);
         else
             element.AddFirst(column);
+    }
+
+    /// <summary>Whether a column of the filter keeps some rows alone: one whose button is hidden may keep them all.</summary>
+    static bool Keeps(XElement element) => element.Elements().Any(e => e.Name.LocalName == "filterColumn" && e.HasElements);
+
+    /// <summary>Lets every column keep all; buttons that are hidden stay so.</summary>
+    static void Clear(XElement element)
+    {
+        foreach (var column in element.Elements().Where(e => e.Name.LocalName == "filterColumn").ToList())
+        {
+            column.RemoveNodes();
+            if (!column.Attributes().Any(a => a.Name.LocalName is "hiddenButton" or "showButton"))
+                column.Remove();
+        }
+    }
+
+    /// <summary>Shows or hides the button of a column of a filter; false where the filter has no such column.</summary>
+    static bool Button(XElement element, RangeRef area, int field, bool visible)
+    {
+        if (field < 1 || field > area.Columns)
+            return false;
+        var column = FilterReading.Column(element, field);
+        if (column == null)
+        {
+            if (visible)
+                return true;
+            column = new XElement(element.Name.Namespace + "filterColumn", new XAttribute("colId", (field - 1).ToString(CultureInfo.InvariantCulture)));
+            Insert(element, column, field);
+        }
+        column.SetAttributeValue("showButton", null);
+        column.SetAttributeValue("hiddenButton", visible ? null : "1");
+        if (visible && !column.HasElements)
+            column.Remove();
+        return true;
+    }
+
+    /// <summary>Whether a column of a filter shows its button; false without a filter.</summary>
+    internal static bool HasButton(XElement? element, int field) =>
+        element != null && (FilterReading.Column(element, field) is not { } column || !SheetSections.Flag(column, "hiddenButton", false) && SheetSections.Flag(column, "showButton", true));
+
+    public static void Button(Worksheet sheet, int field, bool visible)
+    {
+        Unprotected(sheet);
+        if (Read(sheet) is not { } filter || Range(sheet) is not { } area || !Button(filter.Element, area, field, visible))
+            throw new InvalidOperationException(Failed);
+        Write(sheet, filter.Element);
+        Done(sheet);
+    }
+
+    public static void Button(Table table, int field, bool visible)
+    {
+        Unprotected(table.Sheet);
+        var (document, filter) = Read(table);
+        if (filter == null || !Button(filter, Area(table), field, visible))
+            throw new InvalidOperationException(Failed);
+        Write(table, document);
+    }
+
+    /// <summary>Sorts the data of the sheet's filter; the filter keeps the sort in its own markup.</summary>
+    public static void Sort(Worksheet sheet, IReadOnlyList<SortField> keys, bool matchCase)
+    {
+        if (Range(sheet) is not { } area)
+            throw new InvalidOperationException(Failed);
+        Sorter.Sort(sheet, area, keys, SortHeader.Yes, matchCase, SortOrientation.Rows, kept: state =>
+        {
+            if (Read(sheet) is not { } filter)
+                return;
+            filter.Element.Elements().Where(e => e.Name.LocalName == "sortState").Remove();
+            // The sort follows the columns, before what extends the filter.
+            if (filter.Element.Elements().LastOrDefault(e => e.Name.LocalName == "filterColumn") is { } last)
+                last.AddAfterSelf(state);
+            else
+                filter.Element.AddFirst(state);
+            filter.Section.Markup = filter.Element.ToString(SaveOptions.DisableFormatting);
+        });
     }
 
     /// <summary>
@@ -114,9 +200,9 @@ static class Filtering
         }
         if (!Filtered(sheet) || Refusals.Protection(sheet) != null)
             throw new InvalidOperationException(ShowAllFailed);
-        if (Read(sheet) is { } filter && Range(sheet) is { } area && filter.Element.Elements().Any(e => e.Name.LocalName == "filterColumn"))
+        if (Read(sheet) is { } filter && Range(sheet) is { } area && Keeps(filter.Element))
         {
-            filter.Element.Elements().Where(e => e.Name.LocalName == "filterColumn").Remove();
+            Clear(filter.Element);
             Hide(sheet, area, []);
             Write(sheet, filter.Element);
         }
@@ -219,7 +305,7 @@ static class Filtering
     }
 
     /// <summary>Whether a column of a table's filter filters.</summary>
-    static bool Filtered(Table table) => Read(table).Filter is { } filter && filter.Elements().Any(e => e.Name.LocalName == "filterColumn");
+    internal static bool Filtered(Table table) => Read(table).Filter is { } filter && Keeps(filter);
 
     public static void TurnOn(Table table)
     {
@@ -258,7 +344,7 @@ static class Filtering
         var (document, filter) = Read(table);
         if (filter == null)
             return;
-        filter.Elements().Where(e => e.Name.LocalName == "filterColumn").Remove();
+        Clear(filter);
         Hide(table.Sheet, Area(table), []);
         Write(table, document);
     }
@@ -354,12 +440,35 @@ static class Filtering
     /// </summary>
     static RangeRef Area(Worksheet sheet, RangeRef range)
     {
+        // Of whole rows and columns what is used counts (measured: A:E gives A1:E7, the first row the list below it), and somewhere there has to be something.
+        if (range.IsWholeColumns || range.IsWholeRows)
+            range = sheet.Cells.Bounds() is { } used ? range with
+            {
+                Column = range.IsWholeRows ? Math.Max(range.Column, used.Column) : range.Column, LastColumn = range.IsWholeRows ? Math.Min(range.LastColumn, used.LastColumn) : range.LastColumn,
+                LastRow = range.IsWholeColumns ? Math.Min(range.LastRow, used.LastRow) : range.LastRow,
+            } : new RangeRef(range.First);
         if (range.Rows > 1)
-            return range;
+            return Holds(sheet, range) ? range : throw new InvalidOperationException(Failed);
         var area = Region(sheet, range);
         if (area.Rows < 2)
             throw new InvalidOperationException(Failed);
         return area;
+    }
+
+    /// <summary>Whether a cell of a range holds anything.</summary>
+    static bool Holds(Worksheet sheet, RangeRef range)
+    {
+        for (var r = range.Row; r <= Math.Min(range.LastRow, sheet.Cells.RowCount - 1); r++)
+        {
+            if (sheet.Cells.Row(r) is not { } line)
+                continue;
+            foreach (ref readonly var cell in line.Cells)
+            {
+                if (cell.Column >= range.Column && cell.Column <= range.LastColumn && cell.Kind != ValueKind.Empty)
+                    return true;
+            }
+        }
+        return false;
     }
 
     /// <summary>The cells around a range up to the first empty rows and columns all round (Excel's CurrentRegion).</summary>
@@ -482,7 +591,7 @@ static class Filtering
             section.Markup = markup;
         else
             RangeEditor.Insert(sheet, "autoFilter", markup);
-        FilterMode(sheet, element.Elements().Any(e => e.Name.LocalName == "filterColumn"));
+        FilterMode(sheet, Keeps(element));
     }
 
     /// <summary>

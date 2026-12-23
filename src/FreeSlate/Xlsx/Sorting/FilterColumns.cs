@@ -181,16 +181,21 @@ static class FilterColumns
     }
 
     /// <summary>A condition's operator as files name it, and its value.</summary>
-    static (string Operator, string Value) Split(string criteria) => criteria switch
+    static (string Operator, string Value) Split(string criteria)
     {
-        _ when criteria.StartsWith("<>", StringComparison.Ordinal) => ("notEqual", criteria[2..]),
-        _ when criteria.StartsWith("<=", StringComparison.Ordinal) => ("lessThanOrEqual", criteria[2..]),
-        _ when criteria.StartsWith(">=", StringComparison.Ordinal) => ("greaterThanOrEqual", criteria[2..]),
-        _ when criteria.StartsWith('<') => ("lessThan", criteria[1..]),
-        _ when criteria.StartsWith('>') => ("greaterThan", criteria[1..]),
-        _ when criteria.StartsWith('=') => ("equal", criteria[1..]),
-        _ => ("equal", criteria),
-    };
+        // Blanks at the end do not count (measured: "=Ulm " keeps Ulm).
+        criteria = criteria.TrimEnd(' ');
+        return criteria switch
+        {
+            _ when criteria.StartsWith("<>", StringComparison.Ordinal) => ("notEqual", criteria[2..]),
+            _ when criteria.StartsWith("<=", StringComparison.Ordinal) => ("lessThanOrEqual", criteria[2..]),
+            _ when criteria.StartsWith(">=", StringComparison.Ordinal) => ("greaterThanOrEqual", criteria[2..]),
+            _ when criteria.StartsWith('<') => ("lessThan", criteria[1..]),
+            _ when criteria.StartsWith('>') => ("greaterThan", criteria[1..]),
+            _ when criteria.StartsWith('=') => ("equal", criteria[1..]),
+            _ => ("equal", criteria),
+        };
+    }
 
     /// <summary>A value without wildcards, its tildes taken away (~* is *); null where it has wildcards.</summary>
     static string? Literal(string value)

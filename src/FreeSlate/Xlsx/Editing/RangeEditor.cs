@@ -91,7 +91,7 @@ static partial class RangeEditor
         AddPieces(target, pieces);
         CommentEdits.Copy(sheet, target, notes, down, right);
         RangeSparklines.Copy(sheet, target, sparklines, down, right);
-        if (landing)
+        if (renamed.Count == 0)
             TableEditor.Grow(target, placed, right: false);
         RangeTables.Settle(book, null, (target, placed), []);
         if (renamed.Count > 0)
@@ -212,7 +212,8 @@ static partial class RangeEditor
 
     // ---------------------------------------------------------------- move
 
-    public static void Move(Worksheet sheet, RangeRef range, Worksheet target, CellRef destination)
+    /// <param name="joins">Whether a table takes the cells put right below or beside it, as it does those a user or a macro moves there (measured).</param>
+    public static void Move(Worksheet sheet, RangeRef range, Worksheet target, CellRef destination, bool joins = false)
     {
         var book = sheet.Workbook;
         var to = Place(range, destination);
@@ -278,7 +279,11 @@ static partial class RangeEditor
             TableEditor.Grow(target, edit.Destination, right: false);
         }
         else
+        {
             MoveTables(edit, tables, rewriter);
+            if (joins && tables.Count == 0)
+                TableEditor.Grow(target, edit.Destination, right: false);
+        }
         RangeTables.Settle(book, (sheet, range), (target, edit.Destination), tables.Select(t => t.Name).ToHashSet(StringComparer.OrdinalIgnoreCase));
         MoveDrawings(edit);
         CommentEdits.Rewrite(edit);
@@ -466,6 +471,8 @@ static partial class RangeEditor
         Ready(sheet);
         Locked(sheet, range);
         Refuse(sheet, range, merges: true, contents: what != CellClear.Formats);
+        if (what != CellClear.Formats)
+            TableEditor.Drop(sheet, range);
         Overwrite(sheet, range, what);
         if (what != CellClear.Formats)
             RangeTables.Settle(sheet.Workbook, (sheet, range), null, []);

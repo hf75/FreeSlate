@@ -22,6 +22,25 @@ static partial class ExcelLibrary
         l.Add(StyleObject.Described);
         l.Add(StylesObject.Described);
         l.Add(CellFormatObject.Described);
-
+        l.Add(SortObject.Described);
+        l.Add(SortFieldsObject.Described);
+        l.Add(SortFieldObject.Described);
+        l.Add(AutoFilterObject.Described);
+        l.Add(FiltersObject.Described);
+        l.Add(FilterObject.Described);
+        l.Add(IconSetsObject.Described);
+        l.Add(IconSetObject.Described);
+        l.Add(IconObject.Described);
+        l.Add(ListObjectsObject.Described);
+        l.Add(ListObjectObject.Described);
+        l.Add(ListColumnsObject.Described);
+        l.Add(ListColumnObject.Described);
+        l.Add(ListRowsObject.Described);
+        l.Add(ListRowObject.Described);
+        l.Add(ListDataFormatObject.Described);
+        l.Add(TableStylesObject.Described);
+        l.Add(TableStyleObject.Described);
+        l.Add(TableStyleElementsObject.Described);
+        l.Add(TableStyleElementObject.Described);
     }
 }
