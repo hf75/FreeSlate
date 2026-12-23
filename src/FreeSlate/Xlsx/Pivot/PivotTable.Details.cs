@@ -47,7 +47,7 @@ public sealed partial class PivotTable
     Worksheet Details(List<PivotCacheField> fields, int[] records)
     {
         var (book, styles, cache) = (Workbook, Workbook.Styles, Cache);
-        var sheet = book.AddSheet(before: Sheet);
+        var sheet = book.AddDetailsSheet(Sheet);
         try
         {
             // The built-in formats of a date, of one with a time, and of a time alone.

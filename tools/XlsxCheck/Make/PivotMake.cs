@@ -82,11 +82,14 @@ sealed class PivotMake : MakeWords
                 if (!made)
                 {
                     using var source = PivotData.All[line[0]]();
-                    // Copied into Excel's workbook the sheets keep the margins and widths they were made with.
+                    // Copied into Excel's workbook the sheets keep the margins and widths they were made with, and each takes
+                    // one of the numbers new sheets are named by.
                     var culture = book.Culture;
                     book.Culture = source.Culture;
                     var sheets = source.Sheets.Select(s => book.AddSheet(s.Name, after: book.Sheets[^1])).ToList();
                     book.Culture = culture;
+                    foreach (var _ in sheets)
+                        book.NextName("Tabelle");
                     foreach (var (from, data) in source.Sheets.Zip(sheets))
                     {
                         var used = from.UsedRange!.Value;

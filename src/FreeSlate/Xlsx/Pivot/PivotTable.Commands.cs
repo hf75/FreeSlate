@@ -168,12 +168,11 @@ public sealed partial class PivotTable
         var made = new List<Worksheet>();
         // Excel counts the names it gives sheets and tables on from one to the next, the last item's first (measured: make
         // p12, "a sheet for each item, names of all kinds": Tabelle4 and PivotTable3 for the third one from the end).
-        var number = 2;
         try
         {
             for (var i = items.Count - 1; i >= 0; i--)
             {
-                var sheet = book.AddSheet(items[i].Name, ref number, made.Count > 0 ? made[0] : Sheet);
+                var sheet = book.AddSheet(items[i].Name, made.Count > 0 ? made[0] : Sheet);
                 made.Insert(0, sheet);
                 var copy = PivotMaker.Copy(this, sheet, "PivotTable" + made.Count.ToString(CultureInfo.InvariantCulture));
                 copy.ShowPage(filter, items[i].Place);
@@ -217,8 +216,7 @@ public sealed partial class PivotTable
         var fields = cached.Where(f => f.IsCalculated).Select(f => (f.Name, Formula: f.Formula ?? "")).ToList();
         var items = Cache.CalculatedItems.Where(i => (uint)i.Field < (uint)cached.Count && (uint)i.Item < (uint)cached[i.Field].Items.Count)
             .Select(i => (Name: PivotText.Label(cached[i.Field].Items[i.Item], book), Formula: Shown(i.Formula, cached[i.Field].Name))).ToList();
-        var number = 2;
-        var sheet = book.AddSheet(null, ref number, Sheet);
+        var sheet = book.AddSheet(before: Sheet);
         try
         {
             var row = 0;

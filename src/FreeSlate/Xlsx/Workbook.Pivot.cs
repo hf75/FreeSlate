@@ -62,18 +62,30 @@ public sealed partial class Workbook
 
     /// <summary>
     /// Adds an empty worksheet before another for a command that makes several: it is named like something, with a number in
-    /// brackets where another sheet has that name, and else as Excel names new sheets, with the first number from one on that
-    /// no sheet has. The number goes on with each sheet, whatever it is called.
+    /// brackets where another sheet has that name, and else as new sheets are. Each takes one of their numbers, whatever it
+    /// is called (measured: make p12, "a sheet for each item, names of all kinds": Tabelle4 for the third one).
     /// </summary>
-    internal Worksheet AddSheet(string? name, ref int number, Worksheet before)
+    internal Worksheet AddSheet(string? name, Worksheet before)
     {
         var index = Place(before, null, false);
         CheckStructure();
-        var word = SheetWord();
+        var own = NextName(SheetWord());
+        return Add(!IsSheetName(name) ? own : Sheet(name) == null ? name : CopyName(name), index);
+    }
+
+    /// <summary>
+    /// Adds the sheet for the records behind a value before another. It gets the smallest number no sheet has, also one that
+    /// was given before, and takes none from the sheets made by other commands (measured: make p13, "sheets numbered:
+    /// details, deleted, details, listed": Tabelle1 once more, then Tabelle2).
+    /// </summary>
+    internal Worksheet AddDetailsSheet(Worksheet before)
+    {
+        var index = Place(before, null, false);
+        CheckStructure();
+        var (word, number) = (SheetWord(), 1);
         while (Sheet(word + PivotMarkup.Text(number)) != null)
             number++;
-        var own = word + PivotMarkup.Text(number++);
-        return Add(!IsSheetName(name) ? own : Sheet(name) == null ? name : CopyName(name), index);
+        return Add(word + PivotMarkup.Text(number), index);
     }
 
     internal PivotCache CacheOf(string cachePart)

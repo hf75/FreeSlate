@@ -117,3 +117,30 @@ pivot-done values
 base P
 pivot cube "row A" "value N sum T" "set cache MissingItemsLimit 0" "calcitem A Axy ""=Ax+Ay""" "change Data!A2 Aw" "change Data!A3 Aw" "change Data!A4 Aw" "change Data!A5 Aw" "change Data!A6 Aw" "change Data!A7 Aw" "change Data!A8 Aw" "change Data!A9 Aw" "refresh"
 pivot-done values
+
+== sheets numbered: listed, details, listed, details
+base P
+pivot cube "row A" "calcfield Twice =N*2" "value N sum T"
+pivot "do table ListFormulas"
+pivot-details B5
+activate P
+pivot "do table ListFormulas"
+pivot-details B4
+
+== sheets numbered: details, deleted, details, listed
+base P
+pivot cube "row A" "calcfield Twice =N*2" "value N sum T"
+pivot-details B5
+delete-sheet Tabelle1
+pivot-details B4
+activate P
+pivot "do table ListFormulas"
+
+== sheets numbered: listed, deleted, listed, details
+base P
+pivot cube "row A" "calcfield Twice =N*2" "value N sum T"
+pivot "do table ListFormulas"
+delete-sheet Tabelle2
+activate P
+pivot "do table ListFormulas"
+pivot-details B4
