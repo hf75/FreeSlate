@@ -808,7 +808,9 @@ sealed partial class XlsxParts
             var (row1, row2, column1, column2) = range;
             if (row1 == 0 && row2 == 16383)
                 row2 = 65535;
-            for (var grown = grows; grown;)
+            // Each round takes at least one more merged cell in; a file made to need thousands of them gets what a hundred give.
+            var grown = grows;
+            for (var round = 0; grown && round < 100; round++)
             {
                 grown = false;
                 foreach (var merged in sheet.Merged)
@@ -1067,7 +1069,11 @@ sealed partial class XlsxParts
                     markup.Raw("/>");
                     return;
                 case XlsValue.Number:
-                    markup.Raw("><v>").Number(cell.Number).Raw("</v></c>");
+                    // What is no number is the error of one (measured).
+                    if (double.IsFinite(cell.Number))
+                        markup.Raw("><v>").Number(cell.Number).Raw("</v></c>");
+                    else
+                        markup.Raw(" t=\"e\"><v>#NUM!</v></c>");
                     return;
                 case XlsValue.Text:
                     {
@@ -1089,7 +1095,7 @@ sealed partial class XlsxParts
                 1 or 4 => ("str", formula.Text ?? ""),
                 2 => ("b", formula.Code != 0 ? "1" : "0"),
                 3 => ("e", ((CellError)formula.Code).Text()),
-                _ => ("n", null),
+                _ => double.IsFinite(formula.Number) ? ("n", null) : ("e", "#NUM!"),
             };
             if (kind != "n")
                 markup.Raw(" t=\"").Raw(kind).Raw("\"");
@@ -1279,15 +1285,13 @@ sealed partial class XlsxParts
                     markup.Raw(" showInputMessage=\"1\"");
                 if ((flags & 0x80000) != 0)
                     markup.Raw(" showErrorMessage=\"1\"");
-                if (validation.ErrorTitle.Length > 0)
-                    markup.Attribute("errorTitle", validation.ErrorTitle);
-                if (validation.Error.Length > 0)
-                    markup.Attribute("error", validation.Error);
-                if (validation.PromptTitle.Length > 0)
-                    markup.Attribute("promptTitle", validation.PromptTitle);
-                if (validation.Prompt.Length > 0)
-                    markup.Attribute("prompt", validation.Prompt);
-                markup.Attribute("sqref", string.Join(" ", validation.Ranges.Select(r => Range(r.Row1, r.Column1, r.Row2, r.Column2))));
+                Message(markup, "errorTitle", validation.ErrorTitle);
+                Message(markup, "error", validation.Error);
+                Message(markup, "promptTitle", validation.PromptTitle);
+                Message(markup, "prompt", validation.Prompt);
+                // Whole columns stay whole in the larger sheets of today, here and nowhere else (measured).
+                markup.Attribute("sqref", string.Join(" ", validation.Ranges.Select(r => r is { Row1: 0, Row2: 65535 }
+                    ? A1(0, Math.Min(r.Column1, 255)) + ":" + A1(1048575, Math.Min(r.Column2, 255)) : Range(r.Row1, r.Column1, r.Row2, r.Column2))));
                 markup.Raw(">");
                 var (originRow, originColumn) = (validation.Ranges[0].Row1, validation.Ranges[0].Column1);
                 if (validation.Formula1 != null)
@@ -1307,6 +1311,13 @@ sealed partial class XlsxParts
             markup.Raw("</dataValidations>");
         }
 
+        /// <summary>A text shown with a validation; its line breaks are written in words (measured).</summary>
+        static void Message(XmlOut markup, string attribute, string text)
+        {
+            if (text.Length > 0)
+                markup.Raw(" ").Raw(attribute).Raw("=\"").Raw(XmlOut.Escape(Strings.XString.Encode(text).Replace("\n", "_x000a_", StringComparison.Ordinal), attribute: true)).Raw("\"");
+        }
+
         void Hyperlinks(XmlOut markup)
         {
             if (sheet.Hyperlinks.Count == 0)
@@ -1323,7 +1334,8 @@ sealed partial class XlsxParts
                     markup.Attribute("tooltip", tooltip);
                 // What the cell itself says is not said again of a link out of the workbook (measured: 449 links; texts beyond
                 // 255 characters, links of several cells and links to a place in the workbook always say it).
-                if (link.Display is { Length: > 0 } display
+                // A link without a text of its own says its target (measured).
+                if ((link.Display ?? (link.Target is { Length: > 0 } ? link.Target : link.Location)) is { Length: > 0 } display
                     && !(link.Target is { Length: > 0 } && display.Length <= 255 && (link.Row1, link.Column1) == (link.Row2, link.Column2) && display == TextAt(link.Row1, link.Column1)))
                     markup.Attribute("display", display);
                 markup.Raw("/>");

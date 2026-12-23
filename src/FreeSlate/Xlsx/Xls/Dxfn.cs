@@ -276,7 +276,9 @@ static class Dxfn
             inner.Append("<vertAlign val=\"").Append(script == 1 ? "superscript" : "subscript").Append("\"/>");
         if (height > 0)
             inner.Append("<sz val=\"").Append((height / 20.0).ToString(CultureInfo.InvariantCulture)).Append("\"/>");
-        if (color != -1 && color != 0x7FFF)
+        if (color == 0x7FFF)
+            inner.Append("<color auto=\"1\"/>");
+        else if (color != -1)
             Color(inner, "color", color, full);
         if (inner.Length > 0)
             markup.Append("<font>").Append(inner).Append("</font>");

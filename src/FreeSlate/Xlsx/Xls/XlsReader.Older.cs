@@ -70,9 +70,10 @@ sealed partial class XlsReader
 
     /// <summary>
     /// The number BIFF8 gives a record. Before BIFF5 the upper byte of some numbers tells the version their layout is of
-    /// (a font is 0x0031, 0x0231 in BIFF3 and 4, and 0x0031 again): that the reader knows by the file's version.
+    /// (a font is 0x0031, 0x0231 in BIFF3 and 4, and 0x0031 again): that the reader knows by the file's version. In BIFF8
+    /// Excel takes a formula with an older number for one as well (measured with files other programs wrote).
     /// </summary>
-    ushort Known(ushort type) => !Older ? type : type switch
+    ushort Known(ushort type) => !Older ? type is 0x0206 or 0x0406 ? Rt.Formula : type : type switch
     {
         0x0206 or 0x0406 => Rt.Formula,
         0x0218 => Rt.Lbl,

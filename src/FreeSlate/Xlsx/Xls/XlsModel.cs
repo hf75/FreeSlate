@@ -374,7 +374,7 @@ sealed class XlsSheet
     public int? TabColorIndex;
     public string? CodeName;
     public bool FilterMode;
-    /// <summary>The names of the cells that hold data fetched from elsewhere.</summary>
+    /// <summary>The names of the cells of tables that hold data fetched from elsewhere.</summary>
     public List<string> Queries = [];
     public int? AutoFilterCount;
     public List<XlsFilterColumn> Filter = [];

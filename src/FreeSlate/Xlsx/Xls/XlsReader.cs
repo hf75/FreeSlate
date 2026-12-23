@@ -1302,9 +1302,13 @@ sealed partial class XlsReader
                         sheet.FilterMode = true;
                         break;
                     case Rt.Qsi when record.Length >= 13:
-                        // Data fetched from elsewhere: the name of its cells.
-                        record.Skip(10);
-                        sheet.Queries.Add(record.XLUnicodeString());
+                        // Data fetched from elsewhere into a table: the name of its cells. That of data without a table has formats of its own to apply.
+                        record.Skip(4);
+                        if (record.U16() == 0)
+                        {
+                            record.Skip(4);
+                            sheet.Queries.Add(record.XLUnicodeString());
+                        }
                         break;
                     case Rt.AutoFilterInfo:
                         sheet.AutoFilterCount = record.U16();
@@ -1452,13 +1456,14 @@ sealed partial class XlsReader
         {
             var number = record.U16();
             record.Skip(4);
+            // The highest bit says that the row is as high as the sheet's others.
             var height = record.U16();
             record.Skip(4);
             var flags = record.U16();
             var more = record.Remaining >= 2 ? record.U16() : 0;
             var row = new XlsRow
             {
-                Height = height & 0x7FFF,
+                Height = height < 0x8000 ? height : -1,
                 Level = flags & 7,
                 Collapsed = (flags & 0x10) != 0,
                 Hidden = (flags & 0x20) != 0,

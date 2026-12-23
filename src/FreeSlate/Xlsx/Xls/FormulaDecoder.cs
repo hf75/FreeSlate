@@ -317,13 +317,15 @@ sealed partial class FormulaDecoder(XlsBook book, Func<int, int> externalNumber)
                 case 0x24:
                     {
                         var (r, c) = CellOperand();
-                        Push(Reference(r, c, offsets: false, outer), 1);
+                        // In a rule for a range what moves with the cell is told by its distance, also where the token is
+                        // the one for addresses (measured with a file another program wrote).
+                        Push(Reference(r, c, offsets: place == FormulaPlace.Range, outer), 1);
                         return;
                     }
                 case 0x25:
                     {
                         var (r1, r2, c1, c2) = AreaOperand();
-                        Push(Area(r1, r2, c1, c2, offsets: false, outer), 1);
+                        Push(Area(r1, r2, c1, c2, offsets: place == FormulaPlace.Range, outer), 1);
                         return;
                     }
                 case 0x26:
