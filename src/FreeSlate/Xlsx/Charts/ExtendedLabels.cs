@@ -16,6 +16,8 @@ static class ExtendedLabels
 {
     static readonly XNamespace A = ChartMarkup.A;
 
+    static readonly DataLabels Nothing = new() { Value = false };
+
     static int? Index(XElement label) => SheetSections.Number(label, "idx") is { } number and >= 0 and < 1 << 24 ? (int)number : null;
 
     static IEnumerable<XElement> Named(XElement series, string name, int index) => series.Element(Cx + "dataLabels")?.Elements(Cx + name).Where(l => Index(l) == index) ?? [];
@@ -33,7 +35,7 @@ static class ExtendedLabels
         if (series.Element(Cx + "dataLabels") is not { } all)
         {
             // Those of the others show nothing (measured).
-            all = new XElement(Cx + "dataLabels", Visibility(new DataLabels()));
+            all = new XElement(Cx + "dataLabels", Visibility(Nothing));
             Put(series, all, Series);
         }
         Named(series, "dataLabelHidden", index).ToList().ForEach(l => l.Remove());
@@ -68,7 +70,7 @@ static class ExtendedLabels
             return;
         }
         var one = Make(series, index);
-        var now = ExtendedCharts.Labels(series, culture, one) ?? new DataLabels();
+        var now = ExtendedCharts.Labels(series, culture, one) ?? Nothing;
         if (said.Position != now.Position)
             one.SetAttributeValue("pos", said.Position == DataLabelPosition.Automatic ? null : ChartSeries.Places[(int)said.Position]);
         if ((said.Value, said.Category, said.Series) != (now.Value, now.Category, now.Series))

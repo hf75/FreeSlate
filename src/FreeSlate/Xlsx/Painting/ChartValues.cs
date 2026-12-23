@@ -44,6 +44,15 @@ static class ChartValues
             source.Element(C + "multiLvlStrCache")?.Remove();
             formula.AddAfterSelf(Levels(cells, source.Ancestors(C + "ser").FirstOrDefault()));
         }
+        // An x that became a text makes texts of all of them, and numbers alone are numbers again.
+        foreach (var source in root.Descendants(C + "xVal").Elements().Where(s => s.Name == C + "numRef" || s.Name == C + "strRef").ToList())
+        {
+            if (source.Element(C + "f") is not { } formula || Referenced(sheet, formula.Value, visibleOnly) is not { Count: > 0 } cells)
+                continue;
+            var words = cells.Any(c => c.Sheet[c.Row, c.Column] is { Kind: ValueKind.Text, Text.Length: > 0 });
+            if (words != (source.Name == C + "strRef"))
+                source.ReplaceWith(new XElement(C + (words ? "strRef" : "numRef"), new XElement(C + "f", formula.Value), words ? Texts(cells, false) : Numbers(cells)));
+        }
         // Labels that show cells: a cell for each point, and those named in the text of a label.
         foreach (var source in root.Descendants(ChartExtensions.C15 + "f").Where(f => f.Parent?.Name.LocalName is "datalabelsRange" or "dlblFTEntry").ToList())
         {

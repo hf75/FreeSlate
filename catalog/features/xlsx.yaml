@@ -2069,9 +2069,14 @@ areas:
         difficulty: 2
         status: partial
         strategy: >-
-          Handed to the shared DrawingML renderer as pptx `shape.graphicFrame`, charts with the defaults Word and
-          Excel share (d-objects) and the values of their cells, hidden rows and columns left out unless the chart
-          shows them (d-charts). AddChart and Chart make and change them. Slicers and timelines are not drawn.
+          Handed to the shared DrawingML renderer as pptx `shape.graphicFrame`, charts with the values of their
+          cells and the rules of Excel's own pages (PresentationContext.Excel: `chart.ex`, `chart.analysis`,
+          `chart.line`), hidden rows and columns left out unless the chart shows them (d-charts). AddChart and
+          Chart make and change charts of all kinds; Chart.MoveTo and MoveToNewSheet take one to another sheet
+          or to a sheet of its own. Slicers and timelines are not drawn.
+        office: >-
+          A chart of the newer kinds stands in mc:AlternateContent with a text box as fallback. Printed charts
+          are laid out anew at the size they have on paper: letters keep their points, edges fall on 1/600 inch.
 
       - id: drawing.contentParts
         title: Ink and other content parts
@@ -2847,7 +2852,15 @@ areas:
         priority: P1
         difficulty: 2
         status: done
-        strategy: Shared DrawingML renderer, as pptx `chart.part`.
+        strategy: >-
+          Shared DrawingML renderer, as pptx `chart.part`. Chart makes and changes the part (Xlsx/Charts,
+          scripts 11 to 13, 37 to 39 of XlsxCheck make); an extension and what the interface does not know stay
+          as they are. Style and color parts are kept, and written only for the newer kinds, whose files Excel
+          refuses without them (the least that it takes: `chart.ex`).
+        office: >-
+          A chart made from one empty cell has no series: a title without text, no legend, axes without a
+          format; surface and stock charts are refused. The first series that is added has the kind the chart
+          was made with.
 
       - id: chart.data
         title: Series and data caches
@@ -2868,8 +2881,20 @@ areas:
         difficulty: 2
         status: done
         strategy: >-
-          Shared DrawingML renderer, as pptx `chart.data`, fed with live values from the referenced cells instead of the
-          caches.
+          Shared DrawingML renderer, as pptx `chart.data`, fed with live values from the referenced cells
+          instead of the caches (ChartValues). When a workbook is saved, ChartCaches writes what charts keep of
+          their cells anew where cells changed, also through calculation, on sheets, chart sheets and in groups;
+          all other parts stay byte for byte. ChartCut cuts a selection into names, categories and series (1,707
+          selections as in Excel). AllSeries, Filtered, FilterCategory, FilteredCategories, ShowsSeriesNames,
+          ShowsCategoryNames and CategoryNameLevel leave series and categories out as the button beside a chart
+          does. Held against Excel by script 38.
+        office: >-
+          A cache counts the cells that show and says the format of the second of them; a point with another
+          format says its own. Empty cells have no point, texts count as 0, TRUE as 1, #N/A stands, other errors
+          are 0. Names with a text among them make a strCache, several lines of names a multiLvlStrCache,
+          innermost first. Cells that went leave #REF! and a single 1. One row or column: what stands before the
+          last run of one sort is the name. Blocks: the empty corner tells the names, and the rows are the
+          series where the block is not higher than wide.
 
       - id: chart.barColumn
         title: Bar and column charts
@@ -2879,7 +2904,14 @@ areas:
         priority: P1
         difficulty: 3
         status: done
-        strategy: Shared DrawingML renderer, as pptx `chart.barColumn`.
+        strategy: >-
+          Shared DrawingML renderer, as pptx `chart.barColumn`; on sheets also the lines between stacked bars
+          (ChartGroup.SeriesLines) and the steps of a horizontal axis as on Excel's pages. ChartGroup.GapWidth,
+          Overlap, GapDepth, SeriesLines, ChartSeries.Shape.
+        office: >-
+          Series lines go from edge to edge, pass over blanks and follow parts below zero. A legend lists
+          clustered bars from the last to the first, but in their order where the axis of categories is
+          reversed.
 
       - id: chart.line
         title: Line charts
@@ -2889,7 +2921,15 @@ areas:
         priority: P1
         difficulty: 3
         status: done
-        strategy: Shared DrawingML renderer, as pptx `chart.line`.
+        strategy: >-
+          Shared DrawingML renderer, as pptx `chart.line`; on sheets the lines of the axes lie under the series,
+          and drop lines, high-low lines and up/down bars over them, and a point's own marker and segment are
+          drawn. ChartGroup.UpDownBars, UpBarLook, DownBarLook, HighLowLines, DropLines; ChartPoint.Marker,
+          MarkerSize, MarkerLook.
+        office: >-
+          New up/down bars have a gap of 150, white with a line of 15 % and dark of 65 %. Lines and bars that a
+          kind has none of are passed over in silence. A label stands half a marker (5 pt where nothing is said)
+          further from its point than from a bar.
 
       - id: chart.pie
         title: Pie and doughnut charts
@@ -2900,7 +2940,13 @@ areas:
         priority: P1
         difficulty: 3
         status: done
-        strategy: Shared DrawingML renderer, as pptx `chart.pie`.
+        strategy: >-
+          Shared DrawingML renderer, as pptx `chart.pie`. ChartGroup.Split (PieSplit), SecondPlotSize,
+          SeriesLines, ChartPoint.InSecondPlot, Explosion. The slice that stands for the second pie is named
+          "Andere" in German, "Other" else (not measured in English).
+        office: >-
+          A second pie that Excel divides by itself takes the last third of the points, rounded up; the file
+          then says no splitType.
 
       - id: chart.area
         title: Area charts
@@ -2909,7 +2955,9 @@ areas:
         priority: P1
         difficulty: 3
         status: done
-        strategy: Shared DrawingML renderer, as pptx `chart.area`.
+        strategy: >-
+          Shared DrawingML renderer, as pptx `chart.area`; on sheets also drop lines, from the highest point to
+          the axis.
 
       - id: chart.scatterBubble
         title: Scatter and bubble charts
@@ -2919,7 +2967,13 @@ areas:
         priority: P1
         difficulty: 3
         status: done
-        strategy: Shared DrawingML renderer, as pptx `chart.scatterBubble`.
+        strategy: >-
+          Shared DrawingML renderer, as pptx `chart.scatterBubble`; on sheets a text among the x values and the
+          labels of axes inside the plot as on Excel's pages. ChartGroup.SizesAreWidths, ShowsNegativeBubbles,
+          BubbleScale; HorizontalErrorBars.
+        office: >-
+          With a text among the x values the points stand at 1, 2, 3 and their labels say what the cells say.
+          Labels stand beside an axis that crosses inside the plot. A bubble chart without sizes keeps ones.
 
       - id: chart.radar
         title: Radar charts
@@ -2963,7 +3017,15 @@ areas:
         priority: P1
         difficulty: 4
         status: done
-        strategy: Shared DrawingML renderer, as pptx `chart.axes`.
+        strategy: >-
+          Shared DrawingML renderer, as pptx `chart.axes`; on sheets an axis of powers is crossed at 1, keeps
+          the room of a number one power below its first, and a horizontal axis has steps of 3.78 font sizes at
+          least. ChartAxis: Kind, BaseUnit, MajorTimeUnit, MinorTimeUnit, LabelOffset, LabelAlignment,
+          ShowsLevels, TitlePlace, DisplayUnit with text and look, beside those of scripts 11 to 13 (bounds,
+          units, logarithm, order, crossing, rotation, second axes).
+        office: >-
+          Measured on pages: bars of 9 pt letters get six steps from 202 to 206 pt of width on and ten from 338
+          to 342, however wide the numbers. Bars below 1 hang down from the axis of powers.
 
       - id: chart.labels
         title: Data labels
@@ -2977,7 +3039,16 @@ areas:
         priority: P1
         difficulty: 4
         status: done
-        strategy: Shared DrawingML renderer, as pptx `chart.labels`.
+        strategy: >-
+          Shared DrawingML renderer, as pptx `chart.labels`. ChartPoint.Label, LabelText, LabelLook, Caption,
+          CaptionFormula and AddField (value, category, series, percent, size, range, cell),
+          ChartSeries.LabelCells, LeaderLines; the newer kinds take single labels, too, but no text of their own
+          for them (Excel's object model has none either). Held against Excel by scripts 37 and 39.
+        office: >-
+          Labels from cells: c15:datalabelsRange with a cache, and a c:dLbl with fields for every point that
+          shows. In the newer kinds a hidden label is a cx:dataLabelHidden, the others cx:dataLabel; counted are
+          parts from the outside in (treemap, sunburst), bins (histogram), columns as drawn (Pareto), and in
+          boxes all values ascending, then lower quartile, median, upper quartile and mean.
 
       - id: chart.titleLegend
         title: Titles, legend and layout
@@ -2987,7 +3058,13 @@ areas:
         priority: P1
         difficulty: 3
         status: done
-        strategy: Shared DrawingML renderer, as pptx `chart.titleLegend`.
+        strategy: >-
+          Shared DrawingML renderer, as pptx `chart.titleLegend`; on sheets a legend at the side breaks long
+          names, and keys of bars beside those of lines are as wide. Chart.TitlePlace, PlotPlace, LegendPlace
+          (ChartPlace), HiddenLegendEntries, ChartAxis.TitlePlace.
+        office: >-
+          A key and its name take at most a third of the chart at the side; a longer name goes on in the next
+          line, and every entry then takes the height of the highest.
 
       - id: chart.dataTable
         title: Data tables
@@ -2996,7 +3073,9 @@ areas:
         priority: P3
         difficulty: 3
         status: done
-        strategy: Shared DrawingML renderer, as pptx `chart.dataTable`.
+        strategy: >-
+          Shared DrawingML renderer, as pptx `chart.dataTable`. Chart.DataTable (ChartTable), DataTableText,
+          DataTableLook.
 
       - id: chart.formatting
         title: Chart formatting, chart styles and colors
@@ -3013,7 +3092,13 @@ areas:
         priority: P1
         difficulty: 3
         status: done
-        strategy: Shared DrawingML renderer, as pptx `chart.formatting`.
+        strategy: >-
+          Shared DrawingML renderer, as pptx `chart.formatting`. ShapeLook has Pattern (PatternFill), Gradient,
+          Picture with PictureOptions (PictureLayout) and Transparency for every piece; ChartText.Stacked. Chart
+          styles by their number and templates are left out.
+        office: >-
+          Letters set for a whole chart go to all its pieces, titles times 1.2. A pattern said without colors
+          takes that of the piece on white.
 
       - id: chart.threeD
         title: 3D charts
@@ -3023,7 +3108,10 @@ areas:
         priority: P2
         difficulty: 5
         status: done
-        strategy: Shared DrawingML renderer, as pptx `chart.threeD`.
+        strategy: >-
+          Shared DrawingML renderer, as pptx `chart.threeD`. Chart.RightAngleAxes, DepthPercent, HeightPercent,
+          Perspective, Floor, SideWall, BackWall (ChartWall); ChartGroup.GapDepth, ChartSeries.Shape. Excel's
+          double lines and its shading of cones are not drawn.
 
       - id: chart.analysis
         title: Trendlines and error bars
@@ -3033,7 +3121,14 @@ areas:
         priority: P2
         difficulty: 3
         status: done
-        strategy: Shared DrawingML renderer, as pptx `chart.analysis`.
+        strategy: >-
+          Shared DrawingML renderer, as pptx `chart.analysis`; on sheets axes count trend lines drawn on, and
+          categories stand empty behind the last or before the first. TrendlineLook, TrendlineText,
+          SetTrendline, DeleteTrendline; HorizontalErrorBars, ErrorBarLook.
+        office: >-
+          A trend line drawn on by 2 adds two categories, on a date axis the dates that follow; half a category
+          fits beside the outer points; on marks only whole ones are drawn. Drawn back by two or more, the axis
+          of values stands before the last empty one.
 
       - id: chart.userShapes
         title: Shapes drawn on charts
@@ -3087,7 +3182,20 @@ areas:
         priority: P2
         difficulty: 4
         status: done
-        strategy: Shared DrawingML renderer, as pptx `chart.ex`.
+        strategy: >-
+          Made and changed through AddChart and Chart like the classic kinds (Xlsx/Charts/Extended*.cs):
+          waterfall (ChartPoint.IsTotal, ChartGroup.ConnectorLines), funnel, treemap and sunburst
+          (ChartSeries.ParentLabels), histogram and Pareto (ChartGroup.Bins), box and whisker (ChartSeries.Box),
+          map (ChartSeries.Map); labels, titles, legend, axes with units, colors of points and parts, letters.
+          Drawn by ChartRendererEx, on sheets by the rules of Excel's pages (ChartRendererExcel, some 170 charts
+          printed); a map only from the shapes its file keeps. Held against Excel by script 37 and the workbooks
+          k-*. Left out: labels with a text of their own, names of regions Excel would ask its service for.
+        office: >-
+          Names _xlchart.v1.N (v2 for funnels, v5 for maps) hold the ranges, hidden in the workbook; the file is
+          refused without a style and a color part, whose number is 395 (waterfall), 419, 410, 381, 366
+          (histogram, Pareto), 406 and 494 (map). Second and further series are hidden except in box charts.
+          Through COM bins do nothing, and major unit, logarithm and order of an axis cannot be set. No values
+          are kept beside the ranges.
 
   - id: smartart
     title: SmartArt

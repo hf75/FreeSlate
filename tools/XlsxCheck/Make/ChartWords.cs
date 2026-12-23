@@ -661,7 +661,8 @@ sealed class ChartWords : MakeWords
                         point.AddField(LabelField.Cell, field);
                     if (line.Has("position") || line.Has("value") || line.Has("category") || line.Has("series"))
                     {
-                        var said = point.Label ?? new DataLabels();
+                        // A label asked for alone says only that in the newer kinds, in the others the value, too.
+                        var said = point.Label ?? new DataLabels { Value = chart.Kind < ChartKind.Waterfall };
                         point.Label = said with
                         {
                             Position = line.Get("position") is { } position ? Place(position) : said.Position, Value = line.Flag("value") ?? said.Value, Category = line.Flag("category") ?? said.Category, Series = line.Flag("series") ?? said.Series,

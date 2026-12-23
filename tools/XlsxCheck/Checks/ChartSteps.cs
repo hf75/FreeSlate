@@ -248,6 +248,14 @@ public sealed class ChartSteps : SmallSteps
         again.Sheets[0].Charts.Single().ValueAxis!.NumberFormat = "0.0";
         Is("formats in the language of the workbook", (true, true), (Markup(again, ChartParts(again).Single()).Contains("formatCode=\"#.##0,00\"", StringComparison.Ordinal), Markup(again, ChartParts(again).Single()).Contains("formatCode=\"0,0\"", StringComparison.Ordinal)));
         Is("and in the notation of files", ("#,##0.00", "0.0"), (opened.Labels!.NumberFormat, again.Sheets[0].Charts.Single().ValueAxis!.NumberFormat));
+        // One label where a series has none: the others go on saying nothing.
+        using var bare = Data();
+        var bins = bare.Sheets[0].AddChart(ChartKind.Histogram, "B1:B6", "E2:K16").Series[0];
+        Is("a new histogram has no labels", (null, null), (bins.Labels, bins.Point(0).Label));
+        bins.Point(1).Label = new DataLabels { Value = false, Category = true };
+        Is("one label alone", (null, null, (false, true)), (bins.Labels, bins.Point(0).Label, (bins.Point(1).Label!.Value, bins.Point(1).Label!.Category)));
+        var shows = XDocument.Parse(Markup(bare, ChartParts(bare).Single())).Descendants().Where(e => e.Name.LocalName == "visibility" && e.Parent!.Name.LocalName is "dataLabels" or "dataLabel").Select(e => string.Concat(e.Attributes().Select(a => a.Value)));
+        Is("what the file says of all and of the one", "000 010", string.Join(' ', shows));
     }
 
     void Refusals()
