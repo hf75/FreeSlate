@@ -3637,9 +3637,9 @@ areas:
           does not copy the sheet. The project, its modules and its libraries share their names, and a letter is
           whatever the code page has beyond ASCII, also "€". A signature is that of the project: other cells, another
           name of a sheet, a sheet more leave it, a sheet with a module copied or deleted takes it. VBASigned is true
-          for every signature the file has, also for one that does not hold. The third generation of signatures covers
-          the identifiers of libraries in UTF-16, and the code of an empty module adds no line to it, both other than
-          in [MS-OVBA] 2.4.2: the 19 signatures of the add-ins that come with Excel hold by these rules alone.
+          for every signature the file has, also for one that does not hold. Signatures of the third generation cover
+          the identifiers of libraries in UTF-16, and the end of the last line of a module begins no further line for
+          them, both other than [MS-OVBA] 2.4.2 says: so all 19 signatures of the add-ins that come with Excel hold.
 
       - id: engine.seam.powerQuery
         title: Power Query (seam)
