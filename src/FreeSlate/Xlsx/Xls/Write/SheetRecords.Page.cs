@@ -36,8 +36,8 @@ sealed partial class BookWriter
             {
                 Output.Record(Rt.LeftMargin, Margin("left", 0.7));
                 Output.Record(Rt.RightMargin, Margin("right", 0.7));
-                Output.Record(Rt.TopMargin, Margin("top", 0.75));
-                Output.Record(Rt.BottomMargin, Margin("bottom", 0.75));
+                Output.Record(Rt.TopMargin, Margin("top", owner.book.Culture.Words.PageMargin));
+                Output.Record(Rt.BottomMargin, Margin("bottom", owner.book.Culture.Words.PageMargin));
             }
             Printer(setup);
             Setup(setup, Margin("header", 0.3), Margin("footer", 0.3));

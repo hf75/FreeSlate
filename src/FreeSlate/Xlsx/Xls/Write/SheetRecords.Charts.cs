@@ -67,15 +67,16 @@ sealed partial class BookWriter
         }
 
         /// <summary>How large the chart of a sheet is, in points: the paper without its margins, lying unless the setup says otherwise.</summary>
-        static (double Width, double Height) Sheet(XElement? margins, XElement? setup)
+        (double Width, double Height) Sheet(XElement? margins, XElement? setup)
         {
             const int A4 = 9;
             const double Inch = 25.4, Point = 72, Edge = 2;
+            var usual = owner.book.Culture.Words.PageMargin;
             var (across, along) = Paper.Size(Whole(setup, "paperSize", 1, 1000) ?? A4);
             if (Text(setup, "orientation") != "portrait")
                 (across, along) = (along, across);
-            double Margin(string name, double usual) => Number(margins, name) is >= 0 and < 49 and { } value ? value : usual;
-            return (Math.Max(72, (across / Inch - Margin("left", 0.7) - Margin("right", 0.7)) * Point - Edge), Math.Max(72, (along / Inch - Margin("top", 0.75) - Margin("bottom", 0.75)) * Point - Edge));
+            double Margin(string name, double other) => Number(margins, name) is >= 0 and < 49 and { } value ? value : other;
+            return (Math.Max(72, (across / Inch - Margin("left", 0.7) - Margin("right", 0.7)) * Point - Edge), Math.Max(72, (along / Inch - Margin("top", usual) - Margin("bottom", usual)) * Point - Edge));
         }
 
         /// <summary>The records of a chart that lies on the sheet, from its beginning to its end.</summary>
