@@ -35,9 +35,7 @@ sealed class FormPicture
             else if (Gif.IsGif(data))
                 pixels = Gif.Decode(data);
             if (picture.Kind == 2)
-            {
-                (data, type) = (System.Text.Encoding.UTF8.GetBytes(MetafileConverter.ToSvg(data, "p", width)), "image/svg+xml");
-            }
+                (data, type) = (System.Text.Encoding.UTF8.GetBytes(MetafileConverter.ToSvg(data, "p", width) ?? throw new InvalidDataException()), "image/svg+xml");
             else if (pixels is var (wide, high, all))
                 data = Png.Encode(wide, high, all);
             else if (data is [0xFF, 0xD8, ..])

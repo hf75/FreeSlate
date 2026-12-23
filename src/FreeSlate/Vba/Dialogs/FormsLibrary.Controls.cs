@@ -308,7 +308,7 @@ static partial class FormsLibrary
         // "MultiPage1.Page2": its pages are found by their names.
         t.Extensible();
         t.Inherits(Control);
-        t.StandsFor(UserForm);
+        t.StandsFor(UserForm!);
     });
 
     // ---------------------------------------------------------------- groups of members

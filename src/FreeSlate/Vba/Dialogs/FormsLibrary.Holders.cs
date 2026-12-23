@@ -77,7 +77,7 @@ static partial class FormsLibrary
         Held(t);
         t.Inherits(Control);
         // Measured, as with the other calls of StandsFor: a frame and a multipage are taken for a UserForm, an option button and a toggle button for a CheckBox, a page for a Control.
-        t.StandsFor(UserForm);
+        t.StandsFor(UserForm!);
     });
 
     static readonly VbaType Page = VbaType.Of<FormControl>("Page", t =>

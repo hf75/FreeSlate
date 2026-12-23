@@ -9,7 +9,9 @@ namespace FreeSlate.Vba.Dialogs;
 /// </summary>
 static partial class FormsLibrary
 {
-    public static readonly VbaLibrary Library = new("MSForms", l =>
+    public static readonly VbaLibrary Library = new("MSForms", Describe, "Microsoft Forms 2.0 Object Library");
+
+    static void Describe(VbaLibrary l)
     {
         l.Add(Control, Label, TextBox, ComboBox, ListBox, CheckBox, OptionButton, ToggleButton, CommandButton, ScrollBar, SpinButton, TabStrip, MultiPage, Page, Image, Frame, UserForm);
         l.Add(ControlsObject.Described, PagesObject.Described, TabsObject.Described, FormTab.Described, DataObject.Described, NewFont, NewPicture);
@@ -54,7 +56,7 @@ static partial class FormsLibrary
         l.Enum("fmZOrder", "fmZOrderFront = 0, fmZOrderBack");
         l.Enum("fmPicPosition", "fmPicPositionCenter = 0, fmPicPositionTopLeft, fmPicPositionTopCenter, fmPicPositionTopRight, fmPicPositionCenterLeft, fmPicPositionCenterRight, fmPicPositionBottomLeft, fmPicPositionBottomCenter, fmPicPositionBottomRight");
         l.Enum("fmSnapPoint", "fmSnapPointTopLeft = 0, fmSnapPointTopCenter, fmSnapPointTopRight, fmSnapPointCenterLeft, fmSnapPointCenter, fmSnapPointCenterRight, fmSnapPointBottomLeft, fmSnapPointBottomCenter, fmSnapPointBottomRight");
-    }, "Microsoft Forms 2.0 Object Library");
+    }
 
     /// <summary>The library of the box to choose cells in, which Excel gives beside.</summary>
     public static readonly VbaLibrary Edits = new("RefEdit", l => l.Add(RefEdit), "Ref Edit Control");

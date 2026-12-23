@@ -55,6 +55,20 @@ sealed partial class Dialog
         return control;
     }
 
+    /// <summary>Takes a control away that its document has no more. Nothing is raised.</summary>
+    internal void Leave(FormControl control)
+    {
+        control.IsMade = false;
+        Root.Take(control);
+        Touched.Remove(control);
+        if (Focus == control)
+            Focus = null;
+        if (Dropped == control)
+            Dropped = null;
+        if (Hovered == control)
+            Hovered = null;
+    }
+
     /// <summary>A control's event as the document's module hears it.</summary>
     async ValueTask TellAsync(VbaObject document, FormControl control, string name, VbaValue[] arguments)
     {
