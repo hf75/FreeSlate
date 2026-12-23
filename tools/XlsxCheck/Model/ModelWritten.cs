@@ -19,7 +19,8 @@ static class ModelWritten
     /// <param name="Name">
     /// made/star is one the engine made, again/star the workbook of the script star with its model written anew, anew/star the same with its
     /// connections, names and the list of its tables made anew too, and without the last row of each table; less/star is the workbook without the
-    /// second table of its model, last/star with the last only; kept/star is Excel's own workbook, to see what comes of that (only when asked for).
+    /// second table of its model, last/star with the last only, more/star with more of all kinds in it; kept/star is Excel's own workbook, to see
+    /// what comes of that (only when asked for).
     /// </param>
     /// <param name="Facts">What the model says as it is written.</param>
     /// <param name="Refreshed">The model as it is to be when Excel has asked for its rows again.</param>
@@ -31,7 +32,7 @@ static class ModelWritten
         Directory.CreateDirectory(folder);
         var scripts = ModelScript.All([]).Where(s => File.Exists(s.Workbook)).Select(s => s.Name).ToList();
         var all = ModelMade.Names.Select(n => "made/" + n).Concat(scripts.Select(n => "again/" + n)).Concat(scripts.Select(n => "anew/" + n))
-            .Concat(scripts.Where(n => n is "star" or "queries").SelectMany(n => (string[])["less/" + n, "last/" + n]))
+            .Concat(scripts.Where(n => n is "star" or "queries").SelectMany(n => (string[])["less/" + n, "last/" + n, "more/" + n]))
             .Where(n => names.Count == 0 ? !n.EndsWith("/million", StringComparison.Ordinal) : names.Contains(n) || names.Contains(n[..n.IndexOf('/')]))
             .Concat(names.Where(n => n.StartsWith("kept/", StringComparison.Ordinal))).ToList();
         var results = new SortedDictionary<string, string>(StringComparer.Ordinal);
@@ -95,6 +96,12 @@ static class ModelWritten
             File.Copy(ModelScript.All([name[5..]])[0].Workbook, file, true);
             using var book = Workbook.Open(file);
             model = book.ReadModel()!;
+        }
+        else if (name[..5] == "more/")
+        {
+            using var made = ModelMade.More(name[5..], Workbook.Open(ModelScript.All([name[5..]])[0].Workbook));
+            made.Book.Save(file);
+            model = made.Model;
         }
         else if (name[..5] is "less/" or "last/")
         {

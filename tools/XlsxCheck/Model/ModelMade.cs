@@ -35,11 +35,11 @@ sealed class ModelMade : IDisposable
 
     public static IEnumerable<string> Names => All.Select(a => a.Name);
 
-    ModelMade(string name) => Name = name;
+    ModelMade(string name, Workbook? book = null, DataModel? model = null) => (Name, Book, Model) = (name, book ?? Workbook.Create("Start"), model ?? new DataModel { Language = 1031 });
 
     public string Name { get; }
-    public Workbook Book { get; } = Workbook.Create("Start");
-    public DataModel Model { get; } = new() { Language = 1031 };
+    public Workbook Book { get; }
+    public DataModel Model { get; }
 
     /// <summary>Makes one of the workbooks and puts its model into it.</summary>
     public static ModelMade Of(string name)
@@ -47,6 +47,18 @@ sealed class ModelMade : IDisposable
         var made = new ModelMade(name);
         All.First(a => a.Name == name).Fill(made);
         made.Book.WriteModel(made.Model);
+        return made;
+    }
+
+    /// <summary>The workbook of a script with more in the model Excel made: a table, relationships, orders, levels, calculated columns, a key figure.</summary>
+    public static ModelMade More(string name, Workbook book)
+    {
+        var made = new ModelMade(name, book, book.ReadModel()!);
+        if (name == "star")
+            made.MoreOfStar();
+        else
+            made.MoreOfQueries();
+        book.WriteModel(made.Model);
         return made;
     }
 
@@ -196,6 +208,37 @@ sealed class ModelMade : IDisposable
         sales.AddMeasure("Shipped later", "CALCULATE([Revenue],USERELATIONSHIP(Sales[Shipped],Dates[Date]))").Format = "#,0.00 %;-#,0.00 %;#,0.00 %";
         customers.AddMeasure("Who bought", "DISTINCTCOUNT(Sales[Customer])").Hidden = true;
         items.AddMeasure("It's 100 % [of] a;b", "1").Format = "0";
+    }
+
+    void MoreOfStar()
+    {
+        ModelTable sales = Model["Sales"]!, customers = Model["Customers"]!, products = Model["Products"]!, dates = Model["Dates"]!;
+        var countries = Table("Countries", "Country Language", ["'France 'fr", "'Germany 'de", "'Norway 'no"]);
+        Model.Relate(customers["Country"]!, countries["Country"]!);
+        Model.Relate(sales["Shipped"]!, dates["Date"]!, active: false);
+        Model.Relationships.First(r => r.To == products["Code"]).Active = false;
+        sales.AddMeasure("Shipped later", "CALCULATE([Revenue],USERELATIONSHIP(Sales[Shipped],Dates[Date]))");
+        Model.Measure("Orders")!.Kpi = new ModelKpi { Target = "200", Status = "IF([Orders]>200,1,-1)", StatusPicture = "Traffic Light - Single" };
+        Computed(sales, "Amount", "Sales[Quantity]*Sales[Price]", ModelType.DecimalNumber, row => ModelValue.Of(sales["Quantity"]!.Data[row].Whole * sales["Price"]!.Data[row].Number));
+        sales["Price"]!.Format = "#,0.00";
+        products["Name"]!.SortBy = products["Code"];
+        dates["Month"]!.SortBy = dates["MonthNo"];
+        dates.DateColumn = dates["Date"];
+        dates.AddHierarchy("Calendar", dates["Year"]!, dates["Month"]!, dates["Date"]!);
+        customers.Description = "Who buys";
+        customers["City"]!.Category = "City";
+        customers["Key"]!.Hidden = true;
+    }
+
+    void MoreOfQueries()
+    {
+        ModelTable facts = Model["Sales facts"]!, items = Model["Items"]!, groups = Model["Groups"]!;
+        Computed(facts, "Twice", "'Sales facts'[Count]*2", ModelType.WholeNumber, row => ModelValue.Of(facts["Count"]!.Data[row].Whole * 2));
+        facts.AddMeasure("Twice as many", "SUM('Sales facts'[Twice])");
+        items["Name"]!.SortBy = items["Weight"];
+        items.AddHierarchy("Goods", items["Group"]!, items["Name"]!);
+        var chiefs = Table("Chiefs", "Chief Age", ["'Ann 41", "'Bob 52"]);
+        Model.Relate(groups["Chief"]!, chiefs["Chief"]!);
     }
 
     void Chain()

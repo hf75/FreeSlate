@@ -135,9 +135,10 @@ static class ModelUses
         return order != 0 ? order : ColumnNumbers.Compare(a, b, texts);
     }
 
-    /// <summary>The members of each level, those below one member after those below the one before.</summary>
+    /// <summary>The members of each level, those below one member after those below the one before, and last the blank one that rows of other tables belong to.</summary>
     static IEnumerable<string> Members(ModelHierarchy hierarchy)
     {
+        var last = IsBroken(hierarchy.Table) ? new[] { ModelValue.Blank } : [];
         var texts = ModelTexts.Order(hierarchy.Table.Model.Language);
         var rows = Enumerable.Range(0, hierarchy.Table.Rows).ToList();
         var groups = new List<List<int>> { rows };
@@ -149,7 +150,7 @@ static class ModelUses
                 .OrderBy(m => data[m.First()], Comparer<ModelValue>.Create((a, b) => Compare(a, b, keys, texts))).Select(m => m.ToList()))];
             if (groups.Count > Most)
                 yield break;
-            yield return Level(hierarchy.ToString(), name, groups.Select(g => Member(data[g[0]])));
+            yield return Level(hierarchy.ToString(), name, groups.Select(g => data[g[0]]).Concat(last).Select(Member));
         }
     }
 }
