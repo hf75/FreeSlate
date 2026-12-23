@@ -41,6 +41,9 @@ sealed partial class WorksheetObject
             return o.Excel.Affected(o.Sheet.Workbook);
         });
         t.Get("ListObjects As ListObjects", o => new ListObjectsObject(o.Sheet));
+        t.Get("Comments As Comments", o => new CommentsObject(o.Sheet));
+        t.Get("CommentsThreaded As CommentsThreaded", o => new ThreadsObject(o.Sheet, null));
+        t.Get("Hyperlinks As Hyperlinks", o => new HyperlinksObject(o.Sheet, null));
 
         // The formats of other programs' clipboards are none of it: cells are put in as they are, or by their texts.
         static async ValueTask Special(WorksheetObject o, VbaArguments a)

@@ -1,0 +1,673 @@
+# hash=D4E51349F854D9CA excel=16.0.20625 asked=2026-12-23
+== Groups_By_Shape
+$B3 | B-1
+$111111111 121111
+B-1
+$111111111 111111
+$B3:C3 | B-1
+$111111111 122111
+B-1
+$111111111 111111
+$B3:B4 | B-1
+$111111111 121111
+B-1
+$111111111 111111
+$B3:C4 | B-1
+$111111111 122111
+B-1
+$111111111 111111
+$B3:C5 | B-1
+$111111111 122111
+B-1
+$111111111 111111
+$B3:D4 | B-1
+$111111111 122211
+B-1
+$111111111 111111
+E1004
+$111111111 111111
+E1004
+$111111111 111111
+$3:3 | B-1
+$112111111 111111
+B-1
+$111111111 111111
+$B:B | B-1
+$111111111 121111
+B-1
+$111111111 111111
+$123322111 122211
+B-1
+$123322111 112211
+B-1
+$123322111 111111
+$x-----xxx x---xx
+B-1
+$121122111 112211
+$x-xx--xxx xx--xx
+B-1
+$121112111 111111
+$x-xxx-xxx xxxxxx
+B-1
+$111111111 111111
+$xxxxxxxxx xxxxxx
+B-1
+$xxxxxxxxx xxxxxx
+B-1
+$xxxxxxxxx xxxxxx
+I1 | B-1
+$x-----xxx xxxxxx
+I2 | B-1
+$xxxxxxxxx xxxxxx
+E1004
+$xxxxxxxxx xxxxxx
+I0 | B-1
+$xxxxxxxxx xxxxxx
+I8 | B-1
+$xxxxxxxxx xxxxxx
+E1004
+$xxxxxxxxx xxxxxx
+$2 | B-1
+$xxxxxxxxx xxxxxx
+Empty | B-1
+$xxxxxxxxx xxxxxx
+$xxxxxxxxx x--xxx
+!1004
+!1004
+$xxxxxxxxx x--xxx
+== Totals_Again
+B-1
+L0
+B-1
+L0
+$$Town;$Kind;$Sum|$Bonn;$a;D1|$Bonn;$b;D2|$Kiel;$a;D3|Empty;Empty;Empty
+B-1
+$$Town;$Kind;$Sum|$Gesamtergebnis;Empty;=SUBTOTAL(9,C4:C7)|$Bonn Ergebnis;Empty;=SUBTOTAL(9,C4:C5)|$Bonn;$a;D1|$Bonn;$b;D2|$Kiel Ergebnis;Empty;=SUBTOTAL(9,C7:C7)|$Kiel;$a;D3|Empty;Empty;Empty
+L0
+B-1
+$$Town;$Kind;$Sum|$Bonn;$a;D1|$Bonn;$b;D2|$Bonn Ergebnis;Empty;=SUBTOTAL(9,C2:C3)|$Kiel;$a;D3|$Kiel Ergebnis;Empty;=SUBTOTAL(9,C5:C5)|$Gesamtergebnis;Empty;=SUBTOTAL(9,C2:C5)|Empty;Empty;Empty
+B-1
+E1004
+E1004
+E1004
+E13
+$$Town;$Kind;$Sum|$Bonn;$a;D1|$Bonn;$b;D2|$Kiel;$a;D3|Empty;Empty;Empty
+B-1
+$Empty;$Town;$Kind|Empty;$Bonn;$a|Empty;$Bonn;$b|$Bonn Ergebnis;=SUBTOTAL(9,B2:B3);Empty|Empty;$Kiel;$a|$Kiel Ergebnis;=SUBTOTAL(9,B5:B5);Empty|$Gesamtergebnis;=SUBTOTAL(9,B2:B5);Empty|Empty;Empty;Empty
+E1004
+E1004
+E1004
+B-1
+$Empty|Empty|$1 Ergebnis|$Gesamtergebnis|Empty
+== Marks_Again
+L9 | B0
+L10 | B0
+L11 | B0
+L12 | B0
+L13 | B0
+L14 | B0
+L15 | B0
+L16 | B0
+E1004
+E1004
+E1004
+E1004
+E1004
+B-1
+B-1
+$Range
+$Errors
+E1004
+E1004
+E1004
+!1004
+B0
+B0
+B0
+B-1
+B0
+B0
+B0
+== Shifted_By_Shape
+$B3 | B-1
+$B2:D5
+$$a;$b;$c;Empty;$p;Empty|D4;D5;D6;Empty;$q;Empty|D7;D8;D9;Empty;$r;Empty|D10;D11;D12;Empty;$s;Empty|Empty;Empty;Empty;Empty;$t;Empty|$x;$y;$z;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty;Empty
+$B3 | B-1
+$B2:D7
+$$a;$b;$c;Empty;$p;Empty|Empty;Empty;Empty;Empty;$q;Empty|D1;D2;D3;Empty;$r;Empty|D4;D5;D6;Empty;$s;Empty|D7;D8;D9;Empty;$t;Empty|D10;D11;D12;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty;Empty|$x;$y;$z;Empty;Empty;Empty
+$B3:C3 | B-1
+$B2:D5
+$$a;$b;$c;Empty;$p;Empty|D4;D5;D6;Empty;$q;Empty|D7;D8;D9;Empty;$r;Empty|D10;D11;D12;Empty;$s;Empty|Empty;Empty;Empty;Empty;$t;Empty|$x;$y;$z;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty;Empty
+$B3:C3 | B-1
+$B2:D7
+$$a;$b;$c;Empty;$p;Empty|Empty;Empty;Empty;Empty;$q;Empty|D1;D2;D3;Empty;$r;Empty|D4;D5;D6;Empty;$s;Empty|D7;D8;D9;Empty;$t;Empty|D10;D11;D12;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty;Empty|$x;$y;$z;Empty;Empty;Empty
+$B3:D3 | B-1
+$B2:D5
+$$a;$b;$c;Empty;$p;Empty|D4;D5;D6;Empty;$q;Empty|D7;D8;D9;Empty;$r;Empty|D10;D11;D12;Empty;$s;Empty|Empty;Empty;Empty;Empty;$t;Empty|$x;$y;$z;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty;Empty
+$B3:D3 | B-1
+$B2:D7
+$$a;$b;$c;Empty;$p;Empty|Empty;Empty;Empty;Empty;$q;Empty|D1;D2;D3;Empty;$r;Empty|D4;D5;D6;Empty;$s;Empty|D7;D8;D9;Empty;$t;Empty|D10;D11;D12;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty;Empty|$x;$y;$z;Empty;Empty;Empty
+$B3:B4 | B-1
+$B2:C6
+$$b;$c;Empty;$p;Empty;Empty|D2;D3;Empty;$q;Empty;Empty|D5;D6;Empty;$r;Empty;Empty|D8;D9;Empty;$s;Empty;Empty|D11;D12;Empty;$t;Empty;Empty|Empty;Empty;Empty;Empty;Empty;Empty|$x;$y;$z;Empty;Empty;Empty
+$B3:B4 | B-1
+$B2:E6
+$$Spalte1;$a;$b;$c;Empty;$p|Empty;D1;D2;D3;Empty;$q|Empty;D4;D5;D6;Empty;$r|Empty;D7;D8;D9;Empty;$s|Empty;D10;D11;D12;Empty;$t|Empty;Empty;Empty;Empty;Empty;Empty|$x;$y;$z;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty;Empty
+$C3:C6 | B-1
+$B2:C6
+$$a;$c;Empty;$p;Empty;Empty|D1;D3;Empty;$q;Empty;Empty|D4;D6;Empty;$r;Empty;Empty|D7;D9;Empty;$s;Empty;Empty|D10;D12;Empty;$t;Empty;Empty|Empty;Empty;Empty;Empty;Empty;Empty|$x;$y;$z;Empty;Empty;Empty
+$C3:C6 | B-1
+$B2:E6
+$$a;$Spalte1;$b;$c;Empty;$p|D1;Empty;D2;D3;Empty;$q|D4;Empty;D5;D6;Empty;$r|D7;Empty;D8;D9;Empty;$s|D10;Empty;D11;D12;Empty;$t|Empty;Empty;Empty;Empty;Empty;Empty|$x;$y;$z;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty;Empty
+$B3:D6 | B-1
+$B2:D3
+$$a;$b;$c;Empty;$p;Empty|Empty;Empty;Empty;Empty;$q;Empty|Empty;Empty;Empty;Empty;$r;Empty|$x;$y;$z;Empty;$s;Empty|Empty;Empty;Empty;Empty;$t;Empty|Empty;Empty;Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty;Empty
+$B3:D6 | B-1
+$B2:G6
+$$Spalte1;$Spalte2;$Spalte3;$a;$b;$c|Empty;Empty;Empty;D1;D2;D3|Empty;Empty;Empty;D4;D5;D6|Empty;Empty;Empty;D7;D8;D9|Empty;Empty;Empty;D10;D11;D12|Empty;Empty;Empty;Empty;Empty;Empty|$x;$y;$z;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty;Empty
+$C3:D4 | B-1
+$B2:D4
+$$a;$b;$c;Empty;$p;Empty|D7;D8;D9;Empty;$q;Empty|D10;D11;D12;Empty;$r;Empty|Empty;Empty;Empty;Empty;$s;Empty|$x;$y;$z;Empty;$t;Empty|Empty;Empty;Empty;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty;Empty
+$C3:D4 | B-1
+$B2:D8
+$$a;$b;$c;Empty;$p;Empty|Empty;Empty;Empty;Empty;$q;Empty|Empty;Empty;Empty;Empty;$r;Empty|D1;D2;D3;Empty;$s;Empty|D4;D5;D6;Empty;$t;Empty|D7;D8;D9;Empty;Empty;Empty|D10;D11;D12;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty;Empty
+$C3:D6 | B-1
+$B2:B6
+$$a;Empty;$p;Empty;Empty;Empty|D1;Empty;$q;Empty;Empty;Empty|D4;Empty;$r;Empty;Empty;Empty|D7;Empty;$s;Empty;Empty;Empty|D10;Empty;$t;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty;Empty|$x;$y;$z;Empty;Empty;Empty
+$C3:D6 | B-1
+$B2:F6
+$$a;$Spalte1;$Spalte2;$b;$c;Empty|D1;Empty;Empty;D2;D3;Empty|D4;Empty;Empty;D5;D6;Empty|D7;Empty;Empty;D8;D9;Empty|D10;Empty;Empty;D11;D12;Empty|Empty;Empty;Empty;Empty;Empty;Empty|$x;$y;$z;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty;Empty
+E1004
+$B2:D6
+$$a;$b;$c;Empty;$p;Empty|D1;D2;D3;Empty;$q;Empty|D4;D5;D6;Empty;$r;Empty|D7;D8;D9;Empty;$s;Empty|D10;D11;D12;Empty;$t;Empty|Empty;Empty;Empty;Empty;Empty;Empty|$x;$y;$z;Empty;Empty;Empty
+$B2:D3 | B-1
+$B4:D8
+$Empty;Empty;Empty;Empty;$p;Empty|Empty;Empty;Empty;Empty;$q;Empty|$a;$b;$c;Empty;$r;Empty|D1;D2;D3;Empty;$s;Empty|D4;D5;D6;Empty;$t;Empty|D7;D8;D9;Empty;Empty;Empty|D10;D11;D12;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty;Empty
+$C2:C6 | B-1
+$B2:C6
+$$a;$c;Empty;$p;Empty;Empty|D1;D3;Empty;$q;Empty;Empty|D4;D6;Empty;$r;Empty;Empty|D7;D9;Empty;$s;Empty;Empty|D10;D12;Empty;$t;Empty;Empty|Empty;Empty;Empty;Empty;Empty;Empty|$x;$y;$z;Empty;Empty;Empty
+$C2:C6 | B-1
+$B2:E6
+$$a;$Spalte1;$b;$c;Empty;$p|D1;Empty;D2;D3;Empty;$q|D4;Empty;D5;D6;Empty;$r|D7;Empty;D8;D9;Empty;$s|D10;Empty;D11;D12;Empty;$t|Empty;Empty;Empty;Empty;Empty;Empty|$x;$y;$z;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty;Empty
+$B3 | B-1
+$B3 | B-1
+$$b;$c;Empty;$p;Empty;Empty|D2;D3;Empty;$q;Empty;Empty|D5;D6;Empty;$r;Empty;Empty|D8;D9;Empty;$s;Empty;Empty|D11;D12;Empty;$t;Empty;Empty|Empty;Empty;Empty;Empty;Empty;Empty|$x;$y;$z;Empty;Empty;Empty
+E1004
+E1004
+$$a;$b;$c;Empty;$p;Empty|D1;D2;D3;Empty;$q;Empty|D4;D5;D6;Empty;$r;Empty|D7;D8;D9;Empty;$s;Empty|D10;D11;D12;Empty;$t;Empty|Empty;Empty;Empty;Empty;Empty;Empty|$x;$y;$z;Empty;Empty;Empty
+$B3:C3 | B-1
+$B3:C3 | B-1
+$$c;Empty;$p;Empty;Empty;Empty|D3;Empty;$q;Empty;Empty;Empty|D6;Empty;$r;Empty;Empty;Empty|D9;Empty;$s;Empty;Empty;Empty|D12;Empty;$t;Empty;Empty;Empty|Empty;Empty;Empty;Empty;Empty;Empty|$x;$y;$z;Empty;Empty;Empty
+E1004
+E1004
+$$a;$b;$c;Empty;$p;Empty|D1;D2;D3;Empty;$q;Empty|D4;D5;D6;Empty;$r;Empty|D7;D8;D9;Empty;$s;Empty|D10;D11;D12;Empty;$t;Empty|Empty;Empty;Empty;Empty;Empty;Empty|$x;$y;$z;Empty;Empty;Empty
+$C3:C6 | B-1
+$C3:C6 | B-1
+$$a;$c;Empty;$p;Empty;Empty|D1;D3;Empty;$q;Empty;Empty|D4;D6;Empty;$r;Empty;Empty|D7;D9;Empty;$s;Empty;Empty|D10;D12;Empty;$t;Empty;Empty|Empty;Empty;Empty;Empty;Empty;Empty|$x;$y;$z;Empty;Empty;Empty
+E1004
+E1004
+$$a;$b;$c;Empty;$p;Empty|D1;D2;D3;Empty;$q;Empty|D4;D5;D6;Empty;$r;Empty|D7;D8;D9;Empty;$s;Empty|D10;D11;D12;Empty;$t;Empty|Empty;Empty;Empty;Empty;Empty;Empty|$x;$y;$z;Empty;Empty;Empty
+== Notes_Further
+E5
+L0
+E1004
+B-1
+B-1
+Comment
+$0
+B-1
+$3
+$abc
+$0
+E91
+$3
+B0
+B-1
+B-1
+B-1
+$x
+B0
+$Segoe UI
+D9
+S96
+S64,5
+L0
+L4
+L3
+B0
+!1004
+B0
+L0
+$CommentThreaded
+L2
+E1004
+E1004
+$Range
+$CommentsThreaded
+$CommentThreaded
+$Worksheet
+$Worksheet
+B0
+B-1
+$CommentThreaded
+E1004
+E1004
+B-1
+$ask
+E1004
+E13
+E13
+$
+$
+$
+== Links_Further
+failed: Der Remoteprozeduraufruf ist fehlgeschlagen. (0x800706BE)
+== Rules_Given
+$=46143
+$=1,5
+$=1,5
+$=1,5
+$="abc"
+$="abc"
+$="A1"
+$=A1
+$=WAHR
+$="TRUE"
+$=WAHR
+$=WAHR
+$=TRUE
+$=45293
+$=45323
+$=45323
+$=""
+$=0,05
+$=12
+$=1000
+$=7
+!5
+!5
+!449
+!449
+L3 | $ColorScale | L3
+L4 | $Databar | L4
+L5 | $Top10 | L5
+L6 | $IconSetCondition | L6
+!5
+L8 | $UniqueValues | L8
+!449
+L10 | $FormatCondition | L10
+!449
+L12 | $AboveAverage | L12
+L13 | $FormatCondition | L13
+L14 | $FormatCondition | L10
+L15 | $FormatCondition | L10
+L16 | $FormatCondition | L16
+L17 | $FormatCondition | L17
+!5
+L9 | L9 | B-1 | L1
+B0
+L10 | L10 | B-1 | L1
+B0
+L13 | L13 | B-1 | L1
+B0
+L16 | L16 | B-1 | L1
+B0
+L17 | L17 | B-1 | L1
+B0
+L11 | L11 | B-1 | L1
+B0
+L1 | L1 | B-1 | L1
+B0
+L2 | L2 | B-1 | L1
+B0
+$Range
+$Range
+$FormatConditions
+$$A$1:$A$3
+$$A$1:$A$3
+$$A$2
+B0
+E9
+E9
+$Range
+B0
+B0
+E5
+E5
+L0
+!5
+L0
+!1004
+B0
+== Rules_Placed
+$x.x.x.x.x.x.xxx
+$=A1>1
+$=A1>1
+$=A1>1
+$x.x.x.x.x.x.xxx
+$=A1>1
+$x.x.x.x.x.x.xxx
+$=A1>1
+$...............
+$=E9>1
+$=E9>1
+$x...x.x..xx....
+$=B2>1
+$.....x.....x...
+$=XFC1048576>1
+$$C$2:$C$5,$A$1:$A$3
+$x.....x.x.....x
+$=A1>1
+$...............
+$=D4>1
+$=D4>1
+$....x
+$=B1
+$
+$=NICHT(ISTFEHLER(SUCHEN(B1;A1)))
+!1004
+$
+$=NICHT(ISTFEHLER(SUCHEN(B1;A1)))
+L2
+$=LINKS(A1;LÄNGE(B1))=B1
+$=UNTERGRENZE(A1;1)=HEUTE()
+L6
+$=UNTERGRENZE(A1;1)=HEUTE()+1
+== Rules_Looking
+$=TRUE
+D0 | Null | Null | Null | Null | Null | Null
+Null
+D0
+Null
+Null
+Null
+Null
+B-1
+Null
+Null
+Null
+Null
+Null
+Null
+Null
+Null
+Null
+Null
+Null
+Null
+D0
+Null
+L-4142
+L4
+L-4125
+D0
+Null
+L255
+L-4125
+L255
+L-4125
+D65535
+L-4142
+D16777215
+$LinearGradient
+D0
+L2
+L6
+D0,499984740745262
+L1
+L5
+L-4142
+L-4142
+L-4119
+!1004
+L-4119
+$Fett
+B-1
+B-1
+!1004
+B0
+B-1
+B0
+$Kursiv
+D255
+D0
+L-4105
+!1004
+Null
+L1
+L1
+!1004
+L1
+L1
+D16711680
+!1004
+!1004
+L-4142
+D65280
+L1
+$;;
+!1004
+Empty
+!1004
+!1004
+Empty
+$Standard
+$TT.MM.JJJJ
+$01.01.1900
+!438
+== Rules_Scaled
+E1004
+$=A1>2
+E5
+L2
+L0 | L0 | D0
+L3 | L3 | D50
+L5 | L5 | D50
+L4 | L4 | D50
+!5
+L1 | L4 | D50
+!5
+L2 | L4 | D50
+!5
+L-1 | L4 | D50
+!5
+L6 | L4 | D50
+!5
+L7 | L4 | D50
+!5
+I9 | L4 | D50
+D3
+!1004
+D3
+$=$B$2
+!1004
+$=$B$2
+$="text"
+$=2,5
+$=46144
+$=46144
+$=46144
+D0
+D2
+!5
+L3
+$ColorScaleCriteria
+$ColorScaleCriterion
+$FormatColor
+E9
+E9
+L16711680
+L5
+L5
+D0,399975585192419=3FD99933326664CD
+D0
+L0
+E1004
+!1004
+L0
+D0
+$=
+$=
+!1004
+L2
+!1004
+D0
+L4
+L1
+L13012579
+L1
+L0
+L0
+L13012579
+L255
+L13012579
+L0
+L0
+L1
+L0
+L0
+L0
+L65280
+L65280
+L0
+L5
+L2
+L1
+!5
+L-5003
+L-5004
+!5
+L0
+B0
+L90
+!5
+L0
+!5
+E1004
+B0
+L5
+D33
+L0
+D67
+L0 | L0 | D0
+L3 | L3 | D33
+L5 | L5 | D33
+L4 | L4 | D33
+!1004
+L1 | L4 | D33
+$=$B$2
+!1004
+$=$B$2
+L5
+!5
+L5
+L-1
+$IconSet
+L3
+L7
+L11
+L3
+!5
+B0
+L7
+L10
+!5
+L10
+L11
+L4
+D67
+L32
+L11
+!438
+L11
+== Rules_Gone
+L1
+E9
+L0
+L1
+$=2
+E9
+== Sparks_Further
+B0 | B0 | B0 | B0 | L1 | L1
+B0 | B0 | B0 | B0 | L2 | L1
+B-1 | B0 | B0 | B0 | L3 | L1
+L3
+$F3
+$F2
+$F1
+L2
+$F3
+L1
+$A2:D2
+$$G$2
+L2
+$B1:B4
+$A1:D4
+!1004
+L2
+$A2:D2
+L0
+$B1:B3
+!1004
+L0
+L2
+D-3
+D-3
+D4
+!13
+!1004
+$A1:D1;A3:D3;A4:D4
+$$G$1,$G$3,$G$4
+L3
+$A3:D3
+L5
+L6
+$F1
+$F9
+$A9:D9
+L1
+L1
+$A1:D2
+L5
+$G1:J2
+$$M$1:$M$2
+!1004
+D0
+D1,13
+L5
+D0
+D-0,249977111117893
+L255
+L0
+L3
+!1004
+!1004
+L1
+$A6:D6
+B-1
+$A6:C6
+E1004
+B0
+$$F$1:$F$2
+$A1:D2
+$A2:D3
+$$N$1:$N$2
+$A2:D2
+$A4:D4;A3:D3
+$$N$9,$N$2
+E1004
+$Sheet1!A1:D1
+L1
+$Own
+$SparklineGroups
+$Range
+$SparklineGroup
+$SparklineGroup
+$SparkAxes
+$SparkHorizontalAxis
+$SparkVerticalAxis
+$SparkColor
+$$N$2
+$A1:C1;A3:C3;A4:C4
+!1004
+L0

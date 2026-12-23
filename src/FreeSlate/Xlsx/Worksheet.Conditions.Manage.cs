@@ -26,12 +26,16 @@ public sealed partial class Worksheet
     /// The rules from that number on count one more (measured: the third of three given 1 leaves the others 2 and 3).
     /// </summary>
     /// <returns>The rule as it stands now.</returns>
-    public ConditionalFormat MoveConditionalFormat(ConditionalFormat format, int priority)
+    public ConditionalFormat MoveConditionalFormat(ConditionalFormat format, int priority) => MoveConditionalFormat(format, priority, false);
+
+    /// <param name="exactly">Whether a number beyond the last stays as it is: so it does where a macro gives it (measured).</param>
+    internal ConditionalFormat MoveConditionalFormat(ConditionalFormat format, int priority, bool exactly)
     {
         ArgumentOutOfRangeException.ThrowIfLessThan(priority, 1);
         var rules = Managed(format, out var at);
         static int Of(XElement rule) => (int)(SheetSections.Number(rule, "priority") ?? 0);
-        priority = Math.Min(priority, 1 + rules.Where((_, i) => i != at).Select(r => Of(r.Rule)).DefaultIfEmpty(0).Max());
+        if (!exactly)
+            priority = Math.Min(priority, 1 + rules.Where((_, i) => i != at).Select(r => Of(r.Rule)).DefaultIfEmpty(0).Max());
         for (var i = 0; i < rules.Count; i++)
         {
             if (i != at && rules[i].Rule.Attribute("priority") != null && Of(rules[i].Rule) >= priority)

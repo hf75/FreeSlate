@@ -46,8 +46,11 @@ static class CommentThreads
         if (thread.Count == 0 || !CellRef.TryParse((string?)thread[0].Attribute("ref"), out var cell))
             return null;
         var persons = Persons(sheet.Workbook);
-        return (cell, thread.Select(c => new CellComment(c.Element(Threads + "text")?.Value ?? "",
-            persons.GetValueOrDefault((string?)c.Attribute("personId") ?? "") ?? "", Date((string?)c.Attribute("dT")))).ToList(), (string?)thread[0].Attribute("done") is "1" or "true");
+        return (cell, thread.Select(c =>
+        {
+            var (name, provider, user) = persons.GetValueOrDefault((string?)c.Attribute("personId") ?? "", ("", null, null));
+            return new CellComment(c.Element(Threads + "text")?.Value ?? "", name, Date((string?)c.Attribute("dT"))) { Id = (string?)c.Attribute("id") ?? "", Provider = provider, User = user };
+        }).ToList(), (string?)thread[0].Attribute("done") is "1" or "true");
     }
 
     /// <summary>A thread's comments: the first one and its replies as they stand.</summary>
@@ -55,13 +58,13 @@ static class CommentThreads
 
     static DateTime Date(string? text) => DateTime.TryParse(text, CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal, out var date) ? date : default;
 
-    static Dictionary<string, string> Persons(Workbook book)
+    static Dictionary<string, (string Name, string? Provider, string? User)> Persons(Workbook book)
     {
-        var names = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        var names = new Dictionary<string, (string, string?, string?)>(StringComparer.OrdinalIgnoreCase);
         foreach (var part in book.Package.Relationships(book.PartName).Where(r => !r.External && r.Type == PersonType && book.Package.Exists(r.Target)))
         {
             foreach (var person in book.Package.ReadXml(part.Target).Root!.Elements(Threads + "person"))
-                names.TryAdd((string?)person.Attribute("id") ?? "", (string?)person.Attribute("displayName") ?? "");
+                names.TryAdd((string?)person.Attribute("id") ?? "", ((string?)person.Attribute("displayName") ?? "", (string?)person.Attribute("providerId"), (string?)person.Attribute("userId")));
         }
         return names;
     }
@@ -70,7 +73,7 @@ static class CommentThreads
     static string Person(Workbook book, string name)
     {
         var package = book.Package;
-        if (Persons(book).FirstOrDefault(p => p.Value == name).Key is { Length: > 0 } known)
+        if (Persons(book).FirstOrDefault(p => p.Value.Name == name).Key is { Length: > 0 } known)
             return known;
         var id = NewId();
         var person = new XElement(Threads + "person", new XAttribute("displayName", name), new XAttribute("id", id), new XAttribute("userId", name), new XAttribute("providerId", "None"));

@@ -36,14 +36,16 @@ public sealed partial class Worksheet
     /// </summary>
     public void SetHyperlink(RangeRef range, string address, string? text = null, string? place = null, string? tip = null)
     {
-        ArgumentException.ThrowIfNullOrWhiteSpace(address);
+        ArgumentNullException.ThrowIfNull(address);
         var target = address.Trim();
         if (place == null && target.IndexOf('#') is >= 0 and var at)
             (target, place) = (target[..at], target[(at + 1)..]);
+        // Without a text of its own a link shows where it leads, a place behind a dash (measured).
+        var shown = string.IsNullOrEmpty(place) ? target : target.Length == 0 ? place : target + " - " + place;
         // A file by its path is written as an address.
         if (target.Length > 2 && (target[1] == ':' && target[2] is '\\' or '/' || target.StartsWith(@"\\", StringComparison.Ordinal)))
             target = "file:///" + target;
-        Link(range, target.Length == 0 ? null : target.Replace(" ", "%20", StringComparison.Ordinal), string.IsNullOrEmpty(place) ? null : place, text, address.Trim(), tip);
+        Link(range, target.Length == 0 ? null : target.Replace(" ", "%20", StringComparison.Ordinal), string.IsNullOrEmpty(place) ? null : place, text, shown, tip);
     }
 
     public void SetHyperlink(string range, string address, string? text = null, string? place = null, string? tip = null) => SetHyperlink(RangeRef.Parse(range), address, text, place, tip);
@@ -90,7 +92,7 @@ public sealed partial class Worksheet
         RangeEditor.Locked(this, range);
         if (Part == null)
             throw new InvalidOperationException($"The sheet {Name} has no part.");
-        if (this[range.Row, range.Column].IsEmpty && !HasFormula(range.Row, range.Column))
+        if ((text ?? shown).Length > 0 && this[range.Row, range.Column].IsEmpty && !HasFormula(range.Row, range.Column))
             SetValue(range.Row, range.Column, text ?? shown);
         RangeEditor.RemoveLinks(this, range);
         var (section, element) = RangeEditor.Section(this, "hyperlinks");
@@ -149,7 +151,7 @@ public sealed partial class Worksheet
     /// </summary>
     public void SetNote(int row, int column, string text, string? author = null, double? width = null, double? height = null)
     {
-        ArgumentException.ThrowIfNullOrEmpty(text);
+        ArgumentNullException.ThrowIfNull(text);
         Check(row, column);
         Formattable("objects");
         CommentEdits.Set(this, new CellRef(row, column), text, author, width, height);

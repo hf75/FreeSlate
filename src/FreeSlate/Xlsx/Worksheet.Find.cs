@@ -97,7 +97,7 @@ public sealed partial class Worksheet
     /// system's short date and its time with seconds, the date where there is one or the format shows one, the time
     /// where there is one or the format does. The time is rounded to a second, the date stays (measured).
     /// </summary>
-    static string EntryNumber(double value, NumberFormat format, Culture culture, bool date1904)
+    internal static string EntryNumber(double value, NumberFormat format, Culture culture, bool date1904)
     {
         const int Room = 21;
         if (format.SystemSection is { } section && value >= 0 && value < (date1904 ? 2957004 : 2958466))

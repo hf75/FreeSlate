@@ -28,6 +28,9 @@ public sealed partial class ExcelApplication
         return Unpadded(text) is var plainer && plainer != text ? CellsOf(sheet, plainer) : null;
     }
 
+    /// <summary>The cells a name stands for, seen from the active cell of the sheet in front; null where it stands for none.</summary>
+    internal RangeObject? CellsOf(DefinedName name, Worksheet sheet) => Calculated(sheet, NameObject.RefersTo(name)) is { IsReference: true } value ? CellsOf(value.Reference) : null;
+
     /// <summary>A text without the zeros that stand before the numbers of rows.</summary>
     static string Unpadded(string text)
     {

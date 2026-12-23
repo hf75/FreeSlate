@@ -142,6 +142,44 @@ static partial class RangeSparklines
         });
     }
 
+    /// <summary>
+    /// The values of all sparklines of a group as one text, as Excel shows a group's data range: A1:C4 where they are the rows or the columns of one range, else one after the other. Cells
+    /// of another sheet have its name; null where some are gone.
+    /// </summary>
+    public static string? Together(Worksheet sheet, IReadOnlyList<Sparkline> lines)
+    {
+        var pieces = new List<RefNode>();
+        foreach (var line in lines)
+        {
+            if (line.Source == null)
+                return null;
+            if (FormulaParser.TryParse(line.Source, 0, 0)?.Root is RefNode { Kind: RefKind.Area or RefKind.Cell, Sheet: null or { Book: null, Last: null } } node)
+                pieces.Add(node);
+        }
+        // Names stay what they are.
+        if (pieces.Count < lines.Count)
+            return string.Join(",", lines.Select(l => l.Source).Distinct());
+        var joined = new List<RefNode>();
+        foreach (var given in pieces)
+        {
+            var piece = Span(given, given);
+            if (joined.Count > 0 && joined[^1] is var last && string.Equals(last.Sheet?.First, piece.Sheet?.First, StringComparison.OrdinalIgnoreCase)
+                && (last.Column1 == piece.Column1 && last.Column2 == piece.Column2 && piece.Row1 == last.Row2 + 1 || last.Row1 == piece.Row1 && last.Row2 == piece.Row2 && piece.Column1 == last.Column2 + 1))
+                joined[^1] = Span(last, piece);
+            else
+                joined.Add(piece);
+        }
+        return string.Join(",", joined.Select(Text));
+
+        // From the first cell of one to the last of another, without the name of the sheet the sparklines are on.
+        RefNode Span(RefNode first, RefNode last) => new()
+        {
+            Sheet = first.Sheet?.First is { } name && !string.Equals(name, sheet.Name, StringComparison.OrdinalIgnoreCase) ? first.Sheet : null, Kind = RefKind.Area,
+            Row1 = first.Row1, Column1 = first.Column1, RowAbsolute1 = first.RowAbsolute1, ColumnAbsolute1 = first.ColumnAbsolute1,
+            Row2 = last.Row2, Column2 = last.Column2, RowAbsolute2 = last.RowAbsolute2, ColumnAbsolute2 = last.ColumnAbsolute2,
+        };
+    }
+
     public static SparklineGroup Add(Worksheet sheet, RangeRef cells, string source, SparklineLook look)
     {
         if (cells.Rows > 1 && cells.Columns > 1)

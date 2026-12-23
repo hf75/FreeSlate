@@ -17,19 +17,43 @@ static partial class CommentEdits
     /// <summary>Gives a cell a note of a text, in the font Excel writes notes in (measured), or its note another text.</summary>
     public static void Set(Worksheet sheet, CellRef cell, string text, string? author, double? width, double? height)
     {
+        Unthreaded(sheet, cell);
+        Put(sheet, cell, main =>
+        {
+            XElement Value(string name, string value) => new(main + name, new XAttribute("val", value));
+            return new XElement(main + "text", text.Length == 0 ? null : new XElement(main + "r",
+                new XElement(main + "rPr", new XElement(main + "b"), Value("sz", "9"), new XElement(main + "color", new XAttribute("indexed", "81")), Value("rFont", "Segoe UI"), Value("family", "2")),
+                new XElement(main + "t", text.Trim() != text || text.Contains('\n') ? new XAttribute(XNamespace.Xml + "space", "preserve") : null, text)));
+        }, author, width, height);
+    }
+
+    /// <summary>Gives a cell a note of pieces in fonts of their own, or its note such a text.</summary>
+    public static void Set(Worksheet sheet, CellRef cell, IReadOnlyList<Strings.RichTextRun> runs)
+    {
+        Unthreaded(sheet, cell);
+        Put(sheet, cell, main =>
+        {
+            var joined = new List<Strings.RichTextRun>();
+            foreach (var run in runs.Where(r => r.Text.Length > 0))
+            {
+                if (joined.Count > 0 && joined[^1].Font == run.Font)
+                    joined[^1] = run with { Text = joined[^1].Text + run.Text };
+                else
+                    joined.Add(run);
+            }
+            return new XElement(main + "text", joined.Select(run => new XElement(main + "r", Styles.Stylesheet.RunProperties(run.Font, main),
+                new XElement(main + "t", new XAttribute(XNamespace.Xml + "space", "preserve"), Strings.XString.Encode(run.Text)))));
+        }, null, null, null);
+    }
+
+    static void Unthreaded(Worksheet sheet, CellRef cell)
+    {
         if (sheet.Part == null)
             throw new InvalidOperationException($"The sheet {sheet.Name} has no part.");
         var package = sheet.Workbook.Package;
         if (package.Relationships(sheet.Part).Any(r => !r.External && r.Type.EndsWith("/threadedComment", StringComparison.Ordinal) && package.Exists(r.Target)
                 && package.ReadXml(r.Target).Descendants().Any(e => e.Name.LocalName == "threadedComment" && (string?)e.Attribute("ref") == cell.ToString())))
             throw new InvalidOperationException($"The cell {cell} has a thread of comments, which takes no note.");
-        Put(sheet, cell, main =>
-        {
-            XElement Value(string name, string value) => new(main + name, new XAttribute("val", value));
-            return new XElement(main + "text", new XElement(main + "r",
-                new XElement(main + "rPr", new XElement(main + "b"), Value("sz", "9"), new XElement(main + "color", new XAttribute("indexed", "81")), Value("rFont", "Segoe UI"), Value("family", "2")),
-                new XElement(main + "t", text.Trim() != text || text.Contains('\n') ? new XAttribute(XNamespace.Xml + "space", "preserve") : null, text)));
-        }, author, width, height);
     }
 
     /// <summary>Writes a note at a cell with what it says, or gives the one it has other words.</summary>

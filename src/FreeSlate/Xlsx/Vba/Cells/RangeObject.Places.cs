@@ -157,31 +157,29 @@ sealed partial class RangeObject
         return new RangeRef((int)(area.Row + rows), (int)(area.Column + columns), (int)(area.LastRow + rows), (int)(area.LastColumn + columns));
     }
 
-    /// <summary>All it has, one after another, over all areas: cells row by row, rows, or columns.</summary>
+    /// <summary>
+    /// All it has, one after another, over all areas: cells row by row, rows, or columns. Which is next is asked when it is wanted, as Excel does (measured): a loop
+    /// that takes cells out makes the range shorter, and steps over the one that came in the place of the one it took.
+    /// </summary>
     IEnumerable<VbaValue> All()
     {
-        // What the loop does may move cells, or take them away: the places are those of the beginning, as in Excel.
-        var (sheet, areas) = (Sheet, Areas);
-        foreach (var area in areas)
+        // The areas as they were for the last one, whose turn it is, and how much those before it have.
+        var (several, one, turn, before) = (all, first, 0, 0L);
+        for (var index = 0L; Exists; index++)
         {
-            if (Kind == RangeKind.Rows)
+            if (several != all || one != first)
+                (several, one, turn, before) = (all, first, 0, 0);
+            var area = all == null ? first : all[turn];
+            for (long size; index - before >= (size = Kind switch { RangeKind.Rows => area.Rows, RangeKind.Columns => area.Columns, _ => area.Count }); area = all![turn])
             {
-                for (var r = area.Row; r <= area.LastRow; r++)
-                    yield return new RangeObject(sheet, area with { Row = r, LastRow = r }, RangeKind.Rows);
+                before += size;
+                if (++turn >= (all?.Length ?? 1))
+                    yield break;
             }
-            else if (Kind == RangeKind.Columns)
-            {
-                for (var c = area.Column; c <= area.LastColumn; c++)
-                    yield return new RangeObject(sheet, area with { Column = c, LastColumn = c }, RangeKind.Columns);
-            }
-            else
-            {
-                for (var r = area.Row; r <= area.LastRow; r++)
-                {
-                    for (var c = area.Column; c <= area.LastColumn; c++)
-                        yield return new RangeObject(sheet, new RangeRef(r, c, r, c));
-                }
-            }
+            var n = index - before;
+            var (row, column) = Kind switch { RangeKind.Rows => ((int)n, 0), RangeKind.Columns => (0, (int)n), _ => ((int)(n / area.Columns), (int)(n % area.Columns)) };
+            (row, column) = (area.Row + row, area.Column + column);
+            yield return new RangeObject(sheet, new RangeRef(row, column, Kind == RangeKind.Columns ? area.LastRow : row, Kind == RangeKind.Rows ? area.LastColumn : column), Kind);
         }
     }
 
@@ -319,13 +317,13 @@ sealed partial class RangeObject
     /// <summary>The first cell; the one that stands for it where it is part of merged ones.</summary>
     CellRef Corner => sheet.MergedRange(first.Row, first.Column)?.First ?? first.First;
 
-    /// <summary>Makes the first cell the active one: within what is selected that stays, else the cells are selected.</summary>
+    /// <summary>Makes the first cell the active one: where that is among those selected the selection stays (measured, also for several cells), else the cells are selected.</summary>
     /// <exception cref="VbaException">Error 1004: another sheet is in front.</exception>
     public async ValueTask<VbaValue> ActivateAsync()
     {
         if (!IsInFront)
             throw ExcelErrors.MethodFailed("Activate", "Range");
-        var within = Excel.SelectedObject == null && first.IsSingleCell && sheet.Selection.Any(s => s.Contains(first));
+        var within = Excel.SelectedObject == null && sheet.Selection.Any(s => s.Contains(first.First));
         await Excel.SelectAsync(sheet, within ? sheet.Selection : [.. Areas.Select(Whole)], Corner);
         return true;
     }

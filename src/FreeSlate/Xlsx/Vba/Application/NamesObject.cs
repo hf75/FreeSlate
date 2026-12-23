@@ -136,8 +136,8 @@ sealed class NameObject(DefinedName name) : BookPart(name.Book!)
         await Excel.Affected(Book);
     }
 
-    /// <summary>The cells the name stands for; null where it stands for something else.</summary>
-    public RangeObject? Cells => Excel.CellsOf(Name.Sheet ?? Front(Book), Name.Formula);
+    /// <summary>The cells the name stands for, seen from the active cell where they move with it (measured); null where it stands for something else.</summary>
+    public RangeObject? Cells => Excel.CellsOf(Name, Name.Sheet ?? Front(Book));
 
     /// <summary>The sheet a formula without one is meant for: that in front, or the first with cells.</summary>
     static Worksheet Front(Workbook book) => book.ActiveSheet is { HasCells: true } front ? front : book.Sheets.First(s => s.HasCells);

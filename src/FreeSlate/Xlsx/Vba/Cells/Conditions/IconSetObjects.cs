@@ -57,10 +57,14 @@ sealed class IconSetObject(Workbook book, string name) : BookPart(book)
 {
     public static readonly VbaType Described = VbaType.Of<IconSetObject>("IconSet", t =>
     {
-        t.Collection("Icon", o => Icons.Size(o.Name), (o, index) => index.ToInt32() is >= 1 and var number && number <= Icons.Size(o.Name) ? new IconObject(o.Book, o.Name, number) : throw ExcelErrors.OutOfRange());
+        // "rule.IconSet = book.IconSets(5)" gives a set by what it is worth, as every object given without Set is asked for: its number then. (What is described first says which arguments there are.)
+        t.Get("_Default([Index])", (o, a) => o.At(a[0]));
+        t.Collection("Icon", o => Icons.Size(o.Name), (o, index) => o.At(index));
         t.Get("ID As XlIconSet", o => Icons.Id(o.Name));
         t.Inherits(Shared);
     });
+
+    VbaValue At(VbaValue index) => index.IsMissing ? Icons.Id(name) : index.ToInt32() is >= 1 and var number && number <= Icons.Size(name) ? new IconObject(Book, name, number) : throw ExcelErrors.OutOfRange();
 
     /// <summary>Its name in files.</summary>
     public string Name => name;

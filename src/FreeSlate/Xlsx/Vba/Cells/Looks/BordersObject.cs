@@ -41,6 +41,7 @@ sealed class BordersObject(LookTarget target) : BookPart(target.Book)
 
     BorderObject Line(VbaValue index) => new(target, index.ToInt32() switch
     {
+        >= 5 and <= 12 when !target.HasEdges => throw ExcelErrors.CannotGet("Item", "Borders"),
         1 or -4131 => BorderPlace.EachLeft,
         2 or -4152 => BorderPlace.EachRight,
         3 or -4160 => BorderPlace.EachTop,
