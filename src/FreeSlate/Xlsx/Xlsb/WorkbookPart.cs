@@ -42,7 +42,8 @@ static class WorkbookPart
                     book.Links.Add(new SupportingLink(LinkKind.Addin));
                     break;
                 case Brt.PlaceholderName:
-                    if (book.Links.Count > 0 && book.Links[^1].Kind == LinkKind.Addin)
+                    // The functions of add-ins, and names every sheet may have of its own (!Rate).
+                    if (book.Links.Count > 0 && book.Links[^1].Kind is LinkKind.Addin or LinkKind.Same)
                         book.Links[^1].Names.Add(new ExternalName(reader.Data.Text(), -1));
                     break;
                 case Brt.SupBookSrc:

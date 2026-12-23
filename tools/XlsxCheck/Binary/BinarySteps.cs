@@ -85,6 +85,33 @@ sealed class BinarySteps : SmallSteps
         Views();
         Histories();
         Models();
+        Scripts();
+    }
+
+    /// <summary>What the format says, or leaves unsaid, otherwise than the markup though it is the same.</summary>
+    static readonly string[] same = ["sheetView@zoomScalePageLayoutView: more", "sheetView@zoomScaleSheetLayoutView: more", "sparklineGroup@manualMin: missing"];
+
+    /// <summary>
+    /// Of what the scripts of `made` make (every feature of the engine has some) nothing is lost on the way: a tenth of the
+    /// blocks, and those that found something once; "made --keep" and "xlsbwrite back --books" take them all.
+    /// </summary>
+    void Scripts()
+    {
+        string[] chosen = ["new icons: fields", "kinds of labels", "a misleading format", "widths", "a name", "kept", "no items kept, but for a calculated one"];
+        foreach (var script in XlsxCheck.Make.MakeCheck.Scripts([]))
+        {
+            foreach (var (at, block) in XlsxCheck.Make.MakeBlock.Read(script).Index())
+            {
+                if (at % 10 != 4 && !chosen.Contains(block.Name))
+                    continue;
+                using var book = Workbook.Open(XlsxCheck.Make.MakeEngine.Make(block).File);
+                foreach (var sheet in book.Sheets)
+                    sheet.Load();
+                book.TouchAll();
+                var lines = BackCheck.Differences(book, book.ToArray(WorkbookFormat.Binary)).Where(l => !same.Any(l.Contains));
+                Is($"{Path.GetFileNameWithoutExtension(script)}/{block.Name} as a binary workbook", "", string.Join('\n', lines));
+            }
+        }
     }
 
     /// <summary>What a workbook is after the way into a binary file and back, and that nothing else is otherwise than before.</summary>

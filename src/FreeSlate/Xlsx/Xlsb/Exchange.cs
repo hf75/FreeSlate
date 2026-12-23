@@ -120,6 +120,7 @@ sealed partial class Exchange
         ["x15ac"] = "http://schemas.microsoft.com/office/spreadsheetml/2010/11/ac",
         ["x16"] = "http://schemas.microsoft.com/office/spreadsheetml/2014/11/main",
         ["x16r2"] = "http://schemas.microsoft.com/office/spreadsheetml/2015/02/main",
+        ["x16r3"] = "http://schemas.microsoft.com/office/spreadsheetml/2018/08/main",
         ["xda"] = "http://schemas.microsoft.com/office/spreadsheetml/2017/dynamicarray",
         ["xlrd"] = "http://schemas.microsoft.com/office/spreadsheetml/2017/richdata",
         ["xlrd2"] = "http://schemas.microsoft.com/office/spreadsheetml/2017/richdata2",

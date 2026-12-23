@@ -167,6 +167,17 @@ static class PivotShapes
             x.U32("priority", null);
         }, Areas));
 
+    /// <summary>The same for rules of the extensions (icons and bars newer than Excel 2007), which are named by their identity as well.</summary>
+    static readonly Shape NewConditionalFormats = new("x14:conditionalFormats", Brt.BeginSXCondFmts14, Brt.EndSXCondFmts14, x => { x.Skip(4); x.Count("conditionalFormat"); },
+        new Shape("x14:conditionalFormat", Brt.BeginSXCondFmt14, Brt.EndSXCondFmt14, x =>
+        {
+            x.Skip(4);
+            x.Guid("id", always: true);
+            x.Flags(4, "scope/32=selection|data|field");
+            x.Flags(4, "type/32=none|all|row|column");
+            x.U32("priority", null);
+        }, new Shape("x14:pivotAreas", Brt.BeginSXRules14, Brt.EndSXRules14, x => { x.Skip(4); x.Count("pivotArea"); }, PivotAreas.NewArea)));
+
     static readonly Shape ChartFormats = new("chartFormats", Brt.BeginSXCrtFormats, Brt.EndSXCrtFormats, x => x.Count("chartFormat"),
         new Shape("chartFormat", Brt.BeginSXCrtFormat, Brt.EndSXCrtFormat, x => { x.U32("chart", null); x.U32("format", null); x.Bool32("series"); }, PivotAreas.Area));
 
@@ -294,7 +305,7 @@ static class PivotShapes
         x.NullableText("altText");
         x.NullableText("altTextSummary");
         x.NullableText("weightExpression");
-    }).Of(0xE02, "{962EF5D1-5CA2-4c93-8EF4-DBF5C05439D2}"),
+    }, NewConditionalFormats).Of(0xE02, "{962EF5D1-5CA2-4c93-8EF4-DBF5C05439D2}"),
     new Shape("x15:pivotTableUISettings", Brt.BeginPivotTableUISettings, Brt.EndPivotTableUISettings, x => { x.Skip(4); x.Flags(1, "-2 relNeededHidden -5"); x.NullableText("sourceDataName"); },
         new Shape("x15:activeTabTopLevelEntity", Brt.FieldListActiveItem, 0, x => { x.Skip(4); x.U32("type"); x.Text("name"); })).Of(0xF03, "{E67621CE-5B39-4880-91FE-76760E9C1902}"),
     new Shape("xpdl:pivotTableDefinition16", Brt.BeginSXViewDefaults, Brt.EndSXViewDefaults, x =>

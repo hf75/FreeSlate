@@ -376,7 +376,7 @@ static class PivotCacheShapes
         if (!named)
             x.Area("ref");
         else if (x.Writes)
-            x.Records.Text(XString.Decode(x.Attribute("name")!)[(inside ? 6 : 0)..]);
+            x.Records.Text(XString.Decode(x.Attribute("name")!).AsSpan(inside ? 6 : 0));
         else
         {
             var name = x.Text(null);

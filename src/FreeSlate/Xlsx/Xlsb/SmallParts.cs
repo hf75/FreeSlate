@@ -172,7 +172,7 @@ static class ExternalLinkPart
         new Shape("", Brt.SupNameFmla, 0, x =>
         {
             if (x.More(4) && x.I32(null) is > 0 and var size && Range(x.Bytes(size), x.Context.LinkSheets) is { } formula)
-                x.Markup.Escaped("refersTo", "=" + formula);
+                x.Markup.Escaped("refersTo", formula.StartsWith('#') ? formula : "=" + formula);
         }),
         new Shape("", Brt.SupNameBits, 0, x =>
         {

@@ -51,6 +51,12 @@ static class PivotFormula
                 else
                     return null;
             }
+            else if (c == '#' && errors.FirstOrDefault(e => string.CompareOrdinal(formula, i, e, 0, e.Length) == 0) is { } error)
+            {
+                // What an item left that is no more: #NAME?+Region[East].
+                text.Append(error);
+                i += error.Length;
+            }
             else if (char.IsAsciiDigit(c) || c == '.')
             {
                 // A number with its exponent: the letter in 1E+5 is no name.
@@ -69,6 +75,8 @@ static class PivotFormula
         }
         return text.ToString();
     }
+
+    static readonly string[] errors = ["#NAME?", "#REF!", "#VALUE!", "#DIV/0!", "#N/A", "#NUM!", "#NULL!"];
 
     static string Name(string formula, ref int i, bool bracket)
     {

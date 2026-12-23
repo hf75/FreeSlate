@@ -222,7 +222,7 @@ sealed partial class SheetRecords
     List<(int First, int Last, ColumnLook Look)> columns = [];
 
     /// <summary>A width in the 256ths of a digit the format counts in.</summary>
-    static uint Width(double digits) => (uint)Math.Clamp(Math.Round(digits * 256), 0, 255 * 256);
+    static uint Width(double digits) => (uint)Math.Clamp(Math.Round(digits * 256), 0, ushort.MaxValue);
 
     void Columns()
     {

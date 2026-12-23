@@ -292,7 +292,18 @@ static class SheetShapes
     public static readonly Shape Consolidation = new("dataConsolidate", Brt.BeginDCon, Brt.EndDCon, x =>
     {
         x.Flags(1, "function/8,8=average|count|countNums|max|min|product|stdDev|stdDevp|sum|var|varp");
-        x.Flags(1, "leftLabels topLabels link -5");
+        if (!x.Writes)
+        {
+            // Excel writes leftLabels into an .xlsx and reads startLabels: both stand there, as in what the engine writes itself.
+            var bits = x.U8(null);
+            foreach (var (name, bit) in ((string, int)[])[("startLabels", 1), ("leftLabels", 1), ("topLabels", 2), ("link", 4)])
+            {
+                if ((bits & bit) != 0)
+                    x.Markup.Attr(name, 1);
+            }
+            return;
+        }
+        x.Records.U8((x.Truth("leftLabels", false) || x.Truth("startLabels", false) ? 1 : 0) | (x.Truth("topLabels", false) ? 2 : 0) | (x.Truth("link", false) ? 4 : 0));
     }, DataReferences);
 
     // ----------------------------------------------------------------------------------------------------------------
@@ -322,11 +333,29 @@ static class SheetShapes
 
     public static readonly Shape Watches = new("cellWatches", Brt.BeginCellWatches, Brt.EndCellWatches, null, new Shape("cellWatch", Brt.CellWatch, 0, x => x.Cell("r", always: true)));
 
-    internal const string Ignored = "evalError emptyCellReference numberStoredAsText formulaRange formula twoDigitTextYear unlockedFormula listDataValidation calculatedColumn -23";
+    const string ignored = "evalError emptyCellReference numberStoredAsText formulaRange formula twoDigitTextYear unlockedFormula listDataValidation calculatedColumn";
+
+    /// <summary>The checks a range is spared, the newest (a format that misleads) in a namespace of its own that Excel declares where it stands.</summary>
+    static void Ignored(Exchange x)
+    {
+        if (x.Writes)
+        {
+            x.Flags(4, ignored + " x16r3:misleadingFormat -22");
+            return;
+        }
+        var bits = x.U32(null);
+        foreach (var (at, name) in ignored.Split(' ').Index())
+        {
+            if ((bits >> at & 1) != 0)
+                x.Markup.Attr(name, 1);
+        }
+        if ((bits & 0x200) != 0)
+            x.Markup.Attr("xmlns:x16r3", Exchange.Namespace("x16r3")).Attr("x16r3:misleadingFormat", 1);
+    }
 
     public static readonly Shape IgnoredErrors = new("ignoredErrors", Brt.BeginCellIgnoreECs, Brt.EndCellIgnoreECs, null, new Shape("ignoredError", Brt.CellIgnoreEC, 0, x =>
     {
-        x.Flags(4, Ignored);
+        Ignored(x);
         x.Areas("sqref");
     }));
 
@@ -606,7 +635,7 @@ static class SheetShapes
     static readonly Shape NewIgnoredError = new("x14:ignoredError", Brt.CellIgnoreEC14, 0, x =>
     {
         Cells(x);
-        x.Flags(4, Ignored);
+        Ignored(x);
     });
 
     static readonly Shape WebExtension = new("x15:webExtension", Brt.WebExtension, 0, x =>

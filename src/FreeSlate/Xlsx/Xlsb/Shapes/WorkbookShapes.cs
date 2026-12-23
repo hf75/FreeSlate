@@ -147,7 +147,8 @@ static class WorkbookShapes
             x.U32("activeSheetId", null);
             x.U32("tabRatio", 600);
             x.Guid("guid");
-            x.U16("mergeInterval");
+            // One that does not say how often it is brought up to date has -1 (measured).
+            x.U16("mergeInterval", ushort.MaxValue);
             x.Flags(4, ViewFlags);
             x.Text("name");
             return;
@@ -158,7 +159,7 @@ static class WorkbookShapes
         var merge = x.U16(null);
         var flags = x.U32(null);
         x.Text("name");
-        x.Markup.Attr("guid", guid).Flag("autoUpdate", (flags & 0x2000) != 0).Attr("mergeInterval", merge).Flag("changesSavedWin", (flags & 0x4000) != 0).Flag("onlySync", (flags & 0x8000) != 0)
+        x.Markup.Attr("guid", guid).Flag("autoUpdate", (flags & 0x2000) != 0).Attr("mergeInterval", merge, ushort.MaxValue).Flag("changesSavedWin", (flags & 0x4000) != 0).Flag("onlySync", (flags & 0x8000) != 0)
             .Flag("personalView", (flags & 0x10000) != 0).Flag("includePrintSettings", (flags & 0x800) != 0, true).Flag("includeHiddenRowCol", (flags & 0x1000) != 0, true)
             .Flag("maximized", (flags & 0x10) != 0).Flag("minimized", (flags & 1) != 0)
             .Flag("showHorizontalScroll", (flags & 2) != 0, true).Flag("showVerticalScroll", (flags & 4) != 0, true).Flag("showSheetTabs", (flags & 8) != 0, true)

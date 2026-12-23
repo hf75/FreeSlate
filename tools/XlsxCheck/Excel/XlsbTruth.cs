@@ -95,8 +95,8 @@ public static class XlsbTruth
     /// <summary>
     /// Has Excel open a file and save it in a format; says what the window's caption was (where Excel repaired the file it
     /// says so there), how many sheets Excel found and whether it found macros. A password opens the file and is not kept.
-    /// Some shared workbooks Excel does not close once they are saved, its own no more than others: "close" says so, and
-    /// that Excel is to be given up.
+    /// Some shared workbooks Excel neither saves nor closes any more, its own no more than others: the first of its
+    /// complaints is the answer, and "close" says of one it saved that this Excel is to be given up.
     /// </summary>
     public static Dictionary<string, object?> SaveAs(ExcelSession excel, string source, string target, int format, string? password = null)
     {
@@ -116,7 +116,8 @@ public static class XlsbTruth
             }
             catch (Exception)
             {
-                ExcelSession.Close(book);
+                try { ExcelSession.Close(book); }
+                catch (Exception e) when (e is COMException or Microsoft.CSharp.RuntimeBinder.RuntimeBinderException) { }
                 throw;
             }
             try { ExcelSession.Close(book); }

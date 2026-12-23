@@ -392,6 +392,8 @@ static class FormulaReader
                 return "#REF!";
             var xti = book.Xtis[ixti];
             var link = book.Links[xti.Link];
+            if (link.Kind == LinkKind.Same && index > 0 && index <= link.Names.Count)
+                return "!" + link.Names[(int)index - 1].Name;
             if (link.Kind is LinkKind.Self or LinkKind.Same)
             {
                 // One of this workbook's said with where it belongs: Sheet2!Rate, and [0]!Rate of the workbook itself.
