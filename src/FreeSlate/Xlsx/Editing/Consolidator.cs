@@ -64,7 +64,7 @@ static class Consolidator
                 ? sheet.Workbook.Package.Relationship(part, id)?.Target : null;
             sources.Add(file != null ? $"'[{file[(file.LastIndexOfAny(['/', '\\']) + 1)..]}]{owner?.Replace("'", "''")}'!{cells}" : owner != null ? $"{Culture.EnUS.SheetName(owner)}!{cells}" : cells);
         }
-        return new(PivotDefinition.FunctionOf((string?)element.Attribute("function")), SheetSections.Flag(element, "topLabels", false), SheetSections.Flag(element, "leftLabels", false),
+        return new(PivotDefinition.FunctionOf((string?)element.Attribute("function")), SheetSections.Flag(element, "topLabels", false), SheetSections.Flag(element, "leftLabels", false) || SheetSections.Flag(element, "startLabels", false),
             SheetSections.Flag(element, "link", false), sources);
     }
 
@@ -490,7 +490,8 @@ static class Consolidator
     {
         element.RemoveNodes();
         element.SetAttributeValue("function", function == PivotFunction.Sum ? null : PivotDefinition.FunctionName(function));
-        element.SetAttributeValue("startLabels", null);
+        // Excel writes leftLabels and reads startLabels, so it forgets the choice in files of its own (measured): here stand both.
+        SheetSections.Flag(element, "startLabels", left, false);
         SheetSections.Flag(element, "leftLabels", left, false);
         SheetSections.Flag(element, "topLabels", top, false);
         SheetSections.Flag(element, "link", links, false);

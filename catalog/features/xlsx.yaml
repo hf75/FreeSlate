@@ -674,14 +674,16 @@ areas:
         strategy: >-
           Worksheet.Consolidate(destination, sources, function, topLabels, leftLabels, links) in
           Editing/Consolidator.cs, the settings kept as Worksheet.Consolidation. Sources may lie in another open
-          workbook. Held against Excel by script 31-consolidate of `XlsxCheck make` (16 blocks). Still to do: links to
-          another workbook; what a second run with links does with the rows of the first is not compared.
+          workbook, links lead to its file (Workbook.FileName). Held against Excel by script 31-consolidate of
+          `XlsxCheck make` (16 blocks), other workbooks by steps of `XlsxCheck small tools`. What a second run with
+          links does with the rows of the first is not compared.
         office: >-
           By place or by labels of the first row, the left column or both, with all eleven functions. A new label is
           put behind the one before it in its source (Clips, Pens after Pens, Ink gives Clips, Pens, Ink); a label may
           have `*` and `?` in the destination. Links put a row for each source above the result, grouped and hidden,
           with the workbook's name in a column of their own. References over several sheets are taken for files and
-          give nothing. The settings follow a renamed sheet, not rows put in.
+          give nothing. The settings follow a renamed sheet, not rows put in. Excel writes `leftLabels` and reads
+          `startLabels`, so it forgets that choice in files of its own; the engine writes both.
 
       - id: sheet.cellWatches
         title: Watched cells

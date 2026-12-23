@@ -37,8 +37,8 @@ public static class MakeFacts
     /// <summary>Elements that say nothing by themselves.</summary>
     static readonly HashSet<string> Empty = ["sheetPr", "pane", "outlinePr", "pageSetUpPr", "pageSetup", "headerFooter", "selection", "extLst", "ext", "xfrm", "picLocks", "graphicFrameLocks", "cNvPicPr", "cNvGraphicFramePr"];
 
-    /// <summary>The attributes no two writers give alike and that change nothing.</summary>
-    static readonly HashSet<string> Ignored = ["uid", "dyDescent", "count", "uniqueCount", "rId", "shapeId", "codeName", "Ignorable"];
+    /// <summary>The attributes no two writers give alike and that change nothing; startLabels says of a consolidation what leftLabels says, which alone Excel writes.</summary>
+    static readonly HashSet<string> Ignored = ["uid", "dyDescent", "count", "uniqueCount", "rId", "shapeId", "codeName", "Ignorable", "startLabels"];
 
     /// <param name="heights">Whether the heights of rows that go by their content are told too: they hang on the fonts of the computer.</param>
     public static List<string> Read(byte[] file, bool heights = false)
