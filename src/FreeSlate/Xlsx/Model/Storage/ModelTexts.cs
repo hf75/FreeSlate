@@ -11,7 +11,7 @@ namespace FreeSlate.Xlsx.Model.Storage;
 static class ModelTexts
 {
     /// <summary>
-    /// The text as the engine keeps it: without blanks at its end and without characters XML does not know ("alpha " becomes "alpha").
+    /// The text as the engine keeps it when it loads it: without blanks at its end and without characters XML does not know ("alpha " becomes "alpha").
     /// </summary>
     public static string Kept(string text)
     {

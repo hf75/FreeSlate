@@ -29,8 +29,12 @@ sealed partial class ModelExcel
             string[] measure = [model.Tables[0].Name, Added, Count(model.Tables[0].Name), "whole:true"];
             excel.Step(() => { AddMeasure(book, measure); return 0; });
             begin("refreshed");
+            Dictionary<string, DateTime> before = Filled(book);
             excel.Step(() => { book.Model.Refresh(); return 0; });
             excel.WaitReady();
+            Dictionary<string, DateTime> after = Filled(book);
+            if (model.Tables.FirstOrDefault(t => t.SourceKind is ModelSourceKind.Worksheet or ModelSourceKind.Query && after[t.Name] <= before[t.Name]) is { } left)
+                throw new InvalidOperationException($"Excel gave the table {left.Name} no rows.");
             List<string> changed = Told(refreshed);
             begin("saved");
             excel.Step(() => { book.SaveAs(Filename: saveAs, FileFormat: OpenXmlWorkbook, AddToMru: false); return 0; });
@@ -49,6 +53,14 @@ sealed partial class ModelExcel
             if (!excel.Broken)
                 ExcelSession.Close(book);
         }
+    }
+
+    /// <summary>When each table last got its rows. Excel says nothing where a refresh fails; only this stays as it was then.</summary>
+    Dictionary<string, DateTime> Filled(dynamic book)
+    {
+        var connection = excel.Step<object>(() => book.Model.DataModelConnection.ModelConnection.ADOConnection);
+        var (_, rows) = excel.Step(() => Rows(connection, "SELECT [CUBE_NAME],[LAST_DATA_UPDATE] FROM $SYSTEM.MDSCHEMA_CUBES WHERE [CUBE_SOURCE]=2"));
+        return rows.ToDictionary(r => ((string)r[0]!)[1..], r => (DateTime)r[1]!);
     }
 
     /// <summary>What Excel's engine answers by the indexes of a model that is open, in the lines of <see cref="ModelUses"/>.</summary>

@@ -96,6 +96,8 @@ sealed partial class ModelWriter
         var own = SortedNumbers(table, column);
         if (column.SortBy is not { } by)
             return own;
+        if (ModelCircles.Needs(by, column))
+            throw new InvalidOperationException($"The column {column} cannot be sorted by {by}, which is calculated from it.");
         ColumnNumbers numbers = Numbers(table, column), others = Numbers(table, by);
         var places = Places(SortedNumbers(table, by), others.Last);
         var keys = new int[numbers.Last + 1];

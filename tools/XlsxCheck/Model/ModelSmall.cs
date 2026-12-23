@@ -15,6 +15,7 @@ sealed class ModelSmall : SmallSteps
             Round(name, Path.Combine(folder, name + ".xlsx"));
         Changes();
         KeyFigures();
+        Names();
         Refusals();
         Parts(folder);
         Damage();
@@ -187,6 +188,28 @@ sealed class ModelSmall : SmallSteps
         static string Short(string[] path) => path[^1].StartsWith("info.", StringComparison.Ordinal) ? path[^2] + '\\' + path[^1] : path[^1];
     }
 
+    /// <summary>What the engine calls the columns of a table where their names mean something to it, and what it keeps of texts.</summary>
+    void Names()
+    {
+        var model = new DataModel();
+        var table = model.AddTable("T");
+        foreach (var name in "Name Name_ Name__ Id_ ID key KEY_ Row Key2 Key2a LCID1033".Split(' '))
+            table.AddColumn(name, ModelData.From(ModelType.Text, ["a ", "A", " b"]));
+        var part = ModelFile.Write(model);
+        var definition = DefinitionText.Read(Files(part)["T.1.dim.xml"]);
+        var space = definition.Name.Namespace;
+        Is("names of relations", "Name_ Name_1 Name__ Id_ ID_1 key_ KEY_1 Row Key2_ Key2a LCID1033_",
+            string.Join(' ', definition.Descendants(space + "AttributeRelationship").Select(r => r.Element(space + "Name")!.Value)));
+
+        Is("texts that are loaded", "a|a| b", Texts(table["Name"]!));
+        table["Row"]!.Formula = "[Name]&\" \"";
+        table["Row"]!.Data = ModelData.From(ModelType.Text, ["a ", "A ", "a"]);
+        Is("texts that are calculated", "a |a |a", Texts(table["Row"]!));
+        Is("texts that are calculated, read again", "a |a |a", Texts(ModelFile.Read(ModelFile.Write(model))["T"]!["Row"]!));
+
+        static string Texts(ModelColumn column) => string.Join('|', Enumerable.Range(0, column.Data.Count).Select(i => column.Data[i].Text));
+    }
+
     /// <summary>Models Excel would not take are not written.</summary>
     void Refusals()
     {
@@ -206,11 +229,21 @@ sealed class ModelSmall : SmallSteps
         items["Group"]!.SortBy = items["Weight"];
         Refused<InvalidOperationException>("an order with two keys for a value", () => ModelFile.Write(model));
         items["Group"]!.SortBy = null;
+        items["Weight"]!.Formula = "LEN(Items[Name])";
+        Refused<InvalidOperationException>("an order by what is calculated from the column", () => ModelFile.Write(model));
+        items["Weight"]!.Formula = "[Pieces of all]";
+        model["Dates"]!.AddMeasure("Pieces of all", "COUNTROWS(FILTER(Items,Items[Name]<>BLANK()))");
+        Refused<InvalidOperationException>("an order by what a measure calculates from the column", () => ModelFile.Write(model));
+        model["Dates"]!.Remove(model.Measure("Pieces of all")!);
+        items["Weight"]!.Formula = "LEN(Items[Group])";
+        Is("an order by what is calculated from another column", true, ModelFile.Write(model).Length > 0);
+        items["Weight"]!.Formula = null;
         sales.DateColumn = sales["Date"];
         Refused<InvalidOperationException>("a day twice in a table of dates", () => ModelFile.Write(model));
         sales.DateColumn = null;
         Is("the model as it was", true, ModelFile.Write(model).Length > 0);
         Refused<InvalidOperationException>("a relationship of a table to itself", () => model.Relate(sales["Item"]!, sales["Item"]!));
+        Refused<InvalidOperationException>("a table called Measures", () => model.AddTable("measures"));
     }
 
     /// <summary>What a workbook has besides the part of its model comes and goes with it.</summary>

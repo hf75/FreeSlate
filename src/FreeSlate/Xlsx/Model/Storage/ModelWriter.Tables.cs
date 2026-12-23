@@ -62,12 +62,13 @@ sealed partial class ModelWriter
         known = Known(relations, "AttributeID");
         var sorting = table.Table.Columns.Select(c => c.SortBy).ToHashSet();
         var sorted = was?.Columns.Select(c => c.SortBy).ToHashSet() ?? [];
+        var named = table.Table.Columns.Where(c => table.Before(table.Columns[c])?.Name == c.Name).Select(c => known.GetValueOrDefault(table.Columns[c]).Text("Name")).ToHashSet(StringComparer.OrdinalIgnoreCase);
         Arrange(relations, [.. table.Table.Columns.Where(IsReached).Select(column =>
         {
             var id = table.Columns[column];
-            var relation = known.GetValueOrDefault(id) ?? Definitions.AttributeRelationship(id, RelationName(column.Name));
+            var relation = known.GetValueOrDefault(id) ?? Definitions.AttributeRelationship(id, RelationName(column.Name, named));
             if (table.Before(id) is { } before && before.Name != column.Name)
-                relation.Put("Name", RelationName(column.Name));
+                relation.Put("Name", RelationName(column.Name, named));
             // Where rows of other tables look for a value, one row has it: Excel refuses a model that does not say so. A date of a table of dates
             // belongs to one row too: without this DATESYTD(Dates[Date]) keeps a filter on Dates[Month], as in a table that is none of dates.
             var one = Role(table, id) == ColumnRole.Sought || table.Table.DateColumn == column;
@@ -102,8 +103,33 @@ sealed partial class ModelWriter
         return place;
     }
 
-    /// <summary>The name of the relation between rows and a column; some mean something to the engine ("Name" becomes "Name_").</summary>
-    static string RelationName(string column) => column.ToUpperInvariant() is "ID" or "KEY" or "NAME" ? column + "_" : column;
+    /// <summary>
+    /// The name of the relation between rows and a column: the column's, with a line below where that means something to the engine ("Name" becomes
+    /// "Name_"), and with a number where another relation has it (then "Name_" becomes "Name_1").
+    /// </summary>
+    /// <param name="taken">The names of the table's other relations; the new one is added.</param>
+    static string RelationName(string column, HashSet<string> taken)
+    {
+        var name = IsWord(column) ? column + "_" : column;
+        var free = name;
+        for (var i = 1; !taken.Add(free); i++)
+            free = name + i;
+        return free;
+    }
+
+    /// <summary>
+    /// Whether a name is one of the engine's own for what a member has, which no relation may bear (measured: questions/model/words). Some of them,
+    /// "Key2" or "LCID1033", Excel does not call otherwise but refuses the table; it takes and refreshes one in which they are.
+    /// </summary>
+    static bool IsWord(string name)
+    {
+        name = name.ToUpperInvariant();
+        return name is "NAME" or "ID" or "CATALOG_NAME" or "CHILDREN_CARDINALITY" or "CUBE_NAME" or "CUSTOM_ROLLUP" or "CUSTOM_ROLLUP_PROPERTIES" or "DIMENSION_UNIQUE_NAME"
+            or "HIERARCHY_UNIQUE_NAME" or "IS_DATAMEMBER" or "IS_PLACEHOLDERMEMBER" or "LEVEL_NUMBER" or "LEVEL_UNIQUE_NAME" or "MEMBER_CAPTION" or "MEMBER_KEY" or "MEMBER_NAME"
+            or "MEMBER_TYPE" or "MEMBER_UNIQUE_NAME" or "MEMBER_VALUE" or "PARENT_COUNT" or "PARENT_LEVEL" or "PARENT_UNIQUE_NAME" or "SKIPPED_LEVELS" or "UNARY_OPERATOR" or "UNIQUE_NAME"
+            || name.StartsWith("KEY", StringComparison.Ordinal) && name.AsSpan(3).IndexOfAnyExceptInRange('0', '9') < 0
+            || name.StartsWith("LCID", StringComparison.Ordinal) && name.AsSpan(4).IndexOfAnyExceptInRange('0', '9') < 0;
+    }
 
     /// <summary>What a column is to relationships: one whose values are sought by rows of other tables, one that holds such values, or neither.</summary>
     ColumnRole Role(WrittenTable table, string column) =>

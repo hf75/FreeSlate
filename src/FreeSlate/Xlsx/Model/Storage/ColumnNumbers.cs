@@ -141,7 +141,8 @@ sealed class ColumnNumbers
     /// Numbers the values of a column for a new file, all with a dictionary: each value a row has gets one number, those the engine takes for one
     /// value the same ("abc" and "ABC", which become the one that comes first).
     /// </summary>
-    public static ColumnNumbers Of(ModelData data)
+    /// <param name="loading">Whether the engine would load the values, which takes the blanks at their end from texts.</param>
+    public static ColumnNumbers Of(ModelData data, bool loading = false)
     {
         var distinct = data.Distinct;
         var codes = data.Codes;
@@ -154,7 +155,7 @@ sealed class ColumnNumbers
         {
             if (numbers[place] == 0)
                 continue;
-            var (value, key) = Kept(distinct[place]);
+            var (value, key) = Kept(distinct[place], loading);
             ref var number = ref CollectionsMarshal.GetValueRefOrAddDefault(known, key, out var exists);
             if (!exists)
             {
@@ -170,13 +171,13 @@ sealed class ColumnNumbers
     }
 
     /// <summary>A value as the engine keeps it, and what it has in common with those it takes for the same: zero is one value, whatever its sign.</summary>
-    public static (ModelValue Value, ModelValue Key) Kept(ModelValue value)
+    public static (ModelValue Value, ModelValue Key) Kept(ModelValue value, bool loading = false)
     {
         switch (value.Type)
         {
             case ModelType.Text:
-                var text = ModelTexts.Kept(value.Text);
-                return (ModelValue.Of(text), ModelValue.Of(ModelTexts.Key(text)));
+                var text = loading ? ModelTexts.Kept(value.Text) : value.Text;
+                return (loading ? ModelValue.Of(text) : value, ModelValue.Of(ModelTexts.Key(text)));
             case ModelType.DecimalNumber when value.Number == 0:
                 value = ModelValue.Of(0.0);
                 break;

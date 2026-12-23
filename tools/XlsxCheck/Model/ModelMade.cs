@@ -27,6 +27,7 @@ sealed class ModelMade : IDisposable
         ("english", m => m.English()),
         ("pivot", m => m.Pivot()),
         ("texts", m => m.Texts()),
+        ("words", m => m.Words()),
         ("rows", m => m.Rows()),
         ("wide", m => m.Wide()),
     ];
@@ -63,8 +64,11 @@ sealed class ModelMade : IDisposable
             var rows = table.Rows - (without && table.SourceKind != ModelSourceKind.None && table.Rows > 0 ? 1 : 0);
             foreach (var column in table.Columns)
             {
-                var added = other.AddColumn(column.Name, ModelData.From(column.Type, Enumerable.Range(0, rows).Select(row => column.Data[row])));
+                var data = ModelData.From(column.Type, Enumerable.Range(0, rows).Select(row => column.Data[row]));
+                var added = other.AddColumn(column.Name, data);
                 (added.Formula, added.Format, added.Description, added.Hidden, added.Category, added.Source) = (column.Formula, column.Format, column.Description, column.Hidden, column.Category, column.Source);
+                if (added.Formula != null)
+                    added.Data = data; // what a formula gives is kept as it is, blanks at the end of texts too
                 columns.Add(column, added);
             }
             foreach (var column in table.Columns.Where(c => c.SortBy != null))
@@ -266,9 +270,14 @@ sealed class ModelMade : IDisposable
         items["Place"]!.Hidden = true;
         Model.Relate(sales["Upper"]!, items["Key"]!);
         Table("Many", "Item Count", ["'Tea 7", "'Ink 12"], loose: true).Formula = "SELECTCOLUMNS(FILTER(Sales,Sales[Count]>5),\"Item\",Sales[Item],\"Count\",Sales[Count])";
+    }
 
-        static void Computed(ModelTable table, string name, string formula, ModelType type, Func<int, ModelValue> value) =>
-            table.AddColumn(name, ModelData.From(type, Enumerable.Range(0, table.Rows).Select(value))).Formula = formula;
+    /// <summary>A calculated column with its values, so that the calculation of this engine has no part in what is checked.</summary>
+    static void Computed(ModelTable table, string name, string formula, ModelType type, Func<int, ModelValue> value)
+    {
+        var column = table.AddColumn(name, ModelData.From(type, Enumerable.Repeat(ModelValue.Blank, table.Rows)));
+        column.Formula = formula;
+        column.Data = ModelData.From(type, Enumerable.Range(0, table.Rows).Select(value));
     }
 
     void Calendar()
@@ -295,6 +304,13 @@ sealed class ModelMade : IDisposable
         none.AddColumn("Whole", ModelData.Empty(ModelType.WholeNumber));
         none.AddColumn("Text", ModelData.Empty(ModelType.Text));
         none.AddMeasure("Rows", "COUNTROWS(None)");
+    }
+
+    /// <summary>Columns Excel refuses to take from a sheet, for what their names mean, and one whose other name is taken. Calculated texts keep blanks at their end.</summary>
+    void Words()
+    {
+        var words = Table("Words", "Key0 Key2 LCID1033 Member_Key Catalog_Name Cube_Name Is_PlaceholderMember Name Name_", ["1 2 3 4 5 6 7 'a 'b", "2 3 4 5 6 7 8 'c 'd"]);
+        Computed(words, "Key3", "Words[Name]&\" \"", ModelType.Text, row => ModelValue.Of(words["Name"]!.Data[row].Text + " "));
     }
 
     void English()

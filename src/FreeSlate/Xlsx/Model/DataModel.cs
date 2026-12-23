@@ -27,12 +27,15 @@ public sealed partial class DataModel
     public ModelMeasure? Measure(string name) => Measures.FirstOrDefault(m => Same(m.Name, name));
 
     /// <summary>Adds a table without columns.</summary>
-    /// <exception cref="InvalidOperationException">There is one of the name.</exception>
+    /// <exception cref="InvalidOperationException">There is one of the name, or it is "Measures", which all measures of a model stand under.</exception>
     public ModelTable AddTable(string name)
     {
         ArgumentException.ThrowIfNullOrEmpty(name);
         if (this[name] != null)
             throw new InvalidOperationException($"The model has a table {name}.");
+        // Excel refuses a file with such a table; the table Measures of a sheet it calls "A" in the model.
+        if (Same(name, "Measures"))
+            throw new InvalidOperationException($"A table of a data model cannot be called {name}.");
         var table = new ModelTable(this, name);
         tables.Add(table);
         Changed();
@@ -181,7 +184,9 @@ public sealed class ModelTable
     /// that differ in the case of letters only the first is kept.
     /// </summary>
     /// <exception cref="InvalidOperationException">There is one of the name, or the table has another number of rows.</exception>
-    public ModelColumn AddColumn(string name, ModelData data)
+    public ModelColumn AddColumn(string name, ModelData data) => AddColumn(name, data, null);
+
+    ModelColumn AddColumn(string name, ModelData data, string? formula)
     {
         ArgumentException.ThrowIfNullOrEmpty(name);
         ArgumentNullException.ThrowIfNull(data);
@@ -189,7 +194,7 @@ public sealed class ModelTable
             throw new InvalidOperationException($"The table {Name} has a column {name}.");
         if (columns.Count > 0 && data.Count != Rows)
             throw new InvalidOperationException($"The table {Name} has {Rows} rows, the column {data.Count}.");
-        var column = new ModelColumn(this, name, data.Loaded());
+        var column = new ModelColumn(this, name, data.Loaded(formula != null)) { Formula = formula };
         columns.Add(column);
         Model.Changed();
         return column;
@@ -238,9 +243,7 @@ public sealed class ModelTable
         ArgumentNullException.ThrowIfNull(formula);
         if (this[name] != null)
             throw new InvalidOperationException($"The table {Name} has a column {name}.");
-        var column = AddColumn(name, Dax.Recalculation.Column(this, formula, name, DaxOptions.Default));
-        column.Formula = formula;
-        return column;
+        return AddColumn(name, Dax.Recalculation.Column(this, formula, name, DaxOptions.Default), formula);
     }
 
     /// <summary>Takes over the columns its formula gives: those that are there get new values, others come and go.</summary>
@@ -315,7 +318,7 @@ public sealed class ModelColumn
         set
         {
             ArgumentNullException.ThrowIfNull(value);
-            (data, load) = (value.Loaded(), null);
+            (data, load) = (value.Loaded(Formula != null || Table.Formula != null), null);
             Table.Model.Changed();
         }
     }
