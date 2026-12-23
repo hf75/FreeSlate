@@ -69,7 +69,7 @@ static class ChartMarkup
 
     /// <summary>The unit an axis counts in, written beside it: as its title.</summary>
     public static string UnitLabel(bool upright) =>
-        $"<c:dispUnitsLbl><c:layout/>{Properties(Plain)}{Texts(1000, false, upright ? "-5400000" : "0")}</c:dispUnitsLbl>";
+        $"<c:dispUnitsLbl>{Properties(Plain)}{Texts(1000, false, upright ? "-5400000" : "0")}</c:dispUnitsLbl>";
 
     public static string Legend(string position) => $"<c:legend><c:legendPos val=\"{position}\"/><c:overlay val=\"0\"/>{Properties(Plain)}{Texts(900, false)}</c:legend>";
 
@@ -141,7 +141,8 @@ static class ChartMarkup
     /// <summary>The plot area: the series in the groups of the kind, and the axes.</summary>
     public static string PlotArea(ChartKind kind, ChartSource source)
     {
-        var (series, points, categoryFormat, valueFormat, dates) = (source.Series, source.Points, source.CategoryFormat, source.ValueFormat, source.Dates);
+        // The rays of a radar are words even where dates name them.
+        var (series, points, categoryFormat, valueFormat, dates) = (source.Series, source.Points, source.CategoryFormat, source.ValueFormat, source.Dates && kind is not (>= ChartKind.Radar and <= ChartKind.RadarFilled));
         var text = new StringBuilder("<c:plotArea><c:layout/>");
         var volume = kind is ChartKind.StockVolumeHighLowClose or ChartKind.StockVolumeOpenHighLowClose;
         if (volume)
@@ -159,7 +160,7 @@ static class ChartMarkup
     }
 
     /// <summary>The two or three axes of a kind of chart.</summary>
-    static string Axes(ChartKind kind, string? categoryFormat, string valueFormat, bool dates)
+    static string Axes(ChartKind kind, string? categoryFormat, string? valueFormat, bool dates)
     {
         if (IsScatter(kind))
             return ValueAxis(kind, First, Second, "b", categoryFormat, "midCat") + ValueAxis(kind, Second, First, "l", valueFormat, "midCat");
@@ -252,10 +253,12 @@ static class ChartMarkup
 
     static string Band(int index, bool wires) => wires ? $"<a:ln w=\"9525\" cap=\"rnd\">{Accent(index)}<a:round/></a:ln><a:effectLst/>" : $"{Accent(index)}<a:ln/><a:effectLst/><a:sp3d/>";
 
+    public const string PartType = "http://schemas.openxmlformats.org/officeDocument/2006/relationships/chart";
+    public const string PartContent = "application/vnd.openxmlformats-officedocument.drawingml.chart+xml";
+
     /// <summary>Puts the part of a chart into the package. The relationship by which the drawing names it.</summary>
     public static string Add(Workbook book, string drawing, XDocument document) =>
-        Editing.SheetParts.Add(book.Package, drawing, Editing.SheetParts.Free(book.Package, "/xl/charts/chart", ".xml"), PackageParts.Bytes(document),
-            "http://schemas.openxmlformats.org/officeDocument/2006/relationships/chart", "application/vnd.openxmlformats-officedocument.drawingml.chart+xml");
+        Editing.SheetParts.Add(book.Package, drawing, Editing.SheetParts.Free(book.Package, "/xl/charts/chart", ".xml"), PackageParts.Bytes(document), PartType, PartContent);
 
     /// <summary>Refuses series a kind of chart cannot be made of: a stock chart shows a fixed number of prices, a surface lies between series.</summary>
     public static void Check(ChartKind kind, int series)
@@ -265,7 +268,7 @@ static class ChartMarkup
             throw new InvalidOperationException($"To create this stock chart, arrange the data in {needed} series in the order of its name.");
         if (kind is >= ChartKind.Surface and <= ChartKind.ContourWireframe && series < 2)
             throw new InvalidOperationException("A surface chart must have at least two series.");
-        if (series == 0)
+        if (series == 0 && ExtendedMarkup.Is(kind))
             throw new InvalidOperationException("The cells hold no values to plot.");
     }
 
@@ -363,6 +366,11 @@ static class ChartMarkup
     public static string UpDownBars(int gap) =>
         $"<c:upDownBars><c:gapWidth val=\"{Int(gap)}\"/><c:upBars>{Properties($"<a:solidFill><a:schemeClr val=\"lt1\"/></a:solidFill>{Around(65)}<a:effectLst/>")}</c:upBars>"
         + $"<c:downBars>{Properties($"<a:solidFill><a:schemeClr val=\"dk1\"><a:lumMod val=\"75000\"/><a:lumOff val=\"25000\"/></a:schemeClr></a:solidFill>{Around(65)}<a:effectLst/>")}</c:downBars></c:upDownBars>";
+
+    /// <summary>The bars a chart of lines gets when it is to have some: thinner in their lines than those of a new stock chart.</summary>
+    public static string BarsBetween =>
+        $"<c:upDownBars><c:gapWidth val=\"150\"/><c:upBars>{Properties($"<a:solidFill><a:schemeClr val=\"lt1\"/></a:solidFill><a:ln w=\"9525\">{Grey(15)}</a:ln><a:effectLst/>")}</c:upBars>"
+        + $"<c:downBars>{Properties($"{Grey(65).Replace("tx1", "dk1", StringComparison.Ordinal)}<a:ln w=\"9525\">{Grey(65)}</a:ln><a:effectLst/>")}</c:downBars></c:upDownBars>";
 
     /// <summary>The table of its values a chart begins with.</summary>
     public static string Table =>

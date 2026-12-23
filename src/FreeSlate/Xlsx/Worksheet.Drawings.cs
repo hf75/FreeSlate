@@ -129,7 +129,8 @@ public sealed partial class Worksheet
     /// <summary>Puts a chart of cells on the sheet over cells: sheet.AddChart(ChartKind.Column, "A1:C5", "E2:L17").</summary>
     /// <param name="data">
     /// The cells of the data with the names of its rows and columns, as Excel reads them: A1:C5, areas beside one another
-    /// (A1:A5,C1:C5), those of another sheet (Data!A1:C5), or a table's name.
+    /// (A1:A5,C1:C5), those of another sheet (Data!A1:C5), or a table's name. An empty cell gives a chart without series, to
+    /// which <see cref="Chart.AddSeries"/> adds some.
     /// </param>
     /// <param name="seriesInRows">Whether each row is a series, or each column; null for what Excel makes of the range: the longer side has the points.</param>
     public Chart AddChart(ChartKind kind, string data, string at, bool? seriesInRows = null)
@@ -165,7 +166,9 @@ public sealed partial class Worksheet
         }
         var document = ChartMarkup.Chart(kind, source);
         ChartCaches.Renew(document, this);
-        return AddObject(box, null, ObjectNames.Chart(Workbook.Culture), (part, id, name) => DrawingMarkup.Chart(id, name, ChartMarkup.Add(Workbook, part, document))).Chart!;
+        var chart = AddObject(box, null, ObjectNames.Chart(Workbook.Culture), (part, id, name) => DrawingMarkup.Chart(id, name, ChartMarkup.Add(Workbook, part, document))).Chart!;
+        chart.Remember(kind);
+        return chart;
     }
 
     /// <summary>Puts an object on the sheet over all others: anchored to the cells it lies over, named by its kind and number.</summary>

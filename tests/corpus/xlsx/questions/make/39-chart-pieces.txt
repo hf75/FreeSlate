@@ -367,6 +367,7 @@ chart-fill chart picture=1
 data A1 "|Nord|Süd" "Q1|5|7" "Q2|8|3" "Q3|6|9"
 chart Column A1:C4
 chart-series 1 color=#FF0000
+chart-series 2 color=#00B050
 chart-fill series:1 transparency=0.4
 chart-fill series:2 transparency=0.25
 == an axis of dates as categories
@@ -565,3 +566,49 @@ data A1 "|Nord|Süd|Ost" "Q1|5|7|1" "Q2|8|3|2" "Q3|6|9|3" "Q4|1|2|3"
 chart Column A1:D5
 chart-filter 2 1
 chart-kind Line
+== letters of the whole chart with titles of the axes
+data A1 "|Nord|Süd" "Q1|5|7" "Q2|8|3" "Q3|6|9"
+chart Column A1:C4
+chart-axis x title=Quartal
+chart-axis y title=Stück
+chart-series 1 labels=value
+chart-letters chart size=14
+== a chart of an empty cell
+data A1 "|Nord|Süd" "Q1|5|7" "Q2|8|3" "Q3|6|9"
+chart Column K1
+== a chart of an empty cell filled
+data A1 "|Nord|Süd" "Q1|5|7" "Q2|8|3" "Q3|6|9"
+chart Column K1
+chart-add =Sheet1!$B$2:$B$4 name==Sheet1!$B$1 categories==Sheet1!$A$2:$A$4
+chart-add =Sheet1!$C$2:$C$4 name==Sheet1!$C$1 categories==Sheet1!$A$2:$A$4
+== points of an empty cell filled
+data A1 "x|y" "1|5" "2|8" "4|6"
+chart Scatter K1
+chart-add =Sheet1!$B$2:$B$4 name==Sheet1!$B$1 categories==Sheet1!$A$2:$A$4
+== a pie of an empty cell filled
+data A1 "|Nord|Süd" "Q1|5|7" "Q2|8|3" "Q3|6|9"
+chart Pie K1
+chart-add =Sheet1!$B$2:$B$4 name==Sheet1!$B$1 categories==Sheet1!$A$2:$A$4
+== a chart in space of an empty cell
+data A1 "|Nord|Süd" "Q1|5|7" "Q2|8|3" "Q3|6|9"
+chart Column3D K1
+== an empty chart made one of lines
+data A1 "|Nord|Süd" "Q1|5|7" "Q2|8|3" "Q3|6|9"
+chart Column K1
+chart-kind LineMarkers
+chart-add =Sheet1!$B$2:$B$4 name==Sheet1!$B$1 categories==Sheet1!$A$2:$A$4
+== an empty chart given cells
+data A1 "|Nord|Süd" "Q1|5|7" "Q2|8|3" "Q3|6|9"
+chart Column K1
+chart-data A1:C4
+== all series taken away
+data A1 "|Nord|Süd" "Q1|5|7" "Q2|8|3" "Q3|6|9"
+chart Column A1:C4
+chart-remove 2
+chart-remove 1
+== all series taken away and one given
+data A1 "|Nord|Süd" "Q1|5|7" "Q2|8|3" "Q3|6|9"
+chart Column A1:C4
+chart-remove 2
+chart-remove 1
+chart-add =Sheet1!$C$2:$C$4 name==Sheet1!$C$1 categories==Sheet1!$A$2:$A$4

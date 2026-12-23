@@ -141,8 +141,8 @@ sealed class ChartCaches
             Texts(field, "dlblFieldTableCache");
         foreach (var text in root.Descendants(C + "tx").Where(t => t.Parent!.Name.LocalName != "ser").Elements(C + "strRef").ToList())
             Text(text);
-        // What the axes take from the cells says nothing of its own that it changed: it goes with the values.
-        if (changed && plot != null)
+        // What the axes take from the cells says nothing of its own that it changed: in a file it goes with the values.
+        if ((changed || !saving) && plot != null)
             Axes(plot);
     }
 
@@ -269,7 +269,7 @@ sealed class ChartCaches
             if (saving && holder != null && name == "cat")
                 Aside(series, holder, reference, formula, null);
             else
-                Put(reference, cells == null && name == "xVal" ? "numRef" : reference.Name.LocalName, null);
+                Put(reference, reference.Name.LocalName, null);
             return;
         }
         if (lines.Count > 1)
@@ -282,6 +282,9 @@ sealed class ChartCaches
         var only = cells.Lines(down) > 1 ? cells.Read(visibleOnly, down, lines[0]) : Read(formula, !visibleOnly)!;
         if (only.Count == 0)
             Put(reference, reference.Name.LocalName, null);
+        // One level of several is words, also where it holds years, and has a place for each cell.
+        else if (ChartExtensions.Find(reference, "levelRef") != null)
+            Put(reference, "strRef", new XElement(C + "strCache", new XElement(C + "ptCount", new XAttribute("val", only.Count)), Texts(only)));
         else if (only.HasText)
             Put(reference, "strRef", new XElement(C + "strCache", new XElement(C + "ptCount", new XAttribute("val", Named(only))), Texts(only)));
         else
@@ -337,7 +340,7 @@ sealed class ChartCaches
 
     /// <summary>
     /// Labels with the texts of cells are written out for versions that know none: a label of fields for each point that has
-    /// none of its own. The text of the cell comes first, and is left out where the cell says nothing but the label something else.
+    /// none of its own. The text of the cell comes first, also where the cell says nothing, unless none of them says anything.
     /// </summary>
     void Fields(XElement series)
     {
@@ -348,7 +351,7 @@ sealed class ChartCaches
             if (ChartExtensions.Flag(labels, "showDataLabelsRange"))
             {
                 var own = labels.Elements(C + "dLbl").Except(had).Select(l => (int)(ChartXml.Number(l, "idx") ?? -1)).ToHashSet();
-                var texts = ChartExtensions.Find(series, "datalabelsRange")?.Element(C15 + "dlblRangeCache")?.Elements(C + "pt").Select(p => (int?)Editing.SheetSections.Number(p, "idx") ?? -1).ToHashSet() ?? [];
+                var texts = ChartExtensions.Find(series, "datalabelsRange")?.Element(C15 + "dlblRangeCache")?.Element(C + "pt") != null;
                 var count = (int)Math.Min(ChartXml.Number((series.Element(C + "val") ?? series.Element(C + "yVal"))?.Elements().Elements().FirstOrDefault(e => e.Name.LocalName == "numCache"), "ptCount") ?? 0, 1 << 12);
                 var points = series.Parent?.Name.LocalName is "scatterChart" or "bubbleChart";
                 var others = Said.Where(s => ChartXml.Flag(labels, s.Shown, true)).Select(s => points && s.Type == "CATEGORYNAME" ? ("XVALUE", "[X VALUE]") : points && s.Type == "VALUE" ? ("YVALUE", "[Y VALUE]") : (s.Type, s.Text)).ToList();
@@ -357,7 +360,7 @@ sealed class ChartCaches
                 {
                     if (own.Contains(point))
                         continue;
-                    List<(string Type, string Text)> fields = texts.Contains(point) || others.Count == 0 ? [("CELLRANGE", "[CELLRANGE]"), .. others] : others;
+                    List<(string Type, string Text)> fields = texts || others.Count == 0 ? [("CELLRANGE", "[CELLRANGE]"), .. others] : others;
                     wanted.Add(Field(labels, number, point, fields));
                 }
             }
@@ -384,7 +387,8 @@ sealed class ChartCaches
     XElement Field(XElement labels, int series, int point, List<(string Type, string Text)> fields)
     {
         XNamespace a = ChartMarkup.A;
-        var between = labels.Element(C + "separator")?.Value ?? book.Culture.ListSeparator + " ";
+        // The labels of a pie say one thing beneath the other.
+        var between = labels.Element(C + "separator")?.Value ?? (labels.Parent?.Parent?.Name.LocalName is "pieChart" or "pie3DChart" or "ofPieChart" or "doughnutChart" ? "\n" : book.Culture.ListSeparator + " ");
         var paragraph = new XElement(a + "p");
         XElement Look(string name, bool more) => new(a + name, new XAttribute("lang", "en-US"), more ? new XAttribute("baseline", "0") : null);
         for (var i = 0; i < fields.Count; i++)
@@ -514,7 +518,12 @@ sealed class ChartCaches
             var (axis, id) = (each, ChartXml.Val(each, "axId"));
             var mine = groups.Where(g => g.Elements(C + "axId").Any(a => (string?)a.Attribute("val") == id)).ToList();
             if (mine.Elements(C + "ser").OrderBy(s => ChartXml.Number(s, "order") ?? 0).FirstOrDefault() is not { } first)
+            {
+                // Where all series are filtered out, or gone, no cells say how its numbers look; parts of a whole are percents all the same.
+                if (mine.Count > 0 && !(ChartXml.Val(mine[0], "grouping") == "percentStacked" && axis.Name.LocalName == "valAx") && axis.Element(C + "numFmt") is { } linked && SheetSections.Flag(linked, "sourceLinked", false))
+                    linked.Remove();
                 continue;
+            }
             // The first of the two axes a group names is that of the names, or of the x values.
             var words = axis.Name.LocalName != "valAx";
             var along = words || mine[0].Name.LocalName is "scatterChart" or "bubbleChart" && ChartXml.Val(mine[0], "axId") == id;
@@ -532,8 +541,9 @@ sealed class ChartCaches
             // Parts of a whole are percents, whatever the cells are.
             if (format != null && !SheetSections.Flag(format, "sourceLinked", false) || !along && ChartXml.Val(mine[0], "grouping") == "percentStacked")
                 continue;
-            // An axis has no format where nothing shows, or where words stand for the x values of points.
-            if (reference == null || cells is { Count: 0 } || along && cells == null || !words && !numbers)
+            // An axis has no format where nothing shows, or where words stand for the x values of points. Names somebody put
+            // aside, which keep their texts there, leave it one, those of hidden cells do not.
+            if (reference == null ? !words || AsideOf(first, "cat")?.Descendants(C + "pt").Any() != true : cells is { Count: 0 } || along && cells == null || !words && !numbers)
                 format?.Remove();
             else
             {

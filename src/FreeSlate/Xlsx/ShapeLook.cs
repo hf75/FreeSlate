@@ -72,7 +72,11 @@ public sealed partial class ShapeLook
     public StyleColor? LineColor
     {
         get => FillOf(Line) is { Name.LocalName: "solidFill" } solid ? ShapeColors.Read(solid) : null;
-        set => change(() => Set(Stroke(), value is { } color ? ShapeColors.Fill(color) : null, LineOrder));
+        set => change(() =>
+        {
+            Set(Stroke(), value is { } color ? ShapeColors.Fill(color) : null, LineOrder);
+            Contour();
+        });
     }
 
     /// <summary>Whether the object has a line around it.</summary>
@@ -81,8 +85,13 @@ public sealed partial class ShapeLook
         get => FillOf(Line)?.Name.LocalName != "noFill";
         set
         {
-            if (value != Lined)
-                change(() => Set(Stroke(), value ? null : new XElement(A + "noFill"), LineOrder));
+            if (value == Lined)
+                return;
+            change(() =>
+            {
+                Set(Stroke(), value ? null : new XElement(A + "noFill"), LineOrder);
+                Contour();
+            });
         }
     }
 
@@ -94,7 +103,11 @@ public sealed partial class ShapeLook
         {
             if (!(value is >= 0 and <= 1584))
                 throw new ArgumentOutOfRangeException(nameof(value), value, "A line is 0 to 1584 points wide.");
-            change(() => Stroke().SetAttributeValue("w", ((long)Math.Round(value * 12700)).ToString(CultureInfo.InvariantCulture)));
+            change(() =>
+            {
+                Stroke().SetAttributeValue("w", ((long)Math.Round(value * 12700)).ToString(CultureInfo.InvariantCulture));
+                Contour();
+            });
         }
     }
 
@@ -112,6 +125,23 @@ public sealed partial class ShapeLook
             else
                 SheetSections.Child(line, "prstDash", LineOrder).SetAttributeValue("val", Dashes[(int)value]);
         });
+    }
+
+    /// <summary>A body in three dimensions, as the walls and the columns of a chart are, has its line for a contour, too.</summary>
+    void Contour()
+    {
+        if (Properties?.Element(A + "sp3d") is not { } body)
+            return;
+        body.Attributes("contourW").Remove();
+        body.Elements(A + "contourClr").Remove();
+        if (FillOf(Line) is not { Name.LocalName: "solidFill" } solid || solid.Elements().FirstOrDefault() is not { } color)
+            return;
+        body.SetAttributeValue("contourW", (string?)Line!.Attribute("w") ?? usualWidth.ToString(CultureInfo.InvariantCulture));
+        var contour = new XElement(A + "contourClr", new XElement(color));
+        if (body.Element(A + "extLst") is { } more)
+            more.AddBeforeSelf(contour);
+        else
+            body.Add(contour);
     }
 
     XElement Stroke()

@@ -442,7 +442,7 @@ sealed class ChartWords : MakeWords
     {
         var cut = cells.LastIndexOf('!') + 1;
         var range = RangeRef.Parse(cells[cut..].Replace("$", "", StringComparison.Ordinal));
-        return $"{cells[..cut]}R{range.Row + 1}C{range.Column + 1}:R{range.LastRow + 1}C{range.LastColumn + 1}";
+        return $"{cells[..cut]}R{range.Row + 1}C{range.Column + 1}" + (range.IsSingleCell ? "" : $":R{range.LastRow + 1}C{range.LastColumn + 1}");
     }
 
     static double Parse(string text) => double.Parse(text, Invariant);
@@ -617,12 +617,11 @@ sealed class ChartWords : MakeWords
                         (series.ErrorBars, series.HorizontalErrorBars) = (null, null);
                         return true;
                     }
-                    static string Own(string? cells) => cells ?? "{0}";
                     var amount = line[2] switch { "fixed" => ErrorAmount.Fixed, "percent" => ErrorAmount.Percent, "deviation" => ErrorAmount.StandardDeviation, "own" => ErrorAmount.Custom, _ => ErrorAmount.StandardError };
                     Give(new ErrorBars(amount, line.Number_("value") ?? 1)
                     {
                         Plus = line.Get("include") != "minus", Minus = line.Get("include") != "plus", Cap = line.Flag("cap") ?? true,
-                        PlusValues = amount == ErrorAmount.Custom ? Own(line.Get("plus")) : null, MinusValues = amount == ErrorAmount.Custom ? Own(line.Get("minus")) : null,
+                        PlusValues = amount == ErrorAmount.Custom ? line.Get("plus") : null, MinusValues = amount == ErrorAmount.Custom ? line.Get("minus") : null,
                     });
                     Line(across ? series.HorizontalErrorBarLook : series.ErrorBarLook, line);
                     return true;
@@ -635,7 +634,7 @@ sealed class ChartWords : MakeWords
                     if (line.Get("cells") is { } cells)
                         series.LabelCells = cells == "none" ? null : cells;
                     if (line.Flag("value") is { } value)
-                        series.Labels = series.Labels! with { Value = value };
+                        series.Labels = (series.Labels ?? new DataLabels()) with { Value = value };
                     if (line.Flag("leaders") is { } leaders)
                         series.LeaderLines = leaders;
                     if (line.Has("color") || line.Has("width"))
@@ -658,8 +657,8 @@ sealed class ChartWords : MakeWords
                         point.Caption = text;
                     if (line.Get("cell") is { } cell)
                         point.CaptionFormula = cell;
-                    if (line.Has("field"))
-                        throw new InvalidOperationException("A label with the text of a cell among others has no interface.");
+                    if (line.Get("field") is { } field)
+                        point.AddField(LabelField.Cell, field);
                     if (line.Has("position") || line.Has("value") || line.Has("category") || line.Has("series"))
                     {
                         var said = point.Label ?? new DataLabels();
@@ -712,7 +711,7 @@ sealed class ChartWords : MakeWords
                     return true;
                 }
             case "chart-shape":
-                Series().Shape = Enum.Parse<ColumnShape>(line[1], true);
+                Series().Shape = Enum.Parse<ColumnShape>(line[1].Replace("ToMax", "ToMaximum", StringComparison.Ordinal), true);
                 return true;
             case "chart-time":
                 {
@@ -767,10 +766,9 @@ sealed class ChartWords : MakeWords
                 return true;
             case "chart-place":
                 {
-                    // In points, from the edge of the chart: Excel keeps a room of a few points around all pieces.
-                    var (wide, high) = (chart.Drawing.Width * 0.75, chart.Drawing.Height * 0.75);
-                    double? Part(string key, double whole) => line.Number_(key) / whole;
-                    var place = new ChartPlace(Part("left", wide) ?? 0, Part("top", high) ?? 0, Part("width", wide), Part("height", high)) { Inside = line[0] == "inside" };
+                    // Excel says places in points from a corner four points inside the chart's own.
+                    var (wide, high) = (chart.Drawing.Width, chart.Drawing.Height);
+                    var place = new ChartPlace(((line.Number_("left") ?? 0) + 4) / wide, ((line.Number_("top") ?? 0) + 4) / high, line.Number_("width") / wide, line.Number_("height") / high) { Inside = line[0] == "inside" };
                     if (line[0] == "legend")
                         chart.LegendPlace = place;
                     else if (line[0] == "title")
@@ -843,7 +841,15 @@ sealed class ChartWords : MakeWords
             // Numbers given at random, and what the language of the program says.
             foreach (var number in root.Descendants().Where(e => e.Name.LocalName == "txfldGUID"))
                 number.Value = "";
-            root.Descendants().Where(e => e.Name.LocalName == "uniqueId").ToList().ForEach(e => e.Remove());
+            foreach (var number in root.Descendants().Where(e => e.Name.LocalName == "uniqueId").ToList())
+            {
+                var (extension, list) = (number.Parent!, number.Parent!.Parent!);
+                number.Remove();
+                if (!extension.HasElements)
+                    extension.Remove();
+                if (!list.HasElements)
+                    list.Remove();
+            }
             foreach (var piece in root.Descendants().Where(e => Kept.Contains(e.Name.LocalName) && e.Parent!.Name.LocalName == "ext").ToList())
             {
                 var holder = piece.Parent!.Parent!.Parent!;

@@ -464,13 +464,18 @@ public sealed partial class ChartSeries
     }
 
     /// <summary>Takes the series out of the chart.</summary>
-    public void Delete() => chart.Change(() =>
+    public void Delete()
     {
-        if (Extended)
-            ExtendedCharts.Remove(chart, Element);
-        else
-            ChartKinds.Remove(chart, Element);
-    }, Extended);
+        var kind = Kind;
+        chart.Change(() =>
+        {
+            if (Extended)
+                ExtendedCharts.Remove(chart, Element);
+            else
+                ChartKinds.Remove(chart, Element);
+        }, true);
+        chart.Remember(kind);
+    }
 
     public override string ToString() => $"{(Name.Length > 0 ? Name : "Series " + (Index + 1).ToString(CultureInfo.InvariantCulture))}: {Values}";
 }

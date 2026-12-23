@@ -252,4 +252,40 @@ static class ExtendedMarkup
         + "</a:r></a:p></xdr:txBody></xdr:sp>";
 
     static bool German(Culture culture) => culture.Name.StartsWith("de", StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>The box that stands in place of a chart.</summary>
+    public static XElement Note((long X, long Y, long Width, long Height) box, Culture culture)
+    {
+        var made = XElement.Parse($"<r xmlns:xdr=\"{Drawing}\" xmlns:a=\"{ChartMarkup.A}\">{Instead(box, culture)}</r>", LoadOptions.PreserveWhitespace).Elements().First();
+        made.Remove();
+        return made;
+    }
+
+    /// <summary>
+    /// What stands on a sheet of its own in place of a chart of the newer kinds: Excel writes a chart without values there, on
+    /// which the box lies that says so. A relationship of the chart's part names the drawing of the box.
+    /// </summary>
+    public static (XElement Frame, string Chart, string Box) Alone(string chart, string box, Culture culture)
+    {
+        var made = XElement.Parse($"<r xmlns:xdr=\"{Drawing}\" xmlns:a=\"{ChartMarkup.A}\"><xdr:graphicFrame macro=\"\"><xdr:nvGraphicFramePr><xdr:cNvPr id=\"0\" name=\"\"/><xdr:cNvGraphicFramePr/></xdr:nvGraphicFramePr><xdr:xfrm><a:off x=\"0\" y=\"0\"/><a:ext cx=\"0\" cy=\"0\"/></xdr:xfrm><a:graphic>"
+            + $"<a:graphicData uri=\"{ChartMarkup.C}\"><c:chart xmlns:c=\"{ChartMarkup.C}\" xmlns:r=\"{Relationships}\" r:id=\"{chart}\"/></a:graphicData></a:graphic></xdr:graphicFrame></r>").Elements().First();
+        made.Remove();
+        string Axis(string name, string id, string other, string place, string more, string crossing) => $"<c:{name}><c:axId val=\"{id}\"/><c:scaling><c:orientation val=\"minMax\"/></c:scaling><c:delete val=\"0\"/><c:axPos val=\"{place}\"/>{more}"
+            + $"<c:majorTickMark val=\"out\"/><c:minorTickMark val=\"none\"/><c:tickLblPos val=\"nextTo\"/><c:crossAx val=\"{other}\"/><c:crosses val=\"autoZero\"/>{crossing}</c:{name}>";
+        const string Head = "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\r\n";
+        var margin = culture.Words.PageMargin.ToString(CultureInfo.InvariantCulture);
+        var empty = $"{Head}<c:chartSpace xmlns:c=\"{ChartMarkup.C}\" xmlns:a=\"{ChartMarkup.A}\" xmlns:r=\"{Relationships}\"><c:date1904 val=\"0\"/><c:roundedCorners val=\"0\"/><c:style val=\"2\"/><c:chart><c:autoTitleDeleted val=\"0\"/><c:plotArea><c:layout/>"
+            + "<c:barChart><c:barDir val=\"col\"/><c:grouping val=\"clustered\"/><c:varyColors val=\"0\"/><c:dLbls><c:showLegendKey val=\"0\"/><c:showVal val=\"0\"/><c:showCatName val=\"0\"/><c:showSerName val=\"0\"/><c:showPercent val=\"0\"/><c:showBubbleSize val=\"0\"/></c:dLbls>"
+            + $"<c:gapWidth val=\"150\"/><c:axId val=\"1\"/><c:axId val=\"2\"/></c:barChart>{Axis("catAx", "1", "2", "b", "", "<c:auto val=\"1\"/><c:lblAlgn val=\"ctr\"/><c:lblOffset val=\"100\"/><c:noMultiLvlLbl val=\"0\"/>")}{Axis("valAx", "2", "1", "l", "<c:majorGridlines/>", "<c:crossBetween val=\"between\"/>")}</c:plotArea>"
+            + "<c:legend><c:legendPos val=\"r\"/><c:overlay val=\"0\"/></c:legend><c:plotVisOnly val=\"1\"/><c:dispBlanksAs val=\"gap\"/><c:showDLblsOverMax val=\"0\"/></c:chart>"
+            + $"<c:printSettings><c:headerFooter/><c:pageMargins b=\"{margin}\" l=\"0.7\" r=\"0.7\" t=\"{margin}\" header=\"0.3\" footer=\"0.3\"/><c:pageSetup/></c:printSettings><c:userShapes r:id=\"{box}\"/></c:chartSpace>";
+        var note = Note((0, 0, OwnWidth, OwnHeight), culture);
+        note.Descendants().First(e => e.Name.LocalName == "cNvPr").ReplaceAttributes(new XAttribute("id", "2"), new XAttribute("name", (German(culture) ? "Rechteck" : "Rectangle") + " 1"));
+        var shape = note.ToString(SaveOptions.DisableFormatting).Replace("xdr:", "cdr:", StringComparison.Ordinal).Replace($" xmlns:xdr=\"{Drawing}\"", "", StringComparison.Ordinal);
+        return (made, empty, $"{Head}<c:userShapes xmlns:c=\"{ChartMarkup.C}\" xmlns:a=\"{ChartMarkup.A}\"><cdr:relSizeAnchor xmlns:cdr=\"http://schemas.openxmlformats.org/drawingml/2006/chartDrawing\"><cdr:from><cdr:x>0</cdr:x><cdr:y>0</cdr:y></cdr:from>"
+            + $"<cdr:to><cdr:x>1</cdr:x><cdr:y>1</cdr:y></cdr:to>{shape}</cdr:relSizeAnchor></c:userShapes>");
+    }
+
+    /// <summary>The size of a chart on a sheet of its own as files give it, in EMU: the paper decides how large it is (Letter and A4 alike, measured).</summary>
+    public const long OwnWidth = 9305925, OwnHeight = 6010275;
 }

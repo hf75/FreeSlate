@@ -49,10 +49,9 @@ public sealed partial class Chart
         {
             foreach (var series in AllSeries)
             {
+                // The cells of labels stay whole.
                 foreach (var reference in ChartExtensions.References(series.Element).Where(r => r.Parent!.Name.LocalName != "tx"))
                     Filter(reference, out_);
-                if (ChartExtensions.Find(series.Element, "datalabelsRange") is { } labels)
-                    FilterLabels(labels, out_);
             }
         }, true);
     }
@@ -76,21 +75,6 @@ public sealed partial class Chart
             aside.Element(ChartExtensions.C15 + "sqref")!.Value = shown;
         else
             reference.Element(C + "f")!.Value = shown;
-    }
-
-    void FilterLabels(XElement range, HashSet<int> left)
-    {
-        var (names, f) = (ChartExtensions.C15, range.Element(ChartExtensions.C15 + "f"));
-        if (f == null)
-            return;
-        var had = range.Elements(C + "extLst").Elements(C + "ext").Elements(names + "fullRef").FirstOrDefault();
-        var all = had?.Element(names + "sqref")?.Value ?? f.Value;
-        if (Without(all, left) is not { } shown)
-            return;
-        range.Elements(C + "extLst").Remove();
-        f.Value = shown;
-        if (left.Count > 0)
-            range.Add(new XElement(C + "extLst", ChartExtensions.Made(new XElement(names + "fullRef", new XElement(names + "sqref", all)))));
     }
 
     /// <summary>The cells of a reference without some of its lines: (Sheet1!$A$2,Sheet1!$A$4). Null for one that leads nowhere.</summary>

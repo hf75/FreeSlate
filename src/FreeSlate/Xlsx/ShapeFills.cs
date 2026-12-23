@@ -18,7 +18,7 @@ public enum ShapePattern
     Trellis, ZigZag,
 }
 
-/// <summary>A pattern in two colors. A color of null is the one of the text and of the background.</summary>
+/// <summary>A pattern in two colors. A foreground of null is the color the object was filled with, a background of null is white.</summary>
 public sealed record PatternFill(ShapePattern Pattern, StyleColor? Foreground = null, StyleColor? Background = null);
 
 /// <summary>How a picture fills a column of a chart.</summary>
@@ -45,7 +45,7 @@ public sealed partial class ShapeLook
     ];
 
     /// <summary>The part the look stands in, whose relationships name the pictures of fills.</summary>
-    internal Func<(OpcPackage Package, string Part)>? Home { get; init; }
+    internal Func<(Workbook Book, string Part)>? Home { get; init; }
 
     /// <summary>The pattern the object is filled with; null for another fill, or for none.</summary>
     public PatternFill? Pattern
@@ -57,8 +57,13 @@ public sealed partial class ShapeLook
             StyleColor? Its(string name) => fill.Element(A + name) is { } color ? ShapeColors.Read(color) : null;
             return new PatternFill((ShapePattern)kind, Its("fgClr"), Its("bgClr"));
         }
-        set => change(() => Set(Made, value is not { } pattern ? null : new XElement(A + "pattFill", new XAttribute("prst", Patterns[(int)pattern.Pattern]),
-            new XElement(A + "fgClr", ShapeColors.Color(pattern.Foreground ?? StyleColor.FromTheme(1))), new XElement(A + "bgClr", ShapeColors.Color(pattern.Background ?? StyleColor.FromTheme(0)))), Order));
+        set => change(() =>
+        {
+            // A pattern without colors is one of the color the object had, on white.
+            var had = Fill is { } color && Home?.Invoke().Book.Styles.Resolve(color) is { } seen ? StyleColor.FromRgb(seen) : StyleColor.FromTheme(1);
+            Set(Made, value is not { } pattern ? null : new XElement(A + "pattFill", new XAttribute("prst", Patterns[(int)pattern.Pattern]),
+                new XElement(A + "fgClr", ShapeColors.Color(pattern.Foreground ?? had)), new XElement(A + "bgClr", ShapeColors.Color(pattern.Background ?? StyleColor.FromRgb(0xFFFFFF)))), Order);
+        });
     }
 
     /// <summary>
@@ -85,19 +90,20 @@ public sealed partial class ShapeLook
             if (value is { Stops.Count: < 2 } || value?.Stops.Any(s => !(s.Position is >= 0 and <= 1)) == true)
                 throw new ArgumentException("A gradient has two colors at least, at places from 0 to 1.", nameof(value));
             static string Part(double share, double whole) => ((long)Math.Round(share * whole)).ToString(CultureInfo.InvariantCulture);
-            change(() => Set(Made, value is not { } gradient ? null : new XElement(A + "gradFill", new XAttribute("rotWithShape", "1"),
+            change(() => Set(Made, value is not { } gradient ? null : new XElement(A + "gradFill", new XAttribute("flip", "none"), new XAttribute("rotWithShape", "1"),
                 new XElement(A + "gsLst", gradient.Stops.OrderBy(s => s.Position).Select(s => new XElement(A + "gs", new XAttribute("pos", Part(s.Position, 100000)), ShapeColors.Color(s.Color)))),
                 gradient.Path
                     ? new XElement(A + "path", new XAttribute("path", "rect"), new XElement(A + "fillToRect", new XAttribute("l", Part(gradient.Left, 100000)), new XAttribute("t", Part(gradient.Top, 100000)),
                         new XAttribute("r", Part(gradient.Right, 100000)), new XAttribute("b", Part(gradient.Bottom, 100000))))
-                    : new XElement(A + "lin", new XAttribute("ang", Part((gradient.Degree % 360 + 360) % 360, 60000)), new XAttribute("scaled", "0"))), Order));
+                    : new XElement(A + "lin", new XAttribute("ang", Part((gradient.Degree % 360 + 360) % 360, 60000)), new XAttribute("scaled", "1")),
+                new XElement(A + "tileRect")), Order));
         }
     }
 
     /// <summary>The picture the object is filled with, as its file; null for another fill, or for none.</summary>
     public byte[]? Picture
     {
-        get => Home?.Invoke() is var (package, part) && FillOf(Properties) is { Name.LocalName: "blipFill" } fill && (string?)fill.Element(A + "blip")?.Attribute(R + "embed") is { } id
+        get => Home?.Invoke() is var (book, part) && book.Package is var package && FillOf(Properties) is { Name.LocalName: "blipFill" } fill && (string?)fill.Element(A + "blip")?.Attribute(R + "embed") is { } id
                && package.Relationship(part, id) is { External: false } relationship && package.Exists(relationship.Target) ? package.ReadBytes(relationship.Target) : null;
     }
 
@@ -117,8 +123,8 @@ public sealed partial class ShapeLook
             throw new ArgumentOutOfRangeException(nameof(unit), unit, "A picture stands for more than no units.");
         change(() =>
         {
-            var (package, part) = Home();
-            var id = DrawingMarkup.AddPicture(package, part, picture);
+            var (book, part) = Home();
+            var id = DrawingMarkup.AddPicture(book.Package, part, picture);
             Set(Made, new XElement(A + "blipFill", new XElement(A + "blip", new XAttribute(XNamespace.Xmlns + "r", R.NamespaceName), new XAttribute(R + "embed", id)), new XElement(A + "stretch", new XElement(A + "fillRect"))), Order);
             Laid(layout, unit);
         });
@@ -144,7 +150,10 @@ public sealed partial class ShapeLook
                 throw new InvalidOperationException("Only the columns of a chart have pictures one over the other.");
             return;
         }
-        Charts.ChartXml.Put(element, new XElement(Charts.ChartXml.C + "pictureOptions", new XElement(Charts.ChartXml.C + "pictureFormat", new XAttribute("val", layout switch { PictureLayout.Stack => "stack", PictureLayout.StackByUnit => "stackScale", _ => "stretch" })),
+        element.Elements(Charts.ChartXml.C + "pictureOptions").Remove();
+        if (layout == PictureLayout.Stretch)
+            return;
+        Charts.ChartXml.Put(element, new XElement(Charts.ChartXml.C + "pictureOptions", new XElement(Charts.ChartXml.C + "pictureFormat", new XAttribute("val", layout == PictureLayout.Stack ? "stack" : "stackScale")),
             layout == PictureLayout.StackByUnit ? new XElement(Charts.ChartXml.C + "pictureStackUnit", new XAttribute("val", Charts.ChartXml.Text(unit))) : null), order);
     }
 

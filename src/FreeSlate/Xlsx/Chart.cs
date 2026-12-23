@@ -89,7 +89,22 @@ public sealed partial class Chart
                 ExtendedCharts.Convert(this, value);
             else
                 ChartKinds.Convert(this, value);
+            Remember(value);
         }
+    }
+
+    /// <summary>The kind of a group of series; that of a group without any is the one the chart had last.</summary>
+    internal ChartKind KindOf(XElement group)
+    {
+        var said = ChartXml.KindOf(group);
+        return !ChartSeries.In(group).Any() && Sheet.Workbook.EmptyCharts.TryGetValue(Part, out var known) && known.Said == said ? known.Kind : said;
+    }
+
+    /// <summary>Keeps the kind of a chart without series for those to come (<see cref="Workbook.EmptyCharts"/>).</summary>
+    internal void Remember(ChartKind kind)
+    {
+        if (!Extended && Plot.Elements().Where(e => ChartXml.Groups.Contains(e.Name.LocalName)).ToList() is [var group] && !ChartSeries.In(group).Any())
+            Sheet.Workbook.EmptyCharts[Part] = (ChartXml.KindOf(group), kind);
     }
 
     /// <summary>The groups of series drawn alike: one for a plain chart, one for each kind and each pair of axes of a combination.</summary>
@@ -131,6 +146,9 @@ public sealed partial class Chart
             Set(made, "order", (all.Select(s => (int)(Number(s.Element, "order") ?? 0)).DefaultIfEmpty(-1).Max() + 1).ToString(System.Globalization.CultureInfo.InvariantCulture), ChartXml.Series);
             if (name != null && cell == null)
                 Put(made, new XElement(C + "tx", new XElement(C + "v", name)), ChartXml.Series);
+            // The line points added later do not show is a wider one than that of those a chart is made with (measured).
+            if (kind == ChartKind.Scatter)
+                made.Element(C + "spPr")?.Element(A + "ln")?.SetAttributeValue("w", "25400");
             if (group.Elements(C + "ser").LastOrDefault() is { } last)
                 last.AddAfterSelf(made);
             else
@@ -371,8 +389,11 @@ public sealed partial class Chart
         }), 9525, ["spPr", "extLst"]) { Home = Home }
         : new(() => Plot, "spPr", c => Change(c), 9525, PlotOrder) { Home = Home };
 
-    /// <summary>How the letters of the chart look where a piece of it says nothing else.</summary>
-    public ChartText Text => new(() => Root, c => Change(c), Extended ? ExtendedXml.Space : Space);
+    /// <summary>How the letters of the chart look: set, they are those of all its pieces; the title's are a fifth larger.</summary>
+    public ChartText Text => new(() => Root, c => Change(c), Extended ? ExtendedXml.Space : Space) { Pieces = Extended ? null : Lettered };
+
+    IEnumerable<(XElement, double)> Lettered() => Body.Descendants().Where(e => e.Name.Namespace == C && (e.Element(C + "txPr") ?? e.Element(C + "tx")?.Element(C + "rich")) != null)
+        .Select(e => (e, e.Name.LocalName == "title" && e.Parent == Body ? 1.2 : 1));
 
     /// <summary>Whether the corners of the chart are rounded.</summary>
     public bool RoundedCorners { get => !Extended && Flag(Root, "roundedCorners", false); set => Change("rounded corners", () => Set(Root, "roundedCorners", value, Space)); }
@@ -445,7 +466,7 @@ public sealed partial class ChartGroup
         this.element = element;
     }
 
-    public ChartKind Kind => Extended ? chart.Kind : KindOf(element);
+    public ChartKind Kind => Extended ? chart.Kind : chart.KindOf(element);
 
     public IReadOnlyList<ChartSeries> Series => Extended ? chart.Series : [.. element.Elements(C + "ser").OrderBy(s => Number(s, "order") ?? 0).Select(s => new ChartSeries(chart, s))];
 
@@ -462,14 +483,16 @@ public sealed partial class ChartGroup
         chart.Change(() => Set(element, name, value?.ToString(System.Globalization.CultureInfo.InvariantCulture), Group));
     }
 
-    /// <summary>The room between the columns of two categories, in percent of a column's width: 0 to 500.</summary>
+    /// <summary>The room between the columns of two categories, in percent of a column's width: 0 to 500; of lines that between their bars (<see cref="UpDownBars"/>).</summary>
     public int? GapWidth
     {
-        get => Extended ? ExtendedGap : Whole("gapWidth");
+        get => Extended ? ExtendedGap : (int?)Number(element.Element(C + "upDownBars") ?? element, "gapWidth");
         set
         {
             if (Extended)
                 ExtendedGap = value;
+            else if (element.Element(C + "upDownBars") is { } bars)
+                chart.Change(() => Set(bars, "gapWidth", (value is < 0 or > 500 ? throw new ArgumentOutOfRangeException(nameof(value), value, "The setting lies between 0 and 500.") : value ?? 150).ToString(System.Globalization.CultureInfo.InvariantCulture), ["gapWidth", "upBars", "downBars"]));
             else
                 Change("gapWidth", value, 0, 500, "barChart", "bar3DChart", "ofPieChart");
         }

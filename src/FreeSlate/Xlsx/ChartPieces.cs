@@ -81,7 +81,7 @@ public sealed class ChartWall
 public sealed partial class Chart
 {
     /// <summary>The part the pictures of fills belong to.</summary>
-    internal (Opc.OpcPackage, string) Home() => (Sheet.Workbook.Package, Part);
+    internal (Workbook, string) Home() => (Sheet.Workbook, Part);
 
     // --- The table of values --------------------------------------------------------------------------------------------
 
@@ -145,17 +145,17 @@ public sealed partial class Chart
     public int? HeightPercent { get => (int?)Number(Body.Element(C + "view3D"), "hPercent"); set => Turned("hPercent", value is { } high ? Percent(high, 5, 500, "The height of a chart") : null); }
 
     /// <summary>
-    /// How near one stands to a chart in three dimensions whose edges do not keep their right angles, from 0 (far away) to 100:
-    /// the angle one sees it in.
+    /// How near one stands to a chart in three dimensions whose edges do not keep their right angles, from 0 (far away) to 100.
+    /// Excel keeps even numbers: 45 becomes 44.
     /// </summary>
     public int Perspective
     {
-        get => (int)Math.Round((Number(Body.Element(C + "view3D"), "perspective") ?? 30) / 2);
+        get => (int)(Number(Body.Element(C + "view3D"), "perspective") ?? 30);
         set
         {
             if (value is < 0 or > 100)
                 throw new ArgumentOutOfRangeException(nameof(value), value, "The perspective of a chart lies between 0 and 100.");
-            Turned("perspective", (value * 2).ToString(CultureInfo.InvariantCulture));
+            Turned("perspective", (value / 2 * 2).ToString(CultureInfo.InvariantCulture));
         }
     }
 
@@ -242,6 +242,7 @@ public sealed partial class Chart
     }
 }
 
+// Lines and bars between the values: to a kind that has none of them asking for some does nothing, as in Excel.
 public sealed partial class ChartGroup
 {
     void Only(string setting, params string[] kinds)
@@ -250,9 +251,9 @@ public sealed partial class ChartGroup
             throw new InvalidOperationException($"A chart of the kind {Kind} has no {setting}.");
     }
 
-    void Have(string name, bool shown, string markup)
+    void Have(string name, bool shown, string markup, params string[] kinds)
     {
-        if (shown == (element.Element(C + name) != null))
+        if (shown == (element.Element(C + name) != null) || !kinds.Contains(element.Name.LocalName))
             return;
         chart.Change(() =>
         {
@@ -270,11 +271,7 @@ public sealed partial class ChartGroup
     public bool UpDownBars
     {
         get => element.Element(C + "upDownBars") != null;
-        set
-        {
-            Only("bars between its lines", "lineChart", "stockChart");
-            Have("upDownBars", value, ChartMarkup.UpDownBars(element.Name.LocalName == "stockChart" ? 150 : 219));
-        }
+        set => Have("upDownBars", value, ChartMarkup.BarsBetween, "lineChart", "stockChart");
     }
 
     public ShapeLook UpBarLook => LookOf(() => element.Element(C + "upDownBars")?.Element(C + "upBars"), "bars between its lines");
@@ -285,11 +282,7 @@ public sealed partial class ChartGroup
     public bool HighLowLines
     {
         get => element.Element(C + "hiLowLines") != null;
-        set
-        {
-            Only("lines between its highest and lowest values", "lineChart", "stockChart");
-            Have("hiLowLines", value, ChartMarkup.Gridlines("hiLowLines", 75));
-        }
+        set => Have("hiLowLines", value, ChartMarkup.Gridlines("hiLowLines", 75), "lineChart", "stockChart");
     }
 
     public ShapeLook HighLowLineLook => LookOf(() => element.Element(C + "hiLowLines"), "lines between its highest and lowest values");
@@ -298,11 +291,7 @@ public sealed partial class ChartGroup
     public bool DropLines
     {
         get => element.Element(C + "dropLines") != null;
-        set
-        {
-            Only("lines down to its axis", "lineChart", "line3DChart", "areaChart", "area3DChart", "stockChart");
-            Have("dropLines", value, ChartMarkup.Gridlines("dropLines", 35));
-        }
+        set => Have("dropLines", value, ChartMarkup.Gridlines("dropLines", 35), "lineChart", "line3DChart", "areaChart", "area3DChart", "stockChart");
     }
 
     public ShapeLook DropLineLook => LookOf(() => element.Element(C + "dropLines"), "lines down to its axis");
@@ -313,10 +302,8 @@ public sealed partial class ChartGroup
         get => element.Element(C + "serLines") != null;
         set
         {
-            Only("lines between the parts of its series", "barChart", "ofPieChart");
-            if (value && element.Name.LocalName == "barChart" && Val(element, "grouping") is not ("stacked" or "percentStacked"))
-                throw new InvalidOperationException($"A chart of the kind {Kind} has no lines between the parts of its series.");
-            Have("serLines", value, ChartMarkup.Gridlines("serLines", 35));
+            if (!value || element.Name.LocalName != "barChart" || Val(element, "grouping") is "stacked" or "percentStacked")
+                Have("serLines", value, ChartMarkup.Gridlines("serLines", 35), "barChart", "ofPieChart");
         }
     }
 
@@ -341,12 +328,52 @@ public sealed partial class ChartGroup
                 throw new ArgumentOutOfRangeException(nameof(value), value.Value, "The points of a second plot are told by a number, a value or 0 to 100 percent.");
             chart.Change(() =>
             {
+                if (value.Kind == PieSplitKind.Chosen)
+                {
+                    Choose(element);
+                    return;
+                }
                 Set(element, "splitType", Splits[(int)value.Kind], Group);
-                Set(element, "splitPos", value.Kind is PieSplitKind.Automatic or PieSplitKind.Chosen ? null : Charts.ChartXml.Text(value.Value), Group);
-                if (value.Kind != PieSplitKind.Chosen)
-                    element.Elements(C + "custSplit").Remove();
+                Set(element, "splitPos", value.Kind == PieSplitKind.Automatic ? null : Charts.ChartXml.Text(value.Value), Group);
+                element.Elements(C + "custSplit").Remove();
             });
         }
+    }
+
+    /// <summary>Has the points of the second plot chosen by hand: those to begin with that a rule put there before. The list of them.</summary>
+    internal static XElement Choose(XElement group)
+    {
+        if (Val(group, "splitType") == "cust")
+            return Editing.SheetSections.Child(group, "custSplit", Group);
+        var before = Second(group);
+        Set(group, "splitType", "cust", Group);
+        Set(group, "splitPos", null, Group);
+        var chosen = Editing.SheetSections.Child(group, "custSplit", Group);
+        chosen.ReplaceNodes(before.Select(point => new XElement(C + "secondPiePt", new XAttribute("val", point.ToString(CultureInfo.InvariantCulture)))));
+        return chosen;
+    }
+
+    /// <summary>
+    /// The points of a pie the second plot takes by a rule: so many of the last as are given, those of small values, or, left to
+    /// Excel, the last third of them, rounded up (measured: 1 of 3, 2 of 4 to 6, 3 of 7, 5 of 15, 7 of 20).
+    /// </summary>
+    internal static List<int> Second(XElement group)
+    {
+        var kept = group.Element(C + "ser")?.Element(C + "val")?.Elements().Elements().FirstOrDefault(e => e.Name.LocalName is "numCache" or "numLit");
+        var count = (int)Math.Min(Number(kept, "ptCount") ?? 0, 1 << 12);
+        var values = new double[count];
+        foreach (var point in kept?.Elements(C + "pt") ?? [])
+        {
+            if (Editing.SheetSections.Number(point, "idx") is { } index && index >= 0 && index < count && double.TryParse(point.Element(C + "v")?.Value, NumberStyles.Float, CultureInfo.InvariantCulture, out var value))
+                values[(int)index] = Math.Abs(value);
+        }
+        var (limit, whole) = (Number(group, "splitPos"), values.Sum());
+        return [.. Enumerable.Range(0, count).Where(i => Val(group, "splitType") switch
+        {
+            "val" => values[i] < (limit ?? 0),
+            "percent" => whole > 0 && values[i] / whole * 100 < (limit ?? 0),
+            _ => i >= count - Math.Clamp(limit ?? Math.Ceiling(count / 3.0), 0, count),
+        })];
     }
 
     /// <summary>The size of the second plot, in percent of the pie's: 5 to 200.</summary>

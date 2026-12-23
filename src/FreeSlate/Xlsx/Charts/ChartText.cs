@@ -23,26 +23,40 @@ public sealed class ChartText
         this.order = order;
     }
 
+    /// <summary>Whether the pieces of a text written out are to say each how their letters are, as those of a single label do.</summary>
+    internal bool Written { get; init; }
+
+    /// <summary>The pieces that take these letters over, too, and how much larger theirs are: all of a chart take those of the chart.</summary>
+    internal Func<IEnumerable<(XElement Piece, double Size)>>? Pieces { get; init; }
+
     /// <summary>The looks that say how the letters are: of the texts to come, and of those written out in a title.</summary>
-    static IEnumerable<XElement> Looks(XElement element, string[] order, bool make)
+    IEnumerable<XElement> Looks(XElement element, bool make)
     {
         // The newer kinds of charts say the same in a namespace of their own.
         var ns = element.Name.Namespace;
+        var newer = ns == Charts.ExtendedXml.Cx;
         var body = element.Element(ns + "txPr");
         // Those write the letters of a title out beside its text, too.
-        foreach (var written in new[] { element.Element(ns + "tx")?.Element(ns + "rich"), ns == Charts.ExtendedXml.Cx ? body : null })
+        foreach (var written in new[] { element.Element(ns + "tx")?.Element(ns + "rich"), newer ? body : null })
         {
             foreach (var paragraph in written?.Elements(A + "p") ?? [])
             {
-                if (paragraph.Element(A + "pPr")?.Element(A + "defRPr") is { } usual && written != body)
-                    yield return usual;
+                if (make && !newer && paragraph.Element(A + "pPr")?.Element(A + "defRPr") == null)
+                {
+                    if (paragraph.Element(A + "pPr") == null)
+                        paragraph.AddFirst(new XElement(A + "pPr"));
+                    paragraph.Element(A + "pPr")!.Add(new XElement(A + "defRPr"));
+                }
                 foreach (var run in paragraph.Elements(A + "r"))
                 {
-                    if (run.Element(A + "rPr") == null && make)
+                    if (run.Element(A + "rPr") == null && make && (newer || Written))
                         run.AddFirst(new XElement(A + "rPr"));
-                    if (run.Element(A + "rPr") is { } look)
+                    // Of the classic kinds the paragraph says it; a piece that says something else has to be told, too.
+                    if (run.Element(A + "rPr") is { } look && (newer || Written || look.HasElements || look.Attributes().Any(a => a.Name.LocalName is not ("lang" or "altLang" or "dirty" or "err"))))
                         yield return look;
                 }
+                if (paragraph.Element(A + "pPr")?.Element(A + "defRPr") is { } usual && written != body)
+                    yield return usual;
             }
         }
         if (body == null && make && (element.Element(ns + "tx")?.Element(ns + "rich") == null))
@@ -58,45 +72,62 @@ public sealed class ChartText
             yield return own;
     }
 
-    XElement? Look => Looks(owner(), order, false).LastOrDefault();
+    /// <summary>What the letters say of themselves: the first piece of the text that says it, else the text to come.</summary>
+    T? Said<T>(Func<XElement, T?> read) => Looks(owner(), false).Select(read).FirstOrDefault(said => said != null);
 
-    void Each(Action<XElement> set) => change(() =>
+    void Each(Action<XElement> set) => Each((look, _) => set(look));
+
+    void Each(Action<XElement, double> set) => change(() =>
     {
-        foreach (var look in Looks(owner(), order, true).ToList())
-            set(look);
+        foreach (var (piece, size) in (Pieces?.Invoke() ?? []).Prepend((owner(), 1)).ToList())
+        {
+            foreach (var look in Looks(piece, true).ToList())
+                set(look, size);
+            // Labels that take over the letters of the whole chart no longer have a box fitted to them (measured: the insets of
+            // 38100 and 19050 and the fitting go).
+            if (Pieces != null && piece.Name == C + "dLbls" && piece.Element(C + "txPr")?.Element(A + "bodyPr") is { } box)
+            {
+                box.RemoveNodes();
+                box.Attributes().Where(a => a.Name.LocalName is "lIns" or "tIns" or "rIns" or "bIns").Remove();
+            }
+        }
     });
 
     /// <summary>The name of the font; null for the theme's, or the chart's own.</summary>
     public string? FontName
     {
-        get => (string?)Look?.Element(A + "latin")?.Attribute("typeface") is { } name && !name.StartsWith('+') ? name : null;
+        get => Said(look => (string?)look.Element(A + "latin")?.Attribute("typeface")) is { } name && !name.StartsWith('+') ? name : null;
         set => Each(look =>
         {
-            foreach (var script in new[] { "latin", "cs" })
-                SheetSections.Child(look, script, Letters).ReplaceAttributes(new XAttribute("typeface", value ?? (script == "latin" ? "+mn-lt" : "+mn-cs")));
+            // The classic kinds name it for the letters of eastern Asia, too.
+            foreach (var (script, usual) in new[] { ("latin", "+mn-lt"), ("ea", "+mn-ea"), ("cs", "+mn-cs") })
+            {
+                if (script != "ea" || !look.Ancestors().Any(e => e.Name.Namespace == Charts.ExtendedXml.Cx))
+                    SheetSections.Child(look, script, Letters).ReplaceAttributes(new XAttribute("typeface", value ?? usual));
+            }
         });
     }
 
     /// <summary>The size of the letters in points; null for the chart's own.</summary>
     public double? FontSize
     {
-        get => SheetSections.Number(Look, "sz") / 100;
+        get => Said(look => SheetSections.Number(look, "sz")) / 100;
         set
         {
             if (value is < 1 or > 409)
                 throw new ArgumentOutOfRangeException(nameof(value), value, "Letters are 1 to 409 points large.");
-            Each(look => look.SetAttributeValue("sz", value is { } size ? ((int)Math.Round(size * 100)).ToString(CultureInfo.InvariantCulture) : null));
+            Each((look, scale) => look.SetAttributeValue("sz", value is { } size ? ((int)Math.Round(size * scale * 100)).ToString(CultureInfo.InvariantCulture) : null));
         }
     }
 
-    public bool Bold { get => SheetSections.Flag(Look, "b", false); set => Each(look => look.SetAttributeValue("b", value ? "1" : "0")); }
+    public bool Bold { get => Said(look => (string?)look.Attribute("b")) is "1" or "true"; set => Each(look => look.SetAttributeValue("b", value ? "1" : "0")); }
 
-    public bool Italic { get => SheetSections.Flag(Look, "i", false); set => Each(look => look.SetAttributeValue("i", value ? "1" : "0")); }
+    public bool Italic { get => Said(look => (string?)look.Attribute("i")) is "1" or "true"; set => Each(look => look.SetAttributeValue("i", value ? "1" : "0")); }
 
     /// <summary>The color of the letters; null for the chart's own.</summary>
     public StyleColor? Color
     {
-        get => Look?.Element(A + "solidFill") is { } fill ? ShapeColors.Read(fill) : null;
+        get => Said(look => look.Element(A + "solidFill")) is { } fill ? ShapeColors.Read(fill) : null;
         set => Each(look =>
         {
             look.Elements().Where(e => e.Name.LocalName is "noFill" or "solidFill" or "gradFill" or "pattFill").Remove();
@@ -125,7 +156,7 @@ public sealed class ChartText
     {
         var element = owner();
         var ns = element.Name.Namespace;
-        _ = Looks(element, order, true).Count();
+        _ = Looks(element, true).Count();
         foreach (var body in new[] { element.Element(ns + "tx")?.Element(ns + "rich"), element.Element(ns + "txPr") })
         {
             body?.Element(A + "bodyPr")?.SetAttributeValue("rot", (rotation is { } degrees ? -degrees * 60000L : -60000000).ToString(CultureInfo.InvariantCulture));

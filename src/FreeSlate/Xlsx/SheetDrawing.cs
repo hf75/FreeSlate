@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Text;
 using System.Xml.Linq;
 using FreeSlate.Xlsx.Editing;
 using FreeSlate.Xlsx.Styles;
@@ -344,17 +345,38 @@ public sealed class SheetDrawing
     });
 
     /// <summary>The object's element for a drawing of another sheet, which names the chart's part by a relationship of its own.</summary>
-    internal XElement Frame(string drawing, int number, string name)
+    /// <param name="alone">Whether the drawing is that of a sheet the chart has for itself.</param>
+    internal XElement Frame(string drawing, int number, string name, bool alone)
     {
         var link = ChartRelationship ?? throw new InvalidOperationException("The object is no chart.");
         var held = Shape;
         var made = new XElement(held.Ancestors().FirstOrDefault(e => e.Name.LocalName == "AlternateContent" && e.Parent == Anchor) ?? held);
-        var id = SheetParts.Relate(Sheet.Workbook.Package, drawing, link.Target, link.Type);
-        foreach (var chart in made.DescendantsAndSelf().Where(e => e.Name.LocalName == "chart").Attributes(R + "id"))
+        var (package, culture) = (Sheet.Workbook.Package, Sheet.Workbook.Culture);
+        var id = SheetParts.Relate(package, drawing, link.Target, link.Type);
+        var frame = made.DescendantsAndSelf(Xdr + "graphicFrame").First();
+        foreach (var chart in frame.Descendants().Where(e => e.Name.LocalName == "chart").Attributes(R + "id"))
             chart.Value = id;
-        var said = made.DescendantsAndSelf(Xdr + "cNvPr").First();
+        var said = frame.Descendants(Xdr + "cNvPr").First();
         said.SetAttributeValue("id", number.ToString(CultureInfo.InvariantCulture));
         said.SetAttributeValue("name", name);
+        // On a sheet of its own the chart says that it is in no group.
+        var newer = made.Name.LocalName == "AlternateContent";
+        frame.Descendants(Xdr + "cNvGraphicFramePr").First().ReplaceNodes(alone ? new XElement(A + "graphicFrameLocks", newer ? null : new XAttribute("noGrp", "1")) : null);
+        if (made.Elements().FirstOrDefault(e => e.Name.LocalName == "Fallback") is not { } fallback)
+            return made;
+        if (alone)
+        {
+            var part = SheetParts.Free(package, "/xl/charts/chart", ".xml");
+            var (box, chart, note) = Charts.ExtendedMarkup.Alone(SheetParts.Add(package, drawing, part, [], Charts.ChartMarkup.PartType, Charts.ChartMarkup.PartContent), "rId1", culture);
+            package.Replace(part, Encoding.UTF8.GetBytes(chart));
+            SheetParts.Add(package, part, SheetParts.Free(package, "/xl/drawings/drawing", ".xml"), Encoding.UTF8.GetBytes(note), "http://schemas.openxmlformats.org/officeDocument/2006/relationships/chartUserShapes", "application/vnd.openxmlformats-officedocument.drawingml.chartshapes+xml");
+            fallback.ReplaceNodes(box);
+        }
+        else if (fallback.Element(Xdr + "graphicFrame") != null)
+        {
+            // Laid at its place it takes the size of the chart.
+            fallback.ReplaceNodes(Charts.ExtendedMarkup.Note((0, 0, 0, 0), culture));
+        }
         return made;
     }
 

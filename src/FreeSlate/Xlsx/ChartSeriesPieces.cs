@@ -108,6 +108,9 @@ public sealed partial class ChartSeries
                 had?.Remove();
                 return;
             }
+            // The bars both ways end alike.
+            if (ErrorElement(!across) is { } beside)
+                Set(beside, "noEndCap", !value.Cap, ErrorPieces);
             var made = ChartMarkup.Parse(ChartMarkup.Errors(value, Amounts[(int)value.Amount], Group.Name.LocalName != "barChart", across,
                 value.Amount == ErrorAmount.Custom ? OwnAmounts("plus", value.PlusValues) + OwnAmounts("minus", value.MinusValues) : ""));
             // The bars of a series keep their look.
@@ -116,7 +119,7 @@ public sealed partial class ChartSeries
             if (had != null)
                 had.ReplaceWith(made);
             else if (ErrorElement(!across) is { } other)
-                (across ? new Action<object>(other.AddBeforeSelf) : other.AddAfterSelf)(made);
+                (across ? new Action<object>(other.AddAfterSelf) : other.AddBeforeSelf)(made);
             else
                 Put(Element, made, Series);
         }, value?.Amount == ErrorAmount.Custom);

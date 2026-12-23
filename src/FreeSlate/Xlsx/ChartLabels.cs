@@ -6,6 +6,25 @@ namespace FreeSlate.Xlsx;
 
 using static Charts.ChartXml;
 
+/// <summary>What a field in the text of a label shows.</summary>
+public enum LabelField
+{
+    /// <summary>The value of the point; of points and bubbles that on the second axis.</summary>
+    Value,
+
+    /// <summary>The name of its category, or the x value of points and bubbles.</summary>
+    Category,
+    Series,
+    Percent,
+    BubbleSize,
+
+    /// <summary>The text of the point's cell among those the series takes labels from (<see cref="ChartSeries.LabelCells"/>).</summary>
+    CellRange,
+
+    /// <summary>The text of one cell.</summary>
+    Cell,
+}
+
 // Labels beside what the values themselves say: the texts of cells, lines that lead to them, and those of single points.
 public sealed partial class ChartSeries
 {
@@ -43,8 +62,6 @@ public sealed partial class ChartSeries
                     labels = Label(false);
                 }
                 ChartExtensions.SetLabel(labels, "showDataLabelsRange", true);
-                if (ChartExtensions.Find(labels, "showLeaderLines") == null)
-                    ChartExtensions.SetLabel(labels, "showLeaderLines", false);
                 var range = ChartExtensions.Made(new XElement(C15 + "datalabelsRange", new XElement(C15 + "f", formula)));
                 // It stands behind names that are put aside.
                 if (ChartExtensions.List(Element).Elements(C + "ext").LastOrDefault(e => e.Elements().Any(p => p.Name == C15 + "filteredSeriesTitle" || p.Name == C15 + "filteredCategoryTitle")) is { } aside)
@@ -64,6 +81,9 @@ public sealed partial class ChartSeries
         var made = ChartMarkup.Parse(ChartMarkup.Labels);
         if (!values)
             Set(made, "showVal", false, ChartXml.Labels);
+        // Only pies had lines to their labels from the beginning: the others say of theirs in an extension.
+        if (!OfPie)
+            ChartExtensions.SetLabel(made, "showLeaderLines", false);
         Put(Element, made, Series);
         // The lines to labels drawn away from their slices are those of the series now.
         if (Group.Element(C + "dLbls") is { } common && common.Element(C + "showLeaderLines") != null)
@@ -102,6 +122,9 @@ public sealed partial class ChartSeries
         if (OfPie)
         {
             Set(labels, "showLeaderLines", shown, ChartXml.Labels);
+            // What the chart says of all its series says the same.
+            if (Group.Element(C + "dLbls") is { } all)
+                Set(all, "showLeaderLines", shown, ChartXml.Labels);
             if (!shown)
                 labels.Elements(C + "leaderLines").Remove();
             else if (labels.Element(C + "leaderLines") == null)
@@ -249,8 +272,14 @@ public sealed partial class ChartSeries
             // A label nobody asked to show anything shows its text for the value.
             if (!Shown.Any(s => Flag(label, s, true)))
                 Set(label, "showVal", true, OnePieces);
+            ChartExtensions.Remove(label, "dlblFieldTable");
             if (cell != null)
+            {
                 Put(label, new XElement(C + "tx", new XElement(C + "strRef", new XElement(C + "f", cell))), OnePieces);
+                // The cell stands in a table of fields, too, by which versions that know these find it.
+                var id = new Guid(0x4C46534C, (short)Index, (short)index, new byte[8]);
+                ChartExtensions.PutLabel(label, new XElement(C15 + "dlblFieldTable", new XElement(C15 + "dlblFTEntry", new XElement(C15 + "txfldGUID", id.ToString("B").ToUpperInvariant()), new XElement(C15 + "f", cell))));
+            }
             else
             {
                 var had = label.Element(C + "tx")?.Element(C + "rich");
@@ -260,15 +289,69 @@ public sealed partial class ChartSeries
                 Put(label, new XElement(C + "tx", new XElement(C + "rich", new XElement(body), new XElement(A + "lstStyle"), text!.Replace("\r\n", "\n", StringComparison.Ordinal).Split('\n')
                     .Select(line => new XElement(A + "p", look == null ? null : new XElement(look), line.Length > 0 ? new XElement(A + "r", new XElement(letters), new XElement(A + "t", line)) : null)))), OnePieces);
             }
-            ChartExtensions.SetLabel(label, "showDataLabelsRange", false);
+            ChartExtensions.SetLabel(label, "showDataLabelsRange", LabelCells != null);
+        }, true);
+    }
+
+    internal void AddField(int index, LabelField field, string? formula)
+    {
+        chart.Classic("fields in labels");
+        if (field == LabelField.Cell != (formula != null))
+            throw new ArgumentException("A field for the text of a cell names it, the others do not.", nameof(formula));
+        if (field == LabelField.CellRange && LabelCells == null)
+            throw new InvalidOperationException("The series takes no labels from cells.");
+        var points = Group.Name.LocalName is "scatterChart" or "bubbleChart";
+        var (type, usual) = field switch
+        {
+            LabelField.Value => points ? ("YVALUE", "[Y VALUE]") : ("VALUE", "[VALUE]"), LabelField.Category => points ? ("XVALUE", "[X VALUE]") : ("CATEGORYNAME", "[CATEGORY NAME]"), LabelField.Series => ("SERIESNAME", "[SERIES NAME]"),
+            LabelField.Percent => ("PERCENTAGE", "[PERCENTAGE]"), LabelField.BubbleSize => ("BUBBLESIZE", "[BUBBLE SIZE]"), LabelField.CellRange => ("CELLRANGE", "[CELLRANGE]"), LabelField.Cell => ("CELLREF", "[CELLREF]"),
+            _ => throw new ArgumentOutOfRangeException(nameof(field), field, "A label has no such field."),
+        };
+        var cell = formula == null ? null : ChartSource.Line(chart.Sheet, formula);
+        chart.Change(() =>
+        {
+            var label = MakeLabel(index);
+            if (!Shown.Any(s => Flag(label, s, true)))
+                Set(label, "showVal", true, OnePieces);
+            if (label.Element(C + "tx")?.Element(C + "rich") is not { } rich)
+            {
+                // A text of a cell goes, with its place in the table of fields.
+                ChartExtensions.Remove(label, "dlblFieldTable");
+                Put(label, new XElement(C + "tx", rich = new XElement(C + "rich", new XElement(A + "bodyPr"), new XElement(A + "lstStyle"), new XElement(A + "p"))), OnePieces);
+            }
+            var paragraph = rich.Elements(A + "p").Last();
+            var letters = paragraph.Elements().LastOrDefault(e => e.Element(A + "rPr") != null)?.Element(A + "rPr") ?? new XElement(A + "rPr", new XAttribute("lang", "en-US"));
+            paragraph.Elements(A + "endParaRPr").Remove();
+            // The fields of a label are told apart by their number: a file says for each of a cell which cell it is.
+            var id = new Guid(0x4C46534C, (short)Index, (short)rich.Descendants(A + "fld").Count(), BitConverter.GetBytes((long)index)).ToString("B").ToUpperInvariant();
+            paragraph.Add(new XElement(A + "fld", new XAttribute("id", id), new XAttribute("type", type), new XElement(letters), new XElement(A + "pPr"), new XElement(A + "t", usual)));
+            var table = ChartExtensions.Find(label, "dlblFieldTable") ?? ChartExtensions.PutLabel(label, new XElement(C15 + "dlblFieldTable"));
+            if (cell != null)
+                table.Add(new XElement(C15 + "dlblFTEntry", new XElement(C15 + "txfldGUID", id), new XElement(C15 + "f", cell)));
+            ChartExtensions.SetLabel(label, "showDataLabelsRange", LabelCells != null);
         }, true);
     }
 
     internal ChartText LabelTextOf(int index) => new(() => OneLabel(index) ?? LabelElement, c => chart.Change(() =>
     {
-        LookedLabel(index);
+        Lettered(LookedLabel(index));
         c();
-    }), OnePieces);
+    }), OnePieces) { Written = true };
+
+    /// <summary>A text of its own, which so far looks as the labels do, takes their letters over to have some of its own: the first line all of them.</summary>
+    static void Lettered(XElement label)
+    {
+        if (label.Element(C + "tx")?.Element(C + "rich") is not { } text || label.Element(C + "txPr") is not { } usual || text.Elements(A + "p").Any(p => p.Element(A + "pPr") != null))
+            return;
+        if (usual.Element(A + "bodyPr") is { } body)
+            text.Element(A + "bodyPr")?.ReplaceWith(new XElement(body));
+        var look = usual.Element(A + "p")?.Element(A + "pPr");
+        foreach (var line in text.Elements(A + "p"))
+        {
+            line.AddFirst(look != null ? new XElement(look) : new XElement(A + "pPr", new XElement(A + "defRPr")));
+            look = null;
+        }
+    }
 
     internal ShapeLook LabelLookOf(int index) => new(() => OneLabel(index) ?? LabelElement, "spPr", c => chart.Change(() =>
     {
@@ -287,6 +370,13 @@ public sealed partial class ChartPoint
 
     /// <summary>The cell whose text the label of the point shows: =Sheet1!$A$1; null for none.</summary>
     public string? CaptionFormula { get => series.CaptionFormulaOf(Index); set => series.CaptionOf(Index, null, value); }
+
+    /// <summary>
+    /// Adds a field to the end of the label's own text, which shows what it stands for as it is at the time: after
+    /// <c>Caption = "Record: "</c> the value, say. A label without a text of its own shows the field alone.
+    /// </summary>
+    /// <param name="cell">The cell whose text a field of the kind <see cref="LabelField.Cell"/> shows: =Sheet1!$A$1.</param>
+    public void AddField(LabelField field, string? cell = null) => series.AddField(Index, field, cell);
 
     /// <summary>How the letters of the point's label look.</summary>
     public ChartText LabelText => series.LabelTextOf(Index);
@@ -329,8 +419,6 @@ public sealed partial class ChartPoint
                     marker.Elements(C + "symbol").Remove();
                 else
                     Set(marker, "symbol", value.ToString().ToLowerInvariant(), ChartXml.Marker);
-                if (series.Element.Parent?.Name.LocalName == "lineChart")
-                    Set(series.Element.Parent, "marker", true, Group);
             });
         }
     }
@@ -367,16 +455,15 @@ public sealed partial class ChartPoint
     /// <summary>Whether the point of a pie with a second plot stands in that one. The points are chosen one by one then (<see cref="PieSplitKind.Chosen"/>).</summary>
     public bool InSecondPlot
     {
-        get => series.Element.Parent is { Name.LocalName: "ofPieChart" } group && Val(group, "splitType") == "cust" && (group.Element(C + "custSplit")?.Elements(C + "secondPiePt").Any(p => (string?)p.Attribute("val") == Index.ToString(CultureInfo.InvariantCulture)) ?? false);
+        get => series.Element.Parent is { Name.LocalName: "ofPieChart" } group && (Val(group, "splitType") != "cust" ? ChartGroup.Second(group).Contains(Index)
+            : group.Element(C + "custSplit")?.Elements(C + "secondPiePt").Any(p => (string?)p.Attribute("val") == Index.ToString(CultureInfo.InvariantCulture)) ?? false);
         set
         {
             if (series.Extended || series.Element.Parent is not { Name.LocalName: "ofPieChart" } group)
                 throw new InvalidOperationException("Only a pie with a second plot has points in it.");
             chart.Change(() =>
             {
-                Set(group, "splitType", "cust", Group);
-                Set(group, "splitPos", null, Group);
-                var chosen = Editing.SheetSections.Child(group, "custSplit", Group);
+                var chosen = ChartGroup.Choose(group);
                 chosen.Elements(C + "secondPiePt").Where(p => (string?)p.Attribute("val") == Index.ToString(CultureInfo.InvariantCulture)).Remove();
                 if (!value)
                     return;

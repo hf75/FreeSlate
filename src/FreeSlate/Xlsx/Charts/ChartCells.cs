@@ -190,7 +190,7 @@ sealed class ChartCells
                     continue;
                 for (var k = 0; k < columns.Count && count + k < 2; k++)
                 {
-                    read.Format = sheet.Style(r, columns[k]).NumberFormatCode;
+                    read.Format = Code(sheet, r, columns[k]);
                     if (count + k == 0)
                         read.FirstFormat = read.Format;
                 }
@@ -198,7 +198,7 @@ sealed class ChartCells
                 {
                     var value = sheet[r, columns[k]];
                     if (value.Kind != ValueKind.Empty)
-                        read.Filled.Add(new Held((int)count + k, value, sheet, r, columns[k], sheet.Style(r, columns[k]).NumberFormatCode));
+                        read.Filled.Add(new Held((int)count + k, value, sheet, r, columns[k], Code(sheet, r, columns[k])));
                 }
                 count += columns.Count;
                 if (r <= used.LastRow)
@@ -208,6 +208,9 @@ sealed class ChartCells
         read.Count = (int)Math.Min(count, Most);
         return read;
     }
+
+    /// <summary>The number format of a cell; a file may name the general one in capitals.</summary>
+    static string Code(Worksheet sheet, int row, int column) => sheet.Style(row, column).NumberFormatCode is var code && code.Equals("General", StringComparison.OrdinalIgnoreCase) ? "General" : code;
 
     /// <summary>What a cell shows, as charts write it.</summary>
     public static string Text(in Held held, Workbook book) => held.Value.Kind switch

@@ -213,14 +213,17 @@ sealed class SheetDrawings
     void Live(XElement shape)
     {
         var package = book.Package;
-        foreach (var chart in shape.Descendants(Ns.C + "chart"))
+        foreach (var chart in shape.Descendants().Where(e => e.Name == Ns.C + "chart" || e.Name == Charts.ExtendedXml.Cx + "chart"))
         {
             if (presentation == null || chart.Attribute(Ns.R + "id")?.Value is not { } id || package.Relationship(part, id) is not { External: false } link
                 || !package.Exists(link.Target) || !live.Add(link.Target))
                 continue;
             try
             {
-                ChartValues.Fill(presentation.Load(link.Target), sheet);
+                if (chart.Name == Ns.C + "chart")
+                    ChartValues.Fill(presentation.Load(link.Target), sheet);
+                else
+                    ExtendedValues.Fill(presentation.Load(link.Target), sheet);
             }
             catch (System.Xml.XmlException)
             {

@@ -8,8 +8,8 @@ namespace FreeSlate.Xlsx;
 public sealed partial class Chart
 {
     /// <summary>
-    /// Moves the chart onto another sheet, as Excel's dialog for it does: it keeps its cells, its looks and its size. A sheet of
-    /// its own that it leaves goes.
+    /// Moves the chart onto another sheet, as Excel's dialog for it does: it keeps its cells, its looks, its place and its size,
+    /// and the sheet comes to the front. A sheet of its own that it leaves goes.
     /// </summary>
     public void MoveTo(Worksheet sheet)
     {
@@ -27,11 +27,12 @@ public sealed partial class Chart
         Drawing = sheet.TakeChart(Drawing, alone);
         if (alone)
             from.Workbook.DeleteSheet(from);
+        sheet.Workbook.ActiveSheet = sheet;
     }
 
     /// <summary>
-    /// Moves the chart to a sheet of its own before the one it lay on: a sheet without cells, which shows the chart alone and
-    /// prints it as large as its paper.
+    /// Moves the chart to a sheet of its own before the one it lay on: a sheet without cells, which comes to the front, shows the
+    /// chart alone and prints it as large as its paper.
     /// </summary>
     /// <param name="name">The name of the sheet; null for the one Excel finds: Chart1, Chart2 …</param>
     public Worksheet MoveToNewSheet(string? name = null)
@@ -46,6 +47,7 @@ public sealed partial class Chart
         }
         var made = from.Workbook.AddChartSheet(name, from, Drawing);
         Drawing = made.Drawings[0];
+        from.Workbook.ActiveSheet = made;
         return made;
     }
 }
@@ -56,9 +58,9 @@ public sealed partial class Worksheet
     /// <param name="fresh">Whether the object begins in the size of a new chart: it had none among cells before.</param>
     internal SheetDrawing TakeChart(SheetDrawing moved, bool fresh)
     {
-        var (width, height) = fresh ? (360, 216) : (moved.Width, moved.Height);
-        var made = AddObject(Points(0, 0, width, height), null, ObjectNames.Chart(Workbook.Culture), (drawing, id, name) => moved.Frame(drawing, id, name));
-        made.Place(made.Left, made.Top, width, height);
+        var (left, top, width, height) = fresh ? (0, 0, 360, 216) : (moved.Left, moved.Top, moved.Width, moved.Height);
+        var made = AddObject(Points(left, top, width, height), null, ObjectNames.Chart(Workbook.Culture), (drawing, id, name) => moved.Frame(drawing, id, name, false));
+        made.Place(left, top, width, height);
         moved.Release();
         return made;
     }
