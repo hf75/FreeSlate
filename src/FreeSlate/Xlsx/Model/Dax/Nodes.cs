@@ -82,19 +82,91 @@ abstract class ScalarNode(DaxType type) : Node
         }
     }
 
+    /// <summary>
+    /// The values for all of a block, where an error is one of its element alone: that has a blank, and the error stands in its place of a list.
+    /// </summary>
+    public ModelValue[] Values(Block block, DaxException?[] errors)
+    {
+        var values = new ModelValue[block.Count];
+        Part(block, null);
+        return values;
+
+        void Part(Block part, int[]? places)
+        {
+            var own = places == null ? values : new ModelValue[part.Count];
+            try
+            {
+                Fill(part, own);
+            }
+            catch (DaxException e) when (e.Error == DaxError.Value)
+            {
+                if (part.Count > 1)
+                {
+                    // Mostly few cells fail: they are looked for by halves.
+                    var half = part.Count / 2;
+                    Half(Enumerable.Range(0, half));
+                    Half(Enumerable.Range(half, part.Count - half));
+                    return;
+                }
+                try
+                {
+                    FillOneByOne(part, own);
+                }
+                catch (DaxException one) when (one.Error == DaxError.Value)
+                {
+                    (own[0], errors[places?[0] ?? 0]) = (default, one);
+                }
+            }
+            if (places == null)
+                return;
+            for (var i = 0; i < own.Length; i++)
+                values[places[i]] = own[i];
+
+            void Half(IEnumerable<int> elements)
+            {
+                int[] some = [.. elements];
+                Part(part.Take(some), places == null ? some : Array.ConvertAll(some, e => places[e]));
+            }
+        }
+    }
+
+    /// <summary>
+    /// How many rows are calculated in one go where more would win nothing: what is left behind on the way stays small then, and the run can be ended
+    /// in between.
+    /// </summary>
+    const int Most = 1 << 16;
+
     /// <summary>The values for all of a block; where the quick way meets an error, one after the other, as the formula is written.</summary>
     public ModelValue[] Values(Block block)
     {
         var values = new ModelValue[block.Count];
-        try
+        if (block.Count <= Most || UsesFilters)
         {
-            Fill(block, values);
+            Part(block, values);
+            return values;
         }
-        catch (DaxException e) when (e.Error == DaxError.Value)
+        var part = new ModelValue[Most];
+        for (var from = 0; from < values.Length; from += part.Length)
         {
-            FillOneByOne(block, values);
+            block.Frame.Run.Step();
+            if (values.Length - from < part.Length)
+                part = new ModelValue[values.Length - from];
+            Part(block.Take([.. Enumerable.Range(from, part.Length)]), part);
+            part.CopyTo(values, from);
         }
         return values;
+
+        void Part(Block some, ModelValue[] into)
+        {
+            try
+            {
+                Fill(some, into);
+            }
+            catch (DaxException e) when (e.Error == DaxError.Value)
+            {
+                FillOneByOne(some, into);
+            }
+        }
     }
 }
 
@@ -174,16 +246,11 @@ sealed partial class Run(ModelStore store, DaxOptions options)
     public readonly Dictionary<(ColumnStore, ColumnStore), int[]?> Paths = [];
 
     Random? random;
-    int steps;
 
-    public Random Random => random ??= options.Seed is { } seed ? new Random(seed) : new Random();
+    public Random Random => random ??= Options.Seed is { } seed ? new Random(seed) : new Random();
 
-    /// <summary>Counts a step and now and then looks whether the run is to end.</summary>
-    public void Step()
-    {
-        if ((++steps & 0xFF) == 0)
-            Options.Cancellation.ThrowIfCancellationRequested();
-    }
+    /// <summary>Looks whether the run is to end: after each piece of work that may be a long one.</summary>
+    public void Step() => Options.Cancellation.ThrowIfCancellationRequested();
 
     /// <summary>Refuses tables beyond the limit of the run.</summary>
     public int Fits(long rows)

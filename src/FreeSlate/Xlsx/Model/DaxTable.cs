@@ -13,9 +13,11 @@ public sealed record DaxColumn(string Name, ModelType? Type, string Format, Mode
 public sealed class DaxTable
 {
     readonly ModelValue[][] values;
+    readonly DaxException?[]?[]? errors;
     readonly Culture culture;
 
-    internal DaxTable(IReadOnlyList<DaxColumn> columns, ModelValue[][] values, int rows, Culture culture) => (Columns, this.values, Rows, this.culture) = (columns, values, rows, culture);
+    internal DaxTable(IReadOnlyList<DaxColumn> columns, ModelValue[][] values, int rows, Culture culture, DaxException?[]?[]? errors = null) =>
+        (Columns, this.values, Rows, this.culture, this.errors) = (columns, values, rows, culture, errors);
 
     public IReadOnlyList<DaxColumn> Columns { get; }
 
@@ -28,6 +30,12 @@ public sealed class DaxTable
     /// <summary>All values of a column.</summary>
     public ReadOnlySpan<ModelValue> Values(int column) => values[column];
 
-    /// <summary>A value as its column shows it: with the column's format, in the model's language.</summary>
-    public string Text(int row, int column) => DaxFormat.Show(this[row, column], Columns[column].Format, culture);
+    /// <summary>
+    /// Why a cell has no value, where formulas are calculated for many cells at once (<see cref="DataModel.Cells"/>, <see cref="DataModel.Group"/>):
+    /// null where it has one, also where that is a blank. A formula that is wrong has the same error in every cell.
+    /// </summary>
+    public DaxException? Error(int row, int column) => errors?[column]?[row];
+
+    /// <summary>A value as its column shows it: with the column's format, in the model's language; "#ERROR" where there is an error.</summary>
+    public string Text(int row, int column) => Error(row, column) != null ? "#ERROR" : DaxFormat.Show(this[row, column], Columns[column].Format, culture);
 }

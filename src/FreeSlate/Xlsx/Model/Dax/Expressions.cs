@@ -440,12 +440,16 @@ sealed class ConditionsNode : ScalarNode
     }
 
     /// <summary>What is left to calculate once the parts that are the same everywhere are: a value, an error, or the other parts.</summary>
-    sealed record Plan(ModelValue Value, DaxException? Error, ScalarNode[]? Open);
+    sealed record Plan(ModelValue Value, DaxException? Error, ScalarNode[]? Open)
+    {
+        /// <summary>The run it was made for: in another it may be another time, or another user who asks.</summary>
+        public Run? Run { get; init; }
+    }
 
     Plan Known(Frame frame, FilterContext filters)
     {
-        if (plan != null)
-            return plan;
+        if (plan is { } made && ReferenceEquals(made.Run, frame.Run))
+            return made;
         var known = At(0);
         for (var i = 1; i < parts.Length; i++)
         {
@@ -463,7 +467,7 @@ sealed class ConditionsNode : ScalarNode
             else if (known.Open != null)
                 known = known with { Open = [.. known.Open, parts[i]] };
         }
-        return plan = known;
+        return plan = known with { Run = frame.Run };
 
         Plan At(int i)
         {

@@ -48,12 +48,13 @@ sealed class Program
 
         Body? body;
         DaxException? error;
-        bool open;
+        bool open, isNewer;
 
         /// <summary>The formula made ready.</summary>
         /// <exception cref="DaxException">It cannot be: it is wrong, or calls itself.</exception>
         public Body Body(Program program)
         {
+            program.Newer |= isNewer;
             if (body != null)
                 return body;
             if (error != null)
@@ -61,6 +62,8 @@ sealed class Program
             if (open)
                 throw new DaxException(DaxError.Circle, $"The measure [{Name}] needs its own result.");
             open = true;
+            var before = program.Newer;
+            program.Newer = false;
             try
             {
                 var binder = new Binder(program, Home);
@@ -74,6 +77,8 @@ sealed class Program
             finally
             {
                 open = false;
+                isNewer = program.Newer;
+                program.Newer |= before;
             }
         }
     }

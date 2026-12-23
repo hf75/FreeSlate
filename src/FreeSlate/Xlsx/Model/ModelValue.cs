@@ -49,6 +49,12 @@ public readonly struct ModelValue : IEquatable<ModelValue>
     /// <summary>A date, given in days since 30 December 1899.</summary>
     public static ModelValue OfDate(double days) => new(ModelType.Date, BitConverter.DoubleToInt64Bits(days));
 
+    public static implicit operator ModelValue(string text) => Of(text);
+    public static implicit operator ModelValue(long number) => Of(number);
+    public static implicit operator ModelValue(double number) => Of(number);
+    public static implicit operator ModelValue(bool logical) => Of(logical);
+    public static implicit operator ModelValue(DateTime date) => OfDate(Dax.DaxDates.Number(date));
+
     public bool IsBlank => kind == 0;
 
     /// <summary>What the value is as one number: 0 for a blank, else its type and one.</summary>

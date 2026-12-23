@@ -211,7 +211,7 @@ sealed class TupleIndex
         this.widths = [.. widths.Select(w => (long)Math.Max(w, 1))];
         (wide, dense) = (new Dictionary<long, int>?[columns.Length], new int[]?[columns.Length]);
         Ids = new int[rows];
-        Count = rows == 0 ? 0 : 1;
+        Count = columns.Length == 0 && rows == 0 ? 0 : 1;
         for (var i = 0; i < columns.Length; i++)
         {
             var (codes, width) = (columns[i], this.widths[i]);

@@ -17,15 +17,13 @@ sealed class ColumnStore
     public readonly ModelColumn? Model;
 
     /// <summary>For each row the code of its value.</summary>
-    public readonly int[] Codes;
+    public int[] Codes => (content ?? Load()).Codes;
 
     /// <summary>The value of each code; the first is the blank.</summary>
-    public readonly ModelValue[] Values;
-
-    /// <summary>The values as the model keeps them.</summary>
-    public readonly ModelData Data;
+    public ModelValue[] Values => (content ?? Load()).Values;
 
     readonly Collation collation;
+    Content? content;
     int[]? ranks;
     int[]? starts, places;
     long[]? wholes;
@@ -33,25 +31,53 @@ sealed class ColumnStore
     Dictionary<ModelValue, int>? codes;
     bool? unique;
 
-    public ColumnStore(TableStore table, int index, string name, ModelData data, ModelColumn? model)
+    /// <summary>What a column holds, read when somebody asks for it: a file keeps its columns packed until then.</summary>
+    /// <param name="Data">The values as the model keeps them.</param>
+    sealed record Content(int[] Codes, ModelValue[] Values, ModelData Data);
+
+    /// <summary>A column of the model.</summary>
+    public ColumnStore(TableStore table, int index, ModelColumn model)
     {
-        (Table, Index, Name, Data, Model) = (table, index, name, data, model);
-        Type = DaxTypes.Of(data.Type);
+        (Table, Index, Name, Model, Type) = (table, index, model.Name, model, DaxTypes.Of(model.Type));
         collation = table.Model.Collation;
-        (Codes, Values) = (data.CodeArray, data.DistinctArray);
-        // Texts lose the blanks behind them when they come into a model (measured: "a " is "a" there).
-        if (data.Type == ModelType.Text && Array.Exists(Values, v => v.Kind == ModelValue.TextKind && v.Text.EndsWith(' ')))
-            Values = Array.ConvertAll(Values, v => v.Kind == ModelValue.TextKind && v.Text.EndsWith(' ') ? ModelValue.Of(v.Text.TrimEnd(' ')) : v);
-        if (data.Type is ModelType.Text or ModelType.DecimalNumber or ModelType.Date)
-            (Codes, Values, codes) = Merged(Codes, Values, collation);
+    }
+
+    /// <summary>A column a query defines.</summary>
+    public ColumnStore(TableStore table, int index, string name, ModelData data)
+    {
+        (Table, Index, Name, Type) = (table, index, name, DaxTypes.Of(data.Type));
+        collation = table.Model.Collation;
+        content = Read(data);
     }
 
     /// <summary>The same column in a table that was read again, with what was worked out from its values.</summary>
-    public ColumnStore(TableStore table, int index, string name, ColumnStore same)
+    public ColumnStore(TableStore table, int index, ColumnStore same)
     {
-        (Table, Index, Name, Data, Model, Type, collation) = (table, index, name, same.Data, same.Model, same.Type, same.collation);
-        (Codes, Values, ranks, starts, places) = (same.Codes, same.Values, same.ranks, same.starts, same.places);
-        (wholes, numbers, codes, unique) = (same.wholes, same.numbers, same.codes, same.unique);
+        (Table, Index, Name, Model, Type, collation) = (table, index, same.Model?.Name ?? same.Name, same.Model, same.Type, same.collation);
+        (content, ranks, starts, places) = (same.content, same.ranks, same.starts, same.places);
+        (wholes, numbers, codes, unique, calendar) = (same.wholes, same.numbers, same.codes, same.unique, same.calendar);
+    }
+
+    /// <summary>Whether it stands for a column of the model whose values are those it had.</summary>
+    public bool IsOf(ModelColumn column) => ReferenceEquals(Model, column) && Type == DaxTypes.Of(column.Type) && (content == null || ReferenceEquals(content.Data, column.LoadedData));
+
+    Content Load()
+    {
+        // The model reads a column of a file once, for whoever comes first.
+        lock (Table.Model.Model.StoreLock)
+            return content ??= Read(Model!.Data);
+    }
+
+    Content Read(ModelData data)
+    {
+        var (codes, values) = (data.CodeArray, data.DistinctArray);
+        // Texts lose the blanks behind them when they come into a model (measured: "a " is "a" there).
+        if (data.Type == ModelType.Text && Array.Exists(values, v => v.Kind == ModelValue.TextKind && v.Text.EndsWith(' ')))
+            values = Array.ConvertAll(values, v => v.Kind == ModelValue.TextKind && v.Text.EndsWith(' ') ? ModelValue.Of(v.Text.TrimEnd(' ')) : v);
+        // Of numbers only zero can be written in two ways, with a sign and without.
+        if (data.Type == ModelType.Text || data.Type is ModelType.DecimalNumber or ModelType.Date && Array.Exists(values, v => v.Whole == long.MinValue))
+            (codes, values, this.codes) = Merged(codes, values, collation);
+        return new Content(codes, values, data);
     }
 
     /// <summary>
@@ -81,20 +107,25 @@ sealed class ColumnStore
     }
 
     /// <summary>The code of a row; of the row for keys without partner, which stands after the last, the blank's.</summary>
-    public int Code(int row) => (uint)row < (uint)Codes.Length ? Codes[row] : 0;
+    public int Code(int row)
+    {
+        var codes = Codes;
+        return (uint)row < (uint)codes.Length ? codes[row] : 0;
+    }
 
-    public ModelValue Value(int row) => (uint)row < (uint)Codes.Length ? Values[Codes[row]] : default;
+    public ModelValue Value(int row) => Values[Code(row)];
 
     /// <summary>The code of a value of the column's type; -1 where no row has it.</summary>
     public int Find(in ModelValue value)
     {
         if (value.IsBlank)
             return 0;
+        var values = Values;
         if (codes == null)
         {
-            var found = new Dictionary<ModelValue, int>(Values.Length, collation);
-            for (var code = 1; code < Values.Length; code++)
-                found.TryAdd(Values[code], code);
+            var found = new Dictionary<ModelValue, int>(values.Length, collation);
+            for (var code = 1; code < values.Length; code++)
+                found.TryAdd(values[code], code);
             codes = found;
         }
         return codes.TryGetValue(value, out var place) ? place : -1;
@@ -107,15 +138,16 @@ sealed class ColumnStore
         {
             if (ranks != null)
                 return ranks;
-            var order = new int[Values.Length];
+            var values = Values;
+            var order = new int[values.Length];
             for (var i = 0; i < order.Length; i++)
                 order[i] = i;
-            Array.Sort(order, (a, b) => collation.Compare(Values[a], Values[b]));
+            Array.Sort(order, (a, b) => collation.Compare(values[a], values[b]));
             var places = new int[order.Length];
             var rank = 0;
             for (var i = 0; i < order.Length; i++)
             {
-                if (i > 0 && collation.Compare(Values[order[i - 1]], Values[order[i]]) != 0)
+                if (i > 0 && collation.Compare(values[order[i - 1]], values[order[i]]) != 0)
                     rank = i;
                 places[order[i]] = rank;
             }
@@ -148,15 +180,16 @@ sealed class ColumnStore
     [MemberNotNull(nameof(starts), nameof(places))]
     void Invert()
     {
+        var codes = Codes;
         var first = new int[Values.Length + 1];
-        foreach (var code in Codes)
+        foreach (var code in codes)
             first[code + 1]++;
         for (var i = 1; i < first.Length; i++)
             first[i] += first[i - 1];
-        var next = first.AsSpan(0, Values.Length).ToArray();
-        var rows = new int[Codes.Length];
-        for (var row = 0; row < Codes.Length; row++)
-            rows[next[Codes[row]]++] = row;
+        var next = first.AsSpan(0, first.Length - 1).ToArray();
+        var rows = new int[codes.Length];
+        for (var row = 0; row < codes.Length; row++)
+            rows[next[codes[row]]++] = row;
         (places, starts) = (rows, first);
     }
 
@@ -173,9 +206,10 @@ sealed class ColumnStore
         {
             if (numbers != null)
                 return numbers;
-            var all = new double[Values.Length];
+            var values = Values;
+            var all = new double[values.Length];
             for (var i = 0; i < all.Length; i++)
-                all[i] = Values[i].Number;
+                all[i] = values[i].Number;
             return numbers = all;
         }
     }
@@ -187,9 +221,10 @@ sealed class ColumnStore
         {
             if (wholes != null)
                 return wholes;
-            var all = new long[Values.Length];
+            var values = Values;
+            var all = new long[values.Length];
             for (var i = 0; i < all.Length; i++)
-                all[i] = Values[i].Whole;
+                all[i] = values[i].Whole;
             return wholes = all;
         }
     }

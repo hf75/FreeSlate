@@ -7,38 +7,47 @@ sealed class Query
     Run run;
     Program program;
 
-    Query(ModelStore store, DaxOptions options) => (this.options, run, program) = (options, new Run(store, options), new Program(store));
+    /// <summary>What all of the query is calculated under.</summary>
+    FilterContext context = null!;
+
+    Query(ModelStore store, DaxOptions options, bool defines) => (this.options, run, program) = (options, new Run(store, options), defines ? new Program(store) : store.Program);
 
     /// <summary>Whether the last query of the thread used something the engine in Excel does not know, for those who compare the two.</summary>
     [ThreadStatic]
     public static bool WasNewer;
 
     /// <param name="first">Whether only the first table is asked for.</param>
-    public static DaxTable[] Run(DataModel model, string text, DaxOptions options, bool first)
+    public static DaxTable[] Run(DataModel model, string text, IEnumerable<DaxFilter>? filters, DaxOptions options, bool first)
     {
         WasNewer = false;
-        var query = new Query(ModelStore.Of(model), options);
-        try
-        {
-            return query.Tables(DaxParser.Query(text), first);
-        }
-        finally
-        {
-            WasNewer = query.program.Newer;
-        }
+        var syntax = DaxParser.Query(text);
+        return new Query(ModelStore.Of(model), options, syntax.Definitions.Length > 0).Tables(syntax, filters, first);
     }
 
-    DaxTable[] Tables(QuerySyntax syntax, bool first)
+    DaxTable[] Tables(QuerySyntax syntax, IEnumerable<DaxFilter>? filters, bool first)
     {
-        Define(syntax.Definitions);
-        // All of the query is made ready before any of it is calculated: what is wrong in the last table spoils the first (measured).
-        var ready = Array.ConvertAll(syntax.Evaluations, Ready);
+        Made[] ready;
+        // The measures of a model are made ready once for all; those of a query are its own.
+        lock (program)
+        {
+            program.Newer = false;
+            try
+            {
+                Define(syntax.Definitions, filters);
+                // All of the query is made ready before any of it is calculated: what is wrong in the last table spoils the first (measured).
+                ready = Array.ConvertAll(syntax.Evaluations, Ready);
+            }
+            finally
+            {
+                WasNewer = program.Newer;
+            }
+        }
         return Array.ConvertAll(first ? ready[..1] : ready, Calculate);
     }
 
     // ---- Definitions
 
-    void Define(DefinitionSyntax[] definitions)
+    void Define(DefinitionSyntax[] definitions, IEnumerable<DaxFilter>? outside)
     {
         var store = program.Store;
         // Measures and functions first: they are made ready when something calls them, and may call one another in any order.
@@ -80,7 +89,8 @@ sealed class Query
         }
         // Variables and tables in their order: each may use those before it, and is calculated when it is first read.
         var shared = new List<Variable>();
-        var filters = new FilterContext(program.Store, [], null);
+        run.Shared = new Frame(run, 0, 0);
+        var filters = context = Request.Filtered(program, run, outside);
         foreach (var definition in definitions)
         {
             var binder = new Binder(program, null);
@@ -138,7 +148,7 @@ sealed class Query
     DaxTable Calculate(Made made)
     {
         var frame = new Frame(run, made.Body.Rows, made.Body.Variables);
-        var filters = new FilterContext(program.Store, [], null);
+        var filters = context;
         var rows = made.Table.Evaluate(frame, filters);
         if (made.Order.Length > 0)
         {

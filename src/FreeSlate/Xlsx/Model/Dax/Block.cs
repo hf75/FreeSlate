@@ -240,6 +240,7 @@ sealed class Grouping
     /// <summary>For each element the group whose rows are its own; -1 where no row is.</summary>
     public readonly int[] Groups;
 
+    /// <summary>How many groups there are; one at least, where no element has any row too.</summary>
     public readonly int Count;
 
     Grouping(RowSet rows, int[] groupOf, int[] groups, int count) => (Rows, GroupOf, Groups, Count) = (rows, groupOf, groups, count);
@@ -298,6 +299,6 @@ sealed class Grouping
             return new Grouping(rows, groupOf, index.Ids, Math.Max(index.Count, 1));
         for (var i = 0; i < readers.Count; i++)
             readers[i].Next(index, i, rows, groupOf);
-        return new Grouping(rows, groupOf, index.Ids, index.Count);
+        return new Grouping(rows, groupOf, index.Ids, Math.Max(index.Count, 1));
     }
 }

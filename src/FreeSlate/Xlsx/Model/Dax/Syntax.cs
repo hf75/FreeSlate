@@ -7,6 +7,24 @@ abstract class Syntax(int start, int end)
     public readonly int End = end;
 
     public int Length => End - Start;
+
+    /// <summary>The parts it is made of.</summary>
+    protected virtual IEnumerable<Syntax?> Parts => [];
+
+    /// <summary>It and all that is in it, each before its parts, in the order of the text.</summary>
+    public IEnumerable<Syntax> All()
+    {
+        var open = new Stack<Syntax>([this]);
+        while (open.TryPop(out var part))
+        {
+            yield return part;
+            foreach (var inner in part.Parts.Reverse())
+            {
+                if (inner != null)
+                    open.Push(inner);
+            }
+        }
+    }
 }
 
 /// <summary>A number, a text, a date or a logical value.</summary>
@@ -38,6 +56,8 @@ sealed class CallSyntax(int start, int end, string name, int nameLength, Syntax?
     public readonly string Name = name;
     public readonly int NameLength = nameLength;
     public readonly Syntax?[] Arguments = arguments;
+
+    protected override IEnumerable<Syntax?> Parts => Arguments;
 }
 
 enum Operator : byte
@@ -68,6 +88,8 @@ sealed class UnarySyntax(int start, int end, Operator op, Syntax operand) : Synt
 {
     public readonly Operator Op = op;
     public readonly Syntax Operand = operand;
+
+    protected override IEnumerable<Syntax?> Parts => [Operand];
 }
 
 /// <summary>
@@ -78,18 +100,24 @@ sealed class ChainSyntax(int start, int end, Syntax first, (Operator Op, int At,
 {
     public readonly Syntax First = first;
     public readonly (Operator Op, int At, Syntax Operand)[] Rest = rest;
+
+    protected override IEnumerable<Syntax?> Parts => Rest.Select(r => r.Operand).Prepend(First);
 }
 
 /// <summary>Several values in parentheses, as they stand before IN and in the rows of a table: (1, "a").</summary>
 sealed class TupleSyntax(int start, int end, Syntax[] items) : Syntax(start, end)
 {
     public readonly Syntax[] Items = items;
+
+    protected override IEnumerable<Syntax?> Parts => Items;
 }
 
 /// <summary>A table written out: { 1, 2 } or { (1, "a"), (2, "b") }.</summary>
 sealed class RowsSyntax(int start, int end, Syntax[] rows) : Syntax(start, end)
 {
     public readonly Syntax[] Rows = rows;
+
+    protected override IEnumerable<Syntax?> Parts => Rows;
 }
 
 /// <summary>A variable: VAR name = value.</summary>
@@ -98,6 +126,8 @@ sealed class VariableSyntax(int start, int end, string name, int nameStart, Synt
     public readonly string Name = name;
     public readonly int NameStart = nameStart;
     public readonly Syntax Value = value;
+
+    protected override IEnumerable<Syntax?> Parts => [Value];
 }
 
 /// <summary>Variables and what is made of them: VAR … RETURN ….</summary>
@@ -105,6 +135,8 @@ sealed class LetSyntax(int start, int end, VariableSyntax[] variables, Syntax bo
 {
     public readonly VariableSyntax[] Variables = variables;
     public readonly Syntax Body = body;
+
+    protected override IEnumerable<Syntax?> Parts => [.. Variables, Body];
 }
 
 /// <summary>A parameter the program that runs the query gives a value: @name.</summary>
@@ -125,12 +157,16 @@ sealed class ObjectSyntax(int start, int end, DaxWord kind, NameSyntax name, Syn
 
     /// <summary>For a table the shape of the visual its visual calculations work on: WITH VISUAL SHAPE ….</summary>
     public ShapeSyntax? Shape { get; init; }
+
+    protected override IEnumerable<Syntax?> Parts => [Name, Value, Shape];
 }
 
 /// <summary>VAR name = … among the definitions of a query.</summary>
 sealed class SharedVariableSyntax(int start, int end, VariableSyntax variable) : DefinitionSyntax(start, end)
 {
     public readonly VariableSyntax Variable = variable;
+
+    protected override IEnumerable<Syntax?> Parts => [Variable];
 }
 
 /// <summary>FUNCTION name = (a : INT64, b) => ….</summary>
@@ -139,6 +175,8 @@ sealed class FunctionSyntax(int start, int end, string name, ParameterDefinition
     public readonly string Name = name;
     public readonly ParameterDefinition[] Parameters = parameters;
     public readonly Syntax Body = body;
+
+    protected override IEnumerable<Syntax?> Parts => [.. Parameters.Select(p => p.Default), Body];
 }
 
 /// <summary>A parameter of a function written in DAX: its name, the words after its colon, and what it is where the call leaves it out.</summary>
@@ -149,6 +187,8 @@ sealed class ShapeSyntax(int start, int end, List<AxisSyntax> axes, string? dens
 {
     public readonly List<AxisSyntax> Axes = axes;
     public readonly string? Densify = densify;
+
+    protected override IEnumerable<Syntax?> Parts => Axes.SelectMany(a => a.Groups.SelectMany(g => g.Columns.Append(g.Total)).Concat<Syntax?>(a.Order.Select(o => o.Key)));
 }
 
 sealed record AxisSyntax(bool Rows, List<AxisGroup> Groups, List<OrderSyntax> Order);
@@ -165,6 +205,8 @@ sealed class EvaluateSyntax(int start, int end, Syntax table, OrderSyntax[] orde
     public readonly Syntax Table = table;
     public readonly OrderSyntax[] Order = order;
     public readonly Syntax[] StartAt = startAt;
+
+    protected override IEnumerable<Syntax?> Parts => [Table, .. Order.Select(o => o.Key), .. StartAt];
 }
 
 /// <summary>A query: DEFINE … EVALUATE ….</summary>
@@ -172,4 +214,6 @@ sealed class QuerySyntax(int start, int end, DefinitionSyntax[] definitions, Eva
 {
     public readonly DefinitionSyntax[] Definitions = definitions;
     public readonly EvaluateSyntax[] Evaluations = evaluations;
+
+    protected override IEnumerable<Syntax?> Parts => [.. Definitions, .. Evaluations];
 }

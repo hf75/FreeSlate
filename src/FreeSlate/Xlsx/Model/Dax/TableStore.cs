@@ -33,18 +33,18 @@ sealed class TableStore
     public ColumnStore? this[string name] => Array.Find(Columns, c => DataModel.Same(c.Name, name));
 
     /// <summary>A column without two rows of one value; null where there is none.</summary>
-    public ColumnStore? Key
-    {
-        get
-        {
-            if (!keyKnown)
-                (key, keyKnown) = (Downs.Select(r => r.To).FirstOrDefault() ?? Array.Find(Columns, c => c.IsKey), true);
-            return key;
-        }
-    }
+    public ColumnStore? Key => (key ??= new Known<ColumnStore>(Downs.Select(r => r.To).FirstOrDefault() ?? Own.FirstOrDefault(c => c.IsKey))).Value;
 
-    ColumnStore? key;
-    bool keyKnown;
+    Known<ColumnStore>? key;
+
+    /// <summary>Something that was worked out, also where it is nothing.</summary>
+    sealed record Known<T>(T? Value) where T : class;
+
+    /// <summary>
+    /// The columns with data of their own. What formulas add tells no two rows apart that these do not, and may still stand there from before the
+    /// rows changed.
+    /// </summary>
+    IEnumerable<ColumnStore> Own => Columns.Where(c => c.Model is { Formula: null });
 
     /// <summary>
     /// For each row the first that is the same in every column, where no column tells the rows apart: what a filter sees as one row. Null where every
@@ -54,18 +54,21 @@ sealed class TableStore
     {
         get
         {
-            if (twinsKnown)
-                return twins;
-            twinsKnown = true;
-            if (Key != null || Rows < 2)
-                return null;
-            var first = Tuples.Firsts([.. Columns.Select(c => c.Codes)], Rows, out var distinct);
-            return twins = distinct == Rows ? null : first;
+            if (twins != null)
+                return twins.Value;
+            int[]? first = null;
+            if (Key == null && Rows > 1)
+            {
+                first = Tuples.Firsts([.. Own.Select(c => c.Codes)], Rows, out var distinct);
+                if (distinct == Rows)
+                    first = null;
+            }
+            twins = new Known<int[]>(first);
+            return first;
         }
     }
 
-    int[]? twins;
-    bool twinsKnown;
+    Known<int[]>? twins;
 
     public override string ToString() => Name;
 }

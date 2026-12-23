@@ -30,18 +30,18 @@ sealed class ModelStore
         {
             var table = model.Tables[i];
             var store = new TableStore(this, i, table.Name, table.Rows, table);
-            var kept = before?.Collation == Collation ? before[table.Name] : null;
+            var kept = before?.Collation == Collation ? Array.Find(before.Tables, t => ReferenceEquals(t.Table, table)) : null;
             store.Columns = new ColumnStore[table.Columns.Count];
             for (var k = 0; k < store.Columns.Length; k++)
             {
                 var column = table.Columns[k];
-                var same = kept == null ? null : Array.Find(kept.Columns, c => ReferenceEquals(c.Model, column) && ReferenceEquals(c.Data, column.Data));
-                store.Columns[k] = same == null ? new ColumnStore(store, k, column.Name, column.Data, column) : new ColumnStore(store, k, column.Name, same);
+                var same = kept == null ? null : k < kept.Columns.Length && ReferenceEquals(kept.Columns[k].Model, column) ? kept.Columns[k] : Array.Find(kept.Columns, c => ReferenceEquals(c.Model, column));
+                store.Columns[k] = same != null && same.IsOf(column) ? new ColumnStore(store, k, same) : new ColumnStore(store, k, column);
             }
             foreach (var (home, name, data) in added)
             {
                 if (DataModel.Same(home, table.Name))
-                    store.Columns = [.. store.Columns, new ColumnStore(store, store.Columns.Length, name, data, null)];
+                    store.Columns = [.. store.Columns, new ColumnStore(store, store.Columns.Length, name, data)];
             }
             Tables[i] = store;
             named[table.Name] = store;
@@ -73,6 +73,18 @@ sealed class ModelStore
     }
 
     int version;
+
+    /// <summary>The model's measures, made ready once for all formulas that call them. Whoever reads a formula with it locks it.</summary>
+    public Program Program
+    {
+        get
+        {
+            lock (Model.StoreLock)
+                return program ??= new Program(this);
+        }
+    }
+
+    Program? program;
 
     public TableStore? this[string name] => named.GetValueOrDefault(name);
 
