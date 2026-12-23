@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Text;
+using System.Xml;
 using System.Xml.Linq;
 
 namespace FreeSlate.Xlsx.Model.Storage;
@@ -8,7 +9,7 @@ namespace FreeSlate.Xlsx.Model.Storage;
 /// Makes the definitions of a model's objects as Excel's engine writes them for tables of the workbook ([MS-SSAS] 2.2.4.2.2 describes what may
 /// stand in them): with all that is the same in every model. What a table of its own has to say is put into them by <see cref="ModelWriter"/>.
 /// </summary>
-static class Definitions
+static partial class Definitions
 {
     const string Schemas = "http://schemas.microsoft.com/analysisservices/", Files = Schemas + "2003/ext", Schema = "http://www.w3.org/2001/XMLSchema", InstanceName = Schema + "-instance";
 
@@ -153,7 +154,8 @@ static class Definitions
 
     /// <summary>A column of a table.</summary>
     /// <param name="type">The engine's name of the type of its values; null for the column that numbers the rows.</param>
-    public static XElement Attribute(string id, string name, string? type)
+    /// <param name="from">For a table a query fills, the table and the column the query gives.</param>
+    public static XElement Attribute(string id, string name, string? type, (string Table, string Column)? from = null)
     {
         var attribute = New("Attribute", New("Name", name), New("ID", id)).With("Description");
         attribute.With(type != null ? "Type=Regular Usage=Regular" : "Type@ddl200_200=RowNumber Usage=Key");
@@ -162,17 +164,20 @@ static class Definitions
             $"AttributeHierarchyVisible={(type != null ? "true" : "false")} AttributeHierarchyOrdered=true AttributeHierarchyOptimizedState=FullyOptimized AttributeHierarchyDisplayFolder " +
             "ddl300:AttributeHierarchyProcessingState=Processed GroupingBehavior=EncourageGrouping ddl200:ProcessingState=Processed");
         // The size of a value is told only where it is always the same or, for bytes, as a limit.
-        XElement key = type != null ? KeyColumn(type, type == "Binary" ? 67_108_864 : 0, "Preserve") : RowNumberKey(),
-            caption = New("NameColumn").With(type switch { null => "DataType=WChar DataSize=4", "Binary" => "DataType=Binary DataSize=67108864", _ => "DataType=WChar DataSize=0" } + " NullProcessing=ZeroOrBlank Collation Format");
-        if (type == null)
-            caption.Add(Typed("Source", "ddl200_200:RowNumberBinding"));
+        XElement key = type == null ? RowNumberKey() : from is { } source ? Bound("KeyColumn", type, "Preserve", source) : Values("KeyColumn", type, type == "Binary" ? LongestBytes : 0, "Preserve"),
+            caption = type == null ? Values("NameColumn", "WChar", 4, "ZeroOrBlank").And(Typed("Source", "ddl200_200:RowNumberBinding"))
+                : from is { } same ? Bound("NameColumn", type, "ZeroOrBlank", same) : type == "Binary" ? Values("NameColumn", type, LongestBytes, "ZeroOrBlank") : Values("NameColumn", "WChar", 0, "ZeroOrBlank");
         return attribute.And(New("KeyColumns", key), caption).With("Translations NamingTemplateTranslations AttributeRelationships");
     }
 
-    public static XElement KeyColumn(string type, int size, string blanks) =>
-        New("KeyColumn").With(string.Create(CultureInfo.InvariantCulture, $"DataType={type} DataSize={size} NullProcessing={blanks} Collation Format"));
+    /// <summary>The most bytes a value may have.</summary>
+    const int LongestBytes = 67_108_864;
 
-    static XElement RowNumberKey() => KeyColumn("Integer", 4, "Error").And(Typed("Source", "ddl200_200:RowNumberBinding"));
+    /// <summary>What values are: those a column has ("KeyColumn") or the texts they are shown as ("NameColumn").</summary>
+    static XElement Values(string name, string type, int size, string blanks) =>
+        New(name).With(string.Create(CultureInfo.InvariantCulture, $"DataType={type} DataSize={size} NullProcessing={blanks} Collation Format"));
+
+    static XElement RowNumberKey() => Values("KeyColumn", "Integer", 4, "Error").And(Typed("Source", "ddl200_200:RowNumberBinding"));
 
     /// <summary>That a column belongs to a row, as the column that numbers the rows says of every other.</summary>
     public static XElement AttributeRelationship(string id, string name) =>
@@ -193,14 +198,15 @@ static class Definitions
             .And(New("DimensionID", column.Table), New("Attributes", New("Attribute", New("AttributeID", column.Column))));
 
     /// <summary>What counts the rows of a table and tells which tables it is related to.</summary>
-    public static XElement MeasureGroup(string database, string id, string name, DateTime now) =>
+    /// <param name="query">Whether a query fills the table.</param>
+    public static XElement MeasureGroup(string database, string id, string name, bool query, DateTime now) =>
         Document(Object("MeasureGroup", name, id, 0, now)
             .With($"LastProcessed={Time(now)} Type=Regular DataAggregation=DataAndCacheAggregatable AggregationPrefix StorageMode@ddl200_200=InMemory ProcessingPriority=0 StorageLocation " +
                   "IgnoreUnrelatedDimensions=true EstimatedRows=0")
             .And(Errors()).With("ProcessingMode=Regular")
             .And(Caching(), New("Measures", New("Measure", New("Name", Count(name)), New("ID", id))
                     .With("Description AggregateFunction=Count DataType=BigInt Visible=false MeasureExpression DisplayFolder FormatString BackColor ForeColor FontName FontSize FontFlags")
-                    .And(New("Source").With("DataType=BigInt DataSize=8 NullProcessing=Automatic Collation Format").And(Typed("Source", "RowBinding").With("TableID=TableID"))).With("Translations")),
+                    .And(Values("Source", "BigInt", 8, "Automatic").And(Typed("Source", "RowBinding", New("TableID", query ? XmlConvert.EncodeLocalName(id) : "TableID")))).With("Translations")),
                 New("Dimensions", Typed("Dimension", "DegenerateMeasureGroupDimension", New("Attributes")).With("ddl200_200:ShareDimensionStorage=Shared").And(New("CubeDimensionID", id))))
             .With($"Translations StructureVersion=0 CacheVersion=1 DataVersion=0 LastBindingChange=1601-01-01T00:00:00 AggregationDesignFileList").And(New("PartitionFileList", id + ".1.prt.xml")),
             database, "Model");
@@ -210,17 +216,27 @@ static class Definitions
 
     /// <summary>How a measure group shows a column of a table; null for the type stands for the column that numbers the rows.</summary>
     /// <param name="one">Whether rows of other tables look for its values, so that a blank is an error.</param>
-    public static XElement GroupAttribute(string id, string? type, bool one, string? own = null)
+    /// <param name="own">For the column that numbers the rows of the group's own table, what the group calls the table.</param>
+    /// <param name="from">For a table a query fills, the table and the column the query gives.</param>
+    public static XElement GroupAttribute(string id, string? type, bool one, string? own = null, (string Table, string Column)? from = null)
     {
-        var key = type != null ? KeyColumn(type, 0, one ? "Error" : "Preserve")
-            : own != null ? KeyColumn("Integer", 0, "Automatic").And(Typed("Source", "ColumnBinding", New("TableID", own), New("ColumnID", id))) : RowNumberKey();
+        var blanks = one ? "Error" : "Preserve";
+        var key = type != null ? from is { } source ? Bound("KeyColumn", type, blanks, source) : Values("KeyColumn", type, 0, blanks)
+            : own != null ? Values("KeyColumn", "Integer", 0, "Automatic").And(From(own, id)) : RowNumberKey();
         return New("Attribute", New("AttributeID", id), New("Type", type == null && own != null ? "Granularity" : "Regular")).With("Enabled=true").And(New("KeyColumns", key));
     }
 
     /// <summary>How a measure group shows a table its own is related to.</summary>
-    public static XElement Reference(string table, string through, string column, string relationship) =>
-        Typed("Dimension", "ReferenceMeasureGroupDimension", New("Attributes"), New("IntermediateCubeDimensionID", through), New("IntermediateGranularityAttributeID", column))
-            .With("Materialization=Regular ddl200:ProcessingState=Processed").And(New("ddl300:RelationshipID", relationship), New("CubeDimensionID", table));
+    /// <param name="through">The table the relationship leads from, and its column.</param>
+    /// <param name="relationship">The number of the relationship; null where it leads from another table than the group's own.</param>
+    public static XElement Reference(string table, string through, string column, string? relationship)
+    {
+        var reference = Typed("Dimension", "ReferenceMeasureGroupDimension", New("Attributes"), New("IntermediateCubeDimensionID", through), New("IntermediateGranularityAttributeID", column))
+            .With($"Materialization={(relationship != null ? "Regular" : "Indirect")} ddl200:ProcessingState=Processed");
+        if (relationship != null)
+            reference.Add(New("ddl300:RelationshipID", relationship));
+        return reference.And(New("CubeDimensionID", table));
+    }
 
     /// <summary>Where the rows of a table come from: for a table of the workbook this says nothing, Excel knows by the connection.</summary>
     public static XElement Partition(string database, string id, string name, DateTime now) =>

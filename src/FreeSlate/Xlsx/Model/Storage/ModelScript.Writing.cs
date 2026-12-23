@@ -97,6 +97,11 @@ static partial class ModelScript
         foreach (var (measure, was) in changed)
         {
             var look = was == null ? null : known.GetValueOrDefault(was.Name);
+            if (look != null && was!.Implicit != measure.Implicit)
+            {
+                look.Remove();
+                look = null;
+            }
             Show(look ?? Add(), measure, look == null ? null : was);
             foreach (var (part, _) in Parts(measure).Where(p => p.Name != measure.Name))
                 ShowHelper(Add(), part, part == Helpers(measure.Name)[0] ? measure.Kpi!.TargetFormat : "");
@@ -215,7 +220,7 @@ static partial class ModelScript
         return command;
     }
 
-    /// <summary>What Excel calls what a function does with the values of a column.</summary>
+    /// <summary>What Excel calls what a function does with the values of a column (measured with the eleven functions pivot tables offer).</summary>
     static string Aggregation(string function) => function.ToUpperInvariant() switch
     {
         "SUM" => "Sum",
@@ -225,9 +230,9 @@ static partial class ModelScript
         "MAX" => "Max",
         "DISTINCTCOUNT" => "DistinctCount",
         "STDEV.S" => "StdDev",
-        "STDEV.P" => "StdDevP",
+        "STDEV.P" => "StdDevp",
         "VAR.S" => "Var",
-        "VAR.P" => "VarP",
+        "VAR.P" => "Varp",
         _ => function,
     };
 
@@ -238,15 +243,17 @@ static partial class ModelScript
             look.Put("CalculationReference", ScriptText.Quote(measure.Name, '[', ']'));
         if ((was?.Description ?? "") != measure.Description)
             look.Put("Description", measure.Description);
-        // What Excel makes for a pivot table is hidden.
-        if ((was?.Hidden ?? false) != (measure.Hidden || measure.Implicit))
+        if ((was?.Hidden ?? false) != measure.Hidden)
         {
             look.Child("Visible")?.Remove();
-            if (measure.Hidden || measure.Implicit)
+            if (measure.Hidden)
                 look.Put("Visible", "false", "Description");
         }
         if (was == null && measure.Implicit)
+        {
+            Notes(look, "Implicit");
             look.Add(Definitions.New("ddl300:VisualizationProperties", Definitions.New("ddl300:IsSimpleMeasure", "true")));
+        }
         if (was == null || was.Format != measure.Format)
         {
             if (!measure.Implicit || measure.Format.Length > 0)
@@ -259,11 +266,11 @@ static partial class ModelScript
         }
     }
 
-    static void Notes(XElement look)
+    static void Notes(XElement look, string type = "User")
     {
         if (look.Child("Annotations") != null)
             return;
-        look.Note("Type", "User", LastOfLook);
+        look.Note("Type", type, LastOfLook);
         look.Note("IsPrivate", "False", LastOfLook);
     }
 

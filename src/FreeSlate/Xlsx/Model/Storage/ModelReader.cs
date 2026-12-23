@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Xml;
 using System.Xml.Linq;
 
 namespace FreeSlate.Xlsx.Model.Storage;
@@ -109,8 +110,13 @@ static class ModelReader
                     of.Table.DateColumn ??= column;
                 else
                     column.Category = Category(attribute);
-                if (key.Child("Source") is { } source && source.TypeOf() == "ExpressionBinding")
-                    column.Formula = source.Text("Expression");
+                if (key.Child("Source") is { } source)
+                {
+                    if (source.TypeOf() == "ExpressionBinding")
+                        column.Formula = source.Text("Expression");
+                    else if (source.TypeOf() == "ColumnBinding" && XmlConvert.DecodeName(source.Text("ColumnID")) is { Length: > 0 } called && called != name)
+                        column.Source = called;
+                }
                 of.Columns.TryAdd(id, column);
             }
             foreach (var attribute in dimension.Items("Attributes"))

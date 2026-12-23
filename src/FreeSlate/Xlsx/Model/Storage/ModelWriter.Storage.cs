@@ -23,7 +23,31 @@ sealed partial class ModelWriter
                 || column.SortBy == null && before?.SortBy != null)
                 table.Renewed.Add(column, ColumnNumbers.Of(column.Data));
         }
+        if (table.Table.DateColumn is not { } dates)
+            return;
+        if (dates.Table != table.Table || dates.Type != ModelType.Date)
+            throw new InvalidOperationException($"The table {table.Table.Name} has its dates in {dates}, which is no column of dates in it.");
+        // As in Excel's own dialog a day is there once, and each row has one.
+        if ((table.Renewed.ContainsKey(dates) || Before(dates) is not { } was || was.Table.DateColumn != was) && Twice(Numbers(table, dates)) is { } number)
+            throw new InvalidOperationException($"The table {table.Table.Name} is none of dates: {dates} has {Told(Numbers(table, dates), number)}.");
+
+        ModelColumn? Before(ModelColumn column) => table.Before(table.Columns[column]);
     }
+
+    /// <summary>The number more than one row has, or that of blanks if one has none; null where each row has a value of its own.</summary>
+    static int? Twice(ColumnNumbers numbers)
+    {
+        var seen = new bool[numbers.Last + 1];
+        foreach (var number in numbers.Rows)
+        {
+            if (number == ColumnNumbers.Blank || seen[number])
+                return number;
+            seen[number] = true;
+        }
+        return null;
+    }
+
+    static string Told(ColumnNumbers numbers, int twice) => twice == ColumnNumbers.Blank ? "a row without a value" : $"the value {numbers[twice]} twice";
 
     /// <summary>Whether a column has other values than the file.</summary>
     bool IsRenewed(WrittenTable table, ModelColumn column)
@@ -110,13 +134,8 @@ sealed partial class ModelWriter
                 return;
             numbers = Numbers(relationship.One, one);
         }
-        var seen = new bool[numbers.Last + 1];
-        foreach (var number in numbers.Rows)
-        {
-            if (number == ColumnNumbers.Blank || seen[number])
-                throw new InvalidOperationException($"A relationship leads from {many} to {one}, which has {(number == ColumnNumbers.Blank ? "a row without a value" : $"the value {numbers[number]} twice")}.");
-            seen[number] = true;
-        }
+        if (Twice(numbers) is { } number)
+            throw new InvalidOperationException($"A relationship leads from {many} to {one}, which has {Told(numbers, number)}.");
     }
 
     /// <summary>
@@ -176,7 +195,7 @@ sealed partial class ModelWriter
         {
             if (rowNumbers != null)
                 Forget(rowNumbers);
-            columns.Add(written.RowNumbers(table.RowNumber, rows, model.Language));
+            columns.Insert(table.Query ? 0 : columns.Count, written.RowNumbers(table.RowNumber, rows, model.Language));
         }
         foreach (var column in known.Values)
             Forget(column);
@@ -186,7 +205,7 @@ sealed partial class ModelWriter
 
         var relations = StoreRelationships(table, written, gone);
         var hierarchies = StoreHierarchies(table, written, gone);
-        var violations = relationships.Count(r => r.One == table && indexes[r].Unmatched);
+        var violations = relationships.Count(r => r.One == table && IsBroken(r));
 
         if (storage == null || rowNumbers == null || Segments.Rows(rowNumbers.Collection("Segments")) != rows)
             storage = written.Table(rows, violations, columns, relations, hierarchies);
@@ -290,6 +309,14 @@ sealed partial class ModelWriter
 
     /// <summary>For each relationship its index, null for one that is kept, and whether rows have keys the other table does not: that table tells it.</summary>
     readonly Dictionary<WrittenRelationship, (int[]? Rows, bool Unmatched)> indexes = new(ReferenceEqualityComparer.Instance);
+
+    /// <summary>
+    /// Whether rows belong to no row of the table a relationship leads to, which then has a blank one for them: rows that have a key it does not, or
+    /// the blank row the first table has for the same reason (an order of an unknown item belongs to no group of items either). It makes no
+    /// difference whether relationships are active.
+    /// </summary>
+    bool IsBroken(WrittenRelationship relationship, int depth = 0) =>
+        indexes[relationship].Unmatched || depth < relationships.Count && relationships.Exists(r => r.One == relationship.Many && IsBroken(r, depth + 1));
 
     void Follow(WrittenRelationship relationship)
     {

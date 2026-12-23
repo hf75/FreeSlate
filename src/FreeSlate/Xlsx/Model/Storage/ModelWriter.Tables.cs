@@ -49,7 +49,7 @@ sealed partial class ModelWriter
 
         var attributes = dimension.Child("Attributes")!;
         var known = Known(attributes, "ID");
-        var first = attributes.Elements().FirstOrDefault().Text("ID") == table.RowNumber;
+        var first = IsFirst(table, attributes, "ID");
         var rowNumber = known.GetValueOrDefault(table.RowNumber) ?? Definitions.Attribute(table.RowNumber, table.RowNumber, null);
         var columns = table.Table.Columns.Select(c => DescribeColumn(table, c, known.GetValueOrDefault(table.Columns[c]))).ToList();
         columns.Insert(first ? 0 : columns.Count, rowNumber);
@@ -64,15 +64,19 @@ sealed partial class ModelWriter
             var relation = known.GetValueOrDefault(id) ?? Definitions.AttributeRelationship(id, RelationName(column.Name));
             if (table.Before(id) is { } before && before.Name != column.Name)
                 relation.Put("Name", RelationName(column.Name));
-            // Where rows of other tables look for a value, one row has it. Excel refuses a model that does not say so.
-            var one = Role(table, id) == ColumnRole.Sought;
-            if (one != (RoleBefore(table, id) == ColumnRole.Sought))
+            // Where rows of other tables look for a value, one row has it: Excel refuses a model that does not say so. A date of a table of dates
+            // belongs to one row too: without this DATESYTD(Dates[Date]) keeps a filter on Dates[Month], as in a table that is none of dates.
+            var one = Role(table, id) == ColumnRole.Sought || table.Table.DateColumn == column;
+            if (one != (RoleBefore(table, id) == ColumnRole.Sought || table.Before(id) is { } dated && dated.Table.DateColumn == dated))
                 relation.Put("Cardinality", one ? "One" : "Many");
             return relation;
         })]);
         DescribeHierarchies(table);
         DescribeRelationships(table);
     }
+
+    /// <summary>Whether the column that numbers the rows stands before the others in a list: in a new one where a query fills the table.</summary>
+    static bool IsFirst(WrittenTable table, XElement list, string number) => list.Elements().FirstOrDefault() is { } first ? first.Text(number) == table.RowNumber : table.Query;
 
     /// <summary>The name of the relation between rows and a column; some mean something to the engine ("Name" becomes "Name_").</summary>
     static string RelationName(string column) => column.ToUpperInvariant() is "ID" or "KEY" or "NAME" ? column + "_" : column;
@@ -106,11 +110,13 @@ sealed partial class ModelWriter
         var was = table.Before(id);
         if (attribute == null || was == null)
         {
-            attribute = Definitions.Attribute(id, column.Name, TypeName(column.Type));
+            attribute = Definitions.Attribute(id, column.Name, TypeName(column.Type), Binding(table, column));
             was = null;
             // Excel names the columns of a table of the workbook like those of a sheet, by their places.
             if (!table.Query)
                 attribute.Note("ShortColumnId", CellRef.ColumnName(table.Table.Columns.ToList().IndexOf(column)));
+            else
+                attribute.Note("Format", ModelFormats.Kept("", column.Type == ModelType.Text));
         }
         else
         {
@@ -118,7 +124,7 @@ sealed partial class ModelWriter
                 attribute.Put("Name", column.Name);
             if (was.Type != column.Type)
             {
-                var other = Definitions.Attribute(id, column.Name, TypeName(column.Type));
+                var other = Definitions.Attribute(id, column.Name, TypeName(column.Type), Binding(table, column, attribute));
                 attribute.Child("KeyColumns")!.ReplaceWith(other.Child("KeyColumns"));
                 attribute.Child("NameColumn")!.ReplaceWith(other.Child("NameColumn"));
             }
@@ -135,7 +141,7 @@ sealed partial class ModelWriter
         {
             var category = dates ? "Date" : column.Category;
             attribute.Put("Type", category.Length == 0 ? "Regular" : KnownCategories.Contains(category) ? category : "ExtendedType");
-            attribute.Put("ddl300_300:ExtendedType", category.Length == 0 || KnownCategories.Contains(category) ? "" : category, "AttributeRelationships", "FormatString");
+            attribute.Put("ddl400:ExtendedType", category.Length == 0 || KnownCategories.Contains(category) ? "" : category, "AttributeRelationships", "FormatString");
         }
         var order = column.SortBy == null ? null : table.Columns.GetValueOrDefault(column.SortBy) ?? throw new InvalidOperationException($"The column {column} is sorted by a column of another table.");
         if ((was?.SortBy == null ? null : NumberBefore(table, was.SortBy)) != order)
@@ -245,12 +251,24 @@ sealed partial class ModelWriter
                 wanted.Add(own);
             }
         }
-        var known = Known(dimensions, "RelationshipID");
-        foreach (var relationship in relationships.Where(r => r.Many == table && r.Relationship.Active))
+        // Then the tables active relationships lead to, and those further away that others lead to from there: Excel refuses a script where one is missing.
+        var known = dimensions.Elements().Where(d => d.TypeOf() == "ReferenceMeasureGroupDimension").GroupBy(d => d.Text("CubeDimensionID")).ToDictionary(d => d.Key, d => d.First(), StringComparer.Ordinal);
+        var reached = new List<WrittenTable> { table };
+        for (var next = 0; next < reached.Count; next++)
         {
-            var reference = known.GetValueOrDefault(relationship.Id) ?? Definitions.Reference(relationship.One.Id, table.Id, relationship.ManyColumn, relationship.Id);
-            Arrange(reference.Child("Attributes")!, GroupAttributes(reference, relationship.One, relationship.OneColumn, null));
-            wanted.Add(reference);
+            foreach (var relationship in relationships.Where(r => r.Many == reached[next] && r.Relationship.Active))
+            {
+                if (reached.Contains(relationship.One))
+                    continue;
+                reached.Add(relationship.One);
+                var direct = next == 0;
+                var reference = known.GetValueOrDefault(relationship.One.Id);
+                if (reference == null || reference.Text("RelationshipID") != (direct ? relationship.Id : "") || reference.Text("IntermediateCubeDimensionID") != relationship.Many.Id
+                    || reference.Text("IntermediateGranularityAttributeID") != relationship.ManyColumn)
+                    reference = Definitions.Reference(relationship.One.Id, relationship.Many.Id, relationship.ManyColumn, direct ? relationship.Id : null);
+                Arrange(reference.Child("Attributes")!, GroupAttributes(reference, relationship.One, relationship.OneColumn, null));
+                wanted.Add(reference);
+            }
         }
         Arrange(dimensions, wanted);
     }
@@ -262,7 +280,7 @@ sealed partial class ModelWriter
     {
         var attributes = dimension.Child("Attributes")!;
         var known = Known(attributes, "AttributeID");
-        var first = attributes.Elements().FirstOrDefault().Text("AttributeID") == table.RowNumber;
+        var first = IsFirst(table, attributes, "AttributeID");
         var result = new List<XElement>();
         foreach (var column in table.Table.Columns)
         {
@@ -271,7 +289,7 @@ sealed partial class ModelWriter
                 DescribeBlanks(table, id, attribute);
             else
             {
-                attribute = Definitions.GroupAttribute(id, TypeName(column.Type), Role(table, id) == ColumnRole.Sought);
+                attribute = Definitions.GroupAttribute(id, TypeName(column.Type), Role(table, id) == ColumnRole.Sought, null, Binding(table, column, attribute));
                 if (id == sought)
                     attribute.Put("Type", "Granularity");
             }
@@ -299,7 +317,7 @@ sealed partial class ModelWriter
 
             var attributes = shown.Child("Attributes")!;
             var columns = Known(attributes, "AttributeID");
-            var first = attributes.Elements().FirstOrDefault().Text("AttributeID") == table.RowNumber;
+            var first = IsFirst(table, attributes, "AttributeID");
             var described = table.Dimension.Object.Child("Attributes")!;
             var all = new List<XElement>();
             foreach (var column in table.Table.Columns)

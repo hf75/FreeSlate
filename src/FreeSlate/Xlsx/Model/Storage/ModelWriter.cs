@@ -79,7 +79,9 @@ sealed partial class ModelWriter
     {
         var read = Read(table);
         var before = read == null ? null : stored!.Tables.Find(t => t.Id == read.Id);
-        var id = read?.Id ?? (table.Id is { } known && taken.Add(known) ? known : table.Id = ModelIds.For(table.Name, taken));
+        var asked = before == null && IsQuery(table);
+        // The number of a table a query fills is its name and one of its own: "Sales_0b1f…".
+        var id = read?.Id ?? (table.Id is { } known && taken.Add(known) ? known : table.Id = asked ? $"{ModelIds.For(table.Name, [])}_{Guid.NewGuid():D}" : ModelIds.For(table.Name, taken));
 
         var columns = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         var numbers = new Dictionary<ModelColumn, string>();
@@ -98,9 +100,9 @@ sealed partial class ModelWriter
         if (string.IsNullOrEmpty(rowNumber))
         {
             // A table with a column of this name has "RowNumber 1".
-            rowNumber = "RowNumber";
+            var plain = rowNumber = asked ? "__XL_RowNumber" : "RowNumber";
             for (var number = 1; table[rowNumber] != null || columns.Contains(rowNumber); number++)
-                rowNumber = $"RowNumber {number}";
+                rowNumber = $"{plain} {number}";
         }
         columns.Add(rowNumber);
 
@@ -108,22 +110,28 @@ sealed partial class ModelWriter
         if (before != null)
             dimension = new WrittenDefinition(before.DimensionGroup, before.Dimension, "Dimension");
         else
-            dimension = new WrittenDefinition((BackupGroup.Dimension, "Dimension"), Definitions.Dimension(database, id, table.Name, model.Language, now), $"{owner.Folder}\\{id}.1.dim.xml", $"{owner.Folder}\\{id}.0.dim");
+        {
+            var definition = Definitions.Dimension(database, id, table.Name, model.Language, now);
+            dimension = new WrittenDefinition((BackupGroup.Dimension, "Dimension"), asked ? definition.OfQuery() : definition, $"{owner.Folder}\\{id}.1.dim.xml", $"{owner.Folder}\\{id}.0.dim");
+        }
         if (before is { MeasureGroup: { } countsRows, MeasureGroupGroup: { } group })
             measureGroup = new WrittenDefinition(group, countsRows, "MeasureGroup");
         else
-            measureGroup = new WrittenDefinition((BackupGroup.MeasureGroup, "MeasureGroup"), Definitions.MeasureGroup(database, id, table.Name, now), $"{cube.Folder}\\{id}.0.det.xml", $"{cube.Folder}\\{id}.0.det");
+            measureGroup = new WrittenDefinition((BackupGroup.MeasureGroup, "MeasureGroup"), Definitions.MeasureGroup(database, id, table.Name, asked, now), $"{cube.Folder}\\{id}.0.det.xml", $"{cube.Folder}\\{id}.0.det");
         if (before is { Partition: { } source, PartitionGroup: { } part })
             partition = new WrittenDefinition(part, source, "Partition");
         else
-            partition = new WrittenDefinition((BackupGroup.Partition, "Partition"), Definitions.Partition(database, id, table.Name, now), $"{measureGroup.Folder}\\{id}.1.prt.xml", $"{measureGroup.Folder}\\{id}.0.prt");
+        {
+            var definition = Definitions.Partition(database, id, table.Name, now);
+            partition = new WrittenDefinition((BackupGroup.Partition, "Partition"), asked ? definition.Asking(Reach(table), table.Source!) : definition, $"{measureGroup.Folder}\\{id}.1.prt.xml", $"{measureGroup.Folder}\\{id}.0.prt");
+        }
 
         var result = new WrittenTable
         {
             Table = table,
             Id = id,
             RowNumber = rowNumber,
-            Query = partition.Object.Child("Source").TypeOf() == "QueryBinding",
+            Query = IsQuery(partition),
             Stored = before,
             Dimension = dimension,
             MeasureGroup = measureGroup,
@@ -151,6 +159,7 @@ sealed partial class ModelWriter
             Relate(table);
         }
         DescribeCube();
+        var view = DescribeView();
         ModelScript.Write(script.Object, model, stored);
 
         // The order in which Excel lists the objects.
@@ -164,7 +173,7 @@ sealed partial class ModelWriter
         groups.Add(script.ToGroup());
         foreach (var table in tables)
             groups.Add(Store(table));
-        groups.AddRange(Sources());
+        groups.AddRange(Sources(view));
 
         if (stored != null && groups.Count == stored.Backup.Groups.Count && stored.Backup.Groups.All(new HashSet<BackupGroup>(groups, ReferenceEqualityComparer.Instance).Contains))
             return stored.Part;
@@ -175,21 +184,23 @@ sealed partial class ModelWriter
 
     IEnumerable<BackupGroup> Others(int kind) => stored?.Backup.Groups.Where(g => g.Kind == kind) ?? [];
 
-    /// <summary>What the file has besides tables: where rows come from (left out for tables that are gone), and objects this engine does not know.</summary>
-    IEnumerable<BackupGroup> Sources()
+    /// <summary>What a model has besides tables: where rows come from (left out for tables that are gone), and objects this engine does not know.</summary>
+    IEnumerable<BackupGroup> Sources(BackupGroup? view)
     {
-        if (stored == null)
-            yield break;
-        var used = tables.Select(t => t.Partition.Object.Child("Source").Text("DataSourceID")).ToHashSet(StringComparer.Ordinal);
-        var gone = stored.Tables.Where(t => !tables.Exists(w => w.Id == t.Id))
-            .Select(t => t.Partition == null ? "" : DefinitionText.Object(t.Partition, "Partition").Child("Source").Text("DataSourceID")).ToHashSet(StringComparer.Ordinal);
-        foreach (var group in stored.Backup.Groups)
+        foreach (var group in stored?.Backup.Groups ?? [])
         {
-            if (group.Kind is BackupGroup.Database or BackupGroup.Cube or BackupGroup.MeasureGroup or BackupGroup.Partition or BackupGroup.Perspective or BackupGroup.Script or BackupGroup.Dimension)
-                continue;
-            if (group.Kind == BackupGroup.DataSource && gone.Contains(group.Id) && !used.Contains(group.Id))
-                continue;
-            yield return group;
+            if (group.Kind == BackupGroup.DataSource && IsUsed(group))
+                yield return group;
+        }
+        foreach (var source in sources)
+            yield return source.ToGroup([]);
+        if (view != null)
+            yield return view;
+        foreach (var group in stored?.Backup.Groups ?? [])
+        {
+            if (group.Kind is not (BackupGroup.Database or BackupGroup.Cube or BackupGroup.MeasureGroup or BackupGroup.Partition or BackupGroup.Perspective or BackupGroup.Script or BackupGroup.Dimension or BackupGroup.DataSource)
+                && !(group.Kind == BackupGroup.DataSourceView && group.Id == Definitions.View))
+                yield return group;
         }
     }
 

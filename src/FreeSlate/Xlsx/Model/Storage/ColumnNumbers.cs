@@ -170,7 +170,7 @@ sealed class ColumnNumbers
     }
 
     /// <summary>A value as the engine keeps it, and what it has in common with those it takes for the same: zero is one value, whatever its sign.</summary>
-    static (ModelValue Value, ModelValue Key) Kept(ModelValue value)
+    public static (ModelValue Value, ModelValue Key) Kept(ModelValue value)
     {
         switch (value.Type)
         {
