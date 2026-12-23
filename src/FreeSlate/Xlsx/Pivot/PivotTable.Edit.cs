@@ -137,6 +137,9 @@ public sealed partial class PivotTable
         {
             if (Cache.Fields[index].IsCalculated)
                 throw new InvalidOperationException("A calculated field can be summarized alone, not placed on the rows, the columns or the filters.");
+            // Measured: make p13, "a field with a calculated item becomes a filter".
+            if (axis == PivotAxis.Page && Cache.CalculatedItems.Any(i => i.Field == index))
+                throw new InvalidOperationException("A field with calculated items can stand on the rows or the columns alone, not above the table.");
             ListItems(index);
             element.SetAttributeValue("axis", axis switch { PivotAxis.Row => "axisRow", PivotAxis.Column => "axisCol", _ => "axisPage" });
             Insert(axis, axis == PivotAxis.Page

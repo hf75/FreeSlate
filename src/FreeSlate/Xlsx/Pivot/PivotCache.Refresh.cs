@@ -23,7 +23,11 @@ public sealed partial class PivotCache
     /// </summary>
     /// <param name="source">What it summarizes: "Data!A1:F61", "Data!A:F", "Sales".</param>
     /// <exception cref="InvalidOperationException">As for <see cref="Refresh()"/>.</exception>
-    public void SetSource(string source)
+    public void SetSource(string source) => SetSource(source, forget: false);
+
+    /// <param name="source">What the cache summarizes from now on.</param>
+    /// <param name="forget">Whether items the new source does not hold are gone at once, as they are for a table that gets a new cache.</param>
+    internal void SetSource(string source, bool forget)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(source);
         if (SourceKind is not (PivotSourceKind.Range or PivotSourceKind.Table or PivotSourceKind.Name))
@@ -31,11 +35,11 @@ public sealed partial class PivotCache
         // A range without a sheet's name is one of the sheet of the first pivot table.
         var sheet = PivotTables.Count > 0 ? PivotTables[0].Sheet : Workbook.Sheets[0];
         var made = PivotMaker.Source(Workbook, sheet, source, Main);
-        Refresh(() => WorksheetSource!.ReplaceWith(made));
+        Refresh(() => WorksheetSource!.ReplaceWith(made), forget);
     }
 
     /// <summary>Refreshes the cache, after a change of what it is made of.</summary>
-    internal void Refresh(Action? before)
+    internal void Refresh(Action? before, bool forget = false)
     {
         if (!AllowRefresh)
             throw new InvalidOperationException("The PivotTable report is set not to be refreshed.");
@@ -50,20 +54,20 @@ public sealed partial class PivotCache
                 foreach (var table in PivotTables)
                     table.Upgrade();
             }
-            var map = Renew(PivotSource.Read(this));
+            var map = Renew(PivotSource.Read(this), forget);
             foreach (var table in PivotTables)
-                table.Follow(map);
+                table.Follow(map, listing: forget);
         });
     }
 
     /// <summary>Makes the cache's fields and records of what the source holds, and says where the fields and items went.</summary>
-    internal PivotRemap Renew(PivotSource source)
+    internal PivotRemap Renew(PivotSource source, bool forget = false)
     {
         var main = Main;
         var old = Fields.ToList();
         var columns = source.Names.Length;
         var date1904 = Workbook.Date1904;
-        var keepLost = MissingItemsLimit ?? int.MaxValue;
+        var keepLost = forget ? 0 : MissingItemsLimit ?? int.MaxValue;
         // Only fields that a table has on an axis, or shows values relative to, keep their values as items, and only on an
         // axis do they keep those the source lost (measured: p098, p119, p138 and the corpus's refreshed tables).
         var (listed, onAxis) = (new HashSet<int>(), new HashSet<int>());
@@ -123,16 +127,19 @@ public sealed partial class PivotCache
                 for (var i = 0; i < made.Count; i++)
                     places[made[i]] = i;
                 var map = itemMap[before.Index] = new int[before.Items.Count];
-                var calculated = new List<int>();
-                var lost = 0;
+                var calculated = (before.SharedItems?.Elements() ?? []).Take(map.Length).Select((e, i) => (e, i)).Where(x => PivotMarkup.Flag(x.e, "f", false)).Select(x => x.i).ToList();
+                var counted = calculated.ToHashSet();
+                // A field with calculated items keeps all it ever had, for they may count them (measured: make p13, "another
+                // source, a calculated item"), unless the cache is told to keep none ("no items kept, but for a calculated one").
+                var (lost, keep) = (0, calculated.Count > 0 && (forget || keepLost > 0) ? int.MaxValue : keepLost);
                 for (var i = 0; i < map.Length; i++)
                 {
-                    if (Marked(before, i, "f"))
-                        calculated.Add(i);
-                    else if (places.TryGetValue(before.Items[i], out var place) || Later(before.Items[i]) is { } later && places.TryGetValue(later, out place))
+                    if (counted.Contains(i))
+                        continue;
+                    if (places.TryGetValue(before.Items[i], out var place) || Later(before.Items[i]) is { } later && places.TryGetValue(later, out place))
                         map[i] = place;
                     // Dates the source lost Excel forgets at once, whatever the cache's limit (p189 and the corpus).
-                    else if (lost < keepLost && onAxis.Contains(before.Index) && before.Items[i].Kind != PivotValueKind.Date)
+                    else if (lost < keep && onAxis.Contains(before.Index) && before.Items[i].Kind != PivotValueKind.Date)
                     {
                         lost++;
                         map[i] = places[before.Items[i]] = shared!.Count;
@@ -146,6 +153,8 @@ public sealed partial class PivotCache
                     map[i] = shared!.Count;
                     shared.Add(new SharedItem(before.Items[i], Calculated: true));
                 }
+                if (calculated.Count > 0 && Enumerable.Range(0, map.Length).Where(i => map[i] < 0 && before.Items[i].Kind == PivotValueKind.Text).ToList() is { Count: > 0 } gone)
+                    Forget(before.Name, [.. gone.Select(i => before.Items[i].Text)]);
             }
             if (!shares)
             {
@@ -226,9 +235,20 @@ public sealed partial class PivotCache
         return new PivotRemap { Fields = fieldMap, Items = itemMap };
     }
 
-    /// <summary>Whether an attribute of an item of the shared items is set, whatever tables list in their place.</summary>
-    static bool Marked(PivotCacheField field, int item, string attribute) =>
-        field.SharedItems?.Elements().ElementAtOrDefault(item) is { } element && PivotMarkup.Flag(element, attribute, false);
+    /// <summary>Puts an error where the formulas of calculated items count items that are gone, as Excel does.</summary>
+    void Forget(string field, HashSet<string> items)
+    {
+        foreach (var element in Root.Element(Main + "calculatedItems")?.Elements(Main + "calculatedItem") ?? [])
+        {
+            if (PivotMarkup.Decode((string?)element.Attribute("formula")) is not { } formula)
+                continue;
+            var left = PivotFormula.Items(formula, (of, name) =>
+                (of == null || of.Equals(field, StringComparison.OrdinalIgnoreCase)) && items.Contains(name) ? "#NAME?"
+                : of == null ? PivotFormula.Quoted(name) : PivotFormula.Quoted(of) + "[" + PivotFormula.Quoted(name) + "]");
+            if (left != null)
+                element.SetAttributeValue("formula", PivotMarkup.Encode(left));
+        }
+    }
 
     /// <summary>A date a second later: other programs cut off the part of a second that Excel rounds, and Excel knows such dates again.</summary>
     static PivotValue? Later(PivotValue value) => value.Kind == PivotValueKind.Date ? PivotValue.FromDate(value.Number + 1.0 / 86400) : null;

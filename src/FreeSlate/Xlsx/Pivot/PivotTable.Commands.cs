@@ -45,17 +45,42 @@ public sealed partial class PivotTable
     public void SetSource(string source)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(source);
-        // Items the new source does not hold are gone, a new cache has never seen them (measured: make p13, "the only table
-        // gets another source").
-        var made = PivotMaker.AddCache(Workbook, Main, new XElement(Main + "cacheSource", new XAttribute("type", "worksheet"), PivotMaker.Source(Workbook, Sheet, source, Main)));
+        var before = Cache;
+        if (before.SourceKind is not (PivotSourceKind.Range or PivotSourceKind.Table or PivotSourceKind.Name) || !before.HasRecords)
+        {
+            // Nothing of a cache whose records come from elsewhere is of use to the new one but what the table sets.
+            var made = PivotMaker.AddCache(Workbook, Main, new XElement(Main + "cacheSource", new XAttribute("type", "worksheet"), PivotMaker.Source(Workbook, Sheet, source, Main)));
+            try
+            {
+                SetCache(made);
+            }
+            catch
+            {
+                if (made.PivotTables.Count == 0)
+                    PivotMaker.Take(made);
+                throw;
+            }
+            return;
+        }
+        // Calculated fields and items and the groups go along; items the new source does not hold are forgotten, whatever the
+        // cache keeps else (measured: make p13, "another source, …" and "the only table gets another source").
+        if (before.PivotTables.Count < 2)
+        {
+            before.SetSource(source, forget: true);
+            return;
+        }
+        var kept = Keep();
+        var own = PivotMaker.Copy(before);
+        PivotMaker.Relate(this, own);
         try
         {
-            SetCache(made);
+            own.SetSource(source, forget: true);
         }
         catch
         {
-            if (made.PivotTables.Count == 0)
-                PivotMaker.Take(made);
+            Restore(kept);
+            PivotMaker.Relate(this, before);
+            PivotMaker.Take(own);
             throw;
         }
     }
@@ -88,6 +113,12 @@ public sealed partial class PivotTable
                 var map = before.To(cache);
                 PivotMaker.Relate(this, cache);
                 Follow(map);
+                // Of a calculated field the table did not know nothing is said about subtotals (measured: make p13).
+                for (var f = 0; f < cache.Fields.Count; f++)
+                {
+                    if (cache.Fields[f].IsCalculated && Array.IndexOf(map.Fields, f) < 0)
+                        FieldElement(f).SetAttributeValue("defaultSubtotal", null);
+                }
             });
         }
         catch

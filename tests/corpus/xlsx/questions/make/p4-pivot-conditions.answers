@@ -7944,7 +7944,7 @@ Shown: values 8: B8=F98C71 | C8=E2E383 | E8=B9D780 | F8=FEDF81 | G8=FEE282
 Shown: values 9: A9=D9E1F2 | B9=D9E1F2 | C9=D9E1F2 | D9=D9E1F2 | E9=D9E1F2 | F9=D9E1F2 | G9=D9E1F2 | H9=D9E1F2
 == a condition and the report moved	4F08FBA98E3B
 sheet 1 P
-P: <sheetView><selection activeCell=F10 sqref=F10:I15/><pivotSelection click=1 pane=bottomRight showHeader=1><pivotArea dataOnly=0 fieldPosition=0 outline=0 type=all/></pivotSelection></sheetView>
+P: <sheetView><selection activeCell=F10 sqref=F10:I15/></sheetView>
 P: cols A:A width=22.425781 customWidth=1 bestFit=1
 P: cols B:B width=23.710938 customWidth=1 bestFit=1
 P: cols C:C width=4 customWidth=1 bestFit=1

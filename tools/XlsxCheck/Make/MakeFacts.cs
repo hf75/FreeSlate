@@ -497,6 +497,9 @@ public static class MakeFacts
         // The panes of a window in any order.
         foreach (var node in tag == "sheetView" ? element.Nodes().OrderBy(n => n is XElement { Name.LocalName: "selection" } selection ? (string?)selection.Attribute("pane") ?? "" : "", StringComparer.Ordinal) : element.Nodes())
         {
+            // What of a pivot table is selected is a matter of Excel's window alone.
+            if (node is XElement { Name.LocalName: "pivotSelection" })
+                continue;
             if (node is XElement child)
             {
                 var said = Canonical(child, formats);

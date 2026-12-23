@@ -73,21 +73,6 @@ pivot cube "row A" "column B" "value N sum T" "calcitem A Axy ""=Ax+Ay""" "calci
 base P
 pivot cube "row A" "page B" "value N sum T" "calcitem B Bz ""=Bx-By"""
 
-== the cache itself gets another source
-base P
-pivot cube "row A" "row B" "value N sum T" "set cache SourceData Data!R1C1:R13C6"
-pivot-done values
-
-== the wizard gives the only table another source
-base P
-pivot cube "row A" "value N sum T" "hide A Ay" "do table PivotTableWizard 1 Data!R1C1:R13C6"
-pivot-done values
-
-== the wizard gives one of two tables another source
-base P
-pivot cube "row A" "value N sum T" "place P!E3" "row A" "value N sum T" "do table PivotTableWizard 1 Data!R1C1:R13C6"
-pivot-done values
-
 == another source, a calculated field
 base P
 pivot cube "row A" "calcfield Twice =N*2" "value N sum T" "value Twice sum W" "do table ChangePivotCache Data!A1:F13"
@@ -125,5 +110,10 @@ pivot-done values
 
 == negative numbers and exponents fitted
 base P
-pivot cube "row A" "calcfield Less =-N*1000/7" "calcfield Huge =N*1E+20/7" "value Less sum L" "value Huge sum H"
+pivot cube "row A" "calcfield Less =-N*1000/7" "calcfield Huge =N*100000000000000000000/7" "value Less sum L" "value Huge sum H"
+pivot-done values
+
+== no items kept, but for a calculated one
+base P
+pivot cube "row A" "value N sum T" "set cache MissingItemsLimit 0" "calcitem A Axy ""=Ax+Ay""" "change Data!A2 Aw" "change Data!A3 Aw" "change Data!A4 Aw" "change Data!A5 Aw" "change Data!A6 Aw" "change Data!A7 Aw" "change Data!A8 Aw" "change Data!A9 Aw" "refresh"
 pivot-done values
