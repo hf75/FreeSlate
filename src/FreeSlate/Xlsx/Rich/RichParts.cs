@@ -35,6 +35,10 @@ sealed partial class RichParts
 
     RichParts(OpcPackage package, string workbook) => (this.package, this.workbook) = (package, workbook);
 
+    /// <summary>The picture the file keeps for an address on the web, named in just these letters (measured); null where it keeps none.</summary>
+    public CellPicture? WebPictureAt(string address) =>
+        webPictures.Find(w => w.Address == address && w.Part != null && package.Exists(w.Part)) is { } kept ? new CellPicture(package, kept.Part, null) { Address = address } : null;
+
     /// <summary>The value at a place of the list, null for none.</summary>
     public RichValue? this[int index] => (uint)index < (uint)values.Count ? values[index] : null;
 

@@ -91,6 +91,9 @@ sealed class WorkbookMetadata
     public RichValue? Value(uint valueMetadata) =>
         valueMetadata - 1 < (uint)richValues.Count ? rich[richValues[(int)valueMetadata - 1]] : null;
 
+    /// <summary>The picture the file keeps for an address on the web; null where it keeps none.</summary>
+    public CellPicture? WebPicture(string address) => rich.WebPictureAt(address);
+
     public static WorkbookMetadata Read(OpcPackage package, string workbook)
     {
         var metadata = new WorkbookMetadata(RichParts.Read(package, workbook));

@@ -318,6 +318,43 @@ public sealed class RichValue : IEquatable<RichValue>
         return new RichValue(RichStructure.Link, [address, string.IsNullOrEmpty(text) ? address : text]);
     }
 
+    /// <summary>
+    /// A picture for a cell, which the workbook keeps: the bytes of a PNG, JPEG, GIF, BMP or TIFF file.
+    /// <see cref="Worksheet.InsertPictureInCell(string, byte[], string)"/> puts one into a cell.
+    /// </summary>
+    /// <param name="description">What a screen reader says in the picture's place, and what the cell is sorted and searched by.</param>
+    /// <exception cref="ArgumentException">The bytes are no such picture.</exception>
+    public static RichValue FromPicture(byte[] picture, string description = "")
+    {
+        ArgumentNullException.ThrowIfNull(picture);
+        ArgumentNullException.ThrowIfNull(description);
+        if (!CellPicture.IsPicture(picture))
+            throw new ArgumentException("The bytes are no picture a cell takes: PNG, JPEG, GIF, BMP or TIFF.", nameof(picture));
+        return RichMaker.FromFile(new CellPicture(null, null, picture) { Description = description });
+    }
+
+    /// <summary>
+    /// A picture from the web as the function IMAGE gives one: its address, with the picture as it was fetched, which the workbook
+    /// keeps, too. Without one the cell shows nothing.
+    /// </summary>
+    /// <param name="height">The height in pixels for <see cref="PictureSizing.Custom"/>; null for the one that goes with the width.</param>
+    /// <param name="width">The width in pixels for <see cref="PictureSizing.Custom"/>; null for the one that goes with the height.</param>
+    public static RichValue FromWeb(string address, byte[]? picture = null, string description = "", PictureSizing sizing = PictureSizing.Fit, double? height = null, double? width = null)
+    {
+        ArgumentException.ThrowIfNullOrEmpty(address);
+        ArgumentNullException.ThrowIfNull(description);
+        if (picture != null && !CellPicture.IsPicture(picture))
+            throw new ArgumentException("The bytes are no picture a cell takes: PNG, JPEG, GIF, BMP, TIFF or WebP.", nameof(picture));
+        if (!Enum.IsDefined(sizing) || (sizing == PictureSizing.Custom) != (height != null || width != null))
+            throw new ArgumentException("A height or a width goes with a sizing of its own, and only with that.", nameof(sizing));
+        foreach (var size in new[] { height, width })
+        {
+            if (size is { } given && !(given >= 0 && double.IsFinite(given)))
+                throw new ArgumentOutOfRangeException(nameof(height), given, "A size is given in pixels, from 0 on.");
+        }
+        return RichMaker.FromWeb(new CellPicture(null, null, picture) { Address = address, Description = description, Sizing = sizing, Height = height, Width = width }, RichMaker.Standalone);
+    }
+
     // ---------------------------------------------------------------- comparing
 
     /// <summary>
@@ -333,7 +370,7 @@ public sealed class RichValue : IEquatable<RichValue>
     /// each time anew (a picture from the web, a number with its format, an error) is the same by what it says.
     /// </summary>
     internal bool Shows(RichValue other) => ReferenceEquals(this, other)
-        || Kind is RichKind.WebPicture or RichKind.FormattedNumber or RichKind.Error && NumberFormat == other.NumberFormat && Equals(other);
+        || (Kind is RichKind.FormattedNumber or RichKind.Error && NumberFormat == other.NumberFormat || Kind == RichKind.WebPicture && Picture!.LooksAs(other.Picture)) && Equals(other);
 
     public override int GetHashCode() => hash != 0 ? hash : hash = RichComparer.Hash(this) | 1;
 

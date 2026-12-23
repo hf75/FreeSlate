@@ -19,7 +19,6 @@ sealed class ScreenDevice(Worksheet sheet, double zoom, double dpi, ScreenDevice
 
     readonly Dictionary<int, int> columns = [], rows = [];
     readonly Dictionary<CellFont, (int Above, int Below)> lines = [];
-    int? leastGap;
     SheetOutline? rowOutline = like?.rowOutline, columnOutline = like?.columnOutline;
     Dictionary<long, bool>? filterButtons = like?.filterButtons;
     List<RangeRef>? filtered = like?.filtered;
@@ -76,8 +75,12 @@ sealed class ScreenDevice(Worksheet sheet, double zoom, double dpi, ScreenDevice
     /// </summary>
     public int Gap(CellFont font) => PrintMetrics.Scaled(3 + Line(font).Below, Percent) - 1;
 
-    /// <summary>The gap of the default font: the least any row's baseline leaves.</summary>
-    public int LeastGap => leastGap ??= Gap(Sheet.Workbook.Styles.DefaultFont);
+    /// <summary>What a line of a font in the size it has at the zoom takes below its baseline, and how far below it a check box beside the font's texts reaches.</summary>
+    public (int Line, int Box) Below(CellFont font)
+    {
+        var pixels = FontPixels(font.Size);
+        return (PrintMetrics.ScreenLine(Data(font), pixels).Below, pixels < Small ? 0 : Math.Max(0, Vertical(Data(font), pixels).Descent - 2));
+    }
 
     /// <summary>
     /// The width of the row numbers down to a row: three digits of the default font or as many as the row's number has, a

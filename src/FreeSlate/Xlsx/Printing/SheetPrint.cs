@@ -16,7 +16,8 @@ namespace FreeSlate.Xlsx.Printing;
 /// column letters as high as a default row) and the print titles take room from every page they print on.</item>
 /// <item>Pages break where a row or column no longer fits and where the sheet breaks them by hand; fitted to pages, the
 /// sheet prints at the largest whole percentage at which it takes no more pages than asked, breaks by hand ignored.</item>
-/// <item>Pages are numbered down, then over, unless the sheet says over, then down.</item>
+/// <item>Pages are numbered down, then over, unless the sheet says over, then down. Those at the end that show nothing are
+/// left out, others are not; a part of merged cells counts, also of empty ones far from all others.</item>
 /// </list>
 /// </summary>
 sealed class SheetPrint : SheetDevice
@@ -76,7 +77,35 @@ sealed class SheetPrint : SheetDevice
         else
             Scale = Settings.Scale;
         Paginate(ranges, Scale, manualBreaks: !Settings.FitToPage, Pages);
+        // Measured for what a sheet without a print area prints.
+        while (Settings.Areas.Count == 0 && !Framed && Pages.Count > 1 && !Shows(Pages[^1]))
+            Pages.RemoveAt(Pages.Count - 1);
     }
+
+    /// <summary>Whether a page shows something: a value, a fill, a border, a text that flows onto it, a part of merged cells, an object or a sparkline.</summary>
+    bool Shows(PrintPage page)
+    {
+        var range = new RangeRef(page.Rows.First, page.Columns.First, page.Rows.Last, page.Columns.Last);
+        if (page.Rows.Titles || page.Columns.Titles || flows.Exists(f => f.Intersects(range)) || Sheet.MergedRanges.Any(m => m.Intersects(range))
+            || Drawings?.Anchors.Exists(a => new RangeRef(a.Row, a.Column, Math.Max(a.Row, a.ToRow), Math.Max(a.Column, a.ToColumn)).Intersects(range)) == true
+            || Sparklines?.Cells.Any(c => range.Contains(c.Row, c.Column)) == true)
+            return true;
+        for (var r = range.Row; r <= range.LastRow && r < Sheet.Cells.RowCount; r++)
+        {
+            if (Sheet.Cells.Row(r) is not { Count: > 0 } row)
+                continue;
+            var k = row.Find(range.Column);
+            for (k = k < 0 ? ~k : k; k < row.Count && row.Cells[k].Column <= range.LastColumn; k++)
+            {
+                if (row.Cells[k].Kind != ValueKind.Empty || Shows(Sheet.Workbook.Styles.CellFormat(row.Cells[k].Style)))
+                    return true;
+            }
+        }
+        return false;
+    }
+
+    /// <summary>The cells the rows' last texts flow over (see <see cref="Overflowed"/>).</summary>
+    readonly List<RangeRef> flows = [];
 
     /// <summary>A column's width in printer pixels at 100 percent; none for a hidden column.</summary>
     public int Column100(int column)
@@ -226,12 +255,14 @@ sealed class SheetPrint : SheetDevice
                 c++;
                 edge += Column100(c);
             }
+            if (c > column)
+                flows.Add(new RangeRef(r, column, r, c));
             last = Math.Max(last, c);
         }
         return new RangeRef(range.Row, range.Column, range.LastRow, last);
     }
 
-    /// <summary>The rectangle from A1 to the last row and column that print something: a value, a fill or a border; merged cells count whole.</summary>
+    /// <summary>The rectangle from A1 to the last row and column that print something: a value, a fill or a border; merged cells count whole, wherever they are and whether they hold something or not (measured).</summary>
     internal static RangeRef? Printed(Worksheet sheet)
     {
         sheet.Load();
@@ -262,10 +293,7 @@ sealed class SheetPrint : SheetDevice
         // Measured: a sheet prints from its first cell, A1, whatever it holds there (p-offset, p-nogrid-offset).
         var range = new RangeRef(0, 0, bottom, right);
         foreach (var merged in sheet.MergedRanges)
-        {
-            if (merged.Intersects(range))
-                range = range.Union(merged);
-        }
+            range = range.Union(merged);
         return range;
     }
 

@@ -69,6 +69,38 @@ static class RichMaker
     /// <summary>An error as a rich value.</summary>
     public static RichValue Error(CellError error) => new(RichStructure.Error, [(double)ErrorTypeOf(error), 0.0], CellValue.From(error));
 
+    /// <summary>An error with Excel's number for what is behind it (subType).</summary>
+    static RichValue Error(CellError error, int behind) => new(RichStructure.Error, [(double)ErrorTypeOf(error), (double)behind], CellValue.From(error));
+
+    /// <summary>#VALUE! as IMAGE gives it for an address it does not take or finds no picture at, and for sizes that say nothing (measured).</summary>
+    public static readonly RichValue NoPicture = Error(CellError.Value, 10);
+
+    /// <summary>#BLOCKED! as IMAGE gives it for an address that begins with http:// (measured).</summary>
+    public static readonly RichValue Blocked = Error(CellError.Blocked, 13);
+
+    /// <summary>What the key CalcOrigin says of a picture ([MS-XLSX], ST_CalcOrigin): that a formula made it, or that it is the value of its cell itself.</summary>
+    public const int ByFormula = 1, Standalone = 5;
+
+    /// <summary>A picture the workbook keeps as the value of a cell; what names its file is written by the picture itself (see RichParts.Writer).</summary>
+    public static RichValue FromFile(CellPicture picture, int origin = Standalone) => picture.Description.Length > 0
+        ? new RichValue(RichStructure.DescribedPicture, [0.0, (double)origin, picture.Description], null, picture)
+        : new RichValue(RichStructure.LocalPicture, [0.0, (double)origin], null, picture);
+
+    /// <summary>A picture from the web as the value of a cell, with the keys in the order Excel writes them and none for what is not said.</summary>
+    public static RichValue FromWeb(CellPicture picture, int origin)
+    {
+        List<(string Name, string Type, object Item)> keys =
+            [(RichStructure.WebImage, "i", 0.0), (RichStructure.CalcOrigin, "i", (double)origin), (RichStructure.Computed, "b", false)];
+        if (picture.Height is { } height)
+            keys.Add((RichStructure.ImageHeight, "d", height));
+        keys.Add((RichStructure.Sizing, "i", (double)(int)picture.Sizing));
+        if (picture.Width is { } width)
+            keys.Add((RichStructure.ImageWidth, "d", width));
+        if (picture.Description.Length > 0)
+            keys.Add((RichStructure.Description, "s", picture.Description));
+        return new RichValue(new RichStructure(RichStructure.WebImageType, [.. keys.Select(k => new RichKey(k.Name, k.Type))]), [.. keys.Select(k => k.Item)], null, picture);
+    }
+
     /// <summary>The number files give an error value (errorType): from #SPILL! on Excel's own code less 37 (measured).</summary>
     public static int ErrorTypeOf(CellError error) => error switch
     {

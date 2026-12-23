@@ -177,7 +177,7 @@ abstract partial class SheetPainter
         var y = baseline + Vertical(font).Descent - IconRise - size;
         var drawn = new List<SceneItem>();
         var defs = new StringBuilder();
-        foreach (var (color, path) in ConditionIcons.Shapes(icon.Set, icon.Index, x, y, size))
+        foreach (var (color, path) in ConditionIcons.Shapes(icon.Set, icon.Index, x, y, size, Css))
         {
             var fill = new SolidFill(Rgb(color));
             drawn.Add(new ShapePathItem(path, fill, null, paint.Fill(fill, size * Css, size * Css, defs)));

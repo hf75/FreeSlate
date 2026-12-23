@@ -118,6 +118,16 @@ sealed class ScreenPainter : SheetPainter
         }
     }
 
+    /// <summary>How far above the bottoms of rows the baselines stand that their texts share, for the numbers in the headings.</summary>
+    public static int[] Baselines(ScreenDevice device, SvgPaint paint, SheetWindowColors colors, int[] rows)
+    {
+        var painter = new ScreenPainter(device, paint, colors, rows, [], 0, 0);
+        var gaps = new int[rows.Length];
+        for (var i = 0; i < gaps.Length; i++)
+            gaps[i] = painter.RowGap(i);
+        return gaps;
+    }
+
     protected override int LineWidth(int thins) => thins;
 
     /// <summary>A cell's button of a pivot table, where the cell alone is drawn from a place on; null for one without.</summary>
@@ -241,8 +251,6 @@ sealed class ScreenPainter : SheetPainter
 
     protected override int RunsGap(List<RichTextRun> runs) => runs.Max(r => Gap(r.Font));
 
-    protected override int LeastGap => Screen.LeastGap;
-
     protected override int Raised(int pixels) => pixels / 2;
 
     protected override int Lowered(int pixels) => pixels / 5;
@@ -261,6 +269,48 @@ sealed class ScreenPainter : SheetPainter
     }
 
     protected override double Strike(double thickness) => 0;
+
+    // ---------------------------------------------------------------- check boxes
+
+    protected override bool ShowsEmptyBoxes => true;
+
+    protected override double BoxLine(double thickness) => Math.Max(1, Math.Round(thickness, MidpointRounding.AwayFromZero));
+
+    /// <summary>
+    /// The room a text would have, less a pixel at the left and two at the right at 100 percent; as wide as one of them is at the
+    /// zoom in whole pixels (one up to 140 %, two from 150 %, three from 250 %), half of it goes to each side. Measured at 17
+    /// zooms from 50 to 400 % with 16 sizes; a box of six pixels has one of them less.
+    /// </summary>
+    protected override double BoxLeft(HorizontalAlignment horizontal, double left, double right, double padding, double side)
+    {
+        var pixel = Math.Max(1, (int)Math.Round(Screen.Percent / 100, MidpointRounding.AwayFromZero));
+        return horizontal switch
+        {
+            HorizontalAlignment.Left => left + padding - 1 + pixel / 2,
+            HorizontalAlignment.Right => right - padding - 1 - (pixel + 1) / 2 - side + (side == 6 ? 1 : 0),
+            _ => left + Math.Floor((right - left - side - (side == 6 ? 0 : pixel % 2)) / 2),
+        };
+    }
+
+    protected override int BoxDrop(CellFont font) => Screen.Below(font).Box;
+
+    protected override int BoxedGap(int i, int gap) => gap;
+
+    /// <summary>
+    /// At the top as far below the line as a line of the font reaches below its baseline; in the middle that line at the zoom
+    /// is centred in the row, and the box begins as far below the top of it. At the bottom of merged cells a pixel is left
+    /// below it, at every zoom.
+    /// </summary>
+    protected override double BoxTop(VerticalAlignment vertical, CellFont font, double top, double bottom, int? gap, double side) => vertical switch
+    {
+        VerticalAlignment.Top => top + Screen.Below(font).Line,
+        VerticalAlignment.Center => top + Math.Floor((bottom + 1 - top - Screen.ZoomedLine(font)) / 2) + Screen.Below(font).Line,
+        _ when gap == null => bottom - 1 - side,
+        // Of the smallest ones those of 4, 5 and 7 pixels stand a pixel higher (measured).
+        _ => base.BoxTop(vertical, font, top, bottom, gap, side) - (side is 4 or 5 or 7 ? 1 : 0),
+    };
+
+    protected override int IconBefore => 0;
 
     ScreenDevice Screen => (ScreenDevice)device;
 

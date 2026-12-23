@@ -228,6 +228,7 @@ static partial class Functions
             RegisterBessel();
             RegisterUnits();
             RegisterFields();
+            RegisterImages();
             registered = true;
         }
     }

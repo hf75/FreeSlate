@@ -260,11 +260,12 @@ static class SheetEdits
             book.NamesChanged();
     }
 
-    /// <summary>Rewrites the series formulas of the charts given (all of the workbook's where none are given).</summary>
-    public static void Charts(Workbook book, SheetRewriter rewriter, IEnumerable<string>? parts = null)
+    /// <summary>Rewrites the series formulas of the charts given and the cells objects show (all of the workbook's where none are given).</summary>
+    public static void Charts(Workbook book, SheetRewriter rewriter, IReadOnlyCollection<string>? parts = null)
     {
+        DrawingLinks.Rewrite(book, rewriter.Name, parts);
         var package = book.Package;
-        foreach (var chart in (parts ?? package.PartNames.Where(n => n.StartsWith("/xl/charts/chart", StringComparison.OrdinalIgnoreCase) && n.EndsWith(".xml", StringComparison.OrdinalIgnoreCase))).ToList())
+        foreach (var chart in (parts ?? package.PartNames).Where(n => n.StartsWith("/xl/charts/chart", StringComparison.OrdinalIgnoreCase) && n.EndsWith(".xml", StringComparison.OrdinalIgnoreCase)).ToList())
         {
             var document = package.ReadXml(chart);
             var any = false;

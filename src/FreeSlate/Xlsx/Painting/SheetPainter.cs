@@ -35,6 +35,9 @@ abstract partial class SheetPainter
     protected readonly CellFormat?[,] formats;
     readonly RangeRef?[,] merges;
 
+    /// <summary>The merged ranges that go through each row of the page, also beside its columns.</summary>
+    readonly List<RangeRef>?[] merged;
+
     /// <summary>The data bars and icons of the part's cells, by their indexes in the part.</summary>
     readonly DataBar?[,] bars;
     readonly CellIcon?[,] icons;
@@ -139,6 +142,7 @@ abstract partial class SheetPainter
                 }
             }
         }
+        merged = new List<RangeRef>?[rows.Length];
         foreach (var range in sheet.MergedRanges)
         {
             for (var i = -1; i <= rows.Length; i++)
@@ -146,6 +150,8 @@ abstract partial class SheetPainter
                 var row = SheetRow(i);
                 if (row < range.Row || row > range.LastRow)
                     continue;
+                if (i >= 0 && i < rows.Length)
+                    (merged[i] ??= []).Add(range);
                 for (var j = -1; j <= columns.Length; j++)
                 {
                     var column = SheetColumn(j);

@@ -112,7 +112,7 @@ sealed class PagePainter : SheetPainter
             var drawn = drawings.Render(anchor, paint, x * Pt, y * Pt, anchor.Width / EmuPerPixel * Pt, anchor.Height / EmuPerPixel * Pt);
             if (drawn.Count == 0)
                 continue;
-            keeps ??= drawings.Pictures;
+            Keep(drawings.Pictures);
             items.Add(new ClipItem(print.Left * Pt, print.Top * Pt, width * Pt, height * Pt, drawn));
         }
     }

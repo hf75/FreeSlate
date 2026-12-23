@@ -320,19 +320,26 @@ sealed partial class RichParts
             return pictures[picture] = place;
         }
 
-        /// <summary>The place of a picture from the web among those the workbook knows.</summary>
+        /// <summary>The pictures from the web added, by their addresses and files.</summary>
+        readonly Dictionary<(string Address, string? Part), int> webAdded = [];
+
+        /// <summary>The place of a picture from the web among those the workbook knows: one for all with the same address and file.</summary>
         int WebPicture(CellPicture picture)
         {
             if (pictures.TryGetValue(picture, out var had))
                 return had;
+            var (address, blip) = (picture.Address ?? "", Media(picture));
+            if (webAdded.TryGetValue((address, blip), out var added))
+                return pictures[picture] = added;
+            if (rich.webPictures.FindIndex(w => (w.Address ?? "") == address && w.Part == blip) is >= 0 and var known)
+                return pictures[picture] = known;
             var root = Root(FromWeb, "rdRichValueWebImage.xml", "application/vnd.ms-excel.rdrichvaluewebimage+xml",
                 () => new XElement(Web + "webImagesSrd", new XAttribute(XNamespace.Xmlns + "r", Links.NamespaceName)), "http://schemas.microsoft.com/office/2020/07/relationships/rdRichValueWebImage");
             var (space, part) = (root.Name.Namespace, open[FromWeb].Name);
             var place = root.Elements().Count(e => e.Name.LocalName == "webImageSrd");
-            var blip = Media(picture);
-            root.Add(new XElement(space + "webImageSrd", new XElement(space + "address", new XAttribute(Links + "id", Relate(part, Links.NamespaceName + "/hyperlink", picture.Address ?? "", true))),
+            root.Add(new XElement(space + "webImageSrd", new XElement(space + "address", new XAttribute(Links + "id", Relate(part, Links.NamespaceName + "/hyperlink", address, true))),
                 blip == null ? null : new XElement(space + "blip", new XAttribute(Links + "id", Relate(part, Links.NamespaceName + "/image", blip, false)))));
-            return pictures[picture] = place;
+            return pictures[picture] = webAdded[(address, blip)] = place;
         }
 
         /// <summary>The part that holds a picture's file: the one it came from, else a new one for each file.</summary>

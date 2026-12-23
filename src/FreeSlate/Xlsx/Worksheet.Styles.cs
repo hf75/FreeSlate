@@ -136,6 +136,26 @@ public sealed partial class Worksheet
         return Column(column)?.Style ?? 0;
     }
 
+    /// <summary>The formats of cells the sheet does not have in rows without a format of their own: runs of columns from the first to the last.</summary>
+    internal List<(int First, int Last, int Style)> ColumnFormats()
+    {
+        LoadColumns();
+        var formats = new List<(int, int, int)>();
+        var next = 0;
+        foreach (var run in columns!.OrderBy(c => c.First))
+        {
+            if (run.Last < next)
+                continue;
+            if (run.First > next)
+                formats.Add((next, run.First - 1, 0));
+            formats.Add((Math.Max(next, run.First), run.Last, run.Style));
+            next = run.Last + 1;
+        }
+        if (next < Grid.Columns)
+            formats.Add((next, Grid.Columns - 1, 0));
+        return formats;
+    }
+
     /// <summary>
     /// The cell at a place, to write to. One the sheet did not have begins with the format of its row, else of its
     /// column, as a cell of Excel does that gets its first content: a date typed into a column of dates is a date.
@@ -333,10 +353,10 @@ public sealed partial class Worksheet
         return ShownText.Of(format, value, culture, Workbook.Date1904, pixels, font, constant: !HasFormula(row, column), layout);
     }
 
-    /// <summary>The number format a cell shows a value in, the one a conditional format gives it counted; null where the cell shows nothing.</summary>
+    /// <summary>The number format a cell shows a value in, the one a conditional format gives it counted; null where the cell shows no text.</summary>
     NumberFormat? FormatOf(in CellValue value, int row, int column, CellFormat style)
     {
-        if (value.Kind == ValueKind.Empty || value.Rich?.Picture != null)
+        if (value.Kind == ValueKind.Empty || value.Rich?.Picture != null || value.Kind == ValueKind.Logical && style.Control == CellControl.CheckBox)
             return null;
         var culture = Workbook.Culture;
         var format = style.NumberFormat(culture);

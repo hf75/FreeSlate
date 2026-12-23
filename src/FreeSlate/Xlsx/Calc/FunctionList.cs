@@ -307,6 +307,7 @@ static class FunctionList
         HLOOKUP lookup value, table, row index, approximate
         HSTACK array*
         HYPERLINK link, shown text
+        IMAGE source, alternative text, sizing, height, width
         INDEX array, row, column, area
         INDIRECT text, A1 style
         LOOKUP lookup value, lookup array, result array

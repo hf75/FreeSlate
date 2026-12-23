@@ -151,6 +151,8 @@ public sealed partial class Workbook
     /// </summary>
     public void Recalculate()
     {
+        if (awaited)
+            Edited();
         Calculator.Recalculate();
         WidenTyped();
     }

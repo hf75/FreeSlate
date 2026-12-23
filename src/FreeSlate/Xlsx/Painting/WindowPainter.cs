@@ -44,18 +44,18 @@ sealed class WindowPainter
         foreach (var (rows, columns) in panes)
         {
             var cells = ScreenPainter.Paint(at.Device, paint, colors, rows.Lines, columns.Lines, columns.At[0], rows.At[0], at.View.GridLines, out var keeps);
-            scene.Keeps ??= keeps;
+            scene.Keeps = SheetPainter.Kept(scene.Keeps, keeps);
             painter.Clipped(rows, columns, 0, cells);
             painter.Clipped(rows, columns, 0, painter.Drawn(() => painter.Marks(rows, columns)));
         }
         if (at.View.Headings)
-            painter.Headings();
+            painter.Headings(paint);
         // The frame of the first cells lies on the headings, objects lie over the frame.
         foreach (var (rows, columns) in panes)
         {
             painter.Selection(rows, columns);
             var objects = ScreenPainter.Objects(at.Device, paint, rows, columns, out var keeps);
-            scene.Keeps ??= keeps;
+            scene.Keeps = SheetPainter.Kept(scene.Keeps, keeps);
             painter.Clipped(rows, columns, 0, objects);
         }
         painter.Panes();
@@ -231,11 +231,11 @@ sealed class WindowPainter
     // ---------------------------------------------------------------- the headings
 
     /// <summary>
-    /// The headings: light gray, their labels in the default font centred over the columns, those of the rows as low as
-    /// texts of that font stand in a cell, and thin lines between them that begin in the ground's color and grow darker towards the cells.
+    /// The headings: light gray, their labels in the default font centred over the columns, those of the rows on the baseline the
+    /// texts of the row share, and thin lines between them that begin in the ground's color and grow darker towards the cells.
     /// Those of cells that are selected are darker, with a green edge beside the cells, those selected as a whole green.
     /// </summary>
-    void Headings()
+    void Headings(SvgPaint paint)
     {
         var font = device.Sheet.Workbook.Styles.DefaultFont;
         var pixels = device.FontPixels(font.Size);
@@ -264,11 +264,12 @@ sealed class WindowPainter
         }
         foreach (var track in at.Rows)
         {
+            var baselines = ScreenPainter.Baselines(device, paint, colors, track.Lines);
             Clip(left, track.Start, at.HeadingWidth - 1, track.Size, Drawn(() => Lines(track, r => Selected(r, rows: true), (i, from, to, state) =>
             {
                 if (state != Part.None)
                     Rect(left, from, at.HeadingWidth - 1, to - 1 - from, state == Part.Whole ? colors.WholeHeading : colors.SelectedHeading);
-                Label((track.Lines[i] + 1).ToString(CultureInfo.InvariantCulture), left, cellsLeft - 1, to - 1 - device.LeastGap,
+                Label((track.Lines[i] + 1).ToString(CultureInfo.InvariantCulture), left, cellsLeft - 1, to - 1 - baselines[i],
                     device.IsFiltered(track.Lines[i]) ? colors.FilteredRow : state != Part.None ? colors.Selection : colors.HeadingText);
             }, (place, state) => Fade(place, left, cellsLeft - 1, vertical: false, state))));
         }

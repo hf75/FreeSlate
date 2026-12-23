@@ -120,7 +120,7 @@ public sealed partial class Culture
         "place", "Rang", "statistics", "Kennzahlen", "mean", "Mittelwert", "cells with values", "Wertebereich", "failures", "Misserfolge", "z", "z",
         "share", "Anteil", "probabilities", "Wahrscheinlichkeiten", "quartile", "Quartil", "ascending", "aufsteigend", "tails", "Seiten", "sigma", "Sigma",
         "row", "Zeile", "column", "Spalte", "absolute", "absolut", "A1 style", "A1-Schreibweise", "sheet name", "Blattname", "index", "Index", "filler", "Füllwert",
-        "field name", "Feldname", "include", "einschließen", "if empty", "wenn leer", "cell", "Zelle", "data field", "Datenfeld", "pivot table", "PivotTable",
+        "field name", "Feldname", "source", "Quelle", "alternative text", "Alternativtext", "sizing", "Größenanpassung", "include", "einschließen", "if empty", "wenn leer", "cell", "Zelle", "data field", "Datenfeld", "pivot table", "PivotTable",
         "field", "Feld", "item", "Element", "row fields", "Zeilenfelder", "headers", "Überschriften", "totals", "Ergebnisse", "sort order", "Sortierung",
         "filter", "Filter", "relationship", "Beziehung", "lookup value", "Suchkriterium", "table", "Tabelle", "row index", "Zeilenindex", "approximate", "ungefähr",
         "link", "Adresse", "shown text", "angezeigter Text", "area", "Teilbereich", "lookup array", "Suchmatrix", "result array", "Ergebnismatrix",

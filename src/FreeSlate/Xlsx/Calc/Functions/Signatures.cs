@@ -233,6 +233,7 @@ static partial class Functions
         ("IFNA", 2, 2, "TR", Single),
         ("IFS", 2, 254, "+TR", Array),
         ("IMABS", 1, 1, "x", 0),
+        ("IMAGE", 1, 5, "vvvvv", 0),
         ("IMAGINARY", 1, 1, "x", 0),
         ("IMARGUMENT", 1, 1, "x", 0),
         ("IMCONJUGATE", 1, 1, "x", 0),

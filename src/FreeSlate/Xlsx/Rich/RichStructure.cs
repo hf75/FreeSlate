@@ -23,6 +23,8 @@ sealed class RichStructure
     public static readonly RichStructure ArrayStructure = new(ArrayType, [new("array", "a")]);
     public static readonly RichStructure Link = new(LinkType, [new("Address", "s"), new("Text", "s")]);
     public static readonly RichStructure Error = new(ErrorType, [new("errorType", "i"), new("subType", "i")]);
+    public static readonly RichStructure LocalPicture = new(LocalImageType, [new(LocalImage, "i"), new(CalcOrigin, "i")]);
+    public static readonly RichStructure DescribedPicture = new(LocalImageType, [new(LocalImage, "i"), new(CalcOrigin, "i"), new(Description, "s")]);
     public static readonly RichStructure FieldError = new(ErrorType, [new("errorType", "i"), new("field", "s"), new("subType", "i")]);
 
     readonly Dictionary<string, int> places;

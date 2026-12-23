@@ -67,16 +67,18 @@ abstract partial class SheetPainter
     /// <summary>The room a text keeps at the left and right: what the lines take and a quarter of its font's widest digit, rounded up.</summary>
     int Padding(Laid own) => Inset + (own.Widths.DigitWidth + 3) / 4;
 
-    /// <summary>The baselines' distances from the bottoms of the page's rows, as far as they are known.</summary>
-    readonly Dictionary<int, int> rowGaps = [];
-
     /// <summary>The texts of the page's cells, each in its cell or over the empty cells it flows into, and those flowing in from beside the page.</summary>
     protected void Texts()
     {
+        Rests();
         for (var i = 0; i < rows.Length; i++)
         {
             var row = rows[i];
-            if (device.RowHeight(row) == 0 || sheet.Cells.Row(row) is not { Count: > 0 } line)
+            if (device.RowHeight(row) == 0)
+                continue;
+            if (styles.HasCheckBoxes && ShowsEmptyBoxes)
+                EmptyBoxes(i);
+            if (sheet.Cells.Row(row) is not { Count: > 0 } line)
                 continue;
             for (var j = 0; j < columns.Length; j++)
             {
@@ -164,6 +166,8 @@ abstract partial class SheetPainter
         ref readonly var cell = ref sheet.Cells.Find(row, column);
         if (Unsafe.IsNullRef(in cell) || cell.Kind == ValueKind.Empty)
             return;
+        if (j >= 0 && Value(i, j, merged, cell))
+            return;
         var kind = RichShown.Kind(cell, sheet.Workbook.Culture);
         if (j < 0)
         {
@@ -233,6 +237,10 @@ abstract partial class SheetPainter
             indent = ButtonBeside(padding).Indent(label.Value, indent);
         else if (label != null && merged != null)
             shift = ButtonBeside(padding).Room;
+        // The icon of a data type takes the left of its cell, and the text has what is left of that.
+        var icon = ShowsIcon(cell, format) ? IconSize(font) : 0;
+        if (icon > 0 && j >= 0)
+            TypeIcon(i, format, cellLeft, rowTop, cellRight, rowBottom, merged != null);
         var vertical = alignment.Vertical;
         if (alignment.TextRotation == 255)
         {
@@ -262,22 +270,22 @@ abstract partial class SheetPainter
         if (alignment.TextRotation == 0 && (alignment.WrapText
             || horizontal is HorizontalAlignment.Justify or HorizontalAlignment.Distributed || vertical is VerticalAlignment.Justify or VerticalAlignment.Distributed))
         {
-            Wrapped(laid, horizontal, vertical, cellLeft, cellRight, rowTop, rowBottom, padding, indent, label: label, shift: shift);
+            Wrapped(laid, horizontal, vertical, cellLeft + icon, cellRight, rowTop, rowBottom, padding, indent, label: label, shift: shift);
             return;
         }
         var width = laid.Sum(l => l.Width);
         // Filling, the text repeats as often as it fits within the padding (c-halign's fourth row).
         if (horizontal == HorizontalAlignment.Fill && width > 0)
         {
-            var times = Math.Max(1, ((int)(cellRight - cellLeft) - 2 * padding) / width);
+            var times = Math.Max(1, ((int)(cellRight - cellLeft) - 2 * padding - icon) / width);
             laid = [.. Enumerable.Repeat(laid, times).SelectMany(l => l)];
             width *= times;
         }
         // Shrunk to fit, the text takes a smaller size that fits within the padding, and the padding of that size
         // (c-wrap's A3 and B3).
-        if (alignment.ShrinkToFit && width > cellRight - cellLeft - 2 * padding)
+        if (alignment.ShrinkToFit && width > cellRight - cellLeft - icon - 2 * padding)
         {
-            var (room, full) = ((int)(cellRight - cellLeft) - 2 * padding - Slack, width);
+            var (room, full) = ((int)(cellRight - cellLeft) - icon - 2 * padding - Slack, width);
             var whole = laid;
             for (var less = 0; ; less++)
             {
@@ -292,14 +300,17 @@ abstract partial class SheetPainter
         double x = horizontal switch
         {
             HorizontalAlignment.Right => cellRight - padding - width - indent,
-            // An indent moves a centred text to the left (c-halign).
-            HorizontalAlignment.Center or HorizontalAlignment.CenterContinuous => cellLeft + shift + Half(cellRight - cellLeft - shift - width) + Inset - indent,
-            // An icon of an icon set stands before a text at the left (f-icons' I3).
-            _ => cellLeft + padding + indent + (j >= 0 && icons[i, j] != null ? IconSize(font) : 0),
+            // An indent moves a centred text to the left (c-halign). Centred across cells it goes under a data type's icon.
+            HorizontalAlignment.Center => cellLeft + shift + icon + Half(cellRight - cellLeft - shift - icon - width) + Inset - indent,
+            HorizontalAlignment.CenterContinuous => cellLeft + shift + Half(cellRight - cellLeft - shift - width) + Inset - indent,
+            HorizontalAlignment.Fill => cellLeft + padding + indent + icon,
+            // An icon of an icon set stands before a text at the left (f-icons' I3), and one of a data type a padding more.
+            _ => cellLeft + padding + indent + (j >= 0 && icons[i, j] != null ? IconSize(font) : 0) + (icon > 0 ? icon + padding - Inset : 0),
         };
-        // A text too wide for its cell flows over the empty cells beside it, over their gridlines and borders too.
-        var (clipLeft, clipRight) = (cellLeft, cellRight);
-        if (kind == ValueKind.Text && merged == null && !device.Formulas && !alignment.ShrinkToFit && alignment.TextRotation == 0 && (device.OnPaper || !format.PivotButton)
+        // A text too wide for its cell flows over the empty cells beside it, over their gridlines and borders too; beside an icon
+        // it is cut where a text at the left would begin.
+        var (clipLeft, clipRight) = (icon > 0 ? cellLeft + icon + padding - Inset : cellLeft, cellRight);
+        if (kind == ValueKind.Text && merged == null && (icon == 0 || horizontal == HorizontalAlignment.Left) && !device.Formulas && !alignment.ShrinkToFit && alignment.TextRotation == 0 && (device.OnPaper || !format.PivotButton)
             && horizontal is HorizontalAlignment.Left or HorizontalAlignment.Right or HorizontalAlignment.Center)
         {
             if (x + width > cellRight - padding && horizontal != HorizontalAlignment.Right)
@@ -427,8 +438,8 @@ abstract partial class SheetPainter
             _ => rowBottom - gap - LastRise - (lines.Count - 1) * pitch,
         };
         // Lines more than the cell holds begin at its top, each a default row high with the baseline where a row's
-        // last line has it (c-wrap's A1, whose last word is cut off).
-        if (!spread && !stackedLines && vertical is not (VerticalAlignment.Top or VerticalAlignment.Justify) && lines.Count * pitch > rowBottom - rowTop)
+        // last line has it (c-wrap's A1, whose last word is cut off). On the screen the row's line belongs to its height.
+        if (!spread && !stackedLines && vertical is not (VerticalAlignment.Top or VerticalAlignment.Justify) && lines.Count * pitch > rowBottom - rowTop + (device.OnPaper ? 0 : 1))
             first = Overfull(topBaseline, rowTop + pitch - gap - LastRise);
         // Within the padding at the left and what is left of it at the right.
         var inner = (int)(cellRight - cellLeft) - 2 * padding + Slack;
@@ -710,36 +721,6 @@ abstract partial class SheetPainter
                 own += (int)Math.Round(device.FontPixels(font.Size) / 5.0, MidpointRounding.AwayFromZero) + 1;
             gap = Math.Max(gap, own);
         }
-        return gap;
-    }
-
-    /// <summary>What every row's baseline leaves below it at the least.</summary>
-    protected virtual int LeastGap => 0;
-
-    /// <summary>The distance of the shared baseline of a row's texts aligned to the bottom from its bottom: the largest of its texts' fonts.</summary>
-    int RowGap(int i)
-    {
-        var row = rows[i];
-        if (rowGaps.TryGetValue(row, out var known))
-            return known;
-        var gap = LeastGap;
-        if (sheet.Cells.Row(row) is { Count: > 0 } line)
-        {
-            for (var k = 0; k < line.Count; k++)
-            {
-                ref readonly var cell = ref line.Cells[k];
-                if (cell.Kind == ValueKind.Empty)
-                    continue;
-                var font = styles.CellFormat(cell.Style).Font;
-                if (cell.Kind == ValueKind.Text && sheet.RichText(row, cell.Column) is { } rich)
-                {
-                    gap = Math.Max(gap, RunsGap(rich.Runs(font)));
-                }
-                else
-                    gap = Math.Max(gap, Gap(font));
-            }
-        }
-        rowGaps[row] = gap;
         return gap;
     }
 

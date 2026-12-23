@@ -327,6 +327,7 @@ static class ChartEdits
 {
     public static void Rewrite(Workbook book, ReferenceRewriter rewriter)
     {
+        DrawingLinks.Rewrite(book, link => rewriter.Fixed(link, null));
         var package = book.Package;
         foreach (var part in package.PartNames.ToList())
         {

@@ -36,7 +36,7 @@ abstract partial class SheetPainter
             var drawn = drawings.Render(anchor, paint, left * Pt, top * Pt, Math.Max(0, right - left) * Pt, Math.Max(0, bottom - top) * Pt);
             if (drawn.Count == 0)
                 continue;
-            keeps ??= drawings.Pictures;
+            Keep(drawings.Pictures);
             items.Add(new ClipItem(pageLeft * Pt, pageTop * Pt, (pageRight - pageLeft) * Pt, (pageBottom - pageTop) * Pt, drawn));
         }
     }

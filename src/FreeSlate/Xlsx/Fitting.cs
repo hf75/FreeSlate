@@ -21,6 +21,8 @@ namespace FreeSlate.Xlsx;
 /// <item>A row is as high as its cells' lines, each with its highest letters, reach above the baseline and below it (<see cref="PrintMetrics.ScreenLine"/>),
 /// the furthest of both, the default row at least; texts not aligned to the bottom count by themselves. Empty cells count
 /// with their font. Cells merged with cells beside them count one line, cells merged with cells below nothing.</item>
+/// <item>A check box is as wide as its font is high and up to 2 pixels more, a cell that shows an empty one asks for
+/// nothing, nor does a picture. The icon of a data type takes the height of the font and a pixel beside the text.</item>
 /// <item>A thick or double line between two rows makes both a pixel higher, a line of medium width the row above it.</item>
 /// <item>A text turned by an angle counts with the box around its line, a text turned upright with its length, stacked
 /// letters a line for each.</item>
@@ -46,6 +48,7 @@ sealed class Fitting
     Dictionary<long, RangeRef>? merged;
     Dictionary<long, bool>? buttons;
     int? unlisted;
+    bool? typeIcons;
     readonly double zoom;
     Fitting? plain;
 
@@ -228,6 +231,20 @@ sealed class Fitting
 
     static int Side(int digit) => (digit + 3) / 4;
 
+    int Pixels(CellFont font) => Math.Max(1, (int)Math.Round(font.Size * zoom / 75, MidpointRounding.AwayFromZero));
+
+    /// <summary>What the icon of a data type takes beside the text of its cell: the height of the font and a pixel at 100 percent.</summary>
+    int Icon(in Cell cell, Look look) => cell.Rich is { Kind: RichKind.Entity or RichKind.LinkedEntity } && look.Angle == 0 && (typeIcons ??= sheet.View.DataTypeIcons)
+        ? Pixels(look.Format.Font) + Math.Max(1, Worksheet.Zoomed(1, zoom)) : 0;
+
+    /// <summary>What a check box asks of its column: its side, which is the height of the font, up to 2 pixels more (measured with fonts of 6 to 40 points), and the margin.</summary>
+    int Box(CellFont font)
+    {
+        var side = Pixels(font);
+        var more = side switch { < 12 => 2, 12 or 14 => 1, 13 => 0, _ => (side % 8) switch { 0 or 2 => 1, 1 => 0, _ => 2 } };
+        return side + more + Margin(Widths(font).DigitWidth) + 1;
+    }
+
     /// <summary>The cell a text of so many pixels needs: its margin, and room for a text that turns out wider elsewhere.</summary>
     static int Held(int width, int digit) => width + Margin(digit) + Math.Max(2, width / 35);
 
@@ -289,8 +306,11 @@ sealed class Fitting
     {
         var look = LookOf(row, cell);
         var alignment = look.Format.Alignment;
-        if (alignment.Horizontal == HorizontalAlignment.CenterContinuous || Merged(row, column) is { } range && range.LastColumn > range.Column
-            || ContentOf(row, column, cell, look) is not { } content)
+        if (alignment.Horizontal == HorizontalAlignment.CenterContinuous || Merged(row, column) is { } range && range.LastColumn > range.Column)
+            return 0;
+        if (cell.Kind == ValueKind.Logical && look.Format.Control == CellControl.CheckBox)
+            return Box(look.Format.Font) + Button(row, column, cell, HorizontalAlignment.General);
+        if (ContentOf(row, column, cell, look) is not { } content)
             return 0;
         var digit = Widths(look.Format.Font).DigitWidth;
         var (above, below) = Zoomed(content.Line);
@@ -299,6 +319,7 @@ sealed class Fitting
         var indent = look.Angle == 0 ? sheet.Indent(alignment, zoom) : 0;
         if (look.Angle == 0 && (tables ??= sheet.StyledTables).Labels.Find(row, column) is { } label)
             indent = (pivotButton ??= PivotButton.OnScreen(sheet, zoom)).Beside((digit + 3) / 4).Indent(label, indent);
+        indent += Icon(cell, look);
         var width = content.Width;
         if (look.Wraps && content.Wraps)
         {
@@ -401,7 +422,7 @@ sealed class Fitting
             var width = content.Width;
             if (look.Wraps && content.Wraps && range == null)
             {
-                var lines = Lines(content, look.Angle == 0 ? sheet.OwnPixels(cell.Column) - Held(0, digit) - sheet.Indent(look.Format.Alignment, 100) : 0);
+                var lines = Lines(content, look.Angle == 0 ? sheet.OwnPixels(cell.Column) - Held(0, digit) - sheet.Indent(look.Format.Alignment, 100) - Icon(cell, look) : 0);
                 width = lines.Max(l => l.Width);
                 (a, b) = content.Stacked(lines);
             }

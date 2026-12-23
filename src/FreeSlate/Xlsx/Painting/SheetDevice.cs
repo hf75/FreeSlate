@@ -95,6 +95,11 @@ abstract class SheetDevice
     /// <summary>Whether the sheet shows its formulas in place of what they give.</summary>
     public bool Formulas { get; }
 
+    /// <summary>Whether cells that hold a data type show its icon before their text.</summary>
+    public bool TypeIcons => typeIcons ??= !Sheet.HasCells || Sheet.View.DataTypeIcons;
+
+    bool? typeIcons;
+
     /// <summary>
     /// What a cell shows in a sheet that shows its formulas: its formula in the culture's words, or what was entered, a
     /// number without its format in up to 15 digits (measured).

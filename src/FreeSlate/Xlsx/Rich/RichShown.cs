@@ -98,12 +98,17 @@ namespace FreeSlate.Xlsx.Rich
         /// <summary>
         /// The order of two values that are neither numbers, texts, logical values nor errors, upwards, where SORT and the sorting
         /// of cells put them, after the texts and before the logical values: links, then pictures the workbook keeps, then
-        /// entities, then pictures from the web; those of one kind by the text shown for them (measured).
+        /// entities, then pictures from the web; those of one kind by the text shown for them, pictures with the same text by their
+        /// files or their addresses (measured).
         /// </summary>
         public static int Compare(RichValue x, RichValue y, Culture culture)
         {
             var order = Rank(x.Kind).CompareTo(Rank(y.Kind));
-            return order != 0 ? order : culture.Compare(Text(x, culture, false), Text(y, culture, false));
+            if (order == 0 && !ReferenceEquals(x, y))
+                order = culture.Compare(Text(x, culture, false), Text(y, culture, false));
+            if (order == 0 && x.Picture is { } one && y.Picture is { } other)
+                order = one.Address == null ? one.Order.CompareTo(other.Order) : string.CompareOrdinal(one.Address, other.Address);
+            return order;
 
             static int Rank(RichKind kind) => kind switch { RichKind.Link => 0, RichKind.Picture => 1, RichKind.WebPicture => 3, _ => 2 };
         }
