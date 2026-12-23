@@ -340,7 +340,7 @@ sealed partial class ModelWriter
         {
             if (known.Remove(id, out var storage))
             {
-                if (table.Stored!.Hierarchies.GetValueOrDefault(id) is { } was && SameLevels(table, was, hierarchy) && !hierarchy.Levels.Exists(l => table.Renewed.ContainsKey(l.Column)))
+                if (table.Stored!.Hierarchies.GetValueOrDefault(id) is { } was && SameLevels(table, was, hierarchy) && !hierarchy.Levels.Any(l => table.Renewed.ContainsKey(l.Column)))
                 {
                     result.Add(storage);
                     continue;

@@ -3,6 +3,7 @@ using FreeSlate.Opc;
 using FreeSlate.Xlsx;
 using FreeSlate.Xlsx.Cells;
 using FreeSlate.Xlsx.Formulas;
+using FreeSlate.Xlsx.Model;
 
 namespace FreeSlate;
 
@@ -55,6 +56,7 @@ public sealed partial class Workbook
         public Worksheet? Active { get; init; }
         public (bool Names, bool Sheets, bool Part, bool Formulas) Flags { get; init; }
         public required MacroState Macros { get; init; }
+        public required ModelState Model { get; init; }
 
         /// <summary>What the sheets read so far hold beside their rows; a sheet read later is added then.</summary>
         public Dictionary<Worksheet, SheetContent> Contents { get; } = [];
@@ -64,7 +66,8 @@ public sealed partial class Workbook
         /// <summary>Whether the state is another one in nothing but what the window shows and what the calculation did.</summary>
         public bool Holds(State other)
         {
-            if (!Package.Same(other.Package) || !ReferenceEquals(Rest, other.Rest) || !ReferenceEquals(Names, other.Names) || !ReferenceEquals(Sheets, other.Sheets) || !Macros.Same(other.Macros))
+            if (!Package.Same(other.Package) || !ReferenceEquals(Rest, other.Rest) || !ReferenceEquals(Names, other.Names) || !ReferenceEquals(Sheets, other.Sheets) || !Macros.Same(other.Macros)
+                || !Model.Same(other.Model))
                 return false;
             foreach (var (sheet, content) in Contents)
             {
@@ -151,6 +154,7 @@ public sealed partial class Workbook
     internal State Take(State? before)
     {
         Keep();
+        var data = TakeModel(before?.Model);
         if (kept == null)
         {
             var root = new XElement(markup.Root!);
@@ -168,7 +172,7 @@ public sealed partial class Workbook
             Names = before != null && names.AsSpan().SequenceEqual(before.Names) ? before.Names : names,
             Sheets = before != null && looks.AsSpan().SequenceEqual(before.Sheets) ? before.Sheets : looks,
             Front = ActiveSheet, Entries = sheetEntries?.ToDictionary(e => e.Key, e => new XElement(e.Value)), Active = activeSheet,
-            Flags = (namesChanged, sheetsChanged, partChanged, FormulasChanged), Macros = TakeMacros(before?.Macros),
+            Flags = (namesChanged, sheetsChanged, partChanged, FormulasChanged), Macros = TakeMacros(before?.Macros), Model = data,
         };
         foreach (var sheet in sheets.Where(s => s.IsLoaded))
             state.Contents[sheet] = SheetContent.Take(sheet, before?.Contents.GetValueOrDefault(sheet));
@@ -226,6 +230,7 @@ public sealed partial class Workbook
         }
         (namesChanged, sheetsChanged, partChanged, FormulasChanged) = state.Flags;
         RestoreMacros(state.Macros, parts.Any(p => string.Equals(p, MacrosPart, StringComparison.OrdinalIgnoreCase)));
+        RestoreModel(state.Model, parts.Any(p => string.Equals(p, ModelParts.PartOf(Package, part), StringComparison.OrdinalIgnoreCase)));
         if (window != null && ActiveSheet != window.Front && sheets.Contains(window.Front) && window.Front.Visibility == SheetVisibility.Visible)
             ToFront(window.Front);
         Revision++;

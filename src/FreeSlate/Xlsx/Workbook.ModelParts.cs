@@ -18,6 +18,7 @@ public sealed partial class Workbook
     {
         ModelParts.Write(Package, part, markup.Root!, Names, model);
         partChanged = true;
+        this.model = null;
         Edited();
     }
 }

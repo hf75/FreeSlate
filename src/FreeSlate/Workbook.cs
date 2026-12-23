@@ -137,6 +137,7 @@ public sealed partial class Workbook : IDisposable
     internal Dictionary<string, byte[]?> SavedParts(bool macros = true, bool cells = true)
     {
         var parts = new Dictionary<string, byte[]?>(StringComparer.OrdinalIgnoreCase);
+        SettleModel();
         if (cells)
             SaveCells(parts);
         if (WriteNames() | WriteSheets() | partChanged)
@@ -146,6 +147,7 @@ public sealed partial class Workbook : IDisposable
         if (FormulasChanged && Package.FirstRelationship(part, "calcChain") is { External: false } chain)
             PackageParts.Remove(Package, parts, part, chain);
         SaveMacros(parts, macros);
+        SaveModel(parts);
         return parts;
     }
 

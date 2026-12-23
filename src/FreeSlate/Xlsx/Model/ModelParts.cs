@@ -84,8 +84,45 @@ static class ModelParts
     /// <exception cref="InvalidOperationException">Excel would not take the model.</exception>
     public static void Write(OpcPackage package, string workbook, XElement root, DefinedNames names, DataModel? model)
     {
-        var main = root.Name.Namespace;
+        Settle(package, workbook, root, names, model);
+        if (model == null)
+        {
+            if (package.FirstRelationship(workbook, Kind) is { External: false } relationship)
+                SheetParts.Remove(package, workbook, relationship);
+            return;
+        }
+        var bytes = ModelFile.Write(model);
+        if (PartOf(package, workbook) is not { } part)
+            SheetParts.Add(package, workbook, "/xl/model/item.data", bytes, Relationships + Kind, ContentType);
+        else if (!package.ReadBytes(part).AsSpan().SequenceEqual(bytes))
+            package.Replace(part, bytes);
+    }
+
+    /// <summary>Puts the model itself among the parts to be saved, or takes it out, as <see cref="Write"/> puts it into the package.</summary>
+    /// <param name="parts">The parts that differ from the file's.</param>
+    /// <exception cref="InvalidOperationException">Excel would not take the model.</exception>
+    public static void Save(OpcPackage package, Dictionary<string, byte[]?> parts, string workbook, DataModel? model)
+    {
         var part = PartOf(package, workbook);
+        if (model == null)
+        {
+            if (part != null)
+                PackageParts.Remove(package, parts, workbook, package.FirstRelationship(workbook, Kind)!);
+            return;
+        }
+        if (part == null)
+            PackageParts.Add(package, parts, workbook, part = "/xl/model/item.data", Kind, ContentType);
+        parts[part] = ModelFile.Write(model);
+    }
+
+    /// <summary>
+    /// Brings what the workbook says of the model in step with it, but for the model's own part: the list of its tables, the connections, the names.
+    /// </summary>
+    /// <returns>Whether something was not as it had to be.</returns>
+    public static bool Settle(OpcPackage package, string workbook, XElement root, DefinedNames names, DataModel? model)
+    {
+        var main = root.Name.Namespace;
+        var said = List(root)?.ToString(SaveOptions.DisableFormatting);
         var before = List(root)?.Element(X15 + "modelTables")?.Elements(X15 + "modelTable").ToList() ?? [];
         var document = Connections(package, workbook) ?? new XDocument(new XElement(main + "connections"));
         var connections = document.Root!;
@@ -93,16 +130,8 @@ static class ModelParts
         // The model knows the connections of its queries by name.
         foreach (var table in model?.Tables ?? [])
             Name(table, connections);
-        var bytes = model == null ? null : ModelFile.Write(model);
-        if (bytes == null)
-        {
-            if (package.FirstRelationship(workbook, Kind) is { External: false } relationship)
-                SheetParts.Remove(package, workbook, relationship);
-        }
-        else if (part == null)
-            SheetParts.Add(package, workbook, "/xl/model/item.data", bytes, Relationships + Kind, ContentType);
-        else if (!package.ReadBytes(part).AsSpan().SequenceEqual(bytes))
-            package.Replace(part, bytes);
+        if (model != null)
+            Storage.ModelIds.Give(model);
 
         foreach (var gone in before)
         {
@@ -134,8 +163,9 @@ static class ModelParts
             Put(root, model);
         }
 
+        var other = List(root)?.ToString(SaveOptions.DisableFormatting) != said;
         if (connections.ToString(SaveOptions.DisableFormatting) == was)
-            return;
+            return other;
         var place = package.FirstRelationship(workbook, "connections") is { External: false } known ? known : null;
         if (!connections.HasElements)
         {
@@ -146,6 +176,7 @@ static class ModelParts
             package.Replace(place.Target, PackageParts.Bytes(document));
         else
             SheetParts.Add(package, workbook, "/xl/connections.xml", PackageParts.Bytes(document), Relationships + "connections", ConnectionsType);
+        return true;
     }
 
     /// <summary>Gives a table that has no connection the name of one there is not yet.</summary>
