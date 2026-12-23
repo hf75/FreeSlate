@@ -7,10 +7,10 @@ readonly record struct TextSpan(string Text, FontWidths Widths, int Lean);
 readonly record struct Piece(int Run, int Start, int Length, int X);
 
 /// <summary>
-/// A line of wrapped text: its pieces, its width without the spaces at its end, its spaces between words, whether a
-/// paragraph ends with it, and the run its line feed belongs to (-1 for a line that ends otherwise).
+/// A line of wrapped text: its pieces, its width without the spaces at its end and what they take, its spaces between
+/// words, whether a paragraph ends with it, and the run its line feed belongs to (-1 for a line that ends otherwise).
 /// </summary>
-sealed record TextLine(List<Piece> Pieces, int Width, int Spaces, bool Last, int Feed);
+sealed record TextLine(List<Piece> Pieces, int Width, int After, int Spaces, bool Last, int Feed);
 
 /// <summary>Breaks the texts of cells into lines.</summary>
 static class TextLines
@@ -20,7 +20,8 @@ static class TextLines
     /// not fit (the spaces staying at the line's end), inside a word that does not fit on a line of its own. No other
     /// character lets a line end after it, neither a slash nor a dash nor a soft hyphen (measured with Excel 16).
     /// </summary>
-    public static List<TextLine> Break(IReadOnlyList<TextSpan> laid, int room)
+    /// <param name="whole">Whether the spaces at a line's end have to fit too, as they have on a sheet from right to left.</param>
+    public static List<TextLine> Break(IReadOnlyList<TextSpan> laid, int room, bool whole = false)
     {
         // The characters with their runs and widths, a surrogate pair's width on its first half.
         var chars = new List<(char C, int Run, int Index, int Width)>();
@@ -48,7 +49,7 @@ static class TextLines
                 var c = chars[end];
                 if (c.C == '\n')
                     break;
-                if (c.C != ' ')
+                if (c.C != ' ' || whole)
                 {
                     if (end > start && chars[end - 1].C is ' ' or '-')
                         breakAt = end;
@@ -101,7 +102,7 @@ static class TextLines
             // A slanted font's lean after the line's last character.
             if (body > from)
                 width += laid[chars[body - 1].Run].Lean;
-            result.Add(new TextLine(pieces, width, spaces, last, to < chars.Count && chars[to].C == '\n' ? chars[to].Run : -1));
+            result.Add(new TextLine(pieces, width, x - (body > from ? width - laid[chars[body - 1].Run].Lean : 0), spaces, last, to < chars.Count && chars[to].C == '\n' ? chars[to].Run : -1));
         }
         return result;
     }

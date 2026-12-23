@@ -31,7 +31,7 @@ sealed class PagePainter : SheetPainter
     readonly double left, top, cellsLeft, cellsTop;
 
     PagePainter(PrintPage page, PrintJob job, int[] rows, int[] columns, double left, double top)
-        : base(page.Sheet, job.Paint, rows, columns, left + page.Sheet.HeadingWidth, top + page.Sheet.HeadingHeight)
+        : base(page.Sheet, job.Paint, default, rows, columns, left + page.Sheet.HeadingWidth, top + page.Sheet.HeadingHeight)
     {
         this.page = page;
         this.job = job;

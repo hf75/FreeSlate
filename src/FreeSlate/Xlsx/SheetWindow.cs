@@ -88,7 +88,7 @@ public enum WindowPart
     ColumnHeading,
     /// <summary>The lower edge of a row's heading, by which the row is made higher or lower.</summary>
     RowEdge,
-    /// <summary>The right edge of a column's heading, by which the column is made wider or narrower.</summary>
+    /// <summary>The edge of a column's heading beside the next column, by which the column is made wider or narrower.</summary>
     ColumnEdge,
     /// <summary>The corner between the headings, which selects all cells.</summary>
     Corner,
@@ -122,7 +122,8 @@ public readonly record struct WindowHit(WindowPart Part, CellRef Cell = default,
 /// A window onto a sheet as Excel shows it on the screen: the cells from where it is scrolled to, as large as the zoom
 /// says, with the headings, the frozen panes and what lies over the cells. It draws nothing by itself: <see cref="Paint"/>
 /// gives the picture as a scene, <see cref="HitTest"/> says what lies at a place, <see cref="Bounds(RangeRef)"/> where
-/// cells lie. All places are pixels from the window's top left.
+/// cells lie. All places are pixels from the window's top left, also in a sheet from right to left
+/// (<see cref="SheetView.RightToLeft"/>), whose headings and first columns stand at the right.
 /// <code>
 /// var window = new SheetWindow(book.Sheets[0], 1200, 800) { Zoom = 125 };
 /// window.ScrollTo(100, 0);
@@ -216,12 +217,15 @@ public sealed class SheetWindow
         (offsetX, offsetY, layout) = (0, 0, null);
     }
 
-    /// <summary>Scrolls by pixels, to the right and down or, negative, back: the first row and column may then show in part.</summary>
+    /// <summary>
+    /// Scrolls by pixels, to the right and down or, negative, to the left and up: the first row and column may then show in
+    /// part. In a sheet from right to left the later columns come from the left.
+    /// </summary>
     public void ScrollBy(int x, int y)
     {
         var at = Current;
         var (frozenRows, frozenColumns) = Frozen;
-        (firstColumn, offsetX) = Scrolled(firstColumn, offsetX + x, frozenColumns, Grid.Columns, at.Device.ColumnWidth);
+        (firstColumn, offsetX) = Scrolled(firstColumn, offsetX + x * at.Flow.Step, frozenColumns, Grid.Columns, at.Device.ColumnWidth);
         (firstRow, offsetY) = Scrolled(firstRow, offsetY + y, frozenRows, Grid.Rows, at.Device.RowHeight);
         layout = null;
     }
@@ -350,6 +354,10 @@ public sealed class SheetWindow
         if (x < 0 || y < 0 || x >= width || y >= height)
             return default;
         var at = Current;
+        // What follows looks for places as they are laid out; objects and texts stand where they are drawn.
+        var drawn = x;
+        if (at.Flow.FromRight)
+            x = Math.BitDecrement(at.Flow.X(x));
         if (x < at.Left || y < at.Top)
             return OutlineAt(at, x, y);
         var (inRows, inColumns) = (x < at.CellsLeft, y < at.CellsTop);
@@ -367,10 +375,10 @@ public sealed class SheetWindow
                 return new WindowHit(WindowPart.RowEdge, new CellRef(edge, 0));
             return Line(at.Rows, y) is >= 0 and var row ? new WindowHit(WindowPart.RowHeading, new CellRef(row, 0)) : default;
         }
-        if (DrawingAt(at, x, y) is { } drawing)
+        if (DrawingAt(at, x, drawn, y) is { } drawing)
             return new WindowHit(WindowPart.Drawing, new CellRef(Math.Max(0, Line(at.Rows, y)), Math.Max(0, Line(at.Columns, x))), drawing);
         var cell = new CellRef(Line(at.Rows, y), Line(at.Columns, x));
-        if (ShowSelection && Sheet.Selection is [var selected] && Bounds(selected) is { } frame)
+        if (ShowSelection && Sheet.Selection is [var selected] && Place(at, selected) is { } frame)
         {
             var (right, bottom) = (selected.IsWholeRows ? frame.X + 1.5 : frame.Right - 0.5, selected.IsWholeColumns ? frame.Y + 1.5 : frame.Bottom - 0.5);
             if (!(selected.IsWholeRows && selected.IsWholeColumns) && Math.Abs(x - right) <= 3.5 && Math.Abs(y - bottom) <= 3.5)
@@ -381,12 +389,12 @@ public sealed class SheetWindow
         }
         if (cell.Row < 0 || cell.Column < 0)
             return default;
-        if (at.Device.FilterButtons.ContainsKey(Grid.Key(cell.Row, cell.Column)) && Bounds(new RangeRef(cell)) is { } bounds
+        if (at.Device.FilterButtons.ContainsKey(Grid.Key(cell.Row, cell.Column)) && Place(at, new RangeRef(cell)) is { } bounds
             && WindowPainter.FilterButton(bounds.Right, bounds.Bottom) is var button && x >= button.X && x < button.X + WindowPainter.ButtonSize && y >= button.Y && y < button.Y + WindowPainter.ButtonSize)
             return new WindowHit(WindowPart.FilterButton, cell);
-        if (at.Device.Labels.Find(cell.Row, cell.Column) is { Button: true } && Bounds(new RangeRef(cell)) is { } label
-            && ScreenPainter.PivotButton(at.Device, paint, Colors, cell.Row, cell.Column, label.X, label.Y) is { } sign
-            && x >= sign.X && x < sign.X + sign.Size && y >= sign.Y && y < sign.Y + sign.Size)
+        if (at.Device.Labels.Find(cell.Row, cell.Column) is { Button: true } && Place(at, new RangeRef(cell)) is { } label
+            && ScreenPainter.PivotButton(at.Device, paint, Colors, at.Flow, cell.Row, cell.Column, label.X, label.Y) is { } sign
+            && drawn >= sign.X && drawn < sign.X + sign.Size && y >= sign.Y && y < sign.Y + sign.Size)
             return new WindowHit(WindowPart.ItemButton, cell);
         return new WindowHit(WindowPart.Cell, cell);
     }
@@ -422,12 +430,12 @@ public sealed class SheetWindow
         return default;
     }
 
-    /// <summary>The object that lies over the others at a place.</summary>
-    SheetDrawing? DrawingAt(WindowLayout at, double x, double y)
+    /// <summary>The object that lies over the others at a place, given as it is laid out and as it is drawn.</summary>
+    SheetDrawing? DrawingAt(WindowLayout at, double x, double drawn, double y)
     {
         if (at.Device.Drawings == null || at.Rows.FirstOrDefault(t => y >= t.Start && y < t.End) is not { } rows || at.Columns.FirstOrDefault(t => x >= t.Start && x < t.End) is not { } columns)
             return null;
-        var hit = ScreenPainter.Placed(at.Device, rows, columns).LastOrDefault(p => x >= p.Left - 1 && x < p.Right + 1 && y >= p.Top - 1 && y < p.Bottom + 1).Anchor;
+        var hit = ScreenPainter.Placed(at.Device, at.Flow, rows, columns).LastOrDefault(p => drawn >= p.Left - 1 && drawn < p.Right + 1 && y >= p.Top - 1 && y < p.Bottom + 1).Anchor;
         return hit != null && Sheet.Drawings is var all && hit.Index < all.Count ? all[hit.Index] : null;
     }
 
@@ -440,7 +448,7 @@ public sealed class SheetWindow
         WindowRect? found = null;
         foreach (var rows in at.Rows)
         foreach (var columns in at.Columns)
-        foreach (var (anchor, left, top, right, bottom) in ScreenPainter.Placed(at.Device, rows, columns))
+        foreach (var (anchor, left, top, right, bottom) in ScreenPainter.Placed(at.Device, at.Flow, rows, columns))
         {
             if (anchor.Index == index)
                 found = new WindowRect(left, top, right - left, bottom - top);
@@ -492,6 +500,12 @@ public sealed class SheetWindow
     public WindowRect? Bounds(RangeRef range)
     {
         var at = Current;
+        return Place(at, range) is { } place ? place with { X = at.Flow.X(place.X, place.Width) } : null;
+    }
+
+    /// <summary>Where cells are laid out.</summary>
+    WindowRect? Place(WindowLayout at, RangeRef range)
+    {
         if (Span(at.Columns, range.Column, range.LastColumn, width, at.Device.ColumnWidth) is not (var left, var right)
             || Span(at.Rows, range.Row, range.LastRow, height, at.Device.RowHeight) is not (var top, var bottom))
             return null;

@@ -114,7 +114,9 @@ public static class ViewReference
                     if (!GetWindowRect(handle, out var all) || !GetWindowRect(cells, out var area) || all.Left > -3000)
                         throw new InvalidOperationException("Excel's window is not where it was put.");
                     using var picture = Picture(handle, all.Right - all.Left, all.Bottom - all.Top);
-                    var cut = SKRectI.Create(area.Left - all.Left, area.Top - all.Top, ViewCheck.Width, ViewCheck.Height);
+                    // The headings stand at the left of the window, those of a sheet from right to left at its right.
+                    var left = (bool)sheet.DisplayRightToLeft ? area.Right - ViewCheck.Width : area.Left;
+                    var cut = SKRectI.Create(left - all.Left, area.Top - all.Top, ViewCheck.Width, ViewCheck.Height);
                     using var part = new SKBitmap();
                     if (!picture.ExtractSubset(part, cut))
                         throw new InvalidOperationException("Excel's window is too small.");

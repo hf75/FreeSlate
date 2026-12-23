@@ -23,16 +23,16 @@ sealed class ScreenPainter : SheetPainter
 {
     readonly SheetWindowColors colors;
 
-    ScreenPainter(ScreenDevice device, SvgPaint paint, SheetWindowColors colors, int[] rows, int[] columns, double left, double top)
-        : base(device, paint, rows, columns, left, top) => this.colors = colors;
+    ScreenPainter(ScreenDevice device, SvgPaint paint, SheetWindowColors colors, SheetFlow flow, int[] rows, int[] columns, double left, double top)
+        : base(device, paint, flow, rows, columns, left, top) => this.colors = colors;
 
     /// <summary>
-    /// The cells of rows and columns, the first of them beginning at a pixel of the window; <paramref name="keeps"/> is
-    /// what keeps the pictures the items name.
+    /// The cells of rows and columns, the first of them beginning at a pixel of the window (counted from its right for a
+    /// sheet from right to left); <paramref name="keeps"/> is what keeps the pictures the items name.
     /// </summary>
-    public static List<SceneItem> Paint(ScreenDevice device, SvgPaint paint, SheetWindowColors colors, int[] rows, int[] columns, double left, double top, bool gridlines, out object? keeps)
+    public static List<SceneItem> Paint(ScreenDevice device, SvgPaint paint, SheetWindowColors colors, SheetFlow flow, int[] rows, int[] columns, double left, double top, bool gridlines, out object? keeps)
     {
-        var painter = new ScreenPainter(device, paint, colors, rows, columns, left - 1, top - 1);
+        var painter = new ScreenPainter(device, paint, colors, flow, rows, columns, left - 1, top - 1);
         painter.PaintCells(gridlines);
         keeps = painter.keeps;
         return painter.items;
@@ -60,7 +60,7 @@ sealed class ScreenPainter : SheetPainter
     // ---------------------------------------------------------------- objects
 
     /// <summary>The objects that lie over rows and columns of a pane, and where, in the window's pixels.</summary>
-    public static IEnumerable<(SheetDrawings.Anchor Anchor, double Left, double Top, double Right, double Bottom)> Placed(ScreenDevice device, Track rows, Track columns)
+    public static IEnumerable<(SheetDrawings.Anchor Anchor, double Left, double Top, double Right, double Bottom)> Placed(ScreenDevice device, SheetFlow flow, Track rows, Track columns)
     {
         if (device.Drawings is not { } drawings || rows.Lines.Length == 0 || columns.Lines.Length == 0)
             yield break;
@@ -69,21 +69,22 @@ sealed class ScreenPainter : SheetPainter
         {
             if (anchor.ToRow < rows.Lines[0] || anchor.Row > rows.Lines[^1] || anchor.ToColumn < columns.Lines[0] || anchor.Column > columns.Lines[^1])
                 continue;
-            // They begin on the lines before their cells.
-            var (left, top, right, bottom) = Place(device, anchor, rows.Lines, ys, columns.Lines, xs, -1);
+            // They begin on the lines before their cells, a pixel left of and above what their anchors say: left of it also
+            // where the columns run from right to left (d-objects turned round).
+            var (left, top, right, bottom) = Place(device, anchor, rows.Lines, ys, columns.Lines, xs, 0);
             if (!double.IsNaN(left + top + right + bottom) && right >= left && bottom >= top)
-                yield return (anchor, left, top, right, bottom);
+                yield return (anchor, flow.X(left, right - left) - 1, top - 1, flow.X(right, left - right) - 1, bottom - 1);
         }
     }
 
     /// <summary>
     /// The objects over a pane's cells: each rendered in the size it has at 100 percent, and scaled to where it lies.
     /// </summary>
-    public static List<SceneItem> Objects(ScreenDevice device, SvgPaint paint, Track rows, Track columns, out object? keeps)
+    public static List<SceneItem> Objects(ScreenDevice device, SvgPaint paint, SheetFlow flow, Track rows, Track columns, out object? keeps)
     {
         var drawn = new List<SceneItem>();
         var (css, scale) = (device.Point * 96 / 72, device.Percent / 100);
-        foreach (var (anchor, left, top, right, bottom) in Placed(device, rows, columns))
+        foreach (var (anchor, left, top, right, bottom) in Placed(device, flow, rows, columns))
         {
             // A chart is laid out anew for each zoom, its lines on whole pixels.
             var chart = anchor.Shape.Name.LocalName == "graphicFrame";
@@ -121,11 +122,11 @@ sealed class ScreenPainter : SheetPainter
     protected override int LineWidth(int thins) => thins;
 
     /// <summary>A cell's button of a pivot table, where the cell alone is drawn from a place on; null for one without.</summary>
-    public static (double X, double Y, int Size)? PivotButton(ScreenDevice device, SvgPaint paint, SheetWindowColors colors, int row, int column, double left, double top)
+    public static (double X, double Y, int Size)? PivotButton(ScreenDevice device, SvgPaint paint, SheetWindowColors colors, SheetFlow flow, int row, int column, double left, double top)
     {
         if (device.Labels.Find(row, column) is not { Button: true })
             return null;
-        var painter = new ScreenPainter(device, paint, colors, [row], [column], left - 1, top - 1);
+        var painter = new ScreenPainter(device, paint, colors, flow, [row], [column], left - 1, top - 1);
         painter.Merges();
         painter.Texts();
         return painter.button;
@@ -219,13 +220,18 @@ sealed class ScreenPainter : SheetPainter
 
     protected override (double From, double To) Room(double from, double to) => (from + 1, to);
 
+    /// <summary>The lines between cells are pixels here, the ones before the cells.</summary>
+    protected override double Turned(double line) => flow.X(line, 1);
+
     protected override int Inset => 0;
+
+    protected override int Beside => flow.FromRight ? 1 : 0;
 
     protected override int Slack => 0;
 
     protected override int LastRise => 0;
 
-    protected override int AccountingEnd => 0;
+    protected override int AccountingEnd(int padding) => padding;
 
     protected override double Half(double room) => Math.Ceiling(room / 2);
 

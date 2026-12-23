@@ -97,9 +97,13 @@ abstract partial class SheetPainter
     /// <summary>How many pixels higher than its cell a gradient lies.</summary>
     protected virtual int GradientRise => 1;
 
-    /// <summary>A rectangle in pixels filled with a gradient or a pattern, its paint defined for HTML beside it.</summary>
+    /// <summary>
+    /// A rectangle in pixels filled with a gradient or a pattern, its paint defined for HTML beside it. Both run on a sheet
+    /// from right to left as they do on others (c-fills and c-patterns turned round).
+    /// </summary>
     protected void Shape(Fill fill, double x, double y, double width, double height)
     {
+        x = flow.X(x, width);
         var defs = new StringBuilder();
         var attributes = paint.Fill(fill, width * Css, height * Css, defs, offset: (x * Css, y * Css));
         if (defs.Length > 0)
@@ -363,7 +367,7 @@ abstract partial class SheetPainter
         var attributes = paint.Fill(fill, width * Css, height * Css, defs);
         if (defs.Length > 0)
             drawn.Add(new DefsItem(defs.ToString()));
-        drawn.Add(new ShapeRectItem(x * Css, y * Css, width * Css, height * Css, fill, null, attributes));
+        drawn.Add(new ShapeRectItem(flow.X(x, width) * Css, y * Css, width * Css, height * Css, fill, null, attributes));
         covered.Add((x, y, width, height));
     }
 
@@ -386,9 +390,9 @@ abstract partial class SheetPainter
                 if (b <= a)
                     continue;
                 if (horizontal)
-                    drawn.Add(new RectItem(a * Pt, across * Pt, (b - a) * Pt, width * Pt, color));
+                    drawn.Add(new RectItem(flow.X(a, b - a) * Pt, across * Pt, (b - a) * Pt, width * Pt, color));
                 else
-                    drawn.Add(new RectItem(across * Pt, a * Pt, width * Pt, (b - a) * Pt, color));
+                    drawn.Add(new RectItem(flow.X(across, width) * Pt, a * Pt, width * Pt, (b - a) * Pt, color));
             }
         }
     }
@@ -418,7 +422,7 @@ abstract partial class SheetPainter
             }
         }
         var (x, y, w, h) = horizontal ? (from, across, to - from, (double)high) : (across, from, (double)high, to - from);
-        drawn.Add(new ClipItem(x * Pt, y * Pt, w * Pt, h * Pt, [new PathsItem(paths)]));
+        drawn.Add(new ClipItem(flow.X(x, w) * Pt, y * Pt, w * Pt, h * Pt, [new PathsItem(paths)]));
         covered.Add((x, y, w, h));
     }
 
@@ -428,7 +432,7 @@ abstract partial class SheetPainter
         var path = new StringBuilder();
         foreach (var (x, y) in corners)
         {
-            path.Append(path.Length == 0 ? "M" : " L").Append(' ').Append((x * Pt).ToString("0.###", CultureInfo.InvariantCulture))
+            path.Append(path.Length == 0 ? "M" : " L").Append(' ').Append((flow.X(x) * Pt).ToString("0.###", CultureInfo.InvariantCulture))
                 .Append(' ').Append((y * Pt).ToString("0.###", CultureInfo.InvariantCulture));
         }
         return path.Append(" Z").ToString();
@@ -439,7 +443,7 @@ abstract partial class SheetPainter
     {
         if (width <= 0 || height <= 0)
             return;
-        drawn.Add(new RectItem(x * Pt, y * Pt, width * Pt, height * Pt, color));
+        drawn.Add(new RectItem(flow.X(x, width) * Pt, y * Pt, width * Pt, height * Pt, color));
         covered.Add((x, y, width, height));
     }
 
@@ -478,7 +482,7 @@ abstract partial class SheetPainter
                     Diagonal(edge, x0, y1, x1, y0, lines);
                 if (border.DiagonalDown)
                     Diagonal(edge, x0, y0, x1, y1, lines);
-                drawn.Add(new ClipItem(x0 * Pt, y0 * Pt, (x1 - x0) * Pt, (y1 - y0) * Pt, lines));
+                drawn.Add(new ClipItem(flow.X(x0, x1 - x0) * Pt, y0 * Pt, (x1 - x0) * Pt, (y1 - y0) * Pt, lines));
             }
         }
     }
@@ -494,7 +498,7 @@ abstract partial class SheetPainter
         var cosine = Math.Abs(dx) / length;
         var (ux, uy) = (dx / length, dy / length);
         void Band(double from, double to, double height, RgbColor color) =>
-            lines.Add(new LineItem((xa + ux * from) * Pt, (ya + uy * from) * Pt, (xa + ux * to) * Pt, (ya + uy * to) * Pt, height * cosine * Pt, color));
+            lines.Add(new LineItem(flow.X(xa + ux * from) * Pt, (ya + uy * from) * Pt, flow.X(xa + ux * to) * Pt, (ya + uy * to) * Pt, height * cosine * Pt, color));
         if (edge.IsDouble)
         {
             Band(-5 * Thin, length + 5 * Thin, 3.25 * Thin, edge.Color);

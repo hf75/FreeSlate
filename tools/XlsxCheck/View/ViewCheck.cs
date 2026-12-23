@@ -91,7 +91,7 @@ public static class ViewCheck
     {
         var (asked, lost) = (0, new List<string>());
         foreach (var drawing in window.Sheet.Drawings)
-            if (window.Bounds(drawing) is { Width: > 2, Height: > 2 } place && place.X + place.Width / 2 < window.Width && place.Y + place.Height / 2 < window.Height)
+            if (window.Bounds(drawing) is { Width: > 2, Height: > 2 } place && Inside(place))
             {
                 asked++;
                 if (window.HitTest(place.X + place.Width / 2, place.Y + place.Height / 2) is var hit && hit.Part is WindowPart.Cell or WindowPart.None)
@@ -100,7 +100,7 @@ public static class ViewCheck
         var seen = window.Visible;
         for (var r = seen.Row; r <= seen.LastRow; r++)
             for (var c = seen.Column; c <= seen.LastColumn; c++)
-                if (window.Bounds(new RangeRef(r, c, r, c)) is { Width: > 1, Height: > 1 } place && place.X + place.Width / 2 < window.Width && place.Y + place.Height / 2 < window.Height)
+                if (window.Bounds(new RangeRef(r, c, r, c)) is { Width: > 1, Height: > 1 } place && Inside(place))
                 {
                     asked++;
                     var hit = window.HitTest(place.X + place.Width / 2, place.Y + place.Height / 2);
@@ -108,6 +108,9 @@ public static class ViewCheck
                         lost.Add($"{new CellRef(r, c)} at {place.X},{place.Y} is {hit.Part} {hit.Cell}");
                 }
         return (asked, lost);
+
+        // Whether the middle of a place shows: the last columns may be cut off, those of a sheet from right to left at the left.
+        bool Inside(WindowRect place) => place.X + place.Width / 2 is var x && x >= 0 && x < window.Width && place.Y + place.Height / 2 < window.Height;
     }
 
     /// <summary>The brightness of a picture's pixels, a little blurred, so that the smoothing of letters counts less than their places.</summary>
