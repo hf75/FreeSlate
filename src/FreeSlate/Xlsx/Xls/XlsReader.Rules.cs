@@ -169,6 +169,9 @@ sealed partial class XlsReader
                         case 6:
                             rule.DxfGradient = owner.Gradient();
                             break;
+                        case 14 when extent >= 5:
+                            rule.DxfScheme = record.U8();
+                            break;
                     }
                     record.Position = start + extent;
                 }

@@ -364,7 +364,7 @@ public sealed class OlderSteps : SmallSteps
         Is("Excel 5.0: the name", "=Data!$B$1:$B$2", book.Names["Weight"]?.Formula);
         var look = sheet.Style(0, 0);
         Is("Excel 5.0: a cell's look", (true, true, "0.0\" kg\""), (look.Font.Bold, look.Font.Strike, look.NumberFormatCode));
-        Is("Excel 5.0: a text of two fonts", ("bitter", 2), (sheet.RichText(0, 1)?.Text, sheet.RichText(0, 1)?.Runs(look.Font).Count ?? 0));
+        Is("Excel 5.0: a text of two fonts", ("bitter", 2), (sheet.RichText(0, 1)?.Text, sheet.RichText(0, 1)?.Runs(look.Font, book.Styles.DefaultFont).Count ?? 0));
         Is("Excel 5.0: a note", "Größe", sheet.Note(1, 0)?.Text);
         Is("Excel 5.0: its objects", "Shape Box, Shape, Chart", string.Join(", ", sheet.Drawings.Select(d => d.Kind + (d.Name == "Box" ? " Box" : ""))));
         Is("Excel 5.0: the words of a text", words, sheet.Drawings.ElementAtOrDefault(1)?.Text?.ReplaceLineEndings("\n"));

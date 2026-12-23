@@ -66,6 +66,31 @@ sealed partial class FormulaDecoder(XlsBook book, Func<int, int> externalNumber)
         }
     }
 
+    /// <summary>The same for a formula behind whose constants other things stand: how many of the bytes behind its tokens are its own.</summary>
+    /// <exception cref="FormatException">The tokens are damaged or of a kind the reader does not take, so that what follows them cannot be found.</exception>
+    public string? Text(XlsFormula formula, FormulaPlace place, int sheet, int row, int column, out int extra)
+    {
+        var state = new State(this, formula, place, sheet, row, column);
+        var root = state.Run();
+        extra = state.ExtraRead;
+        return root == null ? null : FormulaWriter.Write(new ParsedFormula(root, ""), row, column);
+    }
+
+    /// <summary>The formula of a calculated field or item of a pivot table, which names what stands in a list of its own (PtgSxName, [MS-XLS] 2.5.198.91).</summary>
+    /// <param name="formula">The formula.</param>
+    /// <param name="names">What the formula says for a place in the list.</param>
+    public string? Text(XlsFormula formula, Func<uint, string> names)
+    {
+        try
+        {
+            return new State(this, formula, FormulaPlace.Cell, 0, 0, 0) { Names = names }.Run() is { } root ? FormulaWriter.Write(new ParsedFormula(root, ""), 0, 0) : null;
+        }
+        catch (FormatException)
+        {
+            return null;
+        }
+    }
+
     /// <summary>The parts of a formula; null for one that is nothing but a reference to the formula of another cell (PtgExp, PtgTbl).</summary>
     /// <exception cref="FormatException">The tokens are damaged or of a kind the reader does not take.</exception>
     public Node? Parse(XlsFormula formula, FormulaPlace place, int sheet, int row, int column, bool local = false)
@@ -83,6 +108,9 @@ sealed partial class FormulaDecoder(XlsBook book, Func<int, int> externalNumber)
         /// <summary>Whether references of the formula's own sheet go without its name.</summary>
         public bool Local;
 
+        /// <summary>What the formula of a pivot table names, by its place in the table's list.</summary>
+        public Func<uint, string>? Names;
+
         readonly byte[] tokens = formula.Tokens;
         readonly byte[] extra = formula.Extra;
 
@@ -93,6 +121,9 @@ sealed partial class FormulaDecoder(XlsBook book, Func<int, int> externalNumber)
         readonly Stack<(Node Node, int Depth)> stack = new();
         int at;
         int extraAt;
+
+        /// <summary>How many of the bytes behind the tokens were read.</summary>
+        public int ExtraRead => extraAt;
 
         /// <summary>Blanks or line breaks a PtgAttrSpace gave for what follows.</summary>
         /// <summary>The blanks and line breaks of the PtgAttrSpace tokens not yet given to a part: their type and text.</summary>
@@ -235,7 +266,10 @@ sealed partial class FormulaDecoder(XlsBook book, Func<int, int> externalNumber)
                     Push(new TextNode(ShortString()), 1);
                     return;
                 case 0x18:
-                    throw Damaged("it holds a label of the natural language formulas");
+                    if (Names == null || U8() != 0x1D)
+                        throw Damaged("it holds a label of the natural language formulas");
+                    Push(new NameNode(null, Names(U32())), 1);
+                    return;
                 case 0x19:
                     Attribute();
                     return;
@@ -771,7 +805,9 @@ sealed partial class FormulaDecoder(XlsBook book, Func<int, int> externalNumber)
             if (external.Sheet > 0 && external.Sheet <= supBook.Sheets.Count)
                 return new NameNode(Prefix(number, supBook.Sheets[external.Sheet - 1], null), external.Name);
             _ = first;
-            return new NameNode(new SheetPrefix("[" + number + "]", number, null, null), external.Name);
+            // The data of another program may have names that stand between apostrophes: [1]!'!OLE_LINK1'.
+            var plain = !supBook.Path.Contains('\u0003') || external.Name.Length > 0 && !char.IsAsciiDigit(external.Name[0]) && external.Name.All(c => char.IsLetterOrDigit(c) || c is '_' or '.' or '?' or '\\');
+            return new NameNode(new SheetPrefix("[" + number + "]", number, null, null), external.Name) { Quoted = !plain };
         }
 
         // ------------------------------------------------------------------------------------------------------------

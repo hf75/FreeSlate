@@ -50,7 +50,7 @@ sealed class StringTable(Stylesheet styles, StyleTable formats)
         var at = 0;
         // The first characters stand in the cell's own font until a run says another.
         var last = formats.Font(font);
-        foreach (var run in rich.Runs(font))
+        foreach (var run in rich.Runs(font, styles.DefaultFont))
         {
             var number = formats.Font(run.Font);
             if (at < text.Length && run.Text.Length > 0 && (number != last || runs.Count > 0 && number != runs[^1].Font))
@@ -96,6 +96,9 @@ sealed class StringTable(Stylesheet styles, StyleTable formats)
                 return null;
             return new BiffWriter().U16(1).U16(12).U16(PhoneticFont(properties)).U16(PhoneticLook(properties)).Zeros(8).ToArray();
         }
+        // One that stands above the whole text says no places (as Excel writes it).
+        if (runs is [(_, 0, var all)] && all == text.Length)
+            runs.Clear();
         var output = new BiffWriter();
         output.U16(1).U16(4 + 4 + 2 + 2 * characters.Length + 6 * runs.Count);
         output.U16(PhoneticFont(properties)).U16(PhoneticLook(properties));
