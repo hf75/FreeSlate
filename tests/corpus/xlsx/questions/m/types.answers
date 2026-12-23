@@ -1,4 +1,4 @@
-{"excel":"16.0.20625","asked":"2026-12-23T12:42:46"}
+{"excel":"16.0.20625","asked":"2026-12-23T13:36:55"}
 {"q":"Value.Type(1)","a":"type number"}
 {"q":"Value.Type(\"a\")","a":"type text"}
 {"q":"Value.Type(null)","a":"type null"}
@@ -443,3 +443,10 @@
 {"q":"Value.FromText(\"2024-01-31T00:00:00+01:00\")","a":"datetimezone 2024-01-31 00:00:00+01:00"}
 {"q":"Value.FromText(\"abc\")","a":"\"abc\""}
 {"q":"Value.FromText(\"1.234,5\")","a":"1234.5"}
+{"q":"Type.Union({type function (a as number) as any, type function (b as number) as any})","a":"type function (b as number) as any"}
+{"q":"Type.Union({type function (a as number, b as text) as any, type function (a as number, c as text) as any})","a":"type function (a as number, c as text) as any"}
+{"q":"Type.Union({type function (a as number, b as text) as any, type function (a as text, c as text) as any})","a":"type function (a as any, p1 as text) as any"}
+{"q":"Type.Union({type function (a as number, b as text) as any, type function (a as text, b as text) as any})","a":"type function (a as any, b as text) as any"}
+{"q":"Type.Union({type function (a as number) as text, type function (b as number) as number})","a":"type function (p0 as number) as any"}
+{"q":"Type.Union({type function (a as {number}) as text, type function (b as {number}) as text})","a":"type function (a as {number}) as text"}
+{"q":"Type.Union({type function (a as number) as text, type function (optional a as number) as text})","a":"type function (optional a as nullable number) as text"}

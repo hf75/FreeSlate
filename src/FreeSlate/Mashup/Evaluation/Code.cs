@@ -21,6 +21,15 @@ abstract class Code
     /// <summary>The value of an expression that has the same one always; null for others.</summary>
     public virtual MValue? Constant => null;
 
+    /// <summary>
+    /// What <c>ItemExpression.From</c> tells of the expression: its value where that does not depend on the argument of
+    /// the function, else a <see cref="Tree"/>; null where there are no words for it.
+    /// </summary>
+    public virtual MReference? Describe(Frame? frame) => Sees(frame, 0) ? null : Tree.Worked(() => Evaluate(frame));
+
+    /// <summary>Whether the expression, standing so many frames further in, mentions something in a frame that is only described.</summary>
+    public virtual bool Sees(Frame? frame, int inner) => false;
+
     sealed class Later(Code code, Frame? frame) : MDelayed
     {
         Code? code = code;
@@ -37,6 +46,7 @@ sealed class ConstantCode(MValue value) : Code
     public override MValue Evaluate(Frame? frame) => value;
     public override MReference Refer(Frame? frame) => value;
     public override MValue Constant => value;
+    public override MReference Describe(Frame? frame) => value;
 }
 
 /// <summary>A value the outside gives by a name, worked out when it is needed.</summary>
@@ -44,6 +54,7 @@ sealed class GivenCode(MReference reference) : Code
 {
     public override MValue Evaluate(Frame? frame) => reference.Value;
     public override MReference Refer(Frame? frame) => reference;
+    public override MReference Describe(Frame? frame) => reference.Value;
 }
 
 /// <summary>A name: a place in the frame so many steps out.</summary>
@@ -67,6 +78,15 @@ sealed class NameCode : Code
         // A step that is still to come: the frame is being filled.
         return at!.Slots[Slot] ?? base.Refer(frame);
     }
+
+    public override MReference Describe(Frame? frame) => Refer(frame) is var piece && piece is Tree ? piece : piece.Value;
+
+    public override bool Sees(Frame? frame, int inner)
+    {
+        for (var i = Depth - inner; i > 0; i--)
+            frame = frame!.Parent;
+        return Depth >= inner && frame!.Slots[Slot] is Tree;
+    }
 }
 
 /// <summary>Steps or fields that see each other: a frame of their own, then the result.</summary>
@@ -80,6 +100,8 @@ sealed class LetCode(Code[] steps, Code result) : Code
             slots[i] = steps[i].Refer(inner);
         return result.Evaluate(inner);
     }
+
+    public override bool Sees(Frame? frame, int inner) => result.Sees(frame, inner + 1) || Array.Exists(steps, s => s.Sees(frame, inner + 1));
 }
 
 sealed class RecordCode(MKeys names, Code[] fields) : Code
@@ -96,6 +118,8 @@ sealed class RecordCode(MKeys names, Code[] fields) : Code
             slots[i] = fields[i].Refer(frame);
         return new MRecord(names, slots, null);
     }
+
+    public override bool Sees(Frame? frame, int inner) => Array.Exists(fields, f => f.Sees(frame, SeesItself ? inner + 1 : inner));
 }
 
 sealed class ListCode(Code[] items) : Code
@@ -107,6 +131,8 @@ sealed class ListCode(Code[] items) : Code
             values[i] = items[i].Refer(frame);
         return MList.Of(values);
     }
+
+    public override bool Sees(Frame? frame, int inner) => Array.Exists(items, i => i.Sees(frame, inner));
 }
 
 /// <summary>A list with runs in it: {1, 5..9}.</summary>
@@ -141,6 +167,8 @@ sealed class RunsCode(MashupEngine engine, (Code From, Code? To)[] items) : Code
         throw MException.Operator("..", from, to);
     }
 
+    public override bool Sees(Frame? frame, int inner) => Array.Exists(items, i => i.From.Sees(frame, inner) || i.To?.Sees(frame, inner) == true);
+
     static int Whole(MNumber number) =>
         number.TryWhole(out var whole) && whole is >= int.MinValue and <= int.MaxValue ? (int)whole : throw MException.Expression("The number is no whole one of 32 bits.", number);
 
@@ -153,6 +181,11 @@ sealed class FunctionCode(MashupEngine engine, MFunctionType signature, Code bod
     public override MValue Evaluate(Frame? frame) => new Closure(engine, signature, body, claimsResult, frame);
 
     public override MReference Refer(Frame? frame) => Evaluate(frame);
+
+    /// <summary>A function in a function is told as a value, whatever it sees (measured with (x) =&gt; x + _).</summary>
+    public override MReference Describe(Frame? frame) => Evaluate(frame);
+
+    public override bool Sees(Frame? frame, int inner) => body.Sees(frame, inner + 1);
 }
 
 /// <summary>A function a formula defines, with the names it saw where it was written.</summary>
@@ -173,6 +206,42 @@ sealed class Closure(MashupEngine engine, MFunctionType signature, Code body, bo
             throw MException.NotOfType(value, signature.Result);
         return value;
     }
+
+    /// <summary>
+    /// What a call with these arguments gives, as <c>ItemExpression.From</c> tells it: the function is told by what it does
+    /// with them, unless that is being told already (a function that calls itself). Null where there are no words for it.
+    /// </summary>
+    public MReference? Describe(MReference[] arguments)
+    {
+        engine.Cancellation.ThrowIfCancellationRequested();
+        if (arguments.Length < signature.Required || arguments.Length > signature.Names.Count || !engine.Described.Add(body))
+            return Tree.Invocation(this, arguments);
+        try
+        {
+            var slots = new MReference[signature.Names.Count];
+            Array.Fill(slots, MNull.Value);
+            arguments.CopyTo(slots, 0);
+            for (var i = 0; i < arguments.Length; i++)
+            {
+                // A claim about an argument is told as a call of what is left of the function with the claim's result (measured).
+                if (arguments[i] is MValue value ? !signature.Types[i].Accepts(value) : signature.Types[i].Base != MTypeBase.AnyNonNull || !signature.Types[i].IsNullable)
+                    return Tree.Invocation(Unclaimed(), [.. arguments.Select((a, i) => Claim(a, signature.Types[i]))]);
+            }
+            var inner = new Frame(frame, slots);
+            var piece = DeepStack.IsLow ? DeepStack.Go(() => body.Describe(inner), MException.TooDeep) : body.Describe(inner);
+            return piece == null || !claimsResult ? piece : Claim(piece, signature.Result);
+        }
+        finally
+        {
+            engine.Described.Remove(body);
+        }
+    }
+
+    /// <summary>The function without what it claims of its parameters.</summary>
+    Closure Unclaimed() => new(engine, new MFunctionType(signature.Names, [.. signature.Types.Select(_ => MType.Any)], signature.Required, signature.Result), body, claimsResult, frame);
+
+    MReference Claim(MReference piece, MType type) => piece is MValue value && type.Accepts(value) || type.Base == MTypeBase.AnyNonNull && type.IsNullable
+        ? piece : Tree.Invocation(engine.Named("Value.As")!.Value, [piece, type]);
 }
 
 sealed class CallCode(Code function, Code[] arguments) : Code
@@ -187,6 +256,25 @@ sealed class CallCode(Code function, Code[] arguments) : Code
             values[i] = arguments[i].Evaluate(frame);
         return called.Invoke(values);
     }
+
+    /// <summary>A call that depends on nothing is worked out; a function of a formula is told by what it does with the arguments, any other by its call.</summary>
+    public override MReference? Describe(Frame? frame)
+    {
+        if (function.Describe(frame) is not { } called)
+            return null;
+        var pieces = new MReference[arguments.Length];
+        for (var i = 0; i < pieces.Length; i++)
+        {
+            if (arguments[i].Describe(frame) is not { } piece)
+                return null;
+            pieces[i] = piece;
+        }
+        if (called is MFunction known && Array.TrueForAll(pieces, p => p is MValue) && Tree.Worked(() => known.Invoke([.. pieces.Select(p => p.Value)])) is { } value)
+            return value;
+        return called is Closure closure ? closure.Describe(pieces) : Tree.Invocation(called, pieces);
+    }
+
+    public override bool Sees(Frame? frame, int inner) => function.Sees(frame, inner) || Array.Exists(arguments, a => a.Sees(frame, inner));
 }
 
 sealed class IfCode(Code condition, Code then, Code otherwise) : Code
@@ -201,6 +289,16 @@ sealed class IfCode(Code condition, Code then, Code otherwise) : Code
     }
 
     Code Chosen(Frame? frame) => Truth.Of(condition.Evaluate(frame)) ? then : otherwise;
+
+    public override MReference? Describe(Frame? frame)
+    {
+        var test = condition.Describe(frame);
+        if (test is MLogical known)
+            return (known.IsTrue ? then : otherwise).Describe(frame);
+        return test != null && then.Describe(frame) is { } one && otherwise.Describe(frame) is { } other ? Tree.If(test, one, other) : null;
+    }
+
+    public override bool Sees(Frame? frame, int inner) => condition.Sees(frame, inner) || then.Sees(frame, inner) || otherwise.Sees(frame, inner);
 }
 
 static class Truth
@@ -216,6 +314,24 @@ abstract class OperatorCode(Code left) : Code
 
     /// <summary>What the operator makes of a left operand that is there and its right one.</summary>
     public abstract MValue Follow(MValue left, Frame? frame);
+
+    /// <summary>What <c>ItemExpression.From</c> calls the operator; null where it has no name for it.</summary>
+    protected virtual string? Name => null;
+
+    public abstract Code Right { get; }
+
+    public sealed override MReference? Describe(Frame? frame) => left.Describe(frame) is { } first ? Follow(first, frame) : null;
+
+    public virtual MReference? Follow(MReference left, Frame? frame)
+    {
+        if (Right.Describe(frame) is not { } right)
+            return null;
+        if (left is MValue first && right is MValue && Tree.Worked(() => Follow(first, frame)) is { } value)
+            return value;
+        return Name == null ? null : Tree.Binary(Name, left, right);
+    }
+
+    public sealed override bool Sees(Frame? frame, int inner) => left.Sees(frame, inner) || Right.Sees(frame, inner);
 }
 
 /// <summary>Operators in a row, each with what came out before it as its left operand: "a" &amp; "b" &amp; "c". A loop, however long.</summary>
@@ -228,11 +344,28 @@ sealed class ChainCode(Code first, OperatorCode[] operators) : Code
             value = next.Follow(value, frame);
         return value;
     }
+
+    public override MReference? Describe(Frame? frame)
+    {
+        var piece = first.Describe(frame);
+        foreach (var next in operators)
+        {
+            if (piece == null)
+                break;
+            piece = next.Follow(piece, frame);
+        }
+        return piece;
+    }
+
+    public override bool Sees(Frame? frame, int inner) => first.Sees(frame, inner) || Array.Exists(operators, o => o.Right.Sees(frame, inner));
 }
 
 /// <summary>The operators and, or: false and true, once seen, settle the matter whatever stands behind; null leaves it open.</summary>
 sealed class JunctionCode(Code left, Code right, bool settles) : OperatorCode(left)
 {
+    protected override string Name => settles ? "Or" : "And";
+    public override Code Right => right;
+
     public override MValue Follow(MValue left, Frame? frame)
     {
         if (left is MLogical logical && logical.IsTrue == settles)
@@ -252,17 +385,27 @@ sealed class JunctionCode(Code left, Code right, bool settles) : OperatorCode(le
 
 sealed class CoalesceCode(Code left, Code right) : OperatorCode(left)
 {
+    protected override string Name => "Coalesce";
+    public override Code Right => right;
+
     public override MValue Follow(MValue left, Frame? frame) => left.IsNull ? right.Evaluate(frame) : left;
+
+    public override MReference? Follow(MReference left, Frame? frame) => left is not MValue known ? base.Follow(left, frame) : known.IsNull ? right.Describe(frame) : known;
 }
 
-sealed class BinaryCode(Func<MValue, MValue, MValue> operation, Code left, Code right) : OperatorCode(left)
+sealed class BinaryCode(string name, Func<MValue, MValue, MValue> operation, Code left, Code right) : OperatorCode(left)
 {
+    protected override string Name => name;
+    public override Code Right => right;
+
     public override MValue Follow(MValue left, Frame? frame) => operation(left, right.Evaluate(frame));
 }
 
 /// <summary>A value with metadata: those it had, and over them those of the record.</summary>
 sealed class MetadataCode(Code value, Code metadata) : OperatorCode(value)
 {
+    public override Code Right => metadata;
+
     public override MValue Follow(MValue left, Frame? frame)
     {
         var record = metadata.Evaluate(frame);
@@ -270,9 +413,21 @@ sealed class MetadataCode(Code value, Code metadata) : OperatorCode(value)
     }
 }
 
-sealed class UnaryCode(Func<MValue, MValue> operation, Code operand) : Code
+/// <param name="name">What <c>ItemExpression.From</c> calls the operator; null where it has no name for it.</param>
+/// <param name="operation">What it does.</param>
+/// <param name="operand">What with.</param>
+sealed class UnaryCode(string? name, Func<MValue, MValue> operation, Code operand) : Code
 {
     public override MValue Evaluate(Frame? frame) => operation(operand.Evaluate(frame));
+
+    public override MReference? Describe(Frame? frame)
+    {
+        if (operand.Describe(frame) is not { } piece)
+            return null;
+        return piece is MValue value && Tree.Worked(() => operation(value)) is { } known ? known : name == null ? null : Tree.Unary(name, piece);
+    }
+
+    public override bool Sees(Frame? frame, int inner) => operand.Sees(frame, inner);
 }
 
 sealed class FieldCode(Code target, string name, bool optional) : Code
@@ -297,19 +452,32 @@ sealed class FieldCode(Code target, string name, bool optional) : Code
         }
         return record[at].Value;
     }
+
+    public override MReference? Describe(Frame? frame)
+    {
+        if (target.Describe(frame) is not { } piece)
+            return null;
+        return piece is MValue value && Tree.Worked(() => MOperators.Field(value, name, optional)) is { } known ? known : optional ? null : Tree.Field(piece, name);
+    }
+
+    public override bool Sees(Frame? frame, int inner) => target.Sees(frame, inner);
 }
 
 sealed class FieldsCode(Code target, MKeys names, bool optional) : Code
 {
     public override MValue Evaluate(Frame? frame) => MOperators.Fields(target.Evaluate(frame), names, optional);
+
+    public override bool Sees(Frame? frame, int inner) => target.Sees(frame, inner);
 }
 
 sealed class ItemCode(Code target, Code selector, bool optional) : Code
 {
     public override MValue Evaluate(Frame? frame) => MOperators.Item(target.Evaluate(frame), selector.Evaluate(frame), optional);
+
+    public override bool Sees(Frame? frame, int inner) => target.Sees(frame, inner) || selector.Sees(frame, inner);
 }
 
-sealed class TestCode(Code value, MType type, bool claim) : Code
+sealed class TestCode(MashupEngine engine, Code value, MType type, bool claim) : Code
 {
     public override MValue Evaluate(Frame? frame)
     {
@@ -317,12 +485,24 @@ sealed class TestCode(Code value, MType type, bool claim) : Code
         var fits = type.Accepts(tested);
         return !claim ? MLogical.Of(fits) : fits ? tested : throw MException.NotOfType(tested, type);
     }
+
+    /// <summary>Told as calls of Value.Is and Value.As.</summary>
+    public override MReference? Describe(Frame? frame)
+    {
+        if (value.Describe(frame) is not { } piece)
+            return null;
+        return piece is MValue && Tree.Worked(() => Evaluate(frame)) is { } known ? known : Tree.Invocation(engine.Named(claim ? "Value.As" : "Value.Is")!.Value, [piece, type]);
+    }
+
+    public override bool Sees(Frame? frame, int inner) => value.Sees(frame, inner);
 }
 
 /// <summary>An error raised: a text is its message, a record says all of it.</summary>
 sealed class ErrorCode(Code value) : Code
 {
     public override MValue Evaluate(Frame? frame) => throw Errors.Raised(value.Evaluate(frame));
+
+    public override bool Sees(Frame? frame, int inner) => value.Sees(frame, inner);
 }
 
 sealed class FailingCode(Func<MException> error) : Code
@@ -353,12 +533,19 @@ sealed class TryCode(Code value, Code? otherwise, Code? handler) : Code
         var function = (MFunction)handler.Evaluate(frame);
         return function.Signature.Names.Count == 0 ? function.Invoke() : function.Invoke(error);
     }
+
+    /// <summary>There are no words for try, not even where nothing depends on the argument (measured with try 1).</summary>
+    public override MReference? Describe(Frame? frame) => null;
+
+    public override bool Sees(Frame? frame, int inner) => value.Sees(frame, inner) || otherwise?.Sees(frame, inner) == true || handler?.Sees(frame, inner) == true;
 }
 
 /// <summary>A type an expression names in the middle of another: type {Int64.Type}.</summary>
 sealed class TypeOfCode(Code value) : Code
 {
     public override MValue Evaluate(Frame? frame) => value.Evaluate(frame) is var type && type is MType ? type : throw MException.NotOfType(type, MType.TypeType);
+
+    public override bool Sees(Frame? frame, int inner) => value.Sees(frame, inner);
 }
 
 /// <summary>A type made of others.</summary>
@@ -371,10 +558,16 @@ sealed class TypeCode(Code[] parts, Func<MType[], MType> made) : Code
             types[i] = (MType)parts[i].Evaluate(frame);
         return made(types);
     }
+
+    public override bool Sees(Frame? frame, int inner) => Array.Exists(parts, p => p.Sees(frame, inner));
 }
 
 /// <summary>An expression with many others in it: looks whether the stack still holds them.</summary>
 sealed class DeepCode(Code code) : Code
 {
     public override MValue Evaluate(Frame? frame) => DeepStack.IsLow ? DeepStack.Go(() => code.Evaluate(frame), MException.TooDeep) : code.Evaluate(frame);
+
+    public override MReference? Describe(Frame? frame) => DeepStack.IsLow ? DeepStack.Go(() => code.Describe(frame), MException.TooDeep) : code.Describe(frame);
+
+    public override bool Sees(Frame? frame, int inner) => DeepStack.IsLow ? DeepStack.Go(() => code.Sees(frame, inner), MException.TooDeep) : code.Sees(frame, inner);
 }

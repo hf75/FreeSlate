@@ -39,14 +39,17 @@ public sealed class MashupExcel : IDisposable
     public TimeSpan Held => held.Elapsed;
 
     /// <summary>Evaluates a query that gives a table of numbers and texts; null with the reason where Excel does not.</summary>
-    public Dictionary<int, string>? Rows(string query, out string? failure)
+    /// <param name="query">The query.</param>
+    /// <param name="others">Queries that stand beside it in the workbook.</param>
+    /// <param name="failure">Why there is no table.</param>
+    public Dictionary<int, string>? Rows(string query, IReadOnlyList<(string Name, string Text)> others, out string? failure)
     {
         failure = null;
         var watch = Stopwatch.StartNew();
         try
         {
             excel ??= new ExcelSession { StepLimit = TimeSpan.FromSeconds(150) };
-            return excel.Step(() => Refresh(query));
+            return excel.Step(() => Refresh(query, others));
         }
         catch (Exception e) when (e is not OutOfMemoryException)
         {
@@ -67,7 +70,10 @@ public sealed class MashupExcel : IDisposable
         }
     }
 
-    Dictionary<int, string> Refresh(string query)
+    /// <summary>The queries beside the one that answers.</summary>
+    readonly HashSet<string> beside = [];
+
+    Dictionary<int, string> Refresh(string query, IReadOnlyList<(string Name, string Text)> others)
     {
         dynamic app = excel!.Application;
         if (book == null)
@@ -81,9 +87,24 @@ public sealed class MashupExcel : IDisposable
             listed.QueryTable.CommandText = "SELECT * FROM [Answers]";
             listed.QueryTable.BackgroundQuery = false;
             (book, table) = (made, listed);
+            beside.Clear();
         }
-        else
-            book!.Queries["Answers"].Formula = query;
+        foreach (var name in beside)
+            book!.Queries[name].Delete();
+        beside.Clear();
+        foreach (var (name, text) in others)
+        {
+            try
+            {
+                book!.Queries.Add(name, text);
+            }
+            catch (System.Runtime.InteropServices.COMException)
+            {
+                book!.Queries.Add(name, MashupQuestions.Refused);
+            }
+            beside.Add(name);
+        }
+        book!.Queries["Answers"].Formula = query;
         table!.QueryTable.Refresh(false);
         object[,] values = table.Range.Value2;
         var rows = new Dictionary<int, string>();
@@ -150,7 +171,8 @@ public sealed class MashupExcel : IDisposable
         {
             if (Held > TimeSpan.FromMinutes(2.5))
                 Yield();
-            var rows = Rows(file.Query(some, messages), out var failure);
+            (string, string)[] others = file.Queries.Count == 0 ? [] : [.. file.Queries, .. some.Select((q, i) => (MashupQuestions.NameOf(i), q.Text))];
+            var rows = Rows(file.Query(some, messages), others, out var failure);
             if (rows == null && some.Count > 1)
             {
                 work.Push(some[(some.Count / 2)..]);

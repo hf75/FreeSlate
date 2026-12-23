@@ -27,7 +27,7 @@ static class ListLibrary
         to.Function("List.IsEmpty", "(list as list) as logical", c => MLogical.Of(!c.List(0).Items.Any()));
         to.Function("List.IsDistinct", "(list as list, optional equationCriteria as any) as logical", c =>
         {
-            var equation = Equation.Of(c[1]);
+            var equation = Equation.OfSets(c[1]);
             var seen = new HashSet<MValue>(equation.Equality);
             return MLogical.Of(c.List(0).Values.All(v => seen.Add(equation.Key(v))));
         });
@@ -391,7 +391,7 @@ static class ListLibrary
     {
         to.Function("List.Distinct", "(list as list, optional equationCriteria as any) as list", c =>
         {
-            var (list, equation) = (c.List(0), Equation.Of(c[1]));
+            var (list, equation) = (c.List(0), Equation.OfSets(c[1]));
             return Same(list, () =>
             {
                 var seen = new HashSet<MValue>(equation.Equality);
@@ -401,7 +401,7 @@ static class ListLibrary
         // Sets with items that may be there more than once: each finds one like it in the other list.
         to.Function("List.Union", "(lists as list, optional equationCriteria as any) as list", c =>
         {
-            var equation = Equation.Of(c[1]);
+            var equation = Equation.OfSets(c[1]);
             var all = new List<MReference>();
             var counts = new Dictionary<MValue, int>(equation.Equality);
             foreach (var next in c.List(0).Values)
@@ -409,11 +409,13 @@ static class ListLibrary
                 var here = new Dictionary<MValue, int>(equation.Equality);
                 foreach (var item in (next as MList ?? throw MException.NotOfType(next, MType.List)).Items)
                 {
+                    // A key need not be found again: #nan is not the same as itself.
                     var key = equation.Key(item.Value);
-                    here[key] = here.GetValueOrDefault(key) + 1;
-                    if (here[key] <= counts.GetValueOrDefault(key))
+                    var times = here.GetValueOrDefault(key) + 1;
+                    here[key] = times;
+                    if (times <= counts.GetValueOrDefault(key))
                         continue;
-                    counts[key] = here[key];
+                    counts[key] = times;
                     all.Add(item);
                 }
             }
@@ -421,7 +423,7 @@ static class ListLibrary
         });
         to.Function("List.Intersect", "(lists as list, optional equationCriteria as any) as list", c =>
         {
-            var equation = Equation.Of(c[1]);
+            var equation = Equation.OfSets(c[1]);
             MReference[]? all = null;
             foreach (var next in c.List(0).Values)
             {
@@ -438,7 +440,7 @@ static class ListLibrary
         });
         to.Function("List.Difference", "(list1 as list, list2 as list, optional equationCriteria as any) as list", c =>
         {
-            var equation = Equation.Of(c[2]);
+            var equation = Equation.OfSets(c[2]);
             var counts = Counted(c.List(1), equation);
             return MList.Of([.. c.List(0).Items.Where(i => !Taken(counts, equation.Key(i.Value)))]);
         });
@@ -564,7 +566,7 @@ static class ListLibrary
     /// <summary>The items that are there most often, one of each.</summary>
     static List<MReference> Modes(Call call)
     {
-        var equation = Equation.Of(call[1]);
+        var equation = Equation.OfSets(call[1]);
         var counts = new Dictionary<MValue, (MReference First, int Count, int Order)>(equation.Equality);
         foreach (var item in call.List(0).Items)
         {
@@ -738,15 +740,24 @@ static class ListLibrary
         });
         to.Function("List.ConformToPageReader", "(list as list, optional options as nullable record) as table", c =>
         {
-            // A table with a table of one row and column for each item: the form pages of a source have.
-            // A record gives a row for each of its fields.
+            // A table with a table for each item, the form pages of a source have: tables as they are, a record as rows of
+            // its fields, a list as rows of its items, all else in one row.
             var (list, layout) = (c.List(0), MTableType.OfAny(MKeys.Of("Result")));
             return MTable.Stream(layout, () => list.Items.Select(i => new MRecord(layout.Columns, MDelayed.Of(() =>
             {
-                if (i.Value is MRecord record)
-                    return RecordLibrary.Table(record);
-                var page = MTableType.Of(MRecordType.Of(MKeys.Of("Value"), [MType.OfKind(i.Value.Kind)]));
-                return MTable.Of(page, [new MRecord(page.Columns, i)]);
+                switch (i.Value)
+                {
+                    case MTable table:
+                        return table;
+                    case MRecord record:
+                        return RecordLibrary.Table(record);
+                    case MList items:
+                        var rows = MTableType.OfAny(MKeys.Of("Value"));
+                        return MTable.Stream(rows, () => items.Items.Select(item => new MRecord(rows.Columns, item)));
+                    default:
+                        var page = MTableType.Of(MRecordType.Of(MKeys.Of("Value"), [MType.OfKind(i.Value.Kind)]));
+                        return MTable.Of(page, [new MRecord(page.Columns, i)]);
+                }
             }))));
         });
 

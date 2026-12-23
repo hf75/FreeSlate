@@ -463,3 +463,34 @@ fun := type function (a as number, optional b as text) as logical
 ? Value.FromText("2024-01-31T00:00:00+01:00")
 ? Value.FromText("abc")
 ? Value.FromText("1.234,5")
+
+# --- Functions with parameters of other names.
+? Type.Union({type function (a as number) as any, type function (b as number) as any})
+? Type.Union({type function (a as number, b as text) as any, type function (a as number, c as text) as any})
+? Type.Union({type function (a as number, b as text) as any, type function (a as text, c as text) as any})
+? Type.Union({type function (a as number, b as text) as any, type function (a as text, b as text) as any})
+? Type.Union({type function (a as number) as text, type function (b as number) as number})
+? Type.Union({type function (a as {number}) as text, type function (b as {number}) as text})
+? Type.Union({type function (a as number) as text, type function (optional a as number) as text})
+? Type.Union({type function (a as {number}) as text, type function (b as {number}) as text, type function (c as {number}) as text})
+? Type.Union({type function (a as number) as text, type function (b as number) as text, type function (c as number) as text})
+? Type.Union({type function (a as {number}) as text, type function (b as {text}) as text})
+? Type.Union({type function (a as {number}) as text, type function (b as {number}) as number})
+? Type.Union({type function (a as number) as {number}, type function (b as number) as {number}})
+? Type.Union({type function (a as number) as [x = number], type function (b as number) as [x = number]})
+? Type.Union({type function (a as number, b as {number}) as text, type function (c as number, d as {number}) as text})
+? Type.Union({type {number}, type {number}}) = type {number}
+? let t = type {number} in Type.Union({t, t}) = t
+? let t = type {number} in Type.Union({type function (a as t) as text, type function (b as t) as text})
+? let t = type {number} in Type.Is(type function (a as t) as text, type function (b as t) as text)
+? Type.Is(type function (a as number) as text, type function (b as number) as text)
+? type function (a as number) as text = type function (b as number) as text
+? type function (a as number) as text = type function (a as number) as text
+? Type.Union({type function (optional a as number) as text, type function (a as number) as text})
+? Type.Union({type function (optional a as number) as text, type function (optional b as number) as text})
+? Type.Union({type function (a as number, optional b as text) as text, type function (a as number, b as text) as text})
+? Type.Union({type function (a as number, optional b as text) as text, type function (a as number) as text})
+? Type.Union({type function () as text, type function (a as number) as text})
+? Type.Union({type function () as text, type function () as number})
+? Type.Union({type function (optional a as any) as text, type function (a as any) as text})
+? Type.Union({type function (optional a as nullable number) as text, type function (a as number) as text})

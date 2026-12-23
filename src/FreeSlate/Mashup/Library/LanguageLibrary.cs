@@ -24,9 +24,25 @@ static class LanguageLibrary
         to.Function("Expression.Constant", "(value as any) as text", c => MText.Of(MWriter.Constant(c[0])));
         to.Function("Expression.Identifier", "(name as text) as text", c => MText.Of(Syntax.MashupNames.Text(c.Text(0))));
 
+        foreach (var group in (string[])["ItemExpression", "RowExpression"])
+            to.Function(group + ".From", "(function as function) as record", c => Described(c.Callback(0)));
+        to.Value("ItemExpression.Item", Tree.Item.Record);
+        to.Value("RowExpression.Row", Tree.Item.Record);
+        to.Function("RowExpression.Column", "(columnName as text) as record", c => Tree.Field(Tree.Item, c.Text(0)).Record);
+
         to.Function("Error.Record",
             "(reason as text, optional message as nullable text, optional detail as any, optional parameters as nullable list, optional errorCode as nullable text) as record",
             c => MException.RecordOf(c[0], Errors.Message(c[1], c[3]), c[2], c[1], c[3], c[4]));
+    }
+
+    /// <summary>
+    /// A function as a tree of records that a source of data can read: what a call of it with an item gives. For
+    /// functions of the library with a type of their own for the parameter there is none (measured with Text.Length).
+    /// </summary>
+    static MRecord Described(MFunction function)
+    {
+        var piece = function is Closure closure ? closure.Describe([Tree.Item]) : function is LibraryFunction ? null : Tree.Invocation(function, [Tree.Item]);
+        return piece == null ? throw MException.Expression("There is no tree for what the function does.", function) : Tree.Of(piece);
     }
 
     // --- Dates and times ------------------------------------------------------------------------------------------

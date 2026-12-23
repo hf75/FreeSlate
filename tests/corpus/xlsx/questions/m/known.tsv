@@ -10,3 +10,7 @@ text.txt	Logical.FromText(true)	The same error; Excel names type text in it, tho
 text.txt	Guid.From(1)	The same error; Excel names type text in it, though the parameter is nullable
 binaries.txt	Diagnostics.ActivityId()	A number of its own for each run
 binaries.txt	List.Count(Record.FieldNames(#shared))	Excel counts two queries of the check itself
+sections.txt	Factorial = Section1!Factorial	Excel works a query out anew for its long name, which makes another function; the engine works it out once
+evaluation.txt	let f = (z as number) => z + 1 in ItemExpression.From(each f(_))	The same tree; the parameter of the function in it has a name Excel counts up
+evaluation.txt	ItemExpression.From((x as number) => x + 1)	The same tree; the parameter of the function in it has a name Excel counts up
+evaluation.txt	ItemExpression.From(each List.Sum({1, _}))	Excel tells the sum of a list with a known number of items as additions; the engine has no tree for it

@@ -1,4 +1,4 @@
-{"excel":"16.0.20625","asked":"2026-12-23T12:47:42"}
+{"excel":"16.0.20625","asked":"2026-12-23T13:30:38"}
 {"q":"List.Count({1,2,3})","a":"3"}
 {"q":"List.Count({})","a":"0"}
 {"q":"List.Count(null)","a":"error Expression.Error | [Value = null, Type = type list]"}
@@ -580,3 +580,33 @@
 {"q":"List.ConformToPageReader({})","a":"table [Result = any] {}"}
 {"q":"List.ConformToPageReader({1, \"a\"}, [])","a":"table [Result = any] {{table [Value = number] {{1}}}, {table [Value = text] {{\"a\"}}}}"}
 {"q":"List.ConformToPageReader({[a = 1], [a = 2]})","a":"table [Result = any] {{table [Name = text, Value = any] {{\"a\", 1}}}, {table [Name = text, Value = any] {{\"a\", 2}}}}"}
+{"q":"List.Sort({\"10\", \"9\"}, Number.From)","a":"error DataFormat.Error | \"9\""}
+{"q":"List.Sort({\"b\", \"a\"}, Text.Upper)","a":"error DataFormat.Error | \"a\""}
+{"q":"List.Distinct({\"a\", \"A\"}, Text.Lower)","a":"error Expression.Error | function (text as nullable text, optional culture as nullable text) as nullable text"}
+{"q":"List.Contains({\"a\"}, \"A\", Text.Lower)","a":"error DataFormat.Error | \"A\""}
+{"q":"List.Distinct({1, 2, 3}, (a, optional b) => true)","a":"error Expression.Error | function (a as any, optional b as any) as any"}
+{"q":"List.Distinct({1, 2, 3}, (a, b) => 0)","a":"error Expression.Error | function (a as any, b as any) as any"}
+{"q":"List.Sort({3, 1, 2}, {})","a":"{3, 1, 2}"}
+{"q":"List.Sort(List.Transform({0..19}, each Number.Mod(_ * 7, 3)), {})","a":"{0, 2, 1, 0, 2, 1, 0, 2, 1, 0, 2, 1, 0, 2, 1, 0, 2, 1, 0, 1}"}
+{"q":"List.Sort(List.Transform({0..19}, each {Number.Mod(_ * 7, 3), _}), {(x) => x{0}, 1, (x) => x{1}, 1})","a":"error Expression.Error | [Pattern = null, Arguments = {0, 0}]"}
+{"q":"List.Sort(List.Transform({0..19}, each {Number.Mod(_ * 7, 3), _}), {{(x) => x{0}, 1}, {(x) => x{1}, 0}})","a":"{{2, 2}, {2, 5}, {2, 8}, {2, 11}, {2, 14}, {2, 17}, {1, 1}, {1, 4}, {1, 7}, {1, 10}, {1, 13}, {1, 16}, {1, 19}, {0, 0}, {0, 3}, {0, 6}, {0, 9}, {0, 12}, {0, 15}, {0, 18}}"}
+{"q":"List.Sort({3, 1, 2}, {each _, null})","a":"error Expression.Error | [Value = null, Type = type function]"}
+{"q":"List.Sort({3, 1, 2}, false)","a":"{3, 2, 1}"}
+{"q":"List.Sort({3, 1, 2}, true)","a":"{3, 2, 1}"}
+{"q":"List.MaxN(List.Transform({0..29}, each {Number.Mod(_ * 7, 3), _}), 5, (x) => x{0})","a":"{{2, 5}, {2, 2}, {2, 29}, {2, 11}, {2, 8}}"}
+{"q":"List.MinN(List.Transform({0..29}, each {Number.Mod(_ * 7, 3), _}), 5, (x) => x{0})","a":"{{0, 9}, {0, 0}, {0, 6}, {0, 3}, {0, 27}}"}
+{"q":"List.MaxN(List.Transform({0..99}, each {Number.Mod(_ * 37, 7), _}), 12, (x) => x{0})","a":"{{6, 59}, {6, 24}, {6, 94}, {6, 66}, {6, 17}, {6, 45}, {6, 10}, {6, 73}, {6, 87}, {6, 80}, {6, 52}, {6, 38}}"}
+{"q":"List.MinN(List.Transform({0..99}, each {Number.Mod(_ * 37, 7), _}), 12, (x) => x{0})","a":"{{0, 77}, {0, 35}, {0, 14}, {0, 21}, {0, 0}, {0, 49}, {0, 42}, {0, 70}, {0, 63}, {0, 98}, {0, 91}, {0, 84}}"}
+{"q":"List.MaxN(List.Transform({0..99}, each Number.Mod(_ * 37, 101)), 12)","a":"{100, 99, 98, 97, 96, 95, 94, 93, 92, 91, 90, 89}"}
+{"q":"List.MaxN({5, 3, 9, 1, 7}, each _ > 3)","a":"{9, 7, 5}"}
+{"q":"List.MinN({5, 3, 9, 1, 7}, each _ < 6)","a":"{1, 3, 5}"}
+{"q":"List.MaxN({5, 3, 9, 1, 7}, each _ > 100)","a":"{}"}
+{"q":"List.MaxN({5, 3, 9, 1, 7}, 0)","a":"{}"}
+{"q":"List.MaxN({5, 3, 9, 1, 7}, 10)","a":"{9, 7, 5, 3, 1}"}
+{"q":"List.MaxN({5, null, 9}, 3)","a":"{9, 5}"}
+{"q":"List.MinN({5, null, 9}, 2, null, true)","a":"{null, 5}"}
+{"q":"List.MinN({5, null, 9}, 2, null, false)","a":"{5, 9}"}
+{"q":"List.ConformToPageReader({null, {1}, #table({\"a\"}, {{1}})})","a":"table [Result = any] {{table [Value = null] {{null}}}, {table [Value = any] {{1}}}, {table [a = any] {{1}}}}"}
+{"q":"List.Median({#time(1,0,0), #time(3,0,0)})","a":"time 02:00:00"}
+{"q":"List.Median({#duration(1,0,0,0), #duration(3,0,0,0)})","a":"duration 2.00:00:00"}
+{"q":"List.Median({#datetime(2024,1,1,0,0,0), #datetime(2024,1,2,0,0,0)})","a":"datetime 2024-01-01 12:00:00"}

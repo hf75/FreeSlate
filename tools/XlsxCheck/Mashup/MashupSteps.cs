@@ -12,6 +12,7 @@ public sealed class MashupSteps : SmallSteps
     {
         Formulas();
         Sections();
+        Queries();
         Wrongs();
         Runs();
     }
@@ -79,6 +80,54 @@ public sealed class MashupSteps : SmallSteps
         Is("a new section", "section Section1;\r\n\r\n[ Description = \"one\" ]\r\nshared #\"Query 1\" = 1;\r\n", section.Text);
         Refused<InvalidOperationException>("two members of one name", () => section.Add("Query 1", "2"));
         Refused<MashupSyntaxException>("a formula is no section", () => MashupSection.Parse("1 + 1"));
+    }
+
+    /// <summary>Queries that use each other, as those of a workbook do.</summary>
+    void Queries()
+    {
+        var section = MashupSection.Parse("""
+            section Section1;
+            shared Orders = #table({"a"}, {{1}, {2}});
+            shared #"Row Count" = Table.RowCount(Orders) + helper;
+            helper = 10;
+            shared Round = Around + 1;
+            shared Around = Round + 1;
+            shared Wrong = NoName + 1;
+            shared Clock = DateTime.LocalNow();
+            shared Clocks = {Clock, Clock, Clock};
+            """);
+        var host = new Clock();
+        var engine = new MashupEngine(host);
+        engine.Load(section);
+        double Number(MValue value) => ((MNumber)value).Double;
+        Is("a query that uses others", 12.0, Number(engine.ValueOf("Row Count")));
+        Is("a formula that uses a query", 13.0, Number(engine.Evaluate("#\"Row Count\" + 1")));
+        Is("a member by the name of its section", 10.0, Number(engine.Evaluate("Section1!helper")));
+        Refused<MashupSyntaxException>("a member that is not shared", () => engine.Evaluate("helper"));
+        Refused<MException>("queries in a circle", () => engine.ValueOf("Round"));
+        Refused<MException>("a query with a name that means nothing", () => engine.ValueOf("Wrong"));
+        Refused<InvalidOperationException>("no such query", () => engine.ValueOf("Nothing"));
+        Refused<InvalidOperationException>("a section twice", () => engine.Load(section));
+        Is("queries are found in #shared", true, engine.Evaluate("Record.HasFields(#shared, {\"Orders\", \"Row Count\"})") is MLogical { IsTrue: true });
+        Is("a query is worked out once", 3, ((MList)engine.ValueOf("Clocks")).Values.Count());
+        Is("and asks the clock once", 1, host.Looks);
+    }
+
+    /// <summary>A host with nothing but a clock, which counts who looks at it.</summary>
+    sealed class Clock : IMashupHost
+    {
+        public int Looks { get; private set; }
+
+        public TimeZoneInfo TimeZone => TimeZoneInfo.Utc;
+
+        public DateTimeOffset Now
+        {
+            get
+            {
+                Looks++;
+                return new DateTimeOffset(2024, 1, 2, 3, 4, 5, TimeSpan.Zero);
+            }
+        }
     }
 
     void Wrongs()

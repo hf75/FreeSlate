@@ -740,3 +740,9 @@ de := "de-DE"
 ? Number.FromText("1.234,5", "xx")
 ? Number.FromText("1.234,5", "de")
 ? Number.FromText("1,234.5", "")
+
+# --- Names of regions with an underscore.
+? Number.ToText(1234.5, "N1", "de_AT")
+? Number.ToText(1234.5, "N1", "en_ZA")
+? Number.ToText(1234.5, "N1", "xx_YY")
+? Number.ToText(1234.5, "N1", "DE_de")

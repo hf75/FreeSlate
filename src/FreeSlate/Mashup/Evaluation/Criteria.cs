@@ -63,6 +63,10 @@ sealed class ComparerEquality(MFunction comparer) : IEqualityComparer<MValue>
     /// <summary>The comparers of the library compare texts; of other values they know which are the same.</summary>
     readonly bool isOwn = comparer is CultureComparer or LibraryFunction { Name: "Comparer.Ordinal" or "Comparer.OrdinalIgnoreCase" };
 
+    public bool IsOwn => isOwn;
+
+    public MFunction Comparer => comparer;
+
     public bool Equals(MValue? a, MValue? b) => isOwn && !(a is MText && b is MText) ? MOperators.Equal(a!, b!) : comparer.Invoke(a!, b!) switch
     {
         MNumber order => order.Double == 0,
@@ -84,7 +88,8 @@ sealed class ComparerEquality(MFunction comparer) : IEqualityComparer<MValue>
 
 /// <summary>
 /// How values are told apart: what an <c>equationCriteria</c> says. It is a function of one parameter, which gives a key
-/// for each value, a comparer, which has two, or a list of both.
+/// for each value, a comparer, which every other function is taken for (Text.Lower, whose second parameter may be left
+/// out, too), or a list of both.
 /// </summary>
 sealed class Equation
 {
@@ -99,6 +104,13 @@ sealed class Equation
     public MValue Key(MValue value) => key == null ? value : key.Invoke(value);
 
     public bool Same(MValue a, MValue b) => Equality.Equals(Key(a), Key(b));
+
+    /// <summary>
+    /// The same for functions that look at each value once and find those like it: they take no comparers but the
+    /// library's (measured: List.Distinct with one of a formula is an error that names it, List.Contains takes it).
+    /// </summary>
+    public static Equation OfSets(MValue criteria) =>
+        Of(criteria) is var equation && equation.Equality is ComparerEquality { IsOwn: false } other ? throw MException.Expression("Only comparers of the library say which of many values are the same.", other.Comparer) : equation;
 
     static readonly Equation Plain = new(null, ValueEquality.Default);
 
@@ -124,8 +136,8 @@ sealed class Equation
 
     static MFunction Function(MValue value) => value as MFunction ?? throw MException.NotOfType(value, MType.Function);
 
-    /// <summary>A function that takes two values compares them; one that takes one makes a key of it.</summary>
-    internal static bool IsComparer(MFunction function) => function.Signature is { Required: 2 } || function.Signature is { Required: < 2, Names.Count: > 1 } && function.Signature.Required == 0;
+    /// <summary>A function that takes one value and nothing else makes a key of it; all others are asked to compare.</summary>
+    internal static bool IsComparer(MFunction function) => function.Signature.Names.Count != 1;
 }
 
 /// <summary>
@@ -134,8 +146,9 @@ sealed class Equation
 /// or none, and of lists like that. What comes first counts most.
 /// </summary>
 /// <remarks>
-/// All measured: 0 is ascending and everything else in its place descending (5, true, "a"); an empty list leaves all as
-/// it is; a direction that stands alone in the outer list is an error, in an inner one it is an order of its own.
+/// All measured: 0 is ascending and everything else in its place descending (5, true, "a"), but null is no direction; to
+/// an empty list all values are the same; a direction that stands alone in the outer list is an error, in an inner one
+/// it is an order of its own.
 /// </remarks>
 sealed class Ordering
 {
@@ -178,7 +191,7 @@ sealed class Ordering
                         yield return rule;
                     break;
                 case MFunction function:
-                    var directed = i + 1 < parts.Length && parts[i + 1] is not (MFunction or MList);
+                    var directed = i + 1 < parts.Length && parts[i + 1] is not (MFunction or MList or MNull);
                     yield return Of(function, directed && Descends(parts[++i]));
                     break;
                 default:
@@ -210,8 +223,6 @@ sealed class Ordering
     /// <summary>Sorts what has values.</summary>
     public T[] Sorted<T>(T[] items, Func<T, MValue> value, CancellationToken cancel)
     {
-        if (rules.Length == 0)
-            return items;
         if (rules is [var only])
         {
             var keyed = Array.ConvertAll(items, i => (Key: only.Of(value(i)), Item: i));

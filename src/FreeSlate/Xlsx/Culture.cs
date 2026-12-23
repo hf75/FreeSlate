@@ -590,7 +590,9 @@ public sealed partial class Culture
     /// A text as it is compared: without the characters that count for nothing, the letters that stand for two
     /// written out ("ß" is "ss", "æ" is "ae", "þ" is "th", "ﬁ" is "fi").
     /// </summary>
-    internal static string Written(string text)
+    /// <param name="text">The text.</param>
+    /// <param name="keepsOwn">Whether æ and þ stay, which in the north of Europe are letters with a place in the alphabet.</param>
+    internal static string Written(string text, bool keepsOwn = false)
     {
         var span = text.AsSpan();
         if (span.IndexOfAny(joined) < 0 && span.IndexOfAny(ignored) < 0)
@@ -600,6 +602,7 @@ public sealed partial class Culture
         {
             switch (c)
             {
+                case 'æ' or 'Æ' or 'þ' or 'Þ' when keepsOwn: written.Append(c); break;
                 case 'ß': written.Append("ss"); break;
                 case 'ẞ': written.Append("SS"); break;
                 case 'æ': written.Append("ae"); break;
@@ -668,7 +671,7 @@ public sealed partial class Culture
             return a.Length.CompareTo(b.Length);
         if (!hasOwnLetters && Simple(a) && Simple(b))
             return string.Compare(a, b, StringComparison.OrdinalIgnoreCase) is var simple && simple != 0 || !matchCase ? simple : string.CompareOrdinal(b, a);
-        (a, b) = (Written(a), Written(b));
+        (a, b) = (Written(a, hasOwnLetters), Written(b, hasOwnLetters));
         var (plainA, plainB) = (Plain(a), Plain(b));
         var order = compare.Compare(Ordered(plainA), Ordered(plainB), CompareOptions.IgnoreCase);
         if (order != 0)

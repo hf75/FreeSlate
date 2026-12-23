@@ -4,13 +4,15 @@ namespace FreeSlate.Mashup;
 
 /// <summary>
 /// Makes expressions ready to be worked out: looks up every name once, folds what is always the same, and says which
-/// names mean nothing before anything is evaluated, as Excel does.
+/// names mean nothing before anything is evaluated, as Excel does with a formula in a text. In a member of a section such
+/// a name is an error for whoever asks for its value (measured: with a query "let a = nothing in 1" gives 1).
 /// </summary>
 /// <param name="engine">Whose library the names mean.</param>
 /// <param name="text">The text the expressions were read from.</param>
-/// <param name="outer">What names mean that the expressions do not define; null for one that means nothing.</param>
+/// <param name="outer">What names mean that the expressions do not define, and whether one stands behind an @; null for one that means nothing.</param>
 /// <param name="members">The members of sections by section and name.</param>
-sealed class Compiler(MashupEngine engine, string text, Func<string, MReference?> outer, Func<string, string, MReference?>? members = null)
+/// <param name="isMember">Whether the text is a member of a section.</param>
+sealed class Compiler(MashupEngine engine, string text, Func<string, bool, MReference?> outer, Func<string, string, MReference?> members, bool isMember)
 {
     readonly List<MashupSyntaxError> unknown = [];
     readonly List<(NameCode Code, Scope From, Scope To)> places = [];
@@ -90,10 +92,9 @@ sealed class Compiler(MashupEngine engine, string text, Func<string, MReference?
             case NameExpression name:
                 return Name(name.Name, name.IsInclusive, name.IsInclusive ? name.Start + 1 : name.Start, name.End, scope);
             case SectionNameExpression name:
-                if (members?.Invoke(name.Section.Name, name.Member.Name) is { } member)
+                if (members(name.Section.Name, name.Member.Name) is { } member)
                     return new GivenCode(member);
-                unknown.Add(new MashupSyntaxError(name.Start, name.End, $"There is no \"{name.Section.Name}!{name.Member.Name}\"."));
-                return Fixed(MNull.Value);
+                return Unknown(name.Start, name.End, $"There is no \"{name.Section.Name}!{name.Member.Name}\".");
             case ListExpression list:
                 return List(list, scope);
             case RecordExpression record:
@@ -123,7 +124,7 @@ sealed class Compiler(MashupEngine engine, string text, Func<string, MReference?
             case BinaryExpression binary:
                 return Binary(binary, scope);
             case TypeTestExpression test:
-                return new TestCode(Make(test.Value, scope), Simple(test.Type), test.IsClaim);
+                return new TestCode(engine, Make(test.Value, scope), Simple(test.Type), test.IsClaim);
             case TypeExpression type:
                 return Type(type.Type, scope);
             case VerbatimExpression verbatim:
@@ -151,9 +152,16 @@ sealed class Compiler(MashupEngine engine, string text, Func<string, MReference?
             places.Add((code, scope!, at));
             return code;
         }
-        if (outer(name) is { } given)
+        if (outer(name, inclusive) is { } given)
             return given is MValue value ? Fixed(value) : new GivenCode(given);
-        unknown.Add(new MashupSyntaxError(start, end, $"The name \"{name}\" means nothing here."));
+        return Unknown(start, end, $"The name \"{name}\" means nothing here.");
+    }
+
+    Code Unknown(int start, int end, string message)
+    {
+        if (isMember)
+            return new FailingCode(() => MException.Expression(message));
+        unknown.Add(new MashupSyntaxError(start, end, message));
         return Fixed(MNull.Value);
     }
 
@@ -167,7 +175,7 @@ sealed class Compiler(MashupEngine engine, string text, Func<string, MReference?
             if (at.Names.IndexOf("_") is var slot && slot >= 0 && slot != at.Current)
                 return Name("_", false, 0, 0, scope);
         }
-        return outer("_") is { } given ? new GivenCode(given) : new FailingCode(() => MException.Expression("The name \"_\" means nothing here: a field alone belongs into an each."));
+        return outer("_", false) is { } given ? new GivenCode(given) : new FailingCode(() => MException.Expression("The name \"_\" means nothing here: a field alone belongs into an each."));
     }
 
     // --- Structures -----------------------------------------------------------------------------------------------
@@ -242,7 +250,12 @@ sealed class Compiler(MashupEngine engine, string text, Func<string, MReference?
         var operand = Make(unary.Operand, scope);
         if (operand.Constant is MNumber number && unary.Operator is MashupOperator.Minus or MashupOperator.Plus && operand.Constant is MNumber)
             return Fixed(unary.Operator == MashupOperator.Minus ? number.Negated : number);
-        return new UnaryCode(unary.Operator switch { MashupOperator.Minus => MOperators.Negate, MashupOperator.Plus => MOperators.Plus, _ => MOperators.Not }, operand);
+        return unary.Operator switch
+        {
+            MashupOperator.Minus => new UnaryCode("Negative", MOperators.Negate, operand),
+            MashupOperator.Plus => new UnaryCode(null, MOperators.Plus, operand),
+            _ => new UnaryCode("Not", MOperators.Not, operand),
+        };
     }
 
     Code Binary(BinaryExpression binary, Scope? scope)
@@ -270,29 +283,24 @@ sealed class Compiler(MashupEngine engine, string text, Func<string, MReference?
         MashupOperator.Or => new JunctionCode(left, right, true),
         MashupOperator.Coalesce => new CoalesceCode(left, right),
         MashupOperator.Meta => new MetadataCode(left, right),
-        _ => new BinaryCode(op switch
-        {
-            MashupOperator.Add => MOperators.Add,
-            MashupOperator.Subtract => MOperators.Subtract,
-            MashupOperator.Multiply => MOperators.Multiply,
-            MashupOperator.Divide => MOperators.Divide,
-            MashupOperator.Combine => MOperators.Combine,
-            MashupOperator.Equal => static (a, b) => MLogical.Of(MOperators.Equal(a, b)),
-            MashupOperator.NotEqual => static (a, b) => MLogical.Of(!MOperators.Equal(a, b)),
-            MashupOperator.Less => MOperators.Less,
-            MashupOperator.LessOrEqual => MOperators.LessOrEqual,
-            MashupOperator.Greater => MOperators.Greater,
-            _ => MOperators.GreaterOrEqual,
-        }, left, right),
+        MashupOperator.Add => new BinaryCode("Add", MOperators.Add, left, right),
+        MashupOperator.Subtract => new BinaryCode("Subtract", MOperators.Subtract, left, right),
+        MashupOperator.Multiply => new BinaryCode("Multiply", MOperators.Multiply, left, right),
+        MashupOperator.Divide => new BinaryCode("Divide", MOperators.Divide, left, right),
+        MashupOperator.Combine => new BinaryCode("Concatenate", MOperators.Combine, left, right),
+        MashupOperator.Equal => new BinaryCode("Equals", static (a, b) => MLogical.Of(MOperators.Equal(a, b)), left, right),
+        MashupOperator.NotEqual => new BinaryCode("NotEquals", static (a, b) => MLogical.Of(!MOperators.Equal(a, b)), left, right),
+        MashupOperator.Less => new BinaryCode("LessThan", MOperators.Less, left, right),
+        MashupOperator.LessOrEqual => new BinaryCode("LessThanOrEquals", MOperators.LessOrEqual, left, right),
+        MashupOperator.Greater => new BinaryCode("GreaterThan", MOperators.Greater, left, right),
+        _ => new BinaryCode("GreaterThanOrEquals", MOperators.GreaterOrEqual, left, right),
     };
 
     // --- Types ----------------------------------------------------------------------------------------------------
 
     Code Type(TypeNode type, Scope? scope)
     {
-        if (nested++ % Look == Look - 1 && DeepStack.IsLow)
-            return DeepStack.Go(() => TypeHere(type, scope), () => TooDeep(type));
-        var code = TypeHere(type, scope);
+        var code = nested++ % Look == Look - 1 && DeepStack.IsLow ? DeepStack.Go(() => TypeHere(type, scope), () => TooDeep(type)) : TypeHere(type, scope);
         nested--;
         return code;
     }

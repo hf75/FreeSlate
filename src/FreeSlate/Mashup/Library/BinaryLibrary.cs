@@ -13,7 +13,7 @@ static class BinaryLibrary
         to.Choices("Compression", ("None", -1), ("GZip", 0), ("Deflate", 1), ("Snappy", 2), ("Brotli", 3), ("LZ4", 4), ("Zstandard", 5));
         to.Choices("BufferMode", ("Eager", 1), ("Delayed", 2));
 
-        to.Function("Binary.Length", "(binary as nullable binary) as nullable Int32.Type", c => c.Has(0) ? MNumber.Of(c.Bytes(0).Length) : MNull.Value);
+        to.Function("Binary.Length", "(binary as nullable binary) as nullable Int32.Type", c => c[0] is MBinary binary ? binary.Length : MNull.Value);
         to.Function("Binary.ApproximateLength", "(binary as nullable binary) as nullable number", c => c.Has(0) ? MNumber.Of(c.Bytes(0).Length) : MNull.Value);
         to.Function("Binary.Buffer", "(binary as nullable binary) as nullable binary", c => c.Has(0) ? new MBinary(c.Bytes(0)) : MNull.Value);
         to.Function("Binary.Combine", "(binaries as list) as binary", c =>
@@ -36,16 +36,15 @@ static class BinaryLibrary
         to.Function("Binary.ToList", "(binary as binary) as list", c => MList.Of([.. c.Bytes(0).Select(b => MNumber.Of(b))]));
         to.Function("Binary.Range", "(binary as binary, offset as Int32.Type, optional count as nullable Int32.Type) as binary", c =>
         {
-            var bytes = c.Bytes(0);
-            var (offset, count) = (Count(c, 1), c.Has(2) ? Count(c, 2) : int.MaxValue);
-            offset = Math.Min(offset, bytes.Length);
-            return new MBinary(bytes[offset..(offset + Math.Min(count, bytes.Length - offset))]);
+            var offset = Count(c, 1);
+            return ((MBinary)c[0]).Range(offset, c.Has(2) ? Count(c, 2) : null);
         });
         to.Function("Binary.Split", "(binary as binary, pageSize as Int64.Type) as list", c =>
         {
             var (bytes, size) = (c.Bytes(0), c.Whole(1));
             return size > 0 ? MList.Of([.. bytes.Chunk(size).Select(p => new MBinary(p))]) : throw MException.Expression("The number must be greater than zero.", c[1]);
         });
+        to.Function("Binary.InferContentType", "(source as binary) as record", c => ContentKind.Of(c.Bytes(0)));
         to.Function("Binary.Compress", "(binary as nullable binary, compressionType as number) as nullable binary", c => c.Has(0) ? new MBinary(Packed(c.Bytes(0), c)) : MNull.Value);
         to.Function("Binary.Decompress", "(binary as nullable binary, compressionType as number) as nullable binary", c => c.Has(0) ? new MBinary(Unpacked(c.Bytes(0), c)) : MNull.Value);
 
