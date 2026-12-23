@@ -1,0 +1,4 @@
+book values.xlsx
+# Rows alike taken out: which rich values count as the same.
+A1:B18 op dedupe 1
+?cells A1:B18

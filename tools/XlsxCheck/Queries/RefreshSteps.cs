@@ -191,7 +191,7 @@ sealed class RefreshSteps : SmallSteps
         var connection = book.Connections.Add("Page", ConnectionKind.Web, "https://example.com/find?q=[\"what\",\"Look for what?\"]&n=[\"count\"]");
         Is("the parameters of an address", "what Prompt Look for what?|count Prompt ", string.Join('|', connection.Parameters.Select(p => $"{p.Name} {p.Source} {p.Prompt}")));
         Refused<InvalidOperationException>("nobody answers for a parameter", () => connection.Load(LoadPlace.Range(sheet, "A1")));
-        book.Connections.Ask = parameter => parameter.Name == "what" ? CellValue.From("red & blue") : null;
+        book.Connections.Ask = parameter => parameter.Name == "what" ? CellValue.From("red & blue") : (CellValue?)null;
         Refused<InvalidOperationException>("nor for the other", () => connection.Load(LoadPlace.Range(sheet, "A1")));
         sheet.SetValue(4, 7, 7);
         connection.Parameters[1].Follow(sheet, CellRef.Parse("H5"));

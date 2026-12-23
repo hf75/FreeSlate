@@ -1,0 +1,225 @@
+# Check boxes in cells: which cells get them with which values, and what copying, filling, inserting, clearing and
+# formats make of them. The words stand in tools/XlsxCheck/Make/CheckBoxWords.cs.
+
+== empty cells
+boxes B2:B5
+
+== cells with values
+set B2 TRUE
+set B3 FALSE
+set B4 5
+set B5 "yes"
+set B6 "=1=1"
+set B7 "=2"
+boxes B2:B8
+
+== formats stay
+format B2 bold=1 color=#C00000 size=14 fill=#FFFF00 h=center number=0.00
+format B3 number=@
+format B4 number=;;;
+border B2:B4 outline thin
+boxes B2:B4
+
+== formats given to boxes
+boxes B2:B5
+format B2 number=0.00
+format B3 bold=1 size=16 color=theme:4
+format B4 h=right v=top indent=1
+style B5 Normal
+
+== formats taken away
+boxes B2:B5
+set B3 TRUE
+clear-formats B3:B4
+cells-clear B5 what=formats
+
+== contents taken away
+boxes B2:B6
+set B3 TRUE
+cells-clear B2:B4 what=contents
+cells-clear B5
+
+== twice the same
+boxes B2:B4
+set B3 TRUE
+boxes B2:B4
+
+== merged before
+merge B2:C3
+boxes B2:C3
+
+== merged after
+boxes B2:C3
+set B2 TRUE
+merge B2:C3
+
+== merged and taken apart
+boxes B2
+merge B2:C3
+unmerge B2:C3
+
+== values set
+boxes B2:B6
+set B2 TRUE
+set B3 1
+set B5 "=A1=1"
+set B6 "x"
+
+== copied
+boxes B2:B4
+set B3 TRUE
+cells-copy B2:B4 D2
+cells-copy B3 F2:G4
+
+== a plain cell copied onto one
+boxes B2:B4
+set A1 7
+cells-copy A1 B3
+cells-copy A2 B4
+
+== moved
+boxes B2:B4
+set B3 TRUE
+cells-move B2:B4 D3
+
+== moved to the other sheet
+boxes B2:B3
+set B3 TRUE
+sheet Sheet2
+set A1 1
+sheet Sheet1
+cells-copy B2:B3 A8
+
+== filled down
+boxes B2:B3
+set B3 TRUE
+cells-fill B2:B3 B2:B9
+cells-down D2:D4
+
+== one filled down
+boxes B2
+set B2 TRUE
+cells-down B2:B5
+
+== rows inserted among them
+set A1 "Head"
+boxes B2:B4
+set B3 TRUE
+rows-insert 3 2
+
+== a row inserted above the first
+boxes B2:B4
+set B2 TRUE
+rows-insert 2
+
+== a row inserted below the last
+boxes B2:B4
+rows-insert 5
+
+== a row inserted between a box and a plain cell
+boxes B2
+set B3 5
+rows-insert 3
+
+== columns inserted among them
+boxes B2:C4
+set B3 TRUE
+columns-insert C 2
+
+== a column inserted before the first
+boxes B2:B4
+columns-insert B
+
+== rows and columns deleted
+boxes B2:D5
+set C3 TRUE
+rows-delete 3
+columns-delete B
+
+== a table's rows and columns
+set A1 "Task"
+set B1 "Done"
+set A2 "One"
+set A3 "Two"
+boxes B2:B3
+set B3 TRUE
+list-make A1:B3
+list-row
+list-row 1
+list-column
+
+== a row put first into a table with boxes
+set A1 "Task"
+set B1 "Done"
+set A2 "One"
+set A3 "Two"
+boxes B2:B3
+format B2:B3 bold=1 fill=#FFFF00
+list-make A1:B3
+list-row 1
+
+== a table whose first row alone has a box
+set A1 "Task"
+set B1 "Done"
+set A2 "One"
+set A3 "Two"
+boxes B2
+set B3 5
+list-make A1:B3
+list-row 1
+list-row
+
+== a table whose last row alone has a box
+set A1 "Task"
+set B1 "Done"
+set A2 "One"
+set A3 "Two"
+set B2 5
+boxes B3
+list-make A1:B3
+list-row 1
+list-row
+
+== formats of a table's new rows
+set A1 "Task"
+set B1 "Done"
+set C1 "Note"
+set A2 "One"
+set A3 "Two"
+format A2:A3 bold=1
+format B2 italic=1
+format C3 fill=#FFFF00
+list-make A1:C3
+list-row 1
+list-row 3
+list-row
+
+== a table of one row with a box
+set A1 "Task"
+set B1 "Done"
+set A2 "One"
+boxes B2
+list-make A1:B2
+list-row 1
+list-row
+
+== a protected sheet that lets formats change
+format B2:B3 locked=0
+protect format-cells=1
+boxes B2:B3
+
+== a hidden row and column
+hide 3:3
+boxes B2:B4
+hide B:B
+
+== validation and conditions beside boxes
+boxes B2:B4
+validate B2:B4 list "TRUE,FALSE"
+condition B2:B4 formula "=B2" fill=#C6EFCE
+
+== boxes on two sheets
+boxes B2
+sheet Sheet2
+boxes A1:A2
+set A1 TRUE

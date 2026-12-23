@@ -60,7 +60,7 @@ sealed class WindowPainter
         {
             var corners = painter.Drawn(() => painter.Corners(rows, columns));
             var cells = ScreenPainter.Paint(at.Device, paint, colors, at.Flow, rows.Lines, columns.Lines, columns.At[0], rows.At[0], at.View.GridLines, corners, out var keeps);
-            scene.Keeps ??= keeps;
+            scene.Keeps = SheetPainter.Kept(scene.Keeps, keeps);
             painter.Clipped(rows, columns, 0, cells);
             painter.Clipped(rows, columns, 0, painter.Drawn(() => painter.Buttons(rows, columns)));
         }
@@ -71,7 +71,7 @@ sealed class WindowPainter
         {
             painter.Selection(rows, columns);
             var objects = ScreenPainter.Objects(at.Device, paint, at.Flow, rows, columns, out var keeps, pressed);
-            scene.Keeps ??= keeps;
+            scene.Keeps = SheetPainter.Kept(scene.Keeps, keeps);
             painter.Clipped(rows, columns, 0, objects);
         }
         painter.Panes();
@@ -308,8 +308,8 @@ sealed class WindowPainter
     // ---------------------------------------------------------------- the headings
 
     /// <summary>
-    /// The headings: light gray, their labels in the default font centred over the columns, those of the rows as low as
-    /// texts of that font stand in a cell, and thin lines between them that begin in the ground's color and grow darker towards the cells.
+    /// The headings: light gray, their labels in the default font centred over the columns, those of the rows on the baseline the
+    /// texts of the row share, and thin lines between them that begin in the ground's color and grow darker towards the cells.
     /// Those of cells that are selected are darker, with a green edge beside the cells, those selected as a whole green.
     /// Columns are named by their numbers where the workbook names cells so (R1C1).
     /// </summary>
@@ -354,7 +354,6 @@ sealed class WindowPainter
             {
                 if (state != Part.None)
                     Rect(left, from, at.HeadingWidth - 1, to - 1 - from, state == Part.Whole ? colors.WholeHeading : colors.SelectedHeading);
-                // The number stands on the baseline of the row's texts (measured beside texts of 20 points).
                 var baseline = to - 1 - device.Foot(track.Lines[i]) - device.RowGaps.GetValueOrDefault(track.Lines[i], device.LeastGap);
                 Label((track.Lines[i] + 1).ToString(CultureInfo.InvariantCulture), left, cellsLeft - 1, baseline, from, to - 1,
                     device.IsFiltered(track.Lines[i]) ? colors.FilteredRow : state != Part.None ? colors.Selection : colors.HeadingText);

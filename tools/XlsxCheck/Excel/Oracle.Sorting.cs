@@ -119,7 +119,9 @@ public static partial class Oracle
                 arguments.Add(("CustomOrder", key.List));
             else if (key.ListNumber > 0)
                 arguments.Add(("CustomOrder", key.ListNumber));
-            dynamic field = ExcelSession.Call((object)fields, "Add", [.. arguments])!;
+            if (key.Field != null)
+                arguments.Add(("SubField", key.Field));
+            dynamic field = ExcelSession.Call((object)fields, key.Field != null ? "Add2" : "Add", [.. arguments])!;
             if (key.Fill is { } fill)
                 field.SortOnValue.Color = Bgr(fill);
             if (key.Font is { } font)
@@ -145,6 +147,7 @@ public static partial class Oracle
         dynamic? table = Questions.IsRange(step.Target) ? null : sheet.ListObjects[step.Target];
         object range = table != null ? table.Range : sheet.Range[step.Target];
         var invariant = System.Globalization.CultureInfo.InvariantCulture;
+        void Ask(params (string, object)[] arguments) => ExcelSession.Call(range, "AutoFilter", line.SubField != null ? [.. arguments, ("SubField", line.SubField)] : arguments);
         switch (line.Kind)
         {
             case FilterLineKind.On:
@@ -153,11 +156,11 @@ public static partial class Oracle
                     ExcelSession.Call(range, "AutoFilter", []);
                 return;
             case FilterLineKind.Clear:
-                ExcelSession.Call(range, "AutoFilter", [("Field", line.Field)]);
+                Ask(("Field", line.Field));
                 return;
             case FilterLineKind.Values:
                 // The blanks are "=" among the values.
-                ExcelSession.Call(range, "AutoFilter", [("Field", line.Field), ("Criteria1", line.Values.Select(v => (object)(v ?? "=")).ToArray()), ("Operator", 7)]);
+                Ask(("Field", line.Field), ("Criteria1", line.Values.Select(v => (object)(v ?? "=")).ToArray()), ("Operator", 7));
                 return;
             case FilterLineKind.Dates:
                 {
@@ -167,39 +170,39 @@ public static partial class Oracle
                         groups.Add(level);
                         groups.Add(date.ToString("M/d/yyyy H:mm:ss", invariant));
                     }
-                    ExcelSession.Call(range, "AutoFilter", [("Field", line.Field), ("Operator", 7), ("Criteria2", groups.ToArray())]);
+                    Ask(("Field", line.Field), ("Operator", 7), ("Criteria2", groups.ToArray()));
                     return;
                 }
             case FilterLineKind.Custom:
                 if (line.Values.Count == 1)
-                    ExcelSession.Call(range, "AutoFilter", [("Field", line.Field), ("Criteria1", line.Values[0]!)]);
+                    Ask(("Field", line.Field), ("Criteria1", line.Values[0]!));
                 else
-                    ExcelSession.Call(range, "AutoFilter", [("Field", line.Field), ("Criteria1", line.Values[0]!), ("Operator", line.Or ? 2 : 1), ("Criteria2", line.Values[1]!)]);
+                    Ask(("Field", line.Field), ("Criteria1", line.Values[0]!), ("Operator", line.Or ? 2 : 1), ("Criteria2", line.Values[1]!));
                 return;
             case FilterLineKind.Top:
-                ExcelSession.Call(range, "AutoFilter", [("Field", line.Field), ("Criteria1", line.Count.ToString(invariant)),
-                    ("Operator", line.Bottom ? line.Percent ? 6 : 4 : line.Percent ? 5 : 3)]);
+                Ask(("Field", line.Field), ("Criteria1", line.Count.ToString(invariant)),
+                    ("Operator", line.Bottom ? line.Percent ? 6 : 4 : line.Percent ? 5 : 3));
                 return;
             case FilterLineKind.Dynamic:
-                ExcelSession.Call(range, "AutoFilter", [("Field", line.Field), ("Criteria1", line.Dynamic), ("Operator", 11)]);
+                Ask(("Field", line.Field), ("Criteria1", line.Dynamic), ("Operator", 11));
                 return;
             case FilterLineKind.Fill:
-                ExcelSession.Call(range, "AutoFilter", [("Field", line.Field), ("Criteria1", Bgr(line.Color)), ("Operator", 8)]);
+                Ask(("Field", line.Field), ("Criteria1", Bgr(line.Color)), ("Operator", 8));
                 return;
             case FilterLineKind.Font:
-                ExcelSession.Call(range, "AutoFilter", [("Field", line.Field), ("Criteria1", Bgr(line.Color)), ("Operator", 9)]);
+                Ask(("Field", line.Field), ("Criteria1", Bgr(line.Color)), ("Operator", 9));
                 return;
             case FilterLineKind.NoFill:
-                ExcelSession.Call(range, "AutoFilter", [("Field", line.Field), ("Operator", 12)]);
+                Ask(("Field", line.Field), ("Operator", 12));
                 return;
             case FilterLineKind.AutomaticFont:
-                ExcelSession.Call(range, "AutoFilter", [("Field", line.Field), ("Operator", 13)]);
+                Ask(("Field", line.Field), ("Operator", 13));
                 return;
             case FilterLineKind.Icon:
-                ExcelSession.Call(range, "AutoFilter", [("Field", line.Field), ("Criteria1", (object)book.IconSets[IconSets.Number(line.IconSet!)].Item[line.Icon]), ("Operator", 10)]);
+                Ask(("Field", line.Field), ("Criteria1", (object)book.IconSets[IconSets.Number(line.IconSet!)].Item[line.Icon]), ("Operator", 10));
                 return;
             case FilterLineKind.NoIcon:
-                ExcelSession.Call(range, "AutoFilter", [("Field", line.Field), ("Operator", 14)]);
+                Ask(("Field", line.Field), ("Operator", 14));
                 return;
         }
     }
@@ -291,6 +294,8 @@ public static partial class Oracle
                     Write(json, cell.Value2);
                     if (cell.HasFormula is true)
                         json.WriteString("f", Convert.ToString(cell.Formula2, invariant));
+                    if (RichText(cell) is string rich)
+                        json.WriteString("rich", rich);
                     var format = Convert.ToString(English(cell, "NumberFormat"), invariant) ?? "";
                     if (format != "General")
                         json.WriteString("fmt", format);

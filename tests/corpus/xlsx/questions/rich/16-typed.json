@@ -1,0 +1,27 @@
+{"hash":"221d033a217c04f4","excel":"16.0.20625","asked":"2026-12-23T15:25:37","language":"list separator ','","decimal":","}
+{"q":"? =LAMBDA(x,x.Population)(A1)","at":"Sheet1!ZZ1001","v":3600000,"t":"3600000","f":"=LAMBDA(x,x.Population)(A1)","fl":"=LAMBDA(x;x.Population)(A1)"}
+{"q":"? =LET(x,A1,x.Mayor.Age)","at":"Sheet1!ZZ1201","v":51,"t":"51","f":"=LET(x,A1,x.Mayor.Age)","fl":"=LET(x;A1;x.Mayor.Age)"}
+{"q":"? =LET(x,A1,LAMBDA(y,y.Name)(x))","at":"Sheet1!ZZ1401","v":"Berlin","t":"Berlin","f":"=LET(x,A1,LAMBDA(y,y.Name)(x))","fl":"=LET(x;A1;LAMBDA(y;y.Name)(x))"}
+{"q":"? =MAP(A1:A2,LAMBDA(x,x.Name))","at":"Sheet1!ZZ1601","rows":2,"columns":1,"v":["Berlin","Paris"],"t":"Berlin","f":"=MAP(A1:A2,LAMBDA(x,x.Name))","fl":"=MAP(A1:A2;LAMBDA(x;x.Name))"}
+{"q":"? =LET(x,A1,y,\"Name\",FIELDVALUE(x,y))","at":"Sheet1!ZZ1801","v":"Berlin","t":"Berlin","f":"=LET(x,A1,y,\"Name\",FIELDVALUE(x,y))","fl":"=LET(x;A1;y;\"Name\";FELDWERT(x;y))"}
+{"q":"? =LET(x,A1:A2,x.[Name])","at":"Sheet1!ZZ2001","rows":2,"columns":1,"v":["Berlin","Paris"],"t":"Berlin","f":"=LET(x,A1:A2,x.[Name])","fl":"=LET(x;A1:A2;x.[Name])"}
+{"q":"? =REDUCE(\"\",A1:A2,LAMBDA(a,b,a&b.Name))","at":"Sheet1!ZZ2201","v":"BerlinParis","t":"BerlinParis","f":"=REDUCE(\"\",A1:A2,LAMBDA(a,b,a&b.Name))","fl":"=REDUCE(\"\";A1:A2;LAMBDA(a;b;a&b.Name))"}
+{"q":"?cells D1","at":"Sheet1!D1","cells":[{"c":"D1","v":"Berlin","f":"=LAMBDA(x,x.Name)(A1)"}]}
+{"q":"?cells D2","at":"Sheet1!D2","cells":[{"c":"D2","v":51,"f":"=LET(x,A1,x.Mayor.Age)"}]}
+{"q":"?cells D3","at":"Sheet1!D3","cells":[{"c":"D3","v":"Ada","f":"=LET(x,A1,x.[Mayor].Name)"}]}
+{"q":"?complete H3 \"W\"","at":"Sheet1!H3","is":"wordy"}
+{"q":"?complete H3 \"WA\"","at":"Sheet1!H3","is":""}
+{"q":"?complete H3 \"WAHR\"","at":"Sheet1!H3","is":""}
+{"q":"?complete H3 \"T\"","at":"Sheet1!H3","is":""}
+{"q":"?complete H3 \"wo\"","at":"Sheet1!H3","is":"wordy"}
+{"q":"?complete I3 \"F\"","at":"Sheet1!I3","is":"fancy"}
+{"q":"?complete I3 \"FA\"","at":"Sheet1!I3","is":"fancy"}
+{"q":"?complete I3 \"FAL\"","at":"Sheet1!I3","is":""}
+{"q":"?complete I3 \"fan\"","at":"Sheet1!I3","is":"fancy"}
+{"q":"?complete J2 \"W\"","at":"Sheet1!J2","is":""}
+{"q":"?complete K3 \"5\"","at":"Sheet1!K3","is":""}
+{"q":"?complete L3 \"#D\"","at":"Sheet1!L3","is":"#DIVE"}
+{"q":"?complete M3 \"wo\"","at":"Sheet1!M3","is":""}
+{"q":"?complete N3 \"Be\"","at":"Sheet1!N3","is":""}
+{"q":"?complete O3 \"Be\"","at":"Sheet1!O3","is":""}
+{"q":"?complete P3 \"2\"","at":"Sheet1!P3","is":""}

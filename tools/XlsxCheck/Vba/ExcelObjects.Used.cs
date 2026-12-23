@@ -212,6 +212,8 @@ public sealed partial class ExcelObjects
             sheet.Name = name;
             for (var i = 0; i < 4; i++)
                 (sheet[i, 0], sheet[i, 1]) = ("p" + i, first + i);
+            sheet.SetDynamicFormula(0, 6, "SORT(B1:B4,,-1)");
+            sheet["I1"] = CellError.Blocked;
             sheet.AddChart(ChartKind.Waterfall, "A1:B4", "D2:J15");
             sheet.AddControl(ControlKind.CheckBox, 700, 20, 90, 20).LinkedCell = "$A$9";
             return book;
@@ -222,6 +224,9 @@ public sealed partial class ExcelObjects
         Is("that of the sheet there stays", "One!$B$1:$B$4", one.Sheets[0].Charts.First().Series[0].Values);
         var read = Workbook.Open(one.ToArray());
         Is("in the file too", "One!$B$1:$B$4 Two!$B$1:$B$4", string.Join(" ", read.Sheets.Select(s => s.Charts.First().Series[0].Values)));
+        read.Calculate();
+        Is("with arrays that spill and newer errors", "4 14 Blocked Blocked", $"{read.Sheets[0]["G1"].Number} {read.Sheets[1]["G1"].Number} {read.Sheets[0]["I1"].Error} {read.Sheets[1]["I1"].Error}");
+        Is("over four cells", "1 11", $"{read.Sheets[0]["G4"].Number} {read.Sheets[1]["G4"].Number}");
         Is("and their controls", "$A$9 $A$9", string.Join(" ", read.Sheets.Select(s => s.Controls[0].LinkedCell)));
         var both = one.CopySheetsToNew([.. one.Sheets]);
         Is("two in a workbook of their own", "One!$B$1:$B$4 Two!$B$1:$B$4", string.Join(" ", both.Sheets.Select(s => s.Charts.First().Series[0].Values)));

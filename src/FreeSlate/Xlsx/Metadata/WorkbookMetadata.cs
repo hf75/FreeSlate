@@ -1,45 +1,23 @@
 using System.Globalization;
 using System.Xml.Linq;
 using FreeSlate.Opc;
+using FreeSlate.Xlsx.Rich;
 
 namespace FreeSlate.Xlsx.Metadata;
 
-/// <summary>A structure of rich values: the name of its type (_error, _localImage, an entity's) and its keys in order, each with the type of its values.</summary>
-sealed record RichStructure(string Type, string[] Keys, string[] KeyTypes);
-
-/// <summary>A rich value: a structure and a value for each of its keys, as the markup writes them.</summary>
-sealed class RichValue(RichStructure structure, string[] values)
-{
-    public RichStructure Structure { get; } = structure;
-    public string[] Values { get; } = values;
-
-    /// <summary>The value of a key, null where the structure has no such key.</summary>
-    public string? this[string key]
-    {
-        get
-        {
-            var index = Array.IndexOf(Structure.Keys, key);
-            return index >= 0 && index < Values.Length ? Values[index] : null;
-        }
-    }
-
-    public int Integer(string key, int otherwise = 0) =>
-        int.TryParse(this[key], NumberStyles.Integer, CultureInfo.InvariantCulture, out var value) ? value : otherwise;
-}
-
 /// <summary>
 /// What a workbook says about cells and values beside the cells themselves: the metadata part, which cells point into
-/// by number (cm for the cell, vm for its value), and the rich values it leads to. Read here is what the engine acts
-/// on: which formulas are dynamic arrays, and which error a value is that older versions read as #VALUE! (#SPILL!,
-/// #CALC!, #FIELD! and the like). Everything else in those parts (data types, pictures in cells) stays in the file as
-/// it is; the cells keep their numbers. A dynamic array or a newer error the workbook did not have before gets its
-/// entry at the end of each list, and saving writes the entries added.
+/// by number (cm for the cell, vm for its value), and the rich values it leads to (see RichParts). Read here is what the
+/// engine acts on: which formulas are dynamic arrays, which rich value a cell holds, and which error a value is that
+/// older versions read as #VALUE! (#SPILL!, #CALC!, #FIELD! and the like). Everything else in the part (what cube
+/// functions ask for) stays in the file as it is; the cells keep their numbers. A dynamic array, a rich value or a
+/// newer error the workbook did not have before gets its entry at the end of each list, and saving writes the entries
+/// added.
 /// </summary>
 sealed class WorkbookMetadata
 {
     const string RichData = "http://schemas.microsoft.com/office/spreadsheetml/2017/richdata";
     const string DynamicArrays = "http://schemas.microsoft.com/office/spreadsheetml/2017/dynamicarray";
-    const string RichRelationships = "http://schemas.microsoft.com/office/2017/06/relationships/";
 
     /// <summary>For the numbers cells write as cm, counted from one: whether the cell's formula is a dynamic array.</summary>
     readonly List<bool> dynamicArrays = [];
@@ -47,11 +25,15 @@ sealed class WorkbookMetadata
     /// <summary>For the numbers cells write as vm, counted from one: the rich value's index, -1 for none.</summary>
     readonly List<int> richValues = [];
 
-    readonly List<RichValue> values = [];
-    readonly List<RichStructure> structures = [];
+    /// <summary>For the index of a rich value the first number that leads to it.</summary>
+    readonly Dictionary<int, uint> numbers = [];
+
+    readonly RichParts rich;
 
     /// <summary>How many entries of each list the file has; those beyond were added.</summary>
-    int cellRecords, valueRecords, fileValues, fileStructures;
+    int cellRecords, valueRecords;
+
+    WorkbookMetadata(RichParts rich) => this.rich = rich;
 
     /// <summary>Whether entries were added since the parts were read.</summary>
     public bool Changed => dynamicArrays.Count > cellRecords || richValues.Count > valueRecords;
@@ -60,9 +42,10 @@ sealed class WorkbookMetadata
     public void Begin()
     {
         dynamicArrays.RemoveRange(cellRecords, dynamicArrays.Count - cellRecords);
+        for (var i = valueRecords; i < richValues.Count; i++)
+            numbers.Remove(richValues[i]);
         richValues.RemoveRange(valueRecords, richValues.Count - valueRecords);
-        values.RemoveRange(fileValues, values.Count - fileValues);
-        structures.RemoveRange(fileStructures, structures.Count - fileStructures);
+        rich.Begin();
     }
 
     /// <summary>Whether a number a cell writes stands for an entry the file does not have.</summary>
@@ -88,19 +71,17 @@ sealed class WorkbookMetadata
     {
         if (error.Stored() == error.Text())
             return 0;
-        var type = (int)error - 37;
-        for (var i = 0; i < richValues.Count; i++)
-        {
-            if ((uint)richValues[i] < (uint)values.Count && values[richValues[i]] is { Structure: { Type: "_error", Keys.Length: <= 2 } } value
-                && value.Integer("errorType", -1) == type && value.Integer("subType") == 0)
-                return (uint)i + 1;
-        }
-        var structure = structures.Find(s => s is { Type: "_error", Keys: ["errorType", "subType"] });
-        if (structure == null)
-            structures.Add(structure = new RichStructure("_error", ["errorType", "subType"], ["i", "i"]));
-        values.Add(new RichValue(structure, [type.ToString(CultureInfo.InvariantCulture), "0"]));
-        richValues.Add(values.Count - 1);
-        return (uint)richValues.Count;
+        return NumberOf(rich.Error(error));
+    }
+
+    /// <summary>The number a cell writes as vm for the rich value it holds, which the workbook gets with all it leads to where it does not have it.</summary>
+    public uint NumberOf(RichValue value)
+    {
+        var index = rich.Place(value);
+        if (numbers.TryGetValue(index, out var number))
+            return number;
+        richValues.Add(index);
+        return numbers[index] = (uint)richValues.Count;
     }
 
     /// <summary>Whether a cell's metadata (cm) says its formula is a dynamic array: one that fills as many cells as its result has.</summary>
@@ -108,29 +89,27 @@ sealed class WorkbookMetadata
 
     /// <summary>The rich value a value's metadata (vm) leads to, null for none.</summary>
     public RichValue? Value(uint valueMetadata) =>
-        valueMetadata - 1 < (uint)richValues.Count && richValues[(int)valueMetadata - 1] is var index && (uint)index < (uint)values.Count ? values[index] : null;
+        valueMetadata - 1 < (uint)richValues.Count ? rich[richValues[(int)valueMetadata - 1]] : null;
 
-    /// <summary>The error a value's metadata names, null where it names none: the cell itself says #VALUE! for the versions that know no better.</summary>
-    public CellError? Error(uint valueMetadata) =>
-        Value(valueMetadata) is { Structure.Type: "_error" } value ? ErrorOf(value.Integer("errorType", -1)) : null;
+    /// <summary>The picture the file keeps for an address on the web; null where it keeps none.</summary>
+    public CellPicture? WebPicture(string address) => rich.WebPictureAt(address);
 
-    /// <summary>
-    /// The error a rich value's errorType stands for (measured with Excel 16.0.20625: one less than what ERROR.TYPE
-    /// answers; from 8 on Excel's own code less 37). Types Excel shows as plain #VALUE! are none of ours.
-    /// </summary>
-    static CellError? ErrorOf(int type) => type switch
-    {
-        2 => CellError.Value,
-        3 => CellError.Reference,
-        4 => CellError.Name,
-        6 => CellError.NotAvailable,
-        >= 8 and <= 16 or 18 or 19 => (CellError)(type + 37),
-        _ => null,
-    };
-
+    /// <exception cref="InvalidDataException">The parts are damaged.</exception>
     public static WorkbookMetadata Read(OpcPackage package, string workbook)
     {
-        var metadata = new WorkbookMetadata();
+        try
+        {
+            return ReadParts(package, workbook);
+        }
+        catch (System.Xml.XmlException e)
+        {
+            throw new InvalidDataException("What the workbook keeps of its cells' values cannot be read: " + e.Message, e);
+        }
+    }
+
+    static WorkbookMetadata ReadParts(OpcPackage package, string workbook)
+    {
+        var metadata = new WorkbookMetadata(RichParts.Read(package, workbook));
         if (package.FirstRelationship(workbook, "sheetMetadata") is not { External: false } relationship || !package.Exists(relationship.Target))
             return metadata;
         var root = package.ReadXml(relationship.Target).Root!;
@@ -165,17 +144,16 @@ sealed class WorkbookMetadata
                     index = Integer(value.Attribute("i"), -1);
             }
             metadata.richValues.Add(index);
+            if (index >= 0)
+                metadata.numbers.TryAdd(index, (uint)metadata.richValues.Count);
         }
-        metadata.ReadValues(package, workbook);
         (metadata.cellRecords, metadata.valueRecords) = (metadata.dynamicArrays.Count, metadata.richValues.Count);
-        (metadata.fileValues, metadata.fileStructures) = (metadata.values.Count, metadata.structures.Count);
         return metadata;
     }
 
     /// <summary>
     /// The parts with the entries added since they were read, as parts a save writes in place of the package's own:
-    /// the metadata part, and for new error values the rich values and their structures; parts the workbook did not
-    /// have are added to it.
+    /// the metadata part, and the parts of the rich values added; parts the workbook did not have are added to it.
     /// </summary>
     public void Write(OpcPackage package, Dictionary<string, byte[]?> parts, string workbook, string mainNamespace)
     {
@@ -185,8 +163,8 @@ sealed class WorkbookMetadata
             out var document, () => new XElement((XNamespace)mainNamespace + "metadata"));
         var root = document.Root!;
         var main = root.Name.Namespace;
-        XNamespace rich = RichData, dynamic = DynamicArrays;
-        foreach (var (prefix, space) in new[] { ("xlrd", rich), ("xda", dynamic) })
+        XNamespace data = RichData, dynamic = DynamicArrays;
+        foreach (var (prefix, space) in new[] { ("xlrd", data), ("xda", dynamic) })
         {
             if (root.GetPrefixOfNamespace(space) == null)
                 root.Add(new XAttribute(XNamespace.Xmlns + prefix, space.NamespaceName));
@@ -210,7 +188,7 @@ sealed class WorkbookMetadata
                 root.AddFirst(found);
             return found;
         }
-        static void Count(XElement list) => list.SetAttributeValue("count", list.Elements().Count());
+        var lists = new CountedLists();
 
         int Type(string type, bool forCells)
         {
@@ -224,23 +202,12 @@ sealed class WorkbookMetadata
                 added.SetAttributeValue(flag, "1");
             if (forCells)
                 added.SetAttributeValue("cellMeta", "1");
-            types.Add(added);
-            Count(types);
-            return all.Count + 1;
+            return lists.Add(types, added) + 1;
         }
-        int Block(string type, string uri, XElement content)
-        {
-            var future = Child("futureMetadata", type);
-            future.Add(new XElement(main + "bk", new XElement(main + "extLst", new XElement(main + "ext", new XAttribute("uri", uri), content))));
-            Count(future);
-            return future.Elements(main + "bk").Count() - 1;
-        }
-        void Record(string list, int type, int block)
-        {
-            var records = Child(list);
-            records.Add(new XElement(main + "bk", new XElement(main + "rc", new XAttribute("t", type), new XAttribute("v", block))));
-            Count(records);
-        }
+        int Block(string type, string uri, XElement content) =>
+            lists.Add(Child("futureMetadata", type), new XElement(main + "bk", new XElement(main + "extLst", new XElement(main + "ext", new XAttribute("uri", uri), content))));
+        void Record(string list, int type, int block) =>
+            lists.Add(Child(list), new XElement(main + "bk", new XElement(main + "rc", new XAttribute("t", type), new XAttribute("v", block))));
 
         for (var i = cellRecords; i < dynamicArrays.Count; i++)
         {
@@ -251,37 +218,15 @@ sealed class WorkbookMetadata
         for (var i = valueRecords; i < richValues.Count; i++)
         {
             var type = Type("XLRICHVALUE", forCells: false);
-            Record("valueMetadata", type, Block("XLRICHVALUE", "{3e2802c4-a4d2-4d8b-9148-e3be6c30e623}", new XElement(rich + "rvb", new XAttribute("i", richValues[i]))));
+            Record("valueMetadata", type, Block("XLRICHVALUE", "{3e2802c4-a4d2-4d8b-9148-e3be6c30e623}", new XElement(data + "rvb", new XAttribute("i", richValues[i]))));
         }
         parts[name] = PackageParts.Bytes(document);
 
-        if (values.Count > fileValues)
-        {
-            var data = Part(package, parts, workbook, "rdRichValue", "richData/rdrichvalue.xml", RichRelationships + "rdRichValue", "application/vnd.ms-excel.rdrichvalue+xml",
-                out var valuesDocument, () => new XElement(rich + "rvData"));
-            var space = valuesDocument.Root!.Name.Namespace;
-            for (var i = fileValues; i < values.Count; i++)
-                valuesDocument.Root.Add(new XElement(space + "rv", new XAttribute("s", structures.IndexOf(values[i].Structure)), values[i].Values.Select(v => new XElement(space + "v", v))));
-            Count(valuesDocument.Root);
-            parts[data] = PackageParts.Bytes(valuesDocument);
-        }
-        if (structures.Count > fileStructures)
-        {
-            var shapes = Part(package, parts, workbook, "rdRichValueStructure", "richData/rdrichvaluestructure.xml", RichRelationships + "rdRichValueStructure",
-                "application/vnd.ms-excel.rdrichvaluestructure+xml", out var shapesDocument, () => new XElement(rich + "rvStructures"));
-            var space = shapesDocument.Root!.Name.Namespace;
-            for (var i = fileStructures; i < structures.Count; i++)
-            {
-                shapesDocument.Root.Add(new XElement(space + "s", new XAttribute("t", structures[i].Type),
-                    structures[i].Keys.Select((key, k) => new XElement(space + "k", new XAttribute("n", key), new XAttribute("t", structures[i].KeyTypes[k])))));
-            }
-            Count(shapesDocument.Root);
-            parts[shapes] = PackageParts.Bytes(shapesDocument);
-        }
+        rich.Write(parts);
     }
 
     /// <summary>A part the workbook names by a relationship of a kind, read as markup; where the workbook has none, a new one beside the workbook's part.</summary>
-    static string Part(OpcPackage package, Dictionary<string, byte[]?> parts, string workbook, string kind, string file, string? type, string contentType,
+    internal static string Part(OpcPackage package, Dictionary<string, byte[]?> parts, string workbook, string kind, string file, string? type, string contentType,
         out XDocument document, Func<XElement> empty)
     {
         if (package.FirstRelationship(workbook, kind) is { External: false } relationship && package.Exists(relationship.Target))
@@ -290,28 +235,13 @@ sealed class WorkbookMetadata
             document = XDocument.Load(stream);
             return relationship.Target;
         }
+        // A relationship that names a part the workbook lacks would stand before that of the new one.
+        foreach (var vain in package.Relationships(workbook).Where(r => r.Is(kind)))
+            PackageParts.Remove(package, parts, workbook, vain);
         var name = PackageParts.Sibling(workbook, file);
         PackageParts.Add(package, parts, workbook, name, kind, contentType, type);
         document = new XDocument(new XDeclaration("1.0", "UTF-8", "yes"), empty());
         return name;
-    }
-
-    void ReadValues(OpcPackage package, string workbook)
-    {
-        if (package.FirstRelationship(workbook, "rdRichValue") is not { External: false } data || !package.Exists(data.Target)
-            || package.FirstRelationship(workbook, "rdRichValueStructure") is not { External: false } shapes || !package.Exists(shapes.Target))
-            return;
-        foreach (var structure in package.ReadXml(shapes.Target).Root!.Elements().Where(e => e.Name.LocalName == "s"))
-        {
-            var keys = structure.Elements().Where(e => e.Name.LocalName == "k").ToList();
-            structures.Add(new RichStructure((string?)structure.Attribute("t") ?? "",
-                [.. keys.Select(k => (string?)k.Attribute("n") ?? "")], [.. keys.Select(k => (string?)k.Attribute("t") ?? "")]));
-        }
-        foreach (var value in package.ReadXml(data.Target).Root!.Elements().Where(e => e.Name.LocalName == "rv"))
-        {
-            var structure = Integer(value.Attribute("s"), -1) is var s && (uint)s < (uint)structures.Count ? structures[s] : new RichStructure("", [], []);
-            values.Add(new RichValue(structure, [.. value.Elements().Where(e => e.Name.LocalName == "v").Select(v => v.Value)]));
-        }
     }
 
     static int Integer(XAttribute? attribute, int otherwise = 0) =>

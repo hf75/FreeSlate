@@ -1,0 +1,86 @@
+book values.xlsx
+# What a typed text is completed to: from texts of formulas and entities too, not from the first row of the cells
+# around it where that looks like headers.
+H1 = ="Dates"
+H2 = "x"
+?complete H3 "D"
+J1 = ="wo"&"rds"
+J2 = "x"
+?complete J3 "wo"
+L1 = =UPPER("abc")
+L2 = "x"
+?complete L3 "AB"
+L1 = =LOWER("ABC")
+?complete L3 "AB"
+N1 = =A1
+N2 = "x"
+?complete N3 "Be"
+P1 = "x"
+P2 = =A1
+?complete P3 "Be"
+R1 = "x"
+R2 = =A1.Name
+?complete R3 "Be"
+T1 = legacy ="wo"&"rds"
+T2 = "x"
+?complete T3 "wo"
+V1:V3 = array ="same"
+V4 = "x"
+?complete V5 "s"
+X1 = =SEQUENCE(3)&" of"
+X4 = "x"
+?complete X5 "2 o"
+Z1 = ={"one";"two"}
+Z3 = "x"
+?complete Z4 "tw"
+AB1 = "x"
+AB2 = "y"
+AB3 = TRUE
+AB4 = =TRUE
+?complete AB5 "W"
+?complete AB5 "WA"
+?complete AB5 "TR"
+AD1 = "x"
+AD2 = "y"
+AD3 = #N/A
+AD4 = 5
+AD5 = =1/0
+?complete AD6 "#N"
+?complete AD6 "#D"
+?complete AD6 "5"
+AF1 = "x"
+AF2 = "y"
+AF3 = =A4
+AF4 = =A5
+AF5 = =A6
+AF6 = =A7
+AF7 = =A8
+?complete AF8 "wi"
+?complete AF8 "Bi"
+?complete AF8 "pa"
+?complete AF8 "A p"
+?complete AF8 "Lo"
+# The first row over data that differ in look or kind.
+AI1:AI3 = [["ABC"],["x"],["y"]]
+?complete AI4 "ab"
+AI1 = "Abc"
+?complete AI4 "ab"
+AK1:AK2 = [["abc"],["x"]]
+AK1 format 0.00
+?complete AK3 "ab"
+AM1:AM3 = [["abc"],[5],["y"]]
+?complete AM4 "ab"
+?complete AM4 "y"
+AO1:AP3 = [["abc","def"],["x",5],["y",6]]
+?complete AO4 "ab"
+?complete AO4 "x"
+AR1:AS3 = [["abc",4],["x",5],["y",6]]
+?complete AR4 "ab"
+AU1:AU4 = [["ABC"],["ABD"],["x"],["y"]]
+?complete AU5 "ABC"
+AW1:AW3 = [["ABC"],["abd"],["x"]]
+?complete AW4 "ab"
+AY5:AY7 = [["ABC"],["x"],["y"]]
+?complete AY8 "ab"
+?complete AY6 "ab"
+?complete AY4 "ab"

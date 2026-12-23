@@ -388,6 +388,9 @@ public sealed partial class Workbook
         foreach (var sheet in made.Where(s => s.HasCells))
         {
             sheet.Load();
+            // The entries of the metadata made while it was written are asked for anew when the workbook is saved.
+            foreach (var (key, extra) in sheet.Extras.Where(e => Metadata.IsAdded(e.Value.CellMetadata, e.Value.ValueMetadata)).ToList())
+                sheet.Extras[key] = extra with { CellMetadata = 0, ValueMetadata = 0 };
             sheet.Touch();
         }
         TakeNames(from, places);

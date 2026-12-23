@@ -154,6 +154,15 @@ static partial class FormulaWriter
                         text.Append('#');
                     break;
                 }
+                if (shown != null && FormulaParser.FieldOf(function) is var (held, field, bracketed))
+                {
+                    // A field, A1.Population; that of a defined name always in brackets, and a calculation without parentheses, though
+                    // it needs them to be typed (measured, =A1+1.Name for _FV(A1+1,"Name")).
+                    bracketed |= held is NameNode holder && !holder.Name.StartsWith("_xlpm.", StringComparison.OrdinalIgnoreCase);
+                    Write(text, held, row, column, shown, cuts, byNumbers);
+                    text.Append('.').Append(FormulaParser.FieldName(field, bracketed));
+                    break;
+                }
                 // A function of Excel's by its name in the culture, in capitals however it was written; any other name as it is.
                 if (shown == null)
                     text.Append(byNumbers && CellName(function.Name) is { } called ? called : function.Name);

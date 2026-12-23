@@ -1,4 +1,5 @@
 using FreeSlate.Xlsx.Formulas;
+using FreeSlate.Xlsx.Rich;
 
 namespace FreeSlate.Xlsx.Calc;
 
@@ -382,6 +383,7 @@ static partial class Functions
     static int Order(in Value cell, in Value lookup, Culture culture) => lookup.Kind switch
     {
         Kind.Text => culture.Compare(cell.Text, lookup.Text),
+        Kind.Rich => RichShown.Compare(cell.Rich!, lookup.Rich!, culture),
         _ => cell.Number.CompareTo(lookup.Kind is Kind.Empty or Kind.Missing ? 0 : lookup.Number),
     };
 
@@ -396,7 +398,7 @@ static partial class Functions
     {
         var filled = vertical ? block.FilledRows : block.FilledColumns;
         var kind = KindOf(lookup);
-        if (kind is not (Kind.Number or Kind.Text or Kind.Logical))
+        if (kind is not (Kind.Number or Kind.Text or Kind.Logical or Kind.Rich))
             return -1;
         if (mode == 0)
         {
@@ -409,7 +411,7 @@ static partial class Functions
                 // A text is found where it is the same and as long: "ss" does not find "ß" here, as it does where texts are compared.
                 if (kind == Kind.Text
                         ? pattern != null ? pattern.Match(cell.Text, e.Culture) : e.Culture.SameWritten(cell.Text, lookup.Text)
-                        : cell.Number == (lookup.Kind is Kind.Empty or Kind.Missing ? 0 : lookup.Number))
+                        : kind == Kind.Rich ? cell.Rich == lookup.Rich : cell.Number == (lookup.Kind is Kind.Empty or Kind.Missing ? 0 : lookup.Number))
                     return i;
             }
             return -1;

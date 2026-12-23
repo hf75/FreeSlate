@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Xml.Linq;
 using FreeSlate.Xlsx.Formulas;
+using FreeSlate.Xlsx.Sorting;
 
 namespace FreeSlate.Xlsx.Editing;
 
@@ -204,7 +205,7 @@ static partial class SheetMarkup
     static bool Sort(XElement element, Worksheet sheet, CellEdit edit)
     {
         var changed = false;
-        foreach (var target in new[] { element }.Concat(Children(element, "sortCondition")).ToList())
+        foreach (var target in new[] { element }.Concat(SortMarkup.Conditions(element)).ToList())
         {
             if ((string?)target.Attribute("ref") is not { } text || !RangeRef.TryParse(text, out var range))
                 continue;
@@ -215,7 +216,7 @@ static partial class SheetMarkup
             if (moved is { } area)
                 target.SetAttributeValue("ref", area.ToMarkup());
             else if (target != element)
-                target.Remove();
+                SortMarkup.Remove(target);
         }
         return changed;
     }

@@ -1,5 +1,6 @@
 using System.Runtime.CompilerServices;
 using FreeSlate.Xlsx.Cells;
+using FreeSlate.Xlsx.Sorting;
 
 namespace FreeSlate.Xlsx;
 
@@ -259,7 +260,10 @@ public sealed partial class Worksheet
 
     /// <summary>
     /// The texts of a cell's column in the cells around it (<see cref="CurrentRegion(int, int)"/>), each once and
-    /// sorted: what Excel lists for picking (Alt+Down) and completes a typed text from.
+    /// sorted: what Excel lists for picking (Alt+Down) and completes a typed text from; the names of entities and logical
+    /// values with fields of their own are among them, the texts of links and pictures are not. The first row of the cells
+    /// is left out where it looks like headers, as a sort guesses it: ABC over x, bold over plain, a text over a number in
+    /// any of the columns (measured).
     /// </summary>
     public IReadOnlyList<string> ColumnEntries(int row, int column)
     {
@@ -267,10 +271,18 @@ public sealed partial class Worksheet
         Load();
         var entries = new SortedSet<string>(StringComparer.OrdinalIgnoreCase);
         var region = CurrentRegion(row, column);
-        for (var r = region.Row; r <= region.LastRow && r < Cells.RowCount; r++)
+        // The empty row above the cells belongs to them where the text is typed there, but is not their first (measured).
+        if (region.Row == row && region.Rows > 1 && !Enumerable.Range(region.Column, region.Columns).Any(c => Holds(row, c)))
+            region = region with { Row = row + 1 };
+        for (var r = region.Row + (Sorter.Headed(this, region) ? 1 : 0); r <= region.LastRow && r < Cells.RowCount; r++)
         {
-            if (r != row && this[r, column] is { Kind: ValueKind.Text } value && value.Text.Length > 0)
-                entries.Add(value.Text);
+            if (r == row)
+                continue;
+            var value = this[r, column];
+            var text = value.Kind == ValueKind.Text ? value.Text : value.Rich is { Kind: RichKind.Entity or RichKind.LinkedEntity } entity ? entity.Text
+                : value.Kind == ValueKind.Logical && value.Rich != null ? Workbook.Culture.Logical(value.Logical) : "";
+            if (text.Length > 0)
+                entries.Add(text);
         }
         return [.. entries];
     }

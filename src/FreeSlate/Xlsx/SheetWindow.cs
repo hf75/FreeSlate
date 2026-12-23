@@ -101,6 +101,10 @@ public enum WindowPart
     FilterButton,
     /// <summary>The button that opens or closes the item of a pivot table the cell is the label of.</summary>
     ItemButton,
+    /// <summary>The check box in a cell, of merged cells in the first: a click on it ticks it or takes the tick away (<see cref="Worksheet.Toggle(RangeRef)"/>).</summary>
+    CheckBox,
+    /// <summary>The icon before the text of an entity, of merged cells in the first: a click on it opens the card with its fields (<see cref="Worksheet.RichValue(int, int)"/>).</summary>
+    DataTypeIcon,
     /// <summary>The green corner of a cell that fails one of Excel's error checks; <see cref="Worksheet.ErrorMarks(int, int)"/> tells which.</summary>
     ErrorMark,
     /// <summary>The frame of what is selected, by which the cells are moved.</summary>
@@ -435,10 +439,38 @@ public sealed partial class SheetWindow
             && ScreenPainter.PivotButton(at.Device, paint, Colors, at.Flow, cell.Row, cell.Column, label.X, label.Y) is { } sign
             && drawn >= sign.X && drawn < sign.X + sign.Size && y >= sign.Y && y < sign.Y + sign.Size)
             return new WindowHit(WindowPart.ItemButton, cell);
+        if (BoxAt(at, cell, drawn, y) is { } box)
+            return new WindowHit(WindowPart.CheckBox, box);
+        if (IconAt(at, cell, drawn, y) is { } entity)
+            return new WindowHit(WindowPart.DataTypeIcon, entity);
         if (Sheet.ShowsErrors && WindowPainter.Marked(at.Device, cell.Row, cell.Column) is { } marked && Place(at, marked) is { } corner
             && Math.Floor(x - corner.X) + Math.Floor(y - corner.Y) < WindowPainter.MarkSize(at.Device, marked))
             return new WindowHit(WindowPart.ErrorMark, marked.First);
         return new WindowHit(WindowPart.Cell, cell);
+    }
+
+    /// <summary>
+    /// The cell whose check box lies at a place; null where none does, or one a click does not change. Excel takes the box and
+    /// a pixel more at its right and below it (measured at 100 and 200 percent).
+    /// </summary>
+    CellRef? BoxAt(WindowLayout at, CellRef cell, double x, double y)
+    {
+        if (!Sheet.Workbook.Styles.HasCheckBoxes)
+            return null;
+        var merged = Sheet.MergedRange(cell.Row, cell.Column);
+        var first = merged?.First ?? cell;
+        return Place(at, merged ?? new RangeRef(cell)) is { } bounds && ScreenPainter.CheckBox(at.Device, paint, Colors, at.Flow, first, merged, bounds.X, bounds.Y) is { } box
+            && x >= box.X && x < box.X + box.Side + 1 && y >= box.Y && y < box.Y + box.Side + 1 ? first : null;
+    }
+
+    /// <summary>The cell whose icon of a data type lies at a place, taken as wide as a check box is; null where none does.</summary>
+    CellRef? IconAt(WindowLayout at, CellRef cell, double x, double y)
+    {
+        var merged = Sheet.MergedRange(cell.Row, cell.Column);
+        var first = merged?.First ?? cell;
+        return Sheet[first.Row, first.Column].Rich != null && Place(at, merged ?? new RangeRef(cell)) is { } bounds
+            && ScreenPainter.TypeIcon(at.Device, paint, Colors, at.Flow, first, merged, bounds.X, bounds.Y) is { } icon
+            && x >= icon.X && x < icon.X + icon.Side + 1 && y >= icon.Y && y < icon.Y + icon.Side + 1 ? first : null;
     }
 
     /// <summary>What of the outlines lies at a place beside or above the headings.</summary>

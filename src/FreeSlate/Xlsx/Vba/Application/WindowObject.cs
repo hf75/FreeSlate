@@ -90,7 +90,7 @@ sealed class WindowObject(Workbook book) : BookPart(book)
         t.Kept("DisplayHorizontalScrollBar As Boolean", true);
         t.Kept("DisplayVerticalScrollBar As Boolean", true);
         t.Kept("DisplayWhitespace As Boolean", true);
-        t.Kept("DisplayDataTypeIcons As Boolean", true);
+        View(t, "DisplayDataTypeIcons", v => v.DataTypeIcons, (v, on) => v with { DataTypeIcons = on });
         t.Kept("AutoFilterDateGrouping As Boolean", true);
         t.Get("Hwnd As Long", _ => 0);
         t.Get("OnWindow As String", o => o.Excel.MacroFor(o.Book, "OnWindow"));
@@ -394,7 +394,7 @@ sealed class WorksheetViewObject(Worksheet sheet) : SheetPart(sheet)
         Flag("DisplayZeros", v => v.Zeros, (v, on) => v with { Zeros = on });
         Flag("DisplayFormulas", v => v.Formulas, (v, on) => v with { Formulas = on });
         Flag("DisplayOutline", v => v.OutlineSymbols, (v, on) => v with { OutlineSymbols = on });
-        t.Kept("DisplayDataTypeIcons As Boolean", true);
+        Flag("DisplayDataTypeIcons", v => v.DataTypeIcons, (v, on) => v with { DataTypeIcons = on });
         t.Inherits(Shared);
 
         void Flag(string name, Func<SheetView, bool> read, Func<SheetView, bool, SheetView> change) =>
