@@ -12,6 +12,7 @@ public sealed class MashupSteps : SmallSteps
     {
         Formulas();
         Sections();
+        Queries();
         Wrongs();
         Runs();
     }
@@ -81,6 +82,54 @@ public sealed class MashupSteps : SmallSteps
         Refused<MashupSyntaxException>("a formula is no section", () => MashupSection.Parse("1 + 1"));
     }
 
+    /// <summary>Queries that use each other, as those of a workbook do.</summary>
+    void Queries()
+    {
+        var section = MashupSection.Parse("""
+            section Section1;
+            shared Orders = #table({"a"}, {{1}, {2}});
+            shared #"Row Count" = Table.RowCount(Orders) + helper;
+            helper = 10;
+            shared Round = Around + 1;
+            shared Around = Round + 1;
+            shared Wrong = NoName + 1;
+            shared Clock = DateTime.LocalNow();
+            shared Clocks = {Clock, Clock, Clock};
+            """);
+        var host = new Clock();
+        var engine = new MashupEngine(host);
+        engine.Load(section);
+        double Number(MValue value) => ((MNumber)value).Double;
+        Is("a query that uses others", 12.0, Number(engine.ValueOf("Row Count")));
+        Is("a formula that uses a query", 13.0, Number(engine.Evaluate("#\"Row Count\" + 1")));
+        Is("a member by the name of its section", 10.0, Number(engine.Evaluate("Section1!helper")));
+        Refused<MashupSyntaxException>("a member that is not shared", () => engine.Evaluate("helper"));
+        Refused<MException>("queries in a circle", () => engine.ValueOf("Round"));
+        Refused<MException>("a query with a name that means nothing", () => engine.ValueOf("Wrong"));
+        Refused<InvalidOperationException>("no such query", () => engine.ValueOf("Nothing"));
+        Refused<InvalidOperationException>("a section twice", () => engine.Load(section));
+        Is("queries are found in #shared", true, engine.Evaluate("Record.HasFields(#shared, {\"Orders\", \"Row Count\"})") is MLogical { IsTrue: true });
+        Is("a query is worked out once", 3, ((MList)engine.ValueOf("Clocks")).Values.Count());
+        Is("and asks the clock once", 1, host.Looks);
+    }
+
+    /// <summary>A host with nothing but a clock, which counts who looks at it.</summary>
+    sealed class Clock : IMashupHost
+    {
+        public int Looks { get; private set; }
+
+        public TimeZoneInfo TimeZone => TimeZoneInfo.Utc;
+
+        public DateTimeOffset Now
+        {
+            get
+            {
+                Looks++;
+                return new DateTimeOffset(2024, 1, 2, 3, 4, 5, TimeSpan.Zero);
+            }
+        }
+    }
+
     void Wrongs()
     {
         try
@@ -125,5 +174,14 @@ public sealed class MashupSteps : SmallSteps
         Refused<OperationCanceledException>("a run is cancelled", () => new MashupEngine(null, time.Token).Evaluate("List.Count(List.Generate(() => 0, each true, each _ + 1))"));
         using var other = new CancellationTokenSource(TimeSpan.FromMilliseconds(200));
         Refused<OperationCanceledException>("a run in one function is cancelled", () => new MashupEngine(null, other.Token).Evaluate("List.Sum(List.Repeat({1}, 2000000000))"));
+        // What a few letters ask for may be more than there is memory.
+        Refused<MException>("a list too long to be held", () => Value("List.Sort({1..2147483647})"));
+        Refused<MException>("a text too long", () => Value("Text.Repeat(\"abc\", 2000000000)"));
+        Refused<MException>("a text doubled too often", () => Value("List.Accumulate({1..40}, \"a\", (s, x) => s & s)"));
+        Refused<MException>("a table with too many columns", () => Value("#table(2147483647, {})"));
+        // What a format leaves out is that of the host's clock, not of the machine's.
+        MValue Then(string formula) => new MashupEngine(new Clock()).Evaluate(formula);
+        Is("a day without a year", "2024-02-29", ((MText)Then("Date.ToText(Date.FromText(\"1/3\", [Format = \"d/M\", Culture = \"en-US\"]) - #duration(1, 0, 0, 0), \"yyyy-MM-dd\")")).Text);
+        Is("a time without a day", "2024-01-02 10:12", ((MText)Then("DateTime.ToText(DateTime.FromText(\"10:12\", [Format = \"HH:mm\"]), \"yyyy-MM-dd HH:mm\")")).Text);
     }
 }

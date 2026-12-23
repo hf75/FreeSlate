@@ -70,16 +70,31 @@ static class BinaryFormatLibrary
             IEnumerable<MReference> Items(ByteReader from, bool ends)
             {
                 var empty = 0;
-                for (var left = count?.Invoke(from) ?? long.MaxValue; left > 0 && (count != null || condition != null || from.Left > 0); left--)
+                for (var left = count?.Invoke(from) ?? long.MaxValue; left > 0; left--)
                 {
                     cancel.ThrowIfCancellationRequested();
                     var before = from.At;
-                    var item = format.Read(from);
+                    // Without a number or a condition the list ends with the bytes; items that take none go on (measured).
+                    var item = count != null || condition != null || from.Left > 0 ? format.Read(from) : More(from);
+                    if (item == null)
+                        break;
                     if (ends && from.At == before && ++empty > MostEmpty)
                         throw MException.Format("The list has too many items that take no bytes.");
                     yield return item;
                     if (condition != null && !ListLibrary.Holds(condition, item))
                         break;
+                }
+            }
+
+            MValue? More(ByteReader from)
+            {
+                try
+                {
+                    return format.Read(from);
+                }
+                catch (MException)
+                {
+                    return null;
                 }
             }
         });
@@ -137,13 +152,13 @@ static class BinaryFormatLibrary
         Number("UnsignedInteger64", 8, (bytes, little) => Unsigned(little ? BinaryPrimitives.ReadUInt64LittleEndian(bytes) : BinaryPrimitives.ReadUInt64BigEndian(bytes)));
         Number("Single", 4, (bytes, little) => MNumber.Of((double)(little ? BinaryPrimitives.ReadSingleLittleEndian(bytes) : BinaryPrimitives.ReadSingleBigEndian(bytes))));
         Number("Double", 8, (bytes, little) => MNumber.Of(little ? BinaryPrimitives.ReadDoubleLittleEndian(bytes) : BinaryPrimitives.ReadDoubleBigEndian(bytes)));
-        // Four numbers of 32 bits: the digits from the lowest on, then sign and point; all 16 bytes the other way round
-        // where the highest comes first.
-        Number("Decimal", 16, (bytes, little) =>
+        // Four numbers of 32 bits: the digits from the lowest on, then sign and point. The lowest byte comes first in
+        // each, whatever order is asked for (measured: with 1 as the last byte but one the point is one place in).
+        Number("Decimal", 16, (bytes, _) =>
         {
             Span<int> parts = stackalloc int[4];
             for (var i = 0; i < 4; i++)
-                parts[i] = little ? BinaryPrimitives.ReadInt32LittleEndian(bytes[(i * 4)..]) : BinaryPrimitives.ReadInt32BigEndian(bytes[(12 - i * 4)..]);
+                parts[i] = BinaryPrimitives.ReadInt32LittleEndian(bytes[(i * 4)..]);
             return (parts[3] & 0x7F00FFFF) == 0 && (parts[3] >> 16 & 0xFF) <= 28 ? MNumber.Of(new decimal(parts)) : throw MException.Format("The bytes are no decimal number.");
         });
         to.Value("BinaryFormat.7BitEncodedUnsignedInteger", new BinaryFormat(from => Unsigned(Encoded(from))));

@@ -3904,8 +3904,40 @@ areas:
         difficulty: 2
         status: partial
         strategy: >-
-          Must stay pluggable later: a refresh asks a query provider with the stored query for rows and writes them to
-          the target table like any other edit.
+          As a language: src/FreeSlate/Mashup evaluates M and needs nothing of a workbook. MashupFormula is a formula
+          and MashupSection a document of queries, both with their trees and with errors that tell their place; what
+          changes them (SetStep, AddStep, RemoveStep, RenameStep, RenameOuter; Add, SetFormula, Remove, Rename) leaves
+          the rest of the text as it was written. MashupEngine evaluates: a value is worked out when somebody asks for
+          it, and once; lists and tables are streams; an error stays in the field it happened in. Recursion without end,
+          lists without end and want of memory end in an error of the formula and never in one of the process, and a run
+          is cancelled by its token. The clock, the time zone, the region and everything outside come from IMashupHost,
+          which gives nothing by itself. Values are public (MValue and its kinds): an application builds its own, and
+          functions too (MFunction.Of). The library has the functions for texts, numbers, dates, times, durations,
+          lists, records, functions, types, values, errors, splitters, combiners, comparers, replacers, lines, bytes and
+          their formats, compression, JSON, geography and geometry, expressions and cultures, 570 of the 861 names Excel
+          has; the others are known by name and type, and a call says that they are not there yet. How 605 regions write
+          numbers and dates is a table of the engine's (Resources/mashupRegions.bin, made from Excel's answers). Words
+          are ordered by the alphabets of the system, with accents, scripts, Arabic letters, kana and signs as measured
+          (Culture.Accents, Culture.Scripts), in the sorts and comparisons of cells too. Checked by XlsxCheck m against
+          Excel: of 8,131 expressions in tests/corpus/xlsx/questions/m 8,080 have the same value, type, metadata and
+          reason of error, 22 differ for reasons that stand in known.tsv, 22 need tables, and to 7 Excel gave no answer;
+          without Excel by small m, and by 400,000 expressions with random changes, which neither hang nor break it.
+          Left: tables and sources of data (Table.*, Csv, Excel, Web, databases); the names and descriptions Microsoft
+          gives the types and functions of its library are its texts and not here; Binary.Compress gives other bytes
+          than Excel for the same content; rare letters, and Korean beside Chinese in East Asia, stand elsewhere than
+          Windows has them.
+        office: >-
+          Excel evaluates formulas in programs of its own, 32 bits wide, by .NET Framework's rules: halves are rounded
+          up, texts are compared by their characters unless a comparer is given, and List.Sort is not stable, for equal
+          items change places from 17 items on as Array.Sort has it. A name that means nothing is an error only for
+          whoever asks for its value, and a query sees itself also without @. The name of a query has no point in it:
+          Queries.Add refuses it. Expression.Evaluate sees no query. A date is read by the region's own patterns
+          whatever it looks like, else a text that looks as if it told a time is none: "11 december 2024" is no date in
+          Finland's Swedish, whose afternoon is "em". Words are ordered as in cells, by letters, then accents, then
+          case; the order of scripts is one in all 605 regions, Latin, Greek, Cyrillic, then kana, Hebrew, Arabic and
+          the scripts of India, Hangul and Chinese last; French looks at accents from the end of the word; the marks
+          that repeat a character are that character ("a", U+30FC equals "aa"). Binary.InferContentType takes what is
+          shorter than 64 KB as whole and tells UTF-16 with the higher byte first as code page 12001.
 
       - id: engine.seam.dataModel
         title: Data model and DAX (seam)
