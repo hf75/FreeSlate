@@ -1,0 +1,658 @@
+{"excel":"16.0.20625","asked":"2026-12-23T11:26:01"}
+{"q":"1","a":"1"}
+{"q":"1.5","a":"1.5"}
+{"q":".5","a":"0.5"}
+{"q":"1.","a":"error Expression.Error | at 0:1:0:2"}
+{"q":"1.e3","a":"error Expression.Error | at 0:1:0:2"}
+{"q":"1e3","a":"1000"}
+{"q":"1E+3","a":"1000"}
+{"q":"1e-3","a":"0.001"}
+{"q":"1e","a":"error Expression.Error | at 0:1:0:2"}
+{"q":"0x1F","a":"31"}
+{"q":"0X1f","a":"31"}
+{"q":"0x","a":"error Expression.Error | at 0:0:0:2"}
+{"q":"0xG","a":"error Expression.Error | at 0:0:0:2, 0:2:0:3"}
+{"q":"1abc","a":"error Expression.Error | at 0:1:0:4"}
+{"q":"1 abc","a":"error Expression.Error | at 0:2:0:5"}
+{"q":"00012","a":"12"}
+{"q":"1_000","a":"error Expression.Error | at 0:1:0:5"}
+{"q":"1,5","a":"error Expression.Error | at 0:1:0:2"}
+{"q":"12345678901234567890123456789012345678901234567890","a":"1.2345678901234567E+49"}
+{"q":"0.1234567890123456","a":"0.1234567890123456"}
+{"q":"0.123456789012345","a":"0.123456789012345"}
+{"q":"0.12345678901234567","a":"0.12345678901234567"}
+{"q":"123456789012345.6","a":"123456789012345.6"}
+{"q":"1234567890123456.7","a":"1234567890123456.7"}
+{"q":"79228162514264337593543950335","a":"79228162514264337593543950335"}
+{"q":"79228162514264337593543950336","a":"79228162514264338000000000000"}
+{"q":"9007199254740993","a":"9007199254740993"}
+{"q":"9007199254740993 = 9007199254740992","a":"true"}
+{"q":"9007199254740993.0","a":"9007199254740993"}
+{"q":"1e22","a":"10000000000000000000000"}
+{"q":"1e28","a":"10000000000000000000000000000"}
+{"q":"1e29","a":"99999999999999991000000000000"}
+{"q":"1.10","a":"1.1000000000000001"}
+{"q":"100000000000000000000.5","a":"100000000000000000000.5"}
+{"q":"0.0000000000000000000000000001","a":"1E-28"}
+{"q":"4.9e-324","a":"4.9406564584124654E-324"}
+{"q":"1.7976931348623157e308","a":"1.7976931348623157E+308"}
+{"q":"1.7976931348623159e308","a":"#infinity"}
+{"q":"\"\"","a":"\"\""}
+{"q":"\"a\"\"b\"","a":"\"a\\\"b\""}
+{"q":"\"a#b\"","a":"\"a#b\""}
+{"q":"\"a#(b\"","a":"error Expression.Error | at 0:0:0:6"}
+{"q":"\"#(#)(cr)\"","a":"\"#(cr)\""}
+{"q":"\"#(#)(lf)\"","a":"\"#(lf)\""}
+{"q":"\"#(cr)#(lf)#(tab)\"","a":"\"\\r\\n\\t\""}
+{"q":"\"#(cr,lf,tab)\"","a":"\"\\r\\n\\t\""}
+{"q":"\"#(cr, lf)\"","a":"error Expression.Error | at 0:0:0:11"}
+{"q":"\"#( cr)\"","a":"error Expression.Error | at 0:0:0:8"}
+{"q":"\"#(CR)\"","a":"error Expression.Error | at 0:0:0:7"}
+{"q":"\"#(0041)\"","a":"\"A\""}
+{"q":"\"#(00000041)\"","a":"\"A\""}
+{"q":"\"#(0041,0042,cr,#,0043)\"","a":"\"AB\\r#C\""}
+{"q":"\"#(041)\"","a":"error Expression.Error | at 0:0:0:8"}
+{"q":"\"#(0001F600)\"","a":"utf-16 3dd800de"}
+{"q":"\"#(D83D,DE00)\"","a":"utf-16 3dd800de"}
+{"q":"\"#(00110000)\"","a":"error Expression.Error | at 0:0:0:13"}
+{"q":"\"#()\"","a":"error Expression.Error | at 0:0:0:5"}
+{"q":"\"abc\n def\"","a":"\"abc\\n def\""}
+{"q":"\"abc","a":"error Expression.Error | at 0:0:0:4"}
+{"q":"'abc'","a":"error Expression.Error | at 0:0:0:1"}
+{"q":"\"äöü €\"","a":"\"äöü €\""}
+{"q":"#!\"no code\"","a":""}
+{"q":"try #!\"no code\"","a":"[HasError = true, Error = [Reason = \"Expression.Error\", Message = \"Erwartetes Token: Eof.\", Detail = \"no code\"] meta [Expression.Stack = {[Function = null, Location = [Section = null, Start = [Row = 0, Column = 4], End = [Row = 0, Column = 15]]]}]]"}
+{"q":"true","a":"true"}
+{"q":"True","a":"error Expression.Error | at 0:0:0:4"}
+{"q":"TRUE","a":"error Expression.Error | at 0:0:0:4"}
+{"q":"null","a":"null"}
+{"q":"NULL","a":"error Expression.Error | at 0:0:0:4"}
+{"q":"#infinity","a":"#infinity"}
+{"q":"-#infinity","a":"-#infinity"}
+{"q":"#nan","a":"#nan"}
+{"q":"#Infinity","a":"error Expression.Error | at 0:0:0:9"}
+{"q":"#foo","a":"error Expression.Error | at 0:0:0:4"}
+{"q":"#date","a":"function (year as number, month as number, day as number) as date"}
+{"q":"#table","a":"function (columns as any, rows as any) as any"}
+{"q":"#\"a\"","a":"error Expression.Error | at 0:0:0:4"}
+{"q":"let #\"a b\" = 5 in #\"a b\"","a":"5"}
+{"q":"let #\"let\" = 5 in #\"let\"","a":"5"}
+{"q":"let #\"a#(tab)b\" = 5 in [x=#\"a#(tab)b\"]","a":"[x = 5]"}
+{"q":"let #\"\" = 5 in #\"\"","a":"5"}
+{"q":"let _ = 5 in _","a":"5"}
+{"q":"let _a1 = 5 in _a1","a":"5"}
+{"q":"let ä = 5 in ä","a":"5"}
+{"q":"let a.b = 5 in a.b","a":"5"}
+{"q":"let a.b.c = 5 in a.b.c","a":"5"}
+{"q":"let a. = 5 in a.","a":"error Expression.Error | at 0:4:0:6, 0:15:0:16"}
+{"q":"let a..b = 5 in 1","a":"error Expression.Error | at 0:5:0:7"}
+{"q":"let .a = 5 in 1","a":"error Expression.Error | at 0:4:0:5"}
+{"q":"let a.1 = 5 in a.1","a":"5"}
+{"q":"let a1.b2 = 5 in a1.b2","a":"5"}
+{"q":"let a = 5 in A","a":"error Expression.Error | at 0:13:0:14"}
+{"q":"let 1a = 5 in 1","a":"error Expression.Error | at 0:4:0:5"}
+{"q":"let a b = 5 in 1","a":"error Expression.Error | at 0:6:0:7"}
+{"q":"let let = 5 in 1","a":"error Expression.Error | at 0:4:0:7"}
+{"q":"let type = 5 in 1","a":"error Expression.Error | at 0:4:0:8"}
+{"q":"let text = 5 in text","a":"5"}
+{"q":"let number = 5 in number","a":"5"}
+{"q":"let table = 5 in table","a":"5"}
+{"q":"let nullable = 5 in nullable","a":"5"}
+{"q":"let optional = 5 in optional","a":"5"}
+{"q":"let catch = 5 in catch","a":"5"}
+{"q":"let any = 5 in type any","a":"type any"}
+{"q":"let a.let = 5 in a.let","a":"5"}
+{"q":"let if.a = 5 in 1","a":"1"}
+{"q":"1 // a comment","a":"1"}
+{"q":"// a comment\n  1","a":"1"}
+{"q":"1 /* a comment */ + 1","a":"2"}
+{"q":"1 /* a\n  comment */ + 1","a":"2"}
+{"q":"1 /* a /* b */ + 1","a":"2"}
+{"q":"1 /* a","a":"error Expression.Error | at 0:2:0:6"}
+{"q":"1 /* a */ */","a":"error Expression.Error | at 0:11:0:12"}
+{"q":"1 /**/ + /***/ 1","a":"2"}
+{"q":"1 // a /* b\n  + 1","a":"2"}
+{"q":"/* only a comment */","a":"error Expression.Error | at 0:20:0:20"}
+{"q":"[a b = 1]","a":"[\"a b\" = 1]"}
+{"q":"[a b = 1][a b]","a":"1"}
+{"q":"[a  b = 1]","a":"[\"a  b\" = 1]"}
+{"q":"[a  b = 1][a b]","a":"error Expression.Error | [\"a  b\" = 1]"}
+{"q":"[a\tb = 1]","a":"error Expression.Error | at 0:1:0:2"}
+{"q":"[a\n  b = 1]","a":"error Expression.Error | at 0:1:0:2"}
+{"q":"[a /* c */ b = 1]","a":"error Expression.Error | at 0:1:0:2"}
+{"q":"[1 = 2]","a":"[1 = 2]"}
+{"q":"[1a = 2]","a":"[1a = 2]"}
+{"q":"[1 a = 2]","a":"[\"1 a\" = 2]"}
+{"q":"[2019 Sales = 2]","a":"[\"2019 Sales\" = 2]"}
+{"q":"[a 1 = 2]","a":"[\"a 1\" = 2]"}
+{"q":"[a1 b2 = 2]","a":"[\"a1 b2\" = 2]"}
+{"q":"[a.b c.d = 2]","a":"[\"a.b c.d\" = 2]"}
+{"q":"[a.1 = 2]","a":"[a.1 = 2]"}
+{"q":"[1.5 = 2]","a":"[1.5 = 2]"}
+{"q":"[a-b = 2]","a":"error Expression.Error | at 0:1:0:2"}
+{"q":"[if = 2]","a":"[if = 2]"}
+{"q":"[if then else = 2][if then else]","a":"2"}
+{"q":"[let = 2]","a":"[let = 2]"}
+{"q":"[true = 2]","a":"[true = 2]"}
+{"q":"[null = 2]","a":"[null = 2]"}
+{"q":"[#\"a b\" = 2][a b]","a":"2"}
+{"q":"[a b = 2][#\"a b\"]","a":"2"}
+{"q":"[#\"x\" y = 2]","a":"error Expression.Error | at 0:1:0:5"}
+{"q":"[_ = 2]","a":"[_ = 2]"}
+{"q":"[_ = 2][_]","a":"2"}
+{"q":"[a$ = 2]","a":"error Expression.Error | at 0:1:0:2"}
+{"q":"[a% = 2]","a":"error Expression.Error | at 0:1:0:2"}
+{"q":"[a (b) = 2]","a":"error Expression.Error | at 0:1:0:2"}
+{"q":"[a, b]","a":"error Expression.Error | at 0:2:0:3"}
+{"q":"[a = 1, b]","a":"error Expression.Error | at 0:9:0:10"}
+{"q":"[a = 1,]","a":"error Expression.Error | at 0:6:0:7"}
+{"q":"[,]","a":"error Expression.Error | at 0:1:0:2, 0:1:0:2"}
+{"q":"[]","a":"[]"}
+{"q":"{}","a":"{}"}
+{"q":"{1,}","a":"error Expression.Error | at 0:2:0:3"}
+{"q":"{,1}","a":"error Expression.Error | at 0:1:0:2"}
+{"q":"{1 2}","a":"error Expression.Error | at 0:3:0:4"}
+{"q":"{1..3}","a":"{1, 2, 3}"}
+{"q":"{1 .. 3}","a":"{1, 2, 3}"}
+{"q":"{1..3,5..6}","a":"{1, 2, 3, 5, 6}"}
+{"q":"{3..1}","a":"{}"}
+{"q":"{1..1}","a":"{1}"}
+{"q":"{-2..2}","a":"{-2, -1, 0, 1, 2}"}
+{"q":"{1.5..4}","a":"error Expression.Error | 1.5"}
+{"q":"{\"a\"..\"e\"}","a":"{\"a\", \"b\", \"c\", \"d\", \"e\"}"}
+{"q":"{\"e\"..\"a\"}","a":"{}"}
+{"q":"{\"a\"..\"Z\"}","a":"{}"}
+{"q":"{\"Y\"..\"b\"}","a":"{\"Y\", \"Z\", \"[\", \"\\\\\", \"]\", \"^\", \"_\", \"`\", \"a\", \"b\"}"}
+{"q":"{\"aa\"..\"c\"}","a":"error Expression.Error | [Value = \"aa\"]"}
+{"q":"{\"\"..\"\"}","a":"error Expression.Error | [Value = \"\"]"}
+{"q":"{null..3}","a":"error Expression.Error | [Operator = \"..\", Left = null, Right = 3]"}
+{"q":"{#date(2024,1,1)..#date(2024,1,3)}","a":"error Expression.Error | [Operator = \"..\", Left = date 2024-01-01, Right = date 2024-01-03]"}
+{"q":"{1..\"3\"}","a":"error Expression.Error | [Operator = \"..\", Left = 1, Right = \"3\"]"}
+{"q":"{1..#infinity}","a":"error Expression.Error | #infinity"}
+{"q":"{0..2147483648}","a":"error Expression.Error | 2147483648"}
+{"q":"{2147483646..2147483648}","a":"error Expression.Error | 2147483648"}
+{"q":"{1...3}","a":"error Expression.Error | at 0:2:0:5"}
+{"q":"{1.. 3}","a":"{1, 2, 3}"}
+{"q":"(1)","a":"1"}
+{"q":"((1))","a":"1"}
+{"q":"()","a":"error Expression.Error | at 0:1:0:2"}
+{"q":"(1,2)","a":"error Expression.Error | at 0:2:0:3"}
+{"q":"(1","a":"error Expression.Error | at 0:2:0:2"}
+{"q":"1)","a":"error Expression.Error | at 0:1:0:2"}
+{"q":"1;","a":"error Expression.Error | at 0:1:0:2"}
+{"q":"1 2","a":"error Expression.Error | at 0:2:0:3"}
+{"q":"+1","a":"1"}
+{"q":"+\"a\"","a":"error Expression.Error | [Operator = \"+\", Value = \"a\"]"}
+{"q":"- - 1","a":"1"}
+{"q":"--1","a":"1"}
+{"q":"+-+1","a":"-1"}
+{"q":"not true","a":"false"}
+{"q":"not not true","a":"true"}
+{"q":"not not not false","a":"true"}
+{"q":"!true","a":"error Expression.Error | at 0:0:0:1"}
+{"q":"1 +","a":"error Expression.Error | at 0:3:0:3"}
+{"q":"* 1","a":"error Expression.Error | at 0:0:0:1"}
+{"q":"1 + + 1","a":"2"}
+{"q":"1 ++ 1","a":"2"}
+{"q":"1 - -1","a":"2"}
+{"q":"1 <> 2","a":"true"}
+{"q":"1 != 2","a":"error Expression.Error | at 0:2:0:3"}
+{"q":"1 == 1","a":"error Expression.Error | at 0:3:0:4"}
+{"q":"1 = > 2","a":"error Expression.Error | at 0:4:0:5"}
+{"q":"1 > = 2","a":"error Expression.Error | at 0:4:0:5"}
+{"q":"1 => 2","a":"error Expression.Error | at 0:2:0:4"}
+{"q":"2 % 1","a":"error Expression.Error | at 0:2:0:3"}
+{"q":"2 ^ 1","a":"error Expression.Error | at 0:2:0:3"}
+{"q":"\"a\" & \"b\" & \"c\"","a":"\"abc\""}
+{"q":"\"a\" + \"b\"","a":"error Expression.Error | [Operator = \"+\", Left = \"a\", Right = \"b\"]"}
+{"q":"true && false","a":"error Expression.Error | at 0:6:0:7"}
+{"q":"true and false","a":"false"}
+{"q":"let a = 1 in a","a":"1"}
+{"q":"let a = 1, b = a + 1 in b","a":"2"}
+{"q":"let a = 1; b = 2 in b","a":"error Expression.Error | at 0:9:0:10"}
+{"q":"let a = 1, in a","a":"error Expression.Error | at 0:9:0:10"}
+{"q":"let in 1","a":"1"}
+{"q":"let a in a","a":"error Expression.Error | at 0:6:0:8"}
+{"q":"let a = 1","a":"error Expression.Error | at 0:9:0:9"}
+{"q":"let a = 1 a","a":"error Expression.Error | at 0:10:0:11"}
+{"q":"let a = 1, a = 2 in a","a":"error Expression.Error | at 0:11:0:12"}
+{"q":"let a = 1 in let a = 2 in a","a":"2"}
+{"q":"let a = 1, b = let a = 2 in a in a + b","a":"3"}
+{"q":"let x = 1 in x x","a":"error Expression.Error | at 0:15:0:16"}
+{"q":"if true then 1 else 2","a":"1"}
+{"q":"if true then 1","a":"error Expression.Error | at 0:14:0:14"}
+{"q":"if true 1 else 2","a":"error Expression.Error | at 0:8:0:9"}
+{"q":"if (true) then (1) else (2)","a":"1"}
+{"q":"if null then 1 else 2","a":"error Expression.Error | [Value = null, Type = type logical]"}
+{"q":"if 1 then 1 else 2","a":"error Expression.Error | [Value = 1, Type = type logical]"}
+{"q":"if \"true\" then 1 else 2","a":"error Expression.Error | [Value = \"true\", Type = type logical]"}
+{"q":"if false then 1 else if false then 2 else 3","a":"3"}
+{"q":"if true then if false then 1 else 2 else 3","a":"2"}
+{"q":"1 + if true then 1 else 2","a":"error Expression.Error | at 0:4:0:6"}
+{"q":"1 + (if true then 1 else 2)","a":"2"}
+{"q":"if true then 1 else 2 + 10","a":"1"}
+{"q":"1 + let a = 1 in a","a":"error Expression.Error | at 0:4:0:7"}
+{"q":"1 + each 1","a":"error Expression.Error | at 0:4:0:8"}
+{"q":"not if true then false else true","a":"error Expression.Error | at 0:4:0:6"}
+{"q":"- if true then 1 else 2","a":"error Expression.Error | at 0:2:0:4"}
+{"q":"{if true then 1 else 2, 3}","a":"{1, 3}"}
+{"q":"[a = if true then 1 else 2]","a":"[a = 1]"}
+{"q":"1 = if true then 1 else 2","a":"error Expression.Error | at 0:4:0:6"}
+{"q":"1 + try 1","a":"error Expression.Error | at 0:4:0:7"}
+{"q":"1 + error \"a\"","a":"error Expression.Error | at 0:4:0:9"}
+{"q":"error \"a\" + \"b\"","a":"error Expression.Error | [Operator = \"+\", Left = \"a\", Right = \"b\"]"}
+{"q":"error \"a\" & \"b\"","a":"error Expression.Error | null"}
+{"q":"...","a":"error Expression.Error | null"}
+{"q":"let f = () => ... in f()","a":"error Expression.Error | null"}
+{"q":"let f = (x) => ... in f(1)","a":"error Expression.Error | null"}
+{"q":"1 + ...","a":"error Expression.Error | null"}
+{"q":".. .","a":"error Expression.Error | at 0:0:0:2"}
+{"q":"{1,2,3}{0}","a":"1"}
+{"q":"{1,2,3}{0}{0}","a":"error Expression.Error | [Value = 1, Type = type list]"}
+{"q":"{{1},{2}}{1}{0}","a":"2"}
+{"q":"{1,2,3}{5}?","a":"null"}
+{"q":"{1,2,3} {1}","a":"2"}
+{"q":"{1,2,3}{}","a":"error Expression.Error | at 0:8:0:9"}
+{"q":"{1,2,3}{0,1}","a":"error Expression.Error | at 0:9:0:10"}
+{"q":"[a=1][a]","a":"1"}
+{"q":"[a=1][b]?","a":"null"}
+{"q":"[a=1]?[a]","a":"error Expression.Error | at 0:5:0:6"}
+{"q":"[a=1][b]?[c]?","a":"null"}
+{"q":"[a=1][b]?[c]","a":"error Expression.Error | [Value = null, Key = \"c\"]"}
+{"q":"[a=[b=2]][a][b]","a":"2"}
+{"q":"[a=1,b=2][[a]]","a":"[a = 1]"}
+{"q":"[a=1,b=2][[b],[a]]","a":"[b = 2, a = 1]"}
+{"q":"[a=1,b=2][[a],[c]]","a":"error Expression.Error | [a = 1, b = 2]"}
+{"q":"[a=1,b=2][[a],[c]]?","a":"<[a = any, c = null]> [a = 1, c = null]"}
+{"q":"[a=1,b=2][[a],[a]]","a":"error Expression.Error | [Name = \"a\", Value = null]"}
+{"q":"[a=1,b=2][[]]","a":"error Expression.Error | at 0:11:0:12"}
+{"q":"[a=1,b=2][]","a":"error Expression.Error | at 0:10:0:11"}
+{"q":"[a=1,b=2][a,b]","a":"error Expression.Error | at 0:11:0:12"}
+{"q":"[a=1,b=2][[a],b]","a":"error Expression.Error | at 0:14:0:15"}
+{"q":"[a = 1, b = 2] [a]","a":"1"}
+{"q":"let _ = [a=5] in [a]","a":"5"}
+{"q":"let _ = [a=5] in [a]?","a":"5"}
+{"q":"let _ = [a=5,b=6] in [[b]]","a":"[b = 6]"}
+{"q":"let _ = [a=5,b=6] in [[b],[c]]?","a":"<[b = any, c = null]> [b = 6, c = null]"}
+{"q":"[a]","a":"error Expression.Error | null"}
+{"q":"[[a]]","a":"error Expression.Error | null"}
+{"q":"(each [a])([a=3])","a":"3"}
+{"q":"(each [a] + [b])([a=3,b=4])","a":"7"}
+{"q":"(each _)(5)","a":"5"}
+{"q":"(each _ + 1)(5)","a":"6"}
+{"q":"(each each _)(5)","a":"function (_ as any) as any"}
+{"q":"(each (each _)(6) + _)(5)","a":"11"}
+{"q":"each","a":"error Expression.Error | at 0:4:0:4"}
+{"q":"each _","a":"function (_ as any) as any"}
+{"q":"each 1, 2","a":"error Expression.Error | at 0:6:0:7"}
+{"q":"{each _, 2}","a":"{function (_ as any) as any, 2}"}
+{"q":"(x) => x","a":"function (x as any) as any"}
+{"q":"(x) => x + 1","a":"function (x as any) as any"}
+{"q":"((x) => x + 1)(2)","a":"3"}
+{"q":"(x, y) => x","a":"function (x as any, y as any) as any"}
+{"q":"() => 1","a":"function () as any"}
+{"q":"(() => 1)()","a":"1"}
+{"q":"(x) = > 1","a":"error Expression.Error | at 0:6:0:7"}
+{"q":"(x as number) => x","a":"function (x as number) as any"}
+{"q":"(x as nullable number) => x","a":"function (x as nullable number) as any"}
+{"q":"(x as Int64.Type) => x","a":"error Expression.Error | at 0:6:0:16"}
+{"q":"(x as (type number)) => x","a":"error Expression.Error | at 0:6:0:7, 0:19:0:20"}
+{"q":"(x) as number => x","a":"function (x as any) as number"}
+{"q":"(x) as nullable number => x","a":"function (x as any) as nullable number"}
+{"q":"(x as number) as number => x","a":"function (x as number) as number"}
+{"q":"(x as number, y as text) as logical => true","a":"function (x as number, y as text) as logical"}
+{"q":"(optional x) => x","a":"function (optional x as any) as any"}
+{"q":"(optional x, y) => x","a":"error Expression.Error | at 0:13:0:14"}
+{"q":"(x, optional y, optional z) => x","a":"function (x as any, optional y as any, optional z as any) as any"}
+{"q":"(x, x) => x","a":"error Expression.Error | at 0:4:0:5"}
+{"q":"(optional) => 1","a":"error Expression.Error | at 0:9:0:10"}
+{"q":"(optional as number) => 1","a":"error Expression.Error | at 0:10:0:12"}
+{"q":"(1) => 1","a":"error Expression.Error | at 0:1:0:2"}
+{"q":"(x,) => 1","a":"error Expression.Error | at 0:2:0:3"}
+{"q":"(x number) => 1","a":"error Expression.Error | at 0:3:0:9"}
+{"q":"(x as) => 1","a":"error Expression.Error | at 0:5:0:6"}
+{"q":"(x) => (y) => x + y","a":"function (x as any) as any"}
+{"q":"((x) => (y) => x + y)(1)(2)","a":"3"}
+{"q":"let f = (x) => x in f","a":"function (x as any) as any"}
+{"q":"let f = (x) => x in f(1, 2)","a":"error Expression.Error | [Pattern = null, Arguments = {1, 2}]"}
+{"q":"let f = (x) => x in f()","a":"error Expression.Error | [Pattern = null, Arguments = {}]"}
+{"q":"let f = (x) => x in f(1,)","a":"error Expression.Error | at 0:23:0:24"}
+{"q":"let f = (x, optional y) => y in f(1)","a":"null"}
+{"q":"let f = (x) => x in f (3)","a":"3"}
+{"q":"let f = () => (x) => x in f()(3)","a":"3"}
+{"q":"let f = (x) => x in f{0}","a":"error Expression.Error | [Value = function (x as any) as any, Type = type list]"}
+{"q":"(1)(2)","a":"error Expression.Error | [Value = 1, Type = type function]"}
+{"q":"1(2)","a":"error Expression.Error | [Value = 1, Type = type function]"}
+{"q":"\"a\"(\"b\")","a":"error Expression.Error | [Value = \"a\", Type = type function]"}
+{"q":"null(1)","a":"error Expression.Error | [Value = null, Type = type function]"}
+{"q":"{1}(1)","a":"error Expression.Error | [Value = {1}, Type = type function]"}
+{"q":"(1 as number)","a":"1"}
+{"q":"(1 as number) + 1","a":"2"}
+{"q":"let x = 1 in (x)","a":"1"}
+{"q":"let x = 1 in (x as number)","a":"1"}
+{"q":"let x = 1 in (x) as number","a":"1"}
+{"q":"let x = 1 in (x as text)","a":"error Expression.Error | [Value = 1, Type = type text]"}
+{"q":"@1","a":"error Expression.Error | at 0:1:0:2"}
+{"q":"let a = @a in 1","a":"1"}
+{"q":"let a = 1 in @a","a":"1"}
+{"q":"@a","a":"error Expression.Error | at 0:1:0:2"}
+{"q":"@List.Count({1})","a":"1"}
+{"q":"let f = (n) => if n <= 1 then 1 else n * @f(n - 1) in f(10)","a":"3628800"}
+{"q":"let f = (n) => if n <= 1 then 1 else n * f(n - 1) in f(10)","a":"error Expression.Error | at 0:41:0:42"}
+{"q":"[f = (n) => if n <= 1 then 1 else n * @f(n - 1), r = f(5)][r]","a":"120"}
+{"q":"[f = (n) => if n <= 1 then 1 else n * f(n - 1), r = f(5)][r]","a":"error Expression.Error | at 0:38:0:39"}
+{"q":"let a = (n) => if n = 0 then \"a\" else b(n - 1), b = (n) => if n = 0 then \"b\" else a(n - 1) in a(5)","a":"\"b\""}
+{"q":"Section1!A","a":"error Expression.Error | at 0:0:0:10"}
+{"q":"Section1!","a":"error Expression.Error | at 0:9:0:9"}
+{"q":"a!b","a":"error Expression.Error | at 0:0:0:3"}
+{"q":"section A; b = 1;","a":"error Expression.Error | null"}
+{"q":"#sections","a":"[]"}
+{"q":"#shared[List.Count]({1,2})","a":"2"}
+{"q":"Record.HasFields(#shared, \"Table.Group\")","a":"true"}
+{"q":"let x = #shared[Text.Length] in x(\"abc\")","a":"3"}
+{"q":"List.count({1})","a":"error Expression.Error | at 0:0:0:10"}
+{"q":"list.Count({1})","a":"error Expression.Error | at 0:0:0:10"}
+{"q":"List.Count ({1})","a":"1"}
+{"q":"Number.PI","a":"3.1415926535897931"}
+{"q":"type number","a":"type number"}
+{"q":"type","a":"error Expression.Error | at 0:4:0:4"}
+{"q":"type 1","a":"error Expression.Error | at 0:5:0:6"}
+{"q":"type (type number)","a":"error Expression.Error | at 0:5:0:6"}
+{"q":"type (number)","a":"error Expression.Error | at 0:5:0:6"}
+{"q":"1 meta [a = 1]","a":"1 meta [a = 1]"}
+{"q":"1 meta 2","a":"error Expression.Error | [Operator = \"&\", Left = [], Right = 2]"}
+{"q":"1 meta","a":"error Expression.Error | at 0:6:0:6"}
+{"q":"try 1 otherwise 2","a":"1"}
+{"q":"try error \"a\" otherwise 2","a":"2"}
+{"q":"try error \"a\" catch (e) => 3","a":"3"}
+{"q":"try error \"a\" catch (e) => e[Message]","a":"\"a\""}
+{"q":"try error \"a\" catch () => 4","a":"4"}
+{"q":"try 1 catch (e) => 3","a":"1"}
+{"q":"try error \"a\" catch 4","a":"error Expression.Error | at 0:20:0:21"}
+{"q":"try error \"a\" catch each 4","a":"error Expression.Error | at 0:20:0:24"}
+{"q":"let f = (e) => 5 in try error \"a\" catch f","a":"error Expression.Error | at 0:40:0:41"}
+{"q":"try error \"a\" catch (e, f) => 4","a":"error Expression.Error | at 0:31:0:31"}
+{"q":"try error \"a\" catch (e as record) => 4","a":"error Expression.Error | at 0:38:0:38"}
+{"q":"try error \"a\" catch (optional e) => 4","a":"error Expression.Error | at 0:37:0:37"}
+{"q":"try error \"a\" catch (e) as number => 4","a":"error Expression.Error | at 0:38:0:38"}
+{"q":"try error \"a\" otherwise error \"b\"","a":"error Expression.Error | b | null"}
+{"q":"try error \"a\" catch (e) => error e","a":"error Expression.Error | a | null"}
+{"q":"try error \"a\" catch (e) => error \"c\"","a":"error Expression.Error | c | null"}
+{"q":"try try error \"a\" otherwise 1 otherwise 2","a":"1"}
+{"q":"try 1 otherwise","a":"error Expression.Error | at 0:15:0:15"}
+{"q":"try otherwise 1","a":"error Expression.Error | at 0:4:0:13"}
+{"q":"otherwise 1","a":"error Expression.Error | at 0:0:0:9"}
+{"q":"try 1 + 1 otherwise 2 + 3","a":"2"}
+{"q":"try error \"a\" otherwise 2 + 3","a":"5"}
+{"q":"1 ?? 2","a":"1"}
+{"q":"null ?? 2","a":"2"}
+{"q":"null ?? null ?? 3","a":"3"}
+{"q":"null ?? error \"a\"","a":"error Expression.Error | at 0:8:0:13"}
+{"q":"1 ?? error \"a\"","a":"error Expression.Error | at 0:5:0:10"}
+{"q":"1 ? 2","a":"error Expression.Error | at 0:2:0:3"}
+{"q":"a ?? 1","a":"error Expression.Error | at 0:0:0:1"}
+{"q":"[a=null][a] ?? 1","a":"1"}
+{"q":"[a=1][b]? ?? 2","a":"2"}
+{"q":"[a=1][b]??? 2","a":"error Expression.Error | at 0:10:0:11"}
+{"q":"{}{0}? ?? 2","a":"2"}
+{"q":"[a /* c */ = 1]","a":"[a = 1]"}
+{"q":"[a\n  = 1]","a":"[a = 1]"}
+{"q":"[a\t= 1]","a":"[a = 1]"}
+{"q":"[/* c */ a = 1]","a":"[a = 1]"}
+{"q":"[a= 1]","a":"[a = 1]"}
+{"q":"[a b= 1]","a":"[\"a b\" = 1]"}
+{"q":"[ a b  = 1]","a":"[\"a b\" = 1]"}
+{"q":"[a = 1, b c = 2][b c ]","a":"2"}
+{"q":"[a = 1, b c = 2][ b c]","a":"2"}
+{"q":"[a=1,b=2][[ a ],[ b ]]","a":"[a = 1, b = 2]"}
+{"q":"[a = 1\n  , b\n  = 2]","a":"[a = 1, b = 2]"}
+{"q":"[1st = 1, 2nd = 2][2nd]","a":"2"}
+{"q":"[äö ü = 1]","a":"[\"äö ü\" = 1]"}
+{"q":"[a__b = 1]","a":"[a__b = 1]"}
+{"q":"[_a b_ = 1]","a":"[\"_a b_\" = 1]"}
+{"q":"[a_ 1 _ = 1]","a":"[\"a_ 1 _\" = 1]"}
+{"q":"[each = 1, optional = 2, nullable = 3]","a":"[each = 1, optional = 2, nullable = 3]"}
+{"q":"[each x = 1]","a":"[\"each x\" = 1]"}
+{"q":"[a . b = 1]","a":"[\"a . b\" = 1]"}
+{"q":"[a. b = 1]","a":"[\"a. b\" = 1]"}
+{"q":"[1.2.3 = 1]","a":"[1.2.3 = 1]"}
+{"q":"[1e5 = 1]","a":"[1e5 = 1]"}
+{"q":"[0x1F = 1]","a":"[0x1F = 1]"}
+{"q":"[a = 1, a = 2]","a":"error Expression.Error | at 0:8:0:9"}
+{"q":"[a = 1, #\"a\" = 2]","a":"error Expression.Error | at 0:8:0:12"}
+{"q":"[a b = 1, #\"a b\" = 2]","a":"error Expression.Error | at 0:10:0:16"}
+{"q":"(a, b)","a":"error Expression.Error | at 0:2:0:3"}
+{"q":"(a, b) + 1","a":"error Expression.Error | at 0:2:0:3"}
+{"q":"(a as number, b)","a":"error Expression.Error | at 0:12:0:13"}
+{"q":"(a as number)","a":"error Expression.Error | at 0:1:0:2"}
+{"q":"(1 + 2) * (3)","a":"9"}
+{"q":"((1)) + ((2))","a":"3"}
+{"q":"(((((1)))))","a":"1"}
+{"q":"(() => 1)","a":"function () as any"}
+{"q":"() => 1 + 2","a":"function () as any"}
+{"q":"(x) => x + 1 = 2","a":"function (x as any) as any"}
+{"q":"(\n  1\n  )","a":"1"}
+{"q":"let f = (x) =>\n  x in f(2)","a":"2"}
+{"q":"(x,y) => 1, 2","a":"error Expression.Error | at 0:10:0:11"}
+{"q":"() as number => 1","a":"function () as number"}
+{"q":"() as nullable text => null","a":"function () as nullable text"}
+{"q":"(optional) as number => 1","a":"error Expression.Error | at 0:9:0:10"}
+{"q":"(each _)","a":"function (_ as any) as any"}
+{"q":"(x) as => 1","a":"error Expression.Error | at 0:7:0:9"}
+{"q":"(x) as any => 1","a":"function (x as any) as any"}
+{"q":"(x) as Int64.Type => 1","a":"error Expression.Error | at 0:7:0:17"}
+{"q":"(null) => 1","a":"error Expression.Error | at 0:1:0:5"}
+{"q":"(\"a\") => 1","a":"error Expression.Error | at 0:1:0:4"}
+{"q":"(#\"a b\") => #\"a b\"","a":"function (\"a b\" as any) as any"}
+{"q":"(type) => 1","a":"error Expression.Error | at 0:1:0:5"}
+{"q":"(_) => _ + 1","a":"function (_ as any) as any"}
+{"q":"((_) => _ + 1)(4)","a":"5"}
+{"q":"((x as type) => x)(type number)","a":"type number"}
+{"q":"((x as null) => x)(null)","a":"null"}
+{"q":"((x as none) => x)(null)","a":"error Expression.Error | [Value = null, Type = type none]"}
+{"q":"((x as list, y as record, z as table) => x)({1}, [a=1], #table({\"a\"},{}))","a":"{1}"}
+{"q":"((x as function) => x(3))(each _ * 2)","a":"6"}
+{"q":"(x as list {number}) => x","a":"error Expression.Error | at 0:11:0:12"}
+{"q":"(x as {number}) => x","a":"error Expression.Error | at 0:6:0:7"}
+{"q":"(x as table [a=number]) => x","a":"error Expression.Error | at 0:12:0:13"}
+{"q":"(x as nullable) => x","a":"error Expression.Error | at 0:14:0:15"}
+{"q":"(x as nullable nullable number) => x","a":"error Expression.Error | at 0:15:0:23"}
+{"q":"(x as any, optional y as nullable any) => x","a":"function (x as any, optional y as any) as any"}
+{"q":"type Int64.Type","a":"error Expression.Error | at 0:5:0:15"}
+{"q":"type {Int64.Type}","a":"type {Int64.Type}"}
+{"q":"type {number}","a":"type {number}"}
+{"q":"type {{number}}","a":"type {{number}}"}
+{"q":"type {nullable number}","a":"type {nullable number}"}
+{"q":"type {}","a":"error Expression.Error | at 0:6:0:7"}
+{"q":"type {number, text}","a":"error Expression.Error | at 0:12:0:13"}
+{"q":"type {(type number)}","a":"type {number}"}
+{"q":"type {(number)}","a":"error Expression.Error | at 0:7:0:13"}
+{"q":"type []","a":"type []"}
+{"q":"type [...]","a":"type record"}
+{"q":"type [a]","a":"type [a = any]"}
+{"q":"type [a, b = text]","a":"type [a = any, b = text]"}
+{"q":"type [a = number]","a":"type [a = number]"}
+{"q":"type [a = Int64.Type]","a":"type [a = Int64.Type]"}
+{"q":"type [a = (type number)]","a":"type [a = number]"}
+{"q":"type [a = number, ...]","a":"type [a = number, ...]"}
+{"q":"type [a = number, optional b = text]","a":"type [a = number, optional b = text]"}
+{"q":"type [optional a = number, b = text]","a":"type [optional a = number, b = text]"}
+{"q":"type [optional a]","a":"type [optional a = any]"}
+{"q":"type [optional]","a":"error Expression.Error | at 0:14:0:15"}
+{"q":"type [optional = number]","a":"error Expression.Error | at 0:15:0:16"}
+{"q":"type [optional optional = number]","a":"type [optional optional = number]"}
+{"q":"type [a b = number]","a":"type [\"a b\" = number]"}
+{"q":"type [#\"a b\" = number]","a":"type [\"a b\" = number]"}
+{"q":"type [a = number, a = text]","a":"error Expression.Error | at 0:18:0:19"}
+{"q":"type [a = [b = number]]","a":"type [a = [b = number]]"}
+{"q":"type [a = {number}]","a":"type [a = {number}]"}
+{"q":"type [a = nullable number]","a":"type [a = nullable number]"}
+{"q":"type [..., a = number]","a":"error Expression.Error | at 0:9:0:10"}
+{"q":"type [a = number ...]","a":"error Expression.Error | at 0:17:0:20"}
+{"q":"type [a = 1]","a":"error Expression.Error | [Value = 1, Type = type type]"}
+{"q":"type [a = nullable Int64.Type]","a":"type [a = nullable Int64.Type]"}
+{"q":"type nullable number","a":"type nullable number"}
+{"q":"type nullable nullable number","a":"type nullable number"}
+{"q":"type nullable Int64.Type","a":"type nullable Int64.Type"}
+{"q":"type nullable {number}","a":"type nullable {number}"}
+{"q":"type nullable any","a":"type any"}
+{"q":"type nullable null","a":"type null"}
+{"q":"type nullable none","a":"type null"}
+{"q":"type nullable","a":"error Expression.Error | at 0:13:0:13"}
+{"q":"type table","a":"type table"}
+{"q":"type table [a = number]","a":"type table [a = number]"}
+{"q":"type table [a = number, b = nullable text]","a":"type table [a = number, b = nullable text]"}
+{"q":"type table [a = number, optional b = text]","a":"error Expression.Error | type [a = number, optional b = text]"}
+{"q":"type table [a = number, ...]","a":"error Expression.Error | type [a = number, ...]"}
+{"q":"type table []","a":"type table []"}
+{"q":"type table [a]","a":"type table [a = any]"}
+{"q":"type table (type [a = number])","a":"type table [a = number]"}
+{"q":"let r = type [a = number] in type table r","a":"type table [a = number]"}
+{"q":"let r = type [a = number] in type table (r)","a":"type table [a = number]"}
+{"q":"let r = type [a = number] in type {r}","a":"type {[a = number]}"}
+{"q":"let r = type [a = number] in type [x = r]","a":"type [x = [a = number]]"}
+{"q":"let r = type [a = number] in type r","a":"error Expression.Error | at 0:34:0:35"}
+{"q":"let r = [t = type number] in type r[t]","a":"error Expression.Error | at 0:34:0:35"}
+{"q":"let r = {type number} in type r{0}","a":"error Expression.Error | at 0:30:0:31"}
+{"q":"let r = () => type number in type r()","a":"error Expression.Error | at 0:34:0:35"}
+{"q":"let r = () => type number in type {r()}","a":"type {number}"}
+{"q":"let number = 1 in type number","a":"type number"}
+{"q":"type table [a = number] meta [b = 1]","a":"type table [a = number] meta [b = 1]"}
+{"q":"type number meta [a = 1]","a":"type number meta [a = 1]"}
+{"q":"type table table","a":"error Expression.Error | at 0:11:0:16"}
+{"q":"type function","a":"type function"}
+{"q":"type function () as any","a":"type function () as any"}
+{"q":"type function (a as number) as text","a":"type function (a as number) as text"}
+{"q":"type function (a as number, optional b as text) as text","a":"type function (a as number, optional b as nullable text) as text"}
+{"q":"type function (a) as text","a":"error Expression.Error | at 0:16:0:17"}
+{"q":"type function (a as number)","a":"error Expression.Error | at 0:27:0:27"}
+{"q":"type function (a as number, a as text) as any","a":"error Expression.Error | at 0:28:0:29"}
+{"q":"type function (a as {number}) as {text}","a":"type function (a as {number}) as {text}"}
+{"q":"type function (a as Int64.Type) as Int64.Type","a":"type function (a as Int64.Type) as Int64.Type"}
+{"q":"type function (optional a as number, b as number) as any","a":"error Expression.Error | at 0:37:0:38"}
+{"q":"type function (a as [x = number]) as table [y = text]","a":"type function (a as [x = number]) as table [y = text]"}
+{"q":"type #table","a":"error Expression.Error | at 0:5:0:11"}
+{"q":"type #\"number\"","a":"error Expression.Error | at 0:5:0:14"}
+{"q":"type \"a\"","a":"error Expression.Error | at 0:5:0:8"}
+{"q":"type error","a":"error Expression.Error | at 0:5:0:10"}
+{"q":"type type","a":"type type"}
+{"q":"type each","a":"error Expression.Error | at 0:5:0:9"}
+{"q":"type any","a":"type any"}
+{"q":"type anynonnull","a":"type anynonnull"}
+{"q":"type none","a":"type none"}
+{"q":"type null","a":"type null"}
+{"q":"type true","a":"error Expression.Error | at 0:5:0:9"}
+{"q":"type @foo","a":"error Expression.Error | at 0:5:0:6"}
+{"q":"type foo","a":"error Expression.Error | at 0:5:0:8"}
+{"q":"type {foo}","a":"error Expression.Error | at 0:6:0:9"}
+{"q":"type (type)","a":"error Expression.Error | at 0:5:0:6"}
+{"q":"type ((type number))","a":"error Expression.Error | at 0:5:0:6"}
+{"q":"type List.Type","a":"error Expression.Error | at 0:5:0:14"}
+{"q":"type table [a = number]{0}","a":"error Expression.Error | at 0:23:0:24"}
+{"q":"Value.Type(type {number})","a":"type type"}
+{"q":"type number is type","a":"true"}
+{"q":"type number = number","a":"error Expression.Error | at 0:14:0:20"}
+{"q":"let a = 1 in [a = a][a]","a":"1"}
+{"q":"let a = 1 in [a = a + 1, b = a][b]","a":"2"}
+{"q":"let a = 1 in (let a = a + 1 in a)","a":"2"}
+{"q":"let a = 1, b = (let a = a + 1 in a) in b","a":"2"}
+{"q":"let a = 1, f = (a) => a + 1 in f(5)","a":"6"}
+{"q":"let x = 1, y = x, x2 = y in x2","a":"1"}
+{"q":"let a = foo, b = bar in 1","a":"error Expression.Error | at 0:8:0:11, 0:17:0:20"}
+{"q":"[a = foo, b = bar]","a":"error Expression.Error | at 0:5:0:8, 0:14:0:17"}
+{"q":"foo(bar)","a":"error Expression.Error | at 0:0:0:3, 0:4:0:7"}
+{"q":"foo[bar]","a":"error Expression.Error | at 0:0:0:3"}
+{"q":"let f = (x) => foo in 1","a":"error Expression.Error | at 0:15:0:18"}
+{"q":"each foo","a":"error Expression.Error | at 0:5:0:8"}
+{"q":"if true then 1 else foo","a":"error Expression.Error | at 0:20:0:23"}
+{"q":"#shared[foo]?","a":"null"}
+{"q":"let List.Count = 5 in List.Count","a":"5"}
+{"q":"let List.Count = (x) => 7 in List.Sum({1}) + List.Count({1})","a":"8"}
+{"q":"let a.b = 1, a = [b = 2] in a.b + a[b]","a":"3"}
+{"q":"let #\"a\" = 1 in a","a":"1"}
+{"q":"let a = 1 in #\"a\"","a":"1"}
+{"q":"let a = 1 in @a + a","a":"2"}
+{"q":"let a = [b = @a] in 1","a":"1"}
+{"q":"let a = {1, @a} in a{1}{1}{0}","a":"1"}
+{"q":"[a = 1, b = @a]","a":"[a = 1, b = 1]"}
+{"q":"[a = 1, b = [a = @a]]","a":"[a = 1, b = [a = error Expression.Error | null]]"}
+{"q":"[a = 1, b = [a = a]]","a":"[a = 1, b = [a = 1]]"}
+{"q":"[a = 1, b = [c = @b]][b][c]","a":"[c = [c = [c = [c = [c = [c = [c = [c = [c = [c = [c = [c = [c = [c = [c = [c = [c = [c = [c = [c = [c = ...]]]]]]]]]]]]]]]]]]]]]"}
+{"q":"[a = 1, b = [c = b]]","a":"error Expression.Error | at 0:17:0:18"}
+{"q":"let f = (f) => f in f(3)","a":"3"}
+{"q":"let x = 1 in let y = x in let x = y + 1 in x","a":"2"}
+{"q":"{{{{{{1}}}}}}{0}{0}{0}{0}{0}{0}","a":"1"}
+{"q":"[a=[b=[c=[d=1]]]][a][b][c][d]","a":"1"}
+{"q":"{[a=1],[a=2]}{1}[a]","a":"2"}
+{"q":"[a={1,2}][a]{1}","a":"2"}
+{"q":"[f=(x)=>x+1][f](1)","a":"2"}
+{"q":"{(x)=>x+1}{0}(1)","a":"2"}
+{"q":"(if true then List.Sum else List.Count)({1,2})","a":"3"}
+{"q":"let x = {1,2} in x{0}+x{1}","a":"3"}
+{"q":"-{1,2}{0}","a":"-1"}
+{"q":"- [a=1][a]","a":"-1"}
+{"q":"not [a=true][a]","a":"false"}
+{"q":"[a=1][a] + [a=2][a]","a":"3"}
+{"q":"{1,2}{0} meta [a=1]","a":"1 meta [a = 1]"}
+{"q":"error [Reason=\"r\"] & [Message=\"m\"]","a":"error r | m | null"}
+{"q":"if 1=1 then \"a\"&\"b\" else 1/0","a":"\"ab\""}
+{"q":"each [a] > 1 and [b] < 2","a":"function (_ as any) as any"}
+{"q":"each {_, _}","a":"function (_ as any) as any"}
+{"q":"{each _}{0}(1)","a":"1"}
+{"q":"(each _ + (each _ * 2)(_))(3)","a":"9"}
+{"q":"each [a][b]","a":"function (_ as any) as any"}
+{"q":"each _[a]{0}[b]","a":"function (_ as any) as any"}
+{"q":"(each [[a]])([a=1,b=2])","a":"[a = 1]"}
+{"q":"(each [#\"x y\"])([#\"x y\"=1])","a":"1"}
+{"q":"(each [x y])([x y=1])","a":"1"}
+{"q":"(each [a]?)([b=1])","a":"null"}
+{"q":"(each {[a], [b]})([a=1,b=2])","a":"{1, 2}"}
+{"q":"(each [a=[a]])([a=1])","a":"[a = 1]"}
+{"q":"(each [a=[a], b=[a]])([a=1])","a":"[a = 1, b = 1]"}
+{"q":"(each [a=1, b=a])(5)","a":"[a = 1, b = 1]"}
+{"q":"0.100000000000000","a":"0.10000000000000001"}
+{"q":"0.1000000000000000","a":"0.10000000000000001"}
+{"q":"0.10000000000000000","a":"0.10000000000000001"}
+{"q":"0.100000000000000000","a":"0.10000000000000001"}
+{"q":"0.10000000000000000000000000000000000","a":"0.10000000000000001"}
+{"q":"000000000000000000.1","a":"0.10000000000000001"}
+{"q":"0.000000000000001","a":"1.0000000000000001E-15"}
+{"q":"0.0000000000000001","a":"1E-16"}
+{"q":"0.00000000000000001","a":"1E-17"}
+{"q":"0.00000000000000000001","a":"1E-20"}
+{"q":"1e-16","a":"1E-16"}
+{"q":"1e-17","a":"1E-17"}
+{"q":"1e-20","a":"1E-20"}
+{"q":"1e-28","a":"1E-28"}
+{"q":"1e-29","a":"9.9999999999999994E-30"}
+{"q":"11e-1","a":"1.1000000000000001"}
+{"q":"1100000000000000000e-18","a":"1.1000000000000001"}
+{"q":"1.1e0","a":"1.1000000000000001"}
+{"q":"110e-2","a":"1.1000000000000001"}
+{"q":"0.0000000000000000000000000011","a":"1.1E-27"}
+{"q":"1.100000000000000000e5","a":"110000"}
+{"q":"2.675","a":"2.6749999999999998"}
+{"q":"12345678901234.567","a":"12345678901234.567"}
+{"q":"12345678901234.5678","a":"12345678901234.5678"}
+{"q":"0.30000000000000004","a":"0.30000000000000004"}
+{"q":"0.30000000000000000000001","a":"0.30000000000000000000001"}
+{"q":"100.10","a":"100.09999999999999"}
+{"q":"1e15","a":"1000000000000000"}
+{"q":"1e16","a":"10000000000000000"}
+{"q":"1e19","a":"10000000000000000000"}
+{"q":"1e20","a":"100000000000000000000"}
+{"q":"1.5e17","a":"150000000000000000"}
+{"q":"123456789012345678e0","a":"123456789012345678"}
+{"q":"1234567890123456789e1","a":"12345678901234567890"}
+{"q":"12345678901234567e-17","a":"0.12345678901234567"}
+{"q":"0x7FFFFFFFFFFFFFFF","a":"9223372036854775807"}
+{"q":"0x8000000000000000","a":"9223372036854775808"}
+{"q":"0xFFFFFFFFFFFFFFFF","a":"18446744073709551615"}
+{"q":"0x1000000000000000F","a":"15"}
+{"q":"1.0000000000000001","a":"1.0000000000000001"}
+{"q":"1.00000000000000001","a":"1.00000000000000001"}
+{"q":"1.00000000000000000000000000001","a":"1"}
+{"q":"4.35","a":"4.3499999999999996"}
+{"q":"4.3500000000000000","a":"4.3499999999999996"}
+{"q":"1.1 = 1.10000000000000000000","a":"true"}
+{"q":"0.1 + 0.10000000000000000000","a":"0.20000000000000001"}
