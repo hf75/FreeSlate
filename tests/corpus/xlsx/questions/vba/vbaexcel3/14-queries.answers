@@ -1,0 +1,94 @@
+# hash=6F1D8221D06CBD15 excel=16.0.20625 asked=2026-12-23
+== Recorded
+$Name;$Units;$Day;$Ann;D3;T45323;$Bob;D4,5;T45324;
+L1
+$names | B2:D4 | B2 | L6 | $WorkbookConnection | $names
+$TEXT;~names.txt
+L1
+L1
+$names
+E9
+E9
+B-1
+$Name;$Units;$Day;$Ann;D7;T45323;Empty;Empty;Empty;
+B2:D3
+L0
+L0
+$Name;$Units;$Day;$Ann;D7;T45323;
+E424
+== Defaults
+L1
+L1
+Name $ExterneDaten_1, FieldNames B-1, RowNumbers B0, FillAdjacentFormulas B0, HasAutoFormat B0, RefreshOnFileOpen B0, Refreshing B0, FetchedRowOverflow B0, BackgroundQuery B-1, RefreshStyle L1, EnableRefresh B-1, SavePassword B0, Destination Empty, ResultRange E1004, SaveData B-1, EnableEditing B-1, PreserveColumnInfo B0, PreserveFormatting B-1, AdjustColumnWidth B-1, MaintainConnection B0, RefreshPeriod L0, RobustConnect L0, QueryType L6
+TextFilePlatform L2, TextFileStartRow L1, TextFileParseType L1, TextFileTextQualifier L1, TextFileConsecutiveDelimiter B0, TextFileTabDelimiter B-1, TextFileSemicolonDelimiter B0, TextFileCommaDelimiter B0, TextFileSpaceDelimiter B0, TextFileOtherDelimiter $, TextFileColumnDataTypes [D1], TextFileFixedColumnWidths err 448, TextFilePromptOnRefresh B0, TextFileDecimalSeparator $,, TextFileThousandsSeparator $., TextFileTrailingMinusNumbers B0, TextFileVisualLayout L2
+CommandText E7, CommandType E1004, Sql E1004, PostText E1004, Parameters E450, Recordset E1004, ListObject E1004, Sort E438, WebSelectionType E1004, WebFormatting E1004, WebTables E1004, WebPreFormattedTextToColumns E1004, WebSingleBlockTextImport E1004, WebDisableDateRecognition E1004, WebConsecutiveDelimitersAsOne E1004, WebDisableRedirections E1004, EditWebPage Empty, SourceConnectionFile $, SourceDataFile $
+B-1
+!9
+TextFilePlatform L2, TextFileStartRow L1, TextFileParseType L1, TextFileTextQualifier L1, TextFileConsecutiveDelimiter B0, TextFileTabDelimiter B-1, TextFileSemicolonDelimiter B-1, TextFileCommaDelimiter B0, TextFileSpaceDelimiter B0, TextFileOtherDelimiter $, TextFileColumnDataTypes [D1], TextFileFixedColumnWidths err 448, TextFilePromptOnRefresh B0, TextFileDecimalSeparator $,, TextFileThousandsSeparator $., TextFileTrailingMinusNumbers B0, TextFileVisualLayout L2
+CommandText E7, CommandType E1004, Sql E1004, PostText E1004, Parameters E450, Recordset E1004, ListObject E1004, Sort E438, WebSelectionType E1004, WebFormatting E1004, WebTables E1004, WebPreFormattedTextToColumns E1004, WebSingleBlockTextImport E1004, WebDisableDateRecognition E1004, WebConsecutiveDelimitersAsOne E1004, WebDisableRedirections E1004, EditWebPage Empty, SourceConnectionFile $, SourceDataFile $
+$a;$b;D1;D2;
+== Fixed
+L2 | [D4;D3;D10] | [D1;D2;D3;D9]
+B-1
+A1:C2
+$ab;$001;T45291;Empty;$cde;$002;T45293;Empty;
+E1004
+E1004
+L2
+E1004
+E1004
+E1004
+L2
+== Connected
+$Sales | $of the year | L1 | B-1 | B0 | $Workbook
+OLEDBConnection E438, ODBCConnection E1004, TextConnection E1004, WorksheetDataConnection E1004, ModelConnection E1004, DataFeedConnection E1004, Ranges E450, ModelTables E1004
+L0
+Connection $OLEDB;Provider=SQLOLEDB;Data Source=nowhere;Initial Catalog=Shop, CommandText $SELECT * FROM Sales, CommandType L2, BackgroundQuery B-1, EnableRefresh B0, RefreshOnFileOpen B0, RefreshPeriod L0, SavePassword B0, MaintainConnection B0, RobustConnect L0, SourceConnectionFile $, SourceDataFile $, AlwaysUseConnectionFile B0, ServerCredentialsMethod L0, ServerSSOApplicationID $, OLAP B0, IsConnected B0, Refreshing B0, RefreshDate E1004, UseLocalConnection B0, LocalConnection E1004, MaxDrillthroughRecords E1004, RetrieveInOfficeUILang E1004, ServerFillColor E5, LocaleID E1004
+$SELECT Region, Units FROM Sales
+L3
+$OLEDB;Provider=SQLOLEDB;Data Source=elsewhere
+L15
+B-1
+B0
+$Turnover
+$new
+$Sales | L2 | $
+Connection $ODBC;DSN=nothing;UID=me, CommandText $SELECT 1, CommandType L2, BackgroundQuery B-1, RefreshOnFileOpen B0, RefreshPeriod L0, SavePassword B0, SourceData E1004
+$Sales1
+$File | L4
+TextFileHeaderRow B0, TextFileColumnDataTypes [D1], TextFileCommaDelimiter E440, TextFileTabDelimiter E440, TextFileParseType L1, TextFilePlatform L2, TextFilePromptOnRefresh B0, TextFileStartRow L1, TextFileTextQualifier L1
+$TEXT;~names.txt
+$Page | L5
+E5
+B-1
+L5
+$File
+E9
+E9
+L4
+== Powered
+L0
+$Numbers | $let\x0D
+    Source = #table({"A", "B"}, {{1, "x"}, {2, "y"}})\x0D
+in\x0D
+    Source | $ | L1 | L0
+E-2147024809
+L3
+$Numbers
+E-2147319765
+E-2147352565
+B0
+$two rows
+$Tabelle_ExterneDaten_1 | B2:B3 | L3 | L0 | L1
+B-1
+$A;$B;D1;$x;D2;$y;
+$Numbers_2 | B2:C4 | L3 | L5 | B2:C4 | B2
+Name E1004, Connection $OLEDB;Provider=Microsoft.Mashup.OleDb.1;Data Source=$Workbook$;Location=Numbers;Extended Properties="", CommandText $SELECT * FROM [Numbers], CommandType L2, BackgroundQuery B-1, RefreshStyle L1, FieldNames E1004, ListObject $Numbers_2, WorkbookConnection $Verbindung
+L1
+$Verbindung | $ | L1 | L1 | B2:C4
+$A;$B;D7;$z;Empty;Empty;
+B2:C3
+$Verbindung | $Numbers_2
+E1004
+L2 | L1 | L1
+L3
