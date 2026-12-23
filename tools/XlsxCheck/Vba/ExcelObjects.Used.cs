@@ -202,6 +202,46 @@ public sealed partial class ExcelObjects
         Is("the file keeps the formula and its value", "=Tax(A1) 58", again.Sheets[0].Formula(0, 1) + " " + again.Sheets[0]["B1"].Number);
     }
 
+    /// <summary>Cells named with their sheet, and who called a macro.</summary>
+    void Named()
+    {
+        var host = new Host();
+        var excel = new ExcelApplication(host);
+        var book = Book("", "", """
+            Public Function Where(ByVal name As String) As String
+                On Error Resume Next
+                Where = Range(name).Parent.Name & " " & Range(name).Address(0, 0)
+                If Err.Number <> 0 Then Where = "error " & Err.Number
+            End Function
+            Public Function OnSecond(ByVal name As String) As String
+                On Error Resume Next
+                OnSecond = Sheets(2).Range(name).Address(0, 0)
+                If Err.Number <> 0 Then OnSecond = "error " & Err.Number
+            End Function
+            Public Function Who() As String
+                If TypeName(Application.Caller) = "Range" Then Who = Application.Caller.Address(0, 0) Else Who = TypeName(Application.Caller) & " " & CStr(Application.Caller)
+            End Function
+            Public Sub Clicked()
+                Debug.Print Who()
+            End Sub
+            """);
+        excel.Open(book);
+        excel.EnableMacros(book);
+        var sheet = book.Sheets[0];
+        book.AddSheet("My data");
+        string Said(string function, string name) => Wait(excel.RunAsync(function, [name])).ToText();
+        Is("cells of another sheet", "My data B2:C3", Said("Where", "'My data'!B2:C3"));
+        Is("of the active one, with its name", $"{sheet.Name} B2", Said("Where", $"{sheet.Name}!B2"));
+        Is("of a sheet that is not there", "error 1004", Said("Where", "Nowhere!B2"));
+        Is("a sheet has no cells of another", "error 1004", Said("OnSecond", $"{sheet.Name}!B2"));
+        sheet.SetFormula(4, 3, "Who()");
+        Wait(excel.CalculateAsync());
+        Is("a formula calls from its cell", "D5", sheet["D5"].Text);
+        Wait(excel.RunAsync("Clicked"));
+        Wait(excel.ClickAsync(book, "Clicked", "Button 1"));
+        Is("the user from nowhere, a click from its object", "Error Error 2023;String Button 1;", host.Said());
+    }
+
     /// <summary>Sheets that go to another workbook, with what names cells on them.</summary>
     void Elsewhere()
     {
