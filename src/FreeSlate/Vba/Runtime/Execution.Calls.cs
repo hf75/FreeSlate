@@ -634,7 +634,8 @@ sealed partial class Execution
                 stack.Slots[slot] = VbaValue.Object(new ArrayWalk((VbaArray)group.o!));
                 return;
             case VbaKind.Object:
-                var target = (VbaObject?)group.o ?? throw VbaErrors.Raise(VbaErrors.ObjectNotSet);
+                // Nothing in a variable is one error, Nothing that a function gave another (measured).
+                var target = (VbaObject?)group.o ?? throw VbaErrors.Raise(isTemporary ? VbaErrors.ObjectRequired : VbaErrors.ObjectNotSet);
                 if (target is VbaInstance made)
                 {
                     if (made.Class.Enumerator is { } group2 && (group2.Get ?? group2.Call) is { Required: 0 } procedure)

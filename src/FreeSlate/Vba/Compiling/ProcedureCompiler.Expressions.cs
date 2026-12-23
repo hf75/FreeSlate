@@ -20,6 +20,11 @@ sealed partial class ProcedureCompiler
     {
         var into = wanted;
         wanted = null;
+        if (!System.Runtime.CompilerServices.RuntimeHelpers.TryEnsureSufficientExecutionStack())
+        {
+            Note(VbaErrorCode.TooComplex, expression);
+            return Constant(VbaValue.Empty);
+        }
         switch (expression)
         {
             case LiteralExpression literal:
@@ -30,7 +35,7 @@ sealed partial class ProcedureCompiler
             {
                 // Parentheses make a value of an object: "f (range)" hands on what is in the cell.
                 var inner = Read(parenthesized.Inner);
-                return MayBeObject(inner.Type) ? Plain(inner) : inner;
+                return inner.Type.IsObject && parenthesized.Inner is NewExpression ? Worth(inner, expression) : MayBeObject(inner.Type) ? Plain(inner) : inner;
             }
             case UnaryExpression unary:
                 return ReadUnary(unary, into);

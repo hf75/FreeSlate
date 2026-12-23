@@ -31,10 +31,16 @@ sealed partial class VbaParser
 
     Expression ReadExpression() => ReadExpression(0);
 
+    /// <summary>One more expression inside another: too many are refused, before the stack ends.</summary>
+    void Nest()
+    {
+        if (++depth > MostInExpression || !System.Runtime.CompilerServices.RuntimeHelpers.TryEnsureSufficientExecutionStack())
+            throw Unexpected(VbaErrorCode.TooComplex);
+    }
+
     Expression ReadExpression(int strength)
     {
-        if (++depth > MostNested)
-            throw Unexpected(VbaErrorCode.TooComplex);
+        Nest();
         var left = ReadOperand();
         while (true)
         {
@@ -76,7 +82,7 @@ sealed partial class VbaParser
                 var tested = ReadPostfix();
                 Need(VbaWord.Is);
                 var type = ReadType();
-                if (tested is LiteralExpression || type.Word is not (VbaWord.None or VbaWord.Object))
+                if (tested is LiteralExpression or ParenthesizedExpression || type.Word is not (VbaWord.None or VbaWord.Object))
                     throw new Refused(VbaErrorCode.Syntax, token.Start, LastEnd, null);
                 return new TypeOfExpression(token.Start, LastEnd, tested, type);
         }
@@ -92,6 +98,8 @@ sealed partial class VbaParser
     Expression ReadPostfix(out int lastParenthesis, out Expression? beforeParenthesis)
     {
         (lastParenthesis, beforeParenthesis) = (-1, null);
+        var begins = isStatement;
+        isStatement = false;
         var value = ReadPrimary();
         // Only names have members and arguments: "(New Thing).Number" is no expression.
         while (value is not (ParenthesizedExpression or LiteralExpression))
@@ -100,14 +108,18 @@ sealed partial class VbaParser
             if (token.Is('('))
             {
                 (lastParenthesis, beforeParenthesis) = (at, value);
+                // "a.Line (1, 2)-(3, 4)" is a statement of its own.
+                if (begins && value is MemberExpression && AtDrawing(out _))
+                    break;
                 at++;
-                if (++depth > MostNested)
-                    throw Unexpected(VbaErrorCode.TooComplex);
+                Nest();
+                readsInput = value is NameExpression && tokens[at - 2] is { Kind: VbaTokenKind.Keyword, Word: VbaWord.Input or VbaWord.InputB };
                 var arguments = ReadArguments();
                 depth--;
                 // The functions that are words of the language have parentheses and nothing behind them: "Len(a).b" is no expression, only "Array(1)(0)" is one.
                 var ends = value is NameExpression && tokens[lastParenthesis - 1] is { Kind: VbaTokenKind.Keyword, Word: var function } && function != VbaWord.Array && IsFunctionWord(function);
-                if (ends && tokens[lastParenthesis - 1].Word is VbaWord.LBound or VbaWord.UBound && arguments is [{ Value: not (NameExpression or MemberExpression or IndexExpression) }, ..])
+                // LBound and UBound take an array with a name and a dimension, no more and no less; no function that is a word is given a procedure.
+                if (ends && (tokens[lastParenthesis - 1].Word is VbaWord.LBound or VbaWord.UBound && !IsArrayAsked(arguments) || arguments.Exists(a => a.Value is AddressOfExpression)))
                     throw new Refused(VbaErrorCode.Syntax, value.Start, LastEnd, null);
                 value = new IndexExpression(value.Start, LastEnd, value, arguments);
                 if (ends)
@@ -128,6 +140,8 @@ sealed partial class VbaParser
         }
         return value;
     }
+
+    static bool IsArrayAsked(List<Argument> arguments) => arguments is [{ Name: null, Value: NameExpression or MemberExpression or IndexExpression }] or [{ Name: null, Value: NameExpression or MemberExpression or IndexExpression }, { Name: null, Value: not null }];
 
     /// <summary>The words that stand for a value or a function, though no name of a program's own.</summary>
     static bool IsOperandWord(VbaWord word) => IsFunctionWord(word) || word is VbaWord.Date or VbaWord.String or VbaWord.Input or VbaWord.InputB or VbaWord.DoEvents
@@ -212,6 +226,8 @@ sealed partial class VbaParser
     {
         var arguments = new List<Argument>();
         var named = false;
+        var isInput = readsInput;
+        readsInput = false;
         do
         {
             if (Current.Is(','))
@@ -232,11 +248,19 @@ sealed partial class VbaParser
             }
             if (named)
                 throw Unexpected(VbaErrorCode.InvalidArgumentSyntax);
+            // "Input(5, #1)": the number of a file may have its sign here too, and nothing follows it.
+            if (isInput && arguments.Count == 1)
+                Try('#');
             arguments.Add(new Argument(ReadArgumentValue(out var plain), null, plain));
+            if (isInput && arguments.Count == 2 && Current.Is(','))
+                throw Unexpected(VbaErrorCode.Expected, ")");
         }
         while (Try(','));
         return arguments;
     }
+
+    /// <summary>Whether the arguments of the function Input are read.</summary>
+    bool readsInput;
 
     Expression ReadArgumentValue(out bool byValue)
     {
@@ -248,8 +272,6 @@ sealed partial class VbaParser
             var procedure = ReadPostfix();
             return new AddressOfExpression(start, LastEnd, procedure);
         }
-        // "Input(5, #1)": the number of a file may have its sign here too.
-        Try('#');
         var value = ReadExpression();
         // "ReDim a(1 To 5)": bounds, which are read once more as such.
         if (readsBounds && Try(VbaWord.To))

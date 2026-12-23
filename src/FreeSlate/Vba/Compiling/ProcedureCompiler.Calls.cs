@@ -23,6 +23,25 @@ sealed partial class ProcedureCompiler
     /// <summary>Calls something for what it gives, or as a statement.</summary>
     Operand EmitCall(CallTarget call, VbaMemberKinds kinds, bool isStatement = false)
     {
+        var given = EmitCallOf(call, kinds, isStatement);
+        // The sign of a type behind the name of a function or a property is that of what it gives: "Timer!", never "Now#". Whether the arguments fit is said before; a statement gives nothing.
+        if (!isStatement && call.Name == null)
+            CheckSign(call.Place, given.Type);
+        return given;
+    }
+
+    /// <summary>Notes a sign behind a name that is not that of its type. (The functions that are words of the language take any, but Array; InStr too.)</summary>
+    void CheckSign(Expression place, DataType type)
+    {
+        var (name, suffix) = place switch { NameExpression plain => (plain.Name, plain.Suffix), MemberExpression member => (member.Name, member.Suffix), _ => ("", '\0') };
+        if (suffix == '\0' || Matches(type.IsArray ? type.Element! : type, suffix) || place is NameExpression && VbaWords.IsReserved(VbaWords.Find(name)) && !name.Equals("Array", StringComparison.OrdinalIgnoreCase)
+            || name.Equals("InStr", StringComparison.OrdinalIgnoreCase) || name.Equals("InStrB", StringComparison.OrdinalIgnoreCase))
+            return;
+        Note(VbaErrorCode.InvalidTypeCharacter, place);
+    }
+
+    Operand EmitCallOf(CallTarget call, VbaMemberKinds kinds, bool isStatement)
+    {
         var arguments = call.Arguments ?? [];
         if (call.Group is { } group)
         {
@@ -278,7 +297,7 @@ sealed partial class ProcedureCompiler
             if (type.IsArray || type.IsRecord)
             {
                 if (place.Kind != PlaceKind.None && !place.Type.Equals(type) && !(type.IsArray && place.Type.IsArray && place.Type.Element!.Equals(type.Element!)))
-                    Note(type.IsRecord && place.Type.IsRecord ? VbaErrorCode.ByRefMismatch : VbaErrorCode.ArrayOrTypeExpected, expression);
+                    Note(type.IsRecord && !place.Type.IsVariant ? VbaErrorCode.ByRefMismatch : VbaErrorCode.ArrayOrTypeExpected, expression);
                 Emit(Op.Move, slot, Load(place).Slot);
                 return;
             }
@@ -319,6 +338,14 @@ sealed partial class ProcedureCompiler
         NameExpression { Bracketed: false } name => (Find(name.Name) as VariableSymbol)?.Type,
         MemberExpression { Bang: false } member when (member.Target != null ? PeekType(member.Target) : withs.Count > 0 ? withs[^1].Type : null) is { IsRecord: true, Record: { } record } && record.Find(member.Name) is >= 0 and var index => record.Fields[index].Type,
         IndexExpression index when PeekType(index.Target) is { IsArray: true, Element: { } element } => element,
+        _ => null,
+    };
+
+    /// <summary>The type of what a function of the program gives.</summary>
+    DataType? PeekResult(Expression expression) => expression switch
+    {
+        NameExpression { Bracketed: false } name => (Find(name.Name) as ProcedureGroup)?.Call is { IsFunction: true } function ? function.Result : null,
+        IndexExpression { Target: NameExpression name, Arguments: var arguments } when PeekResult(name) is { IsArray: false } type => arguments.Count >= 0 ? type : null,
         _ => null,
     };
 
@@ -372,7 +399,7 @@ sealed partial class ProcedureCompiler
         var parameters = member.ParameterList;
         if (Match(parameters, parameters.Length, arguments, call.Place, noNames: member.DeclaringType.IsModule && parameters.Length > 0 && parameters[^1].IsParamArray) is not { } matched)
             return Discard(arguments, member.Result);
-        if (member.Name is "LBound" or "UBound" && IsStandard(member) && matched[0]!.Value is { } asked && PeekType(asked) is { IsArray: false, IsVariant: false } or { IsArray: false, FixedLength: > 0 })
+        if (member.Name is "LBound" or "UBound" && IsStandard(member) && matched[0]!.Value is { } asked && (PeekType(asked) ?? PeekResult(asked)) is { IsArray: false, IsVariant: false } or { IsArray: false, FixedLength: > 0 })
         {
             Note(VbaErrorCode.ExpectedArray, asked);
             return Constant(0);
@@ -408,6 +435,8 @@ sealed partial class ProcedureCompiler
             var slot = frame + FirstParameter + i;
             if (matched[i] is not { Value: { } expression } argument)
                 Emit(Op.Move, slot, Constant(parameter.IsParamArray ? VbaValue.Missing : parameter.Default).Slot);
+            else if (expression is AddressOfExpression address)
+                Emit(Op.Move, slot, AddressOf(address).Slot);
             else if (parameter.IsByRef || parameter.IsParamArray && member.DeclaringType.IsModule)
                 EmitAny(argument, slot);
             else if (parameter.Type.IsVariant || parameter.IsParamArray)
@@ -416,6 +445,13 @@ sealed partial class ProcedureCompiler
                 var read = Read(expression);
                 if (read.Type.IsRecord)
                     Note(VbaErrorCode.TypeToVariant, expression);
+                // The functions that are words of the language work as operators do: "CStr(Nothing)" is refused when it is compiled, "Left(Nothing, 1)" when it runs.
+                if (IsStandard(member) && VbaWords.IsReserved(VbaWords.Find(member.Name)))
+                {
+                    CheckNothing(read, expression);
+                    if (read.Type.IsObject && !IsNothing(read) && DefaultAsks(read.Type))
+                        Note(VbaErrorCode.ArgumentNotOptional, expression);
+                }
                 if (member.DeclaringType.IsModule && !parameter.IsAny && MayBeObject(read.Type))
                     Emit(Op.Value, slot, read.Slot, read.Type.IsObject ? 2 : 1);
                 else if (read.Slot != slot)
@@ -680,7 +716,7 @@ sealed partial class ProcedureCompiler
             case PlaceKind.None:
                 return;
             case PlaceKind.Value:
-                Note(VbaErrorCode.AssignToFunction, target);
+                Note(target is MeExpression ? VbaErrorCode.InvalidMe : VbaErrorCode.AssignToFunction, target);
                 return;
             case PlaceKind.FieldOf when !MayBeObject(type):
                 // The public variable of an object is a property to others, and this one is not set but given.
@@ -714,8 +750,9 @@ sealed partial class ProcedureCompiler
             StoreRaw(place, slot);
     }
 
-    /// <summary>Whether Set can stand before a member: a property that takes objects, or one that gives an object whose default member may.</summary>
+    /// <summary>Whether Set can stand before a member: a property that takes objects, or one that gives an object whose default member may. What a function of the program gives is a Variant or any object then.</summary>
     static bool Settable(CallTarget call) => call.Group is { Call: null } group ? group.Set != null || group.Get is { Result: var type } && MayBeObject(type)
+        : call.Group is { Call: { IsFunction: true, Result: var given } } ? given.IsVariant || given.IsObject && given.Class == null
         : call.Member is not { } member || (member.Kinds & VbaMemberKinds.Set) != 0 || MayBeObject(member.Result) || member.GivesNothing;
 
     void SetCall(CallTarget call, Operand value, Node source)
@@ -731,6 +768,8 @@ sealed partial class ProcedureCompiler
         {
             if (group.Set is { } set)
                 EmitProcedure(call, set, arguments, (value, source));
+            else if (group.Call is { IsFunction: true })
+                EmitLate(new CallTarget(call.Place) { Name = "", Object = EmitCall(call, VbaMemberKinds.Get | VbaMemberKinds.Method) }, [], VbaMemberKinds.Set, (value, source), true);
             else
                 Note(group.Call != null ? VbaErrorCode.AssignToFunction : VbaErrorCode.SetNotAllowed, call.Place, group.Name);
         }

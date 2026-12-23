@@ -70,13 +70,18 @@ sealed partial class ProgramModule : IObjectType
     /// <summary>What is wrong with its declarations; while a procedure is compiled, what is wrong with that one.</summary>
     public List<VbaCompileError> Errors { get; private set; } = [];
 
-    /// <summary>The other modules its declarations name something of; while a procedure is compiled, those that one needs. What is wrong with their declarations is wrong here too.</summary>
-    public HashSet<ProgramModule> Uses { get; private set; } = [];
+    /// <summary>
+    /// The other modules its declarations name something of, with where they do first; while a procedure is compiled, those that one needs. What is wrong with their declarations is wrong here too.
+    /// </summary>
+    public Dictionary<ProgramModule, int> Uses { get; private set; } = [];
+
+    /// <summary>Where the statement stands that is being compiled.</summary>
+    public int At { get; set; }
 
     public void Use(ProgramModule? other)
     {
         if (other != null && other != this)
-            Uses.Add(other);
+            Uses.TryAdd(other, At);
     }
 
     /// <summary>Everything that is wrong, the procedures compiled so far included, in the order of the text.</summary>

@@ -101,31 +101,54 @@ sealed partial class ProcedureCompiler
             var map = module.Maps[contract] = [];
             foreach (var wanted in contract.Procedures)
             {
-                if (wanted.Access != Access.Public || wanted == contract.Initialize || wanted == contract.Terminate)
+                if (wanted.Access != Access.Public)
                     continue;
-                var name = contract.Name + "_" + wanted.Name;
-                var found = module.Procedures.Find(p => p.Name.Equals(name, StringComparison.OrdinalIgnoreCase) && (p.Kind == wanted.Kind || p.Kind is ProcedureKind.Sub or ProcedureKind.Function && wanted.Kind is ProcedureKind.Sub or ProcedureKind.Function));
-                if (found == null)
-                    module.Note(VbaErrorCode.MissingImplementation, syntax, name);
-                else
+                if (Implementation(wanted.Name, wanted.Kind) is not { } found)
+                    continue;
+                if (found.Kind != wanted.Kind || !found.Result.Equals(wanted.Result) || !VbaParameter.AreSame(found.Parameters, wanted.Parameters, withDefaults: true))
+                    Mismatch(found, wanted.Name);
+                map[wanted] = found;
+            }
+            // A public variable is a property: Get and Let, or Get and Set with a ByVal parameter for one of an object's type, or all three, with ByRef parameters, for a Variant.
+            foreach (var variable in contract.Variables)
+            {
+                if (variable.Access != Access.Public || variable.Syntax == null)
+                    continue;
+                var held = variable.Type.IsNew ? DataType.Of(variable.Type.Class!) : variable.Type;
+                if (Implementation(variable.Name, ProcedureKind.PropertyGet) is not { } get)
+                    continue;
+                if (!get.Result.Equals(held) || get.Parameters.Length > 0)
+                    Mismatch(get, variable.Name);
+                if (held.IsVariant || !held.IsObject)
+                    CheckSetter(ProcedureKind.PropertyLet);
+                else if (Named(variable.Name, ProcedureKind.PropertyLet) is { } unasked)
+                    Mismatch(unasked, variable.Name);
+                if (held.IsVariant || held.IsObject)
+                    CheckSetter(ProcedureKind.PropertySet);
+
+                void CheckSetter(ProcedureKind kind)
                 {
-                    if (!Same(found, wanted))
-                        module.Note(VbaErrorCode.EventMismatch, found.Syntax!.NameStart, found.Syntax.NameStart + found.Name.Length, wanted.Name);
-                    map[wanted] = found;
+                    if (Implementation(variable.Name, kind) is { } setter && (setter.Parameters is not [var value] || !value.Type.Equals(held) || value.IsByRef != held.IsVariant || value.IsOptional))
+                        Mismatch(setter, variable.Name);
                 }
             }
-        }
 
-        static bool Same(Procedure a, Procedure b)
-        {
-            if (a.Parameters.Length != b.Parameters.Length || a.Kind != b.Kind || !a.Result.Equals(b.Result))
-                return false;
-            for (var i = 0; i < a.Parameters.Length; i++)
+            Procedure? Named(string member, ProcedureKind kind)
             {
-                if (!a.Parameters[i].Type.Equals(b.Parameters[i].Type) || a.Parameters[i].IsByRef != b.Parameters[i].IsByRef)
-                    return false;
+                var name = contract.Name + "_" + member;
+                return module.Procedures.Find(p => p.Name.Equals(name, StringComparison.OrdinalIgnoreCase) && (p.Kind == kind || p.Kind is ProcedureKind.Sub or ProcedureKind.Function && kind is ProcedureKind.Sub or ProcedureKind.Function));
             }
-            return true;
+
+            // The name of a member with an underscore is none that can be implemented (measured).
+            Procedure? Implementation(string member, ProcedureKind kind)
+            {
+                if (!member.Contains('_') && Named(member, kind) is { } found)
+                    return found;
+                module.Note(VbaErrorCode.MissingImplementation, syntax, contract.Name + "_" + member);
+                return null;
+            }
+
+            void Mismatch(Procedure found, string member) => module.Note(VbaErrorCode.EventMismatch, found.Syntax!.NameStart, found.Syntax.NameStart + found.Name.Length, member);
         }
     }
 

@@ -12,7 +12,7 @@ static class CompileMessages
     static readonly VbaErrorCode[] Unread =
     [
         Syntax, InvalidCharacter, Overflow, Expected, ExpectedExpression, ExpectedEndOfStatement, ExpectedName, ExpectedVariable, InvalidArgumentSyntax, OnlyInObjectModule, TooManyLineContinuations, NameTooLong, InvalidTypeCharacter,
-        ParameterlessAttribute, TooManyDimensions, OptionalWithoutParameter, ParamArrayInvalid, ParamArrayWithOptional, ArrayByValue, ArgumentRequiredForProperty, ConditionalConstant,
+        ParameterlessAttribute, TooManyDimensions, TooManyParameters, InvalidOptionalType, OptionalWithoutParameter, ParamArrayInvalid, ParamArrayWithOptional, ArrayByValue, ArgumentRequiredForProperty, ConditionalConstant,
     ];
 
     static readonly Dictionary<string, VbaErrorCode[]> Codes = new()
@@ -110,7 +110,7 @@ static class CompileMessages
         ["In Aufzählung ungültig"] = [InvalidInsideEnum, EnumWithoutEnd],
         ["Benutzerdefinierter Typ ohne Elemente nicht zulässig"] = [EmptyType],
         ["Anweisung innerhalb eines Type-Blocks ungültig"] = [InvalidInsideType, TypeWithoutEnd],
-        ["Wechselseitige Abhängigkeit von Modulen"] = [CircularType],
+        ["Wechselseitige Abhängigkeit von Modulen"] = [CircularType, CircularConstant],
         ["Vorwärtsverweis auf benutzerdefinierten Typ"] = [TypeNotForward],
         ["Ungültige Länge für Zeichenfolge fester Länge"] = [FixedLength],
         ["Option-Anweisung mehrfach vorhanden"] = [DuplicateOption],

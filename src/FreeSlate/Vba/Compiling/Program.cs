@@ -203,7 +203,8 @@ sealed partial class Program
         var syntax = symbol.Syntax;
         if (symbol.IsAsked)
         {
-            module.Note(VbaErrorCode.ConstantRequired, (Node?)syntax.Value ?? syntax);
+            // Within a module a constant behind another is not known to that one: this one goes through others.
+            module.Note(VbaErrorCode.CircularConstant, (Node?)syntax.Value ?? syntax, symbol.Name);
             symbol.IsKnown = true;
             return;
         }
@@ -349,7 +350,7 @@ sealed partial class Program
     /// <summary>A procedure that handles an event is a Sub with the event's parameters: as many, of the same types, by reference or not. Their names are its own.</summary>
     static void CheckHandler(Procedure procedure, IReadOnlyList<VbaParameter>? parameters)
     {
-        if (parameters != null && (procedure.Kind != ProcedureKind.Sub || !VbaParameter.AreSame(procedure.Parameters, parameters)))
+        if (parameters != null && (procedure.Kind != ProcedureKind.Sub || !VbaParameter.AreSame(procedure.Parameters, parameters, withDefaults: true)))
             procedure.Module.Note(VbaErrorCode.EventMismatch, procedure.Syntax!.NameStart, procedure.Syntax.NameStart + procedure.Name.Length, procedure.Name);
     }
 }

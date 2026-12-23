@@ -9,7 +9,7 @@ static partial class VbaStandard
         m.Get("Date", a => VbaValue.Date(VbaDates.FromDateTime(a.Region.Now().Date)), "The day.");
         m.Get("Date$", a => a.Region.Now().ToString("MM-dd-yyyy", System.Globalization.CultureInfo.InvariantCulture), "The day as a text, month-day-year.");
         m.Get("Time", a => VbaValue.Date(Math.Floor(a.Region.Now().TimeOfDay.TotalSeconds) / 86400), "The time of day.");
-        m.Get("Time$", a => a.Region.Now().ToString("HH:mm:ss", System.Globalization.CultureInfo.InvariantCulture), "The time of day as a text.");
+        m.Get("Time$ As String", a => a.Region.Now().ToString("HH:mm:ss", System.Globalization.CultureInfo.InvariantCulture), "The time of day as a text.");
         m.Let("Date", a => SetDay(a, a[0]));
         m.Let("Date$", a => SetDay(a, a[0]));
         m.Let("Time", a => SetTime(a, a[0]));

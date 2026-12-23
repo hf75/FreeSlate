@@ -152,8 +152,10 @@ sealed partial class ProcedureCompiler
                 return LocateVariable(variable);
             case ConstantSymbol constant:
                 program.Evaluate(constant, FindLocal);
+                CheckSign(place, constant.Type);
                 return Place.Of(Constant(constant.Value, constant.Type));
             case VbaValue value:
+                CheckSign(place, DataType.Of(value.kind));
                 return Place.Of(Constant(value));
             case ProcedureGroup group:
                 return Called(new CallTarget(place) { Group = group, Object = group.Module!.IsStandard || group.Module.IsDocument ? null : Me(place) });
@@ -162,9 +164,16 @@ sealed partial class ProcedureCompiler
             case GlobalMember global:
                 return Called(new CallTarget(place) { Member = global.Member, Library = global.Library });
             case VbaTypeMember { DeclaringType.IsModule: true } function:
-                // "Left$" is a function of its own beside "Left": one that gives a text.
-                if (suffix == '$' && function.DeclaringType.Library?.FindFunction(function.Name + "$") is { } text)
+                // "Left$" is a function of its own beside "Left": one that gives a text. "Left%" is none.
+                if (suffix != '\0' && function.DeclaringType.Library?.FindFunction(function.Name + "$") is { } text)
+                {
+                    if (suffix != '$')
+                    {
+                        Note(VbaErrorCode.ProcedureNotDefined, place, name + suffix);
+                        return Nowhere;
+                    }
                     function = text;
+                }
                 return Called(new CallTarget(place) { Member = function });
             case VbaTypeMember member:
                 return Called(new CallTarget(place) { Member = member, Object = Me(place) });
@@ -230,7 +239,8 @@ sealed partial class ProcedureCompiler
         switch (owner)
         {
             case VbaLibrary library:
-                return Program.FindIn(library, name);
+                // LBound and UBound belong to the language and to no library.
+                return library == Library.VbaStandard.Library && VbaWords.Find(name) is VbaWord.LBound or VbaWord.UBound ? null : Program.FindIn(library, name);
             case VbaProject:
                 return program.Find(name) ?? program.FindGlobal(name, module);
             case EnumSymbol own:
@@ -291,7 +301,10 @@ sealed partial class ProcedureCompiler
         {
             var index = type.Record!.Find(name);
             if (index >= 0)
+            {
+                CheckSign(place, type.Record.Fields[index].Type);
                 return new Place(PlaceKind.RecordField, type.Record.Fields[index].Type, target.Slot, index);
+            }
             Note(VbaErrorCode.MemberNotFound, place, name);
             return Nowhere;
         }
@@ -351,6 +364,12 @@ sealed partial class ProcedureCompiler
         // "a()" is the array itself.
         if (index.Arguments.Count == 0 && place.Type.IsArray)
             return place;
+        // Of an array that a function without parameters gives, "f(1)" is no element: that is "f()(1)".
+        if (place is { Kind: PlaceKind.Call, Type.IsArray: true, Call: { Group: not null, Arguments: null } })
+        {
+            Note(VbaErrorCode.ArgumentCount, index, NameOf(index.Target));
+            return Nowhere;
+        }
         if (!place.Type.IsArray && !MayBeObject(place.Type))
         {
             // What a member or a function without parameters gives takes no arguments; a variable that is no array is none.
@@ -393,6 +412,12 @@ sealed partial class ProcedureCompiler
             }
             if (type.BaseType?.Default is { } inherited)
                 return Called(new CallTarget(place) { Member = inherited, Object = target, Arguments = arguments });
+        }
+        // What a default member without parameters gave: "Err(1)".
+        if (!target.Type.IsObject)
+        {
+            Note(VbaErrorCode.ArgumentCount, place, NameOf(place));
+            return Nowhere;
         }
         // A class without a default member: that is an error when it runs (438).
         return Called(new CallTarget(place) { Name = "", Object = target, Arguments = arguments });

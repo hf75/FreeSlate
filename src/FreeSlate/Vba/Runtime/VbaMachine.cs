@@ -158,15 +158,22 @@ public sealed partial class VbaMachine
             ProcedureCompiler.Compile(procedure);
             Arm(procedure);
         }
-        var errors = VbaCompileError.InOrder(procedure.Errors);
-        // What does not read comes first, then what is wrong with the classes and modules it names, then the rest.
-        if (errors is not [{ IsSyntax: true }, ..])
+        if (procedure.Errors.Count == 0)
         {
-            foreach (var other in procedure.Uses)
+            foreach (var other in procedure.Uses.Keys)
+                Check(other);
+            return;
+        }
+        // What is wrong with the classes and modules it names is found where it names them first.
+        var syntax = procedure.Module.Syntax;
+        var errors = VbaCompileError.InOrder(procedure.Errors, syntax);
+        var first = errors[0].Order(syntax);
+        foreach (var (other, at) in procedure.Uses.OrderBy(u => u.Value))
+        {
+            if ((syntax.LineEndOf(at), true, at).CompareTo(first) < 0)
                 Check(other);
         }
-        if (errors.Length > 0)
-            throw new VbaCompileException(errors);
+        throw new VbaCompileException(errors);
     }
 
     /// <summary>The declarations of a module and of those it names are in order.</summary>
@@ -178,8 +185,8 @@ public sealed partial class VbaMachine
             return;
         ProcedureCompiler.Check(module);
         if (module.Errors.Count > 0)
-            throw new VbaCompileException(VbaCompileError.InOrder(module.Errors));
-        foreach (var other in module.Uses)
+            throw new VbaCompileException(VbaCompileError.InOrder(module.Errors, module.Syntax));
+        foreach (var other in module.Uses.Keys)
             Check(other, seen);
     }
 

@@ -318,6 +318,12 @@ sealed class CallStatement(int start, int end, Expression target, List<Argument>
     public Expression Target { get; } = target;
     public List<Argument> Arguments { get; } = arguments;
     public bool SaysCall { get; } = saysCall;
+
+    /// <summary>Whether it is one of Basic's methods for printing and drawing, which mean nothing without an object.</summary>
+    public bool IsDrawing { get; init; }
+
+    /// <summary>For Print: whether there are signs between the values, which only an object of Basic's own understands.</summary>
+    public bool HasSigns { get; init; }
 }
 
 /// <summary>A condition with what is done where it holds; no condition for Else.</summary>
@@ -553,6 +559,23 @@ sealed class ModuleSyntax
     public List<Declaration> Declarations { get; } = [];
     public List<ProcedureDeclaration> Procedures { get; } = [];
     public List<VbaCompileError> Errors { get; } = [];
+
+    /// <summary>Where the line a place is on ends, the lines joined to it with " _" included.</summary>
+    public int LineEndOf(int position)
+    {
+        var (low, high) = (0, Tokens.Count - 1);
+        while (low < high)
+        {
+            var middle = (low + high) / 2;
+            if (Tokens[middle].End < position)
+                low = middle + 1;
+            else
+                high = middle;
+        }
+        while (low < Tokens.Count && Tokens[low].Kind != VbaTokenKind.EndOfLine)
+            low++;
+        return position == VbaCompileError.AtTheEnd || low >= Tokens.Count ? int.MaxValue : Tokens[low].Start;
+    }
 
     /// <summary>The line, from 0, a place in the text is on.</summary>
     public int LineOf(int position)

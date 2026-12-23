@@ -31,8 +31,8 @@ sealed class Procedure
     /// <summary>What is wrong with it: a procedure with errors is refused when it is called.</summary>
     public List<VbaCompileError> Errors { get; } = [];
 
-    /// <summary>Other modules it needs: what is wrong with their declarations stops it as well.</summary>
-    public HashSet<ProgramModule> Uses { get; } = [];
+    /// <summary>Other modules it needs, and the statement that names each first: what is wrong with their declarations stops it as well.</summary>
+    public Dictionary<ProgramModule, int> Uses { get; } = [];
 
     public Instruction[] Code = [];
 

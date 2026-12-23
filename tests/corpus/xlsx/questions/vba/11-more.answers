@@ -1,3175 +1,547 @@
-# hash=unfinished excel=16.0.20625 asked=2026-12-23
+# hash=34A7EB6EB074EF68 excel=16.0.20625 asked=2026-12-23
 == More1 AA0F0D57
 ok
-== One AA0F0D57
-0
-== Vnt AA0F0D57
-
-== Obj1 AA0F0D57
-
-== Col1 AA0F0D57
-
-== Arr1 AA0F0D57
-
 == More2 697027AB
 ok
-== One 697027AB
-0
-== Vnt 697027AB
-
-== Obj1 697027AB
-
-== Col1 697027AB
-
-== Arr1 697027AB
-
 == More3 DF8CC45D
 ok
-== One DF8CC45D
-0
-== Vnt DF8CC45D
-
-== Obj1 DF8CC45D
-
-== Col1 DF8CC45D
-
-== Arr1 DF8CC45D
-
 == More4 A4EE79C2
 ok
-== One A4EE79C2
-0
-== Vnt A4EE79C2
-
-== Obj1 A4EE79C2
-
-== Col1 A4EE79C2
-
-== Arr1 A4EE79C2
-
 == More5 516C4E8D
 failed: Fehler beim Kompilieren: Syntaxfehler
-== One 516C4E8D
-0
-== Vnt 516C4E8D
-
-== Obj1 516C4E8D
-
-== Col1 516C4E8D
-
-== Arr1 516C4E8D
-
 == More6 EABC9739
 failed: Fehler beim Kompilieren: Syntaxfehler
-== One EABC9739
-0
-== Vnt EABC9739
-
-== Obj1 EABC9739
-
-== Col1 EABC9739
-
-== Arr1 EABC9739
-
 == More7 36B27D00
 failed: Fehler beim Kompilieren: Syntaxfehler
-== One 36B27D00
-0
-== Vnt 36B27D00
-
-== Obj1 36B27D00
-
-== Col1 36B27D00
-
-== Arr1 36B27D00
-
 == More8 EAAB8BB9
 ok
-== One EAAB8BB9
-0
-== Vnt EAAB8BB9
-
-== Obj1 EAAB8BB9
-
-== Col1 EAAB8BB9
-
-== Arr1 EAAB8BB9
-
 == More9 D1DCC03B
 ok
-== One D1DCC03B
-0
-== Vnt D1DCC03B
-
-== Obj1 D1DCC03B
-
-== Col1 D1DCC03B
-
-== Arr1 D1DCC03B
-
 == More10 920130C0
 ok
-== One 920130C0
-0
-== Vnt 920130C0
-
-== Obj1 920130C0
-
-== Col1 920130C0
-
-== Arr1 920130C0
-
 == More11 FA9162E6
 ok
-== One FA9162E6
-0
-== Vnt FA9162E6
-
-== Obj1 FA9162E6
-
-== Col1 FA9162E6
-
-== Arr1 FA9162E6
-
 == More12 9A1E0AC7
 failed: Fehler beim Kompilieren: Syntaxfehler
-== One 9A1E0AC7
-0
-== Vnt 9A1E0AC7
-
-== Obj1 9A1E0AC7
-
-== Col1 9A1E0AC7
-
-== Arr1 9A1E0AC7
-
 == More13 6108275D
 failed: Fehler beim Kompilieren: End If ohne If-Block
-== One 6108275D
-0
-== Vnt 6108275D
-
-== Obj1 6108275D
-
-== Col1 6108275D
-
-== Arr1 6108275D
-
 == More14 DCBB88C3
 failed: Fehler beim Kompilieren: End If ohne If-Block
-== One DCBB88C3
-0
-== Vnt DCBB88C3
-
-== Obj1 DCBB88C3
-
-== Col1 DCBB88C3
-
-== Arr1 DCBB88C3
-
 == More15 FC8AC8D5
 ok
-== One FC8AC8D5
-0
-== Vnt FC8AC8D5
-
-== Obj1 FC8AC8D5
-
-== Col1 FC8AC8D5
-
-== Arr1 FC8AC8D5
-
 == More16 7304B616
 ok
-== One 7304B616
-0
-== Vnt 7304B616
-
-== Obj1 7304B616
-
-== Col1 7304B616
-
-== Arr1 7304B616
-
 == More17 A3341E88
 ok
-== One A3341E88
-0
-== Vnt A3341E88
-
-== Obj1 A3341E88
-
-== Col1 A3341E88
-
-== Arr1 A3341E88
-
 == More18 7C18D117
 ok
-== One 7C18D117
-0
-== Vnt 7C18D117
-
-== Obj1 7C18D117
-
-== Col1 7C18D117
-
-== Arr1 7C18D117
-
 == More19 0845E2A7
 failed: Fehler beim Kompilieren: Syntaxfehler
-== One 0845E2A7
-0
-== Vnt 0845E2A7
-
-== Obj1 0845E2A7
-
-== Col1 0845E2A7
-
-== Arr1 0845E2A7
-
 == More20 C788FE07
 ok
-== One C788FE07
-0
-== Vnt C788FE07
-
-== Obj1 C788FE07
-
-== Col1 C788FE07
-
-== Arr1 C788FE07
-
 == More21 9BC51333
 failed: Laufzeitfehler '424': Objekt erforderlich
-== One 9BC51333
-0
-== Vnt 9BC51333
-
-== Obj1 9BC51333
-
-== Col1 9BC51333
-
-== Arr1 9BC51333
-
 == More22 5A537FEA
 failed: Laufzeitfehler '92': For-Schleife nicht initialisiert
-== One 5A537FEA
-0
-== Vnt 5A537FEA
-
-== Obj1 5A537FEA
-
-== Col1 5A537FEA
-
-== Arr1 5A537FEA
-
 == More23 A23421CC
 failed: Fehler beim Kompilieren: For Each kann nur zum Durchlaufen einer Auflistung oder eines Datenfeldes verwendet werden
-== One A23421CC
-0
-== Vnt A23421CC
-
-== Obj1 A23421CC
-
-== Col1 A23421CC
-
-== Arr1 A23421CC
-
 == More24 553D944B
 failed: Fehler beim Kompilieren: For Each darf nicht für Datenfelder eines benutzerdefinierten Typs oder mit fester Zeichenfolgenlänge verwendet werden
-== One 553D944B
-0
-== Vnt 553D944B
-
-== Obj1 553D944B
-
-== Col1 553D944B
-
-== Arr1 553D944B
-
 == More25 4DB3A0C2
 failed: Fehler beim Kompilieren: For Each kann nur zum Durchlaufen einer Auflistung oder eines Datenfeldes verwendet werden
-== One 4DB3A0C2
-0
-== Vnt 4DB3A0C2
-
-== Obj1 4DB3A0C2
-
-== Col1 4DB3A0C2
-
-== Arr1 4DB3A0C2
-
 == More26 44B5454C
 ok
-== One 44B5454C
-0
-== Vnt 44B5454C
-
-== Obj1 44B5454C
-
-== Col1 44B5454C
-
-== Arr1 44B5454C
-
 == More27 5B1763EF
 failed: Fehler beim Kompilieren: Syntaxfehler
-== One 5B1763EF
-0
-== Vnt 5B1763EF
-
-== Obj1 5B1763EF
-
-== Col1 5B1763EF
-
-== Arr1 5B1763EF
-
 == More28 12B5244D
 failed: Fehler beim Kompilieren: Syntaxfehler
-== One 12B5244D
-0
-== Vnt 12B5244D
-
-== Obj1 12B5244D
-
-== Col1 12B5244D
-
-== Arr1 12B5244D
-
 == More29 90FAAAAB
 failed: Fehler beim Kompilieren: Anweisungen und Zeilenmarken zwischen Select Case und erstem Vorkommen von Case unzulässig
-== One 90FAAAAB
-0
-== Vnt 90FAAAAB
-
-== Obj1 90FAAAAB
-
-== Col1 90FAAAAB
-
-== Arr1 90FAAAAB
-
 == More30 6093D3C4
 ok
-== One 6093D3C4
-0
-== Vnt 6093D3C4
-
-== Obj1 6093D3C4
-
-== Col1 6093D3C4
-
-== Arr1 6093D3C4
-
 == More31 4A08DA17
 ok
-== One 4A08DA17
-0
-== Vnt 4A08DA17
-
-== Obj1 4A08DA17
-
-== Col1 4A08DA17
-
-== Arr1 4A08DA17
-
 == More32 34FE3A9F
 ok
-== One 34FE3A9F
-0
-== Vnt 34FE3A9F
-
-== Obj1 34FE3A9F
-
-== Col1 34FE3A9F
-
-== Arr1 34FE3A9F
-
 == More33 843C1A0B
 failed: Fehler beim Kompilieren: Anweisungen und Zeilenmarken zwischen Select Case und erstem Vorkommen von Case unzulässig
-== One 843C1A0B
-0
-== Vnt 843C1A0B
-
-== Obj1 843C1A0B
-
-== Col1 843C1A0B
-
-== Arr1 843C1A0B
-
 == More34 EEB1F186
 ok
-== One EEB1F186
-0
-== Vnt EEB1F186
-
-== Obj1 EEB1F186
-
-== Col1 EEB1F186
-
-== Arr1 EEB1F186
-
 == More35 70A7BFFE
 failed: Fehler beim Kompilieren: Syntaxfehler
-== One 70A7BFFE
-0
-== Vnt 70A7BFFE
-
-== Obj1 70A7BFFE
-
-== Col1 70A7BFFE
-
-== Arr1 70A7BFFE
-
 == More36 92E9E7E6
 ok
-== One 92E9E7E6
-0
-== Vnt 92E9E7E6
-
-== Obj1 92E9E7E6
-
-== Col1 92E9E7E6
-
-== Arr1 92E9E7E6
-
 == More37 ACDE7FFE
 ok
-== One ACDE7FFE
-0
-== Vnt ACDE7FFE
-
-== Obj1 ACDE7FFE
-
-== Col1 ACDE7FFE
-
-== Arr1 ACDE7FFE
-
 == More38 3DF98443
 ok
-== One 3DF98443
-0
-== Vnt 3DF98443
-
-== Obj1 3DF98443
-
-== Col1 3DF98443
-
-== Arr1 3DF98443
-
 == More39 5CC995C0
 failed: Fehler beim Kompilieren: Erwartet: Datenfeld
-== One 5CC995C0
-0
-== Vnt 5CC995C0
-
-== Obj1 5CC995C0
-
-== Col1 5CC995C0
-
-== Arr1 5CC995C0
-
 == More40 5B3B4A6F
 failed: Fehler beim Kompilieren: Ungültiger Bezeichner
-== One 5B3B4A6F
-0
-== Vnt 5B3B4A6F
-
-== Obj1 5B3B4A6F
-
-== Col1 5B3B4A6F
-
-== Arr1 5B3B4A6F
-
 == More41 A7642468
 failed: Fehler beim Kompilieren: Falsche Anzahl an Argumenten oder ungültige Zuweisung zu einer Eigenschaft
-== One A7642468
-0
-== Vnt A7642468
-
-== Obj1 A7642468
-
-== Col1 A7642468
-
-== Arr1 A7642468
-
 == More42 29B38C26
 failed: Laufzeitfehler '13': Typen unverträglich
-== One 29B38C26
-0
-== Vnt 29B38C26
-
-== Obj1 29B38C26
-
-== Col1 29B38C26
-
-== Arr1 29B38C26
-
 == More43 30BEFB2F
 failed: Laufzeitfehler '91': Objektvariable oder With-Blockvariable nicht festgelegt
-== One 30BEFB2F
-0
-== Vnt 30BEFB2F
-
-== Obj1 30BEFB2F
-
-== Col1 30BEFB2F
-
-== Arr1 30BEFB2F
-
 == More44 0F6A3C77
 failed: Laufzeitfehler '91': Objektvariable oder With-Blockvariable nicht festgelegt
-== One 0F6A3C77
-0
-== Vnt 0F6A3C77
-
-== Obj1 0F6A3C77
-
-== Col1 0F6A3C77
-
-== Arr1 0F6A3C77
-
 == More45 C2BF9CD7
 failed: Fehler beim Kompilieren: Falsche Anzahl an Argumenten oder ungültige Zuweisung zu einer Eigenschaft
-== One C2BF9CD7
-0
-== Vnt C2BF9CD7
-
-== Obj1 C2BF9CD7
-
-== Col1 C2BF9CD7
-
-== Arr1 C2BF9CD7
-
 == More46 F883E789
 failed: Laufzeitfehler '9': Index außerhalb des gültigen Bereichs
-== One F883E789
-0
-== Vnt F883E789
-
-== Obj1 F883E789
-
-== Col1 F883E789
-
-== Arr1 F883E789
-
 == More47 E32D6A42
 failed: Fehler beim Kompilieren: Funktionsaufruf auf der linken Seite der Zuweisung muß den Typ Variant oder Object zurückgeben
-== One E32D6A42
-0
-== Vnt E32D6A42
-
-== Obj1 E32D6A42
-
-== Col1 E32D6A42
-
-== Arr1 E32D6A42
-
 == More48 4A9D8302
 failed: Laufzeitfehler '13': Typen unverträglich
-== One 4A9D8302
-0
-== Vnt 4A9D8302
-
-== Obj1 4A9D8302
-
-== Col1 4A9D8302
-
-== Arr1 4A9D8302
-
 == More49 C0487DCF
 failed: Fehler beim Kompilieren: Funktionsaufruf auf der linken Seite der Zuweisung muß den Typ Variant oder Object zurückgeben
-== One C0487DCF
-0
-== Vnt C0487DCF
-
-== Obj1 C0487DCF
-
-== Col1 C0487DCF
-
-== Arr1 C0487DCF
-
 == More50 F057941C
 failed: Laufzeitfehler '424': Objekt erforderlich
-== One F057941C
-0
-== Vnt F057941C
-
-== Obj1 F057941C
-
-== Col1 F057941C
-
-== Arr1 F057941C
-
 == More51 F6B8AE00
 failed: Laufzeitfehler '91': Objektvariable oder With-Blockvariable nicht festgelegt
-== One F6B8AE00
-0
-== Vnt F6B8AE00
-
-== Obj1 F6B8AE00
-
-== Col1 F6B8AE00
-
-== Arr1 F6B8AE00
-
 == More52 0FF9A20E
 failed: Fehler beim Kompilieren: Argument ist nicht optional
-== One 0FF9A20E
-0
-== Vnt 0FF9A20E
-
-== Obj1 0FF9A20E
-
-== Col1 0FF9A20E
-
-== Arr1 0FF9A20E
-
 == More53 1CE2C16F
 failed: Fehler beim Kompilieren: Funktionsaufruf auf der linken Seite der Zuweisung muß den Typ Variant oder Object zurückgeben
-== One 1CE2C16F
-0
-== Vnt 1CE2C16F
-
-== Obj1 1CE2C16F
-
-== Col1 1CE2C16F
-
-== Arr1 1CE2C16F
-
 == More54 2C3C6472
 failed: Fehler beim Kompilieren: Unzulässige Verwendung einer Eigenschaft
-== One 2C3C6472
-0
-== Vnt 2C3C6472
-
-== Obj1 2C3C6472
-
-== Col1 2C3C6472
-
-== Arr1 2C3C6472
-
 == More55 5621281C
 failed: Laufzeitfehler '424': Objekt erforderlich
-== One 5621281C
-0
-== Vnt 5621281C
-
-== Obj1 5621281C
-
-== Col1 5621281C
-
-== Arr1 5621281C
-
 == More56 CEF81572
 failed: Laufzeitfehler '91': Objektvariable oder With-Blockvariable nicht festgelegt
-== One CEF81572
-0
-== Vnt CEF81572
-
-== Obj1 CEF81572
-
-== Col1 CEF81572
-
-== Arr1 CEF81572
-
 == More57 2677BBC6
 failed: Fehler beim Kompilieren: Unzulässige Verwendung einer Eigenschaft
-== One 2677BBC6
-0
-== Vnt 2677BBC6
-
-== Obj1 2677BBC6
-
-== Col1 2677BBC6
-
-== Arr1 2677BBC6
-
 == More58 C9064B4A
 failed: Fehler beim Kompilieren: Ungültiger Bezeichner
-== One C9064B4A
-0
-== Vnt C9064B4A
-
-== Obj1 C9064B4A
-
-== Col1 C9064B4A
-
-== Arr1 C9064B4A
-
 == More59 6C1A0509
 failed: Laufzeitfehler '424': Objekt erforderlich
-== One 6C1A0509
-0
-== Vnt 6C1A0509
-
-== Obj1 6C1A0509
-
-== Col1 6C1A0509
-
-== Arr1 6C1A0509
-
 == More60 5586B4F4
 failed: Laufzeitfehler '91': Objektvariable oder With-Blockvariable nicht festgelegt
-== One 5586B4F4
-0
-== Vnt 5586B4F4
-
-== Obj1 5586B4F4
-
-== Col1 5586B4F4
-
-== Arr1 5586B4F4
-
 == More61 B9024748
 failed: Laufzeitfehler '91': Objektvariable oder With-Blockvariable nicht festgelegt
-== One B9024748
-0
-== Vnt B9024748
-
-== Obj1 B9024748
-
-== Col1 B9024748
-
-== Arr1 B9024748
-
 == More62 3E6E75EF
 failed: Fehler beim Kompilieren: Erwartet: Datenfeld
-== One 3E6E75EF
-0
-== Vnt 3E6E75EF
-
-== Obj1 3E6E75EF
-
-== Col1 3E6E75EF
-
-== Arr1 3E6E75EF
-
 == More63 C268F32C
 failed: Fehler beim Kompilieren: Erwartet: Datenfeld
-== One C268F32C
-0
-== Vnt C268F32C
-
-== Obj1 C268F32C
-
-== Col1 C268F32C
-
-== Arr1 C268F32C
-
 == More64 06B0C015
 failed: Fehler beim Kompilieren: Prozedur anstelle einer Variablen erwartet
-== One 06B0C015
-0
-== Vnt 06B0C015
-
-== Obj1 06B0C015
-
-== Col1 06B0C015
-
-== Arr1 06B0C015
-
 == More65 1263668B
 failed: Fehler beim Kompilieren: Prozedur anstelle einer Variablen erwartet
-== One 1263668B
-0
-== Vnt 1263668B
-
-== Obj1 1263668B
-
-== Col1 1263668B
-
-== Arr1 1263668B
-
 == More66 BC0E66D0
 failed: Fehler beim Kompilieren: Unzulässige Verwendung einer Eigenschaft
-== One BC0E66D0
-0
-== Vnt BC0E66D0
-
-== Obj1 BC0E66D0
-
-== Col1 BC0E66D0
-
-== Arr1 BC0E66D0
-
 == More67 C4EEB2F7
 failed: Fehler beim Kompilieren: Syntaxfehler
-== One C4EEB2F7
-0
-== Vnt C4EEB2F7
-
-== Obj1 C4EEB2F7
-
-== Col1 C4EEB2F7
-
-== Arr1 C4EEB2F7
-
 == More68 EB2618F9
 failed: Fehler beim Kompilieren: Syntaxfehler
-== One EB2618F9
-0
-== Vnt EB2618F9
-
-== Obj1 EB2618F9
-
-== Col1 EB2618F9
-
-== Arr1 EB2618F9
-
 == More69 EAE02D18
 failed: Fehler beim Kompilieren: Syntaxfehler
-== One EAE02D18
-0
-== Vnt EAE02D18
-
-== Obj1 EAE02D18
-
-== Col1 EAE02D18
-
-== Arr1 EAE02D18
-
 == More70 2E0B9258
 failed: Laufzeitfehler '13': Typen unverträglich
-== One 2E0B9258
-0
-== Vnt 2E0B9258
-
-== Obj1 2E0B9258
-
-== Col1 2E0B9258
-
-== Arr1 2E0B9258
-
 == More71 90337E40
 failed: Laufzeitfehler '424': Objekt erforderlich
-== One 90337E40
-0
-== Vnt 90337E40
-
-== Obj1 90337E40
-
-== Col1 90337E40
-
-== Arr1 90337E40
-
 == More72 F3706AC0
 failed: Laufzeitfehler '424': Objekt erforderlich
-== One F3706AC0
-0
-== Vnt F3706AC0
-
-== Obj1 F3706AC0
-
-== Col1 F3706AC0
-
-== Arr1 F3706AC0
-
 == More73 D2F04B11
 failed: Fehler beim Kompilieren: Syntaxfehler
-== One D2F04B11
-0
-== Vnt D2F04B11
-
-== Obj1 D2F04B11
-
-== Col1 D2F04B11
-
-== Arr1 D2F04B11
-
 == More74 9EF68EBD
 failed: Fehler beim Kompilieren: Syntaxfehler
-== One 9EF68EBD
-0
-== Vnt 9EF68EBD
-
-== Obj1 9EF68EBD
-
-== Col1 9EF68EBD
-
-== Arr1 9EF68EBD
-
 == More75 5FE06F01
 failed: Laufzeitfehler '424': Objekt erforderlich
-== One 5FE06F01
-0
-== Vnt 5FE06F01
-
-== Obj1 5FE06F01
-
-== Col1 5FE06F01
-
-== Arr1 5FE06F01
-
 == More76 F0F5F6AE
 failed: Laufzeitfehler '13': Typen unverträglich
-== One F0F5F6AE
-0
-== Vnt F0F5F6AE
-
-== Obj1 F0F5F6AE
-
-== Col1 F0F5F6AE
-
-== Arr1 F0F5F6AE
-
 == More77 22BCE98E
 failed: Laufzeitfehler '424': Objekt erforderlich
-== One 22BCE98E
-0
-== Vnt 22BCE98E
-
-== Obj1 22BCE98E
-
-== Col1 22BCE98E
-
-== Arr1 22BCE98E
-
 == More78 CE8AF22A
 failed: Fehler beim Kompilieren: Falsche Anzahl an Argumenten oder ungültige Zuweisung zu einer Eigenschaft
-== One CE8AF22A
-0
-== Vnt CE8AF22A
-
-== Obj1 CE8AF22A
-
-== Col1 CE8AF22A
-
-== Arr1 CE8AF22A
-
 == More79 9D394C03
 failed: Fehler beim Kompilieren: Falsche Anzahl an Argumenten oder ungültige Zuweisung zu einer Eigenschaft
-== One 9D394C03
-0
-== Vnt 9D394C03
-
-== Obj1 9D394C03
-
-== Col1 9D394C03
-
-== Arr1 9D394C03
-
 == More80 82B0B6E1
 failed: Fehler beim Kompilieren: Ungültiger Bezeichner
-== One 82B0B6E1
-0
-== Vnt 82B0B6E1
-
-== Obj1 82B0B6E1
-
-== Col1 82B0B6E1
-
-== Arr1 82B0B6E1
-
 == More81 DCE4DDBE
 failed: Fehler beim Kompilieren: Syntaxfehler
-== One DCE4DDBE
-0
-== Vnt DCE4DDBE
-
-== Obj1 DCE4DDBE
-
-== Col1 DCE4DDBE
-
-== Arr1 DCE4DDBE
-
 == More82 85266252
 ok
-== One 85266252
-0
-== Vnt 85266252
-
-== Obj1 85266252
-
-== Col1 85266252
-
-== Arr1 85266252
-
 == More83 753E5D3E
 ok
-== One 753E5D3E
-0
-== Vnt 753E5D3E
-
-== Obj1 753E5D3E
-
-== Col1 753E5D3E
-
-== Arr1 753E5D3E
-
 == More84 8B1D2B20
 failed: Fehler beim Kompilieren: Syntaxfehler
-== One 8B1D2B20
-0
-== Vnt 8B1D2B20
-
-== Obj1 8B1D2B20
-
-== Col1 8B1D2B20
-
-== Arr1 8B1D2B20
-
 == More85 7F803B68
 failed: Fehler beim Kompilieren: Syntaxfehler
-== One 7F803B68
-0
-== Vnt 7F803B68
-
-== Obj1 7F803B68
-
-== Col1 7F803B68
-
-== Arr1 7F803B68
-
 == More86 3A1EF70C
 failed: Fehler beim Kompilieren: Syntaxfehler
-== One 3A1EF70C
-0
-== Vnt 3A1EF70C
-
-== Obj1 3A1EF70C
-
-== Col1 3A1EF70C
-
-== Arr1 3A1EF70C
-
 == More87 487D8E03
 ok
-== One 487D8E03
-0
-== Vnt 487D8E03
-
-== Obj1 487D8E03
-
-== Col1 487D8E03
-
-== Arr1 487D8E03
-
 == More88 DAE7FC99
 failed: Fehler beim Kompilieren: Erwartet: Datenfeld
-== One DAE7FC99
-0
-== Vnt DAE7FC99
-
-== Obj1 DAE7FC99
-
-== Col1 DAE7FC99
-
-== Arr1 DAE7FC99
-
 == More89 C1C94EBA
 failed: Laufzeitfehler '9': Index außerhalb des gültigen Bereichs
-== One C1C94EBA
-0
-== Vnt C1C94EBA
-
-== Obj1 C1C94EBA
-
-== Col1 C1C94EBA
-
-== Arr1 C1C94EBA
-
 == More90 C4F341B2
 failed: Fehler beim Kompilieren: Syntaxfehler
-== One C4F341B2
-0
-== Vnt C4F341B2
-
-== Obj1 C4F341B2
-
-== Col1 C4F341B2
-
-== Arr1 C4F341B2
-
 == More91 A17B92D0
 failed: Fehler beim Kompilieren: Erwartet: Datenfeld
-== One A17B92D0
-0
-== Vnt A17B92D0
-
-== Obj1 A17B92D0
-
-== Col1 A17B92D0
-
-== Arr1 A17B92D0
-
 == More92 47562085
 failed: Fehler beim Kompilieren: Methode oder Datenobjekt nicht gefunden
-== One 47562085
-0
-== Vnt 47562085
-
-== Obj1 47562085
-
-== Col1 47562085
-
-== Arr1 47562085
-
 == More93 EACAB55E
 ok
-== One EACAB55E
-0
-== Vnt EACAB55E
-
-== Obj1 EACAB55E
-
-== Col1 EACAB55E
-
-== Arr1 EACAB55E
-
 == More94 C602F835
 failed: Fehler beim Kompilieren: Erwartet: Datenfeld
-== One C602F835
-0
-== Vnt C602F835
-
-== Obj1 C602F835
-
-== Col1 C602F835
-
-== Arr1 C602F835
-
 == More95 41B69CFB
 failed: Fehler beim Kompilieren: Variable nicht definiert
-== One 41B69CFB
-0
-== Vnt 41B69CFB
-
-== Obj1 41B69CFB
-
-== Col1 41B69CFB
-
-== Arr1 41B69CFB
-
 == More96 3C7751FA
 failed: Laufzeitfehler '91': Objektvariable oder With-Blockvariable nicht festgelegt
-== One 3C7751FA
-0
-== Vnt 3C7751FA
-
-== Obj1 3C7751FA
-
-== Col1 3C7751FA
-
-== Arr1 3C7751FA
-
 == More97 DF9BB2E2
 ok
-== One DF9BB2E2
-0
-== Vnt DF9BB2E2
-
-== Obj1 DF9BB2E2
-
-== Col1 DF9BB2E2
-
-== Arr1 DF9BB2E2
-
 == More98 8A415DDA
 failed: Laufzeitfehler '91': Objektvariable oder With-Blockvariable nicht festgelegt
-== One 8A415DDA
-0
-== Vnt 8A415DDA
-
-== Obj1 8A415DDA
-
-== Col1 8A415DDA
-
-== Arr1 8A415DDA
-
 == More99 8DABCD9C
 ok
-== One 8DABCD9C
-0
-== Vnt 8DABCD9C
-
-== Obj1 8DABCD9C
-
-== Col1 8DABCD9C
-
-== Arr1 8DABCD9C
-
 == More100 99380229
 failed: Laufzeitfehler '91': Objektvariable oder With-Blockvariable nicht festgelegt
-== One 99380229
-0
-== Vnt 99380229
-
-== Obj1 99380229
-
-== Col1 99380229
-
-== Arr1 99380229
-
 == More101 853E123D
 ok
-== One 853E123D
-0
-== Vnt 853E123D
-
-== Obj1 853E123D
-
-== Col1 853E123D
-
-== Arr1 853E123D
-
 == More102 51874B47
 failed: Fehler beim Kompilieren: Argument ist nicht optional
-== One 51874B47
-0
-== Vnt 51874B47
-
-== Obj1 51874B47
-
-== Col1 51874B47
-
-== Arr1 51874B47
-
 == More103 9E802A10
 ok
-== One 9E802A10
-0
-== Vnt 9E802A10
-
-== Obj1 9E802A10
-
-== Col1 9E802A10
-
-== Arr1 9E802A10
-
 == More104 B7DF875E
 ok
-== One B7DF875E
-0
-== Vnt B7DF875E
-
-== Obj1 B7DF875E
-
-== Col1 B7DF875E
-
-== Arr1 B7DF875E
-
 == More105 3EBCC9A3
 ok
-== One 3EBCC9A3
-0
-== Vnt 3EBCC9A3
-
-== Obj1 3EBCC9A3
-
-== Col1 3EBCC9A3
-
-== Arr1 3EBCC9A3
-
 == More106 5DA7BB75
 ok
-== One 5DA7BB75
-0
-== Vnt 5DA7BB75
-
-== Obj1 5DA7BB75
-
-== Col1 5DA7BB75
-
-== Arr1 5DA7BB75
-
 == More107 A7C9C037
 ok
-== One A7C9C037
-0
-== Vnt A7C9C037
-
-== Obj1 A7C9C037
-
-== Col1 A7C9C037
-
-== Arr1 A7C9C037
-
 == More108 8351CB54
 failed: Laufzeitfehler '75': Fehler beim Zugriff auf Pfad/Datei
-== One 8351CB54
-0
-== Vnt 8351CB54
-
-== Obj1 8351CB54
-
-== Col1 8351CB54
-
-== Arr1 8351CB54
-
 == More109 41C6B262
 ok
-== One 41C6B262
-0
-== Vnt 41C6B262
-
-== Obj1 41C6B262
-
-== Col1 41C6B262
-
-== Arr1 41C6B262
-
 == More110 D271A268
 ok
-== One D271A268
-0
-== Vnt D271A268
-
-== Obj1 D271A268
-
-== Col1 D271A268
-
-== Arr1 D271A268
-
 == More111 499CD2A1
 ok
-== One 499CD2A1
-0
-== Vnt 499CD2A1
-
-== Obj1 499CD2A1
-
-== Col1 499CD2A1
-
-== Arr1 499CD2A1
-
 == More112 0081EC4B
 ok
-== One 0081EC4B
-0
-== Vnt 0081EC4B
-
-== Obj1 0081EC4B
-
-== Col1 0081EC4B
-
-== Arr1 0081EC4B
-
 == More113 888174B2
 ok
-== One 888174B2
-0
-== Vnt 888174B2
-
-== Obj1 888174B2
-
-== Col1 888174B2
-
-== Arr1 888174B2
-
 == More114 B6FF2FF1
 ok
-== One B6FF2FF1
-0
-== Vnt B6FF2FF1
-
-== Obj1 B6FF2FF1
-
-== Col1 B6FF2FF1
-
-== Arr1 B6FF2FF1
-
 == More115 F5DE2C10
 ok
-== One F5DE2C10
-0
-== Vnt F5DE2C10
-
-== Obj1 F5DE2C10
-
-== Col1 F5DE2C10
-
-== Arr1 F5DE2C10
-
 == More116 D3298E4B
 ok
-== One D3298E4B
-0
-== Vnt D3298E4B
-
-== Obj1 D3298E4B
-
-== Col1 D3298E4B
-
-== Arr1 D3298E4B
-
 == More117 1D224645
 failed: Fehler beim Kompilieren: Syntaxfehler
-== One 1D224645
-0
-== Vnt 1D224645
-
-== Obj1 1D224645
-
-== Col1 1D224645
-
-== Arr1 1D224645
-
 == More118 66F2E7B2
 failed: Fehler beim Kompilieren: Syntaxfehler
-== One 66F2E7B2
-0
-== Vnt 66F2E7B2
-
-== Obj1 66F2E7B2
-
-== Col1 66F2E7B2
-
-== Arr1 66F2E7B2
-
 == More119 1D6CE2CE
 failed: Fehler beim Kompilieren: Syntaxfehler
-== One 1D6CE2CE
-0
-== Vnt 1D6CE2CE
-
-== Obj1 1D6CE2CE
-
-== Col1 1D6CE2CE
-
-== Arr1 1D6CE2CE
-
 == More120 116CECAC
 failed: Fehler beim Kompilieren: Syntaxfehler
-== One 116CECAC
-0
-== Vnt 116CECAC
-
-== Obj1 116CECAC
-
-== Col1 116CECAC
-
-== Arr1 116CECAC
-
 == More121 9BF28633
 failed: Fehler beim Kompilieren: Syntaxfehler
-== One 9BF28633
-0
-== Vnt 9BF28633
-
-== Obj1 9BF28633
-
-== Col1 9BF28633
-
-== Arr1 9BF28633
-
 == More122 E1D5A6F7
 failed: Fehler beim Kompilieren: Syntaxfehler
-== One E1D5A6F7
-0
-== Vnt E1D5A6F7
-
-== Obj1 E1D5A6F7
-
-== Col1 E1D5A6F7
-
-== Arr1 E1D5A6F7
-
 == More123 11634559
 failed: Fehler beim Kompilieren: Syntaxfehler
-== One 11634559
-0
-== Vnt 11634559
-
-== Obj1 11634559
-
-== Col1 11634559
-
-== Arr1 11634559
-
 == More124 CC309BB0
 failed: Fehler beim Kompilieren: Syntaxfehler
-== One CC309BB0
-0
-== Vnt CC309BB0
-
-== Obj1 CC309BB0
-
-== Col1 CC309BB0
-
-== Arr1 CC309BB0
-
 == More125 F747306B
 failed: Fehler beim Kompilieren: Syntaxfehler
-== One F747306B
-0
-== Vnt F747306B
-
-== Obj1 F747306B
-
-== Col1 F747306B
-
-== Arr1 F747306B
-
 == More126 33697E39
 ok
-== One 33697E39
-0
-== Vnt 33697E39
-
-== Obj1 33697E39
-
-== Col1 33697E39
-
-== Arr1 33697E39
-
 == More127 C0E16146
 failed: Fehler beim Kompilieren: Syntaxfehler
-== One C0E16146
-0
-== Vnt C0E16146
-
-== Obj1 C0E16146
-
-== Col1 C0E16146
-
-== Arr1 C0E16146
-
 == More128 CE4FE3A9
 failed: Fehler beim Kompilieren: Syntaxfehler
-== One CE4FE3A9
-0
-== Vnt CE4FE3A9
-
-== Obj1 CE4FE3A9
-
-== Col1 CE4FE3A9
-
-== Arr1 CE4FE3A9
-
 == More129 68844633
 failed: Fehler beim Kompilieren: Syntaxfehler
-== One 68844633
-0
-== Vnt 68844633
-
-== Obj1 68844633
-
-== Col1 68844633
-
-== Arr1 68844633
-
 == More130 C7FB83AB
 failed: Fehler beim Kompilieren: Syntaxfehler
-== One C7FB83AB
-0
-== Vnt C7FB83AB
-
-== Obj1 C7FB83AB
-
-== Col1 C7FB83AB
-
-== Arr1 C7FB83AB
-
 == More131 B18B38DC
 failed: Fehler beim Kompilieren: Syntaxfehler
-== One B18B38DC
-0
-== Vnt B18B38DC
-
-== Obj1 B18B38DC
-
-== Col1 B18B38DC
-
-== Arr1 B18B38DC
-
 == More132 E5A3A675
 failed: Fehler beim Kompilieren: Syntaxfehler
-== One E5A3A675
-0
-== Vnt E5A3A675
-
-== Obj1 E5A3A675
-
-== Col1 E5A3A675
-
-== Arr1 E5A3A675
-
 == More133 4CE7D6AA
 failed: Fehler beim Kompilieren: Syntaxfehler
-== One 4CE7D6AA
-0
-== Vnt 4CE7D6AA
-
-== Obj1 4CE7D6AA
-
-== Col1 4CE7D6AA
-
-== Arr1 4CE7D6AA
-
 == More134 C2E04DB6
 failed: Fehler beim Kompilieren: Syntaxfehler
-== One C2E04DB6
-0
-== Vnt C2E04DB6
-
-== Obj1 C2E04DB6
-
-== Col1 C2E04DB6
-
-== Arr1 C2E04DB6
-
 == More135 A2BA7A0E
 failed: Fehler beim Kompilieren: Syntaxfehler
-== One A2BA7A0E
-0
-== Vnt A2BA7A0E
-
-== Obj1 A2BA7A0E
-
-== Col1 A2BA7A0E
-
-== Arr1 A2BA7A0E
-
 == More136 912F750C
 failed: Fehler beim Kompilieren: Syntaxfehler
-== One 912F750C
-0
-== Vnt 912F750C
-
-== Obj1 912F750C
-
-== Col1 912F750C
-
-== Arr1 912F750C
-
 == More137 12E3C740
 failed: Fehler beim Kompilieren: Syntaxfehler
-== One 12E3C740
-0
-== Vnt 12E3C740
-
-== Obj1 12E3C740
-
-== Col1 12E3C740
-
-== Arr1 12E3C740
-
 == More138 589F73EA
 failed: Fehler beim Kompilieren: Syntaxfehler
-== One 589F73EA
-0
-== Vnt 589F73EA
-
-== Obj1 589F73EA
-
-== Col1 589F73EA
-
-== Arr1 589F73EA
-
 == More139 048E2BD6
 failed: Fehler beim Kompilieren: Syntaxfehler
-== One 048E2BD6
-0
-== Vnt 048E2BD6
-
-== Obj1 048E2BD6
-
-== Col1 048E2BD6
-
-== Arr1 048E2BD6
-
 == More140 8094B83F
 failed: Fehler beim Kompilieren: Syntaxfehler
-== One 8094B83F
-0
-== Vnt 8094B83F
-
-== Obj1 8094B83F
-
-== Col1 8094B83F
-
-== Arr1 8094B83F
-
 == More141 DD8037F3
 failed: Fehler beim Kompilieren: Syntaxfehler
-== One DD8037F3
-0
-== Vnt DD8037F3
-
-== Obj1 DD8037F3
-
-== Col1 DD8037F3
-
-== Arr1 DD8037F3
-
 == More142 7024E570
 failed: Fehler beim Kompilieren: Syntaxfehler
-== One 7024E570
-0
-== Vnt 7024E570
-
-== Obj1 7024E570
-
-== Col1 7024E570
-
-== Arr1 7024E570
-
 == More143 F64F39B3
 failed: Fehler beim Kompilieren: Syntaxfehler
-== One F64F39B3
-0
-== Vnt F64F39B3
-
-== Obj1 F64F39B3
-
-== Col1 F64F39B3
-
-== Arr1 F64F39B3
-
 == More144 95D97524
 failed: Fehler beim Kompilieren: Syntaxfehler
-== One 95D97524
-0
-== Vnt 95D97524
-
-== Obj1 95D97524
-
-== Col1 95D97524
-
-== Arr1 95D97524
-
 == More145 7968F2C7
 failed: Fehler beim Kompilieren: Syntaxfehler
-== One 7968F2C7
-0
-== Vnt 7968F2C7
-
-== Obj1 7968F2C7
-
-== Col1 7968F2C7
-
-== Arr1 7968F2C7
-
 == More146 DA824F77
 failed: Fehler beim Kompilieren: Syntaxfehler
-== One DA824F77
-0
-== Vnt DA824F77
-
-== Obj1 DA824F77
-
-== Col1 DA824F77
-
-== Arr1 DA824F77
-
 == More147 1837DADD
 failed: Fehler beim Kompilieren: Syntaxfehler
-== One 1837DADD
-0
-== Vnt 1837DADD
-
-== Obj1 1837DADD
-
-== Col1 1837DADD
-
-== Arr1 1837DADD
-
 == More148 7E25B7DE
 failed: Fehler beim Kompilieren: Syntaxfehler
-== One 7E25B7DE
-0
-== Vnt 7E25B7DE
-
-== Obj1 7E25B7DE
-
-== Col1 7E25B7DE
-
-== Arr1 7E25B7DE
-
 == More149 5BC677C6
 failed: Fehler beim Kompilieren: Syntaxfehler
-== One 5BC677C6
-0
-== Vnt 5BC677C6
-
-== Obj1 5BC677C6
-
-== Col1 5BC677C6
-
-== Arr1 5BC677C6
-
 == More150 231422E7
 failed: Fehler beim Kompilieren: Syntaxfehler
-== One 231422E7
-0
-== Vnt 231422E7
-
-== Obj1 231422E7
-
-== Col1 231422E7
-
-== Arr1 231422E7
-
 == More151 6D563D86
 failed: Fehler beim Kompilieren: Syntaxfehler
-== One 6D563D86
-0
-== Vnt 6D563D86
-
-== Obj1 6D563D86
-
-== Col1 6D563D86
-
-== Arr1 6D563D86
-
 == More152 F18BD82F
 failed: Fehler beim Kompilieren: Syntaxfehler
-== One F18BD82F
-0
-== Vnt F18BD82F
-
-== Obj1 F18BD82F
-
-== Col1 F18BD82F
-
-== Arr1 F18BD82F
-
 == More153 65C011FA
 failed: Fehler beim Kompilieren: Syntaxfehler
-== One 65C011FA
-0
-== Vnt 65C011FA
-
-== Obj1 65C011FA
-
-== Col1 65C011FA
-
-== Arr1 65C011FA
-
 == More154 72916250
 failed: Fehler beim Kompilieren: Syntaxfehler
-== One 72916250
-0
-== Vnt 72916250
-
-== Obj1 72916250
-
-== Col1 72916250
-
-== Arr1 72916250
-
 == More155 8BFAADD6
 failed: Fehler beim Kompilieren: Syntaxfehler
-== One 8BFAADD6
-0
-== Vnt 8BFAADD6
-
-== Obj1 8BFAADD6
-
-== Col1 8BFAADD6
-
-== Arr1 8BFAADD6
-
 == More156 1CFDCED3
 failed: Fehler beim Kompilieren: Syntaxfehler
-== One 1CFDCED3
-0
-== Vnt 1CFDCED3
-
-== Obj1 1CFDCED3
-
-== Col1 1CFDCED3
-
-== Arr1 1CFDCED3
-
 == More157 E028DB83
 failed: Fehler beim Kompilieren: Syntaxfehler
-== One E028DB83
-0
-== Vnt E028DB83
-
-== Obj1 E028DB83
-
-== Col1 E028DB83
-
-== Arr1 E028DB83
-
 == More158 A869E69E
 failed: Fehler beim Kompilieren: Syntaxfehler
-== One A869E69E
-0
-== Vnt A869E69E
-
-== Obj1 A869E69E
-
-== Col1 A869E69E
-
-== Arr1 A869E69E
-
 == More159 F35E20DA
 failed: Fehler beim Kompilieren: Syntaxfehler
-== One F35E20DA
-0
-== Vnt F35E20DA
-
-== Obj1 F35E20DA
-
-== Col1 F35E20DA
-
-== Arr1 F35E20DA
-
 == More160 C054D6D3
 failed: Fehler beim Kompilieren: Syntaxfehler
-== One C054D6D3
-0
-== Vnt C054D6D3
-
-== Obj1 C054D6D3
-
-== Col1 C054D6D3
-
-== Arr1 C054D6D3
-
 == More161 CC9C97BF
 failed: Fehler beim Kompilieren: Syntaxfehler
-== One CC9C97BF
-0
-== Vnt CC9C97BF
-
-== Obj1 CC9C97BF
-
-== Col1 CC9C97BF
-
-== Arr1 CC9C97BF
-
 == More162 0ED4B345
 failed: Fehler beim Kompilieren: Syntaxfehler
-== One 0ED4B345
-0
-== Vnt 0ED4B345
-
-== Obj1 0ED4B345
-
-== Col1 0ED4B345
-
-== Arr1 0ED4B345
-
 == More163 5B4E8A8D
 failed: Fehler beim Kompilieren: Syntaxfehler
-== One 5B4E8A8D
-0
-== Vnt 5B4E8A8D
-
-== Obj1 5B4E8A8D
-
-== Col1 5B4E8A8D
-
-== Arr1 5B4E8A8D
-
 == More164 630E0E7A
 failed: Fehler beim Kompilieren: Syntaxfehler
-== One 630E0E7A
-0
-== Vnt 630E0E7A
-
-== Obj1 630E0E7A
-
-== Col1 630E0E7A
-
-== Arr1 630E0E7A
-
 == More165 1358E865
 failed: Fehler beim Kompilieren: Syntaxfehler
-== One 1358E865
-0
-== Vnt 1358E865
-
-== Obj1 1358E865
-
-== Col1 1358E865
-
-== Arr1 1358E865
-
 == More166 741B8ADC
 failed: Laufzeitfehler '438': Objekt unterstützt diese Eigenschaft oder Methode nicht
-== One 741B8ADC
-0
-== Vnt 741B8ADC
-
-== Obj1 741B8ADC
-
-== Col1 741B8ADC
-
-== Arr1 741B8ADC
-
 == More167 B8088EC5
 failed: Laufzeitfehler '424': Objekt erforderlich
-== One B8088EC5
-0
-== Vnt B8088EC5
-
-== Obj1 B8088EC5
-
-== Col1 B8088EC5
-
-== Arr1 B8088EC5
-
 == More168 6B6F283F
 failed: Laufzeitfehler '91': Objektvariable oder With-Blockvariable nicht festgelegt
-== One 6B6F283F
-0
-== Vnt 6B6F283F
-
-== Obj1 6B6F283F
-
-== Col1 6B6F283F
-
-== Arr1 6B6F283F
-
 == More169 D7A5C702
 failed: Laufzeitfehler '91': Objektvariable oder With-Blockvariable nicht festgelegt
-== One D7A5C702
-0
-== Vnt D7A5C702
-
-== Obj1 D7A5C702
-
-== Col1 D7A5C702
-
-== Arr1 D7A5C702
-
 == More170 AE99317D
 failed: Laufzeitfehler '91': Objektvariable oder With-Blockvariable nicht festgelegt
-== One AE99317D
-0
-== Vnt AE99317D
-
-== Obj1 AE99317D
-
-== Col1 AE99317D
-
-== Arr1 AE99317D
-
 == More171 E9EDED5E
 failed: Laufzeitfehler '91': Objektvariable oder With-Blockvariable nicht festgelegt
-== One E9EDED5E
-0
-== Vnt E9EDED5E
-
-== Obj1 E9EDED5E
-
-== Col1 E9EDED5E
-
-== Arr1 E9EDED5E
-
 == More172 0C099D85
 failed: Fehler beim Kompilieren: Methode ohne geeignetes Objekt nicht zulässig
-== One 0C099D85
-0
-== Vnt 0C099D85
-
-== Obj1 0C099D85
-
-== Col1 0C099D85
-
-== Arr1 0C099D85
-
 == More173 6150A8EE
 failed: Fehler beim Kompilieren: Methode ohne geeignetes Objekt nicht zulässig
-== One 6150A8EE
-0
-== Vnt 6150A8EE
-
-== Obj1 6150A8EE
-
-== Col1 6150A8EE
-
-== Arr1 6150A8EE
-
 == More174 B21C1712
 failed: Fehler beim Kompilieren: Methode ohne geeignetes Objekt nicht zulässig
-== One B21C1712
-0
-== Vnt B21C1712
-
-== Obj1 B21C1712
-
-== Col1 B21C1712
-
-== Arr1 B21C1712
-
 == More175 66C039A4
 failed: Fehler beim Kompilieren: Methode ohne geeignetes Objekt nicht zulässig
-== One 66C039A4
-0
-== Vnt 66C039A4
-
-== Obj1 66C039A4
-
-== Col1 66C039A4
-
-== Arr1 66C039A4
-
 == More176 4EA7FB67
 failed: Fehler beim Kompilieren: Methode ohne geeignetes Objekt nicht zulässig
-== One 4EA7FB67
-0
-== Vnt 4EA7FB67
-
-== Obj1 4EA7FB67
-
-== Col1 4EA7FB67
-
-== Arr1 4EA7FB67
-
 == More177 071FD416
 failed: Fehler beim Kompilieren: Methode ohne geeignetes Objekt nicht zulässig
-== One 071FD416
-0
-== Vnt 071FD416
-
-== Obj1 071FD416
-
-== Col1 071FD416
-
-== Arr1 071FD416
-
 == More178 A36AB55F
 failed: Fehler beim Kompilieren: Methode ohne geeignetes Objekt nicht zulässig
-== One A36AB55F
-0
-== Vnt A36AB55F
-
-== Obj1 A36AB55F
-
-== Col1 A36AB55F
-
-== Arr1 A36AB55F
-
 == More179 56743A77
 failed: Fehler beim Kompilieren: Syntaxfehler
-== One 56743A77
-0
-== Vnt 56743A77
-
-== Obj1 56743A77
-
-== Col1 56743A77
-
-== Arr1 56743A77
-
 == More180 9D7FCFC6
 failed: Fehler beim Kompilieren: Syntaxfehler
-== One 9D7FCFC6
-0
-== Vnt 9D7FCFC6
-
-== Obj1 9D7FCFC6
-
-== Col1 9D7FCFC6
-
-== Arr1 9D7FCFC6
-
 == More181 BD2D1724
 ok
-== One BD2D1724
-0
-== Vnt BD2D1724
-
-== Obj1 BD2D1724
-
-== Col1 BD2D1724
-
-== Arr1 BD2D1724
-
 == More182 20500AE3
 ok
-== One 20500AE3
-0
-== Vnt 20500AE3
-
-== Obj1 20500AE3
-
-== Col1 20500AE3
-
-== Arr1 20500AE3
-
 == More183 2067626E
 ok
-== One 2067626E
-0
-== Vnt 2067626E
-
-== Obj1 2067626E
-
-== Col1 2067626E
-
-== Arr1 2067626E
-
 == More184 720B8870
 failed: Fehler beim Kompilieren: Ein Modul hat einen unzulässigen Typ
-== One 720B8870
-0
-== Vnt 720B8870
-
-== Obj1 720B8870
-
-== Col1 720B8870
-
-== Arr1 720B8870
-
 == More185 BC790438
 failed: Laufzeitfehler '5': Ungültiger Prozeduraufruf oder ungültiges Argument
-== One BC790438
-0
-== Vnt BC790438
-
-== Obj1 BC790438
-
-== Col1 BC790438
-
-== Arr1 BC790438
-
 == More186 26E013C9
 ok
-== One 26E013C9
-0
-== Vnt 26E013C9
-
-== Obj1 26E013C9
-
-== Col1 26E013C9
-
-== Arr1 26E013C9
-
 == More187 0D5F5F4F
 ok
-== One 0D5F5F4F
-0
-== Vnt 0D5F5F4F
-
-== Obj1 0D5F5F4F
-
-== Col1 0D5F5F4F
-
-== Arr1 0D5F5F4F
-
 == More188 A1B64A02
 failed: Fehler beim Kompilieren: Unzulässige Verwendung des Schlüsselworts New
-== One A1B64A02
-0
-== Vnt A1B64A02
-
-== Obj1 A1B64A02
-
-== Col1 A1B64A02
-
-== Arr1 A1B64A02
-
 == More189 29264B2B
 failed: Fehler beim Kompilieren: Ein Modul hat einen unzulässigen Typ
-== One 29264B2B
-0
-== Vnt 29264B2B
-
-== Obj1 29264B2B
-
-== Col1 29264B2B
-
-== Arr1 29264B2B
-
 == More190 1500CE93
 ok
-== One 1500CE93
-0
-== Vnt 1500CE93
-
-== Obj1 1500CE93
-
-== Col1 1500CE93
-
-== Arr1 1500CE93
-
 == More191 D108F85E
 failed: Fehler beim Kompilieren: Syntaxfehler
-== One D108F85E
-0
-== Vnt D108F85E
-
-== Obj1 D108F85E
-
-== Col1 D108F85E
-
-== Arr1 D108F85E
-
 == More192 FA80E955
 failed: Fehler beim Kompilieren: Benutzerdefinierter Typ nicht definiert
-== One FA80E955
-0
-== Vnt FA80E955
-
-== Obj1 FA80E955
-
-== Col1 FA80E955
-
-== Arr1 FA80E955
-
 == More193 1DFDB267
 failed: Fehler beim Kompilieren: Argument ist nicht optional
-== One 1DFDB267
-0
-== Vnt 1DFDB267
-
-== Obj1 1DFDB267
-
-== Col1 1DFDB267
-
-== Arr1 1DFDB267
-
 == More194 E48464D6
 ok
-== One E48464D6
-0
-== Vnt E48464D6
-
-== Obj1 E48464D6
-
-== Col1 E48464D6
-
-== Arr1 E48464D6
-
 == More195 3EB788CF
 failed: Fehler beim Kompilieren: Syntaxfehler
-== One 3EB788CF
-0
-== Vnt 3EB788CF
-
-== Obj1 3EB788CF
-
-== Col1 3EB788CF
-
-== Arr1 3EB788CF
-
 == More196 65D3FC33
 failed: Fehler beim Kompilieren: Syntaxfehler
-== One 65D3FC33
-0
-== Vnt 65D3FC33
-
-== Obj1 65D3FC33
-
-== Col1 65D3FC33
-
-== Arr1 65D3FC33
-
 == More197 77F4151F
 ok
-== One 77F4151F
-0
-== Vnt 77F4151F
-
-== Obj1 77F4151F
-
-== Col1 77F4151F
-
-== Arr1 77F4151F
-
 == More198 B3507D81
 failed: Fehler beim Kompilieren: Syntaxfehler
-== One B3507D81
-0
-== Vnt B3507D81
-
-== Obj1 B3507D81
-
-== Col1 B3507D81
-
-== Arr1 B3507D81
-
 == More199 CC4B34C0
 ok
-== One CC4B34C0
-0
-== Vnt CC4B34C0
-
-== Obj1 CC4B34C0
-
-== Col1 CC4B34C0
-
-== Arr1 CC4B34C0
-
 == More200 7FB96EBA
 ok
-== One 7FB96EBA
-0
-== Vnt 7FB96EBA
-
-== Obj1 7FB96EBA
-
-== Col1 7FB96EBA
-
-== Arr1 7FB96EBA
-
 == More201 62E6A532
 failed: Fehler beim Kompilieren: Variable nicht definiert
-== One 62E6A532
-0
-== Vnt 62E6A532
-
-== Obj1 62E6A532
-
-== Col1 62E6A532
-
-== Arr1 62E6A532
-
 == More202 9D6D6136
 failed: Fehler beim Kompilieren: Sub, Function oder Property erwartet
-== One 9D6D6136
-0
-== Vnt 9D6D6136
-
-== Obj1 9D6D6136
-
-== Col1 9D6D6136
-
-== Arr1 9D6D6136
-
 == More203 229E15F5
 ok
-== One 229E15F5
-0
-== Vnt 229E15F5
-
-== Obj1 229E15F5
-
-== Col1 229E15F5
-
-== Arr1 229E15F5
-
 == More204 6F7ADB28
 failed: Fehler beim Kompilieren: Nur benutzerdefinierte Typen, die in öffentlichen Objektmodulen definiert sind, können in den oder aus dem Typ Variant umgewandelt werden oder an eine zur Laufzeit auflösbare Funktion weitergeleitet werden.
-== One 6F7ADB28
-0
-== Vnt 6F7ADB28
-
-== Obj1 6F7ADB28
-
-== Col1 6F7ADB28
-
-== Arr1 6F7ADB28
-
 == More205 FEEF9936
 failed: Fehler beim Kompilieren: Nur benutzerdefinierte Typen, die in öffentlichen Objektmodulen definiert sind, können in den oder aus dem Typ Variant umgewandelt werden oder an eine zur Laufzeit auflösbare Funktion weitergeleitet werden.
-== One FEEF9936
-0
-== Vnt FEEF9936
-
-== Obj1 FEEF9936
-
-== Col1 FEEF9936
-
-== Arr1 FEEF9936
-
 == More206 B3870D51
 failed: Laufzeitfehler '13': Typen unverträglich
-== One B3870D51
-0
-== Vnt B3870D51
-
-== Obj1 B3870D51
-
-== Col1 B3870D51
-
-== Arr1 B3870D51
-
 == More207 511DE138
 failed: Laufzeitfehler '13': Typen unverträglich
-== One 511DE138
-0
-== Vnt 511DE138
-
-== Obj1 511DE138
-
-== Col1 511DE138
-
-== Arr1 511DE138
-
 == More208 46084F91
 ok
-== One 46084F91
-0
-== Vnt 46084F91
-
-== Obj1 46084F91
-
-== Col1 46084F91
-
-== Arr1 46084F91
-
 == More209 29199AD5
 failed: Fehler beim Kompilieren: Argumenttyp ByRef unverträglich
-== One 29199AD5
-0
-== Vnt 29199AD5
-
-== Obj1 29199AD5
-
-== Col1 29199AD5
-
-== Arr1 29199AD5
-
 == More210 2E2D034F
 failed: Fehler beim Kompilieren: Nur benutzerdefinierte Typen, die in öffentlichen Objektmodulen definiert sind, können in den oder aus dem Typ Variant umgewandelt werden oder an eine zur Laufzeit auflösbare Funktion weitergeleitet werden.
-== One 2E2D034F
-0
-== Vnt 2E2D034F
-
-== Obj1 2E2D034F
-
-== Col1 2E2D034F
-
-== Arr1 2E2D034F
-
 == More211 F5922648
 ok
-== One F5922648
-0
-== Vnt F5922648
-
-== Obj1 F5922648
-
-== Col1 F5922648
-
-== Arr1 F5922648
-
 == More212 85FE1260
 failed: Laufzeitfehler '450': Falsche Anzahl an Argumenten oder ungültige Zuweisung zu einer Eigenschaft
-== One 85FE1260
-0
-== Vnt 85FE1260
-
-== Obj1 85FE1260
-
-== Col1 85FE1260
-
-== Arr1 85FE1260
-
 == More213 94E8E315
 failed: Laufzeitfehler '91': Objektvariable oder With-Blockvariable nicht festgelegt
-== One 94E8E315
-0
-== Vnt 94E8E315
-
-== Obj1 94E8E315
-
-== Col1 94E8E315
-
-== Arr1 94E8E315
-
 == More214 9507AAFE
 ok
-== One 9507AAFE
-0
-== Vnt 9507AAFE
-
-== Obj1 9507AAFE
-
-== Col1 9507AAFE
-
-== Arr1 9507AAFE
-
 == More215 9B964A79
 failed: Fehler beim Kompilieren: Unzulässige Verwendung eines Objekts
-== One 9B964A79
-0
-== Vnt 9B964A79
-
-== Obj1 9B964A79
-
-== Col1 9B964A79
-
-== Arr1 9B964A79
-
 == More216 361636CE
 failed: Fehler beim Kompilieren: Argument ist nicht optional
-== One 361636CE
-0
-== Vnt 361636CE
-
-== Obj1 361636CE
-
-== Col1 361636CE
-
-== Arr1 361636CE
-
 == More217 801F9992
 ok
-== One 801F9992
-0
-== Vnt 801F9992
-
-== Obj1 801F9992
-
-== Col1 801F9992
-
-== Arr1 801F9992
-
 == More218 1CC4322F
 ok
-== One 1CC4322F
-0
-== Vnt 1CC4322F
-
-== Obj1 1CC4322F
-
-== Col1 1CC4322F
-
-== Arr1 1CC4322F
-
 == More219 FDECF9FA
 failed: Fehler beim Kompilieren: Nur benutzerdefinierte Typen, die in öffentlichen Objektmodulen definiert sind, können in den oder aus dem Typ Variant umgewandelt werden oder an eine zur Laufzeit auflösbare Funktion weitergeleitet werden.
-== One FDECF9FA
-0
-== Vnt FDECF9FA
-
-== Obj1 FDECF9FA
-
-== Col1 FDECF9FA
-
-== Arr1 FDECF9FA
-
 == More220 6AB8A9E1
 failed: Fehler beim Kompilieren: Unzulässige Verwendung eines Objekts
-== One 6AB8A9E1
-0
-== Vnt 6AB8A9E1
-
-== Obj1 6AB8A9E1
-
-== Col1 6AB8A9E1
-
-== Arr1 6AB8A9E1
-
 == More221 AF073DB6
 failed: Fehler beim Kompilieren: Objekt erforderlich
-== One AF073DB6
-0
-== Vnt AF073DB6
-
-== Obj1 AF073DB6
-
-== Col1 AF073DB6
-
-== Arr1 AF073DB6
-
 == More222 8E12AFCF
 failed: Fehler beim Kompilieren: Typen unverträglich
-== One 8E12AFCF
-0
-== Vnt 8E12AFCF
-
-== Obj1 8E12AFCF
-
-== Col1 8E12AFCF
-
-== Arr1 8E12AFCF
-
-== One 82B8B37A
-0
-== Vnt 82B8B37A
-
-== Obj1 82B8B37A
-
-== Col1 82B8B37A
-
-== Arr1 82B8B37A
-
-== One 55581603
-0
-== Vnt 55581603
-
-== Obj1 55581603
-
-== Col1 55581603
-
-== Arr1 55581603
-
-== One 5796F230
-0
-== Vnt 5796F230
-
-== Obj1 5796F230
-
-== Col1 5796F230
-
-== Arr1 5796F230
-
-== One 1B4BAC43
-0
-== Vnt 1B4BAC43
-
-== Obj1 1B4BAC43
-
-== Col1 1B4BAC43
-
-== Arr1 1B4BAC43
-
-== One EC4060E5
-0
-== Vnt EC4060E5
-
-== Obj1 EC4060E5
-
-== Col1 EC4060E5
-
-== Arr1 EC4060E5
-
-== One 4F2CD3A6
-0
-== Vnt 4F2CD3A6
-
-== Obj1 4F2CD3A6
-
-== Col1 4F2CD3A6
-
-== Arr1 4F2CD3A6
-
-== One 246337AC
-0
-== Vnt 246337AC
-
-== Obj1 246337AC
-
-== Col1 246337AC
-
-== Arr1 246337AC
-
-== One E564024A
-0
-== Vnt E564024A
-
-== Obj1 E564024A
-
-== Col1 E564024A
-
-== Arr1 E564024A
-
-== One 6DC62CE0
-0
-== Vnt 6DC62CE0
-
-== Obj1 6DC62CE0
-
-== Col1 6DC62CE0
-
-== Arr1 6DC62CE0
-
-== One D9A1F195
-0
-== Vnt D9A1F195
-
-== Obj1 D9A1F195
-
-== Col1 D9A1F195
-
-== Arr1 D9A1F195
-
-== One FFEF24ED
-0
-== Vnt FFEF24ED
-
-== Obj1 FFEF24ED
-
-== Col1 FFEF24ED
-
-== Arr1 FFEF24ED
-
-== One CC75A0D7
-0
-== Vnt CC75A0D7
-
-== Obj1 CC75A0D7
-
-== Col1 CC75A0D7
-
-== Arr1 CC75A0D7
-
-== One 8BA765E7
-0
-== Vnt 8BA765E7
-
-== Obj1 8BA765E7
-
-== Col1 8BA765E7
-
-== Arr1 8BA765E7
-
-== One 12011467
-0
-== Vnt 12011467
-
-== Obj1 12011467
-
-== Col1 12011467
-
-== Arr1 12011467
-
-== One 96857946
-0
-== Vnt 96857946
-
-== Obj1 96857946
-
-== Col1 96857946
-
-== Arr1 96857946
-
-== One 0B5F9AEB
-0
-== Vnt 0B5F9AEB
-
-== Obj1 0B5F9AEB
-
-== Col1 0B5F9AEB
-
-== Arr1 0B5F9AEB
-
-== One 577F1030
-0
-== Vnt 577F1030
-
-== Obj1 577F1030
-
-== Col1 577F1030
-
-== Arr1 577F1030
-
-== One 07C80F01
-0
-== Vnt 07C80F01
-
-== Obj1 07C80F01
-
-== Col1 07C80F01
-
-== Arr1 07C80F01
-
-== One D242B957
-0
-== Vnt D242B957
-
-== Obj1 D242B957
-
-== Col1 D242B957
-
-== Arr1 D242B957
-
-== One 07F1DEB8
-0
-== Vnt 07F1DEB8
-
-== Obj1 07F1DEB8
-
-== Col1 07F1DEB8
-
-== Arr1 07F1DEB8
-
-== One C0D2F522
-0
-== Vnt C0D2F522
-
-== Obj1 C0D2F522
-
-== Col1 C0D2F522
-
-== Arr1 C0D2F522
-
-== One FADA073D
-0
-== Vnt FADA073D
-
-== Obj1 FADA073D
-
-== Col1 FADA073D
-
-== Arr1 FADA073D
-
-== One 29EEAC55
-0
-== Vnt 29EEAC55
-
-== Obj1 29EEAC55
-
-== Col1 29EEAC55
-
-== Arr1 29EEAC55
-
-== One 50040D93
-0
-== Vnt 50040D93
-
-== Obj1 50040D93
-
-== Col1 50040D93
-
-== Arr1 50040D93
-
-== One 4F6F15BD
-0
-== Vnt 4F6F15BD
-
-== Obj1 4F6F15BD
-
-== Col1 4F6F15BD
-
-== Arr1 4F6F15BD
-
-== One E43FB38F
-0
-== Vnt E43FB38F
-
-== Obj1 E43FB38F
-
-== Col1 E43FB38F
-
-== Arr1 E43FB38F
-
-== One F99E77DC
-0
-== Vnt F99E77DC
-
-== Obj1 F99E77DC
-
-== Col1 F99E77DC
-
-== Arr1 F99E77DC
-
-== One 30C5DFCB
-0
-== Vnt 30C5DFCB
-
-== Obj1 30C5DFCB
-
-== Col1 30C5DFCB
-
-== Arr1 30C5DFCB
-
-== One 536715A7
-0
-== Vnt 536715A7
-
-== Obj1 536715A7
-
-== Col1 536715A7
-
-== Arr1 536715A7
-
-== One 2BF44948
-0
-== Vnt 2BF44948
-
-== Obj1 2BF44948
-
-== Col1 2BF44948
-
-== Arr1 2BF44948
-
-== One D10CD31A
-0
-== Vnt D10CD31A
-
-== Obj1 D10CD31A
-
-== Col1 D10CD31A
-
-== Arr1 D10CD31A
-
-== One 38C95ADF
-0
-== Vnt 38C95ADF
-
-== Obj1 38C95ADF
-
-== Col1 38C95ADF
-
-== Arr1 38C95ADF
-
-== One D899B72F
-0
-== Vnt D899B72F
-
-== Obj1 D899B72F
-
-== Col1 D899B72F
-
-== Arr1 D899B72F
-
-== One 2BD0DF70
-0
-== Vnt 2BD0DF70
-
-== Obj1 2BD0DF70
-
-== Col1 2BD0DF70
-
-== Arr1 2BD0DF70
-
-== One F520CD77
-0
-== Vnt F520CD77
-
-== Obj1 F520CD77
-
-== Col1 F520CD77
-
-== Arr1 F520CD77
-
-== One 4B2610D8
-0
-== Vnt 4B2610D8
-
-== Obj1 4B2610D8
-
-== Col1 4B2610D8
-
-== Arr1 4B2610D8
-
-== One 96B2E363
-0
-== Vnt 96B2E363
-
-== Obj1 96B2E363
-
-== Col1 96B2E363
-
-== Arr1 96B2E363
-
-== One 423EAC8C
-0
-== Vnt 423EAC8C
-
-== Obj1 423EAC8C
-
-== Col1 423EAC8C
-
-== Arr1 423EAC8C
-
-== One 59BB32BB
-0
-== Vnt 59BB32BB
-
-== Obj1 59BB32BB
-
-== Col1 59BB32BB
-
-== Arr1 59BB32BB
-
-== One 4006D9F8
-0
-== Vnt 4006D9F8
-
-== Obj1 4006D9F8
-
-== Col1 4006D9F8
-
-== Arr1 4006D9F8
-
-== One 17DC3A1C
-0
-== Vnt 17DC3A1C
-
-== Obj1 17DC3A1C
-
-== Col1 17DC3A1C
-
-== Arr1 17DC3A1C
-
-== One 817958AF
-0
-== Vnt 817958AF
-
-== Obj1 817958AF
-
-== Col1 817958AF
-
-== Arr1 817958AF
-
-== One 78CFF360
-0
-== Vnt 78CFF360
-
-== Obj1 78CFF360
-
-== Col1 78CFF360
-
-== Arr1 78CFF360
-
-== One D069E2EA
-0
-== Vnt D069E2EA
-
-== Obj1 D069E2EA
-
-== Col1 D069E2EA
-
-== Arr1 D069E2EA
-
-== One 0BF4AA99
-0
-== Vnt 0BF4AA99
-
-== Obj1 0BF4AA99
-
-== Col1 0BF4AA99
-
-== Arr1 0BF4AA99
-
-== One B9EB138C
-0
-== Vnt B9EB138C
-
-== Obj1 B9EB138C
-
-== Col1 B9EB138C
-
-== Arr1 B9EB138C
-
-== One 372BEF4D
-0
-== Vnt 372BEF4D
-
-== Obj1 372BEF4D
-
-== Col1 372BEF4D
-
-== Arr1 372BEF4D
-
-== One 329F02FD
-0
-== Vnt 329F02FD
-
-== Obj1 329F02FD
-
-== Col1 329F02FD
-
-== Arr1 329F02FD
-
-== One E6C8D77A
-0
-== Vnt E6C8D77A
-
-== Obj1 E6C8D77A
-
-== Col1 E6C8D77A
-
-== Arr1 E6C8D77A
-
-== One DA2A5CF6
-0
-== Vnt DA2A5CF6
-
-== Obj1 DA2A5CF6
-
-== Col1 DA2A5CF6
-
-== Arr1 DA2A5CF6
-
-== One D0270A8E
-0
-== Vnt D0270A8E
-
-== Obj1 D0270A8E
-
-== Col1 D0270A8E
-
-== Arr1 D0270A8E
-
+== More223 82B8B37A
+failed: Ausnahmefehler aufgetreten. (0x80020009 (DISP_E_EXCEPTION))
+== More224 55581603
+failed: Fehler beim Kompilieren: Nur benutzerdefinierte Typen, die in öffentlichen Objektmodulen definiert sind, können in den oder aus dem Typ Variant umgewandelt werden oder an eine zur Laufzeit auflösbare Funktion weitergeleitet werden.
+== More225 5796F230
+failed: Fehler beim Kompilieren: Nur benutzerdefinierte Typen, die in öffentlichen Objektmodulen definiert sind, können in den oder aus dem Typ Variant umgewandelt werden oder an eine zur Laufzeit auflösbare Funktion weitergeleitet werden.
+== More226 1B4BAC43
+failed: Fehler beim Kompilieren: Nur benutzerdefinierte Typen, die in öffentlichen Objektmodulen definiert sind, können in den oder aus dem Typ Variant umgewandelt werden oder an eine zur Laufzeit auflösbare Funktion weitergeleitet werden.
+== More227 EC4060E5
+failed: Fehler beim Kompilieren: Typen unverträglich
+== More228 4F2CD3A6
+failed: Fehler beim Kompilieren: Argument ist nicht optional
+== More229 246337AC
+failed: Fehler beim Kompilieren: Argument ist nicht optional
+== More230 E564024A
+failed: Laufzeitfehler '450': Falsche Anzahl an Argumenten oder ungültige Zuweisung zu einer Eigenschaft
+== More231 6DC62CE0
+failed: Fehler beim Kompilieren: Syntaxfehler
+== More232 D9A1F195
+failed: Fehler beim Kompilieren: Argument ist nicht optional
+== More233 FFEF24ED
+failed: Fehler beim Kompilieren: Unzulässige Verwendung eines Objekts
+== More234 CC75A0D7
+failed: Fehler beim Kompilieren: Argument ist nicht optional
+== More235 8BA765E7
+failed: Fehler beim Kompilieren: Argument ist nicht optional
+== More236 12011467
+failed: Laufzeitfehler '450': Falsche Anzahl an Argumenten oder ungültige Zuweisung zu einer Eigenschaft
+== More237 96857946
+failed: Fehler beim Kompilieren: Argument ist nicht optional
+== More238 0B5F9AEB
+failed: Laufzeitfehler '450': Falsche Anzahl an Argumenten oder ungültige Zuweisung zu einer Eigenschaft
+== More239 577F1030
+failed: Fehler beim Kompilieren: Argument ist nicht optional
+== More240 07C80F01
+failed: Fehler beim Kompilieren: Argument ist nicht optional
+== More241 D242B957
+failed: Fehler beim Kompilieren: Argument ist nicht optional
+== More242 07F1DEB8
+failed: Fehler beim Kompilieren: Typen unverträglich
+== More243 C0D2F522
+failed: Fehler beim Kompilieren: Argument ist nicht optional
+== More244 FADA073D
+failed: Fehler beim Kompilieren: Typen unverträglich
+== More245 29EEAC55
+failed: Fehler beim Kompilieren: Typen unverträglich
+== More246 50040D93
+failed: Fehler beim Kompilieren: Typen unverträglich
+== More247 4F6F15BD
+failed: Laufzeitfehler '91': Objektvariable oder With-Blockvariable nicht festgelegt
+== More248 E43FB38F
+failed: Laufzeitfehler '91': Objektvariable oder With-Blockvariable nicht festgelegt
+== More249 F99E77DC
+failed: Fehler beim Kompilieren: Argumenttyp ByRef unverträglich
+== More250 30C5DFCB
+failed: Laufzeitfehler '91': Objektvariable oder With-Blockvariable nicht festgelegt
+== More251 536715A7
+failed: Fehler beim Kompilieren: Typen unverträglich
+== More252 2BF44948
+failed: Fehler beim Kompilieren: Zuweisung zu einer Konstanten nicht zulässig
+== More253 D10CD31A
+ok
+== More254 38C95ADF
+failed: Fehler beim Kompilieren: Variable nicht definiert
+== More255 D899B72F
+failed: Fehler beim Kompilieren: Konstanter Ausdruck erforderlich
+== More256 2BD0DF70
+ok
+== More257 F520CD77
+failed: Fehler beim Kompilieren: Überlauf
+== More258 4B2610D8
+failed: Fehler beim Kompilieren: Division durch Null
+== More259 96B2E363
+failed: Fehler beim Kompilieren: Konstanter Ausdruck erforderlich
+== More260 423EAC8C
+failed: Fehler beim Kompilieren: Konstanter Ausdruck erforderlich
+== More261 59BB32BB
+failed: Fehler beim Kompilieren: Syntaxfehler
+== More262 4006D9F8
+failed: Fehler beim Kompilieren: Mehrfachdeklaration im aktuellen Gültigkeitsbereich
+== More263 17DC3A1C
+failed: Fehler beim Kompilieren: Variable nicht definiert
+== More264 817958AF
+failed: Fehler beim Kompilieren: Syntaxfehler
+== More265 78CFF360
+failed: Fehler beim Kompilieren: Syntaxfehler
+== More266 D069E2EA
+failed: Fehler beim Kompilieren: Ungültiger Datentyp für Konstante
+== More267 0BF4AA99
+failed: Fehler beim Kompilieren: Mehrfachdeklaration im aktuellen Gültigkeitsbereich
+== More268 B9EB138C
+ok
+== More269 372BEF4D
+failed: Fehler beim Kompilieren: Nach End Sub, End Function oder End Property können nur Kommentare stehen
+== More270 329F02FD
+ok
+== More271 E6C8D77A
+ok
+== More272 DA2A5CF6
+failed: Fehler beim Kompilieren: Konstanter Ausdruck erforderlich
+== More273 D0270A8E
+failed: Fehler beim Kompilieren: Syntaxfehler

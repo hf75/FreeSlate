@@ -19,6 +19,8 @@ static class FileStatements
             else
                 a.Machine.Files.CloseAll();
         });
+        m.Sub("NeedFile(File As Any)", a => File(a));
+        m.Sub("NeedObject(Object As Any)", a => _ = a[0] is { kind: VbaKind.Object, o: not null } ? 0 : throw VbaErrors.Raise(VbaErrors.ObjectRequired));
         m.Sub("PrintItems(File As Any, EndsLine As Any, Items As Any)", a => PrintAll(a, Print));
         m.Sub("WriteItems(File As Any, EndsLine As Any, Items As Any)", a => PrintAll(a, Write));
         m.Sub("RenameFile(From As Any, To As Any)", Rename);

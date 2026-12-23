@@ -1,4 +1,4 @@
-# hash=unfinished excel=16.0.20625 asked=2026-12-23
+# hash=EEDABB46F2F910C3 excel=16.0.20625 asked=2026-12-23
 == Contract1 25A5FB80
 failed: Fehler beim Kompilieren: Deklaration der Prozedur entspricht nicht der Beschreibung eines Ereignisses oder einer Prozedur mit demselben Namen
 == Contract2 B2D21600
@@ -545,3 +545,81 @@ failed: Fehler beim Kompilieren: Typen unverträglich
 failed: Fehler beim Kompilieren: Typen unverträglich
 == Move78 805082F1
 failed: Fehler beim Kompilieren: Typen unverträglich
+== Move79 FFE97A0F
+failed: Fehler beim Kompilieren: Typen unverträglich
+== Move80 A246D140
+failed: Laufzeitfehler '52': Dateiname oder -nummer falsch
+== Move81 47084D13
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Move82 CAC90BBE
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Move83 510481A5
+failed: Laufzeitfehler '52': Dateiname oder -nummer falsch
+== Move84 B8A3094F
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Move85 22AB8089
+failed: Ausnahmefehler aufgetreten. (0x80020009 (DISP_E_EXCEPTION))
+== Move86 02EF77AA
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Move87 4BAFDD75
+ok
+== Move88 E5C1675E
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Move89 F4183629
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Move90 4F0D12E8
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Move91 4B163A37
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Move92 AACFD9C5
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Deep1 E117F28E
+ok
+== Deep2 B6DF745A
+ok
+== Deep3 E4A4437A
+ok
+== Deep4 2CE8AF7A
+ok
+== Deep5 52650BA3
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Deep6 3C9F6E59
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Deep7 41A49208
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Deep8 9B83FA9C
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Deep9 78F60482
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Deep10 941BAF8F
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Deep11 8CCA368A
+ok
+== Deep12 9112D844
+ok
+== Deep13 5E1A9223
+ok
+== Deep14 59FA6371
+ok
+== Deep15 0403789C
+ok
+== Deep16 8D37EB38
+ok
+== Deep17 0036F387
+ok
+== Deep18 932BE78F
+ok
+== Deep19 106ABADF
+ok
+== Deep20 33BFF7E6
+ok
+== Deep21 A54562BB
+failed: Laufzeitfehler '7': Nicht genügend Speicher
+== Deep22 83E6D4BD
+ok
+== Deep23 7C1F3745
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Deep24 A98BCF5B
+ok
+== Deep25 D4DB4F60
+failed: Fehler beim Kompilieren: Syntaxfehler

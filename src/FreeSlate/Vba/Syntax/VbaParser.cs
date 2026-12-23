@@ -6,8 +6,8 @@ namespace FreeSlate.Vba.Syntax;
 /// </summary>
 sealed partial class VbaParser
 {
-    /// <summary>How deep blocks and expressions may stand in each other: a text is data, and nobody writes that.</summary>
-    const int MostNested = 200;
+    /// <summary>How deep blocks may stand in each other, and expressions: a text is data, and nobody writes that. (Office takes the 500 parentheses that fit into one line.)</summary>
+    const int MostNested = 200, MostInExpression = 2000;
 
     readonly string name, text;
     readonly ModuleSyntax module;
@@ -187,11 +187,11 @@ sealed partial class VbaParser
         return names[made] = made;
     }
 
-    /// <summary>Takes a name a program gives itself: no word of the language, or one in brackets.</summary>
-    (string Name, char Suffix, int Start, int End) TakeName(VbaErrorCode otherwise = VbaErrorCode.ExpectedName)
+    /// <summary>Takes a name a program gives itself: no word of the language. In brackets only a type and the members of an enumeration can stand where they are declared.</summary>
+    (string Name, char Suffix, int Start, int End) TakeName(VbaErrorCode otherwise = VbaErrorCode.ExpectedName, bool canBeBracketed = false)
     {
         var token = Current;
-        if (token.Kind == VbaTokenKind.Bracketed)
+        if (token.Kind == VbaTokenKind.Bracketed && canBeBracketed)
         {
             at++;
             return ((string)token.Value!, '\0', token.Start, token.End);
@@ -234,10 +234,13 @@ sealed partial class VbaParser
         }
     }
 
-    void Declared(Declaration declaration)
+    void Declared(Declaration declaration, bool hasEnd = true)
     {
-        NeedEnd();
-        if (module.Procedures.Count > 0 && current == null && declaration is not AttributeDeclaration)
+        // Behind a block without its end stands a procedure, in the next line.
+        if (hasEnd)
+            NeedEnd();
+        // What a class raises and implements it may say behind its procedures too.
+        if (module.Procedures.Count > 0 && current == null && declaration is not (AttributeDeclaration or EventDeclaration or ImplementsDeclaration))
             Note(VbaErrorCode.OnlyCommentsAfterEnd, declaration.Start, declaration.End);
         module.Declarations.Add(declaration);
     }
@@ -286,11 +289,15 @@ sealed partial class VbaParser
         switch (token.Word)
         {
             case VbaWord.Sub or VbaWord.Function when token.Kind == VbaTokenKind.Keyword:
-                ReadProcedure(start, access, isStatic, startsLine);
-                return;
             case VbaWord.Property when Next.Word is VbaWord.Get or VbaWord.Let or VbaWord.Set && Next.Kind == VbaTokenKind.Keyword:
+                // A standard module has no friends.
+                if (access == Access.Friend && isStandard)
+                    Note(VbaErrorCode.Syntax, start, token.End, ofModule: true);
                 ReadProcedure(start, access, isStatic, startsLine);
                 return;
+            case VbaWord.Property when Next.Kind == VbaTokenKind.Name:
+                at++;
+                throw Unexpected(VbaErrorCode.Expected, "Get, Let, Set");
         }
         if (access == Access.Friend)
             throw Unexpected(VbaErrorCode.Expected, "Function, Property, Sub");
@@ -544,7 +551,7 @@ sealed partial class VbaParser
             }
             return new TypeReference(start, LastEnd, null, VbaWords.Text(token.Word)) { IsNew = isNew, Word = token.Word, Length = length };
         }
-        var (name, suffix, _, _) = TakeName(VbaErrorCode.Expected);
+        var (name, suffix, _, _) = TakeName(VbaErrorCode.Expected, canBeBracketed: true);
         if (suffix != '\0')
             throw new Refused(VbaErrorCode.Syntax, token.Start, token.End, null);
         string? library = null, project = null;
@@ -552,7 +559,7 @@ sealed partial class VbaParser
         {
             if (project != null)
                 throw Unexpected(VbaErrorCode.ExpectedEndOfStatement);
-            (project, library, name) = (library, name, TakeName().Name);
+            (project, library, name) = (library, name, TakeName(canBeBracketed: true).Name);
         }
         return new TypeReference(start, LastEnd, library, name) { IsNew = isNew, Project = project, Word = library == null && token.Word == VbaWord.Object ? VbaWord.Object : VbaWord.None };
     }
@@ -564,13 +571,15 @@ sealed partial class VbaParser
         NeedEnd();
         var fields = new List<Declarator>();
         var before = module.Errors.Count;
+        var hasEnd = true;
         while (true)
         {
             try
             {
                 if (AtFileEnd || AtProcedureEnd || StartsProcedure())
                 {
-                    Note(VbaErrorCode.TypeWithoutEnd, start, headEnd);
+                    Note(VbaErrorCode.TypeWithoutEnd, start, headEnd, ofModule: true);
+                    hasEnd = false;
                     break;
                 }
                 if (AtEnd)
@@ -602,7 +611,7 @@ sealed partial class VbaParser
         }
         if (fields.Count == 0 && module.Errors.Count == before)
             Note(VbaErrorCode.EmptyType, start, headEnd);
-        Declared(new TypeDeclaration(start, LastEnd, access, name, fields) { NameStart = nameStart });
+        Declared(new TypeDeclaration(start, LastEnd, access, name, fields) { NameStart = nameStart }, hasEnd);
     }
 
     void ReadEnumBlock(int start, Access access)
@@ -612,13 +621,15 @@ sealed partial class VbaParser
         NeedEnd();
         var members = new List<Declarator>();
         var before = module.Errors.Count;
+        var hasEnd = true;
         while (true)
         {
             try
             {
                 if (AtFileEnd || AtProcedureEnd || StartsProcedure())
                 {
-                    Note(VbaErrorCode.EnumWithoutEnd, start, headEnd);
+                    Note(VbaErrorCode.EnumWithoutEnd, start, headEnd, ofModule: true);
+                    hasEnd = false;
                     break;
                 }
                 if (AtEnd)
@@ -632,7 +643,7 @@ sealed partial class VbaParser
                     throw Unexpected(VbaErrorCode.InvalidInsideEnum);
                 else
                 {
-                    var (member, suffix, memberStart, memberEnd) = TakeName();
+                    var (member, suffix, memberStart, memberEnd) = TakeName(canBeBracketed: true);
                     if (suffix != '\0')
                         throw new Refused(VbaErrorCode.InvalidInsideEnum, memberStart, memberEnd, null);
                     var value = Try('=') ? ReadExpression() : null;
@@ -649,7 +660,7 @@ sealed partial class VbaParser
         }
         if (members.Count == 0 && module.Errors.Count == before)
             Note(VbaErrorCode.EmptyEnum, start, headEnd);
-        Declared(new EnumDeclaration(start, LastEnd, access, name, members) { NameStart = nameStart });
+        Declared(new EnumDeclaration(start, LastEnd, access, name, members) { NameStart = nameStart }, hasEnd);
     }
 
     DeclareDeclaration ReadDeclare(int start, Access access)
@@ -744,6 +755,8 @@ sealed partial class VbaParser
         }
         while (Try(','));
         Need(')');
+        if (parameters.Count > 60)
+            throw new Refused(VbaErrorCode.TooManyParameters, parameters[60].Start, parameters[60].End, null);
         for (var i = 0; i < parameters.Count; i++)
         {
             var parameter = parameters[i];

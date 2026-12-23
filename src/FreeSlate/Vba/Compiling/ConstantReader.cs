@@ -23,9 +23,13 @@ enum ConstantUse : byte
 /// <param name="use">What it is for.</param>
 sealed class ConstantReader(Program program, ProgramModule module, Func<string, Symbol?>? local, ConstantUse use = ConstantUse.Value)
 {
+    /// <summary>Where the name being looked up stands.</summary>
+    int at;
+
     /// <summary>The value and its type; null where it is no constant, which is noted.</summary>
     public (VbaValue Value, DataType Type)? Read(Expression expression)
     {
+        at = expression.Start;
         switch (expression)
         {
             case LiteralExpression literal:
@@ -36,9 +40,9 @@ sealed class ConstantReader(Program program, ProgramModule module, Func<string, 
                 return Find(name.Name) ?? (use == ConstantUse.Member || !module.IsExplicit || IsKnown(name.Name) ? Wrong(expression) : Wrong(expression, VbaErrorCode.VariableNotDefined, name.Name));
             case MemberExpression { Bang: false } member:
                 return Member(member) ?? Wrong(expression);
-            case IndexExpression { Target: NameExpression { Name: var function }, Arguments: [{ Name: null, Value: { } text }] } when use == ConstantUse.Bound && function.Equals("Len", StringComparison.OrdinalIgnoreCase):
-                // "Dim a(Len("ab"))" is fine, "Const C = Len("ab")" is not.
-                return Read(text) is { } measured ? Work(expression, () => Syntax.ConstantFunctions.Call("Len", measured.Value)) : null;
+            case IndexExpression { Target: NameExpression { Name: var function }, Arguments: [{ Name: null, Value: { } text }] } when use == ConstantUse.Bound && VbaWords.Find(function) is VbaWord.Len or VbaWord.LenB or VbaWord.Abs or VbaWord.Int or VbaWord.Fix or VbaWord.Sgn:
+                // "Dim a(Len("ab"))" and "Dim a(Abs(-3))" are fine, "Const C = Len("ab")" is not, nor "Dim a(Asc("a"))".
+                return Read(text) is { } measured ? Work(expression, () => Syntax.ConstantFunctions.Call(VbaWords.Text(VbaWords.Find(function)), measured.Value)) : null;
             case UnaryExpression unary:
                 if (Read(unary.Operand) is not { } operand)
                     return null;
@@ -114,9 +118,12 @@ sealed class ConstantReader(Program program, ProgramModule module, Func<string, 
         if (local?.Invoke(name) is { } mine)
             return mine is ConstantSymbol own ? Of(own) : null;
         if (module.Names.TryGetValue(name, out var symbol))
-            return symbol is ConstantSymbol constant ? Of(constant) : null;
+            return symbol is ConstantSymbol constant && IsBefore(constant) ? Of(constant) : null;
         return program.FindGlobal(name, module) switch { ConstantSymbol other => Of(other), VbaValue value => Of(value), _ => null };
     }
+
+    /// <summary>Whether a constant stands before the one being worked out: a module's own are known from their declaration on, those of others from the first.</summary>
+    bool IsBefore(ConstantSymbol constant) => constant.Module != module || constant.Start < at;
 
     /// <summary>"Enum.Member", "Module.Constant", "Library.Enum.Member".</summary>
     (VbaValue, DataType)? Member(MemberExpression member)
@@ -145,7 +152,7 @@ sealed class ConstantReader(Program program, ProgramModule module, Func<string, 
         switch (owner)
         {
             case EnumSymbol own:
-                return own.Members.Find(m => m.Name.Equals(name, StringComparison.OrdinalIgnoreCase)) is { } found ? Of(found) : null;
+                return own.Members.Find(m => m.Name.Equals(name, StringComparison.OrdinalIgnoreCase)) is { } found && IsBefore(found) ? Of(found) : null;
             case VbaEnumeration enumeration:
                 foreach (var (known, value) in enumeration.Members)
                 {

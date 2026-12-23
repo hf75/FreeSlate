@@ -54,9 +54,9 @@ public sealed class VbaParameter
 
     /// <summary>
     /// Whether two declarations ask for the same: as many parameters, of the same types, by reference or not. The procedures of a property have the names in common too; one may have
-    /// optional ones where the other has not.
+    /// optional ones where the other has not. What handles an event or implements an interface has the same optional ones, with the same values.
     /// </summary>
-    internal static bool AreSame(IReadOnlyList<VbaParameter> some, IReadOnlyList<VbaParameter> others, bool withNames = false)
+    internal static bool AreSame(IReadOnlyList<VbaParameter> some, IReadOnlyList<VbaParameter> others, bool withNames = false, bool withDefaults = false)
     {
         if (some.Count != others.Count)
             return false;
@@ -64,6 +64,8 @@ public sealed class VbaParameter
         {
             var (one, other) = (some[i], others[i]);
             if (one.IsByRef != other.IsByRef || one.IsParamArray != other.IsParamArray || !IsSame(one.Type, other.Type) || withNames && !one.Name.Equals(other.Name, StringComparison.OrdinalIgnoreCase))
+                return false;
+            if (withDefaults && (one.IsOptional != other.IsOptional || one.Default.kind != other.Default.kind || one.Default.ToString() != other.Default.ToString()))
                 return false;
         }
         return true;

@@ -267,11 +267,14 @@ sealed partial class VbaParser
                     at += 2;
                     var file = ReadFileNumber(needsSign: true);
                     Need(',');
-                    return new FileStatement(start, LastEnd, FileKind.LineInput, file, [ReadPostfix()]) { End = LastEnd };
+                    return new FileStatement(start, LastEnd, FileKind.LineInput, file, [ReadTarget()]) { End = LastEnd };
+                case VbaWord.Line when Next.Is('(') && BehindParentheses(at + 1).Is('-') || Next.Word == VbaWord.Step || Next.Is('-') && tokens[at + 2].Is('('):
+                    at++;
+                    return ReadDrawing(start, null, token.Word);
                 case VbaWord.Width when Next.Is('#') || Next.Kind is VbaTokenKind.Number or VbaTokenKind.Text or VbaTokenKind.Name:
                     at++;
                     return ReadFile(start, FileKind.Width);
-                case VbaWord.Name when StartsOperand(Next) && !Next.Is('(') || Next.Is('(') && Is(BehindParentheses(at + 1), VbaWord.As):
+                case VbaWord.Name when StartsOperand(Next) && !Next.Is('(') && !(Next.Is('.') && !Next.Spaced) || Next.Is('(') && Is(BehindParentheses(at + 1), VbaWord.As):
                     at++;
                     var from = ReadExpression();
                     Need(VbaWord.As);
@@ -424,12 +427,7 @@ sealed partial class VbaParser
                 var file = ReadFileNumber(needsSign: true);
                 var variables = new List<Expression?>();
                 while (Try(','))
-                {
-                    var variable = ReadPostfix();
-                    if (variable is LiteralExpression)
-                        throw new Refused(VbaErrorCode.Syntax, variable.Start, variable.End, null);
-                    variables.Add(variable);
-                }
+                    variables.Add(ReadTarget());
                 if (variables.Count == 0)
                     throw Unexpected(VbaErrorCode.Expected, ",");
                 return new FileStatement(start, LastEnd, FileKind.Input, file, variables);
@@ -438,7 +436,10 @@ sealed partial class VbaParser
                 var attribute = ReadAttribute();
                 current?.Attributes.Add(attribute);
                 return new EmptyStatement(start, LastEnd);
-            case VbaWord.Me or VbaWord.Date or VbaWord.String or VbaWord.DoEvents or VbaWord.PSet or VbaWord.Circle or VbaWord.Scale or VbaWord.Int or VbaWord.Fix or VbaWord.Seek or VbaWord.Tab:
+            case VbaWord.PSet or VbaWord.Circle or VbaWord.Scale:
+                at++;
+                return ReadDrawing(start, null, token.Word);
+            case VbaWord.Me or VbaWord.Date or VbaWord.String or VbaWord.DoEvents or VbaWord.Int or VbaWord.Fix or VbaWord.Seek or VbaWord.Tab:
                 return ReadAssignmentOrCall(start);
             case VbaWord.Private or VbaWord.Public or VbaWord.Friend or VbaWord.Global:
                 throw Unexpected(VbaErrorCode.InvalidAttribute);
@@ -495,7 +496,10 @@ sealed partial class VbaParser
     /// </summary>
     Statement ReadAssignmentOrCall(int start)
     {
+        isStatement = true;
         var target = ReadPostfix(out var lastParenthesis, out var beforeParenthesis);
+        if (target is MemberExpression { Bang: false } drawn && AtDrawing(out var method))
+            return ReadDrawing(start, drawn, method);
         if (Try('='))
             return new AssignStatement(start, LastEnd, target, ReadExpression(), false) { End = LastEnd };
         if (lastParenthesis >= 0)
@@ -510,6 +514,93 @@ sealed partial class VbaParser
             throw new Refused(VbaErrorCode.Syntax, target.Start, target.End, null);
         var arguments = AtEnd || IsWord(VbaWord.Else) ? [] : ReadArgumentList();
         return new CallStatement(start, LastEnd, target, arguments, false);
+    }
+
+    /// <summary>What a value is read into: something with a name, whatever that turns out to be.</summary>
+    Expression ReadTarget()
+    {
+        var target = ReadPostfix();
+        return target is LiteralExpression or ParenthesizedExpression ? throw new Refused(VbaErrorCode.Syntax, target.Start, target.End, null) : target;
+    }
+
+    /// <summary>Whether a member of an object is read that begins a statement: behind some names stands more than arguments then, see <see cref="ReadDrawing"/>.</summary>
+    bool isStatement;
+
+    /// <summary>
+    /// Whether the member just read is one of Basic's methods for printing and drawing with a list of its own behind it: "a.Print 5; 6", "a.Line (1, 2)-(3, 4)", "a.Circle (1, 2), 3".
+    /// </summary>
+    bool AtDrawing(out VbaWord method)
+    {
+        method = tokens[at - 1].Word;
+        return method switch
+        {
+            VbaWord.Print => HasSemicolon(),
+            VbaWord.PSet or VbaWord.Circle => Current.Is('(') || Current.Word == VbaWord.Step,
+            VbaWord.Line => Current.Is('(') && BehindParentheses(at).Is('-') || Current.Word == VbaWord.Step || Current.Is('-') && Next.Is('('),
+            VbaWord.Scale => Current.Is('(') && BehindParentheses(at).Is('-'),
+            _ => false,
+        };
+
+        bool HasSemicolon()
+        {
+            for (var i = at; tokens[i].Kind != VbaTokenKind.EndOfLine && !tokens[i].Is(':'); i++)
+            {
+                if (tokens[i].Is(';'))
+                    return true;
+            }
+            return false;
+        }
+    }
+
+    /// <summary>
+    /// The methods of forms and reports that Basic has a way of its own to write for: points in parentheses, Step before those that count from the last one, a line and a scale from one point to
+    /// another. They are calls with the numbers one after the other; objects of Office that know them are Access's reports. Without an object they mean nothing (measured).
+    /// </summary>
+    Statement ReadDrawing(int start, MemberExpression? target, VbaWord method)
+    {
+        var arguments = new List<Argument>();
+        if (method == VbaWord.Print)
+        {
+            var printed = ReadPrintItems(start, null, false);
+            foreach (var item in printed.Items)
+            {
+                if (item.Value != null)
+                    arguments.Add(new Argument(item.Value));
+            }
+            return new CallStatement(start, LastEnd, target!, arguments, false) { IsDrawing = true, HasSigns = true };
+        }
+        if (method == VbaWord.Scale && AtEnd)
+            return new CallStatement(start, LastEnd, (Expression?)target ?? new NameExpression(start, LastEnd, VbaWords.Text(method), '\0'), arguments, false) { IsDrawing = true };
+        if (!Current.Is('-'))
+            ReadPoint();
+        if (method is VbaWord.Line or VbaWord.Scale)
+        {
+            Need('-');
+            ReadPoint();
+        }
+        while (Try(','))
+        {
+            // "Line (1, 2)-(3, 4), , B": B draws a box and BF fills it.
+            if (method == VbaWord.Line && Current is { Kind: VbaTokenKind.Name } sign && TextOf(sign) is var letters && (letters.Equals("B", StringComparison.OrdinalIgnoreCase) || letters.Equals("BF", StringComparison.OrdinalIgnoreCase)))
+            {
+                at++;
+                arguments.Add(new Argument(new LiteralExpression(sign.Start, sign.End, VbaValue.Text(letters.ToUpperInvariant()))));
+            }
+            else
+                arguments.Add(new Argument(Current.Is(',') || AtEnd ? null : ReadExpression()));
+        }
+        return new CallStatement(start, LastEnd, (Expression?)target ?? new NameExpression(start, LastEnd, VbaWords.Text(method), '\0'), arguments, false) { IsDrawing = true };
+
+        void ReadPoint()
+        {
+            if (Current.Word == VbaWord.Step)
+                at++;
+            Need('(');
+            arguments.Add(new Argument(ReadExpression()));
+            Need(',');
+            arguments.Add(new Argument(ReadExpression()));
+            Need(')');
+        }
     }
 
     Statement ReadCall(int start)

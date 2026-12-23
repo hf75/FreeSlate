@@ -242,7 +242,7 @@ sealed partial class Execution
 
         int Most(int there, int given, in VbaValue length)
         {
-            if (start < 0 || start >= there && !(start == 0 && there == 0) || !length.IsMissing && length.bits < 0)
+            if (start < 0 || start >= there || !length.IsMissing && length.bits < 0)
                 throw VbaErrors.Invalid();
             var most = Math.Min(there - start, given);
             return (int)(length.IsMissing ? most : Math.Min(most, length.bits));

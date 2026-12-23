@@ -35,6 +35,7 @@ sealed partial class ProcedureCompiler
         if (labels.ContainsKey(label))
             return true;
         Note(VbaErrorCode.LabelNotDefined, place, label);
+        module.Errors[^1] = module.Errors[^1] with { FoundAt = VbaCompileError.AtTheEnd };
         return false;
     }
 
@@ -79,6 +80,7 @@ sealed partial class ProcedureCompiler
 
     void CompileStatement(Statement statement)
     {
+        module.At = statement.Start;
         switch (statement)
         {
             case EmptyStatement:
@@ -333,6 +335,13 @@ sealed partial class ProcedureCompiler
 
     void CompileLet(AssignStatement assign)
     {
+        // That nothing can be assigned to what a function gives is said before its arguments are looked at: "One(1) = 5".
+        if (assign.Target is IndexExpression { Target: NameExpression { Bracketed: false } named } && !variables.ContainsKey(named.Name) && Find(named.Name) is ProcedureGroup { Call: { IsFunction: true, Result: { IsArray: false } given } } && !MayBeObject(given))
+        {
+            Read(assign.Value);
+            Note(VbaErrorCode.AssignToFunction, assign.Target);
+            return;
+        }
         // A variable of the procedure takes the value right where it is worked out.
         if (assign.Target is NameExpression)
         {
@@ -374,7 +383,15 @@ sealed partial class ProcedureCompiler
 
     void CompileCall(CallStatement call)
     {
+        if (call.IsDrawing && call.Target is NameExpression)
+        {
+            Note(VbaErrorCode.MethodWithoutObject, call);
+            Discard(call.Arguments, DataType.Variant);
+            return;
+        }
         var place = Locate(call.Target, isCalled: true);
+        if (call.HasSigns && place.Call?.Object is { } printer)
+            CallFile("NeedObject", call, [printer]);
         if (place.Kind == PlaceKind.None)
         {
             Discard(call.Arguments, DataType.Variant);
@@ -382,7 +399,11 @@ sealed partial class ProcedureCompiler
         }
         if (place.Kind != PlaceKind.Call)
         {
-            Note(place.Variable != null || call.Target is NameExpression ? VbaErrorCode.ExpectedProcedure : VbaErrorCode.Syntax, call.Target, call.Target is NameExpression name ? name.Name : place.Variable?.Name);
+            // A library's constant is a property for Office, a constant of the program is none.
+            if (call.Target is NameExpression { Bracketed: false } constant && Find(constant.Name) is VbaValue)
+                Note(VbaErrorCode.InvalidUseOfProperty, call.Target, constant.Name);
+            else
+                Note(place.Variable != null || call.Target is NameExpression ? VbaErrorCode.ExpectedProcedure : VbaErrorCode.Syntax, call.Target, call.Target is NameExpression name ? name.Name : place.Variable?.Name);
             return;
         }
         var target = place.Call!;
@@ -833,6 +854,9 @@ sealed partial class ProcedureCompiler
         EmitLet(place, new Operand(text, DataType.Text, true), mid.Target, mid.Value);
     }
 
+    /// <summary>Whether a variable of a type is nothing but its bytes: no object, no Variant, no text or array that stands elsewhere. Only such types can be copied into another with LSet.</summary>
+    static bool IsData(DataType type) => type.IsArray ? type.Bounds != null && IsData(type.Element!) : type.IsRecord ? type.Record!.Fields.TrueForAll(f => IsData(f.Type)) : !type.IsObject && !type.IsVariant && (type.Kind != VbaKind.String || type.FixedLength > 0);
+
     void CompileAlign(AlignStatement align)
     {
         var place = Locate(align.Target);
@@ -842,8 +866,10 @@ sealed partial class ProcedureCompiler
             var source = Read(align.Value);
             if (align.Right)
                 Note(VbaErrorCode.TextRequired, align.Target);
-            else if (!source.Type.IsRecord)
+            else if (!source.Type.IsRecord || source.Type.Record != place.Type.Record && !(IsData(source.Type) && IsData(place.Type)))
                 Note(VbaErrorCode.TypeMismatch, align.Value);
+            else if (source.Type.Record == place.Type.Record)
+                Emit(Op.CopyRecord, Load(place).Slot, source.Slot);
             else
                 CallFile("CopyBytes", align, [Load(place), source]);
             return;
@@ -911,9 +937,9 @@ sealed partial class ProcedureCompiler
     /// <summary>Whether something can be read into a place; else that is noted. (A place nobody knows was noted already.)</summary>
     bool IsVariable(Place place, Expression expression)
     {
-        if (place.Kind is not (PlaceKind.None or PlaceKind.Value))
+        if (place.Kind is not (PlaceKind.None or PlaceKind.Value or PlaceKind.Call))
             return true;
-        if (place.Kind == PlaceKind.Value)
+        if (place.Kind != PlaceKind.None)
             Note(VbaErrorCode.VariableRequired, expression);
         return false;
     }
@@ -929,7 +955,15 @@ sealed partial class ProcedureCompiler
         var count = 2 + 2 * items.Count;
         var frame = Temps(FirstParameter + count);
         var next = frame + FirstParameter;
-        Put(print.File == null ? Constant(VbaValue.Missing) : ReadAs(print.File, DataType.Integer));
+        // Whether the file is open is looked at before the values are.
+        var file = print.File == null ? Constant(VbaValue.Missing) : ReadAs(print.File, DataType.Integer);
+        Put(file);
+        if (print.File != null)
+        {
+            var mark = top;
+            CallFile("NeedFile", print, [new Operand(next - 1, DataType.Integer)]);
+            top = mark;
+        }
         Put(Constant(items.Count == 0 || items[^1].Sign == '\0'));
         foreach (var item in items)
         {
@@ -967,7 +1001,9 @@ sealed partial class ProcedureCompiler
         switch (statement.Kind)
         {
             case FileKind.Seek:
-                CallFile("SeekFile", statement, [number, Plain(Read(arguments[0]!))]);
+                var target = Read(arguments[0]!);
+                if (!NoValue(target, arguments[0]!))
+                    CallFile("SeekFile", statement, [number, Plain(target)]);
                 break;
             case FileKind.Width:
                 CallFile("SetWidth", statement, [number, ReadAs(arguments[0]!, DataType.Long)]);
@@ -1019,7 +1055,8 @@ sealed partial class ProcedureCompiler
                 var place = Locate(arguments[1]!);
                 if (statement.Kind == FileKind.Get && !IsVariable(place, arguments[1]!))
                     break;
-                if (HoldsObject(place.Type))
+                // An array of objects is refused when it runs.
+                if (!(place.Type.IsArray && place.Type.Element!.IsObject) && HoldsObject(place.Type))
                 {
                     Note(VbaErrorCode.InvalidUseOfObject, arguments[1]!);
                     break;

@@ -29,7 +29,7 @@ public enum VbaErrorCode : byte
     TypeMismatch, ByRefMismatch, ArgumentCount, ArgumentNotOptional, NamedArgumentNotFound, NamedArgumentTwice, NamedWithParamArray, InvalidArgumentSyntax, AssignToConstant, AssignToArray, AssignToReadOnly, ReadWriteOnly, AssignToFunction,
     ObjectRequired, SetNotAllowed, InvalidUseOfObject, InvalidUseOfAddressOf, ForVariableInUse, ForEachVariable, ForEachArrayVariable, ForEachGroup, WithObject, TypeToVariant, ArrayDimensionCount, WrongKindOfDefault, NullInvalid,
     ProcedureTooLarge, TooComplex, VariableRequired, MethodWithoutObject, ArrayOrTypeExpected, InvalidUseOfProperty, ProjectNotType, ForEachTypeArray,
-    TextRequired, NotInObjectModule, DivisionByZero, ConditionalElseIf, ConstantTwice,
+    TextRequired, NotInObjectModule, DivisionByZero, ConditionalElseIf, ConstantTwice, TooManyParameters, CircularConstant,
 }
 
 /// <summary>
@@ -48,14 +48,22 @@ public sealed record VbaCompileError(string Module, VbaErrorCode Code, string Me
     /// <summary>Where Office comes upon it: what a block lacks shows at the end of its procedure, not where the block begins.</summary>
     internal int FoundAt { get; init; } = Start;
 
-    /// <summary>Whether the text cannot be read there. Office finds all of those in a procedure before it looks for anything else.</summary>
+    /// <summary>Whether the text cannot be read there. Office reads a line before it looks at what is in it.</summary>
     internal bool IsSyntax { get; init; }
 
     /// <summary>Whether it is the module's, though it stands in a procedure.</summary>
     internal bool IsOfModule { get; init; }
 
-    /// <summary>The errors in the order in which Office would come upon them: it says the first only.</summary>
-    internal static VbaCompileError[] InOrder(IEnumerable<VbaCompileError> errors) => [.. errors.OrderBy(e => !e.IsSyntax).ThenBy(e => e.FoundAt)];
+    /// <summary>What Office finds when the procedure is at its end: labels nobody declared.</summary>
+    internal const int AtTheEnd = int.MaxValue;
+
+    /// <summary>
+    /// The errors in the order in which Office would come upon them, for it says the first only: line by line, in each what cannot be read before anything else (measured with some 150 procedures
+    /// that have two errors each).
+    /// </summary>
+    internal static VbaCompileError[] InOrder(IEnumerable<VbaCompileError> errors, ModuleSyntax module) => [.. errors.OrderBy(e => e.Order(module))];
+
+    internal (int Line, bool, int FoundAt) Order(ModuleSyntax module) => (module.LineEndOf(FoundAt), !IsSyntax, FoundAt);
 
     public override string ToString() => $"{Module}, line {Line + 1}: {Message}";
 }
@@ -142,6 +150,8 @@ static class VbaMessages
         VbaErrorCode.InvalidImplements => "Implements needs the name of a class.",
         VbaErrorCode.MissingImplementation => "The class has to have {0}.",
         VbaErrorCode.CircularType => "The type {0} holds itself.",
+        VbaErrorCode.CircularConstant => "The constant {0} depends on itself.",
+        VbaErrorCode.TooManyParameters => "A procedure has at most 60 parameters.",
         VbaErrorCode.TypeNotForward => "The type {0} is used before it is declared.",
         VbaErrorCode.ArrayByValue => "An array is given ByRef.",
         VbaErrorCode.TypeByValue => "A user-defined type is given ByRef.",
