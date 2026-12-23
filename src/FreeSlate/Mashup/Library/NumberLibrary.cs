@@ -197,7 +197,7 @@ static class NumberLibrary
 
     static MValue Both(Call call, Func<double, double, double> function) => call[0] is MNumber a && call[1] is MNumber b ? MNumber.Of(function(a.Double, b.Double)) : MNull.Value;
 
-    static long Whole(MValue value) => ((MNumber)value).TryWhole(out var whole) ? whole : throw MException.Expression("The number is no whole one of 64 bits.", value);
+    static long Whole(MValue value) => (value as MNumber ?? throw MException.NotOfType(value, MType.Number)).TryWhole(out var whole) ? whole : throw MException.Expression("The number is no whole one of 64 bits.", value);
 
     /// <summary>A number that counts something: a whole one from 0 on.</summary>
     static double Count(MValue value) =>

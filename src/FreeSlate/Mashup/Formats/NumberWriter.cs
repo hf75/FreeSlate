@@ -16,10 +16,17 @@ static class NumberWriter
         if (Special(number.Double, info) is { } special)
             return special;
         if (!number.IsReal)
-            return General(Digits.Of(number, 29), 0, 'E', info, 29);
+            return WrittenOut(number, info);
         // Fifteen digits, or seventeen where these do not lead back to the number.
         var digits = Digits.Of(number.Double, 15);
         return Back(digits) == number.Double ? General(digits, 0, 'E', info, 15) : General(Digits.Of(number.Double, 17), 0, 'E', info, 17);
+    }
+
+    /// <summary>A number that is no double has no exponent, however small it is (measured: 1e-20 is "0.00000000000000000001").</summary>
+    static string WrittenOut(MNumber number, NumberFormatInfo info)
+    {
+        var digits = Digits.Of(number, 29);
+        return digits.IsZero ? "0" : Sign(digits, info) + Fixed(digits, Math.Max(0, digits.Text.Length - digits.Scale), null, null, info.NumberDecimalSeparator);
     }
 
     static double Back(Digits digits) => digits.IsZero ? 0 : (digits.IsNegative ? -1 : 1) * double.Parse("0." + digits.Text + "E" + digits.Scale.ToString(CultureInfo.InvariantCulture), CultureInfo.InvariantCulture);
@@ -77,6 +84,8 @@ static class NumberWriter
                 digits = digits.Rounded(digits.Scale + decimals);
                 return Sign(digits, info) + Fixed(digits, decimals, null, null, info.NumberDecimalSeparator);
             }
+            case 'G' when precision <= 0 && !number.IsReal:
+                return WrittenOut(number, info);
             case 'G':
                 return General(Digits.Of(number, precision > 15 ? 17 : 15), precision, letter == 'g' ? 'e' : 'E', info, number.IsReal ? 15 : 29);
             case 'N':

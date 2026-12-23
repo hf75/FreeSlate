@@ -1,0 +1,7 @@
+# Indonesian.
+dates=tbhjmd
+general=General|Umum
+colors=Hitam|Putih|Merah|Hijau|Biru|Kuning|Magenta|Cyan
+table=Tabel
+column=Kolom
+automatic=Otomatis

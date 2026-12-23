@@ -39,3 +39,14 @@ sources-page.txt	page("<svg><circle r=1></svg><math><mi>x</mi></math><custom-a>x
 sources-page.txt	List.Transform({"<p title=x>a", "<b><p>a</p></b>", "<p><div>a</div></p>", "</p>a</div>b", "<title>T</title><meta name=a><p>x", "<br>", "<!-- a --> b", "&lt;b&gt;&amp;"}, page)	Web.Page leaves the page to Internet Explorer in its old mode, which has trees of its own for tags that are crossed, unknown or closed without being open; the engine reads the page by the HTML standard.
 sources-files.txt	Record.RemoveFields(Value.Metadata(Folder.Files(f){[Name = "one.txt"]}[Content]), {"AccessControlEntry.Table"})	What the file system lets whom do is not among what the host of the engine tells
 sources-files.txt	Value.Metadata(Folder.Contents(f){[Name = "inner"]}[Content])	What the file system lets whom do is not among what the host of the engine tells
+sections.txt	Factorial = Section1!Factorial	Excel works a query out anew for its long name, which makes another function; the engine works it out once
+evaluation.txt	let f = (z as number) => z + 1 in ItemExpression.From(each f(_))	The same tree; the parameter of the function in it has a name Excel counts up
+evaluation.txt	ItemExpression.From((x as number) => x + 1)	The same tree; the parameter of the function in it has a name Excel counts up
+evaluation.txt	let f = (a, b as number) => a + b in ItemExpression.From(each f(_, _))	The same tree; the parameters of the function in it have names Excel counts up
+evaluation.txt	let f = (a as number, b as number) => a + b in ItemExpression.From(each f(_, 3))	The same tree; the parameters of the function in it have names Excel counts up
+evaluation.txt	let f = (a as number) as text => a in ItemExpression.From(each f(_))	The same tree; the parameters of the function in it have names Excel counts up
+evaluation.txt	let f = (z as number) => z + 1 in ItemExpression.From(each f("a"))	The same tree; the parameters of the function in it have names Excel counts up
+evaluation.txt	let y = error "x" in ItemExpression.From(each _ + y)	The same tree; the record Excel makes for the step that ends in an error also holds a step of its own
+evaluation.txt	let y = error "x" in ItemExpression.From(each y)	The same tree; the record Excel makes for the step that ends in an error also holds a step of its own
+evaluation.txt	ItemExpression.From(Splitter.SplitByNothing())	Excel tells it as a call of the function that makes the splitter, which takes nothing; the engine has no tree for it
+sources-current.txt	Table.TransformRows(w, each {[Name], (try [Content])})	The content of a hidden name is an error as soon as it is asked for; in Excel once somebody looks into it

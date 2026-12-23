@@ -90,7 +90,7 @@ static class TableGroups
         // the values for rows that follow one another.
         var keys = MKeys.Unique([.. names]);
         Func<MRecord, MValue> given = call[1] is MText ? row => row[places[0]].Value : !isLocal ? row => row : row => new MRecord(keys, [.. places.Select(p => row[p])]);
-        IEnumerable<(MRecord First, IReadOnlyList<MRecord> Rows)> groups = comparer != null && !ComparerEquality.IsOwn(comparer)
+        IEnumerable<(MRecord First, IReadOnlyList<MRecord> Rows)> groups = comparer != null && !ComparerEquality.IsOfLibrary(comparer)
             ? isLocal ? Runs(table, Compared(comparer, given)) : Ordered(table, comparer, given, cancel)
             : isLocal ? Runs(table, Alike(new RowKey.Maker(Array.ConvertAll<int, Func<MRecord, MValue>>(places, p => row => row[p].Value), Equalities(comparer, places.Length))))
             : Alike(table, new RowKey.Maker(Array.ConvertAll<int, Func<MRecord, MValue>>(places, p => row => row[p].Value), Equalities(comparer, places.Length)), cancel);

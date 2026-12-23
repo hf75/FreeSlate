@@ -1,40 +1,26 @@
 using System.Globalization;
 using System.Xml.Linq;
 using FreeSlate.Xlsx.Calc;
-using FreeSlate.Xlsx.Strings;
+using FreeSlate.Xlsx.Formulas;
 
 namespace FreeSlate.Xlsx;
-
-/// <summary>
-/// Another workbook formulas refer to ([1]Sheet1!A1), as the file knows it: its sheets' names, and the values its
-/// cells had when the file was saved. The engine does not open the other workbook; formulas calculate with the
-/// values kept, as Excel does while the other workbook is closed.
-/// </summary>
-sealed class ExternalBook
-{
-    /// <summary>Where the workbook lies, as the file has it: an address (file:///, https://) or a path beside this workbook's.</summary>
-    public string? Address;
-
-    public readonly List<string> Sheets = [];
-
-    /// <summary>The kept values by sheet (its number in <see cref="Sheets"/>) and cell.</summary>
-    public readonly Dictionary<int, Dictionary<long, Value>> Cells = [];
-
-    /// <summary>The sheets (their numbers) that could not be read when the values were last brought over: a reference to one is #REF!.</summary>
-    public readonly HashSet<int> Failed = [];
-
-    /// <summary>The other workbook's names: the formula each stands for, and the sheet it belongs to (-1 for the workbook's).</summary>
-    public readonly List<(string Name, int Sheet, string? Formula)> Names = [];
-
-    public int SheetIndex(string name) => Sheets.FindIndex(s => string.Equals(s, name, StringComparison.OrdinalIgnoreCase));
-}
 
 /// <summary>The other workbooks a workbook's formulas refer to, by their number in formulas ([1] is the first).</summary>
 sealed class ExternalLinks
 {
-    readonly List<ExternalBook?> books = [];
+    static int versions;
 
-    public ExternalLinks(Workbook book, string part, XDocument markup)
+    /// <summary>In the order of their numbers.</summary>
+    public readonly List<ExternalBook> Books = [];
+
+    /// <summary>The parts of links that were taken out, by the ids of the relationships that name them: they go with the next writing.</summary>
+    public readonly List<string> Gone = [];
+
+    /// <summary>Whether links came in, went or hold something else than their parts: these are to be written.</summary>
+    public bool Changed;
+
+    /// <param name="stories">What is known of the links beside their parts, where these are those of an earlier state of the workbook (<see cref="Tell"/>).</param>
+    public ExternalLinks(Workbook book, string part, XDocument markup, Dictionary<string, ExternalBook.Story>? stories)
     {
         var root = markup.Root!;
         var main = root.Name.Namespace;
@@ -42,105 +28,143 @@ sealed class ExternalLinks
         {
             var id = reference.Attributes().FirstOrDefault(a => a.Name.LocalName == "id" && a.Name.Namespace != XNamespace.None)?.Value;
             var relationship = id == null ? null : book.Package.Relationship(part, id);
-            books.Add(relationship is { External: false } && book.Package.Exists(relationship.Target) ? Read(book, relationship.Target) : null);
+            Books.Add(relationship is { External: false } && book.Package.Exists(relationship.Target) ? ExternalBook.Read(book, relationship.Target, id!) : new ExternalBook { Id = id });
+            if (id != null && stories?.GetValueOrDefault(id) is { } story)
+                Books[^1].Recall(story);
         }
+        Renewed();
     }
 
-    static ExternalBook? Read(Workbook book, string part)
+    /// <summary>What is known of the links beside their parts, by the ids of the relationships that name these: a state of the workbook keeps it.</summary>
+    public Dictionary<string, ExternalBook.Story>? Tell()
     {
-        XElement root;
-        try
+        Dictionary<string, ExternalBook.Story>? stories = null;
+        foreach (var book in Books)
         {
-            root = book.Package.ReadXml(part).Root!;
+            if (book.Id is { } id && book.Tell() is { } story)
+                (stories ??= [])[id] = story;
         }
-        catch (System.Xml.XmlException)
+        return stories;
+    }
+
+    /// <summary>What references found out about sheets of other workbooks holds as long as this stays; no two objects have the same.</summary>
+    int version;
+
+    /// <summary>The sheets the links have kept values of are others now, or some more.</summary>
+    public void Renewed() => version = Interlocked.Increment(ref versions);
+
+    /// <summary>Whether a formula names another workbook by its number: [1]One!A1, '[1]My Sheet'!A1, [1]!Total.</summary>
+    public static bool NamesOne(string formula)
+    {
+        for (var at = formula.IndexOf('['); at >= 0; at = formula.IndexOf('[', at + 1))
         {
-            return null;
+            var end = at + 1;
+            while (end < formula.Length && char.IsAsciiDigit(formula[end]))
+                end++;
+            // What follows a column's name in a table's brackets (Sales[2024]) is no name.
+            if (end > at + 1 && end + 1 < formula.Length && formula[end] == ']' && (char.IsLetterOrDigit(formula[end + 1]) || formula[end + 1] is '!' or '_'))
+                return true;
         }
-        var main = root.Name.Namespace;
-        if (root.Element(main + "externalBook") is not { } external)
-            return null;
-        var result = new ExternalBook { Address = book.Package.Relationships(part).FirstOrDefault(r => r.External)?.Target };
-        foreach (var sheet in external.Element(main + "sheetNames")?.Elements(main + "sheetName") ?? [])
-            result.Sheets.Add(XString.Decode((string?)sheet.Attribute("val") ?? ""));
-        foreach (var name in external.Element(main + "definedNames")?.Elements(main + "definedName") ?? [])
-        {
-            if ((string?)name.Attribute("name") is { } text)
-                result.Names.Add((text, (string?)name.Attribute("sheetId") is { } s && int.TryParse(s, out var sheetId) ? sheetId : -1, (string?)name.Attribute("refersTo")));
-        }
-        foreach (var data in external.Element(main + "sheetDataSet")?.Elements(main + "sheetData") ?? [])
-        {
-            if (!int.TryParse((string?)data.Attribute("sheetId"), out var sheetId))
-                continue;
-            if ((string?)data.Attribute("refreshError") is "1" or "true")
-                result.Failed.Add(sheetId);
-            if (!result.Cells.TryGetValue(sheetId, out var cells))
-                result.Cells[sheetId] = cells = [];
-            foreach (var row in data.Elements(main + "row"))
-            {
-                foreach (var cell in row.Elements(main + "cell"))
-                {
-                    if ((string?)cell.Attribute("r") is not { } at || !CellRef.TryParse(at, out var place) || cell.Element(main + "v") is not { } v)
-                        continue;
-                    cells[Grid.Key(place.Row, place.Column)] = ((string?)cell.Attribute("t") ?? "n") switch
-                    {
-                        "b" => Value.Of(v.Value is "1" or "true"),
-                        "e" => CellErrors.TryParse(v.Value, out var error) ? Value.Fail(error) : Value.BadValue,
-                        "str" or "s" or "inlineStr" => Value.Of(XString.Decode(v.Value)),
-                        _ => double.TryParse(v.Value, NumberStyles.Float, CultureInfo.InvariantCulture, out var number) ? Value.Raw(number) : Value.Of(XString.Decode(v.Value)),
-                    };
-                }
-            }
-        }
-        return result;
+        return false;
     }
 
     /// <summary>How many other workbooks the file names, those it does not have a part for too.</summary>
-    public int Count => books.Count;
+    public int Count => Books.Count;
 
     /// <summary>The other workbook a formula names by its number; null where the file does not have it.</summary>
     public ExternalBook? Book(string number) =>
-        int.TryParse(number, NumberStyles.None, CultureInfo.InvariantCulture, out var index) && index >= 1 && index <= books.Count ? books[index - 1] : null;
+        int.TryParse(number, NumberStyles.None, CultureInfo.InvariantCulture, out var index) && index >= 1 && index <= Books.Count ? Books[index - 1] : null;
+
+    sealed class Span(Worksheet first, Worksheet? last)
+    {
+        public readonly Worksheet First = first;
+        public readonly Worksheet? Last = last;
+    }
 
     /// <summary>
-    /// The kept values of a range of another workbook: one value for one cell, an array for more; #REF! where the file
-    /// does not know the sheet, or knows that it could not be read (Excel's answer to both).
+    /// A range of another workbook, or of several of its sheets, among the kept values: a cell without one is empty. #REF!
+    /// where the file does not know a sheet or keeps nothing of it (Excel's answer to both, measured; a sheet that is only
+    /// marked as kept, without a cell, has empty ones).
     /// </summary>
-    public Value Values(string number, string? sheet, RangeRef range)
+    public Value Refer(SheetPrefix prefix, RangeRef range)
     {
-        if (Book(number) is not { } book || sheet == null || book.SheetIndex(sheet) is not (>= 0 and var index) || book.Failed.Contains(index))
-            return Value.BadReference;
-        book.Cells.TryGetValue(index, out var cells);
-        if (range.IsSingleCell)
-            return cells != null && cells.TryGetValue(Grid.Key(range.Row, range.Column), out var single) ? single : Value.Empty;
-        // Of whole columns and rows only the part with kept values is held item by item.
-        var (lastRow, lastColumn) = (-1, -1);
-        if (cells != null)
+        if (prefix.BoundVersion != version)
         {
-            foreach (var key in cells.Keys)
-            {
-                var cell = Grid.Cell(key);
-                if (!range.Contains(cell.Row, cell.Column))
-                    continue;
-                lastRow = Math.Max(lastRow, cell.Row);
-                lastColumn = Math.Max(lastColumn, cell.Column);
-            }
+            prefix.Bound = Find(prefix);
+            prefix.BoundVersion = version;
         }
-        var (heldRows, heldColumns) = (lastRow - range.Row + 1, lastColumn - range.Column + 1);
-        if (lastRow < 0)
-            (heldRows, heldColumns) = (0, 0);
-        if ((long)heldRows * heldColumns > ArrayValue.Largest)
-            return Value.BadNumber;
-        var array = new ArrayValue(range.Rows, range.Columns, heldRows, heldColumns, default);
-        if (cells != null && array.HeldRows > 0)
-        {
-            foreach (var (key, value) in cells)
-            {
-                var cell = Grid.Cell(key);
-                if (range.Contains(cell.Row, cell.Column))
-                    array[cell.Row - range.Row, cell.Column - range.Column] = value;
-            }
-        }
-        return Value.Of(array);
+        return prefix.Bound is Span span ? Value.Of(new Reference(span.First, range, span.Last)) : Value.BadReference;
     }
+
+    Span? Find(SheetPrefix prefix)
+    {
+        if (Book(prefix.Book!) is not { } book || prefix.First == null)
+            return null;
+        var (first, last) = (book.SheetIndex(prefix.First), book.SheetIndex(prefix.Last ?? prefix.First));
+        if (first < 0 || last < 0)
+            return null;
+        for (var i = Math.Min(first, last); i <= Math.Max(first, last); i++)
+        {
+            if (book.Held(i) == null)
+                return null;
+        }
+        return new Span(book.Held(first)!, first == last ? null : book.Held(last));
+    }
+
+    /// <summary>
+    /// A name of another workbook: the kept values of the range it stands for. One that stands for something else is
+    /// #REF!, one the file does not list #NAME? (measured: a constant or a formula by its name is #REF! while the other
+    /// workbook is closed; [1]!Local, a name of its sheet One, and [1]One!Global, one of the workbook's, are #NAME?,
+    /// [1]One!Local is the range).
+    /// </summary>
+    public Value Named(ExternalBook book, SheetPrefix prefix, string name)
+    {
+        var owner = prefix.First == null ? -1 : book.SheetIndex(prefix.First) is >= 0 and var index ? index : int.MaxValue;
+        foreach (var (known, sheet, formula) in book.Names)
+        {
+            if (sheet != owner || formula == null || !string.Equals(known, name, StringComparison.OrdinalIgnoreCase))
+                continue;
+            return Range(formula) is { } reference ? Refer(new SheetPrefix("", prefix.Book, reference.Sheet!.First, reference.Sheet.Last), reference.Resolve(0, 0)) : Value.BadReference;
+        }
+        return Value.BadName;
+    }
+
+    /// <summary>The cells of the other workbook a name's formula stands for; null where it stands for something else.</summary>
+    public static RefNode? Range(string formula) =>
+        FormulaParser.TryParse(formula.StartsWith('=') ? formula[1..] : formula, 0, 0) is { Root: RefNode { Sheet: { Book: null, First: not null } } reference } ? reference : null;
+}
+
+/// <summary>What a workbook's formulas read of another one.</summary>
+sealed class LinkUse
+{
+    readonly HashSet<(int Sheet, long Cell)> cells = [];
+    readonly HashSet<(int Sheet, RangeRef Area)> areas = [];
+
+    /// <summary>Whether something else than a cell or a name leads there (a chart, a rule, a button's macro): what says the link's number in a part of its own.</summary>
+    public bool Fixed;
+
+    /// <summary>The sheets formulas refer to, by their numbers.</summary>
+    public readonly SortedSet<int> Sheets = [];
+
+    /// <summary>The names formulas use, in capitals, with the number of the sheet they belong to (-1 for the workbook's).</summary>
+    public readonly HashSet<(string Name, int Sheet)> Names = [];
+
+    /// <summary>The cells and names of this workbook that read the other.</summary>
+    public readonly List<(Worksheet Sheet, int Row, int Column)> Readers = [];
+
+    /// <summary>Whether anything refers to it: cells, names, rules, charts, also a shape's macro.</summary>
+    public bool Any;
+
+    public void Add(int sheet, RangeRef range)
+    {
+        Sheets.Add(sheet);
+        if (range.IsSingleCell)
+            cells.Add((sheet, Grid.Key(range.Row, range.Column)));
+        else
+            areas.Add((sheet, range));
+    }
+
+    /// <summary>The ranges read, by sheet.</summary>
+    public IEnumerable<(int Sheet, RangeRef Range)> Ranges =>
+        cells.Select(c => (c.Sheet, new RangeRef(Grid.Cell(c.Cell).Row, Grid.Cell(c.Cell).Column, Grid.Cell(c.Cell).Row, Grid.Cell(c.Cell).Column))).Concat(areas);
 }

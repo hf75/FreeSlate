@@ -1,0 +1,120 @@
+# Excel 16.0.20625, model star 82E7BD78AB74
+= SELECTEDVALUE(Products[Color])	error formula
+= CALCULATE(SELECTEDVALUE(Products[Color]), Products[Color]="Red")	error formula
+= SELECTEDVALUE(Products[Color], "many")	error formula
+= CALCULATE([Total], TREATAS({"Red"}, Products[Color]))	currency 11967.93
+= CALCULATE([Total], TREATAS({("Red",12.5)}, Products[Color], Products[Price]))	currency 1485
+= CALCULATE([Total], TREATAS(VALUES(Sales[CustomerKey]), Products[ProductKey]))	currency 14250.68
+? TREATAS({"Red","Pink"}, Products[Color])	{Products[Color]:text} "Red"
+? TREATAS(VALUES(Budget[Year]), Dates[Year])	{Dates[Year]:whole} 2022 | 2023 | 2024
+= SUMX(TREATAS({"Red","Blue"}, Products[Color]), [Total])	currency 12862.76
+? GENERATESERIES(1,5)	error formula
+? GENERATESERIES(1,5,2)	error formula
+? GENERATESERIES(5,1)	error formula
+? GENERATESERIES(1,2,0.25)	error formula
+? GENERATESERIES(1.5,4)	error formula
+? GENERATESERIES(DATE(2024,1,1),DATE(2024,1,3))	error formula
+? GENERATESERIES(1,5,0)	error formula
+? GENERATESERIES(1,5,-1)	error formula
+? GENERATESERIES(CURRENCY(1),CURRENCY(2),CURRENCY(0.5))	error formula
+= CALCULATE(CALCULATE([Total], REMOVEFILTERS(Products[Color])), Products[Color]="Red")	error formula
+= COUNTROWS()	error formula
+= DISTINCTCOUNTNOBLANK(Products[Color])	error formula
+= APPROXIMATEDISTINCTCOUNT(Products[ProductKey])	error formula
+= CONTAINSSTRING("hello","L")	error formula
+= CONTAINSSTRINGEXACT("hello","L")	error formula
+= COMBINEVALUES(",",1,"a")	error formula
+= COALESCE(BLANK(),1)	error formula
+= CONVERT("1",INTEGER)	error formula
+= UNICHAR(65)	error formula
+= UTCNOW()>1	error formula
+= UTCTODAY()>1	error formula
+= QUARTER(DATE(2024,5,1))	error formula
+= ERROR("x")	error formula
+= IF(TRUE(),1,ERROR("x"))	error formula
+= ISINSCOPE(Products[Color])	error formula
+= ISAFTER(3,2,ASC)	error formula
+= IF.EAGER(TRUE(),1,2)	error formula
+= NAMEOF(Products[Color])	error formula
+= NONVISUAL(1)	error formula
+= NETWORKDAYS(DATE(2024,1,1),DATE(2024,1,31))	error formula
+= BITAND(5,3)	error formula
+= PMT(0.1,10,1000)	error formula
+= PV(0.1,10,1000)	error formula
+= FV(0.1,10,1000)	error formula
+= RATE(10,-100,800)	error formula
+= NPER(0.1,-100,500)	error formula
+= EFFECT(0.1,4)	error formula
+= SLN(100,10,5)	error formula
+= NORM.DIST(1,0,1,TRUE())	error formula
+= NORM.S.INV(0.3)	error formula
+= T.INV(0.3,7)	error formula
+? TOPN(1,Products,Products[Price])	{Products[ProductKey]:whole, Products[Product]:text, Products[Color]:text, Products[CategoryKey]:whole, Products[Price]:currency, Products[Weight]:decimal} 9; "Anvil"; "Black"; 1; 250; 75
+? INDEX(1,ALL(Products[Color]),ORDERBY(Products[Color]))	error formula
+= USERNAME()<>""	logical TRUE
+= USERPRINCIPALNAME()<>""	logical TRUE
+= CUSTOMDATA()	whole ~
+= CUSTOMDATA()=""	logical TRUE
+= USERCULTURE()	error formula
+= USEROBJECTID()	error formula
+= TOCSV(Categories)	error formula
+= TOJSON(Categories)	error formula
+? COLUMNSTATISTICS()	error formula
+? INFO.TABLES()	error formula
+= FIRSTNONBLANKVALUE(Products[Color],1)	error formula
+= LASTNONBLANKVALUE(Products[Color],1)	error formula
+= ALLCROSSFILTERED(Sales)	error formula
+= CALCULATE([Total],ALLCROSSFILTERED(Sales))	error formula
+= SELECTEDMEASURE()	error formula
+= CALCULATE([Total], Products[Color]="Red", Products[Price]>10 && Sales[Qty]>2)	error formula
+= CALCULATE([Total], Products[Color]="Red" || Categories[Category]="Food")	error formula
+= CALCULATE([Total], Products[Color]="Red" || Products[Price]>10)	error formula
+= COUNTX(FILTER(Products,Products[Price]>10),1)	whole 6
+= EVALUATEANDLOG(1)	error formula
+= ISEMPTY(Products)	logical FALSE
+? SUMMARIZECOLUMNS(Products[Color],"t",NONVISUAL([Total]))	error formula
+= CURRENCY(1)	currency 1
+= ROLLUPISSUBTOTAL(1)	error formula
+= LINEST(Products[Price],Products[Weight])	error formula
+= MAXX(Products,Products[Price],TRUE())	error formula
+? CROSSJOIN({1})	error formula
+= STDEV.S(Products[Price])	currency 71.6989
+= KEYWORDMATCH("a","b")	error formula
+= VARIANCE(Products[Price])	error formula
+= VAR(Products[Price])	error formula
+= STDEV(Products[Price])	error formula
+= LOOKUPVALUE(Products[Product],Products[ProductKey],3,"x")	error formula
+= ISNUMERIC(1)	error formula
+= ISDATETIME(1)	error formula
+= SEARCH("a","banana",2)	whole 2
+= PERCENTILE(Products[Price],0.5)	error formula
+= AVERAGEIF(Products[Price],1)	error formula
+= COUNTIF(Products[Price],1)	error formula
+= TEXT(1,"0")	error formula
+= IFS(1,2)	error formula
+= CHAR(65)	error formula
+= CODE("a")	error formula
+= PROPER("a b")	error formula
+= CLEAN("a")	error formula
+= VALUE("1")	decimal 1
+= T("a")	error formula
+= N(1)	error formula
+= DAYS360(1,2)	error formula
+= DAYS(1,2)	error formula
+= ISOWEEKNUM(45000)	error formula
+= WORKDAY(45000,1)	error formula
+= NA()	error formula
+= LARGE(Products[Price],1)	error formula
+= SMALL(Products[Price],1)	error formula
+= SUBTOTAL(9,Products[Price])	error formula
+= HASONEVALUE(Products[Color])	logical FALSE
+= ROMAN(5)	error formula
+= SEC(1)	error formula
+= CSC(1)	error formula
+= MODE(Products[Price])	error formula
+= RANDARRAY(1)	error formula
+= EARLIER(1)	error formula
+= NEXTWEEK(Dates[Date])	error formula
+? DATESWTD(Dates[Date])	error formula
+= PDURATION(0.1,1,2)	error formula
+= ACCRINT(1,2,3,0.1,100,1)	error formula

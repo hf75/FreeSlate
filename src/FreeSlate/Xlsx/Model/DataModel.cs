@@ -39,6 +39,22 @@ public sealed partial class DataModel
         return table;
     }
 
+    /// <summary>Adds a calculated table: its columns and rows are those a formula in DAX gives, and are there at once.</summary>
+    /// <exception cref="DaxException">The formula is wrong; then there is no such table.</exception>
+    /// <exception cref="InvalidOperationException">There is one of the name.</exception>
+    public ModelTable AddTable(string name, string formula)
+    {
+        ArgumentException.ThrowIfNullOrEmpty(name);
+        ArgumentNullException.ThrowIfNull(formula);
+        if (this[name] != null)
+            throw new InvalidOperationException($"The model has a table {name}.");
+        var made = Dax.Recalculation.Table(this, formula, name, DaxOptions.Default);
+        var table = AddTable(name);
+        table.Take(made);
+        table.Formula = formula;
+        return table;
+    }
+
     /// <summary>Takes a table out of the model, with its relationships and measures.</summary>
     public void Remove(ModelTable table)
     {
@@ -116,7 +132,17 @@ public sealed class ModelTable
     public string? Source { get; set; }
 
     /// <summary>The column of dates that makes the table one of dates, over which functions of time reckon; null for others.</summary>
-    public ModelColumn? DateColumn { get; set; }
+    public ModelColumn? DateColumn
+    {
+        get => dateColumn;
+        set
+        {
+            dateColumn = value;
+            Model.Changed();
+        }
+    }
+
+    ModelColumn? dateColumn;
 
     public IReadOnlyList<ModelColumn> Columns => columns;
     public IReadOnlyList<ModelMeasure> Measures => measures;
@@ -178,6 +204,46 @@ public sealed class ModelTable
         return hierarchy;
     }
 
+    /// <summary>Adds a calculated column: its values are those a formula in DAX gives for each row, and are there at once.</summary>
+    /// <exception cref="DaxException">The formula is wrong, or has no value for a row; then there is no such column.</exception>
+    /// <exception cref="InvalidOperationException">There is one of the name.</exception>
+    public ModelColumn AddColumn(string name, string formula)
+    {
+        ArgumentException.ThrowIfNullOrEmpty(name);
+        ArgumentNullException.ThrowIfNull(formula);
+        if (this[name] != null)
+            throw new InvalidOperationException($"The table {Name} has a column {name}.");
+        var column = AddColumn(name, Dax.Recalculation.Column(this, formula, name, DaxOptions.Default));
+        column.Formula = formula;
+        return column;
+    }
+
+    /// <summary>Takes over the columns its formula gives: those that are there get new values, others come and go.</summary>
+    internal void Take((string Name, ModelData Data)[] made)
+    {
+        foreach (var column in columns.FindAll(c => c.Formula == null && !Array.Exists(made, m => DataModel.Same(m.Name, c.Name))))
+        {
+            foreach (var relationship in Model.Relationships.Where(r => r.From == column || r.To == column).ToArray())
+                Model.Remove(relationship);
+            columns.Remove(column);
+        }
+        for (var i = 0; i < made.Length; i++)
+        {
+            if (this[made[i].Name] is { } known)
+                known.Data = made[i].Data;
+            else
+                columns.Insert(Math.Min(i, columns.Count), new ModelColumn(this, made[i].Name, made[i].Data));
+        }
+        // Columns that formulas add to the table are blank until they are calculated for its new rows.
+        var rows = made.Length == 0 ? 0 : made[0].Data.Count;
+        foreach (var column in columns)
+        {
+            if (column.Rows != rows)
+                column.Data = ModelData.From(column.Type, Enumerable.Repeat(ModelValue.Blank, rows));
+        }
+        Model.Changed();
+    }
+
     public void Remove(ModelColumn column) { columns.Remove(column); Model.Changed(); }
     public void Remove(ModelMeasure measure) { measures.Remove(measure); Model.Changed(); }
     public void Remove(ModelHierarchy hierarchy) { hierarchies.Remove(hierarchy); Model.Changed(); }
@@ -236,7 +302,18 @@ public sealed class ModelColumn
     public string? Formula { get; set; }
 
     /// <summary>How its values are shown, as the model writes formats ("#,0.00", "Short Date"); empty for the general one of its type.</summary>
-    public string Format { get; set; } = "";
+    public string Format
+    {
+        get => format;
+        set
+        {
+            ArgumentNullException.ThrowIfNull(value);
+            format = value;
+            Table.Model.Changed();
+        }
+    }
+
+    string format = "";
 
     public string Description { get; set; } = "";
 
@@ -277,7 +354,18 @@ public sealed class ModelMeasure
     }
 
     /// <summary>How its results are shown, as the model writes formats ("#,0.00", "0.0%"); empty for the general one.</summary>
-    public string Format { get; set; } = "";
+    public string Format
+    {
+        get => format;
+        set
+        {
+            ArgumentNullException.ThrowIfNull(value);
+            format = value;
+            Table.Model.Changed();
+        }
+    }
+
+    string format = "";
 
     public string Description { get; set; } = "";
 
@@ -332,7 +420,17 @@ public sealed class ModelRelationship
     public ModelColumn To { get; }
 
     /// <summary>Whether filters follow it without a measure asking for it.</summary>
-    public bool Active { get; set; } = true;
+    public bool Active
+    {
+        get => active;
+        set
+        {
+            active = value;
+            From.Table.Model.Changed();
+        }
+    }
+
+    bool active = true;
 
     public override string ToString() => $"{From} -> {To}";
 }

@@ -1,0 +1,305 @@
+# Excel 16.0.20625, model types 914A6D92ECE0
+= 1	whole 1
+= 1.	decimal 1
+= .5	decimal 0.5
+= 1.5e3	decimal 1500
+= 1E+3	decimal 1000
+= 1e-3	decimal 0.001
+= 1e400	error formula
+= 9223372036854775807	whole 9223372036854775807
+= 9223372036854775808	decimal 9.223372036854776E+18
+= 99999999999999999999	decimal 1E+20
+= -9223372036854775808	decimal -9.223372036854776E+18
+= -9223372036854775807	whole -9223372036854775807
+= 0.1	decimal 0.1
+= 007	whole 7
+= "a"	text "a"
+= "a""b"	text "a\"b"
+= ""	text ""
+= "it's"	text "it's"
+= "line two"	text "line\ntwo"
+= TRUE	logical TRUE
+= TRUE()	logical TRUE
+= true	logical TRUE
+= FALSE	logical FALSE
+= FALSE()	logical FALSE
+= True ( )	logical TRUE
+= ( 1 )	whole 1
+= ((((1))))	whole 1
+= -1	whole -1
+= - 1	whole -1
+= --1	error formula
+= - - 1	whole 1
+= +1	whole 1
+= -+-1	whole 1
+= +"a"	text "a"
+= +TRUE()	logical TRUE
+= -"3"	decimal -3
+= -"a"	error value
+= -TRUE()	whole -1
+= -BLANK()	whole ~
+= +BLANK()	whole ~
+= -DATE(2024,1,31)	decimal -45322
+= -CURRENCY(1.5)	currency -1.5
+= -2^2	decimal -4
+= (-2)^2	decimal 4
+= 2^-1	decimal 0.5
+= 2^-2^2	decimal 0.0625
+= 2^3^2	decimal 512
+= 2^+3	decimal 8
+= -2^-2	decimal -0.25
+= 1+2*3	whole 7
+= (1+2)*3	whole 9
+= 2*-3	whole -6
+= 2--3	whole 2
+= 2-+3	whole -1
+= 10/2/5	decimal 1
+= 10-2-5	whole 3
+= 10-2+5	whole 13
+= 2*3/4	decimal 1.5
+= 7/2	decimal 3.5
+= 6/2	decimal 3
+= 1&2	text "12"
+= 1+2&3	text "33"
+= 1&2+3	text "15"
+= 1&2*3	text "16"
+= "a"&"b"="ab"	logical TRUE
+= 1+1=2	logical TRUE
+= 1<2	logical TRUE
+= 1<2=TRUE()	logical TRUE
+= 1=1=TRUE()	logical TRUE
+= 3>2>1	error formula
+= NOT TRUE()	logical FALSE
+= NOT(TRUE())	logical FALSE
+= NOT 1=2	logical TRUE
+= NOT 1=1	logical FALSE
+= NOT(1)=2	logical TRUE
+= NOT NOT TRUE()	logical TRUE
+= NOT TRUE() && FALSE()	logical FALSE
+= NOT(FALSE()) && FALSE()	logical FALSE
+= NOT FALSE() || TRUE()	logical TRUE
+= TRUE() || FALSE() && FALSE()	logical TRUE
+= (TRUE() || FALSE()) && FALSE()	logical FALSE
+= FALSE() && FALSE() || TRUE()	logical TRUE
+= 1=1 && 2=2	logical TRUE
+= 1 IN {1,2}	logical TRUE
+= 3 IN {1,2}	logical FALSE
+= NOT 3 IN {1,2}	logical TRUE
+= NOT (3 IN {1,2})	logical TRUE
+= 1 NOT IN {1,2}	error formula
+= (1,"a") IN {(1,"a"),(2,"b")}	logical TRUE
+= (1,"a") IN {(1,"b"),(2,"a")}	logical FALSE
+= (1,2) IN {(1,2)}	logical TRUE
+= (1) IN {1}	logical TRUE
+= "A" IN {"a"}	logical TRUE
+= 1+1 IN {2}	logical TRUE
+= 1 & 1 IN {"11"}	logical TRUE
+= 1.0 IN {1}	logical TRUE
+= BLANK() IN {0}	logical FALSE
+= BLANK() IN {BLANK()}	logical TRUE
+= 0 IN {BLANK()}	logical FALSE
+= "" IN {BLANK()}	error formula
+= 1 IN {"1"}	error formula
+= 1 == 1	error formula
+= 0 == BLANK()	error formula
+= BLANK() == BLANK()	error formula
+= "" == BLANK()	error formula
+= 1 = 1.0	logical TRUE
+= 1 == 1.0	error formula
+= 1 // a comment	whole 1
+= 1 -- a comment	whole 1
+= 1 /* a comment */ + 1	whole 2
+= 1 /* a /* nested */ + 1	error formula
+= 1 /* a /* nested */ */ + 1	whole 2
+= /* one two */ 3	whole 3
+= 1 +	error formula
+= 1 + * 2	error formula
+= )	error formula
+= (1	error formula
+= 1)	error formula
+= "a	error formula
+= 'T	error formula
+= [M	error formula
+= #	error formula
+= 1 2	error formula
+= 1,2	error formula
+= (1,2)	error formula
+= {1}	whole 1
+= {1,2}	error value
+= 1;2	error formula
+= 1 <> 2	logical TRUE
+= 1 != 2	error formula
+= 1 >= 2	logical FALSE
+= 1 =< 2	error formula
+= 1 => 2	error formula
+= 1 = > 2	error formula
+= 1 < = 2	error formula
+= 5 % 2	error formula
+= 50%	error formula
+= sum(T[Int])	whole 1000018
+= Sum (T[Int])	whole 1000018
+= SUM( T[Int] )	whole 1000018
+= SUM( t[INT] )	whole 1000018
+= SUM('T'[Int])	whole 1000018
+= SUM('T' [Int])	whole 1000018
+= SUM(T [Int])	whole 1000018
+= SUM( 't'[int] )	whole 1000018
+= [Sum]	whole 1000018
+= T[Sum]	whole 1000018
+= 'T'[Sum]	whole 1000018
+= One[Sum]	error formula
+= [sum]	whole 1000018
+= [ Sum ]	error formula
+= SUM([Int])	error formula
+= COUNTROWS(T)	whole 8
+= COUNTROWS('T')	whole 8
+= COUNTROWS(t)	whole 8
+= COUNTROWS("T")	error formula
+= NOSUCH(1)	error formula
+= ABS()	error formula
+= ABS(1,2)	error formula
+= ABS(1,)	error formula
+= ABS(,)	error formula
+= IF(TRUE(),1)	whole 1
+= IF(TRUE(),1,)	error formula
+= IF(FALSE(),1,)	error formula
+= IF(TRUE(),,1)	error formula
+= IF(FALSE(),1)	whole ~
+= IF(,1,2)	error formula
+= DIVIDE(1,2,)	error formula
+= PI	error formula
+= PI()	decimal 3.141592653589793
+= PI( )	decimal 3.141592653589793
+= BLANK	error formula
+= AND(TRUE(),FALSE())	logical FALSE
+= OR(TRUE(),FALSE())	logical TRUE
+= AND(TRUE(),TRUE(),TRUE())	error formula
+= VAR a = 1 RETURN a	whole 1
+= VAR a = 1 VAR b = a+1 RETURN a+b	whole 3
+= VAR a = 1 RETURN VAR a = 2 RETURN a	whole 2
+= VAR a = 1 VAR a = 2 RETURN a	error formula
+= VAR a = b VAR b = 1 RETURN a	error formula
+= VAR _a = 1 RETURN _a	whole 1
+= VAR a1 = 1 RETURN A1	whole 1
+= VAR a.b = 1 RETURN a.b	error formula
+= VAR 1a = 1 RETURN 1	error formula
+= VAR a = 1 RETURN [a]	error formula
+= VAR a = 1 RETURN 'a'	whole 1
+= VAR T = 1 RETURN T	error formula
+= VAR sum = 1 RETURN sum	error formula
+= VAR date = 1 RETURN date	error formula
+= VAR x = 1 RETURN	error formula
+= VAR x = 1	error formula
+= VAR x 1 RETURN 1	error formula
+= VAR ü = 1 RETURN ü	error formula
+= VAR größe = 1 RETURN größe	error formula
+= 1 + VAR a = 1 RETURN a	whole 2
+= 1 + (VAR a = 1 RETURN a)	whole 2
+= (VAR a = 1 RETURN a) + 1	whole 2
+= VAR a = 1 RETURN a + 1	whole 2
+= IF(VAR a = TRUE() RETURN a, 1, 2)	whole 1
+= VAR a = 1/0 RETURN 5	whole 5
+= VAR a = VALUE("x") RETURN 5	whole 5
+= VAR a = {1,2} RETURN COUNTROWS(a)	whole 2
+= VAR a = T RETURN COUNTROWS(a)	whole 8
+= VAR a = {1,2} RETURN SUMX(a,[Value])	whole 3
+= VAR a = T RETURN SUMX(a,T[Int])	whole 1000018
+= VAR a = T RETURN SUMX(a,a[Int])	error formula
+= @p	error formula
+= dt"2024-01-31"	error formula
+= DATE(2024,1,31)	date 2024-01-31
+? {1,2}	{[Value]:whole} 1 | 2
+? {1,2,}	error formula
+? {}	error value
+? {(1,2),(3,4)}	{[Value1]:whole, [Value2]:whole} 1; 2 | 3; 4
+? {(1,2),(3)}	error formula
+? {(1,"a"),(2,"b")}	{[Value1]:whole, [Value2]:text} 1; "a" | 2; "b"
+? {1,"a"}	{[Value]:text} "1" | "a"
+? {1,1.5}	{[Value]:decimal} 1 | 1.5
+? {1.5,1}	{[Value]:decimal} 1.5 | 1
+? {1,CURRENCY(2)}	{[Value]:currency} 1 | 2
+? {CURRENCY(2),1.5}	{[Value]:decimal} 2 | 1.5
+? {1,DATE(2024,1,31)}	{[Value]:decimal} 1 | 45322
+? {1,TRUE()}	{[Value]:whole} 1 | 1
+? {TRUE(),"a"}	{[Value]:text} "TRUE" | "a"
+? {1,BLANK()}	{[Value]:whole} 1 | ~
+? {BLANK(),1}	{[Value]:whole} ~ | 1
+? {BLANK()}	{[Value]:whole} ~
+? {"a",BLANK()}	{[Value]:text} "a" | ~
+? {1+1,2*2}	{[Value]:whole} 2 | 4
+? {(1,2)}	{[Value1]:whole, [Value2]:whole} 1; 2
+? {((1,2))}	{[Value1]:whole, [Value2]:whole} 1; 2
+? {1;2}	error formula
+? T	{T[Id]:whole, T[Txt]:text, T[Int]:whole, T[Dec]:decimal, T[Cur]:currency, T[Dat]:date, T[Log]:logical} 1; "apple"; 5; 1.5; 2.25; 2024-01-31; TRUE | 2; "Banana"; -7; 0.1; 1.0001; 1899-12-30; FALSE | 3; ~; ~; ~; ~; ~; ~ | 4; "cherry"; 0; -2.5; -3.5; 2023-12-31T18:00:00; TRUE | 5; "apple"; 5; 10000000000; 100; 2024-01-31; FALSE | 6; ""; 12; 3.25; 0.0000; 2024-06-15T12:30:00; TRUE | 7; "12"; 3; 7; 12.5; 1900-03-01; FALSE | 8; "Zebra"; 1000000; 1E-05; 99999.9999; 2030-01-01; ~
+? 'T'	{T[Id]:whole, T[Txt]:text, T[Int]:whole, T[Dec]:decimal, T[Cur]:currency, T[Dat]:date, T[Log]:logical} 1; "apple"; 5; 1.5; 2.25; 2024-01-31; TRUE | 2; "Banana"; -7; 0.1; 1.0001; 1899-12-30; FALSE | 3; ~; ~; ~; ~; ~; ~ | 4; "cherry"; 0; -2.5; -3.5; 2023-12-31T18:00:00; TRUE | 5; "apple"; 5; 10000000000; 100; 2024-01-31; FALSE | 6; ""; 12; 3.25; 0.0000; 2024-06-15T12:30:00; TRUE | 7; "12"; 3; 7; 12.5; 1900-03-01; FALSE | 8; "Zebra"; 1000000; 1E-05; 99999.9999; 2030-01-01; ~
+? (T)	{T[Id]:whole, T[Txt]:text, T[Int]:whole, T[Dec]:decimal, T[Cur]:currency, T[Dat]:date, T[Log]:logical} 1; "apple"; 5; 1.5; 2.25; 2024-01-31; TRUE | 2; "Banana"; -7; 0.1; 1.0001; 1899-12-30; FALSE | 3; ~; ~; ~; ~; ~; ~ | 4; "cherry"; 0; -2.5; -3.5; 2023-12-31T18:00:00; TRUE | 5; "apple"; 5; 10000000000; 100; 2024-01-31; FALSE | 6; ""; 12; 3.25; 0.0000; 2024-06-15T12:30:00; TRUE | 7; "12"; 3; 7; 12.5; 1900-03-01; FALSE | 8; "Zebra"; 1000000; 1E-05; 99999.9999; 2030-01-01; ~
+? {T}	error formula
+? 1	error formula
+? "a"	error formula
+? SUM(T[Int])	error formula
+? T[Int]	error formula
+? VALUES(T[Int])	{T[Int]:whole} 5 | -7 | ~ | 0 | 12 | 3 | 1000000
+? One ORDER BY One[W]	{One[W]:whole, One[D]:decimal, One[C]:currency, One[T]:date, One[S]:text, One[N]:text, One[L]:logical} 3; 1.5; 2.5; 2024-01-31T06:00:00; "a"; "7"; TRUE
+? T ORDER BY T[Int] DESC, T[Id]	{T[Id]:whole, T[Txt]:text, T[Int]:whole, T[Dec]:decimal, T[Cur]:currency, T[Dat]:date, T[Log]:logical} 8; "Zebra"; 1000000; 1E-05; 99999.9999; 2030-01-01; ~ | 6; ""; 12; 3.25; 0.0000; 2024-06-15T12:30:00; TRUE | 1; "apple"; 5; 1.5; 2.25; 2024-01-31; TRUE | 5; "apple"; 5; 10000000000; 100; 2024-01-31; FALSE | 7; "12"; 3; 7; 12.5; 1900-03-01; FALSE | 4; "cherry"; 0; -2.5; -3.5; 2023-12-31T18:00:00; TRUE | 3; ~; ~; ~; ~; ~; ~ | 2; "Banana"; -7; 0.1; 1.0001; 1899-12-30; FALSE
+? T ORDER BY T[Txt], T[Id] DESC	{T[Id]:whole, T[Txt]:text, T[Int]:whole, T[Dec]:decimal, T[Cur]:currency, T[Dat]:date, T[Log]:logical} 3; ~; ~; ~; ~; ~; ~ | 6; ""; 12; 3.25; 0.0000; 2024-06-15T12:30:00; TRUE | 7; "12"; 3; 7; 12.5; 1900-03-01; FALSE | 5; "apple"; 5; 10000000000; 100; 2024-01-31; FALSE | 1; "apple"; 5; 1.5; 2.25; 2024-01-31; TRUE | 2; "Banana"; -7; 0.1; 1.0001; 1899-12-30; FALSE | 4; "cherry"; 0; -2.5; -3.5; 2023-12-31T18:00:00; TRUE | 8; "Zebra"; 1000000; 1E-05; 99999.9999; 2030-01-01; ~
+? T ORDER BY T[Dec], T[Id]	{T[Id]:whole, T[Txt]:text, T[Int]:whole, T[Dec]:decimal, T[Cur]:currency, T[Dat]:date, T[Log]:logical} 4; "cherry"; 0; -2.5; -3.5; 2023-12-31T18:00:00; TRUE | 3; ~; ~; ~; ~; ~; ~ | 8; "Zebra"; 1000000; 1E-05; 99999.9999; 2030-01-01; ~ | 2; "Banana"; -7; 0.1; 1.0001; 1899-12-30; FALSE | 1; "apple"; 5; 1.5; 2.25; 2024-01-31; TRUE | 6; ""; 12; 3.25; 0.0000; 2024-06-15T12:30:00; TRUE | 7; "12"; 3; 7; 12.5; 1900-03-01; FALSE | 5; "apple"; 5; 10000000000; 100; 2024-01-31; FALSE
+? T ORDER BY T[Cur], T[Id]	{T[Id]:whole, T[Txt]:text, T[Int]:whole, T[Dec]:decimal, T[Cur]:currency, T[Dat]:date, T[Log]:logical} 4; "cherry"; 0; -2.5; -3.5; 2023-12-31T18:00:00; TRUE | 3; ~; ~; ~; ~; ~; ~ | 6; ""; 12; 3.25; 0.0000; 2024-06-15T12:30:00; TRUE | 2; "Banana"; -7; 0.1; 1.0001; 1899-12-30; FALSE | 1; "apple"; 5; 1.5; 2.25; 2024-01-31; TRUE | 7; "12"; 3; 7; 12.5; 1900-03-01; FALSE | 5; "apple"; 5; 10000000000; 100; 2024-01-31; FALSE | 8; "Zebra"; 1000000; 1E-05; 99999.9999; 2030-01-01; ~
+? T ORDER BY T[Dat], T[Id]	{T[Id]:whole, T[Txt]:text, T[Int]:whole, T[Dec]:decimal, T[Cur]:currency, T[Dat]:date, T[Log]:logical} 3; ~; ~; ~; ~; ~; ~ | 2; "Banana"; -7; 0.1; 1.0001; 1899-12-30; FALSE | 7; "12"; 3; 7; 12.5; 1900-03-01; FALSE | 4; "cherry"; 0; -2.5; -3.5; 2023-12-31T18:00:00; TRUE | 1; "apple"; 5; 1.5; 2.25; 2024-01-31; TRUE | 5; "apple"; 5; 10000000000; 100; 2024-01-31; FALSE | 6; ""; 12; 3.25; 0.0000; 2024-06-15T12:30:00; TRUE | 8; "Zebra"; 1000000; 1E-05; 99999.9999; 2030-01-01; ~
+? T ORDER BY T[Log], T[Id]	{T[Id]:whole, T[Txt]:text, T[Int]:whole, T[Dec]:decimal, T[Cur]:currency, T[Dat]:date, T[Log]:logical} 3; ~; ~; ~; ~; ~; ~ | 8; "Zebra"; 1000000; 1E-05; 99999.9999; 2030-01-01; ~ | 2; "Banana"; -7; 0.1; 1.0001; 1899-12-30; FALSE | 5; "apple"; 5; 10000000000; 100; 2024-01-31; FALSE | 7; "12"; 3; 7; 12.5; 1900-03-01; FALSE | 1; "apple"; 5; 1.5; 2.25; 2024-01-31; TRUE | 4; "cherry"; 0; -2.5; -3.5; 2023-12-31T18:00:00; TRUE | 6; ""; 12; 3.25; 0.0000; 2024-06-15T12:30:00; TRUE
+? T ORDER BY T[Log] DESC, T[Id]	{T[Id]:whole, T[Txt]:text, T[Int]:whole, T[Dec]:decimal, T[Cur]:currency, T[Dat]:date, T[Log]:logical} 1; "apple"; 5; 1.5; 2.25; 2024-01-31; TRUE | 4; "cherry"; 0; -2.5; -3.5; 2023-12-31T18:00:00; TRUE | 6; ""; 12; 3.25; 0.0000; 2024-06-15T12:30:00; TRUE | 2; "Banana"; -7; 0.1; 1.0001; 1899-12-30; FALSE | 5; "apple"; 5; 10000000000; 100; 2024-01-31; FALSE | 7; "12"; 3; 7; 12.5; 1900-03-01; FALSE | 3; ~; ~; ~; ~; ~; ~ | 8; "Zebra"; 1000000; 1E-05; 99999.9999; 2030-01-01; ~
+? T ORDER BY T[Int]+T[Id], T[Id]	{T[Id]:whole, T[Txt]:text, T[Int]:whole, T[Dec]:decimal, T[Cur]:currency, T[Dat]:date, T[Log]:logical} 2; "Banana"; -7; 0.1; 1.0001; 1899-12-30; FALSE | 3; ~; ~; ~; ~; ~; ~ | 4; "cherry"; 0; -2.5; -3.5; 2023-12-31T18:00:00; TRUE | 1; "apple"; 5; 1.5; 2.25; 2024-01-31; TRUE | 5; "apple"; 5; 10000000000; 100; 2024-01-31; FALSE | 7; "12"; 3; 7; 12.5; 1900-03-01; FALSE | 6; ""; 12; 3.25; 0.0000; 2024-06-15T12:30:00; TRUE | 8; "Zebra"; 1000000; 1E-05; 99999.9999; 2030-01-01; ~
+? T ORDER BY 1	{T[Id]:whole, T[Txt]:text, T[Int]:whole, T[Dec]:decimal, T[Cur]:currency, T[Dat]:date, T[Log]:logical} 1; "apple"; 5; 1.5; 2.25; 2024-01-31; TRUE | 2; "Banana"; -7; 0.1; 1.0001; 1899-12-30; FALSE | 3; ~; ~; ~; ~; ~; ~ | 4; "cherry"; 0; -2.5; -3.5; 2023-12-31T18:00:00; TRUE | 5; "apple"; 5; 10000000000; 100; 2024-01-31; FALSE | 6; ""; 12; 3.25; 0.0000; 2024-06-15T12:30:00; TRUE | 7; "12"; 3; 7; 12.5; 1900-03-01; FALSE | 8; "Zebra"; 1000000; 1E-05; 99999.9999; 2030-01-01; ~
+? VALUES(T[Int]) ORDER BY [Int]	{T[Int]:whole} -7 | ~ | 0 | 3 | 5 | 12 | 1000000
+? VALUES(T[Int]) ORDER BY T[Int]	{T[Int]:whole} -7 | ~ | 0 | 3 | 5 | 12 | 1000000
+? VALUES(T[Int]) ORDER BY T[Dec]	error value
+? T ORDER BY T[Id] START AT 4	{T[Id]:whole, T[Txt]:text, T[Int]:whole, T[Dec]:decimal, T[Cur]:currency, T[Dat]:date, T[Log]:logical} 4; "cherry"; 0; -2.5; -3.5; 2023-12-31T18:00:00; TRUE | 5; "apple"; 5; 10000000000; 100; 2024-01-31; FALSE | 6; ""; 12; 3.25; 0.0000; 2024-06-15T12:30:00; TRUE | 7; "12"; 3; 7; 12.5; 1900-03-01; FALSE | 8; "Zebra"; 1000000; 1E-05; 99999.9999; 2030-01-01; ~
+? T ORDER BY T[Id] DESC START AT 4	{T[Id]:whole, T[Txt]:text, T[Int]:whole, T[Dec]:decimal, T[Cur]:currency, T[Dat]:date, T[Log]:logical} 4; "cherry"; 0; -2.5; -3.5; 2023-12-31T18:00:00; TRUE | 3; ~; ~; ~; ~; ~; ~ | 2; "Banana"; -7; 0.1; 1.0001; 1899-12-30; FALSE | 1; "apple"; 5; 1.5; 2.25; 2024-01-31; TRUE
+? T ORDER BY T[Int], T[Id] START AT 5	{T[Id]:whole, T[Txt]:text, T[Int]:whole, T[Dec]:decimal, T[Cur]:currency, T[Dat]:date, T[Log]:logical} 1; "apple"; 5; 1.5; 2.25; 2024-01-31; TRUE | 5; "apple"; 5; 10000000000; 100; 2024-01-31; FALSE | 6; ""; 12; 3.25; 0.0000; 2024-06-15T12:30:00; TRUE | 8; "Zebra"; 1000000; 1E-05; 99999.9999; 2030-01-01; ~
+? T ORDER BY T[Int], T[Id] START AT 5, 5	{T[Id]:whole, T[Txt]:text, T[Int]:whole, T[Dec]:decimal, T[Cur]:currency, T[Dat]:date, T[Log]:logical} 5; "apple"; 5; 10000000000; 100; 2024-01-31; FALSE | 6; ""; 12; 3.25; 0.0000; 2024-06-15T12:30:00; TRUE | 8; "Zebra"; 1000000; 1E-05; 99999.9999; 2030-01-01; ~
+? T ORDER BY T[Txt], T[Id] START AT "b"	{T[Id]:whole, T[Txt]:text, T[Int]:whole, T[Dec]:decimal, T[Cur]:currency, T[Dat]:date, T[Log]:logical} 2; "Banana"; -7; 0.1; 1.0001; 1899-12-30; FALSE | 4; "cherry"; 0; -2.5; -3.5; 2023-12-31T18:00:00; TRUE | 8; "Zebra"; 1000000; 1E-05; 99999.9999; 2030-01-01; ~
+? T ORDER BY T[Id] START AT 4, 5	error value
+? T ORDER BY T[Id] START AT 2+2	{T[Id]:whole, T[Txt]:text, T[Int]:whole, T[Dec]:decimal, T[Cur]:currency, T[Dat]:date, T[Log]:logical} 4; "cherry"; 0; -2.5; -3.5; 2023-12-31T18:00:00; TRUE | 5; "apple"; 5; 10000000000; 100; 2024-01-31; FALSE | 6; ""; 12; 3.25; 0.0000; 2024-06-15T12:30:00; TRUE | 7; "12"; 3; 7; 12.5; 1900-03-01; FALSE | 8; "Zebra"; 1000000; 1E-05; 99999.9999; 2030-01-01; ~
+? T ORDER BY T[Id] START AT "4"	error value
+? T START AT 4	error formula
+? {3,1,2} ORDER BY [Value]	{[Value]:whole} 1 | 2 | 3
+? {3,1,2} ORDER BY [Value] ASC	{[Value]:whole} 1 | 2 | 3
+? {3,1,2} ORDER BY [Value] desc	{[Value]:whole} 3 | 2 | 1
+? {(3,"a"),(1,"b")} ORDER BY [Value1]	{[Value1]:whole, [Value2]:text} 1; "b" | 3; "a"
+! EVALUATE {1} EVALUATE {2}	{[Value]:whole} 1
+! evaluate {1}	{[Value]:whole} 1
+! DEFINE EVALUATE {1}	error
+! DEFINE VAR a = 1 EVALUATE {a}	{[Value]:whole} 1
+! DEFINE VAR a = 1 VAR b = a + 1 EVALUATE {a,b}	{[Value]:whole} 1 | 2
+! DEFINE VAR a = {1,2} EVALUATE a	{[Value]:whole} 1 | 2
+! DEFINE VAR a = 1 RETURN EVALUATE {a}	error
+! DEFINE MEASURE T[m] = 1 EVALUATE {[m]}	{[Value]:whole} 1
+! DEFINE MEASURE T[m] = 1 EVALUATE {T[m]}	{[Value]:whole} 1
+! DEFINE MEASURE T[m] = 1 MEASURE T[n] = [m]+1 EVALUATE {[n]}	{[Value]:whole} 2
+! DEFINE MEASURE T[n] = [m]+1 MEASURE T[m] = 1 EVALUATE {[n]}	{[Value]:whole} 2
+! DEFINE MEASURE [m] = 1 EVALUATE {[m]}	error
+! DEFINE MEASURE Nosuch[m] = 1 EVALUATE {[m]}	error
+! DEFINE MEASURE 'T'[m] = SUM(T[Int]) EVALUATE {[m]}	{[Value]:whole} 1000018
+! DEFINE MEASURE T[m] = SUM([Int]) EVALUATE {[m]}	{[Value]:whole} 1000018
+! DEFINE MEASURE T[Sum] = 77 EVALUATE {[Sum]}	{[Value]:whole} 77
+! DEFINE MEASURE T[Int] = 77 EVALUATE {[Int]}	{[Value]:whole} 77
+! DEFINE MEASURE T[a] = [b] MEASURE T[b] = [a] EVALUATE {[a]}	error
+! DEFINE MEASURE T[a] = [a] EVALUATE {[a]}	error
+! DEFINE TABLE X = {1,2} EVALUATE X	{[Value]:whole} 1 | 2
+! DEFINE TABLE 'X y' = {1,2} EVALUATE 'X y'	{[Value]:whole} 1 | 2
+! DEFINE TABLE X = VALUES(T[Int]) EVALUATE X	{T[Int]:whole} 5 | -7 | ~ | 0 | 12 | 3 | 1000000
+! DEFINE TABLE X = VALUES(T[Int]) EVALUATE ROW("a",COUNTROWS(X),"b",SUM(X[Int]))	error
+! DEFINE TABLE X = SELECTCOLUMNS(T,"a",T[Id],"b",T[Txt]) MEASURE X[n] = SUM(X[a]) EVALUATE ADDCOLUMNS(VALUES(X[b]),"n",[n])	error
+! DEFINE TABLE X = X EVALUATE X	error
+! DEFINE COLUMN T[c] = 1 EVALUATE T	error
+! DEFINE COLUMN T[c] = T[Int] + 1 EVALUATE VALUES(T[c])	error
+! DEFINE COLUMN 'T'[c] = 1 EVALUATE {1}	error
+! EVALUATE T ORDER BY [Sum]	{T[Id]:whole, T[Txt]:text, T[Int]:whole, T[Dec]:decimal, T[Cur]:currency, T[Dat]:date, T[Log]:logical} 2; "Banana"; -7; 0.1; 1.0001; 1899-12-30; FALSE | 3; ~; ~; ~; ~; ~; ~ | 4; "cherry"; 0; -2.5; -3.5; 2023-12-31T18:00:00; TRUE | 7; "12"; 3; 7; 12.5; 1900-03-01; FALSE | 1; "apple"; 5; 1.5; 2.25; 2024-01-31; TRUE | 5; "apple"; 5; 10000000000; 100; 2024-01-31; FALSE | 6; ""; 12; 3.25; 0.0000; 2024-06-15T12:30:00; TRUE | 8; "Zebra"; 1000000; 1E-05; 99999.9999; 2030-01-01; ~
+! EVALUATE T ORDER BY [Sum], T[Id]	{T[Id]:whole, T[Txt]:text, T[Int]:whole, T[Dec]:decimal, T[Cur]:currency, T[Dat]:date, T[Log]:logical} 2; "Banana"; -7; 0.1; 1.0001; 1899-12-30; FALSE | 3; ~; ~; ~; ~; ~; ~ | 4; "cherry"; 0; -2.5; -3.5; 2023-12-31T18:00:00; TRUE | 7; "12"; 3; 7; 12.5; 1900-03-01; FALSE | 1; "apple"; 5; 1.5; 2.25; 2024-01-31; TRUE | 5; "apple"; 5; 10000000000; 100; 2024-01-31; FALSE | 6; ""; 12; 3.25; 0.0000; 2024-06-15T12:30:00; TRUE | 8; "Zebra"; 1000000; 1E-05; 99999.9999; 2030-01-01; ~
+! EVALUATE ADDCOLUMNS(VALUES(T[Txt]),"s",[Sum]) ORDER BY [s], T[Txt]	{T[Txt]:text, [s]:whole} "Banana"; -7 | ~; ~ | "cherry"; 0 | "12"; 3 | "apple"; 10 | ""; 12 | "Zebra"; 1000000
+! EVALUATE ADDCOLUMNS(VALUES(T[Txt]),"s",[Sum]) ORDER BY [Txt]	{T[Txt]:text, [s]:whole} ~; ~ | ""; 12 | "12"; 3 | "apple"; 10 | "Banana"; -7 | "cherry"; 0 | "Zebra"; 1000000
+! EVALUATE {1} ORDER BY [Nosuch]	error
+! {1}	error
+! EVALUATE	error
+! DEFINE MEASURE T[m] = 1	error
+! EVALUATE {1};	{[Value]:whole} 1
+! SELECT {[Measures].[Sum]} ON COLUMNS FROM [Model]	{[Measures].[Sum]:variant} w1000018

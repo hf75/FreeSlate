@@ -7,9 +7,10 @@ namespace XlsxCheck.Mashup;
 /// A file of expressions in M and what Excel made of them (tests/corpus/xlsx/questions/m): a line that begins with "?"
 /// asks for the value of an expression, lines after it that are indented go on with it; "name := expression" gives a
 /// name to a value the expressions below may use; "#" begins a comment. "?!" asks an expression on its own, one that
-/// may end the evaluation it is part of. "! names.xlsx" says in which of the files (<see cref="MashupFiles"/>) the
-/// expressions stand, where they ask for the workbook they are in. The answers stand beside the file, one line of JSON for
-/// each question.
+/// may end the evaluation it is part of. "query name = expression" is a query of the workbook: in a file that has some,
+/// every question is a query of its own too, so that it sees the others as those of a workbook see one another.
+/// "! names.xlsx" says in which of the files (<see cref="MashupFiles"/>) the expressions stand, where they ask for the
+/// workbook they are in. The answers stand beside the file, one line of JSON for each question.
 /// </summary>
 public sealed class MashupQuestions
 {
@@ -22,6 +23,9 @@ public sealed class MashupQuestions
 
     /// <summary>The workbook the expressions stand in; null for an empty one.</summary>
     public string? Workbook { get; private set; }
+
+    /// <summary>The queries of the workbook the questions are asked in.</summary>
+    public List<(string Name, string Text)> Queries { get; } = [];
 
     public static MashupQuestions Read(string file)
     {
@@ -44,6 +48,8 @@ public sealed class MashupQuestions
             }
             else if (all.StartsWith("! ", StringComparison.Ordinal))
                 questions.Workbook = all[2..].Trim();
+            else if (all.StartsWith("query ", StringComparison.Ordinal) && all.IndexOf(" = ", StringComparison.Ordinal) is var sign && sign > 0)
+                questions.Queries.Add((all[6..sign].Trim(), all[(sign + 3)..].Trim()));
             else if (all.IndexOf(":=", StringComparison.Ordinal) is var at && at > 0)
                 questions.Names.Add((all[..at].Trim(), all[(at + 2)..].Trim()));
             else
@@ -151,10 +157,28 @@ public sealed class MashupQuestions
     /// <param name="messages">Whether the answers tell the messages of all errors, in the language of the Excel that answers.</param>
     public string Query(IReadOnlyList<Question> questions, bool messages = false)
     {
+        if (Queries.Count > 0)
+            return QueryOfQueries(questions, messages);
         var query = new StringBuilder("let\n    Describe = ").Append(Describe).Append(",\n    Names = #shared").Append(Named).Append(",\n    Asked = {\n");
         for (var i = 0; i < questions.Count; i++)
             query.Append("        ").Append(Quoted(MashupFiles.With(questions[i].Text))).Append(i + 1 < questions.Count ? ",\n" : "\n");
         query.Append("    }\nin\n    #table(type table [n = number, v = text], List.Transform(List.Positions(Asked), (i) => {i, Describe(() => Expression.Evaluate(Asked{i}, Names), Asked{i}, ").Append(messages ? "true" : "false").Append(")}))\n");
         return query.ToString();
+    }
+
+    /// <summary>What stands in the place of a query whose text is no formula.</summary>
+    public const string Refused = "error [Reason = \"Refused\"]";
+
+    /// <summary>The name of the query that holds a question.</summary>
+    public static string NameOf(int question) => $"Question {question + 1}";
+
+    /// <summary>The query that describes the values of queries, each of which is a question.</summary>
+    static string QueryOfQueries(IReadOnlyList<Question> questions, bool messages)
+    {
+        var query = new StringBuilder("let\n    Describe = ").Append(Describe).Append(",\n    Asked = {\n");
+        for (var i = 0; i < questions.Count; i++)
+            query.Append("        {() => #\"").Append(NameOf(i)).Append("\", ").Append(Quoted(questions[i].Text)).Append(i + 1 < questions.Count ? "},\n" : "}\n");
+        return query.Append("    }\nin\n    #table(type table [n = number, v = text], List.Transform(List.Positions(Asked), (i) => {i, Describe(Asked{i}{0}, Asked{i}{1}, ")
+            .Append(messages ? "true" : "false").Append(")}))\n").ToString();
     }
 }

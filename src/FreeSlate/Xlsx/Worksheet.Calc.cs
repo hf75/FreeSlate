@@ -9,37 +9,38 @@ public sealed partial class Worksheet
 {
     /// <summary>
     /// Gives a cell a formula the way today's Excel takes one typed into a cell: nothing in it is cut to one value,
-    /// and a result of several values fills the cells below and beside (it spills). <see cref="SetFormula(int, int, string)"/>
+    /// and a result of several values fills the cells below and beside (it spills). <see cref="SetFormula(int, int, string, ReferenceStyle)"/>
     /// gives a formula of the older kind, where a range standing for one value means the cell in the formula's own
     /// row or column.
     /// </summary>
-    public void SetDynamicFormula(int row, int column, string formula)
+    public void SetDynamicFormula(int row, int column, string formula, ReferenceStyle style = ReferenceStyle.A1)
     {
-        PutDynamicFormula(row, column, formula);
+        PutDynamicFormula(row, column, formula, style);
         TableEditor.Written(this, row, column);
     }
 
     /// <summary>Gives a cell a dynamic array formula and leaves the tables alone.</summary>
-    internal void PutDynamicFormula(int row, int column, string formula)
+    internal void PutDynamicFormula(int row, int column, string formula, ReferenceStyle style = ReferenceStyle.A1)
     {
-        PutFormula(row, column, formula);
+        PutFormula(row, column, formula, style);
         ref var cell = ref Cells.Edit(row, column);
         cell.Flags |= CellFlags.ArrayAnchor;
         Arrays[Grid.Key(row, column)] = new ArrayFormula { Range = new RangeRef(row, column, row, column), Dynamic = true };
     }
 
-    public void SetDynamicFormula(string cell, string formula)
+    /// <inheritdoc cref="SetDynamicFormula(int, int, string, ReferenceStyle)"/>
+    public void SetDynamicFormula(string cell, string formula, ReferenceStyle style = ReferenceStyle.A1)
     {
         var place = CellRef.Parse(cell);
-        SetDynamicFormula(place.Row, place.Column, formula);
+        SetDynamicFormula(place.Row, place.Column, formula, style);
     }
 
     /// <summary>
     /// Enters an array formula for a range (what Ctrl+Shift+Enter does): the formula is calculated on whole ranges and
     /// arrays, and its result is laid over the range: one value fills it, a single row or column repeats, cells the
-    /// result does not reach show #N/A.
+    /// result does not reach show #N/A. In the style R1C1 cells are counted from the range's first one.
     /// </summary>
-    public void SetArrayFormula(RangeRef range, string formula)
+    public void SetArrayFormula(RangeRef range, string formula, ReferenceStyle style = ReferenceStyle.A1)
     {
         ArgumentNullException.ThrowIfNull(formula);
         Check(range.Row, range.Column);
@@ -47,6 +48,7 @@ public sealed partial class Worksheet
         if (range.Count > 1 << 22)
             throw new ArgumentException("The range of an array formula is too large.", nameof(range));
         CheckTied(range);
+        formula = Notation.Read(formula, range.Row, range.Column, style);
         // What the cells held makes way.
         for (var r = range.Row; r <= range.LastRow; r++)
         {
@@ -65,7 +67,8 @@ public sealed partial class Worksheet
         TableEditor.Written(this, range.Row, range.Column);
     }
 
-    public void SetArrayFormula(string range, string formula) => SetArrayFormula(RangeRef.Parse(range), formula);
+    /// <inheritdoc cref="SetArrayFormula(RangeRef, string, ReferenceStyle)"/>
+    public void SetArrayFormula(string range, string formula, ReferenceStyle style = ReferenceStyle.A1) => SetArrayFormula(RangeRef.Parse(range), formula, style);
 
     /// <summary>
     /// Gives a cell a formula the way Excel takes one that a user of the workbook's language types into the cell, with
@@ -73,22 +76,56 @@ public sealed partial class Worksheet
     /// culture's separators, decimal sign, logical values, error values and words for a table's parts; an at sign
     /// where one value is wanted of several, a hash after a cell whose spilled range is meant; parentheses left open
     /// at the end closed. Excel keeps a formula of the older kind where that takes one value of several at exactly the
-    /// places the user put an at sign, and a dynamic array formula otherwise (see <see cref="SetDynamicFormula(int, int, string)"/>);
-    /// <see cref="FormulaLocal(int, int)"/> shows it as it was typed. The file holds it in its own notation, the newer
+    /// places the user put an at sign, and a dynamic array formula otherwise (see <see cref="SetDynamicFormula(int, int, string, ReferenceStyle)"/>);
+    /// <see cref="FormulaLocal(int, int, ReferenceStyle?, Culture?)"/> shows it as it was typed. The file holds it in its own notation, the newer
     /// functions with the prefixes files give them.
     /// </summary>
+    /// <param name="style">
+    /// How the formula names cells: as the workbook shows them (<see cref="Workbook.ReferenceStyle"/>) where it is left
+    /// out; by numbers "=SUMME(Z(-3)S:Z(-1)S;Z1S2)" in German. What A1 refuses is read by numbers, as in Excel
+    /// ("=Z1S1" is =$A$1 in German; "=Z1" is the cell Z1), not the other way round: A1 is a name there.
+    /// </param>
+    /// <param name="culture">Another language than the workbook's: <see cref="Culture.EnUS"/> takes what Excel's Formula2 and Formula2R1C1 do.</param>
     /// <exception cref="FormatException">The text is no formula.</exception>
-    public void SetFormulaLocal(int row, int column, string formula)
+    public void SetFormulaLocal(int row, int column, string formula, ReferenceStyle? style = null, Culture? culture = null) =>
+        SetTyped(row, column, formula, style ?? Workbook.ReferenceStyle, culture ?? Workbook.Culture);
+
+    /// <summary>Gives a cell a typed formula; how the formula was read, in A1 or by numbers.</summary>
+    ReferenceStyle SetTyped(int row, int column, string formula, ReferenceStyle style, Culture culture)
     {
         ArgumentNullException.ThrowIfNull(formula);
         Check(row, column);
-        var plain = Plain(formula, row, column, null, true, out var dynamic, out var typed);
+        string plain, dynamic, typed;
+        try
+        {
+            plain = Plain(formula, row, column, culture, true, style, out dynamic, out typed);
+        }
+        catch (FormatException) when (style == ReferenceStyle.A1 && ReadsByNumbers(formula, row, column, culture))
+        {
+            style = ReferenceStyle.R1C1;
+            plain = Plain(formula, row, column, culture, true, style, out dynamic, out typed);
+        }
         // The older kind where Excel shows it as it was typed (the at signs it shows where one value is taken are
         // the user's) and where it works on no several values: SUMPRODUCT(A1:A3*2) is a dynamic array formula too.
         if (Older(plain, row, column, typed, out var several) && !several)
             SetFormula(row, column, plain);
         else
             SetDynamicFormula(row, column, dynamic);
+        return style;
+    }
+
+    /// <summary>Whether a typed formula Excel does not take in A1 is one that names cells by numbers.</summary>
+    bool ReadsByNumbers(string formula, int row, int column, Culture culture)
+    {
+        try
+        {
+            Typed(formula, row, column, _ => true, out _, culture, true, ReferenceStyle.R1C1);
+            return true;
+        }
+        catch (FormatException)
+        {
+            return false;
+        }
     }
 
     /// <summary>
@@ -96,14 +133,14 @@ public sealed partial class Worksheet
     /// anyway ("=@A1:A3" is A1:A3, "=@A1" keeps it); with every at sign, the dynamic array formula, and the formula
     /// as Excel shows it.
     /// </summary>
-    string Plain(string formula, int row, int column, Culture? language, bool close, out string dynamic, out string typed)
+    string Plain(string formula, int row, int column, Culture? language, bool close, ReferenceStyle style, out string dynamic, out string typed)
     {
-        dynamic = Typed(formula, row, column, _ => true, out var signs, language, close);
-        typed = FormulaWriter.Show(FormulaParser.Parse(dynamic, row, column), row, column, Culture.EnUS);
+        dynamic = Typed(formula, row, column, _ => true, out var signs, language, close, style);
+        typed = FormulaWriter.Show(FormulaParser.TryParse(dynamic, row, column) ?? throw new FormatException($"'{formula}' cannot be kept."), row, column, Culture.EnUS);
         var needed = new bool[signs];
         for (var i = 0; i < signs; i++)
-            needed[i] = !Older(Typed(formula, row, column, j => j != i, out _, language, close), row, column, typed, out _);
-        return Typed(formula, row, column, j => needed[j], out _, language, close);
+            needed[i] = !Older(Typed(formula, row, column, j => j != i, out _, language, close, style), row, column, typed, out _);
+        return Typed(formula, row, column, j => needed[j], out _, language, close, style);
     }
 
     /// <summary>Whether a formula of the older kind shows as the typed one, and whether it works on several values.</summary>
@@ -113,27 +150,42 @@ public sealed partial class Worksheet
         return FormulaWriter.Show(parts, row, column, Culture.EnUS, Workbook.Calculator.Cuts(parts, this, row, column, out several)) == typed;
     }
 
-    /// <exception cref="FormatException">The text is no formula.</exception>
-    public void SetFormulaLocal(string cell, string formula)
+    /// <inheritdoc cref="SetFormulaLocal(int, int, string, ReferenceStyle?, Culture?)"/>
+    public void SetFormulaLocal(string cell, string formula, ReferenceStyle? style = null, Culture? culture = null)
     {
         var place = CellRef.Parse(cell);
-        SetFormulaLocal(place.Row, place.Column, formula);
+        SetFormulaLocal(place.Row, place.Column, formula, style, culture);
     }
 
     /// <summary>
-    /// Enters an array formula for a range, typed in the workbook's language as <see cref="SetFormulaLocal(int, int, string)"/>
+    /// Enters an array formula for a range, typed in the workbook's language as <see cref="SetFormulaLocal(int, int, string, ReferenceStyle?, Culture?)"/>
     /// takes it: what Ctrl+Shift+Enter does with a typed formula.
     /// </summary>
     /// <exception cref="FormatException">The text is no formula.</exception>
-    public void SetArrayFormulaLocal(RangeRef range, string formula)
+    public void SetArrayFormulaLocal(RangeRef range, string formula, ReferenceStyle? style = null, Culture? culture = null)
     {
         ArgumentNullException.ThrowIfNull(formula);
         Check(range.Row, range.Column);
-        SetArrayFormula(range, Typed(formula, range.Row, range.Column, _ => true, out _));
+        SetArrayFormula(range, TypedForFile(formula, range.Row, range.Column, style ?? Workbook.ReferenceStyle, culture ?? Workbook.Culture));
     }
 
+    /// <inheritdoc cref="SetArrayFormulaLocal(RangeRef, string, ReferenceStyle?, Culture?)"/>
+    public void SetArrayFormulaLocal(string range, string formula, ReferenceStyle? style = null, Culture? culture = null) =>
+        SetArrayFormulaLocal(RangeRef.Parse(range), formula, style, culture);
+
+    /// <summary>A typed formula in the file's notation with every at sign typed; one A1 refuses read by numbers.</summary>
     /// <exception cref="FormatException">The text is no formula.</exception>
-    public void SetArrayFormulaLocal(string range, string formula) => SetArrayFormulaLocal(RangeRef.Parse(range), formula);
+    string TypedForFile(string formula, int row, int column, ReferenceStyle style, Culture culture)
+    {
+        try
+        {
+            return Typed(formula, row, column, _ => true, out _, culture, true, style);
+        }
+        catch (FormatException) when (style == ReferenceStyle.A1 && ReadsByNumbers(formula, row, column, culture))
+        {
+            return Typed(formula, row, column, _ => true, out _, culture, true, ReferenceStyle.R1C1);
+        }
+    }
 
     /// <summary>
     /// Makes a data table of a range, as Excel's what-if analysis does (Data Table…, the Table method of a range): the
@@ -161,6 +213,7 @@ public sealed partial class Worksheet
         if (results.Count > 1 << 22)
             throw new ArgumentException("The range of a data table is too large.", nameof(range));
         CheckTied(results);
+        Editing.Refusals.Unshared(Workbook);
         Edited();
         // What the cells held makes way, arrays and tables they began with all their cells; then the table takes them.
         for (var r = results.Row; r <= results.LastRow; r++)
@@ -176,7 +229,8 @@ public sealed partial class Worksheet
             for (var c = results.Column; c <= results.LastColumn; c++)
             {
                 ref var held = ref Cells.Ensure(r, c);
-                (held.Kind, held.Number, held.Item) = (ValueKind.Empty, 0, null);
+                // Zeros until it is calculated, as in Excel.
+                (held.Kind, held.Number, held.Item) = (ValueKind.Number, 0, null);
                 held.Flags = (held.Flags & ~(CellFlags.ArrayPart | CellFlags.TableAnchor)) | (r == results.Row && c == results.Column ? CellFlags.TableAnchor : CellFlags.ArrayPart);
             }
         }
@@ -220,16 +274,18 @@ public sealed partial class Worksheet
     /// workbook's order. For checks that give the engine the English formulas Excel was given.
     /// </summary>
     /// <exception cref="FormatException">The text is no formula.</exception>
-    internal string ForFile(string formula, int row, int column) => "=" + Typed(formula, row, column, _ => true, out _, Culture.EnUS);
+    internal string ForFile(string formula, int row, int column) => "=" + TypedForFile(formula, row, column, ReferenceStyle.A1, Culture.EnUS);
 
     /// <summary>A typed formula in the file's notation, with the at signs a choice keeps (by their order in the text); how many there are.</summary>
-    string Typed(string formula, int row, int column, Func<int, bool> kept, out int signs, Culture? language = null, bool close = true)
+    string Typed(string formula, int row, int column, Func<int, bool> kept, out int signs, Culture? language = null, bool close = true, ReferenceStyle style = ReferenceStyle.A1)
     {
         try
         {
             var culture = language ?? Workbook.Culture;
-            var parts = TypedFormula.ForFile(TypedFormula.Read(formula, row, column, culture, close), culture, kept,
-                name => Workbook.Names.Find(name, this) != null || Workbook.Tables[name] != null, out signs, name => Workbook.Sheet(name)?.Name,
+            var byNumbers = style == ReferenceStyle.R1C1;
+            var parts = TypedFormula.ForFile(TypedFormula.Read(formula, row, column, culture, close, byNumbers), culture, kept,
+                (name, sheet) => Workbook.Names.Find(name, sheet == null ? this : Workbook.Sheet(sheet)) != null || sheet == null && Workbook.Tables[name] != null,
+                out signs, name => Workbook.Sheet(name)?.Name,
                 Workbook.Spelling, Place, name => Workbook.Names.Find(name, this) == null ? Workbook.Tables[name] : null, () => Workbook.Tables.At(this, row, column));
             return FormulaWriter.Write(parts, row, column);
         }

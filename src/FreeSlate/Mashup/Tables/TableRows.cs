@@ -288,7 +288,7 @@ static class TableRows
     internal static MTable Selected(MTable table, MFunction condition)
     {
         if (condition.Constant is MLogical or MNull && TableColumns.Called(condition))
-            return condition.Constant is MLogical { IsTrue: true } ? (MTable)table.Bare.WithType(table.Layout) : MTable.Of(table.Layout, []);
+            return condition.Constant is MLogical { IsTrue: true } ? (MTable)table.Bare : MTable.Of(table.Layout, []);
         var whole = RowCondition.Of(table, condition);
         if ((table as MadeTable)?.Choose(whole) is { } all)
             return all;

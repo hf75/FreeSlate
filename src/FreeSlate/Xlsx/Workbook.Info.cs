@@ -21,8 +21,9 @@ public sealed partial class Workbook
         get => fileName;
         set
         {
+            // The formulas that ask for it are calculated every time: none waits for it (as in Excel, once a workbook is saved under another name).
             fileName = value;
-            Edited();
+            linkFolder ??= Folder;
         }
     }
 
@@ -73,21 +74,45 @@ public sealed partial class Workbook
         }
     }
 
+    /// <summary>
+    /// How the workbook shows cells, and how formulas are typed into it (Excel's option "R1C1 reference style"): the
+    /// members with Local in their names, <see cref="Worksheet.Enter(int, int, string)"/>, <see cref="Worksheet.Draft(int, int, string)"/>,
+    /// the headings of the columns, FORMULATEXT, CELL("address") and INFO("origin") follow it; the file holds formulas
+    /// in A1 all the same, and so do the members without Local. Kept in the file: Excel takes the style of the first
+    /// workbook it opens for all of them.
+    /// </summary>
+    public ReferenceStyle ReferenceStyle
+    {
+        get => CalculationSetting("refMode") == "R1C1" ? ReferenceStyle.R1C1 : ReferenceStyle.A1;
+        set => SetCalculationSetting("refMode", value == ReferenceStyle.R1C1 ? "R1C1" : null);
+    }
+
     string? CalculationSetting(string name)
     {
         var root = markup.Root!;
         return (string?)root.Element(root.Name.Namespace + "calcPr")?.Attribute(name);
     }
 
-    void SetCalculationSetting(string name, string? value)
+    void SetCalculationSetting(string name, string? value, bool calculated = false)
     {
-        var root = markup.Root!;
+        if (!SetCalculationSetting(markup.Root!, name, value))
+            return;
+        partChanged = true;
+        if (calculated)
+            return;
+        Edited();
+        Calculator.Stale = true;
+    }
+
+    /// <summary>Has the workbook's markup say something about its calculation; false where it does already.</summary>
+    static bool SetCalculationSetting(XElement root, string name, string? value)
+    {
         var main = root.Name.Namespace;
         var element = root.Element(main + "calcPr");
         if (element == null)
         {
             if (value == null)
-                return;
+                return false;
             element = new XElement(main + "calcPr");
             // The schema's place: behind the names and what stands before them, before everything after.
             var before = root.Element(main + "definedNames") ?? root.Element(main + "externalReferences") ?? root.Element(main + "functionGroups")
@@ -98,20 +123,8 @@ public sealed partial class Workbook
                 root.AddFirst(element);
         }
         if ((string?)element.Attribute(name) == value)
-            return;
+            return false;
         element.SetAttributeValue(name, value);
-        partChanged = true;
-        Edited();
-        Calculator.Stale = true;
-    }
-
-    /// <summary>Whether Excel calculates the workbook only when asked to (calcMode="manual").</summary>
-    internal bool CalculatedWhenAsked
-    {
-        get
-        {
-            var root = markup.Root!;
-            return (string?)root.Element(root.Name.Namespace + "calcPr")?.Attribute("calcMode") == "manual";
-        }
+        return true;
     }
 }
