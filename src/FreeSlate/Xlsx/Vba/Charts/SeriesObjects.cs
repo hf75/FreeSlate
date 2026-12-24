@@ -92,7 +92,7 @@ sealed class SeriesSetObject(ChartObject chart, bool full, int? group = null) : 
     static string? Followed(string cells, Worksheet sheet, RangeRef area)
     {
         var bang = cells.LastIndexOf('!');
-        if (bang < 0 || !RangeRef.TryParse(cells[(bang + 1)..], out var own) || ChartValues.SheetOf(cells).Item1 != sheet.Name)
+        if (bang < 0 || !RangeRef.TryParse(cells.AsSpan(bang + 1), out var own) || ChartValues.SheetOf(cells).Item1 != sheet.Name)
             return null;
         if (own.Columns == 1 && area.Row == own.LastRow + 1 && area.Column <= own.Column && area.LastColumn >= own.Column)
             return sheet.Absolute(new RangeRef(own.Row, own.Column, area.LastRow, own.Column));
@@ -159,11 +159,11 @@ sealed partial class SeriesObject(ChartObject chart, ChartSeries series) : Chart
         t.Property("HasDataLabels As Boolean", o => ChartGroupObject.TypeOf(o.Series.Kind) == -4103 ? throw ExcelErrors.NotForIt() : o.Series.Labels != null, (o, value) => o.Series.Labels = value.ToBoolean() ? o.Series.Labels ?? new DataLabels() : null);
         t.Method("DataLabels([Index]) As Object", (o, a) => DataLabelsObject.Of(o, a));
         // Told as they were set, and as there as long as nobody set them, labels or none (measured).
-        t.Property("HasLeaderLines As Boolean", o => o.Series.LeaderLines || !o.Kept.ContainsKey("HasLeaderLines"), (o, value) =>
+        t.Property("HasLeaderLines As Boolean", o => o.Series.LeaderLines || !o.SetAside.ContainsKey("HasLeaderLines"), (o, value) =>
         {
-            o.Kept.Remove("HasLeaderLines");
+            o.SetAside.Remove("HasLeaderLines");
             if (!value.ToBoolean())
-                o.Kept["HasLeaderLines"] = false;
+                o.SetAside["HasLeaderLines"] = false;
             if (o.Series.Labels != null)
                 o.Series.LeaderLines = value.ToBoolean();
         });
@@ -216,7 +216,7 @@ sealed partial class SeriesObject(ChartObject chart, ChartSeries series) : Chart
     /// <summary>What was set of series that their sort of chart has no place for in the file.</summary>
     static readonly System.Runtime.CompilerServices.ConditionalWeakTable<XElement, Dictionary<string, object?>> Remembered = [];
 
-    public Dictionary<string, object?> Kept => Remembered.GetOrCreateValue(Series.Element);
+    public Dictionary<string, object?> SetAside => Remembered.GetOrCreateValue(Series.Element);
 
     /// <summary>Whether its sort of chart keeps error bars in the file: pies, nets and charts in depth do not, but tell macros what they set all the same (measured).</summary>
     bool HasBars => ChartGroupObject.TypeOf(Series.Kind) is 1 or 2 or 3 or 4 or -4169 && Series.Kind is not (ChartKind.StockVolumeHighLowClose or ChartKind.StockVolumeOpenHighLowClose);
@@ -224,11 +224,11 @@ sealed partial class SeriesObject(ChartObject chart, ChartSeries series) : Chart
     /// <summary>The error bars up and down.</summary>
     public ErrorBars? Upright
     {
-        get => HasBars ? Series.ErrorBars : Kept.GetValueOrDefault("ErrorBars") as ErrorBars;
+        get => HasBars ? Series.ErrorBars : SetAside.GetValueOrDefault("ErrorBars") as ErrorBars;
         set
         {
             if (!HasBars)
-                Kept["ErrorBars"] = value;
+                SetAside["ErrorBars"] = value;
             else if (value != Series.ErrorBars)
                 Series.ErrorBars = value;
         }
@@ -248,13 +248,13 @@ sealed partial class SeriesObject(ChartObject chart, ChartSeries series) : Chart
     /// <summary>What columns in three dimensions are shaped like; other charts in depth keep what is said (measured).</summary>
     public ColumnShape Body
     {
-        get => HasBodies ? Series.Shape : Kept.GetValueOrDefault("BarShape") as ColumnShape? ?? ColumnShape.Box;
+        get => HasBodies ? Series.Shape : SetAside.GetValueOrDefault("BarShape") as ColumnShape? ?? ColumnShape.Box;
         set
         {
             if (HasBodies)
                 Series.Shape = value;
             else
-                Kept["BarShape"] = value;
+                SetAside["BarShape"] = value;
         }
     }
 
@@ -362,7 +362,7 @@ sealed partial class SeriesObject(ChartObject chart, ChartSeries series) : Chart
             Series.Name = text;
         else if (text[1] == '"')
             Series.Name = ChartReferences.Unquoted(text[1..]);
-        else if (text.LastIndexOf('!') is > 1 and var bang && RangeRef.TryParse(text[(bang + 1)..], out _) && Book.Sheets.All(s => !s.Name.Equals(text[1..bang].Trim('\''), StringComparison.OrdinalIgnoreCase)))
+        else if (text.LastIndexOf('!') is > 1 and var bang && RangeRef.TryParse(text.AsSpan(bang + 1), out _) && Book.Sheets.All(s => !s.Name.Equals(text[1..bang].Trim('\''), StringComparison.OrdinalIgnoreCase)))
             Series.NameAfter(text[1..]);
         else
             Series.Name = "=" + ChartReferences.Read(Sheet, text);
@@ -556,13 +556,13 @@ sealed class PointObject(SeriesObject series, int index) : ChartPiece(series.Hol
     public static readonly VbaType Described = VbaType.Of<PointObject>("Point", t =>
     {
         DescribePiece(t, Has.Name | Has.Border | Has.Interior | Has.Shadow | Has.ClearFormats | Has.Delete | Has.Properties);
-        SeriesObject.DescribeMarks(t, o => o.HasSigns ? o.Point.Marker : o.Series.Kept.GetValueOrDefault(o.Sign) as MarkerSymbol? ?? MarkerSymbol.None, (o, v) =>
+        SeriesObject.DescribeMarks(t, o => o.HasSigns ? o.Point.Marker : o.Series.SetAside.GetValueOrDefault(o.Sign) as MarkerSymbol? ?? MarkerSymbol.None, (o, v) =>
         {
             // Excel keeps the sign of any point, of columns as well (measured).
             if (o.HasSigns)
                 o.Point.Marker = v;
             else
-                o.Series.Kept[o.Sign] = v;
+                o.Series.SetAside[o.Sign] = v;
         }, o => o.HasSigns && o.Point.Marker == MarkerSymbol.Automatic ? SeriesObject.AutomaticSize : o.Point.MarkerSize, (o, v) => o.Point.MarkerSize = v, o => new LookPlaces(o.Book, _ => [o.Point.MarkerLook.PlaceIn(o.Book)]), o => o.Point.MarkerSaid);
         t.Property("Explosion As Long", o => o.Point.Explosion, (o, value) => o.Point.Explosion = value.ToInt32() is >= 0 and <= 400 and var percent ? percent : throw ExcelErrors.CannotSet("Explosion", "Point"));
         t.Property("InvertIfNegative As Boolean", o => o.Series.Series.InvertsNegative, (o, value) => o.Series.Series.InvertsNegative = value.ToBoolean());
