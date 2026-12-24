@@ -23,6 +23,7 @@ sealed class LiveSteps : SmallSteps
         Undone();
         Macros();
         Service();
+        Importing();
         Code();
         Order();
         Written(folder);
@@ -288,6 +289,50 @@ sealed class LiveSteps : SmallSteps
         sheet["A1"] = "b";
         book.RecalculateAsync().GetAwaiter().GetResult();
         Is("an answer nobody waits for any more", "b! 4", $"{Shown(sheet, "B1")} {asked}");
+    }
+
+    /// <summary>Files of text read into cells: once however many formulas want them, and again when everything is refreshed.</summary>
+    void Importing()
+    {
+        using var book = Workbook.Create("Data");
+        var sheet = book.Sheets[0];
+        sheet.SetDynamicFormula("A1", "=IMPORTCSV(\"prices.csv\",1)");
+        sheet.SetDynamicFormula("D1", "=SUM(IMPORTCSV(\"prices.csv\",1))");
+        book.Recalculate();
+        Is("a file nobody gives", "#VALUE! #VALUE!", $"{Shown(sheet, "A1")} {Shown(sheet, "D1")}");
+        var files = new Given { Text = "What,Sum\r\nPens,1.5\r\nInk,2/3/2026" };
+        book.Connections.Sources.Add(files);
+        book.Recalculate();
+        Is("read, and once for both", "Pens 1.5 Ink 46056 46057.5 1", $"{Shown(sheet, "A1:B2")} {Shown(sheet, "D1")} {files.Asked}");
+        Is("a date comes with its format", "2/3/2026", sheet.Text("B2"));
+        Is("as files name it", "=_xlfn.IMPORTCSV(\"prices.csv\",1)", sheet.Formula("A1"));
+        files.Text = "What,Sum\r\nPens,4";
+        sheet["F1"] = 1;
+        book.Recalculate();
+        Is("not read again by calculating", "Pens 1.5 1", $"{Shown(sheet, "A1:B1")} {files.Asked}");
+        book.Refresh();
+        Is("but by refreshing", "Pens 4 4 2", $"{Shown(sheet, "A1:B1")} {Shown(sheet, "D1")} {files.Asked}");
+        Is("with fewer rows", ValueKind.Empty, sheet["A2"].Kind);
+        sheet.SetDynamicFormula("A5", "=IMPORTTEXT(\"prices.csv\",\";\",,,,\"de-DE\")");
+        files.Text = "a;1.234,5";
+        book.Recalculate();
+        Is("in another language", "a 1234.5", Shown(sheet, "A5:B5"));
+        using var again = Workbook.Open(book.ToArray());
+        Is("kept in the file", "Pens 4", Shown(again.Sheets[0], "A1:B1"));
+    }
+
+    sealed class Given : IConnectionSource
+    {
+        public string Text = "";
+        public int Asked;
+
+        public ValueTask<SourceTable?> Read(ConnectionRequest request, CancellationToken cancel) => new((SourceTable?)null);
+
+        public ValueTask<byte[]?> Fetch(ConnectionRequest request, CancellationToken cancel)
+        {
+            Asked++;
+            return new(request is { ConnectionString: "prices.csv", Function: "IMPORTCSV" or "IMPORTTEXT" } ? Encoding.UTF8.GetBytes(Text) : null);
+        }
     }
 
     sealed class Interpreter : IPythonRunner

@@ -218,8 +218,9 @@ class Files : IConnectionSource                         // what the workbook may
 ## Live values and Python
 
 Formulas ask for more than cells: `RTD` and links to programs (`=Prices|Bank!Euro`) for values that change by themselves,
-`WEBSERVICE` for a page, functions of your own for what a service answers, and cells may take their value from Python code.
-Your program gives the answers. Without one, cells keep what the file says.
+`WEBSERVICE` for a page, `IMPORTTEXT` and `IMPORTCSV` for files of text, functions of your own for what a service answers, and
+cells may take their value from Python code.
+Your program gives the answers, for pages and files in `Fetch` as above. Without one, cells keep what the file says.
 
 ```csharp
 var live = book.AddSheet("Live");

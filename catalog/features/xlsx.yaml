@@ -4590,6 +4590,7 @@ areas:
         strategy: >-
           ENCODEURL and FILTERXML are calculated; WEBSERVICE asks the sources of the workbook's connections
           (IConnectionSource.Fetch) once for each address and is #BUSY! until the answer is there (RecalculateAsync waits).
+          IMPORTTEXT and IMPORTCSV read files of text through the same sources, again when everything is refreshed.
 
       - id: engine.functions.cube
         title: Cube functions

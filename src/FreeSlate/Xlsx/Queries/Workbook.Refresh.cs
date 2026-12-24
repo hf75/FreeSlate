@@ -24,8 +24,10 @@ public sealed partial class Workbook
     /// <exception cref="OperationCanceledException">The refresh was cancelled.</exception>
     public async Task<IReadOnlyList<RefreshResult>> RefreshAsync(RefreshOptions? options = null, CancellationToken cancel = default)
     {
-        // Queries read what the workbook's formulas give.
-        Recalculate();
+        // Queries read what the workbook's formulas give, and what those read of files is read anew.
+        if (options?.Which == null)
+            Calculator.Answers.Again(k => k is Xlsx.Calc.FunctionKey { Name: var name } && Xlsx.Calc.Functions.Imports(name));
+        await RecalculateAsync(cancel).ConfigureAwait(true);
         var said = new MashupAnswers(Refreshing.IsWaiting);
         var answers = await Fetching.Fetch(this, Connections.Where(options?.Which ?? (c => c.RefreshWithAll)).Where(Refreshing.Fills).ToList(), said, c => c.QueryName != null, connection =>
         {
