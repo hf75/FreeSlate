@@ -301,19 +301,19 @@ sealed partial class WindowPainter
     {
         // Lines that run on in the next pane or out of the window lie beyond what is cut off.
         const int beyond = 16;
-        (double Left, double Top, double Right, double Bottom)? Area(RangeRef range)
+        (double Left, double Top, double Right, double Bottom)? Area(RangeRef range, (double From, double To)? piece)
         {
-            if (columns.Span(range.Column, range.LastColumn) is not (var left, var right) || rows.Span(range.Row, range.LastRow) is not (var top, var bottom))
+            if (columns.Span(range.Column, range.LastColumn) is not (var left, var right) || piece is not (var top, var bottom))
                 return null;
             return (Math.Max(left, columns.Start - beyond), Math.Max(top, rows.Start - beyond), Math.Min(right, columns.End + beyond), Math.Min(bottom, rows.End + beyond));
         }
-        var cell = selection.Count > 0 ? Area(active) : null;
-        foreach (var range in selection)
+        var cell = selection.Count > 0 ? Area(active, rows.Span(active.Row, active.LastRow)) : null;
+        foreach (var (range, piece, last) in selection.SelectMany(r => rows.Pieces(r.Row, r.LastRow) is var pieces ? pieces.Select((p, i) => (r, p, i == pieces.Count - 1)) : []))
         {
-            if (Area(range) is not var (left, top, right, bottom))
+            if (Area(range, piece) is not var (left, top, right, bottom))
                 continue;
             if (range != active)
-                Clipped(rows, columns, 0, Shaded(left + 1, top + 1, right - 2, bottom - 2, range.Contains(active.First) && cell is var (l, t, r, b) ? (l, t, r - 1, b - 1) : null));
+                Clipped(rows, columns, 0, Shaded(left + 1, top + 1, right - 2, bottom - 2, range.Contains(active.First) && cell is var (l, t, r, b) && t >= top && t < bottom ? (l, t, r - 1, b - 1) : null));
             Clipped(rows, columns, 0, Drawn(() => Frame(left, top, right - 1, bottom - 1, 1, colors.Ground)));
             if (selection.Count > 1)
             {
@@ -323,7 +323,7 @@ sealed partial class WindowPainter
             Clipped(rows, columns, 3, Drawn(() =>
             {
                 Frame(left - 2, top - 2, right + 1, bottom + 1, 2, colors.Selection);
-                if (range.IsWholeColumns && range.IsWholeRows)
+                if (range.IsWholeColumns && range.IsWholeRows || !last)
                     return;
                 var (x, y) = (range.IsWholeRows ? left - 1 : right - 3, range.IsWholeColumns ? top - 1 : bottom - 3);
                 // White lies above it and left of it alone: the lines and marks on its other sides go on.
@@ -513,7 +513,7 @@ sealed partial class WindowPainter
             var state = selected(track.Lines[i]);
             var next = k + 1 < shown.Length ? selected(track.Lines[shown[k + 1]]) : Part.None;
             var place = track.At[i + 1] - 1;
-            if (k + 1 < shown.Length && track.Lines[shown[k + 1]] > track.Lines[i] + 1)
+            if (k + 1 < shown.Length && track.Places[shown[k + 1]] > track.Places[i] + 1)
             {
                 line(place - 2, state);
                 line(place + 2, next);

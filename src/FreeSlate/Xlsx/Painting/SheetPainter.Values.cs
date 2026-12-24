@@ -112,11 +112,15 @@ abstract partial class SheetPainter
         {
             if (cell.Rich?.Picture is not { } picture)
                 return false;
+            if (bare)
+                return true;
             Picture(picture, Style(row, column), Around(i, j, merged), column, row);
             return true;
         }
         if (!Boxed(row, column, merged))
             return false;
+        if (bare)
+            return true;
         CheckBox(cell.Value.Logical, i, j, merged);
         return true;
     }

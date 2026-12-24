@@ -523,6 +523,9 @@ while nobody answers: no server is registered, no other program is started, and 
 the first part of a link left out gives (`=|topic!item`) is not asked: Excel puts in the program of the link that was made last. How such
 formulas and their last values stand in files is in `make/60-live.txt`.
 
+IMPORTTEXT and IMPORTCSV read the files in `live/files`. Questions name their folder `{files}`, for a path of the machine that asks has
+no place in them. The files end in `.csv` and `.tsv`: every `.txt` here holds questions.
+
 Python in cells is not asked at all, for Excel sends the code to a service of Microsoft's. What its formulas look like to a user was read
 from files the engine wrote, opened without calculating (`XlsxCheck ask --still`): `=PY("…",0)` with the code in quotes, the references in it
 in the user's language; objects show the name of their class, or their value where the file gives one; an error shows #PYTHON! where the number

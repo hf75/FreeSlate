@@ -44,8 +44,10 @@ abstract partial class SheetPainter
     {
         if (device.Drawings?.Panels is not { } panels || !panels.Has(anchor.Index) || right - left < 1 || bottom - top < 1)
             return false;
-        var had = items;
+        var (had, black) = (items, blackened);
         items = [];
+        // In black and white only the lines around a slicer and under its header are black (see Outlined).
+        blackened = false;
         try
         {
             var pointer = panels.View is { } view && view.Pointer.Index == anchor.Index ? (view.Pointer.X, view.Pointer.Y) : ((double X, double Y)?)null;
@@ -64,8 +66,19 @@ abstract partial class SheetPainter
         }
         finally
         {
-            items = had;
+            (items, blackened) = (had, black);
         }
+    }
+
+    /// <summary>
+    /// Draws the lines around a slicer, or the one under its header: black on a page in black and white, where all else of it has
+    /// its colors, and a timeline all of them (measured with print/l-slicers and l-timelines given that option).
+    /// </summary>
+    void Outlined(Action draw)
+    {
+        blackened = device.BlackAndWhite;
+        draw();
+        blackened = false;
     }
 
     /// <summary>The pixels in which the cells of a window's pane begin.</summary>
@@ -107,7 +120,7 @@ abstract partial class SheetPainter
                 Filled(header.Fill, layout.Left, layout.Top, layout.Right, layout.HeaderEnd, cut: false);
             var line = EdgeOf(header.Border.Bottom);
             if (written && !boxed)
-                Side(line, true, layout.HeaderEnd - Math.Max(line.Width, 1), layout.HeaderLine.From, layout.HeaderLine.To);
+                Outlined(() => Side(EdgeOf(header.Border.Bottom), true, layout.HeaderEnd - Math.Max(line.Width, 1), layout.HeaderLine.From, layout.HeaderLine.To));
             var (roomTop, roomBottom) = layout.CaptionRoom(EdgeOf(whole.Border.Top).Width, Math.Max(line.Width, 1));
             var from = layout.TextLeft;
             Label(slicer.Caption, header.Font, from, layout.CaptionRight, roomTop, roomBottom, items);
@@ -129,7 +142,7 @@ abstract partial class SheetPainter
         {
             // Nothing is left for the items, nor for the line of the frame below them.
             var sides = whole.Border with { Bottom = default };
-            Frame(sides, layout.Left, layout.Top, layout.Right, layout.Bottom, cut: false);
+            Outlined(() => Frame(sides, layout.Left, layout.Top, layout.Right, layout.Bottom, cut: false));
             return;
         }
 
@@ -185,9 +198,12 @@ abstract partial class SheetPainter
                 Rect(thumb.Left, thumb.Bottom - line, thumb.Right - thumb.Left, line, BarThumbEnd);
             }
         }
-        Frame(whole.Border, layout.Left, layout.Top, layout.Right, layout.Bottom, cut: false);
-        if (boxed)
-            Frame(header.Border, layout.Left, layout.Top, layout.Right, layout.HeaderEnd, cut: false);
+        Outlined(() =>
+        {
+            Frame(whole.Border, layout.Left, layout.Top, layout.Right, layout.Bottom, cut: false);
+            if (boxed)
+                Frame(header.Border, layout.Left, layout.Top, layout.Right, layout.HeaderEnd, cut: false);
+        });
     }
 
     /// <summary>What lies in a box, cut there.</summary>

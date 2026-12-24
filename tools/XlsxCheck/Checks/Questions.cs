@@ -209,6 +209,9 @@ public sealed partial class Questions
     [GeneratedRegex(@"^\?show\s+(\S+)$")]
     private static partial Regex ShowLine();
 
+    /// <summary>What stands in a formula for the folder of the file with the questions: the files it reads lie there.</summary>
+    public const string Files = "{files}";
+
     /// <exception cref="FormatException">A line is not understood.</exception>
     public static Questions Parse(IEnumerable<string> lines)
     {

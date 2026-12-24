@@ -501,6 +501,8 @@ static class FunctionList
         ENCODEURL text
         FILTERXML xml, xpath
         WEBSERVICE address
+        IMPORTCSV file, rows to skip, rows to take, language
+        IMPORTTEXT file, delimiter or starts of columns, rows to skip, rows to take, code page, language
         Compatibility
         BETADIST x, alpha, beta, lower bound, upper bound
         BETAINV probability, alpha, beta, lower bound, upper bound

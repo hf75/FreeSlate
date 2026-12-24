@@ -12,6 +12,8 @@ static partial class Functions
         Set("RTD", RealTime);
         Set("WEBSERVICE", WebService);
         Set("PY", PythonOf);
+        Set("IMPORTTEXT", ImportText);
+        Set("IMPORTCSV", ImportCsv);
     }
 
     /// <summary>
@@ -55,6 +57,6 @@ static partial class Functions
             return a.Failure;
         if (address.Length > LongestAddress || !address.StartsWith("http://", StringComparison.OrdinalIgnoreCase) && !address.StartsWith("https://", StringComparison.OrdinalIgnoreCase))
             return Value.BadValue;
-        return a.E.Calc.Web.Read(a.E, address) ?? a.E.NotAvailable("WEBSERVICE");
+        return a.E.Calc.Web.Read(a.E, address, "WEBSERVICE", address, WebAnswers.Text, Value.BadValue) ?? a.E.NotAvailable("WEBSERVICE");
     }
 }

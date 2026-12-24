@@ -1,3 +1,4 @@
+using System.Runtime.CompilerServices;
 using FreeSlate.Xlsx.Cells;
 using FreeSlate.Xlsx.Formulas;
 
@@ -34,6 +35,9 @@ sealed class OutsideValues
     readonly Dictionary<(Worksheet Sheet, long Key), Reader> readers = [];
     readonly HashSet<OutsideValue> changed = [], left = [];
 
+    // The formulas that asked here: what one of them shows, taken back or done again, is no value of the file's.
+    readonly ConditionalWeakTable<Formula, object> calculated = [];
+
     /// <summary>Whether a value became another one since the cells that show it were marked for calculation.</summary>
     public bool Waits => changed.Count > 0;
 
@@ -53,6 +57,8 @@ sealed class OutsideValues
             Forget(place);
             readers[place] = new Reader(formula);
         }
+        if (!ReferenceEquals(value, Kept))
+            calculated.TryAdd(formula, this);
         if (readers[place].Values is var values && !values.Contains(value))
         {
             values.Add(value);
@@ -68,7 +74,7 @@ sealed class OutsideValues
     /// Whether a formula is calculated though nobody answers for what it asks: one that has no value of the file's to keep, or none any more.
     /// </summary>
     public bool Alone(Evaluator evaluator) => !evaluator.Sheet.Cells.TryGet(evaluator.Row, evaluator.Column, out var cell) || cell.Kind == ValueKind.Empty || (cell.Flags & CellFlags.Busy) == 0
-        || readers.TryGetValue((evaluator.Sheet, Grid.Key(evaluator.Row, evaluator.Column)), out var reader) && ReferenceEquals(reader.Formula, cell.Formula) && !reader.Values.Contains(Kept);
+        || cell.Formula is { } formula && calculated.TryGetValue(formula, out _);
 
     /// <summary>The formula of a cell asks for nothing now.</summary>
     public void Forget((Worksheet Sheet, long Key) place)

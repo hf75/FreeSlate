@@ -246,8 +246,9 @@ public sealed class NamedViewFilter
     public IReadOnlyList<SortField> Sorts => own == null ? [] : NamedViewPart.Sorts(own, target);
 
     /// <summary>
-    /// The rows the view shows as the cells are now, counted from zero, in the order it sorts them; an application that draws the
-    /// sheet in the view draws them so. (The window of this library shows the rows in the order of the sheet.)
+    /// The rows the view shows as the cells are now, counted from zero, in the order it sorts them. While the sheet is shown in the
+    /// view a <see cref="SheetWindow"/> in the normal mode shows them in the order they had when the view was entered or they were
+    /// last filtered or sorted, each row whole, with its own number; pages keep the order of the sheet.
     /// </summary>
     public IReadOnlyList<int> Rows => NamedViewPart.Rows(sheet, own, target);
 }

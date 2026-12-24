@@ -36,6 +36,7 @@ sealed partial class PagePainter : SheetPainter
         this.page = page;
         this.job = job;
         print = page.Sheet;
+        (blackened, bare) = (print.Settings.BlackAndWhite, print.Settings.BlackAndWhite || print.Settings.Draft);
         // A picture of cells has no pages before it.
         repeated = print.Pivots?.Labels(page);
         (this.left, this.top) = (left, top);
@@ -134,17 +135,27 @@ sealed partial class PagePainter : SheetPainter
     {
         if (print.Settings.Headings)
             Headings();
-        if (print.Framed)
+        if (print.Framed && !print.Settings.Draft)
             Frame();
     }
 
+    /// <summary>
+    /// The cells with the objects over them. In black and white nothing is filled, so that the gridlines run on, and there are no
+    /// data bars, icons, sparklines, pictures and check boxes in cells; a draft has nothing but the texts, in their colors
+    /// (measured with w-black and w-draft, and with other workbooks of tests/corpus/xlsx/print given those options).
+    /// </summary>
     void Cells()
     {
         Merges();
-        Fills();
-        Marks();
-        Sparklines();
+        if (!bare)
+        {
+            Fills();
+            Marks();
+            Sparklines();
+        }
         Texts();
+        if (print.Settings.Draft)
+            return;
         var borders = Borders();
         if (print.Settings.Gridlines)
             Gridlines();
@@ -190,10 +201,15 @@ sealed partial class PagePainter : SheetPainter
         var (ascent, _, leading) = Vertical(font);
         var letterGap = print.HeadingHeight - ascent - leading - 4;
         var (headingRight, headingBottom) = (cellsLeft, cellsTop);
+        // A draft has the letters of the columns alone, no lines and no numbers of rows (w-draft, p-headings).
+        var draft = print.Settings.Draft;
         // The edges between the row numbers and between the column letters, and the two that part them from the cells.
-        Bar(cellsLeft - 4, top, 8, ys[^1] - top);
-        Bar(left, cellsTop - 4, xs[^1] - left + 4, 8);
-        for (var i = 0; i < rows.Length; i++)
+        if (!draft)
+        {
+            Bar(cellsLeft - 4, top, 8, ys[^1] - top);
+            Bar(left, cellsTop - 4, xs[^1] - left + 4, 8);
+        }
+        for (var i = 0; i < rows.Length && !draft; i++)
         {
             if (print.RowHeight(rows[i]) == 0)
                 continue;
@@ -206,7 +222,7 @@ sealed partial class PagePainter : SheetPainter
         {
             if (print.ColumnWidth(columns[j]) == 0)
                 continue;
-            if (j > 0)
+            if (j > 0 && !draft)
                 Bar(xs[j] - 4, top, 8, headingBottom - top);
             Label(byNumbers ? (columns[j] + 1).ToString(CultureInfo.InvariantCulture) : CellRef.ColumnName(columns[j]), xs[j], xs[j + 1], top, headingBottom, widths, resolved, pixels, letterGap);
         }

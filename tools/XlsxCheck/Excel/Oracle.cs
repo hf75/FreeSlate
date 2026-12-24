@@ -119,6 +119,21 @@ public static partial class Oracle
         return failed == 0 ? 0 : 1;
     }
 
+    /// <summary>#BUSY! as Excel hands it to other programs.</summary>
+    const int Busy = unchecked((int)0x800A0803);
+
+    static bool Waits(dynamic cell)
+    {
+        try
+        {
+            return cell.Cells[1, 1].Value2 is int and Busy;
+        }
+        catch (Exception e) when (ExcelSession.IsBusy(e))
+        {
+            return true;
+        }
+    }
+
     /// <summary>
     /// Builds the workbook the questions describe in Excel (a new one, or the file they name, opened as it was saved)
     /// and reads the results: a head line, then a line per question.
@@ -362,16 +377,26 @@ public static partial class Oracle
                         case StepKind.Question:
                             {
                                 dynamic cell = sheet.Range[step.Target];
+                                var files = Path.GetFullPath(folder ?? Directory.GetCurrentDirectory());
+                                var text = step.Text.Replace(Questions.Files, files, StringComparison.Ordinal);
                                 try
                                 {
                                     if (step.Mode == QuestionMode.Array)
-                                        EnterArray(cell, step.Text);
+                                        EnterArray(cell, text);
                                     else if (step.Mode == QuestionMode.Legacy)
-                                        cell.Formula = step.Text;
+                                        cell.Formula = text;
                                     else
-                                        cell.Formula2 = step.Text;
+                                        cell.Formula2 = text;
                                     excel.WaitReady();
+                                    // What is read from a file comes after the calculation.
+                                    for (var i = 0; text != step.Text && i < 100 && Waits(cell); i++)
+                                    {
+                                        Thread.Sleep(100);
+                                        excel.WaitReady();
+                                    }
                                     answers[step.Line] = Read(step, cell, null);
+                                    if (text != step.Text)
+                                        answers[step.Line] = answers[step.Line].Replace(files.Replace("\\", "\\\\"), Questions.Files, StringComparison.Ordinal);
                                 }
                                 finally
                                 {

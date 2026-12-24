@@ -235,6 +235,8 @@ static partial class Functions
         ("IFS", 2, 254, "+TR", Array),
         ("IMABS", 1, 1, "x", 0),
         ("IMAGE", 1, 5, "vvvvv", 0),
+        ("IMPORTCSV", 1, 4, "vvvv", Array),
+        ("IMPORTTEXT", 1, 6, "vAvvvv", Array),
         ("IMAGINARY", 1, 1, "x", 0),
         ("IMARGUMENT", 1, 1, "x", 0),
         ("IMCONJUGATE", 1, 1, "x", 0),

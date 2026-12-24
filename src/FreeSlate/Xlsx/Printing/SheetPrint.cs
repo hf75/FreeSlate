@@ -57,8 +57,9 @@ sealed class SheetPrint : SheetDevice
     readonly Dictionary<int, int> rows = [], columns = [];
     int lastRow;
 
-    public SheetPrint(Worksheet sheet, bool ignorePrintAreas = false)
-        : base(sheet)
+    /// <param name="view">How the sheet is shown, where the pages are those of a window's page layout; null for the way the first window shows it, as it prints.</param>
+    public SheetPrint(Worksheet sheet, bool ignorePrintAreas = false, SheetView? view = null)
+        : base(sheet, view: view)
     {
         Settings = PrintSettings.Read(sheet);
         if (ignorePrintAreas)
@@ -67,7 +68,7 @@ sealed class SheetPrint : SheetDevice
         if (Settings.TitleRows == null && Settings.TitleColumns == null)
             (Settings.TitleRows, Settings.TitleColumns) = (Pivots.TitleRows, Pivots.TitleColumns);
         Metrics = new PrintMetrics(sheet.Workbook);
-        FromRight = sheet.View.RightToLeft;
+        FromRight = View.RightToLeft;
         PaperNumber = Settings.PaperSize > 0 ? Settings.PaperSize : 9;
         var (width, height) = Settings.PaperMillimetres ?? Paper.Size(PaperNumber);
         var (w, h) = (Paper.Pixels(width), Paper.Pixels(height));
@@ -106,6 +107,8 @@ sealed class SheetPrint : SheetDevice
         : base(sheet)
     {
         Settings = PrintSettings.Read(sheet);
+        // The page the picture is on says how its cells print.
+        (Settings.BlackAndWhite, Settings.Draft, Settings.Errors) = (nesting.BlackAndWhite, false, "displayed");
         Metrics = new PrintMetrics(sheet.Workbook);
         FromRight = sheet.View.RightToLeft;
         Nesting = nesting;
@@ -114,9 +117,12 @@ sealed class SheetPrint : SheetDevice
     /// <summary>The printer for cells of a sheet that a picture on a page shows, in their own size; without pages.</summary>
     public static SheetPrint ForPicture(Worksheet sheet, LiveNesting nesting) => new(sheet, nesting);
 
-    /// <summary>The boxes of the notes that print where the sheet shows them: none in a draft, nor in a workbook that shows none.</summary>
+    /// <summary>
+    /// The boxes of the notes that print where the sheet shows them: none in a workbook that shows none. A draft leaves them out as it
+    /// does the objects of the sheet, but has the pages for both (n-notes given that option).
+    /// </summary>
     public IEnumerable<SheetNotes.Box> PrintedBoxes =>
-        Settings.Notes == PrintedNotes.AsDisplayed && !Settings.Draft && Sheet.Workbook.ObjectDisplay != ObjectDisplay.None && Boxes is { } boxes ? boxes.Boxes.Where(b => b.Shown) : [];
+        Settings.Notes == PrintedNotes.AsDisplayed && Sheet.Workbook.ObjectDisplay != ObjectDisplay.None && Boxes is { } boxes ? boxes.Boxes.Where(b => b.Shown) : [];
 
     /// <summary>A column's width in printer pixels at 100 percent; none for a hidden column.</summary>
     public int Column100(int column)
@@ -140,6 +146,26 @@ sealed class SheetPrint : SheetDevice
     }
 
     public override double Point => Paper.Point;
+
+    public override bool BlackAndWhite => Settings.BlackAndWhite;
+
+    /// <summary>
+    /// The text a cell prints: in place of an error nothing, two dashes or the error of a value that is not available, where the
+    /// sheet asks for it (PageSetup.Errors). They stand as the error would, and what lies beside it does not flow over an empty
+    /// one either; formulas, charts and objects print as they are (measured with w-errors).
+    /// </summary>
+    public override string Text(int row, int column)
+    {
+        var text = base.Text(row, column);
+        if (Settings.Errors is not ("blank" or "dash" or "NA") || text.Length == 0 || Sheet[row, column].Kind != ValueKind.Error)
+            return text;
+        return Settings.Errors switch
+        {
+            "blank" => "",
+            "dash" => "--",
+            _ => Sheet.Shown(CellValue.From(CellError.NotAvailable), row, column, Sheet.ShownPixels(row, column, 100), 100),
+        };
+    }
 
     public override double Percent => Scale;
 
@@ -218,7 +244,7 @@ sealed class SheetPrint : SheetDevice
     HeaderPictures? pictures;
 
     /// <summary>The pictures of the sheet's headers and footers.</summary>
-    public HeaderPictures Pictures => pictures ??= HeaderPictures.Read(Sheet, Settings.HeaderFooterPictures);
+    public HeaderPictures Pictures => pictures ??= HeaderPictures.Read(Sheet, Settings.HeaderFooterPictures, Settings.BlackAndWhite);
 
     /// <summary>The size in printer pixels of the default font at the sheet's scale.</summary>
     public override int FontPixels(double points) => PrintMetrics.Scaled(PrintMetrics.PrinterSize(points), Scale);
