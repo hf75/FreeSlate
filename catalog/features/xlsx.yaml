@@ -2381,7 +2381,11 @@ areas:
           Shapes.AddOLEObject with a class of Microsoft Forms: the eleven kinds of Excel's menu, with the font, the
           colors and the group the controls in workbooks of the collections have. A copy has parts of its own, and a name
           of its own where the sheet has the control's already; the lines of the sheet's module that name its controls
-          (Attribute VB_Control) come, change and go with them. Checked by small sheet-forms and small activex.
+          (Attribute VB_Control) come, change and go with them. In the window of a sheet they work with macros and without
+          (SheetWindow.Press, Move, Release, Repeat, Key, Type): boxes and buttons turn, lists drop and scroll, texts are
+          typed, with their linked cells, as a step of the history each; the one that has the keys, or whose cell has got
+          another value, is drawn as it is then, the others by their pictures. Where an application allows the workbook its
+          macros, those hear what is done. Checked by small sheet-forms and small activex.
         office: >-
           Excel opens workbooks with new controls of every kind, copies of them and new pictures without a repair and
           keeps them, in .xlsx, .xlsb and .xls (activex make, activex ask). Not measured: the Excel at hand starts no ActiveX controls. Beside the pictures Excel kept in 32 workbooks,

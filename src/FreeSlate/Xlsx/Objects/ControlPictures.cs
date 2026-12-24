@@ -42,6 +42,7 @@ static class ControlPictures
             try
             {
                 list.Read();
+                list.Stand(design.Value as string ?? "");
             }
             catch (VbaException)
             {

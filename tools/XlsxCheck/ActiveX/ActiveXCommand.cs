@@ -18,7 +18,7 @@ sealed class ActiveXCommand : ICheckCommand
     public string Name => "activex";
 
     public string Help => "activex list files: what the engine reads of the ActiveX controls in workbooks of any format, with --all every property; "
-        + "looks files: the pictures Excel kept of controls beside those the engine makes, --out=folder keeps both; convert in out: writes a workbook in the format of the other name, with --draw after making the pictures of its controls anew; make folder: writes workbooks with new controls of every kind; ask files: Excel opens workbooks without macros, says what objects it finds, and saves each again beside it (.excel.xlsx, with --formats also .excel.xlsb and .excel.xls)";
+        + "looks files: the pictures Excel kept of controls beside those the engine makes, --out=folder keeps both; convert in out: writes a workbook in the format of the other name, with --draw after making the pictures of its controls anew; make folder: writes workbooks with new controls of every kind; show folder: pictures of a window whose controls are worked; ask files: Excel opens workbooks without macros, says what objects it finds, and saves each again beside it (.excel.xlsx, with --formats also .excel.xlsb and .excel.xls)";
 
     public int Run(List<string> words, List<string> options)
     {
@@ -63,6 +63,9 @@ sealed class ActiveXCommand : ICheckCommand
                     foreach (var (extension, format) in new[] { ("xlsx", WorkbookFormat.OpenXml), ("xlsb", WorkbookFormat.Binary), ("xls", WorkbookFormat.Excel97) })
                         File.WriteAllBytes(Path.Combine(folder, "ax-file." + extension), book.ToArray(format));
                 }
+                return 0;
+            case "show" when words is [_, var folder]:
+                ActiveXSteps.Show(folder);
                 return 0;
             case "ask" when OperatingSystem.IsWindows():
                 return Ask(files, options.Contains("--formats"));

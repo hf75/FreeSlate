@@ -98,7 +98,7 @@ public sealed partial class ExcelApplication
             return null;
         if (forms.TryGetValue(sheet, out var form) && form.Machine == machine)
             return form;
-        form = new SheetForm(sheet, machine);
+        form = new SheetForm(sheet, machine, ObjectOf(sheet));
         forms.AddOrUpdate(sheet, form);
         hasForms = true;
         return form;
@@ -135,9 +135,10 @@ public sealed partial class ExcelApplication
     /// </summary>
     async ValueTask ReadBoundAsync()
     {
-        foreach (var (_, form) in forms.ToArray())
+        foreach (var (sheet, form) in forms.ToArray())
         {
-            if (form.IsBound)
+            // Where the user has forbidden the workbook its macros since, nothing of them hears of a cell.
+            if (form.IsBound && Find(sheet.Workbook) is var home && (home.AllowsMacros || home.Machine != form.Machine))
                 await form.Refresh().Dialog.ReadCellsAsync();
         }
         foreach (var known in opened.ToArray())

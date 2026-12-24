@@ -52,7 +52,8 @@ sealed partial class WindowPainter
 
     /// <param name="pointed">The hidden note that shows beside its cell; null for none.</param>
     /// <param name="pressed">The control the mouse holds down, and what of it; null for none.</param>
-    public static void Paint(PageScene scene, WindowLayout at, SvgPaint paint, SheetWindowColors colors, IReadOnlyList<RangeRef> selection, CellRef active, SheetNotes.Box? pointed = null, (int Id, ControlPart Part)? pressed = null)
+    public static void Paint(PageScene scene, WindowLayout at, SvgPaint paint, SheetWindowColors colors, IReadOnlyList<RangeRef> selection, CellRef active, SheetNotes.Box? pointed = null, (int Id, ControlPart Part)? pressed = null,
+        Func<int, (List<SceneItem> Items, int Width, int Height)?>? live = null)
     {
         var painter = new WindowPainter(scene, at, colors, selection, active);
         painter.Rect(0, 0, at.Width, at.Height, at.Pages == null ? colors.Ground : colors.Desk);
@@ -84,7 +85,7 @@ sealed partial class WindowPainter
         foreach (var (rows, columns) in panes)
         {
             painter.Selection(rows, columns);
-            var objects = ScreenPainter.Objects(at.Device, paint, at.Flow, rows, columns, out var keeps, pressed);
+            var objects = ScreenPainter.Objects(at.Device, paint, at.Flow, rows, columns, out var keeps, pressed, live);
             scene.Keeps = SheetPainter.Kept(scene.Keeps, keeps);
             painter.Clipped(rows, columns, 0, objects);
             painter.Clipped(rows, columns, 0, ScreenPainter.Notes(at.Device, paint, at.Flow, rows, columns, out keeps));

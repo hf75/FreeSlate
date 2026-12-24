@@ -436,6 +436,8 @@ public sealed partial class SheetWindow
             return default;
         if (OpenAt(x, y) is { } opened)
             return opened;
+        if (DroppedList is { } dropped && dropped.Place.Contains(x, y))
+            return new WindowHit(WindowPart.Drawing, default, dropped.Form.DrawingOf(dropped.Control));
         if (Sheet.Kind == SheetKind.Chart)
             return ChartHit(x, y);
         var at = Current;
@@ -706,8 +708,9 @@ public sealed partial class SheetWindow
         _ = PanelsOf(at);
         var point = at.Device.Point;
         var scene = new PageScene { Number = 1, Paper = "window", Width = width * point, Height = height * point };
-        WindowPainter.Paint(scene, at, paint, Colors, ShowSelection && Sheet.HasCells ? Sheet.Selection : [], Sheet.ActiveCell, Pointed(at), Pressed);
+        WindowPainter.Paint(scene, at, paint, Colors, ShowSelection && Sheet.HasCells ? Sheet.Selection : [], Sheet.ActiveCell, Pointed(at), Pressed, Live(at));
         scene.Items.AddRange(OpenItems());
+        scene.Items.AddRange(DroppedItems(at));
         return scene;
     }
 }

@@ -24,6 +24,9 @@ public sealed partial class ActiveXSteps : SmallSteps
         OldFiles();
         Looks();
         Made();
+        Worked();
+        Bound();
+        Heard();
     }
 
     static string Text(FormattableString text) => text.ToString(CultureInfo.InvariantCulture);
