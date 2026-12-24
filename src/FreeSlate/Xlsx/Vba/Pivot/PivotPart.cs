@@ -12,7 +12,7 @@ abstract partial class PivotPart(PivotTable table) : SheetPart(table.Sheet)
     protected PivotTable OriginTable { get; } = table;
 
     /// <exception cref="VbaException">The table is gone, with its sheet or by itself.</exception>
-    public PivotTable Table => Sheet.PivotTables.Contains(OriginTable) ? OriginTable : throw ExcelErrors.Gone();
+    public PivotTable Table => (OriginTable.OnSheet ? Sheet.PivotTables : Book.SheetlessPivotTables).Contains(OriginTable) ? OriginTable : throw ExcelErrors.Gone();
 
     public override VbaObject? Parent => new PivotTableObject(Table);
 
@@ -46,14 +46,15 @@ abstract partial class PivotPart(PivotTable table) : SheetPart(table.Sheet)
         Excel.Pend(Book);
     }
 
-    /// <summary>Tells the procedures that wait for it that the table was laid out anew.</summary>
-    internal ValueTask UpdatedAsync() => Excel.RaiseAsync(Sheet, "PivotTableUpdate", "SheetPivotTableUpdate", new PivotTableObject(Table));
+    /// <summary>Tells the procedures that wait for it that the table was laid out anew; the one behind a chart has no sheet to tell them.</summary>
+    internal ValueTask UpdatedAsync() => !OriginTable.OnSheet ? default : Excel.RaiseAsync(Sheet, "PivotTableUpdate", "SheetPivotTableUpdate", new PivotTableObject(Table));
 
     /// <summary>Cells of the table's sheet.</summary>
-    internal RangeObject Cells(RangeRef range) => new(Sheet, range);
+    /// <exception cref="VbaException">Error 1004: the table stands behind a chart, on no sheet (measured).</exception>
+    internal RangeObject Cells(RangeRef range) => OriginTable.OnSheet ? new(Sheet, range) : throw ExcelErrors.Failed();
 
     /// <summary>Several cells of the table's sheet; an error where the table shows none now.</summary>
-    internal RangeObject Cells(IReadOnlyList<RangeRef> ranges, string property) => ranges.Count == 0 ? throw ExcelErrors.CannotGet(property, Type.Name)
+    internal RangeObject Cells(IReadOnlyList<RangeRef> ranges, string property) => ranges.Count == 0 || !OriginTable.OnSheet ? throw ExcelErrors.CannotGet(property, Type.Name)
         : ranges.Count == 1 ? new RangeObject(Sheet, ranges[0]) : new RangeObject(Sheet, ranges);
 }
 

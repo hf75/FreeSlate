@@ -175,3 +175,21 @@ sealed class PivotTablesObject(Worksheet sheet) : SheetPart(sheet)
         return !a.Has(0) ? all : all.At(a[0]) ?? throw ExcelErrors.CannotGet("PivotTables", "Worksheet");
     }
 }
+
+/// <summary>Workbook.PivotTables: those that stand behind charts, on no sheet (measured).</summary>
+sealed class SheetlessTablesObject(Workbook book) : BookPart(book)
+{
+    static readonly VbaType Described = VbaType.Of<SheetlessTablesObject>("PivotTables", t =>
+    {
+        t.Collection("PivotTable", o => o.Book.SheetlessPivotTables.Count, (o, index) =>
+        {
+            var tables = o.Book.SheetlessPivotTables;
+            return ArgumentReading.Place(index, tables.Count, i => tables[i].Name) is >= 0 and var place ? new PivotTableObject(tables[place]) : throw ExcelErrors.CannotGet("Item", "PivotTables");
+        });
+        t.Inherits(Shared);
+    });
+
+    public override VbaType Type => Described;
+
+    public override object Identity => (Origin, nameof(SheetlessTablesObject));
+}

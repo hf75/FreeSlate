@@ -30,7 +30,8 @@ class PivotItemObject(PivotItem item) : PivotPart(item.Field.Table)
         t.Get("ChildItems([Index]) As Variant", (o, a) => PivotItemsObject.Of(o.Item.Field, PivotItemSet.All, a, "ChildItems"));
         t.Get("ParentShowDetail", _ => VbaValue.Error(2042));
         t.Refused("ParentItem", "the group an item is in");
-        t.Refused("DrillTo", "only an item of a cube has it");
+        // Refused of items of the data model, too (measured); PivotTable.DrillTo does it.
+        t.Method("DrillTo(Field As String)", (_, _) => throw ExcelErrors.Failed());
         t.Inherits(Shared);
     });
 

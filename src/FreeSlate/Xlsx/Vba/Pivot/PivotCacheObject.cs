@@ -26,7 +26,7 @@ sealed class PivotCacheObject : BookPart
     public static readonly VbaType Described = VbaType.Of<PivotCacheObject>("PivotCache", t =>
     {
         t.Method("CreatePivotTable(TableDestination, [TableName], [ReadData], [DefaultVersion]) As PivotTable", async (o, a) => await o.MakeAsync(null, a[0], a.Text(1), a.Has(3) ? a[3].ToInt32() : null));
-        t.Method("CreatePivotChart(ChartDestination, [XlChartType], [Left], [Top], [Width], [Height]) As Shape", (_, _) => throw ExcelErrors.NotDone("a pivot chart without a pivot table"));
+        t.Method("CreatePivotChart(ChartDestination, [XlChartType], [Left], [Top], [Width], [Height]) As Shape", (o, a) => o.MakeChart(a));
         t.Method("Refresh", async (o, _) => { await o.RefreshAsync(); return default; });
         t.Get("Index As Long", o => IndexOf(o.Cache));
         t.Get("RecordCount As Long", o => o.Cache.RecordCount);
@@ -122,6 +122,27 @@ sealed class PivotCacheObject : BookPart
         }
         foreach (var table in tables.Where(t => t.OnSheet))
             await new PivotTableObject(table).UpdatedAsync();
+    }
+
+    /// <summary>
+    /// Makes a chart of it that shows no table of a sheet, which only the data model has (measured, as the place and the size where none is said, and the name).
+    /// </summary>
+    VbaValue MakeChart(VbaArguments a)
+    {
+        if (!OnModel)
+            throw ExcelErrors.MethodFailed("CreatePivotChart", "PivotCache");
+        if ((a[0].AsObject switch { SheetObject given => given.Sheet, null => Book.Sheet(a[0].ToText()), _ => null }) is not { Kind: SheetKind.Worksheet } sheet)
+            throw ExcelErrors.Invalid();
+        var (kind, _) = ChartChoices.KindOf(a.Has(1) ? a[1] : 51) ?? (ChartKind.Column, null);
+        var made = sheet.AddPivotChart(kind, Book.Model, "A1").Drawing;
+        double At(int argument, double missing) => a.Has(argument) && !a[argument].IsEmpty ? a[argument].ToDouble() : missing;
+        var shape = new ShapeObject(made);
+        foreach (var (property, value) in new[] { ("Left", At(2, 0)), ("Top", At(3, 0)), ("Width", At(4, 360)), ("Height", At(5, 216)) })
+            shape.Let(property, value);
+        made.Name = "Chart " + made.Name[(made.Name.LastIndexOf(' ') + 1)..];
+        if (pending != null && made.Chart!.PivotTable is { } table)
+            Became(table.Cache);
+        return shape;
     }
 
     /// <summary>Makes a pivot table of it.</summary>

@@ -175,7 +175,15 @@ public sealed class PivotSet
     public string Folder => Entry.Set!.Folder;
 
     /// <summary>Whether the set's members show in the order its expression gives them; else in the model's order, each once.</summary>
-    public bool KeepsOrder => Entry.Set!.KeepsOrder;
+    public bool KeepsOrder
+    {
+        get => Entry.Set!.KeepsOrder;
+        set
+        {
+            if (Entry.Set!.KeepsOrder != value)
+                Table.ChangeCache(() => Table.WriteSets([.. ModelFields.Of(Table.Cache).Sets.Select(s => s.Unique == UniqueName ? new ModelSet(s.Unique, s.Caption, s.Mdx, s.Folder, value) : s)]));
+        }
+    }
 
     /// <summary>What the table calls the set. No text gives back the caption it was made with.</summary>
     public string Caption
@@ -191,6 +199,14 @@ public sealed class PivotSet
             });
         }
     }
+
+    /// <summary>Calls the set something else in all tables, as CubeFields.AddSet of a macro does.</summary>
+    internal void Call(string caption) => Table.ChangeCache(() =>
+    {
+        foreach (var listed in Table.Cache.Root.Element(Table.Cache.Main + "cacheHierarchies")?.Elements().Where(h => PivotMarkup.Decode((string?)h.Attribute("uniqueName")) == UniqueName) ?? [])
+            listed.SetAttributeValue("caption", PivotMarkup.Encode(caption));
+        Table.WriteSets([.. ModelFields.Of(Table.Cache).Sets.Select(s => s.Unique == UniqueName ? new ModelSet(s.Unique, caption, s.Mdx, s.Folder, s.KeepsOrder) : s)]);
+    });
 
     /// <summary>The fields the set has in the table while it shows there: one for each column or hierarchy of its members.</summary>
     public IReadOnlyList<PivotField> Fields

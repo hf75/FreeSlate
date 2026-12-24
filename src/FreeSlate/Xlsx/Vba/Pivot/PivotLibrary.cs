@@ -15,7 +15,7 @@ namespace FreeSlate.Xlsx.Vba
             {
                 PivotTableObject.Described, PivotTablesObject.Described, PivotCacheObject.Described, PivotCachesObject.Described, PivotFieldObject.Described, PivotFieldsObject.Described, PivotItemObject.Described,
                 PivotItemsObject.Described, CalculatedFieldsObject.Described, CalculatedItemsObject.Described, PivotFiltersObject.Described, PivotFilterObject.Described, PivotCellObject.Described, PivotItemListObject.Described,
-                PivotLayoutObject.Described, CubeFieldsObject.Described, CubeFieldObject.Described, CalculatedMembersObject.Described,
+                PivotLayoutObject.Described, CubeFieldsObject.Described, CubeFieldObject.Described, CalculatedMembersObject.Described, CalculatedMemberObject.Described,
             })
             {
                 l.Add(type);
@@ -70,6 +70,7 @@ namespace FreeSlate.Xlsx.Vba
         static partial void AddPivotTables(VbaTypeBuilder<WorkbookObject> t)
         {
             t.Method("PivotCaches As PivotCaches", (o, _) => new PivotCachesObject(o.Book));
+            t.Get("PivotTables As PivotTables", o => new SheetlessTablesObject(o.Book));
             t.Kept("ShowPivotTableFieldList As Boolean", true);
             t.Kept("ShowPivotChartActiveFields As Boolean", false);
             AddSlicers(t);
@@ -83,6 +84,11 @@ namespace FreeSlate.Xlsx.Vba
         /// <summary>A chart of a pivot table names it in its file: "[Book1.xlsx]Sheet2!PivotTable1".</summary>
         static partial void FindPivot(ChartObject chart, ref VbaObject? layout)
         {
+            if (chart.Chart.PivotTable is { OnSheet: false } behind)
+            {
+                layout = new PivotLayoutObject(behind);
+                return;
+            }
             var root = chart.Chart.Root;
             if (root.Element(root.Name.Namespace + "pivotSource")?.Element(root.Name.Namespace + "name")?.Value is not { } name || name.LastIndexOf('!') is not (>= 0 and var bang))
                 return;

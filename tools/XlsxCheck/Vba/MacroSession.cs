@@ -171,15 +171,26 @@ public static class MacroSession
     static extern uint GetWindowThreadProcessId(IntPtr window, out uint process);
 }
 
-/// <summary>Runs functions of a module's source text in Excel and shows what they return.</summary>
+/// <summary>Runs functions of a module's source text in Excel, or in the engine, and shows what they return.</summary>
 public sealed class VbaRunCommand : ICheckCommand
 {
     public string Name => "vba-run";
 
-    public string Help => "vba-run <file.bas> <function>…     runs functions of a module in VBA with Excel and shows what they return";
+    public string Help => "vba-run <file.bas> <function>… [--here]     runs functions of a module in VBA with Excel, or with the engine, and shows what they return";
 
     public int Run(List<string> words, List<string> options)
     {
+        if (words.Count >= 2 && options.Remove("--here"))
+        {
+            var here = new MacroWorkbook([("Module1", File.ReadAllText(words[0]).ReplaceLineEndings("\r\n"))], DateTime.Now);
+            // The folder of the module's file is there, empty.
+            var path = Path.GetFullPath(words[0]);
+            for (var end = path.IndexOf('\\') + 1; path.IndexOf('\\', end) is > 0 and var next; end = next + 1)
+                here.Surroundings.Disk.CreateFolder(path[..next]);
+            foreach (var function in words.Skip(1))
+                Console.WriteLine($"{function}: {here.Run(function)}");
+            return 0;
+        }
         if (!OperatingSystem.IsWindows() || words.Count < 2)
         {
             Console.Error.WriteLine(Help);

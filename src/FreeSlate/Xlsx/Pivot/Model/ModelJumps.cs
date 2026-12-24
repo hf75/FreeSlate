@@ -38,12 +38,16 @@ public sealed partial class PivotTable
         var (place, level) = (from.Position, source.Level);
         var member = Named(Workbook, source.Entry, level, [item.Name])[0];
         PivotField? made = null;
+        // The one item chosen above the table shows alone below as well (measured with DrillTo there and back; moved by hand a field shows all again).
+        var alone = Cache.Fields.FirstOrDefault(f => f.Name == entry.Field(1)) is { } above ? PivotMarkup.Decode((string?)PageElement(above.Index)?.Attribute("name")) : null;
         Workbook.AllOrNothing(() =>
         {
             Change(() =>
             {
                 PlaceEntry(source.Entry, PivotAxis.Page);
                 PlaceEntry(entry, axis);
+                if (alone != null && alone != entry.All)
+                    Choose(entry, first, [alone], except: false);
                 ChoosePage(source.Entry, level, member.UniqueName, member.Caption);
             });
             made = Fields.First(f => f.SourceName == entry.Field(first));

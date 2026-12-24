@@ -35,7 +35,7 @@ public sealed partial class DrawnSteps : SmallSteps
 
     public override void Run(string folder)
     {
-        foreach (var steps in new Action[] { Shapes, Texts, Groups, () => Controls(), Charts, Pivots, Slicers, () => Queries(), () => Joined(), () => Modelled(), Errors })
+        foreach (var steps in new Action[] { Shapes, Texts, Groups, () => Controls(), Charts, Pivots, Slicers, () => Queries(), () => Joined(), () => Modelled(), () => Cubed(), Errors })
         {
             try
             {
@@ -55,6 +55,8 @@ public sealed partial class DrawnSteps : SmallSteps
     partial void Joined();
 
     partial void Modelled();
+
+    partial void Cubed();
 
     /// <summary>Runs a macro named One in a workbook of its own; its answer, or its error.</summary>
     static (string Told, MacroWorkbook At) Ran(string body, string more = "")

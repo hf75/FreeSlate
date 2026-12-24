@@ -19,7 +19,20 @@ sealed partial class PivotTableObject(PivotTable table) : PivotPart(table)
         DescribeCommands(t);
         DescribeOthers(t);
         const string Cubes = "only a table of a cube has it";
-        t.Refused("ChangeConnection, CreateCubeFile, AllocateChanges, CommitChanges, DiscardChanges, RefreshDataSourceValues, DrillDown, DrillUp, DrillTo, AllocationWeightExpression", Cubes);
+        t.Refused("ChangeConnection, CreateCubeFile, AllocateChanges, CommitChanges, DiscardChanges, RefreshDataSourceValues, AllocationWeightExpression", Cubes);
+        // "Quick Explore": the item by another field; what is no hierarchy has no levels to go up and down (measured).
+        t.Method("DrillTo(PivotItem As PivotItem, CubeField As CubeField, [PivotLine])", async (o, a) =>
+        {
+            var (item, field) = (a.Object<PivotItemObject>(0) ?? throw ExcelErrors.Invalid(), a.Object<CubeFieldObject>(1) ?? throw ExcelErrors.Invalid());
+            o.Do("DrillTo", () => o.Table.DrillTo(item.Item, field.Entry.Unique));
+            await o.UpdatedAsync();
+            return default;
+        });
+        foreach (var signature in new[] { "DrillDown(PivotItem As PivotItem, [PivotLine])", "DrillUp(PivotItem As PivotItem, [PivotLine], [LevelUniqueName])" })
+        {
+            t.Method(signature, (o, a) => throw (a.Object<PivotItemObject>(0) is { } item && item.Item.Field.Meaning?.Entry.Hierarchy is { IsMade: true }
+                ? ExcelErrors.NotDone("a hierarchy shown from one level to the next") : ExcelErrors.Failed()));
+        }
         t.Get("CubeFields As CubeFields", o => o.Table.IsOnModel ? new CubeFieldsObject(o.Table) : throw ExcelErrors.CannotGet("CubeFields", "PivotTable"));
         t.Get("CalculatedMembers As CalculatedMembers", o => o.Table.IsOnModel ? new CalculatedMembersObject(o.Table) : throw ExcelErrors.CannotGet("CalculatedMembers", "PivotTable"));
         t.Method("ConvertToFormulas(ConvertFilters As Boolean)", (o, a) =>
@@ -52,7 +65,8 @@ sealed partial class PivotTableObject(PivotTable table) : PivotPart(table)
 
     public override object Identity => OriginTable;
 
-    public override VbaObject? Parent => Excel.ObjectOf(Sheet);
+    /// <summary>The sheet; the one behind a chart belongs to the workbook (measured).</summary>
+    public override VbaObject? Parent => OriginTable.OnSheet ? Excel.ObjectOf(Sheet) : new WorkbookObject(Book);
 
     void Rename(string name) => Set("Name", () => Table.Name = name);
 
