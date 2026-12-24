@@ -109,6 +109,11 @@ sealed partial class PivotLayout
     /// <summary>The records the table summarizes: those its filters let through.</summary>
     internal List<int> Included { get; private set; }
 
+    /// <summary>The records whose items the axes show; null for tables that are answered by others.</summary>
+    readonly List<int>? onRows, onColumns;
+
+    bool HasValueFilter(IReadOnlyList<int> fields) => definition.Filters.Any(f => f.OfValues && f.Criteria != null && fields.Contains(f.Field) && (uint)f.Data < (uint)dataCount);
+
     PivotLayout(PivotTable table)
     {
         this.table = table;
@@ -129,7 +134,12 @@ sealed partial class PivotLayout
         if (answers == null)
         {
             Included = Filter();
+            var all = Included;
             FilterValues();
+            // Filters of values take no items from the other axis: its items are those of all records that labels and pages let through (measured: vbaexcel3/18). Where both axes have such
+            // filters, which nobody measured, each has the items of the records left.
+            var (ofRows, ofColumns) = (HasValueFilter(definition.RowFields), HasValueFilter(definition.ColumnFields));
+            (onRows, onColumns) = (ofColumns && !ofRows ? all : Included, ofRows && !ofColumns ? all : Included);
         }
         Rows = MakeAxis(rows: true);
         Columns = MakeAxis(rows: false);
@@ -327,7 +337,7 @@ sealed partial class PivotLayout
         axis.DataLevel = axis.Fields.IndexOf(-2);
         axis.LastReal = axis.Fields.FindLastIndex(f => f >= 0);
         axis.Root = new Node { Id = nodes++ };
-        axis.Root.Records.AddRange(Included);
+        axis.Root.Records.AddRange((rows ? onRows : onColumns) ?? Included);
         Grow(axis, axis.Root, 0);
         Lines(axis);
         return axis;
@@ -415,7 +425,7 @@ sealed partial class PivotLayout
         node.Children.AddRange(keyed.Select(k => k.child));
     }
 
-    double SortValue(Node node, int data) => DataTotal(node.Records, data) is { IsNumber: true } value ? value.Number : double.NegativeInfinity;
+    double SortValue(Node node, int data) => DataTotal(ReferenceEquals(onRows, onColumns) ? node.Records : [.. Intersect(node.Records, Included)], data) is { IsNumber: true } value ? value.Number : double.NegativeInfinity;
 
     /// <summary>A record's value of a field: its own, or for a field that groups another the group it falls in.</summary>
     internal PivotValue Value(int record, int field)
@@ -448,6 +458,9 @@ sealed partial class PivotLayout
         Blocks(axis);
         // Measured: rowGrandTotals is the row of grand totals at the bottom, colGrandTotals the column at the right.
         var grand = axis.Rows ? definition.RowGrandTotals : definition.ColumnGrandTotals;
+        // With items inside items there are no totals where a filter of values left none (measured); one field alone keeps them.
+        if (axis.LastReal > 0 && axis.Lines.Count == 0 && HasValueFilter(axis.Fields))
+            grand = false;
         if (axis.LastReal >= 0 && grand)
         {
             if (axis.DataLevel >= 0)

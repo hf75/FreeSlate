@@ -28,6 +28,9 @@ public sealed partial class Workbook
     /// </summary>
     public IReadOnlyList<BookWindow> Windows => WindowElements is { Count: > 0 } elements ? [.. elements.Select(Read)] : [new BookWindow()];
 
+    /// <summary>How many windows the workbook has.</summary>
+    internal int WindowCount => Math.Max(1, WindowElements.Count);
+
     static BookWindow Read(XElement element)
     {
         // Places and sizes are twentieths of a point.
@@ -148,7 +151,8 @@ public sealed partial class Workbook
         views = new XElement(views);
         var window = root.Name.Namespace + "workbookView";
         views.Element(window)?.SetAttributeValue("activeTab", there?.Element(window)?.Attribute("activeTab")?.Value);
-        if (XNode.DeepEquals(views, there))
+        // A workbook that said nothing of its window says nothing again, where the sheet in front was all there was to say.
+        if (there == null && views.Elements().Count() == 1 && views.Element(window) is { HasAttributes: false, HasElements: false } || XNode.DeepEquals(views, there))
             return false;
         if (there != null)
             there.ReplaceWith(views);

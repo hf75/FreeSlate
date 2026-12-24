@@ -91,19 +91,22 @@ static class EmbeddedMarkup
             one.Attributes().First(a => a.Name.LocalName == "id" && a.Name.NamespaceName.EndsWith("/relationships", StringComparison.Ordinal)).Value = id;
     }
 
-    /// <summary>Gives an object another picture, in the sheet's entry and in the VML.</summary>
+    /// <summary>Gives an object another picture, in the sheet's entry and in the VML; one that had none has it there from now on.</summary>
     public static void Show(KeptObject kept, byte[] image)
     {
         var sheet = kept.Sheet;
         var package = sheet.Workbook.Package;
-        if (kept.Properties?.Attribute(Id) is { } shown)
+        if (kept.Properties is { } entry)
         {
-            shown.Value = Instead(sheet.Part!, shown.Value);
+            entry.SetAttributeValue(Id, entry.Attribute(Id) is { } shown ? Instead(sheet.Part!, shown.Value) : DrawingMarkup.AddPicture(package, sheet.Part!, image));
             kept.Changed("entry");
         }
-        if (kept.Shape is { Element: { } shape } legacy && shape.Elements(LegacyDrawing.V + "imagedata").FirstOrDefault() is { } data && (data.Attribute(LegacyDrawing.O + "relid") ?? data.Attribute(Id)) is { } drawn)
+        if (kept.Shape is { Element: { } shape } legacy)
         {
-            drawn.Value = Instead(legacy.Drawing.Part, drawn.Value);
+            if (shape.Elements(LegacyDrawing.V + "imagedata").FirstOrDefault() is { } data && (data.Attribute(LegacyDrawing.O + "relid") ?? data.Attribute(Id)) is { } drawn)
+                drawn.Value = Instead(legacy.Drawing.Part, drawn.Value);
+            else
+                shape.AddFirst(new XElement(LegacyDrawing.V + "imagedata", new XAttribute(LegacyDrawing.O + "relid", DrawingMarkup.AddPicture(package, legacy.Drawing.Part, image)), new XAttribute(LegacyDrawing.O + "title", "")));
             legacy.Changed();
             kept.Changed("legacy");
         }

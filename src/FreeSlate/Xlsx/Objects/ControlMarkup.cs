@@ -23,6 +23,9 @@ sealed record ObjectDraft(int Id, string Name, Corner From, Corner To, DrawingPl
     /// <summary>Whether it has a white ground and a black line, as an embedded file has.</summary>
     public bool Framed { get; init; }
 
+    /// <summary>Whether it has neither a ground nor a line, as an ActiveX control has.</summary>
+    public bool Bare { get; init; }
+
     /// <summary>The text of a control that has one.</summary>
     public IReadOnlyList<RichTextRun>? Text { get; init; }
 
@@ -59,6 +62,9 @@ static class ControlMarkup
     const string Frame = "<a:solidFill><a:srgbClr val=\"FFFFFF\" mc:Ignorable=\"a14\" a14:legacySpreadsheetColorIndex=\"65\"/></a:solidFill><a:ln w=\"9525\"><a:solidFill><a:srgbClr val=\"000000\" mc:Ignorable=\"a14\" a14:legacySpreadsheetColorIndex=\"64\"/></a:solidFill>"
         + $"<a:prstDash val=\"solid\"/><a:miter lim=\"800000\"/>{Arrows}</a:ln><a:effectLst/><a:extLst>{Shadow}</a:extLst>";
 
+    /// <summary>What the drawing says of an ActiveX control.</summary>
+    const string Nothing = "<a:noFill/><a:ln><a:noFill/></a:ln><a:extLst><a:ext uri=\"{91240B29-F687-4F45-9708-019B960494DF}\"><a14:hiddenLine w=\"9525\"><a:noFill/><a:miter lim=\"800000\"/><a:headEnd/><a:tailEnd/></a14:hiddenLine></a:ext></a:extLst>";
+
     /// <summary>What the drawing says a kind of control looks like: Excel gives those with a frame of their own a line, a check box none, nor a fill.</summary>
     static string Look(ControlKind? kind) => kind switch
     {
@@ -94,7 +100,7 @@ static class ControlMarkup
         var markup = $"<mc:AlternateContent xmlns:mc=\"{Mc}\" xmlns:xdr=\"{DrawingMarkup.DrawingNamespace}\" xmlns:a=\"{Main}\"><mc:Choice xmlns:a14=\"{A14}\" Requires=\"a14\">"
             + $"<xdr:twoCellAnchor{draft.Placement switch { DrawingPlacement.Move => " editAs=\"oneCell\"", DrawingPlacement.Fixed => " editAs=\"absolute\"", _ => "" }}>{Markers("from", draft.From)}{Markers("to", draft.To)}<xdr:sp macro=\"\" textlink=\"\"><xdr:nvSpPr>"
             + $"<xdr:cNvPr id=\"{Int(draft.Id)}\" name=\"{Escape(draft.Name)}\"{(draft.Description.Length > 0 ? $" descr=\"{Escape(draft.Description)}\"" : "")} hidden=\"1\"><a:extLst><a:ext uri=\"{{63B3BB69-23CF-44E3-9099-C40C66FF867C}}\"><a14:compatExt spid=\"_x0000_s{Int(draft.Id)}\"/></a:ext></a:extLst></xdr:cNvPr>"
-            + $"<xdr:cNvSpPr/></xdr:nvSpPr><xdr:spPr bwMode=\"auto\"><a:xfrm><a:off x=\"0\" y=\"0\"/><a:ext cx=\"0\" cy=\"0\"/></a:xfrm><a:prstGeom prst=\"rect\"><a:avLst/></a:prstGeom>{(draft.Framed ? Frame : Look(draft.Kind))}</xdr:spPr></xdr:sp>"
+            + $"<xdr:cNvSpPr/></xdr:nvSpPr><xdr:spPr bwMode=\"auto\"><a:xfrm><a:off x=\"0\" y=\"0\"/><a:ext cx=\"0\" cy=\"0\"/></a:xfrm><a:prstGeom prst=\"rect\"><a:avLst/></a:prstGeom>{(draft.Framed ? Frame : draft.Bare ? Nothing : Look(draft.Kind))}</xdr:spPr></xdr:sp>"
             + $"<xdr:clientData{(draft.Locked ? "" : " fLocksWithSheet=\"0\"")}{(draft.Prints ? "" : " fPrintsWithSheet=\"0\"")}/></xdr:twoCellAnchor></mc:Choice><mc:Fallback/></mc:AlternateContent>";
         var made = XElement.Parse(markup, LoadOptions.PreserveWhitespace);
         // The drawing declares these at its root.
@@ -112,7 +118,7 @@ static class ControlMarkup
         var name = (string?)kept.Entry?.Attribute("name") is { Length: > 0 } given ? given : kept.Shape?.Name ?? $"{(kind is { } known ? ObjectNames.Control(known) : kept.Kind == KeptKind.Picture ? "Picture" : "Object")} {Int(kept.Id % 1024)}";
         var place = Place(new ObjectDraft(kept.Id, name, from, to, placement)
         {
-            Kind = kind, Prints = kept.Prints, Locked = kept.Locked, Description = (string?)kept.Properties?.Attribute("altText") ?? (string?)kept.Shape?.Element?.Attribute("alt") ?? "",
+            Kind = kind, Bare = kept.Kind == KeptKind.ActiveX, Prints = kept.Prints, Locked = kept.Locked, Description = (string?)kept.Properties?.Attribute("altText") ?? (string?)kept.Shape?.Element?.Attribute("alt") ?? "",
             Text = kept.Shape is { } shape && kind is { } control && ObjectNames.HasText(control) ? ControlText.Read(shape, kept.Sheet.Workbook) : null,
         }, kept.Sheet.Workbook);
         var root = new XElement("r", place);
@@ -154,7 +160,8 @@ static class ControlMarkup
         {
             Declare(sheet, "xdr", DrawingMarkup.DrawingNamespace);
             Declare(sheet, "x14", SheetSections.X14);
-            if (list == "controls")
+            // An entry that older versions read too stands in a list of the sheet itself.
+            if (list == "controls" && !entry.Elements(XName.Get("Fallback", Mc)).Any())
             {
                 var made = XElement.Parse($"<mc:AlternateContent xmlns:mc=\"{Mc}\"><mc:Choice Requires=\"x14\"><{list} xmlns=\"{sheet.MainNamespace}\"/></mc:Choice></mc:AlternateContent>");
                 made.Descendants().Last().Add(entry);

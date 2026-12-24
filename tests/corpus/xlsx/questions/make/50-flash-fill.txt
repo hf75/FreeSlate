@@ -1,0 +1,61 @@
+# Flash Fill: what it leaves in the file (the words are those of CommandWords; what it finds is asked in questions/flashfill).
+== c5 names
+base Data
+rows A1 "John Smith" "John" / "Ann Miller" / "Peter Lee" / "Mary Jones"
+flash-fill B1:B4
+== c5 a heading above
+base Data
+rows A1 "Name" "Short" / "John Smith" "J. Smith" / "Ann Miller" / "Peter Lee"
+flash-fill B3
+== c5 numbers in the first one's format
+base Data
+rows A1 "a 5" 5 / "b 17.25" / "c 120" / "d 7"
+format B1 number="0.00"
+flash-fill B1:B4
+== c5 numbers as texts
+base Data
+rows A1 "10-005-x" "005" / "10-017-y" / "11-120-z"
+flash-fill B1:B3
+== c5 cells with looks of their own
+base Data
+rows A1 "John Smith" "John" / "Ann Miller" / "Peter Lee"
+format B1 bold=1 fill=#FFFF00
+format B2 italic=1
+flash-fill B1:B3
+== c5 formulas beside
+base Data
+rows A1 "John" "Smith" "=A1&"" ""&B1" "J. Smith" / "Ann" "Miller" "=A2&"" ""&B2" / "Peter" "Lee" "=A3&"" ""&B3"
+flash-fill D1:D3
+== c5 an example with a border and a place in its cell
+base Data
+rows A1 "John Smith" "John" / "Ann Miller" / "Peter Lee"
+border B1 all thin
+format B1 horizontal=center wrap=1 indent=1
+flash-fill B1:B3
+== c5 cells with a fill of their own
+base Data
+rows A1 "John Smith" "John" / "Ann Miller" / "Peter Lee"
+format B1 size=14 font=Arial color=#FF0000 number="@"
+format B2 fill=#00FF00 horizontal=right
+border B3 all thin
+flash-fill B1:B3
+== c5 an example of a named style
+base Data
+rows A1 "John Smith" "John" / "Ann Miller" / "Peter Lee"
+style B1 Good
+style B2 Bad
+flash-fill B1:B3
+== c5 an example with a fill, cells with a border and a fill
+base Data
+rows A1 "John Smith" "John" / "Ann Miller" / "Peter Lee"
+format B1 fill=#FFFF00
+border B2 all thin
+format B3 fill=#00FF00
+flash-fill B1:B3
+== c5 an example with a border, cells with a fill and a border
+base Data
+rows A1 "John Smith" "John" / "Ann Miller" / "Peter Lee"
+border B1 all thin
+format B2 fill=#00FF00
+border B3 all medium
+flash-fill B1:B3

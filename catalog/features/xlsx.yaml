@@ -95,7 +95,8 @@ areas:
           tables, rules of both generations, pivot tables with their records, slicers, timelines, connections, data
           models, links, custom views, rich values, check boxes and the history of shared workbooks. Extensions Excel
           does not know are left out, as Excel does, and so are the parts with the settings of form controls, which
-          the old drawing has. Left out as well: a few extensions of pivot caches and filters no file at hand has
+          the old drawing has; in the new drawing a frame stands for each control and embedded file, as Excel writes it
+          (OldFrames). Left out as well: a few extensions of pivot caches and filters no file at hand has
           (sources of caches, refreshing by itself, conditions of filters by rich values), and whether a user's view
           shows the icons of data types; references to the sheet a name is used on (!A1) become #REF!; formulas of a
           history that name other workbooks, which Excel cannot save itself.
@@ -126,8 +127,10 @@ areas:
           written. A sheet of Excel 2, 3 or 4 has the name of its file. Damaged files end in an exception of the
           engine's kinds or are read without the damaged piece (`XlsxCheck older damage`). Not read: drawing objects
           and charts of Excel 2, 3 and 4 (notes are), shapes inside charts of Excel 5.0 and 95, the programs of the
-          modules of Excel 5.0 and 95 (their sheets are left out), pictures as fills of charts, ActiveX controls (kept
-          as pictures). What Excel 2007 and later add to files of Excel 97 is read in a second pass (Xls/Read): tables,
+          modules of Excel 5.0 and 95 (their sheets are left out), pictures as fills of charts. ActiveX controls are
+          read from the stream all of them share, or a storage of their own, as the parts of a package
+          (Xls/Drawings/XlsxParts.ActiveX), so that programs and macros know them (see `control.activeX`); one in a
+          group is drawn with it. What Excel 2007 and later add to files of Excel 97 is read in a second pass (Xls/Read): tables,
           filters and sorts by color, scenarios, consolidation, custom views, pivot tables with their caches,
           connections and queries, maps of XML, web publishing, properties, macros. Written as files of Excel 97 to 2003
           (Xls/Write; BookWriter the workbook, SheetRecords a sheet, a part of the class for each feature): everything
@@ -168,8 +171,9 @@ areas:
           sheet, DrawingStore the pictures and numbers of all; Xls/Write/Charts, ChartRecords a chart). What the format
           cannot say of a shape stands beside it as a package (metroBlob), of a chart in the records later versions leave
           for each other, so that they find it again; SmartArt becomes the shapes it is drawn with, with the original
-          beside them. The newer charts are left out, as Excel does; comments with answers become notes. Pictures only:
-          ActiveX controls whose properties are texts, linked objects, packages of a kind the format does not take, and
+          beside them. The newer charts are left out, as Excel does; comments with answers become notes. ActiveX
+          controls stand in the stream of all controls, those too whose properties a package has as texts, with their
+          pictures, cells and names. Pictures only: linked objects, packages of a kind the format does not take, and
           all embedded objects and controls of a file with a password. Workbook.CompatibilityIssues tells what older
           versions do not see and what is lost.
         office: >-
@@ -178,7 +182,9 @@ areas:
           workbook (600 of them): all 679 charts are there, 564 of them alike in their whole markup, all 12 chart sheets, 63
           connectors, 21 groups, 7 pieces of SmartArt, 103 form controls and 24 embedded files, 5,728 shapes for 5,732 and
           340 pictures for 348. Of 35 windows of Excel with both files of 31 workbooks 32 are alike in every tile, 14,841
-          of 14,861 tiles (`xlsdraw shoot`). Not measured, as this Excel starts none: ActiveX controls. Read again by
+          of 14,861 tiles (`xlsdraw shoot`). Files with ActiveX controls it opens without repairing them and gives back
+          with the same controls (`XlsxCheck activex ask`), though it starts none: a stream without the bit [MS-OFORMS]
+          calls reserved makes it refuse the file. Read again by
           the engine 7,961 of 8,573 objects and notes are as before (`xlsdraw back`); most of the others are slicers,
           timelines and connectors, which come back as shapes. Checked without Excel by `XlsxCheck small xlsdraw`.
 
@@ -391,10 +397,10 @@ areas:
           The active sheet, the first visible tab, the width of the tab bar and whether tabs are shown are properties
           of Workbook. Workbook.Windows tells every window's place, size, bars and whether it is minimized,
           ChangeWindow sets them, NewWindow and CloseWindow open and close more of them with their views of each sheet
-          (Worksheet.ViewIn), WindowCaption gives their titles (`XlsxCheck small pages`). ActiveSheetIn and
-          SelectedSheetsIn tell the sheets in front in each, Worksheet.Activate(window) and SelectSheets change them,
-          ArrangeWindows gives tiled, stacked and cascaded windows their places. Undoing takes back no window, and none
-          that was opened or closed since a step is lost or comes back with it (`XlsxCheck small windows`).
+          (Worksheet.ViewIn, ChangeView), WindowCaption gives their titles (`XlsxCheck small pages`). ActiveSheetIn
+          and SelectedSheetsIn tell the sheets in front in each, Worksheet.Activate(window) and SelectSheets change
+          them, ArrangeWindows gives tiled, stacked and cascaded windows their places. Undoing takes back no window,
+          and none that was opened or closed since a step is lost or comes back with it (`XlsxCheck small windows`).
         office: >-
           New Window opens one as large as the first, 19.5 points to the right and below, with the usual width of the
           tabs and the same sheet in front. Arranged, one to seven windows on a screen: tiled ones stand in as many
@@ -1576,6 +1582,25 @@ areas:
           decides. No icon is written without its number; sets of Excel 2010 stand in alternate content. Pivot tables
           cannot be filtered so.
 
+      - id: filter.menu
+        title: What a filter's menu shows
+        description: >-
+          The list in the menu of a filter's button: the values of the column in their formats, sorted, dates as a tree
+          of years, months, days and times, the blanks, each with its box; the colors and icons to filter by and the
+          commands for texts, numbers or dates.
+        priority: P1
+        difficulty: 2
+        status: done
+        strategy: >-
+          Worksheet.FilterChoices and Table.FilterChoices give the lines with their values, how many rows they stand
+          for and whether these are shown; FilterChoices.Keep makes the filter of the lines ticked;
+          Workbook.GroupsFilterDates is the option for the tree (Sorting/FilterColumns.Menu.cs, `XlsxCheck small
+          commands`).
+        office: >-
+          Excel's menu cannot be read by a program: this follows Microsoft's description (10,000 values at most, the
+          commands by the kind of value there is most of) and what files say of filters made with it. Decided without
+          either: a time without a day is no part of the tree, a day has hours below it only where its times need them.
+
       - id: filter.sortState
         title: Sort state
         description: >-
@@ -2383,7 +2408,10 @@ areas:
         difficulty: 2
         status: partial
         strategy: >-
-          The picture the file keeps is drawn on screen and paper. ActiveXControl names the kind, the program and, by
+          The picture the file keeps is drawn on screen and paper. That of a control nobody changes stays the one Excel
+          made; a control that is changed, by a program or a macro, or gets another size is drawn anew from its
+          properties by the painter of dialogs, and the drawing goes into the file as an enhanced metafile
+          (ControlPictures). ActiveXControl names the kind, the program and, by
           their names, the properties of the controls of Forms 2.0, read and written through Vba/Forms (VbaControl):
           caption, value, linked cell, input range, whether it is enabled and so on; a value set goes to the linked
           cell, and the option buttons of a group switch each other off. Checked by small embedded with the check
@@ -2393,12 +2421,26 @@ areas:
           them (engine.seam.vba). The procedures of the sheet's module hear them (Go_Click), so do classes
           (WithEvents), and macros reach them as Sheet1.Go, Me.Go and OLEObjects("Go").Object. The linked cell and the
           input range go both ways; what macros and the user change goes into the file at the end of the run, within
-          the same step of the history. Checked by small sheet-forms. Still to do: making new controls
-          (OLEObjects.Add), and a new picture for the paper, which stays the one Excel made last.
+          the same step of the history. New ones are made by Worksheet.AddActiveX, and by OLEObjects.Add and
+          Shapes.AddOLEObject with a class of Microsoft Forms: the eleven kinds of Excel's menu, with the font, the
+          colors and the group the controls in workbooks of the collections have. A copy has parts of its own, and a name
+          of its own where the sheet has the control's already; the lines of the sheet's module that name its controls
+          (Attribute VB_Control) come, change and go with them. In the window of a sheet they work with macros and without
+          (SheetWindow.Press, Move, Release, Repeat, Key, Type): boxes and buttons turn, lists drop and scroll, texts are
+          typed, with their linked cells, as a step of the history each; the one that has the keys, or whose cell has got
+          another value, is drawn as it is then, the others by their pictures. Where an application allows the workbook its
+          macros, those hear what is done. Controls in groups are controls as well, those of .xls files too. Checked by
+          small sheet-forms and small activex. Still to do: groups of Excel 2007, which stand in the older drawing alone;
+          the controls of .xls files with a password, which stay pictures. The tab key does not go from one control of a
+          sheet to the next.
         office: >-
-          Not measured: the Excel at hand starts no ActiveX controls. What the values mean follows [MS-OFORMS]; looks,
-          events and their order are those measured in dialogs, with GotFocus and LostFocus, which Microsoft's
-          documentation names, where a dialog has Enter and Exit.
+          Excel opens workbooks with new controls of every kind, copies of them, new pictures, controls that were worked and
+          a group of them without a repair and keeps them, in .xlsx, .xlsb and .xls (activex make, activex ask). Not
+          measured is how it works them: the Excel at hand starts no ActiveX controls. Beside the pictures Excel kept in 32
+          workbooks, 557 of 725 tiles over 94 controls look the same; the rest is mostly the colors and letters of the
+          Windows versions they were made with (activex looks). What the values mean follows [MS-OFORMS]; looks, events and
+          their order are those measured in dialogs, with GotFocus and LostFocus, which Microsoft's documentation names,
+          where a dialog has Enter and Exit.
 
       - id: control.oleObjects
         title: OLE objects
@@ -4291,6 +4333,58 @@ areas:
           Excel offers this only in a dialog, which no program can ask: the order and the look of the steps follow its
           help and the order of evaluation, not a measurement.
 
+      - id: engine.auditMarks
+        title: Arrows of formula auditing and circles around invalid data
+        description: >-
+          Arrows from the cells a formula reads and to the formulas that read a cell, drawn level by level; the way an
+          error came; arrows to other sheets; circles around values that break the data validation. They lie on the
+          sheet while the workbook is open and are not saved.
+        priority: P2
+        difficulty: 3
+        status: done
+        strategy: >-
+          Worksheet.ShowPrecedents, ShowDependents, ShowErrors, NavigateArrow, ClearArrows, Arrows, CircleInvalid,
+          ClearCircles and Circles (Xlsx/Auditing); SheetWindow draws them (Painting/WindowPainter.Traces.cs), macros
+          have the members of Range and Worksheet. The order of the arrows, what a click more or less changes, what of
+          a formula has arrows (names, intersections, spilled ranges, both branches of IF), which edits take them away
+          and the places, widths and colors of the lines were measured through macros
+          (tests/corpus/xlsx/questions/vba/vbacommands/01-arrows: 284 of 284 answers as Excel gives them). Decided
+          without measuring: how the sign of another sheet, the heads and the dots look, and that there are at most
+          10,000 arrows on a sheet.
+        office: Excel draws the same.
+
+      - id: engine.applyNames
+        title: Names put into formulas
+        description: >-
+          References in formulas are replaced by the names of the cells (Apply Names): single cells, ranges, and cells of
+          a table whose rows and columns have names, named by what the two have in common.
+        priority: P3
+        difficulty: 3
+        status: done
+        strategy: >-
+          Worksheet.ApplyNames with the options of the dialog (NameUse); Range.ApplyNames in macros, where a call
+          without names means those defined last, as in Excel. A range without a name has names put in for its corners;
+          the name of the formula's own row or column is left out where the formula takes one value. Checked by
+          tests/corpus/xlsx/questions/vba/vbacommands/02-apply-names (276 of 276 answers as Excel gives them).
+        office: >-
+          Excel changes the meaning of a formula where it leaves a name out: =C3*2 in C9 becomes =South*2, which spills.
+          The engine does the same, for the option is Excel's.
+
+      - id: engine.justify
+        title: Fill, Justify
+        description: >-
+          Texts in rows that follow each other are broken anew so that each row holds as many words as fit over the
+          columns of a range.
+        priority: P3
+        difficulty: 2
+        status: done
+        strategy: >-
+          Worksheet.Justify; Range.Justify in macros. Lines are measured in the font of the cell each comes into, with
+          the room Excel leaves (tests/corpus/xlsx/questions/vba/vbacommands/03-justify: 230 of 230 answers as Excel
+          gives them, with fonts of 8 to 24 points). Where the range has too few rows the caller says whether the text
+          goes on below it.
+        office: Excel asks before the text goes on below the range; the engine has an argument for it.
+
       - id: engine.dependencies
         title: Dependency tracking and recalculation
         description: >-
@@ -4304,6 +4398,26 @@ areas:
           through ranges, names, tables and spills (one change among 600,000 formulas takes about 15 ms), Calculate
           everything; volatile functions, circular references with and without iteration. Precedents and Dependents
           tell the graph (`XlsxCheck recalc`).
+
+      - id: engine.flashFill
+        title: Flash Fill
+        description: >-
+          Filling a column by example: the cells already filled in say what is taken from the columns beside them.
+        priority: P2
+        difficulty: 4
+        status: done
+        strategy: >-
+          Worksheet.FlashFill and FlashFillPreview, Range.FlashFill in macros (src/FreeSlate/Xlsx/Filling): the
+          cheapest rule that explains the examples is looked for among parts of texts between places named in many
+          ways (runs of letters, digits and capitals, signs, positions from both ends), constant texts, changed case
+          and lists of words or initials; what each way costs was fitted to 698 questions put to Excel, of which 627
+          are answered alike (`XlsxCheck flashfill`, tests/corpus/xlsx/questions/flashfill).
+        office: >-
+          Flash Fill knows texts alone: numbers and dates go by what their cells show, so that the month of
+          02.01.2003 is not found as "January". It reads the columns that hang together with the one to be filled,
+          takes every filled cell as an example and refuses where one rule does not explain rows of the same build;
+          rows built otherwise, a heading say, have a rule of their own. What it fills in looks as the first example,
+          without its fill and borders, and texts that read as numbers stay texts where the example is one.
 
       - id: engine.dynamicArrays
         title: Dynamic arrays and spilling
@@ -4776,25 +4890,29 @@ areas:
           freeforms and their nodes, connectors, callouts, TextFrame, TextFrame2 and TextRange2, fills, lines, shadows
           and the other effects, pictures and theme colors; the old collections (Buttons, CheckBoxes, DropDowns,
           TextBoxes, Pictures, DrawingObjects and their like) and ControlFormat with form controls, OLEObjects with
-          embedded files; ChartObjects, Shapes.AddChart2, Charts and Chart with series, points, labels, trend lines,
-          error bars, axes, titles, groups and ChartFormat; PivotCaches, PivotTables, fields, items, filters,
-          calculated fields and items, SlicerCaches, Slicers and timelines; QueryTables, Connections, Queries and
-          RefreshAll. A member that is not done raises error 445 with its name, and XlsxCheck vba-members counts them.
-          Checked by the questions in questions/vba/vbaexcel3 (4,253 answers as Excel gives them, 445 otherwise:
-          members that are not there yet, those of Range for pivot tables before all, lines behind them, and details)
-          and small "drawn by macros". The objects of charts follow the documentation and the engine's own charts;
-          Excel was not asked questions about them. A text file of a query table is read from the files the host has
-          for macros, any other source answers through Connections.Sources, and Chart.Export asks the host
-          (IExcelHost.DrawChart). Missing for macros: SmartArt, 3-D models, XML maps, the clipboard of objects,
-          controls and documents of other programs made anew, shapes inside charts, the parts of cubes. The
-          interpreter is in src/FreeSlate/Vba (Syntax, Compiling, Runtime), the objects are in src/FreeSlate/Xlsx/Vba.
-          Checked by XlsxCheck vba (51 modules with Excel's answers in tests/corpus/xlsx/questions/vba/vbaexcel1 and
-          vbaexcel2), vba-members (what of the library is done), vba-corpus (what the programs of the collections use
-          of it) and small vba-excel. Missing: the editor's objects (VBProject and what is in it), custom XML parts,
-          document inspectors, Range.ApplyNames, Justify, FlashFill, AutoFormat, CopyPicture and the arrows of the
-          auditing toolbar, pictures of headers, styles for slicers and timelines, and Excel 4 macro sheets, which are
-          kept and not run. Dialogs run: the library of Microsoft Forms with its 29 classes (1,034 members, three of
-          them refused), the controls as they work, the painter and what the mouse and the keys do are in
+          embedded files, notes as shapes (NoteBox), and the clipboard of all of them (Cut, Copy, CopyPicture, Paste);
+          ChartObjects, Shapes.AddChart2, Charts and Chart with series, points, labels, trend lines, error bars, axes,
+          titles, groups and ChartFormat; PivotCaches, PivotTables, fields, items, filters, calculated fields and
+          items, and the way to them from cells (Range.PivotTable, PivotCell, Group, ShowDetail); SlicerCaches,
+          Slicers and timelines, of pivot tables, tables and the data model; Workbook.Model with its tables,
+          relationships and measures, CubeFields and ConvertToFormulas; QueryTables, Connections, Queries and
+          RefreshAll; XmlMaps with import and Range.XPath, themes, several windows of a workbook. What a macro draws,
+          charts, pivots and queries is one step of the history, once that has begun (History.Begin). A member that is
+          not done raises error 445 with its name, and XlsxCheck vba-members counts them. Checked by the questions in
+          questions/vba/vbaexcel3 (5,636 answers as Excel gives them, 198 otherwise: details, and lines behind one
+          that differs) and small "drawn by macros". The objects of charts follow the documentation and the engine's
+          own charts; Excel was not asked questions about them. A text file of a query table is read from the files
+          the host has for macros, any other source answers through Connections.Sources, and Chart.Export asks the
+          host (IExcelHost.DrawChart). Missing for macros: SmartArt, 3-D models, shapes inside charts, documents of
+          other programs made anew, sets and calculated members of cubes, changes to the styles of
+          slicers and timelines, a sheet in front and a selection for each window. The interpreter is in
+          src/FreeSlate/Vba (Syntax, Compiling, Runtime), the objects are in src/FreeSlate/Xlsx/Vba. Checked by
+          XlsxCheck vba (51 modules with Excel's answers in tests/corpus/xlsx/questions/vba/vbaexcel1 and vbaexcel2),
+          vba-members (what of the library is done), vba-corpus (what the programs of the collections use of it) and
+          small vba-excel. Missing: the editor's objects (VBProject and what is in it), custom XML parts, document
+          inspectors, Range.AutoFormat, pictures of headers, and Excel 4 macro sheets, which are kept and not run. Dialogs run: the library
+          of Microsoft Forms with its 29 classes (1,034 members, three of them refused), the controls as they work,
+          the painter and what the mouse and the keys do are in
           src/FreeSlate/Vba/Dialogs, for every program of Office. A host gets a FormWindow (IVbaHost.ShowForm), draws
           its Render, a scene of vectors in any size, and passes the mouse and the keys on; the macro waits meanwhile.
           Checked by the questions in questions/vba/vbaforms (3,620 of 3,637 answers as Excel gives them), by
@@ -4850,7 +4968,12 @@ areas:
           new objects in English ("Rectangle 1") where the file has them in the user's language. QueryTables.Add makes
           a table that counts at once and has no ResultRange before the first Refresh; deleting it takes the
           connection of its text file along, and a connection that is deleted while a table uses it is counted no
-          more. PivotTableWizard makes tables of version 0, and no table can be older than its cache.
+          more. PivotTableWizard makes tables of version 0, and no table can be older than its cache. A protection
+          keeps which cells are locked whatever it allows; where it allows formats, MergeCells merges and Merge does
+          not. UserInterfaceOnly frees macros from it, but not from the refusals of AddComment, Validation.Add,
+          FormatConditions.Add, Hyperlinks.Delete and Sort. A filter of values leaves the other axis of a pivot table
+          its items, also where nothing is left; a formula of a calculated field that names no field adds nothing and
+          raises nothing.
 
       - id: engine.seam.powerQuery
         title: Power Query (seam)

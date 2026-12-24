@@ -25,10 +25,9 @@ sealed partial class RangeObject
         {
             if (value.IsNull)
                 return default;
-            if (value.ToBoolean())
-                o.Merge(false);
-            else
-                o.Unmerge();
+            var merged = value.ToBoolean();
+            foreach (var area in o.Areas)
+                o.sheet.SetMerged(area, merged);
             return o.Excel.Affected(o.Book);
         });
         t.Get("MergeArea As Range", o => !o.HasSeveral && o.Area.IsSingleCell ? o.On(o.sheet.MergedRange(o.Area.Row, o.Area.Column) ?? o.Area) : throw ExcelErrors.Failed());

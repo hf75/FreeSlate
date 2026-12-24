@@ -10,7 +10,7 @@ namespace FreeSlate.Xlsx.Sorting;
 /// The filter of one column of an AutoFilter (filterColumn): made from a <see cref="ColumnFilter"/> as Excel writes it,
 /// and read back into a test of the column's cells, measured against Excel 16 (tests/corpus/xlsx/questions/filter).
 /// </summary>
-static class FilterColumns
+static partial class FilterColumns
 {
     /// <summary>
     /// The extension Excel 16 keeps filters by a field of rich values in ([MS-XLSX]) and the date groups of a values filter,

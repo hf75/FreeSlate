@@ -24,7 +24,7 @@ public sealed class VbaMembersCommand : ICheckCommand
             foreach (var line in said)
                 Console.WriteLine($"{library.Name}: {line}");
             var bare = new List<string>();
-            foreach (var type in library.Types.OrderBy(t => t.Name, StringComparer.OrdinalIgnoreCase))
+            foreach (var type in library.Types.SelectMany(t => t.All).OrderBy(t => t.Name, StringComparer.OrdinalIgnoreCase))
             {
                 if (words.Count > 0 && !words.Exists(w => type.Name.Equals(w, StringComparison.OrdinalIgnoreCase)))
                     continue;

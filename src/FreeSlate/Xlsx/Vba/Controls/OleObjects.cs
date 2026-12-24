@@ -52,7 +52,7 @@ sealed class OleObject(SheetDrawing drawing) : OldSet(drawing.Sheet, "OLEObject"
     readonly int id = drawing.Kept?.Id ?? 0;
 
     /// <summary>The object, which another program or an undo may have taken away.</summary>
-    internal SheetDrawing Drawing => Sheet.Drawings.FirstOrDefault(d => d.Kept?.Id == id) ?? throw ExcelErrors.Deleted();
+    internal SheetDrawing Drawing => Sheet.Drawings.FirstOrDefault(d => d.Kept?.Id == id) ?? ActiveXControl.On(Sheet).FirstOrDefault(d => d.Kept?.Id == id) ?? throw ExcelErrors.Deleted();
 
     /// <summary>The control as it runs; null for what is no control of Microsoft's forms.</summary>
     FormControl? Control(VbaMachine? caller) => Excel.FormOf(Sheet, caller)?.Of(Drawing);

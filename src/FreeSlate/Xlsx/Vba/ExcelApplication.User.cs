@@ -101,14 +101,15 @@ public sealed partial class ExcelApplication
     {
         ArgumentNullException.ThrowIfNull(sheet);
         ArgumentNullException.ThrowIfNull(link);
-        await FollowAsync(sheet.Workbook, link.Address ?? "", link.Location ?? "", false);
-        var target = VbaValue.Nothing;
-        FindLink(sheet, link, ref target);
-        await RaiseAsync(sheet, "FollowHyperlink", "SheetFollowHyperlink", target);
+        await FollowAsync(sheet, new HyperlinkObject(new CellLink(new RangeObject(sheet, link.Range))), link.Address ?? "", link.Location ?? "", false);
     }
 
-    /// <summary>The object macros see of a link, by whoever describes it.</summary>
-    static partial void FindLink(Worksheet sheet, Hyperlink link, ref VbaValue found);
+    /// <summary>Goes where a link of a sheet leads and raises FollowHyperlink, whoever follows it (measured for macros and for the user).</summary>
+    internal async ValueTask FollowAsync(Worksheet sheet, HyperlinkObject link, string address, string place, bool newWindow)
+    {
+        await FollowAsync(sheet.Workbook, address, place, newWindow);
+        await RaiseAsync(sheet, "FollowHyperlink", "SheetFollowHyperlink", link);
+    }
 
     /// <summary>The user wants all open workbooks calculated (F9): Calculate of each sheet that had something to calculate, and AfterCalculate.</summary>
     public ValueTask CalculateAsync() => CalculateAsync([.. opened], false);

@@ -291,6 +291,16 @@ public sealed partial class ExcelApplication
         }
     }
 
+    /// <summary>
+    /// Refuses what a protection keeps from macros even where it is meant for users only (UserInterfaceOnly): rules, validations, notes, sorting, links taken away (measured). What the protection
+    /// allows users it allows macros.
+    /// </summary>
+    internal static void CheckFreed(Worksheet sheet, SheetAllowances allowance = SheetAllowances.None)
+    {
+        if (sheet.ProtectsUsersOnly && sheet.IsProtected && (allowance == SheetAllowances.None || !sheet.Allowances.HasFlag(allowance)))
+            throw ExcelErrors.Failed(Editing.Refusals.Protected);
+    }
+
     // ---- Calculation of one sheet
 
     /// <summary>Worksheet.Calculate: no event (measured).</summary>
@@ -306,12 +316,11 @@ public sealed partial class ExcelApplication
     internal CellRef? CircularCell(Worksheet sheet)
     {
         Settle(sheet.Workbook);
-        CellRef? found = null;
-        FindCircular(sheet, ref found);
-        return found;
+        return sheet.Circle(entered is { } last && last.Sheet.Workbook == sheet.Workbook && last.Sheet.Index >= 0 ? last : null);
     }
 
-    static partial void FindCircular(Worksheet sheet, ref CellRef? found);
+    /// <summary>The cells that were given something last.</summary>
+    (Worksheet Sheet, CellRef Cell)? entered;
 
     // ---- Several sheets at once
 

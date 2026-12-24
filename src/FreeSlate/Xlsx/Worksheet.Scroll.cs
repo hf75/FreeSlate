@@ -22,7 +22,7 @@ public sealed partial class Worksheet
         Check(cell.Row, cell.Column);
         if ((Pane(true, window) ?? Pane(false, window)) == null)
         {
-            Workbook.Quietly(() => ViewChanges(window, ReadView(ViewElementIn(window)) with { TopLeft = cell }));
+            Workbook.Quietly(() => ChangeView(window, ReadView(ViewElementIn(window)) with { TopLeft = cell }));
             return;
         }
         var (rows, columns) = FrozenIn(window);

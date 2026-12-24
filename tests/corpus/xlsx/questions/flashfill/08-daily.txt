@@ -1,0 +1,336 @@
+# What people use it for.
+
+== order numbers
+| Order 4711 of 2026-01-05 for Miller |
+| Order 88 of 2025-11-30 for van Dyck |
+| Order 120345 of 2024-02-29 for O'Neil Ltd |
+? B1=4711
+> B2=88 | B3=120345
+? B1=Miller
+> B2=Dyck | B3=Ltd
+? B1='2026-01-05
+> B2=2025-11-30 {m/d/yyyy} | B3=2024-02-29 {m/d/yyyy}
+? B1=2026
+> B2=2025 | B3=2024
+? B1=Miller: 4711
+> B2=Dyck: 88 | B3=Ltd: 120345
+? B1=#4711
+> B2='#88 | B3='#120345
+? B1=Order 4711
+> B2=Order 88 | B3=Order 120345
+
+== products
+| Chair, wood, brown, 45 EUR |
+| Table, glass, 199 EUR |
+| Lamp, metal, black, 30 EUR |
+| Sofa, leather, dark red, 1200 EUR |
+? B1=Chair
+> B2=Table | B3=Lamp | B4=Sofa
+? B1=wood
+> B2=glass | B3=metal | B4=leather
+? B1=brown
+> B2=glass | B3=black | B4=dark red
+? B1=45
+> B2=199 | B3=30 | B4=1200
+? B1=45 EUR
+> B2=199 EUR | B3=30 EUR | B4=1200 EUR
+? B1=Chair 45
+> B2=Table | B3=Lamp 30 | B4=Sofa
+! B2=Table 199 | B3=Lamp 30 | B4=Sofa 1200
+? B1=Chair (wood)
+> B2=Table (glass) | B3=Lamp (metal) | B4=Sofa (leather)
+? B1=wood Chair
+> B2=glassTable | B3=metal Lamp | B4=leather leather, Sofa, ofa
+! B2=glass Table | B3=metal Lamp | B4=leather Sofa
+? B1=CHAIR
+> B2=TABLE | B3=LAMP | B4=SOFA
+? B1=CHA-45
+> B2=TAB-199 | B3=LAM-30 | B4=SOF-1200
+
+== article codes
+| DE-HAM-0012-XL |
+| US-NYC-1500-S |
+| FR-PAR-0007-M |
+| AT-VIE-9999-XXL |
+? B1=DE
+> B2=US | B3=FR | B4=AT
+? B1=HAM
+> B2=NYC | B3=PAR | B4=VIE
+? B1='0012
+> B2='1500 | B3='0007 | B4='9999
+? B1=12
+> B2=0 | B3=7 | B4=99
+? B1=XL
+> B2=S | B3=M | B4=XXL
+? B1=HAM-DE
+> B2=NYC-US | B3=PAR-FR | B4=VIE-AT
+? B1=DE HAM
+> B2=US NYC | B3=FR PAR | B4=AT VIE
+? B1=ham0012
+> B2=nyc1500 | B3=par0007 | B4=vie9999
+? B1=DEHAM0012XL
+> B2=USNYC1500S | B3=FRPAR0007M | B4=ATVIE9999XXL
+? B1=DE.HAM.0012.XL
+> B2=US.NYC.1500.S | B3=FR.PAR.0007.M | B4=AT.VIE.9999.XXL
+? B1=HAM/XL
+> B2=NYC/S | B3=PAR/M | B4=VIE/XXL
+? B1=Ham
+> B2=Nyc | B3=Par | B4=Vie
+
+== versions
+| v1.2.3 |
+| v10.0.17 |
+| v2.11.0-beta |
+? B1=1
+> B2=10 | B3=2
+? B1='1.2
+> B2='10.0 | B3='2.11
+? B1='1.2.3
+> B2=10.0.17 | B3=2.11.0-beta
+? B1=3
+> B2=17 | B3=0-beta
+? B1=2
+> B2=0 | B3=11
+? B1=version 1.2
+> B2=version 10.0 | B3=version 2.11
+
+== measures in brackets
+| Steel tube [12 mm] x 3 |
+| Copper wire [2.5 mm] x 100 |
+| Rod [8 cm] x 12 |
+? B1=12 mm
+> B2=2.5 mm | B3=8 cm
+? B1=12
+> B2=2 | B3=8
+? B1=mm
+> B2=mm | B3=cm
+? B1=Steel tube
+> B2=Copper wire | B3=Rod
+? B1=Steel
+> B2=Copper | B3=Rod
+? B1=3
+> B2=100 | B3=12
+? B1=x 3
+> B2=x 100 | B3=x 12
+? B1=3 x Steel tube
+> B2=100 x wire | B3=12 x cm
+! B2=100 x Copper wire | B3=12 x Rod
+
+== mail to a name
+| ann.miller@firm.example |
+| john.smith@uni.example |
+| peter.dyck@mail.shop.example |
+? B1=Ann Miller
+> B2=John Smith | B3=Peter Dyck
+? B1=Miller, Ann
+> B2=Smith, John | B3=Dyck, Peter
+? B1=Ann
+> B2=John | B3=Peter
+? B1=A. Miller
+> B2=J. Smith | B3=P. Dyck
+? B1=firm
+> B2=uni | B3=mail.shop
+? B1=FIRM
+> B2=UNI | B3=MAIL.SHOP
+? B1=AM
+> B2=MP | B3=OP
+? B1=am
+> B2=mp | B3=op
+? B1=miller
+> B2=smith | B3=dyck
+
+== names to initials
+| ann | miller |
+| john | smith |
+| peter | dyck |
+? C1=AM
+> C2=JS | C3=PD
+? C1=A.M.
+> C2=J.S. | C3=P.D.
+! C2=J.M. | C3=P.M.
+? C1=Ann Miller
+> C2=John Smith | C3=Peter Dyck
+? C1=A. Miller
+> C2=J. Smith | C3=P. Dyck
+? C1=MILLER, Ann
+> C2=SMITH, John | C3=DYCK, Peter
+? C1=amiller
+> C2=asmith | C3=adyck
+! C2=jsmith | C3=pdyck
+? C1=ann.miller
+> C2=john.smith | C3=peter.dyck
+? C1=annm
+> C2=johns | C3=peterd
+? C1=AnnM
+> C2=JohnS | C3=PeterD
+
+== addresses taken apart
+| Main Street 12, 10115 Berlin |
+| Oak Road 7, 20095 Hamburg |
+| Long Lane 105a, 60311 Frankfurt am Main |
+? B1=Main Street 12
+> B2=Oak Road 7 | B3=Long Lane 105a
+? B1=Main Street
+> B2=Oak Road | B3=Long Lane 105a, 60311 Frankfurt am
+? B1=12
+> B2=7 | B3=105a
+? B1=10115
+> B2=20095 | B3=60311
+? B1=Berlin
+> B2=Hamburg | B3=Main
+? B1=10115 Berlin
+> B2=20095 Hamburg | B3=60311 Frankfurt am Main
+? B1=Berlin, Main Street 12
+> B2=Hamburg, Oak Road 7 | B3=Main Frankfurt, Lane am 105a
+! B2=Hamburg, Oak Road 7 | B3=Main, Long Lane 105a
+
+== addresses put together
+| Main Street | 12 | 10115 | Berlin |
+| Oak Road | 7 | 20095 | Hamburg |
+| Long Lane | 105a | 60311 | Frankfurt am Main |
+? E1=Main Street 12, 10115 Berlin
+> E2=Oak Road 7, 20095 Hamburg | E3=Long Lane 105a, 60311 Frankfurt am Main
+? E1=10115 Berlin
+> E2=20095 Hamburg | E3=60311 Frankfurt am Main
+? E1=Main Street 12
+> E2=Oak Road 7 | E3=Long Lane 105a
+? E1=Main Street 12\n10115 Berlin
+> E2=Oak Road 7\n20095 Hamburg | E3=Long Lane 105a\n60311 Frankfurt am Main
+? E1=D-10115 Berlin
+> E2=D-20095 Hamburg | E3=D-60311 Frankfurt am Main
+
+== accounts
+| DE89370400440532013000 |
+| AT611904300234573201 |
+| FR1420041010050500013 |
+? B1=DE
+> B2=AT | B3=FR
+? B1=89
+> B2=61 | B3=14
+? B1=DE89 3704 0044 0532 0130 00
+> B2=AT61 1904 3002 3457 3201 00 | B3=FR14 2004 1010 0505 0001 00
+! B2=AT61 1904 3002 3457 3201\s | B3=FR14 2004 1010 0505 0001 3
+? B1=DE89...3000
+> B2=AT61...01 | B3=FR14...013
+? B1=3000
+> B2=1 | B3=13
+
+== words
+| the quick brown fox |
+| a lazy dog |
+| jumps over it all |
+? B1=The quick brown fox
+> B2=A lazy dog | B3=Jumps over it all
+? B1=The Quick Brown Fox
+> B2=A Lazy Dog | B3=Jumps Over It All
+? B1=THE QUICK BROWN FOX
+> B2=A LAZY DOG | B3=JUMPS OVER IT ALL
+? B1=the
+> B2=a | B3=jumps
+? B1=fox
+> B2=dog | B3=all
+? B1=quick
+> B2=lazy | B3=over
+? B1=brown fox
+> B2=lazy dog | B3=it all
+? B1=tqbf
+> B2=alld | B3=joia
+! B2=tqbf | B3=tqbf
+? B1=TQBF
+> B2=ALLD | B3=JOIA
+? B1=the-quick-brown-fox
+> B2=a-lazy-dog | B3=jumps-over-it-all
+? B1=the_quick_brown_fox
+> B2=a_lazy_dog | B3=jumps_over_it_all
+? B1=thequickbrownfox
+> B2=alazydog | B3=jumpsoveritall
+? B1=the fox
+> B2=a dog | B3=jumps all
+? B1=TheQuickBrownFox
+> B2=ALazyDog | B3=JumpsOverItAll
+
+== names joined with signs
+| John_Smith |
+| Ann_Miller |
+| Peter_Dyck |
+? B1=John Smith
+> B2=Ann Miller | B3=Peter Dyck
+? B1=John
+> B2=Ann | B3=Peter
+? B1=Smith
+> B2=Miller | B3=Dyck
+? B1=JS
+> B2=AM | B3=PD
+? B1=Smith, John
+> B2=Miller, Ann | B3=Dyck, Peter
+? B1=j.smith
+> B2=a.miller | B3=p.dyck
+
+== camel words
+| OrderNumber |
+| CustomerName |
+| DateOfBirth |
+? B1=Order Number
+> B2=Customer Name | B3=Date Birth
+? B1=Order
+> B2=Customer | B3=Date
+? B1=Number
+> B2=Name | B3=Birth
+? B1=ON
+> B2=CN | B3=DOB
+? B1=orderNumber
+> B2=customerName | B3=dateNirth
+! B2=customerName | B3=dateBirth
+? B1=order_number
+> B2=customer_name | B3=date_birth
+
+== dates of people
+| John Smith (1978-2001) |
+| Ann Miller (1903-1999) |
+| Peter van Dyck (1800-1850) |
+? B1=1978
+> B2=1903 | B3=1800
+? B1=2001
+> B2=1999 | B3=1850
+? B1=1978-2001
+> B2=1903-1999 | B3=1800-1850
+? B1=John Smith
+> B2=Ann Miller | B3=Peter van Dyck
+? B1=Smith (1978)
+> B2=Miller (1903) | B3=Dyck (1800)
+? B1=John
+> B2=Ann | B3=Peter
+? B1=Smith
+> B2=Miller | B3=Dyck
+
+== two examples each
+| John Smith |
+| Ann Eva Miller |
+| Peter van Dyck |
+| Mary-Jane O'Neil |
+| Karl Otto Georg Meyer |
+? B1=John | B2=Ann Eva
+> B3=Peter van | B4=Mary-Jane | B5=Karl Otto Georg
+? B1=Smith | B2=Miller
+> B3=Dyck | B4=O'Neil | B5=Meyer
+? B1=Smith | B2=Eva Miller
+> B3=van Dyck | B4=Jane O'Neil | B5=Otto Georg Meyer
+? B1=JS | B2=AM
+> B3=PD | B4=MN | B5=KM
+? B1=JS | B2=AEM
+> B3=PD | B4=MJON | B5=KOGM
+? B1=J. Smith | B2=A. Miller
+> B3=P. Dyck | B4=M. O'Neil | B5=K. Meyer
+? B1=J. Smith | B2=A. E. Miller
+> B3=P. Dyck | B5=K. O. G. Meyer
+! B3=P. Dyck | B4=M. J. O. O'Neil | B5=K. O. G. Meyer
+? B1=Smith, John | B2=Miller, Ann Eva
+> B3=Dyck, Peter van | B4=O'Neil, Mary-Jane | B5=Meyer, Karl Otto Georg
+? B1=Smith, John | B2=Miller, Ann
+> B3=Dyck, Peter | B4=O'Neil, Mary | B5=Meyer, Karl
+? B1=john.smith | B2=ann.miller
+> B3=peter.dyck | B4=mary.o'neil | B5=karl.meyer
+? B1=John | B4=Mary-Jane
+> B2=Ann Eva | B3=Peter van | B5=Karl Otto Georg
+? B1=John S. | B2=Ann M.
+> B3=Peter D. | B4=Mary N. | B5=Karl M.

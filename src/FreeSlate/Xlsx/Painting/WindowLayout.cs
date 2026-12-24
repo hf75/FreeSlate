@@ -74,7 +74,8 @@ sealed record Track(int Start, int End, int[] Lines, int[] At)
     /// <summary>The index of the first of the track's lines from a line on.</summary>
     public int First(int line) => Index(Order?.Place(line) ?? line);
 
-    int Index(int place)
+    /// <summary>The index of the first line at a place or behind it.</summary>
+    public int Index(int place)
     {
         var i = Array.BinarySearch(Places, place);
         return i < 0 ? ~i : i;

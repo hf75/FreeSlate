@@ -232,6 +232,25 @@ Rows, columns, cells and sheets put in, taken out, moved and copied are asked ab
 in small workbooks of our own and in a choice of the corpus: the formulas, names, conditions, validations, tables and
 drawings each edit changes. `XlsxCheck edited` holds the engine against it, `XlsxCheck undo` takes every edit back.
 
+## Filling by example
+
+`flashfill/` asks what Flash Fill (Range.FlashFill) makes of small tables. A table is written as its rows, a question
+begins with `?`, Excel's answer behind it with `>`, what the engine answers otherwise and is known to with `!`:
+
+```
+== people                        a table begins
+| John Smith | |                 a row; a number, TRUE, =formula, d:2003-01-02 a day, 'text a text that reads as something
+                                 else, ~text what a user of a German Excel types, \s a blank, \n a line break, \b a bar
+A1:A4 format 0.0%                what is done to the sheet: format, hide, table, merge, set, clear, flash
+? B1=John | B2=Ann               cells typed first, then their whole column is asked for
+? B2:B4                          the cells asked for; ? alone is the last column
+> B3=Peter | B4=Mary {0.00}      what was filled in, with the cells' number formats
+> refused                        error 1004
+```
+
+`XlsxCheck flashfill` holds the engine against the answers, `flashfill ask` puts the questions without one to Excel, and
+`flashfill --known` notes the differences there are. What Flash Fill leaves in files is asked by `make/50-flash-fill`.
+
 ## Where a sheet leads
 
 `places/` asks what a program needs at the keyboard:
@@ -435,7 +454,8 @@ A file that begins with `' Compiled one by one` asks which programs compile: eac
 those whose names begin with its name and `_`, and what Excel refuses answers with the words of its message. The
 engine's messages are its own; which of them mean the same is in `tools/XlsxCheck/Vba/CompileMessages.cs`. The files in
 `vba/vbaexcel1` are about Excel's objects, those in `vba/vbaforms` about dialogs, whose mouse and keys `Hands` works;
-both are asked in a workbook.
+both are asked in a workbook. `vba/vbacommands` asks what commands of the menus do that macros can give: the arrows of
+formula auditing, names put into formulas, texts broken over rows.
 
 `XlsxCheck vba [part of a name…]` holds the engine against the answers, without Excel (`--all` shows every difference);
 `XlsxCheck vba-ask [file…]` asks Excel for those that are missing or changed. `XlsxCheck vba-run file.bas Function…`

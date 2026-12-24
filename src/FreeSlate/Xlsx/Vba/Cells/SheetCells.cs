@@ -45,6 +45,9 @@ sealed partial class WorksheetObject
         t.Get("CommentsThreaded As CommentsThreaded", o => new ThreadsObject(o.Sheet, null));
         t.Get("Hyperlinks As Hyperlinks", o => new HyperlinksObject(o.Sheet, null));
         t.Get("PageSetup As PageSetup", o => new PageSetupObject(o.Sheet));
+        // Whether the window draws dashed lines where pages end: remembered, as Excel does while the workbook is open, and not drawn.
+        t.Kept("DisplayPageBreaks As Boolean", false);
+        t.Harmless("DisplayPageBreaks");
         t.Get("HPageBreaks As HPageBreaks", o => new PageBreaksObject(o.Sheet, true));
         t.Get("VPageBreaks As VPageBreaks", o => new PageBreaksObject(o.Sheet, false));
         t.Method("ResetAllPageBreaks", o => o.Sheet.ClearPageBreaks());
@@ -70,6 +73,9 @@ sealed partial class SheetsObject
 {
     static partial void AddCells(VbaTypeBuilder<SheetsObject> t)
     {
+        // There are such, but nothing in them, whatever breaks the sheets have (measured).
+        t.Get("HPageBreaks As HPageBreaks", o => new NoPageBreaksObject(o, true));
+        t.Get("VPageBreaks As VPageBreaks", o => new NoPageBreaksObject(o, false));
     }
 }
 
@@ -80,6 +86,7 @@ sealed partial class WorkbookObject
         t.Get("Styles As Styles", o => new StylesObject(o.Book));
         t.Get("TableStyles As TableStyles", o => new TableStylesObject(o.Book));
         t.Get("IconSets As IconSets", o => new IconSetsObject(o.Book));
+        t.Method("DeleteNumberFormat(NumberFormat As String)", (o, a) => { o.Book.DeleteNumberFormat(a[0].ToText()); });
         t.Property("DefaultTableStyle", o => TableStyleObject.Usual(o.Book, o.Book.DefaultTableStyle), (o, value) => o.Book.DefaultTableStyle = TableStyleObject.Chosen(o.Book, value));
         t.Property("DefaultPivotTableStyle", o => TableStyleObject.Usual(o.Book, o.Book.DefaultPivotStyle), (o, value) => o.Book.DefaultPivotStyle = TableStyleObject.Chosen(o.Book, value));
     }
@@ -92,28 +99,10 @@ sealed partial class ApplicationObject
         t.Get("FindFormat As CellFormat", o => new CellFormatObject(o.Excel, o.Excel.FindFormat, true));
         t.Get("ReplaceFormat As CellFormat", o => new CellFormatObject(o.Excel, o.Excel.ReplaceFormat, false));
         // Whatever it is set to ends it.
-        t.Property("CutCopyMode As XlCutCopyMode", o => o.Excel.Clipping switch { null => 0, { IsCut: true } => 2, _ => 1 }, (o, _) => o.Excel.Clip(null));
-        t.Method("ConvertFormula(Formula, FromReferenceStyle As XlReferenceStyle, [ToReferenceStyle], [ToAbsolute], [RelativeTo])", (o, a) => o.Converted(a));
-    }
-
-    static readonly Choices<ReferenceStyle> Notations = new((ReferenceStyle.A1, 1), (ReferenceStyle.R1C1, -4150));
-
-    /// <summary>A formula with its cells named the other way, or with absolute or relative references. What is no formula, and one of 255 characters and more, gives #VALUE! (measured).</summary>
-    VbaValue Converted(VbaArguments a)
-    {
-        var text = a[0].ToText();
-        var from = Notations.Get(a[1], "FromReferenceStyle", "Application");
-        var to = a.Has(2) ? Notations.Get(a[2], "ToReferenceStyle", "Application") : from;
-        (bool, bool)? absolute = !a.Has(3) ? null : a[3].ToInt32() switch { 1 => (true, true), 2 => (true, false), 3 => (false, true), 4 => (false, false), _ => throw ExcelErrors.MethodFailed("ConvertFormula", "Application") };
-        if ((a.RangeOrNull(4) ?? Excel.ActiveCell) is not { } cells)
-            throw ExcelErrors.MethodFailed("ConvertFormula", "Application");
-        try
+        t.Property("CutCopyMode As XlCutCopyMode", o => o.Excel.Clipping switch { not { IsOfCells: true } => 0, { IsCut: true } => 2, _ => 1 }, (o, _) =>
         {
-            return text.Length < 255 ? cells.Sheet.ConvertFormula(text, from, to, cells.Area.First, absolute) : VbaValue.Error(2015);
-        }
-        catch (FormatException)
-        {
-            return VbaValue.Error(2015);
-        }
+            if (o.Excel.Clipping is { IsOfCells: true })
+                o.Excel.Clip(null);
+        });
     }
 }

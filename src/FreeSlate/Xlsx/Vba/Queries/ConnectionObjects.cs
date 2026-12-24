@@ -13,13 +13,30 @@ sealed class ConnectionObject(WorkbookConnection connection) : BookPart(connecti
         t.Property("Description As String", o => o.Connection.Description, (o, value) => o.Connection.Description = value.ToText());
         t.Get("Type As XlConnectionType", o => ConnectionText.Types.Of(o.Connection.Kind));
         t.Property("RefreshWithRefreshAll As Boolean", o => o.Connection.RefreshWithAll, (o, value) => o.Connection.RefreshWithAll = value.ToBoolean());
-        t.Get("InModel As Boolean", o => o.Connection.Kind == ConnectionKind.Model);
+        t.Get("InModel As Boolean", o => o.Connection.Kind is ConnectionKind.Model or ConnectionKind.Worksheet || o.Book.HasModel && o.Book.Model.Tables.Any(x => string.Equals(x.Connection, o.Connection.Name, StringComparison.OrdinalIgnoreCase)));
+        t.Get("ModelTables As ModelTables", o => new ModelTablesObject(new ModelObject(o.Book), o.Connection));
         t.Get("Ranges As Ranges", o => new ConnectionRangesObject(o));
         // Each kind has its own object, and asking for that of another is an error (measured: 1004).
         foreach (var kind in ConnectionPartObject.Kinds)
             t.Get($"{kind} As {kind}", o => ConnectionPartObject.NameOf(o.Connection.Kind) == kind ? new ConnectionPartObject(o, kind) : throw ExcelErrors.CannotGet(kind, "WorkbookConnection"));
-        t.Method("Refresh", (o, _) => HostSource.RefreshAsync(o.Excel, o.Book, () => o.Connection.RefreshAsync()));
-        t.Method("Delete", o => o.Connection.Delete());
+        t.Method("Refresh", async (o, _) =>
+        {
+            if (o.Connection.Kind is ConnectionKind.Model or ConnectionKind.Worksheet)
+                new ModelObject(o.Book).Refresh(null);
+            else
+                await HostSource.RefreshAsync(o.Excel, o.Book, () => o.Connection.RefreshAsync());
+        });
+        t.Method("Delete", o =>
+        {
+            // A connection that fills a table of the model takes it along (measured).
+            if (o.Connection.Kind == ConnectionKind.Worksheet && o.Book.Model.Tables.FirstOrDefault(x => string.Equals(x.Connection, o.Connection.Name, StringComparison.OrdinalIgnoreCase)) is { } filled)
+            {
+                o.Book.Model.Remove(filled);
+                o.Book.SettleModel();
+            }
+            else
+                o.Connection.Delete();
+        });
         t.Inherits(Shared);
     });
 
@@ -50,6 +67,15 @@ sealed class ConnectionPartObject(ConnectionObject owner, string kind) : BookPar
 
     public static readonly Dictionary<string, VbaType> Described = Kinds.ToDictionary(k => k, k => VbaType.Of<ConnectionPartObject>(k, t =>
     {
+        if (k is "WorksheetDataConnection")
+        {
+            // Where the cells are is told as the recorder writes it: the workbook, and the table in it (measured).
+            t.Property("Connection", o => "WORKSHEET;" + (o.Book.FileName ?? o.Excel.NameOf(o.Book)), (_, _) => throw ExcelErrors.CannotSet("Connection", k));
+            t.Property("CommandText", o => $"{o.Excel.NameOf(o.Book)}!{o.Loaded?.Source}", (_, _) => throw ExcelErrors.CannotSet("CommandText", k));
+            t.Property("CommandType As XlCmdType", _ => 7, (_, _) => throw ExcelErrors.CannotSet("CommandType", k));
+            t.Inherits(Shared);
+            return;
+        }
         if (k is not "ModelConnection")
             t.Property("Connection", o => ConnectionText.Told(o.Own), (o, value) => ConnectionText.Change(o.Own, ConnectionText.Joined(value)));
         if (k is "TextConnection")
@@ -128,6 +154,9 @@ sealed class ConnectionPartObject(ConnectionObject owner, string kind) : BookPar
 
     WorkbookConnection Own => owner.Connection;
 
+    /// <summary>The table of the data model the connection fills.</summary>
+    Model.ModelTable? Loaded => Book.Model.Tables.FirstOrDefault(t => string.Equals(t.Connection, Own.Name, StringComparison.OrdinalIgnoreCase));
+
     TextSettings Text => Own.Text ?? throw ExcelErrors.Failed();
 
     IEnumerable<QueryTable> Filled => Own.Workbook.Sheets.SelectMany(s => s.QueryTables).Where(q => q.ConnectionId == Own.Id);
@@ -168,9 +197,26 @@ sealed class ConnectionsObject(Workbook book) : BookPart(book)
 
     VbaValue Add(VbaArguments a)
     {
+        if (ConnectionText.Joined(a[2]).StartsWith("WORKSHEET;", StringComparison.OrdinalIgnoreCase))
+            return Load(ConnectionText.Joined(a[3]));
         if (a.Flag(5, false))
-            throw ExcelErrors.NotDone("Connections.Add2 into the data model");
+            throw ExcelErrors.NotDone("Connections.Add2 of a database into the data model");
         return new ConnectionObject(ConnectionText.Make(Book, a[0].ToText(), ConnectionText.Joined(a[2]), ConnectionText.Joined(a[3]), a.Whole(4, 0), a[1].ToText()));
+    }
+
+    /// <summary>
+    /// "WORKSHEET;C:\Book.xlsm" with "Book.xlsm!Sales" loads a table or a range of the workbook into the data model, as the recorder writes it. The connection gets the name such ones have
+    /// ("WorksheetConnection_Sales"), whatever was said.
+    /// </summary>
+    VbaValue Load(string command)
+    {
+        var name = command[(command.IndexOf('!') + 1)..].Trim();
+        Excel.Settle(Book);
+        Model.ModelTable? made = null;
+        ModelPart.Try(() => made = Book.Tables[name] is { } table ? Book.Model.AddTable(table)
+            : PivotPlaces.Read(Excel, Book.ActiveSheet, name) is { } cells && cells.Sheet.Workbook == Book ? Book.Model.AddTable(cells.Sheet, cells.Area) : throw new ArgumentException("neither a table nor cells"), () => ExcelErrors.Failed());
+        Excel.Pend(Book);
+        return new ConnectionObject(Book.Connections[made!.Connection!]!);
     }
 
     public override VbaType Type => Described;

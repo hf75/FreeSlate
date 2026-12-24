@@ -3,11 +3,47 @@ using FreeSlate.Vba;
 namespace FreeSlate.Xlsx.Vba;
 
 /// <summary>
-/// The window of a workbook: here each workbook has one, which shows the sheet in front the way the file says (<see cref="Worksheet.View"/>). Its place and size on the screen belong to the program
-/// around; what a macro sets of them is kept and read again.
+/// A window of a workbook, which shows the sheet in front the way the file says (<see cref="Worksheet.ViewIn"/>). Its place and size on the screen belong to the program around; what a macro sets
+/// of them is kept and read again.
 /// </summary>
-sealed class WindowObject(Workbook book) : BookPart(book)
+/// <param name="book">The workbook.</param>
+/// <param name="given">One of its windows; null for the one in front.</param>
+sealed class WindowObject(Workbook book, OpenWindow? given = null) : BookPart(book)
 {
+    readonly OpenWindow own = given ?? (book.Application is { } excel ? excel.ByFront(book)[0] : new OpenWindow(book));
+
+    /// <summary>The number of the window among those of its workbook, from 0.</summary>
+    /// <exception cref="VbaException">Error 424: the window was closed.</exception>
+    int Number => Book is not null && own.Number is >= 0 and var number ? number : throw ExcelErrors.Deleted();
+
+    /// <summary>What the workbook says of the window.</summary>
+    BookWindow Frame
+    {
+        get => Book.Windows[Number];
+        set => Book.ChangeWindow(Number, value);
+    }
+
+    public static async ValueTask<WindowObject> AnotherAsync(Workbook book)
+    {
+        try
+        {
+            return new WindowObject(book, await ExcelApplication.Of(book).NewWindowAsync(book));
+        }
+        catch (InvalidOperationException)
+        {
+            throw ExcelErrors.MethodFailed("NewWindow", "Window");
+        }
+    }
+
+    async ValueTask CloseAsync(VbaArguments a)
+    {
+        // The last window closes with its workbook.
+        if (Number >= 0 && Book.WindowCount > 1)
+            await Excel.CloseWindowAsync(own);
+        else
+            await Excel.CloseAsync(Book, a.Has(0) ? a.Flag(0, false) : null, a.Text(1));
+    }
+
     /// <summary>What a window measures in points where nobody gave it a size: its width and height, and the place for cells within it.</summary>
     const double Wide = 1440, High = 756;
 
@@ -16,11 +52,11 @@ sealed class WindowObject(Workbook book) : BookPart(book)
 
     public static readonly VbaType Described = VbaType.Of<WindowObject>("Window", t =>
     {
-        t.Method("Activate() As Variant", async (o, _) => { await o.Excel.ActivateAsync(o.Book); return true; });
-        t.Method("ActivateNext() As Variant", async (o, _) => { await o.Excel.ActivateBesideAsync(o.Book, 1); return true; });
-        t.Method("ActivatePrevious() As Variant", async (o, _) => { await o.Excel.ActivateBesideAsync(o.Book, -1); return true; });
-        t.Method("Close([SaveChanges], [Filename], [RouteWorkbook]) As Boolean", async (o, a) => { await o.Excel.CloseAsync(o.Book, a.Has(0) ? a.Flag(0, false) : null, a.Text(1)); return true; });
-        t.Unsupported("NewWindow() As Window", WorkbookObject.OneWindow);
+        t.Method("Activate() As Variant", async (o, _) => { await o.Excel.ActivateAsync(o.Number >= 0 ? o.own : throw ExcelErrors.Deleted()); return true; });
+        t.Method("ActivateNext() As Variant", async (o, _) => { await o.Excel.ActivateBesideAsync(o.own, 1); return true; });
+        t.Method("ActivatePrevious() As Variant", async (o, _) => { await o.Excel.ActivateBesideAsync(o.own, -1); return true; });
+        t.Method("Close([SaveChanges], [Filename], [RouteWorkbook]) As Boolean", async (o, a) => { await o.CloseAsync(a); return true; });
+        t.Method("NewWindow() As Window", async (o, _) => (VbaValue)await AnotherAsync(o.Book));
         t.Get("ActiveCell As Range", o => o.Cells is { } sheet ? new RangeObject(sheet, new RangeRef(sheet.ActiveCell)) : VbaValue.Nothing);
         t.Get("ActiveChart As Chart", o => o.Excel.ChartInFront(o.Book));
         t.Get("ActiveSheet As Object", o => o.Excel.ObjectOf(o.Front));
@@ -30,11 +66,17 @@ sealed class WindowObject(Workbook book) : BookPart(book)
         t.Get("RangeSelection As Range", o => o.Selected);
         t.Get("SelectedSheets As Sheets", o => new SheetsObject(o.Book, SheetGroup.All, o.Book.SelectedSheets));
         t.Property("Caption", o => o.Caption, (o, value) => o.Excel.KeptOf(o.KeptBy)["Caption"] = value.ToText());
-        t.Get("Index As Long", o => o.Excel.WindowIndex(o.Book));
-        t.Get("WindowNumber As Long", _ => 1);
+        t.Get("Index As Long", o => o.Number >= 0 ? o.Excel.AllWindows.TakeWhile(w => w != o.own).Count() + 1 : 0);
+        t.Get("WindowNumber As Long", o => o.Number + 1);
         t.Get("Type As XlWindowType", _ => 1);
-        t.Get("Visible As Boolean", o => o.Book.WindowShown);
-        t.Let("Visible As Boolean", async (o, _, value) => await o.Excel.ShowWindowAsync(o.Book, value.ToBoolean()));
+        t.Get("Visible As Boolean", o => o.Frame.Shown);
+        t.Let("Visible As Boolean", async (o, _, value) =>
+        {
+            if (o.Number == 0)
+                await o.Excel.ShowWindowAsync(o.Book, value.ToBoolean());
+            else
+                o.Frame = o.Frame with { Shown = value.ToBoolean() };
+        });
 
         // What the sheet in front is shown with.
         View(t, "DisplayGridlines", v => v.GridLines, (v, on) => v with { GridLines = on });
@@ -45,8 +87,8 @@ sealed class WindowObject(Workbook book) : BookPart(book)
         View(t, "DisplayRuler", v => v.Ruler, (v, on) => v with { Ruler = on });
         View(t, "DisplayRightToLeft", v => v.RightToLeft, (v, on) => v with { RightToLeft = on });
         View(t, "_DisplayRightToLeft", v => v.RightToLeft, (v, on) => v with { RightToLeft = on });
-        t.Property("DisplayWorkbookTabs As Boolean", o => o.Book.TabsShown, (o, value) => o.Book.TabsShown = value.ToBoolean());
-        t.Property("TabRatio As Double", o => o.Book.TabRatio, (o, value) => o.Book.TabRatio = value.ToDouble() is >= 0 and <= 1 and var ratio ? ratio : throw ExcelErrors.CannotSet("TabRatio", "Window"));
+        t.Property("DisplayWorkbookTabs As Boolean", o => o.Frame.Tabs, (o, value) => o.Frame = o.Frame with { Tabs = value.ToBoolean() });
+        t.Property("TabRatio As Double", o => o.Frame.TabRatio, (o, value) => o.Frame = value.ToDouble() is >= 0 and <= 1 and var ratio ? o.Frame with { TabRatio = ratio } : throw ExcelErrors.CannotSet("TabRatio", "Window"));
         t.Property("Zoom", o => (double)o.Look.Zoom, (o, value) =>
         {
             // True fits the window to what is selected, which a program without a window cannot do: it stays as it is.
@@ -75,8 +117,8 @@ sealed class WindowObject(Workbook book) : BookPart(book)
         t.Property("SplitVertical As Double", o => o.Cells is { } sheet ? Enumerable.Range(sheet.View.TopLeft.Row, o.Divided.Rows).Sum(sheet.RowHeight) : 0, (o, value) => o.Divide(o.RowsWithin(value.ToDouble()), o.Divided.Columns));
         Scrolled(t, o => (o.Cells, true));
         t.Method("ScrollWorkbookTabs([Sheets], [Position]) As Variant", (_, _) => true);
-        t.Get("SheetViews As SheetViews", o => new SheetViewsObject(o.Book));
-        t.Get("ActiveSheetView As Object", o => new WorksheetViewObject(o.Front));
+        t.Get("SheetViews As SheetViews", o => new SheetViewsObject(o.Book, o.Number));
+        t.Get("ActiveSheetView As Object", o => new WorksheetViewObject(o.Front, o.Number));
 
         // The place on the screen.
         t.Kept("Left As Double", 0.0);
@@ -114,7 +156,7 @@ sealed class WindowObject(Workbook book) : BookPart(book)
 
     public override VbaType Type => Described;
 
-    public override object KeptBy => (Book, "Window");
+    public override object KeptBy => own;
 
     static void View(VbaTypeBuilder<WindowObject> t, string name, Func<SheetView, bool> read, Func<SheetView, bool, SheetView> change) =>
         t.Property(name + " As Boolean", o => read(o.Look), (o, value) => o.Look = change(o.Look, value.ToBoolean()));
@@ -160,14 +202,14 @@ sealed class WindowObject(Workbook book) : BookPart(book)
 
     SheetView Look
     {
-        get => Front.View;
-        set => (Cells ?? throw ExcelErrors.Failed()).View = value;
+        get => Front.ViewIn(Number);
+        set => (Cells ?? throw ExcelErrors.Failed()).ChangeView(Number, value);
     }
 
     VbaValue Selected => Cells is { } sheet ? new RangeObject(sheet, sheet.Selection) : VbaValue.Nothing;
 
     /// <summary>The title: the name of the workbook unless a macro gave it another.</summary>
-    public string Caption => Excel.KeptOf(KeptBy).TryGetValue("Caption", out var value) ? value.ToText() : Excel.NameOf(Book);
+    public string Caption => Excel.KeptOf(KeptBy).TryGetValue("Caption", out var value) ? value.ToText() : Book.WindowCaption(Number, Excel.NameOf(Book));
 
     double Width => Excel.KeptOf(KeptBy).TryGetValue("Width", out var value) ? value.ToDouble() : Wide;
 
@@ -267,12 +309,12 @@ sealed class WindowObject(Workbook book) : BookPart(book)
     }
 }
 
-/// <summary>The windows of the application, that of the workbook in front first, or the one window of a workbook.</summary>
+/// <summary>The windows of the application, or those of a workbook: the one in front first.</summary>
 sealed class WindowsObject(ExcelApplication excel, Workbook? book = null) : ExcelObject
 {
     public static readonly VbaType Described = VbaType.Of<WindowsObject>("Windows", t =>
     {
-        t.Collection("Window", o => o.Books.Count, (o, index) => o.Item(index));
+        t.Collection("Window", o => o.Windows.Count, (o, index) => o.Item(index));
         t.Method("Arrange([ArrangeStyle As XlArrangeStyle = 1], [ActiveWorkbook], [SyncHorizontal], [SyncVertical]) As Variant", (_, _) => true);
         t.Method("CompareSideBySideWith(WindowName) As Boolean", (_, _) => false);
         t.Method("BreakSideBySide() As Boolean", _ => false);
@@ -291,14 +333,14 @@ sealed class WindowsObject(ExcelApplication excel, Workbook? book = null) : Exce
     public override VbaObject? Parent => book != null ? new WorkbookObject(book) : excel.Object;
 
     // An add-in has none (measured).
-    IReadOnlyList<Workbook> Books => book != null ? excel.IsAddIn(book) ? [] : [book] : excel.BooksByWindow;
+    IReadOnlyList<OpenWindow> Windows => book != null ? excel.IsAddIn(book) ? [] : excel.ByFront(book) : excel.AllWindows;
 
     WindowObject Item(VbaValue index)
     {
-        var books = Books;
+        var open = Windows;
         // By name a window is found by its title.
-        var place = ArgumentReading.Place(index, books.Count, i => new WindowObject(books[i]).Caption);
-        return new WindowObject(books[place >= 0 ? place : throw ExcelErrors.OutOfRange()]);
+        var place = ArgumentReading.Place(index, open.Count, i => new WindowObject(open[i].Book, open[i]).Caption);
+        return open[place >= 0 ? place : throw ExcelErrors.OutOfRange()] is var found ? new WindowObject(found.Book, found) : throw ExcelErrors.OutOfRange();
     }
 }
 
@@ -371,14 +413,16 @@ sealed class PaneObject(Workbook book, int index) : BookPart(book)
 }
 
 /// <summary>How the window shows each sheet of its workbook.</summary>
-sealed class SheetViewsObject(Workbook book) : BookPart(book)
+sealed class SheetViewsObject(Workbook book, int window) : BookPart(book)
 {
     public static readonly VbaType Described = VbaType.Of<SheetViewsObject>("SheetViews", t =>
     {
         t.Collection("Object", o => o.Book.Sheets.Count, (o, index) =>
-            ArgumentReading.Place(index, o.Book.Sheets.Count, i => o.Book.Sheets[i].Name) is >= 0 and var place ? WorksheetViewObject.Of(o.Book.Sheets[place]) : throw ExcelErrors.OutOfRange());
+            ArgumentReading.Place(index, o.Book.Sheets.Count, i => o.Book.Sheets[i].Name) is >= 0 and var place ? WorksheetViewObject.Of(o.Book.Sheets[place], o.Window) : throw ExcelErrors.OutOfRange());
         t.Inherits(Shared);
     });
+
+    int Window => window;
 
     public override VbaType Type => Described;
 
@@ -386,7 +430,7 @@ sealed class SheetViewsObject(Workbook book) : BookPart(book)
 }
 
 /// <summary>How the window shows one sheet, whether it is in front or not.</summary>
-sealed class WorksheetViewObject(Worksheet sheet) : SheetPart(sheet)
+sealed class WorksheetViewObject(Worksheet sheet, int window) : SheetPart(sheet)
 {
     public static readonly VbaType Described = VbaType.Of<WorksheetViewObject>("WorksheetView", t =>
     {
@@ -400,10 +444,16 @@ sealed class WorksheetViewObject(Worksheet sheet) : SheetPart(sheet)
         t.Inherits(Shared);
 
         void Flag(string name, Func<SheetView, bool> read, Func<SheetView, bool, SheetView> change) =>
-            t.Property(name + " As Boolean", o => read(o.Sheet.View), (o, value) => o.Sheet.View = change(o.Sheet.View, value.ToBoolean()));
+            t.Property(name + " As Boolean", o => read(o.Look), (o, value) => o.Look = change(o.Look, value.ToBoolean()));
     });
 
-    public static ExcelObject Of(Worksheet sheet) => sheet.HasCells ? new WorksheetViewObject(sheet) : new ChartViewObject(sheet);
+    SheetView Look
+    {
+        get => Sheet.ViewIn(window < Book.WindowCount ? window : throw ExcelErrors.Deleted());
+        set => Sheet.ChangeView(window < Book.WindowCount ? window : throw ExcelErrors.Deleted(), value);
+    }
+
+    public static ExcelObject Of(Worksheet sheet, int window) => sheet.HasCells ? new WorksheetViewObject(sheet, window) : new ChartViewObject(sheet);
 
     public override VbaType Type => Described;
 

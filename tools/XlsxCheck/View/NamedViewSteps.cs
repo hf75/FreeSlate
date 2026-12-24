@@ -95,6 +95,16 @@ sealed class NamedViewSteps : SmallSteps
         Is("frozen", true, Picture(sheet, w => w.ScrollTo(Place(9), 1)).AsSpan().SequenceEqual(Picture(plain, w => w.ScrollTo(10, 1))));
         sheet.FreezePanes(0, 0);
         plain.FreezePanes(0, 0);
+        foreach (var (on, to, from) in new[] { (sheet, order[2], order[6]), (plain, 3, 7) })
+        {
+            on.SetFormula(to, 5, $"=B{from + 1}*2");
+            on.ShowPrecedents(to, 5);
+            on.SetValidation($"B{from + 1}", new DataValidation { Kind = ValidationKind.Whole, Operator = ComparisonOperator.GreaterThan, First = "1000" });
+            on.CircleInvalid();
+        }
+        Is("an arrow and a circle", (1, 1, 1, 1), (sheet.Arrows.Count, sheet.Circles.Count, plain.Arrows.Count, plain.Circles.Count));
+        Is("lie at their rows", true, Picture(sheet).AsSpan().SequenceEqual(Picture(plain)));
+        Is("the arrow's beginning out of sight", true, Picture(sheet, w => w.ScrollTo(Place(4), 0)).AsSpan().SequenceEqual(Picture(plain, w => w.ScrollTo(5, 0))));
         sheet.SetNote(order[2], 3, "A note");
         plain.SetNote(3, 3, "A note");
         sheet.ShowNote(order[2], 3, true);

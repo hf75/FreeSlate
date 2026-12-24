@@ -1,0 +1,325 @@
+# Parts of texts with signs between them.
+
+== codes
+| AB-1234-x |
+| CD-5-y |
+| EF-678-zz |
+| GHI-90-w7 |
+| J-1-- |
+| none |
+? B1=AB
+> B2=CD | B3=EF | B4=GHI | B5=J | B6=none
+? B1=1234
+> B2=5 | B3=678 | B4=90 | B5=1-
+? B1=x
+> B2=y | B3=zz | B4=w7 | B6=none
+? B1=AB-1234
+> B2=CD-5 | B3=EF-678 | B4=GHI-90 | B5=J-1- | B6=no
+? B1=1234-x
+> B2=5-y | B3=678-zz | B4=90-w7 | B5=1-- | B6=e
+? B1=AB x
+> B2=CD y | B3=EF zz | B4=GHI w7 | B5=J\s | B6=none none
+? B1=AB1234x
+> B2=CD5y | B3=EF678zz | B4=GHI90w7 | B5=J1
+! B2=CD5y | B3=EF678zz | B4=GHI90w7 | B5=J1 | B6=none
+? B1=AB/1234/x
+> B2=CD/5/y | B3=EF/678/zz | B4=GHI/90/w7 | B5=J/1/ | B6=none
+! B2=CD/5/y | B3=EF/678/zz | B4=GHI/90/w7 | B5=J/ | B6=none
+? B1=x-1234-AB
+> B2=y-5-CD | B3=zz-678-EF | B4=w7-90-GHI | B5=1-J | B6=none
+! B2=y-5-CD | B3=zz-678-EF | B4=w7-90-GHI | B5=-1--J | B6=nonennone
+? B1=12
+> B2=5- | B3=67 | B4=9 | B5=1--
+! B2=5- | B3=67 | B4=90 | B5=1-
+? B1=34
+> B2=-5 | B3=8 | B4=0 | B5=-1- | B6=no
+? B1=B-1
+> B2=D-5 | B3=F-6 | B4=HI- | B5=-1- | B6=one
+? B1=A
+> B2=C | B3=E | B4=G | B5=J | B6=n
+? B1=AB-1234-X
+> B2=CD-5-Y | B3=EF-678-ZZ | B4=GHI-90-W7 | B5=J-1-- | B6=NONE
+? B1=No. 1234
+> B2=No. 5 | B3=No. 678 | B4=No. 90 | B5=No. 1-
+? B1=1234 | B2=5
+> B3=678 | B4=90 | B5=1-
+
+== signs
+| one;two;three |
+| four;five;six |
+| 7;8;9 |
+| ten;eleven |
+? B1=one
+> B2=four | B3=7 | B4=ten
+? B1=two
+> B2=five | B3=8 | B4=eleven
+? B1=three
+> B2=six | B3=9 | B4=eleven
+? B1=one two
+> B2=four five | B3=7 8 | B4=ten eleven
+? B1=two;three
+> B2=five;six | B3=8;9 | B4=eleven
+? B1=one, two, three
+> B2=four, five, six | B3=7, 8, 9 | B4=eleven
+! B2=four, five, six | B4=ten, eleven
+? B1=one;two
+> B2=four;five | B3=7;8 | B4=ten
+? B1=three;two;one
+> B2=six;five;four | B3=9;8;7 | B4=ten
+! B2=six;five;four | B3=9;8;7 | B4=eleven;ten
+? B1=One
+> B2=Four | B3=7 | B4=Ten
+? B1=o
+> B2=f | B3=7 | B4=t
+? B1=ott
+> B2=fff | B3=788 | B4=tee
+
+== addresses
+| ann.miller@firm.example |
+| bob@shop.example |
+| peter_van.dyck99@mail.uni.example |
+| karl-otto@x.example |
+? B1=ann.miller
+> B2=bob | B3=peter_van.dyck99 | B4=karl-otto
+? B1=ann
+> B2=bob@shop | B3=peter_van | B4=karl-otto@x
+? B1=miller
+> B2=shop | B3=dyck99 | B4=otto
+? B1=firm
+> B2=shop | B3=mail.uni | B4=x
+? B1=firm.example
+> B2=shop.example | B3=mail.uni.example | B4=x.example
+? B1=example
+> B2=example | B3=example | B4=example
+? B1=Ann Miller
+> B2=Bob@Shop Shop | B3=Peter_Van Dyck99 | B4=Karl-Otto@X Otto
+? B1=Ann
+> B2=Bob@Shop | B3=Peter_Van | B4=Karl-Otto@X
+? B1=@firm.example
+> B2=@shop.example | B3=@mail.uni.example | B4=@x.example
+? B1=ann.miller | B2=bob
+> B3=peter_van.dyck99 | B4=karl-otto
+? B1=firm | B3=uni
+> B2=shop | B4=x
+
+== paths
+| C:\data\2024\report.xlsx |
+| C:\data\old\list of things.csv |
+| D:\x.txt |
+| \\server\share\folder\sub\file.name.docx |
+? B1=report.xlsx
+> B2=list of things.csv | B3=x.txt | B4=file.name.docx
+? B1=report
+> B2=list of things | B3=x | B4=file.name
+! B2=list of things | B3=x | B4=file
+? B1=xlsx
+> B2=csv | B3=txt | B4=docx
+! B2=csv | B3=txt | B4=name.docx
+? B1=C:\data\2024
+> B2=C:\data\old | B3=D: | B4=\ erver hare\folder ub
+? B1=C
+> B2=C | B3=D | B4=\ erver
+? B1=2024
+> B2=old | B3=D: | B4=folder ub
+? B1=data
+> B2=data | B3=x | B4=\server hare
+
+== web
+| https://www.firm.example/shop/item?id=12 |
+| http://uni.example/ |
+| https://mail.shop.example/a/b.html |
+? B1=www.firm.example
+> B2=uni.example | B3=mail.shop.example
+? B1=firm
+> B2=example | B3=shop.example/a/b
+? B1=https
+> B2=http | B3=https
+? B1=12
+> B2=example/ | B3=html
+? B1=item
+> B2=uni | B3=b
+? B1=shop
+> B2=uni.example | B3=a
+? B1=firm.example
+> B2=example | B3=shop.example
+
+== parentheses
+| Berlin (DE) |
+| Paris (FR) |
+| New York (US) |
+| Oslo |
+| Rio de Janeiro (BR) |
+? B1=Berlin
+> B2=Paris | B3=New York | B4=Oslo | B5=Rio de Janeiro
+? B1=DE
+> B2=FR | B3=US | B4=Oslo | B5=BR
+? B1=(DE)
+> B2=(FR) | B3=(US) | B4=(Oslo | B5=(BR)
+! B2=(FR) | B3=(US) | B4=Oslo | B5=(BR)
+? B1=DE Berlin
+> B2=FR Paris | B3=US New York | B4=Oslo Oslo | B5=BR Rio de Janeiro
+? B1=DE-Berlin
+> B2=FR-Paris | B3=US-New York | B4=Oslo-Oslo | B5=BR-Rio de Janeiro
+? B1=Berlin, DE
+> B2=Paris, FR | B3=New York, US | B4=Oslo, Oslo | B5=Rio de Janeiro, BR
+? B1=B
+> B2=P | B3=N | B4=O | B5=R
+? B1=Berlin | B3=New York
+> B2=Paris | B4=Oslo | B5=Rio de Janeiro
+? B1=BER
+> B2=PAR | B3=NEW | B4=OSL | B5=RIO
+? B1=BE
+> B2=PA | B3=NE | B4=OS | B5=RI
+
+== parentheses, all alike
+| Berlin (DE) |
+| Paris (FR) |
+| Rome (IT) |
+| Oslo (NO) |
+? B1=Berlin
+> B2=Paris | B3=Rome | B4=Oslo
+? B1=DE
+> B2=FR | B3=IT | B4=NO
+? B1=(DE)
+> B2=(FR) | B3=(IT) | B4=(NO)
+? B1=de
+> B2=fr | B3=it | B4=no
+? B1=Berlin DE
+> B2=Paris FR | B3=Rome IT | B4=Oslo NO
+
+== towns with a number before
+| 10115 Berlin |
+| 20095 Hamburg |
+| 60311 Frankfurt am Main |
+| 1010 Wien |
+| D-80331 München |
+? B1=Berlin
+> B2=Hamburg | B3=Main | B4=Wien | B5=München
+! B2=Hamburg | B3=Frankfurt am Main | B4=Wien | B5=D-80331 München
+? B1='10115
+> B2='20095 | B3='60311 | B4='1010 | B5=D-80331
+? B1=10115
+> B2=20095 | B3=60311 | B4=1010 | B5=D-80331
+? B1=Berlin 10115
+> B2=Hamburg 20095 | B3=Main 60311 | B4=Wien 1010 | B5=München D-80331
+! B2=Hamburg 20095 | B3=Frankfurt am Main 60311 | B4=Wien 1010 | B5=D-80331 München D-80331
+? B1=Berlin, 10115
+> B2=Hamburg, 20095 | B3=Main, 60311 | B4=Wien, 1010 | B5=München, D-80331
+! B2=Hamburg, 20095 | B3=Frankfurt am Main, 60311 | B4=Wien, 1010 | B5=D-80331 München, D-80331
+? B1=101
+> B2=200 | B3=603 | B4=101 | B5=D-8
+? B1=1
+> B2=2 | B3=6 | B4=1 | B5=D
+? B1=15
+> B2=95 | B3=11 | B4=0 | B5=331
+? B1=10
+> B2=20 | B3=60 | B4=10 | B5=D-
+? B1=Berlin | B3=Frankfurt am Main
+> B2=Hamburg | B4=Wien | B5=D-80331 München
+
+== streets
+| Main Street 12 |
+| Oak Road 7a |
+| Long Lane 105 |
+| Hill 3 |
+? B1=12
+> B2=7a | B3=105 | B4=3
+? B1=Main Street
+> B2=Oak Road 7a | B3=Long Lane | B4=Hill
+? B1=Main
+> B2=Oak | B3=Long | B4=Hill
+? B1=Street
+> B2=a | B3=Lane | B4=Hill
+? B1=12 Main Street
+> B2=7a Oak a | B3=105 Long Lane | B4=3 Hill
+! B2=7a Oak Road 7a | B3=105 Long Lane | B4=3 Hill
+? B1=12, Main Street
+> B2=7a, Oak Road a | B3=105, Long Lane | B4=3, Hill
+! B2=7a, Oak Road 7a | B3=105, Long Lane | B4=3, Hill
+? B1=No. 12
+> B2=No. 7a | B3=No. 105 | B4=No. 3
+
+== sizes
+| 10 x 20 x 30 cm |
+| 5 x 7 x 9 cm |
+| 100 x 2 x 45 mm |
+| 1 x 1 |
+? B1=10
+> B2=5 | B3=100 | B4=1
+? B1=20
+> B2=7 | B3=2 | B4=1
+? B1=30
+> B2=9 | B3=45 | B4=1
+? B1=cm
+> B2=cm | B3=mm | B4=x 1
+? B1=30 cm
+> B2=9 cm | B3=45 mm | B4=1
+? B1=10x20x30
+> B2=5x7x9 | B3=100x2x45 | B4=1x1
+? B1=10 20 30
+> B2=5 7 9 | B3=100 2 45 | B4=1 1
+? B1=10*20*30
+> B2=5*7*9 | B3=100*2*45 | B4=1*1
+
+== letters and digits
+| a1b2 |
+| c3d4 |
+| e55f66 |
+| gg7hhh8 |
+? B1=a
+> B2=c | B3=e | B4=gg
+? B1=1
+> B2=3 | B3=55 | B4=7
+? B1=ab
+> B2=cd | B3=ef | B4=gghhh
+? B1=12
+> B2=34 | B3=5566 | B4=78
+? B1=b
+> B2=d | B3=f | B4=hhh
+? B1=b2
+> B2=d4 | B3=f66 | B4=hhh8
+? B1=2
+> B2=4 | B3=66 | B4=8
+? B1=a1
+> B2=c3 | B3=e55 | B4=gg7
+? B1=a-1-b-2
+> B2=c-3-d-4 | B3=e-55-f-66 | B4=gg-7-hhh-8
+! B2=c-1-b-4 | B3=e-1-b-66 | B4=gg-1-b-8
+? B1=zzz
+> B2=zzz | B3=zzz | B4=zzz
+
+== marks around
+| <b>bold</b> |
+| <b>very bold</b> |
+| <i>slanted</i> |
+? B1=bold
+> B2=very bold | B3=slanted
+? B1=b
+> B2=b | B3=i
+
+== quoted
+| say "hello" now |
+| say "good bye" then |
+| shout "x" |
+? B1=hello
+> B2=good bye | B3=x
+? B1=now
+> B2=then | B3=x"
+? B1=say
+> B2=say | B3=shout
+? B1="hello"
+> B2="good bye" | B3="x"
+
+== blanks around
+| \sone  two\s |
+| three  four |
+| \s\sfive   six |
+? B1=one two
+> B2=threfour | B3=fivesix
+! B2=three four | B3=five six
+? B1=two
+> B2=four | B3=six
+? B1=one
+> B2=three | B3=five
+? B1=onetwo
+> B2=threefour | B3=fivesix

@@ -19,8 +19,16 @@ public sealed partial class Worksheet
     /// <summary>Changes how one of the workbook's windows shows the sheet, as <see cref="View"/> does for the first: <c>sheet.ChangeView(1, sheet.ViewIn(1) with { Zoom = 80 })</c>.</summary>
     public void ChangeView(int window, SheetView view)
     {
+        ArgumentNullException.ThrowIfNull(view);
         CheckWindow(window);
-        ViewChanges(window, view);
+        CheckView(view);
+        var had = ReadView(ViewElementIn(window));
+        if (view == had)
+            return;
+        ChangeView(element => WriteView(element, view, had), window: window);
+        // The sheet's properties say of the outline's buttons too whether they show (measured).
+        if (window == 0 && view.OutlineSymbols != had.OutlineSymbols)
+            SetOutline("showOutlineSymbols", view.OutlineSymbols);
     }
 
     internal void CheckWindow(int window)

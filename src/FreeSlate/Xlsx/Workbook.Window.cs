@@ -226,6 +226,22 @@ public sealed partial class Workbook
             sheet.Refont(had);
     }
 
+    /// <summary>
+    /// Takes a number format away (Format Cells, Custom, Delete): what has it shows as General does then. A code nothing has is no mistake (measured).
+    /// </summary>
+    /// <param name="code">The format as cells tell it ("0.0\" kg\"").</param>
+    /// <exception cref="InvalidOperationException">It is one of Excel's own, which stay.</exception>
+    public void DeleteNumberFormat(string code)
+    {
+        ArgumentNullException.ThrowIfNull(code);
+        if (FreeSlate.Xlsx.Formats.NumberFormat.BuiltInId(code) >= 0)
+            throw new InvalidOperationException($"The number format {code} is one of Excel's own.");
+        foreach (var known in new[] { code, FreeSlate.Xlsx.Formats.NumberFormat.Filed(code) }.Distinct())
+            Styles.ForgetNumberFormat(known);
+        RoundAll();
+        Touched();
+    }
+
     /// <summary>Takes a named style away; the cells that have it get Normal. Normal itself stays.</summary>
     public void DeleteNamedStyle(string name)
     {

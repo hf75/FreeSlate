@@ -67,7 +67,8 @@ abstract class SheetObject(Worksheet sheet) : SheetPart(sheet)
         t.Method($"SaveAs({Saving}, [Local])", async (o, a) => await o.SaveAsAsync(a));
         t.Method($"_SaveAs({Saving}, [Local])", async (o, a) => await o.SaveAsAsync(a));
         t.Method($"__SaveAs({Saving})", async (o, a) => await o.SaveAsAsync(a));
-        t.Refused("SetBackgroundPicture", "takes a picture from a file, which is not done here");
+        // No name takes the picture away (measured).
+        t.Method("SetBackgroundPicture(Filename As String)", (o, a) => o.Sheet.SetBackgroundPicture(a[0].ToText() is { Length: > 0 } name ? ShapesObject.Read(o.Excel, a, name) : null));
         t.Refused("MailEnvelope", "needs a program for mail");
         t.Refused("Scripts", "belongs to web pages of old, which are not written here");
 
@@ -202,8 +203,7 @@ sealed partial class WorksheetObject(Worksheet sheet) : SheetObject(sheet)
         t.Get("ConsolidationOptions", _ => Consolidated());
         t.Get("ConsolidationSources", _ => default(VbaValue));
         t.Harmless("ConsolidationFunction, ConsolidationOptions, ConsolidationSources");
-        t.Method("ClearArrows", _ => { });
-        t.Harmless("ClearArrows");
+        DescribeMarks(t);
         t.Method("ShowDataForm", async (o, _) => { await o.Excel.Host.ShowDialog(o.Excel, 0, []); });
         t.Method("_CheckSpelling([CustomDictionary], [IgnoreUppercase], [AlwaysSuggest], [SpellLang], [IgnoreFinalYaa], [SpellScript])", _ => { });
         t.Harmless("_CheckSpelling");

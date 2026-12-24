@@ -28,6 +28,7 @@ static class XlsFile
         var book = XlsReader.Read(stream, sheetName);
         var root = new Lazy<CompoundStorage?>(() => Storages(bytes));
         book.Storage = name => root.Value?.Storage(name);
+        book.Stream = name => root.Value?.Stream(name);
         if (book.Version < 0x0600)
             return book;
         (book.Records, book.File) = (stream, root.Value);

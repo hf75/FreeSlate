@@ -278,6 +278,8 @@ sealed class OldObjects(Worksheet sheet, IReadOnlyList<SheetDrawing>? some, stri
                 break;
             case "Picture":
                 t.Method("Insert(Filename As String, [Converter]) As Picture", (o, a) => o.Insert(a));
+                t.Method("Paste([Link]) As Picture", async (o, a) => (VbaValue)OldObject.Of(
+                    await (o.Excel.Clipping ?? throw ExcelErrors.MethodFailed("Paste", "Pictures")).PastePictureAsync(o.Sheet, a.Flag(0, false))));
                 break;
         }
         OldMembers.DescribeAdding(t, single);

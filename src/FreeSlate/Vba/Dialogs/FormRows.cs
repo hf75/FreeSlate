@@ -291,6 +291,18 @@ sealed class FormRows(FormControl owner)
         owner.Show();
     }
 
+    /// <summary>
+    /// The row that goes with the value a file has of the control, once the rows from the cells are there: by its value in a list, by its text in a combo box. Nothing is raised.
+    /// </summary>
+    internal void Stand(string value)
+    {
+        if (Index >= 0 || value.Length == 0 || MultiSelect != 0)
+            return;
+        Index = Find(value, IsCombo);
+        Reveal();
+        owner.Show();
+    }
+
     /// <summary>The cells may have changed: only then the rows are others.</summary>
     internal void ReadAgain()
     {

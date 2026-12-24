@@ -20,7 +20,13 @@ sealed partial class ShapeObject(SheetDrawing drawing) : ShapeSet(drawing.Sheet)
         t.Get("HasSmartArt As MsoTriState", o => o.Drawing.IsSmartArt ? -1 : 0);
         t.Get("SmartArt As SmartArt", o => throw (o.Drawing.IsSmartArt ? ExcelErrors.NotDone("SmartArt is kept and shown, but not changed") : DrawingErrors.Bad()));
         t.Refused("Script", "belongs to web pages of old, which are not written here");
-        t.Refused("PlacePictureInCell", "pictures over cells stay there");
+        // The Excel that was asked, whose windows nobody sees, refused pictures too (questions/vba/vbaexcel3/16-rest); this follows the documentation.
+        t.Method("PlacePictureInCell", async (o, _) =>
+        {
+            var (sheet, excel) = (o.Drawing.Sheet, o.Excel);
+            var cell = sheet.PlacePictureInCell(o.Drawing) ?? throw ExcelErrors.MethodFailed("PlacePictureInCell", "Shape");
+            await excel.Changed(sheet, new RangeRef(cell));
+        });
         DescribeKinds(t);
         t.Inherits(Shared);
     });
@@ -202,8 +208,12 @@ sealed partial class ShapeObject(SheetDrawing drawing) : ShapeSet(drawing.Sheet)
         const double Aside = 12;
         var automatic = ShapeNames.IsAutomatic(drawing);
         var name = drawing.Name;
+        // A control goes along as macros have changed it by now.
+        if (drawing.Kind == DrawingKind.ActiveX)
+            drawing.Sheet.Workbook.Application?.KeepControls();
         var made = drawing.CopyTo(drawing.Sheet, drawing.Left + Aside, drawing.Top + Aside);
-        var wanted = automatic ? ShapeNames.Made(made) ?? made.Name : name;
+        // Two controls of a sheet cannot have one name: a copy has got its own.
+        var wanted = drawing.Kind == DrawingKind.ActiveX ? made.Name : automatic ? ShapeNames.Made(made) ?? made.Name : name;
         if (made.Name != wanted)
             made.Name = wanted;
         return made;

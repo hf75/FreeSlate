@@ -1,0 +1,173 @@
+# Headings, and rows unlike the examples.
+
+== a heading of one word, a row of one word
+| Name | First |
+| John Smith | John |
+| Ann Miller | |
+| Bob | |
+| Peter Dyck | |
+? B3
+> B3=Ann | B4=First | B5=Peter
+? B1:B5
+> B3=Ann | B4=First | B5=Peter
+
+== a heading of two words
+| Full name | First |
+| John Smith | John |
+| Ann Miller | |
+| Peter Dyck | |
+? B3
+> B3=Ann | B4=Peter
+? B1:B4
+> B3=Ann | B4=Peter
+
+== a heading of two words, both of them
+| Full name | First name |
+| John Smith | John |
+| Ann Miller | |
+| Peter Dyck | |
+? B3
+> B3=Ann | B4=Peter
+? B1:B4
+> B3=Ann | B4=Peter
+
+== a heading that is an example, too
+| First Last | First |
+| John Smith | John |
+| Ann Miller | |
+? B3
+> B3=Ann
+
+== a heading over the source alone
+| Name | |
+| John Smith | John |
+| Ann Miller | |
+| Peter Dyck | |
+? B3
+> B1=Name | B3=Ann | B4=Peter
+? B1:B4
+> B1=Name | B3=Ann | B4=Peter
+
+== a heading over the target alone
+| John Smith | First |
+| Ann Miller | |
+| Peter Dyck | |
+? B1
+> B2=First | B3=First
+? B2
+> B2=First | B3=First
+
+== a heading and an example lower down
+| Name | First |
+| John Smith | |
+| Ann Miller | Ann |
+| Peter Dyck | |
+? B2
+> B2=John | B4=Peter
+? B1:B4
+> B2=John | B4=Peter
+
+== a heading over several columns
+| Last | First | Born | Label |
+| Miller | Ann | 1978 | Ann Miller (1978) |
+| Smith | John | 1985 | |
+| Dyck | Peter | 2001 | |
+? D3
+> D3=John Smith (1985) | D4=Peter Dyck (2001)
+? D1:D4
+> D3=John Smith (1985) | D4=Peter Dyck (2001)
+
+== a heading over numbers
+| Code | Number |
+| AB-12 | 12 |
+| CD-7 | |
+| EF-99 | |
+? B3
+> B3=7 | B4=99
+? B1:B4
+> B3=7 | B4=99
+
+== two kinds of rows
+| John Smith | |
+| Miller, Ann | |
+| Peter Dyck | |
+| O'Neil, Mary | |
+| Karl Meyer | |
+| Lee, Tom | |
+? B1=John
+> B2=Miller | B3=Peter | B4=O'Neil | B5=Karl | B6=Lee
+? B1=John | B2=Ann
+> B3=Peter | B4=Mary | B5=Karl | B6=Tom
+? B1=Smith | B2=Miller
+> B3=Dyck | B4=O'Neil | B5=Meyer | B6=Lee
+? B1=John Smith | B2=Ann Miller
+> B3=Peter Dyck | B4=Mary O'Neil | B5=Karl Meyer | B6=Tom Lee
+
+== two kinds of codes
+| A-100 | |
+| 200 | |
+| B-300 | |
+| 400 | |
+? B1=100
+> B2=200 | B3=300 | B4=400
+? B1=100 | B2=200
+> B3=300 | B4=400
+? B1=A | B2=none
+> B3=B | B4=none
+
+== two kinds of numbers
+| 555-1234 | |
+| (030) 555-9876 | |
+| 555-1111 | |
+| (089) 555-2222 | |
+? B1=5551234
+> B2=305559876 | B3=5551111 | B4=895552222
+? B1='030-555-1234
+> B2=030-030-555-9876 | B3=030-555-1111 | B4=030-089-555-2222
+! B2=030-(030) 555-9876 | B3=030-555-1111 | B4=030-(089) 555-2222
+? B1='030-555-1234 | B2='030-555-9876
+> B3=030-555-1111 | B4=030-555-2222
+
+== files with and without a name
+| report.pdf | |
+| data | |
+| list.of.things.txt | |
+? B1=pdf
+> B2=data | B3=txt
+! B2=data | B3=of.things.txt
+? B1=report
+> B2=data | B3=list.of.things
+! B2=data | B3=list
+? B1=pdf | B2=none
+> refused
+! B3=none
+
+== more columns, a blank one in the first row
+| John | | Smith | |
+| Ann | B. | Miller | |
+| Peter | van | Dyck | |
+? D1=John Smith
+> D2=Ann Miller | D3=Peter Dyck
+? D1=John Smith | D2=Ann B. Miller
+> D3=Peter Dyck
+! D3=Peter van Dyck
+? D2=Ann B. Miller
+> D1=John  Smith | D3=Peter van Dyck
+
+== long column
+| a 1 | a |
+| b 2 | |
+| c 3 | |
+| d 4 | |
+| e 5 | |
+| f 6 | |
+| g 7 | |
+| h 8 | |
+| i 9 | |
+| j 10 | |
+| k 11 | |
+| l 12 | |
+? B1
+> B2=b | B3=c | B4=d | B5=e | B6=f | B7=g | B8=h | B9=i | B10=j | B11=k | B12=l
+? B12
+> B2=b | B3=c | B4=d | B5=e | B6=f | B7=g | B8=h | B9=i | B10=j | B11=k | B12=l
