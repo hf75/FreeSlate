@@ -91,7 +91,7 @@ sealed partial class OdsWriter
                         static string Cut(double share, double points) => Points(share * points);
                         clip = $" fo:clip=\"rect({Cut(crop.Top, size.Height)}, {Cut(crop.Right, size.Width)}, {Cut(crop.Bottom, size.Height)}, {Cut(crop.Left, size.Width)})\"";
                     }
-                    Place("draw:frame", GraphicStyle(Stroke(drawing.Look) + " draw:fill=\"none\"" + clip));
+                    Place("draw:frame", GraphicStyle((drawing.HasLook ? Stroke(drawing.Look) : " draw:stroke=\"none\"") + " draw:fill=\"none\"" + clip));
                     Box();
                     output.Start("draw:image").Attr("xlink:href", path).Attr("xlink:type", "simple").Attr("xlink:show", "embed").Attr("xlink:actuate", "onLoad").Attr("draw:mime-type", type).End();
                     Described();
