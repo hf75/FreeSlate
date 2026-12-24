@@ -427,7 +427,7 @@ static class SheetParts
         package.Replace(part, PackageParts.Bytes(relationships));
     }
 
-    static void SetType(OpcPackage package, string name, string contentType)
+    internal static void SetType(OpcPackage package, string name, string contentType)
     {
         var types = package.ReadXml(OpcPackage.ContentTypesPart);
         types.Root!.Elements(ContentTypes + "Override").Where(o => string.Equals((string?)o.Attribute("PartName"), name, StringComparison.OrdinalIgnoreCase)).Remove();

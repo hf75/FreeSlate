@@ -17,8 +17,9 @@ static partial class OfficeLibrary
         l.Refuses("COMAddIn, ContactCard, CustomTaskPane, DataPrivacyOptions, EncryptionProvider, LabelInfo, MetaProperties, MetaProperty, ODSOColumn, ODSOColumns, ODSOFilter, ODSOFilters, OfficeDataSourceObject, Permission, PickerDialog, "
             + "PickerField, PickerFields, PickerProperties, PickerProperty, PickerResult, PickerResults, PolicyItem, SensitivityLabel, SensitivityLabelInitInfo, SensitivityLabelPolicy, ServerPolicy, UserPermission, WorkflowTask, "
             + "WorkflowTasks, WorkflowTemplate, WorkflowTemplates", "needs a server or a program beside Excel");
-        l.Refuses("CustomXMLNode, CustomXMLNodes, CustomXMLPart, CustomXMLParts, CustomXMLPrefixMapping, CustomXMLPrefixMappings, CustomXMLSchema, CustomXMLSchemaCollection, CustomXMLValidationError, CustomXMLValidationErrors, "
-            + "DocumentInspector, DocumentInspectors, Signature, SignatureInfo, SignatureProvider, SignatureSet, SignatureSetup", "is not done here");
+        l.Refuses("DocumentInspector, DocumentInspectors, Signature, SignatureInfo, SignatureProvider, SignatureSet, SignatureSetup", "is not done here");
+        l.Add(XmlPartsObject.Described, XmlPartObject.Described, XmlNodesObject.Described, XmlNodeObject.Described, XmlPrefixesObject.Described, XmlPrefixObject.Described, XmlErrorsObject.Described, XmlErrorObject.Described,
+            XmlSchemasObject.Described, XmlSchemaObject.Described);
         l.Add(ComAddInsObject.Described, LanguageSettingsObject.Described, WebPageFontsObject.Described, WebPageFontObject.Described, NewFileObject.Described, AssistanceObject.Described, AssistantObject.Described);
     }
 }

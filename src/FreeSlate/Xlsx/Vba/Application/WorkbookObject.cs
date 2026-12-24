@@ -83,6 +83,7 @@ sealed partial class WorkbookObject(Workbook book) : BookPart(book)
         t.Method("Unprotect([Password])", (o, a) => o.Unprotect(a.Text(0)));
 
         // What the file says about itself.
+        t.Get("CustomXMLParts As CustomXMLParts", o => new XmlPartsObject(o.Book));
         t.Get("BuiltinDocumentProperties As Object", o => new DocumentPropertiesObject(o.Book, true));
         t.Get("CustomDocumentProperties As Object", o => new DocumentPropertiesObject(o.Book, false));
         Told(t, "Title", p => p.Title, (p, text) => p with { Title = text });
@@ -171,7 +172,7 @@ sealed partial class WorkbookObject(Workbook book) : BookPart(book)
         t.Refused("CheckIn, CheckInWithVersion, LockServerFile, GetWorkflowTasks, GetWorkflowTemplates, ServerPolicy, ServerViewableItems, Sync, DocumentLibraryVersions, ContentTypeProperties, SensitivityLabel, "
             + "PublishToDocs, LookUpInDocs, PublishToPBI, SmartDocument, Post", NoServer);
         t.Refused("ForwardMailer, Mailer, Reply, ReplyAll, NextLetter, Route, RoutingSlip, SendMail, SendMailer, SendFaxOverInternet, SendForReview, ReplyWithChanges, EndReview", NoMail);
-        t.Refused("HTMLProject, WebPagePreview, ReloadAs, SetLinkOnData, Dummy16, Dummy17, Dummy26, Dummy27, sblt, CreateForecastSheet, PythonRuntime, PublishObjects, Permission, XmlNamespaces, DocumentInspectors, Research, CustomXMLParts, "
+        t.Refused("HTMLProject, WebPagePreview, ReloadAs, SetLinkOnData, Dummy16, Dummy17, Dummy26, Dummy27, sblt, CreateForecastSheet, PythonRuntime, PublishObjects, Permission, XmlNamespaces, DocumentInspectors, Research, "
             + "Signatures", "is not done here");
         AddSettings(t);
         AddSharing(t);

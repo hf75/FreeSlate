@@ -74,6 +74,9 @@ public sealed partial class ExcelApplication
     /// <exception cref="VbaException">Error 53: there is no such file; error 70: macros may use no files here.</exception>
     internal byte[] FileNeeded(string path) => FileOf(path) ?? throw new VbaException(53);
 
+    /// <summary>The same for an object that belongs to no workbook.</summary>
+    internal static byte[] FileNeeded(VbaArguments a, string path) => a.Host.Files is { } files && files.Find(path) is { IsFolder: false } ? BytesOf(files, path) : throw new VbaException(53);
+
     internal void WriteNew(string path, byte[] bytes) => Write(FilesNeeded(), path, bytes);
 
     /// <summary>The files of the host have one of the path.</summary>
