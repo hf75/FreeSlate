@@ -22,7 +22,10 @@ static partial class HeaderFooter
 
     /// <summary>Whether the sections of a header or footer change their sides; a note with such a letter is enough (measured).</summary>
     static bool Mirrored(SheetPrint print, List<(char Where, List<List<Run>> Lines)> parts) =>
-        print.Sheet.View.RightToLeft && (print.Boxes?.RightToLeft == true || parts.Exists(p => p.Lines.Exists(line => line.Exists(run => Bidi.HasRightToLeft(run.Text)))));
+        print.FromRight && (print.Boxes?.RightToLeft == true || parts.Exists(p => p.Lines.Exists(line => line.Exists(run => Bidi.HasRightToLeft(run.Text)))));
+
+    /// <summary>The same of a header or footer as the file has it: its codes hold no letters that go from right to left.</summary>
+    public static bool Mirrored(SheetPrint print, string code) => print.FromRight && (print.Boxes?.RightToLeft == true || Bidi.HasRightToLeft(code));
 
     /// <summary>Whether a section reads from right to left.</summary>
     static bool FromRight(List<List<Run>> lines) =>

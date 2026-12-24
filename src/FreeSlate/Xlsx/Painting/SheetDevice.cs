@@ -23,8 +23,10 @@ abstract class SheetDevice
     bool drawingsRead, sparklinesRead, boxesRead;
 
     /// <param name="like">Another device of the same sheet, not changed since: what it has read of the sheet is taken over.</param>
-    protected SheetDevice(Worksheet sheet, SheetDevice? like = null)
+    /// <param name="view">How the sheet is shown; null for the way the first window shows it.</param>
+    protected SheetDevice(Worksheet sheet, SheetDevice? like = null, SheetView? view = null)
     {
+        this.view = view;
         sheet.Load();
         Sheet = sheet;
         rowsHidden = sheet.Cells.HidesNew;
@@ -34,11 +36,19 @@ abstract class SheetDevice
             (conditions, drawings, drawingsRead, sparklines, sparklinesRead) = (like.conditions, like.drawings, like.drawingsRead, like.sparklines, like.sparklinesRead);
             (boxes, boxesRead) = (like.boxes, like.boxesRead);
         }
-        Formulas = sheet.HasCells && sheet.View.Formulas;
+        Formulas = sheet.HasCells && View.Formulas;
         FontName = PrintMetrics.FamilyOf(sheet.Workbook.Styles.DefaultFont, sheet.Workbook.Styles);
     }
 
     public Worksheet Sheet { get; }
+
+    /// <summary>How the sheet is shown.</summary>
+    public SheetView View => view ??= Sheet.View;
+
+    SheetView? view;
+
+    /// <summary>The order rows show in where a named view sorts them; null where each stands at its own place.</summary>
+    public RowOrder? Order { get; init; }
 
     /// <summary>Set where the sheet is painted for a picture of its cells: what keeps those from showing themselves without end.</summary>
     public LiveNesting? Nesting { get; init; }
@@ -115,6 +125,9 @@ abstract class SheetDevice
     /// <summary>Whether the sheet is printed: objects that do not print with it are left out.</summary>
     public virtual bool OnPaper => true;
 
+    /// <summary>Whether the sheet prints in black and white (PageSetup.BlackAndWhite, see <see cref="Printing.BlackShapes"/>).</summary>
+    public virtual bool BlackAndWhite => false;
+
     /// <summary>Whether a row takes no room: it is hidden, or has no height of its own in a sheet that hides such rows.</summary>
     protected bool IsHidden(Row? row) => row != null && (row.Flags & RowFlags.Hidden) != 0 || (row == null || double.IsNaN(row.Height)) && rowsHidden;
 
@@ -128,9 +141,7 @@ abstract class SheetDevice
     public bool Formulas { get; }
 
     /// <summary>Whether cells that hold a data type show its icon before their text.</summary>
-    public bool TypeIcons => typeIcons ??= !Sheet.HasCells || Sheet.View.DataTypeIcons;
-
-    bool? typeIcons;
+    public bool TypeIcons => !Sheet.HasCells || View.DataTypeIcons;
 
     /// <summary>
     /// What a cell shows in a sheet that shows its formulas: its formula in the culture's words, or what was entered, a
@@ -138,7 +149,7 @@ abstract class SheetDevice
     /// </summary>
     public string Written(int row, int column) =>
         Sheet.FormulaLocal(row, column) is { Length: > 0 } formula ? formula
-        : Sheet[row, column] is { Kind: ValueKind.Number } value ? Sheet.Workbook.Culture.General(value.Number, 21) : Sheet.Text(row, column, 100);
+        : Sheet[row, column] is { Kind: ValueKind.Number } value ? Sheet.Workbook.Culture.General(value.Number, 21) : OnPaper ? Text(row, column) : Sheet.Text(row, column, 100);
 
     /// <summary>A column's own width in pixels at 100 percent; twice as much in a sheet that shows its formulas (measured).</summary>
     protected int Pixels(int column) => Formulas ? 2 * Sheet.ColumnPixels(column) : Sheet.ColumnPixels(column);

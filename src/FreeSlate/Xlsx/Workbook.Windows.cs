@@ -24,7 +24,7 @@ public sealed partial class Workbook
 
     /// <summary>
     /// The windows of the workbook in the order of their numbers, one at least. <see cref="ActiveSheet"/>, <see cref="TabsShown"/>
-    /// and each sheet's <see cref="Worksheet.View"/> are those of the first.
+    /// and each sheet's <see cref="Worksheet.View"/> are those of the first; a <see cref="SheetWindow"/> is given the number of the one it draws.
     /// </summary>
     public IReadOnlyList<BookWindow> Windows => WindowElements is { Count: > 0 } elements ? [.. elements.Select(Read)] : [new BookWindow()];
 
@@ -102,6 +102,8 @@ public sealed partial class Workbook
         if (sheets.IndexOf(front) is > 0 and var tab)
             element.SetAttributeValue("activeTab", tab.ToString(CultureInfo.InvariantCulture));
         WindowElements[^1].AddAfterSelf(element);
+        fronts?.Add(front);
+        windowsVersion++;
         foreach (var sheet in sheets)
             sheet.AddView(index, sheet == front);
         Touched();
@@ -118,13 +120,162 @@ public sealed partial class Workbook
         EnsureWindow();
         WriteSheets();
         // What was in front in the first window is said by the workbook too.
-        var front = index == 0 && SheetSections.Number(elements[1], "activeTab") is var tab && (int)(tab ?? 0) is var at && at < sheets.Count ? sheets[at] : null;
+        var front = index == 0 ? FrontOf(1) : null;
         elements[index].Remove();
+        fronts?.RemoveAt(Math.Max(0, index - 1));
+        windowsVersion++;
         foreach (var sheet in sheets)
             sheet.RemoveView(index);
-        if (front is { Visibility: SheetVisibility.Visible })
-            ActiveSheet = front;
+        if (front != null)
+            ToFront(front, SelectedSheets);
         Touched();
+    }
+
+    /// <summary>
+    /// Counts the windows opened and closed: a state of the workbook (<see cref="History"/>) from before knows other windows than there are now, and what they show of the sheets it does
+    /// not know.
+    /// </summary>
+    int windowsVersion;
+
+    /// <summary>What stays of the windows when the workbook goes back to a state: the windows, the sheets in front in those behind the first, and where there are others than there were, what they show.</summary>
+    (XElement? Views, List<Worksheet> Fronts, Dictionary<Worksheet, SheetContent>? Shown) KeepWindows(State state, State? window) =>
+        (markup.Root!.Element(markup.Root.Name.Namespace + "bookViews"), Fronts(), state.Windows == windowsVersion && (window ?? state).Windows == windowsVersion ? null : sheets.Where(s => s.IsLoaded).ToDictionary(s => s, s => SheetContent.Take(s, null)));
+
+    /// <summary>Puts the windows back into the markup of a state, whose first window had another sheet in front maybe. Whether that is another markup than the state's now.</summary>
+    bool PutWindows(XElement? views)
+    {
+        var root = markup.Root!;
+        var there = root.Element(root.Name.Namespace + "bookViews");
+        if (views == null || ReferenceEquals(views, there))
+            return false;
+        views = new XElement(views);
+        var window = root.Name.Namespace + "workbookView";
+        views.Element(window)?.SetAttributeValue("activeTab", there?.Element(window)?.Attribute("activeTab")?.Value);
+        // A workbook that said nothing of its window says nothing again, where the sheet in front was all there was to say.
+        if (there == null && views.Elements().Count() == 1 && views.Element(window) is { HasAttributes: false, HasElements: false } || XNode.DeepEquals(views, there))
+            return false;
+        if (there != null)
+            there.ReplaceWith(views);
+        else
+            root.Element(root.Name.Namespace + "sheets")?.AddBeforeSelf(views);
+        return true;
+    }
+
+    /// <summary>Brings the sheets to the front of the windows behind the first that were there; one that is gone makes room for that at its place.</summary>
+    void PutFronts(List<Worksheet> had)
+    {
+        if (had.Count == 0)
+            return;
+        fronts = had;
+        fronts = Fronts();
+        for (var i = 0; i < fronts.Count; i++)
+            WindowElements[i + 1].SetAttributeValue("activeTab", sheets.IndexOf(fronts[i]) is > 0 and var at ? at.ToString(CultureInfo.InvariantCulture) : null);
+    }
+
+    /// <summary>
+    /// Places the windows of the workbook beside each other or one before the other in a room, as Excel's command Arrange All does on the screen: sizes are whole pixels (three quarters
+    /// of a point), and what they leave of the room goes to the last window. Windows that are hidden or minimized stay as they are. The program shows its windows at the places
+    /// <see cref="Windows"/> tells then, and scrolls them together where its user wants that.
+    /// </summary>
+    /// <param name="left">The room's place and size in points.</param>
+    /// <param name="order">The windows from the front to the back, by their places in <see cref="Windows"/>: the one in front comes first, of a cascade it is the lowest. Where none are given, the one opened last is in front.</param>
+    public void ArrangeWindows(WindowArrangement how, double left, double top, double width, double height, IReadOnlyList<int>? order = null)
+    {
+        if (!(width > 0 && height > 0 && width <= 100_000 && height <= 100_000 && Math.Abs(left) <= 100_000 && Math.Abs(top) <= 100_000))
+            throw new ArgumentOutOfRangeException(nameof(width), "The room has a place and a size a screen can have.");
+        var had = Windows;
+        foreach (var index in order ?? [])
+            CheckWindow(index, had.Count);
+        if (order != null && order.Distinct().Count() < order.Count)
+            throw new ArgumentException("Each window has one place.", nameof(order));
+        var shown = (order ?? [.. Enumerable.Range(0, had.Count).Reverse()]).Where(i => had[i].Shown && !had[i].Minimized).ToList();
+        if (shown.Count == 0)
+            return;
+        // Measured with one to seven windows on a screen of 1920 by 1032 pixels, whose windows reach a pixel over its edges.
+        void Place(int at, double x, double y, double wide, double high) =>
+            ChangeWindow(shown[at], had[shown[at]] with { Left = left + x, Top = top + y, Width = Math.Max(0.75, wide), Height = Math.Max(0.75, high) });
+        static double Whole(double points) => Math.Floor(points / 0.75) * 0.75;
+        if (how == WindowArrangement.Cascade)
+        {
+            // Each window is 22 pixels right of and 23 below the one behind it, and all are as large as the last one has room for; no smaller than half the room, where the steps begin anew.
+            const double Aside = 16.5, Below = 17.25;
+            var steps = Math.Min(shown.Count - 1, (int)Math.Min(width / 2 / Aside, height / 2 / Below));
+            for (var i = 0; i < shown.Count; i++)
+            {
+                var step = (shown.Count - 1 - i) % (steps + 1);
+                Place(i, step * Aside, step * Below, width - steps * Aside, height - steps * Below);
+            }
+            return;
+        }
+        var columns = how switch { WindowArrangement.Horizontal => 1, WindowArrangement.Vertical => shown.Count, _ => (int)Math.Ceiling(Math.Sqrt(shown.Count)) };
+        var (each, more, next) = (shown.Count / columns, shown.Count % columns, 0);
+        for (var column = 0; column < columns; column++)
+        {
+            // Windows that make no even columns stand in the last ones.
+            var rows = each + (column >= columns - more ? 1 : 0);
+            for (var row = 0; row < rows; row++)
+            {
+                var (x, y) = (column * Whole(width / columns), row * Whole(height / rows));
+                Place(next++, x, y, column == columns - 1 ? width - x : Whole(width / columns), row == rows - 1 ? height - y : Whole(height / rows));
+            }
+        }
+    }
+
+    // ---------------------------------------------------------------- the sheets in front
+
+    /// <summary>The sheet in front in one of the workbook's windows; <see cref="ActiveSheet"/> is that of the first.</summary>
+    public Worksheet ActiveSheetIn(int window)
+    {
+        CheckWindow(window, Windows.Count);
+        return FrontOf(window);
+    }
+
+    /// <summary>The sheets in front in the windows behind the first, from the first change of the sheets on; before that the places the file gives tell them.</summary>
+    List<Worksheet>? fronts;
+
+    Worksheet FrontOf(int window)
+    {
+        if (window == 0)
+            return ActiveSheet;
+        if (fronts != null && window <= fronts.Count && fronts[window - 1] is var front && sheets.Contains(front) && front.Visibility == SheetVisibility.Visible)
+            return front;
+        return Seen((int)Math.Clamp(SheetSections.Number(WindowElements[window], "activeTab") ?? 0, 0, sheets.Count - 1));
+    }
+
+    List<Worksheet> Fronts() => [.. Enumerable.Range(1, Math.Max(0, WindowElements.Count - 1)).Select(FrontOf)];
+
+    /// <summary>The windows a sheet is in front in, which another sheet is to be in front in when it goes.</summary>
+    List<int> FrontedBy(Worksheet sheet) => [.. Enumerable.Range(0, Windows.Count).Where(w => FrontOf(w) == sheet)];
+
+    /// <summary>The sheet at a place, or where that is hidden or the last one went the next one that shows, else the one before (measured with the last sheet deleted).</summary>
+    Worksheet Seen(int at) =>
+        sheets.Skip(at).FirstOrDefault(s => s.Visibility == SheetVisibility.Visible) ?? sheets.Take(at).LastOrDefault(s => s.Visibility == SheetVisibility.Visible) ?? sheets[Math.Min(at, sheets.Count - 1)];
+
+    /// <summary>The sheets whose tabs are selected in one of the workbook's windows, in their order; <see cref="SelectedSheets"/> are those of the first.</summary>
+    public IReadOnlyList<Worksheet> SelectedSheetsIn(int window)
+    {
+        var front = ActiveSheetIn(window);
+        return [.. sheets.Where(s => s == front || s.Visibility == SheetVisibility.Visible && s.IsTabSelectedIn(window))];
+    }
+
+    void ToFront(int window, Worksheet sheet, IReadOnlyList<Worksheet>? selected = null)
+    {
+        if (window == 0)
+        {
+            ToFront(sheet, selected);
+            return;
+        }
+        Quietly(() =>
+        {
+            EnsureWindow();
+            if (fronts != null && window <= fronts.Count)
+                fronts[window - 1] = sheet;
+            var index = sheets.IndexOf(sheet);
+            WindowElements[window].SetAttributeValue("activeTab", index == 0 ? null : index.ToString(CultureInfo.InvariantCulture));
+            foreach (var other in sheets)
+                other.SelectTab(other == sheet || selected != null && selected.Contains(other), window);
+            Touched();
+        });
     }
 
     /// <summary>The title of a window: the name the workbook has for its reader, and with several windows the window's number behind it ("Sales.xlsx  -  2").</summary>
@@ -136,22 +287,9 @@ public sealed partial class Workbook
         return count == 1 ? name : name + "  -  " + (index + 1).ToString(CultureInfo.InvariantCulture);
     }
 
-    /// <summary>The sheets in front in the windows behind the first, which the file names by their places, follow the sheets.</summary>
-    /// <param name="had">The numbers of the sheets in their order before.</param>
-    void WriteFronts(List<string?> had, List<XElement> written)
-    {
-        foreach (var window in WindowElements.Skip(1))
-        {
-            var tab = (int)Math.Clamp(SheetSections.Number(window, "activeTab") ?? 0, 0, int.MaxValue);
-            var at = tab < had.Count ? written.FindIndex(e => (string?)e.Attribute("sheetId") == had[tab]) : -1;
-            at = at >= 0 ? at : Math.Min(tab, written.Count - 1);
-            window.SetAttributeValue("activeTab", at <= 0 ? null : at.ToString(CultureInfo.InvariantCulture));
-        }
-    }
-
     static void CheckWindow(int index, int count)
     {
         if ((uint)index >= (uint)count)
-            throw new ArgumentOutOfRangeException(nameof(index), index, $"The workbook has {count} windows.");
+            throw new ArgumentOutOfRangeException(nameof(index), index, $"The workbook has {count} window{(count == 1 ? "" : "s")}.");
     }
 }

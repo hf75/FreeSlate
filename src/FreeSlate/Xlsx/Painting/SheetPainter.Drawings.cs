@@ -46,7 +46,12 @@ abstract partial class SheetPainter
             var (x, width) = (Turned(device, flow, anchor, rows, ys, columns, xs, Shift, left, right) + aside, right - left);
             List<SceneItem> drawn = [];
             if (anchor.Kept is { Kind: KeptKind.Control } control)
+            {
                 drawn = ControlPainter.OnPaper(device, new SheetControl(device.Sheet, control.Id), x, top, x + width, bottom);
+                // In black and white controls are gray, their fills too (o-controls given that option).
+                if (device.BlackAndWhite)
+                    SceneColors.Change(drawn, SceneColors.Gray);
+            }
             else if (!Turned(anchor, left, top, right, bottom, drawn))
                 drawn = drawings.Render(anchor, paint, x * Pt, top * Pt, width * Pt, Math.Max(0, bottom - top) * Pt);
             if (drawn.Count == 0)

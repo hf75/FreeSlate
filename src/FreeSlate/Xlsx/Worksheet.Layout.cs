@@ -133,6 +133,24 @@ public sealed partial class Worksheet
             SetColumnWidth(range.Column, range.LastColumn, characters);
     }
 
+    /// <summary>How wide a column is on paper in centimeters where the sheet prints at 100 percent, which is what Excel tells of columns in the page layout; 0 for a hidden one.</summary>
+    public double ColumnCentimeters(int column)
+    {
+        Check(0, column);
+        return Math.Round(new Printing.PrintMetrics(Workbook).Column(ColumnPixels(column)) / 600.0 * 2.54, 2);
+    }
+
+    /// <summary>Makes columns so wide that they come nearest to so many centimeters on paper: columns are whole pixels of the screen wide. 0 hides them.</summary>
+    public void SetColumnCentimeters(int first, int last, double centimeters)
+    {
+        if (!(centimeters >= 0 && centimeters <= 200))
+            throw new ArgumentOutOfRangeException(nameof(centimeters), centimeters, "A column is 0 to 255 characters wide.");
+        var (metrics, wanted) = (new Printing.PrintMetrics(Workbook), centimeters / 2.54 * 600);
+        var pixels = (int)Math.Round(wanted * metrics.ScreenDigit / metrics.PrinterDigit);
+        pixels = Enumerable.Range(Math.Max(0, pixels - 2), 5).MinBy(p => Math.Abs(metrics.Column(p) - wanted));
+        SetColumnWidth(first, last, Characters(centimeters > 0 ? Math.Max(1, pixels) : 0, Digit));
+    }
+
     /// <summary>The width in characters of the columns that have none of their own.</summary>
     public double StandardWidth
     {

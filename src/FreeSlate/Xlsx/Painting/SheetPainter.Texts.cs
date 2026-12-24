@@ -234,6 +234,10 @@ abstract partial class SheetPainter
         var guides = alignment.TextRotation == 0 && reading.Plain && kind == ValueKind.Text ? GuidesOf(fromRow, fromColumn, text) : null;
         var font = format.Font;
         var runs = Runs(fromRow, fromColumn, text, font, out var rich);
+        // A color the number format names goes before that of the font, and before those of the text's parts, but not before one a
+        // conditional format gives (w-draft).
+        if (!device.Formulas && sheet.NamedColor(fromRow, fromColumn) is { } named && (device.Conditions.IsEmpty || device.Tables.Apply(row, column, sheet.Style(row, column)).Font.Color == font.Color))
+            runs = runs.ConvertAll(r => r with { Font = r.Font with { Color = named } });
         // A text that fills its cell does not wrap, whatever else its format says.
         var wraps = alignment.Horizontal != HorizontalAlignment.Fill && (alignment.WrapText || alignment.Horizontal is HorizontalAlignment.Justify or HorizontalAlignment.Distributed
             || alignment.Vertical is VerticalAlignment.Justify or VerticalAlignment.Distributed);
@@ -307,7 +311,7 @@ abstract partial class SheetPainter
         var written = device.Formulas && cell.HasFormula;
         var icon = !written && HasIcon(cell, format) ? IconSize(font) : 0;
         var beyond = (icon > 0 || written && HasIcon(cell, null)) && alignment.Horizontal != HorizontalAlignment.Fill ? padding - Inset : 0;
-        if (icon > 0 && j >= 0)
+        if (icon > 0 && j >= 0 && !bare)
             TypeIcon(i, format, cellLeft, rowTop, cellRight, rowBottom, merged != null);
         var (iconLeft, iconRight) = flow.FromRight ? (0, icon) : (icon, 0);
         var vertical = alignment.Vertical;
@@ -335,8 +339,10 @@ abstract partial class SheetPainter
         }
         if (alignment.TextRotation is > 0 and <= 180)
         {
+            // Turned errors and logical values stand in the middle, too (w-errors).
+            var middle = kind is ValueKind.Logical or ValueKind.Error ? HorizontalAlignment.Center : HorizontalAlignment.General;
             if (j >= 0 || Math.Abs(alignment.Degrees) != 90)
-                Rotated(laid, reading, wraps, kind == ValueKind.Number, alignment with { Vertical = vertical }, cellLeft, cellRight, rowTop, rowBottom, padding, feeds, ahead, merged != null, Reach);
+                Rotated(laid, reading, wraps, kind == ValueKind.Number, alignment with { Vertical = vertical, Horizontal = alignment.Horizontal == HorizontalAlignment.General ? middle : alignment.Horizontal }, cellLeft, cellRight, rowTop, rowBottom, padding, feeds, ahead, merged != null, Reach);
             return;
         }
         // At the bottom of its cell a text keeps off a wide line below the row, one of more lines in a cell of its own twice as far (e-marks).

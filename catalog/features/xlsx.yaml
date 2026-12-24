@@ -397,10 +397,16 @@ areas:
           The active sheet, the first visible tab, the width of the tab bar and whether tabs are shown are properties
           of Workbook. Workbook.Windows tells every window's place, size, bars and whether it is minimized,
           ChangeWindow sets them, NewWindow and CloseWindow open and close more of them with their views of each sheet
-          (Worksheet.ViewIn), WindowCaption gives their titles (`XlsxCheck small pages`).
+          (Worksheet.ViewIn, ChangeView), WindowCaption gives their titles (`XlsxCheck small pages`). ActiveSheetIn
+          and SelectedSheetsIn tell the sheets in front in each, Worksheet.Activate(window) and SelectSheets change
+          them, ArrangeWindows gives tiled, stacked and cascaded windows their places. Undoing takes back no window,
+          and none that was opened or closed since a step is lost or comes back with it (`XlsxCheck small windows`).
         office: >-
           New Window opens one as large as the first, 19.5 points to the right and below, with the usual width of the
-          tabs and the same sheet in front. Its views are those of a new sheet, whatever the first window shows (zoom,
+          tabs and the same sheet in front. Arranged, one to seven windows on a screen: tiled ones stand in as many
+          columns as the root of their number rounded up, the last columns take what is left over; sizes are whole pixels,
+          the last takes the rest; cascaded ones stand 22 pixels right of and 23 below each other, the front one lowest.
+          The views of a new window are those of a new sheet, whatever the first window shows (zoom,
           gridlines, headings, mode, frozen panes); only the direction from right to left is taken over. With several
           windows the title ends in two spaces, a hyphen, two spaces and the number.
 
@@ -604,7 +610,7 @@ areas:
         elements: [x:sheetViews, x:sheetView, x:pane, x:selection]
         priority: P0
         difficulty: 2
-        status: partial
+        status: done
         strategy: >-
           Worksheet.View, FreezePanes and Selection; SheetWindow draws panes, zoom, gridlines, headings, zeros and
           formulas as Excel's window does. A sheet from right to left (SheetView.RightToLeft) is laid out as any other
@@ -612,8 +618,12 @@ areas:
           and for pages (Printing/SheetPrint). Measured with the workbooks r-… of tests/corpus/xlsx/view and print;
           `XlsxCheck small texts` holds the turned places against those from left to right. The preview of the page
           breaks (Painting/WindowPainter.Breaks, Worksheet.PageLines and MovePageLine) and the page layout
-          (Painting/PageLayout, SheetWindow.Pages) are drawn, hit and scrolled (n-breaks, n-layout). Headers are not
-          edited in the page layout, its rulers are not dragged.
+          (Painting/PageLayout, SheetWindow.Pages) are drawn, hit and scrolled (n-breaks, n-layout). A SheetWindow is one
+          of the workbook's windows (its `window`) and shows and changes what that has of the sheet: View, Selection,
+          FreezePanes, SplitPanes, and with Keep the zoom and the place it is scrolled to. For typing in the page layout
+          PageTexts and PageTextAt give the parts of the headers and footers with their codes, their pages and their
+          places, SetPageText changes one; PageEdgeAt, PageEdgeTo and MovePageEdge drag the margins on the rulers;
+          Worksheet.ColumnCentimeters is a column's width on paper (`XlsxCheck small windows`).
         office: >-
           The window of a sheet from right to left is the mirror image of the other to the pixel: gridlines, borders
           left and right, fills, headings, outline, panes, frames, fill handle, marks of notes and of failed checks,
@@ -706,11 +716,15 @@ areas:
         elements: [x:pageMargins, x:pageSetup, x:printOptions, x:pageSetUpPr]
         priority: P1
         difficulty: 2
-        status: partial
+        status: done
         strategy: >-
           Read and set (Worksheet.PageSetup): paper, orientation, scale, fit to pages, margins, centering, page
           order, first page number, gridlines, headings, laid out as Excel 16 prints them (tools/XlsxCheck print).
           Notes print as they are shown or on pages of their own at the end (Printing/NotePages, n-notes, n-notes-end).
+          In black and white cells have no fills, data bars, icons, sparklines, pictures and check boxes, their texts
+          and lines are black, shapes white with black lines and letters, pictures and charts gray (Printing/BlackShapes,
+          w-black); a draft has the texts alone, in their colors, and the pages it would have with its objects (w-draft);
+          errors print as they are, not at all, as two dashes or as #N/A (w-errors).
 
       - id: sheet.headerFooter
         title: Headers and footers
@@ -787,17 +801,18 @@ areas:
                    xnsv:sortRules, xnsv:sortRule, xnsv:sortCondition, xnsv:richSortCondition, xnsv:dxf]
         priority: P3
         difficulty: 3
-        status: partial
+        status: done
         strategy: >-
           Worksheet.NamedSheetViews: Add, Duplicate, Delete and names; Activate, EnterTemporary and Exit show the
           sheet in a view and as it is itself. While one is entered what is filtered and sorted (AutoFilter,
           ShowAllData, ApplyFilter, Sort of the filter's range, on the sheet and on its tables) belongs to it; the
           file keeps the rows the sheet hides itself. Sorting/NamedViewPart.cs reads and writes the part, brings
           filters of the sheet and of a view into each other (a color stands in the view itself, `dxf`) and follows
-          edits. Held against Excel by script 32-named-views of `XlsxCheck make` (33 blocks: names, new and copied
-          views, edits, tables, copied sheets), entering by steps of `XlsxCheck small tools`. Still to do: the window
-          draws the rows of a sorted view in the order of the sheet (NamedViewFilter.Rows tells the view's), rules of
-          rich values (`richSortCondition`).
+          edits. The window shows the rows of a sorted view in its order, each whole and with its own number
+          (Painting/RowOrder.cs), as they were when it was entered or last filtered or sorted; pages, the page break
+          preview and printing keep the sheet's order. Held against Excel by script 32-named-views of `XlsxCheck make`
+          (33 blocks: names, new and copied views, edits, tables, copied sheets), entering by steps of `XlsxCheck small
+          tools`, the window's rows by `XlsxCheck small namedviews`.
         office: >-
           Excel 16 makes, names, copies and deletes views of any workbook, but enters them only in one that lies in
           the cloud (Activate fails with 0x80070BE0): what entering does follows MS-XLSX 2.3.8. A new view begins with
@@ -807,6 +822,8 @@ areas:
           the table's number. `ref`, `colId` and the sort's `ref` follow edits; a column taken out takes its rules
           with it, a filter turned off or a table made a range everything a view said of it, the view itself stays. A
           copied sheet has views of the same names with ids of their own. All of it is allowed on a protected sheet.
+          Sorts by icons stand in `sortCondition` with sets of Excel 2010 too, without a choice for older programs;
+          sorts by a field of a data type in `richSortCondition` of the part's own namespace.
 
       - id: sheet.scenarios
         title: Scenarios
@@ -2906,6 +2923,9 @@ areas:
         office: >-
           A chart of the newer kinds stands in mc:AlternateContent with a text box as fallback. Printed charts
           are laid out anew at the size they have on paper: letters keep their points, edges fall on 1/600 inch.
+          Of the cells selected for a chart, their first one filled, the last row tells the columns of names (up to
+          its last text or date before its last cell) and the last column the rows; dates at the beginning of the
+          first column or row of the values make them the points (602 blocks, `XlsxCheck small chartcuts`).
 
       - id: drawing.contentParts
         title: Ink and other content parts
@@ -4044,8 +4064,8 @@ areas:
           map (ChartSeries.Map); labels, titles, legend, axes with units, colors of points and parts, letters.
           Drawn by ChartRendererEx, on sheets by the rules of Excel's pages (ChartRendererExcel, some 170 charts
           printed), in a window with bars on its pixels (view/k-charts); a map only from the shapes its file keeps.
-          Held against Excel by script 37 and the workbooks k-*. Left out: labels with a text of their own, names
-          of regions Excel would ask its service for.
+          Held against Excel by script 37 and the workbooks k-*. Left out: names of regions Excel would ask its
+          service for.
         office: >-
           Names _xlchart.v1.N (v2 for funnels, v5 for maps) hold the ranges, hidden in the workbook; the file is
           refused without a style and a color part, whose number is 395 (waterfall), 419, 410, 381, 366

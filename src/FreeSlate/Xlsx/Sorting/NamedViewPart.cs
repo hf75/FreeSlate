@@ -12,7 +12,23 @@ namespace FreeSlate.Xlsx.Sorting;
 /// <param name="Id">The view's number in the file; empty for the temporary one.</param>
 /// <param name="Markup">What the temporary view filters and sorts, which no file keeps; null for the others.</param>
 /// <param name="Hidden">The rows the sheet itself hides under its filters: they are hidden again when the view is left, and in the file.</param>
-sealed record EnteredView(string Id, string? Markup, IReadOnlySet<int> Hidden);
+sealed record EnteredView(string Id, string? Markup, IReadOnlySet<int> Hidden)
+{
+    readonly IReadOnlyList<IReadOnlyList<int>> sorted = [];
+
+    /// <summary>
+    /// The rows of each filter the view sorts, in its order: as the cells were when the view was entered or they were last filtered
+    /// or sorted, for a cell that changes moves no row before that.
+    /// </summary>
+    public IReadOnlyList<IReadOnlyList<int>> Sorted
+    {
+        get => sorted;
+        init => (sorted, Order) = (value, Painting.RowOrder.Of(value));
+    }
+
+    /// <summary>Which row shows at which place; null where each shows at its own.</summary>
+    public Painting.RowOrder? Order { get; private init; }
+}
 
 /// <summary>
 /// The part of a sheet with its named views (MS-XLSX 2.1.19 and 2.3.8): each has filters and sorts of its own for the
@@ -183,7 +199,28 @@ static class NamedViewPart
         if (own != null)
             filter.Add(Columns(sheet.Workbook, own, target, filter.Name.Namespace));
         var rows = Filtering.Shown(sheet, target.Range, filter);
-        return own != null && Sorts(own, target) is { Count: > 0 } keys && !keys.Exists(k => k.On == SortOn.Icon) ? Sorter.Ordered(sheet, rows, keys, MatchCase(own)) : rows;
+        return own != null && Sorts(own, target) is { Count: > 0 } keys ? Sorter.Ordered(sheet, rows, keys, MatchCase(own)) : rows;
+    }
+
+    /// <summary>Puts the rows of the view the sheet is shown in into its order, as the cells are now.</summary>
+    public static void Arrange(Worksheet sheet)
+    {
+        if (sheet.EnteredView is not { } entered || Find(sheet, entered.Id) is not { } view)
+            return;
+        var (targets, sorted) = (Targets(sheet), new List<IReadOnlyList<int>>());
+        foreach (var target in targets)
+        {
+            if (Of(view, target, targets) is { } own && Sorts(own, target).Count > 0)
+                sorted.Add(Rows(sheet, own, target));
+        }
+        Sort(sheet, sorted);
+    }
+
+    static void Sort(Worksheet sheet, List<IReadOnlyList<int>> sorted)
+    {
+        var entered = sheet.EnteredView!;
+        if (sorted.Count != entered.Sorted.Count || !sorted.Zip(entered.Sorted).All(p => p.First.SequenceEqual(p.Second)))
+            sheet.EnteredView = entered with { Sorted = sorted };
     }
 
     // ---------------------------------------------------------------- columns
@@ -290,20 +327,34 @@ static class NamedViewPart
         var fields = new List<SortField>();
         foreach (var rule in own.Elements(Views + "sortRules").Elements(Views + "sortRule").Take(Sorter.MostKeys))
         {
-            if (Place(rule, target) is not { } place || rule.Element(Views + "sortCondition") is not { } condition)
+            if (Place(rule, target) is not { } place || Condition(rule) is not { } condition)
                 continue;
+            if (condition.Name.LocalName == "richSortCondition")
+            {
+                if ((string?)condition.Attribute("richSortKey") is { Length: > 0 } field)
+                    fields.Add(new SortField(target.Range.Column + place, SheetSections.Flag(condition, "descending", false)) { Field = XString.Decode(field) });
+                continue;
+            }
             var on = (string?)condition.Attribute("sortBy") switch { "cellColor" => SortOn.CellColor, "fontColor" => SortOn.FontColor, "icon" => SortOn.Icon, _ => SortOn.Values };
+            // An icon of no set there is, as only a damaged file names it, sorts nothing.
+            var icon = on == SortOn.Icon ? IconMarkup.Of(condition) : null;
+            if (icon is { } known && !(IconSetLook.Sets.Contains(known.Set) && known.Index >= 0 && known.Index < known.Set[0] - '0'))
+                continue;
             var color = rule.Element(Views + "dxf")?.Descendants().FirstOrDefault(e => e.Name.LocalName == (on == SortOn.FontColor ? "color" : "fgColor"));
             fields.Add(new SortField(target.Range.Column + place, SheetSections.Flag(condition, "descending", false))
             {
                 On = on,
                 Color = uint.TryParse((string?)color?.Attribute("rgb"), NumberStyles.HexNumber, CultureInfo.InvariantCulture, out var argb) ? argb & 0xFFFFFF : null,
                 CustomOrder = (string?)condition.Attribute("customList") is { Length: > 0 } list ? list.Split(',') : null,
-                IconSet = (string?)condition.Attribute("iconSet"), Icon = Number(condition, "iconId"),
+                IconSet = icon?.Set, Icon = icon is { } shown ? shown.Index + 1 : 0,
             });
         }
         return fields;
     }
+
+    /// <summary>What a rule sorts by: a condition, one of a field of rich values, or one in a choice for programs that know the newer sets of icons.</summary>
+    static XElement? Condition(XElement rule) =>
+        rule.Elements().SelectMany(e => e.Name.LocalName == "AlternateContent" ? IconMarkup.Chosen(e)?.Elements() ?? [] : [e]).FirstOrDefault(e => e.Name.LocalName is "sortCondition" or "richSortCondition");
 
     public static bool MatchCase(XElement own) => own.Element(Views + "sortRules") is { } rules && SheetSections.Flag(rules, "caseSensitive", false);
 
@@ -326,9 +377,16 @@ static class NamedViewPart
                 var rule = Named("sortRule", key.Index - target.Range.Column, target);
                 if (key.On is SortOn.CellColor or SortOn.FontColor)
                     rule.Add(Format(key.On == SortOn.CellColor ? ColorFormats.SortFillMarkup(key.Color) : ColorFormats.SortFontMarkup(sheet.Workbook, key.Color)));
-                rule.Add(new XElement(Views + "sortCondition", key.Descending ? new XAttribute("descending", "1") : null,
-                    key.On == SortOn.CellColor ? new XAttribute("sortBy", "cellColor") : key.On == SortOn.FontColor ? new XAttribute("sortBy", "fontColor") : null,
-                    new XAttribute("ref", (target.Range with { Column = key.Index, LastColumn = key.Index }).ToMarkup()),
+                var (line, turned) = (new XAttribute("ref", (target.Range with { Column = key.Index, LastColumn = key.Index }).ToMarkup()), key.Descending ? new XAttribute("descending", "1") : null);
+                if (key.Field != null)
+                {
+                    rule.Add(new XElement(Views + "richSortCondition", turned, line, new XAttribute("richSortKey", XString.Encode(key.Field))));
+                    return rule;
+                }
+                var icon = IconMarkup.Named(key.On == SortOn.Icon ? key.IconSet : null, key.Icon);
+                rule.Add(new XElement(Views + "sortCondition", turned,
+                    key.On switch { SortOn.CellColor => new XAttribute("sortBy", "cellColor"), SortOn.FontColor => new XAttribute("sortBy", "fontColor"), SortOn.Icon => new XAttribute("sortBy", "icon"), _ => null },
+                    line, icon is { } shown ? new object[] { new XAttribute("iconSet", shown.Set), new XAttribute("iconId", shown.Index) } : null,
                     key.CustomOrder != null ? new XAttribute("customList", string.Join(",", key.CustomOrder)) : null));
                 return rule;
             }));
@@ -382,7 +440,14 @@ static class NamedViewPart
     {
         var sheet = edit.Sheet;
         if (sheet.EnteredView is { } entered && edit is LineEdit { Rows: true, Whole: true } rows)
-            sheet.EnteredView = entered with { Hidden = entered.Hidden.Select(r => rows.Line(r)).Where(r => r >= 0).ToHashSet() };
+        {
+            // The rows a view sorts keep their order; a row put in stands at its own place until they are sorted again.
+            sheet.EnteredView = entered with
+            {
+                Hidden = entered.Hidden.Select(r => rows.Line(r)).Where(r => r >= 0).ToHashSet(),
+                Sorted = [.. entered.Sorted.Select(o => o.Select(r => rows.Line(r)).Where(r => r >= 0).ToArray())],
+            };
+        }
         if (Part(sheet) == null && sheet.EnteredView is not { Markup: not null })
             return;
         void Follow(XElement view)
@@ -426,7 +491,7 @@ static class NamedViewPart
             rule.SetAttributeValue("colId", at);
             foreach (var said in rule.Elements(Views + "filter"))
                 said.SetAttributeValue("colId", at);
-            foreach (var condition in rule.Elements(Views + "sortCondition"))
+            foreach (var condition in rule.Descendants().Where(e => e.Name.LocalName is "sortCondition" or "richSortCondition"))
                 condition.SetAttributeValue("ref", (area with { Column = area.Column + at, LastColumn = area.Column + at }).ToMarkup());
         }
         filter.Elements(Views + "sortRules").Where(r => !r.Elements(Views + "sortRule").Any()).Remove();
@@ -458,6 +523,9 @@ static class NamedViewPart
             Change(sheet, root => root.Elements(Views + "namedSheetView").ToList().ForEach(Follow));
         if (sheet.EnteredView is { Markup: not null } && !Settled(Find(sheet, "")!))
             Change(sheet, "", Follow);
+        // Rows are sorted by a filter there is.
+        if (sheet.EnteredView is { Sorted.Count: > 0 } entered)
+            Sort(sheet, [.. entered.Sorted.Where(o => targets.Exists(t => o.All(r => r > t.Range.Row && r <= t.Range.LastRow)))]);
     }
 
     /// <summary>Gives the views on a copy of a sheet numbers of their own and the numbers of the copied tables (measured).</summary>

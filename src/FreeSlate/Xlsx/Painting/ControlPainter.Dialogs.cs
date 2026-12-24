@@ -56,7 +56,7 @@ sealed partial class ControlPainter
         Rect(left + 1, top + 1, right - left - 1, bar - top - 1, TitleBar);
         Rect(left + 1, bar, right - left - 1, 1, Black);
         Frame(left, top, right + 1, bottom + 1, Black);
-        if (device.Sheet.View.GridLines && control.Kept.Corners() is var (from, _, _))
+        if (device.View.GridLines && control.Kept.Corners() is var (from, _, _))
         {
             var (columns, rows) = (Lines(from.Column, from.ColumnOffset, left, right, device.ColumnWidth), Lines(from.Row, from.RowOffset, top, bottom, device.RowHeight).Where(y => y > bar));
             foreach (var y in rows)

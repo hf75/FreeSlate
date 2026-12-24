@@ -74,18 +74,31 @@ sealed partial class ScreenPainter : SheetPainter
         foreach (var anchor in drawings.Anchors)
         {
             // A turned one may reach beyond the cells it is anchored by.
-            if (anchor.Turn == 0 && (anchor.ToRow < rows.Lines[0] || anchor.Row > rows.Lines[^1] || anchor.ToColumn < columns.Lines[0] || anchor.Column > columns.Lines[^1]))
+            if (anchor.Turn == 0 && (rows.Order == null && (anchor.ToRow < rows.Lines[0] || anchor.Row > rows.Lines[^1]) || anchor.ToColumn < columns.Lines[0] || anchor.Column > columns.Lines[^1]))
                 continue;
+            var (lines, at) = RowsFor(device, rows, ys, anchor.Row);
             // They begin on the lines before their cells, a pixel left of and above what their anchors say: left of it also
             // where the columns run from right to left (d-objects turned round).
-            var (left, top, right, bottom) = Place(device, anchor, rows.Lines, ys, columns.Lines, xs, 0);
-            if (double.IsNaN(left + top + right + bottom) || right < left || bottom < top)
+            var (left, top, right, bottom) = Place(device, anchor, lines, at, columns.Lines, xs, 0);
+            if (double.IsNaN(left + top + right + bottom) || right < left || bottom < top || rows.Order != null && anchor.Turn == 0 && (bottom < ys[0] || top > ys[^1]))
                 continue;
             if (anchor.Turn != 0 && anchor.Covers(left, top, right, bottom) is var covers && (covers.Bottom < ys[0] || covers.Top > ys[^1] || covers.Right < xs[0] || covers.Left > xs[^1]))
                 continue;
-            var x = Turned(device, flow, anchor, rows.Lines, ys, columns.Lines, xs, 0, left, right) - (flow.FromRight && anchor.Kept is { Kind: KeptKind.Picture } ? -1 : 1);
+            var x = Turned(device, flow, anchor, lines, at, columns.Lines, xs, 0, left, right) - (flow.FromRight && anchor.Kept is { Kind: KeptKind.Picture } ? -1 : 1);
             yield return (anchor, x, top - 1, x + right - left, bottom - 1);
         }
+    }
+
+    /// <summary>
+    /// The rows of a pane and where they lie, for an object or a note to be placed among them. Where a named view sorts rows it is
+    /// its own row alone, at the place of that: the object goes with the row it begins in and is as high as it is without the view.
+    /// </summary>
+    static (int[] Lines, double[] At) RowsFor(ScreenDevice device, Track rows, double[] ys, int row)
+    {
+        if (rows.Order is not { } order)
+            return (rows.Lines, ys);
+        var top = LineAt(order.Place(row), false, rows.Places, ys, place => device.RowHeight(order.Row(place)));
+        return ([row], [top, top + device.RowHeight(row)]);
     }
 
     /// <summary>

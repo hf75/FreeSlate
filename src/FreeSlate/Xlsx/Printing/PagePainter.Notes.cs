@@ -13,7 +13,7 @@ sealed partial class PagePainter
     /// <summary>The boxes of notes over the page's cells, cut where its drawings are.</summary>
     void Boxes()
     {
-        if (rows.Length == 0 || columns.Length == 0 || !print.PrintedBoxes.Any())
+        if (rows.Length == 0 || columns.Length == 0 || print.Settings.Draft || !print.PrintedBoxes.Any())
             return;
         var (pageLeft, pageTop, pageRight, pageBottom) = (xs[0] - 4, ys[0] - 4, xs[^1] + 4, ys[^1] + 4);
         double At(double from, double to) => flow.X(from, to - from) + DrawingsAside;

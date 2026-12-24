@@ -91,6 +91,9 @@ sealed class SheetDrawings
     /// <summary>Whether the objects are drawn for paper, and whether for a window itself rather than for a picture in it.</summary>
     bool paper, window;
 
+    /// <summary>Whether the objects are drawn as they print in black and white.</summary>
+    bool black;
+
     /// <summary>The slicers and timelines among the objects; null where there are none.</summary>
     public Slicers.SlicerPanels? Panels { get; private init; }
 
@@ -105,7 +108,7 @@ sealed class SheetDrawings
     }
 
     /// <summary>What draws shapes made for a sheet, whose pictures are those another part of the workbook names.</summary>
-    public static SheetDrawings Of(Worksheet sheet, string part) => new(sheet, part);
+    public static SheetDrawings Of(Worksheet sheet, string part, bool black = false) => new(sheet, part) { black = black };
 
     /// <summary>A rectangle with a fill and an outline (a:ln) for <see cref="Render"/>.</summary>
     public static XElement Rectangle(XElement fill, XElement line) => new(Xdr + "sp",
@@ -137,7 +140,7 @@ sealed class SheetDrawings
             return null;
         // What an alternative of a slicer says goes when the shape is taken that stands for it.
         var panels = document != null ? Slicers.SlicerPanels.Read(sheet, document) : null;
-        var drawings = new SheetDrawings(sheet, part) { Panels = panels, nesting = device.Nesting, paper = device.OnPaper, window = !device.OnPaper && device.Nesting == null };
+        var drawings = new SheetDrawings(sheet, part) { Panels = panels, nesting = device.Nesting, paper = device.OnPaper, window = !device.OnPaper && device.Nesting == null, black = device.BlackAndWhite };
         if (kept.Count > 0)
             drawings.Read(kept, device);
         if (document?.Root is not { } root)
@@ -323,6 +326,7 @@ sealed class SheetDrawings
     /// <summary>A picture of cells in a frame in points: its fill, the cells, its line; null where the picture the file keeps is shown.</summary>
     List<SceneItem>? Cells(XElement picture, string cells, ObjectFrame frame, SvgPaint paint)
     {
+        var nesting = this.nesting ?? (black ? new LiveNesting { BlackAndWhite = true } : null);
         if (LivePictures.Dressed(sheet, picture, cells, nesting, paper) is { } dressed)
         {
             new ObjectFrame(0, 0, 0, 0, frame.Turn, frame.Across, frame.Down).Write(dressed);
@@ -409,7 +413,7 @@ sealed class SheetDrawings
     /// <summary>The items of a shape of the drawing at a rectangle in points.</summary>
     List<SceneItem> Drawn(XElement? shape, SvgPaint paint, double x, double y, double width, double height, string? source = null)
     {
-        if (shape == null)
+        if (shape == null || black && !BlackShapes.Change(shape))
             return [];
         Presentation(shape);
         Place(shape, x, y, width, height);
@@ -417,7 +421,11 @@ sealed class SheetDrawings
         {
             var drawn = Renderer(paint);
             Live(shape);
-            return drawn.RenderItems(shape, source ?? part);
+            var items = drawn.RenderItems(shape, source ?? part);
+            // The charts and the ink among them are drawn in grays; what black shapes and gray pictures are drawn in stays.
+            if (black)
+                SceneColors.Change(items, SceneColors.Gray, shape.Descendants(Ns.C + "chart").Any() ? null : _ => RgbColor.Black);
+            return items;
         }
         catch (Exception e) when (e is InvalidDataException or System.Xml.XmlException or KeyNotFoundException or FormatException)
         {
@@ -496,10 +504,13 @@ sealed class SheetDrawings
                 continue;
             try
             {
+                var chartPart = presentation.Load(link.Target);
                 if (chart.Name == Ns.C + "chart")
-                    ChartValues.Fill(presentation.Load(link.Target), sheet);
+                    ChartValues.Fill(chartPart, sheet);
                 else
-                    ExtendedValues.Fill(presentation.Load(link.Target), sheet);
+                    ExtendedValues.Fill(chartPart, sheet);
+                if (black)
+                    BlackShapes.Chart(chartPart);
             }
             catch (System.Xml.XmlException)
             {
