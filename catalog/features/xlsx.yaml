@@ -1957,8 +1957,9 @@ areas:
           PivotTable.AddDateFields have the model tell the years, quarters and months of a column of dates, in
           calculated columns with Excel's names and formulas that the workbook lists (x16:modelTimeGroupings); filters
           for periods that move with the day ask for them again when the table is refreshed (Pivot/Model/ModelDates).
-          Each layout asks the model in MDX (PivotTable.Mdx). Held against Excel by the scripts make/41-model-pivots,
-          make/55-model-lookup and make/56-model-dates, and without it by `XlsxCheck small modelpivots` and `small
+          PivotTable.DrillTo shows an item by another field, as Quick Explore does. Each layout asks the model in MDX
+          (PivotTable.Mdx). Held against Excel by the scripts make/41-model-pivots, make/55-model-lookup,
+          make/56-model-dates and make/59-model-jumps, and without it by `XlsxCheck small modelpivots` and `small
           modelmore`. Reports on other OLAP cubes are shown with the cells the file has; a layout takes their items and
           values from Workbook.PivotAnswers. Left: pictures of key figures, member properties.
 
@@ -4942,9 +4943,11 @@ areas:
           (DataModel.AddTable) and queries go into it and are refreshed with it (DataModel.Refresh, Workbook.Refresh),
           which every change of the model, its connections and hidden names can be undone together with. Pivot tables
           and cube functions ask it for their values. Held against Excel by script make/40-model and `XlsxCheck small
-          modeluse`.
+          modeluse`. Left: tables filled by a connection without a query are kept, but not refreshed or made.
         office: >-
-          The engine is that of SQL Server 2016 (13.0.1700). Of its 984 words 350 cannot be names of variables or
+          Columns of a query are of the types of M: any gives text, a duration days as decimal numbers, a date with a
+          time zone and a time a date, binary data a column without content (the engine leaves it out); dates, logical
+          values and money get a format. The engine is that of SQL Server 2016 (13.0.1700). Of its 984 words 350 cannot be names of variables or
           unquoted tables. ALLSELECTED goes back to the rows a function goes over only where one stands outside of the
           values of variables, else to nothing, filters outside included; SUMMARIZE and SUMMARIZECOLUMNS always go back.
           KEEPFILTERS around ALL does nothing in CALCULATE. Two conditions on one column that exclude each other

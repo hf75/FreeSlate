@@ -10,6 +10,7 @@ namespace XlsxCheck.Cube;
 // The words of script 57, about sets:
 //   olap "define [Two colors] '{[Products].[Color].&[Red]}' 'Red and blue' folder=Mine order=kept"    a set by its MDX, its caption, folder, and whether it keeps its order
 //   olap "set-row [Two colors]" "set-column [Two colors]" "set-page [Two colors]" "set-off [Two colors]" "undefine [Two colors]" "set-caption [Two colors] Colours"
+//   olap "drill-to Products[Color] Red Products[Product]"    the item Red shown by another field, as Quick Explore does (script 59)
 //   olap "calculate [Double] '[Measures].[Total]*2' measure"    a measure or a member that MDX calculates
 sealed partial class ModelPivotWords
 {
@@ -41,6 +42,9 @@ sealed partial class ModelPivotWords
             case "set-caption":
                 Of(step[1]).Caption = step[2];
                 return true;
+            case "drill-to":
+                table.DrillTo(table.Field(step[1])!.Item(step[2]) ?? throw new InvalidOperationException($"no item {step[2]}"), step[3]);
+                return true;
             case "calculate":
                 // Excel adds neither to a table on the model: there the measures are DAX's.
                 throw new InvalidOperationException("no calculated members on the model");
@@ -55,6 +59,9 @@ sealed partial class ModelPivotWords
         object Of(string name) => Com.Get(Com.Get(table, "CubeFields"), "Item", name)!;
         switch (step[0])
         {
+            case "drill-to":
+                Com.Call(table, "DrillTo", Com.Call(Com.Call(table, "PivotFields", Field(step[1])), "PivotItems", $"{(step[1].Count(c => c == '[') > 1 ? Field(step[1]) : Unique(step[1]))}.&[{step[2]}]"), Of(Unique(step[3])));
+                return true;
             case "define":
                 Com.Call(Com.Get(table, "CalculatedMembers"), "Add", step[1], step[2], Type.Missing, 1, false, (object?)Said(step, "folder") ?? Type.Missing, Said(step, "order") != "kept");
                 Com.Call(Com.Get(table, "CubeFields"), "AddSet", step[1], step.Length > 3 && !step[3].Contains('=') ? step[3] : step[1].Trim('[', ']'));

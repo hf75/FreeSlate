@@ -112,6 +112,16 @@ namespace FreeSlate.Xlsx.Pivot
         internal int DataOf(FilterDefinition filter) => PivotMarkup.Int(filter.Element!, "iMeasureHier") is not { } hierarchy ? filter.Data
             : Definition.DataFields.FindIndex(d => (uint)d.Field < (uint)Cache.Fields.Count && PivotMarkup.Int(Cache.Fields[d.Field].Element, "hierarchy") == hierarchy);
 
+        /// <summary>Has a filter above the table let one member through, or all; part of a change.</summary>
+        internal void ChoosePage(ModelEntry entry, int level, string? member, string caption)
+        {
+            Choose(entry, level, [], except: false);
+            var page = PageElement(ModelRenewal.Join(Cache, entry)[0])!;
+            page.SetAttributeValue("name", PivotMarkup.Encode(member));
+            page.SetAttributeValue("cap", PivotMarkup.Encode(caption));
+            Changed();
+        }
+
         internal void Answered(ModelAnswers answers) => (answered, kept) = (answers, null);
 
         /// <summary>What a name means in the model: "Products[Color]", "Dates[Calendar][Year]", "[Total]", the same in MDX, or the caption of a field the table shows.</summary>
@@ -399,14 +409,7 @@ namespace FreeSlate.Xlsx.Pivot
             {
                 var (entry, level) = Meaning!.Value;
                 var member = value == null ? null : PivotTable.Named(Table.Workbook, entry, level, [value])[0];
-                Table.Change(() =>
-                {
-                    Table.Choose(entry, level, [], except: false);
-                    var page = Table.PageElement(ModelRenewal.Join(Table.Cache, entry)[0])!;
-                    page.SetAttributeValue("name", PivotMarkup.Encode(member?.UniqueName ?? entry.All));
-                    page.SetAttributeValue("cap", PivotMarkup.Encode(member?.Caption ?? "All"));
-                    Table.Changed();
-                });
+                Table.Change(() => Table.ChoosePage(entry, level, member?.UniqueName ?? entry.All, member?.Caption ?? "All"));
             }
         }
 

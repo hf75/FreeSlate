@@ -35,6 +35,8 @@ static class ModelLoading
         book.AllOrNothing(() =>
         {
             made = book.Model.Load(query, Columns(fetched, book.Culture));
+            foreach (var column in made.Columns)
+                column.Format = Shown(column.Type, book.Culture);
             query.InModel(fetched);
         });
         return new RefreshResult(Connection(made!)) { ModelTable = made, Rows = fetched.Rows, Errors = fetched.Failing, Time = fetched.Time };
@@ -111,7 +113,23 @@ static class ModelLoading
         });
     }
 
-    /// <summary>A query's rows as columns of the model: whole and decimal numbers, money, dates with times, logical values; anything else is text (not measured: known of Excel's documentation).</summary>
+    /// <summary>
+    /// How a new column of a query is shown (measured with a query of a column of each of M's types: money in the currency of the system, here in the
+    /// workbook's; dates, logical values, all others in no format of their own).
+    /// </summary>
+    static string Shown(ModelType type, Culture culture) => type switch
+    {
+        ModelType.Date => "General Date",
+        ModelType.TrueFalse => "\"TRUE\";\"TRUE\";\"FALSE\"",
+        ModelType.Currency => $"#,0.00 \"{culture.CurrencySymbol}\";-#,0.00 \"{culture.CurrencySymbol}\";#,0.00 \"{culture.CurrencySymbol}\"",
+        _ => "",
+    };
+
+    /// <summary>
+    /// A query's rows as columns of the model: whole and decimal numbers, money, dates with times, logical values; anything else is text, also numbers in
+    /// a column of any type (measured with a column of each of M's types: durations are decimal numbers of days, times are dates on the first day, dates
+    /// with time zones lose these). A column of binary data Excel keeps without its content; here it is left out.
+    /// </summary>
     static List<(string Name, ModelData Data)> Columns(Fetched fetched, Culture culture)
     {
         var table = fetched.Table!;
@@ -156,6 +174,7 @@ static class ModelLoading
                 DateOnly day => day.ToDateTime(TimeOnly.MinValue),
                 DateTimeOffset at => at.DateTime,
                 TimeOnly time => First + time.ToTimeSpan(),
+                TimeSpan time => First + time,
                 _ => null,
             };
             return moment is { } said ? ModelValue.OfDate((said - First).Ticks / (double)TimeSpan.TicksPerDay) : ModelValue.Blank;
