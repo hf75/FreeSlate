@@ -1551,6 +1551,25 @@ areas:
           decides. No icon is written without its number; sets of Excel 2010 stand in alternate content. Pivot tables
           cannot be filtered so.
 
+      - id: filter.menu
+        title: What a filter's menu shows
+        description: >-
+          The list in the menu of a filter's button: the values of the column in their formats, sorted, dates as a tree
+          of years, months, days and times, the blanks, each with its box; the colors and icons to filter by and the
+          commands for texts, numbers or dates.
+        priority: P1
+        difficulty: 2
+        status: done
+        strategy: >-
+          Worksheet.FilterChoices and Table.FilterChoices give the lines with their values, how many rows they stand
+          for and whether these are shown; FilterChoices.Keep makes the filter of the lines ticked;
+          Workbook.GroupsFilterDates is the option for the tree (Sorting/FilterColumns.Menu.cs, `XlsxCheck small
+          commands`).
+        office: >-
+          Excel's menu cannot be read by a program: this follows Microsoft's description (10,000 values at most, the
+          commands by the kind of value there is most of) and what files say of filters made with it. Decided without
+          either: a time without a day is no part of the tree, a day has hours below it only where its times need them.
+
       - id: filter.sortState
         title: Sort state
         description: >-

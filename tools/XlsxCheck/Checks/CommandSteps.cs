@@ -17,6 +17,7 @@ sealed partial class CommandSteps : SmallSteps
     public override void Run(string folder)
     {
         FlashFill(folder);
+        FilterMenus();
     }
 
     /// <summary>A sheet of texts and numbers, row by row; a formula begins with =.</summary>
@@ -120,5 +121,83 @@ sealed partial class CommandSteps : SmallSteps
         clock.Restart();
         alike.Sheets[0].FlashFill("B1:B3");
         Is("many ways to say the same", true, clock.Elapsed.TotalSeconds < 1);
+    }
+
+    static string Said(IEnumerable<FilterChoice> lines) => string.Join(", ", lines.Select(l =>
+        (l.IsShown switch { true => "", false => "-", _ => "~" }) + l.Text + (l.Count > 1 ? "*" + l.Count : "") + (l.Parts.Count > 0 ? "(" + Said(l.Parts) + ")" : "")));
+
+    void FilterMenus()
+    {
+        using var book = Of(["Fruit", "Town", "Price"], ["pear", "Ulm", 2.5], ["Apple", "Bonn", 2.504], ["apple ", "Ulm", 12], [null, "Kiel", true], ["  ", "Ulm", "=1/0"], ["fig", "bonn", "n/a"], [7, null, -1]);
+        var sheet = book.Sheets[0];
+        Refused<InvalidOperationException>("a menu without a filter", () => sheet.FilterChoices(1));
+        sheet.Format("C2:C8", new FormatChange { NumberFormat = "0.00" });
+        sheet.AutoFilter("A1:C8");
+        Is("values that look alike are one, the blanks last", "7, Apple*2, fig, pear, (Blanks)*2", Said(sheet.FilterChoices(1).Values));
+        Is("numbers in their format, then texts, logical values, errors", "-1.00, 2.50*2, 12.00, n/a, TRUE, #DIV/0!", Said(sheet.FilterChoices(3).Values));
+        Is("the commands of most values", (FilterMenu.Text, FilterMenu.Number), (sheet.FilterChoices(1).Menu, sheet.FilterChoices(3).Menu));
+        Refused<ArgumentOutOfRangeException>("a column beyond", () => sheet.FilterChoices(4));
+
+        // What the columns' filters keep, one upon the other.
+        sheet.AutoFilter("A1:C8", 2, ColumnFilter.Equal("Ulm"));
+        Is("the rows of another column's filter", "apple, pear, (Blanks)", Said(sheet.FilterChoices(1).Values));
+        Is("one's own filter hides nothing from its list", "-Bonn*2, -Kiel, Ulm*3, -(Blanks)", Said(sheet.FilterChoices(2).Values));
+        var menu = sheet.FilterChoices(2);
+        sheet.AutoFilter("A1:C8", 2, FilterChoices.Keep(menu.Values.Where(l => l.Text is "Kiel" or "(Blanks)")));
+        Is("two lines ticked", "-Bonn*2, Kiel, -Ulm*3, (Blanks)", Said(sheet.FilterChoices(2).Values));
+        Is("the rows shown", "5 8", string.Join(' ', Enumerable.Range(1, 7).Where(r => !sheet.IsRowHidden(r)).Select(r => r + 1)));
+        Refused<ArgumentException>("no line ticked", () => FilterChoices.Keep([]));
+        sheet.ShowAllData();
+        sheet.HideRows(1, 1);
+        Is("a row hidden by hand", "7, Apple*2, fig, pear, (Blanks)*2", Said(sheet.FilterChoices(1).Values));
+
+        // Dates.
+        using var dates = Of(["Day", "Time"], [45000, 45000.25], [45366, 45000.5], [45001, 45000.500_694_444_444_4], [44000, 0.75], [45366, 45000.500_706_018_518_5], [null, "x"]);
+        sheet = dates.Sheets[0];
+        sheet.Format("A2:A9", new FormatChange { NumberFormat = "m/d/yyyy" });
+        sheet.Format("B2:B9", new FormatChange { NumberFormat = "m/d/yyyy h:mm" });
+        sheet.AutoFilter("A1:B9");
+        Is("dates as a tree, the latest year first", "2024*2(March*2(15*2)), 2023*2(March*2(15, 16)), 2020(June(18)), (Blanks)*3", Said(sheet.FilterChoices(1).Values));
+        Is("the commands for dates", FilterMenu.Date, sheet.FilterChoices(1).Menu);
+        Is("times below their day", "2023*4(March*4(15*4(06, 12*3(:00, :01*2(:00, :01))))), 1/0/1900 18:00, x, (Blanks)*2", Said(sheet.FilterChoices(2).Values));
+        var month = sheet.FilterChoices(1).Values[1].Parts[0];
+        sheet.AutoFilter("A1:B9", 1, FilterChoices.Keep([month.Parts[0], sheet.FilterChoices(1).Values[2]]));
+        Is("a day and a year ticked", "-2024*2(-March*2(-15*2)), ~2023*2(~March*2(15, -16)), 2020(June(18)), -(Blanks)*3", Said(sheet.FilterChoices(1).Values));
+        Is("the rows of them", "2 5", string.Join(' ', Enumerable.Range(1, 6).Where(r => !sheet.IsRowHidden(r)).Select(r => r + 1)));
+        dates.GroupsFilterDates = false;
+        Is("dates as values", "-(Blanks)*3", Said(sheet.FilterChoices(1).Values.TakeLast(1)));
+        Is("in their order", "6/18/2020, 3/15/2023, -3/16/2023, -3/15/2024*2, -(Blanks)*3", Said(sheet.FilterChoices(1).Values));
+        using (var again = Workbook.Open(dates.ToArray()))
+            Is("the option is saved", false, again.GroupsFilterDates);
+        dates.GroupsFilterDates = true;
+        dates.Culture = Culture.DeDE;
+        Is("in German", "2024*2(M\u00E4rz*2(15*2)), (Leere)*3", Said(new[] { sheet.FilterChoices(1).Values[0], sheet.FilterChoices(1).Values[^1] }).Replace("-", ""));
+
+        // Colors and icons.
+        using var looks = Of(["A", "B"], [1, 1], [2, 2], [3, 3], [4, 4]);
+        sheet = looks.Sheets[0];
+        sheet.AutoFilter("A1:B5");
+        var plain = sheet.FilterChoices(1);
+        Is("no colors", (0, 0, 0), (plain.CellColors.Count, plain.FontColors.Count, plain.Icons.Count));
+        sheet.Format("A3", new FormatChange { Fill = CellFill.Solid(StyleColor.FromRgb(0xFFFF00)) });
+        sheet.Format("A4", new FormatChange { FontColor = StyleColor.FromRgb(0xFF0000) });
+        sheet.AddConditionalFormat("B2:B5", ConditionalRule.IconSet("3Arrows"));
+        plain = sheet.FilterChoices(1);
+        Is("the colors that occur", "none FFFF00|automatic FF0000", string.Join(' ', plain.CellColors.Select(c => c?.ToString("X6") ?? "none")) + "|" + string.Join(' ', plain.FontColors.Select(c => c?.ToString("X6") ?? "automatic")));
+        Is("the icons", "3Arrows 1, 3Arrows 2, 3Arrows 3", string.Join(", ", sheet.FilterChoices(2).Icons.Select(i => $"{i!.Value.Set} {i.Value.Icon}")));
+
+        // A table's menu, and a long list.
+        using var large = Workbook.Create("Data");
+        sheet = large.Sheets[0];
+        sheet.SetValue(0, 0, "Key");
+        for (var r = 1; r <= 60_000; r++)
+            sheet.SetValue(r, 0, "Key " + r % 20_000);
+        var table = sheet.AddTable("A1:A60001");
+        var clock = Stopwatch.StartNew();
+        var long_ = table.FilterChoices("Key");
+        Is("10,000 values at most", (10_000, false), (long_.Values.Count, long_.IsComplete));
+        Is("in less than two seconds", true, clock.Elapsed.TotalSeconds < 2);
+        table.RemoveAutoFilter();
+        Refused<InvalidOperationException>("a table without a filter", () => table.FilterChoices(1));
     }
 }
