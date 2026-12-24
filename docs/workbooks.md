@@ -3,13 +3,15 @@
 FreeSlate opens Excel workbooks, calculates them, shows and prints their sheets, changes them as Excel does and saves
 them again. It has no window of its own: this is the engine a spreadsheet application puts its window around. The
 guide goes through what such an application needs, in the order it needs it. The samples belong together: each goes on
-with the `book` and the `sheet` of the ones before.
+with the `book` and the `sheet` of the ones before. Macros, Power Query and the data model have
+[a guide of their own](macros-queries-models.md).
 
 Rows and columns count from 0 (`sheet[0, 0]` is A1); most methods also take names of cells and ranges (`"A1"`,
 `"B2:D9"`, `"C:C"`, `"2:4"`). What Excel refuses throws an `InvalidOperationException` and leaves the workbook as it was.
 
 - [Opening and saving](#opening-and-saving)
 - [Values and formulas](#values-and-formulas)
+- [Pictures, check boxes and data types in cells](#pictures-check-boxes-and-data-types-in-cells)
 - [What a user types](#what-a-user-types)
 - [Formulas taken apart](#formulas-taken-apart)
 - [Showing a sheet](#showing-a-sheet)
@@ -19,7 +21,8 @@ Rows and columns count from 0 (`sheet[0, 0]` is A1); most methods also take name
 - [Tables, pivot tables, charts](#tables-pivot-tables-charts)
 - [Working together](#working-together)
 - [Pages](#pages)
-- [Functions of your own, macros, queries](#functions-of-your-own-macros-queries)
+- [Other formats](#other-formats)
+- [Functions of your own](#functions-of-your-own)
 - [How it is checked](#how-it-is-checked)
 - [What is missing](#what-is-missing)
 
@@ -47,11 +50,11 @@ var sheet = book.Sheets[0];
 | `.xlsx`, `.xlsm`, `.xltx`, `.xltm`, `.xlam`, also with a password | yes | yes |
 | `.ods` (OpenDocument, LibreOffice) | yes | yes, without a password |
 | `.csv` and other texts | yes | sheet by sheet, `SaveCsv` |
-| `.xls` | from Excel 2 of 1987 on | no |
-| `.xlsb` | yes | no |
+| `.xlsb`, also with a password | yes | yes |
+| `.xls`, also with a password | from Excel 2 of 1987 on | as Excel 97 to 2003 write it |
 
 `book.Save(path)` writes the kind the name asks for. What was not changed stays as it was, byte for byte, and so does
-what the engine does not act on: macros, queries, the data model, controls.
+what the engine does not act on. [Other formats](#other-formats) tells what an older format cannot hold.
 
 ## Values and formulas
 
@@ -75,9 +78,9 @@ Console.WriteLine(book.Evaluate("MAX(B:B)", sheet).Number);   // 4.5
 ```
 
 A cell gives a `CellValue`: a number, a text, a logical value, an error or nothing. `Calculate` calculates everything;
-`Recalculate` only what depends on the cells changed since. All functions of Excel's list are there but `FIELDVALUE`;
-functions that ask a server or a cube keep the values the file has. `book.WorksheetFunctions` lists them with their
-parameters, for a dialog.
+`Recalculate` only what depends on the cells changed since. All functions of Excel's list are there; those that ask a
+server keep the values the file has, those of cubes ask the workbook's data model. `book.WorksheetFunctions` lists them
+with their parameters, for a dialog.
 
 The engine calculates when it is told to. `CalculationMode` says when Excel would, `NeedsCalculation` whether anything
 waits; `sheet.Calculate` calculates one sheet or a range. `PrecisionAsDisplayed` makes every number what its cell shows,
@@ -93,6 +96,27 @@ Console.WriteLine(book.NeedsCalculation);               // True
 book.Recalculate();
 Console.WriteLine($"{sheet["G1"].Number} from {book.LinkSources[0].Path}");   // 2.5 from C:\Reports\Partner.xlsx
 ```
+
+## Pictures, check boxes and data types in cells
+
+A cell may hold more than a number or a text: an entity with fields, a picture, a link, a number with a format of its
+own. Formulas read the fields, sorts and filters go by them. Check boxes are a format of cells that hold TRUE or FALSE.
+
+```csharp
+var towns = book.AddSheet("Towns");
+towns["A1"] = RichValue.Entity("Oslo", [new RichField("Population", 700_000) { NumberFormat = "#,##0" }, new RichField("Country", "Norway")]);
+towns["A2"] = RichValue.Entity("Bern", [new RichField("Population", 135_000) { NumberFormat = "#,##0" }]);
+towns.Enter("B1", "=A1.Population");
+towns.InsertPictureInCell("C1", File.ReadAllBytes("flag.png"), "The flag of Norway");
+towns.AddCheckBoxes("D1:D2");
+towns.Toggle("D1");
+towns.Sort(RangeRef.Parse("A1:D2"), [new SortField(0) { Field = "Population" }], SortHeader.No);
+book.Recalculate();
+Console.WriteLine($"{towns.Text("A2")}: {towns.Text("B2")}, {towns["D2"]}");   // Oslo: 700,000, TRUE
+```
+
+`RichValue(cell)` gives what a cell holds with its fields. The function `IMAGE` and pictures from the web ask
+`book.PictureSource`, a function of yours from an address to the bytes of a picture: the engine fetches nothing itself.
 
 ## What a user types
 
@@ -169,6 +193,37 @@ Special". With `sheet.View = sheet.View with { Formulas = true }` the window sho
 A sheet can run from right to left: `View.RightToLeft` puts the first column at the right, in windows and on pages, and
 places and hit tests follow. Cells take their reading order from their text, or from `ReadingOrder` in a `FormatChange`.
 Phonetic guides belong to a text (`SetPhonetic`); `book.DrawsPhonetics` draws them where cells show them.
+
+`View.Mode` shows a sheet in Excel's three views. `PageLines` are the lines of the page break preview, `MovePageLine` does
+what dragging one does; in the page layout `HitTest` also tells headers and footers. `SetBackgroundPicture` puts a picture
+behind the cells, and `NewWindow` opens another window onto the workbook.
+
+```csharp
+var numbers = book.AddSheet("Numbers");
+for (var row = 0; row < 120; row++)
+    numbers.SetValue(row, 0, row + 1);
+numbers.MovePageLine(numbers.PageLines.First(l => l.Rows && l.Kind == PageLineKind.Automatic), 40);
+Console.WriteLine(string.Join(", ", numbers.PageLines.Where(l => l.Rows).Select(l => $"{l.Kind} {l.At}")));   // ByHand 40, Automatic 90, FirstEdge 0, LastEdge 120
+numbers.View = numbers.View with { Mode = SheetViewMode.PageLayout };
+```
+
+Controls of the Forms toolbar have a value, a linked cell and entries. `Click` and `Choose`, or the mouse of a
+`SheetWindow` (`Press`, `Move`, `Release`), change the control and its cell together. Every object can show a cell
+(`Formula`), call a macro (`Macro`) or carry a `Link`; `HitTest` names them, and your program acts on them.
+
+```csharp
+var form = book.AddSheet("Form");
+foreach (var (row, color) in new[] { "Red", "Green", "Blue" }.Index())
+    form[row, 7] = color;
+form.SetFormula("A2", "=INDEX(H1:H3,A1)");
+var colors = form.AddControl(ControlKind.DropDown, 20, 60, 90, 18);
+(colors.InputRange, colors.LinkedCell) = ("H1:H3", "A1");     // its entries, and the cell with the number of the chosen one
+var sign = form.AddTextBox("", 130, 60, 80, 24);
+(sign.Formula, sign.Macro) = ("=A2", "ShowColor");            // shows what the cell shows, and calls a macro of yours
+colors.Choose(2);                                             // as a click in the open list does
+book.Recalculate();
+Console.WriteLine($"{form["A1"].Number} {sign.Text}");        // 2 Green
+```
 
 ## Editing
 
@@ -334,16 +389,32 @@ sheet.PageSetup = sheet.PageSetup with { Orientation = PageOrientation.Landscape
 sheet.SetPrintTitles("1:1", null);
 using (var pdf = File.Create("sales.pdf"))
     PdfExport.FromWorkbook(book, pdf);
-
-book.Save("sales.xlsx");
-XlsxConverter.ToFile("sales.xlsx", "sales.html");       // the same pages in one HTML file
-book.Save("sales.ods");
 ```
 
-## Functions of your own, macros, queries
+Notes are printed as they are shown or on pages at the end, as `PageSetup.Notes` says; `XlsxConverter.ToFile` writes the
+same pages into one HTML file.
 
-The engine does not run VBA, Power Query, the data model (DAX), Python or anything that asks a server. Such workbooks
-open, show the values they were saved with, and are saved unharmed. The places to add these things later are there:
+## Other formats
+
+An `.xls` file holds 65,536 rows and 256 columns and knows less than Excel does today. `CompatibilityIssues` tells before
+saving what gets lost, what only later versions see and what looks different. Drawings, notes, controls and charts go into
+the file, too: what Excel 97 cannot draw is shown there with the nearest it has, and the original is kept beside it for
+later versions. An `.xlsb` file is smaller than the same workbook as `.xlsx` and holds the same.
+
+```csharp
+book.Save("sales.xlsx");
+book.Save("sales.xlsb", "wide open");                   // with a password
+book.Save("sales.ods");
+var lost = book.CompatibilityIssues().Where(i => i.Loss == CompatibilityLoss.Content).Select(i => i.Problem).ToHashSet();
+Console.WriteLine(lost.Contains(CompatibilityProblem.Slicers));   // True
+book.Save("sales.xls");
+using (var saved = Workbook.Open("sales.xlsb", password: "wide open"))
+    Console.WriteLine($"{saved.Format}: {saved.Sheets[0].Formula("E1")} is {saved.Sheets[0]["E1"].Number}");   // Binary: =SUMPRODUCT(B2:B4,C2:C4) is 123.75
+using (var saved = Workbook.Open("sales.xls"))
+    Console.WriteLine($"{saved.Format}: {saved.Sheets[0].Formula("E1")} is {saved.Sheets[0]["E1"].Number}");   // Excel97: =SUMPRODUCT(B2:B4,C2:C4) is 123.75
+```
+
+## Functions of your own
 
 ```csharp
 book.RegisterFunction("DOUBLED", call => call[0].Value.Number * 2);
@@ -352,9 +423,8 @@ book.Recalculate();
 Console.WriteLine(sheet["F10"].Number);                 // 42
 ```
 
-A formula that calls a function nobody registered keeps its value. `book.ReadPart("/xl/vbaProject.bin")` gives the VBA
-project of a file, `CodeName` the names macros use for the workbook and its sheets, `book.PartNames` everything else the
-file holds.
+A formula that calls a function nobody registered keeps its value. Functions of macros answer when the macros may run: see
+[macros, queries, data models](macros-queries-models.md).
 
 ## How it is checked
 

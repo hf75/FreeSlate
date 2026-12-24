@@ -59,6 +59,13 @@ public sealed partial class ExcelObjects : SmallSteps
         Is("a macro on the cells of a sheet", "Sheet1 120 2026 Variant() 40 Microsoft Excel -4162", book.Macros!.Run("Module1.Report", 2026).ToText());
         Is("the workbook has what it did", 120.0, book.Sheets[0]["A4"].Number);
         Refused<VbaException>("a macro there is not", () => book.Macros.Run("Module1.Nothing"));
+
+        // A workbook whose macro ran by itself can be opened in a program's own application, and only in one.
+        var excel = new ExcelApplication();
+        excel.Open(book);
+        Is("the workbook is open in the application of a program", true, excel.Workbooks.Contains(book));
+        Is("its macros run there", "Sheet1 120 7 Variant() 40 Microsoft Excel -4162", book.Macros.Run("Module1.Report", 7).ToText());
+        Refused<InvalidOperationException>("a second application", () => new ExcelApplication().Open(book));
     }
 
     void Quick()
