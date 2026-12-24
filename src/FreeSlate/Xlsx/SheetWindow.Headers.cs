@@ -63,7 +63,8 @@ public sealed partial class SheetWindow
                 return [];
             var (print, setup, places) = (pages.Print, Sheet.PageSetup, new List<PageTextPlace>());
             var (from, to) = setup.HeadersAlign ? (print.Left, print.PageWidth - print.Right) : (Paper.InchPixels(0.75), print.PageWidth - Paper.InchPixels(0.75));
-            var third = Math.Max(1, to - from) / 3.0;
+            // A line has room even where the header begins at the cells.
+            var (third, line) = (Math.Max(1, to - from) / 3.0, Paper.InchPixels(0.2) * pages.Unit);
             foreach (var down in pages.Down)
             foreach (var across in pages.Across)
             {
@@ -74,16 +75,19 @@ public sealed partial class SheetWindow
                 {
                     var text = footer ? headers.Footer : headers.Header;
                     var mirrored = HeaderFooter.Mirrored(print, text.ToString());
-                    // A line has room even where the header begins at the cells.
-                    var (begin, end) = footer ? (print.PageHeight - print.Bottom, print.PageHeight - Paper.InchPixels(print.Settings.Footer)) : (Paper.InchPixels(print.Settings.Header), print.Top);
-                    (begin, end) = footer ? (Math.Min(begin, end - Paper.InchPixels(0.2)), end) : (begin, Math.Max(end, begin + Paper.InchPixels(0.2)));
+                    // The window's rows are a little higher than the printer's: those of a full page reach over its margin.
+                    var cells = down.Start + PageLayout.Inside(print, pages.Unit, true, down.Lines, true, at.Device.RowHeight) + PageLayout.Lines(print, down.Lines, true).Sum(at.Device.RowHeight);
+                    var (begin, end) = footer
+                        ? (Math.Max(down.Start + (print.PageHeight - print.Bottom) * pages.Unit, cells), down.Start + (print.PageHeight - Paper.InchPixels(print.Settings.Footer)) * pages.Unit)
+                        : (down.Start + Paper.InchPixels(print.Settings.Header) * pages.Unit, down.Start + print.Top * pages.Unit);
+                    (begin, end) = footer ? (Math.Min(begin, end - line), end) : (begin, Math.Max(end, begin + line));
                     for (var part = 1; part <= 3; part++)
                     {
                         var side = mirrored ? 4 - part : part;
                         places.Add(new PageTextPlace
                         {
                             IsFooter = footer, Part = part, Page = number, Pages = kind, Text = part switch { 1 => text.Left, 2 => text.Center, _ => text.Right },
-                            Bounds = new WindowRect(left + (from + (side - 1) * third) * pages.Unit, down.Start + begin * pages.Unit, third * pages.Unit, (end - begin) * pages.Unit),
+                            Bounds = new WindowRect(left + (from + (side - 1) * third) * pages.Unit, begin, third * pages.Unit, end - begin),
                             Cell = new CellRef(down.Lines.First, across.Lines.First),
                         });
                     }
