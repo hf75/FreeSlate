@@ -170,7 +170,7 @@ sealed class ListObjectObject(Table table) : SheetPart(table.Sheet)
         t.Get("QueryTable As QueryTable", o => o.Query is { } query ? new QueryTableObject(query) : throw ExcelErrors.Failed());
         t.Get("SharePointURL As String", _ => throw ExcelErrors.Failed());
         t.Get("TableObject As TableObject", _ => throw ExcelErrors.Failed());
-        t.Get("XmlMap As XmlMap", _ => VbaValue.Nothing);
+        t.Get("XmlMap As XmlMap", o => o.Map is { } map ? new XmlMapObject(o.Book, map) : VbaValue.Nothing);
         t.Method("Refresh", (_, _) => throw ExcelErrors.MethodFailed("Refresh", "ListObject"));
         t.Method("Unlink", o => { _ = o.Own; });
         t.Method("UpdateChanges([iConflictType As XlListConflict = 0])", (_, _) => throw ExcelErrors.MethodFailed("UpdateChanges", "ListObject"));
@@ -188,7 +188,7 @@ sealed class ListObjectObject(Table table) : SheetPart(table.Sheet)
     Queries.QueryTable? Query => Own is var own ? own.Sheet.QueryTables.FirstOrDefault(q => ReferenceEquals(q.Table, own)) : null;
 
     /// <summary>The map of XML its columns belong to; null for a table without one.</summary>
-    XmlMap? Map => null;
+    XmlMap? Map => Own is var own && own.Sheet.Workbook.XmlMaps.Count > 0 ? own.Sheet.Workbook.XmlMaps.FirstOrDefault(m => m.Bindings.Any(b => b.Table?.Name == own.Name)) : null;
 
     /// <summary>A name gives formulas another word for the table; a text that is no name is kept as the table's title alone (measured).</summary>
     ValueTask Rename(string name)
@@ -276,6 +276,7 @@ sealed class ListColumnObject(TableColumn column) : SheetPart(column.Table.Sheet
         t.Get("_Default As String", o => o.Own.Name);
         t.Default("_Default");
         t.Get("Index As Long", o => o.Own.Index + 1);
+        t.Get("XPath As XPath", o => new XPathObject(o.Own.Table.Sheet, o.Own.DataRange.First, o));
         t.Get("Range As Range", o => new RangeObject(o.Own.Table.Sheet, o.Own.Range));
         t.Get("DataBodyRange As Range", o => o.Own.Table.IsEmpty ? VbaValue.Nothing : new RangeObject(o.Own.Table.Sheet, o.Own.DataRange));
         t.Get("Total As Range", o => o.Own.Table.TotalsRows == 0 ? VbaValue.Nothing : new RangeObject(o.Own.Table.Sheet, o.Own.Range with { Row = o.Own.Range.LastRow }));

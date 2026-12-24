@@ -53,4 +53,75 @@ public sealed partial class Worksheet
     }
 
     public IReadOnlyList<SheetRange> Dependents(string cell) => CellRef.Parse(cell) is var place ? Dependents(place.Row, place.Column) : [];
+
+    /// <summary>
+    /// A cell of the sheet whose formula needs its own result, by way of other cells perhaps (Worksheet.CircularReference, what Excel's status bar names); null where there is none, or where the
+    /// workbook lets formulas go round (<see cref="Workbook.Iterate"/>). What functions reach by themselves (OFFSET, INDIRECT) is not followed.
+    /// </summary>
+    public CellRef? CircularReference => Circle(null);
+
+    /// <summary>
+    /// The cell of a circle Excel names. Of a circle walked from the formula that closed it on, each formula followed by one it reads, it is the last but one; where that lies on another sheet, the next
+    /// before it on this one (measured with circles of one to four cells and of two sheets: questions/vba/vbaexcel3/16-rest).
+    /// </summary>
+    /// <param name="closed">The cell whose formula was entered last; null to go through the formulas of the sheet in their order.</param>
+    internal CellRef? Circle((Worksheet Sheet, CellRef Cell)? closed)
+    {
+        Load();
+        if (Workbook.Iterate)
+            return null;
+        var index = Workbook.Calculator.Index();
+        var seen = new HashSet<(Worksheet, CellRef)>();
+        var (path, places) = (new List<((Worksheet Sheet, CellRef Cell) At, IEnumerator<(Worksheet, CellRef)> Reads)>(), new Dictionary<(Worksheet, CellRef), int>());
+        return (closed is { } first ? Walk(first) : null) ?? Present([new RangeRef(0, 0, Grid.Rows - 1, Grid.Columns - 1)]).Where(c => HasFormula(c.Row, c.Column)).Select(c => Walk((this, c))).FirstOrDefault(c => c != null);
+
+        IEnumerator<(Worksheet, CellRef)> Reads((Worksheet Sheet, CellRef Cell) at)
+        {
+            ref readonly var cell = ref at.Sheet.Cells.Find(at.Cell.Row, at.Cell.Column);
+            return Unsafe.IsNullRef(in cell) || cell.Formula is not { } formula ? Enumerable.Empty<(Worksheet, CellRef)>().GetEnumerator()
+                : index.Precedents(at.Sheet, at.Cell.Row, at.Cell.Column, formula).OrderBy(p => p.Sheet.Index).ThenBy(p => p.Range.Row).ThenBy(p => p.Range.Column)
+                    .SelectMany(p => p.Sheet.Present([p.Range]).Where(c => p.Sheet.HasFormula(c.Row, c.Column)).Select(c => (p.Sheet, c))).GetEnumerator();
+        }
+
+        CellRef? Walk((Worksheet Sheet, CellRef Cell) start)
+        {
+            if (!seen.Add(start))
+                return null;
+            Enter(start);
+            while (path.Count > 0)
+            {
+                var (at, reads) = path[^1];
+                if (!reads.MoveNext())
+                {
+                    path.RemoveAt(path.Count - 1);
+                    places.Remove(at);
+                    continue;
+                }
+                var next = reads.Current;
+                if (places.TryGetValue(next, out var from))
+                {
+                    var circle = path.Skip(from).Select(p => p.At).ToList();
+                    // The last but one, those before it, and at the end the last.
+                    foreach (var one in circle.SkipLast(1).Reverse().Append(circle[^1]))
+                    {
+                        if (one.Sheet == this)
+                        {
+                            path.Clear();
+                            places.Clear();
+                            return one.Cell;
+                        }
+                    }
+                }
+                else if (seen.Add(next))
+                    Enter(next);
+            }
+            return null;
+        }
+
+        void Enter((Worksheet Sheet, CellRef Cell) at)
+        {
+            places[at] = path.Count;
+            path.Add((at, Reads(at)));
+        }
+    }
 }

@@ -45,6 +45,9 @@ sealed partial class WorksheetObject
         t.Get("CommentsThreaded As CommentsThreaded", o => new ThreadsObject(o.Sheet, null));
         t.Get("Hyperlinks As Hyperlinks", o => new HyperlinksObject(o.Sheet, null));
         t.Get("PageSetup As PageSetup", o => new PageSetupObject(o.Sheet));
+        // Whether the window draws dashed lines where pages end: remembered, as Excel does while the workbook is open, and not drawn.
+        t.Kept("DisplayPageBreaks As Boolean", false);
+        t.Harmless("DisplayPageBreaks");
         t.Get("HPageBreaks As HPageBreaks", o => new PageBreaksObject(o.Sheet, true));
         t.Get("VPageBreaks As VPageBreaks", o => new PageBreaksObject(o.Sheet, false));
         t.Method("ResetAllPageBreaks", o => o.Sheet.ClearPageBreaks());
@@ -70,6 +73,9 @@ sealed partial class SheetsObject
 {
     static partial void AddCells(VbaTypeBuilder<SheetsObject> t)
     {
+        // There are such, but nothing in them, whatever breaks the sheets have (measured).
+        t.Get("HPageBreaks As HPageBreaks", o => new NoPageBreaksObject(o, true));
+        t.Get("VPageBreaks As VPageBreaks", o => new NoPageBreaksObject(o, false));
     }
 }
 
@@ -80,6 +86,7 @@ sealed partial class WorkbookObject
         t.Get("Styles As Styles", o => new StylesObject(o.Book));
         t.Get("TableStyles As TableStyles", o => new TableStylesObject(o.Book));
         t.Get("IconSets As IconSets", o => new IconSetsObject(o.Book));
+        t.Method("DeleteNumberFormat(NumberFormat As String)", (o, a) => { o.Book.DeleteNumberFormat(a[0].ToText()); });
         t.Property("DefaultTableStyle", o => TableStyleObject.Usual(o.Book, o.Book.DefaultTableStyle), (o, value) => o.Book.DefaultTableStyle = TableStyleObject.Chosen(o.Book, value));
         t.Property("DefaultPivotTableStyle", o => TableStyleObject.Usual(o.Book, o.Book.DefaultPivotStyle), (o, value) => o.Book.DefaultPivotStyle = TableStyleObject.Chosen(o.Book, value));
     }

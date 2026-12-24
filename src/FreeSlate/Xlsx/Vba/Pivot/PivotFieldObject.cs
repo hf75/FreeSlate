@@ -28,19 +28,18 @@ sealed partial class PivotFieldObject : PivotPart
     public static readonly VbaType Described = VbaType.Of<PivotFieldObject>("PivotField", t =>
     {
         foreach (var name in new[] { "Name", "Caption", "Value", "_Default" })
-            t.Property(name + " As String", o => o.Named, (o, v) => o.Rename(name, v.ToText()));
+            t.Property(name + " As String", o => name == "Caption" ? o.Named : o.Unique ?? o.Named, (o, v) => o.Rename(name, v.ToText()));
         t.Default("_Default");
         t.Hide("_Default");
         t.Get("SourceName As String", o => o.Own.IsValues ? throw ExcelErrors.CannotGet("SourceName", "PivotField") : o.Own.SourceName);
-        t.Get("SourceCaption As String", o => o.Own.IsValues ? throw ExcelErrors.CannotGet("SourceCaption", "PivotField") : o.Own.SourceName);
+        t.Get("SourceCaption As String", o => o.Own.IsValues ? throw ExcelErrors.CannotGet("SourceCaption", "PivotField") : o.Own.Meaning is { } of ? of.Entry.FieldCaption(of.Level) : o.Own.SourceName);
         DescribePlace(t);
         DescribeValues(t);
         DescribeItems(t);
         DescribeLayout(t);
         DescribeOrder(t);
         t.Refused("ServerBased", "a source that sends one page at a time");
-        t.Refused("CubeField, CurrentPageList, CurrentPageName, DisplayAsCaption, DisplayAsTooltip, DisplayInReport, DrillTo, Hidden, HiddenItemsList, PropertyOrder, PropertyParentField, "
-            + "UseMemberPropertyAsCaption, VisibleItemsList, AddPageItem", "only a field of a cube has it");
+        DescribeCube(t);
         t.Get("MemberPropertyCaption As String", _ => throw ExcelErrors.CannotGet("MemberPropertyCaption", "PivotField"));
         t.Get("IsMemberProperty As Boolean", _ => false);
         t.Kept("DatabaseSort As Boolean", true);
@@ -86,12 +85,65 @@ sealed partial class PivotFieldObject : PivotPart
             Own.Caption = name;
     });
 
+    // ---- What it is in the data model
+
+    /// <summary>What the model calls it, "[Sales].[Region].[Region]"; null for a field of another table, and for that of the values.</summary>
+    internal string? Unique => Own.Meaning != null ? Own.SourceName : null;
+
+    bool IsShownMeasure => Own.Meaning is { Entry.IsMeasure: true } && Table.DataFields.Any(d => d.SourceField.Index == Own.Index);
+
+    ModelEntry Cube(string property) => Own.Meaning is { Entry: var entry } ? entry : throw ExcelErrors.CannotGet(property, "PivotField");
+
+    static void DescribeCube(VbaTypeBuilder<PivotFieldObject> t)
+    {
+        t.Get("CubeField As CubeField", o => new CubeFieldObject(o.Table, o.Cube("CubeField")));
+        t.Get("Hidden As Boolean", o => o.Cube("Hidden").IsMeasure ? false : o.Own.Orientation == PivotAxis.None);
+        t.Property("CurrentPageName As String", o => o.Chosen(o.Cube("CurrentPageName"), "PivotField"), async (o, v) => await o.ChooseAsync(o.Cube("CurrentPageName"), v.ToText(), "PivotField"));
+        // The members it shows by their whole names; an array with an empty text for all of them (measured).
+        t.Property("VisibleItemsList", o =>
+        {
+            var (names, except) = o.Table.Choice(o.Cube("VisibleItemsList"));
+            if (except)
+                names = [.. PivotTable.Members(o.Book, o.Own.Meaning!.Value.Entry, o.Own.Meaning!.Value.Level).Select(m => m.UniqueName).Except(names, StringComparer.OrdinalIgnoreCase)];
+            return CellValues.List([.. (names.Count > 0 ? names : [""]).Select(n => (VbaValue)n)]);
+        }, async (o, v) =>
+        {
+            _ = o.Cube("VisibleItemsList");
+            var names = PivotPlaces.Names(v)?.Where(n => n.Length > 0).ToArray() ?? [];
+            o.Set("VisibleItemsList", () =>
+            {
+                if (names.Length == 0)
+                    o.Own.ShowHiddenItems();
+                else
+                    o.Own.ShowOnly(names);
+            });
+            await o.UpdatedAsync();
+        });
+        t.Property("UseMemberPropertyAsCaption As Boolean", o => o.Cube("UseMemberPropertyAsCaption") == null, (_, _) => throw ExcelErrors.CannotSet("UseMemberPropertyAsCaption", "PivotField"));
+        // Those of a member property, which a data model has not, and the list of what is hidden (measured: 1004, read and set).
+        foreach (var signature in new[] { "HiddenItemsList", "CurrentPageList", "DisplayAsCaption As Boolean", "DisplayAsTooltip As Boolean", "DisplayInReport As Boolean", "PropertyOrder As Long" })
+        {
+            var name = signature.Split(' ')[0];
+            t.Property(signature, _ => throw ExcelErrors.CannotGet(name, "PivotField"), (_, _) => throw ExcelErrors.CannotSet(name, "PivotField"));
+        }
+        t.Get("PropertyParentField As PivotField", _ => throw ExcelErrors.CannotGet("PropertyParentField", "PivotField"));
+        t.Method("AddPageItem(Item As String, [ClearList])", async (o, a) =>
+        {
+            var own = o.Items("AddPageItem");
+            var names = a.Flag(1, false) || own.Meaning is not { } of ? [] : o.Table.Choice(of.Entry) is { Except: false } chosen ? chosen.Names : [];
+            o.Do("AddPageItem", () => own.ShowOnly([.. names.Append(a[0].ToText()).Distinct(StringComparer.OrdinalIgnoreCase)]));
+            await o.UpdatedAsync();
+            return default;
+        });
+        t.Refused("DrillTo", "hierarchies are opened item by item here");
+    }
+
     // ---- Where it stands
 
     static void DescribePlace(VbaTypeBuilder<PivotFieldObject> t)
     {
         // The field of the values stands nowhere as long as there is one data field only (measured).
-        t.Property("Orientation As XlPivotFieldOrientation", o => o.Data != null ? 4 : o.Own.IsValues && o.Table.DataFields.Count < 2 ? 0 : Axes.Of(o.Own.Orientation), (o, v) => o.Place(v.ToInt32()));
+        t.Property("Orientation As XlPivotFieldOrientation", o => o.Data != null || o.IsShownMeasure ? 4 : o.Own.IsValues && o.Table.DataFields.Count < 2 ? 0 : Axes.Of(o.Own.Orientation), (o, v) => o.Place(v.ToInt32()));
         // A Double, and the error value #N/A for a field on no axis (measured).
         t.Property("Position", o => o.Data != null ? (VbaValue)(double)o.Summed("Position").Position : o.Own.IsValues && o.Table.DataFields.Count < 2 ? throw ExcelErrors.CannotGet("Position", "PivotField")
             : o.Own.Orientation != PivotAxis.None && o.Own.Position is > 0 and var place ? (VbaValue)(double)place : VbaValue.Error(2042), (o, v) => o.Set("Position", () =>
@@ -289,7 +341,7 @@ sealed partial class PivotFieldObject : PivotPart
         t.Property("EnableMultiplePageItems As Boolean", o => o.Items("EnableMultiplePageItems").MultipleItems, (o, v) => o.Set("EnableMultiplePageItems", () => o.Items("EnableMultiplePageItems").MultipleItems = v.ToBoolean()));
         t.Property("IncludeNewItemsInFilter As Boolean", o => o.Items("IncludeNewItemsInFilter").IncludeNewItems, (o, v) => o.Set("IncludeNewItemsInFilter", () => o.Items("IncludeNewItemsInFilter").IncludeNewItems = v.ToBoolean()));
         t.Property("ShowAllItems As Boolean", o => o.Items("ShowAllItems").ShowAllItems, (o, v) => o.Set("ShowAllItems", () => o.Items("ShowAllItems").ShowAllItems = v.ToBoolean()));
-        t.Get("AllItemsVisible As Boolean", o => o.Items("AllItemsVisible") is var own && own.ChosenItem == null && own.Filters.Count == 0 && own.Items.All(i => i.Visible));
+        t.Get("AllItemsVisible As Boolean", o => o.Own.Meaning != null ? throw ExcelErrors.Invalid() : o.Items("AllItemsVisible") is var own && own.ChosenItem == null && own.Filters.Count == 0 && own.Items.All(i => i.Visible));
         t.Get("PivotFilters As PivotFilters", o => new PivotFiltersObject(o.Table, o.Items("PivotFilters")));
         t.Method("ClearAllFilters", async (o, _) => { o.Do("ClearAllFilters", o.Items("ClearAllFilters").ClearFilters); await o.UpdatedAsync(); return default; });
         t.Method("ClearLabelFilters", async (o, _) => { o.Do("ClearLabelFilters", o.Items("ClearLabelFilters").ClearLabelFilters); await o.UpdatedAsync(); return default; });
@@ -392,7 +444,7 @@ sealed partial class PivotFieldObject : PivotPart
         t.Method("_AutoSort(Order As Long, Field As String)", async (o, a) => { o.Sort(a[0], a[1].ToText()); await o.UpdatedAsync(); return default; });
         t.Hide("_AutoSort");
         t.Get("AutoSortOrder As Long", o => PivotChoices.Orders.Of(o.Items("AutoSortOrder").SortOrder));
-        t.Get("AutoSortField As String", o => o.Items("AutoSortField") is var own && own.SortedBy is { } by ? by.Caption : own.Caption);
+        t.Get("AutoSortField As String", o => o.Items("AutoSortField") is var own && own.SortedBy is { } by ? by.Caption : o.Unique ?? own.Caption);
         t.Get("AutoSortCustomSubtotal As Long", _ => 1);
         t.Refused("AutoSortPivotLine", "sorting by one line of the values");
         // The first or last items: a filter of its own in today's files.

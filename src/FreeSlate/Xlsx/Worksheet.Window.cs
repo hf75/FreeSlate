@@ -79,50 +79,57 @@ public sealed partial class Worksheet
         set
         {
             ArgumentNullException.ThrowIfNull(value);
-            if (value.Zoom is < 10 or > 400)
-                throw new ArgumentOutOfRangeException(nameof(value), value.Zoom, "The zoom is 10 to 400 percent.");
-            if (value.GridColor is < 0 or > 64)
-                throw new ArgumentOutOfRangeException(nameof(value), value.GridColor, "The palette has the colors 0 to 64.");
-            Check(value.TopLeft.Row, value.TopLeft.Column);
+            CheckView(value);
             var had = View;
             if (value == had)
                 return;
-            ChangeView(view =>
-            {
-                static string? Percent(double zoom, double usual) => zoom == usual ? null : zoom.ToString(CultureInfo.InvariantCulture);
-                var zoom = value.Zoom;
-                if (value.Mode != had.Mode)
-                {
-                    view.SetAttributeValue("view", value.Mode == SheetViewMode.Normal ? null : ModeNames[(int)value.Mode]);
-                    // The zoom each mode was left with is kept beside the one shown.
-                    if (had.Zoom != Usual(had.Mode))
-                        view.SetAttributeValue(ZoomNames[(int)had.Mode], had.Zoom);
-                    if (zoom == had.Zoom)
-                        zoom = (int)(SheetSections.Number(view, ZoomNames[(int)value.Mode]) ?? Usual(value.Mode));
-                }
-                view.SetAttributeValue("zoomScale", Percent(zoom, 100));
-                view.SetAttributeValue(ZoomNames[(int)value.Mode], Percent(zoom, Usual(value.Mode)));
-                SheetSections.Flag(view, "showGridLines", value.GridLines, true);
-                SheetSections.Flag(view, "defaultGridColor", value.GridColor == null, true);
-                view.SetAttributeValue("colorId", value.GridColor);
-                SheetSections.Flag(view, "showRowColHeaders", value.Headings, true);
-                SheetSections.Flag(view, "showZeros", value.Zeros, true);
-                SheetSections.Flag(view, "showFormulas", value.Formulas, false);
-                SheetSections.Flag(view, "rightToLeft", value.RightToLeft, false);
-                SheetSections.Flag(view, "showOutlineSymbols", value.OutlineSymbols, true);
-                SheetSections.Flag(view, "showRuler", value.Ruler, true);
-                SheetSections.Flag(view, "showWhiteSpace", value.WhiteSpace, true);
-                SheetSections.Flag(view, "zoomToFit", value.ZoomToFit, false);
-                if (value.DataTypeIcons != had.DataTypeIcons)
-                    RichMarkup.ShowIcons(view, value.DataTypeIcons);
-                view.SetAttributeValue("topLeftCell", value.TopLeft == default ? null : value.TopLeft.ToString());
-            });
+            ChangeView(view => WriteView(view, value, had));
             // The sheet's properties say of the outline's buttons too whether they show (measured).
             if (value.OutlineSymbols != had.OutlineSymbols)
                 SetOutline("showOutlineSymbols", value.OutlineSymbols);
-
-            static int Usual(SheetViewMode mode) => mode == SheetViewMode.PageBreaks ? 60 : 100;
         }
+    }
+
+    void CheckView(SheetView value)
+    {
+        if (value.Zoom is < 10 or > 400)
+            throw new ArgumentOutOfRangeException(nameof(value), value.Zoom, "The zoom is 10 to 400 percent.");
+        if (value.GridColor is < 0 or > 64)
+            throw new ArgumentOutOfRangeException(nameof(value), value.GridColor, "The palette has the colors 0 to 64.");
+        Check(value.TopLeft.Row, value.TopLeft.Column);
+    }
+
+    static void WriteView(XElement view, SheetView value, SheetView had)
+    {
+        static string? Percent(double zoom, double usual) => zoom == usual ? null : zoom.ToString(CultureInfo.InvariantCulture);
+        var zoom = value.Zoom;
+        if (value.Mode != had.Mode)
+        {
+            view.SetAttributeValue("view", value.Mode == SheetViewMode.Normal ? null : ModeNames[(int)value.Mode]);
+            // The zoom each mode was left with is kept beside the one shown.
+            if (had.Zoom != Usual(had.Mode))
+                view.SetAttributeValue(ZoomNames[(int)had.Mode], had.Zoom);
+            if (zoom == had.Zoom)
+                zoom = (int)(SheetSections.Number(view, ZoomNames[(int)value.Mode]) ?? Usual(value.Mode));
+        }
+        view.SetAttributeValue("zoomScale", Percent(zoom, 100));
+        view.SetAttributeValue(ZoomNames[(int)value.Mode], Percent(zoom, Usual(value.Mode)));
+        SheetSections.Flag(view, "showGridLines", value.GridLines, true);
+        SheetSections.Flag(view, "defaultGridColor", value.GridColor == null, true);
+        view.SetAttributeValue("colorId", value.GridColor);
+        SheetSections.Flag(view, "showRowColHeaders", value.Headings, true);
+        SheetSections.Flag(view, "showZeros", value.Zeros, true);
+        SheetSections.Flag(view, "showFormulas", value.Formulas, false);
+        SheetSections.Flag(view, "rightToLeft", value.RightToLeft, false);
+        SheetSections.Flag(view, "showOutlineSymbols", value.OutlineSymbols, true);
+        SheetSections.Flag(view, "showRuler", value.Ruler, true);
+        SheetSections.Flag(view, "showWhiteSpace", value.WhiteSpace, true);
+        SheetSections.Flag(view, "zoomToFit", value.ZoomToFit, false);
+        if (value.DataTypeIcons != had.DataTypeIcons)
+            RichMarkup.ShowIcons(view, value.DataTypeIcons);
+        view.SetAttributeValue("topLeftCell", value.TopLeft == default ? null : value.TopLeft.ToString());
+
+        static int Usual(SheetViewMode mode) => mode == SheetViewMode.PageBreaks ? 60 : 100;
     }
 
     static SheetView ReadView(XElement? view)

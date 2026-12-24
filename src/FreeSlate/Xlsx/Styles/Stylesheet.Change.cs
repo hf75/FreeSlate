@@ -520,6 +520,23 @@ public sealed partial class Stylesheet
         }
     }
 
+    /// <summary>What has a number format, cells and named styles, gets the usual one in its place.</summary>
+    internal void ForgetNumberFormat(string code)
+    {
+        Begin();
+        var given = numberFormats.Where(f => f.Value == code).Select(f => f.Key).ToHashSet();
+        if (given.Count == 0 || !cellFormats.Exists(f => given.Contains(f.NumberFormatId)) && !namedFormats.Exists(f => given.Contains(f.NumberFormatId)))
+            return;
+        foreach (var style in namedStyles.Where(s => given.Contains(namedFormats[s.FormatIndex].NumberFormatId)).ToList())
+            ChangeNamedStyle(style, new FormatChange { NumberFormat = "General" }, false);
+        Keeping();
+        for (var i = 0; i < cellFormats.Count; i++)
+        {
+            if (cellFormats[i] is var format && given.Contains(format.NumberFormatId))
+                Replace(i, Of(format) with { Number = 0 }, format.NamedFormatIndex, format.Own);
+        }
+    }
+
     /// <summary>Takes a named style away: its cell formats are Normal's in every part that was not their own (measured).</summary>
     internal void DeleteNamedStyle(NamedStyle style)
     {

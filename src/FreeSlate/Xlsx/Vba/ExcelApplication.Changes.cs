@@ -143,6 +143,9 @@ public sealed partial class ExcelApplication
     void Pend(Worksheet sheet, ReadOnlySpan<RangeRef> target)
     {
         Pend(sheet.Workbook);
+        // Where formulas go round, the one entered last tells which cell is named (ExcelApplication.CircularCell).
+        if (target.Length > 0 && target[^1].Last is var last && sheet.HasFormula(last.Row, last.Column))
+            entered = (sheet, last);
         if (!opened.Exists(static o => o.AllowsMacros && o.Machine != null))
             return;
         foreach (var range in target)

@@ -16,12 +16,19 @@ public sealed partial class DrawnSteps
     static Dictionary<string, string> Parts(Workbook book)
     {
         using var zip = new ZipArchive(new MemoryStream(book.ToArray()));
-        return zip.Entries.Where(e => e.FullName is not ("[Content_Types].xml" or "xl/_rels/workbook.xml.rels" or "xl/sharedStrings.xml" or "xl/styles.xml") && !e.FullName.StartsWith("docProps", StringComparison.Ordinal))
+        var parts = zip.Entries.Where(e => e.FullName is not ("[Content_Types].xml" or "xl/_rels/workbook.xml.rels" or "xl/sharedStrings.xml" or "xl/styles.xml" or "xl/model/item.data") && !e.FullName.StartsWith("docProps", StringComparison.Ordinal))
             .ToDictionary(e => e.FullName, e =>
             {
                 using var reader = new StreamReader(e.Open(), System.Text.Encoding.Latin1);
                 return Views().Replace(reader.ReadToEnd(), "");
             });
+        // The data model is written with new numbers of its own each time: what it holds.
+        if (book.Model is { } model)
+        {
+            parts["the data model"] = string.Join("; ", model.Tables.Select(t => $"{t.Name} {t.Rows}: {string.Join(", ", t.Columns.Select(c => c.Name))}; {string.Join(", ", t.Measures.Select(m => $"{m.Name}={m.Formula}"))}"))
+                + "; " + string.Join(", ", model.Relationships.Select(r => r.ToString()));
+        }
+        return parts;
     }
 
     [GeneratedRegex("<sheetViews.*?</sheetViews>|<(workbookView|calcPr)\\b[^>]*>", RegexOptions.Singleline)]

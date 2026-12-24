@@ -306,12 +306,11 @@ public sealed partial class ExcelApplication
     internal CellRef? CircularCell(Worksheet sheet)
     {
         Settle(sheet.Workbook);
-        CellRef? found = null;
-        FindCircular(sheet, ref found);
-        return found;
+        return sheet.Circle(entered is { } last && last.Sheet.Workbook == sheet.Workbook && last.Sheet.Index >= 0 ? last : null);
     }
 
-    static partial void FindCircular(Worksheet sheet, ref CellRef? found);
+    /// <summary>The cells that were given something last.</summary>
+    (Worksheet Sheet, CellRef Cell)? entered;
 
     // ---- Several sheets at once
 

@@ -77,6 +77,7 @@ sealed partial class RangeObject
         AddTables(t);
         AddDrawings(t);
         AddRichValues(t);
+        AddXml(t);
     }
 
     /// <summary>What pivot tables and queries give their cells: PivotTable, PivotCell, PivotField, PivotItem, LocationInTable, QueryTable.</summary>
@@ -84,6 +85,9 @@ sealed partial class RangeObject
 
     /// <summary>What drawings have of cells: CopyPicture.</summary>
     static partial void AddDrawings(VbaTypeBuilder<RangeObject> t);
+
+    /// <summary>What XML is bound to cells: XPath.</summary>
+    static partial void AddXml(VbaTypeBuilder<RangeObject> t);
 
     /// <summary>Pictures in cells, check boxes and data types.</summary>
     static partial void AddRichValues(VbaTypeBuilder<RangeObject> t);

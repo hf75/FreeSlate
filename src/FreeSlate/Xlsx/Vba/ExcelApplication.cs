@@ -29,6 +29,9 @@ public sealed partial class ExcelApplication
     {
         public Workbook Book { get; } = book;
 
+        /// <summary>Its windows by their numbers (<see cref="WindowsOf"/>).</summary>
+        public List<OpenWindow> Windows { get; } = [];
+
         /// <summary>The name of one that lies in no file: "Book1".</summary>
         public string Name { get; init; } = "";
 

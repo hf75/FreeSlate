@@ -12,7 +12,10 @@ static partial class ExcelLibrary
         {
             QueryTableObject.Described, QueryTablesObject.Described, QueryParametersObject.Described, QueryParameterObject.Described, ConnectionObject.Described, ConnectionsObject.Described, ConnectionRangesObject.Described,
             QueriesObject.Described, QueryObject.Described,
-        }.Concat(ConnectionPartObject.Described.Values))
+            ModelObject.Described, ModelTablesObject.Described, ModelTableObject.Described, ModelColumnsObject.Described, ModelColumnObject.Described, ModelRelationshipsObject.Described,
+            ModelRelationshipObject.Described, ModelMeasuresObject.Described, ModelMeasureObject.Described,
+            XmlMapsObject.Described, XmlMapObject.Described, XmlSchemasObject.Described, XmlSchemaObject.Described, XmlNamespacesObject.Described, XmlNamespaceObject.Described, XmlDataBindingObject.Described, XPathObject.Described,
+        }.Concat(ConnectionPartObject.Described.Values).Concat(ModelFormatObject.Described.Values))
         {
             l.Add(type);
         }
@@ -21,7 +24,17 @@ static partial class ExcelLibrary
 
 sealed partial class WorksheetObject
 {
-    static partial void AddQueries(VbaTypeBuilder<WorksheetObject> t) => t.Get("QueryTables As QueryTables", o => new QueryTablesObject(o.Sheet));
+    static partial void AddQueries(VbaTypeBuilder<WorksheetObject> t)
+    {
+        t.Get("QueryTables As QueryTables", o => new QueryTablesObject(o.Sheet));
+        t.Method("XmlDataQuery(XPath As String, [SelectionNamespaces], [Map]) As Range", (o, a) => XPathObject.Find(o.Sheet, a, true));
+        t.Method("XmlMapQuery(XPath As String, [SelectionNamespaces], [Map]) As Range", (o, a) => XPathObject.Find(o.Sheet, a, false));
+    }
+}
+
+sealed partial class RangeObject
+{
+    static partial void AddXml(VbaTypeBuilder<RangeObject> t) => t.Get("XPath As XPath", o => new XPathObject(o.Sheet, o.Area.First, o));
 }
 
 sealed partial class WorkbookObject
@@ -30,7 +43,26 @@ sealed partial class WorkbookObject
     {
         t.Get("Connections As Connections", o => new ConnectionsObject(o.Book));
         t.Get("Queries As Queries", o => new QueriesObject(o.Book));
+        t.Get("Model As Model", o => new ModelObject(o.Book));
+        t.Get("XmlMaps As XmlMaps", o => new XmlMapsObject(o.Book));
+        t.Get("XmlNamespaces As XmlNamespaces", o => new XmlNamespacesObject(o.Book));
+        t.Method("XmlImport(Url As String, ByRef ImportMap As XmlMap, [Overwrite], [Destination]) As XlXmlImportResult", (o, a) => o.ImportAsync(XmlMapsObject.TextOf(o.Excel, a[0].ToText()), a));
+        t.Method("XmlImportXml(Data As String, ByRef ImportMap As XmlMap, [Overwrite], [Destination]) As XlXmlImportResult", (o, a) => o.ImportAsync(a[0].ToText(), a));
+        t.Method("SaveAsXMLData(Filename As String, Map As XmlMap)", (_, _) => throw XmlMapsObject.CannotWrite());
         // Everything is fetched before the macro goes on; what a source refuses is an error of the macro after all others were filled (decided without measuring).
         t.Method("RefreshAll", (o, _) => HostSource.RefreshAsync(o.Excel, o.Book, () => o.Book.RefreshAsync()));
+    }
+    /// <summary>XML into the cells of a map, or, without one, into a new table at a place, whose map the caller gets.</summary>
+    async ValueTask<VbaValue> ImportAsync(string xml, VbaArguments a)
+    {
+        if (a.Object<XmlMapObject>(1) is { } given)
+            return await XmlMapsObject.ImportAsync(Excel, given.Map, xml, a.Has(2) ? a[2].ToBoolean() : null, "Workbook");
+        var to = a.Object<RangeObject>(3) ?? throw ExcelErrors.Invalid();
+        Excel.Settle(Book);
+        XmlMap? made = null;
+        XmlMapsObject.Try(() => made = to.Sheet.ImportXml(to.Area.First.ToString(), xml), "XmlImport", "Workbook");
+        a.Set(1, new XmlMapObject(Book, made!));
+        await Excel.Changed(to.Sheet, [.. made!.Bindings.Select(b => b.Range)]);
+        return 0;
     }
 }

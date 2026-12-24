@@ -93,5 +93,19 @@ sealed partial class WorksheetObject
 
 sealed partial class WorkbookObject
 {
-    static partial void AddDrawings(VbaTypeBuilder<WorkbookObject> t) => t.Get("Theme As OfficeTheme", o => new ThemeObject(o.Book));
+    static partial void AddDrawings(VbaTypeBuilder<WorkbookObject> t)
+    {
+        t.Get("Theme As OfficeTheme", o => new ThemeObject(o.Book));
+        t.Method("ApplyTheme(Filename As String)", (o, a) =>
+        {
+            try
+            {
+                o.Book.ApplyTheme(o.Excel.FileOf(a[0].ToText()) ?? throw ExcelErrors.MethodFailed("ApplyTheme", "Workbook"));
+            }
+            catch (InvalidDataException)
+            {
+                throw ExcelErrors.MethodFailed("ApplyTheme", "Workbook");
+            }
+        });
+    }
 }

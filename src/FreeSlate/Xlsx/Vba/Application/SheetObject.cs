@@ -67,7 +67,8 @@ abstract class SheetObject(Worksheet sheet) : SheetPart(sheet)
         t.Method($"SaveAs({Saving}, [Local])", async (o, a) => await o.SaveAsAsync(a));
         t.Method($"_SaveAs({Saving}, [Local])", async (o, a) => await o.SaveAsAsync(a));
         t.Method($"__SaveAs({Saving})", async (o, a) => await o.SaveAsAsync(a));
-        t.Refused("SetBackgroundPicture", "takes a picture from a file, which is not done here");
+        // No name takes the picture away (measured).
+        t.Method("SetBackgroundPicture(Filename As String)", (o, a) => o.Sheet.SetBackgroundPicture(a[0].ToText() is { Length: > 0 } name ? ShapesObject.Read(o.Excel, a, name) : null));
         t.Refused("MailEnvelope", "needs a program for mail");
         t.Refused("Scripts", "belongs to web pages of old, which are not written here");
 
