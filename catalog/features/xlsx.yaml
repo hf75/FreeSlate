@@ -4840,8 +4840,8 @@ areas:
           lists without end and want of memory end in an error of the formula and never in one of the process, and a run
           is cancelled by its token. The clock, the time zone, the region and everything outside come from IMashupHost,
           which gives nothing by itself. Values are public (MValue and its kinds): an application builds its own, and
-          functions too (MFunction.Of). The library has all 860 names Excel has; four of its functions are not there yet,
-          and a call of them says so. All of Table.* is there: a table is a stream of rows that knows what it was made of,
+          functions too (MFunction.Of). The library has all 860 names Excel has; one of them, Pdf.Tables, is not there
+          yet, and a call of it says so. All of Table.* is there: a table is a stream of rows that knows what it was made of,
           so that a step looks at the rows and columns it needs, and a million rows are filtered, grouped, joined or
           sorted in seconds. Texts, XML, JSON, pages of the web and workbooks are read by the engine's own readers
           (Csv.Document, Xml.Tables, Html.Table, Web.Page, Excel.Workbook, which reads .xls, .xlsb and .ods too); files,
@@ -4851,11 +4851,16 @@ areas:
           a table of the engine's (Resources/mashupRegions.bin, made from Excel's answers). Words
           are ordered by the alphabets of the system, with accents, scripts, Arabic letters, kana and signs as measured
           (Culture.Accents, Culture.Scripts), in the sorts and comparisons of cells too. Checked by XlsxCheck m against
-          Excel: of 13,131 expressions in tests/corpus/xlsx/questions/m 12,986 have the same value, type, metadata and
-          reason of error, 130 differ for reasons that stand in known.tsv, and to 15 Excel gave no answer; for addresses
-          the check opens a small site of its own that Excel reads. Without Excel by small m, m-tables and m-sources, and
-          by 400,000 expressions with random changes, which neither hang nor break it. Left: OData.Feed, Pdf.Tables,
-          SqlExpression.ToExpression and Value.Firewall; the names and descriptions Microsoft gives the types and
+          Excel: of 13,433 expressions in tests/corpus/xlsx/questions/m 13,257 have the same value, type, metadata and
+          reason of error, 130 differ for reasons that stand in known.tsv, and to 46 Excel gave no answer; for addresses
+          the check opens a small site of its own that Excel reads. Without Excel by small m, m-tables, m-sources,
+          m-odata and m-sql, and by 400,000 expressions with random changes, which neither hang nor break it.
+          OData.Feed (Sources/ODataSource, ODataModel) reads services of the versions 3 and 4 of the protocol that
+          answer in JSON, over the host's Send: what one offers, sets of entities page by page as far as somebody looks,
+          one entity, functions, values; what an entity leads to is asked for when it is opened, and steps on such a
+          table are worked out here and not by the service. SqlExpression.ToExpression (Sources/SqlSyntax, SqlFormula)
+          writes a statement as Excel does, and having, between, like, union and others that Excel does not get through
+          in the same way. Left: Pdf.Tables; the names and descriptions Microsoft gives the types and
           functions of its library are its texts and not here; Binary.Compress gives other bytes than Excel for the same content; rare
           letters, and Korean beside Chinese in East Asia, stand elsewhere than Windows has them.
           In the workbook: Workbook.Queries (src/FreeSlate/Xlsx/Queries) reads and writes the part with the queries
@@ -4888,6 +4893,12 @@ areas:
           `XlsxCheck small queryeditor`, which evaluates each step; the editor itself cannot be asked by a program, so
           the names and forms follow files, the documentation and what is known of it.
         office: >-
+          The older implementation of OData.Feed, which a formula without options gets, gives a length of time without
+          its days, a list where several values with properties stand together, and for "Customers(1)/Orders" all orders
+          there are; the one named "2.0", which the dialog writes, does none of this. A single entity another one leads
+          to is a record even where there is none. SqlExpression.ToExpression forgets the star where a column stands
+          beside it, puts rows in order by a column it has just renamed, and writes joins that Table.Join refuses for
+          tables that come from no database.
           Excel evaluates formulas in programs of its own, 32 bits wide, by .NET Framework's rules: halves are rounded
           up, texts are compared by their characters unless a comparer is given, and List.Sort is not stable, for equal
           items change places from 17 items on as Array.Sort has it. A name that means nothing is an error only for

@@ -337,7 +337,8 @@ public sealed partial class QueryEditor
             var type = function.Type == null ? "" : ", " + function.Type;
             var isOther = function.TakesTexts && !HoldsTexts(column);
             var isNamed = function.Function != null && !isOther;
-            isShort &= isNamed;
+            // The editor sets no blank before the names of functions alone, nor before the one that reads dates.
+            isShort &= isNamed || general == ColumnFunction.ParseDate;
             pairs.Add($"{{{Quoted(column)}, {(isNamed ? function.Function : "each " + function.Of(isOther ? $"Text.From(_, {Region})" : "_"))}{type}}}");
         }
         return Write(Word(function.Done.English, function.Done.German), input => $"Table.TransformColumns({input},{(isShort ? "" : " ")}{{{string.Join(", ", pairs)}}})");

@@ -1,0 +1,7 @@
+# What the keys of Excel's formula firewall give where nobody made it part a query.
+query Other = 5
+?! Value.Firewall("Section1/Other")
+?! Value.Firewall("Other")
+?! Value.Firewall("Section1/Nothing")
+?! try Value.Firewall("Section1/Nothing") otherwise 1
+?! Value.Firewall(null)

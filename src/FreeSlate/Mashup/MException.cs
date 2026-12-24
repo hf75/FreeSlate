@@ -72,5 +72,7 @@ public sealed class MException : Exception
     /// <summary>A source wants to know who asks, or does not let the user in: Excel ends the run with it and shows its dialog for permissions.</summary>
     internal static MException NotLetIn(string message, MValue detail) => new("DataSource.Error", message, detail) { EndsRun = true };
 
+    internal static MException NoPart(string key) => new("Formula.Firewall", $"\"{key}\" is no part of a query that was taken apart.") { EndsRun = true };
+
     internal static MException TooDeep() => new(ExpressionError, "The functions call each other too deeply.") { EndsRun = true };
 }

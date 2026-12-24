@@ -102,6 +102,6 @@ public sealed class MashupSourceSteps : SmallSteps
         Refused<MException>("a source the program has nothing for", () => Value("Table.RowCount(Oracle.Database(\"server\"))"));
         Is("a file", "2", Text(Value("Table.PromoteHeaders(Csv.Document(File.Contents(\"C:\\data\\a.csv\"), [Delimiter = \",\", Columns = 2, Encoding = 1252, QuoteStyle = QuoteStyle.None])){0}[b]")));
         Is("a file that is not there", "DataSource.NotFound", Text(Value("(try Csv.Document(File.Contents(\"C:\\data\\b.csv\")){0})[Error][Reason]")));
-        Refused<MException>("what is not there yet says so", () => Value("OData.Feed(\"https://a.test/\")"));
+        Refused<MException>("what is not there yet says so", () => Value("Pdf.Tables(#binary({}))"));
     }
 }

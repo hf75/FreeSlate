@@ -32,6 +32,10 @@ static class ConnectorSource
             MTable.Of(MTableType.Of(MRecordType.OfAny(MKeys.Of("Name", "Value"))), []));
         to.Function("SqlExpression.SchemaFrom", "(schema as any) as any", c =>
             throw (c[0] is MTable ? MException.Expression("The table comes from no database whose types it could tell.", MText.Of("NativeDefaultExpression")) : MException.NotOfType(c[0], MType.Table)));
+        // Excel writes it into queries it has taken apart to keep sources from each other, and knows the parts by these keys;
+        // in a formula of somebody else's it ends the run (measured).
+        to.Function("Value.Firewall", "(key as text) as any", c =>
+            throw MException.NoPart(c.Text(0)));
         to.Function("RData.FromBinary", "(stream as binary) as any", _ => throw MException.Format("The bytes are no data of R that can be read here."));
         // Excel counts what a run has read so far; here nobody does.
         var progress = MTable.Of(MTableType.OfAny(MKeys.Of("Data Source Type", "Data Source", "Rows Read", "Rows Written", "Bytes Read", "Bytes Written")), []);

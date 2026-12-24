@@ -132,6 +132,7 @@ sealed class QueryEditorSteps : SmallSteps
         Writes("Rounded Off", """Table.TransformColumns(Source, {{"Price", each Number.Round(_, 1), type number}})""", All + "Pens blue|Berlin|5|1.5|3/14/2026|3/14/2026 1:05:09 PM|null / Ink|Paris|2|7.2|12/31/2025|12/31/2025 11:59:59 PM|x / 5", e => e.Transform(ColumnFunction.Round(1), "Price"), 2);
         Writes("Extracted Year", """Table.TransformColumns(Source,{{"Day", Date.Year, Int64.Type}})""", All + "Pens blue|Berlin|5|1.5|2026|3/14/2026 1:05:09 PM|null / 5", e => e.Transform(ColumnFunction.Year, "Day"), 1);
         Writes("Extracted Month Name", """Table.TransformColumns(Source, {{"Day", each Date.MonthName(_), type text}})""", All + "Pens blue|Berlin|5|1.5|March|3/14/2026 1:05:09 PM|null / 5", e => e.Transform(ColumnFunction.MonthName, "Day"), 1);
+        Writes("Parsed Date", """Table.TransformColumns(Source,{{"At", each Date.From(DateTimeZone.From(_)), type date}})""", All + "Pens blue|Berlin|5|1.5|3/14/2026|3/14/2026|null / 5", e => e.Transform(ColumnFunction.ParseDate, "At"), 1);
         Writes("Extracted Date", """Table.TransformColumns(Source,{{"At", DateTime.Date, type date}})""", All + "Pens blue|Berlin|5|1.5|3/14/2026|3/14/2026|null / 5", e => e.Transform(ColumnFunction.DateOnly, "At"), 1);
         Writes("Calculated Sum", """List.Sum(Source[Count])""", "52", e => e.Calculate(ColumnStatistic.Sum, "Count"));
         Writes("Calculated Distinct Count", """List.NonNullCount(List.Distinct(Source[City]))""", "3", e => e.Calculate(ColumnStatistic.DistinctCount, "City"));

@@ -13,5 +13,7 @@ static class SourceLibrary
         WorkbookSource.Add(to);
         WebSource.Add(to);
         ConnectorSource.Add(to);
+        ODataSource.Add(to);
+        SqlFormula.Add(to);
     }
 }
