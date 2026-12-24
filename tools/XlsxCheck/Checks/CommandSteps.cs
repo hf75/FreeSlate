@@ -21,6 +21,7 @@ sealed partial class CommandSteps : SmallSteps
         FilterMenus();
         Arrows();
         Circles();
+        ApplyNames();
     }
 
     /// <summary>A sheet of texts and numbers, row by row; a formula begins with =.</summary>
@@ -323,5 +324,35 @@ sealed partial class CommandSteps : SmallSteps
         Is("255 at most", 255, sheet.Circles.Count);
         sheet.ClearCircles();
         Is("cleared", 0, sheet.Circles.Count);
+    }
+
+    void ApplyNames()
+    {
+        using var book = Of([null, "Jan", "Feb", "Mar", null, 10], ["North", 1, 2, 3], ["South", 4, 5, 6], ["West", 7, 8, 9], [], [], [], [], [null, null, "=C3*2", "=C3*2", null, null, null, "=F1*2+SUM(B2:C3)+Data!F1"]);
+        var sheet = book.Sheets[0];
+        foreach (var (name, cells) in new[] { ("Jan", "$B$2:$B$4"), ("Feb", "$C$2:$C$4"), ("Mar", "$D$2:$D$4"), ("North", "$B$2:$D$2"), ("South", "$B$3:$D$3"), ("Price", "$F$1") })
+            book.Names.Set(name, "=Data!" + cells);
+        book.History.Clear();
+        book.History.Begin("names");
+        Is("names put in", true, sheet.ApplyNames("A1"));
+        Is("a single name, crossings, a sheet stays", "=Price*2+SUM((North Jan):(South Feb))+Data!F1", sheet.EntryText(8, 7));
+        Is("the row and the column", "=South Feb*2", sheet.EntryText(8, 3));
+        Is("the column's own name left out", "=South*2", sheet.EntryText(8, 2));
+        book.Recalculate();
+        Is("the same value", 10.0, sheet[8, 3].Number);
+        Is("nothing more to replace", false, sheet.ApplyNames("A1"));
+        book.History.Undo();
+        Is("undone", "=C3*2,=C3*2,=F1*2+SUM(B2:C3)+Data!F1", string.Join(",", new[] { 2, 3, 7 }.Select(c => sheet.EntryText(8, c))));
+        book.History.Redo();
+        Is("done again", "=South*2", sheet.EntryText(8, 2));
+        book.History.Undo();
+        Is("some cells, some names", true, sheet.ApplyNames("D9:H9", ["Price"]));
+        Is("only that name", "=C3*2,=Price*2+SUM(B2:C3)+Data!F1", string.Join(",", new[] { 3, 7 }.Select(c => sheet.EntryText(8, c))));
+        Is("nothing left out", true, sheet.ApplyNames("C9:D9", use: new NameUse { OmitColumn = false, ColumnFirst = true }));
+        Is("both names, the column first", "=Feb South*2", sheet.EntryText(8, 2));
+        using (var again = Workbook.Open(book.ToArray()))
+            Is("saved", "=Feb South*2", again.Sheets[0].EntryText(8, 2));
+        sheet.Protect();
+        Refused<InvalidOperationException>("on a protected sheet", () => sheet.ApplyNames("A1"));
     }
 }

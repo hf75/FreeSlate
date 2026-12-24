@@ -45,6 +45,34 @@ sealed partial class RangeObject
             await target.SelectAsync();
             return target;
         });
+
+        t.Method("ApplyNames([Names], [IgnoreRelativeAbsolute], [UseRowColumnNames], [OmitColumn], [OmitRow], [Order], [AppendLast])", async (o, a) =>
+        {
+            bool Given(int i, bool standard) => a[i].IsMissing ? standard : a[i].ToBoolean();
+            var latest = o.Book.Names.LatestOn(o.Sheet);
+            IReadOnlyList<string> names = a[0].IsMissing ? latest : [.. a[0].AsArray is { } list ? Enumerable.Range(0, list.Length).Select(i => list.ElementAt(i).ToText()) : [a[0].ToText()], .. Given(6, false) ? latest : []];
+            var use = new NameUse
+            {
+                IgnoreRelativeAbsolute = Given(1, true), UseRowAndColumnNames = Given(2, true), OmitColumn = Given(3, true), OmitRow = Given(4, true),
+                ColumnFirst = !a[5].IsMissing && a[5].ToInt32() == 2,
+            };
+            bool done, known;
+            try
+            {
+                done = o.Sheet.ApplyNames(o.Areas, names, use, out known);
+            }
+            catch (InvalidOperationException)
+            {
+                throw ExcelErrors.MethodFailed("ApplyNames", "Range");
+            }
+            o.Book.Names.Latest(o.Sheet, names);
+            // Names nobody knows are no error, references nobody finds are (measured); nor is it one that a sheet has no names defined last.
+            if (!done && (known || o.Book.Names.Count == 0))
+                throw ExcelErrors.MethodFailed("ApplyNames", "Range");
+            if (done)
+                await o.Excel.Affected(o.Book);
+            return true;
+        });
     }
 
     static bool Removes(VbaArguments a) => !a[0].IsMissing && a[0].ToBoolean();

@@ -57,7 +57,6 @@ sealed partial class RangeObject
         foreach (var member in new[] { "AllocateChanges", "DiscardChanges", "ShowCard", "DialogBox" })
             t.Method(member, new Action<RangeObject>(_ => throw ExcelErrors.MethodFailed(member, "Range")));
         t.Unsupported("""
-            ApplyNames([Names], [IgnoreRelativeAbsolute], [UseRowColumnNames], [OmitColumn], [OmitRow], [Order], [AppendLast])
             AutoFormat([Format], [Number], [Font], [Alignment], [Border], [Pattern], [Width])
             CopyPicture([Appearance], [Format])
             Justify
