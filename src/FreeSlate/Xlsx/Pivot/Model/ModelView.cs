@@ -1,4 +1,6 @@
 using System.Xml.Linq;
+using FreeSlate.Xlsx.Model;
+using FreeSlate.Xlsx.Model.Mdx;
 
 namespace FreeSlate.Xlsx.Pivot;
 
@@ -77,15 +79,44 @@ sealed class ModelView
     public bool ValuesOnRows => Rows.Exists(p => p.Entry == null);
     public bool ValuesOnColumns => Columns.Exists(p => p.Entry == null);
 
-    /// <summary>The unique names of the members a field of a cache holds as its items (cachedUniqueNames).</summary>
-    public static string[] Names(PivotCacheField field)
+    /// <summary>The unique names of the members a field of a cache holds as its items; "" for one that has none. Not to be changed.</summary>
+    public static string[] Names(PivotCacheField field) => field.Members ??= Read(field);
+
+    /// <summary>
+    /// The names a file lists (cachedUniqueNames), or those that follow from the values. Excel lists them for a field only where they do not follow
+    /// (measured in one workbook: columns of texts, logical values and decimal numbers have no list, days have none either; one of whole numbers has,
+    /// whose 5 is &amp;[5] while a decimal 5 is &amp;[5.], and so have days with a time and the levels of a hierarchy).
+    /// </summary>
+    static string[] Read(PivotCacheField field)
     {
         var names = new string[field.Items.Count];
         Array.Fill(names, "");
+        var listed = false;
         foreach (var name in field.Element.Descendants(X15 + "cachedUniqueName"))
         {
+            listed = true;
             if (PivotMarkup.Int(name, "index") is { } index && (uint)index < (uint)names.Length)
                 names[index] = PivotMarkup.Decode((string?)name.Attribute("name")) ?? "";
+        }
+        if (listed || ModelFields.OwnHierarchy(field.Name) is not { } hierarchy)
+            return names;
+        for (var i = 0; i < names.Length; i++)
+        {
+            var value = field.Items[i];
+            // The items of a server are the names themselves, with captions beside them.
+            if (field.ItemCaption(i) != null)
+                names[i] = value.Kind == PivotValueKind.Text ? value.Text : "";
+            else if (value.Kind != PivotValueKind.Error)
+            {
+                names[i] = hierarchy + "." + Member.Key(value.Kind switch
+                {
+                    PivotValueKind.Number => ModelValue.Of(value.Number),
+                    PivotValueKind.Logical => ModelValue.Of(value.Logical),
+                    PivotValueKind.Date => ModelValue.OfDate(value.Number + (field.Cache.Workbook.Date1904 ? 1462 : 0)),
+                    PivotValueKind.Text => ModelValue.Of(value.Text),
+                    _ => ModelValue.Blank,
+                });
+            }
         }
         return names;
     }

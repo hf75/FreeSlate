@@ -60,7 +60,8 @@ sealed partial class ModelPivotWords
         switch (step[0])
         {
             case "drill-to":
-                Com.Call(table, "DrillTo", Com.Call(Com.Call(table, "PivotFields", Field(step[1])), "PivotItems", $"{(step[1].Count(c => c == '[') > 1 ? Field(step[1]) : Unique(step[1]))}.&[{step[2]}]"), Of(Unique(step[3])));
+                var shown = Com.Call(Com.Call(table, "PivotFields", Field(step[1])), "PivotItems", $"{(step[1].Count(c => c == '[') > 1 ? Field(step[1]) : Unique(step[1]))}.&[{step[2]}]")!;
+                Com.Call(table, "DrillTo", shown, Of(Unique(step[3])));
                 return true;
             case "define":
                 Com.Call(Com.Get(table, "CalculatedMembers"), "Add", step[1], step[2], Type.Missing, 1, false, (object?)Said(step, "folder") ?? Type.Missing, Said(step, "order") != "kept");

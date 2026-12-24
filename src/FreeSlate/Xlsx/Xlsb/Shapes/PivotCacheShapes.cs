@@ -351,7 +351,7 @@ static class PivotCacheShapes
     },
     PivotNames.Records, Shared, Group,
     new Shape("x14:cacheField", Brt.PCDField14, 0, x => { x.Skip(4); x.Bool32("ignore"); }).Of(0xE02, "{63CAB8AC-B538-458D-9797-405883B0398D}"),
-    new Shape("x15:cachedUniqueNames", Brt.BeginItemUniqueNames, Brt.EndItemUniqueNames, x => x.Skip(4),
+    new Shape("x15:cachedUniqueNames", Brt.BeginItemUniqueNames, Brt.EndItemUniqueNames, null,
         new Shape("x15:cachedUniqueName", Brt.ItemUniqueName, 0, x => { x.Skip(4); x.U32("index", null); x.Text("name"); }))
         .Of(0xF03, "{4F2E5C28-24EA-4EB8-9CBF-B6C8F9C3D259}")) { Inside = PivotNames.Write };
 
@@ -446,7 +446,7 @@ static class PivotCacheShapes
     new Shape("x14:cacheHierarchy", Brt.PCDH14, 0, x =>
     {
         x.Skip(4);
-        x.Flags(4, "flattenHierarchies measuresSet hierarchizeDistinct ignore -28");
+        x.Flags(1, "!flattenHierarchies measuresSet !hierarchizeDistinct ignore -4");
         Levels(x);
     }).Of(0xE02, "{8CF416AD-EC4C-4ABA-99F5-12A058AE0983}"),
     new Shape("x15:cacheHierarchy", Brt.PCDH15, 0, x => { x.Skip(4); x.U32("aggregatedColumn", null); }).Of(0xF03, "{B97F6D7D-B522-45F9-BDA1-12C45D357490}"));
@@ -530,7 +530,7 @@ static class PivotCacheShapes
         new Shape("x14:calculatedMember", Brt.BeginPCDCalcMem14, Brt.EndPCDCalcMem14, x =>
         {
             x.Skip(4);
-            x.Flags(1, "flattenHierarchies dynamicSet !hierarchizeDistinct -5");
+            x.Flags(1, "!flattenHierarchies dynamicSet !hierarchizeDistinct -5");
             x.Text("displayFolder", "");
             // A long expression stands here in full, a text of its own in markup.
             if (x.Writes)
@@ -608,14 +608,16 @@ static class PivotCacheShapes
         new Shape("queryCache", Brt.BeginPCDSDTCQueries, Brt.EndPCDSDTCQueries, x => x.Count("query"),
             new Shape("query", Brt.BeginPCDSDTCQuery, Brt.EndPCDSDTCQuery, x => x.Text("mdx"), Members)),
         new Shape("serverFormats", Brt.BeginPcdSFCIEntries, Brt.EndPCDSFCIEntries, x => x.Count("serverFormat"),
-            new Shape("serverFormat", Brt.PCDSFCIEntry, 0, x =>
-            {
-                // A language whose money it is, or a format.
-                if (x.Writes)
-                    x.Records.U8(x.Attribute("culture") != null ? 1 : 0).Text(XString.Decode(x.Attribute("culture") ?? x.Attribute("format") ?? ""));
-                else
-                    x.Text(x.U8(null) != 0 ? "culture" : "format");
-            })));
+            new Shape("serverFormat", Brt.PCDSFCIEntry, 0, ServerFormat)));
+
+    /// <summary>A language whose money it is, or a format.</summary>
+    internal static void ServerFormat(Exchange x)
+    {
+        if (x.Writes)
+            x.Records.U8(x.Attribute("culture") != null ? 1 : 0).Text(XString.Decode(x.Attribute("culture") ?? x.Attribute("format") ?? ""));
+        else
+            x.Text(x.U8(null) != 0 ? "culture" : "format");
+    }
 
     // ----------------------------------------------------------------------------------------------------------------
 

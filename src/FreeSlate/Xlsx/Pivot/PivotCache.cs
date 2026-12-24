@@ -371,6 +371,9 @@ public sealed class PivotCacheField
     /// <summary>The items the field's records share, in the order the cache keeps them (that of their first record).</summary>
     public IReadOnlyList<PivotValue> Items => items ??= ReadItems(Element.Element(Main + "sharedItems"), Cache.Workbook.Date1904);
 
+    /// <summary>What the data model calls the items (<see cref="ModelView.Names"/>), once somebody asked.</summary>
+    internal string[]? Members { get; set; }
+
     /// <summary>The items' markup as the cache keeps it.</summary>
     internal XElement? SharedItems => Element.Element(Main + "sharedItems");
 

@@ -306,6 +306,7 @@ static class PivotShapes
         x.NullableText("altTextSummary");
         x.NullableText("weightExpression");
     }, NewConditionalFormats).Of(0xE02, "{962EF5D1-5CA2-4c93-8EF4-DBF5C05439D2}"),
+    PivotValues.Formats, PivotValues.Values,
     new Shape("x15:pivotTableUISettings", Brt.BeginPivotTableUISettings, Brt.EndPivotTableUISettings, x => { x.Skip(4); x.Flags(1, "-2 relNeededHidden -5"); x.NullableText("sourceDataName"); },
         new Shape("x15:activeTabTopLevelEntity", Brt.FieldListActiveItem, 0, x => { x.Skip(4); x.U32("type"); x.Text("name"); })).Of(0xF03, "{E67621CE-5B39-4880-91FE-76760E9C1902}"),
     new Shape("xpdl:pivotTableDefinition16", Brt.BeginSXViewDefaults, Brt.EndSXViewDefaults, x =>

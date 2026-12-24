@@ -1995,6 +1995,10 @@ areas:
           make/56-model-dates and make/59-model-jumps, and without it by `XlsxCheck small modelpivots` and `small
           modelmore`. Reports on other OLAP cubes are shown with the cells the file has; a layout takes their items and
           values from Workbook.PivotAnswers. Left: pictures of key figures, member properties.
+        office: >-
+          Excel lists the unique names of a field's members in the cache (x15:cachedUniqueNames) only where they do not
+          follow from the values: texts, logical values, decimal numbers and days have no list ([Orders].[Part].&[1.E-1]
+          is that of 0.1, & alone that of a blank); whole numbers, days with a time and the levels of a hierarchy have.
 
       - id: pivot.whatIf
         title: What-if analysis on OLAP pivot tables
@@ -2023,7 +2027,8 @@ areas:
           (Pivot/PivotAnswers, SheetlessCharts, `XlsxCheck small pivot`). Worksheet.AddPivotChart makes a chart on the
           data model with a table behind it (Chart.PivotTable, Pivot/Model/ModelCharts), whose fields, filters, sets and
           groups change as those of a table on a sheet; the model calculates the values, a refresh renews them, and the
-          chart gets its series and categories. The table goes with its last chart. Held against Excel by
+          chart gets its series and categories. The table goes with its last chart. A binary workbook holds the values
+          and formats in the records Excel writes (Xlsb/Shapes/PivotValues). Held against Excel by
           make/58-model-charts, whose files Excel opens and saves with the same content. Left: the numbers under which
           Excel keeps the looks of series that come back (x:chartFormats), a copied chart shows the table of the first.
         office: >-

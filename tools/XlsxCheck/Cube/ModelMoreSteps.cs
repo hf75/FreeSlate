@@ -25,6 +25,8 @@ sealed partial class ModelMoreSteps : SmallSteps
         Charts();
         Typed();
         Jumps();
+        Unlisted();
+        AsBinary();
     }
 
     /// <summary>A workbook with the model of questions/cube/models/shop.txt and a sheet for tables.</summary>

@@ -150,6 +150,10 @@ sealed partial class ModelFields
         return null;
     }
 
+    /// <summary>The hierarchy a column has by itself, of its field: [Products].[Color] for "[Products].[Color].[Color]"; null for other fields.</summary>
+    public static string? OwnHierarchy(string field) =>
+        field.StartsWith('[') && Parts(field) is { Count: 3 } parts && Cube.Same(parts[1], parts[2]) ? Cube.Bracket(parts[0]) + "." + Cube.Bracket(parts[1]) : null;
+
     /// <summary>The parts of a name: 'My table'[Column] and [My table].[Column] have two; null for a text that is no such name.</summary>
     static List<string>? Parts(string name)
     {

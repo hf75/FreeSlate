@@ -117,7 +117,7 @@ namespace FreeSlate.Xlsx.Pivot
         {
             Choose(entry, level, [], except: false);
             var page = PageElement(ModelRenewal.Join(Cache, entry)[0])!;
-            page.SetAttributeValue("name", PivotMarkup.Encode(member));
+            page.SetAttributeValue("name", member == null ? null : PivotMarkup.Encode(member));
             page.SetAttributeValue("cap", PivotMarkup.Encode(caption));
             Changed();
         }

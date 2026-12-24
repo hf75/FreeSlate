@@ -293,7 +293,7 @@ static class WorkbookShapes
             x.U32("accuracyVersion");
         }).Of(0xE02, "{79F54976-1DA5-4618-B147-4CDE4B953A38}"),
         new Shape("x15:pivotCaches", Brt.BeginDecoupledPivotCacheIDs, Brt.EndDecoupledPivotCacheIDs, null,
-            new Shape("pivotCache", Brt.DecoupledPivotCacheID, 0, Linked())).Of(0xF03, "{841E416B-1EF1-43b6-AB56-02D37102CBD5}"),
+            new Shape("pivotCache", Brt.DecoupledPivotCacheID, 0, Linked(numbered: true))).Of(0xF03, "{841E416B-1EF1-43b6-AB56-02D37102CBD5}"),
         new Shape("x15:pivotTableReferences", Brt.BeginPivotTableRefs, Brt.EndPivotTableRefs, null, PivotReference).Of(0xF03, "{983426D0-5260-488c-9760-48F4B6AC55F4}"),
         new Shape("x15:timelineCachePivotCaches", Brt.BeginTimelineCachePivotCacheIDs, Brt.EndTimelineCachePivotCacheIDs, null,
             new Shape("pivotCache", Brt.TimelineCachePivotCacheID, 0, Linked(numbered: true))).Of(0xF03, "{A2CB5862-8E78-49c6-8D9D-AF26E26ADB89}"),
