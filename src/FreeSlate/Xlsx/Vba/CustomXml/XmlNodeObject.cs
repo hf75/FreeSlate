@@ -8,7 +8,7 @@ namespace FreeSlate.Xlsx.Vba;
 /// <summary>
 /// A node of a custom XML part: an element, an attribute, a text. The numbers of the errors are Excel's (measured); a node that was deleted still says its name and its kind, and nothing else.
 /// </summary>
-sealed class XmlNodeObject(XmlSource source, XmlNode node) : ExcelObject
+sealed class XmlNodeObject(XmlSource source, XmlNode node, VbaObject? from = null) : ExcelObject
 {
     const int Element = 1, Attribute = 2, Text = 3, CData = 4, Instruction = 7, Comment = 8, Document = 9;
     const string Making = "[Name As String], [NamespaceURI As String], [NodeType As MsoCustomXMLNodeType = 1], [NodeValue As String]";
@@ -62,7 +62,8 @@ sealed class XmlNodeObject(XmlSource source, XmlNode node) : ExcelObject
 
     public override ExcelApplication Excel => ExcelApplication.Of(source.Book);
 
-    public override VbaObject? Parent => new XmlPartObject(source);
+    /// <summary>What it was asked of: a node, a collection of nodes, or the part (measured).</summary>
+    public override VbaObject? Parent => from ?? new XmlPartObject(source);
 
     XmlSource Source => source;
 
@@ -84,7 +85,7 @@ sealed class XmlNodeObject(XmlSource source, XmlNode node) : ExcelObject
 
     int Kind => node switch { XmlElement => Element, XmlAttribute => Attribute, XmlCDataSection => CData, XmlProcessingInstruction => Instruction, XmlComment => Comment, XmlDocument => Document, _ => Text };
 
-    XmlNodeObject? Of(XmlNode? other) => other == null ? null : new XmlNodeObject(source, other);
+    XmlNodeObject? Of(XmlNode? other) => other == null ? null : new XmlNodeObject(source, other, this);
 
     /// <summary>The nodes an XPath finds.</summary>
     public static List<XmlNode> Select(XmlSource source, XmlNode from, string path)
@@ -152,7 +153,9 @@ sealed class XmlNodeObject(XmlSource source, XmlNode node) : ExcelObject
             switch (type)
             {
                 case Element:
-                    var element = document.CreateElement("", XmlConvert.VerifyNCName(name), uri);
+                    // A name with a prefix needs a namespace (measured).
+                    var (prefix, local) = name.Split(':') is [var before, var after] && uri.Length > 0 ? (XmlConvert.VerifyNCName(before), after) : ("", name);
+                    var element = document.CreateElement(prefix, XmlConvert.VerifyNCName(local), uri);
                     if (value.Length > 0)
                         element.AppendChild(document.CreateTextNode(Said(value, null)));
                     return element;
@@ -284,9 +287,9 @@ sealed class XmlNodesObject(XmlSource source, List<XmlNode> nodes, VbaObject? pa
     public static readonly VbaType Described = VbaType.Of<XmlNodesObject>("CustomXMLNodes", t =>
     {
         t.Get("Count As Long", o => o.Nodes.Count);
-        t.Get("Item(Index As Long) As CustomXMLNode", (o, a) => ArgumentReading.Place(a[0], o.Nodes.Count) is >= 0 and var place ? new XmlNodeObject(o.Source, o.Nodes[place]) : throw ExcelErrors.OutOfRange());
+        t.Get("Item(Index As Long) As CustomXMLNode", (o, a) => ArgumentReading.Place(a[0], o.Nodes.Count) is >= 0 and var place ? new XmlNodeObject(o.Source, o.Nodes[place], o) : throw ExcelErrors.OutOfRange());
         t.Default("Item");
-        t.Each(o => o.Nodes.Select(n => new XmlNodeObject(o.Source, n)));
+        t.Each(o => o.Nodes.Select(n => new XmlNodeObject(o.Source, n, o)));
         t.Inherits(Shared);
     });
 

@@ -31,8 +31,8 @@ sealed class CustomXmlTree
     /// <summary>Whether something was changed that the part does not say yet.</summary>
     public bool Changed { get; set; }
 
-    /// <summary>All prefixes in their order: the tree's own, those added, and xml.</summary>
-    public IEnumerable<(string Prefix, string Uri)> Prefixes => [.. own, .. added, ("xml", Reserved)];
+    /// <summary>All prefixes in their order: the tree's own, xml, and those added.</summary>
+    public IEnumerable<(string Prefix, string Uri)> Prefixes => [.. own, ("xml", Reserved), .. added];
 
     /// <summary>The namespaces the XML has, in the order it names them.</summary>
     public IEnumerable<string> Namespaces => own.Select(p => p.Uri);
@@ -159,7 +159,7 @@ sealed class CustomXmlTree
                     at.AppendChild(Document.CreateProcessingInstruction(reader.Name, Lines(reader.Value)));
                     break;
                 case XmlNodeType.XmlDeclaration when into is XmlDocument:
-                    at.AppendChild(Document.CreateXmlDeclaration("1.0", null, reader.GetAttribute("standalone")));
+                    at.AppendChild(Document.CreateXmlDeclaration("1.0", reader.GetAttribute("encoding") is { } said && said.Equals("utf-16", StringComparison.OrdinalIgnoreCase) ? said : null, reader.GetAttribute("standalone")));
                     break;
             }
         }
@@ -333,7 +333,8 @@ sealed class CustomXmlTree
         switch (node)
         {
             case XmlDeclaration declaration:
-                to.Append("<?xml version=\"1.0\"").Append(declaration.Standalone is { Length: > 0 } alone ? $" standalone=\"{alone}\"" : "").Append("?>");
+                // Of the encodings only that of the text itself stays (measured with utf-8 and utf-16).
+                to.Append("<?xml version=\"1.0\"").Append(declaration.Encoding is { Length: > 0 } encoding ? $" encoding=\"{encoding}\"" : "").Append(declaration.Standalone is { Length: > 0 } alone ? $" standalone=\"{alone}\"" : "").Append("?>");
                 break;
             case XmlAttribute attribute:
                 Attribute(to, attribute);

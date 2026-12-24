@@ -33,7 +33,7 @@ public sealed partial class ExcelApplication
         public List<OpenWindow> Windows { get; } = [];
 
         /// <summary>The name of one that lies in no file: "Book1".</summary>
-        public string Name { get; init; } = "";
+        public string Name { get; set; } = "";
 
         /// <summary>Whether its macros may run by themselves: events, functions in formulas.</summary>
         public bool AllowsMacros { get; set; }

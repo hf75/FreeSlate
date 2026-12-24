@@ -282,7 +282,8 @@ public sealed partial class ExcelApplication
     /// <summary>Raises an event of a sheet: for the sheet itself, for its workbook, whose event has the sheet before the arguments, and for the application.</summary>
     internal async ValueTask RaiseAsync(Worksheet sheet, string name, string shared, params VbaValue[] arguments)
     {
-        if (!Listens(name, shared))
+        // Nobody hears of what happens on macro sheets but that they are made (measured).
+        if (!Listens(name, shared) || sheet.Kind == SheetKind.Macro)
             return;
         var target = ObjectOf(sheet);
         await RaiseAsync(target, name, arguments);

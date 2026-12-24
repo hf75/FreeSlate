@@ -2660,8 +2660,9 @@ areas:
           some 150 commands on cells, looks, names, sheets, windows and files. Files, programs and keys are asked of
           the host, which refuses by default; CALL, REGISTER, DDE, FOPEN and its like, mail and
           printing are refused always. ExcelApplication.MacroSheetStepLimit and a token end what does not end, and
-          RunsMacroSheets turns all of it off. A run is one step of the history. Checked by small macro-sheets and the
-          questions in questions/vba/macrorest (1,025 of 1,050 answers about them as Excel gives them). Missing: the
+          RunsMacroSheets turns all of it off. A run is one step of the history. Sheets.Add and Workbooks.Add make
+          the international kind as well (type 4). Checked by small macro-sheets and the questions in
+          questions/vba/macrorest (1,025 of 1,050 answers about them as Excel gives them). Missing: the
           commands of charts, pivot tables, menus and toolbars, DIALOG.BOX, and the forms of commands that open
           Excel's own dialogs (FORMULA.FIND?); these raise an error that names them.
         office: >-
@@ -2671,7 +2672,9 @@ areas:
           way (bx in files). An IF of a block is TRUE; FOR leaves the first value too much; a missing argument is
           #N/A, and a text for a number #VALUE!. HALT ends the macro of a module that called, too, with error 40040. A
           command that fails is #VALUE!, and with ERROR(FALSE) the macro goes on. Application.Run gives whole numbers
-          back as Double. !B2 is the cell of the active sheet, and only macro sheets and names may have it. Excel
+          back as Double. !B2 is the cell of the active sheet, and only macro sheets and names may have it. Macros
+          hear that a macro sheet was made, and of nothing else that happens on it (NewSheet, but no Activate, Change or
+          SelectionChange). Excel
           refuses a name with GET.CELL when it is given with A1 cells (error 1004) and takes it with R1C1 cells; here
           both are taken.
 
@@ -4923,7 +4926,7 @@ areas:
           namespaces, nothing is checked against their text. Range.CopyFromRecordset takes any object of the program
           with the members the record sets of ADO have (EOF, MoveNext, Fields with Count and Item), Modules.Add makes
           a module as Excel 5 did, which Sheets does not count here, and Workbooks.Add makes workbooks of one chart
-          sheet or macro sheet (small macro-rest). Macros of Excel 4 run as well (sheetkind.macroSheets), and dialog
+          sheet or macro sheet, called like that sheet (small macro-rest). Macros of Excel 4 run as well (sheetkind.macroSheets), and dialog
           sheets are shown (sheetkind.dialogSheets). Missing: document inspectors, Range.AutoFormat and pictures of
           headers. Dialogs run: the library
           of Microsoft Forms with its 29 classes (1,034 members, three of them refused), the controls as they work,

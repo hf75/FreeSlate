@@ -116,18 +116,34 @@ public sealed class MacroRestSteps : SmallSteps
         var excel = new ExcelApplication(new Quiet());
         var book = Workbook.Create("Data");
         excel.Open(book);
-        Is("workbooks of one sheet", "Chart1 Chart 1 0|Macro1 3 1 1|Dialog 1004", Run(excel, book, """
+        Is("workbooks of one sheet", "Chart1 Chart 1 0|Macro1 3 1 1 Macro1|Macro1 4 1 1 Macro2|Dialog 1004", Run(excel, book, """
             Function Ask()
                 Dim b As Object
                 Set b = Workbooks.Add(-4109)
                 Ask = b.Sheets(1).Name & " " & TypeName(b.Sheets(1)) & " " & b.Sheets.Count & " " & b.Worksheets.Count
                 Set b = Workbooks.Add(3)
                 Ask = Ask & "|" & b.Sheets(1).Name & " " & b.Sheets(1).Type & " " & b.Sheets.Count & " " & b.Excel4MacroSheets.Count
+                Ask = Ask & " " & b.Name
+                Set b = Workbooks.Add(4)
+                Ask = Ask & "|" & b.Sheets(1).Name & " " & b.Sheets(1).Type & " " & b.Excel4MacroSheets.Count & " " & b.Excel4IntlMacroSheets.Count & " " & b.Name
                 On Error Resume Next
                 Set b = Workbooks.Add(-4116)
                 Ask = Ask & "|Dialog " & Err.Number
             End Function
             """).ToText());
+        var made = excel.Workbooks[^1];
+        foreach (var format in new[] { WorkbookFormat.OpenXml, WorkbookFormat.Binary })
+        {
+            var again = Workbook.Open(made.ToArray(format));
+            Is("the international kind is kept, " + format, "Macro1 Macro 4", $"{again.Sheets[0].Name} {again.Sheets[0].Kind} {TypeOf(again)}");
+        }
+
+        static string TypeOf(Workbook book)
+        {
+            var excel = new ExcelApplication(new Quiet());
+            excel.Open(book);
+            return excel.Object.Call("ActiveSheet").AsObject!.Call("Type").ToText();
+        }
     }
 
     void Records()

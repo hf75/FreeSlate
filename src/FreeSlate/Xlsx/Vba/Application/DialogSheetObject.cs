@@ -10,6 +10,10 @@ sealed class DialogSheetObject(Worksheet sheet) : SheetObject(sheet)
     {
         Describe(t, "DialogSheet");
         t.Get("ProtectScenarios As Boolean", _ => false);
+        t.Get("PageSetup As PageSetup", o => new PageSetupObject(o.Sheet));
+        // Nobody scrolls or selects cells there (measured: 0 and an empty text).
+        t.Get("EnableSelection As XlEnableSelection", _ => 0);
+        t.Get("ScrollArea As String", _ => "");
         t.Get("Shapes As Shapes", o => new ShapesObject(o.Sheet));
         foreach (var plural in OldObject.Kinds.Select(k => k.Plural).Append("DrawingObjects"))
         {
@@ -62,6 +66,7 @@ sealed class DialogFrameObject(SheetDrawing drawing) : SheetPart(drawing.Sheet)
         t.Property("Height As Double", o => o.Drawing.Height, (o, value) => o.Put(o.Drawing.Left, o.Drawing.Top, o.Drawing.Width, value.ToDouble()));
         foreach (var name in new[] { "Caption As String", "Text As String" })
             t.Property(name, o => o.Drawing.Control!.Text, (o, value) => o.Drawing.Control!.Text = value.ToText());
+        t.Get("Characters([Start], [Length]) As Characters", (o, a) => DrawnCharactersObject.Of(o, o.Book, [o.Drawing.Words], a));
         t.Property("Name As String", o => ShapeNames.Told(o.Drawing), (o, value) => ShapeObject.Rename(o.Excel, o.Drawing, value.ToText() is { Length: > 0 } name ? name : throw ExcelErrors.CannotSet("Name", "DialogFrame")));
         t.Property("OnAction As String", o => ControlMembers.ActionOf(o.Drawing), (o, value) => ControlMembers.SetAction(o.Drawing, value.ToText()));
         t.Property("Locked As Boolean", o => o.Drawing.Locked, (o, value) => o.Drawing.Locked = value.ToBoolean());

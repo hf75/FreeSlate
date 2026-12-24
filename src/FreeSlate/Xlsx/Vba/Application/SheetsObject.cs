@@ -36,7 +36,7 @@ sealed partial class SheetsObject(Workbook book, SheetGroup group, IReadOnlyList
     static partial void AddCells(VbaTypeBuilder<SheetsObject> t);
 
     /// <summary>The number of a sheet's kind (XlSheetType).</summary>
-    public static int TypeOf(Worksheet sheet) => sheet.Kind switch { SheetKind.Chart => -4109, SheetKind.Macro => 3, SheetKind.Dialog => -4116, _ => -4167 };
+    public static int TypeOf(Worksheet sheet) => sheet.Kind switch { SheetKind.Chart => -4109, SheetKind.Macro => sheet.Workbook.IsInternational(sheet) ? 4 : 3, SheetKind.Dialog => -4116, _ => -4167 };
 
     public override VbaType Type => Described;
 
@@ -47,6 +47,8 @@ sealed partial class SheetsObject(Workbook book, SheetGroup group, IReadOnlyList
         SheetGroup.Worksheets => [.. Book.Sheets.Where(s => s.Kind == SheetKind.Worksheet)],
         SheetGroup.Charts => [.. Book.Sheets.Where(s => s.Kind == SheetKind.Chart)],
         SheetGroup.Macros => [.. Book.Sheets.Where(s => s.Kind == SheetKind.Macro)],
+        // The other collection has those of both kinds (measured).
+        SheetGroup.InternationalMacros => [.. Book.Sheets.Where(Book.IsInternational)],
         SheetGroup.Dialogs => [.. Book.Sheets.Where(s => s.Kind == SheetKind.Dialog)],
         _ => [],
     };
@@ -82,7 +84,7 @@ sealed partial class SheetsObject(Workbook book, SheetGroup group, IReadOnlyList
         SheetGroup.Macros or SheetGroup.InternationalMacros => SheetKind.Macro,
         SheetGroup.Dialogs => SheetKind.Dialog,
         _ => null,
-    }));
+    }, group == SheetGroup.InternationalMacros));
 
     async ValueTask HideAsync(VbaValue value)
     {
