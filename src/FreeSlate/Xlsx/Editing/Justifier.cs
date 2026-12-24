@@ -54,7 +54,7 @@ static class Justifier
                 {
                     var next = at < text.Length ? text.IndexOf(' ', at) : -1;
                     var stop = next < 0 ? text.Length : next;
-                    width += widths.Width(text[at..stop]);
+                    width += widths.Width(text.AsSpan(at, stop - at));
                     if (end >= 0 && width > room)
                         break;
                     end = stop;
