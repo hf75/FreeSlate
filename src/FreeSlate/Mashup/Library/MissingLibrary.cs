@@ -47,9 +47,6 @@ static class MissingLibrary
     }
 
     const string Signatures = """
-        OData.Feed(serviceUri as text, optional headers as nullable record, optional options as any) as any
         Pdf.Tables(pdf as binary, optional options as nullable [optional Implementation = nullable text, optional StartPage = nullable Int32.Type, optional EndPage = nullable Int32.Type, optional MultiPageTables = nullable logical, optional EnforceBorderLines = nullable logical]) as table [Id = text, Name = text, Kind = text, Data = table] key Id
-        SqlExpression.ToExpression(sql as text, environment as record) as text
-        Value.Firewall(key as text) as any
         """;
 }

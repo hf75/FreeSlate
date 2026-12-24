@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Text;
+using FreeSlate.Mashup;
 
 namespace FreeSlate.Xlsx.Queries;
 
@@ -42,13 +43,38 @@ sealed class Fetched
 /// </summary>
 static class Fetching
 {
-    public static async ValueTask<Fetched> Fetch(WorkbookConnection connection, CancellationToken cancel)
+    /// <summary>
+    /// Asks several connections. The queries among them wait for their sources side by side where the thread does not wait for them:
+    /// one is evaluated while others have an answer on its way. An evaluator of a program's own has one after the other.
+    /// </summary>
+    /// <param name="answers">What sources answered in this refresh.</param>
+    /// <param name="ask">Asks one of them.</param>
+    public static async Task<List<TAnswer>> Fetch<T, TAnswer>(Workbook book, IReadOnlyList<T> connections, MashupAnswers answers, Func<T, bool> isQuery, Func<T, Task<TAnswer>> ask)
+    {
+        var isTogether = !answers.Waits && book.Queries.Evaluator is MashupEvaluator;
+        var fetched = new TAnswer[connections.Count];
+        for (var i = 0; i < fetched.Length; i++)
+        {
+            if (!isTogether || !isQuery(connections[i]))
+                fetched[i] = await ask(connections[i]).ConfigureAwait(true);
+        }
+        if (isTogether)
+        {
+            var queries = Enumerable.Range(0, fetched.Length).Where(i => isQuery(connections[i])).ToList();
+            var coming = await Task.WhenAll(queries.ConvertAll(i => ask(connections[i]))).ConfigureAwait(true);
+            for (var i = 0; i < coming.Length; i++)
+                fetched[queries[i]] = coming[i];
+        }
+        return [.. fetched];
+    }
+
+    public static async Task<Fetched> Fetch(WorkbookConnection connection, MashupAnswers answers, CancellationToken cancel)
     {
         var book = connection.Workbook;
         try
         {
             if (connection.QueryName is { } name)
-                return await Fetch(book.Queries[name] ?? throw new InvalidOperationException($"The query '{name}' was not found."), connection, true, cancel).ConfigureAwait(true);
+                return await Fetch(book.Queries[name] ?? throw new InvalidOperationException($"The query '{name}' was not found."), connection, true, answers, cancel).ConfigureAwait(true);
             return await Ask(connection, cancel).ConfigureAwait(true);
         }
         catch (Exception e) when (!Cancelled(e, cancel))
@@ -59,23 +85,33 @@ static class Fetching
 
     /// <summary>Evaluates a query.</summary>
     /// <param name="cells">Whether its rows are made into cells of a sheet, as many as one has.</param>
-    public static async ValueTask<Fetched> Fetch(Query query, WorkbookConnection? connection, bool cells, CancellationToken cancel)
+    /// <param name="answers">What sources answered in this refresh.</param>
+    public static async Task<Fetched> Fetch(Query query, WorkbookConnection? connection, bool cells, MashupAnswers answers, CancellationToken cancel)
     {
         var book = query.Workbook;
         SourceTable? table = null;
+        SourceCells? rows = null;
         try
         {
             var before = new Dictionary<string, SourceType>(StringComparer.Ordinal);
             foreach (var column in query.LastColumns)
                 before[column.Name] = column.Type;
-            table = await book.Queries.Evaluator.Evaluate(book, query.Name, cancel).ConfigureAwait(true);
-            if (!cells)
-                table = new SourceTable(table.Columns, table.Rows.ToList()) { Result = table.Result };
-            return new Fetched { Workbook = book, Connection = connection, Query = query, Table = table, Cells = cells ? SourceCells.Of(table, Grid.Rows, cancel) : null, Before = before, Time = Now(book) };
+            if (book.Queries.Evaluator is MashupEvaluator)
+                await MashupEvaluator.Evaluate(book, query.Name, answers, Take, cancel).ConfigureAwait(true);
+            else
+                Take(await book.Queries.Evaluator.Evaluate(book, query.Name, cancel).ConfigureAwait(true));
+            return new Fetched { Workbook = book, Connection = connection, Query = query, Table = table, Cells = rows, Before = before, Time = Now(book) };
         }
         catch (Exception e) when (!Cancelled(e, cancel))
         {
             return new Fetched { Workbook = book, Connection = connection, Query = query, Table = table, Error = e.Message, Time = Now(book) };
+        }
+
+        bool Take(SourceTable given)
+        {
+            table = cells ? given : new SourceTable(given.Columns, given.Rows.ToList()) { Result = given.Result };
+            rows = cells ? SourceCells.Of(given, Grid.Rows, cancel) : null;
+            return true;
         }
     }
 

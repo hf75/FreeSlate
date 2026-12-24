@@ -94,21 +94,11 @@ tables-fuzzy.txt	List.Transform({{}, {0}, {1}, {2}, {6}, {9}, {10}, {19}, {33}, 
 tables-fuzzy-words.txt	which("red apple", {"redapple"} & List.Transform(letters(26), each "re" & _ & " appl" & _), 0.3)	which ten words Excel takes where a text has several of which more are alike
 tables-fuzzy-words.txt	whose("red apple", List.Transform(letters(26), each "re" & _ & " appl" & _), 0.3)	which ten words Excel takes where a text has several of which more are alike
 tables-fuzzy-words.txt	whose("red pie apple", {"redpie", "pieapple"} & List.Transform(letters(26), each "re" & _) & List.Transform(letters(26), each "pi" & _) & List.Transform(letters(26), each "appl" & _), 0.2)	which ten words Excel takes where a text has several of which more are alike
-sources-others.txt	SqlExpression.ToExpression("select 1", [])	SqlExpression.ToExpression, which makes a formula with names of chance out of SQL, is not there yet
-sources-others.txt	SqlExpression.ToExpression("select a from n", [n = n])	SqlExpression.ToExpression, which makes a formula with names of chance out of SQL, is not there yet
-sources-others.txt	SqlExpression.ToExpression("select a from n", [n = SqlExpression.SchemaFrom(n)])	SqlExpression.ToExpression, which makes a formula with names of chance out of SQL, is not there yet
-sources-others.txt	SqlExpression.ToExpression("select a, b from n where a > 1 order by b", [n = n])	SqlExpression.ToExpression, which makes a formula with names of chance out of SQL, is not there yet
-sources-others.txt	SqlExpression.ToExpression("select b, sum(a) as s from n group by b", [n = n])	SqlExpression.ToExpression, which makes a formula with names of chance out of SQL, is not there yet
-sources-others.txt	SqlExpression.ToExpression("nonsense", [n = n])	SqlExpression.ToExpression, which makes a formula with names of chance out of SQL, is not there yet
-sources-others.txt	OData.Feed("a")	OData.Feed is not there yet
-sources-others.txt	OData.Feed("")	OData.Feed is not there yet
-sources-others.txt	OData.Feed("a", null, [Other = 1])	OData.Feed is not there yet
-sources-others.txt	OData.Feed("a", null, 1)	OData.Feed is not there yet
-sources-others.txt	OData.Feed("a", [a = 1], [Headers = [a = "1"]])	OData.Feed is not there yet
-sources-others.txt	OData.Feed("%WEB%/odata/Things")	OData.Feed is not there yet
-sources-others.txt	OData.Feed("%WEB%/odata/Customers(1)/Name")	OData.Feed is not there yet
-sources-others.txt	OData.Feed("%WEB%/odata/Total")	OData.Feed is not there yet
-sources-others.txt	OData.Feed("%WEB%/odata/nothing")	OData.Feed is not there yet
+sources-others.txt	SqlExpression.ToExpression("select 1", [])	Excel numbers the names of the steps on and on, and names what has no name by chance; the engine begins with 1 and names it after the statement
+sources-others.txt	SqlExpression.ToExpression("select a from n", [n = n])	Excel numbers the names of the steps on and on, and names what has no name by chance; the engine begins with 1 and names it after the statement
+sources-others.txt	SqlExpression.ToExpression("select a from n", [n = SqlExpression.SchemaFrom(n)])	Excel numbers the names of the steps on and on, and names what has no name by chance; the engine begins with 1 and names it after the statement
+sources-others.txt	SqlExpression.ToExpression("select a, b from n where a > 1 order by b", [n = n])	Excel numbers the names of the steps on and on, and names what has no name by chance; the engine begins with 1 and names it after the statement
+sources-others.txt	SqlExpression.ToExpression("select b, sum(a) as s from n group by b", [n = n])	Excel numbers the names of the steps on and on, and names what has no name by chance; the engine begins with 1 and names it after the statement
 sources-others.txt	Pdf.Tables(#binary({}))	Pdf.Tables is not there yet
 sources-others.txt	Pdf.Tables(#binary({1, 2, 3}))	Pdf.Tables is not there yet
 sources-others.txt	Pdf.Tables(#binary({}), [Other = 1])	Pdf.Tables is not there yet
@@ -128,3 +118,14 @@ sources-csv.txt	Csv.Document(#binary({97, 44, 0x2B, 0x41, 0x4F, 0x51, 0x2D}), [E
 sources-csv.txt	Table.TransformColumnTypes(w, {{"Column1", type text}})[Column1]	which steps look at a row that is an error and which do not
 sources-csv.txt	Table.PromoteHeaders(w)	which steps look at a row that is an error and which do not
 sources-csv.txt	Table.AddColumn(w, "n", each 1)[n]	which steps look at a row that is an error and which do not
+qe-sql.txt	form("select sum(a + 1) as s from n")	Excel names what has no name by chance, differently in each formula; the engine names it after the statement
+qe-sql.txt	form("select sum(a) from n")	Excel names what has no name by chance, differently in each formula; the engine names it after the statement
+qe-sql.txt	form("select a + 1 from n")	Excel names what has no name by chance, differently in each formula; the engine names it after the statement
+qe-sql.txt	form("select a + 1 as d, count(*) as c from n group by a + 1")	Excel names what has no name by chance, differently in each formula; the engine names it after the statement
+qe-sql.txt	form("select sum(a + 1) as r, sum(a + 2) as s from n")	Excel names what has no name by chance, differently in each formula; the engine names it after the statement
+qe-sql.txt	form("select *, a + 1 as d from n")	Excel forgets the star where something stands beside it; the engine gives all columns
+qe-sql.txt	form("select a as x from n order by a")	Excel puts the rows in order by a column its step before has just given another name, and its formula breaks; the engine takes the new name
+qe-sql.txt	form("select b, sum(a) as s from n group by b order by sum(a)")	Excel writes the statement's own name into the formula, which breaks; the engine takes the column the groups have
+qe-sql.txt	SqlExpression.ToExpression("select b + 1 as r, d + 1 as s, c + 'x' as t, sqrt(d) as u, sign(d) as v from w", [w = w])	Excel numbers the names of the steps on and on; the engine begins with 1
+sources-others.txt	OData.Feed("%WEB%/odata/nothing")	Excel notes [Is.Pii = false] at the kind of the source in some of its runs, and not in others (qe-odata.txt asks the same)
+qe-odata.txt	flat(OData.Feed("%WEB%/odata/Customers(1)/Orders"))	Excel's older implementation gives all orders there are, the one named "2.0" those of the customer; the engine always gives those of the customer

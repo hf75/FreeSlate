@@ -1,3 +1,5 @@
+using FreeSlate.Mashup;
+
 namespace FreeSlate.Xlsx.Queries;
 
 // Asking connections for their rows.
@@ -18,7 +20,7 @@ public sealed partial class WorkbookConnection
         if (!Refreshing.Fills(this) && ModelLoading.Tables(this) is { Count: > 0 } tables)
         {
             Workbook.Recalculate();
-            var answers = await ModelLoading.Fetch(Workbook, tables, options, cancel).ConfigureAwait(true);
+            var answers = await ModelLoading.Fetch(Workbook, tables, options, new MashupAnswers(Refreshing.IsWaiting), cancel).ConfigureAwait(true);
             cancel.ThrowIfCancellationRequested();
             if (options?.Step is { } begun)
                 Workbook.History.Begin(begun);
@@ -28,7 +30,7 @@ public sealed partial class WorkbookConnection
             return [];
         options?.Progress?.Report(this);
         Workbook.Recalculate();
-        var fetched = await Fetching.Fetch(this, cancel).ConfigureAwait(true);
+        var fetched = await Fetching.Fetch(this, new MashupAnswers(Refreshing.IsWaiting), cancel).ConfigureAwait(true);
         cancel.ThrowIfCancellationRequested();
         if (options?.Step is { } step)
             Workbook.History.Begin(step);

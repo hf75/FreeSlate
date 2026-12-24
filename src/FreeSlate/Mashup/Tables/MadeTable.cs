@@ -318,10 +318,26 @@ sealed class AppendedTable(MTableType layout, MTable[] parts) : MadeTable(layout
 
     protected override IEnumerable<MRecord> Read()
     {
-        foreach (var part in Parts)
+        using var tables = ((IEnumerable<MTable>)Parts).GetEnumerator();
+        while (tables.MoveNext())
         {
-            foreach (var row in part.Rows)
+            var part = tables.Current;
+            using var rows = part.Rows.GetEnumerator();
+            while (true)
+            {
+                try
+                {
+                    if (!rows.MoveNext())
+                        break;
+                }
+                catch (MashupMissing)
+                {
+                    Ahead.Look(tables, Ahead.Touch);
+                    throw;
+                }
+                var row = rows.Current;
                 yield return ReferenceEquals(row.Names, Columns) ? row : row.Under(Columns);
+            }
         }
     }
 
@@ -365,11 +381,12 @@ sealed class OpenedTable(MTable source, int column, Opening opening) : MadeTable
         var width = opening.Names.Length;
         MKeys? seen = null;
         var places = new int[width];
-        foreach (var given in source.Rows)
+        using var rows = source.Rows.GetEnumerator();
+        while (rows.MoveNext())
         {
-            var row = given.TakenOut;
+            var row = rows.Current.TakenOut;
             var some = false;
-            foreach (var inner in Within(row[column].Value))
+            foreach (var inner in Ahead.Within(() => Within(row[column].Value), rows, column))
             {
                 some = true;
                 if (!ReferenceEquals(inner.Names, seen))

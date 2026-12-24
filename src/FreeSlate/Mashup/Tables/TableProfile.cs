@@ -30,24 +30,35 @@ static class TableProfile
             MRecord Row(int column)
             {
                 var values = MList.Of(Array.ConvertAll(rows, r => r[column])).Typed(types[column]);
-                var kind = types[column].Base;
-                var isOrdered = kind is MTypeBase.Number or MTypeBase.Text or MTypeBase.Logical or MTypeBase.Date or MTypeBase.DateTime or MTypeBase.DateTimeZone or MTypeBase.Time or MTypeBase.Duration;
-                var hasMiddle = isOrdered && kind is not (MTypeBase.Text or MTypeBase.Logical or MTypeBase.Time);
+                var measures = Of(call.Engine, types[column], values);
                 return new MRecord(layout.Columns, [
                     MText.Of(table.Columns[column]),
-                    Of("List.Min", isOrdered),
-                    Of("List.Max", isOrdered),
-                    hasMiddle ? MDelayed.Of(() => Average(values)) : MNull.Value,
-                    kind == MTypeBase.Number ? MDelayed.Of(() => Deviation(values)) : MNull.Value,
+                    measures.Min,
+                    measures.Max,
+                    measures.Average,
+                    measures.Deviation,
                     MNumber.Of(rows.Length),
                     MDelayed.Of(() => MNumber.Of(values.Values.Count(v => v.IsNull))),
                     // Nulls together are one sort of value.
-                    isOrdered || kind == MTypeBase.None && types[column].IsNullable ? MDelayed.Of(() => MNumber.Of(new HashSet<MValue>(values.Values, ValueEquality.Default).Count)) : MNull.Value,
+                    IsOrdered(types[column]) || types[column].Base == MTypeBase.None && types[column].IsNullable ? MDelayed.Of(() => MNumber.Of(new HashSet<MValue>(values.Values, ValueEquality.Default).Count)) : MNull.Value,
                     .. more.Select(m => m.Applies[column] ? MDelayed.Of(() => m.Function.Invoke(values)) : (MReference)MNull.Value)]);
-
-                MReference Of(string function, bool applies) => applies ? MDelayed.Of(() => Library(function).Invoke(values, MNull.Value)) : MNull.Value;
             }
         });
+    }
+
+    /// <summary>The least, the greatest, the average and the deviation of the values of a column; null for what its type has not.</summary>
+    public readonly record struct Measures(MReference Min, MReference Max, MReference Average, MReference Deviation);
+
+    static bool IsOrdered(MType type) => type.Base is MTypeBase.Number or MTypeBase.Text or MTypeBase.Logical or MTypeBase.Date or MTypeBase.DateTime or MTypeBase.DateTimeZone or MTypeBase.Time or MTypeBase.Duration;
+
+    /// <summary>Measures the values of a column by its type, each measure when somebody asks for it.</summary>
+    public static Measures Of(MashupEngine engine, MType type, MList values)
+    {
+        var isOrdered = IsOrdered(type);
+        var hasMiddle = isOrdered && type.Base is not (MTypeBase.Text or MTypeBase.Logical or MTypeBase.Time);
+        return new(By("List.Min"), By("List.Max"), hasMiddle ? MDelayed.Of(() => Average(values)) : MNull.Value, type.Base == MTypeBase.Number ? MDelayed.Of(() => Deviation(values)) : MNull.Value);
+
+        MReference By(string function) => isOrdered ? MDelayed.Of(() => Library(function).Invoke(values, MNull.Value)) : MNull.Value;
 
         // Counted from the first value on, which the last digits show (measured: that of 1, 2 and 2 is 1.6666666666666665).
         static MValue Average(MList values)
@@ -66,7 +77,7 @@ static class TableProfile
             return first == null ? MNull.Value : MOperators.Add(first, MOperators.Divide(sum!, MNumber.Of(count)));
         }
 
-        MFunction Library(string name) => (MFunction)call.Engine.Named(name)!.Value;
+        MFunction Library(string name) => (MFunction)engine.Named(name)!.Value;
 
         // A single number does not deviate at all, where the function for lists has no answer.
         MValue Deviation(MList values) => Library("List.StandardDeviation").Invoke(values) is MNumber number ? number : values.Values.Any(v => !v.IsNull) ? MNumber.Of(0) : MNull.Value;

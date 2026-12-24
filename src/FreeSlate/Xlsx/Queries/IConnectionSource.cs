@@ -20,6 +20,10 @@ public sealed record ConnectionRequest(WorkbookConnection? Connection, string Co
 /// What answers for connections, and for the formulas of queries: a program's bridge to databases, files and services. The
 /// engine opens none of them itself; a source is added to <see cref="WorkbookConnections.Sources"/>.
 /// </summary>
+/// <remarks>
+/// An answer may take its time. What is refreshed or loaded asynchronously asks for several things at once, as many as the
+/// queries of the workbook and the rows of a table lead to, up to 32 for one table.
+/// </remarks>
 public interface IConnectionSource
 {
     /// <summary>The table a database or service answers with; null where the source does not know the connection.</summary>

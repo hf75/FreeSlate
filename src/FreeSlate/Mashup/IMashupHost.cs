@@ -14,8 +14,9 @@ namespace FreeSlate.Mashup;
 /// may go on from there (<c>try … otherwise</c>). Any other exception ends the evaluation.
 /// </para>
 /// <para>
-/// The engine asks and waits for the answer. A program that cannot wait, as one in a browser, throws an exception of its own
-/// from <see cref="Send"/>, fetches what was asked for, and evaluates again with the answer at hand.
+/// An answer may take its time. <see cref="MashupEngine.RunAsync"/>, and with it whatever of a workbook is refreshed or loaded
+/// asynchronously, goes on once it is there and leaves the thread to the program meanwhile; an engine made by itself has its
+/// thread wait. In one run the same is asked for once.
 /// </para>
 /// </remarks>
 public interface IMashupHost
@@ -37,11 +38,13 @@ public interface IMashupHost
     /// The path the formula names, always a whole one: "C:\Data\Sales.csv", "\\server\share\Sales.csv", "/data/Sales.csv". It has
     /// one sort of separator and no steps back (".."), so that its beginning says where the file lies.
     /// </param>
-    byte[] ReadFile(string path) => throw Refused("the file " + path, MText.Of(path));
+    /// <param name="cancel">Ends the run the formula belongs to.</param>
+    ValueTask<byte[]> ReadFile(string path, CancellationToken cancel) => throw Refused("the file " + path, MText.Of(path));
 
     /// <summary>The files and folders that lie in a folder, without what lies in these (<c>Folder.Contents</c>; <c>Folder.Files</c> asks for each folder it comes to).</summary>
     /// <param name="path">The path the formula names, as <see cref="ReadFile"/> gets it.</param>
-    IEnumerable<MashupFile> ReadFolder(string path) => throw Refused("the folder " + path, MText.Of(path));
+    /// <param name="cancel">Ends the run the formula belongs to.</param>
+    ValueTask<IReadOnlyList<MashupFile>> ReadFolder(string path, CancellationToken cancel) => throw Refused("the folder " + path, MText.Of(path));
 
     /// <summary>
     /// What the web answers to a request (<c>Web.Contents</c>, <c>Web.Headers</c>, <c>Web.BrowserContents</c>, <c>OData.Feed</c>).
@@ -53,18 +56,18 @@ public interface IMashupHost
     /// <code>
     /// class Host(HttpClient client) : IMashupHost
     /// {
-    ///     public MashupResponse Send(MashupRequest request)
+    ///     public async ValueTask&lt;MashupResponse&gt; Send(MashupRequest request, CancellationToken cancel)
     ///     {
     ///         if (!request.Url.StartsWith("https://example.com/"))
     ///             throw IMashupHost.Refused(request.Url);
     ///         using var message = request.ToMessage();
-    ///         using var answer = client.Send(message);
-    ///         return MashupResponse.Of(answer);
+    ///         using var answer = await client.SendAsync(message, cancel);
+    ///         return await MashupResponse.Of(answer, cancel);
     ///     }
     /// }
     /// </code>
     /// </example>
-    MashupResponse Send(MashupRequest request) => throw Refused("the address " + request.Url, MText.Of(request.Url));
+    ValueTask<MashupResponse> Send(MashupRequest request, CancellationToken cancel) => throw Refused("the address " + request.Url, MText.Of(request.Url));
 
     /// <summary>
     /// What a source gives the engine has no way to of its own: databases, services, other programs (<c>Sql.Database</c>,
@@ -72,8 +75,9 @@ public interface IMashupHost
     /// </summary>
     /// <param name="function">The name of the function the formula calls: "Sql.Database".</param>
     /// <param name="arguments">What it gives it, as many as the function has; null for those left out. Their kinds are what the function asks for.</param>
+    /// <param name="cancel">Ends the run the formula belongs to.</param>
     /// <returns>What the function gives, mostly a table: <see cref="MashupTables"/> makes one of plain values.</returns>
-    MValue Connect(string function, IReadOnlyList<MValue> arguments) => throw Refused(function);
+    ValueTask<MValue> Connect(string function, IReadOnlyList<MValue> arguments, CancellationToken cancel) => throw Refused(function);
 
     /// <summary>
     /// What a source answers to a query in its own language, put to something <see cref="Connect"/> gave
@@ -83,7 +87,8 @@ public interface IMashupHost
     /// <param name="query">The query.</param>
     /// <param name="parameters">The values for its parameters: a list, a record, or null for none.</param>
     /// <param name="options">What the formula says besides, a record or null.</param>
-    MValue? NativeQuery(MValue target, string query, MValue parameters, MValue options) => null;
+    /// <param name="cancel">Ends the run the formula belongs to.</param>
+    ValueTask<MValue?> NativeQuery(MValue target, string query, MValue parameters, MValue options, CancellationToken cancel) => new((MValue?)null);
 
     /// <summary>The error of a formula that asks for what the host does not give.</summary>
     static MException Refused(string what, MValue? detail = null) => new("DataSource.Error", $"The formula asked for {what}, which it is not given here.", detail);
@@ -156,9 +161,6 @@ public sealed class MashupRequest
     /// <summary>What a page has to have before its text is taken, as a selector of CSS (<c>WaitFor</c>); null for nothing.</summary>
     public string? WaitForSelector { get; init; }
 
-    /// <summary>The run the request belongs to, which may end while it is under way.</summary>
-    public CancellationToken Cancellation { get; init; }
-
     /// <summary>The request for an <see cref="HttpClient"/>.</summary>
     public HttpRequestMessage ToMessage()
     {
@@ -194,12 +196,10 @@ public sealed class MashupResponse(byte[] content, int status = 200)
     public string? Url { get; init; }
 
     /// <summary>The answer an <see cref="HttpClient"/> got.</summary>
-    public static MashupResponse Of(HttpResponseMessage answer)
+    public static async ValueTask<MashupResponse> Of(HttpResponseMessage answer, CancellationToken cancel = default)
     {
         ArgumentNullException.ThrowIfNull(answer);
-        using var content = new MemoryStream();
-        answer.Content.ReadAsStream().CopyTo(content);
-        return new(content.ToArray(), (int)answer.StatusCode)
+        return new(await answer.Content.ReadAsByteArrayAsync(cancel).ConfigureAwait(false), (int)answer.StatusCode)
         {
             Reason = answer.ReasonPhrase, Url = answer.RequestMessage?.RequestUri?.AbsoluteUri,
             Headers = [.. answer.Headers.Concat(answer.Content.Headers).Select(h => KeyValuePair.Create(h.Key, string.Join(", ", h.Value)))],
