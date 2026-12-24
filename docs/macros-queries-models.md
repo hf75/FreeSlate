@@ -32,6 +32,7 @@ using FreeSlate;
 using FreeSlate.Mashup;
 using FreeSlate.Vba;
 using FreeSlate.Xlsx;
+using FreeSlate.Xlsx.Charts;
 using FreeSlate.Xlsx.Model;
 using FreeSlate.Xlsx.Queries;
 
@@ -57,6 +58,22 @@ Console.WriteLine(macros.Run("Tax", 200).ToText());     // 38
 Macros see Excel's objects: ranges, formats, tables, filters, shapes, charts, pivot tables, queries, windows and the page
 setup. A member that is not there raises error 445 and names itself. A run is one step of the workbook's history, once that
 has begun (`book.History.Begin()`).
+
+Macro sheets of Excel 4 run as well: a name tells where a macro begins, `RETURN` ends it. `RunsMacroSheets = false` turns
+them off.
+
+```csharp
+using var old = Workbook.Create("Data");
+var steps = old.AddMacroSheet();
+steps.SetFormula("A1", "=FORMULA(6*7,Data!B2)");
+steps.SetFormula("A2", "=RETURN(Data!B2+1)");
+old.Names.Set("Answer", $"={steps.Name}!$A$1");
+var runner = new ExcelApplication(new Quiet());
+runner.Open(old);
+Console.WriteLine($"{await runner.RunAsync("Answer")}, {old.Sheets[0]["B2"]}");   // 43, 42
+
+class Quiet : IExcelHost;                               // a host that allows nothing
+```
 
 ## Events
 
@@ -290,6 +307,23 @@ book.Refresh();
 Console.WriteLine($"{view.Text("A5")} {view.Text("B5")}, {view.Text("D3")}");   // Red 105, 105
 ```
 
+A pivot table on the model tells the formula of a value (`DataFormula`), shows one item by another field, as "Quick Explore"
+does (`DrillTo`), groups dates by years, quarters and months (`AddDateFields`), and shows sets of members written in MDX
+(`AddSet`). A chart can ask the model without a table on any sheet:
+
+```csharp
+var days = book.AddSheet("Days");
+days.PasteText("A1", "Day\tItem\tAmount\n2024-11-03\tPen\t10\n2025-02-11\tInk\t20\n2025-08-30\tPen\t30");
+book.Model.AddTable(days.AddTable("A1:C4", "Visits"));
+var byItem = view.AddPivotTable("G3", book.Model);
+byItem.AddRowField("Visits[Item]");
+byItem.AddDataField("Visits[Amount]");
+Console.WriteLine(byItem.DataFormula("H5"));            // GETPIVOTDATA("[Measures].[Sum of Amount]",$G$3,"[Visits].[Item]","[Visits].[Item].&[Pen]")
+Console.WriteLine(byItem.DrillTo(byItem.Field("Visits[Item]")!.Item("Pen")!, "Visits[Day]").Items.Count);   // 2
+var periods = view.AddPivotChart(ChartKind.Column, book.Model, "J2").PivotTable!.AddDateFields("Visits[Day]");
+Console.WriteLine(string.Join(", ", periods.Select(f => f.Caption)));   // Day (Year), Day (Quarter), Day (Month)
+```
+
 Cube functions and pivot tables of a server ask `book.CubeProvider`, which is yours.
 
 ## DAX
@@ -318,3 +352,15 @@ The macro language, the dialogs, M and DAX were each asked thousands of question
 answers lie in [tests/corpus/xlsx/questions](../tests/corpus/xlsx/questions/README.md).
 
 ## What is missing
+
+- Macros: `Shapes.AddSmartArt`, `Range.AutoFormat`, publishing, permissions and research; the windows, bars and add-ins of the
+  editor. XML of one's own is not checked against schemas. How charts answer to macros follows Microsoft's documentation
+  and was not measured in Excel.
+- Macro sheets: the commands of charts, pivot tables, menus and toolbars, `DIALOG.BOX`, and commands that open a dialog
+  (`FORMULA.FIND?`). `CALL`, `REGISTER`, DDE, files opened by `FOPEN`, mail and printing are always refused.
+- Dialogs: controls that are not Microsoft's own.
+- Queries: `Pdf.Tables`; nothing is handed to a server to calculate, all steps run here. The commands "Combine Files", "Column
+  From Examples", "Enter Data" and fuzzy matching. SQL over tables of the workbook has no `EXISTS`, `EXCEPT` and `INTERSECT`.
+- Data models: calculation groups, the functions for weeks that need a calendar of the model, pictures of key figures, sets
+  that hold measures, tables a connection without a query fills.
+- Databases, services on the web and Python are asked through the program around the engine only.

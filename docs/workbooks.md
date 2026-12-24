@@ -325,6 +325,15 @@ sales.NamedSheetViews.Exit();
 Console.WriteLine(sales.IsRowHidden(3));                // False
 ```
 
+`XmlMap.Source` is the address a map's data comes from; `Refresh` asks the program's sources for the document
+([files, addresses, databases](macros-queries-models.md#files-addresses-databases)) and fills the table anew. Programs
+keep XML of their own in a workbook, which no user sees and which is found again by its namespace:
+
+```csharp
+book.CustomXml.Add("<order xmlns=\"urn:shop\"><number>4711</number></order>");
+Console.WriteLine(book.CustomXml.FindByNamespace("urn:shop")[0].Document.Root!.Value);   // 4711
+```
+
 ## Formats
 
 A `FormatChange` holds the parts of a format to change; cells keep all others.
@@ -443,8 +452,8 @@ using (var pdf = File.Create("sales.pdf"))
     PdfExport.FromWorkbook(book, pdf);
 ```
 
-Notes are printed as they are shown or on pages at the end, as `PageSetup.Notes` says; `XlsxConverter.ToFile` writes the
-same pages into one HTML file.
+Notes are printed as they are shown or on pages at the end, as `PageSetup.Notes` says. A chart on a sheet of its own has
+the page setup of that sheet. `XlsxConverter.ToFile` writes the same pages into one HTML file.
 
 ## Other formats
 
@@ -489,8 +498,20 @@ show, what editing does to a workbook, how windows and pages look. `tools/XlsxCh
 
 ## What is missing
 
-- Saving as `.xlsb` or `.xls`.
-- On the screen: the page break preview and page layout view, form controls, pictures and check boxes in cells, a picture
-  behind the sheet; notes on printed pages. All of these are kept in the file.
-- Numbered styles of charts, and maps whose borders are not in the file.
-- Signing, histories of shared workbooks in `.xls` and `.xlsb` files.
+What a file has of all this is kept in it, unless something else is said.
+
+- Files: exporting XML through a map, signing, writing the formats of Excel 5.0/95 and before. Of `.xls` files the
+  drawings of Excel 2 to 4, the programs of Excel 5.0/95 and the history of a shared workbook are not read; `.ods` files get
+  no charts of the newer kinds. Changes of formats are not entered into the history of a shared workbook.
+- Calculation: with some data `FORECAST.ETS` finds another season than Excel.
+- Cells: data types have one icon for all kinds, and the card of their fields is the program's to show; pictures in the
+  format `.ico`; dates typed in East Asian calendars, and the moon calendars before 1960 and after 2050.
+- Charts: the numbered styles and the templates; maps whose borders are not in the file; labels put where they fit best;
+  texts of one's own in the labels of the newer kinds; the inner points of box charts; new shapes inside a chart.
+- Objects: making 3-D models and the documents of other programs. ActiveX controls that are not Microsoft's own are shown
+  by their pictures, and so are those in the groups of Excel 2007 and in `.xls` files with a password. In the window the
+  wheel, the right button and Tab do nothing in a control.
+- Pivot tables: what-if analysis on OLAP servers, member properties, the table formats of Excel 2003.
+- Windows: a workbook has one selection and one set of panes for each sheet, however many windows show it.
+- Services: Microsoft's own (stocks, geography, translation, Copilot, Python) answer only through the program around the
+  engine.
