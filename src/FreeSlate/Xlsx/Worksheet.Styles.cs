@@ -305,7 +305,10 @@ public sealed partial class Worksheet
     public string Text(int row, int column) => Text(row, column, Zoom);
 
     /// <summary>The text a cell shows at a zoom in percent (see <see cref="Text(int, int)"/>).</summary>
-    public string Text(int row, int column, double zoom)
+    public string Text(int row, int column, double zoom) => Text(row, column, zoom, ShowZeros);
+
+    /// <param name="zeros">Whether the window the text is for shows zeros, which each window has of its own.</param>
+    internal string Text(int row, int column, double zoom, bool zeros)
     {
         if (!(zoom >= 10 && zoom <= 400))
             throw new ArgumentOutOfRangeException(nameof(zoom), "A sheet is zoomed to 10 to 400 percent.");
@@ -313,7 +316,7 @@ public sealed partial class Worksheet
         ref readonly var cell = ref Cells.Find(row, column);
         if (Unsafe.IsNullRef(in cell) || cell.Kind == ValueKind.Empty)
             return "";
-        return Shown(cell.Value, row, column, ShownPixels(row, column, zoom), zoom);
+        return Shown(cell.Value, row, column, ShownPixels(row, column, zoom), zoom, zeros);
     }
 
     /// <summary>
@@ -322,10 +325,10 @@ public sealed partial class Worksheet
     /// rule that holds may give the cell another number format, and a data bar or an icon set may stand alone, without
     /// the number.
     /// </summary>
-    internal string Shown(in CellValue given, int row, int column, int pixels, double zoom)
+    internal string Shown(in CellValue given, int row, int column, int pixels, double zoom, bool? zeros = null)
     {
         var style = Workbook.Styles.CellFormat(FormatIndex(row, column));
-        if (FormatOf(given, row, column, style) is not { } format)
+        if (FormatOf(given, row, column, style, zeros) is not { } format)
             return "";
         var culture = Workbook.Culture;
         var value = RichShown.Of(given, culture);
@@ -356,7 +359,7 @@ public sealed partial class Worksheet
     }
 
     /// <summary>The number format a cell shows a value in, the one a conditional format gives it counted; null where the cell shows no text.</summary>
-    NumberFormat? FormatOf(in CellValue value, int row, int column, CellFormat style)
+    NumberFormat? FormatOf(in CellValue value, int row, int column, CellFormat style, bool? zeros = null)
     {
         if (value.Kind == ValueKind.Empty || value.Rich?.Picture != null || value.Kind == ValueKind.Logical && style.Control == CellControl.CheckBox)
             return null;
@@ -380,7 +383,7 @@ public sealed partial class Worksheet
         }
         // A sheet that hides its zeros shows nothing for one, unless the format has a section of its own for zero or
         // none of its sections takes the zero.
-        if (value.Kind == ValueKind.Number && value.Number == 0 && !ShowZeros && !format.HasZeroSection && !format.Format(value, culture, Workbook.Date1904).Overflow)
+        if (value.Kind == ValueKind.Number && value.Number == 0 && !(zeros ?? ShowZeros) && !format.HasZeroSection && !format.Format(value, culture, Workbook.Date1904).Overflow)
             return null;
         return format;
     }

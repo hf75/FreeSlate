@@ -138,6 +138,7 @@ public sealed partial class Workbook
             Names.Remove(name.Name, sheet);
         SheetEdits.Names(this, Names, rewriter);
         SheetsChanging();
+        var (seen, place) = (FrontedBy(sheet), sheets.IndexOf(sheet));
         if (sheet.Part != null && Package.Relationships(part).FirstOrDefault(r => !r.External && string.Equals(r.Target, sheet.Part, StringComparison.OrdinalIgnoreCase)) is { } relationship)
             SheetParts.Remove(Package, part, relationship);
         sheets.Remove(sheet);
@@ -149,6 +150,8 @@ public sealed partial class Workbook
         if (change.Tables.Count > 0)
             TablesChanged();
         SheetsChanged();
+        foreach (var window in seen)
+            ToFront(window, Seen(place));
         Xlsx.Queries.QueryTables.Left(filling);
         QueryTableParts.Reports();
     }
@@ -517,6 +520,7 @@ public sealed partial class Workbook
         var root = markup.Root!;
         var main = root.Name.Namespace;
         var entries = root.Element(main + "sheets")?.Elements(main + "sheet").ToList() ?? [];
+        fronts = Fronts();
         sheetEntries = [];
         for (var i = 0; i < Math.Min(entries.Count, sheets.Count); i++)
             sheetEntries[sheets[i]] = entries[i];
@@ -528,6 +532,12 @@ public sealed partial class Workbook
     void SheetsChanged()
     {
         sheetsChanged = true;
+        // Every window has a view of a sheet that came.
+        for (var window = 1; window < WindowElements.Count; window++)
+        {
+            foreach (var sheet in sheets.Where(s => sheetEntries?.ContainsKey(s) != true))
+                sheet.AddView(window, false);
+        }
         SheetsVersion++;
         FormulasChanged = true;
         if (Names.Any(n => n.Sheet != null))
@@ -561,9 +571,8 @@ public sealed partial class Workbook
             entry.SetAttributeValue("state", sheet.Visibility switch { SheetVisibility.Hidden => "hidden", SheetVisibility.VeryHidden => "veryHidden", _ => null });
             written.Add(entry);
         }
-        var had = list.Elements(main + "sheet").Select(e => (string?)e.Attribute("sheetId")).ToList();
         list.ReplaceNodes(written);
-        WriteFronts(had, written);
+        PutFronts(Fronts());
         if (root.Element(main + "bookViews")?.Element(main + "workbookView") is { } view)
         {
             var front = activeSheet != null && sheets.IndexOf(activeSheet) is >= 0 and var at ? at

@@ -10,11 +10,9 @@ public sealed partial class Worksheet
         ? Workbook.Package.ReadXml(Part).Root!.Elements().FirstOrDefault(e => e.Name.LocalName == "sheetViews")?.Elements().FirstOrDefault(e => e.Name.LocalName == "sheetView") : null;
 
     /// <summary>Changes the view of a chart sheet, which knows no more than its zoom, whether that is the window's, and whether its tab is chosen.</summary>
-    void ChangeChartView(Action<XElement> change) => ChangeChartViews(views =>
+    void ChangeChartView(Action<XElement> change, int window) => ChangeChartViews(views =>
     {
-        var view = views.Elements().FirstOrDefault(e => e.Name.LocalName == "sheetView");
-        if (view == null)
-            views.AddFirst(view = new XElement(views.Name.Namespace + "sheetView", new XAttribute("workbookViewId", "0")));
+        var view = ViewAmong(views, window);
         change(view);
         view.Attributes().Where(a => !a.IsNamespaceDeclaration && a.Name.LocalName is not ("tabSelected" or "zoomScale" or "workbookViewId" or "zoomToFit")).Remove();
     });

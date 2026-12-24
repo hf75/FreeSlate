@@ -57,8 +57,9 @@ sealed class SheetPrint : SheetDevice
     readonly Dictionary<int, int> rows = [], columns = [];
     int lastRow;
 
-    public SheetPrint(Worksheet sheet, bool ignorePrintAreas = false)
-        : base(sheet)
+    /// <param name="view">How the sheet is shown, where the pages are those of a window's page layout; null for the way the first window shows it, as it prints.</param>
+    public SheetPrint(Worksheet sheet, bool ignorePrintAreas = false, SheetView? view = null)
+        : base(sheet, view: view)
     {
         Settings = PrintSettings.Read(sheet);
         if (ignorePrintAreas)
@@ -67,7 +68,7 @@ sealed class SheetPrint : SheetDevice
         if (Settings.TitleRows == null && Settings.TitleColumns == null)
             (Settings.TitleRows, Settings.TitleColumns) = (Pivots.TitleRows, Pivots.TitleColumns);
         Metrics = new PrintMetrics(sheet.Workbook);
-        FromRight = sheet.View.RightToLeft;
+        FromRight = View.RightToLeft;
         PaperNumber = Settings.PaperSize > 0 ? Settings.PaperSize : 9;
         var (width, height) = Settings.PaperMillimetres ?? Paper.Size(PaperNumber);
         var (w, h) = (Paper.Pixels(width), Paper.Pixels(height));

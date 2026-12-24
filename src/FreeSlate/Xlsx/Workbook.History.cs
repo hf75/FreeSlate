@@ -55,6 +55,10 @@ public sealed partial class Workbook
         public Dictionary<Worksheet, XElement>? Entries { get; init; }
         public Worksheet? Active { get; init; }
         public (bool Names, bool Sheets, bool Part, bool Formulas) Flags { get; init; }
+
+        /// <summary>Which windows there were: another number stands for others.</summary>
+        public int Windows { get; init; }
+
         public required FreeSlate.Xlsx.Sharing.SharedState Shared { get; init; }
         public required MacroState Macros { get; init; }
         public required ModelState Model { get; init; }
@@ -190,7 +194,7 @@ public sealed partial class Workbook
             Sheets = before != null && looks.AsSpan().SequenceEqual(before.Sheets) ? before.Sheets : looks,
             Front = ActiveSheet, Entries = sheetEntries?.ToDictionary(e => e.Key, e => new XElement(e.Value)), Active = activeSheet,
             Flags = (namesChanged, sheetsChanged, partChanged, FormulasChanged), Shared = shared, Macros = TakeMacros(before?.Macros), Model = data,
-            Links = links == null ? linkStories : links.Tell(),
+            Links = links == null ? linkStories : links.Tell(), Windows = windowsVersion,
         };
         foreach (var sheet in sheets.Where(s => s.IsLoaded))
             state.Contents[sheet] = SheetContent.Take(sheet, before?.Contents.GetValueOrDefault(sheet));
@@ -230,6 +234,7 @@ public sealed partial class Workbook
     internal void Restore(State state, State? window = null)
     {
         var other = false;
+        var windows = KeepWindows(state, window);
         linkStories = state.Links;
         var parts = Package.Restore(state.Package);
         if (parts.Count > 0)
@@ -259,6 +264,8 @@ public sealed partial class Workbook
             displayed = CalculationSetting("fullPrecision") is "0" or "false";
             kept = (state.Root, state.Rest);
         }
+        // The windows themselves are nothing one undoes, as in Excel.
+        var others = PutWindows(windows.Views);
         other |= Names.Restore(state.Names);
         if (!sheets.Select(s => new SheetLook(s, s.Name, s.Visibility)).SequenceEqual(state.Sheets))
         {
@@ -277,13 +284,17 @@ public sealed partial class Workbook
         foreach (var (sheet, content) in state.Contents)
         {
             var lotus = sheet.LotusEvaluation;
-            if (content.Restore(sheet, window?.Contents.GetValueOrDefault(sheet)))
+            if (content.Restore(sheet, windows.Shown?.GetValueOrDefault(sheet) ?? window?.Contents.GetValueOrDefault(sheet)))
                 other |= content.DataTables.Count > 0;
+            if (windows.Shown?.ContainsKey(sheet) == false)
+                sheet.FitViews(Windows.Count);
             sheet.MarkupChanged();
             other |= sheet.LotusEvaluation != lotus;
             sheet.ValuesChanged();
         }
         (namesChanged, sheetsChanged, partChanged, FormulasChanged) = state.Flags;
+        partChanged |= others;
+        PutFronts(windows.Fronts);
         shared = state.Shared;
         RestoreMacros(state.Macros, parts.Any(p => string.Equals(p, MacrosPart, StringComparison.OrdinalIgnoreCase)));
         RestoreModel(state.Model, parts.Any(p => string.Equals(p, ModelParts.PartOf(Package, part), StringComparison.OrdinalIgnoreCase)));

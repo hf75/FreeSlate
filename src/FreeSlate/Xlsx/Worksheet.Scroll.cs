@@ -15,18 +15,21 @@ public sealed partial class Worksheet
     /// the first one behind them there.
     /// </summary>
     /// <exception cref="ArgumentOutOfRangeException">There is no such cell.</exception>
-    public void ScrollTo(CellRef cell)
+    public void ScrollTo(CellRef cell) => ScrollIn(0, cell);
+
+    internal void ScrollIn(int window, CellRef cell)
     {
         Check(cell.Row, cell.Column);
-        if ((Pane(true) ?? Pane(false)) == null)
+        if ((Pane(true, window) ?? Pane(false, window)) == null)
         {
-            Workbook.Quietly(() => View = View with { TopLeft = cell });
+            Workbook.Quietly(() => ViewChanges(window, ReadView(ViewElementIn(window)) with { TopLeft = cell }));
             return;
         }
-        var corner = new CellRef(Math.Max(cell.Row, FrozenRows), Math.Max(cell.Column, FrozenColumns));
-        if (corner == ScrolledCell)
+        var (rows, columns) = FrozenIn(window);
+        var corner = new CellRef(Math.Max(cell.Row, rows), Math.Max(cell.Column, columns));
+        if (corner == ScrolledIn(window))
             return;
-        Workbook.Quietly(() => ChangeView(view => view.Elements().First(e => e.Name.LocalName == "pane").SetAttributeValue("topLeftCell", corner.ToString())));
+        Workbook.Quietly(() => ChangeView(view => view.Elements().First(e => e.Name.LocalName == "pane").SetAttributeValue("topLeftCell", corner.ToString()), window: window));
     }
 
     /// <summary>
