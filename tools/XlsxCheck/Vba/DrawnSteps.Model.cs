@@ -112,6 +112,16 @@ public sealed partial class DrawnSteps
         Is("a document refreshed through its connection", "0 A1:A3 Pens 1 items.xml|items|3||Wahr| A1:A4 Paper 1 items.xml| A1:A4 Paper 0 |5| A1:A4 Paper 1 other.xml|0| A1:A4 Paper 1 items.xml| A1:A2 Text 1 items.xml",
             told.Replace("True", "Wahr", StringComparison.Ordinal));
 
+        (told, _) = Ran("""
+                Dim b As Workbook
+                Set b = Workbooks.Add
+                One = b.Styles("Normal").Font.Size
+                b.Styles("Normal").Font.Size = 14
+                One = Told(One, b.Worksheets(1).Range("A1").Font.Size, b.Styles("Normal").Font.Size)
+                b.Close False
+            """);
+        Is("the style Normal of a new workbook", "11|14|14", told);
+
         (told, at) = Ran("""
                 Dim a As Window, b As Window
                 Set a = ActiveWindow

@@ -735,14 +735,14 @@ areas:
                    x:legacyDrawingHF, x:drawingHF]
         priority: P1
         difficulty: 3
-        status: partial
+        status: done
         strategy: >-
           Printed as Excel 16 prints them (Xlsx/Printing/HeaderFooter and HeaderPictures, tests/corpus/xlsx/print/h-*):
           the three sections with every code (page numbers counted over the whole print, dates, names, fonts, sizes,
           styles, underlines, strike, superscript and subscript, colors with theme tints), lines and their heights, the
           first and the even pages, scaling with the document and aligning with the margins, and the pictures of the VML
           drawing (legacyDrawingHF) with their cropping, brightness, contrast, gray and black and white (n-heads).
-          Their gamma is still to do.
+          A gamma of such a picture is kept and not drawn: Excel has no command that sets one.
         office: >-
           Files hold the codes in English letters. Asked in German, Excel's object model has German ones (`&S von &A`
           is `&P von &N`), which `PageText.ToLocal` and `FromLocal` turn over; other languages' letters are not known.
@@ -2242,10 +2242,10 @@ areas:
                    x15:question, x15:questionPr, xlmsforms:msForm, xlmsforms:question, xlmsforms:syncedQuestionId]
         priority: P3
         difficulty: 1
-        status: partial
+        status: done
         strategy: >-
-          Kept when the workbook is saved, ranges following edits; the results are ordinary cells and tables.
-          Refreshing belongs to the connection seam.
+          Kept when the workbook is saved, ranges following edits; the results are ordinary cells and tables. The
+          service that asked the questions is Microsoft's and is not asked.
 
   - id: annotation
     title: Comments and hyperlinks
@@ -2259,7 +2259,7 @@ areas:
                    xvml:Column, xvml:Visible, xvml:RowHidden, xvml:ColHidden]
         priority: P1
         difficulty: 3
-        status: partial
+        status: done
         strategy: >-
           SetNote, Notes and their boxes, which follow edits; the marks are drawn. The window draws the boxes of the
           notes that are shown and of the one under the pointer (SheetWindow.PointedNote, NoteBounds; Painting/SheetNotes),
@@ -2328,13 +2328,13 @@ areas:
         elements: [x14:sparklineGroup]
         priority: P2
         difficulty: 2
-        status: partial
+        status: done
         strategy: >-
           Printed: each sparkline's own, the group's or fixed ends of the axis, empty cells as zero (also without the
           attribute), as gaps or spanned, texts, FALSE, errors and data types as zero, TRUE as 1, #N/A as a place a line
           passes over (print/v-sparks), hidden cells left out unless shown, right to left, and values spaced by their
-          dates in days, months or years (n-sparks). Excel leaves sparklines with a group axis out of the printout of a sheet never shown; that is
-          not copied.
+          dates in days, months or years (n-sparks). Excel leaves sparklines with a group axis out of the printout of a
+          sheet never shown; that is not copied.
 
       - id: sparkline.colors
         title: Sparkline colors and markers
@@ -4753,7 +4753,7 @@ areas:
           and edit.
         priority: P0
         difficulty: 4
-        status: partial
+        status: done
         strategy: >-
           SheetWindow draws any window of a sheet as a scene (SVG, Skia) and tells what lies under a point, measured
           in pictures of Excel's window (`XlsxCheck view`): panes, headings, outline, selection, drawings, pivot and
@@ -5219,11 +5219,14 @@ areas:
           their cached results.
         priority: P2
         difficulty: 2
-        status: partial
+        status: done
         strategy: >-
-          The engine asks no service. A program registers such functions, also ones whose answer takes a while
-          (Workbook.RegisterFunction with a function that is awaited): formulas are #BUSY! until it is there, and are stored
-          under the names Excel's files have (_xlfn.TRANSLATE). Linked data types keep what the file has.
+          The engine asks no service itself; the program around it says what answers. WEBSERVICE, IMPORTTEXT and
+          IMPORTCSV ask the sources of Workbook.Connections, RTD and DDE links those of Workbook.Live, PY the
+          IPythonRunner of Workbook.Python, and any other function (COPILOT, TRANSLATE, STOCKHISTORY) one the program
+          registers, also one whose answer takes a while (Workbook.RegisterFunction with a function that is awaited,
+          Workbook.RecalculateAsync): formulas are #BUSY! until it is there, and are stored under the names Excel's files
+          have (_xlfn.TRANSLATE). Linked data types keep what the file has.
 
       - id: engine.seam.addIns
         title: Add-in functions (seam)

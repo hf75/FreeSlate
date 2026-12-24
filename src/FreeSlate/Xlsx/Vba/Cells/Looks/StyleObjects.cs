@@ -75,7 +75,7 @@ sealed class StyleLook(StyleObject owner, StyleName name) : LookTarget(owner.Boo
                 return [new Formatting(format)];
             // One of Excel's own that the workbook does not have: Normal with what it says otherwise.
             var normal = StyleName.Normal.Find(Book)?.Format ?? new CellFormat(styles) { Font = styles.DefaultFont };
-            return name.Own is { } own ? [new Formatting(normal, own.Look)] : throw ExcelErrors.Failed();
+            return name.IsNormal ? [new Formatting(normal)] : name.Own is { } own ? [new Formatting(normal, own.Look)] : throw ExcelErrors.Failed();
         }
     }
 
