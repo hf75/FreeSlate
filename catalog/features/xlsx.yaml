@@ -4851,7 +4851,7 @@ areas:
           a table of the engine's (Resources/mashupRegions.bin, made from Excel's answers). Words
           are ordered by the alphabets of the system, with accents, scripts, Arabic letters, kana and signs as measured
           (Culture.Accents, Culture.Scripts), in the sorts and comparisons of cells too. Checked by XlsxCheck m against
-          Excel: of 13,433 expressions in tests/corpus/xlsx/questions/m 13,257 have the same value, type, metadata and
+          Excel: of 13,511 expressions in tests/corpus/xlsx/questions/m 13,335 have the same value, type, metadata and
           reason of error, 130 differ for reasons that stand in known.tsv, and to 46 Excel gave no answer; for addresses
           the check opens a small site of its own that Excel reads. Without Excel by small m, m-tables, m-sources,
           m-odata and m-sql, and by 400,000 expressions with random changes, which neither hang nor break it.
@@ -4890,8 +4890,9 @@ areas:
           command needs to know of the table, its columns, their types, the parts of a text, it takes from the preview.
           Types are told from the first 200 rows. Queries.AddFromTable, AddFromName, AddFromText, AddFromWorkbook,
           AddFromFolder, AddReference and Duplicate write the first steps of a query as "Get Data" does. Checked by
-          `XlsxCheck small queryeditor`, which evaluates each step; the editor itself cannot be asked by a program, so
-          the names and forms follow files, the documentation and what is known of it.
+          `XlsxCheck small queryeditor`, which evaluates each step, and by questions/m/qe-steps.txt, where Excel gives
+          the same for 78 of the formulas; the editor itself cannot be asked by a program, so the names and forms follow
+          files, the documentation and what is known of it.
         office: >-
           The older implementation of OData.Feed, which a formula without options gets, gives a length of time without
           its days, a list where several values with properties stand together, and for "Customers(1)/Orders" all orders

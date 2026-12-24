@@ -312,6 +312,21 @@ sealed class WaitingSteps : SmallSteps
         var rows = loop.Run(() => MashupEngine.RunAsync(host, engine => ((MTable)engine.Evaluate("""Table.AddColumn(#table({"a"}, {{1}}), "b", each Text.FromBinary(File.Contents("C:\1.txt")))""")).Rows.Select(r => r[1].Value.ToString()).ToList()));
         Is("rows that need answers", "one", rows[0]!.Trim('"'));
         Is("nothing ran on another thread", false, host.IsElsewhere);
+        // Work that wants something else each time it is done again would never end.
+        var round = 0;
+        Is("work that asks for something else each time", "Expression.Error: The formula asks for something else each time it is evaluated.", loop.Run(async () =>
+        {
+            try
+            {
+                return await MashupEngine.RunAsync(host, engine => engine.Evaluate($"Text.FromBinary(Web.Contents(\"https://a.test/{++round}\"))").ToString());
+            }
+            catch (MException error)
+            {
+                return $"{error.Reason}: {error.Message}";
+            }
+        }));
+        Is("is given up", true, round is > 100 and < 110);
+        host.Told();
         // Deep down, where the stack ran out, the evaluation goes on in another thread; the host is asked in its own.
         host.Told();
         host.All["https://a.test/deep"] = "deep";
