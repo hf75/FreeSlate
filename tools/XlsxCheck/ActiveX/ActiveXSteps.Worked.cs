@@ -286,6 +286,11 @@ public sealed partial class ActiveXSteps
         window = new SheetWindow(sheet = read.Sheets[0], 800, 600);
         Click("Yes");
         Is("without macros they are worked too", "FALSE", sheet["F1"].ToString());
+        using var old = Workbook.Open(workbook.Book.ToArray(WorkbookFormat.Excel97));
+        window = new SheetWindow(sheet = old.Sheets[0], 800, 600);
+        Is("an .xls file has them in the group as well", "Go 96 6 72 24|Yes 96 64 108 18", string.Join('|', sheet.Drawings.First(d => d.Kind == DrawingKind.Group).Members.Select(d => $"{(d.ActiveX == null ? "?" : d.Name)} {d.Left:0} {d.Top:0} {d.Width:0} {d.Height:0}")));
+        Click("Yes");
+        Is("where they are worked", "FALSE", sheet["F1"].ToString());
     }
 
     static IEnumerable<SheetDrawing> ActiveXControls(Worksheet sheet) => sheet.Drawings.SelectMany(d => d.Kind == DrawingKind.Group ? d.Members : [d]).Where(d => d.ActiveX != null);

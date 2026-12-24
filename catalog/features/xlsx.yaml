@@ -2385,9 +2385,10 @@ areas:
           (SheetWindow.Press, Move, Release, Repeat, Key, Type): boxes and buttons turn, lists drop and scroll, texts are
           typed, with their linked cells, as a step of the history each; the one that has the keys, or whose cell has got
           another value, is drawn as it is then, the others by their pictures. Where an application allows the workbook its
-          macros, those hear what is done. Controls in groups are controls as well. Checked by small sheet-forms and small
-          activex. Still to do: groups with controls in .xls files, which come as pictures; the tab key, which does not go
-          from one control of a sheet to the next.
+          macros, those hear what is done. Controls in groups are controls as well, those of .xls files too. Checked by
+          small sheet-forms and small activex. Still to do: groups of Excel 2007, which stand in the older drawing alone;
+          the controls of .xls files with a password, which stay pictures. The tab key does not go from one control of a
+          sheet to the next.
         office: >-
           Excel opens workbooks with new controls of every kind, copies of them, new pictures, controls that were worked and
           a group of them without a repair and keeps them, in .xlsx, .xlsb and .xls (activex make, activex ask). Not

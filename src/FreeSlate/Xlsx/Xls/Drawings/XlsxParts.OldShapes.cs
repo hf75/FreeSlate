@@ -187,23 +187,25 @@ sealed partial class XlsxParts
         /// The place of a control or an embedded object in the drawing: a hidden shape that names the one of the older markup
         /// it stands for (measured; programs that know the newer markup alone find the object by it).
         /// </summary>
-        public string Hidden(ArtShape shape)
+        /// <param name="place">Its place among the shapes of a group; nothing for one that stands on the sheet itself, whose place its anchor tells.</param>
+        public string Hidden(ArtShape shape, string? place = null)
         {
             var name = Named(shape, true);
             var markup = new StringBuilder("<").Append(prefix).Append(":sp macro=\"\" textlink=\"\"><").Append(prefix).Append(":nvSpPr>").Append(name).Append('<').Append(prefix).Append(":cNvSpPr/></")
                 .Append(prefix).Append(":nvSpPr>");
-            const string nowhere = "<a:xfrm><a:off x=\"0\" y=\"0\"/><a:ext cx=\"0\" cy=\"0\"/></a:xfrm>", plain = "<a:prstGeom prst=\"rect\"><a:avLst/></a:prstGeom>";
+            const string plain = "<a:prstGeom prst=\"rect\"><a:avLst/></a:prstGeom>";
+            place ??= "<a:xfrm><a:off x=\"0\" y=\"0\"/><a:ext cx=\"0\" cy=\"0\"/></a:xfrm>";
             if (shape.Object?.Kind == XlsObject.Button)
             {
                 // A button draws itself.
                 const string line = " w=\"9525\"><a:miter lim=\"800000\"/><a:headEnd/><a:tailEnd/>";
-                markup.Append('<').Append(prefix).Append(":spPr bwMode=\"auto\">").Append(nowhere).Append(plain).Append("<a:noFill/>")
+                markup.Append('<').Append(prefix).Append(":spPr bwMode=\"auto\">").Append(place).Append(plain).Append("<a:noFill/>")
                     .Append(owner.book.Version >= XlsReader.Biff8 ? "<a:ln" + line + "</a:ln>"
                         : "<a:ln><a:noFill/></a:ln><a:extLst>" + Extension(HiddenLine, "<a14:hiddenLine" + line.Replace("><a:miter", "><a:noFill/><a:miter") + "</a14:hiddenLine>") + "</a:extLst>")
                     .Append("</").Append(prefix).Append(":spPr>");
             }
             else
-                markup.Append(Looks(shape, nowhere, plain, false, new Usual(shape.Object?.Kind != XlsObject.ListBox, true, true), prefix + ":spPr", shape.Form == 201 && shape.Object?.Kind is not (XlsObject.CheckBox or XlsObject.RadioButton)));
+                markup.Append(Looks(shape, place, plain, false, new Usual(shape.Object?.Kind != XlsObject.ListBox, true, true), prefix + ":spPr", shape.Form == 201 && shape.Object?.Kind is not (XlsObject.CheckBox or XlsObject.RadioButton)));
             return markup.Append(Body(shape)).Append("</").Append(prefix).Append(":sp>").ToString();
         }
     }

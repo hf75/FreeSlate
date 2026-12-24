@@ -77,7 +77,7 @@ sealed partial class XlsxParts
             if (Shapes.Count == 0)
                 return null;
             var relationships = new Relationships();
-            var shapes = new ShapeMarkup(owner, index, "xdr", relationships.Add);
+            var shapes = new ShapeMarkup(owner, index, "xdr", relationships.Add, shape => RoleOf(shape) == Role.ActiveX);
             var anchors = new StringBuilder();
             foreach (var shape in Shapes)
             {
@@ -96,7 +96,12 @@ sealed partial class XlsxParts
                         anchors.Append("<mc:AlternateContent><mc:Choice Requires=\"a14\">").Append(Anchored(place, shape, shapes.Hidden(shape))).Append("</mc:Choice><mc:Fallback/></mc:AlternateContent>");
                     continue;
                 }
-                if (shapes.KeptAnchor(shape) is { } kept)
+                if (shape.Anchor is { } around && HoldsActive(shape))
+                {
+                    var (x, y, width, height) = Box(around);
+                    anchors.Append("<mc:AlternateContent><mc:Choice Requires=\"a14\">").Append(Anchored(around, shape, shapes.Shape(shape, x, y, width, height))).Append("</mc:Choice><mc:Fallback/></mc:AlternateContent>");
+                }
+                else if (shapes.KeptAnchor(shape) is { } kept)
                     anchors.Append(kept);
                 else if (shape.Anchor is { } anchor)
                 {

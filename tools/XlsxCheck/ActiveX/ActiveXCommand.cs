@@ -165,9 +165,27 @@ sealed class ActiveXCommand : ICheckCommand
         return 0;
     }
 
+    /// <summary>Whether Excel may be asked about a file: not about one with macros, nor about one the engine cannot tell that of. That the session forbids macros to run is no reason to open them.</summary>
+    static bool IsFree(string file)
+    {
+        try
+        {
+            using var book = Workbook.Open(File.ReadAllBytes(file));
+            if (book.Macros == null)
+                return true;
+            Console.WriteLine($"{Path.GetFileName(file)}: has macros, not asked");
+        }
+        catch (Exception e) when (e is InvalidDataException or FormatException or NotSupportedException or IOException)
+        {
+            Console.WriteLine($"{Path.GetFileName(file)}: not asked: {e.Message}");
+        }
+        return false;
+    }
+
     [SupportedOSPlatform("windows")]
     static int Ask(List<string> files, bool all)
     {
+        files = files.FindAll(IsFree);
         var failed = 0;
         using var turn = new ExcelTurn();
         if (!turn.WaitOne(TimeSpan.FromMinutes(40)))

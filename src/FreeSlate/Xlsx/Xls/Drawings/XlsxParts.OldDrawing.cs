@@ -76,10 +76,8 @@ sealed partial class XlsxParts
                 oldNumbers.Add(shape.Id >> 10);
                 oldShapes.Append(shapes.Old(shape, (x / Pixel, y / Pixel, width / Pixel, height / Pixel), order, hidden, ClientData(shape, anchor, kind, more), name));
             }
-            foreach (var shape in Shapes)
+            foreach (var (shape, anchor) in Standing())
             {
-                if (shape.Anchor is not { } anchor)
-                    continue;
                 switch (RoleOf(shape))
                 {
                     case Role.Note when notes.Remove(shape.Object!.Id, out var note):

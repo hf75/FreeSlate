@@ -100,6 +100,70 @@ sealed partial class XlsxParts
             }
         }
 
+        /// <summary>Whether a group holds ActiveX controls, or a group in it does.</summary>
+        bool HoldsActive(ArtShape shape) => shape.Shapes?.Exists(s => RoleOf(s) == Role.ActiveX || HoldsActive(s)) == true;
+
+        /// <summary>
+        /// The shapes that stand on the sheet itself, each with its place, and in the place of a group the ActiveX controls it holds:
+        /// the sheet's list and the older drawing have those as if they stood on the sheet (measured with a group Excel saved).
+        /// </summary>
+        IEnumerable<(ArtShape Shape, ArtAnchor Anchor)> Standing()
+        {
+            foreach (var shape in Shapes)
+            {
+                if (shape.Anchor is not { } anchor)
+                    continue;
+                yield return (shape, anchor);
+                if (HoldsActive(shape))
+                {
+                    foreach (var held in Inside(shape, Box(anchor), anchor.Flags))
+                        yield return held;
+                }
+            }
+        }
+
+        IEnumerable<(ArtShape Shape, ArtAnchor Anchor)> Inside(ArtShape group, (double X, double Y, double Width, double Height) box, int flags)
+        {
+            var (left, top, right, bottom) = group.Space;
+            double across = right > left ? box.Width / ((double)right - left) : 0, down = bottom > top ? box.Height / ((double)bottom - top) : 0;
+            foreach (var shape in group.Shapes!)
+            {
+                if (shape.Child is not { } child)
+                    continue;
+                var place = (X: box.X + ((double)child.Left - left) * across, Y: box.Y + ((double)child.Top - top) * down,
+                    Width: Math.Max(((double)child.Right - child.Left) * across, 0), Height: Math.Max(((double)child.Bottom - child.Top) * down, 0));
+                if (RoleOf(shape) == Role.ActiveX)
+                {
+                    var ((column1, dx1), (column2, dx2)) = (ColumnAt(place.X), ColumnAt(place.X + place.Width));
+                    var ((row1, dy1), (row2, dy2)) = (RowAt(place.Y), RowAt(place.Y + place.Height));
+                    yield return (shape, new ArtAnchor(flags, column1, dx1, row1, dy1, column2, dx2, row2, dy2));
+                }
+                else if (shape.Shapes != null)
+                {
+                    foreach (var held in Inside(shape, place, flags))
+                        yield return held;
+                }
+            }
+        }
+
+        (int Cell, int Part) ColumnAt(double place) => CellAt(place, 256, 1024, column => (ColumnLeft(column), ColumnWide(column)));
+
+        (int Cell, int Part) RowAt(double place) => CellAt(place, 65536, 256, RowPlace);
+
+        /// <summary>The column or row a place in EMU lies in, and how far into it as the part of it an anchor tells.</summary>
+        static (int Cell, int Part) CellAt(double place, int cells, int whole, Func<int, (long Start, int Size)> of)
+        {
+            var pixel = (long)Math.Round(Math.Clamp(place / Pixel, 0, int.MaxValue));
+            var (first, last) = (0, cells - 1);
+            while (first < last)
+            {
+                var middle = (first + last + 1) / 2;
+                (first, last) = of(middle).Start <= pixel ? (middle, last) : (first, middle - 1);
+            }
+            var (start, size) = of(first);
+            return (first, size <= 0 ? 0 : Into((int)Math.Min(pixel - start, size), size, whole));
+        }
+
         /// <summary>What the older drawing says of a control alone.</summary>
         static string ActiveData(ActiveControl control, string? cell, string? entries)
         {
@@ -115,9 +179,9 @@ sealed partial class XlsxParts
         {
             var markup = new StringBuilder();
             ShapeMarkup? shapes = null;
-            foreach (var shape in Shapes)
+            foreach (var (shape, anchor) in Standing())
             {
-                if (shape.Anchor is not { } anchor || RoleOf(shape) != Role.ActiveX || Active(shape) is not { } control)
+                if (RoleOf(shape) != Role.ActiveX || Active(shape) is not { } control)
                     continue;
                 shapes ??= new ShapeMarkup(owner, index, "xdr", Relationship);
                 var name = "activeX" + (++owner.activeParts).ToString(CultureInfo.InvariantCulture);
