@@ -208,6 +208,21 @@ Console.WriteLine(string.Join(", ", numbers.PageLines.Where(l => l.Rows).Select(
 numbers.View = numbers.View with { Mode = SheetViewMode.PageLayout };
 ```
 
+Each window has a view of its own of every sheet. In the page layout `PageTexts` tells where headers and footers are typed,
+and `MovePageEdge` drags a margin.
+
+```csharp
+var second = book.NewWindow();                                    // its own zoom, panes and selection on each sheet
+var other = new SheetWindow(numbers, 800, 400, window: second) { Zoom = 60 };
+other.FreezePanes(1, 0);
+other.Keep();                                                     // its zoom and scrolled cell, for the file
+book.ArrangeWindows(WindowArrangement.Tiled, 0, 0, 1440, 774);    // book.Windows tells the places
+var pages = new SheetWindow(numbers, 800, 600);                   // the first window, in the page layout
+var header = pages.PageTexts.First(t => !t.IsFooter && t.Part == 2);
+pages.SetPageText(header, "Page &P of &N");                       // header.Bounds is where the user types
+Console.WriteLine($"{numbers.View.Zoom} {other.View.Zoom}, frozen {numbers.FrozenRows}, {numbers.PageSetup.Header.Center}");   // 100 60, frozen 0, Page &P of &N
+```
+
 Controls of the Forms toolbar have a value, a linked cell and entries. `Click` and `Choose`, or the mouse of a
 `SheetWindow` (`Press`, `Move`, `Release`), change the control and its cell together. Every object can show a cell
 (`Formula`), call a macro (`Macro`) or carry a `Link`; `HitTest` names them, and your program acts on them.
