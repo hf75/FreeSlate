@@ -1,3 +1,4 @@
+using FreeSlate.Mashup;
 using FreeSlate.Mashup.Syntax;
 
 namespace FreeSlate.Xlsx.Queries;
@@ -93,6 +94,9 @@ public sealed record PreviewColumn(string Name, SourceType Type, string TypeText
 {
     /// <summary>What lies in it; null where nobody asked for that.</summary>
     public ColumnProfile? Profile { get; init; }
+
+    /// <summary>The type itself.</summary>
+    internal MType Base { get; init; } = MType.Any;
 }
 
 /// <summary>A cell of a preview.</summary>

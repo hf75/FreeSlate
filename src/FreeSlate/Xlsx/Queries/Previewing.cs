@@ -190,7 +190,7 @@ static class Previewing
             {
                 Query = preview.Query, Step = preview.Step, Formula = preview.Formula, Time = preview.Time, Kind = kind, Error = error, Key = key, Rows = shown, HasMore = more || count > shown.Count,
                 Count = error == null && (!more || options.Profile == PreviewProfile.AllRows) ? count : null,
-                Columns = [.. types.Select((t, i) => new PreviewColumn(names[i], MashupEvaluator.TypeOf(t), MWriter.TypeText(t)) { Profile = profiles.Length == 0 ? null : profiles[i].Made(options.FrequentValues) })],
+                Columns = [.. types.Select((t, i) => new PreviewColumn(names[i], MashupEvaluator.TypeOf(t), MWriter.TypeText(t)) { Base = t, Profile = profiles.Length == 0 ? null : profiles[i].Made(options.FrequentValues) })],
             };
 
             void Take(MReference[] row)

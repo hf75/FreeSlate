@@ -4855,8 +4855,8 @@ areas:
           reason of error, 130 differ for reasons that stand in known.tsv, and to 15 Excel gave no answer; for addresses
           the check opens a small site of its own that Excel reads. Without Excel by small m, m-tables and m-sources, and
           by 400,000 expressions with random changes, which neither hang nor break it. Left: OData.Feed, Pdf.Tables,
-          SqlExpression.ToExpression and Value.Firewall; what makes the text of a step of what a user clicks; the names
-          and descriptions Microsoft gives the types and functions of its library are its texts and not here; Binary.Compress gives other bytes than Excel for the same content; rare
+          SqlExpression.ToExpression and Value.Firewall; the names and descriptions Microsoft gives the types and
+          functions of its library are its texts and not here; Binary.Compress gives other bytes than Excel for the same content; rare
           letters, and Korean beside Chinese in East Asia, stand elsewhere than Windows has them.
           In the workbook: Workbook.Queries (src/FreeSlate/Xlsx/Queries) reads and writes the part with the queries
           ([MS-QDEFF]: package, permissions, metadata, bindings) and keeps it byte for byte where nothing changes. Add,
@@ -4879,6 +4879,14 @@ areas:
           leads into the table, list or record there (QueryPreview.Link, Open), and a profile of each column over these
           rows or all: valid, error, empty, distinct, unique, the most frequent values, least, greatest, average and
           deviation as Table.Profile has them. Checked by `XlsxCheck small preview`.
+          Query.Edit writes steps as the editor does (Queries/QueryEditor): a method for each command of its ribbon that
+          writes one puts it behind the chosen step, with the name in the workbook's language, German or English, and the
+          form Excel gives it; further columns renamed, filtered, sorted or given types go into the same step. What a
+          command needs to know of the table, its columns, their types, the parts of a text, it takes from the preview.
+          Types are told from the first 200 rows. Queries.AddFromTable, AddFromName, AddFromText, AddFromWorkbook,
+          AddFromFolder, AddReference and Duplicate write the first steps of a query as "Get Data" does. Checked by
+          `XlsxCheck small queryeditor`, which evaluates each step; the editor itself cannot be asked by a program, so
+          the names and forms follow files, the documentation and what is known of it.
         office: >-
           Excel evaluates formulas in programs of its own, 32 bits wide, by .NET Framework's rules: halves are rounded
           up, texts are compared by their characters unless a comparer is given, and List.Sort is not stable, for equal
