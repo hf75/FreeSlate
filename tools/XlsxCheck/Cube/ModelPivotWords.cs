@@ -46,7 +46,7 @@ sealed partial class ModelPivotWords : MakeWords
 
     static void Step(Workbook book, Worksheet sheet, string[] step)
     {
-        var table = sheet.PivotTables.FirstOrDefault();
+        var table = sheet.PivotTables.FirstOrDefault() ?? Behind(sheet);
         if (table == null)
         {
             // Excel's object model says of a new table's form nothing, as its commands do.
@@ -70,7 +70,10 @@ sealed partial class ModelPivotWords : MakeWords
                 step.Skip(1).ToList().ForEach(n => table.AddPageField(n));
                 return;
             case "off":
-                Of(step[1]).Orientation = PivotAxis.None;
+                if (step[1].StartsWith('['))
+                    Data(step[1]).Remove();
+                else
+                    Of(step[1]).Orientation = PivotAxis.None;
                 return;
             case "place":
                 Of(step[1]).Position = int.Parse(step[2], CultureInfo.InvariantCulture);
@@ -282,13 +285,14 @@ sealed partial class ModelPivotWords : MakeWords
     static void Step(object book, object sheet, string[] step, MakeLine line)
     {
         const int version = 8;
-        if ((int)Com.Get(Com.Get(sheet, "PivotTables"), "Count")! == 0)
+        var behind = Behind(sheet);
+        if (behind == null && (int)Com.Get(Com.Get(sheet, "PivotTables"), "Count")! == 0)
         {
             var connection = Com.Get(Com.Get(book, "Connections"), "Item", "ThisWorkbookDataModel")!;
             var cache = Com.Call(Com.Get(book, "PivotCaches"), "Create", 2, connection, version);
             Com.Call(cache, "CreatePivotTable", Com.Get(sheet, "Range", "A3")!, "Pivot", true, version);
         }
-        var table = Com.Call(sheet, "PivotTables", 1)!;
+        var table = behind ?? Com.Call(sheet, "PivotTables", 1)!;
         object Cube(string name) => Com.Get(Com.Get(table, "CubeFields"), "Item", Unique(name))!;
         object Of(string name) => Com.Call(table, "PivotFields", name.StartsWith('[') ? Unique(name) : Field(name))!;
         const int row = 1, column = 2, page = 3;
@@ -450,7 +454,7 @@ sealed partial class ModelPivotWords : MakeWords
 
     /// <summary>What names a user or a moment, or says no more than which program wrote the file.</summary>
     static readonly HashSet<string> Left = ["refreshedBy", "refreshedDate", "uid", "id", "createdVersion", "updatedVersion", "refreshedVersion", "minRefreshableVersion", "applyNumberFormats", "applyBorderFormats",
-        "applyFontFormats", "applyPatternFormats", "applyAlignmentFormats", "applyWidthHeightFormats", "connectionId", "Ignorable", "cacheId", "pivotCacheId", "minimalRefreshVersion", "lastRefreshVersion"];
+        "applyFontFormats", "applyPatternFormats", "applyAlignmentFormats", "applyWidthHeightFormats", "connectionId", "Ignorable", "cacheId", "pivotCacheId", "minimalRefreshVersion", "lastRefreshVersion", "chartFormat"];
 
     /// <summary>
     /// Whether a line says what is so in all tables: what the model has is told by the block whose table shows nothing; of the others only what a
@@ -463,6 +467,8 @@ sealed partial class ModelPivotWords : MakeWords
         "extLst" => element.Parent is { Name.LocalName: "cacheField" } field && IsUnnamed(field),
         "cacheHierarchy" when element.Parent?.Name.LocalName == "cacheHierarchies" => ((string?)element.Attribute("uniqueName"))?.StartsWith("[Measures].[__XL_Count ", StringComparison.Ordinal) == true || !all && !element.HasElements,
         "dimensions" or "measureGroups" or "maps" => !all,
+        // Under which numbers Excel keeps the looks of a chart's series: more of them the more was changed.
+        "chartFormats" => true,
         "pivotHierarchy" => !all && !element.HasElements && element.Attributes().All(a => a.Name.LocalName.StartsWith("drag", StringComparison.Ordinal)),
         _ => false,
     };
@@ -507,7 +513,7 @@ sealed partial class ModelPivotWords : MakeWords
         foreach (var entry in file.Entries.Where(e => (e.FullName.StartsWith("xl/pivot", StringComparison.Ordinal) || e.FullName.StartsWith("xl/slicerCaches", StringComparison.Ordinal) || e.FullName.StartsWith("xl/timelineCaches", StringComparison.Ordinal)) && !e.FullName.Contains("_rels")).OrderBy(e => e.FullName, StringComparer.Ordinal))
         {
             var root = MakeFacts.Xml(file, entry.FullName)!;
-            foreach (var fact in Told(root, entry.Name[..^4], all: !root.Descendants().Any(e => e.Name.LocalName is "cacheField" or "pivotField")))
+            foreach (var fact in Told(root, Numbered(file, entry), all: !root.Descendants().Any(e => e.Name.LocalName is "cacheField" or "pivotField")))
                 yield return fact;
         }
     }
@@ -526,7 +532,9 @@ sealed partial class ModelPivotWords : MakeWords
         if (IsKnown(element, all))
             yield break;
         var attributes = element.Attributes().Where(a => !a.IsNamespaceDeclaration && !Left.Contains(a.Name.LocalName)).OrderBy(a => a.Name.LocalName, StringComparer.Ordinal).Select(a => $"{a.Name.LocalName}={Written(element, a).Replace("\n", "\\n")}");
-        yield return way + string.Concat(attributes.Select(a => " " + a)) + (element.HasElements || element.Value.Length == 0 ? "" : $" '{element.Value.Replace("\n", "\\n")}'");
+        // The numbers a table without a sheet keeps are sums whose last places depend on the order of the summands.
+        var said = element.Name.LocalName == "v" && double.TryParse(element.Value, NumberStyles.Float, CultureInfo.InvariantCulture, out var number) ? number.ToString("G12", CultureInfo.InvariantCulture) : element.Value;
+        yield return way + string.Concat(attributes.Select(a => " " + a)) + (element.HasElements || said.Length == 0 ? "" : $" '{said.Replace("\n", "\\n")}'");
         var places = new Dictionary<string, int>();
         foreach (var child in element.Elements())
         {

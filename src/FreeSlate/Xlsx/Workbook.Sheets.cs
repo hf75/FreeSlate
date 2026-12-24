@@ -146,6 +146,7 @@ public sealed partial class Workbook
         DropPivotCaches();
         SheetEdits.Charts(this, rewriter);
         ExtendedNames.Sweep(this);
+        Xlsx.Pivot.SheetlessCharts.Sweep(this);
         if (change.Tables.Count > 0)
             TablesChanged();
         SheetsChanged();

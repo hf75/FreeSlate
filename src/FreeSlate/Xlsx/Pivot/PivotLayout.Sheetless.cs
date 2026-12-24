@@ -27,10 +27,17 @@ sealed partial class PivotLayout
     /// <summary>Keeps the values of the table's lines in its definition.</summary>
     void KeepValues()
     {
-        var values = new CellValue[Rows.Lines.Count, Columns.Lines.Count];
+        // A field on the rows alone has no values, not even empty ones (measured: make 58).
+        var (rows, columns) = dataCount == 0 && (Rows.Fields.Count == 0 || Columns.Fields.Count == 0) ? (0, 0) : (Rows.Lines.Count, Columns.Lines.Count);
+        var (values, formats) = (new CellValue[rows, columns], new string?[rows, columns]);
         foreach (var (row, column, value, _) in cells)
-            values[row - top - firstDataRow, column - left - firstDataColumn] = value;
-        KeptAnswers.Write(table, values);
+        {
+            var (i, j) = (row - top - firstDataRow, column - left - firstDataColumn);
+            values[i, j] = value;
+            var data = Rows.DataLevel >= 0 ? Rows.Lines[i].Data : Columns.DataLevel >= 0 ? Columns.Lines[j].Data : 0;
+            formats[i, j] = answers?.ServerFormat(data);
+        }
+        KeptAnswers.Write(table, values, formats);
     }
 
     /// <summary>
@@ -42,16 +49,26 @@ sealed partial class PivotLayout
         var layout = new PivotLayout(table);
         var (rows, columns) = (Plain(layout.Rows), Plain(layout.Columns));
         var (series, values, formats) = (new List<string>(), new List<CellValue[]>(), new List<string>());
+        // Without values a chart shows the names of the fields' items where both the rows and the columns have some, and nothing else (measured: make 58).
+        if (layout.dataCount == 0 && (layout.Rows.Fields.Count == 0 || layout.Columns.Fields.Count == 0))
+            return (series, [], values, formats);
         foreach (var column in columns)
         {
             var data = layout.Rows.DataLevel >= 0 ? -1 : Math.Max(column.Data, 0);
             series.Add(column.Path.Count == 0 ? layout.words.TotalColumn : string.Join(" - ", column.Path.Select(layout.StepText)));
             values.Add([.. rows.Select(r => data < 0 && r.Data < 0 || layout.dataCount == 0 ? default : layout.Value(r, column, data < 0 ? r.Data : data))]);
-            formats.Add(layout.dataCount == 0 ? "General" : layout.Styles.NumberFormats.GetValueOrDefault(layout.definition.DataFields[Math.Max(data, 0)].NumberFormatId ?? 0, "General"));
+            // The format is the data field's own, else what the model gives the measure.
+            var format = layout.dataCount == 0 ? 0 : layout.definition.DataFields[Math.Max(data, 0)].NumberFormatId
+                ?? (rows.Count > 0 ? layout.answers?.Format(rows[0].Node, column.Node, Math.Max(data, 0)) : null) ?? 0;
+            formats.Add(layout.Styles.Code(format));
         }
-        return (series, [.. rows.Select(r => r.Path.Count == 0 ? layout.words.TotalColumn : string.Join(" ", r.Path.Select(layout.StepText)))], values, formats);
+        // Names of several fields stand below one another, the innermost first (measured: make 58, "two fields on the rows": Blue, 2022).
+        return (series, [.. rows.Select(r => r.Path.Count == 0 ? layout.words.TotalColumn : string.Join("\n", r.Path.Select(layout.StepText).Reverse()))], values, formats);
 
-        static List<Line> Plain(Axis axis) => axis.Lines.FindAll(l => l.Type == "data" && l.Values);
+        // The line of an item that has others inside it is a total, too, where it shows values (measured: make 58, "two fields on the rows").
+        static List<Line> Plain(Axis axis) => [.. axis.Lines.Where((l, i) => l.Type == "data" && l.Values && !(axis.Lines.ElementAtOrDefault(i + 1) is { Type: "data" } next && Inside(next, l)))];
+
+        static bool Inside(Line line, Line around) => line.Path.Count > around.Path.Count && around.Path.Zip(line.Path).All(p => ReferenceEquals(p.First.Node, p.Second.Node) && p.First.Data == p.Second.Data);
     }
 
     string StepText(Step step) => step.Node is { } node ? ItemText(node) : DataName(step.Data);

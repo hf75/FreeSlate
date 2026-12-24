@@ -35,6 +35,10 @@ static class SlicerMarkup
     /// <summary>The same for timelines on the data model.</summary>
     public const string KeptTimelineCaches = "{A2CB5862-8E78-49c6-8D9D-AF26E26ADB89}";
 
+    /// <summary>The workbook's extensions with the caches of pivot tables that stand on no sheet but behind charts, and with these tables themselves.</summary>
+    public const string ChartCaches = "{841E416B-1EF1-43b6-AB56-02D37102CBD5}";
+    public const string ChartTables = "{983426D0-5260-488c-9760-48F4B6AC55F4}";
+
     /// <summary>The workbook's extension with the filters of pivot tables, the one with those of tables, and that with the timelines'.</summary>
     public const string PivotCaches = "{BBE1A952-AA13-448e-AADC-164F8A28A991}";
     public const string TableCaches = "{46BE6895-7355-4a93-B00E-2C351335B9C9}";

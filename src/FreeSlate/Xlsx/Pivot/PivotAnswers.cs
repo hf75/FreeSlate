@@ -29,6 +29,9 @@ abstract class PivotAnswers
     /// <summary>The number format of a cell whose data field has none of its own; null for none.</summary>
     public virtual int? Format(PivotLayout.Node row, PivotLayout.Node column, int data) => null;
 
+    /// <summary>The format of a data field in the words of what calculates it ("#,0.00"), which a table without a sheet keeps with its values; null where it says none.</summary>
+    public virtual string? ServerFormat(int data) => null;
+
     /// <summary>
     /// The place among the fields of an axis of the one whose items show inside an item: a member of a hierarchy that is closed has the next
     /// hierarchy's inside it, not those of its own next level. The number of the fields where nothing shows inside.
@@ -53,6 +56,9 @@ sealed class KeptAnswers : PivotAnswers
     static readonly XNamespace X15 = "http://schemas.microsoft.com/office/spreadsheetml/2010/11/main";
 
     const string Extension = "{44433962-1CF7-4059-B4EE-95C3D5FFCF73}";
+
+    /// <summary>The extension with the formats the values name by their places.</summary>
+    const string Formats = "{C510F80B-63DE-4267-81D5-13C33094786E}";
 
     /// <summary>An item of an axis with the items inside it, in the order of the lines.</summary>
     sealed class Item
@@ -124,6 +130,8 @@ sealed class KeptAnswers : PivotAnswers
         {
             null or "n" => double.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out var number) ? number : default(CellValue),
             "b" => text is "1" or "true",
+            // Without a word it is a value the model does not have.
+            "e" when text.Length == 0 => default,
             "e" => CellErrors.TryParse(text, out var error) ? error : CellError.NotAvailable,
             "d" => PivotValue.ParseDate(text, date1904) is { } serial ? serial : text,
             "str" => text,
@@ -166,13 +174,31 @@ sealed class KeptAnswers : PivotAnswers
     /// <summary>Writes the values of a table without a sheet into its definition.</summary>
     /// <param name="table">The table.</param>
     /// <param name="given">The values, row by row, of all its lines.</param>
-    public static void Write(PivotTable table, CellValue[,] given)
+    /// <param name="formats">The formats of the values as what calculated them says them; null for those without any.</param>
+    public static void Write(PivotTable table, CellValue[,] given, string?[,] formats)
     {
         var (root, main) = (table.Root, table.Main);
         var list = PivotMarkup.Child(root, "extLst", PivotMarkup.TableOrder);
         var extension = list.Elements(main + "ext").FirstOrDefault(e => (string?)e.Attribute("uri") == Extension);
+        list.Elements(main + "ext").Where(e => (string?)e.Attribute("uri") == Formats).Remove();
+        // Without values the table keeps none (measured: a field on the rows alone).
+        if (given.Length == 0)
+        {
+            extension?.Remove();
+            return;
+        }
         if (extension == null)
-            list.Add(extension = new XElement(main + "ext", new XAttribute("uri", Extension), new XAttribute(XNamespace.Xmlns + "x15", X15.NamespaceName)));
+        {
+            extension = new XElement(main + "ext", new XAttribute("uri", Extension), new XAttribute(XNamespace.Xmlns + "x15", X15.NamespaceName));
+            if (list.Elements(main + "ext").FirstOrDefault(e => (string?)e.Attribute("uri") == "{962EF5D1-5CA2-4c93-8EF4-DBF5C05439D2}") is { } settings)
+                settings.AddAfterSelf(extension);
+            else
+                list.Add(extension);
+        }
+        var said = formats.Cast<string?>().OfType<string>().Distinct().ToList();
+        if (said.Count > 0)
+            extension.AddBeforeSelf(new XElement(main + "ext", new XAttribute("uri", Formats), new XAttribute(XNamespace.Xmlns + "x15", X15.NamespaceName),
+                new XElement(X15 + "pivotTableServerFormats", new XAttribute("count", said.Count), said.Select(f => new XElement(X15 + "serverFormat", new XAttribute("format", f))))));
         // The table names its cache by the number the cache's own extension gives.
         var number = (string?)extension.Element(X15 + "pivotTableData")?.Attribute("cacheId")
             ?? (string?)table.Cache.Root.Descendants(PivotDefinition.X14 + "pivotCacheDefinition").FirstOrDefault()?.Attribute("pivotCacheId") ?? "0";
@@ -190,9 +216,11 @@ sealed class KeptAnswers : PivotAnswers
                     ValueKind.Logical => ("b", value.Logical ? "1" : "0"),
                     ValueKind.Error => ("e", CellErrors.Text(value.Error)),
                     ValueKind.Text => ("str", PivotMarkup.Encode(value.Text)),
-                    _ => ("bl", ""),
+                    // Where the model has no value the cell says so as an error without a word, where nothing was asked it is blank (measured: make 58, "a chart of the kind Bar", "fields without a value").
+                    _ => (formats[i, j] != null ? "e" : "bl", ""),
                 };
-                row.Add(new XElement(X15 + "c", type == null ? null : new XAttribute("t", type), new XElement(X15 + "v", text)));
+                row.Add(new XElement(X15 + "c", type == null ? null : new XAttribute("t", type), new XElement(X15 + "v", text),
+                    formats[i, j] is { } own ? new XElement(X15 + "x", new XAttribute("in", said.IndexOf(own))) : null));
             }
             data.Add(row);
         }

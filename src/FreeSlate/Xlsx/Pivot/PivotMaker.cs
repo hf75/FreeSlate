@@ -121,7 +121,7 @@ namespace FreeSlate.Xlsx.Pivot
         }
 
         /// <summary>Makes a cache of the workbook's data model: it holds no records, and lists what tables on it show.</summary>
-        static PivotCache AddModelCache(Workbook book, XNamespace main)
+        public static PivotCache AddModelCache(Workbook book, XNamespace main)
         {
             book.SettleModel();
             var connection = Model.ModelParts.ModelConnectionId(book.Package, book.PartName) ?? throw new InvalidOperationException("The workbook has no connection to its data model.");

@@ -312,8 +312,9 @@ public sealed partial class Worksheet
     internal void RemoveMarkup(string part, XElement anchor)
     {
         RemoveObject(part, anchor);
-        // The hidden names by which a chart of a newer kind calls its cells go with it.
+        // The hidden names by which a chart of a newer kind calls its cells go with it, and the table without a sheet one on the data model shows.
         ExtendedNames.Sweep(Workbook);
+        Pivot.SheetlessCharts.Sweep(Workbook);
     }
 
     void RemoveObject(string part, XElement anchor)

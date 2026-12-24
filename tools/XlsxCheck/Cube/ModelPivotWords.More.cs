@@ -39,7 +39,7 @@ sealed partial class ModelPivotWords
                 Orders(book, int.Parse(line[0], CultureInfo.InvariantCulture));
                 return true;
             default:
-                return false;
+                return Charts(book, sheet, line);
         }
     }
 
@@ -98,7 +98,7 @@ sealed partial class ModelPivotWords
                 Com.Set(Com.Get(sheet, "Range", line[0]), "Formula", Rest(line, 2));
                 return true;
             default:
-                return false;
+                return Charts(book, sheet, line);
         }
     }
 

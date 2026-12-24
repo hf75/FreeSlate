@@ -1,5 +1,8 @@
 using System.Globalization;
 using System.Xml.Linq;
+using FreeSlate.Xlsx.Charts;
+using FreeSlate.Xlsx.Editing;
+using FreeSlate.Xlsx.Slicers;
 
 namespace FreeSlate.Xlsx.Pivot;
 
@@ -17,9 +20,49 @@ static class SheetlessCharts
     public static IEnumerable<Chart> Of(PivotTable table) =>
         from sheet in table.Workbook.Sheets
         from chart in sheet.Charts
-        let name = chart.Root.Element(C + "extLst")?.Descendants(C15 + "pivotSource").FirstOrDefault()?.Element(C15 + "name")?.Value
-        where name != null && name[(name.LastIndexOf(']') + 1)..].Equals(table.Name, StringComparison.OrdinalIgnoreCase)
+        where TableName(chart) is { } name && name.Equals(table.Name, StringComparison.OrdinalIgnoreCase)
         select chart;
+
+    static string? TableName(Chart chart) =>
+        chart.Root.Element(C + "extLst")?.Descendants(C15 + "pivotSource").FirstOrDefault()?.Element(C15 + "name")?.Value is { } name ? name[(name.LastIndexOf(']') + 1)..] : null;
+
+    /// <summary>The table a chart shows: one without a sheet, or one the chart names with its sheet, "[Book1.xlsx]Sheet2!PivotTable1"; null for a chart of cells.</summary>
+    public static PivotTable? TableOf(Chart chart)
+    {
+        var book = chart.Sheet.Workbook;
+        if (TableName(chart) is { } behind)
+            return book.SheetlessPivotTables.FirstOrDefault(t => t.Name.Equals(behind, StringComparison.OrdinalIgnoreCase));
+        if (chart.Root.Element(C + "pivotSource")?.Element(C + "name")?.Value is not { } name || name.LastIndexOf('!') is not (>= 0 and var bang))
+            return null;
+        var sheet = name[..bang].Trim('\'').Replace("''", "'", StringComparison.Ordinal);
+        return book.Sheet(sheet[(sheet.IndexOf(']') + 1)..])?.PivotTable(name[(bang + 1)..]);
+    }
+
+    /// <summary>Takes tables without a sheet away whose last chart is gone.</summary>
+    public static void Sweep(Workbook book)
+    {
+        foreach (var table in book.SheetlessPivotTables)
+        {
+            if (!Of(table).Any())
+                Take(table);
+        }
+    }
+
+    /// <summary>Takes a table without a sheet away, and its cache where nothing else shows that.</summary>
+    public static void Take(PivotTable table)
+    {
+        var (book, cache) = (table.Workbook, table.CacheOrNull);
+        if (book.Package.Relationships(book.PartName).FirstOrDefault(r => !r.External && string.Equals(r.Target, table.Part, StringComparison.OrdinalIgnoreCase)) is not { } relationship)
+            return;
+        SlicerSync.Gone(table);
+        SheetParts.Remove(book.Package, book.PartName, relationship);
+        book.ChangeExtensions(e => SlicerParts.Unlist(e, relationship.Id));
+        book.ForgetPivot(table.Part);
+        if (cache != null && SlicerSync.Keeps(cache))
+            book.ListPivotCache(cache);
+        else if (cache != null && cache.PivotTables.Count == 0)
+            PivotMaker.Take(cache);
+    }
 
     /// <summary>Gives the charts of a table its series, categories and values.</summary>
     public static void Follow(PivotTable table)
@@ -27,23 +70,29 @@ static class SheetlessCharts
         foreach (var chart in Of(table).ToList())
         {
             var (names, categories, values, formats) = PivotLayout.Plotted(table);
-            if (chart.Root.Descendants(C + "ser").Select(s => s.Parent!).Distinct().ToList() is not [var group])
+            if (chart.Plot.Elements().Where(e => ChartXml.Groups.Contains(e.Name.LocalName)).ToList() is not [var group])
                 continue;
+            var kind = chart.KindOf(group);
             chart.Change(() =>
             {
-                // The series there are keep their looks; further ones look as the chart's style has them.
+                // The series there are keep their looks; further ones look as a new chart has them, or as the chart's style does where the others say nothing of their own.
                 var series = group.Elements(C + "ser").ToList();
+                var own = series.Count > 0 ? series[0].Element(C + "spPr") != null : chart.Root.Descendants(C + "txPr").Any();
                 for (var i = names.Count; i < series.Count; i++)
                     series[i].Remove();
                 for (var i = 0; i < names.Count; i++)
                 {
                     if (i >= series.Count)
                     {
-                        var added = new XElement(series[0]);
-                        added.Elements().Where(e => e.Name == C + "spPr" || e.Name == C + "extLst" || e.Name == C + "dPt").Remove();
+                        var added = own || i == 0 ? ChartMarkup.Parse(ChartMarkup.Series(kind, new SeriesSource("$A$1", "$A$1", "$A$1"), i, categories.Count)) : new XElement(series[0]);
+                        if (!own)
+                            added.Elements().Where(e => e.Name == C + "spPr" || e.Name == C + "extLst" || e.Name == C + "dPt").Remove();
                         added.Element(C + "idx")?.SetAttributeValue("val", i);
                         added.Element(C + "order")?.SetAttributeValue("val", i);
-                        series[i - 1].AddAfterSelf(added);
+                        if (i > 0)
+                            series[i - 1].AddAfterSelf(added);
+                        else
+                            ChartXml.Put(group, added, ChartXml.Group);
                         series.Add(added);
                     }
                     Fill(series[i], names[i], categories, values[i], formats[i]);
@@ -54,17 +103,17 @@ static class SheetlessCharts
 
     static void Fill(XElement series, string name, List<string> categories, CellValue[] values, string format)
     {
-        Put("tx", new XElement(C + "v", name), "order");
-        Put("cat", new XElement(C + "strLit", Points(categories.Count, categories.Select((text, i) => (i, text)))), "tx");
+        Put("tx", new XElement(C + "v", name));
+        Put("cat", new XElement(C + "strLit", Points(categories.Count, categories.Select((text, i) => (i, text)))));
         Put("val", new XElement(C + "numLit", new XElement(C + "formatCode", format), Points(values.Length,
-            values.Select((v, i) => (i, v)).Where(p => p.v.IsNumber).Select(p => (p.i, p.v.Number.ToString("R", CultureInfo.InvariantCulture))))), "cat");
+            values.Select((v, i) => (i, v)).Where(p => p.v.IsNumber).Select(p => (p.i, p.v.Number.ToString("R", CultureInfo.InvariantCulture))))));
 
-        void Put(string element, XElement content, string behind)
+        void Put(string element, XElement content)
         {
             if (series.Element(C + element) is { } there)
                 there.ReplaceNodes(content);
             else
-                series.Element(C + behind)?.AddAfterSelf(new XElement(C + element, content));
+                ChartXml.Put(series, new XElement(C + element, content), ChartXml.Series);
         }
     }
 

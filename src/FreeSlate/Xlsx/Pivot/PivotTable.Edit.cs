@@ -449,6 +449,8 @@ public sealed partial class PivotTable
     /// <summary>Takes the table off its sheet, cells and all; its records too where no other table summarizes them.</summary>
     public void Remove()
     {
+        if (!OnSheet)
+            throw new InvalidOperationException("The PivotTable report belongs to a chart on the data model, and goes with it.");
         if (Editing.Refusals.Protection(Sheet) != null)
             throw new InvalidOperationException(Editing.Refusals.Protected);
         Sheet.Load();

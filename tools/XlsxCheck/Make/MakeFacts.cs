@@ -284,6 +284,12 @@ public static class MakeFacts
                     continue;
                 if (relation.Type.EndsWith("/chart", StringComparison.Ordinal) && Xml(zip, relation.Target) is { } chart)
                 {
+                    // Of a chart that shows a table without a sheet: what it shows (questions/make/58).
+                    if (Cube.ModelPivotWords.Plotted(chart) is { } shown)
+                    {
+                        facts.AddRange(shown);
+                        continue;
+                    }
                     Plain(chart);
                     // The axes are numbered at random: here in the order they are named.
                     var axes = new Dictionary<string, string>(StringComparer.Ordinal);

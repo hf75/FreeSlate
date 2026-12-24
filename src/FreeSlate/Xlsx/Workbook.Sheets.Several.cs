@@ -175,6 +175,7 @@ public sealed partial class Workbook
         }
         DropPivotCaches();
         ExtendedNames.Sweep(this);
+        FreeSlate.Xlsx.Pivot.SheetlessCharts.Sweep(this);
         TablesChanged();
         SheetsChanged();
         FreeSlate.Xlsx.Queries.QueryTables.Left(filling);

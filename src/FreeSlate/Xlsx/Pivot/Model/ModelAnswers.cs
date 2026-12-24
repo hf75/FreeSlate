@@ -287,6 +287,8 @@ sealed class ModelAnswers : PivotAnswers
         return Number(table.Workbook, measure.Format);
     }
 
+    public override string? ServerFormat(int data) => View.Data.ElementAtOrDefault(data)?.Measure?.Format is { Length: > 0 } format ? format : null;
+
     /// <summary>The number of the format cells show a measure in (measured: make 41, "measures of all types").</summary>
     public static int Number(Workbook book, string format)
     {
