@@ -80,9 +80,9 @@ sealed class CubeFieldObject(PivotTable table, string unique) : PivotPart(table)
         t.Property("Caption As String", o => o.Caption, (o, value) => o.Caption = value.ToText());
         t.Get("_Caption As String", o => o.Caption);
         t.Hide("_Caption");
-        t.Get("CubeFieldType As XlCubeFieldType", o => o.Set != null ? 3 : o.Entry.IsMeasure ? 2 : 1);
+        t.Get("CubeFieldType As XlCubeFieldType", o => o.NamedSet != null ? 3 : o.Entry.IsMeasure ? 2 : 1);
         // A hierarchy somebody made of columns, a column, a measure; the one Excel lists where there is none is a calculated one (measured).
-        t.Get("CubeFieldSubType As XlCubeFieldSubType", o => o.Set != null ? 3 : o.Entry is { IsMeasure: true } entry ? entry.Measure == null && entry.Table == null ? 5 : 2 : o.Entry.IsMade ? 1 : 4);
+        t.Get("CubeFieldSubType As XlCubeFieldSubType", o => o.NamedSet != null ? 3 : o.Entry is { IsMeasure: true } entry ? entry.Measure == null && entry.Table == null ? 5 : 2 : o.Entry.IsMade ? 1 : 4);
         t.Property("Orientation As XlPivotFieldOrientation", o => o.Orientation, async (o, value) => await o.PlaceAsync(value.ToInt32()));
         t.Property("Position As Long", o => o.Orientation != 0 ? o.Position : throw ExcelErrors.CannotGet("Position", "CubeField"), async (o, value) => await o.MoveAsync(value.ToInt32()));
         t.Get("PivotFields As PivotFields", o => new PivotFieldsObject(o.Table, PivotFieldSet.All, o.Entry.Unique));
@@ -108,19 +108,19 @@ sealed class CubeFieldObject(PivotTable table, string unique) : PivotPart(table)
         foreach (var name in new[] { "DragToColumn", "DragToHide", "DragToPage", "DragToRow", "DragToData", "ShowInFieldList" })
             t.Kept(name + " As Boolean", true, o => o.Said);
         // What only sets have (measured of a column and of a set).
-        t.Property("HierarchizeDistinct As Boolean", o => !(o.Set ?? throw ExcelErrors.CannotGet("HierarchizeDistinct", "CubeField")).KeepsOrder, async (o, value) =>
+        t.Property("HierarchizeDistinct As Boolean", o => !(o.NamedSet ?? throw ExcelErrors.CannotGet("HierarchizeDistinct", "CubeField")).KeepsOrder, async (o, value) =>
         {
-            var set = o.Set ?? throw ExcelErrors.CannotSet("HierarchizeDistinct", "CubeField");
+            var set = o.NamedSet ?? throw ExcelErrors.CannotSet("HierarchizeDistinct", "CubeField");
             o.Set("HierarchizeDistinct", () => set.KeepsOrder = !value.ToBoolean());
             await o.UpdatedAsync();
         });
-        t.Property("FlattenHierarchies As Boolean", o => o.Set == null ? throw ExcelErrors.CannotGet("FlattenHierarchies", "CubeField") : o.Said.TryGetValue("FlattenHierarchies", out var on) ? on : true,
-            (o, value) => o.Said["FlattenHierarchies"] = o.Set == null ? throw ExcelErrors.CannotSet("FlattenHierarchies", "CubeField") : value.ToBoolean());
+        t.Property("FlattenHierarchies As Boolean", o => o.NamedSet == null ? throw ExcelErrors.CannotGet("FlattenHierarchies", "CubeField") : o.Said.TryGetValue("FlattenHierarchies", out var on) ? on : true,
+            (o, value) => o.Said["FlattenHierarchies"] = o.NamedSet == null ? throw ExcelErrors.CannotSet("FlattenHierarchies", "CubeField") : value.ToBoolean());
         t.Method("AutoGroup([Orientation], [Position])", async (o, a) => { await o.GroupAsync(a); return default; });
         // A set is a field no more, but is defined still (measured).
         t.Method("Delete", async (o, _) =>
         {
-            if (o.Set is not { } set)
+            if (o.NamedSet is not { } set)
                 throw ExcelErrors.MethodFailed("Delete", "CubeField");
             if (set.Orientation != PivotAxis.None)
                 await o.PlaceAsync(0);
@@ -135,17 +135,17 @@ sealed class CubeFieldObject(PivotTable table, string unique) : PivotPart(table)
         : throw ExcelErrors.Deleted();
 
     /// <summary>The set it is; null for a column, a hierarchy and a measure.</summary>
-    PivotSet? Set => Entry.Set != null ? CalculatedMembersObject.Find(Table, unique) : null;
+    PivotSet? NamedSet => Entry.Set != null ? CalculatedMembersObject.Find(Table, unique) : null;
 
     IDictionary<string, VbaValue> Said => Excel.KeptOf(Identity);
 
     /// <summary>What it is called in lists: the name of the column or measure, or one said for it, which is kept as long as the workbook is open.</summary>
     public string Caption
     {
-        get => Set?.Caption ?? (Said.TryGetValue("Caption", out var said) ? said.ToText() : Entry.Caption);
+        get => NamedSet?.Caption ?? (Said.TryGetValue("Caption", out var said) ? said.ToText() : Entry.Caption);
         set
         {
-            if (Set is { } set)
+            if (NamedSet is { } set)
                 Set("Caption", () => set.Caption = value);
             else
                 Said["Caption"] = value;
@@ -283,15 +283,15 @@ sealed class CalculatedMemberObject(PivotTable table, string unique) : PivotPart
 {
     public static readonly VbaType Described = VbaType.Of<CalculatedMemberObject>("CalculatedMember", t =>
     {
-        t.Get("_Default As String", o => o.Set.UniqueName);
+        t.Get("_Default As String", o => o.NamedSet.UniqueName);
         t.Default("_Default");
-        t.Get("Name As String", o => o.Set.UniqueName);
-        t.Get("Formula As String", o => o.Set.Mdx);
+        t.Get("Name As String", o => o.NamedSet.UniqueName);
+        t.Get("Formula As String", o => o.NamedSet.Mdx);
         t.Get("Type As XlCalculatedMemberType", _ => 1);
         t.Get("Dynamic As Boolean", _ => false);
-        t.Get("DisplayFolder As String", o => o.Set.Folder);
-        t.Property("HierarchizeDistinct As Boolean", o => !o.Set.KeepsOrder, (o, value) => o.Set("HierarchizeDistinct", () => o.Set.KeepsOrder = !value.ToBoolean()));
-        t.Get("IsValid As Boolean", o => ModelFields.Of(o.Table.Cache)[o.Set.UniqueName]?.Depth > 0);
+        t.Get("DisplayFolder As String", o => o.NamedSet.Folder);
+        t.Property("HierarchizeDistinct As Boolean", o => !o.NamedSet.KeepsOrder, (o, value) => o.Set("HierarchizeDistinct", () => o.NamedSet.KeepsOrder = !value.ToBoolean()));
+        t.Get("IsValid As Boolean", o => ModelFields.Of(o.Table.Cache)[o.NamedSet.UniqueName]?.Depth > 0);
         t.Get("SourceName As String", _ => throw ExcelErrors.CannotGet("SourceName", "CalculatedMember"));
         foreach (var name in new[] { "MeasureGroup", "ParentHierarchy", "ParentMember" })
             t.Get(name + " As String", _ => "");
@@ -299,14 +299,14 @@ sealed class CalculatedMemberObject(PivotTable table, string unique) : PivotPart
             t.Get(signature, _ => 0);
         t.Method("Delete", async (o, _) =>
         {
-            o.Do("Delete", o.Set.Remove);
+            o.Do("Delete", o.NamedSet.Remove);
             await o.UpdatedAsync();
             return default;
         });
         t.Inherits(Shared);
     });
 
-    PivotSet Set => CalculatedMembersObject.Find(Table, unique) ?? throw ExcelErrors.Deleted();
+    PivotSet NamedSet => CalculatedMembersObject.Find(Table, unique) ?? throw ExcelErrors.Deleted();
 
     public override VbaType Type => Described;
 
