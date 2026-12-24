@@ -150,10 +150,12 @@ public enum WindowPart
     TimelineLevel,
     /// <summary>The box of a cell's note that shows.</summary>
     Note,
-    /// <summary>In the page layout a page's header; the level is 1, 2 or 3 for its left, middle or right part, the cell the page's first.</summary>
+    /// <summary>In the page layout a page's header; the level is 1, 2 or 3 for its left, middle or right part, the cell the page's first; <see cref="SheetWindow.PageTextAt"/> tells its text.</summary>
     PageHeader,
     /// <summary>In the page layout a page's footer, as its header.</summary>
     PageFooter,
+    /// <summary>In the page layout the line on a ruler where a margin of the page ends, by which it is dragged; <see cref="SheetWindow.PageEdgeAt"/> tells which.</summary>
+    PageEdge,
     /// <summary>In the preview of the page breaks a line between pages or around what prints; <see cref="SheetWindow.PageLineAt"/> tells which.</summary>
     PageLine,
 }
@@ -438,6 +440,8 @@ public sealed partial class SheetWindow
         if (Sheet.Kind == SheetKind.Chart)
             return ChartHit(x, y);
         var at = Current;
+        if (PageEdgeAt(x, y) is { } margin)
+            return new WindowHit(WindowPart.PageEdge, Level: (int)margin + 1);
         // What follows looks for places as they are laid out; objects and texts stand where they are drawn.
         var drawn = x;
         x = LaidOut(at, x);
@@ -478,7 +482,7 @@ public sealed partial class SheetWindow
                 return new WindowHit(WindowPart.SelectionEdge, cell.Row >= 0 && cell.Column >= 0 ? cell : selected.First);
         }
         if (cell.Row < 0 || cell.Column < 0)
-            return at.Pages is { } pages ? PageAt(pages, x, y) : default;
+            return at.Pages is { } pages ? PageAt(at, pages, x, y) : default;
         if (at.Device.FilterButtons.ContainsKey(Grid.Key(cell.Row, cell.Column)) && Place(at, new RangeRef(cell)) is { } bounds
             && WindowPainter.FilterButton(bounds.Right, bounds.Bottom) is var button && x >= button.X && x < button.X + WindowPainter.ButtonSize && y >= button.Y && y < button.Y + WindowPainter.ButtonSize)
             return new WindowHit(WindowPart.FilterButton, cell);

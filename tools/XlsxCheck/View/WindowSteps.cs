@@ -21,6 +21,9 @@ sealed class WindowSteps : SmallSteps
         Fronts(folder);
         Undone(folder);
         Arranged();
+        Headers();
+        Margins();
+        Columns();
     }
 
     static Workbook Filled(params string[] names)
@@ -190,6 +193,89 @@ sealed class WindowSteps : SmallSteps
         book.Save(file);
         using (var again = Workbook.Open(file))
             Is("nor do the sheets speak of it", 1, again.Windows.Count);
+    }
+
+    void Headers()
+    {
+        foreach (var turned in new[] { false, true })
+        {
+            var side = turned ? " from right to left" : "";
+            using var book = Filled("One");
+            var sheet = book.Sheets[0];
+            sheet.View = sheet.View with { Mode = SheetViewMode.PageLayout, RightToLeft = turned };
+            sheet.PageSetup = sheet.PageSetup with { Header = new("Left", "&P/&N", ""), DifferentEvenPages = true, EvenHeader = new("", "even", ""), DifferentFirstPage = true };
+            var window = new SheetWindow(sheet, 1000, 2600);
+            Is($"six parts of each page{side}", 0, window.PageTexts.Count % 6);
+            var first = window.PageTexts.First(p => p is { Page: 1, IsFooter: false, Part: 2 });
+            Is($"the first page has its own{side}", (HeaderPages.First, ""), (first.Pages, first.Text));
+            var second = window.PageTexts.First(p => p is { Page: 2, IsFooter: false, Part: 2 });
+            Is($"and even ones{side}", (HeaderPages.Even, "even", new CellRef(50, 0)), (second.Pages, second.Text, second.Cell));
+            foreach (var place in window.PageTexts.Where(p => p.Bounds is var b && b.X >= 60 && b.Right < 1000 && b.Y >= 60 && b.Bottom < 2600))
+            {
+                var (x, y) = (place.Bounds.X + place.Bounds.Width / 2, place.Bounds.Y + place.Bounds.Height / 2);
+                Is($"part {place.Part} of page {place.Page} is found where it stands{side}", place, window.PageTextAt(x, y));
+            }
+            book.History.Begin("Header");
+            window.SetPageText(first, "Title && &D");
+            Is($"typed{side}", ("Title && &D", new PageText("Left", "&P/&N")), (sheet.PageSetup.FirstHeader.Center, sheet.PageSetup.Header));
+            Is($"and shown{side}", "Title && &D", window.PageTexts.First(p => p is { Page: 1, IsFooter: false, Part: 2 }).Text);
+            window.SetPageText(window.PageTexts.First(p => p is { Page: 2, IsFooter: true, Part: 3 }), "right");
+            Is($"below as well{side}", "right", sheet.PageSetup.EvenFooter.Right);
+            book.History.Undo();
+            Is($"taken back in one{side}", ("", ""), (sheet.PageSetup.FirstHeader.Center, sheet.PageSetup.EvenFooter.Right));
+            Refused<ArgumentException>($"a code of another part{side}", () => window.SetPageText(first, "a&Rb"));
+            Refused<ArgumentException>($"too long a text{side}", () => window.SetPageText(first, new string('x', 260)));
+            Is($"nothing between the cells{side}", null, window.PageTextAt(500, 400));
+        }
+    }
+
+    void Margins()
+    {
+        foreach (var turned in new[] { false, true })
+        {
+            var side = turned ? " from right to left" : "";
+            using var book = Filled("One");
+            var sheet = book.Sheets[0];
+            sheet.View = sheet.View with { Mode = SheetViewMode.PageLayout, RightToLeft = turned };
+            sheet.PageSetup = sheet.PageSetup with { Margins = new PageMargins(1, 0.5, 0.75, 0.75, 0.3, 0.3) };
+            var window = new SheetWindow(sheet, 1000, 1300);
+            (double X, double Y) Of(PageEdge edge)
+            {
+                for (var along = 0; along < 1300; along++)
+                {
+                    var (x, y) = edge is PageEdge.Left or PageEdge.Right ? (along, 18.0) : (turned ? 1000 - 20 : 20.0, (double)along);
+                    if (window.PageEdgeAt(x, y) == edge)
+                        return edge is PageEdge.Left or PageEdge.Right ? (along + 3, y) : (x, along + 3);
+                }
+                return (-1, -1);
+            }
+            foreach (var edge in Enum.GetValues<PageEdge>())
+            {
+                var (x, y) = Of(edge);
+                Is($"the {edge} margin is on its ruler{side}", (WindowPart.PageEdge, (int)edge + 1), window.HitTest(x, y) is var hit ? (hit.Part, hit.Level) : default);
+                Is($"as wide as it is{side}", true, Math.Abs(window.PageEdgeTo(edge, x, y) - (edge switch { PageEdge.Left => 1, PageEdge.Right => 0.5, _ => 0.75 })) < 0.02);
+            }
+            var (at, ruler) = Of(PageEdge.Left);
+            window.MovePageEdge(PageEdge.Left, at - 48, ruler);
+            Is($"half an inch to the left{side}", true, Math.Abs(sheet.PageSetup.Margins.Left - 0.5) < 0.02);
+            window.MovePageEdge(PageEdge.Bottom, at, -5000);
+            Is($"half an inch stays{side}", true, sheet.PageSetup.Margins is var m && m.Top + m.Bottom is > 11.1 and < 11.3);
+            sheet.View = sheet.View with { Ruler = false };
+            Is($"no rulers, no lines{side}", null, window.PageEdgeAt(at, ruler));
+        }
+    }
+
+    void Columns()
+    {
+        using var book = Filled("One");
+        var sheet = book.Sheets[0];
+        sheet.SetColumnCentimeters(1, 2, 3);
+        Is("three centimeters", (true, true), (Math.Abs(sheet.ColumnCentimeters(1) - 3) < 0.02, Math.Abs(sheet.ColumnCentimeters(2) - 3) < 0.02));
+        sheet.SetColumnCentimeters(1, 1, sheet.ColumnCentimeters(0));
+        Is("as wide as another", sheet.ColumnWidth(0), sheet.ColumnWidth(1));
+        sheet.SetColumnCentimeters(1, 1, 0);
+        Is("none at all", (true, 0.0), (sheet.IsColumnHidden(1), sheet.ColumnCentimeters(1)));
+        Refused<ArgumentOutOfRangeException>("a negative width", () => sheet.SetColumnCentimeters(0, 0, -1));
     }
 
     void Arranged()

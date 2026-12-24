@@ -97,7 +97,7 @@ public sealed partial class SheetWindow
     }
 
     /// <summary>What of a page lies beside its cells: its header or its footer, by its left, middle or right third.</summary>
-    static WindowHit PageAt(PageLayout pages, double x, double y)
+    static WindowHit PageAt(WindowLayout at, PageLayout pages, double x, double y)
     {
         if (!pages.White || x < pages.Left || y < pages.Top)
             return default;
@@ -107,12 +107,17 @@ public sealed partial class SheetWindow
             if (x < across.Start || x >= across.End || y < down.Start || y >= down.End)
                 continue;
             var cell = new CellRef(down.Lines.First, across.Lines.First);
+            var (header, footer) = (y - down.Start < pages.Print.Top * pages.Unit, y - down.Start >= down.Size - pages.Print.Bottom * pages.Unit);
+            if (!header && !footer)
+                continue;
+            // The parts stand on the paper from left to right on a sheet from right to left too, unless their letters turn them round.
             var (left, right) = (pages.Print.Left * pages.Unit, across.Size - pages.Print.Right * pages.Unit);
-            var third = (int)Math.Clamp((x - across.Start - left) * 3 / Math.Max(1, right - left) + 1, 1, 3);
-            if (y - down.Start < pages.Print.Top * pages.Unit)
-                return new WindowHit(WindowPart.PageHeader, cell, Level: third);
-            if (y - down.Start >= down.Size - pages.Print.Bottom * pages.Unit)
-                return new WindowHit(WindowPart.PageFooter, cell, Level: third);
+            var third = (int)Math.Clamp((at.Flow.X(x) - at.Flow.X(across.Start, across.Size) - left) * 3 / Math.Max(1, right - left) + 1, 1, 3);
+            var number = pages.Number(across, down);
+            var (above, below, _) = pages.Print.Settings.HeaderFooter?.Of(number, (pages.Print.Settings.FirstPageNumber ?? 1) - 1 + number) ?? default;
+            if (HeaderFooter.Mirrored(pages.Print, (header ? above : below) ?? ""))
+                third = 4 - third;
+            return new WindowHit(header ? WindowPart.PageHeader : WindowPart.PageFooter, cell, Level: third);
         }
         return default;
     }

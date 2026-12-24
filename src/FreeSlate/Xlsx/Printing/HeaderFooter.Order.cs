@@ -24,6 +24,9 @@ static partial class HeaderFooter
     static bool Mirrored(SheetPrint print, List<(char Where, List<List<Run>> Lines)> parts) =>
         print.FromRight && (print.Boxes?.RightToLeft == true || parts.Exists(p => p.Lines.Exists(line => line.Exists(run => Bidi.HasRightToLeft(run.Text)))));
 
+    /// <summary>The same of a header or footer as the file has it: its codes hold no letters that go from right to left.</summary>
+    public static bool Mirrored(SheetPrint print, string code) => print.FromRight && (print.Boxes?.RightToLeft == true || Bidi.HasRightToLeft(code));
+
     /// <summary>Whether a section reads from right to left.</summary>
     static bool FromRight(List<List<Run>> lines) =>
         lines.SelectMany(line => line).FirstOrDefault(run => run.Text.AsSpan().Trim().Length > 0) is { } first && ReadingOrder.First(first.Text, false);

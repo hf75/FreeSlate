@@ -602,7 +602,7 @@ areas:
         elements: [x:sheetViews, x:sheetView, x:pane, x:selection]
         priority: P0
         difficulty: 2
-        status: partial
+        status: done
         strategy: >-
           Worksheet.View, FreezePanes and Selection; SheetWindow draws panes, zoom, gridlines, headings, zeros and
           formulas as Excel's window does. A sheet from right to left (SheetView.RightToLeft) is laid out as any other
@@ -612,8 +612,10 @@ areas:
           breaks (Painting/WindowPainter.Breaks, Worksheet.PageLines and MovePageLine) and the page layout
           (Painting/PageLayout, SheetWindow.Pages) are drawn, hit and scrolled (n-breaks, n-layout). A SheetWindow is one
           of the workbook's windows (its `window`) and shows and changes what that has of the sheet: View, Selection,
-          FreezePanes, SplitPanes, and with Keep the zoom and the place it is scrolled to. Headers are not edited in the
-          page layout, its rulers are not dragged.
+          FreezePanes, SplitPanes, and with Keep the zoom and the place it is scrolled to. For typing in the page layout
+          PageTexts and PageTextAt give the parts of the headers and footers with their codes, their pages and their
+          places, SetPageText changes one; PageEdgeAt, PageEdgeTo and MovePageEdge drag the margins on the rulers;
+          Worksheet.ColumnCentimeters is a column's width on paper (`XlsxCheck small windows`).
         office: >-
           The window of a sheet from right to left is the mirror image of the other to the pixel: gridlines, borders
           left and right, fills, headings, outline, panes, frames, fill handle, marks of notes and of failed checks,
