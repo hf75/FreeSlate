@@ -176,7 +176,7 @@ public partial class VbaControl
 
     static string Checked(string name, VbaControl? own, VbaControlKind kind, VbaControl? holder)
     {
-        if (!VbaProject.IsName(name, LongestName, (holder?.Form)?.Module.Project.Encoding ?? System.Text.Encoding.Unicode))
+        if (!VbaProject.IsName(name, LongestName, holder?.Form?.Module?.Project.Encoding ?? System.Text.Encoding.Unicode))
             throw new InvalidOperationException($"'{name}' cannot be the name of a control: it has to begin with a letter, to hold letters, digits and underscores alone, {LongestName} at most, and to be no word of the language.");
         if (Beside(kind, holder).Any(c => c != own && string.Equals(c.Name, name, StringComparison.OrdinalIgnoreCase)))
             throw new InvalidOperationException($"The dialog has a control {name} already.");

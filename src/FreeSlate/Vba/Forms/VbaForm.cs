@@ -34,6 +34,18 @@ public sealed class VbaForm : VbaControl
         return form.Write(module.Name);
     }
 
+    /// <summary>The design of a dialog that belongs to no module (<see cref="Module"/> is null) and is never written: controls of some kinds, called C1, C2 …</summary>
+    internal static VbaForm Of(double width, double height, IEnumerable<VbaControlKind> kinds)
+    {
+        var form = new VbaForm(null!);
+        form.BeginHolder(width, height);
+        form["StartUpPosition"] = 1;
+        var count = 0;
+        foreach (var kind in kinds)
+            form.Add(kind, "C" + (++count).ToString(System.Globalization.CultureInfo.InvariantCulture));
+        return form;
+    }
+
     internal static VbaForm Read(VbaModule module, CompoundStorage designer)
     {
         var form = new VbaForm(module) { Frame = VbaFrame.Read(designer, module.Name, module.Project.Encoding) };

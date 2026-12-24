@@ -2576,7 +2576,14 @@ areas:
           headings, and pages print them. Checked by small dialogsheets, make 25-controls and by Excel, which opened
           such a workbook and showed it as intended (3,682 of 100,800 pixels otherwise, nearly all of them edges of
           letters). Not measured: the look on paper, as no dialog sheet could be had printed, and the names an English
-          Excel gives. Showing the dialog to a user is for the program that runs the macros.
+          Excel gives. Macros show the dialog (DialogSheet.Show and Hide): it becomes a FormWindow as the dialogs of
+          today are (Vba/Controls/SheetDialog), what the user does goes to the controls of the sheet and their linked
+          cells at once, the macros of the controls and of the frame run, and what they change shows. DialogSheets,
+          DialogFrame, EditBoxes and the members buttons, boxes and lists have only there (DefaultButton,
+          DismissButton, InputType ...) are objects; ActiveDialog, Focus and DefaultButton tell of the one shown.
+          Checked by small dialog-sheets and questions/vba/macrorest (08; Excel was not asked to show one). Missing:
+          edit fields do not refuse what is not of their InputType, and pictures and shapes on the sheet are not in
+          the dialog.
         office: >-
           The part is /xl/dialogsheets/sheet1.xml with the root dialogsheet, and the VML alone has the controls. The
           sheet is always shown at 100 percent, with a grid of 7 pixels. A new one has a frame of 262.5 by 147 points

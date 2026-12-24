@@ -300,6 +300,7 @@ static partial class OldMembers
         if (kind.Length > 0 && !Enum.TryParse<ControlKind>(kind, out _))
             return;
         ControlMembers.Describe(t, o => [.. o.Drawings.Select(d => d.Control).OfType<SheetControl>()], kind.Length == 0 ? null : Enum.Parse<ControlKind>(kind));
+        DescribeDialogs(t, kind);
         if (kind is "" or "CheckBox" or "OptionButton" or "DropDown" or "ListBox" or "ScrollBar" or "Spinner" or "GroupBox")
             t.Property("Display3DShading As Boolean", o => First(o).Control?.ThreeD == true, (o, value) => Each(o, d => d.Control?.ThreeD = value.ToBoolean()));
     }
@@ -310,6 +311,12 @@ static partial class OldMembers
         if (!Enum.TryParse<ControlKind>(kind, out var control))
             return;
         t.Method($"Add(Left As Double, Top As Double, Width As Double, Height As Double{(control == FreeSlate.Xlsx.ControlKind.DropDown ? ", [Editable]" : "")}) As {kind}", (o, a) =>
-            OldObject.Of(o.Sheet.AddControl(control, a[0].ToDouble(), a[1].ToDouble(), Math.Max(0, a[2].ToDouble()), Math.Max(0, a[3].ToDouble())).Drawing));
+        {
+            var made = o.Sheet.AddControl(control, a[0].ToDouble(), a[1].ToDouble(), Math.Max(0, a[2].ToDouble()), Math.Max(0, a[3].ToDouble()));
+            // Only a dialog sheet has lists with a field for a text.
+            if (control == FreeSlate.Xlsx.ControlKind.DropDown && o.Sheet.Kind == SheetKind.Dialog && a.Flag(4, false))
+                made.IsEditable = true;
+            return OldObject.Of(made.Drawing);
+        });
     }
 }

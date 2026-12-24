@@ -124,6 +124,11 @@ sealed partial class Dialog : IFormSite
     {
         if (!IsLoaded || Design != null)
             return;
+        if (Heard is { } heard)
+        {
+            await heard(control, name);
+            return;
+        }
         if (control.Kind == VbaControlKind.Page)
         {
             // The events of a page are the multipage's, with the number of the page.

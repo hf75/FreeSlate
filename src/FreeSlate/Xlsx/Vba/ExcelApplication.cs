@@ -218,7 +218,7 @@ public sealed partial class ExcelApplication
     {
         VbaObject? made = null;
         MakeSheet(sheet, ref made);
-        return made ?? (sheet.Kind == SheetKind.Chart ? new ChartSheetObject(sheet) : new WorksheetObject(sheet));
+        return made ?? sheet.Kind switch { SheetKind.Chart => new ChartSheetObject(sheet), SheetKind.Dialog => new DialogSheetObject(sheet), _ => new WorksheetObject(sheet) };
     }
 
     /// <summary>The object of a sheet that is no worksheet, by whoever describes charts.</summary>

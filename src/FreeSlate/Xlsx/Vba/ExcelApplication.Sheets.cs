@@ -58,6 +58,8 @@ public sealed partial class ExcelApplication
             return book.AddSheet(before, after);
         if (kind == SheetKind.Macro)
             return book.AddMacroSheet(before, after);
+        if (kind == SheetKind.Dialog)
+            return book.AddDialogSheet(before, after);
         Worksheet? made = null;
         MakeChartSheet(book, before, after, kind == SheetKind.Chart, ref made);
         return made ?? throw ExcelErrors.NotDone($"Sheets.Add makes no sheet of the kind {kind}");

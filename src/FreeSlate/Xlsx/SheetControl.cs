@@ -157,7 +157,7 @@ public sealed partial class SheetControl
     public void SetTextRuns(IReadOnlyList<RichTextRun> runs)
     {
         ArgumentNullException.ThrowIfNull(runs);
-        Only("text", ControlKind.Button, ControlKind.CheckBox, ControlKind.OptionButton, ControlKind.GroupBox, ControlKind.Label, ControlKind.EditBox);
+        Only("text", ControlKind.Button, ControlKind.CheckBox, ControlKind.OptionButton, ControlKind.GroupBox, ControlKind.Label, ControlKind.EditBox, ControlKind.Dialog);
         var written = runs.Where(r => r.Text.Length > 0).ToList();
         var align = TextAlignment;
         var vertical = VerticalTextAlignment;

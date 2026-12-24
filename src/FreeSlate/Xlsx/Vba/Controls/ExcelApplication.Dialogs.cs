@@ -43,6 +43,9 @@ public sealed partial class ExcelApplication
         }
     }
 
+    /// <summary>The dialogs of dialog sheets that are shown, the one in front last.</summary>
+    internal List<SheetDialog> ShownDialogs { get; } = [];
+
     // ---------------------------------------------------------------- controls on sheets
 
     readonly ConditionalWeakTable<Worksheet, SheetForm> forms = [];
