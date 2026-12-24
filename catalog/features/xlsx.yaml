@@ -4282,6 +4282,23 @@ areas:
           Excel offers this only in a dialog, which no program can ask: the order and the look of the steps follow its
           help and the order of evaluation, not a measurement.
 
+      - id: engine.auditMarks
+        title: Arrows of formula auditing and circles around invalid data
+        description: >-
+          Arrows from the cells a formula reads and to the formulas that read a cell, drawn level by level; the way an
+          error came; arrows to other sheets; circles around values that break the data validation. They lie on the
+          sheet while the workbook is open and are not saved.
+        status: done
+        strategy: >-
+          Worksheet.ShowPrecedents, ShowDependents, ShowErrors, NavigateArrow, ClearArrows, Arrows, CircleInvalid,
+          ClearCircles and Circles (Xlsx/Auditing); SheetWindow draws them (Painting/WindowPainter.Traces.cs), macros
+          have the members of Range and Worksheet. The order of the arrows, what a click more or less changes, what of
+          a formula has arrows (names, intersections, spilled ranges, both branches of IF), which edits take them away
+          and the places, widths and colors of the lines were measured through macros
+          (tests/corpus/xlsx/questions/vba/vbacommands/01-arrows: 284 of 284 answers as Excel gives them). Decided
+          without measuring: how the sign of another sheet, the heads and the dots look, and that there are at most
+          10,000 arrows on a sheet.
+        office: Excel draws the same.
       - id: engine.dependencies
         title: Dependency tracking and recalculation
         description: >-
@@ -4801,9 +4818,8 @@ areas:
           Checked by XlsxCheck vba (51 modules with Excel's answers in tests/corpus/xlsx/questions/vba/vbaexcel1 and
           vbaexcel2), vba-members (what of the library is done), vba-corpus (what the programs of the collections use
           of it) and small vba-excel. Missing: the editor's objects (VBProject and what is in it), custom XML parts,
-          document inspectors, Range.ApplyNames, Justify, AutoFormat, CopyPicture and the arrows of the
-          auditing toolbar, pictures of headers, styles for slicers and timelines, and Excel 4 macro sheets, which are
-          kept and not run. Dialogs run: the library of Microsoft Forms with its 29 classes (1,034 members, three of
+          document inspectors, Range.ApplyNames, Justify, AutoFormat and CopyPicture, pictures of headers, styles for
+          slicers and timelines, and Excel 4 macro sheets, which are kept and not run. Dialogs run: the library of Microsoft Forms with its 29 classes (1,034 members, three of
           them refused), the controls as they work, the painter and what the mouse and the keys do are in
           src/FreeSlate/Vba/Dialogs, for every program of Office. A host gets a FormWindow (IVbaHost.ShowForm), draws
           its Render, a scene of vectors in any size, and passes the mouse and the keys on; the macro waits meanwhile.

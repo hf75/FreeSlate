@@ -202,8 +202,7 @@ sealed partial class WorksheetObject(Worksheet sheet) : SheetObject(sheet)
         t.Get("ConsolidationOptions", _ => Consolidated());
         t.Get("ConsolidationSources", _ => default(VbaValue));
         t.Harmless("ConsolidationFunction, ConsolidationOptions, ConsolidationSources");
-        t.Method("ClearArrows", _ => { });
-        t.Harmless("ClearArrows");
+        DescribeMarks(t);
         t.Method("ShowDataForm", async (o, _) => { await o.Excel.Host.ShowDialog(o.Excel, 0, []); });
         t.Method("_CheckSpelling([CustomDictionary], [IgnoreUppercase], [AlwaysSuggest], [SpellLang], [IgnoreFinalYaa], [SpellScript])", _ => { });
         t.Harmless("_CheckSpelling");

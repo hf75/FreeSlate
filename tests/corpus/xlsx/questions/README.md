@@ -450,7 +450,8 @@ A file that begins with `' Compiled one by one` asks which programs compile: eac
 those whose names begin with its name and `_`, and what Excel refuses answers with the words of its message. The
 engine's messages are its own; which of them mean the same is in `tools/XlsxCheck/Vba/CompileMessages.cs`. The files in
 `vba/vbaexcel1` are about Excel's objects, those in `vba/vbaforms` about dialogs, whose mouse and keys `Hands` works;
-both are asked in a workbook.
+both are asked in a workbook. `vba/vbacommands` asks what commands of the menus do that macros can give: the arrows of
+formula auditing, names put into formulas, texts broken over rows.
 
 `XlsxCheck vba [part of a name…]` holds the engine against the answers, without Excel (`--all` shows every difference);
 `XlsxCheck vba-ask [file…]` asks Excel for those that are missing or changed. `XlsxCheck vba-run file.bas Function…`

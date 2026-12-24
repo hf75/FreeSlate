@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using FreeSlate;
+using FreeSlate.Rendering;
 using FreeSlate.Vba;
 using FreeSlate.Xlsx;
 using FreeSlate.Xlsx.Styles;
@@ -18,6 +19,8 @@ sealed partial class CommandSteps : SmallSteps
     {
         FlashFill(folder);
         FilterMenus();
+        Arrows();
+        Circles();
     }
 
     /// <summary>A sheet of texts and numbers, row by row; a formula begins with =.</summary>
@@ -199,5 +202,126 @@ sealed partial class CommandSteps : SmallSteps
         Is("in less than two seconds", true, clock.Elapsed.TotalSeconds < 2);
         table.RemoveAutoFilter();
         Refused<InvalidOperationException>("a table without a filter", () => table.FilterChoices(1));
+    }
+
+    /// <summary>The arrows of a sheet in the order they were drawn, those from errors with an exclamation mark.</summary>
+    static string Said(IReadOnlyList<TraceArrow> arrows)
+    {
+        string Place(SheetRange place, TraceArrow arrow) => arrow.Direction == TraceDirection.Cells || place.Sheet.Index == 0 ? place.Range.ToMarkup() : place.ToString();
+        return string.Join(" ", arrows.Select(a => string.Join("+", a.From.Select(f => Place(f, a))) + ">" + string.Join("+", a.To.Select(t => Place(t, a))) + (a.IsError ? "!" : "")));
+    }
+
+    /// <summary>How many lines of a color the window of a sheet draws.</summary>
+    static int Lines(Worksheet sheet, int color)
+    {
+        static IEnumerable<PathItem> Paths(IEnumerable<SceneItem> items) =>
+            items.SelectMany(i => i is PathsItem paths ? paths.Paths : i is IHoldsItems held ? Paths(held.Items) : []);
+        return Paths(new SheetWindow(sheet, 500, 300) { ShowSelection = false }.Paint().Items)
+            .Count(p => p.Stroke is { } stroke && (int)(stroke.R * 255) << 16 == (color & 0xFF0000) && (int)(stroke.G * 255) << 8 == (color & 0xFF00) && (int)(stroke.B * 255) == (color & 0xFF));
+    }
+
+    void Arrows()
+    {
+        using var book = Of([1, "=A1*2", "=B1+B2", "=C1+C2+C3"], [2, "=A2+B1", "=SUM(B1:B3)+A1+A1"], [3, "=SUM(A1:A3)", "=Other!A1+B3+Other!B2"], [null, null, null], [0, "=1/A5", "=B5+A1", "=C5+B1"]);
+        var sheet = book.Sheets[0];
+        var other = book.AddSheet("Other");
+        other.SetFormula("E5", "=Data!A1*2");
+        book.Calculate();
+        book.History.Clear();
+        Is("no arrows at first", "", Said(sheet.Arrows));
+        Is("the first level", true, sheet.ShowPrecedents("D1"));
+        Is("the cells D1 reads", "C1>D1 C2>D1 C3>D1", Said(sheet.Arrows));
+        Is("the second level", true, sheet.ShowPrecedents("D1"));
+        Is("those that these read, elsewhere last", "C1>D1 C2>D1 C3>D1 B1>C1 B2>C1 B1:B3>C2 A1>C2 B3>C3 Other!A1+Other!B2>C3", Said(sheet.Arrows));
+        Is("the third", true, sheet.ShowPrecedents("D1"));
+        Is("there is no fourth", true, !sheet.ShowPrecedents("D1"));
+        Is("the last level goes", true, sheet.ShowPrecedents("D1", remove: true));
+        Is("two are left", "C1>D1 C2>D1 C3>D1 B1>C1 B2>C1 B1:B3>C2 A1>C2 B3>C3 Other!A1+Other!B2>C3", Said(sheet.Arrows));
+        Is("where an arrow leads", "Other!B2", sheet.NavigateArrow(CellRef.Parse("C3"), true, 1, 2)?.ToString());
+        Is("a range from its first cell", "Data!C2", sheet.NavigateArrow(CellRef.Parse("B1"), false, 1)?.ToString());
+        Is("a number too high", true, sheet.NavigateArrow(CellRef.Parse("D1"), true, 4) == null);
+        Refused<ArgumentOutOfRangeException>("no such link", () => sheet.NavigateArrow(CellRef.Parse("C3"), true, 1, 3));
+
+        sheet.SetValue(0, 0, 5);
+        sheet.Format("C1", new FormatChange { Bold = true });
+        book.Recalculate();
+        Is("values and formats leave them", 9, sheet.Arrows.Count);
+        book.History.Begin("a formula");
+        sheet.SetFormula("C2", "=B1");
+        Is("a formula entered anew takes those into it and into what it read", "C1>D1 C2>D1 C3>D1 B1>C1 B2>C1 B3>C3 Other!A1+Other!B2>C3", Said(sheet.Arrows));
+        book.History.Begin("a row elsewhere");
+        other.InsertRows(0, 1);
+        Is("links follow", "Other!A2+Other!B3", string.Join("+", sheet.Arrows[6].From));
+        book.History.Begin("a row");
+        sheet.InsertRows(20, 1);
+        Is("a row put in takes all", "", Said(sheet.Arrows));
+        book.History.Undo();
+        book.History.Undo();
+        book.History.Undo();
+        Is("what is undone brings none back", "", Said(sheet.Arrows));
+
+        sheet.ShowDependents("A1");
+        Is("who reads A1: alone, in a range, elsewhere", "A1>B1 A1>C2 A1>C5 A1>B3 A1>Other!E5", Said(sheet.Arrows));
+        sheet.ShowDependents("A1");
+        Is("the next level", true, sheet.Arrows.Count > 5);
+        sheet.ClearArrows();
+        Is("all are gone", 0, sheet.Arrows.Count);
+        Is("where the error begins", "B5", sheet.ShowErrors("D5").ToString());
+        Is("the way back to it", "C5>D5! B5>C5! A5>B5", Said(sheet.Arrows));
+        Is("asked again", "D5", sheet.ShowErrors("D5").ToString());
+        Is("a cell without", "A1", sheet.ShowErrors("A1").ToString());
+        sheet.ShowDependents("A1");
+
+        var steps = book.History.Steps.Count;
+        Is("drawn: blue lines and red ones, one dashed", (5, 2, 1), (Lines(sheet, 0x0000FF), Lines(sheet, 0xFF0000), Lines(sheet, 0x000000) > 0 ? 1 : 0));
+        using (var again = Workbook.Open(book.ToArray()))
+            Is("not saved", 0, again.Sheets[0].Arrows.Count);
+        Is("no step", steps, book.History.Steps.Count);
+        sheet.Protect();
+        Refused<InvalidOperationException>("on a protected sheet", () => sheet.ShowPrecedents("D1"));
+        Refused<InvalidOperationException>("taken away there", () => sheet.ClearArrows());
+        sheet.Unprotect();
+        sheet.ClearArrows();
+        Is("nothing drawn without", 0, Lines(sheet, 0x0000FF) + Lines(sheet, 0xFF0000));
+
+        // A chain of formulas, each level once; and many that read one cell.
+        using var large = Of([1]);
+        var many = large.Sheets[0];
+        for (var r = 0; r < 20_000; r++)
+            many.SetFormula(r, 2, "=$A$1+ROW()");
+        large.Calculate();
+        var watch = System.Diagnostics.Stopwatch.StartNew();
+        many.ShowDependents("A1");
+        Is("no more arrows than anybody can see", 10_000, many.Arrows.Count);
+        many.SetFormula("C5", "=1");
+        Is("one less", 9_999, many.Arrows.Count);
+        _ = Lines(many, 0x0000FF);
+        Is($"in time ({watch.ElapsedMilliseconds} ms)", true, watch.ElapsedMilliseconds < 4000);
+    }
+
+    void Circles()
+    {
+        using var book = Of([1, 7, "x"], [9, 3, null], ["=A2*2", "=\"\"", 4]);
+        var sheet = book.Sheets[0];
+        var rule = new DataValidation { Kind = ValidationKind.Whole, Operator = ComparisonOperator.Between, First = "1", Second = "5" };
+        sheet.SetValidation("A1:C4", rule with { IgnoreBlank = true });
+        string Circled() => string.Join(" ", sheet.Circles.Select(c => c.ToMarkup()));
+        sheet.CircleInvalid();
+        Is("what breaks the rule", "B1 C1 A2 A3 B3", Circled());
+        sheet.SetValue(0, 1, 2);
+        Is("they stay as values change", "B1 C1 A2 A3 B3", Circled());
+        sheet.CircleInvalid();
+        Is("asked again", "C1 A2 A3 B3", Circled());
+        Is("drawn", 4, Lines(sheet, 0xFF0000));
+        sheet.SetValidation("A1:C4", rule with { IgnoreBlank = false });
+        sheet.CircleInvalid();
+        Is("blank cells, too", "C1 A2 C2 A3 B3 A4 B4 C4", Circled());
+        sheet.InsertRows(30, 1);
+        Is("a row put in takes them away", "", Circled());
+        sheet.SetValidation("A1:Z99", rule with { IgnoreBlank = false });
+        sheet.CircleInvalid();
+        Is("255 at most", 255, sheet.Circles.Count);
+        sheet.ClearCircles();
+        Is("cleared", 0, sheet.Circles.Count);
     }
 }

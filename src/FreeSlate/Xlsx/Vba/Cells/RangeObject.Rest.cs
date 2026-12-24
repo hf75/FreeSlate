@@ -62,10 +62,6 @@ sealed partial class RangeObject
             CopyPicture([Appearance], [Format])
             Justify
             FunctionWizard
-            NavigateArrow([TowardPrecedent], [ArrowNumber], [LinkNumber])
-            ShowDependents([Remove])
-            ShowErrors
-            ShowPrecedents([Remove])
             """, "Excel's command is not done here");
         t.Unsupported("""
             CopyFromRecordset(Data As Object, [MaxRows], [MaxColumns])

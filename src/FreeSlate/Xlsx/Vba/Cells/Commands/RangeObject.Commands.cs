@@ -15,5 +15,51 @@ sealed partial class RangeObject
             await o.Excel.Affected(o.Book);
             return VbaValue.Empty;
         });
+
+        // The arrows of Formula Auditing: only the first cell counts, the result is True even where there is nothing to show (measured).
+        t.Method("ShowPrecedents([Remove])", (o, a) => o.Traced("ShowPrecedents", () => o.Sheet.ShowPrecedents(o.Area.Row, o.Area.Column, Removes(a))));
+        t.Method("ShowDependents([Remove])", (o, a) => o.Traced("ShowDependents", () => o.Sheet.ShowDependents(o.Area.Row, o.Area.Column, Removes(a))));
+        t.Method("ShowErrors", (o, _) =>
+        {
+            // The range itself where its first cell holds no error or no arrow is new.
+            CellRef first = new(o.Area.Row, o.Area.Column), from = default;
+            o.Traced("ShowErrors", () => from = o.Sheet.ShowErrors(first.Row, first.Column));
+            return from == first ? o : new RangeObject(o.Sheet, new RangeRef(from));
+        });
+        t.Method("NavigateArrow([TowardPrecedent], [ArrowNumber], [LinkNumber])", async (o, a) =>
+        {
+            if (a[0].IsMissing || a[1].IsMissing || Editing.Refusals.Protection(o.Sheet) != null)
+                throw ExcelErrors.MethodFailed("NavigateArrow", "Range");
+            SheetRange? place;
+            try
+            {
+                place = o.Sheet.NavigateArrow(new CellRef(o.Area.Row, o.Area.Column), a[0].ToBoolean(), a[1].ToInt32(), a[2].IsMissing ? 1 : a[2].ToInt32());
+            }
+            catch (ArgumentOutOfRangeException)
+            {
+                throw ExcelErrors.MethodFailed("NavigateArrow", "Range");
+            }
+            var target = place is { } found ? new RangeObject(found.Sheet, found.Range) : o;
+            if (!ReferenceEquals(target.Sheet, o.Excel.ActiveSheet))
+                await o.Excel.ActivateAsync(target.Sheet);
+            await target.SelectAsync();
+            return target;
+        });
+    }
+
+    static bool Removes(VbaArguments a) => !a[0].IsMissing && a[0].ToBoolean();
+
+    VbaValue Traced(string method, Action trace)
+    {
+        Excel.Settle(Book);
+        try
+        {
+            trace();
+        }
+        catch (InvalidOperationException)
+        {
+            throw ExcelErrors.MethodFailed(method, "Range");
+        }
+        return true;
     }
 }
