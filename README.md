@@ -34,11 +34,12 @@ in Word documents of thousands of pages. It is meant to grow into the foundation
 | PDF | Import, search, layer controls, form filling and static export. See [measurements and limitations](docs/pdf.md) and the [feature catalog](catalog/features/pdf.json). |
 | PowerPoint features | 146 of 146 features of the [PowerPoint feature catalog](catalog/features/pptx.md) implemented; all 1,653 elements a PPTX file can contain are assigned to a feature |
 | Word features | 194 of 194 features of the [Word feature catalog](catalog/features/docx.md) implemented; all 2,093 elements a DOCX file can contain are assigned to a feature |
-| Excel features | 195 of 284 features of the [Excel feature catalog](catalog/features/xlsx.md) implemented, 62 in part, 27 kept in the file without being shown; all 2,030 elements an XLSX file can contain are assigned to a feature |
+| Excel features | 279 of 293 features of the [Excel feature catalog](catalog/features/xlsx.md) implemented, 13 in part, 1 kept in the file without being shown; all 2,030 elements an XLSX file can contain are assigned to a feature |
 | Fidelity, own test corpus | **98.8 %** over 414 slides in 57 decks built by PowerPoint (94 % of the slides score 95 % or better); **98.4 %** over 61 pages in 29 documents built by Word (97 % of the pages score 95 % or better) |
 | Fidelity, other projects' presentations | **97.0 %** over 1,232 slides in 670 decks from LibreOffice, Apache POI, Apache Tika, Open XML SDK and python-pptx (80 % of the slides score 95 % or better) |
 | Fidelity, other projects' Word documents | **98.7 %** over 7,035 pages in 3,179 documents from LibreOffice, Apache POI, Apache Tika, Open XML SDK, Open XML PowerTools, pandoc, python-docx and mammoth (95 % of the pages score 95 % or better) |
-| Fidelity, workbooks | 1,974 of 1,981 workbooks from LibreOffice, Apache POI, ClosedXML, PhpSpreadsheet and others give Excel's results in every cell, the last digits aside; printed pages score **96.9 %** over 83 workbooks, 82 of them broken into pages as by Excel; on the screen **91.8 %** of the small tiles 29 workbooks were cut into lie on the pixels Excel puts them on |
+| Fidelity, workbooks | 1,974 of 1,981 workbooks from LibreOffice, Apache POI, ClosedXML, PhpSpreadsheet and others give Excel's results in every cell, the last digits aside; printed pages score **97.8 %** over 996 pages in 134 workbooks, 133 of them broken into pages as by Excel; on the screen **91.4 %** of the small tiles 55 workbooks were cut into lie on the pixels Excel puts them on |
+| Fidelity, macros and models | Excel's answers were given alike to 64,177 of 65,380 questions about VBA, its dialogs and Excel's objects, to 13,335 of 13,511 about the query language M and to 13,496 of 13,544 about DAX |
 
 The score of a slide or page is the share of its content pixels that match the Office rendering within a small
 tolerance (see [Measuring fidelity](docs/fidelity.md)). Decks of other projects include deliberately broken and exotic
@@ -501,8 +502,9 @@ downloaded on demand and stay out of git.
   compute (their results, tables of contents), the rows and columns of tables, pictures, numbering and bullets, and
   sections; on slides masters and layouts, the text of charts and SmartArt, notes, comments, the rows and columns of
   tables, pictures, bullets and animations.
-- Workbooks: Python in Excel and functions that ask Microsoft's services keep their values and are not run. The guides
-  list what else is missing: [workbooks](docs/workbooks.md#what-is-missing),
+- Workbooks: Python in Excel and functions that ask Microsoft's services keep their values unless the program around the
+  engine answers them; workbooks are not signed. The guides list what else is missing:
+  [workbooks](docs/workbooks.md#what-is-missing),
   [macros, queries, data models](docs/macros-queries-models.md#what-is-missing).
 - The viewer edits to try the editing out; it is not meant as an editor. The presenter shows presentations and does
   not edit them.

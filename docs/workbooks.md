@@ -490,9 +490,10 @@ web answers; its cells are `#BUSY!` until then. That, live values, Python in cel
 
 ## How it is checked
 
-Everything is measured against Excel itself, on workbooks made for the purpose and on 2,231 test files of other
-projects (LibreOffice, Apache POI, ClosedXML, IronCalc, PhpSpreadsheet and others): what the functions give, what cells
-show, what editing does to a workbook, how windows and pages look. `tools/XlsxCheck` holds the checks,
+Everything is measured against Excel itself, on workbooks made for the purpose and on over 4,000 test files of other
+projects (LibreOffice, Apache POI, ClosedXML, IronCalc, PhpSpreadsheet and others) in all formats: what the functions
+give, what cells show, what editing does to a workbook, how windows and pages look, whether Excel opens what the engine
+writes. `tools/XlsxCheck` holds the checks,
 [tests/corpus/xlsx/questions](../tests/corpus/xlsx/questions/README.md) the questions put to Excel and its answers. The
 [feature catalog](../catalog/features/xlsx.md) says for every feature what is there and what is not.
 

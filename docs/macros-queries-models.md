@@ -348,8 +348,8 @@ Console.WriteLine($"{shares.Text(1, 0)}: {shares.Text(1, 1)}, {shares.Text(1, 2)
 
 ## How it is checked
 
-The macro language, the dialogs, M and DAX were each asked thousands of questions in Excel; the questions and Excel's
-answers lie in [tests/corpus/xlsx/questions](../tests/corpus/xlsx/questions/README.md).
+Excel was asked 92,000 questions about the macro language, the dialogs, its objects, M and DAX; they and the answers lie in
+[tests/corpus/xlsx/questions](../tests/corpus/xlsx/questions/README.md).
 
 ## What is missing
 

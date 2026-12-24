@@ -1379,7 +1379,7 @@ Rules that need the whole range: top and bottom items or percent, above or below
 
 **Rendering:** Top and bottom items or percent, above and below the average, by standard deviations, unique and duplicate values, decided once for drawing, printing, filters and DisplayFormat (Painting/SheetConditions.cs, CountedValues.cs) and held against Range.DisplayFormat (questions/conditions). A window of 50 rows over 100,000 cells is there after 8 to 36 ms, with patterns among the texts after 130 ms.
 
-**Office behaviour:** Duplicates are what COUNTIF finds of a cell's value: numbers to 15 digits together with texts that read as numbers, texts in either case, * and ? and ~ in a text as patterns, texts of more than 255 characters whole, errors by their kind, logical values apart from their names; empty texts count as one text, empty cells not at all. Percent of small ranges round down, one at least.
+**Office behaviour:** Duplicates are what COUNTIF finds of a cell's value: numbers to 15 digits together with texts that read as numbers, texts in either case, * and ? and ~ in a text as patterns, texts of more than 255 characters whole, errors by their kind, logical values apart from their names. A text of no signs is a duplicate beside another and beside an empty cell of the ranges, which has neither look itself. Percent of small ranges round down, one at least. A comparison with an empty cell compares with 0: FALSE and a text of no signs are above it, though in a formula they are equal to it.
 
 **Elements (2):** [`x14:cfRule`](../format/namespaces/x14.md#x14cfrule), [`x:cfRule`](../format/namespaces/x.md#xcfrule)
 
