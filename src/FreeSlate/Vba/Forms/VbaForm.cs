@@ -15,6 +15,9 @@ public sealed class VbaForm : VbaControl
     /// <summary>The module that holds the dialog and its code.</summary>
     public VbaModule Module { get; }
 
+    /// <summary>The designer a program works with; what it changes there is taken over when somebody reads the dialog.</summary>
+    internal Dialogs.Dialog? Open { get; set; }
+
     /// <summary>The properties of the window, which stand in a text of their own.</summary>
     internal VbaFrame Frame = new();
 

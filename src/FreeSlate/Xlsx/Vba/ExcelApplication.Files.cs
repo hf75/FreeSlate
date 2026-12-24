@@ -335,7 +335,7 @@ public sealed partial class ExcelApplication
     }
 
     /// <summary>Reads a workbook for a macro, which gets error 1004 for all that can go wrong.</summary>
-    Workbook Read(string path, string? password, CsvOptions? options, string member)
+    internal Workbook Read(string path, string? password, CsvOptions? options, string member)
     {
         var files = FilesNeeded();
         try

@@ -13,7 +13,7 @@ sealed class FormView(FormControl owner)
     internal int DesignMode = -2, ShowToolbox = -2, ShowGridDots = -2, SnapToGrid = -2;
     internal double GridX = 6, GridY = 6;
 
-    internal void Begin(FormControl.Designed from)
+    internal void Begin(FormControl.Values from)
     {
         (ScrollBars, KeepScrollBarsVisible, VerticalScrollBarSide) = (from.Number("ScrollBars"), from.Number("KeepScrollBarsVisible", 3), from.Number("VerticalScrollBarSide"));
         (Cycle, Zoom, DrawBuffer) = (from.Number("Cycle"), from.Number("Zoom", 100), from.Number("DrawBuffer", 32000));

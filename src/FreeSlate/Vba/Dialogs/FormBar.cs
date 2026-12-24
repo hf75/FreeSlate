@@ -6,7 +6,7 @@ sealed class FormBar(FormControl owner)
     internal int Value, Min, Max, SmallChange = 1, LargeChange = 1, Delay = 50, Orientation = -1;
     internal bool IsProportional = true;
 
-    internal void Begin(FormControl.Designed from)
+    internal void Begin(FormControl.Values from)
     {
         (Min, Max, Value) = (from.Number("Min"), from.Number("Max", 32767), from.Number("Value"));
         (SmallChange, LargeChange, Delay, Orientation) = (from.Number("SmallChange", 1), from.Number("LargeChange", 1), from.Number("Delay", 50), from.Number("Orientation", -1));

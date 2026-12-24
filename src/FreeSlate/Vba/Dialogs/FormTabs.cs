@@ -112,7 +112,7 @@ sealed class FormTabs(FormControl owner)
     /// <summary>The page in front of a multipage.</summary>
     internal FormControl? FrontPage => Front?.Page;
 
-    internal void Begin(VbaControl design, FormControl.Designed from)
+    internal void Begin(VbaControl design, FormControl.Values from)
     {
         (IsMultiRow, Style, Orientation) = (from.Yes("MultiRow"), from.Number("Style"), from.Number("TabOrientation"));
         (FixedWidth, FixedHeight) = (FormControl.Measure(from.Points("TabFixedWidth")), FormControl.Measure(from.Points("TabFixedHeight")));
@@ -160,6 +160,8 @@ sealed class FormTabs(FormControl owner)
     {
         if (index < 0 || index > Items.Count)
             throw FormErrors.Raise(FormErrors.BadArgument);
+        if (Owner.Dialog is { Design: not null } designer)
+            return designer.DesignTab(this, name, caption, index);
         var kind = Owner.Kind == VbaControlKind.MultiPage ? "Page" : "Tab";
         name ??= Free(kind);
         var tab = new FormTab(this) { Name = name, Caption = caption ?? name };
@@ -212,6 +214,8 @@ sealed class FormTabs(FormControl owner)
         var at = Items.IndexOf(tab);
         if (at < 0)
             return;
+        if (Owner.Dialog is { Design: not null } designer)
+            designer.UndesignTab(this, tab);
         Items.RemoveAt(at);
         if (tab.Page != null)
             Owner.Controls.Remove(tab.Page);

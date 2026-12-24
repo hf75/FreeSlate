@@ -95,7 +95,7 @@ static partial class FormsLibrary
         t.StandsFor(Control);
     });
 
-    static readonly VbaType UserForm = VbaType.Of<FormControl>("UserForm", t =>
+    internal static readonly VbaType UserForm = VbaType.Of<FormControl>("UserForm", t =>
     {
         Holding(t);
         Framed(t);
@@ -112,10 +112,10 @@ static partial class FormsLibrary
         Later(t, "Width As Single", o => FormControl.Single(Alive(o).OuterWidth), (o, v) => Alive(o).SizeAsync(v, o.Dialog!.OuterHeight));
         Later(t, "Height As Single", o => FormControl.Single(Alive(o).OuterHeight), (o, v) => Alive(o).SizeAsync(o.Dialog!.OuterWidth, v));
         t.Property("Visible As Boolean", o => Alive(o).IsVisible, (_, _) => throw VbaErrors.Raise(383));
-        t.Property("WhatsThisButton As Boolean", o => Alive(o).HasHelpButton, (_, _) => throw VbaErrors.Raise(383));
-        t.Property("WhatsThisHelp As Boolean", o => Alive(o).HasHelp, (_, _) => throw VbaErrors.Raise(383));
-        t.Property("RightToLeft As Boolean", o => Alive(o).IsRightToLeft, (_, _) => throw VbaErrors.Raise(383));
-        t.Property("ShowModal As Boolean", _ => throw VbaErrors.Raise(393), (_, _) => throw VbaErrors.Raise(382));
+        t.Property("WhatsThisButton As Boolean", o => Alive(o).HasHelpButton, (o, v) => { Alive(o).Decide("WhatsThisButton", v, 383); o.Dialog!.HasHelpButton = v; });
+        t.Property("WhatsThisHelp As Boolean", o => Alive(o).HasHelp, (o, v) => { Alive(o).Decide("WhatsThisHelp", v, 383); o.Dialog!.HasHelp = v; });
+        t.Property("RightToLeft As Boolean", o => Alive(o).IsRightToLeft, (o, v) => { Alive(o).Decide("RightToLeft", v, 383); o.Dialog!.IsRightToLeft = v; });
+        t.Property("ShowModal As Boolean", o => Alive(o) is { Design: not null } designer ? designer.ShowsModal : throw VbaErrors.Raise(393), (o, v) => { Alive(o).Decide("ShowModal", v, 382); o.Dialog!.ShowsModal = v; });
         t.Method("Show([Modal])", (o, a) => Alive(o).ShowAsync(a[0]), "Shows the dialog; the macro waits until it is hidden or unloaded, except with vbModeless.");
         t.Method("Hide()", o => Alive(o).Hide(), "Hides the dialog, which stays loaded.");
         t.Method("Move([Left], [Top], [Width], [Height], [Layout])", (o, a) => Alive(o).MoveAsync(a));
@@ -151,7 +151,7 @@ sealed class ControlsObject(FormControl? holder) : VbaObject
         t.Method("Remove(varg)", (o, a) => o.RemoveAsync(o.At(a[0])));
         t.Method("Clear()", async (o, _) =>
         {
-            foreach (var control in o.All.Where(c => !c.IsDesigned))
+            foreach (var control in o.All.Where(c => !c.IsDesigned || c.Dialog is { Design: not null }).ToList())
                 await o.RemoveAsync(control);
         });
         t.Method("Move(cx As Single, cy As Single)", async (o, a) =>
@@ -191,6 +191,12 @@ sealed class ControlsObject(FormControl? holder) : VbaObject
             // A class that is known to the system but is no control is another error (measured with "Excel.Sheet" and "Forms.HTML:Text.1").
             throw FormErrors.Raise(name.StartsWith("Forms.HTML:", StringComparison.OrdinalIgnoreCase) || name.StartsWith("Excel.", StringComparison.OrdinalIgnoreCase) ? FormErrors.BadArgument : FormErrors.NoClass);
         }
+        if (holder.Dialog is { Design: not null } designer)
+        {
+            var designed = designer.DesignControl(holder, kind, a.Has(1) && a.Region.ToText(a[1]) is { Length: > 0 } given ? given : null);
+            designed.IsVisible = !a.Has(2) || a.Region.ToBoolean(a[2]);
+            return designed;
+        }
         var control = FormControl.Fresh(holder, kind, a.Has(1) ? a.Region.ToText(a[1]) : null);
         control.IsVisible = !a.Has(2) || a.Region.ToBoolean(a[2]);
         holder.Put(control);
@@ -201,6 +207,11 @@ sealed class ControlsObject(FormControl? holder) : VbaObject
     /// <summary>Takes a control out: only one that was put in while the program runs (measured: error 444 for a designed one).</summary>
     async ValueTask RemoveAsync(FormControl control)
     {
+        if (control.Dialog is { Design: not null } designer)
+        {
+            designer.Undesign(control);
+            return;
+        }
         if (control.IsDesigned)
             throw VbaErrors.Raise(444);
         if (control.Dialog is { } dialog)

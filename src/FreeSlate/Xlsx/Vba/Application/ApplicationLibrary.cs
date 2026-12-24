@@ -43,9 +43,3 @@ static partial class ExcelLibrary
         l.Add(AllowEditRangesObject.Described, AllowEditRangeObject.Described, UserAccessListObject.Described, CustomViewsObject.Described, CustomViewObject.Described);
     }
 }
-
-static partial class ProjectLibrary
-{
-    static partial void AddProjects(VbaLibrary l) => l.Refuses("AddIn, Addins, Application, CodeModule, CodePane, CodePanes, Component, Components, Events, LinkedWindows, ProjectTemplate, Properties, Property, Reference, References, "
-        + "SelectedComponents, VBComponent, VBComponents, VBE, VBProject, VBProjects, Window, Windows", "would let a macro change macros, which is not done here");
-}

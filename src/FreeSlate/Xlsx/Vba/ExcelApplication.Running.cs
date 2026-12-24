@@ -35,6 +35,13 @@ public sealed partial class ExcelApplication
     /// </summary>
     public VbaMachine? Machine(Workbook book) => MachineOf(Find(book));
 
+    /// <summary>A program knows the library of projects (VBIDE) where it refers to it.</summary>
+    static void KnowProjects(VbaMachine machine)
+    {
+        if (machine.Project.References.Any(r => r.Name.Equals("VBIDE", StringComparison.OrdinalIgnoreCase)))
+            machine.Know(ProjectLibrary.Library);
+    }
+
     VbaMachine? MachineOf(Opened known)
     {
         if (known.Book.Macros is not { } project)
@@ -57,9 +64,8 @@ public sealed partial class ExcelApplication
             machine = new VbaMachine(project, machineHost, known.Book.Culture);
             machine.Add(ExcelLibrary.Library, Global);
             machine.Add(OfficeLibrary.Library);
-            if (project.References.Any(r => r.Name.Equals("VBIDE", StringComparison.OrdinalIgnoreCase)))
-                machine.Add(ProjectLibrary.Library);
         }
+        KnowProjects(machine);
         if (known.Book.CodeName is { } name && project[name] != null)
             machine.Attach(name, new WorkbookObject(known.Book));
         foreach (var sheet in known.Book.Sheets)

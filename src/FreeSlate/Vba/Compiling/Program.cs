@@ -23,7 +23,7 @@ sealed partial class Program
 
     public VbaProject Project { get; }
 
-    public IReadOnlyList<VbaLibrary> Libraries { get; }
+    public IReadOnlyList<VbaLibrary> Libraries { get; private set; }
 
     public List<ProgramModule> Modules { get; } = [];
 

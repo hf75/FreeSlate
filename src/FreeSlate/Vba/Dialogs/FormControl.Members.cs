@@ -8,6 +8,9 @@ sealed partial class FormControl
     /// <summary>Whether it was in the dialog from the beginning: programs may only take out what they put in.</summary>
     internal bool IsDesigned { get; set; }
 
+    /// <summary>For a control in a designer what it is in the design.</summary>
+    internal VbaControl? Designed { get; private set; }
+
     /// <summary>Changes something the size of the control may follow from.</summary>
     internal void Fit(Action change)
     {
@@ -47,6 +50,8 @@ sealed partial class FormControl
         // A name another control has is refused, that of one of the module's own cannot be changed (measured with a control put in: any text will do).
         if (Dialog is { } dialog && dialog.Root.All.Any(c => c != this && c.Kind != VbaControlKind.Page && c.Name.Equals(name, StringComparison.OrdinalIgnoreCase)) && name.Length > 0)
             throw FormErrors.Raise(FormErrors.BadArgument);
+        if (Designed != null)
+            Designed.Name = name;
         Name = name;
     }
 

@@ -4761,8 +4761,7 @@ areas:
           interpreter is in src/FreeSlate/Vba (Syntax, Compiling, Runtime), the objects are in src/FreeSlate/Xlsx/Vba.
           Checked by XlsxCheck vba (51 modules with Excel's answers in tests/corpus/xlsx/questions/vba/vbaexcel1 and
           vbaexcel2), vba-members (what of the library is done), vba-corpus (what the programs of the collections use
-          of it) and small vba-excel. Missing: the editor's objects (VBProject and what is in it), custom XML parts,
-          document inspectors, Range.ApplyNames, Justify, FlashFill, AutoFormat, CopyPicture and the arrows of the
+          of it) and small vba-excel. Missing: custom XML parts, document inspectors, Range.ApplyNames, Justify, FlashFill, AutoFormat, CopyPicture and the arrows of the
           auditing toolbar, pictures of headers, styles for slicers and timelines, and Excel 4 macro sheets, which are
           kept and not run. Dialogs run: the library of Microsoft Forms with its 29 classes (1,034 members, three of
           them refused), the controls as they work, the painter and what the mouse and the keys do are in
@@ -4786,7 +4785,13 @@ areas:
           looked at), vba-lines (2,200 of 2,209 lines written as Excel saves them), vba-parse (692 of 698 modules of
           the collections read; the others hold mistakes, or a Basic that is not Office's), vba-speed, and the steps
           vba-objects, vba-lists, vba-editor and vba-debug of small. LongPtr is LongLong; objects that hold each other
-          stay until the program is reset, as in Excel.
+          stay until the program is reset, as in Excel. Macros that write macros: where the program trusts them
+          (ExcelApplication.TrustsProjects, off as in Excel) Workbook.VBProject and Application.VBE give the project
+          with its components, the lines of their modules, the properties, the designer of a dialog with its controls,
+          the references, and the empty procedures of events (Vba/Project). What is new or changed runs at once, a
+          module that runs goes on with its old code until its last run has ended (VbaMachine.Renewing). Modules are
+          exported to and imported from the files of the host. Checked by small vba-project; the windows, bars and
+          add-ins of the editor are refused.
         office: >-
           A sheet added to a workbook with macros has no module and no code name until the editor is opened. The copy of
           a sheet that has a module gets a copy of it, named by the next free number (Data2 for Data1, Data12 for Data9

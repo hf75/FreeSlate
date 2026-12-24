@@ -52,7 +52,7 @@ sealed class FormRows(FormControl owner)
     /// <summary>How far the columns are scrolled to the right, in pixels.</summary>
     internal int ScrollX;
 
-    internal void Begin(FormControl.Designed from)
+    internal void Begin(FormControl.Values from)
     {
         (BoundColumn, TextColumn, ColumnCount, HasHeads) = (from.Number("BoundColumn", 1), from.Number("TextColumn", -1), from.Number("ColumnCount", 1), from.Yes("ColumnHeads"));
         (ListStyle, MatchEntry, MultiSelect) = (from.Number("ListStyle"), from.Number("MatchEntry"), from.Number("MultiSelect"));
