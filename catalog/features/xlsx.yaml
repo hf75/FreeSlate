@@ -2873,6 +2873,9 @@ areas:
         office: >-
           A chart of the newer kinds stands in mc:AlternateContent with a text box as fallback. Printed charts
           are laid out anew at the size they have on paper: letters keep their points, edges fall on 1/600 inch.
+          Of the cells selected for a chart, their first one filled, the last row tells the columns of names (up to
+          its last text or date before its last cell) and the last column the rows; dates at the beginning of the
+          first column or row of the values make them the points (602 blocks, `XlsxCheck small chartcuts`).
 
       - id: drawing.contentParts
         title: Ink and other content parts
@@ -4011,8 +4014,8 @@ areas:
           map (ChartSeries.Map); labels, titles, legend, axes with units, colors of points and parts, letters.
           Drawn by ChartRendererEx, on sheets by the rules of Excel's pages (ChartRendererExcel, some 170 charts
           printed), in a window with bars on its pixels (view/k-charts); a map only from the shapes its file keeps.
-          Held against Excel by script 37 and the workbooks k-*. Left out: labels with a text of their own, names
-          of regions Excel would ask its service for.
+          Held against Excel by script 37 and the workbooks k-*. Left out: names of regions Excel would ask its
+          service for.
         office: >-
           Names _xlchart.v1.N (v2 for funnels, v5 for maps) hold the ranges, hidden in the workbook; the file is
           refused without a style and a color part, whose number is 395 (waterfall), 419, 410, 381, 366

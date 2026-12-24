@@ -3,7 +3,7 @@ namespace FreeSlate.Xlsx.Charts;
 /// <summary>
 /// How Excel cuts the cells one selects for a chart into names and values. Nothing of it is written down anywhere: it was
 /// measured with 1,785 selections of up to eleven rows and nine columns, with texts, dates and nothing at their edges,
-/// for columns, points and bubbles.
+/// for columns, points and bubbles, and 602 blocks with all of them mixed there.
 /// </summary>
 /// <param name="Above">The rows of names above the values.</param>
 /// <param name="Beside">The columns of names beside them.</param>
@@ -67,14 +67,15 @@ readonly record struct ChartCut(int Above, int Beside, bool InRows, bool Leads)
     }
 
     /// <summary>
-    /// The names around a block of values. An empty corner tells how many rows and columns of names there are; else those are
-    /// names that hold texts and dates alone.
+    /// The names around a block of values. An empty corner tells how many rows and columns of names there are; else the last row
+    /// tells the columns, up to the last text or date in it before its last cell, and the last column the rows: whatever stands
+    /// above them, a column of three texts over a number names nothing, one of numbers over a text does.
     /// </summary>
     static ChartCut Block(int m, int n, Func<int, int, Sort> at, bool? byRows)
     {
         bool Names(int r, int c) => at(r, c) is Sort.Text or Sort.Date;
         bool Empty(int r, int c) => at(r, c) == Sort.Nothing;
-        var (above, beside) = (0, 0);
+        var (above, beside) = (m - 1, n - 1);
         if (Empty(0, 0))
         {
             (above, beside) = (1, 1);
@@ -85,18 +86,26 @@ readonly record struct ChartCut(int Above, int Beside, bool InRows, bool Leads)
             // As many rows as columns of values are rows, but beneath more rows of names than there are columns of them.
             return new ChartCut(above, beside, byRows ?? (m <= n && m - above <= n - beside), false);
         }
-        while (beside < n - 1 && Enumerable.Range(1, m - 1).All(r => Names(r, beside) || Empty(r, beside)) && Enumerable.Range(1, m - 1).Any(r => Names(r, beside)))
-            beside++;
-        while (above < m - 1 && Enumerable.Range(beside, n - beside).All(c => Names(above, c)))
-            above++;
-        return new ChartCut(above, beside, byRows ?? Dated(m, n, above, beside, at) ?? m - above <= n - beside, false);
+        while (beside > 0 && !Names(m - 1, beside - 1))
+            beside--;
+        while (above > 0 && !Names(above - 1, n - 1))
+            above--;
+        return new ChartCut(above, beside, byRows ?? Dated(above, beside, at) ?? m - above <= n - beside, false);
     }
 
     /// <summary>
-    /// Dates beside the values name the points whatever the shape of the block, where the corner is not empty: three days of
-    /// four stocks beneath their names are four lines of three points. So do dates above.
+    /// Dates down the block are its points whatever its shape, where the corner is not empty: three days of four stocks beneath
+    /// their names are four lines of three points. So are dates along it. The first cell of the first column beneath the names
+    /// above tells it, or that of the first row behind the names beside, whether the column or the row is one of names or not.
     /// </summary>
-    static bool? Dated(int m, int n, int above, int beside, Func<int, int, Sort> at)
+    static bool? Dated(int above, int beside, Func<int, int, Sort> at)
+    {
+        var (down, along) = (at(above, 0) == Sort.Date, at(0, beside) == Sort.Date);
+        return down == along ? null : along;
+    }
+
+    /// <summary>For bubbles: whether names that are dates alone stand along the block, or down it.</summary>
+    static bool? Days(int m, int n, int above, int beside, Func<int, int, Sort> at)
     {
         var down = beside == 1 && Enumerable.Range(above, m - above).All(r => at(r, 0) == Sort.Date);
         var along = above == 1 && Enumerable.Range(beside, n - beside).All(c => at(0, c) == Sort.Date);
@@ -134,7 +143,7 @@ readonly record struct ChartCut(int Above, int Beside, bool InRows, bool Leads)
                 return Plain();
             // Lines of one point go in pairs from the names on where their number is even, and those of an even number of points where it is odd.
             static bool Leading(int lines, int points) => points == 1 ? Odd(lines) : lines == 1 || !Odd(lines) || Odd(points);
-            if (byRows ?? (high == 1 && wide == 1 ? corner || Dated(m, n, 1, 1, at) != false : wide == 1))
+            if (byRows ?? (high == 1 && wide == 1 ? corner || Days(m, n, 1, 1, at) != false : wide == 1))
                 return new ChartCut(0, 1, true, Leading(high, wide));
             if (byRows == false || high == 1)
                 return new ChartCut(1, 0, false, Leading(wide, high));
@@ -150,7 +159,7 @@ readonly record struct ChartCut(int Above, int Beside, bool InRows, bool Leads)
                 return Plain();
             if (Odd(n) && !Odd(high))
                 return byRows == true ? new ChartCut(0, 1, true, false) : new ChartCut(0, 0, false, true);
-            return byRows ?? (Odd(n) && Dated(m, n, 1, 0, at) is { } dates ? dates : high <= n) ? new ChartCut(0, 0, true, high == 1 || Odd(n)) : new ChartCut(1, 0, false, true);
+            return byRows ?? (Odd(n) && Days(m, n, 1, 0, at) is { } dates ? dates : high <= n) ? new ChartCut(0, 0, true, high == 1 || Odd(n)) : new ChartCut(1, 0, false, true);
         }
         if (beside)
         {
@@ -160,7 +169,7 @@ readonly record struct ChartCut(int Above, int Beside, bool InRows, bool Leads)
                 return Plain();
             if (Odd(m) && !Odd(wide))
                 return byRows == false ? new ChartCut(0, 0, false, false) : new ChartCut(0, 1, true, true);
-            return byRows ?? (Odd(m) && Dated(m, n, 0, 1, at) is { } days ? days : m <= wide) ? new ChartCut(0, 1, true, true) : new ChartCut(0, 0, false, wide == 1 || Odd(m));
+            return byRows ?? (Odd(m) && Days(m, n, 0, 1, at) is { } days ? days : m <= wide) ? new ChartCut(0, 1, true, true) : new ChartCut(0, 0, false, wide == 1 || Odd(m));
         }
         if (corner && Odd(m) && Odd(n))
             return Plain();
