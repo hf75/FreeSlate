@@ -20,7 +20,7 @@ public sealed partial class Worksheet
             var found = new List<KeyValuePair<string, string>>();
             if (Part == null || Sections.Find(s => s.Name == "customProperties")?.Markup is not { } markup)
                 return found;
-            foreach (var one in SheetMarkup.Parse(markup).Elements().Where(e => e.Name.LocalName == "customPr"))
+            foreach (var one in SheetMarkup.Parse(markup)?.Elements().Where(e => e.Name.LocalName == "customPr") ?? [])
             {
                 var id = one.Attributes().FirstOrDefault(a => a.Name.LocalName == "id")?.Value;
                 var target = id == null ? null : Workbook.Package.Relationship(Part, id)?.Target;

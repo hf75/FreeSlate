@@ -8,14 +8,15 @@ class PivotItemObject(PivotItem item) : PivotPart(item.Field.Table)
 {
     public static readonly VbaType Described = VbaType.Of<PivotItemObject>("PivotItem", t =>
     {
+        // An item of the data model goes by its whole name, "[Sales].[Region].&[East]" (measured).
         foreach (var name in new[] { "Name", "Caption", "Value", "_Default" })
-            t.Property(name + " As String", o => o.Named, (o, v) => o.Rename(v.ToText()));
+            t.Property(name + " As String", o => name != "Caption" && o.Item.UniqueName is { } unique ? unique : o.Named, (o, v) => o.Rename(v.ToText()));
         t.Default("_Default");
         t.Hide("_Default");
-        t.Get("SourceName", o => Of(o.Item.Value));
-        t.Get("SourceNameStandard As String", o => PivotText.Label(o.Item.Value, o.Book));
+        t.Get("SourceName", o => o.Item.UniqueName is { } unique ? unique : Of(o.Item.Value));
+        t.Get("SourceNameStandard As String", o => o.Item.UniqueName ?? PivotText.Label(o.Item.Value, o.Book));
         t.Property("Visible As Boolean", o => o.Shown, (o, v) => o.Show(v.ToBoolean()));
-        t.Property("Position As Long", o => o.Item.Position, (o, v) => o.Set("Position", () => o.Item.Position = v.ToInt32()));
+        t.Property("Position As Long", o => (double)o.Item.Position, (o, v) => o.Set("Position", () => o.Item.Position = v.ToInt32()));
         t.Property("ShowDetail As Boolean", o => o.Item.ShowDetail, (o, v) => o.Set("ShowDetail", () => o.Item.ShowDetail = v.ToBoolean()));
         t.Property("DrilledDown As Boolean", _ => throw ExcelErrors.CannotGet("DrilledDown", "PivotItem"), (o, v) => o.Set("DrilledDown", () => o.Item.ShowDetail = v.ToBoolean()));
         t.Get("DataRange As Range", o => o.Cells(o.Item.DataRanges, "DataRange"));

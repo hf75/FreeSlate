@@ -25,26 +25,6 @@ public sealed partial class ExcelApplication
         await EnteredAsync(book);
     }
 
-    /// <summary>Brings the next of the windows that show to the front, as Ctrl+F6 does, or the last (Ctrl+Shift+F6).</summary>
-    internal async ValueTask ActivateBesideAsync(Workbook book, int step)
-    {
-        var shown = windows.FindAll(w => w.WindowShown);
-        var place = shown.IndexOf(book);
-        if (shown.Count < 2 || place < 0)
-            return;
-        var next = shown[(place + step + shown.Count) % shown.Count];
-        if (step > 0 && active == book)
-        {
-            // The one that was in front goes behind all others.
-            windows.Remove(book);
-            windows.Add(book);
-        }
-        await ActivateAsync(next);
-    }
-
-    /// <summary>The number of a workbook's window: 1 for the one in front.</summary>
-    internal int WindowIndex(Workbook book) => windows.IndexOf(book) + 1;
-
     /// <summary>Shows or hides the window of a workbook: a hidden one is not in front any more, and one shown comes there.</summary>
     internal async ValueTask ShowWindowAsync(Workbook book, bool shows)
     {

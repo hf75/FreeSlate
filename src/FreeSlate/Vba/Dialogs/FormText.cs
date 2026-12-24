@@ -47,7 +47,14 @@ sealed class FormText(FormControl owner)
         (AutoWordSelect, HidesSelection, HasSelectionMargin, IsIntegral) = (from.Yes("AutoWordSelect", true), from.Yes("HideSelection", true), from.Yes("SelectionMargin", true), from.Yes("IntegralHeight", true));
         (MaxLength, ScrollBars, PasswordSign) = (from.Number("MaxLength"), from.Number("ScrollBars"), from.Text("PasswordChar"));
         (DropButtonStyle, ShowDropButtonWhen) = (from.Number("DropButtonStyle", 1), from.Number("ShowDropButtonWhen", owner.Kind == VbaControlKind.ComboBox ? 2 : 0));
-        text = Kept = from.Text("Text");
+        // A control of a sheet may begin again, when its file says something else: its lines are other ones then, and the caret stays where the text does.
+        (lines, Kept) = (null, from.Text("Text"));
+        if (Kept == text)
+            return;
+        text = Kept;
+        before.Clear();
+        undone.Clear();
+        (isLineEnd, ScrollX, FirstLine, WishedX) = (false, 0, 0, -1);
         // The caret stands behind a text from the designer too (measured).
         Anchor = Caret = text.Length;
     }

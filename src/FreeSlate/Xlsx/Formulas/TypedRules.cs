@@ -151,8 +151,6 @@ static class TypedRules
                 waiting.Push(arguments[^1]);
             return;
         }
-        if (Functions.Find(name) is null && Uncalculated.TryGetValue(name, out var bounds) && (count < bounds.Least || count > bounds.Most))
-            throw new FormulaException(count < bounds.Least ? TooFew : TooMany, 0);
         if (Functions.Find(name) is { } known && !known.Is(FunctionFlags.Foreign))
         {
             if (count < known.Least)
@@ -179,12 +177,6 @@ static class TypedRules
         // The array, then what to sort by, each with its order, which only the first may go without.
         "SORTBY" => count == 2 || count % 2 == 1,
         _ => true,
-    };
-
-    /// <summary>How many arguments functions take that Excel knows and the engine does not calculate (from the binary format's table, measured).</summary>
-    static readonly Dictionary<string, (int Least, int Most)> Uncalculated = new(StringComparer.OrdinalIgnoreCase)
-    {
-        ["RTD"] = (3, 30),
     };
 
     /// <summary>

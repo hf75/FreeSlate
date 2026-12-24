@@ -129,16 +129,16 @@ sealed class XmlErrorObject(XmlErrorsObject all, XmlError error) : ExcelObject
 /// The schemas of a part, which are known by the namespaces it has, or a collection a macro made to give parts. Nothing is checked against the text of a schema; no schemas are installed here, so that one is added
 /// by its file.
 /// </summary>
-sealed class XmlSchemasObject(XmlSource? source) : VbaObject
+sealed class CustomXmlSchemasObject(XmlSource? source) : VbaObject
 {
     /// <summary>The numbers of Excel's errors about schemas.</summary>
     const int Taken = -536602622, Unknown = -536602608, NoPlace = -2147352565;
 
     static readonly XNamespace Xsd = "http://www.w3.org/2001/XMLSchema";
 
-    public static readonly VbaType Described = VbaType.Of<XmlSchemasObject>("CustomXMLSchemaCollection", t =>
+    public static readonly VbaType Described = VbaType.Of<CustomXmlSchemasObject>("CustomXMLSchemaCollection", t =>
     {
-        t.Create(() => new XmlSchemasObject(null));
+        t.Create(() => new CustomXmlSchemasObject(null));
         t.Get("Count As Long", o => o.All.Count);
         t.Get("Item(Index) As CustomXMLSchema", (o, a) => o.Find(a[0]));
         t.Default("Item");
@@ -147,7 +147,7 @@ sealed class XmlSchemasObject(XmlSource? source) : VbaObject
         t.Method("Add([NamespaceURI As String], [Alias As String], [FileName As String], [InstallForAllUsers As Boolean = False]) As CustomXMLSchema", (o, a) => o.Add(a, a.Text(0) ?? "", a.Text(2) ?? ""));
         t.Method("AddCollection(SchemaCollection As CustomXMLSchemaCollection)", (o, a) =>
         {
-            foreach (var schema in (a.Object<XmlSchemasObject>(0) ?? throw ExcelErrors.Invalid()).All)
+            foreach (var schema in (a.Object<CustomXmlSchemasObject>(0) ?? throw ExcelErrors.Invalid()).All)
             {
                 if (o.All.Any(s => s.Uri == schema.Uri))
                     throw XmlSource.Failed(Taken, "The collection has a schema of this namespace.");
@@ -166,17 +166,17 @@ sealed class XmlSchemasObject(XmlSource? source) : VbaObject
     public XmlSource? Source => source;
 
     /// <summary>The schemas added to a collection that is no part's.</summary>
-    List<XmlSchemaObject> Own { get; } = [];
+    List<CustomXmlSchemaObject> Own { get; } = [];
 
-    List<XmlSchemaObject> All => source == null ? Own : [.. source.Tree.Namespaces.Union(source.Part?.Schemas ?? []).Select(uri => new XmlSchemaObject(this, uri, source.Tree.Schemas.GetValueOrDefault(uri, "")))];
+    List<CustomXmlSchemaObject> All => source == null ? Own : [.. source.Tree.Namespaces.Union(source.Part?.Schemas ?? []).Select(uri => new CustomXmlSchemaObject(this, uri, source.Tree.Schemas.GetValueOrDefault(uri, "")))];
 
-    XmlSchemaObject Find(VbaValue index)
+    CustomXmlSchemaObject Find(VbaValue index)
     {
         var all = All;
         return ArgumentReading.Place(index, all.Count, i => all[i].Uri) is >= 0 and var place ? all[place] : throw XmlSource.Failed(NoPlace, "The collection has no such schema.");
     }
 
-    XmlSchemaObject Add(VbaArguments a, string uri, string file)
+    CustomXmlSchemaObject Add(VbaArguments a, string uri, string file)
     {
         if (All.Any(s => s.Uri == uri && uri.Length > 0))
             throw XmlSource.Failed(Taken, "The collection has a schema of this namespace.");
@@ -186,7 +186,7 @@ sealed class XmlSchemasObject(XmlSource? source) : VbaObject
         var target = Target(ExcelApplication.FileNeeded(a, path));
         if (uri.Length > 0 && uri != target)
             throw XmlSource.Failed(Unknown, "The schema of the file is for another namespace.");
-        var made = new XmlSchemaObject(this, target, path);
+        var made = new CustomXmlSchemaObject(this, target, path);
         if (source == null)
             Own.Add(made);
         else
@@ -216,7 +216,7 @@ sealed class XmlSchemasObject(XmlSource? source) : VbaObject
             tree.Schemas[schema.Uri] = schema.File;
     }
 
-    public void Remove(XmlSchemaObject schema)
+    public void Remove(CustomXmlSchemaObject schema)
     {
         if (!Own.Remove(schema))
             throw XmlSource.Failed(Unknown, "The namespace is one the part has.");
@@ -224,9 +224,9 @@ sealed class XmlSchemasObject(XmlSource? source) : VbaObject
 }
 
 /// <summary>A schema of a collection.</summary>
-sealed class XmlSchemaObject(XmlSchemasObject all, string uri, string file) : VbaObject
+sealed class CustomXmlSchemaObject(CustomXmlSchemasObject all, string uri, string file) : VbaObject
 {
-    public static readonly VbaType Described = VbaType.Of<XmlSchemaObject>("CustomXMLSchema", t =>
+    public static readonly VbaType Described = VbaType.Of<CustomXmlSchemaObject>("CustomXMLSchema", t =>
     {
         t.Get("NamespaceURI As String", o => o.Uri);
         t.Get("Location As String", o => o.File);
@@ -239,7 +239,7 @@ sealed class XmlSchemaObject(XmlSchemasObject all, string uri, string file) : Vb
 
     public override VbaType Type => Described;
 
-    XmlSchemasObject All => all;
+    CustomXmlSchemasObject All => all;
 
     public string Uri => uri;
 

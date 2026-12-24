@@ -58,8 +58,41 @@ public sealed partial class ExcelApplication
         return gives.Kind is VbaKind.Array or VbaKind.Object or VbaKind.Error ? throw ExcelErrors.Mismatch() : (a.Caller?.Region ?? VbaRegion.English).Convert(gives, function.Result);
     }
 
+    /// <summary>A function that asks something outside the workbook, whose answer the macro waits for.</summary>
+    internal async ValueTask<VbaValue> WorkAsync(SheetFunction function, VbaArguments a, bool isTyped)
+    {
+        var asked = ActiveWorkbook?.Calculator.Answers;
+        try
+        {
+            var value = Work(function, a, isTyped);
+            if (asked?.Waiting == null)
+                return value;
+        }
+        catch (VbaException) when (asked?.Waiting != null)
+        {
+            // Not there yet.
+        }
+        await asked!.Waiting!;
+        asked.Arrived();
+        return Work(function, a, isTyped);
+    }
+
+    /// <summary>Application.RTD: the formulas that show live values are calculated where these changed, or every value is asked for anew first.</summary>
+    internal void RenewLive(bool anew)
+    {
+        foreach (var book in Workbooks)
+        {
+            if (anew)
+                book.Live.AskAgain(LiveKind.RealTime);
+            book.Recalculate();
+        }
+    }
+
     Value? Calculated(Function function, Value[] given)
     {
+        // What stands outside is asked through the workbook in front: it knows the sources.
+        if (function.Name is "RTD" or "WEBSERVICE" && ActiveWorkbook is { } active)
+            return active.Calculator.Call(function, given, active.Sheets[0]);
         // The one cell itself, not its value (measured: Single(Range("B2")) is a Range).
         if (function.Name == "SINGLE" && given[0] is { IsReference: true, Reference.IsSingleCell: true })
             return given[0];

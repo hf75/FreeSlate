@@ -131,7 +131,8 @@ public sealed class SheetFormSteps : SmallSteps
         Assigned();
     }
 
-    static MacroWorkbook Make()
+    /// <summary>A workbook with four controls on its sheet and the procedures that hear them.</summary>
+    internal static MacroWorkbook Make()
     {
         var workbook = new MacroWorkbook([("Module1", Module.ReplaceLineEndings("\n"))], new DateTime(2026, 12, 23, 12, 0, 0));
         var book = workbook.Book;
@@ -206,7 +207,7 @@ public sealed class SheetFormSteps : SmallSteps
         Is("until it is undone", ("|||", "|||3|Go"), ($"{sheet["D2"]}|{sheet["D4"]}|{sheet["D6"]}|{sheet["F1"]}", workbook.Run("Read")));
     }
 
-    static ActiveXControl Control(Worksheet sheet, string name) => sheet.Drawings.First(d => d.Name == name).ActiveX!;
+    internal static ActiveXControl Control(Worksheet sheet, string name) => sheet.Drawings.First(d => d.Name == name).ActiveX!;
 
     /// <summary>The user works them.</summary>
     void Worked(string folder)

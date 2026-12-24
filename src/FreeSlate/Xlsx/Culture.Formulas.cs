@@ -68,6 +68,12 @@ public sealed partial class Culture
     /// <summary>An error value's name as the culture shows it: #N/A is #NV in German.</summary>
     internal string ErrorText(CellError error) => Language.ErrorText(error);
 
+    /// <summary>The word a cell shows for the error it has: that of failed Python code is no error of its own but one with a reason.</summary>
+    internal string ErrorText(in CellValue error) => error.Rich is { } rich ? ErrorText(rich, error.Error) : ErrorText(error.Error);
+
+    /// <inheritdoc cref="ErrorText(in CellValue)"/>
+    internal string ErrorText(RichValue rich, CellError error) => rich.IsPythonError ? "#PYTHON!" : ErrorText(error);
+
     /// <summary>The error value a text names in the culture's language (letters in either case): "#NV" in German, where "#N/A" names none.</summary>
     internal bool TryParseError(ReadOnlySpan<char> text, out CellError error)
     {

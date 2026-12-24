@@ -31,6 +31,7 @@ Rows and columns count from 0 (`sheet[0, 0]` is A1); most methods also take name
 ```csharp
 using FreeSlate;
 using FreeSlate.Skia;
+using FreeSlate.Vba;
 using FreeSlate.Xlsx;
 using FreeSlate.Xlsx.Charts;
 using FreeSlate.Xlsx.Formulas;
@@ -225,6 +226,24 @@ book.Recalculate();
 Console.WriteLine($"{form["A1"].Number} {sign.Text}");        // 2 Green
 ```
 
+`AddActiveX` makes ActiveX controls. The same window works them and passes keys to the one that has them, until `Leave` or
+a press beside it; with `DesignMode` they are chosen like other objects.
+
+```csharp
+var order = book.AddSheet("Order");
+var (gift, words) = (order.AddActiveX(VbaControlKind.CheckBox, 60, 6), order.AddActiveX(VbaControlKind.TextBox, 60, 30));
+(gift.Caption, gift.LinkedCell, words.LinkedCell) = ("Gift", "A1", "A2");
+var desk = new SheetWindow(order, 800, 400);
+foreach (var control in new[] { gift, words })                // a click on each
+{
+    if (desk.Bounds(control.Drawing) is { } box && desk.Press(box.X + 8, box.Y + 8))
+        desk.Release(box.X + 8, box.Y + 8);
+}
+desk.Type("With love");                                       // into the text box, which has the keys now
+desk.Leave();
+Console.WriteLine($"{order["A1"]} {order["A2"]}");            // TRUE With love
+```
+
 ## Editing
 
 Every change takes along what refers to the cells: formulas on all sheets, names, conditional formats, validations,
@@ -252,6 +271,24 @@ Console.WriteLine(sheet.Replace("Pap", "Copy pap"));    // 1
 There are also `MoveCells`, `CopyCells` with the options of "Paste Special", `ClearCells`, `InsertCells`, `FillSeries`,
 `AutoFilter`, `AdvancedFilter`, `RemoveDuplicates`, `TextToColumns`, `Subtotal`, `GroupRows`, `GoalSeek`, `SetDataTable`,
 `FindAll`, `Precedents` and `Dependents`. `CopyText` and `CopyHtml` give cells to other programs.
+
+Flash Fill learns a column from the cells that are filled, "Apply Names" puts names into formulas, the arrows of the
+auditing commands show what a formula reads, and `FilterChoices` gives the lines of a filter's menu.
+
+```csharp
+var people = book.AddSheet("People");
+people.PasteText("A1", "Ada Lovelace\nAlan Turing\nGrace Hopper");
+people["B1"] = "A. Lovelace";
+people.FlashFill("B1:B3");
+people["D1"] = 19;
+people.SetFormula("E1", "=D1*2");
+book.Names.Set("Price", "=People!$D$1");
+people.ApplyNames("E1");
+people.ShowPrecedents("E1");                            // a window draws the arrow
+Console.WriteLine($"{people["B2"].Text}, {people["B3"].Text}; {people.Formula("E1")} from {people.Arrows[0].From[0].Range}");   // A. Turing, G. Hopper; =Price*2 from D1
+people.AutoFilter("A1:B3");
+Console.WriteLine(string.Join(", ", people.FilterChoices(1).Values.Select(c => $"{c.Text} {c.Count}")));    // Alan Turing 1, Grace Hopper 1
+```
 
 ## Assumptions, views, XML
 
@@ -423,7 +460,8 @@ book.Recalculate();
 Console.WriteLine(sheet["F10"].Number);                 // 42
 ```
 
-A formula that calls a function nobody registered keeps its value. Functions of macros answer when the macros may run: see
+A formula that calls a function nobody registered keeps its value. A function may also be awaited, for what a service on the
+web answers; its cells are `#BUSY!` until then. That, live values, Python in cells and the functions of macros are in
 [macros, queries, data models](macros-queries-models.md).
 
 ## How it is checked

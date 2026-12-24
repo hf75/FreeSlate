@@ -86,7 +86,7 @@ static class FilterReading
 
     static bool Flag(XElement element, string name) => (string?)element.Attribute(name) is "1" or "true";
 
-    static int? Whole(XElement element, string name) => int.TryParse((string?)element.Attribute(name), NumberStyles.None, CultureInfo.InvariantCulture, out var number) ? number : null;
+    internal static int? Whole(XElement element, string name) => int.TryParse((string?)element.Attribute(name), NumberStyles.None, CultureInfo.InvariantCulture, out var number) ? number : null;
 
     static double? Number(XElement element, string name) => double.TryParse((string?)element.Attribute(name), NumberStyles.Float, CultureInfo.InvariantCulture, out var number) ? number : null;
 }

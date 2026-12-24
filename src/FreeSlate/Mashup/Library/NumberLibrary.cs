@@ -138,9 +138,9 @@ static class NumberLibrary
         Direction("Number.RoundTowardZero", decimal.Truncate, Math.Truncate);
         Direction("Number.RoundAwayFromZero", n => n < 0 ? decimal.Floor(n) : decimal.Ceiling(n), n => n < 0 ? Math.Floor(n) : Math.Ceiling(n));
 
-        to.Function("Number.Random", "() as number", _ => MNumber.Of(Random.Shared.NextDouble()));
+        to.Function("Number.Random", "() as number", c => MNumber.Of(c.Engine.Answers.Random.NextDouble()));
         to.Function("Number.RandomBetween", "(bottom as number, top as number) as number", c =>
-            c.Number(0) <= c.Number(1) ? MNumber.Of(c.Number(0) + Random.Shared.NextDouble() * (c.Number(1) - c.Number(0))) : throw MException.Expression("The least number is larger than the most.", c[1]));
+            c.Number(0) <= c.Number(1) ? MNumber.Of(c.Number(0) + c.Engine.Answers.Random.NextDouble() * (c.Number(1) - c.Number(0))) : throw MException.Expression("The least number is larger than the most.", c[1]));
 
         // --- Logical values.
         to.Function("Logical.From", "(value as any) as nullable logical", c => c[0] switch

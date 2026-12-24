@@ -497,12 +497,21 @@ public sealed partial class Worksheet
     public RangeRef? MergedRange(int row, int column)
     {
         Check(row, column);
-        foreach (var range in MergedRanges)
-        {
-            if (range.Contains(row, column))
-                return range;
-        }
-        return null;
+        return MergedAt(row, column);
+    }
+
+    /// <summary>The merged ranges by their rows, kept until an edit changes them.</summary>
+    MergedLookup? mergedLookup;
+
+    /// <summary>The merged cells a cell is one of, found as quickly in a sheet with thousands of them as in one with a few.</summary>
+    internal RangeRef? MergedAt(int row, int column)
+    {
+        LoadColumns();
+        if (merged is not { Count: > 0 } ranges)
+            return null;
+        if (mergedLookup is not { } lookup || !lookup.IsOf(ranges))
+            mergedLookup = lookup = new MergedLookup(ranges);
+        return lookup.Find(row, column);
     }
 
     /// <summary>
@@ -514,8 +523,27 @@ public sealed partial class Worksheet
     public void Merge(RangeRef range, bool across = false)
     {
         Checked(range);
-        RangeEditor.Ready(this);
         Unprotected();
+        Join(range, across);
+    }
+
+    /// <summary>
+    /// Merges cells or takes them apart as one of the things a format says of them: a protection that allows formats allows it then, though not
+    /// <see cref="Merge(RangeRef, bool)"/> and <see cref="Unmerge(RangeRef)"/> (measured: vbaexcel3/18).
+    /// </summary>
+    internal void SetMerged(RangeRef range, bool merged)
+    {
+        Checked(range);
+        Formattable("formatCells");
+        if (merged)
+            Join(range, false);
+        else
+            Separate(range);
+    }
+
+    void Join(RangeRef range, bool across)
+    {
+        RangeEditor.Ready(this);
         Refusals.Unshared(Workbook);
         if (Workbook.Tables.Any(t => ReferenceEquals(t.Sheet, this) && t.Range.Intersects(range)))
             throw new InvalidOperationException(Refusals.Table);
@@ -632,8 +660,13 @@ public sealed partial class Worksheet
     public void Unmerge(RangeRef range)
     {
         Checked(range);
-        RangeEditor.Ready(this);
         Unprotected();
+        Separate(range);
+    }
+
+    void Separate(RangeRef range)
+    {
+        RangeEditor.Ready(this);
         Refusals.Unshared(Workbook);
         RangeEditor.Unmerge(this, range.Intersects);
         MarkupChanged();

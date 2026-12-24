@@ -373,6 +373,7 @@ public sealed partial class DefinedNames : IReadOnlyCollection<DefinedName>
             Load(existing);
         }
         book.NamesChanged();
+        Latest(existing);
         return existing;
     }
 
@@ -383,6 +384,7 @@ public sealed partial class DefinedNames : IReadOnlyCollection<DefinedName>
             return false;
         names.Remove(existing);
         book.NamesChanged();
+        Latest();
         return true;
     }
 }

@@ -259,13 +259,13 @@ sealed class MashupRefreshSteps : SmallSteps
     /// <summary>A program that has more to say than a source of connections can.</summary>
     sealed class Host(Workbook book) : QueryHost(book)
     {
-        public override IEnumerable<MashupFile> ReadFolder(string path) => [new(path + @"\a.txt") { Size = 1 }, new(path + @"\b.txt") { Size = 2 }];
+        public override ValueTask<IReadOnlyList<MashupFile>> ReadFolder(string path, CancellationToken cancel) => new([new(path + @"\a.txt") { Size = 1 }, new(path + @"\b.txt") { Size = 2 }]);
 
-        public override MashupResponse Send(MashupRequest request) => request.Url.EndsWith("/gone", StringComparison.Ordinal) ? new([], 404) { Reason = "Not Found" }
-            : new(Encoding.UTF8.GetBytes("""{"a": 1}""")) { Headers = [KeyValuePair.Create("Content-Type", "application/json")] };
+        public override ValueTask<MashupResponse> Send(MashupRequest request, CancellationToken cancel) => request.Url.EndsWith("/gone", StringComparison.Ordinal) ? new(new MashupResponse([], 404) { Reason = "Not Found" })
+            : new(new MashupResponse(Encoding.UTF8.GetBytes("""{"a": 1}""")) { Headers = [KeyValuePair.Create("Content-Type", "application/json")] });
 
-        public override MValue Connect(string function, IReadOnlyList<MValue> arguments) => function == "Sql.Database"
-            ? MashupTables.Database([("dbo", "Orders", () => MashupTables.Of([new("Id", typeof(int))], [[1], [2]]))]) : base.Connect(function, arguments);
+        public override ValueTask<MValue> Connect(string function, IReadOnlyList<MValue> arguments, CancellationToken cancel) => function == "Sql.Database"
+            ? new(MashupTables.Database([("dbo", "Orders", () => MashupTables.Of([new("Id", typeof(int))], [[1], [2]]))])) : base.Connect(function, arguments, cancel);
     }
 
     void Hosts()

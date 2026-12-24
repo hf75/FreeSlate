@@ -1,0 +1,282 @@
+# hash=A82C661C6A60C7BB excel=16.0.20625 asked=2026-12-24
+== Single_Cells
+$H9 =F1*2 > =Price*2 Wahr
+$H9 =$F$1*2 > =Price*2 Wahr
+$H9 =$F1*2 > =Price*2 Wahr
+$H9 =F$1*2 > =Price*2 Wahr
+$H9 =F2*2 > =F2*2 nothing E1004
+$H9 =5 > =5 nothing E1004
+$H9 =SUM(F1,$F$1) > =SUM(Price,Price) Wahr
+$H9 =Data!$F$1*2 > =Data!$F$1*2 nothing E1004
+$H9 =Data!F1 > =Data!F1 nothing E1004
+$H9 =-F1^2 > =-Price^2 Wahr
+$H9 =IF(F1>5,F1,"F1") > =IF(Price>5,Price,"F1") Wahr
+$H9 =SUM(F1:F2) > =SUM(Price:F2) Wahr
+$H9 =SUM(F1:F1) > =SUM(Price) Wahr
+$H9 =Price+F1 > =Price+Price Wahr
+$H9 =OFFSET(F1,1,1) > =OFFSET(Price,1,1) Wahr
+$H9 =INDIRECT("F1") > =INDIRECT("F1") | =@INDIRECT("F1") nothing E1004
+$H9 = F1 + 1 > = Price + 1 Wahr
+$H9 =ROW(F1) > =ROW(Price) Wahr
+$H9 =SUM(E1:F1) > =SUM(E1:Price) Wahr
+$H9 =SUM(F:F) > =SUM(Price:F$1048576) Wahr
+$H9 =F1*2 > =F1*2 nothing E1004
+$H9 =F1*2 > =Price*2 Wahr
+$H9 =$F$1*2 > =Price*2 Wahr
+$H9 =$F$1*2 > =Price*2 Wahr
+$H9 =$F1*2 > =$F1*2 nothing E1004
+$H9 =$F1*2 > =Price*2 Wahr
+$H9 =F$1*2 > =F$1*2 nothing E1004
+$H9 =F$1*2 > =Price*2 Wahr
+== Rows_And_Columns
+$H9 =B2 > =B2 nothing E1004
+$H9 =C3 > =C3 nothing E1004
+$H9 =$C$3 > =$C$3 nothing E1004
+$H9 =D4*2 > =D4*2 nothing E1004
+$H9 =SUM(B2:B4) > =SUM(B2:B4) nothing E1004
+$H9 =SUM(B2:D2) > =SUM(B2:D2) nothing E1004
+$H9 =SUM(B2:C2) > =SUM(B2:C2) nothing E1004
+$H9 =SUM(B2:C3) > =SUM(B2:C3) nothing E1004
+$H9 =SUM(B2:D4) > =SUM(B2:D4) nothing E1004
+$H9 =B2+C3+D4 > =B2+C3+D4 nothing E1004
+$H9 =B5 > =B5 nothing E1004
+$H9 =A2 > =A2 nothing E1004
+$H9 =B2:B4 > =B2:B4 | =@B2:B4 nothing E1004
+$H9 =SUM(B2:B3) > =SUM(B2:B3) nothing E1004
+$H9 =SUM(C2:D3) > =SUM(C2:D3) nothing E1004
+$H9 =C3*F1 > =C3*Price Wahr
+$H9 =-C3 > =-C3 nothing E1004
+$H9 =C3^2 > =C3^2 nothing E1004
+$H9 =C3% > =C3% nothing E1004
+$H9 =SUM(C3) > =SUM(C3) nothing E1004
+$H9 =SUM(C3,B2:D2) > =SUM(C3,B2:D2) nothing E1004
+$H9 =C3:C3 > =C3:C3 | =@C3:C3 nothing E1004
+$H9 =SUM(B:B) > =SUM(B:B) nothing E1004
+$H9 =SUM(C3:D4)*2 > =SUM(C3:D4)*2 nothing E1004
+$H9 =B2 > =B2 nothing E1004
+$H9 =B2 > =Jan North Wahr
+$H9 =B2 > =North Jan Wahr
+$H9 =B2 > =B2 nothing E1004
+$H9 =C3 > =C3 nothing E1004
+$H9 =C3 > =Feb South Wahr
+$H9 =C3 > =South Feb Wahr
+$H9 =C3 > =C3 nothing E1004
+$H9 =SUM(B2:C2) > =SUM(B2:C2) nothing E1004
+$H9 =SUM(B2:C2) > =SUM((Jan North):(Feb North)) Wahr
+$H9 =SUM(B2:C2) > =SUM((North Jan):(North Feb)) Wahr
+$H9 =SUM(B2:C2) > =SUM(B2:C2) nothing E1004
+== Left_Out
+$C9 =C3*2 > =C3*2 nothing E1004
+$C9 =C3*2 > =South Feb*2 Wahr
+$C9 =C3*2 > =South*2 Wahr
+$C9 =C3*2 > =South Feb*2 Wahr
+$C9 =C3*2 > =Feb South*2 Wahr
+$C9 =C2+D3 > =North+South Mar Wahr
+$C9 =C2+D3 > =North Feb+South Mar Wahr
+$C9 =C2+D3 > =North+South Mar Wahr
+$C9 =C2+D3 > =North Feb+South Mar Wahr
+$C9 =C2+D3 > =Feb North+Mar South Wahr
+$H3 =C3*2 > =Feb*2 Wahr
+$H3 =C3*2 > =Feb*2 Wahr
+$H3 =C3*2 > =South Feb*2 Wahr
+$H3 =C3*2 > =South Feb*2 Wahr
+$H3 =C3*2 > =Feb South*2 Wahr
+$H3 =C2+D3 > =North Feb+Mar Wahr
+$H3 =C2+D3 > =North Feb+Mar Wahr
+$H3 =C2+D3 > =North Feb+South Mar Wahr
+$H3 =C2+D3 > =North Feb+South Mar Wahr
+$H3 =C2+D3 > =Feb North+Mar South Wahr
+$H9 =C3*2 > =South Feb*2 Wahr
+$H9 =C3*2 > =South Feb*2 Wahr
+$H9 =C3*2 > =South Feb*2 Wahr
+$H9 =C3*2 > =South Feb*2 Wahr
+$H9 =C3*2 > =Feb South*2 Wahr
+$H9 =C2+D3 > =North Feb+South Mar Wahr
+$H9 =C2+D3 > =North Feb+South Mar Wahr
+$H9 =C2+D3 > =North Feb+South Mar Wahr
+$H9 =C2+D3 > =North Feb+South Mar Wahr
+$H9 =C2+D3 > =Feb North+Mar South Wahr
+$C9 =SUM(C3) > =SUM(South Feb) Wahr
+$H3 =SUM(C3) > =SUM(South Feb) Wahr
+$H3 =SUM(C2:C4) > =SUM(Feb) Wahr
+$H3 =SUM(B3:C3) > =SUM((South Jan):(South Feb)) Wahr
+$C9 =SUM(C2:C3) > =SUM((North Feb):(South Feb)) Wahr
+== Names_Given
+$H9 =C3+F1 > =C3+Price Wahr
+$H9 =C3+F1 > =C3+F1 nothing E1004
+$H9 =C3+F1 > =C3+F1 nothing E1004
+$H9 =C3+F1 > =South Feb+F1 Wahr
+$H9 =C3+F1 > =South Feb+F1 Wahr
+$H9 =C3+F1 > =C3+F1 Wahr
+$H9 =C3+F1 > =C3+Price Wahr
+$H9 =C3+F1 > =C3+Price Wahr
+$H9 =C3+F1 > =C3+F1 nothing E1004
+$H3 =C3+F1 > =Feb+F1 Wahr
+$C9 =C3+F1 > =C3+F1 nothing E1004
+$C9 =C3+F1 > =South+F1 Wahr
+$H3 =C3+F1 > =C3+F1 nothing E1004
+$H9 =C3+F1 > =C3+F1 Wahr
+$H9 =C3+F1 > =C3+F1 Wahr
+$H9 =C3+F1 > =C3+F1 Wahr
+$H9 =C3+F1 > =C3+Price Wahr
+$H9 =C3+F1 > =C3+F1 nothing E1004
+== Kinds_Of_Names
+$H9 =F3 > =Omega Wahr
+$H9 =F3 > =Alpha Wahr
+$H9 =F3 > =Beta Wahr
+$H9 =F4 > =Own Wahr
+$H9 =Data!F4 > =Data!F4 Wahr
+$H9 =Data!F1 > =Data!F1 Wahr
+$H9 =Data!$C$3 > =Data!$C$3 Wahr
+$H9 =F1 > =F1 Wahr
+$H9 =Other!A1+1 > =Other!A1+1 nothing E1004
+$H9 =A1+1 > =A1+1 nothing E1004
+$H9 =A1+1 > =A1+1 Wahr
+$H9 =G9 > =G9 nothing E1004
+$H9 =G9 > =G9 nothing E1004
+$H9 =$G9 > =$G9 nothing E1004
+$H9 =$G9 > =$G9 nothing E1004
+$H9 =$G$9 > =$G$9 nothing E1004
+$H9 =0.19+F5*2 > =0.19+F5*2 nothing E1004
+$H9 =SUM(F6,F8) > =SUM(F6,F8) nothing E1004
+$H9 =SUM((F6,F8)) > =SUM((F6,F8)) nothing E1004
+$H9 =F7 > =F7 nothing E1004
+$H9 =SUM(K:K) > =SUM(K:K) nothing E1004
+$H9 =K5 > =K5 nothing E1004
+$H20 =K20 > =K20 nothing E1004
+$K9 =K20 > =Line Wahr
+$H9 =SUM(20:20) > =SUM(Line) Wahr
+== Several_Cells
+B-1
+$=Price;=Price;$F1|=F2;Empty;Empty|=F3;Empty;Empty
+E1004
+$=Price;=Price;$F1|=F2;Empty;Empty|=F3;Empty;Empty
+E1004
+E1004
+$=B2:B3*Price
+$=B2:B3*Price
+E1004
+$=B2:B3*Price
+$=B2:B3*Price
+B-1
+$=B2:B4*Price
+B-1
+$=Price;=Price;$F1;=Price
+E1004
+E1004
+E1004
+B-1
+$=Price
+E1004
+== Values_Or_Ranges
+$C9 =C3 > =South Wahr
+$H3 =C3 > =Feb Wahr
+$C9 =(C3) > =(South) Wahr
+$H3 =(C3) > =(Feb) Wahr
+$C9 =-C3 > =-South Wahr
+$H3 =-C3 > =-Feb Wahr
+$C9 =C3% > =South% Wahr
+$H3 =C3% > =Feb% Wahr
+$C9 =C3&"x" > =South&"x" Wahr
+$H3 =C3&"x" > =Feb&"x" Wahr
+$C9 =IF(C3>1,C3,0) > =IF(South>1,South Feb,0) Wahr
+$H3 =IF(C3>1,C3,0) > =IF(Feb>1,South Feb,0) Wahr
+$C9 =IF(TRUE,C3) > =IF(TRUE,South Feb) Wahr
+$H3 =IF(TRUE,C3) > =IF(TRUE,South Feb) Wahr
+$C9 =ROUND(C3,1) > =ROUND(South,1) Wahr
+$H3 =ROUND(C3,1) > =ROUND(Feb,1) Wahr
+$C9 =INDEX(C3,1) > =INDEX(South Feb,1) Wahr
+$H3 =INDEX(C3,1) > =INDEX(South Feb,1) Wahr
+$C9 =SUM(C3*2) > =SUM(South*2) Wahr
+$H3 =SUM(C3*2) > =SUM(Feb*2) Wahr
+$C9 =SUMPRODUCT(C3*2) > =SUMPRODUCT(South Feb*2) Wahr
+$H3 =SUMPRODUCT(C3*2) > =SUMPRODUCT(South Feb*2) Wahr
+$C9 =MAX(C3,1) > =MAX(South Feb,1) Wahr
+$H3 =MAX(C3,1) > =MAX(South Feb,1) Wahr
+$C9 =ROW(C3) > =ROW(South Feb) Wahr
+$H3 =ROW(C3) > =ROW(South Feb) Wahr
+$C9 =COUNTIF(C3,1) > =COUNTIF(South Feb,1) Wahr
+$H3 =COUNTIF(C3,1) > =COUNTIF(South Feb,1) Wahr
+$C9 =VLOOKUP(C3,A1:B2,1) > =VLOOKUP(South,A1:B2,1) Wahr
+$H3 =VLOOKUP(C3,A1:B2,1) > =VLOOKUP(Feb,A1:B2,1) Wahr
+$C9 =LEN(C3) > =LEN(South) Wahr
+$H3 =LEN(C3) > =LEN(Feb) Wahr
+$C9 =CHOOSE(1,C3) > =CHOOSE(1,South Feb) Wahr
+$H3 =CHOOSE(1,C3) > =CHOOSE(1,South Feb) Wahr
+$C9 =IFERROR(C3,0) > =IFERROR(South,0) Wahr
+$H3 =IFERROR(C3,0) > =IFERROR(Feb,0) Wahr
+$C9 =TEXT(C3,"0") > =TEXT(South,"0") Wahr
+$H3 =TEXT(C3,"0") > =TEXT(Feb,"0") Wahr
+$C9 =AND(C3,TRUE) > =AND(South Feb,TRUE) Wahr
+$H3 =AND(C3,TRUE) > =AND(South Feb,TRUE) Wahr
+$C9 =NPV(0.1,C3) > =NPV(0.1,South Feb) Wahr
+$H3 =NPV(0.1,C3) > =NPV(0.1,South Feb) Wahr
+$C9 =SUM(IF(C3>1,C3)) > =SUM(IF(South>1,South Feb)) Wahr
+$H3 =SUM(IF(C3>1,C3)) > =SUM(IF(Feb>1,South Feb)) Wahr
+$C9 =C3=C2 > =South=North Wahr
+$H3 =C3=C2 > =Feb=North Feb Wahr
+$C9 =T(C3) > =T(South Feb) Wahr
+$H3 =T(C3) > =T(South Feb) Wahr
+$C9 =ISBLANK(C3) > =ISBLANK(South) Wahr
+$H3 =ISBLANK(C3) > =ISBLANK(Feb) Wahr
+$C9 =TRANSPOSE(C3) > =@TRANSPOSE(South) Wahr
+$H3 =TRANSPOSE(C3) > =@TRANSPOSE(Feb) Wahr
+B-1
+$=South*2
+C8
+D10
+B0
+$=(South Feb):(West Feb)*2
+B-1
+== Which_Name
+$H9 =F3 > =Beta Wahr
+$H9 =F3 > =Beta Wahr
+$H9 =F3 > =Omega Wahr
+$H9 =C3 > =C3 nothing E1004
+$H9 =C3 > =C3 nothing E1004
+$H9 =C3 > =South Feb Wahr
+$H9 =C3 > =South Feb Wahr
+$H9 =C3 > =Wide Feb Wahr
+$H9 =C3 > =South Tall Wahr
+$H9 =C3 > =South Feb Wahr
+$H9 =C3 > =Cross Wahr
+$H9 =SUM(C3:C4) > =SUM(Cross:(West Feb)) Wahr
+$H9 =SUM(C3:C4) > =SUM(C3:(West Feb)) Wahr
+$H9 =SUM(B2:C3) > =SUM(Block) Wahr
+$H9 =SUM(C2:C5) > =SUM((North Feb):C5) Wahr
+$H9 =SUM($C3:C$4) > =SUM($C3:C$4) nothing E1004
+$H9 =SUM($B$2:$B$4)+SUM(B2:B4) > =SUM(Jan)+SUM(B2:B4) Wahr
+$H9 =$C$3+C3+$C3 > =South Feb+C3+$C3 Wahr
+$H9 =SUM(C4:C3) > =SUM(Cross:(West Feb)) Wahr
+$H9 =SUM(C3 B3:D3) > =SUM(Cross South) Wahr
+$H9 =SUM(C3:INDEX(C:C,4)) > =SUM(Cross:INDEX(C:C,4)) Wahr
+$H9 =LET(x,C3,x+C3) > =LET(x,Cross,x+Cross) Wahr
+$H9 =C3# > =Cross# | =@Cross# Wahr
+$H9 =SUM(C3:C3:C4) > =SUM(Cross:C4) Wahr
+$H9 =SUM(C3,C3) > =SUM(Cross,Cross) Wahr
+$C9 =SUM(C3:C4)+C4 > =SUM(Cross:C4)+West Wahr
+== Elsewhere
+$H9 =Data!F1 > =Data!F1 nothing E1004
+$H9 =Data!$C$3 > =Data!$C$3 nothing E1004
+$H9 =A1 > =Far Wahr
+$H9 =F1 > =F1 nothing E1004
+$H9 =F4 > =Own Wahr
+$H9 =F4 > =F4 Wahr
+$H9 =F4 > =Own Wahr
+$H9 =F4 > =F4 Wahr
+$H9 =Other!A1 > =Other!A1 nothing E1004
+$H9 =A1 > =A1 nothing E1004
+$H9 =Data!F1 > =Data!F1 nothing E1004
+$H9 =SUM(Data!F1:F2) > =SUM(Data!F1:F2) nothing E1004
+$H9 =G9 > =G9 nothing E1004
+$H9 =G9 > =G9 nothing E1004
+$H9 =$G$9 > =$G$9 nothing E1004
+$H9 =$G9 > =$G9 nothing E1004
+$H9 =$G9 > =$G9 nothing E1004
+$H9 =G9 > =G9 nothing E1004
+$H9 =C3+F1+F4 > =South Feb+Price+F4 Wahr
+$H9 =C3+F1 > =South Feb+Price Wahr
+$H9 =F2 > =Price Wahr
+$H9 =F2+SUM(B3:D3) > =F2+SUM(Sud) Wahr
+$H9 =F2+SUM(B3:D3) > =F2+SUM(B3:D3) Wahr
+$H9 =F2+K2+L2 > =F2+Erste+Zweite Wahr

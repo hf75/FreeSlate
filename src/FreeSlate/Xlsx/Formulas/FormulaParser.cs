@@ -849,6 +849,8 @@ sealed partial class FormulaParser
                         return Behind(new SheetPrefix(Sheets(word, last), null, word, last));
                     }
                     break;
+                case '|':
+                    return OtherProgram(word);
                 case '(':
                     at++;
                     var arguments = Arguments(out var close, out var gaps);
@@ -1053,11 +1055,52 @@ sealed partial class FormulaParser
             break;
         }
         var written = text[start..at];
+        if (at < text.Length && text[at] == '|')
+            return OtherProgram(name.ToString());
         if (at >= text.Length || text[at] != '!')
             throw Error("A quoted name is followed by no exclamation mark");
         at++;
         return Behind(Prefix(written, name.ToString()));
     }
+
+    /// <summary>
+    /// What another program gives (DDE), behind the program's name: a bar, what it is asked about, an exclamation mark and the item, each
+    /// between apostrophes where it is no name (=Prices|Bank!Euro, =Excel|'[a b.xlsx]Sheet1'!'R1C1'; measured, tests/corpus/xlsx/questions/live/02-dde.txt).
+    /// The prefix has both with the bar for its workbook, which no file's name can hold.
+    /// </summary>
+    Node OtherProgram(string program)
+    {
+        at++;
+        string about;
+        if (at < text.Length && text[at] == '\'')
+            about = ItemName();
+        else
+        {
+            var start = at;
+            // A document and its part: [Rates.xlsx]Sheet1.
+            if (at < text.Length && text[at] == '[' && text.IndexOf(']', at) is > 0 and var close)
+                at = close + 1;
+            about = Named(start);
+        }
+        if (about.Length == 0 || at >= text.Length || text[at] != '!')
+            throw Error("A link to another program says not what it is about");
+        at++;
+        var item = at < text.Length && text[at] == '\'' ? ItemName() : at < text.Length && IsNameStart(text[at]) ? Named(at) : "";
+        if (program.Length == 0 || item.Length == 0)
+            throw Error("A link to another program says not what is wanted");
+        return new NameNode(ProgramPrefix(program, about), item) { Quoted = Culture.EnUS.SheetName(item) != item };
+
+        string Named(int start)
+        {
+            while (at < text.Length && IsNameChar(text[at]))
+                at++;
+            return text[start..at];
+        }
+    }
+
+    /// <summary>What stands before the item of a link to another program, as Excel writes it.</summary>
+    public static SheetPrefix ProgramPrefix(string program, string about) =>
+        new(Culture.EnUS.SheetName(program) + "|" + Culture.EnUS.SheetName(about), program + "|" + about, null, null);
 
     /// <summary>The parts of what stands before an exclamation mark, without its quotes: a workbook between brackets, a sheet or two.</summary>
     static SheetPrefix Prefix(string written, string name)

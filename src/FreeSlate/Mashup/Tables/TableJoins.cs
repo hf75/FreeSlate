@@ -179,8 +179,9 @@ static class TableJoins
         if (names.Count != fields.Count)
             throw MException.Expression("As many new names are needed as fields are taken.", call[3]);
         Free(table, place, names);
-        var types = table.Layout.Row.Fields[place].Type.NonNullable as MRecordType;
-        var layout = Placed(table.Layout, place, names, fields.Select(f => types != null && types.Names.IndexOf(f) is var at && at >= 0 ? types.Fields[at].Type : MType.Any));
+        var (types, isNullable) = (table.Layout.Row.Fields[place].Type.NonNullable as MRecordType, table.Layout.Row.Fields[place].Type.IsNullable);
+        // Where there may be no record, there may be no value of it (measured).
+        var layout = Placed(table.Layout, place, names, fields.Select(f => types != null && types.Names.IndexOf(f) is var at && at >= 0 ? isNullable ? types.Fields[at].Type.Nullable : types.Fields[at].Type : MType.Any));
         var width = fields.Count;
         MKeys? seen = null;
         var places = new int[width];

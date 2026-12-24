@@ -69,7 +69,7 @@ public sealed partial class ExcelApplication
         }
         var sheet = active?.Sheets.FirstOrDefault(s => s.HasCells) ?? throw Excel4Failed();
         // Cells without their sheet, or named by letters, are no formula here (measured).
-        if (NamesCells(text) || CellRef.TryParse(text[(text.LastIndexOf('!') + 1)..], out _))
+        if (NamesCells(text) || CellRef.TryParse(text.AsSpan(text.LastIndexOf('!') + 1), out _))
             throw Excel4Failed();
         string formula;
         try

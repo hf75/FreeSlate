@@ -213,6 +213,7 @@ public sealed partial class ExcelApplication
         if (--running > 0 || calling != null)
             return;
         KeepControls();
+        clipping?.Leave();
         foreach (var known in opened.ToArray())
             Settle(known.Book);
         ScreenUpdating = updated;

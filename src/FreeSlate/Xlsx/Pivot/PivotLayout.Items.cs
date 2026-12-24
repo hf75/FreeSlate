@@ -135,19 +135,21 @@ sealed partial class PivotLayout
     readonly Dictionary<(int Row, int Column, int Data), CellValue> withItems = [];
 
     /// <summary>The value of a data field where a row and a column meet, in a table with calculated items.</summary>
-    CellValue ItemsValue(Node row, Node column, int d, int depth = 0)
+    CellValue ItemsValue(Node row, Node column, int d) => ItemsValue(row, column, definition.DataFields[d].Field, definition.DataFields[d].Function, d, 0);
+
+    /// <summary>What a function makes of a field where a row and a column meet, in a table with calculated items; the values are kept under a number of the field and the function.</summary>
+    CellValue ItemsValue(Node row, Node column, int summed, PivotFunction function, int number, int depth)
     {
-        var key = (row.Id, column.Id, d);
+        var key = (row.Id, column.Id, number);
         if (withItems.TryGetValue(key, out var known))
             return known;
-        var function = definition.DataFields[d].Function;
         CellValue result;
         if (depth > MaxFormulaDepth)
             result = CellError.Reference;
         else if (row.Children.Count > 0)
-            result = Total(function, row.Children.Select(child => ItemsValue(child, column, d, depth)));
+            result = Total(function, row.Children.Select(child => ItemsValue(child, column, summed, function, number, depth)));
         else if (column.Children.Count > 0)
-            result = Total(function, column.Children.Select(child => ItemsValue(row, child, d, depth)));
+            result = Total(function, column.Children.Select(child => ItemsValue(row, child, summed, function, number, depth)));
         else
         {
             // Where calculated items of two fields meet, the one made last calculates the cell (measured: p149).
@@ -161,7 +163,7 @@ sealed partial class PivotLayout
                 }
             }
             if (chosen == null)
-                result = Combined(row, column, definition.DataFields[d].Field).Result(function, onlyCounts);
+                result = Combined(row, column, summed).Result(function, onlyCounts);
             else
             {
                 withItems[key] = CellError.Reference; // an item that names itself, on any way round, is an error
@@ -171,7 +173,7 @@ sealed partial class PivotLayout
                     if (field != null && FieldNamed(field) != chosen.Field || PlaceNamed(chosen.Field, name) is var place && place < 0)
                         return null;
                     var other = (Row: Instead(row, chosen, place), Column: Instead(column, chosen, place));
-                    var value = other.Row == null || other.Column == null ? CellValue.Empty : ItemsValue(other.Row, other.Column, d, depth + 1);
+                    var value = other.Row == null || other.Column == null ? CellValue.Empty : ItemsValue(other.Row, other.Column, summed, function, number, depth + 1);
                     var text = new StringBuilder();
                     Put(text, value);
                     return text.ToString();

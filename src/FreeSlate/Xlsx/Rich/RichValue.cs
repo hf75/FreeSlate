@@ -75,7 +75,13 @@ public sealed class RichValue : IEquatable<RichValue>
     {
         Structure = structure;
         Items = items;
-        Basic = basic ?? CellValue.From(CellError.Value);
+        Basic = basic ?? (structure.Type == RichStructure.PythonType ? this[RichStructure.PythonBasic] : null) switch
+        {
+            double number => number,
+            string text => text,
+            bool logical => logical,
+            _ => CellValue.From(CellError.Value),
+        };
         Picture = picture;
         foreach (var item in items)
             Depth = Math.Max(Depth, 1 + (item is RichValue inner ? inner.Depth : item is RichArray array ? array.Depth : 0));
@@ -106,11 +112,17 @@ public sealed class RichValue : IEquatable<RichValue>
     /// </summary>
     public CellValue Basic { get; }
 
+    /// <summary>The error a cell with the value has in a file for those who do not know the real one: #REF! where another program may not be started, #VALUE! for all others (measured).</summary>
+    internal CellError Older => Kind == RichKind.Error && Items is [10.0, 38.0] ? CellError.Reference : Basic.IsError ? Basic.Error : CellError.Value;
+
+    /// <summary>Whether it is the error of Python code: Excel shows a word of its own for the numbers 1 to 5 of what is behind it (measured).</summary>
+    internal bool IsPythonError => Kind == RichKind.Error && this["errorType"] is 18.0 && this["subType"] is >= 1.0 and <= 5.0;
+
     /// <summary>
     /// The text a cell shows for an entity or a link, "" for a value that has none: a picture, and an entity its maker
     /// gave no text (a cell shows Excel's word for a record then).
     /// </summary>
-    public string Text => (Kind == RichKind.Link ? this["Text"] as string ?? this["Address"] as string : Core[RichStructure.DisplayString] as string) ?? "";
+    public string Text => (TypeName == RichStructure.PythonType ? this[RichStructure.PythonClass] as string : Kind == RichKind.Link ? this["Text"] as string ?? this["Address"] as string : Core[RichStructure.DisplayString] as string) ?? "";
 
     /// <summary>The name of the picture Excel shows before the text of an entity ("City"), null for none: Excel shows its picture for anything then.</summary>
     public string? Icon => Core[RichStructure.Icon] as string;

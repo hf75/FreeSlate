@@ -595,10 +595,11 @@ sealed partial class OdsWriter
     /// <summary>A number by the kind of its format: a date, a time, a percentage, a currency, or a number.</summary>
     void Number(double value, string type)
     {
-        var days = book.Date1904 ? 0 : 1;
-        if (type == "date" && value >= days && value < 2958466)
+        // The first day of the calendar and the day after the last, 31 December 9999.
+        var (days, end) = book.Date1904 ? (0, 2957004) : (1, 2958466);
+        if (type == "date" && value >= days && value < end)
             line.Attr("office:value-type", "date").Attr("office:date-value", Date(value));
-        else if (type is "date" or "time" && value > 0 && value < 2958466)
+        else if (type is "date" or "time" && value > 0 && value < end)
             line.Attr("office:value-type", "time").Attr("office:time-value", Time(value));
         else
             line.Attr("office:value-type", type is "date" or "time" ? "float" : type).Attr("office:value", value.ToString("R", CultureInfo.InvariantCulture));

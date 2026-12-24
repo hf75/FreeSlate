@@ -1,6 +1,7 @@
 using System.Xml;
 using System.Xml.Linq;
 using FreeSlate.Opc;
+using FreeSlate.Vba;
 
 namespace FreeSlate.Xlsx.Xls;
 
@@ -120,6 +121,19 @@ sealed partial class BookWriter
         return data.I32(0).U32(0x71B2_39F4).Zeros(12).ToArray();
     }
 
+    /// <summary>What a part says as texts of a control of Microsoft's forms, as the stream an .xls file has of it; null for one of another program, and one that holds others.</summary>
+    byte[]? StreamOf(XElement control, string part)
+    {
+        try
+        {
+            return VbaControl.FromPart(control, id => VbaControl.LinkedPart(book.Package, part, id)) is { Kind: not (VbaControlKind.Other or VbaControlKind.Frame or VbaControlKind.MultiPage) } known ? known.ToStream() : null;
+        }
+        catch (InvalidDataException)
+        {
+            return null;
+        }
+    }
+
     // Embedded objects, controls of ActiveX and pictures of cells.
     sealed partial class SheetArt
     {
@@ -145,8 +159,8 @@ sealed partial class BookWriter
             {
                 var type = Guid.TryParse(Text(control, "classid") ?? control.Attributes().FirstOrDefault(a => a.Name.LocalName == "classid")?.Value, out var known) ? known : Guid.Empty;
                 var data = RelationshipId(control) is { } content && owner.book.Package.Relationship(target, content) is { External: false } part && owner.Exists(part.Target) ? owner.Bytes(part.Target) : null;
-                // A control whose part has its properties as texts stays the picture of it: with a stream made of them Excel
-                // refused the file (measured with two workbooks).
+                // One whose part has its properties as texts gets the stream that says the same.
+                data ??= owner.StreamOf(control, target);
                 if (data != null && data.Length > 0 && string.IsNullOrEmpty(owner.password))
                 {
                     marks |= IsControl;

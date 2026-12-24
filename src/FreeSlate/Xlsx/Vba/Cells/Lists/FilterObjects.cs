@@ -84,19 +84,19 @@ sealed class FilterObject(AutoFilterObject filter, int number) : SheetPart(filte
 
     public static readonly VbaType Described = VbaType.Of<FilterObject>("Filter", t =>
     {
-        t.Get("On As Boolean", o => o.Kept != null);
+        t.Get("On As Boolean", o => o.Given != null);
         t.Get("Criteria1", o => o.First ?? throw ExcelErrors.Failed());
         t.Get("Criteria2", o => o.Criteria is [_, var second] ? second : throw ExcelErrors.Failed());
         t.Property("Operator As XlAutoFilterOperator", o => o.Operator, (_, _) => throw ExcelErrors.CannotSet("Operator", "Filter"));
         t.Get("_Operator As XlAutoFilterOperator", o => o.Operator);
         t.Hide("_Operator");
-        t.Get("Count As Long", o => o.Kept is null or { Dates.Count: > 0 } ? throw ExcelErrors.Failed() : o.Criteria?.Count ?? 1);
+        t.Get("Count As Long", o => o.Given is null or { Dates.Count: > 0 } ? throw ExcelErrors.Failed() : o.Criteria?.Count ?? 1);
         t.Inherits(Shared);
     });
 
-    ColumnFilter? Kept => filter.Of(number);
+    ColumnFilter? Given => filter.Of(number);
 
-    int Operator => Kept switch
+    int Operator => Given switch
     {
         null => throw ExcelErrors.Failed(),
         { Kind: ColumnFilterKind.Values, Dates.Count: > 0 } => 0,
@@ -110,7 +110,7 @@ sealed class FilterObject(AutoFilterObject filter, int number) : SheetPart(filte
     };
 
     /// <summary>The criteria that are texts: one, two, or as many values as are kept; null where the column keeps something else.</summary>
-    IReadOnlyList<VbaValue>? Criteria => Kept switch
+    IReadOnlyList<VbaValue>? Criteria => Given switch
     {
         { Kind: ColumnFilterKind.Values, Dates.Count: 0 } kept => [.. kept.Values.Select(v => (VbaValue)("=" + v)), .. kept.Blanks ? ["="] : Array.Empty<VbaValue>()],
         { Kind: ColumnFilterKind.Criteria, Criteria1: { } first, Criteria2: var second } => second == null ? [Local(first)] : [Local(first), Local(second)],
@@ -118,7 +118,7 @@ sealed class FilterObject(AutoFilterObject filter, int number) : SheetPart(filte
         _ => null,
     };
 
-    VbaValue? First => Kept switch
+    VbaValue? First => Given switch
     {
         { Kind: ColumnFilterKind.Dynamic } kept => (int)kept.Dynamic + 1,
         { Kind: ColumnFilterKind.CellColor } kept => new InteriorObject(new ChangeLook(Book, this, () => new FormatChange { Fill = kept.Color is { } rgb ? CellFill.Solid(StyleColor.FromRgb(rgb)) : CellFill.None }, _ => { })),

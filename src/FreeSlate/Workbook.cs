@@ -167,6 +167,8 @@ public sealed partial class Workbook : IDisposable
         // The calculation chain lists cells with formulas; where those changed, Excel builds it anew from a file without one.
         if (FormulasChanged && Package.FirstRelationship(part, "calcChain") is { External: false } chain)
             PackageParts.Remove(Package, parts, part, chain);
+        SaveTopics(parts);
+        WorkbookPython.Save(python, this, parts);
         Xlsx.Charts.ChartCaches.Save(this, namesChanged, parts);
         SaveMacros(parts, macros);
         SaveModel(parts);

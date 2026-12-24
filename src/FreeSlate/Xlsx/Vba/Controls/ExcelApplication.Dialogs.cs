@@ -75,7 +75,7 @@ public sealed partial class ExcelApplication
         {
             if (sheet.CodeName is not { } code || machine.Project[code] == null)
                 continue;
-            var names = sheet.Drawings.Any(d => d.ActiveX != null) && FormOf(sheet, machine) is { } form ? form.Refresh().Dialog.Root.Controls.ConvertAll(c => c.Name).FindAll(VbaTypeNames.IsName) : [];
+            var names = ActiveXControl.On(sheet).Any() && FormOf(sheet, machine) is { } form ? form.Refresh().Dialog.Root.Controls.ConvertAll(c => c.Name).FindAll(VbaTypeNames.IsName) : [];
             var all = string.Join(' ', names);
             if (known.Names.GetValueOrDefault(code, "") == all)
                 continue;
@@ -101,11 +101,14 @@ public sealed partial class ExcelApplication
             return null;
         if (forms.TryGetValue(sheet, out var form) && form.Machine == machine)
             return form;
-        form = new SheetForm(sheet, machine);
+        form = new SheetForm(sheet, machine, ObjectOf(sheet));
         forms.AddOrUpdate(sheet, form);
         hasForms = true;
         return form;
     }
+
+    /// <summary>The ActiveX controls of a sheet where they run already; null where nobody has asked for them so far.</summary>
+    internal SheetForm? KnownFormOf(Worksheet sheet) => hasForms && forms.TryGetValue(sheet, out var form) ? form : null;
 
     /// <summary>
     /// The ActiveX controls of a sheet at work, for a workbook with macros; null where there are none. They are drawn and get the mouse and the keys as those of a dialog do:
@@ -138,9 +141,10 @@ public sealed partial class ExcelApplication
     /// </summary>
     async ValueTask ReadBoundAsync()
     {
-        foreach (var (_, form) in forms.ToArray())
+        foreach (var (sheet, form) in forms.ToArray())
         {
-            if (form.IsBound)
+            // Where the user has forbidden the workbook its macros since, nothing of them hears of a cell.
+            if (form.IsBound && Find(sheet.Workbook) is var home && (home.AllowsMacros || home.Machine != form.Machine))
                 await form.Refresh().Dialog.ReadCellsAsync();
         }
         foreach (var known in opened.ToArray())

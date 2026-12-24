@@ -85,7 +85,7 @@ sealed class PhoneticObject(RangeObject cells) : SheetPart(cells.Sheet)
 sealed class PhoneticLook(VbaObject owner, RangeObject cells) : LookTarget(cells.Book, owner)
 {
     static readonly Choices<PhoneticCharacters> Letters = new((PhoneticCharacters.KatakanaHalf, 0), (PhoneticCharacters.Katakana, 1), (PhoneticCharacters.Hiragana, 2), (PhoneticCharacters.NoConversion, 3));
-    static readonly Choices<PhoneticAlignment> Places = new((PhoneticAlignment.NoControl, 0), (PhoneticAlignment.Left, 1), (PhoneticAlignment.Center, 2), (PhoneticAlignment.Distributed, 3));
+    static readonly Choices<PhoneticAlignment> Alignments = new((PhoneticAlignment.NoControl, 0), (PhoneticAlignment.Left, 1), (PhoneticAlignment.Center, 2), (PhoneticAlignment.Distributed, 3));
 
     public static void Describe<T>(VbaTypeBuilder<T> t, Func<T, PhoneticLook> look) where T : ExcelObject
     {
@@ -96,7 +96,7 @@ sealed class PhoneticLook(VbaObject owner, RangeObject cells) : LookTarget(cells
                 cells.Sheet.ShowPhonetic(area, value.ToBoolean());
         });
         t.Property("CharacterType As Long", o => Letters.Of(look(o).Guide?.Characters ?? PhoneticCharacters.Katakana), (o, value) => look(o).Each(guide => guide with { Characters = Letters.Get(value, "CharacterType", "Phonetic") }));
-        t.Property("Alignment As Long", o => Places.Of(look(o).Guide?.Alignment ?? PhoneticAlignment.Left), (o, value) => look(o).Each(guide => guide with { Alignment = Places.Get(value, "Alignment", "Phonetic") }));
+        t.Property("Alignment As Long", o => Alignments.Of(look(o).Guide?.Alignment ?? PhoneticAlignment.Left), (o, value) => look(o).Each(guide => guide with { Alignment = Alignments.Get(value, "Alignment", "Phonetic") }));
         t.Get("Font As Font", o => new FontObject(look(o)));
     }
 

@@ -162,7 +162,9 @@ public sealed partial class Workbook
     public void Calculate()
     {
         awaited = false;
+        Calculator.AskAgain();
         Calculator.CalculateAll();
+        Finish();
         Calculations++;
         WidenTyped();
     }
@@ -183,8 +185,16 @@ public sealed partial class Workbook
             Edited();
         }
         Calculator.Recalculate();
+        Finish();
         Calculations++;
         WidenTyped();
+    }
+
+    /// <summary>After a calculation: what code of cells gave at once is calculated with, until none is left that does.</summary>
+    void Finish()
+    {
+        while (Calculator.Settled())
+            Calculator.Recalculate();
     }
 
     /// <summary>The cells formulas were typed into since the last calculation: their columns are made wide enough once their values are there.</summary>

@@ -1,0 +1,296 @@
+# One example, or two, over the same people: which part of a name it is taken for, and how the parts go on.
+
+== people
+| John Smith |
+| Ann Miller |
+| Peter van Dyck |
+| Mary-Jane O'Neil |
+| Bob |
+| karl HEINZ Meyer |
+| Dr. Eva Maria Braun |
+| Lee, Tom |
+| x9 Rowe3 |
+| Zoë Ångström |
+? B1=John
+> B2=Ann | B3=Peter | B4=Mary | B5=Bob | B6=karl | B7=Dr | B8=Lee | B9=x | B10=Zoë
+? B1=Smith
+> B2=Miller | B3=Dyck | B4=O'Neil | B5=Bob | B6=Meyer | B7=Braun | B8=Tom | B9=Rowe3 | B10=Ångström
+? B1=J
+> B2=A | B3=P | B4=M | B5=B | B6=karl HEINZ | B7=D | B8=L | B9=x9 R | B10=Z
+? B1=S
+> B2=M | B3=D | B4=N | B5=B | B6=M | B7=B | B8=T | B9=R | B10=Å
+? B1=JS
+> B2=AM | B3=PD | B4=MJON | B5=B | B6=HEINZM | B7=DEMB | B8=LT | B9=R | B10=ZÅ
+? B1=J.S.
+> B2=A.M. | B3=P.D. | B4=M.J.O.N. | B5=B. | B6=HEINZ.M. | B7=D.E.M.B. | B8=L.T. | B9=R. | B10=Z.Å.
+? B1=J. S.
+> B2=A. M. | B3=P. D. | B4=M. N. | B5=B. B. | B6=karl HEINZ. M. | B7=D. B. | B8=L. T. | B9=x9 R. R. | B10=Z. Å.
+! B2=J. S. | B3=J. S. | B4=J. S. | B5=J. S. | B6=J. S. | B7=J. S. | B8=J. S. | B9=J. S. | B10=J. S.
+? B1=J Smith
+> B2=A Miller | B3=P Dyck | B4=M O'Neil | B5=B Bob | B6=karl HEINZ Meyer | B7=D Braun | B8=L Tom | B9=x9 R Rowe3 | B10=Z Ångström
+? B1=John S.
+> B2=Ann M. | B3=Peter van D. | B4=Mary-Jane O'N. | B5=B. | B6=karl HEINZ M. | B7=Dr. Eva Maria B. | B8=Lee, T. | B9=x9 R. | B10=Zoë Å.
+? B1=S. John
+> B2=M. Ann | B3=D. Peter | B4=N. Mary | B5=B. Bob | B6=M. karl | B7=B. Dr | B8=T. Lee | B9=R. x | B10=Å. Zoë
+? B1=Smith John
+> B2=Miller Ann | B3=Dyck Peter | B4=O'Neil Mary | B5=Bob Bob | B6=Meyer karl | B7=Braun Dr | B8=Tom Lee | B9=Rowe3 x | B10=Ångström Zoë
+? B1=Smith, J.
+> B2=Miller, A. | B3=Dyck, P. | B4=O'Neil, M. | B5=Bob, B. | B6=Meyer, karl HEINZ. | B7=Braun, D. | B8=Tom, L. | B9=Rowe3, x9 R. | B10=Ångström, Z.
+! B2=Miller, J. | B3=Dyck, J. | B4=O'Neil, J. | B5=Bob, J. | B6=Meyer, J. | B7=Braun, J. | B8=Tom, J. | B9=Rowe3, J. | B10=Ångström, J.
+? B1=JOHN
+> B2=ANN | B3=PETER | B4=MARY | B5=BOB | B6=KARL | B7=DR | B8=LEE | B9=X | B10=ZOË
+? B1=SMITH
+> B2=MILLER | B3=DYCK | B4=O'NEIL | B5=BOB | B6=MEYER | B7=BRAUN | B8=TOM | B9=ROWE3 | B10=ÅNGSTRÖM
+? B1=john
+> B2=ann | B3=peter | B4=mary | B5=bob | B6=karl | B7=dr | B8=lee | B9=x | B10=zoë
+? B1=smith
+> B2=miller | B3=dyck | B4=o'neil | B5=bob | B6=meyer | B7=braun | B8=tom | B9=rowe3 | B10=ångström
+? B1=john smith
+> B2=ann miller | B3=peter van dyck | B4=mary-jane o'neil | B5=bob | B6=karl heinz meyer | B7=dr. eva maria braun | B8=lee, tom | B9=x9 rowe3 | B10=zoë ångström
+? B1=JOHN SMITH
+> B2=ANN MILLER | B3=PETER VAN DYCK | B4=MARY-JANE O'NEIL | B5=BOB | B6=KARL HEINZ MEYER | B7=DR. EVA MARIA BRAUN | B8=LEE, TOM | B9=X9 ROWE3 | B10=ZOË ÅNGSTRÖM
+? B1=John SMITH
+> B2=Ann MILLER | B3=Peter DYCK | B4=Mary O'NEIL | B5=Bob BOB | B6=karl MEYER | B7=Dr BRAUN | B8=Lee TOM | B9=x ROWE3 | B10=Zoë ÅNGSTRÖM
+? B1=SMITH, John
+> B2=MILLER, Ann | B3=DYCK, Peter | B4=O'NEIL, Mary | B5=BOB, Bob | B6=MEYER, karl | B7=BRAUN, Dr | B8=TOM, Lee | B9=ROWE3, x | B10=ÅNGSTRÖM, Zoë
+? B1=JohnSmith
+> B2=AnnMiller | B3=PetervanDyck | B4=MaryJaneO'Neil | B5=Bob | B6=karlHEINZMeyer | B7=DrEvaMariaBraun | B8=LeeTom | B9=xRowe | B10=ZoëÅngström
+? B1=john_smith
+> B2=ann_miller | B3=peter_dyck | B4=mary_o'neil | B5=bob_bob | B6=karl_meyer | B7=dr_braun | B8=lee_tom | B9=x_rowe3 | B10=zoë_ångström
+? B1=john-smith
+> B2=ann-miller | B3=peter-dyck | B4=mary-o'neil | B5=bob-bob | B6=karl-meyer | B7=dr-braun | B8=lee-tom | B9=x-rowe3 | B10=zoë-ångström
+? B1=jsmith
+> B2=jmiller | B3=jdyck | B4=jo'neil | B5=jbob | B6=jmeyer | B7=jbraun | B8=jtom | B9=jrowe3 | B10=jångström
+! B2=amiller | B3=pdyck | B4=mo'neil | B5=bbob | B6=karl heinzmeyer | B7=dbraun | B8=ltom | B9=x9 rrowe3 | B10=zångström
+? B1=smithj
+> B2=millera | B3=dyckp | B4=o'neilm | B5=bobb | B6=meyerkarl heinz | B7=braund | B8=toml | B9=rowe3x9 r | B10=ångströmz
+? B1=j.smith@firm.example
+> B2=a.miller@firm.example | B3=p.dyck@firm.example | B4=m.o'neil@firm.example | B5=b.bob@firm.example | B6=karl heinz.meyer@firm.example | B7=d.braun@firm.example | B8=l.tom@firm.example | B9=x9 r.rowe3@firm.example | B10=z.ångström@firm.example
+? B1=Mr. Smith
+> B2=Mr. Miller | B3=Mr. Dyck | B4=Mr. O'Neil | B5=Mr. Bob | B6=Mr. Meyer | B7=Mr. Braun | B8=Mr. Tom | B9=Mr. Rowe3 | B10=Mr. Ångström
+? B1=Dear John,
+> B2=Dear Ann, | B3=Dear Peter, | B4=Dear Mary, | B5=Dear Bob, | B6=Dear karl, | B7=Dear Dr, | B8=Dear Lee, | B9=Dear x, | B10=Dear Zoë,
+? B1=John!
+> B2=Ann! | B3=Peter! | B4=Mary! | B5=Bob! | B6=karl! | B7=Dr! | B8=Lee! | B9=x! | B10=Zoë!
+? B1=Jo
+> B2=An | B3=Pe | B4=Ma | B5=Bo | B6=ka | B7=Dr | B8=Le | B9=x9 | B10=Zo
+? B1=Joh
+> B2=Ann | B3=Pet | B4=Mar | B5=Bob | B6=kar | B7=Dr. | B8=Lee | B9=x9\s | B10=Zoë
+? B1=ohn
+> B2=nn | B3=eter | B4=ary | B5=ob | B6=karl | B7=r | B8=ee | B9=x | B10=oë
+? B1=mith
+> B2=iller | B3=yck | B4=eil | B5=ob | B6=eyer | B7=raun | B8=om | B9=owe3 | B10=ngström
+? B1=th
+> B2=er | B3=n Dyck | B4=e O'Neil | B5=ob | B6=NZ Meyer | B7=Maria Braun | B10=tröm
+? B1=h
+> B2=n | B3=t | B4=r | B5=b | B6=r | B7=. | B8=e | B9=\s | B10=ë
+! B2=r | B3=\sDyck | B4=\sO'Neil | B5=b | B6=Z Meyer | B7=aria Braun | B8=m | B9=3 | B10=röm
+? B1=JoSm
+> B2=AnMil | B3=PeD | B4=MaN | B5=Bo | B6=kaMe | B7=DrBr | B8=LeTo | B9=x9Rowe | B10=ZoÅng
+! B2=AnMi | B3=PeDy | B4=MaO' | B5=BoBo | B6=kaMe | B7=DrBr | B8=LeTo | B9=x9Ro | B10=ZoÅn
+? B1=JOSM
+> B2=ANMIL | B3=PED | B4=MAN | B5=BO | B6=KAME | B7=DRBR | B8=LETO | B9=X9ROWE | B10=ZOÅNG
+! B2=ANMI | B3=PEDY | B4=MAO' | B5=BOBO | B6=KAME | B7=DRBR | B8=LETO | B9=X9RO | B10=ZOÅN
+? B1=John Smith
+> B2=Ann Miller | B3=Peter van Dyck | B4=Mary-Jane O'Neil | B5=Bob | B6=karl HEINZ Meyer | B7=Dr. Eva Maria Braun | B8=Lee, Tom | B9=x9 Rowe3 | B10=Zoë Ångström
+? B1=John Smith Jr.
+> B2=Ann Miller Jr. | B3=Peter van Dyck Jr. | B4=Mary-Jane O'Neil Jr. | B5=Bob Jr. | B6=karl HEINZ Meyer Jr. | B7=Dr. Eva Maria Braun Jr. | B8=Lee, Tom Jr. | B9=x9 Rowe3 Jr. | B10=Zoë Ångström Jr.
+? B1=John's
+> B2=Ann's | B3=Peter's | B4=Mary's | B5=Bob's | B6=karl's | B7=Dr's | B8=Lee's | B9=x's | B10=Zoë's
+! B2=Ann'm | B3=Peter'd | B4=Mary'n | B5=Bob'b | B6=karl'm | B7=Dr'b | B8=Lee't | B9=x'r | B10=Zoë'å
+? B1=(John)
+> B2=(Ann) | B3=(Peter) | B4=(Mary) | B5=(Bob) | B6=(karl) | B7=(Dr) | B8=(Lee) | B9=(x) | B10=(Zoë)
+? B1=John John
+> B2=Ann Ann | B3=Peter van Peter | B4=Mary-Jane Mary | B5=Bob | B6=karl HEINZ karl | B7=Dr. Eva Maria Dr | B8=Lee, Lee | B9=x9 x | B10=Zoë Zoë
+! B2=Ann Ann | B3=Peter Peter | B4=Mary Mary | B5=Bob Bob | B6=karl karl | B7=Dr Dr | B8=Lee Lee | B9=x x | B10=Zoë Zoë
+? B1=Smith Smith
+> B2=Miller Miller | B3=Dyck Dyck | B4=O'Neil O'Neil | B5=Bob Bob | B6=Meyer Meyer | B7=Braun Braun | B8=Tom Tom | B9=Rowe3 Rowe3 | B10=Ångström Ångström
+? B1=John and Smith
+> B2=Ann and Miller | B3=Peter and Dyck | B4=Mary and O'Neil | B5=Bob and Bob | B6=karl and Meyer | B7=Dr and Braun | B8=Lee and Tom | B9=x and Rowe3 | B10=Zoë and Ångström
+? B1=hn Sm
+> B2=n Mil | B3=ter v | B4=ry-Ja | B6=rl HE | B7=. Eva | B8=e, To | B9=\sRowe | B10=ë Ång
+? B1=n S
+> B2=\sM | B3=er van D | B4=y-Jane O'N | B6=l HEINZ M | B7=\sEva Maria B | B8=, T | B9=R | B10=\sÅ
+? B1=Hello
+> B2=Hello | B3=Hello | B4=Hello | B5=Hello | B6=Hello | B7=Hello | B8=Hello | B9=Hello | B10=Hello
+? B1=John | B2=Ann
+> B3=Peter | B4=Mary | B5=Bob | B6=karl | B7=Dr | B8=Lee | B9=x | B10=Zoë
+? B1=John | B3=Peter
+> B2=Ann | B4=Mary | B5=Bob | B6=karl | B7=Dr | B8=Lee | B9=x | B10=Zoë
+? B1=Smith | B3=Dyck
+> B2=Miller | B4=O'Neil | B5=Bob | B6=Meyer | B7=Braun | B8=Tom | B9=Rowe3 | B10=Ångström
+? B1=Smith | B3=van Dyck
+> B2=Miller | B4=Jane O'Neil | B6=HEINZ Meyer | B7=Eva Maria Braun | B8=Tom | B9=Rowe3 | B10=Ångström
+? B1=JS | B3=PvD
+> B2=AM | B6=karl HEINZHEM | B7=DMariB | B8=LT | B9=R | B10=ZÅ
+! B4=MJN | B6=karl HEINZH | B7=DE | B8=LT T | B9=x9 RR
+? B1=JS | B3=PD
+> B2=AM | B4=MJON | B5=B | B6=HEINZM | B7=DEMB | B8=LT | B9=R | B10=ZÅ
+? B1=J. Smith | B3=P. van Dyck
+> B2=A. Miller | B4=M. O'Neil | B5=B. | B6=karl HEINZ. HEINZ Meyer | B7=D. Eva Maria Braun | B8=L. Tom | B9=x9 R. Rowe3 | B10=Z. Ångström
+! B2=A. Miller | B4=M. Jane O'Neil | B6=karl HEINZ. HEINZ Meyer | B7=D. Eva Maria Braun | B8=L. Tom | B9=x9 R. Rowe3 | B10=Z. Ångström
+? B1=John | B4=Mary-Jane
+> B2=Ann | B3=Peter van | B6=karl HEINZ | B7=Dr. Eva Maria | B8=Lee | B9=x | B10=Zoë
+? B1=John | B7=Eva
+> B2=Ann | B3=Peter | B4=Mary | B5=Bob | B6=karl | B8=Lee | B9=x | B10=Zoë
+! B2=Ann | B3=van | B4=Jane | B6=HEINZ | B8=Tom | B9=Rowe | B10=Zoë
+? B1=Smith | B8=Lee
+> B2=Miller | B3=Dyck | B4=O'Neil | B5=Bob | B6=Meyer | B7=Braun | B9=Rowe3 | B10=Ångström
+! B2=Millen | B9=Rox9\s
+? B1=John | B2=Miller
+> refused
+? B1=John | B2=xyz
+> refused
+? B1=John | B2=12
+> refused
+? B1=x | B2=y
+> refused
+? B1=x | B2=x
+> B3=x | B4=x | B5=x | B6=x | B7=x | B8=x | B9=x | B10=x
+
+== people of two words
+| John Smith |
+| Ann Miller |
+| Peter Dyck |
+| Mary Neil |
+| Karl Meyer |
+? B1=John
+> B2=Ann | B3=Peter | B4=Mary | B5=Karl
+? B1=Smith
+> B2=Miller | B3=Dyck | B4=Neil | B5=Meyer
+? B1=JS
+> B2=AM | B3=PD | B4=MN | B5=KM
+? B1=J. Smith
+> B2=A. Miller | B3=P. Dyck | B4=M. Neil | B5=K. Meyer
+? B1=Smith, John
+> B2=Miller, Ann | B3=Dyck, Peter | B4=Neil, Mary | B5=Meyer, Karl
+? B1=jsmith
+> B2=jmiller | B3=jdyck | B4=jneil | B5=jmeyer
+! B2=amiller | B3=pdyck | B4=mneil | B5=kmeyer
+? B1=j.smith@firm.example
+> B2=a.miller@firm.example | B3=p.dyck@firm.example | B4=m.neil@firm.example | B5=k.meyer@firm.example
+? B1=Smith J
+> B2=Miller A | B3=Dyck P | B4=Neil M | B5=Meyer K
+? B1=Jo
+> B2=An | B3=Pe | B4=Ma | B5=Ka
+? B1=ith
+> B2=ler | B3=yck | B4=il | B5=yer
+? B1=ohn
+> B2=nn | B3=eter | B4=ary | B5=arl
+? B1=John Smith
+> B2=Ann Miller | B3=Peter Dyck | B4=Mary Neil | B5=Karl Meyer
+
+== people in small letters
+| john smith |
+| ann miller |
+| peter van dyck |
+| mary-jane o'neil |
+| KARL MEYER |
+? B1=John
+> B2=Ann | B3=Peter | B4=Mary | B5=Karl
+? B1=John Smith
+> B2=Ann Miller | B3=Peter Van Dyck | B4=Mary-Jane O'neil | B5=Karl Meyer
+? B1=Smith
+> B2=Miller | B3=Dyck | B4=O'neil | B5=Meyer
+? B1=JS
+> B2=AM | B3=PD | B4=MO | B5=KM
+? B1=J. Smith
+> B2=A. Miller | B3=P. Dyck | B4=M. O'neil | B5=K. Meyer
+? B1=John S.
+> B2=Ann Mi. | B3=Peter . | B4=Mary-J. | B5=Karl M.
+? B1=JOHN
+> B2=ANN | B3=PETER | B4=MARY | B5=KARL
+? B1=john
+> B2=ann | B3=peter | B4=mary | B5=KARL
+? B1=Smith, John
+> B2=Miller, Ann | B3=Dyck, Peter | B4=O'neil, Mary | B5=Meyer, Karl
+? B1=J
+> B2=A | B3=P | B4=M | B5=K
+
+== people in capitals
+| JOHN SMITH |
+| ANN MILLER |
+| PETER VAN DYCK |
+| karl meyer |
+? B1=John
+> B2=Ann | B3=Peter | B4=Karl
+? B1=John Smith
+> B2=Ann Miller | B3=Peter Van Dyck | B4=Karl Meyer
+? B1=john smith
+> B2=ann miller | B3=peter van dyck | B4=karl meyer
+? B1=js
+> B2=am | B3=pd | B4=km
+? B1=J. Smith
+> B2=A. Miller | B3=P. Dyck | B4=k. Meyer
+? B1=JS
+> B2=AM | B3=PD | B4=km
+
+== people, the last name first
+| Smith, John |
+| Miller, Ann |
+| van Dyck, Peter |
+| O'Neil, Mary-Jane |
+| Bob |
+| Braun, Dr. Eva Maria |
+? B1=John Smith
+> B2=Ann Miller | B3=Peter van Dyck | B4=Mary-Jane O'Neil | B5=Bob Bob | B6=Dr. Eva Maria Braun
+? B1=John
+> B2=Ann | B3=Peter | B4=Mary-Jane | B5=Bob | B6=Dr. Eva Maria
+? B1=Smith
+> B2=Miller | B3=van Dyck | B4=O'Neil | B5=Bob | B6=Braun
+? B1=JS
+> B2=AM | B3=PD | B4=JMNO | B5=B | B6=MEDB
+? B1=SJ
+> B2=MA | B3=DP | B4=ONM | B6=BD
+! B2=MA | B3=DP | B4=ONMJ | B5=B | B6=BDEM
+? B1=J. Smith
+> B2=A. Miller | B3=P. van Dyck | B4=Mary-J. O'Neil | B5=B. Bob | B6=Dr. Eva M. Braun
+? B1=Smith J.
+> B2=Miller A. | B3=van Dyck P. | B4=O'Neil Mary-J. | B5=Bob B. | B6=Braun Dr. Eva M.
+! B2=Miller J. | B3=van Dyck J. | B4=O'Neil J. | B5=Bob J. | B6=Braun J.
+? B1=j.smith
+> B2=a.miller | B3=p.van dyck | B4=mary-j.o'neil | B5=b.bob | B6=dr. eva m.braun
+? B1=John Smith | B3=Peter van Dyck
+> B2=Ann Miller | B4=Mary-Jane O'Neil | B5=Bob Bob | B6=Dr. Eva Maria Braun
+? B1=Smith | B3=van Dyck
+> B2=Miller | B4=O'Neil | B5=Bob | B6=Braun
+? B1=John Smith | B6=Eva Maria Braun
+> B2=Ann Miller | B3=Peter van Dyck | B4=Mary-Jane O'Neil | B5=Bob Bob
+! B2=Ann Miller | B3=Dyck, Peter van Dyck | B4=Mary-Jane O'Neil
+
+== people with middle names
+| John Paul Smith |
+| Ann Eva Miller |
+| Peter Dyck |
+| Mary B. Neil |
+| Karl Otto Georg Meyer |
+? B1=John Smith
+> B2=Ann Miller | B3=Peter Dyck | B4=Mary Neil | B5=Karl Meyer
+? B1=Paul
+> B2=Eva | B3=Peter | B4=B | B5=Georg
+? B1=JPS
+> B2=AEM | B3=PD | B4=MBN | B5=KOGM
+? B1=John P. Smith
+> B2=Ann E. Miller | B3=P. Dyck | B4=Mary B. Neil | B5=Karl Otto G. Meyer
+? B1=John P Smith
+> B2=Ann E Miller | B3=P Dyck | B4=Mary B Neil | B5=Karl Otto G Meyer
+? B1=JP Smith
+> B2=AE Miller | B3=P Dyck | B4=MB Neil | B5=KOG Meyer
+? B1=Smith, John P.
+> B2=Miller, Ann E. | B3=Dyck, P. | B4=Neil, Mary B. | B5=Meyer, Karl Otto G.
+? B1=Smith, John Paul
+> B2=Miller, Ann Eva | B3=Dyck, Peter | B4=Neil, Mary B | B5=Meyer, Karl Otto Georg
+? B1=P
+> B2=E | B3=P | B4=B | B5=G
+? B1=John Paul
+> B2=Ann Eva | B3=Peter | B4=Mary B | B5=Karl Otto Georg
+? B1=Paul Smith
+> B2=Eva Miller | B3=Peter Dyck | B4=B. Neil | B5=Georg Meyer
+? B1=Paul | B3=\s
+> B2=Eva | B4=B | B5=Georg
+! B2=Eva | B4=\s | B5=\s
+? B1=JPS | B3=PD
+> B2=AEM | B4=MBN | B5=KOGM
+? B1=John Smith | B3=Peter Dyck
+> B2=Ann Eiller | B4=Mary  Neil | B5=Karl Meyer
+! B2=Ann Miller | B4=Mary Neil | B5=Karl Meyer

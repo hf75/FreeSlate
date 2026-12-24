@@ -21,6 +21,8 @@ sealed partial class XlsxParts
             Control,
             /// <summary>An object of another program, kept in the file with a picture of it.</summary>
             Embedded,
+            /// <summary>An ActiveX control, kept in the file with a picture of it.</summary>
+            ActiveX,
             /// <summary>What Excel makes anew itself (the buttons of filters), or a frame with nothing in it.</summary>
             None,
         }
@@ -30,12 +32,16 @@ sealed partial class XlsxParts
             var o = shape.Object;
             if (o?.Kind == XlsObject.Note)
                 return Role.Note;
+            if (Active(shape) != null)
+                return Role.ActiveX;
             if (shape.Form == 201)
             {
                 return o switch
                 {
                     { Kind: XlsObject.Chart, ChartRecords: not null } => Role.Chart,
                     { ForExcel: false, Kind: XlsObject.Button or (>= XlsObject.CheckBox and <= XlsObject.DropDown) } => Role.Control,
+                    // An ActiveX control the file has no properties of, or damaged ones: its picture is all there is.
+                    { Kind: XlsObject.Picture } when shape.Properties[0x104] is not (null or 0) || shape.Picture != null => Role.Drawn,
                     _ => Role.None,
                 };
             }
@@ -62,18 +68,16 @@ sealed partial class XlsxParts
                     notes.TryAdd(note.ObjectId, note);
             }
             var order = 0;
-            void Add(ArtShape shape, ArtAnchor anchor, string kind, bool hidden, string more)
+            void Add(ArtShape shape, ArtAnchor anchor, string kind, bool hidden, string more, string? name = null)
             {
                 var (x, y, width, height) = Box(anchor);
                 order++;
                 oldForms.Add(shape.Form);
                 oldNumbers.Add(shape.Id >> 10);
-                oldShapes.Append(shapes.Old(shape, (x / Pixel, y / Pixel, width / Pixel, height / Pixel), order, hidden, ClientData(shape, anchor, kind, more)));
+                oldShapes.Append(shapes.Old(shape, (x / Pixel, y / Pixel, width / Pixel, height / Pixel), order, hidden, ClientData(shape, anchor, kind, more), name));
             }
-            foreach (var shape in Shapes)
+            foreach (var (shape, anchor) in Standing())
             {
-                if (shape.Anchor is not { } anchor)
-                    continue;
                 switch (RoleOf(shape))
                 {
                     case Role.Note when notes.Remove(shape.Object!.Id, out var note):
@@ -84,6 +88,9 @@ sealed partial class XlsxParts
                         break;
                     case Role.Embedded when Embedded(shape) is { } embedded:
                         Add(shape, anchor, "Pict", false, embedded.Data);
+                        break;
+                    case Role.ActiveX when Active(shape) is { } active:
+                        Add(shape, anchor, "Pict", shape.Properties.Switch(0x3BF, 1) == true, ActiveData(active, shapes.Formula(active.Cell), shapes.Formula(active.Entries)), ActiveName(shape));
                         break;
                 }
             }

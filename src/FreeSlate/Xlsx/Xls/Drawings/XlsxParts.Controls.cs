@@ -240,6 +240,7 @@ sealed partial class XlsxParts
             // Those of a dialog stand in the older drawing alone (measured).
             if (sheet.Dialog)
                 return "";
+            var actives = ActiveControls();
             var markup = new StringBuilder();
             ShapeMarkup? shapes = null;
             foreach (var shape in Shapes)
@@ -260,6 +261,9 @@ sealed partial class XlsxParts
                     .Append("\" r:id=\"").Append(id).Append("\" name=\"").Append(XmlOut.Escape(ShapeMarkup.NameOf(shape), attribute: true)).Append("\"><controlPr").Append(ObjectFlags(o)).Append(" autoPict=\"0\"")
                     .Append(macro.Length > 0 ? " macro=\"" + macro + "\"" : "").Append(Described(shape)).Append('>').Append(Placed(anchor)).Append("</controlPr></control></mc:Choice></mc:AlternateContent>");
             }
+            // With an ActiveX control among them, which versions before Excel 2010 know too, the list stands for all to read.
+            if (actives.Length > 0)
+                return "<controls" + ObjectNamespaces + ">" + actives + markup + "</controls>";
             return markup.Length == 0 ? "" : "<mc:AlternateContent" + ObjectNamespaces + "><mc:Choice Requires=\"x14\"><controls>" + markup + "</controls></mc:Choice></mc:AlternateContent>";
         }
     }

@@ -1,0 +1,102 @@
+# Excel 16.0.20625
+== c5 names	9BF6D3146DF4
+sheet 1 Data
+Data: cell A1 filled
+Data: cell B1 filled
+Data: cell A2 filled
+Data: cell B2 filled
+Data: cell A3 filled
+Data: cell B3 filled
+Data: cell A4 filled
+Data: cell B4 filled
+== c5 a heading above	C24AB285B2D5
+sheet 1 Data
+Data: cell A1 filled
+Data: cell B1 filled
+Data: cell A2 filled
+Data: cell B2 filled
+Data: cell A3 filled
+Data: cell B3 filled
+Data: cell A4 filled
+Data: cell B4 filled
+== c5 numbers in the first one's format	EC3B7296B68C
+sheet 1 Data
+Data: cell A1 filled
+Data: cell B1 filled number 2
+Data: cell A2 filled
+Data: cell B2 filled number 2
+Data: cell A3 filled
+Data: cell B3 filled number 2
+Data: cell A4 filled
+Data: cell B4 filled number 2
+== c5 numbers as texts	C008EF3BC82E
+sheet 1 Data
+Data: cell A1 filled
+Data: cell B1 filled
+Data: cell A2 filled
+Data: cell B2 filled
+Data: cell A3 filled
+Data: cell B3 filled
+== c5 cells with looks of their own	9B1CA6D18CBD
+sheet 1 Data
+Data: cell A1 filled
+Data: cell B1 filled font<b/> <fill><patternFill patternType=solid><fgColor rgb=FFFFFF00/></patternFill></fill>
+Data: cell A2 filled
+Data: cell B2 filled font<b/>
+Data: cell A3 filled
+Data: cell B3 filled font<b/>
+== c5 formulas beside	127FB3723B20
+sheet 1 Data
+Data: cell A1 filled
+Data: cell B1 filled
+Data: cell C1 formula
+Data: cell D1 filled
+Data: cell A2 filled
+Data: cell B2 filled
+Data: cell C2 formula
+Data: cell D2 filled
+Data: cell A3 filled
+Data: cell B3 filled
+Data: cell C3 formula
+Data: cell D3 filled
+== c5 an example with a border and a place in its cell	70A313C7F3EB
+sheet 1 Data
+Data: cell A1 filled
+Data: cell B1 filled <border><left style=thin></left><right style=thin></right><top style=thin></top><bottom style=thin></bottom></border> <alignment horizontal=left indent=1 wrapText=1/>
+Data: cell A2 filled
+Data: cell B2 filled <alignment horizontal=left indent=1 wrapText=1/>
+Data: cell A3 filled
+Data: cell B3 filled <alignment horizontal=left indent=1 wrapText=1/>
+== c5 cells with a fill of their own	A9B13B749A0C
+sheet 1 Data
+Data: cell A1 filled
+Data: cell B1 filled number 49 font<sz val=14/><color rgb=FFFF0000/><name val=Arial/>-scheme
+Data: cell A2 filled
+Data: cell B2 filled number 49 font<sz val=14/><color rgb=FFFF0000/><name val=Arial/>-scheme
+Data: cell A3 filled
+Data: cell B3 filled number 49 font<sz val=14/><color rgb=FFFF0000/><name val=Arial/>-scheme
+== c5 an example of a named style	54F8C3420C49
+sheet 1 Data
+style [26]: font<color rgb=FF006100/> <fill><patternFill patternType=solid><fgColor rgb=FFC6EFCE/></patternFill></fill>
+Data: cell A1 filled
+Data: cell B1 filled font<color rgb=FF006100/> <fill><patternFill patternType=solid><fgColor rgb=FFC6EFCE/></patternFill></fill> style [26]
+Data: cell A2 filled
+Data: cell B2 filled font<color rgb=FF006100/> <fill><patternFill patternType=solid><fgColor rgb=FFFFC7CE/></patternFill></fill> style [26]
+Data: cell A3 filled
+Data: cell B3 filled font<color rgb=FF006100/> style [26]
+== c5 an example with a fill, cells with a border and a fill	ACE010BC4474
+sheet 1 Data
+Data: cell A1 filled
+Data: cell B1 filled <fill><patternFill patternType=solid><fgColor rgb=FFFFFF00/></patternFill></fill>
+Data: cell A2 filled
+Data: cell B2 filled
+Data: cell A3 filled
+Data: cell B3 filled <fill><patternFill patternType=solid><fgColor rgb=FF00FF00/></patternFill></fill>
+== c5 an example with a border, cells with a fill and a border	F12D3132D77C
+sheet 1 Data
+Data: cell A1 filled
+Data: cell B1 filled <border><left style=thin></left><right style=thin></right><top style=thin></top><bottom style=thin></bottom></border>
+Data: cell A2 filled
+Data: cell B2 filled
+Data: cell A3 filled
+Data: cell B3 filled <border><left style=medium></left><right style=medium></right><top style=medium></top><bottom style=medium></bottom></border>

@@ -78,6 +78,21 @@ static class RichMaker
     /// <summary>#BLOCKED! as IMAGE gives it for an address that begins with http:// (measured).</summary>
     public static readonly RichValue Blocked = Error(CellError.Blocked, 13);
 
+    /// <summary>#BLOCKED! as a link to another program (DDE) gives it that may not start it (measured).</summary>
+    public static readonly RichValue NoProgram = Error(CellError.Blocked, 38);
+
+    /// <summary>#PYTHON!: code of a cell that failed. Excel shows the word for the numbers 1 to 5 of what is behind it, and #UNKNOWN! for others (measured).</summary>
+    public static readonly RichValue PythonError = Error((CellError)0x37, 1);
+
+    /// <summary>An object of Python a cell keeps: what it says of itself, its type and the name of its class, and what formulas take it for.</summary>
+    public static RichValue Python(string text, string type, string typeName, CellValue? value)
+    {
+        if (value is not { Kind: ValueKind.Number or ValueKind.Text or ValueKind.Logical } basic)
+            return new RichValue(RichStructure.PythonObject, [text, type, typeName]);
+        object item = basic.Kind switch { ValueKind.Number => basic.Number, ValueKind.Logical => basic.Logical, _ => basic.Text };
+        return new RichValue(new RichStructure(RichStructure.PythonType, [.. RichStructure.PythonObject.Keys, new RichKey(RichStructure.PythonBasic, TypeOf(item))]), [text, type, typeName, item], basic);
+    }
+
     /// <summary>What the key CalcOrigin says of a picture ([MS-XLSX], ST_CalcOrigin): that a formula made it, or that it is the value of its cell itself.</summary>
     public const int ByFormula = 1, Standalone = 5;
 

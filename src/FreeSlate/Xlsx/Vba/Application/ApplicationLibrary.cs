@@ -19,7 +19,7 @@ static partial class OfficeLibrary
             + "WorkflowTasks, WorkflowTemplate, WorkflowTemplates", "needs a server or a program beside Excel");
         l.Refuses("DocumentInspector, DocumentInspectors, Signature, SignatureInfo, SignatureProvider, SignatureSet, SignatureSetup", "is not done here");
         l.Add(XmlPartsObject.Described, XmlPartObject.Described, XmlNodesObject.Described, XmlNodeObject.Described, XmlPrefixesObject.Described, XmlPrefixObject.Described, XmlErrorsObject.Described, XmlErrorObject.Described,
-            XmlSchemasObject.Described, XmlSchemaObject.Described);
+            CustomXmlSchemasObject.Described, CustomXmlSchemaObject.Described);
         l.Add(ComAddInsObject.Described, LanguageSettingsObject.Described, WebPageFontsObject.Described, WebPageFontObject.Described, NewFileObject.Described, AssistanceObject.Described, AssistantObject.Described);
     }
 }
@@ -41,7 +41,7 @@ static partial class ExcelLibrary
         l.Add(DialogSheetObject.Described, DialogFrameObject.Described, ModuleObject.Described);
         l.Refuses("DialogSheets, DialogSheetView, FileExportConverter, Mailer, Modules, ModuleView, ODBCError, OLEDBError, ProtectedViewWindow, RoutingSlip, SmartTag, SmartTagAction, SmartTagActions, "
             + "SmartTagRecognizer, SmartTags, SmartTagOptions, TreeviewControl, UserAccess", "belongs to older versions of Excel");
-        l.Refuses("PublishedDoc, PublishedDocs, PublishObject, PublishObjects, Research, ServerViewableItems, XmlNamespace, XmlNamespaces", "is not done here");
+        l.Refuses("PublishedDoc, PublishedDocs, PublishObject, PublishObjects, Research, ServerViewableItems", "is not done here");
         l.Add(AllowEditRangesObject.Described, AllowEditRangeObject.Described, UserAccessListObject.Described, CustomViewsObject.Described, CustomViewObject.Described);
     }
 }

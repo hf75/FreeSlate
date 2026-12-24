@@ -10,12 +10,12 @@ namespace FreeSlate.Xlsx.Vba;
 /// </summary>
 static class LookProperties
 {
-    static readonly Choices<HorizontalAlignment> Across = new((HorizontalAlignment.General, 1), (HorizontalAlignment.Left, -4131), (HorizontalAlignment.Center, -4108), (HorizontalAlignment.Right, -4152),
+    internal static readonly Choices<HorizontalAlignment> Across = new((HorizontalAlignment.General, 1), (HorizontalAlignment.Left, -4131), (HorizontalAlignment.Center, -4108), (HorizontalAlignment.Right, -4152),
         (HorizontalAlignment.Fill, 5), (HorizontalAlignment.Justify, -4130), (HorizontalAlignment.CenterContinuous, 7), (HorizontalAlignment.Distributed, -4117),
         // The numbers of the oldest macros.
         (HorizontalAlignment.Left, 2), (HorizontalAlignment.Center, 3), (HorizontalAlignment.Right, 4), (HorizontalAlignment.Justify, 6), (HorizontalAlignment.Distributed, 8));
 
-    static readonly Choices<VerticalAlignment> Down = new((VerticalAlignment.Top, -4160), (VerticalAlignment.Center, -4108), (VerticalAlignment.Bottom, -4107), (VerticalAlignment.Justify, -4130),
+    internal static readonly Choices<VerticalAlignment> Down = new((VerticalAlignment.Top, -4160), (VerticalAlignment.Center, -4108), (VerticalAlignment.Bottom, -4107), (VerticalAlignment.Justify, -4130),
         (VerticalAlignment.Distributed, -4117), (VerticalAlignment.Top, 1), (VerticalAlignment.Center, 2), (VerticalAlignment.Bottom, 3), (VerticalAlignment.Justify, 4), (VerticalAlignment.Distributed, 5));
 
     static readonly Choices<int> Orders = new((0, -5002), (1, -5003), (2, -5004));

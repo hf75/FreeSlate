@@ -6,6 +6,10 @@ namespace FreeSlate.Xlsx.Vba;
 /// <summary>The font of what has a look: of cells, of characters, of a style, of a rule. Null for what differs among the cells.</summary>
 sealed class FontObject(LookTarget target) : BookPart(target.Book)
 {
+    static readonly Choices<UnderlineStyle> Underlines = new((UnderlineStyle.None, -4142), (UnderlineStyle.Single, 2), (UnderlineStyle.Double, -4119), (UnderlineStyle.SingleAccounting, 4), (UnderlineStyle.DoubleAccounting, 5));
+
+    static readonly Choices<FontScheme> Schemes = new((FontScheme.None, 0), (FontScheme.Major, 1), (FontScheme.Minor, 2));
+
     public static readonly VbaType Described = VbaType.Of<FontObject>("Font", t =>
     {
         Switch(t, "Bold", l => l.Bold, on => new FormatChange { Bold = on });
@@ -77,9 +81,6 @@ sealed class FontObject(LookTarget target) : BookPart(target.Book)
     });
 
     const int Automatic = -4105, NoColor = -4142;
-
-    static readonly Choices<UnderlineStyle> Underlines = new((UnderlineStyle.None, -4142), (UnderlineStyle.Single, 2), (UnderlineStyle.Double, -4119), (UnderlineStyle.SingleAccounting, 4), (UnderlineStyle.DoubleAccounting, 5));
-    static readonly Choices<FontScheme> Schemes = new((FontScheme.None, 0), (FontScheme.Major, 1), (FontScheme.Minor, 2));
 
     LookTarget Look => target;
 

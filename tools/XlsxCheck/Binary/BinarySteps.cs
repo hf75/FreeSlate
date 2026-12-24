@@ -173,10 +173,10 @@ sealed class BinarySteps : SmallSteps
 
     /// <summary>
     /// What the format says, or leaves unsaid, otherwise than the markup though it is the same. The controls of forms stand in
-    /// the old drawing alone: Excel writes neither their list nor their parts of settings.
+    /// the old drawing alone: Excel writes neither their list nor their parts of settings, and a frame instead of their hidden shape.
     /// </summary>
     static readonly string[] same = ["sheetView@zoomScalePageLayoutView: more", "sheetView@zoomScaleSheetLayoutView: more", "sparklineGroup@manualMin: missing",
-        "ctrlProp: a part is missing", "worksheet worksheet AlternateContent: missing"];
+        "ctrlProp: a part is missing", "worksheet worksheet AlternateContent: missing", "AlternateContent Choice twoCellAnchor sp: missing", "AlternateContent Choice twoCellAnchor graphicFrame: more"];
 
     /// <summary>
     /// Of what the scripts of `made` make (every feature of the engine has some) nothing is lost on the way: a tenth of the

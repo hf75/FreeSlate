@@ -1,0 +1,237 @@
+# hash=E02E531DCC5428CA excel=16.0.20625 asked=2026-12-24
+== Widths
+$3: Wahr 3 5 5 3 5 4 3 4 3 3 4 4 4 3 4 6 5 6 4 5 2 5
+$5: Wahr 3 5 5 3 5 4 3 4 3 3 4 4 4 3 4 6 5 6 4 5 2 5
+$6: Wahr 3 5 5 3 5 4 3 4 3 3 4 4 4 3 4 6 5 6 4 5 2 5
+$7: Wahr 3 5 5 3 5 4 8 7 4 4 8 4 6 5 6 4 8 5
+$8: Wahr 3 5 5 3 5 8 8 8 4 8 4 6 5 6 4 8 5
+$8,43: Wahr 9 5 9 8 8 8 9 8 6 5 6 4 8 5
+$9: Wahr 9 9 5 8 8 8 9 8 6 5 6 4 8 5
+$10: Wahr 9 9 10 8 7 9 8 11 5 6 10 8
+$11: Wahr 9 9 10 12 8 9 8 6 5 11 8 5
+$12: Wahr 9 9 10 12 8 13 11 5 11 14
+$13: Wahr 9 9 14 12 14 8 12 11 14
+$14: Wahr 9 9 14 12 14 15 12 13 5
+$15: Wahr 15 14 16 14 15 12 13 5
+$16: Wahr 15 14 16 18 17 11 14
+$17: Wahr 15 18 17 18 12 17 8
+$18: Wahr 19 19 17 20 17 14
+$19: Wahr 19 19 17 20 17 14
+$20: Wahr 19 19 22 21 20 5
+$22: Wahr 19 23 22 17 20 5
+$24: Wahr 25 26 25 23 8
+$26: Wahr 25 26 25 26 5
+$28: Wahr 30 31 28 19
+$30: Wahr 30 31 28 19
+$33: Wahr 34 36 33 5
+$36: Wahr 39 38 32
+$40: Wahr 43 40 26
+$45: Wahr 47 48 14
+$50: Wahr 52 52 5
+$60: Wahr 66 44 -
+$70: Wahr 78 32 -
+$80: Wahr 84 26 -
+$90: Wahr 96 14 -
+$100: Wahr 105 5 -
+$120: Wahr 111 - -
+$150: Wahr 111 - -
+== Fonts_Of_Cells
+$size 10: Wahr 3 5 9 10 8 7 9 8 11 5 6 10 8 18 11 Falsch
+$bold 10: Wahr 9 9 10 8 7 9 8 11 5 6 10 8 11 11 Falsch
+$name 10: Wahr 3 5 9 10 8 7 9 8 11 5 6 10 8 11 11 Falsch
+$second 10: Wahr 9 5 3 5 4 3 4 3 3 4 4 4 3 4 6 5 6 4 5 2 5 11 18 Falsch
+$indent 10: Wahr 9 9 10 8 7 9 8 11 5 6 10 8 11 11 Falsch
+$center 10: Wahr 9 9 10 8 7 9 8 11 5 6 10 8 11 11 Falsch
+$wrap 10: Wahr 9 9 10 8 7 9 8 11 5 6 10 8 11 11 Falsch
+$number 10: Wahr 9 9 10 8 7 9 8 11 5 6 10 8 11 11 Falsch
+$merged 10: Wahr 9 9 10 8 7 9 8 11 5 6 10 8 11 11 Falsch
+$part 10: Wahr 3 5 9 10 8 7 9 8 11 5 6 10 8 24 11 Falsch
+$size 20: Wahr 9 20 21 18 19 19 18 11 Falsch
+$bold 20: Wahr 19 19 22 21 20 5 11 11 Falsch
+$name 20: Wahr 15 18 22 20 17 14 11 11 Falsch
+$second 20: Wahr 19 10 12 8 13 11 5 11 14 11 18 Falsch
+$indent 20: Wahr 19 19 22 21 20 5 11 11 Falsch
+$center 20: Wahr 19 19 22 21 20 5 11 11 Falsch
+$wrap 20: Wahr 19 19 22 21 20 5 11 11 Falsch
+$number 20: Wahr 19 19 22 21 20 5 11 11 Falsch
+$merged 20: Wahr 19 19 22 21 20 5 11 11 Falsch
+$part 20: Wahr 9 20 21 18 19 19 24 11 Falsch
+$size 35: Wahr 19 37 38 14 18 11 Falsch
+$bold 35: Wahr 34 36 33 5 11 11 Falsch
+$name 35: Wahr 25 36 33 14 11 11 Falsch
+$second 35: Wahr 34 22 20 17 14 11 18 Falsch
+$indent 35: Wahr 34 36 33 5 11 11 Falsch
+$center 35: Wahr 34 36 33 5 11 11 Falsch
+$wrap 35: Wahr 34 36 33 5 11 11 Falsch
+$number 35: Wahr 34 36 33 5 11 11 Falsch
+$merged 35: Wahr 34 36 33 5 11 11 Falsch
+$part 35: Wahr 15 36 31 26 24 11 Falsch
+== Columns_Together
+!1004
+$1: Wahr 3 5 5 3 5 4 3 4 3 3 4 4 4 3 4 6 5 6 4 5 2 5
+$2: Wahr 15 14 16 14 15 12 13 5
+$3: Wahr 19 23 22 17 20 5
+$4: Wahr 19 23 22 17 20 5
+$5: Wahr 25 26 25 26 5
+$6: Wahr 34 36 33 5
+$Wahr 15 14 16 14 15 12 13 5
+$Wahr 111 - - - - -
+$Wahr 15 14 16 14 15 12 13 5
+$$The quick brown;Empty|$fox jumps over;D5|$the lazy dog and;Empty
+E1004
+$Wahr 3 5 5 3 5 4 3 4 3 3 4 4 4 3 4 6 5 6 4 5 2 5
+$Wahr 15 14 16 14 15 12 13 5
+$Wahr 3 5 5 3 5 4 3 4 3 3 4 4 4 3 4 6 5 6 4 5 2 5
+$Wahr 111 - -
+== What_Cells_Hold
+B-1
+$$12 34 56 78|$90 12 34|Empty|Empty|Empty|Empty
+B-1
+$$one =5+5|$two =A1|$three|Empty|Empty|Empty
+B-1
+$$TRUE|$FALSE|$TRUE|$FALSE|Empty|Empty
+B-1
+$$leading|$blanks|$and more|Empty|Empty|Empty
+B-1
+$$trailing|$blanks   |Empty|Empty|Empty|Empty
+B-1
+$$one-two-three-four|$five-six-seven|Empty|Empty|Empty|Empty
+B-1
+$$a|Empty|Empty|Empty|Empty|Empty
+B-1
+$$1/2/2003|$1/2/2003|$1/2/2003|Empty|Empty|Empty
+B-1
+$$one
+two|$three four|$five|Empty|Empty|Empty
+B-1
+$$one\x09two|$three four|$five six|Empty|Empty|Empty
+B-1
+$$x\u00A0y one|$two three|$four five|Empty|Empty|Empty
+E1004
+$$one two three four|="a text of a formula"|Empty|Empty|Empty|Empty
+E1004
+$$one two three four|D5|Empty|Empty|Empty|Empty
+E1004
+$$one two three four|B-1|Empty|Empty|Empty|Empty
+E1004
+$$one two three four|=1/0|Empty|Empty|Empty|Empty
+B-1
+$$one two|$three four|$007 is a|$text|Empty|Empty
+E1004
+$$one two three four|err 2042|Empty|Empty|Empty|Empty
+== Paragraphs
+!1004
+B-1
+$$one two|$three|Empty|$four|Empty|Empty|$five six seven|$eight nine|$ten|Empty|Empty|$below|Empty
+B-1
+$Empty|$one two|$three four|$five six|Empty|Empty|Empty|Empty
+B-1
+$$one two|$three four|$five six seven|D5|Empty|Empty
+B-1
+$$one two|$three four|Empty|Empty|Empty|Empty
+B-1
+$$one two|$three. four|$five|Empty|Empty|Empty
+B-1
+$Wahr16777215
+E1004
+E1004
+$$one two three four five six|Empty|Empty|Empty|Empty|Empty
+B-1
+$$one two|$three four|$five six|Empty|Empty|Empty
+B-1
+$$D$1
+== Room_By_Font
+!1004
+$8 7: Wahr 9 5 3 5 8 8 8 4 8 4 6 5 6 4 8 5
+$8 9: Wahr 9 9 10 12 8 9 8 6 5 6 10 8
+$8 10: Wahr 9 9 10 12 8 9 8 12 11 8 5
+$8 11: Wahr 9 9 10 12 13 13 12 11 14
+$8 12: Wahr 9 9 14 12 14 15 12 13 5
+$8 14: Wahr 15 18 17 13 17 11 14
+$8 16: Wahr 19 19 17 20 17 14
+$8 18: Wahr 19 23 22 17 20 5
+$8 20: Wahr 19 23 22 24 19
+$8 22: Wahr 25 26 25 26 5
+$8 25: Wahr 30 31 28 19
+$8 27: Wahr 34 31 29 14
+$8 30: Wahr 34 36 33 5
+$8 35: Wahr 43 40 26
+$8 41: Wahr 52 49 8
+$8 47: Wahr 57 53 -
+$8 55: Wahr 66 44 -
+!1004
+$11 7: Wahr 3 5 5 3 5 4 8 7 4 4 8 4 6 5 6 4 8 5
+$11 9: Wahr 9 9 5 8 8 8 9 8 6 5 6 4 8 5
+$11 10: Wahr 9 9 10 8 7 9 8 11 5 6 10 8
+$11 11: Wahr 9 9 10 12 8 9 8 6 5 11 8 5
+$11 12: Wahr 9 9 10 12 8 13 11 5 11 14
+$11 14: Wahr 9 9 14 12 14 15 12 13 5
+$11 16: Wahr 15 14 16 18 17 11 14
+$11 18: Wahr 19 19 17 20 17 14
+$11 20: Wahr 19 19 22 21 20 5
+$11 22: Wahr 19 23 22 17 20 5
+$11 25: Wahr 25 26 25 26 5
+$11 27: Wahr 25 26 25 26 5
+$11 30: Wahr 30 31 28 19
+$11 35: Wahr 34 36 33 5
+$11 41: Wahr 43 40 26
+$11 47: Wahr 52 49 8
+$11 55: Wahr 57 53 -
+!1004
+$16 7: Wahr 3 5 5 3 5 8 8 8 4 8 4 6 5 6 4 8 5
+$16 9: Wahr 9 9 10 8 7 9 8 11 5 6 10 8
+$16 10: Wahr 9 9 10 12 8 9 8 12 11 8 5
+$16 11: Wahr 9 9 10 12 13 13 12 11 14
+$16 12: Wahr 9 9 14 12 14 15 12 13 5
+$16 14: Wahr 15 14 16 14 15 12 13 5
+$16 16: Wahr 19 19 17 20 17 14
+$16 18: Wahr 19 19 22 21 20 5
+$16 20: Wahr 19 23 22 24 19
+$16 22: Wahr 25 26 25 26 5
+$16 25: Wahr 30 31 28 19
+$16 27: Wahr 30 31 33 14
+$16 30: Wahr 34 36 33 5
+$16 35: Wahr 43 40 26
+$16 41: Wahr 47 48 14
+$16 47: Wahr 57 53 -
+$16 55: Wahr 66 44 -
+!1004
+$24 7: Wahr 3 5 5 3 5 8 8 8 4 8 4 6 5 6 4 8 5
+$24 9: Wahr 9 9 10 8 7 9 8 11 5 6 10 8
+$24 10: Wahr 9 9 10 12 8 9 8 6 5 11 8 5
+$24 11: Wahr 9 9 10 12 8 13 11 5 11 14
+$24 12: Wahr 9 9 10 12 13 13 12 11 14
+$24 14: Wahr 15 14 16 14 15 12 13 5
+$24 16: Wahr 15 18 17 18 12 17 8
+$24 18: Wahr 19 19 17 20 17 14
+$24 20: Wahr 19 23 22 17 20 5
+$24 22: Wahr 25 26 25 23 8
+$24 25: Wahr 25 26 25 26 5
+$24 27: Wahr 30 31 28 19
+$24 30: Wahr 34 36 33 5
+$24 35: Wahr 39 38 32
+$24 41: Wahr 47 48 14
+$24 47: Wahr 52 52 5
+$24 55: Wahr 62 48 -
+!1004
+$cells 8 10: Wahr 9 9 14 12 14 15 12 13 5
+$cells 8 14: Wahr 19 19 17 20 17 14
+$cells 8 18: Wahr 25 26 25 26 5
+$cells 8 22: Wahr 30 31 28 19
+$cells 8 27: Wahr 39 38 32
+$cells 8 35: Wahr 52 49 8
+$cells 8 47: Wahr 66 44 -
+$cells 14 10: Wahr 3 5 5 3 5 8 8 8 4 8 4 6 5 6 4 8 5
+$cells 14 14: Wahr 9 9 10 12 8 9 8 12 11 8 5
+$cells 14 18: Wahr 9 9 14 12 14 15 12 13 5
+$cells 14 22: Wahr 15 18 17 18 12 17 8
+$cells 14 27: Wahr 19 23 22 17 20 5
+$cells 14 35: Wahr 25 26 25 26 5
+$cells 14 47: Wahr 39 38 32
+$cells 20 10: Wahr 3 5 5 3 5 4 3 4 3 3 4 4 4 3 4 6 5 6 4 5 2 5
+$cells 20 14: Wahr 3 5 5 3 5 8 8 8 4 8 4 6 5 6 4 8 5
+$cells 20 18: Wahr 9 9 10 8 7 9 8 11 5 6 10 8
+$cells 20 22: Wahr 9 9 10 12 8 13 11 5 11 14
+$cells 20 27: Wahr 15 14 16 14 15 12 13 5
+$cells 20 35: Wahr 19 19 17 20 17 14
+$cells 20 47: Wahr 25 26 25 26 5

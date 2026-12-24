@@ -86,7 +86,7 @@ static class FileSource
     static MBinary File(Call call, string path)
     {
         // The same bytes whatever metadata they are given; its kind is not told of a file that is not there.
-        var read = new Once<byte[]>(() => call.Ask(MText.Of(path), h => h.ReadFile(path)));
+        var read = new Once<byte[]>(() => call.Ask(MText.Of(path), "file " + path, (h, cancel) => h.ReadFile(path, cancel), length: b => b.Length));
         var name = Cut(path).Name;
         return (MBinary)new MBinary(() => read.Value).WithMetadata(new MRecord(
             ("Content.Type", MDelayed.Of(() => read.Value == null ? MNull.Value : MText.Of(ContentType(name)))), ("Content.Uri", MFunction.Of(Address, _ => MText.Of(path))),
@@ -111,7 +111,7 @@ static class FileSource
     static MTable FolderOf(Call call, string path)
     {
         var layout = Layout(Contents, path);
-        return MTable.Stream(layout, () => call.Ask(MText.Of(path), h => h.ReadFolder(path).ToList()).Select(f => Row(call, f, layout)));
+        return MTable.Stream(layout, () => call.Ask(MText.Of(path), "folder " + path, (h, cancel) => h.ReadFolder(path, cancel)).Select(f => Row(call, f, layout)));
     }
 
     /// <summary>What a folder holds and all in it: its files first, then what lies in its folders.</summary>
@@ -121,7 +121,7 @@ static class FileSource
         var open = new Stack<(string Path, int Depth)>([(path, 0)]);
         while (open.TryPop(out var folder))
         {
-            var found = call.Ask(MText.Of(folder.Path), h => h.ReadFolder(folder.Path).ToList());
+            var found = call.Ask(MText.Of(folder.Path), "folder " + folder.Path, (h, cancel) => h.ReadFolder(folder.Path, cancel));
             foreach (var file in found)
             {
                 if (!file.IsFolder)

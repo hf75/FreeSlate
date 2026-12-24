@@ -13,7 +13,26 @@ public sealed partial class ExcelApplication
     internal Clipping? Clipping => clipping is { Stands: true } ? clipping : clipping = null;
 
     /// <summary>Leaves something ready to be put in elsewhere, or, with null, nothing.</summary>
-    internal void Clip(Clipping? what) => clipping = what;
+    internal void Clip(Clipping? what)
+    {
+        if (clipping != what)
+            clipping?.Leave();
+        clipping = what;
+    }
+
+    /// <summary>Objects that were pasted are selected, where their sheet is in front.</summary>
+    internal async ValueTask SelectPastedAsync(Worksheet sheet, IReadOnlyList<SheetDrawing> made)
+    {
+        if (sheet == ActiveSheet)
+            await SelectDrawingsAsync(sheet, made, true);
+    }
+
+    /// <summary>Cells were changed: cells that were copied are forgotten, objects are not.</summary>
+    void Unclip()
+    {
+        if (clipping is { IsOfCells: true })
+            clipping = null;
+    }
 
     /// <summary>Cells were changed by putting in what was copied: it can be put in again, unless it was cut.</summary>
     /// <param name="what">What was put in.</param>

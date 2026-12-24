@@ -164,7 +164,7 @@ static class SheetWriter
                         output.Raw(cell.Number != 0 ? "<v>1</v>" : "<v>0</v>");
                         break;
                     case ValueKind.Error:
-                        output.Raw("<v>").Raw(((CellError)(byte)cell.Number).Stored()).Raw("</v>");
+                        output.Raw("<v>").Raw(cell.StoredError.Stored()).Raw("</v>");
                         break;
                     case ValueKind.Text when calculated:
                         var characters = XString.Encode(text!.ToString()!);

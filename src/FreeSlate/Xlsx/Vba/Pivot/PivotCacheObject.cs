@@ -43,9 +43,11 @@ sealed class PivotCacheObject : BookPart
         Flag("OptimizeCache", c => c.OptimizeMemory, (c, on) => c.OptimizeMemory = on);
         Flag("UpgradeOnRefresh", c => c.UpgradeOnRefresh, (c, on) => c.UpgradeOnRefresh = on);
         t.Property("MissingItemsLimit As XlPivotTableMissingItems", o => o.Cache.MissingItemsLimit ?? -1, (o, v) => o.Set("MissingItemsLimit", () => o.Cache.MissingItemsLimit = v.ToInt32() is var limit && limit == -1 ? null : limit));
-        t.Get("OLAP As Boolean", _ => false);
+        t.Get("OLAP As Boolean", o => o.OnModel);
         // What only a source outside the workbook has raises 1004 for cells (measured).
-        t.Property("IsConnected As Boolean", o => o.Outside("IsConnected") == null, (_, _) => throw ExcelErrors.CannotSet("IsConnected", "PivotCache"));
+        t.Property("IsConnected As Boolean", o => o.Outside("IsConnected").Kind == ConnectionKind.Model, (_, _) => throw ExcelErrors.CannotSet("IsConnected", "PivotCache"));
+        t.Property("MaintainConnection As Boolean", o => o.Outside("MaintainConnection") != null, (o, v) => o.Outside("MaintainConnection").KeepOpen = v.ToBoolean());
+        t.Get("QueryType As XlQueryType", o => o.Outside("QueryType").Kind switch { ConnectionKind.Odbc => 1, ConnectionKind.Web => 4, ConnectionKind.Text => 6, _ => 5 });
         t.Property("Connection", o => ConnectionText.Told(o.Outside("Connection")), (o, v) => ConnectionText.Change(o.Outside("Connection"), ConnectionText.Joined(v)));
         t.Property("CommandText", o => o.Outside("CommandText").Command, (o, v) => o.Outside("CommandText").Command = ConnectionText.Joined(v));
         t.Property("CommandType As XlCmdType", o => (int)o.Outside("CommandType").CommandKind, (o, v) => ConnectionObject.SetCommandType(o.Outside("CommandType"), v));
@@ -54,7 +56,7 @@ sealed class PivotCacheObject : BookPart
         t.Kept("BackgroundQuery As Boolean", false);
         t.Kept("SavePassword As Boolean", false);
         t.Get("Version As XlPivotTableVersionList", o => PivotChoices.Version(o.Cache.Root, "createdVersion"));
-        t.Refused("Sql, QueryType, MaintainConnection, Recordset, ResetTimer, LocalConnection, UseLocalConnection, ADOConnection, "
+        t.Refused("Sql, Recordset, ResetTimer, LocalConnection, UseLocalConnection, ADOConnection, "
             + "MakeConnection, SourceConnectionFile, SourceDataFile, RobustConnect, SaveAsODC", "a source outside the workbook");
         t.Inherits(Shared);
 
@@ -63,6 +65,9 @@ sealed class PivotCacheObject : BookPart
     });
 
     public override VbaType Type => Described;
+
+    /// <summary>Whether its records are those of the workbook's data model.</summary>
+    bool OnModel => pending != null ? pending.Through?.Kind == ConnectionKind.Model : Cache.IsOnModel;
 
     public override object Identity => (object?)cache ?? pending!;
 
@@ -151,7 +156,11 @@ sealed class PivotCacheObject : BookPart
         try
         {
             var called = string.IsNullOrEmpty(name) ? null : name;
-            if (pending is { Through: { } through })
+            if (pending is { Through.Kind: ConnectionKind.Model })
+            {
+                made = sheet.AddPivotTable(cell, book.Model, called);
+            }
+            else if (pending is { Through: { } through })
             {
                 // The rows come before the table stands, so that its fields are known (decided without measuring).
                 var others = sheet.PivotTables.ToHashSet();

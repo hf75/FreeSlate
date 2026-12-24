@@ -114,6 +114,13 @@ namespace FreeSlate.Xlsx.Pivot
 
         internal void Answered(ModelAnswers answers) => (answered, kept) = (answers, null);
 
+        /// <summary>Has the cache list the fields of a hierarchy's levels before the table shows it.</summary>
+        internal void Join(ModelEntry entry)
+        {
+            if (!Fields.Any(f => f.Meaning?.Entry == entry))
+                Note(() => ModelRenewal.Join(Cache, entry));
+        }
+
         /// <summary>What a name means in the model: "Products[Color]", "Dates[Calendar][Year]", "[Total]", the same in MDX, or the caption of a field the table shows.</summary>
         internal (ModelEntry Entry, int Level) Meant(string name)
         {
@@ -243,8 +250,9 @@ namespace FreeSlate.Xlsx.Pivot
                     if (ModelFields.Summarized(measure) is not { } summed)
                         throw new InvalidOperationException("A measure says itself what it summarizes.");
                     var (element, words) = (data.Element!, PivotWords.For(book.Culture));
-                    var entry = ModelFields.Of(book).Of(ModelFields.Summary(book, summed.Column, function));
-                    entry = ModelFields.Of(book).Of(entry.Measure!);
+                    // The list of what there is comes after the measure, which may be a new one.
+                    var other = ModelFields.Summary(book, summed.Column, function);
+                    var entry = ModelFields.Of(book).Of(other);
                     var place = ModelRenewal.Join(Cache, entry)[0];
                     if (Definition.DataFields.Exists(d => d.Field == place))
                         throw new InvalidOperationException($"The PivotTable report shows the measure {entry.Caption} already.");

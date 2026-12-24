@@ -80,6 +80,7 @@ switch (command)
     case "truth" when OperatingSystem.IsWindows():
         return Truth.Run(Repo.Selected(filters), rest.Contains("--redo"));
     case "ask" when OperatingSystem.IsWindows():
+        Truth.Still = rest.Contains("--still");
         return Truth.Ask(filters);
     case "rewritten" when OperatingSystem.IsWindows():
         return Truth.Rewritten(Repo.Selected(filters), rest.Contains("--redo"), rest.Contains("--verbose"));
@@ -188,7 +189,7 @@ switch (command)
                                about the original; --redo asks again where it was asked before
               rewrite name file    save one workbook with every sheet written anew
               list [filter…]   count the workbooks by source
-              ask file…        ask Excel about any workbook and print what it says, cell by cell
+              ask file…        ask Excel about any workbook and print what it says, cell by cell (--still: without calculating)
               oracle file|folder|=formula…  put the questions of files to Excel and keep its answers next to them
                                (tests/corpus/xlsx/questions/README.md); a formula is answered on the spot; --redo asks again
               prefixes [file]  ask Excel how files keep each function and some typed formulas (questions/stored.tsv)

@@ -229,35 +229,51 @@ sealed class LinkFormatObject(ShapeObject shape) : SheetPart(shape.Drawing.Sheet
     public override object Identity => (shape.Identity, nameof(LinkFormatObject));
 }
 
-/// <summary>Hyperlink: where a click on a shape leads.</summary>
-sealed class ShapeLinkObject(ShapeObject shape) : SheetPart(shape.Drawing.Sheet)
+/// <summary>The hyperlink of a shape: where a click on it leads.</summary>
+sealed class ShapeLink(ShapeObject shape) : HyperlinkSource
 {
-    public static readonly VbaType Described = VbaType.Of<ShapeLinkObject>("Hyperlink", t =>
+    public override Workbook Book => shape.Book;
+
+    public override Worksheet Sheet => shape.Drawing.Sheet;
+
+    public override VbaObject Owner => shape;
+
+    public override RangeObject Cells => throw ExcelErrors.Failed();
+
+    public override VbaObject Shape => shape;
+
+    public override int Type => 1;
+
+    ObjectLink Own => shape.Drawing.Link ?? throw ExcelErrors.Failed();
+
+    public override (string? Address, string? Place, string? Tip) Target
     {
-        t.Property("Address As String", o => o.Link.Address ?? "", (o, value) => o.Change(l => l with { Address = Said(value) }));
-        t.Property("SubAddress As String", o => o.Link.Location ?? "", (o, value) => o.Change(l => l with { Location = Said(value) }));
-        t.Property("ScreenTip As String", o => o.Link.Tip ?? "", (o, value) => o.Change(l => l with { Tip = Said(value) }));
-        t.Get("Name As String", o => o.Link.Address is { Length: > 0 } address ? address : o.Link.Location ?? "");
-        t.Get("Shape As Shape", o => o.Shape);
-        t.Get("Range As Range", _ => throw ExcelErrors.Failed());
-        t.Get("Type As Long", _ => 1);
-        t.Method("Delete", o => o.Shape.Drawing.Link = null);
-        t.Inherits(Shared);
-    });
+        get => Own is var own ? (own.Address, own.Location, own.Tip) : default;
+        set => shape.Drawing.Link = Own with { Address = Said(value.Address), Location = Said(value.Place), Tip = Said(value.Tip) };
+    }
 
-    ShapeObject Shape => shape;
+    static string? Said(string? text) => string.IsNullOrEmpty(text) ? null : text;
 
-    ObjectLink Link => shape.Drawing.Link ?? throw ExcelErrors.Failed();
+    public override string Name => Own.Address is { Length: > 0 } address ? address : Own.Location ?? "";
 
-    void Change(Func<ObjectLink, ObjectLink> change) => shape.Drawing.Link = change(Link);
+    /// <summary>A shape shows its own text, not that of a link.</summary>
+    public override string Text => throw NoText();
 
-    static string? Said(VbaValue value) => value.ToText() is { Length: > 0 } text ? text : null;
+    public override ValueTask PutTextAsync(string text) => throw NoText();
 
-    public override VbaObject? Parent => shape;
+    /// <summary>An error without a number of its own (0x80004005), as for the subject of what is no mail (measured).</summary>
+    static VbaException NoText() => new(unchecked((int)0x80004005), "A shape's link shows no text.");
 
-    public override VbaType Type => Described;
+    public override void Delete() => shape.Drawing.Link = null;
 
-    public override object Identity => (shape.Identity, nameof(ShapeLinkObject));
+    public override object Identity => (shape.Identity, nameof(ShapeLink));
+
+    /// <summary>Has a shape lead somewhere.</summary>
+    public static HyperlinkObject Give(ShapeObject shape, string address, string? place, string? tip)
+    {
+        shape.Drawing.Link = new ObjectLink(Said(address), Said(place), Said(tip));
+        return new HyperlinkObject(new ShapeLink(shape));
+    }
 }
 
 sealed partial class ShapeObject
@@ -270,7 +286,7 @@ sealed partial class ShapeObject
         t.Get("ControlFormat As ControlFormat", o => o.Drawing.Control != null ? new ControlFormatObject(o) : throw ExcelErrors.NoSuchMember());
         t.Get("OLEFormat As OLEFormat", o => o.Drawing.Kind is DrawingKind.Control or DrawingKind.ActiveX or DrawingKind.Embedded ? new OleFormatObject(o) : throw ExcelErrors.NoSuchMember());
         t.Get("LinkFormat As LinkFormat", o => o.Drawing.IsLinked || o.Drawing.Embedded?.IsLinked == true ? new LinkFormatObject(o) : throw ExcelErrors.NoSuchMember());
-        t.Get("Hyperlink As Hyperlink", o => o.Drawing.Link != null ? new ShapeLinkObject(o) : throw ExcelErrors.Failed());
+        t.Get("Hyperlink As Hyperlink", o => o.Drawing.Link != null ? new HyperlinkObject(new ShapeLink(o)) : throw ExcelErrors.Failed());
         DrawingClips.Describe(t, o => o.Drawings);
     }
 }

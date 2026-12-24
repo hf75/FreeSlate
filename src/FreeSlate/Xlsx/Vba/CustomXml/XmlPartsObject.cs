@@ -44,7 +44,7 @@ sealed class XmlPartsObject(Workbook book, string? only = null, XmlPartsObject? 
     async ValueTask<VbaValue> AddAsync(VbaArguments a)
     {
         var tree = a.Text(0) is { Length: > 0 } xml ? XmlPartObject.Read(xml) : null;
-        var schemas = a.Has(1) && a[1].AsObject is not null ? a.Object<XmlSchemasObject>(1) ?? throw ExcelErrors.Mismatch() : null;
+        var schemas = a.Has(1) && a[1].AsObject is not null ? a.Object<CustomXmlSchemasObject>(1) ?? throw ExcelErrors.Mismatch() : null;
         var part = Book.CustomXml.AddEmpty();
         var made = new XmlPartObject(XmlSource.Of(part, Book));
         await a.Machine.RaiseAsync(this, "PartAfterAdd", VbaValue.Object(made));
@@ -74,9 +74,9 @@ sealed class XmlPartObject(XmlSource source) : ExcelObject
         t.Get("DocumentElement As CustomXMLNode", o => o.Source.Tree.Root is { } root ? new XmlNodeObject(o.Source, root) : null);
         t.Get("NamespaceManager As CustomXMLPrefixMappings", o => new XmlPrefixesObject(o.Source));
         t.Get("Errors As CustomXMLValidationErrors", o => new XmlErrorsObject(o.Source));
-        t.Get("SchemaCollection As CustomXMLSchemaCollection", o => new XmlSchemasObject(o.Source));
-        t.Let("SchemaCollection As CustomXMLSchemaCollection", (o, value) => (value.AsObject as XmlSchemasObject ?? throw ExcelErrors.Mismatch()).Take(o.Source.Tree));
-        t.Set("SchemaCollection As CustomXMLSchemaCollection", (o, value) => (value.AsObject as XmlSchemasObject ?? throw ExcelErrors.Mismatch()).Take(o.Source.Tree));
+        t.Get("SchemaCollection As CustomXMLSchemaCollection", o => new CustomXmlSchemasObject(o.Source));
+        t.Let("SchemaCollection As CustomXMLSchemaCollection", (o, value) => (value.AsObject as CustomXmlSchemasObject ?? throw ExcelErrors.Mismatch()).Take(o.Source.Tree));
+        t.Set("SchemaCollection As CustomXMLSchemaCollection", (o, value) => (value.AsObject as CustomXmlSchemasObject ?? throw ExcelErrors.Mismatch()).Take(o.Source.Tree));
         t.Method("AddNode(Parent As CustomXMLNode, [Name As String], [NamespaceURI As String], [NextSibling As CustomXMLNode], [NodeType As MsoCustomXMLNodeType = 1], [NodeValue As String])", (o, a) =>
         {
             var parent = a.Object<XmlNodeObject>(0) ?? throw ExcelErrors.Invalid();

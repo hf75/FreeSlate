@@ -11,9 +11,9 @@ static partial class ExcelLibrary
         l.Add(ControlFormatObject.Described);
         l.Add(OleFormatObject.Described);
         l.Add(LinkFormatObject.Described);
-        l.Add(ShapeLinkObject.Described);
         l.Add(ShapesObject.Described);
         l.Add(ShapeObject.Described);
+        l.Add(NoteShapeObject.Described);
         l.Add(ShapeRangeObject.Described);
         l.Add(GroupShapesObject.Described);
         l.Add(FreeformBuilderObject.Described);
@@ -30,6 +30,7 @@ static partial class ExcelLibrary
         l.Add(ShadowObject.Described);
         l.Add(DepthObject.Described);
         l.Add(TextFrameObject.Described);
+        l.Add(NoteFrameObject.Described);
         l.Add(TextFrame2Object.Described);
         foreach (var type in OldObject.Described.Values.Concat(OldObjects.Described.Values))
             l.Add(type);
@@ -92,5 +93,19 @@ sealed partial class WorksheetObject
 
 sealed partial class WorkbookObject
 {
-    static partial void AddDrawings(VbaTypeBuilder<WorkbookObject> t) => t.Get("Theme As OfficeTheme", o => new ThemeObject(o.Book));
+    static partial void AddDrawings(VbaTypeBuilder<WorkbookObject> t)
+    {
+        t.Get("Theme As OfficeTheme", o => new ThemeObject(o.Book));
+        t.Method("ApplyTheme(Filename As String)", (o, a) =>
+        {
+            try
+            {
+                o.Book.ApplyTheme(o.Excel.FileOf(a[0].ToText()) ?? throw ExcelErrors.MethodFailed("ApplyTheme", "Workbook"));
+            }
+            catch (InvalidDataException)
+            {
+                throw ExcelErrors.MethodFailed("ApplyTheme", "Workbook");
+            }
+        });
+    }
 }

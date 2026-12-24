@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Xml.Linq;
+using FreeSlate.Xlsx.Calc;
 using FreeSlate.Xlsx.Cells;
 using FreeSlate.Xlsx.Strings;
 
@@ -24,8 +25,24 @@ sealed class ExternalBook
 
     public string Address => Ways.Target;
 
-    /// <summary>The program an object of another file belongs to: Word.Document.12; empty for a workbook.</summary>
+    /// <summary>The program an object of another file belongs to (Word.Document.12), or the one a DDE link asks; empty for a workbook.</summary>
     public string Program = "";
+
+    /// <summary>What the program of a DDE link is asked about.</summary>
+    public string About = "";
+
+    /// <summary>What formulas want of the program of a DDE link, each with the values kept of it; null where there are none.</summary>
+    public readonly List<(string Name, Value? Values)> Items = [];
+
+    /// <summary>Has the link ask a program about something, of which nothing is kept yet.</summary>
+    public void Ask(string program, string about)
+    {
+        (Kind, Program, About, Ways) = (LinkSourceKind.Dde, program, about, new(program + "|" + about));
+        Items.Clear();
+    }
+
+    /// <summary>The values kept of an item of a DDE link.</summary>
+    public Value? Item(string name) => Items.Find(i => string.Equals(i.Name, name, StringComparison.OrdinalIgnoreCase)).Values;
 
     /// <summary>
     /// What the relationship to the workbook says of it, where that is not that it simply lies there: Microsoft's types for a
@@ -207,7 +224,12 @@ sealed class ExternalBook
         {
             // Values another program gives while both run (DDE), or an object of another program.
             if (root.Element(main + "ddeLink") is { } dde)
-                (result.Kind, result.Ways) = (LinkSourceKind.Dde, new((string?)dde.Attribute("ddeService") + "|" + (string?)dde.Attribute("ddeTopic")));
+            {
+                (result.Program, result.About) = (XString.Decode((string?)dde.Attribute("ddeService") ?? ""), XString.Decode((string?)dde.Attribute("ddeTopic") ?? ""));
+                (result.Kind, result.Ways) = (LinkSourceKind.Dde, new(result.Program + "|" + result.About));
+                foreach (var item in dde.Elements(main + "ddeItems").Elements(main + "ddeItem"))
+                    result.Items.Add((XString.Decode((string?)item.Attribute("name") ?? ""), DdeValues(item.Element(main + "values"))));
+            }
             else if (root.Element(main + "oleLink") is { } ole)
             {
                 result.Program = (string?)ole.Attribute("progId") ?? "";
@@ -262,6 +284,32 @@ sealed class ExternalBook
         return result;
     }
 
+    /// <summary>The values a file keeps of an item of a DDE link: one, or as many as it says, row by row.</summary>
+    static Value? DdeValues(XElement? values)
+    {
+        if (values == null)
+            return null;
+        var kept = values.Elements(values.Name.Namespace + "value").Select(v => (Type: (string?)v.Attribute("t") ?? "n", Text: v.Elements().FirstOrDefault(e => e.Name.LocalName == "val")?.Value ?? ""))
+            .Select(v => v.Type switch
+            {
+                "nil" => Value.Empty,
+                "b" => Value.Of(v.Text is "1" or "true"),
+                "e" => Value.Fail(CellErrors.TryParse(v.Text, out var error) ? error : CellError.Value),
+                "str" => Value.Of(XString.Decode(v.Text)),
+                _ => double.TryParse(v.Text, NumberStyles.Float, CultureInfo.InvariantCulture, out var number) ? Value.Of(number) : Value.Of(XString.Decode(v.Text)),
+            }).ToList();
+        int Count(string name) => int.TryParse((string?)values.Attribute(name), NumberStyles.None, CultureInfo.InvariantCulture, out var count) ? count : 1;
+        var (rows, columns) = (Count("rows"), Count("cols"));
+        if (kept.Count == 0 || rows < 1 || columns < 1 || (long)rows * columns != kept.Count)
+            return kept.Count > 0 ? kept[0] : (Value?)null;
+        if (kept.Count == 1)
+            return kept[0];
+        var array = new ArrayValue(rows, columns);
+        for (var i = 0; i < kept.Count; i++)
+            array[i / columns, i % columns] = kept[i];
+        return Value.Of(array);
+    }
+
     /// <summary>The relationship an element names, else the only one the part has to something outside.</summary>
     static Opc.Relationship? Path(Workbook book, string part, XElement element)
     {
@@ -271,6 +319,49 @@ sealed class ExternalBook
 
     // ----------------------------------------------------------------------------------------------------------
     // Writing
+
+    /// <summary>
+    /// The part of a DDE link as Excel writes it (measured): the program, what it is asked about, and the items formulas want in the order of
+    /// their names, with one of Excel's own among them; what else a file says of an item stays.
+    /// </summary>
+    public XDocument ProgramMarkup(XNamespace main, XDocument? had)
+    {
+        var known = had?.Root?.Elements().FirstOrDefault(e => e.Name.LocalName == "ddeLink")?.Descendants().Where(e => e.Name.LocalName == "ddeItem").ToList() ?? [];
+        var items = Items.Select(i => (i.Name, Item: known.Find(e => string.Equals(XString.Decode((string?)e.Attribute("name") ?? ""), i.Name, StringComparison.OrdinalIgnoreCase)) is { } said
+            ? new XElement(main + "ddeItem", said.Attributes()) : new XElement(main + "ddeItem", new XAttribute("name", XString.Encode(i.Name)), new XAttribute("advise", 1)), i.Values)).ToList();
+        if (!Items.Exists(i => i.Name == DocumentName))
+            items.Add((DocumentName, new XElement(main + "ddeItem", new XAttribute("name", DocumentName), new XAttribute("ole", 1), new XAttribute("advise", 1)), null));
+        foreach (var (_, item, values) in items)
+        {
+            if (values is { } kept)
+                item.Add(Kept(main, kept));
+        }
+        return new XDocument(new XElement(main + "externalLink", new XElement(main + "ddeLink", new XAttribute("ddeService", XString.Encode(Program)), new XAttribute("ddeTopic", XString.Encode(About)),
+            new XElement(main + "ddeItems", items.OrderBy(i => i.Name, StringComparer.OrdinalIgnoreCase).Select(i => i.Item)))));
+    }
+
+    const string DocumentName = "StdDocumentName";
+
+    static XElement Kept(XNamespace main, Value value)
+    {
+        var array = value.IsArray ? value.Array : null;
+        var (rows, columns) = (array?.Rows ?? 1, array?.Columns ?? 1);
+        var values = new XElement(main + "values", rows == 1 ? null : new XAttribute("rows", rows), columns == 1 ? null : new XAttribute("cols", columns));
+        for (var i = 0; i < rows * columns; i++)
+        {
+            var cell = (array == null ? value : array[i / columns, i % columns]).ToCell();
+            var (type, text) = cell.Kind switch
+            {
+                ValueKind.Empty => ("nil", ""),
+                ValueKind.Number => (null, cell.Number.ToString("R", CultureInfo.InvariantCulture)),
+                ValueKind.Logical => ("b", cell.Number == 0 ? "0" : "1"),
+                ValueKind.Error => ("e", cell.Error.Stored()),
+                _ => ("str", XString.Encode(cell.Text)),
+            };
+            values.Add(new XElement(main + "value", type == null ? null : new XAttribute("t", type), new XElement(main + "val", text)));
+        }
+        return values;
+    }
 
     /// <summary>
     /// The part as Excel writes it: the names of all sheets, the names of ranges formulas use, and of each sheet formulas

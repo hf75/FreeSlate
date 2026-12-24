@@ -158,10 +158,11 @@ sealed partial class Execution
 
     bool Invoke(VbaTypeMember member, VbaMemberKinds kinds, VbaObject? target, int slot, in VbaArguments arguments)
     {
-        var call = member.Find(kinds) ?? throw VbaErrors.Raise((kinds & VbaMemberKinds.Get) == 0 ? VbaErrors.CannotSetProperty : VbaErrors.CannotReadProperty);
+        var own = VbaType.Own(member, target);
+        var call = own.Find(kinds) ?? throw VbaErrors.Raise((kinds & VbaMemberKinds.Get) == 0 ? VbaErrors.CannotSetProperty : VbaErrors.CannotReadProperty);
         if (machine.Counts && target is not (null or ICountsObjects))
             VbaMachine.Escape(arguments);
-        if (machine.Guard is { } guard && !guard.Allows(member, kinds, arguments))
+        if (machine.Guard is { } guard && !guard.Allows(own, kinds, arguments))
         {
             stack.Slots[slot] = Fitted(default, member.Result);
             return true;

@@ -173,11 +173,14 @@ sealed partial class Evaluator
         outermost.Clear();
         chain.Clear();
         Trace?.Clear();
-        (Lotus, cellsCount, itemsCount, CallsMacro) = (sheet.LotusEvaluation, false, false, false);
+        (Lotus, cellsCount, itemsCount, CallsMacro, AsksOutside) = (sheet.LotusEvaluation, false, false, false, false);
     }
 
     /// <summary>Whether the formula has called a function of a macro's (<see cref="Calculator.Restless"/>).</summary>
     public bool CallsMacro;
+
+    /// <summary>Whether the formula has asked for a value from outside the workbook (<see cref="OutsideValues"/>).</summary>
+    public bool AsksOutside;
 
     /// <summary>Notes that the formula cannot be calculated; the value given back in its place does not matter.</summary>
     public Value NotAvailable(string what)
