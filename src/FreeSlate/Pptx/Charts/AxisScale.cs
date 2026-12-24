@@ -18,14 +18,34 @@ public readonly record struct AxisScale(double Min, double Max, double MajorUnit
     /// <summary>The major tick values from Min to Max.</summary>
     public IEnumerable<double> Ticks() => Steps(MajorUnit);
 
-    public IEnumerable<double> MinorTicks() => Steps(MinorUnit);
+    public IEnumerable<double> MinorTicks() => LogBase is { } b ? Between(b) : Steps(MinorUnit);
+
+    /// <summary>
+    /// Between two powers of a base the smaller steps are the parts of the greater one: 2 to 9 below 10, 10 to 90 below 100, none below 2
+    /// (measured: xlsx/print/k-powers).
+    /// </summary>
+    IEnumerable<double> Between(double b)
+    {
+        foreach (var tick in Ticks())
+        {
+            var next = tick * Power(b, MajorUnit);
+            for (var k = 1; k < Math.Min(b, 1000); k++)
+            {
+                if (k * next / b is var minor && minor > tick * (1 + 1e-9) && minor <= Max * (1 + 1e-9))
+                    yield return minor;
+            }
+        }
+    }
+
+    /// <summary>The unit of such a scale is a factor, a power of its base.</summary>
+    static double Power(double b, double unit) => Math.Pow(b, Math.Max(1, Math.Round(Math.Log(Math.Max(unit, b), b))));
 
     IEnumerable<double> Steps(double unit)
     {
         if (LogBase is { } b)
         {
             // At most as many as on an even scale: a file may say a base next to 1 (the format allows 2 to 1000).
-            var (v, step) = (Min, Math.Pow(b, Math.Max(1, Math.Round(unit))));
+            var (v, step) = (Min, Power(b, unit));
             for (var i = 0; i <= 1000 && v > 0 && v <= Max * (1 + 1e-9); i++, v *= step)
                 yield return v;
             yield break;
@@ -61,10 +81,11 @@ public readonly record struct AxisScale(double Min, double Max, double MajorUnit
 public static class AxisScaling
 {
     /// <param name="headroom">Whether the maximum gets 5 % headroom (flat charts; 3D charts do without).</param>
-    public static AxisScale Compute(double dataMin, double dataMax, ChartAxis axis, int maxIntervals, bool percent = false, bool headroom = true)
+    /// <param name="powers">How many powers a logarithmic scale has room to mark; where there are more it marks every second, third, …</param>
+    public static AxisScale Compute(double dataMin, double dataMax, ChartAxis axis, int maxIntervals, bool percent = false, bool headroom = true, double powers = double.MaxValue)
     {
         if (axis.LogBase is { } logBase and > 1)
-            return Logarithmic(dataMin, dataMax, axis, logBase);
+            return Logarithmic(dataMin, dataMax, axis, logBase, powers);
 
         if (percent)
         {
@@ -78,7 +99,7 @@ public static class AxisScaling
             (dataMin, dataMax) = (0, 1);
         if (dataMin == dataMax)
         {
-            if (dataMax == 0) (dataMin, dataMax) = (0, 1);
+            if (dataMax == 0) (dataMin, dataMax, headroom) = (0, 1, false);
             else if (dataMax > 0) dataMin = 0;
             else dataMax = 0;
         }
@@ -123,14 +144,16 @@ public static class AxisScaling
         return AxisScale.Clean(10 * power);
     }
 
-    static AxisScale Logarithmic(double dataMin, double dataMax, ChartAxis axis, double logBase)
+    /// <summary>The powers around the data, and always 1 (measured in Excel: vbaexcel3/12, Powers: data from 1000 on begin at 1, data up to 0.004 end there).</summary>
+    static AxisScale Logarithmic(double dataMin, double dataMax, ChartAxis axis, double logBase, double powers)
     {
         dataMin = dataMin > 0 ? dataMin : 1;
         dataMax = Math.Max(dataMax, dataMin);
         // A fixed minimum of zero or below stands on no such scale.
-        var min = axis.Min is > 0 and var least ? least : Math.Pow(logBase, Math.Floor(Math.Log(dataMin, logBase) + 1e-9));
-        var max = axis.Max ?? Math.Pow(logBase, Math.Ceiling(Math.Log(dataMax, logBase) - 1e-9));
+        var min = axis.Min is > 0 and var least ? least : Math.Min(1, Math.Pow(logBase, Math.Floor(Math.Log(dataMin, logBase) + 1e-9)));
+        var max = axis.Max ?? Math.Max(1, Math.Pow(logBase, Math.Ceiling(Math.Log(dataMax, logBase) - 1e-9)));
         if (max <= min) max = min * logBase;
-        return new AxisScale(min, max, axis.MajorUnit ?? 1, axis.MinorUnit ?? 1, logBase);
+        var major = axis.MajorUnit ?? Math.Pow(logBase, Math.Clamp(Math.Ceiling(Math.Log(max / min, logBase) / Math.Max(1, powers) - 1e-9), 1, 300));
+        return new AxisScale(min, max, major, axis.MinorUnit ?? major, logBase);
     }
 }

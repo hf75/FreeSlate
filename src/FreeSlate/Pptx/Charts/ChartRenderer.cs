@@ -955,7 +955,7 @@ public sealed partial class ChartRenderer(SlideContext slide, SvgPaint paint, Te
         {
             if (spec.Category) parts.Add(series.Categories.ElementAtOrDefault(point) ?? SheetRest(series, point) ?? (point + 1).ToString(culture));
             if (spec.Value) parts.Add(NumberFormat.Format(value, spec.FormatCode ?? series.FormatCode, culture));
-            if (spec.Percent) parts.Add(NumberFormat.Format(total == 0 ? 0 : Math.Abs(value) / total, spec.FormatCode is { } f && f.Contains('%') ? f : "0%", culture));
+            if (spec.Percent) parts.Add(NumberFormat.Format(total == 0 ? 0 : Math.Abs(value) / total, spec.FormatCode is { } f && (OnSheet || f.Contains('%')) ? f : "0%", culture));
             if (spec.BubbleSize) parts.Add(NumberFormat.Format(BubbleSize(series, point), spec.FormatCode ?? "General", culture));
         }
         var pieces = new List<string>();
@@ -1097,6 +1097,12 @@ public sealed partial class ChartRenderer(SlideContext slide, SvgPaint paint, Te
             "ctr" => (x - w / 2, y - h / 2),
             _ => (x + offset, y - h / 2),
         };
+        if (OnSheet)
+        {
+            // On sheets a label at the edge moves back into the chart (measured: xlsx/print/k-dates).
+            lx = Math.Max(0, Math.Min(lx, width - w));
+            ly = Math.Max(0, Math.Min(ly, height - h));
+        }
         var box = Moved(spec, new Box(lx, ly, w, h));
         DrawLabel(spec, value, box.X, box.Y);
     }
@@ -1515,6 +1521,8 @@ public sealed partial class ChartRenderer(SlideContext slide, SvgPaint paint, Te
             }
             var areaTop = (title is { Overlay: false } ? title.Bottom : 0) + EdgeGap;
             var areaBottom = height - EdgeGap;
+            if (OnSheet)
+                h = SheetCut(layout, h, areaBottom - areaTop, rowHeight);
             var x = position == "l" ? EdgeGap : width - EdgeGap - w;
             var y = position == "tr" ? areaTop : areaTop + (areaBottom - areaTop - h) / 2;
             box = new Box(x, y, w, h);
@@ -2364,6 +2372,11 @@ public sealed partial class ChartRenderer(SlideContext slide, SvgPaint paint, Te
             // agent AK in Word's PDFs: powertools/CU004-Chart-Cached-Data-04 and libreoffice/tdf82824 at -45 degrees;
             // docx/local/csr-*: tdf138773's labels "2000-01" and "2012-13f" turned under 13 categories labelled every
             // second one; tdf82824's on ticks).
+            if (OnSheet && layout.Rotation == -90)
+            {
+                // Upright ones stand over their marks and take no room at the ends (measured: xlsx/print/k-dates).
+                continue;
+            }
             if (slide.Presentation.Word && !manual)
             {
                 var count = Math.Max(1, layout.Categories);
@@ -2453,6 +2466,8 @@ public sealed partial class ChartRenderer(SlideContext slide, SvgPaint paint, Te
             else if (layout.Groups.Select(g => g.TimeUnit).FirstOrDefault(u => u != null) == "days"
                      && layout.Axis.TxPr?.Element(Ns.A + "bodyPr").Long("rot") is null or -60000000)
                 FitDays(layout, (layout.FlatLength ?? length) / Math.Max(1, layout.Slots));
+            else if (OnSheet && layout.Groups.Any(g => g.TimeUnit is "months" or "years") && layout.Axis.TxPr?.Element(Ns.A + "bodyPr").Long("rot") is null or -60000000)
+                FitMonths(layout, (layout.FlatLength ?? length) / Math.Max(1, layout.Slots));
             return;
         }
         if (layout.Rotation != -45 || layout.DateStep != null || layout.Levels.Count > 0
@@ -2686,7 +2701,9 @@ public sealed partial class ChartRenderer(SlideContext slide, SvgPaint paint, Te
         // Histograms of Office 2016 charts end at the first major unit past their largest bin (measured: 24 on 0 … 25),
         // radar charts at the first one from their largest value (measured: 7.9 on 0 … 8, 9.6 on 0 … 10).
         var headroom = (ex?.Layout != "clusteredColumn" || Excel) && !layout.Groups.Any(g => g.IsRadar);
-        layout.Scale = AxisScaling.Compute(min, max, layout.Axis, maxIntervals, percent, headroom);
+        // Powers stand a line of letters apart (measured: twelve on 138 pt are marked every second time).
+        var powers = Math.Max(1, Math.Floor(length / (layout.Axis.Horizontal ? extent : LineHeight(style))));
+        layout.Scale = AxisScaling.Compute(min, max, layout.Axis, maxIntervals, percent, headroom, powers);
 
         // Bubbles have to fit: every bubble's place grows into a span of the same share of the axis's range on either
         // side, whatever its own size, the plot area's or the axis's length: 0.1824 s / (1 + 0.3 s) at a bubble scale s,
@@ -2719,11 +2736,12 @@ public sealed partial class ChartRenderer(SlideContext slide, SvgPaint paint, Te
             layout.Scale = next;
         }
         var unit = DisplayUnit(layout.Axis);
-        layout.Labels = layout.Scale.Ticks().Select(v => NumberFormat.Format(v / unit, Format(layout), culture)).ToList();
+        layout.Labels = layout.Scale.Ticks().Select(v => AxisNumber(v / unit, Format(layout))).ToList();
         layout.LabelColors = layout.Scale.Ticks().Select(v => NumberFormat.Color(v / unit, Format(layout))).ToList();
         layout.MaxLabelWidth = layout.Labels.Count == 0 ? 0 : layout.Labels.Max(l => Width(l, style));
-        if (OnSheet && layout.Scale.LogBase is > 1 and var power)
-            layout.MaxLabelWidth = Math.Max(layout.MaxLabelWidth, Width(NumberFormat.Format(layout.Scale.Min / power / unit, Format(layout), culture), style));
+        // Between powers only the first and the last number and, of ten, the one below them have their room: 100000000 below 1E+10 is cut off (measured: xlsx/print/k-powers).
+        if (OnSheet && layout.Scale.LogBase is > 1 and var power && layout.Labels.Count > 0)
+            layout.MaxLabelWidth = Math.Max(Math.Max(Width(layout.Labels[0], style), Width(layout.Labels[^1], style)), power == 10 ? Width(AxisNumber(layout.Scale.Min / power / unit, Format(layout)), style) : 0);
     }
 
     /// <summary>
@@ -2878,7 +2896,7 @@ public sealed partial class ChartRenderer(SlideContext slide, SvgPaint paint, Te
         {
             "min" => scale.Min,
             "max" => scale.Max,
-            _ => scale.LogBase != null && !OnSheet ? scale.Min : Math.Clamp(scale.LogBase != null ? 1 : 0, scale.Min, scale.Max),
+            _ => Math.Clamp(scale.LogBase != null ? 1 : 0, scale.Min, scale.Max),
         };
     }
 
@@ -3814,13 +3832,18 @@ public sealed partial class ChartRenderer(SlideContext slide, SvgPaint paint, Te
         return coefficients;
     }
 
-    Trend? Fit(XElement trendline, List<(int Index, double X, double Y)> data, Func<double, string> number)
+    static Trend? Fit(XElement trendline, List<(int Index, double X, double Y)> data, Func<double, string> number, Func<double, string>? power = null)
     {
         var type = ChartModel.Val(trendline, "trendlineType") ?? "linear";
+        power ??= number;
         var intercept = ChartModel.Number(trendline, "intercept");
         if (data.Count < 2)
             return null;
         string Signed(double v) => v < 0 ? " - " + number(-v) : " + " + number(v);
+        // What is nothing beside the values is left out, and so is a factor of 1 (measured: xlsx/print/k-dates: y = x + 0,5 also for a parabola, y = -x).
+        var (widest, tallest) = (data.Max(p => Math.Abs(p.X)), data.Max(p => Math.Abs(p.Y)));
+        bool Nothing(double v, int power) => Math.Abs(v) * Math.Pow(widest, power) <= 1e-12 * tallest;
+        string Factor(double v) => Math.Abs(v - 1) < 1e-12 ? "" : Math.Abs(v + 1) < 1e-12 ? "-" : number(v);
         switch (type)
         {
             case "movingAvg":
@@ -3837,50 +3860,90 @@ public sealed partial class ChartRenderer(SlideContext slide, SvgPaint paint, Te
                 if (Polynomial(data, order, intercept) is not { } c)
                     return null;
                 double Value(double x) => Enumerable.Range(0, c.Length).Sum(k => c[k] * Math.Pow(x, k));
-                var mean = data.Average(p => p.Y);
-                var res = data.Sum(p => Math.Pow(p.Y - Value(p.X), 2));
-                var tot = data.Sum(p => Math.Pow(p.Y - (intercept ?? mean), 2));
                 var terms = new List<(string, bool)> { ("y = ", false) };
                 for (var k = order; k >= 0; k--)
                 {
-                    if (k < order && c[k] == 0 && k == 0 && intercept == 0)
+                    if (Nothing(c[k], k) && (k > 0 || terms.Count > 1))
                         continue;
-                    terms.Add((k == order ? number(c[k]) : Signed(c[k]), false));
+                    var leads = terms.Count == 1;
+                    terms.Add((k == 0 ? leads ? number(c[k]) : Signed(c[k]) : leads ? Factor(c[k]) : (c[k] < 0 ? " - " : " + ") + Factor(Math.Abs(c[k])), false));
                     if (k >= 1) terms.Add(("x", false));
                     if (k >= 2) terms.Add((k.ToString(CultureInfo.InvariantCulture), true));
                 }
-                return new Trend(x => Value(x), null, terms, tot == 0 ? 1 : 1 - res / tot);
+                return new Trend(x => Value(x), null, terms, Likeness(data, Value));
             }
             case "exp":
             {
                 var p = data.Where(d => d.Y > 0).Select(d => (d.X, Math.Log(d.Y))).ToList();
                 if (p.Count < 2) return null;
-                var (b, lnC, r2) = LeastSquares(p, intercept is > 0 ? Math.Log(intercept.Value) : null);
+                var (b, lnC, _) = LeastSquares(p, intercept is > 0 ? Math.Log(intercept.Value) : null);
                 var c = Math.Exp(lnC);
-                return new Trend(x => c * Math.Exp(b * x), null, [("y = " + number(c) + "e", false), (number(b) + "x", true)], r2);
+                return new Trend(x => c * Math.Exp(b * x), null, [("y = " + Factor(c) + "e", false), (power(b) + "x", true)], Likeness(data, x => c * Math.Exp(b * x)));
             }
             case "log":
             {
                 var p = data.Where(d => d.X > 0).Select(d => (Math.Log(d.X), d.Y)).ToList();
                 if (p.Count < 2) return null;
                 var (a, b, r2) = LeastSquares(p, null);
-                return new Trend(x => x > 0 ? a * Math.Log(x) + b : null, null, [("y = " + number(a) + "ln(x)" + Signed(b), false)], r2);
+                return new Trend(x => x > 0 ? a * Math.Log(x) + b : null, null, [("y = " + Factor(a) + "ln(x)" + (Nothing(b, 0) ? "" : Signed(b)), false)], r2);
             }
             case "power":
             {
                 var p = data.Where(d => d.X > 0 && d.Y > 0).Select(d => (Math.Log(d.X), Math.Log(d.Y))).ToList();
                 if (p.Count < 2) return null;
-                var (b, lnC, r2) = LeastSquares(p, null);
+                var (b, lnC, _) = LeastSquares(p, null);
                 var c = Math.Exp(lnC);
-                return new Trend(x => x > 0 ? c * Math.Pow(x, b) : null, null, [("y = " + number(c) + "x", false), (number(b), true)], r2);
+                return new Trend(x => x > 0 ? c * Math.Pow(x, b) : null, null, [("y = " + Factor(c) + "x", false), (power(b), true)], Likeness(data, x => x > 0 ? c * Math.Pow(x, b) : 0));
             }
             default:
             {
                 var (a, b, r2) = LeastSquares(data.Select(d => (d.X, d.Y)).ToList(), intercept);
-                var text = "y = " + number(a) + "x" + (intercept == 0 ? "" : Signed(b));
+                var text = "y = " + (Nothing(a, 1) ? number(b) : Factor(a) + "x" + (Nothing(b, 0) ? "" : Signed(b)));
                 return new Trend(x => a * x + b, null, [(text, false)], r2);
             }
         }
+    }
+
+    /// <summary>How well a curve fits: the square of the correlation of what it says with the values themselves, also for exponents and powers (measured: xlsx/print/k-powers).</summary>
+    static double Likeness(List<(int Index, double X, double Y)> data, Func<double, double> at)
+    {
+        var said = data.Select(p => at(p.X)).ToList();
+        var (meanY, meanS) = (data.Average(p => p.Y), said.Average());
+        var (yy, ss, ys) = (0.0, 0.0, 0.0);
+        for (var i = 0; i < data.Count; i++)
+        {
+            var (y, s) = (data[i].Y - meanY, said[i] - meanS);
+            (yy, ss, ys) = (yy + y * y, ss + s * s, ys + y * s);
+        }
+        return yy == 0 || ss == 0 ? 1 : ys * ys / yy / ss;
+    }
+
+    /// <summary>
+    /// A number at a trendline, in the label's format. Without one it takes six characters beside its sign: 3519.6, 0.0317, 101496, and from a million on and below
+    /// a ten thousandth 6E+09 and 1E-05 (measured: xlsx/print/k-powers). In an exponent the sign is one of the six: -0.455.
+    /// </summary>
+    static string TrendNumber(double value, XElement? label, CultureInfo culture, bool raised = false)
+    {
+        var format = label?.Element(Ns.C + "numFmt").Str("formatCode") ?? "General";
+        if (format != "General" || value == 0 || !double.IsFinite(value))
+            return NumberFormat.Format(value, format, culture);
+        var digits = Math.Max(1, (int)Math.Floor(Math.Log10(Math.Abs(value))) + 1);
+        var rounded = digits <= 6 ? Math.Round(value, Math.Max(0, (raised && value < 0 ? 4 : 5) - digits)) : value;
+        return Math.Abs(value) < 0.00005 || Math.Abs(rounded) >= 1e6 ? value.ToString("0E+00", culture) : NumberFormat.Format(rounded, format, culture);
+    }
+
+    /// <summary>What stands at a trendline as one text: its equation and, on a line of its own, how well it fits; null where neither shows.</summary>
+    internal static string? TrendWords(XElement trendline, List<(int Index, double X, double Y)> data, CultureInfo culture)
+    {
+        var label = trendline.Element(Ns.C + "trendlineLbl");
+        if (Fit(trendline, data, v => TrendNumber(v, label, culture), v => TrendNumber(v, label, culture, true)) is not { } trend)
+            return null;
+        var lines = new List<string>();
+        if (ChartModel.Flag(trendline, "dispEq", false) && trend.Equation.Count > 0)
+            lines.Add(string.Concat(trend.Equation.Select(t => t.Text)));
+        if (ChartModel.Flag(trendline, "dispRSqr", false) && trend.RSquared is { } fits)
+            lines.Add("R² = " + TrendNumber(fits, label, culture));
+        return lines.Count == 0 ? null : string.Join('\n', lines);
     }
 
     /// <summary>The legend name of a trendline: c:name, else the type and the series name like Office.</summary>
@@ -3888,19 +3951,22 @@ public sealed partial class ChartRenderer(SlideContext slide, SvgPaint paint, Te
     {
         if (trendline.Element(Ns.C + "name")?.Value is { Length: > 0 } name)
             return name;
-        var german = culture.TwoLetterISOLanguageName == "de";
-        var type = (ChartModel.Val(trendline, "trendlineType") ?? "linear") switch
+        return TrendName(ChartModel.Val(trendline, "trendlineType") ?? "linear", (int)(ChartModel.Number(trendline, "period") ?? 2), series.Name, culture.TwoLetterISOLanguageName == "de");
+    }
+
+    /// <summary>The name Office gives a trendline (the German ones measured: vbaexcel3/11, Trends).</summary>
+    internal static string TrendName(string type, int period, string series, bool german)
+    {
+        var name = type switch
         {
-            "exp" => german ? "Exponentiell" : "Expon.",
-            "log" => german ? "Logarithmisch" : "Log.",
-            "poly" => german ? "Polynomisch" : "Poly.",
-            "power" => german ? "Potenziell" : "Power",
-            "movingAvg" => german
-                ? $"Gleitender Durchschnitt mit {ChartModel.Number(trendline, "period") ?? 2} Perioden"
-                : $"{ChartModel.Number(trendline, "period") ?? 2} per. Mov. Avg.",
+            "exp" => "Expon.",
+            "log" => "Log.",
+            "poly" => "Poly.",
+            "power" => german ? "Potenz" : "Power",
+            "movingAvg" => period.ToString(CultureInfo.InvariantCulture) + (german ? " Periode gleit. Mittelw." : " per. Mov. Avg."),
             _ => "Linear",
         };
-        return $"{type} ({series.Name})";
+        return $"{name} ({series})";
     }
 
     /// <summary>
@@ -3931,9 +3997,8 @@ public sealed partial class ChartRenderer(SlideContext slide, SvgPaint paint, Te
         foreach (var trendline in series.Element.Elements(Ns.C + "trendline"))
         {
             var label = trendline.Element(Ns.C + "trendlineLbl");
-            var numFmt = label?.Element(Ns.C + "numFmt").Str("formatCode") ?? "General";
-            string Number(double v) => NumberFormat.Format(numFmt == "General" ? Math.Round(v, 4) : v, numFmt, culture);
-            if (Fit(trendline, data, Number) is not { } trend)
+            string Number(double v) => TrendNumber(v, label, culture);
+            if (Fit(trendline, data, Number, v => TrendNumber(v, label, culture, true)) is not { } trend)
                 continue;
             var outline = TrendOutline(trendline, group, series);
             List<(double X, double Y)> curve;
@@ -3970,15 +4035,20 @@ public sealed partial class ChartRenderer(SlideContext slide, SvgPaint paint, Te
             if (showEquation)
                 paragraphs.Add(new XElement(Ns.A + "p", trend.Equation.Select(t => Run(t.Text, t.Superscript))));
             if (showR2)
-                paragraphs.Add(new XElement(Ns.A + "p", Run("R", false), Run("2", true), Run(" = " + Number(trend.RSquared!.Value), false)));
+                paragraphs.Add(OnSheet ? new XElement(Ns.A + "p", Run("R² = " + Number(trend.RSquared!.Value), false))
+                    : new XElement(Ns.A + "p", Run("R", false), Run("2", true), Run(" = " + Number(trend.RSquared!.Value), false)));
             var layers = Layers(DefRPr(label?.Element(Ns.C + "txPr")), "trendlineLabel", new XElement(Ns.A + "defRPr", new XAttribute("sz", "1000")));
-            var layout = text.ChartRich(new XElement(Ns.C + "rich", paragraphs), layers, width, wrap: false);
+            // Words somebody put there stand instead.
+            var layout = text.ChartRich(label?.Element(Ns.C + "tx")?.Element(Ns.C + "rich") ?? new XElement(Ns.C + "rich", paragraphs), layers, OnSheet ? 0.8 * width : width, wrap: OnSheet);
             var style = layout.Lines.SelectMany(l => l.Runs).FirstOrDefault()?.Style ?? text.ChartStyle(layers);
             var lineHeight = LineHeight(style);
             var w = layout.Lines.Count == 0 ? 0 : layout.Lines.Max(l => l.Width);
             var h = layout.Lines.Count * lineHeight;
             var end = curve[^1];
             var (left, top) = (end.X - 8.8 - w, end.Y - h / 2);
+            // On sheets it stays within the plot area (measured: xlsx/print/k-powers and k-dates).
+            if (OnSheet)
+                top = Math.Max(plot.Y + 8.1, Math.Min(top, plot.Bottom - 0.9 - h));
             if (label?.Element(Ns.C + "layout")?.Element(Ns.C + "manualLayout") is { } manual)
             {
                 var edge = ChartModel.Val(manual, "xMode") == "edge";

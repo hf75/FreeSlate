@@ -38,12 +38,14 @@ print/h-scale.xlsx	1/1	0.9995
 print/k-ahead.xlsx	1/1	0.9853
 print/k-bins.xlsx	1/1	0.9956
 print/k-boxes.xlsx	1/1	0.9911
+print/k-dates.xlsx	1/1	0.8637
 print/k-fills.xlsx	1/1	0.9753
 print/k-legends.xlsx	1/1	0.9780
 print/k-lines.xlsx	1/1	0.9910
 print/k-order.xlsx	1/1	0.9908
 print/k-parts.xlsx	1/1	0.9905
 print/k-points.xlsx	1/1	0.9973
+print/k-powers.xlsx	1/1	0.8336
 print/k-shares.xlsx	1/1	0.9959
 print/k-solids.xlsx	1/1	0.9735
 print/k-steps.xlsx	1/1	0.9948

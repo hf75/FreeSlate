@@ -61,22 +61,25 @@ public sealed partial class ChartRenderer
     /// from the middle in linear light. The gray and accent variants cycle through their six colors (c = n / 6 + 1, so
     /// that six series are already shaded), the one-accent variants give every series a cycle (c = n).
     /// </summary>
-    RgbColor LegacyColor(int index, int count)
+    RgbColor LegacyColor(int index, int count) => colors.Resolve(StyleColor(legacy!.Number, index, count));
+
+    /// <summary>The same as a color of the theme, for a style by its number.</summary>
+    internal static XElement StyleColor(int number, int index, int count)
     {
-        var style = legacy!;
+        var variant = (number - 1) % 8;
         index = Math.Max(0, index);
-        var color = style.Variant switch
+        var color = variant switch
         {
             0 => Scheme("tx1", ("tint", LegacyGrays[index % 6])),
             1 => Scheme($"accent{index % 6 + 1}"),
             var v => Scheme($"accent{v - 1}"),
         };
-        var (cycles, cycle) = style.Variant >= 2 ? (Math.Max(1, count), index) : (Math.Max(0, count) / 6 + 1, index / 6);
+        var (cycles, cycle) = variant >= 2 ? (Math.Max(1, count), index) : (Math.Max(0, count) / 6 + 1, index / 6);
         var offset = cycle - (cycles - 1) / 2.0;
         var factor = Math.Clamp(1 - Math.Abs(offset) * 1.4 / (cycles + 1), 0, 1);
         if (offset != 0)
             color.Add(new XElement(Ns.A + (offset < 0 ? "shade" : "tint"), new XAttribute("val", ((int)Math.Round(factor * 100000)).ToString(CultureInfo.InvariantCulture))));
-        return colors.Resolve(color);
+        return color;
     }
 
     int AllSeriesCount => model.AllSeries.Count();
