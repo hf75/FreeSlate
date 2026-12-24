@@ -173,7 +173,10 @@ abstract partial class SheetPainter
     protected CellFormat Style(int row, int column) => device.Style(row, column);
 
     /// <summary>The sheet's row at an index on the page, the rows beside the page at -1 and at the count.</summary>
-    int SheetRow(int i) => rows.Length == 0 ? -1 : i < 0 ? rows[0] - 1 : i >= rows.Length ? rows[^1] + 1 : rows[i];
+    int SheetRow(int i) => rows.Length == 0 ? -1 : i < 0 ? NextTo(rows[0], -1) : i >= rows.Length ? NextTo(rows[^1], 1) : rows[i];
+
+    /// <summary>The row above or below another where the device shows them.</summary>
+    int NextTo(int row, int step) => device.Order is { } order ? order.Row(order.Place(row) + step) : row + step;
 
     int SheetColumn(int j) => columns.Length == 0 ? -1 : j < 0 ? columns[0] - 1 : j >= columns.Length ? columns[^1] + 1 : columns[j];
 

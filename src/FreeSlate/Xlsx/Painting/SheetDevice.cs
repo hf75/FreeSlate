@@ -47,6 +47,9 @@ abstract class SheetDevice
 
     SheetView? view;
 
+    /// <summary>The order rows show in where a named view sorts them; null where each stands at its own place.</summary>
+    public RowOrder? Order { get; init; }
+
     /// <summary>Set where the sheet is painted for a picture of its cells: what keeps those from showing themselves without end.</summary>
     public LiveNesting? Nesting { get; init; }
 

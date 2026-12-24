@@ -10,6 +10,15 @@ sealed record Track(int Start, int End, int[] Lines, int[] At)
 {
     public int Size => End - Start;
 
+    /// <summary>The places the lines stand at in the sheet, in the order they show: each at its own but for rows a named view sorts.</summary>
+    public int[] Places { get; init; } = Lines;
+
+    /// <summary>What says which row stands at which place, where a named view sorts them.</summary>
+    public RowOrder? Order { get; init; }
+
+    /// <summary>The track with the rows of a named view at the places it was laid with.</summary>
+    public Track Ordered(RowOrder? order) => order == null ? this : this with { Lines = Array.ConvertAll(Places, order.Row), Order = order };
+
     /// <summary>The index of the line a place lies in; -1 for none.</summary>
     public int Find(double place)
     {
@@ -30,17 +39,44 @@ sealed record Track(int Start, int End, int[] Lines, int[] At)
     /// </summary>
     public (double From, double To)? Span(int first, int last)
     {
-        if (Lines.Length == 0 || last < Lines[0] || first > Lines[^1])
+        if (Order != null)
+            (first, last) = Order.Span(first, last);
+        if (Places.Length == 0 || last < Places[0] || first > Places[^1])
             return null;
-        var from = first < Lines[0] ? double.NegativeInfinity : At[First(first)];
-        var to = last > Lines[^1] ? double.PositiveInfinity : At[First(last + 1)];
+        var from = first < Places[0] ? double.NegativeInfinity : At[Index(first)];
+        var to = last > Places[^1] ? double.PositiveInfinity : At[Index(last + 1)];
         return to > from ? (from, to) : null;
     }
 
-    /// <summary>The index of the first of the track's lines from a line on.</summary>
-    public int First(int line)
+    /// <summary>The pieces a run of lines shows in, from the top down: one, but where a named view puts others between its rows.</summary>
+    public List<(double From, double To)> Pieces(int first, int last)
     {
-        var i = Array.BinarySearch(Lines, line);
+        var whole = Span(first, last);
+        if (whole == null)
+            return [];
+        if (Order is not { } order || first == last)
+            return [whole.Value];
+        var pieces = new List<(double From, double To)>();
+        bool Within(int row) => row >= first && row <= last;
+        for (var i = 0; i < Lines.Length; i++)
+        {
+            if (At[i + 1] == At[i] || !Within(Lines[i]))
+                continue;
+            var to = i == Lines.Length - 1 && Within(order.Row(Places[i] + 1)) ? double.PositiveInfinity : At[i + 1];
+            if (pieces.Count > 0 && pieces[^1].To == At[i])
+                pieces[^1] = (pieces[^1].From, to);
+            else
+                pieces.Add((i == 0 && Within(order.Row(Places[i] - 1)) ? double.NegativeInfinity : At[i], to));
+        }
+        return pieces;
+    }
+
+    /// <summary>The index of the first of the track's lines from a line on.</summary>
+    public int First(int line) => Index(Order?.Place(line) ?? line);
+
+    int Index(int place)
+    {
+        var i = Array.BinarySearch(Places, place);
         return i < 0 ? ~i : i;
     }
 

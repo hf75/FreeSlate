@@ -63,7 +63,7 @@ abstract partial class SheetPainter
         const int Far = 5000;
         var near = Math.Abs((long)anchor.Row - cell.Row) < Far;
         var (first, last) = near ? (Math.Min(anchor.Row, cell.Row), Math.Max(anchor.ToRow, cell.Row)) : (anchor.Row, anchor.ToRow);
-        if (rows.Length == 0 || columns.Length == 0 || last < rows[0] || first > rows[^1]
+        if (rows.Length == 0 || columns.Length == 0 || device.Order == null && (last < rows[0] || first > rows[^1])
             || Math.Max(anchor.ToColumn, cell.LastColumn) < columns[0] || Math.Min(anchor.Column, cell.LastColumn) > columns[^1])
             return null;
         var (left, top, right, bottom) = Place(device, anchor, rows, ys, columns, xs, shift);

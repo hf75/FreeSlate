@@ -263,7 +263,10 @@ public sealed partial class SheetWindow
 
     // ---------------------------------------------------------------- scrolling
 
-    /// <summary>The first row and the first column of the part of the window that scrolls.</summary>
+    /// <summary>
+    /// The first row and the first column of the part of the window that scrolls. Where a named view sorts rows
+    /// (<see cref="NamedViewFilter.Rows"/>), scrolling counts the places they stand at, not the rows.
+    /// </summary>
     public int FirstRow => firstRow;
     public int FirstColumn => firstColumn;
 
@@ -301,7 +304,7 @@ public sealed partial class SheetWindow
         }
         var (frozenRows, frozenColumns) = Frozen;
         (firstColumn, offsetX) = Scrolled(firstColumn, offsetX + x * at.Flow.Step, frozenColumns, Grid.Columns, at.Device.ColumnWidth);
-        (firstRow, offsetY) = Scrolled(firstRow, offsetY + y, frozenRows, Grid.Rows, at.Device.RowHeight);
+        (firstRow, offsetY) = Scrolled(firstRow, offsetY + y, frozenRows, Grid.Rows, Heights(at.Device));
         layout = null;
     }
 
@@ -324,10 +327,14 @@ public sealed partial class SheetWindow
             return;
         }
         var (frozenRows, frozenColumns) = Frozen;
-        (firstRow, offsetY) = Shown(range.Row, range.LastRow, firstRow, offsetY, frozenRows, at.Rows[^1].Size, at.Device.RowHeight);
+        var (first, last) = at.Device.Order?.Span(range.Row, range.LastRow) ?? (range.Row, range.LastRow);
+        (firstRow, offsetY) = Shown(first, last, firstRow, offsetY, frozenRows, at.Rows[^1].Size, Heights(at.Device));
         (firstColumn, offsetX) = Shown(range.Column, range.LastColumn, firstColumn, offsetX, frozenColumns, at.Columns[^1].Size, at.Device.ColumnWidth);
         layout = null;
     }
+
+    /// <summary>How high the row at a place is.</summary>
+    static Func<int, int> Heights(ScreenDevice device) => device.Order is { } order ? place => device.RowHeight(order.Row(place)) : device.RowHeight;
 
     static (int Line, int Offset) Shown(int first, int last, int line, int offset, int frozen, int room, Func<int, int> size)
     {
@@ -367,7 +374,9 @@ public sealed partial class SheetWindow
         {
             // Another zoom draws the same objects and conditional formats: what was read of them stays.
             var same = device != null && deviceKey with { Zoom = zoom, Dpi = dpi } == key;
-            (device, deviceKey, layout) = (new ScreenDevice(Sheet, zoom, dpi, same ? device : null, view) { Paper = view.Mode == SheetViewMode.PageLayout ? same && device!.Paper is { } paper ? paper : new SheetPrint(Sheet, view: view) : null }, key, null);
+            (device, deviceKey, layout) = (new ScreenDevice(Sheet, zoom, dpi, same ? device : null, view) { Paper = view.Mode == SheetViewMode.PageLayout ? same && device!.Paper is { } paper ? paper : new SheetPrint(Sheet, view: view) : null,
+                // Pages show the sheet in its own order, as it prints.
+                Order = view.Mode == SheetViewMode.Normal ? Sheet.EnteredView?.Order : null }, key, null);
         }
         return device;
     }
@@ -391,8 +400,10 @@ public sealed partial class SheetWindow
             var headingHeight = view.Headings ? device.HeadingHeight : 0;
             // Rows the sheet hides behind those it lists go on to its end.
             var lastRow = Sheet.Cells.HidesNew ? Math.Max(firstRow, Sheet.Cells.RowCount - 1) : Grid.Rows - 1;
-            var rows = Tracks(view.TopLeft.Row, frozenRows, down, firstRow, lastRow, top + headingHeight, height, offsetY, device.RowHeight, device.ScreenHeight, hidden: false);
-            var headingWidth = view.Headings ? device.HeadingWidth(rows.Max(t => t.Lines.Length > 0 ? t.Lines[^1] : 0)) : 0;
+            var order = device.Order;
+            var rows = Array.ConvertAll(Tracks(view.TopLeft.Row, frozenRows, down, firstRow, lastRow, top + headingHeight, height, offsetY, Heights(device),
+                order != null ? place => device.ScreenHeight(order.Row(place)) : device.ScreenHeight, hidden: false), t => t.Ordered(order));
+            var headingWidth = view.Headings ? device.HeadingWidth(rows.Max(t => t.Lines.DefaultIfEmpty(0).Max())) : 0;
             var columns = Tracks(view.TopLeft.Column, frozenColumns, across, firstColumn, Grid.Columns - 1, left + headingWidth, width, offsetX, device.ColumnWidth, device.ScreenWidth, hidden: true);
             return layout = new WindowLayout
             {
@@ -458,7 +469,7 @@ public sealed partial class SheetWindow
         }
         if (inRows)
         {
-            if (Edge(at.Rows, y, Grid.Rows, at.Device.RowHeight) is >= 0 and var edge)
+            if (Edge(at.Rows, y, Grid.Rows, Heights(at.Device)) is >= 0 and var edge)
                 return new WindowHit(WindowPart.RowEdge, new CellRef(edge, 0));
             return Line(at.Rows, y) is >= 0 and var row ? new WindowHit(WindowPart.RowHeading, new CellRef(row, 0)) : default;
         }
@@ -611,13 +622,13 @@ public sealed partial class SheetWindow
                 var end = track.At[i + 1];
                 if (end == track.At[i] || end > track.End || Math.Abs(place - end + 0.5) > 3)
                     continue;
-                var line = track.Lines[i];
+                var line = track.Places[i];
                 if (place >= end)
                 {
-                    while (line + 1 < count && size(line + 1) == 0 && (i + 1 == track.Lines.Length || line + 1 < (track.Lines.Skip(i + 1).FirstOrDefault(l => size(l) > 0, count))))
+                    while (line + 1 < count && size(line + 1) == 0 && (i + 1 == track.Places.Length || line + 1 < (track.Places.Skip(i + 1).FirstOrDefault(l => size(l) > 0, count))))
                         line++;
                 }
-                return line;
+                return track.Order?.Row(line) ?? line;
             }
         }
         return -1;
@@ -626,6 +637,7 @@ public sealed partial class SheetWindow
     /// <summary>
     /// Where cells lie in the window, from the first of a range to its last, also where they reach over the window's
     /// edges (up to a window's size beyond them) or under its frozen panes; null for cells of which the window shows none.
+    /// Of rows a named view sorts it is all from the uppermost to the lowest, others between them too.
     /// </summary>
     public WindowRect? Bounds(RangeRef range)
     {
@@ -638,8 +650,8 @@ public sealed partial class SheetWindow
     /// <summary>Where cells are laid out.</summary>
     WindowRect? Place(WindowLayout at, RangeRef range)
     {
-        if (Span(at.Columns, range.Column, range.LastColumn, width, at.Device.ColumnWidth) is not (var left, var right)
-            || Span(at.Rows, range.Row, range.LastRow, height, at.Device.RowHeight) is not (var top, var bottom))
+        var (first, last) = at.Device.Order?.Span(range.Row, range.LastRow) ?? (range.Row, range.LastRow);
+        if (Span(at.Columns, range.Column, range.LastColumn, width, at.Device.ColumnWidth) is not (var left, var right) || Span(at.Rows, first, last, height, Heights(at.Device)) is not (var top, var bottom))
             return null;
         return new WindowRect(left, top, right - left, bottom - top);
     }
@@ -650,28 +662,28 @@ public sealed partial class SheetWindow
         int? from = null, to = null;
         foreach (var track in tracks)
         {
-            if (track.Lines.Length == 0 || last < track.Lines[0] || first > track.Lines[^1])
+            if (track.Places.Length == 0 || last < track.Places[0] || first > track.Places[^1])
                 continue;
             if (from == null)
             {
-                var i = Array.BinarySearch(track.Lines, first);
+                var i = Array.BinarySearch(track.Places, first);
                 if (i < 0)
                     i = ~i;
                 var place = track.At[i];
                 if (i == 0)
                 {
-                    for (var line = track.Lines[0] - 1; line >= first && place > track.Start - room; line--)
+                    for (var line = track.Places[0] - 1; line >= first && place > track.Start - room; line--)
                         place -= size(line);
                 }
                 from = place;
             }
-            var k = Array.BinarySearch(track.Lines, last);
+            var k = Array.BinarySearch(track.Places, last);
             if (k < 0)
                 k = ~k - 1;
             var end = track.At[k + 1];
-            if (k == track.Lines.Length - 1)
+            if (k == track.Places.Length - 1)
             {
-                for (var line = track.Lines[^1] + 1; line <= last && end < track.End + room; line++)
+                for (var line = track.Places[^1] + 1; line <= last && end < track.End + room; line++)
                     end += size(line);
             }
             to = end;
@@ -679,7 +691,7 @@ public sealed partial class SheetWindow
         return from is { } a && to is { } b && b > a ? (a, b) : null;
     }
 
-    /// <summary>The cells of the part of the window that scrolls, those that show in part included.</summary>
+    /// <summary>The cells of the part of the window that scrolls, those that show in part included; where a named view sorts rows, from the first of them in the sheet to the last.</summary>
     public RangeRef Visible
     {
         get
@@ -690,7 +702,7 @@ public sealed partial class SheetWindow
             if (at.Pages is { Down: [var up, ..] down, Across: [var before, ..] across })
                 return new RangeRef(up.Lines.First, before.Lines.First, down[^1].Lines.Last, across[^1].Lines.Last);
             var (rows, columns) = (at.Rows[^1].Lines, at.Columns[^1].Lines);
-            return new RangeRef(rows.Length > 0 ? rows[0] : firstRow, columns.Length > 0 ? columns[0] : firstColumn, rows.Length > 0 ? rows[^1] : firstRow, columns.Length > 0 ? columns[^1] : firstColumn);
+            return new RangeRef(rows.Length > 0 ? rows.Min() : firstRow, columns.Length > 0 ? columns[0] : firstColumn, rows.Length > 0 ? rows.Max() : firstRow, columns.Length > 0 ? columns[^1] : firstColumn);
         }
     }
 
