@@ -12,7 +12,7 @@ namespace FreeSlate.Xlsx.Queries;
 /// The queries of a workbook (Power Query, "Get and Transform Data"): formulas in the language M that fetch tables and
 /// bring them into shape. The file keeps them in a part of its own; what is not changed there stays as it was read.
 /// </summary>
-public sealed class WorkbookQueries : IReadOnlyList<Query>
+public sealed partial class WorkbookQueries : IReadOnlyList<Query>
 {
     const string RelationshipType = "http://schemas.openxmlformats.org/officeDocument/2006/relationships/customXml",
         PropertiesType = "http://schemas.openxmlformats.org/officeDocument/2006/relationships/customXmlProps",

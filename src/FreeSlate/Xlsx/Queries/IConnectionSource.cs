@@ -9,7 +9,7 @@ namespace FreeSlate.Xlsx.Queries;
 /// <param name="Parameters">The values of the command's parameters, in their order.</param>
 public sealed record ConnectionRequest(WorkbookConnection? Connection, string ConnectionString, string Command, IReadOnlyList<CellValue> Parameters)
 {
-    /// <summary>The function by which a query's formula asks: "File.Contents", "Web.Contents", "Sql.Database"; null where a connection does.</summary>
+    /// <summary>The function by which a query's formula asks, "File.Contents", "Web.Contents", "Sql.Database", or a cell's, "WEBSERVICE"; null where a connection does.</summary>
     public string? Function { get; init; }
 
     /// <summary>What a formula wants of the web besides the address: its headers, the method, what it sends; null for all else.</summary>
@@ -20,6 +20,10 @@ public sealed record ConnectionRequest(WorkbookConnection? Connection, string Co
 /// What answers for connections, and for the formulas of queries: a program's bridge to databases, files and services. The
 /// engine opens none of them itself; a source is added to <see cref="WorkbookConnections.Sources"/>.
 /// </summary>
+/// <remarks>
+/// An answer may take its time. What is refreshed or loaded asynchronously asks for several things at once, as many as the
+/// queries of the workbook and the rows of a table lead to, up to 32 for one table.
+/// </remarks>
 public interface IConnectionSource
 {
     /// <summary>The table a database or service answers with; null where the source does not know the connection.</summary>

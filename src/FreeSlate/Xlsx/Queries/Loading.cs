@@ -1,3 +1,4 @@
+using FreeSlate.Mashup;
 using FreeSlate.Xlsx.Editing;
 using FreeSlate.Xlsx.Formulas;
 using FreeSlate.Xlsx.Pivot;
@@ -27,7 +28,7 @@ static class Loading
         if (known != null)
             options?.Progress?.Report(known);
         book.Recalculate();
-        var fetched = await Fetching.Fetch(query, known, place.Kind != LoadPlace.Kinds.Model, cancel).ConfigureAwait(true);
+        var fetched = await Fetching.Fetch(query, known, place.Kind != LoadPlace.Kinds.Model, new MashupAnswers(Refreshing.IsWaiting), cancel).ConfigureAwait(true);
         cancel.ThrowIfCancellationRequested();
         if (options?.Step is { } begun)
             book.History.Begin(begun);
@@ -59,7 +60,7 @@ static class Loading
             throw new InvalidOperationException("A connection is one already.");
         options?.Progress?.Report(connection);
         book.Recalculate();
-        var fetched = await Fetching.Fetch(connection, cancel).ConfigureAwait(true);
+        var fetched = await Fetching.Fetch(connection, new MashupAnswers(Refreshing.IsWaiting), cancel).ConfigureAwait(true);
         cancel.ThrowIfCancellationRequested();
         if (options?.Step is { } step)
             book.History.Begin(step);

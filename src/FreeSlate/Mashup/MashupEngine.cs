@@ -16,11 +16,35 @@ public sealed class MashupEngine
     Sections? sections;
     MRecord? shared;
 
-    /// <param name="host">What the formulas are given from outside; null for nothing.</param>
+    /// <param name="host">What the formulas are given from outside; null for nothing. The thread waits for an answer that takes its time (<see cref="RunAsync"/> does without).</param>
     /// <param name="cancellation">Ends the run: whatever is being worked out throws <see cref="OperationCanceledException"/>.</param>
-    public MashupEngine(IMashupHost? host = null, CancellationToken cancellation = default) => (Host, Cancellation) = (host ?? new Nobody(), cancellation);
+    public MashupEngine(IMashupHost? host = null, CancellationToken cancellation = default) : this(host, new MashupAnswers.Evaluation(new MashupAnswers(waits: true)), cancellation)
+    {
+    }
+
+    internal MashupEngine(IMashupHost? host, MashupAnswers.Evaluation answers, CancellationToken cancellation) => (Host, Answers, Cancellation) = (host ?? new Nobody(), answers, cancellation);
 
     sealed class Nobody : IMashupHost;
+
+    /// <summary>
+    /// Works something out without ever waiting in a thread for what the host answers, as a program with a window or one in a
+    /// browser needs it. Where an answer takes its time, the work is given up at that place, the answer is awaited, and the work is
+    /// done again from its beginning with a new engine and the answer at hand, until none is missing. What was asked for
+    /// once is not asked for again, and the clock and numbers by chance say the same each time.
+    /// </summary>
+    /// <param name="host">What the formulas are given from outside; null for nothing.</param>
+    /// <param name="work">
+    /// The work: it evaluates formulas with the engine it is given and reads all it wants of their values, whose rows and fields
+    /// are worked out only then: <c>engine =&gt; ((MTable)engine.Evaluate(text)).Rows.ToList()</c>. It should change nothing elsewhere.
+    /// </param>
+    /// <param name="cancellation">Ends the run.</param>
+    /// <exception cref="MException">What was worked out has an error in place of a value.</exception>
+    /// <exception cref="OperationCanceledException">The run was cancelled.</exception>
+    public static Task<T> RunAsync<T>(IMashupHost? host, Func<MashupEngine, T> work, CancellationToken cancellation = default)
+    {
+        ArgumentNullException.ThrowIfNull(work);
+        return new MashupAnswers(waits: false).Run(host, work, cancellation);
+    }
 
     /// <summary>What the formulas are given from outside.</summary>
     public IMashupHost Host { get; }
@@ -34,17 +58,18 @@ public sealed class MashupEngine
     DateTimeOffset? now;
 
     /// <summary>The moment the run looked at the clock first; it stays the same for all who ask (<c>DateTime.FixedLocalNow</c>).</summary>
-    internal DateTimeOffset Now => now ??= Host.Now;
+    internal DateTimeOffset Now => now ??= Clock;
+
+    /// <summary>The moment it is.</summary>
+    internal DateTimeOffset Clock => Answers.Noted(() => Host.Now);
 
     string? activity;
 
     /// <summary>What names this run apart from others (<c>Diagnostics.ActivityId</c>).</summary>
-    internal string Activity => activity ??= Guid.NewGuid().ToString();
+    internal string Activity => activity ??= Answers.Noted(Guid.NewGuid).ToString();
 
-    KeptAnswers? answers;
-
-    /// <summary>What the web answered in this run.</summary>
-    internal KeptAnswers Answers => answers ??= new();
+    /// <summary>What the host answered in this run.</summary>
+    internal MashupAnswers.Evaluation Answers { get; }
 
     MCulture? culture;
 

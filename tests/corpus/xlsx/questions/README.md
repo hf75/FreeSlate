@@ -495,3 +495,15 @@ otherwise: reason                the engine is meant to answer the next question
 `XlsxCheck cube [name…]` holds the engine against Excel's answers, without Excel; `--list` names what differs, `XlsxCheck
 cube ask [name…]` asks Excel for the answers that are missing. `cube/sheets.txt` holds columns of cells and what Excel's
 data model makes of them (their type and values), which `XlsxCheck cube sheets` checks.
+
+## Values from outside
+
+The files in `live/` ask what formulas give whose values come from other programs and from the web (RTD, DDE links, WEBSERVICE)
+while nobody answers: no server is registered, no other program is started, and the addresses lead nowhere. What a formula with
+the first part of a link left out gives (`=|topic!item`) is not asked: Excel puts in the program of the link that was made last. How such
+formulas and their last values stand in files is in `make/60-live.txt`.
+
+Python in cells is not asked at all, for Excel sends the code to a service of Microsoft's. What its formulas look like to a user was read
+from files the engine wrote, opened without calculating (`XlsxCheck ask --still`): `=PY("…",0)` with the code in quotes, the references in it
+in the user's language; objects show the name of their class, or their value where the file gives one; an error shows #PYTHON! where the number
+behind it is 1 to 5.

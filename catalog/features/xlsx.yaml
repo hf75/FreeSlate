@@ -492,10 +492,12 @@ areas:
                    x14:oleItem, x14:values]
         priority: P3
         difficulty: 2
-        status: partial
+        status: done
         strategy: >-
-          Kept; the formulas keep the values the file has. LinkSources names them with their kind; updating, changing
-          and breaking them is refused. See the connection seam.
+          LinkSources names them with their kind. Links to programs (=Prices|Bank!Euro) are typed, shown, led elsewhere and
+          broken; their values come from Workbook.Live.Source, and without one they stay as the file has them, or are
+          #BLOCKED! where it has none (measured). Items a program calls a range (R1C1:R2C2) spill. A link to an object
+          keeps its values and can be broken, not updated: no other program is started.
 
       - id: workbook.functionGroups
         title: Function groups
@@ -1356,9 +1358,11 @@ areas:
         elements: [x:volTypes, x:volType, x:main, x:tp, x:stp, x:tr, x:v]
         priority: P3
         difficulty: 2
-        status: partial
+        status: done
         strategy: >-
-          Kept; the cells keep the values the file has. See the connection seam.
+          Read and written with the cells that ask. RTD and DDE items are asked of Workbook.Live.Source, which can give new
+          values at any time (Live.Set); Live.Topics lists what formulas ask for, Live.Unused tells what none does any more.
+          Such formulas are calculated every time to Excel's files (ca, aca), here only where their value changed.
 
       - id: formula.extensionRefs
         title: Formulas and ranges in extensions
@@ -1381,8 +1385,12 @@ areas:
                    xlpy:code, xlecs:externalCodeService, xlecs2:externalCodeServiceImageAsInput]
         priority: P3
         difficulty: 2
-        status: partial
-        strategy: Kept and shown with the cached result; running the code is an extension seam.
+        status: done
+        strategy: >-
+          Worksheet.SetPython and PythonCode write and read the code, in which xl("A1:B3") follows its cells; the formula shows
+          as Excel shows it (=PY("…",0), measured), typed so it is taken. Workbook.Python.Runner runs the cells in their order,
+          and all again where one reads other values; results are values that spill, objects shown by the name of their class,
+          or #PYTHON!. Without a runner cells keep the file's values. The settings of Excel's service stay as they are.
 
   - id: conditional
     title: Conditional formatting
@@ -4484,9 +4492,10 @@ areas:
           seam.
         priority: P3
         difficulty: 2
-        status: partial
+        status: done
         strategy: >-
-          ENCODEURL and FILTERXML are calculated; WEBSERVICE belongs to the online seam.
+          ENCODEURL and FILTERXML are calculated; WEBSERVICE asks the sources of the workbook's connections
+          (IConnectionSource.Fetch) once for each address and is #BUSY! until the answer is there (RecalculateAsync waits).
 
       - id: engine.functions.cube
         title: Cube functions
@@ -4860,8 +4869,8 @@ areas:
           lists without end and want of memory end in an error of the formula and never in one of the process, and a run
           is cancelled by its token. The clock, the time zone, the region and everything outside come from IMashupHost,
           which gives nothing by itself. Values are public (MValue and its kinds): an application builds its own, and
-          functions too (MFunction.Of). The library has all 860 names Excel has; four of its functions are not there yet,
-          and a call of them says so. All of Table.* is there: a table is a stream of rows that knows what it was made of,
+          functions too (MFunction.Of). The library has all 860 names Excel has; one of them, Pdf.Tables, is not there
+          yet, and a call of it says so. All of Table.* is there: a table is a stream of rows that knows what it was made of,
           so that a step looks at the rows and columns it needs, and a million rows are filtered, grouped, joined or
           sorted in seconds. Texts, XML, JSON, pages of the web and workbooks are read by the engine's own readers
           (Csv.Document, Xml.Tables, Html.Table, Web.Page, Excel.Workbook, which reads .xls, .xlsb and .ods too); files,
@@ -4871,13 +4880,17 @@ areas:
           a table of the engine's (Resources/mashupRegions.bin, made from Excel's answers). Words
           are ordered by the alphabets of the system, with accents, scripts, Arabic letters, kana and signs as measured
           (Culture.Accents, Culture.Scripts), in the sorts and comparisons of cells too. Checked by XlsxCheck m against
-          Excel: of 13,131 expressions in tests/corpus/xlsx/questions/m 12,986 have the same value, type, metadata and
-          reason of error, 130 differ for reasons that stand in known.tsv, and to 15 Excel gave no answer; for addresses
-          the check opens a small site of its own that Excel reads. Without Excel by small m, m-tables and m-sources, and
-          by 400,000 expressions with random changes, which neither hang nor break it. Left: OData.Feed, Pdf.Tables,
-          SqlExpression.ToExpression and Value.Firewall; what makes the text of a step of what a user clicks, and the
-          preview with the quality of columns; the names and descriptions Microsoft gives the types and functions of its
-          library are its texts and not here; Binary.Compress gives other bytes than Excel for the same content; rare
+          Excel: of 13,511 expressions in tests/corpus/xlsx/questions/m 13,335 have the same value, type, metadata and
+          reason of error, 130 differ for reasons that stand in known.tsv, and to 46 Excel gave no answer; for addresses
+          the check opens a small site of its own that Excel reads. Without Excel by small m, m-tables, m-sources,
+          m-odata and m-sql, and by 400,000 expressions with random changes, which neither hang nor break it.
+          OData.Feed (Sources/ODataSource, ODataModel) reads services of the versions 3 and 4 of the protocol that
+          answer in JSON, over the host's Send: what one offers, sets of entities page by page as far as somebody looks,
+          one entity, functions, values; what an entity leads to is asked for when it is opened, and steps on such a
+          table are worked out here and not by the service. SqlExpression.ToExpression (Sources/SqlSyntax, SqlFormula)
+          writes a statement as Excel does, and having, between, like, union and others that Excel does not get through
+          in the same way. Left: Pdf.Tables; the names and descriptions Microsoft gives the types and
+          functions of its library are its texts and not here; Binary.Compress gives other bytes than Excel for the same content; rare
           letters, and Korean beside Chinese in East Asia, stand elsewhere than Windows has them.
           In the workbook: Workbook.Queries (src/FreeSlate/Xlsx/Queries) reads and writes the part with the queries
           ([MS-QDEFF]: package, permissions, metadata, bindings) and keeps it byte for byte where nothing changes. Add,
@@ -4890,8 +4903,32 @@ areas:
           Workbook.Queries.Evaluator takes another evaluator. Checked by 45-queries and 46-refreshing of `XlsxCheck
           make`, `XlsxCheck small queries`, `small refreshing` and `small m-refresh`, `XlsxCheck queries excel`, in which
           Excel lists and refreshes the queries of the engine's files, and `XlsxCheck queries --damage`. Loading
-          into the data model is Queries/ModelLoading; a query waits for its sources, which a browser cannot.
+          into the data model is Queries/ModelLoading. RefreshAsync and LoadAsync never wait in the thread: where a
+          source answers late the evaluation is given up, the answer awaited and the query evaluated again with it at
+          hand (MashupEngine.RunAsync, Mashup/Sources/MashupAnswers); the queries of a refresh wait side by side, what
+          several of them want is asked for once, and rows that lead to a file or address each ask for up to 32 at a time
+          (Sources/Ahead). Checked by `XlsxCheck small waiting`, whose source answers on the thread that asks.
+          Query.Preview and QueryStep.Preview (Queries/Previewing) are what the editor shows of a step before anything is
+          loaded: the first 1,000 rows or as many as asked for, cells with their text, value, error or an expression that
+          leads into the table, list or record there (QueryPreview.Link, Open), and a profile of each column over these
+          rows or all: valid, error, empty, distinct, unique, the most frequent values, least, greatest, average and
+          deviation as Table.Profile has them. Checked by `XlsxCheck small preview`.
+          Query.Edit writes steps as the editor does (Queries/QueryEditor): a method for each command of its ribbon that
+          writes one puts it behind the chosen step, with the name in the workbook's language, German or English, and the
+          form Excel gives it; further columns renamed, filtered, sorted or given types go into the same step. What a
+          command needs to know of the table, its columns, their types, the parts of a text, it takes from the preview.
+          Types are told from the first 200 rows. Queries.AddFromTable, AddFromName, AddFromText, AddFromWorkbook,
+          AddFromFolder, AddReference and Duplicate write the first steps of a query as "Get Data" does. Checked by
+          `XlsxCheck small queryeditor`, which evaluates each step, and by questions/m/qe-steps.txt, where Excel gives
+          the same for 78 of the formulas; the editor itself cannot be asked by a program, so the names and forms follow
+          files, the documentation and what is known of it.
         office: >-
+          The older implementation of OData.Feed, which a formula without options gets, gives a length of time without
+          its days, a list where several values with properties stand together, and for "Customers(1)/Orders" all orders
+          there are; the one named "2.0", which the dialog writes, does none of this. A single entity another one leads
+          to is a record even where there is none. SqlExpression.ToExpression forgets the star where a column stands
+          beside it, puts rows in order by a column it has just renamed, and writes joins that Table.Join refuses for
+          tables that come from no database.
           Excel evaluates formulas in programs of its own, 32 bits wide, by .NET Framework's rules: halves are rounded
           up, texts are compared by their characters unless a comparer is given, and List.Sort is not stable, for equal
           items change places from 17 items on as Array.Sort has it. A name that means nothing is an error only for
@@ -4972,14 +5009,14 @@ areas:
           holds the values last received, and those are shown.
         priority: P1
         difficulty: 2
-        status: partial
+        status: done
         strategy: >-
           Connections resolve through what the application registers: Workbook.Connections.Sources (IConnectionSource)
           answers with rows or with the bytes of a file or page, Workbook.Queries.Host with what queries ask for, and
           Workbook.LinkOpener gives other workbooks. Workbook.Refresh is "Refresh All", with RefreshOptions for what is
           asked, the name of the step and its progress, and a token that cancels it; without a source everything keeps
-          the values last received, and the result tells why. Left: DDE and real-time data servers, which show what was
-          cached.
+          the values last received, and the result tells why. Values of other programs and of real-time data servers come from
+          Workbook.Live.Source (see workbook.ddeOleLinks and formula.volatileTypes).
 
       - id: engine.seam.online
         title: Online functions and linked data types (seam)
@@ -4990,8 +5027,9 @@ areas:
         difficulty: 2
         status: partial
         strategy: >-
-          Must stay pluggable later: such functions are registered as asynchronous external functions whose results
-          arrive after the calculation and trigger a recalculation of their dependents.
+          The engine asks no service. A program registers such functions, also ones whose answer takes a while
+          (Workbook.RegisterFunction with a function that is awaited): formulas are #BUSY! until it is there, and are stored
+          under the names Excel's files have (_xlfn.TRANSLATE). Linked data types keep what the file has.
 
       - id: engine.seam.addIns
         title: Add-in functions (seam)
@@ -5013,7 +5051,7 @@ areas:
           result.
         priority: P3
         difficulty: 2
-        status: partial
+        status: done
         strategy: >-
-          Must stay pluggable later: handled like an online function whose provider receives the script and the
-          referenced values.
+          An IPythonRunner is given the code of each cell and the values it reads, and answers with values, an object or a
+          failure; it runs in a program's own surroundings, for the engine asks nobody. See formula.python.

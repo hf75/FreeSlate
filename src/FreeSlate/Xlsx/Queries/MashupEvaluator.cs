@@ -8,23 +8,30 @@ namespace FreeSlate.Xlsx.Queries;
 /// </summary>
 sealed class MashupEvaluator : IQueryEvaluator
 {
-    public ValueTask<SourceTable> Evaluate(Workbook workbook, string query, CancellationToken cancel)
-    {
-        // Each query is a run of its own, as in Excel: two that use a third evaluate it twice.
-        if (workbook.Queries.Host is QueryHost host)
-            host.Cancellation = cancel;
-        var engine = new MashupEngine(workbook.Queries.Host, cancel);
-        if (workbook.Queries.Current is { } queries)
-            engine.Load(queries.Section);
-        return new(Said(() => Table(query, engine.ValueOf(query))));
-    }
+    public async ValueTask<SourceTable> Evaluate(Workbook workbook, string query, CancellationToken cancel) =>
+        await Evaluate(workbook, query, new MashupAnswers(Refreshing.IsWaiting), t => new SourceTable(t.Columns, t.Rows.ToList()) { Result = t.Result }, cancel).ConfigureAwait(true);
 
-    /// <summary>Does a piece of the evaluation. Its error is said as Excel says it: [Expression.Error] The name 'x' wasn't recognized.</summary>
-    static T Said<T>(Func<T> work)
+    /// <summary>Evaluates a query, and makes something of its table.</summary>
+    /// <param name="answers">What sources answered to other queries of the refresh.</param>
+    /// <param name="take">Reads what it wants of the rows, which are worked out only then; done again as often as an answer of a source was missing.</param>
+    public static Task<T> Evaluate<T>(Workbook workbook, string query, MashupAnswers answers, Func<SourceTable, T> take, CancellationToken cancel) =>
+        Run(workbook, answers, engine => take(Table(query, engine.ValueOf(query))), cancel);
+
+    /// <summary>
+    /// Does something with an engine that knows the queries of a workbook. An error of a formula is said as Excel says it:
+    /// [Expression.Error] The name 'x' wasn't recognized.
+    /// </summary>
+    public static async Task<T> Run<T>(Workbook workbook, MashupAnswers answers, Func<MashupEngine, T> work, CancellationToken cancel)
     {
         try
         {
-            return work();
+            // Each query is a run of its own, as in Excel: two that use a third evaluate it twice.
+            return await answers.Run(workbook.Queries.Host, engine =>
+            {
+                if (workbook.Queries.Current is { } queries)
+                    engine.Load(queries.Section);
+                return work(engine);
+            }, cancel).ConfigureAwait(true);
         }
         catch (MException error)
         {
@@ -39,7 +46,7 @@ sealed class MashupEvaluator : IQueryEvaluator
     /// </summary>
     static SourceTable Table(string query, MValue value)
     {
-        var result = value.Kind switch { MKind.Null => QueryResult.Null, _ when Enum.TryParse<QueryResult>(value.Kind.ToString(), out var named) => named, _ => QueryResult.Other };
+        var result = Previewing.KindOf(value);
         switch (value)
         {
             case MTable table:
@@ -59,25 +66,38 @@ sealed class MashupEvaluator : IQueryEvaluator
     {
         // What no cell shows is not worked out.
         var shown = types.Select(t => TypeOf(t) != SourceType.Hidden).ToArray();
-        using var rows = Said(() => table.Rows.GetEnumerator());
-        while (Said(rows.MoveNext))
+        using var rows = table.Rows.GetEnumerator();
+        while (rows.MoveNext())
         {
-            var row = rows.Current;
+            object?[] cells;
+            try
+            {
+                cells = Cells(rows.Current);
+            }
+            catch (MashupMissing)
+            {
+                Ahead.Look(rows, row => Cells(row));
+                throw;
+            }
+            yield return cells;
+        }
+
+        object?[] Cells(MRecord row)
+        {
             var cells = new object?[types.Length];
             for (var i = 0; i < cells.Length; i++)
             {
                 if (shown[i])
                     cells[i] = Cell(row[i], types[i]);
             }
-            yield return cells;
+            return cells;
         }
     }
 
     static IEnumerable<object?[]> Rows(MList list)
     {
-        using var items = Said(() => list.Items.GetEnumerator());
-        while (Said(items.MoveNext))
-            yield return [Cell(items.Current, MType.Any)];
+        foreach (var item in list.Items)
+            yield return [Cell(item, MType.Any)];
     }
 
     /// <summary>
@@ -130,7 +150,8 @@ sealed class MashupEvaluator : IQueryEvaluator
         return to != 0 ? number.TryWhole(out var whole) && whole >= from && whole <= to : type is not ("Decimal.Type" or "Percentage.Type" or "Currency.Type") || number.TryDecimal(out _);
     }
 
-    static SourceType TypeOf(MType type) => type.Base switch
+    /// <summary>What the values of a column of a type are, for a sheet.</summary>
+    internal static SourceType TypeOf(MType type) => type.Base switch
     {
         MTypeBase.None or MTypeBase.AnyNonNull => SourceType.Any,
         MTypeBase.Logical => SourceType.Logical,

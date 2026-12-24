@@ -13,9 +13,10 @@ namespace FreeSlate.Xlsx.Queries;
 /// from this class, overrides what it gives, and puts it into <see cref="WorkbookQueries.Host"/>.
 /// </summary>
 /// <remarks>
-/// A formula waits for the answer, and the thread it is evaluated on with it, in <see cref="Workbook.RefreshAsync"/> too. A
-/// source that asks the user has to do it before, or on another thread, and in a browser, where nothing can wait, it has to
-/// have the answer at hand.
+/// A source may take its time. Where the workbook is refreshed or a query loaded asynchronously, the thread is the program's
+/// meanwhile, so that a source can ask the user and works in a browser; the query is evaluated again with the answer at
+/// hand. <see cref="Workbook.Refresh"/> and its like have the thread wait. What several formulas and queries of a refresh want
+/// is asked for once.
 /// </remarks>
 public class QueryHost(Workbook workbook) : IMashupHost
 {
@@ -24,9 +25,6 @@ public class QueryHost(Workbook workbook) : IMashupHost
 
     /// <summary>The workbook the queries belong to.</summary>
     public Workbook Workbook { get; } = workbook ?? throw new ArgumentNullException(nameof(workbook));
-
-    /// <summary>The refresh that goes on.</summary>
-    internal CancellationToken Cancellation { get; set; }
 
     /// <summary>The workbook whose tables and names the queries read (<c>Excel.CurrentWorkbook</c>).</summary>
     public virtual Workbook? CurrentWorkbook => Workbook;
@@ -48,24 +46,24 @@ public class QueryHost(Workbook workbook) : IMashupHost
     public virtual TimeZoneInfo TimeZone => TimeZoneInfo.Local;
 
     /// <summary>The content of a file, which a source gives by its path (<see cref="IConnectionSource.Fetch"/>).</summary>
-    public virtual byte[] ReadFile(string path) =>
-        Ask(s => s.Fetch(new(null, path, "", []) { Function = "File.Contents" }, Cancellation).AsTask()) ?? throw IMashupHost.Refused("the file " + path, MText.Of(path));
+    public virtual async ValueTask<byte[]> ReadFile(string path, CancellationToken cancel) =>
+        await Ask(s => s.Fetch(new(null, path, "", []) { Function = "File.Contents" }, cancel), cancel).ConfigureAwait(true) ?? throw IMashupHost.Refused("the file " + path, MText.Of(path));
 
     /// <summary>What lies in a folder: no source of connections can tell.</summary>
-    public virtual IEnumerable<MashupFile> ReadFolder(string path) => throw IMashupHost.Refused("the folder " + path, MText.Of(path));
+    public virtual ValueTask<IReadOnlyList<MashupFile>> ReadFolder(string path, CancellationToken cancel) => throw IMashupHost.Refused("the folder " + path, MText.Of(path));
 
     /// <summary>
     /// What the web answers: the bytes a source has for the address (<see cref="IConnectionSource.Fetch"/>), as an answer
     /// without headers. Formulas that ask for nothing but headers get none.
     /// </summary>
-    public virtual MashupResponse Send(MashupRequest request)
+    public virtual async ValueTask<MashupResponse> Send(MashupRequest request, CancellationToken cancel)
     {
         ArgumentNullException.ThrowIfNull(request);
         var asked = new ConnectionRequest(null, request.Url, request.Content is { } sent ? Encoding.UTF8.GetString(sent) : "", [])
         {
             Function = request.IsBrowsed ? "Web.BrowserContents" : "Web.Contents", Web = request,
         };
-        return request.Method != "HEAD" && Ask(s => s.Fetch(asked, Cancellation).AsTask()) is { } bytes ? new MashupResponse(bytes)
+        return request.Method != "HEAD" && await Ask(s => s.Fetch(asked, cancel), cancel).ConfigureAwait(true) is { } bytes ? new MashupResponse(bytes)
             : throw IMashupHost.Refused("the address " + request.Url, MText.Of(request.Url));
     }
 
@@ -75,13 +73,13 @@ public class QueryHost(Workbook workbook) : IMashupHost
     /// reads (<see cref="IConnectionSource.Read"/>). A source cannot list the tables of a database: a formula that looks for
     /// one there is refused, unless a program overrides this (<see cref="MashupTables.Database"/>).
     /// </summary>
-    public virtual MValue Connect(string function, IReadOnlyList<MValue> arguments)
+    public virtual async ValueTask<MValue> Connect(string function, IReadOnlyList<MValue> arguments, CancellationToken cancel)
     {
         ArgumentNullException.ThrowIfNull(arguments);
         if (DatabaseCall.Of(function, arguments) is not { } database)
             throw IMashupHost.Refused(function);
         if (database.Command != null)
-            return Read(database, []);
+            return await Read(database, [], cancel).ConfigureAwait(true);
         var tables = MTable.Stream(MashupTables.Database([]).Layout, () => throw IMashupHost.Refused($"the tables of {function}"));
         databases.Add(tables, database);
         return tables;
@@ -92,14 +90,14 @@ public class QueryHost(Workbook workbook) : IMashupHost
     /// "select …", {1, "a"})</c>): the table a source reads. Values for parameters go by their places, as those of a connection
     /// do; ones with names are refused.
     /// </summary>
-    public virtual MValue? NativeQuery(MValue target, string query, MValue parameters, MValue options)
+    public virtual async ValueTask<MValue?> NativeQuery(MValue target, string query, MValue parameters, MValue options, CancellationToken cancel)
     {
         if (!databases.TryGetValue(target, out var database))
             return null;
         return parameters switch
         {
-            MNull => Read(database with { Command = query }, []),
-            MList list => Read(database with { Command = query }, [.. list.Values.Select(Parameter)]),
+            MNull => await Read(database with { Command = query }, [], cancel).ConfigureAwait(true),
+            MList list => await Read(database with { Command = query }, [.. list.Values.Select(Parameter)], cancel).ConfigureAwait(true),
             _ => throw IMashupHost.Refused("a query whose parameters have names", parameters),
         };
 
@@ -113,27 +111,27 @@ public class QueryHost(Workbook workbook) : IMashupHost
         };
     }
 
-    MTable Read(DatabaseCall database, IReadOnlyList<CellValue> parameters)
+    async ValueTask<MTable> Read(DatabaseCall database, IReadOnlyList<CellValue> parameters, CancellationToken cancel)
     {
         var asked = new ConnectionRequest(null, database.Source, database.Command!, parameters) { Function = database.Function };
-        return Ask(async s => await s.Read(asked, Cancellation).ConfigureAwait(false) is { } table ? Table(table) : null) ?? throw IMashupHost.Refused($"{database.Function} ({database.Source})");
+        return Table(await Ask(s => s.Read(asked, cancel), cancel).ConfigureAwait(true) ?? throw IMashupHost.Refused($"{database.Function} ({database.Source})"));
     }
 
     /// <summary>
     /// Asks the sources in turn until one knows what is asked for; null where none does. What a source says of its failure is
     /// an error of the formula, which may go on from there (<c>try … otherwise</c>).
     /// </summary>
-    T? Ask<T>(Func<IConnectionSource, Task<T?>> ask) where T : class
+    async ValueTask<T?> Ask<T>(Func<IConnectionSource, ValueTask<T?>> ask, CancellationToken cancel) where T : class
     {
-        foreach (var source in Workbook.Connections.Sources)
+        foreach (var source in Workbook.Connections.Sources.ToList())
         {
             try
             {
-                if (Refreshing.Wait(() => ask(source).WaitAsync(Cancellation)) is { } answer)
+                if (await ask(source).ConfigureAwait(true) is { } answer)
                     return answer;
             }
             catch (Exception error) when (error is not (MException or IOException or UnauthorizedAccessException or HttpRequestException or TimeoutException or SecurityException)
-                && !Cancellation.IsCancellationRequested)
+                && !cancel.IsCancellationRequested)
             {
                 throw new MException("DataSource.Error", error.Message);
             }

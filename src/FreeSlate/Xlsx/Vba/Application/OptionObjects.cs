@@ -192,15 +192,14 @@ sealed class PivotLayoutOptionsObject(ExcelApplication excel) : ApplicationPart(
     public override VbaType Type => Described;
 }
 
-/// <summary>RTD: servers of values that change by themselves. There is none here, and nothing to refresh.</summary>
+/// <summary>RTD: servers of values that change by themselves. What stands for them is the source of each workbook's live values (<see cref="LiveValues"/>).</summary>
 sealed class RealTimeObject(ExcelApplication excel) : ApplicationPart(excel)
 {
     public static readonly VbaType Described = VbaType.Of<RealTimeObject>("RTD", t =>
     {
         t.Kept("ThrottleInterval As Long", 2000);
-        t.Method("RefreshData", _ => { });
-        t.Method("RestartServers", _ => { });
-        t.Harmless("RefreshData, RestartServers");
+        t.Method("RefreshData", o => o.Excel.RenewLive(anew: false));
+        t.Method("RestartServers", o => o.Excel.RenewLive(anew: true));
         t.Inherits(Shared);
     });
 

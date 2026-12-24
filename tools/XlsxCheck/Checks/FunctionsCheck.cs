@@ -524,8 +524,8 @@ public static class FunctionsCheck
         {
             var theirs = !told ? null : rich.ValueKind == JsonValueKind.Array ? rich[i].GetString() : rich.GetString();
             var mine = SortFilterSteps.RichText(sheet, filled.Row + i / filled.Columns, filled.Column + i % filled.Columns);
-            // The older answers do not tell that an error is one of the newer, rich ones.
-            if (theirs != mine && !(!told && sheet[filled.Row + i / filled.Columns, filled.Column + i % filled.Columns].Error >= CellError.Spill))
+            // The older answers do not tell that an error is one of the newer, rich ones; a column was too narrow for others.
+            if (theirs != mine && !(theirs is ['#', ..] && theirs.Trim('#').Length == 0 && mine != null) && !(!told && sheet[filled.Row + i / filled.Columns, filled.Column + i % filled.Columns].Error >= CellError.Spill))
                 return $"{(filled.Count > 1 ? $"item {i + 1}: " : "")}Excel's rich value shows {theirs ?? "(none)"}, the engine's {mine ?? "(none)"}";
         }
         return null;

@@ -43,6 +43,21 @@ public sealed class QueryStep
         set => Change(formula => formula.MoveStep(name, value));
     }
 
+    /// <summary>
+    /// Evaluates the query up to this step and gives what it makes, as Excel's query editor does where the step is
+    /// chosen. What is wrong with the steps behind it does not matter.
+    /// </summary>
+    /// <param name="options">What the preview is to show; null for the first 1,000 rows and a profile of their columns.</param>
+    /// <param name="cancel">Ends the evaluation.</param>
+    public Task<QueryPreview> PreviewAsync(PreviewOptions? options = null, CancellationToken cancel = default)
+    {
+        _ = Now;
+        return Previewing.Look(steps.Query, name, MashupNames.Text(name), options, cancel);
+    }
+
+    /// <summary>Does what <see cref="PreviewAsync"/> does and waits for it (in a browser only the other one works with sources that take their time).</summary>
+    public QueryPreview Preview(PreviewOptions? options = null, CancellationToken cancel = default) => Refreshing.Wait(() => PreviewAsync(options, cancel));
+
     /// <summary>Takes the step out of the query; what worked on it works on the step before it.</summary>
     /// <exception cref="InvalidOperationException">It is the only step, or the first one and others work on it.</exception>
     public void Delete() => Change(formula => formula.RemoveStep(name));

@@ -10,10 +10,13 @@ readonly record struct RichKey(string Name, string Type);
 sealed class RichStructure
 {
     public const string EntityType = "_entity", AnnotatedType = "_primitivewithmetadata", ErrorType = "_error", LocalImageType = "_localImage", WebImageType = "_webimage",
-        LinkType = "_hyperlink", FormattedNumberType = "_formattednumber", ArrayType = "_array";
+        LinkType = "_hyperlink", FormattedNumberType = "_formattednumber", ArrayType = "_array", PythonType = "_python";
 
     /// <summary>The keys that say how a value is shown ([MS-XLSX] 2.4.1, special keys).</summary>
     public const string DisplayString = "_DisplayString", Icon = "_Icon", Flags = "_Flags", Format = "_Format", Display = "_Display";
+
+    /// <summary>The keys of an object of Python: what it says of itself, and the name of its class, which the cell shows (measured).</summary>
+    public const string PythonText = "Python_str", PythonClass = "Python_typeName", PythonBasic = "basicValue";
 
     /// <summary>The keys of a picture in a cell.</summary>
     public const string LocalImage = "_rvRel:LocalImageIdentifier", WebImage = "WebImageIdentifier", CalcOrigin = "CalcOrigin", Description = "Text",
@@ -25,6 +28,7 @@ sealed class RichStructure
     public static readonly RichStructure Error = new(ErrorType, [new("errorType", "i"), new("subType", "i")]);
     public static readonly RichStructure LocalPicture = new(LocalImageType, [new(LocalImage, "i"), new(CalcOrigin, "i")]);
     public static readonly RichStructure DescribedPicture = new(LocalImageType, [new(LocalImage, "i"), new(CalcOrigin, "i"), new(Description, "s")]);
+    public static readonly RichStructure PythonObject = new(PythonType, [new(PythonText, "s"), new("Python_type", "s"), new(PythonClass, "s")]);
     public static readonly RichStructure FieldError = new(ErrorType, [new("errorType", "i"), new("field", "s"), new("subType", "i")]);
 
     readonly Dictionary<string, int> places;
@@ -44,6 +48,8 @@ sealed class RichStructure
             AnnotatedType => RichKind.Annotated,
             ArrayType => RichKind.Array,
             ErrorType => RichKind.Error,
+            // An object that is a number, a text or a logical value shows as such (measured), all others the name of their class.
+            PythonType when keys.Any(k => k.Name == PythonBasic) => RichKind.Annotated,
             _ => RichKind.Other,
         };
         // Of keys that differ in nothing but their case the first counts (measured).

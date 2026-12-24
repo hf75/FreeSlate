@@ -6,7 +6,7 @@ namespace FreeSlate;
 public sealed partial class Workbook
 {
     /// <summary>The host's functions by name, as given.</summary>
-    Dictionary<string, (string Name, HostFunction Function, string? Group)>? hostFunctions;
+    Dictionary<string, (string Name, string? Group)>? hostFunctions;
 
     /// <summary>The names of functions Excel does not have, as formulas typed into the workbook wrote them first.</summary>
     Dictionary<string, string>? spellings;
@@ -22,12 +22,30 @@ public sealed partial class Workbook
     /// <exception cref="ArgumentException">The name is no name a function can have.</exception>
     public void RegisterFunction(string name, HostFunction function, string? group = null)
     {
-        ArgumentNullException.ThrowIfNull(name);
         ArgumentNullException.ThrowIfNull(function);
+        Register(name, Hosted(function), group);
+    }
+
+    /// <summary>
+    /// Gives the formulas of the workbook a function of the host's whose answer takes a while: what a service on the web gives, such as those behind
+    /// Excel's own TRANSLATE, STOCKHISTORY and COPILOT, which the engine leaves to the program.
+    /// </summary>
+    /// <inheritdoc cref="RegisterFunction(string, HostFunction, string?)"/>
+    public void RegisterFunction(string name, AsyncHostFunction function, string? group = null)
+    {
+        ArgumentNullException.ThrowIfNull(function);
+        Register(name, Hosted(name, function), group);
+    }
+
+    void Register(string name, Call function, string? group)
+    {
+        ArgumentNullException.ThrowIfNull(name);
         if (!FunctionName(name))
             throw new ArgumentException($"'{name}' is no name of a function.", nameof(name));
-        (hostFunctions ??= new Dictionary<string, (string, HostFunction, string?)>(StringComparer.OrdinalIgnoreCase))[name] = (name, function, group);
-        Calculator.Register(name, Hosted(function));
+        (hostFunctions ??= new Dictionary<string, (string, string?)>(StringComparer.OrdinalIgnoreCase))[name] = (name, group);
+        // What one under the name answered before counts no longer.
+        Calculator.Answers.Clear(k => k is FunctionKey { Name: var known } && known.Equals(name, StringComparison.OrdinalIgnoreCase));
+        Calculator.Register(name, function);
         Edited();
     }
 
@@ -88,13 +106,10 @@ public sealed partial class Workbook
     Call Hosted(HostFunction function) => (ref Args args) =>
     {
         var evaluator = args.E;
-        var given = new FunctionArgument[args.Count];
-        for (var i = 0; i < given.Length; i++)
-            given[i] = FunctionArgument.Of(evaluator, args[i]);
         FunctionResult result;
         try
         {
-            result = function(new FunctionCall(evaluator.Sheet, evaluator.Row, evaluator.Column, given));
+            result = function(new FunctionCall(evaluator.Sheet, evaluator.Row, evaluator.Column, Given(ref args)));
         }
         catch (Exception)
         {
@@ -103,6 +118,35 @@ public sealed partial class Workbook
         }
         return result.ToValue(this);
     };
+
+    /// <summary>The same for one that answers after a while.</summary>
+    Call Hosted(string name, AsyncHostFunction function) => (ref Args args) =>
+    {
+        var evaluator = args.E;
+        var given = Given(ref args);
+        var call = new FunctionCall(evaluator.Sheet, evaluator.Row, evaluator.Column, given);
+        return Calculator.Answers.Read(evaluator, new FunctionKey(name, given), cancel => Answer(function, call, cancel));
+    };
+
+    async ValueTask<Value> Answer(AsyncHostFunction function, FunctionCall call, CancellationToken cancel)
+    {
+        try
+        {
+            return (await function(call, cancel).ConfigureAwait(false)).ToValue(this);
+        }
+        catch (Exception)
+        {
+            return Value.BadValue;
+        }
+    }
+
+    static FunctionArgument[] Given(ref Args args)
+    {
+        var given = new FunctionArgument[args.Count];
+        for (var i = 0; i < given.Length; i++)
+            given[i] = FunctionArgument.Of(args.E, args[i]);
+        return given;
+    }
 
     /// <summary>Letters, digits, points and underscores, beginning with a letter or an underscore.</summary>
     static bool FunctionName(string name)

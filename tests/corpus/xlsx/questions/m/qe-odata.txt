@@ -1,0 +1,127 @@
+# A service of the protocol OData, that of tools/XlsxCheck/Mashup/MashupOData.cs. Its customers have orders, which have
+# customers: what is asked shows no more than the kind of what lies in a cell.
+kind := (v) => if v is table then "table" else if v is record then "record" else if v is list then "list" else if v is function then "function" else v
+flat := (t) => Table.FromRows(List.Transform(Table.ToRows(t), (r) => List.Transform(r, kind)), Table.ColumnNames(t))
+rec := (r) => Record.FromList(List.Transform(Record.FieldValues(r), kind), Record.FieldNames(r))
+schema := (t) => Table.SelectColumns(Table.Schema(t), {"Name", "TypeName", "Kind", "IsNullable"})
+service := OData.Feed("%WEB%/odata/")
+customers := OData.Feed("%WEB%/odata/Customers")
+second := OData.Feed("%WEB%/odata/Customers", null, [Implementation = "2.0"])
+
+# What it offers.
+? flat(service)
+? schema(service)
+? Table.Keys(service)
+? flat(OData.Feed("%WEB%/odata"))
+? flat(service{[Name = "Customers", Signature = "table"]}[Data])
+? flat(OData.Feed("%WEB%/odata/", null, [Implementation = "2.0"]))
+? schema(OData.Feed("%WEB%/odata/", null, [Implementation = "2.0"]))
+? flat(service{[Name = "Best"]}[Data])
+? schema(service{[Name = "Best"]}[Data])
+? Table.Keys(service{[Name = "Best"]}[Data])
+? service{[Name = "First"]}[Signature]
+? Type.FunctionParameters(Value.Type(service{[Name = "First"]}[Data]))
+? flat(service{[Name = "First"]}[Data](2))
+? service{[Name = "Total"]}[Data]
+? service{[Name = "Total"]}[Data]()
+
+# A set of entities, in pages of two.
+? flat(customers)
+? schema(customers)
+? Table.Keys(customers)
+? Table.RowCount(customers)
+? rec(customers{0})
+? customers{0}[Took]
+? customers{0}[Address]
+? Value.Type(customers{0}[Address])
+? customers{1}[Address]
+? customers{0}[Tags]
+? Value.Type(customers{0}[Tags])
+? customers{1}[Tags]
+? customers{0}[Places]
+? Value.Type(customers{0}[Places])
+? customers{0}[Color]
+? Value.Type(customers{0}[Color])
+? Value.Type(customers{0}[Code])
+? Table.SelectColumns(customers, {"Id", "Name"})
+? Table.FirstN(customers, 1)[[Id], [Name]]
+? Table.SelectRows(customers, each [Id] > 3)[[Id], [Name]]
+? flat(second)
+? schema(second)
+? second{0}[Took]
+? second{0}[Address]
+? Value.Type(second{0}[Address])
+? second{0}[Tags]
+? second{0}[Places]
+? second{0}[Color]
+? OData.Feed("%WEB%/odata/Things")
+? OData.Feed("%WEB%/odata/Things", null, true)
+? OData.Feed("%WEB%/odata/Things", null, [MoreColumns = true])
+? OData.Feed("%WEB%/odata/Things", null, [Implementation = "2.0", MoreColumns = true])
+
+# What the entities lead to.
+? flat(customers{0}[Orders])
+? schema(customers{0}[Orders])
+? Table.Keys(customers{0}[Orders])
+? flat(second{0}[Orders])
+?! rec(customers{0}[Friend])
+?! customers{0}[Friend][Name]
+?! customers{1}[Friend][Name]
+?! second{0}[Friend][Name]
+?! second{1}[Friend][Name]
+?! kind(second{1}[Friend])
+?! Table.ExpandRecordColumn(second, "Friend", {"Name"}, {"Friend.Name"})[[Id], [Friend.Name]]
+?! Table.ExpandTableColumn(customers, "Orders", {"Number", "Line"})[[Id], [Number], [Line]]
+
+# One of them, a property, a value.
+? rec(OData.Feed("%WEB%/odata/Customers(1)"))
+? rec(OData.Feed("%WEB%/odata/Best"))
+? flat(OData.Feed("%WEB%/odata/Orders"))
+? OData.Feed("%WEB%/odata/Customers(1)/Name")
+? OData.Feed("%WEB%/odata/Customers(1)/Took")
+? OData.Feed("%WEB%/odata/Customers(1)/Address")
+? OData.Feed("%WEB%/odata/Customers(1)/Tags")
+? OData.Feed("%WEB%/odata/Customers(1)/Places")
+? OData.Feed("%WEB%/odata/Customers(1)/Places", null, [Implementation = "2.0"])
+? OData.Feed("%WEB%/odata/Customers(2)/Took")
+? flat(OData.Feed("%WEB%/odata/First(count=2)"))
+? OData.Feed("%WEB%/odata/Total")
+? OData.Feed("%WEB%/odata/Customers?$top=1")[[Id], [Name]]
+? OData.Feed("%WEB%/odata/Customers?$select=Id,Name")[[Id], [Name]]
+
+# Options, and what is no answer.
+? flat(OData.Feed("%WEB%/odata/", [a = "b"]))
+? flat(OData.Feed("%WEB%/odata/", null, [ODataVersion = 3]))
+? flat(OData.Feed("%WEB%/odata/", null, [ODataVersion = 5]))
+? flat(OData.Feed("%WEB%/odata/", null, [FunctionOverloads = false]))
+? flat(OData.Feed("%WEB%/odata/", null, [OmitValues = ODataOmitValues.Nulls]))
+? flat(OData.Feed("%WEB%/odata/", null, [OmitValues = ODataOmitValues.Nulls, Implementation = "2.0"]))
+? flat(OData.Feed("%WEB%/odata/", null, [Concurrent = true, Timeout = #duration(0, 0, 1, 0), MaxUriLength = 100, EnableBatch = true]))
+? OData.Feed("%WEB%/odata/", null, [Implementation = "3.0"])
+? OData.Feed("%WEB%/odata/", null, [MaxUriLength = "a"])
+? OData.Feed("%WEB%/odata/Customers", null, [Query = [#"$top" = "3"]])[[Id], [Name]]
+? OData.Feed("%WEB%/odata/Customers", null, [Query = [#"$top" = "3"], Implementation = "2.0"])[[Id], [Name]]
+? OData.Feed("%WEB%/odata/Customers", null, [Query = [a = "3"]])[[Id], [Name]]
+? OData.Feed("%WEB%/odata/Customers?a=3")[[Id], [Name]]
+? OData.Feed("%WEB%/odata/nothing")
+? rec(OData.Feed("%WEB%/odata/Customers(9)"))
+? OData.Feed("%WEB%/odata/$metadata")
+? OData.Feed("%WEB%/answer?text=a&type=text/plain")
+? OData.Feed("%WEB%/answer?text=a")
+? OData.Feed("%WEB%/answer?text={}&type=application/json")
+? OData.Feed("%WEB%/answer?text=1&type=application/json")
+? OData.Feed("%WEB%/answer?text={""value"":[1,2]}&type=application/json")
+? OData.Feed("%WEB%/answer?text={""value"":[{""a"":1}]}&type=application/json")
+? OData.Feed("%WEB%/answer?status=500")
+? OData.Feed("%WEB%/odata/Customers(2)/Took", null, [Implementation = "2.0"])
+
+# The types of columns made of what records and tables in a column hold, which the ones above lead to.
+? Value.Type(Table.ExpandRecordColumn(#table(type table [a = [b = number, c = nullable text]], {}), "a", {"b", "c"}))
+? Value.Type(Table.ExpandRecordColumn(#table(type table [a = nullable [b = number, c = nullable text]], {}), "a", {"b", "c"}))
+? Value.Type(Table.ExpandTableColumn(#table(type table [a = table [b = number, c = nullable text]], {}), "a", {"b", "c"}))
+? Value.Type(Table.ExpandTableColumn(#table(type table [a = nullable table [b = number, c = nullable text]], {}), "a", {"b", "c"}))
+? Value.Type(Table.ExpandListColumn(#table(type table [a = {number}], {}), "a"))
+
+# A set within an entity by its own address.
+? flat(OData.Feed("%WEB%/odata/Customers(1)/Orders"))
+? flat(OData.Feed("%WEB%/odata/Customers(1)/Orders", null, [Implementation = "2.0"]))

@@ -17,11 +17,11 @@ static class MashupCheck
         public TimeZoneInfo TimeZone { get; } = TimeZoneInfo.FindSystemTimeZoneById("W. Europe Standard Time");
         public DateTimeOffset Now => new(when, TimeZone.GetUtcOffset(when));
         public Workbook? CurrentWorkbook { get; } = workbook == null ? null : Opened(Path.Combine(MashupFiles.Folder, workbook));
-        public byte[] ReadFile(string path) => Directory.Exists(Allowed(path)) ? throw new MException("Expression.Error", "This is a folder.", MText.Of(path)) : File.ReadAllBytes(path);
-        public IEnumerable<MashupFile> ReadFolder(string path) => new DirectoryInfo(Allowed(path)).EnumerateFileSystemInfos().Select(MashupFile.Of);
+        public ValueTask<byte[]> ReadFile(string path, CancellationToken cancel) => Directory.Exists(Allowed(path)) ? throw new MException("Expression.Error", "This is a folder.", MText.Of(path)) : new(File.ReadAllBytes(path));
+        public ValueTask<IReadOnlyList<MashupFile>> ReadFolder(string path, CancellationToken cancel) => new([.. new DirectoryInfo(Allowed(path)).EnumerateFileSystemInfos().Select(MashupFile.Of)]);
 
         // Beside the site made for the questions these name only addresses nobody has.
-        public MashupResponse Send(MashupRequest request)
+        public ValueTask<MashupResponse> Send(MashupRequest request, CancellationToken cancel)
         {
             var address = new Uri(request.Url);
             if (!MashupWeb.Has(address))
@@ -38,11 +38,11 @@ static class MashupCheck
             var answer = MashupWeb.Answer(new(request.Method, address.PathAndQuery, headers, request.Content ?? []));
             for (var i = 0; i < 5 && answer.Status is 301 or 302 or 303 && answer.Headers.FirstOrDefault(h => h.Name == "Location").Value is { } further; i++)
                 answer = MashupWeb.Answer(new("GET", new Uri(address, further).PathAndQuery, headers, []));
-            return new MashupResponse(answer.Content, answer.Status)
+            return new(new MashupResponse(answer.Content, answer.Status)
             {
                 Reason = answer.Reason ?? ((HttpStatusCode)answer.Status).ToString(),
                 Headers = [.. answer.Headers.Select(h => KeyValuePair.Create(h.Name, h.Value)), .. request.Method == "HEAD" || answer.Status is 204 or 304 ? [] : new[] { KeyValuePair.Create("Content-Length", answer.Content.Length.ToString(CultureInfo.InvariantCulture)) }],
-            };
+            });
         }
 
         static Workbook Opened(string path)

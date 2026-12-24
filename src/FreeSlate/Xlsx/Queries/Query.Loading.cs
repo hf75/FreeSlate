@@ -36,6 +36,17 @@ public sealed partial class Query
     /// <summary>Does what <see cref="LoadAsync"/> does and waits for it (in a browser only the other one works with sources that take their time).</summary>
     public RefreshResult Load(LoadPlace? place = null, RefreshOptions? options = null, CancellationToken cancel = default) => Refreshing.Wait(() => LoadAsync(place, options, cancel));
 
+    /// <summary>
+    /// Evaluates the query and gives its first rows as Excel's query editor shows them, with what the columns hold. Nothing is
+    /// loaded, and nothing of the workbook changes. An error of a formula is part of the preview (<see cref="QueryPreview.Error"/>).
+    /// </summary>
+    /// <param name="options">What the preview is to show; null for the first 1,000 rows and a profile of their columns.</param>
+    /// <param name="cancel">Ends the evaluation.</param>
+    public Task<QueryPreview> PreviewAsync(PreviewOptions? options = null, CancellationToken cancel = default) => Previewing.Look(this, options, cancel);
+
+    /// <summary>Does what <see cref="PreviewAsync"/> does and waits for it (in a browser only the other one works with sources that take their time).</summary>
+    public QueryPreview Preview(PreviewOptions? options = null, CancellationToken cancel = default) => Refreshing.Wait(() => PreviewAsync(options, cancel));
+
     /// <summary>What the query gave when it was loaded last.</summary>
     public QueryResult LastResult => Now.Metadata.Text(name, "ResultType") switch
     {

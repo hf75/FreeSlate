@@ -243,6 +243,9 @@ sealed class LinkRewriter(Func<SheetPrefix, SheetPrefix> change) : BookRewriter
         return With(node, changed);
     }
 
+    /// <summary>What a name behind a prefix is called where that is another program's, by whose name the link has it.</summary>
+    public Func<SheetPrefix, string, string>? Items { get; init; }
+
     /// <summary>The file a prefix without a workbook names where a sheet's name would stand (Rates.xlsx!Usd); null for a sheet.</summary>
     public Func<SheetPrefix, string?>? Files { get; init; }
 
@@ -256,7 +259,7 @@ sealed class LinkRewriter(Func<SheetPrefix, SheetPrefix> change) : BookRewriter
                 return node;
             prefix = new SheetPrefix(prefix.Text, file, null, null);
         }
-        return change(prefix) is var changed && ReferenceEquals(changed, prefix) ? node : new NameNode(changed.Text.Length == 0 ? null : changed, node.Name) { Space = node.Space };
+        return change(prefix) is var changed && ReferenceEquals(changed, prefix) ? node : new NameNode(changed.Text.Length == 0 ? null : changed, Items?.Invoke(prefix, node.Name) ?? node.Name) { Space = node.Space, Quoted = node.Quoted };
     }
 
     protected override Node Table(TableRefNode table)

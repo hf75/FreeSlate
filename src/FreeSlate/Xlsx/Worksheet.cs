@@ -258,6 +258,8 @@ public sealed partial class Worksheet
         {
             if (FormulaText.Parts(formula) is not { } parts)
                 return FormulaText.At(formula, r, c);
+            if (WorkbookPython.CallOf(this, r, c, formula) is { } python)
+                return Workbook.Python.AsFormula(python, culture);
             if (Workbook.Tables.At(this, r, c) is { } own)
                 parts = new OwnTableNames(own.Name).Of(parts);
             if (formula.Text.Contains('['))
@@ -466,7 +468,7 @@ public sealed partial class Worksheet
         cell.SetValue(CellValue.Empty);
         cell.SetFormula(new Formula(text, row, column));
         // Excel marks a formula it calculates every time in the file (ca, measured).
-        if (Volatility.Calls(text, row, column))
+        if (Volatility.Calls(text, row, column, Workbook))
             cell.Flags |= CellFlags.Always;
         else
             cell.Flags &= ~CellFlags.Always;

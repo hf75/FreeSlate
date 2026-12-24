@@ -744,7 +744,7 @@ static class ListLibrary
         {
             // The numbers are made as they are asked for: a list may be told to have two thousand million of them. Who reads
             // it again finds the same ones.
-            var (count, seed, cancel) = (Count(c, 0), c.Has(1) ? c.Whole(1) : Random.Shared.Next(), c.Engine.Cancellation);
+            var (count, seed, cancel) = (Count(c, 0), c.Has(1) ? c.Whole(1) : c.Engine.Answers.Random.Next(), c.Engine.Cancellation);
             return MList.Stream(Numbers);
 
             IEnumerable<MReference> Numbers()

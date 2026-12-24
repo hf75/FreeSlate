@@ -1,6 +1,7 @@
 using System.Buffers;
 using System.Globalization;
 using System.Net;
+using System.Security.Cryptography;
 using System.Text;
 
 namespace FreeSlate.Mashup;
@@ -80,7 +81,7 @@ static class WebSource
         var known = new HashSet<int>((options.Option("ManualStatusHandling") as MList)?.Values.Select(Call.Whole) ?? []);
         var request = new Once<MashupRequest>(() => new MashupRequest
         {
-            Url = url, Source = Place(address), Method = method, Content = content?.Bytes, Cancellation = call.Engine.Cancellation,
+            Url = url, Source = Place(address), Method = method, Content = content?.Bytes,
             Headers = Sent(call, Said<MRecord>("Headers", MType.Record) ?? MRecord.Empty), Timeout = Said<MDuration>("Timeout", MType.Named["Duration.Type"])?.Length, ApiKeyName = (options.Option("ApiKeyName") as MText)?.Text,
             IsRetry = options.Option("IsRetry") is MLogical { IsTrue: true }, NotInCacheKey = [.. (options.Option("ExcludedFromCacheKey") as MList)?.Values.OfType<MText>().Select(t => t.Text) ?? []],
         });
@@ -110,10 +111,23 @@ static class WebSource
     /// </summary>
     static MashupResponse Got(Call call, MashupRequest request)
     {
-        var answers = call.Engine.Answers;
-        if (request.IsRetry || answers.Of(request) is not { } answer)
-            answers.Keep(request, answer = call.Ask(new Uri(request.Url).Scheme is "ftp" ? Detail(request, "") : MText.Of(request.Url), h => h.Send(request)));
+        var answer = call.Ask(new Uri(request.Url).Scheme is "ftp" ? Detail(request, "") : MText.Of(request.Url), Key(request), (h, cancel) => h.Send(request, cancel), request.IsRetry,
+            a => a.Status is >= 200 and < 300, a => a.Content.Length);
         return answer.Status is not (401 or 403) ? answer : throw MException.NotLetIn($"\"{request.Url}\" does not let the user in ({answer.Status}).", Detail(request, ""));
+    }
+
+    /// <summary>What makes two requests the same: all but the headers the formula says make no difference.</summary>
+    static string Key(MashupRequest request)
+    {
+        var key = new StringBuilder(request.IsBrowsed ? "page" : request.Method).Append(' ').Append(request.Url);
+        foreach (var (name, value) in request.Headers)
+        {
+            if (!request.NotInCacheKey.Contains(name, StringComparer.OrdinalIgnoreCase))
+                key.Append('\n').Append(name).Append(':').Append(value);
+        }
+        if (request.Content != null)
+            key.Append("\n\n").Append(Convert.ToHexString(SHA256.HashData(request.Content)));
+        return key.ToString();
     }
 
     /// <summary>
@@ -331,21 +345,21 @@ static class WebSource
         var selector = wait?.Option("Selector") is { } wanted ? Text(wanted) : null;
         var request = new MashupRequest
         {
-            Url = url, Source = url, IsBrowsed = true, WaitForSelector = selector, ApiKeyName = options.Option("ApiKeyName") is { } key ? Text(key) : null, Cancellation = call.Engine.Cancellation,
+            Url = url, Source = url, IsBrowsed = true, WaitForSelector = selector, ApiKeyName = options.Option("ApiKeyName") is { } key ? Text(key) : null,
             Timeout = (wait?.Option("Timeout") as MDuration)?.Length ?? (selector != null ? TimeSpan.FromSeconds(30) : null),
         };
-        var answer = call.Ask(Failed(0, "Unknown"), h =>
+        var answer = call.Ask(Failed(0, "Unknown"), Key(request) + "\n" + selector, async (h, cancel) =>
         {
             try
             {
-                return h.Send(request);
+                return await h.Send(request, cancel).ConfigureAwait(true);
             }
             catch (Exception error) when (error is HttpRequestException or TimeoutException)
             {
                 throw new MException("DataSource.Error", error.Message, Failed(0, error is not HttpRequestException web ? "Timeout"
                     : web.HttpRequestError == HttpRequestError.NameResolutionError ? "HostNameNotResolved" : web.HttpRequestError == HttpRequestError.ConnectionError ? "CannotConnect" : "Unknown"));
             }
-        });
+        }, isGood: a => a.Status is >= 200 and < 300, length: a => a.Content.Length);
         if (answer.Status is < 200 or >= 300)
             throw new MException("DataSource.Error", $"\"{url}\" gave no page ({answer.Status}): {answer.Reason}".TrimEnd(' ', ':'), Failed(answer.Status, "Unknown"));
         var kind = Kind(answer);

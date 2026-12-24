@@ -16,7 +16,7 @@ static class TableGroups
     /// <summary>The tables are looked at at once, for their columns; their rows when they are needed. One table alone stays what it is, with its keys.</summary>
     static MTable Combined(Call call)
     {
-        MTable[] tables = [.. call.List(0).Values.Select(t => t as MTable ?? throw MException.NotOfType(t, MType.Table))];
+        MTable[] tables = [.. Ahead.Values(call.List(0)).Select(t => t as MTable ?? throw MException.NotOfType(t, MType.Table))];
         if (call.Has(1))
             return AppendedTable.Of(TableTools.Layout(call[1], () => 0), tables);
         return tables switch

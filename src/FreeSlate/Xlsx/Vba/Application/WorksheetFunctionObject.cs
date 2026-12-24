@@ -11,7 +11,12 @@ sealed class WorksheetFunctionObject(ExcelApplication excel) : ApplicationPart(e
     public static readonly VbaType Described = VbaType.Of<WorksheetFunctionObject>("WorksheetFunction", t =>
     {
         foreach (var function in SheetFunction.All)
-            t.Method(function.Signature, (o, a) => o.Excel.Work(function, a, isTyped: true));
+        {
+            if (function.Waits)
+                t.Method(function.Signature, (o, a) => o.Excel.WorkAsync(function, a, isTyped: true));
+            else
+                t.Method(function.Signature, (o, a) => o.Excel.Work(function, a, isTyped: true));
+        }
         t.Refused("_WSFunction, Dummy19, Dummy21", "it was never documented");
         t.Inherits(Shared);
     });
@@ -27,6 +32,9 @@ sealed class SheetFunction
 
     /// <summary>The signature for the description of WorksheetFunction: that of the library, but what has to be cells is checked by the function itself, whose errors are others.</summary>
     public string Signature { get; }
+
+    /// <summary>Whether its answer may be a while in coming.</summary>
+    public bool Waits => Name == "WebService";
 
     /// <summary>The function; null for one the engine does not have.</summary>
     public Function? Function { get; }

@@ -112,6 +112,10 @@ static partial class MashupOData
                 {
                     "Orders" => Set("Orders", [.. Orders().Where(o => o.Customer == id).Select(o => o.Order)], 100),
                     "Friend" => id == 1 ? One("Customers/$entity", Customers()[1]) : new(204, []),
+                    // A value with properties stands there itself, any other as "value".
+                    var property when customer[property] is JsonObject inner => One($"Customers({id})/{property}", inner),
+                    // Null is no content.
+                    var property when customer.ContainsKey(property) && customer[property] == null => new(204, []),
                     var property when customer.ContainsKey(property) => One($"Customers({id})/{property}", new() { ["value"] = customer[property]?.DeepClone() }),
                     _ => Failed(404, "There is no such property."),
                 };
@@ -121,6 +125,8 @@ static partial class MashupOData
                 return One("Customers/$entity", Customers()[key.Contains('A') ? 0 : 2]);
             case "Things":
                 return Set("Things", Things(), 100);
+            case "Best" when parts.Length > 1:
+                return Set("Orders", [.. Orders().Where(o => o.Customer == 1).Select(o => o.Order)], 100);
             case "Best":
                 return One("Best", Customers()[0]);
             case "First":

@@ -1,3 +1,5 @@
+using FreeSlate.Mashup;
+
 namespace FreeSlate.Xlsx.Queries;
 
 // Fetching the rows of one place anew.
@@ -20,7 +22,7 @@ public sealed partial class QueryTable
         var connection = Connection ?? throw new InvalidOperationException($"The workbook has the connection of {Name} no more.");
         options?.Progress?.Report(connection);
         Workbook.Recalculate();
-        var fetched = await Fetching.Fetch(connection, cancel).ConfigureAwait(true);
+        var fetched = await Fetching.Fetch(connection, new MashupAnswers(Refreshing.IsWaiting), cancel).ConfigureAwait(true);
         cancel.ThrowIfCancellationRequested();
         if (options?.Step is { } step)
             Workbook.History.Begin(step);
