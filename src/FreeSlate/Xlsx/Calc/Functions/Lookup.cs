@@ -228,6 +228,8 @@ static partial class Functions
             {
                 Kind.Number => Pivot.PivotValue.FromNumber(item.Number),
                 Kind.Logical => Pivot.PivotValue.FromLogical(item.Number != 0),
+                // An argument left out is the blank item, as Excel writes it for a cell pointed at (PivotTable.DataFormula).
+                Kind.Missing => Pivot.PivotValue.Missing,
                 _ => Pivot.PivotValue.FromText(Name(e, item)),
             }));
         }

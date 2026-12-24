@@ -1862,11 +1862,16 @@ areas:
         status: partial
         strategy: >-
           Calculated fields and items are made and calculated, and listed on a sheet as Excel does
-          (PivotTable.ListFormulas). Members and sets of OLAP sources are kept.
+          (PivotTable.ListFormulas). Tables on the workbook's data model have named sets (PivotTable.AddSet, Sets,
+          PivotSet; Pivot/Model/PivotSet): members, or tuples of several columns, by an expression in MDX, shown on the
+          rows or columns like a field, with a total where the set holds the member of all, in the model's order or
+          their own. Held against Excel by make/57-model-sets and `XlsxCheck small modelmore`. Left: sets that hold
+          measures. Members and measures calculated in MDX are kept.
         office: >-
           A field with calculated items keeps the items its source no longer has; with the cache told to keep none
           (PivotCache.MissingItemsLimit 0) a formula that counts one reads #NAME? in its place. Such a field is
-          refused as a filter.
+          refused as a filter. On the workbook's data model Excel makes sets, but refuses calculated members and
+          measures: there these are DAX's. A set cannot stand beside a field its members are of, nor above the table.
 
       - id: pivot.filters
         title: Pivot filters and sorting by value
@@ -1997,11 +2002,20 @@ areas:
           several items, items opened and closed, measures and implicit measures, values in columns or rows, label,
           value, date and top filters, orders, shares, items without data, slicers and timelines.
           PivotTable.ShowDetails puts the rows behind a value on a sheet, ConvertToFormulas makes cube functions of a
-          report. Each layout asks the model in MDX (PivotTable.Mdx). Held against Excel by script
-          make/41-model-pivots, and without it by `XlsxCheck small modelpivots`. Reports on other OLAP cubes are shown
-          with the cells the file has; a layout takes their items and values from Workbook.PivotAnswers. Left: named
-          sets, pictures of key figures, groups of dates made in the model, member properties, period filters that
-          move with the day.
+          report. GETPIVOTDATA finds values by the names of MDX (Pivot/Model/ModelLookup), and PivotTable.DataFormula
+          gives the call Excel writes for a value somebody points at, for tables of records too. GroupDates and
+          PivotTable.AddDateFields have the model tell the years, quarters and months of a column of dates, in
+          calculated columns with Excel's names and formulas that the workbook lists (x16:modelTimeGroupings); filters
+          for periods that move with the day ask for them again when the table is refreshed (Pivot/Model/ModelDates).
+          PivotTable.DrillTo shows an item by another field, as Quick Explore does. Each layout asks the model in MDX
+          (PivotTable.Mdx). Held against Excel by the scripts make/41-model-pivots, make/55-model-lookup,
+          make/56-model-dates and make/59-model-jumps, and without it by `XlsxCheck small modelpivots` and `small
+          modelmore`. Reports on other OLAP cubes are shown with the cells the file has; a layout takes their items and
+          values from Workbook.PivotAnswers. Left: pictures of key figures, member properties.
+        office: >-
+          Excel lists the unique names of a field's members in the cache (x15:cachedUniqueNames) only where they do not
+          follow from the values: texts, logical values, decimal numbers and days have no list ([Orders].[Part].&[1.E-1]
+          is that of 0.1, & alone that of a blank); whole numbers, days with a time and the levels of a hierarchy have.
 
       - id: pivot.whatIf
         title: What-if analysis on OLAP pivot tables
@@ -2023,20 +2037,25 @@ areas:
                    x15:pivotTableReference]
         priority: P3
         difficulty: 3
-        status: partial
+        status: done
         strategy: >-
           Workbook.SheetlessPivotTables reads them; their cells stand on a sheet of their own that is none of the
           workbook's, made of the lines and the values the part keeps, and charts show the values they hold
-          (Pivot/PivotAnswers, SheetlessCharts, `XlsxCheck small pivot`). With something that calculates the values
-          (Workbook.PivotAnswers) or with records in the cache they are laid out anew, their values kept and their
-          charts given them; Excel opens such a file and shows the chart with the new values. Still to do: making
-          them, and calculating their values from the data model.
+          (Pivot/PivotAnswers, SheetlessCharts, `XlsxCheck small pivot`). Worksheet.AddPivotChart makes a chart on the
+          data model with a table behind it (Chart.PivotTable, Pivot/Model/ModelCharts), whose fields, filters, sets and
+          groups change as those of a table on a sheet; the model calculates the values, a refresh renews them, and the
+          chart gets its series and categories. The table goes with its last chart. A binary workbook holds the values
+          and formats in the records Excel writes (Xlsb/Shapes/PivotValues). Held against Excel by
+          make/58-model-charts, whose files Excel opens and saves with the same content. Left: the numbers under which
+          Excel keeps the looks of series that come back (x:chartFormats), a copied chart shows the table of the first.
         office: >-
           Excel makes one for a chart on the data model that has no table on a sheet; for a cache of a range it
           refuses a chart without a table. The workbook names the part in x15:pivotTableReferences and its cache in
           x15:pivotCaches, the values are a row for each line of rowItems with a cell for each of colItems, and the
           chart names the table in c15:pivotSource and holds the values as literals: a series for each column but the
-          totals.
+          totals. The names of several row fields are one category with the innermost first; without a value there are
+          series only where both rows and columns have fields. Points by two numbers, bubbles and stocks are refused;
+          the kinds of 2016 its commands refuse, too, though its object model makes an empty one.
 
   - id: external
     title: External data
@@ -5159,9 +5178,11 @@ areas:
           (DataModel.AddTable) and queries go into it and are refreshed with it (DataModel.Refresh, Workbook.Refresh),
           which every change of the model, its connections and hidden names can be undone together with. Pivot tables
           and cube functions ask it for their values. Held against Excel by script make/40-model and `XlsxCheck small
-          modeluse`.
+          modeluse`. Left: tables filled by a connection without a query are kept, but not refreshed or made.
         office: >-
-          The engine is that of SQL Server 2016 (13.0.1700). Of its 984 words 350 cannot be names of variables or
+          Columns of a query are of the types of M: any gives text, a duration days as decimal numbers, a date with a
+          time zone and a time a date, binary data a column without content (the engine leaves it out); dates, logical
+          values and money get a format. The engine is that of SQL Server 2016 (13.0.1700). Of its 984 words 350 cannot be names of variables or
           unquoted tables. ALLSELECTED goes back to the rows a function goes over only where one stands outside of the
           values of variables, else to nothing, filters outside included; SUMMARIZE and SUMMARIZECOLUMNS always go back.
           KEEPFILTERS around ALL does nothing in CALCULATE. Two conditions on one column that exclude each other

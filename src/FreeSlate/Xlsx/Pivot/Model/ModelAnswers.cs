@@ -29,13 +29,16 @@ sealed class ModelAnswers : PivotAnswers
         /// <summary>The tuples of the axis the item is, by the data fields where these stand on the axis; -1 for none.</summary>
         public readonly Dictionary<int, int> Tuples = [];
 
-        public Item Get(ModelEntry entry, MdxMember member)
+        public Item Get(ModelEntry entry, MdxMember member, int level)
         {
             if (!named.TryGetValue((entry, member.UniqueName), out var item))
             {
-                named[(entry, member.UniqueName)] = item = new Item { Member = member, Entry = entry, Level = member.Depth, Parent = this };
+                named[(entry, member.UniqueName)] = item = new Item { Member = member, Entry = entry, Level = level, Parent = this };
                 Inside.Add(item);
             }
+            // A set in its own order may name a member again (measured: make 57, "a set in its own order").
+            else if (entry.Set is { KeepsOrder: true, Hierarchies.Count: 1 } && Inside[^1] != item)
+                Inside.Add(item);
             return item;
         }
 
@@ -110,7 +113,9 @@ sealed class ModelAnswers : PivotAnswers
     void Read(Item root, List<ModelView.Part> parts, int axis)
     {
         var (hierarchies, tuples) = (result.Axes[axis].Hierarchies, result.Axes[axis].Tuples);
-        var entries = hierarchies.Select(h => parts.Find(p => p.Entry != null && string.Equals(p.Entry.Unique, h, StringComparison.OrdinalIgnoreCase))?.Entry).ToArray();
+        // A hierarchy may be one of those a set's members are of: then the place among these is the level.
+        var entries = hierarchies.Select(h => parts.Find(p => p.Entry != null && (Is(p.Entry, h) || p.Entry.Set?.Hierarchies.Exists(e => Is(e, h)) == true))?.Entry).ToArray();
+        var levels = hierarchies.Select((h, i) => entries[i]?.Set?.Hierarchies.FindIndex(e => Is(e, h)) + 1 ?? 0).ToArray();
         for (var t = 0; t < tuples.Count; t++)
         {
             var (at, data, total, shown) = (root, 0, false, true);
@@ -130,15 +135,21 @@ sealed class ModelAnswers : PivotAnswers
                 // The members of an inner hierarchy across all of the one around them are not shown.
                 shown = !total;
                 if (shown)
-                    at = Down(at, entry, member);
+                    at = levels[h] > 0 ? at.Get(entry, member, levels[h]) : Down(at, entry, member);
             }
             if (shown)
                 at.Tuples.TryAdd(data, t);
         }
 
         static Item Down(Item at, ModelEntry entry, MdxMember member) =>
-            (member.Parent is { Depth: > 0 } parent ? Down(at, entry, parent) : at).Get(entry, member);
+            (member.Parent is { Depth: > 0 } parent ? Down(at, entry, parent) : at).Get(entry, member, member.Depth);
+
+        static bool Is(ModelEntry entry, string hierarchy) => string.Equals(entry.Unique, hierarchy, StringComparison.OrdinalIgnoreCase);
     }
+
+    /// <summary>Sets have a total, and one for a member of the first of several hierarchies, only where the member of all is among theirs (measured: make 57, "a set of pairs side by side").</summary>
+    public override bool Total(bool rows, PivotLayout.Node node) =>
+        !(rows ? View.Rows : View.Columns).Exists(p => p.Entry?.Set != null) || Find(node, rows) is { Tuples.Count: > 0 };
 
     // ------------------------------------------------------------------------------------------------------------
     // For the layout
@@ -166,7 +177,7 @@ sealed class ModelAnswers : PivotAnswers
     {
         if (fields == null)
         {
-            var model = ModelFields.Of(table.Workbook);
+            var model = ModelFields.Of(table.Cache);
             fields = [.. table.Cache.Fields.Select(f => model.Find(f.Name))];
         }
         return (uint)field < (uint)fields.Count ? fields[field] : null;
@@ -268,10 +279,15 @@ sealed class ModelAnswers : PivotAnswers
         // The measure's format holds for all its cells, also for those without a value; not for ranks (measured: "a rank").
         if (table.Definition.DataFields[data].ShowAs is PivotShowAs.RankAscending or PivotShowAs.RankDescending)
             return 0;
+        // Where a set leaves out the total there is no value to show (measured: make 57, "a set inside a field").
+        if (!Total(true, row) || !Total(false, column))
+            return 0;
         if (View.Data.ElementAtOrDefault(data)?.Measure is not { } measure)
             return null;
         return Number(table.Workbook, measure.Format);
     }
+
+    public override string? ServerFormat(int data) => View.Data.ElementAtOrDefault(data)?.Measure?.Format is { Length: > 0 } format ? format : null;
 
     /// <summary>The number of the format cells show a measure in (measured: make 41, "measures of all types").</summary>
     public static int Number(Workbook book, string format)

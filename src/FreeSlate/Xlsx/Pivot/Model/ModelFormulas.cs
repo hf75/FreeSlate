@@ -25,7 +25,7 @@ sealed partial class PivotLayout
     List<(int Row, int Column, string Text, bool IsValue)> Formulas(ModelView view, bool filters)
     {
         var found = new List<(int Row, int Column, string Text, bool IsValue)>();
-        var model = ModelFields.Of(book);
+        var model = ModelFields.Of(table.Cache);
         var names = new Dictionary<int, string[]>();
         var common = new StringBuilder();
         for (var j = 0; j < Math.Min(definition.PageFields.Count, view.Pages.Count); j++)

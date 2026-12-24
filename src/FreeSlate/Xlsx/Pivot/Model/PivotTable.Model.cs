@@ -20,7 +20,7 @@ namespace FreeSlate.Xlsx.Pivot
         /// The query in MDX a table on the data model asks for its rows, columns, values and filters; null for a table that shows nothing yet, and
         /// for one that is not on the model.
         /// </summary>
-        public string? Mdx => IsOnModel && ModelView.Read(this, ModelFields.Of(Workbook)) is { IsEmpty: false } view ? ModelQuery.Text(view) : null;
+        public string? Mdx => IsOnModel && ModelView.Read(this, ModelFields.Of(Cache)) is { IsEmpty: false } view ? ModelQuery.Text(view) : null;
 
         /// <summary>Whether members of the model without any value show on the rows of the table, too, or on its columns.</summary>
         public bool ShowEmptyRows
@@ -112,6 +112,16 @@ namespace FreeSlate.Xlsx.Pivot
         internal int DataOf(FilterDefinition filter) => PivotMarkup.Int(filter.Element!, "iMeasureHier") is not { } hierarchy ? filter.Data
             : Definition.DataFields.FindIndex(d => (uint)d.Field < (uint)Cache.Fields.Count && PivotMarkup.Int(Cache.Fields[d.Field].Element, "hierarchy") == hierarchy);
 
+        /// <summary>Has a filter above the table let one member through, or all; part of a change.</summary>
+        internal void ChoosePage(ModelEntry entry, int level, string? member, string caption)
+        {
+            Choose(entry, level, [], except: false);
+            var page = PageElement(ModelRenewal.Join(Cache, entry)[0])!;
+            page.SetAttributeValue("name", member == null ? null : PivotMarkup.Encode(member));
+            page.SetAttributeValue("cap", PivotMarkup.Encode(caption));
+            Changed();
+        }
+
         internal void Answered(ModelAnswers answers) => (answered, kept) = (answers, null);
 
         /// <summary>Has the cache list the fields of a hierarchy's levels before the table shows it.</summary>
@@ -125,7 +135,7 @@ namespace FreeSlate.Xlsx.Pivot
         internal (ModelEntry Entry, int Level) Meant(string name)
         {
             ArgumentNullException.ThrowIfNull(name);
-            var fields = ModelFields.Of(Workbook);
+            var fields = ModelFields.Of(Cache);
             return fields.Find(name) ?? (Fields.FirstOrDefault(f => string.Equals(f.Caption, name, StringComparison.OrdinalIgnoreCase)) is { } shown ? fields.Find(shown.SourceName) : null)
                 ?? throw new ArgumentException($"The data model has no column, hierarchy or measure {name}.", nameof(name));
         }
@@ -142,8 +152,9 @@ namespace FreeSlate.Xlsx.Pivot
         }
 
         /// <summary>Puts a hierarchy of the model on an axis with all its levels, at a place counted from 1 or behind the others (0), or off its axis (None); part of a change.</summary>
-        void PlaceEntry(ModelEntry entry, PivotAxis axis, int position = 0)
+        internal void PlaceEntry(ModelEntry entry, PivotAxis axis, int position = 0)
         {
+            CheckPlace(entry, axis);
             var fields = ModelRenewal.Join(Cache, entry);
             foreach (var field in fields)
                 TakeOff(field);
@@ -277,14 +288,14 @@ namespace FreeSlate.Xlsx.Pivot
         /// <summary>The members of a hierarchy the table shows alone, or those left out; none where all show.</summary>
         internal (List<string> Names, bool Except) Choice(ModelEntry entry)
         {
-            var view = ModelView.Read(this, ModelFields.Of(Workbook));
+            var view = ModelView.Read(this, ModelFields.Of(Cache));
             if (view.Pages.Find(p => p.Entry == entry) is { Several: false } page)
                 return (page.Page == entry.All ? [] : [page.Page], false);
             return view.Rows.Concat(view.Columns).Concat(view.Pages).Concat(view.Sliced).FirstOrDefault(p => p.Entry == entry) is { } part ? (part.Chosen, part.Except) : ([], false);
         }
 
         /// <summary>Whether slicers keep members of a hierarchy away that the table does not show.</summary>
-        internal bool IsSliced(ModelEntry entry) => ModelView.Read(this, ModelFields.Of(Workbook)).Sliced.Exists(p => p.Entry == entry && p.Chosen.Count > 0);
+        internal bool IsSliced(ModelEntry entry) => ModelView.Read(this, ModelFields.Of(Cache)).Sliced.Exists(p => p.Entry == entry && p.Chosen.Count > 0);
 
         /// <summary>The filter of dates a hierarchy has; null for none.</summary>
         internal XElement? DateFilter(ModelEntry entry) => Slicers.SlicerSync.IndexOf(Cache.Fields, entry.Field(1)) is >= 0 and var index ? DateFilter(index) : null;
@@ -292,9 +303,11 @@ namespace FreeSlate.Xlsx.Pivot
         /// <summary>Notes the members chosen of a hierarchy, or those left out, whether the table shows it or not; part of a change.</summary>
         internal void Choose(ModelEntry entry, int level, List<string> names, bool except)
         {
+            if (entry.Set != null)
+                throw new InvalidOperationException("A set shows the members it holds: they are not filtered.");
             var element = HierarchyElement(entry);
             element.Elements(Main + "members").Remove();
-            var model = ModelFields.Of(Workbook);
+            var model = ModelFields.Of(Cache);
             var fields = Cache.Fields.Where(f => model.Find(f.Name)?.Entry == entry).Select(f => f.Index).ToList();
             foreach (var field in fields)
                 FieldElement(field).Element(Main + "items")?.Elements().Attributes("s").Remove();
@@ -347,7 +360,7 @@ namespace FreeSlate.Xlsx.Pivot
     public sealed partial class PivotField
     {
         /// <summary>The hierarchy of the model the field is a level of, or its measure; null in a table that is not on the model.</summary>
-        internal (ModelEntry Entry, int Level)? Meaning => Table.IsOnModel && !IsValues ? ModelFields.Of(Table.Workbook).Find(SourceName) : null;
+        internal (ModelEntry Entry, int Level)? Meaning => Table.IsOnModel && !IsValues ? ModelFields.Of(Table.Cache).Find(SourceName) : null;
 
         /// <summary>
         /// Shows the items named and no others, as the boxes in the field's list do. In a table on the data model they can be named by their
@@ -370,6 +383,8 @@ namespace FreeSlate.Xlsx.Pivot
                 throw new InvalidOperationException("A pivot field shows at least one of its items.");
             if (Meaning is { } of)
             {
+                if (of.Entry.Set != null)
+                    throw new InvalidOperationException("A set shows the members it holds: they are not filtered.");
                 var names = PivotTable.Named(Table.Workbook, of.Entry, of.Level, items).Select(m => m.UniqueName).ToList();
                 Table.Change(() => Table.Choose(of.Entry, of.Level, names, except));
                 return;
@@ -395,21 +410,14 @@ namespace FreeSlate.Xlsx.Pivot
             get
             {
                 var entry = Meaning!.Value.Entry;
-                var page = ModelView.Read(Table, ModelFields.Of(Table.Workbook)).Pages.Find(p => p.Entry == entry);
+                var page = ModelView.Read(Table, ModelFields.Of(Table.Cache)).Pages.Find(p => p.Entry == entry);
                 return page is not { Several: false } || page.Page == entry.All ? null : page.PageCaption;
             }
             set
             {
                 var (entry, level) = Meaning!.Value;
                 var member = value == null ? null : PivotTable.Named(Table.Workbook, entry, level, [value])[0];
-                Table.Change(() =>
-                {
-                    Table.Choose(entry, level, [], except: false);
-                    var page = Table.PageElement(ModelRenewal.Join(Table.Cache, entry)[0])!;
-                    page.SetAttributeValue("name", PivotMarkup.Encode(member?.UniqueName ?? entry.All));
-                    page.SetAttributeValue("cap", PivotMarkup.Encode(member?.Caption ?? "All"));
-                    Table.Changed();
-                });
+                Table.Change(() => Table.ChoosePage(entry, level, member?.UniqueName ?? entry.All, member?.Caption ?? "All"));
             }
         }
 
@@ -417,6 +425,7 @@ namespace FreeSlate.Xlsx.Pivot
         void ShowModelDetail(bool show)
         {
             var (entry, level) = Meaning!.Value;
+            NoSet(entry);
             if (entry.IsMade && level < entry.Depth)
             {
                 Table.FieldElement(ModelRenewal.Join(Table.Cache, entry)[level]).SetAttributeValue("allDrilled", show ? "1" : null);
@@ -430,9 +439,16 @@ namespace FreeSlate.Xlsx.Pivot
         }
 
         /// <summary>Opens or closes a member; part of a change.</summary>
+        static void NoSet(ModelEntry entry)
+        {
+            if (entry.Set != null)
+                throw new InvalidOperationException("The members of a set show what is inside them.");
+        }
+
         internal void ShowModelDetail(int place, bool show)
         {
             var (entry, level) = Meaning!.Value;
+            NoSet(entry);
             var items = Definition!.Items;
             if (!entry.IsMade || level >= entry.Depth)
             {
@@ -470,7 +486,7 @@ namespace FreeSlate.Xlsx.Pivot
         void ShowMember(bool show)
         {
             var (entry, level) = Field.Meaning!.Value;
-            var part = ModelView.Read(Field.Table, ModelFields.Of(Field.Table.Workbook)) is var view ? view.Rows.Concat(view.Columns).First(p => p.Entry == entry) : null;
+            var part = ModelView.Read(Field.Table, ModelFields.Of(Field.Table.Cache)) is var view ? view.Rows.Concat(view.Columns).First(p => p.Entry == entry) : null;
             if (UniqueName is not { } name || show)
                 return;
             if (part is { Except: false, Chosen.Count: > 0 })

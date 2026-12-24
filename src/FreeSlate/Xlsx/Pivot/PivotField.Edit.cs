@@ -95,6 +95,12 @@ public sealed partial class PivotField
                 return;
             }
             var index = Index;
+            // On the data model no text gives the model's own name back, blanks are one, and another field may have the same (measured: make 56).
+            if (Table.IsOnModel && value.Length <= 255)
+            {
+                Change(e => e.SetAttributeValue("name", value.Length == 0 ? null : PivotMarkup.Encode(value)));
+                return;
+            }
             if (value.Trim().Length == 0 || value.Length > 255)
                 throw new ArgumentException("A name in a pivot table has 1 to 255 characters.", nameof(value));
             if (Table.Fields.Any(f => f.Index != index && (string.Equals(f.SourceName, value, StringComparison.OrdinalIgnoreCase) || string.Equals(f.Caption, value, StringComparison.OrdinalIgnoreCase)))
@@ -211,7 +217,7 @@ public sealed partial class PivotField
     /// <summary>Whether several items can be chosen in the field's filter above the table. Switched off, the filter shows all items.</summary>
     public bool MultipleItems
     {
-        get => Meaning is { } of ? ModelView.Read(Table, ModelFields.Of(Table.Workbook)).Pages.Exists(p => p.Entry == of.Entry && p.Several) : Definition?.MultipleItemSelectionAllowed ?? false;
+        get => Meaning is { } of ? ModelView.Read(Table, ModelFields.Of(Table.Cache)).Pages.Exists(p => p.Entry == of.Entry && p.Several) : Definition?.MultipleItemSelectionAllowed ?? false;
         set
         {
             if (value == MultipleItems)

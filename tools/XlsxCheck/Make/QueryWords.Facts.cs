@@ -42,7 +42,8 @@ public sealed partial class QueryWords
         {
             var cache = MakeFacts.Xml(file, part)!;
             var source = Named(cache, "cacheSource").First();
-            if (source.Attribute("connectionId") is not { } id)
+            // What the cache of a table on the data model says is told elsewhere (ModelPivotWords); it has no records.
+            if (source.Attribute("connectionId") is not { } id || known.GetValueOrDefault(id.Value) == "ThisWorkbookDataModel")
                 continue;
             var records = MakeFacts.Relations(file, part).Values.FirstOrDefault(r => r.Type.EndsWith("/pivotCacheRecords", StringComparison.Ordinal)).Target is { } kept ? MakeFacts.Xml(file, kept) : null;
             facts.AddRange(Records(cache, records).Select(f => $"records of {known.GetValueOrDefault(id.Value, "?")}: {f}"));

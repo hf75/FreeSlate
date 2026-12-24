@@ -73,6 +73,7 @@ static class ModelParts
             var range = (string?)Extension(connection)?.Element(X15 + "rangePr")?.Attribute("sourceName");
             table.Source = range != null && names[range] is { } place ? place.Text.EndsWith("[]", StringComparison.Ordinal) ? place.Text[..^2] : place.Text : range;
         }
+        Grouped(List(root), model);
         return model;
     }
 
@@ -313,31 +314,48 @@ static class ModelParts
             new XAttribute("toTable", r.To.Table.Name), new XAttribute("toColumn", r.To.Name))).ToList();
         if (active.Count > 0)
             list.AddFirst(new XElement(X15 + "modelRelationships", active));
-        Prune(list, model);
+        Groupings(list, model);
         if (model.Tables.Count > 0)
             list.AddFirst(new XElement(X15 + "modelTables", model.Tables.Select(t => new XElement(X15 + "modelTable", new XAttribute("id", t.Id ?? t.Name), new XAttribute("name", t.Name),
                 new XAttribute("connection", t.Connection ?? ModelConnection)))));
     }
 
+    const string GroupingsExtension = "{9835A34E-60A6-4A7C-AAB8-D5F71C897F49}";
+
     /// <summary>
-    /// Takes out what the list says of columns that are gone: which columns Excel made to group the dates of a pivot table by years, quarters and
-    /// months (x16:modelTimeGroupings).
+    /// Writes which columns were made to group the dates of a pivot table by years, quarters and months (x16:modelTimeGroupings; measured: make 56).
     /// </summary>
-    static void Prune(XElement list, DataModel model)
+    static void Groupings(XElement list, DataModel model)
     {
-        foreach (var groupings in list.Descendants(X16 + "modelTimeGroupings").ToList())
+        var extensions = list.Element(X15 + "extLst");
+        extensions?.Elements().Where(e => string.Equals((string?)e.Attribute("uri"), GroupingsExtension, StringComparison.OrdinalIgnoreCase)).Remove();
+        var groupings = new XElement(X16 + "modelTimeGroupings", model.Tables.SelectMany(t => t.Columns).Where(c => c.Grouping is { } g && c.Table.Columns.Contains(g.Dates)).GroupBy(c => c.Grouping!.Value.Dates).Select(g =>
+            new XElement(X16 + "modelTimeGrouping", new XAttribute("tableName", g.Key.Table.Name), new XAttribute("columnName", g.Key.Name), new XAttribute("columnId", g.Key.Name),
+                g.OrderBy(c => Array.IndexOf(Pivot.ModelDates.Kinds, c.Grouping!.Value.Kind)).Select(c => new XElement(X16 + "calculatedTimeColumn", new XAttribute("columnName", c.Name), new XAttribute("columnId", c.Name),
+                    new XAttribute("contentType", c.Grouping!.Value.Kind), new XAttribute("isSelected", c.Grouping.Value.Chosen ? "1" : "0"))))));
+        if (groupings.HasElements)
         {
-            foreach (var grouping in groupings.Elements(X16 + "modelTimeGrouping").ToList())
+            if (extensions == null)
+                list.Add(extensions = new XElement(X15 + "extLst"));
+            // Within the list of the extension the elements have the namespace of sheets (measured).
+            extensions.Add(new XElement(list.Parent!.Name.Namespace + "ext", new XAttribute("uri", GroupingsExtension), new XAttribute(XNamespace.Xmlns + "x16", X16.NamespaceName), groupings));
+        }
+        if (extensions is { HasElements: false, Parent: not null })
+            extensions.Remove();
+    }
+
+    /// <summary>Notes for the columns of a model that are there to group dates what the workbook says of them.</summary>
+    static void Grouped(XElement? list, DataModel model)
+    {
+        foreach (var grouping in list?.Descendants(X16 + "modelTimeGrouping") ?? [])
+        {
+            if (model[(string?)grouping.Attribute("tableName") ?? ""] is not { } table || table[(string?)grouping.Attribute("columnName") ?? ""] is not { } dates)
+                continue;
+            foreach (var made in grouping.Elements(X16 + "calculatedTimeColumn"))
             {
-                var table = model[(string?)grouping.Attribute("tableName") ?? ""];
-                if (table?[(string?)grouping.Attribute("columnName") ?? ""] == null)
-                    grouping.Remove();
-                else
-                    grouping.Elements(X16 + "calculatedTimeColumn").Where(c => table[(string?)c.Attribute("columnName") ?? ""] == null).Remove();
+                if (table[(string?)made.Attribute("columnName") ?? ""] is { } column && column != dates && (string?)made.Attribute("contentType") is { } kind && Pivot.ModelDates.Kinds.Contains(kind))
+                    column.grouping = (dates, kind, (string?)made.Attribute("isSelected") is "1" or "true");
             }
-            // An extension with nothing in it, or the list of them, is not written.
-            for (var empty = groupings; empty != list && !empty.HasElements && empty.Parent is { } parent; empty = parent)
-                empty.Remove();
         }
     }
 

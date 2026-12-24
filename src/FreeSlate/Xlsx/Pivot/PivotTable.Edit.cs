@@ -320,7 +320,8 @@ public sealed partial class PivotTable
             throw new ArgumentException("A name in a pivot table has 1 to 255 characters.", nameof(caption));
         var place = own?.Index ?? -1;
         if (Definition.DataFields.Where((d, i) => i != place).Any(d => string.Equals(d.Name, caption, StringComparison.OrdinalIgnoreCase))
-            || Fields.Any(f => !f.SourceName.StartsWith("[Measures].", StringComparison.Ordinal) && (string.Equals(f.SourceName, caption, StringComparison.OrdinalIgnoreCase) || string.Equals(f.Caption, caption, StringComparison.OrdinalIgnoreCase))))
+            // On the data model a value may be called as a field is (measured: make 56, "a caption of a value as a field's").
+            || !IsOnModel && Fields.Any(f => !f.SourceName.StartsWith("[Measures].", StringComparison.Ordinal) && (string.Equals(f.SourceName, caption, StringComparison.OrdinalIgnoreCase) || string.Equals(f.Caption, caption, StringComparison.OrdinalIgnoreCase))))
             throw new InvalidOperationException(NameTaken);
     }
 
@@ -448,6 +449,8 @@ public sealed partial class PivotTable
     /// <summary>Takes the table off its sheet, cells and all; its records too where no other table summarizes them.</summary>
     public void Remove()
     {
+        if (!OnSheet)
+            throw new InvalidOperationException("The PivotTable report belongs to a chart on the data model, and goes with it.");
         if (Editing.Refusals.Protection(Sheet) != null)
             throw new InvalidOperationException(Editing.Refusals.Protected);
         Sheet.Load();

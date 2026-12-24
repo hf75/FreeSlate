@@ -30,7 +30,7 @@ public sealed partial class Workbook
     /// </summary>
     internal Func<PivotTable, PivotAnswers?>? PivotAnswers { get; set; }
 
-    PivotTable SheetlessOf(string tablePart)
+    internal PivotTable SheetlessOf(string tablePart)
     {
         if (pivotTables.TryGetValue(tablePart, out var known) && !known.OnSheet)
             return known;

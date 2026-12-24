@@ -1,0 +1,154 @@
+# Charts on the data model that show no table of a sheet: made, given fields, changed, taken away, and what is refused.
+== a chart without fields
+base P
+given shop
+olap-chart Column E2:L17
+== a chart with a value by one field
+base P
+given shop
+olap-chart Column E2:L17
+olap "row Products[Color]" "value [Total]" "mdx"
+== fields without a value
+base P
+given shop
+olap-chart Column E2:L17
+olap "row Products[Color]" "column Dates[Year]"
+== a value alone
+base P
+given shop
+olap-chart Column E2:L17
+olap "value [Total]"
+== two values alone
+base P
+given shop
+olap-chart Column E2:L17
+olap "value [Total]" "value [Orders]"
+== two values by one field
+base P
+given shop
+olap-chart Column E2:L17
+olap "row Products[Color]" "value [Total]" "value [Orders]"
+== two values by two fields under a filter
+base P
+given shop
+olap-chart Column E2:L17
+olap "row Products[Color]" "column Dates[Year]" "page Regions[Country]" "value [Total]" "value [Orders]" "mdx"
+== two fields on the rows
+base P
+given shop
+olap-chart Column E2:L18
+olap "row Dates[Year]" "row Products[Color]" "value [Total]"
+== values taken away
+base P
+given shop
+olap-chart Column E2:L17
+olap "row Products[Color]" "column Dates[Year]" "value [Total]"
+olap "off [Total]"
+== a field changed for another
+base P
+given shop
+olap-chart Column E2:L17
+olap "row Products[Color]" "value [Total]"
+olap "off Products[Color]" "row Regions[Country]"
+== a hierarchy with levels
+base P
+given shop
+olap-chart Column E2:L17
+olap "row Dates[Calendar]" "value [Total]"
+== refreshed
+base P
+given shop
+olap-chart Column E2:L17
+olap "row Products[Color]" "value [Total]"
+olap-refresh
+== a set shown by a chart
+base P
+given shop
+olap-chart Column E2:L17
+olap "value [Total]" "define [Two colors] '{[Products].[Color].&[Red],[Products].[Color].&[Blue]}'" "set-row [Two colors]"
+== two charts
+base P
+given shop
+olap-chart Column E2:L17
+olap-chart Column E20:L34
+olap "row Products[Color]" "value [Total]"
+== a chart taken away
+base P
+given shop
+olap-chart Column E2:L17
+olap "row Products[Color]" "value [Total]"
+olap-chart-off
+== one of two charts taken away
+base P
+given shop
+olap-chart Column E2:L17
+olap-chart Column E20:L34
+olap "row Products[Color]" "value [Total]"
+olap-chart-off
+== a chart of the kind Bar
+base P
+given shop
+olap-chart Bar E2:L17
+olap "row Products[Color]" "column Dates[Year]" "value [Total]"
+== a chart of the kind LineMarkers
+base P
+given shop
+olap-chart LineMarkers E2:L17
+olap "row Products[Color]" "column Dates[Year]" "value [Total]"
+== a chart of the kind Pie
+base P
+given shop
+olap-chart Pie E2:L17
+olap "row Products[Color]" "column Dates[Year]" "value [Total]"
+== a chart of the kind Doughnut
+base P
+given shop
+olap-chart Doughnut E2:L17
+olap "row Products[Color]" "column Dates[Year]" "value [Total]"
+== a chart of the kind Area
+base P
+given shop
+olap-chart Area E2:L17
+olap "row Products[Color]" "column Dates[Year]" "value [Total]"
+== a chart of the kind Radar
+base P
+given shop
+olap-chart Radar E2:L17
+olap "row Products[Color]" "column Dates[Year]" "value [Total]"
+== a chart of the kind Column3D
+base P
+given shop
+olap-chart Column3D E2:L17
+olap "row Products[Color]" "column Dates[Year]" "value [Total]"
+== refused: a chart of the kind Scatter
+base P
+given shop
+olap-chart Column E2:L17
+olap-chart Scatter E20:L33
+== refused: a chart of the kind ScatterLines
+base P
+given shop
+olap-chart Column E2:L17
+olap-chart ScatterLines E20:L33
+== refused: a chart of the kind Bubble
+base P
+given shop
+olap-chart Column E2:L17
+olap-chart Bubble E20:L33
+== refused: a chart of the kind StockHighLowClose
+base P
+given shop
+olap-chart Column E2:L17
+olap-chart StockHighLowClose E20:L33
+== refused: from columns to points
+base P
+given shop
+olap-chart Column E2:L17
+olap "row Products[Color]" "value [Total]"
+olap-chart-kind Scatter
+== from columns to lines
+base P
+given shop
+olap-chart Column E2:L17
+olap "row Products[Color]" "column Dates[Year]" "value [Total]"
+olap-chart-kind Line

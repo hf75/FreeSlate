@@ -289,7 +289,7 @@ public sealed partial class PivotTable
         var fields = Fields;
         return fields.FirstOrDefault(f => string.Equals(f.SourceName, name, StringComparison.OrdinalIgnoreCase))
             ?? fields.FirstOrDefault(f => string.Equals(f.Caption, name, StringComparison.OrdinalIgnoreCase))
-            ?? (IsOnModel && ModelFields.Of(Workbook).Find(name) is { } of ? fields.FirstOrDefault(f => string.Equals(f.SourceName, of.Entry.Field(of.Level), StringComparison.OrdinalIgnoreCase)) : null);
+            ?? (IsOnModel && ModelFields.Of(Cache).Find(name) is { } of ? fields.FirstOrDefault(f => string.Equals(f.SourceName, of.Entry.Field(of.Level), StringComparison.OrdinalIgnoreCase)) : null);
     }
 
     /// <summary>The fields on the rows, outermost first; the values field where the data fields stand on the rows.</summary>

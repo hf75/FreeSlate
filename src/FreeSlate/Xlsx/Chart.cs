@@ -85,11 +85,17 @@ public sealed partial class Chart
                 throw new ArgumentOutOfRangeException(nameof(value), value, "A chart is given a kind the list names.");
             if (value == Kind)
                 return;
+            var shown = PivotTable;
+            if (shown != null)
+                Pivot.ModelCharts.Check(value);
             if (Extended || ExtendedMarkup.Is(value))
                 ExtendedCharts.Convert(this, value);
             else
                 ChartKinds.Convert(this, value);
             Remember(value);
+            // A chart that holds the values itself gets them anew.
+            if (shown is { OnSheet: false })
+                Pivot.SheetlessCharts.Follow(shown);
         }
     }
 

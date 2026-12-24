@@ -9,7 +9,8 @@ public sealed partial class PivotField
 
     /// <summary>
     /// Groups the dates of the field by periods: each is a field of its own ("Months (Date)"), the longest outermost, in
-    /// the field's place. Tables that share the cache get the fields too, outside the field where they show it.
+    /// the field's place. Tables that share the cache get the fields too, outside the field where they show it. In a table on the data
+    /// model the periods are calculated columns the model gets, "Date (Month)", outside the dates, which stay.
     /// </summary>
     /// <param name="by">The periods: seconds to years, in any order.</param>
     /// <returns>The fields of the periods, the longest first.</returns>
@@ -25,6 +26,8 @@ public sealed partial class PivotField
         ArgumentNullException.ThrowIfNull(by);
         if (by.Length == 0 || by.Any(b => b is PivotGroupBy.Items or PivotGroupBy.Range || !Enum.IsDefined(b)))
             throw new ArgumentException("Dates are grouped by seconds, minutes, hours, days, months, quarters and years.", nameof(by));
+        if (Table.IsOnModel)
+            return start == null && end == null ? GroupModelDates(by) : throw new InvalidOperationException(OnModel);
         return Group(start, end, 1, by);
     }
 
@@ -33,6 +36,8 @@ public sealed partial class PivotField
     {
         if (days is < 1 or > 32_767)
             throw new ArgumentOutOfRangeException(nameof(days), days, "Dates are grouped by 1 to 32767 days.");
+        if (Table.IsOnModel)
+            throw new InvalidOperationException(OnModel);
         return Group(start, end, days, [PivotGroupBy.Days])[0];
     }
 
@@ -44,6 +49,8 @@ public sealed partial class PivotField
     {
         if (!(step > 0) || double.IsInfinity(step))
             throw new ArgumentOutOfRangeException(nameof(step), step, "The step is a number above 0.");
+        if (Table.IsOnModel)
+            throw new InvalidOperationException(NoGroup);
         var cache = Table.Cache;
         Table.ChangeCache(() =>
         {
@@ -75,6 +82,8 @@ public sealed partial class PivotField
     public PivotField GroupItems(string? name, params string[] items)
     {
         ArgumentNullException.ThrowIfNull(items);
+        if (Table.IsOnModel)
+            throw new InvalidOperationException(NoGroup);
         var members = items.Select(i => Item(i) ?? throw new ArgumentException($"The field {Caption} has no item {i}.", nameof(items))).Select(i => i.CacheIndex).ToHashSet();
         if (members.Count == 0)
             throw new ArgumentException("A group has items.", nameof(items));
@@ -134,6 +143,11 @@ public sealed partial class PivotField
     /// </summary>
     public void Ungroup()
     {
+        if (Table.IsOnModel)
+        {
+            UngroupModelDates();
+            return;
+        }
         var cache = Table.Cache;
         Table.ChangeCache(() =>
         {

@@ -1,0 +1,149 @@
+# Sets of pivot tables on the data model: made by their MDX, placed, taken away, and what is refused.
+== a set on the rows
+base P
+given shop
+olap "value [Total]" "define [Two colors] '{([Products].[Color].&[Red]),([Products].[Color].&[Blue])}' 'Red and blue' folder=Mine" "set-row [Two colors]" "mdx"
+== a set that shows nowhere
+base P
+given shop
+olap "row Products[Color]" "value [Total]" "define [Two colors] '{([Products].[Color].&[Red]),([Products].[Color].&[Blue])}' 'Red and blue'" "refresh" "mdx"
+== a set with the member of all
+base P
+given shop
+olap "value [Total]" "define [Colors] '{[Products].[Color].&[Red],[Products].[Color].[All],[Products].[Color].&[Blue]}'" "set-row [Colors]" "mdx"
+== a set of pairs
+base P
+given shop
+olap "value [Total]" "value [Orders]" "define [Pairs] '{([Products].[Color].&[Red],[Dates].[Year].&[2023]),([Products].[Color].&[Blue],[Dates].[Year].&[2022]),([Products].[Color].&[Blue],[Dates].[Year].[All]),([Products].[Color].[All],[Dates].[Year].[All])}'" "set-row [Pairs]" "mdx"
+== a set of pairs side by side
+base P
+given shop
+olap "value [Total]" "define [Pairs] '{([Products].[Color].&[Red],[Dates].[Year].&[2023]),([Products].[Color].&[Blue],[Dates].[Year].&[2022]),([Products].[Color].&[Blue],[Dates].[Year].[All]),([Products].[Color].[All],[Dates].[Year].[All])}'" "layout tabular" "set-row [Pairs]" "mdx"
+== a set of pairs in the outline form
+base P
+given shop
+olap "value [Total]" "define [Pairs] '{([Products].[Color].&[Red],[Dates].[Year].&[2023]),([Products].[Color].&[Blue],[Dates].[Year].&[2022]),([Products].[Color].&[Blue],[Dates].[Year].[All]),([Products].[Color].[All],[Dates].[Year].[All])}'" "layout outline" "set-row [Pairs]" "mdx"
+== a set of pairs without totals
+base P
+given shop
+olap "value [Total]" "define [Pairs] '{([Products].[Color].&[Red],[Dates].[Year].&[2023]),([Products].[Color].&[Blue],[Dates].[Year].&[2022]),([Products].[Color].&[Blue],[Dates].[Year].&[2024])}'" "set-row [Pairs]" "mdx"
+== a set of pairs on the columns
+base P
+given shop
+olap "value [Total]" "set HasAutoFormat false" "define [Pairs] '{([Products].[Color].&[Red],[Dates].[Year].&[2023]),([Products].[Color].&[Blue],[Dates].[Year].&[2022]),([Products].[Color].&[Blue],[Dates].[Year].[All]),([Products].[Color].[All],[Dates].[Year].[All])}'" "set-column [Pairs]" "mdx"
+== a set on the columns with several values
+base P
+given shop
+olap "row Dates[Year]" "value [Total]" "value [Orders]" "set HasAutoFormat false" "define [Two colors] '{([Products].[Color].&[Red]),([Products].[Color].&[Blue])}'" "set-column [Two colors]" "mdx"
+== a set with a field inside
+base P
+given shop
+olap "value [Total]" "define [Two colors] '{([Products].[Color].&[Red]),([Products].[Color].&[Blue])}'" "set-row [Two colors]" "row Dates[Year]" "mdx"
+== a set inside a field
+base P
+given shop
+olap "row Dates[Year]" "value [Total]" "define [Two colors] '{([Products].[Color].&[Red]),([Products].[Color].&[Blue])}'" "set-row [Two colors]" "mdx"
+== a set beside a field on the columns
+base P
+given shop
+olap "column Dates[Year]" "value [Total]" "set HasAutoFormat false" "define [Two colors] '{([Products].[Color].&[Red]),([Products].[Color].&[Blue])}'" "set-row [Two colors]" "mdx"
+== a set inside a hierarchy
+base P
+given shop
+olap "row Dates[Calendar]" "value [Total]" "define [Two colors] '{([Products].[Color].&[Red]),([Products].[Color].&[Blue])}'" "set-row [Two colors]" "mdx"
+== a set of members of two levels
+base P
+given shop
+olap "value [Total]" "define [Times] '{[Dates].[Calendar].[Year].&[2022],[Dates].[Calendar].[Year].&[2023].&[Q1],[Dates].[Calendar].[Year].&[2023].&[Q2],[Dates].[Calendar].[Year].&[2023]}'" "set-row [Times]" "mdx"
+== a set of members of a lower level
+base P
+given shop
+olap "value [Total]" "define [Times] '{[Dates].[Calendar].[Year].&[2023].&[Q2],[Dates].[Calendar].[Year].&[2023].&[Q1]}'" "set-row [Times]" "mdx"
+== a set of two columns of a table
+base P
+given shop
+olap "value [Total]" "define [Both] '{([Dates].[Year].&[2023],[Dates].[Weekday].&[2]),([Dates].[Year].&[2022],[Dates].[Weekday].&[3])}'" "set-row [Both]" "mdx"
+== a set that is calculated
+base P
+given shop
+olap "value [Total]" "define [Best] 'TopCount([Products].[Color].[Color].Members, 2, [Measures].[Total])'" "set-row [Best]" "mdx"
+== a set of all members
+base P
+given shop
+olap "value [Total]" "define [Every] '[Products].[Color].Members'" "set-row [Every]" "mdx"
+== a set in its own order
+base P
+given shop
+olap "value [Total]" "define [Two colors] '{[Products].[Color].&[Red],[Products].[Color].&[Blue],[Products].[Color].&[Red]}' Mine order=kept" "set-row [Two colors]" "mdx"
+== a set of pairs in its own order
+base P
+given shop
+olap "value [Total]" "define [Pairs] '{([Products].[Color].&[Red],[Dates].[Year].&[2023]),([Products].[Color].&[Blue],[Dates].[Year].&[2022]),([Products].[Color].&[Blue],[Dates].[Year].&[2024])}' Mine order=kept" "set-row [Pairs]" "mdx"
+== a set with members without values
+base P
+given shop
+olap "value [Total]" "define [Weird] '{[Products].[Color].&[Red],[Products].[Color].&[Violet],[Products].[Color].&[White]}'" "set-row [Weird]" "mdx"
+== a set with values on the columns
+base P
+given shop
+olap "row Products[Color]" "set HasAutoFormat false" "define [Chosen] '{([Dates].[Year].&[2023],[Measures].[Total]),([Dates].[Year].&[2022],[Measures].[Orders])}'" "set-column [Chosen]" "mdx"
+== two sets
+base P
+given shop
+olap "value [Total]" "define [Two colors] '{([Products].[Color].&[Red]),([Products].[Color].&[Blue])}'" "define [Years] '{[Dates].[Year].&[2023],[Dates].[Year].&[2022]}'" "set-row [Years]" "set-column [Two colors]" "mdx"
+== two sets, one taken away
+base P
+given shop
+olap "value [Total]" "define [Two colors] '{([Products].[Color].&[Red]),([Products].[Color].&[Blue])}'" "define [Years] '{[Dates].[Year].&[2023],[Dates].[Year].&[2022]}'" "set-row [Two colors]" "undefine [Years]" "mdx"
+== a set taken away
+base P
+given shop
+olap "row Dates[Year]" "value [Total]" "define [Two colors] '{([Products].[Color].&[Red]),([Products].[Color].&[Blue])}'" "set-column [Two colors]" "set-off [Two colors]" "undefine [Two colors]" "mdx"
+== a set taken off
+base P
+given shop
+olap "value [Total]" "define [Two colors] '{([Products].[Color].&[Red]),([Products].[Color].&[Blue])}'" "set-row [Two colors]" "set-off [Two colors]" "row Products[Color]" "mdx"
+== a set and its hierarchy
+base P
+given shop
+olap "row Products[Color]" "value [Total]" "define [Two colors] '{([Products].[Color].&[Red]),([Products].[Color].&[Blue])}'" "set-row [Two colors]"
+== a hierarchy of a set that shows
+base P
+given shop
+olap "value [Total]" "define [Two colors] '{([Products].[Color].&[Red]),([Products].[Color].&[Blue])}'" "set-row [Two colors]" "column Products[Color]"
+== a set above the table
+base P
+given shop
+olap "value [Total]" "define [Two colors] '{([Products].[Color].&[Red]),([Products].[Color].&[Blue])}'" "refresh" "set-page [Two colors]"
+== a set under a filter of its hierarchy
+base P
+given shop
+olap "page Products[Color]" "value [Total]" "define [Two colors] '{([Products].[Color].&[Red]),([Products].[Color].&[Blue])}'" "set-row [Two colors]"
+== a set under a filter of another
+base P
+given shop
+olap "page Regions[Country]" "value [Total]" "define [Two colors] '{([Products].[Color].&[Red]),([Products].[Color].&[Blue])}'" "set-row [Two colors]" "choose Regions[Country] &[Spain]" "mdx"
+== a set of a column that is not there
+base P
+given shop
+olap "value [Total]" "define [Wrong] '{[Products].[Colr].&[Red]}'"
+== a set of a text that is no set
+base P
+given shop
+olap "value [Total]" "define [Wrong] 'Red, blue'"
+== a set called as another
+base P
+given shop
+olap "value [Total]" "define [Two colors] '{([Products].[Color].&[Red]),([Products].[Color].&[Blue])}'" "refresh" "define [Two colors] '{[Products].[Color].&[White]}'"
+== a set with another caption
+base P
+given shop
+olap "value [Total]" "define [Two colors] '{([Products].[Color].&[Red]),([Products].[Color].&[Blue])}' 'Red and blue'" "set-row [Two colors]" "set-caption [Two colors] 'Colors chosen'" "refresh" "mdx"
+== a measure that MDX calculates
+base P
+given shop
+olap "value [Total]" "calculate '[Measures].[Double]' '[Measures].[Total]*2' measure"
+== a member that MDX calculates
+base P
+given shop
+olap "row Products[Color]" "value [Total]" "calculate '[Products].[Color].[Both]' '[Products].[Color].&[Red]+[Products].[Color].&[Blue]'"

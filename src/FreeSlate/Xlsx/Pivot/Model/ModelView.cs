@@ -1,4 +1,6 @@
 using System.Xml.Linq;
+using FreeSlate.Xlsx.Model;
+using FreeSlate.Xlsx.Model.Mdx;
 
 namespace FreeSlate.Xlsx.Pivot;
 
@@ -18,7 +20,7 @@ sealed class ModelView
 
         public FieldDefinition[] Levels = [];
 
-        /// <summary>For each level the members opened one by one, of a hierarchy made of columns, and those closed, of a column.</summary>
+        /// <summary>For each level the members opened one by one, and those closed, of a column.</summary>
         public List<string>[] Open = [], Closed = [];
 
         /// <summary>The members chosen by hand, whether they are those left out, and whether several may be chosen where the hierarchy is a filter above the table.</summary>
@@ -35,8 +37,11 @@ sealed class ModelView
         public string? Shown(Workbook book) => Alone is { } one ? PivotTable.Members(book, Entry!, ModelRenewal.LevelOf(Entry!, one)).Find(m => m.UniqueName == one)?.Caption ?? ""
             : Several && Chosen.Count > 0 ? null : PageCaption;
 
-        /// <summary>Whether the items of a column show nothing of the fields inside it, those that will come neither (measured: "items closed altogether").</summary>
-        public bool AllClosed => Entry is { IsMade: false } && Levels.Length > 0 && Levels[0].Element!.Attribute("dataSourceSort") != null && !PivotMarkup.Flag(Levels[0].Element!, "defaultAttributeDrillState", false);
+        /// <summary>Whether no item of a column shows anything of the fields inside it (measured: "items closed altogether").</summary>
+        public bool AllClosed => ClosedAtFirst && Open[0].Count == 0;
+
+        /// <summary>Whether the items of a column are closed but for those opened one by one, those that will come, too (measured: make 56, "a year of those by themselves opened").</summary>
+        public bool ClosedAtFirst => Entry is { IsMade: false } && Levels.Length > 0 && Levels[0].Element!.Attribute("dataSourceSort") != null && !PivotMarkup.Flag(Levels[0].Element!, "defaultAttributeDrillState", false);
 
         /// <summary>Whether all members of a level (from 1) show what is below them.</summary>
         public bool Opened(int level) => level < Levels.Length && PivotMarkup.Flag(Levels[level].Element!, "allDrilled", false);
@@ -64,6 +69,9 @@ sealed class ModelView
 
     public required PivotDefinition Definition;
 
+    /// <summary>The workbook, whose clock tells the periods that move with the day.</summary>
+    public required Workbook Book;
+
     /// <summary>Whether the table shows nothing yet.</summary>
     public bool IsEmpty => Rows.Count + Columns.Count + Pages.Count + Data.Count == 0;
 
@@ -71,15 +79,44 @@ sealed class ModelView
     public bool ValuesOnRows => Rows.Exists(p => p.Entry == null);
     public bool ValuesOnColumns => Columns.Exists(p => p.Entry == null);
 
-    /// <summary>The unique names of the members a field of a cache holds as its items (cachedUniqueNames).</summary>
-    public static string[] Names(PivotCacheField field)
+    /// <summary>The unique names of the members a field of a cache holds as its items; "" for one that has none. Not to be changed.</summary>
+    public static string[] Names(PivotCacheField field) => field.Members ??= Read(field);
+
+    /// <summary>
+    /// The names a file lists (cachedUniqueNames), or those that follow from the values. Excel lists them for a field only where they do not follow
+    /// (measured in one workbook: columns of texts, logical values and decimal numbers have no list, days have none either; one of whole numbers has,
+    /// whose 5 is &amp;[5] while a decimal 5 is &amp;[5.], and so have days with a time and the levels of a hierarchy).
+    /// </summary>
+    static string[] Read(PivotCacheField field)
     {
         var names = new string[field.Items.Count];
         Array.Fill(names, "");
+        var listed = false;
         foreach (var name in field.Element.Descendants(X15 + "cachedUniqueName"))
         {
+            listed = true;
             if (PivotMarkup.Int(name, "index") is { } index && (uint)index < (uint)names.Length)
                 names[index] = PivotMarkup.Decode((string?)name.Attribute("name")) ?? "";
+        }
+        if (listed || ModelFields.OwnHierarchy(field.Name) is not { } hierarchy)
+            return names;
+        for (var i = 0; i < names.Length; i++)
+        {
+            var value = field.Items[i];
+            // The items of a server are the names themselves, with captions beside them.
+            if (field.ItemCaption(i) != null)
+                names[i] = value.Kind == PivotValueKind.Text ? value.Text : "";
+            else if (value.Kind != PivotValueKind.Error)
+            {
+                names[i] = hierarchy + "." + Member.Key(value.Kind switch
+                {
+                    PivotValueKind.Number => ModelValue.Of(value.Number),
+                    PivotValueKind.Logical => ModelValue.Of(value.Logical),
+                    PivotValueKind.Date => ModelValue.OfDate(value.Number + (field.Cache.Workbook.Date1904 ? 1462 : 0)),
+                    PivotValueKind.Text => ModelValue.Of(value.Text),
+                    _ => ModelValue.Blank,
+                });
+            }
         }
         return names;
     }
@@ -96,7 +133,7 @@ sealed class ModelView
     public static ModelView Read(PivotTable table, ModelFields fields)
     {
         var (definition, cache, main) = (table.Definition, table.Cache, table.Main);
-        var view = new ModelView { Definition = definition };
+        var view = new ModelView { Definition = definition, Book = table.Workbook };
         var listed = Listed(cache);
         var place = 0;
         foreach (var hierarchy in table.Root.Element(main + "pivotHierarchies")?.Elements(main + "pivotHierarchy") ?? [])
@@ -184,10 +221,11 @@ sealed class ModelView
                     if (item.Type != "data" || (uint)item.Index >= (uint)names.Length)
                         continue;
                     var name = names[item.Index];
-                    if (PivotMarkup.Flag(item.Element!, "d", false))
-                        part.Open[i].Add(name);
                     // An item is closed as those of other tables are, too.
-                    if (!PivotMarkup.Flag(item.Element!, "e", true) || !item.ShowDetail)
+                    var closed = !PivotMarkup.Flag(item.Element!, "e", true) || !item.ShowDetail;
+                    if (entry.IsMade ? PivotMarkup.Flag(item.Element!, "d", false) : !closed)
+                        part.Open[i].Add(name);
+                    if (closed)
                         part.Closed[i].Add(name);
                     if (PivotMarkup.Flag(item.Element!, "s", false))
                         marked.Add(name);

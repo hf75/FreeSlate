@@ -221,8 +221,9 @@ sealed partial class PivotLayout
             var (row, left) = FilterCell(j);
             if (answers is ModelAnswers { View: var view } && j < view.Pages.Count)
             {
-                // A filter of the data model has the name of its hierarchy, and shows what the member chosen is called; "All" in every language (measured).
-                Cell(row, left, view.Pages[j].Entry!.Caption, Style(0, button: true));
+                // A filter of the data model has the name of its hierarchy, or the caption its field was given, and shows what the member chosen is
+                // called; "All" in every language (measured).
+                Cell(row, left, (view.Pages[j].Entry!.IsMade ? null : definition.Fields[page.Field].Caption) ?? view.Pages[j].Entry!.Caption, Style(0, button: true));
                 Cell(row, left + 1, view.Pages[j].Shown(table.Workbook) is not { } shown ? words.MultipleItems : shown.Length > 0 ? shown : words.Blank);
                 continue;
             }

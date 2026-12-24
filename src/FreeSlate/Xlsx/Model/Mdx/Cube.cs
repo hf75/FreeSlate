@@ -537,7 +537,7 @@ sealed class Member
     string? unique;
 
     /// <summary>A value as a key: &amp;[2023]; & alone for a blank.</summary>
-    static string Key(in ModelValue value) => value.IsBlank ? "&" : "&" + Cube.Bracket(KeyText(value));
+    internal static string Key(in ModelValue value) => value.IsBlank ? "&" : "&" + Cube.Bracket(KeyText(value));
 
     /// <summary>
     /// A value in the notation of keys: numbers with a point, those with decimals and fractions in one place before it and with a power of ten where it

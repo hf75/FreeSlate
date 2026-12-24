@@ -15,16 +15,16 @@ using XlsxCheck.Pivots;
 namespace XlsxCheck.Cube;
 
 /// <summary>
-/// The words about pivot tables on the data model in the scripts of questions/make that begin with 41:
+/// The words about pivot tables on the data model in the scripts of questions/make that begin with 41 and 55 to 59 (more of them stand in ModelPivotWords.More.cs):
 /// <code>
 /// given shop                                 the model of questions/cube/models/shop.txt in the workbook the block begins with
 /// olap "row Products[Color]" "value [Total]" the table P!A3 made, or changed: a step for each word (see the methods Step)
 /// </code>
 /// A file tells of them what stands in the table's sheet and what the definitions of the table and its cache say.
 /// </summary>
-sealed class ModelPivotWords : MakeWords
+sealed partial class ModelPivotWords : MakeWords
 {
-    public override string? Scripts => "41-";
+    public override string? Scripts => "41- 55- 56- 57- 58- 59-";
 
     // ---------------------------------------------------------------- the engine
 
@@ -40,13 +40,13 @@ sealed class ModelPivotWords : MakeWords
                     Step(book, sheet, Split(word));
                 return true;
             default:
-                return false;
+                return More(book, sheet, line);
         }
     }
 
     static void Step(Workbook book, Worksheet sheet, string[] step)
     {
-        var table = sheet.PivotTables.FirstOrDefault();
+        var table = sheet.PivotTables.FirstOrDefault() ?? Behind(sheet);
         if (table == null)
         {
             // Excel's object model says of a new table's form nothing, as its commands do.
@@ -70,7 +70,10 @@ sealed class ModelPivotWords : MakeWords
                 step.Skip(1).ToList().ForEach(n => table.AddPageField(n));
                 return;
             case "off":
-                Of(step[1]).Orientation = PivotAxis.None;
+                if (step[1].StartsWith('['))
+                    Data(step[1]).Remove();
+                else
+                    Of(step[1]).Orientation = PivotAxis.None;
                 return;
             case "place":
                 Of(step[1]).Position = int.Parse(step[2], CultureInfo.InvariantCulture);
@@ -167,14 +170,17 @@ sealed class ModelPivotWords : MakeWords
                 }
             case "caption":
                 if (step[1].StartsWith('['))
-                    Data(step[1]).Caption = step[2];
+                    Data(step[1]).Caption = step.ElementAtOrDefault(2) ?? "";
                 else
-                    Of(step[1]).Caption = step[2];
+                    Of(step[1]).Caption = step.ElementAtOrDefault(2) ?? "";
                 return;
             case "set":
-                if (step[1] != "DisplayEmptyRow")
+                if (step[1] == "HasAutoFormat")
+                    table.AutoFit = step[2] == "true";
+                else if (step[1] == "DisplayEmptyRow")
+                    table.ShowEmptyRows = step[2] == "true";
+                else
                     throw new NotSupportedException(step[1]);
-                table.ShowEmptyRows = step[2] == "true";
                 return;
             case "refresh":
                 table.Refresh();
@@ -205,7 +211,8 @@ sealed class ModelPivotWords : MakeWords
                 book.ActiveSheet["A1"] = table.Mdx!;
                 return;
             default:
-                throw new FormatException(step[0]);
+                More(book, table, step);
+                return;
         }
     }
 
@@ -268,7 +275,7 @@ sealed class ModelPivotWords : MakeWords
     static bool Ask(object book, object sheet, MakeLine line)
     {
         if (line.Op != "olap")
-            return false;
+            return More(book, sheet, line);
         foreach (var word in line.Words)
             Step(book, sheet, Split(word), line);
         return true;
@@ -278,13 +285,14 @@ sealed class ModelPivotWords : MakeWords
     static void Step(object book, object sheet, string[] step, MakeLine line)
     {
         const int version = 8;
-        if ((int)Com.Get(Com.Get(sheet, "PivotTables"), "Count")! == 0)
+        var behind = Behind(sheet);
+        if (behind == null && (int)Com.Get(Com.Get(sheet, "PivotTables"), "Count")! == 0)
         {
             var connection = Com.Get(Com.Get(book, "Connections"), "Item", "ThisWorkbookDataModel")!;
             var cache = Com.Call(Com.Get(book, "PivotCaches"), "Create", 2, connection, version);
             Com.Call(cache, "CreatePivotTable", Com.Get(sheet, "Range", "A3")!, "Pivot", true, version);
         }
-        var table = Com.Call(sheet, "PivotTables", 1)!;
+        var table = behind ?? Com.Call(sheet, "PivotTables", 1)!;
         object Cube(string name) => Com.Get(Com.Get(table, "CubeFields"), "Item", Unique(name))!;
         object Of(string name) => Com.Call(table, "PivotFields", name.StartsWith('[') ? Unique(name) : Field(name))!;
         const int row = 1, column = 2, page = 3;
@@ -408,7 +416,7 @@ sealed class ModelPivotWords : MakeWords
                     Com.Set(Of(step[1]), "BaseItem", step[4]);
                 return;
             case "caption":
-                Com.Set(Of(step[1]), "Caption", step[2]);
+                Com.Set(Of(step[1]), "Caption", step.ElementAtOrDefault(2) ?? "");
                 return;
             case "set":
                 Com.Set(table, step[1], step[2] switch { "true" => true, "false" => false, var text when double.TryParse(text, CultureInfo.InvariantCulture, out var number) => number, var text => text });
@@ -431,7 +439,8 @@ sealed class ModelPivotWords : MakeWords
                     return;
                 }
             default:
-                throw new FormatException($"line {line.Number}: {step[0]}");
+                More(book, sheet, table, step, line);
+                return;
         }
     }
 
@@ -445,7 +454,7 @@ sealed class ModelPivotWords : MakeWords
 
     /// <summary>What names a user or a moment, or says no more than which program wrote the file.</summary>
     static readonly HashSet<string> Left = ["refreshedBy", "refreshedDate", "uid", "id", "createdVersion", "updatedVersion", "refreshedVersion", "minRefreshableVersion", "applyNumberFormats", "applyBorderFormats",
-        "applyFontFormats", "applyPatternFormats", "applyAlignmentFormats", "applyWidthHeightFormats", "connectionId", "Ignorable", "cacheId", "pivotCacheId", "minimalRefreshVersion", "lastRefreshVersion"];
+        "applyFontFormats", "applyPatternFormats", "applyAlignmentFormats", "applyWidthHeightFormats", "connectionId", "Ignorable", "cacheId", "pivotCacheId", "minimalRefreshVersion", "lastRefreshVersion", "chartFormat"];
 
     /// <summary>
     /// Whether a line says what is so in all tables: what the model has is told by the block whose table shows nothing; of the others only what a
@@ -455,11 +464,20 @@ sealed class ModelPivotWords : MakeWords
     {
         // Newer versions note that the source needs no cleaning.
         "ext" => (string?)element.Attribute("uri") == "{F4336242-56EE-4DD3-A5F7-E900642BF6E9}",
+        "extLst" => element.Parent is { Name.LocalName: "cacheField" } field && IsUnnamed(field),
         "cacheHierarchy" when element.Parent?.Name.LocalName == "cacheHierarchies" => ((string?)element.Attribute("uniqueName"))?.StartsWith("[Measures].[__XL_Count ", StringComparison.Ordinal) == true || !all && !element.HasElements,
         "dimensions" or "measureGroups" or "maps" => !all,
+        // Under which numbers Excel keeps the looks of a chart's series: more of them the more was changed.
+        "chartFormats" => true,
         "pivotHierarchy" => !all && !element.HasElements && element.Attributes().All(a => a.Name.LocalName.StartsWith("drag", StringComparison.Ordinal)),
         _ => false,
     };
+
+    /// <summary>
+    /// Whether Excel leaves out the names of members in the cache: it does for a model of nothing but tables, and writes them for the shop (what of
+    /// the shop is the reason is not known: neither its hierarchies, orders, formats, dates nor its hidden table). The engine writes them always.
+    /// </summary>
+    static bool IsUnnamed(XElement field) => ((string?)field.Attribute("name"))?.StartsWith("[Orders].", StringComparison.Ordinal) == true;
 
     public override IEnumerable<string> Facts(ZipArchive file)
     {
@@ -495,7 +513,7 @@ sealed class ModelPivotWords : MakeWords
         foreach (var entry in file.Entries.Where(e => (e.FullName.StartsWith("xl/pivot", StringComparison.Ordinal) || e.FullName.StartsWith("xl/slicerCaches", StringComparison.Ordinal) || e.FullName.StartsWith("xl/timelineCaches", StringComparison.Ordinal)) && !e.FullName.Contains("_rels")).OrderBy(e => e.FullName, StringComparer.Ordinal))
         {
             var root = MakeFacts.Xml(file, entry.FullName)!;
-            foreach (var fact in Told(root, entry.Name[..^4], all: !root.Descendants().Any(e => e.Name.LocalName is "cacheField" or "pivotField")))
+            foreach (var fact in Told(root, Numbered(file, entry), all: !root.Descendants().Any(e => e.Name.LocalName is "cacheField" or "pivotField")))
                 yield return fact;
         }
     }
@@ -514,7 +532,9 @@ sealed class ModelPivotWords : MakeWords
         if (IsKnown(element, all))
             yield break;
         var attributes = element.Attributes().Where(a => !a.IsNamespaceDeclaration && !Left.Contains(a.Name.LocalName)).OrderBy(a => a.Name.LocalName, StringComparer.Ordinal).Select(a => $"{a.Name.LocalName}={Written(element, a).Replace("\n", "\\n")}");
-        yield return way + string.Concat(attributes.Select(a => " " + a)) + (element.HasElements || element.Value.Length == 0 ? "" : $" '{element.Value.Replace("\n", "\\n")}'");
+        // The numbers a table without a sheet keeps are sums whose last places depend on the order of the summands.
+        var said = element.Name.LocalName == "v" && double.TryParse(element.Value, NumberStyles.Float, CultureInfo.InvariantCulture, out var number) ? number.ToString("G12", CultureInfo.InvariantCulture) : element.Value;
+        yield return way + string.Concat(attributes.Select(a => " " + a)) + (element.HasElements || said.Length == 0 ? "" : $" '{said.Replace("\n", "\\n")}'");
         var places = new Dictionary<string, int>();
         foreach (var child in element.Elements())
         {

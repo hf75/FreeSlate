@@ -8,7 +8,7 @@ namespace FreeSlate.Xlsx.Pivot;
 /// definition, so that only what the table shows is found (measured: tests/corpus/xlsx/questions/pivot, p121 to p123 and
 /// p166 to p170).
 /// </summary>
-static class PivotLookup
+static partial class PivotLookup
 {
     /// <summary>What became of a question: the cell that answers it, #REF!, #N/A, or nothing to be known.</summary>
     public readonly record struct Answer(CellRef? Cell, CellError? Error, bool Unknown = false)
@@ -36,6 +36,8 @@ static class PivotLookup
     {
         if (table.CacheOrNull is not { } cache)
             return new Answer(null, null, Unknown: true);
+        if (cache.IsOnModel)
+            return InModel(table, cache, data, items);
         var definition = table.Definition;
         var d = DataField(definition, cache, data);
         if (d < 0)
@@ -125,7 +127,8 @@ static class PivotLookup
     }
 
     /// <summary>The cell where the one row and the one column meet that show the items asked for.</summary>
-    static Answer Find(PivotTable table, int data, Dictionary<int, int> places, PivotFunction? function)
+    /// <param name="bare">Fields that show no item in that line: the levels below a member of the data model that is asked for itself.</param>
+    static Answer Find(PivotTable table, int data, Dictionary<int, int> places, PivotFunction? function, HashSet<int>? bare = null)
     {
         var definition = table.Definition;
         var frame = table.Frame;
@@ -167,6 +170,9 @@ static class PivotLookup
                 {
                     for (var level = line.First; level <= line.Level && level < path.Length; level++)
                         path[level] = line.Items[level - line.First];
+                    // Levels a line does not reach have no items, also not for a line that begins below them.
+                    for (var level = line.Level + 1; level < path.Length; level++)
+                        path[level] = PivotLayout.NoItem;
                 }
                 if (line.Kind == PivotFrame.Kind.Blank)
                     continue;
@@ -186,8 +192,8 @@ static class PivotLookup
                     continue;
                 var fits = true;
                 for (var level = 0; level <= last && fits; level++)
-                    fits = wanted[level] < 0 || wanted[level] == path[level];
-                if (!fits || !Shows(line, last))
+                    fits = wanted[level] < 0 ? path[level] == PivotLayout.NoItem || bare?.Contains(fields[level]) != true : wanted[level] == path[level];
+                if (!fits || !Shows(i, last))
                     continue;
                 // Items named without those around them have to be there once only.
                 if (found >= 0)
@@ -197,8 +203,9 @@ static class PivotLookup
             return found;
 
             // Whether a line has values: the one of an item with others inside it only where its subtotal stands there.
-            bool Shows(PivotFrame.Line line, int last)
+            bool Shows(int at, int last)
             {
+                var line = lines[at];
                 if (line.Kind == PivotFrame.Kind.Subtotal)
                     return line.Function == own;
                 if (own != null && !(last >= 0 && frame.Field(fields[last]) is { Subtotals.Count: 1, SubtotalTop: true, Outline: true }))
@@ -206,6 +213,10 @@ static class PivotLookup
                 if (last < 0 || (values > last ? values : last) == fields.Count - 1 || values >= 0 && last + 1 == values && values == fields.Count - 1)
                     return true;
                 var field = frame.Field(fields[last]);
+                // A member of the data model that is closed has the values of its hierarchy, but not of those inside it (measured: make 55, "a hierarchy in
+                // tabular form", "tabular form", "an item that is closed on the columns").
+                if (bare != null && field != null)
+                    return rows && field is { SingleSubtotal: true, SubtotalTop: true, Outline: true } || last + 1 < fields.Count && bare.Contains(fields[last + 1]) && (at + 1 >= lines.Length || lines[at + 1].Kind != PivotFrame.Kind.Data || lines[at + 1].First <= last);
                 return field == null || path[last] < field.Items.Count && !field.Items[path[last]].ShowDetail || field is { SingleSubtotal: true, SubtotalTop: true, Outline: true };
             }
         }

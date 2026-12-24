@@ -114,23 +114,29 @@ public sealed partial class Workbook
 
     /// <summary>The entry of a pivot cache no pivot table summarizes, but slicers show, among the workbook's extensions; null where it is none.</summary>
     XElement? KeptCacheEntry(string relationshipId) =>
-        markup.Root!.Child("extLst").Children("ext").Where(e => (string?)e.Attribute("uri") is { } uri && (uri.Equals(SlicerMarkup.KeptCaches, StringComparison.OrdinalIgnoreCase) || uri.Equals(SlicerMarkup.KeptTimelineCaches, StringComparison.OrdinalIgnoreCase)))
+        markup.Root!.Child("extLst").Children("ext").Where(e => (string?)e.Attribute("uri") is { } uri && (uri.Equals(SlicerMarkup.KeptCaches, StringComparison.OrdinalIgnoreCase) || uri.Equals(SlicerMarkup.KeptTimelineCaches, StringComparison.OrdinalIgnoreCase) || IsOfCharts(uri)))
             .SelectMany(e => e.Descendants()).FirstOrDefault(e => e.Name.LocalName == "pivotCache" && RelationshipId(e) == relationshipId);
 
     /// <summary>
     /// Lists a pivot cache where it belongs: among the others as long as a pivot table summarizes it, among the workbook's
     /// extensions where only slicers show it (measured: with the last report cleared off its sheet the cache goes there with
-    /// its number).
+    /// its number), or only a table behind a chart that stands on no sheet, which has a list of its own.
     /// </summary>
     internal void ListPivotCache(PivotCache cache)
     {
         if (Package.Relationships(part).FirstOrDefault(r => !r.External && string.Equals(r.Target, cache.Part, StringComparison.OrdinalIgnoreCase)) is not { } relationship)
             return;
-        var (used, kept) = (cache.PivotTables.Count > 0, KeptCacheEntry(relationship.Id));
-        if (used == (kept == null) || PivotCacheEntry(relationship.Id) is not { } entry)
+        var (used, kept) = (cache.PivotTables.Any(t => t.OnSheet), KeptCacheEntry(relationship.Id));
+        var (charts, listed) = (!used && cache.PivotTables.Count > 0, IsOfCharts((string?)kept?.Ancestors().FirstOrDefault(e => e.Name.LocalName == "ext")?.Attribute("uri")));
+        if (used == (kept == null) && charts == listed || PivotCacheEntry(relationship.Id) is not { } entry)
             return;
         var number = (string?)entry.Attribute("cacheId") ?? "0";
-        if (used)
+        if (charts)
+        {
+            RemovePivotCacheEntry(relationship.Id);
+            ChangeExtensions(e => SlicerParts.ListChartCache(e, relationship.Id, number));
+        }
+        else if (used)
         {
             SlicerParts.Unlist(kept!.Ancestors().First(e => e.Name.LocalName == "extLst"), relationship.Id);
             AddPivotCacheEntry(relationship.Id, number);
@@ -141,6 +147,8 @@ public sealed partial class Workbook
             ChangeExtensions(e => SlicerParts.KeepCache(e, relationship.Id, number, cache.IsTimelineData));
         }
     }
+
+    static bool IsOfCharts(string? uri) => string.Equals(uri, SlicerMarkup.ChartCaches, StringComparison.OrdinalIgnoreCase);
 
     /// <summary>The number files name a sheet by (sheetId), which stays the same when it is moved or renamed.</summary>
     internal int IdOf(Worksheet sheet)

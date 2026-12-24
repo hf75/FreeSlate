@@ -18,33 +18,37 @@ sealed class ModelEntry
 
     public bool Hidden { get; init; }
 
-    /// <summary>The hierarchy; null for a measure.</summary>
+    /// <summary>The hierarchy; null for a measure and for a set.</summary>
     public Hierarchy? Hierarchy { get; init; }
+
+    /// <summary>The set somebody made; its levels are the hierarchies its members are of.</summary>
+    public ModelSet? Set { get; init; }
 
     public ModelMeasure? Measure { get; init; }
 
-    public bool IsMeasure => Hierarchy == null;
+    public bool IsMeasure => Hierarchy == null && Set == null;
 
-    /// <summary>Whether somebody made the hierarchy of columns; else it is a column's own.</summary>
-    public bool IsMade => Hierarchy is { IsMade: true };
+    /// <summary>Whether somebody made the hierarchy of columns, or the set; else it is a column's own.</summary>
+    public bool IsMade => Hierarchy is { IsMade: true } || Set != null;
 
     /// <summary>The number of its levels, without (All).</summary>
-    public int Depth => Hierarchy == null ? 0 : Hierarchy.Levels.Length - 1;
+    public int Depth => Set?.Hierarchies.Count ?? (Hierarchy == null ? 0 : Hierarchy.Levels.Length - 1);
 
     /// <summary>What a cache calls the field of a level, counted from 1, or of the measure.</summary>
-    public string Field(int depth) => Hierarchy == null ? Unique : Hierarchy.Levels[depth].UniqueName;
+    public string Field(int depth) => Set is { Hierarchies.Count: > 1 } ? $"{Unique}.{Set.Hierarchies[depth - 1].Unique}" : Hierarchy == null ? Unique : Hierarchy.Levels[depth].UniqueName;
 
-    public string FieldCaption(int depth) => Hierarchy == null ? Caption : Hierarchy.Levels[depth].Name;
+    /// <summary>What a field is called; those of a set of several hierarchies by their tables (measured: make 57, "a set of two columns of a table").</summary>
+    public string FieldCaption(int depth) => Set is { Hierarchies.Count: > 1 } ? Set.Hierarchies[depth - 1].Table!.Name : Hierarchy == null ? Caption : Hierarchy.Levels[depth].Name;
 
     public string All => Unique + ".[All]";
 }
 
 /// <summary>
 /// What pivot tables on the data model can show, in the order Excel lists it in their caches (measured: make 41): the columns and hierarchies of
-/// the tables that are seen, by table and name, then the hidden ones, the measures that are seen in the order of the model, a count of the rows of
+/// the tables that are seen, table by table, then the hidden ones, the measures that are seen in the order of the model, a count of the rows of
 /// each table, and the hidden measures, those Excel made itself among them.
 /// </summary>
-sealed class ModelFields
+sealed partial class ModelFields
 {
     static readonly ConditionalWeakTable<DataModel, ModelFields> Known = [];
 
@@ -53,6 +57,9 @@ sealed class ModelFields
     readonly Dictionary<string, int> places = new(StringComparer.OrdinalIgnoreCase);
 
     public List<ModelEntry> Entries { get; } = [];
+
+    /// <summary>Those a cache lists, in their places: all but the sets of members the model does not have any more, which stand at the end.</summary>
+    public List<ModelEntry> Shown { get; private init; }
 
     ModelFields(DataModel model, Culture culture)
     {
@@ -65,7 +72,11 @@ sealed class ModelFields
             var hidden = table.Hidden || (hierarchy.IsMade ? table.Hierarchies.FirstOrDefault(h => Cube.Same(h.Name, hierarchy.Name))?.Hidden == true : hierarchy.Levels[1].Column!.Model!.Hidden);
             hierarchies.Add(new ModelEntry { Unique = hierarchy.UniqueName, Caption = hierarchy.Name, Table = table, Hidden = hidden, Hierarchy = hierarchy });
         }
-        Entries.AddRange(hierarchies.OrderBy(h => h.Hidden).ThenBy(h => h.Table!.Name, StringComparer.OrdinalIgnoreCase).ThenBy(h => h.Caption, StringComparer.OrdinalIgnoreCase));
+        // In the order of the model, or by name where one of its tables is hidden (measured: make 56 and the shop of make 41 without its hidden table).
+        // Between the columns the hierarchies made of them have places nobody saw a rule in: here they stand behind.
+        var named = model.Tables.Any(t => t.Hidden);
+        Entries.AddRange(hierarchies.OrderBy(h => h.Hidden).ThenBy(h => h.Table!.Name, StringComparer.OrdinalIgnoreCase)
+            .ThenBy(h => named ? 0 : h.IsMade ? int.MaxValue : IndexOf(h.Table!.Columns, h.Hierarchy!.Levels[1].Column!.Model!)).ThenBy(h => h.Caption, StringComparer.OrdinalIgnoreCase));
         var measures = model.Tables.SelectMany(t => t.Measures).ToList();
         Entries.AddRange(measures.Where(m => !m.Hidden).Select(Of));
         Entries.AddRange(model.Tables.Select(t => new ModelEntry { Unique = $"[Measures].{Cube.Bracket("__XL_Count " + t.Name)}", Caption = "__XL_Count " + t.Name, Table = t, Hidden = true }));
@@ -73,6 +84,17 @@ sealed class ModelFields
         Entries.AddRange(measures.Where(m => m.Hidden).Select(Of));
         for (var i = 0; i < Entries.Count; i++)
             places.TryAdd(Entries[i].Unique, i);
+        Shown = Entries;
+
+        static int IndexOf(IReadOnlyList<ModelColumn> columns, ModelColumn column)
+        {
+            for (var i = 0; i < columns.Count; i++)
+            {
+                if (columns[i] == column)
+                    return i;
+            }
+            return columns.Count;
+        }
 
         static ModelEntry Of(ModelMeasure measure) =>
             new() { Unique = $"[Measures].{Cube.Bracket(measure.Name)}", Caption = measure.Name, Table = measure.Table, Hidden = measure.Hidden, Measure = measure };
@@ -94,6 +116,8 @@ sealed class ModelFields
 
     public ModelEntry Of(ModelMeasure measure) => this[$"[Measures].{Cube.Bracket(measure.Name)}"]!;
 
+    public ModelEntry Of(ModelColumn column) => this[$"{Cube.Bracket(column.Table.Name)}.{Cube.Bracket(column.Name)}"]!;
+
     public ModelEntry? this[string unique] => places.TryGetValue(unique, out var place) ? Entries[place] : null;
 
     /// <summary>
@@ -102,6 +126,17 @@ sealed class ModelFields
     /// </summary>
     public (ModelEntry Entry, int Level)? Find(string name)
     {
+        foreach (var set in Sets)
+        {
+            var made = this[set.Unique]!;
+            for (var level = 1; level <= made.Depth; level++)
+            {
+                if (Cube.Same(made.Field(level), name))
+                    return (made, level);
+            }
+            if (Cube.Same(set.Unique, name) && set.Hierarchies.Count > 0)
+                return (made, 1);
+        }
         var parts = Parts(name);
         if (parts == null || parts.Count is 0 or > 3)
             return null;
@@ -118,6 +153,10 @@ sealed class ModelFields
         }
         return null;
     }
+
+    /// <summary>The hierarchy a column has by itself, of its field: [Products].[Color] for "[Products].[Color].[Color]"; null for other fields.</summary>
+    public static string? OwnHierarchy(string field) =>
+        field.StartsWith('[') && Parts(field) is { Count: 3 } parts && Cube.Same(parts[1], parts[2]) ? Cube.Bracket(parts[0]) + "." + Cube.Bracket(parts[1]) : null;
 
     /// <summary>The parts of a name: 'My table'[Column] and [My table].[Column] have two; null for a text that is no such name.</summary>
     static List<string>? Parts(string name)
@@ -162,8 +201,8 @@ sealed class ModelFields
     public void Write(XElement root, Dictionary<string, List<int>> used)
     {
         var main = root.Name.Namespace;
-        var list = new XElement(main + "cacheHierarchies", new XAttribute("count", Entries.Count));
-        foreach (var entry in Entries)
+        var list = new XElement(main + "cacheHierarchies", new XAttribute("count", Shown.Count));
+        foreach (var entry in Shown)
             list.Add(Element(main, entry, used.GetValueOrDefault(entry.Unique)));
         PivotMarkup.Replace(root, "cacheHierarchies", list, PivotMarkup.CacheOrder);
         if (root.Element(main + "kpis") == null)
@@ -224,6 +263,8 @@ sealed class ModelFields
                     new XElement(X15 + "cacheHierarchy", new XAttribute("aggregatedColumn", place)))));
             return element;
         }
+        if (entry.Set != null)
+            return SetElement(main, entry, fields);
         if (!entry.IsMade)
             Set("attribute", "1");
         var type = entry.Hierarchy!.Levels[1].Column!.Model!.Type;

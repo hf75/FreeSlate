@@ -19,7 +19,7 @@ static class SlicerParts
     /// <summary>The extensions of a workbook in the order Excel writes them (measured in a workbook with filters of all kinds).</summary>
     static readonly string[] BookOrder =
     [
-        KeptCaches, PivotCaches, "{79F54976-1DA5-4618-B147-4CDE4B953A38}", KeptTimelineCaches, TimelineCaches, TableCaches,
+        KeptCaches, PivotCaches, "{79F54976-1DA5-4618-B147-4CDE4B953A38}", KeptTimelineCaches, TimelineCaches, TableCaches, ChartCaches, ChartTables,
         "{140A7094-0E35-4892-8432-C4D2E57EDEB5}", "{FCE2AD5D-F65C-4FA6-A056-5C36A1767C68}", "{B58B0392-4F1F-4190-BB64-5DF3571DCE5F}", "{D14903EA-33C4-47F7-8F05-3474C54BE107}",
     ];
 
@@ -73,7 +73,7 @@ static class SlicerParts
     {
         foreach (var ext in extensions.Children("ext").ToList())
         {
-            var entries = ext.Descendants().Where(e => e.Name.LocalName is "slicerCache" or "timelineCacheRef" or "slicer" or "timelineRef" or "pivotCache" && (string?)e.Attribute(Office + "id") == relationship).ToList();
+            var entries = ext.Descendants().Where(e => e.Name.LocalName is "slicerCache" or "timelineCacheRef" or "slicer" or "timelineRef" or "pivotCache" or "pivotTableReference" && (string?)e.Attribute(Office + "id") == relationship).ToList();
             foreach (var entry in entries)
             {
                 var list = entry.Parent!;
@@ -186,6 +186,13 @@ static class SlicerParts
     /// <summary>Lists a pivot cache no pivot table summarizes any more, but slicers show, among the workbook's extensions.</summary>
     public static void KeepCache(XElement extensions, string relationship, string number, bool timelines) =>
         List(extensions, timelines ? KeptTimelineCaches : KeptCaches, BookOrder, timelines ? X15 + "timelineCachePivotCaches" : X14 + "pivotCaches", extensions.Name.Namespace + "pivotCache", relationship, number);
+
+    /// <summary>Lists the cache of a pivot table that stands behind a chart alone, and the table itself.</summary>
+    public static void ListChartCache(XElement extensions, string relationship, string number) =>
+        List(extensions, ChartCaches, BookOrder, X15 + "pivotCaches", extensions.Name.Namespace + "pivotCache", relationship, number);
+
+    public static void ListChartTable(XElement extensions, string relationship) =>
+        List(extensions, ChartTables, BookOrder, X15 + "pivotTableReferences", X15 + "pivotTableReference", relationship);
 
     /// <summary>Refuses a name no filter can have, one the workbook has given already, and any in a shared workbook.</summary>
     /// <param name="own">The name the filter has now; its letters may change from small ones to capitals.</param>

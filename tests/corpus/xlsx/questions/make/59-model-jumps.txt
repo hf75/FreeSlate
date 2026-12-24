@@ -1,0 +1,61 @@
+# An item of a pivot table on the data model shown by another field (Quick Explore).
+== an item of the rows by another field
+base P
+given shop
+olap "row Products[Color]" "column Dates[Year]" "value [Total]"
+olap "drill-to Products[Color] Red Products[Product]" "mdx"
+== an item of the columns by a hierarchy
+base P
+given shop
+olap "row Products[Color]" "column Dates[Year]" "value [Total]"
+olap "drill-to Dates[Year] 2023 Dates[Calendar]"
+== one after the other
+base P
+given shop
+olap "row Products[Color]" "column Dates[Year]" "value [Total]"
+olap "drill-to Products[Color] Red Products[Product]" "drill-to Products[Product] Ball Regions[Country]"
+== back to a field above the table
+base P
+given shop
+olap "row Products[Color]" "value [Total]"
+olap "drill-to Products[Color] Red Products[Product]" "drill-to Products[Product] Ball Products[Color]"
+== an outer item of two fields
+base P
+given shop
+olap "row Products[Color]" "row Dates[Year]" "value [Total]"
+olap "drill-to Products[Color] Red Regions[Country]"
+== an inner item of two fields
+base P
+given shop
+olap "row Products[Color]" "row Dates[Year]" "value [Total]"
+olap "drill-to Dates[Year] 2023 Regions[Country]"
+== a field on the other side
+base P
+given shop
+olap "row Products[Color]" "column Dates[Year]" "value [Total]"
+olap "drill-to Products[Color] Red Dates[Year]"
+== a field on the same side
+base P
+given shop
+olap "row Products[Color]" "row Dates[Year]" "value [Total]"
+olap "drill-to Products[Color] Red Dates[Year]"
+== beside two values
+base P
+given shop
+olap "row Products[Color]" "value [Total]" "value [Orders]"
+olap "drill-to Products[Color] Red Products[Product]"
+== an item of a level
+base P
+given shop
+olap "row Dates[Calendar]" "value [Total]"
+olap "drill-to Dates[Calendar][Year] 2023 Products[Color]"
+== refused: the field itself
+base P
+given shop
+olap "row Products[Color]" "value [Total]"
+olap "drill-to Products[Color] Red Products[Color]"
+== refused: a measure
+base P
+given shop
+olap "row Products[Color]" "value [Total]"
+olap "drill-to Products[Color] Red [Orders]"

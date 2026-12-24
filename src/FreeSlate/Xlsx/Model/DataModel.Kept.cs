@@ -80,9 +80,28 @@ public sealed partial class ModelColumn
     /// <param name="Data">Its values, or null where they were still in the file and <paramref name="Load"/> reads them.</param>
     /// <param name="Loaded">What gave the values.</param>
     internal sealed record Kept(ModelColumn Column, string Name, ModelData? Data, Func<ModelData>? Load, Func<ModelData>? Loaded, string? Formula, string Format, string Description, bool Hidden,
-        ModelColumn? SortBy, string Category, string? Source);
+        ModelColumn? SortBy, string Category, string? Source, (ModelColumn Dates, string Kind, bool Chosen)? Grouping);
 
-    internal Kept Take() => new(this, Name, data, load, loaded, Formula, Format, Description, Hidden, SortBy, Category, Source);
+    internal Kept Take() => new(this, Name, data, load, loaded, Formula, Format, Description, Hidden, SortBy, Category, Source, grouping);
+
+    /// <summary>
+    /// Where Excel made the column for a pivot table that groups dates by years, quarters, months …: the column of dates, what it tells of them
+    /// ("months", or "monthsindex", by which these are sorted), and whether a table is grouped by it now. The workbook keeps it, not the model.
+    /// </summary>
+    internal (ModelColumn Dates, string Kind, bool Chosen)? Grouping
+    {
+        get => grouping;
+        set
+        {
+            if (grouping == value)
+                return;
+            grouping = value;
+            Table.Model.Changed();
+        }
+    }
+
+    /// <summary>The same as a file says it.</summary>
+    internal (ModelColumn Dates, string Kind, bool Chosen)? grouping;
 
     internal void Restore(Kept kept)
     {
@@ -90,7 +109,7 @@ public sealed partial class ModelColumn
         if (kept.Data != null || data == null || loaded != kept.Load)
             (data, load, loaded) = (kept.Data, kept.Load, kept.Loaded);
         (Name, Formula, Format, Description, Hidden) = (kept.Name, kept.Formula, kept.Format, kept.Description, kept.Hidden);
-        (sortBy, Category, Source) = (kept.SortBy, kept.Category, kept.Source);
+        (sortBy, Category, Source, grouping) = (kept.SortBy, kept.Category, kept.Source, kept.Grouping);
     }
 }
 

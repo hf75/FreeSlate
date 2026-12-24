@@ -1,0 +1,2597 @@
+# Excel 16.0.20625
+== an item of the rows by another field	B09F8822084F
+bookview activeTab=1
+bookview firstSheet=1
+sheet 1 P
+sheet 2 Query
+P: cols A:A width=22.425781 customWidth=1 bestFit=1
+P: cols B:B width=23.710938 customWidth=1 bestFit=1
+P: cols C:D width=8.140625 customWidth=1 bestFit=1
+P: cols E:E width=6.285156 customWidth=1 bestFit=1
+P: cols F:F width=15.570312 customWidth=1 bestFit=1
+P: cell A1 filled
+P: cell B1 filled
+P: cell A3 filled
+P: cell B3 filled
+P: cell A4 filled
+P: cell B4 filled
+P: cell C4 filled
+P: cell D4 filled
+P: cell E4 filled
+P: cell F4 filled
+P: cell A5 filled <alignment horizontal=left/>
+P: cell B5 filled number 4
+P: cell C5 filled number 4
+P: cell D5 filled number 4
+P: cell E5 number 4
+P: cell F5 filled number 4
+P: cell A6 filled <alignment horizontal=left/>
+P: cell B6 filled number 4
+P: cell C6 filled number 4
+P: cell D6 filled number 4
+P: cell E6 filled number 4
+P: cell F6 filled number 4
+P: cell A7 filled <alignment horizontal=left/>
+P: cell B7 filled number 4
+P: cell C7 filled number 4
+P: cell D7 filled number 4
+P: cell E7 number 4
+P: cell F7 filled number 4
+P: cell A8 filled <alignment horizontal=left/>
+P: cell B8 filled number 4
+P: cell C8 filled number 4
+P: cell D8 filled number 4
+P: cell E8 number 4
+P: cell F8 filled number 4
+P: cell A9 filled <alignment horizontal=left/>
+P: cell B9 filled number 4
+P: cell C9 filled number 4
+P: cell D9 filled number 4
+P: cell E9 filled number 4
+P: cell F9 filled number 4
+Query: cell A1 filled
+Query: <pageMargins bottom=0.787402 footer=0.3 header=0.3 left=0.7 right=0.7 top=0.787402/>
+sheet1 A1 "Color"
+sheet1 B1 "Red"
+sheet1 A3 "Total"
+sheet1 B3 "Spaltenbeschriftungen"
+sheet1 A4 "Zeilenbeschriftungen"
+sheet1 B4 2022
+sheet1 C4 2023
+sheet1 D4 2024
+sheet1 E4 "(Leer)"
+sheet1 F4 "Gesamtergebnis"
+sheet1 A5 "Apple"
+sheet1 B5 8.77
+sheet1 C5 14.26
+sheet1 D5 7.7
+sheet1 F5 30.73
+sheet1 A6 "Ball"
+sheet1 B6 148.35
+sheet1 C6 247.82
+sheet1 D6 106.38
+sheet1 E6 5.75
+sheet1 F6 508.3
+sheet1 A7 "Drill"
+sheet1 B7 1214.86
+sheet1 C7 2645.71
+sheet1 D7 6083.33
+sheet1 F7 9943.9
+sheet1 A8 "Hammer"
+sheet1 B8 815
+sheet1 C8 462.5
+sheet1 D8 207.5
+sheet1 F8 1485
+sheet1 A9 "Gesamtergebnis"
+sheet1 B9 2186.98
+sheet1 C9 3370.29
+sheet1 D9 6404.91
+sheet1 E9 5.75
+sheet1 F9 11967.93
+sheet2 A1 "SELECT NON EMPTY Hierarchize({DrilldownLevel({[Dates].[Year].[All]},,,INCLUDE_CALC_MEMBERS)}) DIMENSION PROPERTIES PARENT_UNIQUE_NAME,MEMBER_VALUE,HIERARCHY_UNIQUE_NAME ON COLUMNS , NON EMPTY Hierarchize({DrilldownLevel({[Products].[Product].[All]},,,INCLUDE_CALC_MEMBERS)}) DIMENSION PROPERTIES PARENT_UNIQUE_NAME,MEMBER_VALUE,HIERARCHY_UNIQUE_NAME ON ROWS  FROM [Model] WHERE ([Products].[Color].&[Red],[Measures].[Total]) CELL PROPERTIES VALUE, FORMAT_STRING, LANGUAGE, BACK_COLOR, FORE_COLOR, FONT_FLAGS"
+pivotCacheDefinition1 recordCount=0 saveData=0 supportAdvancedDrill=1 supportSubquery=1
+pivotCacheDefinition1/cacheSource type=external
+pivotCacheDefinition1/cacheFields count=4
+pivotCacheDefinition1/cacheFields/cacheField1 caption=Color hierarchy=15 level=1 name=[Products].[Color].[Color] numFmtId=0
+pivotCacheDefinition1/cacheFields/cacheField1/sharedItems containsNonDate=0 containsSemiMixedTypes=0 containsString=0
+pivotCacheDefinition1/cacheFields/cacheField2 caption=Year hierarchy=14 level=1 name=[Dates].[Year].[Year] numFmtId=0
+pivotCacheDefinition1/cacheFields/cacheField2/sharedItems containsBlank=1 containsInteger=1 containsNumber=1 containsString=0 count=4 maxValue=2024 minValue=2022
+pivotCacheDefinition1/cacheFields/cacheField2/sharedItems/n1 v=2022
+pivotCacheDefinition1/cacheFields/cacheField2/sharedItems/n2 v=2023
+pivotCacheDefinition1/cacheFields/cacheField2/sharedItems/n3 v=2024
+pivotCacheDefinition1/cacheFields/cacheField2/sharedItems/m
+pivotCacheDefinition1/cacheFields/cacheField2/extLst
+pivotCacheDefinition1/cacheFields/cacheField2/extLst/ext uri={4F2E5C28-24EA-4eb8-9CBF-B6C8F9C3D259}
+pivotCacheDefinition1/cacheFields/cacheField2/extLst/ext/cachedUniqueNames
+pivotCacheDefinition1/cacheFields/cacheField2/extLst/ext/cachedUniqueNames/cachedUniqueName1 index=0 name=[Dates].[Year].&[2022]
+pivotCacheDefinition1/cacheFields/cacheField2/extLst/ext/cachedUniqueNames/cachedUniqueName2 index=1 name=[Dates].[Year].&[2023]
+pivotCacheDefinition1/cacheFields/cacheField2/extLst/ext/cachedUniqueNames/cachedUniqueName3 index=2 name=[Dates].[Year].&[2024]
+pivotCacheDefinition1/cacheFields/cacheField2/extLst/ext/cachedUniqueNames/cachedUniqueName4 index=3 name=[Dates].[Year].&
+pivotCacheDefinition1/cacheFields/cacheField3 caption=Total hierarchy=45 level=32767 name=[Measures].[Total] numFmtId=0
+pivotCacheDefinition1/cacheFields/cacheField4 caption=Product hierarchy=19 level=1 name=[Products].[Product].[Product] numFmtId=0
+pivotCacheDefinition1/cacheFields/cacheField4/sharedItems count=4
+pivotCacheDefinition1/cacheFields/cacheField4/sharedItems/s1 v=Apple
+pivotCacheDefinition1/cacheFields/cacheField4/sharedItems/s2 v=Ball
+pivotCacheDefinition1/cacheFields/cacheField4/sharedItems/s3 v=Drill
+pivotCacheDefinition1/cacheFields/cacheField4/sharedItems/s4 v=Hammer
+pivotCacheDefinition1/cacheFields/cacheField4/extLst
+pivotCacheDefinition1/cacheFields/cacheField4/extLst/ext uri={4F2E5C28-24EA-4eb8-9CBF-B6C8F9C3D259}
+pivotCacheDefinition1/cacheFields/cacheField4/extLst/ext/cachedUniqueNames
+pivotCacheDefinition1/cacheFields/cacheField4/extLst/ext/cachedUniqueNames/cachedUniqueName1 index=0 name=[Products].[Product].&[Apple]
+pivotCacheDefinition1/cacheFields/cacheField4/extLst/ext/cachedUniqueNames/cachedUniqueName2 index=1 name=[Products].[Product].&[Ball]
+pivotCacheDefinition1/cacheFields/cacheField4/extLst/ext/cachedUniqueNames/cachedUniqueName3 index=2 name=[Products].[Product].&[Drill]
+pivotCacheDefinition1/cacheFields/cacheField4/extLst/ext/cachedUniqueNames/cachedUniqueName4 index=3 name=[Products].[Product].&[Hammer]
+pivotCacheDefinition1/cacheHierarchies count=70
+pivotCacheDefinition1/cacheHierarchies/cacheHierarchy15 allUniqueName=[Dates].[Year].[All] attribute=1 caption=Year count=2 defaultMemberUniqueName=[Dates].[Year].[All] dimensionUniqueName=[Dates] displayFolder= memberValueDatatype=20 time=1 unbalanced=0 uniqueName=[Dates].[Year]
+pivotCacheDefinition1/cacheHierarchies/cacheHierarchy15/fieldsUsage count=2
+pivotCacheDefinition1/cacheHierarchies/cacheHierarchy15/fieldsUsage/fieldUsage1 x=-1
+pivotCacheDefinition1/cacheHierarchies/cacheHierarchy15/fieldsUsage/fieldUsage2 x=1
+pivotCacheDefinition1/cacheHierarchies/cacheHierarchy16 allUniqueName=[Products].[Color].[All] attribute=1 caption=Color count=2 defaultMemberUniqueName=[Products].[Color].[All] dimensionUniqueName=[Products] displayFolder= memberValueDatatype=130 unbalanced=0 uniqueName=[Products].[Color]
+pivotCacheDefinition1/cacheHierarchies/cacheHierarchy16/fieldsUsage count=2
+pivotCacheDefinition1/cacheHierarchies/cacheHierarchy16/fieldsUsage/fieldUsage1 x=-1
+pivotCacheDefinition1/cacheHierarchies/cacheHierarchy16/fieldsUsage/fieldUsage2 x=0
+pivotCacheDefinition1/cacheHierarchies/cacheHierarchy20 allUniqueName=[Products].[Product].[All] attribute=1 caption=Product count=2 defaultMemberUniqueName=[Products].[Product].[All] dimensionUniqueName=[Products] displayFolder= memberValueDatatype=130 unbalanced=0 uniqueName=[Products].[Product]
+pivotCacheDefinition1/cacheHierarchies/cacheHierarchy20/fieldsUsage count=2
+pivotCacheDefinition1/cacheHierarchies/cacheHierarchy20/fieldsUsage/fieldUsage1 x=-1
+pivotCacheDefinition1/cacheHierarchies/cacheHierarchy20/fieldsUsage/fieldUsage2 x=3
+pivotCacheDefinition1/cacheHierarchies/cacheHierarchy46 caption=Total count=0 displayFolder= measure=1 measureGroup=Sales oneField=1 uniqueName=[Measures].[Total]
+pivotCacheDefinition1/cacheHierarchies/cacheHierarchy46/fieldsUsage count=1
+pivotCacheDefinition1/cacheHierarchies/cacheHierarchy46/fieldsUsage/fieldUsage x=2
+pivotCacheDefinition1/cacheHierarchies/cacheHierarchy54 caption=Sum of Qty count=0 displayFolder= measure=1 measureGroup=Sales uniqueName=[Measures].[Sum of Qty]
+pivotCacheDefinition1/cacheHierarchies/cacheHierarchy54/extLst
+pivotCacheDefinition1/cacheHierarchies/cacheHierarchy54/extLst/ext uri={B97F6D7D-B522-45F9-BDA1-12C45D357490}
+pivotCacheDefinition1/cacheHierarchies/cacheHierarchy54/extLst/ext/cacheHierarchy aggregatedColumn=37
+pivotCacheDefinition1/kpis count=0
+pivotCacheDefinition1/extLst
+pivotCacheDefinition1/extLst/ext uri={725AE2AE-9491-48be-B2B4-4EB974FC3084}
+pivotCacheDefinition1/extLst/ext/pivotCacheDefinition supportAddCalcMems=1 supportSubqueryCalcMem=1 supportSubqueryNonVisual=1
+pivotTable1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 name=Pivot useAutoFormatting=1
+pivotTable1/location colPageCount=1 firstDataCol=1 firstDataRow=2 firstHeaderRow=1 ref=A3:F9 rowPageCount=1
+pivotTable1/pivotFields count=4
+pivotTable1/pivotFields/pivotField1 allDrilled=1 axis=axisPage dataSourceSort=1 defaultAttributeDrillState=1 showAll=0
+pivotTable1/pivotFields/pivotField1/items count=1
+pivotTable1/pivotFields/pivotField1/items/item t=default
+pivotTable1/pivotFields/pivotField2 allDrilled=1 axis=axisCol dataSourceSort=1 defaultAttributeDrillState=1 showAll=0
+pivotTable1/pivotFields/pivotField2/items count=5
+pivotTable1/pivotFields/pivotField2/items/item1 x=0
+pivotTable1/pivotFields/pivotField2/items/item2 x=1
+pivotTable1/pivotFields/pivotField2/items/item3 x=2
+pivotTable1/pivotFields/pivotField2/items/item4 x=3
+pivotTable1/pivotFields/pivotField2/items/item5 t=default
+pivotTable1/pivotFields/pivotField3 dataField=1 showAll=0
+pivotTable1/pivotFields/pivotField4 allDrilled=1 axis=axisRow dataSourceSort=1 defaultAttributeDrillState=1 showAll=0
+pivotTable1/pivotFields/pivotField4/items count=5
+pivotTable1/pivotFields/pivotField4/items/item1 x=0
+pivotTable1/pivotFields/pivotField4/items/item2 x=1
+pivotTable1/pivotFields/pivotField4/items/item3 x=2
+pivotTable1/pivotFields/pivotField4/items/item4 x=3
+pivotTable1/pivotFields/pivotField4/items/item5 t=default
+pivotTable1/rowFields count=1
+pivotTable1/rowFields/field x=3
+pivotTable1/rowItems count=5
+pivotTable1/rowItems/i1
+pivotTable1/rowItems/i1/x
+pivotTable1/rowItems/i2
+pivotTable1/rowItems/i2/x v=1
+pivotTable1/rowItems/i3
+pivotTable1/rowItems/i3/x v=2
+pivotTable1/rowItems/i4
+pivotTable1/rowItems/i4/x v=3
+pivotTable1/rowItems/i5 t=grand
+pivotTable1/rowItems/i5/x
+pivotTable1/colFields count=1
+pivotTable1/colFields/field x=1
+pivotTable1/colItems count=5
+pivotTable1/colItems/i1
+pivotTable1/colItems/i1/x
+pivotTable1/colItems/i2
+pivotTable1/colItems/i2/x v=1
+pivotTable1/colItems/i3
+pivotTable1/colItems/i3/x v=2
+pivotTable1/colItems/i4
+pivotTable1/colItems/i4/x v=3
+pivotTable1/colItems/i5 t=grand
+pivotTable1/colItems/i5/x
+pivotTable1/pageFields count=1
+pivotTable1/pageFields/pageField cap=Red fld=0 hier=15 name=[Products].[Color].&[Red]
+pivotTable1/dataFields count=1
+pivotTable1/dataFields/dataField baseField=0 baseItem=0 fld=2 subtotal=count
+pivotTable1/pivotHierarchies count=70
+pivotTable1/pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0
+pivotTable1/rowHierarchiesUsage count=1
+pivotTable1/rowHierarchiesUsage/rowHierarchyUsage hierarchyUsage=19
+pivotTable1/colHierarchiesUsage count=1
+pivotTable1/colHierarchiesUsage/colHierarchyUsage hierarchyUsage=14
+pivotTable1/extLst
+pivotTable1/extLst/ext1 uri={962EF5D1-5CA2-4c93-8EF4-DBF5C05439D2}
+pivotTable1/extLst/ext1/pivotTableDefinition calculatedMembersInFilters=1 hideValuesRow=1
+pivotTable1/extLst/ext2 uri={E67621CE-5B39-4880-91FE-76760E9C1902}
+pivotTable1/extLst/ext2/pivotTableUISettings
+pivotTable1/extLst/ext3 uri={747A6164-185A-40DC-8AA5-F01512510D54}
+pivotTable1/extLst/ext3/pivotTableDefinition16
+model measure Products[Average price]; = AVERAGE(Products[Price])
+model measure Sales[Total]; format #,0.00; = SUM(Sales[Amount])
+model measure Sales[Pieces sold]; hidden; = SUM(Sales[Qty])
+model measure Sales[Orders]; format 0; = COUNTROWS(Sales)
+model measure Sales[Net total]; = SUM(Sales[Net])
+model measure Sales[Share]; format 0.0%;-0.0%;0.0%; = DIVIDE([Total],CALCULATE([Total],ALL(Products)))
+model measure Sales[Last order]; format Short Date; = MAX(Sales[OrderDate])
+model measure Sales[Best customer]; = MAXX(TOPN(1,Customers,[Total]),Customers[Name])
+model measure Sales[Any]; = [Total]>1000
+model measure Sales[Wrong]; = 1+"a"
+model measure Sales[Sum of Qty]; = SUM('Sales'[Qty])
+model measure Sales[Seen]; = IF(ISFILTERED(Products[Color]),"f","-")&IF(ISCROSSFILTERED(Products[Color]),"c","-")&IF(HASONEVALUE(Products[Color]),"1","-")&IF(ISFILTERED(Products[Product]),"f","-")&IF(ISCROSSFILTERED(Products[Product]),"c","-")&IF(ISFILTERED(Dates[Year]),"f","-")&IF(ISCROSSFILTERED(Sales),"c","-")&COUNTROWS(VALUES(Products[Color]))
+model measure Sales[Scope]; = IF(ISINSCOPE(Products[Color]),"color","-")&IF(ISINSCOPE(Products[Product]),"product","-")
+model measure Sales[Chosen]; = CALCULATE([Total],ALLSELECTED())
+model measure Sales[Chosen colors]; = CALCULATE([Total],ALLSELECTED(Products[Color]))
+model measure Returns[Pieces back]; = SUM(Returns[Pieces])
+model measure Budget[Plan]; = SUM(Budget[Planned])
+P: pivot Pivot applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
+P: pivot Pivot <location colPageCount=1 firstDataCol=1 firstDataRow=2 firstHeaderRow=1 ref=A3:F9 rowPageCount=1/>
+P: pivot Pivot <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
+connection <connection background=1 name=Connection refreshedVersion=0 type=104><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Regions/></ext></extLst></connection>
+connection <connection background=1 name=Connection1 refreshedVersion=0 type=104><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Categories/></ext></extLst></connection>
+connection <connection background=1 name=Connection2 refreshedVersion=0 type=104><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Products/></ext></extLst></connection>
+connection <connection background=1 name=Connection3 refreshedVersion=0 type=104><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Customers/></ext></extLst></connection>
+connection <connection background=1 name=Connection4 refreshedVersion=0 type=104><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Dates/></ext></extLst></connection>
+connection <connection background=1 name=Connection5 refreshedVersion=0 type=104><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Sales/></ext></extLst></connection>
+connection <connection background=1 name=Connection6 refreshedVersion=0 type=104><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Returns/></ext></extLst></connection>
+connection <connection background=1 name=Connection7 refreshedVersion=0 type=104><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Budget/></ext></extLst></connection>
+connection <connection description="Data Model" keepAlive=1 minRefreshableVersion=5 name=ThisWorkbookDataModel refreshedVersion=8 type=5><dbPr command=Model commandType=1 connection="Data Model Connection"/><olapPr rowDrillCount=1000 sendLocale=1/><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id="" model=1/></ext></extLst></connection>
+P: row 1 holds A 'Color' | B 'Red'
+P: row 3 holds A 'Total' | B 'Spaltenbeschriftungen'
+P: row 4 holds A 'Zeilenbeschriftungen' | B 2022 | C 2023 | D 2024 | E '(Leer)' | F 'Gesamtergebnis'
+P: row 5 holds A 'Apple' | B 8.77 | C 14.26 | D 7.7 | F 30.73
+P: row 6 holds A 'Ball' | B 148.35 | C 247.82 | D 106.38 | E 5.75 | F 508.3
+P: row 7 holds A 'Drill' | B 1214.86 | C 2645.71 | D 6083.33 | F 9943.9
+P: row 8 holds A 'Hammer' | B 815 | C 462.5 | D 207.5 | F 1485
+P: row 9 holds A 'Gesamtergebnis' | B 2186.98 | C 3370.29 | D 6404.91 | E 5.75 | F 11967.93
+Query: row 1 holds A 'SELECT NON EMPTY Hierarchize({DrilldownLevel({[Dates].[Year].[All]},,,INCLUDE_CALC_MEMBERS)}) DIMENSION PROPERTIES PARENT_UNIQUE_NAME,MEMBER_VALUE,HIERARCHY_UNIQUE_NAME ON COLUMNS , NON EMPTY Hierarchize({DrilldownLevel({[Products].[Product].[All]},,,INCLUDE_CALC_MEMBERS)}) DIMENSION PROPERTIES PARENT_UNIQUE_NAME,MEMBER_VALUE,HIERARCHY_UNIQUE_NAME ON ROWS  FROM [Model] WHERE ([Products].[Color].&[Red],[Measures].[Total]) CELL PROPERTIES VALUE, FORMAT_STRING, LANGUAGE, BACK_COLOR, FORE_COLOR, FONT_FLAGS'
+== an item of the columns by a hierarchy	21C5E569AC1B
+sheet 1 P
+P: cols A:A width=22.425781 customWidth=1 bestFit=1
+P: cols B:B width=23.710938 customWidth=1 bestFit=1
+P: cols C:C width=15.570312 customWidth=1 bestFit=1
+P: cols D:D width=8.140625 customWidth=1 bestFit=1
+P: cols E:E width=6.285156 customWidth=1 bestFit=1
+P: cols F:F width=15.570312 customWidth=1 bestFit=1
+P: cell A1 filled
+P: cell B1 filled
+P: cell A3 filled
+P: cell B3 filled
+P: cell A4 filled
+P: cell B4 filled
+P: cell C4 filled
+P: cell A5 filled <alignment horizontal=left/>
+P: cell B5 filled number 4
+P: cell C5 filled number 4
+P: cell A6 filled <alignment horizontal=left/>
+P: cell B6 filled number 4
+P: cell C6 filled number 4
+P: cell A7 filled <alignment horizontal=left/>
+P: cell B7 filled number 4
+P: cell C7 filled number 4
+P: cell A8 filled <alignment horizontal=left/>
+P: cell B8 filled number 4
+P: cell C8 filled number 4
+P: cell A9 filled <alignment horizontal=left/>
+P: cell B9 filled number 4
+P: cell C9 filled number 4
+P: cell A10 filled <alignment horizontal=left/>
+P: cell B10 filled number 4
+P: cell C10 filled number 4
+sheet1 A1 "Year"
+sheet1 B1 "2023"
+sheet1 A3 "Total"
+sheet1 B3 "Spaltenbeschriftungen"
+sheet1 A4 "Zeilenbeschriftungen"
+sheet1 B4 2023
+sheet1 C4 "Gesamtergebnis"
+sheet1 A5 "(Leer)"
+sheet1 B5 954.63
+sheet1 C5 954.63
+sheet1 A6 "Blue"
+sheet1 B6 361.89
+sheet1 C6 361.89
+sheet1 A7 "Brown"
+sheet1 B7 52.8
+sheet1 C7 52.8
+sheet1 A8 "Red"
+sheet1 B8 3370.29
+sheet1 C8 3370.29
+sheet1 A9 "Yellow"
+sheet1 B9 103.68
+sheet1 C9 103.68
+sheet1 A10 "Gesamtergebnis"
+sheet1 B10 4843.29
+sheet1 C10 4843.29
+pivotCacheDefinition1 recordCount=0 saveData=0 supportAdvancedDrill=1 supportSubquery=1
+pivotCacheDefinition1/cacheSource type=external
+pivotCacheDefinition1/cacheFields count=6
+pivotCacheDefinition1/cacheFields/cacheField1 caption=Color hierarchy=15 level=1 name=[Products].[Color].[Color] numFmtId=0
+pivotCacheDefinition1/cacheFields/cacheField1/sharedItems containsBlank=1 count=5
+pivotCacheDefinition1/cacheFields/cacheField1/sharedItems/m
+pivotCacheDefinition1/cacheFields/cacheField1/sharedItems/s1 v=Blue
+pivotCacheDefinition1/cacheFields/cacheField1/sharedItems/s2 v=Brown
+pivotCacheDefinition1/cacheFields/cacheField1/sharedItems/s3 v=Red
+pivotCacheDefinition1/cacheFields/cacheField1/sharedItems/s4 v=Yellow
+pivotCacheDefinition1/cacheFields/cacheField1/extLst
+pivotCacheDefinition1/cacheFields/cacheField1/extLst/ext uri={4F2E5C28-24EA-4eb8-9CBF-B6C8F9C3D259}
+pivotCacheDefinition1/cacheFields/cacheField1/extLst/ext/cachedUniqueNames
+pivotCacheDefinition1/cacheFields/cacheField1/extLst/ext/cachedUniqueNames/cachedUniqueName1 index=0 name=[Products].[Color].&
+pivotCacheDefinition1/cacheFields/cacheField1/extLst/ext/cachedUniqueNames/cachedUniqueName2 index=1 name=[Products].[Color].&[Blue]
+pivotCacheDefinition1/cacheFields/cacheField1/extLst/ext/cachedUniqueNames/cachedUniqueName3 index=2 name=[Products].[Color].&[Brown]
+pivotCacheDefinition1/cacheFields/cacheField1/extLst/ext/cachedUniqueNames/cachedUniqueName4 index=3 name=[Products].[Color].&[Red]
+pivotCacheDefinition1/cacheFields/cacheField1/extLst/ext/cachedUniqueNames/cachedUniqueName5 index=4 name=[Products].[Color].&[Yellow]
+pivotCacheDefinition1/cacheFields/cacheField2 caption=Year hierarchy=14 level=1 name=[Dates].[Year].[Year] numFmtId=0
+pivotCacheDefinition1/cacheFields/cacheField2/sharedItems containsNonDate=0 containsSemiMixedTypes=0 containsString=0
+pivotCacheDefinition1/cacheFields/cacheField3 caption=Total hierarchy=45 level=32767 name=[Measures].[Total] numFmtId=0
+pivotCacheDefinition1/cacheFields/cacheField4 caption=Year hierarchy=8 level=1 name=[Dates].[Calendar].[Year] numFmtId=0
+pivotCacheDefinition1/cacheFields/cacheField4/sharedItems containsInteger=1 containsNumber=1 containsSemiMixedTypes=0 containsString=0 count=1 maxValue=2023 minValue=2023
+pivotCacheDefinition1/cacheFields/cacheField4/sharedItems/n v=2023
+pivotCacheDefinition1/cacheFields/cacheField4/extLst
+pivotCacheDefinition1/cacheFields/cacheField4/extLst/ext uri={4F2E5C28-24EA-4eb8-9CBF-B6C8F9C3D259}
+pivotCacheDefinition1/cacheFields/cacheField4/extLst/ext/cachedUniqueNames
+pivotCacheDefinition1/cacheFields/cacheField4/extLst/ext/cachedUniqueNames/cachedUniqueName index=0 name=[Dates].[Calendar].[Year].&[2023]
+pivotCacheDefinition1/cacheFields/cacheField5 caption=Quarter hierarchy=8 level=2 name=[Dates].[Calendar].[Quarter] numFmtId=0
+pivotCacheDefinition1/cacheFields/cacheField5/sharedItems containsNonDate=0 containsSemiMixedTypes=0 containsString=0
+pivotCacheDefinition1/cacheFields/cacheField6 caption=Month hierarchy=8 level=3 name=[Dates].[Calendar].[Month] numFmtId=0
+pivotCacheDefinition1/cacheFields/cacheField6/sharedItems containsNonDate=0 containsSemiMixedTypes=0 containsString=0
+pivotCacheDefinition1/cacheHierarchies count=70
+pivotCacheDefinition1/cacheHierarchies/cacheHierarchy9 allUniqueName=[Dates].[Calendar].[All] caption=Calendar count=4 defaultMemberUniqueName=[Dates].[Calendar].[All] dimensionUniqueName=[Dates] displayFolder= time=1 unbalanced=0 uniqueName=[Dates].[Calendar]
+pivotCacheDefinition1/cacheHierarchies/cacheHierarchy9/fieldsUsage count=4
+pivotCacheDefinition1/cacheHierarchies/cacheHierarchy9/fieldsUsage/fieldUsage1 x=-1
+pivotCacheDefinition1/cacheHierarchies/cacheHierarchy9/fieldsUsage/fieldUsage2 x=3
+pivotCacheDefinition1/cacheHierarchies/cacheHierarchy9/fieldsUsage/fieldUsage3 x=4
+pivotCacheDefinition1/cacheHierarchies/cacheHierarchy9/fieldsUsage/fieldUsage4 x=5
+pivotCacheDefinition1/cacheHierarchies/cacheHierarchy15 allUniqueName=[Dates].[Year].[All] attribute=1 caption=Year count=2 defaultMemberUniqueName=[Dates].[Year].[All] dimensionUniqueName=[Dates] displayFolder= memberValueDatatype=20 time=1 unbalanced=0 uniqueName=[Dates].[Year]
+pivotCacheDefinition1/cacheHierarchies/cacheHierarchy15/fieldsUsage count=2
+pivotCacheDefinition1/cacheHierarchies/cacheHierarchy15/fieldsUsage/fieldUsage1 x=-1
+pivotCacheDefinition1/cacheHierarchies/cacheHierarchy15/fieldsUsage/fieldUsage2 x=1
+pivotCacheDefinition1/cacheHierarchies/cacheHierarchy16 allUniqueName=[Products].[Color].[All] attribute=1 caption=Color count=2 defaultMemberUniqueName=[Products].[Color].[All] dimensionUniqueName=[Products] displayFolder= memberValueDatatype=130 unbalanced=0 uniqueName=[Products].[Color]
+pivotCacheDefinition1/cacheHierarchies/cacheHierarchy16/fieldsUsage count=2
+pivotCacheDefinition1/cacheHierarchies/cacheHierarchy16/fieldsUsage/fieldUsage1 x=-1
+pivotCacheDefinition1/cacheHierarchies/cacheHierarchy16/fieldsUsage/fieldUsage2 x=0
+pivotCacheDefinition1/cacheHierarchies/cacheHierarchy46 caption=Total count=0 displayFolder= measure=1 measureGroup=Sales oneField=1 uniqueName=[Measures].[Total]
+pivotCacheDefinition1/cacheHierarchies/cacheHierarchy46/fieldsUsage count=1
+pivotCacheDefinition1/cacheHierarchies/cacheHierarchy46/fieldsUsage/fieldUsage x=2
+pivotCacheDefinition1/cacheHierarchies/cacheHierarchy54 caption=Sum of Qty count=0 displayFolder= measure=1 measureGroup=Sales uniqueName=[Measures].[Sum of Qty]
+pivotCacheDefinition1/cacheHierarchies/cacheHierarchy54/extLst
+pivotCacheDefinition1/cacheHierarchies/cacheHierarchy54/extLst/ext uri={B97F6D7D-B522-45F9-BDA1-12C45D357490}
+pivotCacheDefinition1/cacheHierarchies/cacheHierarchy54/extLst/ext/cacheHierarchy aggregatedColumn=37
+pivotCacheDefinition1/kpis count=0
+pivotCacheDefinition1/extLst
+pivotCacheDefinition1/extLst/ext uri={725AE2AE-9491-48be-B2B4-4EB974FC3084}
+pivotCacheDefinition1/extLst/ext/pivotCacheDefinition supportAddCalcMems=1 supportSubqueryCalcMem=1 supportSubqueryNonVisual=1
+pivotTable1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 name=Pivot useAutoFormatting=1
+pivotTable1/location colPageCount=1 firstDataCol=1 firstDataRow=2 firstHeaderRow=1 ref=A3:C10 rowPageCount=1
+pivotTable1/pivotFields count=6
+pivotTable1/pivotFields/pivotField1 allDrilled=1 axis=axisRow dataSourceSort=1 defaultAttributeDrillState=1 showAll=0
+pivotTable1/pivotFields/pivotField1/items count=6
+pivotTable1/pivotFields/pivotField1/items/item1 x=0
+pivotTable1/pivotFields/pivotField1/items/item2 x=1
+pivotTable1/pivotFields/pivotField1/items/item3 x=2
+pivotTable1/pivotFields/pivotField1/items/item4 x=3
+pivotTable1/pivotFields/pivotField1/items/item5 x=4
+pivotTable1/pivotFields/pivotField1/items/item6 t=default
+pivotTable1/pivotFields/pivotField2 allDrilled=1 axis=axisPage dataSourceSort=1 defaultAttributeDrillState=1 showAll=0
+pivotTable1/pivotFields/pivotField2/items count=1
+pivotTable1/pivotFields/pivotField2/items/item t=default
+pivotTable1/pivotFields/pivotField3 dataField=1 showAll=0
+pivotTable1/pivotFields/pivotField4 allDrilled=1 axis=axisCol dataSourceSort=1 showAll=0
+pivotTable1/pivotFields/pivotField4/items count=2
+pivotTable1/pivotFields/pivotField4/items/item1 c=1 x=0
+pivotTable1/pivotFields/pivotField4/items/item2 t=default
+pivotTable1/pivotFields/pivotField5 axis=axisCol dataSourceSort=1 showAll=0
+pivotTable1/pivotFields/pivotField5/items count=1
+pivotTable1/pivotFields/pivotField5/items/item t=default
+pivotTable1/pivotFields/pivotField6 axis=axisCol dataSourceSort=1 showAll=0
+pivotTable1/pivotFields/pivotField6/items count=1
+pivotTable1/pivotFields/pivotField6/items/item t=default
+pivotTable1/rowFields count=1
+pivotTable1/rowFields/field x=0
+pivotTable1/rowItems count=6
+pivotTable1/rowItems/i1
+pivotTable1/rowItems/i1/x
+pivotTable1/rowItems/i2
+pivotTable1/rowItems/i2/x v=1
+pivotTable1/rowItems/i3
+pivotTable1/rowItems/i3/x v=2
+pivotTable1/rowItems/i4
+pivotTable1/rowItems/i4/x v=3
+pivotTable1/rowItems/i5
+pivotTable1/rowItems/i5/x v=4
+pivotTable1/rowItems/i6 t=grand
+pivotTable1/rowItems/i6/x
+pivotTable1/colFields count=1
+pivotTable1/colFields/field x=3
+pivotTable1/colItems count=2
+pivotTable1/colItems/i1
+pivotTable1/colItems/i1/x
+pivotTable1/colItems/i2 t=grand
+pivotTable1/colItems/i2/x
+pivotTable1/pageFields count=1
+pivotTable1/pageFields/pageField cap=2023 fld=1 hier=14 name=[Dates].[Year].&[2023]
+pivotTable1/dataFields count=1
+pivotTable1/dataFields/dataField baseField=0 baseItem=0 fld=2 subtotal=count
+pivotTable1/pivotHierarchies count=70
+pivotTable1/pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0
+pivotTable1/rowHierarchiesUsage count=1
+pivotTable1/rowHierarchiesUsage/rowHierarchyUsage hierarchyUsage=15
+pivotTable1/colHierarchiesUsage count=1
+pivotTable1/colHierarchiesUsage/colHierarchyUsage hierarchyUsage=8
+pivotTable1/extLst
+pivotTable1/extLst/ext1 uri={962EF5D1-5CA2-4c93-8EF4-DBF5C05439D2}
+pivotTable1/extLst/ext1/pivotTableDefinition calculatedMembersInFilters=1 hideValuesRow=1
+pivotTable1/extLst/ext2 uri={E67621CE-5B39-4880-91FE-76760E9C1902}
+pivotTable1/extLst/ext2/pivotTableUISettings
+pivotTable1/extLst/ext3 uri={747A6164-185A-40DC-8AA5-F01512510D54}
+pivotTable1/extLst/ext3/pivotTableDefinition16
+model measure Products[Average price]; = AVERAGE(Products[Price])
+model measure Sales[Total]; format #,0.00; = SUM(Sales[Amount])
+model measure Sales[Pieces sold]; hidden; = SUM(Sales[Qty])
+model measure Sales[Orders]; format 0; = COUNTROWS(Sales)
+model measure Sales[Net total]; = SUM(Sales[Net])
+model measure Sales[Share]; format 0.0%;-0.0%;0.0%; = DIVIDE([Total],CALCULATE([Total],ALL(Products)))
+model measure Sales[Last order]; format Short Date; = MAX(Sales[OrderDate])
+model measure Sales[Best customer]; = MAXX(TOPN(1,Customers,[Total]),Customers[Name])
+model measure Sales[Any]; = [Total]>1000
+model measure Sales[Wrong]; = 1+"a"
+model measure Sales[Sum of Qty]; = SUM('Sales'[Qty])
+model measure Sales[Seen]; = IF(ISFILTERED(Products[Color]),"f","-")&IF(ISCROSSFILTERED(Products[Color]),"c","-")&IF(HASONEVALUE(Products[Color]),"1","-")&IF(ISFILTERED(Products[Product]),"f","-")&IF(ISCROSSFILTERED(Products[Product]),"c","-")&IF(ISFILTERED(Dates[Year]),"f","-")&IF(ISCROSSFILTERED(Sales),"c","-")&COUNTROWS(VALUES(Products[Color]))
+model measure Sales[Scope]; = IF(ISINSCOPE(Products[Color]),"color","-")&IF(ISINSCOPE(Products[Product]),"product","-")
+model measure Sales[Chosen]; = CALCULATE([Total],ALLSELECTED())
+model measure Sales[Chosen colors]; = CALCULATE([Total],ALLSELECTED(Products[Color]))
+model measure Returns[Pieces back]; = SUM(Returns[Pieces])
+model measure Budget[Plan]; = SUM(Budget[Planned])
+P: pivot Pivot applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
+P: pivot Pivot <location colPageCount=1 firstDataCol=1 firstDataRow=2 firstHeaderRow=1 ref=A3:C10 rowPageCount=1/>
+P: pivot Pivot <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
+connection <connection background=1 name=Connection refreshedVersion=0 type=104><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Regions/></ext></extLst></connection>
+connection <connection background=1 name=Connection1 refreshedVersion=0 type=104><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Categories/></ext></extLst></connection>
+connection <connection background=1 name=Connection2 refreshedVersion=0 type=104><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Products/></ext></extLst></connection>
+connection <connection background=1 name=Connection3 refreshedVersion=0 type=104><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Customers/></ext></extLst></connection>
+connection <connection background=1 name=Connection4 refreshedVersion=0 type=104><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Dates/></ext></extLst></connection>
+connection <connection background=1 name=Connection5 refreshedVersion=0 type=104><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Sales/></ext></extLst></connection>
+connection <connection background=1 name=Connection6 refreshedVersion=0 type=104><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Returns/></ext></extLst></connection>
+connection <connection background=1 name=Connection7 refreshedVersion=0 type=104><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Budget/></ext></extLst></connection>
+connection <connection description="Data Model" keepAlive=1 minRefreshableVersion=5 name=ThisWorkbookDataModel refreshedVersion=8 type=5><dbPr command=Model commandType=1 connection="Data Model Connection"/><olapPr rowDrillCount=1000 sendLocale=1/><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id="" model=1/></ext></extLst></connection>
+P: row 1 holds A 'Year' | B '2023'
+P: row 3 holds A 'Total' | B 'Spaltenbeschriftungen'
+P: row 4 holds A 'Zeilenbeschriftungen' | B 2023 | C 'Gesamtergebnis'
+P: row 5 holds A '(Leer)' | B 954.63 | C 954.63
+P: row 6 holds A 'Blue' | B 361.89 | C 361.89
+P: row 7 holds A 'Brown' | B 52.8 | C 52.8
+P: row 8 holds A 'Red' | B 3370.29 | C 3370.29
+P: row 9 holds A 'Yellow' | B 103.68 | C 103.68
+P: row 10 holds A 'Gesamtergebnis' | B 4843.29 | C 4843.29
+== one after the other	2190BC21B912
+sheet 1 P
+P: cols A:A width=22.425781 customWidth=1 bestFit=1
+P: cols B:B width=23.710938 customWidth=1 bestFit=1
+P: cols C:D width=6.570312 customWidth=1 bestFit=1
+P: cols E:E width=6.285156 customWidth=1 bestFit=1
+P: cols F:F width=15.570312 customWidth=1 bestFit=1
+P: cell A1 filled
+P: cell B1 filled
+P: cell A2 filled
+P: cell B2 filled
+P: cell A4 filled
+P: cell B4 filled
+P: cell A5 filled
+P: cell B5 filled
+P: cell C5 filled
+P: cell D5 filled
+P: cell E5 filled
+P: cell F5 filled
+P: cell A6 filled <alignment horizontal=left/>
+P: cell B6 filled number 4
+P: cell C6 filled number 4
+P: cell D6 filled number 4
+P: cell E6 number 4
+P: cell F6 filled number 4
+P: cell A7 filled <alignment horizontal=left/>
+P: cell B7 filled number 4
+P: cell C7 filled number 4
+P: cell D7 filled number 4
+P: cell E7 filled number 4
+P: cell F7 filled number 4
+P: cell A8 filled <alignment horizontal=left/>
+P: cell B8 number 4
+P: cell C8 filled number 4
+P: cell D8 filled number 4
+P: cell E8 number 4
+P: cell F8 filled number 4
+P: cell A9 filled <alignment horizontal=left/>
+P: cell B9 filled number 4
+P: cell C9 filled number 4
+P: cell D9 filled number 4
+P: cell E9 number 4
+P: cell F9 filled number 4
+P: cell A10 filled <alignment horizontal=left/>
+P: cell B10 filled number 4
+P: cell C10 filled number 4
+P: cell D10 filled number 4
+P: cell E10 number 4
+P: cell F10 filled number 4
+P: cell A11 filled <alignment horizontal=left/>
+P: cell B11 filled number 4
+P: cell C11 filled number 4
+P: cell D11 filled number 4
+P: cell E11 filled number 4
+P: cell F11 filled number 4
+sheet1 A1 "Color"
+sheet1 B1 "Red"
+sheet1 A2 "Product"
+sheet1 B2 "Ball"
+sheet1 A4 "Total"
+sheet1 B4 "Spaltenbeschriftungen"
+sheet1 A5 "Zeilenbeschriftungen"
+sheet1 B5 2022
+sheet1 C5 2023
+sheet1 D5 2024
+sheet1 E5 "(Leer)"
+sheet1 F5 "Gesamtergebnis"
+sheet1 A6 "Ireland"
+sheet1 B6 57.5
+sheet1 C6 17.25
+sheet1 D6 28.18
+sheet1 F6 102.93
+sheet1 A7 "Norway"
+sheet1 B7 23
+sheet1 C7 69
+sheet1 D7 20.7
+sheet1 E7 5.75
+sheet1 F7 118.45
+sheet1 A8 "Poland"
+sheet1 C8 5.17
+sheet1 D8 11.5
+sheet1 F8 16.67
+sheet1 A9 "Spain"
+sheet1 B9 10.35
+sheet1 C9 69
+sheet1 D9 17.25
+sheet1 F9 96.6
+sheet1 A10 "(Leer)"
+sheet1 B10 57.5
+sheet1 C10 87.4
+sheet1 D10 28.75
+sheet1 F10 173.65
+sheet1 A11 "Gesamtergebnis"
+sheet1 B11 148.35
+sheet1 C11 247.82
+sheet1 D11 106.38
+sheet1 E11 5.75
+sheet1 F11 508.3
+pivotCacheDefinition1 recordCount=0 saveData=0 supportAdvancedDrill=1 supportSubquery=1
+pivotCacheDefinition1/cacheSource type=external
+pivotCacheDefinition1/cacheFields count=5
+pivotCacheDefinition1/cacheFields/cacheField1 caption=Color hierarchy=15 level=1 name=[Products].[Color].[Color] numFmtId=0
+pivotCacheDefinition1/cacheFields/cacheField1/sharedItems containsNonDate=0 containsSemiMixedTypes=0 containsString=0
+pivotCacheDefinition1/cacheFields/cacheField2 caption=Year hierarchy=14 level=1 name=[Dates].[Year].[Year] numFmtId=0
+pivotCacheDefinition1/cacheFields/cacheField2/sharedItems containsBlank=1 containsInteger=1 containsNumber=1 containsString=0 count=4 maxValue=2024 minValue=2022
+pivotCacheDefinition1/cacheFields/cacheField2/sharedItems/n1 v=2022
+pivotCacheDefinition1/cacheFields/cacheField2/sharedItems/n2 v=2023
+pivotCacheDefinition1/cacheFields/cacheField2/sharedItems/n3 v=2024
+pivotCacheDefinition1/cacheFields/cacheField2/sharedItems/m
+pivotCacheDefinition1/cacheFields/cacheField2/extLst
+pivotCacheDefinition1/cacheFields/cacheField2/extLst/ext uri={4F2E5C28-24EA-4eb8-9CBF-B6C8F9C3D259}
+pivotCacheDefinition1/cacheFields/cacheField2/extLst/ext/cachedUniqueNames
+pivotCacheDefinition1/cacheFields/cacheField2/extLst/ext/cachedUniqueNames/cachedUniqueName1 index=0 name=[Dates].[Year].&[2022]
+pivotCacheDefinition1/cacheFields/cacheField2/extLst/ext/cachedUniqueNames/cachedUniqueName2 index=1 name=[Dates].[Year].&[2023]
+pivotCacheDefinition1/cacheFields/cacheField2/extLst/ext/cachedUniqueNames/cachedUniqueName3 index=2 name=[Dates].[Year].&[2024]
+pivotCacheDefinition1/cacheFields/cacheField2/extLst/ext/cachedUniqueNames/cachedUniqueName4 index=3 name=[Dates].[Year].&
+pivotCacheDefinition1/cacheFields/cacheField3 caption=Total hierarchy=45 level=32767 name=[Measures].[Total] numFmtId=0
+pivotCacheDefinition1/cacheFields/cacheField4 caption=Product hierarchy=19 level=1 name=[Products].[Product].[Product] numFmtId=0
+pivotCacheDefinition1/cacheFields/cacheField4/sharedItems containsNonDate=0 containsSemiMixedTypes=0 containsString=0
+pivotCacheDefinition1/cacheFields/cacheField5 caption=Country hierarchy=22 level=1 name=[Regions].[Country].[Country] numFmtId=0
+pivotCacheDefinition1/cacheFields/cacheField5/sharedItems containsBlank=1 count=5
+pivotCacheDefinition1/cacheFields/cacheField5/sharedItems/s1 v=Ireland
+pivotCacheDefinition1/cacheFields/cacheField5/sharedItems/s2 v=Norway
+pivotCacheDefinition1/cacheFields/cacheField5/sharedItems/s3 v=Poland
+pivotCacheDefinition1/cacheFields/cacheField5/sharedItems/s4 v=Spain
+pivotCacheDefinition1/cacheFields/cacheField5/sharedItems/m
+pivotCacheDefinition1/cacheFields/cacheField5/extLst
+pivotCacheDefinition1/cacheFields/cacheField5/extLst/ext uri={4F2E5C28-24EA-4eb8-9CBF-B6C8F9C3D259}
+pivotCacheDefinition1/cacheFields/cacheField5/extLst/ext/cachedUniqueNames
+pivotCacheDefinition1/cacheFields/cacheField5/extLst/ext/cachedUniqueNames/cachedUniqueName1 index=0 name=[Regions].[Country].&[Ireland]
+pivotCacheDefinition1/cacheFields/cacheField5/extLst/ext/cachedUniqueNames/cachedUniqueName2 index=1 name=[Regions].[Country].&[Norway]
+pivotCacheDefinition1/cacheFields/cacheField5/extLst/ext/cachedUniqueNames/cachedUniqueName3 index=2 name=[Regions].[Country].&[Poland]
+pivotCacheDefinition1/cacheFields/cacheField5/extLst/ext/cachedUniqueNames/cachedUniqueName4 index=3 name=[Regions].[Country].&[Spain]
+pivotCacheDefinition1/cacheFields/cacheField5/extLst/ext/cachedUniqueNames/cachedUniqueName5 index=4 name=[Regions].[Country].&
+pivotCacheDefinition1/cacheHierarchies count=70
+pivotCacheDefinition1/cacheHierarchies/cacheHierarchy15 allUniqueName=[Dates].[Year].[All] attribute=1 caption=Year count=2 defaultMemberUniqueName=[Dates].[Year].[All] dimensionUniqueName=[Dates] displayFolder= memberValueDatatype=20 time=1 unbalanced=0 uniqueName=[Dates].[Year]
+pivotCacheDefinition1/cacheHierarchies/cacheHierarchy15/fieldsUsage count=2
+pivotCacheDefinition1/cacheHierarchies/cacheHierarchy15/fieldsUsage/fieldUsage1 x=-1
+pivotCacheDefinition1/cacheHierarchies/cacheHierarchy15/fieldsUsage/fieldUsage2 x=1
+pivotCacheDefinition1/cacheHierarchies/cacheHierarchy16 allUniqueName=[Products].[Color].[All] attribute=1 caption=Color count=2 defaultMemberUniqueName=[Products].[Color].[All] dimensionUniqueName=[Products] displayFolder= memberValueDatatype=130 unbalanced=0 uniqueName=[Products].[Color]
+pivotCacheDefinition1/cacheHierarchies/cacheHierarchy16/fieldsUsage count=2
+pivotCacheDefinition1/cacheHierarchies/cacheHierarchy16/fieldsUsage/fieldUsage1 x=-1
+pivotCacheDefinition1/cacheHierarchies/cacheHierarchy16/fieldsUsage/fieldUsage2 x=0
+pivotCacheDefinition1/cacheHierarchies/cacheHierarchy20 allUniqueName=[Products].[Product].[All] attribute=1 caption=Product count=2 defaultMemberUniqueName=[Products].[Product].[All] dimensionUniqueName=[Products] displayFolder= memberValueDatatype=130 unbalanced=0 uniqueName=[Products].[Product]
+pivotCacheDefinition1/cacheHierarchies/cacheHierarchy20/fieldsUsage count=2
+pivotCacheDefinition1/cacheHierarchies/cacheHierarchy20/fieldsUsage/fieldUsage1 x=-1
+pivotCacheDefinition1/cacheHierarchies/cacheHierarchy20/fieldsUsage/fieldUsage2 x=3
+pivotCacheDefinition1/cacheHierarchies/cacheHierarchy23 allUniqueName=[Regions].[Country].[All] attribute=1 caption=Country count=2 defaultMemberUniqueName=[Regions].[Country].[All] dimensionUniqueName=[Regions] displayFolder= memberValueDatatype=130 unbalanced=0 uniqueName=[Regions].[Country]
+pivotCacheDefinition1/cacheHierarchies/cacheHierarchy23/fieldsUsage count=2
+pivotCacheDefinition1/cacheHierarchies/cacheHierarchy23/fieldsUsage/fieldUsage1 x=-1
+pivotCacheDefinition1/cacheHierarchies/cacheHierarchy23/fieldsUsage/fieldUsage2 x=4
+pivotCacheDefinition1/cacheHierarchies/cacheHierarchy46 caption=Total count=0 displayFolder= measure=1 measureGroup=Sales oneField=1 uniqueName=[Measures].[Total]
+pivotCacheDefinition1/cacheHierarchies/cacheHierarchy46/fieldsUsage count=1
+pivotCacheDefinition1/cacheHierarchies/cacheHierarchy46/fieldsUsage/fieldUsage x=2
+pivotCacheDefinition1/cacheHierarchies/cacheHierarchy54 caption=Sum of Qty count=0 displayFolder= measure=1 measureGroup=Sales uniqueName=[Measures].[Sum of Qty]
+pivotCacheDefinition1/cacheHierarchies/cacheHierarchy54/extLst
+pivotCacheDefinition1/cacheHierarchies/cacheHierarchy54/extLst/ext uri={B97F6D7D-B522-45F9-BDA1-12C45D357490}
+pivotCacheDefinition1/cacheHierarchies/cacheHierarchy54/extLst/ext/cacheHierarchy aggregatedColumn=37
+pivotCacheDefinition1/kpis count=0
+pivotCacheDefinition1/extLst
+pivotCacheDefinition1/extLst/ext uri={725AE2AE-9491-48be-B2B4-4EB974FC3084}
+pivotCacheDefinition1/extLst/ext/pivotCacheDefinition supportAddCalcMems=1 supportSubqueryCalcMem=1 supportSubqueryNonVisual=1
+pivotTable1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 name=Pivot useAutoFormatting=1
+pivotTable1/location colPageCount=1 firstDataCol=1 firstDataRow=2 firstHeaderRow=1 ref=A4:F11 rowPageCount=2
+pivotTable1/pivotFields count=5
+pivotTable1/pivotFields/pivotField1 allDrilled=1 axis=axisPage dataSourceSort=1 defaultAttributeDrillState=1 showAll=0
+pivotTable1/pivotFields/pivotField1/items count=1
+pivotTable1/pivotFields/pivotField1/items/item t=default
+pivotTable1/pivotFields/pivotField2 allDrilled=1 axis=axisCol dataSourceSort=1 defaultAttributeDrillState=1 showAll=0
+pivotTable1/pivotFields/pivotField2/items count=5
+pivotTable1/pivotFields/pivotField2/items/item1 x=0
+pivotTable1/pivotFields/pivotField2/items/item2 x=1
+pivotTable1/pivotFields/pivotField2/items/item3 x=2
+pivotTable1/pivotFields/pivotField2/items/item4 x=3
+pivotTable1/pivotFields/pivotField2/items/item5 t=default
+pivotTable1/pivotFields/pivotField3 dataField=1 showAll=0
+pivotTable1/pivotFields/pivotField4 allDrilled=1 axis=axisPage dataSourceSort=1 defaultAttributeDrillState=1 showAll=0
+pivotTable1/pivotFields/pivotField4/items count=1
+pivotTable1/pivotFields/pivotField4/items/item t=default
+pivotTable1/pivotFields/pivotField5 allDrilled=1 axis=axisRow dataSourceSort=1 defaultAttributeDrillState=1 showAll=0
+pivotTable1/pivotFields/pivotField5/items count=6
+pivotTable1/pivotFields/pivotField5/items/item1 x=0
+pivotTable1/pivotFields/pivotField5/items/item2 x=1
+pivotTable1/pivotFields/pivotField5/items/item3 x=2
+pivotTable1/pivotFields/pivotField5/items/item4 x=3
+pivotTable1/pivotFields/pivotField5/items/item5 x=4
+pivotTable1/pivotFields/pivotField5/items/item6 t=default
+pivotTable1/rowFields count=1
+pivotTable1/rowFields/field x=4
+pivotTable1/rowItems count=6
+pivotTable1/rowItems/i1
+pivotTable1/rowItems/i1/x
+pivotTable1/rowItems/i2
+pivotTable1/rowItems/i2/x v=1
+pivotTable1/rowItems/i3
+pivotTable1/rowItems/i3/x v=2
+pivotTable1/rowItems/i4
+pivotTable1/rowItems/i4/x v=3
+pivotTable1/rowItems/i5
+pivotTable1/rowItems/i5/x v=4
+pivotTable1/rowItems/i6 t=grand
+pivotTable1/rowItems/i6/x
+pivotTable1/colFields count=1
+pivotTable1/colFields/field x=1
+pivotTable1/colItems count=5
+pivotTable1/colItems/i1
+pivotTable1/colItems/i1/x
+pivotTable1/colItems/i2
+pivotTable1/colItems/i2/x v=1
+pivotTable1/colItems/i3
+pivotTable1/colItems/i3/x v=2
+pivotTable1/colItems/i4
+pivotTable1/colItems/i4/x v=3
+pivotTable1/colItems/i5 t=grand
+pivotTable1/colItems/i5/x
+pivotTable1/pageFields count=2
+pivotTable1/pageFields/pageField1 cap=Red fld=0 hier=15 name=[Products].[Color].&[Red]
+pivotTable1/pageFields/pageField2 cap=Ball fld=3 hier=19 name=[Products].[Product].&[Ball]
+pivotTable1/dataFields count=1
+pivotTable1/dataFields/dataField baseField=0 baseItem=0 fld=2 subtotal=count
+pivotTable1/pivotHierarchies count=70
+pivotTable1/pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0
+pivotTable1/rowHierarchiesUsage count=1
+pivotTable1/rowHierarchiesUsage/rowHierarchyUsage hierarchyUsage=22
+pivotTable1/colHierarchiesUsage count=1
+pivotTable1/colHierarchiesUsage/colHierarchyUsage hierarchyUsage=14
+pivotTable1/extLst
+pivotTable1/extLst/ext1 uri={962EF5D1-5CA2-4c93-8EF4-DBF5C05439D2}
+pivotTable1/extLst/ext1/pivotTableDefinition calculatedMembersInFilters=1 hideValuesRow=1
+pivotTable1/extLst/ext2 uri={E67621CE-5B39-4880-91FE-76760E9C1902}
+pivotTable1/extLst/ext2/pivotTableUISettings
+pivotTable1/extLst/ext3 uri={747A6164-185A-40DC-8AA5-F01512510D54}
+pivotTable1/extLst/ext3/pivotTableDefinition16
+model measure Products[Average price]; = AVERAGE(Products[Price])
+model measure Sales[Total]; format #,0.00; = SUM(Sales[Amount])
+model measure Sales[Pieces sold]; hidden; = SUM(Sales[Qty])
+model measure Sales[Orders]; format 0; = COUNTROWS(Sales)
+model measure Sales[Net total]; = SUM(Sales[Net])
+model measure Sales[Share]; format 0.0%;-0.0%;0.0%; = DIVIDE([Total],CALCULATE([Total],ALL(Products)))
+model measure Sales[Last order]; format Short Date; = MAX(Sales[OrderDate])
+model measure Sales[Best customer]; = MAXX(TOPN(1,Customers,[Total]),Customers[Name])
+model measure Sales[Any]; = [Total]>1000
+model measure Sales[Wrong]; = 1+"a"
+model measure Sales[Sum of Qty]; = SUM('Sales'[Qty])
+model measure Sales[Seen]; = IF(ISFILTERED(Products[Color]),"f","-")&IF(ISCROSSFILTERED(Products[Color]),"c","-")&IF(HASONEVALUE(Products[Color]),"1","-")&IF(ISFILTERED(Products[Product]),"f","-")&IF(ISCROSSFILTERED(Products[Product]),"c","-")&IF(ISFILTERED(Dates[Year]),"f","-")&IF(ISCROSSFILTERED(Sales),"c","-")&COUNTROWS(VALUES(Products[Color]))
+model measure Sales[Scope]; = IF(ISINSCOPE(Products[Color]),"color","-")&IF(ISINSCOPE(Products[Product]),"product","-")
+model measure Sales[Chosen]; = CALCULATE([Total],ALLSELECTED())
+model measure Sales[Chosen colors]; = CALCULATE([Total],ALLSELECTED(Products[Color]))
+model measure Returns[Pieces back]; = SUM(Returns[Pieces])
+model measure Budget[Plan]; = SUM(Budget[Planned])
+P: pivot Pivot applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
+P: pivot Pivot <location colPageCount=1 firstDataCol=1 firstDataRow=2 firstHeaderRow=1 ref=A4:F11 rowPageCount=2/>
+P: pivot Pivot <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
+connection <connection background=1 name=Connection refreshedVersion=0 type=104><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Regions/></ext></extLst></connection>
+connection <connection background=1 name=Connection1 refreshedVersion=0 type=104><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Categories/></ext></extLst></connection>
+connection <connection background=1 name=Connection2 refreshedVersion=0 type=104><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Products/></ext></extLst></connection>
+connection <connection background=1 name=Connection3 refreshedVersion=0 type=104><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Customers/></ext></extLst></connection>
+connection <connection background=1 name=Connection4 refreshedVersion=0 type=104><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Dates/></ext></extLst></connection>
+connection <connection background=1 name=Connection5 refreshedVersion=0 type=104><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Sales/></ext></extLst></connection>
+connection <connection background=1 name=Connection6 refreshedVersion=0 type=104><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Returns/></ext></extLst></connection>
+connection <connection background=1 name=Connection7 refreshedVersion=0 type=104><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Budget/></ext></extLst></connection>
+connection <connection description="Data Model" keepAlive=1 minRefreshableVersion=5 name=ThisWorkbookDataModel refreshedVersion=8 type=5><dbPr command=Model commandType=1 connection="Data Model Connection"/><olapPr rowDrillCount=1000 sendLocale=1/><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id="" model=1/></ext></extLst></connection>
+P: row 1 holds A 'Color' | B 'Red'
+P: row 2 holds A 'Product' | B 'Ball'
+P: row 4 holds A 'Total' | B 'Spaltenbeschriftungen'
+P: row 5 holds A 'Zeilenbeschriftungen' | B 2022 | C 2023 | D 2024 | E '(Leer)' | F 'Gesamtergebnis'
+P: row 6 holds A 'Ireland' | B 57.5 | C 17.25 | D 28.18 | F 102.93
+P: row 7 holds A 'Norway' | B 23 | C 69 | D 20.7 | E 5.75 | F 118.45
+P: row 8 holds A 'Poland' | C 5.17 | D 11.5 | F 16.67
+P: row 9 holds A 'Spain' | B 10.35 | C 69 | D 17.25 | F 96.6
+P: row 10 holds A '(Leer)' | B 57.5 | C 87.4 | D 28.75 | F 173.65
+P: row 11 holds A 'Gesamtergebnis' | B 148.35 | C 247.82 | D 106.38 | E 5.75 | F 508.3
+== back to a field above the table	CF58A709A422
+sheet 1 P
+P: cols A:A width=22.425781 customWidth=1 bestFit=1
+P: cols B:B width=6.570312 customWidth=1 bestFit=1
+P: cell A1 filled
+P: cell B1 filled
+P: cell A3 filled
+P: cell B3 filled
+P: cell A4 filled <alignment horizontal=left/>
+P: cell B4 filled number 4
+P: cell A5 filled <alignment horizontal=left/>
+P: cell B5 filled number 4
+sheet1 A1 "Product"
+sheet1 B1 "Ball"
+sheet1 A3 "Zeilenbeschriftungen"
+sheet1 B3 "Total"
+sheet1 A4 "Red"
+sheet1 B4 508.3
+sheet1 A5 "Gesamtergebnis"
+sheet1 B5 508.3
+pivotCacheDefinition1 recordCount=0 saveData=0 supportAdvancedDrill=1 supportSubquery=1
+pivotCacheDefinition1/cacheSource type=external
+pivotCacheDefinition1/cacheFields count=3
+pivotCacheDefinition1/cacheFields/cacheField1 caption=Color hierarchy=15 level=1 name=[Products].[Color].[Color] numFmtId=0
+pivotCacheDefinition1/cacheFields/cacheField1/sharedItems count=1
+pivotCacheDefinition1/cacheFields/cacheField1/sharedItems/s v=Red
+pivotCacheDefinition1/cacheFields/cacheField1/extLst
+pivotCacheDefinition1/cacheFields/cacheField1/extLst/ext uri={4F2E5C28-24EA-4eb8-9CBF-B6C8F9C3D259}
+pivotCacheDefinition1/cacheFields/cacheField1/extLst/ext/cachedUniqueNames
+pivotCacheDefinition1/cacheFields/cacheField1/extLst/ext/cachedUniqueNames/cachedUniqueName index=0 name=[Products].[Color].&[Red]
+pivotCacheDefinition1/cacheFields/cacheField2 caption=Total hierarchy=45 level=32767 name=[Measures].[Total] numFmtId=0
+pivotCacheDefinition1/cacheFields/cacheField3 caption=Product hierarchy=19 level=1 name=[Products].[Product].[Product] numFmtId=0
+pivotCacheDefinition1/cacheFields/cacheField3/sharedItems containsNonDate=0 containsSemiMixedTypes=0 containsString=0
+pivotCacheDefinition1/cacheHierarchies count=70
+pivotCacheDefinition1/cacheHierarchies/cacheHierarchy16 allUniqueName=[Products].[Color].[All] attribute=1 caption=Color count=2 defaultMemberUniqueName=[Products].[Color].[All] dimensionUniqueName=[Products] displayFolder= memberValueDatatype=130 unbalanced=0 uniqueName=[Products].[Color]
+pivotCacheDefinition1/cacheHierarchies/cacheHierarchy16/fieldsUsage count=2
+pivotCacheDefinition1/cacheHierarchies/cacheHierarchy16/fieldsUsage/fieldUsage1 x=-1
+pivotCacheDefinition1/cacheHierarchies/cacheHierarchy16/fieldsUsage/fieldUsage2 x=0
+pivotCacheDefinition1/cacheHierarchies/cacheHierarchy20 allUniqueName=[Products].[Product].[All] attribute=1 caption=Product count=2 defaultMemberUniqueName=[Products].[Product].[All] dimensionUniqueName=[Products] displayFolder= memberValueDatatype=130 unbalanced=0 uniqueName=[Products].[Product]
+pivotCacheDefinition1/cacheHierarchies/cacheHierarchy20/fieldsUsage count=2
+pivotCacheDefinition1/cacheHierarchies/cacheHierarchy20/fieldsUsage/fieldUsage1 x=-1
+pivotCacheDefinition1/cacheHierarchies/cacheHierarchy20/fieldsUsage/fieldUsage2 x=2
+pivotCacheDefinition1/cacheHierarchies/cacheHierarchy46 caption=Total count=0 displayFolder= measure=1 measureGroup=Sales oneField=1 uniqueName=[Measures].[Total]
+pivotCacheDefinition1/cacheHierarchies/cacheHierarchy46/fieldsUsage count=1
+pivotCacheDefinition1/cacheHierarchies/cacheHierarchy46/fieldsUsage/fieldUsage x=1
+pivotCacheDefinition1/cacheHierarchies/cacheHierarchy54 caption=Sum of Qty count=0 displayFolder= measure=1 measureGroup=Sales uniqueName=[Measures].[Sum of Qty]
+pivotCacheDefinition1/cacheHierarchies/cacheHierarchy54/extLst
+pivotCacheDefinition1/cacheHierarchies/cacheHierarchy54/extLst/ext uri={B97F6D7D-B522-45F9-BDA1-12C45D357490}
+pivotCacheDefinition1/cacheHierarchies/cacheHierarchy54/extLst/ext/cacheHierarchy aggregatedColumn=37
+pivotCacheDefinition1/kpis count=0
+pivotCacheDefinition1/extLst
+pivotCacheDefinition1/extLst/ext uri={725AE2AE-9491-48be-B2B4-4EB974FC3084}
+pivotCacheDefinition1/extLst/ext/pivotCacheDefinition supportAddCalcMems=1 supportSubqueryCalcMem=1 supportSubqueryNonVisual=1
+pivotTable1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 name=Pivot useAutoFormatting=1
+pivotTable1/location colPageCount=1 firstDataCol=1 firstDataRow=1 firstHeaderRow=1 ref=A3:B5 rowPageCount=1
+pivotTable1/pivotFields count=3
+pivotTable1/pivotFields/pivotField1 allDrilled=1 axis=axisRow dataSourceSort=1 defaultAttributeDrillState=1 showAll=0
+pivotTable1/pivotFields/pivotField1/items count=2
+pivotTable1/pivotFields/pivotField1/items/item1 s=1 x=0
+pivotTable1/pivotFields/pivotField1/items/item2 t=default
+pivotTable1/pivotFields/pivotField2 dataField=1 showAll=0
+pivotTable1/pivotFields/pivotField3 allDrilled=1 axis=axisPage dataSourceSort=1 defaultAttributeDrillState=1 showAll=0
+pivotTable1/pivotFields/pivotField3/items count=1
+pivotTable1/pivotFields/pivotField3/items/item t=default
+pivotTable1/rowFields count=1
+pivotTable1/rowFields/field x=0
+pivotTable1/rowItems count=2
+pivotTable1/rowItems/i1
+pivotTable1/rowItems/i1/x
+pivotTable1/rowItems/i2 t=grand
+pivotTable1/rowItems/i2/x
+pivotTable1/colItems count=1
+pivotTable1/colItems/i
+pivotTable1/pageFields count=1
+pivotTable1/pageFields/pageField cap=Ball fld=2 hier=19 name=[Products].[Product].&[Ball]
+pivotTable1/dataFields count=1
+pivotTable1/dataFields/dataField baseField=0 baseItem=0 fld=1 subtotal=count
+pivotTable1/pivotHierarchies count=70
+pivotTable1/pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0
+pivotTable1/rowHierarchiesUsage count=1
+pivotTable1/rowHierarchiesUsage/rowHierarchyUsage hierarchyUsage=15
+pivotTable1/extLst
+pivotTable1/extLst/ext1 uri={962EF5D1-5CA2-4c93-8EF4-DBF5C05439D2}
+pivotTable1/extLst/ext1/pivotTableDefinition calculatedMembersInFilters=1 hideValuesRow=1
+pivotTable1/extLst/ext2 uri={E67621CE-5B39-4880-91FE-76760E9C1902}
+pivotTable1/extLst/ext2/pivotTableUISettings
+pivotTable1/extLst/ext3 uri={747A6164-185A-40DC-8AA5-F01512510D54}
+pivotTable1/extLst/ext3/pivotTableDefinition16
+model measure Products[Average price]; = AVERAGE(Products[Price])
+model measure Sales[Total]; format #,0.00; = SUM(Sales[Amount])
+model measure Sales[Pieces sold]; hidden; = SUM(Sales[Qty])
+model measure Sales[Orders]; format 0; = COUNTROWS(Sales)
+model measure Sales[Net total]; = SUM(Sales[Net])
+model measure Sales[Share]; format 0.0%;-0.0%;0.0%; = DIVIDE([Total],CALCULATE([Total],ALL(Products)))
+model measure Sales[Last order]; format Short Date; = MAX(Sales[OrderDate])
+model measure Sales[Best customer]; = MAXX(TOPN(1,Customers,[Total]),Customers[Name])
+model measure Sales[Any]; = [Total]>1000
+model measure Sales[Wrong]; = 1+"a"
+model measure Sales[Sum of Qty]; = SUM('Sales'[Qty])
+model measure Sales[Seen]; = IF(ISFILTERED(Products[Color]),"f","-")&IF(ISCROSSFILTERED(Products[Color]),"c","-")&IF(HASONEVALUE(Products[Color]),"1","-")&IF(ISFILTERED(Products[Product]),"f","-")&IF(ISCROSSFILTERED(Products[Product]),"c","-")&IF(ISFILTERED(Dates[Year]),"f","-")&IF(ISCROSSFILTERED(Sales),"c","-")&COUNTROWS(VALUES(Products[Color]))
+model measure Sales[Scope]; = IF(ISINSCOPE(Products[Color]),"color","-")&IF(ISINSCOPE(Products[Product]),"product","-")
+model measure Sales[Chosen]; = CALCULATE([Total],ALLSELECTED())
+model measure Sales[Chosen colors]; = CALCULATE([Total],ALLSELECTED(Products[Color]))
+model measure Returns[Pieces back]; = SUM(Returns[Pieces])
+model measure Budget[Plan]; = SUM(Budget[Planned])
+P: pivot Pivot applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
+P: pivot Pivot <location colPageCount=1 firstDataCol=1 firstDataRow=1 firstHeaderRow=1 ref=A3:B5 rowPageCount=1/>
+P: pivot Pivot <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
+connection <connection background=1 name=Connection refreshedVersion=0 type=104><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Regions/></ext></extLst></connection>
+connection <connection background=1 name=Connection1 refreshedVersion=0 type=104><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Categories/></ext></extLst></connection>
+connection <connection background=1 name=Connection2 refreshedVersion=0 type=104><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Products/></ext></extLst></connection>
+connection <connection background=1 name=Connection3 refreshedVersion=0 type=104><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Customers/></ext></extLst></connection>
+connection <connection background=1 name=Connection4 refreshedVersion=0 type=104><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Dates/></ext></extLst></connection>
+connection <connection background=1 name=Connection5 refreshedVersion=0 type=104><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Sales/></ext></extLst></connection>
+connection <connection background=1 name=Connection6 refreshedVersion=0 type=104><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Returns/></ext></extLst></connection>
+connection <connection background=1 name=Connection7 refreshedVersion=0 type=104><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Budget/></ext></extLst></connection>
+connection <connection description="Data Model" keepAlive=1 minRefreshableVersion=5 name=ThisWorkbookDataModel refreshedVersion=8 type=5><dbPr command=Model commandType=1 connection="Data Model Connection"/><olapPr rowDrillCount=1000 sendLocale=1/><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id="" model=1/></ext></extLst></connection>
+P: row 1 holds A 'Product' | B 'Ball'
+P: row 3 holds A 'Zeilenbeschriftungen' | B 'Total'
+P: row 4 holds A 'Red' | B 508.3
+P: row 5 holds A 'Gesamtergebnis' | B 508.3
+== an outer item of two fields	66D570EBB5CC
+refused olap "drill-to Products[Color] Red Regions[Country]"
+sheet 1 P
+P: cols A:A width=22.425781 customWidth=1 bestFit=1
+P: cols B:B width=9.140625 customWidth=1 bestFit=1
+P: cell A3 filled
+P: cell B3 filled
+P: cell A4 filled <alignment horizontal=left/>
+P: cell B4 filled number 4
+P: cell A5 filled <alignment horizontal=left indent=1/>
+P: cell B5 filled number 4
+P: cell A6 filled <alignment horizontal=left indent=1/>
+P: cell B6 filled number 4
+P: cell A7 filled <alignment horizontal=left indent=1/>
+P: cell B7 filled number 4
+P: cell A8 filled <alignment horizontal=left/>
+P: cell B8 filled number 4
+P: cell A9 filled <alignment horizontal=left indent=1/>
+P: cell B9 filled number 4
+P: cell A10 filled <alignment horizontal=left indent=1/>
+P: cell B10 filled number 4
+P: cell A11 filled <alignment horizontal=left indent=1/>
+P: cell B11 filled number 4
+P: cell A12 filled <alignment horizontal=left/>
+P: cell B12 filled number 4
+P: cell A13 filled <alignment horizontal=left indent=1/>
+P: cell B13 filled number 4
+P: cell A14 filled <alignment horizontal=left indent=1/>
+P: cell B14 filled number 4
+P: cell A15 filled <alignment horizontal=left indent=1/>
+P: cell B15 filled number 4
+P: cell A16 filled <alignment horizontal=left/>
+P: cell B16 filled number 4
+P: cell A17 filled <alignment horizontal=left indent=1/>
+P: cell B17 filled number 4
+P: cell A18 filled <alignment horizontal=left indent=1/>
+P: cell B18 filled number 4
+P: cell A19 filled <alignment horizontal=left indent=1/>
+P: cell B19 filled number 4
+P: cell A20 filled <alignment horizontal=left indent=1/>
+P: cell B20 filled number 4
+P: cell A21 filled <alignment horizontal=left/>
+P: cell B21 filled number 4
+P: cell A22 filled <alignment horizontal=left indent=1/>
+P: cell B22 filled number 4
+P: cell A23 filled <alignment horizontal=left indent=1/>
+P: cell B23 filled number 4
+P: cell A24 filled <alignment horizontal=left indent=1/>
+P: cell B24 filled number 4
+P: cell A25 filled <alignment horizontal=left/>
+P: cell B25 filled number 4
+sheet1 A3 "Zeilenbeschriftungen"
+sheet1 B3 "Total"
+sheet1 A4 "(Leer)"
+sheet1 B4 1543.17
+sheet1 A5 2022
+sheet1 B5 311.2
+sheet1 A6 2023
+sheet1 B6 954.63
+sheet1 A7 2024
+sheet1 B7 277.34
+sheet1 A8 "Blue"
+sheet1 B8 894.83
+sheet1 A9 2022
+sheet1 B9 315.92
+sheet1 A10 2023
+sheet1 B10 361.89
+sheet1 A11 2024
+sheet1 B11 217.02
+sheet1 A12 "Brown"
+sheet1 B12 146.08
+sheet1 A13 2022
+sheet1 B13 41.8
+sheet1 A14 2023
+sheet1 B14 52.8
+sheet1 A15 2024
+sheet1 B15 51.48
+sheet1 A16 "Red"
+sheet1 B16 11967.93
+sheet1 A17 2022
+sheet1 B17 2186.98
+sheet1 A18 2023
+sheet1 B18 3370.29
+sheet1 A19 2024
+sheet1 B19 6404.91
+sheet1 A20 "(Leer)"
+sheet1 B20 5.75
+sheet1 A21 "Yellow"
+sheet1 B21 346.88
+sheet1 A22 2022
+sheet1 B22 83.2
+sheet1 A23 2023
+sheet1 B23 103.68
+sheet1 A24 2024
+sheet1 B24 160
+sheet1 A25 "Gesamtergebnis"
+sheet1 B25 14898.89
+pivotCacheDefinition1 recordCount=0 saveData=0 supportAdvancedDrill=1 supportSubquery=1
+pivotCacheDefinition1/cacheSource type=external
+pivotCacheDefinition1/cacheFields count=3
+pivotCacheDefinition1/cacheFields/cacheField1 caption=Color hierarchy=15 level=1 name=[Products].[Color].[Color] numFmtId=0
+pivotCacheDefinition1/cacheFields/cacheField1/sharedItems containsBlank=1 count=5
+pivotCacheDefinition1/cacheFields/cacheField1/sharedItems/m
+pivotCacheDefinition1/cacheFields/cacheField1/sharedItems/s1 v=Blue
+pivotCacheDefinition1/cacheFields/cacheField1/sharedItems/s2 v=Brown
+pivotCacheDefinition1/cacheFields/cacheField1/sharedItems/s3 v=Red
+pivotCacheDefinition1/cacheFields/cacheField1/sharedItems/s4 v=Yellow
+pivotCacheDefinition1/cacheFields/cacheField1/extLst
+pivotCacheDefinition1/cacheFields/cacheField1/extLst/ext uri={4F2E5C28-24EA-4eb8-9CBF-B6C8F9C3D259}
+pivotCacheDefinition1/cacheFields/cacheField1/extLst/ext/cachedUniqueNames
+pivotCacheDefinition1/cacheFields/cacheField1/extLst/ext/cachedUniqueNames/cachedUniqueName1 index=0 name=[Products].[Color].&
+pivotCacheDefinition1/cacheFields/cacheField1/extLst/ext/cachedUniqueNames/cachedUniqueName2 index=1 name=[Products].[Color].&[Blue]
+pivotCacheDefinition1/cacheFields/cacheField1/extLst/ext/cachedUniqueNames/cachedUniqueName3 index=2 name=[Products].[Color].&[Brown]
+pivotCacheDefinition1/cacheFields/cacheField1/extLst/ext/cachedUniqueNames/cachedUniqueName4 index=3 name=[Products].[Color].&[Red]
+pivotCacheDefinition1/cacheFields/cacheField1/extLst/ext/cachedUniqueNames/cachedUniqueName5 index=4 name=[Products].[Color].&[Yellow]
+pivotCacheDefinition1/cacheFields/cacheField2 caption=Year hierarchy=14 level=1 name=[Dates].[Year].[Year] numFmtId=0
+pivotCacheDefinition1/cacheFields/cacheField2/sharedItems containsBlank=1 containsInteger=1 containsNumber=1 containsString=0 count=4 maxValue=2024 minValue=2022
+pivotCacheDefinition1/cacheFields/cacheField2/sharedItems/n1 v=2022
+pivotCacheDefinition1/cacheFields/cacheField2/sharedItems/n2 v=2023
+pivotCacheDefinition1/cacheFields/cacheField2/sharedItems/n3 v=2024
+pivotCacheDefinition1/cacheFields/cacheField2/sharedItems/m
+pivotCacheDefinition1/cacheFields/cacheField2/extLst
+pivotCacheDefinition1/cacheFields/cacheField2/extLst/ext uri={4F2E5C28-24EA-4eb8-9CBF-B6C8F9C3D259}
+pivotCacheDefinition1/cacheFields/cacheField2/extLst/ext/cachedUniqueNames
+pivotCacheDefinition1/cacheFields/cacheField2/extLst/ext/cachedUniqueNames/cachedUniqueName1 index=0 name=[Dates].[Year].&[2022]
+pivotCacheDefinition1/cacheFields/cacheField2/extLst/ext/cachedUniqueNames/cachedUniqueName2 index=1 name=[Dates].[Year].&[2023]
+pivotCacheDefinition1/cacheFields/cacheField2/extLst/ext/cachedUniqueNames/cachedUniqueName3 index=2 name=[Dates].[Year].&[2024]
+pivotCacheDefinition1/cacheFields/cacheField2/extLst/ext/cachedUniqueNames/cachedUniqueName4 index=3 name=[Dates].[Year].&
+pivotCacheDefinition1/cacheFields/cacheField3 caption=Total hierarchy=45 level=32767 name=[Measures].[Total] numFmtId=0
+pivotCacheDefinition1/cacheHierarchies count=70
+pivotCacheDefinition1/cacheHierarchies/cacheHierarchy15 allUniqueName=[Dates].[Year].[All] attribute=1 caption=Year count=2 defaultMemberUniqueName=[Dates].[Year].[All] dimensionUniqueName=[Dates] displayFolder= memberValueDatatype=20 time=1 unbalanced=0 uniqueName=[Dates].[Year]
+pivotCacheDefinition1/cacheHierarchies/cacheHierarchy15/fieldsUsage count=2
+pivotCacheDefinition1/cacheHierarchies/cacheHierarchy15/fieldsUsage/fieldUsage1 x=-1
+pivotCacheDefinition1/cacheHierarchies/cacheHierarchy15/fieldsUsage/fieldUsage2 x=1
+pivotCacheDefinition1/cacheHierarchies/cacheHierarchy16 allUniqueName=[Products].[Color].[All] attribute=1 caption=Color count=2 defaultMemberUniqueName=[Products].[Color].[All] dimensionUniqueName=[Products] displayFolder= memberValueDatatype=130 unbalanced=0 uniqueName=[Products].[Color]
+pivotCacheDefinition1/cacheHierarchies/cacheHierarchy16/fieldsUsage count=2
+pivotCacheDefinition1/cacheHierarchies/cacheHierarchy16/fieldsUsage/fieldUsage1 x=-1
+pivotCacheDefinition1/cacheHierarchies/cacheHierarchy16/fieldsUsage/fieldUsage2 x=0
+pivotCacheDefinition1/cacheHierarchies/cacheHierarchy46 caption=Total count=0 displayFolder= measure=1 measureGroup=Sales oneField=1 uniqueName=[Measures].[Total]
+pivotCacheDefinition1/cacheHierarchies/cacheHierarchy46/fieldsUsage count=1
+pivotCacheDefinition1/cacheHierarchies/cacheHierarchy46/fieldsUsage/fieldUsage x=2
+pivotCacheDefinition1/cacheHierarchies/cacheHierarchy54 caption=Sum of Qty count=0 displayFolder= measure=1 measureGroup=Sales uniqueName=[Measures].[Sum of Qty]
+pivotCacheDefinition1/cacheHierarchies/cacheHierarchy54/extLst
+pivotCacheDefinition1/cacheHierarchies/cacheHierarchy54/extLst/ext uri={B97F6D7D-B522-45F9-BDA1-12C45D357490}
+pivotCacheDefinition1/cacheHierarchies/cacheHierarchy54/extLst/ext/cacheHierarchy aggregatedColumn=37
+pivotCacheDefinition1/kpis count=0
+pivotCacheDefinition1/extLst
+pivotCacheDefinition1/extLst/ext uri={725AE2AE-9491-48be-B2B4-4EB974FC3084}
+pivotCacheDefinition1/extLst/ext/pivotCacheDefinition supportAddCalcMems=1 supportSubqueryCalcMem=1 supportSubqueryNonVisual=1
+pivotTable1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 name=Pivot useAutoFormatting=1
+pivotTable1/location firstDataCol=1 firstDataRow=1 firstHeaderRow=1 ref=A3:B25
+pivotTable1/pivotFields count=3
+pivotTable1/pivotFields/pivotField1 allDrilled=1 axis=axisRow dataSourceSort=1 defaultAttributeDrillState=1 showAll=0
+pivotTable1/pivotFields/pivotField1/items count=6
+pivotTable1/pivotFields/pivotField1/items/item1 x=0
+pivotTable1/pivotFields/pivotField1/items/item2 x=1
+pivotTable1/pivotFields/pivotField1/items/item3 x=2
+pivotTable1/pivotFields/pivotField1/items/item4 x=3
+pivotTable1/pivotFields/pivotField1/items/item5 x=4
+pivotTable1/pivotFields/pivotField1/items/item6 t=default
+pivotTable1/pivotFields/pivotField2 allDrilled=1 axis=axisRow dataSourceSort=1 defaultAttributeDrillState=1 showAll=0
+pivotTable1/pivotFields/pivotField2/items count=5
+pivotTable1/pivotFields/pivotField2/items/item1 x=0
+pivotTable1/pivotFields/pivotField2/items/item2 x=1
+pivotTable1/pivotFields/pivotField2/items/item3 x=2
+pivotTable1/pivotFields/pivotField2/items/item4 x=3
+pivotTable1/pivotFields/pivotField2/items/item5 t=default
+pivotTable1/pivotFields/pivotField3 dataField=1 showAll=0
+pivotTable1/rowFields count=2
+pivotTable1/rowFields/field1 x=0
+pivotTable1/rowFields/field2 x=1
+pivotTable1/rowItems count=22
+pivotTable1/rowItems/i1
+pivotTable1/rowItems/i1/x
+pivotTable1/rowItems/i2 r=1
+pivotTable1/rowItems/i2/x
+pivotTable1/rowItems/i3 r=1
+pivotTable1/rowItems/i3/x v=1
+pivotTable1/rowItems/i4 r=1
+pivotTable1/rowItems/i4/x v=2
+pivotTable1/rowItems/i5
+pivotTable1/rowItems/i5/x v=1
+pivotTable1/rowItems/i6 r=1
+pivotTable1/rowItems/i6/x
+pivotTable1/rowItems/i7 r=1
+pivotTable1/rowItems/i7/x v=1
+pivotTable1/rowItems/i8 r=1
+pivotTable1/rowItems/i8/x v=2
+pivotTable1/rowItems/i9
+pivotTable1/rowItems/i9/x v=2
+pivotTable1/rowItems/i10 r=1
+pivotTable1/rowItems/i10/x
+pivotTable1/rowItems/i11 r=1
+pivotTable1/rowItems/i11/x v=1
+pivotTable1/rowItems/i12 r=1
+pivotTable1/rowItems/i12/x v=2
+pivotTable1/rowItems/i13
+pivotTable1/rowItems/i13/x v=3
+pivotTable1/rowItems/i14 r=1
+pivotTable1/rowItems/i14/x
+pivotTable1/rowItems/i15 r=1
+pivotTable1/rowItems/i15/x v=1
+pivotTable1/rowItems/i16 r=1
+pivotTable1/rowItems/i16/x v=2
+pivotTable1/rowItems/i17 r=1
+pivotTable1/rowItems/i17/x v=3
+pivotTable1/rowItems/i18
+pivotTable1/rowItems/i18/x v=4
+pivotTable1/rowItems/i19 r=1
+pivotTable1/rowItems/i19/x
+pivotTable1/rowItems/i20 r=1
+pivotTable1/rowItems/i20/x v=1
+pivotTable1/rowItems/i21 r=1
+pivotTable1/rowItems/i21/x v=2
+pivotTable1/rowItems/i22 t=grand
+pivotTable1/rowItems/i22/x
+pivotTable1/colItems count=1
+pivotTable1/colItems/i
+pivotTable1/dataFields count=1
+pivotTable1/dataFields/dataField baseField=0 baseItem=0 fld=2 subtotal=count
+pivotTable1/pivotHierarchies count=70
+pivotTable1/pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0
+pivotTable1/rowHierarchiesUsage count=2
+pivotTable1/rowHierarchiesUsage/rowHierarchyUsage1 hierarchyUsage=15
+pivotTable1/rowHierarchiesUsage/rowHierarchyUsage2 hierarchyUsage=14
+pivotTable1/extLst
+pivotTable1/extLst/ext1 uri={962EF5D1-5CA2-4c93-8EF4-DBF5C05439D2}
+pivotTable1/extLst/ext1/pivotTableDefinition calculatedMembersInFilters=1 hideValuesRow=1
+pivotTable1/extLst/ext2 uri={E67621CE-5B39-4880-91FE-76760E9C1902}
+pivotTable1/extLst/ext2/pivotTableUISettings
+pivotTable1/extLst/ext3 uri={747A6164-185A-40DC-8AA5-F01512510D54}
+pivotTable1/extLst/ext3/pivotTableDefinition16
+model measure Products[Average price]; = AVERAGE(Products[Price])
+model measure Sales[Total]; format #,0.00; = SUM(Sales[Amount])
+model measure Sales[Pieces sold]; hidden; = SUM(Sales[Qty])
+model measure Sales[Orders]; format 0; = COUNTROWS(Sales)
+model measure Sales[Net total]; = SUM(Sales[Net])
+model measure Sales[Share]; format 0.0%;-0.0%;0.0%; = DIVIDE([Total],CALCULATE([Total],ALL(Products)))
+model measure Sales[Last order]; format Short Date; = MAX(Sales[OrderDate])
+model measure Sales[Best customer]; = MAXX(TOPN(1,Customers,[Total]),Customers[Name])
+model measure Sales[Any]; = [Total]>1000
+model measure Sales[Wrong]; = 1+"a"
+model measure Sales[Sum of Qty]; = SUM('Sales'[Qty])
+model measure Sales[Seen]; = IF(ISFILTERED(Products[Color]),"f","-")&IF(ISCROSSFILTERED(Products[Color]),"c","-")&IF(HASONEVALUE(Products[Color]),"1","-")&IF(ISFILTERED(Products[Product]),"f","-")&IF(ISCROSSFILTERED(Products[Product]),"c","-")&IF(ISFILTERED(Dates[Year]),"f","-")&IF(ISCROSSFILTERED(Sales),"c","-")&COUNTROWS(VALUES(Products[Color]))
+model measure Sales[Scope]; = IF(ISINSCOPE(Products[Color]),"color","-")&IF(ISINSCOPE(Products[Product]),"product","-")
+model measure Sales[Chosen]; = CALCULATE([Total],ALLSELECTED())
+model measure Sales[Chosen colors]; = CALCULATE([Total],ALLSELECTED(Products[Color]))
+model measure Returns[Pieces back]; = SUM(Returns[Pieces])
+model measure Budget[Plan]; = SUM(Budget[Planned])
+P: pivot Pivot applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
+P: pivot Pivot <location firstDataCol=1 firstDataRow=1 firstHeaderRow=1 ref=A3:B25/>
+P: pivot Pivot <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
+connection <connection background=1 name=Connection refreshedVersion=0 type=104><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Regions/></ext></extLst></connection>
+connection <connection background=1 name=Connection1 refreshedVersion=0 type=104><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Categories/></ext></extLst></connection>
+connection <connection background=1 name=Connection2 refreshedVersion=0 type=104><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Products/></ext></extLst></connection>
+connection <connection background=1 name=Connection3 refreshedVersion=0 type=104><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Customers/></ext></extLst></connection>
+connection <connection background=1 name=Connection4 refreshedVersion=0 type=104><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Dates/></ext></extLst></connection>
+connection <connection background=1 name=Connection5 refreshedVersion=0 type=104><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Sales/></ext></extLst></connection>
+connection <connection background=1 name=Connection6 refreshedVersion=0 type=104><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Returns/></ext></extLst></connection>
+connection <connection background=1 name=Connection7 refreshedVersion=0 type=104><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Budget/></ext></extLst></connection>
+connection <connection description="Data Model" keepAlive=1 minRefreshableVersion=5 name=ThisWorkbookDataModel refreshedVersion=8 type=5><dbPr command=Model commandType=1 connection="Data Model Connection"/><olapPr rowDrillCount=1000 sendLocale=1/><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id="" model=1/></ext></extLst></connection>
+P: row 3 holds A 'Zeilenbeschriftungen' | B 'Total'
+P: row 4 holds A '(Leer)' | B 1543.17
+P: row 5 holds A 2022 | B 311.2
+P: row 6 holds A 2023 | B 954.63
+P: row 7 holds A 2024 | B 277.34
+P: row 8 holds A 'Blue' | B 894.83
+P: row 9 holds A 2022 | B 315.92
+P: row 10 holds A 2023 | B 361.89
+P: row 11 holds A 2024 | B 217.02
+P: row 12 holds A 'Brown' | B 146.08
+P: row 13 holds A 2022 | B 41.8
+P: row 14 holds A 2023 | B 52.8
+P: row 15 holds A 2024 | B 51.48
+P: row 16 holds A 'Red' | B 11967.93
+P: row 17 holds A 2022 | B 2186.98
+P: row 18 holds A 2023 | B 3370.29
+P: row 19 holds A 2024 | B 6404.91
+P: row 20 holds A '(Leer)' | B 5.75
+P: row 21 holds A 'Yellow' | B 346.88
+P: row 22 holds A 2022 | B 83.2
+P: row 23 holds A 2023 | B 103.68
+P: row 24 holds A 2024 | B 160
+P: row 25 holds A 'Gesamtergebnis' | B 14898.89
+== an inner item of two fields	BC43A7454301
+refused olap "drill-to Dates[Year] 2023 Regions[Country]"
+sheet 1 P
+P: cols A:A width=22.425781 customWidth=1 bestFit=1
+P: cols B:B width=9.140625 customWidth=1 bestFit=1
+P: cell A3 filled
+P: cell B3 filled
+P: cell A4 filled <alignment horizontal=left/>
+P: cell B4 filled number 4
+P: cell A5 filled <alignment horizontal=left indent=1/>
+P: cell B5 filled number 4
+P: cell A6 filled <alignment horizontal=left indent=1/>
+P: cell B6 filled number 4
+P: cell A7 filled <alignment horizontal=left indent=1/>
+P: cell B7 filled number 4
+P: cell A8 filled <alignment horizontal=left/>
+P: cell B8 filled number 4
+P: cell A9 filled <alignment horizontal=left indent=1/>
+P: cell B9 filled number 4
+P: cell A10 filled <alignment horizontal=left indent=1/>
+P: cell B10 filled number 4
+P: cell A11 filled <alignment horizontal=left indent=1/>
+P: cell B11 filled number 4
+P: cell A12 filled <alignment horizontal=left/>
+P: cell B12 filled number 4
+P: cell A13 filled <alignment horizontal=left indent=1/>
+P: cell B13 filled number 4
+P: cell A14 filled <alignment horizontal=left indent=1/>
+P: cell B14 filled number 4
+P: cell A15 filled <alignment horizontal=left indent=1/>
+P: cell B15 filled number 4
+P: cell A16 filled <alignment horizontal=left/>
+P: cell B16 filled number 4
+P: cell A17 filled <alignment horizontal=left indent=1/>
+P: cell B17 filled number 4
+P: cell A18 filled <alignment horizontal=left indent=1/>
+P: cell B18 filled number 4
+P: cell A19 filled <alignment horizontal=left indent=1/>
+P: cell B19 filled number 4
+P: cell A20 filled <alignment horizontal=left indent=1/>
+P: cell B20 filled number 4
+P: cell A21 filled <alignment horizontal=left/>
+P: cell B21 filled number 4
+P: cell A22 filled <alignment horizontal=left indent=1/>
+P: cell B22 filled number 4
+P: cell A23 filled <alignment horizontal=left indent=1/>
+P: cell B23 filled number 4
+P: cell A24 filled <alignment horizontal=left indent=1/>
+P: cell B24 filled number 4
+P: cell A25 filled <alignment horizontal=left/>
+P: cell B25 filled number 4
+sheet1 A3 "Zeilenbeschriftungen"
+sheet1 B3 "Total"
+sheet1 A4 "(Leer)"
+sheet1 B4 1543.17
+sheet1 A5 2022
+sheet1 B5 311.2
+sheet1 A6 2023
+sheet1 B6 954.63
+sheet1 A7 2024
+sheet1 B7 277.34
+sheet1 A8 "Blue"
+sheet1 B8 894.83
+sheet1 A9 2022
+sheet1 B9 315.92
+sheet1 A10 2023
+sheet1 B10 361.89
+sheet1 A11 2024
+sheet1 B11 217.02
+sheet1 A12 "Brown"
+sheet1 B12 146.08
+sheet1 A13 2022
+sheet1 B13 41.8
+sheet1 A14 2023
+sheet1 B14 52.8
+sheet1 A15 2024
+sheet1 B15 51.48
+sheet1 A16 "Red"
+sheet1 B16 11967.93
+sheet1 A17 2022
+sheet1 B17 2186.98
+sheet1 A18 2023
+sheet1 B18 3370.29
+sheet1 A19 2024
+sheet1 B19 6404.91
+sheet1 A20 "(Leer)"
+sheet1 B20 5.75
+sheet1 A21 "Yellow"
+sheet1 B21 346.88
+sheet1 A22 2022
+sheet1 B22 83.2
+sheet1 A23 2023
+sheet1 B23 103.68
+sheet1 A24 2024
+sheet1 B24 160
+sheet1 A25 "Gesamtergebnis"
+sheet1 B25 14898.89
+pivotCacheDefinition1 recordCount=0 saveData=0 supportAdvancedDrill=1 supportSubquery=1
+pivotCacheDefinition1/cacheSource type=external
+pivotCacheDefinition1/cacheFields count=3
+pivotCacheDefinition1/cacheFields/cacheField1 caption=Color hierarchy=15 level=1 name=[Products].[Color].[Color] numFmtId=0
+pivotCacheDefinition1/cacheFields/cacheField1/sharedItems containsBlank=1 count=5
+pivotCacheDefinition1/cacheFields/cacheField1/sharedItems/m
+pivotCacheDefinition1/cacheFields/cacheField1/sharedItems/s1 v=Blue
+pivotCacheDefinition1/cacheFields/cacheField1/sharedItems/s2 v=Brown
+pivotCacheDefinition1/cacheFields/cacheField1/sharedItems/s3 v=Red
+pivotCacheDefinition1/cacheFields/cacheField1/sharedItems/s4 v=Yellow
+pivotCacheDefinition1/cacheFields/cacheField1/extLst
+pivotCacheDefinition1/cacheFields/cacheField1/extLst/ext uri={4F2E5C28-24EA-4eb8-9CBF-B6C8F9C3D259}
+pivotCacheDefinition1/cacheFields/cacheField1/extLst/ext/cachedUniqueNames
+pivotCacheDefinition1/cacheFields/cacheField1/extLst/ext/cachedUniqueNames/cachedUniqueName1 index=0 name=[Products].[Color].&
+pivotCacheDefinition1/cacheFields/cacheField1/extLst/ext/cachedUniqueNames/cachedUniqueName2 index=1 name=[Products].[Color].&[Blue]
+pivotCacheDefinition1/cacheFields/cacheField1/extLst/ext/cachedUniqueNames/cachedUniqueName3 index=2 name=[Products].[Color].&[Brown]
+pivotCacheDefinition1/cacheFields/cacheField1/extLst/ext/cachedUniqueNames/cachedUniqueName4 index=3 name=[Products].[Color].&[Red]
+pivotCacheDefinition1/cacheFields/cacheField1/extLst/ext/cachedUniqueNames/cachedUniqueName5 index=4 name=[Products].[Color].&[Yellow]
+pivotCacheDefinition1/cacheFields/cacheField2 caption=Year hierarchy=14 level=1 name=[Dates].[Year].[Year] numFmtId=0
+pivotCacheDefinition1/cacheFields/cacheField2/sharedItems containsBlank=1 containsInteger=1 containsNumber=1 containsString=0 count=4 maxValue=2024 minValue=2022
+pivotCacheDefinition1/cacheFields/cacheField2/sharedItems/n1 v=2022
+pivotCacheDefinition1/cacheFields/cacheField2/sharedItems/n2 v=2023
+pivotCacheDefinition1/cacheFields/cacheField2/sharedItems/n3 v=2024
+pivotCacheDefinition1/cacheFields/cacheField2/sharedItems/m
+pivotCacheDefinition1/cacheFields/cacheField2/extLst
+pivotCacheDefinition1/cacheFields/cacheField2/extLst/ext uri={4F2E5C28-24EA-4eb8-9CBF-B6C8F9C3D259}
+pivotCacheDefinition1/cacheFields/cacheField2/extLst/ext/cachedUniqueNames
+pivotCacheDefinition1/cacheFields/cacheField2/extLst/ext/cachedUniqueNames/cachedUniqueName1 index=0 name=[Dates].[Year].&[2022]
+pivotCacheDefinition1/cacheFields/cacheField2/extLst/ext/cachedUniqueNames/cachedUniqueName2 index=1 name=[Dates].[Year].&[2023]
+pivotCacheDefinition1/cacheFields/cacheField2/extLst/ext/cachedUniqueNames/cachedUniqueName3 index=2 name=[Dates].[Year].&[2024]
+pivotCacheDefinition1/cacheFields/cacheField2/extLst/ext/cachedUniqueNames/cachedUniqueName4 index=3 name=[Dates].[Year].&
+pivotCacheDefinition1/cacheFields/cacheField3 caption=Total hierarchy=45 level=32767 name=[Measures].[Total] numFmtId=0
+pivotCacheDefinition1/cacheHierarchies count=70
+pivotCacheDefinition1/cacheHierarchies/cacheHierarchy15 allUniqueName=[Dates].[Year].[All] attribute=1 caption=Year count=2 defaultMemberUniqueName=[Dates].[Year].[All] dimensionUniqueName=[Dates] displayFolder= memberValueDatatype=20 time=1 unbalanced=0 uniqueName=[Dates].[Year]
+pivotCacheDefinition1/cacheHierarchies/cacheHierarchy15/fieldsUsage count=2
+pivotCacheDefinition1/cacheHierarchies/cacheHierarchy15/fieldsUsage/fieldUsage1 x=-1
+pivotCacheDefinition1/cacheHierarchies/cacheHierarchy15/fieldsUsage/fieldUsage2 x=1
+pivotCacheDefinition1/cacheHierarchies/cacheHierarchy16 allUniqueName=[Products].[Color].[All] attribute=1 caption=Color count=2 defaultMemberUniqueName=[Products].[Color].[All] dimensionUniqueName=[Products] displayFolder= memberValueDatatype=130 unbalanced=0 uniqueName=[Products].[Color]
+pivotCacheDefinition1/cacheHierarchies/cacheHierarchy16/fieldsUsage count=2
+pivotCacheDefinition1/cacheHierarchies/cacheHierarchy16/fieldsUsage/fieldUsage1 x=-1
+pivotCacheDefinition1/cacheHierarchies/cacheHierarchy16/fieldsUsage/fieldUsage2 x=0
+pivotCacheDefinition1/cacheHierarchies/cacheHierarchy46 caption=Total count=0 displayFolder= measure=1 measureGroup=Sales oneField=1 uniqueName=[Measures].[Total]
+pivotCacheDefinition1/cacheHierarchies/cacheHierarchy46/fieldsUsage count=1
+pivotCacheDefinition1/cacheHierarchies/cacheHierarchy46/fieldsUsage/fieldUsage x=2
+pivotCacheDefinition1/cacheHierarchies/cacheHierarchy54 caption=Sum of Qty count=0 displayFolder= measure=1 measureGroup=Sales uniqueName=[Measures].[Sum of Qty]
+pivotCacheDefinition1/cacheHierarchies/cacheHierarchy54/extLst
+pivotCacheDefinition1/cacheHierarchies/cacheHierarchy54/extLst/ext uri={B97F6D7D-B522-45F9-BDA1-12C45D357490}
+pivotCacheDefinition1/cacheHierarchies/cacheHierarchy54/extLst/ext/cacheHierarchy aggregatedColumn=37
+pivotCacheDefinition1/kpis count=0
+pivotCacheDefinition1/extLst
+pivotCacheDefinition1/extLst/ext uri={725AE2AE-9491-48be-B2B4-4EB974FC3084}
+pivotCacheDefinition1/extLst/ext/pivotCacheDefinition supportAddCalcMems=1 supportSubqueryCalcMem=1 supportSubqueryNonVisual=1
+pivotTable1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 name=Pivot useAutoFormatting=1
+pivotTable1/location firstDataCol=1 firstDataRow=1 firstHeaderRow=1 ref=A3:B25
+pivotTable1/pivotFields count=3
+pivotTable1/pivotFields/pivotField1 allDrilled=1 axis=axisRow dataSourceSort=1 defaultAttributeDrillState=1 showAll=0
+pivotTable1/pivotFields/pivotField1/items count=6
+pivotTable1/pivotFields/pivotField1/items/item1 x=0
+pivotTable1/pivotFields/pivotField1/items/item2 x=1
+pivotTable1/pivotFields/pivotField1/items/item3 x=2
+pivotTable1/pivotFields/pivotField1/items/item4 x=3
+pivotTable1/pivotFields/pivotField1/items/item5 x=4
+pivotTable1/pivotFields/pivotField1/items/item6 t=default
+pivotTable1/pivotFields/pivotField2 allDrilled=1 axis=axisRow dataSourceSort=1 defaultAttributeDrillState=1 showAll=0
+pivotTable1/pivotFields/pivotField2/items count=5
+pivotTable1/pivotFields/pivotField2/items/item1 x=0
+pivotTable1/pivotFields/pivotField2/items/item2 x=1
+pivotTable1/pivotFields/pivotField2/items/item3 x=2
+pivotTable1/pivotFields/pivotField2/items/item4 x=3
+pivotTable1/pivotFields/pivotField2/items/item5 t=default
+pivotTable1/pivotFields/pivotField3 dataField=1 showAll=0
+pivotTable1/rowFields count=2
+pivotTable1/rowFields/field1 x=0
+pivotTable1/rowFields/field2 x=1
+pivotTable1/rowItems count=22
+pivotTable1/rowItems/i1
+pivotTable1/rowItems/i1/x
+pivotTable1/rowItems/i2 r=1
+pivotTable1/rowItems/i2/x
+pivotTable1/rowItems/i3 r=1
+pivotTable1/rowItems/i3/x v=1
+pivotTable1/rowItems/i4 r=1
+pivotTable1/rowItems/i4/x v=2
+pivotTable1/rowItems/i5
+pivotTable1/rowItems/i5/x v=1
+pivotTable1/rowItems/i6 r=1
+pivotTable1/rowItems/i6/x
+pivotTable1/rowItems/i7 r=1
+pivotTable1/rowItems/i7/x v=1
+pivotTable1/rowItems/i8 r=1
+pivotTable1/rowItems/i8/x v=2
+pivotTable1/rowItems/i9
+pivotTable1/rowItems/i9/x v=2
+pivotTable1/rowItems/i10 r=1
+pivotTable1/rowItems/i10/x
+pivotTable1/rowItems/i11 r=1
+pivotTable1/rowItems/i11/x v=1
+pivotTable1/rowItems/i12 r=1
+pivotTable1/rowItems/i12/x v=2
+pivotTable1/rowItems/i13
+pivotTable1/rowItems/i13/x v=3
+pivotTable1/rowItems/i14 r=1
+pivotTable1/rowItems/i14/x
+pivotTable1/rowItems/i15 r=1
+pivotTable1/rowItems/i15/x v=1
+pivotTable1/rowItems/i16 r=1
+pivotTable1/rowItems/i16/x v=2
+pivotTable1/rowItems/i17 r=1
+pivotTable1/rowItems/i17/x v=3
+pivotTable1/rowItems/i18
+pivotTable1/rowItems/i18/x v=4
+pivotTable1/rowItems/i19 r=1
+pivotTable1/rowItems/i19/x
+pivotTable1/rowItems/i20 r=1
+pivotTable1/rowItems/i20/x v=1
+pivotTable1/rowItems/i21 r=1
+pivotTable1/rowItems/i21/x v=2
+pivotTable1/rowItems/i22 t=grand
+pivotTable1/rowItems/i22/x
+pivotTable1/colItems count=1
+pivotTable1/colItems/i
+pivotTable1/dataFields count=1
+pivotTable1/dataFields/dataField baseField=0 baseItem=0 fld=2 subtotal=count
+pivotTable1/pivotHierarchies count=70
+pivotTable1/pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0
+pivotTable1/rowHierarchiesUsage count=2
+pivotTable1/rowHierarchiesUsage/rowHierarchyUsage1 hierarchyUsage=15
+pivotTable1/rowHierarchiesUsage/rowHierarchyUsage2 hierarchyUsage=14
+pivotTable1/extLst
+pivotTable1/extLst/ext1 uri={962EF5D1-5CA2-4c93-8EF4-DBF5C05439D2}
+pivotTable1/extLst/ext1/pivotTableDefinition calculatedMembersInFilters=1 hideValuesRow=1
+pivotTable1/extLst/ext2 uri={E67621CE-5B39-4880-91FE-76760E9C1902}
+pivotTable1/extLst/ext2/pivotTableUISettings
+pivotTable1/extLst/ext3 uri={747A6164-185A-40DC-8AA5-F01512510D54}
+pivotTable1/extLst/ext3/pivotTableDefinition16
+model measure Products[Average price]; = AVERAGE(Products[Price])
+model measure Sales[Total]; format #,0.00; = SUM(Sales[Amount])
+model measure Sales[Pieces sold]; hidden; = SUM(Sales[Qty])
+model measure Sales[Orders]; format 0; = COUNTROWS(Sales)
+model measure Sales[Net total]; = SUM(Sales[Net])
+model measure Sales[Share]; format 0.0%;-0.0%;0.0%; = DIVIDE([Total],CALCULATE([Total],ALL(Products)))
+model measure Sales[Last order]; format Short Date; = MAX(Sales[OrderDate])
+model measure Sales[Best customer]; = MAXX(TOPN(1,Customers,[Total]),Customers[Name])
+model measure Sales[Any]; = [Total]>1000
+model measure Sales[Wrong]; = 1+"a"
+model measure Sales[Sum of Qty]; = SUM('Sales'[Qty])
+model measure Sales[Seen]; = IF(ISFILTERED(Products[Color]),"f","-")&IF(ISCROSSFILTERED(Products[Color]),"c","-")&IF(HASONEVALUE(Products[Color]),"1","-")&IF(ISFILTERED(Products[Product]),"f","-")&IF(ISCROSSFILTERED(Products[Product]),"c","-")&IF(ISFILTERED(Dates[Year]),"f","-")&IF(ISCROSSFILTERED(Sales),"c","-")&COUNTROWS(VALUES(Products[Color]))
+model measure Sales[Scope]; = IF(ISINSCOPE(Products[Color]),"color","-")&IF(ISINSCOPE(Products[Product]),"product","-")
+model measure Sales[Chosen]; = CALCULATE([Total],ALLSELECTED())
+model measure Sales[Chosen colors]; = CALCULATE([Total],ALLSELECTED(Products[Color]))
+model measure Returns[Pieces back]; = SUM(Returns[Pieces])
+model measure Budget[Plan]; = SUM(Budget[Planned])
+P: pivot Pivot applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
+P: pivot Pivot <location firstDataCol=1 firstDataRow=1 firstHeaderRow=1 ref=A3:B25/>
+P: pivot Pivot <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
+connection <connection background=1 name=Connection refreshedVersion=0 type=104><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Regions/></ext></extLst></connection>
+connection <connection background=1 name=Connection1 refreshedVersion=0 type=104><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Categories/></ext></extLst></connection>
+connection <connection background=1 name=Connection2 refreshedVersion=0 type=104><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Products/></ext></extLst></connection>
+connection <connection background=1 name=Connection3 refreshedVersion=0 type=104><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Customers/></ext></extLst></connection>
+connection <connection background=1 name=Connection4 refreshedVersion=0 type=104><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Dates/></ext></extLst></connection>
+connection <connection background=1 name=Connection5 refreshedVersion=0 type=104><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Sales/></ext></extLst></connection>
+connection <connection background=1 name=Connection6 refreshedVersion=0 type=104><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Returns/></ext></extLst></connection>
+connection <connection background=1 name=Connection7 refreshedVersion=0 type=104><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Budget/></ext></extLst></connection>
+connection <connection description="Data Model" keepAlive=1 minRefreshableVersion=5 name=ThisWorkbookDataModel refreshedVersion=8 type=5><dbPr command=Model commandType=1 connection="Data Model Connection"/><olapPr rowDrillCount=1000 sendLocale=1/><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id="" model=1/></ext></extLst></connection>
+P: row 3 holds A 'Zeilenbeschriftungen' | B 'Total'
+P: row 4 holds A '(Leer)' | B 1543.17
+P: row 5 holds A 2022 | B 311.2
+P: row 6 holds A 2023 | B 954.63
+P: row 7 holds A 2024 | B 277.34
+P: row 8 holds A 'Blue' | B 894.83
+P: row 9 holds A 2022 | B 315.92
+P: row 10 holds A 2023 | B 361.89
+P: row 11 holds A 2024 | B 217.02
+P: row 12 holds A 'Brown' | B 146.08
+P: row 13 holds A 2022 | B 41.8
+P: row 14 holds A 2023 | B 52.8
+P: row 15 holds A 2024 | B 51.48
+P: row 16 holds A 'Red' | B 11967.93
+P: row 17 holds A 2022 | B 2186.98
+P: row 18 holds A 2023 | B 3370.29
+P: row 19 holds A 2024 | B 6404.91
+P: row 20 holds A '(Leer)' | B 5.75
+P: row 21 holds A 'Yellow' | B 346.88
+P: row 22 holds A 2022 | B 83.2
+P: row 23 holds A 2023 | B 103.68
+P: row 24 holds A 2024 | B 160
+P: row 25 holds A 'Gesamtergebnis' | B 14898.89
+== a field on the other side	6EF1C0D8E886
+refused olap "drill-to Products[Color] Red Dates[Year]"
+sheet 1 P
+P: cols A:A width=22.425781 customWidth=1 bestFit=1
+P: cols B:B width=23.710938 customWidth=1 bestFit=1
+P: cols C:D width=8.140625 customWidth=1 bestFit=1
+P: cols E:E width=6.285156 customWidth=1 bestFit=1
+P: cols F:F width=15.570312 customWidth=1 bestFit=1
+P: cell A3 filled
+P: cell B3 filled
+P: cell A4 filled
+P: cell B4 filled
+P: cell C4 filled
+P: cell D4 filled
+P: cell E4 filled
+P: cell F4 filled
+P: cell A5 filled <alignment horizontal=left/>
+P: cell B5 filled number 4
+P: cell C5 filled number 4
+P: cell D5 filled number 4
+P: cell E5 number 4
+P: cell F5 filled number 4
+P: cell A6 filled <alignment horizontal=left/>
+P: cell B6 filled number 4
+P: cell C6 filled number 4
+P: cell D6 filled number 4
+P: cell E6 number 4
+P: cell F6 filled number 4
+P: cell A7 filled <alignment horizontal=left/>
+P: cell B7 filled number 4
+P: cell C7 filled number 4
+P: cell D7 filled number 4
+P: cell E7 number 4
+P: cell F7 filled number 4
+P: cell A8 filled <alignment horizontal=left/>
+P: cell B8 filled number 4
+P: cell C8 filled number 4
+P: cell D8 filled number 4
+P: cell E8 filled number 4
+P: cell F8 filled number 4
+P: cell A9 filled <alignment horizontal=left/>
+P: cell B9 filled number 4
+P: cell C9 filled number 4
+P: cell D9 filled number 4
+P: cell E9 number 4
+P: cell F9 filled number 4
+P: cell A10 filled <alignment horizontal=left/>
+P: cell B10 filled number 4
+P: cell C10 filled number 4
+P: cell D10 filled number 4
+P: cell E10 filled number 4
+P: cell F10 filled number 4
+sheet1 A3 "Total"
+sheet1 B3 "Spaltenbeschriftungen"
+sheet1 A4 "Zeilenbeschriftungen"
+sheet1 B4 2022
+sheet1 C4 2023
+sheet1 D4 2024
+sheet1 E4 "(Leer)"
+sheet1 F4 "Gesamtergebnis"
+sheet1 A5 "(Leer)"
+sheet1 B5 311.2
+sheet1 C5 954.63
+sheet1 D5 277.34
+sheet1 F5 1543.17
+sheet1 A6 "Blue"
+sheet1 B6 315.92
+sheet1 C6 361.89
+sheet1 D6 217.02
+sheet1 F6 894.83
+sheet1 A7 "Brown"
+sheet1 B7 41.8
+sheet1 C7 52.8
+sheet1 D7 51.48
+sheet1 F7 146.08
+sheet1 A8 "Red"
+sheet1 B8 2186.98
+sheet1 C8 3370.29
+sheet1 D8 6404.91
+sheet1 E8 5.75
+sheet1 F8 11967.93
+sheet1 A9 "Yellow"
+sheet1 B9 83.2
+sheet1 C9 103.68
+sheet1 D9 160
+sheet1 F9 346.88
+sheet1 A10 "Gesamtergebnis"
+sheet1 B10 2939.1
+sheet1 C10 4843.29
+sheet1 D10 7110.75
+sheet1 E10 5.75
+sheet1 F10 14898.89
+pivotCacheDefinition1 recordCount=0 saveData=0 supportAdvancedDrill=1 supportSubquery=1
+pivotCacheDefinition1/cacheSource type=external
+pivotCacheDefinition1/cacheFields count=3
+pivotCacheDefinition1/cacheFields/cacheField1 caption=Color hierarchy=15 level=1 name=[Products].[Color].[Color] numFmtId=0
+pivotCacheDefinition1/cacheFields/cacheField1/sharedItems containsBlank=1 count=5
+pivotCacheDefinition1/cacheFields/cacheField1/sharedItems/m
+pivotCacheDefinition1/cacheFields/cacheField1/sharedItems/s1 v=Blue
+pivotCacheDefinition1/cacheFields/cacheField1/sharedItems/s2 v=Brown
+pivotCacheDefinition1/cacheFields/cacheField1/sharedItems/s3 v=Red
+pivotCacheDefinition1/cacheFields/cacheField1/sharedItems/s4 v=Yellow
+pivotCacheDefinition1/cacheFields/cacheField1/extLst
+pivotCacheDefinition1/cacheFields/cacheField1/extLst/ext uri={4F2E5C28-24EA-4eb8-9CBF-B6C8F9C3D259}
+pivotCacheDefinition1/cacheFields/cacheField1/extLst/ext/cachedUniqueNames
+pivotCacheDefinition1/cacheFields/cacheField1/extLst/ext/cachedUniqueNames/cachedUniqueName1 index=0 name=[Products].[Color].&
+pivotCacheDefinition1/cacheFields/cacheField1/extLst/ext/cachedUniqueNames/cachedUniqueName2 index=1 name=[Products].[Color].&[Blue]
+pivotCacheDefinition1/cacheFields/cacheField1/extLst/ext/cachedUniqueNames/cachedUniqueName3 index=2 name=[Products].[Color].&[Brown]
+pivotCacheDefinition1/cacheFields/cacheField1/extLst/ext/cachedUniqueNames/cachedUniqueName4 index=3 name=[Products].[Color].&[Red]
+pivotCacheDefinition1/cacheFields/cacheField1/extLst/ext/cachedUniqueNames/cachedUniqueName5 index=4 name=[Products].[Color].&[Yellow]
+pivotCacheDefinition1/cacheFields/cacheField2 caption=Year hierarchy=14 level=1 name=[Dates].[Year].[Year] numFmtId=0
+pivotCacheDefinition1/cacheFields/cacheField2/sharedItems containsBlank=1 containsInteger=1 containsNumber=1 containsString=0 count=4 maxValue=2024 minValue=2022
+pivotCacheDefinition1/cacheFields/cacheField2/sharedItems/n1 v=2022
+pivotCacheDefinition1/cacheFields/cacheField2/sharedItems/n2 v=2023
+pivotCacheDefinition1/cacheFields/cacheField2/sharedItems/n3 v=2024
+pivotCacheDefinition1/cacheFields/cacheField2/sharedItems/m
+pivotCacheDefinition1/cacheFields/cacheField2/extLst
+pivotCacheDefinition1/cacheFields/cacheField2/extLst/ext uri={4F2E5C28-24EA-4eb8-9CBF-B6C8F9C3D259}
+pivotCacheDefinition1/cacheFields/cacheField2/extLst/ext/cachedUniqueNames
+pivotCacheDefinition1/cacheFields/cacheField2/extLst/ext/cachedUniqueNames/cachedUniqueName1 index=0 name=[Dates].[Year].&[2022]
+pivotCacheDefinition1/cacheFields/cacheField2/extLst/ext/cachedUniqueNames/cachedUniqueName2 index=1 name=[Dates].[Year].&[2023]
+pivotCacheDefinition1/cacheFields/cacheField2/extLst/ext/cachedUniqueNames/cachedUniqueName3 index=2 name=[Dates].[Year].&[2024]
+pivotCacheDefinition1/cacheFields/cacheField2/extLst/ext/cachedUniqueNames/cachedUniqueName4 index=3 name=[Dates].[Year].&
+pivotCacheDefinition1/cacheFields/cacheField3 caption=Total hierarchy=45 level=32767 name=[Measures].[Total] numFmtId=0
+pivotCacheDefinition1/cacheHierarchies count=70
+pivotCacheDefinition1/cacheHierarchies/cacheHierarchy15 allUniqueName=[Dates].[Year].[All] attribute=1 caption=Year count=2 defaultMemberUniqueName=[Dates].[Year].[All] dimensionUniqueName=[Dates] displayFolder= memberValueDatatype=20 time=1 unbalanced=0 uniqueName=[Dates].[Year]
+pivotCacheDefinition1/cacheHierarchies/cacheHierarchy15/fieldsUsage count=2
+pivotCacheDefinition1/cacheHierarchies/cacheHierarchy15/fieldsUsage/fieldUsage1 x=-1
+pivotCacheDefinition1/cacheHierarchies/cacheHierarchy15/fieldsUsage/fieldUsage2 x=1
+pivotCacheDefinition1/cacheHierarchies/cacheHierarchy16 allUniqueName=[Products].[Color].[All] attribute=1 caption=Color count=2 defaultMemberUniqueName=[Products].[Color].[All] dimensionUniqueName=[Products] displayFolder= memberValueDatatype=130 unbalanced=0 uniqueName=[Products].[Color]
+pivotCacheDefinition1/cacheHierarchies/cacheHierarchy16/fieldsUsage count=2
+pivotCacheDefinition1/cacheHierarchies/cacheHierarchy16/fieldsUsage/fieldUsage1 x=-1
+pivotCacheDefinition1/cacheHierarchies/cacheHierarchy16/fieldsUsage/fieldUsage2 x=0
+pivotCacheDefinition1/cacheHierarchies/cacheHierarchy46 caption=Total count=0 displayFolder= measure=1 measureGroup=Sales oneField=1 uniqueName=[Measures].[Total]
+pivotCacheDefinition1/cacheHierarchies/cacheHierarchy46/fieldsUsage count=1
+pivotCacheDefinition1/cacheHierarchies/cacheHierarchy46/fieldsUsage/fieldUsage x=2
+pivotCacheDefinition1/cacheHierarchies/cacheHierarchy54 caption=Sum of Qty count=0 displayFolder= measure=1 measureGroup=Sales uniqueName=[Measures].[Sum of Qty]
+pivotCacheDefinition1/cacheHierarchies/cacheHierarchy54/extLst
+pivotCacheDefinition1/cacheHierarchies/cacheHierarchy54/extLst/ext uri={B97F6D7D-B522-45F9-BDA1-12C45D357490}
+pivotCacheDefinition1/cacheHierarchies/cacheHierarchy54/extLst/ext/cacheHierarchy aggregatedColumn=37
+pivotCacheDefinition1/kpis count=0
+pivotCacheDefinition1/extLst
+pivotCacheDefinition1/extLst/ext uri={725AE2AE-9491-48be-B2B4-4EB974FC3084}
+pivotCacheDefinition1/extLst/ext/pivotCacheDefinition supportAddCalcMems=1 supportSubqueryCalcMem=1 supportSubqueryNonVisual=1
+pivotTable1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 name=Pivot useAutoFormatting=1
+pivotTable1/location firstDataCol=1 firstDataRow=2 firstHeaderRow=1 ref=A3:F10
+pivotTable1/pivotFields count=3
+pivotTable1/pivotFields/pivotField1 allDrilled=1 axis=axisRow dataSourceSort=1 defaultAttributeDrillState=1 showAll=0
+pivotTable1/pivotFields/pivotField1/items count=6
+pivotTable1/pivotFields/pivotField1/items/item1 x=0
+pivotTable1/pivotFields/pivotField1/items/item2 x=1
+pivotTable1/pivotFields/pivotField1/items/item3 x=2
+pivotTable1/pivotFields/pivotField1/items/item4 x=3
+pivotTable1/pivotFields/pivotField1/items/item5 x=4
+pivotTable1/pivotFields/pivotField1/items/item6 t=default
+pivotTable1/pivotFields/pivotField2 allDrilled=1 axis=axisCol dataSourceSort=1 defaultAttributeDrillState=1 showAll=0
+pivotTable1/pivotFields/pivotField2/items count=5
+pivotTable1/pivotFields/pivotField2/items/item1 x=0
+pivotTable1/pivotFields/pivotField2/items/item2 x=1
+pivotTable1/pivotFields/pivotField2/items/item3 x=2
+pivotTable1/pivotFields/pivotField2/items/item4 x=3
+pivotTable1/pivotFields/pivotField2/items/item5 t=default
+pivotTable1/pivotFields/pivotField3 dataField=1 showAll=0
+pivotTable1/rowFields count=1
+pivotTable1/rowFields/field x=0
+pivotTable1/rowItems count=6
+pivotTable1/rowItems/i1
+pivotTable1/rowItems/i1/x
+pivotTable1/rowItems/i2
+pivotTable1/rowItems/i2/x v=1
+pivotTable1/rowItems/i3
+pivotTable1/rowItems/i3/x v=2
+pivotTable1/rowItems/i4
+pivotTable1/rowItems/i4/x v=3
+pivotTable1/rowItems/i5
+pivotTable1/rowItems/i5/x v=4
+pivotTable1/rowItems/i6 t=grand
+pivotTable1/rowItems/i6/x
+pivotTable1/colFields count=1
+pivotTable1/colFields/field x=1
+pivotTable1/colItems count=5
+pivotTable1/colItems/i1
+pivotTable1/colItems/i1/x
+pivotTable1/colItems/i2
+pivotTable1/colItems/i2/x v=1
+pivotTable1/colItems/i3
+pivotTable1/colItems/i3/x v=2
+pivotTable1/colItems/i4
+pivotTable1/colItems/i4/x v=3
+pivotTable1/colItems/i5 t=grand
+pivotTable1/colItems/i5/x
+pivotTable1/dataFields count=1
+pivotTable1/dataFields/dataField baseField=0 baseItem=0 fld=2 subtotal=count
+pivotTable1/pivotHierarchies count=70
+pivotTable1/pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0
+pivotTable1/rowHierarchiesUsage count=1
+pivotTable1/rowHierarchiesUsage/rowHierarchyUsage hierarchyUsage=15
+pivotTable1/colHierarchiesUsage count=1
+pivotTable1/colHierarchiesUsage/colHierarchyUsage hierarchyUsage=14
+pivotTable1/extLst
+pivotTable1/extLst/ext1 uri={962EF5D1-5CA2-4c93-8EF4-DBF5C05439D2}
+pivotTable1/extLst/ext1/pivotTableDefinition calculatedMembersInFilters=1 hideValuesRow=1
+pivotTable1/extLst/ext2 uri={E67621CE-5B39-4880-91FE-76760E9C1902}
+pivotTable1/extLst/ext2/pivotTableUISettings
+pivotTable1/extLst/ext3 uri={747A6164-185A-40DC-8AA5-F01512510D54}
+pivotTable1/extLst/ext3/pivotTableDefinition16
+model measure Products[Average price]; = AVERAGE(Products[Price])
+model measure Sales[Total]; format #,0.00; = SUM(Sales[Amount])
+model measure Sales[Pieces sold]; hidden; = SUM(Sales[Qty])
+model measure Sales[Orders]; format 0; = COUNTROWS(Sales)
+model measure Sales[Net total]; = SUM(Sales[Net])
+model measure Sales[Share]; format 0.0%;-0.0%;0.0%; = DIVIDE([Total],CALCULATE([Total],ALL(Products)))
+model measure Sales[Last order]; format Short Date; = MAX(Sales[OrderDate])
+model measure Sales[Best customer]; = MAXX(TOPN(1,Customers,[Total]),Customers[Name])
+model measure Sales[Any]; = [Total]>1000
+model measure Sales[Wrong]; = 1+"a"
+model measure Sales[Sum of Qty]; = SUM('Sales'[Qty])
+model measure Sales[Seen]; = IF(ISFILTERED(Products[Color]),"f","-")&IF(ISCROSSFILTERED(Products[Color]),"c","-")&IF(HASONEVALUE(Products[Color]),"1","-")&IF(ISFILTERED(Products[Product]),"f","-")&IF(ISCROSSFILTERED(Products[Product]),"c","-")&IF(ISFILTERED(Dates[Year]),"f","-")&IF(ISCROSSFILTERED(Sales),"c","-")&COUNTROWS(VALUES(Products[Color]))
+model measure Sales[Scope]; = IF(ISINSCOPE(Products[Color]),"color","-")&IF(ISINSCOPE(Products[Product]),"product","-")
+model measure Sales[Chosen]; = CALCULATE([Total],ALLSELECTED())
+model measure Sales[Chosen colors]; = CALCULATE([Total],ALLSELECTED(Products[Color]))
+model measure Returns[Pieces back]; = SUM(Returns[Pieces])
+model measure Budget[Plan]; = SUM(Budget[Planned])
+P: pivot Pivot applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
+P: pivot Pivot <location firstDataCol=1 firstDataRow=2 firstHeaderRow=1 ref=A3:F10/>
+P: pivot Pivot <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
+connection <connection background=1 name=Connection refreshedVersion=0 type=104><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Regions/></ext></extLst></connection>
+connection <connection background=1 name=Connection1 refreshedVersion=0 type=104><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Categories/></ext></extLst></connection>
+connection <connection background=1 name=Connection2 refreshedVersion=0 type=104><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Products/></ext></extLst></connection>
+connection <connection background=1 name=Connection3 refreshedVersion=0 type=104><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Customers/></ext></extLst></connection>
+connection <connection background=1 name=Connection4 refreshedVersion=0 type=104><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Dates/></ext></extLst></connection>
+connection <connection background=1 name=Connection5 refreshedVersion=0 type=104><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Sales/></ext></extLst></connection>
+connection <connection background=1 name=Connection6 refreshedVersion=0 type=104><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Returns/></ext></extLst></connection>
+connection <connection background=1 name=Connection7 refreshedVersion=0 type=104><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Budget/></ext></extLst></connection>
+connection <connection description="Data Model" keepAlive=1 minRefreshableVersion=5 name=ThisWorkbookDataModel refreshedVersion=8 type=5><dbPr command=Model commandType=1 connection="Data Model Connection"/><olapPr rowDrillCount=1000 sendLocale=1/><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id="" model=1/></ext></extLst></connection>
+P: row 3 holds A 'Total' | B 'Spaltenbeschriftungen'
+P: row 4 holds A 'Zeilenbeschriftungen' | B 2022 | C 2023 | D 2024 | E '(Leer)' | F 'Gesamtergebnis'
+P: row 5 holds A '(Leer)' | B 311.2 | C 954.63 | D 277.34 | F 1543.17
+P: row 6 holds A 'Blue' | B 315.92 | C 361.89 | D 217.02 | F 894.83
+P: row 7 holds A 'Brown' | B 41.8 | C 52.8 | D 51.48 | F 146.08
+P: row 8 holds A 'Red' | B 2186.98 | C 3370.29 | D 6404.91 | E 5.75 | F 11967.93
+P: row 9 holds A 'Yellow' | B 83.2 | C 103.68 | D 160 | F 346.88
+P: row 10 holds A 'Gesamtergebnis' | B 2939.1 | C 4843.29 | D 7110.75 | E 5.75 | F 14898.89
+== a field on the same side	E12BF293276D
+refused olap "drill-to Products[Color] Red Dates[Year]"
+sheet 1 P
+P: cols A:A width=22.425781 customWidth=1 bestFit=1
+P: cols B:B width=9.140625 customWidth=1 bestFit=1
+P: cell A3 filled
+P: cell B3 filled
+P: cell A4 filled <alignment horizontal=left/>
+P: cell B4 filled number 4
+P: cell A5 filled <alignment horizontal=left indent=1/>
+P: cell B5 filled number 4
+P: cell A6 filled <alignment horizontal=left indent=1/>
+P: cell B6 filled number 4
+P: cell A7 filled <alignment horizontal=left indent=1/>
+P: cell B7 filled number 4
+P: cell A8 filled <alignment horizontal=left/>
+P: cell B8 filled number 4
+P: cell A9 filled <alignment horizontal=left indent=1/>
+P: cell B9 filled number 4
+P: cell A10 filled <alignment horizontal=left indent=1/>
+P: cell B10 filled number 4
+P: cell A11 filled <alignment horizontal=left indent=1/>
+P: cell B11 filled number 4
+P: cell A12 filled <alignment horizontal=left/>
+P: cell B12 filled number 4
+P: cell A13 filled <alignment horizontal=left indent=1/>
+P: cell B13 filled number 4
+P: cell A14 filled <alignment horizontal=left indent=1/>
+P: cell B14 filled number 4
+P: cell A15 filled <alignment horizontal=left indent=1/>
+P: cell B15 filled number 4
+P: cell A16 filled <alignment horizontal=left/>
+P: cell B16 filled number 4
+P: cell A17 filled <alignment horizontal=left indent=1/>
+P: cell B17 filled number 4
+P: cell A18 filled <alignment horizontal=left indent=1/>
+P: cell B18 filled number 4
+P: cell A19 filled <alignment horizontal=left indent=1/>
+P: cell B19 filled number 4
+P: cell A20 filled <alignment horizontal=left indent=1/>
+P: cell B20 filled number 4
+P: cell A21 filled <alignment horizontal=left/>
+P: cell B21 filled number 4
+P: cell A22 filled <alignment horizontal=left indent=1/>
+P: cell B22 filled number 4
+P: cell A23 filled <alignment horizontal=left indent=1/>
+P: cell B23 filled number 4
+P: cell A24 filled <alignment horizontal=left indent=1/>
+P: cell B24 filled number 4
+P: cell A25 filled <alignment horizontal=left/>
+P: cell B25 filled number 4
+sheet1 A3 "Zeilenbeschriftungen"
+sheet1 B3 "Total"
+sheet1 A4 "(Leer)"
+sheet1 B4 1543.17
+sheet1 A5 2022
+sheet1 B5 311.2
+sheet1 A6 2023
+sheet1 B6 954.63
+sheet1 A7 2024
+sheet1 B7 277.34
+sheet1 A8 "Blue"
+sheet1 B8 894.83
+sheet1 A9 2022
+sheet1 B9 315.92
+sheet1 A10 2023
+sheet1 B10 361.89
+sheet1 A11 2024
+sheet1 B11 217.02
+sheet1 A12 "Brown"
+sheet1 B12 146.08
+sheet1 A13 2022
+sheet1 B13 41.8
+sheet1 A14 2023
+sheet1 B14 52.8
+sheet1 A15 2024
+sheet1 B15 51.48
+sheet1 A16 "Red"
+sheet1 B16 11967.93
+sheet1 A17 2022
+sheet1 B17 2186.98
+sheet1 A18 2023
+sheet1 B18 3370.29
+sheet1 A19 2024
+sheet1 B19 6404.91
+sheet1 A20 "(Leer)"
+sheet1 B20 5.75
+sheet1 A21 "Yellow"
+sheet1 B21 346.88
+sheet1 A22 2022
+sheet1 B22 83.2
+sheet1 A23 2023
+sheet1 B23 103.68
+sheet1 A24 2024
+sheet1 B24 160
+sheet1 A25 "Gesamtergebnis"
+sheet1 B25 14898.89
+pivotCacheDefinition1 recordCount=0 saveData=0 supportAdvancedDrill=1 supportSubquery=1
+pivotCacheDefinition1/cacheSource type=external
+pivotCacheDefinition1/cacheFields count=3
+pivotCacheDefinition1/cacheFields/cacheField1 caption=Color hierarchy=15 level=1 name=[Products].[Color].[Color] numFmtId=0
+pivotCacheDefinition1/cacheFields/cacheField1/sharedItems containsBlank=1 count=5
+pivotCacheDefinition1/cacheFields/cacheField1/sharedItems/m
+pivotCacheDefinition1/cacheFields/cacheField1/sharedItems/s1 v=Blue
+pivotCacheDefinition1/cacheFields/cacheField1/sharedItems/s2 v=Brown
+pivotCacheDefinition1/cacheFields/cacheField1/sharedItems/s3 v=Red
+pivotCacheDefinition1/cacheFields/cacheField1/sharedItems/s4 v=Yellow
+pivotCacheDefinition1/cacheFields/cacheField1/extLst
+pivotCacheDefinition1/cacheFields/cacheField1/extLst/ext uri={4F2E5C28-24EA-4eb8-9CBF-B6C8F9C3D259}
+pivotCacheDefinition1/cacheFields/cacheField1/extLst/ext/cachedUniqueNames
+pivotCacheDefinition1/cacheFields/cacheField1/extLst/ext/cachedUniqueNames/cachedUniqueName1 index=0 name=[Products].[Color].&
+pivotCacheDefinition1/cacheFields/cacheField1/extLst/ext/cachedUniqueNames/cachedUniqueName2 index=1 name=[Products].[Color].&[Blue]
+pivotCacheDefinition1/cacheFields/cacheField1/extLst/ext/cachedUniqueNames/cachedUniqueName3 index=2 name=[Products].[Color].&[Brown]
+pivotCacheDefinition1/cacheFields/cacheField1/extLst/ext/cachedUniqueNames/cachedUniqueName4 index=3 name=[Products].[Color].&[Red]
+pivotCacheDefinition1/cacheFields/cacheField1/extLst/ext/cachedUniqueNames/cachedUniqueName5 index=4 name=[Products].[Color].&[Yellow]
+pivotCacheDefinition1/cacheFields/cacheField2 caption=Year hierarchy=14 level=1 name=[Dates].[Year].[Year] numFmtId=0
+pivotCacheDefinition1/cacheFields/cacheField2/sharedItems containsBlank=1 containsInteger=1 containsNumber=1 containsString=0 count=4 maxValue=2024 minValue=2022
+pivotCacheDefinition1/cacheFields/cacheField2/sharedItems/n1 v=2022
+pivotCacheDefinition1/cacheFields/cacheField2/sharedItems/n2 v=2023
+pivotCacheDefinition1/cacheFields/cacheField2/sharedItems/n3 v=2024
+pivotCacheDefinition1/cacheFields/cacheField2/sharedItems/m
+pivotCacheDefinition1/cacheFields/cacheField2/extLst
+pivotCacheDefinition1/cacheFields/cacheField2/extLst/ext uri={4F2E5C28-24EA-4eb8-9CBF-B6C8F9C3D259}
+pivotCacheDefinition1/cacheFields/cacheField2/extLst/ext/cachedUniqueNames
+pivotCacheDefinition1/cacheFields/cacheField2/extLst/ext/cachedUniqueNames/cachedUniqueName1 index=0 name=[Dates].[Year].&[2022]
+pivotCacheDefinition1/cacheFields/cacheField2/extLst/ext/cachedUniqueNames/cachedUniqueName2 index=1 name=[Dates].[Year].&[2023]
+pivotCacheDefinition1/cacheFields/cacheField2/extLst/ext/cachedUniqueNames/cachedUniqueName3 index=2 name=[Dates].[Year].&[2024]
+pivotCacheDefinition1/cacheFields/cacheField2/extLst/ext/cachedUniqueNames/cachedUniqueName4 index=3 name=[Dates].[Year].&
+pivotCacheDefinition1/cacheFields/cacheField3 caption=Total hierarchy=45 level=32767 name=[Measures].[Total] numFmtId=0
+pivotCacheDefinition1/cacheHierarchies count=70
+pivotCacheDefinition1/cacheHierarchies/cacheHierarchy15 allUniqueName=[Dates].[Year].[All] attribute=1 caption=Year count=2 defaultMemberUniqueName=[Dates].[Year].[All] dimensionUniqueName=[Dates] displayFolder= memberValueDatatype=20 time=1 unbalanced=0 uniqueName=[Dates].[Year]
+pivotCacheDefinition1/cacheHierarchies/cacheHierarchy15/fieldsUsage count=2
+pivotCacheDefinition1/cacheHierarchies/cacheHierarchy15/fieldsUsage/fieldUsage1 x=-1
+pivotCacheDefinition1/cacheHierarchies/cacheHierarchy15/fieldsUsage/fieldUsage2 x=1
+pivotCacheDefinition1/cacheHierarchies/cacheHierarchy16 allUniqueName=[Products].[Color].[All] attribute=1 caption=Color count=2 defaultMemberUniqueName=[Products].[Color].[All] dimensionUniqueName=[Products] displayFolder= memberValueDatatype=130 unbalanced=0 uniqueName=[Products].[Color]
+pivotCacheDefinition1/cacheHierarchies/cacheHierarchy16/fieldsUsage count=2
+pivotCacheDefinition1/cacheHierarchies/cacheHierarchy16/fieldsUsage/fieldUsage1 x=-1
+pivotCacheDefinition1/cacheHierarchies/cacheHierarchy16/fieldsUsage/fieldUsage2 x=0
+pivotCacheDefinition1/cacheHierarchies/cacheHierarchy46 caption=Total count=0 displayFolder= measure=1 measureGroup=Sales oneField=1 uniqueName=[Measures].[Total]
+pivotCacheDefinition1/cacheHierarchies/cacheHierarchy46/fieldsUsage count=1
+pivotCacheDefinition1/cacheHierarchies/cacheHierarchy46/fieldsUsage/fieldUsage x=2
+pivotCacheDefinition1/cacheHierarchies/cacheHierarchy54 caption=Sum of Qty count=0 displayFolder= measure=1 measureGroup=Sales uniqueName=[Measures].[Sum of Qty]
+pivotCacheDefinition1/cacheHierarchies/cacheHierarchy54/extLst
+pivotCacheDefinition1/cacheHierarchies/cacheHierarchy54/extLst/ext uri={B97F6D7D-B522-45F9-BDA1-12C45D357490}
+pivotCacheDefinition1/cacheHierarchies/cacheHierarchy54/extLst/ext/cacheHierarchy aggregatedColumn=37
+pivotCacheDefinition1/kpis count=0
+pivotCacheDefinition1/extLst
+pivotCacheDefinition1/extLst/ext uri={725AE2AE-9491-48be-B2B4-4EB974FC3084}
+pivotCacheDefinition1/extLst/ext/pivotCacheDefinition supportAddCalcMems=1 supportSubqueryCalcMem=1 supportSubqueryNonVisual=1
+pivotTable1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 name=Pivot useAutoFormatting=1
+pivotTable1/location firstDataCol=1 firstDataRow=1 firstHeaderRow=1 ref=A3:B25
+pivotTable1/pivotFields count=3
+pivotTable1/pivotFields/pivotField1 allDrilled=1 axis=axisRow dataSourceSort=1 defaultAttributeDrillState=1 showAll=0
+pivotTable1/pivotFields/pivotField1/items count=6
+pivotTable1/pivotFields/pivotField1/items/item1 x=0
+pivotTable1/pivotFields/pivotField1/items/item2 x=1
+pivotTable1/pivotFields/pivotField1/items/item3 x=2
+pivotTable1/pivotFields/pivotField1/items/item4 x=3
+pivotTable1/pivotFields/pivotField1/items/item5 x=4
+pivotTable1/pivotFields/pivotField1/items/item6 t=default
+pivotTable1/pivotFields/pivotField2 allDrilled=1 axis=axisRow dataSourceSort=1 defaultAttributeDrillState=1 showAll=0
+pivotTable1/pivotFields/pivotField2/items count=5
+pivotTable1/pivotFields/pivotField2/items/item1 x=0
+pivotTable1/pivotFields/pivotField2/items/item2 x=1
+pivotTable1/pivotFields/pivotField2/items/item3 x=2
+pivotTable1/pivotFields/pivotField2/items/item4 x=3
+pivotTable1/pivotFields/pivotField2/items/item5 t=default
+pivotTable1/pivotFields/pivotField3 dataField=1 showAll=0
+pivotTable1/rowFields count=2
+pivotTable1/rowFields/field1 x=0
+pivotTable1/rowFields/field2 x=1
+pivotTable1/rowItems count=22
+pivotTable1/rowItems/i1
+pivotTable1/rowItems/i1/x
+pivotTable1/rowItems/i2 r=1
+pivotTable1/rowItems/i2/x
+pivotTable1/rowItems/i3 r=1
+pivotTable1/rowItems/i3/x v=1
+pivotTable1/rowItems/i4 r=1
+pivotTable1/rowItems/i4/x v=2
+pivotTable1/rowItems/i5
+pivotTable1/rowItems/i5/x v=1
+pivotTable1/rowItems/i6 r=1
+pivotTable1/rowItems/i6/x
+pivotTable1/rowItems/i7 r=1
+pivotTable1/rowItems/i7/x v=1
+pivotTable1/rowItems/i8 r=1
+pivotTable1/rowItems/i8/x v=2
+pivotTable1/rowItems/i9
+pivotTable1/rowItems/i9/x v=2
+pivotTable1/rowItems/i10 r=1
+pivotTable1/rowItems/i10/x
+pivotTable1/rowItems/i11 r=1
+pivotTable1/rowItems/i11/x v=1
+pivotTable1/rowItems/i12 r=1
+pivotTable1/rowItems/i12/x v=2
+pivotTable1/rowItems/i13
+pivotTable1/rowItems/i13/x v=3
+pivotTable1/rowItems/i14 r=1
+pivotTable1/rowItems/i14/x
+pivotTable1/rowItems/i15 r=1
+pivotTable1/rowItems/i15/x v=1
+pivotTable1/rowItems/i16 r=1
+pivotTable1/rowItems/i16/x v=2
+pivotTable1/rowItems/i17 r=1
+pivotTable1/rowItems/i17/x v=3
+pivotTable1/rowItems/i18
+pivotTable1/rowItems/i18/x v=4
+pivotTable1/rowItems/i19 r=1
+pivotTable1/rowItems/i19/x
+pivotTable1/rowItems/i20 r=1
+pivotTable1/rowItems/i20/x v=1
+pivotTable1/rowItems/i21 r=1
+pivotTable1/rowItems/i21/x v=2
+pivotTable1/rowItems/i22 t=grand
+pivotTable1/rowItems/i22/x
+pivotTable1/colItems count=1
+pivotTable1/colItems/i
+pivotTable1/dataFields count=1
+pivotTable1/dataFields/dataField baseField=0 baseItem=0 fld=2 subtotal=count
+pivotTable1/pivotHierarchies count=70
+pivotTable1/pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0
+pivotTable1/rowHierarchiesUsage count=2
+pivotTable1/rowHierarchiesUsage/rowHierarchyUsage1 hierarchyUsage=15
+pivotTable1/rowHierarchiesUsage/rowHierarchyUsage2 hierarchyUsage=14
+pivotTable1/extLst
+pivotTable1/extLst/ext1 uri={962EF5D1-5CA2-4c93-8EF4-DBF5C05439D2}
+pivotTable1/extLst/ext1/pivotTableDefinition calculatedMembersInFilters=1 hideValuesRow=1
+pivotTable1/extLst/ext2 uri={E67621CE-5B39-4880-91FE-76760E9C1902}
+pivotTable1/extLst/ext2/pivotTableUISettings
+pivotTable1/extLst/ext3 uri={747A6164-185A-40DC-8AA5-F01512510D54}
+pivotTable1/extLst/ext3/pivotTableDefinition16
+model measure Products[Average price]; = AVERAGE(Products[Price])
+model measure Sales[Total]; format #,0.00; = SUM(Sales[Amount])
+model measure Sales[Pieces sold]; hidden; = SUM(Sales[Qty])
+model measure Sales[Orders]; format 0; = COUNTROWS(Sales)
+model measure Sales[Net total]; = SUM(Sales[Net])
+model measure Sales[Share]; format 0.0%;-0.0%;0.0%; = DIVIDE([Total],CALCULATE([Total],ALL(Products)))
+model measure Sales[Last order]; format Short Date; = MAX(Sales[OrderDate])
+model measure Sales[Best customer]; = MAXX(TOPN(1,Customers,[Total]),Customers[Name])
+model measure Sales[Any]; = [Total]>1000
+model measure Sales[Wrong]; = 1+"a"
+model measure Sales[Sum of Qty]; = SUM('Sales'[Qty])
+model measure Sales[Seen]; = IF(ISFILTERED(Products[Color]),"f","-")&IF(ISCROSSFILTERED(Products[Color]),"c","-")&IF(HASONEVALUE(Products[Color]),"1","-")&IF(ISFILTERED(Products[Product]),"f","-")&IF(ISCROSSFILTERED(Products[Product]),"c","-")&IF(ISFILTERED(Dates[Year]),"f","-")&IF(ISCROSSFILTERED(Sales),"c","-")&COUNTROWS(VALUES(Products[Color]))
+model measure Sales[Scope]; = IF(ISINSCOPE(Products[Color]),"color","-")&IF(ISINSCOPE(Products[Product]),"product","-")
+model measure Sales[Chosen]; = CALCULATE([Total],ALLSELECTED())
+model measure Sales[Chosen colors]; = CALCULATE([Total],ALLSELECTED(Products[Color]))
+model measure Returns[Pieces back]; = SUM(Returns[Pieces])
+model measure Budget[Plan]; = SUM(Budget[Planned])
+P: pivot Pivot applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
+P: pivot Pivot <location firstDataCol=1 firstDataRow=1 firstHeaderRow=1 ref=A3:B25/>
+P: pivot Pivot <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
+connection <connection background=1 name=Connection refreshedVersion=0 type=104><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Regions/></ext></extLst></connection>
+connection <connection background=1 name=Connection1 refreshedVersion=0 type=104><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Categories/></ext></extLst></connection>
+connection <connection background=1 name=Connection2 refreshedVersion=0 type=104><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Products/></ext></extLst></connection>
+connection <connection background=1 name=Connection3 refreshedVersion=0 type=104><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Customers/></ext></extLst></connection>
+connection <connection background=1 name=Connection4 refreshedVersion=0 type=104><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Dates/></ext></extLst></connection>
+connection <connection background=1 name=Connection5 refreshedVersion=0 type=104><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Sales/></ext></extLst></connection>
+connection <connection background=1 name=Connection6 refreshedVersion=0 type=104><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Returns/></ext></extLst></connection>
+connection <connection background=1 name=Connection7 refreshedVersion=0 type=104><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Budget/></ext></extLst></connection>
+connection <connection description="Data Model" keepAlive=1 minRefreshableVersion=5 name=ThisWorkbookDataModel refreshedVersion=8 type=5><dbPr command=Model commandType=1 connection="Data Model Connection"/><olapPr rowDrillCount=1000 sendLocale=1/><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id="" model=1/></ext></extLst></connection>
+P: row 3 holds A 'Zeilenbeschriftungen' | B 'Total'
+P: row 4 holds A '(Leer)' | B 1543.17
+P: row 5 holds A 2022 | B 311.2
+P: row 6 holds A 2023 | B 954.63
+P: row 7 holds A 2024 | B 277.34
+P: row 8 holds A 'Blue' | B 894.83
+P: row 9 holds A 2022 | B 315.92
+P: row 10 holds A 2023 | B 361.89
+P: row 11 holds A 2024 | B 217.02
+P: row 12 holds A 'Brown' | B 146.08
+P: row 13 holds A 2022 | B 41.8
+P: row 14 holds A 2023 | B 52.8
+P: row 15 holds A 2024 | B 51.48
+P: row 16 holds A 'Red' | B 11967.93
+P: row 17 holds A 2022 | B 2186.98
+P: row 18 holds A 2023 | B 3370.29
+P: row 19 holds A 2024 | B 6404.91
+P: row 20 holds A '(Leer)' | B 5.75
+P: row 21 holds A 'Yellow' | B 346.88
+P: row 22 holds A 2022 | B 83.2
+P: row 23 holds A 2023 | B 103.68
+P: row 24 holds A 2024 | B 160
+P: row 25 holds A 'Gesamtergebnis' | B 14898.89
+== beside two values	A2E41A259007
+sheet 1 P
+P: cols A:A width=22.425781 customWidth=1 bestFit=1
+P: cols B:B width=9.140625 customWidth=1 bestFit=1
+P: cols C:C width=7 customWidth=1 bestFit=1
+P: cell A1 filled
+P: cell B1 filled
+P: cell A3 filled
+P: cell B3 filled
+P: cell C3 filled
+P: cell A4 filled <alignment horizontal=left/>
+P: cell B4 filled number 4
+P: cell C4 filled number 1
+P: cell A5 filled <alignment horizontal=left/>
+P: cell B5 filled number 4
+P: cell C5 filled number 1
+P: cell A6 filled <alignment horizontal=left/>
+P: cell B6 filled number 4
+P: cell C6 filled number 1
+P: cell A7 filled <alignment horizontal=left/>
+P: cell B7 filled number 4
+P: cell C7 filled number 1
+P: cell A8 filled <alignment horizontal=left/>
+P: cell B8 filled number 4
+P: cell C8 filled number 1
+sheet1 A1 "Color"
+sheet1 B1 "Red"
+sheet1 A3 "Zeilenbeschriftungen"
+sheet1 B3 "Total"
+sheet1 C3 "Orders"
+sheet1 A4 "Apple"
+sheet1 B4 30.73
+sheet1 C4 24
+sheet1 A5 "Ball"
+sheet1 B5 508.3
+sheet1 C5 20
+sheet1 A6 "Drill"
+sheet1 B6 9943.9
+sheet1 C6 23
+sheet1 A7 "Hammer"
+sheet1 B7 1485
+sheet1 C7 22
+sheet1 A8 "Gesamtergebnis"
+sheet1 B8 11967.93
+sheet1 C8 89
+pivotCacheDefinition1 recordCount=0 saveData=0 supportAdvancedDrill=1 supportSubquery=1
+pivotCacheDefinition1/cacheSource type=external
+pivotCacheDefinition1/cacheFields count=4
+pivotCacheDefinition1/cacheFields/cacheField1 caption=Color hierarchy=15 level=1 name=[Products].[Color].[Color] numFmtId=0
+pivotCacheDefinition1/cacheFields/cacheField1/sharedItems containsNonDate=0 containsSemiMixedTypes=0 containsString=0
+pivotCacheDefinition1/cacheFields/cacheField2 caption=Total hierarchy=45 level=32767 name=[Measures].[Total] numFmtId=0
+pivotCacheDefinition1/cacheFields/cacheField3 caption=Orders hierarchy=46 level=32767 name=[Measures].[Orders] numFmtId=0
+pivotCacheDefinition1/cacheFields/cacheField4 caption=Product hierarchy=19 level=1 name=[Products].[Product].[Product] numFmtId=0
+pivotCacheDefinition1/cacheFields/cacheField4/sharedItems count=4
+pivotCacheDefinition1/cacheFields/cacheField4/sharedItems/s1 v=Apple
+pivotCacheDefinition1/cacheFields/cacheField4/sharedItems/s2 v=Ball
+pivotCacheDefinition1/cacheFields/cacheField4/sharedItems/s3 v=Drill
+pivotCacheDefinition1/cacheFields/cacheField4/sharedItems/s4 v=Hammer
+pivotCacheDefinition1/cacheFields/cacheField4/extLst
+pivotCacheDefinition1/cacheFields/cacheField4/extLst/ext uri={4F2E5C28-24EA-4eb8-9CBF-B6C8F9C3D259}
+pivotCacheDefinition1/cacheFields/cacheField4/extLst/ext/cachedUniqueNames
+pivotCacheDefinition1/cacheFields/cacheField4/extLst/ext/cachedUniqueNames/cachedUniqueName1 index=0 name=[Products].[Product].&[Apple]
+pivotCacheDefinition1/cacheFields/cacheField4/extLst/ext/cachedUniqueNames/cachedUniqueName2 index=1 name=[Products].[Product].&[Ball]
+pivotCacheDefinition1/cacheFields/cacheField4/extLst/ext/cachedUniqueNames/cachedUniqueName3 index=2 name=[Products].[Product].&[Drill]
+pivotCacheDefinition1/cacheFields/cacheField4/extLst/ext/cachedUniqueNames/cachedUniqueName4 index=3 name=[Products].[Product].&[Hammer]
+pivotCacheDefinition1/cacheHierarchies count=70
+pivotCacheDefinition1/cacheHierarchies/cacheHierarchy16 allUniqueName=[Products].[Color].[All] attribute=1 caption=Color count=2 defaultMemberUniqueName=[Products].[Color].[All] dimensionUniqueName=[Products] displayFolder= memberValueDatatype=130 unbalanced=0 uniqueName=[Products].[Color]
+pivotCacheDefinition1/cacheHierarchies/cacheHierarchy16/fieldsUsage count=2
+pivotCacheDefinition1/cacheHierarchies/cacheHierarchy16/fieldsUsage/fieldUsage1 x=-1
+pivotCacheDefinition1/cacheHierarchies/cacheHierarchy16/fieldsUsage/fieldUsage2 x=0
+pivotCacheDefinition1/cacheHierarchies/cacheHierarchy20 allUniqueName=[Products].[Product].[All] attribute=1 caption=Product count=2 defaultMemberUniqueName=[Products].[Product].[All] dimensionUniqueName=[Products] displayFolder= memberValueDatatype=130 unbalanced=0 uniqueName=[Products].[Product]
+pivotCacheDefinition1/cacheHierarchies/cacheHierarchy20/fieldsUsage count=2
+pivotCacheDefinition1/cacheHierarchies/cacheHierarchy20/fieldsUsage/fieldUsage1 x=-1
+pivotCacheDefinition1/cacheHierarchies/cacheHierarchy20/fieldsUsage/fieldUsage2 x=3
+pivotCacheDefinition1/cacheHierarchies/cacheHierarchy46 caption=Total count=0 displayFolder= measure=1 measureGroup=Sales oneField=1 uniqueName=[Measures].[Total]
+pivotCacheDefinition1/cacheHierarchies/cacheHierarchy46/fieldsUsage count=1
+pivotCacheDefinition1/cacheHierarchies/cacheHierarchy46/fieldsUsage/fieldUsage x=1
+pivotCacheDefinition1/cacheHierarchies/cacheHierarchy47 caption=Orders count=0 displayFolder= measure=1 measureGroup=Sales oneField=1 uniqueName=[Measures].[Orders]
+pivotCacheDefinition1/cacheHierarchies/cacheHierarchy47/fieldsUsage count=1
+pivotCacheDefinition1/cacheHierarchies/cacheHierarchy47/fieldsUsage/fieldUsage x=2
+pivotCacheDefinition1/cacheHierarchies/cacheHierarchy54 caption=Sum of Qty count=0 displayFolder= measure=1 measureGroup=Sales uniqueName=[Measures].[Sum of Qty]
+pivotCacheDefinition1/cacheHierarchies/cacheHierarchy54/extLst
+pivotCacheDefinition1/cacheHierarchies/cacheHierarchy54/extLst/ext uri={B97F6D7D-B522-45F9-BDA1-12C45D357490}
+pivotCacheDefinition1/cacheHierarchies/cacheHierarchy54/extLst/ext/cacheHierarchy aggregatedColumn=37
+pivotCacheDefinition1/kpis count=0
+pivotCacheDefinition1/extLst
+pivotCacheDefinition1/extLst/ext uri={725AE2AE-9491-48be-B2B4-4EB974FC3084}
+pivotCacheDefinition1/extLst/ext/pivotCacheDefinition supportAddCalcMems=1 supportSubqueryCalcMem=1 supportSubqueryNonVisual=1
+pivotTable1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 name=Pivot useAutoFormatting=1
+pivotTable1/location colPageCount=1 firstDataCol=1 firstDataRow=1 firstHeaderRow=0 ref=A3:C8 rowPageCount=1
+pivotTable1/pivotFields count=4
+pivotTable1/pivotFields/pivotField1 allDrilled=1 axis=axisPage dataSourceSort=1 defaultAttributeDrillState=1 showAll=0
+pivotTable1/pivotFields/pivotField1/items count=1
+pivotTable1/pivotFields/pivotField1/items/item t=default
+pivotTable1/pivotFields/pivotField2 dataField=1 showAll=0
+pivotTable1/pivotFields/pivotField3 dataField=1 showAll=0
+pivotTable1/pivotFields/pivotField4 allDrilled=1 axis=axisRow dataSourceSort=1 defaultAttributeDrillState=1 showAll=0
+pivotTable1/pivotFields/pivotField4/items count=5
+pivotTable1/pivotFields/pivotField4/items/item1 x=0
+pivotTable1/pivotFields/pivotField4/items/item2 x=1
+pivotTable1/pivotFields/pivotField4/items/item3 x=2
+pivotTable1/pivotFields/pivotField4/items/item4 x=3
+pivotTable1/pivotFields/pivotField4/items/item5 t=default
+pivotTable1/rowFields count=1
+pivotTable1/rowFields/field x=3
+pivotTable1/rowItems count=5
+pivotTable1/rowItems/i1
+pivotTable1/rowItems/i1/x
+pivotTable1/rowItems/i2
+pivotTable1/rowItems/i2/x v=1
+pivotTable1/rowItems/i3
+pivotTable1/rowItems/i3/x v=2
+pivotTable1/rowItems/i4
+pivotTable1/rowItems/i4/x v=3
+pivotTable1/rowItems/i5 t=grand
+pivotTable1/rowItems/i5/x
+pivotTable1/colFields count=1
+pivotTable1/colFields/field x=-2
+pivotTable1/colItems count=2
+pivotTable1/colItems/i1
+pivotTable1/colItems/i1/x
+pivotTable1/colItems/i2 i=1
+pivotTable1/colItems/i2/x v=1
+pivotTable1/pageFields count=1
+pivotTable1/pageFields/pageField cap=Red fld=0 hier=15 name=[Products].[Color].&[Red]
+pivotTable1/dataFields count=2
+pivotTable1/dataFields/dataField1 baseField=0 baseItem=0 fld=1 subtotal=count
+pivotTable1/dataFields/dataField2 baseField=0 baseItem=0 fld=2 subtotal=count
+pivotTable1/pivotHierarchies count=70
+pivotTable1/pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0
+pivotTable1/rowHierarchiesUsage count=1
+pivotTable1/rowHierarchiesUsage/rowHierarchyUsage hierarchyUsage=19
+pivotTable1/colHierarchiesUsage count=1
+pivotTable1/colHierarchiesUsage/colHierarchyUsage hierarchyUsage=-2
+pivotTable1/extLst
+pivotTable1/extLst/ext1 uri={962EF5D1-5CA2-4c93-8EF4-DBF5C05439D2}
+pivotTable1/extLst/ext1/pivotTableDefinition calculatedMembersInFilters=1 hideValuesRow=1
+pivotTable1/extLst/ext2 uri={E67621CE-5B39-4880-91FE-76760E9C1902}
+pivotTable1/extLst/ext2/pivotTableUISettings
+pivotTable1/extLst/ext3 uri={747A6164-185A-40DC-8AA5-F01512510D54}
+pivotTable1/extLst/ext3/pivotTableDefinition16
+model measure Products[Average price]; = AVERAGE(Products[Price])
+model measure Sales[Total]; format #,0.00; = SUM(Sales[Amount])
+model measure Sales[Pieces sold]; hidden; = SUM(Sales[Qty])
+model measure Sales[Orders]; format 0; = COUNTROWS(Sales)
+model measure Sales[Net total]; = SUM(Sales[Net])
+model measure Sales[Share]; format 0.0%;-0.0%;0.0%; = DIVIDE([Total],CALCULATE([Total],ALL(Products)))
+model measure Sales[Last order]; format Short Date; = MAX(Sales[OrderDate])
+model measure Sales[Best customer]; = MAXX(TOPN(1,Customers,[Total]),Customers[Name])
+model measure Sales[Any]; = [Total]>1000
+model measure Sales[Wrong]; = 1+"a"
+model measure Sales[Sum of Qty]; = SUM('Sales'[Qty])
+model measure Sales[Seen]; = IF(ISFILTERED(Products[Color]),"f","-")&IF(ISCROSSFILTERED(Products[Color]),"c","-")&IF(HASONEVALUE(Products[Color]),"1","-")&IF(ISFILTERED(Products[Product]),"f","-")&IF(ISCROSSFILTERED(Products[Product]),"c","-")&IF(ISFILTERED(Dates[Year]),"f","-")&IF(ISCROSSFILTERED(Sales),"c","-")&COUNTROWS(VALUES(Products[Color]))
+model measure Sales[Scope]; = IF(ISINSCOPE(Products[Color]),"color","-")&IF(ISINSCOPE(Products[Product]),"product","-")
+model measure Sales[Chosen]; = CALCULATE([Total],ALLSELECTED())
+model measure Sales[Chosen colors]; = CALCULATE([Total],ALLSELECTED(Products[Color]))
+model measure Returns[Pieces back]; = SUM(Returns[Pieces])
+model measure Budget[Plan]; = SUM(Budget[Planned])
+P: pivot Pivot applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
+P: pivot Pivot <location colPageCount=1 firstDataCol=1 firstDataRow=1 firstHeaderRow=0 ref=A3:C8 rowPageCount=1/>
+P: pivot Pivot <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
+connection <connection background=1 name=Connection refreshedVersion=0 type=104><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Regions/></ext></extLst></connection>
+connection <connection background=1 name=Connection1 refreshedVersion=0 type=104><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Categories/></ext></extLst></connection>
+connection <connection background=1 name=Connection2 refreshedVersion=0 type=104><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Products/></ext></extLst></connection>
+connection <connection background=1 name=Connection3 refreshedVersion=0 type=104><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Customers/></ext></extLst></connection>
+connection <connection background=1 name=Connection4 refreshedVersion=0 type=104><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Dates/></ext></extLst></connection>
+connection <connection background=1 name=Connection5 refreshedVersion=0 type=104><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Sales/></ext></extLst></connection>
+connection <connection background=1 name=Connection6 refreshedVersion=0 type=104><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Returns/></ext></extLst></connection>
+connection <connection background=1 name=Connection7 refreshedVersion=0 type=104><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Budget/></ext></extLst></connection>
+connection <connection description="Data Model" keepAlive=1 minRefreshableVersion=5 name=ThisWorkbookDataModel refreshedVersion=8 type=5><dbPr command=Model commandType=1 connection="Data Model Connection"/><olapPr rowDrillCount=1000 sendLocale=1/><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id="" model=1/></ext></extLst></connection>
+P: row 1 holds A 'Color' | B 'Red'
+P: row 3 holds A 'Zeilenbeschriftungen' | B 'Total' | C 'Orders'
+P: row 4 holds A 'Apple' | B 30.73 | C 24
+P: row 5 holds A 'Ball' | B 508.3 | C 20
+P: row 6 holds A 'Drill' | B 9943.9 | C 23
+P: row 7 holds A 'Hammer' | B 1485 | C 22
+P: row 8 holds A 'Gesamtergebnis' | B 11967.93 | C 89
+== an item of a level	CBD3C46FA34C
+sheet 1 P
+P: cols A:A width=22.425781 customWidth=1 bestFit=1
+P: cols B:B width=8.140625 customWidth=1 bestFit=1
+P: cell A1 filled
+P: cell B1 filled
+P: cell A3 filled
+P: cell B3 filled
+P: cell A4 filled <alignment horizontal=left/>
+P: cell B4 filled number 4
+P: cell A5 filled <alignment horizontal=left/>
+P: cell B5 filled number 4
+P: cell A6 filled <alignment horizontal=left/>
+P: cell B6 filled number 4
+P: cell A7 filled <alignment horizontal=left/>
+P: cell B7 filled number 4
+P: cell A8 filled <alignment horizontal=left/>
+P: cell B8 filled number 4
+P: cell A9 filled <alignment horizontal=left/>
+P: cell B9 filled number 4
+sheet1 A1 "Calendar"
+sheet1 B1 "2023"
+sheet1 A3 "Zeilenbeschriftungen"
+sheet1 B3 "Total"
+sheet1 A4 "(Leer)"
+sheet1 B4 954.63
+sheet1 A5 "Blue"
+sheet1 B5 361.89
+sheet1 A6 "Brown"
+sheet1 B6 52.8
+sheet1 A7 "Red"
+sheet1 B7 3370.29
+sheet1 A8 "Yellow"
+sheet1 B8 103.68
+sheet1 A9 "Gesamtergebnis"
+sheet1 B9 4843.29
+pivotCacheDefinition1 recordCount=0 saveData=0 supportAdvancedDrill=1 supportSubquery=1
+pivotCacheDefinition1/cacheSource type=external
+pivotCacheDefinition1/cacheFields count=5
+pivotCacheDefinition1/cacheFields/cacheField1 caption=Year hierarchy=8 level=1 name=[Dates].[Calendar].[Year] numFmtId=0
+pivotCacheDefinition1/cacheFields/cacheField1/sharedItems containsNonDate=0 containsSemiMixedTypes=0 containsString=0
+pivotCacheDefinition1/cacheFields/cacheField2 caption=Quarter hierarchy=8 level=2 name=[Dates].[Calendar].[Quarter] numFmtId=0
+pivotCacheDefinition1/cacheFields/cacheField2/sharedItems containsNonDate=0 containsSemiMixedTypes=0 containsString=0
+pivotCacheDefinition1/cacheFields/cacheField3 caption=Month hierarchy=8 level=3 name=[Dates].[Calendar].[Month] numFmtId=0
+pivotCacheDefinition1/cacheFields/cacheField3/sharedItems containsNonDate=0 containsSemiMixedTypes=0 containsString=0
+pivotCacheDefinition1/cacheFields/cacheField4 caption=Total hierarchy=45 level=32767 name=[Measures].[Total] numFmtId=0
+pivotCacheDefinition1/cacheFields/cacheField5 caption=Color hierarchy=15 level=1 name=[Products].[Color].[Color] numFmtId=0
+pivotCacheDefinition1/cacheFields/cacheField5/sharedItems containsBlank=1 count=5
+pivotCacheDefinition1/cacheFields/cacheField5/sharedItems/m
+pivotCacheDefinition1/cacheFields/cacheField5/sharedItems/s1 v=Blue
+pivotCacheDefinition1/cacheFields/cacheField5/sharedItems/s2 v=Brown
+pivotCacheDefinition1/cacheFields/cacheField5/sharedItems/s3 v=Red
+pivotCacheDefinition1/cacheFields/cacheField5/sharedItems/s4 v=Yellow
+pivotCacheDefinition1/cacheFields/cacheField5/extLst
+pivotCacheDefinition1/cacheFields/cacheField5/extLst/ext uri={4F2E5C28-24EA-4eb8-9CBF-B6C8F9C3D259}
+pivotCacheDefinition1/cacheFields/cacheField5/extLst/ext/cachedUniqueNames
+pivotCacheDefinition1/cacheFields/cacheField5/extLst/ext/cachedUniqueNames/cachedUniqueName1 index=0 name=[Products].[Color].&
+pivotCacheDefinition1/cacheFields/cacheField5/extLst/ext/cachedUniqueNames/cachedUniqueName2 index=1 name=[Products].[Color].&[Blue]
+pivotCacheDefinition1/cacheFields/cacheField5/extLst/ext/cachedUniqueNames/cachedUniqueName3 index=2 name=[Products].[Color].&[Brown]
+pivotCacheDefinition1/cacheFields/cacheField5/extLst/ext/cachedUniqueNames/cachedUniqueName4 index=3 name=[Products].[Color].&[Red]
+pivotCacheDefinition1/cacheFields/cacheField5/extLst/ext/cachedUniqueNames/cachedUniqueName5 index=4 name=[Products].[Color].&[Yellow]
+pivotCacheDefinition1/cacheHierarchies count=70
+pivotCacheDefinition1/cacheHierarchies/cacheHierarchy9 allUniqueName=[Dates].[Calendar].[All] caption=Calendar count=4 defaultMemberUniqueName=[Dates].[Calendar].[All] dimensionUniqueName=[Dates] displayFolder= time=1 unbalanced=0 uniqueName=[Dates].[Calendar]
+pivotCacheDefinition1/cacheHierarchies/cacheHierarchy9/fieldsUsage count=4
+pivotCacheDefinition1/cacheHierarchies/cacheHierarchy9/fieldsUsage/fieldUsage1 x=-1
+pivotCacheDefinition1/cacheHierarchies/cacheHierarchy9/fieldsUsage/fieldUsage2 x=0
+pivotCacheDefinition1/cacheHierarchies/cacheHierarchy9/fieldsUsage/fieldUsage3 x=1
+pivotCacheDefinition1/cacheHierarchies/cacheHierarchy9/fieldsUsage/fieldUsage4 x=2
+pivotCacheDefinition1/cacheHierarchies/cacheHierarchy16 allUniqueName=[Products].[Color].[All] attribute=1 caption=Color count=2 defaultMemberUniqueName=[Products].[Color].[All] dimensionUniqueName=[Products] displayFolder= memberValueDatatype=130 unbalanced=0 uniqueName=[Products].[Color]
+pivotCacheDefinition1/cacheHierarchies/cacheHierarchy16/fieldsUsage count=2
+pivotCacheDefinition1/cacheHierarchies/cacheHierarchy16/fieldsUsage/fieldUsage1 x=-1
+pivotCacheDefinition1/cacheHierarchies/cacheHierarchy16/fieldsUsage/fieldUsage2 x=4
+pivotCacheDefinition1/cacheHierarchies/cacheHierarchy46 caption=Total count=0 displayFolder= measure=1 measureGroup=Sales oneField=1 uniqueName=[Measures].[Total]
+pivotCacheDefinition1/cacheHierarchies/cacheHierarchy46/fieldsUsage count=1
+pivotCacheDefinition1/cacheHierarchies/cacheHierarchy46/fieldsUsage/fieldUsage x=3
+pivotCacheDefinition1/cacheHierarchies/cacheHierarchy54 caption=Sum of Qty count=0 displayFolder= measure=1 measureGroup=Sales uniqueName=[Measures].[Sum of Qty]
+pivotCacheDefinition1/cacheHierarchies/cacheHierarchy54/extLst
+pivotCacheDefinition1/cacheHierarchies/cacheHierarchy54/extLst/ext uri={B97F6D7D-B522-45F9-BDA1-12C45D357490}
+pivotCacheDefinition1/cacheHierarchies/cacheHierarchy54/extLst/ext/cacheHierarchy aggregatedColumn=37
+pivotCacheDefinition1/kpis count=0
+pivotCacheDefinition1/extLst
+pivotCacheDefinition1/extLst/ext uri={725AE2AE-9491-48be-B2B4-4EB974FC3084}
+pivotCacheDefinition1/extLst/ext/pivotCacheDefinition supportAddCalcMems=1 supportSubqueryCalcMem=1 supportSubqueryNonVisual=1
+pivotTable1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 name=Pivot useAutoFormatting=1
+pivotTable1/location colPageCount=1 firstDataCol=1 firstDataRow=1 firstHeaderRow=1 ref=A3:B9 rowPageCount=1
+pivotTable1/pivotFields count=5
+pivotTable1/pivotFields/pivotField1 allDrilled=1 axis=axisPage dataSourceSort=1 showAll=0
+pivotTable1/pivotFields/pivotField1/items count=1
+pivotTable1/pivotFields/pivotField1/items/item t=default
+pivotTable1/pivotFields/pivotField2 axis=axisPage dataSourceSort=1 showAll=0
+pivotTable1/pivotFields/pivotField2/items count=1
+pivotTable1/pivotFields/pivotField2/items/item t=default
+pivotTable1/pivotFields/pivotField3 axis=axisPage dataSourceSort=1 showAll=0
+pivotTable1/pivotFields/pivotField3/items count=1
+pivotTable1/pivotFields/pivotField3/items/item t=default
+pivotTable1/pivotFields/pivotField4 dataField=1 showAll=0
+pivotTable1/pivotFields/pivotField5 allDrilled=1 axis=axisRow dataSourceSort=1 defaultAttributeDrillState=1 showAll=0
+pivotTable1/pivotFields/pivotField5/items count=6
+pivotTable1/pivotFields/pivotField5/items/item1 x=0
+pivotTable1/pivotFields/pivotField5/items/item2 x=1
+pivotTable1/pivotFields/pivotField5/items/item3 x=2
+pivotTable1/pivotFields/pivotField5/items/item4 x=3
+pivotTable1/pivotFields/pivotField5/items/item5 x=4
+pivotTable1/pivotFields/pivotField5/items/item6 t=default
+pivotTable1/rowFields count=1
+pivotTable1/rowFields/field x=4
+pivotTable1/rowItems count=6
+pivotTable1/rowItems/i1
+pivotTable1/rowItems/i1/x
+pivotTable1/rowItems/i2
+pivotTable1/rowItems/i2/x v=1
+pivotTable1/rowItems/i3
+pivotTable1/rowItems/i3/x v=2
+pivotTable1/rowItems/i4
+pivotTable1/rowItems/i4/x v=3
+pivotTable1/rowItems/i5
+pivotTable1/rowItems/i5/x v=4
+pivotTable1/rowItems/i6 t=grand
+pivotTable1/rowItems/i6/x
+pivotTable1/colItems count=1
+pivotTable1/colItems/i
+pivotTable1/pageFields count=1
+pivotTable1/pageFields/pageField cap=2023 fld=0 hier=8 name=[Dates].[Calendar].[Year].&[2023]
+pivotTable1/dataFields count=1
+pivotTable1/dataFields/dataField baseField=0 baseItem=0 fld=3 subtotal=count
+pivotTable1/pivotHierarchies count=70
+pivotTable1/pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0
+pivotTable1/rowHierarchiesUsage count=1
+pivotTable1/rowHierarchiesUsage/rowHierarchyUsage hierarchyUsage=15
+pivotTable1/extLst
+pivotTable1/extLst/ext1 uri={962EF5D1-5CA2-4c93-8EF4-DBF5C05439D2}
+pivotTable1/extLst/ext1/pivotTableDefinition calculatedMembersInFilters=1 hideValuesRow=1
+pivotTable1/extLst/ext2 uri={E67621CE-5B39-4880-91FE-76760E9C1902}
+pivotTable1/extLst/ext2/pivotTableUISettings
+pivotTable1/extLst/ext3 uri={747A6164-185A-40DC-8AA5-F01512510D54}
+pivotTable1/extLst/ext3/pivotTableDefinition16
+model measure Products[Average price]; = AVERAGE(Products[Price])
+model measure Sales[Total]; format #,0.00; = SUM(Sales[Amount])
+model measure Sales[Pieces sold]; hidden; = SUM(Sales[Qty])
+model measure Sales[Orders]; format 0; = COUNTROWS(Sales)
+model measure Sales[Net total]; = SUM(Sales[Net])
+model measure Sales[Share]; format 0.0%;-0.0%;0.0%; = DIVIDE([Total],CALCULATE([Total],ALL(Products)))
+model measure Sales[Last order]; format Short Date; = MAX(Sales[OrderDate])
+model measure Sales[Best customer]; = MAXX(TOPN(1,Customers,[Total]),Customers[Name])
+model measure Sales[Any]; = [Total]>1000
+model measure Sales[Wrong]; = 1+"a"
+model measure Sales[Sum of Qty]; = SUM('Sales'[Qty])
+model measure Sales[Seen]; = IF(ISFILTERED(Products[Color]),"f","-")&IF(ISCROSSFILTERED(Products[Color]),"c","-")&IF(HASONEVALUE(Products[Color]),"1","-")&IF(ISFILTERED(Products[Product]),"f","-")&IF(ISCROSSFILTERED(Products[Product]),"c","-")&IF(ISFILTERED(Dates[Year]),"f","-")&IF(ISCROSSFILTERED(Sales),"c","-")&COUNTROWS(VALUES(Products[Color]))
+model measure Sales[Scope]; = IF(ISINSCOPE(Products[Color]),"color","-")&IF(ISINSCOPE(Products[Product]),"product","-")
+model measure Sales[Chosen]; = CALCULATE([Total],ALLSELECTED())
+model measure Sales[Chosen colors]; = CALCULATE([Total],ALLSELECTED(Products[Color]))
+model measure Returns[Pieces back]; = SUM(Returns[Pieces])
+model measure Budget[Plan]; = SUM(Budget[Planned])
+P: pivot Pivot applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
+P: pivot Pivot <location colPageCount=1 firstDataCol=1 firstDataRow=1 firstHeaderRow=1 ref=A3:B9 rowPageCount=1/>
+P: pivot Pivot <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
+connection <connection background=1 name=Connection refreshedVersion=0 type=104><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Regions/></ext></extLst></connection>
+connection <connection background=1 name=Connection1 refreshedVersion=0 type=104><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Categories/></ext></extLst></connection>
+connection <connection background=1 name=Connection2 refreshedVersion=0 type=104><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Products/></ext></extLst></connection>
+connection <connection background=1 name=Connection3 refreshedVersion=0 type=104><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Customers/></ext></extLst></connection>
+connection <connection background=1 name=Connection4 refreshedVersion=0 type=104><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Dates/></ext></extLst></connection>
+connection <connection background=1 name=Connection5 refreshedVersion=0 type=104><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Sales/></ext></extLst></connection>
+connection <connection background=1 name=Connection6 refreshedVersion=0 type=104><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Returns/></ext></extLst></connection>
+connection <connection background=1 name=Connection7 refreshedVersion=0 type=104><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Budget/></ext></extLst></connection>
+connection <connection description="Data Model" keepAlive=1 minRefreshableVersion=5 name=ThisWorkbookDataModel refreshedVersion=8 type=5><dbPr command=Model commandType=1 connection="Data Model Connection"/><olapPr rowDrillCount=1000 sendLocale=1/><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id="" model=1/></ext></extLst></connection>
+P: row 1 holds A 'Calendar' | B '2023'
+P: row 3 holds A 'Zeilenbeschriftungen' | B 'Total'
+P: row 4 holds A '(Leer)' | B 954.63
+P: row 5 holds A 'Blue' | B 361.89
+P: row 6 holds A 'Brown' | B 52.8
+P: row 7 holds A 'Red' | B 3370.29
+P: row 8 holds A 'Yellow' | B 103.68
+P: row 9 holds A 'Gesamtergebnis' | B 4843.29
+== refused: the field itself	99B4158227FE
+refused olap "drill-to Products[Color] Red Products[Color]"
+sheet 1 P
+P: cols A:A width=22.425781 customWidth=1 bestFit=1
+P: cols B:B width=9.140625 customWidth=1 bestFit=1
+P: cell A3 filled
+P: cell B3 filled
+P: cell A4 filled <alignment horizontal=left/>
+P: cell B4 filled number 4
+P: cell A5 filled <alignment horizontal=left/>
+P: cell B5 filled number 4
+P: cell A6 filled <alignment horizontal=left/>
+P: cell B6 filled number 4
+P: cell A7 filled <alignment horizontal=left/>
+P: cell B7 filled number 4
+P: cell A8 filled <alignment horizontal=left/>
+P: cell B8 filled number 4
+P: cell A9 filled <alignment horizontal=left/>
+P: cell B9 filled number 4
+sheet1 A3 "Zeilenbeschriftungen"
+sheet1 B3 "Total"
+sheet1 A4 "(Leer)"
+sheet1 B4 1543.17
+sheet1 A5 "Blue"
+sheet1 B5 894.83
+sheet1 A6 "Brown"
+sheet1 B6 146.08
+sheet1 A7 "Red"
+sheet1 B7 11967.93
+sheet1 A8 "Yellow"
+sheet1 B8 346.88
+sheet1 A9 "Gesamtergebnis"
+sheet1 B9 14898.89
+pivotCacheDefinition1 recordCount=0 saveData=0 supportAdvancedDrill=1 supportSubquery=1
+pivotCacheDefinition1/cacheSource type=external
+pivotCacheDefinition1/cacheFields count=2
+pivotCacheDefinition1/cacheFields/cacheField1 caption=Color hierarchy=15 level=1 name=[Products].[Color].[Color] numFmtId=0
+pivotCacheDefinition1/cacheFields/cacheField1/sharedItems containsBlank=1 count=5
+pivotCacheDefinition1/cacheFields/cacheField1/sharedItems/m
+pivotCacheDefinition1/cacheFields/cacheField1/sharedItems/s1 v=Blue
+pivotCacheDefinition1/cacheFields/cacheField1/sharedItems/s2 v=Brown
+pivotCacheDefinition1/cacheFields/cacheField1/sharedItems/s3 v=Red
+pivotCacheDefinition1/cacheFields/cacheField1/sharedItems/s4 v=Yellow
+pivotCacheDefinition1/cacheFields/cacheField1/extLst
+pivotCacheDefinition1/cacheFields/cacheField1/extLst/ext uri={4F2E5C28-24EA-4eb8-9CBF-B6C8F9C3D259}
+pivotCacheDefinition1/cacheFields/cacheField1/extLst/ext/cachedUniqueNames
+pivotCacheDefinition1/cacheFields/cacheField1/extLst/ext/cachedUniqueNames/cachedUniqueName1 index=0 name=[Products].[Color].&
+pivotCacheDefinition1/cacheFields/cacheField1/extLst/ext/cachedUniqueNames/cachedUniqueName2 index=1 name=[Products].[Color].&[Blue]
+pivotCacheDefinition1/cacheFields/cacheField1/extLst/ext/cachedUniqueNames/cachedUniqueName3 index=2 name=[Products].[Color].&[Brown]
+pivotCacheDefinition1/cacheFields/cacheField1/extLst/ext/cachedUniqueNames/cachedUniqueName4 index=3 name=[Products].[Color].&[Red]
+pivotCacheDefinition1/cacheFields/cacheField1/extLst/ext/cachedUniqueNames/cachedUniqueName5 index=4 name=[Products].[Color].&[Yellow]
+pivotCacheDefinition1/cacheFields/cacheField2 caption=Total hierarchy=45 level=32767 name=[Measures].[Total] numFmtId=0
+pivotCacheDefinition1/cacheHierarchies count=70
+pivotCacheDefinition1/cacheHierarchies/cacheHierarchy16 allUniqueName=[Products].[Color].[All] attribute=1 caption=Color count=2 defaultMemberUniqueName=[Products].[Color].[All] dimensionUniqueName=[Products] displayFolder= memberValueDatatype=130 unbalanced=0 uniqueName=[Products].[Color]
+pivotCacheDefinition1/cacheHierarchies/cacheHierarchy16/fieldsUsage count=2
+pivotCacheDefinition1/cacheHierarchies/cacheHierarchy16/fieldsUsage/fieldUsage1 x=-1
+pivotCacheDefinition1/cacheHierarchies/cacheHierarchy16/fieldsUsage/fieldUsage2 x=0
+pivotCacheDefinition1/cacheHierarchies/cacheHierarchy46 caption=Total count=0 displayFolder= measure=1 measureGroup=Sales oneField=1 uniqueName=[Measures].[Total]
+pivotCacheDefinition1/cacheHierarchies/cacheHierarchy46/fieldsUsage count=1
+pivotCacheDefinition1/cacheHierarchies/cacheHierarchy46/fieldsUsage/fieldUsage x=1
+pivotCacheDefinition1/cacheHierarchies/cacheHierarchy54 caption=Sum of Qty count=0 displayFolder= measure=1 measureGroup=Sales uniqueName=[Measures].[Sum of Qty]
+pivotCacheDefinition1/cacheHierarchies/cacheHierarchy54/extLst
+pivotCacheDefinition1/cacheHierarchies/cacheHierarchy54/extLst/ext uri={B97F6D7D-B522-45F9-BDA1-12C45D357490}
+pivotCacheDefinition1/cacheHierarchies/cacheHierarchy54/extLst/ext/cacheHierarchy aggregatedColumn=37
+pivotCacheDefinition1/kpis count=0
+pivotCacheDefinition1/extLst
+pivotCacheDefinition1/extLst/ext uri={725AE2AE-9491-48be-B2B4-4EB974FC3084}
+pivotCacheDefinition1/extLst/ext/pivotCacheDefinition supportAddCalcMems=1 supportSubqueryCalcMem=1 supportSubqueryNonVisual=1
+pivotTable1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 name=Pivot useAutoFormatting=1
+pivotTable1/location firstDataCol=1 firstDataRow=1 firstHeaderRow=1 ref=A3:B9
+pivotTable1/pivotFields count=2
+pivotTable1/pivotFields/pivotField1 allDrilled=1 axis=axisRow dataSourceSort=1 defaultAttributeDrillState=1 showAll=0
+pivotTable1/pivotFields/pivotField1/items count=6
+pivotTable1/pivotFields/pivotField1/items/item1 x=0
+pivotTable1/pivotFields/pivotField1/items/item2 x=1
+pivotTable1/pivotFields/pivotField1/items/item3 x=2
+pivotTable1/pivotFields/pivotField1/items/item4 x=3
+pivotTable1/pivotFields/pivotField1/items/item5 x=4
+pivotTable1/pivotFields/pivotField1/items/item6 t=default
+pivotTable1/pivotFields/pivotField2 dataField=1 showAll=0
+pivotTable1/rowFields count=1
+pivotTable1/rowFields/field x=0
+pivotTable1/rowItems count=6
+pivotTable1/rowItems/i1
+pivotTable1/rowItems/i1/x
+pivotTable1/rowItems/i2
+pivotTable1/rowItems/i2/x v=1
+pivotTable1/rowItems/i3
+pivotTable1/rowItems/i3/x v=2
+pivotTable1/rowItems/i4
+pivotTable1/rowItems/i4/x v=3
+pivotTable1/rowItems/i5
+pivotTable1/rowItems/i5/x v=4
+pivotTable1/rowItems/i6 t=grand
+pivotTable1/rowItems/i6/x
+pivotTable1/colItems count=1
+pivotTable1/colItems/i
+pivotTable1/dataFields count=1
+pivotTable1/dataFields/dataField baseField=0 baseItem=0 fld=1 subtotal=count
+pivotTable1/pivotHierarchies count=70
+pivotTable1/pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0
+pivotTable1/rowHierarchiesUsage count=1
+pivotTable1/rowHierarchiesUsage/rowHierarchyUsage hierarchyUsage=15
+pivotTable1/extLst
+pivotTable1/extLst/ext1 uri={962EF5D1-5CA2-4c93-8EF4-DBF5C05439D2}
+pivotTable1/extLst/ext1/pivotTableDefinition calculatedMembersInFilters=1 hideValuesRow=1
+pivotTable1/extLst/ext2 uri={E67621CE-5B39-4880-91FE-76760E9C1902}
+pivotTable1/extLst/ext2/pivotTableUISettings
+pivotTable1/extLst/ext3 uri={747A6164-185A-40DC-8AA5-F01512510D54}
+pivotTable1/extLst/ext3/pivotTableDefinition16
+model measure Products[Average price]; = AVERAGE(Products[Price])
+model measure Sales[Total]; format #,0.00; = SUM(Sales[Amount])
+model measure Sales[Pieces sold]; hidden; = SUM(Sales[Qty])
+model measure Sales[Orders]; format 0; = COUNTROWS(Sales)
+model measure Sales[Net total]; = SUM(Sales[Net])
+model measure Sales[Share]; format 0.0%;-0.0%;0.0%; = DIVIDE([Total],CALCULATE([Total],ALL(Products)))
+model measure Sales[Last order]; format Short Date; = MAX(Sales[OrderDate])
+model measure Sales[Best customer]; = MAXX(TOPN(1,Customers,[Total]),Customers[Name])
+model measure Sales[Any]; = [Total]>1000
+model measure Sales[Wrong]; = 1+"a"
+model measure Sales[Sum of Qty]; = SUM('Sales'[Qty])
+model measure Sales[Seen]; = IF(ISFILTERED(Products[Color]),"f","-")&IF(ISCROSSFILTERED(Products[Color]),"c","-")&IF(HASONEVALUE(Products[Color]),"1","-")&IF(ISFILTERED(Products[Product]),"f","-")&IF(ISCROSSFILTERED(Products[Product]),"c","-")&IF(ISFILTERED(Dates[Year]),"f","-")&IF(ISCROSSFILTERED(Sales),"c","-")&COUNTROWS(VALUES(Products[Color]))
+model measure Sales[Scope]; = IF(ISINSCOPE(Products[Color]),"color","-")&IF(ISINSCOPE(Products[Product]),"product","-")
+model measure Sales[Chosen]; = CALCULATE([Total],ALLSELECTED())
+model measure Sales[Chosen colors]; = CALCULATE([Total],ALLSELECTED(Products[Color]))
+model measure Returns[Pieces back]; = SUM(Returns[Pieces])
+model measure Budget[Plan]; = SUM(Budget[Planned])
+P: pivot Pivot applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
+P: pivot Pivot <location firstDataCol=1 firstDataRow=1 firstHeaderRow=1 ref=A3:B9/>
+P: pivot Pivot <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
+connection <connection background=1 name=Connection refreshedVersion=0 type=104><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Regions/></ext></extLst></connection>
+connection <connection background=1 name=Connection1 refreshedVersion=0 type=104><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Categories/></ext></extLst></connection>
+connection <connection background=1 name=Connection2 refreshedVersion=0 type=104><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Products/></ext></extLst></connection>
+connection <connection background=1 name=Connection3 refreshedVersion=0 type=104><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Customers/></ext></extLst></connection>
+connection <connection background=1 name=Connection4 refreshedVersion=0 type=104><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Dates/></ext></extLst></connection>
+connection <connection background=1 name=Connection5 refreshedVersion=0 type=104><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Sales/></ext></extLst></connection>
+connection <connection background=1 name=Connection6 refreshedVersion=0 type=104><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Returns/></ext></extLst></connection>
+connection <connection background=1 name=Connection7 refreshedVersion=0 type=104><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Budget/></ext></extLst></connection>
+connection <connection description="Data Model" keepAlive=1 minRefreshableVersion=5 name=ThisWorkbookDataModel refreshedVersion=8 type=5><dbPr command=Model commandType=1 connection="Data Model Connection"/><olapPr rowDrillCount=1000 sendLocale=1/><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id="" model=1/></ext></extLst></connection>
+P: row 3 holds A 'Zeilenbeschriftungen' | B 'Total'
+P: row 4 holds A '(Leer)' | B 1543.17
+P: row 5 holds A 'Blue' | B 894.83
+P: row 6 holds A 'Brown' | B 146.08
+P: row 7 holds A 'Red' | B 11967.93
+P: row 8 holds A 'Yellow' | B 346.88
+P: row 9 holds A 'Gesamtergebnis' | B 14898.89
+== refused: a measure	C4CF95BCD1EC
+refused olap "drill-to Products[Color] Red [Orders]"
+sheet 1 P
+P: cols A:A width=22.425781 customWidth=1 bestFit=1
+P: cols B:B width=9.140625 customWidth=1 bestFit=1
+P: cell A3 filled
+P: cell B3 filled
+P: cell A4 filled <alignment horizontal=left/>
+P: cell B4 filled number 4
+P: cell A5 filled <alignment horizontal=left/>
+P: cell B5 filled number 4
+P: cell A6 filled <alignment horizontal=left/>
+P: cell B6 filled number 4
+P: cell A7 filled <alignment horizontal=left/>
+P: cell B7 filled number 4
+P: cell A8 filled <alignment horizontal=left/>
+P: cell B8 filled number 4
+P: cell A9 filled <alignment horizontal=left/>
+P: cell B9 filled number 4
+sheet1 A3 "Zeilenbeschriftungen"
+sheet1 B3 "Total"
+sheet1 A4 "(Leer)"
+sheet1 B4 1543.17
+sheet1 A5 "Blue"
+sheet1 B5 894.83
+sheet1 A6 "Brown"
+sheet1 B6 146.08
+sheet1 A7 "Red"
+sheet1 B7 11967.93
+sheet1 A8 "Yellow"
+sheet1 B8 346.88
+sheet1 A9 "Gesamtergebnis"
+sheet1 B9 14898.89
+pivotCacheDefinition1 recordCount=0 saveData=0 supportAdvancedDrill=1 supportSubquery=1
+pivotCacheDefinition1/cacheSource type=external
+pivotCacheDefinition1/cacheFields count=2
+pivotCacheDefinition1/cacheFields/cacheField1 caption=Color hierarchy=15 level=1 name=[Products].[Color].[Color] numFmtId=0
+pivotCacheDefinition1/cacheFields/cacheField1/sharedItems containsBlank=1 count=5
+pivotCacheDefinition1/cacheFields/cacheField1/sharedItems/m
+pivotCacheDefinition1/cacheFields/cacheField1/sharedItems/s1 v=Blue
+pivotCacheDefinition1/cacheFields/cacheField1/sharedItems/s2 v=Brown
+pivotCacheDefinition1/cacheFields/cacheField1/sharedItems/s3 v=Red
+pivotCacheDefinition1/cacheFields/cacheField1/sharedItems/s4 v=Yellow
+pivotCacheDefinition1/cacheFields/cacheField1/extLst
+pivotCacheDefinition1/cacheFields/cacheField1/extLst/ext uri={4F2E5C28-24EA-4eb8-9CBF-B6C8F9C3D259}
+pivotCacheDefinition1/cacheFields/cacheField1/extLst/ext/cachedUniqueNames
+pivotCacheDefinition1/cacheFields/cacheField1/extLst/ext/cachedUniqueNames/cachedUniqueName1 index=0 name=[Products].[Color].&
+pivotCacheDefinition1/cacheFields/cacheField1/extLst/ext/cachedUniqueNames/cachedUniqueName2 index=1 name=[Products].[Color].&[Blue]
+pivotCacheDefinition1/cacheFields/cacheField1/extLst/ext/cachedUniqueNames/cachedUniqueName3 index=2 name=[Products].[Color].&[Brown]
+pivotCacheDefinition1/cacheFields/cacheField1/extLst/ext/cachedUniqueNames/cachedUniqueName4 index=3 name=[Products].[Color].&[Red]
+pivotCacheDefinition1/cacheFields/cacheField1/extLst/ext/cachedUniqueNames/cachedUniqueName5 index=4 name=[Products].[Color].&[Yellow]
+pivotCacheDefinition1/cacheFields/cacheField2 caption=Total hierarchy=45 level=32767 name=[Measures].[Total] numFmtId=0
+pivotCacheDefinition1/cacheHierarchies count=70
+pivotCacheDefinition1/cacheHierarchies/cacheHierarchy16 allUniqueName=[Products].[Color].[All] attribute=1 caption=Color count=2 defaultMemberUniqueName=[Products].[Color].[All] dimensionUniqueName=[Products] displayFolder= memberValueDatatype=130 unbalanced=0 uniqueName=[Products].[Color]
+pivotCacheDefinition1/cacheHierarchies/cacheHierarchy16/fieldsUsage count=2
+pivotCacheDefinition1/cacheHierarchies/cacheHierarchy16/fieldsUsage/fieldUsage1 x=-1
+pivotCacheDefinition1/cacheHierarchies/cacheHierarchy16/fieldsUsage/fieldUsage2 x=0
+pivotCacheDefinition1/cacheHierarchies/cacheHierarchy46 caption=Total count=0 displayFolder= measure=1 measureGroup=Sales oneField=1 uniqueName=[Measures].[Total]
+pivotCacheDefinition1/cacheHierarchies/cacheHierarchy46/fieldsUsage count=1
+pivotCacheDefinition1/cacheHierarchies/cacheHierarchy46/fieldsUsage/fieldUsage x=1
+pivotCacheDefinition1/cacheHierarchies/cacheHierarchy54 caption=Sum of Qty count=0 displayFolder= measure=1 measureGroup=Sales uniqueName=[Measures].[Sum of Qty]
+pivotCacheDefinition1/cacheHierarchies/cacheHierarchy54/extLst
+pivotCacheDefinition1/cacheHierarchies/cacheHierarchy54/extLst/ext uri={B97F6D7D-B522-45F9-BDA1-12C45D357490}
+pivotCacheDefinition1/cacheHierarchies/cacheHierarchy54/extLst/ext/cacheHierarchy aggregatedColumn=37
+pivotCacheDefinition1/kpis count=0
+pivotCacheDefinition1/extLst
+pivotCacheDefinition1/extLst/ext uri={725AE2AE-9491-48be-B2B4-4EB974FC3084}
+pivotCacheDefinition1/extLst/ext/pivotCacheDefinition supportAddCalcMems=1 supportSubqueryCalcMem=1 supportSubqueryNonVisual=1
+pivotTable1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 name=Pivot useAutoFormatting=1
+pivotTable1/location firstDataCol=1 firstDataRow=1 firstHeaderRow=1 ref=A3:B9
+pivotTable1/pivotFields count=2
+pivotTable1/pivotFields/pivotField1 allDrilled=1 axis=axisRow dataSourceSort=1 defaultAttributeDrillState=1 showAll=0
+pivotTable1/pivotFields/pivotField1/items count=6
+pivotTable1/pivotFields/pivotField1/items/item1 x=0
+pivotTable1/pivotFields/pivotField1/items/item2 x=1
+pivotTable1/pivotFields/pivotField1/items/item3 x=2
+pivotTable1/pivotFields/pivotField1/items/item4 x=3
+pivotTable1/pivotFields/pivotField1/items/item5 x=4
+pivotTable1/pivotFields/pivotField1/items/item6 t=default
+pivotTable1/pivotFields/pivotField2 dataField=1 showAll=0
+pivotTable1/rowFields count=1
+pivotTable1/rowFields/field x=0
+pivotTable1/rowItems count=6
+pivotTable1/rowItems/i1
+pivotTable1/rowItems/i1/x
+pivotTable1/rowItems/i2
+pivotTable1/rowItems/i2/x v=1
+pivotTable1/rowItems/i3
+pivotTable1/rowItems/i3/x v=2
+pivotTable1/rowItems/i4
+pivotTable1/rowItems/i4/x v=3
+pivotTable1/rowItems/i5
+pivotTable1/rowItems/i5/x v=4
+pivotTable1/rowItems/i6 t=grand
+pivotTable1/rowItems/i6/x
+pivotTable1/colItems count=1
+pivotTable1/colItems/i
+pivotTable1/dataFields count=1
+pivotTable1/dataFields/dataField baseField=0 baseItem=0 fld=1 subtotal=count
+pivotTable1/pivotHierarchies count=70
+pivotTable1/pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0
+pivotTable1/rowHierarchiesUsage count=1
+pivotTable1/rowHierarchiesUsage/rowHierarchyUsage hierarchyUsage=15
+pivotTable1/extLst
+pivotTable1/extLst/ext1 uri={962EF5D1-5CA2-4c93-8EF4-DBF5C05439D2}
+pivotTable1/extLst/ext1/pivotTableDefinition calculatedMembersInFilters=1 hideValuesRow=1
+pivotTable1/extLst/ext2 uri={E67621CE-5B39-4880-91FE-76760E9C1902}
+pivotTable1/extLst/ext2/pivotTableUISettings
+pivotTable1/extLst/ext3 uri={747A6164-185A-40DC-8AA5-F01512510D54}
+pivotTable1/extLst/ext3/pivotTableDefinition16
+model measure Products[Average price]; = AVERAGE(Products[Price])
+model measure Sales[Total]; format #,0.00; = SUM(Sales[Amount])
+model measure Sales[Pieces sold]; hidden; = SUM(Sales[Qty])
+model measure Sales[Orders]; format 0; = COUNTROWS(Sales)
+model measure Sales[Net total]; = SUM(Sales[Net])
+model measure Sales[Share]; format 0.0%;-0.0%;0.0%; = DIVIDE([Total],CALCULATE([Total],ALL(Products)))
+model measure Sales[Last order]; format Short Date; = MAX(Sales[OrderDate])
+model measure Sales[Best customer]; = MAXX(TOPN(1,Customers,[Total]),Customers[Name])
+model measure Sales[Any]; = [Total]>1000
+model measure Sales[Wrong]; = 1+"a"
+model measure Sales[Sum of Qty]; = SUM('Sales'[Qty])
+model measure Sales[Seen]; = IF(ISFILTERED(Products[Color]),"f","-")&IF(ISCROSSFILTERED(Products[Color]),"c","-")&IF(HASONEVALUE(Products[Color]),"1","-")&IF(ISFILTERED(Products[Product]),"f","-")&IF(ISCROSSFILTERED(Products[Product]),"c","-")&IF(ISFILTERED(Dates[Year]),"f","-")&IF(ISCROSSFILTERED(Sales),"c","-")&COUNTROWS(VALUES(Products[Color]))
+model measure Sales[Scope]; = IF(ISINSCOPE(Products[Color]),"color","-")&IF(ISINSCOPE(Products[Product]),"product","-")
+model measure Sales[Chosen]; = CALCULATE([Total],ALLSELECTED())
+model measure Sales[Chosen colors]; = CALCULATE([Total],ALLSELECTED(Products[Color]))
+model measure Returns[Pieces back]; = SUM(Returns[Pieces])
+model measure Budget[Plan]; = SUM(Budget[Planned])
+P: pivot Pivot applyAlignmentFormats=0 applyBorderFormats=0 applyFontFormats=0 applyNumberFormats=0 applyPatternFormats=0 applyWidthHeightFormats=1 dataCaption=Werte indent=0 itemPrintTitles=1 multipleFieldFilters=0 useAutoFormatting=1
+P: pivot Pivot <location firstDataCol=1 firstDataRow=1 firstHeaderRow=1 ref=A3:B9/>
+P: pivot Pivot <pivotTableStyleInfo name=PivotStyleLight16 showColHeaders=1 showColStripes=0 showLastColumn=1 showRowHeaders=1 showRowStripes=0/>
+connection <connection background=1 name=Connection refreshedVersion=0 type=104><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Regions/></ext></extLst></connection>
+connection <connection background=1 name=Connection1 refreshedVersion=0 type=104><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Categories/></ext></extLst></connection>
+connection <connection background=1 name=Connection2 refreshedVersion=0 type=104><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Products/></ext></extLst></connection>
+connection <connection background=1 name=Connection3 refreshedVersion=0 type=104><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Customers/></ext></extLst></connection>
+connection <connection background=1 name=Connection4 refreshedVersion=0 type=104><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Dates/></ext></extLst></connection>
+connection <connection background=1 name=Connection5 refreshedVersion=0 type=104><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Sales/></ext></extLst></connection>
+connection <connection background=1 name=Connection6 refreshedVersion=0 type=104><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Returns/></ext></extLst></connection>
+connection <connection background=1 name=Connection7 refreshedVersion=0 type=104><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id=Budget/></ext></extLst></connection>
+connection <connection description="Data Model" keepAlive=1 minRefreshableVersion=5 name=ThisWorkbookDataModel refreshedVersion=8 type=5><dbPr command=Model commandType=1 connection="Data Model Connection"/><olapPr rowDrillCount=1000 sendLocale=1/><extLst><ext uri={DE250136-89BD-433C-8126-D09CA5730AF9}><connection id="" model=1/></ext></extLst></connection>
+P: row 3 holds A 'Zeilenbeschriftungen' | B 'Total'
+P: row 4 holds A '(Leer)' | B 1543.17
+P: row 5 holds A 'Blue' | B 894.83
+P: row 6 holds A 'Brown' | B 146.08
+P: row 7 holds A 'Red' | B 11967.93
+P: row 8 holds A 'Yellow' | B 346.88
+P: row 9 holds A 'Gesamtergebnis' | B 14898.89
