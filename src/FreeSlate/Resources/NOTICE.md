@@ -38,6 +38,12 @@ they have for months and days (compressed text, one region a line; read by `Mash
 measured: Excel's Power Query was asked to write the same numbers and dates for each region, and the patterns were
 worked out that write them so.
 
+`html-names.bin` holds the names the HTML standard gives characters, the characters they stand for, and which names
+count without a semicolon (compressed text, one name a line; read by `Mashup/Sources/Html/HtmlTokens.cs`). They are
+those of the standard's section on named character references, © WHATWG (Apple, Google, Mozilla, Microsoft), licensed
+under the Creative Commons Attribution 4.0 International License:
+<https://html.spec.whatwg.org/multipage/named-characters.html>.
+
 `hyph-de.gz`, `hyph-en-us.gz` and `hyph-en-gb.gz` hold the hyphenation patterns and exceptions of the hyph-utf8
 package (<https://github.com/hyphenation/tex-hyphen>), converted to one line of patterns and one of exceptions and
 compressed; the patterns themselves are unchanged:
