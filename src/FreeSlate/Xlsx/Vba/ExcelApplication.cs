@@ -100,10 +100,13 @@ public sealed partial class ExcelApplication
     {
         if (book.Application is { } there)
             return there;
-        var own = new ExcelApplication();
+        var own = new ExcelApplication { isProvisional = true };
         own.Open(book);
         return own;
     }
+
+    /// <summary>Whether nobody made the application but a macro that ran without one: a workbook leaves it for the one a program opens it in.</summary>
+    bool isProvisional;
 
     // ---- Workbooks
 
@@ -127,6 +130,8 @@ public sealed partial class ExcelApplication
             Bring(book);
             return;
         }
+        if (book.Application is { isProvisional: true, IsRunning: false } provisional)
+            provisional.Close(book);
         if (book.Application != null)
             throw new InvalidOperationException("The workbook is open in another application.");
         var known = new Opened(book)

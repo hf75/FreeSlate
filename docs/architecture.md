@@ -171,7 +171,9 @@ A workbook is not converted but held: `Workbook` and `Xlsx/Worksheet` are what a
 - **Files** (`Xlsx/IO`, `Xls`, `Xlsb`, `Ods`): `SheetReader` reads a sheet's cells into rows and keeps all other markup as
   sections, `SheetWriter` writes the sheet from them again, sections nobody changed as they were. Files of the other
   kinds are first turned into the package Excel makes of them (`XlsReader`, `XlsbPackage`, `OdsReader`), so that
-  everything behind has one form to deal with; `OdsWriter` goes the other way.
+  everything behind has one form to deal with; `OdsWriter`, `Xls/Write` and `Xlsb/Write` go the other way. One description
+  of the records of `.xlsb` (`Xlsb/Shapes`) serves both directions, `Formulas/TokenWriter` writes formulas as the tokens
+  of both binary formats, and `Compatibility` tells what a format cannot hold.
 - **Cells** (`Xlsx/Cells`): `CellStore` holds rows of cells, each with its value, its format's number and its formula.
   `Journal` keeps what a row held before it was changed: undoing (`History`) and calculating what changed both live on it.
 - **Formulas** (`Xlsx/Formulas`): `FormulaParser` reads a formula into its parts, `FormulaWriter` writes it for a cell and a
@@ -188,10 +190,23 @@ A workbook is not converted but held: `Workbook` and `Xlsx/Worksheet` are what a
 - **Drawing** (`Xlsx/Painting`, `Printing`): `SheetPainter` draws cells and drawings on a device: `ScreenPainter` and
   `WindowPainter` a window as Excel shows it (`SheetWindow`), `PagePainter` the pages `WorkbookPrint` breaks the sheets into.
   Both give scenes; charts and shapes come from the PowerPoint renderers.
+- **Objects** (`Xlsx/Objects`, `Slicers`, `Charts`, `Rich`, `Metadata`): drawings with controls and embedded files, slicers and
+  timelines, charts of both generations, values with fields and pictures in cells.
+- **Macros** (`Vba/`, `Xlsx/Vba`): `Vba/Storage` and `VbaProject` read and write the project, `Syntax` and `Compiling` turn a module
+  into code for the machine in `Runtime`, which keeps a stack of its own, so that a run can wait for its host, stop and
+  be stepped through; `Library` holds VBA's own functions and objects, `Dialogs` the controls of Microsoft Forms and their
+  painter. A host describes its objects in tables of members (`Hosting`, `VbaLibrary`): Excel's stand in `Xlsx/Vba`, where
+  `ExcelApplication` is the program a macro sees; `Resources/*Library.txt` lists the names, kinds and arguments of all
+  members, so that a macro compiles whether a member is done or not. Nothing of this knows files, windows or
+  networks: `IVbaHost` and `IExcelHost` do, and refuse by default.
+- **Queries** (`Mashup/`, `Xlsx/Queries`): `Mashup` is the language M (parser, evaluation row by row, library) without a workbook;
+  `Queries` holds the queries and connections of a file, loads and refreshes tables, and asks `IConnectionSource` for
+  whatever lies outside.
+- **Data model** (`Xlsx/Model`): `Storage` reads and writes the columns as Excel's engine keeps them (compressed by
+  dictionaries), `Dax` plans and calculates formulas over them, `Mdx` answers the queries of cube functions and pivot tables.
 
-What the engine does not run is kept, and there are places to add it: `Workbook.RegisterFunction` for functions (VBA's
-too), `ReadPart` and `WritePart` for a VBA project, queries or a data model, `CodeName` for the names macros use, `History`
-for a macro's steps.
+Functions a program registers (`Workbook.RegisterFunction`) calculate like Excel's own. What the engine does not run, Python
+for one, is kept: `ReadPart` and `WritePart` reach every part of a file.
 
 ## Scenes (`Rendering/`)
 
