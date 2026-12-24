@@ -1,0 +1,234 @@
+# GETPIVOTDATA of pivot tables on the data model: how measures, fields and items are named, and which have values.
+== measures
+base P
+given shop
+olap "page Regions[Country]" "row Products[Color] Products[Product]" "column Dates[Year]" "value [Total]" "value [Orders]"
+asks N3 =GETPIVOTDATA("[Measures].[Total]",$A$3)
+asks N4 =GETPIVOTDATA("[Measures].[Orders]",$A$3)
+asks N5 =GETPIVOTDATA("[measures].[TOTAL]",$A$3)
+asks N6 =GETPIVOTDATA("Total",$A$3)
+asks N7 =GETPIVOTDATA("[Total]",$A$3)
+asks N8 =GETPIVOTDATA("",$A$3)
+asks N9 =GETPIVOTDATA("[Measures].[Share]",$A$3)
+asks N10 =GETPIVOTDATA("[Measures].[Total]",$B$5)
+asks N11 =GETPIVOTDATA("[Measures].[Total]",$M$3)
+== items
+base P
+given shop
+olap "page Regions[Country]" "row Products[Color] Products[Product]" "column Dates[Year]" "value [Total]" "value [Orders]"
+asks N3 =GETPIVOTDATA("[Measures].[Total]",$A$3,"[Products].[Color]","[Products].[Color].&[Red]")
+asks N4 =GETPIVOTDATA("[Measures].[Total]",$A$3,"[Products].[Color]","[products].[color].&[RED]")
+asks N5 =GETPIVOTDATA("[Measures].[Total]",$A$3,"[Products].[Color]","[Products].[Color].&")
+asks N6 =GETPIVOTDATA("[Measures].[Total]",$A$3,"[Dates].[Year]","[Dates].[Year].&[2023]")
+asks N7 =GETPIVOTDATA("[Measures].[Total]",$A$3,"[Products].[Color]","[Products].[Color].&[Red]","[Dates].[Year]","[Dates].[Year].&[2023]")
+asks N8 =GETPIVOTDATA("[Measures].[Total]",$A$3,"[Dates].[Year]","[Dates].[Year].&[2023]","[Products].[Color]","[Products].[Color].&[Red]")
+asks N9 =GETPIVOTDATA("[Measures].[Total]",$A$3,"[Products].[Product]","[Products].[Product].&[Apple]")
+asks N10 =GETPIVOTDATA("[Measures].[Total]",$A$3,"[Products].[Color]","[Products].[Color].&[Red]","[Products].[Product]","[Products].[Product].&[Apple]")
+asks N11 =GETPIVOTDATA("[Measures].[Total]",$A$3,"[Products].[Color]","[Products].[Color].&[Blue]","[Products].[Product]","[Products].[Product].&[Apple]")
+asks N12 =GETPIVOTDATA("[Measures].[Total]",$A$3,"[Products].[Color]","[Products].[Color].&[Green]")
+asks N13 =GETPIVOTDATA("[Measures].[Total]",$A$3,"[Products].[Color]","[Products].[Color].&[Red]","[Products].[Color]","[Products].[Color].&[Red]")
+asks N14 =GETPIVOTDATA("[Measures].[Total]",$A$3,"[Products].[Color]","[Products].[Color].&[Red]","[Products].[Color]","[Products].[Color].&[Blue]")
+asks N15 =GETPIVOTDATA("[Measures].[Total]",$A$3,"[Products].[Color]","[Products].[Color].[All]")
+asks N16 =GETPIVOTDATA("[Measures].[Orders]",$A$3,"[Products].[Color]","[Products].[Color].&[Blue]","[Dates].[Year]","[Dates].[Year].&[2022]")
+== items by other names
+base P
+given shop
+olap "page Regions[Country]" "row Products[Color] Products[Product]" "column Dates[Year]" "value [Total]" "value [Orders]"
+asks N3 =GETPIVOTDATA("[Measures].[Total]",$A$3,"[Products].[Color]","Red")
+asks N4 =GETPIVOTDATA("[Measures].[Total]",$A$3,"[Products].[Color]","&[Red]")
+asks N5 =GETPIVOTDATA("[Measures].[Total]",$A$3,"[Products].[Color]","[Color].&[Red]")
+asks N6 =GETPIVOTDATA("[Measures].[Total]",$A$3,"[Products].[Color]","[Products].[Color].[Color].&[Red]")
+asks N7 =GETPIVOTDATA("[Measures].[Total]",$A$3,"[Products].[Color]","[Products].[Color].[All].[Red]")
+asks N8 =GETPIVOTDATA("[Measures].[Total]",$A$3,"[Products].[Color]","")
+asks N9 =GETPIVOTDATA("[Measures].[Total]",$A$3,"[Dates].[Year]",2023)
+asks N10 =GETPIVOTDATA("[Measures].[Total]",$A$3,"[Dates].[Year]","2023")
+asks N11 =GETPIVOTDATA("[Measures].[Total]",$A$3,"[Products].[Color].[Color]","[Products].[Color].&[Red]")
+asks N12 =GETPIVOTDATA("[Measures].[Total]",$A$3,"Color","[Products].[Color].&[Red]")
+asks N13 =GETPIVOTDATA("[Measures].[Total]",$A$3,"Color","Red")
+asks N14 =GETPIVOTDATA("[Measures].[Total]",$A$3,"color","red")
+asks N15 =GETPIVOTDATA("[Measures].[Total]",$A$3,"Products[Color]","[Products].[Color].&[Red]")
+asks N16 =GETPIVOTDATA("[Measures].[Total]",$A$3,"[Color]","[Products].[Color].&[Red]")
+asks N17 =GETPIVOTDATA("[Measures].[Total]",$A$3,"Year","2023")
+asks N18 =GETPIVOTDATA("[Measures].[Total]",$A$3,"Year",2023)
+asks N19 =GETPIVOTDATA("[Measures].[Total]",$A$3,"Year","[Dates].[Year].&[2023]")
+asks N20 =GETPIVOTDATA("[Measures].[Total]",$A$3,"[Sales].[Qty]","[Sales].[Qty].&[1]")
+asks N21 =GETPIVOTDATA("[Measures].[Total]",$A$3,"","")
+== captions of the table
+base P
+given shop
+olap "row Products[Color]" "column Dates[Year]" "value [Total]" "caption [Total] Turnover" "caption Products[Color] Colour"
+asks N3 =GETPIVOTDATA("Turnover",$A$3)
+asks N4 =GETPIVOTDATA("[Measures].[Total]",$A$3)
+asks N5 =GETPIVOTDATA("[Measures].[Total]",$A$3,"Colour","[Products].[Color].&[Red]")
+asks N6 =GETPIVOTDATA("[Measures].[Total]",$A$3,"Colour","Red")
+asks N7 =GETPIVOTDATA("[Measures].[Total]",$A$3,"Color","Red")
+asks N8 =GETPIVOTDATA("[Measures].[Total]",$A$3,"[Products].[Color]","[Products].[Color].&[Red]")
+== a filter above the table
+base P
+given shop
+olap "page Regions[Country]" "row Products[Color] Products[Product]" "column Dates[Year]" "value [Total]" "value [Orders]"
+asks N3 =GETPIVOTDATA("[Measures].[Total]",$A$3,"[Regions].[Country]","[Regions].[Country].[All]")
+asks N4 =GETPIVOTDATA("[Measures].[Total]",$A$3,"[Regions].[Country]","All")
+asks N5 =GETPIVOTDATA("[Measures].[Total]",$A$3,"[Regions].[Country]","[Regions].[Country].&[Spain]")
+asks N6 =GETPIVOTDATA("[Measures].[Total]",$A$3,"[Regions].[Country]","Spain")
+asks N7 =GETPIVOTDATA("[Measures].[Total]",$A$3,"Country","All")
+asks N8 =GETPIVOTDATA("[Measures].[Total]",$A$3,"Country","[Regions].[Country].[All]")
+asks N9 =GETPIVOTDATA("[Measures].[Total]",$A$3,"[Products].[Color]","[Products].[Color].&[Red]","[Regions].[Country]","All")
+== a filter that shows one member
+base P
+given shop
+olap "page Regions[Country]" "row Products[Color] Products[Product]" "column Dates[Year]" "value [Total]" "value [Orders]" "choose Regions[Country] &[Spain]"
+asks N3 =GETPIVOTDATA("[Measures].[Total]",$A$3)
+asks N4 =GETPIVOTDATA("[Measures].[Total]",$A$3,"[Regions].[Country]","[Regions].[Country].&[Spain]")
+asks N5 =GETPIVOTDATA("[Measures].[Total]",$A$3,"[Regions].[Country]","Spain")
+asks N6 =GETPIVOTDATA("[Measures].[Total]",$A$3,"[Regions].[Country]","[Regions].[Country].[All]")
+asks N7 =GETPIVOTDATA("[Measures].[Total]",$A$3,"[Regions].[Country]","All")
+asks N8 =GETPIVOTDATA("[Measures].[Total]",$A$3,"[Regions].[Country]","[Regions].[Country].&[Poland]")
+asks N9 =GETPIVOTDATA("[Measures].[Total]",$A$3,"Country","Spain")
+asks N10 =GETPIVOTDATA("[Measures].[Total]",$A$3,"Country","[Regions].[Country].&[Spain]")
+asks N11 =GETPIVOTDATA("[Measures].[Total]",$A$3,"[Products].[Color]","[Products].[Color].&[Red]","[Regions].[Country]","[Regions].[Country].&[Spain]")
+== a filter that shows several members
+base P
+given shop
+olap "page Regions[Country]" "row Products[Color] Products[Product]" "column Dates[Year]" "value [Total]" "value [Orders]" "several Regions[Country] &[Spain] &[Poland]"
+asks N3 =GETPIVOTDATA("[Measures].[Total]",$A$3)
+asks N4 =GETPIVOTDATA("[Measures].[Total]",$A$3,"[Regions].[Country]","[Regions].[Country].&[Spain]")
+asks N5 =GETPIVOTDATA("[Measures].[Total]",$A$3,"[Regions].[Country]","[Regions].[Country].[All]")
+asks N6 =GETPIVOTDATA("[Measures].[Total]",$A$3,"[Regions].[Country]","All")
+== an item that is closed
+base P
+given shop
+olap "row Products[Color] Products[Product]" "column Dates[Year]" "value [Total]" "closed Products[Color] &[Red]"
+asks N3 =GETPIVOTDATA("[Measures].[Total]",$A$3,"[Products].[Color]","[Products].[Color].&[Red]")
+asks N4 =GETPIVOTDATA("[Measures].[Total]",$A$3,"[Products].[Color]","[Products].[Color].&[Red]","[Products].[Product]","[Products].[Product].&[Apple]")
+asks N5 =GETPIVOTDATA("[Measures].[Total]",$A$3,"[Products].[Product]","[Products].[Product].&[Apple]")
+asks N6 =GETPIVOTDATA("[Measures].[Total]",$A$3,"[Products].[Color]","[Products].[Color].&[Red]","[Dates].[Year]","[Dates].[Year].&[2023]")
+== subtotals below
+base P
+given shop
+olap "row Products[Color] Products[Product]" "column Dates[Year]" "value [Total]" "subtotals bottom"
+asks N3 =GETPIVOTDATA("[Measures].[Total]",$A$3,"[Products].[Color]","[Products].[Color].&[Red]")
+asks N4 =GETPIVOTDATA("[Measures].[Total]",$A$3,"[Products].[Color]","[Products].[Color].&[Red]","[Products].[Product]","[Products].[Product].&[Apple]")
+asks N5 =GETPIVOTDATA("[Measures].[Total]",$A$3)
+== an item that is closed, subtotals below
+base P
+given shop
+olap "row Products[Color] Products[Product]" "column Dates[Year]" "value [Total]" "subtotals bottom" "closed Products[Color] &[Red]"
+asks N3 =GETPIVOTDATA("[Measures].[Total]",$A$3,"[Products].[Color]","[Products].[Color].&[Red]")
+asks N4 =GETPIVOTDATA("[Measures].[Total]",$A$3,"[Products].[Color]","[Products].[Color].&[Red]","[Dates].[Year]","[Dates].[Year].&[2023]")
+== an item that is closed in outline form
+base P
+given shop
+olap "row Products[Color] Products[Product]" "column Dates[Year]" "value [Total]" "layout outline" "closed Products[Color] &[Red]"
+asks N3 =GETPIVOTDATA("[Measures].[Total]",$A$3,"[Products].[Color]","[Products].[Color].&[Red]")
+== an item that is closed on the columns
+base P
+given shop
+olap "column Products[Color] Products[Product]" "row Dates[Year]" "value [Total]" "closed Products[Color] &[Red]"
+asks N33 =GETPIVOTDATA("[Measures].[Total]",$A$3,"[Products].[Color]","[Products].[Color].&[Red]")
+asks N34 =GETPIVOTDATA("[Measures].[Total]",$A$3,"[Products].[Color]","[Products].[Color].&[Blue]")
+asks N35 =GETPIVOTDATA("[Measures].[Total]",$A$3,"[Products].[Color]","[Products].[Color].&[Blue]","[Products].[Product]","[Products].[Product].&[Kite]")
+== no subtotals
+base P
+given shop
+olap "row Products[Color] Products[Product]" "column Dates[Year]" "value [Total]" "subtotals Products[Color] off"
+asks N3 =GETPIVOTDATA("[Measures].[Total]",$A$3,"[Products].[Color]","[Products].[Color].&[Red]")
+asks N4 =GETPIVOTDATA("[Measures].[Total]",$A$3,"[Products].[Color]","[Products].[Color].&[Red]","[Products].[Product]","[Products].[Product].&[Apple]")
+asks N5 =GETPIVOTDATA("[Measures].[Total]",$A$3)
+== tabular form
+base P
+given shop
+olap "row Products[Color] Products[Product]" "column Dates[Year]" "value [Total]" "layout tabular" "closed Products[Color] &[Blue]"
+asks N3 =GETPIVOTDATA("[Measures].[Total]",$A$3,"[Products].[Color]","[Products].[Color].&[Red]")
+asks N4 =GETPIVOTDATA("[Measures].[Total]",$A$3,"[Products].[Color]","[Products].[Color].&[Blue]")
+asks N5 =GETPIVOTDATA("[Measures].[Total]",$A$3,"[Products].[Color]","[Products].[Color].&[Red]","[Products].[Product]","[Products].[Product].&[Apple]")
+== no grand totals
+base P
+given shop
+olap "row Products[Color] Products[Product]" "column Dates[Year]" "value [Total]" "grand rows off" "grand columns off"
+asks N3 =GETPIVOTDATA("[Measures].[Total]",$A$3)
+asks N4 =GETPIVOTDATA("[Measures].[Total]",$A$3,"[Products].[Color]","[Products].[Color].&[Blue]")
+asks N5 =GETPIVOTDATA("[Measures].[Total]",$A$3,"[Products].[Color]","[Products].[Color].&[Blue]","[Dates].[Year]","[Dates].[Year].&[2023]")
+asks N6 =GETPIVOTDATA("[Measures].[Total]",$A$3,"[Dates].[Year]","[Dates].[Year].&[2023]")
+== values on the rows
+base P
+given shop
+olap "row Products[Color]" "column Dates[Year]" "value [Total]" "value [Orders]" "values rows"
+asks N3 =GETPIVOTDATA("[Measures].[Total]",$A$3)
+asks N4 =GETPIVOTDATA("[Measures].[Orders]",$A$3)
+asks N5 =GETPIVOTDATA("[Measures].[Total]",$A$3,"[Products].[Color]","[Products].[Color].&[Red]")
+asks N6 =GETPIVOTDATA("[Measures].[Orders]",$A$3,"[Products].[Color]","[Products].[Color].&[Red]","[Dates].[Year]","[Dates].[Year].&[2023]")
+== a hierarchy with a field inside
+base P
+given shop
+olap "row Dates[Calendar] Products[Color]" "value [Total]" "open Dates[Calendar][Year] &[2023]"
+asks N3 =GETPIVOTDATA("[Measures].[Total]",$A$3,"[Dates].[Calendar]","[Dates].[Calendar].[Year].&[2023]")
+asks N4 =GETPIVOTDATA("[Measures].[Total]",$A$3,"[Dates].[Calendar]","[Dates].[Calendar].[Year].&[2022]")
+asks N5 =GETPIVOTDATA("[Measures].[Total]",$A$3,"[Dates].[Calendar]","[Dates].[Calendar].[Year].&[2023].&[Q1]")
+asks N6 =GETPIVOTDATA("[Measures].[Total]",$A$3,"[Dates].[Calendar].[Year]","[Dates].[Calendar].[Year].&[2023]")
+asks N7 =GETPIVOTDATA("[Measures].[Total]",$A$3,"[Dates].[Calendar].[Quarter]","[Dates].[Calendar].[Year].&[2023].&[Q1]")
+asks N8 =GETPIVOTDATA("[Measures].[Total]",$A$3,"[Dates].[Calendar].[Year]","[Dates].[Calendar].[Year].&[2023].&[Q1]")
+asks N9 =GETPIVOTDATA("[Measures].[Total]",$A$3,"[Dates].[Calendar].[Quarter]","[Dates].[Calendar].[Year].&[2023]")
+asks N10 =GETPIVOTDATA("[Measures].[Total]",$A$3,"[Dates].[Calendar]","[Dates].[Calendar].[Year].&[2022]","[Products].[Color]","[Products].[Color].&[Red]")
+asks N11 =GETPIVOTDATA("[Measures].[Total]",$A$3,"[Dates].[Calendar]","[Dates].[Calendar].[Year].&[2023].&[Q1]","[Products].[Color]","[Products].[Color].&[Red]")
+asks N12 =GETPIVOTDATA("[Measures].[Total]",$A$3,"[Dates].[Calendar]","[Dates].[Calendar].[Year].&[2023]","[Products].[Color]","[Products].[Color].&[Red]")
+asks N13 =GETPIVOTDATA("[Measures].[Total]",$A$3,"[Dates].[Calendar]","[Dates].[Calendar].[Year].&[2022].&[Q1]")
+asks N14 =GETPIVOTDATA("[Measures].[Total]",$A$3,"[Dates].[Calendar].[Year]","[Dates].[Calendar].[Year].&[2023]","[Dates].[Calendar].[Quarter]","[Dates].[Calendar].[Year].&[2023].&[Q1]")
+asks N15 =GETPIVOTDATA("[Measures].[Total]",$A$3,"[Dates].[Calendar].[Year]","[Dates].[Calendar].[Year].&[2022]","[Dates].[Calendar].[Quarter]","[Dates].[Calendar].[Year].&[2023].&[Q1]")
+asks N16 =GETPIVOTDATA("[Measures].[Total]",$A$3,"[Products].[Color]","[Products].[Color].&[Red]")
+asks N17 =GETPIVOTDATA("[Measures].[Total]",$A$3,"[Dates].[Calendar]","2023")
+asks N18 =GETPIVOTDATA("[Measures].[Total]",$A$3,"[Dates].[Calendar]","[Dates].[Calendar].[Quarter].&[2023]&[Q1]")
+asks N19 =GETPIVOTDATA("[Measures].[Total]",$A$3,"[Dates].[Calendar]","[Dates].[Calendar].&[2022]")
+asks N20 =GETPIVOTDATA("[Measures].[Total]",$A$3,"Year","2022")
+asks N21 =GETPIVOTDATA("[Measures].[Total]",$A$3,"Year","[Dates].[Calendar].[Year].&[2022]")
+asks N22 =GETPIVOTDATA("[Measures].[Total]",$A$3,"Quarter","Q1")
+asks N23 =GETPIVOTDATA("[Measures].[Total]",$A$3,"Quarter","[Dates].[Calendar].[Year].&[2023].&[Q1]")
+== a hierarchy on the columns
+base P
+given shop
+olap "column Dates[Calendar]" "row Products[Color]" "value [Total]" "open Dates[Calendar][Year] &[2023]"
+asks N3 =GETPIVOTDATA("[Measures].[Total]",$A$3,"[Dates].[Calendar]","[Dates].[Calendar].[Year].&[2023]")
+asks N4 =GETPIVOTDATA("[Measures].[Total]",$A$3,"[Dates].[Calendar]","[Dates].[Calendar].[Year].&[2022]")
+asks N5 =GETPIVOTDATA("[Measures].[Total]",$A$3,"[Dates].[Calendar]","[Dates].[Calendar].[Year].&[2023].&[Q1]")
+asks N6 =GETPIVOTDATA("[Measures].[Total]",$A$3,"[Dates].[Calendar]","[Dates].[Calendar].[Year].&[2023]","[Products].[Color]","[Products].[Color].&[Red]")
+asks N7 =GETPIVOTDATA("[Measures].[Total]",$A$3,"[Products].[Color]","[Products].[Color].&[Red]")
+asks N8 =GETPIVOTDATA("[Measures].[Total]",$A$3,"[Dates].[Calendar]","[Dates].[Calendar].[Year].&[2023].&[Q1]","[Products].[Color]","[Products].[Color].&[Red]")
+== a hierarchy in tabular form
+base P
+given shop
+olap "row Dates[Calendar]" "value [Total]" "open Dates[Calendar][Year] &[2023]" "layout tabular"
+asks N3 =GETPIVOTDATA("[Measures].[Total]",$A$3,"[Dates].[Calendar]","[Dates].[Calendar].[Year].&[2023]")
+asks N4 =GETPIVOTDATA("[Measures].[Total]",$A$3,"[Dates].[Calendar]","[Dates].[Calendar].[Year].&[2022]")
+asks N5 =GETPIVOTDATA("[Measures].[Total]",$A$3,"[Dates].[Calendar]","[Dates].[Calendar].[Year].&[2023].&[Q1]")
+== measures of columns
+base P
+given shop
+olap "row Products[Color]" "value sum Sales[Qty]"
+asks N3 =GETPIVOTDATA("[Measures].[Sum of Qty]",$A$3)
+asks N4 =GETPIVOTDATA("Sum of Qty",$A$3)
+asks N5 =GETPIVOTDATA("[Measures].[Sum of Qty]",$A$3,"[Products].[Color]","[Products].[Color].&[Red]")
+== the old form
+base P
+given shop
+olap "row Products[Color] Products[Product]" "column Dates[Year]" "value [Total]"
+asks N3 =GETPIVOTDATA($A$3,"Total Red")
+asks N4 =GETPIVOTDATA($A$3,"Total")
+asks N5 =GETPIVOTDATA($A$3,"Red")
+asks N6 =GETPIVOTDATA($A$3,"Total Red 2023")
+asks N7 =GETPIVOTDATA($A$3,"Red Apple")
+asks N8 =GETPIVOTDATA($A$3,"Apple Red")
+asks N9 =GETPIVOTDATA($A$3,"2023")
+asks N10 =GETPIVOTDATA($A$3,"Color[Red]")
+asks N11 =GETPIVOTDATA($A$3,"[Measures].[Total] [Products].[Color].&[Red]")
+asks N12 =GETPIVOTDATA($A$3,"Red Blue")
+asks N13 =GETPIVOTDATA($A$3,"")
+== the old form with two measures
+base P
+given shop
+olap "page Regions[Country]" "row Products[Color] Products[Product]" "column Dates[Year]" "value [Total]" "value [Orders]"
+asks N3 =GETPIVOTDATA($A$3,"Total Red")
+asks N4 =GETPIVOTDATA($A$3,"Orders Red")
+asks N5 =GETPIVOTDATA($A$3,"Red")
+asks N6 =GETPIVOTDATA($A$3,"Total")
+asks N7 =GETPIVOTDATA($A$3,"Total All")
+asks N8 =GETPIVOTDATA($A$3,"Orders 2023")

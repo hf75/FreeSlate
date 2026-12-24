@@ -15,16 +15,16 @@ using XlsxCheck.Pivots;
 namespace XlsxCheck.Cube;
 
 /// <summary>
-/// The words about pivot tables on the data model in the scripts of questions/make that begin with 41:
+/// The words about pivot tables on the data model in the scripts of questions/make that begin with 41 and 55 to 59 (more of them stand in ModelPivotWords.More.cs):
 /// <code>
 /// given shop                                 the model of questions/cube/models/shop.txt in the workbook the block begins with
 /// olap "row Products[Color]" "value [Total]" the table P!A3 made, or changed: a step for each word (see the methods Step)
 /// </code>
 /// A file tells of them what stands in the table's sheet and what the definitions of the table and its cache say.
 /// </summary>
-sealed class ModelPivotWords : MakeWords
+sealed partial class ModelPivotWords : MakeWords
 {
-    public override string? Scripts => "41-";
+    public override string? Scripts => "41- 55- 56- 57- 58- 59-";
 
     // ---------------------------------------------------------------- the engine
 
@@ -40,7 +40,7 @@ sealed class ModelPivotWords : MakeWords
                     Step(book, sheet, Split(word));
                 return true;
             default:
-                return false;
+                return More(book, sheet, line);
         }
     }
 
@@ -205,7 +205,8 @@ sealed class ModelPivotWords : MakeWords
                 book.ActiveSheet["A1"] = table.Mdx!;
                 return;
             default:
-                throw new FormatException(step[0]);
+                More(book, table, step);
+                return;
         }
     }
 
@@ -268,7 +269,7 @@ sealed class ModelPivotWords : MakeWords
     static bool Ask(object book, object sheet, MakeLine line)
     {
         if (line.Op != "olap")
-            return false;
+            return More(book, sheet, line);
         foreach (var word in line.Words)
             Step(book, sheet, Split(word), line);
         return true;
@@ -431,7 +432,8 @@ sealed class ModelPivotWords : MakeWords
                     return;
                 }
             default:
-                throw new FormatException($"line {line.Number}: {step[0]}");
+                More(book, sheet, table, step, line);
+                return;
         }
     }
 
