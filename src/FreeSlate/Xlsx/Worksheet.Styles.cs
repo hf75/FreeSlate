@@ -372,8 +372,13 @@ public sealed partial class Worksheet
         else if (value.Kind == ValueKind.Error && value.Rich is { Kind: not RichKind.Error })
             return NumberFormat.General;
         // A value out of a cube has the format of its measure where the cell has none; that of the cell stays General.
-        if (value.Rich == null && format.IsGeneral && value.Kind == ValueKind.Number && Cells.Find(row, column) is var cell && !Unsafe.IsNullRef(in cell) && cell.Cube is { } cube)
-            format = cube.Format.Shown(culture) ?? format;
+        if (value.Rich == null && format.IsGeneral && value.Kind == ValueKind.Number)
+        {
+            // The value may be one the cell does not have, or of a cell the sheet does not have.
+            ref readonly var cell = ref Cells.Find(row, column);
+            if (!Unsafe.IsNullRef(in cell) && cell.Cube is { } cube)
+                format = cube.Format.Shown(culture) ?? format;
+        }
         if (value.Kind != ValueKind.Error && Conditions.ChangesTexts)
         {
             var (given, hidden) = Conditions.TextAt(row, column, value);

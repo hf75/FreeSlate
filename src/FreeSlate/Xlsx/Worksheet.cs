@@ -198,8 +198,10 @@ public sealed partial class Worksheet
             return null;
         if (table != null)
             return "=" + table.In(Culture.EnUS, style);
-        return array is { Dynamic: false } && Cells.Find(first.Row, first.Column) is var anchor && !Unsafe.IsNullRef(in anchor) && anchor.Formula is { } whole
-            ? "=" + FormulaText.At(whole, first.Row, first.Column, style) : null;
+        if (array is not { Dynamic: false })
+            return null;
+        ref readonly var anchor = ref Cells.Find(first.Row, first.Column);
+        return !Unsafe.IsNullRef(in anchor) && anchor.Formula is { } whole ? "=" + FormulaText.At(whole, first.Row, first.Column, style) : null;
     }
 
     /// <inheritdoc cref="Formula(int, int, ReferenceStyle)"/>
@@ -247,8 +249,12 @@ public sealed partial class Worksheet
         {
             if (table != null)
                 (text, entered) = (table.In(culture, style), true);
-            else if (array is { Dynamic: false } && Cells.Find(first.Row, first.Column) is var anchor && !Unsafe.IsNullRef(in anchor) && anchor.Formula is { } whole)
-                (text, entered) = (Show(whole, first.Row, first.Column, plain: false), true);
+            else if (array is { Dynamic: false })
+            {
+                ref readonly var anchor = ref Cells.Find(first.Row, first.Column);
+                if (!Unsafe.IsNullRef(in anchor) && anchor.Formula is { } whole)
+                    (text, entered) = (Show(whole, first.Row, first.Column, plain: false), true);
+            }
         }
         if (text == null)
             return null;
