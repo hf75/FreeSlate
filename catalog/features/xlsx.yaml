@@ -2608,10 +2608,10 @@ areas:
           BREAK, GOTO, SET.NAME, SET.VALUE, ARGUMENT, RESULT, CALLER, ERROR, RETURN, HALT and calls of other macros
           work, the questions (GET.CELL, GET.DOCUMENT, GET.WORKBOOK, GET.WINDOW, GET.WORKSPACE ...) also in names, and
           some 150 commands on cells, looks, names, sheets, windows and files. Files, programs and keys are asked of
-          the host, which refuses by default; CALL, REGISTER, EXEC of other systems, DDE, FOPEN and its like, mail and
+          the host, which refuses by default; CALL, REGISTER, DDE, FOPEN and its like, mail and
           printing are refused always. ExcelApplication.MacroSheetStepLimit and a token end what does not end, and
           RunsMacroSheets turns all of it off. A run is one step of the history. Checked by small macro-sheets and the
-          questions in questions/vba/macrorest (1,012 of 1,037 answers about them as Excel gives them). Missing: the
+          questions in questions/vba/macrorest (1,025 of 1,050 answers about them as Excel gives them). Missing: the
           commands of charts, pivot tables, menus and toolbars, DIALOG.BOX, and the forms of commands that open
           Excel's own dialogs (FORMULA.FIND?); these raise an error that names them.
         office: >-
@@ -4793,8 +4793,11 @@ areas:
           prefixes, errors, the events of the collection, and the three parts every workbook has (questions/vba/macrorest:
           674 of 679 answers as Excel; small custom-xml). Schemas are known by their namespaces, nothing is checked against
           their text. Missing: document inspectors, Range.ApplyNames, Justify, FlashFill, AutoFormat, CopyPicture and the arrows of the
-          auditing toolbar, pictures of headers, and styles for slicers and timelines. Macros of Excel 4 run as well
-          (sheetkind.macroSheets). Dialogs run: the library of Microsoft Forms with its 29 classes (1,034 members, three of
+          auditing toolbar, pictures of headers, and styles for slicers and timelines. Range.CopyFromRecordset takes any object of
+          the program with the members the record sets of ADO have (EOF, MoveNext, Fields with Count and Item), Modules.Add makes a
+          module as Excel 5 did, which Sheets does not count here, and Workbooks.Add makes workbooks of one chart sheet or macro
+          sheet (small macro-rest). Macros of Excel 4 run as well (sheetkind.macroSheets), and dialog sheets are shown
+          (sheetkind.dialogSheets). Dialogs run: the library of Microsoft Forms with its 29 classes (1,034 members, three of
           them refused), the controls as they work, the painter and what the mouse and the keys do are in
           src/FreeSlate/Vba/Dialogs, for every program of Office. A host gets a FormWindow (IVbaHost.ShowForm), draws
           its Render, a scene of vectors in any size, and passes the mouse and the keys on; the macro waits meanwhile.

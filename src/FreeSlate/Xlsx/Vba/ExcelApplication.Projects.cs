@@ -61,6 +61,12 @@ public sealed partial class ExcelApplication
         return known.Editor;
     }
 
+    /// <summary>The modules Modules.Add made while the workbooks were open.</summary>
+    internal List<(Workbook Book, VbaModule Module)> AddedModules { get; } = [];
+
+    /// <summary>Those of a workbook that are still there.</summary>
+    internal List<VbaModule> ModulesOf(Workbook book) => [.. AddedModules.Where(m => m.Book == book && book.Macros?.Modules.Contains(m.Module) == true).Select(m => m.Module)];
+
     /// <summary>The designer of a dialog.</summary>
     internal Dialog DesignerOf(Workbook book, VbaForm design) => Dialog.Designer((MachineOf(Find(book)) ?? throw ExcelErrors.Failed()).Dialogs, design);
 

@@ -88,9 +88,20 @@ public sealed partial class ExcelApplication
         return a[0].ToInt32() switch
         {
             -4167 => await AddAsync(1),
-            -4109 or 3 or 4 => throw ExcelErrors.NotDone("Workbooks.Add makes no sheet of this kind"),
+            -4109 => await AddAsync(Single(SheetKind.Chart), 51),
+            3 or 4 => await AddAsync(Single(SheetKind.Macro), 51),
             _ => throw ExcelErrors.MethodFailed("Add", "Workbooks"),
         };
+    }
+
+    /// <summary>A workbook with one sheet alone, which is no worksheet.</summary>
+    Workbook Single(SheetKind kind)
+    {
+        var book = Workbook.Create(Workbook.SheetWord(Culture) + "1");
+        book.Culture = Culture;
+        var sheet = Make(book, kind, null, null);
+        book.DeleteSheet(book.Sheets.First(s => s != sheet));
+        return book;
     }
 
     // ---- Opening
