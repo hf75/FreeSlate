@@ -2618,15 +2618,19 @@ areas:
         elements: [x:chartsheet]
         priority: P2
         difficulty: 2
-        status: partial
+        status: done
         strategy: >-
-          Printed as Excel 16 prints them (d-charts): one page, across the paper where the sheet names no orientation,
-          the chart at the size its drawing gives it from the corner of the left and top margins, headers and footers as
-          on worksheets. SheetWindow shows them on a page in the middle of the window, as large as there is room
-          (SheetWindow.ZoomToFit) or at their zoom; Worksheet.View keeps both. Protection is still to do.
+          Printed as Excel 16 prints them (d-charts, w-chartsheets): one page, across the paper where the sheet names no
+          orientation, the chart at the size its drawing gives it from the corner of the left and top margins, headers
+          and footers as on worksheets. SheetWindow shows them on a page in the middle of the window, as large as there
+          is room (SheetWindow.ZoomToFit) or at their zoom; Worksheet.View keeps both. Worksheet.Page and Protect work
+          on them as on worksheets, as far as a chart sheet has it (Editing/ChartSheetPart, SheetSections); macros have
+          Chart.PageSetup and Chart.Protect.
         office: >-
           The page in the window is the paper less its margins, the chart lies five pixels at 100 percent inside it
-          whatever size its drawing gives it, and fitting takes a whole percentage.
+          whatever size its drawing gives it, and fitting takes a whole percentage. Protection of the objects refuses
+          every change of the chart and of its page, protection of the contents alone refuses nothing; a macro is not
+          freed by UserInterfaceOnly there. Scale, order of pages, titles, gridlines and the like are errors.
 
       - id: sheetkind.dialogSheets
         title: Dialog sheets

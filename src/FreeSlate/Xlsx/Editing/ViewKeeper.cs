@@ -151,24 +151,8 @@ static class ViewKeeper
     /// <summary>Changes the views a chart sheet keeps: of these, whether it is hidden.</summary>
     static void ChangeChart(Worksheet sheet, Action<XElement> change)
     {
-        var package = sheet.Workbook.Package;
-        if (sheet.Kind != SheetKind.Chart || sheet.Part == null || !package.Exists(sheet.Part))
-            return;
-        var document = package.ReadXml(sheet.Part);
-        var root = document.Root!;
-        var views = root.Elements().FirstOrDefault(e => e.Name.LocalName == Section);
-        if (views == null)
-        {
-            views = new XElement(root.Name.Namespace + Section);
-            if (root.Elements().LastOrDefault(e => e.Name.LocalName is "sheetPr" or "sheetViews" or "sheetProtection") is { } before)
-                before.AddAfterSelf(views);
-            else
-                root.AddFirst(views);
-        }
-        change(views);
-        if (!views.HasElements)
-            views.Remove();
-        package.Replace(sheet.Part, PackageParts.Bytes(document));
+        if (sheet.Kind == SheetKind.Chart && ChartSheetPart.Exists(sheet))
+            ChartSheetPart.Change(sheet, Section, change);
     }
 
     // ---------------------------------------------------------------- forgotten
@@ -195,10 +179,8 @@ static class ViewKeeper
     public static SheetVisibility? Show(Worksheet sheet, string id, bool print, bool lines)
     {
         XElement? view = null;
-        if (sheet.HasCells)
+        if (sheet.HasCells || sheet.Kind == SheetKind.Chart)
             view = Find(sheet, id);
-        else if (sheet.Kind == SheetKind.Chart && sheet.Part != null && sheet.Workbook.Package.Exists(sheet.Part))
-            view = sheet.Workbook.Package.ReadXml(sheet.Part).Root!.Elements().FirstOrDefault(e => e.Name.LocalName == Section)?.Elements().FirstOrDefault(e => (string?)e.Attribute("guid") == id);
         if (view == null)
             return null;
         if (sheet.HasCells)

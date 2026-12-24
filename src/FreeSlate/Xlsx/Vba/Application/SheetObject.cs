@@ -1,5 +1,6 @@
 using FreeSlate.Opc;
 using FreeSlate.Vba;
+using FreeSlate.Xlsx.Editing;
 
 namespace FreeSlate.Xlsx.Vba;
 
@@ -50,7 +51,7 @@ abstract class SheetObject(Worksheet sheet) : SheetPart(sheet)
             t.Method($"Protect({Locks})", (o, a) => o.Protect(a));
         t.Method($"_Protect({Locks})", (o, a) => o.Protect(a));
         t.Method("Unprotect([Password])", (o, a) => o.Unprotect(a.Text(0)));
-        t.Get("ProtectContents As Boolean", o => o.Sheet.IsProtected);
+        t.Get("ProtectContents As Boolean", o => o.Sheet.IsProtected && (o.Sheet.Kind != SheetKind.Chart || SheetSections.Flag(Refusals.ProtectionOf(o.Sheet), "content", false)));
         t.Get("ProtectDrawingObjects As Boolean", o => o.Sheet.IsProtected && !o.Sheet.Allowances.HasFlag(SheetAllowances.EditObjects));
         t.Get("ProtectionMode As Boolean", o => o.Sheet.IsProtected && o.Excel.IsForUsersOnly(o.Sheet));
 
@@ -113,6 +114,14 @@ abstract class SheetObject(Worksheet sheet) : SheetPart(sheet)
 
     void Protect(VbaArguments a)
     {
+        if (Sheet.Kind == SheetKind.Chart)
+        {
+            if (Sheet.IsProtected)
+                Unprotect(a.Text(0));
+            Sheet.ProtectChart(a.Text(0), a.Flag(2, true), a.Flag(1, true));
+            Excel.SetForUsersOnly(Sheet, a.Flag(4, false));
+            return;
+        }
         var isWorksheet = Sheet.HasCells;
         // The contents are not protected where Contents is False; objects may be all the same (measured: ProtectContents False, ProtectDrawingObjects True), which files cannot say.
         if (!a.Flag(2, true))

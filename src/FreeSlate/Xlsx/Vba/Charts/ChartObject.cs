@@ -41,6 +41,7 @@ partial class ChartObject(SheetDrawing drawing) : SheetObject(drawing.Sheet), ID
             Done(signature, (_, _) => default);
         foreach (var signature in new[] { $"PrintOut({WindowObject.PrintParameters})", "PrintPreview([EnableChanges])" })
             Done(signature, (_, _) => throw ExcelErrors.NotDone("printing a chart among cells by itself"));
+        t.Get("PageSetup As PageSetup", o => o.IsSheet ? new PageSetupObject(o.Sheet) : throw ExcelErrors.NotDone("printing a chart among cells by itself"));
         t.Raises("Activate, Deactivate");
         DescribeChart(t);
         t.Inherits(Shared);

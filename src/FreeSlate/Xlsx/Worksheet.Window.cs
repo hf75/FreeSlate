@@ -66,7 +66,7 @@ public sealed partial class Worksheet
     static readonly string[] ModeNames = ["normal", "pageBreakPreview", "pageLayout"];
     static readonly string[] ZoomNames = ["zoomScaleNormal", "zoomScaleSheetLayoutView", "zoomScalePageLayoutView"];
 
-    XElement? ViewElement => Kind == SheetKind.Chart ? ChartViewElement : SheetSections.Find(this, "sheetViews")?.Elements().FirstOrDefault(e => e.Name.LocalName == "sheetView");
+    XElement? ViewElement => SheetSections.Find(this, "sheetViews")?.Elements().FirstOrDefault(e => e.Name.LocalName == "sheetView");
 
     /// <summary>What the file says of how a window shows the sheet: of the first window its first view, whatever number that has; null where it says nothing.</summary>
     XElement? ViewElementIn(int window) => window == 0 ? ViewElement : ViewsElement?.Elements().FirstOrDefault(e => Of(e, window));
@@ -142,13 +142,16 @@ public sealed partial class Worksheet
     /// <param name="window">The window whose view changes.</param>
     internal void ChangeView(Action<XElement> change, bool selecting = false, int window = 0)
     {
-        if (Kind == SheetKind.Chart)
+        var chart = Kind == SheetKind.Chart;
+        SheetSections.Change(this, "sheetViews", views =>
         {
-            ChangeChartView(change, window);
-            return;
-        }
-        SheetSections.Change(this, "sheetViews", views => change(ViewAmong(views, window)), quiet: selecting);
-        if (selecting)
+            var view = ViewAmong(views, window);
+            change(view);
+            // A chart sheet knows no more of its view than its zoom, whether that is the window's, and whether its tab is chosen.
+            if (chart)
+                view.Attributes().Where(a => !a.IsNamespaceDeclaration && a.Name.LocalName is not ("tabSelected" or "zoomScale" or "workbookViewId" or "zoomToFit")).Remove();
+        }, quiet: selecting);
+        if (selecting || chart)
             return;
         LoadColumns();
         showZeros = SheetSections.Flag(ViewElement, "showZeros", true);

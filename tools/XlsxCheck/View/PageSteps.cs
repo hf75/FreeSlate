@@ -1,5 +1,7 @@
 using FreeSlate;
+using FreeSlate.Opc;
 using FreeSlate.Xlsx;
+using FreeSlate.Xlsx.Editing;
 using XlsxCheck.Checks;
 
 namespace XlsxCheck.View;
@@ -147,6 +149,45 @@ sealed class PageSteps : SmallSteps
         book.Save(file);
         using var again = Workbook.Open(file);
         Is("its view is kept", (80, false), (again.Sheet("Picture")!.View.Zoom, again.Sheet("Picture")!.View.ZoomToFit));
+        ChartSheetPage(book, made);
+    }
+
+    /// <summary>What a chart sheet says of its page and its protection, as Excel does (asked by a macro: what a sheet of cells has beyond that is left out, and it is the protection of the objects that holds).</summary>
+    void ChartSheetPage(Workbook book, Worksheet made)
+    {
+        Is("across at first", (PageOrientation.Landscape, 0, false), (made.PageSetup.Orientation, made.PageSetup.PaperSize, made.IsProtected));
+        book.History.Begin("Page");
+        made.PageSetup = made.PageSetup with
+        {
+            PaperSize = 11, Orientation = PageOrientation.Portrait, FirstPageNumber = 5, Draft = true, Scale = 70, GridLines = true, CenterHorizontally = true, OverThenDown = true, Fit = new(1, 2),
+            Margins = new PageMargins(0.5, 0.25, 1.25, 0.75, 0.125, 0.375), Header = PageText.Parse("&CHead &P"),
+        };
+        string Said(string name) => ChartSheetPart.Find(made, name) is { } element ? string.Join(" ", element.Attributes().Where(a => !a.IsNamespaceDeclaration).Select(a => $"{a.Name.LocalName}={a.Value}")) : "none";
+        Is("its paper as Excel writes it", "paperSize=11 orientation=portrait draft=1 firstPageNumber=5 useFirstPageNumber=1", Said("pageSetup"));
+        Is("its margins", "left=0.5 right=0.25 top=1.25 bottom=0.75 header=0.125 footer=0.375", Said("pageMargins"));
+        Is("nothing about cells", "none", Said("printOptions"));
+        Is("read again", (11, PageOrientation.Portrait, 5, 100, false, "&CHead &P"),
+            (made.PageSetup.PaperSize, made.PageSetup.Orientation, made.PageSetup.FirstPageNumber, made.PageSetup.Scale, made.PageSetup.GridLines, made.PageSetup.Header.ToString()));
+        var page = book.Pages(made.Name).Single();
+        Is("printed on it", true, Math.Abs(page.Width / page.Height - 148.0 / 210) < 0.01);
+        book.History.Undo();
+        Is("undone", (0, PageOrientation.Landscape, "none"), (made.PageSetup.PaperSize, made.PageSetup.Orientation, Said("pageSetup")));
+        book.History.Begin("Protect");
+        made.Protect("secret");
+        Is("protected", (true, false), (made.IsProtected, made.Allowances.HasFlag(SheetAllowances.EditObjects)));
+        Refused<InvalidOperationException>("its chart", () => made.Charts.Single().Title = "No");
+        Refused<InvalidOperationException>("its page", () => made.PageSetup = made.PageSetup with { Draft = true });
+        using var again = Workbook.Open(book.ToArray());
+        Is("after opening", true, again.Sheet("Picture")!.IsProtected);
+        Refused<PasswordException>("a wrong password", () => made.Unprotect("wrong"));
+        made.Unprotect("secret");
+        Is("no longer", (false, "none"), (made.IsProtected, Said("sheetProtection")));
+        made.Protect(allow: SheetAllowances.EditObjects);
+        Is("its contents alone", "content=1", Said("sheetProtection"));
+        made.Charts.Single().Title = "Yes";
+        Is("hold back nothing", "Yes", made.Charts.Single().Title);
+        book.History.Undo();
+        Is("undone too", false, made.IsProtected);
     }
 
     void Windows(string folder)

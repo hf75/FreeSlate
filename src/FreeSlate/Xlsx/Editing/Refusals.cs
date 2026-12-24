@@ -119,12 +119,14 @@ static class Refusals
         }
     }
 
-    /// <summary>The sheet's protection as it holds back whoever changes the sheet now; null for one that is not protected, and for macros where it is meant for users only.</summary>
-    internal static XElement? Protection(Worksheet sheet) => sheet.ProtectsUsersOnly && sheet.Workbook.Application is { IsRunning: true } ? null : ProtectionOf(sheet);
+    /// <summary>The sheet's protection as it holds back whoever changes the sheet now; null for one that is not protected, and for macros where it is meant for users only, but for that of a chart sheet (measured).</summary>
+    internal static XElement? Protection(Worksheet sheet) => sheet.ProtectsUsersOnly && sheet.Kind != SheetKind.Chart && sheet.Workbook.Application is { IsRunning: true } ? null : ProtectionOf(sheet);
 
     /// <summary>The sheet's protection where the sheet is protected; null for one that is not.</summary>
     internal static XElement? ProtectionOf(Worksheet sheet)
     {
+        if (sheet.Kind == SheetKind.Chart)
+            return SheetSections.Find(sheet, "sheetProtection") is { } given && (SheetSections.Flag(given, "content", false) || SheetSections.Flag(given, "objects", false)) ? given : null;
         var section = sheet.Sections.Find(s => s.Name == "sheetProtection" && s.Markup != null);
         if (section == null)
             return null;

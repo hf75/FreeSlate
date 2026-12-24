@@ -169,7 +169,10 @@ public sealed partial class Worksheet
     const string AreaName = "_xlnm.Print_Area";
     const string TitlesName = "_xlnm.Print_Titles";
 
-    /// <summary>How the sheet prints: <c>sheet.PageSetup = sheet.PageSetup with { Orientation = PageOrientation.Landscape, Fit = new(1, 0) }</c>.</summary>
+    /// <summary>
+    /// How the sheet prints: <c>sheet.PageSetup = sheet.PageSetup with { Orientation = PageOrientation.Landscape, Fit = new(1, 0) }</c>.
+    /// A chart sheet keeps what is said of its paper, margins, headers and footers, and whether it prints black and white or as a draft; the rest is about cells.
+    /// </summary>
     public PageSetup PageSetup
     {
         get
@@ -193,12 +196,16 @@ public sealed partial class Worksheet
         {
             ArgumentNullException.ThrowIfNull(value);
             value.Check();
-            RangeEditor.Ready(this);
+            var cells = Kind != SheetKind.Chart;
+            if (cells)
+                RangeEditor.Ready(this);
+            else
+                Drawable();
             var had = PageSetup;
             static string Number(double value) => value.ToString("R", CultureInfo.InvariantCulture);
-            if (value.Fit != null != (had.Fit != null))
+            if (cells && value.Fit != null != (had.Fit != null))
                 SetProperty("pageSetUpPr", "fitToPage", value.Fit != null, false);
-            if ((value.CenterHorizontally, value.CenterVertically, value.GridLines, value.Headings) != (had.CenterHorizontally, had.CenterVertically, had.GridLines, had.Headings))
+            if (cells && (value.CenterHorizontally, value.CenterVertically, value.GridLines, value.Headings) != (had.CenterHorizontally, had.CenterVertically, had.GridLines, had.Headings))
             {
                 SheetSections.Change(this, "printOptions", options =>
                 {
@@ -226,22 +233,26 @@ public sealed partial class Worksheet
                     Set("paperWidth", null);
                     Set("paperHeight", null);
                 }
-                // A sheet made to fit keeps no scale of its own.
-                Set("scale", value.Scale == 100 || value.Fit != null ? null : value.Scale);
-                var pages = value.Fit ?? value.FitPages;
-                Set("fitToWidth", pages.Wide != 1 ? pages.Wide : null);
-                Set("fitToHeight", pages.High != 1 ? pages.High : null);
+                if (cells)
+                {
+                    // A sheet made to fit keeps no scale of its own.
+                    Set("scale", value.Scale == 100 || value.Fit != null ? null : value.Scale);
+                    var pages = value.Fit ?? value.FitPages;
+                    Set("fitToWidth", pages.Wide != 1 ? pages.Wide : null);
+                    Set("fitToHeight", pages.High != 1 ? pages.High : null);
+                    Set("pageOrder", value.OverThenDown ? "overThenDown" : null);
+                    Set("cellComments", value.Notes == PrintedNotes.None ? null : PageSetup.NoteNames[(int)value.Notes]);
+                    Set("errors", value.Errors == PrintedErrors.Displayed ? null : PageSetup.ErrorNames[(int)value.Errors]);
+                }
                 if (value.Quality != had.Quality)
                 {
                     Set("horizontalDpi", value.Quality.Across != 600 ? value.Quality.Across : null);
                     Set("verticalDpi", value.Quality.Down != 600 ? value.Quality.Down : null);
                 }
-                Set("pageOrder", value.OverThenDown ? "overThenDown" : null);
-                Set("orientation", value.Orientation == PageOrientation.Landscape ? "landscape" : setup.Attribute("orientation") != null || value.PaperSize != 0 ? "portrait" : null);
+                // A chart sheet that names none prints across.
+                Set("orientation", value.Orientation == PageOrientation.Landscape ? "landscape" : !cells || setup.Attribute("orientation") != null || value.PaperSize != 0 ? "portrait" : null);
                 SheetSections.Flag(setup, "blackAndWhite", value.BlackAndWhite, false);
                 SheetSections.Flag(setup, "draft", value.Draft, false);
-                Set("cellComments", value.Notes == PrintedNotes.None ? null : PageSetup.NoteNames[(int)value.Notes]);
-                Set("errors", value.Errors == PrintedErrors.Displayed ? null : PageSetup.ErrorNames[(int)value.Errors]);
                 Set("firstPageNumber", value.FirstPageNumber);
                 SheetSections.Flag(setup, "useFirstPageNumber", value.FirstPageNumber != null, false);
                 // Excel takes an element that names no paper for one of Letter, which it prints smaller on A4: named is the paper the

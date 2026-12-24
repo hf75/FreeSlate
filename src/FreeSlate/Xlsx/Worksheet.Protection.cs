@@ -145,9 +145,15 @@ public sealed partial class Worksheet
     /// <summary>
     /// Protects the sheet: its locked cells cannot be changed, and nothing else that is not allowed. A password is asked
     /// for to take the protection away; it does not encrypt the file. A sheet protected with one already refuses.
+    /// Of a chart sheet the chart and the page setup cannot be changed, unless <see cref="SheetAllowances.EditObjects"/> allows it.
     /// </summary>
     public void Protect(string? password = null, SheetAllowances allow = SheetAllowances.Usual)
     {
+        if (Kind == SheetKind.Chart)
+        {
+            ProtectChart(password, true, (allow & SheetAllowances.EditObjects) == 0);
+            return;
+        }
         RangeEditor.Ready(this);
         Refusals.Unshared(Workbook);
         if (Refusals.ProtectionOf(this) is { } there && Passwords.Has(there, ""))
@@ -161,6 +167,24 @@ public sealed partial class Worksheet
             protection.SetAttributeValue("sheet", "1");
             foreach (var (allowance, name, forbidden) in Allowed)
                 SheetSections.Flag(protection, name, (allow & allowance) == 0, forbidden);
+        });
+    }
+
+    /// <summary>Protects a chart sheet. Changes are held back by the protection of its objects; that of its contents alone refuses nothing (measured).</summary>
+    internal void ProtectChart(string? password, bool contents, bool objects)
+    {
+        Refusals.Unshared(Workbook);
+        if (Refusals.ProtectionOf(this) is { } there && Passwords.Has(there, ""))
+            throw new InvalidOperationException("The sheet is protected with a password already.");
+        SheetSections.Change(this, "sheetProtection", protection =>
+        {
+            protection.RemoveAll();
+            if (!contents && !objects)
+                return;
+            if (!string.IsNullOrEmpty(password))
+                Passwords.Write(protection, password, "", "algorithmName", "hashValue", "saltValue", "spinCount");
+            SheetSections.Flag(protection, "content", contents, false);
+            SheetSections.Flag(protection, "objects", objects, false);
         });
     }
 

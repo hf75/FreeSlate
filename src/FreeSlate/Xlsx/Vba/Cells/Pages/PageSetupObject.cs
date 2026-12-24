@@ -55,9 +55,9 @@ sealed class PageSetupObject(Worksheet sheet) : SheetPart(sheet)
         t.Property("PrintErrors As XlPrintErrors", o => ErrorKinds.Of(o.Setup.Errors), (o, value) => o.Setup = o.Setup with { Errors = ErrorKinds.TryGet(value, out var kind) ? kind : throw ExcelErrors.Invalid() });
 
         // Areas are read with the sign between them that the user's Excel has, and written with it or a comma.
-        t.Property("PrintArea As String", o => string.Join(o.Book.Culture.ListSeparator, o.Sheet.PrintArea.Select(area => new RangeObject(o.Sheet, area).Address())), (o, value) => o.PrintsAsync(value.ToText()));
-        t.Property("PrintTitleRows As String", o => o.Sheet.PrintTitleRows is { } rows ? new RangeObject(o.Sheet, rows).Address() : "", (o, value) => o.RepeatsAsync(value.ToText(), true));
-        t.Property("PrintTitleColumns As String", o => o.Sheet.PrintTitleColumns is { } columns ? new RangeObject(o.Sheet, columns).Address() : "", (o, value) => o.RepeatsAsync(value.ToText(), false));
+        t.Property("PrintArea As String", o => string.Join(o.Book.Culture.ListSeparator, o.WithCells("PrintArea").PrintArea.Select(area => new RangeObject(o.Sheet, area).Address())), (o, value) => o.PrintsAsync(value.ToText()));
+        t.Property("PrintTitleRows As String", o => o.WithCells("PrintTitleRows").PrintTitleRows is { } rows ? new RangeObject(o.Sheet, rows).Address() : "", (o, value) => o.RepeatsAsync(value.ToText(), true));
+        t.Property("PrintTitleColumns As String", o => o.WithCells("PrintTitleColumns").PrintTitleColumns is { } columns ? new RangeObject(o.Sheet, columns).Address() : "", (o, value) => o.RepeatsAsync(value.ToText(), false));
 
         foreach (var place in HeaderPlace.All)
         {
@@ -67,8 +67,12 @@ sealed class PageSetupObject(Worksheet sheet) : SheetPart(sheet)
         t.Get("EvenPage As Page", o => new PageObject(o, HeadedPages.Even));
         t.Get("FirstPage As Page", o => new PageObject(o, HeadedPages.First));
         t.Get("Pages As Pages", o => new PagesObject(o));
-        // Only a chart sheet's page has a size of its chart.
-        t.Property("ChartSize As XlObjectSize", _ => throw ExcelErrors.Mismatch(), (_, _) => throw Refused("ChartSize"));
+        // Only a chart sheet's page has a size of its chart, which stays that of the window whatever is asked for (measured).
+        t.Property("ChartSize As XlObjectSize", o => o.Sheet.Kind == SheetKind.Chart ? 1 : throw ExcelErrors.Mismatch(), (o, _) =>
+        {
+            if (o.Sheet.Kind != SheetKind.Chart)
+                throw Refused("ChartSize");
+        });
         t.Inherits(Shared);
 
         // In points; the paper is no wider than the largest one Excel has.
@@ -94,10 +98,21 @@ sealed class PageSetupObject(Worksheet sheet) : SheetPart(sheet)
                 if (text.ToString().Length > 255)
                     throw ExcelErrors.Failed("A header or footer has no more than 255 characters.");
             }
+            // What only cells have is refused on a chart sheet, or goes for nothing (its scale, its place on the page).
+            if (Sheet.Kind == SheetKind.Chart && Setup is var had)
+            {
+                if ((value.GridLines, value.Headings, value.OverThenDown, value.Quality) != (had.GridLines, had.Headings, had.OverThenDown, had.Quality))
+                    throw Refused(value.OverThenDown != had.OverThenDown ? "Order" : value.Headings != had.Headings ? "PrintHeadings" : value.GridLines != had.GridLines ? "PrintGridlines" : "PrintQuality");
+                if ((value.Errors, value.Notes) != (had.Errors, had.Notes))
+                    throw ExcelErrors.Invalid();
+            }
             if (value != Setup)
                 Sheet.PageSetup = value;
         }
     }
+
+    /// <summary>The sheet, where it has cells to print.</summary>
+    Worksheet WithCells(string property) => Sheet.HasCells ? Sheet : throw ExcelErrors.CannotGet(property, "PageSetup");
 
     /// <summary>The pages the sheet fits on where it is made to, or would where it were.</summary>
     PageFit Fits

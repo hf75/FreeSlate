@@ -10,6 +10,8 @@ static class SheetSections
     /// <summary>A sheet's element as it is now; null where the sheet has none.</summary>
     public static XElement? Find(Worksheet sheet, string name)
     {
+        if (sheet.Kind == SheetKind.Chart)
+            return ChartSheetPart.Find(sheet, name);
         sheet.Load();
         return sheet.Sections.Find(s => s.Name == name && s.Markup != null) is { } section ? SheetMarkup.Parse(section.Markup!) : null;
     }
@@ -18,6 +20,11 @@ static class SheetSections
     /// <param name="quiet">Whether the change is of nothing the sheet is calculated or drawn from (its selection).</param>
     public static void Change(Worksheet sheet, string name, Action<XElement> change, bool quiet = false)
     {
+        if (sheet.Kind == SheetKind.Chart)
+        {
+            ChartSheetPart.Change(sheet, name, change);
+            return;
+        }
         RangeEditor.Ready(sheet);
         var had = sheet.Sections.Exists(s => s.Name == name && s.Markup != null);
         var (section, element) = RangeEditor.Section(sheet, name);

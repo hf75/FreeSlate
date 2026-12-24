@@ -54,8 +54,7 @@ public sealed partial class Worksheet
         return view;
     }
 
-    XElement? ViewsElement => Kind != SheetKind.Chart ? SheetSections.Find(this, "sheetViews")
-        : Part != null && Workbook.Package.Exists(Part) ? Workbook.Package.ReadXml(Part).Root!.Elements().FirstOrDefault(e => e.Name.LocalName == "sheetViews") : null;
+    XElement? ViewsElement => SheetSections.Find(this, "sheetViews");
 
     /// <summary>Gives the sheet the view a new window has of it: from right to left where the first one shows it so, else as of a new sheet (measured with zoom, gridlines, headings, mode and frozen panes).</summary>
     internal void AddView(int window, bool selected) => ChangeViews(views =>
@@ -92,9 +91,7 @@ public sealed partial class Worksheet
 
     void ChangeViews(Action<XElement> change)
     {
-        if (Kind == SheetKind.Chart)
-            ChangeChartViews(change);
-        else if (HasGrid)
+        if (HasGrid || Kind == SheetKind.Chart)
             SheetSections.Change(this, "sheetViews", change);
     }
 }
