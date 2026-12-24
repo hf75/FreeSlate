@@ -4964,7 +4964,7 @@ areas:
           RefreshAll; XmlMaps with import and Range.XPath, themes, several windows of a workbook. What a macro draws,
           charts, pivots and queries is one step of the history, once that has begun (History.Begin). A member that is
           not done raises error 445 with its name, and XlsxCheck vba-members counts them. Checked by the questions in
-          questions/vba/vbaexcel3 (5,636 answers as Excel gives them, 198 otherwise: details, and lines behind one
+          questions/vba/vbaexcel3 (10,739 answers as Excel gives them, 659 otherwise: details, and lines behind one
           that differs) and small "drawn by macros". The objects of charts were asked in three files of them (5,103
           answers as Excel, 461 otherwise), but not those of the kinds since 2016, and bars, pies, doughnuts and
           nets do not mix with other kinds. A text file of a query table is read from the files
