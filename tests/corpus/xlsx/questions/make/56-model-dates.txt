@@ -1,0 +1,133 @@
+# Dates and captions of pivot tables on the data model: groups of dates, filters by periods of any year, names of fields and values.
+== periods of a date
+base P
+given orders 700
+olap "row Orders[Day]" "value sum Orders[Amount]" "group Orders[Day] months quarters years" "mdx"
+== days with their months
+base P
+given orders 60
+olap "row Orders[Day]" "value sum Orders[Amount]" "group Orders[Day] days months" "mdx"
+== years alone
+base P
+given orders 700
+olap "row Orders[Day]" "value sum Orders[Amount]" "group Orders[Day] years" "mdx"
+== hours and minutes and seconds
+base P
+given orders 60
+olap "row Orders[Day]" "value sum Orders[Amount]" "group Orders[Day] hours minutes seconds" "mdx"
+== periods inside another field
+base P
+given orders 700
+olap "row Orders[Item] Orders[Day]" "value sum Orders[Amount]" "layout tabular" "group Orders[Day] quarters years" "mdx"
+== periods inside a field on the columns
+base P
+given orders 700
+olap "column Orders[Item] Orders[Day]" "value sum Orders[Amount]" "set HasAutoFormat false" "group Orders[Day] years"
+== periods around another field
+base P
+given orders 700
+olap "row Orders[Day] Orders[Item]" "value sum Orders[Amount]" "group Orders[Day] quarters years" "mdx"
+== periods on the columns
+base P
+given orders 700
+olap "row Orders[Item]" "column Orders[Day]" "value sum Orders[Amount]" "set HasAutoFormat false" "group Orders[Day] quarters years" "mdx"
+== periods around another field, grouped anew
+base P
+given orders 700
+olap "row Orders[Day] Orders[Item]" "value sum Orders[Amount]" "group Orders[Day] quarters years" "group 'Orders[Day (Jahr)]' months years" "mdx"
+== periods around another field, ungrouped
+base P
+given orders 700
+olap "row Orders[Day] Orders[Item]" "value sum Orders[Amount]" "group Orders[Day] quarters years" "ungroup 'Orders[Day (Jahr)]'" "mdx"
+== days grouped by themselves and by hand
+base P
+given orders 700
+olap "value sum Orders[Amount]" "autogroup Orders[Day]" "group 'Orders[Day (Jahr)]' months" "mdx"
+== periods refreshed
+base P
+given orders 700
+olap "row Orders[Day]" "value sum Orders[Amount]" "group Orders[Day] quarters years" "refresh" "mdx"
+== another field put inside the periods
+base P
+given orders 700
+olap "row Orders[Day]" "value sum Orders[Amount]" "group Orders[Day] quarters years" "row Orders[Item]"
+== grouped anew
+base P
+given orders 700
+olap "row Orders[Day]" "value sum Orders[Amount]" "group Orders[Day] months years" "group Orders[Day] quarters months" "mdx"
+== ungrouped
+base P
+given orders 700
+olap "row Orders[Day]" "value sum Orders[Amount]" "group Orders[Day] months years" "ungroup Orders[Day]" "mdx"
+== periods opened
+base P
+given orders 700
+olap "row Orders[Day]" "value sum Orders[Amount]" "group Orders[Day] quarters years" "open-all 'Orders[Day (Quartal)]'" "mdx"
+== dates of several years by themselves
+base P
+given orders 700
+olap "value sum Orders[Amount]" "autogroup Orders[Day]" "mdx"
+== a year of those by themselves opened
+base P
+given orders 700
+olap "value sum Orders[Amount]" "autogroup Orders[Day]" "open 'Orders[Day (Jahr)]' &[2025]" "mdx"
+== a year and a quarter opened
+base P
+given orders 700
+olap "value sum Orders[Amount]" "autogroup Orders[Day]" "open 'Orders[Day (Jahr)]' &[2025]" "open 'Orders[Day (Quartal)]' &[Quartal2]" "mdx"
+== a year opened and closed
+base P
+given orders 700
+olap "value sum Orders[Amount]" "autogroup Orders[Day]" "open 'Orders[Day (Jahr)]' &[2025]" "closed 'Orders[Day (Jahr)]' &[2025]" "mdx"
+== all years opened but one
+base P
+given orders 700
+olap "value sum Orders[Amount]" "autogroup Orders[Day]" "open-all 'Orders[Day (Jahr)]'" "closed 'Orders[Day (Jahr)]' &[2025]" "mdx"
+== dates of one quarter by themselves
+base P
+given orders 20
+olap "value sum Orders[Amount]" "autogroup Orders[Day]" "mdx"
+== dates of two years by themselves on the columns
+base P
+given orders 100
+olap "row Orders[Item]" "value sum Orders[Amount]" "set HasAutoFormat false" "autogroup Orders[Day] columns" "mdx"
+== the first quarter
+base P
+given shop
+olap "row Dates[Date]" "value [Total]" "period Dates[Date] 53" "mdx"
+== the last quarter
+base P
+given shop
+olap "row Dates[Date]" "value [Total]" "period Dates[Date] 56" "mdx"
+== february
+base P
+given shop
+olap "row Dates[Date]" "value [Total]" "period Dates[Date] 58" "mdx"
+== december beside another field
+base P
+given shop
+olap "row Products[Color]" "column Dates[Date]" "value [Total]" "period Dates[Date] 68" "mdx"
+== captions
+base P
+given shop
+olap "page Regions[Country]" "row Products[Color] Dates[Calendar]" "column Dates[Weekday]" "value [Total]" "layout tabular" "caption Products[Color] Colour" "caption Dates[Calendar][Year] Jahr" "caption Regions[Country] Land" "caption Dates[Weekday] Day" "caption [Total] Turnover"
+== a caption taken back
+base P
+given shop
+olap "row Products[Color] Dates[Year]" "value [Total]" "layout tabular" "caption Products[Color] Colour" "caption Products[Color] ''" "caption Dates[Year] Color"
+== a caption of a value as the measure's
+base P
+given shop
+olap "row Products[Color]" "value [Total]" "caption [Total] Turnover" "caption [Total] Total"
+== a caption of a value as a field's
+base P
+given shop
+olap "row Products[Color]" "value [Total]" "caption [Total] Color"
+== a caption of a value as another value's
+base P
+given shop
+olap "row Products[Color]" "value [Total]" "value [Orders]" "caption [Total] Orders"
+== captions of nothing but blanks
+base P
+given shop
+olap "row Products[Color]" "value [Total]" "caption Products[Color] ' '"

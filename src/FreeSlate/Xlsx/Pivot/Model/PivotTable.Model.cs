@@ -135,7 +135,7 @@ namespace FreeSlate.Xlsx.Pivot
         }
 
         /// <summary>Puts a hierarchy of the model on an axis with all its levels, at a place counted from 1 or behind the others (0), or off its axis (None); part of a change.</summary>
-        void PlaceEntry(ModelEntry entry, PivotAxis axis, int position = 0)
+        internal void PlaceEntry(ModelEntry entry, PivotAxis axis, int position = 0)
         {
             var fields = ModelRenewal.Join(Cache, entry);
             foreach (var field in fields)

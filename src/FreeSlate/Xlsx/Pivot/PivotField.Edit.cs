@@ -95,6 +95,12 @@ public sealed partial class PivotField
                 return;
             }
             var index = Index;
+            // On the data model no text gives the model's own name back, blanks are one, and another field may have the same (measured: make 56).
+            if (Table.IsOnModel && value.Length <= 255)
+            {
+                Change(e => e.SetAttributeValue("name", value.Length == 0 ? null : PivotMarkup.Encode(value)));
+                return;
+            }
             if (value.Trim().Length == 0 || value.Length > 255)
                 throw new ArgumentException("A name in a pivot table has 1 to 255 characters.", nameof(value));
             if (Table.Fields.Any(f => f.Index != index && (string.Equals(f.SourceName, value, StringComparison.OrdinalIgnoreCase) || string.Equals(f.Caption, value, StringComparison.OrdinalIgnoreCase)))

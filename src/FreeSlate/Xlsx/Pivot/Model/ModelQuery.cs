@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Text;
+using FreeSlate.Xlsx.Sorting;
 
 namespace FreeSlate.Xlsx.Pivot;
 
@@ -57,7 +58,7 @@ static class ModelQuery
                 var around = hierarchies[i - 1];
                 if (around.AllClosed)
                     break;
-                var opened = around.Closed[0].Count > 0 ? "{-{" + string.Join(", ", around.Closed[0]) + "}}" : around.Entry!.Field(1) + ".AllMembers";
+                var opened = around.ClosedAtFirst ? "{" + string.Join(", ", around.Open[0]) + "}" : around.Closed[0].Count > 0 ? "{-{" + string.Join(", ", around.Closed[0]) + "}}" : around.Entry!.Field(1) + ".AllMembers";
                 set = $"DrilldownMember({set}, {opened}, {hierarchies[i].Entry!.Unique})";
             }
             set = $"Hierarchize({set})";
@@ -105,7 +106,7 @@ static class ModelQuery
         foreach (var part in view.Sliced.Concat(view.Rows).Concat(view.Columns).Where(p => p.Entry != null && p.Entry != apart && p.Chosen.Count > 0))
             Select(part.Except ? Without(part) : $"({{{string.Join(", ", part.Chosen)}}})");
         foreach (var filter in view.Filters.Where(f => f.Measure == null && f.Entry != apart))
-            Select(Labels(filter));
+            Select(Labels(view, filter));
         // Filters of values do not count for slicers (measured with tables of records).
         foreach (var filter in view.Filters.Where(f => f.Measure != null && apart == null))
             Select(Values(view, filter), $" WHERE ({filter.Measure!.Unique})");
@@ -138,8 +139,28 @@ static class ModelQuery
 
     static string Quoted(string text) => "\"" + text.Replace("\"", "\"\"", StringComparison.Ordinal) + "\"";
 
+    /// <summary>
+    /// The dates of a period: one that moves with the day has its first day and the one after it (measured on 2026-12-24: this week from
+    /// CDate("2026-12-20") to before CDate("2026-12-27"), the year to date from CDate("2026-01-01") to before CDate("2026-12-25")), a quarter or a
+    /// month of any year asks the month (measured: (Month(…)>=4 AND Month(…)&lt;=6), (Month(…)=2)).
+    /// </summary>
+    static string Period(ModelView view, string value, DynamicFilter kind)
+    {
+        if (kind >= DynamicFilter.January)
+            return $"(Month({value})={Number(kind - DynamicFilter.January + 1)})";
+        if (kind >= DynamicFilter.Quarter1)
+            return $"(Month({value})>={Number((kind - DynamicFilter.Quarter1) * 3 + 1)} AND Month({value})<={Number((kind - DynamicFilter.Quarter1) * 3 + 3)})";
+        var (from, to) = FilterColumns.Period(view.Book, kind);
+        return $"({value}>=CDate(\"{Day(from + Shift(view))}\") AND {value}<CDate(\"{Day(to + Shift(view))}\"))";
+
+        static string Number(int number) => number.ToString(CultureInfo.InvariantCulture);
+    }
+
+    /// <summary>The model counts its days from 1900 in every workbook.</summary>
+    static int Shift(ModelView view) => view.Book.Date1904 ? 1462 : 0;
+
     /// <summary>The members of a level whose labels or dates a condition holds for.</summary>
-    static string? Labels(ModelView.Filter filter)
+    static string? Labels(ModelView view, ModelView.Filter filter)
     {
         var (entry, type, first, second) = (filter.Entry, filter.Definition.Type, filter.Definition.Text1 ?? "", filter.Definition.Text2 ?? "");
         var current = entry.Unique + ".CurrentMember";
@@ -167,6 +188,8 @@ static class ModelQuery
             };
             return condition == null ? null : $"Filter({entry.Field(filter.Level)}.AllMembers, {condition})";
         }
+        if (FilterColumns.DynamicKind(type) is { } period and not (DynamicFilter.AboveAverage or DynamicFilter.BelowAverage))
+            return $"Filter({entry.Unique}.Levels({filter.Level.ToString(CultureInfo.InvariantCulture)}).AllMembers, {Period(view, current + ".MemberValue", period)})";
         // Dates are asked by their value, the condition's number is a day.
         var bounds = filter.Definition.Criteria!.Elements().Select(e => PivotMarkup.Double(e, "val")).ToList();
         if (bounds.Count == 0 || bounds.Contains(null))

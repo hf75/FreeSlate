@@ -43,6 +43,17 @@ sealed class PivotWords
     /// <summary>The names of the fields grouping a date by years, quarters, months, days, hours, minutes and seconds.</summary>
     public required string[] Periods { get; init; }
 
+    /// <summary>What the columns the data model gets for dates that are grouped are called by, "Day (Year)": years, quarters … seconds.</summary>
+    public required string[] ModelPeriods { get; init; }
+
+    /// <summary>The word for a quarter in these columns, "Qtr1", and the form of a day.</summary>
+    public required string ModelQuarter { get; init; }
+    public required string ModelDay { get; init; }
+
+    /// <summary>What the hidden columns are called by that months and days are sorted by.</summary>
+    public required string ModelMonthIndex { get; init; }
+    public required string ModelDayIndex { get; init; }
+
     /// <summary>The names of the fields of consolidated ranges: "Row", "Column", "Value" and, for each filter, "Page{0}".</summary>
     public required string Row { get; init; }
     public required string Column { get; init; }
@@ -85,6 +96,12 @@ sealed class PivotWords
         Quarter = "Qtr{0}",
         Group = "Group",
         Periods = ["Years", "Quarters", "Months", "Days", "Hours", "Minutes", "Seconds"],
+        // Known of English Excel, not measured.
+        ModelPeriods = ["Year", "Quarter", "Month", "Day", "Hour", "Minute", "Second"],
+        ModelQuarter = "Qtr",
+        ModelDay = "d-MMM",
+        ModelMonthIndex = "Month Index",
+        ModelDayIndex = "Day Index",
         Row = "Row",
         Column = "Column",
         Value = "Value",
@@ -122,6 +139,11 @@ sealed class PivotWords
         Quarter = "Qrtl{0}",
         Group = "Gruppe",
         Periods = ["Jahre", "Quartale", "Monate", "Tage", "Stunden", "Minuten", "Sekunden"],
+        ModelPeriods = ["Jahr", "Quartal", "Monat", "Tag", "Stunde", "Minute", "Sekunde"],
+        ModelQuarter = "Quartal",
+        ModelDay = "d.MMM",
+        ModelMonthIndex = "Monatsindex",
+        ModelDayIndex = "Tagesindex",
         Row = "Zeile",
         Column = "Spalte",
         Value = "Wert",

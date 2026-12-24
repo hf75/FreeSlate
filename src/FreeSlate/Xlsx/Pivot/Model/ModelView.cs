@@ -18,7 +18,7 @@ sealed class ModelView
 
         public FieldDefinition[] Levels = [];
 
-        /// <summary>For each level the members opened one by one, of a hierarchy made of columns, and those closed, of a column.</summary>
+        /// <summary>For each level the members opened one by one, and those closed, of a column.</summary>
         public List<string>[] Open = [], Closed = [];
 
         /// <summary>The members chosen by hand, whether they are those left out, and whether several may be chosen where the hierarchy is a filter above the table.</summary>
@@ -35,8 +35,11 @@ sealed class ModelView
         public string? Shown(Workbook book) => Alone is { } one ? PivotTable.Members(book, Entry!, ModelRenewal.LevelOf(Entry!, one)).Find(m => m.UniqueName == one)?.Caption ?? ""
             : Several && Chosen.Count > 0 ? null : PageCaption;
 
-        /// <summary>Whether the items of a column show nothing of the fields inside it, those that will come neither (measured: "items closed altogether").</summary>
-        public bool AllClosed => Entry is { IsMade: false } && Levels.Length > 0 && Levels[0].Element!.Attribute("dataSourceSort") != null && !PivotMarkup.Flag(Levels[0].Element!, "defaultAttributeDrillState", false);
+        /// <summary>Whether no item of a column shows anything of the fields inside it (measured: "items closed altogether").</summary>
+        public bool AllClosed => ClosedAtFirst && Open[0].Count == 0;
+
+        /// <summary>Whether the items of a column are closed but for those opened one by one, those that will come, too (measured: make 56, "a year of those by themselves opened").</summary>
+        public bool ClosedAtFirst => Entry is { IsMade: false } && Levels.Length > 0 && Levels[0].Element!.Attribute("dataSourceSort") != null && !PivotMarkup.Flag(Levels[0].Element!, "defaultAttributeDrillState", false);
 
         /// <summary>Whether all members of a level (from 1) show what is below them.</summary>
         public bool Opened(int level) => level < Levels.Length && PivotMarkup.Flag(Levels[level].Element!, "allDrilled", false);
@@ -63,6 +66,9 @@ sealed class ModelView
     public Dictionary<string, XElement> Hierarchies = new(StringComparer.OrdinalIgnoreCase);
 
     public required PivotDefinition Definition;
+
+    /// <summary>The workbook, whose clock tells the periods that move with the day.</summary>
+    public required Workbook Book;
 
     /// <summary>Whether the table shows nothing yet.</summary>
     public bool IsEmpty => Rows.Count + Columns.Count + Pages.Count + Data.Count == 0;
@@ -96,7 +102,7 @@ sealed class ModelView
     public static ModelView Read(PivotTable table, ModelFields fields)
     {
         var (definition, cache, main) = (table.Definition, table.Cache, table.Main);
-        var view = new ModelView { Definition = definition };
+        var view = new ModelView { Definition = definition, Book = table.Workbook };
         var listed = Listed(cache);
         var place = 0;
         foreach (var hierarchy in table.Root.Element(main + "pivotHierarchies")?.Elements(main + "pivotHierarchy") ?? [])
@@ -184,10 +190,11 @@ sealed class ModelView
                     if (item.Type != "data" || (uint)item.Index >= (uint)names.Length)
                         continue;
                     var name = names[item.Index];
-                    if (PivotMarkup.Flag(item.Element!, "d", false))
-                        part.Open[i].Add(name);
                     // An item is closed as those of other tables are, too.
-                    if (!PivotMarkup.Flag(item.Element!, "e", true) || !item.ShowDetail)
+                    var closed = !PivotMarkup.Flag(item.Element!, "e", true) || !item.ShowDetail;
+                    if (entry.IsMade ? PivotMarkup.Flag(item.Element!, "d", false) : !closed)
+                        part.Open[i].Add(name);
+                    if (closed)
                         part.Closed[i].Add(name);
                     if (PivotMarkup.Flag(item.Element!, "s", false))
                         marked.Add(name);

@@ -1,5 +1,6 @@
 using System.Xml.Linq;
 using FreeSlate.Xlsx.Model;
+using FreeSlate.Xlsx.Sorting;
 
 namespace FreeSlate.Xlsx.Pivot;
 
@@ -141,7 +142,7 @@ static class ModelRenewal
                 used[entry.Unique] = places = [];
             places.Add(i);
             var field = new XElement(main + "cacheField", new XAttribute("name", PivotMarkup.Encode(name)), new XAttribute("caption", PivotMarkup.Encode(entry.FieldCaption(level))),
-                new XAttribute("numFmtId", "0"), new XAttribute("hierarchy", fields.Place(entry.Unique)), new XAttribute("level", entry.IsMeasure ? 32767 : level));
+                new XAttribute("numFmtId", "0"), fields.Place(entry.Unique) is not 0 and var hierarchy ? new XAttribute("hierarchy", hierarchy) : null, new XAttribute("level", entry.IsMeasure ? 32767 : level));
             if (!entry.IsMeasure)
             {
                 if (members[i].Count == 0)
@@ -233,7 +234,7 @@ static class ModelRenewal
                     item.SetAttributeValue("x", PivotMarkup.Text(x));
                     if (entry.IsMade && level <= part.Open.Length && !part.Opened(level) && part.Open[level - 1].Contains(member.UniqueName))
                         item.SetAttributeValue("d", "1");
-                    if (!entry.IsMade && (part.Closed[0].Contains(member.UniqueName) || part.AllClosed))
+                    if (!entry.IsMade && (part.ClosedAtFirst ? !part.Open[0].Contains(member.UniqueName) : part.Closed[0].Contains(member.UniqueName)))
                         item.SetAttributeValue("e", "0");
                     list!.Add(item);
                 }
@@ -252,6 +253,16 @@ static class ModelRenewal
             }
             moved[from[i]] = [.. items.Select(item => item.Type == "data" ? (uint)item.Index < (uint)before[from[i]].Length ? byName.GetValueOrDefault(before[from[i]][item.Index], -1) : -1
                 : written.FindIndex(w => (string?)w.Attribute("t") == item.Type))];
+        }
+        // A period that moves with the day notes its bounds, as they were when it was asked last (measured: val="46357" maxVal="46388" of this month).
+        foreach (var filter in view.Filters.Where(f => f.Definition.Criteria!.Name.LocalName == "dynamicFilter"))
+        {
+            if (FilterColumns.DynamicKind(filter.Definition.Type) is { } period and < DynamicFilter.Quarter1)
+            {
+                var (from1, to1) = FilterColumns.Period(table.Workbook, period);
+                filter.Definition.Criteria!.SetAttributeValue("val", PivotMarkup.Text(from1));
+                filter.Definition.Criteria.SetAttributeValue("maxVal", PivotMarkup.Text(to1));
+            }
         }
         // The filters of what the table no longer shows go.
         foreach (var filter in root.Element(main + "filters")?.Elements(main + "filter").ToList() ?? [])

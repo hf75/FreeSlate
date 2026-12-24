@@ -1948,12 +1948,14 @@ areas:
           value, date and top filters, orders, shares, items without data, slicers and timelines.
           PivotTable.ShowDetails puts the rows behind a value on a sheet, ConvertToFormulas makes cube functions of a
           report. GETPIVOTDATA finds values by the names of MDX (Pivot/Model/ModelLookup), and PivotTable.DataFormula
-          gives the call Excel writes for a value somebody points at, for tables of records too. Each layout asks the
-          model in MDX (PivotTable.Mdx). Held against Excel by the scripts make/41-model-pivots and
-          make/55-model-lookup, and without it by `XlsxCheck small modelpivots` and `small modelmore`. Reports on other OLAP cubes are shown
-          with the cells the file has; a layout takes their items and values from Workbook.PivotAnswers. Left: named
-          sets, pictures of key figures, groups of dates made in the model, member properties, period filters that
-          move with the day.
+          gives the call Excel writes for a value somebody points at, for tables of records too. GroupDates and
+          PivotTable.AddDateFields have the model tell the years, quarters and months of a column of dates, in
+          calculated columns with Excel's names and formulas that the workbook lists (x16:modelTimeGroupings); filters
+          for periods that move with the day ask for them again when the table is refreshed (Pivot/Model/ModelDates).
+          Each layout asks the model in MDX (PivotTable.Mdx). Held against Excel by the scripts make/41-model-pivots,
+          make/55-model-lookup and make/56-model-dates, and without it by `XlsxCheck small modelpivots` and `small
+          modelmore`. Reports on other OLAP cubes are shown with the cells the file has; a layout takes their items and
+          values from Workbook.PivotAnswers. Left: named sets, pictures of key figures, member properties.
 
       - id: pivot.whatIf
         title: What-if analysis on OLAP pivot tables

@@ -41,7 +41,7 @@ sealed class ModelEntry
 
 /// <summary>
 /// What pivot tables on the data model can show, in the order Excel lists it in their caches (measured: make 41): the columns and hierarchies of
-/// the tables that are seen, by table and name, then the hidden ones, the measures that are seen in the order of the model, a count of the rows of
+/// the tables that are seen, table by table, then the hidden ones, the measures that are seen in the order of the model, a count of the rows of
 /// each table, and the hidden measures, those Excel made itself among them.
 /// </summary>
 sealed class ModelFields
@@ -65,7 +65,11 @@ sealed class ModelFields
             var hidden = table.Hidden || (hierarchy.IsMade ? table.Hierarchies.FirstOrDefault(h => Cube.Same(h.Name, hierarchy.Name))?.Hidden == true : hierarchy.Levels[1].Column!.Model!.Hidden);
             hierarchies.Add(new ModelEntry { Unique = hierarchy.UniqueName, Caption = hierarchy.Name, Table = table, Hidden = hidden, Hierarchy = hierarchy });
         }
-        Entries.AddRange(hierarchies.OrderBy(h => h.Hidden).ThenBy(h => h.Table!.Name, StringComparer.OrdinalIgnoreCase).ThenBy(h => h.Caption, StringComparer.OrdinalIgnoreCase));
+        // In the order of the model, or by name where one of its tables is hidden (measured: make 56 and the shop of make 41 without its hidden table).
+        // Between the columns the hierarchies made of them have places nobody saw a rule in: here they stand behind.
+        var named = model.Tables.Any(t => t.Hidden);
+        Entries.AddRange(hierarchies.OrderBy(h => h.Hidden).ThenBy(h => h.Table!.Name, StringComparer.OrdinalIgnoreCase)
+            .ThenBy(h => named ? 0 : h.IsMade ? int.MaxValue : IndexOf(h.Table!.Columns, h.Hierarchy!.Levels[1].Column!.Model!)).ThenBy(h => h.Caption, StringComparer.OrdinalIgnoreCase));
         var measures = model.Tables.SelectMany(t => t.Measures).ToList();
         Entries.AddRange(measures.Where(m => !m.Hidden).Select(Of));
         Entries.AddRange(model.Tables.Select(t => new ModelEntry { Unique = $"[Measures].{Cube.Bracket("__XL_Count " + t.Name)}", Caption = "__XL_Count " + t.Name, Table = t, Hidden = true }));
@@ -73,6 +77,16 @@ sealed class ModelFields
         Entries.AddRange(measures.Where(m => m.Hidden).Select(Of));
         for (var i = 0; i < Entries.Count; i++)
             places.TryAdd(Entries[i].Unique, i);
+
+        static int IndexOf(IReadOnlyList<ModelColumn> columns, ModelColumn column)
+        {
+            for (var i = 0; i < columns.Count; i++)
+            {
+                if (columns[i] == column)
+                    return i;
+            }
+            return columns.Count;
+        }
 
         static ModelEntry Of(ModelMeasure measure) =>
             new() { Unique = $"[Measures].{Cube.Bracket(measure.Name)}", Caption = measure.Name, Table = measure.Table, Hidden = measure.Hidden, Measure = measure };
@@ -93,6 +107,8 @@ sealed class ModelFields
     public int Place(string unique) => places.GetValueOrDefault(unique, -1);
 
     public ModelEntry Of(ModelMeasure measure) => this[$"[Measures].{Cube.Bracket(measure.Name)}"]!;
+
+    public ModelEntry Of(ModelColumn column) => this[$"{Cube.Bracket(column.Table.Name)}.{Cube.Bracket(column.Name)}"]!;
 
     public ModelEntry? this[string unique] => places.TryGetValue(unique, out var place) ? Entries[place] : null;
 

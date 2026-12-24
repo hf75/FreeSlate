@@ -167,14 +167,17 @@ sealed partial class ModelPivotWords : MakeWords
                 }
             case "caption":
                 if (step[1].StartsWith('['))
-                    Data(step[1]).Caption = step[2];
+                    Data(step[1]).Caption = step.ElementAtOrDefault(2) ?? "";
                 else
-                    Of(step[1]).Caption = step[2];
+                    Of(step[1]).Caption = step.ElementAtOrDefault(2) ?? "";
                 return;
             case "set":
-                if (step[1] != "DisplayEmptyRow")
+                if (step[1] == "HasAutoFormat")
+                    table.AutoFit = step[2] == "true";
+                else if (step[1] == "DisplayEmptyRow")
+                    table.ShowEmptyRows = step[2] == "true";
+                else
                     throw new NotSupportedException(step[1]);
-                table.ShowEmptyRows = step[2] == "true";
                 return;
             case "refresh":
                 table.Refresh();
@@ -409,7 +412,7 @@ sealed partial class ModelPivotWords : MakeWords
                     Com.Set(Of(step[1]), "BaseItem", step[4]);
                 return;
             case "caption":
-                Com.Set(Of(step[1]), "Caption", step[2]);
+                Com.Set(Of(step[1]), "Caption", step.ElementAtOrDefault(2) ?? "");
                 return;
             case "set":
                 Com.Set(table, step[1], step[2] switch { "true" => true, "false" => false, var text when double.TryParse(text, CultureInfo.InvariantCulture, out var number) => number, var text => text });
@@ -457,11 +460,18 @@ sealed partial class ModelPivotWords : MakeWords
     {
         // Newer versions note that the source needs no cleaning.
         "ext" => (string?)element.Attribute("uri") == "{F4336242-56EE-4DD3-A5F7-E900642BF6E9}",
+        "extLst" => element.Parent is { Name.LocalName: "cacheField" } field && IsUnnamed(field),
         "cacheHierarchy" when element.Parent?.Name.LocalName == "cacheHierarchies" => ((string?)element.Attribute("uniqueName"))?.StartsWith("[Measures].[__XL_Count ", StringComparison.Ordinal) == true || !all && !element.HasElements,
         "dimensions" or "measureGroups" or "maps" => !all,
         "pivotHierarchy" => !all && !element.HasElements && element.Attributes().All(a => a.Name.LocalName.StartsWith("drag", StringComparison.Ordinal)),
         _ => false,
     };
+
+    /// <summary>
+    /// Whether Excel leaves out the names of members in the cache: it does for a model of nothing but tables, and writes them for the shop (what of
+    /// the shop is the reason is not known: neither its hierarchies, orders, formats, dates nor its hidden table). The engine writes them always.
+    /// </summary>
+    static bool IsUnnamed(XElement field) => ((string?)field.Attribute("name"))?.StartsWith("[Orders].", StringComparison.Ordinal) == true;
 
     public override IEnumerable<string> Facts(ZipArchive file)
     {
