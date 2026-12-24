@@ -2363,7 +2363,10 @@ areas:
         difficulty: 2
         status: partial
         strategy: >-
-          The picture the file keeps is drawn on screen and paper. ActiveXControl names the kind, the program and, by
+          The picture the file keeps is drawn on screen and paper. That of a control nobody changes stays the one Excel
+          made; a control that is changed, by a program or a macro, or gets another size is drawn anew from its
+          properties by the painter of dialogs, and the drawing goes into the file as an enhanced metafile
+          (ControlPictures). ActiveXControl names the kind, the program and, by
           their names, the properties of the controls of Forms 2.0, read and written through Vba/Forms (VbaControl):
           caption, value, linked cell, input range, whether it is enabled and so on; a value set goes to the linked
           cell, and the option buttons of a group switch each other off. Checked by small embedded with the check
@@ -2373,10 +2376,13 @@ areas:
           them (engine.seam.vba). The procedures of the sheet's module hear them (Go_Click), so do classes
           (WithEvents), and macros reach them as Sheet1.Go, Me.Go and OLEObjects("Go").Object. The linked cell and the
           input range go both ways; what macros and the user change goes into the file at the end of the run, within
-          the same step of the history. Checked by small sheet-forms. Still to do: making new controls
-          (OLEObjects.Add), and a new picture for the paper, which stays the one Excel made last.
+          the same step of the history. Checked by small sheet-forms and small activex. Still to do: making new controls
+          (OLEObjects.Add).
         office: >-
-          Not measured: the Excel at hand starts no ActiveX controls. What the values mean follows [MS-OFORMS]; looks,
+          Excel opens workbooks with the new pictures without a repair and keeps them, in .xlsx, .xlsb and .xls (activex
+          ask). Not measured: the Excel at hand starts no ActiveX controls. Beside the pictures Excel kept in 32 workbooks,
+          557 of 725 tiles over 94 controls look the same; the rest is mostly the colors and letters of the Windows versions
+          they were made with (activex looks). What the values mean follows [MS-OFORMS]; looks,
           events and their order are those measured in dialogs, with GotFocus and LostFocus, which Microsoft's
           documentation names, where a dialog has Enter and Exit.
 

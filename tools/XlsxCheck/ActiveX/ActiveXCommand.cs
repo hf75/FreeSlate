@@ -3,7 +3,9 @@ using System.Runtime.InteropServices;
 using System.Runtime.Versioning;
 using FreeSlate;
 using FreeSlate.Xlsx;
+using FreeSlate.Skia;
 using XlsxCheck.Excel;
+using XlsxCheck.View;
 
 namespace XlsxCheck.ActiveX;
 
@@ -15,8 +17,8 @@ sealed class ActiveXCommand : ICheckCommand
 {
     public string Name => "activex";
 
-    public string Help => "activex list files: what the engine reads of the ActiveX controls in workbooks of any format; "
-        + "convert in out: writes a workbook in the format of the other name; ask files: Excel opens workbooks without macros, says what objects it finds, and saves each again beside it (.excel.xlsx, with --xls also .excel.xls)";
+    public string Help => "activex list files: what the engine reads of the ActiveX controls in workbooks of any format, with --all every property; "
+        + "looks files: the pictures Excel kept of controls beside those the engine makes, --out=folder keeps both; convert in out: writes a workbook in the format of the other name, with --draw after making the pictures of its controls anew; ask files: Excel opens workbooks without macros, says what objects it finds, and saves each again beside it (.excel.xlsx, with --xls also .excel.xls)";
 
     public int Run(List<string> words, List<string> options)
     {
@@ -24,10 +26,19 @@ sealed class ActiveXCommand : ICheckCommand
         switch (words.FirstOrDefault())
         {
             case "list":
-                return List(files);
+                return List(files, options.Contains("--all"));
+            case "looks":
+                return Looks(files, options.Find(o => o.StartsWith("--out=", StringComparison.Ordinal))?[6..]);
             case "convert" when words is [_, var from, var to]:
                 using (var book = Workbook.Open(File.ReadAllBytes(from)))
+                {
+                    if (options.Contains("--draw"))
+                    {
+                        foreach (var control in book.Sheets.SelectMany(s => s.Drawings).Select(d => d.ActiveX).OfType<ActiveXControl>())
+                            control.Draw();
+                    }
                     File.WriteAllBytes(to, book.ToArray(Path.GetExtension(to).ToLowerInvariant() switch { ".xls" => WorkbookFormat.Excel97, ".xlsb" => WorkbookFormat.Binary, _ => WorkbookFormat.OpenXml }));
+                }
                 return 0;
             case "ask" when OperatingSystem.IsWindows():
                 return Ask(files, options.Contains("--xls"));
@@ -37,7 +48,7 @@ sealed class ActiveXCommand : ICheckCommand
         }
     }
 
-    static int List(List<string> files)
+    static int List(List<string> files, bool all)
     {
         var (books, controls, unknown) = (0, 0, 0);
         foreach (var file in files)
@@ -56,6 +67,8 @@ sealed class ActiveXCommand : ICheckCommand
                         unknown++;
                     Console.WriteLine(string.Create(CultureInfo.InvariantCulture, $"  [{sheet.Name}] {drawing.Name} {active.ProgramId}{(active.ProgramId.Length == 0 ? active.ClassId : "")} at {drawing.Left:0.#},{drawing.Top:0.#} {drawing.Width:0.#} by {drawing.Height:0.#} {drawing.Placement}{(drawing.Hidden ? " hidden" : "")}"
                         + $"{(active.LinkedCell.Length > 0 ? " cell " + active.LinkedCell : "")}{(active.InputRange.Length > 0 ? " entries " + active.InputRange : "")} \"{active.Caption}\" = {active.Value ?? "nothing"} picture {drawing.Picture?.Length ?? 0}"));
+                    if (all)
+                        Console.WriteLine("    " + string.Join(' ', active.PropertyNames.Select(p => active[p] is var value && value is int number ? $"{p}={number:X}" : $"{p}={value}")));
                 }
             }
             catch (Exception e) when (e is InvalidDataException or IOException or InvalidOperationException or NotSupportedException or FormatException)
@@ -64,6 +77,59 @@ sealed class ActiveXCommand : ICheckCommand
             }
         }
         Console.WriteLine($"activex list: {books} of {files.Count} workbooks with {controls} controls, {unknown} of other programs or unread");
+        return 0;
+    }
+
+    /// <summary>
+    /// The pictures Excel kept of controls beside those the engine makes of what the controls say: a window with one and with the other, and how
+    /// many of the tiles over the controls look the same.
+    /// </summary>
+    static int Looks(List<string> files, string? folder)
+    {
+        var (all, tiles, right) = (0, 0, 0);
+        var kinds = new SortedDictionary<string, (int Controls, int Tiles, int Right)>(StringComparer.Ordinal);
+        foreach (var file in files)
+        {
+            using var book = Workbook.Open(File.ReadAllBytes(file));
+            foreach (var sheet in book.Sheets)
+            {
+                var left = sheet.Drawings.Where(d => d is { Hidden: false, Picture: not null, ActiveX.Kind: not FreeSlate.Vba.VbaControlKind.Other }).ToList();
+                for (var turn = 1; left.Count > 0; turn++)
+                {
+                    var window = new SheetWindow(sheet, ViewCheck.Width, ViewCheck.Height) { Zoom = 100, ShowSelection = false };
+                    window.ScrollTo(left[0].Cells.Row, left[0].Cells.Column);
+                    var places = left.Select(d => (Drawing: d, Place: window.Bounds(d))).Where(p => p.Drawing == left[0] || p.Place is { X: > 0, Y: > 0, Right: < ViewCheck.Width, Bottom: < ViewCheck.Height }).ToList();
+                    left.RemoveAll(d => places.Exists(p => p.Drawing == d));
+                    var before = SkiaScene.Png(window.Paint());
+                    foreach (var (drawing, _) in places)
+                        drawing.ActiveX!.Draw();
+                    window = new SheetWindow(sheet, ViewCheck.Width, ViewCheck.Height) { Zoom = 100, ShowSelection = false };
+                    window.ScrollTo(places[0].Drawing.Cells.Row, places[0].Drawing.Cells.Column);
+                    var after = SkiaScene.Png(window.Paint());
+                    foreach (var (drawing, place) in places)
+                    {
+                        if (place == null)
+                            continue;
+                        var (count, same, _) = ViewCheck.Compare(ViewCheck.Gray(before), ViewCheck.Gray(after), [place.Value]);
+                        (all, tiles, right) = (all + 1, tiles + count, right + same);
+                        var kind = drawing.ActiveX!.Kind.ToString();
+                        var known = kinds.GetValueOrDefault(kind);
+                        kinds[kind] = (known.Controls + 1, known.Tiles + count, known.Right + same);
+                        if (same < count)
+                            Console.WriteLine($"  {Path.GetFileName(file)} [{sheet.Name}] {drawing.Name} {kind}: {same} of {count}");
+                    }
+                    if (folder != null)
+                    {
+                        Directory.CreateDirectory(folder);
+                        File.WriteAllBytes(Path.Combine(folder, $"{Path.GetFileName(file)}-{sheet.Index + 1}-{turn}-excel.png"), before);
+                        File.WriteAllBytes(Path.Combine(folder, $"{Path.GetFileName(file)}-{sheet.Index + 1}-{turn}-engine.png"), after);
+                    }
+                }
+            }
+        }
+        foreach (var (kind, (controls, count, same)) in kinds)
+            Console.WriteLine($"{kind}: {controls} controls, {same} of {count} tiles");
+        Console.WriteLine($"activex looks: {all} controls, {right} of {tiles} tiles as in the picture Excel kept");
         return 0;
     }
 

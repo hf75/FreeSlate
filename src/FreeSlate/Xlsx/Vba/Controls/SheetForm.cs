@@ -21,7 +21,7 @@ sealed class SheetForm
     internal SheetForm(Worksheet sheet, VbaMachine machine)
     {
         (this.sheet, Machine) = (sheet, machine);
-        Dialog = new Dialog(machine.Dialogs, ExcelApplication.Of(sheet.Workbook).ObjectOf(sheet), machine.Cells);
+        Dialog = new Dialog(machine.Dialogs, ExcelApplication.Of(sheet.Workbook).ObjectOf(sheet), new ControlBinder(sheet));
     }
 
     internal VbaMachine Machine { get; }

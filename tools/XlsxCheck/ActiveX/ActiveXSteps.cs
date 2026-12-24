@@ -1,6 +1,10 @@
 using System.Globalization;
+using System.Text;
+using System.Text.RegularExpressions;
+using System.Xml.Linq;
 using FreeSlate;
 using FreeSlate.Opc;
+using FreeSlate.Rendering;
 using FreeSlate.Vba;
 using FreeSlate.Xlsx;
 using XlsxCheck.Vba;
@@ -18,6 +22,7 @@ public sealed partial class ActiveXSteps : SmallSteps
     public override void Run(string folder)
     {
         OldFiles();
+        Looks();
     }
 
     static string Text(FormattableString text) => text.ToString(CultureInfo.InvariantCulture);
@@ -93,5 +98,78 @@ public sealed partial class ActiveXSteps : SmallSteps
         // Behind a password the contents of controls are not written, for everybody could read them.
         using var secret = Workbook.Open(made.Book.ToArray(WorkbookFormat.Excel97, "secret"), "secret");
         Is("a file with a password", 0, Controls(secret.Sheets[0]).Count);
+    }
+
+    static IEnumerable<SceneItem> All(IEnumerable<SceneItem> items) => items.SelectMany(item => item is IHoldsItems inner ? All(inner.Items) : [item]);
+
+    /// <summary>The words a sheet's window shows, and those of its printed pages.</summary>
+    static string Words(Worksheet sheet, bool printed = false) =>
+        string.Join('|', (printed ? sheet.Workbook.Pages(sheet.Name) : [new SheetWindow(sheet, 1200, 700).Paint()]).SelectMany(p => All(p.Items)).Select(item => item switch
+        {
+            TextItem text => text.Text,
+            // A picture that fills a shape, a metafile among them, stands in what the scene defines.
+            DefsItem { Markup: var markup } => string.Join('|', Shown().Matches(markup).Select(m => Drawn(m.Groups[1].Value)).Where(t => t.Length > 0)),
+            _ => "",
+        }).Where(t => t.Length > 0));
+
+    [GeneratedRegex("<image [^>]*href=\"([^\"]+)\"")]
+    private static partial Regex Shown();
+
+    /// <summary>The words in a metafile as a scene has it.</summary>
+    static string Drawn(string source) =>
+        Pictures.Get(source) is ("image/svg+xml", var svg) ? string.Join('|', XDocument.Parse(Encoding.UTF8.GetString(svg)).Descendants().Where(e => e.Name.LocalName == "text").Select(e => e.Value)) : "";
+
+    static string Kind(byte[]? picture) => picture == null ? "none" : picture.Length > 44 && picture.AsSpan(40, 4).SequenceEqual(" EMF"u8) ? "metafile" : "another";
+
+    /// <summary>What becomes of the picture the file keeps of a control.</summary>
+    void Looks()
+    {
+        using var book = SheetFormSteps.Make().Book;
+        var sheet = book.Sheets[0];
+        var (go, word) = (SheetFormSteps.Control(sheet, "Go"), SheetFormSteps.Control(sheet, "Word"));
+        var other = word.Drawing.Picture!;
+        book.History.Begin("first");
+        go.Caption = "Start here";
+        Is("one that is changed is drawn", ("metafile", true), (Kind(go.Drawing.Picture), other.AsSpan().SequenceEqual(word.Drawing.Picture)));
+        Is("in the window and on paper", (true, true), (Words(sheet).Contains("Start here", StringComparison.Ordinal), Words(sheet, printed: true).Contains("Start here", StringComparison.Ordinal)));
+
+
+        var first = go.Drawing.Picture!;
+        var parts = Media(book);
+        book.History.Begin("second");
+        go.Caption = "Go on";
+        go["Accelerator"] = "o";
+        go["BackColor"] = 0x00FFFF;
+        Is("the picture before goes", parts, Media(book));
+        Is("its words are the new ones", (true, false), (Words(sheet).Contains("on", StringComparison.Ordinal), Words(sheet).Contains("Start", StringComparison.Ordinal)));
+        var second = go.Drawing.Picture!;
+        foreach (var format in (WorkbookFormat[])[WorkbookFormat.OpenXml, WorkbookFormat.Binary, WorkbookFormat.Excel97])
+        {
+            using var read = Workbook.Open(book.ToArray(format));
+            var kept = SheetFormSteps.Control(read.Sheets[0], "Go");
+            Is($"it is saved as {format}", (true, "Go on"), (kept.Drawing.Picture!.AsSpan().SequenceEqual(second), kept.Caption));
+        }
+        book.History.Undo();
+        Is("undone", (true, "Start here"), (go.Drawing.Picture!.AsSpan().SequenceEqual(first), go.Caption));
+        book.History.Redo();
+        Is("done again", true, SheetFormSteps.Control(sheet, "Go").Drawing.Picture!.AsSpan().SequenceEqual(second));
+        // The control goes by its own size, not by that of its picture alone.
+        go = SheetFormSteps.Control(sheet, "Go");
+        (go.Drawing.Width, go.Drawing.Height) = (144, 48);
+        Is("a larger one has a larger picture", (192, 64), Size(go.Drawing.Picture!));
+        Is("and says its size", (5080, 1693), go.Control!.Extent);
+        go.Drawing.Left += 12;
+        var moved = go.Drawing.Picture!;
+        Is("one that is moved keeps its picture", (192, 64), Size(moved));
+        // A list shows what its cells hold.
+        var choice = sheet.Drawings.First(d => d.Name == "Choice");
+        Is("a combo box shows its text alone", false, Words(sheet).Split('|').Count(w => w == "Red") > 1);
+        choice.ActiveX!.Value = "Green";
+        Is("the text it is given", 2, Words(sheet).Split('|').Count(w => w == "Green"));
+
+        static int Media(Workbook book) => book.Package.PartNames.Count(n => n.StartsWith("/xl/media/", StringComparison.OrdinalIgnoreCase));
+
+        // The bounds of the metafile, in pixels of its device.
+        static (int, int) Size(byte[] picture) => (BitConverter.ToInt32(picture, 16) + 1, BitConverter.ToInt32(picture, 20) + 1);
     }
 }
