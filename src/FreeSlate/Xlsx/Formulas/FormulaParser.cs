@@ -621,7 +621,7 @@ sealed partial class FormulaParser
 
     static bool IsNameStart(char c) => char.IsLetter(c) || c is '_' or '\\';
     // The middle dots of Japanese words are letters to Excel.
-    static bool IsNameChar(char c) => char.IsLetterOrDigit(c) || c is '_' or '.' or '\\' or '?' or '\u30FB' or '\uFF65';
+    internal static bool IsNameChar(char c) => char.IsLetterOrDigit(c) || c is '_' or '.' or '\\' or '?' or '\u30FB' or '\uFF65';
 
     /// <summary>
     /// Whether a word is a cell, points and a cell, and at most points and more behind them (A1.B2, A1..B2, A1...B2,

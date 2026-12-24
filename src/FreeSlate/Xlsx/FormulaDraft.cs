@@ -407,6 +407,8 @@ public sealed partial class FormulaDraft
                 Add(FormulaTokenKind.Number, start, at);
             else if (c == '#')
                 Hash(start, out at);
+            else if ((c is '\'' or '_' || char.IsLetter(c)) && OtherProgram(start, out at))
+                Add(FormulaTokenKind.Name, start, at);
             else if (c is '[' or '\'' or '_' or '\\' || char.IsLetter(c))
                 Word(start, out at);
             else if (c is '+' or '-' or '*' or '/' or '^' or '&' or '=' or '<' or '>' or '%' or ':' or '@')
@@ -485,6 +487,33 @@ public sealed partial class FormulaDraft
         while (at < Text.Length && (char.IsLetter(Text[at]) || Text[at] is '/' or '!'))
             at++;
         Add(FormulaTokenKind.Unknown, start, at);
+    }
+
+    /// <summary>
+    /// What another program gives (DDE), one name from the program to the item, also while it is still being typed:
+    /// Prices|Bank!Euro, Excel|'[a b.xlsx]Sheet1'!'R1C1'.
+    /// </summary>
+    bool OtherProgram(int start, out int at)
+    {
+        at = Part(start);
+        if (at >= Text.Length || Text[at] != '|')
+            return false;
+        at++;
+        if (at < Text.Length && Text[at] == '[' && Text.IndexOf(']', at) is > 0 and var close)
+            at = close + 1;
+        at = Part(at);
+        if (at < Text.Length && Text[at] == '!')
+            at = Part(at + 1);
+        return true;
+
+        int Part(int from)
+        {
+            if (from < Text.Length && Text[from] == '\'')
+                return Quoted(from, '\'');
+            while (from < Text.Length && FormulaParser.IsNameChar(Text[from]))
+                from++;
+            return from;
+        }
     }
 
     bool Number(int start, out int at)
