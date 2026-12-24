@@ -37,6 +37,7 @@ public sealed partial class DefinedNames
         SheetEdits.Charts(book, renaming);
         index.Remove((name.Name, name.Sheet));
         name.Name = to;
+        Latest(name);
         index[(to, name.Sheet)] = name;
         book.NamesChanged();
     }

@@ -1,0 +1,147 @@
+# Several columns beside the one that is filled.
+
+== two names
+| John | Smith |
+| Ann | Miller |
+| Peter | van Dyck |
+| Bob | |
+| | Lee |
+| mary | JONES |
+? C1=John Smith
+> C2=Ann Miller | C3=Peter van Dyck | C4=Bob\s | C5=\sLee | C6=mary JONES
+? C1=Smith, John
+> C2=Miller, Ann | C3=van Dyck, Peter | C4=, Bob | C5=Lee,\s | C6=JONES, mary
+? C1=JS
+> C2=AM | C3=Pvan D | C6=mJONES
+? C1=J. Smith
+> C2=A. Miller | C3=P. van Dyck | C4=B.\s | C6=m. JONES
+? C1=John S
+> C2=Ann M | C3=Peter van D | C5=\sL | C6=mary JONES
+? C1=John
+> C2=Ann | C3=Peter | C4=Bob | C6=mary
+? C1=Smith
+> C2=Miller | C3=van Dyck | C5=Lee | C6=JONES
+? C1=JSmith
+> C2=JMiller | C3=Jvan Dyck | C4=J | C5=JLee | C6=JJONES
+! C2=AMiller | C3=Pvan Dyck | C4=B | C6=mJONES
+? C1=johnsmith
+> C2=annmiller | C3=petervan dyck | C4=bob | C5=lee | C6=maryjones
+? C1=john.smith@firm.example
+> C2=ann.miller@firm.example | C3=peter.van dyck@firm.example | C4=bob.@firm.example | C5=.lee@firm.example | C6=mary.jones@firm.example
+? C1=JOHN SMITH
+> C2=ANN MILLER | C3=PETER VAN DYCK | C4=BOB\s | C5=\sLEE | C6=MARY JONES
+? C1=Mr. John Smith
+> C2=Mr. Ann Miller | C3=Mr. Peter van Dyck | C4=Mr. Bob\s | C5=Mr.  Lee | C6=Mr. mary JONES
+? C1=Smith J
+> C2=Miller A | C3=van Dyck P | C4=\sB | C6=JONES m
+? C1=John-Smith
+> C2=Ann-Miller | C3=Peter-van Dyck | C4=Bob- | C5=-Lee | C6=mary-JONES
+? C1=John\nSmith
+> C2=Ann\nMiller | C3=Peter\nvan Dyck | C4=Bob\n | C5=\nLee | C6=mary\nJONES
+? C1=John Smith | C2=Ann Miller
+> C3=Peter van Dyck | C4=Bob\s | C5=\sLee | C6=mary JONES
+? C1=John Smith | C2=A. Miller
+> refused
+
+== three columns
+| Miller | Ann | 1978 |
+| Smith | John | 1985 |
+| Dyck | Peter | 2001 |
+| O'Neil | Mary-Jane | 1999 |
+? D1=Ann Miller
+> D2=John Smith | D3=Peter Dyck | D4=Mary-Jane O'Neil
+? D1=Ann Miller (1978)
+> D2=John Smith (1985) | D3=Peter Dyck (2001) | D4=Mary-Jane O'Neil (1999)
+? D1=Ann Miller, 1978
+> D2=John Smith, 1985 | D3=Peter Dyck, 2001 | D4=Mary-Jane O'Neil, 1999
+? D1=AM78
+> D2=JS85 | D3=PD01 | D4=Mary-JO'N99
+! D2=JS85 | D3=PD01 | D4=MO99
+? D1=AM1978
+> D2=JS1985 | D3=PD2001 | D4=Mary-JO'N1999
+! D2=JS1985 | D3=PD2001 | D4=MO1999
+? D1=miller78
+> D2=smith85 | D3=dyck01 | D4=o'neil99
+? D1=a.miller78
+> D2=j.smith78 | D3=p.dyck78 | D4=mary-j.o'neil78
+! D2=j.smith85 | D3=p.dyck01 | D4=m.o'neil99
+? D1=78
+> D2=85 | D3=1 | D4=99
+? D1=1978
+> D2=1985 | D3=2001 | D4=1999
+? D1=Miller 1978
+> D2=Smith 1985 | D3=Dyck 2001 | D4=O'Neil 1999
+? D1=Miller, Ann, 1978
+> D2=Smith, John, 1985 | D3=Dyck, Peter, 2001 | D4=O'Neil, Mary-Jane, 1999
+? D1=mann78
+> D2=sjohn85 | D3=dpeter01 | D4=o'nmary-jane99
+! D2=sjohn85 | D3=dpeter01 | D4=omary-jane99
+
+== same text in two columns
+| Paris | Paris Hilton Street |
+| Rome | Via Rome |
+| Oslo | Karl Johan |
+? C1=Paris
+> C2=Rome | C3=Oslo
+? C1=Paris Street
+> C2=Rome Rome | C3=Oslo Johan
+? C1=Hilton
+> C2=Via | C3=Karl
+
+== the column stands at the left
+| | John Smith |
+| | Ann Miller |
+| | Peter Dyck |
+? A1=John
+> A2=Ann | A3=Peter
+? A1=JS
+> A2=AM | A3=PD
+
+== between two columns
+| John Smith | | 1985 |
+| Ann Miller | | 1978 |
+| Peter Dyck | | 2001 |
+? B1=John 1985
+> B2=Ann 1978 | B3=Peter 2001
+? B1=1985
+> B2=1978 | B3=2001
+? B1=John
+> B2=Ann | B3=Peter
+
+== a blank column between
+| John Smith | | |
+| Ann Miller | | |
+| Peter Dyck | | |
+? C1=John
+> refused
+? D1=John
+> refused
+
+== numbers and texts
+| Pens | 12 | 1.5 |
+| Paper | 7 | 4.25 |
+| Ink | 105 | 10 |
+? D1=Pens 12
+> D2=Paper 7 | D3=Ink 105
+? D1=Pens: 12
+> D2=Paper: 7 | D3=Ink: 105
+? D1=12 Pens
+> D2=7 Paper | D3=105 Ink
+? D1=12 x Pens
+> D2=7 x Paper | D3=105 x Ink
+? D1=12 x 1,5
+> D2=7 x 4,25 | D3=105 x 10
+? D1=1,5
+> D2=4.25 | D3=10
+? D1=1,50
+> D2=4.25 | D3=100
+? D1=12
+> D2=7 | D3=105
+? D1=13
+> D2=13 | D3=13
+? D1=18
+> D2=18 | D3=18
+? D1=Pens-1,5
+> D2=Paper-4,25 | D3=Ink-10
+? D1=1.5
+> D2=4.25 | D3=10

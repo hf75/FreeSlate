@@ -57,16 +57,9 @@ sealed partial class RangeObject
         foreach (var member in new[] { "AllocateChanges", "DiscardChanges", "ShowCard", "DialogBox" })
             t.Method(member, new Action<RangeObject>(_ => throw ExcelErrors.MethodFailed(member, "Range")));
         t.Unsupported("""
-            ApplyNames([Names], [IgnoreRelativeAbsolute], [UseRowColumnNames], [OmitColumn], [OmitRow], [Order], [AppendLast])
             AutoFormat([Format], [Number], [Font], [Alignment], [Border], [Pattern], [Width])
             CopyPicture([Appearance], [Format])
-            FlashFill
-            Justify
             FunctionWizard
-            NavigateArrow([TowardPrecedent], [ArrowNumber], [LinkNumber])
-            ShowDependents([Remove])
-            ShowErrors
-            ShowPrecedents([Remove])
             """, "Excel's command is not done here");
         t.Unsupported("""
             CopyFromRecordset(Data As Object, [MaxRows], [MaxColumns])
@@ -75,6 +68,7 @@ sealed partial class RangeObject
             SubscribeTo(Edition As String, [Format])
             TogglePythonMarshalMode([MarshalMode])
             """, "It takes a program of the system's");
+        DescribeCommands(t);
         AddTables(t);
         AddDrawings(t);
         AddRichValues(t);

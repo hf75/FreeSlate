@@ -1565,6 +1565,25 @@ areas:
           decides. No icon is written without its number; sets of Excel 2010 stand in alternate content. Pivot tables
           cannot be filtered so.
 
+      - id: filter.menu
+        title: What a filter's menu shows
+        description: >-
+          The list in the menu of a filter's button: the values of the column in their formats, sorted, dates as a tree
+          of years, months, days and times, the blanks, each with its box; the colors and icons to filter by and the
+          commands for texts, numbers or dates.
+        priority: P1
+        difficulty: 2
+        status: done
+        strategy: >-
+          Worksheet.FilterChoices and Table.FilterChoices give the lines with their values, how many rows they stand
+          for and whether these are shown; FilterChoices.Keep makes the filter of the lines ticked;
+          Workbook.GroupsFilterDates is the option for the tree (Sorting/FilterColumns.Menu.cs, `XlsxCheck small
+          commands`).
+        office: >-
+          Excel's menu cannot be read by a program: this follows Microsoft's description (10,000 values at most, the
+          commands by the kind of value there is most of) and what files say of filters made with it. Decided without
+          either: a time without a day is no part of the tree, a day has hours below it only where its times need them.
+
       - id: filter.sortState
         title: Sort state
         description: >-
@@ -4294,6 +4313,58 @@ areas:
           Excel offers this only in a dialog, which no program can ask: the order and the look of the steps follow its
           help and the order of evaluation, not a measurement.
 
+      - id: engine.auditMarks
+        title: Arrows of formula auditing and circles around invalid data
+        description: >-
+          Arrows from the cells a formula reads and to the formulas that read a cell, drawn level by level; the way an
+          error came; arrows to other sheets; circles around values that break the data validation. They lie on the
+          sheet while the workbook is open and are not saved.
+        priority: P2
+        difficulty: 3
+        status: done
+        strategy: >-
+          Worksheet.ShowPrecedents, ShowDependents, ShowErrors, NavigateArrow, ClearArrows, Arrows, CircleInvalid,
+          ClearCircles and Circles (Xlsx/Auditing); SheetWindow draws them (Painting/WindowPainter.Traces.cs), macros
+          have the members of Range and Worksheet. The order of the arrows, what a click more or less changes, what of
+          a formula has arrows (names, intersections, spilled ranges, both branches of IF), which edits take them away
+          and the places, widths and colors of the lines were measured through macros
+          (tests/corpus/xlsx/questions/vba/vbacommands/01-arrows: 284 of 284 answers as Excel gives them). Decided
+          without measuring: how the sign of another sheet, the heads and the dots look, and that there are at most
+          10,000 arrows on a sheet.
+        office: Excel draws the same.
+
+      - id: engine.applyNames
+        title: Names put into formulas
+        description: >-
+          References in formulas are replaced by the names of the cells (Apply Names): single cells, ranges, and cells of
+          a table whose rows and columns have names, named by what the two have in common.
+        priority: P3
+        difficulty: 3
+        status: done
+        strategy: >-
+          Worksheet.ApplyNames with the options of the dialog (NameUse); Range.ApplyNames in macros, where a call
+          without names means those defined last, as in Excel. A range without a name has names put in for its corners;
+          the name of the formula's own row or column is left out where the formula takes one value. Checked by
+          tests/corpus/xlsx/questions/vba/vbacommands/02-apply-names (276 of 276 answers as Excel gives them).
+        office: >-
+          Excel changes the meaning of a formula where it leaves a name out: =C3*2 in C9 becomes =South*2, which spills.
+          The engine does the same, for the option is Excel's.
+
+      - id: engine.justify
+        title: Fill, Justify
+        description: >-
+          Texts in rows that follow each other are broken anew so that each row holds as many words as fit over the
+          columns of a range.
+        priority: P3
+        difficulty: 2
+        status: done
+        strategy: >-
+          Worksheet.Justify; Range.Justify in macros. Lines are measured in the font of the cell each comes into, with
+          the room Excel leaves (tests/corpus/xlsx/questions/vba/vbacommands/03-justify: 230 of 230 answers as Excel
+          gives them, with fonts of 8 to 24 points). Where the range has too few rows the caller says whether the text
+          goes on below it.
+        office: Excel asks before the text goes on below the range; the engine has an argument for it.
+
       - id: engine.dependencies
         title: Dependency tracking and recalculation
         description: >-
@@ -4307,6 +4378,26 @@ areas:
           through ranges, names, tables and spills (one change among 600,000 formulas takes about 15 ms), Calculate
           everything; volatile functions, circular references with and without iteration. Precedents and Dependents
           tell the graph (`XlsxCheck recalc`).
+
+      - id: engine.flashFill
+        title: Flash Fill
+        description: >-
+          Filling a column by example: the cells already filled in say what is taken from the columns beside them.
+        priority: P2
+        difficulty: 4
+        status: done
+        strategy: >-
+          Worksheet.FlashFill and FlashFillPreview, Range.FlashFill in macros (src/FreeSlate/Xlsx/Filling): the
+          cheapest rule that explains the examples is looked for among parts of texts between places named in many
+          ways (runs of letters, digits and capitals, signs, positions from both ends), constant texts, changed case
+          and lists of words or initials; what each way costs was fitted to 698 questions put to Excel, of which 627
+          are answered alike (`XlsxCheck flashfill`, tests/corpus/xlsx/questions/flashfill).
+        office: >-
+          Flash Fill knows texts alone: numbers and dates go by what their cells show, so that the month of
+          02.01.2003 is not found as "January". It reads the columns that hang together with the one to be filled,
+          takes every filled cell as an example and refuses where one rule does not explain rows of the same build;
+          rows built otherwise, a heading say, have a rule of their own. What it fills in looks as the first example,
+          without its fill and borders, and texts that read as numbers stay texts where the example is one.
 
       - id: engine.dynamicArrays
         title: Dynamic arrays and spilling
@@ -4794,9 +4885,8 @@ areas:
           Checked by XlsxCheck vba (51 modules with Excel's answers in tests/corpus/xlsx/questions/vba/vbaexcel1 and
           vbaexcel2), vba-members (what of the library is done), vba-corpus (what the programs of the collections use
           of it) and small vba-excel. Missing: the editor's objects (VBProject and what is in it), custom XML parts,
-          document inspectors, Range.ApplyNames, Justify, FlashFill, AutoFormat, CopyPicture and the arrows of the
-          auditing toolbar, pictures of headers, styles for slicers and timelines, and Excel 4 macro sheets, which are
-          kept and not run. Dialogs run: the library of Microsoft Forms with its 29 classes (1,034 members, three of
+          document inspectors, Range.AutoFormat and CopyPicture, pictures of headers, styles for slicers and timelines,
+          and Excel 4 macro sheets, which are kept and not run. Dialogs run: the library of Microsoft Forms with its 29 classes (1,034 members, three of
           them refused), the controls as they work, the painter and what the mouse and the keys do are in
           src/FreeSlate/Vba/Dialogs, for every program of Office. A host gets a FormWindow (IVbaHost.ShowForm), draws
           its Render, a scene of vectors in any size, and passes the mouse and the keys on; the macro waits meanwhile.

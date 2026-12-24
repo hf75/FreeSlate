@@ -51,6 +51,7 @@ public sealed partial class Worksheet
             Name(range.Row, range.LastColumn, cells);
         if (right && bottom)
             Name(range.LastRow, range.LastColumn, cells);
+        Workbook.Names.Latest([.. made]);
         return made;
     }
 

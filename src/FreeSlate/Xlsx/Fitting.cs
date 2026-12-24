@@ -45,7 +45,6 @@ sealed partial class Fitting
     readonly int above, below;
     readonly int standard;
     List<(int First, int Last, Look Look)>? tallColumns, linedColumns;
-    Dictionary<long, RangeRef>? merged;
     Dictionary<long, bool>? buttons;
     int? unlisted;
     bool? typeIcons;
@@ -158,28 +157,7 @@ sealed partial class Fitting
         PrintMetrics.ScreenLine(PrintMetrics.Font(PrintMetrics.FamilyOf(font, styles), font.Family, font.Bold, font.Italic).Data, font);
 
     /// <summary>The range a cell is merged into; null for one that is not merged.</summary>
-    RangeRef? Merged(int row, int column)
-    {
-        if (merged == null)
-        {
-            merged = [];
-            foreach (var range in sheet.MergedRanges)
-            {
-                // Only the first cell of merged ones holds something; the others are empty and as if they were not there.
-                for (var r = range.Row; r <= Math.Min(range.LastRow, sheet.Cells.RowCount - 1); r++)
-                {
-                    if (sheet.Cells.Row(r) is not { } line)
-                        continue;
-                    for (var k = 0; k < line.Count; k++)
-                    {
-                        if (line.Cells[k].Column >= range.Column && line.Cells[k].Column <= range.LastColumn)
-                            merged[Grid.Key(r, line.Cells[k].Column)] = range;
-                    }
-                }
-            }
-        }
-        return merged.Count > 0 && merged.TryGetValue(Grid.Key(row, column), out var found) ? found : null;
-    }
+    RangeRef? Merged(int row, int column) => sheet.MergedAt(row, column);
 
     // ---------------------------------------------------------------- the texts
 

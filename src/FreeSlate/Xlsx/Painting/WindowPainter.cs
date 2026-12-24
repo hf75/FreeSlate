@@ -88,6 +88,7 @@ sealed partial class WindowPainter
             var objects = ScreenPainter.Objects(at.Device, paint, at.Flow, rows, columns, out var keeps, pressed, live);
             scene.Keeps = SheetPainter.Kept(scene.Keeps, keeps);
             painter.Clipped(rows, columns, 0, objects);
+            painter.Clipped(rows, columns, 0, painter.Drawn(() => painter.Traces(rows, columns)));
             painter.Clipped(rows, columns, 0, ScreenPainter.Notes(at.Device, paint, at.Flow, rows, columns, out keeps));
             scene.Keeps = SheetPainter.Kept(scene.Keeps, keeps);
         }

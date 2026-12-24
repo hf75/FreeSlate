@@ -497,12 +497,21 @@ public sealed partial class Worksheet
     public RangeRef? MergedRange(int row, int column)
     {
         Check(row, column);
-        foreach (var range in MergedRanges)
-        {
-            if (range.Contains(row, column))
-                return range;
-        }
-        return null;
+        return MergedAt(row, column);
+    }
+
+    /// <summary>The merged ranges by their rows, kept until an edit changes them.</summary>
+    MergedLookup? mergedLookup;
+
+    /// <summary>The merged cells a cell is one of, found as quickly in a sheet with thousands of them as in one with a few.</summary>
+    internal RangeRef? MergedAt(int row, int column)
+    {
+        LoadColumns();
+        if (merged is not { Count: > 0 } ranges)
+            return null;
+        if (mergedLookup is not { } lookup || !lookup.IsOf(ranges))
+            mergedLookup = lookup = new MergedLookup(ranges);
+        return lookup.Find(row, column);
     }
 
     /// <summary>
