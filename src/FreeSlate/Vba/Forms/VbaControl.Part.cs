@@ -31,6 +31,14 @@ public partial class VbaControl
     /// <summary>Whether it stands outside of a dialog. What a dialog keeps of its controls (their names and places, Tag, ControlTipText, Visible) is there the matter of the sheet, and it has no such properties.</summary>
     internal bool IsAlone { get; private init; }
 
+    /// <summary>A new control outside of dialogs, as the designer of dialogs makes one, that shows its name where it has a caption.</summary>
+    internal static VbaControl NewPart(VbaControlKind kind, string name)
+    {
+        var control = new VbaControl(kind, null) { ClassId = Array.Find(FormsClasses, c => c.Kind == kind).Id, IsAlone = true, Site = new FormRecord(FormLayouts.Site) };
+        control.Begin(name);
+        return control;
+    }
+
     // ---------------------------------------------------------------- reading
 
     /// <summary>Reads the control of a part of a package.</summary>
@@ -106,9 +114,12 @@ public partial class VbaControl
                     written.Set(Contents, WriteOwn());
                 return written.Same(storage) && (string?)root.Attribute(Links + "id") is { } link ? linked(link) : written.ToArray();
             default:
-                return [.. ClassId.ToByteArray(), .. WriteOwn()];
+                return ToStream();
         }
     }
+
+    /// <summary>The control as a file has one that stands alone and holds no others: its class, and the stream of its properties.</summary>
+    internal byte[] ToStream() => [.. ClassId.ToByteArray(), .. WriteOwn()];
 
     // ---------------------------------------------------------------- properties as texts
 
@@ -139,6 +150,8 @@ public partial class VbaControl
         }
         if (IsMorph(Kind))
         {
+            // What the list leaves out: as a stream without it Excel refuses the whole .xls file the control stands in (measured).
+            Data[Unsaid] = true;
             foreach (var width in List(Entry(root, Widths)).Take((int)Data.Number("ColumnInfoCount")))
                 Columns.Add(new FormRecord(FormLayouts.Column) { ["Width"] = Number(width) });
         }

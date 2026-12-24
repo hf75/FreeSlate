@@ -41,6 +41,7 @@ sealed partial class Dialog
         try
         {
             control.Rows?.Read();
+            control.Rows?.Stand(design.Value as string ?? "");
             if (cell.Length > 0 && Cells != null)
                 control.ReadCellAsync(Cells.Read(cell)).GetAwaiter().GetResult();
         }

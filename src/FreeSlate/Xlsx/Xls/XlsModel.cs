@@ -475,6 +475,9 @@ sealed class XlsBook
 
     /// <summary>Finds a storage beside the workbook's stream by its name: an object of another program kept in the file.</summary>
     public Func<string, Opc.CompoundStorage?>? Storage;
+
+    /// <summary>Finds a stream beside the workbook's by its name: that of the ActiveX controls (Ctls).</summary>
+    public Func<string, byte[]?>? Stream;
     public int? FileSharingReadOnly;
     public bool RefreshAll;
 

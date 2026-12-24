@@ -288,6 +288,8 @@ public sealed partial class SheetDrawing
                 to = geometry.Marker(Math.Max(0, box.X) + box.Width, Math.Max(0, box.Y) + box.Height);
             }
             kept.Seat(new Corner(from), new Corner(to), placement, geometry);
+            if (kept.Kind == KeptKind.ActiveX)
+                ActiveX!.Sized();
             return;
         }
         // What older versions of Excel show in the object's place goes with it.

@@ -38,12 +38,13 @@ sealed partial class XlsxParts
         /// <param name="box">Where it lies, in pixels.</param>
         /// <param name="order">Its number among the shapes of the sheet's older drawing, the hindmost first.</param>
         /// <param name="data">What it is to Excel: its element ClientData.</param>
-        public string Old(ArtShape shape, (double Left, double Top, double Width, double Height) box, int order, bool hidden, string data)
+        /// <param name="active">The name of an ActiveX control, which is the id of its shape; null for other objects.</param>
+        public string Old(ArtShape shape, (double Left, double Top, double Width, double Height) box, int order, bool hidden, string data, string? active = null)
         {
             var p = shape.Properties;
             var control = shape.Form == 201;
             var frame = shape.Form == 75;
-            var markup = new StringBuilder("<v:shape id=\"_x0000_s").Append(shape.Id).Append("\" type=\"#_x0000_t").Append(shape.Form)
+            var markup = new StringBuilder("<v:shape id=\"").Append(active != null ? active + "\" o:spid=\"" : "").Append("_x0000_s").Append(shape.Id).Append("\" type=\"#_x0000_t").Append(shape.Form)
                 .Append("\" style=\"position:absolute;margin-left:").Append(Points(box.Left)).Append(";margin-top:").Append(Points(box.Top))
                 .Append(";width:").Append(Points(box.Width)).Append(";height:").Append(Points(box.Height)).Append(";z-index:").Append(order);
             if (!frame && !control)
@@ -91,11 +92,11 @@ sealed partial class XlsxParts
                 markup.Append("<v:path shadowok=\"t\" strokeok=\"t\" fillok=\"t\"/>");
             else if (!control && !frame)
                 markup.Append("<v:path").Append(p.Switch(0x1FF, 4) == true ? " arrowok=\"t\"" : "").Append(" o:connecttype=\"none\"/>");
-            if (control)
+            if (control && active == null)
                 markup.Append("<o:lock v:ext=\"edit\" rotation=\"t\"").Append(p.Switch(0x07F, 2) == true ? " text=\"t\"" : "").Append("/>");
             else if (frame && p.Switch(0x07F, 7) == false)
                 markup.Append("<o:lock v:ext=\"edit\" aspectratio=\"f\"/>");
-            if (frame && Blip(p, 0x104) is { } picture)
+            if ((frame || active != null) && Blip(p, 0x104) is { } picture)
                 markup.Append("<v:imagedata o:relid=\"").Append(Embed(picture)).Append("\" o:title=\"").Append(XmlOut.Escape(Clean(p.Text(0x105) ?? ""), attribute: true)).Append("\"/>");
             if (!frame && (!control || shape.Text != null))
             {
@@ -186,23 +187,25 @@ sealed partial class XlsxParts
         /// The place of a control or an embedded object in the drawing: a hidden shape that names the one of the older markup
         /// it stands for (measured; programs that know the newer markup alone find the object by it).
         /// </summary>
-        public string Hidden(ArtShape shape)
+        /// <param name="place">Its place among the shapes of a group; nothing for one that stands on the sheet itself, whose place its anchor tells.</param>
+        public string Hidden(ArtShape shape, string? place = null)
         {
             var name = Named(shape, true);
             var markup = new StringBuilder("<").Append(prefix).Append(":sp macro=\"\" textlink=\"\"><").Append(prefix).Append(":nvSpPr>").Append(name).Append('<').Append(prefix).Append(":cNvSpPr/></")
                 .Append(prefix).Append(":nvSpPr>");
-            const string nowhere = "<a:xfrm><a:off x=\"0\" y=\"0\"/><a:ext cx=\"0\" cy=\"0\"/></a:xfrm>", plain = "<a:prstGeom prst=\"rect\"><a:avLst/></a:prstGeom>";
+            const string plain = "<a:prstGeom prst=\"rect\"><a:avLst/></a:prstGeom>";
+            place ??= "<a:xfrm><a:off x=\"0\" y=\"0\"/><a:ext cx=\"0\" cy=\"0\"/></a:xfrm>";
             if (shape.Object?.Kind == XlsObject.Button)
             {
                 // A button draws itself.
                 const string line = " w=\"9525\"><a:miter lim=\"800000\"/><a:headEnd/><a:tailEnd/>";
-                markup.Append('<').Append(prefix).Append(":spPr bwMode=\"auto\">").Append(nowhere).Append(plain).Append("<a:noFill/>")
+                markup.Append('<').Append(prefix).Append(":spPr bwMode=\"auto\">").Append(place).Append(plain).Append("<a:noFill/>")
                     .Append(owner.book.Version >= XlsReader.Biff8 ? "<a:ln" + line + "</a:ln>"
                         : "<a:ln><a:noFill/></a:ln><a:extLst>" + Extension(HiddenLine, "<a14:hiddenLine" + line.Replace("><a:miter", "><a:noFill/><a:miter") + "</a14:hiddenLine>") + "</a:extLst>")
                     .Append("</").Append(prefix).Append(":spPr>");
             }
             else
-                markup.Append(Looks(shape, nowhere, plain, false, new Usual(shape.Object?.Kind != XlsObject.ListBox, true, true), prefix + ":spPr", shape.Form == 201 && shape.Object?.Kind is not (XlsObject.CheckBox or XlsObject.RadioButton)));
+                markup.Append(Looks(shape, place, plain, false, new Usual(shape.Object?.Kind != XlsObject.ListBox, true, true), prefix + ":spPr", shape.Form == 201 && shape.Object?.Kind is not (XlsObject.CheckBox or XlsObject.RadioButton)));
             return markup.Append(Body(shape)).Append("</").Append(prefix).Append(":sp>").ToString();
         }
     }

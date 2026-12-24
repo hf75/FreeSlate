@@ -95,7 +95,8 @@ areas:
           tables, rules of both generations, pivot tables with their records, slicers, timelines, connections, data
           models, links, custom views, rich values, check boxes and the history of shared workbooks. Extensions Excel
           does not know are left out, as Excel does, and so are the parts with the settings of form controls, which
-          the old drawing has. Left out as well: a few extensions of pivot caches and filters no file at hand has
+          the old drawing has; in the new drawing a frame stands for each control and embedded file, as Excel writes it
+          (OldFrames). Left out as well: a few extensions of pivot caches and filters no file at hand has
           (sources of caches, refreshing by itself, conditions of filters by rich values), and whether a user's view
           shows the icons of data types; references to the sheet a name is used on (!A1) become #REF!; formulas of a
           history that name other workbooks, which Excel cannot save itself.
@@ -126,8 +127,10 @@ areas:
           written. A sheet of Excel 2, 3 or 4 has the name of its file. Damaged files end in an exception of the
           engine's kinds or are read without the damaged piece (`XlsxCheck older damage`). Not read: drawing objects
           and charts of Excel 2, 3 and 4 (notes are), shapes inside charts of Excel 5.0 and 95, the programs of the
-          modules of Excel 5.0 and 95 (their sheets are left out), pictures as fills of charts, ActiveX controls (kept
-          as pictures). What Excel 2007 and later add to files of Excel 97 is read in a second pass (Xls/Read): tables,
+          modules of Excel 5.0 and 95 (their sheets are left out), pictures as fills of charts. ActiveX controls are
+          read from the stream all of them share, or a storage of their own, as the parts of a package
+          (Xls/Drawings/XlsxParts.ActiveX), so that programs and macros know them (see `control.activeX`); one in a
+          group is drawn with it. What Excel 2007 and later add to files of Excel 97 is read in a second pass (Xls/Read): tables,
           filters and sorts by color, scenarios, consolidation, custom views, pivot tables with their caches,
           connections and queries, maps of XML, web publishing, properties, macros. Written as files of Excel 97 to 2003
           (Xls/Write; BookWriter the workbook, SheetRecords a sheet, a part of the class for each feature): everything
@@ -168,8 +171,9 @@ areas:
           sheet, DrawingStore the pictures and numbers of all; Xls/Write/Charts, ChartRecords a chart). What the format
           cannot say of a shape stands beside it as a package (metroBlob), of a chart in the records later versions leave
           for each other, so that they find it again; SmartArt becomes the shapes it is drawn with, with the original
-          beside them. The newer charts are left out, as Excel does; comments with answers become notes. Pictures only:
-          ActiveX controls whose properties are texts, linked objects, packages of a kind the format does not take, and
+          beside them. The newer charts are left out, as Excel does; comments with answers become notes. ActiveX
+          controls stand in the stream of all controls, those too whose properties a package has as texts, with their
+          pictures, cells and names. Pictures only: linked objects, packages of a kind the format does not take, and
           all embedded objects and controls of a file with a password. Workbook.CompatibilityIssues tells what older
           versions do not see and what is lost.
         office: >-
@@ -178,7 +182,9 @@ areas:
           workbook (600 of them): all 679 charts are there, 564 of them alike in their whole markup, all 12 chart sheets, 63
           connectors, 21 groups, 7 pieces of SmartArt, 103 form controls and 24 embedded files, 5,728 shapes for 5,732 and
           340 pictures for 348. Of 35 windows of Excel with both files of 31 workbooks 32 are alike in every tile, 14,841
-          of 14,861 tiles (`xlsdraw shoot`). Not measured, as this Excel starts none: ActiveX controls. Read again by
+          of 14,861 tiles (`xlsdraw shoot`). Files with ActiveX controls it opens without repairing them and gives back
+          with the same controls (`XlsxCheck activex ask`), though it starts none: a stream without the bit [MS-OFORMS]
+          calls reserved makes it refuse the file. Read again by
           the engine 7,961 of 8,573 objects and notes are as before (`xlsdraw back`); most of the others are slicers,
           timelines and connectors, which come back as shapes. Checked without Excel by `XlsxCheck small xlsdraw`.
 
@@ -2366,7 +2372,10 @@ areas:
         difficulty: 2
         status: partial
         strategy: >-
-          The picture the file keeps is drawn on screen and paper. ActiveXControl names the kind, the program and, by
+          The picture the file keeps is drawn on screen and paper. That of a control nobody changes stays the one Excel
+          made; a control that is changed, by a program or a macro, or gets another size is drawn anew from its
+          properties by the painter of dialogs, and the drawing goes into the file as an enhanced metafile
+          (ControlPictures). ActiveXControl names the kind, the program and, by
           their names, the properties of the controls of Forms 2.0, read and written through Vba/Forms (VbaControl):
           caption, value, linked cell, input range, whether it is enabled and so on; a value set goes to the linked
           cell, and the option buttons of a group switch each other off. Checked by small embedded with the check
@@ -2376,12 +2385,26 @@ areas:
           them (engine.seam.vba). The procedures of the sheet's module hear them (Go_Click), so do classes
           (WithEvents), and macros reach them as Sheet1.Go, Me.Go and OLEObjects("Go").Object. The linked cell and the
           input range go both ways; what macros and the user change goes into the file at the end of the run, within
-          the same step of the history. Checked by small sheet-forms. Still to do: making new controls
-          (OLEObjects.Add), and a new picture for the paper, which stays the one Excel made last.
+          the same step of the history. New ones are made by Worksheet.AddActiveX, and by OLEObjects.Add and
+          Shapes.AddOLEObject with a class of Microsoft Forms: the eleven kinds of Excel's menu, with the font, the
+          colors and the group the controls in workbooks of the collections have. A copy has parts of its own, and a name
+          of its own where the sheet has the control's already; the lines of the sheet's module that name its controls
+          (Attribute VB_Control) come, change and go with them. In the window of a sheet they work with macros and without
+          (SheetWindow.Press, Move, Release, Repeat, Key, Type): boxes and buttons turn, lists drop and scroll, texts are
+          typed, with their linked cells, as a step of the history each; the one that has the keys, or whose cell has got
+          another value, is drawn as it is then, the others by their pictures. Where an application allows the workbook its
+          macros, those hear what is done. Controls in groups are controls as well, those of .xls files too. Checked by
+          small sheet-forms and small activex. Still to do: groups of Excel 2007, which stand in the older drawing alone;
+          the controls of .xls files with a password, which stay pictures. The tab key does not go from one control of a
+          sheet to the next.
         office: >-
-          Not measured: the Excel at hand starts no ActiveX controls. What the values mean follows [MS-OFORMS]; looks,
-          events and their order are those measured in dialogs, with GotFocus and LostFocus, which Microsoft's
-          documentation names, where a dialog has Enter and Exit.
+          Excel opens workbooks with new controls of every kind, copies of them, new pictures, controls that were worked and
+          a group of them without a repair and keeps them, in .xlsx, .xlsb and .xls (activex make, activex ask). Not
+          measured is how it works them: the Excel at hand starts no ActiveX controls. Beside the pictures Excel kept in 32
+          workbooks, 557 of 725 tiles over 94 controls look the same; the rest is mostly the colors and letters of the
+          Windows versions they were made with (activex looks). What the values mean follows [MS-OFORMS]; looks, events and
+          their order are those measured in dialogs, with GotFocus and LostFocus, which Microsoft's documentation names,
+          where a dialog has Enter and Exit.
 
       - id: control.oleObjects
         title: OLE objects
