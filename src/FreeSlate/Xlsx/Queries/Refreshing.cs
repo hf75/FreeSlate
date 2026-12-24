@@ -15,8 +15,10 @@ static class Refreshing
     /// <summary>The records of pivot tables it gives; those on the data model have none.</summary>
     static IEnumerable<PivotCache> Caches(WorkbookConnection connection) => connection.Kind == ConnectionKind.Model ? [] : connection.Workbook.PivotCaches.Where(c => c.ConnectionId == connection.Id);
 
+    static IEnumerable<XmlMap> Maps(WorkbookConnection connection) => connection.Kind == ConnectionKind.XmlMap ? connection.Workbook.XmlMaps.Where(m => m.Connection?.Id == connection.Id) : [];
+
     /// <summary>Whether anything of the workbook is filled through a connection and may be refreshed.</summary>
-    public static bool Fills(WorkbookConnection connection) => connection.Exists && (Tables(connection).Any(t => t.RefreshAllowed) || Caches(connection).Any());
+    public static bool Fills(WorkbookConnection connection) => connection.Exists && (Tables(connection).Any(t => t.RefreshAllowed) || Caches(connection).Any() || Maps(connection).Any());
 
     /// <summary>
     /// Fills all places of a connection. One that cannot be filled stays as it was, and the others are filled all the same. A
@@ -29,7 +31,8 @@ static class Refreshing
             return [];
         if (fetched.Error is { } error)
             fetched.Query?.Failed(fetched);
-        return [.. Tables(connection).Where(t => t.RefreshAllowed).ToList().Select(t => Fill(t, fetched)), .. Caches(connection).ToList().Select(c => Fill(c, fetched))];
+        return [.. Tables(connection).Where(t => t.RefreshAllowed).ToList().Select(t => Fill(t, fetched)), .. Caches(connection).ToList().Select(c => Fill(c, fetched)),
+            .. Maps(connection).ToList().Select(m => Fill(m, fetched))];
     }
 
     /// <summary>Fills one table or range.</summary>
@@ -49,11 +52,14 @@ static class Refreshing
         return false;
     });
 
-    static RefreshResult Do(Fetched fetched, QueryTable? table, PivotCache? records, Func<bool> fill)
+    /// <summary>Imports the document of an XML map.</summary>
+    static RefreshResult Fill(XmlMap map, Fetched fetched) => Do(fetched, null, null, () => map.Import(fetched.Document!, null) == XmlImportResult.ElementsTruncated, map);
+
+    static RefreshResult Do(Fetched fetched, QueryTable? table, PivotCache? records, Func<bool> fill, XmlMap? map = null)
     {
         RefreshResult Result(string? error, bool cut) => new(fetched.Connection)
         {
-            Table = table, Records = records, Rows = error == null ? fetched.Rows : 0, Errors = error == null ? fetched.Cells?.Errors ?? 0 : 0, Cut = cut, Error = error, Time = fetched.Time,
+            Table = table, Records = records, XmlMap = map, Rows = error != null ? 0 : map?.Bindings.Where(b => b.Table != null).Select(b => b.Range.Rows).DefaultIfEmpty(1).Max() ?? fetched.Rows, Errors = error == null ? fetched.Cells?.Errors ?? 0 : 0, Cut = cut, Error = error, Time = fetched.Time,
         };
         if (fetched.Error is { } failed)
             return Result(failed, false);

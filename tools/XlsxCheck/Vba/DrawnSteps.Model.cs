@@ -66,6 +66,52 @@ public sealed partial class DrawnSteps
         Is("cells bound to XML", "1|Tools|1|Saw|Axe|/list/row/name|$A$4:$A$5", told);
         Is("the map in the file", ("Stock", "Tools", "Axe"), (Saved(at.Book).Workbook.XmlMaps[0].Name, Saved(at.Book).Text("A1"), Saved(at.Book).Text("A5")));
 
+        // Every answer as Excel's, measured with files of its own.
+        (told, at) = Ran("""
+                Dim b As Workbook, m As XmlMap
+                Written "items", "Pens", "Ink"
+                Written "other", "Paper", "Ink", "Glue"
+                Set b = ActiveWorkbook
+                One = b.XmlImport(Environ("TEMP") & "\items.xml", Nothing, True, Range("A1")) & Shown
+                With b.Connections(1)
+                    One = One & "|" & Told(.Name, .Type, .Description, .RefreshWithRefreshAll)
+                End With
+                Written "items", "Paper", "Ink", "Glue"
+                b.RefreshAll
+                One = One & "|" & Shown
+                Set m = b.XmlMaps(1)
+                m.DataBinding.ClearSettings
+                One = One & "|" & Shown
+                On Error Resume Next
+                m.DataBinding.Refresh
+                One = One & "|" & Err.Number
+                On Error GoTo 0
+                m.DataBinding.LoadSettings Environ("TEMP") & "\other.xml"
+                One = One & "|" & Shown & "|" & m.DataBinding.Refresh
+                m.Import Environ("TEMP") & "\items.xml", True
+                One = One & "|" & Shown
+                m.ImportXml "<shop><item><what>Text</what></item></shop>", True
+                One = One & "|" & Shown
+            """, """
+            Sub Written(name As String, ParamArray items())
+                Dim i
+                Open Environ("TEMP") & "\" & name & ".xml" For Output As #1
+                Print #1, "<shop>";
+                For Each i In items: Print #1, "<item><what>" & i & "</what></item>";: Next
+                Print #1, "</shop>"
+                Close #1
+            End Sub
+
+            Function Shown() As String
+                Dim url As String
+                url = ActiveWorkbook.XmlMaps(1).DataBinding.SourceUrl
+                Shown = " " & ActiveSheet.UsedRange.Address(False, False) & " " & Range("A2").Value & " " & ActiveWorkbook.Connections.Count & " " & Mid(url, InStrRev(url, "\") + 1)
+            End Function
+
+            """);
+        Is("a document refreshed through its connection", "0 A1:A3 Pens 1 items.xml|items|3||Wahr| A1:A4 Paper 1 items.xml| A1:A4 Paper 0 |5| A1:A4 Paper 1 other.xml|0| A1:A4 Paper 1 items.xml| A1:A2 Text 1 items.xml",
+            told.Replace("True", "Wahr", StringComparison.Ordinal));
+
         (told, at) = Ran("""
                 Dim a As Window, b As Window
                 Set a = ActiveWindow

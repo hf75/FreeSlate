@@ -1,6 +1,8 @@
 using System.Globalization;
 using System.Text;
+using System.Xml.Linq;
 using FreeSlate.Mashup;
+using FreeSlate.Xlsx.XmlData;
 
 namespace FreeSlate.Xlsx.Queries;
 
@@ -23,6 +25,9 @@ sealed class Fetched
 
     /// <summary>The lines of a text file or the cells of a page; null for a table.</summary>
     public RangeSource? Lines { get; init; }
+
+    /// <summary>The document of an XML map; null for all else.</summary>
+    public XElement? Document { get; init; }
 
     /// <summary>The types the query's columns had when it was refreshed last, by their names; none where nobody noted them.</summary>
     public IReadOnlyDictionary<string, SourceType> Before { get; init; } = new Dictionary<string, SourceType>();
@@ -126,13 +131,21 @@ static class Fetching
         var kind = connection.Kind;
         if (kind is ConnectionKind.None)
             throw new InvalidOperationException("The connection was deleted.");
-        if (kind is ConnectionKind.Model or ConnectionKind.Worksheet or ConnectionKind.XmlMap)
+        if (kind is ConnectionKind.Model or ConnectionKind.Worksheet)
             throw new InvalidOperationException($"The connection {connection.Name} gives no rows for a sheet.");
         var values = connection.Parameters.Select(p => (p.Name, Value: Value(connection, p))).ToList();
         var address = connection.FullConnectionString;
         if (web != null)
             address = Placed(address, values);
         var request = new ConnectionRequest(connection, address, web?.Post is { } post ? Placed(post, values) : connection.Command, [.. values.Select(v => v.Value)]);
+        if (kind == ConnectionKind.XmlMap)
+        {
+            foreach (var source in book.Connections.Sources)
+            {
+                if (await source.Fetch(request, cancel).ConfigureAwait(true) is { } bytes)
+                    return new Fetched { Workbook = book, Connection = connection, Document = XmlText.Read(bytes), Time = Now(book) };
+            }
+        }
         if (text != null || web != null)
         {
             foreach (var source in book.Connections.Sources)

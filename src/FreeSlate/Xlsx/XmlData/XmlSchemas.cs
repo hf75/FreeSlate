@@ -21,9 +21,18 @@ static class XmlText
     {
         ArgumentNullException.ThrowIfNull(text);
         text = text.TrimStart('\uFEFF');
+        return Read(() => XmlReader.Create(new StringReader(text), Safe));
+    }
+
+    /// <summary>A document as a file or a page has it: it says itself what letters it is written in.</summary>
+    /// <exception cref="FormatException">As for a text.</exception>
+    public static XElement Read(byte[] document) => Read(() => XmlReader.Create(new MemoryStream(document, false), Safe));
+
+    static XElement Read(Func<XmlReader> open)
+    {
         try
         {
-            using (var reader = XmlReader.Create(new StringReader(text), Safe))
+            using (var reader = open())
             {
                 while (reader.Read())
                 {
@@ -31,7 +40,7 @@ static class XmlText
                         throw new FormatException("The XML is nested too deep.");
                 }
             }
-            using var again = XmlReader.Create(new StringReader(text), Safe);
+            using var again = open();
             return XDocument.Load(again).Root ?? throw new FormatException("The XML has no element.");
         }
         catch (XmlException e)

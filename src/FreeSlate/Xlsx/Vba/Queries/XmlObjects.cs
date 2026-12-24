@@ -33,12 +33,21 @@ sealed class XmlMapsObject(Workbook book) : BookPart(book)
 
     public override VbaType Type => Described;
 
+    /// <summary>A map that got the document of a file is refreshed from there (measured); one that was given the XML itself stays with what it had.</summary>
+    public static void From(XmlMap map, string address)
+    {
+        if (!IsXml(address))
+            map.Source = address;
+    }
+
+    static bool IsXml(string text) => text.AsSpan().TrimStart('\uFEFF').TrimStart().StartsWith("<", StringComparison.Ordinal);
+
     /// <summary>XML itself, or that of a file the host has for macros.</summary>
     public string TextOf(string text) => TextOf(Excel, text);
 
     public static string TextOf(ExcelApplication excel, string text)
     {
-        if (text.AsSpan().TrimStart('\uFEFF').TrimStart().StartsWith("<", StringComparison.Ordinal))
+        if (IsXml(text))
             return text;
         var bytes = excel.FileOf(text) ?? throw ExcelErrors.Failed();
         using var stream = new MemoryStream(bytes);
@@ -96,7 +105,7 @@ sealed class XmlMapObject(Workbook book, XmlMap map) : BookPart(book)
         t.Get("RootElementNamespace As XmlNamespace", o => new XmlNamespaceObject(o, o.Map.RootNamespace, ""));
         t.Get("Schemas As XmlSchemas", o => new XmlSchemasObject(o));
         t.Get("DataBinding As XmlDataBinding", o => new XmlDataBindingObject(o));
-        t.Get("WorkbookConnection As WorkbookConnection", _ => VbaValue.Nothing);
+        t.Get("WorkbookConnection As WorkbookConnection", o => o.Map.Connection is { } connection ? new ConnectionObject(connection) : VbaValue.Nothing);
         foreach (var (name, read, write) in new (string, Func<XmlMap, bool>, Action<XmlMap, bool>)[]
         {
             ("ShowImportExportValidationErrors", m => m.ShowValidationErrors, (m, on) => m.ShowValidationErrors = on), ("AdjustColumnWidth", m => m.AdjustColumnWidth, (m, on) => m.AdjustColumnWidth = on),
@@ -106,7 +115,11 @@ sealed class XmlMapObject(Workbook book, XmlMap map) : BookPart(book)
             t.Property(name + " As Boolean", o => read(o.Map), (o, value) => write(o.Map, value.ToBoolean()));
         t.Kept("SaveDataSourceDefinition As Boolean", false, o => o.Excel.KeptOf(o.Identity));
         t.Method("Import(Url As String, [Overwrite]) As XlXmlImportResult", async (o, a) =>
-            await XmlMapsObject.ImportAsync(o.Excel, o.Map, XmlMapsObject.TextOf(o.Excel, a[0].ToText()), a.Has(1) ? a[1].ToBoolean() : null, "XmlMap"));
+        {
+            var result = await XmlMapsObject.ImportAsync(o.Excel, o.Map, XmlMapsObject.TextOf(o.Excel, a[0].ToText()), a.Has(1) ? a[1].ToBoolean() : null, "XmlMap");
+            XmlMapsObject.From(o.Map, a[0].ToText());
+            return result;
+        });
         t.Method("ImportXml(XmlData As String, [Overwrite]) As XlXmlImportResult", async (o, a) => await XmlMapsObject.ImportAsync(o.Excel, o.Map, a[0].ToText(), a.Has(1) ? a[1].ToBoolean() : null, "XmlMap"));
         // Workbooks are not written as XML by a map here: every map tells that it cannot be, as Excel's do whose cells do not make a document.
         t.Get("IsExportable As Boolean", o => o.Map == null);
@@ -211,7 +224,7 @@ sealed class XmlNamespacesObject(Workbook book) : BookPart(book)
     public override VbaType Type => Described;
 }
 
-/// <summary>XmlDataBinding: the document a map is filled from again; none is kept here.</summary>
+/// <summary>XmlDataBinding: the document a map is filled from again.</summary>
 sealed class XmlDataBindingObject(XmlMapObject map) : BookPart(map.Book)
 {
     public static readonly VbaType Described = VbaType.Of<XmlDataBindingObject>("XmlDataBinding", t =>
@@ -220,18 +233,15 @@ sealed class XmlDataBindingObject(XmlMapObject map) : BookPart(map.Book)
         t.Default("_Default");
         t.Get("SourceUrl As String", o => o.Address);
         t.Method("Refresh As XlXmlImportResult", async (o, _) => o.Address is { Length: > 0 } address
-            ? await XmlMapsObject.ImportAsync(o.Excel, o.Owner.Map, XmlMapsObject.TextOf(o.Excel, address), null, "XmlDataBinding") : throw ExcelErrors.MethodFailed("Refresh", "XmlDataBinding"));
-        t.Method("LoadSettings(Url As String)", (o, a) => { o.Said["SourceUrl"] = a[0].ToText(); });
-        t.Method("ClearSettings", o => o.Said.Remove("SourceUrl"));
+            ? await XmlMapsObject.ImportAsync(o.Excel, o.Owner.Map, XmlMapsObject.TextOf(o.Excel, address), null, "XmlDataBinding") : throw ExcelErrors.Invalid());
+        t.Method("LoadSettings(Url As String)", (o, a) => { o.Owner.Map.Source = a[0].ToText(); });
+        t.Method("ClearSettings", o => o.Owner.Map.Source = null);
         t.Inherits(Shared);
     });
 
     XmlMapObject Owner => map;
 
-    IDictionary<string, VbaValue> Said => Excel.KeptOf(map.Identity);
-
-    /// <summary>What a macro said, which is remembered as long as the workbook is open.</summary>
-    string Address => Said.TryGetValue("SourceUrl", out var said) ? said.ToText() : "";
+    string Address => map.Map.Source ?? "";
 
     public override VbaType Type => Described;
 

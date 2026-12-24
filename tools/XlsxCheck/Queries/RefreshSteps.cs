@@ -24,6 +24,7 @@ sealed class RefreshSteps : SmallSteps
         Evaluators();
         Parameters();
         Files();
+        Documents();
         Failures();
         Cancelled();
         TheEnd();
@@ -180,6 +181,52 @@ sealed class RefreshSteps : SmallSteps
 
         public ValueTask<byte[]?> Fetch(ConnectionRequest request, CancellationToken cancel) =>
             new(text(Asked = $"{request.ConnectionString} {request.Command}".Trim()) is { } said ? Encoding.UTF8.GetBytes(said) : null);
+    }
+
+    /// <summary>
+    /// The document of an XML map: as Excel's files have it (a connection of type 4 that says so, and the map its number), refreshed like
+    /// everything from outside, and what is left of it once the address or the connection is taken away (measured).
+    /// </summary>
+    void Documents()
+    {
+        using var book = Workbook.Create("Data");
+        var sheet = book.Sheets[0];
+        var map = sheet.ImportXml("B2", "<shop><item><what>Pens</what><sum>1.5</sum></item><item><what>Ink</what><sum>4</sum></item></shop>");
+        Is("a map filled from a text", "- ", $"{map.Source ?? "-"} {map.Connection?.Name}");
+        Is("is not refreshed", 0, book.Refresh().Count);
+        book.History.Begin("source");
+        map.Source = @"C:\shop\items of today.xml";
+        string? text = "<shop><item><what>Paper</what><sum>7</sum></item><item><what>Ink</what><sum>4</sum></item><item><what>Glue</what><sum>2</sum></item></shop>";
+        var source = new Given(_ => text);
+        book.Connections.Sources.Add(source);
+        Is("its connection", "items of today XmlMap True", $"{map.Connection!.Name} {map.Connection.Kind} {map.Connection.RefreshWithAll}");
+        book.History.Begin("refresh");
+        var result = book.Refresh().Single();
+        Is("refreshed with all", "what,sum | Paper,7 | Ink,4 | Glue,2 | ,", Held(sheet, "B2:C6"));
+        Is("what came of it", (@"C:\shop\items of today.xml", 3, null, true, false), (source.Asked, result.Rows, result.Error, result.XmlMap!.Equals(map), result.Cut));
+        text = "<shop><item><what>Pens</what>";
+        Is("a document that is none", (true, "Paper"), (book.Refresh().Single().Error != null, sheet["B3"].Text));
+        text = null;
+        Is("one nobody has", (true, "Paper"), (map.Connection.Refresh().Single().Error != null, sheet["B3"].Text));
+        book.History.Undo();
+        Is("undone", "what,sum | Pens,1.5 | Ink,4 | ,", Held(sheet, "B2:C5"));
+        book.History.Undo();
+        Is("without the address", (0, true), (book.Connections.Count, map.Source == null));
+        book.History.Redo();
+        Is("with it again", @"C:\shop\items of today.xml", map.Source);
+
+        using var again = Workbook.Open(book.ToArray());
+        map = again.XmlMaps[0];
+        Is("in the file", @"C:\shop\items of today.xml items of today", $"{map.Source} {map.Connection?.Name}");
+        map.Source = "https://example.com/orders?year=2024";
+        Is("another address through the same connection", (1, "items of today", "https://example.com/orders?year=2024"), (again.Connections.Count, map.Connection!.Name, map.Connection.ConnectionString));
+        map.Connection.Delete();
+        Is("the connection deleted", (ConnectionKind.None, "https://example.com/orders?year=2024", 0), (map.Connection.Kind, map.Source, again.Refresh().Count));
+        map.Source = null;
+        Is("the address taken away", (0, true), (again.Connections.Count, map.Connection == null));
+        map.Source = "list.xml";
+        map.Delete();
+        Is("the map deleted", (0, 0), (again.XmlMaps.Count, again.Connections.Count));
     }
 
     void Parameters()

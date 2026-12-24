@@ -46,21 +46,27 @@ sealed partial class WorkbookObject
         t.Get("Model As Model", o => new ModelObject(o.Book));
         t.Get("XmlMaps As XmlMaps", o => new XmlMapsObject(o.Book));
         t.Get("XmlNamespaces As XmlNamespaces", o => new XmlNamespacesObject(o.Book));
-        t.Method("XmlImport(Url As String, ByRef ImportMap As XmlMap, [Overwrite], [Destination]) As XlXmlImportResult", (o, a) => o.ImportAsync(XmlMapsObject.TextOf(o.Excel, a[0].ToText()), a));
+        t.Method("XmlImport(Url As String, ByRef ImportMap As XmlMap, [Overwrite], [Destination]) As XlXmlImportResult", (o, a) => o.ImportAsync(XmlMapsObject.TextOf(o.Excel, a[0].ToText()), a, a[0].ToText()));
         t.Method("XmlImportXml(Data As String, ByRef ImportMap As XmlMap, [Overwrite], [Destination]) As XlXmlImportResult", (o, a) => o.ImportAsync(a[0].ToText(), a));
         t.Method("SaveAsXMLData(Filename As String, Map As XmlMap)", (_, _) => throw XmlMapsObject.CannotWrite());
         // Everything is fetched before the macro goes on; what a source refuses is an error of the macro after all others were filled (decided without measuring).
         t.Method("RefreshAll", (o, _) => HostSource.RefreshAsync(o.Excel, o.Book, () => o.Book.RefreshAsync()));
     }
     /// <summary>XML into the cells of a map, or, without one, into a new table at a place, whose map the caller gets.</summary>
-    async ValueTask<VbaValue> ImportAsync(string xml, VbaArguments a)
+    /// <param name="address">Where the document is; XML itself, or a sign of it, for one that was given so.</param>
+    async ValueTask<VbaValue> ImportAsync(string xml, VbaArguments a, string address = "<")
     {
         if (a.Object<XmlMapObject>(1) is { } given)
-            return await XmlMapsObject.ImportAsync(Excel, given.Map, xml, a.Has(2) ? a[2].ToBoolean() : null, "Workbook");
+        {
+            var result = await XmlMapsObject.ImportAsync(Excel, given.Map, xml, a.Has(2) ? a[2].ToBoolean() : null, "Workbook");
+            XmlMapsObject.From(given.Map, address);
+            return result;
+        }
         var to = a.Object<RangeObject>(3) ?? throw ExcelErrors.Invalid();
         Excel.Settle(Book);
         XmlMap? made = null;
         XmlMapsObject.Try(() => made = to.Sheet.ImportXml(to.Area.First.ToString(), xml), "XmlImport", "Workbook");
+        XmlMapsObject.From(made!, address);
         a.Set(1, new XmlMapObject(Book, made!));
         await Excel.Changed(to.Sheet, [.. made!.Bindings.Select(b => b.Range)]);
         return 0;

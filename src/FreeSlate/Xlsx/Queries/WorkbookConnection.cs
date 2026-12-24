@@ -107,7 +107,7 @@ public sealed partial class WorkbookConnection
     static int Number(XElement? element, string attribute, int missing) =>
         int.TryParse((string?)element?.Attribute(attribute), NumberStyles.Integer, CultureInfo.InvariantCulture, out var value) ? value : missing;
 
-    XElement? Child(string name) => Now.Elements().FirstOrDefault(e => e.Name.LocalName == name);
+    internal XElement? Child(string name) => Now.Elements().FirstOrDefault(e => e.Name.LocalName == name);
 
     /// <summary>What newer versions of Excel say of the connection (in an extension); null for nothing.</summary>
     XElement? Newer => Extension(Now);
@@ -397,8 +397,8 @@ public sealed partial class WorkbookConnection
     /// <summary>Takes all parameters away.</summary>
     public void ClearParameters() => Change(element => element.Elements().Where(e => e.Name.LocalName == "parameters").Remove());
 
-    /// <summary>Whether a table or a pivot table of the workbook takes its rows from the connection.</summary>
-    internal bool Used => Workbook.QueryTableParts.All.Any(q => q.ConnectionId == Id) || Workbook.PivotCaches.Any(c => c.ConnectionId == Id);
+    /// <summary>Whether a table or a pivot table of the workbook takes its rows from the connection, or an XML map its document.</summary>
+    internal bool Used => Workbook.QueryTableParts.All.Any(q => q.ConnectionId == Id) || Workbook.PivotCaches.Any(c => c.ConnectionId == Id) || Workbook.XmlMaps.Any(m => m.Connection?.Id == Id);
 
     /// <summary>
     /// Takes the connection out of the workbook. What was filled through it keeps its rows but cannot be refreshed any more;
@@ -406,7 +406,12 @@ public sealed partial class WorkbookConnection
     /// </summary>
     public void Delete()
     {
-        _ = Now;
+        if (Kind == ConnectionKind.XmlMap && Used)
+        {
+            // That of an XML map still says where the document was (measured).
+            Change(element => element.SetAttributeValue("deleted", "1"));
+            return;
+        }
         if (Used)
         {
             // Measured: the element stays with its name and kind, marked, and says of the source nothing any more.
@@ -420,6 +425,12 @@ public sealed partial class WorkbookConnection
             });
             return;
         }
+        Remove();
+    }
+
+    /// <summary>Takes the connection out, whatever is filled through it.</summary>
+    internal void Remove()
+    {
         var id = Id.ToString(CultureInfo.InvariantCulture);
         connections.Change(root => root.Elements().First(e => e.Name.LocalName == "connection" && (string?)e.Attribute("id") == id).Remove());
         connections.Tidy();

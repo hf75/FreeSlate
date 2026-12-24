@@ -19,6 +19,9 @@ public sealed class RefreshResult
     /// <summary>The table of the data model that was filled; null for all other places.</summary>
     public Model.ModelTable? ModelTable { get; internal init; }
 
+    /// <summary>The XML map whose document was fetched; null for all other places.</summary>
+    public XmlMap? XmlMap { get; internal init; }
+
     /// <summary>How many rows the source gave.</summary>
     public int Rows { get; internal init; }
 
@@ -34,7 +37,7 @@ public sealed class RefreshResult
     /// <summary>When the source had answered, in the time of the world (UTC).</summary>
     public DateTime Time { get; internal init; }
 
-    public override string ToString() => $"{(Table != null ? Table.ToString() : ModelTable?.Name ?? Connection?.Known ?? Records?.SourceName)}: {Error ?? $"{Rows} rows"}";
+    public override string ToString() => $"{(Table != null ? Table.ToString() : ModelTable?.Name ?? XmlMap?.Name ?? Connection?.Known ?? Records?.SourceName)}: {Error ?? $"{Rows} rows"}";
 }
 
 /// <summary>What a refresh does beside fetching.</summary>

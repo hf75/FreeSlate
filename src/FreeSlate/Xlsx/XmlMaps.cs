@@ -1,6 +1,9 @@
 using System.Collections;
 using System.Globalization;
 using System.Xml.Linq;
+using FreeSlate.Xlsx.Editing;
+using FreeSlate.Xlsx.Queries;
+using FreeSlate.Xlsx.Strings;
 using FreeSlate.Xlsx.XmlData;
 
 namespace FreeSlate.Xlsx;
@@ -160,14 +163,64 @@ public sealed class XmlMap : IEquatable<XmlMap>
     public XmlImportResult Import(string xml, bool? overwrite = null)
     {
         _ = Element;
-        var document = XmlText.Read(xml);
-        return XmlImporter.Import(book, this, document, overwrite ?? !AppendOnImport);
+        return Import(XmlText.Read(xml), overwrite);
+    }
+
+    internal XmlImportResult Import(XElement document, bool? overwrite) => XmlImporter.Import(book, this, document, overwrite ?? !AppendOnImport);
+
+    /// <summary>The connection the map gets its document through; null for a map that was filled from a text.</summary>
+    public WorkbookConnection? Connection => SheetSections.Number(Binding(Element), "ConnectionID") is { } id ? book.Connections.Find((int)id) : null;
+
+    /// <summary>
+    /// The address of the document the map is filled from, a file's path or a page's; null where there is none. With one given the map is refreshed with
+    /// everything else the workbook has from outside (<see cref="Workbook.RefreshAsync"/>): the sources of the workbook's connections are asked for the document.
+    /// </summary>
+    public string? Source
+    {
+        get => Connection?.Child("webPr") is { } web ? XString.Decode((string?)web.Attribute("url") ?? "") : null;
+        set
+        {
+            if (Source == value)
+                return;
+            if (string.IsNullOrEmpty(value))
+            {
+                Unbind();
+                return;
+            }
+            if (Connection is { Exists: true } known)
+            {
+                known.Change(element => element.Elements().First(e => e.Name.LocalName == "webPr").SetAttributeValue("url", XString.Encode(value)));
+                return;
+            }
+            // Named after the file, as Excel names it.
+            var name = value[(value.LastIndexOfAny(['/', '\\']) + 1)..];
+            var made = book.Connections.Add(name.LastIndexOf('.') is > 0 and var end ? name[..end] : name.Length > 0 ? name : "XML", 4, "", (element, main) => element.Add(new XElement(main + "webPr",
+                new XAttribute("xml", "1"), new XAttribute("sourceData", "1"), new XAttribute("url", XString.Encode(value)), new XAttribute("htmlTables", "1"), new XAttribute("htmlFormat", "all"))));
+            part.Change(Id, map =>
+            {
+                Binding(map)?.Remove();
+                map.AddFirst(new XElement(map.Name.Namespace + "DataBinding", new XAttribute("FileBinding", "true"), new XAttribute("ConnectionID", made.Id), new XAttribute("DataBindingLoadMode", "1")));
+            });
+        }
+    }
+
+    static XElement? Binding(XElement map) => map.Elements().FirstOrDefault(e => e.Name.LocalName == "DataBinding");
+
+    /// <summary>Forgets where the document came from; the connection goes with it.</summary>
+    void Unbind()
+    {
+        var connection = Connection;
+        if (Binding(Element) != null)
+            part.Change(Id, map => Binding(map)?.Remove());
+        if (connection is { Used: false })
+            connection.Remove();
     }
 
     /// <summary>Removes the map; the cells and tables that were bound to it stay with what they hold.</summary>
     public void Delete()
     {
         _ = Element;
+        Unbind();
         XmlBindings.Release(book, Id);
         part.Remove(Id);
     }

@@ -2179,8 +2179,9 @@ areas:
           a map; Workbook.FromXml opens a document as a table. The code is in XmlData/ (schemas, values by their
           types, rows of repeated elements, a checker). Nothing is fetched: document types are refused, schemas
           elsewhere are not read, nesting ends at 200. Held against Excel by scripts 33-xml and 33-xml-values of
-          `XlsxCheck make` (61 blocks), harm by `XlsxCheck small tools`. Still to do: exporting, the connection to the
-          file (`DataBinding`) for refreshing.
+          `XlsxCheck make` (61 blocks), harm by `XlsxCheck small tools`. XmlMap.Source is the address a map is refreshed
+          from (`DataBinding` and a connection of type 4): Workbook.Refresh and the connection's own ask the program's
+          sources for the document. Not done: exporting.
         office: >-
           Tables grow over empty cells below them first and move only as many cells down as are missing; a shorter
           document clears the rest and leaves the cells below. An import that is appended leaves single cells alone.
