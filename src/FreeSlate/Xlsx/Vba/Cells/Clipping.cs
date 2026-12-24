@@ -12,17 +12,40 @@ abstract class Clipping
     /// <summary>Whether it is still there.</summary>
     public virtual bool Stands => true;
 
+    /// <summary>Whether it is cells, which are forgotten with the next change of others, and which CutCopyMode tells of.</summary>
+    public virtual bool IsOfCells => true;
+
+    /// <summary>What was cut goes from its place, also where it was not put in: something else is copied, or the macro ends.</summary>
+    public virtual void Leave()
+    {
+    }
+
     /// <summary>Puts it on a sheet, as Worksheet.Paste does: at cells, or where the selection is when none are named.</summary>
     /// <param name="sheet">The sheet.</param>
     /// <param name="to">The cells; null for the selection.</param>
     /// <param name="link">Whether what is put in refers to what was copied.</param>
     public abstract ValueTask PasteAsync(Worksheet sheet, RangeObject? to, bool link);
+
+    /// <summary>Puts it on a sheet as a picture, as Pictures.Paste does.</summary>
+    /// <param name="sheet">The sheet.</param>
+    /// <param name="link">Whether the picture goes on showing what was copied.</param>
+    public virtual ValueTask<SheetDrawing> PastePictureAsync(Worksheet sheet, bool link) => throw ExcelErrors.MethodFailed("Paste", "Pictures");
 }
 
 /// <summary>Cells that were copied or cut.</summary>
 sealed class CellsClipping(RangeObject source, bool cut) : Clipping
 {
     public override bool IsCut => cut;
+
+    public override async ValueTask<SheetDrawing> PastePictureAsync(Worksheet sheet, bool link)
+    {
+        if (!link || cut)
+            return await PictureClipping.Of(source).PastePictureAsync(sheet, link);
+        var (left, top) = DrawingClips.PlaceOf(sheet, null);
+        var made = sheet.AddLinkedPicture(PictureClipping.Reference(source), left, top);
+        await source.Excel.SelectPastedAsync(sheet, [made]);
+        return made;
+    }
 
     public override bool Stands => source.Exists;
 

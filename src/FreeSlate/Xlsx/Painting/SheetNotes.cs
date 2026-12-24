@@ -223,7 +223,7 @@ sealed partial class SheetNotes
 
     static RgbColor Rgb(uint rgb) => new((rgb >> 16 & 0xFF) / 255.0, (rgb >> 8 & 0xFF) / 255.0, (rgb & 0xFF) / 255.0);
 
-    static Look LookOf(XElement shape)
+    internal static Look LookOf(XElement shape)
     {
         XElement? Child(string name) => shape.Elements(V + name).FirstOrDefault();
         var (fill, stroke, shadow) = (Child("fill"), Child("stroke"), Child("shadow"));

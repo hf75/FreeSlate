@@ -92,6 +92,10 @@ sealed partial class ApplicationObject
         t.Get("FindFormat As CellFormat", o => new CellFormatObject(o.Excel, o.Excel.FindFormat, true));
         t.Get("ReplaceFormat As CellFormat", o => new CellFormatObject(o.Excel, o.Excel.ReplaceFormat, false));
         // Whatever it is set to ends it.
-        t.Property("CutCopyMode As XlCutCopyMode", o => o.Excel.Clipping switch { null => 0, { IsCut: true } => 2, _ => 1 }, (o, _) => o.Excel.Clip(null));
+        t.Property("CutCopyMode As XlCutCopyMode", o => o.Excel.Clipping switch { not { IsOfCells: true } => 0, { IsCut: true } => 2, _ => 1 }, (o, _) =>
+        {
+            if (o.Excel.Clipping is { IsOfCells: true })
+                o.Excel.Clip(null);
+        });
     }
 }

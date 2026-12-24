@@ -171,7 +171,8 @@ public sealed class VbaType : IObjectType
 
     /// <summary>The member of an object that a program means by a member of its type: the same, or that of the description the object has.</summary>
     internal static VbaTypeMember Own(VbaTypeMember member, VbaObject? target) =>
-        member.DeclaringType.others == null || target?.Type is not { } type || ReferenceEquals(type, member.DeclaringType) ? member : type.Find(member.Name) ?? member;
+        member.DeclaringType.others == null || target?.Type is not { } type || ReferenceEquals(type, member.DeclaringType) ? member
+        : type.Find(member.Name) ?? (member.DeclaringType.others.Contains(type) ? throw VbaErrors.Raise(438) : member);
 
     DataType? IObjectType.DataType { get; set; }
 

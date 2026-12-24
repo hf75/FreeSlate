@@ -26,13 +26,15 @@ sealed class PivotFieldsObject(PivotTable table, PivotFieldSet set) : PivotPart(
             var table = Table;
             IEnumerable<PivotFieldObject> Fields(IEnumerable<PivotField> fields) => fields.Select(f => new PivotFieldObject(f));
             var data = table.DataFields.Select(d => new PivotFieldObject(d));
+            static int Order(PivotField one) => one.Index >= 0 ? one.Index : int.MaxValue;
             bool IsShown(PivotField one) => one.Orientation != PivotAxis.None || table.DataFields.Any(d => d.SourceField.Index == one.Index);
             return
             [
                 .. set switch
                 {
-                    PivotFieldSet.Rows => Fields(table.RowFields),
-                    PivotFieldSet.Columns => Fields(table.ColumnFields),
+                    // Those of an axis come in the order of the table's fields, not of their places on it (measured with months inside years).
+                    PivotFieldSet.Rows => Fields(table.RowFields.OrderBy(Order)),
+                    PivotFieldSet.Columns => Fields(table.ColumnFields.OrderBy(Order)),
                     PivotFieldSet.Pages => Fields(table.PageFields),
                     PivotFieldSet.Data => data,
                     PivotFieldSet.Hidden => Fields(table.Fields.Where(f => !IsShown(f))),

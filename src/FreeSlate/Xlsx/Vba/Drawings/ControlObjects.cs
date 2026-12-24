@@ -257,9 +257,12 @@ sealed class ShapeLink(ShapeObject shape) : HyperlinkSource
     public override string Name => Own.Address is { Length: > 0 } address ? address : Own.Location ?? "";
 
     /// <summary>A shape shows its own text, not that of a link.</summary>
-    public override string Text => throw ExcelErrors.Failed();
+    public override string Text => throw NoText();
 
-    public override ValueTask PutTextAsync(string text) => throw ExcelErrors.Failed();
+    public override ValueTask PutTextAsync(string text) => throw NoText();
+
+    /// <summary>An error without a number of its own (0x80004005), as for the subject of what is no mail (measured).</summary>
+    static VbaException NoText() => new(unchecked((int)0x80004005), "A shape's link shows no text.");
 
     public override void Delete() => shape.Drawing.Link = null;
 

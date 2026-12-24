@@ -13,6 +13,7 @@ static partial class ExcelLibrary
         l.Add(LinkFormatObject.Described);
         l.Add(ShapesObject.Described);
         l.Add(ShapeObject.Described);
+        l.Add(NoteShapeObject.Described);
         l.Add(ShapeRangeObject.Described);
         l.Add(GroupShapesObject.Described);
         l.Add(FreeformBuilderObject.Described);
@@ -29,6 +30,7 @@ static partial class ExcelLibrary
         l.Add(ShadowObject.Described);
         l.Add(DepthObject.Described);
         l.Add(TextFrameObject.Described);
+        l.Add(NoteFrameObject.Described);
         l.Add(TextFrame2Object.Described);
         foreach (var type in OldObject.Described.Values.Concat(OldObjects.Described.Values))
             l.Add(type);

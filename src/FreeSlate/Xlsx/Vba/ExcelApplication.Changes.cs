@@ -18,7 +18,7 @@ public sealed partial class ExcelApplication
     /// <param name="target">What Target is for the procedures: all that was changed.</param>
     internal ValueTask Changed(Worksheet sheet, params ReadOnlySpan<RangeRef> target)
     {
-        clipping = null;
+        Unclip();
         Pend(sheet, target);
         return Watched() is (false, false) && !HasBoundControls ? default : ChangedAsync(sheet, target.ToArray(), Order.CalculationFirst);
     }
@@ -28,7 +28,7 @@ public sealed partial class ExcelApplication
     /// <param name="target">What Target is for the procedures.</param>
     internal ValueTask Altered(Worksheet sheet, params ReadOnlySpan<RangeRef> target)
     {
-        clipping = null;
+        Unclip();
         Pend(sheet, target);
         return Watched() is (false, false) && !HasBoundControls ? default : ChangedAsync(sheet, target.ToArray(), Order.ChangeWithin);
     }
@@ -38,7 +38,7 @@ public sealed partial class ExcelApplication
     /// <param name="target">What Target is for the procedures.</param>
     internal ValueTask Placed(Worksheet sheet, params ReadOnlySpan<RangeRef> target)
     {
-        clipping = null;
+        Unclip();
         Pend(sheet, target);
         return Watched() is (false, false) && !HasBoundControls ? default : ChangedAsync(sheet, target.ToArray(), Order.ChangeFirst);
     }
@@ -48,7 +48,7 @@ public sealed partial class ExcelApplication
     /// <param name="selected">The cells of the last sheet that procedures are told were selected (<see cref="SeemsSelectedAsync"/>); null for none.</param>
     internal async ValueTask PlacedAsync((Worksheet Sheet, RangeRef[] Target)[] places, RangeRef[]? selected = null)
     {
-        clipping = null;
+        Unclip();
         if (places.Length == 0)
             return;
         foreach (var (sheet, target) in places)
@@ -72,7 +72,7 @@ public sealed partial class ExcelApplication
     /// <param name="selected">What it is for those of SelectionChange.</param>
     internal async ValueTask FilledAsync(Worksheet sheet, RangeRef target, RangeRef selected)
     {
-        clipping = null;
+        Unclip();
         Pend(sheet, [target]);
         if (HasBoundControls)
             await ReadBoundAsync();

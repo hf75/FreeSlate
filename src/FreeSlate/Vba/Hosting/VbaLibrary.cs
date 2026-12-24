@@ -418,7 +418,7 @@ public sealed class VbaLibrary
             {
                 foreach (var member in type.Members)
                 {
-                    if (first.Find(member.Name) is { } same && same.ToString() != member.ToString())
+                    if (member.Support != VbaSupport.Missing && first.Find(member.Name) is { Support: not VbaSupport.Missing } same && same.ToString() != member.ToString())
                         wrong.Add($"{type.Name}: {member} is {same} elsewhere");
                 }
             }

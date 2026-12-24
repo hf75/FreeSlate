@@ -52,14 +52,13 @@ sealed partial class RangeObject
         t.Harmless("Speak");
 
         // What needs something cells do not have here raises Excel's error (all measured without it).
-        foreach (var member in new[] { "LocationInTable As XlLocationInTable", "PivotTable As PivotTable", "PivotField As PivotField", "PivotItem As PivotItem", "PivotCell As PivotCell", "QueryTable As QueryTable", "ServerActions As Actions", "FormulaLabel As XlFormulaLabel" })
+        foreach (var member in new[] { "ServerActions As Actions", "FormulaLabel As XlFormulaLabel" })
             t.Get(member, _ => throw ExcelErrors.CannotGet(member.Split(' ')[0], "Range"));
         foreach (var member in new[] { "AllocateChanges", "DiscardChanges", "ShowCard", "DialogBox" })
             t.Method(member, new Action<RangeObject>(_ => throw ExcelErrors.MethodFailed(member, "Range")));
         t.Unsupported("""
             ApplyNames([Names], [IgnoreRelativeAbsolute], [UseRowColumnNames], [OmitColumn], [OmitRow], [Order], [AppendLast])
             AutoFormat([Format], [Number], [Font], [Alignment], [Border], [Pattern], [Width])
-            CopyPicture([Appearance], [Format])
             FlashFill
             Justify
             FunctionWizard
@@ -80,7 +79,7 @@ sealed partial class RangeObject
         AddRichValues(t);
     }
 
-    /// <summary>What pivot tables give their cells: PivotTable, PivotCell, PivotField, PivotItem, LocationInTable.</summary>
+    /// <summary>What pivot tables and queries give their cells: PivotTable, PivotCell, PivotField, PivotItem, LocationInTable, QueryTable.</summary>
     static partial void AddTables(VbaTypeBuilder<RangeObject> t);
 
     /// <summary>What drawings have of cells: CopyPicture.</summary>

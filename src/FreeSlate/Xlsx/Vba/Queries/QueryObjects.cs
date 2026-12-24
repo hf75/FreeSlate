@@ -16,13 +16,20 @@ sealed class QueriesObject(Workbook book) : BookPart(book)
                 : throw new VbaException(index.IsText ? NoSuchName : NoSuchPlace, "The queries have no item of that name or number."), index: "NameOrIndex");
         t.Method("Add(Name As String, Formula As String, [Description]) As WorkbookQuery", (o, a) =>
         {
-            var name = a[0].ToText();
+            // One without a name is taken too (measured); which name it gets there was not asked, here it is the one the editor of queries begins with.
+            var name = a[0].ToText() is { Length: > 0 } given ? given : o.FreeName();
             // The language tells x from X, Excel's Add does not (measured).
             return o.Book.Queries[name] != null ? throw DrawingErrors.Bad() : new QueryObject(o.Book.Queries.Add(name, a[1].ToText(), a.Text(2)));
         });
         t.Property("FastCombine As Boolean", o => o.Book.Queries.IgnorePrivacy, (o, value) => o.Book.Queries.IgnorePrivacy = value.ToBoolean());
         t.Inherits(Shared);
     });
+
+    string FreeName()
+    {
+        var word = Book.Culture.Name.StartsWith("de", StringComparison.OrdinalIgnoreCase) ? "Abfrage" : "Query";
+        return Enumerable.Range(1, Book.Queries.Count + 1).Select(n => word + n.ToString(System.Globalization.CultureInfo.InvariantCulture)).First(name => Book.Queries[name] == null);
+    }
 
     public override VbaType Type => Described;
 }

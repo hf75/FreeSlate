@@ -69,7 +69,7 @@ sealed class SlicerCacheObject(Workbook book, SlicerCache? slicer, TimelineCache
         t.Get("SourceType As XlPivotTableSourceType", o => o.slicer is { IsOlap: true } ? 2 : 1);
         t.Get("OLAP As Boolean", o => o.slicer is { IsOlap: true });
         t.Get("List As Boolean", o => o.slicer?.Table != null);
-        t.Get("ListObject As ListObject", o => o.slicer?.Table is { } table ? new WorksheetObject(table.Sheet).Call("ListObjects", table.Name) : throw ExcelErrors.CannotGet("ListObject", "SlicerCache"));
+        t.Get("ListObject As ListObject", o => o.slicer?.Table is { } table ? new ListObjectObject(table) : throw ExcelErrors.CannotGet("ListObject", "SlicerCache"));
         t.Get("Slicers As Slicers", o => new SlicersObject(o.Book, o));
         t.Get("PivotTables As SlicerPivotTables", o => o.slicer?.Table != null ? throw ExcelErrors.CannotGet("PivotTables", "SlicerCache") : new SlicerPivotTablesObject(o));
         // Asked of a timeline it is error 445 (measured).
@@ -285,8 +285,8 @@ sealed class TimelineStateObject(SlicerCacheObject cache, TimelineCache timeline
     }
 }
 
-/// <summary>Slicers: those that show one filter, or those that filter a pivot table.</summary>
-sealed class SlicersObject(Workbook book, SlicerCacheObject? cache, PivotTable? table = null) : BookPart(book)
+/// <summary>Slicers: those that show one filter, or those that filter a pivot table or a table of cells.</summary>
+sealed class SlicersObject(Workbook book, SlicerCacheObject? cache, PivotTable? table = null, Table? list = null) : BookPart(book)
 {
     public static readonly VbaType Described = VbaType.Of<SlicersObject>("Slicers", t =>
     {
@@ -297,12 +297,15 @@ sealed class SlicersObject(Workbook book, SlicerCacheObject? cache, PivotTable? 
 
     public override VbaType Type => Described;
 
-    public override VbaObject? Parent => cache ?? (table != null ? new PivotTableObject(table) : base.Parent);
+    public override VbaObject? Parent => cache ?? (table != null ? new PivotTableObject(table) : list != null ? new ListObjectObject(list) : base.Parent);
+
+    /// <summary>Whether a filter works on the pivot table or the table these are of.</summary>
+    bool IsOf(IReadOnlyList<PivotTable> tables, Table? filtered) => table != null && tables.Contains(table) || list != null && ReferenceEquals(filtered, list);
 
     List<SlicerObject> All =>
     [
-        .. (cache != null ? cache.Slicer?.Slicers ?? [] : Book.SlicerCaches.Where(c => c.PivotTables.Contains(table)).SelectMany(c => c.Slicers)).Select(s => new SlicerObject(s, null)),
-        .. (cache != null ? cache.Timeline?.Timelines ?? [] : Book.TimelineCaches.Where(c => c.PivotTables.Contains(table)).SelectMany(c => c.Timelines)).Select(s => new SlicerObject(null, s)),
+        .. (cache != null ? cache.Slicer?.Slicers ?? [] : Book.SlicerCaches.Where(c => IsOf(c.PivotTables, c.Table)).SelectMany(c => c.Slicers)).Select(s => new SlicerObject(s, null)),
+        .. (cache != null ? cache.Timeline?.Timelines ?? [] : Book.TimelineCaches.Where(c => IsOf(c.PivotTables, null)).SelectMany(c => c.Timelines)).Select(s => new SlicerObject(null, s)),
     ];
 
     SlicerObject Add(VbaArguments a)
