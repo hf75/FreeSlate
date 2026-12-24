@@ -117,6 +117,9 @@ public static partial class Truth
         }
     }
 
+    /// <summary>Excel says only what a file holds and calculates nothing: for formulas that would ask somebody else, as Python in cells does.</summary>
+    public static bool Still;
+
     static byte[] Dump(ExcelSession excel, string path, string? password = null)
     {
         dynamic book = excel.Open(path, password);
@@ -165,7 +168,7 @@ public static partial class Truth
                             var values = Grid(used.Value2);
                             // A protected sheet that hides its formulas gives none; then the answers say so.
                             Array legacy, formulas;
-                            try { legacy = Grid(used.Formula); }
+                            try { legacy = Grid(Still ? used.FormulaLocal : used.Formula); }
                             catch (System.Runtime.InteropServices.COMException e) when (!ExcelSession.IsBusy(e))
                             {
                                 legacy = Array.CreateInstance(typeof(object), [rows, columns], [1, 1]);
@@ -225,9 +228,12 @@ public static partial class Truth
                 json.WriteEndArray();
 
                 // What calculating everything anew changes: the values of today's Excel where they are not the stored ones.
-                Trace("calculate");
-                excel.Application.CalculateFull();
-                excel.WaitReady();
+                if (!Still)
+                {
+                    Trace("calculate");
+                    excel.Application.CalculateFull();
+                    excel.WaitReady();
+                }
                 var changes = 0;
                 json.WriteStartArray("recalculated");
                 for (var s = 0; s < ranges.Count && changes < MaxChanges; s++)

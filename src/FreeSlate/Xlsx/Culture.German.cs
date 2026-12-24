@@ -136,6 +136,7 @@ public sealed partial class Culture
         "name", "Name", "calculation or name", "Berechnung oder Name", "array or function", "Matrix oder Funktion", "case", "Fall", "what", "was", "error", "Fehler",
         "parameter", "Parameter", "order", "Ordnung", "places", "Stellen", "shift", "Verschiebung", "real part", "Realteil", "imaginary part", "Imaginärteil",
         "suffix", "Suffix", "from unit", "von Einheit", "to unit", "in Einheit", "complex number", "komplexe Zahl", "complex numerator", "komplexer Zähler",
-        "complex denominator", "komplexer Nenner", "xml", "XML", "xpath", "XPath",
+        "complex denominator", "komplexer Nenner", "xml", "XML", "xpath", "XPath", "program", "Programm", "computer", "Computer", "topic", "Thema",
+        "address", "Adresse",
     ];
 }

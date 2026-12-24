@@ -118,11 +118,14 @@ namespace FreeSlate
         {
             ArgumentNullException.ThrowIfNull(source);
             var at = LinkTo(source);
-            if (at < 0)
-                throw new InvalidOperationException($"The workbook has no link to {source}.");
-            if (Links.Books[at].Kind != LinkSourceKind.Workbook)
-                throw new InvalidOperationException($"{source} is no workbook: what another program gives stays as the file has it.");
-            return at;
+            return at >= 0 ? at : throw new InvalidOperationException($"The workbook has no link to {source}.");
+        }
+
+        /// <summary>What another program gives by DDE is for <see cref="Live"/> to say; an object of another file stays as it is.</summary>
+        static void CheckNoObject(ExternalBook link)
+        {
+            if (link.Kind == LinkSourceKind.Ole)
+                throw new InvalidOperationException($"{link.Address} is an object of another program ({link.Program}): it stays as the file has it.");
         }
 
         /// <summary>
@@ -130,12 +133,19 @@ namespace FreeSlate
         /// the one <see cref="LinkOpener"/> opens. Its cells are taken with what they hold; what waits to be calculated in it is
         /// calculated first, unless it is calculated by hand. The formulas that read them wait for the next calculation.
         /// Where a formula asks for a sheet the other workbook does not have, Excel asks which one is meant: here
-        /// <paramref name="sheet"/> is asked, given the name formulas have; without an answer the references are #REF!. Refused
-        /// where there is no such link, or no workbook to read.
+        /// <paramref name="sheet"/> is asked, given the name formulas have; without an answer the references are #REF!. Of a link to
+        /// another program (DDE) the source of <see cref="Live"/> is asked for every value anew. Refused where there is no such
+        /// link, no workbook to read, or the link leads to an object.
         /// </summary>
         public void UpdateLink(string source, Workbook? opened = null, Func<string, string?>? sheet = null)
         {
             var at = Linked(source);
+            CheckNoObject(Links.Books[at]);
+            if (Links.Books[at].Kind == LinkSourceKind.Dde)
+            {
+                Live.AskAgain(LiveKind.Dde, Links.Books[at].Program, Links.Books[at].About);
+                return;
+            }
             var path = PathOf(Links.Books[at]);
             opened ??= LinkOpener?.Invoke(path) ?? throw new InvalidOperationException($"The workbook {path} cannot be opened.");
             Bring(at, null, opened, sheet);
@@ -147,14 +157,26 @@ namespace FreeSlate
         /// they are #REF! until <see cref="UpdateLink"/> brings them, as Excel has it for a file that is not there. A link to a
         /// file the workbook has a link to already becomes one with that; led to the workbook's own file
         /// (<see cref="FileName"/>), the formulas name its own sheets. For sheets the other file does not have see
-        /// <see cref="UpdateLink"/>. Refused where there is no such link.
+        /// <see cref="UpdateLink"/>. A link to another program is led to another one, or to another subject, by both with the bar
+        /// between them ("Prices|Bank"). Refused where there is no such link, and for one to an object.
         /// </summary>
         public void ChangeLink(string source, string target, Workbook? opened = null, Func<string, string?>? sheet = null)
         {
             ArgumentException.ThrowIfNullOrEmpty(target);
             var at = Linked(source);
+            CheckNoObject(Links.Books[at]);
             if (LinkPath.Same(PathOf(Links.Books[at]), target))
                 return;
+            if (Links.Books[at].Kind == LinkSourceKind.Dde)
+            {
+                if (target.IndexOf('|') is not (> 0 and var bar) || bar == target.Length - 1)
+                    throw new ArgumentException("A link to another program is a program and a subject with a bar between them: Prices|Bank.", nameof(target));
+                var asked = Links.Books[at].Items.ConvertAll(i => i.Name);
+                Links.Books[at].Ask(target[..bar], target[(bar + 1)..]);
+                Links.Books[at].Items.AddRange(asked.Select(i => (i, (Xlsx.Calc.Value?)null)));
+                Changed(at);
+                return;
+            }
             if (ReferenceEquals(opened, this) || FileName is { } own && LinkPath.Same(own, target))
             {
                 // Its own sheets: without the workbook before them.
@@ -410,13 +432,13 @@ namespace FreeSlate
         {
             // The functions of an add-in are typed as if they were the workbook's own, and lead to its file.
             Func<string, string?>? addIns = Calculator.Macros is { } macros && text.Contains('(') ? macros.AddInWith : null;
-            if (addIns == null && !NamesFile(text))
+            if (addIns == null && !NamesFile(text) && !text.Contains('|'))
                 return text;
             if (text.StartsWith('='))
                 return "=" + Numbered(text[1..], row, column);
             if (FormulaParser.TryParse(text, row, column) is not { } parts)
                 return text;
-            var named = new LinkRewriter(prefix => prefix.Book is { } book && !IsNumber(book) ? By(book, prefix) : prefix) { Files = FileOf, AddIns = addIns }.Name(parts) ?? parts;
+            var named = new LinkRewriter(prefix => prefix.Book is { } book && !IsNumber(book) ? By(book, prefix) : prefix) { Files = FileOf, AddIns = addIns, Items = Links.Item }.Name(parts) ?? parts;
             Read(named, row, column);
             return ReferenceEquals(named, parts) ? text : FormulaWriter.Write(named, row, column);
         }
@@ -424,7 +446,7 @@ namespace FreeSlate
         /// <summary>Refuses a formula that names another workbook where Excel takes none: in the rules of formats and of what may be typed into cells (measured).</summary>
         internal void CheckNoLink(string formula, int row, int column)
         {
-            if (NamesFile(formula) && FormulaParser.TryParse(formula, row, column) is { } parts && Mentions.Of(parts).Sheets.Exists(s => s.Book != null ? !IsNumber(s.Book) : FileOf(s) != null))
+            if ((NamesFile(formula) || formula.Contains('|')) && FormulaParser.TryParse(formula, row, column) is { } parts && Mentions.Of(parts).Sheets.Exists(s => s.Book != null ? !IsNumber(s.Book) : FileOf(s) != null))
                 throw new InvalidOperationException("A rule for formats or for what cells take cannot refer to another workbook.");
         }
 
@@ -467,6 +489,21 @@ namespace FreeSlate
         /// <summary>The prefix for a workbook named by its path or its name.</summary>
         SheetPrefix By(string name, SheetPrefix prefix)
         {
+            if (name.IndexOf('|') is > 0 and var bar)
+            {
+                var (program, about) = (name[..bar], name[(bar + 1)..]);
+                var link = Links.Dde(program, about);
+                if (link < 0)
+                {
+                    var added = new ExternalBook { New = true, Changed = true, Touched = true };
+                    added.Ask(program, about);
+                    Links.Books.Add(added);
+                    link = Links.Books.Count - 1;
+                    Links.Changed = true;
+                    Links.Renewed();
+                }
+                return LinkRewriter.Prefix(Number(link), null, null);
+            }
             if (FileName is { } own && (LinkPath.Same(own, name) || LinkPath.Same(LinkPath.Split(own).File, name)) && (prefix.First == null || Sheet(prefix.First) != null))
             {
                 var bare = LinkRewriter.Prefix("0", prefix.First, prefix.Last);
@@ -498,6 +535,11 @@ namespace FreeSlate
             Dictionary<ExternalBook, Workbook?>? files = null;
             foreach (var (link, first, last, name, range) in LinkReads.Of(formula, row, column))
             {
+                if (Links.Book(link) is { Kind: LinkSourceKind.Dde } program && name != null && !program.Items.Exists(i => string.Equals(i.Name, name, StringComparison.OrdinalIgnoreCase)))
+                {
+                    program.Items.Add((name, null));
+                    program.Changed = Links.Changed = true;
+                }
                 if (Links.Book(link) is not { Kind: LinkSourceKind.Workbook } book)
                     continue;
                 if (name != null)
@@ -566,6 +608,8 @@ namespace FreeSlate
             {
                 if (prefix.Book == "0")
                     return BookName(Culture) is { } own ? LinkRewriter.Shown(own, prefix) : prefix;
+                if (Links.Book(prefix.Book!) is { Kind: LinkSourceKind.Dde } program)
+                    return FormulaParser.ProgramPrefix(program.Program, program.About);
                 return Path(prefix) is { } path ? LinkRewriter.Shown(Application?.ShownAs(path, this) ?? path, prefix) : prefix;
             }
         }
@@ -594,9 +638,10 @@ namespace FreeSlate
                     SheetParts.Remove(Package, part, relationship);
             }
             links.Gone.Clear();
-            foreach (var link in links.Books.Where(l => l.Changed && l.Kind == LinkSourceKind.Workbook))
+            foreach (var link in links.Books.Where(l => l.Changed && l.Kind != LinkSourceKind.Ole))
             {
-                var bytes = PackageParts.Bytes(link.Markup(main, link.Relations ??= id.Namespace, null, true));
+                var bytes = PackageParts.Bytes(link.Kind == LinkSourceKind.Dde ? link.ProgramMarkup(main, link.Part == null ? null : Package.ReadXml(link.Part))
+                    : link.Markup(main, link.Relations ??= id.Namespace, null, true));
                 if (link.Part == null)
                 {
                     link.Part = SheetParts.Free(Package, PackageParts.Sibling(part, "externalLinks/externalLink"), ".xml");
@@ -604,7 +649,8 @@ namespace FreeSlate
                 }
                 else
                     Package.Replace(link.Part, bytes);
-                Package.Replace(Opc.OpcPackage.RelationshipsPart(link.Part), PackageParts.Bytes(link.Relationships(types)));
+                if (link.Kind == LinkSourceKind.Workbook)
+                    Package.Replace(Opc.OpcPackage.RelationshipsPart(link.Part), PackageParts.Bytes(link.Relationships(types)));
                 link.Changed = false;
             }
             root.Element(main + "externalReferences")?.Remove();
@@ -639,17 +685,20 @@ namespace FreeSlate
             for (var i = Links.Books.Count - 1; i >= 0; i--)
             {
                 var link = Links.Books[i];
-                if (link is not { Kind: LinkSourceKind.Workbook, Part: { } name })
+                if (link is not { Kind: not LinkSourceKind.Ole, Part: { } name })
                     continue;
                 // What came in since is behind everything the file had: the formulas that name a link behind it came in since
                 // as well, and are written with the sheets that changed.
                 if (renumber && link.Touched && !uses![i].Any && (unused.Count == Links.Books.Count - 1 - i || link.New && i > fixedTo) && Package.Relationship(part, link.Id!) is { } relationship)
                 {
                     PackageParts.Remove(Package, parts, part, relationship);
-                    parts[Opc.OpcPackage.RelationshipsPart(name)] = null;
+                    if (link.Kind == LinkSourceKind.Workbook)
+                        parts[Opc.OpcPackage.RelationshipsPart(name)] = null;
                     unused.Add(i);
                     continue;
                 }
+                if (link.Kind == LinkSourceKind.Dde)
+                    continue;
                 XDocument? document = null;
                 if (link.Touched)
                     document = link.Markup(main, link.Relations!, uses![i], SaveLinkValues);

@@ -15,6 +15,7 @@ sealed partial class RangeObject
                 throw ExcelErrors.Failed();
             if (o.NoteHere != null || o.ThreadHere != null)
                 throw ExcelErrors.Failed();
+            ExcelApplication.CheckFreed(o.Sheet, SheetAllowances.EditObjects);
             o.Sheet.SetNote(cell.Row, cell.Column, a.Text(0, ""), o.Excel.UserName);
             return new CommentObject(new RangeObject(o.Sheet, new RangeRef(cell)));
         });

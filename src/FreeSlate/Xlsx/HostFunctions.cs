@@ -10,6 +10,14 @@ namespace FreeSlate.Xlsx;
 /// </summary>
 public delegate FunctionResult HostFunction(FunctionCall call);
 
+/// <summary>
+/// A function of the host's whose answer takes a while, as Excel's own that ask a service do (TRANSLATE, STOCKHISTORY). Calls with the same arguments
+/// are one, made for the cell that asks first; until the answer is there, the formulas are #BUSY!. <see cref="Workbook.RecalculateAsync"/> waits for it. An exception makes
+/// the result #VALUE!.
+/// </summary>
+/// <param name="cancel">Set off when no formula wants the answer any more.</param>
+public delegate ValueTask<FunctionResult> AsyncHostFunction(FunctionCall call, CancellationToken cancel);
+
 /// <summary>A call of a host's function from a formula: the cell whose formula calls it, and the arguments.</summary>
 public sealed class FunctionCall
 {
@@ -101,6 +109,28 @@ public readonly struct FunctionArgument
                 all[r, c] = this[r, c];
         }
         return all;
+    }
+
+    /// <summary>Whether two calls give a function the same.</summary>
+    internal static bool Same(FunctionArgument[] some, FunctionArgument[] others)
+    {
+        if (some.Length != others.Length)
+            return false;
+        for (var i = 0; i < some.Length; i++)
+        {
+            var (one, other) = (some[i], others[i]);
+            if (one.IsMissing != other.IsMissing || one.Rows != other.Rows || one.Columns != other.Columns)
+                return false;
+            for (var r = 0; r < one.Rows; r++)
+            {
+                for (var c = 0; c < one.Columns; c++)
+                {
+                    if (!one[r, c].Equals(other[r, c]))
+                        return false;
+                }
+            }
+        }
+        return true;
     }
 
     /// <summary>An argument as the calculation has it: its values read, the cells of a reference calculated where they have to be.</summary>

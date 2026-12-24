@@ -35,11 +35,10 @@ sealed class ListObjectsObject(Worksheet sheet) : SheetPart(sheet)
             case 1:
                 break;
             case 0:
-                throw ExcelErrors.NotDone("Tables of external data");
+            case 3:
+                return MakeOfQuery(a);
             case 2:
                 throw ExcelErrors.NotDone("Tables of XML data");
-            case 3:
-                throw ExcelErrors.NotDone("Tables of queries");
             case 4:
                 throw ExcelErrors.NotDone("Tables of the data model");
             default:
@@ -57,7 +56,21 @@ sealed class ListObjectsObject(Worksheet sheet) : SheetPart(sheet)
         if (a.Has(5))
             table.StyleName = style;
         await Excel.SeemsSelectedAsync(Sheet, table.Range);
-        await Excel.Affected(Book);
+        // Nothing is told of a calculation (measured).
+        Excel.Pend(Book);
+        return new ListObjectObject(table);
+    }
+
+    /// <summary>The table of a query, which waits for its first refresh: of the text of a connection, or of a connection of the workbook.</summary>
+    VbaValue MakeOfQuery(VbaArguments a)
+    {
+        var place = a.RangeOrNull(4) ?? new RangeObject(Sheet, new RangeRef(Sheet.ActiveCell));
+        if (!a.Has(1) || place.Sheet != Sheet)
+            throw ExcelErrors.MethodFailed("Add", "ListObjects");
+        var table = QueryTablesObject.MakeTable(Sheet, a[1], place.Area.First);
+        if (a.Has(5))
+            table.StyleName = TableStyleObject.Named(Book, a[5]);
+        Excel.Pend(Book);
         return new ListObjectObject(table);
     }
 
@@ -83,7 +96,8 @@ sealed class ListObjectObject(Table table) : SheetPart(table.Sheet)
         t.Property("AlternativeText As String", o => o.Own.AlternativeText ?? "", (o, value) => o.Own.AlternativeText = value.ToText());
         t.Property("Summary As String", o => o.Own.AlternativeSummary ?? "", (o, value) => o.Own.AlternativeSummary = value.ToText());
         t.Get("Active As Boolean", o => o.Excel.ActiveSheet == o.Own.Sheet && o.Own.Range.Contains(o.Own.Sheet.ActiveCell.Row, o.Own.Sheet.ActiveCell.Column));
-        t.Get("SourceType As XlListObjectSourceType", _ => 1);
+        // Cells, a query, a map of XML.
+        t.Get("SourceType As XlListObjectSourceType", o => o.Query != null ? 3 : o.Map != null ? 2 : 1);
         t.Get("DisplayRightToLeft As Boolean", _ => false);
 
         t.Get("Range As Range", o => o.At(o.Own.Range));
@@ -150,11 +164,13 @@ sealed class ListObjectObject(Table table) : SheetPart(table.Sheet)
         t.Property("ShowTableStyleRowStripes As Boolean", o => o.Own.ShowRowStripes, (o, value) => o.Own.ShowRowStripes = value.ToBoolean());
         t.Property("ShowTableStyleColumnStripes As Boolean", o => o.Own.ShowColumnStripes, (o, value) => o.Own.ShowColumnStripes = value.ToBoolean());
 
+        t.Get("Slicers As Slicers", o => new SlicersObject(o.Book, null, null, o.Own));
+
         // Tables of cells have nothing behind them.
-        t.Get("QueryTable As QueryTable", _ => throw ExcelErrors.Failed());
+        t.Get("QueryTable As QueryTable", o => o.Query is { } query ? new QueryTableObject(query) : throw ExcelErrors.Failed());
         t.Get("SharePointURL As String", _ => throw ExcelErrors.Failed());
         t.Get("TableObject As TableObject", _ => throw ExcelErrors.Failed());
-        t.Get("XmlMap As XmlMap", _ => VbaValue.Nothing);
+        t.Get("XmlMap As XmlMap", o => o.Map is { } map ? new XmlMapObject(o.Book, map) : VbaValue.Nothing);
         t.Method("Refresh", (_, _) => throw ExcelErrors.MethodFailed("Refresh", "ListObject"));
         t.Method("Unlink", o => { _ = o.Own; });
         t.Method("UpdateChanges([iConflictType As XlListConflict = 0])", (_, _) => throw ExcelErrors.MethodFailed("UpdateChanges", "ListObject"));
@@ -167,6 +183,12 @@ sealed class ListObjectObject(Table table) : SheetPart(table.Sheet)
     public Table Own => Book.Tables.Contains(table) ? table : throw ExcelErrors.Failed();
 
     RangeObject At(RangeRef area) => new(Own.Sheet, area);
+
+    /// <summary>What fills the table from outside; null for one of cells.</summary>
+    Queries.QueryTable? Query => Own is var own ? own.Sheet.QueryTables.FirstOrDefault(q => ReferenceEquals(q.Table, own)) : null;
+
+    /// <summary>The map of XML its columns belong to; null for a table without one.</summary>
+    XmlMap? Map => Own is var own && own.Sheet.Workbook.XmlMaps.Count > 0 ? own.Sheet.Workbook.XmlMaps.FirstOrDefault(m => m.Bindings.Any(b => b.Table?.Name == own.Name)) : null;
 
     /// <summary>A name gives formulas another word for the table; a text that is no name is kept as the table's title alone (measured).</summary>
     ValueTask Rename(string name)
@@ -254,6 +276,7 @@ sealed class ListColumnObject(TableColumn column) : SheetPart(column.Table.Sheet
         t.Get("_Default As String", o => o.Own.Name);
         t.Default("_Default");
         t.Get("Index As Long", o => o.Own.Index + 1);
+        t.Get("XPath As XPath", o => new XPathObject(o.Own.Table.Sheet, o.Own.DataRange.First, o));
         t.Get("Range As Range", o => new RangeObject(o.Own.Table.Sheet, o.Own.Range));
         t.Get("DataBodyRange As Range", o => o.Own.Table.IsEmpty ? VbaValue.Nothing : new RangeObject(o.Own.Table.Sheet, o.Own.DataRange));
         t.Get("Total As Range", o => o.Own.Table.TotalsRows == 0 ? VbaValue.Nothing : new RangeObject(o.Own.Table.Sheet, o.Own.Range with { Row = o.Own.Range.LastRow }));

@@ -53,7 +53,7 @@ namespace FreeSlate.Xlsx.Rich
             {
                 ValueKind.Number => culture.General(shown.Number),
                 ValueKind.Logical => culture.Logical(shown.Logical),
-                ValueKind.Error => culture.ErrorText(shown.Error),
+                ValueKind.Error => culture.ErrorText(rich, shown.Error),
                 _ => shown.Text,
             };
         }

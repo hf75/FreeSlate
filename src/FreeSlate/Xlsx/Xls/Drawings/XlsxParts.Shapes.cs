@@ -34,7 +34,8 @@ sealed partial class XlsxParts
     /// <param name="sheet">The number of the sheet, for the cells shapes are tied to.</param>
     /// <param name="prefix">The prefix of the drawing's own elements: "xdr" on a sheet, "cdr" in a chart.</param>
     /// <param name="relate">Gives the drawing a relationship of a type to a target, outside the package or in it.</param>
-    sealed partial class ShapeMarkup(XlsxParts owner, int sheet, string prefix, Func<string, string, bool, string> relate)
+    /// <param name="stands">Which shapes of a group are controls that stand in the sheet's list as well; null for none.</param>
+    sealed partial class ShapeMarkup(XlsxParts owner, int sheet, string prefix, Func<string, string, bool, string> relate, Func<ArtShape, bool>? stands = null)
     {
         readonly Dictionary<string, string> embedded = [];
 
@@ -116,7 +117,7 @@ sealed partial class XlsxParts
                 if (shape.Child is not { } child)
                     continue;
                 double wide = Math.Max((double)child.Right - child.Left, 0), high = Math.Max((double)child.Bottom - child.Top, 0);
-                markup.Append(Shape(shape, child.Left, child.Top, wide, high, true));
+                markup.Append(stands?.Invoke(shape) == true ? Hidden(shape, Transform(shape, child.Left, child.Top, wide, high)) : Shape(shape, child.Left, child.Top, wide, high, true));
             }
             return markup.Append("</").Append(prefix).Append(":grpSp>").ToString();
         }

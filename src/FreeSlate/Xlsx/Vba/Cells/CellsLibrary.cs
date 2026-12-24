@@ -86,6 +86,8 @@ static partial class ExcelLibrary
         l.Add(GraphicObject.Described);
         l.Add(PageBreaksObject.DescribedRows);
         l.Add(PageBreaksObject.DescribedColumns);
+        l.Add(NoPageBreaksObject.DescribedRows);
+        l.Add(NoPageBreaksObject.DescribedColumns);
         l.Add(PageBreakObject.DescribedRow);
         l.Add(PageBreakObject.DescribedColumn);
         l.Add(ScenariosObject.Described);

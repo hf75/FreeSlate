@@ -28,6 +28,9 @@ public sealed partial class Workbook
     /// </summary>
     public IReadOnlyList<BookWindow> Windows => WindowElements is { Count: > 0 } elements ? [.. elements.Select(Read)] : [new BookWindow()];
 
+    /// <summary>How many windows the workbook has.</summary>
+    internal int WindowCount => Math.Max(1, WindowElements.Count);
+
     static BookWindow Read(XElement element)
     {
         // Places and sizes are twentieths of a point.

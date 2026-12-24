@@ -143,7 +143,7 @@ static partial class Functions
         var functions = new Dictionary<string, Function>(Measured.Length + 16, StringComparer.OrdinalIgnoreCase);
         foreach (var (name, least, most, classes, flags) in Measured)
             functions[name] = new Function(name, least, most, classes, flags);
-        foreach (var (name, least, most, classes) in cubeFunctions)
+        foreach (var (name, least, most, classes) in cubeFunctions.Concat(liveFunctions))
             functions[name] = new Function(name, least, most, classes, FunctionFlags.None);
         // Measured apart from the signatures, in array formulas for several cells.
         foreach (var name in (ReadOnlySpan<string>)["INDEX", "XLOOKUP", "TAKE", "DROP"])
@@ -238,6 +238,7 @@ static partial class Functions
             RegisterClosed();
             RegisterLotus();
             RegisterCube();
+            RegisterLive();
             registered = true;
         }
     }

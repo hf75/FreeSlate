@@ -6,10 +6,11 @@ static class Volatility
     /// <summary>
     /// Whether a formula calls a function Excel calculates every time (TODAY, NOW, RAND, OFFSET, INDIRECT, CELL, INFO
     /// and the like) or one it does not know (_xludf.): Excel marks such a cell in the file to be calculated always
-    /// (measured: TODAY()-TODAY(), OFFSET(A1,0,0) and _xludf.SUM(1,2) have ca="1", 1+2 has not). False for a text
-    /// that is no formula.
+    /// (measured: TODAY()-TODAY(), OFFSET(A1,0,0) and _xludf.SUM(1,2) have ca="1", 1+2 has not); so with RTD, which the
+    /// engine calculates where a value came, and with what another program gives. False for a text that is no formula.
     /// </summary>
-    public static bool Calls(string text, int row, int column)
+    /// <param name="book">The workbook the formula stands in, by the numbers of whose links it names what other programs give.</param>
+    public static bool Calls(string text, int row, int column, Workbook? book = null)
     {
         Node root;
         try
@@ -27,12 +28,14 @@ static class Volatility
             switch (node)
             {
                 case FunctionNode function:
-                    if (function.Name.StartsWith("_xludf.", StringComparison.OrdinalIgnoreCase)
+                    if (function.Name.StartsWith("_xludf.", StringComparison.OrdinalIgnoreCase) || function.Name.Equals("RTD", StringComparison.OrdinalIgnoreCase)
                         || Calc.Functions.Find(function.Name) is { } known && (known.Flags & Calc.FunctionFlags.Volatile) != 0)
                         return true;
                     foreach (var argument in function.Arguments)
                         stack.Push(argument);
                     break;
+                case NameNode { Sheet.Book: { } link } when book?.Links.Book(link) is { Kind: LinkSourceKind.Dde }:
+                    return true;
                 case CallNode call:
                     stack.Push(call.Target);
                     foreach (var argument in call.Arguments)

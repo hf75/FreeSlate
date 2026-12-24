@@ -13,7 +13,6 @@ sealed partial class WorkbookObject(Workbook book) : BookPart(book)
     const string NoServer = "needs a server that holds the workbook", NoMail = "needs a program for mail";
 
     /// <summary>What another window of the workbook is refused with.</summary>
-    public const string OneWindow = "cannot be done: a workbook has one window here";
 
     public static readonly VbaType Described = VbaType.Of<WorkbookObject>("Workbook", t =>
     {
@@ -71,7 +70,7 @@ sealed partial class WorkbookObject(Workbook book) : BookPart(book)
         t.Get("DialogSheets As Sheets", o => new SheetsObject(o.Book, SheetGroup.Dialogs));
         t.Get("Modules As Sheets", o => new SheetsObject(o.Book, SheetGroup.Modules));
         t.Get("Windows As Windows", o => new WindowsObject(o.Excel, o.Book));
-        t.Unsupported("NewWindow() As Window", OneWindow);
+        t.Method("NewWindow() As Window", async (o, _) => (VbaValue)await WindowObject.AnotherAsync(o.Book));
         t.Get("Names As Names", o => new NamesObject(o.Book));
         t.Get("CustomViews As CustomViews", o => new CustomViewsObject(o.Book));
 
@@ -171,7 +170,7 @@ sealed partial class WorkbookObject(Workbook book) : BookPart(book)
         t.Refused("CheckIn, CheckInWithVersion, LockServerFile, GetWorkflowTasks, GetWorkflowTemplates, ServerPolicy, ServerViewableItems, Sync, DocumentLibraryVersions, ContentTypeProperties, SensitivityLabel, "
             + "PublishToDocs, LookUpInDocs, PublishToPBI, SmartDocument, Post", NoServer);
         t.Refused("ForwardMailer, Mailer, Reply, ReplyAll, NextLetter, Route, RoutingSlip, SendMail, SendMailer, SendFaxOverInternet, SendForReview, ReplyWithChanges, EndReview", NoMail);
-        t.Refused("HTMLProject, WebPagePreview, ReloadAs, SetLinkOnData, Dummy16, Dummy17, Dummy26, Dummy27, sblt, CreateForecastSheet, PythonRuntime, PublishObjects, Permission, XmlNamespaces, DocumentInspectors, Research, CustomXMLParts, "
+        t.Refused("HTMLProject, WebPagePreview, ReloadAs, SetLinkOnData, Dummy16, Dummy17, Dummy26, Dummy27, sblt, CreateForecastSheet, PythonRuntime, PublishObjects, Permission, DocumentInspectors, Research, CustomXMLParts, "
             + "Signatures", "is not done here");
         AddSettings(t);
         AddSharing(t);

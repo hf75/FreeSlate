@@ -22,7 +22,7 @@ public sealed class MashupTableSteps : SmallSteps
         public string Region => "de-DE";
         public int Read { get; private set; }
 
-        public byte[] ReadFile(string path)
+        public ValueTask<byte[]> ReadFile(string path, CancellationToken cancel)
         {
             Read++;
             var text = new StringBuilder("Number;Place;Day;Amount\r\n");
@@ -31,7 +31,7 @@ public sealed class MashupTableSteps : SmallSteps
                 var (number, place, day, amount) = Order(i);
                 text.Append(CultureInfo.InvariantCulture, $"{number};{place};{day:dd.MM.yyyy};{amount?.ToString("0.00", CultureInfo.InvariantCulture).Replace('.', ',')}\r\n");
             }
-            return Encoding.UTF8.GetBytes(text.ToString());
+            return new(Encoding.UTF8.GetBytes(text.ToString()));
         }
     }
 

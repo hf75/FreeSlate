@@ -16,13 +16,97 @@ sealed class SheetForm
 
     readonly Worksheet sheet;
     readonly Dictionary<int, Known> controls = [];
-    long seen = -1;
+    long seen = -1, read = -1;
 
-    internal SheetForm(Worksheet sheet, VbaMachine machine)
+    /// <param name="sheet">The sheet.</param>
+    /// <param name="machine">What runs the macros that hear the controls.</param>
+    /// <param name="document">The sheet as macros know it.</param>
+    internal SheetForm(Worksheet sheet, VbaMachine machine, VbaObject document)
     {
         (this.sheet, Machine) = (sheet, machine);
-        Dialog = new Dialog(machine.Dialogs, ExcelApplication.Of(sheet.Workbook).ObjectOf(sheet), machine.Cells);
+        Dialog = new Dialog(machine.Dialogs, document, new ControlBinder(sheet));
     }
+
+    /// <summary>The controls of a sheet whose macros do not run, or that has none: they do what the user does with them, and nobody hears of it.</summary>
+    internal static SheetForm Quiet(Worksheet sheet)
+    {
+        var machine = new VbaMachine(new VbaProject(), new Alone(), sheet.Workbook.Culture);
+        var form = new SheetForm(sheet, machine, Nobody.Instance) { isQuiet = true };
+        machine.Answering = form.AnswerAsync;
+        return form;
+    }
+
+    bool isQuiet;
+
+    sealed class Nobody : VbaObject
+    {
+        static readonly VbaType Described = VbaType.Of<Nobody>("Worksheet", _ => { });
+
+        public static readonly Nobody Instance = new();
+
+        public override VbaType Type => Described;
+    }
+
+    /// <summary>What stands around controls without macros: what is copied out of a text can be put into another.</summary>
+    sealed class Alone : IVbaHost
+    {
+        string? copied;
+
+        public ValueTask<string?> ReadClipboard() => new(copied);
+
+        public ValueTask WriteClipboard(string text)
+        {
+            copied = text;
+            return default;
+        }
+    }
+
+    /// <summary>What the user does with controls nobody hears of goes into the workbook at once.</summary>
+    async ValueTask AnswerAsync(Func<ValueTask> work)
+    {
+        try
+        {
+            await work();
+        }
+        catch (VbaException)
+        {
+            // A cell a control is bound to is not there any more: no macro has to hear of it.
+        }
+        catch (InvalidOperationException)
+        {
+            // The cell refused the value: the controls are as their file says again.
+            foreach (var (id, known) in controls.ToList())
+            {
+                if (Dialog.Touched.Remove(known.Control))
+                    controls[id] = known with { Own = [] };
+            }
+            (seen, read) = (-1, -1);
+            throw;
+        }
+        Keep();
+    }
+
+    /// <summary>
+    /// Takes over what changed in the workbook since the last time, the values of bound cells with it where no application tells of them. That alone changes nothing in the workbook.
+    /// </summary>
+    internal SheetForm Follow()
+    {
+        Refresh();
+        if (!isQuiet || read == sheet.Workbook.Revision || !IsBound || Dialog.Touched.Count > 0)
+            return this;
+        read = sheet.Workbook.Revision;
+        // Nobody hears of it, so nothing is waited for.
+        Dialog.ReadCellsAsync().GetAwaiter().GetResult();
+        Dialog.Touched.Clear();
+        return this;
+    }
+
+    /// <summary>The control with the number of its shape; null for none.</summary>
+    internal FormControl? Find(int id) => controls.TryGetValue(id, out var known) ? known.Control : null;
+
+    /// <summary>Whether a control has another value than its file says: the cell it is bound to got one.</summary>
+    internal bool IsOther(int id) => controls.TryGetValue(id, out var known) && known.Control.CellSource.Length > 0
+        && SheetControlTypes.Told(known.Control).FirstOrDefault(t => t.Name == "Value") is { Name: not null, Value: var value } && known.Design.HasProperty("Value") && !Equals(known.Design["Value"], value);
 
     internal VbaMachine Machine { get; }
 
@@ -32,10 +116,26 @@ sealed class SheetForm
     internal bool IsBound => Dialog.IsBound;
 
     /// <summary>The control an object of the sheet is; null for one that is none, or one of another program.</summary>
-    internal FormControl? Of(SheetDrawing drawing) => drawing.Kept is { } kept && Refresh().controls.TryGetValue(kept.Id, out var there) ? there.Control : null;
+    internal FormControl? Of(SheetDrawing drawing) =>
+        drawing is { ActiveX: not null, Kept.Id: var id } ? (Refresh().controls.TryGetValue(id, out var there) || IsNew() && controls.TryGetValue(id, out there) ? there.Control : null) : null;
 
     /// <summary>The control with a name.</summary>
-    internal FormControl? Named(string name) => Refresh().Dialog.Root.Controls.Find(c => c.Name.Equals(name, StringComparison.OrdinalIgnoreCase));
+    internal FormControl? Named(string name) => Refresh().Find(name) ?? (IsNew() ? Find(name) : null);
+
+    FormControl? Find(string name) => Dialog.Root.Controls.Find(c => c.Name.Equals(name, StringComparison.OrdinalIgnoreCase));
+
+    /// <summary>
+    /// Looks for controls that came to the sheet since others were changed, which the workbook does not have so yet: it gets that first. Whether there was something to look for.
+    /// </summary>
+    bool IsNew()
+    {
+        if (Dialog.Touched.Count == 0)
+            return false;
+        Keep();
+        seen = -1;
+        Refresh();
+        return true;
+    }
 
     /// <summary>The object of the sheet a control is; null after it was deleted.</summary>
     internal SheetDrawing? DrawingOf(FormControl control)
@@ -43,7 +143,7 @@ sealed class SheetForm
         foreach (var (id, there) in controls)
         {
             if (there.Control == control)
-                return sheet.Drawings.FirstOrDefault(d => d.Kept?.Id == id);
+                return ActiveXControl.On(sheet).FirstOrDefault(d => d.Kept?.Id == id);
         }
         return null;
     }
@@ -56,7 +156,7 @@ sealed class SheetForm
         seen = sheet.Workbook.Revision;
         var left = new HashSet<int>(controls.Keys);
         var (right, bottom) = (0, 0);
-        foreach (var drawing in sheet.Drawings)
+        foreach (var drawing in ActiveXControl.On(sheet))
         {
             if (drawing is not { ActiveX: { Bytes: var (own, data) } active, Kept.Id: var id })
                 continue;
@@ -94,7 +194,7 @@ sealed class SheetForm
         foreach (var (id, known) in controls.ToList())
         {
             var (control, design) = (known.Control, known.Design);
-            if (!touched.Contains(control) || sheet.Drawings.FirstOrDefault(d => d.Kept?.Id == id) is not { ActiveX: { } active } drawing)
+            if (!touched.Contains(control) || ActiveXControl.On(sheet).FirstOrDefault(d => d.Kept?.Id == id) is not { ActiveX: { } active } drawing)
                 continue;
             try
             {

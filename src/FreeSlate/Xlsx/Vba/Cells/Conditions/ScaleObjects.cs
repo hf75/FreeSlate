@@ -155,6 +155,8 @@ sealed class ColorScaleCriterionObject(ColorScaleObject rule, int place) : Sheet
 /// <summary>A rule that puts a bar into each cell, as long as its value is high.</summary>
 sealed class DatabarObject(Worksheet sheet, Held<ConditionalFormat> handle) : ConditionObject(sheet, handle)
 {
+    static readonly Choices<DataBarDirection> Directions = new((DataBarDirection.Context, -5002), (DataBarDirection.LeftToRight, -5003), (DataBarDirection.RightToLeft, -5004));
+
     public static readonly VbaType Described = VbaType.Of<DatabarObject>("Databar", t =>
     {
         DescribeRule(t, false);
@@ -174,8 +176,6 @@ sealed class DatabarObject(Worksheet sheet, Held<ConditionalFormat> handle) : Co
         ColorScaleObject.DescribeFormula(t);
         t.Inherits(Shared);
     });
-
-    static readonly Choices<DataBarDirection> Directions = new((DataBarDirection.Context, -5002), (DataBarDirection.LeftToRight, -5003), (DataBarDirection.RightToLeft, -5004));
 
     /// <summary>The bars a macro gives cells (measured): unlike those of the menu they have no axis, and negative values the color of the others.</summary>
     public static DataBarLook Usual => new()

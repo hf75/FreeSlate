@@ -1,0 +1,6 @@
+{"excel":"16.0.20625","asked":"2026-12-24T01:35:21"}
+{"q":"Value.Firewall(\"Section1/Other\")","a":"failed: 0x800A03EC"}
+{"q":"Value.Firewall(\"Other\")","a":"failed: 0x800A03EC"}
+{"q":"Value.Firewall(\"Section1/Nothing\")","a":"failed: 0x800A03EC"}
+{"q":"try Value.Firewall(\"Section1/Nothing\") otherwise 1","a":"failed: 0x800A03EC"}
+{"q":"Value.Firewall(null)","a":"error Expression.Error | [Value = null, Type = type text]"}

@@ -340,8 +340,16 @@ sealed class DrawnCharactersObject(VbaObject owner, Workbook book, IReadOnlyList
         t.Property("Text As String", o => o.First.Read(), (o, value) => o.Write(value.ToText()));
         t.Property("Caption As String", o => o.First.Read(), (o, value) => o.Write(value.ToText()));
         t.Get("Count As Long", o => o.First.Now.Length);
-        t.Method("Insert(String As String)", (o, a) => o.Write(a[0].ToText()));
-        t.Method("Delete", o => o.Write(""));
+        t.Method("Insert(String As String) As Variant", (o, a) =>
+        {
+            o.Write(a[0].ToText());
+            return a[0].ToText();
+        });
+        t.Method("Delete As Variant", o =>
+        {
+            o.Write("");
+            return VbaValue.Null;
+        });
         t.Get("Font As Font", o => new DrawnFontObject(o, new LookPlaces(o.Book, o.Letters)));
         t.Property("PhoneticCharacters As String", _ => "", (_, _) => { });
         t.Harmless("PhoneticCharacters");

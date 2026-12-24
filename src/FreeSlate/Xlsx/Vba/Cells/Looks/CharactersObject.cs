@@ -41,7 +41,9 @@ sealed class CellCharacters(RangeObject cells) : CharacterSource(cells, cells.Bo
     {
         _ = Text;
         var (sheet, area) = (cells.Sheet, cells.Area);
-        sheet.Formattable("formatCells");
+        // The letters of a cell that a protection holds stay, and nothing is raised (measured: vbaexcel3/18); those of a cell that is not locked change (not measured).
+        if (!sheet.CanEdit(area))
+            return default;
         sheet.ReplaceText(area.Row, area.Column, start, length, text);
         return cells.Excel.Changed(sheet, area);
     }

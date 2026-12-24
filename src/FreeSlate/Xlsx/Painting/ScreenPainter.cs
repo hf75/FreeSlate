@@ -89,9 +89,11 @@ sealed partial class ScreenPainter : SheetPainter
     }
 
     /// <summary>
-    /// The objects over a pane's cells: each rendered in the size it has at 100 percent, and scaled to where it lies.
+    /// The objects over a pane's cells: each rendered in the size it has at 100 percent, and scaled to where it lies. Of the
+    /// ActiveX controls those a window has at work look as it says (live), in the pixels they have at 100 percent.
     /// </summary>
-    public static List<SceneItem> Objects(ScreenDevice device, SvgPaint paint, SheetFlow flow, Track rows, Track columns, out object? keeps, (int Id, ControlPart Part)? pressed = null)
+    public static List<SceneItem> Objects(ScreenDevice device, SvgPaint paint, SheetFlow flow, Track rows, Track columns, out object? keeps, (int Id, ControlPart Part)? pressed = null,
+        Func<int, (List<SceneItem> Items, int Width, int Height)?>? live = null)
     {
         var drawn = new List<SceneItem>();
         var (css, scale) = (device.Point * 96 / 72, device.Percent / 100);
@@ -104,6 +106,11 @@ sealed partial class ScreenPainter : SheetPainter
             if (anchor.Kept is { Kind: KeptKind.Control } control)
             {
                 drawn.AddRange(ControlPainter.OnScreen(device, new SheetControl(device.Sheet, control.Id), left, top, right, bottom, pressed is { } hold && hold.Id == control.Id ? hold.Part : ControlPart.None));
+                continue;
+            }
+            if (live != null && anchor.Kept is { Kind: KeptKind.ActiveX, Id: var working } && live(working) is var (items, across, down))
+            {
+                drawn.Add(new TransformItem(Matrix.Translate(left * css, top * css).Then(Matrix.Scale((right - left) * css / across, (bottom - top) * css / down)), items));
                 continue;
             }
             if (panels?.Panel(anchor, turned.X(left, right - left), top, turned.X(right, left - right), bottom, drawn) == true)

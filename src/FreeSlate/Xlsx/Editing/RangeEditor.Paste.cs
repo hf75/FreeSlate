@@ -332,7 +332,7 @@ static partial class RangeEditor
             {
                 var formula = Text(a) + sign + Text(b);
                 made.SetFormula(new Formula(formula, r, c));
-                if (Volatility.Calls(formula, r, c))
+                if (Volatility.Calls(formula, r, c, sheet.Workbook))
                     made.Flags |= CellFlags.Always;
             }
             item.Cell = made;

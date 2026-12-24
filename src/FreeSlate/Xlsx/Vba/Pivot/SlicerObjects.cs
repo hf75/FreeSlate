@@ -69,19 +69,21 @@ sealed class SlicerCacheObject(Workbook book, SlicerCache? slicer, TimelineCache
         t.Get("SourceType As XlPivotTableSourceType", o => o.slicer is { IsOlap: true } ? 2 : 1);
         t.Get("OLAP As Boolean", o => o.slicer is { IsOlap: true });
         t.Get("List As Boolean", o => o.slicer?.Table != null);
-        t.Get("ListObject As ListObject", o => o.slicer?.Table is { } table ? new WorksheetObject(table.Sheet).Call("ListObjects", table.Name) : throw ExcelErrors.CannotGet("ListObject", "SlicerCache"));
+        t.Get("ListObject As ListObject", o => o.slicer?.Table is { } table ? new ListObjectObject(table) : throw ExcelErrors.CannotGet("ListObject", "SlicerCache"));
         t.Get("Slicers As Slicers", o => new SlicersObject(o.Book, o));
         t.Get("PivotTables As SlicerPivotTables", o => o.slicer?.Table != null ? throw ExcelErrors.CannotGet("PivotTables", "SlicerCache") : new SlicerPivotTablesObject(o));
         // Asked of a timeline it is error 445 (measured).
-        t.Get("SlicerItems As SlicerItems", o => new SlicerItemsObject(o, o.slicer?.Items ?? throw ExcelErrors.NotDone("SlicerCache.SlicerItems of a timeline")));
+        t.Get("SlicerItems As SlicerItems", o => new SlicerItemsObject(o, (o.timeline != null ? null : o.Plain("SlicerItems").Items) ?? throw ExcelErrors.NotDone("SlicerCache.SlicerItems of a timeline")));
         t.Get("VisibleSlicerItems As SlicerItems", o => new SlicerItemsObject(o, [.. o.Box("VisibleSlicerItems").Items.Where(i => i.Chosen)]));
-        t.Property("VisibleSlicerItemsList", o => o.slicer is { IsOlap: true } ? o.OnlyCubes("VisibleSlicerItemsList") : throw ExcelErrors.Invalid(), (_, _) => throw ExcelErrors.Invalid());
-        t.Get("SlicerCacheLevels As SlicerCacheLevels", o => o.OnlyCubes("SlicerCacheLevels"));
-        t.Get("WorkbookConnection As WorkbookConnection", o => o.OnlyCubes("WorkbookConnection"));
-        t.Property("SortItems As XlSlicerSort", o => Orders.Of(o.Box("SortItems").SortOrder), (o, value) => o.Box("SortItems").SortOrder = Orders.Get(value, "SortItems", "SlicerCache"));
+        // Of the data model the items go by their whole names, all of them together by "[Sales].[Region].[All]" (measured).
+        t.Property("VisibleSlicerItemsList", o => o.slicer is { IsOlap: true } ? CellValues.List([.. o.Visible.Select(n => (VbaValue)n)]) : throw ExcelErrors.Invalid(), async (o, value) => await o.ShowOnlyAsync(value));
+        t.Get("SlicerCacheLevels As SlicerCacheLevels", o => new SlicerLevelsObject(o.slicer is { IsOlap: true } ? o : throw ExcelErrors.CannotGet("SlicerCacheLevels", "SlicerCache")));
+        t.Get("WorkbookConnection As WorkbookConnection", o => o.slicer is { IsOlap: true } && o.Book.Connections[Model.ModelParts.ModelConnection] is { } model ? new ConnectionObject(model)
+            : throw ExcelErrors.CannotGet("WorkbookConnection", "SlicerCache"));
+        t.Property("SortItems As XlSlicerSort", o => Orders.Of(o.Plain("SortItems").SortOrder), (o, value) => o.Box("SortItems").SortOrder = Orders.Get(value, "SortItems", "SlicerCache"));
         t.Property("SortUsingCustomLists As Boolean", o => o.Box("SortUsingCustomLists").SortByLists, (o, value) => o.Box("SortUsingCustomLists").SortByLists = value.ToBoolean());
-        t.Property("CrossFilterType As XlSlicerCrossFilterType", o => Crossings.Of(o.Box("CrossFilterType").CrossFilter), (o, value) => o.Box("CrossFilterType").CrossFilter = Crossings.Get(value, "CrossFilterType", "SlicerCache"));
-        t.Property("ShowAllItems As Boolean", o => o.Box("ShowAllItems").ShowsLostItems, (o, value) => o.Box("ShowAllItems").ShowsLostItems = value.ToBoolean());
+        t.Property("CrossFilterType As XlSlicerCrossFilterType", o => Crossings.Of(o.Plain("CrossFilterType").CrossFilter), (o, value) => o.Box("CrossFilterType").CrossFilter = Crossings.Get(value, "CrossFilterType", "SlicerCache"));
+        t.Property("ShowAllItems As Boolean", o => o.slicer is { IsOlap: true } ? throw ExcelErrors.Invalid() : o.Box("ShowAllItems").ShowsLostItems, (o, value) => o.Box("ShowAllItems").ShowsLostItems = value.ToBoolean());
         t.Get("FilterCleared As Boolean", o => !(o.slicer?.IsFiltered ?? o.timeline!.IsFiltered));
         t.Kept("RequireManualUpdate As Boolean", false);
         t.Get("TimelineState As TimelineState", o => new TimelineStateObject(o, o.timeline ?? throw ExcelErrors.CannotGet("TimelineState", "SlicerCache")));
@@ -108,7 +110,40 @@ sealed class SlicerCacheObject(Workbook book, SlicerCache? slicer, TimelineCache
     /// <summary>The filter of slicers; a timeline has no such member.</summary>
     SlicerCache Box(string member) => slicer ?? throw ExcelErrors.CannotGet(member, "SlicerCache");
 
-    VbaValue OnlyCubes(string member) => slicer is { IsOlap: true } ? throw ExcelErrors.NotDone($"SlicerCache.{member} of a cube") : throw ExcelErrors.CannotGet(member, "SlicerCache");
+    /// <summary>The same for what the levels of the data model say instead (measured: 1004).</summary>
+    SlicerCache Plain(string member) => Box(member) is { IsOlap: false } own ? own : throw ExcelErrors.CannotGet(member, "SlicerCache");
+
+    /// <summary>The items of the data model that are shown, by their whole names.</summary>
+    public IReadOnlyList<string> Visible => slicer!.IsFiltered ? [.. slicer.Items.Where(i => i.Chosen).Select(i => i.UniqueName ?? i.Caption)] : [slicer.SourceName + ".[All]"];
+
+    async ValueTask ShowOnlyAsync(VbaValue value)
+    {
+        if (slicer is not { IsOlap: true })
+            throw ExcelErrors.Invalid();
+        var names = (PivotPlaces.Names(value) ?? []).Where(n => n.Length > 0 && !n.EndsWith(".[All]", StringComparison.OrdinalIgnoreCase)).ToList();
+        if (names.Count == 0)
+        {
+            slicer.ClearFilter();
+        }
+        else
+        {
+            var chosen = names.Select(n => slicer.Items.FirstOrDefault(i => string.Equals(i.UniqueName ?? i.Caption, n, StringComparison.OrdinalIgnoreCase))?.Caption ?? throw ExcelErrors.CannotSet("VisibleSlicerItemsList", "SlicerCache"));
+            slicer.Choose([.. chosen]);
+        }
+        await FilteredAsync();
+    }
+
+    public VbaValue Sorted
+    {
+        get => Orders.Of(slicer!.SortOrder);
+        set => slicer!.SortOrder = Orders.Get(value, "SortItems", "SlicerCacheLevel");
+    }
+
+    public VbaValue Crossed
+    {
+        get => Crossings.Of(slicer!.CrossFilter);
+        set => slicer!.CrossFilter = Crossings.Get(value, "CrossFilterType", "SlicerCacheLevel");
+    }
 
     void Rename(string name)
     {
@@ -146,6 +181,95 @@ sealed class SlicerCacheObject(Workbook book, SlicerCache? slicer, TimelineCache
         foreach (var table in PivotTables)
             await new PivotTableObject(table).UpdatedAsync();
     }
+}
+
+/// <summary>SlicerCacheLevels: the levels of a hierarchy of the data model; a column has one, and those of hierarchies made of several are filtered by their first here.</summary>
+sealed class SlicerLevelsObject(SlicerCacheObject cache) : BookPart(cache.Book)
+{
+    public static readonly VbaType Described = VbaType.Of<SlicerLevelsObject>("SlicerCacheLevels", t =>
+    {
+        t.Get("Count As Long", _ => 1);
+        t.Get("Item([Level]) As SlicerCacheLevel", (o, a) => o.At(a));
+        t.Get("_Default([Level]) As SlicerCacheLevel", (o, a) => o.At(a));
+        t.Default("_Default");
+        t.Hide("_Default");
+        t.Each(o => [new SlicerLevelObject(o.Cache)]);
+        t.Inherits(Shared);
+    });
+
+    SlicerCacheObject Cache => cache;
+
+    SlicerLevelObject At(VbaArguments a)
+    {
+        var level = new SlicerLevelObject(cache);
+        return !a.Has(0) || (a[0].IsText ? string.Equals(a[0].ToText(), level.Name, StringComparison.OrdinalIgnoreCase) : a[0].ToInt32() == 1) ? level : throw ExcelErrors.OutOfRange();
+    }
+
+    public override VbaType Type => Described;
+
+    public override VbaObject? Parent => cache;
+}
+
+/// <summary>SlicerCacheLevel: the items of one level.</summary>
+sealed class SlicerLevelObject(SlicerCacheObject cache) : BookPart(cache.Book)
+{
+    public static readonly VbaType Described = VbaType.Of<SlicerLevelObject>("SlicerCacheLevel", t =>
+    {
+        t.Get("Name As String", o => o.Name);
+        t.Get("Count As Long", o => o.Cache.Slicer!.Items.Count);
+        t.Get("Ordinal As Long", _ => 1);
+        t.Get("SlicerItems As SlicerItems", o => new SlicerItemsObject(o.Cache, o.Cache.Slicer!.Items));
+        t.Property("CrossFilterType As XlSlicerCrossFilterType", o => o.Cache.Crossed, (o, value) => o.Cache.Crossed = value);
+        t.Property("SortItems As XlSlicerSort", o => o.Cache.Sorted, (o, value) => o.Cache.Sorted = value);
+        t.Get("VisibleSlicerItemsList", o => CellValues.List([.. o.Cache.Visible.Select(n => (VbaValue)n)]));
+        t.Inherits(Shared);
+    });
+
+    SlicerCacheObject Cache => cache;
+
+    public string Name => ModelFields.Of(Book)[cache.Slicer!.SourceName]?.Field(1) ?? cache.Slicer!.SourceName;
+
+    public override VbaType Type => Described;
+
+    public override VbaObject? Parent => cache;
+}
+
+/// <summary>A style of slicers or timelines, which macros find among those of tables: another description of TableStyle.</summary>
+sealed class SlicerStyleObject(Workbook book, string name) : BookPart(book)
+{
+    public static readonly VbaType Described = VbaType.Of<SlicerStyleObject>("TableStyle", t =>
+    {
+        t.Get("Name As String", o => o.Own.Name);
+        t.Get("_Default As String", o => o.Own.Name);
+        t.Default("_Default");
+        t.Get("NameLocal As String", o => o.Own.Builtin ? TableStyleObject.Local(o.Own.Name, o.Book.Culture) : o.Own.Name);
+        t.Get("BuiltIn As Boolean", o => o.Own.Builtin);
+        t.Get("ShowAsAvailableTableStyle As Boolean", _ => false);
+        t.Get("ShowAsAvailablePivotTableStyle As Boolean", _ => false);
+        t.Get("ShowAsAvailableSlicerStyle As Boolean", o => !o.Own.ForTimelines);
+        t.Get("ShowAsAvailableTimelineStyle As Boolean", o => o.Own.ForTimelines);
+        t.Unsupported("TableStyleElements As TableStyleElements", OfProgram);
+        t.Unsupported("Duplicate([NewTableStyleName]) As TableStyle", OfProgram);
+        t.Method("Delete", (o, _) => o.Delete());
+        t.Inherits(Shared);
+    });
+
+    const string OfProgram = "cannot be done: styles of slicers are made and changed by the program here (Workbook.AddSlicerStyle)";
+
+    SlicerStyle Own => Find(Book, name) ?? throw ExcelErrors.Deleted();
+
+    void Delete() => throw ExcelErrors.NotDone("TableStyle.Delete of a style of slicers");
+
+    public static SlicerStyle? Find(Workbook book, string name) => book.Styles.SlicerStyle(name) ?? book.Styles.TimelineStyle(name);
+
+    /// <summary>The style a macro names for new slicers, or new timelines.</summary>
+    /// <exception cref="VbaException">Error 5: there is no such style.</exception>
+    public static string Named(Workbook book, VbaValue value, bool timelines) =>
+        (value.AsObject is SlicerStyleObject given ? given.Own : Find(book, value.ToText())) is { } style && style.ForTimelines == timelines ? style.Name : throw ExcelErrors.Invalid();
+
+    public override VbaType Type => Described;
+
+    public override object Identity => (Origin, "slicers", name.ToUpperInvariant());
 }
 
 /// <summary>SlicerPivotTables: the pivot tables a filter works on.</summary>
@@ -195,7 +319,9 @@ sealed class SlicerItemsObject(SlicerCacheObject cache, IReadOnlyList<SlicerItem
 {
     public static readonly VbaType Described = VbaType.Of<SlicerItemsObject>("SlicerItems", t =>
     {
-        t.Collection("SlicerItem", o => o.items.Count, (o, index) => new SlicerItemObject(o.cache, SlicerCachesObject.At(o.items, index, i => i.Caption).Caption));
+        // Those of the data model go by their whole names, "[Sales].[Region].&[East]".
+        t.Collection("SlicerItem", o => o.items.Count, (o, index) => new SlicerItemObject(o.cache,
+            (index.IsText && o.items.FirstOrDefault(i => string.Equals(i.UniqueName, index.ToText(), StringComparison.OrdinalIgnoreCase)) is { } whole ? whole : SlicerCachesObject.At(o.items, index, i => i.Caption)).Caption));
         t.Inherits(Shared);
     });
 
@@ -214,10 +340,10 @@ sealed class SlicerItemObject(SlicerCacheObject cache, string caption) : BookPar
     {
         t.Get("Name As String", o => o.Item.UniqueName ?? o.Item.Caption);
         t.Get("Caption As String", o => o.Item.Caption);
-        t.Get("Value As String", o => o.Item.UniqueName ?? o.Item.Caption);
+        t.Get("Value As String", o => o.Item.Caption);
         t.Default("Value");
-        t.Get("SourceName", o => o.Item.UniqueName ?? o.Item.Caption);
-        t.Get("SourceNameStandard As String", o => o.Item.UniqueName ?? o.Item.Caption);
+        t.Get("SourceName", o => o.Item.Caption);
+        t.Get("SourceNameStandard As String", o => o.Item.Caption);
         t.Get("HasData As Boolean", o => o.Item.HasData);
         t.Property("Selected As Boolean", o => o.Item.Chosen, async (o, value) =>
         {
@@ -285,8 +411,8 @@ sealed class TimelineStateObject(SlicerCacheObject cache, TimelineCache timeline
     }
 }
 
-/// <summary>Slicers: those that show one filter, or those that filter a pivot table.</summary>
-sealed class SlicersObject(Workbook book, SlicerCacheObject? cache, PivotTable? table = null) : BookPart(book)
+/// <summary>Slicers: those that show one filter, or those that filter a pivot table or a table of cells.</summary>
+sealed class SlicersObject(Workbook book, SlicerCacheObject? cache, PivotTable? table = null, Table? list = null) : BookPart(book)
 {
     public static readonly VbaType Described = VbaType.Of<SlicersObject>("Slicers", t =>
     {
@@ -297,12 +423,15 @@ sealed class SlicersObject(Workbook book, SlicerCacheObject? cache, PivotTable? 
 
     public override VbaType Type => Described;
 
-    public override VbaObject? Parent => cache ?? (table != null ? new PivotTableObject(table) : base.Parent);
+    public override VbaObject? Parent => cache ?? (table != null ? new PivotTableObject(table) : list != null ? new ListObjectObject(list) : base.Parent);
+
+    /// <summary>Whether a filter works on the pivot table or the table these are of.</summary>
+    bool IsOf(IReadOnlyList<PivotTable> tables, Table? filtered) => table != null && tables.Contains(table) || list != null && ReferenceEquals(filtered, list);
 
     List<SlicerObject> All =>
     [
-        .. (cache != null ? cache.Slicer?.Slicers ?? [] : Book.SlicerCaches.Where(c => c.PivotTables.Contains(table)).SelectMany(c => c.Slicers)).Select(s => new SlicerObject(s, null)),
-        .. (cache != null ? cache.Timeline?.Timelines ?? [] : Book.TimelineCaches.Where(c => c.PivotTables.Contains(table)).SelectMany(c => c.Timelines)).Select(s => new SlicerObject(null, s)),
+        .. (cache != null ? cache.Slicer?.Slicers ?? [] : Book.SlicerCaches.Where(c => IsOf(c.PivotTables, c.Table)).SelectMany(c => c.Slicers)).Select(s => new SlicerObject(s, null)),
+        .. (cache != null ? cache.Timeline?.Timelines ?? [] : Book.TimelineCaches.Where(c => IsOf(c.PivotTables, null)).SelectMany(c => c.Timelines)).Select(s => new SlicerObject(null, s)),
     ];
 
     SlicerObject Add(VbaArguments a)
@@ -362,7 +491,7 @@ sealed class SlicerObject(Slicer? slicer, Timeline? timeline) : SheetPart(slicer
         t.Property("Style", o => StyleOf(o.Book, o.StyleName), (o, value) => o.Set("Style", () => o.StyleName = value.AsObject is { } style ? style.Call("Name").ToText() : value.ToText()));
         t.Get("SlicerCache As SlicerCache", o => o.Cache);
         t.Get("SlicerCacheType As XlSlicerCacheType", o => o.timeline != null ? 2 : 1);
-        t.Get("SlicerCacheLevel As SlicerCacheLevel", _ => throw ExcelErrors.CannotGet("SlicerCacheLevel", "Slicer"));
+        t.Get("SlicerCacheLevel As SlicerCacheLevel", o => o.Cache is { Slicer.IsOlap: true } own ? new SlicerLevelObject(own) : throw ExcelErrors.CannotGet("SlicerCacheLevel", "Slicer"));
         t.Get("Shape As Shape", o => new ShapeObject(o.Drawing));
         t.Get("ActiveItem As SlicerItem", o => o.Box("ActiveItem").Items is [var first, ..] ? new SlicerItemObject(o.Cache, first.Caption) : throw ExcelErrors.CannotGet("ActiveItem", "Slicer"));
         t.Get("TimelineViewState As TimelineViewState", o => new TimelineViewStateObject(o, o.timeline ?? throw ExcelErrors.CannotGet("TimelineViewState", "Slicer")));
@@ -399,14 +528,7 @@ sealed class SlicerObject(Slicer? slicer, Timeline? timeline) : SheetPart(slicer
     /// <summary>A style by its name as the object Excel gives for it; the name where there is no such object.</summary>
     internal static VbaValue StyleOf(Workbook book, string name)
     {
-        try
-        {
-            return new WorkbookObject(book).Call("TableStyles", name);
-        }
-        catch (VbaException)
-        {
-            return name;
-        }
+        return SlicerStyleObject.Find(book, name) is { } style ? new SlicerStyleObject(book, style.Name) : name;
     }
 
     void Set(string property, Action change)
@@ -466,7 +588,7 @@ static partial class ExcelLibrary
         foreach (var type in new[]
         {
             SlicerCachesObject.Described, SlicerCacheObject.Described, SlicerPivotTablesObject.Described, SlicerItemsObject.Described, SlicerItemObject.Described, SlicersObject.Described,
-            SlicerObject.Described, TimelineStateObject.Described, TimelineViewStateObject.Described,
+            SlicerObject.Described, TimelineStateObject.Described, TimelineViewStateObject.Described, SlicerLevelsObject.Described, SlicerLevelObject.Described, SlicerStyleObject.Described,
         })
         {
             l.Add(type);
@@ -479,8 +601,9 @@ sealed partial class WorkbookObject
     static partial void AddSlicers(VbaTypeBuilder<WorkbookObject> t)
     {
         t.Get("SlicerCaches As SlicerCaches", o => new SlicerCachesObject(o.Book));
-        t.Property("DefaultSlicerStyle", o => SlicerObject.StyleOf(o.Book, o.Book.DefaultSlicerStyle), (o, value) => o.Book.DefaultSlicerStyle = value.ToText());
-        t.Property("DefaultTimelineStyle", o => SlicerObject.StyleOf(o.Book, o.Book.DefaultTimelineStyle), (o, value) => o.Book.DefaultTimelineStyle = value.ToText());
+        // A name nobody knows is error 5 (measured).
+        t.Property("DefaultSlicerStyle", o => new SlicerStyleObject(o.Book, o.Book.DefaultSlicerStyle), (o, value) => o.Book.DefaultSlicerStyle = SlicerStyleObject.Named(o.Book, value, false));
+        t.Property("DefaultTimelineStyle", o => new SlicerStyleObject(o.Book, o.Book.DefaultTimelineStyle), (o, value) => o.Book.DefaultTimelineStyle = SlicerStyleObject.Named(o.Book, value, true));
     }
 }
 

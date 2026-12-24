@@ -6,7 +6,7 @@ using FreeSlate.Xlsx.Pivot;
 namespace FreeSlate.Xlsx.Vba;
 
 /// <summary>Something of a pivot table: the table itself, a field, an item. When the table goes, its members raise an error.</summary>
-abstract class PivotPart(PivotTable table) : SheetPart(table.Sheet)
+abstract partial class PivotPart(PivotTable table) : SheetPart(table.Sheet)
 {
     /// <summary>The table, whether it is still there or not.</summary>
     protected PivotTable OriginTable { get; } = table;

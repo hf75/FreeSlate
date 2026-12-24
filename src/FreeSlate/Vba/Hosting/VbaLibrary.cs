@@ -46,15 +46,26 @@ public sealed class VbaLibrary
 
     // ---- Describing
 
-    /// <summary>Adds types, classes and modules of functions.</summary>
+    /// <summary>
+    /// Adds types, classes and modules of functions. One with the name of a class that is there already is the same type to programs: they put objects of both into one variable, and
+    /// a member is called by the description of the object at hand. Both have the same members with the same parameters then (<see cref="Check"/> tells where they do not).
+    /// </summary>
     public void Add(params ReadOnlySpan<VbaType> types)
     {
         foreach (var type in types)
         {
             type.Library ??= this;
-            this.types.Add(type);
+            if (byName.TryAdd(type.Name, type))
+                this.types.Add(type);
+            else if (byName[type.Name] is var first && !first.All.Contains(type))
+            {
+                (first.others ??= []).Add(type);
+                (type.standsFor ??= []).Add(first);
+            }
         }
     }
+
+    readonly Dictionary<string, VbaType> byName = new(StringComparer.OrdinalIgnoreCase);
 
     /// <summary>
     /// Names all the library has in the program it comes from. What nobody described is there by name then: programs that use it compile, and one that
@@ -172,7 +183,7 @@ public sealed class VbaLibrary
                 module.Describe();
                 constants.AddRange(module.Constants);
             }
-            early = declares == null ? [] : [.. types.Where(t => t.Library == this && t.IsDescribed)];
+            early = declares == null ? [] : [.. types.SelectMany(t => t.All).Where(t => t.Library == this && t.IsDescribed)];
             if (declares != null)
                 ReadListing(declares());
             described = true;
@@ -400,8 +411,17 @@ public sealed class VbaLibrary
     public IReadOnlyList<string> Check()
     {
         var wrong = new List<string>();
-        foreach (var type in Types)
+        foreach (var type in Types.SelectMany(t => t.All))
         {
+            // What is called by another description gets the arguments as they were arranged by the first one.
+            if (byName.GetValueOrDefault(type.Name) is { } first && first != type)
+            {
+                foreach (var member in type.Members)
+                {
+                    if (member.Support != VbaSupport.Missing && first.Find(member.Name) is { Support: not VbaSupport.Missing } same && same.ToString() != member.ToString())
+                        wrong.Add($"{type.Name}: {member} is {same} elsewhere");
+                }
+            }
             foreach (var member in type.Members.Concat(type.RaisedEvents))
             {
                 if (member.DeclaringType != type)

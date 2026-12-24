@@ -1,0 +1,39 @@
+# Excel 16.0.20625
+== a dde link	F516588A1CCF
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cell A1 formula
+link 1: ddeLink ddeService=nosuchprogram ddeTopic=topic
+link 1: ddeItem name=item advise=1
+link 1: ddeItem name=StdDocumentName ole=1 advise=1
+== dde links	43FBB7E80B0C
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cell A1 formula
+Sheet1: cell B1 formula
+Sheet1: cell A2 formula
+Sheet1: cell B2 formula
+Sheet1: cell A3 formula
+Sheet1: cell B3 formula
+link 1: ddeLink ddeService=nosuchprogram ddeTopic=topic
+link 1: ddeItem name=item advise=1
+link 1: ddeItem name=other advise=1
+link 1: ddeItem name=StdDocumentName ole=1 advise=1
+link 2: ddeLink ddeService=nosuchprogram ddeTopic=a topic
+link 2: ddeItem name=an item advise=1
+link 2: ddeItem name=StdDocumentName ole=1 advise=1
+link 3: ddeLink ddeService=other ddeTopic=[b.xlsx]Sheet1
+link 3: ddeItem name=R1C1 advise=1
+link 3: ddeItem name=R1C1:R2C2 advise=1
+link 3: ddeItem name=StdDocumentName ole=1 advise=1
+== rtd	0BECCF926145
+sheet 1 Sheet1
+sheet 2 Sheet2
+Sheet1: cell A1 filled
+Sheet1: cell A2 formula
+Sheet1: cell B2 formula
+Sheet1: cell A3 formula
+Sheet1: cell B3 formula
+volType type=realTimeData main first=no.such.server: , c = tp t=e #N/A in tr r=B2 s=1
+volType type=realTimeData main first=no.such.server: , a, b = tp t=e #N/A in tr r=A2 s=1, tr r=A3 s=1
+volType type=realTimeData main first=no.such.server: somewhere.invalid, c, 5 = tp t=e #N/A in tr r=B3 s=1

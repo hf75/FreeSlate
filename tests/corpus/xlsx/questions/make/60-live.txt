@@ -1,0 +1,16 @@
+# Formulas that get values from outside, with nobody there to give them: links to another program (DDE), RTD.
+== a dde link
+set A1 =nosuchprogram|topic!item
+== dde links
+set A1 =nosuchprogram|topic!item
+set A2 =NoSuchProgram|Topic!Item*2
+set A3 =nosuchprogram|topic!other
+set B1 "=nosuchprogram|'a topic'!'an item'"
+set B2 =other|'[b.xlsx]Sheet1'!R1C1
+set B3 =SUM(other|'[b.xlsx]Sheet1'!'R1C1:R2C2',1)
+== rtd
+set A1 "no.such.server"
+set A2 "=RTD(""no.such.server"","""",""a"",""b"")"
+set A3 "=RTD(A1,"""",""a"",""b"")"
+set B2 "=RTD(""no.such.server"","""",""c"")"
+set B3 "=1+IFERROR(RTD(""no.such.server"",""somewhere.invalid"",""c"",5),3)"

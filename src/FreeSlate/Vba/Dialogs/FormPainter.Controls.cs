@@ -284,7 +284,8 @@ sealed partial class FormPainter
         var (area, (x, y, scale)) = (FormSizes.TextOf(control), FormSizes.Placed(control));
         var (across, line, height) = (edit.CaretX, edit.CaretLine, FormFont.Of(control).Height);
         var (left, top) = (area.X + edit.Offset(line) - edit.ScrollX + across, area.Y + (line - edit.FirstLine) * height);
-        if (left < FormSizes.BorderOf(control) || left > area.Right + 1 || line < edit.FirstLine || top + height > area.Bottom + 1)
+        // A box may be lower than its first line, and has it nevertheless.
+        if (left < FormSizes.BorderOf(control) || left > area.Right + 1 || line < edit.FirstLine || line > edit.FirstLine && top + height > area.Bottom + 1)
             return null;
         return new((x + left * scale) * 0.75, (y + top * scale) * 0.75, height * scale * 0.75);
     }

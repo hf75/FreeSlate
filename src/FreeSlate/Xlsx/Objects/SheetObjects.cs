@@ -86,18 +86,38 @@ sealed class SheetObjects
             foreach (var anchor in DrawingAnchors.Of(drawn))
             {
                 if (Stands(anchor) is var spid and > 0 && made.TryGetValue(spid, out var kept) && kept.Drawn == null)
+                {
+                    if (anchor.Elements().FirstOrDefault(e => e.Name.LocalName == "graphicFrame") is { } frame && kept.IsWhole)
+                        Shaped(frame, kept);
                     kept.Drawn = anchor;
+                }
                 else if (made.Count > 0 && anchor.Elements().FirstOrDefault(e => e.Name.LocalName == "grpSp") is { } group)
                 {
-                    foreach (var (leaf, member) in SheetDrawing.Leaves(group).Index())
+                    foreach (var (leaf, member) in SheetDrawing.Leaves(group).ToList().Index())
                     {
                         if (StandsFor(member) is var one and > 0 && made.TryGetValue(one, out var held) && held is { Drawn: null, Grouped: null })
-                            (held.Grouped, held.Group, held.Leaf) = (member, anchor, leaf);
+                            (held.Grouped, held.Group, held.Leaf) = (member.Name.LocalName == "graphicFrame" && held.IsWhole ? Shaped(member, held) : member, anchor, leaf);
                     }
                 }
             }
         }
         all.AddRange(made.Values.Where(k => k.IsWhole).OrderBy(k => k.Id));
+    }
+
+    /// <summary>
+    /// Gives an object the hidden shape an .xlsx file has of it, in the place of the frame that names it in the drawing of a binary workbook (measured). It is made of the
+    /// object's other copies, and goes into the part when something of the drawing is changed.
+    /// </summary>
+    static XElement Shaped(XElement frame, KeptObject kept)
+    {
+        var shape = new XElement(ControlMarkup.Stand(kept).Elements().First(e => e.Name.LocalName == "sp"));
+        var (named, own) = (frame.Descendants().First(e => e.Name.LocalName == "cNvPr"), shape.Descendants().First(e => e.Name.LocalName == "cNvPr"));
+        if ((string?)named.Attribute("name") is { } name)
+            own.SetAttributeValue("name", name);
+        if (frame.Elements().FirstOrDefault(e => e.Name.LocalName == "xfrm") is { } place && shape.Descendants().FirstOrDefault(e => e.Name.LocalName == "xfrm") is { } there)
+            there.ReplaceNodes(place.Nodes());
+        frame.ReplaceWith(shape);
+        return shape;
     }
 
     /// <summary>The objects by their numbers, which is the order they were made in.</summary>
@@ -167,12 +187,12 @@ sealed class SheetObjects
     }
 
     /// <summary>The number of the VML shape a hidden shape of the drawing stands for (a14:compatExt); 0 for a shape of its own.</summary>
-    public static int Stands(XElement anchor) => anchor.Elements().FirstOrDefault(e => e.Name.LocalName is "sp" or "pic") is { } shape ? StandsFor(shape) : 0;
+    public static int Stands(XElement anchor) => anchor.Elements().FirstOrDefault(e => e.Name.LocalName is "sp" or "pic" or "graphicFrame") is { } shape ? StandsFor(shape) : 0;
 
     /// <summary>The same of the shape itself, as one stands in a group.</summary>
     public static int StandsFor(XElement shape)
     {
-        return shape.Name.LocalName is "sp" or "pic" && shape.Elements().FirstOrDefault()?.Elements().FirstOrDefault(e => e.Name.LocalName == "cNvPr") is { } named
+        return shape.Name.LocalName is "sp" or "pic" or "graphicFrame" && shape.Elements().FirstOrDefault()?.Elements().FirstOrDefault(e => e.Name.LocalName == "cNvPr") is { } named
             ? Number((string?)named.Descendants().FirstOrDefault(e => e.Name.LocalName == "compatExt")?.Attribute("spid")) : 0;
     }
 
@@ -391,7 +411,11 @@ sealed class KeptObject(Worksheet sheet, int id, KeptKind kind, XElement? entry,
     {
         if (Entry is { } entry && entry.Name.LocalName == "control")
         {
-            entry.SetAttributeValue("name", name);
+            if (Kind == KeptKind.ActiveX && (string?)entry.Attribute("name") is { } before)
+                ControlNames.Became(Sheet, before, name);
+            // One for older versions stands beside it.
+            foreach (var one in entry.Parent?.Parent is { Name.LocalName: "AlternateContent" } alternate ? alternate.Descendants(entry.Name).ToList() : [entry])
+                one.SetAttributeValue("name", name);
             written.Add("entry");
         }
         // The VML has the name for the id of its shape, but where it is the one Excel gave (measured).

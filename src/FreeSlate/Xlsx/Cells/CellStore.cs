@@ -69,6 +69,9 @@ struct Cell
     /// <summary>The rich value a cell holds, null for a plain value.</summary>
     public readonly RichValue? Rich => Item == null ? null : Held as RichValue;
 
+    /// <summary>The error a file says the cell holds, for those who do not know the newer ones.</summary>
+    public readonly CellError StoredError => Rich?.Older ?? (CellError)(byte)Number;
+
     public readonly CellValue Value => Rich is { } rich ? CellValue.From(rich) : Kind switch
     {
         ValueKind.Number => CellValue.From(Number),

@@ -151,7 +151,7 @@ sealed class QueryTableObject(QueryTable table) : SheetPart(table.Sheet)
     WebSettings Web(string property) => Connection.Web ?? throw ExcelErrors.CannotGet(property, "QueryTable");
 
     /// <summary>The table it fills, as ListObjects has it; null for a plain range.</summary>
-    VbaObject? List() => Table.Table is { } list ? Excel.ObjectOf(Sheet)?.Call("ListObjects", list.Name).AsObject : null;
+    VbaObject? List() => Table.Table is { } list ? new ListObjectObject(list) : null;
 
     static string? Said(VbaValue value) => value.ToText() is { Length: > 0 } text ? text : null;
 

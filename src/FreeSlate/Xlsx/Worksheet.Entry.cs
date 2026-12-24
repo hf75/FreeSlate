@@ -130,7 +130,8 @@ public sealed partial class Worksheet
     /// </summary>
     void TakeFormat(int row, int column, string formula, ReferenceStyle style)
     {
-        TakeFormat(row, column, TypedFormula.Read(formula, row, column, Workbook.Culture, true, style == ReferenceStyle.R1C1).Root, EntryKind(Style(row, column), Workbook.Culture));
+        if (!WorkbookPython.IsTyped(formula))
+            TakeFormat(row, column, TypedFormula.Read(formula, row, column, Workbook.Culture, true, style == ReferenceStyle.R1C1).Root, EntryKind(Style(row, column), Workbook.Culture));
     }
 
     /// <summary>The same for a formula that was read, and a cell whose kind of format is known.</summary>

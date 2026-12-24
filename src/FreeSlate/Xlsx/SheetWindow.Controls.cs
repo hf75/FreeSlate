@@ -139,15 +139,17 @@ public sealed partial class SheetWindow
 
     /// <summary>
     /// The left button of the mouse goes down at a place. What a form control does then it does: an arrow steps, an entry
-    /// is chosen, a drop-down list opens; a button is drawn pressed. An object that calls a macro or leads somewhere waits
+    /// is chosen, a drop-down list opens; a button is drawn pressed. An ActiveX control gets the keys (<see cref="Key"/>) and
+    /// does what one of a dialog does; the macros that hear it run where an application allows them. An object that calls a macro or leads somewhere waits
     /// for the button to go up (<see cref="Release"/>). True where such an object took the press; anywhere else it is the
     /// program's, to choose cells or an object. A program begins a step of the workbook's History before it, and shows
     /// the picture anew after it.
     /// </summary>
     /// <param name="extend">Whether the Shift key is held: a list in which several entries can be chosen takes all from the last one clicked to this.</param>
     /// <param name="toggle">Whether the Ctrl key is held: such a list takes the entry in or out and leaves the others.</param>
+    /// <param name="twice">Whether it is the second press of a double click, which chooses a word in the text of an ActiveX control.</param>
     /// <exception cref="InvalidOperationException">The control's cell is locked on a protected sheet.</exception>
-    public bool Press(double x, double y, bool extend = false, bool toggle = false)
+    public bool Press(double x, double y, bool extend = false, bool toggle = false, bool twice = false)
     {
         (held, mouseX, mouseY) = (null, x, y);
         if (OpenList is { } list)
@@ -165,7 +167,11 @@ public sealed partial class SheetWindow
                 Turn();
             return true;
         }
+        if (PressDropped(x, y, Held(extend, toggle)))
+            return true;
         var hit = HitTest(x, y);
+        if (PressActiveX(hit, x, y, Held(extend, toggle), twice))
+            return true;
         if (hit.Drawing is not { } drawing)
             return false;
         if ((hit.Member ?? drawing).Control is not { Kind: not (ControlKind.Label or ControlKind.GroupBox) } control)
@@ -218,6 +224,8 @@ public sealed partial class SheetWindow
     public bool Move(double x, double y)
     {
         (mouseX, mouseY) = (x, y);
+        if (MoveActiveX(x, y) is { } changed)
+            return changed;
         if (held is not { } hold)
         {
             if (OpenAt(x, y) is not { Entry: > 0 and var entry } || entry == openMarked)
@@ -266,6 +274,8 @@ public sealed partial class SheetWindow
     /// </summary>
     public bool Repeat()
     {
+        if (grasped is { Form: { Dialog.RepeatDelay: > 0 } form })
+            return Work(form, d => d.RepeatAsync());
         if (held is not { Part: ControlPart.Back or ControlPart.Forth or ControlPart.PageBack or ControlPart.PageForth } hold)
             return false;
         var hit = hold.List ? OpenAt(mouseX, mouseY) : HitTest(mouseX, mouseY);
@@ -279,6 +289,8 @@ public sealed partial class SheetWindow
     /// </summary>
     public SheetDrawing? Release(double x, double y)
     {
+        if (ReleaseActiveX(x, y))
+            return null;
         Move(x, y);
         if (held is not { } hold)
             return null;

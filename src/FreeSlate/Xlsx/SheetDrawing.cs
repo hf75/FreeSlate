@@ -288,6 +288,8 @@ public sealed partial class SheetDrawing
                 to = geometry.Marker(Math.Max(0, box.X) + box.Width, Math.Max(0, box.Y) + box.Height);
             }
             kept.Seat(new Corner(from), new Corner(to), placement, geometry);
+            if (kept.Kind == KeptKind.ActiveX)
+                ActiveX!.Sized();
             return;
         }
         // What older versions of Excel show in the object's place goes with it.
@@ -761,12 +763,15 @@ public sealed partial class SheetDrawing
         return result;
     }
 
+    /// <summary>Whether the object has a fill and a line of its own: a chart, and what another program draws in a frame, has none.</summary>
+    internal bool HasLook => Shape.Element(Xdr + "spPr") != null;
+
     /// <summary>The object's fill and line.</summary>
     public ShapeLook Look
     {
         get
         {
-            if (Shape.Element(Xdr + "spPr") == null)
+            if (!HasLook)
                 throw new InvalidOperationException("The look of a chart is that of its area.");
             return new ShapeLook(() => Shape, "spPr", Change, 12700, ["nvSpPr", "nvPicPr", "nvCxnSpPr", "blipFill", "spPr"]);
         }

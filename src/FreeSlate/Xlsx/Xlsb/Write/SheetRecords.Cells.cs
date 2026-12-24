@@ -188,7 +188,7 @@ sealed partial class SheetRecords
                 records.Begin(Brt.CellBool).I32(c).U32(look).U8(cell.Number != 0 ? 1 : 0).End();
                 break;
             case ValueKind.Error:
-                records.Begin(Brt.CellError).I32(c).U32(look).U8(Code((CellError)(byte)cell.Number)).End();
+                records.Begin(Brt.CellError).I32(c).U32(look).U8(Code(cell.StoredError)).End();
                 break;
             default:
                 records.Begin(Brt.CellBlank).I32(c).U32(look).End();
@@ -232,7 +232,7 @@ sealed partial class SheetRecords
                 records.Begin(Brt.FmlaBool).I32(c).U32(look).U8(cell.Number != 0 ? 1 : 0);
                 break;
             case ValueKind.Error:
-                records.Begin(Brt.FmlaError).I32(c).U32(look).U8(Code((CellError)(byte)cell.Number));
+                records.Begin(Brt.FmlaError).I32(c).U32(look).U8(Code(cell.StoredError));
                 break;
             case ValueKind.Number:
                 records.Begin(Brt.FmlaNum).I32(c).U32(look).F64(cell.Number);

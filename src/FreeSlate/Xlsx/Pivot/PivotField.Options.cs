@@ -94,6 +94,11 @@ public sealed partial class PivotField
     /// <summary>Shows the items again that were hidden one by one, and all in a filter above the table; filters of labels and values stay.</summary>
     public void ShowHiddenItems() => Change(_ =>
     {
+        if (Meaning is { } of)
+        {
+            Table.Choose(of.Entry, of.Level, [], except: false);
+            return;
+        }
         foreach (var item in Definition!.Items)
             item.Element!.SetAttributeValue("h", null);
         Table.PageElement(Index)?.SetAttributeValue("item", null);

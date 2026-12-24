@@ -151,6 +151,10 @@ public sealed partial class Query
     /// <summary>The steps of the formula; none where it is no let expression.</summary>
     public QuerySteps Steps { get; }
 
+    /// <summary>What writes steps as Excel's query editor does: a method for each of its commands.</summary>
+    /// <param name="step">The step the first command works on; null for the last.</param>
+    public QueryEditor Edit(QueryStep? step = null) => new(this, step);
+
     /// <summary>What makes the query a parameter, a value others use and the user is asked for by itself; null for another query.</summary>
     /// <exception cref="InvalidOperationException">The value given is no expression.</exception>
     public QueryParameter? Parameter

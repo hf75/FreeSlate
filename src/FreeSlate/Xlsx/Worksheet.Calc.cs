@@ -25,7 +25,7 @@ public sealed partial class Worksheet
         PutFormula(row, column, formula, style);
         ref var cell = ref Cells.Edit(row, column);
         cell.Flags |= CellFlags.ArrayAnchor;
-        Arrays[Grid.Key(row, column)] = new ArrayFormula { Range = new RangeRef(row, column, row, column), Dynamic = true };
+        Arrays[Grid.Key(row, column)] = new ArrayFormula { Range = new RangeRef(row, column, row, column), Dynamic = true, Always = (cell.Flags & CellFlags.Always) != 0 };
     }
 
     /// <inheritdoc cref="SetDynamicFormula(int, int, string, ReferenceStyle)"/>
@@ -72,7 +72,7 @@ public sealed partial class Worksheet
         PutFormula(range.Row, range.Column, formula, null);
         ref var cell = ref Cells.Edit(range.Row, range.Column);
         cell.Flags |= CellFlags.ArrayAnchor;
-        Arrays[Grid.Key(range.Row, range.Column)] = new ArrayFormula { Range = range };
+        Arrays[Grid.Key(range.Row, range.Column)] = new ArrayFormula { Range = range, Always = (cell.Flags & CellFlags.Always) != 0 };
         TableEditor.Written(this, range.Row, range.Column);
     }
 
@@ -116,7 +116,7 @@ public sealed partial class Worksheet
         }
         // The older kind where Excel shows it as it was typed (the at signs it shows where one value is taken are
         // the user's) and where it works on no several values: SUMPRODUCT(A1:A3*2) is a dynamic array formula too.
-        if (Older(plain, row, column, typed, out var several) && !several)
+        if (!WorkbookPython.Is(dynamic) && Older(plain, row, column, typed, out var several) && !several)
             PutFormula(row, column, plain, null);
         else
             PutDynamicFormula(row, column, dynamic, null);
@@ -284,7 +284,7 @@ public sealed partial class Worksheet
     /// workbook's order. For checks that give the engine the English formulas Excel was given.
     /// </summary>
     /// <exception cref="FormatException">The text is no formula.</exception>
-    internal string ForFile(string formula, int row, int column) => "=" + TypedForFile(formula, row, column, ReferenceStyle.A1, Culture.EnUS);
+    internal string ForFile(string formula, int row, int column, Culture? culture = null) => "=" + TypedForFile(formula, row, column, ReferenceStyle.A1, culture ?? Culture.EnUS);
 
     /// <summary>A formula typed in the workbook's language, without its equals sign, as a file writes it; its at signs stay.</summary>
     /// <exception cref="FormatException">The text is no formula.</exception>
@@ -297,6 +297,11 @@ public sealed partial class Worksheet
         {
             var culture = language ?? Workbook.Culture;
             var byNumbers = style == ReferenceStyle.R1C1;
+            if (Workbook.Python.Typed(formula, culture, this, row, column) is { } python)
+            {
+                signs = 0;
+                return python;
+            }
             var parts = TypedFormula.ForFile(TypedFormula.Read(formula, row, column, culture, close, byNumbers), culture, kept,
                 (name, sheet) => Workbook.Names.Find(name, sheet == null ? this : Workbook.Sheet(sheet)) != null || sheet == null && Workbook.Tables[name] != null,
                 out signs, name => Workbook.Sheet(name)?.Name,

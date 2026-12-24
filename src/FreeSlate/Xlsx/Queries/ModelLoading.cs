@@ -1,4 +1,5 @@
 using System.Globalization;
+using FreeSlate.Mashup;
 using FreeSlate.Xlsx.Editing;
 using FreeSlate.Xlsx.Model;
 
@@ -56,19 +57,16 @@ static class ModelLoading
     static WorkbookConnection? Connection(ModelTable table) => table.Model.Book!.Connections[table.Connection ?? ""];
 
     /// <summary>Asks the queries among some tables of the model for their rows.</summary>
-    public static async Task<List<(ModelTable Table, Fetched Rows)>> Fetch(Workbook book, List<ModelTable> tables, RefreshOptions? options, CancellationToken cancel)
-    {
-        var answers = new List<(ModelTable, Fetched)>();
-        foreach (var table in tables.Where(t => t.SourceKind == ModelSourceKind.Query))
+    /// <param name="said">What sources answered in this refresh.</param>
+    public static Task<List<(ModelTable Table, Fetched Rows)>> Fetch(Workbook book, List<ModelTable> tables, RefreshOptions? options, MashupAnswers said, CancellationToken cancel) =>
+        Fetching.Fetch(book, tables.FindAll(t => t.SourceKind == ModelSourceKind.Query), said, _ => true, async table =>
         {
             var connection = Connection(table);
             if (connection != null)
                 options?.Progress?.Report(connection);
-            answers.Add((table, book.Queries[table.Source ?? ""] is { } query ? await Fetching.Fetch(query, connection, false, cancel).ConfigureAwait(true)
-                : new Fetched { Workbook = book, Connection = connection, Error = $"The query '{table.Source}' was not found.", Time = Fetching.Now(book) }));
-        }
-        return answers;
-    }
+            return (table, book.Queries[table.Source ?? ""] is { } query ? await Fetching.Fetch(query, connection, false, said, cancel).ConfigureAwait(true)
+                : new Fetched { Workbook = book, Connection = connection, Error = $"The query '{table.Source}' was not found.", Time = Fetching.Now(book) });
+        });
 
     /// <summary>Fills tables of the model: those of queries with what these answered, the others from their sheets. One that cannot be filled keeps its rows.</summary>
     public static List<RefreshResult> Apply(Workbook book, List<ModelTable> tables, List<(ModelTable Table, Fetched Rows)> answers)

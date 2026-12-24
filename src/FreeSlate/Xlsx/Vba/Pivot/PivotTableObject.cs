@@ -19,11 +19,29 @@ sealed partial class PivotTableObject(PivotTable table) : PivotPart(table)
         DescribeCommands(t);
         DescribeOthers(t);
         const string Cubes = "only a table of a cube has it";
-        t.Refused("CubeFields, CalculatedMembers, ChangeConnection, CreateCubeFile, ConvertToFormulas, AllocateChanges, CommitChanges, DiscardChanges, RefreshDataSourceValues, DrillDown, DrillUp, DrillTo, "
-            + "AllocationWeightExpression", Cubes);
+        t.Refused("ChangeConnection, CreateCubeFile, AllocateChanges, CommitChanges, DiscardChanges, RefreshDataSourceValues, DrillDown, DrillUp, DrillTo, AllocationWeightExpression", Cubes);
+        t.Get("CubeFields As CubeFields", o => o.Table.IsOnModel ? new CubeFieldsObject(o.Table) : throw ExcelErrors.CannotGet("CubeFields", "PivotTable"));
+        t.Get("CalculatedMembers As CalculatedMembers", o => o.Table.IsOnModel ? new CalculatedMembersObject(o.Table) : throw ExcelErrors.CannotGet("CalculatedMembers", "PivotTable"));
+        t.Method("ConvertToFormulas(ConvertFilters As Boolean)", (o, a) =>
+        {
+            if (!o.Table.IsOnModel)
+                throw ExcelErrors.MethodFailed("ConvertToFormulas", "PivotTable");
+            o.Do("ConvertToFormulas", () => o.Table.ConvertToFormulas(a[0].ToBoolean()));
+        });
+        t.Get("MDX As String", o => o.Table.IsOnModel && o.Table.Mdx is { } text ? text : throw ExcelErrors.CannotGet("MDX", "PivotTable"));
         // These raise 1004 where the source is no cube (measured); setting them to what they would be does nothing.
-        foreach (var name in new[] { "DisplayEmptyRow As Boolean", "DisplayEmptyColumn As Boolean", "ViewCalculatedMembers As Boolean", "MDX As String", "ChangeList As PivotTableChangeList" })
-            t.Property(name, _ => throw ExcelErrors.CannotGet(name.Split(' ')[0], "PivotTable"), (_, _) => { });
+        t.Property("DisplayEmptyRow As Boolean", o => o.Table.IsOnModel ? o.Table.ShowEmptyRows : throw ExcelErrors.CannotGet("DisplayEmptyRow", "PivotTable"), (o, v) =>
+        {
+            if (o.Table.IsOnModel)
+                o.Set("DisplayEmptyRow", () => o.Table.ShowEmptyRows = v.ToBoolean());
+        });
+        t.Property("DisplayEmptyColumn As Boolean", o => o.Table.IsOnModel ? o.Table.ShowEmptyColumns : throw ExcelErrors.CannotGet("DisplayEmptyColumn", "PivotTable"), (o, v) =>
+        {
+            if (o.Table.IsOnModel)
+                o.Set("DisplayEmptyColumn", () => o.Table.ShowEmptyColumns = v.ToBoolean());
+        });
+        t.Property("ViewCalculatedMembers As Boolean", o => o.Table.IsOnModel ? true : throw ExcelErrors.CannotGet("ViewCalculatedMembers", "PivotTable"), (_, _) => { });
+        t.Property("ChangeList As PivotTableChangeList", _ => throw ExcelErrors.CannotGet("ChangeList", "PivotTable"), (_, _) => { });
         t.Inherits(Shared);
     });
 
@@ -206,8 +224,15 @@ sealed partial class PivotTableObject(PivotTable table) : PivotPart(table)
 
     async ValueTask<VbaValue> AddDataFieldAsync(VbaArguments a)
     {
-        var field = a.Object<PivotFieldObject>(0) ?? throw ExcelErrors.Mismatch();
         var caption = a.Text(1);
+        if (a[0].AsObject is CubeFieldObject cube)
+        {
+            PivotDataField? shown = null;
+            Do("AddDataField", () => shown = Table.AddDataField(cube.Entry.Unique, null, string.IsNullOrEmpty(caption) ? null : caption));
+            await UpdatedAsync();
+            return new PivotFieldObject(shown!);
+        }
+        var field = a.Object<PivotFieldObject>(0) ?? throw ExcelErrors.Mismatch();
         PivotFunction? function = a.Has(2) ? PivotChoices.Functions.TryGet(a[2], out var wanted) ? wanted : throw ExcelErrors.MethodFailed("AddDataField", "PivotTable") : null;
         PivotDataField? made = null;
         Do("AddDataField", () =>

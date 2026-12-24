@@ -5,8 +5,8 @@ measures in DAX. The engine reads and writes all three, and runs them itself, wi
 [Working with workbooks](workbooks.md) ends. The samples belong together.
 
 None of it reaches anything outside the workbook by itself. Files, addresses, databases, messages, programs and printers
-go through interfaces your program answers (`IVbaHost`, `IExcelHost`, `IConnectionSource`, `ICubeProvider`); what it does
-not answer is refused.
+go through interfaces your program answers (`IVbaHost`, `IExcelHost`, `IConnectionSource`, `ICubeProvider`,
+`IPythonRunner`); what it does not answer is refused.
 
 - [Macros](#macros)
 - [Events](#events)
@@ -14,6 +14,7 @@ not answer is refused.
 - [An editor for macros](#an-editor-for-macros)
 - [Queries](#queries)
 - [Files, addresses, databases](#files-addresses-databases)
+- [Live values and Python](#live-values-and-python)
 - [The language M alone](#the-language-m-alone)
 - [Data models](#data-models)
 - [DAX](#dax)
@@ -54,7 +55,8 @@ Console.WriteLine(macros.Run("Tax", 200).ToText());     // 38
 ```
 
 Macros see Excel's objects: ranges, formats, tables, filters, shapes, charts, pivot tables, queries, windows and the page
-setup. A member that is not there raises error 445 and names itself. A run is one step of the workbook's history.
+setup. A member that is not there raises error 445 and names itself. A run is one step of the workbook's history, once that
+has begun (`book.History.Begin()`).
 
 ## Events
 
@@ -75,6 +77,21 @@ macros[report.CodeName!]!.Code = """
 await excel.EnterAsync(report, new CellRef(0, 0), "north");
 await excel.EnterAsync(report, new CellRef(0, 2), "=Tax(200)");     // macros calculate in cells, too
 Console.WriteLine($"{report["B1"].Text} {report["C1"].Number}");    // NORTH 38
+```
+
+What macros make are the same objects your program works with:
+
+```csharp
+macros.Add(VbaModuleKind.Standard, "Sums", """
+    Sub Show()
+        Set pt = ActiveWorkbook.PivotCaches.Create(xlDatabase, "Table1").CreatePivotTable(Sheets("Report").Range("E3"), "Sums")
+        pt.PivotFields("Town").Orientation = xlRowField: pt.AddDataField pt.PivotFields("Sum"), "Total"
+        ActiveWorkbook.SlicerCaches.Add2(pt, "Town").Slicers.Add Sheets("Report"), , "Towns", "Town", 10, 300, 120, 140
+    End Sub
+    """);
+book.History.Begin();                                   // from here on steps are kept
+await excel.RunAsync("Sums.Show");
+Console.WriteLine($"{report.PivotTables.Count} pivot table, {report.Drawings.Count} slicer, sum {report["F7"].Number}");   // 1 pivot table, 1 slicer, sum 15
 ```
 
 `SelectAsync`, `ActivateAsync`, `DoubleClickAsync`, `SaveAsync`, `CloseAsync` and their like raise the events of what they
@@ -158,6 +175,22 @@ query.Steps["Kept"].Formula = "Table.SelectRows(Source, each [Count] < 10)";
 Console.WriteLine($"{table.Refresh().Rows}: {orders["D2"].Text}");  // 1: Ink
 ```
 
+`Edit` writes steps as Excel's editor does, and a preview shows them before anything is loaded: its columns with their
+profiles, its first rows, and what is wrong in a cell.
+
+```csharp
+var shop = book.AddSheet("Shop");
+shop.PasteText("A1", "Item\tRegion\tAmount\nPens\tNorth\t40\nInk\tSouth\t2\nPens\tSouth\t8");
+var totals = book.Queries.AddFromTable(shop.AddTable("A1:C4", "Shop"), "Totals");
+var edit = totals.Edit();
+edit.FilterValues("Region", "North", "South");
+edit.GroupBy(["Item"], StepAggregate.Sum("Total", "Amount"));
+edit.Sort("Total", descending: true);
+var preview = await totals.PreviewAsync();
+Console.WriteLine($"{preview.Columns[1].Name} of {preview.Rows[0][0].Text}: {preview.Rows[0][1].Text}");   // Total of Pens: 48
+Console.WriteLine(string.Join(", ", totals.Steps.Select(s => s.Name)));   // Source, Changed Type, Filtered Rows, Grouped Rows, Sorted Rows
+```
+
 ## Files, addresses, databases
 
 Queries and connections read what a program adds to `book.Connections.Sources`; everything else is refused.
@@ -181,6 +214,43 @@ class Files : IConnectionSource                         // what the workbook may
 ```
 
 `Read` answers with the rows of a database, `Fetch` with the bytes of a file or a page.
+
+## Live values and Python
+
+Formulas ask for more than cells: `RTD` and links to programs (`=Prices|Bank!Euro`) for values that change by themselves,
+`WEBSERVICE` for a page, functions of your own for what a service answers, and cells may take their value from Python code.
+Your program gives the answers. Without one, cells keep what the file says.
+
+```csharp
+var live = book.AddSheet("Live");
+live.SetFormula("A1", "=RTD(\"prices\",\"\",\"EUR\")*2");
+book.Live.Source = topic => topic.Program == "prices" ? 1.25 : null;   // null: not known here
+book.Recalculate();
+book.Live.Set(book.Live.Topics[0], 1.5);                // a new value came
+book.RegisterFunction("TRANSLATE", async (call, cancel) =>
+{
+    await Task.Delay(10, cancel);                       // a service on the web
+    return "Hallo";
+});
+live.SetDynamicFormula("A2", "=TRANSLATE(\"Hello\",\"en\",\"de\")");
+(live["B1"], live["B2"]) = (3, 4);
+live.SetPython("A3", "xl(\"B1:B2\").sum()");
+book.Python.Runner = new Interpreter();
+await book.RecalculateAsync();                          // waits for all that is under way
+Console.WriteLine($"{live["A1"]} {live["A2"].Text} {live["A3"]}");     // 3 Hallo 7
+
+class Interpreter : IPythonRunner                       // stands for a real one
+{
+    public ValueTask<PythonAnswer> Run(PythonRun run, CancellationToken cancel) =>
+        new(PythonAnswer.Of(run["B1:B2"].ToArray().Cast<CellValue>().Sum(v => v.Number)));
+}
+```
+
+`Recalculate` alone leaves such cells `#BUSY!` until a later calculation finds the answer. Python cells run in their order and
+share one memory, as in Excel; `PythonRun` has the code and the values it reads.
+
+Which server, program or page is asked, and what code runs, stands in the file and comes from whoever made it. Answer only for
+names you know, start nothing because a workbook names it, and keep Python away from files and the network.
 
 ## The language M alone
 

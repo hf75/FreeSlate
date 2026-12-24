@@ -281,7 +281,7 @@ public sealed class NumberFormat
             case ValueKind.Logical:
                 return Text(culture.Logical(value.Logical), culture, true);
             case ValueKind.Error:
-                return new FormattedValue(culture.ErrorText(value.Error), bound: true);
+                return new FormattedValue(culture.ErrorText(value), bound: true);
             default:
                 return new FormattedValue("");
         }

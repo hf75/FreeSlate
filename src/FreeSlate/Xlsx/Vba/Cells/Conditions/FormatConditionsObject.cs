@@ -39,7 +39,11 @@ sealed class FormatConditionsObject(RangeObject cells) : SheetPart(cells.Sheet)
         }
     }
 
-    VbaValue Add(ConditionalRule rule) => ConditionObject.Of(Sheet, Excel.RulesOf(Sheet).Add(Areas, rule), cells);
+    VbaValue Add(ConditionalRule rule)
+    {
+        ExcelApplication.CheckFreed(Sheet, SheetAllowances.FormatCells);
+        return ConditionObject.Of(Sheet, Excel.RulesOf(Sheet).Add(Areas, rule), cells);
+    }
 
     public override VbaType Type => Described;
 
@@ -51,6 +55,12 @@ sealed class FormatConditionsObject(RangeObject cells) : SheetPart(cells.Sheet)
 /// <summary>A rule that compares, that asks a formula, for a text, a time, blanks or errors.</summary>
 sealed class FormatConditionObject(Worksheet sheet, Held<ConditionalFormat> handle) : ConditionObject(sheet, handle)
 {
+    /// <summary>How texts are asked for, by the numbers of XlContainsOperator.</summary>
+    static readonly Dictionary<ConditionKind, int> Texts = new() { [ConditionKind.Contains] = 0, [ConditionKind.NotContains] = 1, [ConditionKind.BeginsWith] = 2, [ConditionKind.EndsWith] = 3 };
+
+    static readonly Choices<DatePeriod> Periods = new((DatePeriod.Today, 0), (DatePeriod.Yesterday, 1), (DatePeriod.Last7Days, 2), (DatePeriod.ThisWeek, 3), (DatePeriod.LastWeek, 4), (DatePeriod.LastMonth, 5),
+        (DatePeriod.Tomorrow, 6), (DatePeriod.NextWeek, 7), (DatePeriod.NextMonth, 8), (DatePeriod.ThisMonth, 9));
+
     public static readonly VbaType Described = VbaType.Of<FormatConditionObject>("FormatCondition", t =>
     {
         DescribeRule(t, true);
@@ -69,12 +79,6 @@ sealed class FormatConditionObject(Worksheet sheet, Held<ConditionalFormat> hand
         t.Hide("_Modify");
         t.Inherits(Shared);
     });
-
-    /// <summary>How texts are asked for, by the numbers of XlContainsOperator.</summary>
-    static readonly Dictionary<ConditionKind, int> Texts = new() { [ConditionKind.Contains] = 0, [ConditionKind.NotContains] = 1, [ConditionKind.BeginsWith] = 2, [ConditionKind.EndsWith] = 3 };
-
-    static readonly Choices<DatePeriod> Periods = new((DatePeriod.Today, 0), (DatePeriod.Yesterday, 1), (DatePeriod.Last7Days, 2), (DatePeriod.ThisWeek, 3), (DatePeriod.LastWeek, 4), (DatePeriod.LastMonth, 5),
-        (DatePeriod.Tomorrow, 6), (DatePeriod.NextWeek, 7), (DatePeriod.NextMonth, 8), (DatePeriod.ThisMonth, 9));
 
     static bool HasTwo(ComparisonOperator comparison) => comparison is ComparisonOperator.Between or ComparisonOperator.NotBetween;
 
