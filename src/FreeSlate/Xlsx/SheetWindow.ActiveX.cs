@@ -40,13 +40,18 @@ public sealed partial class SheetWindow
     /// </summary>
     public Task Answering { get; private set; } = Task.CompletedTask;
 
-    /// <summary>The controls as they run: with the macros of the workbook where an application allows them (<see cref="Vba.ExcelApplication.EnableMacros"/>), else by themselves.</summary>
+    /// <summary>The application that allows the workbook its macros; null for none.</summary>
+    ExcelApplication? Macros => Sheet.Workbook.Application is { } excel && excel.AllowsMacros(Sheet.Workbook) ? excel : null;
+
+    /// <summary>The controls as they run: with the macros of the workbook where an application allows them (<see cref="ExcelApplication.EnableMacros"/>), else by themselves.</summary>
     SheetForm Form => Running ?? (quiet ??= SheetForm.Quiet(Sheet));
 
-    SheetForm? Running => Sheet.Workbook.Application is { } excel && excel.AllowsMacros(Sheet.Workbook) && excel.ControlsOf(Sheet) != null ? excel.FormOf(Sheet) : null;
+    SheetForm? Running => Macros is { } excel && excel.ControlsOf(Sheet) != null ? excel.FormOf(Sheet) : null;
 
-    /// <summary>The form whose control has the keys, or has dropped its list.</summary>
-    SheetForm? Keyed => (Running ?? quiet) is { Dialog: { } dialog } form && (dialog.Focus != null || dialog.Dropped != null) ? form : null;
+    /// <summary>The form whose control has the keys, or has dropped its list. None is made for the question: that comes with every place the mouse goes to.</summary>
+    SheetForm? Keyed => (Macros?.KnownFormOf(Sheet) ?? quiet) is { Dialog: { } dialog } form && (dialog.Focus != null || dialog.Dropped != null) ? form : null;
+
+    static bool HasActiveX(WindowLayout at) => at.Device.Drawings?.Anchors.Exists(static a => a.Kept is { Kind: KeptKind.ActiveX }) == true;
 
     /// <summary>The ActiveX control that has the keys: the one last clicked, until the user goes on with the cells; null for none.</summary>
     public SheetDrawing? Focus => Keyed is { Dialog.Focus: { } control } form ? form.DrawingOf(control) : null;
@@ -134,7 +139,8 @@ public sealed partial class SheetWindow
             return list.Form.Dialog.DroppedRow != row;
         }
         // Only macros want to know what the mouse comes over.
-        if (DesignMode || Running is not { } form || HitTest(x, y) is not { Part: WindowPart.Drawing } hit || (hit.Member ?? hit.Drawing) is not { ActiveX: not null } drawing || form.Of(drawing) is not { } control || Bounds(drawing) is not { } place)
+        if (DesignMode || Macros == null || !HasActiveX(Current) || HitTest(x, y) is not { Part: WindowPart.Drawing } hit || (hit.Member ?? hit.Drawing) is not { ActiveX: not null } drawing
+            || Running is not { } form || form.Of(drawing) is not { } control || Bounds(drawing) is not { } place)
             return null;
         var (right, below) = new Grasp(form, control, place, FormSizes.InWindow(control)).At(x, y);
         return Work(form, d => d.MoveAsync(right, below, FormModifiers.None));
@@ -230,12 +236,12 @@ public sealed partial class SheetWindow
     /// </summary>
     Func<int, (List<SceneItem> Items, int Width, int Height)?>? Live(WindowLayout at)
     {
-        if (at.Device.Drawings?.Anchors.Exists(static a => a.Kept is { Kind: KeptKind.ActiveX }) != true)
+        if (!HasActiveX(at))
             return null;
         // Without anyone who worked them only a cell can have changed one.
         if ((Running ?? quiet) is not { } form)
         {
-            if (!Sheet.Drawings.Any(static d => d.ActiveX is { LinkedCell.Length: > 0 }))
+            if (!ActiveXControl.On(Sheet).Any(static d => d.ActiveX is { LinkedCell.Length: > 0 }))
                 return null;
             form = Form;
         }

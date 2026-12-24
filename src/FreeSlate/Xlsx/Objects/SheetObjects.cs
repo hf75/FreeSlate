@@ -93,7 +93,7 @@ sealed class SheetObjects
                 }
                 else if (made.Count > 0 && anchor.Elements().FirstOrDefault(e => e.Name.LocalName == "grpSp") is { } group)
                 {
-                    foreach (var (leaf, member) in SheetDrawing.Leaves(group).Index())
+                    foreach (var (leaf, member) in SheetDrawing.Leaves(group).ToList().Index())
                     {
                         if (StandsFor(member) is var one and > 0 && made.TryGetValue(one, out var held) && held is { Drawn: null, Grouped: null })
                             (held.Grouped, held.Group, held.Leaf) = (member.Name.LocalName == "graphicFrame" && held.IsWhole ? Shaped(member, held) : member, anchor, leaf);

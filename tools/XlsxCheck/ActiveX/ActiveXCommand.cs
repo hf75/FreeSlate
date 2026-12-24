@@ -52,6 +52,11 @@ sealed class ActiveXCommand : ICheckCommand
                     foreach (var (extension, format) in new[] { ("xlsx", WorkbookFormat.OpenXml), ("xlsb", WorkbookFormat.Binary), ("xls", WorkbookFormat.Excel97) })
                         File.WriteAllBytes(Path.Combine(folder, "ax-made." + extension), book.ToArray(format));
                 }
+                using (var book = ActiveXSteps.Used())
+                {
+                    foreach (var (extension, format) in new[] { ("xlsx", WorkbookFormat.OpenXml), ("xlsb", WorkbookFormat.Binary), ("xls", WorkbookFormat.Excel97) })
+                        File.WriteAllBytes(Path.Combine(folder, "ax-worked." + extension), book.ToArray(format));
+                }
                 using (var book = Workbook.Create("Sheet1"))
                 {
                     var sheet = book.Sheets[0];
@@ -84,7 +89,7 @@ sealed class ActiveXCommand : ICheckCommand
             {
                 using var book = Workbook.Open(File.ReadAllBytes(file));
                 books++;
-                var lines = book.Sheets.SelectMany(s => s.Drawings.Where(d => d.ActiveX != null).Select(d => (Sheet: s, Drawing: d))).ToList();
+                var lines = book.Sheets.SelectMany(s => ActiveXControl.On(s).Select(d => (Sheet: s, Drawing: d))).ToList();
                 Console.WriteLine($"{Path.GetFileName(file)}: {lines.Count} controls");
                 foreach (var (sheet, drawing) in lines)
                 {

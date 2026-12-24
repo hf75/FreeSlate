@@ -59,6 +59,10 @@ public sealed class ActiveXControl
         }
     }
 
+    /// <summary>The objects of a sheet that are ActiveX controls, those in groups in the place of their group.</summary>
+    internal static IEnumerable<SheetDrawing> On(Worksheet sheet) =>
+        sheet.Drawings.SelectMany(d => d.Kind == DrawingKind.Group ? d.AllMembers : [d]).Where(d => d.Kept is { Kind: KeptKind.ActiveX });
+
     /// <summary>What the control of a part is.</summary>
     internal static VbaControlKind KindOf(OpcPackage package, string part)
     {
@@ -108,7 +112,7 @@ public sealed class ActiveXControl
                 home[range.Row, range.Column] = Value switch { bool yes => yes, int number => number, string text => text, _ => CellValue.Empty };
             if (Kind != VbaControlKind.OptionButton || Value is not true || !property.Equals(nameof(Value), StringComparison.OrdinalIgnoreCase))
                 return;
-            foreach (var other in sheet.Drawings.Select(d => d.ActiveX).OfType<ActiveXControl>())
+            foreach (var other in On(sheet).Select(d => d.ActiveX).OfType<ActiveXControl>())
             {
                 if (other.Kept.Id != Kept.Id && other.Kind == VbaControlKind.OptionButton && other.Value is true && Equals(other["GroupName"], this["GroupName"]))
                     other.Value = false;

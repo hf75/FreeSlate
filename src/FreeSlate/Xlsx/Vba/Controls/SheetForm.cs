@@ -143,7 +143,7 @@ sealed class SheetForm
         foreach (var (id, there) in controls)
         {
             if (there.Control == control)
-                return sheet.Drawings.FirstOrDefault(d => d.Kept?.Id == id);
+                return ActiveXControl.On(sheet).FirstOrDefault(d => d.Kept?.Id == id);
         }
         return null;
     }
@@ -156,7 +156,7 @@ sealed class SheetForm
         seen = sheet.Workbook.Revision;
         var left = new HashSet<int>(controls.Keys);
         var (right, bottom) = (0, 0);
-        foreach (var drawing in sheet.Drawings)
+        foreach (var drawing in ActiveXControl.On(sheet))
         {
             if (drawing is not { ActiveX: { Bytes: var (own, data) } active, Kept.Id: var id })
                 continue;
@@ -194,7 +194,7 @@ sealed class SheetForm
         foreach (var (id, known) in controls.ToList())
         {
             var (control, design) = (known.Control, known.Design);
-            if (!touched.Contains(control) || sheet.Drawings.FirstOrDefault(d => d.Kept?.Id == id) is not { ActiveX: { } active } drawing)
+            if (!touched.Contains(control) || ActiveXControl.On(sheet).FirstOrDefault(d => d.Kept?.Id == id) is not { ActiveX: { } active } drawing)
                 continue;
             try
             {

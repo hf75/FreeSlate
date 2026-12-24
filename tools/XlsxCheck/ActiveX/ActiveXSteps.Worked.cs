@@ -95,6 +95,23 @@ public sealed partial class ActiveXSteps
         }
     }
 
+    /// <summary>The workbook with all of them after a user worked some, and two of them in a group.</summary>
+    internal static Workbook Used()
+    {
+        var book = All();
+        var sheet = book.Sheets[0];
+        var user = new User(sheet);
+        foreach (var name in (string[])["CheckBox1", "ToggleButton1", "OptionButton1"])
+            user.Click(name);
+        user.Click("ListBox1", 20, 2 + 2 * 18 + 8);
+        user.Click("SpinButton1", 5, 5);
+        user.Click("TextBox1", 90, 8);
+        user.Type(" and more");
+        user.Window.Leave();
+        sheet.Group(sheet.Drawings.First(d => d.Name == "CheckBox1"), sheet.Drawings.First(d => d.Name == "CommandButton1"));
+        return book;
+    }
+
     static object? Value(Worksheet sheet, string name) => SheetFormSteps.Control(sheet, name).Value;
 
     void Worked()
@@ -242,6 +259,36 @@ public sealed partial class ActiveXSteps
         user.Click("CheckBox1");
         Is("from right to left", "FALSE", sheet["J1"].ToString());
     }
+
+    /// <summary>Controls that lie in a group with others, whose place is that of the group's own box.</summary>
+    void Grouped()
+    {
+        var workbook = SheetFormSteps.Make();
+        var sheet = workbook.Book.Sheets[0];
+        foreach (var name in (string[])["Go", "Yes"])
+            sheet.Drawings.First(d => d.Name == name).Delete();
+        var (go, yes) = (sheet.AddActiveX(VbaControlKind.CommandButton, 6, 6, name: "Go"), sheet.AddActiveX(VbaControlKind.CheckBox, 6, 64, name: "Yes"));
+        yes.LinkedCell = "F1";
+        var group = sheet.Group(go.Drawing, yes.Drawing);
+        group.Left += 90;
+        var window = new SheetWindow(sheet, 800, 600);
+        void Click(string name)
+        {
+            var place = window.Bounds(ActiveXControls(sheet).First(d => d.Name == name))!.Value;
+            window.Press(place.X + 8, place.Y + 9);
+            window.Release(place.X + 8, place.Y + 9);
+        }
+        Click("Yes");
+        Click("Go");
+        Is("macros hear those of a group", "TRUE|TRUE|1|Again", $"{sheet["D4"]}|{sheet["F1"]}|{sheet["D1"]}|{ActiveXControls(sheet).First(d => d.Name == "Go").ActiveX!.Caption}");
+        Is("which is where it was moved", (96.0, 96.0), (ActiveXControls(sheet).First(d => d.Name == "Go").Left, sheet.Drawings.First(d => d.Kind == DrawingKind.Group).Left));
+        using var read = Workbook.Open(workbook.Book.ToArray());
+        window = new SheetWindow(sheet = read.Sheets[0], 800, 600);
+        Click("Yes");
+        Is("without macros they are worked too", "FALSE", sheet["F1"].ToString());
+    }
+
+    static IEnumerable<SheetDrawing> ActiveXControls(Worksheet sheet) => sheet.Drawings.SelectMany(d => d.Kind == DrawingKind.Group ? d.Members : [d]).Where(d => d.ActiveX != null);
 
     /// <summary>With macros the sheet's module hears what the window's user does.</summary>
     void Heard()
