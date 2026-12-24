@@ -55,7 +55,8 @@ Console.WriteLine(macros.Run("Tax", 200).ToText());     // 38
 ```
 
 Macros see Excel's objects: ranges, formats, tables, filters, shapes, charts, pivot tables, queries, windows and the page
-setup. A member that is not there raises error 445 and names itself. A run is one step of the workbook's history.
+setup. A member that is not there raises error 445 and names itself. A run is one step of the workbook's history, once that
+has begun (`book.History.Begin()`).
 
 ## Events
 
@@ -76,6 +77,21 @@ macros[report.CodeName!]!.Code = """
 await excel.EnterAsync(report, new CellRef(0, 0), "north");
 await excel.EnterAsync(report, new CellRef(0, 2), "=Tax(200)");     // macros calculate in cells, too
 Console.WriteLine($"{report["B1"].Text} {report["C1"].Number}");    // NORTH 38
+```
+
+What macros make are the same objects your program works with:
+
+```csharp
+macros.Add(VbaModuleKind.Standard, "Sums", """
+    Sub Show()
+        Set pt = ActiveWorkbook.PivotCaches.Create(xlDatabase, "Table1").CreatePivotTable(Sheets("Report").Range("E3"), "Sums")
+        pt.PivotFields("Town").Orientation = xlRowField: pt.AddDataField pt.PivotFields("Sum"), "Total"
+        ActiveWorkbook.SlicerCaches.Add2(pt, "Town").Slicers.Add Sheets("Report"), , "Towns", "Town", 10, 300, 120, 140
+    End Sub
+    """);
+book.History.Begin();                                   // from here on steps are kept
+await excel.RunAsync("Sums.Show");
+Console.WriteLine($"{report.PivotTables.Count} pivot table, {report.Drawings.Count} slicer, sum {report["F7"].Number}");   // 1 pivot table, 1 slicer, sum 15
 ```
 
 `SelectAsync`, `ActivateAsync`, `DoubleClickAsync`, `SaveAsync`, `CloseAsync` and their like raise the events of what they
@@ -157,6 +173,22 @@ var result = book.Refresh()[0];
 Console.WriteLine($"{table.Range}: {result.Rows} rows, the last {orders["D3"].Text}");   // D1:E3: 2 rows, the last Paper
 query.Steps["Kept"].Formula = "Table.SelectRows(Source, each [Count] < 10)";
 Console.WriteLine($"{table.Refresh().Rows}: {orders["D2"].Text}");  // 1: Ink
+```
+
+`Edit` writes steps as Excel's editor does, and a preview shows them before anything is loaded: its columns with their
+profiles, its first rows, and what is wrong in a cell.
+
+```csharp
+var shop = book.AddSheet("Shop");
+shop.PasteText("A1", "Item\tRegion\tAmount\nPens\tNorth\t40\nInk\tSouth\t2\nPens\tSouth\t8");
+var totals = book.Queries.AddFromTable(shop.AddTable("A1:C4", "Shop"), "Totals");
+var edit = totals.Edit();
+edit.FilterValues("Region", "North", "South");
+edit.GroupBy(["Item"], StepAggregate.Sum("Total", "Amount"));
+edit.Sort("Total", descending: true);
+var preview = await totals.PreviewAsync();
+Console.WriteLine($"{preview.Columns[1].Name} of {preview.Rows[0][0].Text}: {preview.Rows[0][1].Text}");   // Total of Pens: 48
+Console.WriteLine(string.Join(", ", totals.Steps.Select(s => s.Name)));   // Source, Changed Type, Filtered Rows, Grouped Rows, Sorted Rows
 ```
 
 ## Files, addresses, databases
