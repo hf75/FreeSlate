@@ -486,10 +486,12 @@ areas:
                    x14:oleItem, x14:values]
         priority: P3
         difficulty: 2
-        status: partial
+        status: done
         strategy: >-
-          Kept; the formulas keep the values the file has. LinkSources names them with their kind; updating, changing
-          and breaking them is refused. See the connection seam.
+          LinkSources names them with their kind. Links to programs (=Prices|Bank!Euro) are typed, shown, led elsewhere and
+          broken; their values come from Workbook.Live.Source, and without one they stay as the file has them, or are
+          #BLOCKED! where it has none (measured). Items a program calls a range (R1C1:R2C2) spill. A link to an object
+          keeps its values and can be broken, not updated: no other program is started.
 
       - id: workbook.functionGroups
         title: Function groups
@@ -1339,9 +1341,11 @@ areas:
         elements: [x:volTypes, x:volType, x:main, x:tp, x:stp, x:tr, x:v]
         priority: P3
         difficulty: 2
-        status: partial
+        status: done
         strategy: >-
-          Kept; the cells keep the values the file has. See the connection seam.
+          Read and written with the cells that ask. RTD and DDE items are asked of Workbook.Live.Source, which can give new
+          values at any time (Live.Set); Live.Topics lists what formulas ask for, Live.Unused tells what none does any more.
+          Such formulas are calculated every time to Excel's files (ca, aca), here only where their value changed.
 
       - id: formula.extensionRefs
         title: Formulas and ranges in extensions
@@ -1364,8 +1368,12 @@ areas:
                    xlpy:code, xlecs:externalCodeService, xlecs2:externalCodeServiceImageAsInput]
         priority: P3
         difficulty: 2
-        status: partial
-        strategy: Kept and shown with the cached result; running the code is an extension seam.
+        status: done
+        strategy: >-
+          Worksheet.SetPython and PythonCode write and read the code, in which xl("A1:B3") follows its cells; the formula shows
+          as Excel shows it (=PY("…",0), measured), typed so it is taken. Workbook.Python.Runner runs the cells in their order,
+          and all again where one reads other values; results are values that spill, objects shown by the name of their class,
+          or #PYTHON!. Without a runner cells keep the file's values. The settings of Excel's service stay as they are.
 
   - id: conditional
     title: Conditional formatting
@@ -4464,9 +4472,10 @@ areas:
           seam.
         priority: P3
         difficulty: 2
-        status: partial
+        status: done
         strategy: >-
-          ENCODEURL and FILTERXML are calculated; WEBSERVICE belongs to the online seam.
+          ENCODEURL and FILTERXML are calculated; WEBSERVICE asks the sources of the workbook's connections
+          (IConnectionSource.Fetch) once for each address and is #BUSY! until the answer is there (RecalculateAsync waits).
 
       - id: engine.functions.cube
         title: Cube functions
@@ -4952,14 +4961,14 @@ areas:
           holds the values last received, and those are shown.
         priority: P1
         difficulty: 2
-        status: partial
+        status: done
         strategy: >-
           Connections resolve through what the application registers: Workbook.Connections.Sources (IConnectionSource)
           answers with rows or with the bytes of a file or page, Workbook.Queries.Host with what queries ask for, and
           Workbook.LinkOpener gives other workbooks. Workbook.Refresh is "Refresh All", with RefreshOptions for what is
           asked, the name of the step and its progress, and a token that cancels it; without a source everything keeps
-          the values last received, and the result tells why. Left: DDE and real-time data servers, which show what was
-          cached.
+          the values last received, and the result tells why. Values of other programs and of real-time data servers come from
+          Workbook.Live.Source (see workbook.ddeOleLinks and formula.volatileTypes).
 
       - id: engine.seam.online
         title: Online functions and linked data types (seam)
@@ -4970,8 +4979,9 @@ areas:
         difficulty: 2
         status: partial
         strategy: >-
-          Must stay pluggable later: such functions are registered as asynchronous external functions whose results
-          arrive after the calculation and trigger a recalculation of their dependents.
+          The engine asks no service. A program registers such functions, also ones whose answer takes a while
+          (Workbook.RegisterFunction with a function that is awaited): formulas are #BUSY! until it is there, and are stored
+          under the names Excel's files have (_xlfn.TRANSLATE). Linked data types keep what the file has.
 
       - id: engine.seam.addIns
         title: Add-in functions (seam)
@@ -4993,7 +5003,7 @@ areas:
           result.
         priority: P3
         difficulty: 2
-        status: partial
+        status: done
         strategy: >-
-          Must stay pluggable later: handled like an online function whose provider receives the script and the
-          referenced values.
+          An IPythonRunner is given the code of each cell and the values it reads, and answers with values, an object or a
+          failure; it runs in a program's own surroundings, for the engine asks nobody. See formula.python.

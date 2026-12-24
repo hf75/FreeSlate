@@ -72,6 +72,23 @@ sealed class ExternalLinks
     public (string Address, string Program)? Object(string number) =>
         Book(number) is { Kind: LinkSourceKind.Ole } link ? (link.Address, link.Program) : null;
 
+    /// <summary>The place of the DDE link to a program about a subject; -1 where there is none.</summary>
+    public int Dde(string program, string about) => Books.FindIndex(b => b.Kind == LinkSourceKind.Dde && string.Equals(b.Program, program, StringComparison.OrdinalIgnoreCase) && string.Equals(b.About, about, StringComparison.OrdinalIgnoreCase));
+
+    /// <summary>The name of an item as the formula that asked for it first wrote it, behind the program and the subject with the bar between them; other names stay.</summary>
+    public string Item(SheetPrefix prefix, string name) =>
+        prefix.Book?.IndexOf('|') is > 0 and var bar && Dde(prefix.Book[..bar], prefix.Book[(bar + 1)..]) is >= 0 and var at
+            ? Books[at].Items.Find(i => string.Equals(i.Name, name, StringComparison.OrdinalIgnoreCase)).Name ?? name : name;
+
+    /// <summary>Another program gave an item of a DDE link a new value: the file keeps it.</summary>
+    public void Keep(string program, string about, string name, Value value)
+    {
+        if (Dde(program, about) is not (>= 0 and var at) || Books[at].Items.FindIndex(i => string.Equals(i.Name, name, StringComparison.OrdinalIgnoreCase)) is not (>= 0 and var item))
+            return;
+        Books[at].Items[item] = (Books[at].Items[item].Name, value);
+        Books[at].Changed = Changed = true;
+    }
+
     /// <summary>How many other workbooks the file names, those it does not have a part for too.</summary>
     public int Count => Books.Count;
 

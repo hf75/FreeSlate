@@ -189,6 +189,13 @@ public sealed class LinkWords : MakeWords
     {
         if (Read(file, "xl/workbook.xml") is not { } book || Read(file, "xl/_rels/workbook.xml.rels") is not { } relationships)
             yield break;
+        // What the functions with values from outside ask for, and the cells that show it.
+        foreach (var topic in Read(file, "xl/volatileDependencies.xml")?.Descendants().Where(e => e.Name.LocalName == "tp") ?? [])
+        {
+            var asked = string.Join(", ", topic.Elements().Where(e => e.Name.LocalName == "stp").Select(e => e.Value));
+            yield return $"{Said(topic.Parent!.Parent!)} {Said(topic.Parent!)}: {asked} = {Said(topic)} {topic.Elements().First(e => e.Name.LocalName == "v").Value} in "
+                         + string.Join(", ", topic.Elements().Where(e => e.Name.LocalName == "tr").Select(Said).Order(StringComparer.Ordinal));
+        }
         var number = 0;
         foreach (var reference in book.Elements().Where(e => e.Name.LocalName == "externalReferences").Elements())
         {
@@ -197,6 +204,16 @@ public sealed class LinkWords : MakeWords
             var part = relationships.Elements().First(r => (string?)r.Attribute("Id") == id).Attribute("Target")!.Value;
             part = part.StartsWith('/') ? part[1..] : "xl/" + part;
             var root = Read(file, part)!;
+            if (root.Elements().First() is { Name.LocalName: "ddeLink" or "oleLink" } other)
+            {
+                yield return $"link {number}: {Said(other)}";
+                foreach (var item in other.Descendants().Where(e => e.Name.LocalName is "ddeItem" or "oleItem"))
+                {
+                    var values = item.Elements().FirstOrDefault(e => e.Name.LocalName == "values");
+                    yield return $"link {number}: {Said(item)}{(values == null ? "" : " " + Said(values) + " " + string.Join(" ", values.Elements().Select(v => $"{(string?)v.Attribute("t")}:{v.Value}")))}";
+                }
+                continue;
+            }
             var targets = Read(file, part.Insert(part.LastIndexOf('/') + 1, "_rels/") + ".rels")!.Elements().ToDictionary(r => (string)r.Attribute("Id")!, r => ((string)r.Attribute("Target")!, (string)r.Attribute("Type")!));
             var link = root.Elements().First();
             var ways = link.DescendantsAndSelf().Where(e => e.Name.LocalName is "externalBook" or "absoluteUrl" or "relativeUrl").Select(e =>
@@ -217,6 +234,9 @@ public sealed class LinkWords : MakeWords
                 yield return $"link {number} misses {sheets[sheet]}";
         }
     }
+
+    /// <summary>An element by its name and attributes.</summary>
+    static string Said(XElement element) => element.Name.LocalName + string.Concat(element.Attributes().Where(a => !a.IsNamespaceDeclaration).Select(a => $" {a.Name.LocalName}={a.Value}"));
 
     static XElement? Read(ZipArchive file, string part)
     {

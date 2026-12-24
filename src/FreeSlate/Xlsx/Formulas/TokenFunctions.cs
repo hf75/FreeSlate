@@ -133,8 +133,8 @@ sealed class TokenFunction
             if (plain.StartsWith(prefix, StringComparison.OrdinalIgnoreCase))
                 (plain, marked) = (plain[prefix.Length..], true);
         }
-        // The two that share their names with commands of macro sheets have a mark more, which other programs forget.
-        if (marked && plain.ToUpperInvariant() is "FILTER" or "SORT")
+        // The two that share their names with commands of macro sheets, and Python, have a mark more, which other programs forget.
+        if (marked && plain.ToUpperInvariant() is "FILTER" or "SORT" or "PY")
             made.Name = "_xlfn._xlws." + plain;
         var function = Functions.Find(plain);
         var exception = measured.TryGetValue(plain, out var own);

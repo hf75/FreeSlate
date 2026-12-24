@@ -9,7 +9,7 @@ namespace FreeSlate.Xlsx.Queries;
 /// <param name="Parameters">The values of the command's parameters, in their order.</param>
 public sealed record ConnectionRequest(WorkbookConnection? Connection, string ConnectionString, string Command, IReadOnlyList<CellValue> Parameters)
 {
-    /// <summary>The function by which a query's formula asks: "File.Contents", "Web.Contents", "Sql.Database"; null where a connection does.</summary>
+    /// <summary>The function by which a query's formula asks, "File.Contents", "Web.Contents", "Sql.Database", or a cell's, "WEBSERVICE"; null where a connection does.</summary>
     public string? Function { get; init; }
 
     /// <summary>What a formula wants of the web besides the address: its headers, the method, what it sends; null for all else.</summary>

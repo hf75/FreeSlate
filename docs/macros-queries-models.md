@@ -5,8 +5,8 @@ measures in DAX. The engine reads and writes all three, and runs them itself, wi
 [Working with workbooks](workbooks.md) ends. The samples belong together.
 
 None of it reaches anything outside the workbook by itself. Files, addresses, databases, messages, programs and printers
-go through interfaces your program answers (`IVbaHost`, `IExcelHost`, `IConnectionSource`, `ICubeProvider`); what it does
-not answer is refused.
+go through interfaces your program answers (`IVbaHost`, `IExcelHost`, `IConnectionSource`, `ICubeProvider`,
+`IPythonRunner`); what it does not answer is refused.
 
 - [Macros](#macros)
 - [Events](#events)
@@ -14,6 +14,7 @@ not answer is refused.
 - [An editor for macros](#an-editor-for-macros)
 - [Queries](#queries)
 - [Files, addresses, databases](#files-addresses-databases)
+- [Live values and Python](#live-values-and-python)
 - [The language M alone](#the-language-m-alone)
 - [Data models](#data-models)
 - [DAX](#dax)
@@ -181,6 +182,43 @@ class Files : IConnectionSource                         // what the workbook may
 ```
 
 `Read` answers with the rows of a database, `Fetch` with the bytes of a file or a page.
+
+## Live values and Python
+
+Formulas ask for more than cells: `RTD` and links to programs (`=Prices|Bank!Euro`) for values that change by themselves,
+`WEBSERVICE` for a page, functions of your own for what a service answers, and cells may take their value from Python code.
+Your program gives the answers. Without one, cells keep what the file says.
+
+```csharp
+var live = book.AddSheet("Live");
+live.SetFormula("A1", "=RTD(\"prices\",\"\",\"EUR\")*2");
+book.Live.Source = topic => topic.Program == "prices" ? 1.25 : null;   // null: not known here
+book.Recalculate();
+book.Live.Set(book.Live.Topics[0], 1.5);                // a new value came
+book.RegisterFunction("TRANSLATE", async (call, cancel) =>
+{
+    await Task.Delay(10, cancel);                       // a service on the web
+    return "Hallo";
+});
+live.SetDynamicFormula("A2", "=TRANSLATE(\"Hello\",\"en\",\"de\")");
+(live["B1"], live["B2"]) = (3, 4);
+live.SetPython("A3", "xl(\"B1:B2\").sum()");
+book.Python.Runner = new Interpreter();
+await book.RecalculateAsync();                          // waits for all that is under way
+Console.WriteLine($"{live["A1"]} {live["A2"].Text} {live["A3"]}");     // 3 Hallo 7
+
+class Interpreter : IPythonRunner                       // stands for a real one
+{
+    public ValueTask<PythonAnswer> Run(PythonRun run, CancellationToken cancel) =>
+        new(PythonAnswer.Of(run["B1:B2"].ToArray().Cast<CellValue>().Sum(v => v.Number)));
+}
+```
+
+`Recalculate` alone leaves such cells `#BUSY!` until a later calculation finds the answer. Python cells run in their order and
+share one memory, as in Excel; `PythonRun` has the code and the values it reads.
+
+Which server, program or page is asked, and what code runs, stands in the file and comes from whoever made it. Answer only for
+names you know, start nothing because a workbook names it, and keep Python away from files and the network.
 
 ## The language M alone
 

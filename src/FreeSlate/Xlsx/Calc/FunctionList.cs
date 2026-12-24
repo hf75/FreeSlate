@@ -316,6 +316,7 @@ static class FunctionList
         PIVOTBY row fields, column fields, values, function, headers, row totals, row sort order, column totals, column sort order, filter, relative to
         ROW cells
         ROWS array
+        RTD program, computer, topic*
         SORT array, sort index, sort order, by column
         SORTBY array, by array, sort order*2
         TAKE array, rows, columns
@@ -499,6 +500,7 @@ static class FunctionList
         Web
         ENCODEURL text
         FILTERXML xml, xpath
+        WEBSERVICE address
         Compatibility
         BETADIST x, alpha, beta, lower bound, upper bound
         BETAINV probability, alpha, beta, lower bound, upper bound

@@ -1,0 +1,26 @@
+# Links to another program (DDE) of a name no program has: how Excel takes them typed, what it shows and how it writes the formula.
+A1 = 5
+
+? =nosuchprogram|topic!item
+? =NoSuchProgram|Topic!Item
+? =nosuchprogram|'a topic'!'an item'
+? =nosuchprogram|'[b.xlsx]Sheet1'!R1C1
+? =nosuchprogram|topic!'R1C1:R2C2'
+? =nosuchprogram|topic!item*2
+? =ISERROR(nosuchprogram|topic!item)
+? =ERROR.TYPE(nosuchprogram|topic!item)
+? =nosuchprogram|'it''s'!item
+? ='nosuchprogram'|'topic'!'item'
+? ='no such'|topic!item
+? =nosuchprogram|topic
+? =nosuchprogram|topic!
+? =SUM(nosuchprogram|topic!item,1)
+? =nosuchprogram|topic!A1
+? =nosuchprogram|topic!1
+? =nosuchprogram|1!item
+? =nosuchprogram|topic!^item
+? =nosuchprogram|topic!item.with.points
+? =no.such|topic!item
+? =nosuchprogram|C:\a.txt!item
+? =nosuchprogram|'C:\a.txt'!item
+? =nosuchprogram|topic !item

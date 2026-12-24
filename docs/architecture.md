@@ -180,7 +180,9 @@ A workbook is not converted but held: `Workbook` and `Xlsx/Worksheet` are what a
   language, `TypedFormula` takes it as a user types it. `ReferenceRewriter` makes references follow cells that move.
 - **Calculating** (`Xlsx/Calc`): `Calculator` calculates a cell when it is asked for its value, `Evaluator` one formula,
   `Functions` holds the worksheet functions with the class of each argument (one value, an array, a range). `Dependencies`
-  knows which formulas read which cells, so that `Recalculate` calculates only those a change reaches.
+  knows which formulas read which cells, so that `Recalculate` calculates only those a change reaches. `OutsideValues` knows
+  which cells show what somebody outside gave (`Xlsx/Live` for servers and other programs, `Answers` for what takes a while,
+  `Xlsx/Python` for code in cells), and has them calculated when that changes.
 - **Formats** (`Xlsx/Formats`, `Styles`, `Culture`): number formats, the text a cell shows in its width (`ShownText`), the
   workbook's stylesheet, tables' and pivot tables' styles, the language of the user.
 - **Editing** (`Xlsx/Editing`, `Sorting`, `Pivot`): `CellEditor` puts in and takes out rows, columns and cells and carries that
@@ -205,8 +207,8 @@ A workbook is not converted but held: `Workbook` and `Xlsx/Worksheet` are what a
 - **Data model** (`Xlsx/Model`): `Storage` reads and writes the columns as Excel's engine keeps them (compressed by
   dictionaries), `Dax` plans and calculates formulas over them, `Mdx` answers the queries of cube functions and pivot tables.
 
-Functions a program registers (`Workbook.RegisterFunction`) calculate like Excel's own. What the engine does not run, Python
-for one, is kept: `ReadPart` and `WritePart` reach every part of a file.
+Functions a program registers (`Workbook.RegisterFunction`) calculate like Excel's own. What the engine knows nothing of is
+kept: `ReadPart` and `WritePart` reach every part of a file.
 
 ## Scenes (`Rendering/`)
 

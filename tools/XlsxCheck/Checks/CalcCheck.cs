@@ -338,6 +338,9 @@ public static partial class CalcCheck
         if (sheet.Workbook.Iterate && calculator.Circular > circular && value is { } looped
             && Compare(Evaluator.Finish(looped.IsArray ? looped.Array.First : looped).ToCell(), stored) >= Outcome.Near)
             (value, missing) = (null, "iterated formulas");
+        // Nobody here answers for the web and for other programs: whole workbooks keep what the file says.
+        if (formula.Text.Contains("WEBSERVICE(", StringComparison.OrdinalIgnoreCase) || formula.Text.Contains("RTD(", StringComparison.OrdinalIgnoreCase))
+            (value, missing) = (null, "answers from outside");
         if (value is not { } given)
         {
             result.NotCalculated++;

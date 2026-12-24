@@ -115,6 +115,8 @@ sealed partial class RichParts
                 var element = new XElement(space + "rv", new XAttribute("s", rich.shapes[value.Structure]));
                 if (value.Kind is RichKind.FormattedNumber or RichKind.Annotated)
                     element.Add(Basic(space, value.Basic));
+                else if (value.Kind == RichKind.Error && value.Older == CellError.Reference && value.Basic.Error != CellError.Reference)
+                    element.Add(Basic(space, CellValue.From(value.Older)));
                 for (var k = 0; k < value.Items.Length; k++)
                     element.Add(new XElement(space + "v", Item(value, k)));
                 lists.Add(data, element);

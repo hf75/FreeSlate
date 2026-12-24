@@ -150,8 +150,13 @@ sealed partial class Calculator
                 ? evaluator.Eval(own.Root, State.Arrays) : Value.BadName;
         if (Book.Links.Book(prefix.Book!) is not { } other)
             return Value.BadReference;
-        // What another program gives while it runs: the cell keeps what the file says.
-        return other.Kind != LinkSourceKind.Workbook ? evaluator.NotAvailable("a value of another program") : Book.Links.Named(other, prefix, name);
+        return other.Kind switch
+        {
+            LinkSourceKind.Workbook => Book.Links.Named(other, prefix, name),
+            // What another program gives while it runs, and what the file keeps of it.
+            LinkSourceKind.Dde => Book.Live.Read(evaluator, LiveKind.Dde, other.Program, other.About, [name], other.Item(name)) ?? evaluator.NotAvailable("a value of another program"),
+            _ => evaluator.NotAvailable("an object of another program"),
+        };
     }
 
     /// <summary>Whether there is room on the stack for another level of functions calling functions.</summary>
@@ -233,9 +238,10 @@ sealed partial class Calculator
         if (Frozen)
             return;
         Macros?.Look();
+        Arrived();
         if (!Stale && marked)
         {
-            if (!Cubed && (!Follows || Book.Journal!.Pending!.Count == 0 && !Hid) || Follows && settled && Reach(everyTime: false))
+            if (!Cubed && !Told && (!Follows || Book.Journal!.Pending!.Count == 0 && !Hid) || Follows && settled && Reach(everyTime: false))
                 return;
         }
         settled = false;
@@ -256,6 +262,7 @@ sealed partial class Calculator
         Restless.Clear();
         Hid = false;
         cubes?.Renew();
+        outside?.Renew();
         foreach (var sheet in Book.Sheets)
         {
             if (!sheet.HasCells)
@@ -273,6 +280,7 @@ sealed partial class Calculator
     public void CalculateAll(bool tables = true)
     {
         Macros?.Look();
+        Arrived();
         HasCalculated = true;
         (Calculated, Changed, Kept, Faults, Circular, Iterated) = (0, 0, 0, 0, 0, null);
         Now = Book.Clock?.Invoke() ?? DateTime.Now;
@@ -592,6 +600,8 @@ sealed partial class Calculator
                     loop = Spill(evaluator, sheet, row, column, array, parts.Root);
                 else
                     Fill(evaluator, sheet, row, column, array, parts.Root);
+                if (outside != null && !evaluator.AsksOutside)
+                    outside.Forget((sheet, Grid.Key(row, column)));
                 Calculated++;
                 sheet.WasCalculated = true;
             }

@@ -62,7 +62,10 @@ sealed partial class ApplicationObject
 
         foreach (var function in SheetFunction.All)
         {
-            t.Method(function.Loose, (o, a) => o.Excel.Work(function, a, isTyped: false));
+            if (function.Waits)
+                t.Method(function.Loose, (o, a) => o.Excel.WorkAsync(function, a, isTyped: false));
+            else
+                t.Method(function.Loose, (o, a) => o.Excel.Work(function, a, isTyped: false));
             t.Hide(function.Name);
         }
 
