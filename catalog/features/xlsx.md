@@ -7,7 +7,7 @@ Target: a complete spreadsheet engine. A workbook is read into a model that an a
 
 ## Summary
 
-- 284 features in 32 areas
+- 293 features in 32 areas
 - Coverage: 2,030 of the 2,030 elements that can occur in a XLSX file (100.0 %) are assigned to a feature
 
 Priority: **P0** needed for typical documents, **P1** common, **P2** occasional, **P3** rare or editor-only.
@@ -15,26 +15,26 @@ Difficulty: **1** direct mapping to HTML/CSS/SVG … **5** research project.
 
 | Area | Features | P0 | P1 | P2 | P3 | Ø difficulty | Partial | Done |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| [Package and compatibility](#package) | 8 | 3 | 0 | 1 | 4 | 1.5 | 0 | 7 |
-| [Workbook](#workbook) | 15 | 4 | 2 | 1 | 8 | 1.5 | 5 | 7 |
-| [Worksheets](#sheet) | 18 | 4 | 5 | 2 | 7 | 1.9 | 5 | 8 |
+| [Package and compatibility](#package) | 11 | 3 | 3 | 1 | 4 | 1.9 | 0 | 11 |
+| [Workbook](#workbook) | 15 | 4 | 2 | 1 | 8 | 1.5 | 0 | 15 |
+| [Worksheets](#sheet) | 18 | 4 | 5 | 2 | 7 | 1.9 | 0 | 18 |
 | [Cells and text](#cell) | 4 | 3 | 0 | 0 | 1 | 2.2 | 1 | 3 |
-| [Cell styles and formats](#style) | 13 | 8 | 2 | 2 | 1 | 2.2 | 3 | 8 |
-| [Formulas in the file](#formula) | 10 | 2 | 3 | 1 | 4 | 2.4 | 3 | 7 |
-| [Conditional formatting](#conditional) | 6 | 2 | 4 | 0 | 0 | 2.8 | 1 | 5 |
+| [Cell styles and formats](#style) | 13 | 8 | 2 | 2 | 1 | 2.2 | 0 | 13 |
+| [Formulas in the file](#formula) | 10 | 2 | 3 | 1 | 4 | 2.4 | 0 | 10 |
+| [Conditional formatting](#conditional) | 6 | 2 | 4 | 0 | 0 | 2.8 | 0 | 6 |
 | [Data validation](#validation) | 3 | 0 | 2 | 1 | 0 | 2.0 | 0 | 3 |
-| [Filters and sorting](#filter) | 4 | 0 | 3 | 0 | 1 | 2.5 | 2 | 1 |
+| [Filters and sorting](#filter) | 5 | 0 | 4 | 0 | 1 | 2.4 | 0 | 5 |
 | [Tables](#table) | 3 | 1 | 2 | 0 | 0 | 2.3 | 0 | 3 |
-| [Pivot tables](#pivot) | 16 | 0 | 4 | 7 | 5 | 3.3 | 5 | 7 |
-| [External data](#external) | 7 | 0 | 0 | 2 | 5 | 1.9 | 7 | 0 |
-| [Comments and hyperlinks](#annotation) | 4 | 0 | 2 | 2 | 0 | 2.0 | 1 | 3 |
-| [Sparklines](#sparkline) | 3 | 0 | 0 | 3 | 0 | 2.0 | 1 | 2 |
-| [Controls and embedded objects](#control) | 6 | 0 | 0 | 2 | 4 | 1.7 | 1 | 1 |
-| [Shared workbook revisions (legacy)](#revision) | 5 | 0 | 0 | 0 | 5 | 2.0 | 0 | 1 |
+| [Pivot tables](#pivot) | 16 | 0 | 4 | 7 | 5 | 3.3 | 4 | 11 |
+| [External data](#external) | 7 | 0 | 0 | 2 | 5 | 1.9 | 1 | 6 |
+| [Comments and hyperlinks](#annotation) | 4 | 0 | 2 | 2 | 0 | 2.0 | 0 | 4 |
+| [Sparklines](#sparkline) | 3 | 0 | 0 | 3 | 0 | 2.0 | 0 | 3 |
+| [Controls and embedded objects](#control) | 6 | 0 | 0 | 2 | 4 | 1.7 | 1 | 5 |
+| [Shared workbook revisions (legacy)](#revision) | 5 | 0 | 0 | 0 | 5 | 2.0 | 0 | 5 |
 | [Custom XML and custom data](#customxml) | 2 | 0 | 0 | 0 | 2 | 1.0 | 0 | 2 |
-| [Chart sheets, dialog sheets and macro sheets](#sheetkind) | 3 | 0 | 0 | 1 | 2 | 2.3 | 2 | 0 |
-| [Rich values](#richvalue) | 6 | 0 | 0 | 2 | 4 | 2.5 | 5 | 0 |
-| [Drawings on sheets](#drawing) | 10 | 0 | 5 | 3 | 2 | 1.8 | 5 | 4 |
+| [Chart sheets, dialog sheets and macro sheets](#sheetkind) | 3 | 0 | 0 | 1 | 2 | 2.3 | 1 | 2 |
+| [Rich values](#richvalue) | 6 | 0 | 0 | 2 | 4 | 2.5 | 1 | 5 |
+| [Drawings on sheets](#drawing) | 10 | 0 | 5 | 3 | 2 | 1.8 | 0 | 10 |
 | [Theme](#theme) | 6 | 2 | 2 | 1 | 1 | 1.5 | 0 | 6 |
 | [Colors in drawings](#color) | 2 | 1 | 1 | 0 | 0 | 2.0 | 0 | 2 |
 | [Shapes and geometry](#shape) | 11 | 0 | 4 | 4 | 3 | 2.0 | 0 | 11 |
@@ -45,9 +45,9 @@ Difficulty: **1** direct mapping to HTML/CSS/SVG … **5** research project.
 | [Text in shapes, charts and SmartArt](#text) | 19 | 0 | 6 | 6 | 7 | 3.3 | 0 | 19 |
 | [Charts](#chart) | 20 | 0 | 11 | 6 | 3 | 3.0 | 0 | 20 |
 | [SmartArt](#smartart) | 4 | 0 | 0 | 1 | 3 | 3.2 | 0 | 4 |
-| [Legacy VML drawing](#vml) | 3 | 0 | 2 | 0 | 1 | 2.3 | 2 | 1 |
-| [Spreadsheet engine (cross-cutting)](#engine) | 42 | 21 | 12 | 6 | 3 | 3.2 | 13 | 29 |
-| **Total** | **284** | **51** | **79** | **62** | **92** | **2.5** | **62** | **195** |
+| [Legacy VML drawing](#vml) | 3 | 0 | 2 | 0 | 1 | 2.3 | 0 | 3 |
+| [Spreadsheet engine (cross-cutting)](#engine) | 47 | 21 | 12 | 9 | 5 | 3.2 | 4 | 43 |
+| **Total** | **293** | **51** | **83** | **65** | **94** | **2.5** | **13** | **279** |
 
 <a id="package"></a>
 
@@ -59,10 +59,13 @@ ZIP container, relationships, markup compatibility and metadata.
 |---|---|---|---|---:|---:|
 | [Package, content types and relationships](#package.opc) | P0 | ●○○○○ | done | 5 | 0 |
 | [Workbook parts and file kinds](#package.parts) | P0 | ●●○○○ | done | 0 | 0 |
+| [Binary workbooks (.xlsb)](#package.xlsb) | P1 | ●●●○○ | done | 0 | 0 |
+| [Workbooks from before Excel 2007 (.xls)](#package.xls) | P1 | ●●●○○ | done | 0 | 0 |
+| [Drawings, notes, controls and charts in .xls files](#package.xls.drawings) | P1 | ●●●○○ | done | 0 | 0 |
 | [Markup compatibility and extension lists](#package.mce) | P0 | ●●○○○ | done | 37 | 4 |
 | [Compatibility leftovers](#package.compatibility) | P3 | ●○○○○ | done | 8 | 0 |
 | [Encrypted and password-protected files](#package.encryption) | P2 | ●●○○○ | done | 0 | 0 |
-| [Digital signatures](#package.signatures) | P3 | ●●○○○ | todo | 0 | 0 |
+| [Digital signatures](#package.signatures) | P3 | ●●○○○ | done | 0 | 0 |
 | [Document properties](#package.properties) | P3 | ●○○○○ | done | 73 | 16 |
 | [Object ids of drawing objects](#package.ids) | P3 | ●○○○○ | done | 16 | 0 |
 
@@ -86,9 +89,45 @@ The ZIP container with its content types and relationship parts, through which e
 
 `package.parts` · P0 · difficulty 2 · done
 
-The part graph of a workbook (workbook, sheets, styles, shared strings, theme and what hangs off them) and the content types that tell workbooks, templates, macro-enabled files and add-ins apart (.xlsx, .xltx, .xlsm, .xltm, .xlam). Binary workbooks (.xlsb, .xls) are other formats and not part of this catalog.
+The part graph of a workbook (workbook, sheets, styles, shared strings, theme and what hangs off them) and the content types that tell workbooks, templates, macro-enabled files and add-ins apart (.xlsx, .xltx, .xlsm, .xltm, .xlam). Binary workbooks (.xlsb, .xls) are other formats, whose records are not part of this catalog (see `package.xlsb` and `package.xls`).
 
-**Rendering:** Opened and saved as .xlsx, .xlsm, .xltx, .xltm and .xlam, the kind by the name of the file (Workbook.Save). Files of other formats are read into the same model: .xls (Xls), .xlsb (Xlsb), .ods (Ods) and text files; .ods and text files are written, too. Parts the engine does not interpret are carried along untouched.
+**Rendering:** Opened and saved as .xlsx, .xlsm, .xltx, .xltm and .xlam, the kind by the name of the file (Workbook.Save). Files of other formats are read into the same model: .xls (Xls), .xlsb (Xlsb), .ods (Ods) and text files; .xls, .xlsb, .ods and text files are written, too. Parts the engine does not interpret are carried along untouched.
+
+<a id="package.xlsb"></a>
+
+### Binary workbooks (.xlsb)
+
+`package.xlsb` · P1 · difficulty 3 · done
+
+Workbooks whose parts are streams of records instead of markup, with formulas as tokens; the same package otherwise, whose drawings, charts, themes, properties and custom parts stay markup.
+
+**Rendering:** Read and written by one description of the records for both ways (Xlsb/Shape, Exchange and Xlsb/Shapes: which element stands for which records, field by field); cells, texts and styles are written from the sheets as a stream (Xlsb/Write), everything else from the parts Save would write (SavedParts), formulas by Formulas/TokenWriter, which writes the tokens of .xls as well. Workbook.Save("x.xlsb"), ToArray(WorkbookFormat.Binary) and FileOf, with a password and with macros. All kinds of sheets, styles, tables, rules of both generations, pivot tables with their records, slicers, timelines, connections, data models, links, custom views, rich values, check boxes and the history of shared workbooks. Extensions Excel does not know are left out, as Excel does, and so are the parts with the settings of form controls, which the old drawing has; in the new drawing a frame stands for each control and embedded file, as Excel writes it (OldFrames). Left out as well: a few extensions of pivot caches and filters no file at hand has (sources of caches, refreshing by itself, conditions of filters by rich values), and whether a user's view shows the icons of data types; references to the sheet a name is used on (!A1) become #REF!; formulas of a history that name other workbooks, which Excel cannot save itself.
+
+**Office behaviour:** Held against Excel's own .xlsb of 300 workbooks of the projects and some hundred made for it: 665,962 records the same, 9,027 of the same kind with other bytes (unused bits, identities, numbers Excel gives anew), and the tokens of 37,945 of 37,955 formulas byte for byte. Of 2,266 workbooks written and read again 1,757 are the same in everything and none loses what Excel keeps; 2,478 of 2,505 made by scripts. Excel opens all it was given without repairing one (`XlsxCheck xlsbwrite back`, `made`, `records`, `excel`). A million cells take two seconds.
+
+<a id="package.xls"></a>
+
+### Workbooks from before Excel 2007 (.xls)
+
+`package.xls` · P1 · difficulty 3 · done
+
+The binary files of Excel 2 to 2003, opened like any other workbook: BIFF8 (Excel 97 to 2003), BIFF5 (Excel 5.0 and 95), and the single sheets and workbooks of Excel 2, 3 and 4 (BIFF2 to BIFF4), which are streams of records without a compound file around them. Saved as files of Excel 97 to 2003 (.xls, .xlt).
+
+**Rendering:** One reader for all versions (Xls/XlsReader, FormulaDecoder), which makes the parts of a package of them (XlsxParts): cells, formulas with shared, array and table formulas, names and references to other sheets and files, formats, the palette, sizes, views, page setup, code pages, protection and files encrypted with XOR or RC4, filters, validations, conditional formats, links, macro sheets and dialogs; drawings of Office Art and the objects of Excel 5.0, notes, form controls, embedded objects and pictures (Xls/Drawings), charts and chart sheets (Xls/Charts). `WorkbookFormat.OlderExcel` tells a file older than Excel 97; those are read, not written. A sheet of Excel 2, 3 or 4 has the name of its file. Damaged files end in an exception of the engine's kinds or are read without the damaged piece (`XlsxCheck older damage`). Not read: drawing objects and charts of Excel 2, 3 and 4 (notes are), shapes inside charts of Excel 5.0 and 95, the programs of the modules of Excel 5.0 and 95 (their sheets are left out), pictures as fills of charts. ActiveX controls are read from the stream all of them share, or a storage of their own, as the parts of a package (Xls/Drawings/XlsxParts.ActiveX), so that programs and macros know them (see `control.activeX`); one in a group is drawn with it. What Excel 2007 and later add to files of Excel 97 is read in a second pass (Xls/Read): tables, filters and sorts by color, scenarios, consolidation, custom views, pivot tables with their caches, connections and queries, maps of XML, web publishing, properties, macros. Written as files of Excel 97 to 2003 (Xls/Write; BookWriter the workbook, SheetRecords a sheet, a part of the class for each feature): everything that is read, formulas as tokens with their last values, colors as they are beside the nearest of the palette, sharing, protection, encryption with a password (RC4 CryptoAPI). What came after Excel 2003 goes into the records later versions leave for each other (XFExt, CF12, AutoFilter12, List12, SXAddl), so that they find it again. Workbook.CompatibilityIssues tells before saving what is lost, what only later versions see and what looks different (Compatibility.cs). Drawings, notes, controls and charts: see `package.xls.drawings`. Not written: the logs of shared workbooks, passwords known only as SHA hashes, the formats of Excel 5.0 and 95.
+
+**Office behaviour:** Held against the .xlsx Excel saves of the same file (`XlsxCheck xls`, `older`, `xlsdrawings`): of 986 files of Excel 97 and later (Apache POI's, LibreOffice's and others' test files, and 300 workbooks Excel saved) 840 are alike in every respect the check knows, 2,876,634 of 2,887,503 cells; of 291 workbooks Excel saved for Excel 5.0 and 95 273 files and 110,300 of 110,317 cells. Drawings and charts, whose markup is compared piece by piece: 708 of 879 anchors, 242 of 252 controls, 33 of 40 embedded objects and 74 of 138 charts alike. Today's Excel opens no file of Excel 2, 3 and 4 (its file block, left as it is) but still hands out sheets in these formats to programs that link to them: of 453 such sheets 438 each (Excel 4 and Excel 3) and of 459 443 (Excel 2) read alike. Excel opens 439 packages made of old files with drawings without repairing them. Workbooks of Excel 4 were made after the documentation, no file of one was at hand. Files the engine wrote (`XlsxCheck xlswrite`): Excel opens those of 298 workbooks of all features, and of 198 more drawn by lot, without repairing one; out of 213 of the 298 it reads in every respect what it reads out of its own .xls of the same workbook, 116,384 of 116,708 cells; of the others 31 lacked only notes, drawings or chart sheets, which were not written yet then, the rest differs in the order of conditional formats and in margins and paper, where the engine keeps what Excel drops. All 2,205 workbooks of the collections that open are written and read again. Checked without Excel by `XlsxCheck small xlswrite`.
+
+<a id="package.xls.drawings"></a>
+
+### Drawings, notes, controls and charts in .xls files
+
+`package.xls.drawings` · P1 · difficulty 3 · done
+
+What lies on the sheets of a workbook saved as a file of Excel 97 to 2003: shapes, connectors, groups, text boxes, pictures, SmartArt, notes, form controls, embedded objects, charts on sheets, on charts and as sheets of their own.
+
+**Rendering:** Written as Office Art and BIFF records ([MS-ODRAW], [MS-XLS]; Xls/Write/Drawings, SheetArt the objects of a sheet, DrawingStore the pictures and numbers of all; Xls/Write/Charts, ChartRecords a chart). What the format cannot say of a shape stands beside it as a package (metroBlob), of a chart in the records later versions leave for each other, so that they find it again; SmartArt becomes the shapes it is drawn with, with the original beside them. The newer charts are left out, as Excel does; comments with answers become notes. ActiveX controls stand in the stream of all controls, those too whose properties a package has as texts, with their pictures, cells and names. Pictures only: linked objects, packages of a kind the format does not take, and all embedded objects and controls of a file with a password. Workbook.CompatibilityIssues tells what older versions do not see and what is lost.
+
+**Office behaviour:** `XlsxCheck xlsdraw` writes the 688 workbooks with drawings of the collections and of its own probes: Excel opens and saves all but one, with which it says it is busy. Held against what it makes of its own .xls of the same workbook (600 of them): all 679 charts are there, 564 of them alike in their whole markup, all 12 chart sheets, 63 connectors, 21 groups, 7 pieces of SmartArt, 103 form controls and 24 embedded files, 5,728 shapes for 5,732 and 340 pictures for 348. Of 35 windows of Excel with both files of 31 workbooks 32 are alike in every tile, 14,841 of 14,861 tiles (`xlsdraw shoot`). Files with ActiveX controls it opens without repairing them and gives back with the same controls (`XlsxCheck activex ask`), though it starts none: a stream without the bit [MS-OFORMS] calls reserved makes it refuse the file. Read again by the engine 7,961 of 8,573 objects and notes are as before (`xlsdraw back`); most of the others are slicers, timelines and connectors, which come back as shapes. Checked without Excel by `XlsxCheck small xlsdraw`.
 
 <a id="package.mce"></a>
 
@@ -134,11 +173,13 @@ A workbook saved with a password to open is an OLE compound file that wraps the 
 
 ### Digital signatures
 
-`package.signatures` · P3 · difficulty 2 · todo
+`package.signatures` · P3 · difficulty 2 · done
 
-XML signatures over the parts of the package. The engine does not verify them, and a changed workbook cannot keep them.
+XML signatures over the parts of the package: who signed the workbook, when and what for, and whether it is still what was signed.
 
-**Rendering:** Kept in a workbook nobody changed. Verifying them, and leaving them out of a changed workbook, is still to do.
+**Rendering:** Opc/PackageSignatures lists and verifies them for all three formats (`VerifySignatures`): the digests of parts, content types and relationships over canonical XML, SHA-1 to SHA-512, RSA and ECDSA, whether everything is signed that Office asks for, the certificate and its chain up to roots the host gives. A workbook that was changed is saved without them, as in Excel. The engine does not sign.
+
+**Office behaviour:** The verdict on the content does not depend on the certificate: Excel calls a signature valid whose certificate has run out or is not meant for signing. One that leaves out a part or a relationship Office asks for is an error (which ones: questions/signatures-links.tsv), one whose parts were changed since is invalid; parts added later under relationships Office does not know change nothing.
 
 <a id="package.properties"></a>
 
@@ -179,16 +220,16 @@ The workbook part: its sheets, names, calculation settings, views, protection an
 | Feature | Priority | Difficulty | Status | Elements | Office notes |
 |---|---|---|---|---:|---:|
 | [Sheet list, order and visibility](#workbook.sheets) | P0 | ●○○○○ | done | 3 | 3 |
-| [Workbook properties](#workbook.properties) | P0 | ●○○○○ | partial | 3 | 1 |
+| [Workbook properties](#workbook.properties) | P0 | ●○○○○ | done | 3 | 1 |
 | [Defined names](#workbook.definedNames) | P0 | ●●●○○ | done | 2 | 3 |
-| [Calculation settings](#workbook.calculation) | P0 | ●●○○○ | partial | 4 | 1 |
-| [Workbook windows](#workbook.views) | P1 | ●○○○○ | partial | 2 | 2 |
-| [Custom views](#workbook.customViews) | P3 | ●●○○○ | todo | 2 | 2 |
+| [Calculation settings](#workbook.calculation) | P0 | ●●○○○ | done | 4 | 1 |
+| [Workbook windows](#workbook.views) | P1 | ●○○○○ | done | 2 | 2 |
+| [Custom views](#workbook.customViews) | P3 | ●●○○○ | done | 2 | 2 |
 | [Workbook protection](#workbook.protection) | P2 | ●●○○○ | done | 1 | 1 |
-| [File sharing, versions and recovery](#workbook.fileSharing) | P3 | ●○○○○ | todo | 5 | 3 |
-| [Links to other workbooks](#workbook.externalLinks) | P1 | ●●●○○ | partial | 17 | 12 |
-| [DDE and OLE links](#workbook.ddeOleLinks) | P3 | ●●○○○ | partial | 11 | 7 |
-| [Function groups](#workbook.functionGroups) | P3 | ●○○○○ | todo | 2 | 2 |
+| [File sharing, versions and recovery](#workbook.fileSharing) | P3 | ●○○○○ | done | 5 | 3 |
+| [Links to other workbooks](#workbook.externalLinks) | P1 | ●●●○○ | done | 17 | 12 |
+| [DDE and OLE links](#workbook.ddeOleLinks) | P3 | ●●○○○ | done | 11 | 7 |
+| [Function groups](#workbook.functionGroups) | P3 | ●○○○○ | done | 2 | 2 |
 | [Smart tags](#workbook.smartTags) | P3 | ●○○○○ | done | 7 | 5 |
 | [Web publishing settings](#workbook.webPublishing) | P3 | ●○○○○ | done | 5 | 3 |
 | [Workbook embedded in another document](#workbook.embedding) | P3 | ●○○○○ | done | 1 | 1 |
@@ -216,11 +257,13 @@ The list of sheets with their names, order, ids and whether each is visible, hid
 
 ### Workbook properties
 
-`workbook.properties` · P0 · difficulty 1 · partial
+`workbook.properties` · P0 · difficulty 1 · done
 
 Workbook-wide settings: the 1900 or 1904 date system, the code name, whether objects are shown, how links are updated and the default theme version.
 
-**Rendering:** Date1904, CompatibilityVersion and CodeName read what matters; the rest is kept as it is.
+**Rendering:** Properties of Workbook (Workbook.Settings.cs), each set in Excel and read in the file it saved: Date1904 (can be changed), ObjectDisplay (None draws and prints no object; the boxes of Placeholders are not drawn), LinkUpdate, SaveLinkValues, KeepsBackup, InactiveTableBorders, PivotFieldList, PivotChartFilter, ChecksCompatibility, AutoRecovers, ChartsTrackCells, DefaultThemeVersion (read only), CompatibilityVersion and CodeName. RemovesPersonalInformation (Workbook.Privacy.cs) leaves the people out of every saved file; checked by the steps `XlsxCheck small privacy`. What asks the user, keeps the backup or saves for recovery is up to the program.
+
+**Office behaviour:** A setting at its default leaves nothing in the file. The others: `showObjects` `placeholders` or `none`, `updateLinks` `never` or `always`, `saveExternalLinkValues="0"` (the links' parts lose their `sheetDataSet`), `backupFile="1"`, `showBorderUnselectedTables="0"`, `hidePivotFieldList="1"`, `showPivotChartFilter="1"`, `checkCompatibility="1"`, `date1904="1"` (the numbers in the cells stay, every date is 1,462 days later); `fileRecoveryPr/@autoRecover="0"`; new workbooks say `defaultThemeVersion="202300"` and, in the extension {140A7094-0E35-4892-8432-C4D2E57EDEB5}, `chartTrackingRefBase="1"`. With `filterPrivacy="1"` a saved file has `dc:creator`, `cp:lastModifiedBy`, Manager and Company as empty elements, "Author" (in the language of Excel) for the author of every note and for `refreshedBy` of pivot caches, no persons and the person {00000000-0000-0000-0000-000000000000} for every comment, and no `x15ac:absPath`; title, subject, keywords, category, custom properties and the texts of notes stay. Excel empties the names in the opened workbook too.
 
 **Elements (3):** [`x14:workbookPr`](../format/namespaces/x14.md#x14workbookpr), [`x15:workbookPr`](../format/namespaces/x15.md#x15workbookpr), [`x:workbookPr`](../format/namespaces/x.md#xworkbookpr)
 
@@ -236,7 +279,7 @@ Workbook-wide settings: the 1900 or 1904 date system, the code name, whether obj
 
 Names for ranges, constants and formulas, global or local to one sheet, including the built-in ones for print areas, print titles and filter ranges.
 
-**Rendering:** Names.cs: the names of the workbook and of single sheets with their formulas, read on demand, set and deleted; formulas calculate with them and follow edits. The built-in ones serve print areas, print titles and filters. Names that stand for macros or add-in functions are kept as they are.
+**Rendering:** Names.cs: the names of the workbook and of single sheets with their formulas, read on demand, set and deleted; formulas calculate with them and follow edits. The built-in ones serve print areas, print titles and filters. Names that stand for macros or add-in functions are kept as they are. Worksheet.CreateNames names rows and columns by their labels, ListNames writes the names into cells.
 
 **Elements (2):** [`x:definedName`](../format/namespaces/x.md#xdefinedname), [`x:definedNames`](../format/namespaces/x.md#xdefinednames)
 
@@ -248,11 +291,13 @@ Names for ranges, constants and formulas, global or local to one sheet, includin
 
 ### Calculation settings
 
-`workbook.calculation` · P0 · difficulty 2 · partial
+`workbook.calculation` · P0 · difficulty 2 · done
 
 Automatic or manual calculation, iteration limits for circular references, precision as displayed, the reference style, recalculation on load and the stamp of the engine version and features that last calculated the file.
 
-**Rendering:** The date system and the compatibility version are read and calculated with, and so is iterative calculation (Iterate, MaxIterations, MaxChange). When to calculate is the application's choice (Calculate, Recalculate). Precision as displayed, the manual mode and the stamp of the engine that calculated last are kept as they are and not acted on.
+**Rendering:** The date system and the compatibility version are read and calculated with, and so is iterative calculation (Iterate, MaxIterations, MaxChange). The reference style (refMode) is Workbook.ReferenceStyle: with R1C1, formulas are shown and typed with cells named by numbers (FormulaLocal, Enter, Draft, names, conditions, validations), and the headings of columns are numbers in windows and on pages. When to calculate is the application's choice: Calculate for everything, Recalculate for what waits, Worksheet.Calculate for a sheet with its data tables or a range, MarkForCalculation to let cells wait. CalculationMode, CalculatesBeforeSaving, CalculatesOnOpening, CalculatesEverything and CalculationVersion read and set what the file says, and NeedsCalculation tells whether something waits (Workbook.Modes.cs, Calculator.Parts.cs). Data tables are followed as formulas are: they are calculated where a change reaches what they read. PrecisionAsDisplayed calculates with the numbers the cells show (ShownPrecision, Workbook.Displayed.cs). Questions in make/24-calculation, steps in CalcSteps. Not done: whether a new or renamed sheet lets formulas wait is not told apart (Excel says no in manual mode, NeedsCalculation yes).
+
+**Office behaviour:** In a workbook with the reference style R1C1 the edit line, names and validations show cells by numbers; Range.Formula and FormulaLocal answer in A1 all the same. FORMULATEXT, CELL("address") and INFO("origin") follow the style, ADDRESS and INDIRECT read and write A1 as long as they are not told otherwise. Excel takes the style of the first workbook it opens for all that follow. Excel writes calcId 191029 and calculates every workbook anew on opening, whatever its file says, unless it is one calculated by hand. Precision as displayed rounds with the decimals of the section for the number's sign, halves away from zero, two more for each percent sign, three fewer for a comma of thousands; fractions become the fraction shown, exponents keep their digits, General, dates, times and text formats fifteen digits. Switched on, it rounds constants and results for good; later a constant is rounded whenever its cell gets another value or format, a result when it is calculated next. In the mode without data tables these change only with F9, a calculation of their sheet, or before saving. A sheet calculated alone reads other sheets as they stand, also while its data tables try their values: one whose formula goes through another sheet shows the same value throughout and waits on, and so does one that reads another table which changed. A range calculated alone leaves data tables as they are.
 
 **Elements (4):** [`x:calcPr`](../format/namespaces/x.md#xcalcpr), [`x:sheetCalcPr`](../format/namespaces/x.md#xsheetcalcpr), [`xcalcf:calcFeatures`](../format/namespaces/xcalcf.md#xcalcfcalcfeatures), [`xcalcf:feature`](../format/namespaces/xcalcf.md#xcalcffeature)
 
@@ -264,11 +309,13 @@ Automatic or manual calculation, iteration limits for circular references, preci
 
 ### Workbook windows
 
-`workbook.views` · P1 · difficulty 1 · partial
+`workbook.views` · P1 · difficulty 1 · done
 
 Window state of the workbook: position and size, the active sheet, the first visible tab, the width of the tab bar and whether scroll bars and tabs are shown.
 
-**Rendering:** The active sheet, the first visible tab, the width of the tab bar and whether tabs are shown are properties of Workbook; the place and size of windows are kept.
+**Rendering:** The active sheet, the first visible tab, the width of the tab bar and whether tabs are shown are properties of Workbook. Workbook.Windows tells every window's place, size, bars and whether it is minimized, ChangeWindow sets them, NewWindow and CloseWindow open and close more of them with their views of each sheet (Worksheet.ViewIn, ChangeView), WindowCaption gives their titles (`XlsxCheck small pages`). ActiveSheetIn and SelectedSheetsIn tell the sheets in front in each, Worksheet.Activate(window) and SelectSheets change them, ArrangeWindows gives tiled, stacked and cascaded windows their places. Undoing takes back no window, and none that was opened or closed since a step is lost or comes back with it (`XlsxCheck small windows`).
+
+**Office behaviour:** New Window opens one as large as the first, 19.5 points to the right and below, with the usual width of the tabs and the same sheet in front. Arranged, one to seven windows on a screen: tiled ones stand in as many columns as the root of their number rounded up, the last columns take what is left over; sizes are whole pixels, the last takes the rest; cascaded ones stand 22 pixels right of and 23 below each other, the front one lowest. The views of a new window are those of a new sheet, whatever the first window shows (zoom, gridlines, headings, mode, frozen panes); only the direction from right to left is taken over. With several windows the title ends in two spaces, a hyphen, two spaces and the number.
 
 **Elements (2):** [`x:bookViews`](../format/namespaces/x.md#xbookviews), [`x:workbookView`](../format/namespaces/x.md#xworkbookview)
 
@@ -280,11 +327,13 @@ Window state of the workbook: position and size, the active sheet, the first vis
 
 ### Custom views
 
-`workbook.customViews` · P3 · difficulty 2 · todo
+`workbook.customViews` · P3 · difficulty 2 · done
 
 Named custom views that store window, print and filter settings for the whole workbook.
 
-**Rendering:** Kept when the workbook is saved, references following edits of the sheets. Applying and making them is still to do.
+**Rendering:** Workbook.CustomViews: Add(name, printSettings, rowColumnSettings) keeps what the sheets look like, CustomView.Show brings it back, Delete takes it away. Editing/ViewKeeper.cs makes and applies the parts of the sheets. Held against Excel by script 32-custom-views of `XlsxCheck make` (14 blocks). A copied sheet gets none of the views.
+
+**Office behaviour:** The view has a GUID; what a sheet keeps under it are its `customSheetView` and hidden names `Z_<GUID>_.wvu.PrintArea`, `.PrintTitles`, `.Rows`, `.Cols` and `.FilterData`. A view of a name that is there is replaced. A workbook with a table on any sheet can neither make, show nor delete one. Excel stops without a word at the first protected sheet it comes to; here only that sheet keeps its rows, columns and filter.
 
 **Elements (2):** [`x:customWorkbookView`](../format/namespaces/x.md#xcustomworkbookview), [`x:customWorkbookViews`](../format/namespaces/x.md#xcustomworkbookviews)
 
@@ -312,11 +361,13 @@ Locks on the workbook's structure and windows and on revision tracking, with the
 
 ### File sharing, versions and recovery
 
-`workbook.fileSharing` · P3 · difficulty 1 · todo
+`workbook.fileSharing` · P3 · difficulty 1 · done
 
 The read-only recommendation and write-reservation password, the application and build that saved the file, recovery flags, the compatibility version and the path the file was last saved under.
 
-**Rendering:** Kept when the workbook is saved.
+**Rendering:** ReadOnlyRecommended, ReserveWriting with a password and the name of who keeps the file, CheckWriting for hashes of every kind, IsFinal, SavedWith (program, version, build) and WasRepaired; the program asks before it lets the user edit, the engine refuses nothing (Workbook.WriteReservation.cs). Script make/36-sharing, steps in RuleSteps. The compatibility version and the path are kept.
+
+**Office behaviour:** A password is written as SHA-512 with 100,000 rounds; MD5, SHA-1, SHA-256, SHA-384 and SHA-512 are read, with and without a salt, and the old hash of 16 bits in either case. Where a file has both kinds the newer one counts; one of a kind Excel does not know (RIPEMD-160) makes every password wrong. A recommendation alone is DocSecurity 2 in the file's properties. A workbook marked as final has the property _MarkAsFinal and says so in its status, in the user's language; both go when it is final no more. An empty password given to SaveAs takes the reservation away.
 
 **Elements (5):** [`x15ac:absPath`](../format/namespaces/x15ac.md#x15acabspath), [`x:fileRecoveryPr`](../format/namespaces/x.md#xfilerecoverypr), [`x:fileSharing`](../format/namespaces/x.md#xfilesharing), [`x:fileVersion`](../format/namespaces/x.md#xfileversion), [`xlwcv:version`](../format/namespaces/xlwcv.md#xlwcvversion)
 
@@ -328,11 +379,13 @@ The read-only recommendation and write-reservation password, the application and
 
 ### Links to other workbooks
 
-`workbook.externalLinks` · P1 · difficulty 3 · partial
+`workbook.externalLinks` · P1 · difficulty 3 · done
 
 References to other workbooks: their paths, sheet names, defined names and the cell values cached at the last update, which formulas use while the other file is not open.
 
-**Rendering:** ExternalLinks.cs reads the sheets, cell values and names a file keeps of other workbooks; formulas that refer to them calculate with these values. Still to do: a cell the file keeps no value for (Excel gives #REF!), whole columns of another workbook, and changing links through the API.
+**Rendering:** ExternalBook.cs holds what a file keeps of another workbook as sheets of their own, so that formulas read them like any other, with whole columns, ranges of sheets, names and arrays; functions that need the workbook itself refuse them as Excel's do (Functions/Closed.cs). LinkSources tells the files with their state, UpdateLink takes the values anew, ChangeLink leads to another file, BreakLink turns formulas into their values (Workbook.Links.cs, Editing/LinkEdits.cs). Formulas typed with a workbook's path or name make links; LinkOpener is how the program gives the workbooks, the engine opens no file itself. Paths beside, above, rooted, on other drives, shares and addresses are read and written (LinkPath.cs). Questions in make/24-links, steps in LinkSteps, 183 formulas about closed workbooks held against Excel. Other than Excel: a sheet of which the file keeps nothing is #REF! also to ROWS and COLUMNS, LinkSources tells a link only a name uses.
+
+**Office behaviour:** A cell without a kept value is empty where the file keeps anything of its sheet, else #REF!. The file keeps the cells formulas read, no others, beside the names of all sheets. SUMIF and its like, OFFSET and the database functions are #VALUE!, INDIRECT and tables #REF!, ISFORMULA and SHEET #N/A. A link is written with the way from the workbook's folder where the file lies in it or below, from the drive's root elsewhere on the drive, else with the whole path; beside it stand the whole path (unless the file was not found) and the relative way. Led to a file it has a link to already, two links become one; led to itself, formulas name the workbook's own sheets. Breaking a link leaves names as they are and turns the series of charts into lists.
 
 **Elements (17):** [`x:cell`](../format/namespaces/x.md#xcell), [`x:definedName`](../format/namespaces/x.md#xdefinedname), [`x:definedNames`](../format/namespaces/x.md#xdefinednames), [`x:externalBook`](../format/namespaces/x.md#xexternalbook), [`x:externalLink`](../format/namespaces/x.md#xexternallink), [`x:externalReference`](../format/namespaces/x.md#xexternalreference), [`x:externalReferences`](../format/namespaces/x.md#xexternalreferences), [`x:row`](../format/namespaces/x.md#xrow), [`x:sheetData`](../format/namespaces/x.md#xsheetdata), [`x:sheetDataSet`](../format/namespaces/x.md#xsheetdataset), [`x:sheetName`](../format/namespaces/x.md#xsheetname), [`x:sheetNames`](../format/namespaces/x.md#xsheetnames), [`x:v`](../format/namespaces/x.md#xv), [`xxl21:absoluteUrl`](../format/namespaces/xxl21.md#xxl21absoluteurl), [`xxl21:alternateUrls`](../format/namespaces/xxl21.md#xxl21alternateurls), [`xxl21:relativeUrl`](../format/namespaces/xxl21.md#xxl21relativeurl), [`xxlnp:externalLinksPr`](../format/namespaces/xxlnp.md#xxlnpexternallinkspr)
 
@@ -344,11 +397,11 @@ References to other workbooks: their paths, sheet names, defined names and the c
 
 ### DDE and OLE links
 
-`workbook.ddeOleLinks` · P3 · difficulty 2 · partial
+`workbook.ddeOleLinks` · P3 · difficulty 2 · done
 
 Links to other applications over DDE and OLE with the values last received from them.
 
-**Rendering:** Kept; the formulas keep the values the file has. See the connection seam.
+**Rendering:** LinkSources names them with their kind. Links to programs (=Prices|Bank!Euro) are typed, shown, led elsewhere and broken; their values come from Workbook.Live.Source, and without one they stay as the file has them, or are #BLOCKED! where it has none (measured). Items a program calls a range (R1C1:R2C2) spill. A link to an object keeps its values and can be broken, not updated: no other program is started.
 
 **Elements (11):** [`x14:oleItem`](../format/namespaces/x14.md#x14oleitem), [`x14:values`](../format/namespaces/x14.md#x14values), [`x:ddeItem`](../format/namespaces/x.md#xddeitem), [`x:ddeItems`](../format/namespaces/x.md#xddeitems), [`x:ddeLink`](../format/namespaces/x.md#xddelink), [`x:oleItem`](../format/namespaces/x.md#xoleitem), [`x:oleItems`](../format/namespaces/x.md#xoleitems), [`x:oleLink`](../format/namespaces/x.md#xolelink), [`x:val`](../format/namespaces/x.md#xval), [`x:value`](../format/namespaces/x.md#xvalue), [`x:values`](../format/namespaces/x.md#xvalues)
 
@@ -360,11 +413,13 @@ Links to other applications over DDE and OLE with the values last received from 
 
 ### Function groups
 
-`workbook.functionGroups` · P3 · difficulty 1 · todo
+`workbook.functionGroups` · P3 · difficulty 1 · done
 
 Custom categories under which user-defined functions are listed.
 
-**Rendering:** Kept when the workbook is saved.
+**Rendering:** Workbook.FunctionGroups names the workbook's own groups, DefinedName.FunctionGroup the one a function of a macro sheet is in; functions the application registers are listed in one of Excel's groups or in one of its own (RegisterFunction, FunctionDescription.Group). Excel shows groups for functions of macro sheets alone, and the list itself is kept as it is.
+
+**Office behaviour:** Excel's groups have the numbers 0 (All) to 19 (Azure Machine Learning), 17 being Compatibility and 18 Web; the workbook's own follow the number the file gives for Excel's, 16 where it gives none. Without the list every number means All. Excel 16 writes no own groups any more: it saves their functions as user defined (14) and leaves the list out. A name marked as a function makes a file without macros unreadable to it.
 
 **Elements (2):** [`x:functionGroup`](../format/namespaces/x.md#xfunctiongroup), [`x:functionGroups`](../format/namespaces/x.md#xfunctiongroups)
 
@@ -444,21 +499,21 @@ A worksheet: its grid, views, printing and protection.
 |---|---|---|---|---:|---:|
 | [Worksheet and used range](#sheet.worksheet) | P0 | ●○○○○ | done | 3 | 3 |
 | [Rows and columns](#sheet.rowsColumns) | P0 | ●●●○○ | done | 4 | 4 |
-| [Sheet views, panes and selection](#sheet.views) | P0 | ●●○○○ | partial | 4 | 5 |
+| [Sheet views, panes and selection](#sheet.views) | P0 | ●●○○○ | done | 4 | 5 |
 | [Merged cells](#sheet.mergedCells) | P0 | ●●○○○ | done | 2 | 1 |
 | [Outline (grouped rows and columns)](#sheet.outline) | P1 | ●●○○○ | done | 1 | 0 |
-| [Sheet properties, tab color and code name](#sheet.properties) | P1 | ●○○○○ | partial | 2 | 3 |
+| [Sheet properties, tab color and code name](#sheet.properties) | P1 | ●○○○○ | done | 2 | 3 |
 | [Sheet protection](#sheet.protection) | P2 | ●●○○○ | done | 6 | 4 |
-| [Page setup and print options](#sheet.pageSetup) | P1 | ●●○○○ | partial | 4 | 3 |
-| [Headers and footers](#sheet.headerFooter) | P1 | ●●●○○ | partial | 9 | 7 |
+| [Page setup and print options](#sheet.pageSetup) | P1 | ●●○○○ | done | 4 | 3 |
+| [Headers and footers](#sheet.headerFooter) | P1 | ●●●○○ | done | 9 | 7 |
 | [Manual page breaks](#sheet.pageBreaks) | P1 | ●●○○○ | done | 3 | 3 |
-| [Sheet background picture](#sheet.background) | P2 | ●●○○○ | todo | 2 | 0 |
-| [Custom views of a sheet](#sheet.customViews) | P3 | ●●○○○ | todo | 2 | 4 |
-| [Named sheet views](#sheet.namedViews) | P3 | ●●●○○ | todo | 10 | 0 |
-| [Scenarios](#sheet.scenarios) | P3 | ●●○○○ | todo | 3 | 3 |
-| [Data consolidation settings](#sheet.consolidation) | P3 | ●●○○○ | todo | 3 | 1 |
+| [Sheet background picture](#sheet.background) | P2 | ●●○○○ | done | 2 | 0 |
+| [Custom views of a sheet](#sheet.customViews) | P3 | ●●○○○ | done | 2 | 4 |
+| [Named sheet views](#sheet.namedViews) | P3 | ●●●○○ | done | 10 | 0 |
+| [Scenarios](#sheet.scenarios) | P3 | ●●○○○ | done | 3 | 3 |
+| [Data consolidation settings](#sheet.consolidation) | P3 | ●●○○○ | done | 3 | 1 |
 | [Watched cells](#sheet.cellWatches) | P3 | ●○○○○ | done | 2 | 1 |
-| [Ignored error checks](#sheet.ignoredErrors) | P3 | ●○○○○ | partial | 4 | 2 |
+| [Ignored error checks](#sheet.ignoredErrors) | P3 | ●○○○○ | done | 4 | 2 |
 | [Custom sheet properties](#sheet.customProperties) | P3 | ●○○○○ | done | 2 | 1 |
 
 <a id="sheet.worksheet"></a>
@@ -499,11 +554,13 @@ Rows and column ranges with their sizes, hidden state and default formats, and t
 
 ### Sheet views, panes and selection
 
-`sheet.views` · P0 · difficulty 2 · partial
+`sheet.views` · P0 · difficulty 2 · done
 
 What a window shows of the sheet: frozen or split panes, scroll position, zoom, gridlines, headings, formulas instead of values, zero values, right-to-left layout, the view mode and the selection.
 
-**Rendering:** Worksheet.View, FreezePanes and Selection; SheetWindow draws panes, zoom, gridlines, headings, zeros and formulas as Excel's window does. Right-to-left sheets and the page break and page layout views are still to do.
+**Rendering:** Worksheet.View, FreezePanes and Selection; SheetWindow draws panes, zoom, gridlines, headings, zeros and formulas as Excel's window does. A sheet from right to left (SheetView.RightToLeft) is laid out as any other and turned round in one place (SheetFlow in Painting/WindowLayout), for windows, their hit tests and places, and for pages (Printing/SheetPrint). Measured with the workbooks r-… of tests/corpus/xlsx/view and print; `XlsxCheck small texts` holds the turned places against those from left to right. The preview of the page breaks (Painting/WindowPainter.Breaks, Worksheet.PageLines and MovePageLine) and the page layout (Painting/PageLayout, SheetWindow.Pages) are drawn, hit and scrolled (n-breaks, n-layout). A SheetWindow is one of the workbook's windows (its `window`) and shows and changes what that has of the sheet: View, Selection, FreezePanes, SplitPanes, and with Keep the zoom and the place it is scrolled to. For typing in the page layout PageTexts and PageTextAt give the parts of the headers and footers with their codes, their pages and their places, SetPageText changes one; PageEdgeAt, PageEdgeTo and MovePageEdge drag the margins on the rulers; Worksheet.ColumnCentimeters is a column's width on paper (`XlsxCheck small windows`).
+
+**Office behaviour:** The window of a sheet from right to left is the mirror image of the other to the pixel: gridlines, borders left and right, fills, headings, outline, panes, frames, fill handle, marks of notes and of failed checks, filter buttons, data bars, icons and sparklines. Gradients, patterns, diagonal borders and pictures are not mirrored; objects stand in the turned places, a pixel to the left as they do from left to right. Slicers and timelines are turned round with all their parts, their signs are not. The labels of the headings stand a pixel further right, texts that fill or are shrunk into their cell have a pixel more. In pivot tables the buttons stand behind the labels, captions of fields at the right, and a step of a label is a plain indent. Pages come in the same order and number as from left to right with their columns from the right; thin vertical lines lie 8 pixels of the printer (600 dpi) further right than the mirror image, but not those of slicers, objects 7 further left (one further right with gridlines or headings). The left and the right section of a header or footer change sides only where it holds a letter from right to left. Where a pivot table prints its buttons Excel lays them over the first letters of their labels; here they stand behind the labels, as in the window. The other texts of such rows stand 7 pixels lower, from left to right too (not followed).
 
 **Elements (4):** [`x:pane`](../format/namespaces/x.md#xpane), [`x:selection`](../format/namespaces/x.md#xselection), [`x:sheetView`](../format/namespaces/x.md#xsheetview), [`x:sheetViews`](../format/namespaces/x.md#xsheetviews)
 
@@ -545,11 +602,13 @@ Grouped rows and columns with their levels and collapsed state, and on which sid
 
 ### Sheet properties, tab color and code name
 
-`sheet.properties` · P1 · difficulty 1 · partial
+`sheet.properties` · P1 · difficulty 1 · done
 
 Tab color, code name, whether the sheet is filtered or published, and the transition options for formula evaluation and entry.
 
-**Rendering:** Tab color and where summary lines stand are read and set. The transition options for Lotus 1-2-3 formulas are kept and not acted on.
+**Rendering:** Tab color and where summary lines stand are read and set. The options for Lotus 1-2-3 are Worksheet.LotusEvaluation (Calc/Evaluator.Lotus.cs, Calc/Functions/Lotus.cs) and Worksheet.LotusEntry (Editing/LotusEntry.cs, Formulas/FormulaParser.Lotus.cs), as measured with the questions in tests/corpus/xlsx/questions/lotus and the script make/24-lotus.txt. @PMT, @RATE, @PV, @FV, @NPER, @SLN, @SYD and @DDB stay texts: Excel ends when the first two are typed, the others were not asked for.
+
+**Office behaviour:** `transitionEvaluation` holds for the formulas of its sheet, whatever they read. A text is 0 where a number is asked for ("5"+1 is 1) and FALSE where a logical value is; a number, a logical value or an empty cell where a text is asked for is #VALUE! (1&"a", LEN(5)); two texts are compared as texts, every other pair as numbers (""=0 and TRUE=1 are TRUE). SUM, SUMSQ, PRODUCT, AVEDEV, DEVSQ, GEOMEAN, STDEVP, VARP, NPV, MIRR, ZTEST and FREQUENCY count the texts and logical values of ranges and arrays, MEDIAN, LARGE, SMALL, RANK, PERCENTILE, QUARTILE, TRIMMEAN, IRR, SKEW, KURT, HARMEAN, AND, OR and XOR those of ranges alone. MOD has the sign of its first number, DATE takes no month 13 and no day the month has not. VLOOKUP and HLOOKUP find a text only as it is written, capitals too, give its place counted from 0 for column 1, and #VALUE! for what is not there; numbers are looked for from the first value on. In criteria "~x" is "not x", and a formula under the name of a field is calculated for every record. With `transitionEntry` a typed formula may begin with + or with @ and a function, reads A1..A3, #AND#, #OR# and #NOT#, gets one added to the places Lotus counts from 0 (@MID, @REPLACE, @CHOOSE, @VLOOKUP, @HLOOKUP, @INDEX with the column before the row, the fields of @DSUM and its kin), and the names of cells of its own sheet become these cells; 1/2/2020 and 10:30 are texts.
 
 **Elements (2):** [`x:sheetPr`](../format/namespaces/x.md#xsheetpr), [`x:tabColor`](../format/namespaces/x.md#xtabcolor)
 
@@ -565,7 +624,7 @@ Tab color, code name, whether the sheet is filtered or published, and the transi
 
 Protection of a sheet with the list of actions that stay allowed and its password hash, and ranges that remain editable for a password or for named users.
 
-**Rendering:** Worksheet.Protect with what stays allowed and a password; formats, lines, objects and entries are refused as Excel refuses them. Ranges with passwords of their own are kept and follow edits.
+**Rendering:** Worksheet.Protect with what stays allowed and a password; formats, lines, objects and entries are refused as Excel refuses them. Ranges users may change all the same, with a password or without, are Worksheet.EditableRanges; they follow edits.
 
 **Elements (6):** [`x14:protectedRange`](../format/namespaces/x14.md#x14protectedrange), [`x14:protectedRanges`](../format/namespaces/x14.md#x14protectedranges), [`x:protectedRange`](../format/namespaces/x.md#xprotectedrange), [`x:protectedRanges`](../format/namespaces/x.md#xprotectedranges), [`x:securityDescriptor`](../format/namespaces/x.md#xsecuritydescriptor), [`x:sheetProtection`](../format/namespaces/x.md#xsheetprotection)
 
@@ -577,11 +636,11 @@ Protection of a sheet with the list of actions that stay allowed and its passwor
 
 ### Page setup and print options
 
-`sheet.pageSetup` · P1 · difficulty 2 · partial
+`sheet.pageSetup` · P1 · difficulty 2 · done
 
 Paper size, orientation, scaling or fit to a number of pages, margins, page order, centering and what is printed besides the cells (gridlines, headings, notes, error values). Print areas and print titles are defined names.
 
-**Rendering:** Read and set (Worksheet.PageSetup): paper, orientation, scale, fit to pages, margins, centering, page order, first page number, gridlines, headings, laid out as Excel 16 prints them (tools/XlsxCheck print). Printing notes is still to do.
+**Rendering:** Read and set (Worksheet.PageSetup): paper, orientation, scale, fit to pages, margins, centering, page order, first page number, gridlines, headings, laid out as Excel 16 prints them (tools/XlsxCheck print). Notes print as they are shown or on pages of their own at the end (Printing/NotePages, n-notes, n-notes-end). In black and white cells have no fills, data bars, icons, sparklines, pictures and check boxes, their texts and lines are black, shapes white with black lines and letters, pictures and charts gray (Printing/BlackShapes, w-black); a draft has the texts alone, in their colors, and the pages it would have with its objects (w-draft); errors print as they are, not at all, as two dashes or as #N/A (w-errors).
 
 **Elements (4):** [`x:pageMargins`](../format/namespaces/x.md#xpagemargins), [`x:pageSetUpPr`](../format/namespaces/x.md#xpagesetuppr), [`x:pageSetup`](../format/namespaces/x.md#xpagesetup), [`x:printOptions`](../format/namespaces/x.md#xprintoptions)
 
@@ -593,11 +652,13 @@ Paper size, orientation, scaling or fit to a number of pages, margins, page orde
 
 ### Headers and footers
 
-`sheet.headerFooter` · P1 · difficulty 3 · partial
+`sheet.headerFooter` · P1 · difficulty 3 · done
 
 Headers and footers with a left, centre and right section each, written in a small code language for fonts, page numbers, dates, file and sheet names and pictures; other texts for the first and for even pages.
 
-**Rendering:** Printed as Excel 16 prints them (Xlsx/Printing/HeaderFooter and HeaderPictures, tests/corpus/xlsx/print/h-*): the three sections with every code (page numbers counted over the whole print, dates, names, fonts, sizes, styles, underlines, strike, superscript and subscript, colors with theme tints), lines and their heights, the first and the even pages, scaling with the document and aligning with the margins, and the pictures of the VML drawing (legacyDrawingHF). The pictures' cropping and color adjustments are still to do.
+**Rendering:** Printed as Excel 16 prints them (Xlsx/Printing/HeaderFooter and HeaderPictures, tests/corpus/xlsx/print/h-*): the three sections with every code (page numbers counted over the whole print, dates, names, fonts, sizes, styles, underlines, strike, superscript and subscript, colors with theme tints), lines and their heights, the first and the even pages, scaling with the document and aligning with the margins, and the pictures of the VML drawing (legacyDrawingHF) with their cropping, brightness, contrast, gray and black and white (n-heads). A gamma of such a picture is kept and not drawn: Excel has no command that sets one.
+
+**Office behaviour:** Files hold the codes in English letters. Asked in German, Excel's object model has German ones (`&S von &A` is `&P von &N`), which `PageText.ToLocal` and `FromLocal` turn over; other languages' letters are not known. The name of a font's style is not turned over: `&"Arial,Fett"` stands in the file as the German user chose it, and Excel knows the whole names of its own language and the English ones, small letters or capitals; `Kursiv Fett`, `Bolder` and the French `Gras` print as regular in German Excel.
 
 **Elements (9):** [`x:drawingHF`](../format/namespaces/x.md#xdrawinghf), [`x:evenFooter`](../format/namespaces/x.md#xevenfooter), [`x:evenHeader`](../format/namespaces/x.md#xevenheader), [`x:firstFooter`](../format/namespaces/x.md#xfirstfooter), [`x:firstHeader`](../format/namespaces/x.md#xfirstheader), [`x:headerFooter`](../format/namespaces/x.md#xheaderfooter), [`x:legacyDrawingHF`](../format/namespaces/x.md#xlegacydrawinghf), [`x:oddFooter`](../format/namespaces/x.md#xoddfooter), [`x:oddHeader`](../format/namespaces/x.md#xoddheader)
 
@@ -625,11 +686,13 @@ Page breaks set by hand between rows and between columns.
 
 ### Sheet background picture
 
-`sheet.background` · P2 · difficulty 2 · todo
+`sheet.background` · P2 · difficulty 2 · done
 
 A picture tiled behind the cells of a sheet.
 
-**Rendering:** Kept when the workbook is saved; the screen view does not draw it yet.
+**Rendering:** Worksheet.SetBackgroundPicture and BackgroundPicture; the window tiles it behind gridlines and fills (Painting/ScreenDevice.Background, n-ground), pages do not print it.
+
+**Office behaviour:** A pixel of the picture is one of the screen at every zoom, whatever resolution the picture says; the tiles begin at the sheet's corner, also in panes and scrolled windows.
 
 **Elements (2):** [`a15:backgroundPr`](../format/namespaces/a15.md#a15backgroundpr), [`x:picture`](../format/namespaces/x.md#xpicture)
 
@@ -639,11 +702,13 @@ A picture tiled behind the cells of a sheet.
 
 ### Custom views of a sheet
 
-`sheet.customViews` · P3 · difficulty 2 · todo
+`sheet.customViews` · P3 · difficulty 2 · done
 
 The per-sheet part of custom views: panes, selection, print settings, hidden rows and columns and filters stored under the id of a view.
 
-**Rendering:** Kept when the workbook is saved, references following edits of the sheets. Applying and making them is still to do.
+**Rendering:** See workbook.customViews: panes, selection, zoom, gridlines and the like, filters, hidden rows and columns, print area, titles, breaks and page setup are kept and brought back.
+
+**Office behaviour:** Rows and columns are kept as ranges of a hidden name in a certain order (the rows from the last block to the first: `Deep!$31:$1048576,Deep!$4:$5`). What `customSheetViews` says does not follow edits of the sheet, the names do. Where the view filters the sheet, rows beside the filter that were hidden since stay hidden. Excel driven without a window writes the panes of a view wrongly; here they are those of the sheet.
 
 **Elements (2):** [`x:customSheetView`](../format/namespaces/x.md#xcustomsheetview), [`x:customSheetViews`](../format/namespaces/x.md#xcustomsheetviews)
 
@@ -655,11 +720,13 @@ The per-sheet part of custom views: panes, selection, print settings, hidden row
 
 ### Named sheet views
 
-`sheet.namedViews` · P3 · difficulty 3 · todo
+`sheet.namedViews` · P3 · difficulty 3 · done
 
 Sheet views for collaboration: filter and sort settings stored under a name, so that people working on the same sheet do not disturb each other.
 
-**Rendering:** Kept when the workbook is saved, references following edits of the sheets. Applying and making them is still to do.
+**Rendering:** Worksheet.NamedSheetViews: Add, Duplicate, Delete and names; Activate, EnterTemporary and Exit show the sheet in a view and as it is itself. While one is entered what is filtered and sorted (AutoFilter, ShowAllData, ApplyFilter, Sort of the filter's range, on the sheet and on its tables) belongs to it; the file keeps the rows the sheet hides itself. Sorting/NamedViewPart.cs reads and writes the part, brings filters of the sheet and of a view into each other (a color stands in the view itself, `dxf`) and follows edits. The window shows the rows of a sorted view in its order, each whole and with its own number (Painting/RowOrder.cs), as they were when it was entered or last filtered or sorted; pages, the page break preview and printing keep the sheet's order. Held against Excel by script 32-named-views of `XlsxCheck make` (33 blocks: names, new and copied views, edits, tables, copied sheets), entering by steps of `XlsxCheck small tools`, the window's rows by `XlsxCheck small namedviews`.
+
+**Office behaviour:** Excel 16 makes, names, copies and deletes views of any workbook, but enters them only in one that lies in the cloud (Activate fails with 0x80070BE0): what entering does follows MS-XLSX 2.3.8. A new view begins with what the sheet and its tables filter; without a name it is Ansicht1 (View1). A name has 127 characters at most, no two differ by case alone; a copy is "Beta (2)", one of that "Beta (3)". The part has the views in the order of their names. A filter is found by the `xr:uid` of the sheet's or table's autoFilter, else by the table's number. `ref`, `colId` and the sort's `ref` follow edits; a column taken out takes its rules with it, a filter turned off or a table made a range everything a view said of it, the view itself stays. A copied sheet has views of the same names with ids of their own. All of it is allowed on a protected sheet. Sorts by icons stand in `sortCondition` with sets of Excel 2010 too, without a choice for older programs; sorts by a field of a data type in `richSortCondition` of the part's own namespace.
 
 **Elements (10):** [`xnsv:columnFilter`](../format/namespaces/xnsv.md#xnsvcolumnfilter), [`xnsv:dxf`](../format/namespaces/xnsv.md#xnsvdxf), [`xnsv:filter`](../format/namespaces/xnsv.md#xnsvfilter), [`xnsv:namedSheetView`](../format/namespaces/xnsv.md#xnsvnamedsheetview), [`xnsv:namedSheetViews`](../format/namespaces/xnsv.md#xnsvnamedsheetviews), [`xnsv:nsvFilter`](../format/namespaces/xnsv.md#xnsvnsvfilter), [`xnsv:richSortCondition`](../format/namespaces/xnsv.md#xnsvrichsortcondition), [`xnsv:sortCondition`](../format/namespaces/xnsv.md#xnsvsortcondition), [`xnsv:sortRule`](../format/namespaces/xnsv.md#xnsvsortrule), [`xnsv:sortRules`](../format/namespaces/xnsv.md#xnsvsortrules)
 
@@ -669,11 +736,13 @@ Sheet views for collaboration: filter and sort settings stored under a name, so 
 
 ### Scenarios
 
-`sheet.scenarios` · P3 · difficulty 2 · todo
+`sheet.scenarios` · P3 · difficulty 2 · done
 
 What-if scenarios: named sets of input values for chosen cells.
 
-**Rendering:** Kept when the workbook is saved, the cells following edits. Applying and making them is still to do.
+**Rendering:** Worksheet.Scenarios: Add, Merge, CreateSummary; Scenario: Show, Change, Delete, Name, Comment, Locked, Hidden. The report is Scenarios.Report.cs, its words Languages/Language.Reports.cs (German measured, English too but for "Modified by"). Held against Excel by script 30-scenarios of `XlsxCheck make` (10 blocks). Still to do: the report as a pivot table.
+
+**Office behaviour:** Up to 32 cells; values are kept as the culture writes them, with the number of the format beside them. Below the comment stands who made a scenario and who changed it when, one line for a day. Merged scenarios whose name is taken get the day behind it ("Best 12/23/2026", then "Best 12/23/2026 1"). A cell deleted leaves its scenario, a scenario without cells is gone. On a protected sheet locked ones can be neither changed nor deleted; in a shared workbook scenarios can be shown and reported on, and nothing else. The report is a new sheet before this one with an outline, names of cells where they have one, and the results of each scenario as values.
 
 **Elements (3):** [`x:inputCells`](../format/namespaces/x.md#xinputcells), [`x:scenario`](../format/namespaces/x.md#xscenario), [`x:scenarios`](../format/namespaces/x.md#xscenarios)
 
@@ -685,11 +754,13 @@ What-if scenarios: named sets of input values for chosen cells.
 
 ### Data consolidation settings
 
-`sheet.consolidation` · P3 · difficulty 2 · todo
+`sheet.consolidation` · P3 · difficulty 2 · done
 
 Settings of the consolidate command: the source ranges and the function that combines them.
 
-**Rendering:** Kept when the workbook is saved, references following edits of the sheets. Applying and making them is still to do.
+**Rendering:** Worksheet.Consolidate(destination, sources, function, topLabels, leftLabels, links) in Editing/Consolidator.cs, the settings kept as Worksheet.Consolidation. Sources may lie in another open workbook, links lead to its file (Workbook.FileName). Held against Excel by script 31-consolidate of `XlsxCheck make` (16 blocks), other workbooks by steps of `XlsxCheck small tools`. What a second run with links does with the rows of the first is not compared.
+
+**Office behaviour:** By place or by labels of the first row, the left column or both, with all eleven functions. A new label is put behind the one before it in its source (Clips, Pens after Pens, Ink gives Clips, Pens, Ink); a label may have `*` and `?` in the destination. Links put a row for each source above the result, grouped and hidden, with the workbook's name in a column of their own. References over several sheets are taken for files and give nothing. The settings follow a renamed sheet, not rows put in. Excel writes `leftLabels` and reads `startLabels`, so it forgets that choice in files of its own; the engine writes both.
 
 **Elements (3):** [`x:dataConsolidate`](../format/namespaces/x.md#xdataconsolidate), [`x:dataRef`](../format/namespaces/x.md#xdataref), [`x:dataRefs`](../format/namespaces/x.md#xdatarefs)
 
@@ -717,11 +788,13 @@ Cells listed in the watch window.
 
 ### Ignored error checks
 
-`sheet.ignoredErrors` · P3 · difficulty 1 · partial
+`sheet.ignoredErrors` · P3 · difficulty 1 · done
 
 Ranges in which a kind of error-check warning (number stored as text, inconsistent formula and so on) is switched off. The attribute x16r3:misleadingFormat adds the warning about misleading number formats.
 
-**Rendering:** Kept, the ranges following edits; the marks of the error checks themselves are not drawn yet.
+**Rendering:** Worksheet.ErrorChecks tells which of Excel's ten checks a cell fails, ErrorMarks which of them its green corner stands for, NextError the next such cell; Workbook.ErrorChecks and BackgroundChecking are the program's options, with Excel's defaults. IgnoreErrors writes the element, whose ranges follow edits and lose cells that get another content. The rules are in Checking/CellChecks.cs, held against Range.Errors on 753 small sheets with 5,480 failed checks (`XlsxCheck errorchecks`: all as Excel but for six answers named there), what ignoring does to the file in 54 blocks of `XlsxCheck made`. Only cells that are asked about are looked at. The order in which NextError goes, row by row, is not measured: Excel's command is a dialog.
+
+**Office behaviour:** Marked is a formula in error unless it calls NA() and gives #N/A; a text that is a date with a year of two digits; a text that reads as a number; a formula whose cells named by numbers differ from both direct neighbours in a row or a column, which are alike; a range in one column or row with a typed number directly beyond a relative end that no other reference of the formula goes on to; a formula in an unlocked cell; one that names an empty cell (off by default); in tables a value the validation refuses, headers included and totals not, and a cell unlike its column's formula; a formula that is nothing but one cell and shows its date or time in no such format, or a number as a date. Typing anything into a cell ends what is ignored for it, another format does not; rows put into an ignored range split it. Two checks ignored for exactly the same cells are lost: Excel 16 writes no element then (the engine writes both). A protected sheet shows no corners.
 
 **Elements (4):** [`x14:ignoredError`](../format/namespaces/x14.md#x14ignorederror), [`x14:ignoredErrors`](../format/namespaces/x14.md#x14ignorederrors), [`x:ignoredError`](../format/namespaces/x.md#xignorederror), [`x:ignoredErrors`](../format/namespaces/x.md#xignorederrors)
 
@@ -820,7 +893,9 @@ Text of a cell or note in runs of different font, size, color and style.
 
 Phonetic guides (furigana) over East Asian text and the settings for showing them.
 
-**Rendering:** Phonetic runs and properties are kept inside the rich text markup and written back; they are not shown yet.
+**Rendering:** Read, written, set, shown and hidden: Worksheet.Phonetic, SetPhonetic, ShowsPhonetic and ShowPhonetic (Strings/PhoneticGuide with its runs, kind of signs, alignment and font); guides follow their cells when these are moved, sorted, copied and inserted, and are given up with the text. They are drawn over the text (Painting/SheetPainter.Phonetics) by what ECMA-376 says of them (18.4.3, 18.4.6, 18.18.56 and 57) and only where a program asks for it (Workbook.DrawsPhonetics): still to do is to hold that against an Excel that shows them.
+
+**Office behaviour:** An Excel without an editing language of East Asia shows no guides: Range.Phonetics is nothing, nothing is drawn, and rows are as high as without them (measured with all kinds and alignments); it keeps `ph`, `rPh` and `phoneticPr` when it saves, `type` and `alignment` only where they are not the defaults. A new value gives a text without guides. PHONETIC gives #N/A there whatever the cells hold.
 
 **Elements (3):** [`x:phoneticPr`](../format/namespaces/x.md#xphoneticpr), [`x:rPh`](../format/namespaces/x.md#xrph), [`x:t`](../format/namespaces/x.md#xt)
 
@@ -837,18 +912,18 @@ The style sheet: fonts, fills, borders, number formats and the records that comb
 | Feature | Priority | Difficulty | Status | Elements | Office notes |
 |---|---|---|---|---:|---:|
 | [Cell formats](#style.cellFormats) | P0 | ●●○○○ | done | 4 | 4 |
-| [Fonts](#style.fonts) | P0 | ●●○○○ | partial | 17 | 8 |
+| [Fonts](#style.fonts) | P0 | ●●○○○ | done | 17 | 8 |
 | [Fills](#style.fills) | P0 | ●●○○○ | done | 7 | 5 |
 | [Borders](#style.borders) | P0 | ●●●○○ | done | 11 | 4 |
-| [Alignment](#style.alignment) | P0 | ●●●○○ | partial | 1 | 1 |
+| [Alignment](#style.alignment) | P0 | ●●●○○ | done | 1 | 1 |
 | [Number formats](#style.numberFormats) | P0 | ●●○○○ | done | 2 | 2 |
 | [Locked and hidden cells](#style.protection) | P2 | ●○○○○ | done | 1 | 1 |
 | [Named cell styles](#style.cellStyles) | P1 | ●●○○○ | done | 2 | 2 |
 | [Differential formats](#style.dxf) | P0 | ●●○○○ | done | 2 | 1 |
-| [Table styles](#style.tableStyles) | P1 | ●●●○○ | partial | 3 | 3 |
+| [Table styles](#style.tableStyles) | P1 | ●●●○○ | done | 3 | 3 |
 | [Indexed, theme and custom colors](#style.colors) | P0 | ●●○○○ | done | 8 | 6 |
-| [Slicer and timeline styles](#style.slicerStyles) | P3 | ●●○○○ | todo | 10 | 0 |
-| [Cell controls and feature property bags](#style.cellControls) | P2 | ●●●○○ | todo | 12 | 0 |
+| [Slicer and timeline styles](#style.slicerStyles) | P3 | ●●○○○ | done | 10 | 0 |
+| [Cell controls and feature property bags](#style.cellControls) | P2 | ●●●○○ | done | 12 | 0 |
 
 <a id="style.cellFormats"></a>
 
@@ -870,11 +945,13 @@ The format records cells point to. Each combines a font, fill, border, number fo
 
 ### Fonts
 
-`style.fonts` · P0 · difficulty 2 · partial
+`style.fonts` · P0 · difficulty 2 · done
 
 Fonts of cells: family, size, bold, italic, the underline kinds including the accounting ones, strike-through, superscript and subscript, color and the link to the theme's heading or body font. The attribute x14ac:knownFonts concerns the descent information that rows store as x14ac:dyDescent.
 
-**Rendering:** Printed as Excel 16 prints them (Xlsx/Printing/PagePainter.Texts, tests/corpus/xlsx/print/c-fonts and c-rich): family, size in printer pixels, bold and italic with the italic lean, the four underline kinds, strike-through, superscript and subscript, colors and rich text runs. Outline, shadow, condense and extend are not drawn.
+**Rendering:** Drawn and printed as Excel 16 does (Painting/SheetPainter.Texts, tests/corpus/xlsx/print/c-fonts and c-rich): family, size in the device's pixels, bold and italic with the italic lean, the four underline kinds, strike-through, superscript and subscript, colors and rich text runs. Outline, shadow, condense and extend are read, set and written (CellFont.Outline, Shadow, Condense and Extend, FormatChange.FontOutline and so on; questions/make/21-texts) and not drawn, as in Excel.
+
+**Office behaviour:** Excel for Windows shows outline, shadow, condense and extend neither on the screen nor on paper, but keeps them in the file; Font.OutlineFont and Font.Shadow set the first two. Fonts in which each sign takes the same room (MS Gothic, MS Mincho, NSimSun and MingLiU, also where they stand in for others) give a sign of East Asia twice the pixels of a Latin one, which is rounded first.
 
 **Elements (17):** [`x:b`](../format/namespaces/x.md#xb), [`x:charset`](../format/namespaces/x.md#xcharset), [`x:color`](../format/namespaces/x.md#xcolor), [`x:condense`](../format/namespaces/x.md#xcondense), [`x:extend`](../format/namespaces/x.md#xextend), [`x:family`](../format/namespaces/x.md#xfamily), [`x:font`](../format/namespaces/x.md#xfont), [`x:fonts`](../format/namespaces/x.md#xfonts), [`x:i`](../format/namespaces/x.md#xi), [`x:name`](../format/namespaces/x.md#xname), [`x:outline`](../format/namespaces/x.md#xoutline), [`x:scheme`](../format/namespaces/x.md#xscheme), [`x:shadow`](../format/namespaces/x.md#xshadow), [`x:strike`](../format/namespaces/x.md#xstrike), [`x:sz`](../format/namespaces/x.md#xsz), [`x:u`](../format/namespaces/x.md#xu), [`x:vertAlign`](../format/namespaces/x.md#xvertalign)
 
@@ -918,11 +995,13 @@ Cell borders in thirteen line styles on each side and on both diagonals, and inn
 
 ### Alignment
 
-`style.alignment` · P0 · difficulty 3 · partial
+`style.alignment` · P0 · difficulty 3 · done
 
 Horizontal and vertical alignment, wrapping, indent, rotation and stacked text, shrink to fit, reading order, and the fill, justify, distributed and centre-across-selection modes.
 
-**Rendering:** Printed and drawn as Excel 16 does (c-halign, c-valign, c-wrap, c-overflow, c-rotate): general, left, centre, right, fill, justify, distributed and centre across selection, indents, wrapping, shrink to fit, texts flowing over empty neighbours, stacked text, and rotated text. Turned texts that wrap and reading order right to left are still to do.
+**Rendering:** Printed and drawn as Excel 16 does (c-halign, c-valign, c-wrap, c-overflow, c-rotate): general, left, centre, right, fill, justify, distributed and centre across selection, indents, wrapping, shrink to fit, texts flowing over empty neighbours, stacked and turned texts, also where they wrap (Painting/SheetPainter.Turned, r-turned, r-stacked), and the reading order (ReadingOrder, Painting/SheetPainter.Order, r-align, r-order, r-orderwrap). Rows and columns are fitted to all of them (Fitting, Fitting.Turned, ShapedWidths; questions/make/21-angles and 21-texts). Not followed, because it depends on what Excel drew before in the same session: whether the spaces a line breaks after have to fit too on sheets from left to right, and that turned letters stacked before they are wrapped keep their row as high as it was. Not followed either: the letters of slanted lines with a line feed that windows squeeze by some pixels, distributed single words of Hebrew spread letter by letter, and Thai broken by a dictionary.
+
+**Office behaviour:** Reading order 0 goes by the first letter of a text, where one of the signs from ! to / before it means left to right; of centred, justified, distributed, repeated and wrapped texts it goes by the first sign after spaces and line feeds alone. The order puts general texts to the right or left, and sorts signs, digits and words of both directions as Uniscribe does. A line turned by an angle has the room L * sin + line * cos <= the row's height less twice the padding's share and 3 pixels; lines at a right angle are one line apart, slanted ones line / sin; stacked columns take as many letters as the height has room for. Rows are fitted to turned texts that wrap by the fewest lines their column has room for, columns by the present height of the row. A step of an indent of turned texts is 63 printer pixels at Calibri 11 and moves the lines along the text at right angles. On paper lines from right to left are not stretched when justified or distributed, in windows they are. A text centred across cells that is too long for them flows over the empty cells at both sides, one that fills its cell is never shrunk. The widest line of a centred text stands in the middle of the cell, a half pixel left going to its right, and the others in the middle of that line, where it goes to their left (v-straight; v-turned holds the same sheets from right to left).
 
 **Elements (1):** [`x:alignment`](../format/namespaces/x.md#xalignment)
 
@@ -998,11 +1077,13 @@ Partial formats that conditional formats, tables, pivot tables and filters lay o
 
 ### Table styles
 
-`style.tableStyles` · P1 · difficulty 3 · partial
+`style.tableStyles` · P1 · difficulty 3 · done
 
 Table and pivot table styles: differential formats for the whole table, header and total rows, first and last columns and stripes, with the names of the default styles.
 
-**Rendering:** The styles of tables and pivot tables are drawn from the built-in ones, taken from presetTableStyles.xml of ECMA-376 Part 1, and from the workbook's own (measured, tests/corpus/xlsx/print). Making own styles through the API is still to do.
+**Rendering:** The styles of tables and pivot tables are drawn from the built-in ones, taken from presetTableStyles.xml of ECMA-376 Part 1, and from the workbook's own. AddTableStyle makes one, empty or as a copy, TableStyle.Format gives each of the 28 parts its format and SetStripeSize the stripes their sizes, DefaultTableStyle and DefaultPivotStyle say what new ones get, DeleteTableStyle takes one away (Workbook.TableStyles.cs). Script make/35-table-styles, print/c-ownstyles.
+
+**Office behaviour:** Parts take fills, font styles, colors and lines, no typeface, size or diagonal; stripes are 1 to 9 rows or columns. A deleted style leaves its tables with the workbook's usual one, and where it was the usual one that is TableStyleMedium2 or PivotStyleLight16 again. In pivot tables rows of subtotals and items lie over the columns of subtotals. Excel takes the name of one of its own styles for a new one, which the engine refuses.
 
 **Elements (3):** [`x:tableStyle`](../format/namespaces/x.md#xtablestyle), [`x:tableStyleElement`](../format/namespaces/x.md#xtablestyleelement), [`x:tableStyles`](../format/namespaces/x.md#xtablestyles)
 
@@ -1030,11 +1111,13 @@ Colors given as RGB, as an index into the legacy palette (which a workbook may r
 
 ### Slicer and timeline styles
 
-`style.slicerStyles` · P3 · difficulty 2 · todo
+`style.slicerStyles` · P3 · difficulty 2 · done
 
 Styles for slicers and timelines with their own differential formats.
 
-**Rendering:** Kept when the workbook is saved.
+**Rendering:** SlicerStyle: Excel's 14 styles for slicers and 12 for timelines (Slicers/BuiltinSlicerStyles.cs, as Excel writes them out when they are duplicated) and the workbook's own (Stylesheet.Slicers.cs). AddSlicerStyle, AddTimelineStyle, DeleteSlicerStyle, DefaultSlicerStyle and DefaultTimelineStyle of the workbook and Format of a style's part make, delete and change them, each step undone and redone. Scripts make/27 and 28, the steps `XlsxCheck small slicers`, the sheets Own and Styles of print/l-slicers and l-timelines. Other than Excel: the name of a built-in style is refused for one of the workbook's own (Excel takes it and ends when it is offered for slicers), and the tiles of a timeline follow a changed font at once.
+
+**Office behaviour:** An own style is a table style of the name, which holds the formats of the whole and of the header and counts all of the parts, and an entry of the name with the other parts: in the extension {EB79DEF2-80B8-43e5-95BD-54CBDDF9020C} for slicers, their formats in {46F421CA-312F-682f-3DD2-61675219B42D}; in {9260A510-F301-46a8-8635-F512D64BE5F5} for timelines, their formats in {A0A4C193-F2C1-4fcb-8827-314CF55A85BB}. Every file has both lists with the default's name; a default that is deleted is Excel's first one again. No built-in style gives the header a ground. The name of a font shows on paper only, sizes in the window too. A timeline has a frame and a line below its header only where the four lines of the whole are alike, thin and solid, and the cells are seen through one whose style says nothing of the whole. Its tiles are twice as wide as the whole pixels of the widest label and 3 more: months 42 pixels for 9 points, 34 for 7, 88 for 20. Measured with Excel 16.0.20625.
 
 **Elements (10):** [`x14:dxfs`](../format/namespaces/x14.md#x14dxfs), [`x14:slicerStyle`](../format/namespaces/x14.md#x14slicerstyle), [`x14:slicerStyleElement`](../format/namespaces/x14.md#x14slicerstyleelement), [`x14:slicerStyleElements`](../format/namespaces/x14.md#x14slicerstyleelements), [`x14:slicerStyles`](../format/namespaces/x14.md#x14slicerstyles), [`x15:dxfs`](../format/namespaces/x15.md#x15dxfs), [`x15:timelineStyle`](../format/namespaces/x15.md#x15timelinestyle), [`x15:timelineStyleElement`](../format/namespaces/x15.md#x15timelinestyleelement), [`x15:timelineStyleElements`](../format/namespaces/x15.md#x15timelinestyleelements), [`x15:timelineStyles`](../format/namespaces/x15.md#x15timelinestyles)
 
@@ -1044,11 +1127,13 @@ Styles for slicers and timelines with their own differential formats.
 
 ### Cell controls and feature property bags
 
-`style.cellControls` · P2 · difficulty 3 · todo
+`style.cellControls` · P2 · difficulty 3 · done
 
 Feature property bags: typed key-value records that extend a cell format beyond what its record can say. The one cell control the specification describes is the checkbox shown in a cell that holds TRUE or FALSE.
 
-**Rendering:** Kept; the cells show their logical values instead of check boxes.
+**Rendering:** Styles/CellControl.cs reads and writes the part and the extension of the cell formats; CellFormat.Control tells the control, Worksheet.AddCheckBoxes and RemoveCheckBoxes put boxes in and take them away, Toggle does what the space bar and a click do, DeleteContents what the Delete key does, SheetWindow finds the box under a point (WindowPart.CheckBox). Filling, copying, inserting rows and columns, clearing, tables and AutoFit treat boxes as Excel does, `Painting/SheetPainter.Values.cs` draws them on screen and paper. Checked by script 29 of questions/make (34 blocks, also opened and saved by Excel), 84 steps of `small boxes` and v-boxes, v-straight and v-turned among the pages and windows (v-boxes: 0.979 on paper). Not written: the format of a table's column with a box (`dataDxfId` with `xfpb:DXFComplement`), which Excel keeps beside the cells; not told: controls of other kinds, which no program writes yet (CellControl.Unknown). A box of raised or lowered letters stands a pixel beside Excel's.
+
+**Office behaviour:** Range.CellControl.SetCheckbox writes FALSE into empty cells and changes no other. A cell shows a box where it holds a logical value or nothing (an empty one in a color 61 % of the way to white, and not on paper), else its content; Range.Text of a box is empty. The box is as high as the font in pixels: corners rounded by a sixth, lines 5/48 thick, the check mark a hole in the filled box; left and right alignment move it, every other centers it. The space bar acts where the active cell is itself a box: its value decides for all boxes of the selection. The Delete key makes the boxes of a selection FALSE, and takes them away where all of them are FALSE or empty already. A workbook whose cell formats name the complement without the part is refused. On a sheet from right to left an empty box is the mirror image of the one from left to right, a ticked one stands a pixel further right in a window. Through COM even locked cells of a protected sheet get boxes; the engine refuses that unless formatting cells is allowed.
 
 **Elements (12):** [`xfpb:DXFComplement`](../format/namespaces/xfpb.md#xfpbdxfcomplement), [`xfpb:FeaturePropertyBags`](../format/namespaces/xfpb.md#xfpbfeaturepropertybags), [`xfpb:a`](../format/namespaces/xfpb.md#xfpba), [`xfpb:b`](../format/namespaces/xfpb.md#xfpbb), [`xfpb:bag`](../format/namespaces/xfpb.md#xfpbbag), [`xfpb:bagExt`](../format/namespaces/xfpb.md#xfpbbagext), [`xfpb:bagId`](../format/namespaces/xfpb.md#xfpbbagid), [`xfpb:d`](../format/namespaces/xfpb.md#xfpbd), [`xfpb:i`](../format/namespaces/xfpb.md#xfpbi), [`xfpb:rel`](../format/namespaces/xfpb.md#xfpbrel), [`xfpb:s`](../format/namespaces/xfpb.md#xfpbs), [`xfpb:xfComplement`](../format/namespaces/xfpb.md#xfpbxfcomplement)
 
@@ -1068,10 +1153,10 @@ How formulas and their bookkeeping are stored. The language and its evaluation a
 | [Data tables](#formula.dataTables) | P3 | ●●●●○ | done | 1 | 1 |
 | [Calculation chain](#formula.calcChain) | P2 | ●○○○○ | done | 2 | 2 |
 | [Cell and value metadata](#formula.metadata) | P1 | ●●●○○ | done | 11 | 10 |
-| [Cube metadata](#formula.cubeMetadata) | P3 | ●●●○○ | partial | 7 | 9 |
-| [Volatile dependencies](#formula.volatileTypes) | P3 | ●●○○○ | partial | 7 | 5 |
+| [Cube metadata](#formula.cubeMetadata) | P3 | ●●●○○ | done | 7 | 9 |
+| [Volatile dependencies](#formula.volatileTypes) | P3 | ●●○○○ | done | 7 | 5 |
 | [Formulas and ranges in extensions](#formula.extensionRefs) | P1 | ●○○○○ | done | 3 | 0 |
-| [Python in Excel](#formula.python) | P3 | ●●○○○ | partial | 8 | 0 |
+| [Python in Excel](#formula.python) | P3 | ●●○○○ | done | 8 | 0 |
 
 <a id="formula.cells"></a>
 
@@ -1179,11 +1264,11 @@ Typed records that cells point to by index. They mark dynamic array formulas and
 
 ### Cube metadata
 
-`formula.cubeMetadata` · P3 · difficulty 3 · partial
+`formula.cubeMetadata` · P3 · difficulty 3 · done
 
 MDX metadata behind cube functions: the tuples, sets, member properties and KPIs a cell's value came from.
 
-**Rendering:** Kept; the cells keep the values the file has.
+**Rendering:** The seven cube functions are calculated over the workbook's data model, and through Workbook.CubeProvider (ICubeProvider) over cubes a program reaches; without one the kept values stay. What a cell's value came from (member, tuple, set, property, key figure) is read, goes with the cell when it is copied, and is written as Excel writes it (Calc/Cubes, Metadata/WorkbookMetadata.Cubes). Slicers and timelines on the model stand for their choice as an argument. The model answers MDX as far as cube functions and pivot tables use it (Model/Mdx, DataModel.EvaluateMdx). Held against Excel by `XlsxCheck cube` and `XlsxCheck cube sheets`, which name the answers that are different on purpose.
 
 **Elements (7):** [`x:k`](../format/namespaces/x.md#xk), [`x:mdx`](../format/namespaces/x.md#xmdx), [`x:mdxMetadata`](../format/namespaces/x.md#xmdxmetadata), [`x:ms`](../format/namespaces/x.md#xms), [`x:n`](../format/namespaces/x.md#xn), [`x:p`](../format/namespaces/x.md#xp), [`x:t`](../format/namespaces/x.md#xt)
 
@@ -1195,11 +1280,11 @@ MDX metadata behind cube functions: the tuples, sets, member properties and KPIs
 
 ### Volatile dependencies
 
-`formula.volatileTypes` · P3 · difficulty 2 · partial
+`formula.volatileTypes` · P3 · difficulty 2 · done
 
 The last values of real-time data and cube functions with the cells that use them.
 
-**Rendering:** Kept; the cells keep the values the file has. See the connection seam.
+**Rendering:** Read and written with the cells that ask. RTD and DDE items are asked of Workbook.Live.Source, which can give new values at any time (Live.Set); Live.Topics lists what formulas ask for, Live.Unused tells what none does any more. Such formulas are calculated every time to Excel's files (ca, aca), here only where their value changed.
 
 **Elements (7):** [`x:main`](../format/namespaces/x.md#xmain), [`x:stp`](../format/namespaces/x.md#xstp), [`x:tp`](../format/namespaces/x.md#xtp), [`x:tr`](../format/namespaces/x.md#xtr), [`x:v`](../format/namespaces/x.md#xv), [`x:volType`](../format/namespaces/x.md#xvoltype), [`x:volTypes`](../format/namespaces/x.md#xvoltypes)
 
@@ -1225,11 +1310,11 @@ Formula and cell-range elements used inside extension elements by the newer cond
 
 ### Python in Excel
 
-`formula.python` · P3 · difficulty 2 · partial
+`formula.python` · P3 · difficulty 2 · done
 
 The scripts behind PY formulas, the environment they start in and the settings of the service that runs them.
 
-**Rendering:** Kept and shown with the cached result; running the code is an extension seam.
+**Rendering:** Worksheet.SetPython and PythonCode write and read the code, in which xl("A1:B3") follows its cells; the formula shows as Excel shows it (=PY("…",0), measured), typed so it is taken. Workbook.Python.Runner runs the cells in their order, and all again where one reads other values; results are values that spill, objects shown by the name of their class, or #PYTHON!. Without a runner cells keep the file's values. The settings of Excel's service stay as they are.
 
 **Elements (8):** [`xlecs2:externalCodeServiceImageAsInput`](../format/namespaces/xlecs2.md#xlecs2externalcodeserviceimageasinput), [`xlecs:externalCodeService`](../format/namespaces/xlecs.md#xlecsexternalcodeservice), [`xlpy:code`](../format/namespaces/xlpy.md#xlpycode), [`xlpy:environmentDefinition`](../format/namespaces/xlpy.md#xlpyenvironmentdefinition), [`xlpy:initialization`](../format/namespaces/xlpy.md#xlpyinitialization), [`xlpy:python`](../format/namespaces/xlpy.md#xlpypython), [`xlpy:pythonScript`](../format/namespaces/xlpy.md#xlpypythonscript), [`xlpy:pythonScripts`](../format/namespaces/xlpy.md#xlpypythonscripts)
 
@@ -1245,7 +1330,7 @@ Formats that depend on cell values. Rules with features newer than Excel 2007 li
 |---|---|---|---|---:|---:|
 | [Rules, ranges and priority](#conditional.rules) | P0 | ●●●○○ | done | 7 | 2 |
 | [Cell value, formula, text and date rules](#conditional.conditions) | P0 | ●●●○○ | done | 3 | 2 |
-| [Top, bottom, average and duplicate rules](#conditional.ranking) | P1 | ●●●○○ | partial | 2 | 1 |
+| [Top, bottom, average and duplicate rules](#conditional.ranking) | P1 | ●●●○○ | done | 2 | 1 |
 | [Color scales](#conditional.colorScales) | P1 | ●●○○○ | done | 6 | 3 |
 | [Data bars](#conditional.dataBars) | P1 | ●●●○○ | done | 10 | 3 |
 | [Icon sets](#conditional.iconSets) | P1 | ●●●○○ | done | 5 | 1 |
@@ -1258,7 +1343,9 @@ Formats that depend on cell values. Rules with features newer than Excel 2007 li
 
 Rules attached to ranges, their order of priority, stop-if-true and the differential format each one applies. A newer rule is tied to its older stand-in by an id.
 
-**Rendering:** ConditionalRule and AddConditionalFormat, also for several ranges at once; drawn and printed as Excel 16 does (tests/corpus/xlsx/print/f-*): rules in the order of their priority, each property from the first rule that holds and sets it, stop-if-true, the 2010 extensions tied to their stand-ins by id.
+**Rendering:** ConditionalRule and AddConditionalFormat, also for several ranges at once; drawn and printed as Excel 16 does (tests/corpus/xlsx/print/f-*): rules in the order of their priority, each property from the first rule that holds and sets it, stop-if-true, the 2010 extensions tied to their stand-ins by id. Rules one by one: RemoveConditionalFormat, MoveConditionalFormat, SetConditionalRanges, ReplaceConditionalFormat (scripts make/34-rules and p34-pivot-rules). Rules that name other sheets stand in the extensions and go along with copied cells.
+
+**Office behaviour:** A rule that names another sheet, and one that looks for a text a formula gives, stands in the extensions alone, with its look in it; the name of its own sheet is dropped. A rule moved to a place gets that number, and those from it on count one more; one given other cells keeps its place, its formulas read from the new first cell. Cells covered by a merge show what its first cell shows. A rule of a pivot table goes to other values of the table and to no cells beside it, one of the sheet to no values of a table.
 
 **Elements (7):** [`x14:cfRule`](../format/namespaces/x14.md#x14cfrule), [`x14:conditionalFormatting`](../format/namespaces/x14.md#x14conditionalformatting), [`x14:conditionalFormattings`](../format/namespaces/x14.md#x14conditionalformattings), [`x14:dxf`](../format/namespaces/x14.md#x14dxf), [`x14:id`](../format/namespaces/x14.md#x14id), [`x:cfRule`](../format/namespaces/x.md#xcfrule), [`x:conditionalFormatting`](../format/namespaces/x.md#xconditionalformatting)
 
@@ -1286,11 +1373,13 @@ Rules that compare the cell value, test a formula, look for text, blanks or erro
 
 ### Top, bottom, average and duplicate rules
 
-`conditional.ranking` · P1 · difficulty 3 · partial
+`conditional.ranking` · P1 · difficulty 3 · done
 
 Rules that need the whole range: top and bottom items or percent, above or below average by standard deviations, unique and duplicate values.
 
-**Rendering:** Top and bottom items or percent, above and below the average, by standard deviations, unique and duplicate values, as printing decides them (f-dxf's D4); numbers written as text and patterns among duplicates are not yet counted as Excel counts them.
+**Rendering:** Top and bottom items or percent, above and below the average, by standard deviations, unique and duplicate values, decided once for drawing, printing, filters and DisplayFormat (Painting/SheetConditions.cs, CountedValues.cs) and held against Range.DisplayFormat (questions/conditions). A window of 50 rows over 100,000 cells is there after 8 to 36 ms, with patterns among the texts after 130 ms.
+
+**Office behaviour:** Duplicates are what COUNTIF finds of a cell's value: numbers to 15 digits together with texts that read as numbers, texts in either case, * and ? and ~ in a text as patterns, texts of more than 255 characters whole, errors by their kind, logical values apart from their names; empty texts count as one text, empty cells not at all. Percent of small ranges round down, one at least.
 
 **Elements (2):** [`x14:cfRule`](../format/namespaces/x14.md#x14cfrule), [`x:cfRule`](../format/namespaces/x.md#xcfrule)
 
@@ -1338,7 +1427,9 @@ Bars drawn in the cell in proportion to its value, with solid or gradient fill, 
 
 Icons chosen by thresholds from the built-in sets (arrows, traffic lights, ratings and so on), optionally reversed, shown without the value or mixed from several sets.
 
-**Rendering:** The specifications name the sets but contain no artwork, so the icons are drawn anew (Xlsx/Printing/ ConditionIcons) in the colors Excel's icons print in, at Excel's size and place; reversed sets, sets without their values and icons mixed from several sets print too.
+**Rendering:** The specifications name the sets but contain no artwork, so the icons are drawn anew (Xlsx/Printing/ConditionIcons) in the colors Excel's icons print in, at Excel's size and place; reversed sets, sets without their values and icons mixed from several sets print too. IconSetLook.Picks mixes icons and "no icon" through the interface.
+
+**Office behaviour:** Picked icons stand in the extensions alone, each with its set and number; a mixed set cannot be reversed.
 
 **Elements (5):** [`x14:cfIcon`](../format/namespaces/x14.md#x14cficon), [`x14:cfvo`](../format/namespaces/x14.md#x14cfvo), [`x14:iconSet`](../format/namespaces/x14.md#x14iconset), [`x:cfvo`](../format/namespaces/x.md#xcfvo), [`x:iconSet`](../format/namespaces/x.md#xiconset)
 
@@ -1364,7 +1455,7 @@ Icons chosen by thresholds from the built-in sets (arrows, traffic lights, ratin
 
 Rules that restrict what may be entered in a range: whole numbers, decimals, dates, times, text lengths, lists and custom formulas, with their comparison operators.
 
-**Rendering:** DataValidation and SetValidation for all kinds of rules, also for several ranges at once; Worksheet.Accepts tells whether a value is allowed.
+**Rendering:** DataValidation and SetValidation for all kinds of rules, also for several ranges at once; Worksheet.Accepts tells whether a value is allowed, as measured by Validation.Value: with blanks ignored every value passes where the formula takes an empty cell as a value or names one, TRUE and FALSE lie above all numbers and texts, a text is no number even where it reads as one.
 
 **Elements (8):** [`x14:dataValidation`](../format/namespaces/x14.md#x14datavalidation), [`x14:dataValidations`](../format/namespaces/x14.md#x14datavalidations), [`x14:formula1`](../format/namespaces/x14.md#x14formula1), [`x14:formula2`](../format/namespaces/x14.md#x14formula2), [`x:dataValidation`](../format/namespaces/x.md#xdatavalidation), [`x:dataValidations`](../format/namespaces/x.md#xdatavalidations), [`x:formula1`](../format/namespaces/x.md#xformula1), [`x:formula2`](../format/namespaces/x.md#xformula2)
 
@@ -1411,9 +1502,10 @@ The message shown when a validated cell is selected and the stop, warning or inf
 | Feature | Priority | Difficulty | Status | Elements | Office notes |
 |---|---|---|---|---:|---:|
 | [AutoFilter](#filter.autoFilter) | P1 | ●●○○○ | done | 2 | 1 |
-| [Filter criteria](#filter.criteria) | P1 | ●●●○○ | partial | 13 | 8 |
-| [Sort state](#filter.sortState) | P1 | ●●○○○ | partial | 3 | 1 |
-| [Filters and sorts on rich value fields](#filter.richValues) | P3 | ●●●○○ | todo | 9 | 0 |
+| [Filter criteria](#filter.criteria) | P1 | ●●●○○ | done | 13 | 8 |
+| [What a filter's menu shows](#filter.menu) | P1 | ●●○○○ | done | 0 | 0 |
+| [Sort state](#filter.sortState) | P1 | ●●○○○ | done | 3 | 1 |
+| [Filters and sorts on rich value fields](#filter.richValues) | P3 | ●●●○○ | done | 9 | 0 |
 
 <a id="filter.autoFilter"></a>
 
@@ -1435,11 +1527,13 @@ The filter range of a sheet or table with its drop-down buttons; rows that fail 
 
 ### Filter criteria
 
-`filter.criteria` · P1 · difficulty 3 · partial
+`filter.criteria` · P1 · difficulty 3 · done
 
 Value lists with grouped dates, one or two comparisons with wildcards, top and bottom items, dynamic criteria such as this month or above average, and filters by cell color, font color or icon.
 
-**Rendering:** ColumnFilter: values, dates by year to second, comparisons with wildcards, top and bottom, above average, periods, cell and font colors; AdvancedFilter with a criteria range. Filtering by the icons of conditional formats is still to do.
+**Rendering:** ColumnFilter: values, dates by year to second, comparisons with wildcards, top and bottom, above average, periods, cell and font colors, icons and "no icon" (WithIcon, WithoutIcon); AdvancedFilter with a criteria range. Questions in questions/filter.
+
+**Office behaviour:** Filters by color go by what conditional formats show over a cell's own format, color scales among them, not by the colors of number formats and table styles. An icon is one set's and number's, as it is shown: reversed sets count by the picture, picked icons by the set they were picked from, and the first icon rule that holds decides. No icon is written without its number; sets of Excel 2010 stand in alternate content. Pivot tables cannot be filtered so.
 
 **Elements (13):** [`x14:customFilter`](../format/namespaces/x14.md#x14customfilter), [`x14:customFilters`](../format/namespaces/x14.md#x14customfilters), [`x14:filter`](../format/namespaces/x14.md#x14filter), [`x14:iconFilter`](../format/namespaces/x14.md#x14iconfilter), [`x:colorFilter`](../format/namespaces/x.md#xcolorfilter), [`x:customFilter`](../format/namespaces/x.md#xcustomfilter), [`x:customFilters`](../format/namespaces/x.md#xcustomfilters), [`x:dateGroupItem`](../format/namespaces/x.md#xdategroupitem), [`x:dynamicFilter`](../format/namespaces/x.md#xdynamicfilter), [`x:filter`](../format/namespaces/x.md#xfilter), [`x:filters`](../format/namespaces/x.md#xfilters), [`x:iconFilter`](../format/namespaces/x.md#xiconfilter), [`x:top10`](../format/namespaces/x.md#xtop10)
 
@@ -1447,15 +1541,29 @@ Value lists with grouped dates, one or two comparisons with wildcards, top and b
 
 **MS-OI29500:** 2.1.663, 2.1.664, 2.1.665, 2.1.666, 2.1.668, 2.1.669, 2.1.670, 2.1.760
 
+<a id="filter.menu"></a>
+
+### What a filter's menu shows
+
+`filter.menu` · P1 · difficulty 2 · done
+
+The list in the menu of a filter's button: the values of the column in their formats, sorted, dates as a tree of years, months, days and times, the blanks, each with its box; the colors and icons to filter by and the commands for texts, numbers or dates.
+
+**Rendering:** Worksheet.FilterChoices and Table.FilterChoices give the lines with their values, how many rows they stand for and whether these are shown; FilterChoices.Keep makes the filter of the lines ticked; Workbook.GroupsFilterDates is the option for the tree (Sorting/FilterColumns.Menu.cs, `XlsxCheck small commands`).
+
+**Office behaviour:** Excel's menu cannot be read by a program: this follows Microsoft's description (10,000 values at most, the commands by the kind of value there is most of) and what files say of filters made with it. Decided without either: a time without a day is no part of the tree, a day has hours below it only where its times need them.
+
 <a id="filter.sortState"></a>
 
 ### Sort state
 
-`filter.sortState` · P1 · difficulty 2 · partial
+`filter.sortState` · P1 · difficulty 2 · done
 
 The sort last applied: its keys in order, each by value, cell color, font color or icon, with custom lists and case sensitivity.
 
-**Rendering:** Worksheet.Sort by values, colors, custom lists and with case, and the state it writes. Sorting by the icons of conditional formats is still to do.
+**Rendering:** Worksheet.Sort by values, colors, icons (SortOn.Icon), custom lists and with case, and the state it writes. Questions in questions/sort.
+
+**Office behaviour:** Sorts by color and icon go by what is shown, as filters do. With an icon of the sets of Excel 2010 all conditions stand in the newer markup; an icon no cell shows leaves the order and is written all the same.
 
 **Elements (3):** [`x14:sortCondition`](../format/namespaces/x14.md#x14sortcondition), [`x:sortCondition`](../format/namespaces/x.md#xsortcondition), [`x:sortState`](../format/namespaces/x.md#xsortstate)
 
@@ -1467,9 +1575,13 @@ The sort last applied: its keys in order, each by value, cell color, font color 
 
 ### Filters and sorts on rich value fields
 
-`filter.richValues` · P3 · difficulty 3 · todo
+`filter.richValues` · P3 · difficulty 3 · done
 
 Filtering and sorting by a field of a rich value, for example by the population of a geography entry.
+
+**Rendering:** SortField.Field and ColumnFilter.Field (or OfField) name the field, a path of names for a field of a field. Written as Excel writes them, read from its files, applied again (ApplyFilter). Checked by the questions in questions/rich (05, 06, 07, 13, 15 and 17: 350 of them, markup included). A list of values with wildcards, which Excel writes for a condition "=*n*", is taken as the pattern it was; Excel takes it by the letter once it has read the file.
+
+**Office behaviour:** The filter is written in the extension {1AD28BCE-077C-4C59-8B6E-1921CE8616D4} of a filterColumn; one under the specification's {68452572-C921-441B-96FD-77FB3E787301} is not read. The sort is written in {0FC57C36-975A-43D2-8416-536B9B585D1B}, an extension list for each key beside the plain sortCondition elements. A filter finds a field by just its letters, a sort in either case. Lists of values find numbers as they are typed (3600000, not 3.600.000) but dates and formatted numbers as they are shown; top and average filters are refused where an error, an entity, a link, a picture or a formatted number stands among the values. A row without the field sorts among the errors. A field and a custom list together are refused.
 
 **Elements (9):** [`xlrd2:customFilter`](../format/namespaces/xlrd2.md#xlrd2customfilter), [`xlrd2:customFilters`](../format/namespaces/xlrd2.md#xlrd2customfilters), [`xlrd2:dateGroupItem`](../format/namespaces/xlrd2.md#xlrd2dategroupitem), [`xlrd2:dynamicFilter`](../format/namespaces/xlrd2.md#xlrd2dynamicfilter), [`xlrd2:filter`](../format/namespaces/xlrd2.md#xlrd2filter), [`xlrd2:filterColumn`](../format/namespaces/xlrd2.md#xlrd2filtercolumn), [`xlrd2:filters`](../format/namespaces/xlrd2.md#xlrd2filters), [`xlrd2:richSortCondition`](../format/namespaces/xlrd2.md#xlrd2richsortcondition), [`xlrd2:top10`](../format/namespaces/xlrd2.md#xlrd2top10)
 
@@ -1509,7 +1621,9 @@ Tables (list objects): a range with a header row, named columns and an optional 
 
 The table style a table uses and which of its stripes and emphasised columns are switched on.
 
-**Rendering:** Table.StyleName and the switches for stripes and columns, drawn as Excel draws them.
+**Rendering:** Table.StyleName and the switches for stripes and columns, drawn as Excel draws them. Formats a table keeps for its data, headers and totals (Editing/TableLooks.cs) are noted when whole columns get them and given to rows, columns and totals that come later (script make/35-table-styles).
+
+**Office behaviour:** A table notes what the cells of a column have in common when the whole column is given a format, or when it is made of formatted cells; where cells differ in something the earlier note of it stays. A new row takes the row above and lays the note over it; a total that is no count takes the column's number format.
 
 **Elements (1):** [`x:tableStyleInfo`](../format/namespaces/x.md#xtablestyleinfo)
 
@@ -1544,19 +1658,19 @@ The cells of a pivot table are saved on its sheet, so a workbook can be shown wi
 | [Pivot table definition](#pivot.table) | P1 | ●●●●○ | done | 23 | 10 |
 | [Report layout](#pivot.layout) | P1 | ●●●●○ | done | 4 | 4 |
 | [Summaries and show-values-as](#pivot.values) | P1 | ●●●○○ | done | 13 | 1 |
-| [Pivot areas and formats](#pivot.formats) | P1 | ●●●○○ | partial | 10 | 6 |
-| [Conditional formats on pivot areas](#pivot.conditionalFormats) | P2 | ●●●○○ | partial | 6 | 1 |
+| [Pivot areas and formats](#pivot.formats) | P1 | ●●●○○ | done | 10 | 6 |
+| [Conditional formats on pivot areas](#pivot.conditionalFormats) | P2 | ●●●○○ | done | 6 | 1 |
 | [Pivot cache definition](#pivot.cache) | P2 | ●●●○○ | done | 29 | 14 |
 | [Pivot cache records](#pivot.records) | P2 | ●●○○○ | done | 9 | 11 |
 | [Grouped fields](#pivot.grouping) | P2 | ●●●○○ | done | 5 | 6 |
 | [Calculated fields, items and members](#pivot.calculated) | P2 | ●●●●○ | partial | 13 | 2 |
 | [Pivot filters and sorting by value](#pivot.filters) | P2 | ●●●○○ | done | 4 | 4 |
-| [Slicers](#pivot.slicers) | P2 | ●●●●○ | todo | 26 | 0 |
-| [Timelines](#pivot.timelines) | P3 | ●●●●○ | todo | 17 | 0 |
-| [Multiple consolidation ranges](#pivot.consolidation) | P3 | ●●●○○ | partial | 6 | 2 |
+| [Slicers](#pivot.slicers) | P2 | ●●●●○ | partial | 26 | 0 |
+| [Timelines](#pivot.timelines) | P3 | ●●●●○ | partial | 17 | 0 |
+| [Multiple consolidation ranges](#pivot.consolidation) | P3 | ●●●○○ | done | 6 | 2 |
 | [OLAP hierarchies, measures and KPIs](#pivot.olap) | P3 | ●●●●○ | partial | 46 | 25 |
 | [What-if analysis on OLAP pivot tables](#pivot.whatIf) | P3 | ●●●○○ | todo | 8 | 0 |
-| [Pivot tables without a sheet](#pivot.sheetless) | P3 | ●●●○○ | todo | 7 | 0 |
+| [Pivot tables without a sheet](#pivot.sheetless) | P3 | ●●●○○ | done | 7 | 0 |
 
 <a id="pivot.table"></a>
 
@@ -1566,7 +1680,9 @@ The cells of a pivot table are saved on its sheet, so a workbook can be shown wi
 
 The pivot table itself: its place on the sheet, the fields on rows, columns, filters and values, the items of each field with their hidden and expanded state, and its many display options.
 
-**Rendering:** Worksheet.AddPivotTable and PivotTable with its fields and items; made, moved between axes, renamed and deleted as Excel does it (`XlsxCheck pivot`, `XlsxCheck pivottruth`).
+**Rendering:** Worksheet.AddPivotTable and PivotTable with its fields and items; made, moved between axes, renamed and deleted as Excel does it (`XlsxCheck pivot`, `XlsxCheck pivottruth`). The options of Excel's dialogs and object model are properties of PivotTable, PivotField, PivotItem and PivotCache (their files `*.Options.cs`), read, set and acted on by the layout, the drawing and the pages. Commands: PlaceFields, SetSource, SetCache, ShowFilterPages, ListFormulas, ShowDetails, ShowDetail, ClearFilters; the cells of a table's parts are its RowRange, ColumnRange, DataRange, DataLabelRange and FilterRange and the LabelRanges and DataRanges of its fields and items. Held against Excel by the scripts p1 to p14 of questions/make. Not offered: the automatic formats of old versions (`Format(xlReport…)`), the small grid, a default form for new fields.
+
+**Office behaviour:** Clearing a range that holds a whole table with its filters takes the table away, a part of it is refused. The classic layout keeps room for fields to come: 14 by 7 cells for a table without any. One table given another source keeps its calculated fields, groups and the settings of the items the source still has, and forgets the other items but those of a field with calculated items; the tables it shared its cache with stay. Slicers and timelines of its own go along, those that connect it to other tables refuse the new source. The filter pages of a field are a sheet for each item before the table's own, the last item first, named after it ("(2)" where the name is taken), with the table at A1.
 
 **Elements (23):** [`x14:dataField`](../format/namespaces/x14.md#x14datafield), [`x14:pivotField`](../format/namespaces/x14.md#x14pivotfield), [`x14:pivotTableDefinition`](../format/namespaces/x14.md#x14pivottabledefinition), [`x15:activeTabTopLevelEntity`](../format/namespaces/x15.md#x15activetabtoplevelentity), [`x15:dataField`](../format/namespaces/x15.md#x15datafield), [`x15:pivotTableUISettings`](../format/namespaces/x15.md#x15pivottableuisettings), [`x:colFields`](../format/namespaces/x.md#xcolfields), [`x:dataField`](../format/namespaces/x.md#xdatafield), [`x:dataFields`](../format/namespaces/x.md#xdatafields), [`x:field`](../format/namespaces/x.md#xfield), [`x:item`](../format/namespaces/x.md#xitem), [`x:items`](../format/namespaces/x.md#xitems), [`x:location`](../format/namespaces/x.md#xlocation), [`x:pageField`](../format/namespaces/x.md#xpagefield), [`x:pageFields`](../format/namespaces/x.md#xpagefields), [`x:pivotField`](../format/namespaces/x.md#xpivotfield), [`x:pivotFields`](../format/namespaces/x.md#xpivotfields), [`x:pivotTableDefinition`](../format/namespaces/x.md#xpivottabledefinition), [`x:rowFields`](../format/namespaces/x.md#xrowfields), [`xpdl:pivotTableDefinition16`](../format/namespaces/xpdl.md#xpdlpivottabledefinition16), [`xxpvi:lastUpdateFeature`](../format/namespaces/xxpvi.md#xxpvilastupdatefeature), [`xxpvi:pivotVersionInfo`](../format/namespaces/xxpvi.md#xxpvipivotversioninfo), [`xxpvi:requiredFeature`](../format/namespaces/xxpvi.md#xxpvirequiredfeature)
 
@@ -1582,7 +1698,9 @@ The pivot table itself: its place on the sheet, the fields on rows, columns, fil
 
 The laid-out report: the lines of row and column labels in compact, outline or tabular form, with subtotals, grand totals, blank lines and repeated labels.
 
-**Rendering:** Pivot/PivotLayout lays a report out from its cache in compact, outline and tabular form, held against Excel for 221 tables, cell by cell.
+**Rendering:** Pivot/PivotLayout lays a report out from its cache in compact, outline and tabular form, held against Excel for 221 tables, cell by cell, with labels merged or repeated, the classic layout and the widths of the columns (`XlsxCheck pivot looks`: 218 of the 221 tables look as Excel's, 4 of 19,149 cells and 1 of 1,038 columns do not). Where the values come from is apart (Pivot/PivotAnswers): records are grouped and summed up by the layout itself, a data model gives items and values. Printing/PivotPages adds what reports do to printed pages (tests/corpus/xlsx/print/c-pivotprint, c-pivotpages, c-pivotbreaks). Still to do: reports that mix compact fields with tabular ones around them show the rows of the innermost field bold in Excel's light styles.
+
+**Office behaviour:** Page breaks after items: a page ends after each item of the field with its total and blank line, on fitted sheets, too; an item that takes a single row ends no page, and from there on none ends in the whole table. A break directly below another table's is left out. A page that begins inside items repeats their labels in its first row, those of the column fields in its first column, not in compact form. Tables whose headers are print titles give them to the sheet only once they were laid out since the file was opened, and only where the sheet has no titles of its own.
 
 **Elements (4):** [`x:colItems`](../format/namespaces/x.md#xcolitems), [`x:i`](../format/namespaces/x.md#xi), [`x:rowItems`](../format/namespaces/x.md#xrowitems), [`x:x`](../format/namespaces/x.md#xx)
 
@@ -1610,11 +1728,13 @@ How values are summarised (sum, count, average and the other functions, newer on
 
 ### Pivot areas and formats
 
-`pivot.formats` · P1 · difficulty 3 · partial
+`pivot.formats` · P1 · difficulty 3 · done
 
 Formats applied to parts of a pivot table. A pivot area names the part by fields and items instead of cells, so the format follows it through every refresh; pivot charts keep their series formats the same way.
 
-**Rendering:** Kept, and the cells keep their formats; a report laid out anew does not take the formats of pivot areas yet.
+**Rendering:** PivotArea names the parts of a table as Excel's areas do: fields and items, data fields, labels, values or both, subtotals, grand totals, captions, filters, the corner. PivotTable.Format gives a part a format, formats given to cells of a report become formats of its parts, and every layout puts them on the cells the parts then have (Pivot/PivotReport, PivotFormats). Measured with 56 tables (`XlsxCheck pivotareas`: 4,289 answers as Excel's, 22 otherwise) and the scripts p1 to p10 of questions/make. Still to do: a few numeric formats of heading cells. The formats of a pivot chart's series are kept (chart.pivot).
+
+**Office behaviour:** Every call that formats cells adds formats at the end of the list with the one property it names; later ones win property by property, and an older one goes when its area lies inside the new one's and the new one names all it had. ClearFormats on one cell of a report forgets the formats of all its parts. A field moved to another axis keeps its formats, one taken off the table loses them. A border stands around each contiguous block of cells of its area. The session keeps the format of an item with its total as one area, the file as that of the total alone, so the engine writes two.
 
 **Elements (10):** [`x14:pivotArea`](../format/namespaces/x14.md#x14pivotarea), [`x:chartFormat`](../format/namespaces/x.md#xchartformat), [`x:chartFormats`](../format/namespaces/x.md#xchartformats), [`x:format`](../format/namespaces/x.md#xformat), [`x:formats`](../format/namespaces/x.md#xformats), [`x:pivotArea`](../format/namespaces/x.md#xpivotarea), [`x:pivotSelection`](../format/namespaces/x.md#xpivotselection), [`x:pivotTableStyleInfo`](../format/namespaces/x.md#xpivottablestyleinfo), [`x:reference`](../format/namespaces/x.md#xreference), [`x:references`](../format/namespaces/x.md#xreferences)
 
@@ -1626,11 +1746,13 @@ Formats applied to parts of a pivot table. A pivot area names the part by fields
 
 ### Conditional formats on pivot areas
 
-`pivot.conditionalFormats` · P2 · difficulty 3 · partial
+`pivot.conditionalFormats` · P2 · difficulty 3 · done
 
 Conditional formats bound to pivot areas instead of fixed ranges.
 
-**Rendering:** Shown by the ranges the file gives; a report laid out anew does not move them yet.
+**Rendering:** Rules given to a report's cells follow its layout with their scope: the cells alone, all cells of the same fields, all of the data field. PivotTable.Conditions lists them, AddConditionalFormat and SetConditionScope make and change them, and both the sheet's rule and the table's list are written (Pivot/PivotConditions). Measured by the scripts p4 and p12 of questions/make. Decided: rules marked for pivot tables that no table lists go with the next layout.
+
+**Office behaviour:** A rule on cells of the values becomes one of the report, one on labels or on both stays an ordinary rule of the range. A rule is given to one range of the report at a time. Copies of a table on its filter pages have none.
 
 **Elements (6):** [`x14:conditionalFormat`](../format/namespaces/x14.md#x14conditionalformat), [`x14:conditionalFormats`](../format/namespaces/x14.md#x14conditionalformats), [`x14:pivotAreas`](../format/namespaces/x14.md#x14pivotareas), [`x:conditionalFormat`](../format/namespaces/x.md#xconditionalformat), [`x:conditionalFormats`](../format/namespaces/x.md#xconditionalformats), [`x:pivotAreas`](../format/namespaces/x.md#xpivotareas)
 
@@ -1694,7 +1816,9 @@ Fields grouped into number intervals, into days, months, quarters and years, or 
 
 Calculated fields and items with formulas of their own and, for OLAP sources, calculated members, measures and named sets.
 
-**Rendering:** Calculated fields and items are made and calculated. Members and sets of OLAP sources are kept.
+**Rendering:** Calculated fields and items are made and calculated, and listed on a sheet as Excel does (PivotTable.ListFormulas). Tables on the workbook's data model have named sets (PivotTable.AddSet, Sets, PivotSet; Pivot/Model/PivotSet): members, or tuples of several columns, by an expression in MDX, shown on the rows or columns like a field, with a total where the set holds the member of all, in the model's order or their own. Held against Excel by make/57-model-sets and `XlsxCheck small modelmore`. Left: sets that hold measures. Members and measures calculated in MDX are kept.
+
+**Office behaviour:** A field with calculated items keeps the items its source no longer has; with the cache told to keep none (PivotCache.MissingItemsLimit 0) a formula that counts one reads #NAME? in its place. Such a field is refused as a filter. On the workbook's data model Excel makes sets, but refuses calculated members and measures: there these are DAX's. A set cannot stand beside a field its members are of, nor above the table.
 
 **Elements (13):** [`x14:calculatedMember`](../format/namespaces/x14.md#x14calculatedmember), [`x14:calculatedMembers`](../format/namespaces/x14.md#x14calculatedmembers), [`x14:header`](../format/namespaces/x14.md#x14header), [`x14:headers`](../format/namespaces/x14.md#x14headers), [`x14:row`](../format/namespaces/x14.md#x14row), [`x14:rowItem`](../format/namespaces/x14.md#x14rowitem), [`x14:rows`](../format/namespaces/x14.md#x14rows), [`x14:tupleSet`](../format/namespaces/x14.md#x14tupleset), [`x15:calculatedMember`](../format/namespaces/x15.md#x15calculatedmember), [`x:calculatedItem`](../format/namespaces/x.md#xcalculateditem), [`x:calculatedItems`](../format/namespaces/x.md#xcalculateditems), [`x:calculatedMember`](../format/namespaces/x.md#xcalculatedmember), [`x:calculatedMembers`](../format/namespaces/x.md#xcalculatedmembers)
 
@@ -1722,11 +1846,13 @@ Label, value and date filters on pivot fields, top and bottom filters, and sorti
 
 ### Slicers
 
-`pivot.slicers` · P2 · difficulty 4 · todo
+`pivot.slicers` · P2 · difficulty 4 · partial
 
 Panels of buttons that filter pivot tables, tables and cube functions. A slicer cache holds the items and their selection; one or more slicer views on the sheets show them.
 
-**Rendering:** Kept; drawing them and letting a click filter is still to do.
+**Rendering:** Worksheet.AddSlicer and Slicers, Workbook.SlicerCaches, SlicerCache (the filter with its items), SlicerItem and Slicer (Slicers/*, Workbook.Slicers.cs, Worksheet.Slicers.cs), for columns of tables and fields of pivot tables. Choosing filters the table or all reports tied to the cache (Choose, ClearFilter, SlicerItem.Chosen), a filter set there changes the slicer, other slicers show which items still have data (CrossFilter). SheetWindow says what lies under a point and carries out clicks, drags and the wheel (Click, Drag, Wheel); Painting/SheetPainter.Slicers.cs draws them in the window and on paper. Renaming, copying, moving and deleting of the table, its columns, the report and the sheets are followed. Measured with 145 questions (scripts make/27-slicers and make/28-pivot-slicers, answered alike), 255 steps of `XlsxCheck small slicers`, and print/l-slicers in the window at 18 zooms and on pages. On the data model (Slicers/SlicerCache.Model, steps in `XlsxCheck small modelpivots`): made for a column or for a hierarchy with a slicer for each level, chosen in, tied to several reports, given to cube functions by their names. On other OLAP sources they are shown from what the file keeps, choosing is refused. Not done: the bar that calls a slicer out of date whose table has no filter buttons (it has no items then); x15:slicerCachePivotTables and x15:slicerCacheOlapLevelName are only kept. Other than Excel: an item that stands for several dates ("2025" of a column in yyyy) is written with all of them, Excel writes the first; hidden items, pages, periods and label filters of other fields count for "with data" at once.
+
+**Office behaviour:** A slicer of a table keeps no items: they are the values of the column, their state that of the table's filter. One of a pivot table keeps its items in the order shown, and its field has sorted items also off the axes. The cache is listed in the workbook's extension {46BE6895-7355-4a93-B00E-2C351335B9C9} (tables) or {BBE1A952-AA13-448e-AADC-164F8A28A991} (reports), with a name defined as #N/A ("Slicer_Region", in German "Datenschnitt_Region"), and goes with its last slicer, its name too; the filter stays. A new slicer is 144 points wide and 198.75 high for Calibri of 11 points, its items 19. In the window it begins and ends at whole EMU counted from the cells of its pane; its items' room is rounded twice, its columns share the pixels left over. Printed without a window its rows keep their size, printed from a window at 96 pixels per inch they are as much lower as the cells. A second slicer of a column shares the filter of the first. Refused: a calculated field, a second filter of a field of the same report, a report of another pivot cache, choosing on a protected sheet that does not allow filtering, and in a shared workbook every change, choice and deletion, of timelines too (styles for them can be made there). Measured with Excel 16.0.20625.
 
 **Elements (26):** [`sle:slicer`](../format/namespaces/sle.md#sleslicer), [`x14:data`](../format/namespaces/x14.md#x14data), [`x14:i`](../format/namespaces/x14.md#x14i), [`x14:items`](../format/namespaces/x14.md#x14items), [`x14:level`](../format/namespaces/x14.md#x14level), [`x14:levels`](../format/namespaces/x14.md#x14levels), [`x14:olap`](../format/namespaces/x14.md#x14olap), [`x14:p`](../format/namespaces/x14.md#x14p), [`x14:pivotTable`](../format/namespaces/x14.md#x14pivottable), [`x14:pivotTables`](../format/namespaces/x14.md#x14pivottables), [`x14:range`](../format/namespaces/x14.md#x14range), [`x14:ranges`](../format/namespaces/x14.md#x14ranges), [`x14:selection`](../format/namespaces/x14.md#x14selection), [`x14:selections`](../format/namespaces/x14.md#x14selections), [`x14:slicer`](../format/namespaces/x14.md#x14slicer), [`x14:slicerCache`](../format/namespaces/x14.md#x14slicercache), [`x14:slicerCacheDefinition`](../format/namespaces/x14.md#x14slicercachedefinition), [`x14:slicerCaches`](../format/namespaces/x14.md#x14slicercaches), [`x14:slicerList`](../format/namespaces/x14.md#x14slicerlist), [`x14:slicers`](../format/namespaces/x14.md#x14slicers), [`x14:tabular`](../format/namespaces/x14.md#x14tabular), [`x15:slicerCacheHideItemsWithNoData`](../format/namespaces/x15.md#x15slicercachehideitemswithnodata), [`x15:slicerCacheOlapLevelName`](../format/namespaces/x15.md#x15slicercacheolaplevelname), [`x15:slicerCachePivotTables`](../format/namespaces/x15.md#x15slicercachepivottables), [`x15:slicerCaches`](../format/namespaces/x15.md#x15slicercaches), [`x15:tableSlicerCache`](../format/namespaces/x15.md#x15tableslicercache)
 
@@ -1736,11 +1862,13 @@ Panels of buttons that filter pivot tables, tables and cube functions. A slicer 
 
 ### Timelines
 
-`pivot.timelines` · P3 · difficulty 4 · todo
+`pivot.timelines` · P3 · difficulty 4 · partial
 
 A date slider that filters pivot tables by years, quarters, months or days, with a cache for the chosen period and views on the sheets.
 
-**Rendering:** Kept; drawing them and letting a click filter is still to do.
+**Rendering:** Worksheet.AddTimeline and Timelines, Workbook.TimelineCaches, TimelineCache (SetRange, ClearFilter, Start, End, Bounds) and Timeline (level, scroll position, the parts shown) (Slicers/Timeline*.cs), for date fields of pivot tables. SheetWindow carries out clicks on tiles, drags over them and of the grips, the levels and the scroll bar. A date filter of the report changes the timeline and the other way round. Measured with the script make/28-pivot-slicers, `XlsxCheck small slicers`, and print/l-timelines in the window at 18 zooms (at 75, 100, 130 and 200 percent every row where Excel has it) and on pages. On the data model they are made for a column of dates and filter reports and cube functions; on other OLAP sources they are shown, choosing is refused. Not done: x15:timelineCachePivotCaches and x15:timelinePivotCacheDefinition are only kept; the words for periods are measured in German only. Other than Excel: fields that hold no dates are refused (Excel makes such timelines through COM, its dialog does not offer them); a date filter the report had before stays when a timeline is made (Excel's report loses it while the timeline still shows it); a period out of sight is scrolled to at once and not when the timeline is drawn next.
+
+**Office behaviour:** A period is the report's filter `dateBetween`, or `dateEqual` for a day, with {0605FD5F-26C8-4aeb-8148-2DB25E43C511} `useWholeDay="1"`, and stands in the cache's `state` with the bounds, 1 January of the first year to 1 January after the last. A filter that is no period stays in `timelinePivotFilter`; the timeline names it and shows no tile as chosen. The level of the choice is the largest whose tiles the period fills. A new timeline is 262.5 points wide and 108 high and ends with the last day. The grips go to the border between tiles nearest to the mouse, of two alike near the earlier one. Measured with Excel 16.0.20625.
 
 **Elements (17):** [`tsle:timeslicer`](../format/namespaces/tsle.md#tsletimeslicer), [`x15:autoFilter`](../format/namespaces/x15.md#x15autofilter), [`x15:bounds`](../format/namespaces/x15.md#x15bounds), [`x15:pivotTable`](../format/namespaces/x15.md#x15pivottable), [`x15:pivotTables`](../format/namespaces/x15.md#x15pivottables), [`x15:selection`](../format/namespaces/x15.md#x15selection), [`x15:state`](../format/namespaces/x15.md#x15state), [`x15:timeline`](../format/namespaces/x15.md#x15timeline), [`x15:timelineCacheDefinition`](../format/namespaces/x15.md#x15timelinecachedefinition), [`x15:timelineCachePivotCaches`](../format/namespaces/x15.md#x15timelinecachepivotcaches), [`x15:timelineCacheRef`](../format/namespaces/x15.md#x15timelinecacheref), [`x15:timelineCacheRefs`](../format/namespaces/x15.md#x15timelinecacherefs), [`x15:timelinePivotCacheDefinition`](../format/namespaces/x15.md#x15timelinepivotcachedefinition), [`x15:timelinePivotFilter`](../format/namespaces/x15.md#x15timelinepivotfilter), [`x15:timelineRef`](../format/namespaces/x15.md#x15timelineref), [`x15:timelineRefs`](../format/namespaces/x15.md#x15timelinerefs), [`x15:timelines`](../format/namespaces/x15.md#x15timelines)
 
@@ -1750,11 +1878,13 @@ A date slider that filters pivot tables by years, quarters, months or days, with
 
 ### Multiple consolidation ranges
 
-`pivot.consolidation` · P3 · difficulty 3 · partial
+`pivot.consolidation` · P3 · difficulty 3 · done
 
 Pivot tables over several source ranges with their page fields.
 
-**Rendering:** Shown with the cells and records the file has; a refresh is still to do.
+**Rendering:** PivotCache.Ranges with their filter items, SetSource for several PivotRange, and Worksheet.AddPivotTable over them; made, refreshed, and followed when sheets are renamed and rows and columns inserted (Pivot/PivotCache.Ranges). Measured by the script p9 of questions/make. Ranges of other workbooks are kept with their records and not refreshed.
+
+**Office behaviour:** A record for each cell right of the first column and below the first row, blank ones included; the fields are called row, column, value and page1 to page4 in the user's language ("Zeile", "Spalte", "Wert", "Seite1"). The value field is summed where all cells are numbers or blank, else counted. A refresh is refused where a sheet or a table is gone. Excel sorts the ranges by name but hands out their filter items by place, so they may end at the wrong range; the engine keeps them together.
 
 **Elements (6):** [`x:consolidation`](../format/namespaces/x.md#xconsolidation), [`x:page`](../format/namespaces/x.md#xpage), [`x:pageItem`](../format/namespaces/x.md#xpageitem), [`x:pages`](../format/namespaces/x.md#xpages), [`x:rangeSet`](../format/namespaces/x.md#xrangeset), [`x:rangeSets`](../format/namespaces/x.md#xrangesets)
 
@@ -1770,7 +1900,9 @@ Pivot tables over several source ranges with their page fields.
 
 Pivot tables on OLAP cubes and on the data model: hierarchies, levels, measures, KPIs, member properties and the cached tuples with their server formats.
 
-**Rendering:** Cached results only; live queries go through the data model seam.
+**Rendering:** Pivot tables on the workbook's data model are read, made (Worksheet.AddPivotTable with a DataModel), changed and refreshed (Pivot/Model): columns of several tables and hierarchies on rows, columns and as filters with several items, items opened and closed, measures and implicit measures, values in columns or rows, label, value, date and top filters, orders, shares, items without data, slicers and timelines. PivotTable.ShowDetails puts the rows behind a value on a sheet, ConvertToFormulas makes cube functions of a report. GETPIVOTDATA finds values by the names of MDX (Pivot/Model/ModelLookup), and PivotTable.DataFormula gives the call Excel writes for a value somebody points at, for tables of records too. GroupDates and PivotTable.AddDateFields have the model tell the years, quarters and months of a column of dates, in calculated columns with Excel's names and formulas that the workbook lists (x16:modelTimeGroupings); filters for periods that move with the day ask for them again when the table is refreshed (Pivot/Model/ModelDates). PivotTable.DrillTo shows an item by another field, as Quick Explore does. Each layout asks the model in MDX (PivotTable.Mdx). Held against Excel by the scripts make/41-model-pivots, make/55-model-lookup, make/56-model-dates and make/59-model-jumps, and without it by `XlsxCheck small modelpivots` and `small modelmore`. Reports on other OLAP cubes are shown with the cells the file has; a layout takes their items and values from Workbook.PivotAnswers. Left: pictures of key figures, member properties.
+
+**Office behaviour:** Excel lists the unique names of a field's members in the cache (x15:cachedUniqueNames) only where they do not follow from the values: texts, logical values, decimal numbers and days have no list ([Orders].[Part].&[1.E-1] is that of 0.1, & alone that of a blank); whole numbers, days with a time and the levels of a hierarchy have.
 
 **Elements (46):** [`x14:cacheHierarchy`](../format/namespaces/x14.md#x14cachehierarchy), [`x14:pivotHierarchy`](../format/namespaces/x14.md#x14pivothierarchy), [`x14:setLevel`](../format/namespaces/x14.md#x14setlevel), [`x14:setLevels`](../format/namespaces/x14.md#x14setlevels), [`x15:cacheHierarchy`](../format/namespaces/x15.md#x15cachehierarchy), [`x15:serverFormat`](../format/namespaces/x15.md#x15serverformat), [`x:cacheHierarchies`](../format/namespaces/x.md#xcachehierarchies), [`x:cacheHierarchy`](../format/namespaces/x.md#xcachehierarchy), [`x:colHierarchiesUsage`](../format/namespaces/x.md#xcolhierarchiesusage), [`x:colHierarchyUsage`](../format/namespaces/x.md#xcolhierarchyusage), [`x:dimension`](../format/namespaces/x.md#xdimension), [`x:dimensions`](../format/namespaces/x.md#xdimensions), [`x:entries`](../format/namespaces/x.md#xentries), [`x:fieldUsage`](../format/namespaces/x.md#xfieldusage), [`x:fieldsUsage`](../format/namespaces/x.md#xfieldsusage), [`x:group`](../format/namespaces/x.md#xgroup), [`x:groupLevel`](../format/namespaces/x.md#xgrouplevel), [`x:groupLevels`](../format/namespaces/x.md#xgrouplevels), [`x:groupMember`](../format/namespaces/x.md#xgroupmember), [`x:groupMembers`](../format/namespaces/x.md#xgroupmembers), [`x:groups`](../format/namespaces/x.md#xgroups), [`x:kpi`](../format/namespaces/x.md#xkpi), [`x:kpis`](../format/namespaces/x.md#xkpis), [`x:map`](../format/namespaces/x.md#xmap), [`x:maps`](../format/namespaces/x.md#xmaps), [`x:measureGroup`](../format/namespaces/x.md#xmeasuregroup), [`x:measureGroups`](../format/namespaces/x.md#xmeasuregroups), [`x:member`](../format/namespaces/x.md#xmember), [`x:members`](../format/namespaces/x.md#xmembers), [`x:mp`](../format/namespaces/x.md#xmp), [`x:mpMap`](../format/namespaces/x.md#xmpmap), [`x:mps`](../format/namespaces/x.md#xmps), [`x:pivotHierarchies`](../format/namespaces/x.md#xpivothierarchies), [`x:pivotHierarchy`](../format/namespaces/x.md#xpivothierarchy), [`x:query`](../format/namespaces/x.md#xquery), [`x:queryCache`](../format/namespaces/x.md#xquerycache), [`x:rowHierarchiesUsage`](../format/namespaces/x.md#xrowhierarchiesusage), [`x:rowHierarchyUsage`](../format/namespaces/x.md#xrowhierarchyusage), [`x:serverFormat`](../format/namespaces/x.md#xserverformat), [`x:serverFormats`](../format/namespaces/x.md#xserverformats), [`x:set`](../format/namespaces/x.md#xset), [`x:sets`](../format/namespaces/x.md#xsets), [`x:sortByTuple`](../format/namespaces/x.md#xsortbytuple), [`x:tpl`](../format/namespaces/x.md#xtpl), [`x:tpls`](../format/namespaces/x.md#xtpls), [`x:tupleCache`](../format/namespaces/x.md#xtuplecache)
 
@@ -1796,11 +1928,13 @@ Values typed over the results of an OLAP pivot table and waiting to be written b
 
 ### Pivot tables without a sheet
 
-`pivot.sheetless` · P3 · difficulty 3 · todo
+`pivot.sheetless` · P3 · difficulty 3 · done
 
 Pivot tables that live in the workbook without a sheet so that charts can be based on them; their values are stored with them.
 
-**Rendering:** Kept when the workbook is saved.
+**Rendering:** Workbook.SheetlessPivotTables reads them; their cells stand on a sheet of their own that is none of the workbook's, made of the lines and the values the part keeps, and charts show the values they hold (Pivot/PivotAnswers, SheetlessCharts, `XlsxCheck small pivot`). Worksheet.AddPivotChart makes a chart on the data model with a table behind it (Chart.PivotTable, Pivot/Model/ModelCharts), whose fields, filters, sets and groups change as those of a table on a sheet; the model calculates the values, a refresh renews them, and the chart gets its series and categories. The table goes with its last chart. A binary workbook holds the values and formats in the records Excel writes (Xlsb/Shapes/PivotValues). Held against Excel by make/58-model-charts, whose files Excel opens and saves with the same content. Left: the numbers under which Excel keeps the looks of series that come back (x:chartFormats), a copied chart shows the table of the first.
+
+**Office behaviour:** Excel makes one for a chart on the data model that has no table on a sheet; for a cache of a range it refuses a chart without a table. The workbook names the part in x15:pivotTableReferences and its cache in x15:pivotCaches, the values are a row for each line of rowItems with a cell for each of colItems, and the chart names the table in c15:pivotSource and holds the values as literals: a series for each column but the totals. The names of several row fields are one category with the innermost first; without a value there are series only where both rows and columns have fields. Points by two numbers, bubbles and stocks are refused; the kinds of 2016 its commands refuse, too, though its object model makes an empty one.
 
 **Elements (7):** [`x15:c`](../format/namespaces/x15.md#x15c), [`x15:pivotRow`](../format/namespaces/x15.md#x15pivotrow), [`x15:pivotTableData`](../format/namespaces/x15.md#x15pivottabledata), [`x15:pivotTableReference`](../format/namespaces/x15.md#x15pivottablereference), [`x15:pivotTableReferences`](../format/namespaces/x15.md#x15pivottablereferences), [`x15:v`](../format/namespaces/x15.md#x15v), [`x15:x`](../format/namespaces/x15.md#x15x)
 
@@ -1814,23 +1948,25 @@ Descriptions of data that comes from outside the workbook. The engine keeps them
 
 | Feature | Priority | Difficulty | Status | Elements | Office notes |
 |---|---|---|---|---:|---:|
-| [Connections](#external.connections) | P2 | ●●○○○ | partial | 15 | 4 |
-| [Query tables](#external.queryTables) | P2 | ●●○○○ | partial | 7 | 4 |
-| [Text import settings](#external.textImport) | P3 | ●●○○○ | partial | 4 | 3 |
-| [Web queries](#external.webQueries) | P3 | ●●○○○ | partial | 5 | 6 |
+| [Connections](#external.connections) | P2 | ●●○○○ | done | 15 | 4 |
+| [Query tables](#external.queryTables) | P2 | ●●○○○ | done | 7 | 4 |
+| [Text import settings](#external.textImport) | P3 | ●●○○○ | done | 4 | 3 |
+| [Web queries](#external.webQueries) | P3 | ●●○○○ | done | 5 | 6 |
 | [XML maps](#external.xmlMaps) | P3 | ●●○○○ | partial | 9 | 7 |
-| [Data model references](#external.dataModel) | P3 | ●●○○○ | partial | 8 | 0 |
-| [Surveys and forms](#external.surveys) | P3 | ●○○○○ | partial | 11 | 0 |
+| [Data model references](#external.dataModel) | P3 | ●●○○○ | done | 8 | 0 |
+| [Surveys and forms](#external.surveys) | P3 | ●○○○○ | done | 11 | 0 |
 
 <a id="external.connections"></a>
 
 ### Connections
 
-`external.connections` · P2 · difficulty 2 · partial
+`external.connections` · P2 · difficulty 2 · done
 
 Connections to databases, OLAP cubes, data feeds, web pages and text files: connection strings, commands, parameters and refresh settings.
 
-**Rendering:** Kept when the workbook is saved, ranges following edits; the results are ordinary cells and tables. Refreshing belongs to the connection seam.
+**Rendering:** Workbook.Connections (Queries/WorkbookConnection, WorkbookConnections) has every connection of a file, of all kinds: name, description, connection string, command, how it is refreshed (on opening, every n minutes, in the background, with "Refresh All"), credentials, connection files, parameters (a value, a cell, asked of the user) and the settings of text files and pages; Add, Delete and the changes keep in step what hangs on a connection. That a password is saved is told (HasPassword), the password never. The engine opens no database, no address and no file: a program registers what does (Connections.Sources, IConnectionSource), which answers for a connection and its command with a SourceTable, or for text files and pages with their bytes. WorkbookConnection.Refresh, Load and Workbook.Refresh fill tables, ranges and pivot caches with it. Held against Excel by script 45-queries of `XlsxCheck make`, without it by `XlsxCheck small connections` and, over the 62 connections of the corpus with 4,600 damaged files, by `XlsxCheck queries`. The files' form of parameters is by the specification only, for Excel asks for them in dialogs. Queries also load into the data model (LoadPlace.Model, Queries/ModelLoading) and are refreshed there with the workbook; the rows of other connections are refused there.
+
+**Office behaviour:** A connection a program adds is written as one that was never refreshed (`refreshedVersion="0" background="1"`); its password is dropped at once unless the connection is to save it. A name that is taken gets a number ("Ole" and then "Ole1"), an empty one is the language's word for a connection. One that is deleted while a table hangs on it stays as `deleted="1"` without command; the one behind a table that is deleted becomes an unused one. The connection of a query renamed by a program keeps its name; Excel's own pane renames it, and so does the engine. The data model has a connection ThisWorkbookDataModel, a table in it one called LinkedTable_… with a hidden name `_xlcn.LinkedTable_…`.
 
 **Elements (15):** [`x14:connection`](../format/namespaces/x14.md#x14connection), [`x15:connection`](../format/namespaces/x15.md#x15connection), [`x15:dataFeedPr`](../format/namespaces/x15.md#x15datafeedpr), [`x15:dbCommand`](../format/namespaces/x15.md#x15dbcommand), [`x15:dbTable`](../format/namespaces/x15.md#x15dbtable), [`x15:dbTables`](../format/namespaces/x15.md#x15dbtables), [`x15:modelTextPr`](../format/namespaces/x15.md#x15modeltextpr), [`x15:oledbPr`](../format/namespaces/x15.md#x15oledbpr), [`x15:rangePr`](../format/namespaces/x15.md#x15rangepr), [`x:connection`](../format/namespaces/x.md#xconnection), [`x:connections`](../format/namespaces/x.md#xconnections), [`x:dbPr`](../format/namespaces/x.md#xdbpr), [`x:olapPr`](../format/namespaces/x.md#xolappr), [`x:parameter`](../format/namespaces/x.md#xparameter), [`x:parameters`](../format/namespaces/x.md#xparameters)
 
@@ -1842,11 +1978,13 @@ Connections to databases, OLAP cubes, data feeds, web pages and text files: conn
 
 ### Query tables
 
-`external.queryTables` · P2 · difficulty 2 · partial
+`external.queryTables` · P2 · difficulty 2 · done
 
 Ranges and tables filled by a connection, with their field list and what happens to rows, columns and formats on refresh.
 
-**Rendering:** Kept when the workbook is saved, ranges following edits; the results are ordinary cells and tables. Refreshing belongs to the connection seam.
+**Rendering:** Table.QueryTable is what fills a table, Worksheet.QueryTables what fills plain ranges (names ExternalData_n): the properties of Excel's dialog (Headers, RowNumbers, FillFormulas, KeepFormats, KeepColumns, FitColumns, SaveData, RefreshOnOpen, InBackground, RefreshAllowed, Style) and Refresh. Refreshing (Editing/TableEditor.Refresh for tables, Editing/RangeFill for ranges, ColumnOrder) puts rows in and takes them out in all three ways, keeps the user's columns, the order he gave them and the names he changed, brings new columns and drops those gone, fills formulas down, goes on with formats, rules and validations, applies sorts and filters anew, fits widths and carries what refers to the cells along; all in one step of the history, or none of it where Excel refuses. Held against Excel by the 147 blocks of 46-refreshing and 80 of 45-queries (`XlsxCheck make`), all alike; Excel opens and saves these files without a loss (`XlsxCheck reopened`) and refreshes them as the engine does (`XlsxCheck queries excel`, 121 of 127: in the others dates are fitted as bare numbers, see below). A hundred thousand rows of five columns load in 5 s and refresh in 3 s. Otherwise than in Excel: a column of the user's own right beside is not written over where columns are not known again and the source has one more; names a deleted range leaves as #REF! go; a table that could not be loaded leaves nothing; fonts of formats by condition do not count in fitted widths; what slicers do when the columns they filter are replaced was not measured.
+
+**Office behaviour:** With RefreshStyle insert cells only the band of the table's columns moves, and new rows come before the last one, which is why its formats end up below: rows a refresh adds look as the column does (`dataDxfId`: what all its cells were given at once, or what three of the last five rows share), else the first as the last row and the others as the row above. Shrinking takes rows out before the last one; none left keep one empty row. With whole rows free rows below are taken first, then sheet rows are put in; with overwriting nothing moves. Columns that are gone are deleted as cells and leave #REF!, new ones come behind the last filled one as whole sheet columns, a column the user took out stays out (`queryTableDeletedField`) and one he renamed keeps its place, not its name. Without PreserveColumnInfo columns are filled by place. A type that changed changes the format of the numbers. Widths are fitted to at most 80 digits and two thirds of the window. A table in the way or a protected sheet refuses the refresh and leaves all as it was. A copied sheet brings a copy of the query and of its connection. The number format in `dataDxfId` counts by its code, in the language of the Excel that wrote it: m/d/yyyy with number 14 is the month first in a German Excel. Where formats are not kept, columns of dates are as wide as their bare numbers.
 
 **Elements (7):** [`x15:queryTable`](../format/namespaces/x15.md#x15querytable), [`x:deletedField`](../format/namespaces/x.md#xdeletedfield), [`x:queryTable`](../format/namespaces/x.md#xquerytable), [`x:queryTableDeletedFields`](../format/namespaces/x.md#xquerytabledeletedfields), [`x:queryTableField`](../format/namespaces/x.md#xquerytablefield), [`x:queryTableFields`](../format/namespaces/x.md#xquerytablefields), [`x:queryTableRefresh`](../format/namespaces/x.md#xquerytablerefresh)
 
@@ -1858,11 +1996,13 @@ Ranges and tables filled by a connection, with their field list and what happens
 
 ### Text import settings
 
-`external.textImport` · P3 · difficulty 2 · partial
+`external.textImport` · P3 · difficulty 2 · done
 
 How a text file is split into columns when it is imported or refreshed: delimiters, fixed widths, code page and column types.
 
-**Rendering:** Kept when the workbook is saved, ranges following edits; the results are ordinary cells and tables. Refreshing belongs to the connection seam.
+**Rendering:** WorkbookConnection.Text (Queries/TextSettings) has the settings, Queries/TextImport splits a file by them into cells: delimiters, several as one, the quotation mark, fixed widths, the first line, code pages and byte order marks, the signs of decimals and thousands, the type of each column (general, text, the six orders of a date, left out). The bytes come from the program (IConnectionSource.Fetch), which is told the file's name; refreshing works as for other ranges. Held against Excel by 12 blocks of 46-refreshing. Code pages of Windows, DOS and the Macintosh are there. A file of a single character without the end of a line, at which Excel says it is out of memory, is read.
+
+**Office behaviour:** Texts are read as values typed into cells of a file are, not as the user types them: amounts of money and percentages get a format, a number with the signs of another country is a text. A closing quotation mark at the very end of a text belongs to it. Years of two digits go by the settings of the culture. A text import made by a program is written with `autoFormatId="0"`, and Refresh(false) leaves its `backgroundRefresh` alone.
 
 **Elements (4):** [`x15:textPr`](../format/namespaces/x15.md#x15textpr), [`x:textField`](../format/namespaces/x.md#xtextfield), [`x:textFields`](../format/namespaces/x.md#xtextfields), [`x:textPr`](../format/namespaces/x.md#xtextpr)
 
@@ -1874,11 +2014,13 @@ How a text file is split into columns when it is imported or refreshed: delimite
 
 ### Web queries
 
-`external.webQueries` · P3 · difficulty 2 · partial
+`external.webQueries` · P3 · difficulty 2 · done
 
 The address of a web page, which of its tables are taken and how their formatting is treated.
 
-**Rendering:** Kept when the workbook is saved, ranges following edits; the results are ordinary cells and tables. Refreshing belongs to the connection seam.
+**Rendering:** WorkbookConnection.Web (Queries/WebSettings) has the address, what is posted, which tables of the page are taken (all, by number, by name, the whole page) and how much of its looks (all, fonts only, none); Queries/PageReader reads the page, PageStyles its style sheets, PageLayout puts it into rows and columns, WebImport into cells with formats, joined cells, links, widths and heights. The page comes from the program (IConnectionSource.Fetch). Held against Excel by the 58 blocks on pages in 46-refreshing. By reading alone and not measured: kinds of lists, words of style sheets beyond the usual ones, UTF-8 pages that do not say so, the sizes of Chinese and Korean fonts. Not repeated: a paragraph's line inside a cell, the line of a table in a cell at the row beside it, and a file's own numbers under orders of dates it does not have (12:30 with DMY).
+
+**Office behaviour:** Each block of text outside of tables is a row, a table in a cell stands in rows and columns of its own, and the cells around it are joined. Joined cells take the width their text lacks spread over their columns, none above 320 pixels, and their first row the height. Attributes of Excel's own (`x:num`, `x:fmla`, `x:str`) count only where the page's `html` element declares their name space, under any prefix; numbers are in English notation then. Heights the user gave stay.
 
 **Elements (5):** [`x:m`](../format/namespaces/x.md#xm), [`x:s`](../format/namespaces/x.md#xs), [`x:tables`](../format/namespaces/x.md#xtables), [`x:webPr`](../format/namespaces/x.md#xwebpr), [`x:x`](../format/namespaces/x.md#xx)
 
@@ -1894,7 +2036,9 @@ The address of a web page, which of its tables are taken and how their formattin
 
 Schemas bound to single cells and to table columns so that XML files can be imported and exported.
 
-**Rendering:** Kept when the workbook is saved; importing and exporting XML through them is still to do.
+**Rendering:** Workbook.XmlMaps: Add takes a schema or a document, XmlMap has the settings, Bindings, Import and Delete; Worksheet.BindXml, UnbindXml, XmlBinding and ImportXml bind cells and columns and import a document without a map; Workbook.FromXml opens a document as a table. The code is in XmlData/ (schemas, values by their types, rows of repeated elements, a checker). Nothing is fetched: document types are refused, schemas elsewhere are not read, nesting ends at 200. Held against Excel by scripts 33-xml and 33-xml-values of `XlsxCheck make` (61 blocks), harm by `XlsxCheck small tools`. XmlMap.Source is the address a map is refreshed from (`DataBinding` and a connection of type 4): Workbook.Refresh and the connection's own ask the program's sources for the document. Not done: exporting.
+
+**Office behaviour:** Tables grow over empty cells below them first and move only as many cells down as are missing; a shorter document clears the rest and leaves the cells below. An import that is appended leaves single cells alone. The table's filter is applied anew, whatever PreserveColumnFilter says. A bound column gets the format of its type with its header, and the last step of its path as `uniqueName`. Values are those of the schema's types: lists by their items, unions by the first member that fits, `--04-15` as the day of 1900, 24:00:00 as 1; an `anyURI` becomes a hyperlink, a text of several lines wraps. A document that does not fit the schema is imported all the same and answers "validation failed", one too long for the sheet "elements truncated". A map deleted leaves plain tables, a copied sheet keeps its bindings. A workbook with a map cannot be shared, nor a shared one get a map. Of a document without a schema Excel makes one: elements that come twice repeat, a value all of whose samples are whole numbers is an integer.
 
 **Elements (9):** [`x:DataBinding`](../format/namespaces/x.md#xdatabinding), [`x:Map`](../format/namespaces/x.md#xmap), [`x:MapInfo`](../format/namespaces/x.md#xmapinfo), [`x:Schema`](../format/namespaces/x.md#xschema), [`x:singleXmlCell`](../format/namespaces/x.md#xsinglexmlcell), [`x:singleXmlCells`](../format/namespaces/x.md#xsinglexmlcells), [`x:xmlCellPr`](../format/namespaces/x.md#xxmlcellpr), [`x:xmlColumnPr`](../format/namespaces/x.md#xxmlcolumnpr), [`x:xmlPr`](../format/namespaces/x.md#xxmlpr)
 
@@ -1906,11 +2050,13 @@ Schemas bound to single cells and to table columns so that XML files can be impo
 
 ### Data model references
 
-`external.dataModel` · P3 · difficulty 2 · partial
+`external.dataModel` · P3 · difficulty 2 · done
 
 What the workbook says about its data model: the tables in it, their relationships and time groupings. The model itself is a binary part.
 
-**Rendering:** Kept when the workbook is saved, ranges following edits; the results are ordinary cells and tables. Refreshing belongs to the connection seam.
+**Rendering:** Read with the model and written from it in one step (Model/ModelParts): the list of its tables, the active relationships, the connection each table is filled by (ranges and tables of the workbook with their hidden `_xlcn.` names, queries, tables without a source) and the one pivot tables reach the model by. Whatever says what it said before stays as it is; time groupings stay as long as their columns are there. What Power Pivot keeps in customXml is the state of its window and stays untouched.
+
+**Office behaviour:** Excel opens a workbook only if every table of its model has a connection, also one no rows come from (measured: it then gives the table one of type 104 called "Connection").
 
 **Elements (8):** [`x15:dataModel`](../format/namespaces/x15.md#x15datamodel), [`x15:modelRelationship`](../format/namespaces/x15.md#x15modelrelationship), [`x15:modelRelationships`](../format/namespaces/x15.md#x15modelrelationships), [`x15:modelTable`](../format/namespaces/x15.md#x15modeltable), [`x15:modelTables`](../format/namespaces/x15.md#x15modeltables), [`x16:calculatedTimeColumn`](../format/namespaces/x16.md#x16calculatedtimecolumn), [`x16:modelTimeGrouping`](../format/namespaces/x16.md#x16modeltimegrouping), [`x16:modelTimeGroupings`](../format/namespaces/x16.md#x16modeltimegroupings)
 
@@ -1920,11 +2066,11 @@ What the workbook says about its data model: the tables in it, their relationshi
 
 ### Surveys and forms
 
-`external.surveys` · P3 · difficulty 1 · partial
+`external.surveys` · P3 · difficulty 1 · done
 
 Surveys and forms whose answers arrive in a table: titles, questions and the ids that tie columns to questions.
 
-**Rendering:** Kept when the workbook is saved, ranges following edits; the results are ordinary cells and tables. Refreshing belongs to the connection seam.
+**Rendering:** Kept when the workbook is saved, ranges following edits; the results are ordinary cells and tables. The service that asked the questions is Microsoft's and is not asked.
 
 **Elements (11):** [`x15:descriptionPr`](../format/namespaces/x15.md#x15descriptionpr), [`x15:question`](../format/namespaces/x15.md#x15question), [`x15:questionPr`](../format/namespaces/x15.md#x15questionpr), [`x15:questions`](../format/namespaces/x15.md#x15questions), [`x15:questionsPr`](../format/namespaces/x15.md#x15questionspr), [`x15:survey`](../format/namespaces/x15.md#x15survey), [`x15:surveyPr`](../format/namespaces/x15.md#x15surveypr), [`x15:titlePr`](../format/namespaces/x15.md#x15titlepr), [`xlmsforms:msForm`](../format/namespaces/xlmsforms.md#xlmsformsmsform), [`xlmsforms:question`](../format/namespaces/xlmsforms.md#xlmsformsquestion), [`xlmsforms:syncedQuestionId`](../format/namespaces/xlmsforms.md#xlmsformssyncedquestionid)
 
@@ -1936,7 +2082,7 @@ Surveys and forms whose answers arrive in a table: titles, questions and the ids
 
 | Feature | Priority | Difficulty | Status | Elements | Office notes |
 |---|---|---|---|---:|---:|
-| [Notes](#annotation.notes) | P1 | ●●●○○ | partial | 13 | 7 |
+| [Notes](#annotation.notes) | P1 | ●●●○○ | done | 13 | 7 |
 | [Threaded comments](#annotation.threaded) | P2 | ●●○○○ | done | 7 | 0 |
 | [Persons](#annotation.persons) | P2 | ●○○○○ | done | 2 | 0 |
 | [Hyperlinks](#annotation.hyperlinks) | P1 | ●●○○○ | done | 2 | 1 |
@@ -1945,11 +2091,11 @@ Surveys and forms whose answers arrive in a table: titles, questions and the ids
 
 ### Notes
 
-`annotation.notes` · P1 · difficulty 3 · partial
+`annotation.notes` · P1 · difficulty 3 · done
 
 Notes (the classic comments): rich text attached to a cell with an author, shown as a marker in the corner of the cell and a box that pops up or stays open. Place and look of the box are in the legacy VML drawing.
 
-**Rendering:** SetNote, Notes and their boxes, which follow edits; the marks are drawn. Printing notes is still to do.
+**Rendering:** SetNote, Notes and their boxes, which follow edits; the marks are drawn. The window draws the boxes of the notes that are shown and of the one under the pointer (SheetWindow.PointedNote, NoteBounds; Painting/SheetNotes), pages those that are shown or all notes behind the sheet (n-notes, n-notes-end).
 
 **Elements (13):** [`x:anchor`](../format/namespaces/x.md#xanchor), [`x:author`](../format/namespaces/x.md#xauthor), [`x:authors`](../format/namespaces/x.md#xauthors), [`x:comment`](../format/namespaces/x.md#xcomment), [`x:commentList`](../format/namespaces/x.md#xcommentlist), [`x:commentPr`](../format/namespaces/x.md#xcommentpr), [`x:comments`](../format/namespaces/x.md#xcomments), [`x:text`](../format/namespaces/x.md#xtext), [`xvml:ColHidden`](../format/namespaces/xvml.md#xvmlcolhidden), [`xvml:Column`](../format/namespaces/xvml.md#xvmlcolumn), [`xvml:Row`](../format/namespaces/xvml.md#xvmlrow), [`xvml:RowHidden`](../format/namespaces/xvml.md#xvmlrowhidden), [`xvml:Visible`](../format/namespaces/xvml.md#xvmlvisible)
 
@@ -2008,7 +2154,7 @@ Hyperlinks on cells and ranges to web addresses, files, places in the workbook o
 | Feature | Priority | Difficulty | Status | Elements | Office notes |
 |---|---|---|---|---:|---:|
 | [Sparkline groups](#sparkline.groups) | P2 | ●●●○○ | done | 4 | 0 |
-| [Sparkline axes and empty cells](#sparkline.axes) | P2 | ●●○○○ | partial | 1 | 0 |
+| [Sparkline axes and empty cells](#sparkline.axes) | P2 | ●●○○○ | done | 1 | 0 |
 | [Sparkline colors and markers](#sparkline.colors) | P2 | ●○○○○ | done | 8 | 0 |
 
 <a id="sparkline.groups"></a>
@@ -2029,11 +2175,11 @@ Tiny line, column or win/loss charts inside a cell, each fed by a range; the spa
 
 ### Sparkline axes and empty cells
 
-`sparkline.axes` · P2 · difficulty 2 · partial
+`sparkline.axes` · P2 · difficulty 2 · done
 
 Scaling of sparklines: minimum and maximum per sparkline, shared by the group or fixed, a date axis, plotting from right to left, and how empty and hidden cells are treated.
 
-**Rendering:** Printed: each sparkline's own, the group's or fixed ends of the axis, empty cells as zero (also without the attribute), as gaps or spanned, hidden cells left out unless shown, right to left. A date axis still spaces the values evenly. Excel leaves sparklines with a group axis out of the printout of a sheet never shown; that is not copied.
+**Rendering:** Printed: each sparkline's own, the group's or fixed ends of the axis, empty cells as zero (also without the attribute), as gaps or spanned, texts, FALSE, errors and data types as zero, TRUE as 1, #N/A as a place a line passes over (print/v-sparks), hidden cells left out unless shown, right to left, and values spaced by their dates in days, months or years (n-sparks). Excel leaves sparklines with a group axis out of the printout of a sheet never shown; that is not copied.
 
 **Elements (1):** [`x14:sparklineGroup`](../format/namespaces/x14.md#x14sparklinegroup)
 
@@ -2057,22 +2203,24 @@ Colors of the series, the axis, the markers and the highlighted first, last, hig
 
 | Feature | Priority | Difficulty | Status | Elements | Office notes |
 |---|---|---|---|---:|---:|
-| [Form controls](#control.formControls) | P2 | ●●●○○ | todo | 36 | 22 |
-| [Macros assigned to objects](#control.assignedMacros) | P3 | ●○○○○ | partial | 2 | 1 |
-| [ActiveX controls](#control.activeX) | P3 | ●●○○○ | todo | 3 | 2 |
-| [OLE objects](#control.oleObjects) | P2 | ●●○○○ | todo | 7 | 6 |
-| [Signature lines](#control.signatureLines) | P3 | ●○○○○ | todo | 2 | 1 |
+| [Form controls](#control.formControls) | P2 | ●●●○○ | done | 36 | 22 |
+| [Macros assigned to objects](#control.assignedMacros) | P3 | ●○○○○ | done | 2 | 1 |
+| [ActiveX controls](#control.activeX) | P3 | ●●○○○ | partial | 3 | 2 |
+| [OLE objects](#control.oleObjects) | P2 | ●●○○○ | done | 7 | 6 |
+| [Signature lines](#control.signatureLines) | P3 | ●○○○○ | done | 2 | 1 |
 | [Office Script buttons](#control.scriptButtons) | P3 | ●○○○○ | done | 1 | 0 |
 
 <a id="control.formControls"></a>
 
 ### Form controls
 
-`control.formControls` · P2 · difficulty 3 · todo
+`control.formControls` · P2 · difficulty 3 · done
 
 Buttons, check boxes, option buttons, list and combo boxes, spinners, scroll bars, group boxes and labels on a sheet, linked to cells and ranges.
 
-**Rendering:** Kept when the workbook is saved, their places following edits. Drawing them is still to do.
+**Rendering:** SheetControl is a control: Worksheet.Controls, SheetDrawing.Control and AddControl give the nine kinds a sheet can have and the edit fields and frames of dialogs, with their text and its look, value, limits, steps, linked cell, input range, entries, how many of them can be chosen, the 3-D look, and whether they are enabled. A file has a control three times: in the VML, as <control> with a part of settings, and as a hidden shape of the drawing. All are read as Excel reads them and written as Excel writes them (Objects/SheetObjects, ControlMarkup, ControlProperties, ControlText, LegacyDrawing), and each change is a step of the history. ControlPainter draws them in windows, at each zoom and in each state, and on paper, the signs with drawings of its own. Click, Choose, Step and Page do what a click does, SheetWindow.Press, Move, Repeat and Release what the mouse does, with the open drop-down list among it; the values go to the linked cell and come from it. They go along with rows, columns, cells and sheets and stand in groups, in their order among the shapes. Checked by make 25-controls, small controls, places, groups and copies, and the windows and pages of o-controls, o-objects and, on sheets from right to left, o-turned (1,311 of 1,383, 2,827 of 3,221 and 1,481 of 1,704 tiles as Excel's). Decided without measuring: how far an arrow and a click into the trough step, how a pressed control and an open list look.
+
+**Office behaviour:** Of the three copies Excel reads the place, the placement, the lock, whether it prints and is enabled, the alternative text and the macro from <control>, the value, the linked cell, the ranges and the limits from the settings, the name and the text from the drawing, the look and the number of lines from the VML; without <controls> it reads all from the VML, and a file whose part of settings is missing does not open. AddFormControl takes whole points, halves going to even ones, and puts each edge on the pixel its place falls into. A new button, spinner or label moves and grows with its cells, the others only move; a button does not print. A file's linked cell counts, not the value it has for the control. Limits run from 0 to 30000, and the least may be greater than the greatest. Option buttons that lie wholly in the same group box belong together, and all others of the sheet; the link stands on the first of them. Entries come from the first column of the range alone. On paper all controls but spinners have one flat look, whatever they have on the screen, as pictures of 200 pixels to the inch with their texts over them. On a sheet from right to left the signs of check boxes and option buttons and the titles of group boxes stand at the right, the bars of lists and the buttons of drop-down lists at the left, and entries end at the right edge; labels, buttons and spinners are as elsewhere, and so are scroll bars on the screen, but on paper they run the other way.
 
 **Elements (36):** [`x14:formControlPr`](../format/namespaces/x14.md#x14formcontrolpr), [`x14:item`](../format/namespaces/x14.md#x14item), [`x14:itemLst`](../format/namespaces/x14.md#x14itemlst), [`x:anchor`](../format/namespaces/x.md#xanchor), [`x:control`](../format/namespaces/x.md#xcontrol), [`x:controlPr`](../format/namespaces/x.md#xcontrolpr), [`x:controls`](../format/namespaces/x.md#xcontrols), [`xvml:Accel`](../format/namespaces/xvml.md#xvmlaccel), [`xvml:Accel2`](../format/namespaces/xvml.md#xvmlaccel2), [`xvml:Cancel`](../format/namespaces/xvml.md#xvmlcancel), [`xvml:Checked`](../format/namespaces/xvml.md#xvmlchecked), [`xvml:Colored`](../format/namespaces/xvml.md#xvmlcolored), [`xvml:Default`](../format/namespaces/xvml.md#xvmldefault), [`xvml:Dismiss`](../format/namespaces/xvml.md#xvmldismiss), [`xvml:DropLines`](../format/namespaces/xvml.md#xvmldroplines), [`xvml:DropStyle`](../format/namespaces/xvml.md#xvmldropstyle), [`xvml:Dx`](../format/namespaces/xvml.md#xvmldx), [`xvml:FirstButton`](../format/namespaces/xvml.md#xvmlfirstbutton), [`xvml:FmlaGroup`](../format/namespaces/xvml.md#xvmlfmlagroup), [`xvml:FmlaLink`](../format/namespaces/xvml.md#xvmlfmlalink), [`xvml:FmlaRange`](../format/namespaces/xvml.md#xvmlfmlarange), [`xvml:Help`](../format/namespaces/xvml.md#xvmlhelp), [`xvml:Horiz`](../format/namespaces/xvml.md#xvmlhoriz), [`xvml:Inc`](../format/namespaces/xvml.md#xvmlinc), [`xvml:LCT`](../format/namespaces/xvml.md#xvmllct), [`xvml:ListItem`](../format/namespaces/xvml.md#xvmllistitem), [`xvml:Max`](../format/namespaces/xvml.md#xvmlmax), [`xvml:Min`](../format/namespaces/xvml.md#xvmlmin), [`xvml:MultiSel`](../format/namespaces/xvml.md#xvmlmultisel), [`xvml:NoThreeD`](../format/namespaces/xvml.md#xvmlnothreed), [`xvml:NoThreeD2`](../format/namespaces/xvml.md#xvmlnothreed2), [`xvml:Page`](../format/namespaces/xvml.md#xvmlpage), [`xvml:Sel`](../format/namespaces/xvml.md#xvmlsel), [`xvml:SelType`](../format/namespaces/xvml.md#xvmlseltype), [`xvml:Val`](../format/namespaces/xvml.md#xvmlval), [`xvml:WidthMin`](../format/namespaces/xvml.md#xvmlwidthmin)
 
@@ -2084,11 +2232,13 @@ Buttons, check boxes, option buttons, list and combo boxes, spinners, scroll bar
 
 ### Macros assigned to objects
 
-`control.assignedMacros` · P3 · difficulty 1 · partial
+`control.assignedMacros` · P3 · difficulty 1 · done
 
 The macro a control or shape calls when it is clicked, and the switch that disables it.
 
-**Rendering:** Kept; nothing runs until a macro host is plugged in (see the VBA seam), and the API does not name the macros yet.
+**Rendering:** SheetDrawing.Macro reads and sets the macro of every object: in the drawing, the VML and the entry of a control alike. SheetWindow.HitTest and Release name the macro of the object under the mouse, and the program calls it, with ExcelApplication.ClickAsync where the macros are to run. What names there are, how they are shown and which are refused is Excel's (Objects/MacroNames, with 40 names asked on seven kinds of objects); a macro of another workbook makes the external link that names it. Checked by make 26-objects, small places and small sheet-forms.
+
+**Office behaviour:** A form control takes a name (Go, Module1.Go, TRUE), one of another workbook ('Other book.xlsm'!Go, and Sheet1!Go, which reads as a workbook too) and a call between apostrophes ('Go 1, 2'), but neither "with space" nor A1, =1+1 or Go(1). A shape, a picture and a chart take besides whatever reads as a formula (1+1, A1, Go(1)). None takes R1C1, .Go, Go!, 1x or a name of 260 letters. A macro of another workbook is written as [1]!Go, with one external link for each workbook, which goes with the last macro that needs it. A group has no macro, its members have theirs. An object other than a button that calls one is marked in the VML as well (o:button, o:detectmouseclick). A disabled control takes the click and calls nothing.
 
 **Elements (2):** [`xvml:Disabled`](../format/namespaces/xvml.md#xvmldisabled), [`xvml:FmlaMacro`](../format/namespaces/xvml.md#xvmlfmlamacro)
 
@@ -2100,11 +2250,13 @@ The macro a control or shape calls when it is clicked, and the switch that disab
 
 ### ActiveX controls
 
-`control.activeX` · P3 · difficulty 2 · todo
+`control.activeX` · P3 · difficulty 2 · partial
 
 Controls stored as binary ActiveX data together with a picture of how they last looked.
 
-**Rendering:** Kept when the workbook is saved, their places following edits. Drawing them is still to do.
+**Rendering:** The picture the file keeps is drawn on screen and paper. That of a control nobody changes stays the one Excel made; a control that is changed, by a program or a macro, or gets another size is drawn anew from its properties by the painter of dialogs, and the drawing goes into the file as an enhanced metafile (ControlPictures). ActiveXControl names the kind, the program and, by their names, the properties of the controls of Forms 2.0, read and written through Vba/Forms (VbaControl): caption, value, linked cell, input range, whether it is enabled and so on; a value set goes to the linked cell, and the option buttons of a group switch each other off. Checked by small embedded with the check boxes and option buttons of four workbooks of the collections, 27 properties each. In a workbook with macros they run: ExcelApplication.ControlsOf gives the controls of a sheet as a FormWindow, drawn from their properties by the painter of dialogs, to be laid over the sheet, with the mouse and the keys as a dialog has them (engine.seam.vba). The procedures of the sheet's module hear them (Go_Click), so do classes (WithEvents), and macros reach them as Sheet1.Go, Me.Go and OLEObjects("Go").Object. The linked cell and the input range go both ways; what macros and the user change goes into the file at the end of the run, within the same step of the history. New ones are made by Worksheet.AddActiveX, and by OLEObjects.Add and Shapes.AddOLEObject with a class of Microsoft Forms: the eleven kinds of Excel's menu, with the font, the colors and the group the controls in workbooks of the collections have. A copy has parts of its own, and a name of its own where the sheet has the control's already; the lines of the sheet's module that name its controls (Attribute VB_Control) come, change and go with them. In the window of a sheet they work with macros and without (SheetWindow.Press, Move, Release, Repeat, Key, Type): boxes and buttons turn, lists drop and scroll, texts are typed, with their linked cells, as a step of the history each; the one that has the keys, or whose cell has got another value, is drawn as it is then, the others by their pictures. Where an application allows the workbook its macros, those hear what is done. Controls in groups are controls as well, those of .xls files too. Checked by small sheet-forms and small activex. Still to do: groups of Excel 2007, which stand in the older drawing alone; the controls of .xls files with a password, which stay pictures. The tab key does not go from one control of a sheet to the next.
+
+**Office behaviour:** Excel opens workbooks with new controls of every kind, copies of them, new pictures, controls that were worked and a group of them without a repair and keeps them, in .xlsx, .xlsb and .xls (activex make, activex ask). Not measured is how it works them: the Excel at hand starts no ActiveX controls. Beside the pictures Excel kept in 32 workbooks, 557 of 725 tiles over 94 controls look the same; the rest is mostly the colors and letters of the Windows versions they were made with (activex looks). What the values mean follows [MS-OFORMS]; looks, events and their order are those measured in dialogs, with GotFocus and LostFocus, which Microsoft's documentation names, where a dialog has Enter and Exit.
 
 **Elements (3):** [`x:control`](../format/namespaces/x.md#xcontrol), [`x:controlPr`](../format/namespaces/x.md#xcontrolpr), [`xvml:MapOCX`](../format/namespaces/xvml.md#xvmlmapocx)
 
@@ -2116,11 +2268,13 @@ Controls stored as binary ActiveX data together with a picture of how they last 
 
 ### OLE objects
 
-`control.oleObjects` · P2 · difficulty 2 · todo
+`control.oleObjects` · P2 · difficulty 2 · done
 
 Embedded and linked objects of other applications, shown by their stored preview picture.
 
-**Rendering:** Kept when the workbook is saved, their places following edits. Drawing them is still to do.
+**Rendering:** EmbeddedObject (SheetDrawing.Embedded) names the program and the file, gives the embedded bytes, also those within a package of the shell or a compound file, or the path of a linked file, and takes another file (Update). AddEmbedded embeds one without help of Excel: under an icon drawn by the engine with the file's name beneath it (Painting/EmbeddedIcon, a metafile), or a picture the program gives. The kept picture is drawn (EMF, WMF, PNG) with the ground and the line around it that the VML says. Which program a file belongs to is told by its content, where Excel asks the programs installed. Checked by small embedded, by Excel, which opened such files and gave the embedded ones back as they were, and by the windows and pages of o-objects. A linked object is read and drawn, but no workbook of the collections has one to measure.
+
+**Office behaviour:** OLEObjects.Add shows a workbook as 120.75 by 30.75 points and its icon as 30 by 60.75; a text file is an icon 40.5 points high and as wide as its name needs in one line (a.txt 30, note.txt 38.25, 443.25 at most). The object moves with its cells, is filled white, has a black line of 0.75 points and prints. German Excel writes the German name of a class into progId. The line around it runs outside its box, and it goes with its cells on paper too, where these print wider.
 
 **Elements (7):** [`a15:objectPr`](../format/namespaces/a15.md#a15objectpr), [`x:anchor`](../format/namespaces/x.md#xanchor), [`x:objectPr`](../format/namespaces/x.md#xobjectpr), [`x:oleObject`](../format/namespaces/x.md#xoleobject), [`x:oleObjects`](../format/namespaces/x.md#xoleobjects), [`xvml:CF`](../format/namespaces/xvml.md#xvmlcf), [`xvml:DDE`](../format/namespaces/xvml.md#xvmldde)
 
@@ -2132,11 +2286,13 @@ Embedded and linked objects of other applications, shown by their stored preview
 
 ### Signature lines
 
-`control.signatureLines` · P3 · difficulty 1 · todo
+`control.signatureLines` · P3 · difficulty 1 · done
 
 A placeholder picture that names the person expected to sign the workbook.
 
-**Rendering:** Kept when the workbook is saved, their places following edits. Drawing them is still to do.
+**Rendering:** SignatureLine (SheetDrawing.Signature) names who is to sign, with title and mail address, the instructions, whether comments are allowed and the date is shown, and the provider; a change draws the picture anew (Painting/SignaturePicture, a metafile), and AddSignatureLine makes one. The kept picture is drawn on screen and paper. Checked by small embedded, the windows and pages of o-objects, and by Excel, which reads the engine's line as one of its own; no workbook of the collections has one. The signatures themselves are package.signatures.
+
+**Office behaviour:** Signatures.AddSignatureLine puts a picture of 192 by 96 points at the chosen cell, which the file has in the VML alone (o:signatureline; showsigndate only where the date is not shown). Its metafile is played into one pixel less than its box, and on paper it keeps its size beside columns that print wider.
 
 **Elements (2):** [`a15:signatureLine`](../format/namespaces/a15.md#a15signatureline), [`o:signatureline`](../format/namespaces/o.md#osignatureline)
 
@@ -2166,21 +2322,23 @@ The change log of the old shared-workbook feature and the revision ids of today'
 
 | Feature | Priority | Difficulty | Status | Elements | Office notes |
 |---|---|---|---|---:|---:|
-| [Revision headers](#revision.headers) | P3 | ●●○○○ | todo | 6 | 5 |
-| [Cell and format changes](#revision.cells) | P3 | ●●●○○ | todo | 7 | 4 |
-| [Structure and other changes](#revision.structure) | P3 | ●●●○○ | todo | 13 | 12 |
-| [Users of a shared workbook](#revision.users) | P3 | ●○○○○ | todo | 2 | 1 |
+| [Revision headers](#revision.headers) | P3 | ●●○○○ | done | 6 | 5 |
+| [Cell and format changes](#revision.cells) | P3 | ●●●○○ | done | 7 | 4 |
+| [Structure and other changes](#revision.structure) | P3 | ●●●○○ | done | 13 | 12 |
+| [Users of a shared workbook](#revision.users) | P3 | ●○○○○ | done | 2 | 1 |
 | [Revision ids for co-authoring](#revision.ids) | P3 | ●○○○○ | done | 1 | 0 |
 
 <a id="revision.headers"></a>
 
 ### Revision headers
 
-`revision.headers` · P3 · difficulty 2 · todo
+`revision.headers` · P3 · difficulty 2 · done
 
 One entry per saved session of a shared workbook: who saved when, which sheets existed and which changes were reviewed.
 
-**Rendering:** Kept when the workbook is saved; the engine writes no history of its own.
+**Rendering:** Xlsx/Sharing/ChangeLog reads and writes them. `Workbook.Share` begins a history, `StopSharing` takes it away, `ProtectSharing` keeps it; saving a shared workbook adds a header with a log of what was changed since.
+
+**Office behaviour:** A header names its first change (`minRId`), and the last one (`maxRId`) only where it has several. Accepted changes are listed as reviewed in the header of the save they are from, but for added sheets; what rejects changes is saved with a header of its own that lists its own numbers as reviewed. Excel shares no workbook with a table and none that is saved without personal information, and refuses in a shared one what its history has no record for: merging, blocks of cells put in or taken out, deleting sheets, conditions, validations, charts, pictures, links, groups, protection. The merged cells, conditions, validations and links it has stay where they are while cells are cleared, copied or filled, and are lost when cells are moved to another sheet.
 
 **Elements (6):** [`x:header`](../format/namespaces/x.md#xheader), [`x:headers`](../format/namespaces/x.md#xheaders), [`x:reviewed`](../format/namespaces/x.md#xreviewed), [`x:reviewedList`](../format/namespaces/x.md#xreviewedlist), [`x:sheetId`](../format/namespaces/x.md#xsheetid), [`x:sheetIdMap`](../format/namespaces/x.md#xsheetidmap)
 
@@ -2192,11 +2350,13 @@ One entry per saved session of a shared workbook: who saved when, which sheets e
 
 ### Cell and format changes
 
-`revision.cells` · P3 · difficulty 3 · todo
+`revision.cells` · P3 · difficulty 3 · done
 
 Logged changes of cell contents and formats, each with the old and the new state.
 
-**Rendering:** Kept when the workbook is saved; the engine writes no history of its own.
+**Rendering:** `Workbook.TrackedChanges` lists them as Excel's sheet "History" does, with filters by when, who and where; `RejectChanges` puts the old contents back, `AcceptChanges` marks the changes as reviewed. Saving logs the cells that differ from what was saved last (Xlsx/Sharing/OwnChanges). Changes of formats are read but, as Excel does not list or reject them, not written.
+
+**Office behaviour:** Each cell has one record in a save, at the place of its last change, however often it was changed. The `numFmtId` beside a change is no number format but the kind of display the binary format knows: 4 for plain numbers, 11 a currency, 13 and 14 percents, 15 and 16 exponents, 17 and 18 fractions, 19 to 27 dates and times, 30 text, 34 an accounting format.
 
 **Elements (7):** [`x:nc`](../format/namespaces/x.md#xnc), [`x:ndxf`](../format/namespaces/x.md#xndxf), [`x:oc`](../format/namespaces/x.md#xoc), [`x:odxf`](../format/namespaces/x.md#xodxf), [`x:rcc`](../format/namespaces/x.md#xrcc), [`x:revisions`](../format/namespaces/x.md#xrevisions), [`x:rfmt`](../format/namespaces/x.md#xrfmt)
 
@@ -2208,11 +2368,13 @@ Logged changes of cell contents and formats, each with the old and the new state
 
 ### Structure and other changes
 
-`revision.structure` · P3 · difficulty 3 · todo
+`revision.structure` · P3 · difficulty 3 · done
 
 Logged insertions and deletions of rows, columns and sheets, moved cells, renamed sheets, changed names, notes, auto formats, query tables and custom views, and merge conflicts.
 
-**Rendering:** Kept when the workbook is saved; the engine writes no history of its own.
+**Rendering:** Rows, columns, moved cells, sheets and names are read, listed where they are now, rejected and written; notes are listed, which Excel does not do, and conflicts and rejections name the change they belong to. A change is rejected after the later ones that build on it, in Excel's order, and formulas get back the cells they lost (Xlsx/Sharing/Rejection). Auto formats, query tables and views are kept.
+
+**Office behaviour:** Rows put in together are one record, rows deleted together one each, all at the same place. A change is rejected only after the later changes of its cells or in its lines, whoever made them and even if they were accepted; a sheet that was added stays. `undo` tells which operand of a formula lost its cells; where Excel writes 65535 for it, as it mostly does, the formula keeps its #REF! when the deletion is rejected.
 
 **Elements (13):** [`x:formula`](../format/namespaces/x.md#xformula), [`x:oldFormula`](../format/namespaces/x.md#xoldformula), [`x:raf`](../format/namespaces/x.md#xraf), [`x:rcft`](../format/namespaces/x.md#xrcft), [`x:rcmt`](../format/namespaces/x.md#xrcmt), [`x:rcv`](../format/namespaces/x.md#xrcv), [`x:rdn`](../format/namespaces/x.md#xrdn), [`x:ris`](../format/namespaces/x.md#xris), [`x:rm`](../format/namespaces/x.md#xrm), [`x:rqt`](../format/namespaces/x.md#xrqt), [`x:rrc`](../format/namespaces/x.md#xrrc), [`x:rsnm`](../format/namespaces/x.md#xrsnm), [`x:undo`](../format/namespaces/x.md#xundo)
 
@@ -2224,11 +2386,13 @@ Logged insertions and deletions of rows, columns and sheets, moved cells, rename
 
 ### Users of a shared workbook
 
-`revision.users` · P3 · difficulty 1 · todo
+`revision.users` · P3 · difficulty 1 · done
 
 The people who had a shared workbook open when it was saved.
 
-**Rendering:** Kept when the workbook is saved; the engine writes no history of its own.
+**Rendering:** `Workbook.SharedUsers` lists them and `RemoveSharedUser` takes one off the list; the engine enters nobody.
+
+**Office behaviour:** Excel enters its user while it has the workbook open and takes the entry out as it closes it.
 
 **Elements (2):** [`x:userInfo`](../format/namespaces/x.md#xuserinfo), [`x:users`](../format/namespaces/x.md#xusers)
 
@@ -2293,19 +2457,21 @@ Binary data that add-ins store in the package, each part with a properties part 
 
 | Feature | Priority | Difficulty | Status | Elements | Office notes |
 |---|---|---|---|---:|---:|
-| [Chart sheets](#sheetkind.chartSheets) | P2 | ●●○○○ | partial | 1 | 1 |
-| [Dialog sheets](#sheetkind.dialogSheets) | P3 | ●●●○○ | todo | 6 | 2 |
+| [Chart sheets](#sheetkind.chartSheets) | P2 | ●●○○○ | done | 1 | 1 |
+| [Dialog sheets](#sheetkind.dialogSheets) | P3 | ●●●○○ | done | 6 | 2 |
 | [Excel 4 macro sheets](#sheetkind.macroSheets) | P3 | ●●○○○ | partial | 0 | 0 |
 
 <a id="sheetkind.chartSheets"></a>
 
 ### Chart sheets
 
-`sheetkind.chartSheets` · P2 · difficulty 2 · partial
+`sheetkind.chartSheets` · P2 · difficulty 2 · done
 
 A sheet that shows one chart filling the window or the page, with a view, page setup and protection of its own.
 
-**Rendering:** Printed as Excel 16 prints them (d-charts): one page, across the paper where the sheet names no orientation, the chart at the size its drawing gives it from the corner of the left and top margins, headers and footers as on worksheets. The screen view and protection are still to do.
+**Rendering:** Printed as Excel 16 prints them (d-charts, w-chartsheets): one page, across the paper where the sheet names no orientation, the chart at the size its drawing gives it from the corner of the left and top margins, headers and footers as on worksheets. SheetWindow shows them on a page in the middle of the window, as large as there is room (SheetWindow.ZoomToFit) or at their zoom; Worksheet.View keeps both. Worksheet.Page and Protect work on them as on worksheets, as far as a chart sheet has it (Editing/ChartSheetPart, SheetSections); macros have Chart.PageSetup and Chart.Protect.
+
+**Office behaviour:** The page in the window is the paper less its margins, the chart lies five pixels at 100 percent inside it whatever size its drawing gives it, and fitting takes a whole percentage. Protection of the objects refuses every change of the chart and of its page, protection of the contents alone refuses nothing; a macro is not freed by UserInterfaceOnly there. Scale, order of pages, titles, gridlines and the like are errors.
 
 **Elements (1):** [`x:chartsheet`](../format/namespaces/x.md#xchartsheet)
 
@@ -2317,11 +2483,13 @@ A sheet that shows one chart filling the window or the page, with a view, page s
 
 ### Dialog sheets
 
-`sheetkind.dialogSheets` · P3 · difficulty 3 · todo
+`sheetkind.dialogSheets` · P3 · difficulty 3 · done
 
 Dialog sheets of early Excel versions: a form with controls laid out on a sheet of its own.
 
-**Rendering:** Kept when the workbook is saved; not drawn.
+**Rendering:** AddDialogSheet makes one with its frame, OK and Cancel; AddControl puts the controls of a dialog on it, edit fields among them, and SheetControl has what a dialog knows of them (IsDefault, IsCancel, Dismisses, IsHelp, Accelerator, HidesText). The window shows its grid, the frame and the controls as Excel's does, without headings, and pages print them. Checked by small dialogsheets, make 25-controls and by Excel, which opened such a workbook and showed it as intended (3,682 of 100,800 pixels otherwise, nearly all of them edges of letters). Not measured: the look on paper, as no dialog sheet could be had printed, and the names an English Excel gives. Macros show the dialog (DialogSheet.Show and Hide): it becomes a FormWindow as the dialogs of today are (Vba/Controls/SheetDialog), what the user does goes to the controls of the sheet and their linked cells at once, the macros of the controls and of the frame run, and what they change shows. DialogSheets, DialogFrame, EditBoxes and the members buttons, boxes and lists have only there (DefaultButton, DismissButton, InputType ...) are objects; ActiveDialog, Focus and DefaultButton tell of the one shown. Checked by small dialog-sheets and questions/vba/macrorest (08; Excel was not asked to show one). Missing: edit fields do not refuse what is not of their InputType, and pictures and shapes on the sheet are not in the dialog.
+
+**Office behaviour:** The part is /xl/dialogsheets/sheet1.xml with the root dialogsheet, and the VML alone has the controls. The sheet is always shown at 100 percent, with a grid of 7 pixels. A new one has a frame of 262.5 by 147 points at 68.25 and 21 and two buttons of 52.5 by 15.75 at 273, 42 and 63. Scroll bars are 12.75 points thick there, whatever the file says.
 
 **Elements (6):** [`x:dialogsheet`](../format/namespaces/x.md#xdialogsheet), [`xvml:MultiLine`](../format/namespaces/xvml.md#xvmlmultiline), [`xvml:SecretEdit`](../format/namespaces/xvml.md#xvmlsecretedit), [`xvml:VScroll`](../format/namespaces/xvml.md#xvmlvscroll), [`xvml:VTEdit`](../format/namespaces/xvml.md#xvmlvtedit), [`xvml:ValidIds`](../format/namespaces/xvml.md#xvmlvalidids)
 
@@ -2337,7 +2505,9 @@ Dialog sheets of early Excel versions: a form with controls laid out on a sheet 
 
 Sheets whose cells hold macro functions and commands. The specifications read for the format catalog do not describe their part; the names of the 109 macro functions and 395 commands are in catalog/format/functions.md.
 
-**Rendering:** Kept and shown as a grid of formula text; running them belongs to the VBA and macro seam.
+**Rendering:** Shown as a grid of formulas in columns twice as wide, as Excel shows them, with the names of the macro functions and commands in the workbook's language where it is German (Languages/MacroNames, 439 names) and English otherwise. Workbook.AddMacroSheet makes one, DefinedName.MacroKind and ShortcutKey say what a macro's name is. An ExcelApplication runs them (Vba/Excel4/MacroSheetRun): by the name of their first cell, a cell, a key, a button, Auto_Open and Auto_Close where the host allows macros, as functions in cells, and by macros of modules (Application.Run, ExecuteExcel4Macro). IF, ELSE.IF, ELSE and END.IF, FOR, FOR.CELL, WHILE, NEXT, BREAK, GOTO, SET.NAME, SET.VALUE, ARGUMENT, RESULT, CALLER, ERROR, RETURN, HALT and calls of other macros work, the questions (GET.CELL, GET.DOCUMENT, GET.WORKBOOK, GET.WINDOW, GET.WORKSPACE ...) also in names, and some 150 commands on cells, looks, names, sheets, windows and files. Files, programs and keys are asked of the host, which refuses by default; CALL, REGISTER, DDE, FOPEN and its like, mail and printing are refused always. ExcelApplication.MacroSheetStepLimit and a token end what does not end, and RunsMacroSheets turns all of it off. A run is one step of the history. Sheets.Add and Workbooks.Add make the international kind as well (type 4). Checked by small macro-sheets and the questions in questions/vba/macrorest (1,025 of 1,050 answers about them as Excel gives them). Missing: the commands of charts, pivot tables, menus and toolbars, DIALOG.BOX, and the forms of commands that open Excel's own dialogs (FORMULA.FIND?); these raise an error that names them.
+
+**Office behaviour:** Formulas are shown in the language of Excel and struck through while the workbook calculates by hand. A question or a function of worksheets is calculated when it is entered, a command or a call of a macro is not: it is FALSE until it runs. y=5 typed without an equals sign gives a name its value and stays shown that way (bx in files). An IF of a block is TRUE; FOR leaves the first value too much; a missing argument is #N/A, and a text for a number #VALUE!. HALT ends the macro of a module that called, too, with error 40040. A command that fails is #VALUE!, and with ERROR(FALSE) the macro goes on. Application.Run gives whole numbers back as Double. !B2 is the cell of the active sheet, and only macro sheets and names may have it. Macros hear that a macro sheet was made, and of nothing else that happens on it (NewSheet, but no Activate, Change or SelectionChange). Excel refuses a name with GET.CELL when it is given with A1 cells (error 1004) and takes it with R1C1 cells; here both are taken.
 
 <a id="richvalue"></a>
 
@@ -2347,22 +2517,24 @@ Compound values in cells: linked data types, pictures in cells and the detailed 
 
 | Feature | Priority | Difficulty | Status | Elements | Office notes |
 |---|---|---|---|---:|---:|
-| [Rich values and their structures](#richvalue.values) | P2 | ●●●○○ | partial | 11 | 0 |
-| [Rich value types and key flags](#richvalue.types) | P3 | ●●○○○ | partial | 9 | 0 |
-| [Supporting property bags](#richvalue.propertyBags) | P3 | ●●○○○ | partial | 9 | 0 |
-| [Rich styles](#richvalue.styles) | P3 | ●●○○○ | partial | 7 | 0 |
-| [Pictures in cells](#richvalue.images) | P2 | ●●●○○ | todo | 7 | 0 |
+| [Rich values and their structures](#richvalue.values) | P2 | ●●●○○ | done | 11 | 0 |
+| [Rich value types and key flags](#richvalue.types) | P3 | ●●○○○ | done | 9 | 0 |
+| [Supporting property bags](#richvalue.propertyBags) | P3 | ●●○○○ | done | 9 | 0 |
+| [Rich styles](#richvalue.styles) | P3 | ●●○○○ | done | 7 | 0 |
+| [Pictures in cells](#richvalue.images) | P2 | ●●●○○ | done | 7 | 0 |
 | [Linked data types](#richvalue.linkedTypes) | P3 | ●●●○○ | partial | 2 | 0 |
 
 <a id="richvalue.values"></a>
 
 ### Rich values and their structures
 
-`richvalue.values` · P2 · difficulty 3 · partial
+`richvalue.values` · P2 · difficulty 3 · done
 
 Compound cell values made of typed key-value pairs with a plain fallback, reached from a cell through its value metadata. Entities, pictures, formatted numbers, arrays and the newer error values are stored this way.
 
-**Rendering:** Kept; the cells show the plain values the file gives beside them.
+**Rendering:** Xlsx/Rich: RichValue with its kind, text, fields, value behind it, picture and address, read from and written to the parts of xl/richData (RichParts); CellValue.Rich and Worksheet.RichValue give a cell's. A program makes entities, linked texts, formatted numbers, values with fields of their own, arrays and pictures and assigns them to cells. Formulas pass them on and read their fields (A1.Population, FIELDVALUE); copying, filling, sorting, filtering, slicers, finding, conditions, completion, validation, subtotals, headers of tables, charts, sparklines, CSV, OpenDocument and DataTypeToText treat them as Excel does. Checked by 1,773 questions on workbooks made by hand after the specification (questions/rich: 1,771 as Excel), 526 on fields behind cells named by numbers (questions/r1c1/fields.tsv) and 145 steps of `small rich`. A window tells the icon of an entity under a point (WindowPart.DataTypeIcon). Values of types unknown to the engine (Python objects) are kept and shown by their fallback. A pivot table takes them by their texts: its labels hold these, not the entities, and two entities of one text are one item. An .xls file holds none of them: Workbook.CompatibilityIssues names the cells.
+
+**Office behaviour:** To formulas an entity, a picture and a link are #VALUE! (error 2015 through COM) for all but the functions that pass values on; a number, a text or a logical value with fields is what it is without. Two are equal by their text and fields. Numbers, texts, links, pictures by their alternative text, entities, web pictures, TRUE, errors, empty cells is the order of a sort; entities of one text stand in an order of Excel's own, the engine keeps the one they had. In a file the cell holds #VALUE! with `vm`; before a calculation Excel shows that #VALUE! in cells with formulas, the engine the value the file keeps. Charts name points by the texts of entities and links and the alternative texts of pictures and plot these as 0; subtotals group by the same texts, a number by the format of its cell alone; a header of a table becomes the text shown; a list of cells allows the entity itself, a list of words one called so. The advanced filter takes all of them, and #FIELD! and #CALC!, for #VALUE!. A slicer has them among the texts, #FIELD! and formatted numbers too. A sheet that shows its formulas draws no icon for those that give an entity. Labels of a pivot table are the entities; its cache keeps names for them (Berlin2) and its records in a part of their own (richPivotRecords); with #FIELD! in it Excel cannot save the workbook. Rules for duplicates count entities, links and pictures with those that are the same; rules for the highest and for averages show nothing where one stands among their cells. A dot names a field behind a cell by numbers whatever it is called (=RC[-3].Population, =R1C1.R1C1), but =RC.Name is a name and =RC.[Name] the field of one. The dot binds tighter than the comma between references and less tightly than the colon and the blank. In a formula of older versions a field is one value where ABS takes one (=SUM(@A1:A4.Population)), all in SUMPRODUCT, INDEX or SORT.
 
 **Elements (11):** [`xlrd2:a`](../format/namespaces/xlrd2.md#xlrd2a), [`xlrd2:arrayData`](../format/namespaces/xlrd2.md#xlrd2arraydata), [`xlrd2:v`](../format/namespaces/xlrd2.md#xlrd2v), [`xlrd:fb`](../format/namespaces/xlrd.md#xlrdfb), [`xlrd:k`](../format/namespaces/xlrd.md#xlrdk), [`xlrd:rv`](../format/namespaces/xlrd.md#xlrdrv), [`xlrd:rvData`](../format/namespaces/xlrd.md#xlrdrvdata), [`xlrd:rvStructures`](../format/namespaces/xlrd.md#xlrdrvstructures), [`xlrd:rvb`](../format/namespaces/xlrd.md#xlrdrvb), [`xlrd:s`](../format/namespaces/xlrd.md#xlrds), [`xlrd:v`](../format/namespaces/xlrd.md#xlrdv)
 
@@ -2372,11 +2544,13 @@ Compound cell values made of typed key-value pairs with a plain fallback, reache
 
 ### Rich value types and key flags
 
-`richvalue.types` · P3 · difficulty 2 · partial
+`richvalue.types` · P3 · difficulty 2 · done
 
 Declarations for rich value types: flags on their keys, such as whether a key appears on the card, in dot notation and in autocomplete, and how often a type wants to be refreshed.
 
-**Rendering:** Kept; the cells show the plain values the file gives beside them.
+**Rendering:** The flags of keys are read and written: a field may be kept out of formulas, of lists and of the card (RichField.InFormulas, InLists, OnCard), and formulas, filters and completion heed them as Excel does (question file 15-flags). How often a type wants to be refreshed is kept.
+
+**Office behaviour:** A key without ShowInDotNotation is #FIELD! to a formula, and conditions of filters do not find it while lists of values do; one without ShowInAutoComplete is read by formulas and found by no filter. Excel writes the same rdRichValueTypes.xml into every workbook.
 
 **Elements (9):** [`xlrd2:flag`](../format/namespaces/xlrd2.md#xlrd2flag), [`xlrd2:global`](../format/namespaces/xlrd2.md#xlrd2global), [`xlrd2:key`](../format/namespaces/xlrd2.md#xlrd2key), [`xlrd2:keyFlags`](../format/namespaces/xlrd2.md#xlrd2keyflags), [`xlrd2:rvTypesInfo`](../format/namespaces/xlrd2.md#xlrd2rvtypesinfo), [`xlrd2:type`](../format/namespaces/xlrd2.md#xlrd2type), [`xlrd2:types`](../format/namespaces/xlrd2.md#xlrd2types), [`xlrvr:refreshInterval`](../format/namespaces/xlrvr.md#xlrvrrefreshinterval), [`xlrvr:refreshIntervals`](../format/namespaces/xlrvr.md#xlrvrrefreshintervals)
 
@@ -2386,11 +2560,11 @@ Declarations for rich value types: flags on their keys, such as whether a key ap
 
 ### Supporting property bags
 
-`richvalue.propertyBags` · P3 · difficulty 2 · partial
+`richvalue.propertyBags` · P3 · difficulty 2 · done
 
 Extra key-value records that rich values refer to through special keys, for instance for display, flags and attribution.
 
-**Rendering:** Kept; the cells show the plain values the file gives beside them.
+**Rendering:** Read with the values that refer to them, given back through RichField (flags and number formats) and kept as they are for the others (attribution, view, provider); written for the values a program makes.
 
 **Elements (9):** [`xlrd2:a`](../format/namespaces/xlrd2.md#xlrd2a), [`xlrd2:k`](../format/namespaces/xlrd2.md#xlrd2k), [`xlrd2:s`](../format/namespaces/xlrd2.md#xlrd2s), [`xlrd2:spb`](../format/namespaces/xlrd2.md#xlrd2spb), [`xlrd2:spbArrays`](../format/namespaces/xlrd2.md#xlrd2spbarrays), [`xlrd2:spbData`](../format/namespaces/xlrd2.md#xlrd2spbdata), [`xlrd2:spbStructures`](../format/namespaces/xlrd2.md#xlrd2spbstructures), [`xlrd2:supportingPropertyBags`](../format/namespaces/xlrd2.md#xlrd2supportingpropertybags), [`xlrd2:v`](../format/namespaces/xlrd2.md#xlrd2v)
 
@@ -2400,11 +2574,13 @@ Extra key-value records that rich values refer to through special keys, for inst
 
 ### Rich styles
 
-`richvalue.styles` · P3 · difficulty 2 · partial
+`richvalue.styles` · P3 · difficulty 2 · done
 
 Formats and named properties applied to the fields of a rich value.
 
-**Rendering:** Kept; the cells show the plain values the file gives beside them.
+**Rendering:** The number formats of rich styles give formatted numbers their text and fields theirs (RichValue.NumberFormat, RichField.NumberFormat), and a formula that reads a field brings its format to the cell, as a reference to a cell does (question files 03, 11, 12 and 14). The other properties of the styles are kept.
+
+**Office behaviour:** A formatted number is shown in its style's differential format, else in its NumberFormat property; the cell's own number format wins. The first field in a formula brings its format before those of cells and functions; a percentage is not brought by a product.
 
 **Elements (7):** [`xlrd2:dxfs`](../format/namespaces/xlrd2.md#xlrd2dxfs), [`xlrd2:rPr`](../format/namespaces/xlrd2.md#xlrd2rpr), [`xlrd2:rSty`](../format/namespaces/xlrd2.md#xlrd2rsty), [`xlrd2:richProperties`](../format/namespaces/xlrd2.md#xlrd2richproperties), [`xlrd2:richStyleSheet`](../format/namespaces/xlrd2.md#xlrd2richstylesheet), [`xlrd2:richStyles`](../format/namespaces/xlrd2.md#xlrd2richstyles), [`xlrd2:rpv`](../format/namespaces/xlrd2.md#xlrd2rpv)
 
@@ -2414,11 +2590,13 @@ Formats and named properties applied to the fields of a rich value.
 
 ### Pictures in cells
 
-`richvalue.images` · P2 · difficulty 3 · todo
+`richvalue.images` · P2 · difficulty 3 · done
 
 Pictures as cell values: local images stored in the package and web images with their address, drawn to fit the cell.
 
-**Rendering:** Kept; the cells show #VALUE!, the stand-in the file gives, instead of the pictures.
+**Rendering:** CellPicture with its bytes, size, alternative text and sizing; Worksheet.InsertPictureInCell, SetPictureDescription, PlacePictureInCell and PlacePicturesOverCells (also as a reference: the object goes on showing the picture the cell had); web pictures by RichValue.FromWeb and by IMAGE, whose picture the program gives (Workbook.PictureSource): the engine fetches nothing, and without one shows the picture the file keeps or #CONNECT!. Drawn in windows, on pages and in merged cells (v-pictures: 0.989 on paper). Checked by the question file 04-image, 49 steps of `small pictures` and a workbook Excel opened and saved. Not measured: a fetch that succeeds, and #CONNECT!, which Excel never answered offline; ICO files are not read.
+
+**Office behaviour:** The picture fills the cell's inside with its proportions, whole pixels rounded half up, at the bottom unless the cell says otherwise; IMAGE's sizing 1 fills, 2 takes the file's pixels, 3 the size given. Neither sort nor AutoFit counts its size. IMAGE answers #BLOCKED! for http:, #VALUE! for what is not https, #BUSY! while it fetches, #VALUE! when it cannot; a height or width beside another sizing than 3 is #VALUE!. Taken out, the picture has its own size by the file's resolution, name and alternative text kept, each one of several 150,000 EMU further. On a sheet from right to left a picture stands at the left of its cell too unless it is aligned otherwise; one that is to fill, be justified, distributed or centred across cells stands at the right.
 
 **Elements (7):** [`xlrdwi:address`](../format/namespaces/xlrdwi.md#xlrdwiaddress), [`xlrdwi:blip`](../format/namespaces/xlrdwi.md#xlrdwiblip), [`xlrdwi:moreImagesAddress`](../format/namespaces/xlrdwi.md#xlrdwimoreimagesaddress), [`xlrdwi:webImageSrd`](../format/namespaces/xlrdwi.md#xlrdwiwebimagesrd), [`xlrdwi:webImagesSrd`](../format/namespaces/xlrdwi.md#xlrdwiwebimagessrd), [`xlrvrel:rel`](../format/namespaces/xlrvrel.md#xlrvrelrel), [`xlrvrel:richValueRels`](../format/namespaces/xlrvrel.md#xlrvrelrichvaluerels)
 
@@ -2432,7 +2610,9 @@ Pictures as cell values: local images stored in the package and web images with 
 
 Entities such as stocks and geography fetched from an online service, shown with an icon in the cell and a card of fields.
 
-**Rendering:** Kept; the cells show the plain values the file gives beside them.
+**Rendering:** Shown with their text and an icon (SheetView.DataTypeIcons switches the icons off), read by formulas, kept as they are. Excel draws icons of many kinds (a building for City, fork and knife for Food); the engine draws its default one for all. The card of fields is a program's to show from RichValue.Fields; nothing is refreshed from a service.
+
+**Office behaviour:** The icon is as high as the font and moves a text at the left by its height and a pixel; turned and stacked texts have none. It is drawn as a letter is and begins at a whole pixel (13 sizes at 22 zooms from 50 to 400 %). On a sheet from right to left it stands at the right, and a text at the left begins at the cell's edge. Window.DisplayDataTypeIcons off takes it away on screen, paper and from AutoFit.
 
 **Elements (2):** [`xlsdti:showDataTypeIcons`](../format/namespaces/xlsdti.md#xlsdtishowdatatypeicons), [`xlsdti:showDataTypeIconsCustomSheetView`](../format/namespaces/xlsdti.md#xlsdtishowdatatypeiconscustomsheetview)
 
@@ -2448,14 +2628,14 @@ The drawing part of a sheet and where its objects sit relative to the cells. Wha
 |---|---|---|---|---:|---:|
 | [Drawing part of a sheet](#drawing.part) | P1 | ●○○○○ | done | 2 | 1 |
 | [Anchors](#drawing.anchors) | P1 | ●●●○○ | done | 12 | 8 |
-| [Shapes and text boxes on a sheet](#drawing.shapes) | P1 | ●●○○○ | partial | 7 | 6 |
+| [Shapes and text boxes on a sheet](#drawing.shapes) | P1 | ●●○○○ | done | 7 | 6 |
 | [Pictures on a sheet](#drawing.pictures) | P1 | ●●○○○ | done | 4 | 2 |
 | [Connectors on a sheet](#drawing.connectors) | P2 | ●○○○○ | done | 3 | 1 |
-| [Groups on a sheet](#drawing.groups) | P2 | ●○○○○ | partial | 4 | 1 |
-| [Charts and other framed graphics on a sheet](#drawing.graphicFrames) | P1 | ●●○○○ | partial | 4 | 2 |
-| [Ink and other content parts](#drawing.contentParts) | P3 | ●●○○○ | todo | 7 | 0 |
-| [Linked pictures (camera tool)](#drawing.linkedPictures) | P3 | ●●●○○ | partial | 3 | 1 |
-| [Hyperlinks on objects](#drawing.hyperlinks) | P2 | ●○○○○ | partial | 5 | 3 |
+| [Groups on a sheet](#drawing.groups) | P2 | ●○○○○ | done | 4 | 1 |
+| [Charts and other framed graphics on a sheet](#drawing.graphicFrames) | P1 | ●●○○○ | done | 4 | 2 |
+| [Ink and other content parts](#drawing.contentParts) | P3 | ●●○○○ | done | 7 | 0 |
+| [Linked pictures (camera tool)](#drawing.linkedPictures) | P3 | ●●●○○ | done | 3 | 1 |
+| [Hyperlinks on objects](#drawing.hyperlinks) | P2 | ●○○○○ | done | 5 | 3 |
 
 <a id="drawing.part"></a>
 
@@ -2493,11 +2673,13 @@ An object hangs between two cells, from one cell with a fixed size, or at an abs
 
 ### Shapes and text boxes on a sheet
 
-`drawing.shapes` · P1 · difficulty 2 · partial
+`drawing.shapes` · P1 · difficulty 2 · done
 
 Shapes and text boxes of the drawing part; the text of a shape may be taken from a cell.
 
-**Rendering:** Handed to the shared DrawingML renderer as pptx `shape.basic`; AddShape and AddTextBox make them. Text taken from a cell is shown as the file has it, not taken anew.
+**Rendering:** Handed to the shared DrawingML renderer as pptx `shape.basic`; AddShape and AddTextBox make them. SheetDrawing.Formula ties the text of a shape to a cell, which is shown as the cell shows it now and written so (Objects/LinkedTexts). The text of a shape turned over, by itself or with its group, is turned back as Excel does it (SlideRenderer, for sheets alone). Checked by small linked, make 26-objects and the windows and pages of o-objects.
+
+**Office behaviour:** The formula takes a cell, on another sheet too, a name for one, and of a range the first cell; it refuses functions, numbers, unions and unknown names. The text is what the cell displays, General with at most 11 characters, a blank for an empty cell; font, size and color are those of the cell when the text is tied to it. A cell deleted leaves #REF! and the last text, and untied the text stays. The text of a shape turned over is never mirrored: it stays in the room the shape has for it, turned by 180 degrees where the shape is turned over from top to bottom.
 
 **Elements (7):** [`xdr:cNvPr`](../format/namespaces/xdr.md#xdrcnvpr), [`xdr:cNvSpPr`](../format/namespaces/xdr.md#xdrcnvsppr), [`xdr:nvSpPr`](../format/namespaces/xdr.md#xdrnvsppr), [`xdr:sp`](../format/namespaces/xdr.md#xdrsp), [`xdr:spPr`](../format/namespaces/xdr.md#xdrsppr), [`xdr:style`](../format/namespaces/xdr.md#xdrstyle), [`xdr:txBody`](../format/namespaces/xdr.md#xdrtxbody)
 
@@ -2541,11 +2723,13 @@ Connector lines of the drawing part.
 
 ### Groups on a sheet
 
-`drawing.groups` · P2 · difficulty 1 · partial
+`drawing.groups` · P2 · difficulty 1 · done
 
 Grouped objects of the drawing part.
 
-**Rendering:** Handed to the shared DrawingML renderer as pptx `shape.group` (printing; not yet measured against Excel).
+**Rendering:** Worksheet.Group and SheetDrawing.Ungroup, Members and Parent; a member is an object like any other, its place told on the sheet. Drawn by the shared renderer as pptx `shape.group`; controls, embedded files and pictures of cells are drawn on their own, each over the members beneath it and under those over it. The mouse meets the member under it (WindowHit.Member). Checked by small groups and copies and the windows and pages of o-objects: turned, turned over, stretched, nested, with controls, a file and a picture of cells in them. Still to do: slicers and timelines in a group, which Excel allows; one a file has there shows the shape it has for older versions.
+
+**Office behaviour:** A group is as large as the boxes its members have before it is turned, that of a member lying across being turned by a quarter; it lies where the uppermost of them lay, moves and grows with its cells and is called by its number less one. Stretched, a member lying across takes the factor of the group's width for its height. The placement and the lock of a member cannot be set. A member deleted refits the group, and the last one left stands on the sheet itself. A group with a chart or a control in it cannot be turned. A sheet from right to left turns a group as a whole: what lies in it keeps its place there.
 
 **Elements (4):** [`xdr:cNvGrpSpPr`](../format/namespaces/xdr.md#xdrcnvgrpsppr), [`xdr:grpSp`](../format/namespaces/xdr.md#xdrgrpsp), [`xdr:grpSpPr`](../format/namespaces/xdr.md#xdrgrpsppr), [`xdr:nvGrpSpPr`](../format/namespaces/xdr.md#xdrnvgrpsppr)
 
@@ -2557,11 +2741,13 @@ Grouped objects of the drawing part.
 
 ### Charts and other framed graphics on a sheet
 
-`drawing.graphicFrames` · P1 · difficulty 2 · partial
+`drawing.graphicFrames` · P1 · difficulty 2 · done
 
 Frames of the drawing part that hold charts, SmartArt, slicers and timelines.
 
-**Rendering:** Handed to the shared DrawingML renderer as pptx `shape.graphicFrame`, charts with the defaults Word and Excel share (d-objects) and the values of their cells, hidden rows and columns left out unless the chart shows them (d-charts). AddChart and Chart make and change them. Slicers and timelines are not drawn.
+**Rendering:** Handed to the shared DrawingML renderer as pptx `shape.graphicFrame`, charts with the values of their cells and the rules of Excel's own pages (PresentationContext.Excel: `chart.ex`, `chart.analysis`, `chart.line`), hidden rows and columns left out unless the chart shows them (d-charts). AddChart and Chart make and change charts of all kinds; Chart.MoveTo and MoveToNewSheet take one to another sheet or to a sheet of its own. Slicers and timelines are drawn by the sheet's own painter (pivot.slicers, pivot.timelines) and written with a shape for programs that do not know them, whose words are the engine's own.
+
+**Office behaviour:** A chart of the newer kinds stands in mc:AlternateContent with a text box as fallback. Printed charts are laid out anew at the size they have on paper: letters keep their points, edges fall on 1/600 inch. Of the cells selected for a chart, their first one filled, the last row tells the columns of names (up to its last text or date before its last cell) and the last column the rows; dates at the beginning of the first column or row of the values make them the points (602 blocks, `XlsxCheck small chartcuts`).
 
 **Elements (4):** [`xdr:cNvGraphicFramePr`](../format/namespaces/xdr.md#xdrcnvgraphicframepr), [`xdr:graphicFrame`](../format/namespaces/xdr.md#xdrgraphicframe), [`xdr:nvGraphicFramePr`](../format/namespaces/xdr.md#xdrnvgraphicframepr), [`xdr:xfrm`](../format/namespaces/xdr.md#xdrxfrm)
 
@@ -2573,11 +2759,13 @@ Frames of the drawing part that hold charts, SmartArt, slicers and timelines.
 
 ### Ink and other content parts
 
-`drawing.contentParts` · P3 · difficulty 2 · todo
+`drawing.contentParts` · P3 · difficulty 2 · done
 
 Ink and similar content that is stored in a part of its own and placed on the sheet.
 
-**Rendering:** Kept when the workbook is saved.
+**Rendering:** Handwriting is drawn from its InkML by the shared Pptx/Ink.cs, in each size, turned and in groups; where it cannot be read the picture the file keeps beside it stands in (Objects/DrawingInk). SheetDrawing.Ink gives the InkML, and AddInk puts some on a sheet. Checked by small ink and the windows and pages of o-objects. Kept as they are: other content parts, of which no workbook of the collections has one.
+
+**Office behaviour:** In its natural size ink is drawn by the scale it was written in; in any other it is stretched both ways, and its pens keep their width. A marker is multiplied with what lies beneath it in the window itself, and half transparent on paper and in pictures of cells. In a group the element is xdr14:contentPart.
 
 **Elements (7):** [`xdr14:cNvContentPartPr`](../format/namespaces/xdr14.md#xdr14cnvcontentpartpr), [`xdr14:cNvPr`](../format/namespaces/xdr14.md#xdr14cnvpr), [`xdr14:contentPart`](../format/namespaces/xdr14.md#xdr14contentpart), [`xdr14:nvContentPartPr`](../format/namespaces/xdr14.md#xdr14nvcontentpartpr), [`xdr14:nvPr`](../format/namespaces/xdr14.md#xdr14nvpr), [`xdr14:xfrm`](../format/namespaces/xdr14.md#xdr14xfrm), [`xdr:contentPart`](../format/namespaces/xdr.md#xdrcontentpart)
 
@@ -2587,11 +2775,13 @@ Ink and similar content that is stored in a part of its own and placed on the sh
 
 ### Linked pictures (camera tool)
 
-`drawing.linkedPictures` · P3 · difficulty 3 · partial
+`drawing.linkedPictures` · P3 · difficulty 3 · done
 
 A picture that shows a live view of a cell range, including the objects lying over it.
 
-**Rendering:** The stored picture is drawn; taking it anew from the range is still to do.
+**Rendering:** Painting/LivePictures paints the cells anew into the frame of the picture, with the objects, filter buttons and marks of notes over them, on screen and paper; pictures that show each other end after five levels. AddLinkedPicture makes one, and SheetDrawing.Formula names, changes and takes away its cells; the metafile for programs that paint nothing is written by the engine (Metafiles/MetafileWriter). Checked by small live, make 26-objects and the windows and pages of o-objects and o-turned. The copy of the picture Excel writes into the VML for versions before 2010 is not written.
+
+**Office behaviour:** The formula takes a range, a cell or a name for one, on another sheet too, and refuses unions, OFFSET, INDIRECT, references to tables and unknown names; an ordinary picture given one takes the size of the range and loses its fill and line. After opening Excel shows the picture the file keeps, and paints all anew when a cell changes. The picture has the gridlines its sheet shows, and on paper the gridlines and headings that sheet prints; cells of a sheet from right to left stand in it as they do there. On a sheet not shown since the workbook was opened Excel prints the kept picture.
 
 **Elements (3):** [`a14:cameraTool`](../format/namespaces/a14.md#a14cameratool), [`xvml:Camera`](../format/namespaces/xvml.md#xvmlcamera), [`xvml:FmlaPict`](../format/namespaces/xvml.md#xvmlfmlapict)
 
@@ -2603,11 +2793,13 @@ A picture that shows a live view of a cell range, including the objects lying ov
 
 ### Hyperlinks on objects
 
-`drawing.hyperlinks` · P2 · difficulty 1 · partial
+`drawing.hyperlinks` · P2 · difficulty 1 · done
 
 Hyperlinks on shapes, pictures and runs of shape text, with an optional sound and color override.
 
-**Rendering:** Kept, places in the workbook following edits; the API does not tell them yet.
+**Rendering:** SheetDrawing.Link (address, place in the workbook, tip) reads, sets and removes the link of an object, and SheetWindow.HitTest and Release name that of the object under the mouse, for the program to follow. Checked by make 26-objects and small places. Links on runs of a text are kept and not named, as in Excel's own object model; sounds are kept.
+
+**Office behaviour:** A place in the workbook is a relationship to #'Sheet2'!B3 without a mode; it stays as it is when the sheet gets another name or rows are put in, but a copied sheet's own links name the copy. A form control refuses a link. The Hyperlinks.Delete of a range leaves the links of objects, that of the sheet takes them too.
 
 **Elements (5):** [`a:hlinkClick`](../format/namespaces/a.md#ahlinkclick), [`a:hlinkHover`](../format/namespaces/a.md#ahlinkhover), [`a:hlinkMouseOver`](../format/namespaces/a.md#ahlinkmouseover), [`a:snd`](../format/namespaces/a.md#asnd), [`ahyp:hlinkClr`](../format/namespaces/ahyp.md#ahyphlinkclr)
 
@@ -3805,7 +3997,9 @@ As in pptx.yaml and docx.yaml. The shared renderer draws charts from their cache
 
 The chart part: chart space, plot area, date system, rounded corners, how blanks are plotted, print settings and protection.
 
-**Rendering:** Shared DrawingML renderer, as pptx `chart.part`.
+**Rendering:** Shared DrawingML renderer, as pptx `chart.part`. Chart makes and changes the part (Xlsx/Charts, scripts 11 to 13, 37 to 39 of XlsxCheck make); an extension and what the interface does not know stay as they are. Style and color parts are kept, and written only for the newer kinds, whose files Excel refuses without them (the least that it takes: `chart.ex`).
+
+**Office behaviour:** A chart made from one empty cell has no series: a title without text, no legend, axes without a format; surface and stock charts are refused. The first series that is added has the kind the chart was made with.
 
 **Elements (33):** [`c16r3:dataDisplayOptions16`](../format/namespaces/c16r3.md#c16r3datadisplayoptions16), [`c16r3:dispNaAsBlank`](../format/namespaces/c16r3.md#c16r3dispnaasblank), [`c:autoTitleDeleted`](../format/namespaces/c.md#cautotitledeleted), [`c:autoUpdate`](../format/namespaces/c.md#cautoupdate), [`c:chart`](../format/namespaces/c.md#cchart), [`c:chartObject`](../format/namespaces/c.md#cchartobject), [`c:chartSpace`](../format/namespaces/c.md#cchartspace), [`c:clrMapOvr`](../format/namespaces/c.md#cclrmapovr), [`c:data`](../format/namespaces/c.md#cdata), [`c:date1904`](../format/namespaces/c.md#cdate1904), [`c:dispBlanksAs`](../format/namespaces/c.md#cdispblanksas), [`c:evenFooter`](../format/namespaces/c.md#cevenfooter), [`c:evenHeader`](../format/namespaces/c.md#cevenheader), [`c:externalData`](../format/namespaces/c.md#cexternaldata), [`c:firstFooter`](../format/namespaces/c.md#cfirstfooter), [`c:firstHeader`](../format/namespaces/c.md#cfirstheader), [`c:fmtId`](../format/namespaces/c.md#cfmtid), [`c:formatting`](../format/namespaces/c.md#cformatting), [`c:headerFooter`](../format/namespaces/c.md#cheaderfooter), [`c:lang`](../format/namespaces/c.md#clang), [`c:legacyDrawingHF`](../format/namespaces/c.md#clegacydrawinghf), [`c:oddFooter`](../format/namespaces/c.md#coddfooter), [`c:oddHeader`](../format/namespaces/c.md#coddheader), [`c:pageMargins`](../format/namespaces/c.md#cpagemargins), [`c:pageSetup`](../format/namespaces/c.md#cpagesetup), [`c:plotVisOnly`](../format/namespaces/c.md#cplotvisonly), [`c:printSettings`](../format/namespaces/c.md#cprintsettings), [`c:protection`](../format/namespaces/c.md#cprotection), [`c:roundedCorners`](../format/namespaces/c.md#croundedcorners), [`c:selection`](../format/namespaces/c.md#cselection), [`c:showDLblsOverMax`](../format/namespaces/c.md#cshowdlblsovermax), [`c:style`](../format/namespaces/c.md#cstyle), [`c:userInterface`](../format/namespaces/c.md#cuserinterface)
 
@@ -3821,7 +4015,9 @@ The chart part: chart space, plot area, date system, rounded corners, how blanks
 
 Series with their references to cell ranges and the values cached from them, multi-level categories and single data points.
 
-**Rendering:** Shared DrawingML renderer, as pptx `chart.data`, fed with live values from the referenced cells instead of the caches.
+**Rendering:** Shared DrawingML renderer, as pptx `chart.data`, fed with live values from the referenced cells instead of the caches (ChartValues). When a workbook is saved, ChartCaches writes what charts keep of their cells anew where cells changed, also through calculation, on sheets, chart sheets and in groups; all other parts stay byte for byte. ChartCut cuts a selection into names, categories and series (1,707 selections as in Excel). AllSeries, Filtered, FilterCategory, FilteredCategories, ShowsSeriesNames, ShowsCategoryNames and CategoryNameLevel leave series and categories out as the button beside a chart does. Held against Excel by script 38.
+
+**Office behaviour:** A cache counts the cells that show and says the format of the second of them; a point with another format says its own. Empty cells have no point, texts count as 0, TRUE as 1, #N/A stands, other errors are 0. Names with a text among them make a strCache, several lines of names a multiLvlStrCache, innermost first. Cells that went leave #REF! and a single 1. One row or column: what stands before the last run of one sort is the name. Blocks: the empty corner tells the names, and the rows are the series where the block is not higher than wide. At most 255 series: 256 columns are refused.
 
 **Elements (58):** [`c15:autoCat`](../format/namespaces/c15.md#c15autocat), [`c15:cat`](../format/namespaces/c15.md#c15cat), [`c15:categoryFilterException`](../format/namespaces/c15.md#c15categoryfilterexception), [`c15:categoryFilterExceptions`](../format/namespaces/c15.md#c15categoryfilterexceptions), [`c15:f`](../format/namespaces/c15.md#c15f), [`c15:filteredAreaSeries`](../format/namespaces/c15.md#c15filteredareaseries), [`c15:filteredBarSeries`](../format/namespaces/c15.md#c15filteredbarseries), [`c15:filteredBubbleSeries`](../format/namespaces/c15.md#c15filteredbubbleseries), [`c15:filteredCategoryTitle`](../format/namespaces/c15.md#c15filteredcategorytitle), [`c15:filteredLineSeries`](../format/namespaces/c15.md#c15filteredlineseries), [`c15:filteredPieSeries`](../format/namespaces/c15.md#c15filteredpieseries), [`c15:filteredRadarSeries`](../format/namespaces/c15.md#c15filteredradarseries), [`c15:filteredScatterSeries`](../format/namespaces/c15.md#c15filteredscatterseries), [`c15:filteredSeriesTitle`](../format/namespaces/c15.md#c15filteredseriestitle), [`c15:filteredSurfaceSeries`](../format/namespaces/c15.md#c15filteredsurfaceseries), [`c15:formulaRef`](../format/namespaces/c15.md#c15formularef), [`c15:fullRef`](../format/namespaces/c15.md#c15fullref), [`c15:levelRef`](../format/namespaces/c15.md#c15levelref), [`c15:ser`](../format/namespaces/c15.md#c15ser), [`c15:sqref`](../format/namespaces/c15.md#c15sqref), [`c15:tx`](../format/namespaces/c15.md#c15tx), [`c15:xForSave`](../format/namespaces/c15.md#c15xforsave), [`c16:categoryFilterException`](../format/namespaces/c16.md#c16categoryfilterexception), [`c16:categoryFilterExceptions`](../format/namespaces/c16.md#c16categoryfilterexceptions), [`c16:datapointuniqueidmap`](../format/namespaces/c16.md#c16datapointuniqueidmap), [`c16:multiLvlStrCache`](../format/namespaces/c16.md#c16multilvlstrcache), [`c16:numCache`](../format/namespaces/c16.md#c16numcache), [`c16:ptentry`](../format/namespaces/c16.md#c16ptentry), [`c16:ptidx`](../format/namespaces/c16.md#c16ptidx), [`c16:strCache`](../format/namespaces/c16.md#c16strcache), [`c16:uniqueID`](../format/namespaces/c16.md#c16uniqueid), [`c16:uniqueId`](../format/namespaces/c16.md#c16uniqueid), [`c16ac:multiLvlStrLit`](../format/namespaces/c16ac.md#c16acmultilvlstrlit), [`c16r2:formatcode2`](../format/namespaces/c16r2.md#c16r2formatcode2), [`c:bubbleSize`](../format/namespaces/c.md#cbubblesize), [`c:cat`](../format/namespaces/c.md#ccat), [`c:f`](../format/namespaces/c.md#cf), [`c:formatCode`](../format/namespaces/c.md#cformatcode), [`c:idx`](../format/namespaces/c.md#cidx), [`c:lvl`](../format/namespaces/c.md#clvl), [`c:multiLvlStrCache`](../format/namespaces/c.md#cmultilvlstrcache), [`c:multiLvlStrRef`](../format/namespaces/c.md#cmultilvlstrref), [`c:name`](../format/namespaces/c.md#cname), [`c:numCache`](../format/namespaces/c.md#cnumcache), [`c:numLit`](../format/namespaces/c.md#cnumlit), [`c:numRef`](../format/namespaces/c.md#cnumref), [`c:order`](../format/namespaces/c.md#corder), [`c:pt`](../format/namespaces/c.md#cpt), [`c:ptCount`](../format/namespaces/c.md#cptcount), [`c:ser`](../format/namespaces/c.md#cser), [`c:strCache`](../format/namespaces/c.md#cstrcache), [`c:strLit`](../format/namespaces/c.md#cstrlit), [`c:strRef`](../format/namespaces/c.md#cstrref), [`c:tx`](../format/namespaces/c.md#ctx), [`c:v`](../format/namespaces/c.md#cv), [`c:val`](../format/namespaces/c.md#cval), [`c:xVal`](../format/namespaces/c.md#cxval), [`c:yVal`](../format/namespaces/c.md#cyval)
 
@@ -3837,7 +4033,9 @@ Series with their references to cell ranges and the values cached from them, mul
 
 Clustered, stacked and percent-stacked bars and columns, with gap, overlap and 3D shapes.
 
-**Rendering:** Shared DrawingML renderer, as pptx `chart.barColumn`.
+**Rendering:** Shared DrawingML renderer, as pptx `chart.barColumn`; on sheets also the lines between stacked bars (ChartGroup.SeriesLines) and the steps of a horizontal axis as on Excel's pages. ChartGroup.GapWidth, Overlap, GapDepth, SeriesLines, ChartSeries.Shape.
+
+**Office behaviour:** Series lines go from edge to edge, pass over blanks and follow parts below zero. A legend lists clustered bars from the last to the first, but in their order where the axis of categories is reversed.
 
 **Elements (12):** [`c14:invertSolidFillFmt`](../format/namespaces/c14.md#c14invertsolidfillfmt), [`c15:invertIfNegative`](../format/namespaces/c15.md#c15invertifnegative), [`c16:invertIfNegative`](../format/namespaces/c16.md#c16invertifnegative), [`c:bar3DChart`](../format/namespaces/c.md#cbar3dchart), [`c:barChart`](../format/namespaces/c.md#cbarchart), [`c:barDir`](../format/namespaces/c.md#cbardir), [`c:gapWidth`](../format/namespaces/c.md#cgapwidth), [`c:grouping`](../format/namespaces/c.md#cgrouping), [`c:invertIfNegative`](../format/namespaces/c.md#cinvertifnegative), [`c:overlap`](../format/namespaces/c.md#coverlap), [`c:shape`](../format/namespaces/c.md#cshape), [`c:varyColors`](../format/namespaces/c.md#cvarycolors)
 
@@ -3853,7 +4051,9 @@ Clustered, stacked and percent-stacked bars and columns, with gap, overlap and 3
 
 Line charts with markers, smoothing, drop lines, high-low lines and up-down bars.
 
-**Rendering:** Shared DrawingML renderer, as pptx `chart.line`.
+**Rendering:** Shared DrawingML renderer, as pptx `chart.line`; on sheets the lines of the axes lie under the series, and drop lines, high-low lines and up/down bars over them, and a point's own marker and segment are drawn. ChartGroup.UpDownBars, UpBarLook, DownBarLook, HighLowLines, DropLines; ChartPoint.Marker, MarkerSize, MarkerLook.
+
+**Office behaviour:** New up/down bars have a gap of 150, white with a line of 15 % and dark of 65 %. Lines and bars that a kind has none of are passed over in silence. A label stands half a marker (5 pt where nothing is said) further from its point than from a bar.
 
 **Elements (13):** [`c15:marker`](../format/namespaces/c15.md#c15marker), [`c16:marker`](../format/namespaces/c16.md#c16marker), [`c:downBars`](../format/namespaces/c.md#cdownbars), [`c:dropLines`](../format/namespaces/c.md#cdroplines), [`c:hiLowLines`](../format/namespaces/c.md#chilowlines), [`c:line3DChart`](../format/namespaces/c.md#cline3dchart), [`c:lineChart`](../format/namespaces/c.md#clinechart), [`c:marker`](../format/namespaces/c.md#cmarker), [`c:size`](../format/namespaces/c.md#csize), [`c:smooth`](../format/namespaces/c.md#csmooth), [`c:symbol`](../format/namespaces/c.md#csymbol), [`c:upBars`](../format/namespaces/c.md#cupbars), [`c:upDownBars`](../format/namespaces/c.md#cupdownbars)
 
@@ -3869,7 +4069,9 @@ Line charts with markers, smoothing, drop lines, high-low lines and up-down bars
 
 Pie and doughnut charts with exploded slices, first-slice angle, hole size and pie-of-pie.
 
-**Rendering:** Shared DrawingML renderer, as pptx `chart.pie`.
+**Rendering:** Shared DrawingML renderer, as pptx `chart.pie`. ChartGroup.Split (PieSplit), SecondPlotSize, SeriesLines, ChartPoint.InSecondPlot, Explosion. The slice that stands for the second pie is named "Andere" in German, "Other" else (not measured in English).
+
+**Office behaviour:** A second pie that Excel divides by itself takes the last third of the points, rounded up; the file then says no splitType.
 
 **Elements (16):** [`c15:explosion`](../format/namespaces/c15.md#c15explosion), [`c16:explosion`](../format/namespaces/c16.md#c16explosion), [`c:custSplit`](../format/namespaces/c.md#ccustsplit), [`c:doughnutChart`](../format/namespaces/c.md#cdoughnutchart), [`c:explosion`](../format/namespaces/c.md#cexplosion), [`c:firstSliceAng`](../format/namespaces/c.md#cfirstsliceang), [`c:holeSize`](../format/namespaces/c.md#cholesize), [`c:ofPieChart`](../format/namespaces/c.md#cofpiechart), [`c:ofPieType`](../format/namespaces/c.md#cofpietype), [`c:pie3DChart`](../format/namespaces/c.md#cpie3dchart), [`c:pieChart`](../format/namespaces/c.md#cpiechart), [`c:secondPiePt`](../format/namespaces/c.md#csecondpiept), [`c:secondPieSize`](../format/namespaces/c.md#csecondpiesize), [`c:serLines`](../format/namespaces/c.md#cserlines), [`c:splitPos`](../format/namespaces/c.md#csplitpos), [`c:splitType`](../format/namespaces/c.md#csplittype)
 
@@ -3885,7 +4087,7 @@ Pie and doughnut charts with exploded slices, first-slice angle, hole size and p
 
 Area charts, plain and stacked.
 
-**Rendering:** Shared DrawingML renderer, as pptx `chart.area`.
+**Rendering:** Shared DrawingML renderer, as pptx `chart.area`; on sheets also drop lines, from the highest point to the axis.
 
 **Elements (2):** [`c:area3DChart`](../format/namespaces/c.md#carea3dchart), [`c:areaChart`](../format/namespaces/c.md#careachart)
 
@@ -3901,7 +4103,9 @@ Area charts, plain and stacked.
 
 XY scatter charts and bubble charts with sized bubbles.
 
-**Rendering:** Shared DrawingML renderer, as pptx `chart.scatterBubble`.
+**Rendering:** Shared DrawingML renderer, as pptx `chart.scatterBubble`; on sheets a text among the x values and the labels of axes inside the plot as on Excel's pages. ChartGroup.SizesAreWidths, ShowsNegativeBubbles, BubbleScale; HorizontalErrorBars.
+
+**Office behaviour:** With a text among the x values the points stand at 1, 2, 3 and their labels say what the cells say. Labels stand beside an axis that crosses inside the plot. A bubble chart without sizes keeps ones.
 
 **Elements (9):** [`c15:bubble3D`](../format/namespaces/c15.md#c15bubble3d), [`c16:bubble3D`](../format/namespaces/c16.md#c16bubble3d), [`c:bubble3D`](../format/namespaces/c.md#cbubble3d), [`c:bubbleChart`](../format/namespaces/c.md#cbubblechart), [`c:bubbleScale`](../format/namespaces/c.md#cbubblescale), [`c:scatterChart`](../format/namespaces/c.md#cscatterchart), [`c:scatterStyle`](../format/namespaces/c.md#cscatterstyle), [`c:showNegBubbles`](../format/namespaces/c.md#cshownegbubbles), [`c:sizeRepresents`](../format/namespaces/c.md#csizerepresents)
 
@@ -3963,7 +4167,9 @@ Surface and contour charts with color bands.
 
 Category, value, date and series axes: scaling, tick marks, labels, number formats, gridlines, display units and where the axes cross.
 
-**Rendering:** Shared DrawingML renderer, as pptx `chart.axes`.
+**Rendering:** Shared DrawingML renderer, as pptx `chart.axes`; on sheets an axis of powers is crossed at 1, keeps the room of a number one power below its first, and a horizontal axis has steps of 3.78 font sizes at least. ChartAxis: Kind, BaseUnit, MajorTimeUnit, MinorTimeUnit, LabelOffset, LabelAlignment, ShowsLevels, TitlePlace, DisplayUnit with text and look, beside those of scripts 11 to 13 (bounds, units, logarithm, order, crossing, rotation, second axes).
+
+**Office behaviour:** Measured on pages: bars of 9 pt letters get six steps from 202 to 206 pt of width on and ten from 338 to 342, however wide the numbers. Bars below 1 hang down from the axis of powers.
 
 **Elements (38):** [`c15:numFmt`](../format/namespaces/c15.md#c15numfmt), [`c:auto`](../format/namespaces/c.md#cauto), [`c:axId`](../format/namespaces/c.md#caxid), [`c:axPos`](../format/namespaces/c.md#caxpos), [`c:baseTimeUnit`](../format/namespaces/c.md#cbasetimeunit), [`c:builtInUnit`](../format/namespaces/c.md#cbuiltinunit), [`c:catAx`](../format/namespaces/c.md#ccatax), [`c:crossAx`](../format/namespaces/c.md#ccrossax), [`c:crossBetween`](../format/namespaces/c.md#ccrossbetween), [`c:crosses`](../format/namespaces/c.md#ccrosses), [`c:crossesAt`](../format/namespaces/c.md#ccrossesat), [`c:custUnit`](../format/namespaces/c.md#ccustunit), [`c:dateAx`](../format/namespaces/c.md#cdateax), [`c:delete`](../format/namespaces/c.md#cdelete), [`c:dispUnits`](../format/namespaces/c.md#cdispunits), [`c:dispUnitsLbl`](../format/namespaces/c.md#cdispunitslbl), [`c:lblAlgn`](../format/namespaces/c.md#clblalgn), [`c:lblOffset`](../format/namespaces/c.md#clbloffset), [`c:logBase`](../format/namespaces/c.md#clogbase), [`c:majorGridlines`](../format/namespaces/c.md#cmajorgridlines), [`c:majorTickMark`](../format/namespaces/c.md#cmajortickmark), [`c:majorTimeUnit`](../format/namespaces/c.md#cmajortimeunit), [`c:majorUnit`](../format/namespaces/c.md#cmajorunit), [`c:max`](../format/namespaces/c.md#cmax), [`c:min`](../format/namespaces/c.md#cmin), [`c:minorGridlines`](../format/namespaces/c.md#cminorgridlines), [`c:minorTickMark`](../format/namespaces/c.md#cminortickmark), [`c:minorTimeUnit`](../format/namespaces/c.md#cminortimeunit), [`c:minorUnit`](../format/namespaces/c.md#cminorunit), [`c:noMultiLvlLbl`](../format/namespaces/c.md#cnomultilvllbl), [`c:numFmt`](../format/namespaces/c.md#cnumfmt), [`c:orientation`](../format/namespaces/c.md#corientation), [`c:scaling`](../format/namespaces/c.md#cscaling), [`c:serAx`](../format/namespaces/c.md#cserax), [`c:tickLblPos`](../format/namespaces/c.md#cticklblpos), [`c:tickLblSkip`](../format/namespaces/c.md#cticklblskip), [`c:tickMarkSkip`](../format/namespaces/c.md#ctickmarkskip), [`c:valAx`](../format/namespaces/c.md#cvalax)
 
@@ -3979,7 +4185,9 @@ Category, value, date and series axes: scaling, tick marks, labels, number forma
 
 Data labels: what they show, where they sit, leader lines, and labels taken from cells.
 
-**Rendering:** Shared DrawingML renderer, as pptx `chart.labels`.
+**Rendering:** Shared DrawingML renderer, as pptx `chart.labels`. ChartPoint.Label, LabelText, LabelLook, Caption, CaptionFormula and AddField (value, category, series, percent, size, range, cell), ChartSeries.LabelCells, LeaderLines; the newer kinds take single labels, too, but no text of their own for them (Excel's object model has none either). Held against Excel by scripts 37 and 39.
+
+**Office behaviour:** Labels from cells: c15:datalabelsRange with a cache, and a c:dLbl with fields for every point that shows. In the newer kinds a hidden label is a cx:dataLabelHidden, the others cx:dataLabel; counted are parts from the outside in (treemap, sunburst), bins (histogram), columns as drawn (Pareto), and in boxes all values ascending, then lower quartile, median, upper quartile and mean.
 
 **Elements (25):** [`c15:dLbl`](../format/namespaces/c15.md#c15dlbl), [`c15:datalabelsRange`](../format/namespaces/c15.md#c15datalabelsrange), [`c15:dlblFTEntry`](../format/namespaces/c15.md#c15dlblftentry), [`c15:dlblFieldTable`](../format/namespaces/c15.md#c15dlblfieldtable), [`c15:dlblFieldTableCache`](../format/namespaces/c15.md#c15dlblfieldtablecache), [`c15:dlblRangeCache`](../format/namespaces/c15.md#c15dlblrangecache), [`c15:layout`](../format/namespaces/c15.md#c15layout), [`c15:leaderLines`](../format/namespaces/c15.md#c15leaderlines), [`c15:showDataLabelsRange`](../format/namespaces/c15.md#c15showdatalabelsrange), [`c15:showLeaderLines`](../format/namespaces/c15.md#c15showleaderlines), [`c15:spPr`](../format/namespaces/c15.md#c15sppr), [`c15:txfldGUID`](../format/namespaces/c15.md#c15txfldguid), [`c16:dLbl`](../format/namespaces/c16.md#c16dlbl), [`c:dLbl`](../format/namespaces/c.md#cdlbl), [`c:dLblPos`](../format/namespaces/c.md#cdlblpos), [`c:dLbls`](../format/namespaces/c.md#cdlbls), [`c:leaderLines`](../format/namespaces/c.md#cleaderlines), [`c:separator`](../format/namespaces/c.md#cseparator), [`c:showBubbleSize`](../format/namespaces/c.md#cshowbubblesize), [`c:showCatName`](../format/namespaces/c.md#cshowcatname), [`c:showLeaderLines`](../format/namespaces/c.md#cshowleaderlines), [`c:showLegendKey`](../format/namespaces/c.md#cshowlegendkey), [`c:showPercent`](../format/namespaces/c.md#cshowpercent), [`c:showSerName`](../format/namespaces/c.md#cshowsername), [`c:showVal`](../format/namespaces/c.md#cshowval)
 
@@ -3995,7 +4203,9 @@ Data labels: what they show, where they sit, leader lines, and labels taken from
 
 Chart and axis titles, the legend and the manual layout of the chart's parts.
 
-**Rendering:** Shared DrawingML renderer, as pptx `chart.titleLegend`.
+**Rendering:** Shared DrawingML renderer, as pptx `chart.titleLegend`; on sheets a legend at the side breaks long names, and keys of bars beside those of lines are as wide. Chart.TitlePlace, PlotPlace, LegendPlace (ChartPlace), HiddenLegendEntries, ChartAxis.TitlePlace.
+
+**Office behaviour:** A key and its name take at most a third of the chart at the side; a longer name goes on in the next line, and every entry then takes the height of the highest.
 
 **Elements (18):** [`c:h`](../format/namespaces/c.md#ch), [`c:hMode`](../format/namespaces/c.md#chmode), [`c:layout`](../format/namespaces/c.md#clayout), [`c:layoutTarget`](../format/namespaces/c.md#clayouttarget), [`c:legend`](../format/namespaces/c.md#clegend), [`c:legendEntry`](../format/namespaces/c.md#clegendentry), [`c:legendPos`](../format/namespaces/c.md#clegendpos), [`c:manualLayout`](../format/namespaces/c.md#cmanuallayout), [`c:overlay`](../format/namespaces/c.md#coverlay), [`c:plotArea`](../format/namespaces/c.md#cplotarea), [`c:rich`](../format/namespaces/c.md#crich), [`c:title`](../format/namespaces/c.md#ctitle), [`c:w`](../format/namespaces/c.md#cw), [`c:wMode`](../format/namespaces/c.md#cwmode), [`c:x`](../format/namespaces/c.md#cx), [`c:xMode`](../format/namespaces/c.md#cxmode), [`c:y`](../format/namespaces/c.md#cy), [`c:yMode`](../format/namespaces/c.md#cymode)
 
@@ -4011,7 +4221,7 @@ Chart and axis titles, the legend and the manual layout of the chart's parts.
 
 The table of values drawn below the plot area.
 
-**Rendering:** Shared DrawingML renderer, as pptx `chart.dataTable`.
+**Rendering:** Shared DrawingML renderer, as pptx `chart.dataTable`. Chart.DataTable (ChartTable), DataTableText, DataTableLook.
 
 **Elements (5):** [`c:dTable`](../format/namespaces/c.md#cdtable), [`c:showHorzBorder`](../format/namespaces/c.md#cshowhorzborder), [`c:showKeys`](../format/namespaces/c.md#cshowkeys), [`c:showOutline`](../format/namespaces/c.md#cshowoutline), [`c:showVertBorder`](../format/namespaces/c.md#cshowvertborder)
 
@@ -4025,7 +4235,9 @@ The table of values drawn below the plot area.
 
 Shape and text properties on chart elements, chart styles and color styles.
 
-**Rendering:** Shared DrawingML renderer, as pptx `chart.formatting`.
+**Rendering:** Shared DrawingML renderer, as pptx `chart.formatting`. ShapeLook has Pattern (PatternFill), Gradient, Picture with PictureOptions (PictureLayout) and Transparency for every piece; ChartText.Stacked. Chart styles by their number and templates are left out.
+
+**Office behaviour:** Letters set for a whole chart go to all its pieces, titles times 1.2. A pattern said without colors takes that of the piece on white.
 
 **Elements (56):** [`c14:spPr`](../format/namespaces/c14.md#c14sppr), [`c14:style`](../format/namespaces/c14.md#c14style), [`c16:spPr`](../format/namespaces/c16.md#c16sppr), [`c:applyToEnd`](../format/namespaces/c.md#capplytoend), [`c:applyToFront`](../format/namespaces/c.md#capplytofront), [`c:applyToSides`](../format/namespaces/c.md#capplytosides), [`c:dPt`](../format/namespaces/c.md#cdpt), [`c:pictureFormat`](../format/namespaces/c.md#cpictureformat), [`c:pictureOptions`](../format/namespaces/c.md#cpictureoptions), [`c:pictureStackUnit`](../format/namespaces/c.md#cpicturestackunit), [`c:spPr`](../format/namespaces/c.md#csppr), [`c:txPr`](../format/namespaces/c.md#ctxpr), [`cs:axisTitle`](../format/namespaces/cs.md#csaxistitle), [`cs:bodyPr`](../format/namespaces/cs.md#csbodypr), [`cs:categoryAxis`](../format/namespaces/cs.md#cscategoryaxis), [`cs:chartArea`](../format/namespaces/cs.md#cschartarea), [`cs:chartStyle`](../format/namespaces/cs.md#cschartstyle), [`cs:colorStyle`](../format/namespaces/cs.md#cscolorstyle), [`cs:dataLabel`](../format/namespaces/cs.md#csdatalabel), [`cs:dataLabelCallout`](../format/namespaces/cs.md#csdatalabelcallout), [`cs:dataPoint`](../format/namespaces/cs.md#csdatapoint), [`cs:dataPoint3D`](../format/namespaces/cs.md#csdatapoint3d), [`cs:dataPointLine`](../format/namespaces/cs.md#csdatapointline), [`cs:dataPointMarker`](../format/namespaces/cs.md#csdatapointmarker), [`cs:dataPointMarkerLayout`](../format/namespaces/cs.md#csdatapointmarkerlayout), [`cs:dataPointWireframe`](../format/namespaces/cs.md#csdatapointwireframe), [`cs:dataTable`](../format/namespaces/cs.md#csdatatable), [`cs:defRPr`](../format/namespaces/cs.md#csdefrpr), [`cs:downBar`](../format/namespaces/cs.md#csdownbar), [`cs:dropLine`](../format/namespaces/cs.md#csdropline), [`cs:effectRef`](../format/namespaces/cs.md#cseffectref), [`cs:errorBar`](../format/namespaces/cs.md#cserrorbar), [`cs:extLst`](../format/namespaces/cs.md#csextlst), [`cs:fillRef`](../format/namespaces/cs.md#csfillref), [`cs:floor`](../format/namespaces/cs.md#csfloor), [`cs:fontRef`](../format/namespaces/cs.md#csfontref), [`cs:gridlineMajor`](../format/namespaces/cs.md#csgridlinemajor), [`cs:gridlineMinor`](../format/namespaces/cs.md#csgridlineminor), [`cs:hiLoLine`](../format/namespaces/cs.md#cshiloline), [`cs:leaderLine`](../format/namespaces/cs.md#csleaderline), [`cs:legend`](../format/namespaces/cs.md#cslegend), [`cs:lineWidthScale`](../format/namespaces/cs.md#cslinewidthscale), [`cs:lnRef`](../format/namespaces/cs.md#cslnref), [`cs:plotArea`](../format/namespaces/cs.md#csplotarea), [`cs:plotArea3D`](../format/namespaces/cs.md#csplotarea3d), [`cs:seriesAxis`](../format/namespaces/cs.md#csseriesaxis), [`cs:seriesLine`](../format/namespaces/cs.md#csseriesline), [`cs:spPr`](../format/namespaces/cs.md#cssppr), [`cs:styleClr`](../format/namespaces/cs.md#csstyleclr), [`cs:title`](../format/namespaces/cs.md#cstitle), [`cs:trendline`](../format/namespaces/cs.md#cstrendline), [`cs:trendlineLabel`](../format/namespaces/cs.md#cstrendlinelabel), [`cs:upBar`](../format/namespaces/cs.md#csupbar), [`cs:valueAxis`](../format/namespaces/cs.md#csvalueaxis), [`cs:variation`](../format/namespaces/cs.md#csvariation), [`cs:wall`](../format/namespaces/cs.md#cswall)
 
@@ -4041,7 +4253,7 @@ Shape and text properties on chart elements, chart styles and color styles.
 
 Rotation, perspective, depth and the walls and floor of 3D charts.
 
-**Rendering:** Shared DrawingML renderer, as pptx `chart.threeD`.
+**Rendering:** Shared DrawingML renderer, as pptx `chart.threeD`. Chart.RightAngleAxes, DepthPercent, HeightPercent, Perspective, Floor, SideWall, BackWall (ChartWall); ChartGroup.GapDepth, ChartSeries.Shape. Excel's double lines and its shading of cones are not drawn.
 
 **Elements (12):** [`c:backWall`](../format/namespaces/c.md#cbackwall), [`c:depthPercent`](../format/namespaces/c.md#cdepthpercent), [`c:floor`](../format/namespaces/c.md#cfloor), [`c:gapDepth`](../format/namespaces/c.md#cgapdepth), [`c:hPercent`](../format/namespaces/c.md#chpercent), [`c:perspective`](../format/namespaces/c.md#cperspective), [`c:rAngAx`](../format/namespaces/c.md#crangax), [`c:rotX`](../format/namespaces/c.md#crotx), [`c:rotY`](../format/namespaces/c.md#croty), [`c:sideWall`](../format/namespaces/c.md#csidewall), [`c:thickness`](../format/namespaces/c.md#cthickness), [`c:view3D`](../format/namespaces/c.md#cview3d)
 
@@ -4057,7 +4269,9 @@ Rotation, perspective, depth and the walls and floor of 3D charts.
 
 Trendlines with their equations and error bars.
 
-**Rendering:** Shared DrawingML renderer, as pptx `chart.analysis`.
+**Rendering:** Shared DrawingML renderer, as pptx `chart.analysis`; on sheets axes count trend lines drawn on, and categories stand empty behind the last or before the first. TrendlineLook, TrendlineText, SetTrendline, DeleteTrendline; HorizontalErrorBars, ErrorBarLook.
+
+**Office behaviour:** A trend line drawn on by 2 adds two categories, on a date axis the dates that follow; half a category fits beside the outer points; on marks only whole ones are drawn. Drawn back by two or more, the axis of values stands before the last empty one.
 
 **Elements (16):** [`c:backward`](../format/namespaces/c.md#cbackward), [`c:dispEq`](../format/namespaces/c.md#cdispeq), [`c:dispRSqr`](../format/namespaces/c.md#cdisprsqr), [`c:errBarType`](../format/namespaces/c.md#cerrbartype), [`c:errBars`](../format/namespaces/c.md#cerrbars), [`c:errDir`](../format/namespaces/c.md#cerrdir), [`c:errValType`](../format/namespaces/c.md#cerrvaltype), [`c:forward`](../format/namespaces/c.md#cforward), [`c:intercept`](../format/namespaces/c.md#cintercept), [`c:minus`](../format/namespaces/c.md#cminus), [`c:noEndCap`](../format/namespaces/c.md#cnoendcap), [`c:period`](../format/namespaces/c.md#cperiod), [`c:plus`](../format/namespaces/c.md#cplus), [`c:trendline`](../format/namespaces/c.md#ctrendline), [`c:trendlineLbl`](../format/namespaces/c.md#ctrendlinelbl), [`c:trendlineType`](../format/namespaces/c.md#ctrendlinetype)
 
@@ -4105,7 +4319,9 @@ Settings of pivot charts: the pivot table they follow, field buttons and formats
 
 The chart types added in Office 2016: waterfall, treemap, sunburst, histogram, Pareto, box and whisker, funnel and map.
 
-**Rendering:** Shared DrawingML renderer, as pptx `chart.ex`.
+**Rendering:** Made and changed through AddChart and Chart like the classic kinds (Xlsx/Charts/Extended*.cs): waterfall (ChartPoint.IsTotal, ChartGroup.ConnectorLines), funnel, treemap and sunburst (ChartSeries.ParentLabels), histogram and Pareto (ChartGroup.Bins), box and whisker (ChartSeries.Box), map (ChartSeries.Map); labels, titles, legend, axes with units, colors of points and parts, letters. Drawn by ChartRendererEx, on sheets by the rules of Excel's pages (ChartRendererExcel, some 170 charts printed), in a window with bars on its pixels (view/k-charts); a map only from the shapes its file keeps. Held against Excel by script 37 and the workbooks k-*. Left out: names of regions Excel would ask its service for.
+
+**Office behaviour:** Names _xlchart.v1.N (v2 for funnels, v5 for maps) hold the ranges, hidden in the workbook; the file is refused without a style and a color part, whose number is 395 (waterfall), 419, 410, 381, 366 (histogram, Pareto), 406 and 494 (map). Second and further series are hidden except in box charts. Through COM bins do nothing, and major unit, logarithm and order of an axis cannot be set. No values are kept beside the ranges.
 
 **Elements (118):** [`cx:address`](../format/namespaces/cx.md#cxaddress), [`cx:aggregation`](../format/namespaces/cx.md#cxaggregation), [`cx:artifact`](../format/namespaces/cx.md#cxartifact), [`cx:artifacts`](../format/namespaces/cx.md#cxartifacts), [`cx:axis`](../format/namespaces/cx.md#cxaxis), [`cx:axisId`](../format/namespaces/cx.md#cxaxisid), [`cx:binCount`](../format/namespaces/cx.md#cxbincount), [`cx:binSize`](../format/namespaces/cx.md#cxbinsize), [`cx:binary`](../format/namespaces/cx.md#cxbinary), [`cx:binding`](../format/namespaces/cx.md#cxbinding), [`cx:bindings`](../format/namespaces/cx.md#cxbindings), [`cx:binning`](../format/namespaces/cx.md#cxbinning), [`cx:catScaling`](../format/namespaces/cx.md#cxcatscaling), [`cx:chart`](../format/namespaces/cx.md#cxchart), [`cx:chartData`](../format/namespaces/cx.md#cxchartdata), [`cx:chartSpace`](../format/namespaces/cx.md#cxchartspace), [`cx:clear`](../format/namespaces/cx.md#cxclear), [`cx:clrMapOvr`](../format/namespaces/cx.md#cxclrmapovr), [`cx:copyright`](../format/namespaces/cx.md#cxcopyright), [`cx:copyrights`](../format/namespaces/cx.md#cxcopyrights), [`cx:dashboard`](../format/namespaces/cx.md#cxdashboard), [`cx:data`](../format/namespaces/cx.md#cxdata), [`cx:dataId`](../format/namespaces/cx.md#cxdataid), [`cx:dataLabel`](../format/namespaces/cx.md#cxdatalabel), [`cx:dataLabelHidden`](../format/namespaces/cx.md#cxdatalabelhidden), [`cx:dataLabels`](../format/namespaces/cx.md#cxdatalabels), [`cx:dataPt`](../format/namespaces/cx.md#cxdatapt), [`cx:entityType`](../format/namespaces/cx.md#cxentitytype), [`cx:evenFooter`](../format/namespaces/cx.md#cxevenfooter), [`cx:evenHeader`](../format/namespaces/cx.md#cxevenheader), [`cx:ext`](../format/namespaces/cx.md#cxext), [`cx:extLst`](../format/namespaces/cx.md#cxextlst), [`cx:externalData`](../format/namespaces/cx.md#cxexternaldata), [`cx:extremeValue`](../format/namespaces/cx.md#cxextremevalue), [`cx:f`](../format/namespaces/cx.md#cxf), [`cx:firstFooter`](../format/namespaces/cx.md#cxfirstfooter), [`cx:firstHeader`](../format/namespaces/cx.md#cxfirstheader), [`cx:fmtOvr`](../format/namespaces/cx.md#cxfmtovr), [`cx:fmtOvrs`](../format/namespaces/cx.md#cxfmtovrs), [`cx:geoCache`](../format/namespaces/cx.md#cxgeocache), [`cx:geoChildEntities`](../format/namespaces/cx.md#cxgeochildentities), [`cx:geoChildEntitiesQuery`](../format/namespaces/cx.md#cxgeochildentitiesquery), [`cx:geoChildEntitiesQueryResult`](../format/namespaces/cx.md#cxgeochildentitiesqueryresult), [`cx:geoChildEntitiesQueryResults`](../format/namespaces/cx.md#cxgeochildentitiesqueryresults), [`cx:geoChildTypes`](../format/namespaces/cx.md#cxgeochildtypes), [`cx:geoData`](../format/namespaces/cx.md#cxgeodata), [`cx:geoDataEntityQuery`](../format/namespaces/cx.md#cxgeodataentityquery), [`cx:geoDataEntityQueryResult`](../format/namespaces/cx.md#cxgeodataentityqueryresult), [`cx:geoDataEntityQueryResults`](../format/namespaces/cx.md#cxgeodataentityqueryresults), [`cx:geoDataPointQuery`](../format/namespaces/cx.md#cxgeodatapointquery), [`cx:geoDataPointToEntityQuery`](../format/namespaces/cx.md#cxgeodatapointtoentityquery), [`cx:geoDataPointToEntityQueryResult`](../format/namespaces/cx.md#cxgeodatapointtoentityqueryresult), [`cx:geoDataPointToEntityQueryResults`](../format/namespaces/cx.md#cxgeodatapointtoentityqueryresults), [`cx:geoEntity`](../format/namespaces/cx.md#cxgeoentity), [`cx:geoHierarchyEntity`](../format/namespaces/cx.md#cxgeohierarchyentity), [`cx:geoLocation`](../format/namespaces/cx.md#cxgeolocation), [`cx:geoLocationQuery`](../format/namespaces/cx.md#cxgeolocationquery), [`cx:geoLocationQueryResult`](../format/namespaces/cx.md#cxgeolocationqueryresult), [`cx:geoLocationQueryResults`](../format/namespaces/cx.md#cxgeolocationqueryresults), [`cx:geoLocations`](../format/namespaces/cx.md#cxgeolocations), [`cx:geoParentEntitiesQuery`](../format/namespaces/cx.md#cxgeoparententitiesquery), [`cx:geoParentEntitiesQueryResult`](../format/namespaces/cx.md#cxgeoparententitiesqueryresult), [`cx:geoParentEntitiesQueryResults`](../format/namespaces/cx.md#cxgeoparententitiesqueryresults), [`cx:geoParentEntity`](../format/namespaces/cx.md#cxgeoparententity), [`cx:geoPolygon`](../format/namespaces/cx.md#cxgeopolygon), [`cx:geoPolygons`](../format/namespaces/cx.md#cxgeopolygons), [`cx:geography`](../format/namespaces/cx.md#cxgeography), [`cx:headerFooter`](../format/namespaces/cx.md#cxheaderfooter), [`cx:idx`](../format/namespaces/cx.md#cxidx), [`cx:layoutPr`](../format/namespaces/cx.md#cxlayoutpr), [`cx:legend`](../format/namespaces/cx.md#cxlegend), [`cx:lvl`](../format/namespaces/cx.md#cxlvl), [`cx:majorGridlines`](../format/namespaces/cx.md#cxmajorgridlines), [`cx:majorTickMarks`](../format/namespaces/cx.md#cxmajortickmarks), [`cx:max`](../format/namespaces/cx.md#cxmax), [`cx:maxColor`](../format/namespaces/cx.md#cxmaxcolor), [`cx:mid`](../format/namespaces/cx.md#cxmid), [`cx:midColor`](../format/namespaces/cx.md#cxmidcolor), [`cx:min`](../format/namespaces/cx.md#cxmin), [`cx:minColor`](../format/namespaces/cx.md#cxmincolor), [`cx:minorGridlines`](../format/namespaces/cx.md#cxminorgridlines), [`cx:minorTickMarks`](../format/namespaces/cx.md#cxminortickmarks), [`cx:nf`](../format/namespaces/cx.md#cxnf), [`cx:numDim`](../format/namespaces/cx.md#cxnumdim), [`cx:numFmt`](../format/namespaces/cx.md#cxnumfmt), [`cx:number`](../format/namespaces/cx.md#cxnumber), [`cx:oddFooter`](../format/namespaces/cx.md#cxoddfooter), [`cx:oddHeader`](../format/namespaces/cx.md#cxoddheader), [`cx:offset`](../format/namespaces/cx.md#cxoffset), [`cx:pageMargins`](../format/namespaces/cx.md#cxpagemargins), [`cx:pageSetup`](../format/namespaces/cx.md#cxpagesetup), [`cx:parentLabelLayout`](../format/namespaces/cx.md#cxparentlabellayout), [`cx:percent`](../format/namespaces/cx.md#cxpercent), [`cx:plotArea`](../format/namespaces/cx.md#cxplotarea), [`cx:plotAreaRegion`](../format/namespaces/cx.md#cxplotarearegion), [`cx:plotSurface`](../format/namespaces/cx.md#cxplotsurface), [`cx:printSettings`](../format/namespaces/cx.md#cxprintsettings), [`cx:pt`](../format/namespaces/cx.md#cxpt), [`cx:regionLabelLayout`](../format/namespaces/cx.md#cxregionlabellayout), [`cx:rich`](../format/namespaces/cx.md#cxrich), [`cx:separator`](../format/namespaces/cx.md#cxseparator), [`cx:series`](../format/namespaces/cx.md#cxseries), [`cx:spPr`](../format/namespaces/cx.md#cxsppr), [`cx:statistics`](../format/namespaces/cx.md#cxstatistics), [`cx:strDim`](../format/namespaces/cx.md#cxstrdim), [`cx:subtotals`](../format/namespaces/cx.md#cxsubtotals), [`cx:tickLabels`](../format/namespaces/cx.md#cxticklabels), [`cx:title`](../format/namespaces/cx.md#cxtitle), [`cx:tx`](../format/namespaces/cx.md#cxtx), [`cx:txData`](../format/namespaces/cx.md#cxtxdata), [`cx:txPr`](../format/namespaces/cx.md#cxtxpr), [`cx:units`](../format/namespaces/cx.md#cxunits), [`cx:unitsLabel`](../format/namespaces/cx.md#cxunitslabel), [`cx:v`](../format/namespaces/cx.md#cxv), [`cx:valScaling`](../format/namespaces/cx.md#cxvalscaling), [`cx:valueColorPositions`](../format/namespaces/cx.md#cxvaluecolorpositions), [`cx:valueColors`](../format/namespaces/cx.md#cxvaluecolors), [`cx:visibility`](../format/namespaces/cx.md#cxvisibility)
 
@@ -4194,19 +4410,21 @@ Notes, form controls, OLE objects and header and footer pictures still keep thei
 
 | Feature | Priority | Difficulty | Status | Elements | Office notes |
 |---|---|---|---|---:|---:|
-| [Legacy drawing part and client data](#vml.clientData) | P1 | ●●○○○ | partial | 19 | 12 |
-| [VML shapes](#vml.shapes) | P1 | ●●●●○ | partial | 55 | 50 |
+| [Legacy drawing part and client data](#vml.clientData) | P1 | ●●○○○ | done | 19 | 12 |
+| [VML shapes](#vml.shapes) | P1 | ●●●●○ | done | 55 | 50 |
 | [HTML script anchors](#vml.scripts) | P3 | ●○○○○ | done | 4 | 0 |
 
 <a id="vml.clientData"></a>
 
 ### Legacy drawing part and client data
 
-`vml.clientData` · P1 · difficulty 2 · partial
+`vml.clientData` · P1 · difficulty 2 · done
 
 The link from a sheet to its VML drawing and the Excel data on each VML shape: object type, anchor cells, whether the object moves and sizes with the cells, is locked and printed, a formula its text comes from and how that text is aligned.
 
-**Rendering:** Read and written for notes; kept for controls.
+**Rendering:** Read and written for notes, form controls, ActiveX controls, embedded objects, lines to sign on and the controls of dialog sheets (LegacyShape.Field and Put, which keep the elements in the order of the schema). A shape is found by the number in its id, which the entry of a control, its settings and its hidden shape in the drawing share.
+
+**Office behaviour:** x:MoveWithCells and x:SizeWithCells say that the object does not move or grow with its cells. Of a list x:Page is the number of lines that show and x:Max that of the entries beyond them; a new drop-down list has 10 and 100, x:Dx is always 22. x:MultiSel has the numbers of the chosen entries, the last one first. x:FirstButton stands on the first option button of each group, also of one alone.
 
 **Elements (19):** [`x:legacyDrawing`](../format/namespaces/x.md#xlegacydrawing), [`xvml:Anchor`](../format/namespaces/xvml.md#xvmlanchor), [`xvml:AutoFill`](../format/namespaces/xvml.md#xvmlautofill), [`xvml:AutoLine`](../format/namespaces/xvml.md#xvmlautoline), [`xvml:AutoPict`](../format/namespaces/xvml.md#xvmlautopict), [`xvml:AutoScale`](../format/namespaces/xvml.md#xvmlautoscale), [`xvml:ClientData`](../format/namespaces/xvml.md#xvmlclientdata), [`xvml:DefaultSize`](../format/namespaces/xvml.md#xvmldefaultsize), [`xvml:FmlaTxbx`](../format/namespaces/xvml.md#xvmlfmlatxbx), [`xvml:JustLastX`](../format/namespaces/xvml.md#xvmljustlastx), [`xvml:LockText`](../format/namespaces/xvml.md#xvmllocktext), [`xvml:Locked`](../format/namespaces/xvml.md#xvmllocked), [`xvml:MoveWithCells`](../format/namespaces/xvml.md#xvmlmovewithcells), [`xvml:PrintObject`](../format/namespaces/xvml.md#xvmlprintobject), [`xvml:RecalcAlways`](../format/namespaces/xvml.md#xvmlrecalcalways), [`xvml:SizeWithCells`](../format/namespaces/xvml.md#xvmlsizewithcells), [`xvml:TextHAlign`](../format/namespaces/xvml.md#xvmltexthalign), [`xvml:TextVAlign`](../format/namespaces/xvml.md#xvmltextvalign), [`xvml:UIObj`](../format/namespaces/xvml.md#xvmluiobj)
 
@@ -4218,11 +4436,11 @@ The link from a sheet to its VML drawing and the Excel data on each VML shape: o
 
 ### VML shapes
 
-`vml.shapes` · P1 · difficulty 4 · partial
+`vml.shapes` · P1 · difficulty 4 · done
 
 Shapes in the older vector language VML: the boxes of notes, the frames of form controls and OLE objects and the pictures of headers and footers.
 
-**Rendering:** Header pictures are printed and the boxes of notes placed; frames of controls are not drawn.
+**Rendering:** The pictures of headers and footers are printed; the boxes of notes, form controls, ActiveX controls, embedded objects, lines to sign on and the frames of dialogs are read, drawn, made and changed (Objects/LegacyDrawing: each shape stays the text it is in the file until it is changed). What Excel does not write on sheets any more (arcs, curves, polylines, texts along a path) is kept and not drawn.
 
 **Elements (55):** [`o:FieldCodes`](../format/namespaces/o.md#ofieldcodes), [`o:LinkType`](../format/namespaces/o.md#olinktype), [`o:LockedField`](../format/namespaces/o.md#olockedfield), [`o:OLEObject`](../format/namespaces/o.md#ooleobject), [`o:bottom`](../format/namespaces/o.md#obottom), [`o:callout`](../format/namespaces/o.md#ocallout), [`o:clippath`](../format/namespaces/o.md#oclippath), [`o:colormenu`](../format/namespaces/o.md#ocolormenu), [`o:colormru`](../format/namespaces/o.md#ocolormru), [`o:column`](../format/namespaces/o.md#ocolumn), [`o:complex`](../format/namespaces/o.md#ocomplex), [`o:diagram`](../format/namespaces/o.md#odiagram), [`o:entry`](../format/namespaces/o.md#oentry), [`o:equationxml`](../format/namespaces/o.md#oequationxml), [`o:extrusion`](../format/namespaces/o.md#oextrusion), [`o:fill`](../format/namespaces/o.md#ofill), [`o:idmap`](../format/namespaces/o.md#oidmap), [`o:ink`](../format/namespaces/o.md#oink), [`o:left`](../format/namespaces/o.md#oleft), [`o:lock`](../format/namespaces/o.md#olock), [`o:proxy`](../format/namespaces/o.md#oproxy), [`o:r`](../format/namespaces/o.md#or), [`o:regrouptable`](../format/namespaces/o.md#oregrouptable), [`o:rel`](../format/namespaces/o.md#orel), [`o:relationtable`](../format/namespaces/o.md#orelationtable), [`o:right`](../format/namespaces/o.md#oright), [`o:rules`](../format/namespaces/o.md#orules), [`o:shapedefaults`](../format/namespaces/o.md#oshapedefaults), [`o:shapelayout`](../format/namespaces/o.md#oshapelayout), [`o:signatureline`](../format/namespaces/o.md#osignatureline), [`o:skew`](../format/namespaces/o.md#oskew), [`o:top`](../format/namespaces/o.md#otop), [`v:arc`](../format/namespaces/v.md#varc), [`v:background`](../format/namespaces/v.md#vbackground), [`v:curve`](../format/namespaces/v.md#vcurve), [`v:f`](../format/namespaces/v.md#vf), [`v:fill`](../format/namespaces/v.md#vfill), [`v:formulas`](../format/namespaces/v.md#vformulas), [`v:group`](../format/namespaces/v.md#vgroup), [`v:h`](../format/namespaces/v.md#vh), [`v:handles`](../format/namespaces/v.md#vhandles), [`v:image`](../format/namespaces/v.md#vimage), [`v:imagedata`](../format/namespaces/v.md#vimagedata), [`v:line`](../format/namespaces/v.md#vline), [`v:oval`](../format/namespaces/v.md#voval), [`v:path`](../format/namespaces/v.md#vpath), [`v:polyline`](../format/namespaces/v.md#vpolyline), [`v:rect`](../format/namespaces/v.md#vrect), [`v:roundrect`](../format/namespaces/v.md#vroundrect), [`v:shadow`](../format/namespaces/v.md#vshadow), [`v:shape`](../format/namespaces/v.md#vshape), [`v:shapetype`](../format/namespaces/v.md#vshapetype), [`v:stroke`](../format/namespaces/v.md#vstroke), [`v:textbox`](../format/namespaces/v.md#vtextbox), [`v:textpath`](../format/namespaces/v.md#vtextpath)
 
@@ -4256,14 +4474,19 @@ Features without elements of their own: the model, the formula language and its 
 | [Lossless round trip](#engine.roundTrip) | P0 | ●●●●○ | done | 0 | 0 |
 | [Values, types and precision](#engine.values) | P0 | ●●●○○ | done | 0 | 0 |
 | [Dates and times](#engine.dates) | P0 | ●●●○○ | done | 0 | 0 |
-| [Formula language (parsing and printing)](#engine.formulaLanguage) | P0 | ●●●●○ | partial | 0 | 0 |
+| [Formula language (parsing and printing)](#engine.formulaLanguage) | P0 | ●●●●○ | done | 0 | 0 |
 | [References](#engine.references) | P0 | ●●●●○ | done | 0 | 0 |
 | [Formula evaluation](#engine.evaluation) | P0 | ●●●●● | done | 0 | 0 |
+| [Working a formula out step by step](#engine.evaluateSteps) | P2 | ●●●○○ | done | 0 | 0 |
+| [Arrows of formula auditing and circles around invalid data](#engine.auditMarks) | P2 | ●●●○○ | done | 0 | 0 |
+| [Names put into formulas](#engine.applyNames) | P3 | ●●●○○ | done | 0 | 0 |
+| [Fill, Justify](#engine.justify) | P3 | ●●○○○ | done | 0 | 0 |
 | [Dependency tracking and recalculation](#engine.dependencies) | P0 | ●●●●● | done | 0 | 0 |
+| [Flash Fill](#engine.flashFill) | P2 | ●●●●○ | done | 0 | 0 |
 | [Dynamic arrays and spilling](#engine.dynamicArrays) | P1 | ●●●●● | done | 0 | 0 |
 | [LET and LAMBDA](#engine.lambda) | P1 | ●●●●○ | done | 0 | 0 |
 | [Math and trigonometry functions](#engine.functions.math) | P0 | ●●●○○ | done | 0 | 0 |
-| [Statistical functions](#engine.functions.statistical) | P0 | ●●●●○ | partial | 0 | 0 |
+| [Statistical functions](#engine.functions.statistical) | P0 | ●●●●○ | done | 0 | 0 |
 | [Financial functions](#engine.functions.financial) | P1 | ●●●●○ | done | 0 | 0 |
 | [Date and time functions](#engine.functions.dateTime) | P0 | ●●●○○ | done | 0 | 0 |
 | [Text functions](#engine.functions.text) | P0 | ●●●○○ | done | 0 | 0 |
@@ -4273,13 +4496,13 @@ Features without elements of their own: the model, the formula language and its 
 | [Engineering functions](#engine.functions.engineering) | P2 | ●●●○○ | done | 0 | 0 |
 | [Database functions](#engine.functions.database) | P2 | ●●○○○ | done | 0 | 0 |
 | [Compatibility functions](#engine.functions.compatibility) | P1 | ●●○○○ | done | 0 | 0 |
-| [Web functions](#engine.functions.web) | P3 | ●●○○○ | partial | 0 | 0 |
-| [Cube functions](#engine.functions.cube) | P3 | ●●●○○ | partial | 0 | 0 |
+| [Web functions](#engine.functions.web) | P3 | ●●○○○ | done | 0 | 0 |
+| [Cube functions](#engine.functions.cube) | P3 | ●●●○○ | done | 0 | 0 |
 | [Number format language](#engine.numberFormat) | P0 | ●●●●● | done | 0 | 0 |
-| [Text in cells](#engine.cellText) | P0 | ●●●●○ | partial | 0 | 0 |
+| [Text in cells](#engine.cellText) | P0 | ●●●●○ | done | 0 | 0 |
 | [Column widths and row heights](#engine.metrics) | P0 | ●●●●● | done | 0 | 0 |
 | [Font resolution and fallback](#engine.fonts) | P0 | ●●●●○ | done | 0 | 0 |
-| [Grid view for applications](#engine.grid) | P0 | ●●●●○ | partial | 0 | 0 |
+| [Grid view for applications](#engine.grid) | P0 | ●●●●○ | done | 0 | 0 |
 | [Print pagination](#engine.pagination) | P1 | ●●●●○ | done | 0 | 0 |
 | [Page and picture output](#engine.output) | P1 | ●●●○○ | done | 0 | 0 |
 | [Editing and reference adjustment](#engine.editing) | P1 | ●●●●○ | done | 0 | 0 |
@@ -4290,10 +4513,10 @@ Features without elements of their own: the model, the formula language and its 
 | [VBA projects and macro sheets (seam)](#engine.seam.vba) | P1 | ●●○○○ | partial | 0 | 0 |
 | [Power Query (seam)](#engine.seam.powerQuery) | P2 | ●●○○○ | partial | 0 | 0 |
 | [Data model and DAX (seam)](#engine.seam.dataModel) | P2 | ●●○○○ | partial | 0 | 0 |
-| [External data and real-time data (seam)](#engine.seam.connections) | P1 | ●●○○○ | partial | 0 | 0 |
-| [Online functions and linked data types (seam)](#engine.seam.online) | P2 | ●●○○○ | partial | 0 | 0 |
+| [External data and real-time data (seam)](#engine.seam.connections) | P1 | ●●○○○ | done | 0 | 0 |
+| [Online functions and linked data types (seam)](#engine.seam.online) | P2 | ●●○○○ | done | 0 | 0 |
 | [Add-in functions (seam)](#engine.seam.addIns) | P1 | ●●○○○ | done | 0 | 0 |
-| [Python in Excel (seam)](#engine.seam.python) | P3 | ●●○○○ | partial | 0 | 0 |
+| [Python in Excel (seam)](#engine.seam.python) | P3 | ●●○○○ | done | 0 | 0 |
 
 <a id="engine.model"></a>
 
@@ -4339,13 +4562,13 @@ Dates and times as serial numbers in the 1900 or the 1904 system, including the 
 
 ### Formula language (parsing and printing)
 
-`engine.formulaLanguage` · P0 · difficulty 4 · partial
+`engine.formulaLanguage` · P0 · difficulty 4 · done
 
 Turning formula text into a tree and back: A1 and R1C1 notation, relative, absolute and mixed references, structured and 3-D references, operators with their precedence including range, union and intersection, array constants, error literals and the prefixes newer functions carry in files.
 
-**Rendering:** Formulas/FormulaParser reads A1 formulas into a tree that keeps whitespace, FormulaWriter prints them as files store them and as Excel shows them in the user's language (German names and separators measured from Excel); typed ones are read as Excel reads them, with its corrections and refusals (`XlsxCheck functions`: 160,401 shown and 89,389 typed formulas as Excel's). R1C1 notation is read by INDIRECT only.
+**Rendering:** Formulas/FormulaParser reads A1 formulas into a tree that keeps whitespace, FormulaWriter prints them as files store them and as Excel shows them in the user's language (German names and separators measured from Excel); typed ones are read as Excel reads them, with its corrections and refusals (`XlsxCheck functions`: 171,197 shown and 95,053 typed formulas as Excel's). Formulas of up to 16,384 operators are read, as many as Excel has room for, and walked down their left side in loops. Cells named by numbers (R1C1, in German Z1S1) are a second way to write the same tree: ReferenceStyle on Formula, FormulaLocal, SetFormula, SetFormulaLocal, names and Address, Worksheet.ConvertFormula, FormulaToLocal and FormulaFromLocal between languages and styles; held against Excel on 9,199 questions, 5,000 of them formulas of all other questions put into R1C1 in both languages and back (`XlsxCheck r1c1`: 81 known to differ, named with their reasons in questions/r1c1/known.tsv).
 
-**Office behaviour:** Operator ranks, highest first: range `:`, intersection (blank), union `,`, sign, percent, power, `* /`, `+ -`, `&`, comparisons; all left-associative, the power too.
+**Office behaviour:** Operator ranks, highest first: range `:`, intersection (blank), union `,`, sign, percent, power, `* /`, `+ -`, `&`, comparisons; all left-associative, the power too. What is typed is read in A1 first; what that refuses is read whole with cells named by numbers, in the letters and brackets of the language; so is a formula whose LET or LAMBDA gives a name that is a cell's (`=LET(x1,1,x1+A1)`, where A1 is a name then). A distance that leaves the sheet goes around its edge (RC[-4] in column D is RC[16380]). Whole rows and columns come of corners only where both have a dollar sign or none (R1C1:R1048576C1 is C1, $A1:XFD$1 stays). R1, C, RC2 and in German Z1S1 are refused as names in both styles; R0C0, R1048577 and RCx are names, and a formula in R1C1 may hold the name A1, shown as 'A1' in the other style. In files such names carry the prefix _xlnm. A sheet whose name begins with a digit is typed without quotes too (`=2024!A1`, `=1.5!A1`, `=SUM(2024:2025!A1)`), but not right behind a sign (`=-2024!A1`); so is one named as rows and columns are in the user's letters, but not in English ones where the language has others (German takes `=Z1!A1`, refuses `=R1!A1`), nor as a logical value of the language. Shown, a sheet stands between quotes where its name reads as something else in that language and style ('Z'!A1 in German, Z!A1 in English; 'A1'!A1, by numbers A1!R1C1).
 
 <a id="engine.references"></a>
 
@@ -4355,7 +4578,7 @@ Turning formula text into a tree and back: A1 and R1C1 notation, relative, absol
 
 Everything a formula can point at: cells and ranges on any sheet, 3-D references across sheets, whole rows and columns, names, structured references into tables, spilled ranges and other workbooks.
 
-**Rendering:** Cells and ranges on any sheet, 3-D references, whole rows and columns, unions and intersections, names, table references, spilled ranges and the cached cells of other workbooks are values a formula works with; INDIRECT, OFFSET and INDEX build them while calculating. Still to do: the gaps named under links to other workbooks, and arrays of references inside array formulas.
+**Rendering:** Cells and ranges on any sheet, 3-D references, whole rows and columns, unions and intersections, names, table references, spilled ranges and the cached cells of other workbooks are values a formula works with; INDIRECT, OFFSET and INDEX build them while calculating. Still to do: arrays of references inside array formulas.
 
 <a id="engine.evaluation"></a>
 
@@ -4365,7 +4588,55 @@ Everything a formula can point at: cells and ranges on any sheet, 3-D references
 
 Computing a formula: coercion of arguments, propagation of errors, implicit intersection, lifting functions of single values over arrays, references as values and the functions that evaluate only the branch they need.
 
-**Rendering:** Calc/Evaluator*.cs walks the tree with the context Excel calculates in: a plain formula takes one value of a range, an array formula all of them. `XlsxCheck functions` holds 91,384 questions about functions, operators and conversions against Excel's answers and `XlsxCheck calc` the 148,226 formulas of the corpus; the few that differ are listed there.
+**Rendering:** Calc/Evaluator*.cs walks the tree with the context Excel calculates in: a plain formula takes one value of a range, an array formula all of them. `XlsxCheck functions` holds 92,730 questions about functions, operators and conversions against Excel's answers and `XlsxCheck calc` the 148,226 formulas of the corpus; the few that differ are listed there.
+
+<a id="engine.evaluateSteps"></a>
+
+### Working a formula out step by step
+
+`engine.evaluateSteps` · P2 · difficulty 3 · done
+
+Showing how a formula comes to its result, one operation at a time, with the part that is next marked and its value put in its place, and stepping into the cell a reference names (Excel's "Evaluate Formula").
+
+**Rendering:** Worksheet.EvaluateSteps gives a FormulaEvaluation: the text as it stands, the place of the part that is next, Evaluate with its value, StepIn with the cell it names. The steps are learned from one real run of the evaluator (branches not taken are never steps, ranges stay references inside functions, arrays are shown as constants, an empty cell as 0, cells of another workbook with its path and closed to StepIn). `XlsxCheck steps` works out the 11,437 formulas of a choice of the corpus in 25,218 steps: the last one is the cell's value, and 9,769 texts between, calculated as formulas, give the same.
+
+**Office behaviour:** Excel offers this only in a dialog, which no program can ask: the order and the look of the steps follow its help and the order of evaluation, not a measurement.
+
+<a id="engine.auditMarks"></a>
+
+### Arrows of formula auditing and circles around invalid data
+
+`engine.auditMarks` · P2 · difficulty 3 · done
+
+Arrows from the cells a formula reads and to the formulas that read a cell, drawn level by level; the way an error came; arrows to other sheets; circles around values that break the data validation. They lie on the sheet while the workbook is open and are not saved.
+
+**Rendering:** Worksheet.ShowPrecedents, ShowDependents, ShowErrors, NavigateArrow, ClearArrows, Arrows, CircleInvalid, ClearCircles and Circles (Xlsx/Auditing); SheetWindow draws them (Painting/WindowPainter.Traces.cs), macros have the members of Range and Worksheet. The order of the arrows, what a click more or less changes, what of a formula has arrows (names, intersections, spilled ranges, both branches of IF), which edits take them away and the places, widths and colors of the lines were measured through macros (tests/corpus/xlsx/questions/vba/vbacommands/01-arrows: 284 of 284 answers as Excel gives them). Decided without measuring: how the sign of another sheet, the heads and the dots look, and that there are at most 10,000 arrows on a sheet.
+
+**Office behaviour:** Excel draws the same.
+
+<a id="engine.applyNames"></a>
+
+### Names put into formulas
+
+`engine.applyNames` · P3 · difficulty 3 · done
+
+References in formulas are replaced by the names of the cells (Apply Names): single cells, ranges, and cells of a table whose rows and columns have names, named by what the two have in common.
+
+**Rendering:** Worksheet.ApplyNames with the options of the dialog (NameUse); Range.ApplyNames in macros, where a call without names means those defined last, as in Excel. A range without a name has names put in for its corners; the name of the formula's own row or column is left out where the formula takes one value. Checked by tests/corpus/xlsx/questions/vba/vbacommands/02-apply-names (276 of 276 answers as Excel gives them).
+
+**Office behaviour:** Excel changes the meaning of a formula where it leaves a name out: =C3*2 in C9 becomes =South*2, which spills. The engine does the same, for the option is Excel's.
+
+<a id="engine.justify"></a>
+
+### Fill, Justify
+
+`engine.justify` · P3 · difficulty 2 · done
+
+Texts in rows that follow each other are broken anew so that each row holds as many words as fit over the columns of a range.
+
+**Rendering:** Worksheet.Justify; Range.Justify in macros. Lines are measured in the font of the cell each comes into, with the room Excel leaves (tests/corpus/xlsx/questions/vba/vbacommands/03-justify: 230 of 230 answers as Excel gives them, with fonts of 8 to 24 points). Where the range has too few rows the caller says whether the text goes on below it.
+
+**Office behaviour:** Excel asks before the text goes on below the range; the engine has an argument for it.
 
 <a id="engine.dependencies"></a>
 
@@ -4376,6 +4647,18 @@ Computing a formula: coercion of arguments, propagation of errors, implicit inte
 A graph of which cells depend on which, so that a change recalculates only what it reaches and in a valid order; volatile functions, circular references with iteration, manual mode and recalculation on load.
 
 **Rendering:** Calc/Dependencies.cs and Calculator.Follow.cs: Recalculate reaches what depends on the changed cells through ranges, names, tables and spills (one change among 600,000 formulas takes about 15 ms), Calculate everything; volatile functions, circular references with and without iteration. Precedents and Dependents tell the graph (`XlsxCheck recalc`).
+
+<a id="engine.flashFill"></a>
+
+### Flash Fill
+
+`engine.flashFill` · P2 · difficulty 4 · done
+
+Filling a column by example: the cells already filled in say what is taken from the columns beside them.
+
+**Rendering:** Worksheet.FlashFill and FlashFillPreview, Range.FlashFill in macros (src/FreeSlate/Xlsx/Filling): the cheapest rule that explains the examples is looked for among parts of texts between places named in many ways (runs of letters, digits and capitals, signs, positions from both ends), constant texts, changed case and lists of words or initials; what each way costs was fitted to 698 questions put to Excel, of which 627 are answered alike (`XlsxCheck flashfill`, tests/corpus/xlsx/questions/flashfill).
+
+**Office behaviour:** Flash Fill knows texts alone: numbers and dates go by what their cells show, so that the month of 02.01.2003 is not found as "January". It reads the columns that hang together with the one to be filled, takes every filled cell as an example and refuses where one rule does not explain rows of the same build; rows built otherwise, a heading say, have a rule of their own. What it fills in looks as the first example, without its fill and borders, and texts that read as numbers stay texts where the example is one.
 
 <a id="engine.dynamicArrays"></a>
 
@@ -4397,6 +4680,8 @@ Local names inside a formula, anonymous functions as values, defined names that 
 
 **Rendering:** LET, LAMBDA with its optional parameters and ISOMITTED, names that hold a LAMBDA, recursion, and MAP, REDUCE, SCAN, BYROW, BYCOL and MAKEARRAY, held against Excel's answers.
 
+**Office behaviour:** A name given may be a cell's: `=LET(x1,1,x1+1)` is 2. Every cell of the formula is a name then, within and beside LET: `=LET(x1,A1,x1)` is #NAME?, kept as `LET(_xlpm.x1,_xlnm.A1,_xlpm.x1)` and shown as `=LET(x1,'A1',x1)`; with `$A$1` in it Excel refuses the formula (measured: questions/stored.tsv and questions/classes/entry05).
+
 <a id="engine.functions.math"></a>
 
 ### Math and trigonometry functions
@@ -4411,11 +4696,13 @@ Sums, products, rounding, powers, logarithms, trigonometry, matrices, random num
 
 ### Statistical functions
 
-`engine.functions.statistical` · P0 · difficulty 4 · partial
+`engine.functions.statistical` · P0 · difficulty 4 · done
 
 Counts, averages, extremes, ranks, percentiles, variance, regression and the probability distributions with their inverses; 83 functions of this category in ECMA-376 and the later ones with dotted names.
 
-**Rendering:** Names, stored prefixes and argument counts are in catalog/format/functions.md. All functions are in Calc/Functions, each held against Excel's answers to questions about it (tests/corpus/xlsx/questions). Still to do: FORECAST.ETS and its three companions.
+**Rendering:** Names, stored prefixes and argument counts are in catalog/format/functions.md. All functions are in Calc/Functions, each held against Excel's answers to questions about it (tests/corpus/xlsx/questions). FORECAST.ETS and its three companions (Smoothing, SmoothingModel, Timeline, SeasonFinder) were taken apart from Excel's answers to some 25,000 series; 995 questions in questions/ets agree to 12 digits and more. Not exact: the season found where none is given (98 % of 10,000 series, most of them made to lie on its limits; 97 % of 1,100 with a pattern, a trend and noise), the step of times that mix months with distances of 28 days, and which parameters are told where two of them fit to the last bit.
+
+**Office behaviour:** Excel smooths with an additive error, trend and season. It keeps the last points back (two fifths of them, at most ten, two seasons or a fifth) and takes the first of a fixed list of parameters (alpha .9, .5, .1, .002 and the like) whose forecast of them and fit of the rest have the least squares; a season needs seven tenths of its length in points and is filled up to three and a half seasons first. A trend that changes its mind over the second half is told as beta .001 and forecast as it began. The interval grows with the published variance of the model. Times go by the most frequent distance, months, quarters and years by the calendar; more than three missing in ten are #NUM!.
 
 <a id="engine.functions.financial"></a>
 
@@ -4455,7 +4742,7 @@ Searching, cutting, joining, replacing and converting text, in characters and in
 
 Looking values up, building references from text or offsets, and reshaping ranges; 18 functions of this category in ECMA-376 and later ones such as XLOOKUP, FILTER, SORT, UNIQUE and the stacking and slicing functions.
 
-**Rendering:** Names, stored prefixes and argument counts are in catalog/format/functions.md. All functions are in Calc/Functions, each held against Excel's answers to questions about it (tests/corpus/xlsx/questions).
+**Rendering:** Names, stored prefixes and argument counts are in catalog/format/functions.md. All functions are in Calc/Functions, each held against Excel's answers to questions about it (tests/corpus/xlsx/questions), FIELDVALUE and IMAGE with the rich values (questions/rich).
 
 <a id="engine.functions.logical"></a>
 
@@ -4511,21 +4798,21 @@ Older functions that newer ones with better names or accuracy replaced, such as 
 
 ### Web functions
 
-`engine.functions.web` · P3 · difficulty 2 · partial
+`engine.functions.web` · P3 · difficulty 2 · done
 
 FILTERXML, which is computed locally, and WEBSERVICE, which asks a server and therefore belongs to the online seam.
 
-**Rendering:** ENCODEURL and FILTERXML are calculated; WEBSERVICE belongs to the online seam.
+**Rendering:** ENCODEURL and FILTERXML are calculated; WEBSERVICE asks the sources of the workbook's connections (IConnectionSource.Fetch) once for each address and is #BUSY! until the answer is there (RecalculateAsync waits). IMPORTTEXT and IMPORTCSV read files of text through the same sources, again when everything is refreshed.
 
 <a id="engine.functions.cube"></a>
 
 ### Cube functions
 
-`engine.functions.cube` · P3 · difficulty 3 · partial
+`engine.functions.cube` · P3 · difficulty 3 · done
 
 Members, sets and values fetched from an OLAP cube or the data model; 7 functions of this category in ECMA-376.
 
-**Rendering:** Names, stored prefixes and argument counts are in catalog/format/functions.md. They return their cached values until a model provider is plugged in.
+**Rendering:** All seven are calculated over the workbook's data model and, where a program registers Workbook.CubeProvider, over other cubes; without one they keep the values of the file. RefreshCubes asks anew, and a changed model does by itself. Names, stored prefixes and argument counts are in catalog/format/functions.md.
 
 <a id="engine.numberFormat"></a>
 
@@ -4535,17 +4822,19 @@ Members, sets and values fetched from an OLAP cube or the data model; 7 function
 
 Turning a value and a format code into text: up to four sections with conditions and colors, digit placeholders, thousands and scaling, fractions, exponents, percent, date and time codes with elapsed time, text sections, literal and padded characters, locale and calendar tags, and the General format.
 
-**Rendering:** Formats/NumberFormat: sections, conditions, colors, digits, fractions, exponents, dates, elapsed time, texts and the calendars and digits of other languages (`XlsxCheck formats`: 76,767 of 76,871 texts as Excel's; `XlsxCheck shown`: the texts of 1,981 workbooks).
+**Rendering:** Formats/NumberFormat: sections, conditions, colors, digits, fractions, exponents, dates, elapsed time, texts (`XlsxCheck formats`: 76,767 of 76,871 texts as Excel's; `XlsxCheck shown`: the texts of 1,981 workbooks). Tags bring names of months and days in the languages of 338 regions, twenty sets of digits and thirteen calendars (Formats/Calendars, Numerals, LanguageDates; `questions/languages` and `questions/formats/tags`, 1,304 questions, all as Excel's). `ToLocal` and `FromLocal` turn a code into the notation of a culture and back: the letters of dates, the word for General and the colors in the language of the region (from Microsoft's articles, but for German not measured), its separators and its currency. Left: the calendars that follow the moon before 1960 and after 2050, and `[$-80000]MMMMM`, for which Excel gives a character U+0000.
+
+**Office behaviour:** The last 16 bits of a tag name a region, or its lowest 10 a language alone; above them stand a calendar (1 to 23) and a set of digits (1 to 20). Names Excel has no data for show in the user's language. Hungarian Excel files a date as `yyyy/\ m/\ d\.`: the separator is one sign, a blank behind it a character of its own.
 
 <a id="engine.cellText"></a>
 
 ### Text in cells
 
-`engine.cellText` · P0 · difficulty 4 · partial
+`engine.cellText` · P0 · difficulty 4 · done
 
 Laying out the text of a cell: alignment by value type, overflow into empty neighbours, wrapping, shrink to fit, indents, rotation, vertical text, and hash marks for a number that does not fit.
 
-**Rendering:** Painting/SheetPainter.Texts lays out the texts as Excel prints them (600 dpi) and as its window shows them; see style.alignment for what is left.
+**Rendering:** Painting/SheetPainter.Texts lays out the texts as Excel prints them (600 dpi) and as its window shows them, with SheetPainter.Order for letters from right to left, SheetPainter.Turned for turned and stacked ones and ReadingOrder for the order of signs; see style.alignment for what was measured and is not followed.
 
 <a id="engine.metrics"></a>
 
@@ -4565,17 +4854,21 @@ Converting stored column widths (in characters of the default font) and row heig
 
 Which font file draws a run of text when the named font is missing or lacks a glyph.
 
-**Rendering:** Shared with Word and PowerPoint, as pptx `engine.fonts`.
+**Rendering:** Shared with Word and PowerPoint, as pptx `engine.fonts`. In cells the signs their font lacks come from the fonts Excel takes (Xlsx/MissingGlyphs, measured with a sign of every script on the screen and on paper).
+
+**Office behaviour:** Excel takes kana and the signs of JIS from MS Gothic or MS Mincho, other Chinese ones from Microsoft JhengHei or PMingLiU, Hangul from Malgun Gothic or Batang (each by whether the cell's font has serifs), Thai from Tahoma, the scripts of India from Nirmala UI, Hebrew and Arabic from Times New Roman, Arial or Courier New (italic Arabic from Tahoma), mathematics from Cambria Math, symbols from Segoe UI Symbol and emoji from Segoe UI Emoji. Rows do not get higher by it.
 
 <a id="engine.grid"></a>
 
 ### Grid view for applications
 
-`engine.grid` · P0 · difficulty 4 · partial
+`engine.grid` · P0 · difficulty 4 · done
 
 Drawing any window of a sheet on demand: gridlines, headings, frozen panes, zoom, selection, hidden and grouped rows and columns, with hit testing from a point to a cell or object, so that an application can scroll and edit.
 
-**Rendering:** SheetWindow draws any window of a sheet as a scene (SVG, Skia) and tells what lies under a point, measured in pictures of Excel's window (`XlsxCheck view`): panes, headings, outline, selection, drawings, pivot and filter buttons, formulas instead of values. Right-to-left sheets, the page views and the marks of error checks are still to do.
+**Rendering:** SheetWindow draws any window of a sheet as a scene (SVG, Skia) and tells what lies under a point, measured in pictures of Excel's window (`XlsxCheck view`): panes, headings, outline, selection, drawings, pivot and filter buttons, formulas instead of values, the green corners of error checks, sheets from right to left, the page views (see sheet.views), boxes of notes, pictures behind the cells and chart sheets.
+
+**Office behaviour:** The green corner of a failed check is 6 pixels large and as many as the zoom makes of them, in a narrow column two less than it is wide; it lies over fills and the corner of a note, under texts and borders. In a row above a line of medium width or more the texts at the bottom and the row's number stand a pixel higher (as many as the zoom makes of it), texts of more lines two; the number stands on the baseline of the row's texts, turned ones not counted.
 
 <a id="engine.pagination"></a>
 
@@ -4586,6 +4879,8 @@ Drawing any window of a sheet on demand: gridlines, headings, frozen panes, zoom
 Cutting a sheet into pages: print area, manual and automatic breaks, scaling and fit to pages, repeated title rows and columns, page order, centering, headers and footers, and objects that cross a break.
 
 **Rendering:** Xlsx/Printing/SheetPrint cuts a sheet into the pages Excel prints, measured against its PDFs at 600 dpi (tests/corpus/xlsx/print, tools/XlsxCheck print): print areas, else A1 to the last cell that holds or shows something, automatic and manual breaks, scale and fit to pages, title rows and columns, page order, centering, columns and rows in printer pixels of the default font.
+
+**Office behaviour:** The last pages that show nothing of the sheet are not printed, blank ones before others are; a sheet with a print area or with print titles prints all of them. Headers, headings and gridlines do not make a page count, a formula without a text, a merged range or a number format that hides its value do (p-blankpages). On a sheet fitted to pages, breaks by hand count only in the direction whose number of pages is left open (p-fitbreaks).
 
 <a id="engine.output"></a>
 
@@ -4637,7 +4932,9 @@ Applying sort keys and filter criteria: the order of numbers, text, booleans, er
 
 Decimal, thousands and list separators, date and currency formats, and localized function names and error values for display and input. Files always hold the invariant forms.
 
-**Rendering:** Culture.cs with its parts: separators, the names of logical values and errors, month names, the order of dates, number formats and the function names of a language (Culture.German.cs: all 519 measured from a German Excel). English and German are complete, other cultures have their formats with English function names; others are added as tables.
+**Rendering:** `Culture.Get(name)`, or `Culture.Get(language, region)` for an Excel that speaks one language on a Windows set to another region (which of the two gives what cannot be measured with one installation). The region (Languages/regions.txt: 338 of them, from Windows' own data) gives separators, the currency, dates and times, names of months and days, the built-in formats and the notation of codes; the language (Languages/Language.cs and a small text for each) gives the names of functions, error and logical values, the parts of tables, the letters of R1C1, the separators in arrays, the words of CELL, INFO and of font styles in headers. German is measured from Excel (519 names). French, Spanish, Italian, both Portugueses, Dutch, Danish, Swedish, Norwegian, Finnish, Polish, Czech, Hungarian, Turkish and Russian have their names from Microsoft's articles, tied to the English ones by the articles' addresses; the same method gives 506 of 510 German names right. Where two sources differ, one name is written and both are read (`PMT=ANNUITET|AVDRAG`). Slovak, Romanian, Ukrainian, Greek, Croatian, Slovenian, the Baltic languages, Bulgarian, Indonesian and those of Asia and the Middle East keep English function names, as the addresses of their articles say; Catalan, Basque and Galician speak English throughout for want of a source. `XlsxCheck languages` shows all recorded formulas in all 36 languages and types them again, and tells names that collide; `small languages` does it with one formula for every function and the dates of all regions. Left: a name in doubt stays English (listed at the head of each text); the words of sheets, tables and error values that came after 2019 rest on single mentions; Excel's own names (Print_Area) are English.
+
+**Office behaviour:** A German Excel takes no `=Z` and no name Z, S, R, C, ZS or Z1S1 for a workbook's cells. A workbook that has such a name shows it between apostrophes (`='z'*2`, `Data!'z'`, `'z'(1)`), and so what goes on behind a number (`'z2x'`, `'zs1x'`, `'z1s99999'`), but not ZA, Z0, Z1048577 or S99999X, which name no row and no column. It does not take these back as it shows them (typed, `='z'*2` is refused where nobody gave the name; where a workbook has it, which a German Excel does not even open, the engine takes it), and `=z*2` is `=30:30*2` in row 30. LET and LAMBDA may give any of them as they are (`=LET(z;1;z+1)`), but none that is a cell by its numbers in the language it is typed in (R1, C1, RC1 in English, Z1, S1, ZS1 in German, which takes R1), nor a logical value of the language (measured: questions/languages/10, questions/r1c1/typed.tsv). TRUE typed in German is a name nobody has defined, and so are the English names of functions that have a German one (`=SUM(1;2)` is #NAME? and stays SUM in every language); a file has the prefix _xludf. before such a function.
 
 <a id="engine.fidelity"></a>
 
@@ -4655,9 +4952,11 @@ Comparing the engine with Excel: recalculated values cell by cell, column widths
 
 `engine.seam.vba` · P1 · difficulty 2 · partial
 
-A macro-enabled workbook carries a binary VBA project, code names on the workbook and its sheets, macros assigned to controls and shapes, and possibly Excel 4 macro sheets. The engine keeps all of it and runs none of it.
+A macro-enabled workbook carries a binary VBA project, code names on the workbook and its sheets, macros assigned to controls and shapes, and possibly Excel 4 macro sheets.
 
-**Rendering:** Kept byte for byte and run by nobody. What a macro host needs is there: ReadPart gives the project (/xl/vbaProject.bin) and CodeName the names macros call the workbook and its sheets by; a function no built-in, name or LAMBDA answers goes to the functions a host registers (RegisterFunction), and where nobody answers the cell keeps the value the file gives it; every read of a cell by a formula passes one place (Calculator.Read); Evaluate calculates any formula, and History takes back what a macro changed. The events of the object model (open, change, calculate, click) are for the application to raise, which makes the changes. Running the code is still to do.
+**Rendering:** As files: Workbook.Macros is the project (VbaProject) with its name, constants, references of every kind, protection, signatures and modules, and AddMacros begins one. The code of a module is what Excel's editor shows, the attributes of the module and its procedures are properties beside it (Description, ShortcutKey), and a dialog has its controls with the properties VBA knows them by. A project nobody changed is written as it was; a changed one without its compiled form, which Excel makes anew, and without its signatures. The modules behind sheets go along when these are copied, moved to another workbook and deleted, and every change is a step of the history. Saved in .xlsm, .xltm, .xlam, .xlsb and .xls and read out of all of them; their writers find the project among the parts (SavedParts) and as the storage these files have (MacroStorage). Modules are exported and imported as the editor does it (.bas, .cls, .frm with .frx); VbaProject.Read takes the projects of documents and decks as well (src/FreeSlate/Vba/Storage and Vba/Forms). Checked by XlsxCheck vba-files (148 projects of the collections, one of them damaged and refused, and 659 controls on sheets, pages and slides), small macros, small dialogs and vba-excel, where Excel opens, runs and saves what the engine wrote (1,902 answers, all as written). Signatures are judged and never made, and whether their signer is trusted is not told; those of documents of Word 97 to 2003 are not read. Running: macros run where the program lets them (Workbook.Macros.Enable, Run and RunAsync) or in an ExcelApplication, the program a macro sees with all workbooks open in it. That opens, makes, saves and closes workbooks with their events, tells macros what a user does (EnterAsync, ChangeAsync, SelectAsync, ActivateAsync, DoubleClickAsync, PressAsync, and ClickAsync for the macro of an object, which SheetWindow.Release names), lists the macros with their keys, installs add-ins, runs what OnTime asks for (RunDueAsync) and does what its own menus and bars hold. Whatever reaches beyond the workbooks goes through IExcelHost, which refuses by default: whether macros of a file may run at all, questions, files, printing, dialogs, links. A run is one step of the history. Functions of modules and add-ins calculate in formulas with ranges, arrays, dates and errors, change nothing there and are calculated anew when what they read or their code changes; other functions no built-in, name or LAMBDA answers go to those a host registers (RegisterFunction), and where nobody answers the cell keeps the value the file gives it. The library knows all types, members and enumerations of Excel, Office and the editor by their names, kinds and arguments (src/FreeSlate/Resources), so that every program compiles that names them; what is not done raises error 445 with the member's name. Done are Application, WorksheetFunction, Workbooks, Workbook, Sheets, Worksheet, Window, Names, properties of documents, CustomViews, Watches, AddIns, CommandBars, FileDialog, AllowEditRanges, Range with all its members, Font, Interior, Borders, Style, DisplayFormat, CellFormat, Comment, CommentThreaded, Hyperlink, Validation, FormatConditions of every kind, Sort, AutoFilter, ListObject, TableStyle, SparklineGroup, PageSetup, page breaks, Outline, Errors, Scenarios and NamedSheetViews (Vba/Cells). What is drawn and what is fetched has its objects for macros in src/FreeSlate/Xlsx/Vba (Drawings, Charts, Pivot, Queries): Shapes, Shape and ShapeRange with groups, freeforms and their nodes, connectors, callouts, TextFrame, TextFrame2 and TextRange2, fills, lines, shadows and the other effects, pictures and theme colors; the old collections (Buttons, CheckBoxes, DropDowns, TextBoxes, Pictures, DrawingObjects and their like) and ControlFormat with form controls, OLEObjects with embedded files, notes as shapes (NoteBox), and the clipboard of all of them (Cut, Copy, CopyPicture, Paste); ChartObjects, Shapes.AddChart2, Charts and Chart with series, points, labels, trend lines, error bars, axes, titles, groups and ChartFormat; PivotCaches, PivotTables, fields, items, filters, calculated fields and items, and the way to them from cells (Range.PivotTable, PivotCell, Group, ShowDetail); SlicerCaches, Slicers and timelines, of pivot tables, tables and the data model; Workbook.Model with its tables, relationships and measures, CubeFields and ConvertToFormulas; QueryTables, Connections, Queries and RefreshAll; XmlMaps with import and Range.XPath, themes, several windows of a workbook. What a macro draws, charts, pivots and queries is one step of the history, once that has begun (History.Begin). A member that is not done raises error 445 with its name, and XlsxCheck vba-members counts them. Checked by the questions in questions/vba/vbaexcel3 (5,636 answers as Excel gives them, 198 otherwise: details, and lines behind one that differs) and small "drawn by macros". The objects of charts follow the documentation and the engine's own charts; Excel was not asked questions about them. A text file of a query table is read from the files the host has for macros, any other source answers through Connections.Sources, and Chart.Export asks the host (IExcelHost.DrawChart). Missing for macros: SmartArt, 3-D models, shapes inside charts, documents of other programs made anew, sets and calculated members of cubes, changes to the styles of slicers and timelines, a sheet in front and a selection for each window. The interpreter is in src/FreeSlate/Vba (Syntax, Compiling, Runtime), the objects are in src/FreeSlate/Xlsx/Vba. Checked by XlsxCheck vba (51 modules with Excel's answers in tests/corpus/xlsx/questions/vba/vbaexcel1 and vbaexcel2), vba-members (what of the library is done), vba-corpus (what the programs of the collections use of it) and small vba-excel. The XML programs keep in customXml/ is Workbook.CustomXml (parts by number and namespace, their XML, schemas; Excel's own parts are not shown) and CustomXMLParts for macros: nodes found with XPath and changed, prefixes, errors, the events of the collection, and the three parts every workbook has (questions/vba/macrorest: 674 of 679 answers as Excel; small custom-xml). Schemas are known by their namespaces, nothing is checked against their text. Range.CopyFromRecordset takes any object of the program with the members the record sets of ADO have (EOF, MoveNext, Fields with Count and Item), Modules.Add makes a module as Excel 5 did, which Sheets does not count here, and Workbooks.Add makes workbooks of one chart sheet or macro sheet, called like that sheet (small macro-rest). Macros of Excel 4 run as well (sheetkind.macroSheets), and dialog sheets are shown (sheetkind.dialogSheets). Missing: document inspectors, Range.AutoFormat and pictures of headers. Dialogs run: the library of Microsoft Forms with its 29 classes (1,034 members, three of them refused), the controls as they work, the painter and what the mouse and the keys do are in src/FreeSlate/Vba/Dialogs, for every program of Office. A host gets a FormWindow (IVbaHost.ShowForm), draws its Render, a scene of vectors in any size, and passes the mouse and the keys on; the macro waits meanwhile. Checked by the questions in questions/vba/vbaforms (3,620 of 3,637 answers as Excel gives them), by XlsxCheck dialogs (31 pictures of Excel's dialogs, mean difference 1.7 of 255, most of it the smoothing of letters) and small shown-dialogs. As a language: VbaMachine compiles the modules, a procedure when it is first called as Excel does, and runs them on a stack of its own: a run can wait for its host (RunAsync), be stopped, be given a limit of steps, and be paused at breakpoints, single steps and errors, with the calls, their variables, and lines evaluated where it stands (VbaPause). Compile tells all errors of all modules with their places, in the order Excel finds them. A program describes objects of its own in a line for each member (VbaLibrary, VbaType; a page of comments stands at VbaObject). A macro does nothing outside the workbook unless IVbaHost lets it: messages, printing, files (VbaMemoryFiles, VbaFolderFiles), programs, CreateObject, Declare are refused by default. The libraries VBA and stdole have what programs see of them by their type libraries, but for the events of fonts; Scripting (Dictionary, FileSystemObject), VBScript.RegExp, ADODB.Stream and the lists of .NET are written anew (Vba/Library), the last after their documentation. For an editor, VbaEditor gives the tokens of a line, writes lines as Office's editor does when they are left, lists the procedures and what may follow a dot or stands in a call. Checked by XlsxCheck vba (36 files of questions with Excel's answers: 35,113 of 35,195 the same, 45 close, 37 otherwise, each looked at), vba-lines (2,200 of 2,209 lines written as Excel saves them), vba-parse (692 of 698 modules of the collections read; the others hold mistakes, or a Basic that is not Office's), vba-speed, and the steps vba-objects, vba-lists, vba-editor and vba-debug of small. LongPtr is LongLong; objects that hold each other stay until the program is reset, as in Excel. Macros that write macros: where the program trusts them (ExcelApplication.TrustsProjects, off as in Excel) Workbook.VBProject and Application.VBE give the project with its components, the lines of their modules, the properties, the designer of a dialog with its controls, the references, and the empty procedures of events (Vba/Project). What is new or changed runs at once, a module that runs goes on with its old code until its last run has ended (VbaMachine.Renewing). Modules are exported to and imported from the files of the host. Checked by small vba-project; the windows, bars and add-ins of the editor are refused.
+
+**Office behaviour:** A sheet added to a workbook with macros has no module and no code name until the editor is opened. The copy of a sheet that has a module gets a copy of it, named by the next free number (Data2 for Data1, Data12 for Data9 beside Data10 and Data11, Sheet008 for Sheet007); where the name would be longer than 31 signs Excel does not copy the sheet. The project, its modules and its libraries share their names, and a letter is whatever the code page has beyond ASCII, also "€". A signature is that of the project: other cells, another name of a sheet, a sheet more leave it, a sheet with a module copied or deleted takes it. VBASigned is true for every signature the file has, also for one that does not hold. Signatures of the third generation cover the identifiers of libraries in UTF-16, and the end of the last line of a module begins no further line for them, both other than [MS-OVBA] 2.4.2 says: so all 19 signatures of the add-ins that come with Excel hold. Running: Auto_Open is not run for a workbook a macro opens. Before saving, closing or printing all procedures of the event are asked, each told what those before it said. An error in a macro called by Application.Run ends all macros, whatever its caller says On Error. ScreenUpdating and DisplayAlerts are as before when a macro ends. MATCH, VLOOKUP, HLOOKUP, LOOKUP, SEARCH and the criteria of COUNTIF give #VALUE! for texts of more than 255 characters; FIND, XMATCH and XLOOKUP take them. Evaluate takes 255 characters and gives a row as an array of one dimension. A custom view is not made, shown or deleted while the workbook has a table. Excel compiles a procedure when it is called for the first time and tells one error: of the first line with one, what does not read before what does not fit, the arguments of a call before the procedure, a value before what takes it. The result of an operator goes by the types: Integer * Integer overflows at 32,768, that of two Variants becomes a Long or a Double; with + a text beside a number is a number, beside a text a text. CInt, Round and the like go to the even number at a half. What stands in parentheses behind a Variant is a variable: it goes ByRef and can be read into. An object of a class ends with its last reference, before the next statement. Endless recursion ends in error 28. Ten million rounds of x = x + i * 0.5 take Excel 0.06 s and the engine 0.24 s, half a million letters joined one by one 4.5 s and 0.05 s. A dialog shown for the first time raises Enter of its first control, Layout and Activate in this order; one that is unloaded QueryClose, what leaving the control with the keys raises (BeforeUpdate, AfterUpdate, Exit), and Terminate. A click takes the focus first and raises MouseDown, MouseUp, Change, Click, BeforeUpdate and AfterUpdate on a check box; the button Enter pushes gets the keys as by a click. A value goes to the cell of its control before BeforeUpdate is raised. Places are kept in hundredths of a millimeter and drawn at whole pixels. The same member gives another error number through a variable As Object (5) than through one of its type (-2147024809); objects of dialogs give the second both ways. Macros see the names of new objects in English ("Rectangle 1") where the file has them in the user's language. QueryTables.Add makes a table that counts at once and has no ResultRange before the first Refresh; deleting it takes the connection of its text file along, and a connection that is deleted while a table uses it is counted no more. PivotTableWizard makes tables of version 0, and no table can be older than its cache. A protection keeps which cells are locked whatever it allows; where it allows formats, MergeCells merges and Merge does not. UserInterfaceOnly frees macros from it, but not from the refusals of AddComment, Validation.Add, FormatConditions.Add, Hyperlinks.Delete and Sort. A filter of values leaves the other axis of a pivot table its items, also where nothing is left; a formula of a calculated field that names no field adds nothing and raises nothing.
 
 <a id="engine.seam.powerQuery"></a>
 
@@ -4667,7 +4966,9 @@ A macro-enabled workbook carries a binary VBA project, code names on the workboo
 
 Queries written in the M language sit in a binary mashup part; their results are ordinary tables with connections. Kept, and shown as last loaded.
 
-**Rendering:** Must stay pluggable later: a refresh asks a query provider with the stored query for rows and writes them to the target table like any other edit.
+**Rendering:** As a language: src/FreeSlate/Mashup evaluates M and needs nothing of a workbook. MashupFormula is a formula and MashupSection a document of queries, both with their trees and with errors that tell their place; what changes them (SetStep, AddStep, RemoveStep, RenameStep, RenameOuter; Add, SetFormula, Remove, Rename) leaves the rest of the text as it was written. MashupEngine evaluates: a value is worked out when somebody asks for it, and once; lists and tables are streams; an error stays in the field it happened in. Recursion without end, lists without end and want of memory end in an error of the formula and never in one of the process, and a run is cancelled by its token. The clock, the time zone, the region and everything outside come from IMashupHost, which gives nothing by itself. Values are public (MValue and its kinds): an application builds its own, and functions too (MFunction.Of). The library has all 860 names Excel has; one of them, Pdf.Tables, is not there yet, and a call of it says so. All of Table.* is there: a table is a stream of rows that knows what it was made of, so that a step looks at the rows and columns it needs, and a million rows are filtered, grouped, joined or sorted in seconds. Texts, XML, JSON, pages of the web and workbooks are read by the engine's own readers (Csv.Document, Xml.Tables, Html.Table, Web.Page, Excel.Workbook, which reads .xls, .xlsb and .ods too); files, folders, addresses and the workbook the formulas stand in come from the host (ReadFile, ReadFolder, Send, CurrentWorkbook), and so does what the 54 connectors give (Connect, NativeQuery), for which MashupTables makes tables of a program's own values or of what a database reader gives. How 605 regions write numbers and dates is a table of the engine's (Resources/mashupRegions.bin, made from Excel's answers). Words are ordered by the alphabets of the system, with accents, scripts, Arabic letters, kana and signs as measured (Culture.Accents, Culture.Scripts), in the sorts and comparisons of cells too. Checked by XlsxCheck m against Excel: of 13,511 expressions in tests/corpus/xlsx/questions/m 13,335 have the same value, type, metadata and reason of error, 130 differ for reasons that stand in known.tsv, and to 46 Excel gave no answer; for addresses the check opens a small site of its own that Excel reads. Without Excel by small m, m-tables, m-sources, m-odata and m-sql, and by 400,000 expressions with random changes, which neither hang nor break it. OData.Feed (Sources/ODataSource, ODataModel) reads services of the versions 3 and 4 of the protocol that answer in JSON, over the host's Send: what one offers, sets of entities page by page as far as somebody looks, one entity, functions, values; what an entity leads to is asked for when it is opened, and steps on such a table are worked out here and not by the service. SqlExpression.ToExpression (Sources/SqlSyntax, SqlFormula) writes a statement as Excel does, and having, between, like, union and others that Excel does not get through in the same way. Left: Pdf.Tables; the names and descriptions Microsoft gives the types and functions of its library are its texts and not here; Binary.Compress gives other bytes than Excel for the same content; rare letters, and Korean beside Chinese in East Asia, stand elsewhere than Windows has them. In the workbook: Workbook.Queries (src/FreeSlate/Xlsx/Queries) reads and writes the part with the queries ([MS-QDEFF]: package, permissions, metadata, bindings) and keeps it byte for byte where nothing changes. Add, Rename, Delete, Formula, Description, Steps, Parameter, groups, what the last load brought (LastResult, LastRows, LastErrors, LastColumns, LastLoaded). Query.Load is "Load To": a table, a plain range, a pivot table, only a connection; Refresh runs the queries through MashupEngine, over the workbook's own tables and names (Excel.CurrentWorkbook) as they stood before the refresh. Files, addresses and databases asked in their own language come from Workbook.Connections.Sources, as for connections (QueryHost, ConnectionRequest.Function); a program that knows folders, headers of answers or the tables of a database derives from QueryHost. Workbook.Queries.Evaluator takes another evaluator. Checked by 45-queries and 46-refreshing of `XlsxCheck make`, `XlsxCheck small queries`, `small refreshing` and `small m-refresh`, `XlsxCheck queries excel`, in which Excel lists and refreshes the queries of the engine's files, and `XlsxCheck queries --damage`. Loading into the data model is Queries/ModelLoading. RefreshAsync and LoadAsync never wait in the thread: where a source answers late the evaluation is given up, the answer awaited and the query evaluated again with it at hand (MashupEngine.RunAsync, Mashup/Sources/MashupAnswers); the queries of a refresh wait side by side, what several of them want is asked for once, and rows that lead to a file or address each ask for up to 32 at a time (Sources/Ahead). Checked by `XlsxCheck small waiting`, whose source answers on the thread that asks. Query.Preview and QueryStep.Preview (Queries/Previewing) are what the editor shows of a step before anything is loaded: the first 1,000 rows or as many as asked for, cells with their text, value, error or an expression that leads into the table, list or record there (QueryPreview.Link, Open), and a profile of each column over these rows or all: valid, error, empty, distinct, unique, the most frequent values, least, greatest, average and deviation as Table.Profile has them. Checked by `XlsxCheck small preview`. Query.Edit writes steps as the editor does (Queries/QueryEditor): a method for each command of its ribbon that writes one puts it behind the chosen step, with the name in the workbook's language, German or English, and the form Excel gives it; further columns renamed, filtered, sorted or given types go into the same step. What a command needs to know of the table, its columns, their types, the parts of a text, it takes from the preview. Types are told from the first 200 rows. Queries.AddFromTable, AddFromName, AddFromText, AddFromWorkbook, AddFromFolder, AddReference and Duplicate write the first steps of a query as "Get Data" does. Checked by `XlsxCheck small queryeditor`, which evaluates each step, and by questions/m/qe-steps.txt, where Excel gives the same for 78 of the formulas; the editor itself cannot be asked by a program, so the names and forms follow files, the documentation and what is known of it.
+
+**Office behaviour:** The older implementation of OData.Feed, which a formula without options gets, gives a length of time without its days, a list where several values with properties stand together, and for "Customers(1)/Orders" all orders there are; the one named "2.0", which the dialog writes, does none of this. A single entity another one leads to is a record even where there is none. SqlExpression.ToExpression forgets the star where a column stands beside it, puts rows in order by a column it has just renamed, and writes joins that Table.Join refuses for tables that come from no database. Excel evaluates formulas in programs of its own, 32 bits wide, by .NET Framework's rules: halves are rounded up, texts are compared by their characters unless a comparer is given, and List.Sort is not stable, for equal items change places from 17 items on as Array.Sort has it. A name that means nothing is an error only for whoever asks for its value, and a query sees itself also without @. The name of a query has no point in it: Queries.Add refuses it. Expression.Evaluate sees no query. A date is read by the region's own patterns whatever it looks like, else a text that looks as if it told a time is none: "11 december 2024" is no date in Finland's Swedish, whose afternoon is "em". Words are ordered as in cells, by letters, then accents, then case; the order of scripts is one in all 605 regions, Latin, Greek, Cyrillic, then kana, Hebrew, Arabic and the scripts of India, Hangul and Chinese last; French looks at accents from the end of the word; the marks that repeat a character are that character ("a", U+30FC equals "aa"). Binary.InferContentType takes what is shorter than 64 KB as whole and tells UTF-16 with the higher byte first as code page 12001. Texts are alike (Table.FuzzyJoin) by the mean of two shares, of the words of one text that are in the other and of all words, where a word counts by the logarithm of how few rows have it, and one that is written otherwise costs the more, the more of its letters are others; a word is taken for at most ten others, and from a threshold of 0.8 on some pairs are missed, as it seems by chance. An address is asked for once in a run, errors excepted; Web.Contents hands on the bytes, and the character set an answer names counts for nothing. In files: one formula that is no M, or a member that is there twice, makes Excel list no query at all. Renaming a query carries along the formulas that use it and is refused where a step of that name would hide it. The bindings that prove the permissions are made by the user's Windows: Excel sets the levels of privacy back for files of other programs. A new query is put on a sheet of its own before the one in front, at A1, in a table named like the query. A value that does not fit the type of its column is an error, an empty cell that counts among the errors; columns of lists, records, tables, functions, types and binaries are left out. "Refresh All" works out all queries over the workbook as it was, and then puts them down.
 
 <a id="engine.seam.dataModel"></a>
 
@@ -4677,27 +4978,29 @@ Queries written in the M language sit in a binary mashup part; their results are
 
 The in-memory data model with its tables, relationships and DAX measures is a binary part. Pivot tables and cube functions on it show their cached results.
 
-**Rendering:** Must stay pluggable later: pivot caches and cube functions ask a model provider for values and fall back to the cached ones when there is none.
+**Rendering:** The part is read and written (Model/ModelFile, Model/Storage, after [MS-XLDM]): tables, columns of every type with their formats, categories, orders and formulas, measures, hierarchies, relationships, key figures. The values of a column are read when somebody asks for them. A model nobody changed keeps its bytes, and the files of values stay where only a definition changes; all else is written anew as Excel's engine stores it, dictionaries, runs, hash indexes, indexes of hierarchies and relationships. Excel opens what is written, answers by its indexes, adds a measure, refreshes and saves it (`XlsxCheck model write`, `XlsxCheck small`). DAX is calculated by Model/Dax over any model, read or made: DataModel.Evaluate and EvaluateAll answer queries, Calculate gives the value of a formula under filters (DaxFilter), Cells and Group those of many cells in one pass, for cube functions and pivot tables; formulas give columns (ModelTable.AddColumn) and tables (DataModel.AddTable), Recalculate those that others need first; DaxFormula reads a formula for editors, Uses, UsedBy and Rename follow names through all formulas. Errors have a kind and a place (DaxException); one of a cell stands in its cell. All 461 functions of Microsoft's reference are known by name. Those of the engine in Excel (253 by its own list) are held against it: of 13,544 questions in tests/corpus/xlsx/questions/dax, 2,378 of them put together by chance, 13,496 are answered alike, errors where Excel has them (`XlsxCheck dax`, `XlsxCheck dax ask`). What newer engines have (window functions, visual calculations, user-defined functions, INFO.*, COALESCE …) follows its documentation, has steps of its own (`XlsxCheck small dax`) and is marked as newer in the code. Every question is calculated row by row and cell by cell too, and must give the same. Over a million rows usual measures by groups take 4 to 560 ms. What needs something a workbook does not have says so (DaxError.Missing): the week functions a calendar, SELECTEDMEASURE calculation groups, EXTERNALMEASURE another model, TEXTCONTAINS an index of words. Workbook.Model gives the model of a workbook or begins one: tables and ranges of its sheets (DataModel.AddTable) and queries go into it and are refreshed with it (DataModel.Refresh, Workbook.Refresh), which every change of the model, its connections and hidden names can be undone together with. Pivot tables and cube functions ask it for their values. Held against Excel by script make/40-model and `XlsxCheck small modeluse`. Left: tables filled by a connection without a query are kept, but not refreshed or made.
+
+**Office behaviour:** Columns of a query are of the types of M: any gives text, a duration days as decimal numbers, a date with a time zone and a time a date, binary data a column without content (the engine leaves it out); dates, logical values and money get a format. The engine is that of SQL Server 2016 (13.0.1700). Of its 984 words 350 cannot be names of variables or unquoted tables. ALLSELECTED goes back to the rows a function goes over only where one stands outside of the values of variables, else to nothing, filters outside included; SUMMARIZE and SUMMARIZECOLUMNS always go back. KEEPFILTERS around ALL does nothing in CALCULATE. Two conditions on one column that exclude each other (Color = "Red" && Color = "Blue") count as the first alone, a mistake not taken over. Texts are the same without regard to case, blanks equal zero and "" in =, but not in groups, where a blank is a value of its own. Power Pivot's statement CREATE KPI is read and stays where a file has it; Excel refused every model written with one, so key figures made here are measures nobody sees (_Revenue Goal, _Revenue Status) and a note only this engine reads. A refresh by Excel turns amounts of money from sheets and queries into decimal numbers, in its own workbooks too. Tables a formula gives are unknown to Excel's models: it sees their values. Excel takes no table from a sheet whose columns are called Key2 or LCID1033, words of its engine; written here such tables are filled and refreshed. What makes it refuse a file is refused when the model is made: names of more than 100 characters, two things of a table with one name, relationships in a circle.
 
 <a id="engine.seam.connections"></a>
 
 ### External data and real-time data (seam)
 
-`engine.seam.connections` · P1 · difficulty 2 · partial
+`engine.seam.connections` · P1 · difficulty 2 · done
 
 Database, OLAP, web and text connections, links to other workbooks, DDE and real-time data servers. The file holds the values last received, and those are shown.
 
-**Rendering:** Must stay pluggable later: every refresh, external reference and RTD call resolves through a source interface the application implements; the default source serves the cached values.
+**Rendering:** Connections resolve through what the application registers: Workbook.Connections.Sources (IConnectionSource) answers with rows or with the bytes of a file or page, Workbook.Queries.Host with what queries ask for, and Workbook.LinkOpener gives other workbooks. Workbook.Refresh is "Refresh All", with RefreshOptions for what is asked, the name of the step and its progress, and a token that cancels it; without a source everything keeps the values last received, and the result tells why. Values of other programs and of real-time data servers come from Workbook.Live.Source (see workbook.ddeOleLinks and formula.volatileTypes).
 
 <a id="engine.seam.online"></a>
 
 ### Online functions and linked data types (seam)
 
-`engine.seam.online` · P2 · difficulty 2 · partial
+`engine.seam.online` · P2 · difficulty 2 · done
 
 Functions that ask a service, such as WEBSERVICE or COPILOT, and data types refreshed from one. Kept with their cached results.
 
-**Rendering:** Must stay pluggable later: such functions are registered as asynchronous external functions whose results arrive after the calculation and trigger a recalculation of their dependents.
+**Rendering:** The engine asks no service itself; the program around it says what answers. WEBSERVICE, IMPORTTEXT and IMPORTCSV ask the sources of Workbook.Connections, RTD and DDE links those of Workbook.Live, PY the IPythonRunner of Workbook.Python, and any other function (COPILOT, TRANSLATE, STOCKHISTORY) one the program registers, also one whose answer takes a while (Workbook.RegisterFunction with a function that is awaited, Workbook.RecalculateAsync): formulas are #BUSY! until it is there, and are stored under the names Excel's files have (_xlfn.TRANSLATE). Linked data types keep what the file has.
 
 <a id="engine.seam.addIns"></a>
 
@@ -4713,11 +5016,11 @@ User-defined functions from add-ins, VBA and script-based custom functions. A fo
 
 ### Python in Excel (seam)
 
-`engine.seam.python` · P3 · difficulty 2 · partial
+`engine.seam.python` · P3 · difficulty 2 · done
 
 PY formulas send their script and the ranges it reads to a service that runs Python. Kept with the cached result.
 
-**Rendering:** Must stay pluggable later: handled like an online function whose provider receives the script and the referenced values.
+**Rendering:** An IPythonRunner is given the code of each cell and the values it reads, and answers with values, an object or a failure; it runs in a program's own surroundings, for the engine asks nobody. See formula.python.
 
 <a id="unassigned-elements"></a>
 
