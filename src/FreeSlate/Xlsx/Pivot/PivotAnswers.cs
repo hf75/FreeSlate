@@ -36,6 +36,9 @@ abstract class PivotAnswers
     /// <param name="level">The first place that may be.</param>
     public virtual int Next(bool rows, PivotLayout.Node around, List<int> fields, int level) => level;
 
+    /// <summary>Whether there is a total of an item, or of all of an axis by its root.</summary>
+    public virtual bool Total(bool rows, PivotLayout.Node node) => true;
+
     /// <summary>Whether an item shows nothing inside it though there are fields; null where the definition says so.</summary>
     public virtual bool? Closed(bool rows, PivotLayout.Node node) => null;
 }

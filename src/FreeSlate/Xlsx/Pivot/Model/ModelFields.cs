@@ -18,23 +18,27 @@ sealed class ModelEntry
 
     public bool Hidden { get; init; }
 
-    /// <summary>The hierarchy; null for a measure.</summary>
+    /// <summary>The hierarchy; null for a measure and for a set.</summary>
     public Hierarchy? Hierarchy { get; init; }
+
+    /// <summary>The set somebody made; its levels are the hierarchies its members are of.</summary>
+    public ModelSet? Set { get; init; }
 
     public ModelMeasure? Measure { get; init; }
 
-    public bool IsMeasure => Hierarchy == null;
+    public bool IsMeasure => Hierarchy == null && Set == null;
 
-    /// <summary>Whether somebody made the hierarchy of columns; else it is a column's own.</summary>
-    public bool IsMade => Hierarchy is { IsMade: true };
+    /// <summary>Whether somebody made the hierarchy of columns, or the set; else it is a column's own.</summary>
+    public bool IsMade => Hierarchy is { IsMade: true } || Set != null;
 
     /// <summary>The number of its levels, without (All).</summary>
-    public int Depth => Hierarchy == null ? 0 : Hierarchy.Levels.Length - 1;
+    public int Depth => Set?.Hierarchies.Count ?? (Hierarchy == null ? 0 : Hierarchy.Levels.Length - 1);
 
     /// <summary>What a cache calls the field of a level, counted from 1, or of the measure.</summary>
-    public string Field(int depth) => Hierarchy == null ? Unique : Hierarchy.Levels[depth].UniqueName;
+    public string Field(int depth) => Set is { Hierarchies.Count: > 1 } ? $"{Unique}.{Set.Hierarchies[depth - 1].Unique}" : Hierarchy == null ? Unique : Hierarchy.Levels[depth].UniqueName;
 
-    public string FieldCaption(int depth) => Hierarchy == null ? Caption : Hierarchy.Levels[depth].Name;
+    /// <summary>What a field is called; those of a set of several hierarchies by their tables (measured: make 57, "a set of two columns of a table").</summary>
+    public string FieldCaption(int depth) => Set is { Hierarchies.Count: > 1 } ? Set.Hierarchies[depth - 1].Table!.Name : Hierarchy == null ? Caption : Hierarchy.Levels[depth].Name;
 
     public string All => Unique + ".[All]";
 }
@@ -44,7 +48,7 @@ sealed class ModelEntry
 /// the tables that are seen, table by table, then the hidden ones, the measures that are seen in the order of the model, a count of the rows of
 /// each table, and the hidden measures, those Excel made itself among them.
 /// </summary>
-sealed class ModelFields
+sealed partial class ModelFields
 {
     static readonly ConditionalWeakTable<DataModel, ModelFields> Known = [];
 
@@ -118,6 +122,17 @@ sealed class ModelFields
     /// </summary>
     public (ModelEntry Entry, int Level)? Find(string name)
     {
+        foreach (var set in Sets)
+        {
+            var made = this[set.Unique]!;
+            for (var level = 1; level <= made.Depth; level++)
+            {
+                if (Cube.Same(made.Field(level), name))
+                    return (made, level);
+            }
+            if (Cube.Same(set.Unique, name) && set.Hierarchies.Count > 0)
+                return (made, 1);
+        }
         var parts = Parts(name);
         if (parts == null || parts.Count is 0 or > 3)
             return null;
@@ -240,6 +255,8 @@ sealed class ModelFields
                     new XElement(X15 + "cacheHierarchy", new XAttribute("aggregatedColumn", place)))));
             return element;
         }
+        if (entry.Set != null)
+            return SetElement(main, entry, fields);
         if (!entry.IsMade)
             Set("attribute", "1");
         var type = entry.Hierarchy!.Levels[1].Column!.Model!.Type;

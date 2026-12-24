@@ -18,7 +18,7 @@ public sealed partial class PivotTable
     /// </summary>
     Worksheet ModelDetails(CellRef at, List<(int Field, int Item)> items)
     {
-        var (book, view) = (Workbook, ModelView.Read(this, ModelFields.Of(Workbook)));
+        var (book, view) = (Workbook, ModelView.Read(this, ModelFields.Of(Cache)));
         // Excel refuses it as well (not measured but known from what it says then).
         if (view.Pages.Concat(view.Sliced).Any(p => p.Chosen.Count > 1 || p is { Except: true, Chosen.Count: > 0 }))
             throw new InvalidOperationException("The details of a value cannot be shown while a filter of the PivotTable report or a slicer shows several items: choose a single one.");
@@ -27,10 +27,11 @@ public sealed partial class PivotTable
         var table = ModelFields.Summarized(measure)?.Column.Table ?? measure.Table;
         var captions = new List<string> { Definition.DataFields[data].Name };
         var filters = new List<DaxFilter>();
-        var model = ModelFields.Of(book);
+        var model = ModelFields.Of(Cache);
         foreach (var (field, place) in items)
         {
             var (entry, level) = model.Find(Cache.Fields[field].Name)!.Value;
+            (entry, level) = entry.Set is { } set ? (set.Hierarchies[level - 1], ModelRenewal.LevelOf(set.Hierarchies[level - 1], ModelView.Names(Cache.Fields[field])[Definition.Fields[field].Items[place].Index])) : (entry, level);
             Within(entry, level, ModelView.Names(Cache.Fields[field])[Definition.Fields[field].Items[place].Index], shown: true);
         }
         foreach (var page in view.Pages.Where(p => p is { Several: false, Page.Length: > 0 } && p.Page != p.Entry!.All))

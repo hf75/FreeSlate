@@ -217,7 +217,7 @@ public sealed partial class PivotField
     /// <summary>Whether several items can be chosen in the field's filter above the table. Switched off, the filter shows all items.</summary>
     public bool MultipleItems
     {
-        get => Meaning is { } of ? ModelView.Read(Table, ModelFields.Of(Table.Workbook)).Pages.Exists(p => p.Entry == of.Entry && p.Several) : Definition?.MultipleItemSelectionAllowed ?? false;
+        get => Meaning is { } of ? ModelView.Read(Table, ModelFields.Of(Table.Cache)).Pages.Exists(p => p.Entry == of.Entry && p.Several) : Definition?.MultipleItemSelectionAllowed ?? false;
         set
         {
             if (value == MultipleItems)

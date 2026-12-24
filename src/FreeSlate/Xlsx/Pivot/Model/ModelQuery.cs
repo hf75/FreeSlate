@@ -19,7 +19,8 @@ static class ModelQuery
     {
         var several = view.Data.Count > 1;
         var (columns, rows) = (Axis(view, view.Columns, view.Definition.ColumnGrandTotals || whole), Axis(view, view.Rows, view.Definition.RowGrandTotals || whole));
-        var text = new StringBuilder("SELECT ");
+        // Excel's session knows the sets by their names; asked by the engine the query says what they are.
+        var text = new StringBuilder(whole ? ModelSet.With(view.Rows.Concat(view.Columns).Select(p => p.Entry?.Set).OfType<ModelSet>()) : "").Append("SELECT ");
         if (columns == null && rows == null && whole)
             columns = $"{{{(view.Data.Count > 0 ? view.Data[0].Unique : "[Measures].[__No measures defined]")}}}";
         if (columns != null)
@@ -65,12 +66,13 @@ static class ModelQuery
         }
         else
         {
-            set = string.Join(", ", hierarchies.Select(Members));
+            set = string.Join(", ", hierarchies.Select(h => h.Entry!.Set?.Members ?? Members(h)));
             if (hierarchies.Count > 1)
                 set = $"CrossJoin({set})";
         }
+        // Values that stand before the fields come first (measured: make 57, "a set on the columns with several values").
         if (values != null)
-            set = $"CrossJoin({set}, {values})";
+            set = parts[0].Entry == null ? $"CrossJoin({values}, {set})" : $"CrossJoin({set}, {values})";
         // Items without data show where the table is told so.
         return (parts == view.Rows ? view.Definition.ShowEmptyRow : view.Definition.ShowEmptyColumn) ? set : "NON EMPTY " + set;
     }

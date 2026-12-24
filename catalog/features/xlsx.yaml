@@ -1812,11 +1812,16 @@ areas:
         status: partial
         strategy: >-
           Calculated fields and items are made and calculated, and listed on a sheet as Excel does
-          (PivotTable.ListFormulas). Members and sets of OLAP sources are kept.
+          (PivotTable.ListFormulas). Tables on the workbook's data model have named sets (PivotTable.AddSet, Sets,
+          PivotSet; Pivot/Model/PivotSet): members, or tuples of several columns, by an expression in MDX, shown on the
+          rows or columns like a field, with a total where the set holds the member of all, in the model's order or
+          their own. Held against Excel by make/57-model-sets and `XlsxCheck small modelmore`. Left: sets that hold
+          measures. Members and measures calculated in MDX are kept.
         office: >-
           A field with calculated items keeps the items its source no longer has; with the cache told to keep none
           (PivotCache.MissingItemsLimit 0) a formula that counts one reads #NAME? in its place. Such a field is
-          refused as a filter.
+          refused as a filter. On the workbook's data model Excel makes sets, but refuses calculated members and
+          measures: there these are DAX's. A set cannot stand beside a field its members are of, nor above the table.
 
       - id: pivot.filters
         title: Pivot filters and sorting by value
@@ -1955,7 +1960,7 @@ areas:
           Each layout asks the model in MDX (PivotTable.Mdx). Held against Excel by the scripts make/41-model-pivots,
           make/55-model-lookup and make/56-model-dates, and without it by `XlsxCheck small modelpivots` and `small
           modelmore`. Reports on other OLAP cubes are shown with the cells the file has; a layout takes their items and
-          values from Workbook.PivotAnswers. Left: named sets, pictures of key figures, member properties.
+          values from Workbook.PivotAnswers. Left: pictures of key figures, member properties.
 
       - id: pivot.whatIf
         title: What-if analysis on OLAP pivot tables

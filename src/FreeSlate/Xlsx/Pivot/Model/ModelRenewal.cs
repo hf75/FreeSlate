@@ -60,7 +60,7 @@ static class ModelRenewal
         if (!book.HasModel)
             throw new InvalidOperationException("The workbook has no data model that the PivotTable report could show.");
         book.SettleModel();
-        var fields = ModelFields.Of(book);
+        var fields = ModelFields.Of(cache);
         var tables = cache.PivotTables;
         var answers = tables.Select(t => new ModelAnswers(t, ModelView.Read(t, fields))).ToList();
         foreach (var answer in answers)
@@ -142,7 +142,8 @@ static class ModelRenewal
                 used[entry.Unique] = places = [];
             places.Add(i);
             var field = new XElement(main + "cacheField", new XAttribute("name", PivotMarkup.Encode(name)), new XAttribute("caption", PivotMarkup.Encode(entry.FieldCaption(level))),
-                new XAttribute("numFmtId", "0"), fields.Place(entry.Unique) is not 0 and var hierarchy ? new XAttribute("hierarchy", hierarchy) : null, new XAttribute("level", entry.IsMeasure ? 32767 : level));
+                new XAttribute("numFmtId", "0"), fields.Place(entry.Unique) is not 0 and var hierarchy ? new XAttribute("hierarchy", hierarchy) : null,
+                entry.IsMeasure ? new XAttribute("level", 32767) : entry.Set == null ? new XAttribute("level", level) : level > 1 ? new XAttribute("level", level - 1) : null);
             if (!entry.IsMeasure)
             {
                 if (members[i].Count == 0)
@@ -229,7 +230,8 @@ static class ModelRenewal
                         item.SetAttributeValue("n", (string?)was.Attribute("n"));
                     if (part!.Chosen.Count > 0 && !part.Except && part.Chosen.Contains(member.UniqueName))
                         item.SetAttributeValue("s", "1");
-                    if (entry.IsMade && level < entry.Depth && member.Children > 0)
+                    // In a set every member that has others below it is marked so, also one of the last level shown (measured: make 57, "a set of members of a lower level").
+                    if (member.Children > 0 && (entry.Set != null ? entry.Set.Hierarchies[level - 1].IsMade : entry.IsMade && level < entry.Depth))
                         item.SetAttributeValue("c", "1");
                     item.SetAttributeValue("x", PivotMarkup.Text(x));
                     if (entry.IsMade && level <= part.Open.Length && !part.Opened(level) && part.Open[level - 1].Contains(member.UniqueName))
@@ -398,7 +400,7 @@ static class ModelRenewal
     static IEnumerable<int> Order(PivotTable table, XElement field, ModelEntry entry, int level, List<MdxMember> members)
     {
         var order = Enumerable.Range(0, members.Count);
-        if ((string?)field.Attribute("sortType") is not ("ascending" or "descending") || field.Element(field.Name.Namespace + "autoSortScope") != null)
+        if (entry.Set != null || (string?)field.Attribute("sortType") is not ("ascending" or "descending") || field.Element(field.Name.Namespace + "autoSortScope") != null)
             return order;
         var all = table.Workbook.Model.EvaluateMdx($"SELECT {{{entry.Field(level)}.AllMembers}} ON COLUMNS FROM [Model] WHERE ([Measures].[__No measures defined])").Axes[0].Tuples;
         var ranks = new Dictionary<string, int>(StringComparer.Ordinal);

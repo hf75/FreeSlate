@@ -83,7 +83,9 @@ sealed partial class ModelPivotWords
                 Of(step[1]).Ungroup();
                 return;
             default:
-                throw new FormatException(step[0]);
+                if (!Sets(table, step))
+                    throw new FormatException(step[0]);
+                return;
         }
     }
 
@@ -122,7 +124,9 @@ sealed partial class ModelPivotWords
                 Com.Call(Cell(step[1]), "Ungroup");
                 return;
             default:
-                throw new FormatException($"line {line.Number}: {step[0]}");
+                if (!Sets(table, step))
+                    throw new FormatException($"line {line.Number}: {step[0]}");
+                return;
         }
     }
 }

@@ -448,7 +448,7 @@ sealed partial class PivotLayout
         Blocks(axis);
         // Measured: rowGrandTotals is the row of grand totals at the bottom, colGrandTotals the column at the right.
         var grand = axis.Rows ? definition.RowGrandTotals : definition.ColumnGrandTotals;
-        if (axis.LastReal >= 0 && grand)
+        if (axis.LastReal >= 0 && grand && answers?.Total(axis.Rows, axis.Root) != false)
         {
             if (axis.DataLevel >= 0)
             {
@@ -594,7 +594,7 @@ sealed partial class PivotLayout
                                 Add(axis, Subtotal(PivotDefinition.SubtotalType(function), path, child, d, function));
                         }
                     }
-                    else if (field.DefaultSubtotal && !top)
+                    else if (field.DefaultSubtotal && !top && answers?.Total(axis.Rows, child) != false)
                     {
                         foreach (var d in datas)
                             Add(axis, Subtotal("default", path, child, d, null));

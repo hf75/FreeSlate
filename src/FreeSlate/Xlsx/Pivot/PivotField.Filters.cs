@@ -209,6 +209,8 @@ public sealed partial class PivotField
             Table.RemoveFilters(Index, t => FilterDefinition.IsOfValues(t) == data >= 0);
             var list = PivotMarkup.Child(root, "filters", PivotMarkup.TableOrder);
             var id = list.Elements().Select(f => PivotMarkup.Int(f, "id") ?? 0).DefaultIfEmpty(0).Max() + 1;
+            if (Meaning is { Entry.Set: not null })
+                throw new InvalidOperationException("A set shows the members it holds: they are not filtered.");
             var filter = new XElement(Main + "filter", new XAttribute("fld", Index), new XAttribute("type", type), new XAttribute("evalOrder", "-1"), new XAttribute("id", id));
             if (data >= 0)
             {

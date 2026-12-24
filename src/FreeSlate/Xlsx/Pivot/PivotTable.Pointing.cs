@@ -28,7 +28,7 @@ public sealed partial class PivotTable
         if (model)
         {
             // Each hierarchy once, with the member farthest down.
-            var fields = ModelFields.Of(Workbook);
+            var fields = ModelFields.Of(Cache);
             var named = new List<(int First, string Hierarchy, string Member)>();
             foreach (var group in items.Select(i => (i.Field, i.Item, Of: fields.Find(cache.Fields[i.Field].Name))).Where(i => i.Of != null).GroupBy(i => i.Of!.Value.Entry))
             {
