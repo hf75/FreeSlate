@@ -59,7 +59,6 @@ sealed partial class RangeObject
         t.Unsupported("""
             AutoFormat([Format], [Number], [Font], [Alignment], [Border], [Pattern], [Width])
             CopyPicture([Appearance], [Format])
-            Justify
             FunctionWizard
             """, "Excel's command is not done here");
         t.Unsupported("""

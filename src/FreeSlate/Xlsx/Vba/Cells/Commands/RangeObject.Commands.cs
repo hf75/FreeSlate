@@ -46,6 +46,23 @@ sealed partial class RangeObject
             return target;
         });
 
+        // Excel asks before the text goes below the range; what is said with alerts off, and by most people, is yes.
+        t.Method("Justify", async (o, _) =>
+        {
+            try
+            {
+                if (o.HasSeveral)
+                    throw new InvalidOperationException();
+                o.Sheet.Justify(o.Area, below: true);
+            }
+            catch (InvalidOperationException)
+            {
+                throw ExcelErrors.MethodFailed("Justify", "Range");
+            }
+            await o.Excel.Affected(o.Book);
+            return true;
+        });
+
         t.Method("ApplyNames([Names], [IgnoreRelativeAbsolute], [UseRowColumnNames], [OmitColumn], [OmitRow], [Order], [AppendLast])", async (o, a) =>
         {
             bool Given(int i, bool standard) => a[i].IsMissing ? standard : a[i].ToBoolean();

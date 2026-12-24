@@ -22,6 +22,7 @@ sealed partial class CommandSteps : SmallSteps
         Arrows();
         Circles();
         ApplyNames();
+        Justify();
     }
 
     /// <summary>A sheet of texts and numbers, row by row; a formula begins with =.</summary>
@@ -354,5 +355,30 @@ sealed partial class CommandSteps : SmallSteps
             Is("saved", "=Feb South*2", again.Sheets[0].EntryText(8, 2));
         sheet.Protect();
         Refused<InvalidOperationException>("on a protected sheet", () => sheet.ApplyNames("A1"));
+    }
+
+    void Justify()
+    {
+        using var book = Of(["The quick brown fox jumps over the lazy dog", 1], ["and runs away"], [], ["", "x"], ["again", "=1+1"]);
+        var sheet = book.Sheets[0];
+        book.History.Clear();
+        book.History.Begin("justify");
+        Is("broken anew", true, sheet.Justify("A1:B5", below: true));
+        Is("the lines, blank rows between", "The quick brown fox|jumps over the lazy|dog and runs away|||again", Column(sheet, 0, 6));
+        Is("the other column stays", "1|||x|=1+1", Column(sheet, 1, 5));
+        book.History.Undo();
+        Is("undone", "The quick brown fox jumps over the lazy dog|and runs away|||again|", Column(sheet, 0, 6));
+        Is("no room", false, sheet.Justify("A1:B1"));
+        Is("nothing changed", "The quick brown fox jumps over the lazy dog|and runs away|||again|", Column(sheet, 0, 6));
+        Is("room enough", true, sheet.Justify("A1:F5"));
+        Is("one line", "The quick brown fox jumps over the lazy dog and runs away|||again|", Column(sheet, 0, 5));
+        book.History.Undo();
+        sheet.SetFormula(1, 0, "=\"and\"");
+        Refused<InvalidOperationException>("a formula", () => sheet.Justify("A1:B5", below: true));
+        sheet.SetValue(1, 0, 7.0);
+        Refused<InvalidOperationException>("a number", () => sheet.Justify("A1:B5", below: true));
+        sheet.SetValue(1, 0, "and");
+        sheet.Protect();
+        Refused<InvalidOperationException>("on a protected sheet", () => sheet.Justify("A1:B5", below: true));
     }
 }
