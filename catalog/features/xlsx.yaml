@@ -3838,7 +3838,7 @@ areas:
         strategy: >-
           Shared DrawingML renderer, as pptx `chart.barColumn`; on sheets also the lines between stacked bars
           (ChartGroup.SeriesLines) and the steps of a horizontal axis as on Excel's pages. ChartGroup.GapWidth,
-          Overlap, GapDepth, SeriesLines, ChartSeries.Shape.
+          Overlap, GapDepth, SeriesLines, ChartSeries.Shape, InvertsNegative, NegativeColor.
         office: >-
           Series lines go from edge to edge, pass over blanks and follow parts below zero. A legend lists
           clustered bars from the last to the first, but in their order where the axis of categories is
@@ -3949,14 +3949,18 @@ areas:
         difficulty: 4
         status: done
         strategy: >-
-          Shared DrawingML renderer, as pptx `chart.axes`; on sheets an axis of powers is crossed at 1, keeps
-          the room of a number one power below its first, and a horizontal axis has steps of 3.78 font sizes at
-          least. ChartAxis: Kind, BaseUnit, MajorTimeUnit, MinorTimeUnit, LabelOffset, LabelAlignment,
+          Shared DrawingML renderer, as pptx `chart.axes`; on sheets an axis of powers always takes in 1 and is
+          crossed there, leaves powers out where not all have a line's room, and keeps the room of its first and
+          last number (of ten, also of the one below the first), a horizontal axis has steps of 3.78 font sizes
+          at least, General turns to powers of ten from 1E+09 on, and months are named as often as a line has
+          room, aslant or upright. ChartAxis: Kind, BaseUnit, MajorTimeUnit, MinorTimeUnit, LabelOffset, LabelAlignment,
           ShowsLevels, TitlePlace, DisplayUnit with text and look, beside those of scripts 11 to 13 (bounds,
           units, logarithm, order, crossing, rotation, second axes).
         office: >-
           Measured on pages: bars of 9 pt letters get six steps from 202 to 206 pt of width on and ten from 338
-          to 342, however wide the numbers. Bars below 1 hang down from the axis of powers.
+          to 342, however wide the numbers. Bars below 1 hang down from the axis of powers. Its thin lines are
+          those of 2 to 9 of every power. Under 277 pt 24 months name every second one aslant, 60 every fourth
+          and 120 every seventh one upright.
 
       - id: chart.labels
         title: Data labels
@@ -3977,7 +3981,7 @@ areas:
           for them (Excel's object model has none either). Held against Excel by scripts 37 and 39.
         office: >-
           Labels from cells: c15:datalabelsRange with a cache, and a c:dLbl with fields for every point that
-          shows. In the newer kinds a hidden label is a cx:dataLabelHidden, the others cx:dataLabel; counted are
+          shows. On sheets a label at the edge moves back into the chart. In the newer kinds a hidden label is a cx:dataLabelHidden, the others cx:dataLabel; counted are
           parts from the outside in (treemap, sunburst), bins (histogram), columns as drawn (Pareto), and in
           boxes all values ascending, then lower quartile, median, upper quartile and mean.
 
@@ -3995,7 +3999,8 @@ areas:
           (ChartPlace), HiddenLegendEntries, ChartAxis.TitlePlace.
         office: >-
           A key and its name take at most a third of the chart at the side; a longer name goes on in the next
-          line, and every entry then takes the height of the highest.
+          line, and every entry then takes the height of the highest. Where not all entries have room at the
+          side, those that have are shown in the middle, and the others are left out.
 
       - id: chart.dataTable
         title: Data tables
@@ -4053,13 +4058,16 @@ areas:
         difficulty: 3
         status: done
         strategy: >-
-          Shared DrawingML renderer, as pptx `chart.analysis`; on sheets axes count trend lines drawn on, and
-          categories stand empty behind the last or before the first. TrendlineLook, TrendlineText,
-          SetTrendline, DeleteTrendline; HorizontalErrorBars, ErrorBarLook.
+          Shared DrawingML renderer, as pptx `chart.analysis`; on sheets axes count trend lines, those drawn on
+          too, categories stand empty behind the last or before the first, and equations stay within the plot
+          area. TrendlineLook, TrendlineText, TrendlineWords, TrendlineFormat, SetTrendline, DeleteTrendline;
+          HorizontalErrorBars, ErrorBarLook.
         office: >-
           A trend line drawn on by 2 adds two categories, on a date axis the dates that follow; half a category
           fits beside the outer points; on marks only whole ones are drawn. Drawn back by two or more, the axis
-          of values stands before the last empty one.
+          of values stands before the last empty one. Numbers of equations have six characters (5029,4,
+          6E+09, 1E-05), terms that are nothing and factors of one are left out (y = -x), and R² is the squared
+          correlation of the values with those of the line, for powers and exponents too.
 
       - id: chart.userShapes
         title: Shapes drawn on charts
@@ -4957,8 +4965,9 @@ areas:
           charts, pivots and queries is one step of the history, once that has begun (History.Begin). A member that is
           not done raises error 445 with its name, and XlsxCheck vba-members counts them. Checked by the questions in
           questions/vba/vbaexcel3 (5,636 answers as Excel gives them, 198 otherwise: details, and lines behind one
-          that differs) and small "drawn by macros". The objects of charts follow the documentation and the engine's
-          own charts; Excel was not asked questions about them. A text file of a query table is read from the files
+          that differs) and small "drawn by macros". The objects of charts were asked in three files of them (5,103
+          answers as Excel, 461 otherwise), but not those of the kinds since 2016, and bars, pies, doughnuts and
+          nets do not mix with other kinds. A text file of a query table is read from the files
           the host has for macros, any other source answers through Connections.Sources, and Chart.Export asks the
           host (IExcelHost.DrawChart). Missing for macros: SmartArt, 3-D models, shapes inside charts, documents of
           other programs made anew, sets and calculated members of cubes, changes to the styles of
