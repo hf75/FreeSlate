@@ -91,6 +91,15 @@ public sealed partial class ChartSeries
         return made;
     }
 
+    /// <summary>Labels a style puts on: they show the values for now, and lines lead to those that are moved.</summary>
+    internal XElement LabelAnew()
+    {
+        var made = Label(true);
+        made.Elements(C + "showLeaderLines").Remove();
+        SetLeaders(made, true);
+        return made;
+    }
+
     /// <summary>The labels of the series for those of one point: made to show nothing, where the series has none.</summary>
     internal XElement LabelsOfPoints()
     {
@@ -135,7 +144,12 @@ public sealed partial class ChartSeries
         if (!shown)
             ChartExtensions.Remove(labels, "leaderLines");
         else if (ChartExtensions.Find(labels, "leaderLines") == null)
-            ChartExtensions.PutLabel(labels, new XElement(C15 + "leaderLines", look.Elements()));
+        {
+            var lines = new XElement(C15 + "leaderLines", look.Elements());
+            if (look.Annotation<Charts.Looks.FreshLooks>() is { } fresh)
+                lines.AddAnnotation(fresh);
+            ChartExtensions.PutLabel(labels, lines);
+        }
     }
 
     /// <summary>The look of the lines to the labels.</summary>

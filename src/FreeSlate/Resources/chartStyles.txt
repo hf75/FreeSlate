@@ -1,0 +1,858 @@
+chartArea|bg1 ln(0.75 tx1*15+85 round ctr)|201 203 206 210-212 216-217 219 223-225 227 235 237 240 243 251-252 254 258-259 262-263 265 269-270 274 276 278 280 286-287 289 292-293 296-297 299 301 305-307 311-312 317-318 322-323 325 331-333 335 340-352 366-367 369 373-374 381-382 384 389 395-396 398 400 406-407 410 412 416 418-419 423 425 428 430 494-495
+chartArea|lt1 ln(0.75 tx1*15+85 round ctr)|202 215 239 241 249 284 298 310 329
+chartArea|grad[0:lt1 68:lt1*85 100:lt1 lin90s tile flip rot] ln(0.75 dk1*15+85 round ctr)|204
+chartArea|grad[0:lt1 39:lt1 100:lt1*75 circle(l50,t-80,r50,b180) tile flip rot] ln(0.75 dk1*25+75 round ctr)|205 218 228 253 264 272 279 288 300 314 324 334 368 383 397 408 411 424
+chartArea|bg1 ln(0.75 tx2*15+85 round ctr)|207 220 231 242 255 266 281 290 302 308 326 336 385 399 413 426
+chartArea|lt1 ln(0.75 dk1*15+85 round ctr)|208 221 230 232 234 246 250 273 282 303 327
+chartArea|grad[0:dk1*65+35 100:dk1*85+15 circle(l50,t50,r50,b50) tile flip rot] ln()|209 222 233 248 257 268 283 294 304 309 315 321 328 338 370 372 387 409 415 427
+chartArea|dk1*75+25 ln(0.75 dk1*15+85 round ctr)|213 236 245 320 339
+chartArea|ph ln(0.75 ph round ctr)|214 226 229 247 260 275 285 295 316 330 371 429
+chartArea|ph ln(0.75 lt1*85 round ctr)|238
+chartArea|grad[100:lt1*95 43:lt1 circle(l50,t50,r50,b50) tile flip rot] ln(0.75 dk1*15+85 round ctr)|244 319
+chartArea|patt[dkDnDiag lt1 on dk1*10+90] ln(0.75 dk1*15+85 round ctr)|256 267 337 386 414
+chartArea|patt[dkDnDiag lt1*95 on lt1] ln(0.75 dk1*15+85 round ctr)|261 388 417
+chartArea|dk1*75+25 ln(0.75 dk1t75 round ctr)|271
+chartArea|dk1*75+25 ln(0.75 lt1*75 round ctr)|277
+chartArea|dk1*75+25 ln(0.5 dk1t75 round ctr)|291
+chartArea|lt1 ln(0.75 lt1*85 round ctr)|313
+chartArea|dk1*65+35 ln()|496
+chartArea|dk1 ln()|497
+title|none ln()|201-352 366-374 381-389 395-400 406-419 423-430 494-497
+title.t|14 sp0 tx1*65+35|201 216 227 240 251 262 269 276 286 297 307 317 322 332
+title.t|16 b caps sp120 even tx1*65+35|202 239 241 298 310
+title.t|18 b caps sp150 tx1*50+50|203 217 237 252 270 278 287 299 313 318 323 367 382 396 407 418 423
+title.t|dk1*65+35|204
+title.t|18 b dk1*75+25|205 218 228 253 264 272 279 288 300 314 324 334 368 383 397 408 411 424
+title.t|14 nocaps sp20 tx1*50+50|206 219 254 265 280 289 301 311 325 335 369 384 398 412 425
+title.t|16 b tx2|207 220 231 242 255 266 281 290 302 308 326 336 385 399 413 426
+title.t|16 b nocaps sp0 even dk1*50+50 major|208 221 232 250 273 282 303 327
+title.t|16 b sp100 lt1*95 fx[shadow(blur=50800 dist=38100 dir=5400000 algn=t still black@40)]|209 222 233 248 257 268 283 294 304 309 315 328 338 370 372 387 409 415 427
+title.t|18 b caps sp50 tx1*65+35|210 223 284 293 305 349
+title.t|18 nocaps sp50 tx1*65+35|211 224
+title.t|20 nocaps sp0 even tx1*65+35 major|212 225 235 296 306 331
+title.t|14 b nocaps lt1*85|213 236 245 271 321 339
+title.t|15 b caps sp100 even lt1|214 226 229 238 247 260 275 285 295 316 330
+title.t|16 nocaps sp50 even tx1*65+35 major|215 249 274
+title.t|14 nocaps sp20 dk1*50+50|230 246
+title.t|14.4 caps sp0 grad[0:dk1*50+50 100:dk1*85+15 lin90]|234
+title.t|20 sp0 even tx1*65+35 major|243
+title.t|16 sp70 dk1*50+50|244 319
+title.t|16 b sp0 even dk1*50+50 major|256 267 337 386 414
+title.t|14 b caps sp50 tx1*65+35|258
+title.t|16 b caps tx1*65+35|259 416
+title.t|18 b dk1*65+35|261 388 417
+title.t|18 b caps tx1*65+35|263
+title.t|18 b lt1*85 major|277
+title.t|18 caps lt1|291
+title.t|16 nocaps sp50 tx1*65+35|292 312
+title.t|14 nocaps sp50 lt1*85|320
+title.t|14 b sp20 tx1*50+50 major|329
+title.t|14.4 sp0 tx1*65+35|333
+title.t|16 b tx1*65+35|340-348 350-352
+title.t|14 tx1*65+35|366 373 381 395 400 406 410 419 430 494-495
+title.t|15 b caps sp100 lt1|371 429
+title.t|20 tx1*65+35 major|374 389 428
+title.t|14 lt1*95|496-497
+legend|none ln()|201-204 206-217 219-227 229-252 254-255 257-260 262-263 265-266 268-271 273-278 280-287 289-299 301-313 315-323 325-333 335-336 338-352 366-367 369-374 381-382 384-385 387 389 395-396 398-400 406-407 409-410 412-413 415-416 418-419 423 425-430 494-497
+legend|lt1*95@39 ln()|205 218 228 253 264 272 279 288 300 314 324 334 368 383 397 408 411 424
+legend|lt1@50 ln()|256 267 337 386 414
+legend|lt1@78 ln()|261 388 417
+legend.t|9 tx1*65+35|201-203 210 212 215-217 223 225 227 235 237 239-241 243 249 251-252 258-259 262 269-270 276 278 284 286-287 293 296-299 305-307 310 317-318 322-323 331-333 340-352 366-367 373-374 381-382 389 395-396 400 406-407 410 416 418-419 423 428 430 494-495
+legend.t|9 dk1*65+35|204 208 221 230 232 234 250 256 261 267 282 303 327 337 386 388 414 417
+legend.t|9 dk1*75+25|205 218 228 253 264 272 279 288 300 314 324 334 368 383 397 408 411 424
+legend.t|9 tx1*50+50|206 211 219 224 254 263 265 274 280 289 292 301 311-312 325 335 369 384 398 412 425
+legend.t|9 tx2|207 220 231 242 255 266 281 290 302 308 326 336 385 399 413 426
+legend.t|9 lt1*85|209 222 233 257 268 277 283 294 304 309 315 321 328 338
+legend.t|9 lt1*75|213 236 245 248 271 291 320 339
+legend.t|9 lt1|214 226 229 238 247 260 275 285 295 316 330 371 429
+legend.t|9 dk1*50+50|244 273 313 319
+legend.t|9 sp0 dk1*65+35|246
+legend.t|9 sp20 tx1*65+35|329
+legend.t|9 lt1*95|370 372 387 409 415 427 496-497
+plotArea|none ln()|201-207 209-220 222-229 231 233-245 247-249 251-272 274-281 283-302 304-312 314-326 328-352 366-374 381-389 395-400 406-419 423-430 494-497
+plotArea|patt[ltDnDiag dk1*15+85 on lt1] ln()|208 221 232 250 273 282 303 327
+plotArea|grad[100:lt1*95 0:lt1 lin90] ln()|230
+plotArea|grad[100:lt1*95 0:lt1@0 lin90] ln()|246
+plotArea|lt1 ln(lt1*85)|313
+plotArea3D|none ln()|201-207 209-220 222-231 233-249 251-272 274-281 283-302 304-326 328-352 366-374 381-389 395-400 406-419 423-430 494-497
+plotArea3D|lt1 ln()|208 221 232 250 273 282 303 327
+axisTitle|none ln()|201-352 366-374 381-389 395-400 406-409 419 423-430 494-497
+axisTitle|bg1*65 ln(1.5 bg1)|410
+axisTitle|bg1*65 ln(bg1)|411 413 416-417
+axisTitle|bg1*85 ln(bg1*75)|412
+axisTitle|bg1*85 ln(1.5 bg1)|414 418
+axisTitle|bg1*65 ln(tx1)|415
+axisTitle.t|10 tx1*65+35|201 216 227 240 251 262 269 276 286 297 307 317 322 332
+axisTitle.t|9 caps tx1*65+35|202 210 212 215 223 225 235 237 239 241 243 249 259 284 293 296 298 305-306 310 318 329 331 349 374 389 428
+axisTitle.t|9 b tx1*65+35|203 217 252 270 278 287 299 323 367 396 407 423
+axisTitle.t|9 b dk1*65+35|204 208 221 232 250 256 267 282 303 327 337
+axisTitle.t|9 b dk1*75+25|205 218 228 253 264 272 279 288 300 314 324 334
+axisTitle.t|9 caps tx1*50+50|206 219 254 265 280 289 301 311 325 335
+axisTitle.t|9 b tx2|207 220 231 242 255 266 281 290 302 308 326 336
+axisTitle.t|9 b caps lt1*85|209 222 233 257 268 283 294 304 309 315 321 328 338
+axisTitle.t|9 tx1*50+50|211 224 263 274 292 312 369 382 384 398 412 418 425
+axisTitle.t|9 b lt1*75|213 236 245 320 339
+axisTitle.t|9 b lt1|214 226 229 238 247 260 275 295 330
+axisTitle.t|9 caps dk1*65+35|230
+axisTitle.t|9 dk1*65+35|234 246 261 388 417
+axisTitle.t|9 b dk1*50+50|244 273 313 319
+axisTitle.t|9 b caps lt1*75|248
+axisTitle.t|9 tx1*65+35|258 333 340-348 350-352 366 373 381 395 400 406 410 416 419 430 494-495
+axisTitle.t|9 lt1*75|271 291
+axisTitle.t|9 lt1*85|277
+axisTitle.t|9 lt1|285 316 371 429
+axisTitle.t|9 dk1*75+25|368 383 397 408 411 424
+axisTitle.t|9 lt1*95|370 372 387 409 415 427 496-497
+axisTitle.t|9 tx2|385 399 413 426
+axisTitle.t|9 dk1*50+50 major|386 414
+categoryAxis|none ln(0.75 tx1*15+85 round ctr)|201-202 206 210 212 216 219 225 227 235 239 241 243 251 254 262 265 270 276 280 284 297-298 301 306-307 310-311 317-318 322 325 332-333 335 366 369 373-374 381 384 389 395 398 400 406 410 412 416 419 425 428 430 494-495
+categoryAxis|none ln(1.5 tx1*25+75 round ctr)|203 217 252 299 323 367 382 396 407 418 423
+categoryAxis|none ln()|204 211 213 224 236 238 245 256 258-259 261 267 278 286-287 289 291-296 320 330 337 339 349 386 388 414 417
+categoryAxis|none ln(1.5 dk1*75+25 round ctr)|205 218 228 253 264 272 279 288 300 314 324 334 368 383 397 408 411 424
+categoryAxis|none ln(0.75 tx2*15+85 round ctr)|207 220 231 242 255 266 281 290 302 308 326 336 385 399 413 426
+categoryAxis|none ln(0.75 dk1*15+85 round ctr)|208 221 230 232 234 244 282 303 313 319 327
+categoryAxis|none ln(1 lt1*95@54 round ctr)|209 222 257 268 283 304 321 328 338 370 372 387 409 415 427 496-497
+categoryAxis|none ln(0.25 ph*60+40 round ctr)|214 226 260 371 429
+categoryAxis|none ln(1.25 tx1*25+75 round ctr)|215 263
+categoryAxis|none ln(1.5 tx1*15+85 round ctr)|223
+categoryAxis|none ln(1 lt1 round ctr)|229
+categoryAxis|none ln(0.75 lt1*95@10 round ctr)|233
+categoryAxis|none ln(0.25 tx1*15+85 round ctr)|237
+categoryAxis|none ln(0.75 tx1*25+75 round ctr)|240 269 305
+categoryAxis|none ln(0.75 dk1*20+80 round soft)|246
+categoryAxis|none ln(1 lt1@25 round ctr)|247
+categoryAxis|none ln(0.75 lt1*50 ctr)|248
+categoryAxis|none ln(tx1*15+85)|249 274
+categoryAxis|none ln(0.75 dk1*15+85@54 round ctr)|250
+categoryAxis|none ln(0.75 lt1*50 round ctr)|271
+categoryAxis|none ln(dk1*25+75)|273
+categoryAxis|none ln(1 lt1)|275
+categoryAxis|none ln(0.75394 lt1*75 round ctr)|277
+categoryAxis|none ln(0.75 ph*40+60@25 round ctr)|285 316
+categoryAxis|none ln(0.75 dk1*50+50 round ctr)|309 315
+categoryAxis|none ln(0.75 tx1*5+95)|312
+categoryAxis|none ln(0.75394 tx1*25+75 round ctr)|329
+categoryAxis|none ln(0.75 tx1*35+65 round ctr)|331
+categoryAxis|none ln(1 tx1*15+85 round ctr)|340-348 350-352
+categoryAxis.t|9 tx1*65+35|201 203 210 216-217 223 227 237 240 251-252 258-259 262-263 269-270 276 286-287 293 297 299 305 307 317-318 322-323 332-333 340-352 366-367 373-374 381 389 395-396 400 406-407 410 416 419 423 428 430 494-495
+categoryAxis.t|8 caps sp120 even tx1*65+35|202 239 298 310
+categoryAxis.t|9 dk1*65+35|204 246 261 388 417
+categoryAxis.t|9 caps dk1*75+25|205 218 228 253 264 272 279 288 300 314 324 334
+categoryAxis.t|9 tx1*50+50|206 211 219 224 254 265 274 280 289 292 301 311-312 325 335 369 382 384 398 412 418 425
+categoryAxis.t|9 tx2|207 220 231 242 255 266 281 290 302 308 326 336 385 399 413 426
+categoryAxis.t|9 nocaps sp0 even dk1*65+35|208 221 232 250 256 267 282 303 327 337
+categoryAxis.t|9 lt1*85|209 222 233 257 268 283 294 304 309 315 321 328 338
+categoryAxis.t|9 nocaps sp0 even tx1*65+35|212 225 235 243 296 306 331
+categoryAxis.t|9 lt1*75|213 236 245 248 271 291 320 339
+categoryAxis.t|8 caps sp150 even lt1|214 226 260 330
+categoryAxis.t|9 nocaps sp20 even tx1*65+35|215 249 284 329
+categoryAxis.t|9 sp100 lt1|229 247
+categoryAxis.t|9 sp20 dk1*65+35|230
+categoryAxis.t|10 dk1*65+35|234
+categoryAxis.t|9 sp30 lt1|238
+categoryAxis.t|9 caps sp120 even tx1*65+35|241 278
+categoryAxis.t|9 dk1*50+50|244 319
+categoryAxis.t|9 nocaps sp0 even dk1*50+50|273
+categoryAxis.t|9 b lt1|275
+categoryAxis.t|9 b caps lt1*85|277
+categoryAxis.t|9 lt1|285 316
+categoryAxis.t|9 caps sp150 even lt1|295
+categoryAxis.t|9 caps sp120 even dk1*50+50|313
+categoryAxis.t|9 dk1*75+25|368 383 397 408 411 424
+categoryAxis.t|9 lt1*95|370 372 387 409 415 427 496-497
+categoryAxis.t|8 lt1|371 429
+categoryAxis.t|9 dk1*50+50 major|386 414
+valueAxis|none ln()|201 203-223 225-236 238 243-244 247 251-268 272 276-281 283-297 299-302 304-309 311 314-352 366-374 381-389 395-400 406-419 423-430 494-497
+valueAxis|none ln(0.75 dk1*15+85 round ctr)|202 239 241 282 298 303 310
+valueAxis|none ln(0.75 tx1*15+85)|224
+valueAxis|none ln(0.25 tx1*15+85 round ctr)|237
+valueAxis|none ln(0.75 tx1*25+75 round ctr)|240 269-270
+valueAxis|none ln(tx2*40+60)|242
+valueAxis|none ln(0.75 lt1*50 round ctr)|245 271
+valueAxis|none ln(0.75 dk1*25+75 round soft)|246
+valueAxis|none ln(0.75 lt1*50 ctr)|248
+valueAxis|none ln(tx1*25+75)|249 274
+valueAxis|none ln(0.75 dk1*15+85@54 round ctr)|250
+valueAxis|none ln(dk1*25+75)|273
+valueAxis|none ln(lt1@50 round)|275
+valueAxis|none ln(0.75 tx1*5+95)|312
+valueAxis|none ln(0.5 dk1*15+85 round ctr)|313
+valueAxis.t|9 tx1*65+35|201-203 210 212 216-217 223 225 227 235 237 239-241 243 251-252 258-259 262 269-270 276 278 286-287 293 296-299 305-307 310 317-318 322-323 332-333 340-352 366-367 373-374 381 389 395-396 400 406-407 410 416 419 423 428 430 494-495
+valueAxis.t|9 dk1*65+35|204 208 221 232 234 250 256 261 267 273 282 303 327 337 388 417
+valueAxis.t|9 dk1*75+25|205 218 228 253 264 272 279 288 300 314 324 334 368 383 397 408 411 424
+valueAxis.t|9 tx1*50+50|206 211 219 224 254 265 274 280 289 292 301 311-312 325 335 369 382 384 398 412 418 425
+valueAxis.t|9 tx2|207 220 231 242 255 266 281 290 302 308 326 336 385 399 413 426
+valueAxis.t|9 lt1*85|209 222 233 257 268 283 294 304 309 315 328 338
+valueAxis.t|9 lt1*75|213 236 245 248 271 277 291 320-321 339
+valueAxis.t|9 lt1|214 226 229 238 247 260 275 285 295 316 330 371 429
+valueAxis.t|9 sp20 tx1*65+35|215 249 263 284 329
+valueAxis.t|9 sp20 dk1*65+35|230
+valueAxis.t|9 dk1*50+50|244 313 319
+valueAxis.t|9 sp0 dk1*65+35|246
+valueAxis.t|9 b tx1*65+35|331
+valueAxis.t|9 lt1*95|370 372 387 409 415 427 496-497
+valueAxis.t|9 dk1*50+50 major|386 414
+seriesAxis|none ln()|201 203 208 211 213 215-217 221 224 227 232 236 238 240 245 251-252 256 258-259 261-263 267 269-270 274 278 284 286-289 291-292 294 297 299 314 317 320 323 329-330 332-333 337 339 386 388 414 417
+seriesAxis|none ln(0.75 tx1*15+85 round ctr)|202 206 210 212 219 223 225 235 239 241 243 254 265 276 280 293 296 298 301 305-307 310-311 318 322 325 331 335 349 366 369 373-374 381 384 389 395 398 400 406 410 412 416 494-495
+seriesAxis|none ln(0.75 dk1*15+85 round ctr)|204 230 234 282 303 313 327
+seriesAxis|none ln(2.5 dk1*75+25 round ctr)|205 218 228 253 264 272 279 300 324 334
+seriesAxis|none ln(0.75 tx2*15+85 round ctr)|207 220 231 242 255 266 281 290 302 308 326 336 385 399 413
+seriesAxis|none ln(1 lt1*95@54 round ctr)|209 222 233 257 268 283 304 321 328 338 370 372 387 409 415 496-497
+seriesAxis|none ln(0.25 ph*60+40 round ctr)|214 226 229 247 260 275 295 371
+seriesAxis|none ln(0.25 tx1*15+85 round ctr)|237
+seriesAxis|none ln(0.75 dk1*15+85)|244 319
+seriesAxis|none ln(0.75 dk1*20+80 round soft)|246
+seriesAxis|none ln(0.75 lt1*50 ctr)|248
+seriesAxis|none ln(tx1*15+85)|249
+seriesAxis|none ln(0.75 dk1*15+85@54 round ctr)|250
+seriesAxis|none ln(0.75 lt1*50 round ctr)|271
+seriesAxis|none ln(dk1*25+75)|273
+seriesAxis|none ln(1.5 bg1*85 round ctr)|277
+seriesAxis|none ln(0.75 ph*40+60@25 round ctr)|285 316
+seriesAxis|none ln(0.75 dk1*50+50 round ctr)|309 315
+seriesAxis|none ln(0.75 tx1*5+95 round ctr)|312
+seriesAxis|none ln(1 tx1*15+85 round ctr)|340-348 350-352
+seriesAxis|none ln(1.5 tx1*25+75 round ctr)|367 382 396 407 418
+seriesAxis|none ln(1.5 dk1*75+25 round ctr)|368 383 397 408 411
+seriesAxis|-|419 423-430
+seriesAxis.t|9 tx1*65+35|201-203 210 212 215-217 223 225 227 235 239-241 243 249 251-252 258-259 262-263 269-270 276 278 284 286-287 293 296-299 305-307 310 317-318 322-323 329 331-333 340-352 366-367 373-374 381 389 395-396 400 406-407 410 416 494-495
+seriesAxis.t|9 dk1*65+35|204 208 221 230 232 234 246 250 256 261 267 282 303 327 337 388 417
+seriesAxis.t|9 dk1*75+25|205 218 228 253 264 272 279 288 300 314 324 334 368 383 397 408 411
+seriesAxis.t|9 tx1*50+50|206 211 219 224 244 254 265 274 280 289 292 301 311-312 319 325 335 369 382 384 398 412 418
+seriesAxis.t|9 tx2|207 220 231 242 255 266 281 290 302 308 326 336 385 399 413
+seriesAxis.t|9 lt1*85|209 222 233 257 268 283 294 304 309 315 321 328 338
+seriesAxis.t|9 lt1*75|213 236 245 248 271 291 320 339
+seriesAxis.t|9 lt1|214 226 229 238 247 260 275 285 295 316 330 371
+seriesAxis.t|9 tx1|237
+seriesAxis.t|9 dk1*50+50|273 313
+seriesAxis.t|9 b bg1*85|277
+seriesAxis.t|9 lt1*95|370 372 387 409 415 496-497
+seriesAxis.t|9 dk1*50+50 major|386 414
+seriesAxis.t|-|419 423-430
+gridlineMajor|ln(0.75 tx1*15+85 round ctr)|201-202 206 212 216 219 225 227 235 239-241 243 249 251 254 258-259 262 265 269 276 278 280 286 289 296-298 301 306-307 310-311 317-318 322 325 331-333 335 340-348 350-352 366 369 373-374 381 384 389 395 398 400 406 410 412 416 419 425 428 430 494-495
+gridlineMajor|ln(tx1*15+85)|203 217 252 270 287 299 323 382 418
+gridlineMajor|ln(0.75 dk1*15+85 round ctr)|204 208 221 244 246 250 256 261 267 273 282 288 303 313 319 327 337 386 388 414 417
+gridlineMajor|ln(0.75 grad[100:dk1*95+5@42 0:lt1*75@36 lin90] round ctr)|205 218 228 253 264 272 279 300 324 334 368 383 397 408 411 424
+gridlineMajor|ln(0.75 tx2*15+85 round ctr)|207 220 231 242 255 266 281 290 302 308 326 336 385 399 413 426
+gridlineMajor|ln(0.75 lt1*95@10 round ctr)|209 222 233 248 257 268 283 304 321 328 338 370 372 387 409 415 427 496
+gridlineMajor|ln(0.75 grad[100:tx1*5+95 0:tx1*25+75 lin90] round ctr)|210
+gridlineMajor|ln(0.75 tx1*15+85)|211 224 274
+gridlineMajor|ln(0.75 grad[100:dk1*75+25 0:dk1*65+35 lin90] round ctr)|213 236
+gridlineMajor|ln(0.75 lt1@25 round ctr)|214 226 229 238 247 260 330 371 429
+gridlineMajor|ln(0.75 tx1*5+95 round ctr)|215 263 284 292-293 312 329 349
+gridlineMajor|ln(0.75 grad[99:tx1*25+75 0:tx1*15+85 lin90] round ctr)|223
+gridlineMajor|ln(dk1*15+85)|230 234
+gridlineMajor|ln(0.75 dk1*15+85@54 round ctr)|232
+gridlineMajor|ln(0.75 tx1*15+85@32 round ctr)|237
+gridlineMajor|ln(0.75 dk1*65+35@75 round ctr)|245
+gridlineMajor|ln(0.75 grad[100:dk1*65+35@24 0:dk1*65+35 lin90] round ctr)|271
+gridlineMajor|ln(0.75 lt1@24 round ctr)|275
+gridlineMajor|ln(0.75 grad[100:dk1*95+5@42 0:lt1*75@36 lin90] sysDot round ctr)|277
+gridlineMajor|ln(ph*40+60@25)|285 316
+gridlineMajor|ln(0.75 lt1*50)|291
+gridlineMajor|ln(0.75 dk1*50+50 round ctr)|294 309 315
+gridlineMajor|ln(0.75 lt1*60+40 round ctr)|295
+gridlineMajor|ln(0.75 grad[0:tx1*5+95 100:tx1*15+85 lin90] round ctr)|305
+gridlineMajor|ln(0.5 dk1*15+85 round ctr)|314
+gridlineMajor|ln(0.75 lt1@20 round ctr)|320
+gridlineMajor|ln(0.75 grad[0:dk1*65+35 100:dk1*75+25 lin180] round ctr)|339
+gridlineMajor|ln(tx1*25+75)|367 396 407 423
+gridlineMajor|ln(0.75 lt1*95@30 round ctr)|497
+gridlineMinor|ln(0.75 tx1*5+95 round ctr)|201 212 216 225 227 235 240 243 251 258-259 262 269 276 278 286 293 296-297 306-307 317 322 331-333 340-352 374 389 428
+gridlineMinor|ln(tx1*5+95)|202-203 206 215 217 219 239 241 252 254 263 265 270 280 284 287 289 292 298-299 301 310-312 318 323 325 329 335
+gridlineMinor|ln(dk1*5+95)|204 230 234
+gridlineMinor|ln(grad[100:dk1*95+5@42 0:lt1*75@36 lin90])|205 218 228 253 264 272 279 300 324 334
+gridlineMinor|ln(tx2*5+95)|207 220 231 242 255 266 281 290 302 308 326 336
+gridlineMinor|ln(0.75 dk1*5+95 round ctr)|208 221 244 246 256 261 267 282 288 303 313 319 327 337
+gridlineMinor|ln(lt1*95@5)|209 222 233 248 257 268 283 304 321 328 338
+gridlineMinor|ln(0.75 grad[100:tx1*5+95 0:tx1*25+75 lin90] round ctr)|210
+gridlineMinor|ln(0.75 tx1*5+95)|211 224 274
+gridlineMinor|ln(0.75 grad[100:dk1*75+25@25 0:dk1*65+35@25 lin90] round ctr)|213 236 339
+gridlineMinor|ln(lt1@10)|214 226 229 238 247 260 330
+gridlineMinor|ln(0.75 grad[100:tx1*15+85 0:tx1*5+95 lin90] round ctr)|223
+gridlineMinor|ln(0.75 dk1*15+85@51 round ctr)|232
+gridlineMinor|ln(tx1*5+95@32)|237
+gridlineMinor|ln(0.75 dk1*65+35@25 round ctr)|245
+gridlineMinor|ln(tx1*15+85)|249
+gridlineMinor|ln(0.75 dk1*15+85 round ctr)|250 273
+gridlineMinor|ln(0.75 grad[0:dk1*65+35@46 100:dk1*75+25@42 lin90] round ctr)|271
+gridlineMinor|ln(lt1@24+10)|275
+gridlineMinor|ln(grad[100:dk1*95+5@42 0:lt1*65@36 lin90])|277
+gridlineMinor|ln(ph*40+60@25)|285 316
+gridlineMinor|ln(0.75 lt1*40)|291
+gridlineMinor|ln(dk1*60+40)|294 309 315
+gridlineMinor|ln(lt1*50+50)|295
+gridlineMinor|ln(0.75 grad[0:tx1*5+95 100:tx1*15+85 lin90] round ctr)|305
+gridlineMinor|ln(0.5 dk1*5+95 round ctr)|314
+gridlineMinor|ln(0.75 lt1@20 round ctr)|320
+gridlineMinor|ln(0.75 tx1*15+85 round ctr)|366 373 381 395 400 406 410 416 419 430 494-495
+gridlineMinor|ln(tx1*25+75+10)|367 396 407 423
+gridlineMinor|ln(grad[100:dk1*95+5@42+10 0:lt1*75@36+10 lin90])|368 383 397 408 411 424
+gridlineMinor|ln(tx1*15+85+10)|369 384 398 412 425
+gridlineMinor|ln(lt1*95@10+10)|370 372 387 409 415 427 496
+gridlineMinor|ln(lt1@25+10)|371 429
+gridlineMinor|ln(tx1*5+95+10)|382 418
+gridlineMinor|ln(tx2*15+85+10)|385 399 413 426
+gridlineMinor|ln(0.75 dk1*5+95+10 round ctr)|386 388 414 417
+gridlineMinor|ln(lt1*95@30+10)|497
+dataLabel|none ln()|201-213 215-225 227-237 239-252 254-262 265-290 292-294 296-315 317-329 331-333 335-352 366-370 372-374 381-389 395-400 406-419 423-428 430 494-497
+dataLabel|ph@70 ln()|214 226 295 371 429
+dataLabel|first ln()|238
+dataLabel|patt[pct75 tx1*75+25 on tx1*65+35] ln() fx[shadow(blur=50800 dist=38100 dir=2700000 algn=tl still black@40)]|253 264 334
+dataLabel|bg1@90 ln(1 ph round ctr) fx[shadow(blur=50800 dist=38100 dir=2700000 algn=tl still ph*75@40)]|263
+dataLabel|ph@30 ln(bg1@50 round) fx[shadow(blur=63500 dist=88900 dir=2700000 algn=tl still black@40)]|291
+dataLabel|first@50 ln()|316
+dataLabel|bg1@90 ln()|330
+dataLabel.t|9 tx1*75+25|201 203 210 212 215-217 223 225 227 235 237 240 243 249 251-252 262 269-270 274 276 278 286-287 293 296-297 299 305-307 313 317-318 322-323 331-332 340-352 367 374 389 396 407 418 423 428
+dataLabel.t|8 tx1*50+50 up clip|202
+dataLabel.t|10 b lt1|204 253 264 334 416
+dataLabel.t|9 b lt1|205 218 228-229 238 247 258 261 275 285 291 300 314 316 324 388 417
+dataLabel.t|9 tx1*50+50|206 219 239 280 289 292 301 311-312 325 369 384 398 412 425
+dataLabel.t|9 tx2|207 220 231 242 255 266 281 290 302 308 326 336 399 426
+dataLabel.t|9 dk1*75+25|208 221 232 250 256 267 273 282 288 303 327 337 382 386 414
+dataLabel.t|9 lt1*85|209 222 233 257 268 277 283 294 304 309 315 328 338
+dataLabel.t|9 tx1*65+35|211 224 254 265 329 333 335 366 373 395 400 406 419 430
+dataLabel.t|9 lt1*75|213 236 245 248 271 320 339
+dataLabel.t|9 lt1|214 226 295 298 321 381 383 385 410-411 413
+dataLabel.t|9 dk1*65+35|230 246
+dataLabel.t|9 b ph|234
+dataLabel.t|8 tx1*50+50|241
+dataLabel.t|9 dk1*50+50|244 319
+dataLabel.t|10 b sp0 ph|259
+dataLabel.t|9 b first|260
+dataLabel.t|10 ph clip|263
+dataLabel.t|9 b lt1 face(Calibri)|272
+dataLabel.t|9 b dk1*65+35|279
+dataLabel.t|10 b ph*50|284
+dataLabel.t|8 b lt1|310
+dataLabel.t|9 b first clip|330
+dataLabel.t|9 dk1|368 371 397 408 424 429
+dataLabel.t|9 lt1*95|370 372 387 409 415 427
+dataLabel.t|8.5 tx1*65+35|494-495
+dataLabel.t|8.5 lt1*95|496-497
+leaderLine|ln(0.75 tx1*35+65 round ctr)|201 211 216 224 227 240 251 258-259 262 269 274 276 278 286 297 307 317 322 332-333 340-348 350-352 366 369 373 381-382 384-385 395 398-400 406 410 412-413 418-419 425-426 430 494-495
+leaderLine|ln(0.75 tx1*35+65)|202-203 206 210 212 215 217 219 223 225 235 237 239 241 243 249 252 254 263 265 270 280 284 287 289 292-293 296 298-299 301 305-306 310-312 318 323 325 329 331 335 349 367 396 407 423
+leaderLine|ln(0.75 dk1*50+50)|204-205 218 228 253 264 272 279 288 300 314 324 334
+leaderLine|ln(0.75 tx2*35+65)|207 220 231 242 255 266 281 290 302 308 326 336
+leaderLine|ln(0.75 dk1*35+65 round ctr)|208 221 232 250 256 261 267 273 282 303 313 327 337 368 383 386 388 397 408 411 414 417 424
+leaderLine|ln(0.75 lt1*95@54)|209 222 233 248 257 268 283 294 304 309 315 321 328 338 370-372 387 409 415 427 429 496-497
+leaderLine|ln(0.75 lt1*50 round)|213 236 245 271 277 291 320 339
+leaderLine|ln(0.75 ph*60+40)|214 226 229 238 247 260 275 285 295 316 330
+leaderLine|ln(0.75 dk1*35+65)|230 234 244 319
+leaderLine|ln(0.75 dk1*35+65 round soft)|246
+leaderLine|ln()|374 389 416 428
+dataPoint|ph ln()|201-202 208 212 216 221 225 227 232 234-235 237 239-241 243-244 250 276 282 286 296-298 303 306-307 310 317 322 332 366 368 389 395 397 400 419 424 428 430
+dataPoint|patt[narHorz ph on ph*20+80] ln() fx[inner(blur=114300 ph)]|203 287 299 323 367 396 423
+dataPoint|grad[0:ph 100:ph*84 lin90s] ln() fx[shadow(blur=76200 dir=18900000 sy=23000 kx=-1200000 algn=bl still black@20)]|204
+dataPoint|ph@85 ln(0.75 lt1@50 round ctr)|205 218 228 272 300 324
+dataPoint|fill2 ln(0.75 phs95 round ctr)|206 219 230 246 254 265 280 289 301 311 325 335
+dataPoint|fill3 ln() fx2|207 220 231 242 255 266 281 290 302 308 326 336
+dataPoint|fill3 ln() fx3|209 222 233 248 257 268 283 294 304 309 315 321 328 338 340-348 350-352
+dataPoint|grad[0:ph 75:ph*60+40 51:ph@75 100:ph*20+80@15 lin90 flip rot] ln()|210 293
+dataPoint|none ln(2 ph miter ctr)|211 224
+dataPoint|none ln(0.75 ph miter ctr) fx[glow(rad=63500 phS175@25)]|213 236 245 339
+dataPoint|patt[ltUpDiag ph on lt1] ln()|214 226 229 238 247
+dataPoint|ph@70 ln()|215 249 263 305
+dataPoint|patt[narVert ph on ph*20+80] ln() fx[inner(blur=114300 ph)]|217
+dataPoint|grad[0:ph 75:ph*60+40 51:ph@75 100:ph*20+80@15 lin180s tile flip rot] ln()|223
+dataPoint|ph ln(1.5 lt1)|251 262 333 381 410
+dataPoint|patt[ltUpDiag ph on ph*20+80] ln(1.5 lt1) fx[inner(blur=114300 ph)]|252
+dataPoint|ph ln() fx[shadow(blur=254000 sx=102000 sy=102000 algn=ctr still black@20)]|253 264 334
+dataPoint|grad[100:ph*60+40 0:ph lin90] ln(1.5 lt1)|256 267 337
+dataPoint|ph ln() light(brightRoom) stuff(flat) top(50800 101600 angle) edge(#000000)|258
+dataPoint|ph ln() fx[shadow(blur=63500 sx=102000 sy=102000 algn=ctr still black@20)]|259
+dataPoint|lt1 ln(1.5 first)|260
+dataPoint|ph ln() fx[shadow(blur=317500 algn=ctr still black@25)]|261
+dataPoint|ph@75 ln()|269
+dataPoint|patt[ltUpDiag ph on ph*20+80] ln(0.75 ph@75 ctr) fx[inner(blur=114300 ph@70)]|270
+dataPoint|none ln(ph) fx[glow(rad=63500 ph@18)]|271
+dataPoint|grad[0:ph@75 100:ph*75@75 lin45s] ln()|273
+dataPoint|none ln(2.5 ph@70)|274
+dataPoint|patt[ltUpDiag ph on ph*60+40] ln(1.5 lt1@70)|275
+dataPoint|grad[100:ph 0:ph*75 lin0s] ln() fx[inner(dist=12700 dir=16200000 lt1@75)]|277
+dataPoint|patt[ltUpDiag ph on ph*20+80] ln() fx[inner(blur=114300 ph)]|278 313
+dataPoint|ph@85 ln() fx[inner(dist=12700 dir=16200000 lt1)]|279 314
+dataPoint|ph@74 ln() fx[inner(blur=114300 ph*75)]|284
+dataPoint|grad[0:lt1@50 100:lt1@0 lin90] ln(ph) fx[inner(dist=38100 dir=16200000 lt1)]|285
+dataPoint|ph@85 ln(0.75 ph*75 round ctr)|288
+dataPoint|ph@88 ln(ph*50)|291
+dataPoint|ph ln(ph*75)|292
+dataPoint|ph*20+80 ln()|295
+dataPoint|ph@35 ln(0.75 ph)|312
+dataPoint|lt1@40 ln() fx[inner(dist=38100 dir=16200000 ph)]|316
+dataPoint|ph@50.196 ln(2 ph sysDot)|318
+dataPoint|ph@10.196 ln(4 ph@30)|319
+dataPoint|ph@69.804 ln(0.75 ph@69.804 miter ctr) fx[glow(rad=76200 phS175@34)]|320
+dataPoint|ph@50 ln()|327
+dataPoint|grad[51.7:ph*60+40 0:ph 100:ph lin90] ln()|329
+dataPoint|lt1@25 ln() fx[inner(blur=114300 ph)]|330
+dataPoint|ph@10 ln(2.25 ph) fx[inner(blur=114300 ph)]|331
+dataPoint|grad[0:ph 75:ph*60+40 51:ph@75 100:ph*20+80@15 lin180s flip rot] ln()|349
+dataPoint|grad[0:ph*110S105t67 50:ph*105S103t73 100:ph*105S109t81 lin90 rot] ln(0.75 ph@50 round ctr)|369 384 398 412 425
+dataPoint|grad[0:phS103*102t94 50:phS110*100s100 100:ph*99S120s78 lin90 rot] ln(tx1)|370 372 387 415 427
+dataPoint|patt[ltUpDiag ph on lt1] ln(0.75 tx1)|371 429
+dataPoint|ph ln(ph)|373-374 406 408
+dataPoint|patt[ltUpDiag ph on ph*20+80] ln(0.75 lt1) fx[inner(blur=114300 ph)]|382 418
+dataPoint|ph ln(lt1)|383 411 416
+dataPoint|grad[0:phS103*102t94 50:phS110*100s100 100:ph*99S120s78 lin90 rot] ln(bg1)|385 413
+dataPoint|grad[100:ph*60+40 0:ph lin90] ln(0.75 lt1)|386 414
+dataPoint|ph ln(0.75 lt1)|388 417
+dataPoint|grad[0:phS103*102t94 50:phS110*100s100 100:ph*99S120s78 lin90 rot] ln()|399 426
+dataPoint|none ln(ph)|407 409
+dataPoint|ph ln(0.25 bg1)|494
+dataPoint|ph ln(0.25 dk1*50+50)|495
+dataPoint|ph ln(0.25 dk1*65+35)|496
+dataPoint|ph ln(0.25 dk1)|497
+dataPoint3D|ph ln()|201-202 208 212 216 221 225 227 232 234-235 237 239-241 243-244 250 260 276 282 286 296-298 303 306-307 310 317 322 332 366 370-374 381 385 387 389 395 399-400 406 409-410 413 415-416 419 426-430 494-497
+dataPoint3D|patt[narHorz ph on ph*20+80] ln() fx[inner(blur=114300 zero)]|203 323
+dataPoint3D|grad[0:ph 100:ph*84 lin90s] ln() fx[shadow(blur=76200 dir=18900000 sy=23000 kx=-1200000 algn=bl still black@20)]|204
+dataPoint3D|ph@85 ln(0.75 lt1@50 round ctr)|205 218 228 272 300 324
+dataPoint3D|fill2 ln(0.75 phs95 round ctr)|206 219 230 246 280 289 301 311 325
+dataPoint3D|fill3 ln() fx2|207 220 231 242 255 266 281 290 302 308 326 336
+dataPoint3D|fill3 ln() fx3|209 222 233 248 257 268 283 294 304 309 315 321 328 338 340-348 350-352
+dataPoint3D|grad[0:ph 75:ph*60+40 51:ph@75 100:ph*20+80@15 lin90 flip rot] ln()|210
+dataPoint3D|none ln(1.5 ph miter ctr)|211 224
+dataPoint3D|none ln(0.75 ph miter ctr) fx[glow(rad=63500 phS175@25)]|213 236 245 339
+dataPoint3D|patt[ltUpDiag ph on lt1] ln()|214 226 229 238 247
+dataPoint3D|ph@70 ln()|215 249 305
+dataPoint3D|patt[narVert ph on ph*20+80] ln() fx[inner(blur=114300 zero)]|217
+dataPoint3D|grad[0:ph 75:ph*60+40 51:ph@75 100:ph*20+80@15 lin180s tile flip rot] ln()|223
+dataPoint3D|ph ln(2 lt1)|251 262
+dataPoint3D|patt[ltUpDiag ph on ph*20+80] ln(1.5 lt1) fx[inner(blur=114300 zero)]|252
+dataPoint3D|ph ln() fx[shadow(blur=254000 sx=102000 sy=102000 algn=ctr still black@20)]|253 264 334
+dataPoint3D|fill2 ln()|254 265 335
+dataPoint3D|grad[100:ph*60+40 0:ph lin90] ln(4 lt1)|256 267 337
+dataPoint3D|ph ln(1.5 lt1)|258 333
+dataPoint3D|ph ln() fx[shadow(blur=88900 sx=102000 sy=102000 algn=ctr still black@10)] light(threePt) top(127000 127000) under(127000 127000)|259
+dataPoint3D|ph ln() fx[shadow(blur=88900 sx=102000 sy=102000 algn=ctr still black@20)] light(threePt) stuff(matte)|261 388 417
+dataPoint3D|ph@90 ln(1.5 ph*75) fx[inner(blur=114300 ph*75)] light(threePt) stuff(flat)|263
+dataPoint3D|ph@75 ln()|269
+dataPoint3D|patt[ltUpDiag ph on ph*20+80] ln(0.75 zero@75 ctr) fx[inner(blur=114300 zero@70)]|270
+dataPoint3D|none ln(ph) fx[glow(rad=63500 ph@18)]|271
+dataPoint3D|grad[0:ph@75 100:ph*75@75 lin45s] ln()|273
+dataPoint3D|none ln(2.5 ph@70)|274
+dataPoint3D|patt[ltUpDiag ph on ph*60+40] ln(1.5 lt1@70)|275
+dataPoint3D|grad[100:ph 0:ph*75 lin0s] ln() fx[inner(dist=12700 dir=16200000 lt1@75)]|277
+dataPoint3D|patt[ltUpDiag ph on ph*20+80] ln() fx[inner(blur=114300 ph)]|278 313
+dataPoint3D|ph@85 ln() fx[inner(dist=12700 dir=16200000 lt1)]|279 314
+dataPoint3D|ph@74 ln() fx[inner(blur=114300 ph*75)]|284
+dataPoint3D|grad[0:lt1@50 100:lt1@0 lin90] ln(ph) fx[inner(dist=38100 dir=16200000 lt1)]|285
+dataPoint3D|patt[ltDnDiag ph on ph*20+80] ln(ph)|287 299
+dataPoint3D|ph@85 ln(0.75 ph*75 round ctr)|288
+dataPoint3D|ph@88 ln(ph*50) light(threePt) stuff(flat)|291
+dataPoint3D|ph ln(ph*75) light(threePt) stuff(translucentPowder)|292
+dataPoint3D|grad[100:ph@0 50:ph lin90] ln()|293
+dataPoint3D|ph*20+80 ln()|295
+dataPoint3D|ph@35 ln(0.75 ph)|312
+dataPoint3D|lt1@40 ln() fx[inner(dist=38100 dir=16200000 ph)]|316
+dataPoint3D|ph@50.196 ln(2 ph sysDot)|318
+dataPoint3D|ph@10.196 ln(4 ph@30)|319
+dataPoint3D|ph@69.804 ln(0.75 ph@69.804 miter ctr) fx[glow(rad=76200 phS175@34)]|320
+dataPoint3D|ph@50 ln()|327
+dataPoint3D|grad[51.7:ph*60+40 0:ph 100:ph lin90] ln()|329
+dataPoint3D|lt1@10 ln() fx[inner(blur=114300 ph)]|330
+dataPoint3D|ph@10 ln(2.25 ph) fx[inner(blur=114300 ph)]|331
+dataPoint3D|grad[100:ph@0 50:ph lin180s flip rot] ln()|349
+dataPoint3D|ph ln() fx[inner(blur=114300 zero)]|367 396 407 423
+dataPoint3D|ph ln(0.75 lt1@50 round ctr)|368 383 397 408 411 424
+dataPoint3D|ph ln(0.75 phs95 round ctr)|369 384 398 412 425
+dataPoint3D|ph ln(0.75 lt1) fx[inner(blur=114300 zero)]|382 418
+dataPoint3D|ph ln(0.75 lt1)|386 414
+dataPointLine|ln(2.25 ph round soft)|201 203 210-211 216-217 223-224 227 251-252 258-259 261-263 270 273-274 276 278 286-287 291 293 297 299 305 307 313 317 322-323 332-333 349 366-369 371 373-374 381-386 388-389 395-400 406-408 410-414 416-419 423-426 428-430 494-495
+dataPointLine|ln(1.75 ph round soft)|202 208 221 232 239 241 256 267 282 298 303 310 327 337
+dataPointLine|ln(2.25 grad[0:ph 100:ph*84 lin90s] round soft)|204
+dataPointLine|ln(2.5 ph@85 round soft)|205 218 253 264 272 279 288 300 314 324 334
+dataPointLine|ln(1.25 ph round soft)|206 219 254 265 280 289 301 311 325 335
+dataPointLine|ln(2.5 ph round soft) fx2|207 220 231 255 266 281 290 302 308 326 336
+dataPointLine|ln(2.75 ph round soft) fx3|209 222 233 257 268 283 294 304 309 315 321 328 338 340-342 344-348 350-352
+dataPointLine|ln(3 ph round soft)|212 225 235 296 306 331
+dataPointLine|ln(1.75 ph soft) fx[glow(rad=139700 phS175@14)]|213 236 245 271 339
+dataPointLine|ln(2.75 lt1 round soft) fx[shadow(dist=25400 dir=2700000 algn=tl still ph)]|214 226 229 260 285 295 316 330
+dataPointLine|ln(2.25 ph@70 round soft)|215 284 292 312 329
+dataPointLine|ln(2.5 ph round soft)|228
+dataPointLine|ln(1.75 ph round ctr soft)|230
+dataPointLine|ln(1.5 phs95S105 round ctr soft)|234
+dataPointLine|ln(3 ph miter ctr dbl)|237
+dataPointLine|ln(2 lt1 round soft) fx[shadow(dist=25400 dir=2700000 algn=tl still ph)]|238
+dataPointLine|ln(1.5 ph round soft)|240
+dataPointLine|ln(0.75 ph round soft) fx2|242
+dataPointLine|ln(2 ph@50 round ctr dbl)|243
+dataPointLine|ln(2.25 ph@20)|244
+dataPointLine|ln(0.75 ph@70 sysDot round ctr)|246
+dataPointLine|ln(2.25 lt1@50 round soft) fx[shadow(dist=25400 dir=2700000 algn=tl still ph)]|247 275
+dataPointLine|ln(0.75 ph round soft) fx3|248 343
+dataPointLine|ln(1.5 ph@60 round soft)|249
+dataPointLine|ln(0.75 ph@50 round soft)|250
+dataPointLine|ln(1.5 ph@50 round soft)|269
+dataPointLine|ln(2 ph round soft)|277
+dataPointLine|ln(2 ph sysDot round ctr soft)|318
+dataPointLine|ln(4 ph@30 round ctr soft)|319
+dataPointLine|ln(2.25 ph soft) fx[glow(rad=76200 phS175@34)]|320
+dataPointLine|ln(2.75 ph round soft) fx[shadow(blur=57150 dist=19050 dir=5400000 algn=ctr still #000000@63)]|370 372 387 409 415 427 496-497
+dataPointMarker|circle 5 ph ln(0.75 ph)|201 216 240 251 262 269 276 286 297 307 317 322 332
+dataPointMarker|turns 6 ph ln(0.75 ph round)|202 239 241 298 310
+dataPointMarker|circle 6 ph ln()|203 217 287 299 318 323
+dataPointMarker|circle 6 grad[0:ph 100:ph*84 lin90s] ln() fx[shadow(blur=76200 dir=18900000 sy=23000 kx=-1200000 algn=bl still black@20)]|204
+dataPointMarker|circle 6 ph@85 ln()|205 253 264 272 279 288 300 314 324 334
+dataPointMarker|circle 4 fill2 ln(0.75 phs95 round ctr)|206 219 254 265 280 289 301 311 335
+dataPointMarker|circle 6 fill3 ln(1 lt2 round) fx2|207 220 255 266 290 302 308 326 336
+dataPointMarker|circle 6 lt1 ln(1.25 ph round)|208 221 256 267 273 282 303 327 337
+dataPointMarker|circle 6 fill3 ln(0.75 ph round) fx3|209 257 268 283 294 304 309 315 321 328 338 340 344-348 350-352
+dataPointMarker|circle 6 grad[0:ph 75:ph*60+40 51:ph@75 100:ph*20+80@15 lin90 flip rot] ln(0.75 phs95 round ctr)|210 293 349
+dataPointMarker|circle 6 none ln(1.5 ph round soft)|211 224 274
+dataPointMarker|circle 8 ph ln()|212 225 296 306 331
+dataPointMarker|circle 4 ph*60+40 ln() fx[glow(rad=63500 phS175@25)]|213 271 320 339
+dataPointMarker|circle 5 ph ln(1.75 lt1 round)|214 226 260 275 285 295 316
+dataPointMarker|circle 6 ph@70 ln()|215 284
+dataPointMarker|none|218 227 229-233 235-238 342 407
+dataPointMarker|turns 5 fill3 ln(0.75 ph round) fx3|222 341
+dataPointMarker|circle 6 grad[0:ph 46:ph 100:ph*20+80@0 circle(l50,t-80,r50,b180)] ln(0.75 phs95 round ctr)|223 305
+dataPointMarker|circle 17 ph ln()|228
+dataPointMarker|circle 17 lt1 ln()|234
+dataPointMarker|circle 5 fill3 ln(0.75 ph round) fx2|242
+dataPointMarker|circle 6 none ln(2.75 ph*75@70 round ctr dbl)|243
+dataPointMarker|circle 4 ph ln(0.75 ph round ctr)|244
+dataPointMarker|circle 3 ph*60+40 ln() fx[glow(rad=63500 phS175@25)]|245
+dataPointMarker|circle 5 fill2 ln(0.75 phs95 round ctr)|246 325
+dataPointMarker|circle 6 ph ln(1.75 lt1 round)|247
+dataPointMarker|circle 6 fill3 ln(0.75 ph round soft) fx3|248 343
+dataPointMarker|circle 6 lt1 ln(3 ph@60)|249
+dataPointMarker|turns 6 lt1 ln(1.25 ph round)|250
+dataPointMarker|circle 6 ph ln(0.75 lt1)|252 258-259 261 263 278 313 333 367-368 370 372 382-383 385-388 396-397 399 408-409 411 413-418 423-424 426-427 496-497
+dataPointMarker|circle 6 ph ln(0.75 zero)|270
+dataPointMarker|circle 5 ph ln(0.75 ph round)|277
+dataPointMarker|circle 5 fill3 ln(1 lt2 round) fx2|281
+dataPointMarker|circle 6 ph ln(0.75 dk1*75+25)|291
+dataPointMarker|circle 6 ph@70 ln(ph*75)|292 312
+dataPointMarker|circle 4 ph ln(1 lt1 round ctr)|319
+dataPointMarker|circle 6 ph ln(0.75 ph round ctr)|329
+dataPointMarker|auto - ph ln(1.75 lt1 round)|330
+dataPointMarker|circle 5 ph ln(0.75 lt1)|366 371 373 381 395 400 406 410 419 429-430 494-495
+dataPointMarker|circle 4 ph ln(0.75 lt1)|369 384 398 412 425
+dataPointMarker|circle 8 ph*60 ln()|374 389 428
+dataPointWireframe|ln(0.75 ph round soft)|201-206 208 210 212-219 221 223 225-230 232 235-241 243-247 249-254 256 258-265 267 269-273 275-280 282 284-289 291-293 295-301 303 305-307 310-314 316-320 322-325 327 329-335 337 339 349
+dataPointWireframe|ln(0.75 ph round soft) fx2|207 220 231 242 255 266 281 290 302 308 326 336
+dataPointWireframe|ln(0.75 ph round soft) fx3|209 222 233 248 257 268 283 294 304 309 315 321 328 338 340-348 350-352
+dataPointWireframe|ln(0.75 ph)|211 224 234 274
+dataPointWireframe|ln(2.25 ph round soft)|366-374 381-389 395-400 406-419 423-430 494-497
+trendline|ln(1.5 ph sysDot soft)|201 216 224 227 240 251 262 269 274 276 286 297 307 317 322 332
+trendline|ln(1.5 ph sysDash soft)|202 204 207 220 231 239 248 255 258-259 261 266 278 281 290 298 302 308 310 313 326 333 336 366-367 369-370 372-374 381-382 384-389 395-396 398-400 406-407 409-410 412-419 423 425-428 430 494-497
+trendline|ln(1.5 ph soft)|203 205 208-209 211 217-218 221-222 228 232-233 250 252-253 256-257 264 267-268 270 272-273 279 282-283 287-288 294 299-300 303-304 309 314-315 323-324 327-328 334 337-338 340-348 350-352
+trendline|ln(0.75 ph soft)|206 210 219 223 230 234 241-242 246 254 265 280 289 293 301 305 311 318 325 335 349
+trendline|ln(1.5 ph round soft)|212 225 235 296 306 331
+trendline|ln(2 ph@50 soft)|213 236 245 271 321 339
+trendline|ln(2.25 lt1@50 round soft)|214 226 229 238 247 260 275 285 295 316 330
+trendline|ln(1.25 ph soft)|215 249 263 284 292 312 329
+trendline|ln(1 none soft)|237
+trendline|ln(3 ph*75@25 round ctr soft)|243
+trendline|ln(5 ph@25 round ctr soft)|244 319
+trendline|ln(0.75 ph@50 soft)|277 291 320
+trendline|ln(1.5 zero sysDash soft)|368 383 397 408 411 424
+trendline|ln(1.5 lt1 sysDash soft)|371 429
+trendlineLabel|none ln()|201-352 366-374 381-389 395-400 406-419 423-430 494-497
+trendlineLabel.t|9 tx1*65+35|201 203 210 212 215-217 223 225 227 235 237 240 243 249 251-252 258-259 262-263 269-270 276 278 284 286-287 293 296-297 299 305-307 317-318 322-323 329 331-333 340-352 366-367 373-374 381 389 395-396 400 406-407 410 416 419 423 428 430 494-495
+trendlineLabel.t|8 tx1*65+35|202 239 241 298 310
+trendlineLabel.t|9 dk1*65+35|204 208 221 230 232 234 246 250 256 261 267 273 282 303 327 337 388 417
+trendlineLabel.t|9 dk1*75+25|205 218 228 253 264 272 279 288 300 314 324 334 368 383 397 408 411 424
+trendlineLabel.t|9 tx1*50+50|206 211 219 224 254 265 274 280 289 292 301 311-312 325 335 369 382 384 398 412 418 425
+trendlineLabel.t|9 tx2|207 220 231 242 255 266 281 290 302 308 326 336 385 399 413 426
+trendlineLabel.t|9 lt1*85|209 222 233 257 268 277 283 294 304 309 315 321 328 338
+trendlineLabel.t|9 lt1*75|213 236 245 248 271 291 320 339
+trendlineLabel.t|9 lt1|214 226 229 238 247 260 275 285 295 316 330 371 429
+trendlineLabel.t|9 dk1*50+50|244 313 319
+trendlineLabel.t|9 lt1*95|370 372 387 409 415 427 496-497
+trendlineLabel.t|9 dk1*50+50 major|386 414
+errorBar|none ln(0.75 tx1*65+35 round ctr)|201 210 216 223 227 240 251 258-259 262 269 276 278 286 293 297 305 307 317 322 332-333 340-352 366 368-369 373-374 381-385 389 395 397-400 406 408 410-413 416 418-419 424-426 428 430 494-495
+errorBar|none ln(0.75 tx1*65+35 round)|202 215 239 241 249 263 284 298 310 329
+errorBar|none ln(0.75 tx1*50+50 round)|203 212 217 225 235 243 252 270 287 292 296 299 306 312 323 331 367 396 407 423
+errorBar|none ln(0.75 dk1*50+50 round)|204
+errorBar|none ln(0.75 dk1*65+35 round)|205 218 228 253 264 272 279 288 300 314 324 334
+errorBar|none ln(0.75 tx1*50+50)|206 219 254 265 280 289 301 311 318 325 335
+errorBar|none ln(0.75 tx2*75+25 round)|207
+errorBar|none ln(0.75 dk1*50+50 round ctr)|208 221 232 250 256 267 273 282 303 327 337 386 388 414 417
+errorBar|none ln(0.75 lt1*95 round ctr)|209 222 233 248 257 268 283 294 304 309 315 321 328 338 370 372 387 409 415 427 496-497
+errorBar|none ln(0.75 tx1*50+50 round ctr)|211 224 274
+errorBar|none ln(0.75 lt1*50 round)|213 236 245 271 291 320 339
+errorBar|none ln(0.75 ph*60+40 round) fx[glow(rad=25400 lt1)]|214 226 229 238 247 260 275 285 295 316 330
+errorBar|none ln(0.75 tx2*75 round)|220 231 242 255 266 281 290 302 308 326 336
+errorBar|none ln(0.75 dk1*65+35)|230
+errorBar|none ln(0.75 dk1*50+50)|234 244 319
+errorBar|none ln(0.75 tx1*65+35)|237
+errorBar|none ln(0.75 dk1*65+35 round soft)|246
+errorBar|none ln(0.75 dk1*65+35 round ctr)|261 313
+errorBar|none ln(0.75 lt1@40 round ctr)|277
+errorBar|none ln(0.75 lt1 ctr)|371 429
+dropLine|ln(0.75 tx1*35+65 round ctr)|201 211 216 224 227 240 251 258-259 262 269 274 276 278 286 297 307 317 322 332-333 340-348 350-352 366 369 373-374 381-382 384-385 389 395 398-400 406 410 412-413 416 418-419 425-426 428 430 494-495
+dropLine|ln(0.75 tx1*35+65)|202 210 223 237 239 241 293 298 305 310 349
+dropLine|ln(0.75 tx1*35+65 round)|203 215 217 249 252 263 270 284 287 292 299 312 323 329 367 396 407 423
+dropLine|ln(0.75 dk1*50+50 round)|204
+dropLine|ln(0.75 dk1*35+65 dash)|205 218 228 253 264 272 279 288 300 314 324 334 368 383 397 408 411 424
+dropLine|ln(0.75 tx1*35+65 dash)|206 219 254 265 280 289 301 311 318 335
+dropLine|ln(0.75 tx2*60+40 dash)|207 220 231 242 255 266 281 290 302 308 336
+dropLine|ln(0.75 dk1*35+65 round ctr)|208 221 232 250 256 261 267 273 282 303 313 327 337 386 388 414 417
+dropLine|ln(0.75 lt1*95@54 dash)|209 222 233 248 257 268 283 294 304 309 315 321 338 370 372 387 409 415 427 496-497
+dropLine|ln(0.75 tx1*50+50 dash)|212 225 235 243 296 306
+dropLine|ln(0.75 lt1*50 round)|213 236 245 271 291 320 339
+dropLine|ln(0.75 ph*60+40 dash)|214 226 260 295 330
+dropLine|ln(0.75 grad[0:lt1 100:lt1@0 lin90] round ctr)|229 238
+dropLine|ln(0.75 dk1*35+65@33 round ctr)|230
+dropLine|ln(0.75 dk1*35+65)|234 244 319
+dropLine|ln(0.75 dk1*35+65 round soft)|246
+dropLine|ln(0.75 grad[79:ph 0:lt1@60 lin90] round ctr)|247 275
+dropLine|ln(0.75 lt1@40 round ctr)|277
+dropLine|ln(0.75 grad[0:lt1 50:lt1@0 lin90] round ctr)|285
+dropLine|ln(0.75 ph*60+40)|316
+dropLine|ln(0.75 tx1*75+25)|325
+dropLine|ln(0.75 dk1*75+25 dash)|326
+dropLine|ln(0.75 lt1 round ctr)|328
+dropLine|ln(0.75 tx1*50+50)|331
+dropLine|ln(0.75 lt1 dash)|371 429
+hiLoLine|ln(0.75 tx1*75+25 round ctr)|201 227 322 332 340-348 350-352 366 369 373 381-382 384-385 395 398-400 406 410 412-413 416 418-419 425-426 430 494-495
+hiLoLine|ln(0.75 tx1*50+50)|202 210 223 239 293 298 305 310 349 367 396 407 423
+hiLoLine|ln(0.75 tx1*35+65 round)|203 215 217 249 252 263 270 284 287 292 299 312
+hiLoLine|ln(0.75 dk1*50+50 round)|204
+hiLoLine|ln(0.75 dk1*35+65 dash)|205 218 228 253 264 272 279 288 300 314 334 368 383 397 408 411 424
+hiLoLine|ln(0.75 tx1*50+50 dash)|206 212 219 225 235 243 254 265 280 289 296 301 306 311 318 335
+hiLoLine|ln(0.75 tx2*60+40 dash)|207 220 231 242 255 266 281 290 302 308 336
+hiLoLine|ln(0.75 dk1*35+65 round ctr)|208 221 232 250 256 267 273 282 303 337 386 388 414 417
+hiLoLine|ln(0.75 lt1*95@54 dash)|209 222 233 248 257 268 283 294 304 309 315 321 338 370 372 387 409 415 427 496-497
+hiLoLine|ln(0.75 tx1*35+65 round ctr)|211 224 274
+hiLoLine|ln(0.75 lt1*50 round)|213 236 245 271 277 291 320 339
+hiLoLine|ln(0.75 ph*60+40 dash)|214 226 229 238 247 260 275 295
+hiLoLine|ln(0.75 tx1*50+50 round ctr)|216 240 251 258-259 262 269 276 278 286 297 307 317 333
+hiLoLine|ln(0.75 dk1*35+65)|230 234 244 319
+hiLoLine|ln(0.75 tx1)|237
+hiLoLine|ln(0.75 tx1*35+65)|241
+hiLoLine|ln(0.75 dk1*35+65 round soft)|246
+hiLoLine|ln(0.75 dk1*50+50 round ctr)|261 313
+hiLoLine|ln(0.75 ph*60+40)|285 316
+hiLoLine|ln(1.25 tx1*65+35 round ctr)|323
+hiLoLine|ln(1.25 dk1*65+35 round ctr)|324
+hiLoLine|ln(0.75 tx1*75+25)|325
+hiLoLine|ln(0.75 dk1*75+25)|326
+hiLoLine|ln(1 dk1*50+50 round ctr)|327
+hiLoLine|ln(0.75 lt1 round ctr)|328
+hiLoLine|ln(2 tx1*65+35 round ctr square)|329
+hiLoLine|ln(1.25 lt1 round ctr)|330
+hiLoLine|ln(2 tx1*65+35 round ctr)|331 374 389 428
+hiLoLine|ln(0.75 lt1 dash)|371 429
+upBar|lt1 ln(0.75 tx1*15+85)|201 207 220 227 231 242 255 266 281 290 302 308 326 329 332 336 340-348 350-352 366 369 373 381-382 384-385 395 398-400 406 410 412-413 416 418-419 425-426 430 494-495
+upBar|lt1 ln(0.75 tx1*65+35)|202 210 215 223 237 239 241 249 263 284 292-293 298 305 310 312 327 349 367 396 407 423
+upBar|lt1 ln(0.75 tx1*50+50)|203 206 212 217 219 225 235 243 252 254 265 270 280 287 289 296 299 301 306 311 318 323 325 335
+upBar|lt1*95 ln(0.75 dk1*15+85)|204
+upBar|lt1 ln(0.75 dk1*65+35)|205 218 228 230 253 264 272 279 288 300 314 334 368 383 397 408 411 424
+upBar|lt1 ln(0.75 dk1*50+50 round ctr)|208 221 232 250 256 267 273 282 303 337
+upBar|lt1 ln(0.75 lt1*95@54)|209 222 233 248 257 268 283 294 304 309 315 321 338 370 372 387 409 415 427 496-497
+upBar|lt1 ln(0.75 tx1*50+50 round ctr)|211 224 274
+upBar|lt1*85 ln(0.75 dk1*50 round)|213 236 245 271 277 291 320 339
+upBar|lt1*95 ln(0.75 ph*60+40)|214 226 229 238 247 260 275 285 295 316
+upBar|lt1 ln(0.75 tx1*65+35 round ctr)|216 240 251 258-259 262 269 276 278 286 297 307 317 322 333
+upBar|lt1 ln(0.75 dk1*50+50)|234 244 319
+upBar|lt1 ln()|246 371 386 388 414 417 429
+upBar|lt1 ln(0.75 dk1*65+35 round ctr)|261 313
+upBar|lt1 ln(0.75 lt1*85 round ctr)|324
+upBar|grad[100:lt1*85 0:lt1 circle(l50,t50,r50,b50)] ln(0.75 lt1 round ctr)|328
+upBar|patt[ltDnDiag ph on lt1] ln(0.75 lt1*85@50 round ctr)|330
+upBar|lt1 ln(2.25 tx1*50+50)|331 374 389 428
+downBar|dk1*65+35 ln(0.75 tx1*65+35)|201 207 220 227 231 242 255 266 281 290 302 308 326-327 329 332 336 340-348 350-352 366 369 373 381-382 384-385 395 398-400 406 410 412-413 416 418-419 425-426 430 494-495
+downBar|dk1*75+25 ln(0.75 tx1*15+85)|202 239 241 298 310 367 396 407 423
+downBar|dk1*75+25 ln(0.75 tx1*50+50)|203 206 212 217 219 225 235 243 252 254 265 270 280 287 289 296 299 301 306 311 318 335
+downBar|dk1*35+65 ln(0.75 dk1*50+50)|204
+downBar|dk1*50+50 ln(0.75 dk1*65+35)|205 218 228 253 264 272 279 288 300 314 334 368 383 397 408 411 424
+downBar|dk1*75+25 ln(0.75 dk1*50+50 round ctr)|208 221 232 250 256 267 273 282 303 337
+downBar|dk1*75+25 ln(0.75 lt1*95@54)|209 222 233 248 257 268 283 294 304 309 315 321 338 370 372 387 409 415 427 496-497
+downBar|dk1*75+25 ln(0.75 tx1*65+35)|210 215 223 237 249 263 284 292-293 305 312 349
+downBar|dk1*75+25 ln(0.75 tx1*50+50 round ctr)|211 224 274
+downBar|dk1*50+50 ln(0.75 dk1*75 round)|213 236 245 271 277 291 320 339
+downBar|dk1*35+65 ln(0.75 ph*60+40)|214 226 229 238 247 260 275 285 295 316
+downBar|dk1*75+25 ln(0.75 tx1*65+35 round ctr)|216 240 251 258-259 262 269 276 286 297 307 317 322 333
+downBar|dk1*75+25 ln(0.75 dk1*65+35)|230
+downBar|dk1*75+25 ln(0.75 dk1*50+50)|234 244 319
+downBar|dk1*75+25 ln(0.75 dk1*65+35 round soft)|246
+downBar|dk1*75+25 ln(0.75 dk1*65+35 round ctr)|261 313
+downBar|tx1*75+25 ln(0.75 tx1*65+35 round ctr)|278
+downBar|dk1*65+35 ln(0.75 tx1*65+35 round ctr)|323
+downBar|dk1*65+35 ln(0.75 dk1*65+35 round ctr)|324
+downBar|dk1*75+25 ln(0.75 tx1*75+25)|325
+downBar|grad[100:dk1*95+5 0:dk1*75+25 circle(l50,t50,r50,b50)] ln(0.75 dk1*75+25)|328
+downBar|patt[ltDnDiag lt1 on ph] ln(0.75 lt1@50 round ctr)|330
+downBar|dk1*65+35 ln(2.25 tx1*65+35)|331 374 389 428
+downBar|dk1 ln()|371 386 388 414 417 429
+seriesLine|ln(0.75 tx1*35+65 round ctr)|201 211 216 224 227 240 251 258-259 262 269 276 278 286 297 307 317 322 332-333 340-348 350-352
+seriesLine|ln(0.75 tx1*35+65 round)|202-203 210 212 215 217 223 225 235 239 241 243 249 252 263 270 284 287 292-293 296 298-299 305-306 310 312 323 329 331 349
+seriesLine|ln(0.75 dk1*50+50 round)|204-205 218 228 253 264 272 279 288 300 314 324 334
+seriesLine|ln(0.75 tx1*35+65 dash)|206 219 254 265 280 289 301 311 318 325 335
+seriesLine|ln(0.75 tx2*60+40 dash)|207 220 231 242 255 266 281 290 302 308 326 336
+seriesLine|ln(0.75 dk1*35+65 round ctr)|208 221 232 250 256 261 267 273 282 303 313 327 337
+seriesLine|ln(0.75 lt1*95@54 round ctr)|209 222 233 248 257 268 283 294 304 309 315 321 328 338
+seriesLine|ln(0.75 lt1*50 round)|213 236 245 271 277 291 320 339
+seriesLine|ln(0.75 ph*60+40t50 dash)|214 226 229 238 247 260 275 285 295 316 330
+seriesLine|ln(0.75 dk1*35+65 dash)|230
+seriesLine|ln(0.75 dk1*35+65)|234 244 319
+seriesLine|ln(0.75 tx1*35+65)|237
+seriesLine|ln(0.75 dk1*35+65 round soft)|246
+seriesLine|ln(tx1*15+85)|274
+seriesLine|ln(0.75 #D9D9D9 round flat)|366-367 369-374 381-382 384-385 387 389 395-396 398-400 406-407 409-410 412-413 415-416 418-419 423 425-430 494-497
+seriesLine|ln(0.75 bg1*50 round flat)|368 383 386 388 397 408 411 414 417 424
+dataTable|none ln(0.75 tx1*15+85 round ctr)|201 216 227 240 251 258-259 262 269 276 278 286 297 307 317 322 332-333 340-348 350-352
+dataTable|none ln(0.75 tx1*15+85)|202-203 206 210-212 215 217 219 223-225 235 237 239 241 243 249 252 254 263 265 270 274 280 284 287 289 292-293 296 298-299 301 305-306 310-312 318 323 325 329 331 335 349 366 369 373-374 381-382 384 389 395 398 400 406 410 412 416 418-419 425 428 430 494-495
+dataTable|none ln(0.75 dk1*15+85)|204 230 234
+dataTable|none ln(0.75 dk1*35+65)|205 218 228 253 264 272 279 288 300 314 324 334
+dataTable|none ln(0.75 tx2*15+85)|207 220 231 242 255 266 281 290 302 308 326 336 385 399 413 426
+dataTable|none ln(0.75 dk1*15+85 round ctr)|208 221 232 250 256 261 267 273 282 303 313 327 337 386 388 414 417
+dataTable|none ln(0.75 lt1*95@54)|209 222 233 248 257 268 283 294 304 309 315 321 328 338 370 372 387 409 415 427 496-497
+dataTable|none ln(0.75 dk1*50+50)|213 236 245 291 320 339
+dataTable|none ln(0.75 ph*60+40)|214 226 229 238 247 260 275 295 330 371 429
+dataTable|none ln(0.75 dk1*15+85 round soft)|244 246 319
+dataTable|none ln(0.75 lt1*40)|271
+dataTable|none ln(0.75 lt1*50)|277
+dataTable|none ln(0.75 ph*40+60@25)|285 316
+dataTable|none ln(0.75 tx1*25+75)|367 396 407 423
+dataTable|none ln(0.75 dk1*75+25)|368 383 397 408 411 424
+dataTable.t|9 tx1*65+35|201-203 210 212 215-217 223 225 227 235 237 239-241 243 249 251-252 258-259 262-263 269-270 276 278 284 286-287 293 296-299 305-307 310 313 317-318 322-323 329 331-333 340-352 366-367 373-374 381-382 389 395-396 400 406-407 410 416 418-419 423 428 430 494-495
+dataTable.t|9 dk1*65+35|204 230 234 246 261
+dataTable.t|9 dk1*75+25|205 218 228 253 264 272 279 288 300 314 324 334 368 383 397 408 411 424
+dataTable.t|9 tx1*50+50|206 211 219 224 254 265 274 280 289 292 301 311-312 325 335 369 384 398 412 425
+dataTable.t|9 tx2|207 220 231 242 255 266 281 290 302 308 326 336 385 399 413 426
+dataTable.t|8 dk1*65+35|208 221 232 250 256 267 282 303 327 337 386 388 414 417
+dataTable.t|9 lt1*85|209 222 233 257 268 283 294 304 309 315 321 328 338
+dataTable.t|9 lt1*75|213 236 245 248 271 291 320 339
+dataTable.t|9 lt1|214 226 229 238 247 260 275 285 295 316 330 371 429
+dataTable.t|9 dk1*50+50|244 319
+dataTable.t|8 dk1*50+50|273
+dataTable.t|9 lt1*50|277
+dataTable.t|9 lt1*95|370 372 387 409 415 427 496-497
+floor|none ln()|201-207 209-220 222-231 233-249 251-270 272 274-275 277 279-280 283-286 289-290 293-294 296-298 300-302 304-312 317-326 328-352 366-374 381-389 395-400 406-419 423-430 494-497
+floor|patt[ltDnDiag dk1*15+85 on lt1] ln()|208 221 232 250 273 282 303 327
+floor|dk1*85+15 ln()|271
+floor|none ln(0.75 tx1*15+85 round ctr)|276
+floor|lt1 ln()|278 287 313-314
+floor|none ln(0.75 tx2*40+60 round ctr)|281
+floor|lt1*95 ln()|288
+floor|bg2*75@27 ln()|291
+floor|lt1@27 ln()|292
+floor|ph@30 ln()|295
+floor|none ln(1.5 tx1*25+75 round ctr)|299
+floor|none ln(0.75 dk1*50+50 round ctr)|315
+floor|ph@20 ln()|316
+wall|none ln()|201-207 209-220 222-231 233-249 251-270 272 274-277 279-281 283-302 304-326 328-352 366-374 381-389 395-400 406-419 423-430 494-497
+wall|patt[ltDnDiag dk1*15+85 on lt1] ln()|208 221 232 250 273 282 303 327
+wall|tx1*85+15 ln()|271
+wall|lt1 ln()|278
+:title|on|222 249 279 284 289 311 341 366-374 381-389 395-400 406-419 423-429 494-497
+:title|off|430
+:legend|b|201 205-210 215-216 218-223 227-228 230-234 240 242 246 248-251 254-255 257 261-262 265-266 268-269 272-273 276 279-284 286 288-290 292-294 296-297 300-305 307-309 311-312 314-315 322-330 332-333 335-336 338 340-350 352 373 384-385 387-388 398 408-409 412-413 415
+:legend|t|202-204 211-214 217 224-226 229 235-239 241 243-245 247 252 258 270-271 274-275 277-278 285 287 291 295 298-299 306 310 313 316-321 331 339 351 372 374 382 389 395-397 399 407 410 417-418 426-429 495
+:legend|r|253 256 264 267 334 337 383 386 411 414
+:legend|off|259-260 263 366-371 381 400 406 416 419 423-425 430
+:legend|tr|494 496-497
+:legend+|b|251 254-255 257 261-262 265-266 268 333 335-336 338 344-345 373 384-385 387-388 398 408-409 412-413 415
+:legend+|t|252 258 372 374 382 389 395-397 399 407 410 417-418 426-429 495
+:legend+|r|253 256 264 267 334 337 383 386 411 414
+:legend+|tr|494 496-497
+:value|on|201 203 206-227 229-233 235-237 239-252 254-263 265-284 286-290 292-297 299 301-309 311-315 317-333 335-352 366-367 369-374 389 395-396 398-400 406-409
+:value|off|202 204-205 228 234 238 253 264 285 291 298 300 310 316 334 368 397 419 423-430
+:cat.marks|none|201-220 222-223 226-230 232-275 277 279 282 284-306 310-311 314 316-345 347-349 351-352 366-374 389 395-400 406-409 419 423-430
+:cat.marks|out|221 224-225 231 276 280-281 283 307-309 312 315 346 350
+:cat.marks|both|278 313
+:value.marks|none|201-276 280-284 286-290 292-311 315 317-352 366-374 389 395-400 406-409 419 423-430
+:value.marks|out|277-279 285 291 312-314 316
+:series.marks|none|201-275 277 279-280 282-306 310-312 314 316-349 351-352 366-374 389 395-400 406-409
+:series.marks|out|276 281 307-309 315 350
+:series.marks|both|278 313
+:cat.grid|off|201 203-207 209-212 215-220 222-231 233-235 238 241 243-244 249 251-255 257-266 268 275-281 283-294 296-297 299-302 304-309 311-312 314-319 321-326 328-336 338 340-342 344-352 366-374 389 395-399 406-409 419 423-430
+:cat.grid|on|202 208 213-214 221 232 236-237 239-240 242 245-248 250 256 267 269-274 282 295 298 303 310 313 320 327 337 339 343 400
+:cat.fine|off|201-231 233-244 246 248-249 251-270 272 274-352 366-374 389 395-400 406-409 419 423-430
+:cat.fine|on|232 245 247 250 271 273
+:value.grid|on|201 205-210 212-213 215-216 218-223 225-228 231-233 235-237 240-251 253-259 261-269 271 273-284 286 288-290 292-294 296-297 299-309 311-315 317-329 331-352 366 368-374 389 395-399 406-409 419 423-430
+:value.grid|off|202-204 211 214 217 224 229-230 234 238-239 252 260 270 272 285 287 291 295 298 310 316 330 367 400
+:value.fine|off|201-211 213-224 226-234 236-242 244-295 297-305 307-330 332-352 366-373 389 395-400 406-409 419 423-430
+:value.fine|on|212 225 235 243 296 306 331 374
+:series.grid|off|201 203-207 209-212 215-217 219-231 233-235 238 241 243-244 249 251-255 257-266 268 270 274-281 283-294 296-297 299-302 304-309 311-319 321-326 328-336 338 340-342 344-352 366-374 389 395-399 406-409
+:series.grid|on|202 208 213-214 218 232 236-237 239-240 242 245-248 250 256 267 269 271-273 282 295 298 303 310 320 327 337 339 343 400
+:series.fine|off|201-246 248-270 272 274-352 366-374 389 395-400 406-409
+:series.fine|on|247 271 273
+:cat.title|on|396 423
+:labels|value|202 204-205 218 228 234 238 272-273 275 284-285 291 298 300 310 316 368 372 395-398 419 424-425 427
+:labels|percent|253 258 261 264 334
+:labels|category|259 263 387 410 412-415 418
+:labels|category+percent|260 381 383-386 388 411 416-417
+:labels|off|373-374 389 399-400 406-409 423 426 428-430 494-497
+:labels|value+category+percent|382
+:labels.at|outEnd|202 259 395-397
+:labels.at|inEnd|204-205 218 258 260-261 263 368 372 398 410 412-415 417-418
+:labels.at|ctr|228 234 238 253 264 272-273 275 284-285 291 298 300 310 316 334 381-386 388 411 416
+:gap|219|201 332
+:gap|444|202
+:gap|164|203 211
+:gap|41|204
+:gap|65|205 218 288
+:gap|100|206-207 209 219-220 321 340 351 373 381-382 384-386 388 399 406 410-418 494-497
+:gap|267|208
+:gap|355|210
+:gap|199|212 235
+:gap|315|213 236
+:gap|269|214 225-226
+:gap|80|215
+:gap|182|216 339
+:gap|227|217 224
+:gap|247|221
+:gap|115|222 341
+:gap|326|223
+:gap|150|228-231 286 289-290 292-294 296-297 299-304 306 311 324 327 329-331 347-349 374 383 387 408-409
+:gap|160|287
+:gap|84|291
+:gap|154|295
+:gap|79|298 310
+:gap|50|305 372 389 395-396 398 400 425 427 429
+:gap|0|366-371
+:gap|25|397
+:gap|110|407
+:gap|6|419
+:gap|20|423
+:gap|15|424
+:gap|40|426
+:gap|3|428
+:gap|10|430
+:overlap|-27|201 332 395
+:overlap|-90|202
+:overlap|-22|203 396
+:overlap|off|204-205 212 216 218-220 228-231 235 324 327 329-331 373-374 381-389 406-419 423-430 494-497
+:overlap|-24|206-207 209 321 340 351 372 398-399
+:overlap|-43|208 400
+:overlap|-70|210
+:overlap|-35|211
+:overlap|-40|213 236
+:overlap|-20|214 222 226 341
+:overlap|25|215
+:overlap|-48|217 224
+:overlap|-58|223
+:overlap|-50|339
+:overlap|100|397
+:depth|off|286 288-290 292 294 296 299 310-311 347 366-374 381-389 395-400 406-419 423-430 494-497
+:depth|0|287 293 295 349
+:depth|53|291
+:view|30 0 100 free|252 254-255 257-260 262 265-266 268 335-336 338 344-345 382 384-385 387
+:view|50 0 100 free|253 263-264 334 383
+:view|30 0 100 free 50|256 267 337 386
+:view|50 0 100 free 60|261 388
+:view|15 20 100 free|276 280-282 295 312-316 350 366-374 389 395-400 406-409 419 423-430
+:view|15 20 100 square|286 289-294 296 299 310 347 349
+:view|10 0 100 free|287
+:view|0 0 60 free 100|288
+:view|75 0 100 free|381 410-418 494-497
+:hole|75|251 254-255 257 265-266 268 333 335-336 338 344-345 384-385 387
+:hole|70|252 256 261 267 337 382 386 388
+:hole|50|253 258-260 264 334 381 383
+:turn|0|252-268 287-288 334-338 344-345 381-388 410-418 494-497
+:turn|20|276 280-282 286 289-296 299 310 312-316 347 349-350 366-374 389 395-400 406-409 419 423-430
+:markers|off|218 227 229-233 235-238 342 407
+:markers|on|228 234 239 332 366-374 381-389 395-400 406 408-419 423-430 494-497
+:drop|off|218 227-228 231-237 239 276 278-283 312-316 332 342 346 350 366-374 381-389 395-400 406-419 423-430 494-497
+:drop|on|229-230 238 277 285
+:high|off|218 366-372 381-389 395-400 410-419 423-430 494-497
+:link|off|218 366-374 381-389 395-400 406-419 423-430 494-497
+:connectors|off|389 397
+:mean|line|373 409
+:mean|none|407
+:parents|banner|413

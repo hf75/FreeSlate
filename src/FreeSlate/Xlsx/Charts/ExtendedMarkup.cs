@@ -20,7 +20,7 @@ static class ExtendedMarkup
     public const string ColorsContentType = "application/vnd.ms-office.chartcolorstyle+xml";
 
     const string Relationships = "http://schemas.openxmlformats.org/officeDocument/2006/relationships";
-    const string StyleNamespace = "http://schemas.microsoft.com/office/drawing/2012/chartStyle";
+    public const string StyleNamespace = "http://schemas.microsoft.com/office/drawing/2012/chartStyle";
     const string Compatibility = "http://schemas.openxmlformats.org/markup-compatibility/2006";
     const string Drawing = Drawings.DrawingMarkup.DrawingNamespace;
 
@@ -146,80 +146,6 @@ static class ExtendedMarkup
         ChartKind.RegionMap => "<cx:legend pos=\"r\" align=\"min\" overlay=\"0\"/>",
         _ => "",
     };
-
-    // --- The parts of the looks -----------------------------------------------------------------------------------------
-
-    /// <summary>
-    /// The colors a chart takes in turn: the theme's six accents. Excel does not open a workbook whose chart has no such part
-    /// beside it, nor one without the part of its style (measured).
-    /// </summary>
-    public static string Colors() => $"<cs:colorStyle xmlns:cs=\"{StyleNamespace}\" xmlns:a=\"{ChartMarkup.A}\" meth=\"cycle\" id=\"10\">{string.Concat(Enumerable.Range(1, 6).Select(i => $"<a:schemeClr val=\"accent{Int(i)}\"/>"))}</cs:colorStyle>";
-
-    /// <summary>The number of the style new charts of a kind have in Excel's gallery (measured).</summary>
-    static int StyleNumber(ChartKind kind) => kind switch
-    {
-        ChartKind.Waterfall => 395, ChartKind.Funnel => 419, ChartKind.Treemap => 410, ChartKind.Sunburst => 381, ChartKind.BoxWhisker => 406, ChartKind.RegionMap => 494, _ => 366,
-    };
-
-    /// <summary>The pieces of a chart a style tells the looks of, in the order the schema has them; all have to be there.</summary>
-    static readonly string[] Pieces =
-    [
-        "axisTitle", "categoryAxis", "chartArea", "dataLabel", "dataPoint", "dataPoint3D", "dataPointLine", "dataPointMarker", "dataPointWireframe", "dataTable", "downBar", "dropLine", "errorBar", "floor", "gridlineMajor",
-        "gridlineMinor", "hiLoLine", "leaderLine", "legend", "plotArea", "plotArea3D", "seriesAxis", "seriesLine", "title", "trendline", "trendlineLabel", "upBar", "valueAxis", "wall",
-    ];
-
-    static string Shade(int percent) => $"<a:schemeClr val=\"tx1\"><a:lumMod val=\"{Int(percent * 1000)}\"/><a:lumOff val=\"{Int((100 - percent) * 1000)}\"/></a:schemeClr>";
-
-    static string Solid(string color) => $"<a:solidFill>{color}</a:solidFill>";
-
-    static string Line(int width, string color) => $"<a:ln w=\"{Int(width)}\" cap=\"flat\" cmpd=\"sng\" algn=\"ctr\">{Solid(color)}<a:round/></a:ln>";
-
-    /// <summary>
-    /// The looks of a new chart of a kind (measured from what Excel shows for them): a white area with a thin grey line,
-    /// grey letters of 9 points (14 in the title), grid lines in the grey of the area's line, points in the color of their
-    /// place. The names in treemaps and sunbursts are white, and white lines part their pieces.
-    /// </summary>
-    public static string Style(ChartKind kind)
-    {
-        const string Place = "<a:schemeClr val=\"phClr\"/>", Light = "<a:schemeClr val=\"lt1\"/>", Ground = "<a:schemeClr val=\"bg1\"/>";
-        var parted = kind is ChartKind.Treemap or ChartKind.Sunburst;
-        var text = new StringBuilder($"<cs:chartStyle xmlns:cs=\"{StyleNamespace}\" xmlns:a=\"{ChartMarkup.A}\" id=\"{Int(StyleNumber(kind))}\">");
-        foreach (var piece in Pieces)
-        {
-            var (letters, size, look) = piece switch
-            {
-                "chartArea" => ("<a:schemeClr val=\"tx1\"/>", 1000, Solid(Ground) + Line(9525, Shade(15))),
-                "title" => (Shade(65), 1400, ""),
-                "dataLabel" => (parted ? Light : Shade(65), kind == ChartKind.RegionMap ? 850 : 900, ""),
-                "categoryAxis" => (Shade(65), 900, Line(9525, Shade(15))),
-                // The bands over the groups of a treemap are drawn as the title of an axis.
-                "axisTitle" when kind == ChartKind.Treemap => (Light, 900, Solid("<a:schemeClr val=\"bg1\"><a:lumMod val=\"65000\"/></a:schemeClr>") + Line(19050, Ground)),
-                "axisTitle" or "valueAxis" or "seriesAxis" or "legend" or "dataTable" or "trendlineLabel" => (Shade(65), 900, ""),
-                "gridlineMajor" or "gridlineMinor" => ("", 0, Line(9525, Shade(15))),
-                "dataPoint" => ("", 0, Solid(Place) + (parted ? Line(19050, Light) : kind == ChartKind.BoxWhisker ? $"<a:ln>{Solid(Place)}</a:ln>" : kind == ChartKind.RegionMap ? Line(3175, Ground) : "")),
-                "dataPoint3D" or "dataPointMarker" => ("", 0, Solid(Place)),
-                "dataPointLine" => ("", 0, $"<a:ln w=\"28575\" cap=\"rnd\">{Solid(Place)}<a:round/></a:ln>"),
-                "dataPointWireframe" => ("", 0, $"<a:ln w=\"9525\" cap=\"rnd\">{Solid(Place)}<a:round/></a:ln>"),
-                // The lines from column to column of a waterfall.
-                "seriesLine" => ("", 0, Line(9525, "<a:srgbClr val=\"D9D9D9\"/>")),
-                "dropLine" or "errorBar" or "hiLoLine" or "leaderLine" or "trendline" => ("", 0, Line(9525, Shade(35))),
-                "downBar" or "upBar" => ("", 0, Solid(piece == "upBar" ? Light : Shade(65)) + Line(9525, Shade(65))),
-                _ => ("", 0, ""),
-            };
-            // A reference that names the color of a point's place gives phClr its color: without it the points are black (measured).
-            var filled = piece is "dataPoint" or "dataPoint3D" or "dataPointMarker" ? "<cs:styleClr val=\"auto\"/>" : "";
-            var lined = piece is "dataPointLine" or "dataPointWireframe" || piece == "dataPoint" && kind == ChartKind.BoxWhisker ? "<cs:styleClr val=\"auto\"/>" : "";
-            text.Append($"<cs:{piece}>{Reference("lnRef", "0", lined)}{Reference("fillRef", "0", filled)}{Reference("effectRef", "0", "")}{Reference("fontRef", "minor", letters.Length > 0 ? letters : "<a:schemeClr val=\"tx1\"/>")}");
-            if (look.Length > 0)
-                text.Append($"<cs:spPr>{look}</cs:spPr>");
-            if (size > 0)
-                text.Append($"<cs:defRPr sz=\"{Int(size)}\"/>");
-            text.Append($"</cs:{piece}>");
-        }
-        return text.Append("</cs:chartStyle>").ToString();
-    }
-
-    static string Reference(string name, string index, string color) => color.Length == 0 ? $"<cs:{name} idx=\"{index}\"/>" : $"<cs:{name} idx=\"{index}\">{color}</cs:{name}>";
 
     // --- The frame in the drawing ---------------------------------------------------------------------------------------
 

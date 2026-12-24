@@ -22,8 +22,7 @@ static class ExtendedCharts
         var package = book.Package;
         var part = SheetParts.Free(package, "/xl/charts/chartEx", ".xml");
         var relationship = SheetParts.Add(package, drawing, part, PackageParts.Bytes(document), ExtendedMarkup.RelationshipType, ExtendedMarkup.ContentType);
-        SheetParts.Add(package, part, SheetParts.Free(package, "/xl/charts/style", ".xml"), Encoding.UTF8.GetBytes(ExtendedMarkup.Style(kind)), ExtendedMarkup.StyleRelationship, ExtendedMarkup.StyleContentType);
-        SheetParts.Add(package, part, SheetParts.Free(package, "/xl/charts/colors", ".xml"), Encoding.UTF8.GetBytes(ExtendedMarkup.Colors()), ExtendedMarkup.ColorsRelationship, ExtendedMarkup.ColorsContentType);
+        Looks.LookPart.Give(book, part, Looks.LookTable.Usual(kind), Looks.LookColors.Usual);
         return relationship;
     }
 
@@ -469,7 +468,7 @@ static class ExtendedCharts
         var (title, formula, overlay, legend) = (chart.Title, chart.TitleFormula, chart.TitleOverlay, chart.Legend);
         var axes = new[] { chart.CategoryAxis, chart.ValueAxis }.Select(a => (a?.Title, a?.TitleFormula)).ToList();
         var gap = chart.Extended ? chart.Groups[0].GapWidth : null;
-        var looks = series.Select(s => (s.Name, s.NameFormula, Color: OwnColor(s), Points: OwnColors(s), s.Labels)).ToList();
+        var looks = series.Select(s => (s.Name, s.NameFormula, Color: chart.OwnColor(s), Points: OwnColors(s), s.Labels)).ToList();
         if (ExtendedMarkup.Is(kind))
             Exchange(chart, kind, Make(sheet, kind, source));
         else
@@ -522,10 +521,6 @@ static class ExtendedCharts
         ExtendedNames.Sweep(book);
     }
 
-    /// <summary>The color a series was given; null for that of its place.</summary>
-    static Styles.StyleColor? OwnColor(ChartSeries series) =>
-        series.Color is { } color && (series.Extended || !XNode.DeepEquals(ShapeColors.Fill(color), ChartMarkup.Parse(ChartMarkup.Accent(series.Index)))) ? color : null;
-
     /// <summary>The colors points were given; those of a pie's slices are the ones of their places.</summary>
     static List<(int Index, Styles.StyleColor Color)> OwnColors(ChartSeries series)
     {
@@ -547,7 +542,7 @@ static class ExtendedCharts
         var book = chart.Sheet.Workbook;
         chart.Drawing.Exchange((part, id, name, box) => ExtendedMarkup.Is(kind)
             ? ExtendedMarkup.Frame(kind, id, name, Add(book, part, kind, document), box, book.Culture)
-            : Drawings.DrawingMarkup.Chart(id, name, ChartMarkup.Add(book, part, document)));
+            : Drawings.DrawingMarkup.Chart(id, name, ChartMarkup.Add(book, part, kind, document)));
     }
 
     /// <summary>

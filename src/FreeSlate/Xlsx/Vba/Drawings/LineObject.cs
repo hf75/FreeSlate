@@ -26,7 +26,7 @@ sealed class LineObject(VbaObject owner, LookPlaces places, bool ends = false) :
             o.Each(p =>
             {
                 // A piece of a chart gets a line by its width (measured: vbaexcel3/12, Areas).
-                if (o.Places.Automatic != null && o.Places.LineOf(p) == null && !Line(p).Visible)
+                if (o.Places.Automatic != null && o.Places.LineOf(p) == null && !Line(p).Visible && !Line(p).IsNone)
                     Line(p).Visible = true;
                 Line(p).Weight = width;
             });

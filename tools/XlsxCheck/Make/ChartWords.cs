@@ -262,6 +262,19 @@ sealed class ChartWords : MakeWords
                         point.Explosion = (int)explosion;
                     return true;
                 }
+            // chart-style 205, chart-colors 14: the look and the colors by their numbers; chart-match style|colors takes back what was changed by hand.
+            case "chart-style":
+                chart.ChartStyle = Whole(line[0]);
+                return true;
+            case "chart-colors":
+                chart.ChartColor = Whole(line[0]);
+                return true;
+            case "chart-match":
+                if (line[0] == "colors")
+                    chart.ClearToMatchColorStyle();
+                else
+                    chart.ClearToMatchStyle();
+                return true;
             case "chart-filter":
                 Series().IsFiltered = line[1] == "1";
                 return true;
@@ -688,6 +701,18 @@ sealed class ChartWords : MakeWords
                         point.Explosion = (int)explosion;
                     return true;
                 }
+            case "chart-style":
+                chart.Style = Whole(line[0]);
+                return true;
+            case "chart-colors":
+                chart.ColorScheme = Whole(line[0]);
+                return true;
+            case "chart-match":
+                if (line[0] == "colors")
+                    chart.ResetColors();
+                else
+                    chart.ResetLooks();
+                return true;
             case "chart-filter":
                 Series().Filtered = line[1] == "1";
                 return true;

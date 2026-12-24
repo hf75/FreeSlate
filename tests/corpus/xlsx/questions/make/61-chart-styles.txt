@@ -1,0 +1,454 @@
+# The numbered styles and colors of charts: what Excel makes of a chart when its style changes, before and after changes by hand.
+# The looks themselves were measured with every number; here stand some of each kind, so that they stay as they are.
+== Column in style 202
+data A1 "|Nord|Süd|West" "Q1|5|7|3" "Q2|8|3|6" "Q3|6|9|4" "Q4|9|4|8"
+chart Column A1:D5
+chart-style 202
+== Column in style 205
+data A1 "|Nord|Süd|West" "Q1|5|7|3" "Q2|8|3|6" "Q3|6|9|4" "Q4|9|4|8"
+chart Column A1:D5
+chart-style 205
+== Column in style 209
+data A1 "|Nord|Süd|West" "Q1|5|7|3" "Q2|8|3|6" "Q3|6|9|4" "Q4|9|4|8"
+chart Column A1:D5
+chart-style 209
+== Column in style 214
+data A1 "|Nord|Süd|West" "Q1|5|7|3" "Q2|8|3|6" "Q3|6|9|4" "Q4|9|4|8"
+chart Column A1:D5
+chart-style 214
+== Column in style 340
+data A1 "|Nord|Süd|West" "Q1|5|7|3" "Q2|8|3|6" "Q3|6|9|4" "Q4|9|4|8"
+chart Column A1:D5
+chart-style 340
+== Column in style 372
+data A1 "|Nord|Süd|West" "Q1|5|7|3" "Q2|8|3|6" "Q3|6|9|4" "Q4|9|4|8"
+chart Column A1:D5
+chart-style 372
+== ColumnStacked in style 298
+data A1 "|Nord|Süd|West" "Q1|5|7|3" "Q2|8|3|6" "Q3|6|9|4" "Q4|9|4|8"
+chart ColumnStacked A1:D5
+chart-style 298
+== ColumnStacked in style 302
+data A1 "|Nord|Süd|West" "Q1|5|7|3" "Q2|8|3|6" "Q3|6|9|4" "Q4|9|4|8"
+chart ColumnStacked A1:D5
+chart-style 302
+== ColumnStacked in style 303
+data A1 "|Nord|Süd|West" "Q1|5|7|3" "Q2|8|3|6" "Q3|6|9|4" "Q4|9|4|8"
+chart ColumnStacked A1:D5
+chart-style 303
+== ColumnStacked in style 387
+data A1 "|Nord|Süd|West" "Q1|5|7|3" "Q2|8|3|6" "Q3|6|9|4" "Q4|9|4|8"
+chart ColumnStacked A1:D5
+chart-style 387
+== Bar in style 217
+data A1 "|Nord|Süd|West" "Q1|5|7|3" "Q2|8|3|6" "Q3|6|9|4" "Q4|9|4|8"
+chart Bar A1:D5
+chart-style 217
+== Bar in style 222
+data A1 "|Nord|Süd|West" "Q1|5|7|3" "Q2|8|3|6" "Q3|6|9|4" "Q4|9|4|8"
+chart Bar A1:D5
+chart-style 222
+== Bar in style 226
+data A1 "|Nord|Süd|West" "Q1|5|7|3" "Q2|8|3|6" "Q3|6|9|4" "Q4|9|4|8"
+chart Bar A1:D5
+chart-style 226
+== Bar in style 396
+data A1 "|Nord|Süd|West" "Q1|5|7|3" "Q2|8|3|6" "Q3|6|9|4" "Q4|9|4|8"
+chart Bar A1:D5
+chart-style 396
+== Line in style 228
+data A1 "|Nord|Süd|West" "Q1|5|7|3" "Q2|8|3|6" "Q3|6|9|4" "Q4|9|4|8"
+chart Line A1:D5
+chart-style 228
+== Line in style 230
+data A1 "|Nord|Süd|West" "Q1|5|7|3" "Q2|8|3|6" "Q3|6|9|4" "Q4|9|4|8"
+chart Line A1:D5
+chart-style 230
+== Line in style 239
+data A1 "|Nord|Süd|West" "Q1|5|7|3" "Q2|8|3|6" "Q3|6|9|4" "Q4|9|4|8"
+chart Line A1:D5
+chart-style 239
+== Line in style 369
+data A1 "|Nord|Süd|West" "Q1|5|7|3" "Q2|8|3|6" "Q3|6|9|4" "Q4|9|4|8"
+chart Line A1:D5
+chart-style 369
+== LineMarkers in style 233
+data A1 "|Nord|Süd|West" "Q1|5|7|3" "Q2|8|3|6" "Q3|6|9|4" "Q4|9|4|8"
+chart LineMarkers A1:D5
+chart-style 233
+== LineMarkers in style 234
+data A1 "|Nord|Süd|West" "Q1|5|7|3" "Q2|8|3|6" "Q3|6|9|4" "Q4|9|4|8"
+chart LineMarkers A1:D5
+chart-style 234
+== LineMarkers in style 335
+data A1 "|Nord|Süd|West" "Q1|5|7|3" "Q2|8|3|6" "Q3|6|9|4" "Q4|9|4|8"
+chart LineMarkers A1:D5
+chart-style 335
+== LineMarkers in style 399
+data A1 "|Nord|Süd|West" "Q1|5|7|3" "Q2|8|3|6" "Q3|6|9|4" "Q4|9|4|8"
+chart LineMarkers A1:D5
+chart-style 399
+== Area in style 279
+data A1 "|Nord|Süd|West" "Q1|5|7|3" "Q2|8|3|6" "Q3|6|9|4" "Q4|9|4|8"
+chart Area A1:D5
+chart-style 279
+== Area in style 281
+data A1 "|Nord|Süd|West" "Q1|5|7|3" "Q2|8|3|6" "Q3|6|9|4" "Q4|9|4|8"
+chart Area A1:D5
+chart-style 281
+== Area in style 408
+data A1 "|Nord|Süd|West" "Q1|5|7|3" "Q2|8|3|6" "Q3|6|9|4" "Q4|9|4|8"
+chart Area A1:D5
+chart-style 408
+== Pie in style 252
+data A1 "|Nord|Süd|West" "Q1|5|7|3" "Q2|8|3|6" "Q3|6|9|4" "Q4|9|4|8"
+chart Pie A1:B5
+chart-style 252
+== Pie in style 256
+data A1 "|Nord|Süd|West" "Q1|5|7|3" "Q2|8|3|6" "Q3|6|9|4" "Q4|9|4|8"
+chart Pie A1:B5
+chart-style 256
+== Pie in style 257
+data A1 "|Nord|Süd|West" "Q1|5|7|3" "Q2|8|3|6" "Q3|6|9|4" "Q4|9|4|8"
+chart Pie A1:B5
+chart-style 257
+== Pie in style 261
+data A1 "|Nord|Süd|West" "Q1|5|7|3" "Q2|8|3|6" "Q3|6|9|4" "Q4|9|4|8"
+chart Pie A1:B5
+chart-style 261
+== Pie in style 262
+data A1 "|Nord|Süd|West" "Q1|5|7|3" "Q2|8|3|6" "Q3|6|9|4" "Q4|9|4|8"
+chart Pie A1:B5
+chart-style 262
+== Pie in style 412
+data A1 "|Nord|Süd|West" "Q1|5|7|3" "Q2|8|3|6" "Q3|6|9|4" "Q4|9|4|8"
+chart Pie A1:B5
+chart-style 412
+== Doughnut in style 255
+data A1 "|Nord|Süd|West" "Q1|5|7|3" "Q2|8|3|6" "Q3|6|9|4" "Q4|9|4|8"
+chart Doughnut A1:C5
+chart-style 255
+== Doughnut in style 254
+data A1 "|Nord|Süd|West" "Q1|5|7|3" "Q2|8|3|6" "Q3|6|9|4" "Q4|9|4|8"
+chart Doughnut A1:C5
+chart-style 254
+== Doughnut in style 429
+data A1 "|Nord|Süd|West" "Q1|5|7|3" "Q2|8|3|6" "Q3|6|9|4" "Q4|9|4|8"
+chart Doughnut A1:C5
+chart-style 429
+== PieOfPie in style 335
+data A1 "|Nord|Süd|West" "Q1|5|7|3" "Q2|8|3|6" "Q3|6|9|4" "Q4|9|4|8"
+chart PieOfPie A1:B5
+chart-style 335
+== PieOfPie in style 338
+data A1 "|Nord|Süd|West" "Q1|5|7|3" "Q2|8|3|6" "Q3|6|9|4" "Q4|9|4|8"
+chart PieOfPie A1:B5
+chart-style 338
+== Scatter in style 241
+data A1 "x|y|z" "1|5|2" "2|7|4" "3|4|3" "4|9|5" "5|6|1"
+chart Scatter A1:B6
+chart-style 241
+== Scatter in style 246
+data A1 "x|y|z" "1|5|2" "2|7|4" "3|4|3" "4|9|5" "5|6|1"
+chart Scatter A1:B6
+chart-style 246
+== Scatter in style 249
+data A1 "x|y|z" "1|5|2" "2|7|4" "3|4|3" "4|9|5" "5|6|1"
+chart Scatter A1:B6
+chart-style 249
+== ScatterLines in style 242
+data A1 "x|y|z" "1|5|2" "2|7|4" "3|4|3" "4|9|5" "5|6|1"
+chart ScatterLines A1:B6
+chart-style 242
+== ScatterLines in style 245
+data A1 "x|y|z" "1|5|2" "2|7|4" "3|4|3" "4|9|5" "5|6|1"
+chart ScatterLines A1:B6
+chart-style 245
+== Bubble in style 270
+data A1 "x|y|z" "1|5|2" "2|7|4" "3|4|3" "4|9|5" "5|6|1"
+chart Bubble A1:C6
+chart-style 270
+== Bubble in style 274
+data A1 "x|y|z" "1|5|2" "2|7|4" "3|4|3" "4|9|5" "5|6|1"
+chart Bubble A1:C6
+chart-style 274
+== Bubble in style 279
+data A1 "x|y|z" "1|5|2" "2|7|4" "3|4|3" "4|9|5" "5|6|1"
+chart Bubble A1:C6
+chart-style 279
+== Radar in style 318
+data A1 "|Nord|Süd|West" "Q1|5|7|3" "Q2|8|3|6" "Q3|6|9|4" "Q4|9|4|8"
+chart Radar A1:D5
+chart-style 318
+== Radar in style 320
+data A1 "|Nord|Süd|West" "Q1|5|7|3" "Q2|8|3|6" "Q3|6|9|4" "Q4|9|4|8"
+chart Radar A1:D5
+chart-style 320
+== Radar in style 325
+data A1 "|Nord|Süd|West" "Q1|5|7|3" "Q2|8|3|6" "Q3|6|9|4" "Q4|9|4|8"
+chart Radar A1:D5
+chart-style 325
+== RadarFilled in style 319
+data A1 "|Nord|Süd|West" "Q1|5|7|3" "Q2|8|3|6" "Q3|6|9|4" "Q4|9|4|8"
+chart RadarFilled A1:D5
+chart-style 319
+== RadarFilled in style 321
+data A1 "|Nord|Süd|West" "Q1|5|7|3" "Q2|8|3|6" "Q3|6|9|4" "Q4|9|4|8"
+chart RadarFilled A1:D5
+chart-style 321
+== Column3D in style 287
+data A1 "|Nord|Süd|West" "Q1|5|7|3" "Q2|8|3|6" "Q3|6|9|4" "Q4|9|4|8"
+chart Column3D A1:D5
+chart-style 287
+== Column3D in style 289
+data A1 "|Nord|Süd|West" "Q1|5|7|3" "Q2|8|3|6" "Q3|6|9|4" "Q4|9|4|8"
+chart Column3D A1:D5
+chart-style 289
+== Column3D in style 295
+data A1 "|Nord|Süd|West" "Q1|5|7|3" "Q2|8|3|6" "Q3|6|9|4" "Q4|9|4|8"
+chart Column3D A1:D5
+chart-style 295
+== Pie3D in style 265
+data A1 "|Nord|Süd|West" "Q1|5|7|3" "Q2|8|3|6" "Q3|6|9|4" "Q4|9|4|8"
+chart Pie3D A1:B5
+chart-style 265
+== Pie3D in style 266
+data A1 "|Nord|Süd|West" "Q1|5|7|3" "Q2|8|3|6" "Q3|6|9|4" "Q4|9|4|8"
+chart Pie3D A1:B5
+chart-style 266
+== Pie3D in style 268
+data A1 "|Nord|Süd|West" "Q1|5|7|3" "Q2|8|3|6" "Q3|6|9|4" "Q4|9|4|8"
+chart Pie3D A1:B5
+chart-style 268
+== Surface in style 308
+data A1 "|Nord|Süd|West" "Q1|5|7|3" "Q2|8|3|6" "Q3|6|9|4" "Q4|9|4|8"
+chart Surface A1:D5
+chart-style 308
+== Surface in style 311
+data A1 "|Nord|Süd|West" "Q1|5|7|3" "Q2|8|3|6" "Q3|6|9|4" "Q4|9|4|8"
+chart Surface A1:D5
+chart-style 311
+== StockHighLowClose in style 323
+data A1 "Tag|Hoch|Tief|Schluss" "Mo|9|5|7" "Di|8|4|6" "Mi|10|6|9" "Do|11|7|8"
+chart StockHighLowClose A1:D5
+chart-style 323
+== StockHighLowClose in style 328
+data A1 "Tag|Hoch|Tief|Schluss" "Mo|9|5|7" "Di|8|4|6" "Mi|10|6|9" "Do|11|7|8"
+chart StockHighLowClose A1:D5
+chart-style 328
+== the old style 1
+data A1 "|Nord|Süd|West" "Q1|5|7|3" "Q2|8|3|6" "Q3|6|9|4" "Q4|9|4|8"
+chart Column A1:D5
+chart-style 1
+== the old style 3
+data A1 "|Nord|Süd|West" "Q1|5|7|3" "Q2|8|3|6" "Q3|6|9|4" "Q4|9|4|8"
+chart Column A1:D5
+chart-style 3
+== the old style 26
+data A1 "|Nord|Süd|West" "Q1|5|7|3" "Q2|8|3|6" "Q3|6|9|4" "Q4|9|4|8"
+chart Column A1:D5
+chart-style 26
+== the old style 34
+data A1 "|Nord|Süd|West" "Q1|5|7|3" "Q2|8|3|6" "Q3|6|9|4" "Q4|9|4|8"
+chart Column A1:D5
+chart-style 34
+== the old style 42
+data A1 "|Nord|Süd|West" "Q1|5|7|3" "Q2|8|3|6" "Q3|6|9|4" "Q4|9|4|8"
+chart Column A1:D5
+chart-style 42
+== the old style 48
+data A1 "|Nord|Süd|West" "Q1|5|7|3" "Q2|8|3|6" "Q3|6|9|4" "Q4|9|4|8"
+chart Column A1:D5
+chart-style 48
+== the old style 10 of lines
+data A1 "|Nord|Süd|West" "Q1|5|7|3" "Q2|8|3|6" "Q3|6|9|4" "Q4|9|4|8"
+chart LineMarkers A1:D5
+chart-style 10
+== colors 11
+data A1 "|Nord|Süd|West" "Q1|5|7|3" "Q2|8|3|6" "Q3|6|9|4" "Q4|9|4|8"
+chart Column A1:D5
+chart-colors 11
+== colors 13
+data A1 "|Nord|Süd|West" "Q1|5|7|3" "Q2|8|3|6" "Q3|6|9|4" "Q4|9|4|8"
+chart Column A1:D5
+chart-colors 13
+== colors 14
+data A1 "|Nord|Süd|West" "Q1|5|7|3" "Q2|8|3|6" "Q3|6|9|4" "Q4|9|4|8"
+chart Column A1:D5
+chart-colors 14
+== colors 17
+data A1 "|Nord|Süd|West" "Q1|5|7|3" "Q2|8|3|6" "Q3|6|9|4" "Q4|9|4|8"
+chart Column A1:D5
+chart-colors 17
+== colors 20
+data A1 "|Nord|Süd|West" "Q1|5|7|3" "Q2|8|3|6" "Q3|6|9|4" "Q4|9|4|8"
+chart Column A1:D5
+chart-colors 20
+== colors 22
+data A1 "|Nord|Süd|West" "Q1|5|7|3" "Q2|8|3|6" "Q3|6|9|4" "Q4|9|4|8"
+chart Column A1:D5
+chart-colors 22
+== colors 26
+data A1 "|Nord|Süd|West" "Q1|5|7|3" "Q2|8|3|6" "Q3|6|9|4" "Q4|9|4|8"
+chart Column A1:D5
+chart-colors 26
+== colors 2
+data A1 "|Nord|Süd|West" "Q1|5|7|3" "Q2|8|3|6" "Q3|6|9|4" "Q4|9|4|8"
+chart Column A1:D5
+chart-colors 2
+== colors 3
+data A1 "|Nord|Süd|West" "Q1|5|7|3" "Q2|8|3|6" "Q3|6|9|4" "Q4|9|4|8"
+chart Column A1:D5
+chart-colors 3
+== colors 9
+data A1 "|Nord|Süd|West" "Q1|5|7|3" "Q2|8|3|6" "Q3|6|9|4" "Q4|9|4|8"
+chart Column A1:D5
+chart-colors 9
+== colors of slices
+data A1 "|Nord|Süd|West" "Q1|5|7|3" "Q2|8|3|6" "Q3|6|9|4" "Q4|9|4|8"
+chart Pie A1:B5
+chart-colors 15
+== a style, then colors
+data A1 "|Nord|Süd|West" "Q1|5|7|3" "Q2|8|3|6" "Q3|6|9|4" "Q4|9|4|8"
+chart Column A1:D5
+chart-style 209
+chart-colors 14
+== colors, then a style
+data A1 "|Nord|Süd|West" "Q1|5|7|3" "Q2|8|3|6" "Q3|6|9|4" "Q4|9|4|8"
+chart Column A1:D5
+chart-colors 14
+chart-style 209
+== an old style, then a new one
+data A1 "|Nord|Süd|West" "Q1|5|7|3" "Q2|8|3|6" "Q3|6|9|4" "Q4|9|4|8"
+chart Column A1:D5
+chart-style 26
+chart-style 201
+== a title and labels before the style
+data A1 "|Nord|Süd|West" "Q1|5|7|3" "Q2|8|3|6" "Q3|6|9|4" "Q4|9|4|8"
+chart Column A1:D5
+chart-title "Umsatz"
+chart-labels 1 value=1
+chart-style 205
+== a title and a legend after the style
+data A1 "|Nord|Süd|West" "Q1|5|7|3" "Q2|8|3|6" "Q3|6|9|4" "Q4|9|4|8"
+chart Column A1:D5
+chart-style 209
+chart-title "Umsatz"
+chart-legend right
+== a series of its own color before the style
+data A1 "|Nord|Süd|West" "Q1|5|7|3" "Q2|8|3|6" "Q3|6|9|4" "Q4|9|4|8"
+chart Column A1:D5
+chart-series 1 color=#FF0000
+chart-style 209
+== a point of its own color before the style
+data A1 "|Nord|Süd|West" "Q1|5|7|3" "Q2|8|3|6" "Q3|6|9|4" "Q4|9|4|8"
+chart Column A1:D5
+chart-point 1 2 color=#FF0000
+chart-style 209
+== a series of its own color, matched to the style
+data A1 "|Nord|Süd|West" "Q1|5|7|3" "Q2|8|3|6" "Q3|6|9|4" "Q4|9|4|8"
+chart Column A1:D5
+chart-style 209
+chart-series 1 color=#FF0000
+chart-match style
+== a series of its own color, matched to the colors
+data A1 "|Nord|Süd|West" "Q1|5|7|3" "Q2|8|3|6" "Q3|6|9|4" "Q4|9|4|8"
+chart Column A1:D5
+chart-series 1 color=#FF0000
+chart-match colors
+== a line of its own width before the style
+data A1 "|Nord|Süd|West" "Q1|5|7|3" "Q2|8|3|6" "Q3|6|9|4" "Q4|9|4|8"
+chart Line A1:D5
+chart-series 2 width=6
+chart-style 233
+== another kind after the style
+data A1 "|Nord|Süd|West" "Q1|5|7|3" "Q2|8|3|6" "Q3|6|9|4" "Q4|9|4|8"
+chart Column A1:D5
+chart-style 209
+chart-kind Line
+== another kind of pie after the style
+data A1 "|Nord|Süd|West" "Q1|5|7|3" "Q2|8|3|6" "Q3|6|9|4" "Q4|9|4|8"
+chart Pie A1:B5
+chart-style 256
+chart-kind Doughnut
+== columns after the style of a pie
+data A1 "|Nord|Süd|West" "Q1|5|7|3" "Q2|8|3|6" "Q3|6|9|4" "Q4|9|4|8"
+chart Pie A1:B5
+chart-style 256
+chart-kind Column
+== more series after the style
+data A1 "|Nord|Süd|West" "Q1|5|7|3" "Q2|8|3|6" "Q3|6|9|4" "Q4|9|4|8"
+chart Column A1:B5
+chart-style 209
+chart-data A1:D5
+== one series as a line after the style
+data A1 "|Nord|Süd|West" "Q1|5|7|3" "Q2|8|3|6" "Q3|6|9|4" "Q4|9|4|8"
+chart Column A1:D5
+chart-style 214
+chart-series 3 kind=Line
+== a trend line and error bars after the style
+data A1 "|Nord|Süd|West" "Q1|5|7|3" "Q2|8|3|6" "Q3|6|9|4" "Q4|9|4|8"
+chart Column A1:D5
+chart-style 214
+chart-trend 1 linear
+chart-errors 2 percent value=10
+== Waterfall in style 396
+data A1 "Posten|Betrag" "Anfang|100" "Einnahmen|50" "Ausgaben|-30" "Steuern|-20" "Ende|100"
+chart Waterfall A1:B6
+chart-style 396
+== Waterfall in style 397
+data A1 "Posten|Betrag" "Anfang|100" "Einnahmen|50" "Ausgaben|-30" "Steuern|-20" "Ende|100"
+chart Waterfall A1:B6
+chart-style 397
+== Waterfall in style 400
+data A1 "Posten|Betrag" "Anfang|100" "Einnahmen|50" "Ausgaben|-30" "Steuern|-20" "Ende|100"
+chart Waterfall A1:B6
+chart-style 400
+== Funnel in style 423
+data A1 "Posten|Betrag" "Anfang|100" "Einnahmen|50" "Ausgaben|-30" "Steuern|-20" "Ende|100"
+chart Funnel A1:B5
+chart-style 423
+== Funnel in style 424
+data A1 "Posten|Betrag" "Anfang|100" "Einnahmen|50" "Ausgaben|-30" "Steuern|-20" "Ende|100"
+chart Funnel A1:B5
+chart-style 424
+== Treemap in style 411
+data A1 "Bereich|Ware|Wert" "Obst|Apfel|10" "|Birne|7" "Gemüse|Kohl|12" "|Rübe|5" "|Lauch|3"
+chart Treemap A1:C6
+chart-style 411
+== Treemap in style 413
+data A1 "Bereich|Ware|Wert" "Obst|Apfel|10" "|Birne|7" "Gemüse|Kohl|12" "|Rübe|5" "|Lauch|3"
+chart Treemap A1:C6
+chart-style 413
+== Sunburst in style 382
+data A1 "Bereich|Ware|Wert" "Obst|Apfel|10" "|Birne|7" "Gemüse|Kohl|12" "|Rübe|5" "|Lauch|3"
+chart Sunburst A1:C6
+chart-style 382
+== Sunburst in style 387
+data A1 "Bereich|Ware|Wert" "Obst|Apfel|10" "|Birne|7" "Gemüse|Kohl|12" "|Rübe|5" "|Lauch|3"
+chart Sunburst A1:C6
+chart-style 387
+== Histogram in style 367
+data A1 "Wert" "3" "5" "8" "9" "11" "12" "12" "14" "15" "17" "21" "26"
+chart Histogram A1:A13
+chart-style 367
+== Histogram in style 371
+data A1 "Wert" "3" "5" "8" "9" "11" "12" "12" "14" "15" "17" "21" "26"
+chart Histogram A1:A13
+chart-style 371
+== Pareto in style 368
+data A1 "Posten|Betrag" "Anfang|100" "Einnahmen|50" "Ausgaben|30" "Steuern|20" "Ende|100"
+chart Pareto A1:B5
+chart-style 368
+== BoxWhisker in style 407
+data A1 "Gruppe|Nord|Süd" "a|3|4" "a|5|9" "a|8|2" "a|20|7" "b|6|5" "b|7|8" "b|9|1" "b|8|30"
+chart BoxWhisker A1:C9
+chart-style 407
+== BoxWhisker in style 409
+data A1 "Gruppe|Nord|Süd" "a|3|4" "a|5|9" "a|8|2" "a|20|7" "b|6|5" "b|7|8" "b|9|1" "b|8|30"
+chart BoxWhisker A1:C9
+chart-style 409
+== colors of a treemap
+data A1 "Bereich|Ware|Wert" "Obst|Apfel|10" "|Birne|7" "Gemüse|Kohl|12" "|Rübe|5" "|Lauch|3"
+chart Treemap A1:C6
+chart-colors 14

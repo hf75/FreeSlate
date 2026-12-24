@@ -25,6 +25,12 @@ sealed class LineFormat(FormatPlace place)
 
     bool IsHidden => Dml.Fill(Own)?.Name.LocalName == "noFill";
 
+    /// <summary>Whether it would be the line between the points of a chart whose kind has none.</summary>
+    bool IsBetween => place.Properties?.Ancestors().FirstOrDefault(e => e.Name.LocalName is "scatterChart" or "stockChart" or "marker")?.Name.LocalName is "scatterChart" or "stockChart";
+
+    /// <summary>Whether a piece of a chart has no line, and none is remembered.</summary>
+    public bool IsNone => place.IsOfChart && IsHidden && Hidden == null;
+
     /// <summary>What the line is with all the style gives: as Excel tells it, and keeps it while it is not seen. Null where there is no line at all.</summary>
     public XElement? Said
     {
@@ -59,7 +65,8 @@ sealed class LineFormat(FormatPlace place)
         get => !IsHidden && Said != null;
         set
         {
-            if (value == Visible)
+            // One the style of a chart leaves out does not come by that alone (measured).
+            if (value == Visible || value && IsNone)
                 return;
             place.Change(() =>
             {
@@ -98,7 +105,7 @@ sealed class LineFormat(FormatPlace place)
             change(kept);
             return;
         }
-        if (IsHidden)
+        if (IsHidden && !IsNone)
             return;
         change(Dml.Child(place.Made, "ln", place.Order));
     });
@@ -132,7 +139,12 @@ sealed class LineFormat(FormatPlace place)
         {
             // A color for a line that is not there does not draw one (measured on a label).
             var none = Dml.Child(place.Made, "ln", place.Order);
-            if (Dml.Fill(none) == null)
+            if (place.IsOfChart && !IsBetween && change(null) is { } shown)
+            {
+                Dml.Fill(none)?.Remove();
+                none.AddFirst(shown);
+            }
+            else if (Dml.Fill(none) == null)
                 none.AddFirst(new XElement(A + "noFill"));
             return;
         }

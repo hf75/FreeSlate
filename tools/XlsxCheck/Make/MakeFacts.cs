@@ -291,6 +291,13 @@ public static class MakeFacts
                         continue;
                     }
                     Plain(chart);
+                    // The numbers of its style and of its colors, where they are not those a new chart of its kind has. Excel does not keep them of surfaces.
+                    foreach (var beside in Relations(zip, relation.Target).Values.Where(r => r.Type.EndsWith("/chartStyle", StringComparison.Ordinal) || r.Type.EndsWith("/chartColorStyle", StringComparison.Ordinal))
+                                 .Where(_ => !chart.Descendants().Any(e => e.Name.LocalName is "surfaceChart" or "surface3DChart")))
+                    {
+                        if ((string?)Xml(zip, beside.Target)?.Attribute("id") is { } id && !Usual.Contains(id))
+                            facts.Add($"chart {beside.Type[(beside.Type.LastIndexOf('/') + 1)..]} {id}");
+                    }
                     // The axes are numbered at random: here in the order they are named.
                     var axes = new Dictionary<string, string>(StringComparer.Ordinal);
                     foreach (var axis in chart.Descendants().Where(e => e.Name.LocalName is "axId" or "crossAx").Select(e => e.Attribute("val")).OfType<XAttribute>())
@@ -316,6 +323,9 @@ public static class MakeFacts
             }
         }
     }
+
+    /// <summary>The styles charts of all kinds begin with, and their colors.</summary>
+    static readonly HashSet<string> Usual = ["10", "201", "216", "227", "240", "251", "262", "269", "276", "286", "297", "307", "317", "322", "332", "333", "342", "366", "381", "395", "406", "410", "419", "494"];
 
     /// <summary>Leaves out what Excel writes beside a drawing's own words: extensions, and the languages of texts.</summary>
     static void Plain(XElement root)

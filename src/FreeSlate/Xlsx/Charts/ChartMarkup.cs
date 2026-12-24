@@ -112,6 +112,22 @@ static class ChartMarkup
                     if (piece != made)
                         piece.Remove();
                     break;
+            }
+        }
+        return Barely(made);
+    }
+
+    /// <summary>
+    /// Gives a chart, or a piece of one, the settings of charts no style has set: marks outside the axes, more room between columns and less in rings. So begin the charts of Excel's older commands, those that get
+    /// another kind, and new ones of a style that is not the usual one of their kind (measured).
+    /// </summary>
+    public static XElement Barely(XElement made)
+    {
+        XNamespace c = C;
+        foreach (var piece in made.DescendantsAndSelf().Where(e => e.Name.Namespace == c).ToList())
+        {
+            switch (piece.Name.LocalName)
+            {
                 case "majorTickMark" when piece.Parent?.Name.LocalName is "catAx" or "valAx" or "dateAx" or "serAx":
                     piece.SetAttributeValue("val", "out");
                     break;
@@ -154,15 +170,18 @@ static class ChartMarkup
         or ChartKind.Line3D or ChartKind.Area3D or ChartKind.Area3DStacked or ChartKind.Area3DPercent or ChartKind.Pie3D or ChartKind.Pie3DExploded or >= ChartKind.Surface and <= ChartKind.ContourWireframe;
 
     /// <summary>The style new charts have, for programs that know the 48 of 2010 and for those that know only the first ones.</summary>
-    const string Style = "<mc:AlternateContent xmlns:mc=\"http://schemas.openxmlformats.org/markup-compatibility/2006\"><mc:Choice Requires=\"c14\" xmlns:c14=\"http://schemas.microsoft.com/office/drawing/2007/8/2/chart\"><c14:style val=\"102\"/></mc:Choice>"
-        + "<mc:Fallback><c:style val=\"2\"/></mc:Fallback></mc:AlternateContent>";
+    static string Style(int number) => "<mc:AlternateContent xmlns:mc=\"http://schemas.openxmlformats.org/markup-compatibility/2006\"><mc:Choice Requires=\"c14\" xmlns:c14=\"http://schemas.microsoft.com/office/drawing/2007/8/2/chart\">"
+        + $"<c14:style val=\"{Int(number + 100)}\"/></mc:Choice><mc:Fallback><c:style val=\"{Int(number)}\"/></mc:Fallback></mc:AlternateContent>";
+
+    /// <summary>The number of a style of 2007, as a chart says it.</summary>
+    public static XElement StyleOf(int number) => Parse(Style(number));
 
     /// <summary>The whole chart part of a new chart.</summary>
     public static XDocument Chart(ChartKind kind, ChartSource source)
     {
         var series = source.Series;
         var text = new StringBuilder($"<c:chartSpace xmlns:c=\"{C}\" xmlns:a=\"{A}\" xmlns:r=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships\">")
-            .Append("<c:date1904 val=\"0\"/><c:roundedCorners val=\"0\"/>").Append(Style).Append("<c:chart>").Append(Title(kind is ChartKind.PieOfPie or ChartKind.BarOfPie ? 1440 : 1400)).Append("<c:autoTitleDeleted val=\"0\"/>")
+            .Append("<c:date1904 val=\"0\"/><c:roundedCorners val=\"0\"/>").Append(Style(2)).Append("<c:chart>").Append(Title(kind is ChartKind.PieOfPie or ChartKind.BarOfPie ? 1440 : 1400)).Append("<c:autoTitleDeleted val=\"0\"/>")
             .Append(View(kind)).Append(PlotArea(kind, source));
         if (series.Count > 1 || IsPie(kind))
             text.Append(Legend(kind is >= ChartKind.Radar and <= ChartKind.RadarFilled ? "t" : "b"));
@@ -314,9 +333,17 @@ static class ChartMarkup
     public const string PartType = "http://schemas.openxmlformats.org/officeDocument/2006/relationships/chart";
     public const string PartContent = "application/vnd.openxmlformats-officedocument.drawingml.chart+xml";
 
-    /// <summary>Puts the part of a chart into the package. The relationship by which the drawing names it.</summary>
-    public static string Add(Workbook book, string drawing, XDocument document) =>
-        Editing.SheetParts.Add(book.Package, drawing, Editing.SheetParts.Free(book.Package, "/xl/charts/chart", ".xml"), PackageParts.Bytes(document), PartType, PartContent);
+    /// <summary>
+    /// Puts the part of a new chart into the package, and beside it those of its style and its colors: from them Excel takes the looks of what is added to the chart later. The relationship by which the drawing
+    /// names it.
+    /// </summary>
+    public static string Add(Workbook book, string drawing, ChartKind kind, XDocument document)
+    {
+        var part = Editing.SheetParts.Free(book.Package, "/xl/charts/chart", ".xml");
+        var relationship = Editing.SheetParts.Add(book.Package, drawing, part, PackageParts.Bytes(document), PartType, PartContent);
+        Looks.LookPart.Give(book, part, Looks.LookTable.Usual(kind), Looks.LookColors.Usual);
+        return relationship;
+    }
 
     /// <summary>Refuses series a kind of chart cannot be made of: a stock chart shows a fixed number of prices, a surface lies between series.</summary>
     public static void Check(ChartKind kind, int series)

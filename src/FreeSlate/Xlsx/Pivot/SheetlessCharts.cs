@@ -84,7 +84,7 @@ static class SheetlessCharts
                 {
                     if (i >= series.Count)
                     {
-                        var added = own || i == 0 ? ChartMarkup.Parse(ChartMarkup.Series(kind, new SeriesSource("$A$1", "$A$1", "$A$1"), i, categories.Count)) : new XElement(series[0]);
+                        var added = own || i == 0 ? chart.Made(ChartMarkup.Series(kind, new SeriesSource("$A$1", "$A$1", "$A$1"), i, categories.Count)) : new XElement(series[0]);
                         if (!own)
                             added.Elements().Where(e => e.Name == C + "spPr" || e.Name == C + "extLst" || e.Name == C + "dPt").Remove();
                         added.Element(C + "idx")?.SetAttributeValue("val", i);

@@ -68,7 +68,11 @@ public sealed partial class ChartAxis
             if (Extended)
                 SheetSections.Flag(Element, "hidden", !value, false);
             else
+            {
                 Set(Element, "delete", !value, Axis);
+                if (value)
+                    chart.Clothe(Element);
+            }
         });
     }
 

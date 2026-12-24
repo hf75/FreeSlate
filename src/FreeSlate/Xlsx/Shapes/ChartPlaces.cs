@@ -30,6 +30,8 @@ sealed class ChartLookPlace(Workbook book, string? part, Func<XElement?> propert
     public override XElement? StyledFill => fill?.Invoke();
 
     public override XElement? StyledLine => line?.Invoke();
+
+    public override bool IsOfChart => Properties?.Parent?.Name.LocalName is not ("dLbls" or "dLbl");
 }
 
 public sealed partial class ChartText
@@ -91,7 +93,7 @@ public sealed partial class Chart
             if (package.Relationships(Part).FirstOrDefault(r => r.Type == StyleRelation && !r.External) is { } link && package.Exists(link.Target)
                 && int.TryParse((string?)Sheet.Workbook.Parts.Read(link.Target).Root?.Attribute("id"), NumberStyles.Integer, CultureInfo.InvariantCulture, out var id))
                 return id;
-            return (int)(Number(Root, "style") ?? 2);
+            return (int)(Number(Root, "style") ?? Number(Root.Elements().FirstOrDefault(e => e.Name.LocalName == "AlternateContent")?.Elements().FirstOrDefault(e => e.Name.LocalName == "Fallback"), "style") ?? 2);
         }
         set
         {

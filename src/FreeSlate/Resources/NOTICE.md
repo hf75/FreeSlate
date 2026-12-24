@@ -38,6 +38,11 @@ they have for months and days (compressed text, one region a line; read by `Mash
 measured: Excel's Power Query was asked to write the same numbers and dates for each region, and the patterns were
 worked out that write them so.
 
+`chartStyles.txt` tells in a notation of our own how the numbered styles of Excel's charts look and what each of them
+switches on and off, for each family of kinds, read by `Xlsx/Charts/Looks/LookTable.cs`. They are measured: Excel was
+asked to give each number to charts of our own, and what it then said of their pieces was noted. No part of Excel that
+describes these styles was copied.
+
 `html-names.bin` holds the names the HTML standard gives characters, the characters they stand for, and which names
 count without a semicolon (compressed text, one name a line; read by `Mashup/Sources/Html/HtmlTokens.cs`). They are
 those of the standard's section on named character references, © WHATWG (Apple, Google, Mozilla, Microsoft), licensed

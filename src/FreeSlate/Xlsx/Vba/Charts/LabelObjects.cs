@@ -12,10 +12,17 @@ sealed partial class SeriesObject
     const string Labelling = "[Type As XlDataLabelsType = 2], [LegendKey], [AutoText], [HasLeaderLines]";
 
     /// <summary>Describes how labels are put at the points, which a series, a point and a whole chart have alike.</summary>
-    internal static void DescribeLabels<T>(VbaTypeBuilder<T> t, Func<T, ChartKind> sort, Func<T, DataLabels?> read, Action<T, DataLabels?> write) where T : VbaObject
+    /// <param name="whole">Whether it is a chart that gets them: one whose kind has no shares gets no labels that tell them then, but does not fail (measured).</param>
+    internal static void DescribeLabels<T>(VbaTypeBuilder<T> t, Func<T, ChartKind> sort, Func<T, DataLabels?> read, Action<T, DataLabels?> write, bool whole = false) where T : VbaObject
     {
-        t.Method($"ApplyDataLabels({Labelling}, [ShowSeriesName], [ShowCategoryName], [ShowValue], [ShowPercentage], [ShowBubbleSize], [Separator])", (o, a) => write(o, Labelled(sort(o), read(o), a)));
-        t.Method($"_ApplyDataLabels({Labelling})", (o, a) => write(o, Labelled(sort(o), read(o), a)));
+        t.Method($"ApplyDataLabels({Labelling}, [ShowSeriesName], [ShowCategoryName], [ShowValue], [ShowPercentage], [ShowBubbleSize], [Separator])", (o, a) => Apply(o, a));
+        t.Method($"_ApplyDataLabels({Labelling})", (o, a) => Apply(o, a));
+
+        void Apply(T o, VbaArguments a)
+        {
+            if (!whole || a.Whole(0, 2) is not (3 or 5) || HasShares(sort(o)))
+                write(o, Labelled(sort(o), read(o), a));
+        }
     }
 
     /// <summary>Whether its labels can tell shares of the whole.</summary>

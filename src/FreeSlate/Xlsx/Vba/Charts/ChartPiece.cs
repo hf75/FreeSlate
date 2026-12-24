@@ -78,6 +78,9 @@ abstract class ChartPiece(ChartObject chart) : SheetPart(chart.Sheet), IDrawn
 
     public LookPlaces LinePlaces => FillPlaces;
 
+    /// <summary>Where Border tells and changes the line: not at the signs of a line (measured).</summary>
+    LookPlaces EdgePlaces => new(Book, _ => [.. Fills.Select(l => l.PlaceIn(Book, () => UsualFill, () => UsualLine))]) { Automatic = () => Automatic, Beneath = Beneath };
+
     public LookPlaces LetterPlaces => new(Book, changes => [.. Texts.SelectMany(t => t.Places(0, t.Length, changes))]);
 
     public IReadOnlyList<DrawingText> Words => Texts;
@@ -107,7 +110,7 @@ abstract class ChartPiece(ChartObject chart) : SheetPart(chart.Sheet), IDrawn
         if (has.HasFlag(Has.Name))
             t.Get("Name As String", o => o.Named);
         if (has.HasFlag(Has.Border))
-            t.Get("Border As Border", o => new DrawnBorderObject(o, o.LinePlaces, true));
+            t.Get("Border As Border", o => new DrawnBorderObject(o, o.EdgePlaces, true));
         if (has.HasFlag(Has.Interior))
         {
             t.Get("Interior As Interior", o => new DrawnInteriorObject(o, o.FillPlaces));

@@ -341,6 +341,12 @@ sealed partial class SeriesObject(ChartObject chart, ChartSeries series) : Chart
 
     protected override void Remove() => Series.Delete();
 
+    protected override void Clear()
+    {
+        if (!Chart.Restore(Series.Element))
+            base.Clear();
+    }
+
     void Become(VbaValue number)
     {
         var (kind, shape) = ChartChoices.KindOf(number) ?? throw ExcelErrors.CannotSet("ChartType", "Series");
@@ -564,7 +570,13 @@ sealed class PointObject(SeriesObject series, int index) : ChartPiece(series.Hol
             else
                 o.Series.SetAside[o.Sign] = v;
         }, o => o.HasSigns && o.Point.Marker == MarkerSymbol.Automatic ? SeriesObject.AutomaticSize : o.Point.MarkerSize, (o, v) => o.Point.MarkerSize = v, o => new LookPlaces(o.Book, _ => [o.Point.MarkerLook.PlaceIn(o.Book)]), o => o.Point.MarkerSaid);
-        t.Property("Explosion As Long", o => o.Point.Explosion, (o, value) => o.Point.Explosion = value.ToInt32() is >= 0 and <= 400 and var percent ? percent : throw ExcelErrors.CannotSet("Explosion", "Point"));
+        t.Property("Explosion As Long", o => o.Point.Explosion, (o, value) =>
+        {
+            var percent = value.ToInt32() is >= 0 and <= 400 and var said ? said : throw ExcelErrors.CannotSet("Explosion", "Point");
+            // Points of other kinds take it and forget it (measured).
+            if (SeriesObject.HasShares(o.Series.Series.Kind))
+                o.Point.Explosion = percent;
+        });
         t.Property("InvertIfNegative As Boolean", o => o.Series.Series.InvertsNegative, (o, value) => o.Series.Series.InvertsNegative = value.ToBoolean());
         t.Property("SecondaryPlot As Boolean", o => ChartGroupObject.TypeOf(o.Series.Series.Kind) == 5 ? o.Point.InSecondPlot : throw ExcelErrors.CannotGet("SecondaryPlot", "Point"), (o, value) => o.Point.InSecondPlot = value.ToBoolean());
         SeriesObject.DescribeLabels(t, o => o.Series.Series.Kind, o => o.Point.Label, (o, labels) => o.Point.Label = labels);
@@ -626,6 +638,12 @@ sealed class PointObject(SeriesObject series, int index) : ChartPiece(series.Hol
     protected override XElement? UsualLine => new LineFormat(series.Series.Look.PlaceIn(Book)).Said;
 
     protected override void Remove() => throw ExcelErrors.MethodFailed("Delete", "Point");
+
+    protected override void Clear()
+    {
+        if (Point.Said is not { } said || !Chart.Restore(said))
+            base.Clear();
+    }
 
     public override VbaType Type => Described;
 }

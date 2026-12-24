@@ -255,7 +255,7 @@ public sealed partial class Worksheet
         }
         var document = ChartMarkup.Chart(kind, source);
         ChartCaches.Renew(document, this);
-        var chart = AddObject(box, null, ObjectNames.Chart(Workbook.Culture), (part, id, name) => DrawingMarkup.Chart(id, name, ChartMarkup.Add(Workbook, part, document))).Chart!;
+        var chart = AddObject(box, null, ObjectNames.Chart(Workbook.Culture), (part, id, name) => DrawingMarkup.Chart(id, name, ChartMarkup.Add(Workbook, part, kind, document))).Chart!;
         chart.Remember(kind);
         return chart;
     }

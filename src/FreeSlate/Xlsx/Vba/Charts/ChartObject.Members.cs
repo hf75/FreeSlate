@@ -1,5 +1,6 @@
 using FreeSlate.Vba;
 using FreeSlate.Xlsx.Charts;
+using FreeSlate.Xlsx.Charts.Looks;
 using FreeSlate.Xlsx.Shapes;
 
 namespace FreeSlate.Xlsx.Vba;
@@ -119,18 +120,19 @@ partial class ChartObject
         t.Method("SetElement(Element As MsoChartElementType)", (o, a) => ChartElements.Set(o, a[0].ToInt32()));
         t.Method("ApplyLayout(Layout As Long, [ChartType])", (o, a) => ChartElements.Lay(o, a[0].ToInt32()));
         t.Property("ChartStyle", o => o.Remembered.TryGetValue("ChartStyle", out var kept) ? kept : o.Chart.StyleNumber, (o, value) => Styled(o.Chart, value.ToInt32() is var number && number is >= 1 and <= 48 or >= 201 and <= 500 ? number : throw ExcelErrors.Invalid()));
-        t.Property("ChartColor", o => o.Remembered.TryGetValue("ChartColor", out var kept) ? kept : o.Chart.IsPlain ? 2 : 10, (o, value) => o.Remembered["ChartColor"] = value.ToInt32());
-        t.Method("ClearToMatchStyle", o =>
-        {
-            foreach (var piece in o.Pieces())
-                piece.Call("ClearFormats");
-        });
-        t.Method("ClearToMatchColorStyle", _ => { });
+        t.Property("ChartColor", o => o.Chart.ColorNumber, (o, value) => o.Chart.ColorScheme = value.ToInt32() is >= 1 and <= 26 and var number ? number : throw ExcelErrors.Invalid());
+        t.Method("ClearToMatchStyle", o => o.Chart.ResetLooks());
+        t.Method("ClearToMatchColorStyle", o => o.Chart.ResetColors());
         SeriesObject.DescribeLabels(t, o => o.Chart.Kind, _ => null, (o, labels) =>
         {
             foreach (var series in o.Chart.Series)
+            {
                 series.Labels = labels;
-        });
+                // Lines lead from the labels to their slices, which those of a single series do not get (measured).
+                if (labels != null && SeriesObject.HasShares(series.Kind))
+                    series.LeaderLines = true;
+            }
+        }, whole: true);
         t.Refused("ApplyChartTemplate, SaveChartTemplate, SetDefaultChart", "are for templates of charts, which are not done here");
 
         // Its place, and what it is drawn as.
@@ -182,30 +184,29 @@ partial class ChartObject
     /// <summary>What was set of the chart that its file has no place for.</summary>
     Dictionary<string, VbaValue> Remembered => Settings.GetOrCreateValue(Chart.Root);
 
-    /// <summary>Gives a chart the number of a style. Those of today are kept beside the chart alone: their looks are Microsoft's, and the engine has its own.</summary>
+    /// <summary>Gives a chart a style by its number. A number that says nothing of looks, or one of 2007 for a chart of a newer kind, is kept beside the chart alone.</summary>
     internal static void Styled(Chart chart, int number)
     {
-        chart.StyleNumber = number;
-        Settings.GetOrCreateValue(chart.Root)["ChartStyle"] = number;
+        if (chart.Extended ? LookTable.Has(number) : number <= 48 || LookTable.Has(number))
+        {
+            chart.Style = number;
+            Settings.GetOrCreateValue(chart.Root).Remove("ChartStyle");
+        }
+        else
+            Settings.GetOrCreateValue(chart.Root)["ChartStyle"] = number;
     }
-
-    /// <summary>The number of the style a kind has that AddChart2 is given none for (measured: vbaexcel3/10, Made2).</summary>
-    internal static int StyleOf(ChartKind kind) => ChartGroupObject.TypeOf(kind) switch
-    {
-        -4111 or 3 when ChartMarkup.IsStock(kind) => 322,
-        3 => kind == ChartKind.Column ? 201 : 297, 2 => kind == ChartKind.Bar ? 216 : 297, 4 => kind >= ChartKind.LineMarkers ? 332 : 227,
-        5 => kind is ChartKind.PieOfPie or ChartKind.BarOfPie ? 333 : 251, -4120 => 251, -4169 => kind is ChartKind.Bubble or ChartKind.Bubble3D ? 269 : 240, 1 or -4098 => 276, -4151 => 317, -4103 or -4101 => 307, -4102 => 262,
-        -4099 or -4100 => 286, _ => 201,
-    };
 
     /// <summary>Whether the chart is one in three dimensions.</summary>
     bool IsDeep => Chart.Root.Descendants(Charts.ChartXml.C + "view3D").Any();
 
     Chart Deep(string member) => IsDeep ? Chart : throw ExcelErrors.CannotGet(member, "Chart");
 
-    /// <summary>Has the chart show other cells. Where nothing says whether their rows or their columns are the series, it stays as it was (measured: B2:D3 are three series after a chart by columns).</summary>
+    /// <summary>
+    /// Has the chart show other cells. Where nothing says whether their rows or their columns are the series, the shape tells it of cells whose first is empty, between names above and beside the values; of others it
+    /// stays as it was, where the series tell that (measured: B2:D3 are three series after a chart by columns).
+    /// </summary>
     void Show(RangeObject cells, bool? byRows) =>
-        Chart.SetData(ChartReferences.Of(cells), byRows ?? (Chart.Series.Count > 0 && cells.Areas is [{ Rows: > 1, Columns: > 1 }] ? IsByRows : null));
+        Chart.SetData(ChartReferences.Of(cells), byRows ?? (cells.Sheet[cells.Areas[0].Row, cells.Areas[0].Column].Kind == ValueKind.Empty ? null : Lie));
 
     /// <summary>PlotBy of SetSourceData: by rows, by columns, or what the shape of the cells says.</summary>
     static bool? ByRows(VbaArguments a, int argument) => !a.Has(argument) ? null : a[argument].ToInt32() switch { 1 => true, 2 => false, _ => null };
@@ -220,8 +221,16 @@ partial class ChartObject
             series.Shape = body;
     }
 
-    /// <summary>Whether the series lie in rows of the sheet: the values of the first are in one row.</summary>
-    bool IsByRows => Chart.Series is [{ Values: { } values }, ..] && AreaOf(values) is { Rows: 1, Columns: > 1 };
+    /// <summary>Whether the values of the first series lie in one row of the sheet; null where they do not tell, as a single cell.</summary>
+    bool? Lie => Chart.Series is [{ Values: { } values }, ..] && AreaOf(values) is { } area && (area.Rows == 1) != (area.Columns == 1) ? area.Rows == 1 : null;
+
+    /// <summary>Whether the series lie in rows of the sheet. Those of one cell each stand beneath one another then, and a chart without series says so, too (measured).</summary>
+    bool IsByRows => Lie ?? Chart.Series switch
+    {
+        [{ Values: { } first }, { Values: { } second }, ..] => AreaOf(first)?.Row != AreaOf(second)?.Row,
+        [{ Values: null }, ..] => false,
+        _ => true,
+    };
 
     static RangeRef? AreaOf(string reference) => RangeRef.TryParse(reference[(reference.LastIndexOf('!') + 1)..].TrimEnd(')'), out var area) ? area : null;
 

@@ -1,6 +1,7 @@
 using FreeSlate.Xlsx.Painting;
 using System.Xml.Linq;
 using FreeSlate.Xlsx.Charts;
+using FreeSlate.Xlsx.Charts.Looks;
 using FreeSlate.Xlsx.Editing;
 using FreeSlate.Xlsx.Printing;
 
@@ -43,10 +44,13 @@ public sealed partial class Chart
         Sheet.Drawable();
         var part = Part;
         var document = Sheet.Workbook.Parts.Read(part);
+        var look = Following();
         change();
         var extended = document.Root!.Name.Namespace == ExtendedXml.Cx;
         if (values && !extended)
             ChartCaches.Renew(document, Sheet);
+        if (look != null)
+            Follow(look);
         Sheet.Workbook.Parts.Write(part, document);
         // Names no chart refers to any more go.
         if (values && extended)
@@ -105,18 +109,34 @@ public sealed partial class Chart
     internal bool IsPlain => !Extended && !Root.Descendants().Any(e => e.Name == A + "effectLst" && !e.HasElements && e.Parent!.Name == C + "spPr" || e.Name == A + "defRPr" && e.Attribute("kern") != null);
 
     /// <summary>A piece from its markup, with the looks new ones have in this chart.</summary>
-    internal XElement Made(string markup) => IsPlain ? ChartMarkup.Plainly(ChartMarkup.Parse(markup)) : ChartMarkup.Parse(markup);
+    internal XElement Made(string markup)
+    {
+        var made = ChartMarkup.Parse(markup);
+        if (IsPlain)
+            return ChartMarkup.Plainly(made);
+        // Pieces of a chart with a style get its looks when the change is done.
+        if (styling || HasLooks)
+        {
+            FreshLooks.Mark(made);
+            added = true;
+        }
+        return made;
+    }
 
     /// <summary>Makes a new chart plain, as Excel's older commands for macros begin them: without a title, the legend at the right.</summary>
-    internal void Plain() => Change(() =>
+    internal void Plain()
     {
-        ChartMarkup.Plainly(Root);
-        Body.Elements(C + "title").Remove();
-        // The name of an only series still stands above, as Excel's title of its own.
-        Set(Body, "autoTitleDeleted", false, ChartXml.Body);
-        Body.Elements(C + "legend").Remove();
-        Put(Body, ChartMarkup.Plainly(ChartMarkup.Parse(ChartMarkup.Legend("r"))), ChartXml.Body);
-    });
+        Change(() =>
+        {
+            ChartMarkup.Plainly(Root);
+            Body.Elements(C + "title").Remove();
+            // The name of an only series still stands above, as Excel's title of its own.
+            Set(Body, "autoTitleDeleted", false, ChartXml.Body);
+            Body.Elements(C + "legend").Remove();
+            Put(Body, ChartMarkup.Plainly(ChartMarkup.Parse(ChartMarkup.Legend("r"))), ChartXml.Body);
+        });
+        LookPart.Give(Sheet.Workbook, Part, null, null);
+    }
 
     /// <summary>The kind of a group of series; that of a group without any is the one the chart had last.</summary>
     internal ChartKind KindOf(XElement group)

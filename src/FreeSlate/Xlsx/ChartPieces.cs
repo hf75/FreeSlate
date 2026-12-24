@@ -295,7 +295,7 @@ public sealed partial class ChartGroup
     public bool UpDownBars
     {
         get => element.Element(C + "upDownBars") != null;
-        set => Have("upDownBars", value, ChartMarkup.BarsBetween, "lineChart", "stockChart");
+        set => Have("upDownBars", value, chart.Said("gap") is { } room ? ChartMarkup.BarsBetween.Replace("<c:gapWidth val=\"150\"/>", $"<c:gapWidth val=\"{room}\"/>", StringComparison.Ordinal) : ChartMarkup.BarsBetween, "lineChart", "stockChart");
     }
 
     public ShapeLook UpBarLook => LookOf(() => element.Element(C + "upDownBars")?.Element(C + "upBars"), "bars between its lines");

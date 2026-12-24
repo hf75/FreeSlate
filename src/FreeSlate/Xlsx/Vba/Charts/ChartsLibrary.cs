@@ -1,4 +1,5 @@
 using FreeSlate.Vba;
+using FreeSlate.Xlsx.Charts.Looks;
 using FreeSlate.Xlsx.Shapes;
 
 namespace FreeSlate.Xlsx.Vba
@@ -59,8 +60,12 @@ namespace FreeSlate.Xlsx.Vba
                 foreach (var series in made.Chart!.Series)
                     series.Shape = body;
             }
-            if (isNew)
-                ChartObject.Styled(made.Chart!, a.Has(0) && a[0].ToInt32() is >= 1 and var style ? style : ChartObject.StyleOf(type));
+            // A new chart has the usual style of its kind already.
+            if (isNew && a.Has(0) && a[0].ToInt32() is >= 1 and var style && style != LookTable.Usual(type))
+            {
+                made.Chart!.Bare();
+                ChartObject.Styled(made.Chart, style);
+            }
             // With NewLayout there is a title, and a legend only where several series are to be told apart.
             if (isNew && a.Flag(6, true) && made.Chart is { Series.Count: > 0, HasTitle: false } chart)
                 chart.MakeTitle();

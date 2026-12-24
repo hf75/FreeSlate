@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Xml.Linq;
 using FreeSlate.Xlsx.Charts;
+using FreeSlate.Xlsx.Charts.Looks;
 using FreeSlate.Xlsx.Styles;
 
 namespace FreeSlate.Xlsx;
@@ -191,9 +192,9 @@ public sealed partial class ChartSeries
                 return;
             }
             var line = Drawn;
-            chart.Change(() =>
+            ChangeLook(() =>
             {
-                var fill = value is { } color ? ShapeColors.Fill(color) : ChartMarkup.Parse(ChartMarkup.Accent(Index));
+                var fill = value is { } color ? ShapeColors.Fill(color) : chart.FillOf(Element, Index);
                 void Paint(XElement? parent)
                 {
                     if (parent?.Elements().FirstOrDefault(e => e.Name.LocalName is "solidFill" or "gradFill" or "pattFill") is { } had)
@@ -212,17 +213,29 @@ public sealed partial class ChartSeries
                 }
                 else if (Element.Element(C + "spPr")?.Element(A + "solidFill") is { } solid)
                     solid.ReplaceWith(new XElement(fill));
+                else if (value == null && Element.Element(C + "spPr")?.Elements().FirstOrDefault(e => e.Name.LocalName is "gradFill" or "pattFill" or "blipFill" or "noFill") is { } other)
+                    other.ReplaceWith(new XElement(fill));
                 else
-                    Bare().Fill = value ?? ShapeColors.Read(fill);
+                    Bare().Fill = value ?? ShapeColors.Read(fill.Name.LocalName == "solidFill" ? fill : ChartMarkup.Parse(ChartMarkup.Accent(Index)));
             });
         }
     }
+
+    /// <summary>Changes the looks of the series, and with them those of its points that have looks of their own: as Excel does, which has a point keep only what nobody says of all.</summary>
+    void ChangeLook(Action change) => chart.Change(() =>
+    {
+        XElement? Copied(params string[] names) => names.Aggregate((XElement?)Element, (e, n) => e?.Element(C + n)) is { } looks ? new XElement(looks) : null;
+        var (was, sign) = Extended ? (null, null) : (Copied("spPr"), Copied("marker"));
+        change();
+        if (!Extended)
+            Dressing.Tell(Element, was, sign);
+    });
 
     /// <summary>The look, changed as a part of a change under way.</summary>
     ShapeLook Bare() => new(() => Element, "spPr", change => change(), 28575, Series);
 
     /// <summary>The fill and the line of the series.</summary>
-    public ShapeLook Look => new(() => Element, "spPr", c => chart.Change(c), Extended ? 9525 : 28575, Pieces) { Home = chart.Home };
+    public ShapeLook Look => new(() => Element, "spPr", ChangeLook, Extended ? 9525 : 28575, Pieces) { Home = chart.Home };
 
     /// <summary>The sign at the points of a line; none for a line without.</summary>
     public MarkerSymbol Marker
@@ -232,7 +245,7 @@ public sealed partial class ChartSeries
         {
             if (!Drawn)
                 throw new InvalidOperationException("Only the points of a line have markers.");
-            chart.Change(() =>
+            ChangeLook(() =>
             {
                 var marker = Editing.SheetSections.Child(Element, "marker", Series);
                 if (value == MarkerSymbol.None)
@@ -247,7 +260,10 @@ public sealed partial class ChartSeries
                 if (marker.Element(C + "size") == null)
                     Set(marker, "size", "5", ChartXml.Marker);
                 if (marker.Element(C + "spPr") == null && !chart.IsPlain)
+                {
                     Put(marker, ChartMarkup.Parse(ChartMarkup.MarkerLook(Index)), ChartXml.Marker);
+                    chart.Freshen(marker, true);
+                }
                 if (Group.Name.LocalName == "lineChart")
                     Set(Group, "marker", true, ChartXml.Group);
             });
@@ -281,7 +297,7 @@ public sealed partial class ChartSeries
     XElement MarkerElement => Element.Element(C + "marker") is { } marker ? Val(marker, "symbol") != "none" ? marker : throw new InvalidOperationException("The series has no markers.")
         : Drawn && !Extended ? loose ??= new XElement(C + "marker") : throw new InvalidOperationException("The series has no markers.");
 
-    void ChangeMarker(Action change) => chart.Change(() =>
+    void ChangeMarker(Action change) => ChangeLook(() =>
     {
         change();
         if (loose is { Parent: null, HasElements: true } made && Element.Element(C + "marker") == null)
@@ -410,6 +426,9 @@ public sealed partial class ChartSeries
                     ChartExtensions.Remove(Element, "datalabelsRange");
                     return;
                 }
+                // New ones stand where the chart's style has them.
+                if (Element.Element(C + "dLbls") == null && labels.Position == DataLabelPosition.Automatic)
+                    labels = labels with { Position = chart.LabelPlaceIn(Group) };
                 WriteLabels(Element.Element(C + "dLbls") ?? Label(true), labels, ChartXml.Labels);
             }, cells);
         }
@@ -555,6 +574,9 @@ public sealed partial class ChartPoint
 
     XElement? Own => series.Extended ? series.Element.Elements(ExtendedXml.Cx + "dataPt").FirstOrDefault(p => ExtendedXml.Number(p, "idx") == Index) : series.Element.Elements(C + "dPt").FirstOrDefault(p => Number(p, "idx") == Index);
 
+    /// <summary>What is said of the point alone; null for nothing.</summary>
+    internal XElement? Said => series.Extended ? null : Own;
+
     /// <summary>The point's element, made with the look of the series where it has none.</summary>
     /// <param name="look">Whether it gets the fill and the line of the series: not where its marker alone is another one.</param>
     XElement Made(bool look = true)
@@ -598,6 +620,8 @@ public sealed partial class ChartPoint
             if (value is < 0 or > 400)
                 throw new ArgumentOutOfRangeException(nameof(value), value, "Slices are drawn out by 0 to 400 percent.");
             chart.Classic("slices to draw out");
+            if (series.Group.Name.LocalName is not ("pieChart" or "pie3DChart" or "ofPieChart" or "doughnutChart"))
+                throw new InvalidOperationException("Only the slices of a pie can be drawn out.");
             chart.Change(() => Set(Made(), "explosion", value.ToString(CultureInfo.InvariantCulture), Point));
         }
     }

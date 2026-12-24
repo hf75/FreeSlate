@@ -111,6 +111,9 @@ class FormatPlace(Workbook book, Func<XElement?> properties, Func<XElement> made
     /// <summary>Whether what is drawn is letters, which keep no fill they do not show.</summary>
     public virtual bool IsText => false;
 
+    /// <summary>Whether a line that is not seen says of itself how wide it would be, and is seen when it gets a color, as those of the pieces of charts (measured).</summary>
+    public virtual bool IsOfChart => false;
+
     /// <summary>What an entry of the theme's lists is with a style's color in the place of the placeholder.</summary>
     static XElement Applied(XElement entry, XElement? color)
     {
