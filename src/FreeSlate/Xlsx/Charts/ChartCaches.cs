@@ -536,7 +536,7 @@ sealed class ChartCaches
             if (numbers && cells == null && !Lost(Formula(reference)!))
                 continue;
             if (words && ChartXml.Flag(axis, "auto", false) && mine[0].Name.LocalName != "radarChart")
-                axis = Turn(axis, numbers && cells != null && cells.AreDates);
+                axis = numbers && cells != null && cells.AreDates ? Turn(axis, true, UnitOf(cells)) : Turn(axis, false);
             var format = axis.Element(C + "numFmt");
             // Parts of a whole are percents, whatever the cells are.
             if (format != null && !SheetSections.Flag(format, "sourceLinked", false) || !along && ChartXml.Val(mine[0], "grouping") == "percentStacked")
@@ -554,8 +554,19 @@ sealed class ChartCaches
         }
     }
 
+    /// <summary>What an axis of dates counts by itself: days, or months or years where no two dates lie closer together (measured: vbaexcel3/12, Dates).</summary>
+    public static AxisTimeUnit UnitOf(IEnumerable<double> days)
+    {
+        // Two points of one day lie no day apart, so that they are days (measured: vbaexcel3/12, Spans).
+        var sorted = days.Select(Math.Floor).Order().ToList();
+        var least = sorted.Zip(sorted.Skip(1), (a, b) => b - a).DefaultIfEmpty(1).Min();
+        return least < 28 ? AxisTimeUnit.Days : least < 365 ? AxisTimeUnit.Months : AxisTimeUnit.Years;
+    }
+
+    public static AxisTimeUnit UnitOf(ChartCells cells) => UnitOf(cells.Filled.Where(h => h.Value.Kind == ValueKind.Number).Select(h => h.Value.Number));
+
     /// <summary>Makes an axis one of dates or one of words: the settings the other sort alone has go.</summary>
-    public static XElement Turn(XElement axis, bool dates)
+    public static XElement Turn(XElement axis, bool dates, AxisTimeUnit unit = AxisTimeUnit.Days)
     {
         if (dates == (axis.Name.LocalName == "dateAx"))
             return axis;
@@ -564,7 +575,7 @@ sealed class ChartCaches
         foreach (var name in dates ? new[] { "lblAlgn", "tickLblSkip", "tickMarkSkip", "noMultiLvlLbl" } : ["baseTimeUnit", "majorUnit", "majorTimeUnit", "minorUnit", "minorTimeUnit"])
             made.Elements(C + name).Remove();
         if (dates)
-            ChartXml.Set(made, "baseTimeUnit", "days", ChartXml.Axis);
+            ChartXml.Set(made, "baseTimeUnit", unit switch { AxisTimeUnit.Months => "months", AxisTimeUnit.Years => "years", _ => "days" }, ChartXml.Axis);
         else
         {
             ChartXml.Set(made, "lblAlgn", "ctr", ChartXml.Axis);

@@ -54,20 +54,27 @@ public sealed partial class ChartAxis
                 return;
             chart.Change(() =>
             {
-                var dates = value == AxisKind.Dates || value == AxisKind.Automatic && Dated();
-                ChartCaches.Turn(Element, dates);
+                var dates = value == AxisKind.Dates || value == AxisKind.Automatic && Dated() == true;
+                ChartCaches.Turn(Element, dates, Fitting);
                 Set(Element, "auto", value == AxisKind.Automatic, Axis);
             });
         }
     }
 
-    /// <summary>Whether the cells of the categories hold dates.</summary>
-    bool Dated() => chart.Series.FirstOrDefault()?.Categories is { } cells && ChartCells.Of(chart.Sheet, cells)?.Read(true).AreDates == true;
+    /// <summary>Whether the cells of the categories hold dates; null where none name them, and for the rays of a net, which are words.</summary>
+    bool? Dated() => chart.Kind is not (>= ChartKind.Radar and <= ChartKind.RadarFilled) && Names is { } cells ? cells.AreDates : null;
+
+    /// <summary>The cells that name the points of the first series.</summary>
+    ChartCells? Names => chart.Series.FirstOrDefault()?.Categories is { } named ? ChartCells.Of(chart.Sheet, named)?.Read(!chart.ShowsHiddenCells) : null;
+
+    /// <summary>What dates in those cells are counted by.</summary>
+    AxisTimeUnit Fitting => Names is { } cells ? ChartCaches.UnitOf(cells) : AxisTimeUnit.Days;
 
     void Dates()
     {
         if (Extended || !ShowsDates)
             throw new InvalidOperationException("Only an axis of dates counts in days, months or years.");
+        Settle();
     }
 
     /// <summary>The unit the points of an axis of dates stand apart by; null for the smallest their dates need.</summary>
@@ -85,6 +92,9 @@ public sealed partial class ChartAxis
     public AxisTimeUnit MajorTimeUnit { get => Counted("majorTimeUnit"); set => Counted("majorTimeUnit", value); }
 
     public AxisTimeUnit MinorTimeUnit { get => Counted("minorTimeUnit"); set => Counted("minorTimeUnit", value); }
+
+    /// <summary>What was said of them; null for what the axis finds fit, its own unit.</summary>
+    internal AxisTimeUnit? SaidTimeUnit(bool major) => Array.IndexOf(TimeUnits, Val(Element, major ? "majorTimeUnit" : "minorTimeUnit")) is >= 0 and var unit ? (AxisTimeUnit)unit : null;
 
     AxisTimeUnit Counted(string name) => (AxisTimeUnit)Math.Max(0, Array.IndexOf(TimeUnits, Val(Element, name)));
 

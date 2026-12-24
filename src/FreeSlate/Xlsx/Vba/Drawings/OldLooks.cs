@@ -61,7 +61,7 @@ sealed class DrawnFontObject(VbaObject owner, LookPlaces places) : LookPart(owne
                 o.Each(p => ((LetterPlace)p).Say("baseline", Dml.Text(on ? offset : 0)));
             });
         }
-        t.Property("Color", o => o.Told(p => new FillFormat(p).Fore.Value ?? MixedColor, MixedColor), (o, value) => o.Paint(DrawnColors.Of(value)));
+        t.Property("Color", o => o.Told(p => new FillFormat(p).Fore.Value ?? MixedColor, o.Letters.Any(p => p.Text.Charted) ? 0 : MixedColor), (o, value) => o.Paint(DrawnColors.Of(value)));
         t.Property("ColorIndex", o => o.Told(p => DrawnColors.IndexOf(p.Book, new FillFormat(p).Fore, Dml.Fill(p.Properties) != null) is { } index ? index : throw DrawingErrors.Failed(), default) is { IsEmpty: false } index
             ? index : throw DrawingErrors.Failed(), (o, value) =>
         {
@@ -88,7 +88,7 @@ sealed class DrawnFontObject(VbaObject owner, LookPlaces places) : LookPart(owne
                 o.Each(p => p.Change(() => Font2Object.SayFont((LetterPlace)p, "latin", font)));
         });
         // The ground of letters, outlines and shadows of old are gone from what is drawn: programs may say something of them, and nothing changes.
-        t.Get("Background", _ => throw ExcelErrors.CannotGet("Background", "Font"));
+        t.Get("Background", o => o.First.Text.Charted ? Colors.Automatic : throw ExcelErrors.CannotGet("Background", "Font"));
         t.Let("Background", (_, _) => { });
         t.Property("OutlineFont", _ => false, (_, _) => { });
         t.Property("Shadow", _ => false, (_, _) => { });
@@ -146,15 +146,18 @@ static class DrawnColors
 /// <summary>Interior: the fill of a shape or of a piece of a chart.</summary>
 sealed class DrawnInteriorObject(VbaObject owner, LookPlaces places) : LookPart(owner, places)
 {
-    /// <summary>The patterns of cells with those of drawings that look like them. Decided by their looks, not measured.</summary>
-    static readonly Choices<string> Patterns = new(("pct75", -4126), ("pct50", -4125), ("pct25", -4124), ("pct20", 17), ("pct10", 18), ("dkHorz", -4128), ("dkVert", -4166), ("dkDnDiag", -4121), ("dkUpDiag", -4162),
-        ("smCheck", 9), ("trellis", 10), ("ltHorz", 11), ("ltVert", 12), ("ltDnDiag", 13), ("ltUpDiag", 14), ("smGrid", 15), ("openDmnd", 16));
+    /// <summary>The patterns of cells with those of drawings that are made for them (measured: vbaexcel3/11, Patterned).</summary>
+    static readonly (int Number, int Drawn)[] Patterns = [(-4126, 9), (-4125, 7), (-4124, 4), (17, 3), (18, 2), (-4128, 13), (-4166, 14), (-4121, 15), (-4162, 16), (9, 17), (10, 18), (11, 19), (12, 20), (13, 21), (14, 22), (15, 23), (16, 5)];
+
+    /// <summary>What each of the 54 patterns of drawings is called among those of cells (measured: vbaexcel3/11, AllPatterns).</summary>
+    static readonly int[] PatternNumbers = [18, 18, 17, -4124, 16, 16, -4125, -4126, -4126, -4126, -4126, -4126, -4128, -4166, -4121, -4162, 9, 10, 11, 12, 13, 14, 15, 17, -4121, -4162, 14, 13, 12, 11, 12, 11, 16, 15, 15, 9, 17, 13, 9, 13, 13, 9, 9, 14,
+        13, 14, 13, 13, 11, 12, 15, 13, -4162, 13];
 
     public static readonly VbaType Described = VbaType.Of<DrawnInteriorObject>("Interior", t =>
     {
-        t.Property("Color", o => o.Told(p => o.Ground(p).Value ?? MixedColor, MixedColor), (o, value) => o.Paint(DrawnColors.Of(value)));
-        t.Property("ColorIndex", o => o.Told(p => new FillFormat(p) is not { Visible: true } ? Colors.None : p.Properties is { } said && Dml.Fill(said) == null ? Colors.Automatic
-            : DrawnColors.IndexOf(p.Book, o.Ground(p), true) ?? Colors.None, Colors.None), (o, value) =>
+        t.Property("Color", o => o.Told(p => o.Places.FillOf(p) is { } usual ? usual.Fill ?? 0xFFFFFF : o.Places.Automatic != null && !new FillFormat(p).Visible ? MixedChoice : Ground(p).Value ?? MixedColor, MixedColor), (o, value) => o.Paint(DrawnColors.Of(value)));
+        t.Property("ColorIndex", o => o.Told(p => o.Places.FillOf(p) != null ? Colors.Automatic : new FillFormat(p) is not { Visible: true } ? Colors.None : p.Properties is { } said && Dml.Fill(said) == null ? Colors.Automatic
+            : DrawnColors.IndexOf(p.Book, Ground(p), true) ?? Colors.None, Colors.None), (o, value) =>
         {
             switch (value.ToInt32())
             {
@@ -169,8 +172,8 @@ sealed class DrawnInteriorObject(VbaObject owner, LookPlaces places) : LookPart(
                     break;
             }
         });
-        t.Property("Pattern", o => o.Told(p => new FillFormat(p) is var fill && !fill.Visible ? Colors.None : fill.Said is { Name.LocalName: "pattFill" } said
-            ? Patterns.Of((string?)said.Attribute("prst") ?? "") is { IsNull: false } number ? number : -4125 : Dml.Fill(p.Properties) == null ? Colors.Automatic : 1, Colors.None), (o, value) =>
+        t.Property("Pattern", o => o.Told(p => o.Places.FillOf(p) != null ? Colors.Automatic : new FillFormat(p) is var fill && !fill.Visible ? o.Places.Automatic != null ? 1 : Colors.None : fill.Kind == FillSort.Patterned
+            ? PatternNumbers.ElementAtOrDefault(fill.Pattern - 1) is not 0 and var number ? number : -4125 : Dml.Fill(p.Properties) == null ? Colors.Automatic : 1, Colors.None), (o, value) =>
         {
             switch (value.ToInt32())
             {
@@ -184,32 +187,31 @@ sealed class DrawnInteriorObject(VbaObject owner, LookPlaces places) : LookPart(
                     o.Each(p => new FillFormat(p).MakeSolid());
                     break;
                 default:
-                    var name = Patterns.Get(value, "Pattern", "Interior");
+                    var number = value.ToInt32();
+                    var name = FillFormat.PatternName(Array.Find(Patterns, p => p.Number == number).Drawn) ?? throw ExcelErrors.CannotSet("Pattern", "Interior");
                     o.Each(p =>
                     {
-                        // What was the fill's color is the ground of the pattern; its lines are black until told otherwise.
-                        var ground = new FillFormat(p).Fore.Value ?? 0xFFFFFF;
+                        // The color of the fill is that of the pattern's lines, on white (measured: vbaexcel3/11, Patterned).
                         var fill = new FillFormat(p);
                         fill.MakePattern(name);
-                        fill.Back.Set(DrawingColors.Rgb(ground));
-                        fill.Fore.Set(DrawingColors.Rgb(0));
+                        fill.Back.Set(DrawingColors.Rgb(0xFFFFFF));
                     });
                     break;
             }
         });
-        t.Property("PatternColor", o => o.Told(p => new FillFormat(p) is { Kind: FillSort.Patterned } fill ? fill.Fore.Value ?? 0 : 0, 0), (o, value) => o.Line(DrawnColors.Of(value)));
-        t.Property("PatternColorIndex", o => o.Told(p => new FillFormat(p) is { Kind: FillSort.Patterned } fill ? DrawnColors.IndexOf(p.Book, fill.Fore, true) ?? Colors.Automatic : Colors.Automatic, Colors.Automatic), (o, value) =>
+        t.Property("PatternColor", o => o.Told(p => o.Places.FillOf(p) != null ? 0xFFFFFF : new FillFormat(p) is { Kind: FillSort.Patterned } fill ? o.Behind(fill).Value ?? 0 : 0, 0), (o, value) => o.Line(DrawnColors.Of(value)));
+        t.Property("PatternColorIndex", o => o.Told(p => new FillFormat(p) is { Kind: FillSort.Patterned } fill ? DrawnColors.IndexOf(p.Book, o.Behind(fill), true) ?? Colors.Automatic : Colors.Automatic, Colors.Automatic), (o, value) =>
             o.Line(value.ToInt32() is Colors.Automatic or Colors.None or 0 ? 0 : DrawnColors.OfIndex(o.Book, value, "Interior")));
-        t.Get("ThemeColor", o => o.Told(p => DrawingColors.ThemeNumber(o.Ground(p).Element) is > 0 and var number ? number : throw ExcelErrors.CannotGet("ThemeColor", "Interior"), MixedChoice));
+        t.Get("ThemeColor", o => o.Told(p => DrawingColors.ThemeNumber(Ground(p).Element) is > 0 and var number ? number : throw ExcelErrors.CannotGet("ThemeColor", "Interior"), MixedChoice));
         t.Let("ThemeColor", (o, value) =>
         {
             var number = value.ToInt32();
-            o.Each(p => o.Ground(p).Set(DrawingColors.Theme(number) ?? throw ExcelErrors.CannotSet("ThemeColor", "Interior")));
+            o.Each(p => Ground(p).Set(DrawingColors.Theme(number) ?? throw ExcelErrors.CannotSet("ThemeColor", "Interior")));
         });
-        t.Property("TintAndShade", o => o.Number(p => DrawingColors.Tint(o.Ground(p).Element)), (o, value) =>
+        t.Property("TintAndShade", o => o.Number(p => DrawingColors.Tint(Ground(p).Element)), (o, value) =>
         {
             var tint = value.ToDouble() is >= -1 and <= 1 and var given ? given : throw ExcelErrors.CannotSet("TintAndShade", "Interior");
-            o.Each(p => o.Ground(p).Alter(c => DrawingColors.SetTint(c, tint)));
+            o.Each(p => Ground(p).Alter(c => DrawingColors.SetTint(c, tint)));
         });
         t.Property("InvertIfNegative", o => o.Owner.Type.Find("InvertIfNegative") != null && o.Owner.Call("InvertIfNegative").ToBoolean(), (o, value) =>
         {
@@ -224,8 +226,11 @@ sealed class DrawnInteriorObject(VbaObject owner, LookPlaces places) : LookPart(
     /// <summary>Takes away what is said of a fill: the style or the chart gives it.</summary>
     static void Automatic(FormatPlace place) => place.Change(() => Dml.Fill(place.Properties)?.Remove());
 
-    /// <summary>The color beneath the lines of a pattern, else that of the fill.</summary>
-    ColorSlot Ground(FormatPlace place) => new FillFormat(place) is { Kind: FillSort.Patterned } fill ? fill.Back : new FillFormat(place).Fore;
+    /// <summary>The color of the fill, or of the lines of its pattern.</summary>
+    static ColorSlot Ground(FormatPlace place) => new FillFormat(place).Fore;
+
+    /// <summary>What PatternColor is: the color behind the lines of a pattern in charts; of a shape it is that of the lines as well (measured: vbaexcel3/11, Patterned and AllPatterns).</summary>
+    ColorSlot Behind(FillFormat fill) => Places.Automatic != null ? fill.Back : fill.Fore;
 
     void Paint(int color) => Each(p =>
     {
@@ -236,8 +241,8 @@ sealed class DrawnInteriorObject(VbaObject owner, LookPlaces places) : LookPart(
 
     void Line(int color) => Each(p =>
     {
-        if (new FillFormat(p).Kind == FillSort.Patterned)
-            new FillFormat(p).Fore.Set(DrawingColors.Rgb(color));
+        if (new FillFormat(p) is { Kind: FillSort.Patterned } fill)
+            Behind(fill).Set(DrawingColors.Rgb(color));
     });
 
     public override VbaType Type => Described;
@@ -247,12 +252,12 @@ sealed class DrawnInteriorObject(VbaObject owner, LookPlaces places) : LookPart(
 sealed class DrawnBorderObject(VbaObject owner, LookPlaces places, bool charted = false) : LookPart(owner, places)
 {
     /// <summary>The ways lines are broken, by the numbers of cells' borders, with those of drawings (measured: xlDash of a shape is msoLineLongDash).</summary>
-    static readonly (int Style, int Dash)[] Styles = [(1, 1), (-4115, 7), (4, 5), (5, 6), (-4118, 3), (-4119, 1), (13, 5), (-4125, 10), (-4126, 10), (-4124, 3)];
+    static readonly (int Style, int Dash)[] Styles = [(1, 1), (-4115, 7), (4, 5), (5, 6), (-4118, 3), (-4119, 1), (13, 5), (-4125, 10), (-4126, 10), (-4124, 3), (-4118, 11), (-4118, 2)];
 
     public static readonly VbaType Described = VbaType.Of<DrawnBorderObject>("Border", t =>
     {
-        t.Property("Color", o => o.Told(p => new LineFormat(p).Fore.Value ?? 0, MixedColor), (o, value) => o.Paint(DrawnColors.Of(value)));
-        t.Property("ColorIndex", o => o.Told(p => !new LineFormat(p).Visible ? Colors.None : Dml.Fill(p.Properties?.Element(Dml.A + "ln")) == null ? Colors.Automatic
+        t.Property("Color", o => o.Told(p => o.Places.LineOf(p) is { } usual ? usual.Line ?? MixedChoice : o.Places.Automatic != null && !new LineFormat(p).Visible ? MixedChoice : new LineFormat(p).Fore.Value ?? 0, MixedColor), (o, value) => o.Paint(DrawnColors.Of(value)));
+        t.Property("ColorIndex", o => o.Told(p => o.Places.LineOf(p) != null ? Colors.Automatic : !new LineFormat(p).Visible ? Colors.None : Dml.Fill(p.Properties?.Element(Dml.A + "ln")) == null ? Colors.Automatic
             : DrawnColors.IndexOf(p.Book, new LineFormat(p).Fore, true) ?? Colors.None, Colors.None), (o, value) =>
         {
             switch (value.ToInt32())
@@ -268,7 +273,7 @@ sealed class DrawnBorderObject(VbaObject owner, LookPlaces places, bool charted 
                     break;
             }
         });
-        t.Property("LineStyle", o => o.Told(p => new LineFormat(p) is var line && !line.Visible ? Colors.None : line.Dash is { } dash && Array.FindIndex(Styles, s => s.Dash == dash) is >= 0 and var place ? Styles[place].Style : 1, Colors.None),
+        t.Property("LineStyle", o => o.Told(p => o.Places.LineOf(p) != null && p.Properties?.Element(Dml.A + "ln")?.Element(Dml.A + "prstDash") == null ? Colors.Automatic : new LineFormat(p) is var line && !line.Visible ? Colors.None : line.Dash is { } dash && Array.FindIndex(Styles, s => s.Dash == dash) is >= 0 and var place ? Styles[place].Style : 1, Colors.None),
             (o, value) =>
         {
             var number = value.Kind == VbaKind.Boolean ? value.ToBoolean() ? 1 : Colors.None : value.ToInt32();
@@ -291,7 +296,7 @@ sealed class DrawnBorderObject(VbaObject owner, LookPlaces places, bool charted 
                     break;
             }
         });
-        t.Property("Weight", o => o.Told(p => (new LineFormat(p).Weight ?? 0.75) switch { < 0.5 => 1, <= 1.2 => 2, <= 2.1 => -4138, _ => 4 }, 2), (o, value) =>
+        t.Property("Weight", o => o.Told(p => (p.Properties?.Element(Dml.A + "ln")?.Attribute("w") == null && o.Places.LineOf(p) is { } usual ? usual.Weight : new LineFormat(p).Weight ?? (Dml.Number(p.Properties?.Element(Dml.A + "ln"), "w") is { } width ? width / 12700 : 0.75)) switch { < 0.5 => 1, <= 1.2 => 2, <= 2.1 => -4138, _ => 4 }, 2), (o, value) =>
         {
             // A line of a chart is as wide as those of files of old, which know the same four widths; for shapes one was measured (xlMedium, 1.35 points), the others lie around it.
             var points = value.ToInt32() switch { 1 => 0.25, 2 => o.Charted ? 1 : 0.75, -4138 => o.Charted ? 2 : 1.35, 4 => o.Charted ? 3 : 2.25, _ => throw ExcelErrors.CannotSet("Weight", "Border") };

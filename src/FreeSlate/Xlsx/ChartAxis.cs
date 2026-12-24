@@ -36,7 +36,21 @@ public sealed partial class ChartAxis
     bool Upright => Val(Element, "axPos") is "l" or "r";
 
     /// <summary>Whether the axis shows dates, evenly by the days between them.</summary>
-    public bool ShowsDates => Element.Name.LocalName == "dateAx";
+    public bool ShowsDates
+    {
+        get
+        {
+            var name = Extended ? "" : Element.Name.LocalName;
+            return name is "catAx" or "dateAx" && (Flag(Element, "auto", false) && Dated() is { } dates ? dates : name == "dateAx");
+        }
+    }
+
+    /// <summary>Makes an axis that found dates in its cells one of dates in the file, too: those alone have a scale of days.</summary>
+    void Settle()
+    {
+        if (!Extended && Element.Name.LocalName == "catAx" && ShowsDates)
+            chart.Change(() => ChartCaches.Turn(Element, true, Fitting));
+    }
 
     /// <summary>Changes a setting the axes of the newer kinds of charts do not have.</summary>
     void Change(string setting, Action change, bool values = false)
@@ -67,7 +81,7 @@ public sealed partial class ChartAxis
             if (Extended)
                 ExtendedCharts.SetTitle(chart, Element, value, null, ExtendedXml.Axis, "<cx:title/>");
             else
-                Chart.SetTitle(Element, value, null, Axis, () => ChartMarkup.AxisTitle("", Upright));
+                Chart.SetTitle(Element, value, null, Axis, () => chart.Made(ChartMarkup.AxisTitle("", Upright)));
         }, Extended);
     }
 
@@ -83,7 +97,7 @@ public sealed partial class ChartAxis
                 if (Extended)
                     ExtendedCharts.SetTitle(chart, Element, null, formula, ExtendedXml.Axis, "<cx:title/>");
                 else
-                    Chart.SetTitle(Element, null, formula, Axis, () => ChartMarkup.AxisTitle("", Upright));
+                    Chart.SetTitle(Element, null, formula, Axis, () => chart.Made(ChartMarkup.AxisTitle("", Upright)));
             }, true);
         }
     }
@@ -104,6 +118,7 @@ public sealed partial class ChartAxis
     void Scale(string name, double? value)
     {
         var text = value is { } given ? Charts.ChartXml.Text(Finite(given)) : null;
+        Settle();
         if (Extended)
             Scaled(name, text);
         else
@@ -131,6 +146,7 @@ public sealed partial class ChartAxis
         if (value is not null and not > 0)
             throw new ArgumentOutOfRangeException(nameof(value), value, "The units of an axis are apart by more than nothing.");
         var text = value is { } unit ? Charts.ChartXml.Text(unit) : null;
+        Settle();
         if (Extended)
             Scaled(name, text);
         else
@@ -207,7 +223,7 @@ public sealed partial class ChartAxis
             else if (Extended)
                 SheetSections.Child(Element, name, ExtendedXml.Axis);
             else
-                Put(Element, ChartMarkup.Parse(ChartMarkup.Gridlines(name, shade)), Axis);
+                Put(Element, chart.Made(ChartMarkup.Gridlines(name, shade)), Axis);
         });
     }
 
@@ -289,6 +305,17 @@ public sealed partial class ChartAxis
         {
             if (value != CrossesAtMaximum)
                 Cross(value ? "max" : null, null);
+        }
+    }
+
+    /// <summary>Whether the other axis crosses this one at its least value, however the values lie.</summary>
+    internal bool CrossesAtMinimum
+    {
+        get => Val(Other, "crosses") == "min";
+        set
+        {
+            if (value != CrossesAtMinimum)
+                Cross(value ? "min" : null, null);
         }
     }
 

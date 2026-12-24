@@ -78,7 +78,7 @@ public sealed partial class ChartSeries
     /// <summary>Gives the series labels, made anew: of its values, or of nothing for now.</summary>
     XElement Label(bool values)
     {
-        var made = ChartMarkup.Parse(ChartMarkup.Labels);
+        var made = chart.Made(ChartMarkup.Labels);
         if (!values)
             Set(made, "showVal", false, ChartXml.Labels);
         // Only pies had lines to their labels from the beginning: the others say of theirs in an extension.
@@ -118,7 +118,7 @@ public sealed partial class ChartSeries
 
     void SetLeaders(XElement labels, bool shown)
     {
-        var look = ChartMarkup.Parse(ChartMarkup.Gridlines("leaderLines", 35));
+        var look = chart.Made(ChartMarkup.Gridlines("leaderLines", 35));
         if (OfPie)
         {
             Set(labels, "showLeaderLines", shown, ChartXml.Labels);
@@ -409,13 +409,16 @@ public sealed partial class ChartPoint
         var made = Made(false);
         if (made.Element(C + "marker") is { } marker && marker.Element(C + "spPr") != null)
             return marker;
-        var look = series.Element.Element(C + "marker")?.Element(C + "spPr") is { } usual ? new XElement(usual) : ChartMarkup.Parse(ChartMarkup.MarkerLook(series.Index));
+        var look = series.Element.Element(C + "marker")?.Element(C + "spPr") is { } usual ? new XElement(usual) : chart.IsPlain ? new XElement(C + "spPr") : ChartMarkup.Parse(ChartMarkup.MarkerLook(series.Index));
         marker = new XElement(C + "marker", new XElement(C + "symbol", new XAttribute("val", "circle")), new XElement(C + "size", new XAttribute("val", "5")), look);
         Put(made, marker, Point);
         return marker;
     }
 
     XElement? MarkerOwn => Own?.Element(C + "marker") ?? series.Element.Element(C + "marker");
+
+    /// <summary>What is said of the look of the point's marker; null for nothing.</summary>
+    internal XElement? MarkerSaid => MarkerOwn?.Element(C + "spPr");
 
     /// <summary>The sign at the point of a line.</summary>
     public MarkerSymbol Marker
@@ -464,7 +467,7 @@ public sealed partial class ChartPoint
     }
 
     /// <summary>The fill and the line of the point's marker.</summary>
-    public ShapeLook MarkerLook => new(() => MarkerOwn ?? throw new InvalidOperationException("The point has no marker."), "spPr", c => chart.Change(() =>
+    public ShapeLook MarkerLook => new(() => MarkerOwn ?? (Marker != MarkerSymbol.None ? new XElement(C + "marker") : throw new InvalidOperationException("The point has no marker.")), "spPr", c => chart.Change(() =>
     {
         MarkerMade();
         c();

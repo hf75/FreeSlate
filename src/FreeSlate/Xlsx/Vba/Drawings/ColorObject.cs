@@ -5,34 +5,34 @@ namespace FreeSlate.Xlsx.Vba;
 
 /// <summary>ColorFormat: a color of a fill, a line, letters or an effect.</summary>
 /// <param name="unset">What Type tells of a color nobody set.</param>
-sealed class ColorObject(VbaObject owner, LookPlaces places, Func<FormatPlace, ColorSlot> slot, int unset = 1) : LookPart(owner, places)
+sealed class ColorObject(VbaObject owner, LookPlaces places, Func<FormatPlace, ColorSlot> slot, int unset = 1, Func<FormatPlace, (bool Is, int? Color)>? automatic = null) : LookPart(owner, places)
 {
     public static readonly VbaType Described = VbaType.Of<ColorObject>("ColorFormat", t =>
     {
-        t.Property("RGB As Long", o => o.Told(p => o.Slot(p).Value ?? MixedColor, MixedColor), (o, value) =>
+        t.Property("RGB As Long", o => o.Told(p => o.Automatic(p) is (true, var usual) ? usual ?? 0 : o.Slot(p).Value ?? MixedColor, MixedColor), (o, value) =>
         {
             var color = (int)((long)value.ToDouble() & 0xFFFFFF);
             o.Each(p => o.Slot(p).Set(DrawingColors.Rgb(color)));
         });
         t.Default("RGB");
-        t.Get("Type As MsoColorType", o => o.Choice(p => o.Slot(p) is { Element: var color } one ? color == null ? one.Value == null ? MixedChoice : o.Unset
+        t.Get("Type As MsoColorType", o => o.Choice(p => o.Automatic(p) is (true, var usual) ? usual != null ? 1 : MixedChoice : o.Slot(p) is { Element: var color } one ? color == null ? one.Value == null ? MixedChoice : o.Unset
             : DrawingColors.ThemeNumber(color) > 0 || DrawingColors.SchemeNumber(color) != null ? 2 : 1 : MixedChoice));
         t.Property("SchemeColor As Long", o => o.Choice(p => o.Slot(p) is { Element: var color, Value: { } value } ? DrawingColors.SchemeNumber(color) ?? o.Nearest(value) + 7 : MixedChoice), (o, value) =>
         {
             var number = value.ToInt32();
             o.Each(p => o.Slot(p).Set(DrawingColors.Scheme(o.Book, number) ?? throw DrawingErrors.Bad()));
         });
-        t.Property("ObjectThemeColor As MsoThemeColorIndex", o => o.Choice(p => o.Slot(p) is { Value: not null, Element: var color } ? DrawingColors.ThemeNumber(color) : MixedChoice), (o, value) =>
+        t.Property("ObjectThemeColor As MsoThemeColorIndex", o => o.Choice(p => o.Automatic(p) is (true, var usual) ? usual != null ? 0 : MixedChoice : o.Slot(p) is { Value: not null, Element: var color } ? DrawingColors.ThemeNumber(color) : MixedChoice), (o, value) =>
         {
             var number = value.ToInt32();
             o.Each(p => o.Slot(p).Set(DrawingColors.Theme(number) ?? throw DrawingErrors.Bad()));
         });
-        t.Property("TintAndShade As Single", o => o.Number(p => DrawingColors.Tint(o.Slot(p).Element)), (o, value) =>
+        t.Property("TintAndShade As Single", o => o.Number(p => o.Automatic(p).Is ? 0 : DrawingColors.Tint(o.Slot(p).Element)), (o, value) =>
         {
             var tint = Within(value, -1, 1);
             o.Each(p => o.Slot(p).Alter(c => DrawingColors.SetTint(c, tint)));
         });
-        t.Property("Brightness As Single", o => o.Number(p => DrawingColors.Brightness(o.Slot(p).Element)), (o, value) =>
+        t.Property("Brightness As Single", o => o.Number(p => o.Automatic(p).Is ? 0 : DrawingColors.Brightness(o.Slot(p).Element)), (o, value) =>
         {
             var brightness = Within(value, -1, 1);
             o.Each(p => o.Slot(p).Alter(c => DrawingColors.SetBrightness(c, brightness)));
@@ -43,6 +43,9 @@ sealed class ColorObject(VbaObject owner, LookPlaces places, Func<FormatPlace, C
     ColorSlot Slot(FormatPlace place) => slot(place);
 
     int Unset => unset;
+
+    /// <summary>Whether the chart gives the color by itself, and which: none for what is not drawn.</summary>
+    (bool Is, int? Color) Automatic(FormatPlace place) => automatic?.Invoke(place) ?? (false, null);
 
     /// <summary>
     /// The index of the palette's color that is told for another: near in hue first of all, then in brightness, then in saturation. Decided after ten colors measured (a dark green of 25, 107, 36 is told as

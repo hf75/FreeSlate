@@ -99,6 +99,25 @@ public sealed partial class Chart
         }
     }
 
+    /// <summary>
+    /// Whether the chart has none of the looks new charts have since 2013, as those made before and those of Excel's older commands for macros: what is added to it has none either.
+    /// </summary>
+    internal bool IsPlain => !Extended && !Root.Descendants().Any(e => e.Name == A + "effectLst" && !e.HasElements && e.Parent!.Name == C + "spPr" || e.Name == A + "defRPr" && e.Attribute("kern") != null);
+
+    /// <summary>A piece from its markup, with the looks new ones have in this chart.</summary>
+    internal XElement Made(string markup) => IsPlain ? ChartMarkup.Plainly(ChartMarkup.Parse(markup)) : ChartMarkup.Parse(markup);
+
+    /// <summary>Makes a new chart plain, as Excel's older commands for macros begin them: without a title, the legend at the right.</summary>
+    internal void Plain() => Change(() =>
+    {
+        ChartMarkup.Plainly(Root);
+        Body.Elements(C + "title").Remove();
+        // The name of an only series still stands above, as Excel's title of its own.
+        Set(Body, "autoTitleDeleted", false, ChartXml.Body);
+        Body.Elements(C + "legend").Remove();
+        Put(Body, ChartMarkup.Plainly(ChartMarkup.Parse(ChartMarkup.Legend("r"))), ChartXml.Body);
+    });
+
     /// <summary>The kind of a group of series; that of a group without any is the one the chart had last.</summary>
     internal ChartKind KindOf(XElement group)
     {
@@ -148,7 +167,7 @@ public sealed partial class Chart
             throw new InvalidOperationException("The maximum number of data series per chart is 255.");
         var index = all.Select(s => s.Index).DefaultIfEmpty(-1).Max() + 1;
         var source = new SeriesSource(from, cell, labels, large, labels == null ? CategoryKind.Texts : ChartSource.KindOf(Sheet, labels));
-        var made = ChartMarkup.Parse(ChartMarkup.Series(kind, source, index, ChartSource.Of(Sheet, [source]).Points));
+        var made = Made(ChartMarkup.Series(kind, source, index, ChartSource.Of(Sheet, [source]).Points));
         Change(() =>
         {
             Set(made, "order", (all.Select(s => (int)(Number(s.Element, "order") ?? 0)).DefaultIfEmpty(-1).Max() + 1).ToString(System.Globalization.CultureInfo.InvariantCulture), ChartXml.Series);
@@ -202,7 +221,7 @@ public sealed partial class Chart
                     continue;
                 }
                 var index = AllSeries.Select(s => s.Index).DefaultIfEmpty(-1).Max() + 1;
-                var made = ChartMarkup.Parse(ChartMarkup.Series(kind, from, index, source.Points));
+                var made = Made(ChartMarkup.Series(kind, from, index, source.Points));
                 var group = Plot.Elements().Last(e => ChartXml.Groups.Contains(e.Name.LocalName));
                 if (group.Elements(C + "ser").LastOrDefault() is { } last)
                     last.AddAfterSelf(made);
@@ -235,7 +254,7 @@ public sealed partial class Chart
     internal static string? TitleFormulaOf(XElement parent) => parent.Element(C + "title")?.Element(C + "tx")?.Element(C + "strRef")?.Element(C + "f")?.Value is { } formula ? "=" + formula : null;
 
     /// <summary>Gives a chart or an axis a title: a text, a cell's, or none; one it has keeps its look.</summary>
-    internal static void SetTitle(XElement parent, string? text, string? formula, string[] order, Func<string> make)
+    internal static void SetTitle(XElement parent, string? text, string? formula, string[] order, Func<XElement> make)
     {
         if (text == null && formula == null)
         {
@@ -244,7 +263,7 @@ public sealed partial class Chart
         }
         if (parent.Element(C + "title") is not { } title)
         {
-            title = ChartMarkup.Parse(make());
+            title = make();
             Put(parent, title, order);
         }
         if (formula != null)
@@ -284,7 +303,7 @@ public sealed partial class Chart
                 ExtendedCharts.SetTitle(this, Body, value, null, ExtendedXml.Body, ExtendedMarkup.Title);
                 return;
             }
-            SetTitle(Body, value, null, ChartXml.Body, () => ChartMarkup.Title());
+            SetTitle(Body, value, null, ChartXml.Body, () => Made(ChartMarkup.Title()));
             Set(Body, "autoTitleDeleted", value == null, ChartXml.Body);
         }, Extended);
     }
@@ -303,7 +322,7 @@ public sealed partial class Chart
                     ExtendedCharts.SetTitle(this, Body, null, formula, ExtendedXml.Body, ExtendedMarkup.Title);
                     return;
                 }
-                SetTitle(Body, null, formula, ChartXml.Body, () => ChartMarkup.Title());
+                SetTitle(Body, null, formula, ChartXml.Body, () => Made(ChartMarkup.Title()));
                 Set(Body, "autoTitleDeleted", formula == null, ChartXml.Body);
             }, true);
         }
@@ -360,7 +379,7 @@ public sealed partial class Chart
                 Set(legend, "legendPos", place, ChartXml.Legend);
             }
             else
-                Put(Body, ChartMarkup.Parse(ChartMarkup.Legend(place)), ChartXml.Body);
+                Put(Body, Made(ChartMarkup.Legend(place)), ChartXml.Body);
         });
     }
 

@@ -11,17 +11,17 @@ sealed class FillObject(VbaObject owner, LookPlaces places) : LookPart(owner, pl
 
     public static readonly VbaType Described = VbaType.Of<FillObject>("FillFormat", t =>
     {
-        t.Property("Visible As MsoTriState", o => o.Tri(p => Fill(p).Visible), (o, value) =>
+        t.Property("Visible As MsoTriState", o => o.Tri(p => o.Places.FillOf(p) != null || Fill(p).Visible), (o, value) =>
         {
             var on = Flag(value);
             o.Each(p => Fill(p).Visible = on);
         });
-        t.Get("Type As MsoFillType", o => o.Choice(p => (int)Fill(p).Kind));
+        t.Get("Type As MsoFillType", o => o.Choice(p => o.Places.FillOf(p) != null ? MixedChoice : (int)Fill(p).Kind));
         t.Property("ForeColor As ColorFormat", o => o.Fore, (o, value) => o.Fore.Take(value));
         t.Property("BackColor As ColorFormat", o => o.Back, (o, value) => o.Back.Take(value));
         t.Set("ForeColor As ColorFormat", (o, value) => o.Fore.Take(value));
         t.Set("BackColor As ColorFormat", (o, value) => o.Back.Take(value));
-        t.Property("Transparency As Single", o => o.Number(p => Fill(p).Transparency), (o, value) =>
+        t.Property("Transparency As Single", o => o.Number(p => o.Places.FillOf(p) != null ? null : Fill(p).Transparency), (o, value) =>
         {
             var part = Within(value, 0, 1);
             o.Each(p => Fill(p).Transparency = part);
@@ -128,7 +128,7 @@ sealed class FillObject(VbaObject owner, LookPlaces places) : LookPart(owner, pl
 
     static (int Style, int Variant) Way(VbaArguments a) => a[0].ToInt32() is var style and (>= 1 and <= 5 or 7) ? (style, Whole(a[1], 1, 4)) : throw DrawingErrors.Bad();
 
-    ColorObject Fore => new(this, Places, p => Fill(p).Fore);
+    ColorObject Fore => new(this, Places, p => Fill(p).Fore, automatic: p => Places.FillOf(p) is { } usual ? (true, usual.Fill) : (false, null));
 
     ColorObject Back => new(this, Places, p => Fill(p).Back);
 

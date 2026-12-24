@@ -27,12 +27,9 @@ public sealed partial class Workbook
         if (name != null)
             CheckSheetName(name, null);
         CheckStructure();
-        if (name == null)
-        {
-            var (word, number) = (ObjectNames.Chart(Culture), 1);
-            while (Sheet(name = word + number.ToString(CultureInfo.InvariantCulture)) != null)
-                number++;
-        }
+        // One that is given a name counts all the same (measured: the third chart sheet of a session is Chart3, whatever the first two are called).
+        var own = NextName(ObjectNames.Chart(Culture));
+        name ??= own;
         var part = SheetParts.Free(Package, "/xl/chartsheets/sheet", ".xml");
         var drawing = SheetParts.Free(Package, "/xl/drawings/drawing", ".xml");
         var main = markup.Root!.Name.NamespaceName;

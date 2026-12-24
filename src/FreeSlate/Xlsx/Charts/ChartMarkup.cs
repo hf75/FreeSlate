@@ -85,6 +85,64 @@ static class ChartMarkup
         return made;
     }
 
+    /// <summary>
+    /// Takes the looks new charts have since 2013 from markup: what is left is drawn by the chart's style and the theme alone, as the charts are that Excel's older commands make for macros
+    /// (ChartObjects.Add, measured: vbaexcel3/11 and 12).
+    /// </summary>
+    public static XElement Plainly(XElement made)
+    {
+        XNamespace c = C, a = A;
+        foreach (var looks in made.DescendantsAndSelf().Where(e => e.Name == c + "spPr" || e.Name == c + "txPr").ToList())
+        {
+            // Points without a line between them say so.
+            if (looks.Parent is { } holder && holder.Name == c + "ser" && looks.Elements().First() is var first && first.Name == a + "ln" && first.Element(a + "noFill") != null)
+                looks.ReplaceWith(new XElement(c + "spPr", new XElement(a + "ln", new XAttribute("w", "28575"), new XElement(a + "noFill"))));
+            else if (looks != made)
+                looks.Remove();
+        }
+        foreach (var letters in made.Descendants(a + "defRPr"))
+            letters.RemoveAll();
+        foreach (var piece in made.DescendantsAndSelf().Where(e => e.Name.Namespace == c).ToList())
+        {
+            switch (piece.Name.LocalName)
+            {
+                case "bandFmts":
+                case "dPt" when !piece.Elements().Any(e => e.Name.LocalName is "explosion"):
+                case "marker" when piece.Element(c + "symbol")?.Attribute("val")?.Value is "circle":
+                    if (piece != made)
+                        piece.Remove();
+                    break;
+                case "majorTickMark" when piece.Parent?.Name.LocalName is "catAx" or "valAx" or "dateAx" or "serAx":
+                    piece.SetAttributeValue("val", "out");
+                    break;
+                case "gapWidth" when piece.Parent?.Name.LocalName is "barChart" or "ofPieChart":
+                    piece.SetAttributeValue("val", "150");
+                    break;
+                case "overlap" when piece.Attribute("val")?.Value == "-27":
+                    piece.Remove();
+                    break;
+                case "holeSize":
+                    piece.SetAttributeValue("val", "50");
+                    break;
+                // Charts in depth are seen in perspective, and round ones a little flatter.
+                case "rAngAx":
+                    piece.SetAttributeValue("val", "0");
+                    break;
+                case "rotX" when piece.Attribute("val")?.Value == "30":
+                    piece.SetAttributeValue("val", "15");
+                    break;
+                // Between points the lines run across alone, and what is seen from above tells no heights.
+                case "majorGridlines" when piece.Parent is { } axis && axis.Name == c + "valAx" && axis.Element(c + "axPos")?.Attribute("val")?.Value is "b" or "t" && axis.Parent?.Elements().Any(e => e.Name.LocalName is "scatterChart" or "bubbleChart") == true:
+                    piece.Remove();
+                    break;
+                case "tickLblPos" when piece.Parent is { } heights && heights.Name == c + "valAx" && heights.Parent?.Element(c + "surfaceChart") != null:
+                    piece.SetAttributeValue("val", "none");
+                    break;
+            }
+        }
+        return made;
+    }
+
     /// <summary>Whether a kind plots pairs of numbers rather than values by categories.</summary>
     public static bool IsScatter(ChartKind kind) => kind is >= ChartKind.Scatter and <= ChartKind.Bubble3D;
 

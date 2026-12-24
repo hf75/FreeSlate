@@ -475,6 +475,16 @@ public sealed class NumberFormat
         return FormatLexer.Read(code, Notation.English) is { } sections ? FormatTranslator.Write(sections, Notation.English, culture.Words.Notation) : code;
     }
 
+    /// <summary>The notation macros give and read the formats of charts in: English words between the separators of the user's language (measured: vbaexcel3/10, TickFormats).</summary>
+    static Notation Mixed(Culture culture) => culture.Words.Notation is var own && own.IsEnglish ? own : new Notation(own.Decimal, own.Group, own.DateSeparator, Language.English, "", own.TimeSeparator);
+
+    /// <summary>A code in that notation in the one of files; null for a code Excel does not take.</summary>
+    internal static string? FromMixed(string code, Culture culture) =>
+        Mixed(culture) is var mixed && Sections(FormatLexer.Read(code, mixed)) is { } sections ? FormatTranslator.Write(FormatTranslator.Regrouped(sections), mixed, Notation.File) : null;
+
+    /// <summary>A code of files in that notation.</summary>
+    internal static string ToMixed(string code, Culture culture) => FormatLexer.Read(code, Notation.File) is { } sections ? FormatTranslator.Write(sections, Notation.File, Mixed(culture)) : code;
+
     /// <summary>
     /// A code macros give, as an American Excel writes it, in the notation of files: its dollar sign is the user's currency sign. The code of a built-in format is that
     /// format; the culture's way to write one is a format of its own (measured: dd.mm.yyyy stays that in a German Excel). Null for a code Excel does not take.

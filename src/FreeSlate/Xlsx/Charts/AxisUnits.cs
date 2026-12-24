@@ -55,7 +55,7 @@ public sealed partial class ChartAxis
                 if (had != null)
                     had.Elements().First(e => e.Name.LocalName is "builtInUnit" or "custUnit").ReplaceWith(unit);
                 else
-                    Put(Element, new XElement(C + "dispUnits", unit, ChartMarkup.Parse(ChartMarkup.UnitLabel(Upright))), Axis);
+                    Put(Element, new XElement(C + "dispUnits", unit, chart.Made(ChartMarkup.UnitLabel(Upright))), Axis);
             });
         }
     }
@@ -77,7 +77,7 @@ public sealed partial class ChartAxis
                 else if (Extended)
                     unit.AddFirst(new XElement(ExtendedXml.Cx + "unitsLabel"));
                 else
-                    unit.Elements().First(e => e.Name.LocalName is "builtInUnit" or "custUnit").AddAfterSelf(ChartMarkup.Parse(ChartMarkup.UnitLabel(Upright)));
+                    unit.Elements().First(e => e.Name.LocalName is "builtInUnit" or "custUnit").AddAfterSelf(chart.Made(ChartMarkup.UnitLabel(Upright)));
             });
         }
     }

@@ -1,0 +1,1952 @@
+# hash=EE06B427329AD88C excel=16.0.20625 asked=2026-12-24
+== EachKind
+# 51
+Name $North, PlotOrder L1, AxisGroup L1, ChartType L51, Type L3, Smooth E1004, InvertIfNegative B0, Explosion L0, BarShape L0, HasDataLabels B0, HasErrorBars B0, HasLeaderLines B-1, Has3DEffect B0, Shadow B0, IsFiltered B0, PlotColorIndex L1, BubbleSizes E5
+MarkerStyle L-4142, MarkerSize L5, MarkerBackgroundColor E1004, MarkerBackgroundColorIndex E1004, MarkerForegroundColor E1004, MarkerForegroundColorIndex E1004
+PictureType L1, PictureUnit D0, PictureUnit2 D0, ApplyPictToSides E440, ApplyPictToFront E440, ApplyPictToEnd E440, InvertColor L16777215, InvertColorIndex L2
+Color L8544277, ColorIndex L-4105, Pattern L-4105, PatternColor L16777215, PatternColorIndex L-4105, InvertIfNegative B0
+LineStyle L-4105, Weight L2, Color L-2, ColorIndex L-4105
+Visible L-1, Type L-2, Transparency S-2,147484E+09
+RGB L8544277, Type L1, ObjectThemeColor L0, TintAndShade S0, Brightness S0
+Visible L-1, Weight S-2,147484E+09, DashStyle L-2, Style L-2, Transparency S-2,147484E+09
+RGB L0, ObjectThemeColor L-2
+$=SERIES(Data!$B$1,Data!$A$2:$A$5,Data!$B$2:$B$5,1)
+L3
+# 52
+Name $North, PlotOrder L1, AxisGroup L1, ChartType L52, Type L3, Smooth E1004, InvertIfNegative B0, Explosion L0, BarShape L0, HasDataLabels B0, HasErrorBars B0, HasLeaderLines B-1, Has3DEffect B0, Shadow B0, IsFiltered B0, PlotColorIndex L1, BubbleSizes E5
+MarkerStyle L-4142, MarkerSize L5, MarkerBackgroundColor E1004, MarkerBackgroundColorIndex E1004, MarkerForegroundColor E1004, MarkerForegroundColorIndex E1004
+PictureType L1, PictureUnit D0, PictureUnit2 D0, ApplyPictToSides E440, ApplyPictToFront E440, ApplyPictToEnd E440, InvertColor L16777215, InvertColorIndex L2
+Color L8544277, ColorIndex L-4105, Pattern L-4105, PatternColor L16777215, PatternColorIndex L-4105, InvertIfNegative B0
+LineStyle L-4105, Weight L2, Color L-2, ColorIndex L-4105
+Visible L-1, Type L-2, Transparency S-2,147484E+09
+RGB L8544277, Type L1, ObjectThemeColor L0, TintAndShade S0, Brightness S0
+Visible L-1, Weight S-2,147484E+09, DashStyle L-2, Style L-2, Transparency S-2,147484E+09
+RGB L0, ObjectThemeColor L-2
+$=SERIES(Data!$B$1,Data!$A$2:$A$5,Data!$B$2:$B$5,1)
+L3
+# 57
+Name $North, PlotOrder L1, AxisGroup L1, ChartType L57, Type L2, Smooth E1004, InvertIfNegative B0, Explosion L0, BarShape L0, HasDataLabels B0, HasErrorBars B0, HasLeaderLines B-1, Has3DEffect B0, Shadow B0, IsFiltered B0, PlotColorIndex L1, BubbleSizes E5
+MarkerStyle L-4142, MarkerSize L5, MarkerBackgroundColor E1004, MarkerBackgroundColorIndex E1004, MarkerForegroundColor E1004, MarkerForegroundColorIndex E1004
+PictureType L1, PictureUnit D0, PictureUnit2 D0, ApplyPictToSides E440, ApplyPictToFront E440, ApplyPictToEnd E440, InvertColor L16777215, InvertColorIndex L2
+Color L8544277, ColorIndex L-4105, Pattern L-4105, PatternColor L16777215, PatternColorIndex L-4105, InvertIfNegative B0
+LineStyle L-4105, Weight L2, Color L-2, ColorIndex L-4105
+Visible L-1, Type L-2, Transparency S-2,147484E+09
+RGB L8544277, Type L1, ObjectThemeColor L0, TintAndShade S0, Brightness S0
+Visible L-1, Weight S-2,147484E+09, DashStyle L-2, Style L-2, Transparency S-2,147484E+09
+RGB L0, ObjectThemeColor L-2
+$=SERIES(Data!$B$1,Data!$A$2:$A$5,Data!$B$2:$B$5,1)
+L3
+# 4
+Name $North, PlotOrder L1, AxisGroup L1, ChartType L4, Type L4, Smooth B0, InvertIfNegative B0, Explosion L0, BarShape L0, HasDataLabels B0, HasErrorBars B0, HasLeaderLines B-1, Has3DEffect B0, Shadow B0, IsFiltered B0, PlotColorIndex L1, BubbleSizes E5
+MarkerStyle L-4142, MarkerSize L5, MarkerBackgroundColor L-1, MarkerBackgroundColorIndex L2, MarkerForegroundColor L-1, MarkerForegroundColorIndex L2
+PictureType L1, PictureUnit D0, PictureUnit2 D0, ApplyPictToSides E440, ApplyPictToFront E440, ApplyPictToEnd E440, InvertColor L16777215, InvertColorIndex L2
+Color L16777215, ColorIndex L-4105, Pattern L-4105, PatternColor L16777215, PatternColorIndex L-4105, InvertIfNegative B0
+LineStyle L-4105, Weight L4, Color L8544277, ColorIndex L-4105
+Visible L-1, Type L-2, Transparency S-2,147484E+09
+RGB L0, Type L-2, ObjectThemeColor L-2, TintAndShade S0, Brightness S0
+Visible L-1, Weight S3, DashStyle L1, Style L1, Transparency S-2,147484E+09
+RGB L8544277, ObjectThemeColor L0
+$=SERIES(Data!$B$1,Data!$A$2:$A$5,Data!$B$2:$B$5,1)
+L3
+# 65
+Name $North, PlotOrder L1, AxisGroup L1, ChartType L65, Type L4, Smooth B0, InvertIfNegative B0, Explosion L0, BarShape L0, HasDataLabels B0, HasErrorBars B0, HasLeaderLines B-1, Has3DEffect B0, Shadow B0, IsFiltered B0, PlotColorIndex L1, BubbleSizes E5
+MarkerStyle L-4105, MarkerSize L9, MarkerBackgroundColor L-1, MarkerBackgroundColorIndex L2, MarkerForegroundColor L-1, MarkerForegroundColorIndex L2
+PictureType L1, PictureUnit D0, PictureUnit2 D0, ApplyPictToSides E440, ApplyPictToFront E440, ApplyPictToEnd E440, InvertColor L16777215, InvertColorIndex L2
+Color L16777215, ColorIndex L-4105, Pattern L-4105, PatternColor L16777215, PatternColorIndex L-4105, InvertIfNegative B0
+LineStyle L-4105, Weight L4, Color L8544277, ColorIndex L-4105
+Visible L-1, Type L-2, Transparency S-2,147484E+09
+RGB L0, Type L-2, ObjectThemeColor L-2, TintAndShade S0, Brightness S0
+Visible L-1, Weight S3, DashStyle L1, Style L1, Transparency S-2,147484E+09
+RGB L8544277, ObjectThemeColor L0
+$=SERIES(Data!$B$1,Data!$A$2:$A$5,Data!$B$2:$B$5,1)
+L3
+# 5
+Name $North, PlotOrder L1, AxisGroup L1, ChartType L5, Type L5, Smooth E1004, InvertIfNegative B0, Explosion L0, BarShape L0, HasDataLabels B0, HasErrorBars B0, HasLeaderLines B-1, Has3DEffect B0, Shadow B0, IsFiltered B0, PlotColorIndex L1, BubbleSizes E5
+MarkerStyle L-4142, MarkerSize L5, MarkerBackgroundColor E1004, MarkerBackgroundColorIndex E1004, MarkerForegroundColor E1004, MarkerForegroundColorIndex E1004
+PictureType L1, PictureUnit D0, PictureUnit2 D0, ApplyPictToSides E440, ApplyPictToFront E440, ApplyPictToEnd E440, InvertColor L16777215, InvertColorIndex L2
+Color L8544277, ColorIndex L-4105, Pattern L-4105, PatternColor L16777215, PatternColorIndex L-4105, InvertIfNegative B0
+LineStyle L-4105, Weight L2, Color L-2, ColorIndex L-4105
+Visible L-1, Type L-2, Transparency S-2,147484E+09
+RGB L8544277, Type L1, ObjectThemeColor L0, TintAndShade S0, Brightness S0
+Visible L-1, Weight S-2,147484E+09, DashStyle L-2, Style L-2, Transparency S-2,147484E+09
+RGB L0, ObjectThemeColor L-2
+$=SERIES(Data!$B$1,Data!$A$2:$A$5,Data!$B$2:$B$5,1)
+L3
+# 69
+Name $North, PlotOrder L1, AxisGroup L1, ChartType L69, Type L5, Smooth E1004, InvertIfNegative B0, Explosion L25, BarShape L0, HasDataLabels B0, HasErrorBars B0, HasLeaderLines B-1, Has3DEffect B0, Shadow B0, IsFiltered B0, PlotColorIndex L1, BubbleSizes E5
+MarkerStyle L-4142, MarkerSize L5, MarkerBackgroundColor E1004, MarkerBackgroundColorIndex E1004, MarkerForegroundColor E1004, MarkerForegroundColorIndex E1004
+PictureType L1, PictureUnit D0, PictureUnit2 D0, ApplyPictToSides E440, ApplyPictToFront E440, ApplyPictToEnd E440, InvertColor L16777215, InvertColorIndex L2
+Color L8544277, ColorIndex L-4105, Pattern L-4105, PatternColor L16777215, PatternColorIndex L-4105, InvertIfNegative B0
+LineStyle L-4105, Weight L2, Color L-2, ColorIndex L-4105
+Visible L-1, Type L-2, Transparency S-2,147484E+09
+RGB L8544277, Type L1, ObjectThemeColor L0, TintAndShade S0, Brightness S0
+Visible L-1, Weight S-2,147484E+09, DashStyle L-2, Style L-2, Transparency S-2,147484E+09
+RGB L0, ObjectThemeColor L-2
+$=SERIES(Data!$B$1,Data!$A$2:$A$5,Data!$B$2:$B$5,1)
+L3
+# -4120
+Name $North, PlotOrder L1, AxisGroup L1, ChartType L-4120, Type L-4120, Smooth E1004, InvertIfNegative B0, Explosion L0, BarShape L0, HasDataLabels B0, HasErrorBars B0, HasLeaderLines B-1, Has3DEffect B0, Shadow B0, IsFiltered B0, PlotColorIndex L1, BubbleSizes E5
+MarkerStyle L-4142, MarkerSize L5, MarkerBackgroundColor E1004, MarkerBackgroundColorIndex E1004, MarkerForegroundColor E1004, MarkerForegroundColorIndex E1004
+PictureType L1, PictureUnit D0, PictureUnit2 D0, ApplyPictToSides E440, ApplyPictToFront E440, ApplyPictToEnd E440, InvertColor L16777215, InvertColorIndex L2
+Color L8544277, ColorIndex L-4105, Pattern L-4105, PatternColor L16777215, PatternColorIndex L-4105, InvertIfNegative B0
+LineStyle L-4105, Weight L2, Color L-2, ColorIndex L-4105
+Visible L-1, Type L-2, Transparency S-2,147484E+09
+RGB L8544277, Type L1, ObjectThemeColor L0, TintAndShade S0, Brightness S0
+Visible L-1, Weight S-2,147484E+09, DashStyle L-2, Style L-2, Transparency S-2,147484E+09
+RGB L0, ObjectThemeColor L-2
+$=SERIES(Data!$B$1,Data!$A$2:$A$5,Data!$B$2:$B$5,1)
+L3
+# 1
+Name $North, PlotOrder L1, AxisGroup L1, ChartType L1, Type L1, Smooth B0, InvertIfNegative B0, Explosion L0, BarShape L0, HasDataLabels B0, HasErrorBars B0, HasLeaderLines B-1, Has3DEffect B0, Shadow B0, IsFiltered B0, PlotColorIndex L1, BubbleSizes E5
+MarkerStyle L-4142, MarkerSize L5, MarkerBackgroundColor E1004, MarkerBackgroundColorIndex E1004, MarkerForegroundColor E1004, MarkerForegroundColorIndex E1004
+PictureType L1, PictureUnit D0, PictureUnit2 D0, ApplyPictToSides E440, ApplyPictToFront E440, ApplyPictToEnd E440, InvertColor L16777215, InvertColorIndex L2
+Color L8544277, ColorIndex L-4105, Pattern L-4105, PatternColor L16777215, PatternColorIndex L-4105, InvertIfNegative B0
+LineStyle L-4105, Weight L2, Color L-2, ColorIndex L-4105
+Visible L-1, Type L-2, Transparency S-2,147484E+09
+RGB L8544277, Type L1, ObjectThemeColor L0, TintAndShade S0, Brightness S0
+Visible L-1, Weight S-2,147484E+09, DashStyle L-2, Style L-2, Transparency S-2,147484E+09
+RGB L0, ObjectThemeColor L-2
+$=SERIES(Data!$B$1,Data!$A$2:$A$5,Data!$B$2:$B$5,1)
+L3
+# -4169
+Name $North, PlotOrder L1, AxisGroup L1, ChartType L-4169, Type L-4169, Smooth B0, InvertIfNegative B0, Explosion L0, BarShape L0, HasDataLabels B0, HasErrorBars B0, HasLeaderLines B-1, Has3DEffect B0, Shadow B0, IsFiltered B0, PlotColorIndex L1, BubbleSizes E5
+MarkerStyle L-4105, MarkerSize L9, MarkerBackgroundColor L-1, MarkerBackgroundColorIndex L2, MarkerForegroundColor L-1, MarkerForegroundColorIndex L2
+PictureType L1, PictureUnit D0, PictureUnit2 D0, ApplyPictToSides E440, ApplyPictToFront E440, ApplyPictToEnd E440, InvertColor L16777215, InvertColorIndex L2
+Color L16777215, ColorIndex L-4105, Pattern L-4105, PatternColor L16777215, PatternColorIndex L-4105, InvertIfNegative B0
+LineStyle L-4142, Weight L4, Color L-2, ColorIndex L-4142
+Visible L-1, Type L-2, Transparency S-2,147484E+09
+RGB L0, Type L-2, ObjectThemeColor L-2, TintAndShade S0, Brightness S0
+Visible L0, Weight S-2,147484E+09, DashStyle L-2, Style L-2, Transparency S-2,147484E+09
+RGB L16777215, ObjectThemeColor L0
+$=SERIES(Data!$B$1,Data!$A$2:$A$5,Data!$B$2:$B$5,1)
+L3
+# 74
+Name $North, PlotOrder L1, AxisGroup L1, ChartType L74, Type L-4169, Smooth B0, InvertIfNegative B0, Explosion L0, BarShape L0, HasDataLabels B0, HasErrorBars B0, HasLeaderLines B-1, Has3DEffect B0, Shadow B0, IsFiltered B0, PlotColorIndex L1, BubbleSizes E5
+MarkerStyle L-4105, MarkerSize L9, MarkerBackgroundColor L-1, MarkerBackgroundColorIndex L2, MarkerForegroundColor L-1, MarkerForegroundColorIndex L2
+PictureType L1, PictureUnit D0, PictureUnit2 D0, ApplyPictToSides E440, ApplyPictToFront E440, ApplyPictToEnd E440, InvertColor L16777215, InvertColorIndex L2
+Color L16777215, ColorIndex L-4105, Pattern L-4105, PatternColor L16777215, PatternColorIndex L-4105, InvertIfNegative B0
+LineStyle L-4105, Weight L4, Color L8544277, ColorIndex L-4105
+Visible L-1, Type L-2, Transparency S-2,147484E+09
+RGB L0, Type L-2, ObjectThemeColor L-2, TintAndShade S0, Brightness S0
+Visible L-1, Weight S3, DashStyle L1, Style L1, Transparency S-2,147484E+09
+RGB L8544277, ObjectThemeColor L0
+$=SERIES(Data!$B$1,Data!$A$2:$A$5,Data!$B$2:$B$5,1)
+L3
+# 72
+Name $North, PlotOrder L1, AxisGroup L1, ChartType L72, Type L-4169, Smooth B-1, InvertIfNegative B0, Explosion L0, BarShape L0, HasDataLabels B0, HasErrorBars B0, HasLeaderLines B-1, Has3DEffect B0, Shadow B0, IsFiltered B0, PlotColorIndex L1, BubbleSizes E5
+MarkerStyle L-4105, MarkerSize L9, MarkerBackgroundColor L-1, MarkerBackgroundColorIndex L2, MarkerForegroundColor L-1, MarkerForegroundColorIndex L2
+PictureType L1, PictureUnit D0, PictureUnit2 D0, ApplyPictToSides E440, ApplyPictToFront E440, ApplyPictToEnd E440, InvertColor L16777215, InvertColorIndex L2
+Color L16777215, ColorIndex L-4105, Pattern L-4105, PatternColor L16777215, PatternColorIndex L-4105, InvertIfNegative B0
+LineStyle L-4105, Weight L4, Color L8544277, ColorIndex L-4105
+Visible L-1, Type L-2, Transparency S-2,147484E+09
+RGB L0, Type L-2, ObjectThemeColor L-2, TintAndShade S0, Brightness S0
+Visible L-1, Weight S3, DashStyle L1, Style L1, Transparency S-2,147484E+09
+RGB L8544277, ObjectThemeColor L0
+$=SERIES(Data!$B$1,Data!$A$2:$A$5,Data!$B$2:$B$5,1)
+L3
+# 75
+Name $North, PlotOrder L1, AxisGroup L1, ChartType L75, Type L-4169, Smooth B0, InvertIfNegative B0, Explosion L0, BarShape L0, HasDataLabels B0, HasErrorBars B0, HasLeaderLines B-1, Has3DEffect B0, Shadow B0, IsFiltered B0, PlotColorIndex L1, BubbleSizes E5
+MarkerStyle L-4142, MarkerSize L5, MarkerBackgroundColor L-1, MarkerBackgroundColorIndex L2, MarkerForegroundColor L-1, MarkerForegroundColorIndex L2
+PictureType L1, PictureUnit D0, PictureUnit2 D0, ApplyPictToSides E440, ApplyPictToFront E440, ApplyPictToEnd E440, InvertColor L16777215, InvertColorIndex L2
+Color L16777215, ColorIndex L-4105, Pattern L-4105, PatternColor L16777215, PatternColorIndex L-4105, InvertIfNegative B0
+LineStyle L-4105, Weight L4, Color L8544277, ColorIndex L-4105
+Visible L-1, Type L-2, Transparency S-2,147484E+09
+RGB L0, Type L-2, ObjectThemeColor L-2, TintAndShade S0, Brightness S0
+Visible L-1, Weight S3, DashStyle L1, Style L1, Transparency S-2,147484E+09
+RGB L8544277, ObjectThemeColor L0
+$=SERIES(Data!$B$1,Data!$A$2:$A$5,Data!$B$2:$B$5,1)
+L3
+# 15
+Name $North, PlotOrder L1, AxisGroup L1, ChartType L15, Type L-4169, Smooth B0, InvertIfNegative B0, Explosion L0, BarShape L0, HasDataLabels B0, HasErrorBars B0, HasLeaderLines B-1, Has3DEffect B0, Shadow B0, IsFiltered B0, PlotColorIndex L1, BubbleSizes ${1,1,1,1}
+MarkerStyle L-4142, MarkerSize L5, MarkerBackgroundColor E1004, MarkerBackgroundColorIndex E1004, MarkerForegroundColor E1004, MarkerForegroundColorIndex E1004
+PictureType L1, PictureUnit D0, PictureUnit2 D0, ApplyPictToSides E440, ApplyPictToFront E440, ApplyPictToEnd E440, InvertColor L16777215, InvertColorIndex L2
+Color L8544277, ColorIndex L-4105, Pattern L-4105, PatternColor L16777215, PatternColorIndex L-4105, InvertIfNegative B0
+LineStyle L-4105, Weight L2, Color L-2, ColorIndex L-4105
+Visible L-1, Type L-2, Transparency S-2,147484E+09
+RGB L8544277, Type L1, ObjectThemeColor L0, TintAndShade S0, Brightness S0
+Visible L-1, Weight S-2,147484E+09, DashStyle L-2, Style L-2, Transparency S-2,147484E+09
+RGB L0, ObjectThemeColor L-2
+$=SERIES(Data!$B$1,Data!$A$2:$A$5,Data!$B$2:$B$5,1,{1,1,1,1})
+L3
+# 87
+Name $North, PlotOrder L1, AxisGroup L1, ChartType L87, Type L-4169, Smooth B0, InvertIfNegative B0, Explosion L0, BarShape L0, HasDataLabels B0, HasErrorBars B0, HasLeaderLines B-1, Has3DEffect B-1, Shadow B0, IsFiltered B0, PlotColorIndex L1, BubbleSizes ${1,1,1,1}
+MarkerStyle L-4142, MarkerSize L5, MarkerBackgroundColor E1004, MarkerBackgroundColorIndex E1004, MarkerForegroundColor E1004, MarkerForegroundColorIndex E1004
+PictureType L1, PictureUnit D0, PictureUnit2 D0, ApplyPictToSides E440, ApplyPictToFront E440, ApplyPictToEnd E440, InvertColor L16777215, InvertColorIndex L2
+Color L8544277, ColorIndex L-4105, Pattern L-4105, PatternColor L16777215, PatternColorIndex L-4105, InvertIfNegative B0
+LineStyle L-4105, Weight L2, Color L-2, ColorIndex L-4105
+Visible L-1, Type L-2, Transparency S-2,147484E+09
+RGB L8544277, Type L1, ObjectThemeColor L0, TintAndShade S0, Brightness S0
+Visible L-1, Weight S-2,147484E+09, DashStyle L-2, Style L-2, Transparency S-2,147484E+09
+RGB L0, ObjectThemeColor L-2
+$=SERIES(Data!$B$1,Data!$A$2:$A$5,Data!$B$2:$B$5,1,{1,1,1,1})
+L3
+# -4151
+Name $North, PlotOrder L1, AxisGroup L1, ChartType L-4151, Type L-4151, Smooth E1004, InvertIfNegative B0, Explosion L0, BarShape L0, HasDataLabels B0, HasErrorBars B0, HasLeaderLines B-1, Has3DEffect B0, Shadow B0, IsFiltered B0, PlotColorIndex L1, BubbleSizes E5
+MarkerStyle L-4142, MarkerSize L5, MarkerBackgroundColor L-1, MarkerBackgroundColorIndex L2, MarkerForegroundColor L-1, MarkerForegroundColorIndex L2
+PictureType L1, PictureUnit D0, PictureUnit2 D0, ApplyPictToSides E440, ApplyPictToFront E440, ApplyPictToEnd E440, InvertColor L16777215, InvertColorIndex L2
+Color L16777215, ColorIndex L-4105, Pattern L-4105, PatternColor L16777215, PatternColorIndex L-4105, InvertIfNegative B0
+LineStyle L-4105, Weight L4, Color L8544277, ColorIndex L-4105
+Visible L-1, Type L-2, Transparency S-2,147484E+09
+RGB L0, Type L-2, ObjectThemeColor L-2, TintAndShade S0, Brightness S0
+Visible L-1, Weight S3, DashStyle L1, Style L1, Transparency S-2,147484E+09
+RGB L8544277, ObjectThemeColor L0
+$=SERIES(Data!$B$1,Data!$A$2:$A$5,Data!$B$2:$B$5,1)
+L3
+# 82
+Name $North, PlotOrder L1, AxisGroup L1, ChartType L82, Type L-4151, Smooth E1004, InvertIfNegative B0, Explosion L0, BarShape L0, HasDataLabels B0, HasErrorBars B0, HasLeaderLines B-1, Has3DEffect B0, Shadow B0, IsFiltered B0, PlotColorIndex L1, BubbleSizes E5
+MarkerStyle L-4142, MarkerSize L5, MarkerBackgroundColor L-1, MarkerBackgroundColorIndex L2, MarkerForegroundColor L-1, MarkerForegroundColorIndex L2
+PictureType L1, PictureUnit D0, PictureUnit2 D0, ApplyPictToSides E440, ApplyPictToFront E440, ApplyPictToEnd E440, InvertColor L16777215, InvertColorIndex L2
+Color L8544277, ColorIndex L-4105, Pattern L-4105, PatternColor L16777215, PatternColorIndex L-4105, InvertIfNegative B0
+LineStyle L-4105, Weight L2, Color L-2, ColorIndex L-4105
+Visible L-1, Type L-2, Transparency S-2,147484E+09
+RGB L8544277, Type L1, ObjectThemeColor L0, TintAndShade S0, Brightness S0
+Visible L-1, Weight S-2,147484E+09, DashStyle L-2, Style L-2, Transparency S-2,147484E+09
+RGB L0, ObjectThemeColor L-2
+$=SERIES(Data!$B$1,Data!$A$2:$A$5,Data!$B$2:$B$5,1)
+L3
+# -4100
+Name $North, PlotOrder L1, AxisGroup L1, ChartType L-4100, Type L-4100, Smooth E1004, InvertIfNegative B0, Explosion L0, BarShape L0, HasDataLabels B0, HasErrorBars B0, HasLeaderLines B-1, Has3DEffect B0, Shadow B0, IsFiltered B0, PlotColorIndex L1, BubbleSizes E5
+MarkerStyle L-4142, MarkerSize L5, MarkerBackgroundColor E1004, MarkerBackgroundColorIndex E1004, MarkerForegroundColor E1004, MarkerForegroundColorIndex E1004
+PictureType L1, PictureUnit D0, PictureUnit2 D0, ApplyPictToSides E440, ApplyPictToFront E440, ApplyPictToEnd E440, InvertColor L16777215, InvertColorIndex L2
+Color L8544277, ColorIndex L-4105, Pattern L-4105, PatternColor L16777215, PatternColorIndex L-4105, InvertIfNegative B0
+LineStyle L-4105, Weight L2, Color L-2, ColorIndex L-4105
+Visible L-1, Type L-2, Transparency S-2,147484E+09
+RGB L8544277, Type L1, ObjectThemeColor L0, TintAndShade S0, Brightness S0
+Visible L-1, Weight S-2,147484E+09, DashStyle L-2, Style L-2, Transparency S-2,147484E+09
+RGB L0, ObjectThemeColor L-2
+$=SERIES(Data!$B$1,Data!$A$2:$A$5,Data!$B$2:$B$5,1)
+L3
+# 54
+Name $North, PlotOrder L1, AxisGroup L1, ChartType L54, Type L-4100, Smooth E1004, InvertIfNegative B0, Explosion L0, BarShape L0, HasDataLabels B0, HasErrorBars B0, HasLeaderLines B-1, Has3DEffect B0, Shadow B0, IsFiltered B0, PlotColorIndex L1, BubbleSizes E5
+MarkerStyle L-4142, MarkerSize L5, MarkerBackgroundColor E1004, MarkerBackgroundColorIndex E1004, MarkerForegroundColor E1004, MarkerForegroundColorIndex E1004
+PictureType L1, PictureUnit D0, PictureUnit2 D0, ApplyPictToSides E440, ApplyPictToFront E440, ApplyPictToEnd E440, InvertColor L16777215, InvertColorIndex L2
+Color L8544277, ColorIndex L-4105, Pattern L-4105, PatternColor L16777215, PatternColorIndex L-4105, InvertIfNegative B0
+LineStyle L-4105, Weight L2, Color L-2, ColorIndex L-4105
+Visible L-1, Type L-2, Transparency S-2,147484E+09
+RGB L8544277, Type L1, ObjectThemeColor L0, TintAndShade S0, Brightness S0
+Visible L-1, Weight S-2,147484E+09, DashStyle L-2, Style L-2, Transparency S-2,147484E+09
+RGB L0, ObjectThemeColor L-2
+$=SERIES(Data!$B$1,Data!$A$2:$A$5,Data!$B$2:$B$5,1)
+L3
+# -4102
+Name $North, PlotOrder L1, AxisGroup L1, ChartType L-4102, Type L-4102, Smooth E1004, InvertIfNegative B0, Explosion L0, BarShape L0, HasDataLabels B0, HasErrorBars B0, HasLeaderLines B-1, Has3DEffect B0, Shadow B0, IsFiltered B0, PlotColorIndex L1, BubbleSizes E5
+MarkerStyle L-4142, MarkerSize L5, MarkerBackgroundColor E1004, MarkerBackgroundColorIndex E1004, MarkerForegroundColor E1004, MarkerForegroundColorIndex E1004
+PictureType L1, PictureUnit D0, PictureUnit2 D0, ApplyPictToSides E440, ApplyPictToFront E440, ApplyPictToEnd E440, InvertColor L16777215, InvertColorIndex L2
+Color L8544277, ColorIndex L-4105, Pattern L-4105, PatternColor L16777215, PatternColorIndex L-4105, InvertIfNegative B0
+LineStyle L-4105, Weight L2, Color L-2, ColorIndex L-4105
+Visible L-1, Type L-2, Transparency S-2,147484E+09
+RGB L8544277, Type L1, ObjectThemeColor L0, TintAndShade S0, Brightness S0
+Visible L-1, Weight S-2,147484E+09, DashStyle L-2, Style L-2, Transparency S-2,147484E+09
+RGB L0, ObjectThemeColor L-2
+$=SERIES(Data!$B$1,Data!$A$2:$A$5,Data!$B$2:$B$5,1)
+L3
+# 83
+Name $North, PlotOrder L1, AxisGroup L1, ChartType L83, Type L-4103, Smooth E1004, InvertIfNegative B0, Explosion L0, BarShape L0, HasDataLabels E440, HasErrorBars B0, HasLeaderLines B-1, Has3DEffect B0, Shadow B0, IsFiltered B0, PlotColorIndex L1, BubbleSizes E5
+MarkerStyle L-4142, MarkerSize L5, MarkerBackgroundColor E1004, MarkerBackgroundColorIndex E1004, MarkerForegroundColor E1004, MarkerForegroundColorIndex E1004
+PictureType L1, PictureUnit D0, PictureUnit2 D0, ApplyPictToSides E440, ApplyPictToFront E440, ApplyPictToEnd E440, InvertColor L16777215, InvertColorIndex L2
+Color L8544277, ColorIndex L-4105, Pattern L-4105, PatternColor L16777215, PatternColorIndex L-4105, InvertIfNegative B0
+LineStyle L-4105, Weight L2, Color L-2, ColorIndex L-4105
+Visible L-1, Type L-2, Transparency S-2,147484E+09
+RGB L8544277, Type L1, ObjectThemeColor L0, TintAndShade S0, Brightness S0
+Visible L-1, Weight S-2,147484E+09, DashStyle L-2, Style L-2, Transparency S-2,147484E+09
+RGB L0, ObjectThemeColor L-2
+$=SERIES(Data!$B$1,Data!$A$2:$A$5,Data!$B$2:$B$5,1)
+L3
+# 92
+Name $North, PlotOrder L1, AxisGroup L1, ChartType L92, Type L-4100, Smooth E1004, InvertIfNegative B0, Explosion L0, BarShape L3, HasDataLabels B0, HasErrorBars B0, HasLeaderLines B-1, Has3DEffect B0, Shadow B0, IsFiltered B0, PlotColorIndex L1, BubbleSizes E5
+MarkerStyle L-4142, MarkerSize L5, MarkerBackgroundColor E1004, MarkerBackgroundColorIndex E1004, MarkerForegroundColor E1004, MarkerForegroundColorIndex E1004
+PictureType L1, PictureUnit D0, PictureUnit2 D0, ApplyPictToSides E440, ApplyPictToFront E440, ApplyPictToEnd E440, InvertColor L16777215, InvertColorIndex L2
+Color L8544277, ColorIndex L-4105, Pattern L-4105, PatternColor L16777215, PatternColorIndex L-4105, InvertIfNegative B0
+LineStyle L-4105, Weight L2, Color L-2, ColorIndex L-4105
+Visible L-1, Type L-2, Transparency S-2,147484E+09
+RGB L8544277, Type L1, ObjectThemeColor L0, TintAndShade S0, Brightness S0
+Visible L-1, Weight S-2,147484E+09, DashStyle L-2, Style L-2, Transparency S-2,147484E+09
+RGB L0, ObjectThemeColor L-2
+$=SERIES(Data!$B$1,Data!$A$2:$A$5,Data!$B$2:$B$5,1)
+L3
+# 68
+Name $North, PlotOrder L1, AxisGroup L1, ChartType L68, Type L5, Smooth E1004, InvertIfNegative B0, Explosion L0, BarShape L0, HasDataLabels B0, HasErrorBars B0, HasLeaderLines B-1, Has3DEffect B0, Shadow B0, IsFiltered B0, PlotColorIndex L1, BubbleSizes E5
+MarkerStyle L-4142, MarkerSize L5, MarkerBackgroundColor E1004, MarkerBackgroundColorIndex E1004, MarkerForegroundColor E1004, MarkerForegroundColorIndex E1004
+PictureType L1, PictureUnit D0, PictureUnit2 D0, ApplyPictToSides E440, ApplyPictToFront E440, ApplyPictToEnd E440, InvertColor L16777215, InvertColorIndex L2
+Color L8544277, ColorIndex L-4105, Pattern L-4105, PatternColor L16777215, PatternColorIndex L-4105, InvertIfNegative B0
+LineStyle L-4105, Weight L2, Color L-2, ColorIndex L-4105
+Visible L-1, Type L-2, Transparency S-2,147484E+09
+RGB L8544277, Type L1, ObjectThemeColor L0, TintAndShade S0, Brightness S0
+Visible L-1, Weight S-2,147484E+09, DashStyle L-2, Style L-2, Transparency S-2,147484E+09
+RGB L0, ObjectThemeColor L-2
+$=SERIES(Data!$B$1,Data!$A$2:$A$5,Data!$B$2:$B$5,1)
+L3
+== Sources
+Formula $=SERIES(Data!$B$1,Data!$A$2:$A$5,Data!$B$2:$B$5,1), FormulaLocal $=DATENREIHE(Data!$B$1;Data!$A$2:$A$5;Data!$B$2:$B$5;1), FormulaR1C1 $=SERIES(Data!R1C2,Data!R2C1:R5C1,Data!R2C2:R5C2,1), FormulaR1C1Local $=DATENREIHE(Data!Z1S2;Data!Z2S1:Z5S1;Data!Z2S2:Z5S2;1), Name $North, Values [D24;D34;D44;D54], XValues [$Q1;$Q2;$Q3;$Q4]
+$Own
+$=SERIES("Own",Data!$A$2:$A$5,Data!$B$2:$B$5,1)
+$South
+$=SERIES(Data!$C$1,Data!$A$2:$A$5,Data!$B$2:$B$5,1)
+$West
+$=SERIES(Data!$D$1,Data!$A$2:$A$5,Data!$B$2:$B$5,1)
+$Text
+$=SERIES("Text",Data!$A$2:$A$5,Data!$B$2:$B$5,1)
+$
+$=SERIES(,Data!$A$2:$A$5,Data!$B$2:$B$5,1)
+$North South
+$=SERIES(Data!$B$1:$C$1,Data!$A$2:$A$5,Data!$B$2:$B$5,1)
+$West
+$=SERIES("West",Data!$A$2:$A$5,Data!$B$2:$B$5,1)
+$#BEZUG!
+$=SERIES(Nowhere!$A$1,Data!$A$2:$A$5,Data!$B$2:$B$5,1)
+[D3;D1;D2]
+$=SERIES(Nowhere!$A$1,Data!$A$2:$A$5,{3,1,2},1)
+[D29;D39;D49]
+$=SERIES(Nowhere!$A$1,Data!$A$2:$A$5,Data!$C$2:$C$4,1)
+$=SERIES(Nowhere!$A$1,Data!$A$2:$A$5,Data!$D$2:$D$5,1)
+$=SERIES(Nowhere!$A$1,Data!$A$2:$A$5,Data!$B$2:$B$4,1)
+$=SERIES(Nowhere!$A$1,Data!$A$2:$A$5,{4,5,6.5},1)
+$=SERIES(Nowhere!$A$1,Data!$A$2:$A$5,Data!$D$2:$D$5,1)
+$=SERIES(Nowhere!$A$1,Data!$A$2:$A$5,{7},1)
+!1004
+$=SERIES(Nowhere!$A$1,Data!$A$2:$A$5,{7},1)
+$=SERIES(Nowhere!$A$1,Data!$A$2:$A$5,{0,2},1)
+[D0;D2]
+[$a;$b]
+$=SERIES(Nowhere!$A$1,{"a","b"},{0,2},1)
+[$Q2;$Q3]
+$=SERIES(Nowhere!$A$1,Data!$A$3:$A$5,{0,2},1)
+$=SERIES(Nowhere!$A$1,Data!$A$2:$A$5,{0,2},1)
+!1004
+[$Q1;$Q2]
+$=SERIES(Nowhere!$A$1,Data!$A$2:$A$5,{0,2},1)
+[$1;$2,5]
+$=SERIES(Nowhere!$A$1,{1,2.5},{0,2},1)
+[$Q1 24;$Q2 34]
+$=SERIES(Nowhere!$A$1,Data!$A$2:$B$5,{0,2},1)
+[$Q1;$Q2]
+$=SERIES(Nowhere!$A$1,,{0,2},1)
+$=SERIES(Data!$B$1,Data!$A$2:$A$5,Data!$B$2:$B$5,1)
+$=SERIES(,,Data!$C$2:$C$5,1)
+$Datenreihen1
+[$1;D2;D3;D4]
+!1004
+$T
+!1004
+$=SERIES(Data!$B$1,Data!$A$2:$A$5,Data!$B$2:$B$5,3)
+L3
+$=SERIES(Data!$C$1,Data!$A$2:$A$5,Data!$C$2:$C$5,1)
+L1
+$South
+$West
+== OddCells
+[D0;Empty;D0;Empty]
+[D0;D1;D0;Empty]
+[$5;$02.01.2026;$;$Q4]
+[$5,00;$02.01.2026;$;$Q4]
+[D3;D3;D3]
+[$5,00;$;$Q4]
+L3
+[D3;D3;D3;D3]
+L4
+L3
+L2
+L2
+$West
+[D36;D56;D66]
+L2
+L3
+L77
+== InTheirRow
+Name $Datenreihen4, PlotOrder L4, Formula $=SERIES(,,,4), ChartType L51, Values [], XValues []
+L4
+Name $Datenreihen4, Formula $=SERIES(,,Data!$B$2:$B$5,4), XValues [$Q1;$Q2;$Q3;$Q4]
+$Series
+L5
+$=SERIES(Data!$C$1,Data!$A$2:$A$5,Data!$C$2:$C$5,5)
+L6
+$=SERIES(Data!$B$1,Data!$A$2:$A$5,Data!$B$2:$B$5,6)
+L2
+E1004
+E1004
+E1004
+L3
+West 1 =SERIES(Data!$D$1,Data!$A$2:$A$5,Data!$D$2:$D$5,1)
+North 2 =SERIES(Data!$B$1,Data!$A$2:$A$5,Data!$B$2:$B$5,2)
+South 3 =SERIES(Data!$C$1,Data!$A$2:$A$5,Data!$C$2:$C$5,3)
+E1004
+$South
+L2
+L3
+$South
+$North
+$=SERIES(Data!$B$1,Data!$A$2:$A$5,Data!$B$2:$B$5,2)
+L3
+L4
+$Q2
+L3
+[D36;D56;D66]
+[$Q1;$Q3;$Q4]
+L3
+$=SERIES(Data!$D$1,Data!$A$2:$A$5,Data!$D$2:$D$6,1)
+$=SERIES(Data!$B$1,Data!$A$2:$A$5,Data!$B$2:$B$6,2)
+L0
+L51
+B0
+B-1
+B-1
+== PointsOf
+# 51
+L4
+Name $S1P2, HasDataLabel B0, Explosion L0, InvertIfNegative B0, MarkerStyle L-4142, MarkerSize L5, MarkerBackgroundColor L-1, MarkerForegroundColor L-1, MarkerBackgroundColorIndex L2, SecondaryPlot E1004, Shadow B0, Has3DEffect B0, PictureType L1
+Color L8544277, ColorIndex L-4105, Pattern L-4105
+LineStyle L-4105, Weight L2, Color L-2, ColorIndex L-4105
+RGB L8544277, ObjectThemeColor L0
+L2629320
+L53
+L8544277
+L8544277
+L25
+L0
+L2
+L-4142
+$34
+B0
+B0
+$Mine
+B0
+$34
+B0
+L8544277
+L16711680
+L-4142
+L0
+L255
+# 65
+L4
+Name $S1P2, HasDataLabel B0, Explosion L0, InvertIfNegative B0, MarkerStyle L-4105, MarkerSize L9, MarkerBackgroundColor L-1, MarkerForegroundColor L-1, MarkerBackgroundColorIndex L2, SecondaryPlot E1004, Shadow B0, Has3DEffect B0, PictureType L1
+Color L16777215, ColorIndex L-4105, Pattern L-4105
+LineStyle L-4105, Weight L4, Color L8544277, ColorIndex L-4105
+RGB L0, ObjectThemeColor L-2
+L2629320
+L53
+L16777215
+L16777215
+L25
+L0
+L2
+L-4105
+$34
+B0
+B0
+$Mine
+B0
+$34
+B0
+L16777215
+L16711680
+L-4142
+L0
+L16777215
+# 5
+L4
+Name $S1P2, HasDataLabel B0, Explosion L0, InvertIfNegative B0, MarkerStyle L-4142, MarkerSize L5, MarkerBackgroundColor L-1, MarkerForegroundColor L-1, MarkerBackgroundColorIndex L2, SecondaryPlot B0, Shadow B0, Has3DEffect B0, PictureType L1
+Color L3305961, ColorIndex L-4105, Pattern L-4105
+LineStyle L-4105, Weight L2, Color L-2, ColorIndex L-4105
+RGB L3305961, ObjectThemeColor L0
+L2629320
+L53
+L8544277
+L8544277
+L25
+L0
+L2
+L-4142
+$34
+B0
+B0
+$Mine
+B0
+$34
+B0
+L3305961
+L16711680
+L-4142
+L0
+L255
+# -4169
+L4
+Name $S1P2, HasDataLabel B0, Explosion L0, InvertIfNegative B0, MarkerStyle L-4105, MarkerSize L9, MarkerBackgroundColor L-1, MarkerForegroundColor L-1, MarkerBackgroundColorIndex L2, SecondaryPlot E1004, Shadow B0, Has3DEffect B0, PictureType L1
+Color L16777215, ColorIndex L-4105, Pattern L-4105
+LineStyle L-4142, Weight L4, Color L-2, ColorIndex L-4142
+RGB L0, ObjectThemeColor L-2
+L2629320
+L53
+L16777215
+L16777215
+L25
+L0
+L2
+L-4105
+$34
+B0
+B0
+$Mine
+B0
+$34
+B0
+L16777215
+L16711680
+L-4142
+L0
+L16777215
+# 15
+L4
+Name $S1P2, HasDataLabel B0, Explosion L0, InvertIfNegative B0, MarkerStyle L-4142, MarkerSize L5, MarkerBackgroundColor L-1, MarkerForegroundColor L-1, MarkerBackgroundColorIndex L2, SecondaryPlot E1004, Shadow B0, Has3DEffect B0, PictureType L1
+Color L8544277, ColorIndex L-4105, Pattern L-4105
+LineStyle L-4105, Weight L2, Color L-2, ColorIndex L-4105
+RGB L8544277, ObjectThemeColor L0
+L2629320
+L53
+L8544277
+L8544277
+L25
+L0
+L2
+L-4142
+$34
+B0
+B0
+$Mine
+B0
+$34
+B0
+L8544277
+L16711680
+L-4142
+L0
+L255
+# 1
+L4
+Name $S1P2, HasDataLabel B0, Explosion L0, InvertIfNegative B0, MarkerStyle L-4142, MarkerSize L5, MarkerBackgroundColor L-1, MarkerForegroundColor L-1, MarkerBackgroundColorIndex L2, SecondaryPlot E1004, Shadow B0, Has3DEffect B0, PictureType L1
+Color L8544277, ColorIndex L-4105, Pattern L-4105
+LineStyle L-4105, Weight L2, Color L-2, ColorIndex L-4105
+RGB L8544277, ObjectThemeColor L0
+L2629320
+L53
+L8544277
+L8544277
+L25
+L0
+L2
+L-4142
+$34
+B0
+B0
+$Mine
+B0
+$34
+B0
+L8544277
+L16711680
+L-4142
+L0
+L255
+# 54
+L4
+Name $S1P2, HasDataLabel B0, Explosion L0, InvertIfNegative B0, MarkerStyle L-4142, MarkerSize L5, MarkerBackgroundColor L-1, MarkerForegroundColor L-1, MarkerBackgroundColorIndex L2, SecondaryPlot E1004, Shadow B0, Has3DEffect B0, PictureType L1
+Color L8544277, ColorIndex L-4105, Pattern L-4105
+LineStyle L-4105, Weight L2, Color L-2, ColorIndex L-4105
+RGB L8544277, ObjectThemeColor L0
+L2629320
+L53
+L8544277
+L8544277
+L25
+L0
+L2
+L-4142
+$34
+B0
+B0
+$Mine
+B0
+$34
+B0
+L8544277
+L16711680
+L-4142
+L0
+L255
+# 87
+L4
+Name $S1P2, HasDataLabel B0, Explosion L0, InvertIfNegative B0, MarkerStyle L-4142, MarkerSize L5, MarkerBackgroundColor L-1, MarkerForegroundColor L-1, MarkerBackgroundColorIndex L2, SecondaryPlot E1004, Shadow B0, Has3DEffect B-1, PictureType L1
+Color L8544277, ColorIndex L-4105, Pattern L-4105
+LineStyle L-4105, Weight L2, Color L-2, ColorIndex L-4105
+RGB L8544277, ObjectThemeColor L0
+L2629320
+L53
+L8544277
+L8544277
+L25
+L0
+L2
+L-4142
+$34
+B0
+B0
+$Mine
+B0
+$34
+B0
+L8544277
+L16711680
+L-4142
+L0
+L255
+E1004
+E1004
+E1004
+== Labels
+# 51
+E-2147467259
+L4
+ShowValue B-1, ShowCategoryName B0, ShowSeriesName B0, ShowPercentage B0, ShowBubbleSize B0, ShowLegendKey B0, ShowRange B0, Separator L1, Position L2, Type L2, AutoText B-1, NumberFormat $General, NumberFormatLinked B-1, Orientation L-4128, HorizontalAlignment L-4108, VerticalAlignment L-4108, ReadingOrder L-5002, Shadow B0
+$34
+$34
+$44
+$Q2; 34
+$North; Q2; 34
+$North/Q2/34
+$North
+Q2
+34
+E-2147024809
+$North
+Q2
+34
+$North
+Q2
+34
+B0
+L-4108 | L-4108
+L2 | L2
+L3 | L3
+L4 | L4
+L4
+B0
+B0
+# 52
+E-2147467259
+L4
+ShowValue B-1, ShowCategoryName B0, ShowSeriesName B0, ShowPercentage B0, ShowBubbleSize B0, ShowLegendKey B0, ShowRange B0, Separator L1, Position L-4108, Type L2, AutoText B-1, NumberFormat $General, NumberFormatLinked B-1, Orientation L-4128, HorizontalAlignment L-4108, VerticalAlignment L-4108, ReadingOrder L-5002, Shadow B0
+$34
+$34
+$44
+$Q2; 34
+$North; Q2; 34
+$North/Q2/34
+$North
+Q2
+34
+E-2147024809
+$North
+Q2
+34
+$North
+Q2
+34
+B0
+L-4108 | L-4108
+L3 | L3
+L4 | L4
+L4
+B0
+B0
+# 65
+E-2147467259
+L4
+ShowValue B-1, ShowCategoryName B0, ShowSeriesName B0, ShowPercentage B0, ShowBubbleSize B0, ShowLegendKey B0, ShowRange B0, Separator L1, Position L-4152, Type L2, AutoText B-1, NumberFormat $General, NumberFormatLinked B-1, Orientation L-4128, HorizontalAlignment L-4108, VerticalAlignment L-4108, ReadingOrder L-5002, Shadow B0
+$34
+$34
+$44
+$Q2; 34
+$North; Q2; 34
+$North/Q2/34
+$North
+Q2
+34
+E-2147024809
+$North
+Q2
+34
+$North
+Q2
+34
+B0
+L-4152 | L-4152
+L-4131 | L-4131
+L-4108 | L-4108
+L0 | L0
+L1 | L1
+L4
+B0
+B0
+# 5
+E-2147467259
+L4
+ShowValue B-1, ShowCategoryName B0, ShowSeriesName B0, ShowPercentage B0, ShowBubbleSize B0, ShowLegendKey B0, ShowRange B0, Separator L1, Position L5, Type L2, AutoText B-1, NumberFormat $General, NumberFormatLinked B-1, Orientation L-4128, HorizontalAlignment L-4108, VerticalAlignment L-4108, ReadingOrder L-5002, Shadow B0
+$34
+$34
+$44
+$Q2; 34
+$North; Q2; 34
+$North/Q2/34
+$North
+Q2
+34
+$North
+Q2
+34
+22%
+$North
+Q2
+34
+00
+B0
+L-4108 | L-4108
+L2 | L2
+L3 | L3
+L5 | L5
+L4
+B0
+B0
+# -4120
+E-2147467259
+L4
+ShowValue B-1, ShowCategoryName B0, ShowSeriesName B0, ShowPercentage B0, ShowBubbleSize B0, ShowLegendKey B0, ShowRange B0, Separator L1, Position L-4108, Type L2, AutoText B-1, NumberFormat $General, NumberFormatLinked B-1, Orientation L-4128, HorizontalAlignment L-4108, VerticalAlignment L-4108, ReadingOrder L-5002, Shadow B0
+$34
+$34
+$44
+$Q2; 34
+$North; Q2; 34
+$North/Q2/34
+$North
+Q2
+34
+$North
+Q2
+34
+22%
+$North
+Q2
+34
+00
+B0
+L4
+B0
+B0
+# -4169
+E-2147467259
+L4
+ShowValue B-1, ShowCategoryName B0, ShowSeriesName B0, ShowPercentage B0, ShowBubbleSize B0, ShowLegendKey B0, ShowRange B0, Separator L1, Position L-4152, Type L2, AutoText B-1, NumberFormat $General, NumberFormatLinked B-1, Orientation L-4128, HorizontalAlignment L-4108, VerticalAlignment L-4108, ReadingOrder L-5002, Shadow B0
+$34
+$34
+$44
+$Q2; 34
+$North; Q2; 34
+$North/Q2/34
+$North
+Q2
+34
+E-2147024809
+$North
+Q2
+34
+$North
+Q2
+34
+B0
+L-4152 | L-4152
+L-4131 | L-4131
+L-4108 | L-4108
+L0 | L0
+L1 | L1
+L4
+B0
+B0
+# 15
+E-2147467259
+L4
+ShowValue B-1, ShowCategoryName B0, ShowSeriesName B0, ShowPercentage B0, ShowBubbleSize B0, ShowLegendKey B0, ShowRange B0, Separator L1, Position L-4152, Type L2, AutoText B-1, NumberFormat $General, NumberFormatLinked B-1, Orientation L-4128, HorizontalAlignment L-4108, VerticalAlignment L-4108, ReadingOrder L-5002, Shadow B0
+$34
+$34
+$44
+$Q2; 34
+$North; Q2; 34
+$North/Q2/34
+$North
+Q2
+34
+E-2147024809
+$North
+Q2
+34
+$North
+Q2
+34
+B0
+L-4152 | L-4152
+L-4131 | L-4131
+L-4108 | L-4108
+L0 | L0
+L1 | L1
+L4
+B0
+B0
+# 1
+E-2147467259
+L4
+ShowValue B-1, ShowCategoryName B0, ShowSeriesName B0, ShowPercentage B0, ShowBubbleSize B0, ShowLegendKey B0, ShowRange B0, Separator L1, Position L-4108, Type L2, AutoText B-1, NumberFormat $General, NumberFormatLinked B-1, Orientation L-4128, HorizontalAlignment L-4108, VerticalAlignment L-4108, ReadingOrder L-5002, Shadow B0
+$34
+$34
+$44
+$Q2; 34
+$North; Q2; 34
+$North/Q2/34
+$North
+Q2
+34
+E-2147024809
+$North
+Q2
+34
+$North
+Q2
+34
+B0
+L4
+B0
+B0
+# -4151
+E-2147467259
+L4
+ShowValue B-1, ShowCategoryName B0, ShowSeriesName B0, ShowPercentage B0, ShowBubbleSize B0, ShowLegendKey B0, ShowRange B0, Separator L1, Position L2, Type L2, AutoText B-1, NumberFormat $General, NumberFormatLinked B-1, Orientation L-4128, HorizontalAlignment L-4108, VerticalAlignment L-4108, ReadingOrder L-5002, Shadow B0
+$34
+$34
+$44
+$Q2; 34
+$North; Q2; 34
+$North/Q2/34
+$North
+Q2
+34
+E-2147024809
+$North
+Q2
+34
+$North
+Q2
+34
+B0
+L4
+B0
+B0
+# 54
+E-2147467259
+L4
+ShowValue B-1, ShowCategoryName B0, ShowSeriesName B0, ShowPercentage B0, ShowBubbleSize B0, ShowLegendKey B0, ShowRange B0, Separator L1, Position L2, Type L2, AutoText B-1, NumberFormat $General, NumberFormatLinked B-1, Orientation L-4128, HorizontalAlignment L-4108, VerticalAlignment L-4108, ReadingOrder L-5002, Shadow B0
+$34
+$34
+$44
+$Q2; 34
+$North; Q2; 34
+$North/Q2/34
+$North
+Q2
+34
+E-2147024809
+$North
+Q2
+34
+$North
+Q2
+34
+B0
+L4
+B0
+B0
+== Applied
+# 51
+B0
+E-2147467259
+B-1
+ShowValue B-1, ShowCategoryName B0, ShowSeriesName B0, ShowPercentage B0, ShowBubbleSize B0, ShowLegendKey B0, ShowRange B0, Separator L1, Position L2, Type L2, AutoText B-1, NumberFormat $General, NumberFormatLinked B-1, Orientation L-4128, HorizontalAlignment L-4108, VerticalAlignment L-4108, ReadingOrder L-5002, Shadow B0
+E1004
+B-1
+ShowValue B-1, ShowCategoryName B0, ShowSeriesName B0, ShowPercentage B0, ShowBubbleSize B0, ShowLegendKey B0, ShowRange B0, Separator L1, Position L2, Type L2, AutoText B-1, NumberFormat $General, NumberFormatLinked B-1, Orientation L-4128, HorizontalAlignment L-4108, VerticalAlignment L-4108, ReadingOrder L-5002, Shadow B0
+B-1
+ShowValue B0, ShowCategoryName B-1, ShowSeriesName B0, ShowPercentage B0, ShowBubbleSize B0, ShowLegendKey B0, ShowRange B0, Separator L1, Position L2, Type L4, AutoText B-1, NumberFormat $General, NumberFormatLinked B-1, Orientation L-4128, HorizontalAlignment L-4108, VerticalAlignment L-4108, ReadingOrder L-5002, Shadow B0
+E1004
+B-1
+ShowValue B0, ShowCategoryName B-1, ShowSeriesName B0, ShowPercentage B0, ShowBubbleSize B0, ShowLegendKey B0, ShowRange B0, Separator L1, Position L2, Type L4, AutoText B-1, NumberFormat $General, NumberFormatLinked B-1, Orientation L-4128, HorizontalAlignment L-4108, VerticalAlignment L-4108, ReadingOrder L-5002, Shadow B0
+B-1
+ShowValue B-1, ShowCategoryName B0, ShowSeriesName B0, ShowPercentage B0, ShowBubbleSize B0, ShowLegendKey B0, ShowRange B0, Separator L1, Position L2, Type L2, AutoText B-1, NumberFormat $General, NumberFormatLinked B-1, Orientation L-4128, HorizontalAlignment L-4108, VerticalAlignment L-4108, ReadingOrder L-5002, Shadow B0
+ShowValue B0, ShowCategoryName B-1, ShowSeriesName B-1, ShowPercentage B0, ShowBubbleSize B0, ShowLegendKey B-1, ShowRange B0, Separator $; , Position L2, Type L0, AutoText B-1, NumberFormat $General, NumberFormatLinked B-1, Orientation L-4128, HorizontalAlignment L-4108, VerticalAlignment L-4108, ReadingOrder L-5002, Shadow B0
+$North; Q1
+B-1
+B-1
+$Q2
+Size D10, Name $Aptos Narrow, Bold B0, Italic B0, Color L0, ColorIndex L-4105, Underline L-4142, Background L-4105
+Size D14, Bold B-1, Color L255
+L45
+L-4171
+# 5
+B0
+E-2147467259
+B-1
+ShowValue B-1, ShowCategoryName B0, ShowSeriesName B0, ShowPercentage B0, ShowBubbleSize B0, ShowLegendKey B0, ShowRange B0, Separator L1, Position L5, Type L2, AutoText B-1, NumberFormat $General, NumberFormatLinked B-1, Orientation L-4128, HorizontalAlignment L-4108, VerticalAlignment L-4108, ReadingOrder L-5002, Shadow B0
+B-1
+ShowValue B0, ShowCategoryName B0, ShowSeriesName B0, ShowPercentage B-1, ShowBubbleSize B0, ShowLegendKey B0, ShowRange B0, Separator L1, Position L5, Type L3, AutoText B-1, NumberFormat $General, NumberFormatLinked B-1, Orientation L-4128, HorizontalAlignment L-4108, VerticalAlignment L-4108, ReadingOrder L-5002, Shadow B0
+B-1
+ShowValue B0, ShowCategoryName B-1, ShowSeriesName B0, ShowPercentage B0, ShowBubbleSize B0, ShowLegendKey B0, ShowRange B0, Separator L1, Position L5, Type L4, AutoText B-1, NumberFormat $General, NumberFormatLinked B-1, Orientation L-4128, HorizontalAlignment L-4108, VerticalAlignment L-4108, ReadingOrder L-5002, Shadow B0
+B-1
+ShowValue B0, ShowCategoryName B-1, ShowSeriesName B0, ShowPercentage B-1, ShowBubbleSize B0, ShowLegendKey B0, ShowRange B0, Separator L1, Position L5, Type L5, AutoText B-1, NumberFormat $General, NumberFormatLinked B-1, Orientation L-4128, HorizontalAlignment L-4108, VerticalAlignment L-4108, ReadingOrder L-5002, Shadow B0
+B-1
+ShowValue B-1, ShowCategoryName B0, ShowSeriesName B0, ShowPercentage B0, ShowBubbleSize B0, ShowLegendKey B0, ShowRange B0, Separator L1, Position L5, Type L2, AutoText B-1, NumberFormat $General, NumberFormatLinked B-1, Orientation L-4128, HorizontalAlignment L-4108, VerticalAlignment L-4108, ReadingOrder L-5002, Shadow B0
+ShowValue B0, ShowCategoryName B-1, ShowSeriesName B-1, ShowPercentage B0, ShowBubbleSize B0, ShowLegendKey B-1, ShowRange B0, Separator $; , Position L5, Type L0, AutoText B-1, NumberFormat $General, NumberFormatLinked B-1, Orientation L-4128, HorizontalAlignment L-4108, VerticalAlignment L-4108, ReadingOrder L-5002, Shadow B0
+$North; Q1
+B-1
+B-1
+$Q2
+Size D10, Name $Aptos Narrow, Bold B0, Italic B0, Color L0, ColorIndex L-4105, Underline L-4142, Background L-4105
+Size D14, Bold B-1, Color L255
+L45
+L-4171
+# 15
+B0
+E-2147467259
+B-1
+ShowValue B-1, ShowCategoryName B0, ShowSeriesName B0, ShowPercentage B0, ShowBubbleSize B0, ShowLegendKey B0, ShowRange B0, Separator L1, Position L-4152, Type L2, AutoText B-1, NumberFormat $General, NumberFormatLinked B-1, Orientation L-4128, HorizontalAlignment L-4108, VerticalAlignment L-4108, ReadingOrder L-5002, Shadow B0
+E1004
+B-1
+ShowValue B-1, ShowCategoryName B0, ShowSeriesName B0, ShowPercentage B0, ShowBubbleSize B0, ShowLegendKey B0, ShowRange B0, Separator L1, Position L-4152, Type L2, AutoText B-1, NumberFormat $General, NumberFormatLinked B-1, Orientation L-4128, HorizontalAlignment L-4108, VerticalAlignment L-4108, ReadingOrder L-5002, Shadow B0
+B-1
+ShowValue B0, ShowCategoryName B-1, ShowSeriesName B0, ShowPercentage B0, ShowBubbleSize B0, ShowLegendKey B0, ShowRange B0, Separator L1, Position L-4152, Type L4, AutoText B-1, NumberFormat $General, NumberFormatLinked B-1, Orientation L-4128, HorizontalAlignment L-4108, VerticalAlignment L-4108, ReadingOrder L-5002, Shadow B0
+E1004
+B-1
+ShowValue B0, ShowCategoryName B-1, ShowSeriesName B0, ShowPercentage B0, ShowBubbleSize B0, ShowLegendKey B0, ShowRange B0, Separator L1, Position L-4152, Type L4, AutoText B-1, NumberFormat $General, NumberFormatLinked B-1, Orientation L-4128, HorizontalAlignment L-4108, VerticalAlignment L-4108, ReadingOrder L-5002, Shadow B0
+B-1
+ShowValue B0, ShowCategoryName B0, ShowSeriesName B0, ShowPercentage B0, ShowBubbleSize B-1, ShowLegendKey B0, ShowRange B0, Separator L1, Position L-4152, Type L6, AutoText B-1, NumberFormat $General, NumberFormatLinked B-1, Orientation L-4128, HorizontalAlignment L-4108, VerticalAlignment L-4108, ReadingOrder L-5002, Shadow B0
+ShowValue B0, ShowCategoryName B-1, ShowSeriesName B-1, ShowPercentage B0, ShowBubbleSize B0, ShowLegendKey B-1, ShowRange B0, Separator $; , Position L-4152, Type L0, AutoText B-1, NumberFormat $General, NumberFormatLinked B-1, Orientation L-4128, HorizontalAlignment L-4108, VerticalAlignment L-4108, ReadingOrder L-5002, Shadow B0
+$North; Q1
+B-1
+B-1
+$Q2
+Size D10, Name $Aptos Narrow, Bold B0, Italic B0, Color L0, ColorIndex L-4105, Underline L-4142, Background L-4105
+Size D14, Bold B-1, Color L255
+L45
+L-4171
+== Trends
+# 51
+L0
+Name $Linear (North), NameIsAuto B-1, Type L-4132, Index L1, Order L2, Period L2, Forward D0, Backward D0, Forward2 D0, Backward2 D0, Intercept D0, InterceptIsAuto B-1, DisplayEquation B0, DisplayRSquared B0
+Name $Log. (North), NameIsAuto B-1, Type L-4133, Index L2, Order L2, Period L2, Forward D0, Backward D0, Forward2 D0, Backward2 D0, Intercept D0, InterceptIsAuto B-1, DisplayEquation B0, DisplayRSquared B0
+Name $Poly. (North), NameIsAuto B-1, Type L3, Index L3, Order L2, Period L2, Forward D0, Backward D0, Forward2 D0, Backward2 D0, Intercept D0, InterceptIsAuto B-1, DisplayEquation B0, DisplayRSquared B0
+Name $Potenz (North), NameIsAuto B-1, Type L4, Index L4, Order L2, Period L2, Forward D0, Backward D0, Forward2 D0, Backward2 D0, Intercept D0, InterceptIsAuto B-1, DisplayEquation B0, DisplayRSquared B0
+Name $Expon. (North), NameIsAuto B-1, Type L5, Index L5, Order L2, Period L2, Forward D0, Backward D0, Forward2 D0, Backward2 D0, Intercept D0, InterceptIsAuto B-1, DisplayEquation B0, DisplayRSquared B0
+Name $2 Periode gleit. Mittelw. (North), NameIsAuto B-1, Type L6, Index L6, Order L2, Period L2, Forward D0, Backward D0, Forward2 D0, Backward2 D0, Intercept D0, InterceptIsAuto B-1, DisplayEquation B0, DisplayRSquared B0
+L6
+$Log. (North)
+L9
+L5
+$Log. (North)
+Name $Mine, NameIsAuto B0, Type L3, Index L6, Order L3, Period L2, Forward D0, Backward D0, Forward2 D0, Backward2 D0, Intercept D0, InterceptIsAuto B-1, DisplayEquation B-1, DisplayRSquared B-1
+$Poly. (North)
+E1004
+L3
+Name $Linear (North), NameIsAuto B-1, Type L-4132, Index L6, Order L2, Period L2, Forward D0, Backward D0, Forward2 D0, Backward2 D0, Intercept D2, InterceptIsAuto B0, DisplayEquation B-1, DisplayRSquared B-1
+D0
+D2
+LineStyle L-4105, Weight L2, Color L0, ColorIndex L-4105
+Visible L-1, Weight S1, DashStyle L1
+# -4169
+L0
+Name $Linear (North), NameIsAuto B-1, Type L-4132, Index L1, Order L2, Period L2, Forward D0, Backward D0, Forward2 D0, Backward2 D0, Intercept D0, InterceptIsAuto B-1, DisplayEquation B0, DisplayRSquared B0
+Name $Log. (North), NameIsAuto B-1, Type L-4133, Index L2, Order L2, Period L2, Forward D0, Backward D0, Forward2 D0, Backward2 D0, Intercept D0, InterceptIsAuto B-1, DisplayEquation B0, DisplayRSquared B0
+Name $Poly. (North), NameIsAuto B-1, Type L3, Index L3, Order L2, Period L2, Forward D0, Backward D0, Forward2 D0, Backward2 D0, Intercept D0, InterceptIsAuto B-1, DisplayEquation B0, DisplayRSquared B0
+Name $Potenz (North), NameIsAuto B-1, Type L4, Index L4, Order L2, Period L2, Forward D0, Backward D0, Forward2 D0, Backward2 D0, Intercept D0, InterceptIsAuto B-1, DisplayEquation B0, DisplayRSquared B0
+Name $Expon. (North), NameIsAuto B-1, Type L5, Index L5, Order L2, Period L2, Forward D0, Backward D0, Forward2 D0, Backward2 D0, Intercept D0, InterceptIsAuto B-1, DisplayEquation B0, DisplayRSquared B0
+Name $2 Periode gleit. Mittelw. (North), NameIsAuto B-1, Type L6, Index L6, Order L2, Period L2, Forward D0, Backward D0, Forward2 D0, Backward2 D0, Intercept D0, InterceptIsAuto B-1, DisplayEquation B0, DisplayRSquared B0
+L6
+$Log. (North)
+L9
+L5
+$Log. (North)
+Name $Mine, NameIsAuto B0, Type L3, Index L6, Order L3, Period L2, Forward D0, Backward D0, Forward2 D0, Backward2 D0, Intercept D0, InterceptIsAuto B-1, DisplayEquation B-1, DisplayRSquared B-1
+$Poly. (North)
+E1004
+L3
+Name $Linear (North), NameIsAuto B-1, Type L-4132, Index L6, Order L2, Period L2, Forward D0, Backward D0, Forward2 D0, Backward2 D0, Intercept D2, InterceptIsAuto B0, DisplayEquation B-1, DisplayRSquared B-1
+D0
+D2
+LineStyle L-4105, Weight L2, Color L0, ColorIndex L-4105
+Visible L-1, Weight S1, DashStyle L1
+# 65
+L0
+Name $Linear (North), NameIsAuto B-1, Type L-4132, Index L1, Order L2, Period L2, Forward D0, Backward D0, Forward2 D0, Backward2 D0, Intercept D0, InterceptIsAuto B-1, DisplayEquation B0, DisplayRSquared B0
+Name $Log. (North), NameIsAuto B-1, Type L-4133, Index L2, Order L2, Period L2, Forward D0, Backward D0, Forward2 D0, Backward2 D0, Intercept D0, InterceptIsAuto B-1, DisplayEquation B0, DisplayRSquared B0
+Name $Poly. (North), NameIsAuto B-1, Type L3, Index L3, Order L2, Period L2, Forward D0, Backward D0, Forward2 D0, Backward2 D0, Intercept D0, InterceptIsAuto B-1, DisplayEquation B0, DisplayRSquared B0
+Name $Potenz (North), NameIsAuto B-1, Type L4, Index L4, Order L2, Period L2, Forward D0, Backward D0, Forward2 D0, Backward2 D0, Intercept D0, InterceptIsAuto B-1, DisplayEquation B0, DisplayRSquared B0
+Name $Expon. (North), NameIsAuto B-1, Type L5, Index L5, Order L2, Period L2, Forward D0, Backward D0, Forward2 D0, Backward2 D0, Intercept D0, InterceptIsAuto B-1, DisplayEquation B0, DisplayRSquared B0
+Name $2 Periode gleit. Mittelw. (North), NameIsAuto B-1, Type L6, Index L6, Order L2, Period L2, Forward D0, Backward D0, Forward2 D0, Backward2 D0, Intercept D0, InterceptIsAuto B-1, DisplayEquation B0, DisplayRSquared B0
+L6
+$Log. (North)
+L9
+L5
+$Log. (North)
+Name $Mine, NameIsAuto B0, Type L3, Index L6, Order L3, Period L2, Forward D0, Backward D0, Forward2 D0, Backward2 D0, Intercept D0, InterceptIsAuto B-1, DisplayEquation B-1, DisplayRSquared B-1
+$Poly. (North)
+E1004
+L3
+Name $Linear (North), NameIsAuto B-1, Type L-4132, Index L6, Order L2, Period L2, Forward D0, Backward D0, Forward2 D0, Backward2 D0, Intercept D2, InterceptIsAuto B0, DisplayEquation B-1, DisplayRSquared B-1
+D0
+D2
+LineStyle L-4105, Weight L2, Color L0, ColorIndex L-4105
+Visible L-1, Weight S1, DashStyle L1
+# 5
+L0
+E-2147467259
+Name E5, NameIsAuto E5, Type E5, Index E5, Order E5, Period E5, Forward E5, Backward E5, Forward2 E5, Backward2 E5, Intercept E5, InterceptIsAuto E5, DisplayEquation E5, DisplayRSquared E5
+E91
+E91
+E-2147467259
+Name E5, NameIsAuto E5, Type E5, Index E5, Order E5, Period E5, Forward E5, Backward E5, Forward2 E5, Backward2 E5, Intercept E5, InterceptIsAuto E5, DisplayEquation E5, DisplayRSquared E5
+E91
+E91
+E-2147467259
+Name E5, NameIsAuto E5, Type E5, Index E5, Order E5, Period E5, Forward E5, Backward E5, Forward2 E5, Backward2 E5, Intercept E5, InterceptIsAuto E5, DisplayEquation E5, DisplayRSquared E5
+E91
+E91
+E-2147467259
+Name E5, NameIsAuto E5, Type E5, Index E5, Order E5, Period E5, Forward E5, Backward E5, Forward2 E5, Backward2 E5, Intercept E5, InterceptIsAuto E5, DisplayEquation E5, DisplayRSquared E5
+E91
+E91
+E-2147467259
+Name E5, NameIsAuto E5, Type E5, Index E5, Order E5, Period E5, Forward E5, Backward E5, Forward2 E5, Backward2 E5, Intercept E5, InterceptIsAuto E5, DisplayEquation E5, DisplayRSquared E5
+E91
+E91
+E-2147467259
+Name E5, NameIsAuto E5, Type E5, Index E5, Order E5, Period E5, Forward E5, Backward E5, Forward2 E5, Backward2 E5, Intercept E5, InterceptIsAuto E5, DisplayEquation E5, DisplayRSquared E5
+E91
+E91
+L0
+E1004
+L4
+E1004
+L0
+E1004
+E-2147467259
+Name E5, NameIsAuto E5, Type E5, Index E5, Order E5, Period E5, Forward E5, Backward E5, Forward2 E5, Backward2 E5, Intercept E5, InterceptIsAuto E5, DisplayEquation E5, DisplayRSquared E5
+E91
+E91
+E91
+E91
+E91
+E91
+Name E5, NameIsAuto E5, Type E5, Index E5, Order E5, Period E5, Forward E5, Backward E5, Forward2 E5, Backward2 E5, Intercept E5, InterceptIsAuto E5, DisplayEquation E5, DisplayRSquared E5
+E91
+E91
+E91
+E91
+E91
+E91
+# 1
+L0
+Name $Linear (North), NameIsAuto B-1, Type L-4132, Index L1, Order L2, Period L2, Forward D0, Backward D0, Forward2 D0, Backward2 D0, Intercept D0, InterceptIsAuto B-1, DisplayEquation B0, DisplayRSquared B0
+Name $Log. (North), NameIsAuto B-1, Type L-4133, Index L2, Order L2, Period L2, Forward D0, Backward D0, Forward2 D0, Backward2 D0, Intercept D0, InterceptIsAuto B-1, DisplayEquation B0, DisplayRSquared B0
+Name $Poly. (North), NameIsAuto B-1, Type L3, Index L3, Order L2, Period L2, Forward D0, Backward D0, Forward2 D0, Backward2 D0, Intercept D0, InterceptIsAuto B-1, DisplayEquation B0, DisplayRSquared B0
+Name $Potenz (North), NameIsAuto B-1, Type L4, Index L4, Order L2, Period L2, Forward D0, Backward D0, Forward2 D0, Backward2 D0, Intercept D0, InterceptIsAuto B-1, DisplayEquation B0, DisplayRSquared B0
+Name $Expon. (North), NameIsAuto B-1, Type L5, Index L5, Order L2, Period L2, Forward D0, Backward D0, Forward2 D0, Backward2 D0, Intercept D0, InterceptIsAuto B-1, DisplayEquation B0, DisplayRSquared B0
+Name $2 Periode gleit. Mittelw. (North), NameIsAuto B-1, Type L6, Index L6, Order L2, Period L2, Forward D0, Backward D0, Forward2 D0, Backward2 D0, Intercept D0, InterceptIsAuto B-1, DisplayEquation B0, DisplayRSquared B0
+L6
+$Log. (North)
+L9
+L5
+$Log. (North)
+Name $Mine, NameIsAuto B0, Type L3, Index L6, Order L3, Period L2, Forward D0, Backward D0, Forward2 D0, Backward2 D0, Intercept D0, InterceptIsAuto B-1, DisplayEquation B-1, DisplayRSquared B-1
+$Poly. (North)
+E1004
+L3
+Name $Linear (North), NameIsAuto B-1, Type L-4132, Index L6, Order L2, Period L2, Forward D0, Backward D0, Forward2 D0, Backward2 D0, Intercept D2, InterceptIsAuto B0, DisplayEquation B-1, DisplayRSquared B-1
+D0
+D2
+LineStyle L-4105, Weight L2, Color L0, ColorIndex L-4105
+Visible L-1, Weight S1, DashStyle L1
+E1004
+E1004
+E1004
+== Bars
+# 51
+B0
+E-2147467259
+B-1
+L1
+LineStyle L-4105, Weight L2, Color L0, ColorIndex L-4105
+Visible L-1, Weight S1, DashStyle L1
+B-1
+B-1
+B-1
+B0
+B-1
+B-1
+L2
+B0
+E1004
+# -4169
+B0
+E-2147467259
+B-1
+L1
+LineStyle L-4105, Weight L2, Color L0, ColorIndex L-4105
+Visible L-1, Weight S1, DashStyle L1
+B-1
+B-1
+B-1
+B-1
+B-1
+B-1
+L2
+B0
+E1004
+# 65
+B0
+E-2147467259
+B-1
+L1
+LineStyle L-4105, Weight L2, Color L0, ColorIndex L-4105
+Visible L-1, Weight S1, DashStyle L1
+B-1
+B-1
+B-1
+B0
+B-1
+B-1
+L2
+B0
+E1004
+# 5
+B0
+E-2147467259
+B-1
+L1
+LineStyle L-4105, Weight L2, Color L0, ColorIndex L-4105
+Visible L-1, Weight S1, DashStyle L1
+B-1
+B-1
+B-1
+B0
+B-1
+B-1
+L2
+B0
+E1004
+# 1
+B0
+E-2147467259
+B-1
+L1
+LineStyle L-4105, Weight L2, Color L0, ColorIndex L-4105
+Visible L-1, Weight S1, DashStyle L1
+B-1
+B-1
+B-1
+B0
+B-1
+B-1
+L2
+B0
+E1004
+# 15
+B0
+E-2147467259
+B-1
+L1
+LineStyle L-4105, Weight L2, Color L0, ColorIndex L-4105
+Visible L-1, Weight S1, DashStyle L1
+B-1
+B-1
+B-1
+B-1
+B-1
+B-1
+L2
+B0
+E1004
+# 54
+B0
+E-2147467259
+B-1
+L1
+LineStyle L-4105, Weight L2, Color L0, ColorIndex L-4105
+Visible L-1, Weight S1, DashStyle L1
+B-1
+B-1
+B-1
+B0
+B-1
+B-1
+L2
+B0
+E1004
+== Groups
+# 51
+L1
+Index L1, AxisGroup L1, GapWidth L150, Overlap L0, VaryByCategories B0, HasSeriesLines B0, HasDropLines B0, HasHiLoLines B0, HasUpDownBars B0, HasRadarAxisLabels E440, Has3DShading B-1
+DoughnutHoleSize L0, FirstSliceAngle L0, BubbleScale L100, SizeRepresents L1, ShowNegativeBubbles B0, SplitType L1, SplitValue D2, SecondPlotSize L75
+E1004
+E1004
+E1004
+E1004
+E5
+E5
+Index L1, AxisGroup L1, GapWidth L80, Overlap L-20, VaryByCategories B-1, HasSeriesLines B-1, HasDropLines B-1, HasHiLoLines B-1, HasUpDownBars B-1, HasRadarAxisLabels E440, Has3DShading B-1
+DoughnutHoleSize L30, FirstSliceAngle L90, BubbleScale L50, SizeRepresents L1, ShowNegativeBubbles B0, SplitType L2, SplitValue D30, SecondPlotSize L40
+L1
+L0
+L0
+# 52
+L1
+Index L1, AxisGroup L1, GapWidth L150, Overlap L100, VaryByCategories B0, HasSeriesLines B0, HasDropLines B0, HasHiLoLines B0, HasUpDownBars B0, HasRadarAxisLabels E440, Has3DShading B-1
+DoughnutHoleSize L0, FirstSliceAngle L0, BubbleScale L100, SizeRepresents L1, ShowNegativeBubbles B0, SplitType L1, SplitValue D2, SecondPlotSize L75
+E1004
+E1004
+E1004
+E1004
+E5
+E5
+Index L1, AxisGroup L1, GapWidth L80, Overlap L-20, VaryByCategories B-1, HasSeriesLines B-1, HasDropLines B-1, HasHiLoLines B-1, HasUpDownBars B-1, HasRadarAxisLabels E440, Has3DShading B-1
+DoughnutHoleSize L30, FirstSliceAngle L90, BubbleScale L50, SizeRepresents L1, ShowNegativeBubbles B0, SplitType L2, SplitValue D30, SecondPlotSize L40
+L1
+L0
+L0
+# 53
+L1
+Index L1, AxisGroup L1, GapWidth L150, Overlap L100, VaryByCategories B0, HasSeriesLines B0, HasDropLines B0, HasHiLoLines B0, HasUpDownBars B0, HasRadarAxisLabels E440, Has3DShading B-1
+DoughnutHoleSize L0, FirstSliceAngle L0, BubbleScale L100, SizeRepresents L1, ShowNegativeBubbles B0, SplitType L1, SplitValue D2, SecondPlotSize L75
+E1004
+E1004
+E1004
+E1004
+E5
+E5
+Index L1, AxisGroup L1, GapWidth L80, Overlap L-20, VaryByCategories B-1, HasSeriesLines B-1, HasDropLines B-1, HasHiLoLines B-1, HasUpDownBars B-1, HasRadarAxisLabels E440, Has3DShading B-1
+DoughnutHoleSize L30, FirstSliceAngle L90, BubbleScale L50, SizeRepresents L1, ShowNegativeBubbles B0, SplitType L2, SplitValue D30, SecondPlotSize L40
+L1
+L0
+L0
+# 58
+L1
+Index L1, AxisGroup L1, GapWidth L150, Overlap L100, VaryByCategories B0, HasSeriesLines B0, HasDropLines B0, HasHiLoLines B0, HasUpDownBars B0, HasRadarAxisLabels E440, Has3DShading B-1
+DoughnutHoleSize L0, FirstSliceAngle L0, BubbleScale L100, SizeRepresents L1, ShowNegativeBubbles B0, SplitType L1, SplitValue D2, SecondPlotSize L75
+E1004
+E1004
+E1004
+E1004
+E5
+E5
+Index L1, AxisGroup L1, GapWidth L80, Overlap L-20, VaryByCategories B-1, HasSeriesLines B-1, HasDropLines B-1, HasHiLoLines B-1, HasUpDownBars B-1, HasRadarAxisLabels E440, Has3DShading B-1
+DoughnutHoleSize L30, FirstSliceAngle L90, BubbleScale L50, SizeRepresents L1, ShowNegativeBubbles B0, SplitType L2, SplitValue D30, SecondPlotSize L40
+L0
+L0
+L0
+# 65
+L1
+Index L1, AxisGroup L1, GapWidth L150, Overlap L100, VaryByCategories B0, HasSeriesLines B0, HasDropLines B0, HasHiLoLines B0, HasUpDownBars B0, HasRadarAxisLabels E440, Has3DShading B-1
+DoughnutHoleSize L0, FirstSliceAngle L0, BubbleScale L100, SizeRepresents L1, ShowNegativeBubbles B0, SplitType L1, SplitValue D2, SecondPlotSize L75
+E1004
+E1004
+E1004
+E1004
+E5
+E5
+Index L1, AxisGroup L1, GapWidth L80, Overlap L-20, VaryByCategories B-1, HasSeriesLines B-1, HasDropLines B-1, HasHiLoLines B-1, HasUpDownBars B-1, HasRadarAxisLabels E440, Has3DShading B-1
+DoughnutHoleSize L30, FirstSliceAngle L90, BubbleScale L50, SizeRepresents L1, ShowNegativeBubbles B0, SplitType L2, SplitValue D30, SecondPlotSize L40
+L0
+L1
+L0
+# 63
+L1
+Index L1, AxisGroup L1, GapWidth L150, Overlap L100, VaryByCategories B0, HasSeriesLines B0, HasDropLines B0, HasHiLoLines B0, HasUpDownBars B0, HasRadarAxisLabels E440, Has3DShading B-1
+DoughnutHoleSize L0, FirstSliceAngle L0, BubbleScale L100, SizeRepresents L1, ShowNegativeBubbles B0, SplitType L1, SplitValue D2, SecondPlotSize L75
+E1004
+E1004
+E1004
+E1004
+E5
+E5
+Index L1, AxisGroup L1, GapWidth L80, Overlap L-20, VaryByCategories B-1, HasSeriesLines B-1, HasDropLines B-1, HasHiLoLines B-1, HasUpDownBars B-1, HasRadarAxisLabels E440, Has3DShading B-1
+DoughnutHoleSize L30, FirstSliceAngle L90, BubbleScale L50, SizeRepresents L1, ShowNegativeBubbles B0, SplitType L2, SplitValue D30, SecondPlotSize L40
+L0
+L1
+L0
+# 5
+L1
+Index L1, AxisGroup L1, GapWidth L150, Overlap L0, VaryByCategories B-1, HasSeriesLines B0, HasDropLines B0, HasHiLoLines B0, HasUpDownBars B0, HasRadarAxisLabels E440, Has3DShading B-1
+DoughnutHoleSize L0, FirstSliceAngle L0, BubbleScale L100, SizeRepresents L1, ShowNegativeBubbles B0, SplitType L1, SplitValue D2, SecondPlotSize L75
+E1004
+E1004
+E1004
+E1004
+E5
+E5
+Index L1, AxisGroup L1, GapWidth L80, Overlap L-20, VaryByCategories B0, HasSeriesLines B-1, HasDropLines B-1, HasHiLoLines B-1, HasUpDownBars B-1, HasRadarAxisLabels E440, Has3DShading B-1
+DoughnutHoleSize L30, FirstSliceAngle L90, BubbleScale L50, SizeRepresents L1, ShowNegativeBubbles B0, SplitType L2, SplitValue D30, SecondPlotSize L40
+L0
+L0
+L1
+# 68
+L1
+Index L1, AxisGroup L1, GapWidth L150, Overlap L0, VaryByCategories B-1, HasSeriesLines B-1, HasDropLines B0, HasHiLoLines B0, HasUpDownBars B0, HasRadarAxisLabels E440, Has3DShading B-1
+DoughnutHoleSize L0, FirstSliceAngle L0, BubbleScale L100, SizeRepresents L1, ShowNegativeBubbles B0, SplitType L1, SplitValue D2, SecondPlotSize L75
+E1004
+E1004
+E1004
+E1004
+E5
+E5
+Index L1, AxisGroup L1, GapWidth L80, Overlap L-20, VaryByCategories B0, HasSeriesLines B-1, HasDropLines B-1, HasHiLoLines B-1, HasUpDownBars B-1, HasRadarAxisLabels E440, Has3DShading B-1
+DoughnutHoleSize L30, FirstSliceAngle L90, BubbleScale L50, SizeRepresents L1, ShowNegativeBubbles B0, SplitType L2, SplitValue D30, SecondPlotSize L40
+L0
+L0
+L1
+# 71
+L1
+Index L1, AxisGroup L1, GapWidth L150, Overlap L0, VaryByCategories B-1, HasSeriesLines B-1, HasDropLines B0, HasHiLoLines B0, HasUpDownBars B0, HasRadarAxisLabels E440, Has3DShading B-1
+DoughnutHoleSize L0, FirstSliceAngle L0, BubbleScale L100, SizeRepresents L1, ShowNegativeBubbles B0, SplitType L1, SplitValue D2, SecondPlotSize L75
+E1004
+E1004
+E1004
+E1004
+E5
+E5
+Index L1, AxisGroup L1, GapWidth L80, Overlap L-20, VaryByCategories B0, HasSeriesLines B-1, HasDropLines B-1, HasHiLoLines B-1, HasUpDownBars B-1, HasRadarAxisLabels E440, Has3DShading B-1
+DoughnutHoleSize L30, FirstSliceAngle L90, BubbleScale L50, SizeRepresents L1, ShowNegativeBubbles B0, SplitType L2, SplitValue D30, SecondPlotSize L40
+L0
+L0
+L1
+# -4120
+L1
+Index L1, AxisGroup L1, GapWidth L150, Overlap L0, VaryByCategories B-1, HasSeriesLines B0, HasDropLines B0, HasHiLoLines B0, HasUpDownBars B0, HasRadarAxisLabels E440, Has3DShading B-1
+DoughnutHoleSize L50, FirstSliceAngle L0, BubbleScale L100, SizeRepresents L1, ShowNegativeBubbles B0, SplitType L1, SplitValue D2, SecondPlotSize L75
+E1004
+E1004
+E1004
+E1004
+E5
+E5
+Index L1, AxisGroup L1, GapWidth L80, Overlap L-20, VaryByCategories B0, HasSeriesLines B-1, HasDropLines B-1, HasHiLoLines B-1, HasUpDownBars B-1, HasRadarAxisLabels E440, Has3DShading B-1
+DoughnutHoleSize L30, FirstSliceAngle L90, BubbleScale L50, SizeRepresents L1, ShowNegativeBubbles B0, SplitType L2, SplitValue D30, SecondPlotSize L40
+L0
+L0
+L0
+# 1
+L1
+Index L1, AxisGroup L1, GapWidth L150, Overlap L100, VaryByCategories B0, HasSeriesLines B0, HasDropLines B0, HasHiLoLines B0, HasUpDownBars B0, HasRadarAxisLabels E440, Has3DShading B-1
+DoughnutHoleSize L0, FirstSliceAngle L0, BubbleScale L100, SizeRepresents L1, ShowNegativeBubbles B0, SplitType L1, SplitValue D2, SecondPlotSize L75
+E1004
+E1004
+E1004
+E1004
+E5
+E5
+Index L1, AxisGroup L1, GapWidth L80, Overlap L-20, VaryByCategories B-1, HasSeriesLines B-1, HasDropLines B-1, HasHiLoLines B-1, HasUpDownBars B-1, HasRadarAxisLabels E440, Has3DShading B-1
+DoughnutHoleSize L30, FirstSliceAngle L90, BubbleScale L50, SizeRepresents L1, ShowNegativeBubbles B0, SplitType L2, SplitValue D30, SecondPlotSize L40
+L0
+L0
+L0
+# 76
+L1
+Index L1, AxisGroup L1, GapWidth L150, Overlap L100, VaryByCategories B0, HasSeriesLines B0, HasDropLines B0, HasHiLoLines B0, HasUpDownBars B0, HasRadarAxisLabels E440, Has3DShading B-1
+DoughnutHoleSize L0, FirstSliceAngle L0, BubbleScale L100, SizeRepresents L1, ShowNegativeBubbles B0, SplitType L1, SplitValue D2, SecondPlotSize L75
+E1004
+E1004
+E1004
+E1004
+E5
+E5
+Index L1, AxisGroup L1, GapWidth L80, Overlap L-20, VaryByCategories B-1, HasSeriesLines B-1, HasDropLines B-1, HasHiLoLines B-1, HasUpDownBars B-1, HasRadarAxisLabels E440, Has3DShading B-1
+DoughnutHoleSize L30, FirstSliceAngle L90, BubbleScale L50, SizeRepresents L1, ShowNegativeBubbles B0, SplitType L2, SplitValue D30, SecondPlotSize L40
+L0
+L0
+L0
+# -4169
+L1
+Index L1, AxisGroup L1, GapWidth L150, Overlap L100, VaryByCategories B0, HasSeriesLines B0, HasDropLines B0, HasHiLoLines B0, HasUpDownBars B0, HasRadarAxisLabels E440, Has3DShading B-1
+DoughnutHoleSize L0, FirstSliceAngle L0, BubbleScale L100, SizeRepresents L1, ShowNegativeBubbles B0, SplitType L1, SplitValue D2, SecondPlotSize L75
+E1004
+E1004
+E1004
+E1004
+E5
+E5
+Index L1, AxisGroup L1, GapWidth L80, Overlap L-20, VaryByCategories B-1, HasSeriesLines B-1, HasDropLines B-1, HasHiLoLines B-1, HasUpDownBars B-1, HasRadarAxisLabels E440, Has3DShading B-1
+DoughnutHoleSize L30, FirstSliceAngle L90, BubbleScale L50, SizeRepresents L1, ShowNegativeBubbles B0, SplitType L2, SplitValue D30, SecondPlotSize L40
+L0
+L0
+L0
+# 15
+L1
+Index L1, AxisGroup L1, GapWidth L150, Overlap L100, VaryByCategories B0, HasSeriesLines B0, HasDropLines B0, HasHiLoLines B0, HasUpDownBars B0, HasRadarAxisLabels E440, Has3DShading B-1
+DoughnutHoleSize L0, FirstSliceAngle L0, BubbleScale L100, SizeRepresents L1, ShowNegativeBubbles B0, SplitType L1, SplitValue D2, SecondPlotSize L75
+E1004
+E1004
+E1004
+E1004
+E5
+E5
+Index L1, AxisGroup L1, GapWidth L80, Overlap L-20, VaryByCategories B-1, HasSeriesLines B-1, HasDropLines B-1, HasHiLoLines B-1, HasUpDownBars B-1, HasRadarAxisLabels E440, Has3DShading B-1
+DoughnutHoleSize L30, FirstSliceAngle L90, BubbleScale L50, SizeRepresents L1, ShowNegativeBubbles B0, SplitType L2, SplitValue D30, SecondPlotSize L40
+L0
+L0
+L0
+# -4151
+L1
+Index L1, AxisGroup L1, GapWidth L150, Overlap L100, VaryByCategories B0, HasSeriesLines B0, HasDropLines B0, HasHiLoLines B0, HasUpDownBars B0, HasRadarAxisLabels B-1, Has3DShading B-1
+DoughnutHoleSize L0, FirstSliceAngle L0, BubbleScale L100, SizeRepresents L1, ShowNegativeBubbles B0, SplitType L1, SplitValue D2, SecondPlotSize L75
+E1004
+E1004
+E1004
+E1004
+E5
+E5
+Index L1, AxisGroup L1, GapWidth L80, Overlap L-20, VaryByCategories B-1, HasSeriesLines B-1, HasDropLines B-1, HasHiLoLines B-1, HasUpDownBars B-1, HasRadarAxisLabels B-1, Has3DShading B-1
+DoughnutHoleSize L30, FirstSliceAngle L90, BubbleScale L50, SizeRepresents L1, ShowNegativeBubbles B0, SplitType L2, SplitValue D30, SecondPlotSize L40
+L0
+L0
+L0
+# 82
+L1
+Index L1, AxisGroup L1, GapWidth L150, Overlap L100, VaryByCategories B0, HasSeriesLines B0, HasDropLines B0, HasHiLoLines B0, HasUpDownBars B0, HasRadarAxisLabels B-1, Has3DShading B-1
+DoughnutHoleSize L0, FirstSliceAngle L0, BubbleScale L100, SizeRepresents L1, ShowNegativeBubbles B0, SplitType L1, SplitValue D2, SecondPlotSize L75
+E1004
+E1004
+E1004
+E1004
+E5
+E5
+Index L1, AxisGroup L1, GapWidth L80, Overlap L-20, VaryByCategories B-1, HasSeriesLines B-1, HasDropLines B-1, HasHiLoLines B-1, HasUpDownBars B-1, HasRadarAxisLabels B-1, Has3DShading B-1
+DoughnutHoleSize L30, FirstSliceAngle L90, BubbleScale L50, SizeRepresents L1, ShowNegativeBubbles B0, SplitType L2, SplitValue D30, SecondPlotSize L40
+L0
+L0
+L0
+# -4100
+L1
+Index L1, AxisGroup L1, GapWidth L150, Overlap L0, VaryByCategories B0, HasSeriesLines B0, HasDropLines B0, HasHiLoLines B0, HasUpDownBars B0, HasRadarAxisLabels E440, Has3DShading B-1
+DoughnutHoleSize L0, FirstSliceAngle L0, BubbleScale L100, SizeRepresents L1, ShowNegativeBubbles B0, SplitType L1, SplitValue D2, SecondPlotSize L75
+E1004
+E1004
+E1004
+E1004
+E5
+E5
+Index L1, AxisGroup L1, GapWidth L80, Overlap L-20, VaryByCategories B-1, HasSeriesLines B-1, HasDropLines B-1, HasHiLoLines B-1, HasUpDownBars B-1, HasRadarAxisLabels E440, Has3DShading B-1
+DoughnutHoleSize L30, FirstSliceAngle L90, BubbleScale L50, SizeRepresents L1, ShowNegativeBubbles B0, SplitType L2, SplitValue D30, SecondPlotSize L40
+L0
+L0
+L0
+# 54
+L1
+Index L1, AxisGroup L1, GapWidth L150, Overlap L0, VaryByCategories B0, HasSeriesLines B0, HasDropLines B0, HasHiLoLines B0, HasUpDownBars B0, HasRadarAxisLabels E440, Has3DShading B-1
+DoughnutHoleSize L0, FirstSliceAngle L0, BubbleScale L100, SizeRepresents L1, ShowNegativeBubbles B0, SplitType L1, SplitValue D2, SecondPlotSize L75
+E1004
+E1004
+E1004
+E1004
+E5
+E5
+Index L1, AxisGroup L1, GapWidth L80, Overlap L-20, VaryByCategories B-1, HasSeriesLines B-1, HasDropLines B-1, HasHiLoLines B-1, HasUpDownBars B-1, HasRadarAxisLabels E440, Has3DShading B-1
+DoughnutHoleSize L30, FirstSliceAngle L90, BubbleScale L50, SizeRepresents L1, ShowNegativeBubbles B0, SplitType L2, SplitValue D30, SecondPlotSize L40
+L0
+L0
+L0
+# 83
+L1
+Index L1, AxisGroup L1, GapWidth L150, Overlap L0, VaryByCategories B0, HasSeriesLines B0, HasDropLines B0, HasHiLoLines B0, HasUpDownBars B0, HasRadarAxisLabels E440, Has3DShading B-1
+DoughnutHoleSize L0, FirstSliceAngle L0, BubbleScale L100, SizeRepresents L1, ShowNegativeBubbles B0, SplitType L1, SplitValue D2, SecondPlotSize L75
+E1004
+E1004
+E1004
+E1004
+E5
+E5
+Index L1, AxisGroup L1, GapWidth L80, Overlap L-20, VaryByCategories B-1, HasSeriesLines B-1, HasDropLines B-1, HasHiLoLines B-1, HasUpDownBars B-1, HasRadarAxisLabels E440, Has3DShading B-1
+DoughnutHoleSize L30, FirstSliceAngle L90, BubbleScale L50, SizeRepresents L1, ShowNegativeBubbles B0, SplitType L2, SplitValue D30, SecondPlotSize L40
+L0
+L0
+L0
+# 98
+L1
+Index L1, AxisGroup L1, GapWidth L150, Overlap L0, VaryByCategories B0, HasSeriesLines B0, HasDropLines B0, HasHiLoLines B0, HasUpDownBars B0, HasRadarAxisLabels E440, Has3DShading B-1
+DoughnutHoleSize L0, FirstSliceAngle L0, BubbleScale L100, SizeRepresents L1, ShowNegativeBubbles B0, SplitType L1, SplitValue D2, SecondPlotSize L75
+E1004
+E1004
+E1004
+E1004
+E5
+E5
+Index L1, AxisGroup L1, GapWidth L80, Overlap L-20, VaryByCategories B-1, HasSeriesLines B-1, HasDropLines B-1, HasHiLoLines B-1, HasUpDownBars B-1, HasRadarAxisLabels E440, Has3DShading B-1
+DoughnutHoleSize L30, FirstSliceAngle L90, BubbleScale L50, SizeRepresents L1, ShowNegativeBubbles B0, SplitType L2, SplitValue D30, SecondPlotSize L40
+L0
+L0
+L0
+== Mixed
+# 4
+L51 | L4 | L51
+L-4111
+L2
+L1 | L2 | L1
+L2
+B-1 | B-1 | B0 | B-1
+$North | L1 | L3
+$South | L1 | L4
+$West | L2 | L3
+L1
+L1
+B-1
+L2
+L2 | L1 | L2
+# 65
+L51 | L65 | L51
+L-4111
+L2
+L1 | L2 | L1
+L2
+B-1 | B-1 | B0 | B-1
+$North | L1 | L3
+$South | L1 | L4
+$West | L2 | L3
+L1
+L1
+B-1
+L2
+L2 | L1 | L2
+# 1
+L51 | L1 | L51
+L-4111
+L2
+L1 | L2 | L1
+L2
+B-1 | B-1 | B0 | B-1
+$North | L1 | L3
+$South | L1 | L1
+$West | L2 | L3
+L1
+L0
+B-1
+L2
+L2 | L1 | L2
+# 57
+L51 | L57 | L51
+L-4111
+L2
+L1 | L2 | L1
+L2
+B-1 | B-1 | B0 | B-1
+$North | L1 | L3
+$South | L1 | L2
+$West | L2 | L3
+L1
+L0
+B-1
+E-1328086636
+L2
+E-1328086636
+E-1328086636
+L1 | L2 | L1
+# -4169
+L51 | L-4169 | L51
+L-4111
+L2
+L1 | L2 | L1
+L2
+B-1 | B-1 | B-1 | B-1
+$North | L1 | L3
+$South | L1 | L-4169
+$West | L2 | L3
+L1
+L0
+B-1
+L2
+L2 | L1 | L2
+# 72
+L51 | L72 | L51
+L-4111
+L2
+L1 | L2 | L1
+L2
+B-1 | B-1 | B-1 | B-1
+$North | L1 | L3
+$South | L1 | L-4169
+$West | L2 | L3
+L1
+L0
+B-1
+L2
+L2 | L1 | L2
+# 5
+L51 | L5 | L51
+L-4111
+L2
+L1 | L2 | L1
+L2
+B-1 | B-1 | B0 | B0
+$North | L1 | L3
+$South | L1 | L5
+$West | L2 | L3
+L1
+L0
+B0
+E-1328086636
+L2
+E-1328086636
+E-1328086636
+L1 | L2 | L1
+# -4120
+L51 | L-4120 | L51
+L-4111
+L2
+L1 | L2 | L1
+L2
+B-1 | B-1 | B0 | B0
+$North | L1 | L3
+$South | L1 | L-4120
+$West | L2 | L3
+L1
+L0
+B0
+E-1328086636
+L2
+E-1328086636
+E-1328086636
+L1 | L2 | L1
+# 15
+L15 | L15 | L15
+L15
+L1
+L1 | L2 | L1
+L2
+B-1 | B-1 | B0 | B-1
+$North | L1 | L-4169
+$South | L1 | L-4169
+$West | L2 | L-4169
+L0
+L0
+B-1
+L1
+L2 | L1 | L2
+# -4151
+L51 | L-4151 | L51
+L-4111
+L2
+L1 | L2 | L1
+L2
+B-1 | B-1 | B0 | B-1
+$North | L1 | L3
+$South | L1 | L-4151
+$West | L2 | L3
+L1
+L0
+B0
+E-1328086636
+L2
+E-1328086636
+E-1328086636
+L1 | L2 | L1
+# 52
+L52 | L52 | L52
+L52
+L1
+L1 | L2 | L1
+L2
+B-1 | B-1 | B0 | B-1
+$North | L1 | L3
+$South | L1 | L3
+$West | L2 | L3
+L2
+L0
+B-1
+L1
+L2 | L1 | L2
+# 54
+L54 | L54 | L54
+L54
+L1
+E1004
+L1 | L1 | L1
+L1
+B-1 | B-1 | B0 | B0
+$North | L1 | L-4100
+$South | L2 | L-4100
+$West | L3 | L-4100
+L0
+L0
+B0
+E1004
+L1
+E1004
+E1004
+L1 | L1 | L1
+# 83
+L83 | L83 | L83
+L83
+L1
+E1004
+L1 | L1 | L1
+L1
+B-1 | B-1 | B0 | B0
+$North | L1 | L-4103
+$South | L2 | L-4103
+$West | L3 | L-4103
+L0
+L0
+B0
+E1004
+L1
+E1004
+E1004
+L1 | L1 | L1
+# 88
+E-1328086636
+L51 | L51 | L51
+L51
+L1
+L1 | L2 | L1
+L2
+B-1 | B-1 | B0 | B-1
+$North | L1 | L3
+$South | L1 | L3
+$West | L2 | L3
+L2
+L0
+B-1
+L1
+L2 | L1 | L2
+== LooksSet
+MarkerStyle L1, MarkerSize L12, MarkerBackgroundColor L65535, MarkerForegroundColor L16711680, MarkerBackgroundColorIndex L6, MarkerForegroundColorIndex L5
+L8544277
+L8544277
+L0
+!-2147467259
+L12
+!-2147467259
+L12
+L255
+L-4142
+L-2
+L-4142
+L4
+L4
+L-4105
+L5
+B-1
+L65280
+L65280
+L4
+S3
+L1
+S0,25
+L-4115
+L7
+L-4142
+L0
+L-4105
+L8544277
+L197121
+L4
+S3,5
+L-4118
+L-4142
+L-4142
+L2017290
+L4
+L1
+L2017290
+L2017290
+L65535
+L6
+L-4142
+L0
+L-4105
+L8544277
+L-4125
+L2
+L2386713
+L0
+L11319979
+S0,4
+L8098170
+S-0,25
+S0,5
+L1
+L3
+L2
+L2
+L48
+L-4142
+L0
+B-1
+L16777215
+L2
+L255
+B-1
+L-1
+B-1
+S4
+S3
+E438
+$ChartGroup
+E438
+== Equations
+3;7;8.5;15 > 
+1000;5000;123456;7 > 
+0.0001;0.0003;0.0002;0.0007 > 
+1e10;3e10;2e10;2.5e10 > 
+-18.571;-40;-55.2;-80 > 
+100000;210000;290000;412345 > 
+$General
+B-1
+$0,00
+$
+$Mine
+B0
+$Mine
+$Trendline
+B0
+B0
+== Patterned
+L1971210 | L16777215 | L1971210 | L16777215
+L1971210 | L255 | L1971210 | L255
+L16711680 | L255 | L16711680 | L255 | L-4124
+I-4126 | L-4126 | L9 | L2 | L-1 | L16711680
+I-4125 | L-4125 | L7 | L2 | L-1 | L16711680
+I-4124 | L-4124 | L4 | L2 | L-1 | L16711680
+I17 | L17 | L3 | L2 | L-1 | L16711680
+I18 | L18 | L2 | L2 | L-1 | L16711680
+I-4128 | L-4128 | L13 | L2 | L-1 | L16711680
+I-4166 | L-4166 | L14 | L2 | L-1 | L16711680
+I-4121 | L-4121 | L15 | L2 | L-1 | L16711680
+I-4162 | L-4162 | L16 | L2 | L-1 | L16711680
+I9 | L9 | L17 | L2 | L-1 | L16711680
+I10 | L10 | L18 | L2 | L-1 | L16711680
+I11 | L11 | L19 | L2 | L-1 | L16711680
+I12 | L12 | L20 | L2 | L-1 | L16711680
+I13 | L13 | L21 | L2 | L-1 | L16711680
+I14 | L14 | L22 | L2 | L-1 | L16711680
+I15 | L15 | L23 | L2 | L-1 | L16711680
+I16 | L16 | L5 | L2 | L-1 | L16711680
+I1 | L1 | L-2 | L1 | L-1 | L16711680
+I-4105 | L-4105 | L-2 | L-2 | L-1 | L8544277
+I-4142 | L1 | L-2 | L1 | L0 | L-2
+I1 | L18 | L46
+I3 | L17 | L46
+I5 | L16 | L46
+I7 | L-4125 | L46
+I13 | L-4128 | L46
+I14 | L-4166 | L46
+I15 | L-4121 | L46
+I16 | L-4162 | L46
+I18 | L10 | L46
+I19 | L11 | L46
+I21 | L13 | L46
+I22 | L14 | L46
+I23 | L15 | L46
+I24 | L17 | L46
+I32 | L11 | L46
+I36 | L9 | L46
+I48 | L13 | L46
+== Formats
+$0.00 | $#.000 | $#.000 | $024 | B0
+$0,00 | $0,00 | $0,00 | $24,00 | B0
+$0,0 | $0,0 | $0,0 | $24,0 | B0
+$#,##0 | $#,##0 | $#,##0 | $24,0 | B0
+$#.##0 | $#.##0 | $#.##0 | $24 | B0
+$0% | $0% | $0% | $2400% | B0
+$General | $General | $Standard | $24 | B0
+E1004
+$Standard | $General | $Standard | $24 | B0
+$@ | $@ | $@ | $24 | B0
+$0;; | $0;; | $0;; | $24 | B0
+$[Red]0 | $[Red]0 | $[Rot]0 | $24 | B0
+E1004
+$[Rot]0 | $[Red]0 | $[Rot]0 | $24 | B0
+$x0 | $x0 | $x0 | $x24 | B0
+$TT.MM.JJJJ | $TT.mm.JJJJ | $\\T\\T.MM.\\J\\J\\J\\J | $TT.01.JJJJ | B0
+$dd.mm.yyyy | $dd.mm.yyyy | $TT.MM.JJJJ | $24.01.1900 | B0
+[D1,5;D3;D4,5;D6]
+[$1,5;$3;$4,5;$6]
+L-4105
+[$1,5;$word;$4,5;$6]
+[$1,5;$word;$4,5;$6]
+L3
+${1,1,1,1}
+$Data!$D$2:$D$5
+$=SERIES(Data!$B$1,Data!$A$2:$A$5,Data!$B$2:$B$5,1,Data!$D$2:$D$5)
+$Data!$C$2:$C$5
+== AllPatterns
+L1 | L18 | L14 | L2
+L2 | L18 | L14 | L2
+L3 | L17 | L14 | L2
+L4 | L-4124 | L14 | L2
+L5 | L16 | L14 | L2
+L6 | L16 | L14 | L2
+L7 | L-4125 | L14 | L2
+L8 | L-4126 | L14 | L2
+L9 | L-4126 | L14 | L2
+L10 | L-4126 | L14 | L2
+L11 | L-4126 | L14 | L2
+L12 | L-4126 | L14 | L2
+L13 | L-4128 | L14 | L2
+L14 | L-4166 | L14 | L2
+L15 | L-4121 | L14 | L2
+L16 | L-4162 | L14 | L2
+L17 | L9 | L14 | L2
+L18 | L10 | L14 | L2
+L19 | L11 | L14 | L2
+L20 | L12 | L14 | L2
+L21 | L13 | L14 | L2
+L22 | L14 | L14 | L2
+L23 | L15 | L14 | L2
+L24 | L17 | L14 | L2
+L25 | L-4121 | L14 | L2
+L26 | L-4162 | L14 | L2
+L27 | L14 | L14 | L2
+L28 | L13 | L14 | L2
+L29 | L12 | L14 | L2
+L30 | L11 | L14 | L2
+L31 | L12 | L14 | L2
+L32 | L11 | L14 | L2
+L33 | L16 | L14 | L2
+L34 | L15 | L14 | L2
+L35 | L15 | L14 | L2
+L36 | L9 | L14 | L2
+L37 | L17 | L14 | L2
+L38 | L13 | L14 | L2
+L39 | L9 | L14 | L2
+L40 | L13 | L14 | L2
+L41 | L13 | L14 | L2
+L42 | L9 | L14 | L2
+L43 | L9 | L14 | L2
+L44 | L14 | L14 | L2
+L45 | L13 | L14 | L2
+L46 | L14 | L14 | L2
+L47 | L13 | L14 | L2
+L48 | L13 | L14 | L2
+L49 | L11 | L14 | L2
+L50 | L12 | L14 | L2
+L51 | L15 | L14 | L2
+L52 | L13 | L14 | L2
+L53 | L-4162 | L14 | L2
+L54 | L13 | L14 | L2
+I-4126 | L9 | L-4126 | L1971210 | L1971210 | L1971210 | L16777215
+I-4125 | L7 | L-4125 | L1971210 | L1971210 | L1971210 | L16777215
+I-4124 | L4 | L-4124 | L1971210 | L1971210 | L1971210 | L16777215
+I17 | L3 | L17 | L1971210 | L1971210 | L1971210 | L16777215
+I18 | L2 | L18 | L1971210 | L1971210 | L1971210 | L16777215
+I16 | L5 | L16 | L1971210 | L1971210 | L1971210 | L16777215
+I9 | L17 | L9 | L1971210 | L1971210 | L1971210 | L16777215

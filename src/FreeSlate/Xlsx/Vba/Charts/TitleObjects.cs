@@ -28,16 +28,20 @@ abstract class ChartWords(ChartObject chart) : ChartPiece(chart)
     /// <summary>The size of its letters where nothing is said of them.</summary>
     protected virtual double Size => 10;
 
-    protected override IReadOnlyList<DrawingText> Texts => [Letters.TextIn(Book, Size, () => Text = Text)];
+    /// <summary>Whether they are bold then, as those of titles are.</summary>
+    protected virtual bool Bold => false;
 
-    /// <summary>How large the text is, by letters of a usual width: Excel measures them.</summary>
+    protected override IReadOnlyList<DrawingText> Texts => [Letters.TextIn(Book, Size, () => Text = Text, Bold)];
+
+    /// <summary>How large the text is with the room around it (measured: "Sold" in bold letters of 18 points is 39 by 25).</summary>
     protected (double Width, double Height) Extent
     {
         get
         {
-            var size = Letters.FontSize ?? Size;
+            // The name of the only series stands there without a title in the chart.
+            var (size, letters) = this is ChartTitleObject && !Chart.HasTitle ? (Size, Book.DrawingColors.Theme.MinorLatin) : (Letters.FontSize ?? Size, Letters.FamilyIn(Book));
             var lines = Text.Split('\n');
-            return (lines.Max(l => l.Length) * size * 0.52 + 14.4, lines.Length * size * 1.2 + 7.2);
+            return (lines.Max(l => WidthOf(l, letters, size, Bold)) + 7, lines.Length * LineOf(size) + 3);
         }
     }
 
@@ -64,6 +68,8 @@ abstract class ChartWords(ChartObject chart) : ChartPiece(chart)
         {
             if (value.ToInt32() == -4105)
                 o.Place = null;
+            else if (o.Place == null)
+                o.Move(null, null);
         });
     }
 
@@ -95,9 +101,16 @@ sealed class ChartTitleObject(ChartObject chart) : ChartWords(chart)
         t.Inherits(Shared);
     });
 
-    protected override string Named => "Title";
+    protected override string Named => In("Title", "Titel");
 
-    protected override string Text { get => Chart.TitleShown; set => Chart.Title = value; }
+    protected override AutomaticLook Automatic => new(null, null);
+
+    /// <summary>The words: of a cell what it says now, of a chart without a title the name of its only series, which it would have for one. No words are no title (measured).</summary>
+    protected override string Text
+    {
+        get => Chart.TitleFormula is { } cell ? ChartReferences.WordsOf(Sheet, cell) ?? Chart.TitleShown : !Chart.HasTitle && Chart.Series is [var only] ? new SeriesObject(Holder, only).Call("Name").ToText() : Chart.TitleShown;
+        set => Chart.Title = value.Length > 0 ? value : null;
+    }
 
     protected override string? Formula { get => Chart.TitleFormula; set => Chart.TitleFormula = value; }
 
@@ -105,9 +118,14 @@ sealed class ChartTitleObject(ChartObject chart) : ChartWords(chart)
 
     protected override double Size => 18;
 
+    protected override bool Bold => true;
+
     protected override ChartPlace? Place { get => Chart.TitlePlace; set => Chart.TitlePlace = value; }
 
-    protected override (double Left, double Top) Usual => (Math.Max(0, (Wide - Extent.Width) / 2 - Inset), 2);
+    protected override (double Left, double Top) Usual => (Math.Max(0, (Wide - Extent.Width) / 2 - Inset), Edge - Inset);
+
+    /// <summary>Where the title ends that stands above, counted from the edge of the chart.</summary>
+    internal double Bottom => Edge + Extent.Height;
 
     protected override IReadOnlyList<ShapeLook> Fills => [Chart.TitleLook];
 
@@ -130,9 +148,13 @@ sealed class AxisTitleObject(AxisObject axis) : ChartWords(axis.Holder)
 
     public override VbaObject? Parent => axis;
 
-    protected override string Named => "Axis Title";
+    protected override string Named => In("Text Axis ", "Text Achse ") + axis.Number.ToString(System.Globalization.CultureInfo.InvariantCulture);
 
-    protected override string Text { get => axis.Axis.Title ?? ""; set => axis.Axis.Title = value; }
+    protected override AutomaticLook Automatic => new(null, null);
+
+    protected override string Text { get => axis.Axis.TitleFormula is { } cell ? ChartReferences.WordsOf(Sheet, cell) ?? axis.Axis.Title ?? "" : axis.Axis.Title ?? ""; set => axis.Axis.Title = value.Length > 0 ? value : null; }
+
+    protected override bool Bold => true;
 
     protected override string? Formula { get => axis.Axis.TitleFormula; set => axis.Axis.TitleFormula = value; }
 
@@ -162,7 +184,9 @@ sealed class DisplayUnitObject(AxisObject axis) : ChartWords(axis.Holder)
 
     public override VbaObject? Parent => axis;
 
-    protected override string Named => "Display Units Label";
+    protected override string Named => In("Display Units Label", "Beschriftung der Anzeigeeinheiten");
+
+    protected override AutomaticLook Automatic => new(null, null);
 
     protected override string Text
     {
@@ -193,8 +217,9 @@ sealed class LegendObject(ChartObject chart) : ChartPiece(chart)
         DescribePiece(t, Has.Look | Has.Font | Has.Shadow | Has.Delete | Has.Properties);
         t.Property("Position As XlLegendPosition", o => o.Chart.LegendPlace != null ? -4161 : ChartChoices.LegendPlaces.Of(o.Chart.Legend ?? throw ExcelErrors.Failed()), (o, value) =>
         {
+            var place = ChartChoices.LegendPlaces.TryGet(value, out var known) ? known : throw DrawingErrors.Failed();
             o.Chart.LegendPlace = null;
-            o.Chart.Legend = ChartChoices.LegendPlaces.Get(value, "Position", "Legend");
+            o.Chart.Legend = place;
         });
         t.Property("IncludeInLayout As Boolean", o => !o.Chart.LegendOverlay, (o, value) => o.Chart.LegendOverlay = !value.ToBoolean());
         t.Property("Left As Double", o => o.Box.Left, (o, value) => o.Move(o.Box with { Left = value.ToDouble() }, false));
@@ -206,7 +231,9 @@ sealed class LegendObject(ChartObject chart) : ChartPiece(chart)
         t.Inherits(Shared);
     });
 
-    protected override string Named => "Legend";
+    protected override string Named => In("Legend", "Legende");
+
+    protected override AutomaticLook Automatic => new(null, null);
 
     protected override IReadOnlyList<ShapeLook> Fills => [Chart.LegendLook];
 
@@ -214,52 +241,85 @@ sealed class LegendObject(ChartObject chart) : ChartPiece(chart)
 
     protected override void Remove() => Chart.Legend = null;
 
-    /// <summary>What the legend shows: the names of the series, or of the points of a pie, by letters of a usual width.</summary>
+    /// <summary>What the legend shows: the names of the series, or of the points of a pie.</summary>
     internal static List<string> Entries(Chart chart)
     {
         var names = new List<string>();
-        if (chart.Series is [var only] && chart.Groups is [{ VariesColors: true }] && only.Kind is >= ChartKind.Pie and <= ChartKind.DoughnutExploded)
+        if (AreSlices(chart))
         {
-            names.AddRange(SeriesValues.Of(chart.Sheet, only, SeriesPart.Categories).Select(v => v.ToText()));
+            names.AddRange(SeriesValues.Of(chart.Sheet, chart.Series[0], SeriesPart.Categories).Select(v => v.ToText()));
             return names;
         }
         names.AddRange(chart.Series.Select(s => s.Name.Length > 0 ? s.Name : "Series 1"));
         foreach (var series in chart.Series)
-            names.AddRange(series.Trendlines.Select(line => line.Name ?? $"Linear ({series.Name})"));
+            names.AddRange(series.Trendlines.Select(line => line.Name ?? TrendlineObject.NameOf(chart.Sheet.Workbook, line, series.Name)));
         return names;
     }
 
-    /// <summary>The size of the legend, by letters of a usual width.</summary>
-    internal static (double Width, double Height) SizeOf(Chart chart, double wide, double high)
+    /// <summary>Whether the legend tells slices apart, not series.</summary>
+    internal static bool AreSlices(Chart chart) => chart.Groups is [{ VariesColors: true }, ..] && chart.Series is [{ Kind: >= ChartKind.Pie and <= ChartKind.DoughnutExploded }, ..];
+
+    /// <summary>The widths of the entries with their keys, and the height of a line of them.</summary>
+    (List<double> Widths, double Line) Letters()
     {
-        var size = chart.LegendText.FontSize ?? 9;
-        var names = Entries(chart);
-        var (most, count) = (names.Select(n => n.Length).DefaultIfEmpty(4).Max(), Math.Max(1, names.Count));
-        if (chart.Legend is LegendPosition.Bottom or LegendPosition.Top)
-        {
-            var all = names.Sum(n => n.Length * size * 0.52 + 24);
-            var rows = Math.Max(1, (int)Math.Ceiling(all / Math.Max(1, wide * 0.9)));
-            return (Math.Min(all, wide * 0.9), rows * size * 1.6 + 4);
-        }
-        return (Math.Min(most * size * 0.52 + 28, wide * 0.4), Math.Min(count * size * 1.8 + 4, high * 0.9));
+        var chart = Chart;
+        var size = chart.LegendText.FontSize ?? chart.Text.FontSize ?? (chart.IsPlain ? 10 : 9);
+        var letters = chart.LegendText.FamilyIn(Book);
+        var hidden = chart.HiddenLegendEntries;
+        var lines = !AreSlices(chart) && (chart.Series.Any(s => s.Kind is >= ChartKind.Line and <= ChartKind.Line3D or > ChartKind.Scatter and <= ChartKind.ScatterLinesMarkers or ChartKind.Radar or ChartKind.RadarMarkers || s.Trendlines.Count > 0));
+        var key = lines ? 24 : 0.9 * LineOf(size);
+        return ([.. Entries(chart).Where((_, i) => !hidden.Contains(i)).Select(n => key + WidthOf(n, letters, size)).DefaultIfEmpty(key)], LineOf(size));
     }
+
+    /// <summary>What stands between two lines of a legend.</summary>
+    const double Padding = 5.85;
+
+    /// <summary>The size of the legend, as it is drawn: the entries below one another at the side, else in rows (measured: vbaexcel3/12, Places).</summary>
+    internal (double Width, double Height) Extent
+    {
+        get
+        {
+            var (widths, line) = Letters();
+            if (Chart.Legend is not (LegendPosition.Bottom or LegendPosition.Top))
+                return (Math.Min(widths.Max() + 6, Wide / 3 + 3), Math.Min(widths.Count, Math.Max(1, Math.Floor((High - Head - 2 * Edge) / (line + Padding)))) * (line + Padding));
+            var room = Math.Max(1, Wide - 30);
+            if (widths.Sum() <= room)
+                return (Math.Min(1.2 * widths.Sum(), room), line + Padding);
+            var rows = (int)Math.Ceiling(widths.Count / Math.Max(1, Math.Floor(room / widths.Max())));
+            return (Math.Ceiling(widths.Count / (double)rows) * widths.Max(), rows * (line + Padding) - 1.5 * (rows - 1));
+        }
+    }
+
+    /// <summary>What a title takes above.</summary>
+    double Head => Chart.ShowsTitle && !Chart.TitleOverlay ? new ChartTitleObject(Holder).Bottom : 0;
 
     (double Left, double Top, double Width, double Height) Box
     {
         get
         {
-            var (width, height) = SizeOf(Chart, Wide, High);
+            var (width, height) = Extent;
             if (Chart.LegendPlace is { } said)
                 return InPoints(said, width, height);
+            var middle = (Head + High - height) / 2 - Inset;
             return Chart.Legend switch
             {
-                LegendPosition.Bottom => ((Wide - width) / 2 - Inset, High - height - 10, width, height),
-                LegendPosition.Top => ((Wide - width) / 2 - Inset, Chart.HasTitle ? 34 : 6, width, height),
-                LegendPosition.Left => (4, (High - height) / 2 - Inset, width, height),
-                LegendPosition.TopRight => (Wide - width - 12, 6, width, height),
-                _ => (Wide - width - 12, (High - height) / 2 - Inset, width, height),
+                LegendPosition.Bottom => ((Wide - width) / 2 - Inset, High - height - Edge - Inset, width, height),
+                LegendPosition.Top => ((Wide - width) / 2 - Inset, Head + Edge - Inset, width, height),
+                LegendPosition.Left => (Edge - Inset, middle, width, height),
+                LegendPosition.TopRight => (Wide - width - Edge - Inset, Head + Edge - Inset, width, height),
+                _ => (Wide - width - Edge - Inset, middle, width, height),
             };
         }
+    }
+
+    /// <summary>Where an entry stands: each a line and what lies between two further down, or in a row beside the one before.</summary>
+    internal (double Left, double Top, double Width, double Height) PlaceOf(int entry)
+    {
+        var (box, (widths, line)) = (Box, Letters());
+        var width = widths.ElementAtOrDefault(entry);
+        return Chart.Legend is LegendPosition.Bottom or LegendPosition.Top
+            ? (box.Left + widths.Take(entry).Sum() + (box.Width - widths.Sum()) / (widths.Count + 1) * (entry + 1), box.Top + Padding / 2, width, line)
+            : (box.Left + 1.5, box.Top + entry * (line + Padding) + Padding / 2, width, line);
     }
 
     void Move((double Left, double Top, double Width, double Height) box, bool sized) => Chart.LegendPlace = new ChartPlace(Part(box.Left + Inset, Wide), Part(box.Top + Inset, High),
@@ -287,7 +347,7 @@ sealed class LegendEntriesObject(LegendObject legend) : SheetPart(legend.Sheet)
         }
     }
 
-    VbaValue Find(VbaValue index) => ArgumentReading.Place(index, Shown.Count) is >= 0 and var place ? new LegendEntryObject(legend, Shown[place], place) : throw ExcelErrors.CannotGet("LegendEntries", "Legend");
+    VbaValue Find(VbaValue index) => ArgumentReading.Place(index, Shown.Count) is >= 0 and var place ? new LegendEntryObject(legend, Shown[place], place) : throw DrawingErrors.Failed();
 
     public static VbaValue Of(LegendObject legend, VbaArguments a) => new LegendEntriesObject(legend) is var all && a.Has(0) ? all.Find(a[0]) : all;
 
@@ -304,9 +364,15 @@ sealed class LegendEntryObject(LegendObject legend, int entry, int shown) : Char
         DescribePiece(t, Has.Font | Has.Delete);
         t.Get("Index As Long", o => o.Place + 1);
         t.Get("LegendKey As LegendKey", o => new LegendKeyObject(o));
-        t.Refused("Left, Top, Width, Height", "are what Excel measures of the letters of a legend");
+        t.Get("Left As Double", o => o.Box.Left);
+        t.Get("Top As Double", o => o.Box.Top);
+        t.Get("Width As Double", o => o.Box.Width);
+        t.Get("Height As Double", o => o.Box.Height);
         t.Inherits(Shared);
     });
+
+    /// <summary>Its place in a legend at the side, where the entries stand one below another; the size is that of its letters with the key.</summary>
+    (double Left, double Top, double Width, double Height) Box => legend.PlaceOf(shown);
 
     int Place => shown;
 
@@ -316,7 +382,7 @@ sealed class LegendEntryObject(LegendObject legend, int entry, int shown) : Char
 
     protected override IReadOnlyList<ShapeLook> Fills => [Chart.LegendLook];
 
-    protected override IReadOnlyList<DrawingText> Texts => [Chart.LegendText.TextIn(Book, 10)];
+    protected override IReadOnlyList<DrawingText> Texts => [Chart.LegendEntryText(entry).TextIn(Book, 10)];
 
     protected override void Remove() => Chart.HiddenLegendEntries = [.. Chart.HiddenLegendEntries, entry];
 
@@ -333,18 +399,24 @@ sealed class LegendKeyObject(LegendEntryObject entry) : ChartPiece(entry.Holder)
             "MarkerSize As Long", "MarkerStyle As XlMarkerStyle", "Smooth As Boolean" })
         {
             var member = name.Split(' ')[0];
-            t.Property(name, o => o.Series.Call(member), (o, value) => o.Series.Let(member, value));
+            t.Property(name, o => o.Told(member), (o, value) => o.Shown.Let(member, value));
         }
         t.Refused("PictureType, PictureUnit, PictureUnit2", "is not done for the fills of charts");
         t.Refused("Left, Top, Width, Height", "are what Excel measures of the letters of a legend");
         t.Inherits(Shared);
     });
 
-    SeriesObject Series => Chart.Series is var all && entry.Entry < all.Count ? new SeriesObject(Holder, all[entry.Entry]) : throw ExcelErrors.Failed();
+    /// <summary>What the key stands for: a series, or a slice.</summary>
+    ChartPiece Shown => LegendObject.AreSlices(Chart) ? new PointObject(new SeriesObject(Holder, Chart.Series[0]), entry.Entry)
+        : Chart.Series is var all && entry.Entry < all.Count ? new SeriesObject(Holder, all[entry.Entry]) : throw ExcelErrors.Failed();
+
+    VbaValue Told(string member) => Shown is PointObject && member is "Smooth" || ChartGroupObject.TypeOf(Chart.Kind) == -4103 && member is "Smooth" or "MarkerStyle" ? throw DrawingErrors.Failed() : Shown.Call(member);
+
+    protected override AutomaticLook Automatic => Shown.Untold;
 
     public override VbaObject? Parent => entry;
 
-    protected override IReadOnlyList<ShapeLook> Fills => Chart.Series is var all && entry.Entry < all.Count ? [all[entry.Entry].Look] : [];
+    protected override IReadOnlyList<ShapeLook> Fills => LegendObject.AreSlices(Chart) ? [Chart.Series[0].Point(entry.Entry).Look] : Chart.Series is var all && entry.Entry < all.Count ? [all[entry.Entry].Look] : [];
 
     protected override void Remove() => Chart.HiddenLegendEntries = [.. Chart.HiddenLegendEntries, entry.Entry];
 

@@ -2,6 +2,7 @@ using System.Globalization;
 using FreeSlate.Vba;
 using FreeSlate.Xlsx.Charts;
 using FreeSlate.Xlsx.Formulas;
+using NumberFormat = FreeSlate.Xlsx.Formats.NumberFormat;
 
 namespace FreeSlate.Xlsx.Vba;
 
@@ -44,20 +45,48 @@ static class ChartReferences
     }
 
     /// <summary>A reference of a chart as a property gives it, with an equals sign.</summary>
-    public static string Told(Worksheet sheet, string formula, ReferenceStyle style)
+    public static string Told(Worksheet sheet, string formula, ReferenceStyle style, bool local = false)
     {
         var text = "=" + formula.TrimStart('=');
         if (style == ReferenceStyle.A1)
             return text;
         try
         {
-            return sheet.Workbook.Sheets.FirstOrDefault(s => s.HasCells) is { } any ? any.ConvertFormula(text, ReferenceStyle.A1, ReferenceStyle.R1C1) : text;
+            return sheet.Workbook.Sheets.FirstOrDefault(s => s.HasCells) is { } any ? any.ConvertFormula(text, ReferenceStyle.A1, ReferenceStyle.R1C1) is var numbered && local ? Localized(sheet.Workbook.Culture, numbered) : numbered : text;
         }
         catch (Exception e) when (e is FormatException or ArgumentException or InvalidOperationException)
         {
             return text;
         }
     }
+
+    /// <summary>A reference by numbers with the letters of a language: Data!R1C2 is Data!Z1S2 in German. Names of sheets in quotes stay as they are.</summary>
+    static string Localized(Culture culture, string text)
+    {
+        if (culture.RowLetter == 'R' && culture.ColumnLetter == 'C')
+            return text;
+        var written = text.ToCharArray();
+        for (var (i, quoted) = (1, false); i < text.Length; i++)
+        {
+            if (text[i] == '\'')
+                quoted = !quoted;
+            if (quoted || text[i] is not ('R' or 'C') || i + 1 == text.Length || !char.IsAsciiDigit(text[i + 1]))
+                continue;
+            if (text[i] == 'R' ? !char.IsLetterOrDigit(text[i - 1]) : text[i - 1] is '!' or ':' or '=' or ',' or '(' || char.IsAsciiDigit(text[i - 1]))
+                written[i] = text[i] == 'R' ? culture.RowLetter : culture.ColumnLetter;
+        }
+        return new string(written);
+    }
+
+    /// <summary>A number format a macro gives to a piece of a chart. Unlike those of cells it has the separators of the program's language beside the English words, though the property is named without a word of that (measured: "0.0" is one of thousands in German).</summary>
+    public static string FormatGiven(VbaValue value, Workbook book, string type) => NumberFormat.FromMixed(value.ToText(), book.Culture) ?? throw ExcelErrors.CannotSet("NumberFormat", type);
+
+    /// <summary>The same told.</summary>
+    public static string FormatTold(string code, Workbook book) => NumberFormat.ToMixed(code, book.Culture);
+
+    /// <summary>What the first of the cells of a reference says now; null where it leads to none.</summary>
+    public static string? WordsOf(Worksheet sheet, string reference) =>
+        ChartCells.Of(sheet, reference) is { } cells ? cells.Read(false).Filled is [var first, ..] ? ChartCells.Text(first, sheet.Workbook) : "" : null;
 
     /// <summary>Turns the letters of a piece: a number of degrees, upward, downward, one beneath the other.</summary>
     public static void Turn(ChartText text, VbaValue value, string type)
@@ -83,7 +112,7 @@ static class ChartReferences
                 text.Rotation = degrees;
                 break;
             default:
-                throw ExcelErrors.CannotSet("Orientation", type);
+                throw type == "TickLabels" ? DrawingErrors.Failed() : ExcelErrors.CannotSet("Orientation", type);
         }
     }
 
@@ -148,18 +177,49 @@ static class SeriesValues
     static string? FormulaOf(ChartSeries series, SeriesPart part) => part switch { SeriesPart.Values => series.Values, SeriesPart.Categories => series.Categories, _ => series.Sizes };
 
     /// <summary>The values, categories or sizes a series shows, those it says itself included; numbers from 1 for categories where it has none.</summary>
-    public static IReadOnlyList<VbaValue> Of(Worksheet sheet, ChartSeries series, SeriesPart part)
+    /// <param name="told">Whether they are wanted as macros are told them: numbers among the categories as the texts one sees, errors but #N/A among the values as 0.</param>
+    /// <param name="whole">Whether the categories that are filtered out are among them.</param>
+    public static IReadOnlyList<VbaValue> Of(Worksheet sheet, ChartSeries series, SeriesPart part, bool told = false, bool whole = false)
+    {
+        var all = All(sheet, series, part, told);
+        return !whole && series.Holder.FilteredCategories is { Count: > 0 } left ? [.. all.Where((_, i) => !left.Contains(i))] : all;
+    }
+
+    /// <summary>Whether none of the cells of a series shows: Excel leaves it out of the series then (measured: vbaexcel3/11, OddCells).</summary>
+    public static bool AreHidden(Worksheet sheet, ChartSeries series) => !series.Holder.ShowsHiddenCells && series.Values is { } formula && ChartCells.Of(sheet, formula) is { } cells && (cells.Hides(true) || cells.Hides(false));
+
+    static IReadOnlyList<VbaValue> All(Worksheet sheet, ChartSeries series, SeriesPart part, bool told)
     {
         if (series.Literal(part) is var (numbers, points))
-            return [.. points.Select(p => p == null ? default : numbers && double.TryParse(p, NumberStyles.Float, CultureInfo.InvariantCulture, out var number) ? (VbaValue)number : (VbaValue)p)];
+            return [.. points.Select(p => p == null ? default : told && part == SeriesPart.Categories && double.TryParse(p, NumberStyles.Float, CultureInfo.InvariantCulture, out var written)
+                ? (VbaValue)written.ToString(sheet.Workbook.Culture.Name.StartsWith("de", StringComparison.OrdinalIgnoreCase) ? CultureInfo.GetCultureInfo("de-DE") : CultureInfo.InvariantCulture) : numbers && double.TryParse(p, NumberStyles.Float, CultureInfo.InvariantCulture, out var number) ? (VbaValue)number : (VbaValue)p)];
         if (FormulaOf(series, part) is not { } formula || ChartCells.Of(sheet, formula) is not { } cells)
-            return part == SeriesPart.Categories ? [.. Enumerable.Range(1, Math.Max(1, Of(sheet, series, SeriesPart.Values).Count)).Select(i => (VbaValue)i.ToString(CultureInfo.InvariantCulture))] : [];
-        cells = cells.Read(true);
+            return part == SeriesPart.Categories ? [.. Enumerable.Range(1, Math.Max(1, All(sheet, series, SeriesPart.Values, false).Count)).Select(i => (VbaValue)i.ToString(CultureInfo.InvariantCulture))] : [];
+        // Names of several levels are told in one text for each point (measured: "Q1 24").
+        if (part == SeriesPart.Categories && cells is { IsPlain: true, IsBlock: true })
+        {
+            var down = ChartCells.Of(sheet, series.Values) is not { Down: false };
+            var levels = Enumerable.Range(0, cells.Lines(down)).Select(line => cells.Read(!series.Holder.ShowsHiddenCells, down, line)).ToList();
+            var names = new string[Math.Clamp(levels[0].Count, 0, 1 << 20)];
+            Array.Fill(names, "");
+            foreach (var level in levels)
+            {
+                foreach (var held in level.Filled.Where(h => h.Index < names.Length))
+                    names[held.Index] += (names[held.Index].Length > 0 ? " " : "") + ChartCells.Text(held, sheet.Workbook);
+            }
+            return [.. names.Select(n => (VbaValue)n)];
+        }
+        cells = cells.Read(!series.Holder.ShowsHiddenCells);
         var made = new VbaValue[Math.Clamp(cells.Count, 0, 1 << 20)];
+        // Names that are numbers throughout are told as such (measured: vbaexcel3/11, Formats, and 12, Uneven).
+        told &= part != SeriesPart.Categories || cells.Filled.Count < cells.Count || cells.Filled.Exists(h => h.Value.Kind != ValueKind.Number);
+        if (told && part == SeriesPart.Categories)
+            Array.Fill(made, "");
         foreach (var held in cells.Filled)
         {
             if (held.Index < made.Length)
-                made[held.Index] = held.Value.Kind == ValueKind.Number ? held.Value.Number : held.Value.Kind == ValueKind.Error && part == SeriesPart.Values ? default : ChartCells.Text(held, sheet.Workbook);
+                made[held.Index] = held.Value.Kind == ValueKind.Number && !(told && part == SeriesPart.Categories) ? held.Value.Number : part == SeriesPart.Values && held.Value.Kind == ValueKind.Logical ? held.Value.Number
+                    : held.Value.Kind == ValueKind.Error && part == SeriesPart.Values ? held.Value.Error == CellError.NotAvailable ? VbaValue.Empty : 0.0 : ChartCells.Text(held, sheet.Workbook);
         }
         return made;
     }
@@ -170,5 +230,5 @@ static class SeriesValues
 
     /// <summary>The number format of the first cell a series shows.</summary>
     public static string FormatOf(Worksheet sheet, ChartSeries? series, SeriesPart part) =>
-        series != null && FormulaOf(series, part) is { } formula && ChartCells.Of(sheet, formula) is { } cells ? cells.Read(true).FirstFormat : "General";
+        series != null && FormulaOf(series, part) is { } formula && ChartCells.Of(sheet, formula) is { } cells ? cells.Read(!series.Holder.ShowsHiddenCells).FirstFormat : "General";
 }

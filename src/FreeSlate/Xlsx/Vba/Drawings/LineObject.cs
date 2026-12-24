@@ -11,7 +11,7 @@ sealed class LineObject(VbaObject owner, LookPlaces places, bool ends = false) :
 {
     public static readonly VbaType Described = VbaType.Of<LineObject>("LineFormat", t =>
     {
-        t.Property("Visible As MsoTriState", o => o.Tri(p => Line(p).Visible), (o, value) =>
+        t.Property("Visible As MsoTriState", o => o.Tri(p => o.Places.LineOf(p) != null || Line(p).Visible), (o, value) =>
         {
             var on = Flag(value);
             o.Each(p => Line(p).Visible = on);
@@ -20,22 +20,28 @@ sealed class LineObject(VbaObject owner, LookPlaces places, bool ends = false) :
         t.Property("BackColor As ColorFormat", o => o.Back, (o, value) => o.Back.Take(value));
         t.Set("ForeColor As ColorFormat", (o, value) => o.Fore.Take(value));
         t.Set("BackColor As ColorFormat", (o, value) => o.Back.Take(value));
-        t.Property("Weight As Single", o => o.Number(p => Line(p).Weight), (o, value) =>
+        t.Property("Weight As Single", o => o.Number(p => o.Places.LineOf(p) is { } usual ? usual.Line == null ? null : p.Properties?.Element(Dml.A + "ln")?.Attribute("w") != null ? Line(p).Weight : usual.Weight : Line(p) is { Visible: true } line || o.Places.Automatic == null ? Line(p).Weight : null), (o, value) =>
         {
             var width = Within(value, 0, 1584);
-            o.Each(p => Line(p).Weight = width);
+            o.Each(p =>
+            {
+                // A piece of a chart gets a line by its width (measured: vbaexcel3/12, Areas).
+                if (o.Places.Automatic != null && o.Places.LineOf(p) == null && !Line(p).Visible)
+                    Line(p).Visible = true;
+                Line(p).Weight = width;
+            });
         });
-        t.Property("DashStyle As MsoLineDashStyle", o => o.Choice(p => Line(p).Dash ?? MixedChoice), (o, value) =>
+        t.Property("DashStyle As MsoLineDashStyle", o => o.Choice(p => o.Places.LineOf(p) is { } usual ? usual.Line == null ? MixedChoice : Line(p).Dash ?? 1 : o.Places.Automatic != null && !Line(p).Visible ? MixedChoice : Line(p).Dash ?? MixedChoice), (o, value) =>
         {
             var number = Whole(value, 1, LineFormat.DashCount);
             o.Each(p => Line(p).Dash = number);
         });
-        t.Property("Style As MsoLineStyle", o => o.Choice(p => Line(p).Compound ?? MixedChoice), (o, value) =>
+        t.Property("Style As MsoLineStyle", o => o.Choice(p => o.Places.LineOf(p) is { } usual ? usual.Line == null ? MixedChoice : Line(p).Compound ?? 1 : o.Places.Automatic != null && !Line(p).Visible ? MixedChoice : Line(p).Compound ?? MixedChoice), (o, value) =>
         {
             var number = Whole(value, 1, LineFormat.CompoundCount);
             o.Each(p => Line(p).Compound = number);
         });
-        t.Property("Transparency As Single", o => o.Number(p => Line(p).Transparency), (o, value) =>
+        t.Property("Transparency As Single", o => o.Number(p => o.Places.LineOf(p) != null || o.Places.Automatic != null && !Line(p).Visible ? null : Line(p).Transparency), (o, value) =>
         {
             var part = Within(value, 0, 1);
             o.Each(p => Line(p).Transparency = part);
@@ -74,7 +80,7 @@ sealed class LineObject(VbaObject owner, LookPlaces places, bool ends = false) :
 
     bool Ends => ends;
 
-    ColorObject Fore => new(this, Places, p => Line(p).Fore);
+    ColorObject Fore => new(this, Places, p => Line(p).Fore, automatic: p => Places.LineOf(p) is { } usual ? (true, usual.Line) : Places.Automatic != null && !Line(p).Visible ? (true, 0xFFFFFF) : (false, null));
 
     ColorObject Back => new(this, Places, p => Line(p).Back);
 

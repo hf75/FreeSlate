@@ -38,13 +38,24 @@ public sealed partial class ChartText
     /// <param name="book">The workbook.</param>
     /// <param name="size">The size of letters nothing is said of.</param>
     /// <param name="write">Writes the text out that the chart makes up; null for pieces that have none of their own.</param>
-    internal DrawingText TextIn(Workbook book, double size, Action? write = null) => TextOf(owner, book, size, 1, write);
+    /// <param name="bold">Whether those letters are bold.</param>
+    internal DrawingText TextIn(Workbook book, double size, Action? write = null, bool bold = false) => TextOf(owner, book, size, 1, write, bold);
+
+    /// <summary>The font latin letters of the piece are written in: its own, that of the chart, or the theme's.</summary>
+    internal string FamilyIn(Workbook book)
+    {
+        var (piece, theme) = (owner(), book.DrawingColors.Theme);
+        var ns = piece.Name.Namespace;
+        var said = new[] { piece.Element(ns + "tx")?.Element(ns + "rich"), piece.Element(ns + "txPr"), piece.Ancestors().LastOrDefault()?.Element(ns + "txPr") }
+            .Select(body => (string?)body?.Descendants(A + "latin").FirstOrDefault()?.Attribute("typeface")).FirstOrDefault(family => family is { Length: > 0 });
+        return said != null && theme.ResolveTypeface(said) is { Length: > 0 } own ? own : theme.MinorLatin;
+    }
 
     /// <summary>The texts of all pieces that take these letters over, the chart's own first.</summary>
     internal IReadOnlyList<DrawingText> TextsIn(Workbook book) =>
         [TextIn(book, 10), .. (Pieces?.Invoke() ?? []).Select(p => TextOf(() => p.Piece, book, 10 * p.Size, p.Size, null))];
 
-    DrawingText TextOf(Func<XElement> piece, Workbook book, double size, double scale, Action? write)
+    DrawingText TextOf(Func<XElement> piece, Workbook book, double size, double scale, Action? write, bool bold = false)
     {
         XElement? Body()
         {
@@ -52,13 +63,15 @@ public sealed partial class ChartText
             var ns = element.Name.Namespace;
             return element.Element(ns + "tx")?.Element(ns + "rich") ?? element.Element(ns + "txPr");
         }
+        // The chart's own letters are those of its root.
+        XElement? Above() => piece().Ancestors().LastOrDefault() is { } root ? root.Element(root.Name.Namespace + "txPr")?.Element(A + "p")?.Element(A + "pPr")?.Element(A + "defRPr") : null;
         return new DrawingText(book, Body, () =>
         {
             if (Body() is { } there)
                 return there;
             _ = Looks(piece(), true).Count();
             return Body() ?? throw new InvalidOperationException("This piece of the chart has no text.");
-        }, change) { UsualSize = size, Scale = scale, Charted = true, WriteOut = write };
+        }, change) { UsualSize = size, UsualBold = bold, Scale = scale, Charted = true, WriteOut = write, Above = (Above, size >= 18 ? 1.2 : 1) };
     }
 }
 
@@ -91,6 +104,13 @@ public sealed partial class Chart
         }
     }
 
+    /// <summary>Whether values beyond the end of their axis show their labels (Excel's ShowDataLabelsOverMaximum): in charts of 2007, which say nothing of it, they do.</summary>
+    internal bool LabelsBeyond
+    {
+        get => Flag(Body, "showDLblsOverMax", true);
+        set => Change(() => Set(Body, "showDLblsOverMax", value, ChartXml.Body));
+    }
+
     /// <summary>Gives the chart the title Excel makes: the name of the only series, else words that ask for one.</summary>
     internal void MakeTitle()
     {
@@ -103,10 +123,13 @@ public sealed partial class Chart
         }
         Change(() =>
         {
-            Put(Body, ChartMarkup.Parse(ChartMarkup.Title()), ChartXml.Body);
+            Put(Body, Made(ChartMarkup.Title()), ChartXml.Body);
             Set(Body, "autoTitleDeleted", false, ChartXml.Body);
         });
     }
+
+    /// <summary>Whether a title stands above: the chart's own, or the name of its only series, which Excel shows of itself until somebody takes it away; macros learn of none then (measured: vbaexcel3/12, Titles).</summary>
+    internal bool ShowsTitle => HasTitle || !Extended && !Flag(Body, "autoTitleDeleted", false) && Series is [{ IsNamed: true }];
 
     /// <summary>The words the title shows, those Excel makes up included.</summary>
     internal string TitleShown => Title ?? ExtendedMarkup.TitleWords(Sheet.Workbook.Culture, false);

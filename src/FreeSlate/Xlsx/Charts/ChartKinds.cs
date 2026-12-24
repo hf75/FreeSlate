@@ -22,10 +22,10 @@ static class ChartKinds
         or ChartKind.Area or ChartKind.AreaStacked or ChartKind.AreaPercent or >= ChartKind.Scatter and <= ChartKind.ScatterLinesMarkers;
 
     /// <summary>A series made anew in another kind: it keeps its name, its color where that is not the one of its place, its labels, trend lines and error bars.</summary>
-    static XElement Reshape(ChartSeries series, ChartKind kind, int points)
+    static XElement Reshape(Chart chart, ChartSeries series, ChartKind kind, int points)
     {
         var old = series.Element;
-        var made = ChartMarkup.Parse(ChartMarkup.Series(kind, series.Source, (int)(Number(old, "order") ?? 0), points));
+        var made = chart.Made(ChartMarkup.Series(kind, series.Source, (int)(Number(old, "order") ?? 0), points));
         if (old.Element(C + "tx") is { } name)
             Put(made, new XElement(name), Series);
         var target = ChartMarkup.Parse(ChartMarkup.Group(kind, [], "1", "2"));
@@ -35,6 +35,12 @@ static class ChartKinds
             var usual = ChartMarkup.Parse(ChartMarkup.Accent(series.Index)).ToString();
             foreach (var painted in made.Descendants(A + "solidFill").Where(f => f.ToString() == usual).ToList())
                 painted.ReplaceWith(new XElement(fill));
+        }
+        // A plain series says nothing of its color but the one it was given.
+        if (chart.IsPlain && series.Color is { } own && !ChartMarkup.IsPie(kind))
+        {
+            var line = target.Name.LocalName is "lineChart" or "scatterChart" or "radarChart" && kind != ChartKind.RadarFilled;
+            Put(made, new XElement(C + "spPr", line ? new XElement(A + "ln", ShapeColors.Fill(own)) : ShapeColors.Fill(own)), Series);
         }
         var plain = target.Name.LocalName is "barChart" or "lineChart" or "areaChart" or "scatterChart" or "bubbleChart";
         if (old.Element(C + "dLbls") is { } labels && target.Name.LocalName is not ("surfaceChart" or "surface3DChart"))
@@ -92,7 +98,7 @@ static class ChartKinds
         {
             var plot = chart.Plot;
             var source = ChartSource.Of(chart.Sheet, series.Select(s => s.Source));
-            var made = ChartMarkup.Parse(ChartMarkup.PlotArea(kind, source));
+            var made = chart.Made(ChartMarkup.PlotArea(kind, source));
             // Each series in the shape of the new kind, where the new plot area has one for it.
             var places = made.Descendants(C + "ser").ToList();
             for (var i = 0; i < places.Count; i++)
@@ -100,7 +106,7 @@ static class ChartKinds
                 // The volume of a stock chart is columns, whatever the rest is.
                 var shape = KindOf(places[i].Parent!) is var own && ChartMarkup.IsStock(kind) && own == ChartKind.Column ? own : kind;
                 if (!ChartMarkup.IsStock(kind))
-                    places[i].ReplaceWith(Reshape(series[i], shape, source.Points));
+                    places[i].ReplaceWith(Reshape(chart, series[i], shape, source.Points));
             }
             foreach (var values in new[] { false, true })
             {
@@ -117,6 +123,9 @@ static class ChartKinds
                     Set(kept, "axPos", Val(fresh, "axPos"), Axis);
                     if (fresh.Element(C + "crossBetween") != null)
                         Set(kept, "crossBetween", Val(fresh, "crossBetween"), Axis);
+                    // What is seen from above tells no heights.
+                    if (values && kind is (ChartKind.Contour or ChartKind.ContourWireframe))
+                        Set(kept, "tickLblPos", "none", Axis);
                     if (kept.Element(C + "numFmt") is { } format && (string?)format.Attribute("sourceLinked") is "1" && fresh.Element(C + "numFmt") is { } usual)
                         format.ReplaceWith(new XElement(usual));
                     fresh.ReplaceWith(kept);
@@ -138,7 +147,10 @@ static class ChartKinds
             foreach (var name in new[] { "view3D", "floor", "sideWall", "backWall" })
                 body.Elements(C + name).Remove();
             if (ChartMarkup.View(kind) is { Length: > 0 } view)
-                plot.AddBeforeSelf(XElement.Parse($"<r xmlns:c=\"{ChartMarkup.C}\" xmlns:a=\"{ChartMarkup.A}\">{view}</r>").Elements());
+            {
+                var sides = XElement.Parse($"<r xmlns:c=\"{ChartMarkup.C}\" xmlns:a=\"{ChartMarkup.A}\">{view}</r>");
+                plot.AddBeforeSelf((chart.IsPlain ? ChartMarkup.Plainly(sides) : sides).Elements());
+            }
         }, true);
     }
 
@@ -155,7 +167,9 @@ static class ChartKinds
             Convert(chart, kind, chart.Series);
             return;
         }
-        if (!Combines(kind) || !others.TrueForAll(o => Combines(o.Kind)))
+        // Bars, bubbles and nets go to second axes among themselves.
+        var alike = kind is ChartKind.Bar or ChartKind.BarStacked or ChartKind.BarPercent or ChartKind.Bubble or >= ChartKind.Radar and <= ChartKind.RadarFilled && others.TrueForAll(o => o.Kind is >= ChartKind.Bar and <= ChartKind.Bar3DPercent == kind is >= ChartKind.Bar and <= ChartKind.Bar3DPercent && ElementOf(o.Kind) == ElementOf(kind));
+        if (!alike && (!Combines(kind) || !others.TrueForAll(o => Combines(o.Kind))))
             throw new InvalidOperationException($"Some chart types cannot be combined with other chart types: {(Combines(kind) ? others.Find(o => !Combines(o.Kind))!.Kind : kind)}.");
         if (second && others.TrueForAll(o => o.OnSecondAxis))
             throw new InvalidOperationException("A chart needs a series on its first axes.");
@@ -165,10 +179,10 @@ static class ChartKinds
             var plot = chart.Plot;
             var name = ElementOf(kind);
             var moved = series.Element;
-            var fresh = ChartMarkup.Parse(ChartMarkup.Group(kind, [], "1", "2"));
+            var fresh = chart.Made(ChartMarkup.Group(kind, [], "1", "2"));
             var shaped = moved.Parent!.Name.LocalName == name && was.ToString().Replace("Stacked", "", StringComparison.Ordinal).Replace("Percent", "", StringComparison.Ordinal) == kind.ToString().Replace("Stacked", "", StringComparison.Ordinal).Replace("Percent", "", StringComparison.Ordinal)
-                ? new XElement(moved) : Reshape(series, kind, points);
-            var ids = Axes(chart, second, series);
+                ? new XElement(moved) : Reshape(chart, series, kind, points);
+            var ids = Axes(chart, second, series, kind);
             var target = GroupsOf(chart).FirstOrDefault(g => g.Name.LocalName == name && AxesOf(g).SequenceEqual(ids));
             if (target == null)
             {
@@ -189,7 +203,7 @@ static class ChartKinds
             {
                 Set(target, "grouping", grouping, Group);
                 if (name == "barChart")
-                    Set(target, "overlap", grouping == "clustered" ? Val(target, "overlap") == "100" ? "-27" : Val(target, "overlap") : "100", Group);
+                    Set(target, "overlap", grouping == "clustered" ? Val(target, "overlap") == "100" ? chart.IsPlain ? "0" : "-27" : Val(target, "overlap") : "100", Group);
             }
             moved.Remove();
             var order = Number(shaped, "order") ?? 0;
@@ -204,7 +218,7 @@ static class ChartKinds
     }
 
     /// <summary>The numbers of the first or the second pair of axes, the second made where the chart has none.</summary>
-    static List<string> Axes(Chart chart, bool second, ChartSeries series)
+    static List<string> Axes(Chart chart, bool second, ChartSeries series, ChartKind kind)
     {
         var plot = chart.Plot;
         var all = GroupsOf(chart).Select(AxesOf).Where(a => a.Count > 0).ToList();
@@ -224,14 +238,16 @@ static class ChartKinds
         var (category, value) = (Free(), Free());
         var primary = chart.AxisElement(false, false)!;
         var format = ChartSource.Of(chart.Sheet, [series.Source]).ValueFormat;
-        var values = ChartMarkup.Parse(ChartMarkup.ValueAxis(ChartKind.Column, value, category, "r", format, "between", "max", false));
+        var lying = kind is >= ChartKind.Bar and <= ChartKind.Bar3DPercent;
+        var values = chart.Made(ChartMarkup.ValueAxis(lying ? ChartKind.Bar : ChartKind.Column, value, category, lying ? "t" : "r", format, "between", "max", false));
         Set(values, "majorTickMark", "out", Axis);
-        // The hidden axis of the categories is one as the first: of categories, of dates, or of x values.
-        var hidden = primary.Name.LocalName == "valAx"
-            ? ChartMarkup.Parse(ChartMarkup.ValueAxis(ChartKind.Scatter, category, value, "t", null, "midCat", "max", false))
-            : ChartMarkup.Parse(ChartMarkup.CategoryAxis(ChartKind.Column, category, value, "b", (string?)primary.Element(C + "numFmt")?.Attribute("formatCode"), primary.Name.LocalName == "dateAx", true));
-        Set(hidden, "delete", true, Axis);
-        plot.Elements().Last(e => e.Name.LocalName.EndsWith("Ax", StringComparison.Ordinal)).AddAfterSelf(values, hidden);
+        // The hidden axis of the categories is one as the first: of categories, of dates, or of x values. Points among columns get one of their own that shows (measured: vbaexcel3/11, Mixed).
+        var points = ChartMarkup.IsScatter(kind);
+        var along = points || primary.Name.LocalName == "valAx"
+            ? chart.Made(ChartMarkup.ValueAxis(ChartKind.Scatter, category, value, "t", null, "midCat", "max", false))
+            : chart.Made(ChartMarkup.CategoryAxis(lying ? ChartKind.Bar : ChartKind.Column, category, value, lying ? "l" : "b", (string?)primary.Element(C + "numFmt")?.Attribute("formatCode"), primary.Name.LocalName == "dateAx", true));
+        Set(along, "delete", !(points && primary.Name.LocalName != "valAx"), Axis);
+        plot.Elements().Last(e => e.Name.LocalName.EndsWith("Ax", StringComparison.Ordinal)).AddAfterSelf(values, along);
         return [category, value];
     }
 
@@ -280,7 +296,7 @@ static class ChartKinds
     public static void Vary(Chart chart, XElement series, ChartKind kind, bool vary)
     {
         series.Elements(C + "dPt").Remove();
-        if (ChartMarkup.IsPie(kind) || series.Element(C + "marker") != null)
+        if (ChartMarkup.IsPie(kind) || series.Element(C + "marker") != null || chart.IsPlain)
             return;
         var index = (int)(Number(series, "idx") ?? 0);
         if (!vary)

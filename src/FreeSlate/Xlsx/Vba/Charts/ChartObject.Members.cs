@@ -1,4 +1,5 @@
 using FreeSlate.Vba;
+using FreeSlate.Xlsx.Charts;
 using FreeSlate.Xlsx.Shapes;
 
 namespace FreeSlate.Xlsx.Vba;
@@ -9,12 +10,12 @@ partial class ChartObject
     static void DescribeChart(VbaTypeBuilder<ChartObject> t)
     {
         // The kind and the data.
-        t.Property("ChartType As XlChartType", o => ChartChoices.NumberOf(o.Chart.Kind, o.Chart.Series.FirstOrDefault()?.Shape ?? ColumnShape.Box), (o, value) => o.Become(value, "ChartType"));
+        t.Property("ChartType As XlChartType", o => o.Chart.Series is [var leading, ..] && leading.Kind == o.Chart.Kind ? new SeriesObject(o, leading).Number : ChartChoices.NumberOf(o.Chart.Kind, ColumnShape.Box), (o, value) => o.Become(value, "ChartType"));
         t.Method("ApplyCustomType(ChartType As XlChartType, [TypeName])", (o, a) => o.Become(a[0], "ApplyCustomType"));
         t.Method("AutoFormat(Gallery As Long, [Format])", (o, a) => o.Chart.Kind = ChartGroupObject.OfType(a[0].ToInt32()) ?? ChartChoices.KindOf(a[0])?.Kind ?? throw ExcelErrors.MethodFailed("AutoFormat", "Chart"));
         t.Property("Type As Long", o => ChartGroupObject.TypeOf(o.Chart.Kind), (o, value) => o.Chart.Kind = ChartGroupObject.OfType(value.ToInt32()) ?? throw ExcelErrors.CannotSet("Type", "Chart"));
         t.Property("SubType As Long", o => ChartGroupObject.IsPercent(o.Chart.Kind) ? 3 : ChartGroupObject.IsStacked(o.Chart.Kind) ? 2 : 1, (_, _) => throw ExcelErrors.CannotSet("SubType", "Chart"));
-        t.Method("SetSourceData(Source As Range, [PlotBy])", (o, a) => o.Chart.SetData(ChartReferences.Of(a.Range(0)), ByRows(a, 1)));
+        t.Method("SetSourceData(Source As Range, [PlotBy])", (o, a) => o.Show(a.Range(0), ByRows(a, 1)));
         t.Property("PlotBy As XlRowCol", o => o.IsByRows ? 1 : 2, (o, value) =>
         {
             var rows = value.ToInt32() switch { 1 => true, 2 => false, _ => throw ExcelErrors.CannotSet("PlotBy", "Chart") };
@@ -44,13 +45,23 @@ partial class ChartObject
             else
                 o.Chart.Title = null;
         });
-        t.Get("ChartTitle As ChartTitle", o => o.Chart.HasTitle ? new ChartTitleObject(o) : throw ExcelErrors.CannotGet("ChartTitle", "Chart"));
+        t.Get("ChartTitle As ChartTitle", o => o.Chart.ShowsTitle ? new ChartTitleObject(o) : throw DrawingErrors.Bad());
         t.Property("HasLegend As Boolean", o => o.Chart.Legend != null, (o, value) => o.Chart.Legend = value.ToBoolean() ? o.Chart.Legend ?? LegendPosition.Right : null);
         t.Get("Legend As Legend", o => o.Chart.Legend != null ? new LegendObject(o) : throw ExcelErrors.CannotGet("Legend", "Chart"));
-        t.Property("HasDataTable As Boolean", o => o.Chart.DataTable != null, (o, value) => o.Chart.DataTable = value.ToBoolean() ? o.Chart.DataTable ?? new ChartTable() : null);
+        // Pies and points take none, and say nothing of it (measured).
+        t.Property("HasDataTable As Boolean", o => o.Chart.DataTable != null, (o, value) =>
+        {
+            if (ChartGroupObject.TypeOf(o.Chart.Kind) is not (5 or -4102 or -4120 or -4169 or -4151) && !Charts.ChartMarkup.IsScatter(o.Chart.Kind))
+                o.Chart.DataTable = value.ToBoolean() ? o.Chart.DataTable ?? new ChartTable() : null;
+        });
         t.Get("DataTable As DataTable", o => o.Chart.DataTable != null ? new DataTableObject(o) : throw ExcelErrors.CannotGet("DataTable", "Chart"));
-        t.Property("HasAxis([Index1], [Index2])", (o, a) => a.Has(0) ? AxesObject.Of(o.Chart, (AxisSort)a[0].ToInt32(), a.Whole(1, 1) == 2) is { Visible: true } : throw ExcelErrors.CannotGet("HasAxis", "Chart"),
-            (o, a, value) => ChartElements.ShowAxis(o.Chart, (AxisSort)a[0].ToInt32(), a.Whole(1, 1) == 2, value.ToBoolean()));
+        t.Property("HasAxis([Index1], [Index2])", (o, a) => a.Has(0) ? AxesObject.Has(o.Chart, (AxisSort)a[0].ToInt32(), a.Whole(1, 1) == 2) : throw ExcelErrors.CannotGet("HasAxis", "Chart"),
+            (o, a, value) =>
+            {
+                // A chart without series on second axes gets none, and says nothing of it (measured).
+                if (a.Whole(1, 1) != 2 || o.IsDeep || o.Chart.Groups.Any(g => g.OnSecondAxis))
+                    ChartElements.ShowAxis(o.Chart, (AxisSort)a[0].ToInt32(), a.Whole(1, 1) == 2, value.ToBoolean());
+            });
         t.Method("Axes([Type], [AxisGroup As XlAxisGroup = 1]) As Object", (o, a) => a.Has(0) ? AxesObject.Find(o, a[0].ToInt32(), a.Whole(1, 1)) : new AxesObject(o));
         t.Get("ChartArea As ChartArea", o => new ChartAreaObject(o));
         t.Get("PlotArea As PlotArea", o => new PlotAreaObject(o));
@@ -74,34 +85,48 @@ partial class ChartObject
             t.Get(name + "Group As ChartGroup", o => o.Chart.Groups.ToList().FindIndex(g => ChartGroupObject.TypeOf(g.Kind) == type) is >= 0 and var place ? new ChartGroupObject(o, place) : throw ExcelErrors.CannotGet(name + "Group", "Chart"));
 
         // The view of charts in three dimensions.
-        Turned("Elevation As Long", c => c.View.Elevation, (c, v) => c.View = (v, c.View.Around));
-        Turned("Rotation", c => c.View.Around, (c, v) => c.View = (c.View.Elevation, (v % 360 + 360) % 360));
-        Turned("Perspective As Long", c => c.Perspective, (c, v) => c.Perspective = v);
-        Turned("DepthPercent As Long", c => c.DepthPercent, (c, v) => c.DepthPercent = v);
-        Turned("HeightPercent As Long", c => c.HeightPercent ?? 100, (c, v) => c.HeightPercent = v);
-        Turned("GapDepth As Long", c => c.Groups.FirstOrDefault()?.GapDepth ?? 150, (c, v) => c.Groups[0].GapDepth = v);
-        t.Property("RightAngleAxes", o => o.Deep("RightAngleAxes").RightAngleAxes, (o, value) => o.Deep("RightAngleAxes").RightAngleAxes = value.ToBoolean());
-        t.Property("AutoScaling As Boolean", o => o.Deep("AutoScaling").HeightPercent == null, (o, value) => o.Deep("AutoScaling").HeightPercent = value.ToBoolean() ? null : o.Chart.HeightPercent ?? 100);
-        t.Property("BarShape As XlBarShape", o => ChartChoices.Shapes.Of(o.Deep("BarShape").Series.FirstOrDefault()?.Shape ?? ColumnShape.Box), (o, value) =>
+        Turned("Elevation As Long", 15, c => c.View.Elevation, (c, v) => c.View = (v, c.View.Around));
+        Turned("Rotation", 20, c => c.View.Around, (c, v) => c.View = (c.View.Elevation, v));
+        // Right angles leave no perspective: it stays then, whatever is said (measured).
+        Turned("Perspective As Long", 30, c => c.Perspective, (c, v) =>
+        {
+            if (!c.RightAngleAxes)
+                c.Perspective = v;
+        });
+        Turned("DepthPercent As Long", 100, c => c.DepthPercent, (c, v) => c.DepthPercent = v);
+        Turned("HeightPercent As Long", 100, c => c.HeightPercent ?? 100, (c, v) => c.HeightPercent = v);
+        Turned("GapDepth As Long", 150, c => Settings.TryGetValue(c.Root, out var kept) && kept.TryGetValue("GapDepth", out var gap) ? gap.ToInt32() : c.Groups.FirstOrDefault()?.GapDepth ?? 150, (c, v) =>
+        {
+            if (v is < 0 or > 500)
+                throw ExcelErrors.CannotSet("GapDepth", "Chart");
+            // Round charts take none, and of surfaces it is kept beside the file (measured).
+            if (ChartGroupObject.TypeOf(c.Kind) == -4103)
+                Settings.GetOrCreateValue(c.Root)["GapDepth"] = v;
+            else if (ChartGroupObject.TypeOf(c.Kind) != -4102)
+                c.Groups[0].GapDepth = v;
+        });
+        t.Property("RightAngleAxes", o => o.IsDeep && o.Chart.RightAngleAxes, (o, value) => o.Deep("RightAngleAxes").RightAngleAxes = value.ToBoolean());
+        t.Property("AutoScaling As Boolean", o => !o.IsDeep || o.Chart.HeightPercent == null, (o, value) => o.Deep("AutoScaling").HeightPercent = value.ToBoolean() ? null : o.Chart.HeightPercent ?? 100);
+        t.Property("BarShape As XlBarShape", o => ChartChoices.Shapes.Of(o.IsDeep && o.Chart.Series is [var first, ..] ? new SeriesObject(o, first).Body : ColumnShape.Box), (o, value) =>
         {
             var shape = ChartChoices.Shapes.Get(value, "BarShape", "Chart");
             foreach (var series in o.Deep("BarShape").Series)
-                series.Shape = shape;
+                new SeriesObject(o, series).Body = shape;
         });
         t.Kept("WallsAndGridlines2D As Boolean", false);
 
         // All at once.
         t.Method("SetElement(Element As MsoChartElementType)", (o, a) => ChartElements.Set(o, a[0].ToInt32()));
         t.Method("ApplyLayout(Layout As Long, [ChartType])", (o, a) => ChartElements.Lay(o, a[0].ToInt32()));
-        t.Property("ChartStyle", o => o.Chart.StyleNumber, (o, value) => o.Chart.StyleNumber = value.ToInt32() is var number && number is >= 1 and <= 48 or >= 201 and <= 500 ? number : throw ExcelErrors.CannotSet("ChartStyle", "Chart"));
-        t.Kept("ChartColor", 10);
+        t.Property("ChartStyle", o => o.Remembered.TryGetValue("ChartStyle", out var kept) ? kept : o.Chart.StyleNumber, (o, value) => Styled(o.Chart, value.ToInt32() is var number && number is >= 1 and <= 48 or >= 201 and <= 500 ? number : throw ExcelErrors.Invalid()));
+        t.Property("ChartColor", o => o.Remembered.TryGetValue("ChartColor", out var kept) ? kept : o.Chart.IsPlain ? 2 : 10, (o, value) => o.Remembered["ChartColor"] = value.ToInt32());
         t.Method("ClearToMatchStyle", o =>
         {
             foreach (var piece in o.Pieces())
                 piece.Call("ClearFormats");
         });
         t.Method("ClearToMatchColorStyle", _ => { });
-        SeriesObject.DescribeLabels(t, _ => null, (o, labels) =>
+        SeriesObject.DescribeLabels(t, o => o.Chart.Kind, _ => null, (o, labels) =>
         {
             foreach (var series in o.Chart.Series)
                 series.Labels = labels;
@@ -121,7 +146,7 @@ partial class ChartObject
         t.Method("CopyPicture([Appearance As XlPictureAppearance = 1], [Format As XlCopyPictureFormat = -4147], [Size As XlPictureAppearance = 2])", async (o, _) => await DrawingClips.CopyAsync(o.Excel, [o.Drawing], false));
         t.Refused("Paste", "takes a chart or cells from the clipboard");
         t.Refused("Shapes", "shapes drawn inside a chart are kept but not told");
-        t.Method("ChartObjects([Index]) As Object", (_, a) => a.Has(0) ? throw ExcelErrors.MethodFailed("ChartObjects", "Chart") : throw ExcelErrors.NotDone("charts inside a chart"));
+        t.Method("ChartObjects([Index]) As Object", (_, a) => a.Has(0) ? throw ExcelErrors.NoSuchMember() : throw ExcelErrors.NotDone("charts inside a chart"));
         foreach (var name in new[] { "Arcs", "Buttons", "CheckBoxes", "Drawings", "DrawingObjects", "DropDowns", "GroupBoxes", "GroupObjects", "Labels", "Lines", "ListBoxes", "OptionButtons", "Ovals", "Pictures", "Rectangles", "ScrollBars", "Spinners", "TextBoxes" })
             t.Refused(name, "shapes drawn inside a chart are kept but not told");
         t.Method("Deselect", o => o.Excel.SelectedObject = null);
@@ -132,35 +157,62 @@ partial class ChartObject
         t.Method("DeleteHiddenContent", _ => { });
 
         // Buttons of charts of pivot tables, and what is kept for macros that ask again.
-        foreach (var name in new[] { "ShowReportFilterFieldButtons", "ShowLegendFieldButtons", "ShowAxisFieldButtons", "ShowValueFieldButtons", "ShowAllFieldButtons", "HasPivotFields" })
+        foreach (var name in new[] { "ShowReportFilterFieldButtons", "ShowLegendFieldButtons", "ShowAxisFieldButtons", "ShowValueFieldButtons" })
             t.Kept(name + " As Boolean", true);
-        t.Kept("ShowExpandCollapseEntireFieldButtons As Boolean", false);
+        foreach (var name in new[] { "ShowAllFieldButtons", "HasPivotFields", "ShowExpandCollapseEntireFieldButtons" })
+            t.Kept(name + " As Boolean", false);
         foreach (var name in new[] { "ProtectData", "ProtectFormatting", "ProtectGoalSeek", "ProtectSelection", "SizeWithWindow", "ShowWindow", "Dummy24", "Dummy25" })
             t.Kept(name + " As Boolean", false);
-        t.Kept("ShowDataLabelsOverMaximum As Boolean", true);
+        t.Property("ShowDataLabelsOverMaximum As Boolean", o => o.Chart.LabelsBeyond, (o, value) => o.Chart.LabelsBeyond = value.ToBoolean());
         t.Kept("DisplayValueNotAvailableAsBlank As Boolean", true);
         t.Get("PivotLayout As PivotLayout", o => o.PivotLayoutOf());
 
-        void Wall(string name, string type, Func<Chart, IReadOnlyList<ChartWall>> walls) => t.Get($"{name} As {type}", o => o.IsDeep ? new ChartWallObject(o, type, walls) : throw ExcelErrors.CannotGet(name, "Chart"));
+        void Wall(string name, string type, Func<Chart, IReadOnlyList<ChartWall>> walls) => t.Get($"{name} As {type}", o => o.IsDeep ? new ChartWallObject(o, type, name, walls) : throw ExcelErrors.CannotGet(name, "Chart"));
 
-        void Turned(string signature, Func<Chart, int> read, Action<Chart, int> write)
+        // A flat chart tells how it would stand (measured).
+        void Turned(string signature, int flat, Func<Chart, int> read, Action<Chart, int> write)
         {
             var name = signature.Split(' ')[0];
-            t.Property(signature, o => read(o.Deep(name)), (o, value) => write(o.Deep(name), (int)Math.Round(value.ToDouble())));
+            t.Property(signature, o => o.IsDeep ? read(o.Chart) : flat, (o, value) => write(o.Deep(name), (int)Math.Round(value.ToDouble())));
         }
     }
+
+    static readonly System.Runtime.CompilerServices.ConditionalWeakTable<System.Xml.Linq.XElement, Dictionary<string, VbaValue>> Settings = [];
+
+    /// <summary>What was set of the chart that its file has no place for.</summary>
+    Dictionary<string, VbaValue> Remembered => Settings.GetOrCreateValue(Chart.Root);
+
+    /// <summary>Gives a chart the number of a style. Those of today are kept beside the chart alone: their looks are Microsoft's, and the engine has its own.</summary>
+    internal static void Styled(Chart chart, int number)
+    {
+        chart.StyleNumber = number;
+        Settings.GetOrCreateValue(chart.Root)["ChartStyle"] = number;
+    }
+
+    /// <summary>The number of the style a kind has that AddChart2 is given none for (measured: vbaexcel3/10, Made2).</summary>
+    internal static int StyleOf(ChartKind kind) => ChartGroupObject.TypeOf(kind) switch
+    {
+        -4111 or 3 when ChartMarkup.IsStock(kind) => 322,
+        3 => kind == ChartKind.Column ? 201 : 297, 2 => kind == ChartKind.Bar ? 216 : 297, 4 => kind >= ChartKind.LineMarkers ? 332 : 227,
+        5 => kind is ChartKind.PieOfPie or ChartKind.BarOfPie ? 333 : 251, -4120 => 251, -4169 => kind is ChartKind.Bubble or ChartKind.Bubble3D ? 269 : 240, 1 or -4098 => 276, -4151 => 317, -4103 or -4101 => 307, -4102 => 262,
+        -4099 or -4100 => 286, _ => 201,
+    };
 
     /// <summary>Whether the chart is one in three dimensions.</summary>
     bool IsDeep => Chart.Root.Descendants(Charts.ChartXml.C + "view3D").Any();
 
     Chart Deep(string member) => IsDeep ? Chart : throw ExcelErrors.CannotGet(member, "Chart");
 
+    /// <summary>Has the chart show other cells. Where nothing says whether their rows or their columns are the series, it stays as it was (measured: B2:D3 are three series after a chart by columns).</summary>
+    void Show(RangeObject cells, bool? byRows) =>
+        Chart.SetData(ChartReferences.Of(cells), byRows ?? (Chart.Series.Count > 0 && cells.Areas is [{ Rows: > 1, Columns: > 1 }] ? IsByRows : null));
+
     /// <summary>PlotBy of SetSourceData: by rows, by columns, or what the shape of the cells says.</summary>
     static bool? ByRows(VbaArguments a, int argument) => !a.Has(argument) ? null : a[argument].ToInt32() switch { 1 => true, 2 => false, _ => null };
 
     void Become(VbaValue number, string member)
     {
-        var (kind, shape) = ChartChoices.KindOf(number) ?? throw (member == "ChartType" ? ExcelErrors.CannotSet(member, "Chart") : ExcelErrors.MethodFailed(member, "Chart"));
+        var (kind, shape) = ChartChoices.KindOf(number) ?? throw (member == "ChartType" ? DrawingErrors.Failed() : ExcelErrors.MethodFailed(member, "Chart"));
         Chart.Kind = kind;
         if (shape is not { } body)
             return;
@@ -199,19 +251,25 @@ partial class ChartObject
     {
         var chart = Chart;
         if (a.Has(0))
-            chart.SetData(ChartReferences.Of(a.Range(0)), ByRows(a, 3));
+            Show(a.Range(0), ByRows(a, 3));
         if (a.Has(1))
+        {
             chart.Kind = ChartGroupObject.OfType(a[1].ToInt32()) ?? ChartChoices.KindOf(a[1])?.Kind ?? throw ExcelErrors.MethodFailed("ChartWizard", "Chart");
+            // The formats of the wizard of old: the first ones of lines have signs at their points (measured: the fourth is a line with markers).
+            if (chart.Kind == ChartKind.Line && a.Whole(2, 1) is 1 or 4 or 5 or 6)
+                chart.Kind = ChartKind.LineMarkers;
+        }
         if (a.Has(6))
             chart.Legend = a[6].ToBoolean() ? chart.Legend ?? LegendPosition.Right : null;
-        if (a.Has(7))
-            chart.Title = a[7].ToText() is { Length: > 0 } title ? title : null;
-        if (a.Has(8) && chart.CategoryAxis is { } categories)
-            categories.Title = a[8].ToText() is { Length: > 0 } title ? title : null;
-        if (a.Has(9) && chart.ValueAxis is { } values)
-            values.Title = a[9].ToText() is { Length: > 0 } title ? title : null;
-        if (a.Has(10) && (chart.SeriesAxis ?? chart.SecondValueAxis) is { } third)
-            third.Title = a[10].ToText() is { Length: > 0 } title ? title : null;
+        // An empty text is as good as none: the title stays (measured).
+        if (a.Has(7) && a[7].ToText() is { Length: > 0 } title)
+            chart.Title = title;
+        if (a.Has(8) && a[8].ToText() is { Length: > 0 } across && chart.CategoryAxis is { } categories)
+            categories.Title = across;
+        if (a.Has(9) && a[9].ToText() is { Length: > 0 } upward && chart.ValueAxis is { } values)
+            values.Title = upward;
+        if (a.Has(10) && a[10].ToText() is { Length: > 0 } extra && (chart.SeriesAxis ?? chart.SecondValueAxis) is { } third)
+            third.Title = extra;
     }
 
     /// <summary>The pieces whose looks ClearToMatchStyle takes away.</summary>

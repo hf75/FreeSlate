@@ -1,5 +1,7 @@
 using System.Globalization;
+using System.Xml.Linq;
 using FreeSlate.Vba;
+using FreeSlate.Xlsx.Charts;
 using FreeSlate.Xlsx.Formats;
 using FreeSlate.Xlsx.Shapes;
 
@@ -10,18 +12,38 @@ sealed partial class SeriesObject
     const string Labelling = "[Type As XlDataLabelsType = 2], [LegendKey], [AutoText], [HasLeaderLines]";
 
     /// <summary>Describes how labels are put at the points, which a series, a point and a whole chart have alike.</summary>
-    internal static void DescribeLabels<T>(VbaTypeBuilder<T> t, Func<T, DataLabels?> read, Action<T, DataLabels?> write) where T : VbaObject
+    internal static void DescribeLabels<T>(VbaTypeBuilder<T> t, Func<T, ChartKind> sort, Func<T, DataLabels?> read, Action<T, DataLabels?> write) where T : VbaObject
     {
-        t.Method($"ApplyDataLabels({Labelling}, [ShowSeriesName], [ShowCategoryName], [ShowValue], [ShowPercentage], [ShowBubbleSize], [Separator])", (o, a) => write(o, Labelled(read(o), a)));
-        t.Method($"_ApplyDataLabels({Labelling})", (o, a) => write(o, Labelled(read(o), a)));
+        t.Method($"ApplyDataLabels({Labelling}, [ShowSeriesName], [ShowCategoryName], [ShowValue], [ShowPercentage], [ShowBubbleSize], [Separator])", (o, a) => write(o, Labelled(sort(o), read(o), a)));
+        t.Method($"_ApplyDataLabels({Labelling})", (o, a) => write(o, Labelled(sort(o), read(o), a)));
     }
 
+    /// <summary>Whether its labels can tell shares of the whole.</summary>
+    internal static bool HasShares(ChartKind kind) => kind is >= ChartKind.Pie and <= ChartKind.DoughnutExploded;
+
+    /// <summary>Where a chart puts labels by itself, as XlDataLabelPosition, and where they can be put (measured for ten kinds).</summary>
+    internal static (int Usual, int[] Others) LabelPlacesOf(ChartKind kind) => ChartGroupObject.TypeOf(kind) switch
+    {
+        2 or 3 => ChartGroupObject.IsStacked(kind) || ChartGroupObject.IsPercent(kind) ? (-4108, [-4108, 3, 4]) : (2, [-4108, 2, 3, 4]),
+        4 or -4169 => (-4152, [-4152, -4131, -4108, 0, 1]),
+        _ when kind is >= ChartKind.StockHighLowClose and <= ChartKind.StockOpenHighLowClose => (-4152, [-4152, -4131, -4108, 0, 1]),
+        5 or -4102 => (5, [-4108, 2, 3, 5]),
+        1 or -4098 or -4120 => (-4108, []),
+        -4101 => (-4152, []),
+        _ => (2, []),
+    };
+
     /// <summary>What the arguments of ApplyDataLabels say: a kind of labels (XlDataLabelsType), and each of their parts beside it.</summary>
-    internal static DataLabels? Labelled(DataLabels? before, VbaArguments a)
+    internal static DataLabels? Labelled(ChartKind sort, DataLabels? before, VbaArguments a)
     {
         var kind = a.Whole(0, 2);
         if (kind == -4142)
             return null;
+        if (kind is 3 or 5 && !HasShares(sort))
+            throw ExcelErrors.MethodFailed("ApplyDataLabels", "Series");
+        // The sizes of bubbles are the values of other kinds.
+        if (kind == 6 && sort is not (ChartKind.Bubble or ChartKind.Bubble3D))
+            kind = 2;
         var labels = (before ?? new DataLabels()) with
         {
             Value = kind is 2 or 6,
@@ -33,6 +55,8 @@ sealed partial class SeriesObject
         };
         if (kind == 6)
             labels = labels with { Value = false };
+        if (a.Count > 7 && a.Flag(7, false) && !HasShares(sort))
+            throw ExcelErrors.MethodFailed("ApplyDataLabels", "Series");
         if (a.Count > 4)
         {
             labels = labels with
@@ -45,21 +69,26 @@ sealed partial class SeriesObject
     }
 
     /// <summary>Describes what the labels of a series and that of a point have alike.</summary>
-    internal static void DescribeLabel<T>(VbaTypeBuilder<T> t, Func<T, DataLabels> read, Action<T, DataLabels> write, Func<T, string> linked) where T : VbaObject
+    internal static void DescribeLabel<T>(VbaTypeBuilder<T> t, Func<T, DataLabels> read, Action<T, DataLabels> write, Func<T, string> linked, Func<T, ChartKind> sort) where T : VbaObject
     {
         Shows("ShowValue", l => l.Value, (l, on) => l with { Value = on });
         Shows("ShowCategoryName", l => l.Category, (l, on) => l with { Category = on });
         Shows("ShowSeriesName", l => l.Series, (l, on) => l with { Series = on });
-        Shows("ShowPercentage", l => l.Percent, (l, on) => l with { Percent = on });
+        t.Property("ShowPercentage As Boolean", o => read(o).Percent, (o, value) => write(o, !value.ToBoolean() || HasShares(sort(o)) ? read(o) with { Percent = value.ToBoolean() } : throw DrawingErrors.Bad()));
         Shows("ShowBubbleSize", l => l.BubbleSize, (l, on) => l with { BubbleSize = on });
         Shows("ShowLegendKey", l => l.LegendKey, (l, on) => l with { LegendKey = on });
         t.Property("Separator", o => read(o).Separator is { } text ? text : 1, (o, value) => write(o, read(o) with { Separator = value.IsText ? value.ToText() : null }));
-        t.Property("Position As XlDataLabelPosition", o => ChartChoices.LabelPlaces.Of(read(o).Position), (o, value) => write(o, read(o) with { Position = ChartChoices.LabelPlaces.Get(value, "Position", o.Type.Name) }));
-        t.Property("NumberFormat As String", o => read(o).NumberFormat ?? linked(o), (o, value) => write(o, read(o) with { NumberFormat = value.ToText() }));
+        t.Property("Position As XlDataLabelPosition", o => read(o).Position == DataLabelPosition.Automatic ? LabelPlacesOf(sort(o)).Usual : ChartChoices.LabelPlaces.Of(read(o).Position), (o, value) =>
+            write(o, read(o) with { Position = LabelPlacesOf(sort(o)).Others.Contains(value.ToInt32()) ? ChartChoices.LabelPlaces.Get(value, "Position", o.Type.Name) : throw ExcelErrors.CannotSet("Position", o.Type.Name) }));
+        t.Property("NumberFormat As String", o => ChartReferences.FormatTold(read(o).NumberFormat ?? linked(o), ((SheetPart)(object)o).Book), (o, value) => write(o, read(o) with { NumberFormat = ChartReferences.FormatGiven(value, ((SheetPart)(object)o).Book, o.Type.Name) }));
         t.Property("NumberFormatLocal", o => NumberFormat.ToLocal(read(o).NumberFormat ?? linked(o), ((SheetPart)(object)o).Book.Culture), (o, value) =>
             write(o, read(o) with { NumberFormat = NumberFormat.FromLocal(value.ToText(), ((SheetPart)(object)o).Book.Culture) ?? throw ExcelErrors.CannotSet("NumberFormatLocal", o.Type.Name) }));
         t.Property("NumberFormatLinked As Boolean", o => read(o).NumberFormat == null, (o, value) => write(o, read(o) with { NumberFormat = value.ToBoolean() ? null : read(o).NumberFormat ?? linked(o) }));
-        t.Property("Type", o => read(o) switch { { Percent: true, Category: true } => 5, { Percent: true } => 3, { BubbleSize: true } => 6, { Category: true, Value: false } => 4, { Value: true } => 2, _ => -4142 }, (o, value) =>
+        t.Property("Type", o => read(o) is var l ? (l.Value, l.Category, l.Percent, l.BubbleSize, l.Series, l.LegendKey) switch
+        {
+            (true, false, false, false, false, false) => 2, (false, true, false, false, false, false) => 4, (false, false, true, false, false, false) => 3, (false, true, true, false, false, false) => 5,
+            (false, false, false, true, false, false) => 6, _ => 0,
+        } : 0, (o, value) =>
             write(o, read(o) with { Value = value.ToInt32() is 2 or 1, Percent = value.ToInt32() is 3 or 5, Category = value.ToInt32() is 4 or 5, BubbleSize = value.ToInt32() == 6 }));
 
         void Shows(string name, Func<DataLabels, bool> get, Func<DataLabels, bool, DataLabels> set) => t.Property(name + " As Boolean", o => get(read(o)), (o, value) => write(o, set(read(o), value.ToBoolean())));
@@ -72,10 +101,10 @@ sealed class DataLabelsObject(SeriesObject series) : ChartPiece(series.Holder)
     public static readonly VbaType Described = VbaType.Of<DataLabelsObject>("DataLabels", t =>
     {
         DescribePiece(t, Has.Look | Has.Font | Has.Shadow | Has.Delete | Has.Properties);
-        SeriesObject.DescribeLabel(t, o => o.Labels, (o, labels) => o.Series.Labels = labels, o => SeriesValues.FormatOf(o.Sheet, o.Series, SeriesPart.Values));
+        SeriesObject.DescribeLabel(t, o => o.Labels, (o, labels) => o.Series.Labels = labels, o => SeriesValues.FormatOf(o.Sheet, o.Series, SeriesPart.Values), o => o.Series.Kind);
         t.Collection<DataLabelsObject>("DataLabel", o => SeriesValues.Of(o.Sheet, o.Series, SeriesPart.Values).Count, (o, index) => o.Find(index));
         t.Property("AutoText As Boolean", _ => true, (_, _) => { });
-        t.Property("Orientation", o => o.Series.LabelText.Stacked ? -4166 : o.Series.LabelText.Rotation switch { null => -4105, 0 => -4128, 90 => -4171, -90 => -4170, { } degrees => degrees }, (o, value) =>
+        t.Property("Orientation", o => o.Series.LabelText.Stacked ? -4166 : o.Series.LabelText.Rotation switch { null or 0 => -4128, 90 => -4171, -90 => -4170, { } degrees => degrees }, (o, value) =>
             ChartReferences.Turn(o.Series.LabelText, value, "DataLabels"));
         t.Property("ShowRange As Boolean", o => o.Series.LabelCells != null, (o, value) =>
         {
@@ -108,7 +137,7 @@ sealed class DataLabelsObject(SeriesObject series) : ChartPiece(series.Holder)
     VbaValue Find(VbaValue index) => index.ToInt32() is >= 1 and var place ? new PointLabelObject(series, place - 1) : throw ExcelErrors.CannotGet("DataLabels", "Series");
 
     /// <summary>What a series gives for "DataLabels" and "DataLabels(1)": labels it has not are an error only when something is asked of them.</summary>
-    public static VbaValue Of(SeriesObject series, VbaArguments a) => new DataLabelsObject(series) is var all && a.Has(0) ? all.Find(a[0]) : series.Series.Labels != null ? all : throw ExcelErrors.MethodFailed("DataLabels", "Series");
+    public static VbaValue Of(SeriesObject series, VbaArguments a) => new DataLabelsObject(series) is var all && a.Has(0) ? all.Find(a[0]) : series.Series.Labels != null ? all : throw DrawingErrors.Failed();
 
     public override VbaType Type => Described;
 }
@@ -121,7 +150,7 @@ abstract class DataLabelObject(ChartObject chart) : ChartWords(chart)
     public static readonly VbaType Described = VbaType.Of<DataLabelObject>("DataLabel", t =>
     {
         DescribePiece(t, Has.Look | Has.Font | Has.Shadow | Has.Delete | Has.Properties);
-        SeriesObject.DescribeLabel(t, o => o.Shown, (o, labels) => o.Shown = labels, o => o.Linked);
+        SeriesObject.DescribeLabel(t, o => o.Shown, (o, labels) => o.Shown = labels, o => o.Linked, o => o.Sort);
         DescribeWords(t);
         t.Property("AutoText As Boolean", o => o.IsAutomatic, (o, value) => o.IsAutomatic = value.ToBoolean());
         t.Property("ShowRange As Boolean", o => o.ShowsRange, (o, value) => o.ShowsRange = value.ToBoolean());
@@ -138,6 +167,9 @@ abstract class DataLabelObject(ChartObject chart) : ChartWords(chart)
     /// <summary>The number format it has from the cells.</summary>
     protected abstract string Linked { get; }
 
+    /// <summary>The kind of the series it is of.</summary>
+    protected virtual ChartKind Sort => ChartKind.Other;
+
     /// <summary>Whether it shows its parts, no text of its own.</summary>
     protected abstract bool IsAutomatic { get; set; }
 
@@ -153,6 +185,8 @@ sealed class PointLabelObject(SeriesObject series, int index) : DataLabelObject(
     protected override DataLabels Shown { get => Point.Label ?? series.Series.Labels ?? new DataLabels(); set => Point.Label = value; }
 
     protected override string Linked => SeriesValues.FormatOf(Sheet, series.Series, SeriesPart.Values);
+
+    protected override ChartKind Sort => series.Series.Kind;
 
     protected override bool IsAutomatic
     {
@@ -196,7 +230,9 @@ sealed class PointLabelObject(SeriesObject series, int index) : DataLabelObject(
             {
                 var all = SeriesValues.Numbers(Sheet, series.Series, SeriesPart.Values);
                 var whole = all.Sum(v => Math.Abs(v ?? 0));
-                parts.Add(((int)Math.Round(whole > 0 && index < all.Count ? Math.Abs(all[index] ?? 0) / whole * 100 : 0)).ToString(CultureInfo.InvariantCulture) + "%");
+                var share = whole > 0 && index < all.Count ? Math.Abs(all[index] ?? 0) / whole : 0;
+                // A format given to the labels is that of the shares as well (measured: "00" for 22%).
+                parts.Add(NumberFormat.Parse(labels.NumberFormat ?? "0%").Format(CellValue.From(share), Book.Culture).Text);
             }
             return string.Join(labels.Separator ?? Book.Culture.ListSeparator + " ", parts);
 
@@ -223,10 +259,16 @@ sealed class TrendlinesObject(SeriesObject series) : SheetPart(series.Sheet)
         t.Collection<TrendlinesObject>("Trendline", o => o.Series.Trendlines.Count, (o, index) => o.Find(index));
         t.Method("Add([Type As XlTrendlineType = -4132], [Order], [Period], [Forward], [Backward], [Intercept], [DisplayEquation], [DisplayRSquared], [Name]) As Trendline", (o, a) =>
         {
+            if (ChartGroupObject.TypeOf(o.Series.Kind) is not (1 or 2 or 3 or 4 or -4169))
+                throw DrawingErrors.Failed();
             var kind = ChartChoices.Trends.TryGet(a.Whole(0, -4132), out var given) ? given : throw ExcelErrors.MethodFailed("Add", "Trendlines");
+            // An average runs over fewer values than there are (measured).
+            if (kind == TrendlineKind.MovingAverage && a.Whole(2, 2) >= Math.Max(3, SeriesValues.Of(o.Sheet, o.Series, SeriesPart.Values).Count))
+                throw ExcelErrors.MethodFailed("Add", "Trendlines");
             o.Series.AddTrendline(new Trendline(kind, kind == TrendlineKind.MovingAverage ? a.Whole(2, 2) : a.Whole(1, 2))
             {
-                Forward = a.Number(3, 0), Backward = a.Number(4, 0), Intercept = a.Has(5) ? a.Number(5, 0) : null, ShowEquation = a.Flag(6, false), ShowRSquared = a.Flag(7, false), Name = a.Text(8),
+                // The older arguments take whole periods, and round halves to even ones (measured: 0.5 is none).
+                Forward = Math.Round(a.Number(3, 0)), Backward = Math.Round(a.Number(4, 0)), Intercept = a.Has(5) ? a.Number(5, 0) : null, ShowEquation = a.Flag(6, false), ShowRSquared = a.Flag(7, false), Name = a.Text(8),
             });
             return new TrendlineObject(o.Owner, o.Series.Trendlines.Count - 1);
         });
@@ -256,12 +298,12 @@ sealed class TrendlineObject(SeriesObject series, int index) : ChartPiece(series
         t.Property("Name As String", o => o.Shown, (o, value) => o.Line = o.Line with { Name = value.ToText() });
         t.Property("NameIsAuto As Boolean", o => o.Line.Name == null, (o, value) => o.Line = o.Line with { Name = value.ToBoolean() ? null : o.Shown });
         t.Property("Type As XlTrendlineType", o => ChartChoices.Trends.Of(o.Line.Kind), (o, value) => o.Line = o.Line with { Kind = ChartChoices.Trends.Get(value, "Type", "Trendline") });
-        t.Property("Order As Long", o => o.Line.Kind == TrendlineKind.Polynomial ? o.Line.Order : throw ExcelErrors.CannotGet("Order", "Trendline"), (o, value) => o.Line = o.Line with { Kind = TrendlineKind.Polynomial, Order = value.ToInt32() });
-        t.Property("Period As Long", o => o.Line.Kind == TrendlineKind.MovingAverage ? o.Line.Order : throw ExcelErrors.CannotGet("Period", "Trendline"), (o, value) => o.Line = o.Line with { Kind = TrendlineKind.MovingAverage, Order = value.ToInt32() });
+        t.Property("Order As Long", o => o.Line.Kind == TrendlineKind.Polynomial ? o.Line.Order : 2, (o, value) => o.Line = o.Line with { Kind = TrendlineKind.Polynomial, Order = value.ToInt32() });
+        t.Property("Period As Long", o => o.Line.Kind == TrendlineKind.MovingAverage ? o.Line.Order : 2, (o, value) => o.Line = o.Line with { Kind = TrendlineKind.MovingAverage, Order = value.ToInt32() });
         t.Property("Forward2 As Double", o => o.Line.Forward, (o, value) => o.Line = o.Line with { Forward = value.ToDouble() });
         t.Property("Backward2 As Double", o => o.Line.Backward, (o, value) => o.Line = o.Line with { Backward = value.ToDouble() });
-        t.Property("Forward As Long", o => (int)Math.Round(o.Line.Forward), (o, value) => o.Line = o.Line with { Forward = value.ToInt32() });
-        t.Property("Backward As Long", o => (int)Math.Round(o.Line.Backward), (o, value) => o.Line = o.Line with { Backward = value.ToInt32() });
+        t.Property("Forward As Long", o => Math.Round(o.Line.Forward), (o, value) => o.Line = o.Line with { Forward = value.ToInt32() });
+        t.Property("Backward As Long", o => Math.Round(o.Line.Backward), (o, value) => o.Line = o.Line with { Backward = value.ToInt32() });
         t.Property("Intercept As Double", o => o.Line.Intercept ?? 0, (o, value) => o.Line = o.Line with { Intercept = value.ToDouble() });
         t.Property("InterceptIsAuto As Boolean", o => o.Line.Intercept == null, (o, value) => o.Line = o.Line with { Intercept = value.ToBoolean() ? null : o.Line.Intercept ?? 0 });
         t.Property("DisplayEquation As Boolean", o => o.Line.ShowEquation, (o, value) => o.Line = o.Line with { ShowEquation = value.ToBoolean() });
@@ -287,21 +329,15 @@ sealed class TrendlineObject(SeriesObject series, int index) : ChartPiece(series
     {
         get
         {
-            var german = Book.Culture.Name.StartsWith("de", StringComparison.OrdinalIgnoreCase);
-            var line = Line;
-            if (line.Name is { } own)
-                return own;
-            var kind = line.Kind switch
-            {
-                TrendlineKind.Exponential => german ? "Exponentiell" : "Expon.",
-                TrendlineKind.Logarithmic => german ? "Logarithmisch" : "Log.",
-                TrendlineKind.Polynomial => german ? "Polynomisch" : "Poly.",
-                TrendlineKind.Power => german ? "Potenz" : "Power",
-                TrendlineKind.MovingAverage => line.Order.ToString(CultureInfo.InvariantCulture) + (german ? " Per. Gleitender Durchschnitt" : " per. Mov. Avg."),
-                _ => "Linear",
-            };
-            return $"{kind} ({series.Call("Name").ToText()})";
+            return Line.Name ?? NameOf(Book, Line, series.Call("Name").ToText());
         }
+    }
+
+    /// <summary>The name Excel gives a trend line that has none.</summary>
+    internal static string NameOf(Workbook book, Trendline line, string series)
+    {
+        var kind = line.Kind switch { TrendlineKind.Exponential => "exp", TrendlineKind.Logarithmic => "log", TrendlineKind.Polynomial => "poly", TrendlineKind.Power => "power", TrendlineKind.MovingAverage => "movingAvg", _ => "linear" };
+        return Pptx.Charts.ChartRenderer.TrendName(kind, line.Order, series, book.Culture.Name.StartsWith("de", StringComparison.OrdinalIgnoreCase));
     }
 
     public override object Identity => (series.Identity, index, nameof(TrendlineObject));
@@ -312,21 +348,39 @@ sealed class TrendlineObject(SeriesObject series, int index) : ChartPiece(series
 
     protected override IReadOnlyList<ShapeLook> Fills => [Series.TrendlineLook(index)];
 
+    protected override AutomaticLook Automatic => new(null, 0);
+
     protected override void Remove() => Series.DeleteTrendline(index);
 
     public override VbaType Type => Described;
 }
 
-/// <summary>The label of a trend line: its equation and how well it fits. Both are worked out where the chart is drawn, so a macro can neither read nor set them here.</summary>
+/// <summary>The label of a trend line: its equation and how well it fits, or words of its own.</summary>
 sealed class TrendLabelObject(TrendlineObject line) : DataLabelObject(line.Holder)
 {
     public override VbaObject? Parent => line;
 
     protected override string Named => "Trendline Label";
 
-    protected override string Text { get => throw NotKnown(); set => throw NotKnown(); }
+    protected override string Text
+    {
+        get => line.Series.TrendlineWords(line.Index) ?? line.Series.TrendlineSays(line.Index, [.. Points()]) ?? "";
+        set => line.Series.SetTrendlineWords(line.Index, value);
+    }
 
-    protected override string? Formula { get => throw NotKnown(); set => throw NotKnown(); }
+    /// <summary>What the line is fitted to: the values, and where they stand.</summary>
+    IEnumerable<(double X, double Y)> Points()
+    {
+        var values = SeriesValues.Numbers(Sheet, line.Series, SeriesPart.Values);
+        var along = ChartGroupObject.TypeOf(line.Series.Kind) == -4169 ? SeriesValues.Numbers(Sheet, line.Series, SeriesPart.Categories) : [];
+        for (var i = 0; i < values.Count; i++)
+        {
+            if (values[i] is { } y && (i < along.Count ? along[i] : i + 1) is { } x)
+                yield return (x, y);
+        }
+    }
+
+    protected override string? Formula { get => null; set => throw NotKnown(); }
 
     protected override ChartText Letters => line.Series.TrendlineText(line.Index);
 
@@ -335,11 +389,23 @@ sealed class TrendLabelObject(TrendlineObject line) : DataLabelObject(line.Holde
 
     protected override IReadOnlyList<ShapeLook> Fills => [];
 
-    protected override DataLabels Shown { get => throw NotKnown(); set => throw NotKnown(); }
+    protected override DataLabels Shown
+    {
+        get => new() { Value = false, NumberFormat = line.Series.TrendlineFormat(line.Index) };
+        set => line.Series.SetTrendlineFormat(line.Index, value == Shown with { NumberFormat = value.NumberFormat } ? value.NumberFormat : throw NotKnown());
+    }
 
-    protected override string Linked => throw NotKnown();
+    protected override string Linked => "General";
 
-    protected override bool IsAutomatic { get => true; set { } }
+    protected override bool IsAutomatic
+    {
+        get => line.Series.TrendlineWords(line.Index) == null;
+        set
+        {
+            if (value != IsAutomatic)
+                line.Series.SetTrendlineWords(line.Index, value ? null : Text);
+        }
+    }
 
     protected override bool ShowsRange { get => false; set => throw NotKnown(); }
 
@@ -349,7 +415,7 @@ sealed class TrendLabelObject(TrendlineObject line) : DataLabelObject(line.Holde
         line.Let("DisplayRSquared", false);
     }
 
-    static VbaException NotKnown() => ExcelErrors.NotDone("the equation at a trend line, which is worked out where the chart is drawn");
+    static VbaException NotKnown() => ExcelErrors.NotForIt();
 }
 
 /// <summary>ErrorBars: how far the values of a series may be off.</summary>
@@ -358,30 +424,37 @@ sealed class ErrorBarsObject(SeriesObject series) : ChartPiece(series.Holder)
     public static readonly VbaType Described = VbaType.Of<ErrorBarsObject>("ErrorBars", t =>
     {
         DescribePiece(t, Has.Name | Has.Border | Has.ClearFormats | Has.Delete | Has.Properties);
-        t.Property("EndStyle As XlEndStyleCap", o => (o.Series.ErrorBars ?? o.Series.HorizontalErrorBars ?? throw ExcelErrors.Failed()).Cap ? 1 : 2, (o, value) =>
+        t.Property("EndStyle As XlEndStyleCap", o => (o.Owner.Upright ?? o.Owner.Across ?? throw ExcelErrors.Failed()).Cap ? 1 : 2, (o, value) =>
         {
             var cap = value.ToInt32() switch { 1 => true, 2 => false, _ => throw ExcelErrors.CannotSet("EndStyle", "ErrorBars") };
-            if (o.Series.ErrorBars is { } upright)
-                o.Series.ErrorBars = upright with { Cap = cap };
-            if (o.Series.HorizontalErrorBars is { } across)
-                o.Series.HorizontalErrorBars = across with { Cap = cap };
+            if (o.Owner.Upright is { } upright)
+                o.Owner.Upright = upright with { Cap = cap };
+            if (o.Owner.Across is { } across)
+                o.Owner.Across = across with { Cap = cap };
         });
         t.Inherits(Shared);
     });
 
     ChartSeries Series => series.Series;
 
+    SeriesObject Owner => series;
+
     public override VbaObject? Parent => series;
 
     protected override string Named => "Error Bars";
 
-    protected override IReadOnlyList<ShapeLook> Fills => [.. new[] { Series.ErrorBars != null ? Series.ErrorBarLook : null, Series.HorizontalErrorBars != null ? Series.HorizontalErrorBarLook : null }.OfType<ShapeLook>()];
+    protected override AutomaticLook Automatic => new(null, 0);
+
+    /// <summary>The look of bars the file has no place for: that of a pie's.</summary>
+    readonly XElement aside = new(ChartXml.C + "errBars");
+
+    protected override IReadOnlyList<ShapeLook> Fills => new[] { Series.ErrorBars != null ? Series.ErrorBarLook : null, Series.HorizontalErrorBars != null ? Series.HorizontalErrorBarLook : null }.OfType<ShapeLook>().ToList() is { Count: > 0 } looks
+        ? looks : [new ShapeLook(() => aside, "spPr", change => change(), 9525, ["spPr"])];
 
     protected override void Remove()
     {
-        Series.ErrorBars = null;
-        if (Series.HorizontalErrorBars != null)
-            Series.HorizontalErrorBars = null;
+        series.Upright = null;
+        series.Across = null;
     }
 
     /// <summary>Series.ErrorBar(Direction, Include, Type, Amount, MinusValues).</summary>
@@ -402,9 +475,9 @@ sealed class ErrorBarsObject(SeriesObject series) : ChartPiece(series.Holder)
             _ => throw ExcelErrors.MethodFailed("ErrorBar", "Series"),
         };
         if (across)
-            series.Series.HorizontalErrorBars = bars;
+            series.Across = bars;
         else
-            series.Series.ErrorBars = bars;
+            series.Upright = bars;
         return true;
 
         string Said(VbaValue value)

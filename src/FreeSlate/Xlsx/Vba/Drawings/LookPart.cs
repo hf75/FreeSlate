@@ -11,6 +11,18 @@ namespace FreeSlate.Xlsx.Vba;
 /// <param name="find">The places as they are now; letters are cut out of their runs where they are about to be changed.</param>
 sealed class LookPlaces(Workbook book, Func<bool, IReadOnlyList<FormatPlace>> find)
 {
+    /// <summary>What a piece of a chart is drawn with where nobody gave it a fill or a line; null for what tells nothing of the kind.</summary>
+    public Func<AutomaticLook>? Automatic { get; init; }
+
+    /// <summary>Where the look is said that this one takes over where it says nothing: that of the series, for a point.</summary>
+    public FormatPlace? Beneath { get; init; }
+
+    /// <summary>The look the chart gives by itself, where nothing is said of the fill.</summary>
+    public AutomaticLook? FillOf(FormatPlace place) => Automatic != null && Dml.Fill(place.Properties) == null && Dml.Fill(Beneath?.Properties) == null ? Automatic() : null;
+
+    /// <summary>The same for the line.</summary>
+    public AutomaticLook? LineOf(FormatPlace place) => Automatic != null && Dml.Fill(place.Properties?.Element(Dml.A + "ln")) == null && Dml.Fill(Beneath?.Properties?.Element(Dml.A + "ln")) == null ? Automatic() : null;
+
     public LookPlaces(FormatPlace place) : this(place.Book, _ => [place])
     {
     }
@@ -19,6 +31,14 @@ sealed class LookPlaces(Workbook book, Func<bool, IReadOnlyList<FormatPlace>> fi
 
     public IReadOnlyList<FormatPlace> Find(bool changes) => find(changes);
 }
+
+/// <summary>
+/// What Excel tells of a piece of a chart that is drawn as the chart's style has it: its fill and its line are automatic, their colors those one sees (measured: vbaexcel3/11, 12).
+/// </summary>
+/// <param name="Fill">The color of the fill; null where it has none of its own, as a line of a chart.</param>
+/// <param name="Line">The color of the line; null for none.</param>
+/// <param name="Weight">How wide the line is, in points.</param>
+readonly record struct AutomaticLook(int? Fill, int? Line, double Weight = 1);
 
 /// <summary>A fill, a line, a color: an object that tells and changes looks at some places, as part of the shape, the text or the chart they are of.</summary>
 abstract class LookPart(VbaObject owner, LookPlaces places) : BookPart(places.Book)

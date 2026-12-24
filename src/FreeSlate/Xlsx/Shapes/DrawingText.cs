@@ -19,6 +19,12 @@ sealed class DrawingText(Workbook book, Func<XElement?> body, Func<XElement> mad
     /// <summary>The size of letters nothing is said of, in points.</summary>
     public double UsualSize { get; init; } = 11;
 
+    /// <summary>What a chart says of all its letters, which a piece of it takes over where it says nothing itself, and how much larger its own are; null without a chart.</summary>
+    public (Func<XElement?> Look, double Scale)? Above { get; init; }
+
+    /// <summary>Whether letters are bold where nothing is said of them, as those of titles in charts are.</summary>
+    public bool UsualBold { get; init; }
+
     /// <summary>Whether it is a text of a chart: its paragraphs say how all of their letters look, and the letters repeat nothing of it.</summary>
     public bool Charted { get; init; }
 
@@ -382,6 +388,9 @@ sealed class DrawingText(Workbook book, Func<XElement?> body, Func<XElement> mad
         }
         else
             pieces = Pieces(start, length);
+        // A piece of a chart whose letters are the chart's own tells theirs.
+        if (!splits && Charted && pieces.Count == 0)
+            pieces = [new XElement(A + "p")];
         return [.. pieces.Select(p => new LetterPlace(this, p))];
     }
 }
@@ -405,17 +414,19 @@ sealed class LetterPlace(DrawingText text, XElement piece, bool usual = false) :
     XElement? Usual => text.Usual(piece);
 
     /// <summary>An attribute of the look, or what is said by default; null where nothing is said.</summary>
-    public string? Said(string name) => (string?)Properties?.Attribute(name) ?? (string?)Usual?.Attribute(name);
+    public string? Said(string name) => (string?)Properties?.Attribute(name) ?? (string?)Usual?.Attribute(name) ?? (string?)Above?.Attribute(name) ?? (name == "b" && text.UsualBold ? "1" : null);
 
-    public double? Number(string name) => Dml.Number(Properties, name) ?? Dml.Number(Usual, name);
+    public double? Number(string name) => Dml.Number(Properties, name) ?? Dml.Number(Usual, name) ?? (Dml.Number(Above, name) is { } above ? name == "sz" ? above * text.Above!.Value.Scale : above : null);
+
+    XElement? Above => text.Above?.Look();
 
     /// <summary>A part of the look, or what is said by default.</summary>
-    public XElement? Part(string name) => Properties?.Element(A + name) ?? Usual?.Element(A + name);
+    public XElement? Part(string name) => Properties?.Element(A + name) ?? Usual?.Element(A + name) ?? Above?.Element(A + name);
 
     public void Say(string name, string? value) => Change(() => Made.SetAttributeValue(name, value));
 
     /// <summary>The letters' own fill, or by default that of the style, whose color the reference of its fonts gives; black without one.</summary>
-    public override XElement? StyledFill => Dml.Fill(Usual) is { } usual ? usual
+    public override XElement? StyledFill => (Dml.Fill(Usual) ?? Dml.Fill(Above)) is { } usual ? usual
         : new XElement(A + "solidFill", Dml.Color(text.Letters) is { } color ? new XElement(color) : new XElement(A + "schemeClr", new XAttribute("val", "tx1")));
 
     public override XElement? StyledLine => Usual?.Element(A + "ln");

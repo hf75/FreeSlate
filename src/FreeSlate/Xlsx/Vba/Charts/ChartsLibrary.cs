@@ -59,8 +59,8 @@ namespace FreeSlate.Xlsx.Vba
                 foreach (var series in made.Chart!.Series)
                     series.Shape = body;
             }
-            if (isNew && a.Has(0) && a[0].ToInt32() is >= 1 and var style)
-                made.Chart!.StyleNumber = style;
+            if (isNew)
+                ChartObject.Styled(made.Chart!, a.Has(0) && a[0].ToInt32() is >= 1 and var style ? style : ChartObject.StyleOf(type));
             // With NewLayout there is a title, and a legend only where several series are to be told apart.
             if (isNew && a.Flag(6, true) && made.Chart is { Series.Count: > 0, HasTitle: false } chart)
                 chart.MakeTitle();
@@ -106,7 +106,7 @@ namespace FreeSlate.Xlsx
                 return;
             var front = book.ActiveSheet;
             var home = front.HasCells ? front : book.Sheets.FirstOrDefault(s => s.HasCells) ?? throw ExcelErrors.Failed();
-            var drawing = ChartMaking.FromSelection(excel, home, ChartKind.Column, 0, 0, null, null, true);
+            var drawing = ChartMaking.FromSelection(excel, home, ChartKind.Column, 0, 0, null, null, false);
             var sheet = drawing.Chart!.MoveToNewSheet();
             if (before != null || after != null)
                 book.MoveSheet(sheet, before, after);

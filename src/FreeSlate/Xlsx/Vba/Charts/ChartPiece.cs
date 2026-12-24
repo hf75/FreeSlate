@@ -22,8 +22,11 @@ abstract class ChartPiece(ChartObject chart) : SheetPart(chart.Sheet), IDrawn
     /// <summary>The looks that say its fill; none where it has none.</summary>
     protected virtual IReadOnlyList<ShapeLook> Fills => [];
 
-    /// <summary>The looks that say its line: those of the fill, but for lines with markers.</summary>
-    protected virtual IReadOnlyList<ShapeLook> Lines => Fills;
+    /// <summary>The looks of the signs at the points of a line: they take the fill and the line that are given to it, but tell theirs by themselves (measured).</summary>
+    protected virtual IReadOnlyList<ShapeLook> Signs => [];
+
+    /// <summary>Where the look is said that it has where it says nothing itself.</summary>
+    protected virtual FormatPlace? Beneath => null;
 
     /// <summary>The texts whose letters are its own.</summary>
     protected virtual IReadOnlyList<DrawingText> Texts => [];
@@ -38,9 +41,42 @@ abstract class ChartPiece(ChartObject chart) : SheetPart(chart.Sheet), IDrawn
 
     protected static XElement ThemedLine(string color) => new(Dml.A + "ln", Themed(color));
 
-    public LookPlaces FillPlaces => new(Book, _ => [.. Fills.Select(l => l.PlaceIn(Book, () => UsualFill, () => UsualLine))]);
+    /// <summary>What Excel tells of the piece where nobody gave it a fill or a line.</summary>
+    protected virtual AutomaticLook Automatic => default;
 
-    public LookPlaces LinePlaces => new(Book, _ => [.. Lines.Select(l => l.PlaceIn(Book, () => UsualFill, () => UsualLine))]);
+    internal AutomaticLook Untold => Automatic;
+
+    /// <summary>The number of a color of the theme, with a tint in thousandths of a percent.</summary>
+    protected int ColorOf(string name, int tint = 0) =>
+        DrawingColors.Value(Book.DrawingColors, new XElement(Dml.A + "schemeClr", new XAttribute("val", name), tint > 0 ? new XElement(Dml.A + "tint", new XAttribute("val", tint)) : null));
+
+    /// <summary>The style of the chart as one of the 48 of 2007; charts of today paint their pieces themselves.</summary>
+    int OldStyle => Chart.StyleNumber is >= 1 and <= 48 and var number ? number : 2;
+
+    /// <summary>The color the chart's style gives what is the index-th of so many, by the rules it is drawn with.</summary>
+    protected XElement StyleColor(int index, int count) => Pptx.Charts.ChartRenderer.StyleColor(OldStyle, index, count);
+
+    /// <summary>The number of that color as macros are told it: where the style shades it, that of the shade's beginning (measured: vbaexcel3/12, Styles).</summary>
+    protected int Tone(int index, int count)
+    {
+        var (colors, color) = (Book.DrawingColors, StyleColor(index, count));
+        if ((OldStyle - 1) / 8 is 2 or 3 or 5 && colors.Theme.FillStyle(3)?.Element(Dml.A + "gsLst")?.Elements(Dml.A + "gs").FirstOrDefault()?.Elements().FirstOrDefault() is { } begin)
+            return DrawingColors.Value(colors.WithPlaceholder(colors.Resolve(color)), new XElement(begin));
+        return DrawingColors.Value(colors, color);
+    }
+
+    /// <summary>Whether the chart's style stands on black.</summary>
+    protected bool IsBlack => OldStyle > 40;
+
+    /// <summary>The gray of the axes and of the frame.</summary>
+    protected int Gray => ColorOf("tx1", 75000);
+
+    /// <summary>What a piece is called in the language of the workbook's program: the words Excel's macros knew already before VBA (SELECT("Plot")). The German ones are measured.</summary>
+    protected string In(string english, string german) => Book.Culture.Name.StartsWith("de", StringComparison.OrdinalIgnoreCase) ? german : english;
+
+    public LookPlaces FillPlaces => new(Book, changes => [.. (changes ? [.. Fills, .. Signs] : Fills).Select(l => l.PlaceIn(Book, () => UsualFill, () => UsualLine))]) { Automatic = () => Automatic, Beneath = Beneath };
+
+    public LookPlaces LinePlaces => FillPlaces;
 
     public LookPlaces LetterPlaces => new(Book, changes => [.. Texts.SelectMany(t => t.Places(0, t.Length, changes))]);
 
@@ -107,7 +143,7 @@ abstract class ChartPiece(ChartObject chart) : SheetPart(chart.Sheet), IDrawn
     /// <summary>Takes away what was said of its looks: it has those the chart gives.</summary>
     protected virtual void Clear()
     {
-        foreach (var look in Fills.Concat(Lines))
+        foreach (var look in Fills.Concat(Signs))
         {
             var place = look.PlaceIn(Book);
             place.Change(() => place.Properties?.Elements().Where(e => Dml.IsFill(e) || e.Name.LocalName is "ln" or "effectLst" or "effectDag" or "scene3d" or "sp3d").ToList().ForEach(e => e.Remove()));
@@ -119,6 +155,15 @@ abstract class ChartPiece(ChartObject chart) : SheetPart(chart.Sheet), IDrawn
 
     protected (double Left, double Top, double Width, double Height) InPoints(ChartPlace place, double width, double height) =>
         (place.Left * Wide - Inset, place.Top * High - Inset, (place.Width ?? width / Wide) * Wide, (place.Height ?? height / High) * High);
+
+    /// <summary>Titles and legends keep six points from the edge of a chart, the plot area eleven from the edge and from them (measured: vbaexcel3/12, Places).</summary>
+    protected const double Edge = 6, Gap = 11;
+
+    /// <summary>The height of a line of letters.</summary>
+    protected static double LineOf(double size) => 1.22 * size;
+
+    /// <summary>The width of a text in points.</summary>
+    protected double WidthOf(string text, string family, double size, bool bold = false) => Book.TextMeasurer.Font(family, size * 20, bold, false).Width(text) * 0.75 / 20;
 
     /// <summary>The size of the chart in points.</summary>
     protected double Wide => Math.Max(1, Chart.Drawing.Width);
@@ -209,8 +254,8 @@ sealed class ChartAreaObject(ChartObject chart) : ChartPiece(chart)
         // The area of a chart among cells has the place of its frame, counted from a corner four points outside (decided after the places of the pieces, which begin four points inside the frame).
         t.Property("Left As Double", o => o.Holder.IsSheet ? -Inset : o.Chart.Drawing.Left, (o, value) => o.Move(left: value.ToDouble()));
         t.Property("Top As Double", o => o.Holder.IsSheet ? -Inset : o.Chart.Drawing.Top, (o, value) => o.Move(top: value.ToDouble()));
-        t.Property("Width As Double", o => o.Chart.Drawing.Width, (o, value) => o.Move(width: value.ToDouble()));
-        t.Property("Height As Double", o => o.Chart.Drawing.Height, (o, value) => o.Move(height: value.ToDouble()));
+        t.Property("Width As Double", o => o.Chart.Drawing.Width - (o.Holder.IsSheet ? 0 : Rim), (o, value) => o.Move(width: value.ToDouble() + (o.Holder.IsSheet ? 0 : Rim)));
+        t.Property("Height As Double", o => o.Chart.Drawing.Height - (o.Holder.IsSheet ? 0 : Rim), (o, value) => o.Move(height: value.ToDouble() + (o.Holder.IsSheet ? 0 : Rim)));
         t.Property("RoundedCorners As Boolean", o => o.Chart.RoundedCorners, (o, value) => o.Chart.RoundedCorners = value.ToBoolean());
         t.Method("Clear", o =>
         {
@@ -223,7 +268,9 @@ sealed class ChartAreaObject(ChartObject chart) : ChartPiece(chart)
         t.Inherits(Shared);
     });
 
-    protected override string Named => "Chart Area";
+    protected override string Named => In("Chart", "Diagramm");
+
+    protected override AutomaticLook Automatic => new(ColorOf(IsBlack ? "tx1" : "bg1"), Gray);
 
     protected override IReadOnlyList<ShapeLook> Fills => [Chart.Look];
 
@@ -240,6 +287,9 @@ sealed class ChartAreaObject(ChartObject chart) : ChartPiece(chart)
         var drawing = Chart.Drawing;
         ShapeObject.Put(drawing, left ?? drawing.Left, top ?? drawing.Top, Math.Max(1, width ?? drawing.Width), Math.Max(1, height ?? drawing.Height));
     }
+
+    /// <summary>How much smaller Excel tells the area than the frame it fills (measured: vbaexcel3/12, Places).</summary>
+    const double Rim = 5;
 
     /// <summary>Takes the series, the titles and the legend away.</summary>
     void Empty()
@@ -279,18 +329,19 @@ sealed class PlotAreaObject(ChartObject chart) : ChartPiece(chart)
         t.Inherits(Shared);
     });
 
-    protected override string Named => "Plot Area";
+    protected override string Named => In("Plot", "Zeichnung");
+
+    protected override AutomaticLook Automatic => new(ColorOf("bg1"), null);
 
     protected override IReadOnlyList<ShapeLook> Fills => [Chart.PlotLook];
 
     /// <summary>
-    /// The place in points. Where the chart lays the area out itself it is reckoned from what stands around it: the title, the legend, the labels of the axes. Excel measures the letters for that, so its
-    /// numbers lie some points beside these.
+    /// The place in points. Where the chart lays the area out itself it is reckoned from what stands around it: the title, the legend, the labels of the axes (measured: vbaexcel3/12, Places). Labels that stand aslant take more room in Excel.
     /// </summary>
-    (double Left, double Top, double Width, double Height) Place(bool inside)
+    internal (double Left, double Top, double Width, double Height) Place(bool inside)
     {
         var chart = Chart;
-        var (labelsLeft, labelsBelow) = Labels();
+        var (labelsLeft, labelsBelow, beyond) = Labels();
         if (chart.PlotPlace is { } said)
         {
             var place = InPoints(said, Wide * 0.8, High * 0.7);
@@ -298,42 +349,62 @@ sealed class PlotAreaObject(ChartObject chart) : ChartPiece(chart)
                 : inside ? (place.Left + labelsLeft, place.Top, Math.Max(1, place.Width - labelsLeft), Math.Max(1, place.Height - labelsBelow))
                 : (place.Left - labelsLeft, place.Top, place.Width + labelsLeft, place.Height + labelsBelow);
         }
-        var (left, top, right, bottom) = (6.0, 6.0, Wide - 14, High - 14);
-        if (chart.HasTitle && !chart.TitleOverlay)
-            top += 28;
+        var (left, top, right, bottom) = (Gap - Inset, Gap - Inset, Wide - Gap - Inset, High - Gap - Inset);
+        if (chart.ShowsTitle && !chart.TitleOverlay)
+            top += new ChartTitleObject(Holder).Bottom;
         if (chart.Legend is { } legend && !chart.LegendOverlay)
         {
-            var (wide, high) = LegendObject.SizeOf(chart, Wide, High);
+            var (wide, high) = new LegendObject(Holder).Extent;
             switch (legend)
             {
-                case LegendPosition.Bottom: bottom -= high + 6; break;
-                case LegendPosition.Top: top += high + 6; break;
-                case LegendPosition.Left: left += wide + 6; break;
-                default: right -= wide + 6; break;
+                case LegendPosition.Bottom: bottom -= high + Edge; break;
+                case LegendPosition.Top: top += high + Edge; break;
+                case LegendPosition.Left: left += wide + Edge; break;
+                default: right -= wide + Edge; break;
             }
         }
+        // A round plot is as wide as it is high, and stands in the middle.
+        if (IsRound && Math.Min(right - left, bottom - top) is var side)
+            return ((left + right - side) / 2, (top + bottom - side) / 2, Math.Max(1, side), Math.Max(1, side));
         if (!inside)
             return (left, top, Math.Max(1, right - left), Math.Max(1, bottom - top));
-        return (left + labelsLeft, top + 4, Math.Max(1, right - left - labelsLeft), Math.Max(1, bottom - top - labelsBelow - 4));
+        return (left + labelsLeft, top, Math.Max(1, right - left - labelsLeft - beyond), Math.Max(1, bottom - top - labelsBelow));
     }
 
-    /// <summary>The room the labels and titles of the axes take at the left and below.</summary>
-    (double Left, double Below) Labels()
+    bool IsRound => Chart.Groups.Count > 0 && Chart.Groups.All(g => g.Kind is >= ChartKind.Pie and <= ChartKind.DoughnutExploded);
+
+    /// <summary>The room the labels and titles of the axes take at the left and below, and what the last number of an axis across reaches beyond its end.</summary>
+    (double Left, double Below, double Beyond) Labels()
     {
         var chart = Chart;
-        if (chart.Groups.All(g => g.Kind is >= ChartKind.Pie and <= ChartKind.DoughnutExploded))
-            return (0, 0);
-        var (left, below) = (0.0, 0.0);
-        if (chart.ValueAxis is { Visible: true } values)
-            left += (values.Labels == TickLabels.None ? 0 : 24) + (values.HasTitle ? 18 : 0);
-        if (chart.CategoryAxis is { Visible: true } categories)
-            below += (categories.Labels == TickLabels.None ? 0 : 18) + (categories.HasTitle ? 18 : 0);
-        return chart.Groups.Any(g => g.Kind is >= ChartKind.Bar and <= ChartKind.Bar3DPercent) ? (below + 16, left - 6) : (left, below);
+        if (IsRound)
+            return (0, 0, 0);
+        var (left, below, beyond) = (0.0, 0.0, 0.0);
+        foreach (var sort in new[] { AxisSort.Value, AxisSort.Category })
+        {
+            if (AxesObject.Of(chart, sort, false) is not { Visible: true } said)
+                continue;
+            var axis = new AxisObject(Holder, sort, false);
+            var (widest, last, line) = axis.LabelSizes;
+            var (none, title) = (said.Labels == TickLabels.None, said.HasTitle ? 18 : 0);
+            if (axis.IsAcross)
+                (below, beyond) = (below + (none ? 0 : line + 2) + title, axis.CountsAcross && !none ? last / 2 : 0);
+            else
+                left += (none ? 0 : widest + 5) + title;
+        }
+        return (left, below, beyond);
     }
 
     void Move(bool inside, double? left = null, double? top = null, double? width = null, double? height = null)
     {
         var before = Place(inside);
+        // A round plot takes the smaller of two sides for both; no plot is moved beyond the chart's edge (measured: vbaexcel3/12, Places).
+        if (IsRound && (width ?? height) != null)
+            width = height = Math.Min(width ?? before.Width, height ?? before.Height);
+        if (left is { } x)
+            left = Math.Min(x, Math.Max(0, Wide - Inset - before.Width));
+        if (top is { } y)
+            top = Math.Min(y, Math.Max(0, High - Inset - before.Height));
         Chart.PlotPlace = new ChartPlace(Part((left ?? before.Left) + Inset, Wide), Part((top ?? before.Top) + Inset, High), Part(width ?? before.Width, Wide), Part(height ?? before.Height, High)) { Inside = inside };
     }
 
@@ -341,11 +412,11 @@ sealed class PlotAreaObject(ChartObject chart) : ChartPiece(chart)
 }
 
 /// <summary>Walls and Floor: the sides of a chart in three dimensions.</summary>
-sealed class ChartWallObject(ChartObject chart, string type, Func<Chart, IReadOnlyList<ChartWall>> walls) : ChartPiece(chart)
+sealed class ChartWallObject(ChartObject chart, string type, string name, Func<Chart, IReadOnlyList<ChartWall>> walls) : ChartPiece(chart)
 {
-    public static readonly VbaType Walls = VbaType.Of<ChartWallObject>("Walls", Describe), Floor = VbaType.Of<ChartWallObject>("Floor", Describe);
+    public static readonly VbaType Walls = VbaType.Of<ChartWallObject>("Walls", t => Describe(t, 1)), Floor = VbaType.Of<ChartWallObject>("Floor", t => Describe(t, 1.0));
 
-    static void Describe(VbaTypeBuilder<ChartWallObject> t)
+    static void Describe(VbaTypeBuilder<ChartWallObject> t, VbaValue laid)
     {
         DescribePiece(t, Has.Look | Has.ClearFormats);
         t.Property("Thickness As Long", o => o.Sides[0].Thickness, (o, value) =>
@@ -354,13 +425,17 @@ sealed class ChartWallObject(ChartObject chart, string type, Func<Chart, IReadOn
             foreach (var wall in o.Sides)
                 wall.Thickness = percent;
         });
-        t.Kept("PictureType", -4142);
+        t.Kept("PictureType", laid);
         t.Kept("PictureUnit", 1);
         t.Refused("Paste", "takes a picture from the clipboard");
         t.Inherits(Shared);
     }
 
     IReadOnlyList<ChartWall> Sides => walls(Chart);
+
+    protected override string Named => name switch { "Walls" => In("Walls", "Wände"), "SideWall" => In("Side Wall", "Seitenwand"), "BackWall" => In("Back Wall", "Rückwand"), _ => In("Floor", "Boden") };
+
+    protected override AutomaticLook Automatic => new(LookPart.MixedChoice, null);
 
     protected override IReadOnlyList<ShapeLook> Fills => [.. Sides.Select(w => w.Look)];
 
@@ -402,7 +477,9 @@ sealed class DataTableObject(ChartObject chart) : ChartPiece(chart)
 
     protected override IReadOnlyList<ShapeLook> Fills => [Chart.DataTableLook];
 
-    protected override IReadOnlyList<DrawingText> Texts => [Chart.DataTableText.TextIn(Book, 9)];
+    protected override AutomaticLook Automatic => new(null, Gray);
+
+    protected override IReadOnlyList<DrawingText> Texts => [Chart.DataTableText.TextIn(Book, 10)];
 
     protected override void Remove() => Chart.DataTable = null;
 

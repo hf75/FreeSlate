@@ -15,13 +15,21 @@ static class ChartElements
     }
 
     /// <summary>
-    /// Chart.SetElement(MsoChartElementType). The numbers come in groups: what each does is what its name says, decided from the names and not measured one by one. For 306, which stands for both "no title of
-    /// the value axis" and "beside the axis", a title comes where there is none and goes where there is one.
+    /// Chart.SetElement(MsoChartElementType). The numbers come in groups; what each does was asked of columns, lines, pies and columns in three dimensions (vbaexcel3/12, Elements).
     /// </summary>
-    /// <exception cref="FreeSlate.Vba.VbaException">Error 1004: the chart has no such thing.</exception>
+    /// <exception cref="FreeSlate.Vba.VbaException">Error -2147467259: the chart has no such thing.</exception>
     public static void Set(ChartObject holder, int element)
     {
         var chart = holder.Chart;
+        var (kind, type) = (chart.Kind, ChartGroupObject.TypeOf(chart.Kind));
+        var (round, lined) = (type is 5 or -4102 or -4120, type == 4);
+        // Pies have no axes, and neither they nor charts in depth trend lines and error bars.
+        var flat = !round && type is not (-4098 or -4099 or -4100 or -4101 or -4103);
+        void Needs(bool there)
+        {
+            if (!there)
+                throw DrawingErrors.Failed();
+        }
         switch (element)
         {
             case 0:
@@ -43,16 +51,19 @@ static class ChartElements
                 foreach (var series in chart.Series)
                     series.Labels = null;
                 break;
-            case >= 201 and <= 211:
+            case >= 201 and <= 210:
+                var number = element switch { 202 => -4108, 203 => 3, 204 => 4, 205 => 2, 206 => -4131, 207 => -4152, 208 => 0, 209 => 1, _ => 5 };
+                Needs(element == 201 || SeriesObject.LabelPlacesOf(kind).Others.Contains(number));
+                foreach (var series in chart.Series)
+                    series.Labels = (series.Labels ?? new DataLabels()) with { Position = element != 201 && ChartChoices.LabelPlaces.TryGet(number, out var place) ? place : DataLabelPosition.Automatic };
+                break;
+            case 211:
+                // Callouts say what the point is as well.
                 foreach (var series in chart.Series)
                 {
                     series.Labels = (series.Labels ?? new DataLabels()) with
                     {
-                        Position = element switch
-                        {
-                            202 => DataLabelPosition.Center, 203 => DataLabelPosition.InsideEnd, 204 => DataLabelPosition.InsideBase, 205 => DataLabelPosition.OutsideEnd, 206 => DataLabelPosition.Left,
-                            207 => DataLabelPosition.Right, 208 => DataLabelPosition.Above, 209 => DataLabelPosition.Below, 210 => DataLabelPosition.BestFit, _ => DataLabelPosition.Automatic,
-                        },
+                        Category = true, Value = !round, Percent = round, Position = type == 5 ? DataLabelPosition.OutsideEnd : DataLabelPosition.Automatic,
                     };
                 }
                 break;
@@ -60,10 +71,11 @@ static class ChartElements
                 Titled(AxisSort.Category, false, element == 300, element - 300);
                 break;
             case 306:
-                Titled(AxisSort.Value, false, Axis(AxisSort.Value, false).HasTitle, 1);
+                Titled(AxisSort.Value, false, true, 0);
                 break;
             case >= 307 and <= 311:
-                Titled(AxisSort.Value, false, false, element - 306);
+                // The first ones turn it, as the axis does by itself.
+                Titled(AxisSort.Value, false, false, element < 310 ? 3 : element - 306);
                 break;
             case >= 312 and <= 317:
                 Titled(AxisSort.Category, true, element == 312, element - 312);
@@ -75,8 +87,8 @@ static class ChartElements
                 Titled(AxisSort.Series, false, element == 324, element - 324 + 2);
                 break;
             case >= 328 and <= 347:
-                var (lined, lines) = ((element - 328) / 4, (element - 328) % 4);
-                var grid = lined switch { 0 => Axis(AxisSort.Value, false), 1 => Axis(AxisSort.Category, false), 2 => Axis(AxisSort.Value, true), 3 => Axis(AxisSort.Category, true), _ => Axis(AxisSort.Series, false) };
+                var (which, lines) = ((element - 328) / 4, (element - 328) % 4);
+                var grid = which switch { 0 => Axis(AxisSort.Value, false), 1 => Axis(AxisSort.Category, false), 2 => Axis(AxisSort.Value, true), 3 => Axis(AxisSort.Category, true), _ => Axis(AxisSort.Series, false) };
                 grid.GridLines = lines is 2 or 3;
                 grid.MinorGridLines = lines is 1 or 3;
                 break;
@@ -96,48 +108,51 @@ static class ChartElements
                 Shown(AxisSort.Series, false, element - 368);
                 break;
             case >= 372 and <= 379:
+                if (type != -4169)
+                    throw element == 375 && !round ? ExcelErrors.MethodFailed("SetElement", "Chart") : DrawingErrors.Failed();
                 Scaled(AxisSort.Category, element >= 376, (element - 372) % 4 + 2);
                 break;
             case 500:
+                Needs(!round);
                 chart.DataTable = null;
                 break;
             case 501 or 502:
+                Needs(!round);
                 chart.DataTable = new ChartTable { LegendKeys = element == 502 };
                 break;
             case 600:
+                Needs(flat);
                 foreach (var series in chart.Series)
                     series.ClearTrendlines();
                 break;
             case >= 601 and <= 604:
+                Needs(flat);
+                // It does not say of which series.
+                if (chart.Series.Count != 1)
+                    throw ExcelErrors.MethodFailed("SetElement", "Chart");
                 foreach (var series in chart.Series)
                     series.AddTrendline(element switch { 602 => new Trendline(TrendlineKind.Exponential), 603 => new Trendline(TrendlineKind.Linear) { Forward = 2 }, 604 => new Trendline(TrendlineKind.MovingAverage), _ => new Trendline(TrendlineKind.Linear) });
                 break;
             case >= 700 and <= 703:
+                Needs(flat);
                 foreach (var series in chart.Series)
                     series.ErrorBars = element switch { 700 => null, 701 => new ErrorBars(ErrorAmount.StandardError, 0), 702 => new ErrorBars(ErrorAmount.Percent, 5), _ => new ErrorBars(ErrorAmount.StandardDeviation) };
                 break;
-            case >= 800 and <= 804:
+            case >= 800 and <= 803:
+                Needs(element switch { 801 => lined || type == 1, 802 => lined, 803 => HasLines(), _ => lined || type == 1 || HasLines() });
                 foreach (var group in chart.Groups)
                 {
-                    if (element == 800)
-                    {
-                        if (group.DropLines)
-                            group.DropLines = false;
-                        if (group.HighLowLines)
-                            group.HighLowLines = false;
-                        if (group.SeriesLines)
-                            group.SeriesLines = false;
-                        continue;
-                    }
-                    if (element is 801 or 804)
-                        group.DropLines = true;
-                    if (element is 802 or 804)
-                        group.HighLowLines = true;
-                    if (element == 803)
-                        group.SeriesLines = true;
+                    // One takes the place of the other.
+                    if (group.DropLines != (element == 801))
+                        group.DropLines = element == 801;
+                    if (group.HighLowLines != (element == 802))
+                        group.HighLowLines = element == 802;
+                    if (group.SeriesLines != (element == 803))
+                        group.SeriesLines = element == 803;
                 }
                 break;
             case 900 or 901:
+                Needs(lined);
                 foreach (var group in chart.Groups)
                 {
                     if (group.UpDownBars != (element == 901))
@@ -145,20 +160,25 @@ static class ChartElements
                 }
                 break;
             case 1000 or 1001:
+                Needs(flat);
                 chart.PlotLook.Filled = element == 1001;
                 break;
             case 1100 or 1101:
+                Needs(!flat && !round);
                 chart.SideWall.Look.Filled = element == 1101;
                 chart.BackWall.Look.Filled = element == 1101;
                 break;
             case 1200 or 1201:
+                Needs(!flat && !round);
                 chart.Floor.Look.Filled = element == 1201;
                 break;
             default:
-                throw ExcelErrors.MethodFailed("SetElement", "Chart");
+                throw DrawingErrors.Failed();
         }
 
-        ChartAxis Axis(AxisSort sort, bool second) => AxesObject.Of(chart, sort, second) ?? throw ExcelErrors.MethodFailed("SetElement", "Chart");
+        bool HasLines() => ChartGroupObject.IsStacked(kind) || ChartGroupObject.IsPercent(kind) || kind is ChartKind.PieOfPie or ChartKind.BarOfPie;
+
+        ChartAxis Axis(AxisSort sort, bool second) => AxesObject.Of(chart, sort, second) ?? throw DrawingErrors.Failed();
 
         // 1 beside the axis, 2 beneath it, 3 turned by its side, 4 letters over one another, 5 level.
         void Titled(AxisSort sort, bool second, bool goes, int how)
@@ -178,6 +198,7 @@ static class ChartElements
 
         void Shown(AxisSort sort, bool second, int how)
         {
+            _ = Axis(sort, second);
             ShowAxis(chart, sort, second, how != 0);
             if (how == 0)
                 return;
@@ -188,71 +209,96 @@ static class ChartElements
 
         void Scaled(AxisSort sort, bool second, int how)
         {
+            _ = Axis(sort, second);
             ShowAxis(chart, sort, second, how != 0);
             if (how == 0)
                 return;
             var axis = Axis(sort, second);
             axis.LogBase = how == 5 ? 10 : null;
+            if (how == 5)
+                return;
             axis.DisplayUnit = how switch { 2 => 1000, 3 => 1e6, 4 => 1e9, _ => null };
             if (how is >= 2 and <= 4)
                 axis.DisplayUnitLabel = true;
         }
     }
 
-    /// <summary>
-    /// Chart.ApplyLayout: which pieces a chart has, by the number of a layout in Excel's gallery. The layouts are told here for columns, bars, lines and areas, and for pies, after what the pictures of the
-    /// gallery show; not measured piece by piece.
-    /// </summary>
+    // The layouts of the gallery as Excel made them (measured with charts of 2007: vbaexcel3/12, Layouts). T, B and R are a legend at the top, beneath and at the right; x and y the axes, "-" without it, "t" with a
+    // title, "G" and "g" with lines; "=" are labels of the value, the category and the share, "@" in the middle; at the end stand the gap between columns and how far they overlap.
+    static readonly string[] Columns =
+        ["title R yG 150 0", "title T =v y- 150 -25", "title B yG 75 -25", "B =v 75 0", "title yG yt table 150 0", "title yG yt 150 0", "R xt yG yg yt 300 0", "title xt yt 0 0", "title R xt yG yt 150 0", "title R yG 75 40", "R yG 150 0"],
+        Deep = [.. Columns[..9], Columns[10]],
+        Bars = [.. Columns[..4], "title yG table 150 0", "title yG yt 150 0", "R xt yG yg yt 300 0", "title R xt yG yt 150 0", "title R yG 75 40", "R yG 150 0"],
+        Lines =
+        [
+            "title R yG yt 150 0", "title T =v y- 150 100", "title B yG 75 0", "B 75 100", "title yG yt table 150 0", "title yG yt 150 100", "R xt yG yt drop 300 100", "title B =v@ y- 150 100", "title R =v yG 75 50",
+            "title R xt yG yt hilo 300 100", "x- y- 150 100", "R yG 150 0",
+        ],
+        Areas = ["title R yG yt", "title T yG", "title B yG", "B =v", "title yG table", "title R xt yG yg yt", "title R yG drop", "R yG"],
+        Pies = ["title =cp", "title T =p", "B", "=cv", "title =c", "title R =p", "R"],
+        Points =
+        [
+            "title R xt yG yt", "title T =cv y-", "R xG xg xt yG yg yt trend", "B", "title R =cv xt yG yt", "title R xt yG yt", "title R =cv xG yG", "title B xG yG", "title R xt yG yg yt trend", "R xG xg xt yG yg yt", "R yG",
+        ],
+        Nets = ["title R yG", "title T =v yG", "title T =v yG yg", "R yG"],
+        Stocks = ["title yG", "=v", "title yG", "title yG table", "xt yG yg yt", "title xt yG yt", "R yG"];
+
+    /// <summary>Chart.ApplyLayout: which pieces a chart has, by the number of a layout in Excel's gallery for its kind.</summary>
+    /// <exception cref="FreeSlate.Vba.VbaException">Error -2147024809: the kind has no layout of the number.</exception>
     public static void Lay(ChartObject holder, int layout)
     {
         var chart = holder.Chart;
-        var round = chart.Kind is >= ChartKind.Pie and <= ChartKind.DoughnutExploded;
-        if (layout < 1 || layout > (round ? 7 : 11))
-            throw ExcelErrors.MethodFailed("ApplyLayout", "Chart");
-        void Title(bool on)
+        var layouts = Charts.ChartMarkup.IsStock(chart.Kind) ? Stocks : ChartGroupObject.TypeOf(chart.Kind) switch
         {
-            if (on)
-                chart.MakeTitle();
-            else
-                chart.Title = null;
-        }
-        void Labels(DataLabels? labels)
+            2 => Bars, 3 => Columns, 4 => Lines, 1 or -4098 => Areas, 5 or -4102 or -4120 => Pies, -4169 => Points, -4151 => Nets, _ => Deep,
+        };
+        if (layout < 1 || layout > layouts.Length)
+            throw DrawingErrors.Bad();
+        var words = layouts[layout - 1].Split(' ');
+        bool Has(string word) => words.Contains(word);
+        if (Has("title"))
+            chart.MakeTitle();
+        else
+            chart.Title = null;
+        chart.Legend = Has("R") ? LegendPosition.Right : Has("T") ? LegendPosition.Top : Has("B") ? LegendPosition.Bottom : null;
+        chart.DataTable = Has("table") ? new ChartTable() : null;
+        var said = words.FirstOrDefault(w => w[0] == '=');
+        foreach (var series in chart.Series)
         {
-            foreach (var series in chart.Series)
-                series.Labels = labels;
-        }
-        if (round)
-        {
-            Title(layout is 1 or 2 or 5 or 6);
-            chart.Legend = layout switch { 2 => LegendPosition.Top, 3 => LegendPosition.Bottom, 6 or 7 => LegendPosition.Right, _ => null };
-            Labels(layout switch
+            series.Labels = said == null ? null : new DataLabels
             {
-                1 => new DataLabels { Value = false, Category = true, Percent = true }, 2 or 6 => new DataLabels { Value = false, Percent = true }, 4 => new DataLabels { Category = true }, 5 => new DataLabels { Value = false, Category = true }, _ => null,
-            });
-            return;
+                Value = said.Contains('v'), Category = said.Contains('c'), Percent = said.Contains('p'), Position = said.Contains('@') ? DataLabelPosition.Center : DataLabelPosition.Automatic,
+            };
+            if (Has("trend"))
+                series.AddTrendline(new Trendline(TrendlineKind.Linear));
         }
-        Title(layout is 1 or 2 or 3 or 5 or 6 or 8 or 9 or 10);
-        chart.Legend = layout switch { 1 or 6 or 7 or 9 or 10 or 11 => LegendPosition.Right, 2 => LegendPosition.Top, 3 or 4 => LegendPosition.Bottom, _ => null };
-        Labels(layout is 2 or 4 or 10 ? new DataLabels() : null);
-        chart.DataTable = layout == 5 ? new ChartTable() : null;
-        if (chart.ValueAxis is { } values)
+        Axis(chart.CategoryAxis, "x");
+        Axis(chart.ValueAxis, "y");
+        foreach (var group in chart.Groups)
         {
-            values.Visible = layout != 2;
-            values.GridLines = layout is not (2 or 4 or 8);
-            values.MinorGridLines = layout == 7;
-            if (layout is 5 or 6 or 7 or 8 or 9)
-                values.MakeTitle();
-            else
-                values.Title = null;
+            if (Has("drop"))
+                group.DropLines = true;
+            if (Has("hilo"))
+                group.HighLowLines = true;
         }
-        if (chart.CategoryAxis is { } categories)
+        if (words is [.., var gap, var overlap] && int.TryParse(gap, out var between) && int.TryParse(overlap, out var over))
         {
-            if (layout is 7 or 8 or 9)
-                categories.MakeTitle();
-            else
-                categories.Title = null;
+            var group = new ChartGroupObject(holder, 0);
+            group.Let("GapWidth", between);
+            group.Let("Overlap", over);
         }
-        if (chart.Groups is [{ GapWidth: not null } columns, ..])
-            columns.GapWidth = layout switch { 8 => 0, 2 or 4 or 10 => 75, _ => 150 };
+
+        void Axis(ChartAxis? axis, string name)
+        {
+            if (axis == null || ChartGroupObject.TypeOf(chart.Kind) == -4151 && name == "x")
+                return;
+            axis.Visible = !Has(name + "-");
+            axis.GridLines = Has(name + "G");
+            axis.MinorGridLines = Has(name + "g");
+            if (Has(name + "t"))
+                axis.MakeTitle();
+            else
+                axis.Title = null;
+        }
     }
 }

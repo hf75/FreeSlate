@@ -131,6 +131,9 @@ static class ExcelErrors
     /// <summary>Error 438: the object has no such member (a chart sheet has no cells).</summary>
     public static VbaException NoSuchMember() => new(438);
 
+    /// <summary>Error 440: a part of a chart that is not of the kind the member is for (the scale of an axis of categories; measured).</summary>
+    public static VbaException NotForIt() => DrawingErrors.Failed();
+
     /// <summary>Error 445, naming what is not done.</summary>
     public static VbaException NotDone(string what) => new(445, $"Object doesn't support this action: {what}.");
 }

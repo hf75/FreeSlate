@@ -246,7 +246,7 @@ public sealed partial class ChartSeries
                     Set(marker, "symbol", value.ToString().ToLowerInvariant(), ChartXml.Marker);
                 if (marker.Element(C + "size") == null)
                     Set(marker, "size", "5", ChartXml.Marker);
-                if (marker.Element(C + "spPr") == null)
+                if (marker.Element(C + "spPr") == null && !chart.IsPlain)
                     Put(marker, ChartMarkup.Parse(ChartMarkup.MarkerLook(Index)), ChartXml.Marker);
                 if (Group.Name.LocalName == "lineChart")
                     Set(Group, "marker", true, ChartXml.Group);
@@ -268,14 +268,40 @@ public sealed partial class ChartSeries
         {
             if (value is < 2 or > 72)
                 throw new ArgumentOutOfRangeException(nameof(value), value, "A marker is 2 to 72 points large.");
-            chart.Change(() => Set(MarkerElement, "size", value.ToString(CultureInfo.InvariantCulture), ChartXml.Marker));
+            ChangeMarker(() => Set(MarkerElement, "size", value.ToString(CultureInfo.InvariantCulture), ChartXml.Marker));
         }
     }
 
-    XElement MarkerElement => Element.Element(C + "marker") is { } marker && Val(marker, "symbol") != "none" ? marker : throw new InvalidOperationException("The series has no markers.");
+    /// <summary>The chart it is of.</summary>
+    internal Chart Holder => chart;
+
+    /// <summary>What is said of markers that are automatic, until something is.</summary>
+    XElement? loose;
+
+    XElement MarkerElement => Element.Element(C + "marker") is { } marker ? Val(marker, "symbol") != "none" ? marker : throw new InvalidOperationException("The series has no markers.")
+        : Drawn && !Extended ? loose ??= new XElement(C + "marker") : throw new InvalidOperationException("The series has no markers.");
+
+    void ChangeMarker(Action change) => chart.Change(() =>
+    {
+        change();
+        if (loose is { Parent: null, HasElements: true } made && Element.Element(C + "marker") == null)
+            Put(Element, made, Series);
+    });
 
     /// <summary>The fill and the line of the markers.</summary>
-    public ShapeLook MarkerLook => new(() => MarkerElement, "spPr", c => chart.Change(c), 9525, ChartXml.Marker) { Home = chart.Home };
+    public ShapeLook MarkerLook => new(() => MarkerElement, "spPr", ChangeMarker, 9525, ChartXml.Marker) { Home = chart.Home };
+
+    /// <summary>What is said of the look of the markers; null for nothing.</summary>
+    internal XElement? MarkerSaid => Element.Element(C + "marker")?.Element(C + "spPr");
+
+    /// <summary>Whether the series has a name, be it an empty one.</summary>
+    internal bool IsNamed => Extended ? Name.Length > 0 : (Element.Element(C + "tx") ?? ChartCaches.AsideOf(Element, "tx")) != null;
+
+    /// <summary>Takes the name away: the chart calls the series by its number then.</summary>
+    internal void Unname() => chart.Change(() => Element.Elements(C + "tx").Remove(), true);
+
+    /// <summary>Names the series by a cell that is not there, as a macro can (measured: Excel takes the reference and shows #REF!).</summary>
+    internal void NameAfter(string reference) => chart.Change(() => Put(Element, new XElement(C + "tx", new XElement(C + "strRef", new XElement(C + "f", reference))), Series), true);
 
     /// <summary>Whether the line goes in curves from point to point.</summary>
     public bool Smooth
@@ -300,6 +326,35 @@ public sealed partial class ChartSeries
             chart.Change(() => Set(Element, "invertIfNegative", value, Series));
         }
     }
+
+    /// <summary>The color of the columns of negative values where the series inverts them (<see cref="InvertsNegative"/>); null for that of the background.</summary>
+    public StyleColor? NegativeColor
+    {
+        get => NegativeFill?.Descendants().FirstOrDefault(e => e.Name.LocalName == "solidFill") is { } fill ? ShapeColors.Read(fill) : null;
+        set
+        {
+            if (Group.Name.LocalName is not ("barChart" or "bar3DChart" or "bubbleChart"))
+                throw new InvalidOperationException("Only columns, bars and bubbles can be inverted.");
+            chart.Change(() =>
+            {
+                NegativeFill?.Remove();
+                if (value is not { } color)
+                    return;
+                XNamespace older = "http://schemas.microsoft.com/office/drawing/2007/8/2/chart";
+                var all = Element.Element(C + "extLst");
+                if (all == null)
+                    Element.Add(all = new XElement(C + "extLst"));
+                var one = all.Elements(C + "ext").FirstOrDefault(e => (string?)e.Attribute("uri") == Inverted);
+                if (one == null)
+                    all.AddFirst(one = new XElement(C + "ext", new XAttribute("uri", Inverted), new XAttribute(XNamespace.Xmlns + "c14", older.NamespaceName)));
+                one.Add(new XElement(older + "invertSolidFillFmt", new XElement(older + "spPr", ShapeColors.Fill(color))));
+            });
+        }
+    }
+
+    const string Inverted = "{6F2FDCE9-48DA-4B69-8628-5D25D57E5C99}";
+
+    XElement? NegativeFill => Element.Element(C + "extLst")?.Elements(C + "ext").FirstOrDefault(e => (string?)e.Attribute("uri") == Inverted)?.Elements().FirstOrDefault(e => e.Name.LocalName == "invertSolidFillFmt");
 
     /// <summary>How far the slices of a pie are drawn out, in percent of its radius: 0 to 400.</summary>
     public int Explosion
@@ -404,7 +459,7 @@ public sealed partial class ChartSeries
         Checked(line);
         chart.Change(() =>
         {
-            var made = ChartMarkup.Parse(ChartMarkup.Trend(line, TrendKinds[(int)line.Kind], Index));
+            var made = chart.Made(ChartMarkup.Trend(line, TrendKinds[(int)line.Kind], Index));
             if (Element.Elements(C + "trendline").LastOrDefault() is { } last)
                 last.AddAfterSelf(made);
             else

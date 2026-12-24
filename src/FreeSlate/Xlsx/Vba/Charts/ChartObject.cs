@@ -17,12 +17,8 @@ partial class ChartObject(SheetDrawing drawing) : SheetObject(drawing.Sheet), ID
         Describe(t, "Chart");
         // As an object among cells it has less of a sheet: what only sheets have raises error 1004.
         Told("Name As String", o => $"{o.Sheet.Name} {o.Drawing.Name}");
-        Told("CodeName As String", _ => "");
-        Told("Visible As XlSheetVisibility", o => o.Drawing.Hidden ? 0 : -1);
-        foreach (var signature in new[] { "Index As Long", "Next As Object", "Previous As Object", "Tab As Tab", "PrintedCommentPages As Long" })
+        foreach (var signature in new[] { "Index As Long", "CodeName As String", "Visible As XlSheetVisibility", "ProtectContents As Boolean", "ProtectDrawingObjects As Boolean", "ProtectionMode As Boolean", "Next As Object", "Previous As Object", "Tab As Tab", "PrintedCommentPages As Long" })
             Told(signature, _ => throw ExcelErrors.CannotGet(signature.Split(' ')[0], "Chart"));
-        foreach (var name in new[] { "ProtectContents", "ProtectDrawingObjects", "ProtectionMode" })
-            Told(name + " As Boolean", _ => false);
         foreach (var signature in new[] { "Name As String", "Visible As XlSheetVisibility", "_CodeName As String" })
         {
             var name = signature.Split(' ')[0];
@@ -72,7 +68,15 @@ partial class ChartObject(SheetDrawing drawing) : SheetObject(drawing.Sheet), ID
     public virtual IReadOnlyList<SheetDrawing> Drawings => [Drawing];
 
     /// <summary>The chart itself.</summary>
-    public Chart Chart => Drawing.Chart ?? throw ExcelErrors.Deleted();
+    public Chart Chart
+    {
+        get
+        {
+            // It shows what the formulas of its cells give, so those put off are worked out first.
+            Excel.Settle(Book);
+            return Drawing.Chart ?? throw ExcelErrors.Deleted();
+        }
+    }
 
     public override object Identity => (OriginSheet, number, nameof(ChartObject));
 
@@ -165,8 +169,9 @@ abstract class ChartFrames(Worksheet sheet) : SheetPart(sheet), IDrawn
         t.Property("Visible As Boolean", o => o.Told(d => !d.Hidden), (o, value) => o.Each(d => d.Hidden = !value.ToBoolean()));
         t.Property("RoundedCorners As Boolean", o => o.Told(d => d.Chart!.RoundedCorners), (o, value) => o.Each(d => d.Chart!.RoundedCorners = value.ToBoolean()));
         t.Property("Shadow As Boolean", o => o.Told(d => new EffectFormat(d.Chart!.Look.PlaceIn(d.Sheet.Workbook)).HasShadow), (o, value) => o.Each(d => new EffectFormat(d.Chart!.Look.PlaceIn(d.Sheet.Workbook)).HasShadow = value.ToBoolean()));
-        t.Get("Border As Border", o => new DrawnBorderObject(o, o.Looks, true));
-        t.Get("Interior As Interior", o => new DrawnInteriorObject(o, o.Looks));
+        // Of one chart they are those of its area (measured).
+        t.Get("Border As Border", o => o.Drawings is [var only] ? new ChartAreaObject(ChartObject.Of(only)).Call("Border") : new DrawnBorderObject(o, o.Looks, true));
+        t.Get("Interior As Interior", o => o.Drawings is [var only] ? new ChartAreaObject(ChartObject.Of(only)).Call("Interior") : new DrawnInteriorObject(o, o.Looks));
         t.Get("ShapeRange As ShapeRange", o => new ShapeRangeObject(o.Sheet, o.Drawings));
         t.Kept("Enabled As Boolean", true);
         t.Kept("ProtectChartObject As Boolean", false);
@@ -182,7 +187,8 @@ abstract class ChartFrames(Worksheet sheet) : SheetPart(sheet), IDrawn
                 ShapeObject.Delete(o.Excel, drawing);
         });
         t.Method("Select([Replace])", async (o, a) => await o.Excel.SelectDrawingsAsync(o.Sheet, o.Drawings, a.Flag(0, true)));
-        t.Method("Duplicate As Object", o => OldObject.Of(ShapeObject.Doubled(o.Drawings is [var first, ..] ? first : throw ExcelErrors.Failed())));
+        // Excel hands over the copy as a shape, not as a chart object (measured).
+        t.Method("Duplicate As Object", o => new ShapeObject(ShapeObject.Doubled(o.Drawings is [var first, ..] ? first : throw ExcelErrors.Failed())));
         DrawingClips.Describe(t, o => o.Drawings);
     }
 
@@ -217,7 +223,8 @@ sealed class ChartFramesObject(Worksheet sheet, IReadOnlyList<SheetDrawing>? som
         {
             return index.IsArray ? new ChartFramesObject(Sheet, ShapesObject.Several(index, i => ShapesObject.Find(Excel, all, i))) : new ChartFrameObject(ShapesObject.Find(Excel, all, index));
         }
-        catch (VbaException e) when (e.Number == DrawingErrors.Bad().Number || e.Number == -2147352565)
+        // A name that is not there is told otherwise than a number beyond the last (measured: vbaexcel3/10, Added).
+        catch (VbaException e) when (e.Number == DrawingErrors.Bad().Number && !index.IsArray && !index.IsText)
         {
             throw ExcelErrors.CannotGet("ChartObjects", "Worksheet");
         }
@@ -230,14 +237,13 @@ sealed class ChartFramesObject(Worksheet sheet, IReadOnlyList<SheetDrawing>? som
 /// <summary>How macros come to new charts.</summary>
 static class ChartMaking
 {
-    /// <summary>A chart without series, as ChartObjects.Add makes one: columns, no title, no legend.</summary>
+    /// <summary>A chart without series, as ChartObjects.Add makes one: columns, no title, but a legend; in the plain looks charts had until 2010 (measured).</summary>
     public static SheetDrawing Empty(Worksheet sheet, double left, double top, double width, double height)
     {
         var made = sheet.AddChart(ChartKind.Column, FreeCell(sheet), left, top, Math.Max(1, width), Math.Max(1, height));
         while (made.AllSeries is [var first, ..])
             first.Delete();
-        made.Title = null;
-        made.Legend = null;
+        made.Plain();
         return made.Drawing;
     }
 
@@ -256,6 +262,8 @@ static class ChartMaking
             while (made.AllSeries is [var first, ..])
                 first.Delete();
         }
+        if (!fresh)
+            made.Plain();
         return made.Drawing;
     }
 

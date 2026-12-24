@@ -38,6 +38,35 @@ public sealed partial class ChartSeries
     /// <summary>How the letters of the equation look that a trend line shows.</summary>
     public ChartText TrendlineText(int index) => new(() => TrendElement(index).Element(C + "trendlineLbl") ?? throw new InvalidOperationException("The trend line shows no equation."), c => chart.Change(c), TrendTexts);
 
+    /// <summary>The words somebody put at a trend line instead of its equation; null for what it says itself.</summary>
+    public string? TrendlineWords(int index) => TrendElement(index).Element(C + "trendlineLbl")?.Element(C + "tx")?.Element(C + "rich") is { } rich
+        ? string.Join("\n", rich.Elements(A + "p").Select(p => string.Concat(p.Descendants(A + "t").Select(t => t.Value)))) : null;
+
+    /// <summary>Puts words at a trend line that shows its equation or how well it fits; null gives it back what it says itself.</summary>
+    public void SetTrendlineWords(int index, string? words)
+    {
+        var label = TrendElement(index).Element(C + "trendlineLbl") ?? throw new InvalidOperationException("The trend line shows no equation.");
+        chart.Change(() =>
+        {
+            label.Elements(C + "tx").Remove();
+            if (words != null)
+                Put(label, new XElement(C + "tx", new XElement(C + "rich", new XElement(A + "bodyPr"), new XElement(A + "lstStyle"), words.Replace("\r\n", "\n", StringComparison.Ordinal).Split('\n', '\r').Select(line => new XElement(A + "p", new XElement(A + "r", new XElement(A + "t", line)))))), TrendTexts);
+        });
+    }
+
+    /// <summary>The number format of the equation, in the notation of files; null for the usual one.</summary>
+    public string? TrendlineFormat(int index) => TrendElement(index).Element(C + "trendlineLbl")?.Element(C + "numFmt") is { } format && (string?)format.Attribute("formatCode") is { } code && code != "General" ? code : null;
+
+    public void SetTrendlineFormat(int index, string? code)
+    {
+        var label = TrendElement(index).Element(C + "trendlineLbl") ?? throw new InvalidOperationException("The trend line shows no equation.");
+        chart.Change(() => Put(label, new XElement(C + "numFmt", new XAttribute("formatCode", code ?? "General"), new XAttribute("sourceLinked", "0")), TrendTexts));
+    }
+
+    /// <summary>What a trend line says of itself: its equation, and how well it fits; null where it shows neither.</summary>
+    internal string? TrendlineSays(int index, IReadOnlyList<(double X, double Y)> points) =>
+        Pptx.Charts.ChartRenderer.TrendWords(TrendElement(index), [.. points.Select((p, i) => (i, p.X, p.Y))], chart.Sheet.Workbook.Culture.Name.StartsWith("de", StringComparison.OrdinalIgnoreCase) ? CultureInfo.GetCultureInfo("de-DE") : CultureInfo.InvariantCulture);
+
     /// <summary>Gives a trend line other settings, its look kept.</summary>
     public void SetTrendline(int index, Trendline line)
     {
@@ -47,7 +76,7 @@ public sealed partial class ChartSeries
         chart.Change(() =>
         {
             var had = TrendElement(index);
-            var made = ChartMarkup.Parse(ChartMarkup.Trend(line, TrendKinds[(int)line.Kind], Index));
+            var made = chart.Made(ChartMarkup.Trend(line, TrendKinds[(int)line.Kind], Index));
             foreach (var name in new[] { "spPr", "extLst" })
             {
                 if (had.Element(C + name) is { } kept)
@@ -111,7 +140,7 @@ public sealed partial class ChartSeries
             // The bars both ways end alike.
             if (ErrorElement(!across) is { } beside)
                 Set(beside, "noEndCap", !value.Cap, ErrorPieces);
-            var made = ChartMarkup.Parse(ChartMarkup.Errors(value, Amounts[(int)value.Amount], Group.Name.LocalName != "barChart", across,
+            var made = chart.Made(ChartMarkup.Errors(value, Amounts[(int)value.Amount], Group.Name.LocalName != "barChart", across,
                 value.Amount == ErrorAmount.Custom ? OwnAmounts("plus", value.PlusValues) + OwnAmounts("minus", value.MinusValues) : ""));
             // The bars of a series keep their look.
             if (had?.Element(C + "spPr") is { } look)

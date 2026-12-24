@@ -42,25 +42,26 @@ sealed class ChartGroupObject(ChartObject chart, int place) : ChartPiece(chart)
         t.Property("SubType As Long", o => IsPercent(o.Group.Kind) ? 3 : IsStacked(o.Group.Kind) ? 2 : 1, (_, _) => throw ExcelErrors.CannotSet("SubType", "ChartGroup"));
 
         // Columns, pies, rings, bubbles.
-        Counted("GapWidth", g => g.GapWidth, (g, v) => g.GapWidth = v, 0, 500);
-        Counted("Overlap", g => g.Overlap, (g, v) => g.Overlap = v, -100, 100);
-        Counted("FirstSliceAngle", g => g.FirstSliceAngle, (g, v) => g.FirstSliceAngle = v, 0, 360);
-        Counted("DoughnutHoleSize", g => g.HoleSize, (g, v) => g.HoleSize = v, 10, 90);
-        Counted("BubbleScale", g => g.BubbleScale, (g, v) => g.BubbleScale = v, 0, 300);
-        Counted("SecondPlotSize", g => g.SecondPlotSize, (g, v) => g.SecondPlotSize = v, 5, 200);
-        t.Property("VaryByCategories As Boolean", o => o.Group.VariesColors, (o, value) => o.Group.VariesColors = value.ToBoolean());
+        // Excel keeps each of these for every sort of chart, as if it could become another: what the sort at hand has no use for is told as it was set (measured for twenty kinds).
+        Counted("GapWidth", g => g.GapWidth, (g, v) => g.GapWidth = v, 0, 500, _ => 150);
+        Counted("Overlap", g => g.Overlap, (g, v) => g.Overlap = v, -100, 100, g => TypeOf(g.Kind) is 1 or 4 or -4169 or -4151 ? 100 : 0);
+        Counted("FirstSliceAngle", g => g.FirstSliceAngle, (g, v) => g.FirstSliceAngle = v, 0, 360, _ => 0);
+        Counted("DoughnutHoleSize", g => g.HoleSize, (g, v) => g.HoleSize = v, 10, 90, _ => 0);
+        Counted("BubbleScale", g => g.BubbleScale, (g, v) => g.BubbleScale = v, 0, 300, _ => 100, 5);
+        Counted("SecondPlotSize", g => g.SecondPlotSize, (g, v) => g.SecondPlotSize = v, 5, 200, _ => 75, 5);
+        Parted("VaryByCategories", g => g.VariesColors && TypeOf(g.Kind) != -4103, (g, on) => g.VariesColors = on);
         t.Property("SizeRepresents As XlSizeRepresents", o => o.Group.SizesAreWidths ? 2 : 1, (o, value) => o.Group.SizesAreWidths = value.ToInt32() switch { 1 => false, 2 => true, _ => throw ExcelErrors.CannotSet("SizeRepresents", "ChartGroup") });
         t.Property("ShowNegativeBubbles As Boolean", o => o.Group.ShowsNegativeBubbles, (o, value) => o.Group.ShowsNegativeBubbles = value.ToBoolean());
-        t.Property("SplitType As XlChartSplitType", o => ChartChoices.Splits.Of(o.Group.Split.Kind), (o, value) => o.Group.Split = value.ToInt32() switch
+        t.Property("SplitType As XlChartSplitType", o => o.Split.Kind is PieSplitKind.Automatic ? 1 : ChartChoices.Splits.Of(o.Split.Kind), (o, value) => o.Split = value.ToInt32() switch
         {
-            1 => new PieSplit(PieSplitKind.Position, o.Group.Split.Value),
-            2 => new PieSplit(PieSplitKind.Value, o.Group.Split.Value),
-            3 => new PieSplit(PieSplitKind.Percent, Math.Clamp(o.Group.Split.Value, 0, 100)),
+            1 => new PieSplit(PieSplitKind.Position, o.Split.Value),
+            2 => new PieSplit(PieSplitKind.Value, o.Split.Value),
+            3 => new PieSplit(PieSplitKind.Percent, Math.Clamp(o.Split.Value, 0, 100)),
             4 => new PieSplit(PieSplitKind.Chosen),
             _ => throw ExcelErrors.CannotSet("SplitType", "ChartGroup"),
         });
-        t.Property("SplitValue", o => o.Group.Split.Value, (o, value) => o.Group.Split = new PieSplit(o.Group.Split.Kind is PieSplitKind.Automatic or PieSplitKind.Chosen ? PieSplitKind.Position : o.Group.Split.Kind, value.ToDouble()));
-        t.Kept("Has3DShading As Boolean", false);
+        t.Property("SplitValue", o => o.Split.Value, (o, value) => o.Split = new PieSplit(o.Split.Kind is PieSplitKind.Automatic or PieSplitKind.Chosen ? PieSplitKind.Position : o.Split.Kind, value.ToDouble()));
+        t.Kept("Has3DShading As Boolean", true);
 
         // Lines and bars between the values.
         Parted("HasUpDownBars", g => g.UpDownBars, (g, on) => g.UpDownBars = on);
@@ -77,10 +78,18 @@ sealed class ChartGroupObject(ChartObject chart, int place) : ChartPiece(chart)
         t.Refused("BinsType, BinWidthValue, BinsCountValue, BinsOverflowEnabled, BinsOverflowValue, BinsUnderflowEnabled, BinsUnderflowValue", "settings of the newer kinds are kept but not changed here");
         t.Inherits(Shared);
 
-        void Counted(string name, Func<ChartGroup, int?> read, Action<ChartGroup, int?> write, int least, int most) => t.Property(name + " As Long", o => read(o.Group) ?? throw ExcelErrors.CannotGet(name, "ChartGroup"), (o, value) =>
-            write(o.Group, value.ToInt32() is var number && number >= least && number <= most ? number : throw ExcelErrors.CannotSet(name, "ChartGroup")));
+        void Counted(string name, Func<ChartGroup, int?> read, Action<ChartGroup, int?> write, int least, int most, Func<ChartGroup, int> usual, int error = 1004) => t.Property(name + " As Long",
+            o => o.Kept(name) ?? read(o.Group) ?? usual(o.Group), (o, value) =>
+            {
+                var number = value.ToInt32() is var given && given >= least && given <= most ? given : throw (error == 5 ? ExcelErrors.Invalid() : ExcelErrors.CannotSet(name, "ChartGroup"));
+                o.Keep(name, number, () => write(o.Group, number), () => read(o.Group) == number);
+            });
 
-        void Parted(string name, Func<ChartGroup, bool> read, Action<ChartGroup, bool> write) => t.Property(name + " As Boolean", o => read(o.Group), (o, value) => write(o.Group, value.ToBoolean()));
+        void Parted(string name, Func<ChartGroup, bool> read, Action<ChartGroup, bool> write) => t.Property(name + " As Boolean", o => o.Kept(name) ?? read(o.Group), (o, value) =>
+        {
+            var on = value.ToBoolean();
+            o.Keep(name, on, () => write(o.Group, on), () => read(o.Group) == on);
+        });
 
         void Piece(string name, Func<ChartGroup, bool> there, Func<ChartGroup, ShapeLook> look, Action<ChartGroup> remove) => t.Get($"{name} As {name}", o =>
             there(o.Group) ? new ChartLineObject(o, name, _ => look(o.Group), _ => remove(o.Group)) : throw ExcelErrors.CannotGet(name, "ChartGroup"));
@@ -88,10 +97,49 @@ sealed class ChartGroupObject(ChartObject chart, int place) : ChartPiece(chart)
 
     int Place => place;
 
+    /// <summary>What was set of the group that its sort of chart has no place for in the file.</summary>
+    static readonly System.Runtime.CompilerServices.ConditionalWeakTable<System.Xml.Linq.XElement, Dictionary<string, VbaValue>> Remembered = [];
+
+    VbaValue? Kept(string name) => Remembered.TryGetValue(Group.Element, out var all) && all.TryGetValue(name, out var value) ? value : (VbaValue?)null;
+
+    /// <summary>Sets something of the group, and remembers it where the sort of chart has no use for it.</summary>
+    void Keep(string name, VbaValue value, Action write, Func<bool> done)
+    {
+        Remembered.GetOrCreateValue(Group.Element).Remove(name);
+        try
+        {
+            write();
+        }
+        catch (InvalidOperationException)
+        {
+        }
+        if (!done())
+            Remembered.GetOrCreateValue(Group.Element)[name] = value;
+    }
+
+    /// <summary>How a second pie takes its slices; for other sorts of charts as it was set.</summary>
+    PieSplit Split
+    {
+        // Two of them where the file says no number (measured).
+        get => IsParted ? Group.Split is { Value: 0, Kind: PieSplitKind.Automatic or PieSplitKind.Position } unsaid ? new PieSplit(PieSplitKind.Position, 2) : Group.Split : new PieSplit((PieSplitKind)(Kept("SplitType")?.ToInt32() ?? (int)PieSplitKind.Position), Kept("SplitValue")?.ToDouble() ?? 2);
+        set
+        {
+            if (IsParted)
+                Group.Split = value;
+            else
+            {
+                Remembered.GetOrCreateValue(Group.Element)["SplitType"] = (int)value.Kind;
+                Remembered.GetOrCreateValue(Group.Element)["SplitValue"] = value.Value;
+            }
+        }
+    }
+
+    bool IsParted => Group.Kind is ChartKind.PieOfPie or ChartKind.BarOfPie;
+
     public ChartGroup Group => Chart.Groups is var all && place < all.Count ? all[place] : throw ExcelErrors.Deleted();
 
     /// <summary>The axis of a net chart that has the names around it.</summary>
-    ChartAxis Radar => Group.Kind is ChartKind.Radar or ChartKind.RadarMarkers or ChartKind.RadarFilled ? Chart.CategoryAxis ?? throw ExcelErrors.Failed() : throw ExcelErrors.CannotGet("HasRadarAxisLabels", "ChartGroup");
+    ChartAxis Radar => Group.Kind is ChartKind.Radar or ChartKind.RadarMarkers or ChartKind.RadarFilled ? Chart.CategoryAxis ?? throw ExcelErrors.Failed() : throw ExcelErrors.NotForIt();
 
     public override object Identity => (Holder.Identity, place, nameof(ChartGroupObject));
 
@@ -137,7 +185,7 @@ sealed class CategoriesObject(ChartGroupObject group, bool full) : SheetPart(gro
         t.Inherits(Shared);
     });
 
-    internal IReadOnlyList<VbaValue> Names => group.Group.Series is [var first, ..] ? SeriesValues.Of(Sheet, first, SeriesPart.Categories) : [];
+    internal IReadOnlyList<VbaValue> Names => group.Group.Series is [var first, ..] ? SeriesValues.Of(Sheet, first, SeriesPart.Categories, true, true) : [];
 
     /// <summary>The places of the categories, those that are filtered out only where all are asked for.</summary>
     List<int> Shown
@@ -145,8 +193,7 @@ sealed class CategoriesObject(ChartGroupObject group, bool full) : SheetPart(gro
         get
         {
             var filtered = group.Chart.FilteredCategories;
-            var count = Names.Count + filtered.Count;
-            return [.. Enumerable.Range(0, count).Where(i => full || !filtered.Contains(i))];
+            return [.. Enumerable.Range(0, Names.Count).Where(i => full || !filtered.Contains(i))];
         }
     }
 
@@ -171,19 +218,7 @@ sealed class CategoryObject(ChartGroupObject group, int index) : SheetPart(group
 
     bool Filtered { get => group.Chart.FilteredCategories.Contains(index); set => group.Chart.FilterCategory(index, value); }
 
-    /// <summary>The name; that of one filtered out is asked for by showing all the cells for a moment only in the engine's own words, so it is empty here.</summary>
-    public string Name
-    {
-        get
-        {
-            var filtered = group.Chart.FilteredCategories;
-            if (filtered.Contains(index))
-                return "";
-            var names = new CategoriesObject(group, false).Names;
-            var place = index - filtered.Count(i => i < index);
-            return place < names.Count ? names[place].ToText() : "";
-        }
-    }
+    public string Name => new CategoriesObject(group, true).Names is var names && index < names.Count ? names[index].ToText() : "";
 
     public override VbaObject? Parent => group;
 

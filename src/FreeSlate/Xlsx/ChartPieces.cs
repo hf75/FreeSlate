@@ -106,7 +106,7 @@ public sealed partial class Chart
                     return;
                 }
                 if (Plot.Element(C + "dTable") is not { } table)
-                    Put(Plot, table = ChartMarkup.Parse(ChartMarkup.Table), PlotOrder);
+                    Put(Plot, table = Made(ChartMarkup.Table), PlotOrder);
                 foreach (var (name, shown) in new[] { ("showHorzBorder", asked.HorizontalLines), ("showVertBorder", asked.VerticalLines), ("showOutline", asked.Outline), ("showKeys", asked.LegendKeys) })
                     Set(table, name, shown, TablePieces);
             });
@@ -212,6 +212,30 @@ public sealed partial class Chart
     /// <summary>Where the title begins; null where the chart lays it out itself.</summary>
     public ChartPlace? TitlePlace { get => PlaceOf(Body.Element(C + "title")); set => Change("place for its title", () => SetPlace(TitleElement, Checked(value, false), ChartXml.Title)); }
 
+    /// <summary>How the letters of one entry of the legend look, which has those of the legend until it says some of its own.</summary>
+    internal ChartText LegendEntryText(int index)
+    {
+        XElement? Own() => LegendElement.Elements(C + "legendEntry").FirstOrDefault(e => Number(e, "idx") == index);
+        return new(() => Own() is { } own && own.Element(C + "txPr") != null ? own : LegendElement, c => Change(() =>
+        {
+            var legend = LegendElement;
+            if (Own() == null)
+            {
+                var made = new XElement(C + "legendEntry", new XElement(C + "idx", new XAttribute("val", index.ToString(CultureInfo.InvariantCulture))));
+                if (legend.Elements(C + "legendEntry").LastOrDefault(e => Number(e, "idx") < index) is { } before)
+                    before.AddAfterSelf(made);
+                else if (legend.Elements(C + "legendEntry").FirstOrDefault() is { } after)
+                    after.AddBeforeSelf(made);
+                else
+                    Put(legend, made, ChartXml.Legend);
+            }
+            if (Own()!.Element(C + "txPr") == null)
+                Own()!.Add(legend.Element(C + "txPr") is { } usual ? new XElement(usual) : new XElement(C + "txPr", new XElement(A + "bodyPr"), new XElement(A + "lstStyle"),
+                    new XElement(A + "p", new XElement(A + "pPr", new XElement(A + "defRPr")), new XElement(A + "endParaRPr", new XAttribute("lang", "en-US")))));
+            c();
+        }), ["idx", "delete", "txPr", "extLst"]);
+    }
+
     /// <summary>The entries the legend leaves out, by their places from 0 in what it would show: the series, or the points of one whose colors vary, after them the trend lines.</summary>
     public IReadOnlyList<int> HiddenLegendEntries
     {
@@ -258,7 +282,7 @@ public sealed partial class ChartGroup
         chart.Change(() =>
         {
             if (shown)
-                Put(element, ChartMarkup.Parse(markup), Group);
+                Put(element, chart.Made(markup), Group);
             else
                 element.Elements(C + name).Remove();
         });
