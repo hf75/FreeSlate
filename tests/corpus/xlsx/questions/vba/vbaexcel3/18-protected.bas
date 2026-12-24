@@ -112,3 +112,21 @@ Public Function Fields_That_Calculate() As String
     Look pt
     Fields_That_Calculate = Done()
 End Function
+
+Public Function Letters_While_Protected() As String
+    Dim ws As Worksheet, r As Range
+    On Error Resume Next
+    Set ws = Fresh: Set r = ws.Range("A1"): r.Value = "abc": ws.Range("B1:B2").Value = "abc"
+    P ws.Range("B1:B2").Characters.Count: P Err.Number: Err.Clear
+    P ws.Range("B1:B2").Characters.Text: P Err.Number: Err.Clear
+    ws.Protect
+    r.Characters(1, 1).Font.Bold = True: P Err.Number: Err.Clear
+    r.Characters.Text = "x": P Err.Number & " " & r.Value: Err.Clear
+    r.Characters(1, 1).Insert "x": P Err.Number & " " & r.Value: Err.Clear
+    r.Font.Bold = True: P Err.Number: Err.Clear
+    P r.Characters(1, 1).Font.Bold: Err.Clear
+    ws.Unprotect: ws.Protect AllowFormattingCells:=True
+    r.Characters(1, 1).Font.Bold = True: P Err.Number & " " & r.Characters(1, 1).Font.Bold & " " & r.Characters(2, 1).Font.Bold: Err.Clear
+    ws.Unprotect
+    Letters_While_Protected = Done()
+End Function

@@ -70,7 +70,9 @@ namespace FreeSlate.Xlsx.Vba
 
     sealed partial class TextFrameObject
     {
-        static partial void DescribeCharacters(VbaTypeBuilder<TextFrameObject> t) => t.Method("Characters([Start], [Length]) As Characters", (o, a) => DrawnCharactersObject.Of(o, o.Book, o.Texts, a));
+        // Of several shapes there are none (measured: vbaexcel3/05, Several 25); TextFrame2 has a text of all.
+        static partial void DescribeCharacters(VbaTypeBuilder<TextFrameObject> t) => t.Method("Characters([Start], [Length]) As Characters", (o, a) =>
+            o.Texts.Count > 1 ? throw ExcelErrors.Failed() : DrawnCharactersObject.Of(o, o.Book, o.Texts, a));
     }
 }
 
