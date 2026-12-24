@@ -23,6 +23,7 @@ sealed partial class CommandSteps : SmallSteps
         Circles();
         ApplyNames();
         Justify();
+        MergedCells();
     }
 
     /// <summary>A sheet of texts and numbers, row by row; a formula begins with =.</summary>
@@ -380,5 +381,32 @@ sealed partial class CommandSteps : SmallSteps
         sheet.SetValue(1, 0, "and");
         sheet.Protect();
         Refused<InvalidOperationException>("on a protected sheet", () => sheet.Justify("A1:B5", below: true));
+    }
+
+    /// <summary>Which merged cells a cell is one of, found by the sheet's lookup as by going through all of them.</summary>
+    void MergedCells()
+    {
+        using var book = Workbook.Create("Data");
+        var sheet = book.Sheets[0];
+        foreach (var range in (string[])["A1:B2", "C1:F1", "C2:C40", "D3:E4", "G1:H2000", "D5:D6", "E5:F5", "A3:B3", "A1500:B1530", "XFC1:XFD1", "A1048570:B1048576"])
+            sheet.Merge(RangeRef.Parse(range));
+        Same("merged");
+        sheet.InsertRows(2, 3);
+        Same("after rows were put in");
+        sheet.Unmerge("G1");
+        Same("after some were taken apart");
+        book.History.Undo();
+        Same("undone");
+
+        void Same(string what)
+        {
+            var wrong = 0;
+            foreach (var r in Enumerable.Range(0, 50).Concat([1499, 1500, 1520, 1532, 1533, 1534, 1999, 2000, 2003, 1048566, 1048569, 1048572, 1048575]))
+            {
+                foreach (var c in Enumerable.Range(0, 10).Concat([16381, 16382, 16383]))
+                    wrong += sheet.MergedRange(r, c) == sheet.MergedRanges.Where(m => m.Contains(r, c)).Select(m => (RangeRef?)m).FirstOrDefault() ? 0 : 1;
+            }
+            Is("merged cells " + what, 0, wrong);
+        }
     }
 }
