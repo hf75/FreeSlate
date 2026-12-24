@@ -32,10 +32,26 @@ sealed class SheetForm
     internal bool IsBound => Dialog.IsBound;
 
     /// <summary>The control an object of the sheet is; null for one that is none, or one of another program.</summary>
-    internal FormControl? Of(SheetDrawing drawing) => drawing.Kept is { } kept && Refresh().controls.TryGetValue(kept.Id, out var there) ? there.Control : null;
+    internal FormControl? Of(SheetDrawing drawing) =>
+        drawing is { ActiveX: not null, Kept.Id: var id } ? (Refresh().controls.TryGetValue(id, out var there) || IsNew() && controls.TryGetValue(id, out there) ? there.Control : null) : null;
 
     /// <summary>The control with a name.</summary>
-    internal FormControl? Named(string name) => Refresh().Dialog.Root.Controls.Find(c => c.Name.Equals(name, StringComparison.OrdinalIgnoreCase));
+    internal FormControl? Named(string name) => Refresh().Find(name) ?? (IsNew() ? Find(name) : null);
+
+    FormControl? Find(string name) => Dialog.Root.Controls.Find(c => c.Name.Equals(name, StringComparison.OrdinalIgnoreCase));
+
+    /// <summary>
+    /// Looks for controls that came to the sheet since others were changed, which the workbook does not have so yet: it gets that first. Whether there was something to look for.
+    /// </summary>
+    bool IsNew()
+    {
+        if (Dialog.Touched.Count == 0)
+            return false;
+        Keep();
+        seen = -1;
+        Refresh();
+        return true;
+    }
 
     /// <summary>The object of the sheet a control is; null after it was deleted.</summary>
     internal SheetDrawing? DrawingOf(FormControl control)

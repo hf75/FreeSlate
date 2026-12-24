@@ -3,6 +3,7 @@ using System.Text;
 using System.Text.RegularExpressions;
 using System.Xml.Linq;
 using FreeSlate.Opc;
+using FreeSlate.Vba;
 using FreeSlate.Xlsx.Drawings;
 using FreeSlate.Xlsx.Editing;
 using FreeSlate.Xlsx.IO;
@@ -381,6 +382,12 @@ static partial class ObjectCopies
         var ending = " " + Text(kept.Id % LegacyDrawing.Block);
         if (name.Length > ending.Length && name.EndsWith(ending, StringComparison.Ordinal))
             name = name[..^(ending.Length - 1)] + Text(id % LegacyDrawing.Block);
+        if (kept.Kind == KeptKind.ActiveX)
+        {
+            var kind = kept.Link is { External: false } link && package.Exists(link.Target) ? ActiveXControl.KindOf(package, link.Target) : VbaControlKind.Other;
+            name = ControlNames.OfCopy(target, name, kind);
+            ControlNames.Came(target, name, id, kind);
+        }
         if (kept.Shape is { } shape)
         {
             var markup = ShapeId().Replace(shape.Markup, m => m.Value[..^m.Groups[1].Length] + Text(id));

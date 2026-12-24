@@ -31,6 +31,14 @@ public partial class VbaControl
     /// <summary>Whether it stands outside of a dialog. What a dialog keeps of its controls (their names and places, Tag, ControlTipText, Visible) is there the matter of the sheet, and it has no such properties.</summary>
     internal bool IsAlone { get; private init; }
 
+    /// <summary>A new control outside of dialogs, as the designer of dialogs makes one, that shows its name where it has a caption.</summary>
+    internal static VbaControl NewPart(VbaControlKind kind, string name)
+    {
+        var control = new VbaControl(kind, null) { ClassId = Array.Find(FormsClasses, c => c.Kind == kind).Id, IsAlone = true, Site = new FormRecord(FormLayouts.Site) };
+        control.Begin(name);
+        return control;
+    }
+
     // ---------------------------------------------------------------- reading
 
     /// <summary>Reads the control of a part of a package.</summary>

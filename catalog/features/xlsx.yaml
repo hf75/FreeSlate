@@ -95,7 +95,8 @@ areas:
           tables, rules of both generations, pivot tables with their records, slicers, timelines, connections, data
           models, links, custom views, rich values, check boxes and the history of shared workbooks. Extensions Excel
           does not know are left out, as Excel does, and so are the parts with the settings of form controls, which
-          the old drawing has. Left out as well: a few extensions of pivot caches and filters no file at hand has
+          the old drawing has; in the new drawing a frame stands for each control and embedded file, as Excel writes it
+          (OldFrames). Left out as well: a few extensions of pivot caches and filters no file at hand has
           (sources of caches, refreshing by itself, conditions of filters by rich values), and whether a user's view
           shows the icons of data types; references to the sheet a name is used on (!A1) become #REF!; formulas of a
           history that name other workbooks, which Excel cannot save itself.
@@ -2376,11 +2377,14 @@ areas:
           them (engine.seam.vba). The procedures of the sheet's module hear them (Go_Click), so do classes
           (WithEvents), and macros reach them as Sheet1.Go, Me.Go and OLEObjects("Go").Object. The linked cell and the
           input range go both ways; what macros and the user change goes into the file at the end of the run, within
-          the same step of the history. Checked by small sheet-forms and small activex. Still to do: making new controls
-          (OLEObjects.Add).
+          the same step of the history. New ones are made by Worksheet.AddActiveX, and by OLEObjects.Add and
+          Shapes.AddOLEObject with a class of Microsoft Forms: the eleven kinds of Excel's menu, with the font, the
+          colors and the group the controls in workbooks of the collections have. A copy has parts of its own, and a name
+          of its own where the sheet has the control's already; the lines of the sheet's module that name its controls
+          (Attribute VB_Control) come, change and go with them. Checked by small sheet-forms and small activex.
         office: >-
-          Excel opens workbooks with the new pictures without a repair and keeps them, in .xlsx, .xlsb and .xls (activex
-          ask). Not measured: the Excel at hand starts no ActiveX controls. Beside the pictures Excel kept in 32 workbooks,
+          Excel opens workbooks with new controls of every kind, copies of them and new pictures without a repair and
+          keeps them, in .xlsx, .xlsb and .xls (activex make, activex ask). Not measured: the Excel at hand starts no ActiveX controls. Beside the pictures Excel kept in 32 workbooks,
           557 of 725 tiles over 94 controls look the same; the rest is mostly the colors and letters of the Windows versions
           they were made with (activex looks). What the values mean follows [MS-OFORMS]; looks,
           events and their order are those measured in dialogs, with GotFocus and LostFocus, which Microsoft's

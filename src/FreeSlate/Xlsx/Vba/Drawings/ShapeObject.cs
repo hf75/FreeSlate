@@ -202,8 +202,12 @@ sealed partial class ShapeObject(SheetDrawing drawing) : ShapeSet(drawing.Sheet)
         const double Aside = 12;
         var automatic = ShapeNames.IsAutomatic(drawing);
         var name = drawing.Name;
+        // A control goes along as macros have changed it by now.
+        if (drawing.Kind == DrawingKind.ActiveX)
+            drawing.Sheet.Workbook.Application?.KeepControls();
         var made = drawing.CopyTo(drawing.Sheet, drawing.Left + Aside, drawing.Top + Aside);
-        var wanted = automatic ? ShapeNames.Made(made) ?? made.Name : name;
+        // Two controls of a sheet cannot have one name: a copy has got its own.
+        var wanted = drawing.Kind == DrawingKind.ActiveX ? made.Name : automatic ? ShapeNames.Made(made) ?? made.Name : name;
         if (made.Name != wanted)
             made.Name = wanted;
         return made;

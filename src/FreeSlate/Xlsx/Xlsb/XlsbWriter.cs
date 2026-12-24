@@ -269,6 +269,7 @@ sealed class XlsbWriter
             {
                 current[name] = type;
                 Transition(package, name, type);
+                OldFrames.Put(package, name, type);
             }
         }
         package.Replace(OpcPackage.ContentTypesPart, XlsbPackage.ContentTypes(package.ReadBytes(OpcPackage.ContentTypesPart), current, binary: true));

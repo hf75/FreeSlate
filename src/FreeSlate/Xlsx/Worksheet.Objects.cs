@@ -163,6 +163,8 @@ public sealed partial class Worksheet
     {
         var package = Workbook.Package;
         var kind = kept.ControlKind;
+        if (kept.Kind == KeptKind.ActiveX && (string?)kept.Entry?.Attribute("name") is { } called)
+            ControlNames.Went(this, called);
         if (kept.Drawn is { } drawn)
             RemoveDrawing(DrawingPart!, drawn);
         if (kept.Entry is { } entry)

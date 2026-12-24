@@ -1,4 +1,5 @@
 using System.Xml;
+using FreeSlate.Opc;
 using FreeSlate.Vba;
 using FreeSlate.Vba.Dialogs;
 using FreeSlate.Xlsx.Drawings;
@@ -55,6 +56,19 @@ public sealed class ActiveXControl
             {
             }
             return control;
+        }
+    }
+
+    /// <summary>What the control of a part is.</summary>
+    internal static VbaControlKind KindOf(OpcPackage package, string part)
+    {
+        try
+        {
+            return VbaControl.FromPart(package, part).Kind;
+        }
+        catch (Exception damaged) when (damaged is InvalidDataException or XmlException)
+        {
+            return VbaControlKind.Other;
         }
     }
 

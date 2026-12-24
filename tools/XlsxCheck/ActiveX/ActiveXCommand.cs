@@ -18,7 +18,7 @@ sealed class ActiveXCommand : ICheckCommand
     public string Name => "activex";
 
     public string Help => "activex list files: what the engine reads of the ActiveX controls in workbooks of any format, with --all every property; "
-        + "looks files: the pictures Excel kept of controls beside those the engine makes, --out=folder keeps both; convert in out: writes a workbook in the format of the other name, with --draw after making the pictures of its controls anew; ask files: Excel opens workbooks without macros, says what objects it finds, and saves each again beside it (.excel.xlsx, with --xls also .excel.xls)";
+        + "looks files: the pictures Excel kept of controls beside those the engine makes, --out=folder keeps both; convert in out: writes a workbook in the format of the other name, with --draw after making the pictures of its controls anew; make folder: writes workbooks with new controls of every kind; ask files: Excel opens workbooks without macros, says what objects it finds, and saves each again beside it (.excel.xlsx, with --formats also .excel.xlsb and .excel.xls)";
 
     public int Run(List<string> words, List<string> options)
     {
@@ -40,8 +40,32 @@ sealed class ActiveXCommand : ICheckCommand
                     File.WriteAllBytes(to, book.ToArray(Path.GetExtension(to).ToLowerInvariant() switch { ".xls" => WorkbookFormat.Excel97, ".xlsb" => WorkbookFormat.Binary, _ => WorkbookFormat.OpenXml }));
                 }
                 return 0;
+            case "make" when words is [_, var folder]:
+                Directory.CreateDirectory(folder);
+                using (var book = ActiveXSteps.All())
+                {
+                    // Copies too: one beside its control, one on another sheet, all with their sheet.
+                    var sheet = book.Sheets[0];
+                    sheet.Drawings[0].CopyTo(sheet, 300, 20);
+                    sheet.Drawings[1].CopyTo(book.Sheets[1], 30, 30);
+                    book.CopySheet(sheet);
+                    foreach (var (extension, format) in new[] { ("xlsx", WorkbookFormat.OpenXml), ("xlsb", WorkbookFormat.Binary), ("xls", WorkbookFormat.Excel97) })
+                        File.WriteAllBytes(Path.Combine(folder, "ax-made." + extension), book.ToArray(format));
+                }
+                using (var book = Workbook.Create("Sheet1"))
+                {
+                    var sheet = book.Sheets[0];
+                    sheet.AddControl(ControlKind.CheckBox, 20, 20, 80, 18);
+                    sheet.AddControl(ControlKind.Button, 20, 60, 80, 18);
+                    foreach (var (extension, format) in new[] { ("xlsx", WorkbookFormat.OpenXml), ("xlsb", WorkbookFormat.Binary), ("xls", WorkbookFormat.Excel97) })
+                        File.WriteAllBytes(Path.Combine(folder, "ax-forms." + extension), book.ToArray(format));
+                    sheet.AddEmbedded("some words"u8.ToArray(), "note.txt", 20, 100);
+                    foreach (var (extension, format) in new[] { ("xlsx", WorkbookFormat.OpenXml), ("xlsb", WorkbookFormat.Binary), ("xls", WorkbookFormat.Excel97) })
+                        File.WriteAllBytes(Path.Combine(folder, "ax-file." + extension), book.ToArray(format));
+                }
+                return 0;
             case "ask" when OperatingSystem.IsWindows():
-                return Ask(files, options.Contains("--xls"));
+                return Ask(files, options.Contains("--formats"));
             default:
                 Console.Error.WriteLine(Help);
                 return 2;
@@ -134,7 +158,7 @@ sealed class ActiveXCommand : ICheckCommand
     }
 
     [SupportedOSPlatform("windows")]
-    static int Ask(List<string> files, bool old)
+    static int Ask(List<string> files, bool all)
     {
         var failed = 0;
         using var turn = new ExcelTurn();
@@ -150,7 +174,7 @@ sealed class ActiveXCommand : ICheckCommand
             {
                 try
                 {
-                    failed += excel.Step(() => Look(excel, Path.GetFullPath(file), old));
+                    failed += excel.Step(() => Look(excel, Path.GetFullPath(file), all));
                 }
                 catch (Exception e) when (e is COMException or Microsoft.CSharp.RuntimeBinder.RuntimeBinderException or System.Reflection.TargetInvocationException)
                 {
@@ -177,7 +201,7 @@ sealed class ActiveXCommand : ICheckCommand
     }
 
     [SupportedOSPlatform("windows")]
-    static int Look(ExcelSession excel, string file, bool old)
+    static int Look(ExcelSession excel, string file, bool all)
     {
         dynamic book = excel.Open(file);
         try
@@ -198,8 +222,11 @@ sealed class ActiveXCommand : ICheckCommand
             }
             try { book.CheckCompatibility = false; } catch (COMException) { }
             Save(book, file + ".excel.xlsx", 51);
-            if (old)
+            if (all)
+            {
+                Save(book, file + ".excel.xlsb", 50);
                 Save(book, file + ".excel.xls", 56);
+            }
             return repaired == null ? 0 : 1;
         }
         finally
