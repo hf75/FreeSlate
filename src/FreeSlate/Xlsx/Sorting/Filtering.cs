@@ -735,6 +735,7 @@ static class Filtering
     internal static void Done(Worksheet sheet)
     {
         NamedViewPart.Settle(sheet);
+        NamedViewPart.Arrange(sheet);
         sheet.Touch();
         Calc.Functions.FiltersChanged(sheet);
         sheet.Workbook.Filtered();

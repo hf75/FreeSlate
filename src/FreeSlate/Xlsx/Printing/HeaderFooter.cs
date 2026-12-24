@@ -87,7 +87,7 @@ static partial class HeaderFooter
             var laid = lines.Select(line => line.SelectMany(run => Split(Lay(run, print, scale), print)).ToList()).ToList();
             var alone = lines.Count == 1 && lines[0].Count == 1;
             var inset = alone && lines[0][0].Picture == null ? Inset : 0;
-            var turned = inset > 0 && print.Sheet.View.RightToLeft;
+            var turned = inset > 0 && print.FromRight;
             var fromRight = FromRight(lines);
             // A picture among text or lines stands lower than the baseline, beside text it is wider.
             if (!alone)

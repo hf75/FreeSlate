@@ -107,7 +107,9 @@ public static class ViewCheck
     static (int Asked, List<string> Lost) Hits(SheetWindow window)
     {
         var (asked, lost) = (0, new List<string>());
-        foreach (var drawing in window.Sheet.Drawings)
+        // Between the members of a group the mouse meets the cells: they are asked for one by one.
+        static IEnumerable<SheetDrawing> Alone(SheetDrawing drawing) => drawing.Kind == DrawingKind.Group ? drawing.Members.SelectMany(Alone) : [drawing];
+        foreach (var drawing in window.Sheet.Drawings.SelectMany(Alone))
             // In the middle of a group box lies what it holds, or the cells, as in the hole of a shape without a fill.
             if (drawing.Control?.Kind != ControlKind.GroupBox && (drawing.Kind != DrawingKind.Shape || drawing.Look.Filled) && window.Bounds(drawing) is { Width: > 2, Height: > 2 } place && Inside(place))
             {

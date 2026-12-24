@@ -94,6 +94,7 @@ public sealed class NumberFormat
         Code = code;
         IsValid = sections != null;
         sections ??= [FormatSection.GeneralSection];
+        NamesColors = Array.Exists(sections, s => s.Color != 0);
         // A fourth section is the one for texts; with fewer, the last is where it holds the text's place.
         if (sections.Length == 4 || sections[^1].Kind == SectionKind.Text)
         {
@@ -105,6 +106,9 @@ public sealed class NumberFormat
         IsDateTime = numeric.Length > 0 && numeric[0].Kind == SectionKind.Date;
         IsGeneral = numeric.Length == 1 && text == null && numeric[0] is { Kind: SectionKind.General, Tokens.Length: 1, Color: 0, HasCondition: false };
     }
+
+    /// <summary>Whether a section of the format names a color for what it shows.</summary>
+    internal bool NamesColors { get; }
 
     /// <summary>The General format: numbers as they are, rounded to what the cell has room for.</summary>
     public static NumberFormat General { get; } = new("General", [FormatSection.GeneralSection]);

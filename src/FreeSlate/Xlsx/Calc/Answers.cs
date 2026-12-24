@@ -61,6 +61,17 @@ sealed class Answers(OutsideValues outside)
     /// <summary>What there is still to wait for; null where everything has answered.</summary>
     public Task? Waiting => waiting.Count == 0 ? null : Task.WhenAll(waiting.Select(w => w.Task!));
 
+    /// <summary>What some keys stand for is asked for again, and the formulas that show it are calculated.</summary>
+    public void Again(Predicate<object> which)
+    {
+        foreach (var answer in answers.Values.Where(a => which(a.Key)).ToList())
+        {
+            answer.Shown.Left = null;
+            Leave(answer);
+            outside.Renewed(answer.Shown);
+        }
+    }
+
     /// <summary>Everything is asked for again, or what some keys stand for.</summary>
     public void Clear(Predicate<object>? which = null)
     {

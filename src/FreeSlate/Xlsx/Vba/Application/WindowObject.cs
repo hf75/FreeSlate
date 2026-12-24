@@ -203,7 +203,7 @@ sealed class WindowObject(Workbook book, OpenWindow? given = null) : BookPart(bo
     SheetView Look
     {
         get => Front.ViewIn(Number);
-        set => (Cells ?? throw ExcelErrors.Failed()).SetView(Number, value);
+        set => (Cells ?? throw ExcelErrors.Failed()).ChangeView(Number, value);
     }
 
     VbaValue Selected => Cells is { } sheet ? new RangeObject(sheet, sheet.Selection) : VbaValue.Nothing;
@@ -450,7 +450,7 @@ sealed class WorksheetViewObject(Worksheet sheet, int window) : SheetPart(sheet)
     SheetView Look
     {
         get => Sheet.ViewIn(window < Book.WindowCount ? window : throw ExcelErrors.Deleted());
-        set => Sheet.SetView(window < Book.WindowCount ? window : throw ExcelErrors.Deleted(), value);
+        set => Sheet.ChangeView(window < Book.WindowCount ? window : throw ExcelErrors.Deleted(), value);
     }
 
     public static ExcelObject Of(Worksheet sheet, int window) => sheet.HasCells ? new WorksheetViewObject(sheet, window) : new ChartViewObject(sheet);

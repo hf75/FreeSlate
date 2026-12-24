@@ -173,7 +173,10 @@ abstract partial class SheetPainter
     protected CellFormat Style(int row, int column) => device.Style(row, column);
 
     /// <summary>The sheet's row at an index on the page, the rows beside the page at -1 and at the count.</summary>
-    int SheetRow(int i) => rows.Length == 0 ? -1 : i < 0 ? rows[0] - 1 : i >= rows.Length ? rows[^1] + 1 : rows[i];
+    int SheetRow(int i) => rows.Length == 0 ? -1 : i < 0 ? NextTo(rows[0], -1) : i >= rows.Length ? NextTo(rows[^1], 1) : rows[i];
+
+    /// <summary>The row above or below another where the device shows them.</summary>
+    int NextTo(int row, int step) => device.Order is { } order ? order.Row(order.Place(row) + step) : row + step;
 
     int SheetColumn(int j) => columns.Length == 0 ? -1 : j < 0 ? columns[0] - 1 : j >= columns.Length ? columns[^1] + 1 : columns[j];
 
@@ -332,7 +335,16 @@ abstract partial class SheetPainter
     protected static RgbColor Rgb(uint rgb) => new((rgb >> 16 & 0xFF) / 255.0, (rgb >> 8 & 0xFF) / 255.0, (rgb & 0xFF) / 255.0);
 
     /// <summary>A color of the workbook, or the one given where it names none (automatic) or one not known.</summary>
-    protected RgbColor Color(StyleColor? color, RgbColor otherwise) => color is { } c && styles.Resolve(c) is { } rgb ? Rgb(rgb) : otherwise;
+    protected RgbColor Color(StyleColor? color, RgbColor otherwise) => blackened ? Ink : color is { } c && styles.Resolve(c) is { } rgb ? Rgb(rgb) : otherwise;
+
+    /// <summary>
+    /// Whether the texts and the lines of cells are black whatever their formats say: on a page that prints in black and white. The
+    /// fills, data bars, icons, sparklines, pictures and check boxes of cells are not there then, nor in a draft (<see cref="bare"/>).
+    /// </summary>
+    protected bool blackened;
+
+    /// <summary>Whether cells show their texts alone, without any of that.</summary>
+    protected bool bare;
 
     protected void Rect(double x, double y, double width, double height) => Rect(x, y, width, height, RgbColor.Black);
 

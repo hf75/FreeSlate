@@ -244,6 +244,10 @@ public sealed partial class Worksheet
                 Set("errors", value.Errors == PrintedErrors.Displayed ? null : PageSetup.ErrorNames[(int)value.Errors]);
                 Set("firstPageNumber", value.FirstPageNumber);
                 SheetSections.Flag(setup, "useFirstPageNumber", value.FirstPageNumber != null, false);
+                // Excel takes an element that names no paper for one of Letter, which it prints smaller on A4: named is the paper the
+                // sheet printed on without it.
+                if (value.PaperSize == 0 && had.PaperSize == 0 && setup.HasAttributes && setup.Attribute("paperSize") == null && setup.Attribute("paperWidth") == null)
+                    Set("paperSize", 9);
             });
             if (value.Header == had.Header && value.Footer == had.Footer && value.EvenHeader == had.EvenHeader && value.EvenFooter == had.EvenFooter && value.FirstHeader == had.FirstHeader && value.FirstFooter == had.FirstFooter
                 && value.DifferentEvenPages == had.DifferentEvenPages && value.DifferentFirstPage == had.DifferentFirstPage && value.HeadersScale == had.HeadersScale && value.HeadersAlign == had.HeadersAlign)

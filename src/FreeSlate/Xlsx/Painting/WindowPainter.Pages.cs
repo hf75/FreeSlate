@@ -95,8 +95,9 @@ sealed partial class WindowPainter
             if (strip.Size == 0)
                 continue;
             var (deep, print) = (rows ? 19 : 17, pages.Print);
-            var before = !pages.White ? PageLayout.Inside(print, pages.Unit, false, strip.Lines, rows, _ => 0) : (int)Math.Round((rows ? print.Top : print.Left) * pages.Unit);
-            var after = pages.White ? (int)Math.Round((rows ? print.Bottom : print.Right) * pages.Unit) : 0;
+            var (ahead, behind) = rows ? (print.Top, print.Bottom) : print.FromRight ? (print.Right, print.Left) : (print.Left, print.Right);
+            var before = !pages.White ? PageLayout.Inside(print, pages.Unit, false, strip.Lines, rows, _ => 0) : (int)Math.Round(ahead * pages.Unit);
+            var after = pages.White ? (int)Math.Round(behind * pages.Unit) : 0;
             var zero = strip.Start + before;
             // Behind the margin the steps are those of the paper: rows and columns print a little smaller than they show, or larger.
             var sizes = rows ? ((Func<int, int>)print.RowHeight, (Func<int, int>)device.RowHeight) : (print.ColumnWidth, device.ColumnWidth);

@@ -1,0 +1,3 @@
+# The files are read byte for byte.
+*.csv -text
+*.tsv -text

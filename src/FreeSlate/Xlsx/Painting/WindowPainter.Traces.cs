@@ -23,13 +23,16 @@ sealed partial class WindowPainter
             Circle(range, rows, columns);
     }
 
-    /// <summary>Where a row or column begins, in or out of sight, in the pixels of the window.</summary>
+    /// <summary>The first and the last place at which rows stand: their own, but for those a named view sorts.</summary>
+    static (int First, int Last) PlacesOf(Track rows, int first, int last) => rows.Order?.Span(first, last) ?? (first, last);
+
+    /// <summary>Where a column or the row at a place begins, in or out of sight, in the pixels of the window.</summary>
     double Edge(Track track, int line, bool vertical)
     {
-        int Size(int i) => vertical ? device.RowHeight(i) : device.ColumnWidth(i);
-        var (first, last) = (track.Lines[0], track.Lines[^1]);
+        int Size(int i) => vertical ? device.RowHeight(track.Order?.Row(i) ?? i) : device.ColumnWidth(i);
+        var (first, last) = (track.Places[0], track.Places[^1]);
         if (line >= first && line <= last)
-            return track.At[track.First(line)];
+            return track.At[track.Index(line)];
         var (from, to) = line < first ? (line, first) : (last + 1, line);
         double sum = 0;
         for (var i = 0; i < Math.Min(to - from, Measured); i++)
@@ -42,7 +45,7 @@ sealed partial class WindowPainter
     /// <summary>Where arrows of a cell begin and end: a quarter of its width from its left edge, in the middle of its height (measured with columns 14 to 214 points wide; a merged cell counts by its first).</summary>
     (double X, double Y) Knot(CellRef cell, Track rows, Track columns)
     {
-        var (left, top) = (Edge(columns, cell.Column, false), Edge(rows, cell.Row, true));
+        var (left, top) = (Edge(columns, cell.Column, false), Edge(rows, PlacesOf(rows, cell.Row, cell.Row).First, true));
         return (left + Math.Floor(device.ColumnWidth(cell.Column) / 4.0), top + device.RowHeight(cell.Row) / 2.0);
     }
 
@@ -57,8 +60,9 @@ sealed partial class WindowPainter
         var single = arrow.From.IsSingleCell;
         if (!single)
         {
-            var (left, top) = (Edge(columns, arrow.From.Column, false), Edge(rows, arrow.From.Row, true));
-            var (right, bottom) = (Edge(columns, arrow.From.LastColumn + 1, false), Edge(rows, arrow.From.LastRow + 1, true));
+            var (upper, lower) = PlacesOf(rows, arrow.From.Row, arrow.From.LastRow);
+            var (left, top) = (Edge(columns, arrow.From.Column, false), Edge(rows, upper, true));
+            var (right, bottom) = (Edge(columns, arrow.From.LastColumn + 1, false), Edge(rows, lower + 1, true));
             Path($"M{At(left, top)}L{At(right, top)}L{At(right, bottom)}L{At(left, bottom)}Z", null, Rgb(0x0000FF), Thick);
         }
         var (from, to) = (Knot(arrow.From.First, rows, columns), Knot(arrow.To, rows, columns));
@@ -81,7 +85,8 @@ sealed partial class WindowPainter
     {
         var cell = arrow.To;
         var knot = Knot(cell, rows, columns);
-        var far = (X: Edge(columns, cell.Column < 2 ? cell.Column + 2 : cell.Column - 1, false), Y: Edge(rows, cell.Row < 3 ? cell.Row + 2 : cell.Row - 1, true));
+        var row = PlacesOf(rows, cell.Row, cell.Row).First;
+        var far = (X: Edge(columns, cell.Column < 2 ? cell.Column + 2 : cell.Column - 1, false), Y: Edge(rows, row < 3 ? row + 2 : row - 1, true));
         var (from, to) = arrow.Direction == TraceDirection.FromOtherSheets ? (far, knot) : (knot, far);
         var black = Rgb(0x000000);
         var (length, dash, gap) = (Math.Sqrt((to.X - from.X) * (to.X - from.X) + (to.Y - from.Y) * (to.Y - from.Y)), 6 * Zoom, 3 * Zoom);
@@ -144,11 +149,12 @@ sealed partial class WindowPainter
     /// </summary>
     void Circle(RangeRef cells, Track rows, Track columns)
     {
-        var (left, top) = (Edge(columns, cells.Column, false), Edge(rows, cells.Row, true));
-        var (right, bottom) = (Edge(columns, cells.LastColumn + 1, false), Edge(rows, cells.Row + 1, true));
+        var row = PlacesOf(rows, cells.Row, cells.Row).First;
+        var (left, top) = (Edge(columns, cells.Column, false), Edge(rows, row, true));
+        var (right, bottom) = (Edge(columns, cells.LastColumn + 1, false), Edge(rows, row + 1, true));
         if (right <= left || bottom <= top || right < columns.Start - 8 || left > columns.End + 8 || bottom < rows.Start - 8 || top > rows.End + 8)
             return;
         var (wide, high) = (5 * Zoom, 2 * Zoom);
-        Path(Oval(cells.Column == 0 ? left : left - wide, cells.Row == 0 ? top : top - high, right + wide, bottom + high), null, Rgb(0xFF0000), Thick);
+        Path(Oval(cells.Column == 0 ? left : left - wide, row == 0 ? top : top - high, right + wide, bottom + high), null, Rgb(0xFF0000), Thick);
     }
 }

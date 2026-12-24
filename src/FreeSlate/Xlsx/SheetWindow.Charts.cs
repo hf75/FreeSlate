@@ -60,7 +60,7 @@ public sealed partial class SheetWindow
     }
 
     /// <summary>The anchor of a chart sheet's chart; null for a sheet without one.</summary>
-    SheetDrawings.Anchor? ChartAnchor => Device(Sheet.View).Drawings?.Anchors is { Count: > 0 } anchors ? anchors[0] : null;
+    SheetDrawings.Anchor? ChartAnchor => Device(View).Drawings?.Anchors is { Count: > 0 } anchors ? anchors[0] : null;
 
     WindowHit ChartHit(double x, double y) =>
         ChartPlace().Chart.Contains(x, y) && ChartAnchor is { } anchor && Sheet.Drawings is var all && anchor.Index < all.Count ? new WindowHit(WindowPart.Drawing, default, all[anchor.Index]) : default;
@@ -76,7 +76,7 @@ public sealed partial class SheetWindow
         Rect(page.X, page.Y, page.Width, page.Height, Colors.Ground);
         if (ChartAnchor is not { } anchor)
             return;
-        var drawings = Device(Sheet.View).Drawings!;
+        var drawings = Device(View).Drawings!;
         var drawn = drawings.Shown(anchor, paint, chart.Width / scale * 0.75, chart.Height / scale * 0.75, scale);
         var css = point * 96 / 72;
         scene.Items.Add(new TransformItem(Matrix.Translate(chart.X * css, chart.Y * css).Then(Matrix.Scale(scale * css, scale * css)), drawn));

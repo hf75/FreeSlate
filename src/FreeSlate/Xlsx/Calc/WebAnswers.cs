@@ -4,7 +4,7 @@ using FreeSlate.Xlsx.Queries;
 namespace FreeSlate.Xlsx.Calc;
 
 /// <summary>
-/// What the web answered formulas (WEBSERVICE). The engine asks no address itself: the sources of the workbook's connections do, as for queries.
+/// What addresses and files gave formulas (WEBSERVICE, IMPORTTEXT). The engine reads none itself: the sources of the workbook's connections do, as for queries.
 /// </summary>
 sealed class WebAnswers(Workbook book, OutsideValues outside, Answers answers)
 {
@@ -13,35 +13,39 @@ sealed class WebAnswers(Workbook book, OutsideValues outside, Answers answers)
     readonly OutsideValue nobody = new(Value.BadValue) { Lasting = true };
 
     /// <summary>The value a formula asks for; null where no source could answer and the file has a value for the formula to keep.</summary>
-    public Value? Read(Evaluator evaluator, string address)
+    /// <param name="key">What is one answer however many formulas want it.</param>
+    /// <param name="function">The function that asks, which the sources are told.</param>
+    /// <param name="made">Makes the value of what a source gave.</param>
+    /// <param name="none">The value where none gave anything.</param>
+    public Value? Read(Evaluator evaluator, object key, string function, string address, Func<byte[], Value> made, Value none)
     {
         if (sources > 0)
-            return answers.Read(evaluator, address, cancel => Ask([.. book.Connections.Sources], address, cancel));
+            return answers.Read(evaluator, key, cancel => Ask([.. book.Connections.Sources], function, address, made, none, cancel));
         var kept = !outside.Alone(evaluator);
-        var none = outside.Read(evaluator, kept ? outside.Kept : nobody);
+        outside.Read(evaluator, kept ? outside.Kept : nobody);
         return kept ? (Value?)null : none;
     }
 
-    static async ValueTask<Value> Ask(IConnectionSource[] sources, string address, CancellationToken cancel)
+    static async ValueTask<Value> Ask(IConnectionSource[] sources, string function, string address, Func<byte[], Value> made, Value none, CancellationToken cancel)
     {
-        var request = new ConnectionRequest(null, address, "", []) { Function = "WEBSERVICE" };
+        var request = new ConnectionRequest(null, address, "", []) { Function = function };
         try
         {
             foreach (var source in sources)
             {
                 if (await source.Fetch(request, cancel).ConfigureAwait(false) is { } answer)
-                    return Text(answer);
+                    return made(answer);
             }
         }
         catch (Exception)
         {
             // Whatever went wrong on the way: there is no answer (measured with addresses nobody answers for).
         }
-        return Value.BadValue;
+        return none;
     }
 
     /// <summary>An answer as a text; #VALUE! where it is longer than a cell may hold (documented).</summary>
-    static Value Text(byte[] answer)
+    public static Value Text(byte[] answer)
     {
         using var reader = new StreamReader(new MemoryStream(answer), Encoding.UTF8, detectEncodingFromByteOrderMarks: true);
         var text = reader.ReadToEnd();

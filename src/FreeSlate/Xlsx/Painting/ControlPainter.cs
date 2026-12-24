@@ -47,7 +47,7 @@ sealed partial class ControlPainter
         (zoom, pt) = (device.Percent / 100 * (device.OnPaper ? 0.75 / device.Point : 1), device.Point);
         (x0, y0, x1, y1) = (left, top, right, bottom);
         (this.left, this.top, this.right, this.bottom) = (Round(left), Round(top), Round(right), Round(bottom));
-        turned = device.Sheet.HasCells && device.Sheet.View.RightToLeft;
+        turned = device.Sheet.HasCells && device.View.RightToLeft;
     }
 
     /// <summary>Where a part so wide begins that is laid out from a pixel on.</summary>

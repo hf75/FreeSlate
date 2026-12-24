@@ -82,8 +82,11 @@ public sealed partial class Workbook
         if (visibility != SheetVisibility.Visible && sheet.Visibility == SheetVisibility.Visible && sheets.Count(s => s.Visibility == SheetVisibility.Visible) == 1)
             throw new InvalidOperationException("A workbook must keep at least one visible sheet.");
         SheetsChanging();
+        var seen = visibility == SheetVisibility.Visible ? [] : FrontedBy(sheet).Where(w => w > 0).ToList();
         sheet.Shown(visibility);
         sheetsChanged = true;
+        foreach (var window in seen)
+            ToFront(window, Seen(sheets.IndexOf(sheet)));
         if (visibility != SheetVisibility.Visible && front == sheet)
             ToFront(sheets.Skip(sheets.IndexOf(sheet)).FirstOrDefault(s => s.Visibility == SheetVisibility.Visible) ?? sheets.Last(s => s.Visibility == SheetVisibility.Visible));
         Edited();

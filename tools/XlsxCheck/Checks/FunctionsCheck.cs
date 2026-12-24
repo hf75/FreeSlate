@@ -185,6 +185,8 @@ public static class FunctionsCheck
         book.Clock = () => asked;
         // Pictures from the web are on their way as long as nothing fetches them.
         book.PictureSource = _ => null;
+        if (questions.Steps.Any(s => s.Text.Contains(Questions.Files, StringComparison.Ordinal)))
+            book.Connections.Sources.Add(new FilesBeside(Path.GetDirectoryName(answersFile)!));
         var next = 0;
         // With iterative calculation the formulas that lead back to themselves are calculated again whenever Excel
         // calculates: after every cell it is given, every question and every question emptied, a sheet named (two

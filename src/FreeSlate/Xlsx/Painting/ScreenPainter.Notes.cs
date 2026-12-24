@@ -15,8 +15,9 @@ sealed partial class ScreenPainter
         var (ys, xs) = (Array.ConvertAll(rows.At, y => (double)y), Array.ConvertAll(columns.At, x => (double)x));
         foreach (var box in boxes.Boxes)
         {
+            var (lines, at) = box.Shown && rows.Lines.Length > 0 ? RowsFor(device, rows, ys, box.Cell.Row) : ([], []);
             // As the objects, they begin a pixel left of and above what their anchors say, on the lines before their cells.
-            if (box.Shown && Place(device, box, rows.Lines, ys, columns.Lines, xs, 0) is var (left, top, right, bottom, corner))
+            if (box.Shown && Place(device, box, lines, at, columns.Lines, xs, 0) is var (left, top, right, bottom, corner))
                 yield return (box, flow.X(left, right - left) - 1, top - 1, flow.X(right, left - right) - 1, bottom - 1, (flow.X(corner.X) - 1, corner.Y - 1));
         }
     }
@@ -42,8 +43,10 @@ sealed partial class ScreenPainter
         foreach (var columns in at.Columns)
         {
             var cell = at.Device.Sheet.MergedRange(box.Cell.Row, box.Cell.Column) ?? new RangeRef(box.Cell);
-            if (columns.Span(cell.LastColumn, cell.LastColumn) is not var (from, to) || rows.Span(cell.Row, cell.Row) is not var (above, _)
-                || Place(at.Device, box, rows.Lines, Array.ConvertAll(rows.At, y => (double)y), columns.Lines, Array.ConvertAll(columns.At, x => (double)x), 0) is not var (left, top, right, bottom, _))
+            if (columns.Span(cell.LastColumn, cell.LastColumn) is not var (from, to) || rows.Span(cell.Row, cell.Row) is not var (above, _))
+                continue;
+            var (lines, ys) = RowsFor(at.Device, rows, Array.ConvertAll(rows.At, y => (double)y), cell.Row);
+            if (Place(at.Device, box, lines, ys, columns.Lines, Array.ConvertAll(columns.At, x => (double)x), 0) is not var (left, top, right, bottom, _))
                 continue;
             if (right > at.Width && from - (right - left) - (left - to) >= at.CellsLeft)
                 (left, right) = (from - (left - to) - (right - left), from - (left - to));

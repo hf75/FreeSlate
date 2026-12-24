@@ -13,7 +13,7 @@ namespace FreeSlate.Xlsx.Painting;
 /// zoom.
 /// </summary>
 /// <param name="like">A device the same sheet was shown on at another zoom: what it has read of the sheet is taken over.</param>
-sealed partial class ScreenDevice(Worksheet sheet, double zoom, double dpi, ScreenDevice? like = null) : SheetDevice(sheet, like)
+sealed partial class ScreenDevice(Worksheet sheet, double zoom, double dpi, ScreenDevice? like = null, SheetView? view = null) : SheetDevice(sheet, like, view)
 {
     /// <summary>The size in pixels below which Excel takes Windows' small letters for every font (8 points).</summary>
     const int Small = 11;
@@ -152,7 +152,7 @@ sealed partial class ScreenDevice(Worksheet sheet, double zoom, double dpi, Scre
     /// <summary>How far a step of an indent moves a text: three blanks of the default font at 100 percent.</summary>
     public override int IndentStep => PrintMetrics.Scaled(Sheet.IndentStep, Percent);
 
-    public override string Text(int row, int column) => Sheet.Text(row, column, Math.Clamp(Percent, 10, 400));
+    public override string Text(int row, int column) => Sheet.Text(row, column, Math.Clamp(Percent, 10, 400), View.Zeros);
 
     public override bool OnPaper => false;
 
