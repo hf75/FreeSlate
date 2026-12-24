@@ -341,8 +341,8 @@ static class ModelRenewal
         // What the table says of each hierarchy of the model.
         void Hierarchies()
         {
-            var list = new XElement(main + "pivotHierarchies", new XAttribute("count", fields.Entries.Count));
-            foreach (var entry in fields.Entries)
+            var list = new XElement(main + "pivotHierarchies", new XAttribute("count", fields.Shown.Count));
+            foreach (var entry in fields.Shown)
             {
                 var element = view.Hierarchies.TryGetValue(entry.Unique, out var known) ? new XElement(known) : new XElement(main + "pivotHierarchy");
                 var drag = entry.IsMeasure && entry.Measure is not { Implicit: true } ? "0" : null;

@@ -60,5 +60,28 @@ sealed partial class ModelMoreSteps
         book.History.Redo();
         Is("redone: the set", 1, sheet.PivotTables[0].Sets.Count);
         Is("redone: the table", "Row Labels Sum of Amount|Pen |2025 175|2026 215|Grand Total 2180", Told(sheet));
+
+        // The column of a set leaves the model with its header: the table shows the set no more, which stays defined (Excel does the same once the table is refreshed).
+        (book, sheet) = Orders(700);
+        table = sheet.AddPivotTable("A3", book.Model);
+        table.AddDataField("Orders[Amount]");
+        table.AddSet("Pens", "{[Orders].[Item].&[Pen]}").Orientation = PivotAxis.Row;
+        Is("a set by itself", "Row Labels Sum of Amount|Pen 413", Told(sheet));
+        var data = book.Sheets.First(s => s.Name == "Data");
+        book.History.Begin("Header");
+        data["B1"] = "Thing";
+        book.Refresh();
+        Is("its column gone", "Sum of Amount |1180 ", Told(sheet));
+        Is("still defined", "{[Orders].[Item].&[Pen]}", string.Join(' ', table.Sets.Select(s => s.Mdx)));
+        Refused<InvalidOperationException>("a set of a column that is gone", () => table.Sets[0].Orientation = PivotAxis.Row);
+        var saved = Workbook.Open(book.ToArray());
+        saved.RefreshPivotTables();
+        Is("saved and refreshed", "Sum of Amount |1180 ", Told(saved.Sheets[0]));
+        data["B1"] = "Item";
+        book.Refresh();
+        table.Sets[0].Orientation = PivotAxis.Row;
+        Is("its column back", "Row Labels Sum of Amount|Pen 413", Told(sheet));
+        book.History.Undo();
+        Is("the header as it was", "Row Labels Sum of Amount|Pen 413", Told(sheet));
     }
 }

@@ -73,10 +73,11 @@ sealed partial class ModelFields
     {
         (model, version, Sets) = (fields.model, fields.version, sets);
         Entries.AddRange(fields.Entries);
-        foreach (var set in sets)
+        foreach (var set in sets.OrderBy(s => s.Hierarchies.Count == 0))
             Entries.Add(new ModelEntry { Unique = set.Unique, Caption = set.Caption, Set = set });
         for (var i = 0; i < Entries.Count; i++)
             places.TryAdd(Entries[i].Unique, i);
+        Shown = Entries.FindAll(e => e.Set is not { Hierarchies.Count: 0 });
     }
 
     /// <summary>What the tables of a cache can show: the model's fields and the cache's own sets behind them.</summary>
@@ -96,9 +97,10 @@ sealed partial class ModelFields
                 {
                     set.Hierarchies = [.. Asked(cache.Workbook, set).Select(h => fields[h]).OfType<ModelEntry>()];
                 }
-                catch (Exception e) when (e is FormatException or InvalidOperationException or ArgumentException)
+                catch (Exception e) when (e is FormatException or InvalidOperationException or ArgumentException or MdxException)
                 {
-                    // What it names is gone from the model: it shows no more.
+                    // What it names is gone from the model: tables show it no more and do not list it, though it stays defined (measured: the header
+                    // of a column renamed in the sheet, the workbook refreshed, then the table).
                 }
             }
             var made = new ModelFields(fields, sets);

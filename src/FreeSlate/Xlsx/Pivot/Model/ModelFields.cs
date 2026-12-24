@@ -58,6 +58,9 @@ sealed partial class ModelFields
 
     public List<ModelEntry> Entries { get; } = [];
 
+    /// <summary>Those a cache lists, in their places: all but the sets of members the model does not have any more, which stand at the end.</summary>
+    public List<ModelEntry> Shown { get; private init; }
+
     ModelFields(DataModel model, Culture culture)
     {
         (this.model, version) = (model, model.Version);
@@ -81,6 +84,7 @@ sealed partial class ModelFields
         Entries.AddRange(measures.Where(m => m.Hidden).Select(Of));
         for (var i = 0; i < Entries.Count; i++)
             places.TryAdd(Entries[i].Unique, i);
+        Shown = Entries;
 
         static int IndexOf(IReadOnlyList<ModelColumn> columns, ModelColumn column)
         {
@@ -197,8 +201,8 @@ sealed partial class ModelFields
     public void Write(XElement root, Dictionary<string, List<int>> used)
     {
         var main = root.Name.Namespace;
-        var list = new XElement(main + "cacheHierarchies", new XAttribute("count", Entries.Count));
-        foreach (var entry in Entries)
+        var list = new XElement(main + "cacheHierarchies", new XAttribute("count", Shown.Count));
+        foreach (var entry in Shown)
             list.Add(Element(main, entry, used.GetValueOrDefault(entry.Unique)));
         PivotMarkup.Replace(root, "cacheHierarchies", list, PivotMarkup.CacheOrder);
         if (root.Element(main + "kpis") == null)
