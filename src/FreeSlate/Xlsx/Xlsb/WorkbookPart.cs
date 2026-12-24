@@ -147,9 +147,9 @@ static class WorkbookPart
         if (name.Scope >= 0)
             markup.Attr("localSheetId", name.Scope);
         var flags = name.Flags;
-        // fProc: a macro, fOB: one of VBA, fFunc: one of the macro language.
-        markup.Flag("hidden", (flags & 1) != 0).Flag("function", (flags & 8) != 0).Flag("vbProcedure", (flags & 4) != 0)
-            .Flag("xlm", (flags & 2) != 0)
+        // fFunc: a macro that is a function, fOB: one of VBA, fProc: a macro (measured with names of macro sheets).
+        markup.Flag("hidden", (flags & 1) != 0).Flag("function", (flags & 2) != 0).Flag("vbProcedure", (flags & 4) != 0)
+            .Flag("xlm", (flags & 8) != 0)
             .Attr("functionGroupId", (int)((flags >> 6) & 0x1FF), 0);
         if (name.Key != 0)
             markup.Escaped("shortcutKey", ((char)name.Key).ToString());

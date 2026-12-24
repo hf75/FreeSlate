@@ -292,11 +292,11 @@ sealed partial class XlsxParts
                 item.Append(" localSheetId=\"").Append(tabs[sheet]).Append('"');
             if (name.Hidden)
                 item.Append(" hidden=\"1\"");
-            if (name.Macro)
-                item.Append(" function=\"1\"");
-            if (name.Macro && !name.Function)
-                item.Append(" vbProcedure=\"1\"");
             if (name.Function)
+                item.Append(" function=\"1\"");
+            if (name.VisualBasic)
+                item.Append(" vbProcedure=\"1\"");
+            if (name.Macro)
                 item.Append(" xlm=\"1\"");
             if (name.Group != 0)
                 item.Append(" functionGroupId=\"").Append(name.Group).Append('"');

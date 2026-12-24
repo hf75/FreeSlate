@@ -251,6 +251,8 @@ public sealed partial class Workbook
     {
         var project = macrosOwn ? ownMacros : fileMacros;
         var there = MacrosPart;
+        if (wanted)
+            SaveMacroSheets(parts);
         if (!wanted || macrosOwn && project == null)
         {
             if (there != null)

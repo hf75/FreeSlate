@@ -197,7 +197,7 @@ sealed partial class Execution
     /// What an exception of the host's is to a program: what Excel refuses is error 1004 with the reason; what a program of C# did
     /// wrong is no error of the macro's and goes on to whoever called it.
     /// </summary>
-    static VbaException? Translated(Exception e) => e switch
+    internal static VbaException? Translated(Exception e) => e switch
     {
         InvalidOperationException or NotSupportedException or FormatException or InvalidDataException or ArgumentException => new VbaException(VbaErrors.ApplicationDefined, e.Message, inner: e),
         InvalidCastException => new VbaException(VbaErrors.TypeMismatch, inner: e),

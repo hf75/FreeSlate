@@ -167,7 +167,7 @@ public sealed partial class ExcelApplication
         var known = Find(book);
         known.IsReadOnly = isReadOnly;
         active = before;
-        if (book.Macros != null && AutomationSecurity != 3 && Host.AllowsMacros(book, path))
+        if ((book.Macros != null || RunsMacroSheets && HasMacroSheets(book)) && AutomationSecurity != 3 && Host.AllowsMacros(book, path))
             EnableMacros(book);
         if (!shows)
             book.WindowShown = false;
@@ -196,7 +196,10 @@ public sealed partial class ExcelApplication
     /// <summary>Runs the procedure of one of the names Excel knows, where a standard module of the workbook has it.</summary>
     internal async ValueTask RunAutoAsync(Workbook book, string name)
     {
-        if (Find(book).AllowsMacros && Machine(book) is { } machine && machine.HasProcedure(name))
+        if (!Find(book).AllowsMacros)
+            return;
+        await RunSheetsAutoAsync(book, name);
+        if (Machine(book) is { } machine && machine.HasProcedure(name))
             await RunAsync(book, name, [], default);
     }
 

@@ -278,6 +278,7 @@ public sealed partial class Workbook
             if (name.Hidden != Flag(written.Attribute("hidden")))
                 written.SetAttributeValue("hidden", name.Hidden ? "1" : null);
             written.SetAttributeValue("comment", name.Comment is { Length: > 0 } comment ? comment : null);
+            name.WriteMacro(written);
             var text = Xlsx.Model.ModelParts.IsPlace(name) ? Xlsx.Model.ModelParts.Written(this, name) : name.Text;
             written.Add(XString.NeedsEncoding(text) ? XString.Encode(text) : text);
             element.Add(written);

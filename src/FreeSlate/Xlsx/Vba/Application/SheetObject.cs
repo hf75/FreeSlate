@@ -23,7 +23,8 @@ abstract class SheetObject(Worksheet sheet) : SheetPart(sheet)
     {
         t.Get("Name As String", o => o.Sheet.Name);
         t.Let("Name As String", async (o, _, value) => await o.RenameAsync(value));
-        t.Get("CodeName As String", o => o.Sheet.CodeName ?? "");
+        // A macro sheet has no module (measured: 1004).
+        t.Get("CodeName As String", o => o.Sheet.Kind == SheetKind.Macro ? throw ExcelErrors.Failed() : o.Sheet.CodeName ?? "");
         t.Property("_CodeName As String", o => o.Sheet.CodeName ?? "", (o, value) =>
         {
             if (o.Sheet.CodeName is { } code && o.Book.Macros?[code] is { } module)

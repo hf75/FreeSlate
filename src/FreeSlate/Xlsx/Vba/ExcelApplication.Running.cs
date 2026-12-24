@@ -93,6 +93,9 @@ public sealed partial class ExcelApplication
     /// <exception cref="VbaCompileException">Its module has mistakes.</exception>
     public ValueTask<VbaValue> RunAsync(string macro, VbaValue[]? arguments = null, CancellationToken cancellation = default)
     {
+        ArgumentNullException.ThrowIfNull(macro);
+        if (MacroSheetOf(macro, null) is { } own)
+            return RunSheetAsync(own.Book, own.Start, macro, arguments ?? [], cancellation, enables: true);
         var (book, procedure) = MacroOf(macro, null);
         return RunAsync(book, procedure, arguments ?? [], cancellation, enables: true);
     }
@@ -125,6 +128,8 @@ public sealed partial class ExcelApplication
         {
             // What a function of a formula runs may change nothing either.
             machine.Guard = calling != null ? FormulaGuard.Instance : null;
+            if (cancellation.CanBeCanceled)
+                stops = cancellation;
             return await machine.RunAsync(procedure, arguments, cancellation);
         }
         catch (RunFailed failed) when (running == 1)

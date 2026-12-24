@@ -3,6 +3,19 @@ using FreeSlate.Xlsx.Formulas;
 
 namespace FreeSlate.Xlsx;
 
+/// <summary>What begins at the cell of a macro sheet a name means.</summary>
+public enum MacroNameKind
+{
+    /// <summary>Nothing: the name stands for its cells alone, as all names of cells that are on no macro sheet.</summary>
+    None,
+
+    /// <summary>A function formulas may call.</summary>
+    Function,
+
+    /// <summary>A command: a macro the user runs.</summary>
+    Command,
+}
+
 /// <summary>
 /// A defined name: a name for a formula, most often for a range ("Sales" for Data!$A$2:$A$90), also for a constant or
 /// a function made by LAMBDA. A name belongs to the workbook or to one sheet; a sheet's name wins on its sheet.
@@ -39,7 +52,7 @@ public sealed class DefinedName
     /// <param name="style">How cells are named: as the workbook shows them (<see cref="Workbook.ReferenceStyle"/>) where it is left out.</param>
     /// <param name="culture">Another language than the workbook's.</param>
     public string RefersToLocal(CellRef active, ReferenceStyle? style = null, Culture? culture = null) =>
-        "=" + (Parts is { } parts ? FormulaWriter.Show(Book != null && Text.Contains('[') ? Book.WithPaths(parts) : parts, active.Row, active.Column, culture ?? Book?.Culture ?? Culture.EnUS, null, (style ?? Book?.ReferenceStyle) == ReferenceStyle.R1C1) : Text);
+        "=" + (Parts is { } parts ? FormulaWriter.Show(Languages.MacroNames.Shown(Book != null && Text.Contains('[') ? Book.WithPaths(parts) : parts, culture ?? Book?.Culture ?? Culture.EnUS), active.Row, active.Column, culture ?? Book?.Culture ?? Culture.EnUS, null, (style ?? Book?.ReferenceStyle) == ReferenceStyle.R1C1) : Text);
 
     /// <summary>Whether the name is hidden from the user's lists of names.</summary>
     public bool Hidden
@@ -67,12 +80,53 @@ public sealed class DefinedName
 
     string? comment;
 
+    /// <summary>What begins at the cell of a macro sheet the name means (Excel 4): a function that formulas call, or a command, which Excel shows among its macros. A macro runs by its name whatever this says.</summary>
+    public MacroNameKind MacroKind
+    {
+        get => macroKind ?? (Is("function") ? MacroNameKind.Function : Is("xlm") ? MacroNameKind.Command : MacroNameKind.None);
+        set
+        {
+            macroKind = value;
+            Book?.NamesChanged();
+        }
+    }
+
+    MacroNameKind? macroKind;
+
+    bool Is(string attribute) => (string?)Markup?.Attribute(attribute) is "1" or "true";
+
+    /// <summary>The key that runs the macro of a macro sheet together with Ctrl, a capital letter with Shift as well; null for none.</summary>
+    public char? ShortcutKey
+    {
+        get => shortcutKey is { } own ? own == '\0' ? null : own : (string?)Markup?.Attribute("shortcutKey") is [var letter, ..] ? letter : null;
+        set
+        {
+            shortcutKey = value ?? '\0';
+            Book?.NamesChanged();
+        }
+    }
+
+    char? shortcutKey;
+
+    /// <summary>The group a macro gave the function of a macro sheet, by its number or its English name; null where the file says it.</summary>
+    internal string? Group
+    {
+        get => group;
+        set
+        {
+            group = value;
+            Book?.NamesChanged();
+        }
+    }
+
+    string? group;
+
     /// <summary>Whether the name is that of a function on a macro sheet, which Excel lets formulas call.</summary>
-    public bool IsMacroFunction => (string?)Markup?.Attribute("function") is "1" or "true";
+    public bool IsMacroFunction => MacroKind == MacroNameKind.Function;
 
     /// <summary>The group Excel lists a macro sheet's function in, by its English name ("Financial", "User Defined") or as the workbook calls it (<see cref="Workbook.FunctionGroups"/>); null for other names.</summary>
     public string? FunctionGroup => !IsMacroFunction || Book == null ? null
-        : Book.FunctionGroup(uint.TryParse((string?)Markup!.Attribute("functionGroupId"), System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out var id) ? id : 0);
+        : Book.FunctionGroup(uint.TryParse((string?)Markup?.Attribute("functionGroupId"), System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out var id) ? id : 0);
 
     /// <summary>The workbook, once the name is one of its names.</summary>
     internal Workbook? Book;
@@ -108,11 +162,48 @@ public sealed class DefinedName
 
     internal void Reset() => parsed = null;
 
-    internal DefinedNames.Kept Keep() => new(this, Name, Text, hidden, comment);
+    /// <summary>What the name's element says beside its formula, with what was set since it was read.</summary>
+    internal System.Xml.Linq.XElement Said()
+    {
+        var said = Markup != null ? new System.Xml.Linq.XElement(Markup) : new System.Xml.Linq.XElement("definedName");
+        WriteMacro(said);
+        return said;
+    }
+
+    /// <summary>What the element of the name says of macros of macro sheets, where a program or a macro said another thing than the file.</summary>
+    internal void WriteMacro(System.Xml.Linq.XElement written)
+    {
+        if (macroKind is { } kind)
+        {
+            written.SetAttributeValue("function", kind == MacroNameKind.Function ? "1" : null);
+            written.SetAttributeValue("xlm", kind == MacroNameKind.None ? null : "1");
+            if (kind == MacroNameKind.None)
+                written.SetAttributeValue("functionGroupId", null);
+            else if (group != null || written.Attribute("functionGroupId") == null)
+                written.SetAttributeValue("functionGroupId", GroupNumber());
+        }
+        if (shortcutKey is { } key)
+            written.SetAttributeValue("shortcutKey", key == '\0' ? null : key.ToString());
+    }
+
+    /// <summary>The number of the group a macro gave the function; 14, the user's own, where Excel has none of the name.</summary>
+    string GroupNumber()
+    {
+        const int Own = 14;
+        var number = uint.TryParse(group, System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out var given) && given <= Own ? given : Own;
+        for (var id = 0u; group != null && id < Own; id++)
+        {
+            if (string.Equals(Book?.FunctionGroup(id), group, StringComparison.OrdinalIgnoreCase))
+                number = id;
+        }
+        return number.ToString(System.Globalization.CultureInfo.InvariantCulture);
+    }
+
+    internal DefinedNames.Kept Keep() => new(this, Name, Text, hidden, comment, macroKind, shortcutKey, group);
 
     internal void Restore(in DefinedNames.Kept kept)
     {
-        (Name, Text, hidden, comment) = (kept.Called, kept.Text, kept.Hidden, kept.Comment);
+        (Name, Text, hidden, comment, macroKind, shortcutKey, group) = (kept.Called, kept.Text, kept.Hidden, kept.Comment, kept.MacroKind, kept.ShortcutKey, kept.Group);
         Reset();
     }
 
@@ -137,7 +228,7 @@ public sealed partial class DefinedNames : IReadOnlyCollection<DefinedName>
     internal DefinedNames(Workbook book) => this.book = book;
 
     /// <summary>A name with what it says at a moment.</summary>
-    internal readonly record struct Kept(DefinedName Name, string Called, string Text, bool Hidden, string? Comment);
+    internal readonly record struct Kept(DefinedName Name, string Called, string Text, bool Hidden, string? Comment, MacroNameKind? MacroKind, char? ShortcutKey, string? Group);
 
     internal Kept[] Take()
     {
@@ -225,7 +316,7 @@ public sealed partial class DefinedNames : IReadOnlyCollection<DefinedName>
         return Put(name, formula.StartsWith('=') ? book.Numbered(Typed(formula), 0, 0) : Constant(formula), sheet);
 
         string Typed(string text) =>
-            FormulaWriter.Write(Notation.On(active, FormulaParser.Parse(active.FormulaFromLocal(text, at, null, style, culture), at.Row, at.Column)), 0, 0);
+            FormulaWriter.Write(Notation.On(active, FormulaParser.Parse(active.FormulaFromLocal(text, at, null, style, culture, true), at.Row, at.Column)), 0, 0);
 
         // Measured in German: 1.5 is =46143 (the first of May), 5% is =0.05, 1 1/2 is =1.5, WAHR is =TRUE and TRUE is
         // ="TRUE", #NV is =#N/A, abc is ="abc", nothing is a formula of nothing; what begins with a sign and is no

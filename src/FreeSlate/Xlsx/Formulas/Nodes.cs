@@ -150,6 +150,9 @@ sealed class SheetPrefix(string text, string? book, string? first, string? last)
     /// <summary>The workbook between the brackets; null for this workbook.</summary>
     public readonly string? Book = book;
 
+    /// <summary>Whether nothing stands before the exclamation mark: the sheet a name is used on, and from a macro sheet the active one (!A1).</summary>
+    public bool IsActive => Book == null && First == null;
+
     /// <summary>The sheet, or the first of a range of sheets; null where a workbook alone is named ([1]!Name).</summary>
     public readonly string? First = first;
 

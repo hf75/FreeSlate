@@ -54,9 +54,9 @@ static class TypedFormula
     /// <param name="own">The table the cell lies in.</param>
     /// <exception cref="FormulaException">A number is beyond what Excel keeps, or Excel does not take the formula (see <see cref="TypedRules"/>).</exception>
     public static ParsedFormula ForFile(ParsedFormula typed, Culture culture, Func<int, bool> kept, Func<string, string?, bool> defined, out int signs,
-        Func<string, string?>? sheet = null, Func<string, string>? spelled = null, Func<string, int>? place = null, Func<string, Table?>? table = null, Func<Table?>? own = null)
+        Func<string, string?>? sheet = null, Func<string, string>? spelled = null, Func<string, int>? place = null, Func<string, Table?>? table = null, Func<Table?>? own = null, bool macros = false)
     {
-        TypedRules.Check(typed.Root);
+        TypedRules.Check(typed.Root, macros);
         var rewriter = new Rewriter(culture, kept, defined, sheet ?? (_ => null), spelled ?? (name => name), place ?? (_ => 0), table ?? (_ => null), own ?? (() => null), table != null);
         var root = rewriter.Node(typed.Root);
         signs = rewriter.Signs;

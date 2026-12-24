@@ -2592,11 +2592,31 @@ areas:
         difficulty: 2
         status: partial
         strategy: >-
-          Kept, and shown as a grid of formulas in columns twice as wide, as Excel shows them, but with the English
-          names of the macro functions. Running them belongs to the VBA and macro seam.
+          Shown as a grid of formulas in columns twice as wide, as Excel shows them, with the names of the macro
+          functions and commands in the workbook's language where it is German (Languages/MacroNames, 439 names) and
+          English otherwise. Workbook.AddMacroSheet makes one, DefinedName.MacroKind and ShortcutKey say what a macro's
+          name is. An ExcelApplication runs them (Vba/Excel4/MacroSheetRun): by the name of their first cell, a cell, a
+          key, a button, Auto_Open and Auto_Close where the host allows macros, as functions in cells, and by macros of
+          modules (Application.Run, ExecuteExcel4Macro). IF, ELSE.IF, ELSE and END.IF, FOR, FOR.CELL, WHILE, NEXT,
+          BREAK, GOTO, SET.NAME, SET.VALUE, ARGUMENT, RESULT, CALLER, ERROR, RETURN, HALT and calls of other macros
+          work, the questions (GET.CELL, GET.DOCUMENT, GET.WORKBOOK, GET.WINDOW, GET.WORKSPACE ...) also in names, and
+          some 150 commands on cells, looks, names, sheets, windows and files. Files, programs and keys are asked of
+          the host, which refuses by default; CALL, REGISTER, EXEC of other systems, DDE, FOPEN and its like, mail and
+          printing are refused always. ExcelApplication.MacroSheetStepLimit and a token end what does not end, and
+          RunsMacroSheets turns all of it off. A run is one step of the history. Checked by small macro-sheets and the
+          questions in questions/vba/macrorest (1,012 of 1,037 answers about them as Excel gives them). Missing: the
+          commands of charts, pivot tables, menus and toolbars, DIALOG.BOX, and the forms of commands that open
+          Excel's own dialogs (FORMULA.FIND?); these raise an error that names them.
         office: >-
-          Formulas are shown in the language of Excel and struck through while the workbook calculates by hand. One is
-          calculated when it is entered, and afterwards only by Range.Calculate.
+          Formulas are shown in the language of Excel and struck through while the workbook calculates by hand. A
+          question or a function of worksheets is calculated when it is entered, a command or a call of a macro is
+          not: it is FALSE until it runs. y=5 typed without an equals sign gives a name its value and stays shown that
+          way (bx in files). An IF of a block is TRUE; FOR leaves the first value too much; a missing argument is
+          #N/A, and a text for a number #VALUE!. HALT ends the macro of a module that called, too, with error 40040. A
+          command that fails is #VALUE!, and with ERROR(FALSE) the macro goes on. Application.Run gives whole numbers
+          back as Double. !B2 is the cell of the active sheet, and only macro sheets and names may have it. Excel
+          refuses a name with GET.CELL when it is given with A1 cells (error 1004) and takes it with R1C1 cells; here
+          both are taken.
 
   - id: richvalue
     title: Rich values
@@ -4766,8 +4786,8 @@ areas:
           prefixes, errors, the events of the collection, and the three parts every workbook has (questions/vba/macrorest:
           674 of 679 answers as Excel; small custom-xml). Schemas are known by their namespaces, nothing is checked against
           their text. Missing: document inspectors, Range.ApplyNames, Justify, FlashFill, AutoFormat, CopyPicture and the arrows of the
-          auditing toolbar, pictures of headers, styles for slicers and timelines, and Excel 4 macro sheets, which are
-          kept and not run. Dialogs run: the library of Microsoft Forms with its 29 classes (1,034 members, three of
+          auditing toolbar, pictures of headers, and styles for slicers and timelines. Macros of Excel 4 run as well
+          (sheetkind.macroSheets). Dialogs run: the library of Microsoft Forms with its 29 classes (1,034 members, three of
           them refused), the controls as they work, the painter and what the mouse and the keys do are in
           src/FreeSlate/Vba/Dialogs, for every program of Office. A host gets a FormWindow (IVbaHost.ShowForm), draws
           its Render, a scene of vectors in any size, and passes the mouse and the keys on; the macro waits meanwhile.

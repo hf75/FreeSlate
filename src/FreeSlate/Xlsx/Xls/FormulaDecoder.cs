@@ -741,7 +741,7 @@ sealed partial class FormulaDecoder(XlsBook book, Func<int, int> externalNumber)
                 var lastName = last >= 0 && last < supBook.Sheets.Count && last != first ? supBook.Sheets[last] : null;
                 return Prefix(number, supBook.Sheets[first], lastName);
             }
-            return null;
+            return supBook.Kind == 3 ? new SheetPrefix("", null, null, null) : null;
         }
 
         static SheetPrefix Prefix(string? book, string first, string? last)
@@ -785,7 +785,7 @@ sealed partial class FormulaDecoder(XlsBook book, Func<int, int> externalNumber)
             if ((uint)supBookIndex >= (uint)owner.book.SupBooks.Count)
                 throw Damaged($"sheet list entry {ixti} names a workbook that is none");
             var supBook = owner.book.SupBooks[supBookIndex];
-            if (supBook.Kind == 1)
+            if (supBook.Kind is 1 or 3)
             {
                 var names = owner.book.Names;
                 if (index < 1 || index > names.Count)

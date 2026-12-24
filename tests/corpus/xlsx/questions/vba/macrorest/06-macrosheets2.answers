@@ -1,0 +1,445 @@
+# hash=93AF0E896B757ACC excel=16.0.20625 asked=2026-12-24
+== ASheet
+$Makro1
+B-1
+E1004
+L1
+L1
+B-1
+B0
+$=RETURN(1)
+L1
+$2
+L2
+$k
+L-4142
+D1
+E1004
+D1
+D1
+== InNames
+E1004
+err 2029
+D7
+D42
+err 2015
+$[Book]Sheet1
+D1
+$=@Worth
+err 2029
+err 2029
+err 2029
+E1004
+$
+== EachCell
+D6
+D6
+$11 12 22 
+B-1
+B-1
+$=Sheet1!$B$2
+$=Sheet1!$B$2
+== Shaded
+E1004
+E1004
+D6
+err 2029
+err 2029
+E1004
+D6
+D6
+D3
+$=GET.CELL(63,Sheet1!XFD1)
+$=ZELLE.ZUORDNEN(63;Sheet1!XFD1)
+$=GET.CELL(63,Sheet1!RC[16383])
+== Passing
+D5
+B-1
+D8
+D4
+D5
+D5
+B-1
+B-1
+B-1
+B-1
+D8
+D4
+D5
+D8
+err 2029
+== Assigned
+$y=x*2
+B-1
+$=y=x*2
+$wide text=5
+B0
+$z=5
+B-1
+== Callings
+D8
+B-1
+$=ERROR(FALSE)
+D8
+$=Twice(4)
+D10
+$=Mac!B1(5)
+D12
+$=Questions.xlsm!Twice(6)
+err 2042
+$=RUN(Mac!B1)
+err 2042
+$=RUN("Twice")
+err 2042
+$=B1()
+D9
+$=Twice(Twice(2))+1
+B-1
+$=RETURN(A2)
+B-1
+B-1
+== CallNone
+$6 7
+B-1
+D6
+D7
+D7
+D7
+== TextRefs
+err 2023
+err 2023
+D77
+D77
+== RefTexts
+$Z2S3
+$$C$2
+$Z2S3:Z5S4
+$[Book]Sheet1!$C$2:$D$5
+$Z(2)S(2)
+$ZS(-1):Z(1)S
+err 2023
+D0
+== Worths
+$=1+Z(1)S(-1)
+$1,5
+$text
+$
+D1,5
+D0
+D3
+D3
+err 2015
+$
+== OfNames
+err 2029
+err 2029
+$Rate
+$=0,5
+$=Z1S1
+$=0,5
+$Go
+D2
+== OfWorkbooks
+L1
+$[Book]Mac
+L3
+$[Book]Mac
+L4
+D2
+L5
+B0
+L14
+B0
+L15
+B0
+L16
+$Book
+L17
+B0
+L23
+err 2042
+L24
+B-1
+L36
+$
+L37
+$
+L38
+$Mac
+== OfDocuments
+L1
+$[Book]Sheet1
+L3
+D1
+L4
+B-1
+L5
+B-1
+L6
+B0
+L7
+B0
+L8
+B0
+L9
+D2
+L10
+D5
+L11
+D2
+L12
+D3
+L13
+D1
+L14
+D1
+L15
+B0
+L16
+D100
+L17
+D0,001
+L18
+B-1
+L19
+B0
+L20
+B0
+L21
+$Aptos Narrow
+L22
+D11
+L23
+B0
+L24
+B0
+L25
+B0
+L26
+B0
+L27
+D9
+L28
+B0
+L29
+B0
+L30
+err 2042
+L31
+D9
+L32
+B0
+L33
+B0
+L34
+B0
+L35
+B0
+L37
+D52
+L38
+B-1
+L39
+B-1
+L40
+B0
+L41
+D1
+L42
+err 2042
+L43
+B-1
+L44
+B0
+L45
+D0
+L46
+$
+L47
+B0
+L48
+D10,71
+L49
+err 2042
+L50
+D1
+L51
+D0
+L52
+D0,7
+L53
+D1
+L54
+$
+L55
+$
+L56
+B0
+L57
+B0
+L58
+B0
+L59
+B0
+L60
+err 2042
+L61
+D1
+L62
+D100
+L63
+err 2042
+L64
+err 2042
+L65
+err 2042
+L66
+B0
+L67
+B-1
+L68
+$Book
+L69
+B-1
+L70
+err 2042
+L71
+$20 % - Akzent1
+L72
+err 2042
+L73
+err 2042
+L74
+err 2042
+L75
+err 2042
+L76
+$[Book]Sheet1
+L77
+D9
+L78
+D600
+L79
+B0
+L80
+B0
+L81
+$
+L82
+$
+L83
+B0
+L84
+err 2042
+L85
+B0
+L86
+B0
+L87
+D2
+L88
+$Book
+== OfWindows
+L7
+B0
+L8
+B-1
+L9
+B-1
+L10
+B-1
+L11
+B-1
+L12
+D0
+L13
+D1
+L14
+D1
+L15
+D0
+L16
+D0
+L17
+D1
+L18
+B0
+L19
+B0
+L20
+B0
+L21
+B0
+L22
+B-1
+L23
+D1
+L24
+B0
+L25
+D100
+L26
+B-1
+L27
+B-1
+L28
+D0,6
+L29
+B-1
+L30
+$[Book]Mac
+L31
+$Book
+== OfWorkspaces
+L1
+$Windows (64-bit) NT 10.00
+L4
+B0
+L5
+B-1
+L6
+B-1
+L7
+B-1
+L8
+B0
+L9
+$/
+L10
+D0
+L25
+B0
+L28
+D1
+L29
+B0
+L31
+B0
+L36
+B-1
+L38
+D0
+L39
+err 2042
+L40
+B0
+L42
+B-1
+L43
+B-1
+L45
+B0
+L46
+B-1
+L47
+err 2015
+L50
+B0
+L51
+B0
+L52
+B0
+L53
+err 2042
+L54
+B-1

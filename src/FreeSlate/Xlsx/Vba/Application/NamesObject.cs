@@ -62,6 +62,13 @@ sealed class NamesObject(Workbook book, Worksheet? sheet = null) : BookPart(book
         var made = NameObject.Give(Book, name, a, (1, 9, 7, 10), target);
         if (a.Has(2))
             made.Hidden = !a[2].ToBoolean();
+        // What begins there: 1 a function of a macro sheet, 2 a command, 3 neither.
+        if (a.Has(3) && !a[3].IsText)
+            NameObject.SetMacro(made, a[3].ToInt32());
+        if (a.Has(4) && made.MacroKind == MacroNameKind.Command)
+            made.ShortcutKey = a[4].ToText() is [var key, ..] ? key : null;
+        if ((a.Has(5) ? 5 : 8) is var group && a.Has(group) && made.MacroKind == MacroNameKind.Function)
+            made.Group = a[group].ToText();
         await Excel.Affected(Book);
         return new NameObject(made);
     }
@@ -93,12 +100,25 @@ sealed class NameObject(DefinedName name) : BookPart(name.Book!)
             await o.Excel.Affected(o.Book);
         });
         // Only names of Excel 4 macros have a key and a category; others have no macro (xlNone).
-        t.Property("MacroType As XlXLMMacroType", o => { _ = o.Name; return -4142; }, (o, value) => { if (value.ToInt32() is not (-4142 or 3)) throw ExcelErrors.CannotSet("MacroType", "Name"); });
-        foreach (var name in new[] { "ShortcutKey", "Category", "CategoryLocal" })
-            t.Property(name + " As String", _ => throw ExcelErrors.CannotGet(name, "Name"), (_, _) => throw ExcelErrors.CannotSet(name, "Name"));
+        t.Property("MacroType As XlXLMMacroType", o => o.Name.MacroKind switch { MacroNameKind.Function => 1, MacroNameKind.Command => 2, _ => -4142 }, (o, value) => SetMacro(o.Name, value.ToInt32()));
+        t.Property("ShortcutKey As String", o => o.Name.MacroKind == MacroNameKind.Command ? o.Name.ShortcutKey?.ToString() ?? "" : throw ExcelErrors.CannotGet("ShortcutKey", "Name"), (o, value) =>
+        {
+            if (o.Name.MacroKind != MacroNameKind.Command)
+                throw ExcelErrors.CannotSet("ShortcutKey", "Name");
+            o.Name.ShortcutKey = value.ToText() is [var key, ..] ? key : null;
+        });
+        foreach (var name in new[] { "Category", "CategoryLocal" })
+        {
+            t.Property(name + " As String", o => o.Name.MacroKind == MacroNameKind.Function ? o.Name.Group ?? o.Name.FunctionGroup ?? "" : throw ExcelErrors.CannotGet(name, "Name"), (o, value) =>
+            {
+                if (o.Name.MacroKind != MacroNameKind.Function)
+                    throw ExcelErrors.CannotSet(name, "Name");
+                o.Name.Group = value.ToText();
+            });
+        }
         t.Get("ValidWorkbookParameter As Boolean", _ => false);
         t.Property("WorkbookParameter As Boolean", _ => false, (_, value) => { if (value.ToBoolean()) throw ExcelErrors.CannotSet("WorkbookParameter", "Name"); });
-        t.Harmless("MacroType, ShortcutKey, Category, CategoryLocal, ValidWorkbookParameter, WorkbookParameter");
+        t.Harmless("ValidWorkbookParameter, WorkbookParameter");
         t.Inherits(Shared);
 
         void Refers(string signature, bool isByNumbers, bool isLocal)
@@ -151,6 +171,14 @@ sealed class NameObject(DefinedName name) : BookPart(name.Book!)
     }
 
     /// <summary>Gives a name what the arguments of Names.Add say, which has them in four places: in A1 and by numbers, in English and in the user's language.</summary>
+    /// <summary>Says what begins at the cell a name means: 1 a function, 2 a command of a macro sheet, 3 or xlNone neither. Another cell begins none.</summary>
+    public static void SetMacro(DefinedName name, int kind)
+    {
+        var begins = kind switch { 1 => MacroNameKind.Function, 2 => MacroNameKind.Command, 3 or -4142 => MacroNameKind.None, _ => throw ExcelErrors.CannotSet("MacroType", "Name") };
+        if (begins != name.MacroKind)
+            name.MacroKind = begins;
+    }
+
     public static DefinedName Give(Workbook book, string name, VbaArguments a, (int A1, int R1C1, int LocalA1, int LocalR1C1) places, Worksheet? sheet)
     {
         foreach (var (place, isByNumbers, isLocal) in new[] { (places.A1, false, false), (places.R1C1, true, false), (places.LocalA1, false, true), (places.LocalR1C1, true, true) })

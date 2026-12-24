@@ -1,3 +1,4 @@
+using System.Runtime.CompilerServices;
 using FreeSlate.Xlsx.Cells;
 using FreeSlate.Xlsx.Formulas;
 
@@ -44,7 +45,7 @@ sealed partial class Calculator
     /// Whether a name a formula calls is a macro's function: it is calculated when its arguments change, as Excel's are, and not every time as other functions nobody knows anything of.
     /// </summary>
     public bool IsMacro(string name) =>
-        Macros is { } macros && Host(Evaluator.Hosted(name)) == null && !Book.Names.Any(n => !n.IsMacro && n.Name.Equals(name, StringComparison.OrdinalIgnoreCase)) && macros.Find(Evaluator.Hosted(name)) != null;
+        Macros is { } macros && Host(Evaluator.Hosted(name)) == null && !Book.Names.Any(n => !n.IsMacro && !n.IsMacroFunction && n.Name.Equals(name, StringComparison.OrdinalIgnoreCase)) && macros.Find(Evaluator.Hosted(name)) != null;
 
     /// <summary>Looks whether a formula among some cells names a macro's function: whoever gives those notes it then.</summary>
     public void LookFor(Worksheet sheet, RangeRef range)
@@ -148,5 +149,19 @@ sealed partial class Calculator
         settled = Spread();
         if (!settled)
             Stale = true;
+    }
+
+    /// <summary>Leaves a value in a cell of a macro sheet, as a macro does that runs: its formula stays, and what depends on the cell is calculated anew.</summary>
+    public void Leave(Worksheet sheet, int row, int column, in CellValue value)
+    {
+        ref var cell = ref sheet.Cells.Result(row, column);
+        if (Unsafe.IsNullRef(in cell))
+        {
+            if (value.IsEmpty)
+                return;
+            cell = ref sheet.Cells.Ensure(row, column);
+        }
+        cell.SetValue(value);
+        sheet.Touch();
     }
 }

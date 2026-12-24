@@ -1067,7 +1067,7 @@ sealed partial class Evaluator
             target = Named(defined, state);
         else if ((Calc.Host(Hosted(name)) ?? Calc.Macros?.Find(Hosted(name))) is { } host)
             return CallHost(host, node, state);
-        else if (Calc.Macros is { KnowsAll: true })
+        else if (Calc.Macros is { KnowsAll: true } && Sheet.Kind != SheetKind.Macro)
             return Value.BadName;
         else
         {
@@ -1076,9 +1076,9 @@ sealed partial class Evaluator
         }
         if (target.IsError)
             return target;
-        // A name of cells calls none (measured: =Total(1) with Total for =Data!$A$1:$A$5 is #REF!).
+        // A name of cells calls none (measured: =Total(1) with Total for =Data!$A$1:$A$5 is #REF!), unless a macro begins there.
         if (target.IsReference)
-            return Value.BadReference;
+            return target.Reference.Sheet.Kind == SheetKind.Macro && Calc.Macros?.Find(Hosted(name)) is { } macro ? CallHost(macro, node, state) : Value.BadReference;
         if (!target.IsLambda)
             return Value.BadValue;
         return CallLambda(target.Lambda, node.Arguments, state);
