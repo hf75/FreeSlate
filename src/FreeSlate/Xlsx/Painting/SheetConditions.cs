@@ -504,8 +504,8 @@ sealed partial class SheetConditions
         else if (rule.Kind == Kind.CellIs && rule.Formulas.Count > 0)
         {
             var cell = new CellRef(rule.Row, rule.Column).ToString();
-            var first = "(" + rule.Formulas[0] + ")";
-            var second = rule.Formulas.Count > 1 ? "(" + rule.Formulas[1] + ")" : null;
+            var first = Operand(rule.Formulas[0]);
+            var second = rule.Formulas.Count > 1 ? Operand(rule.Formulas[1]) : null;
             text = rule.Operator switch
             {
                 "lessThan" => cell + "<" + first,
@@ -523,6 +523,11 @@ sealed partial class SheetConditions
             rule.Test = FormulaParser.TryParse(text.StartsWith('=') ? text[1..] : text, rule.Row, rule.Column);
         rule.Untestable = rule.Test == null;
         return rule.Test;
+
+        // An empty cell a comparison takes its value from is 0 there: FALSE and a text of no signs are above it (measured,
+        // questions/conditions/06-empty), other than where a formula compares them.
+        string Operand(string formula) => FormulaParser.TryParse(formula, rule.Row, rule.Column)?.Root is RefNode or NameNode or FunctionNode or ParenNode
+            ? $"IF(ISBLANK({formula}),0,{formula})" : $"({formula})";
     }
 
     /// <summary>A formula's value for a cell; an empty value where the engine cannot work it out.</summary>
@@ -570,7 +575,7 @@ sealed partial class SheetConditions
         var figures = new Figures();
         var numbers = new List<double>();
         if (rule.Kind is Kind.Duplicate or Kind.Unique)
-            figures.Counted = new CountedValues(sheet.Workbook);
+            figures.Counted = new CountedValues(sheet.Workbook) { Cells = rule.Ranges.Sum(r => (long)r.Rows * r.Columns) };
         foreach (var range in rule.Ranges)
         {
             for (var r = range.Row; r <= Math.Min(range.LastRow, sheet.Cells.RowCount - 1); r++)

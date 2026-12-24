@@ -1,0 +1,49 @@
+# What the rules make of empty cells: beside a text of no signs, and as what a rule compares with.
+sheet Beside
+A1 = [["a"],[null],["b"]]
+A4 = =""
+make condition A1:A4 duplicate fill=#FFFF00
+make condition A1:A4 unique fill=#00FF00
+C1 = [["a"],["c"],["b"]]
+C4 = =""
+make condition C1:C4 duplicate fill=#FFFF00
+make condition C1:C4 unique fill=#00FF00
+E1 = =""
+make condition E:E duplicate fill=#FFFF00
+make condition E:E unique fill=#00FF00
+G1 = [["a"],[null],["b"]]
+G1:G2 merge
+G4 = =""
+make condition G1:G4 duplicate fill=#FFFF00
+make condition G1:G4 unique fill=#00FF00
+I1 = [["a"],["c"],["b"]]
+I4 = =""
+make condition I1:I4,K1:K2 duplicate fill=#FFFF00
+make condition I1:I4,K1:K2 unique fill=#00FF00
+?looks A1:K4
+sheet Against
+A1 = [[5],[-1],["x"],[0],[true],[false],[null],["#N/A"]]
+A9 = =""
+B1:H8 = =$A1
+B9:H9 = =""
+B7:H7 = [[null,null,null,null,null,null,null]]
+make condition B1:B9 cell greaterThan "=$Z$1" fill=#FFFF00
+make condition C1:C9 cell lessThan "=$Z$1" fill=#FFFF00
+make condition D1:D9 cell equal "=$Z$1" fill=#FFFF00
+make condition E1:E9 cell notEqual "=$Z$1" fill=#FFFF00
+make condition F1:F9 cell greaterThanOrEqual "=$Z$1" fill=#FFFF00
+make condition G1:G9 cell lessThanOrEqual "=$Z$1" fill=#FFFF00
+make condition H1:H9 cell between "=$Z$1" "=$Z$2" fill=#FFFF00
+?looks B1:H9
+sheet Formulas
+A1 = [[5],[-1],["x"],[0],[true],[false],[null],["#N/A"]]
+A9 = =""
+B1:F8 = =$A1
+B9:F9 = =""
+B7:F7 = [[null,null,null,null,null]]
+make condition B1:B9 formula "=B1>$Z$1" fill=#FFFF00
+make condition C1:C9 formula "=C1=$Z$1" fill=#FFFF00
+make condition D1:D9 cell equal "=IF(1,$Z$1)" fill=#FFFF00
+make condition E1:E9 cell equal "=INDEX($Z$1:$Z$3,2)" fill=#FFFF00
+make condition F1:F9 cell greaterThan "=$Z$1&""""" fill=#FFFF00
+?looks B1:F9

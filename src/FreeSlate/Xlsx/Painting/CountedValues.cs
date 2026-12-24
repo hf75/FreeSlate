@@ -14,8 +14,9 @@ namespace FreeSlate.Xlsx.Painting;
 /// hyphens and all ("a" is not "a "). A text with *, ? or ~ is a pattern: a* is a duplicate beside abc, abc is none
 /// beside a*, and "~*" fits "*" alone. A text of more than 255 characters is held against others whole. Signs of
 /// comparison in front mean nothing ("&lt;6").</item>
-/// <item>Errors count by their kind, logical values by their value and never as the texts that name them, empty texts as
-/// one text; empty cells do not count. Entities, links and pictures count with those that are the same.</item>
+/// <item>Errors count by their kind, logical values by their value and never as the texts that name them, a text of no signs
+/// with the others and with the empty cells of the ranges (06-empty), which are neither duplicates nor uniques themselves.
+/// Entities, links and pictures count with those that are the same.</item>
 /// </list>
 /// </summary>
 sealed class CountedValues(Workbook book)
@@ -27,7 +28,10 @@ sealed class CountedValues(Workbook book)
     readonly Dictionary<string, int> texts = new(StringComparer.Ordinal);
     readonly Dictionary<CellError, int> errors = [];
     readonly Dictionary<RichValue, int> things = [];
-    int yes, no;
+    int yes, no, filled;
+
+    /// <summary>How many cells the ranges have, the empty ones too.</summary>
+    public long Cells { get; init; }
 
     /// <summary>All the texts, those that read as numbers too: what patterns are held against.</summary>
     readonly List<string> written = [];
@@ -36,6 +40,8 @@ sealed class CountedValues(Workbook book)
 
     public void Add(in CellValue value)
     {
+        if (!value.IsEmpty)
+            filled++;
         switch (value.Kind)
         {
             case ValueKind.Number:
@@ -82,7 +88,7 @@ sealed class CountedValues(Workbook book)
         if (Reads(text, out var number))
             return numbers.GetValueOrDefault(Fifteen(number));
         if (text.Length > LongestPattern || !Wildcards.Has(text))
-            return texts.GetValueOrDefault(Key(text));
+            return texts.GetValueOrDefault(Key(text)) + (text.Length == 0 && Cells > filled ? 1 : 0);
         if (patterns.TryGetValue(text, out var known))
             return known;
         // The texts that begin with what the pattern has before its first sign, or end with what it has behind its last,

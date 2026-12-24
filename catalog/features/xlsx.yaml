@@ -1457,8 +1457,10 @@ areas:
         office: >-
           Duplicates are what COUNTIF finds of a cell's value: numbers to 15 digits together with texts that read as
           numbers, texts in either case, * and ? and ~ in a text as patterns, texts of more than 255 characters whole,
-          errors by their kind, logical values apart from their names; empty texts count as one text, empty cells not
-          at all. Percent of small ranges round down, one at least.
+          errors by their kind, logical values apart from their names. A text of no signs is a duplicate beside another
+          and beside an empty cell of the ranges, which has neither look itself. Percent of small ranges round down, one
+          at least. A comparison with an empty cell compares with 0: FALSE and a text of no signs are above it, though
+          in a formula they are equal to it.
 
       - id: conditional.colorScales
         title: Color scales
