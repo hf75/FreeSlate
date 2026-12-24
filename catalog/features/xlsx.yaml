@@ -4277,6 +4277,26 @@ areas:
           everything; volatile functions, circular references with and without iteration. Precedents and Dependents
           tell the graph (`XlsxCheck recalc`).
 
+      - id: engine.flashFill
+        title: Flash Fill
+        description: >-
+          Filling a column by example: the cells already filled in say what is taken from the columns beside them.
+        priority: P2
+        difficulty: 4
+        status: done
+        strategy: >-
+          Worksheet.FlashFill and FlashFillPreview, Range.FlashFill in macros (src/FreeSlate/Xlsx/Filling): the
+          cheapest rule that explains the examples is looked for among parts of texts between places named in many
+          ways (runs of letters, digits and capitals, signs, positions from both ends), constant texts, changed case
+          and lists of words or initials; what each way costs was fitted to 698 questions put to Excel, of which 627
+          are answered alike (`XlsxCheck flashfill`, tests/corpus/xlsx/questions/flashfill).
+        office: >-
+          Flash Fill knows texts alone: numbers and dates go by what their cells show, so that the month of
+          02.01.2003 is not found as "January". It reads the columns that hang together with the one to be filled,
+          takes every filled cell as an example and refuses where one rule does not explain rows of the same build;
+          rows built otherwise, a heading say, have a rule of their own. What it fills in looks as the first example,
+          without its fill and borders, and texts that read as numbers stay texts where the example is one.
+
       - id: engine.dynamicArrays
         title: Dynamic arrays and spilling
         description: >-
@@ -4762,7 +4782,7 @@ areas:
           Checked by XlsxCheck vba (51 modules with Excel's answers in tests/corpus/xlsx/questions/vba/vbaexcel1 and
           vbaexcel2), vba-members (what of the library is done), vba-corpus (what the programs of the collections use
           of it) and small vba-excel. Missing: the editor's objects (VBProject and what is in it), custom XML parts,
-          document inspectors, Range.ApplyNames, Justify, FlashFill, AutoFormat, CopyPicture and the arrows of the
+          document inspectors, Range.ApplyNames, Justify, AutoFormat, CopyPicture and the arrows of the
           auditing toolbar, pictures of headers, styles for slicers and timelines, and Excel 4 macro sheets, which are
           kept and not run. Dialogs run: the library of Microsoft Forms with its 29 classes (1,034 members, three of
           them refused), the controls as they work, the painter and what the mouse and the keys do are in

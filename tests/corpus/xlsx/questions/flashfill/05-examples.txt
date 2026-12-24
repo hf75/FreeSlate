@@ -1,0 +1,309 @@
+# What counts as an example, how far it reads and fills, what stops it.
+
+== a heading over both
+| Name | First |
+| John Smith | John |
+| Ann Miller | |
+| Peter Dyck | |
+? B3
+> B3=Ann | B4=Peter
+? B3:B4
+> refused
+? B1:B4
+> B3=Ann | B4=Peter
+? B2
+> B3=Ann | B4=Peter
+? B2:B4
+> B3=Ann | B4=Peter
+? B:B
+> B3=Ann | B4=Peter | B5=First | B6=First | B7=First | B8=First | B9=First | B10=First | B11=First | B12=First | B13=First | B14=First | B15=First | B16=First | B17=First | B18=First | B19=First | B20=First | B21=First | B22=First | B23=First | B24=First | B25=First | B26=First | B27=First | B28=First | B29=First | B30=First | B31=First | B32=First | B33=First | B34=First | B35=First | B36=First | B37=First | B38=First | B39=First | B40=First | B41=First | B42=First | B43=First | B44=First | B45=First | B46=First | B47=First | B48=First | B49=First | B50=First | B51=First | B52=First | B53=First | B54=First | B55=First | B56=First | B57=First | B58=First | B59=First | B60=First | B61=First | B62=First | B63=First | B64=First | B65=First | B66=First | B67=First | B68=First | B69=First | B70=First | B71=First | B72=First | B73=First | B74=First | B75=First | B76=First | B77=First | B78=First | B79=First | B80=First | B81=First | B82=First | B83=First | B84=First | B85=First | B86=First | B87=First | B88=First | B89=First | B90=First | B91=First | B92=First | B93=First | B94=First | B95=First | B96=First | B97=First | B98=First | B99=First | B100=First | B101=First | B102=First | B103=First | B104=First | B105=First | B106=First | B107=First | B108=First | B109=First | B110=First | B111=First | B112=First | B113=First | B114=First | B115=First | B116=First | B117=First | B118=First | B119=First | B120=First | B121=First | B122=First | B123=First | B124=First | B125=First | B126=First | B127=First | B128=First | B129=First | B130=First | B131=First | B132=First | B133=First | B134=First | B135=First | B136=First | B137=First | B138=First | B139=First | B140=First | B141=First | B142=First | B143=First | B144=First | B145=First | B146=First | B147=First | B148=First | B149=First | B150=First | B151=First | B152=First | B153=First | B154=First | B155=First | B156=First | B157=First | B158=First | B159=First | B160=First | B161=First | B162=First | B163=First | B164=First | B165=First | B166=First | B167=First | B168=First | B169=First | B170=First | B171=First | B172=First | B173=First | B174=First | B175=First | B176=First | B177=First | B178=First | B179=First | B180=First | B181=First | B182=First | B183=First | B184=First | B185=First | B186=First | B187=First | B188=First | B189=First | B190=First | B191=First | B192=First | B193=First | B194=First | B195=First | B196=First | B197=First | B198=First | B199=First | B200=First | B201=First | B202=First | B203=First | B204=First | B205=First | B206=First | B207=First | B208=First | B209=First | B210=First | B211=First | B212=First | B213=First | B214=First | B215=First | B216=First | B217=First | B218=First | B219=First | B220=First | B221=First | B222=First | B223=First | B224=First | B225=First | B226=First | B227=First | B228=First | B229=First | B230=First | B231=First | B232=First | B233=First | B234=First | B235=First | B236=First | B237=First | B238=First | B239=First | B240=First | B241=First | B242=First | B243=First | B244=First | B245=First | B246=First | B247=First | B248=First | B249=First | B250=First | B251=First | B252=First | B253=First | B254=First | B255=First | B256=First | B257=First | B258=First | B259=First | B260=First | B261=First | B262=First | B263=First | B264=First | B265=First | B266=First | B267=First | B268=First | B269=First | B270=First | B271=First | B272=First | B273=First | B274=First | B275=First | B276=First | B277=First | B278=First | B279=First | B280=First | B281=First | B282=First | B283=First | B284=First | B285=First | B286=First | B287=First | B288=First | B289=First | B290=First | B291=First | B292=First | B293=First | B294=First | B295=First | B296=First | B297=First | B298=First | B299=First | B300=First | B301=First | B302=First | B303=First | B304=First | B305=First | B306=First | B307=First | B308=First | B309=First | B310=First | B311=First | B312=First | B313=First | B314=First | B315=First | B316=First | B317=First | B318=First | B319=First | B320=First | B321=First | B322=First | B323=First | B324=First | B325=First | B326=First | B327=First | B328=First | B329=First | B330=First | B331=First | B332=First | B333=First | B334=First | B335=First | B336=First | B337=First | B338=First | B339=First | B340=First | B341=First | B342=First | B343=First | B344=First | B345=First | B346=First | B347=First | B348=First | B349=First | B350=First | B351=First | B352=First | B353=First | B354=First | B355=First | B356=First | B357=First | B358=First | B359=First | B360=First | B361=First | B362=First | B363=First | B364=First | B365=First | B366=First | B367=First | B368=First | B369=First | B370=First | B371=First | B372=First | B373=First | B374=First | B375=First | B376=First | B377=First | B378=First | B379=First | B380=First | B381=First | B382=First | B383=First | B384=First | B385=First | B386=First | B387=First | B388=First | B389=First | B390=First | B391=First | B392=First | B393=First | B394=First | B395=First | B396=First | B397=First | B398=First | B399=First | B400=First
+! B3=Ann | B4=Peter
+? B1
+> B3=Ann | B4=Peter
+
+== a heading, made bold by nobody, and two examples
+| Name | First |
+| John Smith | John |
+| Ann Miller | Ann |
+| Peter Dyck | |
+? B4
+> B4=Peter
+? B1:B4
+> B4=Peter
+
+== an example lower down
+| John Smith | |
+| Ann Miller | |
+| Peter Dyck | Peter |
+| Mary Neil | |
+| Karl Meyer | |
+? B1
+> B1=John | B2=Ann | B4=Mary | B5=Karl
+? B4
+> B1=John | B2=Ann | B4=Mary | B5=Karl
+? B3
+> B1=John | B2=Ann | B4=Mary | B5=Karl
+? B1:B5
+> B1=John | B2=Ann | B4=Mary | B5=Karl
+? B5
+> B1=John | B2=Ann | B4=Mary | B5=Karl
+? B9
+> refused
+
+== a filled cell between
+| John Smith | John |
+| Ann Miller | |
+| Peter Dyck | other |
+| Mary Neil | |
+? B2
+> refused
+? B1:B4
+> refused
+? B4
+> refused
+? B1
+> refused
+
+== an example that contradicts
+| John Smith | John |
+| Ann Miller | Miller |
+| Peter Dyck | |
+| Mary Neil | |
+? B3
+> refused
+? B1:B4
+> refused
+? B1:B2
+> refused
+
+== a correction after a filling
+| John Smith | John |
+| Ann Miller | Ann |
+| Peter van Dyck | Peter |
+| Mary Neil | Mary |
+? B1:B4
+> refused
+? B1
+> refused
+
+== a blank row between
+| John Smith | John |
+| Ann Miller | |
+| | |
+| Peter Dyck | |
+| Mary Neil | |
+? B2
+> B2=Ann
+? B1:B5
+> B2=Ann | B4=Peter | B5=Mary
+? B4
+> refused
+
+== a blank cell between
+| John Smith | John | x |
+| Ann Miller | | x |
+| | | x |
+| Peter Dyck | | x |
+? B2
+> B2=Ann | B4=Peter
+? B1:B4
+> B2=Ann | B4=Peter
+
+== an error between
+| John Smith | John |
+| Ann Miller | |
+| =1/0 | |
+| Peter Dyck | |
+? B2
+> refused
+! B2=Ann | B3='#DIV | B4=Peter
+? B1:B4
+> B2=Ann | B3='#DIV | B4=Peter
+
+== a formula as the source
+| =A2&" Smith" | Ann |
+| Ann | |
+| Peter Dyck | |
+? B1
+> B2=Ann | B3=Peter
+? B1:B3
+> B2=Ann | B3=Peter
+
+== a formula as the example
+| John Smith | ="John" |
+| Ann Miller | |
+| Peter Dyck | |
+? B2
+> refused
+? B1:B3
+> refused
+
+== one row
+| John Smith | John |
+? B1
+> refused
+? B2
+> refused
+
+== no example
+| John Smith | |
+| Ann Miller | |
+? B1
+> refused
+? B1:B2
+> refused
+
+== nothing beside
+| | John |
+| | |
+| | |
+? B1:B3
+> refused
+
+== numbers as examples of nothing
+| John Smith | 1 |
+| Ann Miller | |
+| Peter Dyck | |
+? B1:B3
+> B2=1 | B3=1
+? B2
+> B2=1 | B3=1
+
+== a part of the column
+| John Smith | John |
+| Ann Miller | |
+| Peter Dyck | |
+| Mary Neil | |
+| Karl Meyer | |
+? B2:B3
+> refused
+? B3
+> B2=Ann | B3=Peter | B4=Mary | B5=Karl
+? B4:B5
+> refused
+? B1:C5
+> refused
+? A1:B5
+> refused
+? B:B
+> B2=Ann | B3=Peter | B4=Mary | B5=Karl
+? B6
+> refused
+? B2:B9
+> refused
+? C1
+> refused
+
+== several columns asked at once
+| John Smith | John | Smith |
+| Ann Miller | | |
+| Peter Dyck | | |
+? B1:C3
+> refused
+? B1:B3
+> B2=Ann | B3=Peter
+? C1:C3
+> C2=Miller | C3=Dyck
+
+== hidden rows
+| John Smith | John |
+| Ann Miller | |
+| Peter Dyck | |
+| Mary Neil | |
+3:3 hide
+? B1:B4
+> B2=Ann | B4=Mary
+
+== a hidden column
+| John Smith | 1978 | |
+| Ann Miller | 1985 | |
+| Peter Dyck | 2001 | |
+A:A hide
+? C1=John
+> C2=John | C3=John
+? C1=78
+> C2=85 | C3=1
+
+== a table
+| Name | Born | First |
+| John Smith | 1978 | John |
+| Ann Miller | 1985 | |
+| Peter Dyck | 2001 | |
+A1:C4 table
+? C2
+> C3=Ann | C4=Peter
+? C3
+> C3=Ann | C4=Peter
+? C2:C4
+> C3=Ann | C4=Peter
+
+== a format in the column
+| John Smith | John |
+| Ann Miller | |
+B1:B2 format @
+? B1:B2
+> B2=Ann {@}
+
+== numbers in a column of texts
+| AB-1234-x | 1234 |
+| CD-5-y | |
+| EF-007-z | |
+B1:B3 format @
+? B1:B3
+> B2=5 {@} | B3=7 {@}
+
+== numbers in a column with a format
+| AB-1234-x | 1234 |
+| CD-5-y | |
+| EF-007-z | |
+B1:B3 format 0.00
+? B1:B3
+> B2=5 {0.00} | B3=7 {0.00}
+
+== the first example alone is formatted
+| AB-1234-x | 1234 |
+| CD-5-y | |
+| EF-007-z | |
+B1 format 0.00
+? B1:B3
+> B2=5 {0.00} | B3=7 {0.00}
+
+== the same source twice
+| John Smith | John |
+| John Smith | |
+| Ann Miller | |
+? B1:B3
+> B2=John | B3=Ann
+
+== a source like nothing before
+| John Smith | John |
+| 12345 | |
+| --- | |
+| Ann | |
+? B1:B4
+> B2=12345 | B4=Ann
+
+== more rows below without a source
+| John Smith | John | |
+| Ann Miller | | |
+| | | x |
+| | | |
+| Peter Dyck | | |
+? B1:B5
+> B2=Ann | B5=Peter
+? B2
+> B2=Ann
+
+== a neighbour farther away
+| 5 | John Smith | red | John |
+| 6 | Ann Miller | blue | |
+| 7 | Peter Dyck | green | |
+? D1:D3
+> D2=Ann | D3=Peter
+
+== two examples of three columns
+| 5 | John Smith | red | John |
+| 6 | Ann Miller | blue | Ann |
+| 7 | Peter Dyck | green | |
+? D1:D3
+> D3=Peter

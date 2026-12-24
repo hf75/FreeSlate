@@ -60,7 +60,6 @@ sealed partial class RangeObject
             ApplyNames([Names], [IgnoreRelativeAbsolute], [UseRowColumnNames], [OmitColumn], [OmitRow], [Order], [AppendLast])
             AutoFormat([Format], [Number], [Font], [Alignment], [Border], [Pattern], [Width])
             CopyPicture([Appearance], [Format])
-            FlashFill
             Justify
             FunctionWizard
             NavigateArrow([TowardPrecedent], [ArrowNumber], [LinkNumber])
@@ -75,6 +74,7 @@ sealed partial class RangeObject
             SubscribeTo(Edition As String, [Format])
             TogglePythonMarshalMode([MarshalMode])
             """, "It takes a program of the system's");
+        DescribeCommands(t);
         AddTables(t);
         AddDrawings(t);
         AddRichValues(t);
