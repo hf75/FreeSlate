@@ -143,7 +143,8 @@ sealed partial class PivotFieldObject : PivotPart
     static void DescribePlace(VbaTypeBuilder<PivotFieldObject> t)
     {
         // The field of the values stands nowhere as long as there is one data field only (measured).
-        t.Property("Orientation As XlPivotFieldOrientation", o => o.Data != null || o.IsShownMeasure ? 4 : o.Own.IsValues && o.Table.DataFields.Count < 2 ? 0 : Axes.Of(o.Own.Orientation), (o, v) => o.Place(v.ToInt32()));
+        // Numbers with a point, as Excel tells both of them (measured).
+        t.Property("Orientation As XlPivotFieldOrientation", o => (double)(o.Data != null || o.IsShownMeasure ? 4 : o.Own.IsValues && o.Table.DataFields.Count < 2 ? 0 : Axes.Of(o.Own.Orientation)), (o, v) => o.Place(v.ToInt32()));
         // A Double, and the error value #N/A for a field on no axis (measured).
         t.Property("Position", o => o.Data != null ? (VbaValue)(double)o.Summed("Position").Position : o.Own.IsValues && o.Table.DataFields.Count < 2 ? throw ExcelErrors.CannotGet("Position", "PivotField")
             : o.Own.Orientation != PivotAxis.None && o.Own.Position is > 0 and var place ? (VbaValue)(double)place : VbaValue.Error(2042), (o, v) => o.Set("Position", () =>
@@ -311,7 +312,7 @@ sealed partial class PivotFieldObject : PivotPart
     {
         if (Own.CacheField is not { IsCalculated: true })
             throw ExcelErrors.CannotSet(property, "PivotField");
-        throw ExcelErrors.NotDone("another formula for a calculated field");
+        Set(property, () => Own.Formula = formula);
     }
 
     // ---- Its items and what is shown of them
@@ -336,7 +337,11 @@ sealed partial class PivotFieldObject : PivotPart
             if (v.AsObject is { } holder)
                 v = holder.GetDefault();
             var name = v.ToText();
-            field.ChosenItem = AllItemsObject.IsAll(name, o.Book.Culture) && field.Item(name) == null ? null : PivotItemsObject.Find(field, v)?.Name ?? throw new ArgumentException("no such item");
+            // A name no item has is no error (measured); here nothing happens then.
+            if (AllItemsObject.IsAll(name, o.Book.Culture) && field.Item(name) == null)
+                field.ChosenItem = null;
+            else if (PivotItemsObject.Find(field, v) is { } item)
+                field.ChosenItem = item.Name;
         }));
         t.Property("EnableMultiplePageItems As Boolean", o => o.Items("EnableMultiplePageItems").MultipleItems, (o, v) => o.Set("EnableMultiplePageItems", () => o.Items("EnableMultiplePageItems").MultipleItems = v.ToBoolean()));
         t.Property("IncludeNewItemsInFilter As Boolean", o => o.Items("IncludeNewItemsInFilter").IncludeNewItems, (o, v) => o.Set("IncludeNewItemsInFilter", () => o.Items("IncludeNewItemsInFilter").IncludeNewItems = v.ToBoolean()));

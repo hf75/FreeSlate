@@ -221,17 +221,17 @@ sealed class XmlDataBindingObject(XmlMapObject map) : BookPart(map.Book)
         t.Get("SourceUrl As String", o => o.Address);
         t.Method("Refresh As XlXmlImportResult", async (o, _) => o.Address is { Length: > 0 } address
             ? await XmlMapsObject.ImportAsync(o.Excel, o.Owner.Map, XmlMapsObject.TextOf(o.Excel, address), null, "XmlDataBinding") : throw ExcelErrors.MethodFailed("Refresh", "XmlDataBinding"));
-        t.Method("LoadSettings(Url As String)", (o, a) => { o.Kept["SourceUrl"] = a[0].ToText(); });
-        t.Method("ClearSettings", o => o.Kept.Remove("SourceUrl"));
+        t.Method("LoadSettings(Url As String)", (o, a) => { o.Said["SourceUrl"] = a[0].ToText(); });
+        t.Method("ClearSettings", o => o.Said.Remove("SourceUrl"));
         t.Inherits(Shared);
     });
 
     XmlMapObject Owner => map;
 
-    IDictionary<string, VbaValue> Kept => Excel.KeptOf(map.Identity);
+    IDictionary<string, VbaValue> Said => Excel.KeptOf(map.Identity);
 
     /// <summary>What a macro said, which is remembered as long as the workbook is open.</summary>
-    string Address => Kept.TryGetValue("SourceUrl", out var said) ? said.ToText() : "";
+    string Address => Said.TryGetValue("SourceUrl", out var said) ? said.ToText() : "";
 
     public override VbaType Type => Described;
 

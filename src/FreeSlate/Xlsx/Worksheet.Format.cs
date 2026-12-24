@@ -24,8 +24,16 @@ public sealed partial class Worksheet
         Formattable("formatCells");
         if (change.Parts == FormatParts.None)
             return;
+        LocksChanged(change.Parts);
         PivotFormats.Given(this, range, change);
         FormatCells(range, change);
+    }
+
+    /// <summary>Which cells are locked is not changed under a protection, whatever it allows (measured).</summary>
+    void LocksChanged(FormatParts parts)
+    {
+        if ((parts & FormatParts.Protection) != 0 && Refusals.Protection(this) != null)
+            throw new InvalidOperationException(Refusals.Protected);
     }
 
     /// <summary>Changes the formats of cells, without a word to the pivot tables they may belong to.</summary>

@@ -72,6 +72,7 @@ sealed partial class RangeObject
     {
         if (HasSeveral || !a.Has(key1))
             throw ExcelErrors.MethodFailed("Sort", "Range");
+        ExcelApplication.CheckFreed(Sheet, SheetAllowances.Sort);
         // The columns of a table keep their places (measured).
         if (a.Whole(header + 3, Excel.SortOf(Sheet).Habits.Orientation) == 2 && Book.Tables.At(sheet, Area.Row, Area.Column) != null)
             throw ExcelErrors.Failed("Columns of a table cannot be sorted.");

@@ -16,7 +16,7 @@ class PivotItemObject(PivotItem item) : PivotPart(item.Field.Table)
         t.Get("SourceName", o => o.Item.UniqueName is { } unique ? unique : Of(o.Item.Value));
         t.Get("SourceNameStandard As String", o => o.Item.UniqueName ?? PivotText.Label(o.Item.Value, o.Book));
         t.Property("Visible As Boolean", o => o.Shown, (o, v) => o.Show(v.ToBoolean()));
-        t.Property("Position As Long", o => o.Item.Position, (o, v) => o.Set("Position", () => o.Item.Position = v.ToInt32()));
+        t.Property("Position As Long", o => (double)o.Item.Position, (o, v) => o.Set("Position", () => o.Item.Position = v.ToInt32()));
         t.Property("ShowDetail As Boolean", o => o.Item.ShowDetail, (o, v) => o.Set("ShowDetail", () => o.Item.ShowDetail = v.ToBoolean()));
         t.Property("DrilledDown As Boolean", _ => throw ExcelErrors.CannotGet("DrilledDown", "PivotItem"), (o, v) => o.Set("DrilledDown", () => o.Item.ShowDetail = v.ToBoolean()));
         t.Get("DataRange As Range", o => o.Cells(o.Item.DataRanges, "DataRange"));

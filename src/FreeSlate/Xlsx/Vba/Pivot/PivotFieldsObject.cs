@@ -138,7 +138,11 @@ sealed class CalculatedFieldsObject(PivotTable table) : PivotPart(table)
     VbaValue Add(VbaArguments a)
     {
         var name = a[0].ToText();
-        Do("Add", () => Table.AddCalculatedField(name, a[1].ToText().TrimStart('=')));
+        var formula = a[1].ToText().Trim().TrimStart('=');
+        // A formula that names something that is no field adds nothing and raises nothing (measured); what is told then is Nothing.
+        if (PivotLayout.Substituted(formula, named => Table.Cache.Field(named) != null ? 1 : null) == null && Table.Field(name) == null)
+            return VbaValue.Nothing;
+        Do("Add", () => Table.AddCalculatedField(name, formula));
         return new PivotFieldObject(Table.Field(name) ?? throw ExcelErrors.MethodFailed("Add", "CalculatedFields"));
     }
 }

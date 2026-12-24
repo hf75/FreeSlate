@@ -485,10 +485,10 @@ sealed partial class PivotLayout
         var data = definition.DataFields[d];
         CellValue value;
         var own = row.Function ?? column.Function;
-        if (itemFormulas.Count > 0)
-            value = ItemsValue(row.Node, column.Node, d);
-        else if ((uint)data.Field < (uint)cacheFields.Count && cacheFields[data.Field].IsCalculated)
+        if ((uint)data.Field < (uint)cacheFields.Count && cacheFields[data.Field].IsCalculated)
             value = Calculated(row.Node, column.Node, data.Field);
+        else if (itemFormulas.Count > 0)
+            value = ItemsValue(row.Node, column.Node, d);
         else if (own != null)
         {
             var gathered = Gathered(row.Node, column.Node, data.Field);

@@ -19,8 +19,8 @@ sealed class NoteShapeObject(CommentObject comment, bool ofSheet = false) : Shee
         t.Property("Name As String", o => o.Box.Name, (o, value) => o.Box.Name = value.ToText() is { Length: > 0 } given ? given : throw DrawingErrors.Bad());
         t.Get("ID As Long", o => o.Box.Number);
         t.Get("Type As MsoShapeType", o => o.Box is var _ ? 4 : 0);
-        t.Property("AutoShapeType As MsoAutoShapeType", o => o.Kept.TryGetValue("AutoShapeType", out var kind) ? kind : 1, (o, value) =>
-            o.Kept["AutoShapeType"] = ShapeKinds.Of(value.ToInt32())?.Number ?? throw DrawingErrors.Bad());
+        t.Property("AutoShapeType As MsoAutoShapeType", o => o.Said.TryGetValue("AutoShapeType", out var kind) ? kind : 1, (o, value) =>
+            o.Said["AutoShapeType"] = ShapeKinds.Of(value.ToInt32())?.Number ?? throw DrawingErrors.Bad());
         foreach (var name in new[] { "Connector", "Child", "HorizontalFlip", "VerticalFlip", "HasChart", "HasSmartArt" })
             t.Get(name + " As MsoTriState", _ => 0);
         t.Property("AlternativeText As String", o => o.Box.Description ?? (o.Book.Culture.Name.StartsWith("de", StringComparison.OrdinalIgnoreCase) ? "Textfeld: " : "Text Box: ") + o.comment.Note.Text,
@@ -35,7 +35,7 @@ sealed class NoteShapeObject(CommentObject comment, bool ofSheet = false) : Shee
         t.Method("IncrementTop(Increment As Single)", (o, a) => { o.Box.Top += a[0].ToDouble(); });
         t.Method("ScaleWidth(Factor As Single, RelativeToOriginalSize As MsoTriState, [Scale])", (o, a) => o.Scale(a, true));
         t.Method("ScaleHeight(Factor As Single, RelativeToOriginalSize As MsoTriState, [Scale])", (o, a) => o.Scale(a, false));
-        t.Property("LockAspectRatio As MsoTriState", o => o.Kept.TryGetValue("LockAspectRatio", out var on) ? on : 0, (o, value) => o.Kept["LockAspectRatio"] = LookPart.Flag(value) ? -1 : 0);
+        t.Property("LockAspectRatio As MsoTriState", o => o.Said.TryGetValue("LockAspectRatio", out var on) ? on : 0, (o, value) => o.Said["LockAspectRatio"] = LookPart.Flag(value) ? -1 : 0);
         t.Property("Rotation As Single", _ => 0f, (_, _) => throw DrawingErrors.Denied());
         t.Property("Placement As XlPlacement", o => (int)o.Box.Placement + 1, (o, value) =>
             o.Box.Placement = value.ToInt32() is >= 1 and <= 3 and var number ? (DrawingPlacement)(number - 1) : throw ExcelErrors.Failed());
@@ -70,7 +70,7 @@ sealed class NoteShapeObject(CommentObject comment, bool ofSheet = false) : Shee
     /// <exception cref="VbaException">Error 424: the note was deleted.</exception>
     public NoteBox Box => comment.Note is { Cell: var at } ? Sheet.NoteBox(at.Row, at.Column) ?? throw ExcelErrors.Deleted() : throw ExcelErrors.Deleted();
 
-    IDictionary<string, VbaValue> Kept => Excel.KeptOf((OriginSheet, comment.Note.Cell, nameof(NoteShapeObject)));
+    IDictionary<string, VbaValue> Said => Excel.KeptOf((OriginSheet, comment.Note.Cell, nameof(NoteShapeObject)));
 
     public override VbaType Type => Described;
 

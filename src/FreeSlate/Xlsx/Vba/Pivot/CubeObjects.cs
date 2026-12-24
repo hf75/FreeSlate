@@ -73,13 +73,13 @@ sealed class CubeFieldObject(PivotTable table, string unique) : PivotPart(table)
         t.Property("Orientation As XlPivotFieldOrientation", o => o.Orientation, async (o, value) => await o.PlaceAsync(value.ToInt32()));
         t.Property("Position As Long", o => o.Orientation != 0 ? o.Position : throw ExcelErrors.CannotGet("Position", "CubeField"), async (o, value) => await o.MoveAsync(value.ToInt32()));
         t.Get("PivotFields As PivotFields", o => new PivotFieldsObject(o.Table, PivotFieldSet.All, o.Entry.Unique));
-        t.Method("CreatePivotFields", o => o.Kept[Created] = true);
+        t.Method("CreatePivotFields", o => o.Said[Created] = true);
         t.Get("IsDate As Boolean", o => o.Entry.Hierarchy is { IsMade: false } own && own.Levels[1].Column?.Model?.Type == Model.ModelType.Date);
         t.Get("HasMemberProperties As Boolean", _ => false);
         t.Get("AllItemsVisible As Boolean", o => o.Entry.IsMeasure || o.Table.Choice(o.Entry).Names.Count == 0);
         t.Property("CurrentPageName As String", o => o.Chosen(o.Entry, "CubeField"), async (o, value) => await o.ChooseAsync(o.Entry, value.ToText(), "CubeField"));
-        t.Property("EnableMultiplePageItems As Boolean", o => o.Kept.TryGetValue("EnableMultiplePageItems", out var on) ? on : o.Shown is { Orientation: PivotAxis.Page } page && page.MultipleItems,
-            (o, value) => o.Kept["EnableMultiplePageItems"] = value.ToBoolean());
+        t.Property("EnableMultiplePageItems As Boolean", o => o.Said.TryGetValue("EnableMultiplePageItems", out var on) ? on : o.Shown is { Orientation: PivotAxis.Page } page && page.MultipleItems,
+            (o, value) => o.Said["EnableMultiplePageItems"] = value.ToBoolean());
         t.Method("ClearManualFilter", async (o, _) =>
         {
             if (o.Shown is { } field)
@@ -87,13 +87,13 @@ sealed class CubeFieldObject(PivotTable table, string unique) : PivotPart(table)
             await o.UpdatedAsync();
             return default;
         });
-        t.Property("IncludeNewItemsInFilter As Boolean", o => o.Table.Choice(o.Entry) is { Except: true, Names.Count: > 0 }, (o, value) => o.Kept["IncludeNewItemsInFilter"] = value.ToBoolean());
+        t.Property("IncludeNewItemsInFilter As Boolean", o => o.Table.Choice(o.Entry) is { Except: true, Names.Count: > 0 }, (o, value) => o.Said["IncludeNewItemsInFilter"] = value.ToBoolean());
         // They tell what was said to them, not what the field in the table has (measured: 0 and 2 in a table of the compact form).
-        t.Property("LayoutForm As XlLayoutFormType", o => o.Kept.TryGetValue("LayoutForm", out var said) ? said : 0, (o, value) => o.OfField("LayoutForm", value));
-        t.Property("LayoutSubtotalLocation As XlSubtototalLocationType", o => o.Kept.TryGetValue("LayoutSubtotalLocation", out var said) ? said : 2, (o, value) => o.OfField("LayoutSubtotalLocation", value));
+        t.Property("LayoutForm As XlLayoutFormType", o => o.Said.TryGetValue("LayoutForm", out var said) ? said : 0, (o, value) => o.OfField("LayoutForm", value));
+        t.Property("LayoutSubtotalLocation As XlSubtototalLocationType", o => o.Said.TryGetValue("LayoutSubtotalLocation", out var said) ? said : 2, (o, value) => o.OfField("LayoutSubtotalLocation", value));
         t.Property("HiddenLevels As Long", _ => 0, (_, value) => { if (value.ToInt32() != 0) throw ExcelErrors.NotDone("levels of a hierarchy hidden"); });
         foreach (var name in new[] { "DragToColumn", "DragToHide", "DragToPage", "DragToRow", "DragToData", "ShowInFieldList" })
-            t.Kept(name + " As Boolean", true, o => o.Kept);
+            t.Kept(name + " As Boolean", true, o => o.Said);
         // What only sets have (measured of a column).
         foreach (var name in new[] { "FlattenHierarchies", "HierarchizeDistinct" })
             t.Property(name + " As Boolean", _ => throw ExcelErrors.CannotGet(name, "CubeField"), (_, _) => throw ExcelErrors.CannotSet(name, "CubeField"));
@@ -105,13 +105,13 @@ sealed class CubeFieldObject(PivotTable table, string unique) : PivotPart(table)
 
     public ModelEntry Entry => Table != null && ModelFields.Of(Book)[unique] is { } entry ? entry : throw ExcelErrors.Deleted();
 
-    IDictionary<string, VbaValue> Kept => Excel.KeptOf(Identity);
+    IDictionary<string, VbaValue> Said => Excel.KeptOf(Identity);
 
     /// <summary>What it is called in lists: the name of the column or measure, or one said for it, which is kept as long as the workbook is open.</summary>
     public string Caption
     {
-        get => Kept.TryGetValue("Caption", out var said) ? said.ToText() : Entry.Caption;
-        set => Kept["Caption"] = value;
+        get => Said.TryGetValue("Caption", out var said) ? said.ToText() : Entry.Caption;
+        set => Said["Caption"] = value;
     }
 
     /// <summary>The field of its first level in the table, where it stands on an axis.</summary>
@@ -137,7 +137,7 @@ sealed class CubeFieldObject(PivotTable table, string unique) : PivotPart(table)
                     Data?.Remove();
                     if (Shown is { } field)
                         field.Orientation = PivotAxis.None;
-                    Kept.Remove(Created);
+                    Said.Remove(Created);
                     break;
                 case 1:
                     Table.AddRowField(entry.Unique);
@@ -150,7 +150,7 @@ sealed class CubeFieldObject(PivotTable table, string unique) : PivotPart(table)
                     break;
                 default:
                     if (Data == null)
-                        Table.AddDataField(entry.Unique, null, Kept.TryGetValue("Caption", out var said) ? said.ToText() : null);
+                        Table.AddDataField(entry.Unique, null, Said.TryGetValue("Caption", out var said) ? said.ToText() : null);
                     break;
             }
         });
@@ -174,7 +174,7 @@ sealed class CubeFieldObject(PivotTable table, string unique) : PivotPart(table)
         if (Shown is not { } field)
             throw ExcelErrors.CannotSet(name, "CubeField");
         new PivotFieldObject(field).Let(name, value);
-        Kept[name] = value.ToInt32();
+        Said[name] = value.ToInt32();
     }
 
     /// <summary>Whether a macro made its pivot fields before the table shows it.</summary>

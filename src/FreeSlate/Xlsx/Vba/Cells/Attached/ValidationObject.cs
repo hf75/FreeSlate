@@ -75,6 +75,7 @@ sealed class ValidationObject(RangeObject cells) : SheetPart(cells.Sheet)
 
     void Add(VbaArguments a)
     {
+        ExcelApplication.CheckFreed(Sheet);
         if (Excel.ValidationsOf(Sheet).Any(v => v.Ranges.Any(r => cells.Areas.Any(r.Intersects))))
             throw ExcelErrors.Failed();
         Put(Made(new DataValidation { Kind = Kind(a[0]) }, a), RuleTexts.First(cells.Areas));

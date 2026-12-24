@@ -528,14 +528,7 @@ sealed class SlicerObject(Slicer? slicer, Timeline? timeline) : SheetPart(slicer
     /// <summary>A style by its name as the object Excel gives for it; the name where there is no such object.</summary>
     internal static VbaValue StyleOf(Workbook book, string name)
     {
-        try
-        {
-            return new WorkbookObject(book).Call("TableStyles", name);
-        }
-        catch (VbaException)
-        {
-            return name;
-        }
+        return SlicerStyleObject.Find(book, name) is { } style ? new SlicerStyleObject(book, style.Name) : name;
     }
 
     void Set(string property, Action change)

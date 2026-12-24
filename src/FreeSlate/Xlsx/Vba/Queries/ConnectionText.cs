@@ -79,7 +79,7 @@ sealed class HostSource : IConnectionSource, IDisposable
 
     public ValueTask<byte[]?> Fetch(ConnectionRequest request, CancellationToken cancel)
     {
-        if (request.Connection.Kind != ConnectionKind.Text)
+        if (request.Connection is not { Kind: ConnectionKind.Text })
             return default;
         try
         {

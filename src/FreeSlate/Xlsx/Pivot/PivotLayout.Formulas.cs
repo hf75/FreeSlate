@@ -28,7 +28,8 @@ sealed partial class PivotLayout
                     return null;
                 if (cacheFields[named].IsCalculated)
                     return Calculated(row, column, named, depth + 1);
-                var sum = Combined(row, column, named).Result(PivotFunction.Sum, onlyCounts);
+                // Calculated items take part in the sums a formula of fields calculates with (measured with formulas that only multiply: vbaexcel3/18).
+                var sum = itemFormulas.Count > 0 ? ItemsValue(row, column, named, PivotFunction.Sum, -1 - named, 0) : Combined(row, column, named).Result(PivotFunction.Sum, onlyCounts);
                 return sum.IsEmpty ? 0 : sum;
             }));
         }
@@ -54,7 +55,7 @@ sealed partial class PivotLayout
     /// apostrophes where it holds other characters ('Unit price'); a name followed by a parenthesis is a function's.
     /// A name of no field makes the formula #NAME?.
     /// </summary>
-    static string? Substituted(string formula, Func<string, CellValue?> value)
+    internal static string? Substituted(string formula, Func<string, CellValue?> value)
     {
         if (formula.Length > MaxFormulaLength)
             return null;

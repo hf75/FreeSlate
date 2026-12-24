@@ -87,6 +87,31 @@ public sealed partial class DrawnSteps
         Is("the windows in the file", ("2", "70 False PageBreaks True; 100 True Normal False"), (Saved(at.Book).Workbook.Windows.Count.ToString(System.Globalization.CultureInfo.InvariantCulture),
             string.Join("; ", Enumerable.Range(0, 2).Select(n => Saved(at.Book).ViewIn(n)).Select(v => $"{v.Zoom} {v.GridLines} {v.Mode} {v.Headings}"))));
 
+        (told, at) = Ran(Table + """
+                pt.CalculatedFields.Add "Price", "=Amount/Units", True
+                pt.AddDataField pt.PivotFields("Price"), "Each"
+                pt.CalculatedFields.Item("Price").Formula = "=Amount*2"
+                On Error Resume Next
+                pt.CalculatedFields.Item("Price").Formula = "=Price*2"
+                One = Told(Err.Number, pt.CalculatedFields.Item(1).Formula, pt.GetPivotData("Each", "Region", "West").Value)
+            """);
+        Is("another formula of a calculated field", "1004|=Amount*2|520", told);
+        Is("the formula in the file", "Amount*2", Saved(at.Book).PivotTables[0].Field("Price")!.Formula!.TrimStart('='));
+
+        (told, at) = Ran("""
+                Range("A1:B2").Value = 1: Range("A2:XFD2").Locked = False
+                ActiveSheet.Protect AllowDeletingRows:=True, AllowFormattingCells:=True
+                On Error Resume Next
+                Range("A1").Font.Bold = True: One = Told(Err.Number): Err.Clear
+                Range("A1").Locked = False: One = One & "|" & Err.Number: Err.Clear
+                Rows(1).Delete: One = One & "|" & Err.Number: Err.Clear
+                Rows(2).Delete: One = One & "|" & Err.Number & "|" & Range("A2").Value: Err.Clear
+                ActiveSheet.Unprotect: ActiveSheet.Protect UserInterfaceOnly:=True
+                Range("A1").Value = 7: One = One & "|" & Err.Number: Err.Clear
+                Range("A1").AddComment "no": One = One & "|" & Err.Number: Err.Clear
+            """);
+        Is("what a protection keeps", "0|1004|1004|0||0|1004", told);
+
         Looks();
         OneStep("the data model with a pivot table", Cube.Replace("    Fill\r\n", "", StringComparison.Ordinal).Replace("    Fill\n", "", StringComparison.Ordinal), "    Fill");
         OneStep("cells bound to XML", Mapped);

@@ -157,6 +157,8 @@ sealed class HyperlinksObject(Worksheet sheet, RangeObject? cells) : SheetPart(s
         t.Method("Add(Anchor As Object, Address As String, [SubAddress], [ScreenTip], [TextToDisplay]) As Object", (o, a) => o.AddAsync(a));
         t.Method("Delete", o =>
         {
+            if (o.Cells is { } cells)
+                ExcelApplication.CheckFreed(cells.Sheet, SheetAllowances.InsertHyperlinks);
             foreach (var link in o.All)
                 link.Delete();
         });
