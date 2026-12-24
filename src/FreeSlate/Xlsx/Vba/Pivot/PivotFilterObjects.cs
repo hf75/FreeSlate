@@ -25,9 +25,15 @@ sealed class PivotFiltersObject(PivotTable table, PivotField? on) : PivotPart(ta
 
     List<(PivotField Field, int Place)> List => [.. (on != null ? new[] { on } : Table.Fields).SelectMany(f => f.Filters.Select((_, i) => (f, i)))];
 
+    /// <summary>From this number of XlPivotFilterType on they are of labels and dates (xlCaptionEquals); those before are of values.</summary>
+    const int FirstOfLabels = 15;
+
     async ValueTask<VbaValue> AddAsync(string method, VbaArguments a)
     {
         var own = on ?? throw ExcelErrors.MethodFailed(method, "PivotFilters");
+        // A second filter of labels takes the place of the first only where that one was cleared (measured).
+        if (a[0].ToInt32() >= FirstOfLabels && own.Filters.Any(f => PivotChoices.TypeOf(f) >= FirstOfLabels))
+            throw ExcelErrors.MethodFailed(method, "PivotFilters");
         var data = a[1].AsObject is PivotFieldObject given ? given.Data : null;
         Do(method, () => PivotChoices.Filter(own, a[0].ToInt32(), data, a[2], a[3], Book.Culture));
         await UpdatedAsync();

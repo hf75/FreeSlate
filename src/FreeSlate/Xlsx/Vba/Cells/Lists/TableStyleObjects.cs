@@ -22,11 +22,12 @@ sealed class TableStylesObject(Workbook book) : BookPart(book)
 
     IReadOnlyList<string> Names => [.. TableStyle.Names, .. Book.Styles.TableStyles.Select(s => s.Name)];
 
-    TableStyleObject Find(VbaValue index)
+    VbaObject Find(VbaValue index)
     {
+        // Those of slicers and timelines are found by their names (measured).
         if (index.IsText)
-            return Book.Styles.TableStyle(index.ToText()) is { } style ? new(Book, style.Name) : throw ExcelErrors.OutOfRange();
-        return index.ToInt32() is >= 1 and var number && Names is var names && number <= names.Count ? new(Book, names[number - 1]) : throw ExcelErrors.OutOfRange();
+            return Book.Styles.TableStyle(index.ToText()) is { } style ? new TableStyleObject(Book, style.Name) : SlicerStyleObject.Find(Book, index.ToText()) is { } other ? new SlicerStyleObject(Book, other.Name) : throw ExcelErrors.OutOfRange();
+        return index.ToInt32() is >= 1 and var number && Names is var names && number <= names.Count ? new TableStyleObject(Book, names[number - 1]) : throw ExcelErrors.OutOfRange();
     }
 
     public override VbaType Type => Described;
@@ -79,7 +80,7 @@ sealed class TableStyleObject(Workbook book, string name) : BookPart(book)
     static readonly (string English, string German)[] tones = [("Light", "Hell"), ("Medium", "Mittel"), ("Dark", "Dunkel")];
 
     /// <summary>The name the user sees of a style of Excel's own: "Table Style Medium 2", in German as measured ("Tabellenformat - Mittel 2"); in other languages as in English, which nobody measured.</summary>
-    static string Local(string name, Culture culture)
+    internal static string Local(string name, Culture culture)
     {
         var german = culture.Name.StartsWith("de", StringComparison.Ordinal);
         foreach (var (kind, english, local) in kinds)

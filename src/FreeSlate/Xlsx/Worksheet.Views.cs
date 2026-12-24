@@ -17,6 +17,18 @@ public sealed partial class Worksheet
         return window == 0 ? View : ReadView(ViewsElement?.Elements().FirstOrDefault(e => Of(e, window)));
     }
 
+    /// <summary>Shows the sheet otherwise in one of the workbook's windows, as <see cref="View"/> does in the first.</summary>
+    public void SetView(int window, SheetView view)
+    {
+        ArgumentNullException.ThrowIfNull(view);
+        CheckView(view);
+        var had = ViewIn(window);
+        if (window == 0)
+            View = view;
+        else if (view != had)
+            ChangeViews(views => WriteView(views.Elements().First(e => Of(e, window)), view, had));
+    }
+
     XElement? ViewsElement => Kind != SheetKind.Chart ? SheetSections.Find(this, "sheetViews")
         : Part != null && Workbook.Package.Exists(Part) ? Workbook.Package.ReadXml(Part).Root!.Elements().FirstOrDefault(e => e.Name.LocalName == "sheetViews") : null;
 

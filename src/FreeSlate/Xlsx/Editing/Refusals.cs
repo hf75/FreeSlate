@@ -152,7 +152,8 @@ static class Refusals
             (false, true) => "insertColumns",
             _ => "deleteColumns",
         }) is "0" or "false";
-        if (!allowed)
+        // Lines with a locked cell stay, whatever the protection allows (measured).
+        if (!allowed || !edit.Insert && !edit.Sheet.CanEdit(edit.Rows ? new RangeRef(edit.At, 0, edit.At + edit.Count - 1, Grid.Columns - 1) : new RangeRef(0, edit.At, Grid.Rows - 1, edit.At + edit.Count - 1)))
             throw new InvalidOperationException(Protected);
     }
 

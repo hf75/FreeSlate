@@ -1,0 +1,326 @@
+# hash=D4D1DF2CEAA275C3 excel=16.0.20625 asked=2026-12-24
+== By_Dates
+E1004
+Region;Rep;Amount;Units;Day;
+Day 24;
+I3:J28|Zeilenbeschriftungen|Sum of Units|05.01.2024|1|05.02.2024|2|05.03.2024|3|05.04.2024|4|05.05.2024|5|05.06.2024|1|05.07.2024|2|05.08.2024|3|05.09.2024|4|05.10.2024|5|05.11.2024|1
+B-1
+Region;Rep;Amount;Units;Day;Monate (Day);
+Monate (Day) 14;
+I3:J16|Zeilenbeschriftungen|Sum of Units|Jan|4|Feb|6|Mrz|8|Apr|5|Mai|7|Jun|4|Jul|6|Aug|8|Sep|5|Okt|7|Nov|4
+B-1
+Region;Rep;Amount;Units;Day;
+Day 24;
+I3:J28|Zeilenbeschriftungen|Sum of Units|05.01.2024|1|05.02.2024|2|05.03.2024|3|05.04.2024|4|05.05.2024|5|05.06.2024|1|05.07.2024|2|05.08.2024|3|05.09.2024|4|05.10.2024|5|05.11.2024|1
+B-1
+Region;Rep;Amount;Units;Day;Tage (Day);
+Tage (Day) 103;
+I3:J28|Zeilenbeschriftungen|Sum of Units|05.01.2024 - 11.01.2024|1|02.02.2024 - 08.02.2024|2|01.03.2024 - 07.03.2024|3|05.04.2024 - 11.04.2024|4|03.05.2024 - 09.05.2024|5|31.05.2024 - 06.06.2024|1|05.07.2024 - 11.07.2024|2|02.08.2024 - 08.08.2024|3|30.08.2024 - 05.09.2024|4|04.10.2024 - 10.10.2024|5|01.11.2024 - 07.11.2024|1
+B-1
+B-1
+Region;Rep;Amount;Units;Day;Monate (Day);Jahre (Day);
+Monate (Day) 14;Jahre (Day) 4;
+I3:J30|Zeilenbeschriftungen|Sum of Units|2024|33|Jan|1|Feb|2|Mrz|3|Apr|4|Mai|5|Jun|1|Jul|2|Aug|3|Sep|4|Okt|5
+B-1
+Region;Rep;Amount;Units;Day;Monate (Day);Jahre (Day);
+Monate (Day) 14;Jahre (Day) 4;
+I3:J18|Zeilenbeschriftungen|Sum of Units|2024|33|2025|37|Jan|3|Feb|4|Mrz|5|Apr|1|Mai|2|Jun|3|Jul|4|Aug|5|Sep|1
+B0
+B-1
+B-1
+Region;Rep;Amount;Units;Day;
+Day 24;
+I3:J28|Zeilenbeschriftungen|Sum of Units|05.01.2024|1|05.02.2024|2|05.03.2024|3|05.04.2024|4|05.05.2024|5|05.06.2024|1|05.07.2024|2|05.08.2024|3|05.09.2024|4|05.10.2024|5|05.11.2024|1
+B-1
+Region;Rep;Amount;Units;Day;Monate (Day);
+Monate (Day) 14;
+I3:J18|Zeilenbeschriftungen|Sum of Units|<01.03.2024|3|Jan|3|Feb|4|Mrz|3|Apr|4|Mai|5|Jun|1|Jul|2|Aug|3|Sep|4|Okt|5
+B-1
+E1004
+E1004
+B-1
+Region;Rep;Amount;Units;Day;Monate (Day);
+Monate (Day) 14;
+I3:J16|Zeilenbeschriftungen|Sum of Units|Jan|4|Feb|6|Mrz|8|Apr|5|Mai|7|Jun|4|Jul|6|Aug|8|Sep|5|Okt|7|Nov|4
+== By_Steps
+E1004
+B-1
+Region;Rep;Amount;Units;Day;
+Amount 25;
+I3:J27|Zeilenbeschriftungen|Sum of Units|100-109|1|110-119|2|120-129|3|130-139|4|140-149|5|150-159|1|160-169|2|170-179|3|180-189|4|190-199|5|200-209|1
+B-1
+B-1
+Region;Rep;Amount;Units;Day;
+Amount 7;
+I3:J9|Zeilenbeschriftungen|Sum of Units|100-149|15|150-199|15|200-249|15|250-299|15|300-349|10|Gesamtergebnis|70
+B-1
+Region;Rep;Amount;Units;Day;
+Amount 6;
+I3:J10|Zeilenbeschriftungen|Sum of Units|<150|15|150-174|6|175-199|9|200-224|6|225-250|10|>250|24|Gesamtergebnis|70
+B-1
+B-1
+Region;Rep;Amount;Units;Day;
+Amount 5;
+I3:J7|Zeilenbeschriftungen|Sum of Units|100-199|30|200-299|30|300-399|10|Gesamtergebnis|70
+B-1
+E1004
+E1004
+E1004
+Region;Rep;Amount;Units;Day;
+Amount 24;
+I3:J28|Zeilenbeschriftungen|Sum of Units|100|1|110|2|120|3|130|4|140|5|150|1|160|2|170|3|180|4|190|5|200|1
+== By_Hand
+Region;Rep;Amount;Units;Day;
+Region 4;
+I3:J8|Zeilenbeschriftungen|Sum of Units|East|16|North|18|South|19|West|17|Gesamtergebnis|70
+E1004
+B-1
+Region;Rep;Amount;Units;Day;Region2;
+Region 4;Region2 3;
+I3:J11|Zeilenbeschriftungen|Sum of Units|Gruppe1|34|East|16|North|18|South|19|South|19|West|17|West|17|Gesamtergebnis|70
+$Gruppe1 | B-1 | B-1
+B-1
+Region;Rep;Amount;Units;Day;
+Region 4;
+I3:J8|Zeilenbeschriftungen|Sum of Units|East|16|North|18|South|19|West|17|Gesamtergebnis|70
+B-1
+Region;Rep;Amount;Units;Day;Region2;
+Region 4;Region2 3;
+I3:J11|Zeilenbeschriftungen|Sum of Units|Gruppe1|35|East|16|South|19|North|18|North|18|West|17|West|17|Gesamtergebnis|70
+B-1
+Region;Rep;Amount;Units;Day;
+Region 4;
+I3:J8|Zeilenbeschriftungen|Sum of Units|East|16|North|18|South|19|West|17|Gesamtergebnis|70
+E1004
+Region;Rep;Amount;Units;Day;
+Region 4;
+I3:J8|Zeilenbeschriftungen|Sum of Units|East|16|North|18|South|19|West|17|Gesamtergebnis|70
+E1004
+E1004
+E1004
+B-1
+Region;Rep;Amount;Units;Day;Region2;
+Region 4;Region2 3;
+I3:J11|Zeilenbeschriftungen|Sum of Units|Gruppe1|34|East|16|North|18|South|19|South|19|West|17|West|17|Gesamtergebnis|70
+E1004
+B-1
+D2
+B-1
+E1004
+L1 | L1 | A1:E13 | L-1
+E1004
+L1
+== Notes_As_Shapes
+L3 | L2 | L1
+Name $Rectangle 1, Type L1, AutoShapeType L1, Left S300, Top S10, Width S50, Height S20, Visible L-1, Placement L1, Locked B-1, TopLeftCell Empty, BottomRightCell Empty, ZOrderPosition L1, Rotation S0, HasChart L0, Connector L0, Child L0, AlternativeText $, Title $, OnAction $, LockAspectRatio L0
+Name $Comment 1, Type L4, AutoShapeType L1, Left S131,25, Top S22,5, Width S96, Height S64,5, Visible L0, Placement L3, Locked B-1, TopLeftCell Empty, BottomRightCell Empty, ZOrderPosition L2, Rotation S0, HasChart L0, Connector L0, Child L0, AlternativeText $Textfeld: first, Title E445, OnAction $, LockAspectRatio L0
+Name $Comment 2, Type L4, AutoShapeType L1, Left S251,25, Top S112,5, Width S96, Height S64,5, Visible L0, Placement L3, Locked B-1, TopLeftCell Empty, BottomRightCell Empty, ZOrderPosition L3, Rotation S0, HasChart L0, Connector L0, Child L0, AlternativeText $Textfeld: second, Title E445, OnAction $, LockAspectRatio L0
+E445
+$Range
+E1004
+$ControlFormat
+B-1
+AutoSize B0, HorizontalAlignment L-4131, VerticalAlignment L-4160, Orientation L1, ReadingOrder L27, MarginLeft S7,2, MarginTop S3,6, MarginRight S7,2, MarginBottom S3,6, AutoMargins B-1, HorizontalOverflow E440, VerticalOverflow E440
+Visible L-1, Type L1, Transparency S0
+RGB L14811135, SchemeColor L80, Type L2, ObjectThemeColor E445
+RGB L14811135, Type L2
+Visible L-1, Weight S0,75, DashStyle L1, Style L1, Transparency S0
+RGB L0, SchemeColor L81, Type L2
+Visible L0, OffsetX S2, OffsetY S2, Transparency S0, Obscured L-1
+RGB L0
+S131,25 | S22,5 | S200,25 | S80,25
+S150 | S60 | S200,25 | S80,25
+S150 | S60 | S100,5 | S160,5
+!-2147024891
+S100,5 | S160,5
+S159,75 | S54,75
+L15785160 | L-1
+L13434828 | L42
+L255 | S2
+L0
+L0
+L0
+B-1 | B-1 | B-1
+B0
+L-4108 | L-4107
+L3
+L2
+B0
+B0
+L-1
+L0
+L5
+L4
+$Mine
+L4
+$Mine
+$says
+$first
+$other
+B-1
+B0
+L5
+D12
+E445
+B0
+B-1
+L1 | L2 | B-1
+E424
+$Rectangle 1
+L1
+== Links_Of_Shapes
+Type L1, Name $https://example.com/a, Address $https://example.com/a, SubAddress $, ScreenTip $tip, TextToDisplay E440, EmailSubject E440
+$Shape | $Shape | $Rectangle 1
+E1004
+L4
+L0 | $https://example.com/b | $https://example.com/b | $
+L0 | $there | $ | $Data!C8
+L1 | $https://example.com/a | $https://example.com/a | $
+L1 | $Data!C7 | $ | $Data!C7
+$Data!C7 | L2 | L2
+L3
+E1004
+L0
+== Slicers_Of_Tables
+L0
+L1
+$Region
+$Where
+E9
+E5
+$Slicers
+$ListObject
+E1004
+E1004
+L19
+B0
+L25
+E1004
+E1004
+L0
+L0
+== Looks_Of_The_Workbook
+TableStyle
+TableStyle
+TableStyle
+!5
+TableStyle
+TableStyle
+$TableStyle
+$TableStyle
+B-1
+B0
+$General
+!1004
+$OfficeTheme
+L1 | L0 | L1
+L2 | L16777215 | L2
+L3 | L4270094 | L3
+L4 | L15263976 | L4
+L5 | L8544277 | L5
+L6 | L3305961 | L6
+L7 | L2386713 | L7
+L8 | L13999631 | L8
+L9 | L9644960 | L9
+L10 | L3057486 | L10
+L11 | L8812614 | L11
+L12 | L8216726 | L12
+E-2147024809
+$Aptos Display | $Aptos Narrow
+L197121 | D197121
+B0
+B-1
+B0
+B-1
+C3
+B-1
+== Maps
+L0
+L1
+Name $list_Zuordnung, RootElementName $list, IsExportable B0, ShowImportExportValidationErrors B0, SaveDataSourceDefinition B0, AdjustColumnWidth B-1, PreserveColumnFilter B-1, PreserveNumberFormatting B-1, AppendOnImport B0, Schemas E450, RootElementNamespace $, DataBinding $, WorkbookConnection E91
+L1
+$Schema1
+B-1
+$XmlNamespace
+$/list/title
+$list_Zuordnung
+B0
+$
+L2
+A3:A4
+L2
+$list_Zuordnung
+$/list/row/name
+L1
+B0
+L0
+$Top
+A3:A5
+$name | $value
+$a | D1,5
+$b | D2
+Empty | Empty
+E-2147217406
+
+L2
+$Other
+A3:A4
+L2
+$Again | $c | $x
+E-2147467259
+$Range
+A1
+A4
+B-1
+$
+$Mine
+$Mine
+E9
+B-1
+L0
+L2
+L1
+E424
+== Steps_Of_Itself
+D0,5 | L7 | $3-3,1
+I1 | L12 | $3-3,1
+I4 | L6 | $3-3
+I9 | L11 | $3-4
+I10 | L12 | $3-3
+I11 | L13 | $3-4
+I47 | L7 | $3-13
+I99 | L12 | $3-13
+I100 | L12 | $3-12
+I101 | L13 | $3-13
+I230 | L25 | $3-12
+I999 | L12 | $3-103
+I1000 | L12 | $3-102
+I1001 | L13 | $3-103
+I5000 | L7 | $3-1002
+I10000 | L12 | $3-1002
+I12345 | L15 | $3-1003
+L99999 | L12 | $3-10003
+L100000 | L12 | $3-10002
+L1000000 | L12 | $3-100002
+== Formats_And_Kinds
+!1004
+a
+b
+$Shape
+$Comment
+$TextFrame
+$FillFormat
+$LineFormat
+$OLEFormat
+E1004
+L-1
+B0
+S0,5
+L4
+S3
+B-1
+L-1
+C2
+D6
+S0 | S0 | S0,75
+S0

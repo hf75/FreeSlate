@@ -1,0 +1,185 @@
+# hash=80CB3C84BBAECC51 excel=16.0.20625 asked=2026-12-24
+== Several_Windows
+D100 | B-1 | A1 | L1 | L1 | L2 | L2 | L1 | L1 | B-1
+D80 | D60 | B-1 | B0
+L1 | L2 | L2
+B2 | C7
+L1 | L1 | L1 | L2 | L1
+C7 | C7 | B2
+L2 | L1 | L2
+E9
+L2
+L3 | L3 | B0 | D100 | L1
+L2 | L1 | L2 | $book  -  2
+L1 | L2
+L1 | L1 | $book | L2 | L1
+E424
+E-2147221080
+== Breaks_Of_Sheets
+HPageBreaks
+VPageBreaks
+L0
+L0
+L0
+L0
+Sheets
+E9
+== Behind
+a
+b
+!1004
+c
+d
+e
+== In_Cells
+E1004
+L1 | $Empty | B0 | $ | $
+$Picture 2
+E1004
+L2
+L2 | $ | S10 | S10 | S20 | $
+E438
+L2
+== Circles
+C3
+Nothing
+A1
+F9
+F9
+B1
+B1
+B3
+B2
+A5
+A6
+Nothing
+Nothing
+Nothing
+G2
+G3
+G2
+== Model_Tables
+$ThisWorkbookDataModel | L0 | L0 | L0
+WorkbookConnection
+$WorksheetConnection_Sales | L8 | B-1 | L1 | $Sales | L2
+$ThisWorkbookDataModel | L7 | B-1 | $Datenmodell
+$WorksheetConnection_Sales | L8 | B-1 | $
+L2
+Name $Sales, SourceName $, RecordCount L6, SourceWorkbookConnection $WorksheetConnection_Sales, ModelTableColumns E450, _Default E438, Parent E438
+$Region | L130
+$Units | L20
+$Price | L5
+Name $Regions, SourceName $, RecordCount L3, SourceWorkbookConnection $WorksheetConnection_Regions, ModelTableColumns E450, _Default E438, Parent E438
+$Name | L130
+$Head | L130
+$Sales
+E9
+E9
+$Units
+$ThisWorkbookDataModel
+L7
+$Model
+L1
+$Questions.xlsm!Sales
+L7
+WORKSHEET;book\x00
+L6
+L7
+L1 | L2
+== Model_Relations
+L1
+Active B-1, ForeignKeyColumn E438, ForeignKeyTable E438, PrimaryKeyColumn E438, PrimaryKeyTable E438, Parent E438
+$Region | $Sales | $Name | $Regions
+!5
+again
+!5
+to many
+B0
+B-1
+E9
+L0
+== Model_Measures
+ModelFormatGeneral E438, ModelFormatDate E438, ModelFormatDecimalNumber E438, ModelFormatWholeNumber E438, ModelFormatPercentageNumber E438, ModelFormatScientificNumber E438, ModelFormatCurrency E438, ModelFormatBoolean E438
+FormatString $General
+UseThousandSeparator B0, DecimalPlaces L0
+UseThousandSeparator B0
+UseThousandSeparator B0, DecimalPlaces L0
+DecimalPlaces L0
+Symbol $Default, DecimalPlaces L0
+Name $Total, Formula $SUM(Sales[Units]), Description $all units, AssociatedTable E438, FormatInformation E438, Parent E450
+$Sales | B-1 | L1
+bad
+L2
+!1004
+again
+L2
+E1004
+E1004
+E-2147418113
+$SUM(Sales[Units])*2
+$twice
+ModelFormatDecimalNumber
+E438
+ModelFormatDecimalNumber
+$Twice
+E-2147418113
+E-2147418113
+E1004
+E-2147418113
+L2
+== Model_Pivot
+$Cube | L2 | B-1 | $ThisWorkbookDataModel | L3:N20 | L25 | L0
+$[Regions].[Name] | $Name | $[Regions].[Name] | L1 | L4 | L0 | L0 | B0 | B-1
+$[Regions].[Head] | $Head | $[Regions].[Head] | L1 | L4 | L0 | L0 | B0 | B-1
+$[Regions 1].[Name] | $Name | $[Regions 1].[Name] | L1 | L4 | L0 | L0 | B0 | B-1
+$[Regions 1].[Head] | $Head | $[Regions 1].[Head] | L1 | L4 | L0 | L0 | B0 | B-1
+$[Regions 2].[Name] | $Name | $[Regions 2].[Name] | L1 | L4 | L0 | L0 | B0 | B-1
+$[Regions 2].[Head] | $Head | $[Regions 2].[Head] | L1 | L4 | L0 | L0 | B0 | B-1
+$[Sales].[Region] | $Region | $[Sales].[Region] | L1 | L4 | L0 | L0 | B0 | B-1
+$[Sales].[Units] | $Units | $[Sales].[Units] | L1 | L4 | L0 | L0 | B0 | B-1
+$[Sales].[Price] | $Price | $[Sales].[Price] | L1 | L4 | L0 | L0 | B0 | B-1
+$[Sales 1].[Region] | $Region | $[Sales 1].[Region] | L1 | L4 | L0 | L0 | B0 | B-1
+$[Sales 1].[Units] | $Units | $[Sales 1].[Units] | L1 | L4 | L0 | L0 | B0 | B-1
+$[Sales 1].[Price] | $Price | $[Sales 1].[Price] | L1 | L4 | L0 | L0 | B0 | B-1
+$[Sales 2].[Region] | $Region | $[Sales 2].[Region] | L1 | L4 | L0 | L0 | B0 | B-1
+$[Sales 2].[Units] | $Units | $[Sales 2].[Units] | L1 | L4 | L0 | L0 | B0 | B-1
+$[Sales 2].[Price] | $Price | $[Sales 2].[Price] | L1 | L4 | L0 | L0 | B0 | B-1
+$[Measures].[Twice] | $Twice | $[Measures].[Twice] | L2 | L2 | L0 | L0 | B0 | B-1
+$[Measures].[Bad] | $Bad | $[Measures].[Bad] | L2 | L2 | L0 | L0 | B0 | B-1
+$[Measures].[Total] | $Total | $[Measures].[Total] | L2 | L2 | L0 | L0 | B0 | B-1
+$[Measures].[__XL_Count Regions] | $__XL_Count Regions | $[Measures].[__XL_Count Regions] | L2 | L2 | L0 | L0 | B0 | B-1
+$[Measures].[__XL_Count Sales] | $__XL_Count Sales | $[Measures].[__XL_Count Sales] | L2 | L2 | L0 | L0 | B0 | B-1
+$[Measures].[__XL_Count Regions 1] | $__XL_Count Regions 1 | $[Measures].[__XL_Count Regions 1] | L2 | L2 | L0 | L0 | B0 | B-1
+$[Measures].[__XL_Count Sales 1] | $__XL_Count Sales 1 | $[Measures].[__XL_Count Sales 1] | L2 | L2 | L0 | L0 | B0 | B-1
+$[Measures].[__XL_Count Sales 2] | $__XL_Count Sales 2 | $[Measures].[__XL_Count Sales 2] | L2 | L2 | L0 | L0 | B0 | B-1
+$[Measures].[__XL_Count Regions 2] | $__XL_Count Regions 2 | $[Measures].[__XL_Count Regions 2] | L2 | L2 | L0 | L0 | B0 | B-1
+$[Measures].[__No measures defined] | $__No measures defined | $[Measures].[__No measures defined] | L2 | L5 | L0 | L0 | B0 | B-1
+L1
+$[Measures].[Total]
+L3:M7
+$Zeilenbeschriftungen;$Units in all;Empty;$Ann;D104;Empty;$Bob;D14;Empty;$Cid;D9;Empty;$Gesamtergebnis;D127;Empty;Empty;Empty;Empty;
+$[Measures].[Summe von Units] | $Sum of units | L2 | L0
+$[Measures].[Summe von Units]
+L3:N7
+$Zeilenbeschriftungen;$Units in all;$Again;$Ann;D104;D104;$Bob;D14;D14;$Cid;D9;D9;$Gesamtergebnis;D127;D127;Empty;Empty;Empty;
+L4
+$[Regions].[Head].[Head] | $Head | D1 | B0
+$[Measures].[Total] | $Total | D4 | B0
+$[Measures].[Summe von Units] | $Summe von Units | D4 | B0
+$Werte | $Werte | D2 | B0
+$Zeilenbeschriftungen;$Units in all;$Again;$Ann;D104;D104;$Cid;D9;D9;$Gesamtergebnis;D113;D113;Empty;Empty;Empty;Empty;Empty;Empty;
+[$[Regions].[Head].&[Ann];$[Regions].[Head].&[Cid]]
+$Zeilenbeschriftungen;$Units in all;$Again;$Ann;D104;D104;$Bob;D14;D14;$Cid;D9;D9;$Gesamtergebnis;D127;D127;Empty;Empty;Empty;
+B-1
+SELECT {[Measures].[Total],[Measures].[Summe von Units]} DIMENSION PROPERTIES PARENT_UNIQUE_NAME,MEMBER_VALUE,HIERARCHY_UNIQUE_NAME ON COLUMNS , NON EMPTY Hierarchize({DrilldownLevel({[Regions].[Head].[All]},,,INCLUDE_CALC_MEMBERS)}) DIMENSION PROPERTIES PARENT_UNIQUE_NAME,MEMBER_VALUE,HIERARCHY_UNIQUE_NAME ON ROWS  FROM [Model] CELL PROPERTIES VALUE, FORMAT_STRING, LANGUAGE, BACK_COLOR, FORE_COLOR, FONT_FLAGS
+L1
+$[Sales].[Region].&[East]
+$Region;$East;Empty;Empty;Empty;Empty;$Zeilenbeschriftungen;$Units in all;$Again;$Ann;D104;D104;$Gesamtergebnis;D104;D104;Empty;Empty;Empty;Empty;Empty;Empty;Empty;Empty;Empty;
+L0
+L0
+$Zeilenbeschriftungen | $=CUBEMEMBER("ThisWorkbookDataModel","[Measures].[Total]")
+$=CUBEMEMBER("ThisWorkbookDataModel","[Regions].[Head].&[Ann]") | $=CUBEVALUE("ThisWorkbookDataModel",$L4,M$3)
+$=CUBEMEMBER("ThisWorkbookDataModel","[Regions].[Head].&[Bob]") | $=CUBEVALUE("ThisWorkbookDataModel",$L5,M$3)
+$=CUBEMEMBER("ThisWorkbookDataModel","[Regions].[Head].&[Cid]") | $=CUBEVALUE("ThisWorkbookDataModel",$L6,M$3)
+$=CUBEMEMBER("ThisWorkbookDataModel","[Regions].[Head].[All]","Gesamtergebnis") | $=CUBEVALUE("ThisWorkbookDataModel",$L7,M$3)
+$Zeilenbeschriftungen;err 2043;err 2043;err 2043;err 2043;err 2043;err 2043;err 2043;err 2043;err 2043;err 2043;err 2043;err 2043;err 2043;err 2043;Empty;Empty;Empty;

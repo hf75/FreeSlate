@@ -1,0 +1,119 @@
+# hash=AE45D3BEF45A1B2F excel=16.0.20625 asked=2026-12-24
+== Shown_By_Formats
+General
+ModelFormatGeneral
+$General | $31500
+Date
+ModelFormatDate
+$General | $31500
+DateGiven
+ModelFormatDate
+$General | $31500
+Decimal
+ModelFormatDecimalNumber
+$0 | $31500
+DecimalTwo
+ModelFormatDecimalNumber
+$#,##0.00 | $31.500,00
+DecimalThree
+ModelFormatDecimalNumber
+$0.000 | $31500,000
+Whole
+ModelFormatWholeNumber
+$0 | $31500
+WholeThousands
+ModelFormatWholeNumber
+$#,##0 | $31.500
+Percent
+ModelFormatPercentageNumber
+$0 %;-0 %;0 % | $3150000 %
+PercentTwo
+ModelFormatPercentageNumber
+$#,##0.00 %;-#,##0.00 %;#,##0.00 % | $3.150.000,00 %
+PercentThree
+ModelFormatPercentageNumber
+$0.000 %;-0.000 %;0.000 % | $3150000,000 %
+Scientific
+ModelFormatScientificNumber
+$0E+000 | $3E+004
+ScientificTwo
+ModelFormatScientificNumber
+$0.00E+000 | $3,15E+004
+Money
+ModelFormatCurrency
+$#,##0 "€";-#,##0 "€";#,##0 "€" | $31.500 €
+MoneyTwo
+ModelFormatCurrency
+$#,##0.00 "€";-#,##0.00 "€";#,##0.00 "€" | $31.500,00 €
+MoneyEuro
+ModelFormatCurrency
+$#,##0.00 "€";-#,##0.00 "€";#,##0.00 "€" | $31.500,00 €
+MoneyCode
+ModelFormatCurrency
+$#,##0.00 "EUR";-#,##0.00 "EUR";#,##0.00 "EUR" | $31.500,00 EUR
+Truth
+ModelFormatBoolean
+$"TRUE";"TRUE";"FALSE" | $WAHR
+!1004
+Equals
+== What_The_Table_Says
+CubeFields E450, DisplayEmptyRow B0, DisplayEmptyColumn B0, ViewCalculatedMembers B-1, MDX E1004, VisualTotals B-1, DisplayImmediateItems B-1, SourceData E1004, SaveData B0, Version L8
+SourceType L2, OLAP B-1, CommandText $Model, CommandType L1, Connection E7, IsConnected B-1, MaintainConnection B-1, EnableRefresh B-1, RecordCount L0, RefreshOnFileOpen B0, BackgroundQuery B0, QueryType L5, Version L8, SourceData E1004
+== What_Cube_Fields_Say
+AllItemsVisible B-1, Caption $Region, CubeFieldSubType L4, CubeFieldType L1, CurrentPageName E1004, DragToColumn B-1, DragToData B-1, DragToHide B-1, DragToPage B-1, DragToRow B-1, EnableMultiplePageItems B0, FlattenHierarchies E1004, HasMemberProperties B0, HierarchizeDistinct E1004, IncludeNewItemsInFilter B0, IsDate B0, LayoutForm L0, LayoutSubtotalLocation L2, Name $[Sales].[Region], Orientation L0, Position E1004, ShowInFieldList B-1, Value $[Sales].[Region]
+E9
+E9
+E1004
+E5
+L1
+$[Sales].[Region].[Region]
+L1
+L2 | L1 | L1 | L3:O4
+AllItemsVisible B-1, CurrentPageName E1004, EnableMultiplePageItems B0, HiddenLevels L0, IncludeNewItemsInFilter B0, LayoutForm L0, LayoutSubtotalLocation L2, Position L1
+== What_Fields_Say
+Name $[Sales].[Region].[Region], Caption $Region, SourceName $[Sales].[Region].[Region], SourceCaption $Region, Value $[Sales].[Region].[Region], CubeField E438, Hidden B0, CurrentPageName E1004, HiddenItemsList E1004, VisibleItemsList [$], PropertyOrder E1004, UseMemberPropertyAsCaption B0, DisplayInReport E1004, DisplayAsCaption E1004, DisplayAsTooltip E1004, AllItemsVisible E5, AutoSortField $[Sales].[Region].[Region], EnableItemSelection B-1
+$[Sales].[Region]
+L3
+Name $[Sales].[Region].&[East], Caption $, SourceName $[Sales].[Region].&[East], SourceNameStandard $[Sales].[Region].&[East], Value $[Sales].[Region].&[East], Visible B-1, Position D1
+Name $[Sales].[Region].&[North], Caption $, SourceName $[Sales].[Region].&[North], SourceNameStandard $[Sales].[Region].&[North], Value $[Sales].[Region].&[North], Visible B-1, Position D2
+Name $[Sales].[Region].&[West], Caption $, SourceName $[Sales].[Region].&[West], SourceNameStandard $[Sales].[Region].&[West], Value $[Sales].[Region].&[West], Visible B-1, Position D3
+E1004
+E1004
+E1004
+E1004
+[$]
+B-1
+B-1
+== Filters_Of_Cubes
+$[Sales].[Region].[All]
+$[Sales].[Region].[All]
+$[Sales].[Region].&[West] | $[Sales].[Region].&[West] | $Region | $West
+B-1
+[$[Sales].[Region].&[West];$[Sales].[Region].&[North]]
+$(Mehrere Elemente)
+L0
+== Measures_Of_Columns
+$[Measures].[Mittelwert von Units] | $Mittelwert von Units | L1
+E9
+B-1
+L2
+$[Sales].[Units]
+$Direct
+L1000
+$[Sales].[Units]
+$Largest
+$[Sales].[Units]
+E1004
+$[Sales].[Units]
+E5
+== Slicers_On_The_Model
+Name $Datenschnitt_Region, OLAP B-1, SourceName $[Sales].[Region], SourceType L2, SlicerCacheType L1, CrossFilterType E1004, FilterCleared B-1, VisibleSlicerItemsList [$[Sales].[Region].[All]], SlicerItems E1004, ShowAllItems E5, SortItems E1004, RequireManualUpdate B0
+L1
+Name $[Sales].[Region].[Region], Count L3, Ordinal L1, CrossFilterType L2, SortItems L1, SlicerItems E450
+L3
+Name $[Sales].[Region].&[East], Caption $East, SourceName $East, SourceNameStandard $East, Selected B-1, HasData B-1, Value $East
+$Regions | $Region | $[Sales].[Region].[Region]
+[$[Sales].[Region].&[East]]
+B0
+L3:M5
+L3:M7

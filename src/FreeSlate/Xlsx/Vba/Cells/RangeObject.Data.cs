@@ -37,10 +37,18 @@ sealed partial class RangeObject
         t.Method("Parse([ParseLine], [Destination])", (o, a) => o.ParseAsync(a));
         t.Method("GoalSeek(Goal, ChangingCell As Range) As Boolean", (o, a) => o.GoalSeekAsync(a));
         t.Method("Table([RowInput], [ColumnInput])", (o, a) => o.TableAsync(a));
-        t.Method("Group([Start], [End], [By], [Periods])", (o, _) => o.Outline(true));
-        t.Method("Ungroup", (o, _) => o.Outline(false));
+        // Inside a pivot table these are about its items.
+        t.Method("Group([Start], [End], [By], [Periods])", (o, a) => o.InPivot is { } table ? o.GroupAsync(table, a) : new ValueTask<VbaValue>(o.Outline(true)));
+        t.Method("Ungroup", (o, _) => o.InPivot is { } table ? o.UngroupAsync(table) : new ValueTask<VbaValue>(o.Outline(false)));
         t.Property("OutlineLevel", o => o.Level, (o, value) => o.SetLevel(value.ToInt32()));
-        t.Property("ShowDetail", o => o.Details, (o, value) => o.ShowDetails(value.ToBoolean()));
+        t.Get("ShowDetail", o => o.InPivot is { } table ? o.ShownInside(table) : o.Details);
+        t.Let("ShowDetail", (o, _, value) =>
+        {
+            if (o.InPivot is { } table)
+                return o.ShowInsideAsync(table, value.ToBoolean());
+            o.ShowDetails(value.ToBoolean());
+            return default;
+        });
         t.Method("AutoOutline", o =>
         {
             o.Sheet.AutoOutline(o.Area.IsSingleCell && !o.HasSeveral ? null : o.Area);
@@ -64,6 +72,7 @@ sealed partial class RangeObject
     {
         if (HasSeveral || !a.Has(key1))
             throw ExcelErrors.MethodFailed("Sort", "Range");
+        ExcelApplication.CheckFreed(Sheet, SheetAllowances.Sort);
         // The columns of a table keep their places (measured).
         if (a.Whole(header + 3, Excel.SortOf(Sheet).Habits.Orientation) == 2 && Book.Tables.At(sheet, Area.Row, Area.Column) != null)
             throw ExcelErrors.Failed("Columns of a table cannot be sorted.");

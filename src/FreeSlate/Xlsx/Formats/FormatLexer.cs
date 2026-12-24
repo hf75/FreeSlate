@@ -698,6 +698,9 @@ static class FormatLexer
             var lastInteger = numeratorFrom - 1;
             while (lastInteger >= 0 && !tokens[lastInteger].IsDigit)
                 lastInteger--;
+            // A comma alone does not part a whole number from the numerator (measured: "0,0/0" is refused).
+            if (lastInteger >= 0 && tokens[lastInteger + 1].Kind == TokenKind.Comma && lastInteger + 2 == numeratorFrom)
+                return false;
             section.JointFrom = lastInteger >= 0 ? lastInteger + 1 : numeratorFrom;
             section.NumeratorFrom = numeratorFrom;
             section.DenominatorTo = denominatorTo;

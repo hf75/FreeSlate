@@ -7,6 +7,9 @@ abstract class HyperlinkSource
 {
     public abstract Workbook Book { get; }
 
+    /// <summary>The sheet the link is on.</summary>
+    public abstract Worksheet Sheet { get; }
+
     /// <summary>What the link belongs to: some cells, or a shape. The Parent of the object.</summary>
     public abstract VbaObject Owner { get; }
 
@@ -26,6 +29,9 @@ abstract class HyperlinkSource
     /// <summary>What the link shows; empty where that is no text.</summary>
     public abstract string Text { get; }
 
+    /// <summary>The name of the link: what it shows.</summary>
+    public virtual string Name => Text;
+
     public abstract ValueTask PutTextAsync(string text);
 
     public abstract void Delete();
@@ -38,6 +44,8 @@ abstract class HyperlinkSource
 sealed class CellLink(RangeObject cells) : HyperlinkSource
 {
     public override Workbook Book => cells.Book;
+
+    public override Worksheet Sheet => cells.Sheet;
 
     public override VbaObject Owner => Cells;
 
@@ -88,17 +96,14 @@ sealed class HyperlinkObject(HyperlinkSource source) : BookPart(source.Book)
         t.Property("SubAddress As String", o => o.source.Target.Place ?? "", (o, value) => o.source.Target = o.source.Target with { Place = value.ToText() });
         t.Property("ScreenTip As String", o => o.source.Target.Tip ?? "", (o, value) => o.source.Target = o.source.Target with { Tip = value.ToText() });
         t.Property("TextToDisplay As String", o => o.source.Text, (o, value) => o.source.PutTextAsync(value.ToText()));
-        t.Get("Name As String", o => o.source.Text);
+        t.Get("Name As String", o => o.source.Name);
         t.Get("Range As Range", o => o.source.Cells);
         t.Get("Shape As Shape", o => o.source.Shape);
         t.Get("Type As Long", o => o.source.Type);
         t.Property("EmailSubject As String", o => o.Subject, (o, value) => o.Subject = value.ToText());
         t.Method("Delete", o => o.source.Delete());
         t.Method("Follow([NewWindow], [AddHistory], [ExtraInfo], [Method], [HeaderInfo])", (o, a) =>
-        {
-            var (address, place, _) = o.source.Target;
-            return o.Excel.FollowAsync(o.Book, address ?? "", place ?? "", a.Flag(0, false));
-        });
+            o.Excel.FollowAsync(o.source.Sheet, o, o.source.Target.Address ?? "", o.source.Target.Place ?? "", a.Flag(0, false)));
         t.Refused("AddToFavorites", "the favorites of a browser are the user's own");
         t.Method("CreateNewDocument(Filename As String, EditNow As Boolean, Overwrite As Boolean)", (_, _) => throw ExcelErrors.NotDone("Hyperlink.CreateNewDocument is not done here"));
         t.Inherits(Shared);
@@ -147,13 +152,15 @@ sealed class HyperlinksObject(Worksheet sheet, RangeObject? cells) : SheetPart(s
     {
         // A text names none of them, not even one that is a number (measured).
 
-        t.Collection("Hyperlink", o => o.All.Count, (o, index) => !index.IsText && index.ToInt32() is >= 1 and var number && number <= o.All.Count ? new HyperlinkObject(o.At(number - 1)) : throw ExcelErrors.OutOfRange());
+        t.Collection("Hyperlink", o => o.All.Count, (o, index) => !index.IsText && index.ToInt32() is >= 1 and var number && o.All is var all && number <= all.Count ? new HyperlinkObject(all[number - 1]) : throw ExcelErrors.OutOfRange());
         t.Get("Count As Long", o => o.Cells is { HasSeveral: true } ? throw ExcelErrors.CannotGet("Count", "Hyperlinks") : o.All.Count);
         t.Method("Add(Anchor As Object, Address As String, [SubAddress], [ScreenTip], [TextToDisplay]) As Object", (o, a) => o.AddAsync(a));
         t.Method("Delete", o =>
         {
-            foreach (var link in o.All.ToArray())
-                o.Sheet.RemoveHyperlinks(link.Range);
+            if (o.Cells is { } cells)
+                ExcelApplication.CheckFreed(cells.Sheet, SheetAllowances.InsertHyperlinks);
+            foreach (var link in o.All)
+                link.Delete();
         });
         t.Inherits(Shared);
     });
@@ -161,9 +168,10 @@ sealed class HyperlinksObject(Worksheet sheet, RangeObject? cells) : SheetPart(s
     RangeObject? Cells => cells;
 
     /// <summary>The links: of a range those whose cells it has all of, and those that have all of its cells (measured: A1:A5 does not count the link of A2:B3, B3 alone does).</summary>
-    IReadOnlyList<Hyperlink> All => cells == null ? Excel.LinksOf(Sheet) : [.. Excel.LinksOf(cells.Sheet).Where(l => cells.Areas.Any(a => a.Contains(l.Range) || l.Range.Contains(a)))];
+    IReadOnlyList<HyperlinkSource> All => cells != null ? [.. Excel.LinksOf(cells.Sheet).Where(l => cells.Areas.Any(a => a.Contains(l.Range) || l.Range.Contains(a))).Select(At)]
+        : [.. Excel.LinksOf(Sheet).Select(At), .. Sheet.Drawings.Where(d => d.Link != null).Select(d => new ShapeLink(new ShapeObject(d)))];
 
-    CellLink At(int place) => new(new RangeObject(Sheet, All[place].Range));
+    CellLink At(Hyperlink link) => new(new RangeObject(Sheet, link.Range));
 
     /// <summary>
     /// Lets cells lead somewhere: those given, wherever the list is of, each area with a link of its own. The first cell shows the text where one is told and it holds no number and no formula,
@@ -172,7 +180,7 @@ sealed class HyperlinksObject(Worksheet sheet, RangeObject? cells) : SheetPart(s
     async ValueTask<VbaValue> AddAsync(VbaArguments a)
     {
         if (a[0].AsObject is not RangeObject anchor)
-            return await OnDrawing(a);
+            return OnDrawing(a);
         var (there, areas) = (anchor.Sheet, anchor.Areas);
         Excel.CheckEditable(there, areas);
         var (address, place, tip, text) = (a[1].ToText(), a.Text(2), a.Text(3), a.Text(4));
@@ -186,8 +194,13 @@ sealed class HyperlinksObject(Worksheet sheet, RangeObject? cells) : SheetPart(s
         return new HyperlinkObject(new CellLink(new RangeObject(there, areas[0])));
     }
 
-    /// <summary>A link of a drawing: its object knows how to give itself one.</summary>
-    static ValueTask<VbaValue> OnDrawing(VbaArguments a) => throw (a[0].AsObject == null ? ExcelErrors.Mismatch() : ExcelErrors.NotDone("Hyperlinks.Add for a drawing is not done here"));
+    /// <summary>A link of a shape, which shows its own text and none of the link's.</summary>
+    static VbaValue OnDrawing(VbaArguments a) => a[0].AsObject switch
+    {
+        ShapeObject shape => ShapeLink.Give(shape, a[1].ToText(), a.Text(2), a.Text(3)),
+        null => throw ExcelErrors.Mismatch(),
+        _ => throw ExcelErrors.Failed(),
+    };
 
     public override VbaType Type => Described;
 

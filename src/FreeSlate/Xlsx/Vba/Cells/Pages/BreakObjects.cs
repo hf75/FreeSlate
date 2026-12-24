@@ -106,6 +106,23 @@ sealed class PageBreaksObject(Worksheet sheet, bool rows) : SheetPart(sheet)
     public override object Identity => (OriginSheet, rows ? "HPageBreaks" : "VPageBreaks");
 }
 
+/// <summary>What several sheets at once have for their breaks: a list that stays empty, and to which nothing is added.</summary>
+sealed class NoPageBreaksObject(SheetsObject sheets, bool rows) : BookPart(sheets.Book)
+{
+    public static readonly VbaType DescribedRows = VbaType.Of<NoPageBreaksObject>("HPageBreaks", Describe), DescribedColumns = VbaType.Of<NoPageBreaksObject>("VPageBreaks", Describe);
+
+    static void Describe(VbaTypeBuilder<NoPageBreaksObject> t)
+    {
+        t.Collection("Object", _ => 0, (_, _) => throw ExcelErrors.OutOfRange());
+        t.Method("Add(Before As Object) As Object", (o, _) => throw ExcelErrors.MethodFailed("Add", o.Type.Name));
+        t.Inherits(Shared);
+    }
+
+    public override VbaType Type => rows ? DescribedRows : DescribedColumns;
+
+    public override VbaObject? Parent => sheets;
+}
+
 /// <summary>One of these places; it goes along with the cells behind it.</summary>
 sealed class PageBreakObject : SheetPart
 {

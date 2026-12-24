@@ -20,7 +20,13 @@ sealed partial class ShapeObject(SheetDrawing drawing) : ShapeSet(drawing.Sheet)
         t.Get("HasSmartArt As MsoTriState", o => o.Drawing.IsSmartArt ? -1 : 0);
         t.Get("SmartArt As SmartArt", o => throw (o.Drawing.IsSmartArt ? ExcelErrors.NotDone("SmartArt is kept and shown, but not changed") : DrawingErrors.Bad()));
         t.Refused("Script", "belongs to web pages of old, which are not written here");
-        t.Refused("PlacePictureInCell", "pictures over cells stay there");
+        // The Excel that was asked, whose windows nobody sees, refused pictures too (questions/vba/vbaexcel3/16-rest); this follows the documentation.
+        t.Method("PlacePictureInCell", async (o, _) =>
+        {
+            var (sheet, excel) = (o.Drawing.Sheet, o.Excel);
+            var cell = sheet.PlacePictureInCell(o.Drawing) ?? throw ExcelErrors.MethodFailed("PlacePictureInCell", "Shape");
+            await excel.Changed(sheet, new RangeRef(cell));
+        });
         DescribeKinds(t);
         t.Inherits(Shared);
     });

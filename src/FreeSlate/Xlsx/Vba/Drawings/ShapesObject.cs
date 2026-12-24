@@ -12,7 +12,8 @@ sealed partial class ShapesObject(Worksheet sheet) : SheetPart(sheet)
 
     public static readonly VbaType Described = VbaType.Of<ShapesObject>("Shapes", t =>
     {
-        t.Collection("Shape", o => o.Sheet.Drawings.Count, (o, index) => new ShapeObject(Find(o.Excel, o.Sheet.Drawings, index)));
+        // The boxes of notes stand behind all other objects (measured).
+        t.Collection("Shape", o => o.Sheet.Drawings.Count + o.Notes.Count, (o, index) => o.NoteAt(index) ?? new ShapeObject(Find(o.Excel, o.Sheet.Drawings, index)));
         t.Get("Range(Index) As ShapeRange", (o, a) => o.Range(a[0]));
         t.Method("SelectAll", async (o, _) => await o.Excel.SelectDrawingsAsync(o.Sheet, o.Sheet.Drawings, true));
         t.Method($"AddShape(Type As MsoAutoShapeType, {Box}) As Shape", (o, a) =>
@@ -52,6 +53,24 @@ sealed partial class ShapesObject(Worksheet sheet) : SheetPart(sheet)
     static partial void DescribeOthers(VbaTypeBuilder<ShapesObject> t);
 
     // ---- Finding
+
+    List<CommentObject> Notes => Sheet.HasCells ? NoteShapeObject.All(Sheet) : [];
+
+    /// <summary>The box of a note an index means: a place behind the other objects, or a name none of them has; null for another object.</summary>
+    VbaObject? NoteAt(VbaValue index)
+    {
+        if (index.AsObject is { } holder)
+            index = holder.GetDefault();
+        var before = Sheet.Drawings;
+        if (!index.IsText && index.ToInt32() <= before.Count || Notes is not { Count: > 0 } notes)
+            return null;
+        if (!index.IsText)
+            return index.ToInt32() - before.Count is var place && place <= notes.Count ? new NoteShapeObject(notes[place - 1], true) : null;
+        var name = index.ToText();
+        if (before.Any(d => string.Equals(ShapeNames.Told(d), name, StringComparison.OrdinalIgnoreCase)))
+            return null;
+        return notes.Select(n => new NoteShapeObject(n, true)).FirstOrDefault(n => string.Equals(n.Box.Name, name, StringComparison.OrdinalIgnoreCase));
+    }
 
     /// <summary>The object an index means: by its place from 1 on, or by its name.</summary>
     /// <exception cref="VbaException">There is none (measured: -2147024809 for a place and for a name).</exception>

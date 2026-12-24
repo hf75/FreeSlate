@@ -70,6 +70,8 @@ sealed class SparklineGroupsObject(RangeObject cells) : SheetPart(cells.Sheet)
 /// <summary>Sparklines that share a look.</summary>
 sealed class SparklineGroupObject(Worksheet sheet, Held<SparklineGroup> group) : SheetPart(sheet)
 {
+    public static readonly Choices<SparklineType> Types = new((SparklineType.Line, 1), (SparklineType.Column, 2), (SparklineType.WinLoss, 3));
+
     public static readonly VbaType Described = VbaType.Of<SparklineGroupObject>("SparklineGroup", t =>
     {
         // The library names no default member: group(1) is no call (measured).
@@ -77,7 +79,7 @@ sealed class SparklineGroupObject(Worksheet sheet, Held<SparklineGroup> group) :
         t.Get("Item(Index) As Sparkline", (o, a) => o.At(a[0].ToInt32()));
         t.Each(o => Enumerable.Range(1, o.Now.Sparklines.Count).Select(i => (VbaValue)o.At(i)).ToArray());
         t.Get("Location As Range", o => o.Place);
-        t.Set("Location As Range", (o, _, value) => o.Put(value.As<RangeObject>().Areas, null));
+        t.Set("Location As Range", (o, _, value) => o.Put((value.As<RangeObject>() ?? throw ExcelErrors.Mismatch()).Areas, null));
         t.Property("SourceData As String", o => o.Source, (o, value) => o.Put(null, value.ToText()));
         t.Method("Modify(Location As Range, SourceData As String)", (o, a) => o.Put(a.Range(0).Areas, a[1].ToText()));
         t.Method("ModifyLocation(Location As Range)", (o, a) => o.Put(a.Range(0).Areas, null));
@@ -99,8 +101,6 @@ sealed class SparklineGroupObject(Worksheet sheet, Held<SparklineGroup> group) :
         t.Get("Axes As SparkAxes", o => new SparkAxesObject(o));
         t.Inherits(Shared);
     });
-
-    public static readonly Choices<SparklineType> Types = new((SparklineType.Line, 1), (SparklineType.Column, 2), (SparklineType.WinLoss, 3));
 
     /// <exception cref="VbaException">Error 424: the group is gone.</exception>
     SparklineGroup Now => Excel.SparksOf(Sheet).Of(group) ?? throw ExcelErrors.Deleted();
@@ -188,7 +188,7 @@ sealed class SparklineObject(SparklineGroupObject group, CellRef cell) : SheetPa
     public static readonly VbaType Described = VbaType.Of<SparklineObject>("Sparkline", t =>
     {
         t.Get("Location As Range", o => new RangeObject(o.Sheet, new RangeRef(o.cell)));
-        t.Set("Location As Range", (o, _, value) => o.Move(value.As<RangeObject>()));
+        t.Set("Location As Range", (o, _, value) => o.Move(value.As<RangeObject>() ?? throw ExcelErrors.Mismatch()));
         t.Method("ModifyLocation(Range As Range)", (o, a) => o.Move(a.Range(0)));
         t.Property("SourceData As String", o => RangeSparklines.Together(o.Sheet, [o.Now], o.Book.Culture.ListSeparator) ?? throw ExcelErrors.Failed(), (o, value) => o.Sheet.SetSparklineSource(o.cell, SparklineGroupObject.Told(value.ToText())));
         t.Method("ModifySourceData(Formula As String)", (o, a) => o.Sheet.SetSparklineSource(o.cell, SparklineGroupObject.Told(a[0].ToText())));
@@ -295,6 +295,8 @@ sealed class SparkHorizontalAxisObject(SparkAxesObject axes, SparklineGroupObjec
 /// <summary>The axis the values are measured by.</summary>
 sealed class SparkVerticalAxisObject(SparkAxesObject axes, SparklineGroupObject group) : SheetPart(group.Sheet)
 {
+    static readonly Choices<SparklineScale> Scales = new((SparklineScale.Group, 1), (SparklineScale.Own, 2), (SparklineScale.Custom, 3));
+
     public static readonly VbaType Described = VbaType.Of<SparkVerticalAxisObject>("SparkVerticalAxis", t =>
     {
         t.Property("MinScaleType As XlSparkScale", o => Scales.Of(o.Group.Look.Min.Scale), (o, value) => o.Group.Look = o.Group.Look with { Min = Scaled(o.Group.Look.Min, value) });
@@ -304,8 +306,6 @@ sealed class SparkVerticalAxisObject(SparkAxesObject axes, SparklineGroupObject 
         t.Property("CustomMaxScaleValue", o => o.Group.Look.Max.Value, (o, value) => o.Group.Look = o.Group.Look with { Max = o.Group.Look.Max with { Value = value.ToDouble() } });
         t.Inherits(Shared);
     });
-
-    static readonly Choices<SparklineScale> Scales = new((SparklineScale.Group, 1), (SparklineScale.Own, 2), (SparklineScale.Custom, 3));
 
     static SparklineBound Scaled(SparklineBound now, VbaValue type) => Scales.TryGet(type, out var scale) ? now with { Scale = scale } : throw ExcelErrors.Failed();
 

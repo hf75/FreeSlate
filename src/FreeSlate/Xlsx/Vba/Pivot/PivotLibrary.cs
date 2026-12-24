@@ -15,7 +15,7 @@ namespace FreeSlate.Xlsx.Vba
             {
                 PivotTableObject.Described, PivotTablesObject.Described, PivotCacheObject.Described, PivotCachesObject.Described, PivotFieldObject.Described, PivotFieldsObject.Described, PivotItemObject.Described,
                 PivotItemsObject.Described, CalculatedFieldsObject.Described, CalculatedItemsObject.Described, PivotFiltersObject.Described, PivotFilterObject.Described, PivotCellObject.Described, PivotItemListObject.Described,
-                PivotLayoutObject.Described,
+                PivotLayoutObject.Described, CubeFieldsObject.Described, CubeFieldObject.Described, CalculatedMembersObject.Described,
             })
             {
                 l.Add(type);

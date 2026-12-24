@@ -523,8 +523,27 @@ public sealed partial class Worksheet
     public void Merge(RangeRef range, bool across = false)
     {
         Checked(range);
-        RangeEditor.Ready(this);
         Unprotected();
+        Join(range, across);
+    }
+
+    /// <summary>
+    /// Merges cells or takes them apart as one of the things a format says of them: a protection that allows formats allows it then, though not
+    /// <see cref="Merge(RangeRef, bool)"/> and <see cref="Unmerge(RangeRef)"/> (measured: vbaexcel3/18).
+    /// </summary>
+    internal void SetMerged(RangeRef range, bool merged)
+    {
+        Checked(range);
+        Formattable("formatCells");
+        if (merged)
+            Join(range, false);
+        else
+            Separate(range);
+    }
+
+    void Join(RangeRef range, bool across)
+    {
+        RangeEditor.Ready(this);
         Refusals.Unshared(Workbook);
         if (Workbook.Tables.Any(t => ReferenceEquals(t.Sheet, this) && t.Range.Intersects(range)))
             throw new InvalidOperationException(Refusals.Table);
@@ -641,8 +660,13 @@ public sealed partial class Worksheet
     public void Unmerge(RangeRef range)
     {
         Checked(range);
-        RangeEditor.Ready(this);
         Unprotected();
+        Separate(range);
+    }
+
+    void Separate(RangeRef range)
+    {
+        RangeEditor.Ready(this);
         Refusals.Unshared(Workbook);
         RangeEditor.Unmerge(this, range.Intersects);
         MarkupChanged();

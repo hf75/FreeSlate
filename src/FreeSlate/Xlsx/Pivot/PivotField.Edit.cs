@@ -298,8 +298,44 @@ public sealed partial class PivotField
     // ----------------------------------------------------------------------------------------------------------
     // Calculated items and fields
 
-    /// <summary>The formula of a calculated field; null for another one.</summary>
-    public string? Formula => CacheField?.Formula;
+    /// <summary>The formula of a calculated field; null for another one. Given another one ("Amount*2"), all tables on the cache calculate by it.</summary>
+    /// <exception cref="FormatException">The formula is no formula, or names something that is no field, or the field itself.</exception>
+    public string? Formula
+    {
+        get => CacheField?.Formula;
+        set
+        {
+            if (CacheField is not { IsCalculated: true } own)
+                throw new InvalidOperationException("Only a calculated field has a formula.");
+            ArgumentNullException.ThrowIfNull(value);
+            var formula = value.Trim().TrimStart('=').Trim();
+            PivotLayout.CheckFormula(formula, Table);
+            if (NamesItself(formula, []))
+                throw new FormatException("A calculated field cannot name itself.");
+            if (formula != own.Formula?.TrimStart('='))
+            {
+                Table.ChangeCache(() =>
+                {
+                    own.Element.SetAttributeValue("formula", PivotMarkup.Encode(formula));
+                    Table.Cache.Write();
+                });
+            }
+        }
+    }
+
+    /// <summary>Whether a formula names this field, or a calculated field whose formula does.</summary>
+    bool NamesItself(string formula, HashSet<string> seen)
+    {
+        var found = false;
+        PivotLayout.Substituted(formula, name =>
+        {
+            if (Table.Cache.Field(name) is not { } field)
+                return 1;
+            found |= field.Name == SourceName || field.Formula is { } inner && seen.Add(field.Name) && NamesItself(inner.TrimStart('='), seen);
+            return 1;
+        });
+        return found;
+    }
 
     /// <summary>
     /// Adds an item to the field that a formula calculates from the field's other items: "East+West", "2*'New York'".

@@ -125,6 +125,7 @@ public sealed partial class Worksheet
         var parts = changes.Values.Aggregate(FormatParts.None, (all, to) => all | to.Parts);
         if (parts == FormatParts.None)
             return;
+        LocksChanged(parts);
         // Where all change alike, everything goes the way it does anyway.
         FormatChange Of(int index) => changes.TryGetValue(index, out var to) ? to : changes[index] = change(styles.CellFormat(index));
         var texts = (parts & FormatParts.Font) != 0 ? RichTexts(range).Select(t => (t.Row, t.Column, t.Runs, Change: Of(FormatIndex(t.Row, t.Column)))).ToArray() : [];

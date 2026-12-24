@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using FreeSlate.Vba;
 
@@ -147,6 +148,7 @@ static class ArgumentReading
     public static double Number(this VbaArguments arguments, int index, double otherwise) => arguments.Has(index) ? arguments[index].ToDouble() : otherwise;
 
     /// <summary>An argument as a text, or what it is where it was left out.</summary>
+    [return: NotNullIfNotNull(nameof(otherwise))]
     public static string? Text(this VbaArguments arguments, int index, string? otherwise = null) => arguments.Has(index) ? arguments[index].ToText() : otherwise;
 
     /// <summary>An argument that has to be a range.</summary>

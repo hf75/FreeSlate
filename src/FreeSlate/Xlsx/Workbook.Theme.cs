@@ -78,4 +78,38 @@ public sealed partial class Workbook
             Touched();
         }
     }
+
+    /// <summary>
+    /// Gives the workbook the theme of a file (Page Layout, Themes, Browse for Themes): a theme file (.thmx), or a workbook, document or presentation that has one. Colors and fonts change with it as
+    /// with <see cref="Theme"/>, and the lines, fills and effects shapes take from the theme. Pictures in the theme's backgrounds, which nothing in a workbook shows, are left out.
+    /// </summary>
+    /// <param name="file">The bytes of the file.</param>
+    /// <exception cref="InvalidDataException">The file is no such file, or has no theme.</exception>
+    public void ApplyTheme(byte[] file)
+    {
+        ArgumentNullException.ThrowIfNull(file);
+        var package = Opc.OpcPackage.Open(file);
+        if (package.FirstRelationship("/", "officeDocument") is not { External: false } main || package.FirstRelationship(main.Target, "theme") is not { External: false } link || !package.Exists(link.Target)
+            || package.ReadXml(link.Target).Root is not { } given || Part("clrScheme") is not { } scheme || Part("fontScheme") is not { } fonts || Part("fmtScheme") is not { } looks)
+            throw new InvalidDataException("The file has no theme.");
+        XElement? Part(string name) => given.Descendants().FirstOrDefault(e => e.Name.LocalName == name);
+        string? Font(string name) => Named(Named(fonts, name) ?? fonts, "latin") is { } latin && (string?)latin.Attribute("typeface") is { Length: > 0 } font ? font : null;
+        var colors = Theme.Colors.Count == 12 ? Theme.Colors.ToArray() : new uint[12];
+        foreach (var (entry, place) in SchemeColors)
+        {
+            if (Named(scheme, entry)?.Elements().FirstOrDefault() is { } color && uint.TryParse((string?)color.Attribute("lastClr") ?? (string?)color.Attribute("val"), NumberStyles.HexNumber, CultureInfo.InvariantCulture, out var value))
+                colors[place] = value & 0xFFFFFF;
+        }
+        // The colors, fonts and heights of everything that names the theme; then the theme's own part, as the file has it.
+        Theme = new WorkbookTheme { Name = (string?)given.Attribute("name") ?? "", Colors = colors, HeadingFont = Font("majorFont"), BodyFont = Font("minorFont") };
+        if (ThemePart is not { } name)
+            return;
+        foreach (var picture in looks.Descendants().Where(e => e.Name.LocalName == "blipFill").ToList())
+            picture.ReplaceWith(new XElement(picture.Name.Namespace + "solidFill", new XElement(picture.Name.Namespace + "schemeClr", new XAttribute("val", "phClr"))));
+        var document = Package.ReadXml(name);
+        foreach (var piece in new[] { scheme, fonts, looks })
+            document.Root!.Descendants().FirstOrDefault(e => e.Name.LocalName == piece.Name.LocalName)?.ReplaceWith(new XElement(piece));
+        Package.Replace(name, PackageParts.Bytes(document));
+        Touched();
+    }
 }

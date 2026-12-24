@@ -13,6 +13,7 @@ sealed class CommentObject(RangeObject cell) : SheetPart(cell.Sheet)
         t.Property("Visible As Boolean", o => o.Note.Visible, (o, value) => o.Sheet.ShowNote(o.Note.Cell.Row, o.Note.Cell.Column, value.ToBoolean()));
         t.Method("Text([Text], [Start], [Overwrite]) As String", (o, a) => o.Text(a));
         t.Method("Delete", o => o.Sheet.RemoveNote(o.Note.Cell.Row, o.Note.Cell.Column));
+        t.Get("Shape As Shape", o => new NoteShapeObject(o));
         t.Method("Next As Comment", o => o.Beside(1));
         t.Method("Previous As Comment", o => o.Beside(-1));
         t.Inherits(Shared);
