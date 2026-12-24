@@ -48,6 +48,7 @@ public sealed partial class Workbook
     {
         foreach (var sheet in sheets)
             sheet.Settle();
+        customXml?.Settle();
     }
 
     /// <summary>Whether the workbook holds macros, whose names the objects that call them are then given in Excel's way.</summary>

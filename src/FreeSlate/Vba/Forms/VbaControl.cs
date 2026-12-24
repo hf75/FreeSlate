@@ -93,7 +93,7 @@ public partial class VbaControl
     /// <exception cref="InvalidOperationException">It is no name, or another control of the dialog has it.</exception>
     public string Name
     {
-        get => this is VbaForm form ? form.Module.Name : Site!.Text("Name");
+        get => this is VbaForm form ? form.Module?.Name ?? "" : Site!.Text("Name");
         set
         {
             ArgumentNullException.ThrowIfNull(value);

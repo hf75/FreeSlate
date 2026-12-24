@@ -88,7 +88,7 @@ sealed class XlsString(string text, (int At, int Font)[]? runs, byte[]? phonetic
 /// <summary>A workbook the formulas refer to ([MS-XLS] 2.4.271): this one, the functions of add-ins, or another file.</summary>
 sealed class XlsSupBook
 {
-    /// <summary>0 another workbook (or a DDE/OLE link), 1 this workbook, 2 the add-in functions.</summary>
+    /// <summary>0 another workbook (or a DDE/OLE link), 1 this workbook, 2 the add-in functions, 3 the active sheet of this workbook.</summary>
     public int Kind;
     public string Path = "";
     public List<string> Sheets = [];
@@ -113,7 +113,7 @@ sealed class XlsExternName
 sealed class XlsName
 {
     public string Name = "";
-    public bool Hidden, Function, Macro, BuiltIn, Future, Published, WorkbookParameter;
+    public bool Hidden, Function, Macro, VisualBasic, BuiltIn, Future, Published, WorkbookParameter;
     public int Group;
     public int KeyboardShortcut;
     /// <summary>The sheet the name belongs to, from one; 0 for the workbook's.</summary>

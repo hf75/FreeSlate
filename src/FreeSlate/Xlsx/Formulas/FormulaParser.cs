@@ -352,6 +352,9 @@ sealed partial class FormulaParser
                 return new ParenNode(inner, close);
             case '\'': return Quoted();
             case '[': return Bracket();
+            case '!' when !dense && at + 1 < text.Length:
+                at++;
+                return Behind(new SheetPrefix("", null, null, null));
         }
         if (c == '$' || IsNameStart(c))
             return Word();

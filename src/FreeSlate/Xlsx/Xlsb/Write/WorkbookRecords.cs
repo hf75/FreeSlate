@@ -105,6 +105,9 @@ sealed class WorkbookRecords
                     if (own)
                         records.Empty(Brt.SupSelf);
                     break;
+                case FormulaTables.LinkKind.Same:
+                    records.Empty(Brt.SupSame);
+                    break;
                 case FormulaTables.LinkKind.AddIn:
                     records.Empty(Brt.SupAddin);
                     foreach (var (name, _) in link.Names)
@@ -189,12 +192,12 @@ sealed class WorkbookRecords
 
     static void Defined(RecordWriter records, Xlsx.DefinedName name, int scope, ExchangeContext context)
     {
-        var markup = name.Markup ?? new XElement("definedName");
+        var markup = name.Said();
         var fields = new Exchange(records, markup, context);
         var parts = name.Parts;
         // Excel's own names stand without what marks them in markup, and are told by a flag.
         var own = name.IsBuiltIn;
-        var flags = Exchange.Gather(markup, "- xlm vbProcedure function -2 functionGroupId/9 publishToServer workbookParameter") | (name.Hidden ? 1u : 0) | (own ? 0x20u : 0)
+        var flags = Exchange.Gather(markup, "- function vbProcedure xlm -2 functionGroupId/9 publishToServer workbookParameter") | (name.Hidden ? 1u : 0) | (own ? 0x20u : 0)
             | (parts != null && Computes(parts.Root) ? 0x10u : 0);
         records.U32((uint)flags).U8((flags & 8) != 0 && fields.Attribute("shortcutKey") is { Length: > 0 } key ? key[0] & 0xFF : 0).I32(scope).Text(own ? name.Name[6..] : name.Name);
         context.Part = "name " + name.Name;

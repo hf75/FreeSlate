@@ -78,6 +78,7 @@ public sealed partial class Worksheet
         var kind = EntryKind(format, culture);
         if (Editing.LotusEntry.Begins(text) && LotusEntry && TakeLotus(row, column, text))
             return;
+        text = Assigned(text, culture);
         if (text.Length > 1 && text[0] == '=')
         {
             TakeFormat(row, column, text, SetTyped(row, column, text, Workbook.ReferenceStyle, culture));

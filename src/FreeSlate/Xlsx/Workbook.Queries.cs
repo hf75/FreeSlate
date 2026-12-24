@@ -1,3 +1,4 @@
+using FreeSlate.Xlsx;
 using FreeSlate.Xlsx.Cells;
 using FreeSlate.Xlsx.Queries;
 
@@ -10,6 +11,11 @@ public sealed partial class Workbook
 
     /// <summary>The workbook's queries (Power Query, "Get and Transform Data"): formulas that fetch tables and bring them into shape.</summary>
     public WorkbookQueries Queries => queries ??= new WorkbookQueries(this);
+
+    CustomXmlParts? customXml;
+
+    /// <summary>The XML of their own that programs keep in the workbook: documents nobody sees in it, each with a number it is known by.</summary>
+    public CustomXmlParts CustomXml => customXml ??= new CustomXmlParts(this);
 
     WorkbookConnections? connections;
 

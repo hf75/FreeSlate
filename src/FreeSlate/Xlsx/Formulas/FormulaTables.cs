@@ -11,7 +11,7 @@ namespace FreeSlate.Xlsx.Formulas;
 /// </summary>
 sealed class FormulaTables : TokenTables
 {
-    internal enum LinkKind : byte { Own, AddIn, Other }
+    internal enum LinkKind : byte { Own, AddIn, Other, Same }
 
     /// <summary>A workbook formulas refer to.</summary>
     internal sealed class Link(LinkKind kind, int number)
@@ -60,6 +60,7 @@ sealed class FormulaTables : TokenTables
     readonly Workbook book;
     readonly TokenFormat format;
     readonly Link own = new(LinkKind.Own, 0);
+    Link? active;
     Link? addIn;
     readonly Dictionary<string, int> sheets = new(StringComparer.OrdinalIgnoreCase);
     readonly Dictionary<(string Name, int Scope), int> names = new(new ByName());
@@ -218,6 +219,13 @@ sealed class FormulaTables : TokenTables
 
     public override int Sheets(SheetPrefix prefix)
     {
+        // Cells of the sheet that is active (!A1), whichever it is, have a link of their own.
+        if (prefix.IsActive)
+        {
+            if (active == null)
+                Links.Add(active = new Link(LinkKind.Same, 0));
+            return Place(Links.IndexOf(active), -2, -2);
+        }
         // Cells of the workbook without a sheet ([0]!A1) are ones of its names' entry.
         if (prefix.First == null)
             return Linked(prefix) is { Kind: LinkKind.Own } ? Place(0, -2, -2) : -1;

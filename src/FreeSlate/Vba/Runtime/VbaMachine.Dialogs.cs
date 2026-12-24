@@ -33,7 +33,7 @@ public sealed partial class VbaMachine
             if (attached.TryGetValue(module.Name, out var there) && there.Type.Library != FormsLibrary.Library)
                 continue;
             var type = FormsLibrary.TypeOf(module.Name, module.Form);
-            attached[module.Name] = new Attached(type, null, machine => Loaded(machine, module.Form, type));
+            attached[module.Name] = new Attached(type, null, machine => Loaded(machine, module.Form, type)) { Controls = ControlsOf(module) };
         }
         if (has && !libraries.Exists(l => l.Name.Equals(FormsLibrary.Library.Name, StringComparison.OrdinalIgnoreCase)))
             libraries.Add(FormsLibrary.Library);

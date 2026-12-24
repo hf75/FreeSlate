@@ -284,7 +284,7 @@ sealed class Dependencies
             switch (node)
             {
                 case RefNode reference:
-                    if (reference.Sheet is not { } prefix)
+                    if (reference.Sheet is not { IsActive: false } prefix)
                         reads.Items.Add(new Item(reference, null, null, null));
                     else if (prefix.Book == "0" && prefix.First != null && book.Sheet(prefix.First) is { HasCells: true } own)
                         reads.Items.Add(new Item(reference, own, null, null));

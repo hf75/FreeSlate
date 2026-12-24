@@ -211,14 +211,15 @@ static class SheetWriter
         }
         if ((cell.Flags & CellFlags.Always) != 0)
             output.Raw(" ca=\"1\"");
-        if (extra is { AssignsName: true })
+        var assigned = extra is { AssignsName: true } ? MacroSheetText.Assigned(formula.Text) : null;
+        if (assigned != null)
             output.Raw(" bx=\"1\"");
         if (written)
         {
             output.Raw("/>");
             return;
         }
-        var text = sheet.Workbook.SavedFormula(own ? formula.Text : FormulaText.At(formula, r, c));
+        var text = assigned ?? sheet.Workbook.SavedFormula(own ? formula.Text : FormulaText.At(formula, r, c));
         output.Raw(NeedsPreserve(text) ? " xml:space=\"preserve\">" : ">").Text(text).Raw("</f>");
     }
 

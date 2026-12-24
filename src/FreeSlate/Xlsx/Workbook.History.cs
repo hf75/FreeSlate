@@ -236,6 +236,7 @@ public sealed partial class Workbook
         var other = false;
         var windows = KeepWindows(state, window);
         linkStories = state.Links;
+        customXml?.Forget();
         var parts = Package.Restore(state.Package);
         if (parts.Count > 0)
         {

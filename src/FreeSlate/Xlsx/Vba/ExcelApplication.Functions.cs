@@ -35,7 +35,7 @@ public sealed partial class ExcelApplication
         {
             if (found.TryGetValue(name, out var there))
                 return there;
-            var function = excel.FunctionOf(known, name);
+            var function = excel.FunctionOf(known, name) ?? SheetFunctionOf(excel, known, name);
             // A function whose name reads as a cell's (AB12) is not called: the formula means what stands there, and gives #REF! (measured).
             return found[name] = (function == null ? null : CellRef.TryParse(name, out _) ? static (ref _) => Value.Fail(CellError.Reference) : function.Call, function);
         }
@@ -45,7 +45,10 @@ public sealed partial class ExcelApplication
             if (Known(name).Function is not { } function)
                 return null;
             var own = name[(name.LastIndexOf('!') + 1)..];
-            return name[..^own.Length] + (own.Contains('.') ? function.Module + "." : "") + function.Name;
+            // A macro of a macro sheet belongs to the workbook, whatever sheet stands before it (measured: Mac!Twice(6) is Book!Twice(6)).
+            if (function is { Start: not null, Named: { } named } && own.Length < name.Length && !name.Contains('['))
+                return known.Book.Names.Find(named, null) == null ? null : "[0]!" + named;
+            return name[..^own.Length] + (own.Contains('.') && !function.IsOfSheet ? function.Module + "." : "") + function.Name;
         }
 
         public string? AddInWith(string name) =>
@@ -178,19 +181,21 @@ public sealed partial class ExcelApplication
     internal RangeObject ThisCell => calling is { } call ? new RangeObject(call.Sheet, new RangeRef(call.Cells.First)) : throw ExcelErrors.ObjectFailed("ThisCell", "Application");
 
     /// <summary>A function of a module as formulas call it.</summary>
-    sealed class FormulaFunction(ExcelApplication excel, Opened owner, VbaMachine machine, Procedure procedure)
+    sealed partial class FormulaFunction(ExcelApplication excel, Opened owner, VbaMachine machine, Procedure procedure)
     {
         /// <summary>The workbook whose function it is.</summary>
         public Opened Owner => owner;
 
         /// <summary>The name its module gives it.</summary>
-        public string Name => procedure.Name;
+        public string Name => Asked ?? Named ?? procedure.Name;
 
         /// <summary>The name of its module.</summary>
-        public string Module => procedure.Module.Name;
+        public string Module => Start?.Sheet.Name ?? (Asked != null ? "" : procedure.Module.Name);
 
         public Value Call(ref Args args)
         {
+            if (Start != null || Asked != null)
+                return CallSheet(ref args);
             var parameters = procedure.Parameters;
             if (args.Count > parameters.Length && !procedure.HasParamArray)
                 return Value.BadValue;

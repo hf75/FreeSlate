@@ -241,7 +241,10 @@ public sealed partial class ExcelApplication
     /// <summary>Runs a macro a text names, with arguments where it has some ("'Report 5, ""x""'"), in the workbook of the macro that named it.</summary>
     async ValueTask<VbaValue> RunNamedAsync(string macro, Workbook? from)
     {
-        var (book, procedure, arguments) = CallOf(macro, from != null && opened.Exists(o => o.Book == from) ? from : null);
+        from = from != null && opened.Exists(o => o.Book == from) ? from : null;
+        if (MacroSheetOf(macro, from) is { } own)
+            return await RunSheetAsync(own.Book, own.Start, macro, [], default);
+        var (book, procedure, arguments) = CallOf(macro, from);
         return await RunAsync(book, procedure, arguments, default);
     }
 

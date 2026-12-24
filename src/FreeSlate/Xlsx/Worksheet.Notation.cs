@@ -29,6 +29,8 @@ public sealed partial class Worksheet
             parts = new OwnTableNames(own.Name).Of(parts);
         if (text.Contains('['))
             parts = Workbook.WithPaths(parts);
+        if (Kind == SheetKind.Macro)
+            parts = Languages.MacroNames.Shown(parts, culture ?? Workbook.Culture);
         return sign + FormulaWriter.Show(parts, at.Row, at.Column, culture ?? Workbook.Culture, null, (style ?? Workbook.ReferenceStyle) == ReferenceStyle.R1C1);
     }
 
@@ -42,11 +44,13 @@ public sealed partial class Worksheet
     /// <param name="style">How the formula names cells: as the workbook shows them (<see cref="Workbook.ReferenceStyle"/>) where it is left out.</param>
     /// <param name="culture">Another language than the workbook's.</param>
     /// <exception cref="FormatException">The text is no formula.</exception>
-    public string FormulaFromLocal(string formula, CellRef at, CellRef? written = null, ReferenceStyle? style = null, Culture? culture = null)
+    public string FormulaFromLocal(string formula, CellRef at, CellRef? written = null, ReferenceStyle? style = null, Culture? culture = null) => FormulaFromLocal(formula, at, written, style, culture, false);
+
+    internal string FormulaFromLocal(string formula, CellRef at, CellRef? written, ReferenceStyle? style, Culture? culture, bool macros)
     {
         ArgumentNullException.ThrowIfNull(formula);
         Check(at.Row, at.Column);
-        var text = TypedForFile(formula, at.Row, at.Column, style ?? Workbook.ReferenceStyle, culture ?? Workbook.Culture);
+        var text = TypedForFile(formula, at.Row, at.Column, style ?? Workbook.ReferenceStyle, culture ?? Workbook.Culture, macros);
         if (written is { } to && to != at)
             text = FormulaWriter.Write(FormulaParser.Parse(text, at.Row, at.Column), to.Row, to.Column);
         return formula.StartsWith('=') ? "=" + text : text;

@@ -61,12 +61,12 @@ sealed partial class RangeObject
             FunctionWizard
             """, "Excel's command is not done here");
         t.Unsupported("""
-            CopyFromRecordset(Data As Object, [MaxRows], [MaxColumns])
             CreatePublisher([Edition], [Appearance], [ContainsPICT], [ContainsBIFF], [ContainsRTF], [ContainsVALU])
             EditionOptions(Type, Option, [Name], [Reference], [Appearance], [ChartSize], [Format])
             SubscribeTo(Edition As String, [Format])
             TogglePythonMarshalMode([MarshalMode])
             """, "It takes a program of the system's");
+        t.Method("CopyFromRecordset(Data As Object, [MaxRows], [MaxColumns]) As Long", (o, a) => o.CopyRecordsAsync(a));
         DescribeCommands(t);
         AddTables(t);
         AddDrawings(t);

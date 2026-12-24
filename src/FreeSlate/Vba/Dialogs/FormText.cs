@@ -41,7 +41,7 @@ sealed class FormText(FormControl owner)
 
     internal int End => Math.Max(Anchor, Caret);
 
-    internal void Begin(FormControl.Designed from)
+    internal void Begin(FormControl.Values from)
     {
         (IsMultiLine, EnterKeyBehavior, TabKeyBehavior, AutoTab) = (from.Yes("MultiLine"), from.Yes("EnterKeyBehavior"), from.Yes("TabKeyBehavior"), from.Yes("AutoTab"));
         (AutoWordSelect, HidesSelection, HasSelectionMargin, IsIntegral) = (from.Yes("AutoWordSelect", true), from.Yes("HideSelection", true), from.Yes("SelectionMargin", true), from.Yes("IntegralHeight", true));

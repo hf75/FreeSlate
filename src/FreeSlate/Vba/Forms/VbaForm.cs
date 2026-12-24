@@ -15,6 +15,9 @@ public sealed class VbaForm : VbaControl
     /// <summary>The module that holds the dialog and its code.</summary>
     public VbaModule Module { get; }
 
+    /// <summary>The designer a program works with; what it changes there is taken over when somebody reads the dialog.</summary>
+    internal Dialogs.Dialog? Open { get; set; }
+
     /// <summary>The properties of the window, which stand in a text of their own.</summary>
     internal VbaFrame Frame = new();
 
@@ -29,6 +32,18 @@ public sealed class VbaForm : VbaControl
         form.Caption = module.Name;
         form["StartUpPosition"] = 1;
         return form.Write(module.Name);
+    }
+
+    /// <summary>The design of a dialog that belongs to no module (<see cref="Module"/> is null) and is never written: controls of some kinds, called C1, C2 …</summary>
+    internal static VbaForm Of(double width, double height, IEnumerable<VbaControlKind> kinds)
+    {
+        var form = new VbaForm(null!);
+        form.BeginHolder(width, height);
+        form["StartUpPosition"] = 1;
+        var count = 0;
+        foreach (var kind in kinds)
+            form.Add(kind, "C" + (++count).ToString(System.Globalization.CultureInfo.InvariantCulture));
+        return form;
     }
 
     internal static VbaForm Read(VbaModule module, CompoundStorage designer)

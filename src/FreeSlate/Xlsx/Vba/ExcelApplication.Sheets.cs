@@ -16,7 +16,7 @@ public sealed partial class ExcelApplication
     /// <param name="a">Before, After, Count, and Type where <paramref name="kind"/> is null.</param>
     /// <param name="kind">The kind of the collection; null for one of any kind.</param>
     /// <returns>The sheet made last.</returns>
-    internal async ValueTask<Worksheet> AddSheetsAsync(Workbook book, VbaArguments a, SheetKind? kind)
+    internal async ValueTask<Worksheet> AddSheetsAsync(Workbook book, VbaArguments a, SheetKind? kind, bool international = false)
     {
         var (before, after) = PlaceOf(a, 0, "Add", "Sheets");
         if ((before ?? after) is { } beside && beside.Workbook != book)
@@ -35,6 +35,7 @@ public sealed partial class ExcelApplication
                 -4116 => SheetKind.Dialog,
                 _ => throw ExcelErrors.MethodFailed("Add", "Sheets"),
             };
+            international = a[3].ToInt32() == 4;
         }
         else if (a.Count > 3 && a.Has(3))
             throw ExcelErrors.NotDone("Sheets.Add makes no sheets from a template");
@@ -43,7 +44,7 @@ public sealed partial class ExcelApplication
         {
             var front = book.ActiveSheet;
             // Each goes to the place that was said, before those made already: the last stands first (measured).
-            last = Make(book, made, after != null ? null : last ?? before ?? front, after);
+            last = Make(book, made, after != null ? null : last ?? before ?? front, after, international);
             book.SelectSheets([last], last);
             if (made == SheetKind.Chart)
                 await RaiseAsync(book, "NewChart", "WorkbookNewChart", ObjectOf(last));
@@ -52,10 +53,14 @@ public sealed partial class ExcelApplication
         return last!;
     }
 
-    static Worksheet Make(Workbook book, SheetKind kind, Worksheet? before, Worksheet? after)
+    static Worksheet Make(Workbook book, SheetKind kind, Worksheet? before, Worksheet? after, bool international = false)
     {
         if (kind == SheetKind.Worksheet)
             return book.AddSheet(before, after);
+        if (kind == SheetKind.Macro)
+            return book.AddMacroSheet(before, after, international);
+        if (kind == SheetKind.Dialog)
+            return book.AddDialogSheet(before, after);
         Worksheet? made = null;
         MakeChartSheet(book, before, after, kind == SheetKind.Chart, ref made);
         return made ?? throw ExcelErrors.NotDone($"Sheets.Add makes no sheet of the kind {kind}");

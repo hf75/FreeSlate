@@ -177,12 +177,14 @@ public sealed partial class ExcelApplication
         // A number is a registered function of a library, which there is none of here (measured: Error 2015).
         if (!a[0].IsText)
             return VbaValue.Error(2015);
-        var (book, procedure, own) = CallOf(a[0].ToText(), BookOf(a.Caller));
         // The arguments up to the last that was given.
         var given = a.From(1);
         var count = given.Length;
         while (count > 0 && given[count - 1].IsMissing)
             count--;
+        if (MacroSheetOf(a[0].ToText(), BookOf(a.Caller)) is { } start)
+            return await RunSheetAsync(start.Book, start.Start, a[0].ToText(), given[..count], default);
+        var (book, procedure, own) = CallOf(a[0].ToText(), BookOf(a.Caller));
         try
         {
             var result = await RunAsync(book, procedure, count == 0 ? own : given[..count], default);

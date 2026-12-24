@@ -16,6 +16,34 @@ public sealed partial class ExcelApplication
         return text.StartsWith('=') ? throw Excel4Failed() : await Excel4ValueAsync(text.Trim());
     }
 
+    /// <summary>Runs a text as a cell of a macro sheet would: "COLUMN.WIDTH(20)", "Macro1!Twice(4)". It is in English, with its cells named by numbers.</summary>
+    async ValueTask<VbaValue> ExecuteAsync(string text)
+    {
+        var sheet = ActiveSheet is { HasCells: true } front ? front : active?.Sheets.FirstOrDefault(s => s.HasCells) ?? throw Excel4Failed();
+        FreeSlate.Xlsx.Formulas.ParsedFormula formula;
+        try
+        {
+            formula = FreeSlate.Xlsx.Formulas.FormulaParser.Parse(sheet.AsTyped(text, 0, 0, ReferenceStyle.R1C1, Culture.EnUS, true)[1..], 0, 0);
+        }
+        catch (FormatException)
+        {
+            throw Excel4Failed();
+        }
+        var outer = sheetRun;
+        var run = outer ?? new MacroSheetRun(this, stops);
+        sheetRun = run;
+        try
+        {
+            return await run.ExecuteAsync(sheet, formula);
+        }
+        finally
+        {
+            sheetRun = outer;
+            if (outer == null && calling == null)
+                run.Finish();
+        }
+    }
+
     static VbaException Excel4Failed() => ExcelErrors.MethodFailed("ExecuteExcel4Macro", "Application");
 
     /// <summary>What a call, a reference or another formula is worth.</summary>
@@ -25,10 +53,15 @@ public sealed partial class ExcelApplication
         {
             if (await Excel4CallAsync(name, parts) is { } result)
                 return result;
+            if (RunsMacroSheets && active != null && (name == "RUN" || MacroSheetRun.Knows(name) || MacroSheetRun.Asks(name)))
+                return await ExecuteAsync(text);
             // A function of a module is unknown without its workbook (measured).
             if (opened.Exists(o => o.Functions?.Spelled(name) != null))
                 return VbaValue.Error(2029);
         }
+        // A macro of a macro sheet, behind its sheet's name.
+        if (active != null && text.IndexOf('(') is > 0 and var called && text[^1] == ')' && text[..called].Contains('!') && MacroSheetOf(text[..called], active) != null)
+            return await ExecuteAsync(text);
         if (Excel4Cells(text) is { } cells)
         {
             // Several cells are none that fit (measured).
@@ -250,9 +283,10 @@ public sealed partial class ExcelApplication
     string Named(RangeObject cells, bool byLetters) =>
         $"[{NameOf(cells.Book)}]{cells.Sheet.Name}!" + cells.Sheet.Address(cells.Area, style: byLetters ? ReferenceStyle.A1 : ReferenceStyle.R1C1);
 
-    VbaValue Document(int kind)
+    /// <summary>What GET.DOCUMENT says of a sheet, the one in front where none is given.</summary>
+    internal VbaValue Document(int kind, Worksheet? of = null)
     {
-        if (ActiveSheet is not { } sheet)
+        if ((of ?? ActiveSheet) is not { } sheet)
             return VbaValue.Error(2042);
         var used = sheet.HasCells ? sheet.UsedRange : null;
         return kind switch
@@ -274,11 +308,128 @@ public sealed partial class ExcelApplication
             16 => VbaValue.Double(MaxIterations),
             17 => VbaValue.Double(MaxChange),
             88 => NameOf(sheet.Workbook),
-            _ => VbaValue.Error(2042),
+            _ => MoreOf(kind, sheet),
         };
     }
 
-    VbaValue CellFact(int kind, RangeObject cells)
+    /// <summary>What GET.DOCUMENT says of the pages, the outline and the settings of a sheet; #N/A for what is not known here, or is none (measured).</summary>
+    VbaValue MoreOf(int kind, Worksheet sheet)
+    {
+        static VbaValue Whole(int value) => VbaValue.Double(value);
+        var isSheet = sheet.Kind == SheetKind.Worksheet || sheet.Kind == SheetKind.Macro;
+        if (!isSheet)
+            return VbaValue.Error(2042);
+        var of = ObjectOf(sheet);
+        VbaObject Setup() => of.Call("PageSetup").AsObject!;
+        VbaValue Page(string member) => Setup().Call(member);
+        VbaValue Flags(params string[] members) => MacroSheetRun.Across([.. members.Select(Page)]);
+        VbaValue Inches(params string[] members) => MacroSheetRun.Across([.. members.Select(m => VbaValue.Double(Page(m).ToDouble() / 72))]);
+        var book = new WorkbookObject(sheet.Workbook);
+        try
+        {
+            switch (kind)
+            {
+                case 13:
+                    return Whole(1);
+                case 18 or 67:
+                    return true;
+                case 19:
+                    return book.Call("PrecisionAsDisplayed");
+                case 20:
+                    return book.Call("Date1904");
+                case >= 21 and <= 26:
+                    {
+                        var font = sheet.Workbook.Styles.DefaultFont;
+                        return kind switch { 21 => font.Name, 22 => VbaValue.Double(font.Size), 23 => font.Bold, 24 => font.Italic, 25 => font.Underline != default, _ => font.Strike };
+                    }
+                case 27 or 31:
+                    return Whole(9);
+                case 28 or 29 or 32 or 33 or 34 or 35 or 40 or 44 or 47 or 56 or 66 or 80 or 83:
+                    return kind switch { 44 => of.Call("ProtectDrawingObjects"), 56 => Flags("CenterHorizontally", "CenterVertically"), 80 => Page("PrintComments").ToInt32() == 1, 83 => of.Call("ProtectScenarios"), _ => false };
+                case 37:
+                    return Whole(book.Call("FileFormat").ToInt32());
+                case 38 or 39:
+                    return of.Call("Outline").AsObject!.Call(kind == 38 ? "SummaryRow" : "SummaryColumn").ToInt32() == (kind == 38 ? 1 : -4152);
+                case 41:
+                    return Whole(1);
+                case 42:
+                    {
+                        var shapes = of.Call("Shapes").AsObject!;
+                        return MacroSheetRun.Across([.. Enumerable.Range(1, shapes.Call("Count").ToInt32()).Select(i => shapes.Call("Item", i).AsObject!.Call("Name"))]);
+                    }
+                case 43 or 69:
+                    return true;
+                case 45 or 51:
+                    return Whole(0);
+                case 46:
+                    return "";
+                case 48:
+                    return of.Call("StandardWidth");
+                case 49:
+                    return Page("FirstPageNumber").ToInt32() is var first && first > 0 ? Whole(first) : VbaValue.Error(2042);
+                case 50:
+                    return Whole(sheet.PageRanges().Count);
+                case 52:
+                    return Inches("LeftMargin", "RightMargin", "TopMargin", "BottomMargin");
+                case 53:
+                    return Whole(Page("Orientation").ToInt32());
+                case 54:
+                    return sheet.PageSetup.Header.ToString() ?? "";
+                case 55:
+                    return sheet.PageSetup.Footer.ToString() ?? "";
+                case 57:
+                    return Page("PrintHeadings");
+                case 58:
+                    return Page("PrintGridlines");
+                case 59:
+                    return Page("BlackAndWhite");
+                case 61:
+                    return Whole(Page("Order").ToInt32());
+                case 62:
+                    return Page("Zoom") is { Kind: not VbaKind.Boolean } zoom ? VbaValue.Double(zoom.ToDouble()) : VbaValue.Error(2042);
+                case 63:
+                    return Page("Zoom").Kind == VbaKind.Boolean ? Flags("FitToPagesWide", "FitToPagesTall") : VbaValue.Error(2042);
+                case 64 or 65:
+                    {
+                        var breaks = of.Call(kind == 64 ? "HPageBreaks" : "VPageBreaks").AsObject!;
+                        return MacroSheetRun.Across([.. Enumerable.Range(1, breaks.Call("Count").ToInt32()).Select(i => Whole(breaks.Call("Item", i).AsObject!.Call("Location").AsObject!.Call(kind == 64 ? "Row" : "Column").ToInt32()))]);
+                    }
+                case 68:
+                    return NameOf(sheet.Workbook);
+                case 70:
+                    return MacroSheetRun.Across([.. sheet.PivotTables.Select(p => (VbaValue)p.Name)]);
+                case 71:
+                    {
+                        var styles = book.Call("Styles").AsObject!;
+                        return MacroSheetRun.Across([.. Enumerable.Range(1, styles.Call("Count").ToInt32()).Select(i => styles.Call("Item", i).AsObject!.Call("NameLocal"))]);
+                    }
+                case 77:
+                    return Whole(Page("PaperSize").ToInt32());
+                case 78:
+                    return VbaValue.Double(600);
+                case 79:
+                    return Page("Draft");
+                case 81:
+                    return Page("PrintArea");
+                case 82:
+                    return Page("PrintTitleRows");
+                case 85:
+                    return of.Call("FilterMode");
+                case 86:
+                    return of.Call("AutoFilterMode");
+                case 87:
+                    return Whole(sheet.Index + 1);
+                default:
+                    return VbaValue.Error(2042);
+            }
+        }
+        catch (VbaException)
+        {
+            return VbaValue.Error(2042);
+        }
+    }
+
+    internal VbaValue CellFact(int kind, RangeObject cells)
     {
         var (sheet, row, column) = (cells.Sheet, cells.Area.Row, cells.Area.Column);
         VbaValue Of(string member) => new RangeObject(sheet, new RangeRef(row, column, row, column)).Call(member);

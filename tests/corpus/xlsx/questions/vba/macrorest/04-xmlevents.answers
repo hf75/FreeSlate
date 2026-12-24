@@ -1,0 +1,96 @@
+# hash=6AA4DA3FB207768A excel=16.0.20625 asked=2026-12-24
+== PartEvents
+$added: add ;load <a/>;
+$added empty: add ;
+$loaded: load <b/>;
+$text: 
+$deleted: delete <a>1</a>;
+$nobody: 
+== OtherCollection
+$another object: add ;load <a xmlns="urn:a"/>;
+$some of them: add ;load <b xmlns="urn:a"/>;
+$none of them: add ;load <b/>;
+== NodeEvents
+$append: 
+$append with text: 
+$attribute: 
+$subtree: 
+$before: 
+$text: 
+$text of an empty one: 
+$text of an attribute: 
+$value: 
+$replaced: 
+$replaced by a subtree: 
+$deleted: 
+$removed: 
+$attribute deleted: 
+$part: 
+== Errors
+B0
+L0
+L3
+$First
+$What is wrong
+L1
+L0
+$/r[1]/m[1]
+$Second
+L2
+$
+$/r[1]
+$CustomXMLValidationErrors
+$CustomXMLPart
+E9
+E9
+L3
+L1
+$Second
+L0
+L0
+E5
+== ErrorsCleared
+L1
+L1
+L0
+L0
+L1
+B0
+L2
+== SimpleEvents
+$append: 
+$text: 
+$delete: 
+$add: 
+$append at its own: 
+== Schemas
+B0
+L1
+$CustomXMLSchemaCollection
+$CustomXMLPart
+B-1
+E-536602622
+B-1
+L1
+$urn:none:here
+$urn:none:here
+$
+L2
+$http://purl.org/dc/elements/1.1/
+$http://purl.org/dc/elements/1.1/
+$http://schemas.openxmlformats.org/package/2006/metadata/core-properties
+$
+$CustomXMLSchema
+L0
+L2
+E-2147352565
+$http://schemas.openxmlformats.org/officeDocument/2006/extended-properties
+$http://schemas.microsoft.com/office/2006/coverPageProps
+== OwnSchemas
+B0
+L0
+E-536602608
+L0
+B-1
+L0
+L0

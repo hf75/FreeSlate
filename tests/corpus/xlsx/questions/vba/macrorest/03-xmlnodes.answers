@@ -1,0 +1,398 @@
+# hash=642E85014A7A0B34 excel=16.0.20625 asked=2026-12-24
+== Told
+L1
+$r
+$
+$<r a="1" b="zwei"><x id="1">eins</x><x id="2">zwei<y/>drei</x><!--note--><?go on?><z><![CDATA[a<b]]></z></r>
+$einszweidreia<b
+$/r[1]
+$<r a="1" b="zwei"><x id="1">eins</x><x id="2">zwei<y/>drei</x><!--note--><?go on?><z><![CDATA[a<b]]></z></r>
+B-1
+L5
+L2
+L1
+$x
+$
+$<x id="1">eins</x>
+$eins
+$/r[1]/x[1]
+$<x id="1">eins</x>
+B-1
+L1
+L1
+L1
+$x
+$
+$<x id="2">zwei<y/>drei</x>
+$zweidrei
+$/r[1]/x[2]
+$<x id="2">zwei<y/>drei</x>
+B-1
+L3
+L1
+L8
+$#comment
+$
+$note
+$note
+$/r[1]/comment()[1]
+$<!--note-->
+B0
+L0
+L0
+L7
+$go
+$
+$on
+$on
+$/r[1]/processing-instruction('go')[1]
+$<?go on?>
+B0
+L0
+L0
+L1
+$z
+$
+$<z><![CDATA[a<b]]></z>
+$a<b
+$/r[1]/z[1]
+$<z><![CDATA[a<b]]></z>
+B-1
+L1
+L0
+L2
+$a
+$
+$1
+$1
+$/r[1]/@a
+$a="1"
+B-1
+E91
+L2
+$b
+$
+$zwei
+$zwei
+$/r[1]/@b
+$b="zwei"
+B-1
+E91
+L3
+$#text
+$
+$eins
+$eins
+$/r[1]/x[1]/text()[1]
+$eins
+B0
+L0
+L0
+L4
+$#cdata-section
+$
+$a<b
+$a<b
+$/r[1]/z[1]/child::node()[1]
+$<![CDATA[a<b]]>
+B0
+L0
+L0
+== Walked
+$/r[1]/x[1]
+$/r[1]/z[1]
+$/
+L9
+$#document
+$
+$<r a="1" b="zwei"><x id="1">eins</x><x id="2">zwei<y/>drei</x><!--note--><?go on?><z><![CDATA[a<b]]></z></r>
+$einszweidreia<b
+$/
+$<r a="1" b="zwei"><x id="1">eins</x><x id="2">zwei<y/>drei</x><!--note--><?go on?><z><![CDATA[a<b]]></z></r>
+B-1
+L1
+L0
+$none
+$none
+$/r[1]/x[2]
+$none
+$/r[1]
+$/r[1]/processing-instruction('go')[1]
+$/r[1]
+$none
+$none
+$CustomXMLPart
+$Workbook
+$CustomXMLPart
+$CustomXMLNodes
+$CustomXMLNode
+E9
+E9
+B0
+B0
+B0
+B0
+L0
+L0
+== Selected
+L2
+$/r[1]/x[1]
+B0
+L1
+$/r[1]/x[2]
+B0
+L2
+$/r[1]/x[1]/@id
+B0
+L1
+$/r[1]/x[2]
+B0
+L5
+$/r[1]/x[1]
+B0
+L1
+$/r[1]/x[2]
+B0
+L2
+$/r[1]/x[1]
+B0
+E-2147467259
+$nothing
+E-2147467259
+E-2147467259
+$nothing
+E-2147467259
+L0
+E9
+B-1
+E-2147467259
+$nothing
+E-2147467259
+L1
+$/
+B0
+E-2147467259
+$nothing
+E-2147467259
+L0
+E9
+B-1
+L1
+$/r[1]/x[1]
+B0
+L5
+$/r[1]
+B0
+L2
+$/r[1]/x[1]
+B0
+E-2147467259
+$nothing
+E-2147467259
+L1
+$/r[1]/x[1]
+B0
+E-2147467259
+$nothing
+E-2147467259
+L1
+$/r[1]/comment()[1]
+B0
+L1
+$/r[1]/processing-instruction('go')[1]
+B0
+L1
+$/r[1]
+B0
+L1
+$/
+B0
+E-2147467259
+$nothing
+E-2147467259
+E-2147467259
+$nothing
+E-2147467259
+L0
+L1
+L1
+L1
+L2
+$eins
+== Prefixed
+L5
+$ns0
+$urn:one
+$ns1
+$urn:two
+$ns2
+$urn:three
+$ns3
+$urn:four
+$xml
+$http://www.w3.org/XML/1998/namespace
+E-2147467259
+L0
+E-2147467259
+E-2147467259
+L1
+$/ns0:r[1]/ns1:s[1]
+$/ns0:r[1]/ns1:s[1]/@ns0:a
+$/ns0:r[1]/ns1:s[1]/@b
+$<s xmlns="urn:two" xmlns:p="urn:one" p:a="1" b="2"/>
+L6
+$urn:two
+$ns1
+$
+$
+$ns0
+E9
+E5
+$CustomXMLPart
+$CustomXMLPrefixMappings
+L1
+E-536602624
+E-2147024809
+E-536602624
+$/ns0:r[1]/ns0:u[1]/ns3:v[1]
+$<w:v xmlns:w="urn:four"/>
+$<p:u xmlns:p="urn:one" xmlns:w="urn:four"><w:v/></p:u>
+$r
+$urn:one
+L0
+== Written
+$<r a="9&quot;'&lt;" b="8"><x id="1">neu &amp; &lt;mehr&gt;</x><x id="2">zwei<y/>drei</x><!--note--><?go on?><z><![CDATA[a<b]]></z></r>
+$<r a="9&quot;'&lt;" b="8"><x id="1">neu &amp; &lt;mehr&gt;</x><x id="2">all</x><!--note--><?go on?><z><![CDATA[a<b]]></z></r>
+E-536602612
+$<r a="9&quot;'&lt;" b="8"><x id="1">neu &amp; &lt;mehr&gt;</x><x id="2">value</x><!--third--><?go off?><z><![CDATA[c>d]]></z></r>
+$<r a="9&quot;'&lt;" b="8"><x id="1">a\x0D
+b\x09c</x><x id="2"></x><!--third--><?go off?><z><![CDATA[c>d]]></z></r>
+$a
+b\x09c
+$<r a="9&quot;'&lt;" b="8">only</r>
+== Appended
+E-536602618
+E-536602618
+E-536602618
+E-536602618
+E-536602618
+E-536602618
+$<r xmlns:ns1="urn:i" ns1:i="value" h="value"><m/><e/><f>text</f><g xmlns="urn:g">text</g>a&lt;ba&lt;b<!--note--><?pi do it?></r>
+E-536602615
+E-536602615
+E-536602615
+$<r xmlns:ns1="urn:i" ns1:i="value" h="value"><m><in/></m><e/><f>text</f><g xmlns="urn:g">text</g>a&lt;ba&lt;b<!--note--><?pi do it?></r>
+$/r[1]/m[1]
+$/r[1]/e[1]
+$/r[1]/f[1]
+$/r[1]/ns0:g[1]
+$/r[1]/text()[1]
+$/r[1]/comment()[1]
+$/r[1]/processing-instruction('pi')[1]
+$/r[1]/@ns1:i
+$/r[1]/@h
+$h="value"
+== Subtrees
+E-536602613
+E-536602613
+E-536602613
+E-536602613
+E-536602613
+E-536602610
+$<r><new><x/></new><before/><n/><t><u>1</u></t><t xmlns="urn:t"><u>1</u></t><last/></r>
+E-536602619
+$<r rat="w">txt<rep>w</rep><before/><n/><t><u>1</u></t><t xmlns="urn:t"><u>1</u></t><last/><end>v</end></r>
+E5
+$<r rat="w" o="y"><added xmlns="urn:a">y</added>txt<rep>w</rep><before/><n/><t><u>1</u></t><t xmlns="urn:t"><u>1</u></t><last/><end>v</end><added/></r>
+== Removed
+L5
+L5
+L4
+E-536602611
+$<r b="zwei"><!--note--><?go on?><z><![CDATA[a<b]]></z></r>
+$<r><!--note--><?go on?><z><![CDATA[a<b]]></z></r>
+== RemovedName
+$x
+L1
+E-2147467261
+E424
+== RemovedPlace
+E424
+E424
+B0
+== RemovedPath
+E424
+== RemovedText
+E424
+== RemovedTwice
+E424
+$<r a="1" b="zwei"><x id="2">zwei<y/>drei</x><!--note--><?go on?><z><![CDATA[a<b]]></z></r>
+== RemovedRoot
+E-2147024809
+$<r a="1" b="zwei"><x id="1">eins</x><x id="2">zwei<y/>drei</x><!--note--><?go on?><z><![CDATA[a<b]]></z></r>
+B0
+== Ordered
+$<r a="1" b="2" xmlns:ns0="urn:x" ns0:x="3" y="4" xmlns:ns1="urn:z" ns1:z="5"/>
+$<s b="2" xmlns:p="urn:p" p:a="1"><t p:q="1"/></s>
+$<t xmlns:p="urn:p" p:q="1"/>
+$p:a="1"
+$urn:p
+$/r[1]/s[1]/@ns0:a
+B0
+$<r xmlns:p="urn:p" b="2" p:a="1" xmlns:ns0="urn:p" ns0:f="9"><s b="2" p:a="1"><t p:q="1"/></s><e xmlns="urn:p"/><g xmlns="urn:p" h="1"><p:i xmlns:p="urn:p"/></g></r>
+$/r[1]/ns0:e[1]
+== Mixed
+$/r[1]/text()[1]
+$onetwothree
+$/r[1]/b[1]
+$<b/>
+$/r[1]/text()[2]
+$four
+$/r[1]/comment()[1]
+$c
+$/r[1]/text()[3]
+$five
+$onetwothreefourfive
+L3
+$onetwothree
+$four
+$a
+b
+c
+$<r>a\x0D
+b\x0D
+c</r>
+L5
+L3
+$ 
+$/r[1]/text()[1]
+$
+
+$ 
+  
+L4
+L1
+L3
+$/r[1]/text()[1]
+$ab
+$<r>ab</r>
+$<r>c</r>
+$<r/>
+== ChangedInXml
+$<r xmlns="urn:r" xmlns:ns1="urn:e" ns1:e="1" ns1:f="2"><a/><b/><c xmlns=""/><d xmlns=""/><g xmlns="urn:e">3</g></r>
+L3
+$ns0=urn:r
+$ns1=urn:e
+$xml=http://www.w3.org/XML/1998/namespace
+$/ns0:r[1]/ns0:a[1]
+$urn:r
+$/ns0:r[1]/ns0:b[1]
+$urn:r
+$/ns0:r[1]/c[1]
+$
+$/ns0:r[1]/d[1]
+$
+$/ns0:r[1]/ns1:g[1]
+$urn:e
+L2
+$/ns0:r[1]/@ns1:e

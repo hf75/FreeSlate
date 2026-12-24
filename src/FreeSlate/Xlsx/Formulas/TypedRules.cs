@@ -16,8 +16,10 @@ static class TypedRules
     const string TooMany = "You've entered too many arguments for this function.";
     const string Problem = "There's a problem with this formula.";
 
+    /// <param name="root">The formula.</param>
+    /// <param name="macros">Whether it stands on a macro sheet or in a name, which take the functions of macro sheets as well.</param>
     /// <exception cref="FormulaException">Excel does not take the formula.</exception>
-    public static void Check(Node root)
+    public static void Check(Node root, bool macros = false)
     {
         var waiting = new Stack<Node>();
         waiting.Push(root);
@@ -25,6 +27,12 @@ static class TypedRules
         {
             switch (node)
             {
+                case FunctionNode function when macros && IsMacro(function):
+                    if ((function.Arguments is [MissingNode] ? 0 : function.Arguments.Length) < Languages.MacroNames.LeastOf(function.Name))
+                        throw new FormulaException(TooFew, 0);
+                    foreach (var argument in function.Arguments)
+                        waiting.Push(argument);
+                    break;
                 case FunctionNode function:
                     Function(function, waiting);
                     break;
@@ -48,6 +56,10 @@ static class TypedRules
                 case ParenNode paren:
                     waiting.Push(paren.Inner);
                     break;
+                // Only macro sheets and names speak of the active sheet: !A1.
+                case RefNode { Sheet.IsActive: true } when !macros:
+                case NameNode { Sheet.IsActive: true } when !macros:
+                    throw new FormulaException(Problem, 0);
                 case TableRefNode table when !Specifier(table.Specifier):
                     throw new FormulaException(Problem, 0);
                 case ErrorNode { Value: not (CellError.Null or CellError.DivisionByZero or CellError.Value or CellError.Reference or CellError.Name
@@ -111,6 +123,9 @@ static class TypedRules
             return node is FunctionNode function && FormulaParser.FieldOf(function) != null;
         }
     }
+
+    /// <summary>Whether a function is one of macro sheets there: IF with a condition alone begins a block of a macro.</summary>
+    static bool IsMacro(FunctionNode function) => Macro.Contains(function.Name) || function.Arguments is [not MissingNode] && function.Name.Equals("IF", StringComparison.OrdinalIgnoreCase);
 
     static void Function(FunctionNode function, Stack<Node> waiting)
     {

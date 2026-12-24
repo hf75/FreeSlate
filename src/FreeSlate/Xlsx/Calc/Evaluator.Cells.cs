@@ -15,6 +15,8 @@ sealed partial class Evaluator
             return Value.Of(new Reference(Sheet, range));
         if (prefix.Book != null)
             return Calc.External(this, prefix, range);
+        if (prefix.IsActive)
+            return Sheet.Kind != SheetKind.Macro ? Value.Of(new Reference(Sheet, range)) : Book.ActiveSheet is { HasCells: true } front ? Value.Of(new Reference(front, range)) : Value.BadReference;
         if (Calc.Sheets(prefix, out var first, out var last))
             return Value.Of(new Reference(first, range, last));
         // Two sheets of which the workbook has not both are, without quotes, a name and a cell to Excel (measured:

@@ -143,12 +143,14 @@ static partial class OldMembers
             t.Get("Characters([Start], [Length]) As Characters", (o, a) => DrawnCharactersObject.Of(o, o.Book, o.Texts, a));
     }
 
-    public static string TextOf(SheetDrawing drawing) => drawing.HasWords ? drawing.Words.Text : drawing.Control?.Text ?? "";
+    public static string TextOf(SheetDrawing drawing) => drawing.HasWords ? drawing.Words.Text : drawing.Control is { Kind: FreeSlate.Xlsx.ControlKind.DropDown } list ? ListText(list) : drawing.Control?.Text ?? "";
 
     public static void SetText(SheetDrawing drawing, string text)
     {
         if (drawing.HasWords)
             drawing.Words.Replace(0, drawing.Words.Length, text);
+        else if (drawing.Control is { Kind: FreeSlate.Xlsx.ControlKind.DropDown } list)
+            SetListText(list, text);
         else
             drawing.Control?.Text = text;
     }
@@ -239,6 +241,8 @@ static partial class OldMembers
             other = new ChartFrameObject(drawing);
         else if (EmbeddedObjects.Fits(drawing))
             other = new OleObject(drawing);
+        else if (drawing.Control?.Kind == FreeSlate.Xlsx.ControlKind.Dialog)
+            other = new DialogFrameObject(drawing);
     }
 
     public static void FindSelected(SheetDrawing drawing, ref VbaObject? other)
@@ -289,7 +293,8 @@ sealed class OldObjects(Worksheet sheet, IReadOnlyList<SheetDrawing>? some, stri
     /// <summary>The objects of a kind on a sheet. Of the shapes only rectangles, ovals and arcs are counted as such (measured: an arrow is a Rectangle, but none of the Rectangles).</summary>
     public static IEnumerable<SheetDrawing> All(Worksheet sheet, string kind) => sheet.Drawings.Where(d => kind switch
     {
-        "DrawingObjects" => true,
+        // The frame of a dialog is none of them (measured).
+        "DrawingObjects" => d.Control?.Kind != ControlKind.Dialog,
         "Rectangles" => d.Kind == DrawingKind.Shape && !d.IsTextBox && d.Preset is "rect" or "roundRect",
         _ => OldObject.KindOf(d) == Array.Find(OldObject.Kinds, k => k.Plural == kind).Single && d.Kind != DrawingKind.Chart,
     });

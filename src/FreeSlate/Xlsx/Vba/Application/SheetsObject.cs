@@ -13,7 +13,7 @@ sealed partial class SheetsObject(Workbook book, SheetGroup group, IReadOnlyList
 {
     public static readonly VbaType Described = VbaType.Of<SheetsObject>("Sheets", t =>
     {
-        t.Collection("Object", o => o.Members.Count, (o, index) => o.Item(index));
+        t.Collection("Object", o => o.Count, (o, index) => o.Item(index));
         t.Method("Add([Before], [After], [Count], [Type]) As Object", async (o, a) => await o.AddAsync(a));
         t.Method("Add2([Before], [After], [Count], [NewLayout]) As Object", async (o, a) => await o.AddAsync(a));
         t.Method("Copy([Before], [After])", async (o, a) => await o.Excel.CopySheetsAsync(o.Some, a, "Sheets"));
@@ -36,7 +36,7 @@ sealed partial class SheetsObject(Workbook book, SheetGroup group, IReadOnlyList
     static partial void AddCells(VbaTypeBuilder<SheetsObject> t);
 
     /// <summary>The number of a sheet's kind (XlSheetType).</summary>
-    public static int TypeOf(Worksheet sheet) => sheet.Kind switch { SheetKind.Chart => -4109, SheetKind.Macro => 3, SheetKind.Dialog => -4116, _ => -4167 };
+    public static int TypeOf(Worksheet sheet) => sheet.Kind switch { SheetKind.Chart => -4109, SheetKind.Macro => sheet.Workbook.IsInternational(sheet) ? 4 : 3, SheetKind.Dialog => -4116, _ => -4167 };
 
     public override VbaType Type => Described;
 
@@ -47,15 +47,25 @@ sealed partial class SheetsObject(Workbook book, SheetGroup group, IReadOnlyList
         SheetGroup.Worksheets => [.. Book.Sheets.Where(s => s.Kind == SheetKind.Worksheet)],
         SheetGroup.Charts => [.. Book.Sheets.Where(s => s.Kind == SheetKind.Chart)],
         SheetGroup.Macros => [.. Book.Sheets.Where(s => s.Kind == SheetKind.Macro)],
+        // The other collection has those of both kinds (measured).
+        SheetGroup.InternationalMacros => [.. Book.Sheets.Where(Book.IsInternational)],
         SheetGroup.Dialogs => [.. Book.Sheets.Where(s => s.Kind == SheetKind.Dialog)],
         _ => [],
     };
+
+    /// <summary>How many it has; modules are no sheets of the engine.</summary>
+    int Count => group == SheetGroup.Modules ? Excel.ModulesOf(Book).Count : Members.Count;
 
     /// <summary>The sheets a command is for, of which there has to be one.</summary>
     IReadOnlyList<Worksheet> Some => Members is { Count: > 0 } some ? some : throw ExcelErrors.Failed();
 
     VbaObject Item(VbaValue index)
     {
+        if (group == SheetGroup.Modules)
+        {
+            var modules = Excel.ModulesOf(Book);
+            return ArgumentReading.Place(index, modules.Count, i => modules[i].Name) is >= 0 and var at ? new ModuleObject(Book, modules[at]) : throw ExcelErrors.OutOfRange();
+        }
         var members = Members;
         if (index.AsArray is not { } many)
             return Excel.ObjectOf(One(index));
@@ -67,14 +77,14 @@ sealed partial class SheetsObject(Workbook book, SheetGroup group, IReadOnlyList
         Worksheet One(VbaValue index) => ArgumentReading.Place(index, members.Count, i => members[i].Name) is >= 0 and var place ? members[place] : throw ExcelErrors.OutOfRange();
     }
 
-    async ValueTask<VbaValue> AddAsync(VbaArguments a) => Excel.ObjectOf(await Excel.AddSheetsAsync(Book, a, group switch
+    async ValueTask<VbaValue> AddAsync(VbaArguments a) => group == SheetGroup.Modules ? ModuleObject.Add(Book, a.Whole(2, 1)) : Excel.ObjectOf(await Excel.AddSheetsAsync(Book, a, group switch
     {
         SheetGroup.All or SheetGroup.Worksheets => null,
         SheetGroup.Charts => SheetKind.Chart,
         SheetGroup.Macros or SheetGroup.InternationalMacros => SheetKind.Macro,
         SheetGroup.Dialogs => SheetKind.Dialog,
-        _ => throw ExcelErrors.NotDone("modules are no sheets any more"),
-    }));
+        _ => null,
+    }, group == SheetGroup.InternationalMacros));
 
     async ValueTask HideAsync(VbaValue value)
     {

@@ -321,6 +321,8 @@ static class SheetReader
         var text = XmlOut.ReadText(reader);
         if (text.StartsWith('='))
             text = text[1..];
+        if (extra is { AssignsName: true })
+            text = MacroSheetText.Assigning(text);
         if (always)
             flags |= CellFlags.Always;
         var here = new RangeRef(r, c, r, c);

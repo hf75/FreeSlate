@@ -1,0 +1,211 @@
+# hash=08AB68AD37C42A59 excel=16.0.20625 asked=2026-12-24
+== AtFirst
+$CustomXMLParts
+L3
+$http://schemas.openxmlformats.org/package/2006/metadata/core-properties
+B-1
+${6C3C8BC8-F283-45AE-878A-BAB7291924A1}
+$coreProperties
+L0
+L2
+L3
+$http://schemas.openxmlformats.org/officeDocument/2006/extended-properties
+B-1
+${6668398D-A668-4E3E-A5EB-62B293D839F1}
+$Properties
+L0
+L1
+L2
+$http://schemas.microsoft.com/office/2006/coverPageProps
+B-1
+${55AF091B-3C7A-41E3-B477-F2FDAA23CFDA}
+$CoverPageProperties
+L0
+L1
+L2
+$Workbook
+$Application
+L1480803660
+== BuiltInText
+$creator
+$/ns1:coreProperties[1]/ns0:creator[1]
+$keywords
+$/ns1:coreProperties[1]/ns1:keywords[1]
+$description
+$/ns1:coreProperties[1]/ns0:description[1]
+$subject
+$/ns1:coreProperties[1]/ns0:subject[1]
+$title
+$/ns1:coreProperties[1]/ns0:title[1]
+$category
+$/ns1:coreProperties[1]/ns1:category[1]
+$contentStatus
+$/ns1:coreProperties[1]/ns1:contentStatus[1]
+$Company
+$/ns0:Properties[1]/ns0:Company[1]
+$Manager
+$/ns0:Properties[1]/ns0:Manager[1]
+$PublishDate
+$/ns0:CoverPageProperties[1]/ns0:PublishDate[1]
+$Abstract
+$/ns0:CoverPageProperties[1]/ns0:Abstract[1]
+$CompanyAddress
+$/ns0:CoverPageProperties[1]/ns0:CompanyAddress[1]
+$CompanyPhone
+$/ns0:CoverPageProperties[1]/ns0:CompanyPhone[1]
+$CompanyFax
+$/ns0:CoverPageProperties[1]/ns0:CompanyFax[1]
+$CompanyEmail
+$/ns0:CoverPageProperties[1]/ns0:CompanyEmail[1]
+== BuiltInKept
+E-536602603
+L3
+E-536602616
+B-1
+$Hello
+$Changed
+$Firm
+$Short
+E-536602596
+E-536602597
+L7
+== BuiltInXml
+$<cp:coreProperties xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties"><dc:creator>Somebody</dc:creator><cp:keywords/><dc:description/><dc:subject/><dc:title>A &amp; B</dc:title><cp:category/><cp:contentStatus/></cp:coreProperties>
+$ns0=http://purl.org/dc/elements/1.1/
+$ns1=http://schemas.openxmlformats.org/package/2006/metadata/core-properties
+$xml=http://www.w3.org/XML/1998/namespace
+$<Properties xmlns="http://schemas.openxmlformats.org/officeDocument/2006/extended-properties"><Company/><Manager/></Properties>
+$ns0=http://schemas.openxmlformats.org/officeDocument/2006/extended-properties
+$xml=http://www.w3.org/XML/1998/namespace
+$<CoverPageProperties xmlns="http://schemas.microsoft.com/office/2006/coverPageProps"><PublishDate/><Abstract/><CompanyAddress/><CompanyPhone/><CompanyFax/><CompanyEmail/></CoverPageProperties>
+$ns0=http://schemas.microsoft.com/office/2006/coverPageProps
+$xml=http://www.w3.org/XML/1998/namespace
+E-536602596
+E-536602596
+E-536602596
+E-536602596
+E-536602596
+B-1
+$Nobody
+== Added
+L4
+$<a><b>1</b></a>
+${X-X-X-X-X}
+L38
+B0
+$
+$CustomXMLParts
+B0
+B-1
+$<?xml version="1.0"?><r xmlns="urn:x" q="1">\x0D
+  <s/> <t></t>\x0D
+</r>
+$urn:x
+$<p:r xmlns:p="urn:x"><!-- c --><?pi data?><p:s p:a="1" b="2&amp;&lt;"><![CDATA[a<b]]></p:s></p:r>
+$urn:x
+$<?xml version="1.0" standalone="yes"?><!--x--><a>\x0D
+b\x0D
+c</a><!--y-->
+$<a xmlns:p="urn:p" xmlns:q="urn:q" p:x="1" xmlns="urn:d"><p:b y="\x09&#xA;&gt;"/><!-- - --></a>
+$<a>\x0D
+\x09 \u00A0]]&gt;</a>
+$<a> <b/> </a>
+$<a xml:space="preserve"> <b/> </a>
+== AddedEmpty
+L4
+B0
+$
+$
+B-1
+B-1
+$<a>x</a>
+L4
+E-536602616
+$<a>x</a>
+== AddedWrong
+L0
+B0
+$
+E-2147467259
+B0
+E-2147467259
+B0
+E-2147467259
+B0
+E-2147467259
+B0
+E-2147467259
+B0
+E-2147467259
+B0
+E-2147467259
+B0
+L0
+B0
+$<a/>
+L0
+B0
+$<a/>
+L0
+B0
+$<a>ä</a>
+E-2147467259
+B0
+E-2147467259
+B0
+E-2147467259
+B0
+E-2147467259
+B0
+L7
+== Found
+$<b xmlns="urn:two"/>
+$<b xmlns="urn:two"/>
+B-1
+B-1
+B-1
+L2
+$<a xmlns="urn:one"/>
+$<c xmlns="urn:one"/>
+E9
+E-2147024809
+E-2147024809
+E9
+$http://schemas.openxmlformats.org/officeDocument/2006/extended-properties
+L0
+L0
+L1
+$<n/>
+L0
+$<a xmlns="urn:one"/>
+E9
+E9
+$<b xmlns="urn:two"/>
+L3
+$CustomXMLParts
+L4
+L9
+== Deleted
+B-1
+$<a><b/></a>
+L38
+B0
+$a
+B0
+$<a><b/></a>
+E-536602620
+E-536602616
+== Loaded
+E-536602616
+E-536602616
+$<a/>
+E-2147467259
+B-1
+$<a/>
+== OtherBook
+L3
+B0
+L4
+L3
+B0
+$<a>x</a>

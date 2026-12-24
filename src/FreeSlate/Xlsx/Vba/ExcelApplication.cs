@@ -33,7 +33,7 @@ public sealed partial class ExcelApplication
         public List<OpenWindow> Windows { get; } = [];
 
         /// <summary>The name of one that lies in no file: "Book1".</summary>
-        public string Name { get; init; } = "";
+        public string Name { get; set; } = "";
 
         /// <summary>Whether its macros may run by themselves: events, functions in formulas.</summary>
         public bool AllowsMacros { get; set; }
@@ -221,7 +221,7 @@ public sealed partial class ExcelApplication
     {
         VbaObject? made = null;
         MakeSheet(sheet, ref made);
-        return made ?? (sheet.Kind == SheetKind.Chart ? new ChartSheetObject(sheet) : new WorksheetObject(sheet));
+        return made ?? sheet.Kind switch { SheetKind.Chart => new ChartSheetObject(sheet), SheetKind.Dialog => new DialogSheetObject(sheet), _ => new WorksheetObject(sheet) };
     }
 
     /// <summary>The object of a sheet that is no worksheet, by whoever describes charts.</summary>

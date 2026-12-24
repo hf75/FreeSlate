@@ -17,8 +17,9 @@ static partial class OfficeLibrary
         l.Refuses("COMAddIn, ContactCard, CustomTaskPane, DataPrivacyOptions, EncryptionProvider, LabelInfo, MetaProperties, MetaProperty, ODSOColumn, ODSOColumns, ODSOFilter, ODSOFilters, OfficeDataSourceObject, Permission, PickerDialog, "
             + "PickerField, PickerFields, PickerProperties, PickerProperty, PickerResult, PickerResults, PolicyItem, SensitivityLabel, SensitivityLabelInitInfo, SensitivityLabelPolicy, ServerPolicy, UserPermission, WorkflowTask, "
             + "WorkflowTasks, WorkflowTemplate, WorkflowTemplates", "needs a server or a program beside Excel");
-        l.Refuses("CustomXMLNode, CustomXMLNodes, CustomXMLPart, CustomXMLParts, CustomXMLPrefixMapping, CustomXMLPrefixMappings, CustomXMLSchema, CustomXMLSchemaCollection, CustomXMLValidationError, CustomXMLValidationErrors, "
-            + "DocumentInspector, DocumentInspectors, Signature, SignatureInfo, SignatureProvider, SignatureSet, SignatureSetup", "is not done here");
+        l.Refuses("DocumentInspector, DocumentInspectors, Signature, SignatureInfo, SignatureProvider, SignatureSet, SignatureSetup", "is not done here");
+        l.Add(XmlPartsObject.Described, XmlPartObject.Described, XmlNodesObject.Described, XmlNodeObject.Described, XmlPrefixesObject.Described, XmlPrefixObject.Described, XmlErrorsObject.Described, XmlErrorObject.Described,
+            CustomXmlSchemasObject.Described, CustomXmlSchemaObject.Described);
         l.Add(ComAddInsObject.Described, LanguageSettingsObject.Described, WebPageFontsObject.Described, WebPageFontObject.Described, NewFileObject.Described, AssistanceObject.Described, AssistantObject.Described);
     }
 }
@@ -37,15 +38,10 @@ static partial class ExcelLibrary
             ProtectedViewWindowsObject.Described, FileExportConvertersObject.Described, SmartTagRecognizersObject.Described, QuickAnalysisObject.Described);
         l.Add(MenuBarsObject.Described, MenuBarObject.Described, MenusObject.Described, MenuObject.Described, MenuItemsObject.Described, MenuItemObject.Described, ToolbarsObject.Described, ToolbarObject.Described,
             ToolbarButtonsObject.Described, ToolbarButtonObject.Described);
-        l.Refuses("DialogFrame, DialogSheet, DialogSheets, DialogSheetView, FileExportConverter, Mailer, Module, Modules, ModuleView, ODBCError, OLEDBError, ProtectedViewWindow, RoutingSlip, SmartTag, SmartTagAction, SmartTagActions, "
+        l.Add(DialogSheetObject.Described, DialogFrameObject.Described, ModuleObject.Described);
+        l.Refuses("DialogSheets, DialogSheetView, FileExportConverter, Mailer, Modules, ModuleView, ODBCError, OLEDBError, ProtectedViewWindow, RoutingSlip, SmartTag, SmartTagAction, SmartTagActions, "
             + "SmartTagRecognizer, SmartTags, SmartTagOptions, TreeviewControl, UserAccess", "belongs to older versions of Excel");
         l.Refuses("PublishedDoc, PublishedDocs, PublishObject, PublishObjects, Research, ServerViewableItems", "is not done here");
         l.Add(AllowEditRangesObject.Described, AllowEditRangeObject.Described, UserAccessListObject.Described, CustomViewsObject.Described, CustomViewObject.Described);
     }
-}
-
-static partial class ProjectLibrary
-{
-    static partial void AddProjects(VbaLibrary l) => l.Refuses("AddIn, Addins, Application, CodeModule, CodePane, CodePanes, Component, Components, Events, LinkedWindows, ProjectTemplate, Properties, Property, Reference, References, "
-        + "SelectedComponents, VBComponent, VBComponents, VBE, VBProject, VBProjects, Window, Windows", "would let a macro change macros, which is not done here");
 }

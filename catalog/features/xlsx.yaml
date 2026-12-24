@@ -2648,7 +2648,14 @@ areas:
           headings, and pages print them. Checked by small dialogsheets, make 25-controls and by Excel, which opened
           such a workbook and showed it as intended (3,682 of 100,800 pixels otherwise, nearly all of them edges of
           letters). Not measured: the look on paper, as no dialog sheet could be had printed, and the names an English
-          Excel gives. Showing the dialog to a user is for the program that runs the macros.
+          Excel gives. Macros show the dialog (DialogSheet.Show and Hide): it becomes a FormWindow as the dialogs of
+          today are (Vba/Controls/SheetDialog), what the user does goes to the controls of the sheet and their linked
+          cells at once, the macros of the controls and of the frame run, and what they change shows. DialogSheets,
+          DialogFrame, EditBoxes and the members buttons, boxes and lists have only there (DefaultButton,
+          DismissButton, InputType ...) are objects; ActiveDialog, Focus and DefaultButton tell of the one shown.
+          Checked by small dialog-sheets and questions/vba/macrorest (08; Excel was not asked to show one). Missing:
+          edit fields do not refuse what is not of their InputType, and pictures and shapes on the sheet are not in
+          the dialog.
         office: >-
           The part is /xl/dialogsheets/sheet1.xml with the root dialogsheet, and the VML alone has the controls. The
           sheet is always shown at 100 percent, with a grid of 7 pixels. A new one has a frame of 262.5 by 147 points
@@ -2664,11 +2671,34 @@ areas:
         difficulty: 2
         status: partial
         strategy: >-
-          Kept, and shown as a grid of formulas in columns twice as wide, as Excel shows them, but with the English
-          names of the macro functions. Running them belongs to the VBA and macro seam.
+          Shown as a grid of formulas in columns twice as wide, as Excel shows them, with the names of the macro
+          functions and commands in the workbook's language where it is German (Languages/MacroNames, 439 names) and
+          English otherwise. Workbook.AddMacroSheet makes one, DefinedName.MacroKind and ShortcutKey say what a macro's
+          name is. An ExcelApplication runs them (Vba/Excel4/MacroSheetRun): by the name of their first cell, a cell, a
+          key, a button, Auto_Open and Auto_Close where the host allows macros, as functions in cells, and by macros of
+          modules (Application.Run, ExecuteExcel4Macro). IF, ELSE.IF, ELSE and END.IF, FOR, FOR.CELL, WHILE, NEXT,
+          BREAK, GOTO, SET.NAME, SET.VALUE, ARGUMENT, RESULT, CALLER, ERROR, RETURN, HALT and calls of other macros
+          work, the questions (GET.CELL, GET.DOCUMENT, GET.WORKBOOK, GET.WINDOW, GET.WORKSPACE ...) also in names, and
+          some 150 commands on cells, looks, names, sheets, windows and files. Files, programs and keys are asked of
+          the host, which refuses by default; CALL, REGISTER, DDE, FOPEN and its like, mail and
+          printing are refused always. ExcelApplication.MacroSheetStepLimit and a token end what does not end, and
+          RunsMacroSheets turns all of it off. A run is one step of the history. Sheets.Add and Workbooks.Add make
+          the international kind as well (type 4). Checked by small macro-sheets and the questions in
+          questions/vba/macrorest (1,025 of 1,050 answers about them as Excel gives them). Missing: the
+          commands of charts, pivot tables, menus and toolbars, DIALOG.BOX, and the forms of commands that open
+          Excel's own dialogs (FORMULA.FIND?); these raise an error that names them.
         office: >-
-          Formulas are shown in the language of Excel and struck through while the workbook calculates by hand. One is
-          calculated when it is entered, and afterwards only by Range.Calculate.
+          Formulas are shown in the language of Excel and struck through while the workbook calculates by hand. A
+          question or a function of worksheets is calculated when it is entered, a command or a call of a macro is
+          not: it is FALSE until it runs. y=5 typed without an equals sign gives a name its value and stays shown that
+          way (bx in files). An IF of a block is TRUE; FOR leaves the first value too much; a missing argument is
+          #N/A, and a text for a number #VALUE!. HALT ends the macro of a module that called, too, with error 40040. A
+          command that fails is #VALUE!, and with ERROR(FALSE) the macro goes on. Application.Run gives whole numbers
+          back as Double. !B2 is the cell of the active sheet, and only macro sheets and names may have it. Macros
+          hear that a macro sheet was made, and of nothing else that happens on it (NewSheet, but no Activate, Change or
+          SelectionChange). Excel
+          refuses a name with GET.CELL when it is given with A1 cells (error 1004) and takes it with R1C1 cells; here
+          both are taken.
 
   - id: richvalue
     title: Rich values
@@ -4915,8 +4945,16 @@ areas:
           src/FreeSlate/Vba (Syntax, Compiling, Runtime), the objects are in src/FreeSlate/Xlsx/Vba. Checked by
           XlsxCheck vba (51 modules with Excel's answers in tests/corpus/xlsx/questions/vba/vbaexcel1 and vbaexcel2),
           vba-members (what of the library is done), vba-corpus (what the programs of the collections use of it) and
-          small vba-excel. Missing: the editor's objects (VBProject and what is in it), custom XML parts, document
-          inspectors, Range.AutoFormat, pictures of headers, and Excel 4 macro sheets, which are kept and not run. Dialogs run: the library
+          small vba-excel. The XML programs keep in customXml/ is Workbook.CustomXml (parts by number and namespace,
+          their XML, schemas; Excel's own parts are not shown) and CustomXMLParts for macros: nodes found with XPath
+          and changed, prefixes, errors, the events of the collection, and the three parts every workbook has
+          (questions/vba/macrorest: 674 of 679 answers as Excel; small custom-xml). Schemas are known by their
+          namespaces, nothing is checked against their text. Range.CopyFromRecordset takes any object of the program
+          with the members the record sets of ADO have (EOF, MoveNext, Fields with Count and Item), Modules.Add makes
+          a module as Excel 5 did, which Sheets does not count here, and Workbooks.Add makes workbooks of one chart
+          sheet or macro sheet, called like that sheet (small macro-rest). Macros of Excel 4 run as well (sheetkind.macroSheets), and dialog
+          sheets are shown (sheetkind.dialogSheets). Missing: document inspectors, Range.AutoFormat and pictures of
+          headers. Dialogs run: the library
           of Microsoft Forms with its 29 classes (1,034 members, three of them refused), the controls as they work,
           the painter and what the mouse and the keys do are in
           src/FreeSlate/Vba/Dialogs, for every program of Office. A host gets a FormWindow (IVbaHost.ShowForm), draws
@@ -4939,7 +4977,13 @@ areas:
           looked at), vba-lines (2,200 of 2,209 lines written as Excel saves them), vba-parse (692 of 698 modules of
           the collections read; the others hold mistakes, or a Basic that is not Office's), vba-speed, and the steps
           vba-objects, vba-lists, vba-editor and vba-debug of small. LongPtr is LongLong; objects that hold each other
-          stay until the program is reset, as in Excel.
+          stay until the program is reset, as in Excel. Macros that write macros: where the program trusts them
+          (ExcelApplication.TrustsProjects, off as in Excel) Workbook.VBProject and Application.VBE give the project
+          with its components, the lines of their modules, the properties, the designer of a dialog with its controls,
+          the references, and the empty procedures of events (Vba/Project). What is new or changed runs at once, a
+          module that runs goes on with its old code until its last run has ended (VbaMachine.Renewing). Modules are
+          exported to and imported from the files of the host. Checked by small vba-project; the windows, bars and
+          add-ins of the editor are refused.
         office: >-
           A sheet added to a workbook with macros has no module and no code name until the editor is opened. The copy of
           a sheet that has a module gets a copy of it, named by the next free number (Data2 for Data1, Data12 for Data9

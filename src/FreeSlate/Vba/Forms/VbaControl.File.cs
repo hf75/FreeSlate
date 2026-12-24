@@ -80,7 +80,7 @@ public partial class VbaControl
     }
 
     /// <summary>The code page in which some of the texts are.</summary>
-    internal Encoding Encoding => Form?.Module.Project.Encoding ?? Encoding.Latin1;
+    internal Encoding Encoding => Form?.Module?.Project.Encoding ?? Encoding.Latin1;
 
     internal static FormLayout LayoutOf(VbaControlKind kind) => kind switch
     {

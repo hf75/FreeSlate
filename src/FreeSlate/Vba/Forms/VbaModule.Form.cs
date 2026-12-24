@@ -27,6 +27,7 @@ public sealed partial class VbaModule
                 form = VbaForm.Read(this, designer);
                 asRead = form.Write(designer.Name);
             }
+            form?.Open?.TakeOver();
             return form;
         }
     }
@@ -36,6 +37,7 @@ public sealed partial class VbaModule
     {
         get
         {
+            form?.Open?.TakeOver();
             if (form != null && form.Write(designer!.Name) is var now && !now.Same(asRead!))
                 designer = asRead = now;
             return designer;

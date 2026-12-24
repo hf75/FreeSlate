@@ -185,15 +185,16 @@ public sealed partial class Worksheet
 
     /// <summary>A typed formula in the file's notation with every at sign typed; one A1 refuses read by numbers.</summary>
     /// <exception cref="FormatException">The text is no formula.</exception>
-    string TypedForFile(string formula, int row, int column, ReferenceStyle style, Culture culture)
+    /// <param name="macros">Whether the functions of macro sheets are taken as well, which names may use as macro sheets do.</param>
+    string TypedForFile(string formula, int row, int column, ReferenceStyle style, Culture culture, bool macros = false)
     {
         try
         {
-            return Typed(formula, row, column, _ => true, out _, culture, true, style);
+            return Typed(formula, row, column, _ => true, out _, culture, true, style, macros);
         }
         catch (FormatException) when (style == ReferenceStyle.A1 && ReadsByNumbers(formula, row, column, culture))
         {
-            return Typed(formula, row, column, _ => true, out _, culture, true, ReferenceStyle.R1C1);
+            return Typed(formula, row, column, _ => true, out _, culture, true, ReferenceStyle.R1C1, macros);
         }
     }
 
@@ -288,13 +289,14 @@ public sealed partial class Worksheet
 
     /// <summary>A formula typed in the workbook's language, without its equals sign, as a file writes it; its at signs stay.</summary>
     /// <exception cref="FormatException">The text is no formula.</exception>
-    internal string AsTyped(string formula, int row, int column, ReferenceStyle style = ReferenceStyle.A1) => "=" + Typed("=" + formula, row, column, _ => true, out _, style: style);
+    internal string AsTyped(string formula, int row, int column, ReferenceStyle style = ReferenceStyle.A1, Culture? culture = null, bool macros = false) => "=" + Typed("=" + formula, row, column, _ => true, out _, culture, style: style, macros: macros);
 
     /// <summary>A typed formula in the file's notation, with the at signs a choice keeps (by their order in the text); how many there are.</summary>
-    string Typed(string formula, int row, int column, Func<int, bool> kept, out int signs, Culture? language = null, bool close = true, ReferenceStyle style = ReferenceStyle.A1)
+    string Typed(string formula, int row, int column, Func<int, bool> kept, out int signs, Culture? language = null, bool close = true, ReferenceStyle style = ReferenceStyle.A1, bool macros = false)
     {
         try
         {
+            macros |= Kind == SheetKind.Macro;
             var culture = language ?? Workbook.Culture;
             var byNumbers = style == ReferenceStyle.R1C1;
             if (Workbook.Python.Typed(formula, culture, this, row, column) is { } python)
@@ -302,10 +304,11 @@ public sealed partial class Worksheet
                 signs = 0;
                 return python;
             }
-            var parts = TypedFormula.ForFile(TypedFormula.Read(formula, row, column, culture, close, byNumbers), culture, kept,
+            var read = TypedFormula.Read(formula, row, column, culture, close, byNumbers);
+            var parts = TypedFormula.ForFile(macros ? Languages.MacroNames.Read(read, culture) : read, culture, kept,
                 (name, sheet) => Workbook.Names.Find(name, sheet == null ? this : Workbook.Sheet(sheet)) != null || sheet == null && Workbook.Tables[name] != null,
                 out signs, name => Workbook.Sheet(name)?.Name,
-                Workbook.Spelling, Place, name => Workbook.Names.Find(name, this) == null ? Workbook.Tables[name] : null, () => Workbook.Tables.At(this, row, column));
+                Workbook.Spelling, Place, name => Workbook.Names.Find(name, this) == null ? Workbook.Tables[name] : null, () => Workbook.Tables.At(this, row, column), macros);
             return FormulaWriter.Write(parts, row, column);
         }
         catch (FormulaException e)

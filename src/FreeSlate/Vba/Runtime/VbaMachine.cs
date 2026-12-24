@@ -32,7 +32,11 @@ public sealed partial class VbaMachine
     readonly List<Execution> active = [];
     Program? program;
 
-    sealed record Attached(VbaType Type, VbaObject? Document, Func<VbaMachine, VbaObject>? Create);
+    sealed record Attached(VbaType Type, VbaObject? Document, Func<VbaMachine, VbaObject>? Create)
+    {
+        /// <summary>For a dialog the controls its type knows.</summary>
+        public string Controls { get; init; } = "";
+    }
 
     /// <summary>A machine for a project.</summary>
     /// <param name="project">The project; its text is read when the first program runs.</param>

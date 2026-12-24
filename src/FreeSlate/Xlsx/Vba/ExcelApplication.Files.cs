@@ -49,13 +49,21 @@ public sealed partial class ExcelApplication
     }
 
     /// <summary>Takes in a workbook as a new one: it gets the name of a new one, whatever file it was made from.</summary>
-    async ValueTask<Workbook> AddAsync(Workbook book, int format)
+    /// <param name="word">What it is called with a number behind; null for what new workbooks are called.</param>
+    async ValueTask<Workbook> AddAsync(Workbook book, int format, string? word = null)
     {
         book.Culture = Culture;
         book.Clock = () => Host.Now;
         GiveOptions(book);
         var before = active;
         TakeIn(book, format);
+        if (word != null)
+        {
+            // A workbook of one sheet is called like the sheet (measured), and counted with those of its word.
+            made--;
+            singles[word] = singles.GetValueOrDefault(word) + 1;
+            Find(book).Name = word + singles[word].ToString(CultureInfo.InvariantCulture);
+        }
         active = before;
         await RaiseAsync(Object, "NewWorkbook", new WorkbookObject(book));
         await ActivateAsync(book);
@@ -87,10 +95,24 @@ public sealed partial class ExcelApplication
         }
         return a[0].ToInt32() switch
         {
-            -4167 => await AddAsync(1),
-            -4109 or 3 or 4 => throw ExcelErrors.NotDone("Workbooks.Add makes no sheet of this kind"),
+            -4167 => await AddAsync(Workbook.Create(Workbook.SheetWord(Culture) + "1"), 51, Workbook.SheetWord(Culture)),
+            -4109 => await AddAsync(Single(SheetKind.Chart), 51, Culture.Language.Name == "de" ? "Diagramm" : "Chart"),
+            3 or 4 => await AddAsync(Single(SheetKind.Macro, a[0].ToInt32() == 4), 51, Culture.Language.Name == "de" ? "Makro" : "Macro"),
             _ => throw ExcelErrors.MethodFailed("Add", "Workbooks"),
         };
+    }
+
+    /// <summary>How many workbooks of one sheet were made, by the word they are called with.</summary>
+    readonly Dictionary<string, int> singles = [];
+
+    /// <summary>A workbook with one sheet alone, which is no worksheet.</summary>
+    Workbook Single(SheetKind kind, bool international = false)
+    {
+        var book = Workbook.Create(Workbook.SheetWord(Culture) + "1");
+        book.Culture = Culture;
+        var sheet = Make(book, kind, null, null, international);
+        book.DeleteSheet(book.Sheets.First(s => s != sheet));
+        return book;
     }
 
     // ---- Opening
@@ -167,7 +189,7 @@ public sealed partial class ExcelApplication
         var known = Find(book);
         known.IsReadOnly = isReadOnly;
         active = before;
-        if (book.Macros != null && AutomationSecurity != 3 && Host.AllowsMacros(book, path))
+        if ((book.Macros != null || RunsMacroSheets && HasMacroSheets(book)) && AutomationSecurity != 3 && Host.AllowsMacros(book, path))
             EnableMacros(book);
         if (!shows)
             book.WindowShown = false;
@@ -196,7 +218,10 @@ public sealed partial class ExcelApplication
     /// <summary>Runs the procedure of one of the names Excel knows, where a standard module of the workbook has it.</summary>
     internal async ValueTask RunAutoAsync(Workbook book, string name)
     {
-        if (Find(book).AllowsMacros && Machine(book) is { } machine && machine.HasProcedure(name))
+        if (!Find(book).AllowsMacros)
+            return;
+        await RunSheetsAutoAsync(book, name);
+        if (Machine(book) is { } machine && machine.HasProcedure(name))
             await RunAsync(book, name, [], default);
     }
 
@@ -335,7 +360,7 @@ public sealed partial class ExcelApplication
     }
 
     /// <summary>Reads a workbook for a macro, which gets error 1004 for all that can go wrong.</summary>
-    Workbook Read(string path, string? password, CsvOptions? options, string member)
+    internal Workbook Read(string path, string? password, CsvOptions? options, string member)
     {
         var files = FilesNeeded();
         try

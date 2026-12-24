@@ -24,7 +24,8 @@ abstract class SheetObject(Worksheet sheet) : SheetPart(sheet)
     {
         t.Get("Name As String", o => o.Sheet.Name);
         t.Let("Name As String", async (o, _, value) => await o.RenameAsync(value));
-        t.Get("CodeName As String", o => o.Sheet.CodeName ?? "");
+        // A macro sheet and one with a dialog have no module (measured: 1004).
+        t.Get("CodeName As String", o => o.Sheet.Kind is SheetKind.Macro or SheetKind.Dialog ? throw ExcelErrors.Failed() : o.Sheet.CodeName ?? "");
         t.Property("_CodeName As String", o => o.Sheet.CodeName ?? "", (o, value) =>
         {
             if (o.Sheet.CodeName is { } code && o.Book.Macros?[code] is { } module)
@@ -51,7 +52,8 @@ abstract class SheetObject(Worksheet sheet) : SheetPart(sheet)
             t.Method($"Protect({Locks})", (o, a) => o.Protect(a));
         t.Method($"_Protect({Locks})", (o, a) => o.Protect(a));
         t.Method("Unprotect([Password])", (o, a) => o.Unprotect(a.Text(0)));
-        t.Get("ProtectContents As Boolean", o => o.Sheet.IsProtected && (o.Sheet.Kind != SheetKind.Chart || SheetSections.Flag(Refusals.ProtectionOf(o.Sheet), "content", false)));
+        // The file of a dialog sheet says it is protected, Excel does not (measured).
+        t.Get("ProtectContents As Boolean", o => o.Sheet.IsProtected && o.Sheet.Kind != SheetKind.Dialog && (o.Sheet.Kind != SheetKind.Chart || SheetSections.Flag(Refusals.ProtectionOf(o.Sheet), "content", false)));
         t.Get("ProtectDrawingObjects As Boolean", o => o.Sheet.IsProtected && !o.Sheet.Allowances.HasFlag(SheetAllowances.EditObjects));
         t.Get("ProtectionMode As Boolean", o => o.Sheet.IsProtected && o.Excel.IsForUsersOnly(o.Sheet));
 

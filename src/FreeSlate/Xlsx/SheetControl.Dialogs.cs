@@ -2,6 +2,12 @@ using FreeSlate.Xlsx.Objects;
 
 namespace FreeSlate.Xlsx;
 
+/// <summary>What an edit box of a dialog sheet takes, numbered as files have it.</summary>
+public enum EditInput
+{
+    Text, Integer, Number, Reference, Formula,
+}
+
 // What controls say on dialog sheets, whose macros the program runs that shows them as dialogs.
 public sealed partial class SheetControl
 {
@@ -42,10 +48,48 @@ public sealed partial class SheetControl
     void Say(string name, bool value, ControlKind kind)
     {
         Only("such setting", kind);
+        // Of the buttons one alone has the Enter key, the Esc key and F1 (measured).
+        if (value && name is "Default" or "Cancel" or "Help")
+        {
+            foreach (var other in Sheet.Drawings.Select(d => d.Control).Where(c => c is { Kind: ControlKind.Button } && c.Drawing.Number != Drawing.Number && c.Says(name)).ToList())
+                other!.Say(name, false, kind);
+        }
         Change(kept =>
         {
             kept.Shape?.Set(name, value ? [""] : null);
             kept.Changed("legacy");
         });
+    }
+
+    /// <summary>What an edit box takes: a text, a whole number, a number, cells or a formula.</summary>
+    public EditInput Input
+    {
+        get => Kind == ControlKind.EditBox && Kept.Shape?.Field("VTEdit") is [var digit and >= '0' and <= '4'] ? (EditInput)(digit - '0') : EditInput.Text;
+        set
+        {
+            Only("kind of input", ControlKind.EditBox);
+            if (!Enum.IsDefined(value))
+                throw new ArgumentOutOfRangeException(nameof(value));
+            Change(kept =>
+            {
+                kept.Shape?.Set("VTEdit", value == EditInput.Text ? null : [Int((int)value)]);
+                kept.Changed("legacy");
+            });
+        }
+    }
+
+    /// <summary>Whether a list that drops down takes a text that is none of its entries, as only one on a dialog sheet can.</summary>
+    public bool IsEditable
+    {
+        get => Kind == ControlKind.DropDown && Kept.Shape?.Field("DropStyle") == "ComboEdit";
+        set
+        {
+            Only("field for a text", ControlKind.DropDown);
+            Change(kept =>
+            {
+                kept.Shape?.Set("DropStyle", [value ? "ComboEdit" : "Combo"]);
+                kept.Changed("legacy");
+            });
+        }
     }
 }

@@ -122,8 +122,13 @@ sealed partial class Dialog : IFormSite
 
     public async ValueTask RaiseAsync(FormControl control, string name, params VbaValue[] arguments)
     {
-        if (!IsLoaded)
+        if (!IsLoaded || Design != null)
             return;
+        if (Heard is { } heard)
+        {
+            await heard(control, name);
+            return;
+        }
         if (control.Kind == VbaControlKind.Page)
         {
             // The events of a page are the multipage's, with the number of the page.
@@ -164,6 +169,8 @@ sealed partial class Dialog : IFormSite
     {
         if (!IsLoaded)
             throw FormErrors.Raise(FormErrors.Gone);
+        if (Design != null)
+            throw VbaErrors.Raise(VbaErrors.NoSuchMember);
         var isModal = mode.IsMissing ? ShowsModal : all.Machine.Region.ToLong(mode) switch { 0 => false, 1 => true, _ => throw VbaErrors.Invalid() };
         if (IsVisible)
         {

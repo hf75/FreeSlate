@@ -41,6 +41,7 @@ public sealed partial class Worksheet
             SetValue(row, column, CellValue.Empty);
             return;
         }
+        text = Assigned(text, given.Culture);
         if (IsGivenFormula(text))
         {
             GiveFormula(row, column, ReadGiven(text, row, column, given), given.Dynamic);
@@ -51,6 +52,17 @@ public sealed partial class Worksheet
         SetValue(row, column, value);
         if (given.Culture.EntryFormat(shape) is { } code)
             Bring(row, column, kind, Brought(shape), code, given.Culture);
+    }
+
+    /// <summary>
+    /// A text entered on a macro sheet that gives a name a value, without an equals sign before it: width=5. Excel shows it that way (measured); here it becomes =SET.NAME("width",5),
+    /// which does the same. The text itself where it is no such thing.
+    /// </summary>
+    string Assigned(string text, Culture culture)
+    {
+        if (Kind != SheetKind.Macro || text.IndexOf('=') is not (> 0 and var sign) || sign == text.Length - 1 || !Xlsx.Formulas.MacroSheetText.Name(text.AsSpan(0, sign).TrimEnd()))
+            return text;
+        return $"={Languages.MacroNames.ShownName("SET.NAME", culture)}(\"{text[..sign].TrimEnd()}\"{culture.ListSeparator}{text[(sign + 1)..]})";
     }
 
     /// <summary>Whether a text a program gives is a formula: an equals sign begins it, and something follows (measured: "=" alone and " =1" are texts).</summary>

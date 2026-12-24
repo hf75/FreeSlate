@@ -264,6 +264,8 @@ public sealed partial class Worksheet
                 parts = new OwnTableNames(own.Name).Of(parts);
             if (formula.Text.Contains('['))
                 parts = Workbook.WithPaths(parts);
+            if (Kind == SheetKind.Macro)
+                parts = Languages.MacroNames.Shown(parts, culture);
             return FormulaWriter.Show(parts, r, c, culture, plain ? Workbook.Calculator.Cuts(parts, this, r, c) : null, style == ReferenceStyle.R1C1);
         }
     }

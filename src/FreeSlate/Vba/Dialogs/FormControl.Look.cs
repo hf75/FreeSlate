@@ -76,7 +76,9 @@ sealed partial class FormControl
     /// <summary>Takes over what was designed, with all it holds. Nothing is raised.</summary>
     internal void Begin(VbaControl design)
     {
-        var from = new Designed(design);
+        var from = new Values(design);
+        if (Dialog is { Design: not null })
+            Designed = design;
         Name = design.Name;
         // A dialog's own texts and places stand with its window.
         if (Kind != VbaControlKind.Form && !design.IsAlone)
@@ -116,22 +118,26 @@ sealed partial class FormControl
         Tabs?.Begin(design, from);
         foreach (var inner in design.Controls)
         {
-            if (inner.Kind == VbaControlKind.Other)
-                continue;
-            var control = new FormControl(Site, inner.Kind) { Holder = this };
-            if (inner.Kind == VbaControlKind.Page)
-                control.Tab = Tabs!.Items[Controls.Count];
-            Controls.Add(control);
-            if (Site is Dialog dialog)
-                control.Number = dialog.NextNumber();
-            control.Begin(inner);
-            if (control.Tab != null)
-                control.Tab.Page = control;
+            if (inner.Kind != VbaControlKind.Other)
+                Take(inner, inner.Kind == VbaControlKind.Page ? Tabs!.Items[Controls.Count] : null, Controls.Count);
         }
     }
 
+    /// <summary>Takes over a control that was designed in this one; a page with its tab.</summary>
+    internal FormControl Take(VbaControl design, FormTab? tab = null, int at = -1)
+    {
+        var control = new FormControl(Site, design.Kind) { Holder = this, Tab = tab };
+        Controls.Insert(at < 0 ? Controls.Count : at, control);
+        if (Site is Dialog dialog)
+            control.Number = dialog.NextNumber();
+        control.Begin(design);
+        if (tab != null)
+            tab.Page = control;
+        return control;
+    }
+
     /// <summary>The properties of a designed control with the values it has where the kind has no such property.</summary>
-    internal readonly struct Designed(VbaControl design)
+    internal readonly struct Values(VbaControl design)
     {
         public int Number(string name, int other = 0) => design.HasProperty(name) && design[name] is int value ? value : other;
 

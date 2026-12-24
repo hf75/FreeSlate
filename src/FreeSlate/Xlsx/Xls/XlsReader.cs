@@ -656,6 +656,9 @@ sealed partial class XlsReader
         if (marker is >= 1 and <= 255)
         {
             supBook.Path = record.XLUnicodeStringNoCch(marker);
+            // The sheet that is active, whichever it is: !A1 (measured).
+            if (supBook.Path == "\0")
+                supBook.Kind = 3;
             for (var i = 0; i < sheets && record.Remaining >= 3; i++)
                 supBook.Sheets.Add(record.XLUnicodeString());
         }
@@ -773,7 +776,8 @@ sealed partial class XlsReader
         var flags = record.U16();
         name.Hidden = (flags & 0x0001) != 0;
         name.Function = (flags & 0x0002) != 0;
-        name.Macro = (flags & 0x0004) != 0 || (flags & 0x0008) != 0;
+        name.VisualBasic = (flags & 0x0004) != 0;
+        name.Macro = (flags & 0x0008) != 0;
         name.BuiltIn = (flags & 0x0020) != 0;
         name.Group = (flags >> 6) & 0x3F;
         name.Published = (flags & 0x2000) != 0;

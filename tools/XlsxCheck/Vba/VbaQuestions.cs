@@ -243,7 +243,7 @@ public sealed class VbaAskCommand : ICheckCommand
                     if (!excel.Broken)
                         continue;
                     // A program that does not compile or hangs takes its Excel with it: another goes on behind it. One at which Excel fell over is asked once more.
-                    var compiled = said.Count == 0 || !MacroSession.IsCompileError(said[^1]["failed: ".Length..]);
+                    var compiled = said.Count == 0 || !said[^1].StartsWith("failed: ", StringComparison.Ordinal) || !MacroSession.IsCompileError(said[^1]["failed: ".Length..]);
                     if (compiled && !twice && said.Count > 0)
                         answers.Remove(rest[said.Count - 1].Function);
                     else if (compiled)

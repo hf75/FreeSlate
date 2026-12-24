@@ -149,7 +149,9 @@ sealed partial class RangeObject
         return text!.Length > LongestShown ? text[..LongestShown] : text;
     }
 
-    string Shown(int row, int column) => sheet.MergedRange(row, column) is { } merged && (merged.Row != row || merged.Column != column) ? "" : sheet.Text(row, column);
+    string Shown(int row, int column) => sheet.MergedRange(row, column) is { } merged && (merged.Row != row || merged.Column != column) ? ""
+        // Macro sheets show what stands in their cells (measured).
+        : sheet.Kind == SheetKind.Macro && sheet.HasFormula(row, column) ? sheet.FormulaLocal(row, column) ?? "" : sheet.Text(row, column);
 
     // ---- Written
 

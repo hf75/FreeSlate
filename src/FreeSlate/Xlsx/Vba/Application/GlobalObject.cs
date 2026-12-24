@@ -63,12 +63,12 @@ sealed class GlobalObject(ExcelApplication excel) : ExcelObject
         t.Get("Toolbars As Toolbars", o => new ToolbarsObject(o.Excel));
         t.Get("Assistant As Assistant", o => new AssistantObject(o.Excel));
         t.Get("Modules As Sheets", o => new SheetsObject(Front(o, "Modules"), SheetGroup.Modules));
-        t.Get("ActiveDialog As DialogSheet", _ => VbaValue.Nothing);
+        t.Get("ActiveDialog As DialogSheet", o => o.Excel.ShownDialogs is [.., var shown] ? new DialogSheetObject(shown.Sheet) : VbaValue.Nothing);
 
         // Talking to other programs as Windows 3 did.
         t.Get("DDEAppReturnCode As Long", _ => 0);
         t.Refused("DDEExecute, DDEInitiate, DDEPoke, DDERequest, DDETerminate", "there are no other programs here");
-        t.Harmless("ActiveDialog, DDEAppReturnCode");
+        t.Harmless("DDEAppReturnCode");
     }
 
     static Workbook Front(ExcelObject o, string member) => o.Excel.ActiveWorkbook ?? throw ExcelErrors.ObjectFailed(member, o is GlobalObject ? "Global" : "Application");

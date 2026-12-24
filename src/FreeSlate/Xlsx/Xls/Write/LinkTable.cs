@@ -253,6 +253,9 @@ sealed class LinkTable
                 case FormulaTables.LinkKind.Own:
                     output.Begin(Rt.SupBook).U16(book.Sheets.Count).U16(0x0401).End();
                     break;
+                case FormulaTables.LinkKind.Same:
+                    output.Begin(Rt.SupBook).U16(0).U16(1).U16(0).End();
+                    break;
                 case FormulaTables.LinkKind.AddIn:
                     output.Begin(Rt.SupBook).U16(1).U16(0x3A01).End();
                     // The functions of the analysis add-in, built in since Excel 2007, stand under the names they have in
@@ -367,11 +370,11 @@ sealed class LinkTable
                 FormulaTables.NameKind.Undefined => new([], []),
                 _ => new FormulaTokens([0x1C, 0x1D], []),
             };
-            var markup = name.Defined?.Markup;
+            var markup = name.Defined?.Said();
             bool Has(string attribute) => (string?)markup?.Attribute(attribute) is "1" or "true";
             var flags = name.Kind switch { FormulaTables.NameKind.Future => 0x0B, FormulaTables.NameKind.Parameter => 0x09, _ => 0 };
             flags |= (name.Defined is { Hidden: true } ? 0x0001 : 0) | (builtIn >= 0 ? 0x0020 : 0)
-                | (Has("function") ? Has("xlm") || !Has("vbProcedure") ? 0x000A : 0x0002 : 0) | (Has("vbProcedure") ? 0x000C : 0) | (Has("xlm") ? 0x0008 : 0)
+                | (Has("function") ? 0x0002 : 0) | (Has("vbProcedure") ? 0x0004 : 0) | (Has("xlm") ? 0x0008 : 0)
                 | (Has("publishToServer") ? 0x2000 : 0) | (Has("workbookParameter") ? 0x4000 : 0);
             var group = markup == null ? 0 : Whole(markup, "functionGroupId") ?? 0;
             var text = builtIn >= 0 ? ((char)builtIn).ToString() : Short(name.Name);
