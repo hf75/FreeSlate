@@ -332,7 +332,16 @@ abstract partial class SheetPainter
     protected static RgbColor Rgb(uint rgb) => new((rgb >> 16 & 0xFF) / 255.0, (rgb >> 8 & 0xFF) / 255.0, (rgb & 0xFF) / 255.0);
 
     /// <summary>A color of the workbook, or the one given where it names none (automatic) or one not known.</summary>
-    protected RgbColor Color(StyleColor? color, RgbColor otherwise) => color is { } c && styles.Resolve(c) is { } rgb ? Rgb(rgb) : otherwise;
+    protected RgbColor Color(StyleColor? color, RgbColor otherwise) => blackened ? Ink : color is { } c && styles.Resolve(c) is { } rgb ? Rgb(rgb) : otherwise;
+
+    /// <summary>
+    /// Whether the texts and the lines of cells are black whatever their formats say: on a page that prints in black and white. The
+    /// fills, data bars, icons, sparklines, pictures and check boxes of cells are not there then, nor in a draft (<see cref="bare"/>).
+    /// </summary>
+    protected bool blackened;
+
+    /// <summary>Whether cells show their texts alone, without any of that.</summary>
+    protected bool bare;
 
     protected void Rect(double x, double y, double width, double height) => Rect(x, y, width, height, RgbColor.Black);
 

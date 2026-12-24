@@ -115,6 +115,9 @@ abstract class SheetDevice
     /// <summary>Whether the sheet is printed: objects that do not print with it are left out.</summary>
     public virtual bool OnPaper => true;
 
+    /// <summary>Whether the sheet prints in black and white (PageSetup.BlackAndWhite, see <see cref="Printing.BlackShapes"/>).</summary>
+    public virtual bool BlackAndWhite => false;
+
     /// <summary>Whether a row takes no room: it is hidden, or has no height of its own in a sheet that hides such rows.</summary>
     protected bool IsHidden(Row? row) => row != null && (row.Flags & RowFlags.Hidden) != 0 || (row == null || double.IsNaN(row.Height)) && rowsHidden;
 
@@ -138,7 +141,7 @@ abstract class SheetDevice
     /// </summary>
     public string Written(int row, int column) =>
         Sheet.FormulaLocal(row, column) is { Length: > 0 } formula ? formula
-        : Sheet[row, column] is { Kind: ValueKind.Number } value ? Sheet.Workbook.Culture.General(value.Number, 21) : Sheet.Text(row, column, 100);
+        : Sheet[row, column] is { Kind: ValueKind.Number } value ? Sheet.Workbook.Culture.General(value.Number, 21) : OnPaper ? Text(row, column) : Sheet.Text(row, column, 100);
 
     /// <summary>A column's own width in pixels at 100 percent; twice as much in a sheet that shows its formulas (measured).</summary>
     protected int Pixels(int column) => Formulas ? 2 * Sheet.ColumnPixels(column) : Sheet.ColumnPixels(column);

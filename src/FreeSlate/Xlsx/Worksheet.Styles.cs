@@ -385,6 +385,17 @@ public sealed partial class Worksheet
         return format;
     }
 
+    /// <summary>The color a cell's number format gives what the cell shows ([Red] for what is negative, say); null for none.</summary>
+    internal StyleColor? NamedColor(int row, int column)
+    {
+        ref readonly var cell = ref Cells.Find(row, column);
+        if (Unsafe.IsNullRef(in cell) || FormatOf(cell.Value, row, column, Workbook.Styles.CellFormat(FormatIndex(row, column))) is not { NamesColors: true } format)
+            return null;
+        // A logical value has the color of the first section, though it is shown as it is (w-draft).
+        var value = cell.Kind == ValueKind.Logical ? CellValue.From(1) : RichShown.Of(cell.Value, Workbook.Culture);
+        return format.Format(value, Workbook.Culture, Workbook.Date1904).Color is { } color ? StyleColor.FromPalette(color.Index + 7) : null;
+    }
+
     /// <summary>What a value shows in a cell before the column's width decides about it: the text of its number format, whole.</summary>
     internal FormattedValue Whole(in CellValue value, int row, int column) =>
         FormatOf(value, row, column, Workbook.Styles.CellFormat(FormatIndex(row, column))) is { } format

@@ -698,11 +698,15 @@ areas:
         elements: [x:pageMargins, x:pageSetup, x:printOptions, x:pageSetUpPr]
         priority: P1
         difficulty: 2
-        status: partial
+        status: done
         strategy: >-
           Read and set (Worksheet.PageSetup): paper, orientation, scale, fit to pages, margins, centering, page
           order, first page number, gridlines, headings, laid out as Excel 16 prints them (tools/XlsxCheck print).
           Notes print as they are shown or on pages of their own at the end (Printing/NotePages, n-notes, n-notes-end).
+          In black and white cells have no fills, data bars, icons, sparklines, pictures and check boxes, their texts
+          and lines are black, shapes white with black lines and letters, pictures and charts gray (Printing/BlackShapes,
+          w-black); a draft has the texts alone, in their colors, and the pages it would have with its objects (w-draft);
+          errors print as they are, not at all, as two dashes or as #N/A (w-errors).
 
       - id: sheet.headerFooter
         title: Headers and footers

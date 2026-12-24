@@ -155,7 +155,7 @@ public static partial class PrintReference
             if (File.Exists(layout))
                 File.Delete(layout);
             // Formulas over entities and pictures print as #VALUE! and struck out until Excel has calculated them itself.
-            if (Path.GetFileName(path).StartsWith("v-", StringComparison.Ordinal))
+            if (Path.GetFileName(path) is { } name && (name.StartsWith("v-", StringComparison.Ordinal) || name.StartsWith("w-", StringComparison.Ordinal)))
                 app.Calculate();
             try
             {

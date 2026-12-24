@@ -41,7 +41,8 @@ sealed class HeaderPictures
             : [new ImageItem(picture.Uri, x * 96 / 72, y * 96 / 72, width * 96 / 72, height * 96 / 72)];
 
     /// <summary>The pictures of a sheet's drawing for its headers and footers, none where it has none or they cannot be read.</summary>
-    public static HeaderPictures Read(Worksheet sheet, string? relationship)
+    /// <param name="black">Whether the sheet prints in black and white: then they are gray.</param>
+    public static HeaderPictures Read(Worksheet sheet, string? relationship, bool black = false)
     {
         var result = new HeaderPictures();
         var package = sheet.Workbook.Package;
@@ -76,6 +77,8 @@ sealed class HeaderPictures
                 fill.Element(Ns.A + "blip")!.AddFirst(new XElement(Ns.A + "clrChange",
                     new XElement(Ns.A + "clrFrom", Rgb()), new XElement(Ns.A + "clrTo", Rgb(new XElement(Ns.A + "alpha", new XAttribute("val", 0))))));
             }
+            if (black)
+                BlackShapes.Gray(fill.Element(Ns.A + "blip")!);
             var plain = fill.Element(Ns.A + "srcRect") == null && !fill.Element(Ns.A + "blip")!.HasElements;
             if (!plain)
                 result.changed ??= SheetDrawings.Of(sheet, link.Target);

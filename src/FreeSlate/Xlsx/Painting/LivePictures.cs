@@ -20,6 +20,9 @@ sealed class LiveNesting
 
     int depth, painted;
 
+    /// <summary>Whether the page the pictures are on prints in black and white, and their cells with it.</summary>
+    public bool BlackAndWhite { get; init; }
+
     public bool Enter()
     {
         if (depth == Deepest || painted == Most)
