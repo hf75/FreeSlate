@@ -113,7 +113,7 @@ sealed partial class OdsReader
             var folder = ((string?)held.Attribute(OdsNs.XLinkNs + "href") ?? "").TrimEnd('/');
             if (folder.StartsWith("./", StringComparison.Ordinal))
                 folder = folder[2..];
-            if (folder.Length > 0 && package.TryRead(folder + "/content.xml") is { } content && OdsChartReader.Add(sheet, content, (x, y, width, height), renamed, ByExcel) is { } chart)
+            if (folder.Length > 0 && package.TryRead(folder + "/content.xml") is { } content && OdsChartReader.Add(sheet, content, package.TryRead(folder + "/styles.xml"), (x, y, width, height), renamed, ByExcel) is { } chart)
                 return chart.Drawing;
         }
         foreach (var held in frame.Elements(OdsNs.XDraw + "image"))

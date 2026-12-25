@@ -101,12 +101,12 @@ sealed partial class OdsWriter
             case DrawingKind.Chart when drawing.Chart is { } chart:
                 {
                     var number = (++objects).ToString(CultureInfo.InvariantCulture);
-                    if (OdsChartWriter.Write(book, chart, drawing.Width, drawing.Height) is not { } content)
+                    if (OdsChartWriter.Write(book, chart, drawing.Width, drawing.Height) is not var (content, named))
                         return;
                     var folder = "Object " + number;
                     files.Add((folder + "/", [], "application/vnd.oasis.opendocument.chart"));
                     files.Add((folder + "/content.xml", content, "text/xml"));
-                    files.Add((folder + "/styles.xml", OdsChartWriter.Styles(), "text/xml"));
+                    files.Add((folder + "/styles.xml", named, "text/xml"));
                     Place("draw:frame", GraphicStyle(" draw:stroke=\"none\" draw:fill=\"none\""));
                     Box();
                     output.Start("draw:object").Attr("xlink:href", "./" + folder).Attr("xlink:type", "simple").Attr("xlink:show", "embed").Attr("xlink:actuate", "onLoad").End();

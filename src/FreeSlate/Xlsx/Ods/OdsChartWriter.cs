@@ -15,9 +15,9 @@ sealed class OdsChartWriter
 {
     readonly Workbook book;
     readonly Chart chart;
-    readonly Markup styles = Markup.Piece(), data = Markup.Piece();
+    readonly Markup styles = Markup.Piece(), data = Markup.Piece(), named = Markup.Piece();
     readonly OdsNumberStyles numbers;
-    int count;
+    int count, gradients;
 
     OdsChartWriter(Workbook book, Chart chart)
     {
@@ -25,8 +25,14 @@ sealed class OdsChartWriter
         numbers = new OdsNumberStyles(data, book.Culture, book.Styles);
     }
 
-    public static byte[]? Write(Workbook book, Chart chart, double width, double height) =>
-        chart.Groups.Count == 0 || Class(chart.Groups[0].Kind) == null ? null : new OdsChartWriter(book, chart).Content(width, height);
+    /// <summary>The chart's document and its named styles, a part of its own Excel takes no chart without (measured).</summary>
+    public static (byte[] Content, byte[] Styles)? Write(Workbook book, Chart chart, double width, double height)
+    {
+        if (chart.Groups.Count == 0 || Class(chart.Groups[0].Kind) == null)
+            return null;
+        var writer = new OdsChartWriter(book, chart);
+        return (writer.Content(width, height), Document("office:document-styles").Start("office:styles").Raw(writer.named.Written).ToArray());
+    }
 
     /// <summary>OpenDocument's class for a kind of chart, null for those it has none for.</summary>
     static string? Class(ChartKind kind) => kind switch
@@ -57,7 +63,7 @@ sealed class OdsChartWriter
         var whole = Style($" chart:three-dimensional=\"{Word(Says(kind, "3D") || kind is ChartKind.Surface or ChartKind.SurfaceWireframe)}\"{(kind == ChartKind.Column3DDeep ? " chart:deep=\"true\"" : "")} chart:vertical=\"{Word(Horizontal(kind))}\" chart:stacked=\"{Word(stacked)}\" chart:percentage=\"{Word(percent)}\" chart:include-hidden-cells=\"{Word(chart.ShowsHiddenCells)}\""
             + $" chart:treat-empty-cells=\"{chart.EmptyCells switch { EmptyCells.Zero => "use-zero", EmptyCells.Connect => "ignore", _ => "leave-gap" }}\"", Area(chart.Look, 0xFFFFFF, true), Font(chart.Text, 10));
         body.Start("office:chart").Start("chart:chart").Attr("chart:class", Class(kind)).Attr("svg:width", OdsWriter.Points(width)).Attr("svg:height", OdsWriter.Points(height)).Attr("chart:style-name", whole);
-        if (chart.Title is { Length: > 0 } title)
+        if (chart.ShowsTitle && chart.TitleShown is { Length: > 0 } title)
             Title(body, title, chart.TitleText, 14);
         if (chart.Legend is { } place)
         {
@@ -89,9 +95,6 @@ sealed class OdsChartWriter
             document.Attr("xmlns:" + prefix, uri);
         return document.Attr("office:version", "1.3");
     }
-
-    /// <summary>The document's named styles: there are none, but Excel takes no chart whose document lacks the part (measured).</summary>
-    public static byte[] Styles() => Document("office:document-styles").Start("office:styles").ToArray();
 
     static bool Horizontal(ChartKind kind) => kind is >= ChartKind.Bar and <= ChartKind.Bar3DPercent;
 
@@ -193,8 +196,8 @@ sealed class OdsChartWriter
         }
         if (round && series.Explosion > 0)
             said.Append($" chart:pie-offset=\"{series.Explosion.ToString(CultureInfo.InvariantCulture)}\"");
-        var look = lines ? (series.Look.Lined || kind != ChartKind.Scatter ? $" draw:stroke=\"solid\" svg:stroke-width=\"{OdsWriter.Points(series.Look.LineWidth)}\" svg:stroke-color=\"{OdsWriter.Hex(color)}\"" : " draw:stroke=\"none\"")
-            + $" draw:fill=\"solid\" draw:fill-color=\"{OdsWriter.Hex(color)}\"" : $" draw:fill=\"solid\" draw:fill-color=\"{OdsWriter.Hex(color)}\" draw:stroke=\"none\"";
+        var look = lines ? (series.Look.Lined || kind != ChartKind.Scatter ? Line(series.Look, color) : " draw:stroke=\"none\"") + $" draw:fill=\"solid\" draw:fill-color=\"{OdsWriter.Hex(color)}\""
+            : Fill(series.Look, color) + (series.Look is { Lined: true, LineColor: not null } edged ? Line(edged, color) : " draw:stroke=\"none\"");
         body.Start("chart:series").Attr("chart:style-name", Style(said.ToString(), look, "")).Attr("chart:values-cell-range-address", values)
             .Attr("chart:class", Class(kind)).Attr("chart:attached-axis", group.OnSecondAxis ? "secondary-y" : round ? null : "primary-y");
         if (Cells(series.NameFormula) is { } named)
@@ -284,14 +287,41 @@ sealed class OdsChartWriter
         return name;
     }
 
-    string Area(ShapeLook look, uint? usual, bool framed)
-    {
-        var fill = look.Fill is { } own ? book.Styles.Resolve(own) : look.Filled ? usual : null;
-        return (fill is { } color ? $" draw:fill=\"solid\" draw:fill-color=\"{OdsWriter.Hex(color)}\"" : " draw:fill=\"none\"") + (framed ? Line(look, 0xD9D9D9) : " draw:stroke=\"none\"");
-    }
+    string Area(ShapeLook look, uint? usual, bool framed) => Fill(look, usual) + (framed ? Line(look, 0xD9D9D9) : " draw:stroke=\"none\"");
 
     string Line(ShapeLook look, uint usual) => !look.Lined ? " draw:stroke=\"none\""
-        : $" draw:stroke=\"solid\" svg:stroke-width=\"{OdsWriter.Points(look.LineWidth)}\" svg:stroke-color=\"{OdsWriter.Hex(look.LineColor is { } own && book.Styles.Resolve(own) is { } color ? color : usual)}\"";
+        : $" draw:stroke=\"solid\" svg:stroke-width=\"{OdsWriter.Points(look.LineWidth)}\" svg:stroke-color=\"{OdsWriter.Hex(look.LineColor is { } own && book.Styles.Resolve(own) is { } color ? color : usual)}\""
+            + (look.LineTransparency is > 0 and var through ? $" svg:stroke-opacity=\"{Share(1 - through)}\"" : "");
+
+    static string Share(double share) => Math.Round(share * 100).ToString(CultureInfo.InvariantCulture) + "%";
+
+    /// <summary>
+    /// How a part is filled: with a color, with colors that go over into one another, of which OpenDocument tells the first and the
+    /// last, or with the color a pattern has from afar.
+    /// </summary>
+    string Fill(ShapeLook look, uint? usual)
+    {
+        uint? Seen(StyleColor? color) => color is { } own ? book.Styles.Resolve(own) : null;
+        var fill = look.Fill is { } plain ? Seen(plain) : look.Pattern is { } pattern && Seen(pattern.Foreground) is { } fore && Seen(pattern.Background) is { } back ? Mixed(fore, back) : look.Filled ? usual : null;
+        var through = look.Filled && look.Transparency is > 0 and var some ? $" draw:opacity=\"{Share(1 - some)}\"" : "";
+        if (look.Gradient is { Stops.Count: > 1 } gradient && Seen(gradient.Stops[0].Color) is { } first && Seen(gradient.Stops[^1].Color) is { } last)
+        {
+            var name = "g" + (++gradients).ToString(CultureInfo.InvariantCulture);
+            // Angles are tenths of a degree against the clock, from above down at 0; around a point the color at the edge comes first (measured in files of Excel).
+            named.Start("draw:gradient").Attr("draw:name", name).Attr("draw:style", !gradient.Path ? "linear" : look.Round ? "radial" : "rectangular");
+            if (gradient.Path)
+                named.Attr("draw:cx", Share((gradient.Left + 1 - gradient.Right) / 2)).Attr("draw:cy", Share((gradient.Top + 1 - gradient.Bottom) / 2));
+            else
+                named.Attr("draw:angle", ((int)Math.Round((450 - gradient.Degree) % 360 * 10)).ToString(CultureInfo.InvariantCulture));
+            named.Attr("draw:start-color", OdsWriter.Hex(gradient.Path ? last : first)).Attr("draw:end-color", OdsWriter.Hex(gradient.Path ? first : last))
+                .Attr("draw:start-intensity", "100%").Attr("draw:end-intensity", "100%").End();
+            return $" draw:fill=\"gradient\" draw:fill-gradient-name=\"{name}\" draw:fill-color=\"{OdsWriter.Hex(Mixed(first, last))}\"" + through;
+        }
+        return fill is { } color ? $" draw:fill=\"solid\" draw:fill-color=\"{OdsWriter.Hex(color)}\"" + through : " draw:fill=\"none\"";
+    }
+
+    /// <summary>The color halfway between two.</summary>
+    static uint Mixed(uint one, uint other) => ((one & 0xFEFEFE) >> 1) + ((other & 0xFEFEFE) >> 1);
 
     string Font(ChartText text, double usual)
     {

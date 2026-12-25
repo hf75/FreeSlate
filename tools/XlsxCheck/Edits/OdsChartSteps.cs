@@ -1,0 +1,49 @@
+using FreeSlate;
+using FreeSlate.Xlsx;
+using FreeSlate.Xlsx.Styles;
+
+namespace XlsxCheck.Edits;
+
+/// <summary>Charts in OpenDocument: what they are filled with, how far one sees through, and the title Excel makes, there and back.</summary>
+public sealed class OdsChartSteps : SmallSteps
+{
+    public override string Name => "looks of charts in .ods";
+
+    static string Told(GradientFill? fill) => fill == null ? "none"
+        : (fill.Path ? $"around {fill.Left:0.##} {fill.Top:0.##}" : $"at {fill.Degree:0.##}") + ": " + string.Join(" ", fill.Stops.Select(s => $"{s.Position:0.##} {s.Color.Argb & 0xFFFFFF:X6}"));
+
+    public override void Run(string folder)
+    {
+        var file = Path.Combine(folder, "charts.ods");
+        var (red, blue) = (StyleColor.FromRgb(0xFF0000), StyleColor.FromRgb(0x0000FF));
+        GradientFill[] fills = [.. new double[] { 0, 30, 90, 135, 270 }.Select(degree => new GradientFill { Degree = degree, Stops = [new(0, red), new(1, blue)] }), new() { Path = true, Left = 0.2, Right = 0.8, Top = 0.7, Bottom = 0.3, Stops = [new(0, red), new(1, blue)] }];
+        using (var book = Workbook.Create("Plan"))
+        {
+            var sheet = book.Sheets[0];
+            for (var i = 0; i < 4; i++)
+                (sheet[i, 0], sheet[i, 1], sheet[i, 2]) = ("row " + i, 3 + i * 2, 9 - i);
+            foreach (var fill in fills)
+                sheet.AddChart(ChartKind.Column, "A1:C4", 150, 10, 200, 150).Look.Gradient = fill;
+            var chart = sheet.AddChart(ChartKind.Column, "A1:C4", 150, 10, 200, 150);
+            chart.Style = 209;
+            chart.Look.Fill = blue;
+            chart.Look.Transparency = 0.7;
+            chart.Series[0].Look.Pattern = new PatternFill(ShapePattern.WideDiagonalUp, red, StyleColor.FromRgb(0xFFFFFF));
+            chart.Series[1].Look.Gradient = fills[2];
+            book.Save(file);
+        }
+        using (var book = Workbook.Open(file))
+        {
+            var charts = book.Sheets[0].Charts.ToList();
+            Is("charts", fills.Length + 1, charts.Count);
+            for (var i = 0; i < fills.Length; i++)
+                Is($"gradient {i + 1}", Told(fills[i]), Told(charts[i].Look.Gradient));
+            var last = charts[^1];
+            Is("title", "Chart Title", last.Title);
+            Is("seen through", (0.7, 0x0000FFu), (Math.Round(last.Look.Transparency, 2), last.Look.Fill!.Value.Argb & 0xFFFFFF));
+            // OpenDocument has no patterns: the color one has from afar stands for it.
+            Is("pattern", 0xFE7F7Fu, (last.Series[0].Look.Fill?.Argb ?? 0) & 0xFFFFFF);
+            Is("gradient of a series", Told(fills[2]), Told(last.Series[1].Look.Gradient));
+        }
+    }
+}

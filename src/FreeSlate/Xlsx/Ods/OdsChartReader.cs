@@ -15,6 +15,7 @@ sealed class OdsChartReader
     static readonly XNamespace C = OdsNs.Chart;
 
     readonly Dictionary<string, (Dictionary<string, string> Chart, Dictionary<string, string> Graphic, Dictionary<string, string> Text)> styles = new(StringComparer.Ordinal);
+    readonly Dictionary<string, XElement> gradients = new(StringComparer.Ordinal);
     readonly Worksheet sheet;
     readonly XElement chart;
     readonly Dictionary<string, string> renamed;
@@ -22,9 +23,14 @@ sealed class OdsChartReader
     /// <summary>Whether Excel wrote the file: it writes the places of bubbles across before those up, against the standard (ODF 1.3 part 3, 11.13).</summary>
     readonly bool acrossFirst;
 
-    OdsChartReader(Worksheet sheet, XElement root, XElement chart, Dictionary<string, string> renamed, bool acrossFirst)
+    OdsChartReader(Worksheet sheet, XElement root, XElement? named, XElement chart, Dictionary<string, string> renamed, bool acrossFirst)
     {
         (this.sheet, this.chart, this.renamed, this.acrossFirst) = (sheet, chart, renamed, acrossFirst);
+        foreach (var gradient in (named?.Elements(OdsNs.XOffice + "styles") ?? []).Concat(root.Elements(OdsNs.XOffice + "automatic-styles")).Elements(OdsNs.XDraw + "gradient"))
+        {
+            if ((string?)gradient.Attribute(OdsNs.XDraw + "name") is { } name)
+                gradients[name] = gradient;
+        }
         foreach (var style in root.Elements(OdsNs.XOffice + "automatic-styles").Elements(OdsNs.XStyle + "style"))
         {
             Dictionary<string, string> Said(string kind) => style.Elements(OdsNs.XStyle + kind).Attributes().Where(a => !a.IsNamespaceDeclaration)
@@ -34,12 +40,18 @@ sealed class OdsChartReader
         }
     }
 
+    /// <param name="styles">The document's named styles, which say the gradients.</param>
     /// <param name="renamed">The sheets the workbook names otherwise than the file.</param>
-    public static Chart? Add(Worksheet sheet, byte[] content, (double Left, double Top, double Width, double Height) box, Dictionary<string, string> renamed, bool byExcel)
+    public static Chart? Add(Worksheet sheet, byte[] content, byte[]? styles, (double Left, double Top, double Width, double Height) box, Dictionary<string, string> renamed, bool byExcel)
     {
-        using var reader = OdsPackage.Reader(content);
-        var root = XDocument.Load(reader).Root!;
-        return root.Element(OdsNs.XOffice + "body")?.Element(OdsNs.XOffice + "chart")?.Element(C + "chart") is { } chart ? new OdsChartReader(sheet, root, chart, renamed, byExcel).Make(box) : null;
+        static XElement Root(byte[] part)
+        {
+            using var reader = OdsPackage.Reader(part);
+            return XDocument.Load(reader).Root!;
+        }
+        var root = Root(content);
+        return root.Element(OdsNs.XOffice + "body")?.Element(OdsNs.XOffice + "chart")?.Element(C + "chart") is { } chart
+            ? new OdsChartReader(sheet, root, styles is { Length: > 0 } ? Root(styles) : null, chart, renamed, byExcel).Make(box) : null;
     }
 
     (Dictionary<string, string> Chart, Dictionary<string, string> Graphic, Dictionary<string, string> Text) Style(XElement? element) =>
@@ -223,15 +235,12 @@ sealed class OdsChartReader
             axis.Labels = TickLabels.None;
         axis.GridLines = from.Elements(C + "grid").Any(g => (string?)g.Attribute(C + "class") != "minor");
         axis.MinorGridLines = from.Elements(C + "grid").Any(g => (string?)g.Attribute(C + "class") == "minor");
-        if (axis.GridLines && Paint(Style(from.Elements(C + "grid").First(g => (string?)g.Attribute(C + "class") != "minor")).Graphic.GetValueOrDefault("stroke-color")) is { } grid)
-            axis.GridLineLook.LineColor = grid;
+        foreach (var grid in from.Elements(C + "grid"))
+            Stroke((string?)grid.Attribute(C + "class") == "minor" ? axis.MinorGridLineLook : axis.GridLineLook, Style(grid).Graphic);
         TickMarks Marks(string which) => (Yes(said, $"tick-marks-{which}-inner"), Yes(said, $"tick-marks-{which}-outer")) switch { (true, true) => TickMarks.Cross, (true, _) => TickMarks.Inside, (_, true) => TickMarks.Outside, _ => TickMarks.None };
         axis.MajorTicks = Marks("major");
         axis.MinorTicks = Marks("minor");
-        if (graphic.GetValueOrDefault("stroke") == "none")
-            axis.Look.Lined = false;
-        else if (Paint(graphic.GetValueOrDefault("stroke-color")) is { } color)
-            axis.Look.LineColor = color;
+        Stroke(axis.Look, graphic);
         Write(axis.Text, from);
         // What only an axis of numbers has; the others refuse it.
         Try(() => axis.Reversed = Yes(said, "reverse-direction"));
@@ -265,6 +274,10 @@ sealed class OdsChartReader
         var lines = part.Class is "chart:line" or "chart:scatter" or "chart:radar";
         if (Paint(lines ? graphic.GetValueOrDefault("stroke-color") ?? graphic.GetValueOrDefault("fill-color") : graphic.GetValueOrDefault("fill-color")) is { } color)
             series.Color = color;
+        if (lines)
+            Seen(series.Look, graphic);
+        else if (graphic.GetValueOrDefault("fill") != "none")
+            Try(() => Fill(series.Look, graphic));
         if (lines && said.GetValueOrDefault("symbol-type") is { } symbol)
         {
             series.Marker = symbol == "none" ? MarkerSymbol.None : symbol != "named-symbol" ? MarkerSymbol.Automatic : said.GetValueOrDefault("symbol-name") switch
@@ -310,8 +323,8 @@ sealed class OdsChartReader
             {
                 var place = at;
                 var look = Style(point);
-                if (Paint(look.Graphic.GetValueOrDefault("fill-color")) is { } own)
-                    Try(() => series.Point(place).Look.Fill = own);
+                if (look.Graphic.ContainsKey("fill-gradient-name") || look.Graphic.ContainsKey("fill-color"))
+                    Try(() => Fill(series.Point(place).Look, look.Graphic));
                 if (part.Class is "chart:circle" or "chart:ring" && Number(look.Chart.GetValueOrDefault("pie-offset")) is > 0 and { } alone)
                     Try(() => series.Point(place).Explosion = (int)Math.Min(alone, 400));
             }
@@ -332,18 +345,66 @@ sealed class OdsChartReader
             text.Italic = slant is "italic" or "oblique";
         if (Paint(said.GetValueOrDefault("color")) is { } color)
             text.Color = color;
+        if (said.GetValueOrDefault("font-family")?.Split(',')[0].Trim().Trim('\'', '"') is { Length: > 0 } family && family != sheet.Workbook.Styles.MinorFont)
+            text.FontName = family;
     }
 
-    static void Fill(ShapeLook look, Dictionary<string, string> graphic)
+    void Fill(ShapeLook look, Dictionary<string, string> graphic)
     {
         if (graphic.GetValueOrDefault("fill") == "none")
             look.Filled = false;
+        else if (graphic.GetValueOrDefault("fill") == "gradient" && gradients.GetValueOrDefault(graphic.GetValueOrDefault("fill-gradient-name") ?? "") is { } named && Gradient(named) is { } gradient)
+        {
+            look.Gradient = gradient;
+            look.Round = (string?)named.Attribute(OdsNs.XDraw + "style") is "radial" or "ellipsoid";
+        }
         else if (Paint(graphic.GetValueOrDefault("fill-color")) is { } color)
             look.Fill = color;
+        if (Share(graphic.GetValueOrDefault("opacity")) is < 1 and var seen && (look.Fill != null || look.Gradient != null))
+            look.Transparency = 1 - Math.Max(0, seen);
+        Stroke(look, graphic);
+    }
+
+    static double? Share(string? text) => text?.EndsWith('%') == true ? Number(text[..^1]) / 100 : null;
+
+    /// <summary>A line's color, its width and how far one sees through it.</summary>
+    static void Stroke(ShapeLook look, Dictionary<string, string> graphic)
+    {
         if (graphic.GetValueOrDefault("stroke") == "none")
             look.Lined = false;
-        else if (graphic.GetValueOrDefault("stroke") == "solid" && Paint(graphic.GetValueOrDefault("stroke-color")) is { } line)
+        else if (Paint(graphic.GetValueOrDefault("stroke-color")) is { } line)
+        {
             look.LineColor = line;
+            Seen(look, graphic);
+        }
+    }
+
+    static void Seen(ShapeLook look, Dictionary<string, string> graphic)
+    {
+        if (OdsUnits.Points(graphic.GetValueOrDefault("stroke-width")) is > 0 and <= 1584 and var width)
+            look.LineWidth = width;
+        if (Share(graphic.GetValueOrDefault("stroke-opacity")) is < 1 and var seen)
+            look.LineTransparency = 1 - Math.Max(0, seen);
+    }
+
+    /// <summary>
+    /// Colors that go over into one another: in a line at an angle in tenths of a degree against the clock, or in degrees where it says so,
+    /// from above down at 0, or around a point with the color of the edge first. A border keeps the first color for its share.
+    /// </summary>
+    static GradientFill? Gradient(XElement gradient)
+    {
+        string? Said(string name) => (string?)gradient.Attribute(OdsNs.XDraw + name);
+        if (Paint(Said("start-color")) is not { } start || Paint(Said("end-color")) is not { } end)
+            return null;
+        var border = Math.Clamp(Share(Said("border")) ?? 0, 0, 0.99);
+        var angle = Said("angle") is { } text ? text.EndsWith("deg", StringComparison.Ordinal) ? Number(text[..^3]) : Number(text) / 10 : 0;
+        var turned = ((90 - (angle ?? 0)) % 360 + 360) % 360;
+        if (Said("style") is "linear" or null)
+            return new GradientFill { Degree = turned, Stops = border > 0 ? [new(0, start), new(border, start), new(1, end)] : [new(0, start), new(1, end)] };
+        if (Said("style") == "axial")
+            return new GradientFill { Degree = turned, Stops = [new(0, start), new(0.5, end), new(1, start)] };
+        var (x, y) = (Math.Clamp(Share(Said("cx")) ?? 0.5, 0, 1), Math.Clamp(Share(Said("cy")) ?? 0.5, 0, 1));
+        return new GradientFill { Path = true, Left = x, Right = 1 - x, Top = y, Bottom = 1 - y, Stops = border > 0 ? [new(0, end), new(1 - border, start), new(1, start)] : [new(0, end), new(1, start)] };
     }
 
     /// <summary>Addresses of cells as a chart names them (Sheet1!$B$2:$B$7, areas apart in brackets); null where they are none of the workbook's.</summary>

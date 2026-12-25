@@ -193,6 +193,37 @@ public sealed partial class ShapeLook
         }
     }
 
+    /// <summary>How far one sees through the line, from 0 to 1; a line without a color of its own keeps its style's.</summary>
+    internal double LineTransparency
+    {
+        get => Math.Clamp(1 - (Editing.SheetSections.Number(Colors(FillOf(Line)).FirstOrDefault()?.Element(A + "alpha"), "val") ?? 100000) / 100000, 0, 1);
+        set
+        {
+            if (Colors(FillOf(Line)).ToList() is not { Count: > 0 } colors || value == LineTransparency)
+                return;
+            change(() =>
+            {
+                foreach (var color in colors)
+                {
+                    color.Elements().Where(e => e.Name.LocalName is "alpha" or "alphaMod" or "alphaOff").Remove();
+                    if (value > 0)
+                        color.Add(new XElement(A + "alpha", new XAttribute("val", ((long)Math.Round((1 - value) * 100000)).ToString(CultureInfo.InvariantCulture))));
+                }
+            });
+        }
+    }
+
+    /// <summary>Whether the colors of a gradient from a point lie around it in circles, not in rectangles.</summary>
+    internal bool Round
+    {
+        get => (string?)FillOf(Properties)?.Element(A + "path")?.Attribute("path") == "circle";
+        set
+        {
+            if (value != Round && FillOf(Properties)?.Element(A + "path") is { } path)
+                change(() => path.SetAttributeValue("path", value ? "circle" : "rect"));
+        }
+    }
+
     static IEnumerable<XElement> Colors(XElement? fill) => fill?.Name.LocalName switch
     {
         "solidFill" => fill.Elements(),
