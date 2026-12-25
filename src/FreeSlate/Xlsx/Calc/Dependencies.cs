@@ -359,8 +359,6 @@ sealed class Dependencies
             if (string.Equals(name.Name, node.Name, StringComparison.OrdinalIgnoreCase) && name.Parts is { } parts)
                 Collect(parts.Root, reads, depth + 1);
         }
-        if (node.Sheet == null && book.Tables[node.Name] is { } table)
-            reads.Items.Add(new Item(null, null, null, new StructuredReference { Table = table.Name }));
     }
 
     (Worksheet Sheet, Worksheet? Last, RangeRef Range)? Resolve(in Item item, Worksheet sheet, int row, int column)

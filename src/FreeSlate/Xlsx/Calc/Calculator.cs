@@ -289,9 +289,16 @@ sealed partial class Calculator
         journal?.Calculating = true;
         try
         {
+            if (!Frozen)
+            {
+                foreach (var sheet in Book.Sheets.Where(s => s.HasCells))
+                    sheet.Load();
+                Remember();
+            }
             Pass();
             circles = looped is { Count: > 0 };
             Loops();
+            bare = null;
             if (tables)
             {
                 Tables();
@@ -304,7 +311,7 @@ sealed partial class Calculator
         {
             moved.Clear();
             journal?.Calculating = false;
-            (Gathers, awaiting) = (false, null);
+            (Gathers, awaiting, bare) = (false, null, null);
         }
     }
 
@@ -519,12 +526,15 @@ sealed partial class Calculator
         if ((cell.Flags & CellFlags.Busy) != 0)
         {
             Circular++;
-            touched = true;
+            if (keeping == null)
+                touched = true;
+            else if (closing.Add((sheet, Grid.Key(row, column))) && cell.Kind == ValueKind.Empty)
+                Store(sheet, row, column, Value.Of(0));
             return;
         }
         if ((cell.Flags & CellFlags.Dirty) == 0 || part != null && Stands(sheet, row, column))
             return;
-        if (looped != null && looped.Contains((sheet, Grid.Key(row, column))))
+        if (Left(looped) || Left(keeping))
         {
             touched = true;
             return;
@@ -549,7 +559,15 @@ sealed partial class Calculator
         // A cell an array formula fills: that formula is calculated, which gives the cell its value.
         cell.Flags &= ~CellFlags.Dirty;
         if (sheet.Filling(row, column) is var (first, array, _) && array != null && (first.Row != row || first.Column != column))
+        {
             Demand(sheet, first.Row, first.Column);
+            // The formula is left for the circles: whoever reads the cell next has to know that too.
+            (row, column) = (first.Row, first.Column);
+            if (Left(looped) || Left(keeping))
+                Flag(sheet, row, column, dirty: true);
+        }
+
+        bool Left(HashSet<(Worksheet, long)>? circles) => circles != null && circles.Contains((sheet, Grid.Key(row, column)));
     }
 
     void Calculate(Worksheet sheet, int row, int column)
@@ -591,15 +609,15 @@ sealed partial class Calculator
                         (looped ??= []).Add((sheet, Grid.Key(row, column)));
                         loop = true;
                     }
-                    else if (Available(evaluator))
-                        Store(sheet, row, column, value);
-                    else
-                        Nameless(evaluator, sheet, new RangeRef(row, column, row, column));
+                    else if (keeping != null && (touched || closing.Contains((sheet, Grid.Key(row, column)))))
+                        loop = Stays(sheet, row, column);
+                    else if (Available(evaluator, sheet, row, column))
+                        Store(sheet, row, column, evaluator.Unknown ? Nameless(sheet, value) : value);
                 }
                 else if (array.Dynamic)
                     loop = Spill(evaluator, sheet, row, column, array, parts.Root);
                 else
-                    Fill(evaluator, sheet, row, column, array, parts.Root);
+                    loop = Fill(evaluator, sheet, row, column, array, parts.Root);
                 if (outside != null && !evaluator.AsksOutside)
                     outside.Forget((sheet, Grid.Key(row, column)));
                 Calculated++;
@@ -655,16 +673,21 @@ sealed partial class Calculator
 
     /// <summary>
     /// The formulas that lead back to themselves, and those that read them, after the rest: with iterative calculation
-    /// off they hold 0, as Excel's do; on, they are calculated over and over as Excel does it (measured), at most
-    /// <see cref="Workbook.MaxIterations"/> times until no number among them changes by <see cref="Workbook.MaxChange"/>
-    /// or more, each from the values the others have just then, the sheets from the last to the first and the cells
-    /// of a sheet row by row.
+    /// on they are calculated over and over as Excel does it (measured), at most <see cref="Workbook.MaxIterations"/>
+    /// times until no number among them changes by <see cref="Workbook.MaxChange"/> or more, each from the values the
+    /// others have just then, the sheets from the last to the first and the cells of a sheet row by row; for what they
+    /// hold with it off see <see cref="Once"/>.
     /// </summary>
     void Loops()
     {
         if (looped is not { Count: > 0 } found || Frozen)
             return;
         looped = null;
+        if (!Book.Iterate)
+        {
+            Once(found);
+            return;
+        }
         var order = new List<(Worksheet Sheet, int Row, int Column)>(found.Count);
         foreach (var (sheet, key) in found)
             order.Add((sheet, (int)(key >> 14), (int)(key & 0x3FFF)));
@@ -674,12 +697,6 @@ sealed partial class Calculator
             ref var cell = ref sheet.Cells.Result(row, column);
             if (!Unsafe.IsNullRef(in cell))
                 cell.Flags &= ~CellFlags.Dirty;
-        }
-        if (!Book.Iterate)
-        {
-            foreach (var (sheet, row, column) in order)
-                Store(sheet, row, column, Value.Of(0));
-            return;
         }
         var (most, least) = (Book.MaxIterations, Book.MaxChange);
         Iterated = found;
@@ -712,32 +729,23 @@ sealed partial class Calculator
         }
     }
 
-    /// <summary>
-    /// What a formula leaves that cannot be calculated for a function nobody knows: #NAME? in its cells that have no
-    /// value from the file to keep; FALSE on a macro sheet, where most are commands (measured with ECHO(FALSE) and RETURN(A1)).
-    /// </summary>
-    void Nameless(Evaluator evaluator, Worksheet sheet, RangeRef range)
-    {
-        if (!evaluator.Unknown)
-            return;
-        for (var r = range.Row; r <= range.LastRow; r++)
-        {
-            for (var c = range.Column; c <= range.LastColumn; c++)
-            {
-                if (!sheet.Cells.TryGet(r, c, out var held) || held.Kind == ValueKind.Empty)
-                    Store(sheet, r, c, sheet.Kind == SheetKind.Macro ? Value.Of(false) : Value.BadName);
-            }
-        }
-    }
+    /// <summary>What a formula that calls a function nobody knows leaves in a cell: what came out; FALSE on a macro sheet, where most are commands (measured with ECHO(FALSE) and RETURN(A1)).</summary>
+    static Value Nameless(Worksheet sheet, in Value value) => sheet.Kind == SheetKind.Macro ? Value.Of(false) : value;
 
-    bool Available(Evaluator evaluator)
+    /// <summary>
+    /// Whether a cell takes what its formula came to: not where the engine cannot calculate it, and where the formula calls
+    /// a function nobody knows only if the cell has no value from the file to keep.
+    /// </summary>
+    bool Available(Evaluator evaluator, Worksheet sheet, int row, int column)
     {
-        if (!evaluator.Unavailable)
+        if (!evaluator.Unavailable && !evaluator.Unknown)
             return true;
         Kept++;
         Count(evaluator.Missing ?? "?");
-        return false;
+        return !evaluator.Unavailable && IsVacant(sheet, row, column);
     }
+
+    static bool IsVacant(Worksheet sheet, int row, int column) => !sheet.Cells.TryGet(row, column, out var held) || held.Kind == ValueKind.Empty;
 
     void Count(string what)
     {
@@ -788,18 +796,26 @@ sealed partial class Calculator
     /// <summary>
     /// An array formula entered for a range: its result is spread over the range (one value fills it, a single row or
     /// column repeats, cells the result does not reach show #N/A). Where the formula took values by the cell's place
-    /// in the range, every cell is calculated on its own.
+    /// in the range, every cell is calculated on its own. True where it leads back to itself, or reads what does, and is
+    /// kept for the circles; one a circle comes back to is stored all the same (as in files with such formulas).
     /// </summary>
-    void Fill(Evaluator evaluator, Worksheet sheet, int row, int column, ArrayFormula array, Node root)
+    bool Fill(Evaluator evaluator, Worksheet sheet, int row, int column, ArrayFormula array, Node root)
     {
         var range = array.Range;
         evaluator.Begin(sheet, row, column, FormulaKind.Array, range);
         var value = evaluator.Run(root);
-        if (!Available(evaluator))
+        if (touched && !Book.Iterate)
         {
-            Nameless(evaluator, sheet, range);
+            if (keeping != null)
+                return Stays(sheet, row, column);
+            (looped ??= []).Add((sheet, Grid.Key(row, column)));
+            return true;
+        }
+        var (known, vacant) = (!evaluator.Unknown, Available(evaluator, sheet, row, column));
+        if (evaluator.Unavailable || known && !vacant)
+        {
             Unmark(sheet, range);
-            return;
+            return false;
         }
         var placed = evaluator.Placed;
         for (var r = range.Row; r <= range.LastRow; r++)
@@ -819,10 +835,14 @@ sealed partial class Calculator
                 var item = value.IsArray ? value.Array.Spread(dr, dc) : value;
                 if ((dr | dc) != 0)
                     Join(sheet, r, c);
-                Store(sheet, r, c, Evaluator.Finish(item));
+                if (known)
+                    Store(sheet, r, c, Evaluator.Finish(item));
+                else if (IsVacant(sheet, r, c))
+                    Store(sheet, r, c, Nameless(sheet, Evaluator.Finish(item)));
                 sheet.Cells.Result(r, c).Flags &= ~CellFlags.Dirty;
             }
         }
+        return false;
     }
 
     /// <summary>Makes a cell one of those an array formula fills, before it is given its first result.</summary>
@@ -858,18 +878,24 @@ sealed partial class Calculator
         evaluator.Begin(sheet, row, column, FormulaKind.Dynamic);
         var value = evaluator.Run(root);
         var before = array.Range;
-        if (touched && !sweeping && !value.IsArray && before.IsSingleCell)
+        if (touched && !sweeping && (!Book.Iterate || !value.IsArray && before.IsSingleCell))
         {
-            // A formula of one value that leads back to itself, or reads one that does: kept for the loops.
+            // A formula that leads back to itself, or reads one that does: kept for the loops, with iterative calculation on where it has one value.
             (looped ??= []).Add((sheet, Grid.Key(row, column)));
             return true;
         }
-        if (!Available(evaluator))
+        if (keeping != null && (touched || closing.Contains((sheet, Grid.Key(row, column)))))
         {
-            Nameless(evaluator, sheet, new RangeRef(row, column, row, column));
+            Flag(sheet, row, column, dirty: false);
+            return Stays(sheet, row, column);
+        }
+        if (!Available(evaluator, sheet, row, column))
+        {
             Unmark(sheet, before);
             return false;
         }
+        if (evaluator.Unknown)
+            value = Nameless(sheet, value);
         var here = new RangeRef(row, column, row, column);
         var target = here;
         if (value.IsArray)
@@ -884,27 +910,7 @@ sealed partial class Calculator
         {
             spillsMoved = true;
             moved.Add((sheet, before.Union(target)));
-            var cells = sheet.Cells;
-            for (var r = before.Row; r <= Math.Min(before.LastRow, cells.RowCount - 1); r++)
-            {
-                if (cells.Edit(r) is not { } old)
-                    continue;
-                var i = old.Find(before.Column);
-                for (i = i < 0 ? ~i : i; i < old.Count && old.Cells[i].Column <= before.LastColumn; i++)
-                {
-                    ref var cell = ref old.Cells[i];
-                    if (target.Contains(r, cell.Column) || (cell.Flags & CellFlags.ArrayPart) == 0)
-                        continue;
-                    cell.Flags &= ~(CellFlags.ArrayPart | CellFlags.Dirty);
-                    if (cell.Kind != ValueKind.Empty)
-                    {
-                        (cell.Kind, cell.Number, cell.Item) = (ValueKind.Empty, 0, null);
-                        sheet.Touch();
-                    }
-                }
-            }
-            sheet.Arrays[Grid.Key(row, column)] = array with { Range = target };
-            sheet.Touch();
+            Move(sheet, row, column, array, target);
         }
         if (!value.IsArray)
         {
@@ -923,6 +929,32 @@ sealed partial class Calculator
             }
         }
         return false;
+    }
+
+    /// <summary>A dynamic array fills other cells than before: those it leaves are empty again.</summary>
+    static void Move(Worksheet sheet, int row, int column, ArrayFormula array, RangeRef target)
+    {
+        var (cells, before) = (sheet.Cells, array.Range);
+        for (var r = before.Row; r <= Math.Min(before.LastRow, cells.RowCount - 1); r++)
+        {
+            if (cells.Edit(r) is not { } old)
+                continue;
+            var i = old.Find(before.Column);
+            for (i = i < 0 ? ~i : i; i < old.Count && old.Cells[i].Column <= before.LastColumn; i++)
+            {
+                ref var cell = ref old.Cells[i];
+                if (target.Contains(r, cell.Column) || (cell.Flags & CellFlags.ArrayPart) == 0)
+                    continue;
+                cell.Flags &= ~(CellFlags.ArrayPart | CellFlags.Dirty);
+                if (cell.Kind != ValueKind.Empty)
+                {
+                    (cell.Kind, cell.Number, cell.Item) = (ValueKind.Empty, 0, null);
+                    sheet.Touch();
+                }
+            }
+        }
+        sheet.Arrays[Grid.Key(row, column)] = array with { Range = target };
+        sheet.Touch();
     }
 
     /// <summary>Whether a cell in the way of a dynamic array holds something of its own.</summary>
