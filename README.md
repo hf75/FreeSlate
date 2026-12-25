@@ -1,37 +1,43 @@
 # FreeSlate
 
-FreeSlate renders PowerPoint presentations (`.pptx`) and Word documents (`.docx`) as a single, self-contained HTML
-document that looks like Office's own rendering — slide by slide and page by page, pixel by pixel. Presentations play
-their slide show with its transitions, animations and media in any modern browser; Word documents are laid out into
-pages by FreeSlate's own layout engine the way Word prints them. It is written in C# for .NET 10, runs on Windows,
-Linux and macOS, and does not depend on Office.
+FreeSlate opens, shows, edits and saves PowerPoint, Word and Excel files and reads PDF, without Office. It is a library
+for .NET 10, written in C#, for Windows, Linux and macOS, under the [MIT License](LICENSE).
 
-Excel workbooks have an engine of their own: FreeSlate opens `.xlsx`, `.xlsm`, `.xlsb`, `.xls` and `.ods` files,
-calculates their formulas, shows and prints their sheets, runs their macros and queries, and changes and saves them as
-Excel does. It is meant as the engine behind the window of a spreadsheet program; see
-[Working with workbooks](docs/workbooks.md) and [Macros, queries, data models](docs/macros-queries-models.md).
+![One slide with charts, gradients, shadows and reflections, drawn by PowerPoint at the left and by FreeSlate at the right](docs/pictures/slide.png)
 
-The [PDF importer](docs/pdf.md) opens static PDF pages in the viewer and exposes them as vector scenes, self-contained
-HTML, text, glyph positions and document metadata. The engine includes its own PDF parser and interpreter.
-Use **PDF-Optionen** for outlines, layers and AcroForm values. **Ctrl+F** searches extracted PDF text.
-Under **Dokument**, select a saved revision to check it or save an exact copy. Earlier versions can expose deleted data.
-For imported PDFs, the optional **mit Lesezeichen und internen Links** export rebuilds local navigation for PDF 1.7 and 2.0.
-Use **PDF-Optionen → Dokument → PDF prüfen** for diagnostics. Static PDF exports offer 1.7 and 2.0.
-The [ISO 32000 coverage report](docs/pdf-conformance.md) lists the implemented checks, test evidence and remaining gaps.
+- **Presentations** (`.pptx`) become a self-contained HTML document with their whole slide show in it, pictures or a
+  PDF. Text, shapes and slides can be changed.
+- **Word documents** (`.docx`) are laid out into pages by an engine of FreeSlate's own, lines and pages breaking where
+  Word breaks them, as HTML, pictures or PDF. They can be written and edited, with tracked changes if wanted.
+- **Excel workbooks** (`.xlsx`, `.xlsm`, `.xlsb`, `.xls`, `.ods`) are calculated, shown, printed, changed and saved as
+  Excel does it, their macros, queries and data models included.
+- **PDF files** are read, as pages to show, as HTML and as text, and their forms can be filled in.
 
 The goal is fidelity, not approximation: every rule the engine follows was measured against PowerPoint, Word and
 Excel. The test suite renders each slide with PowerPoint and each page with Word, renders them with FreeSlate and
 compares the images; what Excel calculates, shows and does to a workbook is asked of Excel and held against the engine.
+Changes are made as Office makes them, and what was not changed is saved as it was.
 
-FreeSlate also opens documents for editing: text, paragraphs and their formatting, tracked changes, and on slides
-shapes and slides, each change made as Word and PowerPoint make it and saved with every untouched byte as it was, also
-in Word documents of thousands of pages. It is meant to grow into the foundation of an open document editor.
+FreeSlate is the engine for programs that show, convert, fill in, check or edit Office files. The
+[presenter](#presenting), the [viewer](#the-viewer) and the [editor](#the-editor) in this repository show what can be
+built on it.
+
+## Side by side
+
+Each picture shows one file twice, by Office at the left and by FreeSlate at the right, on one computer with the same
+fonts, and nothing is retouched. Above it is PowerPoint's own picture of a slide beside FreeSlate's HTML in Chrome; here
+Word's PDF beside FreeSlate's, and Excel's window beside FreeSlate's. The files lie [beside the pictures](docs/pictures).
+
+![A page with two columns, a chart, a formula, a table and text around a circle, laid out by Word at the left and by FreeSlate at the right](docs/pictures/document.png)
+
+![A sheet with colored cells, sparklines, data bars and three charts, shown by Excel at the left and by FreeSlate at the right](docs/pictures/workbook.png)
+
+The arrows in the workbook differ on purpose: FreeSlate draws icons of its own instead of copying Excel's.
 
 ## Status
 
 | | |
 |---|---|
-| PDF | Import, search, layer controls, form filling and static export. See [measurements and limitations](docs/pdf.md) and the [feature catalog](catalog/features/pdf.json). |
 | PowerPoint features | 146 of 146 features of the [PowerPoint feature catalog](catalog/features/pptx.md) implemented; all 1,653 elements a PPTX file can contain are assigned to a feature |
 | Word features | 194 of 194 features of the [Word feature catalog](catalog/features/docx.md) implemented; all 2,093 elements a DOCX file can contain are assigned to a feature |
 | Excel features | 279 of 293 features of the [Excel feature catalog](catalog/features/xlsx.md) implemented, 13 in part, 1 kept in the file without being shown; all 2,030 elements an XLSX file can contain are assigned to a feature |
@@ -41,16 +47,16 @@ in Word documents of thousands of pages. It is meant to grow into the foundation
 | Fidelity, workbooks | 1,974 of 1,981 workbooks from LibreOffice, Apache POI, ClosedXML, PhpSpreadsheet and others give Excel's results in every cell, the last digits aside; printed pages score **97.7 %** over 1,184 pages in 178 workbooks, all broken into pages as by Excel; on the screen **90.5 %** of the small tiles 59 workbooks were cut into lie on the pixels Excel puts them on |
 | Fidelity, formulas | Excel's answers were given alike, the last digits aside, to 116,650 of 116,896 questions about functions, operators and conversions, and to 102,515 of the 102,516 cases of the public [spreadsheet benchmark](https://github.com/GRID-is/spreadsheet-benchmark) (commit 7b6278e, run by ourselves; 102,281 at the first run, before the differences were looked into) |
 | Fidelity, macros and models | Excel's answers were given alike to 69,512 of 71,138 questions about VBA, its dialogs and Excel's objects, to 13,335 of 13,511 about the query language M and to 13,496 of 13,544 about DAX |
+| PDF | Import, search, layer controls, form filling and static export. See [measurements and limitations](docs/pdf.md) and the [feature catalog](catalog/features/pdf.json). |
 
 The score of a slide or page is the share of its content pixels that match the Office rendering within a small
 tolerance (see [Measuring fidelity](docs/fidelity.md)). Decks of other projects include deliberately broken and exotic
 files, which is why their average is lower. What Word pages lose is mostly anti-aliasing: Word prints text with the
 fonts' hinting, FreeSlate draws glyph outlines; the lines and glyphs stand where Word puts them.
 
-## What it renders
+## What it covers
 
 ### Presentations
-
 
 - **Slides and structure**: masters, layouts, placeholders and their inheritance, themes and theme overrides, color
   mapping, backgrounds, headers and footers, sections, custom shows, hidden slides, speaker notes, comments.
@@ -74,6 +80,8 @@ fonts' hinting, FreeSlate draws glyph outlines; the lines and glyphs stand where
 - **Slide show**: the player embedded in the document runs transitions (classic, 2010, 2013 and morph),
   entrance, emphasis, exit and motion path animations with their timing and triggers, media playback, hyperlinks,
   action buttons and zoom objects.
+- **Editing**: text and its formatting, shapes and text boxes (added, moved, sized, taken away), slides (added,
+  duplicated, moved, taken away), each step with undo and redo.
 
 ### Word documents
 
@@ -91,6 +99,10 @@ fonts' hinting, FreeSlate draws glyph outlines; the lines and glyphs stand where
 - **Review**: comments and tracked changes, as Word prints without markup (all changes accepted) or, as an option,
   with markup: changes in their authors' colors, change bars, and comments and formatting changes in balloons beside
   the page.
+- **Editing**: text and paragraphs with their formatting and styles, lists, tables, pictures and text boxes, headers and
+  footers, footnotes and endnotes, comments, sections and page settings, form fields, citations and bibliographies,
+  document properties, labels and envelopes, each step with undo and redo; changes of text and its formatting are
+  tracked where wanted.
 
 ### Workbooks
 
@@ -110,6 +122,16 @@ fonts' hinting, FreeSlate draws glyph outlines; the lines and glyphs stand where
 - **Queries and models**: Power Query's language M, connections and "Refresh All"; data models with measures in DAX,
   cube functions and pivot tables that ask them.
 
+### PDF files
+
+- **Reading**: pages as vector scenes, as self-contained HTML and as text with the place of every glyph, outlines,
+  optional layers, form fields, metadata and the revisions saved in a file, by a parser and an interpreter of
+  FreeSlate's own.
+- **Writing**: static copies of all or some pages in PDF 1.7 or 2.0, with their bookmarks and links or a password where
+  wanted.
+- **More**: the [guide](docs/pdf.md), and the [ISO 32000 coverage report](docs/pdf-conformance.md), which lists the
+  implemented checks, the test evidence and the remaining gaps.
+
 The feature catalogs ([PowerPoint](catalog/features/pptx.md), [Word](catalog/features/docx.md),
 [Excel](catalog/features/xlsx.md)) document every feature with the Office behavior that was measured for it.
 
@@ -122,6 +144,41 @@ additionally need a web view (WebView2 on Windows).
 git clone https://github.com/hf75/FreeSlate.git
 cd FreeSlate
 dotnet build FreeSlate.slnx -c Release
+```
+
+There is no package yet; a program refers to a project here: to `FreeSlate.Skia` if it makes pictures and PDF files (the
+engine comes along), else to `src/FreeSlate/FreeSlate.csproj`.
+
+```sh
+dotnet add reference ../FreeSlate/src/FreeSlate.Skia/FreeSlate.Skia.csproj
+```
+
+On Linux the program also needs HarfBuzz's native library, which does not come along by itself yet, and Skia needs the
+system's `libfontconfig1`, which small container images lack:
+
+```sh
+dotnet add package HarfBuzzSharp.NativeAssets.Linux --version 14.2.1.301
+```
+
+### Fonts
+
+Slides, pages and sheets look as in Office where the computer has their fonts. For computers without them
+[`src/FreeSlate.Editor/Fonts`](src/FreeSlate.Editor/Fonts/README.md) holds free fonts (SIL Open Font License) that two
+projects, [open-metric-fonts](https://github.com/open-metric-fonts/open-metric-fonts) and
+[Compatifont](https://github.com/compatifont/compatifont), made to the widths of 191 Office families, Aptos, Calibri,
+Cambria, Arial and Times New Roman among them. Where an original is missing, its metric twin stands in for it, and lines
+and pages break where they do with the original: of 385 documents and decks laid out with the originals and with the
+twins alone, 379 have every character in the same place. An original that is there always goes first.
+
+Copy the families you need to where the system keeps its fonts (`~/.local/share/fonts` on Linux), or name a folder:
+
+```csharp
+using FreeSlate;
+using FreeSlate.Fonts;
+
+// First the folders of installed fonts, which a browser finds by their names, then those whose fonts go into the HTML.
+var fonts = new FontLocator(["/usr/share/fonts"], ["fonts"]);
+DocxConverter.ToFile("report.docx", "report.html", fonts: fonts);
 ```
 
 ### Converting a presentation
@@ -147,10 +204,6 @@ PptxConverter.ToFile("deck.pptx", "deck.html", embeddedFontsFirst: true);
 
 // Format chart numbers and dates for another culture (PowerPoint uses the system's regional format).
 PptxConverter.ToFile("deck.pptx", "deck.html", culture: new System.Globalization.CultureInfo("en-US"));
-
-// Look for fonts in other directories.
-var fonts = new FreeSlate.Fonts.FontLocator(["/usr/share/fonts", "/home/me/fonts"], []);
-PptxConverter.ToFile("deck.pptx", "deck.html", fonts: fonts);
 ```
 
 ### Converting a Word document
@@ -168,7 +221,7 @@ DocxConverter.ToFile("report.docx", "report-markup.html", markup: true);
 The options of `PptxConverter` for passwords, fonts and the regional format (`password`, `fonts`, `culture`) work
 for Word documents too; the culture also chooses the language of the markup balloons (German or English).
 
-### Exporting PDF
+### Pictures and PDF
 
 ```csharp
 using FreeSlate.Skia;
@@ -182,11 +235,13 @@ using (var pdf = File.Create("deck.pdf"))
 // For archiving: PDF/A-2b (XMP metadata, an sRGB output intent).
 using (var pdf = File.Create("report-archive.pdf"))
     PdfExport.FromDocx("report.docx", pdf, archive: true);
+// A slide or a page as a picture, here at twice its size.
+File.WriteAllBytes("slide-1.png", SkiaScene.Png(PptxConverter.ToScenes("deck.pptx")[0], scale: 2));
 ```
 
 `FreeSlate.Skia` draws what the converters lay out (`DocxConverter.ToScenes`, `PptxConverter.ToScenes`: one scene of
-typed items per page or slide) on any Skia canvas, as PNG (`SkiaScene.Png`) or as PDF (`SkiaScene.Pdf`). The PDF is not
-tagged: SkiaSharp hands Skia no structure tree.
+typed items per page or slide) on any Skia canvas (`SkiaScene.Draw`), as PNG (`SkiaScene.Png`) or as PDF
+(`SkiaScene.Pdf`). The PDF is not tagged: SkiaSharp hands Skia no structure tree.
 
 ### Editing and saving Word documents
 
@@ -217,6 +272,27 @@ was. With an `Author` set, changes are tracked changes as Word's Track Changes m
 deletes again goes away outright); `WordDocument.Open(path, markup: true)` reads a document with its markup, as Word
 shows all markup. The pages it lays out (`Scenes`) know where each character stands
 (`PlacesItem`), which `FreeSlate.Skia.TextPlaces` turns into hit tests, cursors and selections.
+
+What Word's ribbon does beyond text has calls of its own: lists, tables, pictures and their captions, headers and
+footers, notes, comments, sections, page settings, styles, form fields, citations, properties, labels and envelopes.
+
+```csharp
+using FreeSlate.Editing;
+
+document.Author = null;                                         // no longer tracked: the rows of a table cannot be
+var title = first.Id;
+document.Insert(document.Header(title), 0, "Annual report");    // the header its page shows, made where there is none
+var cells = document.InsertBlocks(title, document.TableMarkup(title, columns: 3, rows: 4));   // the paragraphs of its cells
+document.Insert(cells[0], 0, "Station");
+var table = document.TableOf(cells[0])!.Value;
+document.AddRows(table, at: 4, count: 2, like: 3);              // two more at the end, like the last one
+// Notes and comments take their text as Word writes it, as runs of WordprocessingML.
+document.InsertNote(title, 5, "<w:r><w:t>Counted by the docks.</w:t></w:r>");
+document.AddComment(new TextPlace(title, 0), new TextPlace(title, 5), "<w:r><w:t>By month as well?</w:t></w:r>", "Reviewer");
+foreach (var change in document.Revisions())
+    Console.WriteLine($"{change.Kind} by {change.Author}: {change.Text}");   // Deletion by Reviewer: Draft:
+document.AcceptRevisions();                                     // or RejectRevisions, some of them or an author's
+```
 
 A section (a heading and what follows it up to the next heading of its level or above) can keep other versions of its
 text and notes for planning it. They stay in the file, in an extension of the format's own kind (markup compatibility,
@@ -313,6 +389,22 @@ book.AddMacros().Add(FreeSlate.Vba.VbaModuleKind.Standard, "Module1", """
 Console.WriteLine(book.Macros!.Run("Greeting").ToText());         // Microsoft Excel: $A$1:$F$3
 ```
 
+### Reading PDF files
+
+```csharp
+using FreeSlate;
+using FreeSlate.Skia;
+
+using var input = PdfDocument.Open("input.pdf");
+Console.WriteLine($"{input.PageCount} pages, PDF {input.Version}");
+var sheetOne = input.ReadPage(1);
+Console.WriteLine(sheetOne.Text);
+File.WriteAllBytes("first.png", SkiaScene.Png(sheetOne.Scene));
+PdfConverter.ToFile("input.pdf", "input.html");                   // all pages in one self-contained HTML document
+```
+
+[PDF in FreeSlate](docs/pdf.md) goes on from there to forms, signatures, attachments and static copies.
+
 ### Editing as a word processor does
 
 ```csharp
@@ -361,7 +453,7 @@ while (document.LayingOut)
 var shown = document.Scene(3);                               // page 4 drawn, as it comes into view
 ```
 
-### The output
+### The HTML document
 
 - `deck.html` shows all slides one below the other; `deck.html#slide-3` shows a single slide at its original size.
   `report.html` shows all pages one below the other; `report.html#page-3` shows a single page, and printing it
@@ -385,25 +477,31 @@ platform's web view; *Präsentation starten* runs the slide show full screen (th
 for now). In Visual Studio, open `FreeSlate.slnx` rather than the presenter's project file, so that the presenter
 always runs against the current engine.
 
-### Viewing Word documents
+### The viewer
 
 ```sh
 dotnet run --project src/FreeSlate.Viewer -- report.docx
 ```
 
-The viewer is the presenter's counterpart for Word documents (its interface is German too): it converts a document and
-draws its pages with Skia (*Browser* shows FreeSlate's HTML in the platform's web view instead), zooms (automatic,
-page width, whole page, 50 to 200 %), jumps to a page, follows links (to bookmarks of the document or to the web),
-puts a cursor where one clicks and selects by dragging, with Shift and the arrow keys or with Ctrl+A (the status bar
-names the paragraph and the place), edits the text there (typing, Backspace, Delete, Enter, Shift+Enter, Ctrl+B, I and
-U for bold, italic and underline, Ctrl+C, X and V to copy, cut and paste text, Ctrl+Z and Ctrl+Y to undo and redo;
-only the pages a change touches are drawn again) and saves it with Ctrl+S, shows the document with its markup, prints
-it, saves it as PDF (or PDF/A for archiving) or HTML, and loads it again when it is saved elsewhere (F5 does too). A
-document that cannot be converted shows the whole exception. It opens presentations too, their slides drawn by Skia,
-their text edited as a document's. On Windows with Word
-installed, *Word daneben* puts Word's own pages beside FreeSlate's, *Word überblendet* lays them over FreeSlate's with
-a slider between the two, and *Unterschiede* shows where the two differ: Word prints the document to PDF through COM,
-as the fidelity tool renders its references, and Windows rasterizes the pages.
+The viewer opens Word documents, presentations and PDF files (its interface is German too) and draws their pages with
+Skia; *Browser* shows FreeSlate's HTML in the platform's web view instead. It zooms (automatic, page width, whole page,
+50 to 200 %), jumps to a page, follows links (to bookmarks of the document or to the web), shows a document with its
+markup, prints it, saves it as PDF (or PDF/A for archiving) or HTML, and loads it again when it is saved elsewhere (F5
+does too). A document that cannot be converted shows the whole exception.
+
+Text of documents and slides is edited where one clicks: typing, Backspace, Delete, Enter, Shift+Enter, selecting by
+dragging, with Shift and the arrow keys or with Ctrl+A (the status bar names the paragraph and the place), Ctrl+B, I and U
+for bold, italic and underline, Ctrl+C, X and V to copy, cut and paste text, Ctrl+Z and Ctrl+Y to undo and redo, Ctrl+S to
+save. Only the pages a change touches are drawn again.
+
+On Windows with Word installed, *Word daneben* puts Word's own pages beside FreeSlate's, *Word überblendet* lays them over
+FreeSlate's with a slider between the two, and *Unterschiede* shows where the two differ: Word prints the document to PDF
+through COM, as the fidelity tool renders its references, and Windows rasterizes the pages.
+
+For PDF files, *PDF-Optionen* holds the outlines, layers and values of form fields, and Ctrl+F searches the text. Under
+*Dokument* a saved revision can be checked or saved as an exact copy (earlier versions can expose deleted data), and *PDF
+prüfen* runs diagnostics. Static copies are saved as PDF 1.7 or 2.0, *mit Lesezeichen und internen Links* with their local
+navigation rebuilt.
 
 ### The editor
 
@@ -411,29 +509,45 @@ as the fidelity tool renders its references, and Windows rasterizes the pages.
 dotnet run --project src/FreeSlate.Editor.Desktop
 ```
 
-The editor is what all this is for: a word processor thought anew, without menus or ribbons. For now it opens on an
-empty sheet to type on at once, and nothing is saved yet. It has its own window frame (the window keeps the platform's
-behaviour, Windows' snap layouts for instance), one light theme, German and English. The window's buttons fade away while the pointer is elsewhere; one of them, or F11, goes to
-full screen, where the top edge of the screen brings the buttons back and F11 or Escape leave. `--language en` overrides
-the language for one run; otherwise it follows the system until the user chooses. Its themes and languages are resource dictionaries (`Themes/`, `Localization/`), a new one is a copy
-with other values. With an Anthropic API key in `ANTHROPIC_API_KEY`, Claude works at the gesture ring: type a wish while the
-ring shows (or press Ctrl+Space), and Claude writes into the document where the ring was opened, live, with everything the
-editor has and more of what the renderer draws (WordArt, columns, tables with their looks, vector graphics, charts Word can
-edit, boxes, formulas, links, footnotes), sets up the pages (header and footer with page numbers, margins, paper, orientation),
-changes pictures and the tone as the ring does, or answers on a card; pictures, notes, tables and formatting keep what Claude
-does not change; the ring's middle keeps or takes back what it did. So far this works with `dotnet run`: Anthropic's SDK serializes by reflection, which the ahead-of-time compiled
-build does not have. Published, the editor is ahead-of-time compiled: `dotnet publish src/FreeSlate.Editor.Desktop -c
+The editor is a word processor thought anew, without menus or ribbons, and the largest program built on the engine so far. Text
+is given meanings and a tone instead of fonts and sizes, a paragraph is dragged along one line from title to margin note,
+and what can be done with text, a picture or a table stands on a ring of signs that opens where one works. Its documents
+are Word documents that look alike in Word. It opens on an empty sheet to type on at once; it opens no files yet and has
+no command of its own for saving one.
+
+It has its own window frame (the window keeps the platform's behaviour, Windows' snap layouts for instance), one light
+theme, German and English. The window's buttons fade away while the pointer is elsewhere; one of them, or F11, goes to full
+screen, where the top edge of the screen brings the buttons back and F11 or Escape leave. `--language en` overrides the
+language for one run; otherwise it follows the system until the user chooses. Its themes and languages are resource
+dictionaries (`Themes/`, `Localization/`), a new one is a copy with other values.
+
+With an Anthropic API key in `ANTHROPIC_API_KEY`, Claude works at the ring: type a wish while the ring shows (or press
+Ctrl+Space), and Claude writes into the document where the ring was opened, live, with nearly everything the engine can put
+into a Word document (tables, charts Word can edit, SmartArt, formulas, vector graphics, notes, citations, forms), sets up the
+pages, reviews with tracked changes and comments, changes pictures and the tone as the ring does, or answers on a card. What
+Claude does not change stays; the ring's middle keeps or takes back what it did. Asked to save, it writes the document as
+`.docx` into the folder `FreeSlate` in the user's own folder, with the fonts the computer lacks embedded. So far this works
+with `dotnet run`: Anthropic's SDK serializes by reflection, which the ahead-of-time compiled build does not have.
+
+Published, the editor is ahead-of-time compiled: `dotnet publish src/FreeSlate.Editor.Desktop -c
 Release -r win-x64` gives a native program, `dotnet publish src/FreeSlate.Editor.Browser -c Release` a page (it needs
 the workload `wasm-tools`; the solution leaves the browser's project out of its build for that reason). So far it has
 run on Windows and in Chromium.
 
 ## How it works
 
-FreeSlate reads the package (ZIP, encryption, markup compatibility), resolves the inheritance of every shape through
-slide, layout and master, and writes each shape as SVG: its geometry from the preset definitions, its fills, lines and
-effects as SVG paint and filters, its text laid out by FreeSlate's own engine and placed glyph by glyph. Charts,
-tables, SmartArt, metafiles, equations and 3D scenes have renderers of their own. A JavaScript player embedded in the
-document runs the slide show.
+FreeSlate reads the package (ZIP, encryption, markup compatibility), resolves what the file says into what it means, and
+lays it out as scenes: one per slide, page or window, made of glyph runs, paths, pictures and effects. Two backends draw
+the scenes, one as HTML with SVG, the other with Skia as pictures and PDF.
+
+- **Slides**: every shape gets its properties through slide, layout and master, its geometry from the preset definitions,
+  its text from FreeSlate's own text engine, glyph by glyph. Charts, tables, SmartArt, metafiles, equations and 3D scenes
+  have renderers of their own. A JavaScript player embedded in the HTML runs the slide show.
+- **Word documents**: an engine of its own sets paragraphs into lines and lines into pages by Word's rules. After a change
+  it lays out and draws again only what the change moved, also in documents of thousands of pages.
+- **Workbooks** are held rather than converted: cells, formulas and what depends on what, so that a change calculates only
+  what it reaches. Windows and printed pages are drawn from them; VBA, M and DAX run in interpreters of their own.
+- **PDF files** go through a parser and an interpreter of their own into the same scenes.
 
 Everything is implemented in this repository, from the decoders of Embedded OpenType, JPEG XR and TIFF to the EMF
 player, the chart engine, the SmartArt layout engine and the glTF renderer. The engine uses
@@ -466,23 +580,26 @@ More in [docs/fidelity.md](docs/fidelity.md).
 | Path | Content |
 |---|---|
 | `FreeSlate.slnx` | the solution: engine, Skia backend, presenter, viewer and editor |
-| `src/FreeSlate/` | the rendering engine |
+| `src/FreeSlate/` | the engine: reads, lays out, calculates, draws, changes and saves files |
 | `src/FreeSlate.Skia/` | the Skia backend: pages and slides drawn from their scenes, PNG and PDF |
 | `src/FreeSlate.Presenter/` | the presenter app (Avalonia) |
-| `src/FreeSlate.Viewer/` | the viewer app for Word documents and presentations (Avalonia) |
-| `src/FreeSlate.Editor/` | the editor: its window frame, themes, languages and own controls (Avalonia, no document yet) |
+| `src/FreeSlate.Viewer/` | the viewer app for Word documents, presentations and PDF files (Avalonia) |
+| `src/FreeSlate.Editor/` | the editor: its writing surface, ring, themes, languages and fonts (Avalonia) |
 | `src/FreeSlate.Editor.Desktop/`, `src/FreeSlate.Editor.Browser/` | the editor's starts on the desktop and in the browser |
 | `tools/Fidelity/` | builds the test decks through PowerPoint, renders references, measures fidelity |
 | `tools/SpecTools/` | downloads the specifications, builds the format catalog, checks the feature catalog |
 | `tools/XlsxCheck/` | asks Excel what it calculates, shows and does, and holds the engine against its answers |
+| `tools/PdfCheck/`, `tools/PdfViewerCheck/` | checks of the PDF reader and of the viewer's PDF part |
+| `tools/PdfScriptCheck/`, `tools/PdfScriptWorker/`, `src/FreeSlate.Pdf.Scripting/` | an optional, isolated [test host for scripts in PDF files](docs/pdf-script-adapter.md) |
 | `tools/SmartArtDecks/` | scripts that build SmartArt probe decks through PowerPoint |
 | `catalog/format/` | format catalog: every element, attribute and type of PPTX, DOCX and XLSX, linked to the specification |
-| `catalog/features/` | feature catalog: curated features with priority, difficulty, strategy, status and measured PowerPoint behavior |
+| `catalog/features/` | feature catalog: curated features with priority, difficulty, strategy, status and the measured behavior of Office |
 | `catalog/spec/` | section index of ECMA-376 and the Microsoft Open Specifications |
 | `spec/ms-xsd/` | Office extension schemas (a14, p14, c14, cx, …) extracted from the Microsoft Open Specifications |
 | `tests/corpus/pptx/generated/` | the test decks, built by PowerPoint through `Fidelity generate` |
 | `tests/corpus/docx/generated/` | the test documents, built by Word through `Fidelity generate docx` |
 | `tests/corpus/xlsx/` | questions to Excel with its answers, and workbooks printed and shown by Excel |
+| `docs/pictures/` | the pictures of this page and the files they show |
 | `tests/fidelity/reference/` | PowerPoint's renderings of the test decks and Word's of the test documents, one PNG per slide or page |
 
 The specification sources (`spec/downloads/`, `spec/ecma-376/`) and the other projects' test decks and documents are
@@ -491,19 +608,22 @@ downloaded on demand and stay out of git.
 ## Known limitations
 
 - Slides and pages look like Office's where the fonts they use are available: installed, embedded in the document,
-  or in Office's cloud font cache. Without Office fonts such as Calibri or Aptos (on Linux, for instance), text is set
-  in substitutes with different metrics.
-- Slides are matched against PowerPoint and pages against Word for Windows (Microsoft 365); other versions differ in
-  details.
+  or in Office's cloud font cache. Elsewhere metric twins keep the lines and pages, in letters of slightly other shapes
+  (see [Fonts](#fonts)); text in a font without a twin is set in a substitute with different metrics.
+- Workbooks, and the labels of charts in pictures and PDF files, are set in installed fonts only, not yet in those given
+  as `fonts`.
+- Everything is measured on Windows and against Office for Windows (Microsoft 365); other versions differ in details.
 - Word documents are laid out as pages, as Word prints them; FreeSlate does not reflow them to the window.
 - A few rare cases still differ visibly, among them pies whose outside labels make PowerPoint shrink them, the axis
-  intervals of some radar charts, text on circular WordArt paths, ActiveX controls, and modern oblique 3D cameras
-  with a rotation of their own. The feature catalog lists the known deviations per feature.
-- Editing changes text, paragraphs and their direct formatting, and on slides shapes and slides; styles are given to
-  paragraphs, not changed. Not edited yet: in Word documents headers, footers, notes and comments, the text fields
-  compute (their results, tables of contents), the rows and columns of tables, pictures, numbering and bullets, and
-  sections; on slides masters and layouts, the text of charts and SmartArt, notes, comments, the rows and columns of
-  tables, pictures, bullets and animations.
+  intervals of some radar charts, text on circular WordArt paths, ActiveX controls, modern oblique 3D cameras with a
+  rotation of their own, effects given to a group of shapes as a whole, and some of the places where Word divides a word at
+  a line's end. The feature catalogs list the known deviations per feature.
+- On slides, editing changes text, paragraphs and their formatting, shapes and slides. Not edited yet: masters and
+  layouts, the text of charts and SmartArt, notes, comments, the rows and columns of tables, pictures, bullets and
+  animations.
+- In Word documents, what fields compute is not typed into; page numbers and references are worked out anew, but not which
+  headings a table of contents lists. Charts and SmartArt are put in and taken out as a whole, and changes to the rows and
+  columns of a table are not tracked.
 - Workbooks: Python in Excel and functions that ask Microsoft's services keep their values unless the program around the
   engine answers them; workbooks are not signed. The guides list what else is missing:
   [workbooks](docs/workbooks.md#what-is-missing),
@@ -526,4 +646,5 @@ FreeSlate is released under the [MIT License](LICENSE).
 The preset shape and text warp definitions in `src/FreeSlate/Resources/` are part of ECMA-376 (© Ecma International)
 and included under Ecma's copyright policy; see [NOTICE](src/FreeSlate/Resources/NOTICE.md). The schemas in
 `spec/ms-xsd/` are extracted from the Microsoft Open Specifications. PowerPoint, Word, Excel and Office are trademarks
-of Microsoft; FreeSlate is not affiliated with Microsoft.
+of Microsoft; FreeSlate is not affiliated with Microsoft. The fonts in `src/FreeSlate.Editor/Fonts/` are under the SIL Open
+Font License, each folder with its copy.
