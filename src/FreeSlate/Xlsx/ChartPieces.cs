@@ -210,7 +210,15 @@ public sealed partial class Chart
     public ChartPlace? LegendPlace { get => PlaceOf(Body.Element(C + "legend")); set => Change("place for its legend", () => SetPlace(LegendElement, Checked(value, true) is { } at ? at with { Inside = false } : null, ChartXml.Legend)); }
 
     /// <summary>Where the title begins; null where the chart lays it out itself.</summary>
-    public ChartPlace? TitlePlace { get => PlaceOf(Body.Element(C + "title")); set => Change("place for its title", () => SetPlace(TitleElement, Checked(value, false), ChartXml.Title)); }
+    public ChartPlace? TitlePlace
+    {
+        get => PlaceOf(Body.Element(C + "title"));
+        set
+        {
+            Classic("place for its title");
+            ChangeTitle(() => SetPlace(TitleElement, Checked(value, false), ChartXml.Title));
+        }
+    }
 
     /// <summary>How the letters of one entry of the legend look, which has those of the legend until it says some of its own.</summary>
     internal ChartText LegendEntryText(int index)

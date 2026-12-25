@@ -1,3 +1,5 @@
+using System.IO.Compression;
+using System.Text.RegularExpressions;
 using FreeSlate;
 using FreeSlate.Xlsx;
 using FreeSlate.Xlsx.Styles;
@@ -44,6 +46,46 @@ public sealed class OdsChartSteps : SmallSteps
             // OpenDocument has no patterns: the color one has from afar stands for it.
             Is("pattern", 0xFE7F7Fu, (last.Series[0].Look.Fill?.Argb ?? 0) & 0xFFFFFF);
             Is("gradient of a series", Told(fills[2]), Told(last.Series[1].Look.Gradient));
+        }
+        MadeUp(folder);
+    }
+
+    /// <summary>The title Excel makes up of the name of the only series, which a file says nothing of: it is written as it shows, and becomes the chart's own once something about it changes.</summary>
+    void MadeUp(string folder)
+    {
+        var (file, other) = (Path.Combine(folder, "title.xlsx"), Path.Combine(folder, "title.ods"));
+        using (var book = Workbook.Create("Plan"))
+        {
+            var sheet = book.Sheets[0];
+            for (var i = 0; i < 4; i++)
+                (sheet[i, 0], sheet[i, 1]) = ("row " + i, 3 + i);
+            sheet[0, 1] = "North";
+            sheet.AddChart(ChartKind.Column, "A1:B4", 150, 10, 200, 150);
+            book.Save(file);
+        }
+        using (var package = ZipFile.Open(file, ZipArchiveMode.Update))
+        {
+            var part = package.Entries.First(e => e.FullName.StartsWith("xl/charts/chart", StringComparison.Ordinal));
+            string said;
+            using (var reader = new StreamReader(part.Open()))
+                said = reader.ReadToEnd();
+            part.Delete();
+            using var writer = new StreamWriter(package.CreateEntry(part.FullName).Open());
+            writer.Write(Regex.Replace(said, "<c:title>.*?</c:title>(?=<c:autoTitleDeleted)", "", RegexOptions.Singleline));
+        }
+        using (var book = Workbook.Open(file))
+        {
+            var chart = book.Sheets[0].Charts.Single();
+            Is("no title of its own", null, chart.Title);
+            Is("letters of the one made up", (null, false), ((object?)chart.TitleText.FontSize, chart.TitleText.Bold));
+            book.Save(other);
+            chart.TitleText.FontSize = 20;
+            Is("its own once it changes", ("North", 20.0), (chart.Title, chart.TitleText.FontSize ?? 0));
+        }
+        using (var book = Workbook.Open(other))
+        {
+            var chart = book.Sheets[0].Charts.Single();
+            Is("the one made up in .ods", ("North", 18.0, true), (chart.Title, chart.TitleText.FontSize ?? 0, chart.TitleText.Bold));
         }
     }
 }

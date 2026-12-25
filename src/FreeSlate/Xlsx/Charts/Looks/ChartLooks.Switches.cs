@@ -191,7 +191,13 @@ public sealed partial class Chart
                     if (Flag(one, "delete", false) && words.Any(w => w != "percent" || share))
                         one.Remove();
                     else if (!Flag(one, "delete", false))
+                    {
+                        // One that was only moved is one of the others again.
+                        var moved = one.Element(C + "layout") != null;
                         Say(one, false);
+                        if (moved && one.Element(C + "layout") == null && one.Element(C + "txPr") == null && IsLike(one, had))
+                            one.Remove();
+                    }
                 }
                 continue;
             }

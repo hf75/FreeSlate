@@ -356,11 +356,22 @@ public sealed partial class Chart
     /// <summary>Whether the chart has a title, be it one Excel makes.</summary>
     internal bool HasTitle => Body.Element(Body.Name.Namespace + "title") != null;
 
+    /// <summary>The title to read from; of one Excel makes up, which the file has no piece of, an empty one.</summary>
+    XElement TitleToRead() => !HasTitle && ShowsTitle ? new XElement(C + "title") : TitleElement;
+
+    /// <summary>Changes the title. One Excel makes up gets its piece of the file then, and keeps showing the name of the series.</summary>
+    void ChangeTitle(Action change) => Change(() =>
+    {
+        if (!HasTitle && ShowsTitle)
+            Put(Body, new XElement(C + "title", new XElement(C + "overlay", new XAttribute("val", "0"))), ChartXml.Body);
+        change();
+    });
+
     /// <summary>Whether the title lies over the plot area, not above it.</summary>
     public bool TitleOverlay
     {
         get => Extended ? SheetSections.Flag(Body.Element(ExtendedXml.Cx + "title"), "overlay", false) : Says(Body.Element(C + "title"), "overlay");
-        set => Change(() =>
+        set => ChangeTitle(() =>
         {
             if (Extended)
                 TitleElement.SetAttributeValue("overlay", value ? "1" : "0");
@@ -370,9 +381,9 @@ public sealed partial class Chart
     }
 
     /// <summary>How the letters of the title look.</summary>
-    public ChartText TitleText => new(() => TitleElement, c => Change(c), TitleOrder) { Culture = Sheet.Workbook.Culture };
+    public ChartText TitleText => new(TitleToRead, ChangeTitle, TitleOrder) { Culture = Sheet.Workbook.Culture };
 
-    public ShapeLook TitleLook => new(() => TitleElement, "spPr", c => Change(c), 9525, TitleOrder) { Home = Home };
+    public ShapeLook TitleLook => new(TitleToRead, "spPr", ChangeTitle, 9525, TitleOrder) { Home = Home };
 
     /// <summary>Where the legend stands; null for a chart without one.</summary>
     public LegendPosition? Legend

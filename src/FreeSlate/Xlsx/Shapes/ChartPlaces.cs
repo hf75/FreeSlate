@@ -134,7 +134,7 @@ public sealed partial class Chart
     internal bool ShowsTitle => HasTitle || !Extended && !Says(Body, "autoTitleDeleted") && Series is [{ IsNamed: true }];
 
     /// <summary>The words the title shows, those Excel makes up included.</summary>
-    internal string TitleShown => Title ?? ExtendedMarkup.TitleWords(Sheet.Workbook.Culture, false);
+    internal string TitleShown => Title ?? (!HasTitle && ShowsTitle ? Series[0].Name : null) ?? ExtendedMarkup.TitleWords(Sheet.Workbook.Culture, false);
 
     /// <summary>Adds a series that shows no cells yet: one value, 1, as Excel begins it (Series.Formula is =SERIES(,,{1},1) then).</summary>
     internal ChartSeries AddSeries()

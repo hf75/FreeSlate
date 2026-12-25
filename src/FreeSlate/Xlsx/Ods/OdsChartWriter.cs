@@ -63,8 +63,9 @@ sealed class OdsChartWriter
         var whole = Style($" chart:three-dimensional=\"{Word(Says(kind, "3D") || kind is ChartKind.Surface or ChartKind.SurfaceWireframe)}\"{(kind == ChartKind.Column3DDeep ? " chart:deep=\"true\"" : "")} chart:vertical=\"{Word(Horizontal(kind))}\" chart:stacked=\"{Word(stacked)}\" chart:percentage=\"{Word(percent)}\" chart:include-hidden-cells=\"{Word(chart.ShowsHiddenCells)}\""
             + $" chart:treat-empty-cells=\"{chart.EmptyCells switch { EmptyCells.Zero => "use-zero", EmptyCells.Connect => "ignore", _ => "leave-gap" }}\"", Area(chart.Look, 0xFFFFFF, true), Font(chart.Text, 10));
         body.Start("office:chart").Start("chart:chart").Attr("chart:class", Class(kind)).Attr("svg:width", OdsWriter.Points(width)).Attr("svg:height", OdsWriter.Points(height)).Attr("chart:style-name", whole);
+        // One Excel makes up is 1.2 times as large as the letters of the chart, else 18 pt, and bold (measured: what Excel writes into .ods).
         if (chart.ShowsTitle && chart.TitleShown is { Length: > 0 } title)
-            Title(body, title, chart.TitleText, 14);
+            Title(body, title, chart.TitleText, chart.HasTitle ? 14 : (chart.Text.FontSize ?? 15) * 1.2, !chart.HasTitle);
         if (chart.Legend is { } place)
         {
             body.Start("chart:legend").Attr("chart:legend-position", place switch { LegendPosition.Bottom => "bottom", LegendPosition.Top => "top", LegendPosition.Left => "start", LegendPosition.TopRight => "top-end", _ => "end" })
@@ -100,9 +101,9 @@ sealed class OdsChartWriter
 
     static string Word(bool value) => value ? "true" : "false";
 
-    void Title(Markup body, string text, ChartText look, double size)
+    void Title(Markup body, string text, ChartText look, double size, bool bold = false)
     {
-        body.Start("chart:title").Attr("chart:style-name", Style("", "", Font(look, size)));
+        body.Start("chart:title").Attr("chart:style-name", Style("", "", Font(look, size, bold)));
         foreach (var line in text.ReplaceLineEndings("\n").Split('\n'))
             body.Start("text:p").Text(line).End();
         body.End();
@@ -323,11 +324,11 @@ sealed class OdsChartWriter
     /// <summary>The color halfway between two.</summary>
     static uint Mixed(uint one, uint other) => ((one & 0xFEFEFE) >> 1) + ((other & 0xFEFEFE) >> 1);
 
-    string Font(ChartText text, double usual)
+    string Font(ChartText text, double usual, bool bold = false)
     {
         var size = (text.FontSize ?? usual).ToString("0.##", CultureInfo.InvariantCulture) + "pt";
         var color = text.Color is { } own && book.Styles.Resolve(own) is { } rgb ? OdsWriter.Hex(rgb) : null;
         var family = text.FontName is { Length: > 0 } name && !name.StartsWith('+') ? name : book.Styles.MinorFont;
-        return (color == null ? "" : $" fo:color=\"{color}\"") + $" fo:font-family=\"{XmlOut.Escape(family ?? "Calibri", attribute: true)}\" fo:font-size=\"{size}\"" + (text.Bold ? " fo:font-weight=\"bold\"" : "") + (text.Italic ? " fo:font-style=\"italic\"" : "");
+        return (color == null ? "" : $" fo:color=\"{color}\"") + $" fo:font-family=\"{XmlOut.Escape(family ?? "Calibri", attribute: true)}\" fo:font-size=\"{size}\"" + (text.Bold || bold ? " fo:font-weight=\"bold\"" : "") + (text.Italic ? " fo:font-style=\"italic\"" : "");
     }
 }
