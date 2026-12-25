@@ -261,6 +261,36 @@ public sealed partial class DrawnSteps : SmallSteps
             """);
         Is("a pie made by hand and moved to a sheet", "5|240|3|Mine|Falsch|Pie|1", told);
         Is("the sheets in the file", "Pie Sheet1", string.Join(" ", Workbook.Open(at.Book.ToArray()).Sheets.Select(s => s.Name).Order(StringComparer.Ordinal)));
+
+        (told, at) = Ran("""
+                Dim c As Chart, s As Shape
+                Fill
+                Set c = ActiveSheet.ChartObjects.Add(300, 20, 240, 160).Chart
+                c.SetSourceData Range("D1:D4")
+                Set s = c.Shapes.AddShape(msoShapeOval, 10, 10, 60, 40)
+                s.TextFrame2.TextRange.Text = "Best"
+                c.Shapes.AddTextbox msoTextOrientationHorizontal, 230, 150, 50, 20
+                One = Told(c.Shapes.Count, s.Name, s.Left, c.Shapes(2).Left, c.Shapes(2).Top, ActiveSheet.Shapes.Count)
+                c.Shapes.Range(Array(1, 2)).Group.Name = "Both"
+                One = One & "|" & c.Shapes(1).GroupItems.Count
+            """);
+        // The places in a chart are told from 4 points inside it, and what goes beyond its edge is held at it.
+        Is("shapes in a chart", "2|Oval 1|10|186|136|1|2", told);
+        Is("a group of them in the file", "Both 14,14 226x146", string.Join(" ", Saved(at.Book).Charts.First().Shapes.Select(d => $"{d.Name} {Rounded(d.Left)},{Rounded(d.Top)} {Rounded(d.Width)}x{Rounded(d.Height)}")));
+
+        (told, _) = Ran("""
+                Dim c As Chart, l As DataLabel
+                Fill
+                Range("D1:D4").Select
+                Set c = ActiveSheet.Shapes.AddChart2(-1, xlWaterfall, 300, 20, 240, 160).Chart
+                c.SeriesCollection(1).HasDataLabels = True
+                Set l = c.SeriesCollection(1).Points(2).DataLabel
+                One = l.Text
+                On Error Resume Next
+                l.Text = "Mine": One = One & "|" & l.Text & "|" & Err.Number: Err.Clear
+                l.Left = 20: One = One & "|" & Err.Number
+            """);
+        Is("labels of the newer kinds have no text and no place of their own", "30|30|445|445", told);
     }
 
     const string Table = """

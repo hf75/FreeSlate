@@ -632,18 +632,39 @@ public sealed partial class ChartRenderer
     }
 
     /// <summary>
-    /// The labels of a box: every one of its numbers has one, whole, and so have the points inside where they are shown; they
+    /// Which of a box's values have a dot: its outliers and, where they are shown, the points inside, without one at each end of
+    /// its whiskers. From the lowest up a dot that would lie over the last one is left out, and its label with it (measured with
+    /// xlsx/print/c-boxdots: 2.96 pt from middle to middle are too near for dots of 3 pt, 3.02 pt are not).
+    /// </summary>
+    static List<int> ExcelBoxDots(BoxStats box, bool outliers, bool inside, AxisLayout value, double dot)
+    {
+        var (low, high) = (box.All.IndexOf(box.LowWhisker), box.All.LastIndexOf(box.HighWhisker));
+        var last = double.NaN;
+        var shown = new List<int>();
+        for (var i = 0; i < box.All.Count; i++)
+        {
+            if (i == low || i == high || !(i > low && i < high ? inside : outliers) || Math.Abs(value.Map(box.All[i]) - last) < dot)
+                continue;
+            last = value.Map(box.All[i]);
+            shown.Add(i);
+        }
+        return shown;
+    }
+
+    /// <summary>
+    /// The labels of a box: every one of its numbers has one, whole, and so have the points that have dots; they
     /// begin at the right end of what they name, or end at its left one, over each other where the numbers are close. The
     /// points of a box chart are the values of each box from the least on, whether they are shown or not, then its lower
     /// quartile, its median, the upper quartile and the mean (measured with labels of as many colors).
     /// </summary>
     /// <param name="first">How many points the boxes before this one have.</param>
+    /// <param name="dots">Which of its values have dots.</param>
     /// <param name="cap">Half the width of the whiskers' ends.</param>
-    string ExcelBoxLabels(ExSeries series, int first, string name, BoxStats box, bool mean, bool outliers, bool inside, string format, AxisLayout value, Box plot, double center, double half, double cap)
+    string ExcelBoxLabels(ExSeries series, int first, string name, BoxStats box, bool mean, List<int> dots, string format, AxisLayout value, Box plot, double center, double half, double cap)
     {
         var svg = new StringBuilder();
         var labels = series.Element.Element(Cx + "dataLabels");
-        var all = box.Inside.Concat(box.Outliers).Order().ToList();
+        var all = box.All;
         void One(int index, double number, double reach)
         {
             if (ResolveExDataLabel(labels, first + index, series.Name, name, number, format, "r", defaultShowValue: true, defaultShowCategory: false, displayUnit: DisplayUnit(value.Axis)) is not { } label)
@@ -663,11 +684,8 @@ public sealed partial class ChartRenderer
         One(all.Count + 2, box.Q3, half);
         if (mean)
             One(all.Count + 3, box.Mean, 3.5);
-        for (var i = 0; i < all.Count; i++)
-        {
-            if (all[i] < box.LowWhisker || all[i] > box.HighWhisker ? outliers : inside && all[i] != box.LowWhisker && all[i] != box.HighWhisker)
-                One(i, all[i], 1.5);
-        }
+        foreach (var dot in dots)
+            One(dot, all[dot], 1.5);
         return svg.ToString();
     }
 

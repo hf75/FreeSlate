@@ -1407,21 +1407,14 @@ public sealed partial class ChartRenderer
                         svg.Append($"<path d=\"M{Px(mx - r)} {Px(my - r)}L{Px(mx + r)} {Px(my + r)}M{Px(mx - r)} {Px(my + r)}L{Px(mx + r)} {Px(my - r)}\" fill=\"none\"{paint.Stroke(line, 0, 0, defs)}/>");
                     }
                     const double dot = 3;
-                    if (Shown("outliers", true))
-                    {
-                        foreach (var o in box.Outliers)
-                            svg.Append($"<circle cx=\"{Px(center)}\" cy=\"{Px(value.Map(o))}\" r=\"{Px(dot / 2)}\"{paint.Fill(fill, 0, 0, defs)}{paint.Stroke(line, 0, 0, defs)}/>");
-                    }
-                    if (Shown("nonoutliers", false))
-                    {
-                        foreach (var o in Excel ? box.Inside.Where(v => v != box.LowWhisker && v != box.HighWhisker) : [])
-                            svg.Append($"<circle cx=\"{Px(center)}\" cy=\"{Px(value.Map(o))}\" r=\"{Px(dot / 2)}\"{paint.Fill(fill, 0, 0, defs)}{paint.Stroke(line, 0, 0, defs)}/>");
-                        foreach (var o in Excel ? [] : box.Inside)
-                            svg.Append($"<circle cx=\"{Px(center)}\" cy=\"{Px(value.Map(o))}\" r=\"{Px(dot / 2 + 0.5)}\" fill=\"none\"{paint.Stroke(line, 0, 0, defs)}/>");
-                    }
+                    List<int> dots = Excel ? ExcelBoxDots(box, Shown("outliers", true), Shown("nonoutliers", false), value, dot) : [];
+                    foreach (var o in Excel ? dots.Select(d => box.All[d]) : Shown("outliers", true) ? box.Outliers : [])
+                        svg.Append($"<circle cx=\"{Px(center)}\" cy=\"{Px(value.Map(o))}\" r=\"{Px(dot / 2)}\"{paint.Fill(fill, 0, 0, defs)}{paint.Stroke(line, 0, 0, defs)}/>");
+                    foreach (var o in !Excel && Shown("nonoutliers", false) ? box.Inside : [])
+                        svg.Append($"<circle cx=\"{Px(center)}\" cy=\"{Px(value.Map(o))}\" r=\"{Px(dot / 2 + 0.5)}\" fill=\"none\"{paint.Stroke(line, 0, 0, defs)}/>");
                     if (Excel)
                     {
-                        labelSvg.Append(ExcelBoxLabels(exSeries, points, names[i], box, Shown("meanMarker", true), Shown("outliers", true), Shown("nonoutliers", false), seriesFormat, value, plot, center, boxWidth / 2, capHalf));
+                        labelSvg.Append(ExcelBoxLabels(exSeries, points, names[i], box, Shown("meanMarker", true), dots, seriesFormat, value, plot, center, boxWidth / 2, capHalf));
                         points += box.Inside.Count + box.Outliers.Count + 4;
                     }
                     else if (labels != null && ResolveExDataLabel(labels, i, exSeries.Name, names[i], box.Median, seriesFormat, "r", defaultShowValue: true, defaultShowCategory: false, displayUnit: unit) is { } dl)
@@ -1468,7 +1461,11 @@ public sealed partial class ChartRenderer
     /// of what it shows.
     /// </summary>
     sealed record BoxStats(double Q1, double Median, double Q3, double LowWhisker, double HighWhisker, double Mean,
-        List<double> Inside, List<double> Outliers, double Low, double High);
+        List<double> Inside, List<double> Outliers, double Low, double High)
+    {
+        /// <summary>All its values, from the lowest up.</summary>
+        public List<double> All { get; } = [.. Inside.Concat(Outliers).Order()];
+    }
 
     /// <summary>A quartile like Excel's QUARTILE.EXC (between n + 1 ranks) or QUARTILE.INC (between n − 1 ranks).</summary>
     static double Quartile(List<double> sorted, double q, bool inclusive)

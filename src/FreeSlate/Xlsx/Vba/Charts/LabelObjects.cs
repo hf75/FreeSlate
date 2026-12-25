@@ -241,7 +241,7 @@ sealed class PointLabelObject(SeriesObject series, int index) : DataLabelObject(
         get => null;
         set
         {
-            Point.LabelOffset = value == null ? null : (0, 0);
+            Own("the place of a label").LabelOffset = value == null ? null : (0, 0);
             if (value is { } place && Drawn is { } at)
                 Point.LabelOffset = (Math.Min(place.Left, Math.Max(0, 1 - at.W / Wide)) - at.X / Wide, Math.Min(place.Top, Math.Max(0, 1 - at.H / High)) - at.Y / High);
         }
@@ -255,11 +255,17 @@ sealed class PointLabelObject(SeriesObject series, int index) : DataLabelObject(
             throw ExcelErrors.CannotSet(width != null ? "Width" : "Height", "DataLabel");
         var (wide, high) = (width ?? before.Width, height ?? before.Height);
         var (right, down) = Point.LabelOffset ?? (0, 0);
-        Point.LabelSize = (Part(wide, Wide), Part(high, High));
+        Own("the size of a label").LabelSize = (Part(wide, Wide), Part(high, High));
         Point.LabelOffset = (right + (wide - before.Width) / 2 / Wide, down + (high - before.Height) / 2 / High);
     }
 
     ChartPoint Point => series.Series.Point(index);
+
+    /// <summary>
+    /// The point, for what labels of the newer kinds have not: a text, a place and a size of their own. Their files have no room
+    /// for them, and Excel says so of all seven kinds asked (measured).
+    /// </summary>
+    ChartPoint Own(string what) => Chart.Extended ? throw ExcelErrors.NotDone(what) : Point;
 
     public override object Identity => (series.Identity, index, nameof(PointLabelObject));
 
@@ -298,10 +304,10 @@ sealed class PointLabelObject(SeriesObject series, int index) : DataLabelObject(
             string Formatted(VbaValue value, SeriesPart part) => value.IsEmpty ? "" : value.IsText ? value.ToText()
                 : NumberFormat.Parse(labels.NumberFormat ?? SeriesValues.FormatOf(Sheet, series.Series, part)).Format(value.ToDouble(), Book.Culture).Text;
         }
-        set => Point.Caption = value;
+        set => Own("the text of a label").Caption = value;
     }
 
-    protected override string? Formula { get => Point.CaptionFormula; set => Point.CaptionFormula = value; }
+    protected override string? Formula { get => Point.CaptionFormula; set => Own("the text of a label").CaptionFormula = value; }
 
     protected override ChartText Letters => Point.LabelText;
 
