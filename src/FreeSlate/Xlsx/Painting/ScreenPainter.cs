@@ -133,15 +133,34 @@ sealed partial class ScreenPainter : SheetPainter
             var (wide, high) = chart ? ((right - left) / scale, (bottom - top) / scale)
                 : anchor.Sized ? (SheetDrawings.Pixels(anchor.Width), SheetDrawings.Pixels(anchor.Height))
                 : (Along(anchor.Column, anchor.ColumnOffset, anchor.ToColumn, anchor.ToColumnOffset, device.ScreenWidth), Along(anchor.Row, anchor.RowOffset, anchor.ToRow, anchor.ToRowOffset, device.ScreenHeight));
-            var shown = device.Drawings!.Shown(anchor, paint, wide * 0.75, high * 0.75, scale);
+            // The outlines of shapes run through the middle of the pixels where they are an odd number of pixels wide.
+            double Middle(List<SceneItem> items) => !chart && !anchor.Live && Line(items) is { } line && Math.Max(1, Math.Round(Units.ToPx(line.WidthEmu) * scale)) % 2 == 1 ? 0.5 : 0;
+            // Patterns lie on the pixels of the screen from the corner of the pane on, in charts of the newer kinds from a
+            // pixel before their own (c-chartpatterns).
+            List<SceneItem> Shown(double middle)
+            {
+                var (across, down) = (wide > 0 && right > left ? wide / (right - left) : 1, high > 0 && bottom > top ? high / (bottom - top) : 1);
+                PatternGrid From(double x, double y) => new((x - left - middle) * across, (y - top - middle) * down, across, down);
+                (paint.Patterns, paint.NewerPatterns) = (From(left + (columns.At[0] - 1 - left) % 8, top + (rows.At[0] - 1 - top) % 8), From(Math.Round(left) - 1, Math.Round(top) - 1));
+                try
+                {
+                    return device.Drawings!.Shown(anchor, paint, wide * 0.75, high * 0.75, scale);
+                }
+                finally
+                {
+                    (paint.Patterns, paint.NewerPatterns) = (null, null);
+                }
+            }
+            var middle = Middle(device.Drawings!.ShownBefore(anchor));
+            var shown = Shown(middle);
+            if (Middle(shown) is var now && now != middle)
+                shown = Shown(middle = now);
             if (shown.Count == 0)
                 continue;
             var frame = anchor.Look is { Dash: null } look ? Frame(look, Math.Round(left), Math.Round(top), Math.Round(right) + 1, Math.Round(bottom) + 1).ToList() : [];
             drawn.AddRange(frame.Take(1));
             // The metafile of a line to sign on is played into a pixel less than it has at either zoom (measured).
             var less = anchor.Kept is { Kind: KeptKind.Picture } ? 1 : 0;
-            // The outlines of shapes run through the middle of the pixels where they are an odd number of pixels wide.
-            var middle = !chart && !anchor.Live && Line(shown) is { } line && Math.Max(1, Math.Round(Units.ToPx(line.WidthEmu) * scale)) % 2 == 1 ? 0.5 : 0;
             drawn.Add(new TransformItem(Matrix.Translate((left + middle) * css, (top + middle) * css).Then(Matrix.Scale(wide > 0 ? (right - left - less) * css / wide : 1, high > 0 ? (bottom - top - less) * css / high : 1)), shown));
             drawn.AddRange(frame.Skip(1));
         }

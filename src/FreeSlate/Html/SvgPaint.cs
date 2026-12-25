@@ -27,11 +27,31 @@ public sealed class SvgPaint
     public bool ExactDashes { get; init; }
 
     /// <summary>
-    /// Whether circle path gradients keep to the middle of their tile whatever their focus (Word: its PDFs of LibreOffice's
+    /// Whether circle path gradients keep to the middle of their tile whatever their focus (Excel's pages: xlsx/print/c-circles;
+    /// Word: its PDFs of LibreOffice's
     /// extras-ooxmlexport/fdo78957, tdf120551 and chart-data-label-char-color shade such fills along circles about the
     /// box's middle out to its corners), not shrunk towards the focus as PowerPoint draws them.
     /// </summary>
     public bool CenteredCircles { get; init; }
+
+    /// <summary>
+    /// Whether gradients along rectangles and outlines run down to a point, that about which their tile shrinks to their
+    /// focus, though that is a rectangle (Excel's pages: xlsx/print/c-circles, a focus of 20/30/50/10 ends at 29 and 75 %;
+    /// its windows show the rectangle).
+    /// </summary>
+    public bool FocusPoints { get; init; }
+
+    /// <summary>
+    /// Where patterns lie that keep to the paper or the screen instead of the shapes they fill; null where they begin with
+    /// the shape, a pixel to a bit. Excel lays them so (see <see cref="PatternGrid"/>).
+    /// </summary>
+    internal PatternGrid? Patterns { get; set; }
+
+    /// <summary>The same for the patterns in charts of the newer kinds, which Excel lays from elsewhere.</summary>
+    internal PatternGrid? NewerPatterns { get; set; }
+
+    /// <summary>How many patterns there are so far.</summary>
+    internal int PatternCount { get; private set; }
 
     /// <summary>The unit of an outline's dash pattern in pixels (see <see cref="ExactDashes"/>).</summary>
     public double DashUnit(Outline outline) =>
@@ -71,6 +91,7 @@ public sealed class SvgPaint
     /// </summary>
     string Pattern(PatternFill p, StringBuilder defs, (double X, double Y) origin)
     {
+        PatternCount++;
         var id = NewId("t");
         var tile = p.Bits ?? PatternPresets.Tiles.GetValueOrDefault(p.Preset) ?? PatternPresets.Tiles["pct50"];
         var bits = new StringBuilder();
@@ -88,6 +109,7 @@ public sealed class SvgPaint
         var scale = Math.Abs(p.Cell - 1) < 1e-9 ? "" : $" scale({Units.Css4(p.Cell)})";
         var place = p.ToShape is var (a, b, c, d, e, f)
             ? $"matrix({Units.Css4(a)} {Units.Css4(b)} {Units.Css4(c)} {Units.Css4(d)} {Units.Css(e)} {Units.Css(f)})"
+            : Patterns is var (x, y, across, down) && p.Bits == null ? $"matrix({Units.Css4(across)} 0 0 {Units.Css4(down)} {Units.Css4(x)} {Units.Css4(y)})"
             : $"translate({Units.Css(Phase(origin.X))} {Units.Css(Phase(origin.Y))})";
         defs.Append($"<pattern id=\"{id}\" patternUnits=\"userSpaceOnUse\" width=\"8\" height=\"8\" patternTransform=\"{place}{scale}\">" +
                     $"<rect width=\"8\" height=\"8\"{Color("fill", p.Background)} shape-rendering=\"crispEdges\"/>" +
@@ -207,6 +229,11 @@ public sealed class SvgPaint
 
         var (fl, ft, fr, fb) = g.FocusRect;
         var (tl, tt, tr, tb) = g.TileRect;
+        if (FocusPoints && g.Path is "rect" or "shape")
+        {
+            var (px, py) = (Focal(tl, 1 - tr, fl, 1 - fr), Focal(tt, 1 - tb, ft, 1 - fb));
+            g = g with { FocusRect = (px, py, 1 - px, 1 - py) };
+        }
         if (g.Path == "shape" && !string.IsNullOrEmpty(outline))
             return ShapeGradient(g, id, w, h, outline, defs, offset);
         if (g.Path is "rect" or "shape")

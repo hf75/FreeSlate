@@ -1752,8 +1752,9 @@ public static partial class SkiaScene
             var onPage = page.Invert().PreConcat(canvas.TotalMatrix);
             var period = 8 * pattern.Cell;
             double Phase(double v) => ((-v % period) + period) % period;
-            var placed = SKMatrix.CreateScale((float)pattern.Cell, (float)pattern.Cell).PostConcat(pattern.ToShape != null && onPage.TryInvert(out var fromPage)
-                ? fromPage : SKMatrix.CreateTranslation((float)Phase(onPage.TransX), (float)Phase(onPage.TransY)));
+            var placed = SKMatrix.CreateScale((float)pattern.Cell, (float)pattern.Cell).PostConcat(
+                pattern is { Placed: true, ToShape: var (a, b, c, d, e, f) } ? new SKMatrix((float)a, (float)c, (float)e, (float)b, (float)d, (float)f, 0, 0, 1)
+                : pattern.ToShape != null && onPage.TryInvert(out var fromPage) ? fromPage : SKMatrix.CreateTranslation((float)Phase(onPage.TransX), (float)Phase(onPage.TransY)));
             using var image = SKImage.FromBitmap(bitmap);
             return new SKPaint
             {

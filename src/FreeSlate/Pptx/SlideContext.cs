@@ -35,7 +35,7 @@ public sealed class SlideContext
             foreach (var a in doc?.Root?.Element(Ns.P + "clrMapOvr")?.Element(Ns.A + "overrideClrMapping")?.Attributes() ?? [])
                 map[a.Name.LocalName] = a.Value;
         }
-        Colors = new ColorContext(Theme, map);
+        Colors = new ColorContext(Theme, map) { Slides = !presentation.Word };
     }
 
     /// <summary>
@@ -48,7 +48,7 @@ public sealed class SlideContext
         SlidePart = part;
         Slide = presentation.Load(part);
         Theme = theme;
-        Colors = new ColorContext(theme, colorMap);
+        Colors = new ColorContext(theme, colorMap) { Slides = !presentation.Word };
     }
 
     public PresentationContext Presentation { get; }

@@ -1,3 +1,4 @@
+using FreeSlate.Html;
 using FreeSlate.Rendering;
 using FreeSlate.Xlsx.Objects;
 
@@ -53,7 +54,7 @@ abstract partial class SheetPainter
                     SceneColors.Change(drawn, SceneColors.Gray);
             }
             else if (!Turned(anchor, left, top, right, bottom, drawn))
-                drawn = drawings.Render(anchor, paint, x * Pt, top * Pt, width * Pt, Math.Max(0, bottom - top) * Pt);
+                drawn = Scaled(drawings, anchor, x * Pt, top * Pt, width * Pt, Math.Max(0, bottom - top) * Pt);
             if (drawn.Count == 0)
                 continue;
             items.Add(new ClipItem(At(pageLeft, pageRight) * Pt, pageTop * Pt, (pageRight - pageLeft) * Pt, (pageBottom - pageTop) * Pt, drawn));
@@ -62,6 +63,30 @@ abstract partial class SheetPainter
         // Only now all of them have been taken.
         if (any)
             Keep(drawings.Pictures);
+    }
+
+    /// <summary>An object at a rectangle in points: on a page printed smaller or larger as at its own size, all of it scaled, its letters and lines too (c-scaledobjects).</summary>
+    List<SceneItem> Scaled(SheetDrawings drawings, SheetDrawings.Anchor anchor, double x, double y, double width, double height)
+    {
+        if (!device.OnPaper)
+            return drawings.Render(anchor, paint, x, y, width, height);
+        var scale = device.Percent / 100.0;
+        var (left, top) = scale == 1 ? (0, 0) : (x, y);
+        // The bits of patterns are 0.75 pt large at any scale and lie as if the paper began as far before its corner as the
+        // cells begin behind it, in charts of the newer kinds from its corner on (c-chartpatterns).
+        var bits = new PatternGrid(-left / 0.75 / scale, -top / 0.75 / scale, 1 / scale, 1 / scale);
+        (paint.NewerPatterns, paint.Patterns) = (bits, bits.From((xs[0] - 4) * Pt / 0.75 / scale, (ys[0] - 4) * Pt / 0.75 / scale));
+        try
+        {
+            if (scale == 1)
+                return drawings.Render(anchor, paint, x, y, width, height);
+            var drawn = drawings.Render(anchor, paint, 0, 0, width / scale, height / scale);
+            return drawn.Count == 0 ? drawn : [new TransformItem(Matrix.Translate(x / 0.75, y / 0.75).Then(Matrix.Scale(scale, scale)), drawn)];
+        }
+        finally
+        {
+            (paint.NewerPatterns, paint.Patterns) = (null, null);
+        }
     }
 
     /// <summary>
@@ -92,6 +117,12 @@ abstract partial class SheetPainter
     /// <summary>Where an object lies among lines of rows and columns, in the device's pixels; NaN for an edge between print titles and a page's own cells.</summary>
     protected static (double Left, double Top, double Right, double Bottom) Place(SheetDevice device, SheetDrawings.Anchor anchor, int[] rows, double[] ys, int[] columns, double[] xs, int shift)
     {
+        // What goes with no cell stands on paper as far from the sheet's corner as it says, however wide the columns print (c-circles).
+        if (device.OnPaper && anchor.At is var (across, down))
+        {
+            var (x, y) = (LineAt(0, false, columns, xs, device.ColumnWidth) + shift + SheetDrawings.Size(across, device), LineAt(0, false, rows, ys, device.RowHeight) + shift + SheetDrawings.Size(down, device));
+            return (x, y, x + SheetDrawings.Size(anchor.Width, device), y + SheetDrawings.Size(anchor.Height, device));
+        }
         var left = LineAt(anchor.Column, false, columns, xs, device.ColumnWidth) + shift + SheetDrawings.Offset(anchor.ColumnOffset, device.ColumnWidth(anchor.Column), device.ScreenWidth(anchor.Column));
         var top = LineAt(anchor.Row, false, rows, ys, device.RowHeight) + shift + SheetDrawings.Offset(anchor.RowOffset, device.RowHeight(anchor.Row), device.ScreenHeight(anchor.Row));
         if (anchor.Sized)

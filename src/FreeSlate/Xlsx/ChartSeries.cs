@@ -322,7 +322,7 @@ public sealed partial class ChartSeries
     /// <summary>Whether the line goes in curves from point to point.</summary>
     public bool Smooth
     {
-        get => Flag(Element, "smooth", Group.Name.LocalName is "lineChart" or "scatterChart");
+        get => Group.Name.LocalName is "lineChart" or "scatterChart" && chart.Says(Element, "smooth");
         set
         {
             if (Group.Name.LocalName is not ("lineChart" or "scatterChart"))
@@ -334,7 +334,7 @@ public sealed partial class ChartSeries
     /// <summary>Whether columns of negative values are drawn in the background's color.</summary>
     public bool InvertsNegative
     {
-        get => Flag(Element, "invertIfNegative", false);
+        get => Group.Name.LocalName is "barChart" or "bar3DChart" or "bubbleChart" && chart.Says(Element, "invertIfNegative");
         set
         {
             if (Group.Name.LocalName is not ("barChart" or "bar3DChart" or "bubbleChart"))
@@ -468,7 +468,7 @@ public sealed partial class ChartSeries
     public IReadOnlyList<Trendline> Trendlines => [.. Element.Elements(C + "trendline").Select(t => new Trendline((TrendlineKind)Math.Max(0, Array.IndexOf(TrendKinds, Val(t, "trendlineType"))), (int)(Number(t, "order") ?? Number(t, "period") ?? 2))
     {
         Name = t.Element(C + "name")?.Value, Forward = Number(t, "forward") ?? 0, Backward = Number(t, "backward") ?? 0, Intercept = Number(t, "intercept"),
-        ShowEquation = Flag(t, "dispEq", false), ShowRSquared = Flag(t, "dispRSqr", false),
+        ShowEquation = chart.Says(t, "dispEq"), ShowRSquared = chart.Says(t, "dispRSqr"),
     })];
 
     /// <summary>Adds a line that shows where the values tend to.</summary>

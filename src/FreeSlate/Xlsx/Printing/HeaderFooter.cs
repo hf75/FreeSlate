@@ -438,7 +438,7 @@ sealed class PrintJob(string fileName, string folder, DateTime printed, Culture 
     public Culture Culture { get; } = culture;
 
     /// <summary>The paint of fills that need definitions in HTML, one for all pages so that their ids differ.</summary>
-    public Html.SvgPaint Paint { get; } = paint ?? new();
+    public Html.SvgPaint Paint { get; } = paint ?? new() { CenteredCircles = true, FocusPoints = true };
 
     /// <summary>The number of pages &amp;N says: all the print's, of all its sheets (h-lines' P01).</summary>
     public int Pages { get; set; }

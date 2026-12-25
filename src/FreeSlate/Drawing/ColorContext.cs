@@ -12,10 +12,13 @@ public sealed class ColorContext(Theme theme, IReadOnlyDictionary<string, string
 
     public Theme Theme { get; } = theme;
 
-    public ColorContext WithPlaceholder(RgbColor? color) => new(Theme, colorMap, color);
+    /// <summary>Whether linear light is that of PowerPoint, which has a curve of its own for it (<see cref="RgbColor.ToLinear"/>).</summary>
+    public bool Slides { get; init; }
+
+    public ColorContext WithPlaceholder(RgbColor? color) => new(Theme, colorMap, color) { Slides = Slides };
 
     /// <summary>The same color map with another theme (theme overrides of slides and charts).</summary>
-    public ColorContext WithTheme(Theme theme) => new(theme, colorMap, placeholder);
+    public ColorContext WithTheme(Theme theme) => new(theme, colorMap, placeholder) { Slides = Slides };
 
     /// <summary>The context with a color map override (a chart's c:clrMapOvr): its mappings replace the current ones.</summary>
     public ColorContext WithColorMap(IEnumerable<KeyValuePair<string, string>> overrides)
@@ -23,7 +26,7 @@ public sealed class ColorContext(Theme theme, IReadOnlyDictionary<string, string
         var map = new Dictionary<string, string>(colorMap, StringComparer.Ordinal);
         foreach (var (name, target) in overrides)
             map[name] = target;
-        return new ColorContext(Theme, map, placeholder);
+        return new ColorContext(Theme, map, placeholder) { Slides = Slides };
     }
 
     /// <summary>The color of the first color child of <paramref name="parent"/>, if any.</summary>
@@ -42,10 +45,10 @@ public sealed class ColorContext(Theme theme, IReadOnlyDictionary<string, string
             "schemeClr" => Scheme(color.Str("val") ?? "tx1"),
             "prstClr" => PresetColors.Get(color.Str("val")),
             "hslClr" => RgbColor.FromHsl((color.Long("hue") ?? 0) / 60000.0, (color.Long("sat") ?? 0) / 100000.0, (color.Long("lum") ?? 0) / 100000.0),
-            "scrgbClr" => new RgbColor((color.Long("r") ?? 0) / 100000.0, (color.Long("g") ?? 0) / 100000.0, (color.Long("b") ?? 0) / 100000.0).FromLinear(),
+            "scrgbClr" => new RgbColor((color.Long("r") ?? 0) / 100000.0, (color.Long("g") ?? 0) / 100000.0, (color.Long("b") ?? 0) / 100000.0).FromLinear(Slides),
             _ => RgbColor.Black,
         };
-        return ApplyTransforms(baseColor, color.Elements());
+        return ApplyTransforms(baseColor, color.Elements(), Slides);
     }
 
     RgbColor Scheme(string name)
@@ -59,8 +62,8 @@ public sealed class ColorContext(Theme theme, IReadOnlyDictionary<string, string
         return Theme.Colors.TryGetValue(mapped, out var color) ? color : RgbColor.Black;
     }
 
-    /// <summary>Applies color transforms in document order (lum/sat/hue in HSL, tint/shade and channels in linear RGB).</summary>
-    public static RgbColor ApplyTransforms(RgbColor color, IEnumerable<XElement> transforms)
+    /// <summary>Applies color transforms in document order (lum/sat/hue in HSL, tint/shade and channels in linear RGB, that of PowerPoint for <paramref name="slides"/>).</summary>
+    public static RgbColor ApplyTransforms(RgbColor color, IEnumerable<XElement> transforms, bool slides = false)
     {
         foreach (var t in transforms)
         {
@@ -80,27 +83,27 @@ public sealed class ColorContext(Theme theme, IReadOnlyDictionary<string, string
                 case "hueOff": color = Hsl(color, (h, s, l) => (h + (t.Long("val") ?? 0) / 60000.0, s, l)); break;
                 case "hue": color = Hsl(color, (_, s, l) => ((t.Long("val") ?? 0) / 60000.0, s, l)); break;
                 case "comp": color = Hsl(color, (h, s, l) => (h + 180, s, l)); break;
-                case "tint": color = Linear(color, c => 1 - (1 - c) * val); break;
-                case "shade": color = Linear(color, c => c * val); break;
+                case "tint": color = Linear(color, slides, c => 1 - (1 - c) * val); break;
+                case "shade": color = Linear(color, slides, c => c * val); break;
                 case "inv": color = new RgbColor(1 - color.R, 1 - color.G, 1 - color.B, color.A); break;
                 case "gray":
                     var y = 0.299 * color.R + 0.587 * color.G + 0.114 * color.B;
                     color = new RgbColor(y, y, y, color.A);
                     break;
-                case "red": color = Channel(color, 0, _ => val); break;
-                case "redMod": color = Channel(color, 0, c => c * val); break;
-                case "redOff": color = Channel(color, 0, c => c + val); break;
-                case "green": color = Channel(color, 1, _ => val); break;
-                case "greenMod": color = Channel(color, 1, c => c * val); break;
-                case "greenOff": color = Channel(color, 1, c => c + val); break;
-                case "blue": color = Channel(color, 2, _ => val); break;
-                case "blueMod": color = Channel(color, 2, c => c * val); break;
-                case "blueOff": color = Channel(color, 2, c => c + val); break;
+                case "red": color = Channel(color, slides, 0, _ => val); break;
+                case "redMod": color = Channel(color, slides, 0, c => c * val); break;
+                case "redOff": color = Channel(color, slides, 0, c => c + val); break;
+                case "green": color = Channel(color, slides, 1, _ => val); break;
+                case "greenMod": color = Channel(color, slides, 1, c => c * val); break;
+                case "greenOff": color = Channel(color, slides, 1, c => c + val); break;
+                case "blue": color = Channel(color, slides, 2, _ => val); break;
+                case "blueMod": color = Channel(color, slides, 2, c => c * val); break;
+                case "blueOff": color = Channel(color, slides, 2, c => c + val); break;
                 // gamma applies the sRGB gamma shift (encodes), invGamma its inverse: gamma, shade and invGamma, as
                 // converted PowerPoint 97 decks write them, shade in sRGB (measured: 0066CC shaded to 46.275 % is
                 // 002F5E, 94 of 204).
-                case "gamma": color = color.FromLinear(); break;
-                case "invGamma": color = color.ToLinear(); break;
+                case "gamma": color = color.FromLinear(slides); break;
+                case "invGamma": color = color.ToLinear(slides); break;
             }
             color = color.Clamp();
         }
@@ -119,21 +122,21 @@ public sealed class ColorContext(Theme theme, IReadOnlyDictionary<string, string
         return RgbColor.FromHsl(nh, ns, nl, c.A, unclamped: true);
     }
 
-    static RgbColor Linear(RgbColor c, Func<double, double> change)
+    static RgbColor Linear(RgbColor c, bool slides, Func<double, double> change)
     {
-        var lin = c.ToLinear();
-        return new RgbColor(change(lin.R), change(lin.G), change(lin.B), c.A).FromLinear();
+        var lin = c.ToLinear(slides);
+        return new RgbColor(change(lin.R), change(lin.G), change(lin.B), c.A).FromLinear(slides);
     }
 
-    static RgbColor Channel(RgbColor c, int channel, Func<double, double> change)
+    static RgbColor Channel(RgbColor c, bool slides, int channel, Func<double, double> change)
     {
-        var lin = c.ToLinear();
+        var lin = c.ToLinear(slides);
         lin = channel switch
         {
             0 => lin with { R = change(lin.R) },
             1 => lin with { G = change(lin.G) },
             _ => lin with { B = change(lin.B) },
         };
-        return lin.Clamp().FromLinear();
+        return lin.Clamp().FromLinear(slides);
     }
 }

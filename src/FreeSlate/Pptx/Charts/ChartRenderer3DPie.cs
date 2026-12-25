@@ -50,6 +50,9 @@ public sealed partial class ChartRenderer
 
         public (double X, double Y) Map(double x, double y, double z) => Project(View(x, y, z));
 
+        /// <summary>How many points on the chart a unit of the scene measures at a view-space point's distance.</summary>
+        public double ScaleAt((double X, double Y, double Z) v) => focal * scale / Math.Max(1e-6, scale * v.Z + 1);
+
         /// <summary>The camera position in view space: the point every viewing ray starts from.</summary>
         public (double X, double Y, double Z) Eye => (-offsetX / scale, -offsetY / scale, -1 / scale);
 
@@ -150,36 +153,31 @@ public sealed partial class ChartRenderer
 
     const double Pie3DLabelShare = 0.89;
 
-    /// <summary>The effects of a series' data point: its own a:effectLst, else its series', else its style's.</summary>
-    XElement? PointEffects(ChartSeries series, int index) =>
-        (series.Points.TryGetValue(index, out var dPt) ? dPt.Element(Ns.C + "spPr")?.Element(Ns.A + "effectLst") : null)
-        ?? series.SpPr?.Element(Ns.A + "effectLst") ?? LegacyEffects();
+    // The light no face of a chart in space is without.
+    const double Ambient = 0.394;
 
-    // The light of perspective charts (measured on pies): 0.4 ambient plus a diffuse light from the upper front at
-    // 45° and slightly from the left, and a small white highlight on surfaces facing halfway between it and the eye.
-    const double Ambient = 0.4, LightX = -0.06, LightY = 0.43, LightZ = -0.43;
-
-    static double Diffuse((double X, double Y, double Z) normal, double lightX = LightX) =>
-        Ambient + Math.Max(0, normal.X * lightX + normal.Y * LightY + normal.Z * LightZ);
-
-    // The cut faces of exploded slices see the light from the right (measured: 0.68 facing right, 0.4 facing left).
-    const double CutLightX = 0.232;
-
-    static double Highlight((double X, double Y, double Z) normal)
+    /// <summary>
+    /// The light of pies in space: 0.394 and 0.75 times the cosine between a face's normal and the light, which comes from
+    /// the upper left in front, (−1, 1, −1) / √3 as the camera sees it, however the pie is turned; and the white of a
+    /// gloss, 0.35 times the 38th power of the cosine between the normal and the direction halfway between the light and the viewer
+    /// (measured in Excel on 3,186 places of twelve pies between 0 and 90° of elevation: half of them within 0.4 of 255).
+    /// </summary>
+    static Shine PieLight((double X, double Y, double Z) normal, (double X, double Y, double Z) viewer)
     {
-        // The half vector lies 22.5° above the viewing direction: highlights peak at about 67.5° of tilt.
-        var dot = normal.Y * Math.Sin(Math.PI / 8) - normal.Z * Math.Cos(Math.PI / 8);
-        return dot <= 0 ? 0 : 0.036 * Math.Pow(dot, 34);
+        const double Light = 0.57735;
+        var facing = (-normal.X + normal.Y - normal.Z) * Light;
+        var half = (X: viewer.X - Light, Y: viewer.Y + Light, Z: viewer.Z - Light);
+        var length = Math.Sqrt(half.X * half.X + half.Y * half.Y + half.Z * half.Z);
+        var cosine = length < 1e-9 ? 0 : (normal.X * half.X + normal.Y * half.Y + normal.Z * half.Z) / length;
+        return new Shine(Ambient + 0.75 * Math.Max(0, facing), cosine <= 0 ? 0 : 0.35 * Math.Pow(cosine, 38));
     }
-
-    static RgbColor Lit(RgbColor color, double shade, double highlight = 0) =>
-        new(Math.Min(1, color.R * shade + highlight), Math.Min(1, color.G * shade + highlight), Math.Min(1, color.B * shade + highlight), color.A);
 
     /// <summary>
     /// A 3D pie: a disk 0.24 of its radius thick (times hPercent), its slices clockwise from the back starting at
-    /// rotY, tilted by rotX. Tops are lit by the chart light, sides get a gradient across the pie (the diffuse light of
-    /// their front, falling by 0.06 from left to right), exploded slices move out by their explosion and show their
-    /// cut faces. Slices keep their outline (white by default).
+    /// rotY, tilted by rotX; exploded slices move out by their explosion and show their cut faces. Every face takes the light
+    /// its normal catches (PieLight), so the side darkens from the left to the right. Slices keep their outline, a bar
+    /// along their edges whose width counts 1.155 radii to the plot area's (measured in Excel on lines of 3 to 12 pt
+    /// around pies in charts of 120 to 480 pt).
     /// </summary>
     string Pie3D(ChartGroup group, Box outer, View3D view)
     {
@@ -235,103 +233,188 @@ public sealed partial class ChartRenderer
             .FirstOrDefault(l => l != null && (l.Position ?? "bestFit") is "bestFit" or "outEnd");
         var share = labelled != null && PlotLayout() == null ? Pie3DLabelShare : 1;
         var fitted = new Box(outer.X + outer.W * (1 - share) / 2, outer.Y + outer.H * (1 - share) / 2, outer.W * share, outer.H * share);
-        camera.Fit(volume, fitted, view.Perspective / 2);
-        var eye = camera.Eye;
-
-        // Which faces the eye sees: a face is visible when the eye lies on the side its outward normal points to.
-        bool Faces((double X, double Y, double Z) point, (double X, double Y, double Z) normal)
-        {
-            var p = camera.View(point.X, point.Y, point.Z);
-            var n = camera.Direction(normal.X, normal.Y, normal.Z);
-            return (eye.X - p.X) * n.X + (eye.Y - p.Y) * n.Y + (eye.Z - p.Z) * n.Z > 0;
-        }
-        var topUp = Faces((0, thickness / 2, 0), (0, 1, 0));
+        camera.Fit(volume, fitted, view.Perspective / 2, eachWay: true);
+        var scene = new PieScene(camera) { LineUnit = 1.155 * Math.Max(1, outer.W) };
+        var topUp = scene.Faces((0, thickness / 2, 0), (0, 1, 0));
         var capY = topUp ? thickness / 2 : -thickness / 2;
         var capNormal = camera.Direction(0, topUp ? 1 : -1, 0);
-        var capShade = Diffuse(capNormal);
-        var capHighlight = Highlight(capNormal);
 
-        // The sides' gradient runs across the whole pie, from its left to its right edge.
-        var rimPoints = slices.SelectMany(s => Enumerable.Range(0, 25).Select(k => camera.Map(
-            Rim(s.Start + (s.End - s.Start) * k / 24, 0, (s.Dx, s.Dz)).X, 0, Rim(s.Start + (s.End - s.Start) * k / 24, 0, (s.Dx, s.Dz)).Z))).ToList();
-        var (left, right) = (rimPoints.Min(p => p.X), rimPoints.Max(p => p.X));
-        // The diffuse light of the side facing the eye, falling across the pie by the light's horizontal part.
-        var front = camera.Direction(0, 0, -1);
-        var sideBase = Ambient + front.Y * LightY + front.Z * LightZ;
-        var slope = LightX;
-
-        string PathOf(IEnumerable<(double X, double Y)> points) => string.Concat(points.Select((p, i) => (i == 0 ? "M" : "L") + XY(p))) + "Z";
-        string Stroke(Outline? outline) => outline is { Visible: true } ? paint.Stroke(outline, 0, 0, defs) : "";
-
-        string Side((int Index, double Start, double End, double Dx, double Dz) s, RgbColor color, Outline? outline)
+        // Lines with gaps or gradients stay lines on the page; a body without lines closes the seams between its faces.
+        string Stroke(Outline? outline, RgbColor color) =>
+            outline is not { Visible: true } ? color.A < 0.999 ? "" : $" stroke=\"{color.ToHex()}\" stroke-width=\"0.5\" stroke-linejoin=\"round\""
+            : IsSolidLine(outline) ? "" : paint.Stroke(outline, 0, 0, defs);
+        Shine Light((double X, double Y, double Z) point, (double X, double Y, double Z) normal) =>
+            PieLight(camera.Direction(normal.X, normal.Y, normal.Z), scene.Towards(point.X, point.Y, point.Z));
+        // A slice's fill, laid on its top.
+        Skin SkinOf((int Index, double Start, double End, double Dx, double Dz) s, Fill fill)
         {
-            // The visible part of the slice's rim: where the outward normal faces the eye.
-            var steps = Math.Max(2, (int)Math.Ceiling((s.End - s.Start) / 2));
-            var visible = new List<(double From, double To)>();
-            double? from = null;
-            for (var k = 0; k <= steps; k++)
+            var edge = Angles(s.Start, s.End, 2).Select(a => Rim(a, 0, (s.Dx, s.Dz))).Append((s.Dx, 0, s.Dz)).ToList();
+            return Skin.Top(fill, edge.Min(p => p.Item1), edge.Min(p => p.Item3), edge.Max(p => p.Item1), edge.Max(p => p.Item3));
+        }
+
+        // The parts of a slice's rim whose side the eye sees, and the others.
+        List<(double From, double To, bool Shown)> Parts((int Index, double Start, double End, double Dx, double Dz) s)
+        {
+            bool Shown(double a) => scene.Faces(Rim(a, 0, (s.Dx, s.Dz)), (Math.Sin(a * Math.PI / 180), 0, Math.Cos(a * Math.PI / 180)));
+            var parts = new List<(double From, double To, bool Shown)>();
+            var steps = Math.Max(2, (int)Math.Ceiling((s.End - s.Start) / 5));
+            var (from, shown) = (s.Start, Shown(s.Start + 1e-6));
+            for (var k = 1; k <= steps; k++)
             {
                 var a = s.Start + (s.End - s.Start) * k / steps;
-                var r = Rim(a, 0, (s.Dx, s.Dz));
-                var shown = Faces(r, (Math.Sin(a * Math.PI / 180), 0, Math.Cos(a * Math.PI / 180)));
-                if (shown && from == null) from = a;
-                if (!shown && from != null) { visible.Add((from.Value, a)); from = null; }
-            }
-            if (from != null) visible.Add((from.Value, s.End));
-            var svg = new StringBuilder();
-            foreach (var (a0, a1) in visible)
-            {
-                var n = Math.Max(2, (int)Math.Ceiling((a1 - a0) / 2));
-                var top = Enumerable.Range(0, n + 1).Select(k => a0 + (a1 - a0) * k / n).Select(a => Rim(a, thickness / 2, (s.Dx, s.Dz))).ToList();
-                var bottom = Enumerable.Range(0, n + 1).Select(k => a1 - (a1 - a0) * k / n).Select(a => Rim(a, -thickness / 2, (s.Dx, s.Dz))).ToList();
-                var polygon = top.Concat(bottom).Select(p => camera.Map(p.X, p.Y, p.Z)).ToList();
-                var id = paint.NewId("pie");
-                defs.Append($"<linearGradient id=\"{id}\" gradientUnits=\"userSpaceOnUse\" x1=\"{Px(left)}\" y1=\"0\" x2=\"{Px(right)}\" y2=\"0\">");
-                for (var k = 0; k <= 8; k++)
+                var now = Shown(k == steps ? a - 1e-6 : a);
+                if (now == shown)
+                    continue;
+                double lo = s.Start + (s.End - s.Start) * (k - 1) / steps, hi = a;
+                for (var i = 0; i < 30; i++)
                 {
-                    var t = k / 4.0 - 1;
-                    var shade = Math.Max(Ambient, sideBase + slope * t);
-                    var c = Lit(color, shade);
-                    defs.Append($"<stop offset=\"{Units.Css4(k / 8.0)}\" stop-color=\"{c.ToHex()}\"{(c.A < 0.999 ? $" stop-opacity=\"{Units.Css4(c.A)}\"" : "")}/>");
+                    var middle = (lo + hi) / 2;
+                    if (Shown(middle) == shown) lo = middle; else hi = middle;
                 }
-                defs.Append("</linearGradient>");
-                svg.Append($"<path d=\"{PathOf(polygon)}\" fill=\"url(#{id})\"{Stroke(outline)}/>");
+                parts.Add((from, lo, shown));
+                (from, shown) = (lo, now);
+            }
+            parts.Add((from, s.End, shown));
+            return parts;
+        }
+        static List<double> Angles(double from, double to, double step)
+        {
+            var n = Math.Max(1, (int)Math.Ceiling((to - from) / step));
+            return [.. Enumerable.Range(0, n + 1).Select(k => from + (to - from) * k / n)];
+        }
+
+        string Side((int Index, double Start, double End, double Dx, double Dz) s, Skin skin, Outline? outline)
+        {
+            var svg = new StringBuilder();
+            foreach (var (a0, a1, shown) in Parts(s))
+            {
+                if (!shown || a1 - a0 < 1e-6)
+                    continue;
+                var angles = Angles(a0, a1, 2);
+                var polygon = angles.Select(a => Rim(a, thickness / 2, (s.Dx, s.Dz))).Concat(angles.AsEnumerable().Reverse().Select(a => Rim(a, -thickness / 2, (s.Dx, s.Dz))))
+                    .Select(p => camera.Map(p.X, p.Y, p.Z)).ToList();
+                // The light changes with the normal, whose place across the pie runs from one end of the part to the other,
+                // and with it the place in a gradient.
+                var stops = Angles(a0, a1, 6).Select(a => (Place: Rim(a, 0, (s.Dx, s.Dz)), Normal: (Math.Sin(a * Math.PI / 180), 0.0, Math.Cos(a * Math.PI / 180))))
+                    .Select(p => (camera.Map(p.Place.X, p.Place.Y, p.Place.Z).X, Color: Light(p.Place, p.Normal).On(skin.At(p.Place)))).OrderBy(p => p.X).ToList();
+                var (left, wide) = (stops[0].X, Math.Max(1e-6, stops[^1].X - stops[0].X));
+                var id = paint.NewId("pie");
+                defs.Append($"<linearGradient id=\"{id}\" gradientUnits=\"userSpaceOnUse\" x1=\"{Px(left)}\" y1=\"0\" x2=\"{Px(left + wide)}\" y2=\"0\">"
+                    + Stops(stops.Select(p => new GradientStop((p.X - left) / wide, p.Color))) + "</linearGradient>");
+                svg.Append($"<path d=\"{PathOf(polygon)}\" fill=\"url(#{id})\"{(outline is { Visible: true } ? Stroke(outline, stops[0].Color) : "")}/>");
             }
             return svg.ToString();
         }
 
-        string Cuts((int Index, double Start, double End, double Dx, double Dz) s, RgbColor color, Outline? outline)
+        string Cuts((int Index, double Start, double End, double Dx, double Dz) s, Skin skin, Outline? outline)
         {
             // The two radial faces of a slice standing apart.
             var svg = new StringBuilder();
-            foreach (var (a, sign) in new[] { (s.Start, -1.0), (s.End, 1.0) })
+            foreach (var a in new[] { s.Start, s.End })
             {
-                var rad = a * Math.PI / 180;
-                var normal = (sign * Math.Cos(rad), 0.0, -sign * Math.Sin(rad));
-                var centre = (s.Dx, 0.0, s.Dz);
-                if (!Faces((centre.Item1 + Math.Sin(rad) / 2, 0, centre.Item3 + Math.Cos(rad) / 2), normal))
+                var (normal, middle) = (CutNormal(s, a), Rim(a, 0, (s.Dx, s.Dz)));
+                middle = ((middle.X + s.Dx) / 2, 0, (middle.Z + s.Dz) / 2);
+                if (!scene.Faces(middle, normal))
                     continue;
                 var corners = new[]
                 {
                     (s.Dx, thickness / 2, s.Dz), Rim(a, thickness / 2, (s.Dx, s.Dz)), Rim(a, -thickness / 2, (s.Dx, s.Dz)), (s.Dx, -thickness / 2, s.Dz),
                 };
-                var shade = Diffuse(camera.Direction(normal.Item1, normal.Item2, normal.Item3), CutLightX);
-                svg.Append($"<path d=\"{PathOf(corners.Select(p => camera.Map(p.Item1, p.Item2, p.Item3)))}\" fill=\"{Lit(color, shade).ToHex()}\"{Stroke(outline)}/>");
+                // Office lights the cuts as if they faced into their slice (measured: those facing right are light, those facing left dark).
+                var light = Light(middle, (-normal.X, -normal.Y, -normal.Z));
+                svg.Append(Covered([.. corners.Select(p => camera.Map(p.Item1, p.Item2, p.Item3))], new LitFace(corners, light, skin), Stroke(outline, light.On(skin.At(middle)))));
             }
             return svg.ToString();
         }
 
-        string Cap((int Index, double Start, double End, double Dx, double Dz) s, Fill fill, RgbColor color, Outline? outline)
+        // The way out of a slice through its cut at an angle: back at its start, on at its end.
+        static (double X, double Y, double Z) CutNormal((int Index, double Start, double End, double Dx, double Dz) s, double angle)
         {
-            var n = Math.Max(2, (int)Math.Ceiling((s.End - s.Start) / 2));
-            var points = new List<(double X, double Y)> { camera.Map(s.Dx, capY, s.Dz) };
-            for (var k = 0; k <= n; k++)
+            var (sin, cos) = Math.SinCos(angle * Math.PI / 180);
+            return angle == s.Start ? (-cos, 0, sin) : (cos, 0, -sin);
+        }
+
+        string Cap((int Index, double Start, double End, double Dx, double Dz) s, Skin skin, Outline? outline)
+        {
+            var corners = Angles(s.Start, s.End, 2).Select(a => Rim(a, capY, (s.Dx, s.Dz))).Prepend((s.Dx, capY, s.Dz)).ToList();
+            var points = corners.Select(p => camera.Map(p.Item1, p.Item2, p.Item3)).ToList();
+            if (skin.Fill is SolidFill solid)
             {
-                var p = Rim(s.Start + (s.End - s.Start) * k / n, capY, (s.Dx, s.Dz));
-                points.Add(camera.Map(p.X, p.Y, p.Z));
+                var middle = Light((0, capY, 0), (0, topUp ? 1 : -1, 0)).On(solid.Color);
+                return $"<path d=\"{PathOf(points)}\"{CapFill(solid.Color, middle)}{Stroke(outline, middle)}/>";
             }
-            var lit = fill is SolidFill ? new SolidFill(Lit(color, capShade, capHighlight)) : fill;
-            return $"<path d=\"{PathOf(points)}\"{paint.Fill(lit, width * PxPerPt, height * PxPerPt, defs)}{Stroke(outline)}/>";
+            var centre = (corners.Average(p => p.Item1), capY, corners.Average(p => p.Item3));
+            return Covered(points, new LitFace(corners, Light(centre, (0, topUp ? 1 : -1, 0)), skin), outline is { Visible: true } ? Stroke(outline, RgbColor.Black) : null);
+        }
+
+        // The gloss changes over the top as the way to the eye does: a gradient along the way it changes most.
+        string CapFill(RgbColor color, RgbColor middle)
+        {
+            double Gloss(double x, double z) => PieLight(capNormal, scene.Towards(x, capY, z)).Gloss;
+            var (dx, dz) = (Gloss(0.5, 0) - Gloss(-0.5, 0), Gloss(0, 0.5) - Gloss(0, -0.5));
+            var change = Math.Sqrt(dx * dx + dz * dz);
+            if (change < 1.0 / 255)
+                return paint.Fill(new SolidFill(middle), 0, 0, defs);
+            (dx, dz) = (dx / change, dz / change);
+            var (from, to) = (camera.Map(-dx, capY, -dz), camera.Map(dx, capY, dz));
+            var id = paint.NewId("pie");
+            defs.Append($"<linearGradient id=\"{id}\" gradientUnits=\"userSpaceOnUse\" x1=\"{Px(from.X)}\" y1=\"{Px(from.Y)}\" x2=\"{Px(to.X)}\" y2=\"{Px(to.Y)}\">");
+            for (var k = 0; k <= 8; k++)
+            {
+                var t = k / 4.0 - 1;
+                var c = Light((dx * t, capY, dz * t), (0, topUp ? 1 : -1, 0)).On(color);
+                var at = camera.Map(dx * t, capY, dz * t);
+                var along = ((at.X - from.X) * (to.X - from.X) + (at.Y - from.Y) * (to.Y - from.Y)) / Math.Max(1e-9, (to.X - from.X) * (to.X - from.X) + (to.Y - from.Y) * (to.Y - from.Y));
+                defs.Append($"<stop offset=\"{Units.Css4(along)}\" stop-color=\"{c.ToHex()}\"{(c.A < 0.999 ? $" stop-opacity=\"{Units.Css4(c.A)}\"" : "")}/>");
+            }
+            defs.Append("</linearGradient>");
+            return $" fill=\"url(#{id})\"";
+        }
+
+        // The bars along the edges of a slice: those beside it, to be drawn under its faces, and those on them.
+        (string Beside, string On) Bars((int Index, double Start, double End, double Dx, double Dz) s, Outline outline, bool apart)
+        {
+            var lines = LinesOf(scene, outline);
+            var (offset, up) = ((s.Dx, s.Dz), topUp ? 1.0 : -1.0);
+            var on = new StringBuilder();
+            static (double X, double Y, double Z) Out(double a, double sign = 1) => (Math.Sin(a * Math.PI / 180) * sign, 0, Math.Cos(a * Math.PI / 180) * sign);
+            foreach (var (a0, a1, shown) in Parts(s))
+            {
+                if (a1 - a0 < 1e-6)
+                    continue;
+                var angles = Angles(a0, a1, 2);
+                on.Append(lines.Curve([.. angles.Select(a => Rim(a, capY, offset))], i => Out(angles[i], -1), alone: !shown));
+                if (!shown)
+                    continue;
+                on.Append(lines.Curve([.. angles.Select(a => Rim(a, capY, offset))], _ => (0, -up, 0), alone: false));
+                on.Append(lines.Curve([.. angles.Select(a => Rim(a, -capY, offset))], _ => (0, up, 0), alone: true));
+                // Where the side turns away from the eye.
+                foreach (var a in new[] { a0, a1 }.Where(a => a != s.Start && a != s.End))
+                    on.Append(lines.Curve([Rim(a, capY, offset), Rim(a, -capY, offset)], _ => Out(a, -1), alone: true, hidden: true));
+            }
+            var whole = s.End - s.Start > 359.99;
+            foreach (var a in whole ? [] : new[] { s.Start, s.End })
+            {
+                var outward = CutNormal(s, a);
+                (double X, double Y, double Z) inward = (-outward.X, 0, -outward.Z);
+                (double X, double Y, double Z) centre = (s.Dx, capY, s.Dz), under = (s.Dx, -capY, s.Dz), rim = Rim(a, capY, offset), foot = Rim(a, -capY, offset);
+                var cut = apart && scene.Faces(((centre.X + rim.X) / 2, 0, (centre.Z + rim.Z) / 2), outward);
+                var side = scene.Faces(Rim(a, 0, offset), Out(a));
+                on.Append(lines.Edge(centre, rim, inward, alone: apart && !cut));
+                if (!apart)
+                    on.Append(lines.Edge(centre, rim, outward, alone: false));
+                if (side)
+                {
+                    on.Append(lines.Edge(rim, foot, inward, alone: apart && !cut));
+                    if (!apart)
+                        on.Append(lines.Edge(rim, foot, outward, alone: false));
+                }
+                if (!cut)
+                    continue;
+                on.Append(lines.Edge(centre, rim, (0, -up, 0), alone: false)).Append(lines.Edge(under, foot, (0, up, 0), alone: true));
+                on.Append(lines.Edge(rim, foot, Out(a, -1), alone: !side)).Append(lines.Edge(centre, under, Out(a), alone: true));
+            }
+            return (Inked(lines.Outside, outline), Inked(on.ToString(), outline));
         }
 
         var svg = new StringBuilder();
@@ -339,22 +422,25 @@ public sealed partial class ChartRenderer
         // Far slices first; without explosion all sides go before all tops (tops never hide behind sides).
         var ordered = slices.OrderByDescending(s => camera.View(s.Dx + Math.Sin((s.Start + s.End) / 2 * Math.PI / 180) / 2, 0,
             s.Dz + Math.Cos((s.Start + s.End) / 2 * Math.PI / 180) / 2).Z).ToList();
+        var tops = new StringBuilder();
+        var (beside, over) = (new StringBuilder(), new StringBuilder());
         foreach (var s in ordered)
         {
-            var fill = PointFill(group, series, s.Index);
-            var color = Fill.MainColor(fill) ?? RgbColor.Black;
+            var skin = SkinOf(s, PointFill(group, series, s.Index));
             var outline = PointOutline(series, s.Index);
+            var bars = IsSolidLine(outline) ? Bars(s, outline!, exploded) : default;
             if (exploded)
-                svg.Append(Cuts(s, color, outline));
-            svg.Append(Side(s, color, outline));
-            if (exploded)
-                svg.Append(Cap(s, fill, color, outline));
+            {
+                svg.Append(bars.Beside).Append(Cuts(s, skin, outline)).Append(Side(s, skin, outline)).Append(Cap(s, skin, outline)).Append(bars.On);
+                continue;
+            }
+            svg.Append(Side(s, skin, outline));
+            tops.Append(Cap(s, skin, outline));
+            beside.Append(bars.Beside);
+            over.Append(bars.On);
         }
         if (!exploded)
-        {
-            foreach (var s in slices)
-                svg.Append(Cap(s, PointFill(group, series, s.Index), Fill.MainColor(PointFill(group, series, s.Index)) ?? RgbColor.Black, PointOutline(series, s.Index)));
-        }
+            svg.Insert(0, beside).Append(tops).Append(over);
 
         // Data labels on the top of their slices: centered at half the radius (ctr), as far out as they stay inside
         // the pie's top (bestFit, inEnd), or outside its rim (outEnd).

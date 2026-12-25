@@ -300,7 +300,7 @@ public sealed partial class ChartRenderer
             }
         }
         if (!layout.Axis.Horizontal && layout.Axis.IsValue)
-            svg.Append(UnitLabelMarkup(layout, layout.Axis.Position == "r" ? plot.Right : plot.X));
+            svg.Append(ExUnitLabel(layout, layout.Axis.Position == "r" ? plot.Right : plot.X));
         return svg.ToString();
     }
 
@@ -328,7 +328,7 @@ public sealed partial class ChartRenderer
             Style = style,
             Entries = entries,
             Box = new Box(0, 0, 0, 0),
-            Overlay = ChartModel.Flag(element, "overlay", false),
+            Overlay = model.Says(element, "overlay"),
             SpPr = element.Element(Ns.C + "spPr"),
             Ex = true,
         };
@@ -407,7 +407,7 @@ public sealed partial class ChartRenderer
             : Excel && ex!.Layout == "boxWhisker" ? ExcelBoxLine(entry.MarkerIndex)
             // The keys of branches have the line of their parts.
             : Excel && ex!.Layout is "treemap" or "sunburst" ? ExExplicitOutline(ex.VisibleSeries.First().Element.Element(Cx + "spPr")) ?? BranchLine : null;
-        return Rect(new Box(left, word ? rowCenter - key / 2 : lineTop + 0.66 * s - key / 2, key, key), entry.Fill, outline, snap: false)
+        return ExcelShaded(entry.Fill, outline, entry.Place, (f, o) => Rect(new Box(left, word ? rowCenter - key / 2 : lineTop + 0.66 * s - key / 2, key, key), f, o, snap: false))
                + text.Label(entry.Text, style, left + (word ? WordExKey + WordExKeyGap : (ExKey + ExKeyGap) * s), lineTop + Ascent(style));
     }
 
@@ -430,15 +430,50 @@ public sealed partial class ChartRenderer
         : chartStyle?.Element(Ns.Cs + styleElement)?.Element(Ns.Cs + "spPr") is { } styled ? new XElement(Ns.C + "spPr", styled.Elements())
         : Invisible();
 
+    /// <summary>The color a reference of the style part's entry for an element names: that of the place it is drawn for, that of another place, or one of its own.</summary>
+    ColorContext StyledPlace(XElement entry, string reference, RgbColor place)
+    {
+        if (entry.Element(Ns.Cs + reference)?.Elements().FirstOrDefault() is not { } named)
+            return colors.WithPlaceholder(place);
+        if (named.Name != Ns.Cs + "styleClr")
+            return colors.WithPlaceholder(colors.Resolve(named));
+        var color = int.TryParse(named.Str("val"), NumberStyles.Integer, CultureInfo.InvariantCulture, out var index) ? AutoColor(index) : place;
+        return colors.WithPlaceholder(named.HasElements ? colors.Resolve(new XElement(Ns.A + "srgbClr", new XAttribute("val", color.ToHex().TrimStart('#')), named.Elements())) : color);
+    }
+
+    /// <summary>The fill the style part gives an element that stands for a color: its own, else the theme's it names; null where it has none.</summary>
+    Fill? StyledFill(string element, RgbColor place)
+    {
+        if (chartStyle?.Element(Ns.Cs + element) is not { } entry)
+            return null;
+        var context = StyledPlace(entry, "fillRef", place);
+        if (FillReader.FindFill(entry.Element(Ns.Cs + "spPr")) is { } own)
+            return FillReader.Read(own, context, slide.Images(chartPart), slide.ImageSizes(chartPart));
+        return (int?)entry.Element(Ns.Cs + "fillRef")?.Attribute("idx") is not (> 0 and var index) ? Fill.None : colors.Theme.FillStyle(index) is { } themed ? slide.ThemedFill(themed, context) : null;
+    }
+
+    /// <summary>The line the style part gives an element that stands for a color, as the lowest layer of its outline.</summary>
+    (XElement Line, ColorContext Colors)? StyledLine(string element, RgbColor place)
+    {
+        if (chartStyle?.Element(Ns.Cs + element) is not { } entry)
+            return null;
+        var line = entry.Element(Ns.Cs + "spPr")?.Element(Ns.A + "ln")
+            ?? ((int?)entry.Element(Ns.Cs + "lnRef")?.Attribute("idx") is > 0 and var index ? colors.Theme.LineStyle(index) : null);
+        return line == null ? null : (line, StyledPlace(entry, "lnRef", place));
+    }
+
+    /// <summary>The outline the style part gives an element that stands for a color; null where it says none.</summary>
+    Outline? StyledOutline(string element, RgbColor place) => StyledLine(element, place) is { } styled ? Sharp(OutlineReader.Merge([styled]), styled.Line) : null;
+
+    /// <summary>A line as Excel draws it for the newer kinds: with sharp corners where it does not say how.</summary>
+    Outline? Sharp(Outline? line, XElement said) => line != null && Excel && said.Element(Ns.A + "round") == null && said.Element(Ns.A + "bevel") == null ? line with { Join = "miter", MiterLimit = 8 } : line;
+
     /// <summary>Reads an explicit fill from a cx:spPr element, or null if none is set.</summary>
     Fill? ExExplicitFill(XElement? spPr) =>
         spPr != null && FillReader.FindFill(spPr) is { } fill ? ReadFill(fill) : null;
 
-    /// <summary>Reads an explicit outline from a cx:spPr element, or null if none is set; Excel draws its corners sharp where it does not say how.</summary>
-    Outline? ExExplicitOutline(XElement? spPr) =>
-        spPr?.Element(Ns.A + "ln") is not { } ln ? null
-        : OutlineReader.Merge([(ln, colors)]) is { } line && Excel && ln.Element(Ns.A + "round") == null && ln.Element(Ns.A + "bevel") == null ? line with { Join = "miter", MiterLimit = 8 }
-        : OutlineReader.Merge([(ln, colors)]);
+    /// <summary>Reads an explicit outline from a cx:spPr element, or null if none is set.</summary>
+    Outline? ExExplicitOutline(XElement? spPr) => spPr?.Element(Ns.A + "ln") is { } ln ? Sharp(OutlineReader.Merge([(ln, colors)]), ln) : null;
 
     /// <summary>Resolves a ChartEx point's fill: cx:dataPt/cx:spPr -> cx:series/cx:spPr -> fmtOvr -> classic default.</summary>
     Fill ExPointFill(ChartGroup group, ChartSeries classicSeries, ExSeries exSeries, int pointIndex, int classicPointIndex)
@@ -475,7 +510,8 @@ public sealed partial class ChartRenderer
         bool ShowSeries,
         string Separator,
         string Format,
-        bool Colored = false);
+        bool Colored = false,
+        (double Left, double Top, double Right, double Bottom) Insets = default);
 
     /// <summary>Resolves a single point's data label from cx:dataLabels, returning null if hidden or empty.</summary>
     ExDataLabelInfo? ResolveExDataLabel(
@@ -526,7 +562,7 @@ public sealed partial class ChartRenderer
         var txPr = pointOverride?.Element(Cx + "txPr") ?? labels.Element(Cx + "txPr");
         var style = Style(txPr is { } lt ? new XElement(Ns.C + "txPr", lt.Elements()) : null, "dataLabel");
         var spPr = pointOverride?.Element(Cx + "spPr") ?? labels.Element(Cx + "spPr");
-        return new ExDataLabelInfo(string.Join(separator, parts), style, spPr, pos, showVal, showCat, showSer, separator, format, Excel && ExcelColored(txPr));
+        return new ExDataLabelInfo(string.Join(separator, parts), style, spPr, pos, showVal, showCat, showSer, separator, format, Excel && ExcelColored(txPr), Excel ? ExcelInsets(txPr) : default);
     }
 
     /// <summary>Draws an Office 2016 data label with optional cx:spPr background box and border.</summary>
@@ -804,7 +840,7 @@ public sealed partial class ChartRenderer
             classic.Add(C("legend", V("legendPos", (string?)legend.Attribute("pos") ?? "r"),
                 deletedEntries.Select(i => C("legendEntry", V("idx", i), V("delete", 1))),
                 V("overlay", (string?)legend.Attribute("overlay") is "1" or "true" ? 1 : 0),
-                legend.Element(Cx + "spPr") is { } legendSpPr ? new XElement(Ns.C + "spPr", legendSpPr.Elements()) : null,
+                Shape(legend, "legend"),
                 legend.Element(Cx + "txPr") is { } legendTxPr ? new XElement(Ns.C + "txPr", legendTxPr.Elements()) : null));
         }
         classic.Add(V("plotVisOnly", 1), V("dispBlanksAs", "gap"));
@@ -902,7 +938,7 @@ public sealed partial class ChartRenderer
                 var fill = ExPointFill(group, group.Series[kind], series, index, -1);
                 var outline = ExPointOutline(group.Series[kind], series, index, -1);
                 // A bar of nothing is a thin line in Excel.
-                svg.Append(!Excel ? Rect(box, fill, outline, snap: true) : ExcelBar(y0 == y1 ? box with { Y = barTop - 0.3, H = 0.3 } : box, fill, outline));
+                svg.Append(!Excel ? Rect(box, fill, outline, snap: true) : ExcelShaded(fill, outline, AutoPointColor(group, group.Series[kind], -1), (f, o) => ExcelBar(y0 == y1 ? box with { Y = barTop - 0.3, H = 0.3 } : box, f, o)));
                 if (connectors && k + 1 < bars.Count)
                 {
                     var next = bars[k + 1];
@@ -994,18 +1030,19 @@ public sealed partial class ChartRenderer
                 var outline = ExPointOutline(group.Series[0], series, i, i);
                 var leftX = middle - length / 2;
                 var bar = new Box(leftX, center - thickness / 2, length, thickness);
-                svg.Append(Excel ? ExcelBar(bar, fill, outline) : Rect(bar, fill, outline, snap: true));
+                svg.Append(Excel ? ExcelShaded(fill, outline, AutoPointColor(group, group.Series[0], i), (f, o) => ExcelBar(bar, f, o)) : Rect(bar, fill, outline, snap: true));
                 if (ResolveExDataLabel(labels, i, series.Name, categories[i], v, data.Format, "ctr", defaultShowValue: true, defaultShowCategory: false) is { } dl)
                 {
                     var labelWidth = Width(dl.Text, dl.Style);
                     var h = LineHeight(dl.Style);
                     if (Excel)
                     {
+                        var (roomLeft, roomTop, roomRight, roomBottom) = dl.Insets;
                         // In the bar's middle wherever they are said to stand; those outside its end are shown, too, where
                         // they do not fit into it.
-                        var fits = labelWidth <= length && h <= thickness;
+                        var fits = labelWidth + roomLeft + roomRight <= length && h + roomTop + roomBottom <= thickness;
                         if (fits || dl.Pos == "outEnd")
-                            svg.Append(ExcelLabel([dl.Text], fits && !dl.Colored ? ExcelOn(dl.Style, fill) : dl.Style, dl.SpPr, middle - labelWidth / 2, center - h / 2, labelWidth));
+                            svg.Append(ExcelLabel([dl.Text], fits && !dl.Colored ? ExcelOn(dl.Style, fill) : dl.Style, dl.SpPr, middle - (labelWidth + roomLeft + roomRight) / 2, center - (h + roomTop + roomBottom) / 2, labelWidth, dl.Insets));
                     }
                     else if (dl.Pos is "outEnd" or "r")
                     {
@@ -1097,9 +1134,10 @@ public sealed partial class ChartRenderer
                 return mappedIdx >= 0 ? C("dPt", V("idx", mappedIdx), new XElement(Ns.C + "spPr", p.Element(Cx + "spPr")!.Elements())) : null;
             })
             .Where(e => e != null).ToArray();
-        // Excel's columns have no line of their own, PowerPoint's one in the ground's color.
+        // Excel's columns have no line but that of their style, PowerPoint's one in the ground's color.
         var barSpPr = series.Element.Element(Cx + "spPr") is { } sp
             ? new XElement(Ns.C + "spPr", sp.Elements())
+            : Excel && chartStyle?.Element(Ns.Cs + "dataPoint") != null ? null
             : Excel ? new XElement(Ns.C + "spPr", new XElement(Ns.A + "ln", new XElement(Ns.A + "noFill")))
             : new XElement(Ns.C + "spPr", new XElement(Ns.A + "ln", new XAttribute("w", 9525),
                 new XElement(Ns.A + "solidFill", new XElement(Ns.A + "schemeClr", new XAttribute("val", "bg1")))));
@@ -1207,7 +1245,7 @@ public sealed partial class ChartRenderer
         }
         for (var b = 0; b < binCount; b++)
         {
-            var (lo, hi) = (AxisScale.Clean(min + b * width), AxisScale.Clean(min + (b + 1) * width));
+            var (lo, hi) = (AxisScale.Clean(min + b * width, width), AxisScale.Clean(min + (b + 1) * width, width));
             var first = b == 0 && underflow == null;
             var last = b == binCount - 1 && overflow == null;
             if (Excel && overflow is { } limit)
@@ -1359,7 +1397,7 @@ public sealed partial class ChartRenderer
                     svg.Append(GridLine(line, center - capHalf, value.Map(box.HighWhisker), center + capHalf, value.Map(box.HighWhisker)));
                     svg.Append(GridLine(line, center - capHalf, value.Map(box.LowWhisker), center + capHalf, value.Map(box.LowWhisker)));
                     var middle = new Box(left, Math.Min(y1, y3), boxWidth, Math.Abs(y3 - y1));
-                    svg.Append(Excel ? ExcelBar(middle, fill, line, middle: true) : Rect(middle, fill, line, snap: true));
+                    svg.Append(Excel ? ExcelShaded(fill, line, AutoPointColor(group, group.Series[k], -1), (f, o) => ExcelBar(middle, f, o, middle: true)) : Rect(middle, fill, line, snap: true));
                     svg.Append(GridLine(line, left, value.Map(box.Median), left + boxWidth, value.Map(box.Median)));
                     means.Add((center, value.Map(box.Mean)));
                     if (Shown("meanMarker", true))
@@ -1552,9 +1590,11 @@ public sealed partial class ChartRenderer
             var defaultBorder = chartStyle?.Element(Ns.Cs + "dataPoint")?.Element(Ns.Cs + "spPr")?.Element(Ns.A + "ln") is { } styleLine
                 ? OutlineReader.Merge([(ResolvePlaceholder(styleLine), colors)])
                 : BranchLine;
+            Outline? BranchBorder(HierarchyNode node) => Excel ? StyledOutline("dataPoint", AutoPointColor(group, group.Series[0], node.Branch)) : null;
             Outline NodeBorder(HierarchyNode node) =>
                 (Excel ? Looks(node).Select(ExExplicitOutline).FirstOrDefault(o => o != null) : node.Point >= 0 ? ExExplicitOutline(series.DataPoint(node.Point)?.Element(Cx + "spPr")) : null)
                 ?? ExExplicitOutline(usual)
+                ?? BranchBorder(node)
                 ?? defaultBorder!;
             string? LeafLabel(HierarchyNode node)
             {
@@ -1580,10 +1620,10 @@ public sealed partial class ChartRenderer
                     if (labels?.Elements(Cx + "dataLabel").FirstOrDefault(d => (int?)d.Attribute("idx") == node.Number) ?.Element(Cx + "txPr") is { } letters && !letters.Descendants(Ns.A + "r").Any())
                         return null;
                     return ResolveExDataLabel(labels, node.Number, series.Name, node.Name, node.Children.Count == 0 || sunburst && node.Point >= 0 ? node.Own : null,
-                        data.Format, "ctr", defaultShowValue: false, defaultShowCategory: true) is { } label ? new ExcelPartLabel(label.Text, label.Style, label.Colored, label.SpPr) : null;
+                        data.Format, "ctr", defaultShowValue: false, defaultShowCategory: true) is { } label ? new ExcelPartLabel(label.Text, label.Style, label.Colored, label.SpPr, label.Insets) : null;
                 }
                 var widest = series.Element.Elements(Cx + "dataPt").Select(p => p.Element(Cx + "spPr")).Append(usual).Max(look => ExExplicitOutline(look) is { Visible: true } line ? line.WidthEmu / 12700 : 0.0);
-                var parts = new ExcelParts(NodeFill, n => Looks(n).Append(usual).Select(ExExplicitFill).FirstOrDefault(f => f != null), NodeBorder, n => Looks(n).Any(), Label,
+                var parts = new ExcelParts(NodeFill, n => Looks(n).Append(usual).Select(ExExplicitFill).FirstOrDefault(f => f != null), NodeBorder, n => Looks(n).Any(), Label, n => AutoPointColor(group, group.Series[0], n.Branch),
                     0.75 - Math.Clamp(widest / 2 - 0.42, 0, Math.Min(plot.W, plot.H) / 4));
                 return sunburst ? ExcelSunburst(root, plot, parts)
                     : ExcelTreemap(root, plot, parts, ExcelCuts(labels?.Element(Cx + "txPr")), (string?)series.LayoutProperties?.Element(Cx + "parentLabelLayout")?.Attribute("val") ?? "overlapping");

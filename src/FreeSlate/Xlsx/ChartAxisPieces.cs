@@ -46,7 +46,7 @@ public sealed partial class ChartAxis
     /// <summary>What the categories are taken for: dates lie as far apart as they are, words each beside the one before.</summary>
     public AxisKind Kind
     {
-        get => Extended || Flag(Element, "auto", false) ? AxisKind.Automatic : ShowsDates ? AxisKind.Dates : AxisKind.Categories;
+        get => Extended || chart.Says(Element, "auto") ? AxisKind.Automatic : ShowsDates ? AxisKind.Dates : AxisKind.Categories;
         set
         {
             Categorical();
@@ -131,7 +131,7 @@ public sealed partial class ChartAxis
     /// <summary>Whether categories of several lines of cells are drawn on so many levels, not as one label.</summary>
     public bool ShowsLevels
     {
-        get => !Extended && !Flag(Element, "noMultiLvlLbl", false);
+        get => !Extended && !chart.Says(Element, "noMultiLvlLbl");
         set
         {
             Categorical();

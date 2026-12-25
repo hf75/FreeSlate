@@ -19,13 +19,22 @@ public static class SvgEffects
     [Flags]
     public enum Parts
     {
+        /// <summary>The shadow of the shape, without the shape itself.</summary>
+        Shadow = 1,
+
+        /// <summary>The glow around the shape, without the shape itself.</summary>
+        Glow = 2,
+
         /// <summary>The shadow and glow around the shape, without the shape itself.</summary>
-        Outer = 1,
+        Outer = Shadow | Glow,
 
-        /// <summary>The shape with what happens on it: blur, soft edges and inner shadow.</summary>
-        Shape = 2,
+        /// <summary>The shape with what happens on it: blur and inner shadow.</summary>
+        Shape = 4,
 
-        All = Outer | Shape,
+        /// <summary>The soft edges of the shape.</summary>
+        SoftEdge = 8,
+
+        All = Outer | Shape | SoftEdge,
     }
 
     /// <summary>
@@ -134,14 +143,13 @@ public static class SvgEffects
             return null;
         // Preset shadows (shdw1 … shdw20, the classic hard-edged shadows) are drawn as unblurred outer shadows
         // with their distance and direction (catalog: effect.presetShadow).
-        var outer = parts.HasFlag(Parts.Outer);
         var own = parts.HasFlag(Parts.Shape);
-        var shadow = outer ? effectLst.Element(Ns.A + "outerShdw") ?? effectLst.Element(Ns.A + "prstShdw") : null;
+        var shadow = parts.HasFlag(Parts.Shadow) ? effectLst.Element(Ns.A + "outerShdw") ?? effectLst.Element(Ns.A + "prstShdw") : null;
         // Scaled, skewed or flipped shadows are drawn as a transformed copy of the shape (see Shadow).
         if (shadow != null && Transformed(shadow))
             shadow = null;
-        var glow = outer ? effectLst.Element(Ns.A + "glow") : null;
-        var soft = own && outer ? effectLst.Element(Ns.A + "softEdge") : null;
+        var glow = parts.HasFlag(Parts.Glow) ? effectLst.Element(Ns.A + "glow") : null;
+        var soft = own && parts.HasFlag(Parts.SoftEdge) ? effectLst.Element(Ns.A + "softEdge") : null;
         var inner = own ? effectLst.Element(Ns.A + "innerShdw") : null;
         var blurEffect = own ? effectLst.Element(Ns.A + "blur") : null;
         if (shadow == null && glow == null && soft == null && inner == null && blurEffect == null)

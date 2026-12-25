@@ -371,6 +371,9 @@ sealed class PlotAreaObject(ChartObject chart) : ChartPiece(chart)
             return ((left + right - side) / 2, (top + bottom - side) / 2, Math.Max(1, side), Math.Max(1, side));
         if (!inside)
             return (left, top, Math.Max(1, right - left), Math.Max(1, bottom - top));
+        // The names around a net leave it as much as they do when it is drawn.
+        if (chart.Series.Any() && chart.Groups.All(g => g.Kind is ChartKind.Radar or ChartKind.RadarMarkers or ChartKind.RadarFilled) && Painting.SheetDrawings.Net(chart) is { } net)
+            return (net.X - Inset, net.Y - Inset, net.Side, net.Side);
         return (left + labelsLeft, top, Math.Max(1, right - left - labelsLeft - beyond), Math.Max(1, bottom - top - labelsBelow));
     }
 

@@ -354,7 +354,7 @@ sealed class ChartCaches
                 var texts = ChartExtensions.Find(series, "datalabelsRange")?.Element(C15 + "dlblRangeCache")?.Element(C + "pt") != null;
                 var count = (int)Math.Min(ChartXml.Number((series.Element(C + "val") ?? series.Element(C + "yVal"))?.Elements().Elements().FirstOrDefault(e => e.Name.LocalName == "numCache"), "ptCount") ?? 0, 1 << 12);
                 var points = series.Parent?.Name.LocalName is "scatterChart" or "bubbleChart";
-                var others = Said.Where(s => ChartXml.Flag(labels, s.Shown, true)).Select(s => points && s.Type == "CATEGORYNAME" ? ("XVALUE", "[X VALUE]") : points && s.Type == "VALUE" ? ("YVALUE", "[Y VALUE]") : (s.Type, s.Text)).ToList();
+                var others = Said.Where(s => ChartXml.Flag(labels, s.Shown, !book.Office2007)).Select(s => points && s.Type == "CATEGORYNAME" ? ("XVALUE", "[X VALUE]") : points && s.Type == "VALUE" ? ("YVALUE", "[Y VALUE]") : (s.Type, s.Text)).ToList();
                 var number = (int)(ChartXml.Number(series, "idx") ?? 0);
                 for (var point = 0; point < count; point++)
                 {
@@ -517,7 +517,7 @@ sealed class ChartCaches
         {
             var (axis, id) = (each, ChartXml.Val(each, "axId"));
             var mine = groups.Where(g => g.Elements(C + "axId").Any(a => (string?)a.Attribute("val") == id)).ToList();
-            if (mine.Elements(C + "ser").OrderBy(s => ChartXml.Number(s, "order") ?? 0).FirstOrDefault() is not { } first)
+            if (ChartXml.Ordered(mine).FirstOrDefault() is not { } first)
             {
                 // Where all series are filtered out, or gone, no cells say how its numbers look; parts of a whole are percents all the same.
                 if (mine.Count > 0 && !(ChartXml.Val(mine[0], "grouping") == "percentStacked" && axis.Name.LocalName == "valAx") && axis.Element(C + "numFmt") is { } linked && SheetSections.Flag(linked, "sourceLinked", false))
@@ -535,7 +535,7 @@ sealed class ChartCaches
             var cells = Formula(reference) is { } formula && !Lost(formula) ? Read(formula, !visibleOnly) : null;
             if (numbers && cells == null && !Lost(Formula(reference)!))
                 continue;
-            if (words && ChartXml.Flag(axis, "auto", false) && mine[0].Name.LocalName != "radarChart")
+            if (words && ChartXml.Flag(axis, "auto", !book.Office2007) && mine[0].Name.LocalName != "radarChart")
                 axis = numbers && cells != null && cells.AreDates ? Turn(axis, true, UnitOf(cells)) : Turn(axis, false);
             var format = axis.Element(C + "numFmt");
             // Parts of a whole are percents, whatever the cells are.

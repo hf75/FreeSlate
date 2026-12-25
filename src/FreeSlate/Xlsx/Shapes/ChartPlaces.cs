@@ -131,7 +131,7 @@ public sealed partial class Chart
     }
 
     /// <summary>Whether a title stands above: the chart's own, or the name of its only series, which Excel shows of itself until somebody takes it away; macros learn of none then (measured: vbaexcel3/12, Titles).</summary>
-    internal bool ShowsTitle => HasTitle || !Extended && !Flag(Body, "autoTitleDeleted", false) && Series is [{ IsNamed: true }];
+    internal bool ShowsTitle => HasTitle || !Extended && !Says(Body, "autoTitleDeleted") && Series is [{ IsNamed: true }];
 
     /// <summary>The words the title shows, those Excel makes up included.</summary>
     internal string TitleShown => Title ?? ExtendedMarkup.TitleWords(Sheet.Workbook.Culture, false);

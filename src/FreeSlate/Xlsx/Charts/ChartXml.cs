@@ -48,6 +48,15 @@ static class ChartXml
 
     public static double? Number(XElement? parent, string name) => SheetSections.Number(parent?.Element(C + name), "val");
 
+    /// <summary>
+    /// The series of some groups in the order the chart shows them: those of a group follow each other as the file lists them, whatever numbers they have themselves
+    /// (measured in all three programs), and these numbers only say how the groups' are mixed.
+    /// </summary>
+    public static IEnumerable<XElement> Ordered(IEnumerable<XElement> groups) => groups
+        .Select(g => g.Elements(C + "ser").ToList())
+        .SelectMany(all => all.Zip(all.Select(s => Number(s, "order") ?? 0).Order()))
+        .OrderBy(s => s.Second).Select(s => s.First);
+
     public static bool Flag(XElement? parent, string name, bool usual) => parent?.Element(C + name) is { } element ? SheetSections.Flag(element, "val", true) : usual;
 
     /// <summary>Gives an element's child a value, made at its place; null takes the child away.</summary>
@@ -76,13 +85,14 @@ static class ChartXml
     /// The kind of a group, from what it says and what its series say. Lines, points and radars without series are those with
     /// markers, and points those with lines, as Excel names the charts of a file that have none.
     /// </summary>
-    public static ChartKind KindOf(XElement group)
+    /// <param name="leftOut">What it means that a series does not say whether it is smooth (see Chart.Says).</param>
+    public static ChartKind KindOf(XElement group, bool leftOut = false)
     {
         var grouping = Val(group, "grouping");
         var series = group.Elements(C + "ser").ToList();
         ChartKind Stacked(ChartKind plain, ChartKind stacked, ChartKind percent) => grouping switch { "stacked" => stacked, "percentStacked" => percent, _ => plain };
-        // A line without any sign of its own shows markers where the group says so.
-        bool Markers() => series.Count == 0 ? Flag(group, "marker", false) : series.Exists(s => s.Element(C + "marker") is { } marker ? Val(marker, "symbol") != "none" : Flag(group, "marker", false));
+        // A line without any sign of its own shows markers unless the group says no.
+        bool Markers() => series.Count == 0 ? Flag(group, "marker", true) : series.Exists(s => s.Element(C + "marker") is { } marker ? Val(marker, "symbol") != "none" : Flag(group, "marker", true));
         bool Exploded() => series.Exists(s => (Number(s, "explosion") ?? 0) > 0);
         switch (group.Name.LocalName)
         {
@@ -112,7 +122,7 @@ static class ChartXml
             case "scatterChart":
                 var lines = series.Exists(s => s.Element(C + "spPr")?.Element(A + "ln")?.Element(A + "noFill") == null);
                 var dots = series.Exists(s => Val(s.Element(C + "marker"), "symbol") != "none");
-                return !lines ? ChartKind.Scatter : series.Exists(s => Flag(s, "smooth", false)) ? dots ? ChartKind.ScatterSmoothMarkers : ChartKind.ScatterSmooth : dots ? ChartKind.ScatterLinesMarkers : ChartKind.ScatterLines;
+                return !lines ? ChartKind.Scatter : series.Exists(s => Flag(s, "smooth", leftOut)) ? dots ? ChartKind.ScatterSmoothMarkers : ChartKind.ScatterSmooth : dots ? ChartKind.ScatterLinesMarkers : ChartKind.ScatterLines;
             case "bubbleChart":
                 return series.Exists(s => Flag(s, "bubble3D", false)) ? ChartKind.Bubble3D : ChartKind.Bubble;
             case "radarChart":
@@ -120,9 +130,9 @@ static class ChartXml
             case "stockChart":
                 return group.Element(C + "upDownBars") != null ? ChartKind.StockOpenHighLowClose : ChartKind.StockHighLowClose;
             case "surface3DChart":
-                return Flag(group, "wireframe", false) ? ChartKind.SurfaceWireframe : ChartKind.Surface;
+                return Val(group, "wireframe") is "1" or "true" ? ChartKind.SurfaceWireframe : ChartKind.Surface;
             case "surfaceChart":
-                return Flag(group, "wireframe", false) ? ChartKind.ContourWireframe : ChartKind.Contour;
+                return Val(group, "wireframe") is "1" or "true" ? ChartKind.ContourWireframe : ChartKind.Contour;
             default:
                 return ChartKind.Other;
         }

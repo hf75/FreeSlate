@@ -96,7 +96,10 @@ sealed partial class PagePainter : SheetPainter
     public static PageScene Paint(PrintPage page, PrintJob job, int number, string paper)
     {
         var painter = Create(page, job);
-        var scene = new PageScene { Number = number, Paper = paper, Width = page.Sheet.PageWidth * Point, Height = page.Sheet.PageHeight * Point };
+        var scene = new PageScene
+        {
+            Number = number, Paper = paper, Width = page.Sheet.PageWidth * Point, Height = page.Sheet.PageHeight * Point, Glyphs = painter.sheet.Workbook.Glyphs,
+        };
         painter.Draw();
         scene.Items.AddRange(painter.items);
         scene.Keeps = painter.keeps;

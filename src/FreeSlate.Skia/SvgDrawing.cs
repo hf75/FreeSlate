@@ -1246,10 +1246,13 @@ public sealed class SvgDrawing
 
         static readonly System.Collections.Concurrent.ConcurrentDictionary<(string Family, bool Bold, bool Italic), SKTypeface?> fileTypefaces = new();
 
-        /// <summary>A family that is not installed but found as a font file (Office's cloud fonts), in its face nearest the style; made once.</summary>
+        /// <summary>
+        /// A family the system does not name but that is found as a font file, in its face nearest the style; made once: Office's cloud fonts,
+        /// and families of a single weight, which the system only knows as faces of a larger one (Calibri Light, Segoe UI Semibold, Arial Black).
+        /// </summary>
         static SKTypeface? FileTypeface(string family, bool bold, bool italic) => fileTypefaces.GetOrAdd((family, bold, italic), key =>
         {
-            var faces = Fonts.FontLocator.Default.Faces(key.Family).Where(f => !f.System && f.Embedded == null && f.Variations == null).ToList();
+            var faces = Fonts.FontLocator.Default.Faces(key.Family).Where(f => f.Embedded == null && f.Variations == null).ToList();
             var face = faces.FirstOrDefault(f => f.Bold == key.Bold && f.Italic == key.Italic) ?? faces.FirstOrDefault(f => f.Italic == key.Italic) ?? faces.FirstOrDefault();
             return face == null ? null : SKTypeface.FromFile(face.Path, face.Index);
         });

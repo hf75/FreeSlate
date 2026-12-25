@@ -65,7 +65,7 @@ sealed partial class BookWriter
             style = new ChartStyle(space, colors, owner.ProgramVersion != 0);
             // What a chart shows is what its cells say now, also where the file remembers something else or nothing of them.
             if ((uint)sheet < (uint)owner.book.Sheets.Count)
-                ChartValues.Fill(space.Document ?? new XDocument(space), owner.book.Sheets[sheet], kinds: true);
+                ChartValues.Fill(space.Document ?? new XDocument(space), owner.book.Sheets[sheet]);
             Arrange();
         }
 

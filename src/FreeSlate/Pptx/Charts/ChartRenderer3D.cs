@@ -17,14 +17,25 @@ public sealed partial class ChartRenderer
     /// <summary>The view of c:view3D: rotations, depth and height in percent, right-angle axes, perspective.</summary>
     sealed record View3D(double RotX, double RotY, double DepthPercent, bool RightAngleAxes, double Perspective, double? HeightPercent)
     {
-        public static View3D Read(XElement chart, bool pie)
+        /// <summary>
+        /// A surface seen from straight above without perspective is a contour chart, whatever the element that holds it is called: one with another view
+        /// is drawn in space (measured: xlsx/print/c-solidaxes).
+        /// </summary>
+        public bool Contour => RotX == 90 && Perspective == 0 && !RightAngleAxes;
+
+        /// <summary>
+        /// A chart without a view is seen from 15° above and 20° beside, a pie from its front. One whose view leaves angles out is seen
+        /// straight on and with right angles, but in the files of Office 2007 as without one (measured in Excel: xlsx/print/c-leftout).
+        /// </summary>
+        public static View3D Read(ChartModel model, bool pie)
         {
-            var view = chart.Element(Ns.C + "view3D");
+            var view = model.Chart.Element(Ns.C + "view3D");
+            var usual = view == null || model.LeftOutIsNo;
             return new View3D(
-                ChartModel.Number(view, "rotX") ?? (pie ? 30 : 15),
-                ChartModel.Number(view, "rotY") ?? (pie ? 0 : 20),
+                ChartModel.Number(view, "rotX") ?? (usual ? 15 : 0),
+                ChartModel.Number(view, "rotY") ?? (usual && !pie ? 20 : 0),
                 ChartModel.Number(view, "depthPercent") ?? 100,
-                view?.Element(Ns.C + "rAngAx") != null && ChartModel.Flag(view, "rAngAx", false),
+                view != null && model.Says(view, "rAngAx"),
                 ChartModel.Number(view, "perspective") ?? 30,
                 ChartModel.Number(view, "hPercent"));
         }
@@ -57,8 +68,32 @@ public sealed partial class ChartRenderer
         /// <summary>Whether the viewer looks at the box from its right (else from its left) and from above (else from below).</summary>
         public abstract (bool FromRight, bool FromAbove) Side { get; }
 
+        /// <summary>
+        /// How far a ball around a point, one unit of the box in radius, reaches on the chart the way
+        /// <paramref name="across"/> (a unit vector there) points, in points.
+        /// </summary>
+        public abstract double Reach((double X, double Y, double Z) point, (double X, double Y) across);
+
+        /// <summary>How many points of a line's width a unit of the box stands for: the scene is as wide as its plot area.</summary>
+        public double LineUnit { get; set; } = 1;
+
         /// <summary>A direction of the box as the camera sees it (x right, y up, z away); right-angle axes keep the box's own.</summary>
         public virtual (double X, double Y, double Z) Seen((double X, double Y, double Z) direction) => direction;
+
+        /// <summary>The direction from a point of the box to the viewer, as the camera sees it; along its axis for right-angle axes.</summary>
+        public virtual (double X, double Y, double Z) Towards(double x, double y, double z) => (0, 0, -1);
+
+        /// <summary>The direction to the light of columns, bars, areas, lines and walls, as the box has it (BodyLight).</summary>
+        public virtual (double X, double Y, double Z) Lamp => (0.336, 0.481, -0.815);
+
+        /// <summary>The direction from a point of the box to the viewer, as the box has it.</summary>
+        public virtual (double X, double Y, double Z) Eyeward(double x, double y, double z) => (0, 0, -1);
+
+        protected static (double X, double Y, double Z) Unit(double x, double y, double z)
+        {
+            var length = Math.Max(1e-12, Math.Sqrt(x * x + y * y + z * z));
+            return (x / length, y / length, z / length);
+        }
 
         /// <summary>The length of a segment of the box on the chart.</summary>
         public double Length((double X, double Y, double Z) a, (double X, double Y, double Z) b)
@@ -78,25 +113,25 @@ public sealed partial class ChartRenderer
         public double Sy { get; } = sy;
         double scale = 1, offsetX, offsetY;
 
-        /// <summary>How much larger the box would be in the whole plot area, without the margins it is fitted in.</summary>
-        public double Untrimmed { get; private set; } = 1;
-
         public override (double X, double Y) Map(double x, double y, double z) => (offsetX + (x + z * Sx) * scale, offsetY - (y + z * Sy) * scale);
+
+        public override double Reach((double X, double Y, double Z) point, (double X, double Y) across)
+        {
+            var depth = across.X * Sx - across.Y * Sy;
+            return scale * Math.Sqrt(1 + depth * depth);
+        }
 
         public override void Fit(double w, double h, double d, Box plot, Slabs slabs = default)
         {
-            // Office fits the box into its plot area less 1.72 pt on the left, 2.79 above, 3.34 on the right and 1.9
-            // below, whatever the chart's size (measured with docx/local/c3o-*: bars and columns in charts of 432 by
-            // 252 and 300 by 300 pt, rotations 0 to 40, depths 100 and 200 %, gap depths 0 and 150 %, gap widths 150
-            // and 300 %, where the plot area lies 11 pt inside the chart: the box's front within 0.3 pt, turned 30 and
-            // 40° 0.8 pt larger than Word's; docx/external/powertools/CU001, CU007, CU012).
-            var whole = plot;
-            plot = new Box(plot.X + 1.72, plot.Y + 2.79, Math.Max(1, plot.W - 5.06), Math.Max(1, plot.H - 4.69));
-            var depth = d + slabs.Behind;
-            var (u0, u1) = (-slabs.Left + Math.Min(0, depth * Sx), w + slabs.Right + Math.Max(0, depth * Sx));
-            var (v0, v1) = (-slabs.Below + Math.Min(0, depth * Sy), h + slabs.Above + Math.Max(0, depth * Sy));
+            // Office keeps a margin around the box and a deeper one behind it. They belong to the box and shrink with it: 1.9 and 4.6 pt
+            // where its front is as wide as a plot area of 172 pt, 2.0 and 5.2 pt in one of 618 pt (measured on 36 boxes of bars, columns, lines
+            // and areas seen from eight sides, of depths from 0 to 1000 % and with thick walls, on Excel's pages and PowerPoint's
+            // slides: the front and the back edges within 0.1 pt: xlsx/print/c-solidaxes).
+            var (rim, beyond) = ((1.87 + 0.0003 * plot.W) * w / plot.W, (4.35 + 0.0012 * plot.W) * w / plot.W);
+            var deep = d + slabs.Behind + beyond;
+            var (u0, u1) = (-slabs.Left - rim + Math.Min(0, deep * Sx), w + slabs.Right + rim + Math.Max(0, deep * Sx));
+            var (v0, v1) = (-slabs.Below - rim + Math.Min(0, deep * Sy), h + slabs.Above + rim + Math.Max(0, deep * Sy));
             scale = Math.Min(plot.W / Math.Max(1e-9, u1 - u0), plot.H / Math.Max(1e-9, v1 - v0));
-            Untrimmed = Math.Min(whole.W / Math.Max(1e-9, u1 - u0), whole.H / Math.Max(1e-9, v1 - v0)) / Math.Max(1e-9, scale);
             offsetX = plot.X + (plot.W - (u1 - u0) * scale) / 2 - u0 * scale;
             offsetY = plot.Y + (plot.H - (v1 - v0) * scale) / 2 + v1 * scale;
         }
@@ -112,21 +147,24 @@ public sealed partial class ChartRenderer
         public override bool NearerBelow(int axis, double plane) => axis switch { 0 => -Sx > 0, 1 => -Sy > 0, _ => true };
 
         public override (bool FromRight, bool FromAbove) Side => (Sx >= 0, Sy >= 0);
+
+        // As far to the side as gives fronts and pyramids their gloss (measured on 21 fronts and 18 pyramids: BodyLight).
+        public override (double X, double Y, double Z) Eyeward(double x, double y, double z) => Unit(0.9 * Sx, 0.9 * Sy, -1);
     }
 
     /// <summary>
     /// The perspective view of charts without right-angle axes. The camera fits the box each way on its own: its
     /// place across is where the box centred across fills the plot area's width, its place up and down where the box
-    /// centred that way fills the height, and it backs off to 1.032 times the farther of both distances, so the box is
+    /// centred that way fills the height, and it backs off to 1.028 times the farther of both distances, so the box is
     /// off centre the way it does not fill (measured on 40 empty column boxes with colored walls, standard and
     /// clustered, rotations 10–80°, elevations 5–45°, perspectives 20–100, depths 40–400 % and seven plot areas: the
-    /// corners within 1–5 px, where centring both ways was up to 77 px off). Without perspective Word leaves the box
-    /// 1.0287 times smaller than the plot area (measured: libreoffice/extras-ooxmlexport/tdf128207 and the probes
-    /// docx/local/sfb-160, sfb-165 and sfb-n137, their value axes 1.0028 to 1.0035 times as long as with 1.032).
+    /// corners within 1–5 px, where centring both ways was up to 77 px off; the distance on the labels of 20 charts on Excel's
+    /// pages and PowerPoint's slides, within 0.1 pt of 420: xlsx/print/c-solidaxes; without perspective on Word's documents
+    /// docx/local/sfb-160, sfb-165 and sfb-n137).
     /// </summary>
-    sealed class PerspectiveBox(View3D view, bool word) : Projection3D
+    sealed class PerspectiveBox(View3D view) : Projection3D
     {
-        const double BackOff = 1.032, WordFlatBackOff = 1.0287;
+        const double BackOff = 1.028;
         readonly Perspective camera = new(view.RotX, view.RotY);
         double cx, cy, cz;
 
@@ -140,10 +178,13 @@ public sealed partial class ChartRenderer
                 foreach (var y in new[] { -hy, hy })
                     foreach (var z in new[] { -hz, hz })
                         volume.Add(camera.View(x, y, z));
-            camera.Fit(volume, plot, view.Perspective / 2, eachWay: true, word && view.Perspective <= 0 ? WordFlatBackOff : BackOff);
+            camera.Fit(volume, plot, view.Perspective / 2, eachWay: true, BackOff);
         }
 
         public override (double X, double Y) Map(double x, double y, double z) => camera.Map(x - cx, y - cy, z - cz);
+
+        public override double Reach((double X, double Y, double Z) point, (double X, double Y) across) =>
+            camera.ScaleAt(camera.View(point.X - cx, point.Y - cy, point.Z - cz));
 
         public override bool Faces((double X, double Y, double Z) point, (double X, double Y, double Z) normal)
         {
@@ -156,6 +197,22 @@ public sealed partial class ChartRenderer
         public override double Depth(double x, double y, double z) => camera.View(x - cx, y - cy, z - cz).Z;
 
         public override (double X, double Y, double Z) Seen((double X, double Y, double Z) direction) => camera.View(direction.X, direction.Y, direction.Z);
+
+        public override (double X, double Y, double Z) Towards(double x, double y, double z)
+        {
+            var (p, eye) = (camera.View(x - cx, y - cy, z - cz), camera.Eye);
+            return Unit(eye.X - p.X, eye.Y - p.Y, eye.Z - p.Z);
+        }
+
+        // The light stands on the viewer's side of the box.
+        public override (double X, double Y, double Z) Lamp =>
+            (Side.FromRight ? base.Lamp.X : -base.Lamp.X, base.Lamp.Y, NearerBelow(2, cz) ? base.Lamp.Z : -base.Lamp.Z);
+
+        public override (double X, double Y, double Z) Eyeward(double x, double y, double z)
+        {
+            var eye = camera.ToModel(camera.Eye);
+            return Unit(eye.X + cx - x, eye.Y + cy - y, eye.Z + cz - z);
+        }
 
         public override bool NearerBelow(int axis, double plane)
         {
@@ -177,27 +234,15 @@ public sealed partial class ChartRenderer
     /// <summary>The 3D chart of the plot area, or null when it is not one this renderer draws in 3D.</summary>
     string? Chart3D(List<ChartGroup> groups, Box outer)
     {
-        var group = groups.FirstOrDefault(g => g.Type.EndsWith("3DChart", StringComparison.Ordinal));
+        var group = groups.FirstOrDefault(g => g.IsSurface || g.Type.EndsWith("3DChart", StringComparison.Ordinal));
         if (group == null)
             return null;
-        var view = View3D.Read(model.Chart, group.IsPie);
+        var view = View3D.Read(model, group.IsPie);
         if (group.IsBar || group.IsArea || group.IsLine || group.IsSurface)
-            return Axes3D(group, outer, view);
+            return Axes3D(group, outer, view, ManualOuterPlot());
         if (group.Type == "pie3DChart")
-            return Pie3D(group, outer, view);
+            return Pie3D(group, PlotBox(outer, square: false), view);
         return null;
-    }
-
-    // The chart light (measured on bars, walls, areas and lines): 0.4 ambient plus a light from the upper right front,
-    // so faces towards the viewer get 1.0, tops and the floor 0.757, right sides and the side wall 0.639, and the
-    // sloped tops of areas and lines something in between (0.4 + n · (0.239, 0.357, −0.6) for unit normals n).
-    const double TopShade = 0.757, SideShade = 0.639;
-    static readonly (double X, double Y, double Z) ChartLight = (0.239, 0.357, -0.6);
-
-    static double Shade(double nx, double ny, double nz)
-    {
-        var length = Math.Sqrt(nx * nx + ny * ny + nz * nz);
-        return length < 1e-12 ? 1 : Ambient + Math.Max(0, (nx * ChartLight.X + ny * ChartLight.Y + nz * ChartLight.Z) / length);
     }
 
     /// <summary>
@@ -205,6 +250,20 @@ public sealed partial class ChartRenderer
     /// normal n of the side the viewer sees, as the camera sees it (with right-angle axes as it lies in the box).
     /// </summary>
     static double SurfaceLight((double X, double Y, double Z) n) => 0.4 + 0.75 * Math.Max(0, n.X * 0.572 + n.Y * 0.586 - n.Z * 0.574);
+
+    /// <summary>
+    /// The white a surface adds to its color where it throws the light to the viewer: 0.22 times the 28th power of the
+    /// cosine between its normal and the direction halfway between the light, (1, 1, −1) / √3, and the viewer (measured
+    /// in Excel on 4,503 pieces of surfaces: half of them within 0.7 of 255, 19 of 20 within 2.3).
+    /// </summary>
+    static double SurfaceGloss((double X, double Y, double Z) n, (double X, double Y, double Z) viewer)
+    {
+        const double Light = 0.57735;
+        var half = (X: viewer.X + Light, Y: viewer.Y + Light, Z: viewer.Z - Light);
+        var length = Math.Sqrt(half.X * half.X + half.Y * half.Y + half.Z * half.Z);
+        var cosine = length < 1e-9 || n.X + n.Y - n.Z <= 0 ? 0 : (n.X * half.X + n.Y * half.Y + n.Z * half.Z) / length;
+        return cosine <= 0 ? 0 : 0.22 * Math.Pow(cosine, 28);
+    }
 
     /// <summary>The frame of a 3D chart with axes: the box in its projection, the value scale and the data positions.</summary>
     sealed class Frame3D
@@ -220,14 +279,24 @@ public sealed partial class ChartRenderer
         public required bool Between { get; init; }
         public int SeriesCount { get; init; } = 1;
 
+        /// <summary>Every series has a row of its own.</summary>
+        public bool Rows { get; init; }
+
         /// <summary>Series stand on their ticks (surfaces) rather than in the middle of their rows.</summary>
         public bool SeriesOnTicks { get; init; }
+
+        /// <summary>The first series stands at the back.</summary>
+        public bool SeriesReversed { get; init; }
 
         public double W { get; set; } = 1;
         public double H { get; set; } = 1;
 
         /// <summary>A value's position along the value side of the box (height of columns, width of bars).</summary>
-        public double ValuePos(double v) => Value.Scale.Fraction(Math.Clamp(v, Value.Scale.Min, Value.Scale.Max)) * (Columns ? H : W);
+        public double ValuePos(double v)
+        {
+            var at = Value.Scale.Fraction(Math.Clamp(v, Value.Scale.Min, Value.Scale.Max));
+            return (Value.Axis.Reversed ? 1 - at : at) * (Columns ? H : W);
+        }
 
         /// <summary>A position along the category side (0 … 1 of it).</summary>
         public double CategoryPos(double t) => (CategoryAxis.Reversed ? 1 - t : t) * (Columns ? W : H);
@@ -237,396 +306,27 @@ public sealed partial class ChartRenderer
             CategoryPos(Between ? (i + 0.5) * CategoryWidth : Categories > 1 ? i / (double)(Categories - 1) : 0.5);
 
         /// <summary>The depth of series k's data.</summary>
-        public double SeriesPos(int k) => SeriesOnTicks ? (SeriesCount > 1 ? k / (double)(SeriesCount - 1) * Depth : Depth / 2) : (k + 0.5) * RowDepth;
+        public double SeriesPos(int k) => SeriesOnTicks ? SeriesCount > 1 ? SeriesMark(k) : Depth / 2 : SeriesMark(k + 0.5);
+
+        /// <summary>The depth so many series from the first on.</summary>
+        public double SeriesMark(double place)
+        {
+            var at = SeriesOnTicks ? place / Math.Max(1, SeriesCount - 1) * Depth : place * RowDepth;
+            return SeriesReversed ? Depth - at : at;
+        }
+
+        /// <summary>The middle of a series' bodies in the depth.</summary>
+        public double RowCenter(int k) => Rows ? SeriesPos(k) : Depth / 2;
 
         public double SideX => Projection.Side.FromRight ? 0 : W;
         public double FloorY => Projection.Side.FromAbove ? 0 : H;
     }
 
-    /// <summary>
-    /// A 3D chart with axes (bars, areas, lines). Bars are boxes: clustered and stacked bars stand in one row whose
-    /// depth is depthPercent × (1 + gapDepth) bar widths, each bar depthPercent × its width deep and centered in it;
-    /// standard charts (and areas and lines) give every series a row of depthPercent × the category width. The box is
-    /// as tall as the plot area's height to width ratio times its width (times ⌊(categories + series) / 2⌋ category
-    /// widths for standard charts, measured on 22 combinations); it is scaled to fit and centered.
-    /// </summary>
-    string Axes3D(ChartGroup group, Box outer, View3D view)
-    {
-        var categoryAxis = model.Axes.FirstOrDefault(a => a.Kind is "catAx" or "dateAx" && group.AxisIds.Contains(a.Id));
-        var valueAxis = model.Axes.FirstOrDefault(a => a.IsValue && group.AxisIds.Contains(a.Id));
-        var seriesAxis = model.Axes.FirstOrDefault(a => a.Kind == "serAx" && group.AxisIds.Contains(a.Id));
-        if (categoryAxis == null || valueAxis == null || group.Series.Count == 0)
-            return "";
-        var series = group.Series;
-        // Areas and lines without stacking put every series in its own row like standard bars.
-        var rows = group.Grouping == "standard" || group.IsLine || group.IsSurface;
-        var columns = !group.Horizontal;
-        var nCat = Math.Max(1, series.Max(s => Math.Max(s.Values.Count, s.Categories.Count)));
-        var nSer = series.Count;
-        var gap = group.GapWidth / 100;
-        var gapDepth = (ChartModel.Number(group.Element, "gapDepth") ?? 150) / 100;
-        var depth = view.DepthPercent / 100;
-
-        var category = new AxisLayout { Axis = categoryAxis, Groups = [group], Style = Style(categoryAxis.TxPr, "categoryAxis") };
-        var names = series.Select(s => s.Categories).FirstOrDefault(c => c.Count > 0) ?? [];
-        category.Categories = nCat;
-        category.Labels = Enumerable.Range(0, nCat).Select(i => i < names.Count ? CategoryLabel(categoryAxis, series, names, i) : (i + 1).ToString(culture)).ToList();
-        category.MaxLabelWidth = category.Labels.Max(l => Width(l, category.Style));
-        var categoryNames = category.Labels;
-        var value = new AxisLayout { Axis = valueAxis, Groups = [group], Style = Style(valueAxis.TxPr, "valueAxis") };
-        var seriesLayout = seriesAxis != null && rows
-            ? new AxisLayout { Axis = seriesAxis, Groups = [group], Style = Style(seriesAxis.TxPr, "seriesAxis"), Labels = series.Select(s => s.Name).ToList() }
-            : null;
-
-        // The box: category axis length 1 (width of columns, height of bars), values along the other side.
-        var c = 1.0 / nCat;
-        var barWidth = group.IsBar ? (group.Stacked || rows ? c / (1 + gap) : c / (nSer + gap)) : c;
-        // Stacked areas share one row as deep as a category (their slab 1 / (1 + gapDepth) of it).
-        var rowDepth = rows || !group.IsBar ? depth * c : depth * (1 + gapDepth) * barWidth;
-        Projection3D projection = view.RightAngleAxes
-            ? new Oblique(Math.Sin(view.RotY * Math.PI / 180), Math.Sin(view.RotX * Math.PI / 180))
-            : new PerspectiveBox(view, slide.Presentation.Word);
-        var frame = new Frame3D
-        {
-            Projection = projection, Columns = columns, Categories = nCat, CategoryWidth = c, RowDepth = rowDepth,
-            Depth = rows ? nSer * rowDepth : rowDepth, Value = value, CategoryAxis = categoryAxis,
-            Between = !group.IsSurface && (!group.IsArea || valueAxis.CrossBetween != "midCat"),
-            SeriesCount = nSer, SeriesOnTicks = group.IsSurface,
-        };
-        var d = frame.Depth;
-
-        // Thick walls (c:thickness, a percentage of the box's smaller side across the value axis, measured: 10 % of a
-        // 0.82 high box reach 0.083 of its width) are slabs outside the box: the side wall beside it on the side the
-        // viewer sees, the floor below it, the back wall behind it.
-        double Thickness(string wall) => (ChartModel.Number(model.Chart.Element(Ns.C + wall), "thickness") ?? 0) / 100;
-        // Bars lie on their side: the floor stands at the category axis on the left, the side wall lies below them,
-        // each lit as the face it is (measured with docx/local/c3o-a, c3o-col: a green floor and a blue side wall,
-        // left 0.64 and below 0.757 of their colors, for bars the floor's green on the left).
-        var (sideWall, floorWall) = columns ? ("sideWall", "floor") : ("floor", "sideWall");
-        var (fromRight, fromAbove) = (Math.Sin(view.RotY * Math.PI / 180) >= 0, Math.Sin(view.RotX * Math.PI / 180) >= 0);
-        var slabs = default(Slabs);
-        // A manual layout places the box's plot area itself (layoutTarget inner) or the area its labels share with it
-        // (measured: an inner layout 7 pt from the left and top, where COM reports the automatic plot area, moves the
-        // box 4 pt up and left, the automatic one lying 11 pt inside the chart on every side).
-        var manual = ManualPlot();
-        if (ManualOuterPlot() is { } placed)
-            outer = placed;
-        // Seen from behind (the camera beyond the middle of the box's depth, in perspective at rotations between
-        // about 90° and 270°) the back wall stands at the near end of the data and the floor's labels run along its
-        // near edge. The vertical axis always stands at the box's left end (x = 0), on whichever of its two edges
-        // there lies outside on the screen, its labels and their room on that side: from behind on the right
-        // (measured on columns and surfaces turned 100° to 300°). The first pass guesses from the rotation, the
-        // others ask the camera.
-        var behind = !view.RightAngleAxes && Math.Cos(view.RotY * Math.PI / 180) < 0;
-        var axisRight = behind;
-        // The labels along the floor's near edges: under an edge within 34° of the horizontal, else beside it.
-        (bool Under, bool Right)? floorAt = null, seriesAt = null;
-        // A data table below the box shows the category labels and takes its room below and left of the plot area as
-        // on flat charts, its columns along the floor's front edge (powertools/CU008, CU013: 3D columns with a data
-        // table with keys; docx/local/d3t-notitle: the same place without the value axis title).
-        var table = columns && !categoryAxis.Deleted ? BuildDataTable(category, series.Select(s => (group, s)).ToList()) : null;
-        // Axis titles take their room from the outer plot area at the edge of their axis, as on flat charts
-        // (scratch/triage/2026-10-14_agents/charts: powertools/CU001's "Vehicles" left of a 3D bar chart), one on
-        // the left sharing it with a data table's name column.
-        var axisTitles = new List<(ChartAxis Axis, AxisTitle Title)>();
-        foreach (var axis in new[] { categoryAxis, valueAxis })
-        {
-            if (BuildAxisTitle(axis) is not { } axisTitle)
-                continue;
-            var b = axisTitle.Box;
-            switch (axis.Position)
-            {
-                case "l" when table != null: axisTitle.Box = b with { X = outer.X }; break;
-                case "l": axisTitle.Box = b with { X = outer.X }; outer = outer with { X = outer.X + b.W, W = Math.Max(1, outer.W - b.W) }; break;
-                case "r": axisTitle.Box = b with { X = outer.Right - b.W }; outer = outer with { W = Math.Max(1, outer.W - b.W) }; break;
-                case "t": axisTitle.Box = b with { Y = outer.Y }; outer = outer with { Y = outer.Y + b.H, H = Math.Max(1, outer.H - b.H) }; break;
-                default: axisTitle.Box = b with { Y = outer.Bottom - b.H }; outer = outer with { H = Math.Max(1, outer.H - b.H) }; break;
-            }
-            axisTitles.Add((axis, axisTitle));
-        }
-        if (table != null)
-            outer = outer with
-            {
-                X = outer.X + DataTableBleed + table.NameWidth,
-                W = Math.Max(1, outer.W - DataTableBleed - table.NameWidth),
-                H = Math.Max(1, outer.H + DataTableBleed - table.Height),
-            };
-        var plot = outer;
-        for (var pass = 0; pass < 3; pass++)
-        {
-            // The labels take their room from the plot area like on flat charts; the box fills the rest.
-            plot = manual ?? Plot3D(outer, columns ? value : category, columns ? category : value, seriesLayout, !frame.Between, axisRight, floorAt, seriesAt);
-            var ratio = view.HeightPercent is { } hp ? hp / 100 : plot.H / Math.Max(1, plot.W);
-            // Areas with their categories on the box's edges span n - 1 category widths of n: the box keeps the
-            // height of n - 1 (measured on 3D stacked areas of 5 and 8 categories, on the ticks and between them).
-            // Surfaces are ⌊(categories + series − 1) / 2⌋ category widths high (measured on 16 grids of 2 to 8
-            // categories and 2 to 5 series, in perspective and with right-angle axes).
-            var rowWidths = Math.Floor((nCat + nSer - (group.IsSurface ? 1 : 0)) / 2.0);
-            if (columns)
-                (frame.W, frame.H) = (1, rows ? ratio * c * rowWidths : frame.Between ? ratio : ratio * (nCat - 1) * c);
-            else
-                (frame.W, frame.H) = (1 / Math.Max(1e-9, ratio), 1);
-            var unit = Math.Min(frame.W, frame.H);
-            var (side, floor, back) = (Thickness(sideWall) * unit, Thickness(floorWall) * unit, Thickness("backWall") * unit);
-            slabs = new Slabs(fromRight ? side : 0, fromRight ? 0 : side, fromAbove ? floor : 0, fromAbove ? 0 : floor, back);
-            projection.Fit(frame.W, frame.H, d, plot, slabs);
-            behind = !projection.NearerBelow(2, d / 2);
-            axisRight = projection.Map(0, 0, d / 2).X > projection.Map(frame.W / 2, 0, d / 2).X;
-            if (!view.RightAngleAxes)
-            {
-                // Under an edge within 34° of the horizontal, else beside it away from the box (measured: categories
-                // under at 27° and 32°, beside at 36°; series under at 12°, beside at 41°).
-                (bool, bool) Placement((double X, double Y) a, (double X, double Y) b) =>
-                    (Math.Abs(b.Y - a.Y) < Math.Tan(34 * Math.PI / 180) * Math.Abs(b.X - a.X), (a.X + b.X) / 2 > projection.Map(frame.W / 2, frame.H / 2, d / 2).X);
-                var (front, near) = (behind ? d : 0, frame.SideX == 0 ? frame.W : 0);
-                floorAt = Placement(projection.Map(0, frame.FloorY, front), projection.Map(frame.W, frame.FloorY, front));
-                seriesAt = Placement(projection.Map(near, frame.FloorY, 0), projection.Map(near, frame.FloorY, d));
-            }
-            // The value scale follows the box's edge halfway back (in perspective the front edge looks longer).
-            var (edgeX, edgeY) = (frame.SideX, frame.FloorY);
-            var length = columns ? projection.Length((edgeX, 0, d / 2), (edgeX, frame.H, d / 2)) : projection.Length((0, edgeY, d / 2), (frame.W, edgeY, d / 2));
-            // Word steps a surface's value axis more coarsely, a step per 1.33 lines of the edge its labels stand on
-            // (measured: libreoffice/extras-ooxmlexport/tdf128207 and the probes docx/local/sfb-160, sfb-165 and
-            // sfb-n137, without perspective, step by 2 on axes of 60.5 to 69.1 pt, 4.2 to 4.7 such steps, where a
-            // step per 1.1 lines would give 5 steps of 1; powertools/CU003 keeps 0.5 on 92.9 pt and CU015 and
-            // generated/charts-more2 1 on 96.7 and 101.2 pt, in perspective: 1.26 to 1.41 lines fit all seven).
-            var perLine = 1.1;
-            if (slide.Presentation.Word && group.Type == "surface3DChart" && columns)
-            {
-                var labelX = frame.SideX == 0 ? -slabs.Left : 0.0;
-                var labelZ = projection.Map(labelX, 0, d).X > projection.Map(labelX, 0, 0).X == axisRight ? d : 0.0;
-                (length, perLine) = (projection.Length((labelX, 0, labelZ), (labelX, frame.H, labelZ)), 1.33);
-            }
-            // The value axis takes its steps from the box as large as the whole plot area (generated/charts-3d
-            // slide 14: PowerPoint's 0 to 5 by 0.5 beside a box fitted 4.7 pt lower).
-            ScaleValueAxis3D(value, projection is Oblique oblique ? length * oblique.Untrimmed : length, perLine);
-            // A 3D surface's bands are the value axis's steps.
-            if (group.Type == "surface3DChart")
-                surfaceAxis = value.Scale;
-            // Category labels get 0.94 of their categories' share of the floor edge's width on the screen; ones that
-            // do not fit wrap at their spaces, and turn by 45° when a word alone does not fit (measured on clustered
-            // columns 300 to 840 pt wide with names of one to three words, turned 20° and 300°: 0.93 to 1.0 fit all).
-            if (columns && category.HasLabels)
-            {
-                (category.Labels, category.MaxLabelWidth) = (categoryNames, categoryNames.Max(l => Width(l, category.Style)));
-                var (edgeStart, edgeEnd) = (projection.Map(0, edgeY, behind ? d : 0), projection.Map(frame.W, edgeY, behind ? d : 0));
-                var room = 0.94 * Math.Abs(edgeEnd.X - edgeStart.X);
-                category.Rotation = Rotation(category, room, threeD: true);
-                var wrapped = categoryNames.Select(l => WrapWords(l, category.Style, room / nCat)).ToList();
-                if (category.Rotation == -45 && category.DateStep == null && category.Axis.TxPr?.Element(Ns.A + "bodyPr").Long("rot") is null or -60000000
-                    && wrapped.All(lines => lines.All(line => Width(line, category.Style) <= room / nCat)))
-                {
-                    category.Labels = wrapped.Select(lines => string.Join("\n", lines)).ToList();
-                    category.MaxLabelWidth = wrapped.Max(lines => lines.Max(line => Width(line, category.Style)));
-                    category.Rotation = 0;
-                }
-            }
-        }
-        var (w, h) = (frame.W, frame.H);
-        var sideX = frame.SideX;
-        var floorY = frame.FloorY;
-        // The outer faces of thick walls, where labels and axis lines go, and the far ends of the walls.
-        var sideOuter = sideX == 0 ? -slabs.Left : w + slabs.Right;
-        var floorOuter = floorY == 0 ? -slabs.Below : h + slabs.Above;
-        var (farX, topY) = (sideX == 0 ? w : 0, floorY == 0 ? h : 0);
-        var (frontZ, backZ, backOuter) = behind ? (d, 0.0, -slabs.Behind) : (0.0, d, d + slabs.Behind);
-        // The vertical axis (values of columns, categories of bars) at the box's left end, on the side wall's outer
-        // face when the wall stands there, on the outer of its two edges.
-        var axisX = sideX == 0 ? sideOuter : 0.0;
-        var axisZ = projection.Map(axisX, 0, d).X > projection.Map(axisX, 0, 0).X == axisRight ? d : 0.0;
-
-        var svg = new StringBuilder();
-        string Quad(params (double X, double Y, double Z)[] corners) =>
-            string.Concat(corners.Select((p, i) => (i == 0 ? "M" : "L") + XY(projection.Map(p.X, p.Y, p.Z)))) + "Z";
-        // The walls are lit like the faces of a box: the back wall like a front, the side wall like a side, the
-        // floor like a top. Surface charts light them for their inner normals, 0.4 + 0.75 n · (0.572, 0.586,
-        // −0.574), as the camera sees them in perspective and as they are with right-angle axes (measured on walls
-        // seen from 13 sides).
-        double WallShade((double X, double Y, double Z) inner, double box)
-        {
-            return group.IsSurface ? Math.Min(1, SurfaceLight(projection.Seen(inner))) : box;
-        }
-        if (slabs.Behind > 0)
-            svg.Append(WallSlab(model.Chart.Element(Ns.C + "backWall"), projection, (0, 0, Math.Min(backZ, backOuter)), (w, h, Math.Max(backZ, backOuter))));
-        else
-            svg.Append(Wall(model.Chart.Element(Ns.C + "backWall"), Quad((0, 0, backZ), (w, 0, backZ), (w, h, backZ), (0, h, backZ)), WallShade((0, 0, behind ? 1 : -1), 1)));
-        if (sideOuter != sideX)
-            svg.Append(WallSlab(model.Chart.Element(Ns.C + sideWall), projection, (Math.Min(sideX, sideOuter), 0, 0), (Math.Max(sideX, sideOuter), h, d)));
-        else
-            svg.Append(Wall(model.Chart.Element(Ns.C + sideWall), Quad((sideX, 0, 0), (sideX, 0, d), (sideX, h, d), (sideX, h, 0)), WallShade((sideX == 0 ? 1 : -1, 0, 0), SideShade)));
-        if (floorOuter != floorY)
-            svg.Append(WallSlab(model.Chart.Element(Ns.C + floorWall), projection, (0, Math.Min(floorY, floorOuter), 0), (w, Math.Max(floorY, floorOuter), d)));
-        else
-            svg.Append(Wall(model.Chart.Element(Ns.C + floorWall), Quad((0, floorY, 0), (w, floorY, 0), (w, floorY, d), (0, floorY, d)), WallShade((0, floorY == 0 ? 1 : -1, 0), TopShade)));
-
-        // Gridlines on the back wall and on the wall or floor beside the value axis; on thick walls they also cross
-        // the side wall's (or floor's) front face and the back wall's end (measured).
-        string Line(Outline outline, params (double X, double Y, double Z)[] points)
-        {
-            var kept = points.Where((p, i) => i == 0 || p != points[i - 1]).ToList();
-            return $"<path d=\"{string.Concat(kept.Select((p, i) => (i == 0 ? "M" : "L") + XY(projection.Map(p.X, p.Y, p.Z))))}\" fill=\"none\"{paint.Stroke(outline, 0, 0, defs)}/>";
-        }
-        foreach (var (element, minor) in new[] { (valueAxis.MinorGridlines, true), (valueAxis.MajorGridlines, false) })
-        {
-            if (element == null)
-                continue;
-            var outline = GridOutline(element);
-            foreach (var t in minor ? value.Scale.MinorTicks() : value.Scale.Ticks())
-            {
-                var p = frame.ValuePos(t);
-                svg.Append(columns
-                    ? Line(outline, (sideOuter, p, frontZ), (sideX, p, frontZ), (sideX, p, backZ), (farX, p, backZ), (farX, p, backOuter))
-                    : Line(outline, (p, floorOuter, frontZ), (p, floorY, frontZ), (p, floorY, backZ), (p, topY, backZ), (p, topY, backOuter)));
-            }
-        }
-        if (categoryAxis.MajorGridlines is { } categoryGrid)
-        {
-            var outline = GridOutline(categoryGrid);
-            for (var i = 0; i <= nCat; i++)
-            {
-                var p = frame.CategoryPos(frame.Between ? i * c : Math.Min(i, nCat - 1) / (double)Math.Max(1, nCat - 1));
-                svg.Append(columns
-                    ? Line(outline, (p, floorOuter, frontZ), (p, floorY, frontZ), (p, floorY, backZ), (p, topY, backZ), (p, topY, backOuter))
-                    : Line(outline, (sideOuter, p, frontZ), (sideX, p, frontZ), (sideX, p, backZ), (farX, p, backZ), (farX, p, backOuter)));
-            }
-        }
-
-        if (group.IsBar)
-            svg.Append(BarSeries3D(group, frame, gap, gapDepth, depth, barWidth, rows));
-        else if (group.IsArea)
-            svg.Append(AreaSeries3D(group, frame, gapDepth, rows));
-        else if (group.IsLine)
-            svg.Append(LineSeries3D(group, frame, gapDepth));
-        else if (group.IsSurface)
-            svg.Append(SurfaceSeries3D(group, frame));
-
-        // Axis lines along the front edges of the side wall and the floor, with their tick marks, and the series
-        // axis along the floor's far side.
-        var categoryOutline = AxisOutline(categoryAxis);
-        if (AxisOutline(valueAxis) is { Visible: true } valueLine && !valueAxis.Deleted)
-            svg.Append(columns ? Line(valueLine, (axisX, 0, axisZ), (axisX, h, axisZ)) : Line(valueLine, (0, floorOuter, frontZ), (w, floorOuter, frontZ)));
-        if (categoryOutline is { Visible: true } && !categoryAxis.Deleted)
-        {
-            svg.Append(columns ? Line(categoryOutline, (0, floorOuter, frontZ), (w, floorOuter, frontZ)) : Line(categoryOutline, (axisX, 0, axisZ), (axisX, h, axisZ)));
-            if (categoryAxis.MajorTickMark is "out" or "cross" && columns)
-            {
-                // Ticks run down from the floor's front edge at the category boundaries (or points).
-                for (var i = 0; i <= (frame.Between ? nCat : nCat - 1); i++)
-                {
-                    var p = frame.CategoryPos(frame.Between ? i * c : i / (double)Math.Max(1, nCat - 1));
-                    var (x, y) = projection.Map(p, floorOuter, frontZ);
-                    svg.Append(GridLine(categoryOutline, x, y, x, y + Tick3D(category)));
-                }
-            }
-        }
-        if (seriesAxis is { Deleted: false } && rows && AxisOutline(seriesAxis) is { Visible: true } seriesLine && seriesLayout != null)
-        {
-            var edge = sideX == 0 ? w : 0;
-            svg.Append(Line(seriesLine, (edge, floorY, 0), (edge, floorY, d)));
-            if (seriesAxis.MajorTickMark is "out" or "cross")
-            {
-                // Word draws them level, towards labels standing beside the axis (measured: libreoffice/
-                // extras-ooxmlexport/tdf128207 to the left, powertools/CU003, CU015 and generated/charts-more2 to the
-                // right, each in all its ticks within 0.01 pt of the level).
-                var tick = Tick3D(seriesLayout);
-                for (var k = 0; k <= (frame.SeriesOnTicks ? nSer - 1 : nSer); k++)
-                {
-                    var (x, y) = projection.Map(edge, floorY, frame.SeriesOnTicks ? frame.SeriesPos(k) : k * rowDepth);
-                    svg.Append(slide.Presentation.Word && seriesAt is { Under: false } beside
-                        ? GridLine(seriesLine, x, y, beside.Right ? x + tick : x - tick, y)
-                        : GridLine(seriesLine, x, y, x, y + tick));
-                }
-            }
-        }
-
-        if (table != null)
-        {
-            var (first, last) = (projection.Map(frame.CategoryPos(0), floorOuter, frontZ), projection.Map(frame.CategoryPos(1), floorOuter, frontZ));
-            (category.Start, category.End) = (first.X, last.X);
-            var (left, right) = (Math.Min(first.X, last.X), Math.Max(first.X, last.X));
-            svg.Append(DrawDataTable(table, new Box(left, Math.Max(first.Y, last.Y) - 1, Math.Max(1, right - left), 1)));
-        }
-
-        // Labels next to the front edges: values beside the side wall (columns) or under the floor (bars),
-        // categories under the floor (columns) or beside the side wall (bars), series along the floor's far side.
-        var valuePositions = value.Scale.Ticks().Select(frame.ValuePos).ToList();
-        if (value.HasLabels)
-        {
-            for (var i = 0; i < value.Labels.Count && i < valuePositions.Count; i++)
-                svg.Append(columns ? SideLabel(value, value.Labels[i], projection.Map(axisX, valuePositions[i], axisZ), axisRight) : FloorLabel(value, value.Labels[i], projection.Map(valuePositions[i], floorOuter, frontZ)));
-        }
-        if (category.HasLabels)
-        {
-            var tickRoom = categoryOutline is { Visible: true } && categoryAxis.MajorTickMark is "out" or "cross" && !categoryAxis.Deleted ? Tick3D(category) : 0;
-            // Along a floor edge steeper than 34° the labels stand beside it, away from the box (measured on columns
-            // turned 40° to 300°).
-            var steep = columns && floorAt is { Under: false };
-            var beside = floorAt is { Right: true };
-            for (var i = 0; i < nCat; i++)
-            {
-                var p = frame.CategoryCenter(i);
-                var at = columns ? projection.Map(p, floorOuter, frontZ) : projection.Map(axisX, p, axisZ);
-                svg.Append(!columns ? SideLabel(category, category.Labels[i], at, axisRight)
-                    : steep ? SideLabel(category, category.Labels[i], at, beside)
-                    : FloorLabel(category, category.Labels[i], (at.X, at.Y + tickRoom)));
-            }
-        }
-        if (seriesLayout is { HasLabels: true })
-        {
-            // Labels closer than a line apart show every second (third …) one, starting with the first; along an
-            // edge within 34° of the horizontal they stand under it (measured at 260° and 300°).
-            var edge = sideX == 0 ? w : 0;
-            var under = seriesAt is { Under: true };
-            var (p0, p1) = nSer > 1 ? (projection.Map(edge, floorY, frame.SeriesPos(0)), projection.Map(edge, floorY, frame.SeriesPos(1))) : default;
-            var spacing = nSer > 1 ? (under ? Math.Abs(p1.X - p0.X) : Math.Abs(p1.Y - p0.Y)) : 0;
-            var lineHeight = under ? seriesLayout.Labels.Max(l => Width(l, seriesLayout.Style)) : LineHeight(seriesLayout.Style);
-            var step = nSer > 1 && spacing < lineHeight && spacing > 1e-6 ? (int)Math.Ceiling(lineHeight / spacing) : 1;
-            // In perspective Word sets labels beside the axis 0.85 s from it, the one at the axis's far end (farther from
-            // the viewer) 0.55 s (measured: 0.832 to 0.853 s and 0.533 to 0.576 s in libreoffice/extras-ooxmlexport/
-            // tdf128207, its far end the first series seen from behind, and powertools/CU003, CU015 and generated/
-            // charts-more2, their far end the last series; generated/charts-more3's right-angle columns put them
-            // 2.9 pt further out than 0.922 s, a rule not known yet).
-            var farEnd = nSer > 1 && projection.Depth(edge, floorY, frame.SeriesPos(0)) > projection.Depth(edge, floorY, frame.SeriesPos(nSer - 1)) ? 0 : nSer - 1;
-            for (var k = 0; k < nSer; k += step)
-            {
-                var (x, y) = projection.Map(edge, floorY, frame.SeriesPos(k));
-                var label = seriesLayout.Labels[k];
-                var s = seriesLayout.Style.Size;
-                if (under)
-                {
-                    svg.Append(FloorLabel(seriesLayout, label, (x, y)));
-                    continue;
-                }
-                var labelGap = !slide.Presentation.Word || seriesAt == null ? ValueLabelGap : k == farEnd && nSer > 1 ? 0.55 : 0.85;
-                var left = seriesAt?.Right ?? true ? x + labelGap * s : x - labelGap * s - Width(label, seriesLayout.Style);
-                svg.Append(text.Label(label, seriesLayout.Style, left, Centered3D(seriesLayout.Style, y)));
-            }
-        }
-        // The axis titles, centered on the plot area along their axes.
-        foreach (var (axis, axisTitle) in axisTitles)
-        {
-            var b = axisTitle.Box;
-            axisTitle.Box = axis.Horizontal ? b with { X = plot.X + (plot.W - b.W) / 2 } : b with { Y = plot.Y + (plot.H - b.H) / 2 };
-            svg.Append(DrawAxisTitle(axisTitle));
-        }
-        return svg.ToString();
-    }
-
-    /// <summary>A category label: the cached text, or a date formatted with the axis number format.</summary>
-    string CategoryLabel(ChartAxis axis, List<ChartSeries> series, List<string> names, int i)
-    {
-        var format = axis.SourceLinked ? series.FirstOrDefault()?.CategoryFormatCode ?? axis.FormatCode : axis.FormatCode;
-        if (axis.Kind == "dateAx" && double.TryParse(names[i], NumberStyles.Float, CultureInfo.InvariantCulture, out var serial))
-            return NumberFormat.Format(serial, format, culture);
-        return names[i];
-    }
-
     /// <summary>The bars of a 3D bar chart, from the back, then in the direction the depth runs, then from the bottom.</summary>
-    string BarSeries3D(ChartGroup group, Frame3D frame, double gap, double gapDepth, double depth, double barWidth, bool rows)
+    string BarSeries3D(ChartGroup group, Frame3D frame, double gap, double gapDepth, double barWidth)
     {
         var series = group.Series;
-        var projection = frame.Projection;
-        var (c, rowDepth, d) = (frame.CategoryWidth, frame.RowDepth, frame.Depth);
+        var (projection, c) = (frame.Projection, frame.CategoryWidth);
         (double X, double Y, double Z) Point(double along, double across, double z) => frame.Columns ? (along, across, z) : (across, along, z);
         var cross = CrossValue(frame.Value, frame.CategoryAxis);
         var groupShape = ChartModel.Val(group.Element, "shape") ?? "box";
@@ -653,13 +353,12 @@ public sealed partial class ChartRenderer
                 {
                     (from, to) = (cross, v);
                 }
-                var slot = group.Stacked || rows ? 0 : k;
+                var slot = group.Stacked || frame.Rows ? 0 : k;
                 var a0 = frame.CategoryPos(i * c + gap * barWidth / 2 + slot * barWidth);
                 var a1 = frame.CategoryPos(i * c + gap * barWidth / 2 + (slot + 1) * barWidth);
-                var zCenter = rows ? (k + 0.5) * rowDepth : d / 2;
-                var half = (rows ? rowDepth / (1 + gapDepth) : depth * barWidth) / 2;
-                var (v0, v1) = (frame.ValuePos(Math.Min(from, to)), frame.ValuePos(Math.Max(from, to)));
-                var (p0, p1) = (Point(Math.Min(a0, a1), v0, zCenter - half), Point(Math.Max(a0, a1), v1, zCenter + half));
+                var (zCenter, half) = (frame.RowCenter(k), frame.RowDepth / (1 + gapDepth) / 2);
+                var (v0, v1) = (frame.ValuePos(from), frame.ValuePos(to));
+                var (p0, p1) = (Point(Math.Min(a0, a1), Math.Min(v0, v1), zCenter - half), Point(Math.Max(a0, a1), Math.Max(v0, v1), zCenter + half));
                 var shape = ChartModel.Val(series[k].Element, "shape") ?? groupShape;
                 // Cones and pyramids end in a point: at the bar's end, the stack's end or the axis maximum (…ToMax).
                 var (solidBase, apex) = shape switch
@@ -668,8 +367,8 @@ public sealed partial class ChartRenderer
                     _ when group.Stacked => (frame.ValuePos(0), frame.ValuePos(stackTop)),
                     _ => (frame.ValuePos(from), frame.ValuePos(to)),
                 };
-                bars.Add((p0.X, p0.Y, p0.Z, p1.X, p1.Y, p1.Z, PointFill(group, series[k], i), PointOutline(series[k], i), shape, solidBase, apex, series[k], i,
-                    frame.ValuePos(from), frame.ValuePos(to)));
+                var (fill, outline) = series[k].Values[i] < 0 && Inverted(series[k], i) is { } inverted ? inverted : (PointFill(group, series[k], i), PointOutline(series[k], i));
+                bars.Add((p0.X, p0.Y, p0.Z, p1.X, p1.Y, p1.Z, fill, outline, shape, solidBase, apex, series[k], i, v0, v1));
             }
         }
         var ordered = projection is Oblique oblique
@@ -686,8 +385,8 @@ public sealed partial class ChartRenderer
             }));
         }
 
-        // Data labels: at the end of the bar beyond its end face (outEnd, the default) centered on its front face,
-        // or on the front face (ctr, the default of stacked bars; inEnd, inBase).
+        // Data labels: 3 pt beyond the front edge of the bar's end (outEnd, the default; measured in Excel with letters of 5
+        // to 20 pt at 24 turns), or on the front face (ctr, the default of stacked bars; inEnd, inBase).
         foreach (var bar in bars)
         {
             if (DataLabel(group, bar.Series, bar.Point) is not { } spec || bar.Series.Values.ElementAtOrDefault(bar.Point) is not { } raw || Beyond(frame.Value, raw))
@@ -697,11 +396,8 @@ public sealed partial class ChartRenderer
             var position = spec.Position ?? (group.Stacked ? "ctr" : "outEnd");
             var (x0, x1, y0, y1, z0, z1) = (bar.X0, bar.X1, bar.Y0, bar.Y1, bar.Z0, bar.Z1);
             var front = Math.Min(z0, z1);
-            // The end face's corners on the chart, and the front face's middle across the bar.
+            // The front face's middle across the bar.
             var end = bar.To;
-            var endFace = (frame.Columns
-                ? new[] { (x0, end, z0), (x1, end, z0), (x0, end, z1), (x1, end, z1) }
-                : new[] { (end, y0, z0), (end, y1, z0), (end, y0, z1), (end, y1, z1) }).Select(p => projection.Map(p.Item1, p.Item2, p.Item3)).ToList();
             var startPoint = frame.Columns ? projection.Map((x0 + x1) / 2, bar.From, front) : projection.Map(bar.From, (y0 + y1) / 2, front);
             var endPoint = frame.Columns ? projection.Map((x0 + x1) / 2, end, front) : projection.Map(end, (y0 + y1) / 2, front);
             // Which way the bar grows on the chart: up or down for columns, right or left for bars.
@@ -712,26 +408,24 @@ public sealed partial class ChartRenderer
             if (frame.Columns)
             {
                 var cx = endPoint.X;
-                var top = grows > 0 ? endFace.Min(p => p.Y) : endFace.Max(p => p.Y);
                 var y = position switch
                 {
                     "ctr" => (startPoint.Y + endPoint.Y) / 2 - h / 2,
                     "inEnd" => grows > 0 ? endPoint.Y + LabelOffset : endPoint.Y - LabelOffset - h,
                     "inBase" => grows > 0 ? startPoint.Y - LabelOffset - h : startPoint.Y + LabelOffset,
-                    _ => grows > 0 ? top - LabelOffset - h : top + LabelOffset,
+                    _ => grows > 0 ? endPoint.Y - LabelOffset - h : endPoint.Y + LabelOffset,
                 };
                 box = new Box(cx - w / 2, y, w, h);
             }
             else
             {
                 var cy = endPoint.Y;
-                var reach = grows > 0 ? endFace.Max(p => p.X) : endFace.Min(p => p.X);
                 var x = position switch
                 {
                     "ctr" => (startPoint.X + endPoint.X) / 2 - w / 2,
                     "inEnd" => grows > 0 ? endPoint.X - LabelOffset - w : endPoint.X + LabelOffset,
                     "inBase" => grows > 0 ? startPoint.X + LabelOffset : startPoint.X - LabelOffset - w,
-                    _ => grows > 0 ? reach + LabelOffset : reach - LabelOffset - w,
+                    _ => grows > 0 ? endPoint.X + LabelOffset : endPoint.X - LabelOffset - w,
                 };
                 box = new Box(x, cy - h / 2, w, h);
             }
@@ -816,23 +510,11 @@ public sealed partial class ChartRenderer
         return order;
     }
 
-    /// <summary>A flat polygon of the box in a fill lit by the chart light for its normal (solid fills) or as it is.</summary>
-    string Facet(Projection3D projection, IReadOnlyList<(double X, double Y, double Z)> corners, Fill fill, Outline? outline, double shade)
-    {
-        var d = string.Concat(corners.Select((p, i) => (i == 0 ? "M" : "L") + XY(projection.Map(p.X, p.Y, p.Z)))) + "Z";
-        var shaded = Shaded(fill, shade);
-        var seam = shaded is SolidFill s ? $" stroke=\"{s.Color.ToHex()}\" stroke-width=\"0.5\" stroke-linejoin=\"round\"" : "";
-        var face = $"<path d=\"{d}\"{paint.Fill(shaded, width * PxPerPt, height * PxPerPt, defs)}{(outline is { Visible: true } ? paint.Stroke(outline, 0, 0, defs) : seam)}/>";
-        if (shade < 1 && shaded is not SolidFill and not NoFill)
-            face += $"<path d=\"{d}\" fill=\"#000\" fill-opacity=\"{Units.Css4(1 - shade)}\"/>";
-        return face;
-    }
-
     /// <summary>
     /// The areas of a 3D area chart: every series a slab in its row (stacked areas share one), its front face the
     /// area, its top and ends lit by the chart light for their slope; rows from the back.
     /// </summary>
-    string AreaSeries3D(ChartGroup group, Frame3D frame, double gapDepth, bool rows)
+    string AreaSeries3D(ChartGroup group, Frame3D frame, double gapDepth)
     {
         var projection = frame.Projection;
         var series = group.Series;
@@ -854,13 +536,13 @@ public sealed partial class ChartRenderer
                 var from = group.Stacked ? stack[i] : 0;
                 var to = from + v;
                 if (group.Stacked) stack[i] = to;
-                points.Add((frame.CategoryCenter(i), frame.ValuePos(Math.Min(from, to)), frame.ValuePos(Math.Max(from, to))));
+                var (y0, y1) = (frame.ValuePos(from), frame.ValuePos(to));
+                points.Add((frame.CategoryCenter(i), Math.Min(y0, y1), Math.Max(y0, y1)));
             }
-            var zCenter = rows ? (k + 0.5) * frame.RowDepth : frame.Depth / 2;
-            var half = frame.RowDepth / (1 + gapDepth) / 2;
+            var (zCenter, half) = (frame.RowCenter(k), frame.RowDepth / (1 + gapDepth) / 2);
             slabs.Add((k, zCenter - half, zCenter + half, points));
         }
-        foreach (var slab in slabs.OrderByDescending(s => s.Z0))
+        foreach (var slab in slabs.OrderByDescending(s => projection.Depth(frame.W / 2, frame.H / 2, (s.Z0 + s.Z1) / 2)))
         {
             var partStart = svg.Length;
             var fill = PointFill(group, series[slab.Index], -1);
@@ -870,10 +552,14 @@ public sealed partial class ChartRenderer
             if (pts.Count == 0)
                 continue;
             // Back face, ends and tops where they face the viewer, then the front face.
-            var back = pts.Select(p => (p.X, p.Y1, z1)).Concat(pts.AsEnumerable().Reverse().Select(p => (p.X, p.Y0, z1))).ToList();
+            var shown = new List<LitFace>();
+            var (low, high, left, right) = (pts.Min(p => p.Y0), pts.Max(p => p.Y1), pts.Min(p => p.X), pts.Max(p => p.X));
+            var skin = Skin.Front(fill, left, low, right, high);
+            LitFace Lit(IReadOnlyList<(double X, double Y, double Z)> corners, (double X, double Y, double Z) normal) =>
+                new(corners, BodyLight(projection, (corners.Average(p => p.X), corners.Average(p => p.Y), corners.Average(p => p.Z)), normal), skin);
             if (projection.Faces((pts[0].X, pts[0].Y1, z1), (0, 0, 1)))
-                svg.Append(Facet(projection, back, fill, outline, Shade(0, 0, 1)));
-            var faces = new List<(double Depth, (double X, double Y, double Z)[] Corners, double Shade)>();
+                shown.Add(Lit([.. pts.Select(p => (p.X, p.Y1, z1)), .. pts.AsEnumerable().Reverse().Select(p => (p.X, p.Y0, z1))], (0, 0, 1)));
+            var faces = new List<(double Depth, LitFace Face)>();
             for (var i = 0; i + 1 < pts.Count; i++)
             {
                 var (a, b) = (pts[i], pts[i + 1]);
@@ -882,24 +568,23 @@ public sealed partial class ChartRenderer
                 if (ny < 0) (nx, ny) = (-nx, -ny);
                 (double X, double Y, double Z)[] top = [(a.X, a.Y1, z0), (b.X, b.Y1, z0), (b.X, b.Y1, z1), (a.X, a.Y1, z1)];
                 if (projection.Faces(((a.X + b.X) / 2, (a.Y1 + b.Y1) / 2, (z0 + z1) / 2), (nx, ny, 0)))
-                    faces.Add((projection.Depth((a.X + b.X) / 2, (a.Y1 + b.Y1) / 2, (z0 + z1) / 2), top, Shade(nx, ny, 0)));
+                    faces.Add((projection.Depth((a.X + b.X) / 2, (a.Y1 + b.Y1) / 2, (z0 + z1) / 2), Lit(top, (nx, ny, 0))));
             }
             foreach (var (end, n) in new[] { (pts[0], -1.0), (pts[^1], 1.0) })
             {
                 if (projection.Faces((end.X, (end.Y0 + end.Y1) / 2, (z0 + z1) / 2), (n, 0, 0)))
                     faces.Add((projection.Depth(end.X, (end.Y0 + end.Y1) / 2, (z0 + z1) / 2),
-                        [(end.X, end.Y0, z0), (end.X, end.Y1, z0), (end.X, end.Y1, z1), (end.X, end.Y0, z1)], Shade(n, 0, 0)));
+                        Lit([(end.X, end.Y0, z0), (end.X, end.Y1, z0), (end.X, end.Y1, z1), (end.X, end.Y0, z1)], (n, 0, 0))));
             }
-            foreach (var face in faces.OrderByDescending(f => f.Depth))
-                svg.Append(Facet(projection, face.Corners, fill, outline, face.Shade));
-            var front = pts.Select(p => (p.X, p.Y1, z0)).Concat(pts.AsEnumerable().Reverse().Select(p => (p.X, p.Y0, z0))).ToList();
+            shown.AddRange(faces.OrderByDescending(f => f.Depth).Select(f => f.Face));
             if (projection.Faces((pts[0].X, pts[0].Y1, z0), (0, 0, -1)))
-                svg.Append(Facet(projection, front, fill, outline, Shade(0, 0, -1)));
+                shown.Add(Lit([.. pts.Select(p => (p.X, p.Y1, z0)), .. pts.AsEnumerable().Reverse().Select(p => (p.X, p.Y0, z0))], (0, 0, -1)));
+            svg.Append(Body(projection, shown, outline));
             WrapPart(svg, partStart, series[slab.Index], -1);
         }
 
-        // Data labels in the middle of their band on the slab's front face (measured: a 3D area's values halfway
-        // up at their categories).
+        // Data labels in the middle of their band, halfway into the slab (measured: a 3D area's values halfway up at their
+        // categories).
         foreach (var slab in slabs)
         {
             var s = series[slab.Index];
@@ -909,7 +594,7 @@ public sealed partial class ChartRenderer
                     continue;
                 var label = LabelText(spec, s, i, raw, s.Values.Sum(v => Math.Abs(v ?? 0)));
                 var p = slab.Points[i];
-                var (x, y) = projection.Map(p.X, (p.Y0 + p.Y1) / 2, slab.Z0);
+                var (x, y) = projection.Map(p.X, (p.Y0 + p.Y1) / 2, (slab.Z0 + slab.Z1) / 2);
                 LabelAtPoint(spec, label, x, y, "ctr");
             }
         }
@@ -926,18 +611,16 @@ public sealed partial class ChartRenderer
         var series = group.Series;
         var svg = new StringBuilder();
         // The ribbon is as thick as a twentieth of its depth, at least 1 pt on the chart (measured roughly).
-        for (var k = series.Count - 1; k >= 0; k--)
+        foreach (var k in Enumerable.Range(0, series.Count).OrderByDescending(k => projection.Depth(frame.W / 2, frame.H / 2, frame.RowCenter(k))))
         {
-            var fill = PointFill(group, series[k], -1);
             var outline = SeriesOutline(group, series[k]);
-            var zCenter = (k + 0.5) * frame.RowDepth;
-            var half = frame.RowDepth / (1 + gapDepth) / 2;
+            var (zCenter, half) = (frame.RowCenter(k), frame.RowDepth / (1 + gapDepth) / 2);
             var (z0, z1) = (zCenter - half, zCenter + half);
             var thickness = half * 2 / 20;
             var points = new List<(double X, double Y)?>();
             for (var i = 0; i < frame.Categories; i++)
                 points.Add(series[k].Values.ElementAtOrDefault(i) is { } v ? (frame.CategoryCenter(i), frame.ValuePos(v)) : null);
-            var faces = new List<(double Depth, (double X, double Y, double Z)[] Corners, double Shade, int Point)>();
+            var faces = new List<(double Depth, LitFace Face, int Point)>();
             for (var i = 0; i + 1 < points.Count; i++)
             {
                 if (points[i] is not { } a || points[i + 1] is not { } b)
@@ -951,26 +634,28 @@ public sealed partial class ChartRenderer
                 (double X, double Y, double Z)[] front = [(a.X + ox, a.Y + oy, z0), (b.X + ox, b.Y + oy, z0), (b.X - ox, b.Y - oy, z0), (a.X - ox, a.Y - oy, z0)];
                 var centre = ((a.X + b.X) / 2, (a.Y + b.Y) / 2, (z0 + z1) / 2);
                 var depthOf = projection.Depth(centre.Item1, centre.Item2, centre.Item3);
+                // Each piece from point to point has the whole fill, that of the point it leads to where the colors vary.
+                var skin = Skin.Front(PointFill(group, series[k], Varied(group) ? i + 1 : -1), a.X, a.Y, b.X, b.Y);
                 if (projection.Faces(centre, (nx, ny, 0)))
-                    faces.Add((depthOf, top, Shade(nx, ny, 0), i + 1));
+                    faces.Add((depthOf, new LitFace(top, BodyLight(projection, centre, (nx, ny, 0)), skin), i + 1));
                 else
-                    faces.Add((depthOf, under, Shade(-nx, -ny, 0), i + 1));
-                faces.Add((depthOf - 1e-6, front, Shade(0, 0, -1), i + 1));
+                    faces.Add((depthOf, new LitFace(under, BodyLight(projection, centre, (-nx, -ny, 0)), skin), i + 1));
+                faces.Add((depthOf - 1e-6, new LitFace(front, BodyLight(projection, centre, (0, 0, -1)), skin), i + 1));
             }
-            foreach (var face in faces.OrderByDescending(f => f.Depth))
-                svg.Append(Part(series[k], face.Point, Facet(projection, face.Corners, fill, outline, face.Shade)));
+            var ordered = faces.OrderByDescending(f => f.Depth).ToList();
+            var ribbon = series[k];
+            svg.Append(Body(projection, [.. ordered.Select(f => f.Face)], outline, (i, face) => Part(ribbon, ordered[i].Point, face)));
         }
 
-        // Data labels beside their points at the front of the ribbon, right of them like on flat lines.
+        // Data labels beside their points halfway into the ribbon, right of them like on flat lines.
         for (var k = 0; k < series.Count; k++)
         {
-            var z0 = (k + 0.5) * frame.RowDepth - frame.RowDepth / (1 + gapDepth) / 2;
             for (var i = 0; i < frame.Categories; i++)
             {
                 if (DataLabel(group, series[k], i) is not { } spec || series[k].Values.ElementAtOrDefault(i) is not { } raw)
                     continue;
                 var label = LabelText(spec, series[k], i, raw, series[k].Values.Sum(v => Math.Abs(v ?? 0)));
-                var (x, y) = projection.Map(frame.CategoryCenter(i), frame.ValuePos(raw), z0);
+                var (x, y) = projection.Map(frame.CategoryCenter(i), frame.ValuePos(raw), frame.RowCenter(k));
                 LabelAtPoint(spec, label, x, y, spec.Position switch { "l" or "t" or "b" or "ctr" => spec.Position, _ => "r" });
             }
         }
@@ -983,7 +668,7 @@ public sealed partial class ChartRenderer
     /// (measured on folded cells) and every triangle into the value axis' bands, each piece in its band's fill lit for
     /// the triangle's slope; a wireframe draws the grid lines in the bands' lines instead.
     /// </summary>
-    string SurfaceSeries3D(ChartGroup group, Frame3D frame)
+    string SurfaceSeries3D(ChartGroup group, Frame3D frame, bool contour)
     {
         var projection = frame.Projection;
         var series = group.Series;
@@ -992,8 +677,9 @@ public sealed partial class ChartRenderer
         var bands = Bands(SurfaceScale(group));
         if (bands.Count == 0 || nSer == 0)
             return "";
-        var fills = Enumerable.Range(0, bands.Count).Select(b => BandFill(group, b)).ToList();
-        var wireframe = ChartModel.Flag(group.Element, "wireframe", false);
+        var fills = Enumerable.Range(0, bands.Count).Select(b => BandFill(group, b, bands.Count)).ToList();
+        var lines = Enumerable.Range(0, bands.Count).Select(b => BandLine(group, b, bands.Count)).ToList();
+        var wireframe = Wired(group);
         double X(int i) => frame.CategoryCenter(i);
         double Z(int k) => frame.SeriesPos(k);
         double Value(int k, int i) => series[k].Values.ElementAtOrDefault(i) ?? 0;
@@ -1015,26 +701,12 @@ public sealed partial class ChartRenderer
         // along the categories leaves 4 to 21 % across a facet; powertools/CU015, gradients at 90° in perspective, and
         // generated/charts-more2, solid fills: the walls' light within 0.02, facets from below 0.397 to 0.400). Only
         // views without right-angle axes are measured.
-        var word = slide.Presentation.Word;
+        var word = slide.Presentation.Word || contour;
 
         // A height field is drawn back to front by its grid cells on the floor (steep facets would sort wrongly by
         // their own centres), each cell's two triangles by theirs.
-        var triangles = new List<(double Cell, double Depth, (double X, double Z, double V)[] Corners)>();
-        // A wireframe draws the topmost contour of a plane cell (its corners in one plane) in the band above, unless
-        // the cell's highest corner lies on a band boundary (measured: local/wire and wire2, ten plane cells rising
-        // to 3 … 10 between boundaries every 2, one rising to 8): that contour's level for each triangle, else NaN.
-        var topContours = new List<double>();
-        double TopContour(double a, double b, double c, double e)
-        {
-            var (min, max) = (Math.Min(Math.Min(a, b), Math.Min(c, e)), Math.Max(Math.Max(a, b), Math.Max(c, e)));
-            if (Math.Abs(a + e - b - c) > 1e-9 * Math.Max(1, Math.Abs(min) + Math.Abs(max)))
-                return double.NaN;
-            var levels = bands.Skip(1).Select(band => band.Low).ToList();
-            if (levels.Any(level => Math.Abs(level - max) <= 1e-9 * Math.Max(1, Math.Abs(level))))
-                return double.NaN;
-            var crossed = levels.Where(level => level > min && level < max).ToList();
-            return crossed.Count > 0 ? crossed.Max() : double.NaN;
-        }
+        var triangles = new List<(double Cell, double Depth, (double X, double Z, double V)[] Corners, double Top)>();
+        var net = new SurfaceLines(bands, []);
         for (var k = 0; k + 1 < nSer; k++)
         {
             for (var i = 0; i + 1 < nCat; i++)
@@ -1045,113 +717,38 @@ public sealed partial class ChartRenderer
                 var e = (X(i + 1), Z(k + 1), Value(k + 1, i + 1));
                 (double X, double Z, double V)[][] pair = a.Item3 + e.Item3 >= c.Item3 + b.Item3 ? [[a, b, e], [a, e, c]] : [[c, a, b], [c, b, e]];
                 var cell = projection.Depth((X(i) + X(i + 1)) / 2, frame.FloorY, (Z(k) + Z(k + 1)) / 2);
-                var top = wireframe ? TopContour(a.Item3, b.Item3, c.Item3, e.Item3) : double.NaN;
+                var top = wireframe ? net.TopContour(a.Item3, b.Item3, c.Item3, e.Item3) : double.NaN;
                 foreach (var t in pair)
-                {
-                    triangles.Add((cell, projection.Depth(t.Average(p => p.X), Height(t.Average(p => p.V)), t.Average(p => p.Z)), t));
-                    topContours.Add(top);
-                }
+                    triangles.Add((cell, projection.Depth(t.Average(p => p.X), Height(t.Average(p => p.V)), t.Average(p => p.Z)), t, top));
             }
         }
 
         var svg = new StringBuilder();
+        var lined = lines.Any(line => line != null);
+        if (lined)
+            net = new SurfaceLines(bands, triangles.Select(t => t.Corners.Select(p => (p.X, p.Z, p.V)).ToArray()));
+        void Draw(IEnumerable<(int Band, (double X, double Y, double V) From, (double X, double Y, double V) To)> pieces)
+        {
+            foreach (var (band, from, to) in pieces)
+                if (lines[band] is { } line)
+                    svg.Append($"<path d=\"M{XY(projection.Map(from.X, Height(from.V), from.Y))}L{XY(projection.Map(to.X, Height(to.V), to.Y))}\" fill=\"none\"{paint.Stroke(line, 0, 0, defs)}/>");
+        }
         if (wireframe)
         {
-            // Whether the surface beside a level grid edge lies above it: the third corners of the triangles along it.
-            static ((double, double), (double, double)) Key((double X, double Z, double V) p, (double X, double Z, double V) q) =>
-                (p.X, p.Z).CompareTo((q.X, q.Z)) <= 0 ? ((p.X, p.Z), (q.X, q.Z)) : ((q.X, q.Z), (p.X, p.Z));
-            var beside = new Dictionary<((double, double), (double, double)), List<double>>();
-            foreach (var (_, _, corners) in triangles)
-            {
-                for (var n = 0; n < 3; n++)
-                {
-                    var key = Key(corners[n], corners[(n + 1) % 3]);
-                    if (!beside.TryGetValue(key, out var thirds))
-                        beside[key] = thirds = [];
-                    thirds.Add(corners[(n + 2) % 3].V);
-                }
-            }
-            bool Above((double X, double Z, double V) p, (double X, double Z, double V) q) =>
-                beside.TryGetValue(Key(p, q), out var thirds) && thirds.Any(v => v > p.V) && !thirds.Any(v => v < p.V);
-            // Grid lines along the categories and along the series, each piece in the line of its band; a level
-            // piece on a band boundary belongs to the band of the surface beside it (measured: the band below on
-            // single wireframe cells rising to it, the band above on generated/charts-3d slide 13's back row).
-            void Edge((double X, double Z, double V) p, (double X, double Z, double V) q)
-            {
-                var flat = Math.Abs(q.V - p.V) < 1e-12;
-                var above = flat && Above(p, q);
-                for (var band = 0; band < bands.Count; band++)
-                {
-                    var (low, high) = bands[band];
-                    double t0 = 0, t1 = 1;
-                    if (flat)
-                    {
-                        var inside = above
-                            ? (band == 0 || p.V >= low) && (band == bands.Count - 1 || p.V < high)
-                            : (band == 0 || p.V > low) && (band == bands.Count - 1 || p.V <= high);
-                        if (!inside) continue;
-                    }
-                    else
-                    {
-                        // The first and last bands reach on below and above their limits, along the edge either way.
-                        var (lowV, highV) = (band == 0 ? double.NegativeInfinity : low, band == bands.Count - 1 ? double.PositiveInfinity : high);
-                        var (lo, hi) = ((lowV - p.V) / (q.V - p.V), (highV - p.V) / (q.V - p.V));
-                        if (lo > hi) (lo, hi) = (hi, lo);
-                        (t0, t1) = (Math.Max(0, lo), Math.Min(1, hi));
-                        if (t1 - t0 < 1e-9) continue;
-                    }
-                    var line = BandLine(group, band) ?? new Outline(9525, fills[band], "solid", "flat", "round", 8, "sng");
-                    var (u, v) = (projection.Map(p.X + (q.X - p.X) * t0, Height(p.V + (q.V - p.V) * t0), p.Z + (q.Z - p.Z) * t0),
-                                  projection.Map(p.X + (q.X - p.X) * t1, Height(p.V + (q.V - p.V) * t1), p.Z + (q.Z - p.Z) * t1));
-                    svg.Append($"<path d=\"M{XY(u)}L{XY(v)}\" fill=\"none\"{paint.Stroke(line, 0, 0, defs)}/>");
-                }
-            }
+            // Grid lines along the categories and along the series, then the contours where the surface crosses a band
+            // boundary.
             for (var k = 0; k < nSer; k++)
                 for (var i = 0; i + 1 < nCat; i++)
-                    Edge((X(i), Z(k), Value(k, i)), (X(i + 1), Z(k), Value(k, i + 1)));
+                    Draw(net.Edge((X(i), Z(k), Value(k, i)), (X(i + 1), Z(k), Value(k, i + 1))));
             for (var i = 0; i < nCat; i++)
                 for (var k = 0; k + 1 < nSer; k++)
-                    Edge((X(i), Z(k), Value(k, i)), (X(i), Z(k + 1), Value(k + 1, i)));
-            // The contour lines where the surface crosses a band boundary, in the line of the band below (measured
-            // on single wireframe cells), a plane cell's topmost in the band above (see topContours).
-            for (var index = 0; index < triangles.Count; index++)
-            {
-                var corners = triangles[index].Corners;
-                for (var band = 1; band < bands.Count; band++)
-                {
-                    var level = bands[band].Low;
-                    // Where the triangle crosses the level: on two of its edges, or at a corner on the level and on the
-                    // edge across from it (measured: generated/charts-3d slide 13, values on band boundaries); a corner
-                    // that only touches the level or an edge along it draws no contour.
-                    var tolerance = 1e-9 * Math.Max(1, Math.Abs(level));
-                    var crossing = new List<(double X, double Z)>();
-                    var onLevel = 0;
-                    for (var e = 0; e < 3; e++)
-                    {
-                        var (p, q) = (corners[e], corners[(e + 1) % 3]);
-                        if (Math.Abs(p.V - level) <= tolerance)
-                        {
-                            onLevel++;
-                            crossing.Add((p.X, p.Z));
-                        }
-                        else if (Math.Abs(q.V - level) > tolerance && (p.V - level) * (q.V - level) < 0)
-                        {
-                            var t = (level - p.V) / (q.V - p.V);
-                            crossing.Add((p.X + (q.X - p.X) * t, p.Z + (q.Z - p.Z) * t));
-                        }
-                    }
-                    if (crossing.Count != 2 || onLevel == 2)
-                        continue;
-                    var lineBand = topContours[index] == level ? band : band - 1;
-                    var line = BandLine(group, lineBand) ?? new Outline(9525, fills[lineBand], "solid", "flat", "round", 8, "sng");
-                    var (u, v) = (projection.Map(crossing[0].X, Height(level), crossing[0].Z), projection.Map(crossing[1].X, Height(level), crossing[1].Z));
-                    svg.Append($"<path d=\"M{XY(u)}L{XY(v)}\" fill=\"none\"{paint.Stroke(line, 0, 0, defs)}/>");
-                }
-            }
+                    Draw(net.Edge((X(i), Z(k), Value(k, i)), (X(i), Z(k + 1), Value(k + 1, i))));
+            foreach (var (_, _, corners, top) in triangles)
+                Draw(net.Contours(corners, top));
             return svg.ToString();
         }
 
-        foreach (var (_, _, corners) in triangles.OrderByDescending(t => t.Cell).ThenByDescending(t => t.Depth))
+        foreach (var (_, _, corners, _) in triangles.OrderByDescending(t => t.Cell).ThenByDescending(t => t.Depth))
         {
             // The facet's normal in the box (y up): its value gradient over the floor.
             var p3 = corners.Select(p => (p.X, Y: Height(p.V), p.Z)).ToArray();
@@ -1164,10 +761,13 @@ public sealed partial class ChartRenderer
             var unit = (n.Item1 / length, n.Item2 / length, n.Item3 / length);
             var seen = projection.Seen(unit);
             var diffuse = Math.Max(0, ambient + strength * (seen.X * light.X + seen.Y * light.Y + seen.Z * light.Z));
+            var gloss = 0.0;
             if (word)
             {
-                var centre = (corners.Average(p => p.X), Height(corners.Average(p => p.V)), corners.Average(p => p.Z));
-                diffuse = SurfaceLight(projection.Faces(centre, unit) ? seen : (-seen.X, -seen.Y, -seen.Z));
+                var centre = (X: corners.Average(p => p.X), Y: Height(corners.Average(p => p.V)), Z: corners.Average(p => p.Z));
+                var side = projection.Faces(centre, unit) ? seen : (-seen.X, -seen.Y, -seen.Z);
+                diffuse = SurfaceLight(side);
+                gloss = SurfaceGloss(side, projection.Towards(centre.X, centre.Y, centre.Z));
             }
             List<(double X, double Y, double V)> triangle = [.. corners.Select(p => (p.X, p.Z, p.V))];
             for (var band = 0; band < bands.Count; band++)
@@ -1180,17 +780,28 @@ public sealed partial class ChartRenderer
                 var d = string.Concat(part.Select((p, idx) => (idx == 0 ? "M" : "L") + XY(projection.Map(p.X, Height(p.V), p.Y)))) + "Z";
                 if (fills[band] is SolidFill solid)
                 {
-                    var lit = new RgbColor(Math.Min(1, solid.Color.R * diffuse), Math.Min(1, solid.Color.G * diffuse), Math.Min(1, solid.Color.B * diffuse), solid.Color.A);
+                    var lit = new RgbColor(Math.Min(1, solid.Color.R * diffuse + gloss), Math.Min(1, solid.Color.G * diffuse + gloss), Math.Min(1, solid.Color.B * diffuse + gloss), solid.Color.A);
                     svg.Append($"<path d=\"{d}\"{paint.Fill(new SolidFill(lit), 0, 0, defs)} stroke=\"{lit.ToHex()}\" stroke-width=\"0.5\" stroke-linejoin=\"round\"/>");
                 }
                 else if (word && fills[band] is GradientFill { Path: null, Stops.Count: > 0 } gradient)
                 {
-                    svg.Append(FloorGradientFacet(d, gradient, diffuse, corners, frame));
+                    svg.Append(FloorGradientFacet(d, gradient, diffuse, gloss, corners, frame));
                 }
                 else
                 {
                     svg.Append($"<path d=\"{d}\"{paint.Fill(fills[band], width * PxPerPt, height * PxPerPt, defs)}/>");
                 }
+            }
+            // The lines of its bands, hidden by what is drawn in front: along the grid, not along the cell's diagonal, and
+            // where bands meet.
+            if (!lined)
+                continue;
+            Draw(net.Contours(corners));
+            for (var n1 = 0; n1 < 3; n1++)
+            {
+                var (p, q) = (corners[n1], corners[(n1 + 1) % 3]);
+                if (p.X == q.X || p.Z == q.Z)
+                    Draw(net.Edge(p, q));
             }
         }
         return svg.ToString();
@@ -1203,7 +814,7 @@ public sealed partial class ChartRenderer
     /// perspective, close for the small facets of a perspective view); it also strokes its edge in that gradient so
     /// that pieces meet without seams.
     /// </summary>
-    string FloorGradientFacet(string d, GradientFill gradient, double light, (double X, double Z, double V)[] corners, Frame3D frame)
+    string FloorGradientFacet(string d, GradientFill gradient, double light, double gloss, (double X, double Z, double V)[] corners, Frame3D frame)
     {
         var projection = frame.Projection;
         // The place along the gradient of a floor point: the floor as a unit square, x to the right, the series axis
@@ -1213,7 +824,7 @@ public sealed partial class ChartRenderer
         var span = Math.Abs(cos) + Math.Abs(sin);
         var t = corners.Select(p => ((p.X / Math.Max(1e-9, frame.W) - 0.5) * cos + (0.5 - p.Z / Math.Max(1e-9, frame.Depth)) * sin) / span + 0.5).ToArray();
         var screen = corners.Select(p => projection.Map(p.X, frame.ValuePos(p.V), p.Z)).ToArray();
-        RgbColor Lit(RgbColor c) => new(Math.Min(1, c.R * light), Math.Min(1, c.G * light), Math.Min(1, c.B * light), c.A);
+        RgbColor Lit(RgbColor c) => new(Math.Min(1, c.R * light + gloss), Math.Min(1, c.G * light + gloss), Math.Min(1, c.B * light + gloss), c.A);
         // t on the chart is a · p + b: a from the facet's two edges.
         var (e1, e2) = ((X: screen[1].X - screen[0].X, Y: screen[1].Y - screen[0].Y), (X: screen[2].X - screen[0].X, Y: screen[2].Y - screen[0].Y));
         var det = e1.X * e2.Y - e1.Y * e2.X;
@@ -1255,328 +866,167 @@ public sealed partial class ChartRenderer
         return stops[^1].Color;
     }
 
-    /// <summary>The line of band <paramref name="index"/> (wireframe surfaces): its c:bandFmt's, or null.</summary>
-    Outline? BandLine(ChartGroup group, int index)
-    {
-        var bandFmt = group.Element.Element(Ns.C + "bandFmts")?.Elements(Ns.C + "bandFmt").FirstOrDefault(b => b.Element(Ns.C + "idx").Int("val") == index);
-        return bandFmt?.Element(Ns.C + "spPr")?.Element(Ns.A + "ln") is { } ln ? OutlineReader.Merge([(ln, colors)]) : null;
-    }
-
-    /// <summary>
-    /// The plot area of a 3D chart inside its axis labels, as flat charts compute it (measured: the inner plot area
-    /// of a 3D stacked area equals the flat chart's): value labels beside it, category labels below it, labels
-    /// centered on the edges of charts whose categories sit on them (area and surface) within the outer edges, and
-    /// the series axis's labels right of it a category label gap away; the side labels go right of it on charts
-    /// seen from behind (<paramref name="sideRight"/>). Labels along a floor edge that runs more up than across
-    /// stand beside it and take their room on that side instead of below (<paramref name="floorAt"/>,
-    /// <paramref name="seriesAt"/>; series labels along an edge running more across stand under it).
-    /// </summary>
-    Box Plot3D(Box outer, AxisLayout side, AxisLayout floor, AxisLayout? series, bool edgeCategories, bool sideRight = false,
-        (bool Under, bool Right)? floorAt = null, (bool Under, bool Right)? seriesAt = null)
-    {
-        var (floorUnder, floorRight) = floorAt ?? (true, false);
-        var (seriesUnder, seriesRight) = seriesAt ?? (false, true);
-        double left = outer.X, top = outer.Y, right = outer.Right, bottom = outer.Bottom;
-        if (side.HasLabels && side.Labels.Count > 0)
-        {
-            // On the right (charts seen from behind) they take no room (measured: the box reaches as far right as
-            // without labels).
-            var widest = side.Labels.Max(l => Width(l, side.Style));
-            if (!sideRight)
-                left = Math.Max(left, outer.X - LabelBleed + widest + ValueLabelGap * side.Style.Size);
-        }
-        if (floor.HasLabels && floor.Labels.Count > 0 && floorUnder)
-        {
-            bottom = Math.Min(bottom, outer.Bottom + LabelBleed - LabelExtent(floor) - CategoryLabelGap * floor.Style.Size);
-            // Labels on the floor's ends (a value axis of bars, categories on the edges) keep their outer halves in
-            // the plot area (measured with docx/external/powertools/CU007-Chart-Cached-Data-07: Word's inner plot area
-            // ends 6.85 pt, half of "350", inside the outer one).
-            if ((edgeCategories || floor.Axis.IsValue) && floor.Rotation == 0)
-            {
-                left = Math.Max(left, outer.X + Width(floor.Labels[0], floor.Style) / 2);
-                right = Math.Min(right, outer.Right - Width(floor.Labels[^1], floor.Style) / 2);
-            }
-        }
-        else if (floor.HasLabels && floor.Labels.Count > 0)
-        {
-            var widest = floor.Labels.Max(l => Width(l, floor.Style));
-            if (floorRight)
-                right = Math.Min(right, outer.Right + LabelBleed - widest - ValueLabelGap * floor.Style.Size);
-            else
-                left = Math.Max(left, outer.X - LabelBleed + widest + ValueLabelGap * floor.Style.Size);
-        }
-        if (series is { HasLabels: true } && series.Labels.Count > 0)
-        {
-            var widest = series.Labels.Max(l => Width(l, series.Style));
-            if (seriesUnder)
-                bottom = Math.Min(bottom, outer.Bottom + LabelBleed - LineHeight(series.Style) - CategoryLabelGap * series.Style.Size);
-            else if (seriesRight)
-                right = Math.Min(right, outer.Right + LabelBleed - widest - CategoryLabelGap * series.Style.Size);
-            else
-                left = Math.Max(left, outer.X - LabelBleed + widest + CategoryLabelGap * series.Style.Size);
-        }
-        if (side is { HasLabels: true, Axis.IsValue: true })
-            top = Math.Max(top, outer.Y - 6 + LineHeight(side.Style) / 2);
-        return new Box(left, top, Math.Max(1, right - left), Math.Max(1, bottom - top));
-    }
-
-    /// <summary>
-    /// Value axis scale of a 3D chart: like flat charts but without headroom above the largest value (measured: 5 stays
-    /// 5); a vertical axis takes a step per <paramref name="perLine"/> line heights of its length.
-    /// </summary>
-    void ScaleValueAxis3D(AxisLayout layout, double length, double perLine = 1.1)
-    {
-        double min = double.PositiveInfinity, max = double.NegativeInfinity;
-        var percent = false;
-        foreach (var group in layout.Groups)
-        {
-            percent |= group.PercentStacked;
-            foreach (var (lo, hi) in Ranges(group, layout.Axis))
-            {
-                min = Math.Min(min, lo);
-                max = Math.Max(max, hi);
-            }
-        }
-        if (double.IsInfinity(min)) (min, max) = (0, 1);
-        var style = layout.Style;
-        // Horizontal value axes keep four font sizes per interval as on flat charts, however wide the labels are
-        // (measured: a 3D bar chart's axis up to 5 steps by 1; powertools/CU012: 0 to 5 by 0.5 on a 350 pt axis).
-        var extent = layout.Axis.Horizontal ? 4 * style.Size : LineHeight(style) * perLine;
-        var maxIntervals = Math.Clamp((int)Math.Floor(length / Math.Max(1, extent)), 1, 10);
-        layout.Scale = AxisScaling.Compute(min, max, layout.Axis, maxIntervals, percent, headroom: false);
-        layout.Labels = layout.Scale.Ticks().Select(v => NumberFormat.Format(v, Format(layout), culture)).ToList();
-        layout.MaxLabelWidth = layout.Labels.Count == 0 ? 0 : layout.Labels.Max(l => Width(l, style));
-    }
-
-    /// <summary>A label right-aligned before a point on the vertical axis's edge (left-aligned after it on the right), centered on it.</summary>
-    string SideLabel(AxisLayout layout, string label, (double X, double Y) at, bool right = false) =>
-        text.Label(label, layout.Style, right ? at.X + ValueLabelGap * layout.Style.Size : at.X - ValueLabelGap * layout.Style.Size - Width(label, layout.Style), Centered3D(layout.Style, at.Y));
-
-    /// <summary>
-    /// The baseline of a 3D chart's label centered on a point beside it: in Word its line box centered exactly, without
-    /// the flat charts' rise (measured in Word's PDFs: series labels 0.33 to 0.34 s below their ticks, Calibri's line
-    /// box centered 0.342 s, in libreoffice/extras-ooxmlexport/tdf128207, powertools/CU003, CU015 and generated/
-    /// charts-more2; value labels within 0.13 pt of Word's in tdf128207 and 0.10 pt in charts-more3's right-angle
-    /// columns, 0.4 to 0.5 pt above them with the rise; powertools/CU012's bar categories within 0.18 pt, 0.31 to
-    /// 0.67 pt above with it).
-    /// </summary>
-    double Centered3D(TextStyle style, double center) =>
-        slide.Presentation.Word ? center + (Ascent(style) - Descent(style)) / 2 : CenteredBaseline(style, center);
-
-    /// <summary>
-    /// The tick marks of a 3D chart's axis: 5 px, in Word 0.316 times the size of the axis's labels (measured on the
-    /// vector ticks Word's PDFs draw over the plot's picture: 2.76 to 2.90 pt at 9 pt in powertools/CU003, CU015 and
-    /// generated/charts-more2, 3.11 to 3.18 pt at 10 pt in libreoffice/extras-ooxmlexport/tdf128207, chart-prop,
-    /// chart-dupe and powertools/CU001, on category, series and value axes, with and without right-angle axes).
-    /// </summary>
-    double Tick3D(AxisLayout layout) => slide.Presentation.Word ? 0.316 * layout.Style.Size : TickLength;
-
-    /// <summary>A label centered under a point on the floor's front edge, or turned with its end (rising) or start at it.</summary>
-    string FloorLabel(AxisLayout layout, string label, (double X, double Y) at)
-    {
-        var style = layout.Style;
-        var w = Width(label, style);
-        if (layout.Rotation == 0)
-            // Wrapped labels stack their lines, each centered.
-            return string.Concat(label.Split('\n').Select((line, k) =>
-                text.Label(line, style, at.X - Width(line, style) / 2, at.Y + CategoryLabelGap * style.Size + Ascent(style) + k * LineHeight(style))));
-        var angle = Math.Abs(layout.Rotation) * Math.PI / 180;
-        var anchorY = at.Y + CategoryLabelGap * style.Size + LineHeight(style) / 2 * Math.Cos(angle);
-        return $"<g transform=\"translate({Px(at.X)} {Px(anchorY)}) rotate({Units.Css(layout.Rotation)})\">" +
-               text.Label(label, style, layout.Rotation < 0 ? -w : 0, CenteredBaseline(style, 0)) + "</g>";
-    }
-
     static string XY((double X, double Y) p) => $"{Px(p.X)} {Px(p.Y)}";
 
     /// <summary>A thick wall or floor: a box in its c:spPr fill and line, none by default (Word: WallFill).</summary>
-    string WallSlab(XElement? wall, Projection3D projection, (double X, double Y, double Z) from, (double X, double Y, double Z) to)
+    /// <param name="line">The line of the floor.</param>
+    string WallSlab(XElement? wall, Projection3D projection, (double X, double Y, double Z) from, (double X, double Y, double Z) to, Outline? line = null)
     {
         var spPr = wall?.Element(Ns.C + "spPr");
         var fill = FillReader.FindFill(spPr) is { } f ? ReadFill(f) : WallFill();
-        var outline = spPr?.Element(Ns.A + "ln") is { } ln ? OutlineReader.Merge([(ln, colors)]) : null;
+        var outline = line ?? (spPr?.Element(Ns.A + "ln") is { } ln ? OutlineReader.Merge([(ln, colors)]) : null);
         return fill is NoFill && outline is not { Visible: true } ? "" : Box3D(projection, from.X, from.Y, from.Z, to.X, to.Y, to.Z, fill, outline);
     }
 
     /// <summary>A wall or the floor: its c:spPr fill (shaded) and line, none by default (Word: WallFill).</summary>
-    string Wall(XElement? wall, string path, double shade)
+    /// <param name="lines">The drawn line of the floor.</param>
+    string Wall(XElement? wall, string path, Shine light, string? lines = null)
     {
         var spPr = wall?.Element(Ns.C + "spPr");
         var fill = FillReader.FindFill(spPr) is { } f ? ReadFill(f) : WallFill();
-        var outline = spPr?.Element(Ns.A + "ln") is { } ln ? OutlineReader.Merge([(ln, colors)]) : null;
+        var outline = lines == null && spPr?.Element(Ns.A + "ln") is { } ln ? OutlineReader.Merge([(ln, colors)]) : null;
         if (fill is NoFill && outline is not { Visible: true })
-            return "";
-        var svg = $"<path d=\"{path}\"{paint.Fill(Shaded(fill, shade), width * PxPerPt, height * PxPerPt, defs)}{paint.Stroke(outline, 0, 0, defs)}/>";
-        if (shade < 1 && fill is not (SolidFill or NoFill))
-            svg += $"<path d=\"{path}\" fill=\"#000\" fill-opacity=\"{Units.Css4(1 - shade)}\"/>";
-        return svg;
+            return lines ?? "";
+        var svg = $"<path d=\"{path}\"{paint.Fill(light.On(fill), width * PxPerPt, height * PxPerPt, defs)}{paint.Stroke(outline, 0, 0, defs)}/>";
+        if (light.Shade < 1 && fill is not (SolidFill or GradientFill or PatternFill or NoFill))
+            svg += $"<path d=\"{path}\" fill=\"#000\" fill-opacity=\"{Units.Css4(1 - light.Shade)}\"/>";
+        return svg + lines;
     }
 
     /// <summary>
     /// The fill of walls and the floor without one of their own: none, in a Word document's legacy style the plot
     /// area's (scratch/triage/2026-10-14_agents/charts: powertools/CU001, CU009 at style 47 tx1 tinted 95 %).
     /// </summary>
-    Fill WallFill() => legacy != null && slide.Presentation.Word ? LegacyPlotArea() : Fill.None;
+    Fill WallFill() => legacy is { Level: >= 4 } && slide.Presentation.Word ? LegacyPlotArea() : Fill.None;
 
-    /// <summary>A solid fill darkened by a shade factor (in sRGB, measured); other fills stay as they are.</summary>
-    static Fill Shaded(Fill fill, double shade) =>
-        shade < 1 && fill is SolidFill solid ? new SolidFill(new RgbColor(solid.Color.R * shade, solid.Color.G * shade, solid.Color.B * shade, solid.Color.A)) : fill;
-
-    /// <summary>
-    /// A box's visible faces: the front in its fill, the top or bottom and the side towards the viewer darkened
-    /// (solid fills shaded, other fills under a black veil); each face also strokes its own edge so that faces meet
-    /// without seams.
-    /// </summary>
+    /// <summary>A box's visible faces, each in the light its normal catches, the fill laid on its front; each face also strokes its own edge so that they meet without seams.</summary>
     string Box3D(Projection3D projection, double x0, double y0, double z0, double x1, double y1, double z1, Fill fill, Outline? outline)
     {
         if (x1 - x0 < 1e-9 && y1 - y0 < 1e-9)
             return "";
-        var svg = new StringBuilder();
-        string Face((double X, double Y, double Z)[] corners, double shade)
-        {
-            var d = string.Concat(corners.Select((p, i) => (i == 0 ? "M" : "L") + XY(projection.Map(p.X, p.Y, p.Z)))) + "Z";
-            var shaded = Shaded(fill, shade);
-            var paintAttributes = paint.Fill(shaded, width * PxPerPt, height * PxPerPt, defs);
-            var seam = shaded is SolidFill s ? $" stroke=\"{s.Color.ToHex()}\" stroke-width=\"0.5\" stroke-linejoin=\"round\"" + (s.Color.A < 0.999 ? $" stroke-opacity=\"{Units.Css4(s.Color.A)}\"" : "") : "";
-            var face = $"<path d=\"{d}\"{paintAttributes}{(outline is { Visible: true } ? paint.Stroke(outline, 0, 0, defs) : seam)}/>";
-            if (shade < 1 && shaded is not SolidFill and not NoFill)
-                face += $"<path d=\"{d}\" fill=\"#000\" fill-opacity=\"{Units.Css4(1 - shade)}\"/>";
-            return face;
-        }
+        var shown = new List<LitFace>();
+        var skin = Skin.Front(fill, x0, y0, x1, y1);
         var (mx, my, mz) = ((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2);
+        void Show((double X, double Y, double Z) middle, (double X, double Y, double Z) normal, params (double X, double Y, double Z)[] corners)
+        {
+            if (projection.Faces(middle, normal))
+                shown.Add(new LitFace(corners, BodyLight(projection, middle, normal), skin));
+        }
         foreach (var (x, n) in new[] { (x0, -1.0), (x1, 1.0) })
-        {
-            if (projection.Faces((x, my, mz), (n, 0, 0)))
-                svg.Append(Face([(x, y0, z0), (x, y0, z1), (x, y1, z1), (x, y1, z0)], SideShade));
-        }
+            Show((x, my, mz), (n, 0, 0), (x, y0, z0), (x, y0, z1), (x, y1, z1), (x, y1, z0));
         foreach (var (y, n) in new[] { (y0, -1.0), (y1, 1.0) })
-        {
-            if (projection.Faces((mx, y, mz), (0, n, 0)))
-                svg.Append(Face([(x0, y, z0), (x1, y, z0), (x1, y, z1), (x0, y, z1)], TopShade));
-        }
+            Show((mx, y, mz), (0, n, 0), (x0, y, z0), (x1, y, z0), (x1, y, z1), (x0, y, z1));
         foreach (var (z, n) in new[] { (z1, 1.0), (z0, -1.0) })
-        {
-            if (projection.Faces((mx, my, z), (0, 0, n)))
-                svg.Append(Face([(x0, y0, z), (x1, y0, z), (x1, y1, z), (x0, y1, z)], 1));
-        }
-        return svg.ToString();
+            Show((mx, my, z), (0, 0, n), (x0, y0, z), (x1, y0, z), (x1, y1, z), (x0, y1, z));
+        return Body(projection, shown, outline);
     }
-
-    // Round bars (measured on PowerPoint's rendering): a cylinder's side runs from 0.6 of the color at its edges to
-    // 1.07 in its middle, a cone's from 0.65 to 1.13, as 1.07 − 0.47 t² and 1.13 − 0.48 t² across the silhouette
-    // (t from −1 to 1); caps are shaded like tops, pyramids like boxes.
-    const double CylinderPeak = 1.07, CylinderDrop = 0.47, ConePeak = 1.13, ConeDrop = 0.48;
 
     /// <summary>
     /// A cylinder, cone or pyramid filling the bar's box (x0…x1, y0…y1, z0…z1) along its value direction (y for
     /// columns, x for bars). Cones and pyramids taper from <paramref name="solidBase"/> to a point at
     /// <paramref name="apex"/> (value positions); the bar shows the part between its ends. The silhouette of the
-    /// round ones is the convex hull of the projected end sections.
+    /// round ones is the convex hull of the projected end sections. Every place takes the light of its normal
+    /// (BodyLight): a cylinder in a gradient across, a cone in narrow faces from its foot to its point.
     /// </summary>
     string Solid3D(Projection3D projection, double x0, double y0, double z0, double x1, double y1, double z1, Fill fill, Outline? outline,
         string shape, bool columns, double solidBase, double apex)
     {
         var round = shape.StartsWith("cyl", StringComparison.Ordinal) || shape.StartsWith("cone", StringComparison.Ordinal);
-        var tapered = !shape.StartsWith("cyl", StringComparison.Ordinal);
+        var tapered = !shape.StartsWith("cyl", StringComparison.Ordinal) && Math.Abs(apex - solidBase) >= 1e-12;
         // Local frame: along the value direction from a0 to a1, across (category direction) and depth.
         var (a0, a1) = columns ? (y0, y1) : (x0, x1);
         var (c0, c1) = columns ? (x0, x1) : (y0, y1);
         var (cc, cz) = ((c0 + c1) / 2, (z0 + z1) / 2);
         var (rc, rz) = ((c1 - c0) / 2, (z1 - z0) / 2);
-        double Radius(double a) =>
-            !tapered || Math.Abs(apex - solidBase) < 1e-12 ? 1 : Math.Clamp((apex - a) / (apex - solidBase), 0, 1);
-        (double X, double Y) Map(double a, double across, double depth) =>
-            columns ? projection.Map(across, a, depth) : projection.Map(a, across, depth);
-        List<(double X, double Y)> Section(double a)
+        double Radius(double a) => tapered ? Math.Clamp((apex - a) / (apex - solidBase), 0, 1) : 1;
+        // Points and directions of the local frame in the box.
+        (double X, double Y, double Z) Model(double a, double across, double depth) => columns ? (across, a, depth) : (a, across, depth);
+        (double X, double Y) Map((double X, double Y, double Z) p) => projection.Map(p.X, p.Y, p.Z);
+        const int Sides = 64;
+        // A section's corners: around a circle, or 0 (low, front), 1 (high, front), 2 (high, back), 3 (low, back) across × depth.
+        List<(double X, double Y, double Z)> Section(double a)
         {
             var f = Radius(a);
-            var points = new List<(double X, double Y)>();
-            if (round)
-            {
-                for (var k = 0; k < 64; k++)
-                {
-                    var t = k * Math.PI / 32;
-                    points.Add(Map(a, cc + rc * f * Math.Cos(t), cz + rz * f * Math.Sin(t)));
-                }
-            }
-            else
-            {
-                foreach (var (sc, sz) in new[] { (-1, -1), (1, -1), (1, 1), (-1, 1) })
-                    points.Add(Map(a, cc + sc * rc * f, cz + sz * rz * f));
-            }
-            return points;
+            return round
+                ? [.. Enumerable.Range(0, Sides).Select(k => k * 2 * Math.PI / Sides).Select(t => Model(a, cc + rc * f * Math.Cos(t), cz + rz * f * Math.Sin(t)))]
+                : [.. new[] { (-1, -1), (1, -1), (1, 1), (-1, 1) }.Select(s => Model(a, cc + s.Item1 * rc * f, cz + s.Item2 * rz * f))];
         }
-        var bottom = Section(a0);
-        var top = Section(a1);
+        var (bottom, top) = (Section(a0), Section(a1));
+        var skin = Skin.Front(fill, x0, y0, x1, y1);
         var svg = new StringBuilder();
-        static string PathOf(IEnumerable<(double X, double Y)> points) => string.Concat(points.Select((p, i) => (i == 0 ? "M" : "L") + XY(p))) + "Z";
-        static string Seam(Fill f) => f is SolidFill s ? $" stroke=\"{s.Color.ToHex()}\" stroke-width=\"0.5\" stroke-linejoin=\"round\"" : "";
         var stroke = outline is { Visible: true } ? paint.Stroke(outline, 0, 0, defs) : null;
-        // The end the viewer looks at, and whether it is more than a point.
-        var capAtTop = columns ? projection.Faces((cc, a1, cz), (0, 1, 0)) : projection.Faces((a1, cc, cz), (1, 0, 0));
-        var capEnd = capAtTop ? top : bottom;
-        var capOpen = Radius(capAtTop ? a1 : a0) > 1e-6;
+        // The end the viewer looks at, if there is one that is more than a point.
+        var cap = "";
+        foreach (var (end, place, way) in new[] { (bottom, a0, Model(-1, 0, 0)), (top, a1, Model(1, 0, 0)) })
+        {
+            if (Radius(place) > 1e-6 && projection.Faces(Model(place, cc, cz), way))
+                cap = Covered([.. end.Select(Map)], new LitFace(end, BodyLight(projection, Model(place, cc, cz), way), skin), stroke);
+        }
 
         if (round)
         {
-            // The side: a gradient across the silhouette, perpendicular to the value direction.
-            var hull = ConvexHull(bottom.Concat(top).ToList());
-            var (lo, hi) = columns ? (hull.Min(p => p.X), hull.Max(p => p.X)) : (hull.Min(p => p.Y), hull.Max(p => p.Y));
-            var (peak, drop) = tapered ? (ConePeak, ConeDrop) : (CylinderPeak, CylinderDrop);
-            var color = Fill.MainColor(fill) ?? RgbColor.Black;
-            var id = paint.NewId("cyl");
-            defs.Append(columns
-                ? $"<linearGradient id=\"{id}\" gradientUnits=\"userSpaceOnUse\" x1=\"{Px(lo)}\" y1=\"0\" x2=\"{Px(hi)}\" y2=\"0\">"
-                : $"<linearGradient id=\"{id}\" gradientUnits=\"userSpaceOnUse\" x1=\"0\" y1=\"{Px(lo)}\" x2=\"0\" y2=\"{Px(hi)}\">");
-            for (var k = 0; k <= 16; k++)
+            // The way out of the side at an angle around the body: a cone's leans towards its point.
+            var lean = tapered ? rc * rz / (apex - solidBase) : 0;
+            var middle = (a0 + a1) / 2;
+            (double X, double Y, double Z) Normal(double t) => Model(lean, rz * Math.Cos(t), rc * Math.Sin(t));
+            (double X, double Y, double Z) Side(double t) => Model(middle, cc + rc * Radius(middle) * Math.Cos(t), cz + rz * Radius(middle) * Math.Sin(t));
+            double Angle(double k) => k * 2 * Math.PI / Sides;
+            var hull = ConvexHull([.. bottom.Concat(top).Select(Map)]);
+            // The visible sides in their order around the body.
+            var shown = Enumerable.Range(0, Sides).Select(k => projection.Faces(Side(Angle(k + 0.5)), Normal(Angle(k + 0.5)))).ToArray();
+            var first = Enumerable.Range(0, Sides).FirstOrDefault(k => shown[k] && !shown[(k + Sides - 1) % Sides]);
+            var sides = Enumerable.Range(first, Sides).TakeWhile(k => shown[k % Sides]).ToList();
+            Shine Light(double t) => BodyLight(projection, Side(t), Normal(t));
+            if (sides.Count > 0 && fill is SolidFill solid && !tapered)
             {
-                var t = k / 8.0 - 1;
-                var shade = peak - drop * t * t;
-                var c = new RgbColor(Math.Min(1, color.R * shade), Math.Min(1, color.G * shade), Math.Min(1, color.B * shade), color.A);
-                defs.Append($"<stop offset=\"{Units.Css4(k / 16.0)}\" stop-color=\"{c.ToHex()}\"{(c.A < 0.999 ? $" stop-opacity=\"{Units.Css4(c.A)}\"" : "")}/>");
+                // Straight sides: the light changes across the body only.
+                var (from, to) = (Map(Model(a0, cc, cz)), Map(Model(a1, cc, cz)));
+                var way = (X: to.Y - from.Y, Y: from.X - to.X);
+                var size = Math.Sqrt(way.X * way.X + way.Y * way.Y);
+                way = size < 1e-6 ? (1, 0) : (way.X / size, way.Y / size);
+                var centre = Map(Model(middle, cc, cz));
+                var places = Enumerable.Range(sides[0], sides.Count + 1).Where((_, i) => i % 2 == 0 || i == sides.Count).Select(k => Angle(k)).Select(t =>
+                {
+                    var p = Map(Side(t));
+                    return (At: (p.X - centre.X) * way.X + (p.Y - centre.Y) * way.Y, Color: Light(t).On(solid.Color));
+                }).OrderBy(p => p.At).ToList();
+                var (low, wide) = (places[0].At, Math.Max(1e-6, places[^1].At - places[0].At));
+                var id = paint.NewId("cyl");
+                defs.Append($"<linearGradient id=\"{id}\" gradientUnits=\"userSpaceOnUse\" x1=\"{Px(centre.X + way.X * low)}\" y1=\"{Px(centre.Y + way.Y * low)}\" x2=\"{Px(centre.X + way.X * (low + wide))}\" y2=\"{Px(centre.Y + way.Y * (low + wide))}\">"
+                    + Stops(places.Select(p => new GradientStop((p.At - low) / wide, p.Color))) + "</linearGradient>");
+                svg.Append($"<path d=\"{PathOf(hull)}\" fill=\"url(#{id})\"/>");
             }
-            defs.Append("</linearGradient>");
-            svg.Append($"<path d=\"{PathOf(hull)}\" fill=\"url(#{id})\"{stroke ?? ""}/>");
-            if (capOpen)
+            else
             {
-                var cap = Shaded(fill, columns ? TopShade : SideShade);
-                svg.Append($"<path d=\"{PathOf(capEnd)}\"{paint.Fill(cap, width * PxPerPt, height * PxPerPt, defs)}{stroke ?? Seam(cap)}/>");
+                // Each side with all that follow it, which cover it again but for its own place: no seams between them.
+                for (var i = 0; i < sides.Count; i++)
+                {
+                    var rest = sides.Skip(i).Append(sides[^1] + 1).Select(k => k % Sides).ToList();
+                    var face = new LitFace([bottom[rest[0]], bottom[rest[1]], top[rest[1]], top[rest[0]]], Light(Angle(sides[i] + 0.5)), skin);
+                    svg.Append(Covered([.. face.Corners.Select(Map)], face, null, [.. rest.Select(k => Map(bottom[k])), .. rest.AsEnumerable().Reverse().Select(k => Map(top[k]))]));
+                }
             }
-            return svg.ToString();
+            if (stroke != null)
+                svg.Append($"<path d=\"{PathOf(hull)}\" fill=\"none\"{stroke}/>");
+            return svg.Append(cap).ToString();
         }
 
-        // Pyramids (and cut pyramids): the faces towards the viewer, flat shaded like a box.
-        string Face(IEnumerable<(double X, double Y)> points, double shade)
+        // Pyramids (and cut pyramids): the faces towards the viewer, seen when their (tilted) outward normal points there.
+        var inside = Model((a0 + a1) / 2, cc, cz);
+        foreach (var (i, j) in new[] { (1, 2), (3, 0), (2, 3), (0, 1) })
         {
-            var f = Shaded(fill, shade);
-            var face = $"<path d=\"{PathOf(points)}\"{paint.Fill(f, width * PxPerPt, height * PxPerPt, defs)}{stroke ?? Seam(f)}/>";
-            if (shade < 1 && f is not SolidFill)
-                face += $"<path d=\"{PathOf(points)}\" fill=\"#000\" fill-opacity=\"{Units.Css4(1 - shade)}\"/>";
-            return face;
+            var (p0, p1, p2) = (bottom[i], bottom[j], top[j]);
+            var (e1, e2) = ((X: p1.X - p0.X, Y: p1.Y - p0.Y, Z: p1.Z - p0.Z), (X: p2.X - p0.X, Y: p2.Y - p0.Y, Z: p2.Z - p0.Z));
+            if (Radius(a0) < 1e-9)
+                e1 = (top[j].X - top[i].X, top[j].Y - top[i].Y, top[j].Z - top[i].Z);
+            var normal = (X: e1.Y * e2.Z - e1.Z * e2.Y, Y: e1.Z * e2.X - e1.X * e2.Z, Z: e1.X * e2.Y - e1.Y * e2.X);
+            if (normal.X * (p0.X - inside.X) + normal.Y * (p0.Y - inside.Y) + normal.Z * (p0.Z - inside.Z) < 0)
+                normal = (-normal.X, -normal.Y, -normal.Z);
+            var middle = ((bottom[i].X + top[j].X) / 2, (bottom[i].Y + top[j].Y) / 2, (bottom[i].Z + top[j].Z) / 2);
+            if (projection.Faces(p0, normal))
+                svg.Append(Facet(projection, new LitFace([bottom[i], bottom[j], top[j], top[i]], BodyLight(projection, middle, normal), skin), outline));
         }
-        // Section corners: 0 (low, front), 1 (high, front), 2 (high, back), 3 (low, back) across × depth. The faces
-        // between them are seen when their (tilted) outward normal points towards the viewer.
-        (double X, double Y, double Z) Model(double a, double across, double depth) => columns ? (across, a, depth) : (a, across, depth);
-        (double A, double C, double Z)[] Corners(double a)
-        {
-            var f = Radius(a);
-            return [(a, cc - rc * f, cz - rz * f), (a, cc + rc * f, cz - rz * f), (a, cc + rc * f, cz + rz * f), (a, cc - rc * f, cz + rz * f)];
-        }
-        var (low, high) = (Corners(a0), Corners(a1));
-        foreach (var (i, j, shade) in new[] { (1, 2, columns ? SideShade : TopShade), (3, 0, columns ? SideShade : TopShade), (2, 3, 1.0), (0, 1, 1.0) })
-        {
-            var (p0, p1, p2) = (Model(low[i].A, low[i].C, low[i].Z), Model(low[j].A, low[j].C, low[j].Z), Model(high[j].A, high[j].C, high[j].Z));
-            var (e1, e2) = ((p1.X - p0.X, p1.Y - p0.Y, p1.Z - p0.Z), (p2.X - p0.X, p2.Y - p0.Y, p2.Z - p0.Z));
-            var normal = (e1.Item2 * e2.Item3 - e1.Item3 * e2.Item2, e1.Item3 * e2.Item1 - e1.Item1 * e2.Item3, e1.Item1 * e2.Item2 - e1.Item2 * e2.Item1);
-            var centre = Model((a0 + a1) / 2, cc, cz);
-            // The normal of the quad (low i, low j, high j) points outwards for corners in this order.
-            var outward = (normal.Item1 * (p0.X - centre.X) + normal.Item2 * (p0.Y - centre.Y) + normal.Item3 * (p0.Z - centre.Z)) >= 0 ? normal : (-normal.Item1, -normal.Item2, -normal.Item3);
-            if (!projection.Faces(p0, outward))
-                continue;
-            svg.Append(Face([bottom[i], bottom[j], top[j], top[i]], shade));
-        }
-        if (capOpen)
-            svg.Append(Face(capEnd, columns ? TopShade : SideShade));
-        return svg.ToString();
+        return svg.Append(cap).ToString();
     }
 
     /// <summary>The convex hull of points (monotone chain), counterclockwise in screen coordinates.</summary>

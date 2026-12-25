@@ -65,12 +65,23 @@ public readonly record struct RgbColor(double R, double G, double B, double A = 
         return new RgbColor(Hue(p, q, h + 1.0 / 3), Hue(p, q, h), Hue(p, q, h - 1.0 / 3), a);
     }
 
-    // Office converts between sRGB and its linear "scRGB" with a plain power curve.
-    const double Gamma = 2.3;
+    // PowerPoint converts between sRGB and its linear "scRGB" with a plain power curve, Word and Excel with sRGB's own
+    // (measured: accent 156082 shaded to 15 % is 092A39 on slides, 042433 in documents and on sheets).
+    const double SlideGamma = 2.3;
 
-    public RgbColor ToLinear() => new(Math.Pow(R, Gamma), Math.Pow(G, Gamma), Math.Pow(B, Gamma), A);
+    /// <summary>The color in linear light: by the curve of <paramref name="slides"/>, else by that of sRGB.</summary>
+    public RgbColor ToLinear(bool slides = false)
+    {
+        double Of(double v) => slides ? Math.Pow(v, SlideGamma) : v <= 0.04045 ? v / 12.92 : Math.Pow((v + 0.055) / 1.055, 2.4);
+        return new(Of(R), Of(G), Of(B), A);
+    }
 
-    public RgbColor FromLinear() => new(Math.Pow(Math.Max(R, 0), 1 / Gamma), Math.Pow(Math.Max(G, 0), 1 / Gamma), Math.Pow(Math.Max(B, 0), 1 / Gamma), A);
+    /// <summary>The color from linear light: by the curve of <paramref name="slides"/>, else by that of sRGB.</summary>
+    public RgbColor FromLinear(bool slides = false)
+    {
+        double Of(double v) => slides ? Math.Pow(Math.Max(v, 0), 1 / SlideGamma) : v <= 0.0031308 ? Math.Max(v, 0) * 12.92 : 1.055 * Math.Pow(v, 1 / 2.4) - 0.055;
+        return new(Of(R), Of(G), Of(B), A);
+    }
 
     public static RgbColor Mix(RgbColor a, RgbColor b, double t) =>
         new(a.R + (b.R - a.R) * t, a.G + (b.G - a.G) * t, a.B + (b.B - a.B) * t, a.A + (b.A - a.A) * t);

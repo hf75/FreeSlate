@@ -126,10 +126,10 @@ sealed class AxisObject(ChartObject chart, AxisSort sort, bool second) : ChartPi
         });
         t.TakesObjects("CategoryNames");
         t.Property("CategoryType As XlCategoryType", o => ChartChoices.Categories.Of(o.Categorical("CategoryType", false).Kind), (o, value) => o.Categorical("CategoryType").Kind = ChartChoices.Categories.Get(value, "CategoryType", "Axis"));
-        t.Property("BaseUnit As XlTimeUnit", o => ChartChoices.Times.Of(o.Categorical("BaseUnit", false) is var axis && o.IsDated ? o.Calendar().Unit : axis.BaseUnit ?? AxisTimeUnit.Days), (o, value) => o.Categorical("BaseUnit").BaseUnit = ChartChoices.Times.Get(value, "BaseUnit", "Axis"));
-        t.Property("BaseUnitIsAuto As Boolean", o => o.Categorical("BaseUnitIsAuto", false).BaseUnit == null, (o, value) => o.Categorical("BaseUnitIsAuto").BaseUnit = value.ToBoolean() ? null : o.IsDated ? o.Calendar().Unit : o.Axis.BaseUnit ?? AxisTimeUnit.Days);
-        t.Property("MajorUnitScale As XlTimeUnit", o => o.Axis.ShowsDates ? ChartChoices.Times.Of(o.Categorical("MajorUnitScale", false).SaidTimeUnit(true) ?? o.Calendar().Step) : throw ExcelErrors.NotForIt(), (o, value) => o.Categorical("MajorUnitScale").MajorTimeUnit = ChartChoices.Times.Get(value, "MajorUnitScale", "Axis"));
-        t.Property("MinorUnitScale As XlTimeUnit", o => ChartChoices.Times.Of(o.Categorical("MinorUnitScale", false).SaidTimeUnit(false) ?? (o.Axis.ShowsDates ? o.Calendar().Unit : AxisTimeUnit.Days)), (o, value) => o.Categorical("MinorUnitScale").MinorTimeUnit = ChartChoices.Times.Get(value, "MinorUnitScale", "Axis"));
+        t.Property("BaseUnit As XlTimeUnit", o => ChartChoices.Times.Of(o.Categorical("BaseUnit", false) is var axis && o.IsDated ? o.Span().Unit : axis.BaseUnit ?? AxisTimeUnit.Days), (o, value) => o.Categorical("BaseUnit").BaseUnit = ChartChoices.Times.Get(value, "BaseUnit", "Axis"));
+        t.Property("BaseUnitIsAuto As Boolean", o => o.Categorical("BaseUnitIsAuto", false).BaseUnit == null, (o, value) => o.Categorical("BaseUnitIsAuto").BaseUnit = value.ToBoolean() ? null : o.IsDated ? o.Span().Unit : o.Axis.BaseUnit ?? AxisTimeUnit.Days);
+        t.Property("MajorUnitScale As XlTimeUnit", o => o.Axis.ShowsDates ? ChartChoices.Times.Of(o.Categorical("MajorUnitScale", false).SaidTimeUnit(true) ?? o.Step().Unit) : throw ExcelErrors.NotForIt(), (o, value) => o.Categorical("MajorUnitScale").MajorTimeUnit = ChartChoices.Times.Get(value, "MajorUnitScale", "Axis"));
+        t.Property("MinorUnitScale As XlTimeUnit", o => ChartChoices.Times.Of(o.Categorical("MinorUnitScale", false).SaidTimeUnit(false) ?? (o.Axis.ShowsDates ? o.Step().Unit : AxisTimeUnit.Days)), (o, value) => o.Categorical("MinorUnitScale").MinorTimeUnit = ChartChoices.Times.Get(value, "MinorUnitScale", "Axis"));
         t.Refused("CategorySortOrder", "is not done here");
 
         // The unit its numbers are told in.
@@ -206,61 +206,33 @@ sealed class AxisObject(ChartObject chart, AxisSort sort, bool second) : ChartPi
     /// <summary>Whether what names the points is dates, however the axis takes them.</summary>
     bool IsDated => sort == AxisSort.Category && !IsNumbers && Leading.Categories is { } cells && ChartCells.Of(Sheet, cells) is { } named && named.Read(false).AreDates;
 
-    /// <summary>
-    /// What an axis of dates begins and ends with, the unit it counts, and how far its labels lie apart and in what (measured: vbaexcel3/12, Dates and Spans).
-    /// </summary>
-    (Pptx.Charts.AxisScale Scale, AxisTimeUnit Unit, AxisTimeUnit Step) Calendar()
+    /// <summary>What an axis of dates begins and ends with, and the unit it counts (measured: vbaexcel3/12, Dates and Spans).</summary>
+    (double First, double Last, AxisTimeUnit Unit) Span()
     {
-        var (axis, system) = (Axis, Book.Date1904 ? 1462 : 0);
+        var system = Book.Date1904 ? 1462 : 0;
         var days = SeriesValues.Numbers(Sheet, Leading, SeriesPart.Categories).OfType<double>().Where(d => d is >= 0 and < 2958466).Select(Math.Floor).Order().ToList();
         if (days.Count == 0)
             days.Add(1);
-        var unit = axis.BaseUnit ?? ChartCaches.UnitOf(days);
-        var (from, to) = (Date(days[0]), Date(days[^1]));
-        var count = 1 + unit switch { AxisTimeUnit.Days => days[^1] - days[0], AxisTimeUnit.Months => (to.Year - from.Year) * 12 + to.Month - from.Month, _ => to.Year - from.Year };
-        var room = IsAcross ? new PlotAreaObject(Holder).Call("InsideWidth").ToDouble() : new PlotAreaObject(Holder).Call("InsideHeight").ToDouble();
-        var (major, step) = axis.MajorUnit is { } own ? (own, axis.SaidTimeUnit(true) ?? unit) : Fitting(unit, Math.Max(1, room) / count, days[0], days[^1]);
-        return (new Pptx.Charts.AxisScale(Start(days[0]), Start(days[^1]), major, axis.MinorUnit ?? 1), unit, step);
+        var unit = Axis.BaseUnit ?? ChartCaches.UnitOf(days);
+        return (Start(days[0]), Start(days[^1]), unit);
 
-        DateTime Date(double day) => DateTime.FromOADate(day + system);
-
-        double Start(double day) => Date(day) is var date && unit switch { AxisTimeUnit.Days => date, AxisTimeUnit.Months => new DateTime(date.Year, date.Month, 1), _ => new DateTime(date.Year, 1, 1) } is var start ? start.ToOADate() - system : day;
+        double Start(double day) => DateTime.FromOADate(day + system) is var date && unit switch { AxisTimeUnit.Days => date, AxisTimeUnit.Months => new DateTime(date.Year, date.Month, 1), _ => new DateTime(date.Year, 1, 1) } is var start ? start.ToOADate() - system : day;
     }
 
     /// <summary>
-    /// How far the labels of an axis of dates lie apart where nobody says it: each has a line of letters and a fifth beside it, or its own width where that is less. Days go by one, two, seven and
-    /// fourteen, then by months while a year is wide enough for its label, then by years (measured: vbaexcel3/12, Spans, with 576 spans).
+    /// How far the labels of an axis of dates lie apart: what is said, else as they are drawn; one without labels tells a year whatever its marks are drawn at
+    /// (measured: vbaexcel3/12, Spans, with 576 spans, and 7,400 more axes).
     /// </summary>
-    /// <param name="unit">The unit the axis counts.</param>
-    /// <param name="point">The room of one of them in points.</param>
-    (double Major, AxisTimeUnit Step) Fitting(AxisTimeUnit unit, double point, double first, double last)
+    (double Major, AxisTimeUnit Unit) Step()
     {
-        var axis = Axis;
-        var size = axis.Text.FontSize ?? Chart.Text.FontSize ?? 10;
-        var font = Book.TextMeasurer.Font(new TickLabelsObject(this).Call("Font").AsObject!.Call("Name").ToText(), size * 20, false, false);
-        double Width(double day) => font.Width(NumberFormat.Parse(OfLabels).Format(CellValue.From(day), Book.Culture, Book.Date1904).Text) * 0.75 / 20;
-        var (own, widest) = (Width(first), Math.Max(Width(first), Width(last)));
-        var least = 1.2 * Math.Min(own, 1.22 * size);
-        if (unit == AxisTimeUnit.Days)
-        {
-            if (14 * point >= 1.05 * widest - 1)
-            {
-                foreach (var days in new[] { 1, 2, 7, 14 })
-                {
-                    if (days * point >= least)
-                        return (days, unit);
-                }
-            }
-            if (365 * point >= 2.5 * widest)
-                return (Math.Max(1, Math.Ceiling(least / (30.4 * point))), AxisTimeUnit.Months);
-            return (Math.Max(1, Math.Ceiling(least / (365 * point))), AxisTimeUnit.Years);
-        }
-        var steps = Math.Max(1, Math.Ceiling(least / point - 1e-9));
-        return unit == AxisTimeUnit.Months && steps > 48 && 12 * point < widest ? (Math.Ceiling(least / (12 * point)), AxisTimeUnit.Years) : (steps, unit);
+        if (Axis.MajorUnit is { } own)
+            return (own, Axis.SaidTimeUnit(true) ?? Span().Unit);
+        if (Axis.Labels == TickLabels.None)
+            return (1, AxisTimeUnit.Years);
+        return Painting.SheetDrawings.Calendars(Chart).TryGetValue(Id, out var drawn) ? (drawn.Major.Every, (AxisTimeUnit)drawn.Major.Unit) : (1, Span().Unit);
     }
 
-    /// <summary>The number format of the labels.</summary>
-    string OfLabels => Axis.NumberFormat ?? SeriesValues.FormatOf(Sheet, Leading, SeriesPart.Categories);
+    int Id => int.TryParse(Axis.Element.Element(Ns.C + "axId")?.Attribute("val")?.Value, out var id) ? id : 0;
 
     /// <summary>The names of the categories; those of dates are as many units from the first on as there are points (measured: seven days apart they are told as days that follow one another).</summary>
     IReadOnlyList<VbaValue> Names()
@@ -268,7 +240,7 @@ sealed class AxisObject(ChartObject chart, AxisSort sort, bool second) : ChartPi
         var names = SeriesValues.Of(Sheet, Leading, SeriesPart.Categories, true);
         if (!IsDated || !Axis.ShowsDates)
             return [.. names.Select(n => n.IsText || n.IsEmpty ? n : (VbaValue)n.ToText())];
-        var ((from, _, _, _, _), unit, _) = Calendar();
+        var (from, _, unit) = Span();
         var system = Book.Date1904 ? 1462 : 0;
         var first = DateTime.FromOADate(from + system);
         var format = ChartCells.Of(Sheet, Leading.Categories!)!.Places().First() is var (sheet, row, column) ? sheet.Style(row, column).NumberFormat(Book.Culture) : NumberFormat.General;
@@ -291,14 +263,22 @@ sealed class AxisObject(ChartObject chart, AxisSort sort, bool second) : ChartPi
     ChartSeries Leading => Chart.Series.FirstOrDefault(s => s.OnSecondAxis == second) ?? Chart.Series.FirstOrDefault() ?? throw ExcelErrors.Failed();
 
     /// <summary>
-    /// The scale the chart finds for the values, by the rules it is drawn with. How many steps there are depends on the room, which is reckoned here from the height of the chart: where a letter's height
+    /// The scale the chart finds for the values, as it is drawn. How many powers an axis of them marks is reckoned here from the height of the chart: where a letter's height
     /// decides between two steps, Excel's may be the other.
     /// </summary>
     public Pptx.Charts.AxisScale Scale()
     {
         var chart = Chart;
         if (sort == AxisSort.Category && !IsNumbers)
-            return Axis.ShowsDates ? Calendar().Scale : new Pptx.Charts.AxisScale(1, Math.Max(1, SeriesValues.Of(Sheet, Leading, SeriesPart.Values).Count), 1, 1);
+        {
+            if (!Axis.ShowsDates)
+                return new(1, Math.Max(1, SeriesValues.Of(Sheet, Leading, SeriesPart.Values).Count), 1, 1);
+            var (first, last, _) = Span();
+            return new(first, last, Step().Major, Axis.MinorUnit ?? 1);
+        }
+        // How many steps an axis has room for is known when it is laid out; on one of powers Excel tells others here than it draws.
+        if (Axis.LogBase is not > 1 && chart.Series.Any() && Painting.SheetDrawings.Scales(chart).TryGetValue(Id, out var drawn))
+            return drawn;
         var groups = chart.Groups.Where(g => g.OnSecondAxis == second).ToList();
         var (least, most) = (double.PositiveInfinity, double.NegativeInfinity);
         void Take(double value) => (least, most) = (Math.Min(least, value), Math.Max(most, value));
@@ -315,11 +295,8 @@ sealed class AxisObject(ChartObject chart, AxisSort sort, bool second) : ChartPi
             }
             for (var i = 0; i < lines.Select(l => l.Count).DefaultIfEmpty(0).Max(); i++)
             {
-                var values = lines.Select(l => i < l.Count ? l[i] ?? 0 : 0).ToList();
-                var (above, below) = (values.Where(v => v > 0).Sum(), values.Where(v => v < 0).Sum());
-                var whole = ChartGroupObject.IsPercent(group.Kind) ? Math.Max(1e-300, above - below) : 1;
-                Take(above / whole);
-                Take(below / whole);
+                foreach (var sum in Pptx.Charts.ChartStacks.Ends(lines.Select(l => i < l.Count ? l[i] : null), ChartGroupObject.IsPercent(group.Kind), group.Kind <= ChartKind.Bar3DPercent))
+                    Take(sum);
             }
         }
         if (double.IsInfinity(least))
@@ -329,9 +306,11 @@ sealed class AxisObject(ChartObject chart, AxisSort sort, bool second) : ChartPi
         // As it is drawn (ChartRenderer.ScaleValueAxis): what stands above and below is left out, and two lines of letters. A single series has its name as a title until somebody takes that away.
         var title = chart.ShowsTitle ? 29.2 : 0;
         var legend = chart.Legend is LegendPosition.Top or LegendPosition.Bottom ? size * 1.22 + 11 : 0;
-        var room = IsAcross ? (Wide - 60) / (3.78 * size) : (High - 22.2 - title - legend) / (size * 1.22) - 2;
+        var room = IsAcross ? (Wide - 23.6) / (3.78 * size) : (High - 22.2 - title - legend) / (size * 1.22) - 2;
         var model = new Pptx.Charts.ChartAxis { Element = axis.Element, Min = axis.Minimum, Max = axis.Maximum, MajorUnit = axis.MajorUnit, MinorUnit = axis.MinorUnit, LogBase = axis.LogBase };
-        return Pptx.Charts.AxisScaling.Compute(least, most, model, Math.Clamp((int)Math.Floor(room), 1, 10), percent, powers: Marks((High - 22.2 - title - legend - size * 1.22 - 3.4) * 10 / size, axis.LogBase));
+        var bubbles = groups.Where(g => g.Kind is ChartKind.Bubble or ChartKind.Bubble3D).Select(g => Pptx.Charts.AxisScaling.Bubbles((g.BubbleScale ?? 100) / 100.0)).DefaultIfEmpty(0).Max();
+        return Pptx.Charts.AxisScaling.Compute(least, most, model, Math.Clamp((int)Math.Floor(room), 1, 10), percent, powers: Marks((High - 22.2 - title - legend - size * 1.22 - 3.4) * 10 / size, axis.LogBase),
+            points: groups.Count > 0 && groups.All(g => g.Kind is >= ChartKind.Scatter and <= ChartKind.Bubble3D), bubbles: bubbles);
     }
 
     /// <summary>How many powers of a base below 10 an axis marks, which has so much room for letters of 10 points; those of greater ones it tells all (measured: vbaexcel3/12, Steps).</summary>

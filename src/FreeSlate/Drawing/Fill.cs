@@ -65,6 +65,9 @@ public sealed record PatternFill(string Preset, RgbColor Foreground, RgbColor Ba
     /// downward); null where the tiles are only shifted by the shape's position.
     /// </summary>
     public (double A, double B, double C, double D, double E, double F)? ToShape { get; init; }
+
+    /// <summary>Whether <see cref="ToShape"/> says where the bits themselves lie, as Excel lays them on the paper or the screen, and not where the slide does.</summary>
+    internal bool Placed { get; init; }
 }
 
 /// <summary>

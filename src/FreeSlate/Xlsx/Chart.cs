@@ -141,7 +141,7 @@ public sealed partial class Chart
     /// <summary>The kind of a group of series; that of a group without any is the one the chart had last.</summary>
     internal ChartKind KindOf(XElement group)
     {
-        var said = ChartXml.KindOf(group);
+        var said = ChartXml.KindOf(group, !Sheet.Workbook.Office2007);
         return !ChartSeries.In(group).Any() && Sheet.Workbook.EmptyCharts.TryGetValue(Part, out var known) && known.Said == said ? known.Kind : said;
     }
 
@@ -149,14 +149,14 @@ public sealed partial class Chart
     internal void Remember(ChartKind kind)
     {
         if (!Extended && Plot.Elements().Where(e => ChartXml.Groups.Contains(e.Name.LocalName)).ToList() is [var group] && !ChartSeries.In(group).Any())
-            Sheet.Workbook.EmptyCharts[Part] = (ChartXml.KindOf(group), kind);
+            Sheet.Workbook.EmptyCharts[Part] = (ChartXml.KindOf(group, !Sheet.Workbook.Office2007), kind);
     }
 
     /// <summary>The groups of series drawn alike: one for a plain chart, one for each kind and each pair of axes of a combination.</summary>
     public IReadOnlyList<ChartGroup> Groups => Region is { } region ? [new ChartGroup(this, region)] : [.. Plot.Elements().Where(e => ChartXml.Groups.Contains(e.Name.LocalName)).Select(e => new ChartGroup(this, e))];
 
     /// <summary>The series in the order the chart shows them.</summary>
-    public IReadOnlyList<ChartSeries> Series => Region is { } region ? [.. ExtendedXml.SeriesOf(region).Select(s => new ChartSeries(this, s))] : [.. Plot.Elements().Where(e => ChartXml.Groups.Contains(e.Name.LocalName)).Elements(C + "ser").OrderBy(s => Number(s, "order") ?? 0).Select(s => new ChartSeries(this, s))];
+    public IReadOnlyList<ChartSeries> Series => Region is { } region ? [.. ExtendedXml.SeriesOf(region).Select(s => new ChartSeries(this, s))] : [.. ChartXml.Ordered(Plot.Elements().Where(e => ChartXml.Groups.Contains(e.Name.LocalName))).Select(s => new ChartSeries(this, s))];
 
     /// <summary>Adds a series of the kind of the last one.</summary>
     /// <param name="values">The cells of the values: B2:B5, Data!B2:B5, a defined name.</param>
@@ -359,7 +359,7 @@ public sealed partial class Chart
     /// <summary>Whether the title lies over the plot area, not above it.</summary>
     public bool TitleOverlay
     {
-        get => Extended ? SheetSections.Flag(Body.Element(ExtendedXml.Cx + "title"), "overlay", false) : Flag(Body.Element(C + "title"), "overlay", false);
+        get => Extended ? SheetSections.Flag(Body.Element(ExtendedXml.Cx + "title"), "overlay", false) : Says(Body.Element(C + "title"), "overlay");
         set => Change(() =>
         {
             if (Extended)
@@ -410,7 +410,7 @@ public sealed partial class Chart
     /// <summary>Whether the legend lies over the plot area, not beside it.</summary>
     public bool LegendOverlay
     {
-        get => Extended ? SheetSections.Flag(Body.Element(ExtendedXml.Cx + "legend"), "overlay", false) : Flag(Body.Element(C + "legend"), "overlay", false);
+        get => Extended ? SheetSections.Flag(Body.Element(ExtendedXml.Cx + "legend"), "overlay", false) : Says(Body.Element(C + "legend"), "overlay");
         set => Change(() =>
         {
             if (Extended)
@@ -458,7 +458,13 @@ public sealed partial class Chart
         .Select(e => (e, e.Name.LocalName == "title" && e.Parent == Body ? 1.2 : 1));
 
     /// <summary>Whether the corners of the chart are rounded.</summary>
-    public bool RoundedCorners { get => !Extended && Flag(Root, "roundedCorners", false); set => Change("rounded corners", () => Set(Root, "roundedCorners", value, Space)); }
+    public bool RoundedCorners { get => !Extended && Says(Root, "roundedCorners"); set => Change("rounded corners", () => Set(Root, "roundedCorners", value, Space)); }
+
+    /// <summary>
+    /// Whether a switch of the chart is on: what its element says. One the file leaves out is on, as the schema has it, unless Excel 2007 wrote the file
+    /// (measured: xlsx/print/c-leftout, c-leftout07).
+    /// </summary>
+    internal bool Says(XElement? parent, string name) => parent != null && Pptx.Charts.ChartModel.Says(parent, name, Sheet.Workbook.Office2007, null);
 
     /// <summary>Changes a setting the newer kinds of charts do not have.</summary>
     void Change(string setting, Action change, bool values = false)
@@ -530,7 +536,7 @@ public sealed partial class ChartGroup
 
     public ChartKind Kind => Extended ? chart.Kind : chart.KindOf(element);
 
-    public IReadOnlyList<ChartSeries> Series => Extended ? chart.Series : [.. element.Elements(C + "ser").OrderBy(s => Number(s, "order") ?? 0).Select(s => new ChartSeries(chart, s))];
+    public IReadOnlyList<ChartSeries> Series => Extended ? chart.Series : [.. element.Elements(C + "ser").Select(s => new ChartSeries(chart, s))];
 
     public bool OnSecondAxis => !Extended && ChartKinds.OnSecondAxis(chart, element);
 
@@ -575,7 +581,7 @@ public sealed partial class ChartGroup
     /// <summary>Whether each point of a single series has a color of its own.</summary>
     public bool VariesColors
     {
-        get => Extended ? Kind is ChartKind.Treemap or ChartKind.Sunburst : Flag(element, "varyColors", true);
+        get => Extended ? Kind is ChartKind.Treemap or ChartKind.Sunburst : chart.Says(element, "varyColors");
         set
         {
             if (value == VariesColors)

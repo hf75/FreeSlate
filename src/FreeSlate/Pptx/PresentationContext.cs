@@ -130,7 +130,7 @@ public sealed class PresentationContext : IDisposable
     public bool HasModels { get; set; }
 
     /// <summary>Font families of text the browser draws itself (not as glyph outlines), for font embedding.</summary>
-    public HashSet<string> UsedFonts { get; } = new(StringComparer.OrdinalIgnoreCase);
+    public HashSet<string> UsedFonts { get; init; } = new(StringComparer.OrdinalIgnoreCase);
 
     /// <summary>The fonts available to this presentation: the installed ones and those it embeds.</summary>
     public FontLocator FontLocator { get; }
@@ -157,6 +157,9 @@ public sealed class PresentationContext : IDisposable
     /// </summary>
     public bool Excel { get; init; }
 
+    /// <summary>Whether the days in charts count from 1904 on, as they do in the workbook they are drawn of; null where the charts tell it (c:date1904).</summary>
+    public bool? Date1904 { get; init; }
+
     /// <summary>Whether a highlighter's color is multiplied with what is under it, as Excel's window shows it; elsewhere it is drawn half transparent.</summary>
     public bool Blends { get; init; }
 
@@ -177,18 +180,22 @@ public sealed class PresentationContext : IDisposable
     public IReadOnlyDictionary<XElement, int>? Paragraphs { get; set; }
 
     /// <summary>
-    /// The major version of the application that saved the presentation (docProps/app.xml AppVersion: 12 Office 2007,
-    /// 14 Office 2010 …), null where the package does not say; charts without style part look by it (catalog: chart.formatting).
+    /// Whether Office 2007 or an older program saved the file, in which charts mean other things by what they leave out (see
+    /// ChartModel.LeftOutIsNo) and have the styles of 2007 without a mark of their own (catalog: chart.formatting): the version
+    /// in docProps/app.xml is below 13, or a workbook says that Excel 2007 edited it last (see Workbook.Office2007). A file that
+    /// names no version counts as one of today (measured in Excel, PowerPoint and Word with versions from 3.1 to 16:
+    /// xlsx/print/c-leftout07).
     /// </summary>
-    public int? AppVersion => (appVersion ??= new Lazy<int?>(ReadAppVersion)).Value;
+    public bool Office2007 { get => office2007 ??= VersionOf(Package) < 13; init => office2007 = value; }
 
-    Lazy<int?>? appVersion;
+    bool? office2007;
 
-    int? ReadAppVersion()
+    /// <summary>The major version of the application that saved a file (docProps/app.xml AppVersion: 12 Office 2007, 14 Office 2010 …), null where the package does not say.</summary>
+    internal static int? VersionOf(OpcPackage package)
     {
         XNamespace ep = "http://schemas.openxmlformats.org/officeDocument/2006/extended-properties";
-        var part = Package.FirstRelationship("/", "extended-properties")?.Target;
-        var value = part != null && Package.Exists(part) ? Load(part).Root?.Element(ep + "AppVersion")?.Value : null;
+        var part = package.FirstRelationship("/", "extended-properties")?.Target;
+        var value = part != null && package.Exists(part) ? package.ReadXml(part).Root?.Element(ep + "AppVersion")?.Value : null;
         return int.TryParse(value?.Split('.')[0].Trim(), System.Globalization.NumberStyles.Integer, System.Globalization.CultureInfo.InvariantCulture, out var major) ? major : null;
     }
 
@@ -231,8 +238,7 @@ public sealed class PresentationContext : IDisposable
         return faces;
     }
 
-    /// <summary>Glyph outlines of the rendered text.</summary>
-    /// <summary>The glyph outlines the output uses; a Word document's drawings share the document's.</summary>
+    /// <summary>The glyph outlines the output uses; a Word document's drawings share the document's, those of all sheets their workbook's.</summary>
     public Html.GlyphCache Glyphs { get; init; } = new();
 
     readonly bool lines;

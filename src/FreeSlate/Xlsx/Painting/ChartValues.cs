@@ -22,11 +22,7 @@ static class ChartValues
 
     /// <summary>Fills the caches of the references of a chart part that name cells of the workbook.</summary>
     /// <param name="sheet">The sheet the chart lies on, whose names a reference may use.</param>
-    /// <param name="kinds">
-    /// Whether categories become numbers or texts as their cells are: other programs call them texts also where all are
-    /// numbers or dates, and Excel goes by the cells.
-    /// </param>
-    public static void Fill(XDocument chart, Worksheet sheet, bool kinds = false)
+    public static void Fill(XDocument chart, Worksheet sheet)
     {
         // A pivot chart shows its pivot table's values, which the caches keep (poi's WithChartSheet).
         if (chart.Root is not { } root || root.Element(C + "pivotSource") != null)
@@ -36,7 +32,8 @@ static class ChartValues
         {
             if (source.Element(C + "f") is not { } formula || Referenced(sheet, formula.Value, visibleOnly) is not { } cells)
                 continue;
-            if (kinds && source.Parent?.Name is { } holder && (holder == C + "cat" || holder == C + "xVal") && cells.Exists(c => c.Sheet[c.Row, c.Column].Kind != ValueKind.Empty))
+            // Names are numbers or texts as their cells are, whatever the file calls them (measured: dates called texts lie on an axis of dates).
+            if (source.Parent?.Name == C + "cat" && cells.Exists(c => c.Sheet[c.Row, c.Column].Kind != ValueKind.Empty))
                 source.Name = C + (cells.TrueForAll(c => c.Sheet[c.Row, c.Column].Kind is ValueKind.Number or ValueKind.Empty) ? "numRef" : "strRef");
             var cache = source.Name == C + "numRef" ? Numbers(cells) : Texts(cells, source.Parent?.Name == C + "tx");
             source.Element(C + "numCache")?.Remove();

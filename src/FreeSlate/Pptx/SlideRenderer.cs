@@ -286,14 +286,17 @@ public sealed class SlideRenderer(SlideContext slide, SvgPaint paint)
         // PowerPoint's pattern tiles lie on the slide's pixels whatever the shape's turn (PatternFill.ToShape), and a
         // gradient that does not turn with the shape keeps the slide's directions through its groups' turns and flips
         // too (GradientFill.Unturn).
-        if (!slide.Presentation.Word && ToPx(slideMatrix).Invert() is var (ta, tb, tc, td, te, tf))
+        if (!slide.Presentation.Word || paint.Patterns != null)
         {
+            var slideInShape = ToPx(slideMatrix).Invert();
+            var (ta, tb, tc, td, _, _) = slideInShape;
+            var (pa, pb, pc, pd, pe, pf) = paint.Patterns is { } grid ? slideInShape.Then(grid.Matrix) : slideInShape;
             if (fill is PatternFill pattern)
-                fill = pattern with { ToShape = (ta, tb, tc, td, te, tf) };
-            if (fill is GradientFill { RotateWithShape: false } unturned)
+                fill = pattern with { ToShape = (pa, pb, pc, pd, pe, pf), Placed = paint.Patterns != null };
+            if (!slide.Presentation.Word && fill is GradientFill { RotateWithShape: false } unturned)
                 fill = unturned with { Unturn = (ta, tb, tc, td) };
             if (outline?.Fill is PatternFill linePattern)
-                outline = outline with { Fill = linePattern with { ToShape = (ta, tb, tc, td, te, tf) } };
+                outline = outline with { Fill = linePattern with { ToShape = (pa, pb, pc, pd, pe, pf), Placed = paint.Patterns != null } };
         }
         // Picture borders lie outside the picture (measured: a 6 pt border ends where the picture begins).
         var outsetBorder = shape.Name.LocalName == "pic" && outline is { Visible: true } && ReferenceEquals(definition, PresetGeometries.Get("rect"));
@@ -1252,6 +1255,9 @@ public sealed class SlideRenderer(SlideContext slide, SvgPaint paint)
         return $"<{tag} class=\"fs-media\" src=\"{System.Net.WebUtility.HtmlEncode(source)}\" preload=\"metadata\" playsinline{attributes}>{(video ? tracks.ToString() : "")}</{tag}>";
     }
 
+    /// <summary>What draws the chart of a part.</summary>
+    internal Charts.ChartRenderer Chart(string part) => new(slide, paint, text, part);
+
     /// <summary>Graphic frames: SmartArt, charts and tables (OLE objects follow).</summary>
     void RenderGraphicFrame(XElement frame, string part, List<SceneItem> items, Placement placement, bool isSlide)
     {
@@ -1356,7 +1362,7 @@ public sealed class SlideRenderer(SlideContext slide, SvgPaint paint)
             var (bx, by, bw, bh) = placement.Map(x, y, w, h);
             var matrix = placement.Transform.Then(LocalMatrix(bx, by, bw, bh, 0, false, false));
             var (pw, ph) = (Units.ToPx(bw), Units.ToPx(bh));
-            var svg = new Charts.ChartRenderer(slide, paint, text, chartRel.Target).Render(bw / Units.EmuPerPoint, bh / Units.EmuPerPoint, Units.ToPx(matrix.E), Units.ToPx(matrix.F));
+            var svg = Chart(chartRel.Target).Render(bw / Units.EmuPerPoint, bh / Units.EmuPerPoint, Units.ToPx(matrix.E), Units.ToPx(matrix.F));
             items.Add(Framed(pw, ph, ToPx(matrix), Accessibility(frame, isSlide, part), svg));
             // Shapes drawn on the chart (c:userShapes, catalog: chart.userShapes), placed by their anchors.
             var package = slide.Presentation.Package;

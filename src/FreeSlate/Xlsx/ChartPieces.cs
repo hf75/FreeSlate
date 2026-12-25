@@ -93,7 +93,7 @@ public sealed partial class Chart
     public ChartTable? DataTable
     {
         get => Plot.Element(C + "dTable") is { } table
-            ? new ChartTable { HorizontalLines = Flag(table, "showHorzBorder", false), VerticalLines = Flag(table, "showVertBorder", false), Outline = Flag(table, "showOutline", false), LegendKeys = Flag(table, "showKeys", false) } : null;
+            ? new ChartTable { HorizontalLines = Says(table, "showHorzBorder"), VerticalLines = Says(table, "showVertBorder"), Outline = Says(table, "showOutline"), LegendKeys = Says(table, "showKeys") } : null;
         set
         {
             if (value != null && Groups is not [_, ..] || value != null && Groups.Any(g => g.Kind is >= ChartKind.Pie and <= ChartKind.RadarFilled or >= ChartKind.Surface))
@@ -136,7 +136,7 @@ public sealed partial class Chart
         value < least || value > most ? throw new ArgumentOutOfRangeException(nameof(value), value, $"{what} lies between {least} and {most}.") : value.ToString(CultureInfo.InvariantCulture);
 
     /// <summary>Whether the edges of a chart in three dimensions keep their right angles however it is turned: it has no perspective then.</summary>
-    public bool RightAngleAxes { get => Flag(Body.Element(C + "view3D"), "rAngAx", false); set => Turned("rAngAx", value ? "1" : "0"); }
+    public bool RightAngleAxes { get => Says(Body.Element(C + "view3D"), "rAngAx"); set => Turned("rAngAx", value ? "1" : "0"); }
 
     /// <summary>How deep a chart in three dimensions is, in percent of the width of its base: 20 to 2000.</summary>
     public int DepthPercent { get => (int)(Number(Body.Element(C + "view3D"), "depthPercent") ?? 100); set => Turned("depthPercent", Percent(value, 20, 2000, "The depth of a chart")); }
@@ -383,7 +383,7 @@ public sealed partial class ChartGroup
     /// </summary>
     internal static List<int> Second(XElement group)
     {
-        var kept = group.Element(C + "ser")?.Element(C + "val")?.Elements().Elements().FirstOrDefault(e => e.Name.LocalName is "numCache" or "numLit");
+        var kept = group.Element(C + "ser")?.Element(C + "val")?.Descendants().FirstOrDefault(e => e.Name.LocalName is "numCache" or "numLit");
         var count = (int)Math.Min(Number(kept, "ptCount") ?? 0, 1 << 12);
         var values = new double[count];
         foreach (var point in kept?.Elements(C + "pt") ?? [])
@@ -421,7 +421,7 @@ public sealed partial class ChartGroup
     /// <summary>Whether bubbles of negative sizes are drawn.</summary>
     public bool ShowsNegativeBubbles
     {
-        get => Flag(element, "showNegBubbles", true) && element.Name.LocalName == "bubbleChart";
+        get => element.Name.LocalName == "bubbleChart" && chart.Says(element, "showNegBubbles");
         set
         {
             Only("sizes", "bubbleChart");

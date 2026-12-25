@@ -8,9 +8,18 @@ public sealed class ChartSeries
 {
     public required XElement Element { get; init; }
     public int Index { get; init; }
-    public int Order { get; init; }
-    public string Name { get; init; } = "";
+    /// <summary>Its name, or the one Office gives a series without: "Series1".</summary>
+    public string Name { get; set; } = "";
+
+    /// <summary>Whether it has a name of its own.</summary>
+    public bool IsNamed { get; init; }
     public List<string> Categories { get; init; } = [];
+
+    /// <summary>The numbers of categories that are some, days as a rule, to be shown in the format of the axis; empty for texts.</summary>
+    public List<double?> CategoryNumbers { get; init; } = [];
+
+    /// <summary>The formats of single categories that have others than <see cref="CategoryFormatCode"/>, by their index.</summary>
+    internal Dictionary<int, string> CategoryFormats { get; init; } = [];
     public List<double?> Values { get; init; } = [];
     public List<double?> XValues { get; init; } = [];
 
@@ -19,6 +28,12 @@ public sealed class ChartSeries
 
     public string FormatCode { get; init; } = "General";
     public string CategoryFormatCode { get; init; } = "General";
+
+    /// <summary>The formats of single values that have others than <see cref="FormatCode"/>, by the index of their point.</summary>
+    internal Dictionary<int, string> ValueFormats { get; init; } = [];
+
+    /// <summary>The number format of a value: its own, as its cell has it, or that of the series.</summary>
+    internal string FormatAt(int point) => ValueFormats.GetValueOrDefault(point) ?? FormatCode;
 
     /// <summary>
     /// The outer levels of multi-level categories (c:multiLvlStrCache), innermost first after
@@ -30,6 +45,9 @@ public sealed class ChartSeries
 
     /// <summary>Data point overrides (c:dPt) by point index.</summary>
     public Dictionary<int, XElement> Points { get; init; } = [];
+
+    /// <summary>Its categories and values as the chart lists them, with the formats of the values, where an axis of dates has spread them over its days; else null.</summary>
+    internal (List<string> Names, List<double?> Values, Dictionary<int, string> Formats)? Listed { get; set; }
 
     /// <summary>
     /// The categories of a date axis no date falls on: no data points, unlike blank cells (lines and areas run on
@@ -86,6 +104,9 @@ public sealed class ChartGroup
     /// <summary>The unit a date axis counts in (days, months, years), null without one.</summary>
     public string? TimeUnit { get; set; }
 
+    /// <summary>The place of a date on that axis, from 0; null without one.</summary>
+    public Func<double, int>? DatePlace { get; set; }
+
     public bool IsBar => Type is "barChart" or "bar3DChart";
     public bool IsLine => Type is "lineChart" or "line3DChart" or "stockChart";
     public bool IsArea => Type is "areaChart" or "area3DChart";
@@ -129,8 +150,11 @@ public sealed class ChartAxis
 
     public bool IsValue => Kind == "valAx";
 
-    /// <summary>b, l, r or t.</summary>
-    public string Position { get; init; } = "l";
+    /// <summary>The side of the plot area it stands on with its marks and the labels next to it: b, l, r or t.</summary>
+    public string Position { get; set; } = "l";
+
+    /// <summary>The side its title and the label of its unit stand on.</summary>
+    public string TitleSide { get; set; } = "l";
 
     public bool Deleted { get; init; }
     public double? Min { get; init; }
@@ -141,6 +165,12 @@ public sealed class ChartAxis
     public double? MinorUnit { get; init; }
     public string FormatCode { get; init; } = "General";
     public bool SourceLinked { get; init; }
+
+    /// <summary>
+    /// The number format the axis gives its labels, be it General; null where it takes that of the cells, as told or because it names none
+    /// (measured in Excel: xlsx/print/c-formats).
+    /// </summary>
+    internal string? OwnFormat { get; init; }
 
     /// <summary>nextTo, high, low or none.</summary>
     public string TickLabelPosition { get; init; } = "nextTo";
@@ -176,12 +206,27 @@ public sealed class ChartModel
     public XElement? Legend => Chart.Element(Ns.C + "legend");
     public XElement? Title => Chart.Element(Ns.C + "title");
     public bool AutoTitleDeleted { get; init; }
+
+    /// <summary>
+    /// Whether the switches a chart leaves out mean no. They mean yes, whatever the standard has for them, but in the files of
+    /// Office 2007 (measured in Excel, PowerPoint and Word: xlsx/print/c-leftout, c-leftout07).
+    /// </summary>
+    public bool LeftOutIsNo { get; init; }
+
+    /// <summary>Whether its days are counted from 1904 on.</summary>
+    public bool Date1904 { get; init; }
+
+    /// <summary>How many days more those have that are counted from 1900 on.</summary>
+    internal const int From1904 = 1462;
+
     public IEnumerable<ChartSeries> AllSeries => Groups.SelectMany(g => g.Series);
 
     public ChartAxis? Axis(int id) => Axes.FirstOrDefault(a => a.Id == id);
 
     /// <param name="culture">The regional format numeric categories are shown in.</param>
-    public static ChartModel? Read(XDocument document, CultureInfo culture)
+    /// <param name="leftOutIsNo">See <see cref="LeftOutIsNo"/>.</param>
+    /// <param name="date1904">Whether days are counted from 1904 on, where the chart itself is not asked (c:date1904): those of sheets count as their workbooks do.</param>
+    public static ChartModel? Read(XDocument document, CultureInfo culture, bool leftOutIsNo = false, bool? date1904 = null)
     {
         var space = document.Root;
         var chart = space?.Element(Ns.C + "chart");
@@ -192,24 +237,28 @@ public sealed class ChartModel
         {
             ChartSpace = space,
             Chart = chart,
-            AutoTitleDeleted = Flag(chart, "autoTitleDeleted", false),
+            AutoTitleDeleted = Says(chart, "autoTitleDeleted", leftOutIsNo, null),
+            LeftOutIsNo = leftOutIsNo,
+            Date1904 = date1904 ?? Says(space, "date1904", leftOutIsNo, null),
         };
         var plotArea = chart.Element(Ns.C + "plotArea");
         foreach (var element in plotArea?.Elements() ?? [])
         {
             var name = element.Name.LocalName;
             if (name.EndsWith("Chart", StringComparison.Ordinal))
-                model.Groups.Add(ReadGroup(element, culture));
+                model.Groups.Add(ReadGroup(element, culture, leftOutIsNo, model.Date1904));
             else if (name is "catAx" or "valAx" or "dateAx" or "serAx")
-                model.Axes.Add(ReadAxis(element, model.Groups));
+                model.Axes.Add(ReadAxis(element, model.Groups, leftOutIsNo));
         }
-        var date1904 = Flag(space, "date1904", false);
+        foreach (var axis in model.Axes)
+            Place(axis, model);
+        // The name of one without a name tells its index, whatever its place (measured in all three programs).
+        foreach (var series in model.AllSeries.Where(s => !s.IsNamed))
+            series.Name = (culture.TwoLetterISOLanguageName == "de" ? "Datenreihen" : "Series") + (series.Index + 1).ToString(CultureInfo.InvariantCulture);
         foreach (var group in model.Groups)
         {
-            if (model.Axes.FirstOrDefault(a => a.Kind == "dateAx" && group.AxisIds.Contains(a.Id)) is { } dateAxis)
-                SpreadDates(group, dateAxis, date1904);
-            else if (date1904)
-                ShiftDates(group);
+            if (model.Axes.FirstOrDefault(a => group.AxisIds.Contains(a.Id) && (model.Says(a.Element, "auto") ? a.Kind is "dateAx" or "catAx" && HasDates(group) : a.Kind == "dateAx")) is { } dates)
+                SpreadDates(group, dates, model.Date1904 ? From1904 : 0);
         }
         return model;
     }
@@ -221,7 +270,11 @@ public sealed class ChartModel
         catch (CultureNotFoundException) { return CultureInfo.InvariantCulture; }
     }
 
-    static ChartGroup ReadGroup(XElement element, CultureInfo culture)
+    /// <summary>Whether the first categories a group names are days: numbers in the format of a date.</summary>
+    static bool HasDates(ChartGroup group) =>
+        group.Series.FirstOrDefault(s => s.Categories.Count > 0) is { } named && NumberFormat.NamesDays(named.CategoryFormatCode) && named.CategoryNumbers.Exists(n => n != null);
+
+    static ChartGroup ReadGroup(XElement element, CultureInfo culture, bool leftOutIsNo, bool date1904)
     {
         var type = element.Name.LocalName;
         return new ChartGroup
@@ -229,32 +282,39 @@ public sealed class ChartModel
             Element = element,
             Horizontal = Val(element, "barDir") == "bar",
             Grouping = Val(element, "grouping") ?? (type.StartsWith("bar", StringComparison.Ordinal) ? "clustered" : "standard"),
-            VaryColors = Flag(element, "varyColors", false),
+            // Areas and filled nets never vary theirs, and the others that have no such switch cannot leave it out.
+            VaryColors = type is not ("areaChart" or "area3DChart" or "stockChart" or "surfaceChart" or "surface3DChart") && !(type == "radarChart" && Val(element, "radarStyle") == "filled")
+                && Says(element, "varyColors", leftOutIsNo, null),
             GapWidth = Number(element, "gapWidth") ?? 150,
             Overlap = Number(element, "overlap") ?? (Val(element, "grouping") is "stacked" or "percentStacked" ? 100 : 0),
             FirstSliceAngle = Number(element, "firstSliceAng") ?? 0,
-            HoleSize = Number(element, "holeSize") ?? (type == "doughnutChart" ? 10 : 0),
-            Series = element.Elements(Ns.C + "ser").Select(s => ReadSeries(s, culture)).OrderBy(s => s.Order).ToList(),
+            HoleSize = Number(element, "holeSize") ?? (element.Element(Ns.C + "holeSize") != null ? 10 : 0),
+            // As the file lists them: what c:order says counts in none of the programs (measured).
+            Series = element.Elements(Ns.C + "ser").Select(s => ReadSeries(s, culture, date1904)).ToList(),
             AxisIds = element.Elements(Ns.C + "axId").Select(a => a.Int("val") ?? 0).ToList(),
         };
     }
 
     /// <summary>
-    /// A date axis (c:dateAx, catalog: chart.axes) counts days, months or years from the first date to the last
+    /// A date axis (c:dateAx, or either kind of axis that is told to choose by itself, c:auto, where the format of the categories' cells is
+    /// that of a date, whatever the axis's own is: measured in all three programs with xlsx/print/c-dates; catalog: chart.axes) counts days,
+    /// months or years from the first date to the last
     /// (c:baseTimeUnit; without it days where two dates lie less than four weeks apart, months where less than a year,
     /// else years): every unit is a category, every point lands in the category of its date and covers earlier points
     /// there, empty units stay empty (measured: 1 and 15 January share January, May without data keeps its place).
-    /// The categories become the units' first days as serial dates, so the axis's number format labels them; dates of
-    /// the 1904 system (c:date1904) are moved to the 1900 one.
+    /// The numbers of the categories become those of the units' first days, so the axis's number format labels them; their names stay those of the points.
     /// </summary>
-    static void SpreadDates(ChartGroup group, ChartAxis axis, bool date1904)
+    /// <param name="group">The group the axis is one of.</param>
+    /// <param name="axis">The axis.</param>
+    /// <param name="shift">How many days later the chart begins to count them than 1900.</param>
+    static void SpreadDates(ChartGroup group, ChartAxis axis, int shift)
     {
         var withDates = group.Series.FirstOrDefault(s => s.Categories.Count > 0);
         if (withDates == null)
             return;
-        var dates = Numbers(withDates.Element.Element(Ns.C + "cat")).Values.Select(d => d + (date1904 ? 1462 : 0)).ToList();
+        var dates = withDates.CategoryNumbers.Select(d => d + shift).ToList();
         var known = dates.Where(d => d != null).Select(d => Math.Floor(d!.Value)).Distinct().OrderBy(d => d).ToList();
-        if (known.Count == 0 || dates.Any(d => d == null))
+        if (known.Count == 0 || dates.Any(d => d == null) || known[0] < 0 || known[^1] > DateAxis.Last)
             return;
         var unit = Val(axis.Element, "baseTimeUnit");
         if (unit == null)
@@ -282,8 +342,16 @@ public sealed class ChartModel
         var count = Slot(known[^1]) + 1;
         if (count <= 0 || count > 100000)
             return;
+        var names = withDates.Categories.ToList();
+        var told = new string[count];
+        Array.Fill(told, "");
+        for (var i = 0; i < dates.Count && i < names.Count; i++)
+            told[Slot(dates[i]!.Value)] = names[i];
+        Dictionary<int, T> Spread<T>(Dictionary<int, T> points) =>
+            points.Where(p => p.Key < dates.Count).GroupBy(p => Slot(dates[p.Key]!.Value)).ToDictionary(g => g.Key, g => g.Last().Value);
         foreach (var series in group.Series)
         {
+            series.Listed = (names, [.. series.Values], new(series.ValueFormats));
             var values = new List<double?>(Enumerable.Repeat<double?>(null, count));
             for (var i = 0; i < series.Values.Count && i < dates.Count; i++)
             {
@@ -296,29 +364,23 @@ public sealed class ChartModel
             series.Fillers.Clear();
             series.Fillers.UnionWith(Enumerable.Range(0, count).Where(k => !taken.Contains(k)));
             series.Categories.Clear();
-            series.Categories.AddRange(Enumerable.Range(0, count).Select(k => Start(k).ToString(CultureInfo.InvariantCulture)));
-            var points = series.Points.Where(p => p.Key < dates.Count && dates[p.Key] != null).ToList();
+            series.Categories.AddRange(told);
+            series.CategoryNumbers.Clear();
+            series.CategoryNumbers.AddRange(Enumerable.Range(0, count).Select(k => (double?)Start(k) - shift));
+            series.CategoryFormats.Clear();
+            var (points, formats) = (Spread(series.Points), Spread(series.ValueFormats));
             series.Points.Clear();
-            foreach (var (index, point) in points)
-                series.Points[Slot(dates[index]!.Value)] = point;
+            foreach (var (slot, point) in points)
+                series.Points[slot] = point;
+            series.ValueFormats.Clear();
+            foreach (var (slot, format) in formats)
+                series.ValueFormats[slot] = format;
         }
         group.TimeUnit = unit;
+        group.DatePlace = serial => Slot(serial + shift);
     }
 
-    /// <summary>Serial dates of the 1904 system (c:date1904) in the 1900 one, for date-formatted categories.</summary>
-    static void ShiftDates(ChartGroup group)
-    {
-        foreach (var series in group.Series.Where(s => NumberFormat.IsDateFormat(s.CategoryFormatCode)))
-        {
-            for (var i = 0; i < series.Categories.Count; i++)
-            {
-                if (double.TryParse(series.Categories[i], NumberStyles.Float, CultureInfo.InvariantCulture, out var d))
-                    series.Categories[i] = (d + 1462).ToString(CultureInfo.InvariantCulture);
-            }
-        }
-    }
-
-    static ChartSeries ReadSeries(XElement ser, CultureInfo culture)
+    static ChartSeries ReadSeries(XElement ser, CultureInfo culture, bool date1904)
     {
         var (values, format) = Numbers(ser.Element(Ns.C + "val") ?? ser.Element(Ns.C + "yVal"));
         var categories = ser.Element(Ns.C + "cat") ?? ser.Element(Ns.C + "xVal");
@@ -329,13 +391,16 @@ public sealed class ChartModel
             BubbleSizes = bubbleSizes,
             Element = ser,
             Index = ser.Element(Ns.C + "idx").Int("val") ?? 0,
-            Order = ser.Element(Ns.C + "order").Int("val") ?? 0,
-            Name = Strings(ser.Element(Ns.C + "tx"), culture).FirstOrDefault() ?? "",
-            Categories = Strings(categories, culture),
+            Name = Strings(ser.Element(Ns.C + "tx"), culture, date1904).FirstOrDefault() ?? "",
+            IsNamed = ser.Element(Ns.C + "tx") != null,
+            Categories = Strings(categories, culture, date1904),
+            CategoryNumbers = ser.Element(Ns.C + "cat")?.Elements().FirstOrDefault()?.Name.LocalName is "numRef" or "numLit" ? Numbers(categories).Values : [],
+            CategoryFormats = Formats(categories),
             OuterCategories = OuterLevels(categories),
             Values = values,
             XValues = xValues,
             FormatCode = format,
+            ValueFormats = Formats(ser.Element(Ns.C + "val") ?? ser.Element(Ns.C + "yVal")),
             CategoryFormatCode = Cache(categories)?.Element(Ns.C + "formatCode")?.Value ?? "General",
             Points = ser.Elements(Ns.C + "dPt").Where(p => p.Element(Ns.C + "idx") != null)
                 .GroupBy(p => p.Element(Ns.C + "idx").Int("val") ?? 0).ToDictionary(g => g.Key, g => g.Last()),
@@ -343,34 +408,37 @@ public sealed class ChartModel
     }
 
     /// <summary>
-    /// An axis's side as its chart type has it: a bar chart's category axis is vertical and its value axis horizontal,
-    /// column, line and area charts the other way round, whatever c:axPos says (measured: a bar chart saved with its
-    /// category axis at "b" shows horizontal bars with the categories on the left). A side across is mirrored (b and l,
-    /// t and r); scatter, bubble and radar charts keep theirs.
+    /// Stands an axis on its side of the plot area. That follows from the kind of the chart and from where the axis crosses the other
+    /// one, whatever c:axPos says (measured in Excel, PowerPoint and Word: xlsx/print/c-axissides; files other programs wrote have
+    /// "l" for both axes of points): values run upwards, but with bars, and of the two axes of points or bubbles the first
+    /// that the group names runs along. An axis stands where the other one begins, below or at the left, on the other side
+    /// where that one runs backwards or where it crosses it at its greatest value. Its title goes with it, but where it
+    /// crosses at a value of its own (c:crossesAt), below or at the left always.
     /// </summary>
-    static string Side(string position, string kind, ChartGroup? group)
+    static void Place(ChartAxis axis, ChartModel model)
     {
-        if (group == null || kind == "serAx" || group.Element.Name.LocalName is not ("barChart" or "bar3DChart" or "lineChart"
-                or "line3DChart" or "areaChart" or "area3DChart" or "stockChart"))
-            return position;
-        var vertical = kind is "catAx" or "dateAx" ? group.Horizontal : !group.Horizontal;
-        if (vertical == (position is "l" or "r"))
-            return position;
-        return position switch { "b" => "l", "t" => "r", "l" => "b", "r" => "t", _ => position };
+        if (axis.Kind != "serAx" && model.Groups.Find(g => g.AxisIds.Contains(axis.Id)) is { } group)
+        {
+            var along = !axis.IsValue ? !group.Horizontal : group.IsScatter ? group.AxisIds[0] == axis.Id : group.Horizontal;
+            var far = axis.Crosses == "max" != (model.Axes.Find(a => a.Id == axis.CrossAxisId)?.Reversed == true);
+            axis.Position = along ? far ? "t" : "b" : far ? "r" : "l";
+        }
+        axis.TitleSide = axis.CrossesAt == null ? axis.Position : axis.Horizontal ? "b" : "l";
     }
 
-    static ChartAxis ReadAxis(XElement element, IReadOnlyList<ChartGroup> groups)
+    static ChartAxis ReadAxis(XElement element, IReadOnlyList<ChartGroup> groups, bool leftOutIsNo)
     {
         var scaling = element.Element(Ns.C + "scaling");
         var numFmt = element.Element(Ns.C + "numFmt");
         var crossesAt = Number(element, "crossesAt");
         var id = element.Element(Ns.C + "axId").Int("val") ?? 0;
+        var users = groups.Where(g => g.AxisIds.Contains(id)).ToList();
         return new ChartAxis
         {
             Element = element,
             Id = id,
-            Position = Side(Val(element, "axPos") ?? "l", element.Name.LocalName, groups.FirstOrDefault(g => g.AxisIds.Contains(id))),
-            Deleted = Flag(element, "delete", false),
+            Position = Val(element, "axPos") ?? "l",
+            Deleted = Says(element, "delete", leftOutIsNo, null),
             Min = Number(scaling, "min"),
             Max = Number(scaling, "max"),
             Reversed = Val(scaling, "orientation") == "maxMin",
@@ -379,26 +447,26 @@ public sealed class ChartModel
             MinorUnit = Number(element, "minorUnit"),
             FormatCode = numFmt.Str("formatCode") ?? "General",
             SourceLinked = numFmt.Bool("sourceLinked") ?? false,
+            OwnFormat = numFmt.Bool("sourceLinked") == true ? null : numFmt.Str("formatCode"),
             TickLabelPosition = Val(element, "tickLblPos") ?? "nextTo",
-            // Without the element PowerPoint draws major ticks outside and no minor ticks; with it, its val defaults
-            // to cross (measured, local/ticks-*).
-            MajorTickMark = TickMark(element, "majorTickMark", "out"),
-            MinorTickMark = TickMark(element, "minorTickMark", "none"),
+            // Marks that are left out cross the axis, major and minor ones; in the files of Office 2007 the major ones lie outside
+            // and there are no minor ones (measured like the switches; local/ticks-*, saved by 12.0000).
+            MajorTickMark = TickMark(element, "majorTickMark", leftOutIsNo ? "out" : "cross"),
+            MinorTickMark = TickMark(element, "minorTickMark", leftOutIsNo ? "none" : "cross"),
             CrossAxisId = element.Element(Ns.C + "crossAx").Int("val") ?? 0,
             Crosses = crossesAt == null ? Val(element, "crosses") ?? "autoZero" : null,
             CrossesAt = crossesAt,
-            CrossBetween = Val(element, "crossBetween") ?? "between",
+            // Areas run from edge to edge where nothing is said.
+            CrossBetween = Val(element, "crossBetween") ?? (users.Count > 0 && users.TrueForAll(g => g.IsArea) ? "midCat" : "between"),
         };
     }
 
-    /// <summary>A CT_Boolean child: absent gives <paramref name="absent"/>, present without val means true.</summary>
-    public static bool Flag(XElement? parent, string name, bool absent)
-    {
-        var e = parent?.Element(Ns.C + name);
-        if (e == null)
-            return absent;
-        return e.Attribute("val")?.Value is not ("0" or "false");
-    }
+    /// <summary>What a switch of the chart says (CT_Boolean): its val, else what it means to leave that out (see <see cref="LeftOutIsNo"/>).</summary>
+    /// <param name="missing">What it means that there is no such element, for the few where that is the same in all files.</param>
+    public bool Says(XElement? parent, string name, bool? missing = null) => Says(parent, name, LeftOutIsNo, missing);
+
+    internal static bool Says(XElement? parent, string name, bool leftOutIsNo, bool? missing) =>
+        parent?.Element(Ns.C + name) is not { } said ? missing ?? !leftOutIsNo : said.Attribute("val")?.Value is { } value ? value is not ("0" or "false") : !leftOutIsNo;
 
     public static string? Val(XElement? parent, string name) => parent?.Element(Ns.C + name).Str("val");
 
@@ -421,8 +489,11 @@ public sealed class ChartModel
         };
     }
 
-    /// <summary>Text values of c:tx or c:cat (the innermost level of multi-level categories).</summary>
-    static List<string> Strings(XElement? data, CultureInfo culture)
+    /// <summary>
+    /// Text values of c:tx or c:cat (the innermost level of multi-level categories). Numbers are told in the formats of their cells and
+    /// have 31 characters at most, in a legend, in labels and in a data table under dates or bars, not at an axis (measured: xlsx/print/c-formats).
+    /// </summary>
+    static List<string> Strings(XElement? data, CultureInfo culture, bool date1904)
     {
         if (data?.Element(Ns.C + "v") is { } literal)
             return [literal.Value];
@@ -431,9 +502,23 @@ public sealed class ChartModel
             return [];
         if (cache.Name.LocalName is "multiLvlStrCache" or "multiLvlStrLit")
             cache = cache.Element(Ns.C + "lvl") is { } level ? new XElement(cache.Name, cache.Element(Ns.C + "ptCount"), level.Elements()) : cache;
-        var format = cache.Element(Ns.C + "formatCode")?.Value;
-        return Points(cache).Select(v => v == null ? "" : format != null && double.TryParse(v, NumberStyles.Float, CultureInfo.InvariantCulture, out var d)
-            ? NumberFormat.Format(d, format, culture) : v).ToList();
+        var (format, own) = (cache.Element(Ns.C + "formatCode")?.Value, Formats(data));
+        return Points(cache).Select((v, i) => v == null ? "" : format != null && double.TryParse(v, NumberStyles.Float, CultureInfo.InvariantCulture, out var d)
+            ? Short(NumberFormat.Format(d, own.GetValueOrDefault(i) ?? format, culture, date1904)) : v).ToList();
+
+        static string Short(string name) => name.Length > 31 ? name[..31] : name;
+    }
+
+    /// <summary>The formats of single numbers of a cache (c:pt/@formatCode), by their index.</summary>
+    static Dictionary<int, string> Formats(XElement? data)
+    {
+        var formats = new Dictionary<int, string>();
+        foreach (var pt in Cache(data)?.Elements(Ns.C + "pt") ?? [])
+        {
+            if (pt.Str("formatCode") is { } format && pt.Int("idx") is { } index)
+                formats[index] = format;
+        }
+        return formats;
     }
 
     /// <summary>The levels of multi-level categories beyond the innermost (c:multiLvlStrRef or c16ac:multiLvlStrLit).</summary>

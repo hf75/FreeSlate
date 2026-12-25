@@ -3,30 +3,29 @@ using System.Text;
 using System.Xml.Linq;
 using FreeSlate.Drawing;
 using FreeSlate.Html;
+using FreeSlate.Text;
 
 namespace FreeSlate.Pptx.Charts;
 
 /// <summary>
-/// The kinds of charts all versions have, on a sheet of a workbook: what Excel's pages show of them that PowerPoint and Word
-/// were not asked about, whose charts stay as they are (measured with tests/corpus/xlsx/print/k-lines, k-points, k-fills and
-/// k-parts, and two pages of nine charts each).
+/// The kinds of charts all versions have, as against those of 2016 (<see cref="ChartExModel"/>): their trend lines drawn on, single points,
+/// legends' keys, nets of radars and lines between bars (measured in Excel with tests/corpus/xlsx/print/k-lines, k-points, k-fills and
+/// k-parts, and two pages of nine charts each; Word and PowerPoint draw charts by the same rules).
 /// </summary>
 public sealed partial class ChartRenderer
 {
-    bool OnSheet => ex == null && slide.Presentation.Excel;
-
-    /// <summary>A bar chart whose categories run down from the top: its series stand in the legend in their order.</summary>
-    bool SheetUpright(ChartGroup group) => OnSheet && model.Axes.Any(a => !a.IsValue && a.Reversed && group.AxisIds.Contains(a.Id));
+    /// <summary>Whether the chart is of such a kind.</summary>
+    bool Classic => ex == null;
 
     /// <summary>Whether a legend has lines and bars: the keys of the bars are then as wide as those of the lines (measured: 19.2 x 4.94 pt).</summary>
-    bool SheetKeys(List<LegendEntry> entries) => OnSheet && entries.Any(e => e.LineKey) && entries.Any(e => !e.LineKey && !e.MarkerOnly && !e.Circle);
+    bool KeysBesideLines(List<LegendEntry> entries) => Classic && entries.Any(e => e.LineKey) && entries.Any(e => !e.LineKey && !e.MarkerOnly && !e.Circle);
 
     /// <summary>Whether the values of a group, or its x, stand on an axis of powers.</summary>
-    bool SheetPowers(ChartGroup group, bool alongX) =>
+    bool OnPowers(ChartGroup group, bool alongX) =>
         model.Axes.Any(a => a.IsValue && a.LogBase is > 1 && group.AxisIds.Contains(a.Id) && (!group.IsScatter || a.Horizontal == alongX));
 
     /// <summary>Points whose x are texts, if only one of them is, stand at 1, 2, 3 and so on; their labels say the texts (measured).</summary>
-    void SheetPlaces()
+    void PlaceTexts()
     {
         foreach (var series in model.Groups.Where(g => g.IsScatter).SelectMany(g => g.Series))
         {
@@ -42,7 +41,7 @@ public sealed partial class ChartRenderer
     /// (measured: x up to 6 and a line ten further, axes to 20 and, for its end at 157, to 180), and on an axis of powers what
     /// is above zero alone (measured: an error bar down to 0.5 beside one below zero, an axis of base 2 from 0.5 on).
     /// </summary>
-    IEnumerable<(double Min, double Max)> SheetRanges(ChartGroup group, ChartAxis axis)
+    IEnumerable<(double Min, double Max)> WholeRanges(ChartGroup group, ChartAxis axis)
     {
         var ranges = Ranges(group, axis).ToList();
         // The scale holds the trend lines, too (measured: xlsx/print/k-powers).
@@ -77,15 +76,15 @@ public sealed partial class ChartRenderer
     const int MostPeriods = 4096;
 
     /// <summary>
-    /// How far a trend line is drawn beyond its points: on a sheet's axis whose points stand on its marks whole categories alone
+    /// How far a trend line is drawn beyond its points: on an axis whose points stand on its marks whole categories alone
     /// (measured: one and a half further ends at one).
     /// </summary>
     double Periods(ChartGroup group, XElement line, string way)
     {
         var periods = ChartModel.Number(line, way) ?? 0;
-        if (OnSheet && !group.IsScatter)
+        if (Classic && !group.IsScatter)
             periods = Math.Clamp(periods, -MostPeriods, MostPeriods);
-        return OnSheet && !group.IsScatter && model.Axes.Any(a => a.IsValue && group.AxisIds.Contains(a.Id) && a.CrossBetween == "midCat") ? Math.Floor(periods) : periods;
+        return Classic && !group.IsScatter && model.Axes.Any(a => a.IsValue && group.AxisIds.Contains(a.Id) && a.CrossBetween == "midCat") ? Math.Floor(periods) : periods;
     }
 
     /// <summary>
@@ -93,9 +92,9 @@ public sealed partial class ChartRenderer
     /// (measured: two for a line drawn two further; half a category further, where the axis has half a one beside its points,
     /// none).
     /// </summary>
-    (int Lead, int Ahead) SheetPeriods(AxisLayout layout)
+    (int Lead, int Ahead) EmptyPeriods(AxisLayout layout)
     {
-        if (!OnSheet || layout.Categories == 0)
+        if (!Classic || layout.Categories == 0)
             return (0, 0);
         double first = 1, last = layout.Categories;
         foreach (var (from, to, _) in layout.Groups.SelectMany(Trends))
@@ -108,88 +107,16 @@ public sealed partial class ChartRenderer
     /// Where the axis of values crosses that of the categories: at its beginning, but where a trend line is drawn back two
     /// categories or more, before the last of the empty ones (measured: its labels stand there, inside the plot).
     /// </summary>
-    static double SheetCrossing(AxisLayout category) => category.Lead > 1 ? category.Boundary(-1) : category.Start;
-
-    /// <summary>
-    /// How far a label stands from its point: half a marker further than from the end of a bar, whether the marker shows or not
-    /// (measured with markers of 5 and 10 pt and without).
-    /// </summary>
-    double SheetLabelOffset(ChartSeries series, int point) => !OnSheet ? LabelOffset
-        : LabelOffset + Math.Clamp((series.Points.TryGetValue(point, out var dPt) ? ChartModel.Number(dPt.Element(Ns.C + "marker"), "size") : null) ?? ChartModel.Number(series.Element.Element(Ns.C + "marker"), "size") ?? 5, 2, 72) / 2;
-
-    /// <summary>
-    /// The least length of an interval of a horizontal axis in font sizes (measured with bars of 9 pt letters: six intervals
-    /// from 202 to 206 pt on, ten from 338 to 342, 33.8 to 34.3 pt each, whatever the numbers' width; letters of 10 pt keep six
-    /// in 236 pt, those of 11 do not. Word and PowerPoint keep 36 pt).
-    /// </summary>
-    const double SheetInterval = 3.78;
-
-    /// <summary>
-    /// The entries of a legend at the side: a key and its name take at most a third of the chart, a longer name is broken into
-    /// lines, and then every entry takes the height of the highest, its first line at the top; the legend itself is at most
-    /// 3 pt wider than the third (measured in charts 258 and 387 pt wide: names up to 74.3 and 116.9 pt stay in one line, from
-    /// 75.1 and 121 pt on they do not, so that a tenth of a line stays free beside them).
-    /// </summary>
-    (double Width, double Height) SheetSideLegend(LegendLayout layout, List<double> widths, Func<LegendEntry, double> key, double usual)
-    {
-        var most = width / 3;
-        var line = LineHeight(layout.Style);
-        var room = most - 0.1 * line;
-        var names = layout.Entries.Select((e, i) => widths[i] <= room ? [e.Text] : WrapWords(e.Text, layout.Style, Math.Max(1, room - 2 * key(e)))).ToList();
-        var slot = names.Max(lines => Math.Max(1, lines.Count)) * line + LegendRowPadding;
-        for (var i = 0; i < names.Count; i++)
-            layout.Placed.Add((names[i].Count > 1 ? layout.Entries[i] with { Lines = names[i] } : layout.Entries[i], VerticalLegendPadding, slot * i + (LegendRowPadding + line) / 2));
-        if (widths.Max() > room)
-            usual = names.Select((lines, i) => 2 * key(layout.Entries[i]) + lines.Max(l => Width(l, layout.Style))).Max() + 2 * VerticalLegendPadding + VerticalLegendExtra;
-        return (Math.Min(usual, most + VerticalLegendExtra), slot * names.Count);
-    }
-
-    /// <summary>
-    /// The labels of months and years: every one, every second and so on, as many as have room for a line of letters; flat where a label has its width, aslant from the width a slanted line takes on,
-    /// else upright (measured: xlsx/print/k-dates: where a month has 9.1 pt every second one stands aslant, where it has 3.7 pt every fourth and with 1.8 pt every seventh upright).
-    /// </summary>
-    void FitMonths(AxisLayout layout, double slot)
-    {
-        var line = LineHeight(layout.Style);
-        var skip = Math.Max(1, (int)Math.Ceiling(line / Math.Max(1e-6, slot) - 1e-9));
-        layout.DateSkip = skip;
-        layout.Rotation = slot * skip >= layout.MaxLabelWidth + layout.Style.Size ? 0 : slot * skip >= Math.Sqrt(2) * line ? -45 : -90;
-    }
-
-    /// <summary>
-    /// The height of a legend at the side: one with more entries than fit is as tall as the lines with room for them, and shows the entries that begin in it
-    /// (measured: xlsx/print/k-dates, 8 of 12 and of 20 names in 162 pt, 7 beneath a title; k-powers, 4 of 14 that take three lines each).
-    /// </summary>
-    static double SheetCut(LegendLayout layout, double needed, double room, double row)
-    {
-        if (needed <= room)
-            return needed;
-        var height = Math.Max(1, Math.Floor(room / row + 1e-6)) * row;
-        layout.Placed.RemoveAll(p => p.RowCenter - row / 2 > height - 1e-6);
-        return height;
-    }
-
-    /// <summary>A number at an axis. In sheets the general format goes over to powers of ten from 1E+09 on (measured: xlsx/print/k-dates; labels at points write 1700000000).</summary>
-    string AxisNumber(double value, string format) =>
-        OnSheet && Math.Abs(value) >= 1e9 && format.Equals("General", StringComparison.OrdinalIgnoreCase) ? value.ToString("0.#####E+00", culture) : NumberFormat.Format(value, format, culture);
-
-    /// <summary>The names with those of the empty categories: none, but on an axis of dates the dates that follow.</summary>
-    List<string> SheetNames(AxisLayout layout, List<string> names, int count, int ahead)
-    {
-        var unit = layout.Groups.Select(g => g.TimeUnit).FirstOrDefault(u => u != null);
-        var date = unit != null && names.Count >= count && double.TryParse(names[count - 1], NumberStyles.Float, CultureInfo.InvariantCulture, out var last) && last is > 0 and < 2900000 ? DateTime.FromOADate(last) : (DateTime?)null;
-        string Next(int k) => date is not { } day ? "" : (unit switch { "months" => day.AddMonths(k), "years" => day.AddYears(k), _ => day.AddDays(k) }).ToOADate().ToString(CultureInfo.InvariantCulture);
-        return [.. Enumerable.Range(0, count).Select(i => i < names.Count ? names[i] : (i + 1).ToString(culture)), .. Enumerable.Range(1, ahead).Select(Next)];
-    }
+    static double CrossingAt(AxisLayout category) => category.Lead > 1 ? category.Boundary(-1) : category.Start;
 
     /// <summary>The line a point of a line gives the segment that ends at it; null for that of its series.</summary>
     XElement? SegmentLine(ChartSeries series, int point) =>
-        OnSheet && point >= 0 && series.Points.TryGetValue(point, out var dPt) ? dPt.Element(Ns.C + "spPr")?.Element(Ns.A + "ln") : null;
+        Classic && point >= 0 && series.Points.TryGetValue(point, out var dPt) ? dPt.Element(Ns.C + "spPr")?.Element(Ns.A + "ln") : null;
 
     /// <summary>The marker of a point: its own, which takes what it does not say from that of its series; null for none.</summary>
     XElement? PointMarker(ChartSeries series, int point, XElement? usual)
     {
-        if (!OnSheet || !series.Points.TryGetValue(point, out var dPt) || dPt.Element(Ns.C + "marker") is not { } own || own.Element(Ns.C + "symbol") == null && usual == null)
+        if (!Classic || !series.Points.TryGetValue(point, out var dPt) || dPt.Element(Ns.C + "marker") is not { } own || own.Element(Ns.C + "symbol") == null && usual == null)
             return usual;
         if (ChartModel.Val(own, "symbol") == "none")
             return null;
@@ -199,14 +126,85 @@ public sealed partial class ChartRenderer
     }
 
     /// <summary>The name of the slice of a second pie's points, in the language of the workbook (measured: "Andere").</summary>
-    string? SheetRest(ChartSeries series, int point) =>
-        OnSheet && point >= series.Values.Count && groupOf.TryGetValue(series, out var group) && group.Type == "ofPieChart" ? culture.TwoLetterISOLanguageName == "de" ? "Andere" : "Other" : null;
+    string? RestName(ChartSeries series, int point) =>
+        Classic && point >= series.Values.Count && groupOf.TryGetValue(series, out var group) && group.Type == "ofPieChart" ? culture.TwoLetterISOLanguageName == "de" ? "Andere" : "Other" : null;
+
+    /// <summary>How far from its middle the names around a net stand, for each point of its radius (measured: 1.0403 to 1.042, in PowerPoint and Word alike).</summary>
+    const double NetReach = 1.041;
+
+    /// <summary>The room above and below a net for names of so many lines.</summary>
+    static double NetMargin(TextStyle style, int lines) => LabelHeight(style, lines) + Ascent(style) / 3 - 5.3;
+
+    /// <summary>The last line of a name cut short: as many of its words as leave room for "…", of a single word as many letters.</summary>
+    static string ShortLine(string last, TextStyle style, double room)
+    {
+        while (Width(last + "…", style) > room && last.LastIndexOf(' ') is > 0 and var space)
+            last = last[..space];
+        return ExcelCut(last, style, room) + "…";
+    }
+
+    /// <summary>
+    /// The names around a net in their lines, and its radius. A name is at most a quarter as wide as the plot area, broken
+    /// between its words, a longer word between its letters, and has as many lines as three quarters of the way to the next
+    /// one hold, the last of them with "…" where more would follow. The net leaves room for the widest line at its sides, but
+    /// above and below for one only; for more where names with that room would not fit side by side into nine tenths of
+    /// the way between two of them, unless that made the net less than half as large as the plot area (measured with names of
+    /// one to twelve words around nets of 4, 5, 8 and 12 points, letters of 9, 10 and 14 pt and three sizes of charts: 84 nets
+    /// to a tenth of a point, but for four of the longest names).
+    /// </summary>
+    (List<List<string>> Names, double Radius) NetNames(List<string> labels, TextStyle style, Box outer)
+    {
+        var next = 2 * Math.PI / Math.Max(3, labels.Count);
+        double Beside(double wide) => outer.W / 2 - wide - Ascent(style) / 3 + 3.13;
+        double Below(int lines) => outer.H / 2 - NetMargin(style, lines);
+        var room = Math.Max(1, outer.W / 4);
+        var least = Math.Max(1, outer.H / 4 + 2.15);
+        var high = Math.Max(least, Below(1));
+        if (labels.Max(l => Rows(l, 0.88 * next * high)) is > 1 and var rows && Below(rows) >= least)
+            high = Below(rows);
+        var whole = labels.Select(l => ExcelLines(l, style, room)).ToList();
+        var most = Math.Max(1, (int)LabelRows(style, 0.74 * next * Math.Min(high, Beside(Widest(whole)))));
+        var shown = whole.Select(l => l.Count <= most ? l : [.. l.Take(most - 1), ShortLine(l[most - 1], style, room)]).ToList();
+        return (shown, Math.Max(1, Math.Min(high, Beside(Widest(whole.Select(l => l.Count <= most ? l : [.. l.Take(most - 1)]))))));
+
+        double Widest(IEnumerable<IEnumerable<string>> names) => names.SelectMany(l => l).Select(l => Width(l, style)).DefaultIfEmpty(0).Max();
+
+        // The lines of a name that is broken between its words only.
+        int Rows(string name, double wide)
+        {
+            var (count, at) = (1, "");
+            foreach (var word in name.Split(' ', StringSplitOptions.RemoveEmptyEntries))
+            {
+                if (at.Length > 0 && Width(at + " " + word, style) > wide)
+                    (count, at) = (count + 1, word);
+                else
+                    at = at.Length > 0 ? at + " " + word : word;
+            }
+            return count;
+        }
+    }
+
+    /// <summary>
+    /// A name beside its corner of a net: its lines in the middle of the widest, that beside its place at the net's sides,
+    /// above it at the top and below it at the bottom. "…" is not counted for the middle, and a line above the chart is left
+    /// out (measured).
+    /// </summary>
+    string NetName(List<string> lines, TextStyle style, (double X, double Y) at, double sin, double cos)
+    {
+        double Counted(string l) => Width(l.TrimEnd('…'), style);
+        var (line, wide) = (LineStep(style), lines.Max(Counted));
+        var center = Math.Abs(sin) < 1e-6 ? at.X : sin > 0 ? at.X + wide / 2 : at.X - wide / 2;
+        var first = Math.Abs(sin) >= 1e-6 ? CenteredBaseline(style, at.Y) - (lines.Count - 1) * line / 2
+            : cos > 0 ? at.Y - 2 * LabelRise(style) - Descent(style) - (lines.Count - 1) * line
+            : at.Y + Ascent(style);
+        return string.Concat(lines.Select((l, i) => first + i * line < 0 ? "" : text.Label(l, style, center - Counted(l) / 2, first + i * line)));
+    }
 
     /// <summary>
     /// The lines between the bars of a stacked chart (c:serLines): for each series from where its part of a bar ends to where
     /// it ends in the next that has one, from edge to edge (measured: a blank is passed over, a negative part ends below).
     /// </summary>
-    string SheetSeriesLines(ChartGroup group, XElement lines, AxisLayout category, AxisLayout value)
+    string SeriesLines(ChartGroup group, XElement lines, AxisLayout category, AxisLayout value)
     {
         var outline = lines.Element(Ns.C + "spPr")?.Element(Ns.A + "ln") is { } ln
             ? OutlineReader.Merge([(ln, colors)])
@@ -239,7 +237,7 @@ public sealed partial class ChartRenderer
                 if (before >= 0 && ends[k, before] is { } start)
                 {
                     var (from, to) = (category.Boundary(before + 1) - gap, category.Boundary(i) + gap);
-                    svg.Append(ShapePart(group.Series[k], i, group.Horizontal
+                    svg.Append(Part(group.Series[k], i, group.Horizontal
                         ? Polyline([(start, from), (end, to)], outline, closed: false)
                         : Polyline([(from, start), (to, end)], outline, closed: false)));
                 }
@@ -247,5 +245,16 @@ public sealed partial class ChartRenderer
             }
         }
         return svg.ToString();
+    }
+
+    /// <summary>
+    /// What is drawn in the plot area of a chart without flat axes, over the area's fill and under its outline: a chart in
+    /// space fills its whole room, its axes' labels included, whose ends the outline covers; that of a pie lies under the slices
+    /// (measured: xlsx/print/c-outlines; PowerPoint and Word draw both, too).
+    /// </summary>
+    string Grounded(string drawn, Box plot, bool over = true)
+    {
+        string Ground(bool filled, bool lined) => Area(model.PlotArea?.Element(Ns.C + "spPr"), plot, snap: false, filled: filled, lined: lined);
+        return Ground(true, !over) + drawn + (over ? Ground(false, true) : "");
     }
 }

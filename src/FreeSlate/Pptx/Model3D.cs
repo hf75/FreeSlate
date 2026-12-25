@@ -122,7 +122,7 @@ static class Model3D
     /// <summary>A light's color (am3d:clr), linear like PowerPoint's scRGB.</summary>
     static JsonArray Color(XElement light, ColorContext colors)
     {
-        var color = (colors.ResolveChild(light.Element(Am3d + "clr")) ?? RgbColor.White).ToLinear();
+        var color = (colors.ResolveChild(light.Element(Am3d + "clr")) ?? RgbColor.White).ToLinear(slides: true);
         return new JsonArray(Math.Round(color.R, 6), Math.Round(color.G, 6), Math.Round(color.B, 6));
     }
 }

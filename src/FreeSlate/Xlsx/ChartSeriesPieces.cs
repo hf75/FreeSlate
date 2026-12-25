@@ -65,7 +65,7 @@ public sealed partial class ChartSeries
 
     /// <summary>What a trend line says of itself: its equation, and how well it fits; null where it shows neither.</summary>
     internal string? TrendlineSays(int index, IReadOnlyList<(double X, double Y)> points) =>
-        Pptx.Charts.ChartRenderer.TrendWords(TrendElement(index), [.. points.Select((p, i) => (i, p.X, p.Y))], chart.Sheet.Workbook.Culture.Name.StartsWith("de", StringComparison.OrdinalIgnoreCase) ? CultureInfo.GetCultureInfo("de-DE") : CultureInfo.InvariantCulture);
+        Pptx.Charts.ChartRenderer.TrendWords(TrendElement(index), [.. points.Select((p, i) => (i, p.X, p.Y))], chart.Sheet.Workbook.Culture.Name.StartsWith("de", StringComparison.OrdinalIgnoreCase) ? CultureInfo.GetCultureInfo("de-DE") : CultureInfo.InvariantCulture, chart.Sheet.Workbook.Office2007);
 
     /// <summary>Gives a trend line other settings, its look kept.</summary>
     public void SetTrendline(int index, Trendline line)
@@ -110,7 +110,7 @@ public sealed partial class ChartSeries
         var kind = Array.IndexOf(Amounts, Val(bars, "errValType"));
         return new ErrorBars((ErrorAmount)Math.Max(0, kind), Number(bars, "val") ?? 1)
         {
-            Plus = Val(bars, "errBarType") != "minus", Minus = Val(bars, "errBarType") != "plus", Cap = !Flag(bars, "noEndCap", false),
+            Plus = Val(bars, "errBarType") != "minus", Minus = Val(bars, "errBarType") != "plus", Cap = !chart.Says(bars, "noEndCap"),
             PlusValues = kind == (int)ErrorAmount.Custom ? OwnAmounts(bars.Element(C + "plus")) : null, MinusValues = kind == (int)ErrorAmount.Custom ? OwnAmounts(bars.Element(C + "minus")) : null,
         };
     }

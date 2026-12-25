@@ -95,13 +95,13 @@ public sealed partial class ChartRenderer
                 if (value <= mid)
                 {
                     var t = mid <= MinVal ? 1.0 : Math.Clamp((value - MinVal) / (mid - MinVal), 0, 1);
-                    return RgbColor.Mix(MinColor.ToLinear(), midClr.ToLinear(), t).FromLinear();
+                    return RgbColor.Mix(MinColor.ToLinear(slides: true), midClr.ToLinear(slides: true), t).FromLinear(slides: true);
                 }
                 var t2 = MaxVal <= mid ? 1.0 : Math.Clamp((value - mid) / (MaxVal - mid), 0, 1);
-                return RgbColor.Mix(midClr.ToLinear(), MaxColor.ToLinear(), t2).FromLinear();
+                return RgbColor.Mix(midClr.ToLinear(slides: true), MaxColor.ToLinear(slides: true), t2).FromLinear(slides: true);
             }
             var ratio = Math.Clamp((value - MinVal) / (MaxVal - MinVal), 0, 1);
-            return RgbColor.Mix(MinColor.ToLinear(), MaxColor.ToLinear(), ratio).FromLinear();
+            return RgbColor.Mix(MinColor.ToLinear(slides: true), MaxColor.ToLinear(slides: true), ratio).FromLinear(slides: true);
         }
     }
 

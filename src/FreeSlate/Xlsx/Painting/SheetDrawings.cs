@@ -50,6 +50,9 @@ sealed class SheetDrawings
         /// <summary>How many objects of its group lie beneath it.</summary>
         public int Layer => Among?.First ?? Kept?.Leaf ?? 0;
 
+        /// <summary>Of an object that goes with no cell how far it stands from the sheet's first corner, in EMU; null for any other.</summary>
+        public (long X, long Y)? At { get; init; }
+
         /// <summary>Of a control or an embedded object in a group the place of the group: on a sheet from right to left that is turned, not what lies in it.</summary>
         public Anchor? Group { get; init; }
 
@@ -180,7 +183,7 @@ sealed class SheetDrawings
                 case "absoluteAnchor" when anchor.Element(Xdr + "pos") is { } pos && ext != null:
                     var (column, columnOffset) = Cell(Long(pos, "x"), Grid.Columns, device.ScreenWidth);
                     var (row, rowOffset) = Cell(Long(pos, "y"), Grid.Rows, device.ScreenHeight);
-                    drawings.Anchors.Add(Sized(device, column, columnOffset, row, rowOffset, Long(ext, "cx"), Long(ext, "cy"), shape));
+                    drawings.Anchors.Add(Sized(device, column, columnOffset, row, rowOffset, Long(ext, "cx"), Long(ext, "cy"), shape) with { At = (Long(pos, "x"), Long(pos, "y")) });
                     break;
             }
             if (drawings.Anchors.Count == had)
@@ -434,7 +437,10 @@ sealed class SheetDrawings
     }
 
     /// <summary>The objects as they were rendered last for a window.</summary>
-    readonly Dictionary<Anchor, (double Width, double Height, double Screen, List<SceneItem> Drawn)> shown = new(ReferenceEqualityComparer.Instance);
+    readonly Dictionary<Anchor, (double Width, double Height, double Screen, PatternGrid? Patterns, List<SceneItem> Drawn)> shown = new(ReferenceEqualityComparer.Instance);
+
+    /// <summary>What <see cref="Shown"/> gave last for an object, however large and wherever it was; nothing where it has not been asked for.</summary>
+    public List<SceneItem> ShownBefore(Anchor anchor) => shown.TryGetValue(anchor, out var had) ? had.Drawn : [];
 
     /// <summary>
     /// The items of an anchored object for a window: at a size in points, from the page's corner on, kept until another
@@ -442,13 +448,15 @@ sealed class SheetDrawings
     /// </summary>
     public List<SceneItem> Shown(Anchor anchor, SvgPaint paint, double width, double height, double screen)
     {
-        if (shown.TryGetValue(anchor, out var had) && had.Width == width && had.Height == height && had.Screen == screen)
+        if (shown.TryGetValue(anchor, out var had) && had.Width == width && had.Height == height && had.Screen == screen && (had.Patterns == null || had.Patterns == paint.Patterns))
             return had.Drawn;
+        var patterns = paint.PatternCount;
         Renderer(paint);
         presentation!.Screen = screen;
         // The frame of an embedded object follows the pixels of the screen (see ScreenPainter.Objects).
         var drawn = Render(anchor.Look is { Dash: null } ? anchor with { Look = null } : anchor, paint, 0, 0, width, height);
-        shown[anchor] = (width, height, screen, drawn);
+        // Patterns lie on the pixels of the screen: what has some is drawn anew where it lies elsewhere on them.
+        shown[anchor] = (width, height, screen, paint.PatternCount > patterns ? paint.Patterns : null, drawn);
         return drawn;
     }
 
@@ -461,7 +469,11 @@ sealed class SheetDrawings
         if (renderer is { } made && ReferenceEquals(made.Paint, paint))
             return made.Renderer;
         var package = book.Package;
-        presentation = new PresentationContext(package) { Word = true, Excel = true, Blends = window, Culture = Language(book.Culture) };
+        presentation = new PresentationContext(package)
+        {
+            Word = true, Excel = true, Blends = window, Culture = Language(book.Culture), Glyphs = book.Glyphs, UsedFonts = book.DrawnFonts,
+            Date1904 = book.Date1904, Office2007 = book.Office2007,
+        };
         live.Clear();
         var workbookPart = package.FirstRelationship("/", "officeDocument")?.Target;
         var theme = workbookPart != null && package.FirstRelationship(workbookPart, "theme") is { External: false } themeLink && package.Exists(themeLink.Target)
@@ -499,23 +511,46 @@ sealed class SheetDrawings
         var package = book.Package;
         foreach (var chart in shape.Descendants().Where(e => e.Name == Ns.C + "chart" || e.Name == Charts.ExtendedXml.Cx + "chart"))
         {
-            if (presentation == null || chart.Attribute(Ns.R + "id")?.Value is not { } id || package.Relationship(part, id) is not { External: false } link
-                || !package.Exists(link.Target) || !live.Add(link.Target))
-                continue;
-            try
-            {
-                var chartPart = presentation.Load(link.Target);
-                if (chart.Name == Ns.C + "chart")
-                    ChartValues.Fill(chartPart, sheet);
-                else
-                    ExtendedValues.Fill(chartPart, sheet);
-                if (black)
-                    BlackShapes.Chart(chartPart);
-            }
-            catch (System.Xml.XmlException)
-            {
-            }
+            if (chart.Attribute(Ns.R + "id")?.Value is { } id && package.Relationship(part, id) is { External: false } link)
+                Live(link.Target, chart.Name != Ns.C + "chart");
         }
+    }
+
+    void Live(string chart, bool extended)
+    {
+        if (presentation == null || !book.Package.Exists(chart) || !live.Add(chart))
+            return;
+        try
+        {
+            var chartPart = presentation.Load(chart);
+            if (extended)
+                ExtendedValues.Fill(chartPart, sheet);
+            else
+                ChartValues.Fill(chartPart, sheet);
+            if (black)
+                BlackShapes.Chart(chartPart);
+        }
+        catch (System.Xml.XmlException)
+        {
+        }
+    }
+
+    /// <summary>The scales of a chart's value axes by the ids of those, as the chart is drawn.</summary>
+    internal static IReadOnlyDictionary<int, Pptx.Charts.AxisScale> Scales(Chart chart) => Drawn(chart).Scales;
+
+    /// <summary>The axes of dates of a chart by their ids, with the steps they are drawn with.</summary>
+    internal static IReadOnlyDictionary<int, Pptx.Charts.DateAxis> Calendars(Chart chart) => Drawn(chart).Calendars;
+
+    /// <summary>The square around the net of a radar chart, in points of the chart.</summary>
+    internal static (double X, double Y, double Side)? Net(Chart chart) => Drawn(chart).Net;
+
+    static Pptx.Charts.ChartRenderer Drawn(Chart chart)
+    {
+        var drawings = Of(chart.Sheet, "");
+        var drawn = drawings.Renderer(new SvgPaint()).Chart(chart.Part);
+        drawings.Live(chart.Part, chart.Extended);
+        drawn.Render(Math.Max(1, chart.Drawing.Width), Math.Max(1, chart.Drawing.Height), 0, 0);
+        return drawn;
     }
 
     /// <summary>The spreadsheet drawing's elements renamed into PresentationML, whose shapes they mirror.</summary>

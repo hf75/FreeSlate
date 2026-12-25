@@ -52,17 +52,19 @@ public readonly record struct AxisScale(double Min, double Max, double MajorUnit
         }
         if (unit <= 0 || Max <= Min)
             yield break;
-        var count = (int)Math.Floor((Max - Min) / unit + 1e-9);
+        // The ends are as exact as numbers of their size are: from 99999999.9 to 100000000.1 it is four steps of 0.05.
+        var count = (int)Math.Floor((Max - Min) / unit + Math.Min(1e-3, 1e-9 + (Math.Abs(Min) + Math.Abs(Max)) * 1e-15 / unit));
         for (var i = 0; i <= Math.Min(count, 1000); i++)
-            yield return Clean(Min + i * unit);
+            yield return Clean(Min + i * unit, unit);
     }
+
+    /// <summary>The same for a multiple of a unit, which is zero where it is nothing beside it.</summary>
+    public static double Clean(double value, double unit) => Math.Abs(value) < 1e-9 * unit ? 0 : Clean(value);
 
     /// <summary>Removes floating point noise such as 0.30000000000000004 (rounds to 13 significant digits).</summary>
     public static double Clean(double value)
     {
-        if (Math.Abs(value) < 1e-12)
-            return 0;
-        if (!double.IsFinite(value))
+        if (!double.IsFinite(value) || Math.Abs(value) < 1e-290)
             return value;
         // Math.Round takes 0 to 15 decimals; values below 0.001 or from 10^13 on round at a power of ten instead.
         var digits = 12 - (int)Math.Floor(Math.Log10(Math.Abs(value)));
@@ -82,21 +84,23 @@ public static class AxisScaling
 {
     /// <param name="headroom">Whether the maximum gets 5 % headroom (flat charts; 3D charts do without).</param>
     /// <param name="powers">How many powers a logarithmic scale has room to mark; where there are more it marks every second, third, …</param>
-    public static AxisScale Compute(double dataMin, double dataMax, ChartAxis axis, int maxIntervals, bool percent = false, bool headroom = true, double powers = double.MaxValue)
+    /// <param name="points">Whether the axis is one of points with x and y, which begins as close below the lowest as it ends above the highest.</param>
+    /// <param name="bubbles">The share of the range by which bubbles reach beyond their middles (see <see cref="Bubbles"/>), 0 for all other kinds.</param>
+    public static AxisScale Compute(double dataMin, double dataMax, ChartAxis axis, int maxIntervals, bool percent = false, bool headroom = true, double powers = double.MaxValue,
+        bool points = false, double bubbles = 0) => Compute(dataMin, dataMax, axis, _ => maxIntervals, percent, headroom, powers, points, bubbles);
+
+    /// <param name="maxIntervals">How many intervals the axis has room for by the largest value on it with the room above it.</param>
+    internal static AxisScale Compute(double dataMin, double dataMax, ChartAxis axis, Func<double, int> maxIntervals, bool percent = false, bool headroom = true, double powers = double.MaxValue,
+        bool points = false, double bubbles = 0)
     {
         if (axis.LogBase is { } logBase and > 1)
-            return Logarithmic(dataMin, dataMax, axis, logBase, powers);
+            return Logarithmic(dataMin, dataMax, axis, logBase, powers, bubbles);
 
-        if (percent)
-        {
-            // 100 % stacked: exactly 0 … 100 % (or −100 %), without headroom.
-            var pMin = axis.Min ?? (dataMin < -1e-12 ? -1 : 0);
-            var pMax = axis.Max ?? (dataMax > 1e-12 || pMin == 0 ? 1 : 0);
-            var pMajor = axis.MajorUnit is { } m and > 0 ? m : NiceUnit(pMax - pMin, Math.Max(1, maxIntervals));
-            return new AxisScale(pMin, pMax, pMajor, axis.MinorUnit is { } n and > 0 ? n : pMajor / 5);
-        }
+        // 100 % stacked: nothing stands above the whole.
+        headroom &= !percent;
         if (double.IsInfinity(dataMin) || double.IsInfinity(dataMax) || double.IsNaN(dataMin) || double.IsNaN(dataMax))
             (dataMin, dataMax) = (0, 1);
+        var (least, most) = (dataMin, dataMax);
         if (dataMin == dataMax)
         {
             if (dataMax == 0) (dataMin, dataMax, headroom) = (0, 1, false);
@@ -104,29 +108,43 @@ public static class AxisScaling
             else dataMax = 0;
         }
 
-        // The minimum: zero unless all values are positive and close together (or all negative).
+        // The minimum: zero unless all values are positive and close together (or all negative). Where they are close, the axis
+        // begins half their range below them, that of points 5 % (measured in Excel: 240 of 240 ranges of all sizes and signs
+        // for each of eight kinds). An end that is said counts as the last value there.
+        var near = bubbles > 0 ? 0 : points ? 0.05 : 0.5;
         double lo = dataMin, hi = dataMax;
         if (axis.Min is { } fixedMin) lo = fixedMin;
-        else if (dataMin >= 0) lo = dataMax - dataMin > dataMax / 6 ? 0 : dataMin - (dataMax - dataMin) / 2;
+        else if (dataMin >= 0) lo = (axis.Max ?? dataMax) is var highest && highest - dataMin > highest / 6 ? 0 : dataMin - (highest - dataMin) * near;
         if (axis.Max is { } fixedMax) hi = fixedMax;
-        else if (dataMax <= 0) hi = dataMax - dataMin > -dataMin / 6 ? 0 : dataMax + (dataMax - dataMin) / 2;
+        else if (dataMax <= 0) hi = (axis.Min ?? dataMin) is var lowest && dataMax - lowest > -lowest / 6 ? 0 : dataMax + (dataMax - lowest) * near;
 
-        // Headroom of 5 % of the range on the open ends.
+        // Headroom of 5 % of the range on the open ends; that of bubbles counts from the values themselves, not from zero.
         var range = Math.Max(hi - lo, Math.Abs(hi) * 1e-9 + 1e-300);
-        var top = axis.Max == null && hi > 0 && headroom ? hi + 0.05 * range : hi;
-        var bottom = axis.Min == null && lo < 0 && dataMin < 0 && headroom ? lo - 0.05 * range : lo;
+        var top = axis.Max != null ? hi : bubbles > 0 ? Math.Max(hi, most + bubbles * range) : hi > 0 && headroom ? hi + 0.05 * range : hi;
+        var bottom = axis.Min != null ? lo : bubbles > 0 ? Math.Min(lo, least - bubbles * range) : lo < 0 && dataMin < 0 && headroom ? lo - 0.05 * range : lo;
+        // An end said beyond all values has the other one as far from it as zero is (measured: 11 and values up to 10 give 11 … 23
+        // by 2, -5 as the maximum of values from 2 on -10 … -5 by 0.5), a unit away where the unit is said.
+        if (hi <= lo && (axis.Min == null || axis.Max == null))
+        {
+            if (axis.Min is { } first)
+                top = axis.MajorUnit is { } step and > 0 ? first + step : first == 0 ? 1 : first + Math.Abs(first);
+            else if (axis.Max is { } last)
+                bottom = axis.MajorUnit is { } step and > 0 ? last - step : last == 0 ? -1 : last - Math.Abs(last);
+        }
 
-        var major = axis.MajorUnit is { } fixedMajor and > 0 ? fixedMajor : NiceUnit(top - bottom, Math.Max(1, maxIntervals));
-        // With a fixed maximum and an automatic minimum the ticks count down from the maximum (measured: a maximum of
-        // 700000 and data down to -479325 give -700000 … 700000 by 200000).
+        var major = axis.MajorUnit is { } fixedMajor and > 0 ? fixedMajor : NiceUnit(top - bottom, Math.Max(1, maxIntervals(top)));
+        // Where one end is said and the other automatic, the ticks count from the one said (measured: a maximum of 700000 and
+        // data down to -479325 give -700000 … 700000 by 200000; in Excel a minimum of 7 and data up to 100 give 7 … 107 by 10).
         var min = axis.Min ?? (axis.Max is { } ceiling
             ? ceiling - Math.Ceiling(AxisScale.Clean((ceiling - bottom) / major)) * major
             : Math.Floor(AxisScale.Clean(bottom / major)) * major);
-        var max = axis.Max ?? Math.Ceiling(AxisScale.Clean(top / major)) * major;
-        if (axis.Min == null && dataMin >= 0 && min < 0) min = 0;
+        var max = axis.Max ?? (axis.Min is { } floor
+            ? floor + Math.Ceiling(AxisScale.Clean((top - floor) / major)) * major
+            : Math.Ceiling(AxisScale.Clean(top / major)) * major);
+        if (axis.Min == null && axis.Max == null && dataMin >= 0 && min < 0 && bubbles <= 0) min = 0;
         if (max <= min) max = min + major;
         var minor = axis.MinorUnit is { } fixedMinor and > 0 ? fixedMinor : major / 5;
-        return new AxisScale(AxisScale.Clean(min), AxisScale.Clean(max), major, minor);
+        return new AxisScale(AxisScale.Clean(min, major), AxisScale.Clean(max, major), major, minor);
     }
 
     /// <summary>The smallest 1, 2 or 5 × 10ⁿ step that divides <paramref name="range"/> into at most <paramref name="maxIntervals"/> parts.</summary>
@@ -144,8 +162,15 @@ public static class AxisScaling
         return AxisScale.Clean(10 * power);
     }
 
+    /// <summary>
+    /// The share of the range of the values by which the axes of bubbles reach beyond their middles, at a bubble scale (1 for
+    /// 100 %), however large each bubble is, the chart or the axis: 0.165 of the scale (measured in Excel: 1,600 of 1,600
+    /// axes of two bubbles at five scales in four sizes of the chart, 480 of 480 of other values).
+    /// </summary>
+    public static double Bubbles(double scale) => 0.165 * scale;
+
     /// <summary>The powers around the data, and always 1 (measured in Excel: vbaexcel3/12, Powers: data from 1000 on begin at 1, data up to 0.004 end there).</summary>
-    static AxisScale Logarithmic(double dataMin, double dataMax, ChartAxis axis, double logBase, double powers)
+    static AxisScale Logarithmic(double dataMin, double dataMax, ChartAxis axis, double logBase, double powers, double bubbles)
     {
         dataMin = dataMin > 0 ? dataMin : 1;
         dataMax = Math.Max(dataMax, dataMin);
@@ -153,6 +178,9 @@ public static class AxisScaling
         var min = axis.Min is > 0 and var least ? least : Math.Min(1, Math.Pow(logBase, Math.Floor(Math.Log(dataMin, logBase) + 1e-9)));
         var max = axis.Max ?? Math.Max(1, Math.Pow(logBase, Math.Ceiling(Math.Log(dataMax, logBase) - 1e-9)));
         if (max <= min) max = min * logBase;
+        // Excel mixes the values with their logarithms for bubbles (measured: values up to 1000 end at 997495, up to 50 at 4833).
+        if (bubbles > 0 && axis.Max == null && Math.Log(max, logBase) is var end && max * (dataMax - end + bubbles * (end - Math.Log(min, logBase))) is var odd && odd > min)
+            max = odd;
         var major = axis.MajorUnit ?? Math.Pow(logBase, Math.Clamp(Math.Ceiling(Math.Log(max / min, logBase) / Math.Max(1, powers) - 1e-9), 1, 300));
         return new AxisScale(min, max, major, axis.MinorUnit ?? major, logBase);
     }

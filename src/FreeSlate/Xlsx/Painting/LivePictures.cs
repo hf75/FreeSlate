@@ -86,7 +86,7 @@ static class LivePictures
     public static byte[]? Image(Worksheet home, string reference, LiveNesting? within = null, bool paper = false)
     {
         var keeps = new List<object>();
-        if (Cells(home, reference, new SvgPaint(), within, keeps, paper) is not var (items, width, height) || width < 1 || height < 1)
+        if (Cells(home, reference, new SvgPaint { CenteredCircles = paper, FocusPoints = paper }, within, keeps, paper) is not var (items, width, height) || width < 1 || height < 1)
             return null;
         var image = MetafileWriter.Write(items, width * 0.75, height * 0.75);
         GC.KeepAlive(keeps);

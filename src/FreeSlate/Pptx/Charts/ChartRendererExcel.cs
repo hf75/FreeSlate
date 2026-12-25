@@ -90,21 +90,73 @@ public sealed partial class ChartRenderer
     /// <summary>
     /// The letters of a label on a fill: the gray that stands out from it ten to one, darker than a light fill, lighter than a
     /// dark one (measured in the luminance of WCAG 2: 2D2D2D on 00FF00, 1F1F1F on FFC000, 131313 on 92D050, FAFAFA on 404040,
-    /// white on all fills between, A5A5A5 and 00B0F0 among them).
+    /// FEFEFE on all fills between, A5A5A5 and 00B0F0 among them). Gradients and patterns of any color count as white
+    /// (measured: 424242 on them all in the styles 382, 384, 387, 398 and 425).
     /// </summary>
     static TextStyle ExcelOn(TextStyle style, Fill fill)
     {
-        if (Fill.MainColor(fill) is not { } color)
+        if (fill is NoFill)
             return style;
+        var color = fill is SolidFill solid ? solid.Color : RgbColor.White;
         static double Linear(double v) => v <= 0.04045 ? v / 12.92 : Math.Pow((v + 0.055) / 1.055, 2.4);
         var ground = 0.2126 * Linear(color.R) + 0.7152 * Linear(color.G) + 0.0722 * Linear(color.B) + 0.05;
         var light = Math.Clamp(ground >= 0.5 ? ground / 10 - 0.05 : ground * 10 - 0.05, 0, 1);
-        var gray = light <= 0.0031308 ? light * 12.92 : 1.055 * Math.Pow(light, 1 / 2.4) - 0.055;
+        var gray = Math.Min(254 / 255.0, light <= 0.0031308 ? light * 12.92 : 1.055 * Math.Pow(light, 1 / 2.4) - 0.055);
         return style with { Color = new RgbColor(gray, gray, gray, style.Color.A) };
     }
 
     /// <summary>Whether a text's letters have a color of their own, which they keep on every fill (measured: red ones, and even gray 595959, on blue bars).</summary>
     static bool ExcelColored(XElement? txPr) => ExcelLetters(txPr)?.Elements().Any(e => e.Name.LocalName.EndsWith("Fill", StringComparison.Ordinal)) == true;
+
+    /// <summary>
+    /// The room around the letters of a label in points: what its own properties or those of the style part say, none where
+    /// neither does (measured: the names in the cells of a treemap stand 3 pt further in and 1.5 pt higher in the styles 410
+    /// and 417, whose parts say so, than in 412, 413 and 415, whose do not).
+    /// </summary>
+    (double Left, double Top, double Right, double Bottom) ExcelInsets(XElement? txPr)
+    {
+        var (own, styled) = (txPr?.Element(Ns.A + "bodyPr"), chartStyle?.Element(Ns.Cs + "dataLabel")?.Element(Ns.Cs + "bodyPr"));
+        double Of(string name) => long.TryParse(own?.Str(name) ?? styled?.Str(name), NumberStyles.Integer, CultureInfo.InvariantCulture, out var emu) ? emu / Units.EmuPerPoint : 0;
+        return (Of("lIns"), Of("tIns"), Of("rIns"), Of("bIns"));
+    }
+
+    /// <summary>The ground of the legend, around its entries (measured in the styles 408 and 417).</summary>
+    static Box ExcelLegendGround(Box entries) => new(entries.X - 8.03, entries.Y - 4.9, entries.W + 12.78, entries.H + 9.8);
+
+    readonly Dictionary<RgbColor, string?> shades = [];
+
+    /// <summary>
+    /// The shape of a point with the effects its style gives it in the color of its place (measured: the shadow within the
+    /// patterns of 367, 382, 396, 418 and 423, under the outline of 382 and 418).
+    /// </summary>
+    string ExcelShaded(Fill fill, Outline? outline, RgbColor place, Func<Fill, Outline?, string> draw)
+    {
+        if (!Excel || chartStyle?.Element(Ns.Cs + "dataPoint")?.Element(Ns.Cs + "spPr")?.Element(Ns.A + "effectLst") is not { } said)
+            return draw(fill, outline);
+        if (!shades.TryGetValue(place, out var id))
+            shades[place] = id = SvgEffects.Filter(said, colors.WithPlaceholder(place), width * PxPerPt, height * PxPerPt, defs);
+        if (id == null)
+            return draw(fill, outline);
+        var apart = outline is { Visible: true } && said.Element(Ns.A + "innerShdw") != null;
+        var (shape, line) = (draw(fill, apart ? null : outline), apart ? draw(Fill.None, outline) : "");
+        if (together == null)
+            return Shaded(id, shape, line);
+        var first = !together.TryGetValue(place, out var all);
+        if (first)
+            together[place] = all = ($"\u0001{together.Count}\u0002", id, new StringBuilder(), new StringBuilder());
+        all.Shapes.Append(shape);
+        all.Lines.Append(line);
+        return first ? all.Mark : "";
+    }
+
+    static string Shaded(string filter, string shapes, string lines) => $"<g filter=\"url(#{filter})\">{shapes}</g>{lines}";
+
+    /// <summary>
+    /// The bars of each color while they are drawn, and the mark that stands for them in the markup: Excel shades them as one
+    /// (measured: the columns of a histogram of the style 367, which touch, have no shadow between them, and Excel's pages
+    /// hold the bars of a waterfall of 396 as one picture).
+    /// </summary>
+    Dictionary<RgbColor, (string Mark, string Filter, StringBuilder Shapes, StringBuilder Lines)>? together;
 
     /// <summary>The baseline of a line of letters centered on a place.</summary>
     static double ExcelCentered(TextStyle style, double center) => center + (Ascent(style) - Descent(style)) / 2;
@@ -115,8 +167,51 @@ public sealed partial class ChartRenderer
     /// histogram (measured at 100 % with a waterfall, a funnel and a histogram; the boxes of box charts are not measured
     /// there). The cells of a treemap have their edges between the pixels, too (measured at 75, 100 and 130 %).
     /// </summary>
-    string ExcelBar(Box box, Fill fill, Outline? outline, bool middle = false) =>
-        Rect(slide.Presentation.Screen == 0 || middle ? box : InnerPixels(box), fill, outline, snap: slide.Presentation.Screen != 0);
+    string ExcelBar(Box box, Fill fill, Outline? outline, bool middle = false)
+    {
+        var at = slide.Presentation.Screen == 0 || middle ? box : InnerPixels(box);
+        Box? together = null;
+        if (shaded != null && !middle && fill is GradientFill && Fill.MainColor(fill) is { } color)
+        {
+            var had = shaded.TryGetValue(color, out var before);
+            together = had ? before : null;
+            if (gathering)
+                shaded[color] = had ? new Box(Math.Min(before.X, at.X), Math.Min(before.Y, at.Y), Math.Max(before.Right, at.Right) - Math.Min(before.X, at.X), Math.Max(before.Bottom, at.Bottom) - Math.Min(before.Y, at.Y)) : at;
+        }
+        return Rect(at, fill, outline, snap: slide.Presentation.Screen != 0, over: together);
+    }
+
+    /// <summary>The room the bars with a gradient take together, by the color of that, while they are drawn.</summary>
+    Dictionary<RgbColor, Box>? shaded;
+
+    /// <summary>Whether that room is still being gathered.</summary>
+    bool gathering;
+
+    /// <summary>
+    /// Bars, whose gradients run over all of a color together, not over each (measured with waterfalls, funnels and
+    /// histograms in the styles 369, 398, 399, 425 and 426: the lowest bar begins where the highest ends).
+    /// </summary>
+    string ExcelBars(Func<string> draw)
+    {
+        if (!Excel)
+            return draw();
+        (shaded, gathering, together) = ([], true, []);
+        var before = defs.Length;
+        var drawn = draw();
+        gathering = false;
+        if (shaded.Count > 0)
+        {
+            defs.Length = before;
+            shades.Clear();
+            effects.Clear();
+            together.Clear();
+            drawn = draw();
+        }
+        foreach (var (mark, filter, shapes, lines) in together.Values)
+            drawn = drawn.Replace(mark, Shaded(filter, shapes.ToString(), lines.ToString()), StringComparison.Ordinal);
+        (shaded, together) = (null, null);
+        return drawn;
+    }
 
     /// <summary>The pixels of the window that lie in a box whole, one at least.</summary>
     Box InnerPixels(Box box)
@@ -414,7 +509,7 @@ public sealed partial class ChartRenderer
                 svg.Append(text.Label(label, own, x, layout.Axis.Horizontal ? plot.Bottom + ExcelLabelGap + Ascent(own) : ExcelCentered(own, places[i])));
             }
             if (!layout.Axis.Horizontal && layout.Labels.Count > 0)
-                svg.Append(UnitLabelMarkup(layout, layout.Axis.Position == "r" ? plot.Right : plot.X));
+                svg.Append(ExUnitLabel(layout, layout.Axis.Position == "r" ? plot.Right : plot.X));
             return svg.ToString();
         }
         if (!excelNames.TryGetValue(layout, out var fitted))
@@ -472,6 +567,8 @@ public sealed partial class ChartRenderer
     {
         var lines = label.Text.Split('\n');
         var (wide, high) = (lines.Max(l => Width(l, label.Style)), lines.Length * LineHeight(label.Style));
+        var letters = wide;
+        (wide, high) = (wide + label.Insets.Left + label.Insets.Right, high + label.Insets.Top + label.Insets.Bottom);
         var y = label.Pos switch
         {
             "ctr" => (bar.Y + bar.Bottom - high) / 2,
@@ -481,7 +578,7 @@ public sealed partial class ChartRenderer
         };
         (var x, y) = ExcelWithin(plot, bar.X + (bar.W - wide) / 2, y, wide, high);
         var covered = Math.Max(0, Math.Min(bar.Right, x + wide) - Math.Max(bar.X, x)) * Math.Max(0, Math.Min(bar.Bottom, y + high) - Math.Max(bar.Y, y));
-        return ExcelLabel(lines, covered > wide * high / 2 && !label.Colored ? ExcelOn(label.Style, fill) : label.Style, label.SpPr, x, y, wide);
+        return ExcelLabel(lines, covered > wide * high / 2 && !label.Colored ? ExcelOn(label.Style, fill) : label.Style, label.SpPr, x, y, letters, label.Insets);
     }
 
     /// <summary>
@@ -495,10 +592,11 @@ public sealed partial class ChartRenderer
     string ExcelLabelBox(XElement? look, Box box) =>
         look != null && (FillReader.FindFill(look) != null || look.Element(Ns.A + "ln") != null) ? Area(new XElement(Ns.C + "spPr", look.Elements()), box, snap: false) : "";
 
-    /// <summary>The lines of a label, centered in its width, on its box.</summary>
-    string ExcelLabel(IReadOnlyList<string> lines, TextStyle style, XElement? look, double x, double y, double wide)
+    /// <summary>The lines of a label, centered in their width, on its box, which is as much larger as its insets say.</summary>
+    string ExcelLabel(IReadOnlyList<string> lines, TextStyle style, XElement? look, double x, double y, double wide, (double Left, double Top, double Right, double Bottom) insets = default)
     {
-        var svg = new StringBuilder(ExcelLabelBox(look, new Box(x, y, wide * ExcelTextRest, lines.Count * LineHeight(style))));
+        var svg = new StringBuilder(ExcelLabelBox(look, new Box(x, y, wide * ExcelTextRest + insets.Left + insets.Right, lines.Count * LineHeight(style) + insets.Top + insets.Bottom)));
+        (x, y) = (x + insets.Left, y + insets.Top);
         foreach (var line in lines)
         {
             svg.Append(text.Label(line, style, x + (wide - Width(line, style)) / 2, y + Ascent(style)));
@@ -550,9 +648,10 @@ public sealed partial class ChartRenderer
         {
             if (ResolveExDataLabel(labels, first + index, series.Name, name, number, format, "r", defaultShowValue: true, defaultShowCategory: false, displayUnit: DisplayUnit(value.Axis)) is not { } label)
                 return;
-            var (wide, high) = (Width(label.Text, label.Style), LineHeight(label.Style));
-            var (x, y) = ExcelWithin(plot, label.Pos == "l" ? center - reach - wide : center + reach, value.Map(number) - high / 2, wide, high);
-            svg.Append(ExcelLabel([label.Text], label.Style, label.SpPr, x, y, wide));
+            var letters = Width(label.Text, label.Style);
+            var (wide, high) = (letters + label.Insets.Left + label.Insets.Right, LineHeight(label.Style) + label.Insets.Top + label.Insets.Bottom);
+            var (x, y) = ExcelWithin(plot, label.Pos switch { "l" => center - reach - wide, "r" => center + reach, _ => center - wide / 2 }, value.Map(number) - high / 2, wide, high);
+            svg.Append(ExcelLabel([label.Text], label.Style, label.SpPr, x, y, letters, label.Insets));
         }
         if (labels == null)
             return "";
@@ -572,10 +671,15 @@ public sealed partial class ChartRenderer
         return svg.ToString();
     }
 
-    /// <summary>The lines of a box: its color at 80 %, that of its place among the series also where another is given to it.</summary>
+    /// <summary>
+    /// The lines of a box: its color at 80 %, that of its place among the series also where another is given to it, unless
+    /// its style has another line or leaves the box empty (measured: 407 and 409 in the color itself, 372 in black).
+    /// </summary>
     Outline ExcelBoxLine(int index)
     {
         var color = AutoColor(index);
+        if (StyledOutline("dataPoint", color) is { Visible: true } styled && (styled.Fill is not SolidFill line || line.Color != color || StyledFill("dataPoint", color) is NoFill))
+            return styled;
         return new Outline(9525, new SolidFill(new RgbColor(color.R * 0.8, color.G * 0.8, color.B * 0.8, color.A)), "solid", "flat", "miter", 8, "sng");
     }
 
@@ -584,13 +688,15 @@ public sealed partial class ChartRenderer
     /// <summary>The label of a part of a treemap or a sunburst.</summary>
     /// <param name="Colored">Whether its letters have a color of their own.</param>
     /// <param name="Look">The look of its box.</param>
-    sealed record ExcelPartLabel(string Text, TextStyle Style, bool Colored, XElement? Look);
+    /// <param name="Insets">The room around its letters.</param>
+    sealed record ExcelPartLabel(string Text, TextStyle Style, bool Colored, XElement? Look, (double Left, double Top, double Right, double Bottom) Insets);
 
     /// <summary>How the parts of a treemap or a sunburst look.</summary>
     /// <param name="Banner">The fill of a branch's banner; null for the usual gray.</param>
     /// <param name="Dressed">Whether a part has a look, of its own or of the branch it belongs to: those stand over the others with their lines.</param>
+    /// <param name="Place">The color of the place of its branch.</param>
     /// <param name="Reach">How far the parts reach over the plot's room: 0.75 pt; a line said for any of them takes half its width of that, which goes for the first 0.42 pt.</param>
-    sealed record ExcelParts(Func<HierarchyNode, Fill> Fill, Func<HierarchyNode, Fill?> Banner, Func<HierarchyNode, Outline> Border, Func<HierarchyNode, bool> Dressed, Func<HierarchyNode, ExcelPartLabel?> Label, double Reach);
+    sealed record ExcelParts(Func<HierarchyNode, Fill> Fill, Func<HierarchyNode, Fill?> Banner, Func<HierarchyNode, Outline> Border, Func<HierarchyNode, bool> Dressed, Func<HierarchyNode, ExcelPartLabel?> Label, Func<HierarchyNode, RgbColor> Place, double Reach);
 
     /// <summary>
     /// The branches of names in several columns: a cell without a name stands for the one above it, a name begins its branch
@@ -711,7 +817,7 @@ public sealed partial class ChartRenderer
         var svg = new StringBuilder();
         var dressed = new StringBuilder();
         var names = new StringBuilder();
-        void Cell(HierarchyNode node, Box box, Fill fill) => (parts.Dressed(node) ? dressed : svg).Append(Rect(box, fill, parts.Border(node), snap: false));
+        void Cell(HierarchyNode node, Box box, Fill fill) => (parts.Dressed(node) ? dressed : svg).Append(ExcelShaded(fill, parts.Border(node), parts.Place(node), (f, o) => Rect(box, f, o, snap: false)));
         void Lay(HierarchyNode node, Box box)
         {
             if (node.Children.Count == 0)
@@ -743,22 +849,23 @@ public sealed partial class ChartRenderer
                 return;
             var style = label.Style;
             var line = LineHeight(style);
-            var room = box.W - 7.3;
+            var (roomLeft, roomTop, roomRight, roomBottom) = label.Insets;
+            var room = box.W - 7.3 - roomLeft - roomRight;
             var lines = label.Text.Split('\n').SelectMany(part => ExcelLines(part.Length == 0 ? " " : part, style, room)).ToList();
-            var most = Math.Max(1, (int)Math.Min(1000, Math.Floor((cuts ? box.H - 7.5 : box.H) / line + 1e-6)));
-            var fits = lines.Count * line + 7.5 <= box.H;
+            var most = Math.Max(1, (int)Math.Min(1000, Math.Floor((cuts ? box.H - 7.5 - roomTop - roomBottom : box.H) / line + 1e-6)));
+            var fits = lines.Count * line + 7.5 + roomTop + roomBottom <= box.H;
             if (lines.Count > most)
             {
                 lines = [.. lines.Take(most - 1), cuts ? ExcelCut(lines[most - 1], style, room) + "…" : lines[most - 1]];
             }
             var high = lines.Count * line;
-            var y = fits && below ? box.Bottom - 3.75 - high : fits || !cuts ? box.Y + 3.75 : box.Y + (box.H - high) / 2;
+            var y = fits && below ? box.Bottom - 3.75 - roomBottom - high : fits || !cuts ? box.Y + 3.75 + roomTop : box.Y + (box.H - high) / 2;
             // Lines stand in the middle of the widest; one letter with its "…" may reach over the room, but begins with it.
             var wide = Math.Min(room, lines.Max(l => Width(l, style)));
-            names.Append(ExcelLabelBox(label.Look, new Box(box.X + 3.75, y, wide * ExcelTextRest, high)));
+            names.Append(ExcelLabelBox(label.Look, new Box(box.X + 3.75, y - roomTop, wide * ExcelTextRest + roomLeft + roomRight, high + roomTop + roomBottom)));
             foreach (var part in lines)
             {
-                names.Append(text.Label(part, style, box.X + 3.75 + Math.Max(0, wide - Width(part, style)) / 2, y + Ascent(style)));
+                names.Append(text.Label(part, style, box.X + 3.75 + roomLeft + Math.Max(0, wide - Width(part, style)) / 2, y + Ascent(style)));
                 y += line;
             }
         }
@@ -771,7 +878,8 @@ public sealed partial class ChartRenderer
     /// last first; a branch with a value of its own begins with it, without a part in the next ring. The names run along the
     /// ray through the middle of their part in letters that stand out from it (see ExcelOn), wrapped in the ring's width, and
     /// are left out where the part is not half as high again there as their lines (measured across the ray for one to four
-    /// lines: 16.6 pt for one of 10.99 pt, 12.9 to 13.0 pt for one of 8.55 pt, 22.1 to 22.3 pt for one of 14.65 pt).
+    /// lines: 16.6 pt for one of 10.99 pt, 12.9 to 13.0 pt for one of 8.55 pt, 22.1 to 22.3 pt for one of 14.65 pt; the room
+    /// a style keeps above and below them counts as they do).
     /// </summary>
     string ExcelSunburst(HierarchyNode root, Box plot, ExcelParts parts)
     {
@@ -793,20 +901,20 @@ public sealed partial class ChartRenderer
             {
                 var share = sweep * child.Size / node.Size;
                 var (inner, outer) = (ring * child.Depth, ring * (child.Depth + 1));
-                var ground = parts.Fill(child);
-                (parts.Dressed(child) ? dressed : svg).Append($"<path d=\"{Slice(cx, cy, outer, inner, angle, share)}\"{paint.Fill(ground, 0, 0, defs)}{paint.Stroke(parts.Border(child), 0, 0, defs)}/>");
+                var (ground, at) = (parts.Fill(child), angle);
+                (parts.Dressed(child) ? dressed : svg).Append(ExcelShaded(ground, parts.Border(child), parts.Place(child), (f, o) => SlicePath(f, o, cx, cy, outer, inner, at, share)));
                 if (parts.Label(child) is { } label && !string.IsNullOrWhiteSpace(label.Text))
                 {
                     var style = label.Colored ? label.Style : ExcelOn(label.Style, ground);
-                    var lines = label.Text.Split('\n').SelectMany(part => ExcelLines(part.Length == 0 ? " " : part, style, ring - 0.75)).ToList();
-                    var (middle, high) = ((inner + outer) / 2, lines.Count * LineHeight(style));
-                    if (share >= 180 || 1.5 * ExcelTextRest * high <= 2 * middle * Math.Tan(share * Math.PI / 360))
+                    var lines = label.Text.Split('\n').SelectMany(part => ExcelLines(part.Length == 0 ? " " : part, style, ring - 0.75 - label.Insets.Left - label.Insets.Right)).ToList();
+                    var (middle, high, around) = ((inner + outer) / 2, lines.Count * LineHeight(style), label.Insets.Top + label.Insets.Bottom);
+                    if (share >= 180 || 1.5 * (ExcelTextRest * high + around) <= 2 * middle * Math.Tan(share * Math.PI / 360))
                     {
                         var degrees = angle + share / 2;
                         var radians = degrees * Math.PI / 180;
                         var wide = lines.Max(l => Width(l, style));
                         names.Append($"<g transform=\"translate({Px(cx + Math.Sin(radians) * middle)} {Px(cy - Math.Cos(radians) * middle)}) rotate({Units.Css(degrees <= 180 ? degrees - 90 : degrees - 270)})\">")
-                            .Append(ExcelLabel(lines, style, label.Look, -wide / 2, -high / 2, wide)).Append("</g>");
+                            .Append(ExcelLabel(lines, style, label.Look, -(wide + label.Insets.Left + label.Insets.Right) / 2, -(high + around) / 2, wide, label.Insets)).Append("</g>");
                     }
                 }
                 Draw(child, angle, share);

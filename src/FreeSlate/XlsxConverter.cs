@@ -26,6 +26,8 @@ public static class XlsxConverter
         .page:target{margin:0}
         .page>svg{position:absolute;left:0;top:0;overflow:visible}
         .page text{white-space:pre;font-variant-ligatures:none}
+        .page text.sel{fill-opacity:0}
+        .glyphs{position:absolute;left:0;top:0}
         @media print{body{background:none}.page{margin:0;break-after:page}}
         """;
 
@@ -43,7 +45,12 @@ public static class XlsxConverter
         bool ignorePrintAreas = false, DateTime? printed = null)
     {
         using var book = Opened(xlsxPath, password, culture);
-        var full = Path.GetFullPath(xlsxPath);
+        return Scenes(book, xlsxPath, sheet, ignorePrintAreas, printed);
+    }
+
+    static List<PageScene> Scenes(Workbook book, string path, string? sheet, bool ignorePrintAreas, DateTime? printed)
+    {
+        var full = Path.GetFullPath(path);
         return WorkbookPrint.Scenes(book, Path.GetFileName(full), (Path.GetDirectoryName(full) ?? "") + Path.DirectorySeparatorChar, printed ?? DateTime.Now,
             sheet, ignorePrintAreas);
     }
@@ -57,12 +64,13 @@ public static class XlsxConverter
     public static string ToHtml(string xlsxPath, string? password = null, CultureInfo? culture = null, string? sheet = null,
         bool ignorePrintAreas = false, DateTime? printed = null, double paperExtra = 0)
     {
-        return Html(ToScenes(xlsxPath, password, culture, sheet, ignorePrintAreas, printed), Path.GetFileNameWithoutExtension(xlsxPath), paperExtra);
+        using var book = Opened(xlsxPath, password, culture);
+        return Html(book, Scenes(book, xlsxPath, sheet, ignorePrintAreas, printed), Path.GetFileNameWithoutExtension(xlsxPath), paperExtra);
     }
 
     /// <summary>The HTML document of the pages an open workbook prints, as it is now (see <see cref="Workbook.Pages"/>).</summary>
     public static string ToHtml(Workbook book, string? sheet = null, bool ignorePrintAreas = false, DateTime? printed = null) =>
-        Html(book.Pages(sheet, ignorePrintAreas, printed), Path.GetFileNameWithoutExtension(book.FileName) is { Length: > 0 } name ? name : book.ActiveSheet.Name, 0);
+        Html(book, book.Pages(sheet, ignorePrintAreas, printed), Path.GetFileNameWithoutExtension(book.FileName) is { Length: > 0 } name ? name : book.ActiveSheet.Name, 0);
 
     /// <summary>Writes the HTML document of a workbook's printed pages to a file.</summary>
     /// <inheritdoc cref="ToScenes"/>
@@ -80,7 +88,7 @@ public static class XlsxConverter
         return book;
     }
 
-    static string Html(List<PageScene> scenes, string title, double paperExtra)
+    static string Html(Workbook book, List<PageScene> scenes, string title, double paperExtra)
     {
         var body = new StringBuilder();
         var papers = new SortedDictionary<string, (double Width, double Height)>(StringComparer.Ordinal);
@@ -92,6 +100,7 @@ public static class XlsxConverter
             foreach (var item in scene.Items)
                 Families(item, families);
         }
+        families.UnionWith(book.DrawnFonts);
         var paperCss = new StringBuilder();
         foreach (var (name, (width, height)) in papers)
             paperCss.Append($"@page {name}{{size:{Units.Css(width + paperExtra)}pt {Units.Css(height + paperExtra)}pt;margin:0}}.{name}{{page:{name}}}\n");
@@ -99,6 +108,7 @@ public static class XlsxConverter
         html.Append("<!DOCTYPE html>\n<html>\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">\n");
         html.Append($"<title>{WebUtility.HtmlEncode(title)}</title>\n<meta name=\"generator\" content=\"FreeSlate\">\n");
         html.Append("<style>\n").Append(PptxConverter.FontFaces(families, FontLocator.Default)).Append(Css).Append('\n').Append(paperCss).Append("</style>\n</head>\n<body>\n");
+        html.Append(book.Glyphs.Svg());
         html.Append("<main class=\"document\">\n").Append(body).Append("</main>\n</body>\n</html>\n");
         return html.ToString();
     }

@@ -52,7 +52,7 @@ public sealed partial class ChartSeries
                     foreach (var one in had.Elements(C + "dLbl").Where(l => ChartExtensions.Find(l, "xForSave") != null).ToList())
                         one.Remove();
                     ChartExtensions.Remove(had, "showDataLabelsRange");
-                    if (!Shown.Any(s => Flag(had, s, true)) && had.Element(C + "dLbl") == null)
+                    if (!Shown.Any(s => chart.Says(had, s)) && had.Element(C + "dLbl") == null)
                         had.Remove();
                     return;
                 }
@@ -116,7 +116,7 @@ public sealed partial class ChartSeries
     /// <summary>Whether a line leads from a point to a label that was moved away from it, or that a pie has no room for beside its slice.</summary>
     public bool LeaderLines
     {
-        get => !Extended && Element.Element(C + "dLbls") is { } labels && (OfPie ? Flag(labels, "showLeaderLines", false) : ChartExtensions.Flag(labels, "showLeaderLines"));
+        get => !Extended && Element.Element(C + "dLbls") is { } labels && (OfPie ? chart.Says(labels, "showLeaderLines") : ChartExtensions.Flag(labels, "showLeaderLines"));
         set
         {
             chart.Classic("lines to its labels");
@@ -156,10 +156,10 @@ public sealed partial class ChartSeries
     public ShapeLook LeaderLineLook => new(() => Element.Element(C + "dLbls") is { } labels && (OfPie ? labels.Element(C + "leaderLines") : ChartExtensions.Find(labels, "leaderLines")) is { } lines ? lines
         : throw new InvalidOperationException("No lines lead to the labels of the series."), "spPr", c => chart.Change(c), 9525, ["spPr"]) { Home = chart.Home };
 
-    static DataLabels ReadLabels(XElement labels) => new()
+    DataLabels ReadLabels(XElement labels) => new()
     {
-        Value = Flag(labels, "showVal", true), Category = Flag(labels, "showCatName", true), Series = Flag(labels, "showSerName", true), Percent = Flag(labels, "showPercent", true),
-        BubbleSize = Flag(labels, "showBubbleSize", true), LegendKey = Flag(labels, "showLegendKey", true), Separator = labels.Element(C + "separator")?.Value,
+        Value = chart.Says(labels, "showVal"), Category = chart.Says(labels, "showCatName"), Series = chart.Says(labels, "showSerName"), Percent = chart.Says(labels, "showPercent"),
+        BubbleSize = chart.Says(labels, "showBubbleSize"), LegendKey = chart.Says(labels, "showLegendKey"), Separator = labels.Element(C + "separator")?.Value,
         Position = (DataLabelPosition)Math.Max(0, Array.IndexOf(Places, Val(labels, "dLblPos"))),
         NumberFormat = labels.Element(C + "numFmt") is { } format && !Editing.SheetSections.Flag(format, "sourceLinked", false) ? (string?)format.Attribute("formatCode") : null,
     };
@@ -289,7 +289,7 @@ public sealed partial class ChartSeries
             }
             var label = MakeLabel(index);
             // A label nobody asked to show anything shows its text for the value.
-            if (!Shown.Any(s => Flag(label, s, true)))
+            if (!Shown.Any(s => chart.Says(label, s)))
                 Set(label, "showVal", true, OnePieces);
             ChartExtensions.Remove(label, "dlblFieldTable");
             if (cell != null)
@@ -330,7 +330,7 @@ public sealed partial class ChartSeries
         chart.Change(() =>
         {
             var label = MakeLabel(index);
-            if (!Shown.Any(s => Flag(label, s, true)))
+            if (!Shown.Any(s => chart.Says(label, s)))
                 Set(label, "showVal", true, OnePieces);
             if (label.Element(C + "tx")?.Element(C + "rich") is not { } rich)
             {

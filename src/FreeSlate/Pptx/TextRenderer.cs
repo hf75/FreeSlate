@@ -154,7 +154,7 @@ public sealed class TextRenderer(SlideContext slide, FontResolver fonts)
     /// <summary>The formatting the text being rendered takes instead of its own (see <see cref="TextChain.Override"/>).</summary>
     TextOverride? runOverride;
 
-    /// <summary>Whether the runs being rendered advance as their fonts give them: a Word document's WordArt (see TextStyle.Unrounded).</summary>
+    /// <summary>Whether the runs being rendered advance as their fonts give them: a Word document's WordArt and the texts of charts (see TextStyle.Unrounded).</summary>
     bool unrounded;
 
     public List<SceneItem> Render(TextChain chain, EvaluatedGeometry geometry, double boxWidth, bool unflip)
@@ -406,6 +406,38 @@ public sealed class TextRenderer(SlideContext slide, FontResolver fonts)
     /// </summary>
     List<SceneItem> RenderStacked(LaidOutText layout, bool rightToLeft, double left, double top, double width, double height, string anchor)
     {
+        var columns = Stacked(layout, height, rightToLeft);
+        var total = columns.Sum(c => c.Wide);
+        var start = anchor switch { "ctr" => (width - total) / 2, "b" => width - total, _ => 0.0 };
+        if (rightToLeft) start = width - total - start;
+        var stack = new SvgGroupItem(" data-tx=\"\"", []);
+        var x = left + start;
+        foreach (var column in columns)
+        {
+            var y = top + column.Align switch { "ctr" => (height - column.High) / 2, "r" => height - column.High, _ => 0.0 };
+            foreach (var (letter, style, baseline, _) in column.Letters.Where(l => l.Letter != " "))
+            {
+                var w = style.Width(letter, false, spacing: false);
+                stack.Items.AddRange(Text(new PlacedRun(letter, style, 0, w), x + (column.Wide - w) / 2, y + baseline));
+            }
+            x += column.Wide;
+        }
+        return stack.Items.Count > 0 ? [stack] : [];
+    }
+
+    /// <summary>
+    /// A column of upright letters: how wide and high it is, how far its paragraph is aligned along it, and each letter, spaces
+    /// too, with its baseline and its end from the top.
+    /// </summary>
+    internal sealed record StackedColumn(double Wide, double High, string Align, IReadOnlyList<(string Letter, TextStyle Style, double Baseline, double To)> Letters)
+    {
+        /// <summary>How long the ellipsis is that follows the letters of a column cut short.</summary>
+        public double Over { get; init; }
+    }
+
+    /// <summary>The columns of a stacked text, from the left, broken at a height (see <see cref="RenderStacked"/>).</summary>
+    internal static List<StackedColumn> Stacked(LaidOutText layout, double height, bool rightToLeft)
+    {
         const double Step = 1.41, BaselineDepth = 1.12;
         var columns = new List<(List<(string Text, TextStyle Style)> Cells, string Align)>();
         foreach (var paragraph in layout.Lines.GroupBy(l => l.Paragraph))
@@ -445,31 +477,19 @@ public sealed class TextRenderer(SlideContext slide, FontResolver fonts)
             }
             columns.Add((column, align));
         }
-        var pitches = columns.Select(c => Step * (c.Cells.Count == 0 ? 18 : c.Cells.Max(x => x.Style.Size))).ToList();
-        var total = pitches.Sum();
-        var start = anchor switch { "ctr" => (width - total) / 2, "b" => width - total, _ => 0.0 };
-        if (rightToLeft) start = width - total - start;
-        var stack = new SvgGroupItem(" data-tx=\"\"", []);
-        var x = left + start;
-        for (var c = 0; c < columns.Count; c++)
+        var result = new List<StackedColumn>();
+        foreach (var (cells, align) in columns)
         {
-            var index = rightToLeft ? columns.Count - 1 - c : c;
-            var (cells, align) = columns[index];
             var visible = cells.ToList();
             while (visible.Count > 0 && visible[^1].Text == " ") visible.RemoveAt(visible.Count - 1);
-            var length = visible.Sum(v => Step * v.Style.Size);
-            var y = top + align switch { "ctr" => (height - length) / 2, "r" => height - length, _ => 0.0 };
-            var center = x + pitches[index] / 2;
+            var (letters, y) = (new List<(string, TextStyle, double, double)>(), 0.0);
             foreach (var (text, style) in visible)
-            {
-                var w = style.Width(text, false, spacing: false);
-                if (text != " ")
-                    stack.Items.AddRange(Text(new PlacedRun(text, style, 0, w), center - w / 2, y + BaselineDepth * style.Size));
-                y += Step * style.Size;
-            }
-            x += pitches[index];
+                letters.Add((text, style, y + BaselineDepth * style.Size, y += Step * style.Size));
+            result.Add(new StackedColumn(Step * (cells.Count == 0 ? 18 : cells.Max(x => x.Style.Size)), y, align, letters));
         }
-        return [stack];
+        if (rightToLeft)
+            result.Reverse();
+        return result;
     }
 
     static IEnumerable<string> SplitGraphemes(string text)
@@ -1008,21 +1028,35 @@ public sealed class TextRenderer(SlideContext slide, FontResolver fonts)
     /// </summary>
     public TextStyle ChartStyle(IEnumerable<XElement?> layers) => Style(null, [.. ChartSources(layers), ChartFont], 0, 1, null);
 
-    /// <summary>Lays out chart rich text (c:rich): the paragraph's own a:defRPr, the body's list style, then <paramref name="layers"/>.</summary>
-    public LaidOutText ChartRich(XElement rich, IEnumerable<XElement?> layers, double width, bool wrap)
+    /// <summary>
+    /// Lays out chart rich text (c:rich): the paragraph's own a:defRPr unless <paramref name="paragraphs"/> says that it does not
+    /// count, the body's list style, then <paramref name="layers"/>.
+    /// </summary>
+    public LaidOutText ChartRich(XElement rich, IEnumerable<XElement?> layers, double width, bool wrap, bool paragraphs = true)
     {
         var shared = new List<Source>();
         if (rich.Element(Ns.A + "lstStyle") is { } own) shared.Add(new ListStyleSource(own));
         shared.AddRange(ChartSources(layers));
         shared.Add(ChartFont);
         var counters = new Numbering();
-        var paragraphs = rich.Elements(Ns.A + "p").Select(p =>
+        // Its letters advance as those of all texts in charts do (see ChartRenderer.Style).
+        var before = unrounded;
+        unrounded = true;
+        var laid = rich.Elements(Ns.A + "p").Select(p =>
         {
-            var sources = ChartSources([p.Element(Ns.A + "pPr")?.Element(Ns.A + "defRPr")]);
+            var own = p.Element(Ns.A + "pPr")?.Element(Ns.A + "defRPr");
+            if (own != null && !paragraphs)
+            {
+                p = new XElement(p);
+                p.Element(Ns.A + "pPr")!.Element(Ns.A + "defRPr")!.Remove();
+                own = null;
+            }
+            var sources = ChartSources([own]);
             sources.AddRange(shared);
             return Paragraph(p, sources, 1, 0, counters);
         }).ToList();
-        return TextLayout.Layout(paragraphs, Math.Max(0, width), wrap);
+        unrounded = before;
+        return TextLayout.Layout(laid, Math.Max(0, width), wrap);
     }
 
     /// <summary>
@@ -1040,7 +1074,7 @@ public sealed class TextRenderer(SlideContext slide, FontResolver fonts)
 
     /// <summary>A single-style label with its baseline origin at (x, baseline) in points.</summary>
     public string Label(string value, TextStyle style, double x, double baseline) =>
-        string.IsNullOrWhiteSpace(value) ? "" : HtmlScene.Markup(Text(new PlacedRun(value, style, x, 0), x, baseline));
+        string.IsNullOrWhiteSpace(value) ? "" : HtmlScene.Markup(WithLetterEffects(Text(new PlacedRun(value, style, x, 0), x, baseline), [style]));
 
     /// <summary>The runs of a laid-out line with the line's left edge at <paramref name="left"/> and its baseline at <paramref name="baseline"/>.</summary>
     public string EmitLine(LaidOutLine line, double left, double baseline)
@@ -1056,7 +1090,20 @@ public sealed class TextRenderer(SlideContext slide, FontResolver fonts)
                 items.AddRange(SpaceDecorations(run, left + run.X, baseline - run.Style.BaselineShift * run.Style.Size));
         }
         sharedUnderline = null;
-        return HtmlScene.Markup(items);
+        return HtmlScene.Markup(WithLetterEffects(items, [.. line.Runs.Select(r => r.Style)]));
+    }
+
+    /// <summary>
+    /// A line of a chart's text over the shadow and glow of its letters, sized with its largest font as those of a slide's
+    /// text (measured in print on titles of charts: xlsx/print/c-effects).
+    /// </summary>
+    List<SceneItem> WithLetterEffects(List<SceneItem> items, IReadOnlyList<TextStyle> styles)
+    {
+        if (items.Count == 0 || styles.FirstOrDefault(s => s.Effects is { HasElements: true })?.Effects is not { } effects)
+            return items;
+        var defs = new StringBuilder();
+        return SvgEffects.FilterOf(effects, Colors, 0, 0, defs, boundingBox: true, text: SvgEffects.TextScale.Of(styles.Max(s => s.Size)), parts: SvgEffects.Parts.Outer) is { } outer
+            ? [new DefsItem(defs.ToString()), new FilterCopyItem($"t{outer.Id}", outer.Id, outer.Model, items)] : items;
     }
 
     /// <summary>Whether a run of spaces stands before more of the line's text (not at its end).</summary>
@@ -1269,8 +1316,8 @@ public sealed class TextRenderer(SlideContext slide, FontResolver fonts)
         }
 
         var painted = style.Paint is not null and not NoFill || style.Line != null;
-        // 3D text (Outlines collected) needs the glyphs' outlines at every size.
-        var outlined = (style.Size * PxPerPt >= HintedBelow || painted || Outlines != null) && !data.IsColor && !style.Font.SyntheticBold && !style.Font.SyntheticItalic
+        // 3D text (Outlines collected) needs the glyphs' outlines at every size; Excel's pages have letters in all sizes.
+        var outlined = (style.Size * PxPerPt >= HintedBelow && !OnPaper || painted || Outlines != null) && !data.IsColor && !style.Font.SyntheticBold && !style.Font.SyntheticItalic
                        && glyphs.All(g => g.Id != 0 || g.Cluster < text.Length && char.IsWhiteSpace(text[g.Cluster]));
         var family = data.Family;
         var fill = $" fill=\"{style.Color.ToHex()}\"" + (style.Color.A < 0.999 ? $" fill-opacity=\"{Units.Css4(style.Color.A)}\"" : "");

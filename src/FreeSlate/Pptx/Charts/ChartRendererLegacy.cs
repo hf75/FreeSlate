@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Text;
 using System.Xml.Linq;
 using FreeSlate.Drawing;
 using FreeSlate.Opc;
@@ -39,16 +40,19 @@ public sealed partial class ChartRenderer
     /// <summary>The tints of tx1 for the six grays of variant 0 (measured: 616161, B3B3B3 … on black text).</summary>
     static readonly int[] LegacyGrays = [88000, 55000, 78000, 92000, 70000, 30000];
 
+    /// <summary>The same for style 41 of Excel, whose two darkest are light on black (measured: F9F9F9, B3B3B3, 818181, EDEDED, 959595, DADADA; PowerPoint leaves them dark).</summary>
+    static readonly int[] LegacyGraysOnBlack = [5000, 55000, 78000, 15000, 70000, 30000];
+
     /// <summary>
     /// The style of a chart: c:style (1–48, else 2), in full where Office 2010 marked it with
-    /// c14:style or Office 2007 saved the presentation (AppVersion 12), else plain.
+    /// c14:style or Office 2007 saved the file, else plain.
     /// </summary>
-    static LegacyStyle Legacy(XElement chartSpace, int? appVersion)
+    static LegacyStyle Legacy(XElement chartSpace, bool office2007)
     {
         var style = chartSpace.Element(Ns.C + "style");
         var number = style.Int("val") is { } value and >= 1 and <= 48 ? value : 2;
         var office2010 = style?.Attribute(MarkupCompatibility.Annotation + "c14") != null;
-        return new LegacyStyle(number, Plain: !office2010 && !(appVersion < 14));
+        return new LegacyStyle(number, Plain: !office2010 && !office2007);
     }
 
     static XElement Scheme(string name, params (string Transform, int Value)[] transforms) =>
@@ -70,7 +74,7 @@ public sealed partial class ChartRenderer
         index = Math.Max(0, index);
         var color = variant switch
         {
-            0 => Scheme("tx1", ("tint", LegacyGrays[index % 6])),
+            0 => Scheme("tx1", ("tint", (number == 41 ? LegacyGraysOnBlack : LegacyGrays)[index % 6])),
             1 => Scheme($"accent{index % 6 + 1}"),
             var v => Scheme($"accent{v - 1}"),
         };
@@ -82,7 +86,8 @@ public sealed partial class ChartRenderer
         return color;
     }
 
-    int AllSeriesCount => model.AllSeries.Count();
+    /// <summary>How many series the automatic colors count: up to the last index, also where some before it are missing (measured in all three programs).</summary>
+    int AllSeriesCount => model.AllSeries.Select(s => s.Index + 1).Append(model.AllSeries.Count()).Max();
 
     /// <summary>The fill of a data point in a legacy style: the level's theme fill style in the point's color.</summary>
     Fill LegacyFill(RgbColor color) =>
@@ -100,7 +105,7 @@ public sealed partial class ChartRenderer
     /// and dark at level 4 (the point's color shaded 50 %, the accent's in one-accent variants, tx1 tinted 92 % in the
     /// grays, plain: tx1); none at the other levels.
     /// </summary>
-    List<(XElement Line, ColorContext Colors)> LegacyEdge(ChartGroup group, ChartSeries series, int point)
+    List<(XElement Line, ColorContext Colors)> LegacyEdge(RgbColor point)
     {
         var style = legacy!;
         if (style.Level == 1)
@@ -110,10 +115,21 @@ public sealed partial class ChartRenderer
         var color = style.Variant switch
         {
             0 => style.Plain ? Scheme("tx1") : Scheme("tx1", ("tint", 92000)),
-            1 => Rgb(AutoPointColor(group, series, point), ("shade", 50000)),
+            1 => Rgb(point, ("shade", 50000)),
             var v => Scheme($"accent{v - 1}", ("shade", 50000)),
         };
         return [ThemeLine(color)];
+    }
+
+    /// <summary>
+    /// The fill of a surface's band in a legacy style: the color of a series in its place among one more than there are bands,
+    /// in the style's shade only where the accents take turns (measured in Excel on the legends' keys of surfaces, wires and
+    /// contours in all 48 styles, and of two to thirteen bands in four of them).
+    /// </summary>
+    Fill LegacyBand(int index, int bands)
+    {
+        var color = LegacyColor(index, bands + 1);
+        return legacy!.Variant == 1 ? LegacyFill(color) : new SolidFill(color);
     }
 
     static XElement Rgb(RgbColor color, params (string Transform, int Value)[] transforms) =>
@@ -149,9 +165,24 @@ public sealed partial class ChartRenderer
     /// </summary>
     (XElement Line, ColorContext Colors) LegacyMarkerEdge(RgbColor color) => ThemeLine(Rgb(color));
 
-    /// <summary>Axis, tick and grid lines in a legacy style: line style 1 in tx1 tinted 75 % (plain: tx1).</summary>
-    (XElement Line, ColorContext Colors) LegacyAxisLine() =>
-        ThemeLine(legacy!.Plain ? Scheme("tx1") : Scheme("tx1", ("tint", 75000)));
+    /// <summary>
+    /// Axis, tick and grid lines in a legacy style: line style 1 in tx1 tinted 75 % (plain: tx1); minor gridlines tinted 50 %,
+    /// at level 5 90 % (measured in all three programs, in fourteen styles: xlsx/print/c-tickmarks).
+    /// </summary>
+    (XElement Line, ColorContext Colors) LegacyAxisLine(bool minor = false) =>
+        ThemeLine(minor ? Scheme("tx1", ("tint", legacy!.Level == 5 ? 90000 : 50000)) : legacy!.Plain ? Scheme("tx1") : Scheme("tx1", ("tint", 75000)));
+
+    /// <summary>
+    /// The lines of a data table: line style 1 in gray in every style, but of 0.75 pt whatever the lines of the theme are (measured in Excel and
+    /// PowerPoint; black under a theme whose lines are: xlsx/print/c-datatables).
+    /// </summary>
+    (XElement Line, ColorContext Colors) LegacyTableLine()
+    {
+        var (line, themed) = ThemeLine(Scheme("tx1", ("tint", 75000)));
+        line = new XElement(line);
+        line.SetAttributeValue("w", "9525");
+        return (line, themed);
+    }
 
     /// <summary>
     /// The chart area in a legacy style: none up to level 3, bg1 with a border of line style 1 in tx1 tinted 75 % at level
@@ -165,8 +196,8 @@ public sealed partial class ChartRenderer
         var level = slide.Presentation.Word && style.Level < 4 ? 4 : style.Level;
         var fill = level switch
         {
-            4 => new SolidFill(colors.Resolve(Scheme("bg1"))),
-            5 => new SolidFill(colors.Resolve(Scheme("tx1"))),
+            4 => LegacyGround(Scheme("bg1")),
+            5 => LegacyGround(Scheme("tx1")),
             _ => Fill.None,
         };
         return (fill, level == 4 ? [ThemeLine(Scheme("tx1", ("tint", 75000)))] : []);
@@ -181,40 +212,17 @@ public sealed partial class ChartRenderer
         var style = legacy!;
         return style.Level switch
         {
-            4 => new SolidFill(colors.Resolve(style.Variant >= 2
+            4 => LegacyGround(style.Variant >= 2
                 ? style.Plain ? Scheme($"accent{style.Variant - 1}") : Scheme($"accent{style.Variant - 1}", ("tint", 20000))
-                : Scheme("tx1", ("tint", 20000)))),
-            5 => new SolidFill(colors.Resolve(Scheme("tx1", ("tint", 95000)))),
-            _ => Fill.None,
+                : Scheme("tx1", ("tint", 20000))),
+            5 => LegacyGround(Scheme("tx1", ("tint", 95000))),
+            // On sheets it is white, seen where the chart area is not (c-circles).
+            _ => slide.Presentation.Excel ? LegacyGround(Scheme("bg1")) : Fill.None,
         };
     }
 
-    readonly Dictionary<ChartSeries, string?> effects = [];
-
-    /// <summary>
-    /// The filter of the effects on a series' bars, slices, areas, bubbles and markers (not on its line): the series' own
-    /// a:effectLst, else in a legacy style the theme's effect style 2 (level 2) or 3 (levels 3 and 5); null without any.
-    /// </summary>
-    string? SeriesEffects(ChartSeries series)
-    {
-        if (effects.TryGetValue(series, out var id))
-            return id;
-        var effectLst = series.SpPr?.Element(Ns.A + "effectLst") ?? LegacyEffects();
-        id = Html.SvgEffects.Filter(effectLst, colors, width * PxPerPt, height * PxPerPt, defs);
-        effects[series] = id;
-        return id;
-    }
-
-    /// <summary>The effects a legacy style gives data points: the theme's effect style 2 at level 2, 3 at levels 3 and 5.</summary>
-    XElement? LegacyEffects()
-    {
-        var themed = legacy?.Level switch { 2 => 2, 3 or 5 => 3, _ => 0 };
-        return themed >= 1 && themed <= colors.Theme.EffectStyles.Count ? colors.Theme.EffectStyles[themed - 1].Element(Ns.A + "effectLst") : null;
-    }
-
-    /// <summary>A data point's shape (bar, slice, area, bubble, marker) as a part, drawn with the effects of its series.</summary>
-    string ShapePart(ChartSeries series, int point, string markup) =>
-        Part(series, point, markup.Length > 0 && SeriesEffects(series) is { } filter ? $"<g filter=\"url(#{filter})\">{markup}</g>" : markup);
+    /// <summary>The ground of a chart or its plot area in a color: by the theme's first fill, which themes may make white (measured in Excel and PowerPoint: style 42 of such a theme is white with white letters).</summary>
+    Fill LegacyGround(XElement color) => colors.Theme.FillStyle(1) is { } style ? slide.ThemedFill(style, colors.WithPlaceholder(colors.Resolve(color))) : new SolidFill(colors.Resolve(color));
 
     /// <summary>The default text run of an element: 10 pt (titles 18 pt bold), in bg1 on the black chart area of level 5.</summary>
     XElement LegacyText(string element, double size)
@@ -225,21 +233,5 @@ public sealed partial class ChartRenderer
         if (legacy!.Level == 5)
             run.Add(new XElement(Ns.A + "solidFill", Scheme("bg1")));
         return run;
-    }
-
-    /// <summary>
-    /// A title's own text in an Office 2007 style: paragraphs without properties (a:pPr) show 18 pt regular in tx1 whatever
-    /// the chart's text size and level, those with them (as Office writes them) the title's bold, white at level 5
-    /// (measured).
-    /// </summary>
-    static XElement LegacyTitleText(XElement rich)
-    {
-        if (rich.Elements(Ns.A + "p").All(p => p.Element(Ns.A + "pPr") != null))
-            return rich;
-        rich = new XElement(rich);
-        foreach (var p in rich.Elements(Ns.A + "p").Where(p => p.Element(Ns.A + "pPr") == null))
-            p.AddFirst(new XElement(Ns.A + "pPr", new XElement(Ns.A + "defRPr", new XAttribute("sz", "1800"), new XAttribute("b", "0"),
-                new XElement(Ns.A + "solidFill", Scheme("tx1")))));
-        return rich;
     }
 }

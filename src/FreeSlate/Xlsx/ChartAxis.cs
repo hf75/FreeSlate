@@ -41,7 +41,7 @@ public sealed partial class ChartAxis
         get
         {
             var name = Extended ? "" : Element.Name.LocalName;
-            return name is "catAx" or "dateAx" && (Flag(Element, "auto", false) && Dated() is { } dates ? dates : name == "dateAx");
+            return name is "catAx" or "dateAx" && (chart.Says(Element, "auto") && Dated() is { } dates ? dates : name == "dateAx");
         }
     }
 
@@ -62,7 +62,7 @@ public sealed partial class ChartAxis
     /// <summary>Whether the axis shows; one hidden still has its scale.</summary>
     public bool Visible
     {
-        get => Extended ? !SheetSections.Flag(Element, "hidden", false) : !Flag(Element, "delete", false);
+        get => Extended ? !SheetSections.Flag(Element, "hidden", false) : !chart.Says(Element, "delete");
         set => chart.Change(() =>
         {
             if (Extended)
@@ -246,8 +246,8 @@ public sealed partial class ChartAxis
 
     public TickMarks MinorTicks { get => MarksOf("minorTickMark"); set => MarksOf("minorTickMark", value); }
 
-    /// <summary>The newer kinds have no marks where they say nothing of them, the others marks across the axis.</summary>
-    TickMarks MarksOf(string name) => Extended ? Marks((string?)Element.Element(ExtendedXml.Cx + (name + "s"))?.Attribute("type"), TickMarks.None) : Marks(Val(Element, name), TickMarks.Cross);
+    /// <summary>The newer kinds have no marks where they say nothing of them, the others marks across the axis, unless Excel 2007 wrote them: then large ones outside and no small ones.</summary>
+    TickMarks MarksOf(string name) => Extended ? Marks((string?)Element.Element(ExtendedXml.Cx + (name + "s"))?.Attribute("type"), TickMarks.None) : Marks(Val(Element, name), !chart.Sheet.Workbook.Office2007 ? TickMarks.Cross : name == "majorTickMark" ? TickMarks.Outside : TickMarks.None);
 
     void MarksOf(string name, TickMarks marks) => chart.Change(() =>
     {

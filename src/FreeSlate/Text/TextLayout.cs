@@ -259,6 +259,9 @@ public sealed class LaidOutLine
     /// <summary>The index in ParagraphText of the line break (a:br) that ends the line, -1 where none does.</summary>
     public int Break { get; set; } = -1;
 
+    /// <summary>The letters a line without any would have, which make its height; null for lines that show some.</summary>
+    public TextStyle? Blank { get; set; }
+
     /// <summary>
     /// The line's tabs, which draw nothing: each one's index in ParagraphText and where it reaches from and to, from the
     /// left of the text area (points), in reading order.
@@ -288,7 +291,7 @@ public sealed class LaidOutLine
         var moved = new LaidOutLine
         {
             Paragraph = Paragraph, ParagraphText = ParagraphText, Baseline = baseline, Ascent = Ascent, Descent = Descent, SingleDescent = SingleDescent, Width = Width, Align = Align,
-            Start = Start, Id = Id, Sources = Sources, Last = Last, Mark = Mark, Break = Break, Origin = Origin,
+            Start = Start, Id = Id, Sources = Sources, Last = Last, Mark = Mark, Break = Break, Blank = Blank, Origin = Origin,
         };
         moved.Runs.AddRange(Runs);
         moved.Tabs.AddRange(Tabs);
@@ -638,11 +641,13 @@ public static class TextLayout
             .Where(i => i < styles.Count).ToList();
         var lineStyles = characters.Select(i => styles[i]).Distinct().ToList();
         double ascent, descent, singleDescent;
+        TextStyle? blank = null;
         if (lineStyles.Count == 0)
         {
             lineStyles = pieces.Count > 0 && pieces[0].Start < styles.Count ? [styles[pieces[0].Start]] : [paragraph.EndStyle];
-            (ascent, descent) = Metrics(lineStyles[0], paragraph.Spacing);
-            (_, singleDescent) = Metrics(lineStyles[0], LineSpacing.Single);
+            blank = lineStyles[0];
+            (ascent, descent) = Metrics(blank, paragraph.Spacing);
+            (_, singleDescent) = Metrics(blank, LineSpacing.Single);
         }
         else
         {
@@ -666,7 +671,11 @@ public static class TextLayout
         }
 
         if (paragraph.RightToLeft || pieces.Any(p => Enumerable.Range(p.Start, p.End - p.Start).Any(i => i < levels.Length && levels[i] > 0)))
-            return BuildBidiLine(paragraph, all, styles, levels, pieces, lineStart, width, first, last, bulletWidth, ascent, descent, singleDescent);
+        {
+            var turned = BuildBidiLine(paragraph, all, styles, levels, pieces, lineStart, width, first, last, bulletWidth, ascent, descent, singleDescent);
+            turned.Blank = blank;
+            return turned;
+        }
 
         var lineWidth = contentEnd - lineStart;
         var available = width - paragraph.MarginRight - lineStart;
@@ -686,6 +695,7 @@ public static class TextLayout
         var line = new LaidOutLine
         {
             Ascent = ascent, Descent = descent, SingleDescent = singleDescent, Width = lineWidth, Align = paragraph.Align, Start = lineStart, Origin = lineStart + offset,
+            Blank = blank,
         };
         if (first && paragraph.Bullet is { } bullet)
             line.Runs.AddRange(BulletRuns(bullet, BulletAt(paragraph) + offset, bulletWidth, false));
