@@ -828,7 +828,11 @@ areas:
         priority: P2
         difficulty: 3
         status: done
-        strategy: Dilate and blur the shape's alpha, colored.
+        strategy: >-
+          Dilate and blur the shape's alpha, colored. Into pictures and PDFs, whose pixels are known, the silhouette is
+          grown by the engine (FreeSlate.Skia/Silhouette: the extremes of a run from those of runs half as long, the
+          pixels Skia's filter gives: a sheet of 24 charts with glows went into a PDF in 2 s instead of 43); a recording
+          that a viewer plays at any size keeps Skia's filter.
         office: >-
           Verified with generated/effects. The glow grows from the shape's whole silhouette, also where its fill is
           mostly transparent (Word's PDF of LibreOffice's extras-ooxmlexport/fdo66688: a 5 pt glow around a white fill
@@ -1827,9 +1831,14 @@ areas:
           A chart's c:clrMapOvr replaces the slide's color mapping for the chart, text included
           (generated/colormap). The chart area's corners are rounded unless c:roundedCorners says otherwise;
           PowerPoint rounds them where the element is missing too, by 9.8 pt whatever the chart's size
-          (measured with local/rounded: 200 x 150 to 300 x 450 pt). Blank cells (c:dispBlanksAs) show as gaps
-          where the element is missing, as zero where it says so or names nothing, or spanned by the line
-          without a marker (generated/charts-data). Labels of values beyond the axis are hidden as PowerPoint
+          (measured with local/rounded: 200 x 150 to 300 x 450 pt). What a yes/no element says that is missing or
+          has no val goes by the program the file comes from, in all three programs alike: yes, but no in files of
+          Office 2007 (docProps/app.xml with an AppVersion below 13, in workbooks also a c:fileVersion of xl with
+          lastEdited 4). Exceptions: c:wireframe has to be said, c:bubble3D left out is no, a line group's c:marker
+          and c:showLeaderLines left out are yes. Blank cells (c:dispBlanksAs) show as zero where the element is
+          missing or names nothing, in files of 2007 as gaps, or spanned by the line without a marker
+          (generated/charts-data, xlsx/print/c-leftout, c-leftout07). Whatever reaches beyond the chart's frame is
+          cut off there. Labels of values beyond the axis are hidden as PowerPoint
           writes c:showDLblsOverMax 0 (8 and 11 on an axis up to 6 go unlabelled). Dates of the 1904 system
           (c:date1904) are moved to the 1900 one. Print settings (c:printSettings, header and footer, page
           setup) and editing state (c:protection, c:userInterface, c:externalData) do not change the picture.
@@ -1850,7 +1859,12 @@ areas:
         strategy: Series values, categories (multi-level), number format codes; filtered series stay hidden.
         office: >-
           Verified with generated/charts-data (multi-level categories, blanks, hidden rows; filtered series,
-          kept in c15:filtered* outside the series list, stay hidden).
+          kept in c15:filtered* outside the series list, stay hidden). Measured in all three programs
+          (xlsx/print/c-leftout): series stand in the order of the file whatever c:order says; a series without a
+          name is called by its c:idx, which also gives it its automatic color, shades reckoned up to the last
+          index. Where fewer names than values are told the others have none, at the axis, in legends, tables and
+          labels; where none at all is told they are counted 1, 2, 3 ...; where all are empty only their gap stays
+          (xlsx/print/c-fewnames).
 
       - id: chart.barColumn
         title: Bar and column charts
@@ -1905,11 +1919,11 @@ areas:
           details and local/pielabels. A fill of the series' own colors the points without one even where
           the colors vary by point (LibreOffice's tdf150176 and tdf146756: the first slice in bg2). The room
           for outside labels follows the series' label position, not single points' (centered labels with some
-          at bestFit keep the pie at full size: tdf125444, percentage-number-formats); with them the pie is 0.876
-          of half the plot's smaller side less 0.163 of the labels' size across (Word's PDFs of LibreOffice's
-          extras-layout/tdf137116: 53.71 pt of 63.0 at 10 pt, outside_long_data_label 59.0 of 69.0, tdf134866 99.25
-          of 115; local/pielabels slide 4: 142.5 of 163.5; tdf137116 79.2 → 94.3 %, outside_long_data_label 81.9 →
-          99.6 %, pielabels 98.9 → 99.2 %). Word keeps that room wherever a series has data labels at all, even
+          at bestFit keep the pie at full size: tdf125444, percentage-number-formats); with them its radius is 7/8 of
+          half the plot's smaller side less 1.375 pt, in space 7/8 of each side less 2.75 pt, whatever the letters
+          (Excel, labels of 7 to 24 pt: xlsx/print/c-pielabels; Word's PDFs of LibreOffice's extras-layout/tdf137116:
+          53.71 pt of 63.0, outside_long_data_label 59.0 of 69.0, tdf134866 99.25 of 115; local/pielabels slide 4:
+          142.5 of 163.5). Word keeps that room wherever a series has data labels at all, even
           ones that show nothing (c:dLbls of every show* 0; scratch/WordProbes/probe_pielabels.py on LibreOffice's
           extras-ooxmlexport/tdf123873: 64.7 pt in radius with the flags alone or with text properties, a separator
           or point entries, as with values shown, 75.5 pt without c:dLbls; tdf123873 84.4 → 97.0 %). A plot area
@@ -1961,7 +1975,9 @@ areas:
           value, without the 5 % headroom of other charts (measured: 7.9 on 0 … 8, 9.6 on 0 … 10); charts
           without style part draw spokes only where the axis has a line of its own. The category axis' major
           gridlines also make the spokes, but in the value axis' line, not in their own (local/radarspk-*: red
-          gridlines draw gray spokes, a blue value axis line blue ones; poi/radar-chart 85.9 → 89.5 %).
+          gridlines draw gray spokes, a blue value axis line blue ones; poi/radar-chart 85.9 → 89.5 %). In a plot
+          area placed by hand the names of the categories stand 6 pt inside it. Markers show whatever c:radarStyle
+          says; the marks of the value axis lie across the spokes that its gridlines cross (xlsx/print/c-radarlabels).
 
       - id: chart.stock
         title: Stock charts
@@ -1984,7 +2000,9 @@ areas:
         status: done
         strategy: Contour bands in 2D; 3D surfaces with chart.threeD.
         office: >-
-          Contour (top view) charts: the band scale is the value axis without headroom; the surface is a top
+          A contour chart is a surface seen from above (90°, 0°, no perspective), with exactly five steps, a surface
+          with four at least; a band without a c:bandFmt takes fill and line of the first series (measured in all
+          three programs: xlsx/print/c-contours). Its band scale is the value axis without headroom; the surface is a top
           view of a 3D box whose sides are proportional to the category and series counts, 97.3 % of the inner
           plot area. Each grid cell splits along the diagonal with the larger value sum; facets are lit with
           0.52 + 0.595 n·l (light from the upper right at 31 degrees; facets turned away keep darkening) plus
@@ -2076,6 +2094,16 @@ areas:
           in a column 9.5 pt wider than their line, their end 2.5 pt below the top of the plot area. Horizontal
           value axes keep each interval one label and three font sizes wide (a 418 pt scatter axis up to 9 steps
           by 2). Checked with generated/charts-data, charts-details (99.2 %) and a label offset probe (99.6 %).
+          How many steps a value axis has room for goes by the digits of its numbers: with d the digits of the whole
+          part of the maximum with its headroom, 6 at least, and w = 1.25 d widths of "0", numbers turned by a have
+          floor(W / (w cos a + line sin a)) steps on a level axis up to 45°, two less (w and line changed about)
+          beyond, one line each less two at 90°; on an upright axis the height over a line less two, turned by 45° or
+          more w; twice the step where one is narrower than the digits of the larger end; units that are said are
+          never thinned out (Excel, PowerPoint and Word: xlsx/print/c-steps). In space it is like a flat axis along
+          the edge at which the numbers stand. General has room for nine characters on an axis, the sign among them;
+          a percent axis with a General of its own shows fractions, linked or without a format 0 %; what a format
+          cannot show leaves its place empty (xlsx/print/c-formats). Minor marks of dates stand at the largest proper
+          divisor of the major unit (c-dates, c-tickmarks).
           The sides of category and value axes follow the chart type whatever c:axPos says: a bar chart's
           category axis is vertical (LibreOffice's tdf48041 saves it at b, PowerPoint shows the categories on
           the left). A value axis deleted beside another of its direction takes that one's scale, which spans the
@@ -2089,9 +2117,10 @@ areas:
           within the outer plot area as midCat labels do (csx-orig: "2000-01" and "2012-13f" over 13 slots of
           20.3 pt labelled every second one flat, each 10 pt inside the chart, 16.5 → 89.8 %). Number formats with
           conditions ([<>0], [>=100]) give the numbers that meet them their section, the others the next (csx-val:
-          [<>0]General;\ "2011-12 $/t" labels 0 "2011-12 $/t", 33.6 → 70.7 %). Without c:majorTickMark an axis has
-          its major ticks outside, without c:minorTickMark no minor ticks; with the element, val defaults to cross
-          (local/ticks-*). Number formats color their labels with [Red], [Blue] … or [Color1] to [Color56] (the
+          [<>0]General;\ "2011-12 $/t" labels 0 "2011-12 $/t", 33.6 → 70.7 %). Without c:majorTickMark or
+          c:minorTickMark an axis has them as crosses, in files of Office 2007 the major ones outside and no minor
+          ones; with the element, val defaults to cross (local/ticks-*, xlsx/print/c-leftout, c-leftout07). Number
+          formats color their labels with [Red], [Blue] … or [Color1] to [Color56] (the
           default palette, indexed colors 8-63) in the section that formats the value (tdf137691_dataTable: negative
           values red).
 
@@ -2112,29 +2141,37 @@ areas:
           default separator is a line break between a percentage and a name shown without the value, else the
           list separator of the chart's language and a space ('One; 40' with a German Office). Pie labels,
           measured against PowerPoint's label boxes for pies turned in 5 degree steps (local/pieangles,
-          local/piebestfit, local/pielabels): ctr at half the radius; inEnd centered on the middle ray where
-          the ray leaves the label 3.7 % of the radius inside the edge; outEnd with the inner edges 4 %
-          (vertically) and 5.1 % (horizontally) of the radius outside the edge point, straddling the ray
-          within 18 degrees of the vertical by (1 - 3.05 tan phi) / 2 of the width and within 45 degrees of
-          the horizontal by (1 - cot phi) / 2 of the height; bestFit inside with the outermost corner 0.9 % of
-          the radius inside the edge where the text fits into its slice (a one-line label may break into two
-          lines), else outside. PowerPoint's object model reports best fit labels at their outside places and
-          the pie keeps room for outside labels (outEnd, bestFit) but not for inEnd and ctr. Moved labels
-          (c:manualLayout x, y) are offset from their outside place by fractions of the chart and stay inside
-          it; a moved label clear of the pie gets a leader line from the slice's edge point, straight up or
-          down to a label above or below it, else ending in a 5.6 pt level stroke at the label's first
-          baseline. Legend keys (c:showLegendKey) are squares of the point's fill as in legends, the text
+          local/piebestfit, local/pielabels) and on Excel's pages (xlsx/print/c-pielabels): ctr at half the radius;
+          inEnd centered on the middle ray where the ray leaves the label 3.7 % of the radius inside the edge; outEnd
+          with the inner edges 4 % (vertically) and 5.1 % (horizontally) of the radius outside the edge point,
+          straddling the ray within 18 degrees of the vertical by (1 - 3.05 tan phi) / 2 of the width and within 45
+          degrees of the horizontal by (1 - cot phi) / 2 of the height; in space the same on the ray as it is seen
+          (c-pielabels3d). bestFit tries four widths, a fifth of the chart in whole pixels and 0.18 of it less each
+          time (a wrap that breaks a word counts only in the first), and moves the label out along the middle of the
+          slice until both of its sides touch the text; it stands inside where its farthest corner then lies 3.75 pt
+          inside the edge, slices of more than half taken as a half. Else it hangs on the point 2.4 pt outside the
+          edge on the middle ray, by its near corner, near an axis by the middle of a side, in space at the front on
+          the lower edge, keeps 3.9 pt from the chart's edge, slides along it to 0.6 pt off the pie, and labels that
+          meet push each other apart. Zeros are labelled on the ray between their neighbors, blank cells are not.
+          PowerPoint's object model reports best fit labels at their outside places and the pie keeps room for outside
+          labels (outEnd, bestFit) but not for inEnd and ctr. Moved labels (c:manualLayout x, y) are offset from their
+          own place by fractions of the chart and stay inside it. Leader lines (Excel, PowerPoint and Word alike, 280
+          labels: xlsx/print/c-leaders) lead to moved labels only: pies and doughnuts say them in c:showLeaderLines,
+          left out is yes, all other kinds in c15:showLeaderLines, left out is no; their look is c:leaderLines, else the
+          style part's, else black of 0.75 pt. A pie's run from the middle of the slice's edge to the baseline of the line
+          of letters next to it and end in a level stroke of 4.5 pt that stops 1.5 pt before the letters, straight up or
+          down where the start lies above or below them; none where the label touches the pie or the line would cross
+          it. Others run from the point (of bars the middle of the side next to the label, of bubbles and rings their
+          own middle) to the middle of the label's side, with that stroke, without room to the middle of its upper or
+          lower edge; none where the box touches the point. Legend keys (c:showLegendKey) are squares of the point's fill as in legends, the text
           1.108 line heights after the inset. Bubble sizes (c:showBubbleSize) label bubbles on the right, 5.5
           pt off the edge. A point label's own text (c:tx: rich text, or a cell) replaces the parts, its runs
           keeping their own formatting (generated/charts-details slide 6: 99.6 %); its fields (a:fld VALUE,
           CATEGORYNAME, SERIESNAME, PERCENTAGE, XVALUE, YVALUE, BUBBLESIZE, CELLRANGE) show the point's current
           values whatever text they saved ('[PERCENTAGE]' in LibreOffice's tdf125444). A label's own width
           (c15:layout w, a fraction of the chart) replaces the fifth it wraps at (tdf146487). Text from cells
-          (c15:datalabelsRange) leads the parts. Best fit labels inside slices narrower than
-          a half move sideways off the middle ray until their lines keep the same distance from both of the
-          slice's radii, then out as far as their corners stay within reach (wide labels of slices turned in
-          5° steps move towards the horizontal by up to 34 px, matched within 2 px; local/piebestfit 92.4 %);
-          one-line labels near the wrap width sit up to 4 % of the radius further in in PowerPoint.
+          (c15:datalabelsRange) leads the parts. Known deviations: labels beside a pie without room break narrower in
+          Excel; crowded best fit labels in letters of 20 pt and more.
 
       - id: chart.titleLegend
         title: Titles, legend and layout
@@ -2174,7 +2211,15 @@ areas:
           plot area out as Word does: a title or legend placed by hand stands where its layout says, but the
           automatic plot area keeps the room of the automatic title and of the automatic legend at its legendPos
           (local/pielay-*: LibreOffice's chart2/tdf122765, a pie with a moved title and a legend placed across it,
-          has the same plot area with both moved or not; 57.3 → 98.1 %).
+          has the same plot area with both moved or not; 57.3 → 98.1 %). A plot area placed by hand (Excel, 72 charts
+          and 42 tables: xlsx/print/c-placed): an inner one stays where it is while it lies in the chart with its
+          labels, else the whole is moved into the chart with its size kept and laid out like one placed with its
+          labels; upright value axes are divided as in the automatic plot area, level ones by its width; names that
+          do not fit end in an ellipsis, titles and units stand outside against the labels. In one placed with its
+          labels these begin 1.5 pt inside at the left and below, numbers at the right end half their width and 6 pt.
+          Legends list group by group, the rows of stacked and percent columns, of lines and areas and of bars side by
+          side from the last series up (xlsx/print/c-longlegends, c-datatables); texts longer than their room end in
+          an ellipsis (c-longtexts).
 
       - id: chart.dataTable
         title: Data tables
@@ -2199,7 +2244,11 @@ areas:
           series have the legend's line keys, of a fixed size, and the name column is then wider by their text's
           offset less a square key's, about 1.025 s: 11.9 pt at 12 pt, 5.9 pt at 18 pt, with or without markers
           (local/dtkey-*); a table without c:spPr draws its borders as the style's axis lines (#898989;
-          LibreOffice's chart2/tdf137691_dataTable 72.1 → 91.3 %).
+          LibreOffice's chart2/tdf137691_dataTable 72.1 → 91.3 %). Rows of stacked and percent columns, of lines and
+          areas on one another and of bars side by side go from the last series up, the others in their own order. A
+          cell holds as many characters as its table's width divides by that of "0" and by its columns, rounded down,
+          and cuts the rest off; under dates, beside bars and in perspective a table stands by itself, else its
+          columns are the categories' (xlsx/print/c-datatables).
 
       - id: chart.formatting
         title: Chart formatting, chart styles and colors
@@ -2308,7 +2357,13 @@ areas:
           (docx/external/powertools/CU012: 0 to 5 by 0.5). 3D pies are disks 0.24 of their radius thick, slices
           clockwise from the back at rotY, lit by a view light (tops 0.4 + 0.43 (cos rotX + sin rotX) with a small
           highlight, sides a gradient from the front's light, cut faces of exploded slices lit from the right);
-          exploded pies fit as a disk as wide as their farthest slice; in Word slices that cast a shadow (an outer
+          exploded pies fit as a disk as wide as their farthest slice. Columns, bars and pies with an outer shadow
+          cast it on the floor and nowhere else, bars on the wall at the beginning of the values, areas, lines and
+          surfaces none: black and as dark as its color lets one see, the footprint larger by 0.0045 of the box's
+          longest side for each point of blur (a pie's by 0.0024 of its width), soft at the edge, cut off where the
+          floor ends, none seen from below; distance, direction, size and hue count for nothing, a glow is not drawn
+          (xlsx/print/c-casts). The outline of the floor is drawn in tx1 tinted 75 % in all three programs, the line
+          of the category axis twice; bodies have a gloss that goes by their preset (c-floors, c-light, c-skins). In Word slices that cast a shadow (an outer
           shadow of their own, their series' or their style's) also fit a disc 1.0896 times as wide at the pie's bottom
           face, whatever the shadow (docx/local/p3x-*, p3s-*; libreoffice/writerfilter-dmapper/chart-zorder 87.7 →
           98.3 %). Data labels: on bars beyond the end face,
@@ -2375,8 +2430,10 @@ areas:
         office: >-
           A chart's drawing part (c:userShapes) anchors shapes by fractions of the chart frame (relSizeAnchor
           from/to) or by a corner and a size (absSizeAnchor); the shapes are DrawingML shapes, groups,
-          pictures and connectors like on slides, their text without a size takes the chart's text properties,
-          else 10 pt (measured with generated/charts-more).
+          pictures and connectors like on slides. Measured in all three programs (xlsx/print/c-shapes,
+          generated/charts-more): text without a size has 11 pt whatever the chart says, a shape turned to its side
+          is anchored by the box that stands, everything is cut off at the chart's frame, and Word takes groups at
+          their own place and size.
 
       - id: chart.pivot
         title: Pivot chart settings
@@ -2415,7 +2472,9 @@ areas:
           totals and connectors; funnels; Pareto lines on a percentage axis; box plots (exclusive or inclusive
           quartiles, 1.5 IQR whiskers, outliers, means: the series share the category's width over 1 + gapWidth, a
           single one filling it, several each 1 / (1.105 n − 0.0525) of it and 1.105 boxes apart from its left edge
-          less half their line, caps 0.3 of the box wide, the mean's cross 6 pt, outliers dots of 3 pt outlined, the
+          less half their line, caps 0.3 of the box wide, the mean's cross 6 pt, outliers dots of 3 pt outlined, in
+          Excel an outlier or inner point nearer than 3 pt to the last one drawn left out with its label
+          (xlsx/print/c-boxdots), the
           category axis at the value axis's minimum and hidden outliers out of its range; measured in Word with
           docx/local/bxw-*: one to three series, gap widths 0 to 2, one to three categories, within 0.3 pt, 41–96 →
           94–98 %; local/chartex and chartex-p1 box plot slides 95.9 → 98.8 %, 97.4 → 98.9 %); squarified treemaps

@@ -38,8 +38,8 @@ in Word documents of thousands of pages. It is meant to grow into the foundation
 | Fidelity, own test corpus | **98.8 %** over 414 slides in 57 decks built by PowerPoint (94 % of the slides score 95 % or better); **98.4 %** over 61 pages in 29 documents built by Word (97 % of the pages score 95 % or better) |
 | Fidelity, other projects' presentations | **97.0 %** over 1,232 slides in 670 decks from LibreOffice, Apache POI, Apache Tika, Open XML SDK and python-pptx (80 % of the slides score 95 % or better) |
 | Fidelity, other projects' Word documents | **98.7 %** over 7,035 pages in 3,179 documents from LibreOffice, Apache POI, Apache Tika, Open XML SDK, Open XML PowerTools, pandoc, python-docx and mammoth (95 % of the pages score 95 % or better) |
-| Fidelity, workbooks | 1,974 of 1,981 workbooks from LibreOffice, Apache POI, ClosedXML, PhpSpreadsheet and others give Excel's results in every cell, the last digits aside; printed pages score **97.6 %** over 998 pages in 136 workbooks, 135 of them broken into pages as by Excel; on the screen **91.4 %** of the small tiles 55 workbooks were cut into lie on the pixels Excel puts them on |
-| Fidelity, macros and models | Excel's answers were given alike to 69,280 of 70,944 questions about VBA, its dialogs and Excel's objects, to 13,335 of 13,511 about the query language M and to 13,496 of 13,544 about DAX |
+| Fidelity, workbooks | 1,974 of 1,981 workbooks from LibreOffice, Apache POI, ClosedXML, PhpSpreadsheet and others give Excel's results in every cell, the last digits aside; printed pages score **97.7 %** over 1,184 pages in 178 workbooks, all broken into pages as by Excel; on the screen **90.5 %** of the small tiles 59 workbooks were cut into lie on the pixels Excel puts them on |
+| Fidelity, macros and models | Excel's answers were given alike to 69,330 of 70,958 questions about VBA, its dialogs and Excel's objects, to 13,335 of 13,511 about the query language M and to 13,496 of 13,544 about DAX |
 
 The score of a slide or page is the share of its content pixels that match the Office rendering within a small
 tolerance (see [Measuring fidelity](docs/fidelity.md)). Decks of other projects include deliberately broken and exotic
@@ -101,8 +101,9 @@ fonts' hinting, FreeSlate draws glyph outlines; the lines and glyphs stand where
   sparklines, charts, pictures and shapes, pivot tables with slicers and timelines, controls, notes and comments, pictures,
   check boxes and data types in cells, drawn as a window of a program shows them, in Excel's three views, and as Excel
   prints them, with its page breaks, headers and footers.
-- **Editing**: what a user of Excel does, from typing, filling, sorting and filtering to tables, pivot tables, charts,
-  goal seek and scenarios, each step with undo and redo; workbooks several people changed are merged with their history.
+- **Editing**: what a user of Excel does, from typing, filling, sorting and filtering to tables, pivot tables, charts
+  (with the styles and color schemes of Excel's galleries, and shapes drawn in them), goal seek and scenarios, each step
+  with undo and redo; workbooks several people changed are merged with their history.
 - **Macros**: VBA runs in an interpreter of its own, with Excel's objects, events and dialogs, breakpoints and single
   steps. A macro reaches nothing outside the workbook that the program around it does not allow.
 - **Queries and models**: Power Query's language M, connections and "Refresh All"; data models with measures in DAX,

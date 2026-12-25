@@ -3786,12 +3786,13 @@ areas:
         strategy: >-
           Shared DrawingML renderer, as pptx `chart.part`. Chart makes and changes the part (Xlsx/Charts,
           scripts 11 to 13, 37 to 39 of XlsxCheck make); an extension and what the interface does not know stay
-          as they are. Style and color parts are kept, and written only for the newer kinds, whose files Excel
-          refuses without them (the least that it takes: `chart.ex`).
+          as they are. A new chart gets a style and a color part, as Excel gives it (`chart.formatting`); the newer
+          kinds are refused by Excel without them.
         office: >-
           A chart made from one empty cell has no series: a title without text, no legend, axes without a
           format; surface and stock charts are refused. The first series that is added has the kind the chart
-          was made with.
+          was made with. Which program wrote a file decides what a switch it leaves out means (pptx `chart.part`); a
+          workbook counts as one of Excel 2007 by the AppVersion of docProps/app.xml and by its c:fileVersion.
 
       - id: chart.data
         title: Series and data caches
@@ -3899,12 +3900,14 @@ areas:
         difficulty: 3
         status: done
         strategy: >-
-          Shared DrawingML renderer, as pptx `chart.scatterBubble`; on sheets a text among the x values and the
+          Shared DrawingML renderer, as pptx `chart.scatterBubble`; a text among the x values and the
           labels of axes inside the plot as on Excel's pages. ChartGroup.SizesAreWidths, ShowsNegativeBubbles,
           BubbleScale; HorizontalErrorBars.
         office: >-
           With a text among the x values the points stand at 1, 2, 3 and their labels say what the cells say.
-          Labels stand beside an axis that crosses inside the plot. A bubble chart without sizes keeps ones.
+          Labels stand beside an axis that crosses inside the plot. A bubble chart without sizes keeps ones. Lines
+          and markers show whatever c:scatterStyle says; in a plot area placed by hand bubbles keep the size they have
+          in the automatic one (xlsx/print/c-bubbles).
 
       - id: chart.radar
         title: Radar charts
@@ -3949,18 +3952,21 @@ areas:
         difficulty: 4
         status: done
         strategy: >-
-          Shared DrawingML renderer, as pptx `chart.axes`; on sheets an axis of powers always takes in 1 and is
+          Shared DrawingML renderer, as pptx `chart.axes`: an axis of powers always takes in 1 and is
           crossed there, leaves powers out where not all have a line's room, and keeps the room of its first and
-          last number (of ten, also of the one below the first), a horizontal axis has steps of 3.78 font sizes
-          at least, General turns to powers of ten from 1E+09 on, and months are named as often as a line has
+          last number (of ten, also of the one below the first), the steps of an axis go by the digits of its
+          numbers, General turns to powers of ten from 1E+09 on, and months are named as often as a line has
           room, aslant or upright. ChartAxis: Kind, BaseUnit, MajorTimeUnit, MinorTimeUnit, LabelOffset, LabelAlignment,
           ShowsLevels, TitlePlace, DisplayUnit with text and look, beside those of scripts 11 to 13 (bounds,
-          units, logarithm, order, crossing, rotation, second axes).
+          units, logarithm, order, crossing, rotation, second axes). Macros ask the painter for the bounds and units an
+          axis takes by itself.
         office: >-
-          Measured on pages: bars of 9 pt letters get six steps from 202 to 206 pt of width on and ten from 338
-          to 342, however wide the numbers. Bars below 1 hang down from the axis of powers. Its thin lines are
-          those of 2 to 9 of every power. Under 277 pt 24 months name every second one aslant, 60 every fourth
-          and 120 every seventh one upright.
+          Bars below 1 hang down from the axis of powers. Its thin lines are those of 2 to 9 of every power. Under 277
+          pt 24 months name every second one aslant, 60 every fourth and 120 every seventh one upright. Categories are
+          numbers, dates or texts as their cells are, whatever the file says of them: dates written as texts make an
+          axis of names. Built-in date formats follow the language, a code Excel refuses shows General, dates of 1904
+          go by the workbook's setting (xlsx/print/c-textdates, c-formats). The steps, the numbers and the dates of
+          axes are told in pptx `chart.axes`.
 
       - id: chart.labels
         title: Data labels
@@ -3976,12 +3982,15 @@ areas:
         status: done
         strategy: >-
           Shared DrawingML renderer, as pptx `chart.labels`. ChartPoint.Label, LabelText, LabelLook, Caption,
-          CaptionFormula and AddField (value, category, series, percent, size, range, cell),
-          ChartSeries.LabelCells, LeaderLines; the newer kinds take single labels, too, but no text of their own
-          for them (Excel's object model has none either). Held against Excel by scripts 37 and 39.
+          CaptionFormula and AddField (value, category, series, percent, size, range, cell), LabelOffset and LabelSize
+          (moved and drawn larger by hand), ChartSeries.LabelCells, LeaderLines; the newer kinds take single labels,
+          too, but no text, place or size of their own: neither their files nor Excel's object model have any. Held
+          against Excel by scripts 37 and 39; best fit, leader lines and labels in space on its pages
+          (xlsx/print/c-pielabels, c-pielabels3d, c-leaders; the rules in pptx `chart.labels`).
         office: >-
           Labels from cells: c15:datalabelsRange with a cache, and a c:dLbl with fields for every point that
-          shows. On sheets a label at the edge moves back into the chart. In the newer kinds a hidden label is a cx:dataLabelHidden, the others cx:dataLabel; counted are
+          shows. A label at the edge moves back into the chart. A moved label tells macros the position 7. In the newer kinds
+          a hidden label is a cx:dataLabelHidden, the others cx:dataLabel; counted are
           parts from the outside in (treemap, sunburst), bins (histogram), columns as drawn (Pareto), and in
           boxes all values ascending, then lower quartile, median, upper quartile and mean.
 
@@ -3994,9 +4003,13 @@ areas:
         difficulty: 3
         status: done
         strategy: >-
-          Shared DrawingML renderer, as pptx `chart.titleLegend`; on sheets a legend at the side breaks long
+          Shared DrawingML renderer, as pptx `chart.titleLegend`; a legend at the side breaks long
           names, and keys of bars beside those of lines are as wide. Chart.TitlePlace, PlotPlace, LegendPlace
-          (ChartPlace), HiddenLegendEntries, ChartAxis.TitlePlace.
+          (ChartPlace), HiddenLegendEntries, ChartAxis.TitlePlace. A title Excel makes up of the name of the only
+          series, which the file says nothing of, has letters and a look to read; it becomes the chart's own once
+          something about it changes, and is written into .ods as it shows (steps "looks of charts in .ods").
+          Titles, legends and plot areas are held against Excel's pages in xlsx/print/c-titles, c-longtexts,
+          c-turnedtexts, c-longlegends, c-longnames, c-keys, c-chartfonts, c-axissides and c-placed.
         office: >-
           A key and its name take at most a third of the chart at the side; a longer name goes on in the next
           line, and every entry then takes the height of the highest. Where not all entries have room at the
@@ -4030,11 +4043,19 @@ areas:
         status: done
         strategy: >-
           Shared DrawingML renderer, as pptx `chart.formatting`. ShapeLook has Pattern (PatternFill), Gradient,
-          Picture with PictureOptions (PictureLayout) and Transparency for every piece; ChartText.Stacked. Chart
-          styles by their number and templates are left out.
+          Picture with PictureOptions (PictureLayout) and Transparency for every piece; ChartText.Stacked. Chart.Style
+          (1 to 48 and 201 to 497), ColorScheme (1 to 26), StylesFor a kind, ResetLooks and ResetColors give a chart
+          the looks of Excel's numbered styles and of "Change Colors" (Charts/Looks, the styles measured and told in
+          our own notation in chartStyles.txt; 108 questions of script 61, the workbooks c-chartstyles*,
+          c-chartpatterns, c-ownstyles); templates (.crtx) are left out.
         office: >-
           Letters set for a whole chart go to all its pieces, titles times 1.2. A pattern said without colors
-          takes that of the piece on white.
+          takes that of the piece on white. A style of 201 and more writes looks, gaps and labels into the chart and the
+          style and color parts beside it; what was set by hand stays where Excel lets it stay. One of 1 to 48 takes
+          those parts and all looks away and writes c14:style. Series take the look of points, lines, markers, wires or
+          bodies by their kind, new ones and new pieces that of the chart's style. A color goes by c:idx: schemes 10 to
+          13 run through accents, 14 to 19 through one accent from dark to light, 21 to 26 from light to dark, 20 through
+          tints of the text's color.
 
       - id: chart.threeD
         title: 3D charts
@@ -4046,8 +4067,10 @@ areas:
         status: done
         strategy: >-
           Shared DrawingML renderer, as pptx `chart.threeD`. Chart.RightAngleAxes, DepthPercent, HeightPercent,
-          Perspective, Floor, SideWall, BackWall (ChartWall); ChartGroup.GapDepth, ChartSeries.Shape. Excel's
-          double lines and its shading of cones are not drawn.
+          Perspective, Floor, SideWall, BackWall (ChartWall); ChartGroup.GapDepth, ChartSeries.Shape. Shadows on
+          the floor (xlsx/print/c-casts), light and gloss of bodies (c-light, c-skins, c-solidlines), axes (c-solidaxes,
+          c-floors) and pies (c-pies3d) are held against Excel's pages, where a scene is a picture; here it is made of
+          lines and areas, and a gridline is drawn once where Excel's picture has two beside each other.
 
       - id: chart.analysis
         title: Trendlines and error bars
@@ -4079,7 +4102,17 @@ areas:
         priority: P3
         difficulty: 2
         status: done
-        strategy: Shared DrawingML renderer, as pptx `chart.userShapes`.
+        strategy: >-
+          Shared DrawingML renderer, as pptx `chart.userShapes` (xlsx/print/c-shapes). Chart.Shapes, AddShape, AddTextBox,
+          AddLine, AddPicture and GroupShapes make and change them with all that shapes on sheets have (SheetDrawing,
+          InChart, CopyTo a chart); a chart's own sheet of drawings, which is no sheet of the workbook, holds them
+          (Shapes/ChartCanvas). Macros have Chart.Shapes and the older collections of a chart. .xls files keep them,
+          too. Held against Excel by script 62 and the steps "shapes in charts". Left out: writing them into .ods files,
+          and pictures of cells in a chart. In an .xls file Excel may show them up to 5 pt off.
+        office: >-
+          A shape that moves with the chart is a cdr:relSizeAnchor with parts of five decimals, any other a
+          cdr:absSizeAnchor; macros count from 4 pt inside the chart's edges, and a shape stays within the chart. The newer
+          kinds have none, and a chart that is turned into one of them loses its shapes.
 
       - id: chart.pivot
         title: Pivot chart settings
@@ -4127,7 +4160,10 @@ areas:
           (ChartSeries.ParentLabels), histogram and Pareto (ChartGroup.Bins), box and whisker (ChartSeries.Box),
           map (ChartSeries.Map); labels, titles, legend, axes with units, colors of points and parts, letters.
           Drawn by ChartRendererEx, on sheets by the rules of Excel's pages (ChartRendererExcel, some 170 charts
-          printed), in a window with bars on its pixels (view/k-charts); a map only from the shapes its file keeps.
+          printed), in a window with bars on its pixels (view/k-charts); of points of a box chart that would lie on each
+          other one is drawn (c-boxdots); a map only from the shapes its file keeps. The height at which numbers
+          beside a plot take smaller steps, or are left out with their room, is measured point by point in 500
+          waterfalls (c-numbersgone).
           Held against Excel by script 37 and the workbooks k-*. Left out: names of regions Excel would ask its
           service for.
         office: >-
@@ -4805,7 +4841,9 @@ areas:
         difficulty: 3
         status: done
         strategy: >-
-          XlsxConverter (HTML) and PdfExport (PDF) of a file or an open workbook; Workbook.Pages gives the scenes.
+          XlsxConverter (HTML) and PdfExport (PDF) of a file or an open workbook; Workbook.Pages gives the scenes. HTML
+          and PDF show the same: the pages of 142 workbooks printed by a browser and by the engine differ in at most
+          0.5 % of their points, in the edges of letters and pictures.
 
       - id: engine.editing
         title: Editing and reference adjustment

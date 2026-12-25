@@ -400,12 +400,16 @@ Console.WriteLine(string.Join(", ", slicer.Items.Where(i => i.Chosen).Select(i =
 slicer.Cache.ClearFilter();
 ```
 
-Charts of all kinds of Excel are made and changed, the newer ones too. A saved file keeps the values its charts show;
-they are written anew where cells changed.
+Charts of all kinds of Excel are made and changed, the newer ones too, with the numbered styles and color schemes of
+Excel's galleries and with shapes of their own. A saved file keeps the values its charts show; they are written anew where
+cells changed.
 
 ```csharp
 var chart = sheet.AddChart(ChartKind.Column, "A1:B4", "J2:P16");
 chart.Title = "Prices";
+chart.Style = Chart.StylesFor(chart.Kind)[3];           // as "Chart Styles" offers them
+chart.ColorScheme = 14;                                 // and "Change Colors": one accent from dark to light
+chart.AddTextBox("Since May", 60, 30, 80, 24);          // a shape in the chart, in points from its corner
 var fall = look.AddChart(ChartKind.Waterfall, "A1:A4", "D2:J16");
 fall.Series[0].Point(3).IsTotal = true;                 // this one stands on the axis
 var line = look.AddChart(ChartKind.Line, "A1:A4", "L2:R16");
@@ -507,8 +511,9 @@ What a file has of all this is kept in it, unless something else is said.
 - Calculation: with some data `FORECAST.ETS` finds another season than Excel.
 - Cells: data types have one icon for all kinds, and the card of their fields is the program's to show; pictures in the
   format `.ico`; dates typed in East Asian calendars, and the moon calendars before 1960 and after 2050.
-- Charts: the numbered styles and the templates; maps whose borders are not in the file; labels put where they fit best;
-  texts of one's own in the labels of the newer kinds; the inner points of box charts; new shapes inside a chart.
+- Charts: templates (`.crtx`); maps whose borders are not in the file; pictures of cells inside a chart. Labels of the
+  newer kinds have no texts, places and sizes of their own, as in Excel. Shapes inside a chart are not written into `.ods`
+  files, and Excel may show those of an `.xls` file up to 5 points off.
 - Objects: making 3-D models and the documents of other programs. ActiveX controls that are not Microsoft's own are shown
   by their pictures, and so are those in the groups of Excel 2007 and in `.xls` files with a password. In the window the
   wheel, the right button and Tab do nothing in a control.

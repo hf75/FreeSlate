@@ -355,8 +355,8 @@ Excel was asked 98,000 questions about the macro language, the dialogs, its obje
 
 - Macros: `Shapes.AddSmartArt`, `Range.AutoFormat`, publishing, permissions and research; the windows, bars and add-ins of the
   editor. XML of one's own is not checked against schemas.
-- Charts in macros: bars, pies, doughnuts and nets for some of the series only, templates, shapes inside a chart, the settings
-  of the kinds since 2016. Where titles, legends and plots stand is reckoned and can lie a point or two beside Excel's.
+- Charts in macros: bars, pies, doughnuts and nets for some of the series only, templates, the settings of the kinds since
+  2016. Where titles, legends and plots stand is reckoned and can lie a point or two beside Excel's.
 - Macro sheets: the commands of charts, pivot tables, menus and toolbars, `DIALOG.BOX`, and commands that open a dialog
   (`FORMULA.FIND?`). `CALL`, `REGISTER`, DDE, files opened by `FOPEN`, mail and printing are always refused.
 - Dialogs: controls that are not Microsoft's own.
