@@ -83,10 +83,21 @@ A cell gives a `CellValue`: a number, a text, a logical value, an error or nothi
 server keep the values the file has, those of cubes ask the workbook's data model. `book.WorksheetFunctions` lists them
 with their parameters, for a dialog.
 
+Formulas are given without the prefixes files have before newer functions and the names of `LET`; a table or a function may
+stand by its name alone. `Evaluate` takes them the same way.
+
+```csharp
+sheet.SetDynamicFormula("E6", "LET(costs,B2:B3*C2:C3,REDUCE(0,costs,MAX))");
+book.Recalculate();
+Console.WriteLine($"{sheet["E6"].Number}: {sheet.Formula("E6")}");   // 54: =_xlfn.LET(_xlpm.costs,B2:B3*C2:C3,_xlfn.REDUCE(0,_xlpm.costs,_xleta.MAX))
+```
+
 The engine calculates when it is told to. `CalculationMode` says when Excel would, `NeedsCalculation` whether anything
-waits; `sheet.Calculate` calculates one sheet or a range. `PrecisionAsDisplayed` makes every number what its cell shows,
-for good. A formula may name another workbook as a user types it: the engine asks `LinkOpener` for it and keeps the
-values its formulas read. `UpdateLink`, `ChangeLink` and `BreakLink` do what Excel's commands do.
+waits; `sheet.Calculate` calculates one sheet or a range. A formula that leads back to itself keeps the value it holds until
+`Iterate` allows it. `CompatibilityVersion` says by which of Excel's versions the text functions count characters.
+`PrecisionAsDisplayed` makes every number what its cell shows, for good. A formula may name another workbook as a user types
+it: the engine asks `LinkOpener` for it and keeps the values its formulas read. `UpdateLink`, `ChangeLink` and `BreakLink` do
+what Excel's commands do.
 
 ```csharp
 using var partner = Workbook.Create("One");
@@ -488,9 +499,9 @@ book.Recalculate();
 Console.WriteLine(sheet["F10"].Number);                 // 42
 ```
 
-A formula that calls a function nobody registered keeps its value. A function may also be awaited, for what a service on the
-web answers; its cells are `#BUSY!` until then. That, live values, Python in cells and the functions of macros are in
-[macros, queries, data models](macros-queries-models.md).
+A formula that calls a function nobody registered keeps the value its file has; without one the function is `#NAME?` to it. A
+function may also be awaited, for what a service on the web answers; its cells are `#BUSY!` until then. That, live values,
+Python in cells and the functions of macros are in [macros, queries, data models](macros-queries-models.md).
 
 ## How it is checked
 
@@ -500,6 +511,11 @@ give, what cells show, what editing does to a workbook, how windows and pages lo
 writes. `tools/XlsxCheck` holds the checks,
 [tests/corpus/xlsx/questions](../tests/corpus/xlsx/questions/README.md) the questions put to Excel and its answers. The
 [feature catalog](../catalog/features/xlsx.md) says for every feature what is there and what is not.
+
+Of the 102,516 cases of the public [spreadsheet benchmark](https://github.com/GRID-is/spreadsheet-benchmark), whose
+answers come from Excel too, the engine gives 102,515 alike (commit 7b6278e, by its rules, run by ourselves on 25 December
+2026). The one left, `SEQUENCE` given a range for its rows, a newer Excel answers as the engine does. At the first run, before
+the differences were looked into, it was 102,281.
 
 ## What is missing
 

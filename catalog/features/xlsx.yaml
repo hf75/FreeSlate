@@ -356,18 +356,18 @@ areas:
         difficulty: 2
         status: done
         strategy: >-
-          The date system and the compatibility version are read and calculated with, and so is iterative calculation
-          (Iterate, MaxIterations, MaxChange). The reference style (refMode) is Workbook.ReferenceStyle: with R1C1,
-          formulas are shown and typed with cells named by numbers (FormulaLocal, Enter, Draft, names, conditions,
-          validations), and the headings of columns are numbers in windows and on pages. When to calculate is the
-          application's choice: Calculate for everything, Recalculate for what waits, Worksheet.Calculate for a sheet with
-          its data tables or a range, MarkForCalculation to let cells wait. CalculationMode, CalculatesBeforeSaving,
-          CalculatesOnOpening, CalculatesEverything and CalculationVersion read and set what the file says, and
-          NeedsCalculation tells whether something waits (Workbook.Modes.cs, Calculator.Parts.cs). Data tables are
-          followed as formulas are: they are calculated where a change reaches what they read. PrecisionAsDisplayed
-          calculates with the numbers the cells show (ShownPrecision, Workbook.Displayed.cs). Questions in
-          make/24-calculation, steps in CalcSteps. Not done: whether a new or renamed sheet lets formulas wait is not told
-          apart (Excel says no in manual mode, NeedsCalculation yes).
+          The date system and the compatibility version (CompatibilityVersion, which can be set) are read and calculated
+          with, and so is iterative calculation (Iterate, MaxIterations, MaxChange). The reference style (refMode) is
+          Workbook.ReferenceStyle: with R1C1, formulas are shown and typed with cells named by numbers (FormulaLocal,
+          Enter, Draft, names, conditions, validations), and the headings of columns are numbers in windows and on
+          pages. When to calculate is the application's choice: Calculate for everything, Recalculate for what waits,
+          Worksheet.Calculate for a sheet with its data tables or a range, MarkForCalculation to let cells wait.
+          CalculationMode, CalculatesBeforeSaving, CalculatesOnOpening, CalculatesEverything and CalculationVersion read
+          and set what the file says, and NeedsCalculation tells whether something waits (Workbook.Modes.cs,
+          Calculator.Parts.cs). Data tables are followed as formulas are: they are calculated where a change reaches
+          what they read. PrecisionAsDisplayed calculates with the numbers the cells show (ShownPrecision,
+          Workbook.Displayed.cs). Questions in make/24-calculation, steps in CalcSteps. Not done: whether a new or
+          renamed sheet lets formulas wait is not told apart (Excel says no in manual mode, NeedsCalculation yes).
         office: >-
           In a workbook with the reference style R1C1 the edit line, names and validations show cells by numbers;
           Range.Formula and FormulaLocal answer in A1 all the same. FORMULATEXT, CELL("address") and INFO("origin")
@@ -383,6 +383,9 @@ areas:
           they stand, also while its data tables try their values: one whose formula goes through another sheet shows the
           same value throughout and waits on, and so does one that reads another table which changed. A range calculated
           alone leaves data tables as they are.
+          A workbook without the setting has compatibility version 1: LEN, MID, FIND, SEARCH and REPLACE count a character
+          beyond the basic plane, an emoji, as two there and as one in version 2, which new workbooks have; LEFT and RIGHT
+          count it as one in both (measured: questions/edges/33).
 
       - id: workbook.views
         title: Workbook windows
@@ -4336,6 +4339,10 @@ areas:
           order; texts read as numbers, dates, times, percentages, currency and fractions where Excel reads
           them. Every rule is measured from Excel (tests/corpus/xlsx/questions/core, held by `XlsxCheck
           functions`).
+        office: >-
+          The euro is a currency in a text whatever the user's region: in American notation "€5", "5€" and "5 €" are
+          amounts, once and without a percent sign or another currency beside it; "$5" is money, "5$", "£5" and "EUR 5" are
+          texts.
 
       - id: engine.dates
         title: Dates and times
@@ -4364,7 +4371,7 @@ areas:
           Formulas/FormulaParser reads A1 formulas into a tree that keeps whitespace, FormulaWriter prints them as
           files store them and as Excel shows them in the user's language (German names and separators measured from
           Excel); typed ones are read as Excel reads them, with its corrections and refusals (`XlsxCheck functions`:
-          171,197 shown and 95,053 typed formulas as Excel's). Formulas of up to 16,384 operators are read, as many as
+          212,592 shown and 114,191 typed formulas as Excel's). Formulas of up to 16,384 operators are read, as many as
           Excel has room for, and walked down their left side in loops. Cells named by numbers (R1C1, in German Z1S1) are a
           second way to write the same tree: ReferenceStyle on Formula, FormulaLocal, SetFormula, SetFormulaLocal,
           names and Address, Worksheet.ConvertFormula, FormulaToLocal and FormulaFromLocal between languages and
@@ -4385,6 +4392,11 @@ areas:
           in English ones where the language has others (German takes `=Z1!A1`, refuses `=R1!A1`), nor as a logical
           value of the language. Shown, a sheet stands between quotes where its name reads as something else in that
           language and style ('Z'!A1 in German, Z!A1 in English; 'A1'!A1, by numbers A1!R1C1).
+          In a file a function named alone is `_xleta.SUM`, a table named alone `Sales[]` and a name of LET `_xlpm.x`; without
+          those prefixes and brackets each is an unknown name, #NAME?. Whoever gives a formula to Excel leaves them out, and
+          may leave them out here: SetFormula, names, conditions, validations and Evaluate put them in, unless the workbook has
+          a name that is spelled so (with a name Rate, `=LET(x,Rate*2,x)` reads the name). In a cell `=TYPE(SUM)` stays a name;
+          Evaluate reads it as the function (measured: questions/vba/vbaexcel3/19).
 
       - id: engine.references
         title: References
@@ -4410,8 +4422,8 @@ areas:
         status: done
         strategy: >-
           Calc/Evaluator*.cs walks the tree with the context Excel calculates in: a plain formula takes one value of
-          a range, an array formula all of them. `XlsxCheck functions` holds 92,730 questions about functions,
-          operators and conversions against Excel's answers and `XlsxCheck calc` the 148,226 formulas of the corpus;
+          a range, an array formula all of them. `XlsxCheck functions` holds 116,896 questions about functions,
+          operators and conversions against Excel's answers and `XlsxCheck calc` the 148,212 formulas of the corpus;
           the few that differ are listed there.
 
       - id: engine.evaluateSteps
@@ -4496,8 +4508,15 @@ areas:
         strategy: >-
           Calc/Dependencies.cs and Calculator.Follow.cs: Recalculate reaches what depends on the changed cells
           through ranges, names, tables and spills (one change among 600,000 formulas takes about 15 ms), Calculate
-          everything; volatile functions, circular references with and without iteration. Precedents and Dependents
-          tell the graph (`XlsxCheck recalc`).
+          everything; volatile functions, circular references with and without iteration (Calculator.Circles.cs).
+          Precedents and Dependents tell the graph (`XlsxCheck recalc`).
+        office: >-
+          Without iterative calculation the formulas of a circle, and those that read one, keep the value they hold,
+          whatever changes, until the circle is broken. A new formula that reads one shows 0, and so does the one that closes
+          the circle. Where none holds a value yet, as in a workbook a program wrote, each is calculated once, sheet by sheet
+          and row by row: the one the circle comes back to is read as 0 and shows 0. A dynamic array in a circle has not
+          spilled yet when it is read; what reads the cells it fills is calculated again, the array is not (measured:
+          questions/core/32, 40 and 41).
 
       - id: engine.flashFill
         title: Flash Fill
@@ -4548,7 +4567,8 @@ areas:
           A name given may be a cell's: `=LET(x1,1,x1+1)` is 2. Every cell of the formula is a name then, within and
           beside LET: `=LET(x1,A1,x1)` is #NAME?, kept as `LET(_xlpm.x1,_xlnm.A1,_xlpm.x1)` and shown as
           `=LET(x1,'A1',x1)`; with `$A$1` in it Excel refuses the formula (measured: questions/stored.tsv and
-          questions/classes/entry05).
+          questions/classes/entry05). An .ods file has the names with their prefix, too
+          (`COM.MICROSOFT.LET(_xlpm.a;2;_xlpm.a*3)`): Excel reads no other, the engine also those without it.
 
       - id: engine.functions.math
         title: Math and trigonometry functions
@@ -4587,6 +4607,9 @@ areas:
           the second half is told as beta .001 and forecast as it began. The interval grows with the
           published variance of the model. Times go by the most frequent distance, months, quarters and years by the
           calendar; more than three missing in ten are #NUM!.
+          Some inverses of Excel's lose their way at the far ends, and the engine gives the right value there: CHIINV with
+          few degrees of freedom at 1E-50 and below, CHISQ.INV.RT from 1E11 degrees on, FINV, F.INV and BETAINV at 1E-200 and
+          below (measured: questions/edges/08 and 09).
 
       - id: engine.functions.financial
         title: Financial functions
