@@ -1,0 +1,185 @@
+# hash=64766DBAD43B1260 excel=16.0.20625 asked=2026-12-25
+== Evaluated
+TYPE(SUM)
+D128
+SUM
+err 2015
+MAX
+err 2015
+LAMBDA(x,x+1)
+err 2015
+TYPE(LAMBDA(x,x+1))
+D128
+BYROW(Sales[v],SUM)
+E9
+REDUCE(0,Sales[v],SUM)
+D15
+SCAN(0,Sales[v],SUM)
+E9
+MAP(Sales[v],ABS)
+E9
+MAP(Sales[v],LAMBDA(x,x*2))
+E9
+LET(q,3,q*2)
+D6
+LET(f,SUM,f(1,2))
+D3
+LET(f,SUM,TYPE(f))
+D128
+LAMBDA(x,x+1)(4)
+D5
+LAMBDA(f,f(1,2))(MAX)
+D2
+GROUPBY(Sales[k],Sales[v],SUM,,0)
+E9
+GROUPBY(Sales[k],Sales[v],_xleta.SUM,,0)
+E9
+XLOOKUP("x3",Sales[k],Sales[v])
+D2
+_xlfn.XLOOKUP("x3",Sales[k],Sales[v])
+D2
+SUM(XLOOKUP("x3",Sales[k],Sales[v]))
+D2
+SUMME
+err 2029
+TYPE(SUMME)
+D16
+Nothing_
+err 2029
+TYPE(Nothing_)
+D16
+ISERROR(SUM)
+B0
+SUM+1
+err 2015
+SUM(Sales[v])+MAX
+err 2015
+TRUE
+B-1
+PI
+err 2015
+TYPE(PI)
+D128
+TODAY
+err 2015
+TYPE(NA)
+D128
+== Tables_Alone
+D4
+D15
+D8
+B-1
+$$A$2:$B$5
+$$A$2:$B$5
+$$A$2:$B$5
+L4
+$$B$2:$B$5
+$$A$2:$B$5
+$$A$1:$B$5
+$$A$1:$B$1
+$$B$3
+D15
+D4
+$=ROWS(Sales)
+D15
+$=SUM(Sales)
+D2
+$=COLUMNS(Sales)
+D15
+$=SUM(Sales)
+D15
+err 2015
+== Names_For
+whole|=Sales
+$=Sales
+part|=Sales[v]
+$=Sales[v]
+inside|=ROWS(Sales)+1
+$=ROWS(Sales)+1
+fn|=SUM
+$=SUM
+gr|=GROUPBY(Sales[k],Sales[v],SUM,,0)
+$=GROUPBY(Sales[k],Sales[v],SUM,,0)
+lt|=LET(q,3,q*2)
+$=LET(q,3,q*2)
+plus|=LAMBDA(x,x+1)
+$=LAMBDA(x,x+1)
+fnlet|=LET(f,SUM,f(1,2))
+$=LET(f,SUM,f(1,2))
+brackets|=Sales[]
+$=Sales
+applied|=LAMBDA(f,f(Sales[v]))
+$=LAMBDA(f,f(Sales[v]))
+ROWS(whole)
+D4
+D4
+$=ROWS(whole)
+SUM(part)
+D15
+D15
+$=SUM(part)
+inside
+D5
+D5
+$=inside
+TYPE(fn)
+D128
+D128
+$=TYPE(fn)
+SUM(gr)
+D15
+D15
+$=SUM(gr)
+lt
+D6
+D6
+$=lt
+plus(4)
+D5
+D5
+$=plus(4)
+fnlet
+D3
+D3
+$=fnlet
+ROWS(brackets)
+D4
+D4
+$=ROWS(brackets)
+BYROW(Sales[v],fn)
+E9
+D1
+$=BYROW(Sales[v],fn)
+applied(fn)
+D15
+D15
+$=applied(fn)
+applied(MAX)
+D8
+D8
+$=applied(MAX)
+fn(1,2)
+D3
+D3
+$=fn(1,2)
+$$A$2:$B$5
+$$A$2:$B$5
+$$B$2:$B$5
+$$A$2:$B$5
+== Names_Like_Functions
+D128
+err 2015
+D1
+D10
+D11
+D8
+$$B$5
+D2009
+D18
+$=LET(x,Rate*2,x+Year)
+D10
+$=Rate*2
+D5
+$=MAP({1,2},LAMBDA(x,x*Rate))
+err 2015
+$=BYROW(Sales[v],Rate)

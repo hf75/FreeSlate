@@ -1,0 +1,67 @@
+{"hash":"4ff0a1f894d1d003","excel":"16.0.20625","asked":"2026-12-25T16:35:57","language":"list separator ','","decimal":","}
+{"q":"? =TEXT(44926.56,\"AÅaä\")","at":"Sheet1!ZZ1001","v":"AÅaä","t":"AÅaä","f":"=TEXT(44926.56,\"AÅaä\")","fl":"=TEXT(44926,56;\"AÅaä\")"}
+{"q":"? =TEXT(44926.56,\"TŤ.MḾ.JĴ\")","at":"Sheet1!ZZ1201","v":"31.12.22","t":"31.12.22","f":"=TEXT(44926.56,\"TŤ.MḾ.JĴ\")","fl":"=TEXT(44926,56;\"TŤ.MḾ.JĴ\")"}
+{"q":"? =TEXT(44926.56,\"TT.MM.JJJJ ÄÖÜ\")","at":"Sheet1!ZZ1401","v":"31.12.2022 ÄÖÜ","t":"31.12.2022 ÄÖÜ","f":"=TEXT(44926.56,\"TT.MM.JJJJ ÄÖÜ\")","fl":"=TEXT(44926,56;\"TT.MM.JJJJ ÄÖÜ\")"}
+{"q":"? =TEXT(44926.56,\"TT.MM.JJJJ Ö\")","at":"Sheet1!ZZ1601","v":"31.12.2022 Ö","t":"31.12.2022 Ö","f":"=TEXT(44926.56,\"TT.MM.JJJJ Ö\")","fl":"=TEXT(44926,56;\"TT.MM.JJJJ Ö\")"}
+{"q":"? =TEXT(5,\"Ständard\")","at":"Sheet1!ZZ1801","v":{"e":"#VALUE!"},"t":"#WERT!","f":"=TEXT(5,\"Ständard\")","fl":"=TEXT(5;\"Ständard\")"}
+{"q":"? =TEXT(5,\"Stándárd\")","at":"Sheet1!ZZ2001","v":{"e":"#VALUE!"},"t":"#WERT!","f":"=TEXT(5,\"Stándárd\")","fl":"=TEXT(5;\"Stándárd\")"}
+{"q":"? =TEXT(5,\"Standard\")","at":"Sheet1!ZZ2201","v":"5","t":"5","f":"=TEXT(5,\"Standard\")","fl":"=TEXT(5;\"Standard\")"}
+{"q":"? =TEXT(5,\"0 ä\")","at":"Sheet1!ZZ2401","v":"5 ä","t":"5 ä","f":"=TEXT(5,\"0 ä\")","fl":"=TEXT(5;\"0 ä\")"}
+{"q":"? =TEXT(5,\"0 Ä\")","at":"Sheet1!ZZ2601","v":"5 Ä","t":"5 Ä","f":"=TEXT(5,\"0 Ä\")","fl":"=TEXT(5;\"0 Ä\")"}
+{"q":"? =TEXT(5,\"0 a\")","at":"Sheet1!ZZ2801","v":"5 a","t":"5 a","f":"=TEXT(5,\"0 a\")","fl":"=TEXT(5;\"0 a\")"}
+{"q":"? =TEXT(5,\"0 é\")","at":"Sheet1!ZZ3001","v":{"e":"#VALUE!"},"t":"#WERT!","f":"=TEXT(5,\"0 é\")","fl":"=TEXT(5;\"0 é\")"}
+{"q":"? =TEXT(5,\"0 è\")","at":"Sheet1!ZZ3201","v":{"e":"#VALUE!"},"t":"#WERT!","f":"=TEXT(5,\"0 è\")","fl":"=TEXT(5;\"0 è\")"}
+{"q":"? =TEXT(5,\"0 ñ\")","at":"Sheet1!ZZ3401","v":{"e":"#VALUE!"},"t":"#WERT!","f":"=TEXT(5,\"0 ñ\")","fl":"=TEXT(5;\"0 ñ\")"}
+{"q":"? =TEXT(5,\"0 n\")","at":"Sheet1!ZZ3601","v":{"e":"#VALUE!"},"t":"#WERT!","f":"=TEXT(5,\"0 n\")","fl":"=TEXT(5;\"0 n\")"}
+{"q":"? =TEXT(5,\"0 g\")","at":"Sheet1!ZZ3801","v":{"e":"#VALUE!"},"t":"#WERT!","f":"=TEXT(5,\"0 g\")","fl":"=TEXT(5;\"0 g\")"}
+{"q":"? =TEXT(5,\"0 ĝ\")","at":"Sheet1!ZZ4001","v":{"e":"#VALUE!"},"t":"#WERT!","f":"=TEXT(5,\"0 ĝ\")","fl":"=TEXT(5;\"0 ĝ\")"}
+{"q":"? =TEXT(5,\"0 ö\")","at":"Sheet1!ZZ4201","v":"5 ö","t":"5 ö","f":"=TEXT(5,\"0 ö\")","fl":"=TEXT(5;\"0 ö\")"}
+{"q":"? =TEXT(5,\"0 ü\")","at":"Sheet1!ZZ4401","v":"5 ü","t":"5 ü","f":"=TEXT(5,\"0 ü\")","fl":"=TEXT(5;\"0 ü\")"}
+{"q":"? =TEXT(5,\"0 Stück\")","at":"Sheet1!ZZ4601","v":{"e":"#VALUE!"},"t":"#WERT!","f":"=TEXT(5,\"0 Stück\")","fl":"=TEXT(5;\"0 Stück\")"}
+{"q":"? =TEXT(5,\"0 Stk\")","at":"Sheet1!ZZ4801","v":{"e":"#VALUE!"},"t":"#WERT!","f":"=TEXT(5,\"0 Stk\")","fl":"=TEXT(5;\"0 Stk\")"}
+{"q":"? =TEXT(5,\"0\"\"ä\"\"\")","at":"Sheet1!ZZ5001","v":"5ä","t":"5ä","f":"=TEXT(5,\"0\"\"ä\"\"\")","fl":"=TEXT(5;\"0\"\"ä\"\"\")"}
+{"q":"? =TEXT(5,\"0\\ä\")","at":"Sheet1!ZZ5201","v":"5ä","t":"5ä","f":"=TEXT(5,\"0\\ä\")","fl":"=TEXT(5;\"0\\ä\")"}
+{"q":"? =TEXT(5,\"0_ä\")","at":"Sheet1!ZZ5401","v":"5 ","t":"5 ","f":"=TEXT(5,\"0_ä\")","fl":"=TEXT(5;\"0_ä\")"}
+{"q":"? =TEXT(5,\"0*ä\")","at":"Sheet1!ZZ5601","v":"5","t":"5","f":"=TEXT(5,\"0*ä\")","fl":"=TEXT(5;\"0*ä\")"}
+{"q":"? =TEXT(44926.56,\"hh:mm ÄM/PM\")","at":"Sheet1!ZZ5801","v":"13:26 Ä12/P12","t":"13:26 Ä12/P12","f":"=TEXT(44926.56,\"hh:mm ÄM/PM\")","fl":"=TEXT(44926,56;\"hh:mm ÄM/PM\")"}
+{"q":"? =TEXT(44926.56,\"hh:mm AM/PM\")","at":"Sheet1!ZZ6001","v":"01:26 PM","t":"01:26 PM","f":"=TEXT(44926.56,\"hh:mm AM/PM\")","fl":"=TEXT(44926,56;\"hh:mm AM/PM\")"}
+{"q":"? =TEXT(44926.56,\"hh:mm Ḿ\")","at":"Sheet1!ZZ6201","v":"13:26 12","t":"13:26 12","f":"=TEXT(44926.56,\"hh:mm Ḿ\")","fl":"=TEXT(44926,56;\"hh:mm Ḿ\")"}
+{"q":"? =TEXT(44926.56,\"hh:ḿḿ\")","at":"Sheet1!ZZ6401","v":"13:26","t":"13:26","f":"=TEXT(44926.56,\"hh:ḿḿ\")","fl":"=TEXT(44926,56;\"hh:ḿḿ\")"}
+{"q":"? =TEXT(44926.56,\"ḿḿ:ss\")","at":"Sheet1!ZZ6601","v":"26:24","t":"26:24","f":"=TEXT(44926.56,\"ḿḿ:ss\")","fl":"=TEXT(44926,56;\"ḿḿ:ss\")"}
+{"q":"? =TEXT(44926.56,\"[ĥ]:mm\")","at":"Sheet1!ZZ6801","v":"1078237:26","t":"1078237:26","f":"=TEXT(44926.56,\"[ĥ]:mm\")","fl":"=TEXT(44926,56;\"[ĥ]:mm\")"}
+{"q":"? =TEXT(44926.56,\"[h]:ḿḿ\")","at":"Sheet1!ZZ7001","v":"1078237:26","t":"1078237:26","f":"=TEXT(44926.56,\"[h]:ḿḿ\")","fl":"=TEXT(44926,56;\"[h]:ḿḿ\")"}
+{"q":"? =TEXT(-5,\"[Röt]0\")","at":"Sheet1!ZZ7201","v":{"e":"#VALUE!"},"t":"#WERT!","f":"=TEXT(-5,\"[Röt]0\")","fl":"=TEXT(-5;\"[Röt]0\")"}
+{"q":"? =TEXT(-5,\"[Rot]0\")","at":"Sheet1!ZZ7401","v":"-5","t":"-5","f":"=TEXT(-5,\"[Rot]0\")","fl":"=TEXT(-5;\"[Rot]0\")"}
+{"q":"? =TEXT(1234567,\"0.00É+00\")","at":"Sheet1!ZZ7601","v":"123É+04","t":"123É+04","f":"=TEXT(1234567,\"0.00É+00\")","fl":"=TEXT(1234567;\"0.00É+00\")"}
+{"q":"? =TEXT(1234567,\"0,00É+00\")","at":"Sheet1!ZZ7801","v":"1,23É+06","t":"1,23É+06","f":"=TEXT(1234567,\"0,00É+00\")","fl":"=TEXT(1234567;\"0,00É+00\")"}
+{"q":"? =TEXT(1234567,\"0,00E+00\")","at":"Sheet1!ZZ8001","v":"1,23E+06","t":"1,23E+06","f":"=TEXT(1234567,\"0,00E+00\")","fl":"=TEXT(1234567;\"0,00E+00\")"}
+{"q":"? =TEXT(44926.56,\"Tag Å\")","at":"Sheet1!ZZ8201","v":"31a Å","t":"31a Å","f":"=TEXT(44926.56,\"Tag Å\")","fl":"=TEXT(44926,56;\"Tag Å\")"}
+{"q":"? =TEXT(44926.56,\"Å\")","at":"Sheet1!ZZ8401","v":"Å","t":"Å","f":"=TEXT(44926.56,\"Å\")","fl":"=TEXT(44926,56;\"Å\")"}
+{"q":"? =TEXT(44926.56,\"ÅÅ\")","at":"Sheet1!ZZ8601","v":"ÅÅ","t":"ÅÅ","f":"=TEXT(44926.56,\"ÅÅ\")","fl":"=TEXT(44926,56;\"ÅÅ\")"}
+{"q":"? =TEXT(44926.56,\"ÅÅÅ\")","at":"Sheet1!ZZ8801","v":"Sa","t":"Sa","f":"=TEXT(44926.56,\"ÅÅÅ\")","fl":"=TEXT(44926,56;\"ÅÅÅ\")"}
+{"q":"? =TEXT(44926.56,\"a\")","at":"Sheet1!ZZ9001","v":"a","t":"a","f":"=TEXT(44926.56,\"a\")","fl":"=TEXT(44926,56;\"a\")"}
+{"q":"? =TEXT(44926.56,\"aa\")","at":"Sheet1!ZZ9201","v":"aa","t":"aa","f":"=TEXT(44926.56,\"aa\")","fl":"=TEXT(44926,56;\"aa\")"}
+{"q":"? =TEXT(44926.56,\"aaa\")","at":"Sheet1!ZZ9401","v":"Sa","t":"Sa","f":"=TEXT(44926.56,\"aaa\")","fl":"=TEXT(44926,56;\"aaa\")"}
+{"q":"? =TEXT(44926.56,\"aaaa\")","at":"Sheet1!ZZ9601","v":"Samstag","t":"Samstag","f":"=TEXT(44926.56,\"aaaa\")","fl":"=TEXT(44926,56;\"aaaa\")"}
+{"q":"? =TEXT(44926.56,\"aaaaa\")","at":"Sheet1!ZZ9801","v":"Samstag","t":"Samstag","f":"=TEXT(44926.56,\"aaaaa\")","fl":"=TEXT(44926,56;\"aaaaa\")"}
+{"q":"? =TEXT(\"x\",\"@ ä\")","at":"Sheet1!ZZ10001","v":"x ä","t":"x ä","f":"=TEXT(\"x\",\"@ ä\")","fl":"=TEXT(\"x\";\"@ ä\")"}
+{"q":"? =TEXT(\"x\",\"@ a\")","at":"Sheet1!ZZ10201","v":"x a","t":"x a","f":"=TEXT(\"x\",\"@ a\")","fl":"=TEXT(\"x\";\"@ a\")"}
+{"q":"? =TEXT(5,\"Ä0\")","at":"Sheet1!ZZ10401","v":"Ä5","t":"Ä5","f":"=TEXT(5,\"Ä0\")","fl":"=TEXT(5;\"Ä0\")"}
+{"q":"? =TEXT(5,\"É0\")","at":"Sheet1!ZZ10601","v":{"e":"#VALUE!"},"t":"#WERT!","f":"=TEXT(5,\"É0\")","fl":"=TEXT(5;\"É0\")"}
+{"q":"? =TEXT(5,\"Š0\")","at":"Sheet1!ZZ10801","v":{"e":"#VALUE!"},"t":"#WERT!","f":"=TEXT(5,\"Š0\")","fl":"=TEXT(5;\"Š0\")"}
+{"q":"? =TEXT(5,\"0Š\")","at":"Sheet1!ZZ11001","v":{"e":"#VALUE!"},"t":"#WERT!","f":"=TEXT(5,\"0Š\")","fl":"=TEXT(5;\"0Š\")"}
+{"q":"? =TEXT(5,\"0\"\"x\"\"Å\")","at":"Sheet1!ZZ11201","v":"5xÅ","t":"5xÅ","f":"=TEXT(5,\"0\"\"x\"\"Å\")","fl":"=TEXT(5;\"0\"\"x\"\"Å\")"}
+{"q":"? =TEXT(44926.56,\"A\"&UNICHAR(778)&\"AAA\")","at":"Sheet1!ZZ11401","v":"ÅSa","t":"ÅSa","f":"=TEXT(44926.56,\"A\"&UNICHAR(778)&\"AAA\")","fl":"=TEXT(44926,56;\"A\"&UNIZEICHEN(778)&\"AAA\")"}
+{"q":"? =TEXT(44926.56,\"T\"&UNICHAR(780)&\"TTT\")","at":"Sheet1!ZZ11601","v":"31̌Sa","t":"31̌Sa","f":"=TEXT(44926.56,\"T\"&UNICHAR(780)&\"TTT\")","fl":"=TEXT(44926,56;\"T\"&UNIZEICHEN(780)&\"TTT\")"}
+{"q":"? =TEXT(44926.56,UNICHAR(65313)&UNICHAR(65313)&UNICHAR(65313)&UNICHAR(65313))","at":"Sheet1!ZZ11801","v":"ＡＡＡＡ","t":"ＡＡＡＡ","f":"=TEXT(44926.56,UNICHAR(65313)&UNICHAR(65313)&UNICHAR(65313)&UNICHAR(65313))","fl":"=TEXT(44926,56;UNIZEICHEN(65313)&UNIZEICHEN(65313)&UNIZEICHEN(65313)&UNIZEICHEN(65313))"}
+{"q":"? =TEXT(44926.56,REPT(UNICHAR(65332),4))","at":"Sheet1!ZZ12001","v":"ＴＴＴＴ","t":"ＴＴＴＴ","f":"=TEXT(44926.56,REPT(UNICHAR(65332),4))","fl":"=TEXT(44926,56;WIEDERHOLEN(UNIZEICHEN(65332);4))"}
+{"q":"? =TEXT(44926.56,REPT(UNICHAR(1052),4))","at":"Sheet1!ZZ12201","v":"ММММ","t":"ММММ","f":"=TEXT(44926.56,REPT(UNICHAR(1052),4))","fl":"=TEXT(44926,56;WIEDERHOLEN(UNIZEICHEN(1052);4))"}
+{"q":"? =TEXT(44926.56,REPT(UNICHAR(170),4))","at":"Sheet1!ZZ12401","v":"ªªªª","t":"ªªªª","f":"=TEXT(44926.56,REPT(UNICHAR(170),4))","fl":"=TEXT(44926,56;WIEDERHOLEN(UNIZEICHEN(170);4))"}
+{"q":"? =TEXT(44926.56,REPT(UNICHAR(383),2))","at":"Sheet1!ZZ12601","v":"ſſ","t":"ſſ","f":"=TEXT(44926.56,REPT(UNICHAR(383),2))","fl":"=TEXT(44926,56;WIEDERHOLEN(UNIZEICHEN(383);2))"}
+{"q":"? =TEXT(44926.56,REPT(UNICHAR(7611),4))","at":"Sheet1!ZZ12801","v":"ᶻᶻᶻᶻ","t":"ᶻᶻᶻᶻ","f":"=TEXT(44926.56,REPT(UNICHAR(7611),4))","fl":"=TEXT(44926,56;WIEDERHOLEN(UNIZEICHEN(7611);4))"}
+{"q":"? =TEXT(44926.56,REPT(UNICHAR(9424),4))","at":"Sheet1!ZZ13001","v":"Samstag","t":"Samstag","f":"=TEXT(44926.56,REPT(UNICHAR(9424),4))","fl":"=TEXT(44926,56;WIEDERHOLEN(UNIZEICHEN(9424);4))"}
+{"q":"? =TEXT(44926.56,REPT(UNICHAR(9437),4))","at":"Sheet1!ZZ13201","v":{"e":"#VALUE!"},"t":"#WERT!","f":"=TEXT(44926.56,REPT(UNICHAR(9437),4))","fl":"=TEXT(44926,56;WIEDERHOLEN(UNIZEICHEN(9437);4))"}
+{"q":"? =TEXT(44926.56,REPT(UNICHAR(119),4))","at":"Sheet1!ZZ13401","v":"wwww","t":"wwww","f":"=TEXT(44926.56,REPT(UNICHAR(119),4))","fl":"=TEXT(44926,56;WIEDERHOLEN(UNIZEICHEN(119);4))"}
+{"q":"? =TEXT(44926.56,REPT(UNICHAR(373),4))","at":"Sheet1!ZZ13601","v":"ŵŵŵŵ","t":"ŵŵŵŵ","f":"=TEXT(44926.56,REPT(UNICHAR(373),4))","fl":"=TEXT(44926,56;WIEDERHOLEN(UNIZEICHEN(373);4))"}
+{"q":"? =TEXT(A1,\"0\")","at":"Sheet1!ZZ13801","v":"44927","t":"44927","f":"=TEXT(A1,\"0\")","fl":"=TEXT(A1;\"0\")"}
+{"q":"? =CELL(\"format\",A1)","at":"Sheet1!ZZ14001","v":"S","t":"S","f":"=CELL(\"format\",A1)","fl":"=ZELLE(\"format\";A1)"}

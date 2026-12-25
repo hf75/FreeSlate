@@ -1,0 +1,25 @@
+# An outer item with one inner item, asked for alone, without subtotals, in the tabular layout.
+data small
+change Data!A2 Alone
+change Data!B2 Single
+source Data!A1:C7
+place Pivot!A3
+row Region
+row Product
+value Amount sum Total
+layout tabular
+set field Region Subtotals off
+ask "=GETPIVOTDATA(\"Total\",Pivot!$A$3,\"Region\",\"Alone\")"
+ask "=GETPIVOTDATA(\"Total\",Pivot!$A$3,\"Region\",\"Alone\",\"Product\",\"Single\")"
+ask "=GETPIVOTDATA(\"Total\",Pivot!$A$3,\"Product\",\"Single\")"
+ask "=GETPIVOTDATA(\"Total\",Pivot!$A$3,\"Region\",\"North\")"
+ask "=GETPIVOTDATA(\"Total\",Pivot!$A$3,\"Region\",\"West\")"
+ask "=GETPIVOTDATA(\"Total\",Pivot!$A$3,\"Product\",\"Apples\")"
+ask "=GETPIVOTDATA(\"Total\",Pivot!$A$3,\"Product\",\"Cherries\")"
+ask "=GETPIVOTDATA(Pivot!$A$3,\"Alone\")"
+ask "=GETPIVOTDATA(Pivot!$A$3,\"Single\")"
+ask "=GETPIVOTDATA(Pivot!$A$3,\"Alone Single\")"
+ask "=GETPIVOTDATA(Pivot!$A$3,\"North\")"
+ask "=GETPIVOTDATA(Pivot!$A$3,\"Region[Alone]\")"
+ask "=GETPIVOTDATA(Pivot!$A$3,\"Product[Single]\")"
+ask "=GETPIVOTDATA(Pivot!$A$3,\"Region[Alone] Product[Single]\")"

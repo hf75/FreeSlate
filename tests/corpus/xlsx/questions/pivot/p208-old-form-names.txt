@@ -1,0 +1,72 @@
+# Items named like fields and data fields in the older form of GETPIVOTDATA.
+data small
+change Data!A1 Region
+change Data!B1 Product
+change Data!C1 Rep
+change Data!D1 Amount
+change Data!A2 Amount
+change Data!B2 Rep
+change Data!C2 Ann
+change Data!D2 1
+change Data!A3 Region
+change Data!B3 Rep
+change Data!C3 Bob
+change Data!D3 2
+change Data!A4 East
+change Data!B4 Total
+change Data!C4 Ann
+change Data!D4 4
+change Data!A5 East
+change Data!B5 One Two
+change Data!C5 Bob
+change Data!D5 8
+change Data!A6 East
+change Data!B6 One
+change Data!C6 Two
+change Data!D6 16
+source Data!A1:D6
+place Pivot!A3
+row Region
+row Product
+column Rep
+value Amount sum Total
+layout tabular
+ask "=GETPIVOTDATA(Pivot!$A$3,\"Amount\")"
+ask "=GETPIVOTDATA(Pivot!$A$3,\"Region\")"
+ask "=GETPIVOTDATA(Pivot!$A$3,\"Rep\")"
+ask "=GETPIVOTDATA(Pivot!$A$3,\"Total\")"
+ask "=GETPIVOTDATA(Pivot!$A$3,\"East\")"
+ask "=GETPIVOTDATA(Pivot!$A$3,\"East Total\")"
+ask "=GETPIVOTDATA(Pivot!$A$3,\"East Rep\")"
+ask "=GETPIVOTDATA(Pivot!$A$3,\"Region Rep\")"
+ask "=GETPIVOTDATA(Pivot!$A$3,\"Amount Rep\")"
+ask "=GETPIVOTDATA(Pivot!$A$3,\"Total East\")"
+ask "=GETPIVOTDATA(Pivot!$A$3,\"Total Total\")"
+ask "=GETPIVOTDATA(Pivot!$A$3,\"One Two\")"
+ask "=GETPIVOTDATA(Pivot!$A$3,\"One\")"
+ask "=GETPIVOTDATA(Pivot!$A$3,\"Two\")"
+ask "=GETPIVOTDATA(Pivot!$A$3,\"East One Two\")"
+ask "=GETPIVOTDATA(Pivot!$A$3,\"East One\")"
+ask "=GETPIVOTDATA(Pivot!$A$3,\"East One Two Bob\")"
+ask "=GETPIVOTDATA(Pivot!$A$3,\"East Two\")"
+ask "=GETPIVOTDATA(Pivot!$A$3,\"East Ann\")"
+ask "=GETPIVOTDATA(Pivot!$A$3,\"Ann\")"
+ask "=GETPIVOTDATA(Pivot!$A$3,\"Bob\")"
+ask "=GETPIVOTDATA(Pivot!$A$3,\"Product\")"
+ask "=GETPIVOTDATA(Pivot!$A$3,\"Product East\")"
+ask "=GETPIVOTDATA(Pivot!$A$3,\"'Amount'\")"
+ask "=GETPIVOTDATA(Pivot!$A$3,\"'Region'\")"
+ask "=GETPIVOTDATA(Pivot!$A$3,\"'Total'\")"
+ask "=GETPIVOTDATA(Pivot!$A$3,\"Region[Amount]\")"
+ask "=GETPIVOTDATA(Pivot!$A$3,\"Region[Region]\")"
+ask "=GETPIVOTDATA(Pivot!$A$3,\"Product[Total]\")"
+ask "=GETPIVOTDATA(Pivot!$A$3,\"Amount East\")"
+ask "=GETPIVOTDATA(Pivot!$A$3,\"Amount Ann\")"
+ask "=GETPIVOTDATA(Pivot!$A$3,\"Region Bob\")"
+ask "=GETPIVOTDATA(Pivot!$A$3,\"Region Region\")"
+ask "=GETPIVOTDATA(Pivot!$A$3,\"Region East\")"
+ask "=GETPIVOTDATA(Pivot!$A$3,\"Rep[Ann]\")"
+ask "=GETPIVOTDATA(Pivot!$A$3,\"Total Rep[Ann]\")"
+ask "=GETPIVOTDATA(\"Amount\",Pivot!$A$3)"
+ask "=GETPIVOTDATA(\"Total\",Pivot!$A$3)"
+ask "=GETPIVOTDATA(\"Region\",Pivot!$A$3)"

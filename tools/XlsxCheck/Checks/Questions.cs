@@ -24,6 +24,10 @@ public enum StepKind
     Iterate,
     /// <summary>The sheet's formulas calculated by the rules of Lotus 1-2-3: "on" or "off".</summary>
     Lotus,
+    /// <summary>The version of Excel's ways the workbook is calculated by: 1 or 2.</summary>
+    Compatibility,
+    /// <summary>When formulas are calculated: "each" (what changed, after every line) or "manual" (a formula as it is entered, nothing else).</summary>
+    Calculation,
     /// <summary>How the cell's content lies in it: its horizontal alignment, an indent, shrunk to fit, wrapped, turned.</summary>
     Align,
     /// <summary>The cells of the range become one cell.</summary>
@@ -283,6 +287,18 @@ public sealed partial class Questions
                 if (lotus is not ("on" or "off"))
                     throw new FormatException($"Line {number}: the rules of Lotus 1-2-3 are 'lotus on' or 'lotus off'.");
                 (step.Kind, step.Text) = (StepKind.Lotus, lotus);
+            }
+            else if (Keyword(line, "compatibility") is { } version)
+            {
+                if (version is not ("1" or "2"))
+                    throw new FormatException($"Line {number}: the version of Excel's ways is 'compatibility 1' or 'compatibility 2'.");
+                (step.Kind, step.Text) = (StepKind.Compatibility, version);
+            }
+            else if (Keyword(line, "calculation") is { } when)
+            {
+                if (when is not ("each" or "manual"))
+                    throw new FormatException($"Line {number}: formulas are calculated by 'calculation each' or 'calculation manual'.");
+                (step.Kind, step.Text) = (StepKind.Calculation, when);
             }
             else if (Keyword(line, "name") is { } definition)
             {

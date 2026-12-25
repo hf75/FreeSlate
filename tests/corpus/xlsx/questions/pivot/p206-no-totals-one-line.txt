@@ -1,0 +1,21 @@
+# One line in all and no grand totals: the value asked for without items.
+data small
+change Data!A1 Region
+change Data!B1 Product
+change Data!C1 Rep
+change Data!D1 Amount
+change Data!A2 Both
+change Data!B2 One
+change Data!C2 Ann
+change Data!D2 2
+source Data!A1:D2
+place Pivot!A3
+row Region
+value Amount sum Total
+layout tabular
+set table RowGrand false
+set table ColumnGrand false
+ask "=GETPIVOTDATA(\"Total\",Pivot!$A$3)"
+ask "=GETPIVOTDATA(Pivot!$A$3,\"\")"
+ask "=GETPIVOTDATA(Pivot!$A$3,\"Total\")"
+ask "=GETPIVOTDATA(\"Total\",Pivot!$A$3,\"Region\",\"Both\")"

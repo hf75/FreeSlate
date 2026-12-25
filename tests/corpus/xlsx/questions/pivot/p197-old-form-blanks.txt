@@ -1,0 +1,33 @@
+# Blanks within brackets and quotes in the older form of GETPIVOTDATA.
+data small
+change Data!A2 "North  "
+change Data!A3 " South"
+source Data!A1:C7
+place Pivot!A3
+row Region
+value Amount sum Total
+ask "=GETPIVOTDATA(Pivot!$A$3,\"North\")"
+ask "=GETPIVOTDATA(Pivot!$A$3,\"North  \")"
+ask "=GETPIVOTDATA(Pivot!$A$3,\"'North  '\")"
+ask "=GETPIVOTDATA(Pivot!$A$3,\"Region[North]\")"
+ask "=GETPIVOTDATA(Pivot!$A$3,\"Region[North  ]\")"
+ask "=GETPIVOTDATA(Pivot!$A$3,\"Region['North  ']\")"
+ask "=GETPIVOTDATA(Pivot!$A$3,\"Region[ North]\")"
+ask "=GETPIVOTDATA(Pivot!$A$3,\"Region['North']\")"
+ask "=GETPIVOTDATA(Pivot!$A$3,\"Region[  North  ]\")"
+ask "=GETPIVOTDATA(Pivot!$A$3,\"South\")"
+ask "=GETPIVOTDATA(Pivot!$A$3,\"' South'\")"
+ask "=GETPIVOTDATA(Pivot!$A$3,\"Region[ South]\")"
+ask "=GETPIVOTDATA(Pivot!$A$3,\"Region[' South']\")"
+ask "=GETPIVOTDATA(Pivot!$A$3,\"Region[South]\")"
+ask "=GETPIVOTDATA(Pivot!$A$3,\"Region [South]\")"
+ask "=GETPIVOTDATA(Pivot!$A$3,\" Region[South] \")"
+ask "=GETPIVOTDATA(Pivot!$A$3,\"Region[ 'South' ]\")"
+ask "=GETPIVOTDATA(Pivot!$A$3,\"Region[]\")"
+ask "=GETPIVOTDATA(Pivot!$A$3,\"Region['']\")"
+ask "=GETPIVOTDATA(\"Total\",Pivot!$A$3,\"Region\",\"North\")"
+ask "=GETPIVOTDATA(\"Total\",Pivot!$A$3,\"Region\",\"North  \")"
+ask "=GETPIVOTDATA(\"Total\",Pivot!$A$3,\"Region\",\" South\")"
+ask "=GETPIVOTDATA(\"Total\",Pivot!$A$3,\"Region\",\"South\")"
+ask "=GETPIVOTDATA(\"Total\",Pivot!$A$3,\"Region\",\"South \")"
+ask "=GETPIVOTDATA(\"Total\",Pivot!$A$3,\"Region\",\"NORTH\")"

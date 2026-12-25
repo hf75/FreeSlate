@@ -1,0 +1,33 @@
+{"hash":"fbb908332f04058a","excel":"16.0.20625","asked":"2026-12-25T18:42:46","language":"list separator ','","decimal":","}
+{"q":"? =SUM(total:abc)","at":"Sheet1!ZZ1001","v":33,"t":"33","f":"=SUM(total:(abc))","fl":"=SUMME(total:(abc))"}
+{"q":"? =SUM(total:(abc))","at":"Sheet1!ZZ1201","v":33,"t":"33","f":"=SUM(total:(abc))","fl":"=SUMME(total:(abc))"}
+{"q":"? =SUM(total: abc)","at":"Sheet1!ZZ1401","v":33,"t":"33","f":"=SUM(total: abc)","fl":"=SUMME(total: abc)"}
+{"q":"? =SUM(total :abc)","at":"Sheet1!ZZ1601","v":33,"t":"33","f":"=SUM(total :abc)","fl":"=SUMME(total :abc)"}
+{"q":"? =SUM(span:abc)","at":"Sheet1!ZZ1801","v":33,"t":"33","f":"=SUM(span:(abc))","fl":"=SUMME(span:(abc))"}
+{"q":"? =SUM(abc:total)","at":"Sheet1!ZZ2001","v":33,"t":"33","f":"=SUM(abc:total)","fl":"=SUMME(abc:total)"}
+{"q":"? =SUM(total:abc:A3)","at":"Sheet1!ZZ2201","v":66,"t":"66","f":"=SUM(total:(abc):A3)","fl":"=SUMME(total:(abc):A3)"}
+{"q":"? =SUM(A3:total:abc)","at":"Sheet1!ZZ2401","v":66,"t":"66","f":"=SUM(A3:total:abc)","fl":"=SUMME(A3:total:abc)"}
+{"q":"? =SUM((total):abc)","at":"Sheet1!ZZ2601","v":33,"t":"33","f":"=SUM((total):abc)","fl":"=SUMME((total):abc)"}
+{"q":"? =SUM(nope:abc)","at":"Sheet1!ZZ2801","v":{"e":"#NAME?"},"t":"#NAME?","f":"=SUM(nope:(abc))","fl":"=SUMME(nope:(abc))"}
+{"q":"? =SUM(total:xyz)","at":"Sheet1!ZZ3001","v":{"e":"#NAME?"},"t":"#NAME?","f":"=SUM(total:xyz)","fl":"=SUMME(total:xyz)"}
+{"q":"? =SUM(nope:xyz)","at":"Sheet1!ZZ3201","v":{"e":"#NAME?"},"t":"#NAME?","f":"=SUM(nope:xyz)","fl":"=SUMME(nope:xyz)"}
+{"q":"? =SUM(A1:abc)","at":"Sheet1!ZZ3401","v":33,"t":"33","f":"=SUM(A1:abc)","fl":"=SUMME(A1:abc)"}
+{"q":"? =SUM(A1:(abc))","at":"Sheet1!ZZ3601","v":33,"t":"33","f":"=SUM(A1:(abc))","fl":"=SUMME(A1:(abc))"}
+{"q":"? =SUM(total:A2)","at":"Sheet1!ZZ3801","v":3,"t":"3","f":"=SUM(total:A2)","fl":"=SUMME(total:A2)"}
+{"q":"? =ROWS(total:abc)*2","at":"Sheet1!ZZ4001","v":4,"t":"4","f":"=ROWS(total:(abc))*2","fl":"=ZEILEN(total:(abc))*2"}
+{"q":"? =LET(xfe,A1,SUM(xfe:abc))","at":"Sheet1!ZZ4201","v":33,"t":"33","f":"=LET(xfe,A1,SUM(xfe:abc))","fl":"=LET(xfe;A1;SUMME(xfe:abc))"}
+{"q":"? =LET(xfe,A1,SUM(xfe:(abc)))","at":"Sheet1!ZZ4401","v":33,"t":"33","f":"=LET(xfe,A1,SUM(xfe:(abc)))","fl":"=LET(xfe;A1;SUMME(xfe:(abc)))"}
+{"q":"? =LET(xfe,A1,SUM(xfe:xyz))","at":"Sheet1!ZZ4601","v":{"e":"#NAME?"},"t":"#NAME?","f":"=LET(xfe,A1,SUM(xfe:xyz))","fl":"=LET(xfe;A1;SUMME(xfe:xyz))"}
+{"q":"? =LET(xfe,A1,SUM(xfe:B2))","at":"Sheet1!ZZ4801","v":33,"t":"33","f":"=LET(xfe,A1,SUM(xfe:B2))","fl":"=LET(xfe;A1;SUMME(xfe:B2))"}
+{"q":"? =LET(xfe,A1,SUM(xfe:total))","at":"Sheet1!ZZ5001","v":1,"t":"1","f":"=LET(xfe,A1,SUM(xfe:total))","fl":"=LET(xfe;A1;SUMME(xfe:total))"}
+{"q":"? =LET(xfe,A1,xfd,B2,SUM(xfe:(xfd)))","at":"Sheet1!ZZ5201","v":33,"t":"33","f":"=LET(xfe,A1,xfd,B2,SUM(xfe:(xfd)))","fl":"=LET(xfe;A1;xfd;B2;SUMME(xfe:(xfd)))"}
+{"q":"? =LET(xfe,A1,SUM(total:abc))","at":"Sheet1!ZZ5401","v":33,"t":"33","f":"=LET(xfe,A1,SUM(total:(abc)))","fl":"=LET(xfe;A1;SUMME(total:(abc)))"}
+{"q":"? =LET(a,A1,SUM(a:abc))","at":"Sheet1!ZZ5601","v":33,"t":"33","f":"=LET(a,A1,SUM(a:abc))","fl":"=LET(a;A1;SUMME(a:abc))"}
+{"q":"? =LET(a,A1,SUM(a:(abc)))","at":"Sheet1!ZZ5801","v":33,"t":"33","f":"=LET(a,A1,SUM(a:(abc)))","fl":"=LET(a;A1;SUMME(a:(abc)))"}
+{"q":"? =LET(a,A1,SUM(a:(b)))","at":"Sheet1!ZZ6001","v":{"e":"#NAME?"},"t":"#NAME?","f":"=LET(a,A1,SUM(a:(b)))","fl":"=LET(a;A1;SUMME(a:(b)))"}
+{"q":"? =LET(a,A1,b,B2,SUM(a:(b)))","at":"Sheet1!ZZ6201","v":33,"t":"33","f":"=LET(a,A1,b,B2,SUM(a:(b)))","fl":"=LET(a;A1;b;B2;SUMME(a:(b)))"}
+{"q":"? =LET(a,A1,b,B2,SUM(total:b))","at":"Sheet1!ZZ6401","v":33,"t":"33","f":"=LET(a,A1,b,B2,SUM(total:b))","fl":"=LET(a;A1;b;B2;SUMME(total:b))"}
+{"q":"? =LET(a,A1,b,B2,SUM(total:(b)))","at":"Sheet1!ZZ6601","v":33,"t":"33","f":"=LET(a,A1,b,B2,SUM(total:(b)))","fl":"=LET(a;A1;b;B2;SUMME(total:(b)))"}
+{"q":"? =LET(b,B2,SUM(A1:b))","at":"Sheet1!ZZ6801","v":33,"t":"33","f":"=LET(b,B2,SUM(A1:b))","fl":"=LET(b;B2;SUMME(A1:b))"}
+{"q":"? =LAMBDA(v,ROWS(v:abc))(A1)","at":"Sheet1!ZZ7001","v":2,"t":"2","f":"=LAMBDA(v,ROWS(v:abc))(A1)","fl":"=LAMBDA(v;ZEILEN(v:abc))(A1)"}
+{"q":"? =LAMBDA(xfe,SUM(xfe:abc))(A1)","at":"Sheet1!ZZ7201","v":33,"t":"33","f":"=LAMBDA(xfe,SUM(xfe:abc))(A1)","fl":"=LAMBDA(xfe;SUMME(xfe:abc))(A1)"}

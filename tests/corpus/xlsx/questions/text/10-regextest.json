@@ -1,4 +1,4 @@
-{"hash":"8f243c4a23360cf8","excel":"16.0.20625","asked":"2026-12-21T10:04:33","language":"list separator ','","decimal":","}
+{"hash":"8f243c4a23360cf8","excel":"16.0.20625","asked":"2026-12-25T16:35:07","language":"list separator ','","decimal":","}
 {"q":"? =REGEXTEST(\"abc\",\"b\")","at":"Sheet1!ZZ1001","v":true,"t":"WAHR","f":"=REGEXTEST(\"abc\",\"b\")","fl":"=REGEXTESTEN(\"abc\";\"b\")"}
 {"q":"? =REGEXTEST(\"abc\",\"x\")","at":"Sheet1!ZZ1201","v":false,"t":"FALSCH","f":"=REGEXTEST(\"abc\",\"x\")","fl":"=REGEXTESTEN(\"abc\";\"x\")"}
 {"q":"? =REGEXTEST(\"abc\",\"^a\")","at":"Sheet1!ZZ1401","v":true,"t":"WAHR","f":"=REGEXTEST(\"abc\",\"^a\")","fl":"=REGEXTESTEN(\"abc\";\"^a\")"}
@@ -21,8 +21,8 @@
 {"q":"? =REGEXTEST(\"ABC\",\"(?-i)b\",1)","at":"Sheet1!ZZ4801","v":false,"t":"FALSCH","f":"=REGEXTEST(\"ABC\",\"(?-i)b\",1)","fl":"=REGEXTESTEN(\"ABC\";\"(?-i)b\";1)"}
 {"q":"? =REGEXTEST(\"Wordle\",\"^[A-Z]{5}$\")","at":"Sheet1!ZZ5001","v":false,"t":"FALSCH","f":"=REGEXTEST(\"Wordle\",\"^[A-Z]{5}$\")","fl":"=REGEXTESTEN(\"Wordle\";\"^[A-Z]{5}$\")"}
 {"q":"? =REGEXTEST(\"WORDS\",\"^[A-Z]{5}$\")","at":"Sheet1!ZZ5201","v":true,"t":"WAHR","f":"=REGEXTEST(\"WORDS\",\"^[A-Z]{5}$\")","fl":"=REGEXTESTEN(\"WORDS\";\"^[A-Z]{5}$\")"}
-{"q":"? =REGEXTEST(\"abc\",\"B\",2)","at":"Sheet1!ZZ5401","v":{"e":"#VALUE!"},"t":"#WERT!","f":"=REGEXTEST(\"abc\",\"B\",2)","fl":"=REGEXTESTEN(\"abc\";\"B\";2)"}
-{"q":"? =REGEXTEST(\"abc\",\"B\",-1)","at":"Sheet1!ZZ5601","v":{"e":"#VALUE!"},"t":"#WERT!","f":"=REGEXTEST(\"abc\",\"B\",-1)","fl":"=REGEXTESTEN(\"abc\";\"B\";-1)"}
+{"q":"? =REGEXTEST(\"abc\",\"B\",2)","at":"Sheet1!ZZ5401","v":{"e":"#VALUE!"},"t":"#WERT!","rich":"#WERT!","f":"=REGEXTEST(\"abc\",\"B\",2)","fl":"=REGEXTESTEN(\"abc\";\"B\";2)"}
+{"q":"? =REGEXTEST(\"abc\",\"B\",-1)","at":"Sheet1!ZZ5601","v":{"e":"#VALUE!"},"t":"#WERT!","rich":"#WERT!","f":"=REGEXTEST(\"abc\",\"B\",-1)","fl":"=REGEXTESTEN(\"abc\";\"B\";-1)"}
 {"q":"? =REGEXTEST(\"abc\",\"B\",0.5)","at":"Sheet1!ZZ5801","v":false,"t":"FALSCH","f":"=REGEXTEST(\"abc\",\"B\",0.5)","fl":"=REGEXTESTEN(\"abc\";\"B\";0,5)"}
 {"q":"? =REGEXTEST(\"abc\",\"B\",1.5)","at":"Sheet1!ZZ6001","v":true,"t":"WAHR","f":"=REGEXTEST(\"abc\",\"B\",1.5)","fl":"=REGEXTESTEN(\"abc\";\"B\";1,5)"}
 {"q":"? =REGEXTEST(\"abc\",\"B\",0.9999999)","at":"Sheet1!ZZ6201","v":false,"t":"FALSCH","f":"=REGEXTEST(\"abc\",\"B\",0.9999999)","fl":"=REGEXTESTEN(\"abc\";\"B\";0,9999999)"}
@@ -36,9 +36,9 @@
 {"q":"? =REGEXTEST(\"abc\",\"B\",)","at":"Sheet1!ZZ7801","v":false,"t":"FALSCH","f":"=REGEXTEST(\"abc\",\"B\",)","fl":"=REGEXTESTEN(\"abc\";\"B\";)"}
 {"q":"? =REGEXTEST(\"abc\",\"B\",1/0)","at":"Sheet1!ZZ8001","v":{"e":"#DIV/0!"},"t":"#DIV/0!","f":"=REGEXTEST(\"abc\",\"B\",1/0)","fl":"=REGEXTESTEN(\"abc\";\"B\";1/0)"}
 {"q":"? =REGEXTEST(\"abc\",\"B\",C1)","at":"Sheet1!ZZ8201","v":{"e":"#N/A"},"t":"#NV","f":"=REGEXTEST(\"abc\",\"B\",C1)","fl":"=REGEXTESTEN(\"abc\";\"B\";C1)"}
-{"q":"? =REGEXTEST(\"abc\",\"B\",1E+10)","at":"Sheet1!ZZ8401","v":{"e":"#VALUE!"},"t":"#WERT!","f":"=REGEXTEST(\"abc\",\"B\",10000000000)","fl":"=REGEXTESTEN(\"abc\";\"B\";10000000000)"}
+{"q":"? =REGEXTEST(\"abc\",\"B\",1E+10)","at":"Sheet1!ZZ8401","v":{"e":"#VALUE!"},"t":"#WERT!","rich":"#WERT!","f":"=REGEXTEST(\"abc\",\"B\",10000000000)","fl":"=REGEXTESTEN(\"abc\";\"B\";10000000000)"}
 {"q":"? =REGEXTEST(\"abc\",\"B\",{0,1})","at":"Sheet1!ZZ8601","rows":1,"columns":2,"v":[false,true],"t":"FALSCH","f":"=REGEXTEST(\"abc\",\"B\",{0,1})","fl":"=REGEXTESTEN(\"abc\";\"B\";{0.1})"}
-{"q":"? =REGEXTEST(\"abc\",\"[\",2)","at":"Sheet1!ZZ8801","v":{"e":"#VALUE!"},"t":"#WERT!","f":"=REGEXTEST(\"abc\",\"[\",2)","fl":"=REGEXTESTEN(\"abc\";\"[\";2)"}
+{"q":"? =REGEXTEST(\"abc\",\"[\",2)","at":"Sheet1!ZZ8801","v":{"e":"#VALUE!"},"t":"#WERT!","rich":"#WERT!","f":"=REGEXTEST(\"abc\",\"[\",2)","fl":"=REGEXTESTEN(\"abc\";\"[\";2)"}
 {"q":"? =REGEXTEST(\"abc\",\"[\",\"x\")","at":"Sheet1!ZZ9001","v":{"e":"#VALUE!"},"t":"#WERT!","f":"=REGEXTEST(\"abc\",\"[\",\"x\")","fl":"=REGEXTESTEN(\"abc\";\"[\";\"x\")"}
 {"q":"? =REGEXTEST(\"abc\",\"[\",1/0)","at":"Sheet1!ZZ9201","v":{"e":"#DIV/0!"},"t":"#DIV/0!","f":"=REGEXTEST(\"abc\",\"[\",1/0)","fl":"=REGEXTESTEN(\"abc\";\"[\";1/0)"}
 {"q":"? =REGEXTEST(12.5,\"2,5\")","at":"Sheet1!ZZ9401","v":true,"t":"WAHR","f":"=REGEXTEST(12.5,\"2,5\")","fl":"=REGEXTESTEN(12,5;\"2,5\")"}
@@ -58,7 +58,7 @@
 {"q":"? =REGEXTEST(\"a\",1/0)","at":"Sheet1!ZZ12201","v":{"e":"#DIV/0!"},"t":"#DIV/0!","f":"=REGEXTEST(\"a\",1/0)","fl":"=REGEXTESTEN(\"a\";1/0)"}
 {"q":"? =REGEXTEST(\"a\",C1)","at":"Sheet1!ZZ12401","v":{"e":"#N/A"},"t":"#NV","f":"=REGEXTEST(\"a\",C1)","fl":"=REGEXTESTEN(\"a\";C1)"}
 {"q":"? =REGEXTEST(1/0,\"[\")","at":"Sheet1!ZZ12601","v":{"e":"#DIV/0!"},"t":"#DIV/0!","f":"=REGEXTEST(1/0,\"[\")","fl":"=REGEXTESTEN(1/0;\"[\")"}
-{"q":"? =REGEXTEST(\"[\",\"[\")","at":"Sheet1!ZZ12801","v":{"e":"#VALUE!"},"t":"#WERT!","f":"=REGEXTEST(\"[\",\"[\")","fl":"=REGEXTESTEN(\"[\";\"[\")"}
+{"q":"? =REGEXTEST(\"[\",\"[\")","at":"Sheet1!ZZ12801","v":{"e":"#VALUE!"},"t":"#WERT!","rich":"#WERT!","f":"=REGEXTEST(\"[\",\"[\")","fl":"=REGEXTESTEN(\"[\";\"[\")"}
 {"q":"? =REGEXTEST(\"a1\",1)","at":"Sheet1!ZZ13001","v":true,"t":"WAHR","f":"=REGEXTEST(\"a1\",1)","fl":"=REGEXTESTEN(\"a1\";1)"}
 {"q":"? =REGEXTEST(\"a1\",2)","at":"Sheet1!ZZ13201","v":false,"t":"FALSCH","f":"=REGEXTEST(\"a1\",2)","fl":"=REGEXTESTEN(\"a1\";2)"}
 {"q":"? =REGEXTEST(\"a,5\",0.5)","at":"Sheet1!ZZ13401","v":false,"t":"FALSCH","f":"=REGEXTEST(\"a,5\",0.5)","fl":"=REGEXTESTEN(\"a,5\";0,5)"}
@@ -68,20 +68,20 @@
 {"q":"? =REGEXTEST(\"a\")","at":"Sheet1!ZZ14201","refused":"Excel does not take it"}
 {"q":"? =REGEXTEST()","at":"Sheet1!ZZ14401","refused":"Excel does not take it"}
 {"q":"? =REGEXTEST(\"a\",\"a\",0,0)","at":"Sheet1!ZZ14601","refused":"Excel does not take it"}
-{"q":"? =REGEXTEST(\"abc\",\"[\")","at":"Sheet1!ZZ14801","v":{"e":"#VALUE!"},"t":"#WERT!","f":"=REGEXTEST(\"abc\",\"[\")","fl":"=REGEXTESTEN(\"abc\";\"[\")"}
-{"q":"? =REGEXTEST(\"abc\",\"(\")","at":"Sheet1!ZZ15001","v":{"e":"#VALUE!"},"t":"#WERT!","f":"=REGEXTEST(\"abc\",\"(\")","fl":"=REGEXTESTEN(\"abc\";\"(\")"}
-{"q":"? =REGEXTEST(\"abc\",\")\")","at":"Sheet1!ZZ15201","v":{"e":"#VALUE!"},"t":"#WERT!","f":"=REGEXTEST(\"abc\",\")\")","fl":"=REGEXTESTEN(\"abc\";\")\")"}
-{"q":"? =REGEXTEST(\"abc\",\"*\")","at":"Sheet1!ZZ15401","v":{"e":"#VALUE!"},"t":"#WERT!","f":"=REGEXTEST(\"abc\",\"*\")","fl":"=REGEXTESTEN(\"abc\";\"*\")"}
-{"q":"? =REGEXTEST(\"abc\",\"a{2,1}\")","at":"Sheet1!ZZ15601","v":{"e":"#VALUE!"},"t":"#WERT!","f":"=REGEXTEST(\"abc\",\"a{2,1}\")","fl":"=REGEXTESTEN(\"abc\";\"a{2,1}\")"}
-{"q":"? =REGEXTEST(\"abc\",\"\\\")","at":"Sheet1!ZZ15801","v":{"e":"#VALUE!"},"t":"#WERT!","f":"=REGEXTEST(\"abc\",\"\\\")","fl":"=REGEXTESTEN(\"abc\";\"\\\")"}
-{"q":"? =REGEXTEST(\"abc\",\"a\\\")","at":"Sheet1!ZZ16001","v":{"e":"#VALUE!"},"t":"#WERT!","f":"=REGEXTEST(\"abc\",\"a\\\")","fl":"=REGEXTESTEN(\"abc\";\"a\\\")"}
-{"q":"? =REGEXTEST(\"abc\",\"(?<n>a)(?<n>b)\")","at":"Sheet1!ZZ16201","v":{"e":"#VALUE!"},"t":"#WERT!","f":"=REGEXTEST(\"abc\",\"(?<n>a)(?<n>b)\")","fl":"=REGEXTESTEN(\"abc\";\"(?<n>a)(?<n>b)\")"}
-{"q":"? =REGEXTEST(\"abc\",\"\\y\")","at":"Sheet1!ZZ16401","v":{"e":"#VALUE!"},"t":"#WERT!","f":"=REGEXTEST(\"abc\",\"\\y\")","fl":"=REGEXTESTEN(\"abc\";\"\\y\")"}
-{"q":"? =REGEXTEST(\"abc\",\"[b-a]\")","at":"Sheet1!ZZ16601","v":{"e":"#VALUE!"},"t":"#WERT!","f":"=REGEXTEST(\"abc\",\"[b-a]\")","fl":"=REGEXTESTEN(\"abc\";\"[b-a]\")"}
-{"q":"? =REGEXTEST(\"abc\",\"(?z)\")","at":"Sheet1!ZZ16801","v":{"e":"#VALUE!"},"t":"#WERT!","f":"=REGEXTEST(\"abc\",\"(?z)\")","fl":"=REGEXTESTEN(\"abc\";\"(?z)\")"}
-{"q":"? =REGEXTEST(\"abc\",\"a**\")","at":"Sheet1!ZZ17001","v":{"e":"#VALUE!"},"t":"#WERT!","f":"=REGEXTEST(\"abc\",\"a**\")","fl":"=REGEXTESTEN(\"abc\";\"a**\")"}
+{"q":"? =REGEXTEST(\"abc\",\"[\")","at":"Sheet1!ZZ14801","v":{"e":"#VALUE!"},"t":"#WERT!","rich":"#WERT!","f":"=REGEXTEST(\"abc\",\"[\")","fl":"=REGEXTESTEN(\"abc\";\"[\")"}
+{"q":"? =REGEXTEST(\"abc\",\"(\")","at":"Sheet1!ZZ15001","v":{"e":"#VALUE!"},"t":"#WERT!","rich":"#WERT!","f":"=REGEXTEST(\"abc\",\"(\")","fl":"=REGEXTESTEN(\"abc\";\"(\")"}
+{"q":"? =REGEXTEST(\"abc\",\")\")","at":"Sheet1!ZZ15201","v":{"e":"#VALUE!"},"t":"#WERT!","rich":"#WERT!","f":"=REGEXTEST(\"abc\",\")\")","fl":"=REGEXTESTEN(\"abc\";\")\")"}
+{"q":"? =REGEXTEST(\"abc\",\"*\")","at":"Sheet1!ZZ15401","v":{"e":"#VALUE!"},"t":"#WERT!","rich":"#WERT!","f":"=REGEXTEST(\"abc\",\"*\")","fl":"=REGEXTESTEN(\"abc\";\"*\")"}
+{"q":"? =REGEXTEST(\"abc\",\"a{2,1}\")","at":"Sheet1!ZZ15601","v":{"e":"#VALUE!"},"t":"#WERT!","rich":"#WERT!","f":"=REGEXTEST(\"abc\",\"a{2,1}\")","fl":"=REGEXTESTEN(\"abc\";\"a{2,1}\")"}
+{"q":"? =REGEXTEST(\"abc\",\"\\\")","at":"Sheet1!ZZ15801","v":{"e":"#VALUE!"},"t":"#WERT!","rich":"#WERT!","f":"=REGEXTEST(\"abc\",\"\\\")","fl":"=REGEXTESTEN(\"abc\";\"\\\")"}
+{"q":"? =REGEXTEST(\"abc\",\"a\\\")","at":"Sheet1!ZZ16001","v":{"e":"#VALUE!"},"t":"#WERT!","rich":"#WERT!","f":"=REGEXTEST(\"abc\",\"a\\\")","fl":"=REGEXTESTEN(\"abc\";\"a\\\")"}
+{"q":"? =REGEXTEST(\"abc\",\"(?<n>a)(?<n>b)\")","at":"Sheet1!ZZ16201","v":{"e":"#VALUE!"},"t":"#WERT!","rich":"#WERT!","f":"=REGEXTEST(\"abc\",\"(?<n>a)(?<n>b)\")","fl":"=REGEXTESTEN(\"abc\";\"(?<n>a)(?<n>b)\")"}
+{"q":"? =REGEXTEST(\"abc\",\"\\y\")","at":"Sheet1!ZZ16401","v":{"e":"#VALUE!"},"t":"#WERT!","rich":"#WERT!","f":"=REGEXTEST(\"abc\",\"\\y\")","fl":"=REGEXTESTEN(\"abc\";\"\\y\")"}
+{"q":"? =REGEXTEST(\"abc\",\"[b-a]\")","at":"Sheet1!ZZ16601","v":{"e":"#VALUE!"},"t":"#WERT!","rich":"#WERT!","f":"=REGEXTEST(\"abc\",\"[b-a]\")","fl":"=REGEXTESTEN(\"abc\";\"[b-a]\")"}
+{"q":"? =REGEXTEST(\"abc\",\"(?z)\")","at":"Sheet1!ZZ16801","v":{"e":"#VALUE!"},"t":"#WERT!","rich":"#WERT!","f":"=REGEXTEST(\"abc\",\"(?z)\")","fl":"=REGEXTESTEN(\"abc\";\"(?z)\")"}
+{"q":"? =REGEXTEST(\"abc\",\"a**\")","at":"Sheet1!ZZ17001","v":{"e":"#VALUE!"},"t":"#WERT!","rich":"#WERT!","f":"=REGEXTEST(\"abc\",\"a**\")","fl":"=REGEXTESTEN(\"abc\";\"a**\")"}
 {"q":"? =REGEXTEST(\"abc\",\"\\1(a)\")","at":"Sheet1!ZZ17201","v":false,"t":"FALSCH","f":"=REGEXTEST(\"abc\",\"\\1(a)\")","fl":"=REGEXTESTEN(\"abc\";\"\\1(a)\")"}
-{"q":"? =REGEXTEST(\"abc\",\"(a)\\2\")","at":"Sheet1!ZZ17401","v":{"e":"#VALUE!"},"t":"#WERT!","f":"=REGEXTEST(\"abc\",\"(a)\\2\")","fl":"=REGEXTESTEN(\"abc\";\"(a)\\2\")"}
+{"q":"? =REGEXTEST(\"abc\",\"(a)\\2\")","at":"Sheet1!ZZ17401","v":{"e":"#VALUE!"},"t":"#WERT!","rich":"#WERT!","f":"=REGEXTEST(\"abc\",\"(a)\\2\")","fl":"=REGEXTESTEN(\"abc\";\"(a)\\2\")"}
 {"q":"? =REGEXTEST(A1:A2,\"b\")","at":"Sheet1!ZZ17601","rows":2,"columns":1,"v":[true,false],"t":"WAHR","f":"=REGEXTEST(A1:A2,\"b\")","fl":"=REGEXTESTEN(A1:A2;\"b\")"}
 {"q":"? =REGEXTEST({\"a\",\"b\"},\"a\")","at":"Sheet1!ZZ17801","rows":1,"columns":2,"v":[true,false],"t":"WAHR","f":"=REGEXTEST({\"a\",\"b\"},\"a\")","fl":"=REGEXTESTEN({\"a\".\"b\"};\"a\")"}
 {"q":"? =REGEXTEST(\"abc\",B1:B2)","at":"Sheet1!ZZ18001","rows":2,"columns":1,"v":[true,false],"t":"WAHR","f":"=REGEXTEST(\"abc\",B1:B2)","fl":"=REGEXTESTEN(\"abc\";B1:B2)"}
@@ -94,9 +94,9 @@
 {"q":"? =SUMPRODUCT(--REGEXTEST(A1:A4,\"[a-z]\",1))","at":"Sheet1!ZZ18601","v":3,"t":"3","f":"=SUMPRODUCT(--REGEXTEST(A1:A4,\"[a-z]\",1))","fl":"=SUMMENPRODUKT(--REGEXTESTEN(A1:A4;\"[a-z]\";1))"}
 {"q":"? =REGEXTEST(REPT(\"a\",32767),\"^a{32767}$\")","at":"Sheet1!ZZ18801","v":true,"t":"WAHR","f":"=REGEXTEST(REPT(\"a\",32767),\"^a{32767}$\")","fl":"=REGEXTESTEN(WIEDERHOLEN(\"a\";32767);\"^a{32767}$\")"}
 {"q":"? =REGEXTEST(REPT(\"a\",32767),\"a{32768}\")","at":"Sheet1!ZZ19001","v":false,"t":"FALSCH","f":"=REGEXTEST(REPT(\"a\",32767),\"a{32768}\")","fl":"=REGEXTESTEN(WIEDERHOLEN(\"a\";32767);\"a{32768}\")"}
-{"q":"? =REGEXTEST(\"a\",REPT(\"a\",32767))","at":"Sheet1!ZZ19201","v":{"e":"#VALUE!"},"t":"#WERT!","f":"=REGEXTEST(\"a\",REPT(\"a\",32767))","fl":"=REGEXTESTEN(\"a\";WIEDERHOLEN(\"a\";32767))"}
+{"q":"? =REGEXTEST(\"a\",REPT(\"a\",32767))","at":"Sheet1!ZZ19201","v":{"e":"#VALUE!"},"t":"#WERT!","rich":"#WERT!","f":"=REGEXTEST(\"a\",REPT(\"a\",32767))","fl":"=REGEXTESTEN(\"a\";WIEDERHOLEN(\"a\";32767))"}
 {"q":"? =REGEXTEST(REPT(\"ab\",16000),\"(ab)+$\")","at":"Sheet1!ZZ19401","v":true,"t":"WAHR","f":"=REGEXTEST(REPT(\"ab\",16000),\"(ab)+$\")","fl":"=REGEXTESTEN(WIEDERHOLEN(\"ab\";16000);\"(ab)+$\")"}
 {"q":"? =REGEXTEST(REPT(\"a\",25)&\"c\",\"(a+)+b\")","at":"Sheet1!ZZ19601","v":false,"t":"FALSCH","f":"=REGEXTEST(REPT(\"a\",25)&\"c\",\"(a+)+b\")","fl":"=REGEXTESTEN(WIEDERHOLEN(\"a\";25)&\"c\";\"(a+)+b\")"}
 {"q":"? =REGEXTEST(REPT(\"a\",30),\"(a|a)+b\")","at":"Sheet1!ZZ19801","v":false,"t":"FALSCH","f":"=REGEXTEST(REPT(\"a\",30),\"(a|a)+b\")","fl":"=REGEXTESTEN(WIEDERHOLEN(\"a\";30);\"(a|a)+b\")"}
-{"q":"? =REGEXTEST(REPT(\"a\",28)&\"b\",\"^(a|aa)+$\")","at":"Sheet1!ZZ20001","v":{"e":"#VALUE!"},"t":"#WERT!","f":"=REGEXTEST(REPT(\"a\",28)&\"b\",\"^(a|aa)+$\")","fl":"=REGEXTESTEN(WIEDERHOLEN(\"a\";28)&\"b\";\"^(a|aa)+$\")"}
-{"q":"? =REGEXTEST(REPT(\"a\",40)&\"!\",\"^(\\w+\\s?)*$\")","at":"Sheet1!ZZ20201","v":{"e":"#VALUE!"},"t":"#WERT!","f":"=REGEXTEST(REPT(\"a\",40)&\"!\",\"^(\\w+\\s?)*$\")","fl":"=REGEXTESTEN(WIEDERHOLEN(\"a\";40)&\"!\";\"^(\\w+\\s?)*$\")"}
+{"q":"? =REGEXTEST(REPT(\"a\",28)&\"b\",\"^(a|aa)+$\")","at":"Sheet1!ZZ20001","v":{"e":"#VALUE!"},"t":"#WERT!","rich":"#WERT!","f":"=REGEXTEST(REPT(\"a\",28)&\"b\",\"^(a|aa)+$\")","fl":"=REGEXTESTEN(WIEDERHOLEN(\"a\";28)&\"b\";\"^(a|aa)+$\")"}
+{"q":"? =REGEXTEST(REPT(\"a\",40)&\"!\",\"^(\\w+\\s?)*$\")","at":"Sheet1!ZZ20201","v":{"e":"#VALUE!"},"t":"#WERT!","rich":"#WERT!","f":"=REGEXTEST(REPT(\"a\",40)&\"!\",\"^(\\w+\\s?)*$\")","fl":"=REGEXTESTEN(WIEDERHOLEN(\"a\";40)&\"!\";\"^(\\w+\\s?)*$\")"}

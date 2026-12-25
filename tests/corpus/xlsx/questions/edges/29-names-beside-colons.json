@@ -1,0 +1,27 @@
+{"hash":"d7c376d5192ef282","excel":"16.0.20625","asked":"2026-12-25T16:13:45","language":"list separator ','","decimal":","}
+{"q":"? =LET(a,A1,b,B2,SUM(a:b))","at":"Sheet1!ZZ1001","v":33,"t":"33","f":"=LET(a,A1,b,B2,SUM(a:b))","fl":"=LET(a;A1;b;B2;SUMME(a:b))"}
+{"q":"? =LET(a,A1,b,B2,ROWS(a:b))","at":"Sheet1!ZZ1201","v":2,"t":"2","f":"=LET(a,A1,b,B2,ROWS(a:b))","fl":"=LET(a;A1;b;B2;ZEILEN(a:b))"}
+{"q":"? =LET(a,A1,ROWS(a:b))","at":"Sheet1!ZZ1401","v":{"e":"#NAME?"},"t":"#NAME?","f":"=LET(a,A1,ROWS(a:b))","fl":"=LET(a;A1;ZEILEN(a:b))"}
+{"q":"? =LET(b,B2,ROWS(a:b))","at":"Sheet1!ZZ1601","v":1048576,"t":"1048576","f":"=LET(b,B2,ROWS(A:B))","fl":"=LET(b;B2;ZEILEN(A:B))"}
+{"q":"? =LET(a,A1,b,B2,ROWS(A:B))","at":"Sheet1!ZZ1801","v":2,"t":"2","f":"=LET(a,A1,b,B2,ROWS(a:b))","fl":"=LET(a;A1;b;B2;ZEILEN(a:b))"}
+{"q":"? =LET(a,A1,b,B2,ROWS($a:$b))","at":"Sheet1!ZZ2001","v":1048576,"t":"1048576","f":"=LET(a,A1,b,B2,ROWS($A:$B))","fl":"=LET(a;A1;b;B2;ZEILEN($A:$B))"}
+{"q":"? =LET(a,A1,b,B2,ROWS($a:b))","at":"Sheet1!ZZ2201","v":1048576,"t":"1048576","f":"=LET(a,A1,b,B2,ROWS($A:B))","fl":"=LET(a;A1;b;B2;ZEILEN($A:B))"}
+{"q":"? =LET(a,A1,b,B2,ROWS(a:B3))","at":"Sheet1!ZZ2401","v":3,"t":"3","f":"=LET(a,A1,b,B2,ROWS(a:B3))","fl":"=LET(a;A1;b;B2;ZEILEN(a:B3))"}
+{"q":"? =LET(a,A1,ROWS(a:$B$3))","at":"Sheet1!ZZ2601","v":3,"t":"3","f":"=LET(a,A1,ROWS(a:$B$3))","fl":"=LET(a;A1;ZEILEN(a:$B$3))"}
+{"q":"? =LET(a,A1,ROWS(A1:a))","at":"Sheet1!ZZ2801","v":1,"t":"1","f":"=LET(a,A1,ROWS(A1:a))","fl":"=LET(a;A1;ZEILEN(A1:a))"}
+{"q":"? =LET(a,A2,b,B2,SUM((a):(b)))","at":"Sheet1!ZZ3001","v":22,"t":"22","f":"=LET(a,A2,b,B2,SUM((a):(b)))","fl":"=LET(a;A2;b;B2;SUMME((a):(b)))"}
+{"q":"? =LET(a,A1,b,B2,SUM(a:b,a,b))","at":"Sheet1!ZZ3201","v":54,"t":"54","f":"=LET(a,A1,b,B2,SUM(a:b,a,b))","fl":"=LET(a;A1;b;B2;SUMME(a:b;a;b))"}
+{"q":"? =LET(a,A1,b,5,ROWS(a:b))","at":"Sheet1!ZZ3401","v":{"e":"#VALUE!"},"t":"#WERT!","f":"=LET(a,A1,b,5,ROWS(a:b))","fl":"=LET(a;A1;b;5;ZEILEN(a:b))"}
+{"q":"? =LET(a,A1:A2,b,B3,ROWS(a:b))","at":"Sheet1!ZZ3601","v":3,"t":"3","f":"=LET(a,A1:A2,b,B3,ROWS(a:b))","fl":"=LET(a;A1:A2;b;B3;ZEILEN(a:b))"}
+{"q":"? =LET(a,A1,b,B2,SUM(a:a))","at":"Sheet1!ZZ3801","v":1,"t":"1","f":"=LET(a,A1,b,B2,SUM(a:a))","fl":"=LET(a;A1;b;B2;SUMME(a:a))"}
+{"q":"? =LET(a,A1,b,B2,ROWS(b:b))","at":"Sheet1!ZZ4001","v":1,"t":"1","f":"=LET(a,A1,b,B2,ROWS(b:b))","fl":"=LET(a;A1;b;B2;ZEILEN(b:b))"}
+{"q":"? =LET(a,A1,b,B2,c,B3,SUM(a:b:c))","at":"Sheet1!ZZ4201","v":66,"t":"66","f":"=LET(a,A1,b,B2,c,B3,SUM(a:b:c))","fl":"=LET(a;A1;b;B2;c;B3;SUMME(a:b:c))"}
+{"q":"? =LET(aa,A1,bb,B2,SUM(aa:bb))","at":"Sheet1!ZZ4401","v":33,"t":"33","f":"=LET(aa,A1,bb,B2,SUM(aa:bb))","fl":"=LET(aa;A1;bb;B2;SUMME(aa:bb))"}
+{"q":"? =LET(xfe,A1,xfd,B2,SUM(xfe:xfd))","at":"Sheet1!ZZ4601","v":33,"t":"33","f":"=LET(xfe,A1,xfd,B2,SUM(xfe:xfd))","fl":"=LET(xfe;A1;xfd;B2;SUMME(xfe:xfd))"}
+{"q":"? =LET(x_,A1,y_,B2,SUM(x_:y_))","at":"Sheet1!ZZ4801","v":33,"t":"33","f":"=LET(x_,A1,y_,B2,SUM(x_:y_))","fl":"=LET(x_;A1;y_;B2;SUMME(x_:y_))"}
+{"q":"? =LET(a,A1,b,B2,COLUMNS(a:b)&COLUMN(a:b))","at":"Sheet1!ZZ5001","rows":1,"columns":2,"v":["21","22"],"t":"21","f":"=LET(a,A1,b,B2,COLUMNS(a:b)&COLUMN(a:b))","fl":"=LET(a;A1;b;B2;SPALTEN(a:b)&SPALTE(a:b))"}
+{"q":"? =LAMBDA(v,w,SUM(v:w))(A1,B2)","at":"Sheet1!ZZ5201","v":33,"t":"33","f":"=LAMBDA(v,w,SUM(v:w))(A1,B2)","fl":"=LAMBDA(v;w;SUMME(v:w))(A1;B2)"}
+{"q":"? =LAMBDA(v,ROWS(v:w))(A1)","at":"Sheet1!ZZ5401","v":{"e":"#NAME?"},"t":"#NAME?","f":"=LAMBDA(v,ROWS(v:w))(A1)","fl":"=LAMBDA(v;ZEILEN(v:w))(A1)"}
+{"q":"? =MAP(A1:A3,LAMBDA(a,SUM(a:B1)))","at":"Sheet1!ZZ5601","rows":3,"columns":1,"v":[11,33,66],"t":"11","f":"=MAP(A1:A3,LAMBDA(a,SUM(a:B1)))","fl":"=MAP(A1:A3;LAMBDA(a;SUMME(a:B1)))"}
+{"q":"? =LET(a,A1,b,B2,a:b)","at":"Sheet1!ZZ5801","rows":2,"columns":2,"v":[1,10,2,20],"t":"1","f":"=LET(a,A1,b,B2,a:b)","fl":"=LET(a;A1;b;B2;a:b)"}
+{"q":"? =LET(a,1,b,2,a:b)","at":"Sheet1!ZZ6001","v":{"e":"#VALUE!"},"t":"#WERT!","f":"=LET(a,1,b,2,a:b)","fl":"=LET(a;1;b;2;a:b)"}

@@ -1,0 +1,80 @@
+# Three fields in the tabular layout without subtotals, two data fields between them on the rows.
+data small
+change Data!A1 Region
+change Data!B1 Product
+change Data!C1 Rep
+change Data!D1 Amount
+change Data!A2 Alone
+change Data!B2 Single
+change Data!C2 Ann
+change Data!D2 1
+change Data!A3 Both
+change Data!B3 One
+change Data!C3 Ann
+change Data!D3 2
+change Data!A4 Both
+change Data!B4 One
+change Data!C4 Bob
+change Data!D4 4
+change Data!A5 Each
+change Data!B5 One
+change Data!C5 Ann
+change Data!D5 8
+change Data!A6 Each
+change Data!B6 Two
+change Data!C6 Ann
+change Data!D6 16
+change Data!A7 Many
+change Data!B7 One
+change Data!C7 Ann
+change Data!D7 32
+change Data!A8 Many
+change Data!B8 One
+change Data!C8 Bob
+change Data!D8 64
+change Data!A9 Many
+change Data!B9 Two
+change Data!C9 Ann
+change Data!D9 128
+source Data!A1:D9
+place Pivot!A3
+row Region
+row Product
+row Rep
+value Amount sum Total
+value Amount max Highest
+datapos rows 2
+layout tabular
+set field Region Subtotals off
+set field Product Subtotals off
+ask "=GETPIVOTDATA(\"Total\",Pivot!$A$3)"
+ask "=GETPIVOTDATA(\"Total\",Pivot!$A$3,\"Region\",\"Alone\")"
+ask "=GETPIVOTDATA(\"Total\",Pivot!$A$3,\"Region\",\"Both\")"
+ask "=GETPIVOTDATA(\"Total\",Pivot!$A$3,\"Region\",\"Each\")"
+ask "=GETPIVOTDATA(\"Total\",Pivot!$A$3,\"Region\",\"Many\")"
+ask "=GETPIVOTDATA(\"Total\",Pivot!$A$3,\"Product\",\"Single\")"
+ask "=GETPIVOTDATA(\"Total\",Pivot!$A$3,\"Product\",\"One\")"
+ask "=GETPIVOTDATA(\"Total\",Pivot!$A$3,\"Product\",\"Two\")"
+ask "=GETPIVOTDATA(\"Total\",Pivot!$A$3,\"Rep\",\"Ann\")"
+ask "=GETPIVOTDATA(\"Total\",Pivot!$A$3,\"Rep\",\"Bob\")"
+ask "=GETPIVOTDATA(\"Total\",Pivot!$A$3,\"Region\",\"Alone\",\"Product\",\"Single\")"
+ask "=GETPIVOTDATA(\"Total\",Pivot!$A$3,\"Region\",\"Both\",\"Product\",\"One\")"
+ask "=GETPIVOTDATA(\"Total\",Pivot!$A$3,\"Region\",\"Each\",\"Product\",\"One\")"
+ask "=GETPIVOTDATA(\"Total\",Pivot!$A$3,\"Region\",\"Many\",\"Product\",\"One\")"
+ask "=GETPIVOTDATA(\"Total\",Pivot!$A$3,\"Region\",\"Many\",\"Product\",\"Two\")"
+ask "=GETPIVOTDATA(\"Total\",Pivot!$A$3,\"Region\",\"Alone\",\"Rep\",\"Ann\")"
+ask "=GETPIVOTDATA(\"Total\",Pivot!$A$3,\"Region\",\"Both\",\"Rep\",\"Ann\")"
+ask "=GETPIVOTDATA(\"Total\",Pivot!$A$3,\"Region\",\"Both\",\"Rep\",\"Bob\")"
+ask "=GETPIVOTDATA(\"Total\",Pivot!$A$3,\"Region\",\"Each\",\"Rep\",\"Ann\")"
+ask "=GETPIVOTDATA(\"Total\",Pivot!$A$3,\"Region\",\"Many\",\"Rep\",\"Ann\")"
+ask "=GETPIVOTDATA(\"Total\",Pivot!$A$3,\"Region\",\"Many\",\"Rep\",\"Bob\")"
+ask "=GETPIVOTDATA(\"Total\",Pivot!$A$3,\"Product\",\"Single\",\"Rep\",\"Ann\")"
+ask "=GETPIVOTDATA(\"Total\",Pivot!$A$3,\"Product\",\"One\",\"Rep\",\"Ann\")"
+ask "=GETPIVOTDATA(\"Total\",Pivot!$A$3,\"Product\",\"One\",\"Rep\",\"Bob\")"
+ask "=GETPIVOTDATA(\"Total\",Pivot!$A$3,\"Product\",\"Two\",\"Rep\",\"Ann\")"
+ask "=GETPIVOTDATA(\"Total\",Pivot!$A$3,\"Region\",\"Many\",\"Product\",\"One\",\"Rep\",\"Bob\")"
+ask "=GETPIVOTDATA(\"Highest\",Pivot!$A$3)"
+ask "=GETPIVOTDATA(\"Highest\",Pivot!$A$3,\"Region\",\"Alone\")"
+ask "=GETPIVOTDATA(\"Highest\",Pivot!$A$3,\"Region\",\"Both\")"
+ask "=GETPIVOTDATA(\"Highest\",Pivot!$A$3,\"Region\",\"Each\")"
+ask "=GETPIVOTDATA(\"Highest\",Pivot!$A$3,\"Region\",\"Many\")"

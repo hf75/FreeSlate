@@ -1,4 +1,4 @@
-{"hash":"d86deff2550c1db2","excel":"16.0.20625","asked":"2026-12-23T13:22:39","language":"list separator ','","decimal":","}
+{"hash":"d86deff2550c1db2","excel":"16.0.20625","asked":"2026-12-25T18:01:14","language":"list separator ','","decimal":","}
 {"q":"? =MATCH(0,A1:A6,1)","at":"Sheet1!ZZ1001","v":2,"t":"2","f":"=MATCH(0,A1:A6,1)","fl":"=VERGLEICH(0;A1:A6;1)"}
 {"q":"? =MATCH(5,A1:A6,1)","at":"Sheet1!ZZ1201","v":2,"t":"2","f":"=MATCH(5,A1:A6,1)","fl":"=VERGLEICH(5;A1:A6;1)"}
 {"q":"? =MATCH(10,A1:A6,1)","at":"Sheet1!ZZ1401","v":2,"t":"2","f":"=MATCH(10,A1:A6,1)","fl":"=VERGLEICH(10;A1:A6;1)"}
@@ -237,7 +237,7 @@
 {"q":"? =VLOOKUP(25,C1:C6,1)","at":"Sheet1!ZZ48001","v":"x","t":"x","f":"=VLOOKUP(25,C1:C6,1)","fl":"=SVERWEIS(25;C1:C6;1)"}
 {"q":"? =LOOKUP(25,C1:C6)","at":"Sheet1!ZZ48201","v":"x","t":"x","f":"=LOOKUP(25,C1:C6)","fl":"=VERWEIS(25;C1:C6)"}
 {"q":"? =LOOKUP(0,C1:C6)","at":"Sheet1!ZZ48401","v":{"e":"#N/A"},"t":"#NV","f":"=LOOKUP(0,C1:C6)","fl":"=VERWEIS(0;C1:C6)"}
-{"q":"? =VLOOKUP(5,C1:C6,1)","at":"Sheet1!ZZ48601","v":{"e":"#VALUE!"},"t":"#WERT!","f":"=VLOOKUP(5,C1:C6,1)","fl":"=SVERWEIS(5;C1:C6;1)"}
+{"q":"? =VLOOKUP(5,C1:C6,1)","at":"Sheet1!ZZ48601","v":{"e":"#VALUE!"},"t":"#WERT!","rich":"#WERT!","f":"=VLOOKUP(5,C1:C6,1)","fl":"=SVERWEIS(5;C1:C6;1)"}
 {"q":"? =TIMEVALUE(5)","at":"Sheet1!ZZ48801","v":5,"t":"5","f":"=TIMEVALUE(5)","fl":"=ZEITWERT(5)"}
 {"q":"? =TIMEVALUE(0.3)","at":"Sheet1!ZZ49001","v":0.3,"t":"0,3","f":"=TIMEVALUE(0.3)","fl":"=ZEITWERT(0,3)"}
 {"q":"? =DATEVALUE(5.5)","at":"Sheet1!ZZ49201","v":5.5,"t":"5,5","f":"=DATEVALUE(5.5)","fl":"=DATWERT(5,5)"}

@@ -33,6 +33,11 @@ iterate 100 0.001                iterative calculation on, with the most iterati
                                  every question emptied, and for a sheet added and named; the replay does as often
 lotus on                         the sheet's formulas calculated by the rules of Lotus 1-2-3; "lotus off" as Excel's
                                  own again
+compatibility 1                  the workbook calculated by the older of Excel's compatibility versions, as every
+                                 workbook without that setting is; new ones, such as those of the questions, have 2
+calculation each                 the engine calculates what changed after every line, as Excel does on its own, and not
+                                 everything once when it is asked: formulas that lead back to themselves notice it
+calculation manual               Excel calculates a formula as it is entered and nothing else
 
 ? =SUM(A1:A3)                    a question: the formula at a free cell of the current sheet
 ?legacy =A1:A3*2                 the same as a formula of older files
@@ -64,6 +69,10 @@ calendar or digits (`[$-411]`, `[$-2060401]`, `[$-ja-JP]`, `[DBNum1]`, `B2`) and
 which the engine's check gives its cells too). Questions about the machine do not belong here: their answers name the
 one who asked. Ask what such an answer is (`ISTEXT(INFO("directory"))`), not the answer, and `CELL("filename")` only of
 a workbook that was never saved.
+
+`edges` asks where engines part from Excel most easily: arguments left empty or given as one empty cell, functions nobody
+knows, one error among others, chances, rates and dates close to their limits, what counts as money, groups without
+keys, names on both sides of a colon.
 
 `database`, `dist`, `engineering`, `financial`, `math`, `securities`, `stats` and `text` hold the functions Excel's
 formula bar lists under those names, `whatif` data tables and goal seek. `xls`, `xlsb` and `ods` list the corpus workbooks

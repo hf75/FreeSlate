@@ -174,7 +174,7 @@ public static class ReadCheck
     };
 
     /// <summary>A text as the answers could carry it: half a surrogate pair cannot be written down and became the replacement character.</summary>
-    static string Sound(string text)
+    internal static string Sound(string text)
     {
         var sound = new System.Text.StringBuilder(text.Length);
         for (var i = 0; i < text.Length; i++)

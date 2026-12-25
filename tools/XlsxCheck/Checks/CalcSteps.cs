@@ -17,7 +17,104 @@ public sealed class CalcSteps : SmallSteps
         TablesWaiting();
         TablesFollowed();
         Displayed();
+        Circles();
+        Money();
+        Alone();
         Modes(folder);
+    }
+
+    /// <summary>
+    /// Functions and tables named without parentheses or brackets, and the names of LET without the prefixes of files, as a program
+    /// writes them: in cells, for names, evaluated, and in the files saved (what Excel's macros make of them is in questions/vba/vbaexcel3/19).
+    /// </summary>
+    void Alone()
+    {
+        var book = Workbook.Create("One");
+        var one = book.Sheets[0];
+        (one["A1"], one["B1"]) = ("k", "v");
+        for (var i = 0; i < 4; i++)
+            (one[$"A{i + 2}"], one[$"B{i + 2}"]) = ("x" + i, (double)(1 << i));
+        one.AddTable("A1:B5", "Sales");
+        book.Names.Set("whole", "Sales");
+        book.Names.Set("grouped", "GROUPBY(Sales[k],Sales[v],SUM,,0)");
+        book.Names.Set("applied", "LAMBDA(f,f(Sales[v]))");
+        book.Names.Set("Rate", "5");
+        (string Formula, string Stored, double Value)[] formulas =
+        [
+            ("SUM(Sales)", "=SUM(Sales[])", 15), ("ROWS(whole)", "=ROWS(whole)", 4), ("SUM(grouped)", "=SUM(grouped)", 15),
+            ("LET(a,2,a*3)", "=_xlfn.LET(_xlpm.a,2,_xlpm.a*3)", 6), ("_xlfn.LET(x,1,x+1)", "=_xlfn.LET(_xlpm.x,1,_xlpm.x+1)", 2),
+            ("REDUCE(0,Sales[v],SUM)", "=_xlfn.REDUCE(0,Sales[v],_xleta.SUM)", 15), ("applied(MAX)", "=applied(_xleta.MAX)", 8),
+            ("ROWS(GROUPBY(Sales[k],Sales[v],HSTACK(SUM,MAX)))", "=ROWS(_xlfn.GROUPBY(Sales[k],Sales[v],_xlfn.HSTACK(_xleta.SUM,_xleta.MAX)))", 6),
+            ("LET(f,SUM,f(1,2))", "=_xlfn.LET(_xlpm.f,_xleta.SUM,_xlpm.f(1,2))", 3),
+            ("LAMBDA(a,[b],IF(ISOMITTED(b),a,a+b))(5)", "=_xlfn.LAMBDA(_xlpm.a,_xlop.b,IF(_xlfn.ISOMITTED(_xlpm.b),_xlpm.a,_xlpm.a+_xlpm.b))(5)", 5),
+            // A name is one of the workbook's although a function is called so, defined before the formula or after it.
+            ("LET(x,Rate*2,x+Price)", "=_xlfn.LET(_xlpm.x,Rate*2,_xlpm.x+Price)", 17), ("SUM(Year)", "=SUM(Year)", 2026),
+        ];
+        for (var i = 0; i < formulas.Length; i++)
+            one.SetFormula(i, 3, formulas[i].Formula);
+        book.Names.Set("Price", "7");
+        book.Names.Set("Year", "2026");
+        book.Recalculate();
+        for (var i = 0; i < formulas.Length; i++)
+        {
+            var (formula, stored, value) = formulas[i];
+            Is(formula + " as the file has it", stored, one.Formula(i, 3));
+            Is(formula, value, one[i, 3].Number);
+            Is(formula + " evaluated", value, book.Evaluate(formula, one).Number);
+            // What the file has can be given again and stays as it is.
+            one.SetFormula(i, 4, stored[1..]);
+            Is(formula + " given as the file has it", stored, one.Formula(i, 4));
+        }
+        Is("a function evaluated", 128.0, book.Evaluate("TYPE(SUM)", one).Number);
+        foreach (var format in new[] { WorkbookFormat.OpenXml, WorkbookFormat.Binary, WorkbookFormat.OpenDocument })
+        {
+            using var again = Workbook.Open(book.ToArray(format));
+            again.CalculatesOnOpening = true;
+            again.Calculate();
+            for (var i = 0; i < formulas.Length; i++)
+                Is($"{formulas[i].Formula} saved as {format}", formulas[i].Value, again.Sheets[0][i, 3].Number);
+        }
+        // Another program's .ods has the names of a LET without the prefixes.
+        Is("a formula of an .ods", "_xlfn.LET(_xlpm.a,2,_xlpm.a*3)", FreeSlate.Xlsx.Ods.OdsFormulas.Read("of:=COM.MICROSOFT.LET(a;2;a*3)"));
+        book.Dispose();
+    }
+
+    /// <summary>Formulas that lead back to themselves keep what they hold, in a saved file too, until the circle is broken; questions/core/40 and 41 hold the rest.</summary>
+    void Circles()
+    {
+        var book = Workbook.Create("One");
+        var one = book.Sheets[0];
+        string Shown() => string.Join(" ", new[] { one["A1"], one["B1"], one["C1"], one["D1"] });
+        one["A1"] = 5;
+        one.SetFormula("B1", "A1+1");
+        one.SetFormula("C1", "B1+1");
+        one.SetFormula("D1", "C1*10");
+        book.Recalculate();
+        one.SetFormula("A1", "C1+1");
+        book.Recalculate();
+        Is("the formula that closes a circle is 0, the others keep their values", "0 6 7 70", Shown());
+        book.Calculate();
+        Is("also when everything is calculated", "0 6 7 70", Shown());
+        using var saved = Workbook.Open(book.ToArray());
+        (book, one) = (saved, saved.Sheets[0]);
+        book.Calculate();
+        Is("and in the file saved", "0 6 7 70", Shown());
+        one["A1"] = 1;
+        book.Recalculate();
+        Is("the circle broken", "1 2 3 30", Shown());
+    }
+
+    /// <summary>Texts that read as amounts of money in American notation: the dollar in front, the euro before or after (as Excel took them from a macro, whose notation is that).</summary>
+    void Money()
+    {
+        using var book = Workbook.Create("One");
+        book.Culture = Culture.EnUS;
+        foreach (var (text, number) in ((string, double?)[])[("$5", 5), ("5$", null), ("€100", 100), ("100€", 100), (" €100 ", 100), ("100  €", 100), ("€-5", -5), ("- € 5", -5), ("(5 €)", -5), ("€(5)", -5),
+                     ("€1,234.56", 1234.56), ("1.234,56€", null), ("1 1/2 €", 1.5), ("1E3€", 1000), ("5%€", null), ("€€5", null), ("€5€", null), ("$5€", null), ("£5", null), ("¥5", null), ("€", null), ("€5:30", null), ("€1/2", null)])
+        {
+            var value = book.Evaluate($"VALUE(\"{text}\")", book.Sheets[0]);
+            Is($"the amount {text}", number, value.IsNumber ? value.Number : null);
+        }
     }
 
     static (Workbook, Worksheet, Worksheet) Book()

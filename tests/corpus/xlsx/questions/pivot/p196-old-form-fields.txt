@@ -1,0 +1,26 @@
+# The older form of GETPIVOTDATA with several data fields and no others, named by their captions and by their source fields.
+data sales
+source Data!A1:F61
+place Pivot!A3
+value Amount sum
+value Units sum
+value Amount max Highest
+ask "=GETPIVOTDATA(Pivot!$A$3,\"Amount\")"
+ask "=GETPIVOTDATA(Pivot!$A$3,\"Units\")"
+ask "=GETPIVOTDATA(Pivot!$A$3,\"Summe von Amount\")"
+ask "=GETPIVOTDATA(Pivot!$A$3,\"Summe von Units\")"
+ask "=GETPIVOTDATA(Pivot!$A$3,\"Highest\")"
+ask "=GETPIVOTDATA(Pivot!$A$3,\"amount\")"
+ask "=GETPIVOTDATA(Pivot!$A$3,\"Sum of Amount\")"
+ask "=GETPIVOTDATA(Pivot!$A$3,\"Amount Units\")"
+ask "=GETPIVOTDATA(Pivot!$A$3,\"Rep\")"
+ask "=GETPIVOTDATA(Pivot!$A$3,\"Region\")"
+ask "=GETPIVOTDATA(Pivot!$A$3,\"\")"
+ask "=GETPIVOTDATA(Pivot!$A$3,\" Units \")"
+ask "=GETPIVOTDATA(Pivot!$A$3,\"Unit\")"
+ask "=GETPIVOTDATA(Pivot!$A$3,\"'Units'\")"
+ask "=GETPIVOTDATA(\"Amount\",Pivot!$A$3)"
+ask "=GETPIVOTDATA(\"Units\",Pivot!$A$3)"
+ask "=GETPIVOTDATA(\"Summe von Amount\",Pivot!$A$3)"
+ask "=GETPIVOTDATA(\"Highest\",Pivot!$A$3)"
+ask "=GETPIVOTDATA(\"Rep\",Pivot!$A$3)"

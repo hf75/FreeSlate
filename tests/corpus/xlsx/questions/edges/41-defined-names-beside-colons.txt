@@ -1,0 +1,37 @@
+# Defined names of a column's letters behind a colon: where Excel puts them between parentheses, and where it leaves them.
+A1:B3 = [[1,10],[2,20],[3,30]]
+name abc = =Sheet1!$B$2
+name total = =Sheet1!$A$1
+name span = =Sheet1!$A$1:$A$2
+? =SUM(total:abc)
+? =SUM(total:(abc))
+? =SUM(total: abc)
+? =SUM(total :abc)
+? =SUM(span:abc)
+? =SUM(abc:total)
+? =SUM(total:abc:A3)
+? =SUM(A3:total:abc)
+? =SUM((total):abc)
+? =SUM(nope:abc)
+? =SUM(total:xyz)
+? =SUM(nope:xyz)
+? =SUM(A1:abc)
+? =SUM(A1:(abc))
+? =SUM(total:A2)
+? =ROWS(total:abc)*2
+? =LET(xfe,A1,SUM(xfe:abc))
+? =LET(xfe,A1,SUM(xfe:(abc)))
+? =LET(xfe,A1,SUM(xfe:xyz))
+? =LET(xfe,A1,SUM(xfe:B2))
+? =LET(xfe,A1,SUM(xfe:total))
+? =LET(xfe,A1,xfd,B2,SUM(xfe:(xfd)))
+? =LET(xfe,A1,SUM(total:abc))
+? =LET(a,A1,SUM(a:abc))
+? =LET(a,A1,SUM(a:(abc)))
+? =LET(a,A1,SUM(a:(b)))
+? =LET(a,A1,b,B2,SUM(a:(b)))
+? =LET(a,A1,b,B2,SUM(total:b))
+? =LET(a,A1,b,B2,SUM(total:(b)))
+? =LET(b,B2,SUM(A1:b))
+? =LAMBDA(v,ROWS(v:abc))(A1)
+? =LAMBDA(xfe,SUM(xfe:abc))(A1)

@@ -1,4 +1,4 @@
-{"hash":"8e09e736dbb20c50","excel":"16.0.20625","asked":"2026-12-21T11:11:38","language":"list separator ','","decimal":","}
+{"hash":"8e09e736dbb20c50","excel":"16.0.20625","asked":"2026-12-25T16:34:33","language":"list separator ','","decimal":","}
 {"q":"? =COUNTIF(CHOOSECOLS(A1:B3,1),2)","at":"Sheet1!ZZ1001","refused":"Excel does not take it"}
 {"q":"? =COUNTIF(EXPAND(A1:A3,3),2)","at":"Sheet1!ZZ1201","refused":"Excel does not take it"}
 {"q":"? =COUNTIF(UNIQUE(A1:A3),2)","at":"Sheet1!ZZ1401","refused":"Excel does not take it"}
@@ -54,7 +54,7 @@
 {"q":"? =LAMBDA(A1,1)(2)","at":"Sheet1!ZZ11401","v":1,"t":"1","f":"=LAMBDA(A1,1)(2)","fl":"=LAMBDA(A1;1)(2)"}
 {"q":"? =LAMBDA(x,y,1)(2,3)","at":"Sheet1!ZZ11601","v":1,"t":"1","f":"=LAMBDA(x,y,1)(2,3)","fl":"=LAMBDA(x;y;1)(2;3)"}
 {"q":"? =LAMBDA(x,X,1)(2,3)","at":"Sheet1!ZZ11801","refused":"Excel does not take it"}
-{"q":"? =LAMBDA(x)(2)","at":"Sheet1!ZZ12001","v":{"e":"#VALUE!"},"t":"#WERT!","f":"=LAMBDA(x)(2)"}
+{"q":"? =LAMBDA(x)(2)","at":"Sheet1!ZZ12001","v":{"e":"#VALUE!"},"t":"#WERT!","rich":"#WERT!","f":"=LAMBDA(x)(2)"}
 {"q":"? =LAMBDA()","at":"Sheet1!ZZ12201","refused":"Excel does not take it"}
 {"q":"? =LAMBDA(,1)()","at":"Sheet1!ZZ12401","refused":"Excel does not take it"}
 {"q":"? =LAMBDA(x,,1)(2)","at":"Sheet1!ZZ12601","refused":"Excel does not take it"}

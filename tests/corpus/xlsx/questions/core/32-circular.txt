@@ -1,4 +1,6 @@
-# Formulas that lead back to themselves, with iterative calculation off (Excel's way at first): what they hold.
+# Formulas that lead back to themselves, with iterative calculation off (Excel's way at first): what a new formula
+# shows that reads one of them.
+calculation each
 A1 = =B1+1
 B1 = =A1+1
 ? =A1

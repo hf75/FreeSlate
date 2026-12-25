@@ -1,0 +1,35 @@
+# SUBTOTAL on one sheet as its filter comes, changes and goes, with a row hidden by hand all along.
+A1:B8 = [["k","v"],["a",1],["b",2],["a",4],["c",8],["b",16],["a",32],["c",64]]
+D1:E5 = [["m","w"],["x",1],["y",2],["x",4],["y",8]]
+? =SUBTOTAL(9,B2:B8)
+hide 7:7
+? =SUBTOTAL(9,B2:B8)
+? =SUBTOTAL(109,B2:B8)
+A1:B8 filter 1 values "a", "c"
+? =SUBTOTAL(9,B2:B8)
+? =SUBTOTAL(109,B2:B8)
+A1:B8 filter 1
+? =SUBTOTAL(9,B2:B8)
+? =SUBTOTAL(109,B2:B8)
+hide 3:3
+? =SUBTOTAL(9,B2:B8)
+A1:B8 filter 2 ">3"
+? =SUBTOTAL(9,B2:B8)
+showall
+? =SUBTOTAL(9,B2:B8)
+hide 4:4
+? =SUBTOTAL(9,B2:B8)
+unfilter
+? =SUBTOTAL(9,B2:B8)
+table Small = D1:E5
+? =SUBTOTAL(9,B2:B8)
+Small filter 1 values "x"
+? =SUBTOTAL(9,B2:B8)
+? =SUBTOTAL(9,E2:E5)
+? =SUBTOTAL(9,Small[w])
+showall Small
+? =SUBTOTAL(9,B2:B8)
+? =SUBTOTAL(9,E2:E5)
+hide 5:5
+? =SUBTOTAL(9,B2:B8)
+? =SUBTOTAL(9,E2:E5)

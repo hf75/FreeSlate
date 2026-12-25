@@ -192,12 +192,19 @@ public static class FunctionsCheck
         // calculates: after every cell it is given, every question and every question emptied, a sheet named (two
         // for one added and named). The engine calculates as often, which only such formulas notice.
         var introduced = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        // Where the file asks for it, what changed is calculated after every line, as Excel does on its own.
+        var each = false;
         // Excel gets its texts with an apostrophe in front, which only replacing them notices.
         var quoted = questions.Steps.Any(s => s.Kind == StepKind.Operation && s.Text.StartsWith("replace", StringComparison.Ordinal));
         foreach (var step in questions.Steps)
         {
             if (step.Kind == StepKind.Book)
                 continue;
+            if (step.Kind == StepKind.Calculation)
+            {
+                each = step.Text == "each";
+                continue;
+            }
             var sheet = book.Sheet(step.Sheet) ?? book.Sheets[0];
             if (introduced.Add(step.Sheet) && given == null && book.Iterate)
             {
@@ -212,6 +219,8 @@ public static class FunctionsCheck
                     Put(book, sheet, step, quoted);
                     if (book.Iterate && step.Kind is StepKind.Value or StepKind.Block or StepKind.Formula or StepKind.LegacyFormula or StepKind.ArrayFormula)
                         book.Calculate();
+                    else if (each)
+                        book.Recalculate();
                 }
                 catch (Exception e) when (e is FormatException or ArgumentException)
                 {
@@ -281,6 +290,9 @@ public static class FunctionsCheck
                 }
             case StepKind.Lotus:
                 sheet.LotusEvaluation = step.Text == "on";
+                break;
+            case StepKind.Compatibility:
+                book.CompatibilityVersion = step.Text == "1" ? 1 : 2;
                 break;
             case StepKind.Value:
                 {
@@ -670,7 +682,8 @@ public static class FunctionsCheck
                     return Math.Abs(x - y) <= Math.Max(Math.Max(Math.Abs(x), Math.Abs(y)) * 1e-12, apart) ? Outcome.Close : Outcome.Different;
                 }
             case JsonValueKind.String:
-                return mine.IsText && string.Equals(mine.Text, theirs.GetString(), StringComparison.Ordinal) ? Outcome.Same : Outcome.Different;
+                return mine.IsText && (string.Equals(mine.Text, theirs.GetString(), StringComparison.Ordinal) || string.Equals(ReadCheck.Sound(mine.Text), theirs.GetString(), StringComparison.Ordinal))
+                    ? Outcome.Same : Outcome.Different;
             case JsonValueKind.True:
             case JsonValueKind.False:
                 return mine.IsLogical && mine.Logical == theirs.GetBoolean() ? Outcome.Same : Outcome.Different;

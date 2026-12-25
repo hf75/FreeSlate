@@ -36,7 +36,7 @@
 ? =IMEXP("-709,0000001+1E15i")
 ? =IMEXP("-709,1+1E15i")
 ? =IMEXP("-709,2+1E15i")
-# left out, Excel's last digits differ (its library's exp, sinh, cosh and cosine), 1e-15 apart: =IMTAN("134217727,9+0,5i")
+? =IMTAN("134217727,9+0,5i")
 ? =IMTAN("134217728+0,5i")
 ? =IMTAN("134217727,9")
 ? =IMTAN("134217728")

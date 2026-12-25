@@ -17,7 +17,7 @@ namespace XlsxCheck.Excel;
 [SupportedOSPlatform("windows")]
 public static partial class Oracle
 {
-    const int CalculationAutomatic = -4105;
+    const int CalculationAutomatic = -4105, CalculationManual = -4135;
 
     public static int Run(List<string> arguments, bool redo)
     {
@@ -206,6 +206,12 @@ public static partial class Oracle
                             }
                         case StepKind.Lotus:
                             sheet!.TransitionExpEval = step.Text == "on";
+                            break;
+                        case StepKind.Compatibility:
+                            book.CompatibilityVersion = step.Text == "1" ? 1 : 2;
+                            break;
+                        case StepKind.Calculation:
+                            app.Calculation = step.Text == "manual" ? CalculationManual : CalculationAutomatic;
                             break;
                         case StepKind.Zoom:
                             sheet!.Activate();
@@ -440,11 +446,12 @@ public static partial class Oracle
         finally
         {
             // The calculation's options are Excel's, not the workbook's: the next questions find them as Excel gives them.
-            if (questions.Steps.Any(s => s.Kind == StepKind.Iterate))
+            if (questions.Steps.Any(s => s.Kind is StepKind.Iterate or StepKind.Calculation))
             {
                 try
                 {
                     (app.Iteration, app.MaxIterations, app.MaxChange) = (false, 100, 0.001);
+                    app.Calculation = CalculationAutomatic;
                 }
                 catch (COMException)
                 {

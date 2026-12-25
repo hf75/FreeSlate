@@ -1,0 +1,28 @@
+# One item with two inside it and no grand totals: values asked for without the outer item, and without any.
+data small
+change Data!A1 Region
+change Data!B1 Product
+change Data!C1 Rep
+change Data!D1 Amount
+change Data!A2 Both
+change Data!B2 One
+change Data!C2 Ann
+change Data!D2 2
+change Data!A3 Both
+change Data!B3 One
+change Data!C3 Bob
+change Data!D3 4
+source Data!A1:D3
+place Pivot!A3
+row Region
+row Rep
+value Amount sum Total
+layout tabular
+set field Region Subtotals off
+set table RowGrand false
+set table ColumnGrand false
+ask "=GETPIVOTDATA(\"Total\",Pivot!$A$3)"
+ask "=GETPIVOTDATA(\"Total\",Pivot!$A$3,\"Region\",\"Both\")"
+ask "=GETPIVOTDATA(\"Total\",Pivot!$A$3,\"Rep\",\"Ann\")"
+ask "=GETPIVOTDATA(Pivot!$A$3,\"Ann\")"
+ask "=GETPIVOTDATA(Pivot!$A$3,\"Both\")"

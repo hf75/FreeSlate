@@ -1,0 +1,36 @@
+{"hash":"d86cebb9a96e4fb8","excel":"16.0.20625","asked":"2026-12-25T16:46:48","language":"list separator ','","decimal":","}
+{"q":"? =TEXTSPLIT(\"To be or not to be\",A1:D1)","at":"Sheet1!ZZ1001","v":{"e":"#NAME?"},"t":"#NAME?","f":"=TEXTSPLIT(\"To be or not to be\",A1:D1)","fl":"=TEXTTEILEN(\"To be or not to be\";A1:D1)"}
+{"q":"? =TEXTSPLIT(\"To be or not to be\",A2:C2)","at":"Sheet1!ZZ1201","v":{"e":"#VALUE!"},"t":"#WERT!","f":"=TEXTSPLIT(\"To be or not to be\",A2:C2)","fl":"=TEXTTEILEN(\"To be or not to be\";A2:C2)"}
+{"q":"? =TEXTSPLIT(\"To be or not to be\",A2:B2)","at":"Sheet1!ZZ1401","v":{"e":"#VALUE!"},"t":"#WERT!","f":"=TEXTSPLIT(\"To be or not to be\",A2:B2)","fl":"=TEXTTEILEN(\"To be or not to be\";A2:B2)"}
+{"q":"? =TEXTSPLIT(\"To be or not to be\",A3:B3)","at":"Sheet1!ZZ1601","v":{"e":"#VALUE!"},"t":"#WERT!","f":"=TEXTSPLIT(\"To be or not to be\",A3:B3)","fl":"=TEXTTEILEN(\"To be or not to be\";A3:B3)"}
+{"q":"? =TEXTSPLIT(\"To be or not to be\",{\"\",#N/A})","at":"Sheet1!ZZ1801","v":{"e":"#VALUE!"},"t":"#WERT!","f":"=TEXTSPLIT(\"To be or not to be\",{\"\",#N/A})","fl":"=TEXTTEILEN(\"To be or not to be\";{\"\".#NV})"}
+{"q":"? =TEXTSPLIT(\"To be or not to be\",{#N/A,\"\"})","at":"Sheet1!ZZ2001","v":{"e":"#N/A"},"t":"#NV","f":"=TEXTSPLIT(\"To be or not to be\",{#N/A,\"\"})","fl":"=TEXTTEILEN(\"To be or not to be\";{#NV.\"\"})"}
+{"q":"? =TEXTSPLIT(\"To be or not to be\",\"\",#N/A)","at":"Sheet1!ZZ2201","v":{"e":"#N/A"},"t":"#NV","f":"=TEXTSPLIT(\"To be or not to be\",\"\",#N/A)","fl":"=TEXTTEILEN(\"To be or not to be\";\"\";#NV)"}
+{"q":"? =TEXTSPLIT(\"To be or not to be\",\"\",{\"a\",#N/A})","at":"Sheet1!ZZ2401","v":{"e":"#VALUE!"},"t":"#WERT!","f":"=TEXTSPLIT(\"To be or not to be\",\"\",{\"a\",#N/A})","fl":"=TEXTTEILEN(\"To be or not to be\";\"\";{\"a\".#NV})"}
+{"q":"? =TEXTSPLIT(\"To be or not to be\",#N/A,\"\")","at":"Sheet1!ZZ2601","v":{"e":"#N/A"},"t":"#NV","f":"=TEXTSPLIT(\"To be or not to be\",#N/A,\"\")","fl":"=TEXTTEILEN(\"To be or not to be\";#NV;\"\")"}
+{"q":"? =TEXTSPLIT(\"To be or not to be\",{\"a\",#N/A},\"\")","at":"Sheet1!ZZ2801","v":{"e":"#N/A"},"t":"#NV","f":"=TEXTSPLIT(\"To be or not to be\",{\"a\",#N/A},\"\")","fl":"=TEXTTEILEN(\"To be or not to be\";{\"a\".#NV};\"\")"}
+{"q":"? =TEXTSPLIT(\"To be or not to be\",{\"a\",#N/A},{\"b\",#DIV/0!})","at":"Sheet1!ZZ3001","v":{"e":"#N/A"},"t":"#NV","f":"=TEXTSPLIT(\"To be or not to be\",{\"a\",#N/A},{\"b\",#DIV/0!})","fl":"=TEXTTEILEN(\"To be or not to be\";{\"a\".#NV};{\"b\".#DIV/0!})"}
+{"q":"? =TEXTSPLIT(\"To be or not to be\",\"\",\"\")","at":"Sheet1!ZZ3201","v":{"e":"#VALUE!"},"t":"#WERT!","f":"=TEXTSPLIT(\"To be or not to be\",\"\",\"\")","fl":"=TEXTTEILEN(\"To be or not to be\";\"\";\"\")"}
+{"q":"? =TEXTSPLIT(\"To be or not to be\",\" \",\"\")","at":"Sheet1!ZZ3401","v":{"e":"#VALUE!"},"t":"#WERT!","f":"=TEXTSPLIT(\"To be or not to be\",\" \",\"\")","fl":"=TEXTTEILEN(\"To be or not to be\";\" \";\"\")"}
+{"q":"? =TEXTSPLIT(\"To be or not to be\",\"\",\" \")","at":"Sheet1!ZZ3601","v":{"e":"#VALUE!"},"t":"#WERT!","f":"=TEXTSPLIT(\"To be or not to be\",\"\",\" \")","fl":"=TEXTTEILEN(\"To be or not to be\";\"\";\" \")"}
+{"q":"? =TEXTSPLIT(\"To be or not to be\",{\" \",\"\"})","at":"Sheet1!ZZ3801","v":{"e":"#VALUE!"},"t":"#WERT!","f":"=TEXTSPLIT(\"To be or not to be\",{\" \",\"\"})","fl":"=TEXTTEILEN(\"To be or not to be\";{\" \".\"\"})"}
+{"q":"? =TEXTSPLIT(\"\",{\"\",#N/A})","at":"Sheet1!ZZ4001","v":{"e":"#VALUE!"},"t":"#WERT!","f":"=TEXTSPLIT(\"\",{\"\",#N/A})","fl":"=TEXTTEILEN(\"\";{\"\".#NV})"}
+{"q":"? =TEXTSPLIT(\"\",\"\")","at":"Sheet1!ZZ4201","v":{"e":"#VALUE!"},"t":"#WERT!","f":"=TEXTSPLIT(\"\",\"\")","fl":"=TEXTTEILEN(\"\";\"\")"}
+{"q":"? =TEXTSPLIT(\"\",\" \")","at":"Sheet1!ZZ4401","v":{"e":"#VALUE!"},"t":"#WERT!","f":"=TEXTSPLIT(\"\",\" \")","fl":"=TEXTTEILEN(\"\";\" \")"}
+{"q":"? =TEXTSPLIT(#N/A,{\"\",#DIV/0!})","at":"Sheet1!ZZ4601","v":{"e":"#N/A"},"t":"#NV","f":"=TEXTSPLIT(#N/A,{\"\",#DIV/0!})","fl":"=TEXTTEILEN(#NV;{\"\".#DIV/0!})"}
+{"q":"? =TEXTSPLIT(\"a b\",{\"\",#N/A},,5)","at":"Sheet1!ZZ4801","v":{"e":"#VALUE!"},"t":"#WERT!","f":"=TEXTSPLIT(\"a b\",{\"\",#N/A},,5)","fl":"=TEXTTEILEN(\"a b\";{\"\".#NV};;5)"}
+{"q":"? =TEXTSPLIT(\"a b\",{\"\",#N/A},,,7)","at":"Sheet1!ZZ5001","v":{"e":"#VALUE!"},"t":"#WERT!","f":"=TEXTSPLIT(\"a b\",{\"\",#N/A},,,7)","fl":"=TEXTTEILEN(\"a b\";{\"\".#NV};;;7)"}
+{"q":"? =TEXTSPLIT(\"a b\",\"\",,,7)","at":"Sheet1!ZZ5201","v":{"e":"#VALUE!"},"t":"#WERT!","f":"=TEXTSPLIT(\"a b\",\"\",,,7)","fl":"=TEXTTEILEN(\"a b\";\"\";;;7)"}
+{"q":"? =TEXTSPLIT(\"a b\",\"\",,\"x\")","at":"Sheet1!ZZ5401","v":{"e":"#VALUE!"},"t":"#WERT!","f":"=TEXTSPLIT(\"a b\",\"\",,\"x\")","fl":"=TEXTTEILEN(\"a b\";\"\";;\"x\")"}
+{"q":"? =TEXTSPLIT(\"a b\",#N/A,,\"x\")","at":"Sheet1!ZZ5601","v":{"e":"#N/A"},"t":"#NV","f":"=TEXTSPLIT(\"a b\",#N/A,,\"x\")","fl":"=TEXTTEILEN(\"a b\";#NV;;\"x\")"}
+{"q":"? =TEXTSPLIT(\"a b\",{\"a\",#N/A},,\"x\")","at":"Sheet1!ZZ5801","v":{"e":"#VALUE!"},"t":"#WERT!","f":"=TEXTSPLIT(\"a b\",{\"a\",#N/A},,\"x\")","fl":"=TEXTTEILEN(\"a b\";{\"a\".#NV};;\"x\")"}
+{"q":"? =TEXTBEFORE(\"To be or not to be\",A1:D1)","at":"Sheet1!ZZ6001","v":{"e":"#NAME?"},"t":"#NAME?","f":"=TEXTBEFORE(\"To be or not to be\",A1:D1)","fl":"=TEXTVOR(\"To be or not to be\";A1:D1)"}
+{"q":"? =TEXTBEFORE(\"To be or not to be\",{\"\",#N/A})","at":"Sheet1!ZZ6201","v":{"e":"#N/A"},"t":"#NV","f":"=TEXTBEFORE(\"To be or not to be\",{\"\",#N/A})","fl":"=TEXTVOR(\"To be or not to be\";{\"\".#NV})"}
+{"q":"? =TEXTBEFORE(\"To be or not to be\",{#N/A,\"\"})","at":"Sheet1!ZZ6401","v":{"e":"#N/A"},"t":"#NV","f":"=TEXTBEFORE(\"To be or not to be\",{#N/A,\"\"})","fl":"=TEXTVOR(\"To be or not to be\";{#NV.\"\"})"}
+{"q":"? =TEXTBEFORE(\"To be or not to be\",{\"be\",#N/A})","at":"Sheet1!ZZ6601","v":{"e":"#N/A"},"t":"#NV","f":"=TEXTBEFORE(\"To be or not to be\",{\"be\",#N/A})","fl":"=TEXTVOR(\"To be or not to be\";{\"be\".#NV})"}
+{"q":"? =TEXTAFTER(\"To be or not to be\",{\"be\",#N/A})","at":"Sheet1!ZZ6801","v":{"e":"#N/A"},"t":"#NV","f":"=TEXTAFTER(\"To be or not to be\",{\"be\",#N/A})","fl":"=TEXTNACH(\"To be or not to be\";{\"be\".#NV})"}
+{"q":"? =TEXTAFTER(\"To be or not to be\",{\"\",#N/A})","at":"Sheet1!ZZ7001","v":{"e":"#N/A"},"t":"#NV","f":"=TEXTAFTER(\"To be or not to be\",{\"\",#N/A})","fl":"=TEXTNACH(\"To be or not to be\";{\"\".#NV})"}
+{"q":"? =TEXTAFTER(\"\",{\"\",#N/A})","at":"Sheet1!ZZ7201","v":{"e":"#N/A"},"t":"#NV","f":"=TEXTAFTER(\"\",{\"\",#N/A})","fl":"=TEXTNACH(\"\";{\"\".#NV})"}
+{"q":"? =TEXTAFTER(\"\",{\"a\",#N/A})","at":"Sheet1!ZZ7401","v":{"e":"#N/A"},"t":"#NV","f":"=TEXTAFTER(\"\",{\"a\",#N/A})","fl":"=TEXTNACH(\"\";{\"a\".#NV})"}
+{"q":"? =TEXTAFTER(\"abc\",{\"a\",#N/A},0)","at":"Sheet1!ZZ7601","v":{"e":"#N/A"},"t":"#NV","f":"=TEXTAFTER(\"abc\",{\"a\",#N/A},0)","fl":"=TEXTNACH(\"abc\";{\"a\".#NV};0)"}
+{"q":"? =TEXTAFTER(\"abc\",{\"a\",#N/A},,7)","at":"Sheet1!ZZ7801","v":{"e":"#N/A"},"t":"#NV","f":"=TEXTAFTER(\"abc\",{\"a\",#N/A},,7)","fl":"=TEXTNACH(\"abc\";{\"a\".#NV};;7)"}

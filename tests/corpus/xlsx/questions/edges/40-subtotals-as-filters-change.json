@@ -1,0 +1,21 @@
+{"hash":"f78d377c940d2fc2","excel":"16.0.20625","asked":"2026-12-25T17:47:20","language":"list separator ','","decimal":","}
+{"q":"? =SUBTOTAL(9,B2:B8)","at":"Sheet1!ZZ1001","v":127,"t":"127","f":"=SUBTOTAL(9,B2:B8)","fl":"=TEILERGEBNIS(9;B2:B8)"}
+{"q":"? =SUBTOTAL(9,B2:B8)","at":"Sheet1!ZZ1201","v":127,"t":"127","f":"=SUBTOTAL(9,B2:B8)","fl":"=TEILERGEBNIS(9;B2:B8)"}
+{"q":"? =SUBTOTAL(109,B2:B8)","at":"Sheet1!ZZ1401","v":95,"t":"95","f":"=SUBTOTAL(109,B2:B8)","fl":"=TEILERGEBNIS(109;B2:B8)"}
+{"q":"? =SUBTOTAL(9,B2:B8)","at":"Sheet1!ZZ1601","v":109,"t":"109","f":"=SUBTOTAL(9,B2:B8)","fl":"=TEILERGEBNIS(9;B2:B8)"}
+{"q":"? =SUBTOTAL(109,B2:B8)","at":"Sheet1!ZZ1801","v":109,"t":"109","f":"=SUBTOTAL(109,B2:B8)","fl":"=TEILERGEBNIS(109;B2:B8)"}
+{"q":"? =SUBTOTAL(9,B2:B8)","at":"Sheet1!ZZ2001","v":127,"t":"127","f":"=SUBTOTAL(9,B2:B8)","fl":"=TEILERGEBNIS(9;B2:B8)"}
+{"q":"? =SUBTOTAL(109,B2:B8)","at":"Sheet1!ZZ2201","v":127,"t":"127","f":"=SUBTOTAL(109,B2:B8)","fl":"=TEILERGEBNIS(109;B2:B8)"}
+{"q":"? =SUBTOTAL(9,B2:B8)","at":"Sheet1!ZZ2401","v":127,"t":"127","f":"=SUBTOTAL(9,B2:B8)","fl":"=TEILERGEBNIS(9;B2:B8)"}
+{"q":"? =SUBTOTAL(9,B2:B8)","at":"Sheet1!ZZ2601","v":124,"t":"124","f":"=SUBTOTAL(9,B2:B8)","fl":"=TEILERGEBNIS(9;B2:B8)"}
+{"q":"? =SUBTOTAL(9,B2:B8)","at":"Sheet1!ZZ2801","v":127,"t":"127","f":"=SUBTOTAL(9,B2:B8)","fl":"=TEILERGEBNIS(9;B2:B8)"}
+{"q":"? =SUBTOTAL(9,B2:B8)","at":"Sheet1!ZZ3001","v":127,"t":"127","f":"=SUBTOTAL(9,B2:B8)","fl":"=TEILERGEBNIS(9;B2:B8)"}
+{"q":"? =SUBTOTAL(9,B2:B8)","at":"Sheet1!ZZ3201","v":127,"t":"127","f":"=SUBTOTAL(9,B2:B8)","fl":"=TEILERGEBNIS(9;B2:B8)"}
+{"q":"? =SUBTOTAL(9,B2:B8)","at":"Sheet1!ZZ3401","v":127,"t":"127","f":"=SUBTOTAL(9,B2:B8)","fl":"=TEILERGEBNIS(9;B2:B8)"}
+{"q":"? =SUBTOTAL(9,B2:B8)","at":"Sheet1!ZZ3601","v":117,"t":"117","f":"=SUBTOTAL(9,B2:B8)","fl":"=TEILERGEBNIS(9;B2:B8)"}
+{"q":"? =SUBTOTAL(9,E2:E5)","at":"Sheet1!ZZ3801","v":5,"t":"5","f":"=SUBTOTAL(9,E2:E5)","fl":"=TEILERGEBNIS(9;E2:E5)"}
+{"q":"? =SUBTOTAL(9,Small[w])","at":"Sheet1!ZZ4001","v":5,"t":"5","f":"=SUBTOTAL(9,Small[w])","fl":"=TEILERGEBNIS(9;Small[w])"}
+{"q":"? =SUBTOTAL(9,B2:B8)","at":"Sheet1!ZZ4201","v":127,"t":"127","f":"=SUBTOTAL(9,B2:B8)","fl":"=TEILERGEBNIS(9;B2:B8)"}
+{"q":"? =SUBTOTAL(9,E2:E5)","at":"Sheet1!ZZ4401","v":15,"t":"15","f":"=SUBTOTAL(9,E2:E5)","fl":"=TEILERGEBNIS(9;E2:E5)"}
+{"q":"? =SUBTOTAL(9,B2:B8)","at":"Sheet1!ZZ4601","v":127,"t":"127","f":"=SUBTOTAL(9,B2:B8)","fl":"=TEILERGEBNIS(9;B2:B8)"}
+{"q":"? =SUBTOTAL(9,E2:E5)","at":"Sheet1!ZZ4801","v":15,"t":"15","f":"=SUBTOTAL(9,E2:E5)","fl":"=TEILERGEBNIS(9;E2:E5)"}
