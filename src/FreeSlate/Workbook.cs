@@ -184,7 +184,9 @@ public sealed partial class Workbook : IDisposable
     void SaveCells(Dictionary<string, byte[]?> parts)
     {
         metadata?.Begin();
-        foreach (var sheet in sheets.Where(s => s.Changed && s.Part != null))
+        if (New)
+            sheets.ForEach(s => s.Load());
+        foreach (var sheet in sheets.Where(s => s.Changed && s.Part != null || SheetWriter.SaysNothingOfColumns(s)))
             parts[sheet.Part!] = SheetWriter.Write(sheet, Strings);
         if (strings is { Changed: true })
         {

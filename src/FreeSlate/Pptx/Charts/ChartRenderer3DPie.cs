@@ -151,8 +151,6 @@ public sealed partial class ChartRenderer
         }
     }
 
-    const double Pie3DLabelShare = 0.89;
-
     // The light no face of a chart in space is without.
     const double Ambient = 0.394;
 
@@ -192,17 +190,19 @@ public sealed partial class ChartRenderer
         var seriesExplosion = (ChartModel.Number(series.Element, "explosion") ?? 0) / 100;
         double Explosion(int i) => series.Points.TryGetValue(i, out var dPt) && ChartModel.Number(dPt, "explosion") is { } e ? e / 100 : seriesExplosion;
 
-        // Slices: start and end angle (degrees clockwise from the back, as seen from above) and their offset.
+        // Slices: start and end angle (degrees clockwise from the back, as seen from above) and their offset. A value of zero has
+        // a label, too, on the ray between its neighbors, an empty one has none (measured in Excel).
         var slices = new List<(int Index, double Start, double End, double Dx, double Dz)>();
+        var zeros = new List<(int Index, double Start, double End, double Dx, double Dz)>();
         var angle = view.RotY;
         for (var i = 0; i < values.Count; i++)
         {
-            var sweep = values[i] / total * 360;
-            if (sweep <= 0)
+            if (series.Values[i] == null)
                 continue;
+            var sweep = values[i] / total * 360;
             var middle = (angle + sweep / 2) * Math.PI / 180;
             var e = Explosion(i);
-            slices.Add((i, angle, angle + sweep, e * Math.Sin(middle), e * Math.Cos(middle)));
+            (sweep > 0 ? slices : zeros).Add((i, angle, angle + sweep, e * Math.Sin(middle), e * Math.Cos(middle)));
             angle += sweep;
         }
         (double X, double Y, double Z) Rim(double degrees, double y, (double Dx, double Dz) offset) =>
@@ -227,12 +227,12 @@ public sealed partial class ChartRenderer
             if (disc > 0)
                 volume.Add(camera.View(sin * disc, -thickness / 2, cos * disc));
         }
-        // Data labels that may go outside leave the pie 89 % of its size (measured: 87 % in a 460 x 500 pt chart, 91 %
-        // in a 450 x 200 pt one, both with value labels).
+        // Data labels that may go outside leave the pie the share of its room that a flat one has (measured in Excel in charts of
+        // twelve sizes, seen from 30 and 55 degrees: xlsx/print/c-pielabels3d).
         var labelled = Enumerable.Range(0, series.Values.Count).Select(i => DataLabel(group, series, i))
             .FirstOrDefault(l => l != null && (l.Position ?? "bestFit") is "bestFit" or "outEnd");
-        var share = labelled != null && PlotLayout() == null ? Pie3DLabelShare : 1;
-        var fitted = new Box(outer.X + outer.W * (1 - share) / 2, outer.Y + outer.H * (1 - share) / 2, outer.W * share, outer.H * share);
+        double Left(double side) => labelled != null && PlotLayout() == null ? Math.Max(1, PieLabelShare * side - 2 * PieLabelMargin) : side;
+        var fitted = new Box(outer.X + (outer.W - Left(outer.W)) / 2, outer.Y + (outer.H - Left(outer.H)) / 2, Left(outer.W), Left(outer.H));
         camera.Fit(volume, fitted, view.Perspective / 2, eachWay: true);
         var scene = new PieScene(camera) { LineUnit = 1.155 * Math.Max(1, outer.W) };
         var topUp = scene.Faces((0, thickness / 2, 0), (0, 1, 0));
@@ -442,66 +442,45 @@ public sealed partial class ChartRenderer
         if (!exploded)
             svg.Insert(0, beside).Append(tops).Append(over);
 
-        // Data labels on the top of their slices: centered at half the radius (ctr), as far out as they stay inside
-        // the pie's top (bestFit, inEnd), or outside its rim (outEnd).
-        var rim = Enumerable.Range(0, 72).Select(k => camera.Map(Math.Sin(k * Math.PI / 36), capY, Math.Cos(k * Math.PI / 36))).ToList();
-        bool Inside((double X, double Y) p)
+        // Data labels go by their slices as they lie on the page.
+        var texts = new List<PieText>();
+        foreach (var s in slices.Concat(zeros).OrderBy(s => s.Index))
         {
-            var inside = false;
-            for (int a = 0, b = rim.Count - 1; a < rim.Count; b = a++)
-            {
-                if ((rim[a].Y > p.Y) != (rim[b].Y > p.Y) && p.X < (rim[b].X - rim[a].X) * (p.Y - rim[a].Y) / (rim[b].Y - rim[a].Y) + rim[a].X)
-                    inside = !inside;
-            }
-            return inside;
+            if (DataLabel(group, series, s.Index) is { } spec)
+                PieLabel(spec, series, s.Index, series.Values[s.Index] ?? 0, total, SolidSlice(camera, capY, s.Start, s.End - s.Start, (s.Dx, s.Dz)), texts);
         }
-        foreach (var s in slices)
-        {
-            if (DataLabel(group, series, s.Index) is not { } spec)
-                continue;
-            var label = LabelText(spec, series, s.Index, series.Values[s.Index] ?? 0, total);
-            var (w, h) = LabelSize(spec, label);
-            var middle = (s.Start + s.End) / 2 * Math.PI / 180;
-            (double X, double Y) At(double t) => camera.Map(Math.Sin(middle) * t + s.Dx, capY, Math.Cos(middle) * t + s.Dz);
-            bool Fits(double t)
-            {
-                var c = At(t);
-                return new[] { (c.X - w / 2, c.Y - h / 2), (c.X + w / 2, c.Y - h / 2), (c.X - w / 2, c.Y + h / 2), (c.X + w / 2, c.Y + h / 2) }
-                    .All(corner => Inside((corner.Item1 - camera.Map(s.Dx, capY, s.Dz).X + camera.Map(0, capY, 0).X,
-                        corner.Item2 - camera.Map(s.Dx, capY, s.Dz).Y + camera.Map(0, capY, 0).Y)));
-            }
-            var position = spec.Position ?? "bestFit";
-            (double X, double Y) centre;
-            if (position == "outEnd")
-            {
-                // Outside: the label's nearest edge a label offset beyond the rim along the projected middle ray.
-                var (edge, inner) = (At(1), At(0));
-                var (ux, uy) = (edge.X - inner.X, edge.Y - inner.Y);
-                var length = Math.Max(1e-9, Math.Sqrt(ux * ux + uy * uy));
-                (ux, uy) = (ux / length, uy / length);
-                var push = Math.Abs(ux) * w / 2 + Math.Abs(uy) * h / 2 + LabelOffset;
-                centre = (edge.X + ux * push, edge.Y + uy * push);
-            }
-            else if (position == "ctr")
-                centre = At(0.5);
-            else
-            {
-                double lo = 0, hi = 1;
-                if (Fits(hi))
-                    lo = hi;
-                else
-                {
-                    for (var k = 0; k < 30; k++)
-                    {
-                        var t = (lo + hi) / 2;
-                        if (Fits(t)) lo = t; else hi = t;
-                    }
-                }
-                centre = At(lo);
-            }
-            var placed = Moved(spec, new Box(centre.X - w / 2, centre.Y - h / 2, w, h));
-            DrawLabel(spec, label, placed.X, placed.Y);
-        }
+        DrawBeside(texts);
         return svg.ToString();
+    }
+
+    /// <summary>A slice of a pie in space, moved out by so much, as the camera shows it from the side its face is on.</summary>
+    static PieSlice SolidSlice(Perspective camera, double face, double start, double sweep, (double X, double Z) moved)
+    {
+        (double X, double Y) At(double angle, double way, double y)
+        {
+            var (sin, cos) = Math.SinCos(angle * Math.PI / 180);
+            var p = camera.Map(sin * way + moved.X, y, cos * way + moved.Z);
+            return (p.X, p.Y);
+        }
+        (double X, double Y) Way((double X, double Y) from, (double X, double Y) to) => (to.X - from.X, to.Y - from.Y);
+        var (middle, half) = (start + sweep / 2, HalfSweep(sweep));
+        var (tip, under) = (At(0, 0, face), At(0, 0, -face));
+        var near = Enumerable.Range(0, 72).Select(k => At(k * 5, 1, face)).ToList();
+        var far = Enumerable.Range(0, 72).Select(k => At(k * 5, 1, -face)).ToList();
+        // The half of an ellipse above or below the widest place of a rim.
+        (double Y, double Rx, double Ry) HalfOf(List<(double X, double Y)> rim, bool above)
+        {
+            var (left, right) = (rim.MinBy(p => p.X), rim.MaxBy(p => p.X));
+            var y = (left.Y + right.Y) / 2;
+            return (y, (right.X - left.X) / 2, Math.Max(1e-6, above ? y - rim.Min(p => p.Y) : rim.Max(p => p.Y) - y));
+        }
+        var upper = near.Min(p => p.Y) <= far.Min(p => p.Y) ? near : far;
+        var lower = near.Max(p => p.Y) >= far.Max(p => p.Y) ? near : far;
+        return new PieSlice(tip, Way(tip, At(middle, 1, face)), At(middle, 0.5, face), Way(tip, At(middle - half, 1, face)), Way(tip, At(middle + half, 1, face)), middle, sweep,
+            new PieOutline(tip.X, tip.Y, HalfOf(upper, true), HalfOf(lower, false)))
+        {
+            Below = (under, Way(under, At(middle, 1, -face))),
+            Rim = ((near.Min(p => p.X) + near.Max(p => p.X)) / 2, (near.Min(p => p.Y) + near.Max(p => p.Y)) / 2, (near.Max(p => p.X) - near.Min(p => p.X)) / 2, (near.Max(p => p.Y) - near.Min(p => p.Y)) / 2),
+        };
     }
 }

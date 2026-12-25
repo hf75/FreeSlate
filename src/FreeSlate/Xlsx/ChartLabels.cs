@@ -113,7 +113,7 @@ public sealed partial class ChartSeries
 
     bool OfPie => Group.Name.LocalName is "pieChart" or "pie3DChart" or "ofPieChart" or "doughnutChart";
 
-    /// <summary>Whether a line leads from a point to a label that was moved away from it, or that a pie has no room for beside its slice.</summary>
+    /// <summary>Whether a line leads from a point to a label that was moved away from it.</summary>
     public bool LeaderLines
     {
         get => !Extended && Element.Element(C + "dLbls") is { } labels && (OfPie ? chart.Says(labels, "showLeaderLines") : ChartExtensions.Flag(labels, "showLeaderLines"));
@@ -266,6 +266,41 @@ public sealed partial class ChartSeries
         }, LabelCells != null);
     }
 
+    /// <summary>What a label says of its place or its size: two numbers, in shares of the chart.</summary>
+    (double Across, double Down)? Laid(int index, bool size)
+    {
+        var layout = (size ? ChartExtensions.Find(OneLabel(index), "layout") : OneLabel(index)?.Element(C + "layout"))?.Element(C + "manualLayout");
+        var (across, down) = size ? (Number(layout, "w"), Number(layout, "h")) : (Number(layout, "x"), Number(layout, "y"));
+        return across == null && down == null ? null : (across ?? 0, down ?? 0);
+    }
+
+    internal (double Across, double Down)? LabelLaid(int index, bool size) => Extended ? null : Laid(index, size);
+
+    internal void LabelLaid(int index, bool size, (double Across, double Down)? value)
+    {
+        chart.Classic(size ? "labels with a size of their own" : "labels moved from their places");
+        if (value is { } given && !(double.IsFinite(given.Across) && double.IsFinite(given.Down) && (!size || given.Across > 0 && given.Down > 0)))
+            throw new ArgumentOutOfRangeException(nameof(value), value, size ? "A label has a width and a height above 0." : "A label is moved by a number.");
+        chart.Change(() =>
+        {
+            if (value is not { } laid)
+            {
+                if (OneLabel(index) is not { } label)
+                    return;
+                if (size)
+                    ChartExtensions.Remove(label, "layout");
+                else
+                    label.Elements(C + "layout").Remove();
+                return;
+            }
+            var layout = new XElement(C + "manualLayout", new XElement(C + (size ? "w" : "x"), new XAttribute("val", ChartXml.Text(laid.Across))), new XElement(C + (size ? "h" : "y"), new XAttribute("val", ChartXml.Text(laid.Down))));
+            if (size)
+                ChartExtensions.PutLabel(MakeLabel(index), new XElement(C15 + "layout", layout));
+            else
+                Put(MakeLabel(index), new XElement(C + "layout", layout), OnePieces);
+        }, size);
+    }
+
     internal string? CaptionOf(int index)
     {
         if (Extended || OneLabel(index)?.Element(C + "tx") is not { } text)
@@ -409,6 +444,15 @@ public sealed partial class ChartPoint
     /// </summary>
     /// <param name="cell">The cell whose text a field of the kind <see cref="LabelField.Cell"/> shows: =Sheet1!$A$1.</param>
     public void AddField(LabelField field, string? cell = null) => series.AddField(Index, field, cell);
+
+    /// <summary>
+    /// How far the label of the point is moved to the right and down from where the chart puts it, in shares of the chart's width and
+    /// height; null for one that is not moved. No label leaves the chart, however far it is moved.
+    /// </summary>
+    public (double Right, double Down)? LabelOffset { get => series.LabelLaid(Index, false); set => series.LabelLaid(Index, false, value); }
+
+    /// <summary>The size the label of the point was given, in shares of the chart's width and height; null for one as large as its text.</summary>
+    public (double Width, double Height)? LabelSize { get => series.LabelLaid(Index, true); set => series.LabelLaid(Index, true, value); }
 
     /// <summary>How the letters of the point's label look.</summary>
     public ChartText LabelText => series.LabelTextOf(Index);

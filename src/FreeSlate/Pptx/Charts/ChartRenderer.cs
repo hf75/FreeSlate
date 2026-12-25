@@ -44,14 +44,9 @@ public sealed partial class ChartRenderer(SlideContext slide, SvgPaint paint, Te
     const double TitlePaddingX = 3, TitlePaddingY = 1.5;
     const double TickLength = 3.75;           // 5 px, in the newer kinds of charts
     const double LabelOffset = 3;             // data labels from the end of a bar or a point
-    const double PieLabelShare = 0.876, PieLabelMargin = 0.163;   // pies with outside labels: share of half the plot less × s
+    const double PieLabelShare = 0.875, PieLabelMargin = 1.375;   // pies with outside labels: share of half the plot less points
     const double LabelKeyRest = 3;            // beside a label the key has twice its width and this
     const double LabelKeyShift = 0.75;        // its middle this much right of its width before the label's box
-    const double PieOutsideGapX = 0.0509, PieOutsideGapY = 0.04;   // × r, outside pie labels off the edge
-    const double PieOutsideTurn = 3.05;       // outside pie labels straddle the ray within atan(1 / 3.05) of the vertical
-    const double PieInEndMargin = 0.037;      // × r, inEnd pie labels inside the edge
-    const double PieInsideMargin = 0.009;     // × r, best fit pie labels' outer corner inside the edge
-    const double LeaderShoulder = 5.6;        // the level end of a pie label's leader line
     const double BubbleLabelGap = 5.5;        // labels beside a bubble from its edge
     const double CornerRadius = 9.8;          // rounded chart area corners
 
@@ -882,7 +877,7 @@ public sealed partial class ChartRenderer(SlideContext slide, SvgPaint paint, Te
     /// <summary>
     /// What a data label shows and where (c:dLbl of the point, else c:dLbls of the series, else of the group): its parts,
     /// separator, position and text, the widest its lines may be, the key of the legend (c:showLegendKey), the point
-    /// label's manual position (c:layout/c:manualLayout) and, for pies, its leader line (c:showLeaderLines); a point
+    /// label's manual position (c:layout/c:manualLayout) and the look of the line that leads to it then; a point
     /// label's own text (c:tx) replaces the parts, a cell range's text (c15:datalabelsRange) leads them.
     /// </summary>
     sealed record LabelSpec(bool Value, bool Category, bool Series, bool Percent, bool BubbleSize, string Separator, string? Position,
@@ -983,16 +978,7 @@ public sealed partial class ChartRenderer(SlideContext slide, SvgPaint paint, Te
         if (pointLabel?.Element(Ns.C + "layout")?.Element(Ns.C + "manualLayout") is { } layout)
             manual = new ManualOffset(ChartModel.Number(layout, "x"), ChartModel.Number(layout, "y"),
                 ChartModel.Val(layout, "xMode") == "edge", ChartModel.Val(layout, "yMode") == "edge");
-        Outline? leader = null;
-        if (group.IsPie && layers.FirstOrDefault(l => l.Name.LocalName == "dLbls") is { } all && model.Says(all, "showLeaderLines"))
-        {
-            var line = layers.Select(l => l.Element(Ns.C + "leaderLines")).FirstOrDefault(e => e != null)?.Element(Ns.C + "spPr")?.Element(Ns.A + "ln");
-            leader = line != null
-                ? OutlineReader.Merge([(line, colors)])
-                : new Outline(9525, new SolidFill(colors.Resolve(new XElement(Ns.A + "schemeClr", new XAttribute("val", "tx1"),
-                    new XElement(Ns.A + "lumMod", new XAttribute("val", "35000")), new XElement(Ns.A + "lumOff", new XAttribute("val", "65000"))))),
-                    "solid", "flat", "round", 8, "sng");
-        }
+        var leader = manual == null ? null : Leader(group, layers);
         // A point label's own rich text with formatted runs keeps their formatting, laid out like a title.
         TextBlock? block = null;
         if (rich != null && (titled || stacked || rich.Descendants(Ns.A + "rPr").Any(r => r.HasAttributes || r.HasElements)))
@@ -1228,6 +1214,7 @@ public sealed partial class ChartRenderer(SlideContext slide, SvgPaint paint, Te
     {
         start = start >= 0 ? start : dataLabels.Length;
         var (w, h) = LabelBox(spec, label);
+        LabelPlaces[(spec.Ser, spec.Pt)] = (x + LabelKeyRoom(spec), y, w, h);
         if (spec.Key is { } entry)
         {
             var (wide, middle) = (LabelKey(entry, spec.Style), x + LabelKeyRoom(spec) - LabelKey(entry, spec.Style) + LabelKeyShift);
@@ -1270,7 +1257,10 @@ public sealed partial class ChartRenderer(SlideContext slide, SvgPaint paint, Te
     /// Places a label at a point: centered, or <paramref name="offset"/> (3 pt) off it to one side (r, l, t, b); a moved
     /// label (c:manualLayout) is offset from there by fractions of the chart, or placed at its edge position.
     /// </summary>
-    void LabelAtPoint(LabelSpec spec, LabelLines label, double x, double y, string position, double offset = LabelOffset)
+    /// <param name="shape">The outline of what stands at the point, null for nothing.</param>
+    /// <param name="point">The point the line to a moved label begins at, where that is another one.</param>
+    void LabelAtPoint(LabelSpec spec, LabelLines label, double x, double y, string position, double offset = LabelOffset,
+        IReadOnlyList<(double X, double Y)>? shape = null, (double X, double Y)? point = null)
     {
         var (w, h) = LabelSize(spec, label);
         var (lx, ly) = position switch
@@ -1282,7 +1272,9 @@ public sealed partial class ChartRenderer(SlideContext slide, SvgPaint paint, Te
             _ => (x + offset, y - h / 2),
         };
         var box = Moved(spec, new Box(lx, ly, w, h));
-        DrawLabel(spec, label, box.X, box.Y);
+        var start = dataLabels.Length;
+        LeaderTo(spec, box, [point ?? (x, y)], shape);
+        DrawLabel(spec, label, box.X, box.Y, start);
     }
 
     /// <summary>
@@ -1307,180 +1299,6 @@ public sealed partial class ChartRenderer(SlideContext slide, SvgPaint paint, Te
         var y = manual.Y is { } my ? manual.EdgeY ? my * height : box.Y + my * height : box.Y;
         box = box with { X = x, Y = y };
         return Classic ? InChart(box) : box;
-    }
-
-    /// <summary>
-    /// Places a pie slice's data label (catalog: chart.labels; measured with PowerPoint's label boxes for pies turned in
-    /// 5° steps and labels of several widths, local/pieangles, local/piebestfit). On the slice's middle ray: ctr at half
-    /// the radius; inEnd where the ray leaves the label 3.7 % of the radius inside the edge; bestFit inside with the
-    /// outermost corner just inside the edge, where the label's text fits into the slice (else broken into two lines,
-    /// else outside). Outside (outEnd, bestFit that does not fit, moved labels before their offset) the label's inner
-    /// edges keep 4 % of the radius vertically and 5.1 % horizontally off the edge's point, the label straddling the ray
-    /// near the axes (horizontally within 18° of the vertical by (1 − 3.05 tan φ) / 2 of its width, vertically within
-    /// 45° of the horizontal by (1 − cot φ) / 2 of its height). Labels stay inside the chart; a moved label clear of the
-    /// pie gets a leader line from the slice's edge, ending in a short level stroke beside it or straight above or below.
-    /// </summary>
-    void PieLabel(LabelSpec spec, ChartSeries series, int point, double value, double total, double cx, double cy, double r, double start, double sweep)
-    {
-        var pieces = LabelPieces(spec, series, point, value, total);
-        var label = LabelText(spec, series, point, value, total);
-        var mid = (start + sweep / 2) * Math.PI / 180;
-        var (ux, uy) = (Math.Sin(mid), -Math.Cos(mid));
-        var (ax, ay) = (Math.Abs(ux), Math.Abs(uy));
-
-        Box OnRay(LabelLines text, double distance)
-        {
-            var (w, h) = LabelSize(spec, text);
-            return new Box(cx + ux * distance - w / 2, cy + uy * distance - h / 2, w, h);
-        }
-        Box Outside(LabelLines text)
-        {
-            var (w, h) = LabelSize(spec, text);
-            var tan = ay < 1e-9 ? double.MaxValue : ax / ay;
-            var shareX = Math.Max(-0.01, (1 - PieOutsideTurn * tan) / 2);
-            var shareY = ax < 1e-9 ? 0 : Math.Max(0, (1 - ay / ax) / 2);
-            var innerX = (1 + PieOutsideGapX) * r * ax - w * shareX;
-            var innerY = (1 + PieOutsideGapY) * r * ay - h * shareY;
-            return new Box(cx + Math.Sign(ux) * (innerX + w / 2) - w / 2, cy + Math.Sign(uy) * (innerY + h / 2) - h / 2, w, h);
-        }
-        Box? Inside(LabelLines text)
-        {
-            // The corner farthest out on a circle just inside the edge.
-            var (w, h) = LabelSize(spec, text);
-            var (kx, ky) = (ux < 0 ? -w / 2 : w / 2, uy < 0 ? -h / 2 : h / 2);
-            var along = ux * kx + uy * ky;
-            var reach = r * (1 - PieInsideMargin);
-            var root = along * along - (kx * kx + ky * ky) + reach * reach;
-            if (root < 0)
-                return null;
-            var box = sweep < 180 ? Balanced(text, w, h, reach) : OnRay(text, -along + Math.Sqrt(root));
-            return InSlice(new Box(box.X + spec.Insets.L, box.Y + spec.Insets.T, box.W - spec.Insets.L - spec.Insets.R,
-                box.H - spec.Insets.T - spec.Insets.B), cx, cy, start, sweep) ? box : null;
-        }
-        // Off the ray, sideways until the label's lines keep the same distance from both of the slice's radii, and
-        // as far out as its corners stay within reach (measured: wide labels of slices turned in 5° steps move
-        // towards the horizontal by up to 34 px, matched within 2 px).
-        Box Balanced(LabelLines text, double w, double h, double reach)
-        {
-            var lines = spec.Turn == 0 && text.Block == null ? text.Lines.Select(l => Width(l, spec.Style)).ToArray() : [w - spec.Insets.L - spec.Insets.R];
-            var lineHeight = (h - spec.Insets.T - spec.Insets.B) / Math.Max(1, lines.Length);
-            var (px, py) = (Math.Cos(mid), Math.Sin(mid));
-            var (a0, a1) = (start * Math.PI / 180, (start + sweep) * Math.PI / 180);
-            // The lines' boxes (insets around the block) for the label's center at (x, y) relative to the pie's center.
-            IEnumerable<(double X, double Y)> Corners(double x, double y)
-            {
-                var top = y - h / 2;
-                for (var i = 0; i < lines.Length; i++)
-                {
-                    var (y0, y1) = (top + (i == 0 ? 0 : spec.Insets.T) + i * lineHeight, top + spec.Insets.T + (i + 1) * lineHeight + (i == lines.Length - 1 ? spec.Insets.B : 0));
-                    var (x0, x1) = (x - lines[i] / 2 - spec.Insets.L, x + lines[i] / 2 + spec.Insets.R);
-                    yield return (x0, y0);
-                    yield return (x1, y0);
-                    yield return (x0, y1);
-                    yield return (x1, y1);
-                }
-            }
-            double Outmost(double perp)
-            {
-                var (lo, hi) = (0.0, r);
-                for (var i = 0; i < 40; i++)
-                {
-                    var m = (lo + hi) / 2;
-                    var (x, y) = (ux * m + px * perp, uy * m + py * perp);
-                    var far = Math.Sqrt(Math.Pow(Math.Abs(x) + w / 2, 2) + Math.Pow(Math.Abs(y) + h / 2, 2));
-                    if (far <= reach) lo = m; else hi = m;
-                }
-                return lo;
-            }
-            var (low, high) = (-r, r);
-            for (var i = 0; i < 40; i++)
-            {
-                var perp = (low + high) / 2;
-                var along = Outmost(perp);
-                var corners = Corners(ux * along + px * perp, uy * along + py * perp).ToList();
-                // Distances into the slice from the start radius (clockwise side) and from the end radius.
-                var fromStart = corners.Min(c => c.X * Math.Cos(a0) + c.Y * Math.Sin(a0));
-                var fromEnd = corners.Min(c => -(c.X * Math.Cos(a1) + c.Y * Math.Sin(a1)));
-                if (fromStart > fromEnd) high = perp; else low = perp;
-            }
-            var shift = (low + high) / 2;
-            var reachAlong = Outmost(shift);
-            return new Box(cx + ux * reachAlong + px * shift - w / 2, cy + uy * reachAlong + py * shift - h / 2, w, h);
-        }
-
-        Box box;
-        var position = spec.Position ?? "bestFit";
-        if (position == "ctr")
-            box = OnRay(label, r / 2);
-        else if (position == "inEnd")
-        {
-            var (w, h) = LabelSize(spec, label);
-            var leave = Math.Min(ax > 1e-9 ? w / 2 / ax : double.MaxValue, ay > 1e-9 ? h / 2 / ay : double.MaxValue);
-            box = OnRay(label, r * (1 - PieInEndMargin) - leave);
-        }
-        else if (position == "bestFit" && spec.Manual == null)
-        {
-            var inside = Inside(label);
-            if (inside == null && label is { Lines.Count: 1, Block: null })
-            {
-                // A one-line label that does not fit tries two lines, breaking as late as possible.
-                for (var k = pieces.Count - 1; k > 0 && inside == null; k--)
-                {
-                    var broken = new LabelLines([string.Concat(pieces.Take(k)).TrimEnd(), string.Concat(pieces.Skip(k)).TrimEnd()]);
-                    if ((inside = Inside(broken)) != null)
-                        label = broken;
-                }
-            }
-            box = inside ?? Outside(label);
-        }
-        else
-            box = Outside(label);
-
-        var moved = Moved(spec, box);
-        moved = moved with { X = Math.Clamp(moved.X, 0, Math.Max(0, width - moved.W)), Y = Math.Clamp(moved.Y, 0, Math.Max(0, height - moved.H)) };
-        var labelStart = dataLabels.Length;
-        if (spec.Manual != null && spec.Leader is { Visible: true } leader && Distance(moved, cx, cy) > r)
-            dataLabels.Append(LeaderLine(leader, moved, cx + ux * r, cy + uy * r, moved.Y + spec.Insets.T + BoxedAscent(spec.Style)));
-        DrawLabel(spec, label, moved.X, moved.Y, labelStart);
-    }
-
-    /// <summary>Whether every corner of a box lies within a pie slice's angles (from the top, clockwise), give or take 1°.</summary>
-    static bool InSlice(Box box, double cx, double cy, double start, double sweep)
-    {
-        if (sweep >= 359.99)
-            return true;
-        foreach (var (x, y) in new[] { (box.X, box.Y), (box.Right, box.Y), (box.X, box.Bottom), (box.Right, box.Bottom) })
-        {
-            var angle = Math.Atan2(x - cx, cy - y) * 180 / Math.PI;
-            var into = ((angle - start) % 360 + 360) % 360;
-            if (into > sweep + 1 && into < 359)
-                return false;
-        }
-        return true;
-    }
-
-    /// <summary>The distance from a point to the nearest point of a box (0 inside it).</summary>
-    static double Distance(Box box, double x, double y) =>
-        Math.Sqrt(Math.Pow(Math.Max(0, Math.Max(box.X - x, x - box.Right)), 2) + Math.Pow(Math.Max(0, Math.Max(box.Y - y, y - box.Bottom)), 2));
-
-    /// <summary>
-    /// A pie label's leader line from the slice's edge point: straight up or down to a label above or below it, else to
-    /// a level stroke of 5.6 pt ending at the label's near side at its first baseline (measured).
-    /// </summary>
-    string LeaderLine(Outline outline, Box box, double px, double py, double attach)
-    {
-        var points = new List<(double X, double Y)> { (px, py) };
-        if (px >= box.X && px <= box.Right)
-            points.Add((px, box.Y > py ? box.Y : box.Bottom));
-        else
-        {
-            var (end, shoulder) = box.X > px ? (box.X, box.X - LeaderShoulder) : (box.Right, box.Right + LeaderShoulder);
-            if (box.X > px ? shoulder > px : shoulder < px)
-                points.Add((shoulder, attach));
-            points.Add((end, attach));
-        }
-        var d = string.Concat(points.Select((p, i) => $"{(i == 0 ? 'M' : 'L')}{Px(p.X)} {Px(p.Y)}"));
-        return $"<path d=\"{d}\" fill=\"none\"{paint.Stroke(outline, 0, 0, defs)}/>";
     }
 
     // ---------------------------------------------------------------- axis titles
@@ -3062,6 +2880,9 @@ public sealed partial class ChartRenderer(SlideContext slide, SvgPaint paint, Te
     /// <summary>The scales of the value axes by their ids, as the chart was drawn last.</summary>
     internal Dictionary<int, AxisScale> Scales { get; } = [];
 
+    /// <summary>The boxes of the labels as they were drawn last, by the places of their series among all and of their points; those of turned ones as they were before.</summary>
+    internal Dictionary<(int Series, int Point), (double X, double Y, double W, double H)> LabelPlaces { get; } = [];
+
     /// <summary>The axes of dates by their ids, with the steps they were drawn with last.</summary>
     internal Dictionary<int, DateAxis> Calendars { get; } = [];
 
@@ -3686,7 +3507,10 @@ public sealed partial class ChartRenderer(SlideContext slide, SvgPaint paint, Te
                         _ => grows > 0 ? v1 + LabelOffset : v1 - LabelOffset - extent,
                     };
                     var placed = Moved(spec, group.Horizontal ? new Box(along, across - h / 2, w, h) : new Box(across - w / 2, along, w, h));
-                    DrawLabel(spec, label, placed.X, placed.Y);
+                    var start = dataLabels.Length;
+                    var (corners, middles) = Frame(box);
+                    LeaderTo(spec, placed, middles, corners);
+                    DrawLabel(spec, label, placed.X, placed.Y, start);
                 }
             }
             return svg.ToString();
@@ -3748,7 +3572,7 @@ public sealed partial class ChartRenderer(SlideContext slide, SvgPaint paint, Te
             svg.Append(MarkersOf(group, series, points, outline, p => Lies(p, plot), i => Classic ? -1 : i));
             for (var i = 0; i < points.Count; i++)
             {
-                if (points[i] is { } p && series.Values.ElementAtOrDefault(i) is { } raw && !Beyond(value, raw) && DataLabel(group, series, i) is { } spec)
+                if (points[i] is { } p && series.Values.ElementAtOrDefault(i) is { } raw && !Beyond(value, group.Stacked ? stack[i] : raw) && DataLabel(group, series, i) is { } spec)
                     LabelAtPoint(spec, LabelText(spec, series, i, raw, 0), Held(p, plot).X, Held(p, plot).Y, spec.Position ?? "r", BesidePoint(group, series, i, outline));
             }
         }
@@ -3882,7 +3706,9 @@ public sealed partial class ChartRenderer(SlideContext slide, SvgPaint paint, Te
                 var (w, h) = LabelSize(spec, label);
                 var (x, y) = horizontal ? (at.X, (value.Held(at.Y) + value.Held(baseline[i])) / 2) : ((value.Held(at.X) + value.Held(baseline[i])) / 2, at.Y);
                 var placed = Moved(spec, new Box(x - w / 2, y - h / 2, w, h));
-                DrawLabel(spec, label, placed.X, placed.Y);
+                var start = dataLabels.Length;
+                LeaderTo(spec, placed, [horizontal ? (at.X, value.Held(at.Y)) : (value.Held(at.X), at.Y)]);
+                DrawLabel(spec, label, placed.X, placed.Y, start);
             }
             if (group.Stacked)
             {
@@ -3948,7 +3774,7 @@ public sealed partial class ChartRenderer(SlideContext slide, SvgPaint paint, Te
                 svg.Append(ShapePart(series, i, new Box(cx - r, cy - r, d, d), fill, outline,
                     (f, o) => $"<circle cx=\"{Px(cx)}\" cy=\"{Px(cy)}\" r=\"{Px(r - inside)}\"{FillOver(f, (cx - r, cy - r, d, d))}{StrokeOver(o, (cx - r, cy - r, d, d))}/>"));
                 if (DataLabel(group, series, i) is { } spec)
-                    LabelAtPoint(spec, LabelText(spec, series, i, yv, 0), cx, cy, spec.Position ?? "r", r + BubbleLabelGap);
+                    LabelAtPoint(spec, LabelText(spec, series, i, yv, 0), cx, cy, spec.Position ?? "r", r + BubbleLabelGap, RingPart(cx, cy, r, 0, 0, 360));
             }
         }
         return svg.ToString();
@@ -4786,7 +4612,7 @@ public sealed partial class ChartRenderer(SlideContext slide, SvgPaint paint, Te
             for (var i = 0; i < points.Count; i++)
             {
                 if (points[i] is { } p && series.Values.ElementAtOrDefault(i) is { } raw && DataLabel(group, series, i) is { } spec)
-                    LabelAtPoint(spec, LabelText(spec, series, i, raw, 0), p.X + 0.2 * radius * Math.Sin(Angle(i)), p.Y - 0.2 * radius * Math.Cos(Angle(i)), "ctr");
+                    LabelAtPoint(spec, LabelText(spec, series, i, raw, 0), p.X + 0.2 * radius * Math.Sin(Angle(i)), p.Y - 0.2 * radius * Math.Cos(Angle(i)), "ctr", point: p);
             }
         }
 
@@ -4943,24 +4769,21 @@ public sealed partial class ChartRenderer(SlideContext slide, SvgPaint paint, Te
         // inside labels (inEnd, ctr) and doughnut labels leave it its full size (measured with local/pielabels). The
         // series' labels decide, not single points' (measured: centered labels with some at bestFit, LibreOffice's
         // tdf125444 and percentage-number-formats).
-        var labelled = rings.Select(r => DataLabel(group, r, -1))
-            .FirstOrDefault(l => l != null && (doughnut || (l.Position ?? "bestFit") is "bestFit" or "outEnd"));
-        // Such a pie is 0.876 of half the plot's smaller side less 0.163 of the labels' size across (measured in Word's
-        // PDFs: LibreOffice's extras-layout/tdf137116 53.71 pt of 63.0 at 10 pt, outside_long_data_label 59.0 of 69.0,
-        // tdf134866 99.25 of 115; PowerPoint's local/pielabels slide 4 142.5 of 163.5, measured 142.1).
+        var outward = rings.Select(r => DataLabel(group, r, -1))
+            .Any(l => l != null && (doughnut || (l.Position ?? "bestFit") is "bestFit" or "outEnd"));
+        // Such a pie is 7/8 of half the plot's smaller side less 1.375 pt, however large its labels are (measured in Excel with
+        // letters of 8 to 24 pt in charts of five sizes, xlsx/print/c-pielabels; the same in Word's PDFs: LibreOffice's
+        // extras-layout/tdf137116 53.71 pt of 63.0, outside_long_data_label 59.0 of 69.0, tdf134866 99.25 of 115).
         var half = Math.Min(plot.W, plot.H) / 2;
-        var labelSize = labelled?.Style.Size;
         // Word keeps the margin where a series has data labels at all, even labels that show nothing (measured with
         // docx/local probes of LibreOffice's extras-ooxmlexport/tdf123873, scratch/WordProbes/probe_pielabels.py: its pie
         // 64.7 pt in radius with series c:dLbls of every show* 0, the flags alone or with text properties, a separator
         // or point entries, as with values shown, 75.5 pt without c:dLbls; probe_charttitle.py ct-nodl: fdo78474's
         // pie 32.6 pt with its c:dLbls of flags, 38.85 pt without).
-        if (labelSize == null && slide.Presentation.Word)
-            labelSize = rings.Select(r => r.Element.Element(Ns.C + "dLbls"))
-                .FirstOrDefault(l => l != null && !model.Says(l, "delete", missing: false)
-                                     && (doughnut || (ChartModel.Val(l, "dLblPos") ?? "bestFit") is "bestFit" or "outEnd")) is { } silent
-                ? Style(silent.Element(Ns.C + "txPr"), "dataLabel").Size : null;
-        var available = labelSize is { } size && PlotLayout() == null ? PieLabelShare * half - PieLabelMargin * size : half;
+        outward |= slide.Presentation.Word && rings.Select(r => r.Element.Element(Ns.C + "dLbls"))
+            .Any(l => l != null && !model.Says(l, "delete", missing: false)
+                      && (doughnut || (ChartModel.Val(l, "dLblPos") ?? "bestFit") is "bestFit" or "outEnd"));
+        var available = outward && PlotLayout() == null ? PieLabelShare * half - PieLabelMargin : half;
         // A plot area placed by hand around the pie itself (layoutTarget inner) holds the pie with its series' explosion,
         // single exploded slices reach beyond it (measured: LibreOffice's tdf146756_bestFit, one slice exploded by 17 %,
         // and tdf146487, all by 8 %).
@@ -4984,32 +4807,38 @@ public sealed partial class ChartRenderer(SlideContext slide, SvgPaint paint, Te
                 continue;
             var angle = group.FirstSliceAngle;
             var together = ChartModel.Number(series.Element, "explosion") ?? 0;
+            var beside = new List<PieText>();
             for (var i = 0; i < series.Values.Count; i++)
             {
-                var v = Math.Abs(series.Values[i] ?? 0);
-                if (v <= 0)
+                // A value of zero has a label, too, on the ray between its neighbors, an empty one has none (measured in Excel).
+                if (series.Values[i] is not { } value)
                     continue;
-                var sweep = v / total * 360;
+                var sweep = Math.Abs(value) / total * 360;
                 var explosion = (series.Points.TryGetValue(i, out var dPt) ? ChartModel.Number(dPt, "explosion") : null) ?? together;
                 var mid = (angle + sweep / 2) * Math.PI / 180;
                 var (ox, oy) = (Math.Sin(mid) * outer * explosion / 100, -Math.Cos(mid) * outer * explosion / 100);
-                svg.Append(ShapePart(series, i, Around(SliceBounds(cx + ox, cy + oy, outer, inner, angle, sweep)), PointFill(group, series, i), PointOutline(series, i), (f, o) => SlicePath(f, o, cx + ox, cy + oy, outer, inner, angle, sweep)));
+                if (sweep > 0)
+                    svg.Append(ShapePart(series, i, Around(SliceBounds(cx + ox, cy + oy, outer, inner, angle, sweep)), PointFill(group, series, i), PointOutline(series, i), (f, o) => SlicePath(f, o, cx + ox, cy + oy, outer, inner, angle, sweep)));
                 if (DataLabel(group, series, i) is { } spec)
                 {
                     if (doughnut)
                     {
                         // Doughnut labels sit in the middle of the ring.
-                        var label = LabelText(spec, series, i, series.Values[i] ?? 0, total);
+                        var label = LabelText(spec, series, i, value, total);
                         var (w, h) = LabelSize(spec, label);
                         var (dx, dy) = (Math.Sin(mid), -Math.Cos(mid));
-                        var placed = Moved(spec, new Box(cx + ox + dx * (outer + inner) / 2 - w / 2, cy + oy + dy * (outer + inner) / 2 - h / 2, w, h));
-                        DrawLabel(spec, label, placed.X, placed.Y);
+                        var (x, y) = (cx + ox + dx * (outer + inner) / 2, cy + oy + dy * (outer + inner) / 2);
+                        var placed = Moved(spec, new Box(x - w / 2, y - h / 2, w, h));
+                        var start = dataLabels.Length;
+                        LeaderTo(spec, placed, [(x, y)], RingPart(cx + ox, cy + oy, outer, inner, angle, sweep));
+                        DrawLabel(spec, label, placed.X, placed.Y, start);
                     }
                     else
-                        PieLabel(spec, series, i, series.Values[i] ?? 0, total, cx + ox, cy + oy, outer, angle, sweep);
+                        PieLabel(spec, series, i, value, total, FlatSlice(cx + ox, cy + oy, outer, angle, sweep), beside);
                 }
                 angle += sweep;
             }
+            DrawBeside(beside);
         }
         return svg.ToString();
     }
@@ -5070,7 +4899,7 @@ public sealed partial class ChartRenderer(SlideContext slide, SvgPaint paint, Te
         // bar of pie with percentages at bestFit: its pie 169.9 pt across where the plot gives 198).
         var seriesLabel = DataLabel(group, series, -1);
         if (seriesLabel != null && (seriesLabel.Position ?? "bestFit") is "bestFit" or "outEnd" && PlotLayout() == null)
-            diameter = Math.Max(1, 2 * (PieLabelShare * diameter / 2 - PieLabelMargin * seriesLabel.Style.Size));
+            diameter = Math.Max(1, 2 * (PieLabelShare * diameter / 2 - PieLabelMargin));
         var left = plot.X + (plot.W - diameter * (1 + gap + secondWidth)) / 2;
         var cy = plot.Y + plot.H / 2;
         var (cx, r) = (left + diameter / 2, diameter / 2);
@@ -5078,15 +4907,17 @@ public sealed partial class ChartRenderer(SlideContext slide, SvgPaint paint, Te
         // The main pie: the combined slice centered towards the second plot (90°, clockwise from the top).
         var otherSweep = other / total * 360;
         var angle = 90 + otherSweep / 2;
+        var beside = new List<PieText>();
         for (var i = 0; i < n; i++)
         {
-            if (second.Contains(i) || values[i] <= 0)
+            if (second.Contains(i) || series.Values[i] == null)
                 continue;
             var sweep = values[i] / total * 360;
-            svg.Append(ShapePart(series, i, Around(SliceBounds(cx, cy, r, 0, angle, sweep)), PointFill(group, series, i), PointOutline(series, i), (f, o) => SlicePath(f, o, cx, cy, r, 0, angle, sweep)));
+            if (sweep > 0)
+                svg.Append(ShapePart(series, i, Around(SliceBounds(cx, cy, r, 0, angle, sweep)), PointFill(group, series, i), PointOutline(series, i), (f, o) => SlicePath(f, o, cx, cy, r, 0, angle, sweep)));
             // Its label as a pie's (see PieLabel).
             if (DataLabel(group, series, i) is { } spec)
-                PieLabel(spec, series, i, values[i], total, cx, cy, r, angle, sweep);
+                PieLabel(spec, series, i, values[i], total, FlatSlice(cx, cy, r, angle, sweep), beside);
             angle += sweep;
         }
         if (other > 0)
@@ -5094,8 +4925,9 @@ public sealed partial class ChartRenderer(SlideContext slide, SvgPaint paint, Te
             svg.Append(ShapePart(series, n, Around(SliceBounds(cx, cy, r, 0, 90 - otherSweep / 2, otherSweep)), PointFill(group, series, n), PointOutline(series, n), (f, o) => SlicePath(f, o, cx, cy, r, 0, 90 - otherSweep / 2, otherSweep)));
             // The combined slice's label: the points it stands for together (Word's 18 % for 8, 6 and 4 %).
             if ((DataLabel(group, series, n) ?? seriesLabel) is { } combined)
-                PieLabel(combined, series, n, other, total, cx, cy, r, 90 - otherSweep / 2, otherSweep);
+                PieLabel(combined, series, n, other, total, FlatSlice(cx, cy, r, 90 - otherSweep / 2, otherSweep), beside);
         }
+        DrawBeside(beside);
 
         // The second plot.
         var secondLeft = left + diameter * (1 + gap);
@@ -5108,14 +4940,18 @@ public sealed partial class ChartRenderer(SlideContext slide, SvgPaint paint, Te
             foreach (var i in second.OrderBy(i => i))
             {
                 var h = other > 0 ? values[i] / other * height : 0;
-                svg.Append(ShapePart(series, i, new Box(secondLeft, y, w, h), PointFill(group, series, i), PointOutline(series, i), (f, o) => Bar(new Box(secondLeft, y, w, h), f, o)));
+                if (h > 0)
+                    svg.Append(ShapePart(series, i, new Box(secondLeft, y, w, h), PointFill(group, series, i), PointOutline(series, i), (f, o) => Bar(new Box(secondLeft, y, w, h), f, o)));
                 // Its label right of the bar beside its middle, its text 6 pt off the bar (measured in Word's PDF: 6.08 pt).
-                if (h > 0 && DataLabel(group, series, i) is { } spec)
+                if (series.Values[i] != null && DataLabel(group, series, i) is { } spec)
                 {
                     var text = LabelText(spec, series, i, values[i], total);
                     var (lw, lh) = LabelSize(spec, text);
                     var placed = Moved(spec, new Box(secondLeft + w + 6.08 - spec.Insets.L, y + h / 2 - lh / 2, lw, lh));
-                    DrawLabel(spec, text, placed.X, placed.Y);
+                    var start = dataLabels.Length;
+                    var (corners, middles) = Frame(new Box(secondLeft, y, w, h));
+                    LeaderTo(spec, placed, middles, corners);
+                    DrawLabel(spec, text, placed.X, placed.Y, start);
                 }
                 y += h;
             }
@@ -5125,14 +4961,17 @@ public sealed partial class ChartRenderer(SlideContext slide, SvgPaint paint, Te
         {
             var (cx2, r2) = (secondLeft + height / 2, height / 2);
             var a = 90 + otherSweep / 2;
+            var besideSecond = new List<PieText>();
             foreach (var i in second.OrderBy(i => i))
             {
                 var sweep = other > 0 ? values[i] / other * 360 : 0;
-                svg.Append(ShapePart(series, i, Around(SliceBounds(cx2, cy, r2, 0, a, sweep)), PointFill(group, series, i), PointOutline(series, i), (f, o) => SlicePath(f, o, cx2, cy, r2, 0, a, sweep)));
-                if (sweep > 0 && DataLabel(group, series, i) is { } spec)
-                    PieLabel(spec, series, i, values[i], total, cx2, cy, r2, a, sweep);
+                if (sweep > 0)
+                    svg.Append(ShapePart(series, i, Around(SliceBounds(cx2, cy, r2, 0, a, sweep)), PointFill(group, series, i), PointOutline(series, i), (f, o) => SlicePath(f, o, cx2, cy, r2, 0, a, sweep)));
+                if (series.Values[i] != null && DataLabel(group, series, i) is { } spec)
+                    PieLabel(spec, series, i, values[i], total, FlatSlice(cx2, cy, r2, a, sweep), besideSecond);
                 a += sweep;
             }
+            DrawBeside(besideSecond);
             (top, bottom) = ((cx2, cy - r2), (cx2, cy + r2));
         }
 

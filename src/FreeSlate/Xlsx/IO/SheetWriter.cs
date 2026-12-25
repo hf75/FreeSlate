@@ -29,8 +29,15 @@ static class SheetWriter
         // Where the part writes its elements with a prefix, the elements written here name their namespace themselves.
         var space = " xmlns=\"" + XmlOut.Escape(sheet.MainNamespace, attribute: true) + "\"";
         var own = sheet.RootName.Contains(':') && !sheet.RootStart.Contains(space, StringComparison.Ordinal) ? space : "";
+        var silent = SaysNothingOfColumns(sheet);
         foreach (var section in sheet.Sections)
         {
+            if (silent && section.Name is "cols" or "sheetData")
+            {
+                var digits = sheet.Workbook.Culture.Words.ColumnDigits;
+                output.Raw("<sheetFormatPr").Raw(own).Raw(digits == 8 ? "" : FormattableString.Invariant($" baseColWidth=\"{digits}\"")).Raw(" defaultRowHeight=\"15\"/>");
+                silent = false;
+            }
             switch (section.Name)
             {
                 case "sheetData":
@@ -50,6 +57,14 @@ static class SheetWriter
         output.Raw("</").Raw(sheet.RootName).Raw(">");
         return output.ToArray();
     }
+
+    /// <summary>
+    /// Whether a sheet of a new workbook does not say how wide its columns are; its file does then. Each Excel gives a sheet that says
+    /// nothing about it the width its own language has for new ones: columns of 8 digits would have 10 in German (measured), and the
+    /// charts above them would be wider.
+    /// </summary>
+    public static bool SaysNothingOfColumns(Worksheet sheet) =>
+        sheet.Workbook.New && sheet is { HasCells: true, Part: not null } && !sheet.Sections.Exists(s => s.Name == "sheetFormatPr");
 
     static void WriteData(XmlOut output, Worksheet sheet, SharedStrings strings, string own, Workbook? holder)
     {

@@ -76,7 +76,9 @@ sealed partial class SeriesObject
     }
 
     /// <summary>Describes what the labels of a series and that of a point have alike.</summary>
-    internal static void DescribeLabel<T>(VbaTypeBuilder<T> t, Func<T, DataLabels> read, Action<T, DataLabels> write, Func<T, string> linked, Func<T, ChartKind> sort) where T : VbaObject
+    /// <param name="moved">Whether a label was moved by hand, which is a place of its own (measured: xlLabelPositionCustom); null where that cannot be.</param>
+    /// <param name="back">Puts one that was back where the chart has it.</param>
+    internal static void DescribeLabel<T>(VbaTypeBuilder<T> t, Func<T, DataLabels> read, Action<T, DataLabels> write, Func<T, string> linked, Func<T, ChartKind> sort, Func<T, bool>? moved = null, Action<T>? back = null) where T : VbaObject
     {
         Shows("ShowValue", l => l.Value, (l, on) => l with { Value = on });
         Shows("ShowCategoryName", l => l.Category, (l, on) => l with { Category = on });
@@ -85,8 +87,11 @@ sealed partial class SeriesObject
         Shows("ShowBubbleSize", l => l.BubbleSize, (l, on) => l with { BubbleSize = on });
         Shows("ShowLegendKey", l => l.LegendKey, (l, on) => l with { LegendKey = on });
         t.Property("Separator", o => read(o).Separator is { } text ? text : 1, (o, value) => write(o, read(o) with { Separator = value.IsText ? value.ToText() : null }));
-        t.Property("Position As XlDataLabelPosition", o => read(o).Position == DataLabelPosition.Automatic ? LabelPlacesOf(sort(o)).Usual : ChartChoices.LabelPlaces.Of(read(o).Position), (o, value) =>
-            write(o, read(o) with { Position = LabelPlacesOf(sort(o)).Others.Contains(value.ToInt32()) ? ChartChoices.LabelPlaces.Get(value, "Position", o.Type.Name) : throw ExcelErrors.CannotSet("Position", o.Type.Name) }));
+        t.Property("Position As XlDataLabelPosition", o => moved?.Invoke(o) == true ? 7 : read(o).Position == DataLabelPosition.Automatic ? LabelPlacesOf(sort(o)).Usual : ChartChoices.LabelPlaces.Of(read(o).Position), (o, value) =>
+        {
+            write(o, read(o) with { Position = LabelPlacesOf(sort(o)).Others.Contains(value.ToInt32()) ? ChartChoices.LabelPlaces.Get(value, "Position", o.Type.Name) : throw ExcelErrors.CannotSet("Position", o.Type.Name) });
+            back?.Invoke(o);
+        });
         t.Property("NumberFormat As String", o => ChartReferences.FormatTold(read(o).NumberFormat ?? linked(o), ((SheetPart)(object)o).Book), (o, value) => write(o, read(o) with { NumberFormat = ChartReferences.FormatGiven(value, ((SheetPart)(object)o).Book, o.Type.Name) }));
         t.Property("NumberFormatLocal", o => NumberFormat.ToLocal(read(o).NumberFormat ?? linked(o), ((SheetPart)(object)o).Book.Culture), (o, value) =>
             write(o, read(o) with { NumberFormat = NumberFormat.FromLocal(value.ToText(), ((SheetPart)(object)o).Book.Culture) ?? throw ExcelErrors.CannotSet("NumberFormatLocal", o.Type.Name) }));
@@ -157,12 +162,12 @@ abstract class DataLabelObject(ChartObject chart) : ChartWords(chart)
     public static readonly VbaType Described = VbaType.Of<DataLabelObject>("DataLabel", t =>
     {
         DescribePiece(t, Has.Look | Has.Font | Has.Shadow | Has.Delete | Has.Properties);
-        SeriesObject.DescribeLabel(t, o => o.Shown, (o, labels) => o.Shown = labels, o => o.Linked, o => o.Sort);
+        SeriesObject.DescribeLabel(t, o => o.Shown, (o, labels) => o.Shown = labels, o => o.Linked, o => o.Sort, o => o.IsMoved, o => o.PutBack());
         DescribeWords(t);
         t.Property("AutoText As Boolean", o => o.IsAutomatic, (o, value) => o.IsAutomatic = value.ToBoolean());
         t.Property("ShowRange As Boolean", o => o.ShowsRange, (o, value) => o.ShowsRange = value.ToBoolean());
-        t.Property("Width As Double", o => o.Extent.Width, (_, _) => throw ExcelErrors.NotDone("the size of a label"));
-        t.Property("Height As Double", o => o.Extent.Height, (_, _) => throw ExcelErrors.NotDone("the size of a label"));
+        t.Property("Width As Double", o => o.Extent.Width, (o, value) => o.Resize(value.ToDouble(), null));
+        t.Property("Height As Double", o => o.Extent.Height, (o, value) => o.Resize(null, value.ToDouble()));
         t.Get("_Width As Double", o => o.Extent.Width);
         t.Get("_Height As Double", o => o.Extent.Height);
         t.Inherits(Shared);
@@ -182,6 +187,17 @@ abstract class DataLabelObject(ChartObject chart) : ChartWords(chart)
 
     /// <summary>Whether it shows the text of a cell of its own.</summary>
     protected abstract bool ShowsRange { get; set; }
+
+    /// <summary>Whether it was moved by hand.</summary>
+    protected virtual bool IsMoved => false;
+
+    /// <summary>Puts it back where the chart has it.</summary>
+    protected virtual void PutBack()
+    {
+    }
+
+    /// <summary>Gives it a width or a height, in points.</summary>
+    protected virtual void Resize(double? width, double? height) => throw ExcelErrors.NotDone("the size of the label of a trend line");
 
     public override VbaType Type => Described;
 }
@@ -206,6 +222,42 @@ sealed class PointLabelObject(SeriesObject series, int index) : DataLabelObject(
     }
 
     protected override bool ShowsRange { get => series.Series.LabelCells != null; set => series.Call("DataLabels").AsObject!.Let("ShowRange", value); }
+
+    /// <summary>Where the chart draws it, and how large.</summary>
+    (double X, double Y, double W, double H)? Drawn =>
+        Painting.SheetDrawings.LabelPlaces(Chart).TryGetValue((Chart.Series.TakeWhile(s => s.Element != series.Series.Element).Count(), index), out var box) ? box : null;
+
+    protected override (double Left, double Top) Usual => Drawn is { } at ? (at.X - Inset, at.Y - Inset) : (0, 0);
+
+    protected override (double Width, double Height) Extent => Drawn is { } at ? (at.W, at.H) : base.Extent;
+
+    protected override bool IsMoved => Point.LabelOffset != null;
+
+    protected override void PutBack() => Point.LabelOffset = null;
+
+    /// <summary>A label is told how far it is from where the chart has it. It stays in the chart (measured).</summary>
+    protected override ChartPlace? Place
+    {
+        get => null;
+        set
+        {
+            Point.LabelOffset = value == null ? null : (0, 0);
+            if (value is { } place && Drawn is { } at)
+                Point.LabelOffset = (Math.Min(place.Left, Math.Max(0, 1 - at.W / Wide)) - at.X / Wide, Math.Min(place.Top, Math.Max(0, 1 - at.H / High)) - at.Y / High);
+        }
+    }
+
+    /// <summary>What is not said of it stays as it is. The place it has is moved by half of what it grows (measured).</summary>
+    protected override void Resize(double? width, double? height)
+    {
+        var before = Extent;
+        if (width is <= 0 || height is <= 0)
+            throw ExcelErrors.CannotSet(width != null ? "Width" : "Height", "DataLabel");
+        var (wide, high) = (width ?? before.Width, height ?? before.Height);
+        var (right, down) = Point.LabelOffset ?? (0, 0);
+        Point.LabelSize = (Part(wide, Wide), Part(high, High));
+        Point.LabelOffset = (right + (wide - before.Width) / 2 / Wide, down + (high - before.Height) / 2 / High);
+    }
 
     ChartPoint Point => series.Series.Point(index);
 

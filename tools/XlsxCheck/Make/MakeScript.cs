@@ -160,6 +160,9 @@ public sealed class MakeBlock
         if (FromFile)
             return File.ReadAllBytes(Path.Combine(Repo.Corpus, "questions", "make", Sheets[0]));
         using var book = Book();
+        // The Excel the scripts were given to is a German one: a new sheet's columns are 10 digits wide.
+        if (!FromFile)
+            book.Culture = FreeSlate.Xlsx.Culture.DeDE;
         if (Given.Count > 0 && MakeEngine.Do(book, this, Given) is [var refused, ..])
             throw new FormatException($"{Name}: {refused}");
         return book.ToArray();

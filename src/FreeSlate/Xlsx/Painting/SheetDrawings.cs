@@ -541,6 +541,9 @@ sealed class SheetDrawings
     /// <summary>The axes of dates of a chart by their ids, with the steps they are drawn with.</summary>
     internal static IReadOnlyDictionary<int, Pptx.Charts.DateAxis> Calendars(Chart chart) => Drawn(chart).Calendars;
 
+    /// <summary>The boxes of the labels of a chart in its points, by the places of their series among all and of their points.</summary>
+    internal static IReadOnlyDictionary<(int Series, int Point), (double X, double Y, double W, double H)> LabelPlaces(Chart chart) => Drawn(chart).LabelPlaces;
+
     /// <summary>The square around the net of a radar chart, in points of the chart.</summary>
     internal static (double X, double Y, double Side)? Net(Chart chart) => Drawn(chart).Net;
 

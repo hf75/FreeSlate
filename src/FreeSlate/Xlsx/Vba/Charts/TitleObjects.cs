@@ -34,7 +34,7 @@ abstract class ChartWords(ChartObject chart) : ChartPiece(chart)
     protected override IReadOnlyList<DrawingText> Texts => [Letters.TextIn(Book, Size, () => Text = Text, Bold)];
 
     /// <summary>How large the text is with the room around it (measured: "Sold" in bold letters of 18 points is 39 by 25).</summary>
-    protected (double Width, double Height) Extent
+    protected virtual (double Width, double Height) Extent
     {
         get
         {

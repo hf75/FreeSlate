@@ -331,7 +331,7 @@ public sealed partial class ChartRenderer
         var cross = CrossValue(frame.Value, frame.CategoryAxis);
         var groupShape = ChartModel.Val(group.Element, "shape") ?? "box";
         var bars = new List<(double X0, double Y0, double Z0, double X1, double Y1, double Z1, Fill Fill, Outline? Outline, string Shape, double Base, double Apex,
-            ChartSeries Series, int Point, double From, double To)>();
+            ChartSeries Series, int Point, double From, double To, double Reached)>();
         for (var i = 0; i < frame.Categories; i++)
         {
             double positive = 0, negative = 0;
@@ -368,7 +368,7 @@ public sealed partial class ChartRenderer
                     _ => (frame.ValuePos(from), frame.ValuePos(to)),
                 };
                 var (fill, outline) = series[k].Values[i] < 0 && Inverted(series[k], i) is { } inverted ? inverted : (PointFill(group, series[k], i), PointOutline(series[k], i));
-                bars.Add((p0.X, p0.Y, p0.Z, p1.X, p1.Y, p1.Z, fill, outline, shape, solidBase, apex, series[k], i, v0, v1));
+                bars.Add((p0.X, p0.Y, p0.Z, p1.X, p1.Y, p1.Z, fill, outline, shape, solidBase, apex, series[k], i, v0, v1, to));
             }
         }
         var ordered = projection is Oblique oblique
@@ -389,7 +389,7 @@ public sealed partial class ChartRenderer
         // to 20 pt at 24 turns), or on the front face (ctr, the default of stacked bars; inEnd, inBase).
         foreach (var bar in bars)
         {
-            if (DataLabel(group, bar.Series, bar.Point) is not { } spec || bar.Series.Values.ElementAtOrDefault(bar.Point) is not { } raw || Beyond(frame.Value, raw))
+            if (DataLabel(group, bar.Series, bar.Point) is not { } spec || bar.Series.Values.ElementAtOrDefault(bar.Point) is not { } raw || Beyond(frame.Value, bar.Reached))
                 continue;
             var label = LabelText(spec, bar.Series, bar.Point, raw, bar.Series.Values.Sum(v => Math.Abs(v ?? 0)));
             var (w, h) = LabelSize(spec, label);
@@ -430,7 +430,14 @@ public sealed partial class ChartRenderer
                 box = new Box(x, cy - h / 2, w, h);
             }
             var placed = Moved(spec, box);
-            DrawLabel(spec, label, placed.X, placed.Y);
+            var start = dataLabels.Length;
+            // The line to a moved label begins at the front of the bar.
+            var (low, high) = (Math.Min(bar.From, bar.To), Math.Max(bar.From, bar.To));
+            List<(double X, double Y)> corners = frame.Columns
+                ? [projection.Map(x0, low, front), projection.Map(x1, low, front), projection.Map(x1, high, front), projection.Map(x0, high, front)]
+                : [projection.Map(low, y0, front), projection.Map(high, y0, front), projection.Map(high, y1, front), projection.Map(low, y1, front)];
+            LeaderTo(spec, placed, [.. corners.Select((c, i) => corners[(i + 1) % 4] is var next ? ((c.X + next.X) / 2, (c.Y + next.Y) / 2) : c)], corners);
+            DrawLabel(spec, label, placed.X, placed.Y, start);
         }
         return svg.ToString();
     }
@@ -595,7 +602,7 @@ public sealed partial class ChartRenderer
                 var label = LabelText(spec, s, i, raw, s.Values.Sum(v => Math.Abs(v ?? 0)));
                 var p = slab.Points[i];
                 var (x, y) = projection.Map(p.X, (p.Y0 + p.Y1) / 2, (slab.Z0 + slab.Z1) / 2);
-                LabelAtPoint(spec, label, x, y, "ctr");
+                LabelAtPoint(spec, label, x, y, "ctr", point: projection.Map(p.X, (p.Y0 + p.Y1) / 2, Math.Min(slab.Z0, slab.Z1)));
             }
         }
         return svg.ToString();
@@ -656,7 +663,8 @@ public sealed partial class ChartRenderer
                     continue;
                 var label = LabelText(spec, series[k], i, raw, series[k].Values.Sum(v => Math.Abs(v ?? 0)));
                 var (x, y) = projection.Map(frame.CategoryCenter(i), frame.ValuePos(raw), frame.RowCenter(k));
-                LabelAtPoint(spec, label, x, y, spec.Position switch { "l" or "t" or "b" or "ctr" => spec.Position, _ => "r" });
+                LabelAtPoint(spec, label, x, y, spec.Position switch { "l" or "t" or "b" or "ctr" => spec.Position, _ => "r" },
+                    point: projection.Map(frame.CategoryCenter(i), frame.ValuePos(raw), frame.RowCenter(k) - frame.RowDepth / (1 + gapDepth) / 2));
             }
         }
         return svg.ToString();
