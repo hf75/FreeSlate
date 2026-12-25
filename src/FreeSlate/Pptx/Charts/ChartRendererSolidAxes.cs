@@ -104,7 +104,7 @@ public sealed partial class ChartRenderer
         public SolidEdge TitleEdge(AxisLayout layout) => layout == Series ? SeriesEdge(SeriesHigh) : Edge(layout.Axis.TitleSide, outside: true);
 
         /// <summary>The room of the plot area without the titles of the axes and the labels of their units.</summary>
-        public Box Ground { get; set; }
+        public Box Ground { get; set; } = new(0, 0, 0, 0);
 
         /// <summary>The plot area that is placed by hand without its labels and has room for them where it stands.</summary>
         public Box? Inner { get; set; }

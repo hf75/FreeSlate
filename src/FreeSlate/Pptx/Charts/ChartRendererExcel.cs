@@ -173,10 +173,9 @@ public sealed partial class ChartRenderer
         Box? together = null;
         if (shaded != null && !middle && fill is GradientFill && Fill.MainColor(fill) is { } color)
         {
-            var had = shaded.TryGetValue(color, out var before);
-            together = had ? before : null;
+            together = shaded.TryGetValue(color, out var before) ? before : null;
             if (gathering)
-                shaded[color] = had ? new Box(Math.Min(before.X, at.X), Math.Min(before.Y, at.Y), Math.Max(before.Right, at.Right) - Math.Min(before.X, at.X), Math.Max(before.Bottom, at.Bottom) - Math.Min(before.Y, at.Y)) : at;
+                shaded[color] = before != null ? new Box(Math.Min(before.X, at.X), Math.Min(before.Y, at.Y), Math.Max(before.Right, at.Right) - Math.Min(before.X, at.X), Math.Max(before.Bottom, at.Bottom) - Math.Min(before.Y, at.Y)) : at;
         }
         return Rect(at, fill, outline, snap: slide.Presentation.Screen != 0, over: together);
     }
@@ -269,11 +268,12 @@ public sealed partial class ChartRenderer
     /// <summary>
     /// The plot area, the steps of its axes and the way their names fit.
     /// <para>Excel lays a chart out twice. First with the width of the whole room for the names: an axis gets the smallest
-    /// steps, at most ten for the range of its numbers, that are at least 0.966 of its letters' line high in the height over
-    /// the names (measured: 10.63 pt stand with letters of 9 pt, 10.60 pt do not). Where its numbers then stand closer than
-    /// 0.953 of their line in the plot itself, which begins half a line lower and ends 5.5 pt above the names, it loses them
-    /// all with the room they had (10.44 pt lose them, 10.72 pt do not; 13.42 and 13.99 pt with letters of 12 pt; on the
-    /// right already 10.75 pt), only its grid lines stay, and the chart is not laid out again.</para>
+    /// steps, at most ten for the range of its numbers, that go into the height over the names, n of them into 0.983 n - 0.74
+    /// lines of its letters and 6.28 pt, two into 1.86 lines. In the plot itself, which begins half a line lower and ends
+    /// 5.5 pt above the names, its numbers need n - 0.5 lines and 1.2 pt, and never less than 9.25 pt; on the right they need
+    /// n lines. With less it loses them all with the room they had, only its grid lines stay, and the chart is not laid out
+    /// again (measured point by point in charts 78 to 190 pt high with 1, 2, 3 and 6 steps and letters of 9 and 13 pt, and
+    /// with 10 steps: xlsx/print/c-numbersgone).</para>
     /// <para>Else once more with the width the numbers leave. Names that are turned or in two rows now, or take more height
     /// turned another way, can leave too little for the steps; they are then chosen anew for what there is. Numbers beside
     /// names in two rows are not shown closer than a line, but keep their room (10.84 pt are not, 11.20 pt are).</para>
@@ -310,23 +310,27 @@ public sealed partial class ChartRenderer
 
         var (head, bottom) = (0.0, outer.Bottom);
         double Apart(AxisLayout axis) => !axis.HasLabels ? double.PositiveInfinity : (bottom - outer.Y - head) / Math.Max(1, axis.Labels.Count - 1);
-        // The smallest steps that are at least so high.
-        void Divide(AxisLayout axis, double high, double least)
+        // The height so many numbers over the lowest take in the plot.
+        double Taken(AxisLayout axis, int steps, double right) => Right(axis) ? right * LineHeight(axis.Style) * steps
+            : Math.Max(9.25, (1.0075 * steps - 0.5) * LineHeight(axis.Style) + 1.22);
+        bool Fits(AxisLayout axis, double right) => !axis.HasLabels || bottom - outer.Y - head >= Taken(axis, Math.Max(1, axis.Labels.Count - 1), right);
+        // The smallest steps that go into the height.
+        void Divide(AxisLayout axis, double high, Func<int, double> taken)
         {
             for (var most = 10; most > 0; most--)
             {
                 ScaleValueAxis(axis, most, interval: 1);
-                if (!axis.HasLabels || high >= least * (axis.Labels.Count - 1))
+                if (!axis.HasLabels || high >= taken(axis.Labels.Count - 1))
                     return;
             }
         }
         void First(double taken, double foot)
         {
             foreach (var axis in values)
-                Divide(axis, outer.H - taken, 0.966 * LineHeight(axis.Style));
+                Divide(axis, outer.H - taken, steps => Math.Max(1.862 * LineHeight(axis.Style), (0.983 * steps - 0.74) * LineHeight(axis.Style) + 6.28));
             head = Head();
             bottom = outer.Bottom - foot;
-            gone.UnionWith(values.Where(v => Apart(v) < (Right(v) ? 1 : 0.953) * LineHeight(v.Style)));
+            gone.UnionWith(values.Where(v => !Fits(v, 1)));
             head = Head();
         }
 
@@ -379,8 +383,8 @@ public sealed partial class ChartRenderer
                     continue;
                 }
                 bottom = outer.Bottom - taken - ExcelLabelGap + ExcelNameBleed;
-                foreach (var axis in values.Where(v => Apart(v) < 0.953 * LineHeight(v.Style)))
-                    Divide(axis, bottom - outer.Y - head, 0.953 * LineHeight(axis.Style));
+                foreach (var axis in values.Where(v => !Fits(v, 0.953)))
+                    Divide(axis, bottom - outer.Y - head, steps => Taken(axis, steps, 0.953));
                 if (names.ExMode != ExLabelMode.Straight)
                     unseen.UnionWith(values.Where(v => Apart(v) < LineHeight(v.Style)));
             }

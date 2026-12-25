@@ -464,7 +464,7 @@ public sealed partial class ChartRenderer(SlideContext slide, SvgPaint paint, Te
 
     // The labels of axes, the entries of legends and the cells of tables are set by the cell of their letters: the ascent and the descent
     // of their font without the gap between lines some of them ask for. Everything that follows from it was measured in 24 fonts, those
-    // with such a gap like Arial and those of East Asia among them, and is the same in all three programs (xlsx/print/c-fonts).
+    // with such a gap like Arial and those of East Asia among them, and is the same in all three programs (xlsx/print/c-chartfonts).
 
     /// <summary>How high the cell of a line of letters is, and how much of it lies above and below their baseline.</summary>
     static double LineHeight(TextStyle style) => Ascent(style) + Descent(style);
@@ -1490,7 +1490,7 @@ public sealed partial class ChartRenderer(SlideContext slide, SvgPaint paint, Te
         return entry with { Lines = broken.Count <= lines ? broken : [.. broken.Take(lines - 1), CutShort(broken[lines - 1], layout.Style, room)] };
     })];
 
-    /// <summary>How high the place of an entry of so many lines is, to which the gap between them does not count (measured in 19 fonts: xlsx/print/c-fonts).</summary>
+    /// <summary>How high the place of an entry of so many lines is, to which the gap between them does not count (measured in 19 fonts: xlsx/print/c-chartfonts).</summary>
     static double LegendRow(TextStyle style, int lines) => 0.99 * lines * LineHeight(style) + LegendRowPadding;
 
     static double LegendWidth(LegendEntry entry, TextStyle style, Func<LegendEntry, double> key) => 2 * key(entry) + entry.Lines!.Max(line => Width(line, style));
