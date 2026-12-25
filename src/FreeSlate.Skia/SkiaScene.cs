@@ -66,7 +66,8 @@ public static partial class SkiaScene
         using var paper = new SKPaint { Color = SKColors.White, Style = SKPaintStyle.Fill };
         canvas.DrawRect(0, 0, Px(scene.Width), Px(scene.Height), paper);
         var drawer = new Drawer(canvas, statistics ?? new SkiaStatistics(), glyphs: scene.Glyphs, exactDashes: scene.ExactDashes, links: links,
-            pixels: vector ? null : SKMatrix.Identity, subsets: fonts, places: places, shown: pictureScale);
+            pixels: vector ? null : SKMatrix.Identity, subsets: fonts, places: places, shown: pictureScale,
+            filtered: canvas is not SKNoDrawCanvas && (vector || canvas.Surface != null) ? SKMatrix.Identity : null);
         try
         {
             drawer.Predefine(scene.Items);
@@ -306,10 +307,12 @@ public static partial class SkiaScene
     /// <param name="places">The places of the lines drawn on the page itself, with what maps them onto it, or null.</param>
     /// <param name="shown">For a screen, the pixels a unit of the page's canvas its raster pictures are decoded for (see
     /// ShownPictures), or null.</param>
+    /// <param name="filtered">The matrix under which what the canvas draws lands on the pixels image filters work in (in a
+    /// PDF those of its pictures; a recording's, its parent's), or null for a recording that is drawn later at any size.</param>
     sealed class Drawer(SKCanvas canvas, SkiaStatistics statistics, SKMatrix? onPage = null, Dictionary<string, Drawer.Decoded>? cache = null,
         GlyphCache? glyphs = null, Dictionary<string, System.Xml.Linq.XElement>? defined = null, bool exactDashes = false,
         List<(SKRect Area, string Target)>? links = null, SKMatrix? pixels = null, PdfFonts? subsets = null,
-        List<(SKMatrix ToPage, PlacesItem Line)>? places = null, double? shown = null)
+        List<(SKMatrix ToPage, PlacesItem Line)>? places = null, double? shown = null, SKMatrix? filtered = null)
     {
         /// <summary>The typeface a font's glyphs are drawn in: into a PDF its subset (see PdfFonts), else its own.</summary>
         SKTypeface? TypefaceFor(FontData font, IEnumerable<uint> drawn, string? text) =>
@@ -320,6 +323,9 @@ public static partial class SkiaScene
 
         /// <summary>The matrix under which what the canvas draws now lands on pixels, or null (see pixels).</summary>
         SKMatrix? OnPixels => pixels?.PreConcat(canvas.TotalMatrix);
+
+        /// <summary>The matrix under which what the canvas draws now lands on the pixels image filters work in, or null (see filtered).</summary>
+        SKMatrix? OnFiltered => filtered?.PreConcat(canvas.TotalMatrix);
 
         /// <summary>The elements the page's definitions (DefsItem) hold by id, which markup refers to.</summary>
         readonly Dictionary<string, System.Xml.Linq.XElement> definitions = defined ?? [];
@@ -343,7 +349,7 @@ public static partial class SkiaScene
                 return Boxes(html);
             if (!start.StartsWith("<") || start.StartsWith("<div") || start.StartsWith("<section") || start.StartsWith("<span"))
                 return false;
-            using var picture = SvgDrawing.Fragment(html, Definition, OnPixels, Typefaces);
+            using var picture = SvgDrawing.Fragment(html, Definition, OnPixels, Typefaces, OnFiltered);
             if (picture == null)
                 return false;
             canvas.DrawPicture(picture);
@@ -376,7 +382,7 @@ public static partial class SkiaScene
                 {
                     using var recorder = new SKPictureRecorder();
                     var recording = recorder.BeginRecording(SKRect.Create(-1e6f, -1e6f, 2e6f, 2e6f), useRTree: true);
-                    var child = new Drawer(recording, statistics, SKMatrix.Identity, pictures, glyphs, definitions, exactDashes, pixels: OnPixels, subsets: subsets, shown: shown);
+                    var child = new Drawer(recording, statistics, SKMatrix.Identity, pictures, glyphs, definitions, exactDashes, pixels: OnPixels, subsets: subsets, shown: shown, filtered: OnFiltered);
                     if (!child.BoxesDirect(html))
                         return false;
                     cached = recorder.EndRecording();
@@ -433,7 +439,7 @@ public static partial class SkiaScene
                         // The style sheet shows what a box's SVG draws beyond it (.sp>svg, overflow visible).
                         if (element.Parent is { Name.LocalName: "div" } box && (box.Attribute("class")?.Value.Split(' ').Contains("sp") ?? false))
                             element.SetAttributeValue("overflow", "visible");
-                        using (var picture = SvgDrawing.Fragment(element.ToString(System.Xml.Linq.SaveOptions.DisableFormatting), Definition, OnPixels, Typefaces))
+                        using (var picture = SvgDrawing.Fragment(element.ToString(System.Xml.Linq.SaveOptions.DisableFormatting), Definition, OnPixels, Typefaces, OnFiltered))
                         {
                             if (picture != null)
                                 canvas.DrawPicture(picture);
@@ -1457,7 +1463,7 @@ public static partial class SkiaScene
             // The recording starts at this canvas's origin; patterns still align to the page.
             var at = page.TryInvert(out var inverse) ? inverse.PreConcat(canvas.TotalMatrix) : canvas.TotalMatrix;
             var origin = at.TryInvert(out var back) ? back : SKMatrix.Identity;
-            new Drawer(recording, statistics, origin, pictures, glyphs, definitions, exactDashes, pixels: OnPixels, subsets: subsets, shown: shown).Draw(items);
+            new Drawer(recording, statistics, origin, pictures, glyphs, definitions, exactDashes, pixels: OnPixels, subsets: subsets, shown: shown, filtered: OnFiltered).Draw(items);
             return recorder.EndRecording();
         }
 
@@ -1487,10 +1493,10 @@ public static partial class SkiaScene
                 using var paint = new SKPaint { ImageFilter = filter };
                 canvas.DrawPicture(picture, paint);
             }
-            Through(Outer(model));
+            Through(Outer(model, model.Glow is { } glow ? Silhouette.Of(picture, OnFiltered, canvas.LocalClipBounds, glow.Dilate + 3 * glow.Sigma)?.Solid() : null));
             if (model.Source)
             {
-                if (Own(model) is { } own)
+                if (Own(model, model.SoftEdge is { } soft ? Silhouette.Of(picture, OnFiltered, canvas.LocalClipBounds, soft.Erode + 3 * soft.Sigma) : null) is { } own)
                     Through(own);
                 else
                     canvas.DrawPicture(picture);
@@ -1499,7 +1505,7 @@ public static partial class SkiaScene
         }
 
         /// <summary>The filter of an effect list's shadow and glow, merged in this order; null without them.</summary>
-        static SKImageFilter? Outer(EffectModel model)
+        static SKImageFilter? Outer(EffectModel model, Silhouette? silhouette)
         {
             var layers = new List<SKImageFilter>();
             if (model.Shadow is { } shadow)
@@ -1508,26 +1514,27 @@ public static partial class SkiaScene
             {
                 // The silhouette made opaque wherever it is not clear, grown by four rectangles whose corners lie on a circle.
                 var solid = SKImageFilter.CreateColorFilter(SKColorFilter.CreateColorMatrix([0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 255, 0]));
-                var grown = new SKImageFilter[4];
+                var halves = new (double X, double Y)[4];
                 for (var k = 0; k < 4; k++)
                 {
                     var angle = (11.25 + 22.5 * k) * Math.PI / 180;
-                    grown[k] = SKImageFilter.CreateDilate((float)(glow.Dilate * Math.Cos(angle)), (float)(glow.Dilate * Math.Sin(angle)), solid);
+                    halves[k] = (glow.Dilate * Math.Cos(angle), glow.Dilate * Math.Sin(angle));
                 }
-                layers.Add(Colored(glow.Color, SKImageFilter.CreateBlur((float)glow.Sigma, (float)glow.Sigma, SKImageFilter.CreateMerge(grown))));
+                var grown = silhouette?.Grown(halves) ?? SKImageFilter.CreateMerge([.. halves.Select(h => SKImageFilter.CreateDilate((float)h.X, (float)h.Y, solid))]);
+                layers.Add(Colored(glow.Color, SKImageFilter.CreateBlur((float)glow.Sigma, (float)glow.Sigma, grown)));
             }
             return layers.Count switch { 0 => null, 1 => layers[0], _ => SKImageFilter.CreateMerge([.. layers]) };
         }
 
         /// <summary>The filter of an effect list's blur and soft edges on the drawing itself; null without them.</summary>
-        static SKImageFilter? Own(EffectModel model)
+        static SKImageFilter? Own(EffectModel model, Silhouette? silhouette)
         {
             if (model.Blur == null && model.SoftEdge == null)
                 return null;
             var own = model.Blur is { } blur ? SKImageFilter.CreateBlur((float)blur, (float)blur) : SKImageFilter.CreateOffset(0, 0);
             if (model.SoftEdge is { } soft)
             {
-                var edge = SKImageFilter.CreateBlur((float)soft.Sigma, (float)soft.Sigma, SKImageFilter.CreateErode((float)soft.Erode, (float)soft.Erode, Alpha()));
+                var edge = SKImageFilter.CreateBlur((float)soft.Sigma, (float)soft.Sigma, silhouette?.Shrunk(soft.Erode, soft.Erode) ?? SKImageFilter.CreateErode((float)soft.Erode, (float)soft.Erode, Alpha()));
                 own = SKImageFilter.CreateBlendMode(SKBlendMode.SrcIn, edge, own);
             }
             return own;

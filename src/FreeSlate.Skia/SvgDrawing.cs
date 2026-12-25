@@ -35,10 +35,12 @@ public sealed class SvgDrawing
     /// for markup that is no SVG. With <paramref name="pixels"/>, the matrix it is drawn under onto pixels (not into a
     /// PDF): pictures squeezed far more along one axis than along the other are evened for it (see Evened). With
     /// <paramref name="typefaces"/>, the typeface text is drawn in, given the one found for its family, the glyphs it draws
-    /// and its text (into a PDF, the font cut down to what the PDF draws).
+    /// and its text (into a PDF, the font cut down to what the PDF draws). With <paramref name="filtered"/>, the matrix it
+    /// is drawn under onto the pixels image filters work in (in a PDF, too), glows and soft edges are made for these; without
+    /// it Skia makes them, more slowly, whenever the picture is drawn.
     /// </summary>
     public static SKPicture? Fragment(string markup, Func<string, XElement?>? definitions = null, SKMatrix? pixels = null,
-        Func<SKTypeface, IEnumerable<uint>, string, SKTypeface>? typefaces = null)
+        Func<SKTypeface, IEnumerable<uint>, string, SKTypeface>? typefaces = null, SKMatrix? filtered = null)
     {
         XDocument document;
         try
@@ -55,7 +57,7 @@ public sealed class SvgDrawing
             return null;
         using var recorder = new SKPictureRecorder();
         var canvas = recorder.BeginRecording(SKRect.Create(-1e6f, -1e6f, 2e6f, 2e6f), useRTree: true);
-        var painter = new Painter(document, definitions, "text.sel{fill-opacity:0}", pixels, typefaces);
+        var painter = new Painter(document, definitions, "text.sel{fill-opacity:0}", pixels, typefaces, filtered);
         painter.Children(document.Root!, canvas, Style.Initial);
         return recorder.EndRecording();
     }
@@ -307,6 +309,12 @@ public sealed class SvgDrawing
         /// </summary>
         SKMatrix? outer;
 
+        /// <summary>
+        /// The matrix under which what the canvas in hand records lands on the pixels image filters work in, or null where
+        /// that is not known (a picture's, a pattern's tile).
+        /// </summary>
+        SKMatrix? filtered;
+
         /// <summary>How many patterns' tiles are being recorded within one another.</summary>
         int patterns;
 
@@ -317,11 +325,13 @@ public sealed class SvgDrawing
         /// <param name="sheet">A style sheet the document is drawn with before its own.</param>
         /// <param name="pixels">The matrix the drawing lands on pixels under (see Fragment), or null.</param>
         /// <param name="typefaces">The typeface text is drawn in (see Fragment), or null.</param>
+        /// <param name="filtered">The matrix the drawing lands on the pixels of image filters under (see Fragment), or null.</param>
         public Painter(XDocument document, Func<string, XElement?>? definitions, string? sheet, SKMatrix? pixels = null,
-            Func<SKTypeface, IEnumerable<uint>, string, SKTypeface>? typefaces = null)
+            Func<SKTypeface, IEnumerable<uint>, string, SKTypeface>? typefaces = null, SKMatrix? filtered = null)
         {
             this.definitions = definitions;
             outer = pixels;
+            this.filtered = filtered;
             this.typefaces = typefaces;
             var order = 0;
             if (sheet != null)
@@ -544,10 +554,7 @@ public sealed class SvgDrawing
                 {
                     if (mask == null && name is "g" or "a" or "switch")
                     {
-                        using var recorder = new SKPictureRecorder();
-                        var recording = recorder.BeginRecording(SKRect.Create(-1e6f, -1e6f, 2e6f, 2e6f), useRTree: true);
-                        Children(element, recording, style);
-                        using var pic = recorder.EndRecording();
+                        using var pic = Recorded(element, canvas, style);
                         if (!pic.CullRect.IsEmpty)
                         {
                             var bounds = pic.CullRect;
@@ -566,7 +573,7 @@ public sealed class SvgDrawing
                     canvas.SaveLayer(paint);
                     layer2 = true;
                 }
-                else if (Graph(filter) is { } graph)
+                else if (Graph(filter, mask == null ? Silhouetted(element, filter, canvas, style) : null) is { } graph)
                 {
                     using var paint = new SKPaint { ImageFilter = graph };
                     canvas.SaveLayer(paint);
@@ -630,13 +637,38 @@ public sealed class SvgDrawing
             canvas.Restore();
         }
 
+        /// <summary>What a group draws, recorded in the coordinates the canvas has now.</summary>
+        SKPicture Recorded(XElement group, SKCanvas canvas, Style style)
+        {
+            using var recorder = new SKPictureRecorder();
+            var (onto, before) = (outer, filtered);
+            outer = onto?.PreConcat(canvas.TotalMatrix);
+            filtered = before?.PreConcat(canvas.TotalMatrix);
+            Children(group, recorder.BeginRecording(SKRect.Create(-1e6f, -1e6f, 2e6f, 2e6f), useRTree: true), style);
+            (outer, filtered) = (onto, before);
+            return recorder.EndRecording();
+        }
+
+        /// <summary>The silhouette of what a group draws, where its filter grows or shrinks it (a glow, soft edges) and its pixels are known; else null.</summary>
+        Silhouette? Silhouetted(XElement element, XElement filter, SKCanvas canvas, Style style)
+        {
+            if (filtered == null || element.Name.LocalName is not ("g" or "a" or "switch") || !filter.Elements().Any(e => e.Name.LocalName == "feMorphology"))
+                return null;
+            using var picture = Recorded(element, canvas, style);
+            // As far as the primitives carry at most.
+            var reach = filter.Elements().Sum(e => (Numbers(e.Attribute("radius")?.Value) ?? [0]).Max() + 3 * (Numbers(e.Attribute("stdDeviation")?.Value) ?? [0]).Max()
+                                                   + Math.Max(Math.Abs(Number(e.Attribute("dx")?.Value, 0)), Math.Abs(Number(e.Attribute("dy")?.Value, 0))));
+            return Silhouette.Of(picture, filtered?.PreConcat(canvas.TotalMatrix), canvas.LocalClipBounds, reach);
+        }
+
         /// <summary>
         /// A filter's primitives as an image filter graph (SVG 1.1 chapter 15; those Office's effects are made of:
         /// feColorMatrix, feComponentTransfer, feMorphology, feGaussianBlur, feOffset, feFlood, feMerge, feComposite and
         /// feBlend), each taking SourceGraphic, SourceAlpha, a result named before or the one before it; in user space,
         /// a flood cut at the filter's region. Null for another primitive or other units.
         /// </summary>
-        internal static SKImageFilter? Graph(XElement filter)
+        /// <param name="source">The silhouette of what the element draws, which is grown and shrunk faster than Skia does it; null to leave it to Skia.</param>
+        internal static SKImageFilter? Graph(XElement filter, Silhouette? source = null)
         {
             if (filter.Attribute("primitiveUnits")?.Value == "objectBoundingBox")
                 return null;
@@ -645,6 +677,9 @@ public sealed class SvgDrawing
                     (float)Length(filter.Attribute("width")?.Value, 0), (float)Length(filter.Attribute("height")?.Value, 0))
                 : null;
             var results = new Dictionary<string, SKImageFilter?>(StringComparer.Ordinal);
+            var silhouettes = new Dictionary<string, Silhouette>(StringComparer.Ordinal);
+            if (source != null)
+                silhouettes["SourceAlpha"] = source;
             SKImageFilter? last = null;
             // Null is the source graphic: what the filtered element draws.
             SKImageFilter? Input(string? name) => name switch
@@ -669,14 +704,22 @@ public sealed class SvgDrawing
                     case "feComponentTransfer":
                     {
                         byte[] Table(string channel) => Transfer(primitive.Elements().LastOrDefault(e => e.Name.LocalName == "feFunc" + channel));
-                        made = SKImageFilter.CreateColorFilter(SKColorFilter.CreateTable(Table("A"), Table("R"), Table("G"), Table("B")), input);
+                        var opaque = Table("A");
+                        made = SKImageFilter.CreateColorFilter(SKColorFilter.CreateTable(opaque, Table("R"), Table("G"), Table("B")), input);
+                        if (primitive.Attribute("result")?.Value is { Length: > 0 } named && silhouettes.TryGetValue(primitive.Attribute("in")?.Value ?? "", out var clear)
+                            && opaque[0] == 0 && !opaque.AsSpan(1).ContainsAnyExcept((byte)255))
+                            silhouettes[named] = clear.Solid();
                         break;
                     }
                     case "feMorphology":
                     {
                         var radius = Numbers(primitive.Attribute("radius")?.Value) ?? [0];
                         var (rx, ry) = ((float)radius[0], (float)(radius.Length > 1 ? radius[1] : radius[0]));
-                        made = primitive.Attribute("operator")?.Value == "dilate" ? SKImageFilter.CreateDilate(rx, ry, input) : SKImageFilter.CreateErode(rx, ry, input);
+                        var grows = primitive.Attribute("operator")?.Value == "dilate";
+                        if (silhouettes.TryGetValue(primitive.Attribute("in")?.Value ?? "", out var silhouette))
+                            made = grows ? silhouette.Grown((rx, ry)) : silhouette.Shrunk(rx, ry);
+                        else
+                            made = grows ? SKImageFilter.CreateDilate(rx, ry, input) : SKImageFilter.CreateErode(rx, ry, input);
                         break;
                     }
                     case "feGaussianBlur":
@@ -1020,12 +1063,13 @@ public sealed class SvgDrawing
                     var style = Computed(holder, Style.Initial);
                     // Its content lands on pixels under the element's matrix and the pattern's own; patterns within
                     // patterns go four deep.
-                    var around = outer;
+                    var (around, before) = (outer, filtered);
                     outer = around?.PreConcat(at ?? SKMatrix.Identity).PreConcat(local);
+                    filtered = null;
                     patterns++;
                     Children(holder, canvas, style);
                     patterns--;
-                    outer = around;
+                    (outer, filtered) = (around, before);
                     using var picture = recorder.EndRecording();
                     // Where no pixels are known (into a PDF) the tile as a picture in 300 dots an inch: Skia's PDF keeps
                     // an image's tiles as a pattern of it, but rasterizes those of a picture in its own 72.
