@@ -24,9 +24,10 @@ public static class XlsxConverter
         body:has(.page:target){background:#fff}
         body:has(.page:target) .page:not(:target){display:none}
         .page:target{margin:0}
-        .page>svg{position:absolute;left:0;top:0;overflow:visible}
+        .page>svg,.page div>svg{position:absolute;left:0;top:0;overflow:visible}
         .page text{white-space:pre;font-variant-ligatures:none}
         .page text.sel{fill-opacity:0}
+        .sp,.grp{position:absolute;left:0;top:0;transform-origin:0 0}
         .glyphs{position:absolute;left:0;top:0}
         @media print{body{background:none}.page{margin:0;break-after:page}}
         """;

@@ -40,7 +40,7 @@ public static class HtmlScene
         (tilePage, tileIndex) = (scene.Number, 0);
         try
         {
-            Write(scene.Items, html);
+            Write(InCanvases(scene.Items, scene.Width, scene.Height), html);
         }
         finally
         {
@@ -123,6 +123,36 @@ public static class HtmlScene
         }
     }
 
+    /// <summary>
+    /// A page's items, or those cut together, with the ones drawn as SVG in canvases: the cells of a sheet are items of its page
+    /// itself, below and above the boxes of its objects.
+    /// </summary>
+    static IEnumerable<SceneItem> InCanvases(IEnumerable<SceneItem> items, double width, double height)
+    {
+        List<SceneItem>? drawn = null;
+        foreach (var item in items)
+        {
+            if (!IsHtml(item))
+            {
+                (drawn ??= []).Add(item);
+                continue;
+            }
+            if (drawn != null)
+                yield return new CanvasItem(width, height, drawn);
+            drawn = null;
+            yield return item;
+        }
+        if (drawn != null)
+            yield return new CanvasItem(width, height, drawn);
+    }
+
+    /// <summary>Whether an item is written as an element of HTML, or holds one.</summary>
+    static bool IsHtml(SceneItem item) => item is BoxItem or GroupBoxItem or CanvasItem or SvgItem or VectorCanvas or MarkupItem or WrappedItem or BackgroundItem or MissingPictureItem or AltTextItem or BookmarkItem or PlacesItem or TableRowItem
+        || item is IHoldsItems holder && holder.Items.Any(IsHtml);
+
+    /// <summary>Whether an item holds boxes of HTML, such as the shapes of a sheet that is printed smaller: a group of SVG would show nothing of them.</summary>
+    static bool HoldsBoxes(IHoldsItems holder) => holder.Items.Any(i => i is BoxItem or GroupBoxItem || i is IHoldsItems and not (CanvasItem or SvgItem) && HoldsBoxes((IHoldsItems)i));
+
     /// <summary>Items as HTML and SVG, in their order.</summary>
     public static void Write(IEnumerable<SceneItem> items, StringBuilder html)
     {
@@ -157,7 +187,7 @@ public static class HtmlScene
                 case ClipItem clip:
                     html.Append($"<div style=\"position:absolute;overflow:hidden;left:{Px(clip.X)}px;top:{Px(clip.Y)}px;width:{Px(clip.Width)}px;height:{Px(clip.Height)}px\">"
                         + $"<div style=\"position:absolute;left:{Px(-clip.X)}px;top:{Px(-clip.Y)}px\">");
-                    Write(clip.Items, html);
+                    Write(InCanvases(clip.Items, clip.Width, clip.Height), html);
                     html.Append("</div></div>");
                     break;
                 case BitmapItem bitmap:
@@ -220,6 +250,11 @@ public static class HtmlScene
                     break;
                 case MissingPictureItem missing:
                     html.Append(missing.Message is { } message ? WordMissingPicture(message) : PowerPointMissingPicture(missing));
+                    break;
+                case TransformItem transformed when svgDepth == 0 && HoldsBoxes(transformed):
+                    html.Append($"<div class=\"sp\" style=\"transform:{transformed.Transform.Css()}\">");
+                    Write(transformed.Items, html);
+                    html.Append("</div>");
                     break;
                 case TransformItem transformed:
                     html.Append($"<g transform=\"{transformed.Css ?? transformed.Transform.Css()}\">");

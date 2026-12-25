@@ -111,9 +111,11 @@ public sealed class SvgPaint
             ? $"matrix({Units.Css4(a)} {Units.Css4(b)} {Units.Css4(c)} {Units.Css4(d)} {Units.Css(e)} {Units.Css(f)})"
             : Patterns is var (x, y, across, down) && p.Bits == null ? $"matrix({Units.Css4(across)} 0 0 {Units.Css4(down)} {Units.Css4(x)} {Units.Css4(y)})"
             : $"translate({Units.Css(Phase(origin.X))} {Units.Css(Phase(origin.Y))})";
+        // Bits much smaller than a pixel, a printer's in cells, have no pixels to lie on: a browser shows them mixed, not one of them for all.
+        var crisp = p.Cell < 0.5 ? "" : " shape-rendering=\"crispEdges\"";
         defs.Append($"<pattern id=\"{id}\" patternUnits=\"userSpaceOnUse\" width=\"8\" height=\"8\" patternTransform=\"{place}{scale}\">" +
-                    $"<rect width=\"8\" height=\"8\"{Color("fill", p.Background)} shape-rendering=\"crispEdges\"/>" +
-                    (bits.Length > 0 ? $"<path d=\"{bits}\"{Color("fill", p.Foreground)} shape-rendering=\"crispEdges\"/>" : "") +
+                    $"<rect width=\"8\" height=\"8\"{Color("fill", p.Background)}{crisp}/>" +
+                    (bits.Length > 0 ? $"<path d=\"{bits}\"{Color("fill", p.Foreground)}{crisp}/>" : "") +
                     "</pattern>");
         return id;
     }
