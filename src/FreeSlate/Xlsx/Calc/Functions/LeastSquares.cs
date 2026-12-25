@@ -6,6 +6,11 @@ namespace FreeSlate.Xlsx.Calc;
 /// x variable are first taken less their means (plain sums over the count), and a column of ones stands before them;
 /// then a QR decomposition by Householder reflections with the columns pivoted, the one with the most left of its sum of
 /// squares first (the column of ones always first, the first of equal ones), and the coefficients by back substitution.
+/// Which of equal ones is the first goes by the places the columns have come to: the column of ones stands behind the x
+/// variables and changes places with the first of them, and every column taken with the one at its row (measured with
+/// columns given twice and more, edges/18-lines-in-lines: of three equal ones the second counts, without a constant the
+/// first; of B, C, C with B the greatest the last). What is left of a sum of squares is the sum less the square of each
+/// row done with, not added up anew: only so the same of B, C and B + C is dropped as Excel drops.
 /// </summary>
 sealed class LeastSquares
 {
@@ -72,6 +77,7 @@ sealed class LeastSquares
         var original = new double[p];
         for (var j = 0; j < p; j++)
             original[j] = Squares(columns[j], 0);
+        var squares = (double[])original.Clone();
 
         // The decomposition: R row by row (by the columns' numbers), the diagonal apart, the columns in the order taken.
         var r = new double[p, p];
@@ -80,23 +86,31 @@ sealed class LeastSquares
         var remaining = new List<int>(p);
         for (var j = 0; j < p; j++)
             remaining.Add(j);
+        if (constant && k > 1)
+        {
+            // The first x variable has changed places with the column of ones, which stood last.
+            remaining.RemoveAt(1);
+            remaining.Add(1);
+        }
         var row = 0;
         var first = true;
         while (remaining.Count > 0)
         {
-            var j = remaining[0];
+            var place = 0;
             if (!(constant && first))
             {
                 var most = double.NaN;
-                foreach (var candidate in remaining)
+                for (var candidate = 0; candidate < remaining.Count; candidate++)
                 {
-                    var left = row < n ? Squares(columns[candidate], row) : 0;
+                    var left = squares[remaining[candidate]];
                     if (double.IsNaN(most) || left > most)
-                        (j, most) = (candidate, left);
+                        (place, most) = (candidate, left);
                 }
             }
             first = false;
-            remaining.Remove(j);
+            var j = remaining[place];
+            remaining[place] = remaining[0];
+            remaining.RemoveAt(0);
             var column = columns[j];
             var rest = row < n ? Squares(column, row) : 0;
             if (row >= n || rest < original[j] * Collinear)
@@ -123,7 +137,10 @@ sealed class LeastSquares
             Reflect(target, column, row, v0, vv);
             diagonal[j] = alpha;
             foreach (var other in remaining)
+            {
                 r[row, other] = columns[other][row];
+                squares[other] -= columns[other][row] * columns[other][row];
+            }
             taken.Add((j, row++));
         }
 

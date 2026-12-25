@@ -17,9 +17,11 @@ static partial class Functions
             // Of a block of several rows and columns nothing is found.
             if (block.Rows > 1 && block.Columns > 1)
                 return Value.BadValue;
-            if (match == 3)
-                return a.E.NotAvailable("XMATCH with regular expressions");
-            var found = Seek(a.E, a[0], block, block.Columns == 1, match, search);
+            int found;
+            if (match != 3)
+                found = Seek(a.E, a[0], block, block.Columns == 1, match, search);
+            else if (!SeekPattern(ref a, block, block.Columns == 1, search, out found, out failure))
+                return failure;
             return found < 0 ? Value.NA : found + 1;
         });
     }
@@ -33,7 +35,7 @@ static partial class Functions
     {
         // Several values looked up at once take what is given where one is not found as a value only: a reference
         // there is #VALUE! for each of them (measured: XLOOKUP({1;7}, A1:A5, B1:B5, C1) is 10 and #VALUE!).
-        var lifting = a.E.Lifting != 0;
+        var lifting = a.E.Lifting;
         if (!Line(a.E, a[1], out var where, out var failure))
             return a[1].IsError ? Noted(ref a, 1) : failure;
         // A function is nothing to give (measured: #VALUE!, where it is #N/A to look through).
@@ -54,9 +56,11 @@ static partial class Functions
             byRow = false;
         else
             return Value.BadValue;
-        if (match == 3)
-            return a.E.NotAvailable("XLOOKUP with regular expressions");
-        var found = Seek(a.E, a[0], where, where.Columns == 1, match, search);
+        int found;
+        if (match != 3)
+            found = Seek(a.E, a[0], where, where.Columns == 1, match, search);
+        else if (!SeekPattern(ref a, where, where.Columns == 1, search, out found, out failure))
+            return failure;
         if (found < 0)
         {
             if (!a.Has(3))
@@ -123,7 +127,7 @@ static partial class Functions
     /// functions read them (1.9999999 is 2, -0.5 is -1); left out, 0 and 1. Match modes are 0 (exact), -1 and 1 (the
     /// next smaller or larger value where none is equal), 2 (wildcards) and 3 (regular expressions); search modes 1
     /// and -1 (from the first or the last) and 2 and -2 (halving a line sorted upwards or downwards). Wildcards are not
-    /// for halving (measured: #VALUE!).
+    /// for halving, and neither are regular expressions (measured: #VALUE!).
     /// </summary>
     static bool Modes(ref Args a, int at, out int match, out int search, out Value failure)
     {
@@ -135,7 +139,57 @@ static partial class Functions
             return false;
         }
         failure = Value.BadValue;
-        return match is >= -1 and <= 3 && search is 1 or -1 or 2 or -2 && !(match == 2 && search is 2 or -2);
+        return match is >= -1 and <= 3 && search is 1 or -1 or 2 or -2 && !(match >= 2 && search is 2 or -2);
+    }
+
+    /// <summary>
+    /// The place of the first text (from the end, the last) that a regular expression matches anywhere, the way REGEXTEST
+    /// does, capital letters told from small ones; -1 where it matches none. The expression is the text of the value looked
+    /// up, and what is looked through is taken as text too: a number, the word of a logical value, an empty cell as the
+    /// empty text; an error never matches (measured: XMATCH(42,A1:A9,3) finds the text "42" and the number, XMATCH("",A1:A9,3)
+    /// the first that is no error). False where it is none, #VALUE! whatever is looked through.
+    /// </summary>
+    static bool SeekPattern(ref Args a, in Block block, bool vertical, int search, out int found, out Value failure)
+    {
+        found = -1;
+        var e = a.E;
+        if (!e.ToText(a[0], out var pattern, out failure))
+            return false;
+        if (PatternProgram(ref a, pattern, false, out failure) is not { } program)
+            return false;
+        var count = vertical ? block.Rows : block.Columns;
+        var filled = vertical ? block.FilledRows : block.FilledColumns;
+        // The cells beyond the filled ones are all empty: the first of them (the last, from the end) stands for them all.
+        var tail = filled < count;
+        var steps = tail ? filled + 1 : filled;
+        try
+        {
+            for (var k = 0; k < steps; k++)
+            {
+                var at = search > 0 ? k : tail ? k == 0 ? count - 1 : filled - k : filled - 1 - k;
+                var cell = at >= filled ? Value.Empty : vertical ? block[at, 0] : block[0, at];
+                if (cell.Kind is not (Kind.Number or Kind.Text or Kind.Logical or Kind.Empty or Kind.Missing)
+                    || !Operators.ToText(cell, e.Culture, out var text, out _))
+                    continue;
+                // Half of a surrogate pair met on the way ends the search (measured).
+                if (!IsWellFormed(text))
+                {
+                    failure = Torn;
+                    return false;
+                }
+                if (new PcreMachine(program, text).Search(0, false, false) != null)
+                {
+                    found = at;
+                    break;
+                }
+            }
+        }
+        catch (PcreRunaway)
+        {
+            failure = Runaway;
+            return false;
+        }
+        return true;
     }
 
     /// <summary>

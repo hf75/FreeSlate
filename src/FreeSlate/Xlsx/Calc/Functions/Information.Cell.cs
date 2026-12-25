@@ -49,7 +49,7 @@ static partial class Functions
             return Value.BadValue;
         Worksheet sheet;
         int row, column;
-        if (!a.Has(1))
+        if (a.Count < 2)
         {
             // The cell selected in the workbook's window, on the sheet in front.
             sheet = e.Book.ActiveSheet;

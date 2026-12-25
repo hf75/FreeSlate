@@ -226,8 +226,8 @@ static partial class Functions
         const FunctionFlags any = FunctionFlags.TakesErrors;
         Set("COUNTIF", static (ref Args a) => Conditional(ref a, Condensing.Count, values: -1, criteria: 0), any);
         Set("COUNTIFS", static (ref Args a) => Conditional(ref a, Condensing.Count, values: -1, criteria: 0), any);
-        Set("SUMIF", static (ref Args a) => Conditional(ref a, Condensing.Sum, values: a.Has(2) ? 2 : 0, criteria: 0, pairs: 1, anchored: true), any);
-        Set("AVERAGEIF", static (ref Args a) => Conditional(ref a, Condensing.Average, values: a.Has(2) ? 2 : 0, criteria: 0, pairs: 1, anchored: true), any);
+        Set("SUMIF", static (ref Args a) => Conditional(ref a, Condensing.Sum, values: a.Count > 2 ? 2 : 0, criteria: 0, pairs: 1, anchored: true), any);
+        Set("AVERAGEIF", static (ref Args a) => Conditional(ref a, Condensing.Average, values: a.Count > 2 ? 2 : 0, criteria: 0, pairs: 1, anchored: true), any);
         Set("SUMIFS", static (ref Args a) => Conditional(ref a, Condensing.Sum, values: 0, criteria: 1), any);
         Set("AVERAGEIFS", static (ref Args a) => Conditional(ref a, Condensing.Average, values: 0, criteria: 1), any);
         Set("MAXIFS", static (ref Args a) => Conditional(ref a, Condensing.Most, values: 0, criteria: 1), any);

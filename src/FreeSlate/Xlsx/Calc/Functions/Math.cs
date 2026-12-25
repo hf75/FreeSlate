@@ -10,13 +10,15 @@ static partial class Functions
     {
         Set("SUM", Sum);
         Set("AVERAGE", static (ref Args a) => Average(ref a, Evaluator.Counting.Plain));
-        Set("AVERAGEA", static (ref Args a) => Average(ref a, Evaluator.Counting.All));
+        // In arrays logical values do not count, texts count as 0 to AVERAGEA and not at all to MINA and MAXA (measured:
+        // AVERAGEA({TRUE,1,2,"12"},3) is 1.5, MAXA({TRUE}) 0, MINA({TRUE,1,2,"12"},3) 1), where VARA counts them all.
+        Set("AVERAGEA", static (ref Args a) => Average(ref a, Evaluator.Counting.All | Evaluator.Counting.NotLogicalItems));
         Set("COUNT", Count);
         Set("COUNTA", CountA);
         Set("MIN", static (ref Args a) => Extreme(ref a, least: true, Evaluator.Counting.Plain));
         Set("MAX", static (ref Args a) => Extreme(ref a, least: false, Evaluator.Counting.Plain));
-        Set("MINA", static (ref Args a) => Extreme(ref a, least: true, Evaluator.Counting.All));
-        Set("MAXA", static (ref Args a) => Extreme(ref a, least: false, Evaluator.Counting.All));
+        Set("MINA", static (ref Args a) => Extreme(ref a, least: true, Evaluator.Counting.All | Evaluator.Counting.NotItems));
+        Set("MAXA", static (ref Args a) => Extreme(ref a, least: false, Evaluator.Counting.All | Evaluator.Counting.NotItems));
         Set("PRODUCT", Product);
         Set("SUMSQ", static (ref Args a) =>
         {
@@ -149,7 +151,7 @@ static partial class Functions
         return product.Any ? Value.Of(product.Value) : Value.Zero;
     }
 
-    /// <summary>COUNT: how many numbers. Written as arguments, logical values and texts that read as numbers count too; error values never do.</summary>
+    /// <summary>COUNT: how many numbers. Written as arguments, logical values, texts that read as numbers and empty values count too; error values never do.</summary>
     static Value Count(ref Args a)
     {
         long count = 0;
@@ -161,6 +163,7 @@ static partial class Functions
                 case Kind.Number:
                 case Kind.Logical:
                 case Kind.Missing:
+                case Kind.Empty:
                     count++;
                     break;
                 case Kind.Text:
@@ -192,8 +195,6 @@ static partial class Functions
             ref readonly var value = ref a[i];
             switch (value.Kind)
             {
-                case Kind.Empty:
-                    break;
                 case Kind.Reference:
                     a.E.Scan(value.Reference, ref count, static (ref long n, in Value cell) =>
                     {
@@ -232,19 +233,28 @@ static partial class Functions
         }
     }
 
-    /// <summary>SUMPRODUCT: the sum of the products of the items at each place of arrays of one shape; what is no number counts as zero.</summary>
+    /// <summary>
+    /// SUMPRODUCT: the sum of the products of the items at each place of arrays of one shape; what is no number counts as
+    /// zero. The arguments are looked at in turn first, then their items for an error value, one array after the other,
+    /// and only then their shapes (measured: SUMPRODUCT({1,#N/A},{#DIV/0!,1}) and SUMPRODUCT({1,#N/A},{1,2,3}) are #N/A);
+    /// a function given is #VALUE! as an item is.
+    /// </summary>
     static Value SumProduct(ref Args a)
     {
         var arrays = new ArrayValue[a.Count];
+        var alike = true;
         for (var i = 0; i < a.Count; i++)
         {
-            if (!a.E.ToArray(a[i], out arrays[i], out var failure))
+            if (a[i].IsLambda)
+                arrays[i] = OneItem(Value.BadValue).Array;
+            else if (!a.E.ToItems(a[i], out arrays[i], out var failure))
                 return failure;
-            if (arrays[i].Rows != arrays[0].Rows || arrays[i].Columns != arrays[0].Columns)
-                return Value.BadValue;
+            alike &= arrays[i].Rows == arrays[0].Rows && arrays[i].Columns == arrays[0].Columns;
         }
         if (arrays.Length == 0)
             return Value.BadValue;
+        if (!alike)
+            return Error();
         var (heldRows, heldColumns) = (0, 0);
         foreach (var array in arrays)
             (heldRows, heldColumns) = (Math.Max(heldRows, array.HeldRows), Math.Max(heldColumns, array.HeldColumns));
@@ -259,7 +269,7 @@ static partial class Functions
                 {
                     var item = arrays[i][r, c];
                     if (item.IsError)
-                        return item;
+                        return Error();
                     var number = item.Kind == Kind.Number ? item.Number : 0;
                     product = i == 0 ? number : Arithmetic.Multiply(product, number);
                 }
@@ -275,7 +285,7 @@ static partial class Functions
             {
                 var item = arrays[i].IsDense ? Value.Empty : arrays[i].Rest;
                 if (item.IsError)
-                    return item;
+                    return Error();
                 var number = item.Kind == Kind.Number ? item.Number : 0;
                 product = i == 0 ? number : Arithmetic.Multiply(product, number);
             }
@@ -283,6 +293,22 @@ static partial class Functions
             sum = Arithmetic.Add(sum, Arithmetic.Multiply(product, beyond));
         }
         return Value.Of(sum);
+
+        // The first error value of the first array that has one; without any the shapes differ.
+        Value Error()
+        {
+            foreach (var array in arrays)
+            {
+                foreach (ref readonly var item in array.Held)
+                {
+                    if (item.IsError)
+                        return item;
+                }
+                if (!array.IsDense && array.Rest.IsError)
+                    return array.Rest;
+            }
+            return Value.BadValue;
+        }
     }
 
     /// <summary>

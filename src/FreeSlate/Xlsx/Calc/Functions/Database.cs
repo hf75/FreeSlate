@@ -27,8 +27,8 @@ static partial class Functions
         // An error given for one of the three is the answer before anything else is looked at: the database's first, then
         // the field's, then the criteria's (measured: DSUM(A1,1/0,N4) is #DIV/0!, though neither A1 nor N4 would do;
         // DSUM(A1:D6,"zz",INDIRECT("x")) is #REF!, DSUM(INDIRECT("x"),1/0,N1:N2) too), so the functions take errors
-        // themselves.
-        const FunctionFlags own = FunctionFlags.TakesErrors;
+        // themselves. An error in a cell given for the field is none of these but a name (see Records.Find).
+        const FunctionFlags own = FunctionFlags.TakesErrors | FunctionFlags.TakesCells;
         Set("DAVERAGE", static (ref Args a) => Database(ref a, Gather.Average), own);
         Set("DCOUNT", static (ref Args a) => Database(ref a, Gather.Count), own);
         Set("DCOUNTA", static (ref Args a) => Database(ref a, Gather.CountAll), own);
@@ -63,6 +63,12 @@ static partial class Functions
             return criteria;
         if (!Rectangle(list) || !Rectangle(criteria))
             return Value.BadValue;
+        if (field.IsReference && field.Reference.IsSingleCell)
+        {
+            field = e.Spreadable(field);
+            if (field.IsError)
+                field = Value.Of(e.Culture.ErrorText(field.Error));
+        }
         var table = new Records(e, list.Reference);
         // DCOUNT and DCOUNTA without a field count the records themselves; the others need one.
         int column;
@@ -187,12 +193,17 @@ static partial class Functions
         return Value.Of(root ? Math.Sqrt(variance) : variance);
     }
 
-    /// <summary>A text in a row of names, or a value there as a text: a number as it is written in general, a logical value as its word; null for an error.</summary>
+    /// <summary>
+    /// A text in a row of names, or a value there as a text: a number as it is written in general, a logical value as its
+    /// word, an error as it is shown (measured: DSUM(A1:C4,2,I1:I2) finds the field whose name is #N/A by a criterion of that
+    /// name, and by the text "#NV" in German).
+    /// </summary>
     static string? NameOf(Evaluator e, in Value value) => value.Kind switch
     {
         Kind.Text => value.Text,
         Kind.Empty => "",
         Kind.Number or Kind.Logical => Operators.ToText(value, e.Culture, out var text, out _) ? text : null,
+        Kind.Error => e.Culture.ErrorText(value.Error),
         _ => null,
     };
 
@@ -268,7 +279,9 @@ static partial class Functions
         /// The column a field names: a text by the name in the header row, in any case, as it is written (no wildcards,
         /// no blanks taken away; a number there is its general text, TRUE is "WAHR" in German); a number or a logical
         /// value as the column's number from 1, a fraction as the whole number below it (TRUE is the first, 2.9 the
-        /// second). An empty cell, a range and anything else name none (measured).
+        /// second); a cell with an error by the error's name, where the error itself is the answer (measured: DSUM(A1:C4,G1,M1:M2)
+        /// with #N/A in G1 and as a name is the sum, DSUM(A1:C4,NA(),M1:M2) #N/A). An empty cell, a range and anything else
+        /// name none (measured).
         /// </summary>
         public int? Field(in Value field)
         {

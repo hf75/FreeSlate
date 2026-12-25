@@ -296,6 +296,15 @@ sealed class ArrayValue
 
     /// <summary>The most items an array may hold one by one: beyond that the calculation gives up on it.</summary>
     public const long Largest = 1L << 25;
+
+    /// <summary>
+    /// What stands for an array of more items than are held. As a formula's result it has the size it should have, and the cell shows #SPILL!, as Excel's
+    /// does where its memory has no room for the array (=SEQUENCE(10000,10000)); a formula that goes on working with it gets #NUM!.
+    /// </summary>
+    public static Value Beyond(double rows, double columns) => Value.Of(new ArrayValue((int)rows, (int)columns, 0, 0, Value.BadNumber) { IsBeyond = true });
+
+    /// <summary>The array only stands for one of more items than are held (see <see cref="Beyond"/>).</summary>
+    public bool IsBeyond { get; private init; }
 }
 
 /// <summary>

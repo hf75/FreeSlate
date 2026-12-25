@@ -229,9 +229,24 @@ static partial class Functions
             if (a.Failed)
                 return a.Failure;
             freedom = Math.Truncate(freedom);
-            if (q <= 0 || q > 1 || freedom < 1 || freedom > 1e10)
+            // Unlike the functions beside it, this one takes more than 10^10 degrees of freedom (measured: for 0.5 and
+            // 10^10 + 1 it is 10^10 + 1/3; from 10^11 on Excel's own results are off by some hundredths of a per cent).
+            if (q <= 0 || q > 1 || freedom < 1)
                 return Value.BadNumber;
-            return SpecialMath.Flush(2 * SpecialMath.InverseGamma(freedom / 2, 1 - q, q));
+            if (freedom > 1e10)
+                return q == 1 ? 0 : Value.Of(SpecialMath.WideChiSquared(-SpecialMath.NormalQuantile(q), freedom));
+            var p = 1 - q;
+            if (freedom == 1)
+            {
+                // One degree of freedom goes by the lower tail, taken as ½ + (½ − q), which keeps the upper one only to
+                // multiples of 2^-53, rounded twice (measured with 110 chances of 0.25 to 900722 times 2^-53: 0.51 times
+                // is #NUM!, 0.75 to 1.25 times one quantile, 1.4 to 2.6 times the next).
+                p = 0.5 + (0.5 - q);
+                if (p == 1)
+                    return Value.BadNumber;
+                q = 1 - p;
+            }
+            return SpecialMath.Flush(2 * SpecialMath.InverseGamma(freedom / 2, p, q));
         });
         Alias("CHIINV", of: "CHISQ.INV.RT");
         // The beta distribution between A and B is the one between 0 and 1 at (x − A)/(B − A) (measured: to the last
@@ -298,9 +313,13 @@ static partial class Functions
         if (cumulative)
             return SpecialMath.Flush(SpecialMath.IncompleteBeta(alpha, beta, u, v, SpecialMath.BetaForm.Powers).Lower);
         // At an end the density is (α − 1)·ln 0 in the exponent: #NUM! for α ≤ 1, where that is not −∞ (measured:
-        // BETA.DIST(0,1,3,FALSE) and BETA.DIST(1,3,1,FALSE)).
+        // BETA.DIST(0,1,3,FALSE) and BETA.DIST(1,3,1,FALSE)). But Excel looks for 0 and 1 in x as it is given, whatever
+        // the bounds are, and takes the density at the ends of other bounds for 0 (measured: BETA.DIST(3,0.5,0.5,FALSE,1,3)
+        // is 0, BETA.DIST(1,2,0.5,FALSE,1,3) #NUM!).
+        if (x == 0 && alpha <= 1 || x == 1 && beta <= 1)
+            return Value.BadNumber;
         if (u == 0 || v == 0)
-            return (u == 0 ? alpha : beta) <= 1 ? Value.BadNumber : 0;
+            return 0;
         var density = SpecialMath.BetaDensity(alpha, beta, u, v, SpecialMath.BetaForm.Powers);
         if (double.IsInfinity(density))
             return Value.BadNumber;
@@ -606,9 +625,14 @@ static partial class Functions
             var (k, mean, cumulative) = (a.Number(0), a.Number(1), a.Bool(2));
             if (a.Failed)
                 return a.Failure;
-            if (k < 0 || mean < 0)
+            if (k < 0)
                 return Value.BadNumber;
             k = Math.Truncate(k);
+            // For no event it is e^-mean before the mean is looked at (measured: POISSON.DIST(0,-2,TRUE) is e^2).
+            if (k == 0 && mean < 0)
+                return Value.Of(FinanceMath.Exp(-mean));
+            if (mean < 0)
+                return Value.BadNumber;
             if (cumulative)
                 return mean == 0 ? 1 : SpecialMath.Flush(SpecialMath.IncompleteGamma(k + 1, mean).Upper);
             return SpecialMath.Flush(SpecialMath.PoissonMass(k, mean));
@@ -627,6 +651,10 @@ static partial class Functions
             return Value.BadNumber;
         if (cumulative)
             return SpecialMath.Flush(BinomialLower(k, n, p));
+        // No success is (1 − p)^n through the logarithm: #NUM! where that is 0 to a power, and not taken for 0 where it is
+        // too small for a cell to hold (measured: BINOM.DIST(0,5,1,FALSE), BINOM.DIST(0,1030,0.5,FALSE) is 8.69E-311).
+        if (k == 0 && n > 0)
+            return p == 1 ? Value.BadNumber : Value.Raw(SpecialMath.BinomialMass(k, n, p, 1 - p));
         return SpecialMath.Flush(SpecialMath.BinomialMass(k, n, p, 1 - p));
     }
 

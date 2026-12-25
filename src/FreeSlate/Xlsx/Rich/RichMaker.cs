@@ -70,7 +70,10 @@ static class RichMaker
     public static RichValue Error(CellError error) => new(RichStructure.Error, [(double)ErrorTypeOf(error), 0.0], CellValue.From(error));
 
     /// <summary>An error with Excel's number for what is behind it (subType).</summary>
-    static RichValue Error(CellError error, int behind) => new(RichStructure.Error, [(double)ErrorTypeOf(error), (double)behind], CellValue.From(error));
+    public static RichValue Error(CellError error, int behind) => new(RichStructure.Error, [(double)ErrorTypeOf(error), (double)behind], CellValue.From(error));
+
+    /// <summary>#VALUE! for a function made by LAMBDA that is called with too many or too few values, with the place of the argument it is (measured).</summary>
+    public static RichValue Miscalled(int argument) => new(RichStructure.ArgumentError, [(double)ErrorTypeOf(CellError.Value), (double)argument, 19.0], CellValue.From(CellError.Value));
 
     /// <summary>#VALUE! as IMAGE gives it for an address it does not take or finds no picture at, and for sizes that say nothing (measured).</summary>
     public static readonly RichValue NoPicture = Error(CellError.Value, 10);

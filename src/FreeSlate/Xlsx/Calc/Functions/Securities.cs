@@ -82,7 +82,7 @@ static partial class Functions
             if (!BondDate(ref a, 0, out var issue) || !BondDate(ref a, 1, out var settlement))
                 return a.Failure;
             var rate = a.Number(2);
-            var par = a.Has(3) ? a.Number(3) : 1000;
+            var par = a[3].IsMissing ? 1000 : a.Number(3);
             var raw = a.Number(4, 0);
             if (a.Failed)
                 return a.Failure;
@@ -116,8 +116,9 @@ static partial class Functions
                 return a.Failure;
             if (discount <= 0)
                 return a.Fail(CellError.Number);
+            // A price of exactly nothing is one, below it is none (measured: TBILLPRICE(0,180,2) is 0).
             var price = 100 * (1 - (FlushNumber)discount * days / 360);
-            return price <= 0 ? Value.BadNumber : price;
+            return price < 0 ? Value.BadNumber : price;
         });
         Set("TBILLYIELD", static (ref Args a) =>
         {
@@ -134,8 +135,10 @@ static partial class Functions
             if (discount <= 0)
                 return a.Fail(CellError.Number);
             BondNumber price = 100 - 100 * (BondNumber)discount * days / 360;
+            // At a price of exactly nothing the shorter bills yield 0, the longer ones nothing (measured: TBILLEQ(0,180,2)
+            // is 0, TBILLEQ(45000,45360,1) #NUM!).
             if (price <= 0)
-                return Value.BadNumber;
+                return price == 0 && days <= 182 ? Value.Zero : Value.BadNumber;
             if (days <= 182)
                 return 365 * (BondNumber)discount / (360 - discount * (BondNumber)days);
             // Beyond half a year the yield of a bond with one coupon after half a year that has the bill's price (the
@@ -178,7 +181,7 @@ static partial class Functions
             if (!BondDate(ref a, 0, out var issue) || !BondDate(ref a, 1, out var first) || !BondDate(ref a, 2, out var settlement))
                 return a.Failure;
             var rate = a.Number(3);
-            var par = a.Has(4) ? a.Number(4) : 1000;
+            var par = a[4].IsMissing ? 1000 : a.Number(4);
             var frequency = a.Number(5);
             if (a.Failed)
                 return a.Failure;
@@ -902,6 +905,10 @@ static partial class Functions
     /// by period, each from the one before and on the same day or the last of a shorter month (so the day may drift to
     /// the 28th), and the period ends there and begins one period before, on the last day of the month where the end is
     /// one by the workbook's calendar; where that beginning is after the settlement, the period is the one before.
+    /// A period that begins before 1900 has the days of the real calendar, without Excel's 29 February 1900, but for the
+    /// one before that ends after day 0: it has the days from day 0 on. A settlement on day 0 is one on 30 December 1899
+    /// (measured with all settlements and maturities around the first days: COUPDAYS(1,365,1,1) is 365,
+    /// COUPDAYS(30,121,4,1) 31, COUPDAYS(0,182,2,1) 184 where COUPDAYS(1,182,2,1) is 181).
     /// </summary>
     static double CouponDays(in Coupons bond)
     {
@@ -909,6 +916,7 @@ static partial class Functions
             return 365.0 / bond.Frequency;
         if (bond.Basis != 1)
             return 360.0 / bond.Frequency;
+        var settlement = bond.Settlement == 0 && !bond.Date1904 ? -1 : bond.Settlement;
         var (y, m, d) = DateSerial.ToDate(bond.Maturity, bond.Date1904);
         var (ny, nm, nd) = (y, m, d);
         while (true)
@@ -916,17 +924,21 @@ static partial class Functions
             var total = y * 12 + m - 1 - bond.Months;
             (y, m) = (total / 12, total % 12 + 1);
             d = Math.Min(d, MonthDays(y, m));
-            if (BondSerial(y, m, d, bond.Date1904) <= bond.Settlement)
+            if (BondSerial(y, m, d, bond.Date1904) <= settlement)
                 break;
             (ny, nm, nd) = (y, m, d);
         }
         var (py, pm, pd) = PeriodBefore(ny, nm, nd, bond.Months, bond.Date1904);
-        if (BondSerial(py, pm, pd, bond.Date1904) > bond.Settlement)
+        var earlier = BondSerial(py, pm, pd, bond.Date1904) > settlement;
+        if (earlier)
         {
             (ny, nm, nd) = (py, pm, pd);
             (py, pm, pd) = PeriodBefore(ny, nm, nd, bond.Months, bond.Date1904);
         }
-        return BondSerial(ny, nm, nd, bond.Date1904) - BondSerial(py, pm, pd, bond.Date1904);
+        var end = BondSerial(ny, nm, nd, bond.Date1904);
+        if (py >= 1900 || bond.Date1904)
+            return end - BondSerial(py, pm, pd, bond.Date1904);
+        return earlier && end >= 1 ? end : CivilDays(ny, nm, Math.Min(nd, MonthDays(ny, nm))) - CivilDays(py, pm, pd);
     }
 
     /// <summary>The date a period before another, on the last of its month where the other is the last of its month by the workbook's calendar.</summary>

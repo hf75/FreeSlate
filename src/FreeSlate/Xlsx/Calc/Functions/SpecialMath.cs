@@ -658,12 +658,22 @@ static class SpecialMath
                 low = x;
             var next = x - Step(tail, target, logTarget, GammaDensity(a, x), lower);
             if (!(next > low && next < high))
-                next = double.IsPositiveInfinity(high) ? Math.Max(2 * x, 1) : low == 0 ? high / 16 : high / low > 4 ? Math.Sqrt(low * high) : (low + high) / 2;
+                next = double.IsPositiveInfinity(high) ? Math.Max(2 * x, 1) : low == 0 ? high / 16 : high / low > 4 ? Math.Sqrt(low) * Math.Sqrt(high) : (low + high) / 2;
             if (Math.Abs(next - x) <= x * 1e-16 || next == low || next == high)
                 return next;
             x = next;
         }
         return x;
+    }
+
+    /// <summary>
+    /// The quantile of the chi-squared distribution for very many degrees of freedom, from that of the normal one:
+    /// Cornish and Fisher's expansion, whose next term is beyond the digits of a double from 10^10 on.
+    /// </summary>
+    public static double WideChiSquared(double z, double freedom)
+    {
+        var spread = Math.Sqrt(2 * freedom);
+        return freedom + (z * spread + (2 * (z * z - 1) / 3 + (z * z - 7) * z / (9 * spread)));
     }
 
     /// <summary>Newton's step for a tail as a function of x with the given density (the derivative of the lower tail,
@@ -700,26 +710,28 @@ static class SpecialMath
         if (q == 0)
             return (1, 0);
         // the start from the normal approximation of the mean and spread, or the tails' power laws
-        var start = BetaStart(a, b, p, q);
+        var (start, rest) = BetaStart(a, b, p, q);
         if (start > 0.5)
         {
-            var (y, x) = SolveBeta(b, a, q, p, 1 - start, form);
+            var (y, x) = SolveBeta(b, a, q, p, rest, form);
             return (x, y);
         }
         return SolveBeta(a, b, p, q, start, form);
     }
 
-    static double BetaStart(double a, double b, double p, double q)
+    /// <summary>Where to begin to look for the x of <see cref="InverseBeta"/>, with 1 − x, which keeps its digits near the upper end.</summary>
+    static (double X, double Y) BetaStart(double a, double b, double p, double q)
     {
         // the power laws near the ends: I_x(a, b) ≈ x^a/(a·B(a, b)) and 1 − I_x(a, b) ≈ (1 − x)^b/(b·B(a, b))
         var logBeta = LogBeta(a, b);
         var nearZero = Math.Exp((Math.Log(p) + Math.Log(a) + logBeta) / a);
-        var nearOne = 1 - Math.Exp((Math.Log(q) + Math.Log(b) + logBeta) / b);
+        var belowOne = Math.Exp((Math.Log(q) + Math.Log(b) + logBeta) / b);
+        var nearOne = 1 - belowOne;
         var mean = a / (a + b);
         if (nearZero < mean && p < 0.05)
-            return nearZero;
+            return (nearZero, 1 - nearZero);
         if (nearOne > mean && q < 0.05)
-            return nearOne;
+            return (nearOne, belowOne);
         var spread = Math.Sqrt(a * b / ((a + b) * (a + b) * (a + b + 1)));
         var z = p <= q ? NormalQuantile(p) : -NormalQuantile(q);
         var guess = mean + z * spread;
@@ -727,7 +739,7 @@ static class SpecialMath
             guess = Math.Min(nearZero, mean / 2);
         if (guess >= 1)
             guess = Math.Max(nearOne, (1 + mean) / 2);
-        return guess;
+        return (guess, 1 - guess);
     }
 
     /// <summary>Newton's method for I_x(a, b) = p (1 − I_x(a, b) = q) in x, with y = 1 − x carried along.</summary>
@@ -752,7 +764,7 @@ static class SpecialMath
                 low = x;
             var next = x - Step(tail, target, logTarget, BetaDensity(a, b, x, y, form), lower);
             if (!(next > low && next < high))
-                next = low == 0 ? high / 16 : high / low > 4 ? Math.Sqrt(low * high) : (low + high) / 2;
+                next = low == 0 ? high / 16 : high / low > 4 ? Math.Sqrt(low) * Math.Sqrt(high) : (low + high) / 2;
             if (Math.Abs(next - x) <= x * 1e-16 || next == low || next == high)
                 return (next, 1 - next);
             x = next;

@@ -47,6 +47,10 @@ static partial class Functions
             lift |= i != 2 && arguments[i].IsArray;
         }
         e.Here = state;
+        // Nothing is no data, an argument left empty or an empty value, and comes before what is wrong with the k after it
+        // (measured: AGGREGATE(14,6,,1/0) and AGGREGATE(9,6,+Z99) are #VALUE!, AGGREGATE(1/0,6,,2) #DIV/0!).
+        if (arguments[2].Kind is Kind.Missing or Kind.Empty)
+            return arguments[0].IsError ? arguments[0] : arguments[1].IsError ? arguments[1] : Value.BadValue;
         if (!lift)
             return e.Invoke(function, arguments);
         // The data is the same for every value; the others are taken place by place, a reference among the
@@ -328,7 +332,7 @@ static partial class Functions
             {
                 if (cells.Row(r) is not { Count: > 0 } row)
                     continue;
-                if ((row.Flags & RowFlags.Hidden) != 0 && ((passing & Passing.Hidden) != 0 || (passing & Passing.Filtered) != 0 && Filtered(sheet, r)))
+                if ((row.Flags & RowFlags.Hidden) != 0 && ((passing & Passing.Hidden) != 0 || (passing & Passing.Filtered) != 0 && Filtered(sheet)))
                     continue;
                 var i = 0;
                 if (range.Column > 0)
@@ -369,61 +373,43 @@ static partial class Functions
     }
 
     /// <summary>
-    /// Whether a hidden row is one a filter hid: one below the heading of a filter that filters by a column, the
-    /// sheet's own or a table's. A sheet's rows do not say what hid them; Excel tells them apart by the filters alone
-    /// (measured in workbooks Excel calculated: under a filter by a column, SUBTOTAL(9,...) passes over the hidden
-    /// rows of its rows, in the columns beside the filter too; in a table whose filter filters by no column, the
-    /// hidden rows count). A row hidden by hand under such a filter counts as the filter's as well.
+    /// Whether the hidden rows of a sheet are those of a filter. The rows do not say what hid them; Excel takes all of them
+    /// for the filter's as long as the sheet is marked as filtered (after an advanced filter nothing but that mark is left)
+    /// or a filter on it, its own or a table's, filters by a column (measured: SUBTOTAL(9,...) passes over the rows hidden
+    /// by hand then, also below the filter's range and beside it, and where the filter itself hides none; under a filter
+    /// that filters by no column the hidden rows count).
     /// </summary>
-    static bool Filtered(Worksheet sheet, int row)
+    static bool Filtered(Worksheet sheet)
     {
         var tables = sheet.Workbook.Tables;
         if (!filters.TryGetValue(sheet, out var known) || known.Version != tables.Version)
-        {
-            known = new FilterRows(tables.Version, FilterRowsOf(sheet, tables));
-            filters.AddOrUpdate(sheet, known);
-        }
-        foreach (var (first, last) in known.Rows)
-        {
-            if (row >= first && row <= last)
-                return true;
-        }
-        return false;
+            filters.AddOrUpdate(sheet, known = new FilterMark(tables.Version, Filters(sheet, tables)));
+        return known.Filters;
     }
 
-    /// <summary>The rows of a sheet's filters that filter by a column, as found when the tables were as they are.</summary>
-    sealed class FilterRows(int version, List<(int First, int Last)> rows)
+    /// <summary>Whether a sheet's hidden rows are a filter's, as found when the tables were as they are.</summary>
+    sealed class FilterMark(int version, bool filters)
     {
         public readonly int Version = version;
-        public readonly List<(int First, int Last)> Rows = rows;
+        public readonly bool Filters = filters;
     }
 
-    static readonly ConditionalWeakTable<Worksheet, FilterRows> filters = new();
+    static readonly ConditionalWeakTable<Worksheet, FilterMark> filters = new();
 
-    /// <summary>The rows below the headings of the filters on a sheet that filter by a column: its own and its tables'.</summary>
-    static List<(int First, int Last)> FilterRowsOf(Worksheet sheet, Tables tables)
+    static bool Filters(Worksheet sheet, Tables tables)
     {
-        var rows = new List<(int First, int Last)>();
         foreach (var section in sheet.Sections)
         {
-            if (section.Name != "autoFilter" || section.Markup is not { } markup)
+            if (section.Name is not ("autoFilter" or "sheetPr") || section.Markup is not { } markup)
                 continue;
             try
             {
                 using var reader = XmlReader.Create(new StringReader(markup), XmlOut.Fragment);
-                string? area = null;
-                var filtering = false;
                 while (reader.Read())
                 {
-                    if (reader.NodeType != XmlNodeType.Element)
-                        continue;
-                    if (reader.Depth == 0 && reader.LocalName == "autoFilter")
-                        area = reader.GetAttribute("ref");
-                    else if (reader.Depth == 1 && reader.LocalName == "filterColumn")
-                        filtering = true;
+                    if (reader.NodeType == XmlNodeType.Element && (reader.Depth == 0 && reader.LocalName == "sheetPr" ? reader.GetAttribute("filterMode") is "1" or "true" : reader.Depth == 1 && reader.LocalName == "filterColumn"))
+                        return true;
                 }
-                if (filtering)
-                    Take(area, rows);
             }
             catch (XmlException)
             {
@@ -435,21 +421,14 @@ static partial class Functions
                 continue;
             try
             {
-                var filter = sheet.Workbook.Package.ReadXml(part).Root?.Elements().FirstOrDefault(element => element.Name.LocalName == "autoFilter");
-                if (filter != null && filter.Elements().Any(element => element.Name.LocalName == "filterColumn"))
-                    Take((string?)filter.Attribute("ref"), rows);
+                if (sheet.Workbook.Package.ReadXml(part).Root?.Elements().FirstOrDefault(element => element.Name.LocalName == "autoFilter")?.Elements().Any(element => element.Name.LocalName == "filterColumn") == true)
+                    return true;
             }
             catch (XmlException)
             {
             }
         }
-        return rows;
-
-        static void Take(string? area, List<(int First, int Last)> rows)
-        {
-            if (area != null && RangeRef.TryParse(area, out var range) && range.LastRow > range.Row)
-                rows.Add((range.Row + 1, range.LastRow));
-        }
+        return false;
     }
 
     /// <summary>

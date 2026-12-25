@@ -48,22 +48,15 @@ static partial class Functions
         return SpecialMath.Flush(quantile * deviation / Math.Sqrt(size));
     }
 
-    /// <summary>The items of a test's range or array argument, the error that stands for it where it is none.</summary>
-    static bool TestItems(ref Args a, int index, out ArrayValue items, out Value failure)
-    {
-        if (!a.E.ToArray(a[index], out items, out failure))
-            return false;
-        return true;
-    }
-
     /// <summary>The numbers of a test's sample: logical values, texts and empty cells do not count, in ranges and in
     /// arrays alike (measured: Z.TEST({3,TRUE,2,6},4) is Z.TEST({3,2,6},4)).</summary>
-    static bool Sample(Evaluator e, ArrayValue items, List<double> numbers, out Value failure)
+    /// <param name="ranges">Whether a range among the items (what OFFSET gives for several rows at once) is passed over; else it is #NUM!.</param>
+    static bool Sample(Evaluator e, ArrayValue items, List<double> numbers, out Value failure, bool ranges = true)
     {
         failure = default;
         for (long i = 0; i < items.Count; i++)
         {
-            var item = e.CountedItem(items.At(i));
+            var item = !ranges && items.At(i).IsReference ? Value.BadNumber : e.CountedItem(items.At(i));
             if (item.IsError)
             {
                 failure = item;
@@ -91,29 +84,44 @@ static partial class Functions
     /// from two ranges or arrays of the same size (measured: a column of four against a row of four), pairs with
     /// anything but two numbers left out. The degrees of freedom follow the observed shape whatever pairs are left:
     /// (rows − 1)·(columns − 1) for a table, one less than the count for a row or a column. An expected value of zero
-    /// is #DIV/0!, one below zero #NUM!.</summary>
+    /// is #DIV/0!, and so are observed or expected values without any number, where numbers that make no pair are 1; one
+    /// below zero is reckoned with, a statistic below zero in the end #NUM! (measured: CHISQ.TEST({1,"a"},{"b",2}) is 1,
+    /// CHISQ.TEST({1,10,1;2,5,1},{1,3,7;1,4,-1}) 8.583401042653362E-05).</summary>
     static Value ChiSquaredTest(ref Args a)
     {
-        if (!TestItems(ref a, 0, out var observed, out var failure) || !TestItems(ref a, 1, out var expected, out failure))
+        if (!a.E.ToItems(a[0], out var observed, out var failure) || !a.E.ToItems(a[1], out var expected, out failure))
             return failure;
         if (observed.Count != expected.Count || observed.Count == 1)
             return Value.NA;
+        // An error among the observed numbers comes before any among the expected ones.
+        var blank = false;
+        foreach (var array in new[] { observed, expected })
+        {
+            var any = false;
+            for (long i = 0; i < array.Count; i++)
+            {
+                if (array.At(i).IsError)
+                    return array.At(i);
+                if (array.At(i).IsReference)
+                    return Value.BadNumber;
+                any |= array.At(i).IsNumber;
+            }
+            blank |= !any;
+        }
+        if (blank)
+            return Value.DivisionByZero;
         var statistic = 0.0;
         for (long i = 0; i < observed.Count; i++)
         {
             var (o, e) = (observed.At(i), expected.At(i));
-            if (o.IsError)
-                return o;
-            if (e.IsError)
-                return e;
             if (!o.IsNumber || !e.IsNumber)
                 continue;
-            if (e.Number < 0)
-                return Value.BadNumber;
             if (e.Number == 0)
                 return Value.DivisionByZero;
             statistic += (o.Number - e.Number) * (o.Number - e.Number) / e.Number;
         }
+        if (statistic < 0)
+            return Value.BadNumber;
         var freedom = observed.Rows == 1 || observed.Columns == 1 ? observed.Count - 1 : (double)(observed.Rows - 1) * (observed.Columns - 1);
         return SpecialMath.Flush(SpecialMath.IncompleteGamma(freedom / 2, statistic / 2).Upper);
     }
@@ -121,11 +129,11 @@ static partial class Functions
     /// <summary>F.TEST: twice the smaller tail of the F distribution at the ratio of the two sample variances.</summary>
     static Value FisherTest(ref Args a)
     {
-        if (!TestItems(ref a, 0, out var one, out var failure) || !TestItems(ref a, 1, out var two, out failure))
+        if (!a.E.ToItems(a[0], out var one, out var failure) || !a.E.ToItems(a[1], out var two, out failure))
             return failure;
         var first = new List<double>();
         var second = new List<double>();
-        if (!Sample(a.E, one, first, out failure) || !Sample(a.E, two, second, out failure))
+        if (!Sample(a.E, one, first, out failure, ranges: false) || !Sample(a.E, two, second, out failure, ranges: false))
             return failure;
         if (first.Count < 2 || second.Count < 2)
             return Value.DivisionByZero;
@@ -145,9 +153,7 @@ static partial class Functions
     static Value StudentTest(ref Args a)
     {
         var (tails, type) = (Arithmetic.Near(a.Number(2)), Arithmetic.Near(a.Number(3)));
-        if (!TestItems(ref a, 0, out var one, out var failure) || !TestItems(ref a, 1, out var two, out failure))
-            return failure;
-        if (a.Failed)
+        if (!a.Items(0, out var one) | !a.Items(1, out var two) || a.Failed)
             return a.Failure;
         if (tails is not (1 or 2) || type is not (1 or 2 or 3))
             return Value.BadNumber;
@@ -164,6 +170,8 @@ static partial class Functions
                     return x;
                 if (y.IsError)
                     return y;
+                if (x.IsReference || y.IsReference)
+                    return Value.BadNumber;
                 if (x.IsNumber && y.IsNumber)
                     differences.Add(x.Number - y.Number);
             }
@@ -180,7 +188,7 @@ static partial class Functions
         {
             var first = new List<double>();
             var second = new List<double>();
-            if (!Sample(a.E, one, first, out failure) || !Sample(a.E, two, second, out failure))
+            if (!Sample(a.E, one, first, out var failure, ranges: false) || !Sample(a.E, two, second, out failure, ranges: false))
                 return failure;
             if (first.Count < 2 || second.Count < 2)
                 return Value.DivisionByZero;
@@ -226,8 +234,15 @@ static partial class Functions
             return a.Failure;
         if (single)
             numbers.Add(first);
-        else if (!TestItems(ref a, 0, out var items, out var failure) || !Sample(a.E, items, numbers, out failure))
-            return failure;
+        // Several rectangles are one sample (measured: Z.TEST((D1:D2,D3),1) is Z.TEST(D1:D3,1)).
+        for (var area = a[0].IsReference ? a[0].Reference : null; area != null; area = area.LastSheet == null ? area.Next : null)
+        {
+            var part = area.Next == null ? area : new Reference(area.Sheet, area.Range);
+            if (!a.E.ToArray(Value.Of(part), out var cells, out var failure) || !Sample(a.E, cells, numbers, out failure))
+                return failure;
+        }
+        if (a[0].IsArray && !Sample(a.E, a[0].Array, numbers, out var bad))
+            return bad;
         if (numbers.Count == 0)
             return Value.NA;
         if (given && deviation <= 0)

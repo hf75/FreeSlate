@@ -52,8 +52,9 @@ static partial class Functions
             var future = a.Number(2);
             if (a.Failed)
                 return a.Failure;
+            // Nothing that becomes nothing grows by 0 (measured: RRI(96,0,0)).
             if (periods <= 0 || present == 0)
-                return Value.BadNumber;
+                return periods > 0 && future == 0 ? Value.Zero : Value.BadNumber;
             var ratio = Arithmetic.Divide(future, present);
             if (ratio < 0 || !double.IsFinite(ratio))
                 return Value.BadNumber;
@@ -100,6 +101,8 @@ static partial class Functions
             case Kind.Missing:
                 failure = Value.NA;
                 return false;
+            case Kind.Empty:
+                return true;
             case Kind.Error:
                 failure = argument;
                 return false;

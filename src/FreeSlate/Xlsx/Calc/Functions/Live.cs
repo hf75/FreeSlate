@@ -12,7 +12,7 @@ static partial class Functions
         Set("RTD", RealTime);
         Set("WEBSERVICE", WebService);
         Set("PY", PythonOf);
-        Set("IMPORTTEXT", ImportText);
+        Set("IMPORTTEXT", ImportText, FunctionFlags.TakesNothing);
         Set("IMPORTCSV", ImportCsv);
     }
 

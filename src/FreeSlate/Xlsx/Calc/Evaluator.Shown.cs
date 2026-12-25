@@ -204,7 +204,7 @@ sealed partial class Evaluator
                     for (var i = 0; i + 1 < written.Length; i++)
                     {
                         if (written[i] is NameNode { Sheet: null } parameter)
-                            (given ??= []).Add((Parameter(parameter.Name), null, true));
+                            (given ??= []).Add((Key(parameter.Name), null, true));
                     }
                     if (written.Length > 0)
                         Shape(written[^1], State.Scalar);
@@ -294,7 +294,7 @@ sealed partial class Evaluator
         {
             var several = Pass(written[i + 1], 'R', state, false);
             if (written[i] is NameNode { Sheet: null } name)
-                (given ??= []).Add((Parameter(name.Name), written[i + 1], several));
+                (given ??= []).Add((Key(name.Name), written[i + 1], several));
         }
         var result = (written.Length & 1) != 0 && Shape(written[^1], state);
         given?.RemoveRange(before, given.Count - before);
@@ -398,7 +398,6 @@ sealed partial class Evaluator
     {
         if (given == null)
             return null;
-        name = Parameter(name);
         for (var i = given.Count - 1; i >= 0; i--)
         {
             if (string.Equals(given[i].Name, name, StringComparison.OrdinalIgnoreCase))
@@ -470,7 +469,7 @@ sealed partial class Evaluator
             case NameNode name:
                 if (Defined(name) is { } defined)
                     return defined.Parts is { } parts && StandsForCells(parts.Root);
-                return name.Sheet == null && Book.Tables[name.Name] != null;
+                return false;
             default:
                 return false;
         }

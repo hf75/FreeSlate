@@ -59,7 +59,7 @@ static partial class Functions
                 return Value.BadValue;
             if (a.Absent(1))
                 return link;
-            var name = a[1];
+            var name = a.E.Spreadable(a[1]);
             return name.Kind is Kind.Empty or Kind.Missing ? Value.Zero : name;
         }, FunctionFlags.TakesErrors);
         Set("FILTERXML", static (ref Args a) => FilteredXml(ref a));

@@ -573,10 +573,14 @@ static partial class Functions
     /// </summary>
     static Value Probability(ref Args a)
     {
-        if (!a.E.ToArray(a[0], out var values, out var failure))
-            return a[0].IsReference && a[0].Reference.Next != null ? Value.BadValue : failure;
-        if (!a.E.ToArray(a[1], out var probabilities, out failure))
-            return a[1].IsReference && a[1].Reference.Next != null ? Value.BadValue : failure;
+        if (a.E.IsNoItem(a[0]) || a[0].IsReference && a[0].Reference.Next != null)
+            a.Fail(Value.BadValue, 0);
+        if (a.E.IsNoItem(a[1]) || a[1].IsReference && a[1].Reference.Next != null)
+            a.Fail(Value.BadValue, 1);
+        if (a.Failed)
+            return a.Failure;
+        if (!a.E.ToArray(a[0], out var values, out var failure) || !a.E.ToArray(a[1], out var probabilities, out failure))
+            return failure;
         if (values.Count != probabilities.Count)
             return Value.NA;
         var lower = a.Number(2);
@@ -584,27 +588,36 @@ static partial class Functions
         if (a.Failed)
             return a.Failure;
         double total = 0, inside = 0;
-        long pairs = 0;
+        // Without a number on one side it is #DIV/0!, with numbers that make no pair #NUM! (measured: PROB({1,"a"},{"b",1},1)).
+        var blank = false;
+        // The first error among the values comes before any among the probabilities (measured: PROB({1,#N/A},{#DIV/0!,0.5},1,2)
+        // is #N/A).
+        foreach (var items in (ReadOnlySpan<ArrayValue>)[values, probabilities])
+        {
+            var any = false;
+            for (long k = 0; k < items.Count; k++)
+            {
+                if (items.At(k) is { IsError: true } wrong)
+                    return wrong;
+                any |= items.At(k).IsNumber || items.At(k).IsReference;
+            }
+            blank |= !any;
+        }
+        if (blank)
+            return Value.DivisionByZero;
         for (long k = 0; k < values.Count; k++)
         {
             var (x, p) = (values.At(k), probabilities.At(k));
-            if (x.IsError)
-                return x;
-            if (p.IsError)
-                return p;
             // A range among the items (what OFFSET gives for several rows at once) is #NUM! on either side (measured:
             // PROB(OFFSET(B1,{0;4},0,4,1),{0.5;0.5},1) and PROB({1;5},OFFSET(B1,{0;4},0,4,1),1)).
             if (x.IsReference || p.IsReference)
                 return Value.BadNumber;
             if (!x.IsNumber || !p.IsNumber)
                 continue;
-            pairs++;
             total += p.Number;
             if (x.Number >= lower && x.Number <= upper)
                 inside += p.Number;
         }
-        if (pairs == 0)
-            return Value.DivisionByZero;
         if (Operators.Round15(total) != 1)
             return Value.BadNumber;
         return Value.Of(inside);

@@ -86,9 +86,9 @@ sealed partial class Evaluator
     bool nested;
 
     /// <summary>
-    /// Whether what cannot be calculated is a function nobody knows: neither Excel's, nor a name's, nor the host's. Where
-    /// the cell has a value from the file it keeps it (the function may be a macro's or an add-in's); a cell without
-    /// one shows #NAME?, as Excel does.
+    /// Whether the formula calls a function nobody knows: neither Excel's, nor a name's, nor the host's. It is #NAME? there
+    /// and the formula goes on, as in Excel (measured: IFERROR(XYZ(1),"caught") is "caught"). Where the cell has a value
+    /// from the file it keeps it (the function may be a macro's or an add-in's); a cell without one shows what comes out.
     /// </summary>
     public bool Unknown;
 
@@ -104,11 +104,14 @@ sealed partial class Evaluator
     /// <summary>The state the function being calculated stands in: what a function that calls a LAMBDA calculates it in.</summary>
     public State Here;
 
+    /// <summary>Whether the function being called is calculated for one item of the arrays among its arguments (set just before the call: a function reads it first).</summary>
+    public bool Lifting;
+
     /// <summary>
-    /// Where the function being called is calculated for one item of the arrays among its arguments: 0 where it is
-    /// not, 1 for the first item, 2 for any other (set just before the call: a function reads it first).
+    /// How many of those calls have used up what they were given: SORT, SORTBY and UNIQUE leave the calls after the first
+    /// that got as far as their array nothing but an empty value in its place (see <see cref="Functions.Left"/>).
     /// </summary>
-    public int Lifting;
+    public int Spent;
 
     /// <summary>The class of the argument the part being calculated is written as (0 for the formula itself): a function asks it before it calculates its own arguments.</summary>
     char slot;
@@ -237,7 +240,7 @@ sealed partial class Evaluator
                             Note(top, value, reference);
                     }
                     if (!value.IsArray)
-                        return Finish(value);
+                        return WantsCells && value.Kind == Kind.Lambda ? value : Finish(value);
                     var array = value.Array;
                     // One value in an array is one value.
                     return array.Count == 1 ? Finish(array.First) : value;
@@ -368,6 +371,7 @@ sealed partial class Evaluator
         {
             case 'v':
             case 'x':
+            case 'c':
                 return state;
             case 'A':
                 return State.Arrays;
@@ -418,10 +422,11 @@ sealed partial class Evaluator
         switch (cls)
         {
             case 'x':
+            case 'c':
                 // ROW, COLUMN, IFERROR and their like give one value here too.
                 if (IsSingle(node))
                     return state switch { State.Scalar or State.Mixed => Act.Cut, State.Placed => Act.Place, _ => Act.Whole };
-                return Act.Refer;
+                return cls == 'x' ? Act.Refer : Act.Whole;
             case 'L':
                 return Act.Lift;
             case 'v':
@@ -461,6 +466,7 @@ sealed partial class Evaluator
         {
             case 'v':
             case 'x':
+            case 'c':
                 return state switch { State.Scalar => Act.Cut, State.Placed => Act.Place, _ => Act.Whole };
             case 'w':
                 return state switch { State.Scalar or State.Mixed => Act.Cut, State.Placed => Act.Place, _ => Act.Whole };
@@ -488,7 +494,9 @@ sealed partial class Evaluator
     /// <summary>
     /// An argument's value in the form its class asks for: one value where the class and the state cut ranges and
     /// arrays to one, an array where the function is to be calculated value by value, a reference where the function
-    /// takes references. <paramref name="rootSlot"/> says that the function is the whole of an array formula.
+    /// takes references. Beside the classes of <see cref="Function.Class"/> there is L, whose ranges are worked on item by
+    /// item, and c, which is x but leaves a cell the cell (see <see cref="FunctionFlags.TakesCells"/>).
+    /// <paramref name="rootSlot"/> says that the function is the whole of an array formula.
     /// </summary>
     public Value Operand(Node node, char cls, State state, bool rootSlot = false)
     {
@@ -505,7 +513,7 @@ sealed partial class Evaluator
         var single = written == Written.Range && node is FunctionNode && ForRange(cls, state, node) == Act.Cut;
         slot = cls;
         var outer = nested;
-        nested |= state != State.Scalar || child != State.Scalar || cls is not ('v' or 'x' or 'V' or 'B' or 'G');
+        nested |= state != State.Scalar || child != State.Scalar || cls is not ('v' or 'x' or 'c' or 'V' or 'B' or 'G');
         var value = Eval(node, child, single);
         nested = outer;
         if (value.Kind is not (Kind.Reference or Kind.Array))
@@ -526,12 +534,13 @@ sealed partial class Evaluator
                     var reference = value.Reference;
                     switch (written == Written.Constant ? ForGiven(cls, state) : ForRange(cls, state, node))
                     {
+                        // What class w asks for is one value too, but the function is told that it comes from a cell.
                         case Act.Cut:
-                            return Intersect(reference);
+                            return cls == 'w' ? Crossing(reference) : Intersect(reference);
                         case Act.Place:
-                            return AtPlace(reference);
+                            return cls == 'w' ? CellAtPlace(reference) : AtPlace(reference);
                         case Act.Lift:
-                            return reference.IsSingleCell ? Calc.Read(reference.Sheet, reference.Range.Row, reference.Range.Column) : ToArray(reference);
+                            return !reference.IsSingleCell ? ToArray(reference) : cls == 'w' ? value : Calc.Read(reference.Sheet, reference.Range.Row, reference.Range.Column);
                         case Act.Refer:
                             return reference.IsSingleCell ? Calc.Read(reference.Sheet, reference.Range.Row, reference.Range.Column) : value;
                         default:
@@ -540,6 +549,8 @@ sealed partial class Evaluator
                 }
             case Kind.Array:
                 {
+                    if (value.Array.IsBeyond)
+                        return Value.BadNumber;
                     if (written == Written.Other)
                         return value;
                     // What a name stands for is cut where a range would be: Excel shows the sign there (=SUM(@Twice+1)).
@@ -620,7 +631,7 @@ sealed partial class Evaluator
         var heldRows = alike ? Math.Max(a?.HeldRows ?? 0, b?.HeldRows ?? 0) : rows;
         var heldColumns = alike ? Math.Max(a?.HeldColumns ?? 0, b?.HeldColumns ?? 0) : columns;
         if ((long)heldRows * heldColumns > ArrayValue.Largest)
-            return Value.BadNumber;
+            return ArrayValue.Beyond(rows, columns);
         var rest = heldRows < rows || heldColumns < columns
             ? Apply(op, a != null ? Plain(a.Rest) : left, b != null ? Plain(b.Rest) : right, last)
             : default;
@@ -683,7 +694,11 @@ sealed partial class Evaluator
         return Value.Of(result);
     }
 
-    /// <summary>The at sign: what follows it as one value. A range is cut to the cell in the formula's row or column, an array to its first value.</summary>
+    /// <summary>
+    /// The at sign: what follows it as one value. A range is cut to the cell in the formula's row or column, which stays a
+    /// cell (measured: ROW(@A1:A5) is the formula's row, ISREF(@A1:A5) TRUE, and SUM(@A1:A5) passes over a text there), an
+    /// array to its first value.
+    /// </summary>
     public Value Single(Node operand, State state)
     {
         while (operand is ParenNode paren)
@@ -701,7 +716,7 @@ sealed partial class Evaluator
             var from = chain.Count;
             for (var next = binary; next != null; next = Below(next))
                 chain.Add(next);
-            var first = Single(chain[^1].Left, state);
+            var first = Spreadable(Single(chain[^1].Left, state));
             for (var i = chain.Count - 1; i >= from; i--)
                 first = Work(chain[i], first, Operand(chain[i].Right, 'v', state), false);
             chain.RemoveRange(from, chain.Count - from);
@@ -709,7 +724,7 @@ sealed partial class Evaluator
         }
         var value = Eval(operand, state, single: Mode == FormulaKind.Plain);
         if (value.IsReference)
-            return Intersect(value.Reference);
+            return Crossing(value.Reference);
         return value.IsArray ? Item(value.Array.First) : value;
     }
 
@@ -760,23 +775,27 @@ sealed partial class Evaluator
         // calculated by place already, where the formula has one cell only, and where a function that gives cells
         // stands for a reference (SUM(INDEX(B1:B3, A1:A3)) is the one cell of each row).
         var lifting = Mode == FormulaKind.Array && state != State.Placed && !Range.IsSingleCell
-                      && !(function.Is(FunctionFlags.Placing) && slot is 'R' or 'x' or 'F' or 'G');
+                      && !(function.Is(FunctionFlags.Placing) && slot is 'R' or 'x' or 'c' or 'F' or 'G');
         for (var i = 0; i < written.Length; i++)
         {
             var cls = function.Class(i);
             var value = function.Is(FunctionFlags.Cube) && written[i] is NameNode { Sheet: null } name && Calc.Cubes.Choice(name.Name) is { } choice ? Value.Of(choice)
-                : Operand(written[i], lifting && cls == 'V' ? 'L' : cls == 'x' && function.Is(FunctionFlags.TakesCells) ? 'R' : cls, cls == 'a' ? Referred(function, state) : state, rootSlot);
+                : Operand(written[i], lifting && cls == 'V' ? 'L' : cls == 'x' && function.Is(FunctionFlags.TakesCells) ? 'c' : cls, cls == 'a' ? Referred(function, state) : state, rootSlot);
             // N, T and the former add-in functions take a value as it comes, and where a formula of the older kind
             // comes to its own one value, an array that comes is no value to them: #VALUE!, before any other
             // argument's error (measured: N(Items) where Items is a name for {1,2,3}, EDATE(Items,1/0)).
             if (cls == 'x' && state == State.Scalar && !nested && value.IsArray && (function.Is(FunctionFlags.AddIn) || function.Name is "N" or "T"))
+                value = Value.BadValue;
+            // Nothing is no array: an argument left empty where a function takes one, or an empty value (measured over
+            // every function: ROWS(+Z99), HSTACK(1,+Z99), INDEX(,1), XMATCH(2,), MAP(,…) are #VALUE!, ROWS(Z99) is 1).
+            if (cls is 'A' or 'a' && value.Kind is Kind.Missing or Kind.Empty && !function.Is(FunctionFlags.TakesNothing))
                 value = Value.BadValue;
             if (Lifted(function, i, value))
                 lift = true;
             arguments[i] = value;
         }
         Here = state;
-        Lifting = 0;
+        Lifting = false;
         var result = lift ? Lift(function, arguments) : Invoke(function, arguments);
         Release(mark);
         return result;
@@ -822,7 +841,7 @@ sealed partial class Evaluator
         if (!alike)
             (heldRows, heldColumns) = (rows, columns);
         if ((long)heldRows * heldColumns > ArrayValue.Largest)
-            return Value.BadNumber;
+            return ArrayValue.Beyond(rows, columns);
         var mark = Mark();
         var items = Rent(operands.Length);
         Value rest = default;
@@ -896,7 +915,9 @@ sealed partial class Evaluator
             for (var i = 0; i < arguments.Length; i++)
                 before[i] = i == first || i > first && arguments[i].Kind == Kind.Error ? Value.Empty : arguments[i];
             var probe = new Args(this, before);
+            var spent = Spent;
             Calculated(function, ref probe);
+            Spent = spent;
             var failure = probe.Failed && probe.FailedAt < first ? probe.Failure : bad;
             Release(mark);
             return failure;
@@ -982,8 +1003,11 @@ sealed partial class Evaluator
         }
         if (!alike)
             (heldRows, heldColumns) = (rows, columns);
+        else if (heldRows == 0 || heldColumns == 0)
+            // The first call is made for an item of its own also where all of them are alike (see Spent).
+            (heldRows, heldColumns) = (1, 1);
         if ((long)heldRows * heldColumns > ArrayValue.Largest)
-            return Value.BadNumber;
+            return ArrayValue.Beyond(rows, columns);
         var mark = Mark();
         var singles = Rent(arguments.Length);
         var keeps = function.Is(FunctionFlags.KeepsReferences);
@@ -993,9 +1017,10 @@ sealed partial class Evaluator
             for (var i = 0; i < arguments.Length; i++)
                 singles[i] = Lifted(function, i, arguments[i]) ? arguments[i].Array.Rest
                     : function.Class(i) == 'w' && arguments[i].IsArray ? arguments[i].Array.First : arguments[i];
-            Lifting = heldRows * heldColumns == 0 ? 1 : 2;
+            (Lifting, Spent) = (true, int.MaxValue);
             rest = Element(Invoke(function, singles), keeps, out _);
         }
+        Spent = 0;
         var result = new ArrayValue(rows, columns, heldRows, heldColumns, rest);
         var held = result.Held;
         var at = 0;
@@ -1016,7 +1041,7 @@ sealed partial class Evaluator
                     // An item that is a reference is one only to the functions that take references.
                     singles[i] = item.IsReference && cls is not ('x' or 'F' or 'G') ? Value.BadValue : item;
                 }
-                Lifting = at == 0 ? 1 : 2;
+                Lifting = true;
                 held[at++] = Element(Invoke(function, singles), keeps, out var reference);
                 if (reference)
                     result.HasReferences = true;
@@ -1064,7 +1089,7 @@ sealed partial class Evaluator
     {
         var name = node.Name;
         Value target;
-        if (Scope.Find(scope, Parameter(name)) is { } local)
+        if (Scope.Find(scope, name) is { } local)
             target = local.Value;
         else if (Book.Names.Find(name, Sheet) is { IsMacro: false } defined)
             target = Named(defined, state);
@@ -1075,7 +1100,8 @@ sealed partial class Evaluator
         else
         {
             Unknown = true;
-            return NotAvailable(name);
+            Missing ??= name;
+            return Value.BadName;
         }
         if (target.IsError)
             return target;
@@ -1154,7 +1180,7 @@ sealed partial class Evaluator
         if (lambda.Named != null)
             lambda = Functions.Named(lambda.Named, arguments.Length);
         if (arguments.Length > lambda.Parameters.Length || arguments.Length < lambda.Required)
-            return Value.BadValue;
+            return Functions.Miscalled(1);
         if (lambdaDepth >= DeepestLambda || !Calc.EnoughStack())
             return Value.BadNumber;
         var bound = lambda.Scope;
@@ -1180,12 +1206,20 @@ sealed partial class Evaluator
     /// <summary>A parameter's name without the prefix files write before it (_xlpm.).</summary>
     public static string Parameter(string name) => name.StartsWith("_xlpm.", StringComparison.OrdinalIgnoreCase) ? name[6..] : name;
 
+    /// <summary>
+    /// What a name LET or LAMBDA gives is looked up by: the name as it is written. Files write a prefix before it where it
+    /// is given and where it is used (another where a parameter may be left out, only where it is given), and without the
+    /// prefix it is another name (measured with files written so: LET(_xlpm.x,1,x+1) is #NAME?, and so is LET(_xlpm.f,…,f(2));
+    /// a file that gives one without the prefix Excel does not open at all).
+    /// </summary>
+    public static string Key(string name) => name.StartsWith("_xlop.", StringComparison.OrdinalIgnoreCase) ? "_xlpm." + name[6..] : name;
+
     // ----------------------------------------------------------------------------------------------------------
     // Names
 
     Value Name(NameNode node, State state)
     {
-        if (node.Sheet == null && scope != null && Scope.Find(scope, Parameter(node.Name)) is { } local)
+        if (node.Sheet == null && scope != null && Scope.Find(scope, node.Name) is { } local)
             return local.Value;
         Worksheet? owner = Sheet;
         if (node.Sheet != null)
@@ -1199,11 +1233,11 @@ sealed partial class Evaluator
         }
         if (Book.Names.Find(node.Name, owner) is { } defined)
             return Named(defined, state);
-        // A table's name alone stands for the table's rows of data.
-        if (node.Sheet == null && Book.Tables[node.Name] is { } table)
-            return new StructuredReference { Table = table.Name }.Resolve(this);
-        // A function's name alone is the function as a value (GROUPBY(A2:A9, B2:B9, SUM); files write _xleta.SUM).
-        if (node.Sheet == null && Functions.Named(node.Name) is { } function)
+        // A table's name alone, which users write for its rows of data, is Sales[] in files, and Sales there a name nobody
+        // has defined (measured with a file written so: SUM(Sales) is #NAME?, ISREF(Sales) FALSE).
+        // A function's name alone is the function as a value (GROUPBY(A2:A9, B2:B9, SUM)). Files write _xleta.SUM; without the
+        // prefix it is a name like any other (measured with a file written so: TYPE(SUM) is 16, ERROR.TYPE(SUM) 5).
+        if (node.Sheet == null && node.Name.StartsWith("_xleta.", StringComparison.OrdinalIgnoreCase) && Functions.Named(node.Name) is { } function)
             return Value.Of(function);
         return Value.BadName;
     }

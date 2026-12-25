@@ -45,7 +45,8 @@ static partial class Functions
         Set("NOW", static (ref Args a) => a.E.Calc.Pinned ? a.E.NotAvailable("the time of day") : DateSerial.FromDateTime(a.E.Calc.Now, a.E.Calc.Date1904));
         Set("WEEKDAY", static (ref Args a) =>
         {
-            var type = a.Has(1) ? a.Near(1) : 1;
+            // Left empty between commas the type is 0, which is none (measured: WEEKDAY(45000,) is #NUM!).
+            var type = a.Near(1, 1);
             if (Seconds(ref a, 0) is not { } moment)
                 return a.Failure;
             var day = (int)(moment / 86400);

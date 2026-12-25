@@ -140,50 +140,56 @@ sealed partial class Evaluator
     /// single column the cell in the formula's row, of a single row the cell in the formula's column, of a block the
     /// cell in both; #VALUE! where the formula's row or column does not cross the range.
     /// </summary>
-    public Value Intersect(Reference reference)
+    public Value Intersect(Reference reference) =>
+        Crosses(reference, out var row, out var column, out var failure) ? Calc.Read(reference.Sheet, row, column) : failure;
+
+    /// <summary>The cell itself that <see cref="Intersect"/> reads, a reference to it.</summary>
+    public Value Crossing(Reference reference) =>
+        !Crosses(reference, out var row, out var column, out var failure) ? failure
+        : Value.Of(reference.IsSingleCell ? reference : new Reference(reference.Sheet, new RangeRef(row, column, row, column)));
+
+    bool Crosses(Reference reference, out int row, out int column, out Value failure)
     {
-        if (reference.Next != null)
-            return Value.BadValue;
-        if (reference.LastSheet != null)
-            return Value.BadReference;
+        (row, column, failure) = (0, 0, default);
+        if (!reference.IsSimple)
+        {
+            failure = reference.Next != null ? Value.BadValue : Value.BadReference;
+            return false;
+        }
         var range = reference.Range;
-        int row, column;
         if (range.IsSingleCell)
             (row, column) = (range.Row, range.Column);
-        else if (range.Column == range.LastColumn)
-        {
-            if (Row < range.Row || Row > range.LastRow)
-                return Value.BadValue;
-            (row, column) = (Row, range.Column);
-        }
-        else if (range.Row == range.LastRow)
-        {
-            if (Column < range.Column || Column > range.LastColumn)
-                return Value.BadValue;
-            (row, column) = (range.Row, Column);
-        }
         else
         {
-            if (!range.Contains(Row, Column))
-                return Value.BadValue;
-            (row, column) = (Row, Column);
+            (row, column) = (range.Row == range.LastRow ? range.Row : Row, range.Column == range.LastColumn ? range.Column : Column);
+            if (!range.Contains(row, column))
+            {
+                failure = Value.BadValue;
+                return false;
+            }
         }
-        return Calc.Read(reference.Sheet, row, column);
+        return true;
     }
 
     /// <summary>In an array formula: the cell of a range at the place the cell being calculated has in the formula's own range; a single row or column serves every place.</summary>
     Value AtPlace(Reference reference)
     {
+        var cell = CellAtPlace(reference);
+        return cell.IsReference ? One(cell) : cell;
+    }
+
+    /// <summary>The cell itself that <see cref="AtPlace"/> reads, a reference to it.</summary>
+    Value CellAtPlace(Reference reference)
+    {
         if (!reference.IsSimple)
             return reference.Next != null ? Value.BadValue : Value.BadReference;
         var range = reference.Range;
-        if (!range.IsSingleCell)
-            Placed = true;
-        var row = range.Rows == 1 ? 0 : PlaceRow;
-        var column = range.Columns == 1 ? 0 : PlaceColumn;
-        if (row >= range.Rows || column >= range.Columns)
-            return Value.NA;
-        return Calc.Read(reference.Sheet, range.Row + row, range.Column + column);
+        if (range.IsSingleCell)
+            return Value.Of(reference);
+        Placed = true;
+        var row = range.Row + (range.Rows == 1 ? 0 : PlaceRow);
+        var column = range.Column + (range.Columns == 1 ? 0 : PlaceColumn);
+        return range.Contains(row, column) ? Value.Of(new Reference(reference.Sheet, new RangeRef(row, column, row, column))) : Value.NA;
     }
 
     /// <summary>
@@ -353,6 +359,9 @@ sealed partial class Evaluator
 
         /// <summary>Of the texts and logical values <see cref="All"/> counts those in arrays do not count.</summary>
         NotItems = 16,
+
+        /// <summary>Of the logical values <see cref="All"/> counts those in arrays do not count, the texts there do (AVERAGEA).</summary>
+        NotLogicalItems = 32,
     }
 
     struct Walk<T>
@@ -365,9 +374,10 @@ sealed partial class Evaluator
 
     /// <summary>
     /// Goes through the numbers a function of numbers is given (SUM, AVERAGE, STDEV), the way Excel counts them: a
-    /// number, a logical value or a text written as an argument counts (the text must read as a number); in a range
-    /// or an array only numbers count, texts, logical values and empty cells are passed over. An error value anywhere
-    /// ends the walk: false, with the error.
+    /// number, a logical value or a text written as an argument counts (the text must read as a number), and so does
+    /// an empty value, as zero (measured: what VLOOKUP finds in an empty cell, +Z99, IFERROR(Z99,1)); in a range or an
+    /// array only numbers count, texts, logical values and empty cells are passed over. An error value anywhere ends
+    /// the walk: false, with the error.
     /// </summary>
     public bool EachNumber<T>(ReadOnlySpan<Value> arguments, ref T state, Taker<T> take, Counting how, out Value failure)
     {
@@ -397,7 +407,7 @@ sealed partial class Evaluator
                 walk.Take(ref walk.State, value.Number);
                 return true;
             case Kind.Logical:
-                if (direct || itemsCount || (walk.How & (Counting.All | Counting.NotItems)) == Counting.All)
+                if (direct || itemsCount || (walk.How & (Counting.All | Counting.NotItems | Counting.NotLogicalItems)) == Counting.All)
                     walk.Take(ref walk.State, value.Number);
                 return true;
             case Kind.Text:
@@ -418,6 +428,9 @@ sealed partial class Evaluator
                 // An argument left empty between two commas counts as zero.
                 if ((walk.How & Counting.SkipMissing) == 0)
                     walk.Take(ref walk.State, 0);
+                return true;
+            case Kind.Empty when direct:
+                walk.Take(ref walk.State, 0);
                 return true;
             case Kind.Error:
                 if ((walk.How & Counting.SkipErrors) != 0)
@@ -533,6 +546,27 @@ sealed partial class Evaluator
                 return true;
         }
     }
+
+    /// <summary>
+    /// The same for the functions that hold the items of arrays against one another (SUMPRODUCT, CORREL, F.TEST): an
+    /// argument left empty, an empty value and a single empty cell are no array to them but #VALUE! (measured:
+    /// SUMPRODUCT(Z99,5), SUMPRODUCT(5,), CORREL(Z99,Z98)), where several empty cells are one without numbers.
+    /// </summary>
+    public bool ToItems(in Value value, out ArrayValue array, out Value failure)
+    {
+        if (!IsNoItem(value))
+            return ToArray(value, out array, out failure);
+        (array, failure) = (null!, Value.BadValue);
+        return false;
+    }
+
+    /// <summary>Whether a value is nothing at all: an argument left empty, an empty value or a single empty cell.</summary>
+    public bool IsNoItem(in Value value) => value.Kind switch
+    {
+        Kind.Missing or Kind.Empty => true,
+        Kind.Reference when value.Reference.IsSingleCell => Calc.Read(value.Reference.Sheet, value.Reference.Range.Row, value.Reference.Range.Column).Kind == Kind.Empty,
+        _ => false,
+    };
 
     /// <summary>The number of rows and columns of what a function was given: of a range, an array, or one for a single value.</summary>
     public static (int Rows, int Columns) Shape(in Value value) => value.Kind switch

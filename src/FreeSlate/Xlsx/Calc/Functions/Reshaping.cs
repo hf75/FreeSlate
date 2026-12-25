@@ -15,7 +15,7 @@ static partial class Functions
         Set("CHOOSECOLS", static (ref Args a) => Choose(ref a, rows: false));
         // EXPAND, WRAPROWS and WRAPCOLS pad with an error only where something is padded (measured: EXPAND(A1:B2,2,2,1/0)
         // is A1:B2 as it is).
-        Set("EXPAND", Expand, FunctionFlags.TakesErrors);
+        Set("EXPAND", Expand, FunctionFlags.TakesErrors | FunctionFlags.TakesNothing);
         Set("HSTACK", static (ref Args a) => Stack(ref a, across: true));
         Set("VSTACK", static (ref Args a) => Stack(ref a, across: false));
         Set("TOCOL", static (ref Args a) => Flatten(ref a, column: true));
@@ -241,11 +241,11 @@ static partial class Functions
     /// EXPAND(array, rows, columns, pad): the array made larger, the new items the pad value (#N/A where none is given,
     /// empty where it was left empty or is an empty cell: ISBLANK is TRUE for them). Sizes are cut toward zero; a size
     /// smaller than the array's is #VALUE!, more rows than a sheet has #NUM!. A pad value that is several values is
-    /// #VALUE! (measured).
+    /// #VALUE!, and an array left empty one empty item (measured).
     /// </summary>
     static Value Expand(ref Args a)
     {
-        if (!Source(a.E, a[0], Value.BadReference, out var block, out var failure))
+        if (!Source(a.E, a[0].IsMissing ? OneItem(Value.Empty) : a[0], Value.BadReference, out var block, out var failure))
             return failure;
         var rows = a.Has(1) ? Math.Truncate(a.Number(1)) : block.Rows;
         var columns = a.Has(2) ? Math.Truncate(a.Number(2)) : block.Columns;
@@ -400,10 +400,13 @@ static partial class Functions
     /// <summary>
     /// WRAPROWS and WRAPCOLS(vector, count, pad): the items of a row or column laid out so many to a row (column), the
     /// last one padded with the pad value (#N/A where none is given); fewer items than the count make one line of
-    /// them. The count is cut toward zero; below 1 it is #NUM!. Several rows and columns at once are #VALUE!.
+    /// them. The count is cut toward zero; below 1 it is #NUM!. Several rows and columns at once are #VALUE!, and so is
+    /// one empty cell before the count is looked at (measured: WRAPROWS(Z99,1/0)), where several are items.
     /// </summary>
     static Value Wrap(ref Args a, bool rows)
     {
+        if (a.E.IsNoItem(a[0]))
+            return Value.BadValue;
         if (!Source(a.E, a[0], Value.BadReference, out var block, out var failure))
             return failure;
         var count = Math.Truncate(a.Number(1));

@@ -29,6 +29,7 @@ sealed class RichStructure
     public static readonly RichStructure LocalPicture = new(LocalImageType, [new(LocalImage, "i"), new(CalcOrigin, "i")]);
     public static readonly RichStructure DescribedPicture = new(LocalImageType, [new(LocalImage, "i"), new(CalcOrigin, "i"), new(Description, "s")]);
     public static readonly RichStructure PythonObject = new(PythonType, [new(PythonText, "s"), new("Python_type", "s"), new(PythonClass, "s")]);
+    public static readonly RichStructure ArgumentError = new(ErrorType, [new("errorType", "i"), new("argument", "i"), new("subType", "i")]);
     public static readonly RichStructure FieldError = new(ErrorType, [new("errorType", "i"), new("field", "s"), new("subType", "i")]);
 
     readonly Dictionary<string, int> places;

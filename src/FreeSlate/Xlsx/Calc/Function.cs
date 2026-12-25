@@ -62,6 +62,12 @@ enum FunctionFlags : ushort
     /// a picture or a link is #VALUE!, given alone, in a range or in an array.
     /// </summary>
     TakesRich = 2048,
+
+    /// <summary>
+    /// The function says itself what nothing given for an array means to it, an argument left empty or an empty value:
+    /// one empty item to SORT, what is done where it is left out to GROUPBY; to every other it is no array, #VALUE!.
+    /// </summary>
+    TakesNothing = 8192,
 }
 
 /// <summary>A worksheet function calculated from its arguments' values.</summary>
@@ -372,6 +378,18 @@ ref struct Args
         }
     }
 
+    /// <summary>
+    /// An argument as the array of its items (see <see cref="Evaluator.ToItems"/>); false, and the arguments failed at
+    /// its place, where it is none.
+    /// </summary>
+    public bool Items(int index, out ArrayValue array)
+    {
+        if (E.ToItems(this[index], out array, out var failure))
+            return true;
+        Fail(failure, index);
+        return false;
+    }
+
     /// <summary>Whether an argument was written and not left empty.</summary>
     public readonly bool Has(int index) => index < values.Length && values[index].Kind != Kind.Missing;
 
@@ -389,7 +407,7 @@ ref struct Args
     }
 
     /// <summary>Notes that an argument could not be read: of several the one written first counts, and any of them before what the calculation finds wrong.</summary>
-    void Fail(in Value failure, int index)
+    public void Fail(in Value failure, int index)
     {
         if (!Failed || strict == null && index < FailedAt)
             (Failed, Failure, FailedAt) = (true, failure, index);

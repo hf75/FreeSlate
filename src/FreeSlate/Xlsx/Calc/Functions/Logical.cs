@@ -28,20 +28,26 @@ static partial class Functions
         Set("FALSE", static (ref Args a) => Value.False);
     }
 
-    /// <summary>An argument IF or CHOOSE gives back: as it is, a reference still a reference; an argument left empty is an empty value.</summary>
+    /// <summary>
+    /// An argument IF or CHOOSE gives back: as it is, a reference still a reference, and one left empty still left empty
+    /// (measured: PRODUCT(IF(TRUE,),5) is 5 as PRODUCT(,5) is, EDATE(45000,IF(TRUE,)) #N/A, SORT({3;1;2},,IF(TRUE,)) sorts
+    /// upwards).
+    /// </summary>
     static Value Branch(Evaluator e, Node node, State state, bool rootSlot)
     {
         var value = e.Operand(node, 'R', state, rootSlot);
         // The cells of several sheets are nothing IF can give back.
         if (value.IsReference && value.Reference.LastSheet != null)
             return Value.BadValue;
-        return value.IsMissing ? Value.Empty : value;
+        return value;
     }
 
     /// <summary>
     /// IF(condition, then, else). With one condition only the chosen argument is calculated and given back as it is
     /// (a range stays a range). With an array of conditions the result is an array chosen place by place; but where
-    /// the result is cut to one value anyway (an older formula's cell), the first condition alone decides.
+    /// the result is cut to one value anyway (an older formula's cell), the first condition alone decides. Chosen place by
+    /// place, by any of the functions here, nothing is 0 (measured: IF({1,0},Z99,2)&"|" is "0|" and "2|", and AVERAGE
+    /// counts such a 0), where chosen alone it stays what it is.
     /// </summary>
     static Value If(Evaluator e, FunctionNode node, State state, bool single)
     {
@@ -67,8 +73,11 @@ static partial class Functions
         ];
         var nothing = 0;
         return e.Broadcast(operands, ref nothing, static (Evaluator e, ref int _, ReadOnlySpan<Value> items) =>
-            !e.ToLogical(items[0], out var truth, out var failure) ? failure : truth ? items[1] : items[2]);
+            !e.ToLogical(items[0], out var truth, out var failure) ? failure : Something(truth ? items[1] : items[2]));
     }
+
+    /// <summary>An item chosen for one place of several: nothing is 0 there.</summary>
+    static Value Something(in Value item) => item.Kind is Kind.Empty or Kind.Missing ? Value.Zero : item;
 
     /// <summary>Whether an array of conditions has true ones and false ones (what cannot be read as a condition counts as both).</summary>
     static (bool True, bool False) Mixture(Evaluator e, ArrayValue conditions)
@@ -106,21 +115,25 @@ static partial class Functions
         {
             if (value.IsError && (!onlyNotAvailable || value.Error == CellError.NotAvailable))
                 return Branch(e, written[1], state, rootSlot);
-            return value.IsMissing ? Value.Empty : value;
+            return value;
         }
         var array = value.Array;
         var failed = !array.IsDense && Caught(array.Rest, onlyNotAvailable);
+        var holes = !array.IsDense && array.Rest.IsEmpty;
         foreach (ref readonly var item in array.Held)
         {
             if (failed)
                 break;
             failed = Caught(item, onlyNotAvailable);
+            holes |= item.IsEmpty;
         }
-        if (!failed)
+        if (!failed && !holes)
             return value;
-        Span<Value> operands = [value, e.Spreadable(Branch(e, written[1], state, rootSlot))];
+        // The other argument is calculated only where a value failed; an empty item is 0 either way (measured:
+        // IFERROR(Z98:Z99,1)&"|" is "0|" twice).
+        Span<Value> operands = [value, failed ? e.Spreadable(Branch(e, written[1], state, rootSlot)) : Value.Zero];
         return e.Broadcast(operands, ref onlyNotAvailable, static (Evaluator _, ref bool only, ReadOnlySpan<Value> items) =>
-            Caught(items[0], only) ? items[1] : items[0]);
+            Something(Caught(items[0], only) ? items[1] : items[0]));
 
         static bool Caught(in Value item, bool onlyNotAvailable) => item.IsError && (!onlyNotAvailable || item.Error == CellError.NotAvailable);
     }
@@ -152,11 +165,14 @@ static partial class Functions
             if (!e.ToNumber(items[0], out var number, out var failure))
                 return failure;
             var chosen = Evaluator.Whole(number);
-            return chosen < 1 || chosen >= items.Length ? Value.BadValue : items[chosen];
+            return chosen < 1 || chosen >= items.Length ? Value.BadValue : Something(items[chosen]);
         });
     }
 
-    /// <summary>IFS(condition, value, condition, value, …): the value after the first condition that is true; #N/A where none is.</summary>
+    /// <summary>
+    /// IFS(condition, value, condition, value, …): the value after the first condition that is true; #N/A where none is.
+    /// One left empty is 0, to SWITCH too (measured: PRODUCT(IFS(TRUE,),5) is 0 where PRODUCT(IF(TRUE,),5) is 5).
+    /// </summary>
     static Value Ifs(Evaluator e, FunctionNode node, State state, bool single)
     {
         var written = node.Arguments;
@@ -183,7 +199,7 @@ static partial class Functions
                         if (!e.ToLogical(items[k], out var truth, out var failure))
                             return failure;
                         if (truth)
-                            return items[k + 1];
+                            return Something(items[k + 1]);
                     }
                     return Value.NA;
                 });
@@ -191,10 +207,13 @@ static partial class Functions
             if (!e.ToLogical(condition, out var chosen, out var bad))
                 return bad;
             if (chosen)
-                return Branch(e, written[i + 1], state, rootSlot);
+                return Written(Branch(e, written[i + 1], state, rootSlot));
         }
         return Value.NA;
     }
+
+    /// <summary>What IFS and SWITCH choose: 0 where it is nothing; an empty cell stays the cell (measured: ISBLANK(IFS(TRUE,Z99)) is TRUE, ISBLANK(IFS(TRUE,+Z99)) FALSE).</summary>
+    static Value Written(in Value chosen) => Something(chosen);
 
     /// <summary>SWITCH(value, case, result, case, result, …, otherwise): the result after the first case equal to the value.</summary>
     static Value Switch(Evaluator e, FunctionNode node, State state, bool single)
@@ -212,9 +231,7 @@ static partial class Functions
         {
             if (value.IsError)
                 return value;
-            // A number that counts as nothing is zero here, as the value and as a case (measured: SWITCH(EXP(-740),0,"zero") finds its case).
-            if (value.Kind == Kind.Number && Arithmetic.IsNothing(value.Number))
-                value = Value.Zero;
+            value = Plain(value);
             var plain = true;
             for (var i = 0; i < cases && plain; i++)
             {
@@ -226,13 +243,11 @@ static partial class Functions
                 }
                 if (candidate.IsError)
                     return candidate;
-                if (candidate.Kind == Kind.Number && Arithmetic.IsNothing(candidate.Number))
-                    candidate = Value.Zero;
-                if (e.Same(value, candidate))
-                    return Branch(e, written[2 + 2 * i], state, rootSlot);
+                if (e.Same(value, Plain(candidate)))
+                    return Written(Branch(e, written[2 + 2 * i], state, rootSlot));
             }
             if (plain)
-                return fallback != null ? Branch(e, fallback, state, rootSlot) : Value.NA;
+                return fallback != null ? Written(Branch(e, fallback, state, rootSlot)) : Value.NA;
         }
         // Place by place: every case and result is needed.
         var operands = new Value[written.Length + (fallback == null ? 1 : 0)];
@@ -252,11 +267,17 @@ static partial class Functions
             {
                 if (items[k].IsError)
                     return items[k];
-                if (e.Same(items[0], items[k]))
-                    return items[k + 1];
+                if (e.Same(Plain(items[0]), Plain(items[k])))
+                    return Something(items[k + 1]);
             }
-            return items[^1];
+            return Something(items[^1]);
         });
+
+        // A number that counts as nothing is zero here, as the value and as a case (measured: SWITCH(EXP(-740),0,"zero")
+        // finds its case), and so is nothing at all, which is neither an empty text nor FALSE (measured: SWITCH(Z99,"",1,0,2)
+        // is 2, SWITCH("",Z99,1,2) 2).
+        static Value Plain(in Value value) =>
+            value.Kind is Kind.Empty or Kind.Missing || value.Kind == Kind.Number && Arithmetic.IsNothing(value.Number) ? Value.Zero : value;
     }
 
     /// <summary>LET(name, value, name, value, …, calculation): the calculation's result with the names standing for their values.</summary>
@@ -273,7 +294,7 @@ static partial class Functions
                 // A name's value is calculated with the names before it in reach.
                 if (written[i] is not NameNode { Sheet: null } name)
                     return Value.BadValue;
-                e.Push(Evaluator.Parameter(name.Name), e.Operand(written[i + 1], 'R', state));
+                e.Push(Evaluator.Key(name.Name), e.Operand(written[i + 1], 'R', state));
             }
             return e.Eval(written[^1], state, single);
         }
@@ -296,8 +317,7 @@ static partial class Functions
             // A parameter that may be left out is written in brackets; files give it a prefix of its own instead.
             var (name, optional) = written[i] switch
             {
-                NameNode { Sheet: null } plain when plain.Name.StartsWith("_xlop.", StringComparison.OrdinalIgnoreCase) => (plain.Name[6..], true),
-                NameNode { Sheet: null } plain => (Evaluator.Parameter(plain.Name), false),
+                NameNode { Sheet: null } plain => (Evaluator.Key(plain.Name), plain.Name.StartsWith("_xlop.", StringComparison.OrdinalIgnoreCase)),
                 TableRefNode { Table: null or "" } typed when typed.Specifier is ['[', .. var inner, ']'] && inner.Length > 0 && inner.AsSpan().IndexOfAny(" []#@,") < 0
                     => (inner, true),
                 _ => (null, false),
@@ -314,8 +334,9 @@ static partial class Functions
 
     /// <summary>
     /// How many true and false values AND, OR and XOR are given. A logical value, a number, and a text that is the
-    /// word for TRUE or FALSE count where written as an argument; in ranges and arrays only logical values and
-    /// numbers count. Null (and the arguments failed) for an error value, and where nothing counts at all.
+    /// word for TRUE or FALSE count where written as an argument, and an empty value there is FALSE (measured:
+    /// AND(TRUE,+Z99), AND(TRUE,VLOOKUP(…)) of an empty cell); in ranges and arrays only logical values and numbers
+    /// count. Null (and the arguments failed) for an error value, and where nothing counts at all.
     /// </summary>
     static (int True, int False)? Truths(ref Args a)
     {
@@ -330,6 +351,7 @@ static partial class Functions
                     tally.Add(!Arithmetic.IsNothing(value.Number));
                     break;
                 case Kind.Missing:
+                case Kind.Empty:
                     tally.Add(false);
                     break;
                 case Kind.Text:

@@ -181,8 +181,10 @@ static partial class Functions
     /// with the secant method: from the guess and a second rate 0.001 below it where the sum is positive there, above
     /// it where it is not, each next rate is where the line through the last two sums crosses zero. It stops at a rate
     /// that moved less than 1E-7 and whose sum is within 1E-7 of zero. After 200 steps it takes the last rate if that
-    /// moved less than 1E-7 and its sum is within 1E-4 of zero, and fails otherwise; it fails too where a rate comes to
-    /// -100% or less or the sum cannot be calculated. Where the answer is zero the sums near it are lost in rounding,
+    /// moved less than 1E-7 and its sum is within 1E-4 of zero, and fails otherwise; it fails too where the sum cannot be
+    /// calculated or the rate found is -99.99999% or less, though it may go below that on the way (measured: RATE(10,0,1000,-1)
+    /// finds its rate so). Where two sums are the same, the earlier rate is moved up by 0.001 and its sum taken anew.
+    /// Where the answer is zero the sums near it are lost in rounding,
     /// and Excel's answers there are some rate within about 1E-8 of zero: these are met only where every digit of
     /// every step is calculated as Excel does.
     /// </summary>
@@ -194,14 +196,21 @@ static partial class Functions
         var now = Balance(rate, periods, payment, present, future, beginning);
         for (var step = 1; ; step++)
         {
+            if (now == before)
+            {
+                previous += 0.001;
+                before = Balance(previous, periods, payment, present, future, beginning);
+            }
             var next = rate - now * (rate - previous) / (now - before);
-            if (!double.IsFinite(next) || next <= -1)
+            if (!double.IsFinite(next))
                 return null;
             var after = Balance(next, periods, payment, present, future, beginning);
-            if (Math.Abs(next - rate) < 1E-7 && Math.Abs(after) < 1E-7)
-                return next;
+            if (double.IsNaN(after))
+                return null;
+            if (Math.Abs(next - rate) < 1E-7 && Math.Abs(after) < (step == 200 ? 1E-4 : 1E-7))
+                return next > -0.9999999 ? next : null;
             if (step == 200)
-                return Math.Abs(next - rate) < 1E-7 && Math.Abs(after) < 1E-4 ? next : null;
+                return null;
             (previous, before, rate, now) = (rate, now, next, after);
         }
     }

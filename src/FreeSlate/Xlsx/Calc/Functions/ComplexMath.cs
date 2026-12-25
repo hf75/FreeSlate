@@ -118,44 +118,6 @@ static class ComplexMath
         return Math.ScaleB(m.High, k);
     }
 
-    /// <summary>e^x − 1, also where x is near zero.</summary>
-    public static double ExpMinusOne(double x)
-    {
-        if (double.IsNaN(x) || x == 0)
-            return x;
-        if (x > 709.782712893384)
-            return double.PositiveInfinity;
-        if (x < -40)
-            return -1;
-        if (Math.Abs(x) < 0.25)
-        {
-            var p = new Pair(x, 0);
-            var term = p;
-            var sum = p;
-            for (var n = 2; n < 40; n++)
-            {
-                term = Divide(Multiply(term, p), n);
-                sum = Add(sum, term);
-                if (Math.Abs(term.High) <= 1e-34 * Math.Abs(sum.High))
-                    break;
-            }
-            return sum.High;
-        }
-        var m = Exp(x, out var k);
-        return Add(Scale(m, k), new Pair(-1, 0)).High;
-    }
-
-    /// <summary>y·e^a/2, without the overflow of e^a on the way.</summary>
-    public static double HalfExpTimes(double a, double y)
-    {
-        if (double.IsNaN(a) || double.IsNaN(y))
-            return double.NaN;
-        if (a > 1500)
-            return y == 0 ? 0 : y * double.PositiveInfinity;
-        var m = Exp(a, out var k);
-        return Math.ScaleB(Multiply(m, y).High, k - 1);
-    }
-
     /// <summary>The natural logarithm of a positive number.</summary>
     public static double Log(double x)
     {
@@ -299,75 +261,5 @@ static class ComplexMath
         // d = atan((w·cos y − sin y)/(cos y + w·sin y)); d is about a step of y, so its arc tangent is d itself.
         var d = Divide(Subtract(Multiply(w, c), s), Add(c, Multiply(w, s)));
         return Add(y, d);
-    }
-
-    /// <summary>The hyperbolic sine.</summary>
-    public static double Sinh(double x)
-    {
-        var a = Math.Abs(x);
-        if (double.IsNaN(x) || a < 1.4901161193847656E-08)
-            return x;
-        double v;
-        if (a < 0.5)
-        {
-            var p = new Pair(a, 0);
-            var p2 = Multiply(p, p);
-            var term = p;
-            var sum = p;
-            for (var n = 2; n < 60; n += 2)
-            {
-                term = Divide(Multiply(term, p2), n * (n + 1));
-                sum = Add(sum, term);
-                if (Math.Abs(term.High) <= 1e-34 * sum.High)
-                    break;
-            }
-            v = sum.High;
-        }
-        else if (a > 711)
-            v = double.PositiveInfinity;
-        else
-        {
-            var m = Exp(a, out var k);
-            if (a > 40)
-                v = Math.ScaleB(m.High, k - 1);
-            else
-            {
-                var e = Scale(m, k);
-                v = Scale(Subtract(e, Divide(new Pair(1, 0), e)), -1).High;
-            }
-        }
-        return x < 0 ? -v : v;
-    }
-
-    /// <summary>The hyperbolic cosine.</summary>
-    public static double Cosh(double x)
-    {
-        var a = Math.Abs(x);
-        if (double.IsNaN(x))
-            return x;
-        if (a < 1.4901161193847656E-08)
-            return 1;
-        if (a < 0.5)
-        {
-            var p = new Pair(a, 0);
-            var p2 = Multiply(p, p);
-            var term = new Pair(1, 0);
-            var sum = term;
-            for (var n = 1; n < 60; n += 2)
-            {
-                term = Divide(Multiply(term, p2), n * (n + 1));
-                sum = Add(sum, term);
-                if (Math.Abs(term.High) <= 1e-34)
-                    break;
-            }
-            return sum.High;
-        }
-        if (a > 711)
-            return double.PositiveInfinity;
-        var m = Exp(a, out var k);
-        if (a > 40)
-            return Math.ScaleB(m.High, k - 1);
-        var e = Scale(m, k);
-        return Scale(Add(e, Divide(new Pair(1, 0), e)), -1).High;
     }
 }

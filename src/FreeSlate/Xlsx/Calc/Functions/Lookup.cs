@@ -46,6 +46,12 @@ readonly struct Block
 
     public bool IsRange => sheet != null;
 
+    /// <summary>
+    /// An item as MAP, REDUCE and SCAN hand it to their function: the cell itself where the block is a range (measured:
+    /// MAP(A1:A3,LAMBDA(v,ROW(v))) is 1, 2, 3, and ISBLANK(v) is TRUE for an empty one), its value in an array.
+    /// </summary>
+    public Value Handed(int row, int column) => Cells(row, column, row, column) is { } cell ? Value.Of(cell) : array![row, column];
+
     /// <summary>A range, an array or a single value as a block; false with the error where it is none (several rectangles, an error value).</summary>
     public static bool From(Evaluator e, in Value value, out Block block, out Value failure)
     {
@@ -181,8 +187,10 @@ static partial class Functions
             a[0].IsReference ? a[0].Reference.LastSheet != null ? Value.BadValue : a[0].Reference.Areas : a[0].IsError ? a[0] : Value.BadValue);
         Set("TRANSPOSE", static (ref Args a) =>
         {
+            // One value turned is an array too, of one item (measured: SUMPRODUCT(TRANSPOSE(Z99),5) is 0, where
+            // SUMPRODUCT(Z99,5) has no array).
             if (!a[0].IsArray)
-                return a[0].IsReference ? a.E.One(a[0]) : a[0];
+                return a[0].IsError ? a[0] : OneItem(a[0].IsReference ? a.E.One(a[0]) : a[0].IsMissing ? Value.Empty : a[0]);
             var source = a[0].Array;
             if (source.Count > ArrayValue.Largest)
                 return Value.BadNumber;
@@ -517,29 +525,38 @@ static partial class Functions
         return found < 0 ? Value.NA : found + 1;
     }
 
-    /// <summary>VLOOKUP and HLOOKUP: the value in a column (row) of a table, in the row (column) where the first column (row) holds the value looked up.</summary>
+    /// <summary>
+    /// VLOOKUP and HLOOKUP: the value in a column (row) of a table, in the row (column) where the first column (row) holds
+    /// the value looked up. Where the number of the column comes from makes a difference (measured): a value, written or
+    /// calculated, is read with the other arguments, and a text that is no number is #VALUE! whether or not anything is
+    /// found; a cell or the items of an array are only looked at once the row is found, and what is no number there, an
+    /// error too, is #REF!. A number below 1 is #VALUE! with a reason of its own beside it, one beyond the table #REF!.
+    /// </summary>
     static Value TableLookup(ref Args a, bool vertical)
     {
         ref readonly var lookup = ref a[0];
+        ref readonly var place = ref a[2];
+        var given = place.Kind is not (Kind.Reference or Kind.Array);
+        var index = given ? a.Near(2) : 0;
         var approximate = a.Bool(3, true);
-        if (a.Failed)
-            return a.Failure;
         if (IsTooLong(lookup))
             return Value.BadValue;
         if (!Table(a.E, a[1], out var block, out var failure))
-            return failure;
+            return a.Failed && !a[1].IsError ? a.Failure : failure;
+        if (a.Failed)
+            return a.Failure;
         // The value is looked up first: where it is not found, a wrong column does not matter. By the rules of Lotus 1-2-3 a
         // text is found only where it is the same, whatever the last argument says, and what is not found is #VALUE!.
         var lotus = a.E.Lotus;
         var found = !lotus ? Find(a.E, lookup, block, vertical, approximate ? 1 : 0)
             : approximate && !lookup.IsText ? LotusUpTo(a.E, lookup, block, vertical) : LotusEqual(a.E, lookup, block, vertical, wildcards: false);
         if (found < 0)
-            return lotus ? Value.BadValue : Value.NA;
+            return lotus ? Behind(CellError.Value, vertical ? 2 : 4) : Value.NA;
         var width = vertical ? block.Columns : block.Rows;
-        if (a[2].IsArray)
+        if (place.IsArray)
         {
             // Several columns at once: the values of all of them, or one error where one of them is none of the table's.
-            var wanted = a[2].Array;
+            var wanted = place.Array;
             if (wanted.Count > ArrayValue.Largest)
                 return Value.BadNumber;
             var values = new ArrayValue(wanted.Rows, wanted.Columns);
@@ -548,14 +565,11 @@ static partial class Functions
             {
                 for (var c = 0; c < wanted.Columns; c++)
                 {
-                    var item = wanted[r, c];
-                    if (item.IsError)
-                        return item;
-                    if (!a.E.ToNumber(item, out var number, out _))
+                    if (!a.E.ToNumber(wanted[r, c], out var number, out _))
                         return Value.BadReference;
                     var column = Evaluator.Whole(Arithmetic.Near(number));
                     if (column < 1)
-                        return Value.BadValue;
+                        return Behind(CellError.Value, vertical ? 1 : 3);
                     if (column > width)
                         return Value.BadReference;
                     // By the rules of Lotus 1-2-3 the column a text is looked up in gives its place, counted from zero, and
@@ -566,11 +580,14 @@ static partial class Functions
             }
             return Value.Of(values);
         }
-        var index = a.Near(2);
-        if (a.Failed)
-            return a.Failure;
+        if (!given)
+        {
+            if (!a.E.ToNumber(place, out var number, out _))
+                return Value.BadReference;
+            index = Evaluator.Whole(Arithmetic.Near(number));
+        }
         if (index < 1)
-            return Value.BadValue;
+            return Behind(CellError.Value, vertical ? 1 : 3);
         if (index > width)
             return Value.BadReference;
         if (lotus && lookup.IsText && index == 1)
@@ -600,8 +617,9 @@ static partial class Functions
             return failure;
         if (results.Rows > 1 && results.Columns > 1)
             return Value.NA;
-        // The results run along their own direction, whatever the direction of the values looked through.
-        var along = results.Columns == 1;
+        // The results run along their own direction, whatever the direction of the values looked through; from one cell on
+        // along that of the values (measured: LOOKUP(2,{1,2,3},G1) is H1, LOOKUP(2,{1;2;3},G1) G2).
+        var along = results.Columns == 1 && (results.Rows > 1 || vertical);
         if (found >= (along ? results.Rows : results.Columns))
         {
             // A range of results shorter than the values goes on beyond its end, as far as the values do.
@@ -647,9 +665,10 @@ static partial class Functions
     {
         var e = a.E;
         RangeRef range;
-        if (!a.Has(0))
+        if (a.Count == 0)
         {
-            // The formula's own cell; an array formula's cells each give their own.
+            // The formula's own cell; an array formula's cells each give their own. An argument left empty is no cell
+            // (measured: ROW(IF(TRUE,)) is #VALUE!).
             range = e.Mode == FormulaKind.Array ? e.Range : new RangeRef(e.Row, e.Column, e.Row, e.Column);
         }
         else if (a[0].IsReference && a[0].Reference.IsSimple)
@@ -676,7 +695,9 @@ static partial class Functions
         var sheet = a.Has(4) ? a.Text(4) : null;
         if (a.Failed)
             return a.Failure;
-        if (kind is < 1 or > 4)
+        // A column left empty is none, where a row left empty and either as an empty cell is 0 (measured: ADDRESS(,7,4,FALSE)
+        // is R[0]C[7] written short, ADDRESS(3,,4,FALSE) #VALUE!).
+        if (kind is < 1 or > 4 || !a.Has(1))
             return Value.BadValue;
         var (rowFixed, columnFixed) = (kind is 1 or 2, kind is 1 or 3);
         var culture = a.E.Book.Culture;

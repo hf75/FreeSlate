@@ -9,7 +9,9 @@ static partial class Functions
 {
     static void RegisterComplex()
     {
-        Set("COMPLEX", static (ref Args a) => ComplexText.Make(ref a));
+        // An empty cell is as good as "" for the unit, an empty value #VALUE! (measured: COMPLEX(3,4,Z99) and
+        // COMPLEX(3,4,+Z99)).
+        Set("COMPLEX", static (ref Args a) => ComplexText.Make(ref a), FunctionFlags.TakesCells);
         Set("IMREAL", static (ref Args a) => ComplexText.Part(ref a, imaginary: false));
         Set("IMAGINARY", static (ref Args a) => ComplexText.Part(ref a, imaginary: true));
         Set("IMABS", static (ref Args a) => ComplexText.Abs(ref a));
@@ -212,7 +214,7 @@ static class ComplexText
 
     /// <summary>
     /// COMPLEX: the real and imaginary part as numbers (a text that is one too), the letter "i" or "j" (left out, empty
-    /// or an empty cell is "i"; anything else, "I" too, is #VALUE!).
+    /// or an empty cell is "i"; anything else, "I" too and an empty value, is #VALUE!).
     /// </summary>
     public static Value Make(ref Args a)
     {
@@ -231,7 +233,7 @@ static class ComplexText
             }
             else if (value.Kind == Kind.Error)
                 a.Fail(value);
-            else if (value.Kind != Kind.Empty)
+            else if (value.Kind != Kind.Empty || a[2].IsEmpty)
                 a.Fail(CellError.Value);
         }
         if (a.Failed)
@@ -658,14 +660,6 @@ static class ComplexText
     static double NewTan(double x) => Math.Abs(x) >= 134217728 ? double.NaN : ComplexMath.Tan(x);
 
     /// <summary>
-    /// sin 2x and cos 2x for IMCOT and IMCSC: the limit is on x, not on 2x (measured: IMCOT("100000000+i") is a number,
-    /// IMCOT("134217728+0,5i") #NUM!).
-    /// </summary>
-    static double TwiceSin(double x) => Math.Abs(x) >= 134217728 ? double.NaN : ComplexMath.Sin(2 * x);
-
-    static double TwiceCos(double x) => Math.Abs(x) >= 134217728 ? double.NaN : ComplexMath.Cos(2 * x);
-
-    /// <summary>
     /// Where e^v is out of reach for the newer functions: above 709 or below -708, so that sec, csc, sech and csch are
     /// 0 there without a look at the other part, and tan and cot ±i where 2y is (measured: IMSEC("1E15+709,0000001i")
     /// and "1E15-708,02i" are "0", "1E15+709i" and "1E15-708i" #NUM!; IMTAN("1E15+354,5000001i") is "i",
@@ -673,98 +667,34 @@ static class ComplexText
     /// </summary>
     static bool Beyond(double v) => v > 709 || v < -708;
 
-    /// <summary>y·sinh x the way a library takes it: below 1 the sinh itself, below 19 from e^|x|/2 and its inverse, beyond from e^|x|/2 alone.</summary>
-    static double TimesSinh(double x, double y)
+    /// <summary>
+    /// sinh v and cosh v of the newer functions: half the difference and half the sum of two powers of e, of which only
+    /// one is calculated, the other being one over it: e^v where the function asks for the growing one (those of an
+    /// imaginary part: sec, csc, tan and cot), else e^-v. That one over a power is not always the number next to the
+    /// other power shows in the last digits (measured: IMSINH("0,013375+1,0475i"), and thousands of values drawn at
+    /// random). Up to 0.01 in size the sine is the first terms of its series, x + x³/6 + x⁵/120, summed from the first
+    /// on; beyond 20 both are half of e^|v| (measured on 640 values that tell the two apart, from 19.9931 and 20.0197).
+    /// </summary>
+    static (double Sinh, double Cosh) Hyperbolic(double v, bool growing)
     {
-        if (double.IsNaN(x) || double.IsNaN(y))
-            return double.NaN;
-        if (y == 0)
-            return y;
-        var a = Math.Abs(x);
-        double v;
-        if (a < 1)
-            v = ComplexMath.Sinh(a) * y;
-        else if (a < 19)
+        if (Math.Abs(v) > 20)
         {
-            var e = ComplexMath.Exp(a) / 2;
-            v = y * (e - 0.25 / e);
+            var half = ComplexMath.Exp(Math.Abs(v)) / 2;
+            return (v < 0 ? -half : half, half);
         }
-        else
-            v = ComplexMath.HalfExpTimes(a, y);
-        return x < 0 ? -v : v;
-    }
-
-    /// <summary>y·cosh x the same way.</summary>
-    static double TimesCosh(double x, double y)
-    {
-        if (double.IsNaN(x) || double.IsNaN(y))
-            return double.NaN;
-        if (y == 0)
-            return y;
-        var a = Math.Abs(x);
-        if (a < 19)
-        {
-            var e = ComplexMath.Exp(a) / 2;
-            return y * (e + 0.25 / e);
-        }
-        return ComplexMath.HalfExpTimes(a, y);
+        var power = ComplexMath.Exp(growing ? v : -v);
+        var (rising, falling) = growing ? (power, 1 / power) : (1 / power, power);
+        return (Math.Abs(v) <= 0.01 ? v + v * v * v / 6 + v * v * v * v * v / 120 : (rising - falling) / 2,
+            (rising + falling) / 2);
     }
 
     /// <summary>
-    /// sinh and cosh in the ranges Excel's answers show, the ones C libraries have had since the 1990s: up to 22 from both
-    /// powers of e, from there on from the growing one alone, and where that overflows from its root twice, so that they
-    /// overflow only beyond 710.47 (measured: IMSINH("709,79+i") is a number). Near zero e^|x| − 1 stands in for the
-    /// power, which would lose the digits of a small x.
+    /// e^x times half a factor where e^x is beyond reach: the power of x and the logarithm of the half, so that sinh and
+    /// cosh overflow only beyond 710.47, but have no number where the sine or cosine of the other part is below zero
+    /// (measured: IMSINH("709,79+i") is a number, "709,5-0,5i" and "709,5+2i" are #NUM!, "709,5-5i" is one again).
     /// </summary>
-    static double LibrarySinh(double x)
-    {
-        var size = Math.Abs(x);
-        double result;
-        if (size < BothPowers)
-        {
-            // e^x − e^−x with the gain g = e^x − 1 is g + g/(g + 1), or 2g − g²/(g + 1), which is the better below 1
-            var gain = ComplexMath.ExpMinusOne(size);
-            result = 0.5 * (size < 1 ? 2 * gain - gain * gain / (gain + 1) : gain + gain / (gain + 1));
-        }
-        else
-            result = HalfPower(size);
-        return x < 0 ? -result : result;
-    }
-
-    static double LibraryCosh(double x)
-    {
-        const double halfLn2 = 0.34657359027997264;
-        var size = Math.Abs(x);
-        if (size >= BothPowers)
-            return HalfPower(size);
-        if (size < halfLn2)
-        {
-            // (e^x + e^−x)/2 with the gain g = e^x − 1 is 1 + g²/(2(g + 1))
-            var gain = ComplexMath.ExpMinusOne(size);
-            return 1 + gain * gain / (2 * (1 + gain));
-        }
-        var power = ComplexMath.Exp(size);
-        return 0.5 * power + 0.5 / power;
-    }
-
-    /// <summary>Beyond this e^−x adds nothing to the digits of e^x.</summary>
-    const double BothPowers = 22;
-
-    /// <summary>ln of the largest number: beyond it e^x overflows.</summary>
-    const double LogLargest = 709.782712893384;
-
-    /// <summary>e^x/2, for an e^x that is too large by the root of it.</summary>
-    static double HalfPower(double x)
-    {
-        if (x <= LogLargest)
-            return 0.5 * ComplexMath.Exp(x);
-        var root = ComplexMath.Exp(0.5 * x);
-        return 0.5 * root * root;
-    }
-
-    static double DkSinh(double x) => TimesSinh(x, 1);
-
-    static double DkCosh(double x) => TimesCosh(x, 1);
+    static double HalfPowerTimes(double x, double factor) =>
+        factor > 0 ? ComplexMath.Exp(x + ComplexMath.Log(factor / 2)) : double.NaN;
 
     /// <summary>Smith's division of 1 + 0i by c + di, the tie going to the second branch.</summary>
     static bool Inverse(double c, double d, out double re, out double im)
@@ -791,69 +721,66 @@ static class ComplexText
         return true;
     }
 
-    /// <summary>1 over c + di by the conjugate: (c − di)/(c² + d²).</summary>
-    static bool InverseByConjugate(double c, double d, out double re, out double im)
-    {
-        var den = c * c + d * d;
-        (re, im) = (c / den, -d / den);
-        return !double.IsNaN(re) && !double.IsNaN(im);
-    }
-
     /// <summary>
-    /// IMSINH: sinh x cos y + i cosh x sin y, sinh and cosh as the C library takes them; of a real number no number
-    /// where e^x overflows (measured: IMSINH("709,79") is #NUM!, "709,79+i" "-4,89200773942947E+307+...").
+    /// IMSINH: sinh x cos y + i cosh x sin y; of a real number no number where e^x overflows (measured:
+    /// IMSINH("709,79") is #NUM!, "709,79+i" "4,89200773942947E+307+7,61885064245864E+307i").
     /// </summary>
     public static bool Sinh(double x, double y, out double re, out double im)
     {
-        if (y == 0 && Math.Abs(x) > LogLargest)
+        if (y != 0 && Beyond(x))
         {
-            re = im = double.NaN;
+            (re, im) = (HalfPowerTimes(Math.Abs(x), NewCos(y)), HalfPowerTimes(Math.Abs(x), NewSin(y)));
+            if (x < 0)
+                re = -re;
             return true;
         }
-        (re, im) = (LibrarySinh(x) * NewCos(y), LibraryCosh(x) * NewSin(y));
+        var (sinh, cosh) = Hyperbolic(x, growing: false);
+        (re, im) = (sinh * NewCos(y), cosh * NewSin(y));
         return true;
     }
 
     /// <summary>IMCOSH: cosh x cos y + i sinh x sin y, the same way.</summary>
     public static bool Cosh(double x, double y, out double re, out double im)
     {
-        if (y == 0 && Math.Abs(x) > LogLargest)
+        if (y != 0 && Beyond(x))
         {
-            re = im = double.NaN;
+            (re, im) = (HalfPowerTimes(Math.Abs(x), NewCos(y)), HalfPowerTimes(Math.Abs(x), NewSin(y)));
+            if (x < 0)
+                im = -im;
             return true;
         }
-        (re, im) = (LibraryCosh(x) * NewCos(y), LibrarySinh(x) * NewSin(y));
+        var (sinh, cosh) = Hyperbolic(x, growing: false);
+        (re, im) = (cosh * NewCos(y), sinh * NewSin(y));
         return true;
     }
 
     /// <summary>
-    /// IMTAN by Kahan's algorithm (tan z = −i tanh(iz)): t = tan x, s = sinh(−y), β = s(1 + t²), d = 1 + βs; the result
-    /// t/d − i √(1 + s²) β/d, and ±i where 2y is beyond reach or d overflows.
+    /// IMTAN: of a real number its tangent; else (2 sin x cos x + i sinh 2y) / (cosh 2y + 1 − 2 sin² x), the denominator
+    /// from the left, and ±i where 2y is beyond reach.
     /// </summary>
     public static bool Tan(double x, double y, out double re, out double im)
     {
+        if (y == 0)
+        {
+            (re, im) = (NewTan(x), 0);
+            return true;
+        }
         if (Beyond(2 * y))
         {
             (re, im) = (0, y > 0 ? 1 : -1);
             return true;
         }
-        var t = NewTan(x);
-        var s = ComplexMath.Sinh(-y);
-        var beta = s * (1 + t * t);
-        var d = 1 + beta * s;
-        if (double.IsInfinity(d))
-        {
-            (re, im) = (0, y > 0 ? 1 : -1);
-            return true;
-        }
-        (re, im) = (t / d, -(Math.Sqrt(1 + s * s) * beta / d));
+        var (sinh, cosh) = Hyperbolic(2 * y, growing: true);
+        var (sin, cos) = (NewSin(x), NewCos(x));
+        var den = cosh + 1 - 2 * sin * sin;
+        (re, im) = (2 * sin * cos / den, sinh / den);
         return true;
     }
 
     /// <summary>
     /// IMCOT: of a real number 1/tan x, 0 from 2^27 on (measured: IMCOT("134217728") is "0"); else
-    /// (sin 2x − i sinh 2y)/(cosh 2y − cos 2x), whose difference loses digits near 0 as Excel's does (measured:
-    /// IMCOT("1E-5i") is "-99999,9917326303i"), ∓i where 2y is beyond reach.
+    /// (2 sin x cos x − i sinh 2y) / (cosh 2y + 1 − 2 cos² x), whose difference loses digits near 0 as Excel's does
+    /// (measured: IMCOT("1E-5i") is "-99999,9917326303i"), ∓i where 2y is beyond reach.
     /// </summary>
     public static bool Cot(double x, double y, out double re, out double im)
     {
@@ -871,15 +798,17 @@ static class ComplexText
             (re, im) = (0, y > 0 ? -1 : 1);
             return true;
         }
-        var den = DkCosh(2 * y) - TwiceCos(x);
-        (re, im) = (TwiceSin(x) / den, -DkSinh(2 * y) / den);
+        var (sinh, cosh) = Hyperbolic(2 * y, growing: true);
+        var (sin, cos) = (NewSin(x), NewCos(x));
+        var den = cosh + 1 - 2 * cos * cos;
+        (re, im) = (2 * sin * cos / den, -sinh / den);
         return true;
     }
 
-    /// <summary>cos(x + yi) as the newer functions take it.</summary>
-    static (double, double) CosOf(double x, double y) => (NewCos(x) * ComplexMath.Cosh(y), -NewSin(x) * ComplexMath.Sinh(y));
-
-    /// <summary>IMSEC: 1/cos z by Smith's division; 0 where y is beyond reach.</summary>
+    /// <summary>
+    /// IMSEC: of a real number 1/cos x; else cos x · (cosh y / d) + i sin x · (sinh y / d) with
+    /// d = (cosh 2y − 1)/2 + cos² x; where 2y is beyond reach (cos x ± i sin x) / cosh y, and 0 where y is.
+    /// </summary>
     public static bool Sec(double x, double y, out double re, out double im)
     {
         if (Beyond(y))
@@ -887,16 +816,24 @@ static class ComplexText
             re = im = 0;
             return true;
         }
-        var (c, d) = CosOf(x, y);
-        return Inverse(c, d, out re, out im);
+        var (sin, cos) = (NewSin(x), NewCos(x));
+        if (y == 0)
+            return Inverse(cos, 0, out re, out im);
+        var (sinh, cosh) = Hyperbolic(y, growing: true);
+        if (Beyond(2 * y))
+        {
+            (re, im) = (cos / cosh, sin / sinh);
+            return true;
+        }
+        var den = (Hyperbolic(2 * y, growing: true).Cosh - 1) / 2 + cos * cos;
+        (re, im) = (cos * (cosh / den), sin * (sinh / den));
+        return true;
     }
 
     /// <summary>
-    /// IMCSC: of a real number 1/sin x; else 2(sin x cosh y − i cos x sinh y)/(cosh 2y − cos 2x), the denominator taken as
-    /// (cosh 2y − 1) + 2 sin² x, which keeps the digits of the cosine that IMCOT loses (measured: IMCSC("1E-5+2E-5i") is
-    /// "19999,9986799542-39999,9973532416i", 64 of 74 such values asked against at most 61 for the plain difference);
-    /// where 2y is beyond reach 1/sin z by Smith's division (measured: IMCSC("709i") is "-2,43356150124685E-308i"); 0
-    /// where y is beyond reach.
+    /// IMCSC: of a real number 1/sin x; else sin x · (cosh y / d) − i cos x · (sinh y / d) with
+    /// d = (cosh 2y − 1)/2 + sin² x; where 2y is beyond reach (sin x ∓ i cos x) / cosh y (measured: IMCSC("709i") is
+    /// "-2,43356150124685E-308i"), and 0 where y is.
     /// </summary>
     public static bool Csc(double x, double y, out double re, out double im)
     {
@@ -905,17 +842,24 @@ static class ComplexText
             re = im = 0;
             return true;
         }
+        var (sin, cos) = (NewSin(x), NewCos(x));
         if (y == 0)
-            return Inverse(NewSin(x), 0, out re, out im);
-        var sin = NewSin(x);
+            return Inverse(sin, 0, out re, out im);
+        var (sinh, cosh) = Hyperbolic(y, growing: true);
         if (Beyond(2 * y))
-            return Inverse(sin * DkCosh(y), NewCos(x) * DkSinh(y), out re, out im);
-        var den = DkCosh(2 * y) - 1 + 2 * sin * sin;
-        (re, im) = (2 * sin * DkCosh(y) / den, -2 * NewCos(x) * DkSinh(y) / den);
+        {
+            (re, im) = (sin / cosh, -cos / sinh);
+            return true;
+        }
+        var den = (Hyperbolic(2 * y, growing: true).Cosh - 1) / 2 + sin * sin;
+        (re, im) = (sin * (cosh / den), -cos * (sinh / den));
         return true;
     }
 
-    /// <summary>IMSECH: 1/cosh z by Smith's division; 0 where x is beyond reach.</summary>
+    /// <summary>
+    /// IMSECH: of a real number 1/cosh x; else (cosh x cos y − i sinh x sin y) / (sinh² x + cos² y); where 2x is beyond
+    /// reach (cos y ∓ i sin y) / cosh x, and 0 where x is.
+    /// </summary>
     public static bool Sech(double x, double y, out double re, out double im)
     {
         if (Beyond(x))
@@ -923,14 +867,26 @@ static class ComplexText
             re = im = 0;
             return true;
         }
-        return Inverse(LibraryCosh(x) * NewCos(y), LibrarySinh(x) * NewSin(y), out re, out im);
+        var (sinh, cosh) = Hyperbolic(x, growing: false);
+        var (sin, cos) = (NewSin(y), NewCos(y));
+        if (y == 0)
+            return Inverse(cosh, 0, out re, out im);
+        if (Beyond(2 * x))
+        {
+            (re, im) = (cos / cosh, -sin / sinh);
+            return true;
+        }
+        var den = sinh * sinh + cos * cos;
+        (re, im) = (cosh * cos / den, -(sinh * sin) / den);
+        return true;
     }
 
     /// <summary>
-    /// IMCSCH: of a real number 1/sinh x (measured: IMCSCH("1E-300") is "1E+300"), else 1/sinh z by the conjugate; 0
-    /// where x is beyond reach. Where 2x is beyond reach Excel answers with the opposite sign, −1/sinh z (measured:
-    /// IMCSCH("354,5+i") is "1,19199101546952E-154-1,85641601521147E-154i", "354,5000001+i"
-    /// "-1,1919908962704E-154+1,85641582956984E-154i", "-354,0000001+i" and "400+3i" likewise turned, "355" not).
+    /// IMCSCH: of a real number 1/sinh x (measured: IMCSCH("1E-300") is "1E+300"), else
+    /// (sinh x cos y − i cosh x sin y) / (sinh² x + sin² y); 0 where x is beyond reach. Where 2x is, Excel answers with
+    /// the opposite sign, −1/sinh z (measured: IMCSCH("354,5+i") is "1,19199101546952E-154-1,85641601521147E-154i",
+    /// "354,5000001+i" "-1,1919908962704E-154+1,85641582956984E-154i", "-354,0000001+i" and "400+3i" likewise turned,
+    /// "355" not).
     /// </summary>
     public static bool Csch(double x, double y, out double re, out double im)
     {
@@ -939,15 +895,17 @@ static class ComplexText
             re = im = 0;
             return true;
         }
+        var (sinh, cosh) = Hyperbolic(x, growing: false);
         if (y == 0)
-            return Inverse(ComplexMath.Sinh(x), 0, out re, out im);
+            return Inverse(sinh, 0, out re, out im);
+        var (sin, cos) = (NewSin(y), NewCos(y));
         if (Beyond(2 * x))
         {
-            if (!Inverse(ComplexMath.Sinh(x) * NewCos(y), ComplexMath.Cosh(x) * NewSin(y), out re, out im))
-                return false;
-            (re, im) = (-re, -im);
+            (re, im) = (-cos / sinh, sin / cosh);
             return true;
         }
-        return InverseByConjugate(ComplexMath.Sinh(x) * NewCos(y), ComplexMath.Cosh(x) * NewSin(y), out re, out im);
+        var den = sinh * sinh + sin * sin;
+        (re, im) = (sinh * cos / den, -(cosh * sin) / den);
+        return true;
     }
 }

@@ -18,24 +18,25 @@ static partial class Functions
             if (a.Failed)
                 return a.Failure;
             if (caseless is not (0 or 1))
-                return Value.BadValue;
+                return Behind(CellError.Value, 0);
             var program = PatternProgram(ref a, pattern, caseless == 1, out var refused);
             if (program == null)
                 return refused;
             if (!IsWellFormed(text))
-                return Value.BadValue;
+                return Torn;
             try
             {
                 return new PcreMachine(program, text).Search(0, false, false) != null;
             }
             catch (PcreRunaway)
             {
-                return Value.BadValue;
+                return Runaway;
             }
         });
         // REGEXEXTRACT(text, pattern, [return_mode], [case_sensitivity]): the first match (mode 0, #N/A without one);
         // all matches in a row (mode 1; one alone as a value); the groups of the first match in a row (mode 2; a group
-        // that took no part #N/A, a pattern without groups #VALUE!). Other modes are #VALUE!, even where nothing matches.
+        // that took no part #N/A, a pattern without groups #VALUE!). Other modes are #VALUE!, even where nothing matches,
+        // and so are groups asked of a pattern without any (measured: REGEXEXTRACT("abc","x",2)).
         Set("REGEXEXTRACT", static (ref Args a) =>
         {
             var text = a.Text(0);
@@ -45,12 +46,14 @@ static partial class Functions
             if (a.Failed)
                 return a.Failure;
             if (mode is < 0 or > 2 || caseless is not (0 or 1))
-                return Value.BadValue;
+                return Behind(CellError.Value, 0);
             var program = PatternProgram(ref a, pattern, caseless == 1, out var refused);
             if (program == null)
                 return refused;
+            if (mode == 2 && program.Groups == 0)
+                return Behind(CellError.Value, 133);
             if (!IsWellFormed(text))
-                return Value.BadValue;
+                return Torn;
             try
             {
                 var machine = new PcreMachine(program, text);
@@ -60,24 +63,22 @@ static partial class Functions
                     foreach (var match in PatternMatches(machine, text, program, int.MaxValue))
                         all.Add(text[match.Start..match.End]);
                     if (all.Count == 0)
-                        return Value.NA;
+                        return Unmatched;
                     return all.Count == 1 ? all[0] : ArrayValue.Row(all.ToArray());
                 }
                 var first = machine.Search(0, false, false);
                 if (first == null)
-                    return Value.NA;
+                    return Unmatched;
                 if (mode == 0)
                     return text[first.Start..first.End];
-                if (program.Groups == 0)
-                    return Value.BadValue;
                 var groups = new Value[program.Groups];
                 for (var g = 1; g <= program.Groups; g++)
-                    groups[g - 1] = first.IsSet(g) ? first.Group(text, g) : Value.NA;
+                    groups[g - 1] = first.IsSet(g) ? first.Group(text, g) : NoPart;
                 return groups.Length == 1 ? groups[0] : ArrayValue.Row(groups);
             }
             catch (PcreRunaway)
             {
-                return Value.BadValue;
+                return Runaway;
             }
         });
         // REGEXREPLACE(text, pattern, replacement, [occurrence], [case_sensitivity]): the text with every match (0),
@@ -96,12 +97,12 @@ static partial class Functions
             if (a.Failed)
                 return a.Failure;
             if (caseless is not (0 or 1))
-                return Value.BadValue;
+                return Behind(CellError.Value, 0);
             var program = PatternProgram(ref a, pattern, caseless == 1, out var refused);
             if (program == null)
                 return refused;
             if (!IsWellFormed(text))
-                return Value.BadValue;
+                return Torn;
             try
             {
                 var machine = new PcreMachine(program, text);
@@ -125,11 +126,13 @@ static partial class Functions
                 }
                 var result = new StringBuilder(text.Length);
                 var done = 0;
+                if (chosen.Count > 0 && !IsWellFormed(replacement))
+                    return Torn;
                 foreach (var match in chosen)
                 {
                     result.Append(text, done, match.Start - done);
-                    if (!PatternInsert(replacement, text, match, program, result))
-                        return Value.BadValue;
+                    if (PatternInsert(replacement, text, match, program, result) is > 0 and var fault)
+                        return Behind(CellError.Value, fault);
                     done = match.End;
                 }
                 result.Append(text, done, text.Length - done);
@@ -137,10 +140,18 @@ static partial class Functions
             }
             catch (PcreRunaway)
             {
-                return Value.BadValue;
+                return Runaway;
             }
         });
     }
+
+    /// <summary>
+    /// #N/A as REGEXEXTRACT gives it where nothing matches and for a group that took no part, and #VALUE! where a match takes
+    /// too long and for a text, a pattern or a replacement with half of a surrogate pair, each with Excel's number for the
+    /// reason (measured).
+    /// </summary>
+    static readonly Value Unmatched = Behind(CellError.NotAvailable, 7), NoPart = Behind(CellError.NotAvailable, 9),
+        Runaway = Behind(CellError.Value, 125), Torn = Behind(CellError.Value, 139);
 
     /// <summary>The longest pattern Excel takes (measured: 32,765 characters are taken, 32,766 are #VALUE!).</summary>
     const int LongestPattern = 32765;
@@ -153,9 +164,17 @@ static partial class Functions
     /// </summary>
     static PcreProgram? PatternProgram(ref Args a, string pattern, bool caseless, out Value refused)
     {
-        refused = Value.BadValue;
+        refused = default;
         if (pattern.Length > LongestPattern)
+        {
+            refused = Behind(CellError.Value, 66);
             return null;
+        }
+        if (!IsWellFormed(pattern))
+        {
+            refused = Torn;
+            return null;
+        }
         object compiled;
         lock (PatternCache)
             PatternCache.TryGetValue((pattern, caseless), out compiled!);
@@ -182,8 +201,7 @@ static partial class Functions
         }
         if (compiled is PcreProgram program)
             return program;
-        if (compiled is string what)
-            refused = a.E.NotAvailable(what);
+        refused = compiled is string what ? a.E.NotAvailable(what) : Behind(CellError.Value, 63);
         return null;
     }
 
@@ -248,12 +266,18 @@ static partial class Functions
         }
     }
 
-    /// <summary>Appends the replacement for one match; false where the replacement is no good.</summary>
-    static bool PatternInsert(string replacement, string text, PcreMatch match, PcreProgram program, StringBuilder result)
+    /// <summary>
+    /// Appends the replacement for one match; 0, or Excel's number for what is wrong with the replacement, which stand for
+    /// the faults PCRE2 tells apart (measured: 124 for a dollar sign alone, 126 a group the pattern has not, 128 an escape
+    /// there is none of, 129 a brace that is not closed, 130 ${1:?…}).
+    /// </summary>
+    static int PatternInsert(string replacement, string text, PcreMatch match, PcreProgram program, StringBuilder result)
     {
         var writer = new PatternWriter(result);
-        return PatternExpand(replacement, 0, replacement.Length, text, match, program, ref writer, 0);
+        return PatternExpand(replacement, 0, replacement.Length, text, match, program, ref writer, 0) ? 0 : writer.Fault > 0 ? writer.Fault : BadReplacement;
     }
+
+    const int BadReplacement = 124, NoSuchGroup = 126, BadEscape = 128, NoClosingBrace = 129, BadSubstitution = 130;
 
     /// <summary>Where a replacement's text goes, with the case \U, \L, \u and \l force on it; whether \Q is on.</summary>
     struct PatternWriter(StringBuilder? result)
@@ -264,6 +288,17 @@ static partial class Functions
         public int Force, After;
 
         public bool Quoted;
+
+        /// <summary>What was wrong with the replacement (see <see cref="PatternInsert"/>).</summary>
+        public int Fault;
+
+        /// <summary>Notes what is wrong; always false.</summary>
+        public bool Refuse(int fault)
+        {
+            if (Fault == 0)
+                Fault = fault;
+            return false;
+        }
 
         public void Append(string text)
         {
@@ -348,7 +383,7 @@ static partial class Functions
             if (c == '\\')
             {
                 if (!PatternEscape(r, ref i, end, text, match, program, ref writer))
-                    return false;
+                    return writer.Refuse(BadEscape);
                 continue;
             }
             writer.Append(c);
@@ -414,7 +449,7 @@ static partial class Functions
             {
                 number = number * 10 + (r[i++] - '0');
                 if (number > program.Groups)
-                    return false;
+                    return writer.Refuse(NoSuchGroup);
             }
             group = (int)number;
         }
@@ -435,21 +470,21 @@ static partial class Functions
             {
                 special = r[++i];
                 if (special is not ('-' or '+'))
-                    return false;
+                    return writer.Refuse(BadSubstitution);
                 first = ++i;
                 if (!PatternPartEnd(r, ref i, end, special == '-'))
-                    return false;
+                    return writer.Refuse(i < end ? BadEscape : NoClosingBrace);
                 firstEnd = i;
                 if (special == '+' && r[i] == ':')
                 {
                     second = ++i;
                     if (!PatternPartEnd(r, ref i, end, true))
-                        return false;
+                        return writer.Refuse(i < end ? BadEscape : NoClosingBrace);
                     secondEnd = i;
                 }
             }
             else if (i >= end || r[i] != '}')
-                return false;
+                return writer.Refuse(NoClosingBrace);
             i++;
         }
         if (star)
@@ -465,7 +500,7 @@ static partial class Functions
             // Of groups that share a name, the first that took part.
             var numbers = program.Pattern.GroupsNamed(name);
             if (numbers.Length == 0)
-                return false;
+                return writer.Refuse(NoSuchGroup);
             group = numbers[0];
             foreach (var n in numbers)
                 if (match.IsSet(n))

@@ -202,10 +202,10 @@ static partial class Functions
     /// The numbers GCD, LCM and MULTINOMIAL are given, as they are. They take texts that read as numbers, written, in
     /// cells and in arrays (GCD({12,"18",24}) is 6), but no logical value anywhere (GCD(TRUE,2) is #VALUE!) and no
     /// range among the items of an array (GCD(OFFSET(C1,{0;2},0)) is #VALUE!). The first argument left empty is #N/A,
-    /// a later one is passed over (GCD(,2) is #N/A, LCM(2,,3) 6); so is a single empty cell, while the empty cells of
-    /// a range are zeros (LCM(2,Z99) is 2, LCM(C1:C3) with C2 empty 0): those are told by <paramref name="zeros"/>.
-    /// With no number at all the result is #VALUE! (GCD(Z99)). The first argument that is no good decides, an error
-    /// value among them too.
+    /// a later one is passed over (GCD(,2) is #N/A, LCM(2,,3) 6); so is a single empty cell, while an empty value is a
+    /// zero (GCD(+Z99,4) is 4, LCM(+Z99,4) 0) and the empty cells of a range are zeros (LCM(2,Z99) is 2, LCM(C1:C3) with C2 empty 0): those are told by <paramref name="zeros"/>.
+    /// Several rectangles are #VALUE!. With no number at all the result is #VALUE! (GCD(Z99)). The first argument that
+    /// is no good decides, an error value among them too.
     /// </summary>
     static bool Wholes(ref Args a, List<double> parts, out bool zeros, out Value failure)
     {
@@ -223,8 +223,16 @@ static partial class Functions
                         return false;
                     }
                     break;
+                case Kind.Empty:
+                    parts.Add(0);
+                    break;
                 case Kind.Reference:
                     var reference = argument.Reference;
+                    if (reference.Next != null)
+                    {
+                        failure = Value.BadValue;
+                        return false;
+                    }
                     if (reference.IsSingleCell)
                     {
                         var cell = a.E.Calc.Read(reference.Sheet, reference.Range.Row, reference.Range.Column);
@@ -375,7 +383,8 @@ static partial class Functions
     /// <summary>
     /// The coefficients of SERIESSUM: a number or a text that reads as one written alone, the numbers of a range (its
     /// empty cells passed over: SERIESSUM(2,1,1,C1:C3) with C2 empty is 12*2+24*4) or of an array, row by row. A text
-    /// or logical value in a range or an array is #VALUE! (SERIESSUM(2,1,1,{1,"3"})), the argument left empty #N/A.
+    /// or logical value in a range or an array is #VALUE! (SERIESSUM(2,1,1,{1,"3"})), and so are several rectangles;
+    /// the argument left empty is #N/A.
     /// </summary>
     static bool Coefficients(ref Args a, List<double> into, out Value failure)
     {
@@ -388,6 +397,9 @@ static partial class Functions
         var argument = a[3];
         switch (argument.Kind)
         {
+            case Kind.Reference when argument.Reference.Next != null:
+                failure = Value.BadValue;
+                return false;
             case Kind.Reference:
                 var walk = new CoefficientWalk(into);
                 if (!a.E.Scan(argument.Reference, ref walk, static (ref CoefficientWalk w, in Value cell) => w.Take(cell)))
@@ -411,7 +423,7 @@ static partial class Functions
                     into.Add(item.Number);
                 }
                 return true;
-            case Kind.Number:
+            case Kind.Number or Kind.Empty:
                 into.Add(argument.Number);
                 return true;
             case Kind.Text when a.E.Calc.TryNumber(argument.Text, out var number):

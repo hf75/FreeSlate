@@ -54,11 +54,13 @@ static partial class Functions
             return Value.BadValue;
         if (rows == 0 || columns == 0)
             return Value.BadCalculation;
-        if (columns >= 2147483648.0 || rows * columns > ArrayValue.Largest)
+        if (columns >= 2147483648.0)
             return Value.BadNumber;
         // Whole numbers need whole bounds, exactly (measured: RANDARRAY(1,1,1,1.99999999999,TRUE) is #VALUE!).
         if (least > most || whole && (least != Math.Floor(least) || most != Math.Floor(most)))
             return Value.BadValue;
+        if (rows * columns > ArrayValue.Largest)
+            return ArrayValue.Beyond(rows, columns);
         // Bounds that are one number give it everywhere, without a draw (measured: RANDARRAY(1,1,EXP(-740),EXP(-740)) is that number).
         if (least == most)
             return new ArrayValue((int)rows, (int)columns, 0, 0, Value.Of(least));

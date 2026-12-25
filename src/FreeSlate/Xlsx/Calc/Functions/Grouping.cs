@@ -10,8 +10,8 @@ static partial class Functions
 {
     static void RegisterGrouping()
     {
-        Set("GROUPBY", static (ref Args a) => Grouped(ref a, pivot: false));
-        Set("PIVOTBY", static (ref Args a) => Grouped(ref a, pivot: true));
+        Set("GROUPBY", static (ref Args a) => Grouped(ref a, pivot: false), FunctionFlags.TakesNothing | FunctionFlags.TakesErrors);
+        Set("PIVOTBY", static (ref Args a) => Grouped(ref a, pivot: true), FunctionFlags.TakesNothing | FunctionFlags.TakesErrors);
         Set("PERCENTOF", PercentOf);
     }
 
@@ -218,62 +218,60 @@ static partial class Functions
     /// GROUPBY(row fields, values, function, field headers, total depth, sort order, filter, field relationship) and
     /// PIVOTBY(row fields, column fields, values, function, field headers, row total depth, row sort order, column
     /// total depth, column sort order, filter, relative to): see <see cref="Grouping"/>.
+    /// <para>
+    /// Fields left out are none: every row belongs to one group, which has no total and no order of its own, so a depth
+    /// or a sort index given for it is #VALUE! (measured: GROUPBY(,{1;2},SUM) is 3, PIVOTBY(,{"c";"d"},{1;2},SUM) the
+    /// column keys above 1, 2 and 3; GROUPBY(,{1;2},SUM,,0) #VALUE!). Values left out leave the groups alone, whatever
+    /// the function is, with empty places where the two directions of PIVOTBY meet (GROUPBY({"b";"a"},,5) is a, b and the
+    /// word for the total). Excel itself breaks down over PIVOTBY without either fields; here it is GROUPBY without them.
+    /// </para>
     /// </summary>
     static Value Grouped(ref Args a, bool pivot)
     {
         var e = a.E;
         var shift = pivot ? 1 : 0;
-        // The fields and the values: a range or an array each, a single value too; several rectangles are #VALUE!
-        // (measured: GROUPBY((A2:A3,A4:A5),C2:C5,SUM)); an error given for one is that error.
-        if (!Field(e, Given(ref a, 0), out var rowFields, out var failure))
-            return failure;
-        var columnFields = rowFields;
-        if (pivot && !Field(e, Given(ref a, 1), out columnFields, out failure))
-            return failure;
-        if (!Field(e, Given(ref a, 1 + shift), out var values, out failure))
-            return failure;
-        var words = e.Culture.Name.StartsWith("de", StringComparison.OrdinalIgnoreCase) ? germanWords : englishWords;
-        if (!Reckonings(e, Given(ref a, 2 + shift), words, out var reckoning, out failure))
-            return failure;
-        if (!Choice(e, Given(ref a, 3 + shift), out var headers, out failure) || !Choice(e, Given(ref a, 4 + shift), out var rowDepth, out failure))
-            return failure;
-        var rowSort = new List<int>();
-        if (!SortIndices(e, Given(ref a, 5 + shift), rowSort, out failure))
-            return failure;
-        int? columnDepth = null;
-        var columnSort = new List<int>();
-        if (pivot && (!Choice(e, Given(ref a, 7), out columnDepth, out failure) || !SortIndices(e, Given(ref a, 8), columnSort, out failure)))
-            return failure;
-        var count = rowFields.Rows;
-        if (!Filtering(e, Given(ref a, pivot ? 9 : 6), count, out var filter, out var keepAll, out failure))
-            return failure;
-        if (!Choice(e, Given(ref a, pivot ? 10 : 7), out var last, out failure))
+        // The arguments one by one, before anything is wrong with what they hold: an error given for one is that error,
+        // by itself or, but for the fields, as the one cell it names (measured: GROUPBY(A1:A2,B1:B2,5,"x",1/0) is #VALUE! for the "x",
+        // with 1.5 in its place #DIV/0!).
+        var (asked, rowSorting, columnSorting, filtering) = (Given(ref a, 2 + shift), Given(ref a, 5 + shift), pivot ? Given(ref a, 8) : Value.Missing, Given(ref a, pivot ? 9 : 6));
+        double? columnDepth = null;
+        if (a[0].IsError)
+            return a[0];
+        if (pivot && a[1].IsError)
+            return a[1];
+        if (Lost(e, a[1 + shift], true, out var failure) || Lost(e, asked, true, out failure)
+            || !Choice(e, Given(ref a, 3 + shift), out var headers, out failure) || !Choice(e, Given(ref a, 4 + shift), out var rowDepth, out failure) || Lost(e, rowSorting, false, out failure)
+            || pivot && (!Choice(e, Given(ref a, 7), out columnDepth, out failure) || Lost(e, columnSorting, false, out failure))
+            || Lost(e, filtering, false, out failure) || !Choice(e, Given(ref a, pivot ? 10 : 7), out var last, out failure))
             return failure;
 
-        // Field headers 0 (none), 1 (there, not shown), 2 (none, made up), 3 (there and shown); a relationship 0
-        // (keys in levels) or 1 (keys as a table); relative to 0 to 4 (measured: 4, -1, 1.5 and "a" are #VALUE!).
-        if (values.Rows != count || pivot && columnFields.Rows != count || headers is < 0 or > 3)
-            return Value.BadValue;
-        var table = !pivot && last == 1;
-        if (!pivot && last is not (null or 0 or 1) || pivot && last is < 0 or > 4)
-            return Value.BadValue;
+        // The functions, which are not looked at where there are no values.
+        var words = e.Culture.Name.StartsWith("de", StringComparison.OrdinalIgnoreCase) ? germanWords : englishWords;
+        var reckoning = new Reckoning();
+        if (!a[1 + shift].IsMissing && !Reckonings(e, asked, words, out reckoning, out failure))
+            return failure;
+        // The fields and the values: a range or an array each, a single value too; several rectangles are #VALUE!
+        // (measured: GROUPBY((A2:A3,A4:A5),C2:C5,SUM)).
+        ArrayValue? columnFields = null;
+        if (!Field(e, a[0], out var rowFields, out failure) || pivot && !Field(e, a[1], out columnFields, out failure) || !Field(e, a[1 + shift], out var values, out failure))
+            return failure;
 
         // One function serves each column of values, one column of values each function, or the functions go with the
         // columns one by one; anything else is #VALUE! (measured: two functions for three columns).
-        var (width, given) = (values.Columns, reckoning.Functions.Count);
+        var (width, given) = (values?.Columns ?? 0, reckoning.Functions.Count);
         var series = new List<(int Function, int Column)>();
         if (given == 1)
         {
             for (var j = 0; j < width; j++)
                 series.Add((0, j));
         }
-        else if (width == 1 || width == given)
+        else if (values == null || width == 1 || width == given)
         {
             for (var i = 0; i < given; i++)
                 series.Add((i, width == 1 ? 0 : i));
         }
         else
-            return Value.BadValue;
+            return Behind(CellError.Value, 45);
         // A function is given the values of a group alone, or with all the values it is measured against where it has
         // to be given two (PERCENTOF, LAMBDA(x,y,…)); one that cannot be given one or two is #VALUE! as a whole
         // (measured: GROUPBY(A2:A9,C2:C9,NOW), LAMBDA(x,y,z,1)).
@@ -282,28 +280,41 @@ static partial class Functions
         {
             var lambda = reckoning.Functions[i];
             if (lambda.Required > 2 || lambda.Parameters.Length < 1)
-                return Value.BadValue;
+                return Behind(CellError.Value, 38);
             two[i] = lambda.Required == 2;
         }
 
+        // Field headers 0 (none), 1 (there, not shown), 2 (none, made up), 3 (there and shown); a relationship 0
+        // (keys in levels) or 1 (keys as a table); relative to 0 to 4 (measured: 4, -1, 1.5 and "a" are #VALUE!).
+        if (headers is not (null or 0 or 1 or 2 or 3) || last is not (null or 0 or 1) && (!pivot || last is not (2 or 3 or 4)))
+            return Value.BadValue;
+        if ((rowFields ?? columnFields ?? values) is not { Rows: var count })
+            return Behind(CellError.Value, !rowSorting.IsMissing || !columnSorting.IsMissing ? 47 : rowDepth != null || columnDepth != null ? 48 : 44);
+        if (!Filtering(e, filtering, count, out var filter, out var keepAll, out failure))
+            return failure;
+        if ((values?.Rows ?? count) != count || (columnFields?.Rows ?? count) != count)
+            return filter != null ? Value.BadValue : Behind(CellError.Value, 32);
+        var table = !pivot && last == 1;
+
         // The rows beyond those that hold anything in any of the arrays (of whole columns) are all alike: one row
         // that comes so many times.
-        var held = Math.Max(Held(rowFields), Held(values));
-        if (pivot)
-            held = Math.Max(held, Held(columnFields));
-        if (filter != null)
-            held = Math.Max(held, Held(filter));
+        var held = 0;
+        foreach (var array in (ReadOnlySpan<ArrayValue?>)[rowFields, columnFields, values, filter])
+        {
+            if (array != null)
+                held = Math.Max(held, Held(array));
+        }
         held = Math.Min(held, count);
         int shown;
         if (headers is { } chosen)
-            shown = chosen;
+            shown = (int)chosen;
         else
         {
             // Left out, there are headers where the values' first item is a text and those below it are none; texts
             // below a text are values, a text among others is #VALUE! (measured: {"v";"w";2;3} with COUNTA). The
             // fields themselves are not looked at.
             shown = 0;
-            if (Item(values, 0, 0).IsText)
+            if (values != null && Item(values, 0, 0).IsText)
             {
                 var (texts, others) = (false, false);
                 for (var r = 1; r < held; r++)
@@ -321,7 +332,7 @@ static partial class Functions
                         others = true;
                 }
                 if (texts && others)
-                    return Value.BadValue;
+                    return Behind(CellError.Value, 33);
                 shown = texts ? 0 : 1;
             }
         }
@@ -344,34 +355,30 @@ static partial class Functions
             rows.Add(tailStart);
         }
         if (rows.Count == 0)
-            return Value.BadValue;
+            return first > 0 ? Behind(CellError.Value, 42) : Value.BadValue;
 
         // The sort indices: a level of keys, or past the keys the series of results to sort by (in a column of
         // results the first; across the columns of PIVOTBY the totals of the first). Each once, none 0, a series alone
         // where the keys are in levels (measured: {3,1} and {1,1} are #VALUE!, {2,-1} sorts the first level down).
-        var (keys, columnKeys) = (rowFields.Columns, pivot ? columnFields.Columns : 0);
-        var down = reckoning.Down;
-        if (!Arranged(rowSort, keys, down ? 1 : series.Count, out var rowOrder))
-            return Value.BadValue;
-        var columnOrder = new Arranging(0);
-        if (pivot && !Arranged(columnSort, columnKeys, 1, out columnOrder))
-            return Value.BadValue;
         // Totals: 0 none, 1 a grand total, 2 and more subtotals of the levels before too, below the groups; less than
         // 0 the same above them. Left out, a grand total, but where the groups of several levels are sorted by their
         // results, subtotals of every level (measured: GROUPBY(A2:B9,C2:C9,SUM,,,-3)). A table has no subtotals.
-        var rowTotal = rowDepth ?? (!table && rowOrder.Series >= 0 && keys >= 2 ? keys : 1);
-        var columnTotal = columnDepth ?? (columnOrder.Series >= 0 && columnKeys >= 2 ? columnKeys : 1);
-        if (Math.Abs(rowTotal) > keys || table && Math.Abs(rowTotal) > 1 || pivot && Math.Abs(columnTotal) > columnKeys)
-            return Value.BadValue;
+        var (keys, columnKeys) = (rowFields?.Columns ?? 0, columnFields?.Columns ?? 0);
+        if (!Ordered(e, rowSorting, keys, reckoning.Down || values == null ? 1 : series.Count, rowDepth, table, out var rowOrder, out var rowTotal, out failure)
+            || !Ordered(e, columnSorting, columnKeys, 1, columnDepth, false, out var columnOrder, out var columnTotal, out failure))
+            return failure;
 
-        var grouping = new Grouping(e, values, rows, tail, tailWeight, reckoning, two, series, pivot, pivot ? last ?? 0 : 0);
+        var grouping = new Grouping(e, values, rows, tail, tailWeight, reckoning, two, series, pivot, pivot ? (int)(last ?? 0) : 0);
         if (!grouping.Build(rowFields, keys, columnFields, columnKeys))
             return Value.BadNumber;
         var rowLines = grouping.Lines(true, rowOrder, rowTotal, table);
-        var columnLines = pivot ? grouping.Lines(false, columnOrder, columnTotal, false) : [grouping.ColumnRoot];
+        var columnLines = grouping.Lines(false, columnOrder, columnTotal, false);
         return grouping.Laid(rowLines, columnLines, rowFields, columnFields, shown, words,
             Math.Abs(rowTotal) >= 2 ? words.GrandTotal : words.Total, Math.Abs(columnTotal) >= 2 ? words.GrandTotal : words.Total);
     }
+
+    /// <summary>Excel's number for totals of more levels than there are keys, or of a part of one (measured: a depth of 2 for one key, 1.5 and 99).</summary>
+    const int TooDeep = 39;
 
     /// <summary>An argument as it was given; left out, missing.</summary>
     static Value Given(ref Args a, int index) => index < a.Count ? a[index] : Value.Missing;
@@ -391,17 +398,86 @@ static partial class Functions
         };
     }
 
-    /// <summary>The fields or values GROUPBY and PIVOTBY are given, as an array.</summary>
-    static bool Field(Evaluator e, in Value value, out ArrayValue array, out Value failure)
+    /// <summary>
+    /// Whether an argument that may be cells or an array is lost from the first: an error, by itself or in the one cell it names, or several
+    /// rectangles of cells; for the values and the functions, which are <paramref name="needed"/>, one empty cell too.
+    /// </summary>
+    static bool Lost(Evaluator e, in Value value, bool needed, out Value failure)
     {
-        array = null!;
+        failure = Value.BadValue;
+        if (value.IsReference)
+        {
+            if (!value.Reference.IsSimple)
+                return true;
+            if (!value.Reference.IsSingleCell)
+                return false;
+            var held = e.Spreadable(value);
+            if (held.IsError)
+                failure = held;
+            return held.IsError || needed && held.IsEmpty;
+        }
+        if (value.IsError)
+            failure = value;
+        return value.IsError;
+    }
+
+    /// <summary>
+    /// How the groups of one direction are sorted and how many levels of totals they have; false with the error where the one or the other cannot be:
+    /// more sort indices than there are keys, any where there are none, a depth beyond the keys or no whole number.
+    /// </summary>
+    static bool Ordered(Evaluator e, in Value sorting, int keys, int series, double? depth, bool table, out Arranging order, out int total, out Value failure)
+    {
+        (order, total) = (new Arranging(keys), 0);
+        if (keys == 0 && !sorting.IsMissing)
+        {
+            failure = Behind(CellError.Value, 47);
+            return false;
+        }
+        var indices = new List<int>();
+        if (!SortIndices(e, sorting, Math.Max(keys, 1), indices, out failure))
+            return false;
+        if (!Arranged(indices, keys, series, out order))
+        {
+            failure = Value.BadValue;
+            return false;
+        }
+        if (keys == 0 && depth != null)
+        {
+            failure = Behind(CellError.Value, 48);
+            return false;
+        }
+        var levels = depth ?? (keys == 0 ? 0 : !table && order.Series >= 0 && keys >= 2 ? keys : 1);
+        if (Math.Abs(levels) > keys || levels != Math.Floor(levels))
+        {
+            failure = Behind(CellError.Value, TooDeep);
+            return false;
+        }
+        total = (int)levels;
+        if (table && Math.Abs(total) > 1)
+        {
+            failure = Behind(CellError.Value, 46);
+            return false;
+        }
+        return true;
+    }
+
+    /// <summary>
+    /// The fields or the values GROUPBY and PIVOTBY are given, as an array; null where they are left out. An empty value is
+    /// #VALUE! for either, one empty cell for the values (measured: GROUPBY(Z99,5,SUM) works, GROUPBY(5,Z99,SUM) and
+    /// GROUPBY(+Z99,5,SUM) do not).
+    /// </summary>
+    static bool Field(Evaluator e, in Value value, out ArrayValue? array, out Value failure)
+    {
+        array = null;
         failure = default;
         switch (value.Kind)
         {
+            case Kind.Missing:
+                return true;
             case Kind.Error:
                 failure = value;
                 return false;
-            case Kind.Missing:
+            case Kind.Empty:
             case Kind.Lambda:
             case Kind.Reference when !value.Reference.IsSimple:
                 failure = Value.BadValue;
@@ -416,8 +492,10 @@ static partial class Functions
     /// among them, the functions are the first row and their names the second, or else the first column and their
     /// names the second (laid out one below the other); what stands beyond is passed over (measured: HSTACK(SUM,"s")
     /// names SUM "s" in a column, VSTACK(SUM,"s") in a row above, HSTACK(SUM,"s",MAX) is SUM named "s",
-    /// HSTACK("s",SUM) and HSTACK(SUM,MAX,"s") are #VALUE!). A function named alone is named in the culture's
-    /// language (SUMME), one made by LAMBDA by a word for it (BENUTZERDEFINIERT).
+    /// HSTACK("s",SUM) and HSTACK(SUM,MAX,"s") are #VALUE!), but more than two rows of more than two columns are #VALUE!
+    /// whatever they hold. A function where the first name is wanted is #VALUE!, where another is wanted that name is #CALC!, as a
+    /// function in a cell is. A function named alone is named in the culture's language (SUMME), one made by LAMBDA by a word
+    /// for it (BENUTZERDEFINIERT).
     /// </summary>
     static bool Reckonings(Evaluator e, in Value value, Wording words, out Reckoning reckoning, out Value failure)
     {
@@ -436,16 +514,21 @@ static partial class Functions
         }
         if (!value.IsArray)
         {
-            failure = Value.BadValue;
+            failure = e.Spreadable(value).IsEmpty ? Value.BadValue : Behind(CellError.Value, value.IsMissing ? 35 : 37);
             return false;
         }
         var array = value.Array;
         var (rows, columns) = (array.Rows, array.Columns);
+        if (rows > 2 && columns > 2)
+        {
+            failure = Behind(CellError.Value, 36);
+            return false;
+        }
         if (Lambdas(array, rows, columns))
         {
             if (rows > 1 && columns > 1)
             {
-                failure = Value.BadValue;
+                failure = Behind(CellError.Value, 37);
                 return false;
             }
             reckoning.Down = rows > 1;
@@ -464,7 +547,7 @@ static partial class Functions
             (count, reckoning.Down) = (rows, true);
         else
         {
-            failure = Value.BadValue;
+            failure = Behind(CellError.Value, 37);
             return false;
         }
         reckoning.Labeled = true;
@@ -473,7 +556,12 @@ static partial class Functions
             var (function, name) = reckoning.Down ? (array[k, 0], array[k, 1]) : (array[0, k], array[1, k]);
             switch (name.Kind)
             {
+                case Kind.Lambda when k == 0:
+                    failure = Behind(CellError.Value, 37);
+                    return false;
                 case Kind.Lambda:
+                    name = Value.BadCalculation;
+                    break;
                 case Kind.Reference:
                     failure = Value.BadValue;
                     return false;
@@ -508,11 +596,11 @@ static partial class Functions
         Value.Of(lambda.Named is { } function ? e.Culture.FunctionName(function.Name) : words.Custom);
 
     /// <summary>
-    /// A whole number given as one value (field headers, a total depth, field relationship, relative to): left out,
-    /// none; an empty cell 0, a logical value 1 or 0, a text that reads as a number that number; a number that is not
-    /// whole and a text that reads as none are #VALUE! (measured: "-1" is -1, Z99 0, 1.5 #VALUE!).
+    /// A number given as one value (field headers, a total depth, field relationship, relative to): left out, none; an empty
+    /// cell 0, a logical value 1 or 0, a text that reads as a number that number; a text that reads as none is #VALUE!
+    /// (measured: "-1" is -1, Z99 0). Whether it is a whole number and one of those wanted is looked at later.
     /// </summary>
-    static bool Choice(Evaluator e, in Value value, out int? choice, out Value failure)
+    static bool Choice(Evaluator e, in Value value, out double? choice, out Value failure)
     {
         (choice, failure) = (null, default);
         if (value.IsMissing)
@@ -529,21 +617,16 @@ static partial class Functions
         }
         if (!e.ToNumber(value, out var number, out failure))
             return false;
-        if (number != Math.Floor(number) || Math.Abs(number) > 64)
-        {
-            failure = Value.BadValue;
-            return false;
-        }
-        choice = (int)number;
+        choice = number;
         return true;
     }
 
     /// <summary>
     /// The sort indices: a number, or the numbers of an array or a range in their order. Anything else among them is
     /// #VALUE!, an error too, but an error given alone is that error (measured: "1", TRUE, Z99, 1.5 and {1,#N/A} are
-    /// #VALUE!, 1/0 #DIV/0!).
+    /// #VALUE!, 1/0 #DIV/0!), and so are more of them than <paramref name="most"/>, whatever they are.
     /// </summary>
-    static bool SortIndices(Evaluator e, in Value value, List<int> indices, out Value failure)
+    static bool SortIndices(Evaluator e, in Value value, int most, List<int> indices, out Value failure)
     {
         failure = default;
         switch (value.Kind)
@@ -567,9 +650,9 @@ static partial class Functions
         }
         if (!e.ToArray(value, out var array, out failure))
             return false;
-        if (array.Count > 64)
+        if (array.Count > most)
         {
-            failure = Value.BadValue;
+            failure = Behind(CellError.Value, 40);
             return false;
         }
         for (var k = 0; k < array.Count; k++)
@@ -718,7 +801,7 @@ static partial class Functions
     /// its groups, and groups with the same results keep the order of their keys upwards.
     /// </para>
     /// </summary>
-    sealed class Grouping(Evaluator e, ArrayValue values, List<int> rows, int tail, int tailWeight, Reckoning reckoning, bool[] two,
+    sealed class Grouping(Evaluator e, ArrayValue? values, List<int> rows, int tail, int tailWeight, Reckoning reckoning, bool[] two,
         List<(int Function, int Column)> series, bool pivot, int relative)
     {
         readonly State state = e.Here;
@@ -730,14 +813,14 @@ static partial class Functions
         public Group RowRoot = null!, ColumnRoot = null!;
 
         /// <summary>Groups the rows by their keys in both directions; false where there are too many groups to lay out.</summary>
-        public bool Build(ArrayValue rowFields, int rowKeys, ArrayValue columnFields, int columnKeys)
+        public bool Build(ArrayValue? rowFields, int rowKeys, ArrayValue? columnFields, int columnKeys)
         {
             (RowRoot, rowLeaves, _) = Tree(rowFields, rowKeys);
-            (ColumnRoot, columnLeaves, columnGroups) = Tree(columnFields, pivot ? columnKeys : 0);
+            (ColumnRoot, columnLeaves, columnGroups) = Tree(columnFields, columnKeys);
             return columnGroups < 1 << 20;
         }
 
-        (Group Root, Group[] Leaves, int Groups) Tree(ArrayValue fields, int keys)
+        (Group Root, Group[] Leaves, int Groups) Tree(ArrayValue? fields, int keys)
         {
             var groups = 0;
             var root = new Group(null, 0, Value.Empty, groups++);
@@ -749,7 +832,7 @@ static partial class Functions
                 group.Records.Add(place);
                 for (var level = 0; level < keys; level++)
                 {
-                    var key = Item(fields, row, level);
+                    var key = Item(fields!, row, level);
                     if (key.IsLambda)
                         key = Value.BadValue;
                     group.Finder ??= new Finder();
@@ -768,11 +851,20 @@ static partial class Functions
             return (root, leaves, groups);
         }
 
-        /// <summary>The groups of one direction in the order they are laid out, totals among them where they go.</summary>
+        /// <summary>
+        /// The groups of one direction in the order they are laid out, totals among them where they go; the one group of
+        /// everything where the direction has no keys, and none where there are no values either.
+        /// </summary>
         public List<Group> Lines(bool across, Arranging arranging, int depth, bool table)
         {
             var root = across ? RowRoot : ColumnRoot;
             var lines = new List<Group>();
+            if (root.Children.Count == 0)
+            {
+                if (values != null)
+                    lines.Add(root);
+                return lines;
+            }
             if (depth < 0)
                 lines.Add(root);
             if (table)
@@ -931,15 +1023,17 @@ static partial class Functions
                 return known;
             var withTail = tail >= 0 && places.Count > 0 && places[^1] == tail;
             var listed = places.Count - (withTail ? 1 : 0);
-            var array = new ArrayValue(listed + (withTail ? tailWeight : 0), 1, listed, 1, withTail ? Item(values, rows[tail], column) : Value.Empty);
+            var array = new ArrayValue(listed + (withTail ? tailWeight : 0), 1, listed, 1, withTail ? Item(values!, rows[tail], column) : Value.Empty);
             for (var i = 0; i < listed; i++)
-                array[i, 0] = Item(values, rows[places[i]], column);
+                array[i, 0] = Item(values!, rows[places[i]], column);
             return taken[(places, column)] = Value.Of(array);
         }
 
         /// <summary>The result of a series of results where a group of rows meets a group of columns.</summary>
         public Value Cell(Group row, Group column, int at)
         {
+            if (values == null)
+                return Value.NoText;
             var key = ((long)row.Id * columnGroups + column.Id) * series.Count + at;
             if (cells.TryGetValue(key, out var known))
                 return known;
@@ -984,35 +1078,36 @@ static partial class Functions
         /// column of values of its own (shown headers); PIVOTBY then writes the row fields' headers beside the last
         /// row of column keys and has no row of headers of its own (measured).
         /// </summary>
-        public Value Laid(List<Group> rowLines, List<Group> columnLines, ArrayValue rowFields, ArrayValue columnFields, int shown, Wording words,
+        public Value Laid(List<Group> rowLines, List<Group> columnLines, ArrayValue? rowFields, ArrayValue? columnFields, int shown, Wording words,
             string rowWord, string columnWord)
         {
-            var (keys, columnKeys) = (rowFields.Columns, pivot ? columnFields.Columns : 0);
-            var count = series.Count;
+            var (keys, columnKeys) = (rowFields?.Columns ?? 0, columnFields?.Columns ?? 0);
+            var crossed = columnKeys > 0;
+            var count = Math.Max(series.Count, 1);
             var down = reckoning.Down;
             var across = down ? 1 : count;
             var named = reckoning.Labeled || reckoning.Functions.Count > 1;
             var headers = shown >= 2;
-            var valueNames = down && values.Columns > 1 && headers;
-            var headerRow = headers && !(pivot && valueNames);
+            var valueNames = down && values!.Columns > 1 && headers;
+            var headerRow = headers && !(crossed && valueNames);
             var corner = keys + (down ? 1 : 0) + (valueNames ? 1 : 0);
             var width = (long)corner + (long)columnLines.Count * across;
-            var top = (pivot && headers ? 1 : 0) + columnKeys + (named && !down ? 1 : 0) + (headerRow ? 1 : 0);
+            var top = (crossed && headers ? 1 : 0) + columnKeys + (named && !down ? 1 : 0) + (headerRow ? 1 : 0);
             var height = top + (long)rowLines.Count * (down ? count : 1);
             if (width * height > ArrayValue.Largest)
                 return Value.BadNumber;
             var result = new ArrayValue((int)height, (int)width);
             var row = 0;
-            if (pivot && headers)
+            if (crossed && headers)
             {
                 for (var c = 0; c < width; c++)
-                    result[row, c] = c == corner ? Joined(columnFields, columnKeys, shown, words) : Value.NoText;
+                    result[row, c] = c == corner ? Joined(columnFields!, columnKeys, shown, words) : Value.NoText;
                 row++;
             }
             for (var level = 1; level <= columnKeys; level++, row++)
             {
                 for (var c = 0; c < corner; c++)
-                    result[row, c] = valueNames && level == columnKeys && c < keys ? Header(rowFields, c, shown, words.RowField) : Value.NoText;
+                    result[row, c] = valueNames && level == columnKeys && c < keys ? Header(rowFields!, c, shown, words.RowField) : Value.NoText;
                 for (var i = 0; i < columnLines.Count; i++)
                 {
                     var key = KeyAt(columnLines[i], level, columnWord);
@@ -1034,12 +1129,12 @@ static partial class Functions
             if (headerRow)
             {
                 for (var c = 0; c < corner; c++)
-                    result[row, c] = c < keys ? Header(rowFields, c, shown, words.RowField) : Value.NoText;
+                    result[row, c] = c < keys ? Header(rowFields!, c, shown, words.RowField) : Value.NoText;
                 for (var i = 0; i < columnLines.Count; i++)
                 {
                     for (var t = 0; t < across; t++)
                     {
-                        result[row, corner + i * across + t] = down
+                        result[row, corner + i * across + t] = values == null ? Value.NoText : down
                             ? values.Columns == 1 ? Header(values, 0, shown, words.ValueField) : Value.NoText
                             : Header(values, series[t].Column, shown, words.ValueField);
                     }
@@ -1048,7 +1143,7 @@ static partial class Functions
             }
             // One function over several columns of values: see Placing.
             var crowded = reckoning.Functions.Count == 1 && count > 1;
-            var columnSources = Placing(columnLines, across, across, pivot && crowded && !down);
+            var columnSources = Placing(columnLines, across, across, crossed && crowded && !down);
             var rowSources = Placing(rowLines, down ? count : 1, 1, crowded && down);
             for (var r = 0; r < rowSources.Length; r++, row++)
             {
@@ -1059,7 +1154,7 @@ static partial class Functions
                 {
                     result[row, keys] = reckoning.Names[series[at].Function];
                     if (valueNames)
-                        result[row, keys + 1] = Header(values, series[at].Column, shown, words.ValueField);
+                        result[row, keys + 1] = Header(values!, series[at].Column, shown, words.ValueField);
                 }
                 var (fromRow, rowSeries) = rowSources[r];
                 for (var p = 0; p < columnSources.Length; p++)

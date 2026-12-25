@@ -78,7 +78,8 @@ static partial class Functions
 
     /// <summary>
     /// PERCENTRANK: where a number stands among the numbers, as a share: its place counted from zero over n-1, or for
-    /// PERCENTRANK.EXC its place counted from one over n+1, and 1 for a single number; between two numbers the share
+    /// PERCENTRANK.EXC its place counted from one over n+1, and 1 for a single number, whatever the count of decimal
+    /// places (PERCENTRANK(5,5,-1) is 1); between two numbers the share
     /// of the lower one and the share of the step to the next (measured: of 795 results with up to fifteen places, 5
     /// differ where the place is divided as a whole). The share is cut, not rounded, to the count of decimal places
     /// asked for (3 where it is left out): the share times ten to that count, rounded to fifteen digits with a five
@@ -98,6 +99,8 @@ static partial class Functions
         var n = numbers.Count;
         if (n == 0 || x < numbers[0] || x > numbers[^1])
             return Value.NA;
+        if (n == 1)
+            return 1;
         var digits = Math.Truncate(significance);
         if (digits < 1)
             return Value.BadNumber;
@@ -112,9 +115,7 @@ static partial class Functions
                 high = middle;
         }
         double divisor = exclusive ? n + 1 : n - 1, share;
-        if (n == 1)
-            share = 1;
-        else if (numbers[low] == x)
+        if (numbers[low] == x)
             share = (exclusive ? low + 1 : low) / divisor;
         else
         {

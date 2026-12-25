@@ -23,7 +23,7 @@ static partial class Functions
             if (rows > Grid.Rows)
                 return Value.BadValue;
             if (rows * columns > ArrayValue.Largest)
-                return Value.BadNumber;
+                return ArrayValue.Beyond(rows, columns);
             var result = new ArrayValue((int)rows, (int)columns);
             var held = result.Held;
             for (var i = 0; i < held.Length; i++)
@@ -40,14 +40,17 @@ static partial class Functions
         Set("MAKEARRAY", static (ref Args a) =>
         {
             var (state, e) = (a.E.Here, a.E);
-            var (rows, columns) = (a.Number(0), a.Number(1));
+            // A size left empty is 1 (measured: MAKEARRAY(,2,…) is a row of two).
+            var (rows, columns) = (a.Has(0) ? a.Number(0) : 1, a.Has(1) ? a.Number(1) : 1);
             if (a.Failed)
                 return a.Failure;
             if (!a[2].IsLambda)
                 return Value.BadValue;
             // The sizes are whole numbers as they stand: one and a half rows are none, and neither are 1.99999999999 (measured).
-            if (rows < 1 || columns < 1 || rows != Math.Floor(rows) || columns != Math.Floor(columns) || !Takes(a[2].Lambda, 2))
+            if (rows < 1 || columns < 1 || rows != Math.Floor(rows) || columns != Math.Floor(columns))
                 return Value.BadValue;
+            if (!Takes(a[2].Lambda, 2))
+                return Miscalled(2);
             // It may be larger than a sheet, where it is #SPILL! (measured).
             if (rows * columns > ArrayValue.Largest)
                 return Value.BadNumber;
@@ -102,14 +105,16 @@ static partial class Functions
         var count = a.Count - 1;
         if (count < 1 || !a[count].IsLambda)
             return Value.BadValue;
-        var arrays = new ArrayValue[count];
+        var arrays = new Block[count];
         for (var i = 0; i < count; i++)
         {
-            if (!e.ToArray(a[i], out arrays[i], out var failure))
+            if (a[i].Kind is Kind.Missing or Kind.Empty)
+                return Value.BadValue;
+            if (!Block.From(e, a[i], out arrays[i], out var failure))
                 return failure;
         }
         if (!Takes(a[count].Lambda, count))
-            return Value.BadValue;
+            return Miscalled(count);
         var (rows, columns) = (arrays[0].Rows, arrays[0].Columns);
         foreach (var array in arrays)
             (rows, columns) = (Math.Max(rows, array.Rows), Math.Max(columns, array.Columns));
@@ -121,8 +126,20 @@ static partial class Functions
         {
             for (var c = 0; c < columns; c++)
             {
-                for (var i = 0; i < count; i++)
-                    items[i] = r < arrays[i].Rows && c < arrays[i].Columns ? arrays[i][r, c] : Value.NA;
+                // Where one of the arrays has no item the function is not called (measured: MAP(A1:A3,B1:B2,LAMBDA(v,w,ISREF(w)))
+                // ends in #N/A).
+                var there = true;
+                for (var i = 0; there && i < count; i++)
+                {
+                    there = r < arrays[i].Rows && c < arrays[i].Columns;
+                    if (there)
+                        items[i] = arrays[i].Handed(r, c);
+                }
+                if (!there)
+                {
+                    result[r, c] = Value.NA;
+                    continue;
+                }
                 if (!Item(e, e.Invoke(a[count].Lambda, items, state), out var item))
                     return item;
                 result[r, c] = item;
@@ -131,27 +148,39 @@ static partial class Functions
         return Value.Of(result);
     }
 
-    /// <summary>REDUCE and SCAN(start, array, LAMBDA(sum, item)): the function called item by item, each time with what it gave before; SCAN gives every step.</summary>
+    /// <summary>
+    /// REDUCE and SCAN(start, array, LAMBDA(sum, item)): the function called item by item, each time with what it gave
+    /// before; SCAN gives every step. With the start left out the first item is the start, and the function is called
+    /// from the second on (measured: REDUCE(,{2,3},LAMBDA(a,b,a*b)) is 6, SCAN(,{1,2},LAMBDA(a,b,a)) 1 and 1). REDUCE hands
+    /// on and gives what the function gave, cells too, SCAN its value (measured: ISREF(REDUCE(0,A1:A3,LAMBDA(a,b,A1:A2))) is
+    /// TRUE, SCAN(B1,A1:A3,LAMBDA(a,b,ISREF(a))) TRUE, FALSE, FALSE).
+    /// </summary>
     static Value Fold(ref Args a, bool scan)
     {
         var (state, e) = (a.E.Here, a.E);
         if (!a[2].IsLambda)
             return Value.BadValue;
-        if (!e.ToArray(a[1], out var array, out var failure))
+        if (!Block.From(e, a[1], out var array, out var failure))
             return failure;
         if (!Takes(a[2].Lambda, 2))
-            return Value.BadValue;
-        if (array.Count > ArrayValue.Largest)
+            return Miscalled(2);
+        if ((long)array.Rows * array.Columns > ArrayValue.Largest)
             return Value.BadNumber;
-        var sum = a[0].IsMissing ? Value.Empty : a[0];
+        var sum = a[0];
+        var started = !sum.IsMissing;
         var steps = scan ? new ArrayValue(array.Rows, array.Columns) : null;
         Span<Value> pair = new Value[2];
         for (var r = 0; r < array.Rows; r++)
         {
             for (var c = 0; c < array.Columns; c++)
             {
-                (pair[0], pair[1]) = (sum, array[r, c]);
-                sum = e.Invoke(a[2].Lambda, pair, state);
+                if (started)
+                {
+                    (pair[0], pair[1]) = (sum, array.Handed(r, c));
+                    sum = e.Invoke(a[2].Lambda, pair, state);
+                }
+                else
+                    (sum, started) = (array.Handed(r, c), true);
                 if (steps == null)
                     continue;
                 if (!Item(e, sum, out var item))
@@ -174,7 +203,7 @@ static partial class Functions
         if (!Block.From(e, a[0], out var block, out var failure))
             return failure;
         if (!Takes(a[1].Lambda, 1))
-            return Value.BadValue;
+            return Miscalled(1);
         var count = rows ? block.Rows : block.Columns;
         var length = rows ? block.Columns : block.Rows;
         if (count > ArrayValue.Largest)

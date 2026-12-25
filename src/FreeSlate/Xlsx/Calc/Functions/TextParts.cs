@@ -40,15 +40,15 @@ static partial class Functions
 
     /// <summary>
     /// TEXTBEFORE and TEXTAFTER. The arguments up to match_end are read first, in order, an error or a value of the
-    /// wrong kind in the first of them deciding; then the instance, the mode and match_end are checked (measured:
-    /// TEXTBEFORE("abc", "b", 0, , 1/0) is #DIV/0!). An empty delimiter among the delimiters matches at once, before
-    /// the instance is held against the text's length.
+    /// wrong kind in the first of them deciding; then what stands among several delimiters, then the instance, the mode
+    /// and match_end are checked (measured: TEXTBEFORE("abc", "b", 0, , 1/0) is #DIV/0!, and so is TEXTBEFORE("a b",
+    /// {"a",#N/A}, 1/0)). An empty delimiter among the delimiters matches at once, before the instance is held against
+    /// the text's length.
     /// </summary>
     static Value TextPart(ref Args a, bool before)
     {
         var text = a.Text(0);
-        if (!PartDelimiters(ref a, 1, out var delimiters, out var empty))
-            return a.Failure;
+        var several = GivenDelimiters(ref a, 1);
         // The instance: the next lower whole number, one just below being that one (1.9999998 is 2, -0.5 is -1); the
         // mode and match_end are cut toward zero without that (0.99999999999 is 0). Left empty between commas, the
         // instance is the first one and not held against the text's length.
@@ -58,6 +58,10 @@ static partial class Functions
         var end = a.Int(4);
         if (a.Failed)
             return a.Failure;
+        if (!PartDelimiters(a.E, several, false, out var delimiters, out var empty, out var failure))
+            return failure;
+        // One left empty between commas is an empty delimiter too (measured: TEXTBEFORE("abc",) is "", TEXTAFTER("abc",) "abc").
+        empty |= several == null;
         if (mode is not (0 or 1) || end is not (0 or 1) || instance == 0)
             return Value.BadValue;
         // An empty delimiter matches before the first character, or after the last one counting from the end.
@@ -162,45 +166,52 @@ static partial class Functions
     }
 
     /// <summary>
-    /// The delimiters an argument gives: one value or the values of an array or range, each as a text (a number as a
-    /// formula writes it, an empty cell the empty text). An error among them is the result, wherever it stands
-    /// (measured); several areas are #VALUE!. False where the result is a failure, with it noted.
+    /// The delimiters an argument gives: one value or the values of an array or range; none where it is left out or no
+    /// good, with that noted: several areas are #VALUE!, an error given alone is that error.
     /// </summary>
-    static bool PartDelimiters(ref Args a, int index, out List<string> delimiters, out bool empty)
+    static ArrayValue? GivenDelimiters(ref Args a, int index)
     {
-        delimiters = [];
-        empty = false;
-        if (a.Absent(index))
-            return true;
+        if (a.Absent(index) || a[index].IsMissing)
+            return null;
         var value = a[index];
+        // By the rules of Lotus 1-2-3 a number is no text.
         if (a.E.Lotus && value.Kind is Kind.Number or Kind.Logical)
+            a.Fail(Value.BadValue, index);
+        else if (!a.E.ToArray(value, out var array, out var failure))
+            a.Fail(failure, index);
+        else if (!value.IsArray && array is { Rows: 1, Columns: 1 } && array[0, 0].IsError)
+            a.Fail(array[0, 0], index);
+        else
+            return array;
+        return null;
+    }
+
+    /// <summary>
+    /// The texts of the delimiters given (a number as a formula writes it, an empty cell the empty text). The first error
+    /// among them is the result, wherever it stands; to TEXTSPLIT an empty one is #VALUE!, and what comes first of the two
+    /// decides (measured: TEXTSPLIT("a b",{"",#N/A}) is #VALUE!, with {#N/A,""} #N/A, TEXTBEFORE #N/A for both).
+    /// </summary>
+    static bool PartDelimiters(Evaluator e, ArrayValue? given, bool splits, out List<string> delimiters, out bool empty, out Value failure)
+    {
+        (delimiters, empty, failure) = ([], false, default);
+        for (var r = 0; r < (given?.Rows ?? 0); r++)
         {
-            // By the rules of Lotus 1-2-3 a number is no text.
-            a.Fail(Value.BadValue);
-            return false;
-        }
-        if (!a.E.ToArray(value, out var array, out var failure))
-        {
-            a.Fail(failure);
-            return false;
-        }
-        var culture = a.E.Culture;
-        for (var r = 0; r < array.Rows; r++)
-        {
-            for (var c = 0; c < array.Columns; c++)
+            for (var c = 0; c < given!.Columns; c++)
             {
-                var item = array[r, c];
+                var item = given[r, c];
                 if (item.IsReference || item.IsArray)
-                    item = a.E.One(item);
-                if (!Operators.ToText(item, culture, out var text, out failure))
+                    item = e.One(item);
+                if (!Operators.ToText(item, e.Culture, out var text, out failure))
+                    return false;
+                if (text.Length > 0)
+                    delimiters.Add(text);
+                else if (splits)
                 {
-                    a.Fail(failure);
+                    failure = Value.BadValue;
                     return false;
                 }
-                if (text.Length == 0)
-                    empty = true;
                 else
-                    delimiters.Add(text);
+                    empty = true;
             }
         }
         return true;
@@ -214,30 +225,25 @@ static partial class Functions
     /// the rows padded to the longest. Measured: at each place the column delimiters are tried before the row
     /// delimiters, the longest of them that stands there wins (TEXTSPLIT("abcd", "b", "bc") is "a" and "cd"); an
     /// empty delimiter anywhere, no delimiter at all and an empty text are #VALUE!, after the arguments up to
-    /// match_mode are read in order; ignore_empty leaves out empty parts and rows with none left, and a result
-    /// with nothing left is #CALC!.
+    /// match_mode are read in order and before match_mode is checked; ignore_empty leaves out empty parts and rows with
+    /// none left, and a result with nothing left is #CALC!.
     /// </summary>
     static Value SplitText(ref Args a)
     {
         var text = a.Text(0);
         // A delimiter left empty between commas is none.
-        var noColumns = a.Absent(1) || a[1].IsMissing;
-        var noRows = a.Absent(2) || a[2].IsMissing;
-        List<string> columns = [], rows = [];
-        bool emptyColumn = false, emptyRow = false;
-        if (!noColumns && !PartDelimiters(ref a, 1, out columns, out emptyColumn))
-            return a.Failure;
-        if (!noRows && !PartDelimiters(ref a, 2, out rows, out emptyRow))
-            return a.Failure;
+        var (across, down) = (GivenDelimiters(ref a, 1), GivenDelimiters(ref a, 2));
         var ignore = a.Bool(3);
         var mode = a.Int(4);
         if (a.Failed)
             return a.Failure;
+        if (!PartDelimiters(a.E, across, true, out var columns, out _, out var failure) || !PartDelimiters(a.E, down, true, out var rows, out _, out failure))
+            return failure;
         // pad_with given as an array is #VALUE!, whether or not anything is padded, even an array of one value
         // (measured: TEXTSPLIT("a,b", ",", , , , {"x"}) and the same with Z98:Z99; a single cell pads).
         if (!a.Absent(5) && a[5].IsArray)
             return Value.BadValue;
-        if (mode is not (0 or 1) || text.Length == 0 || noColumns && noRows || emptyColumn || emptyRow)
+        if (mode is not (0 or 1) || text.Length == 0 || across == null && down == null)
             return Value.BadValue;
         var haystack = text;
         if (mode == 1)
@@ -522,7 +528,7 @@ static partial class Functions
             case 0:
                 // A percent sign and the currency together are no number (measured: NUMBERVALUE("%5 €") and
                 // VALUE("%5€") are #VALUE!, while NUMBERVALUE("5 €%") is 0.05, its percent sign taken off first).
-                if (read.Contains('%') && read.Contains(culture.CurrencySymbol, StringComparison.Ordinal))
+                if (read.Contains('%') && (read.Contains(culture.CurrencySymbol, StringComparison.Ordinal) || read.Contains('€')))
                     return Value.BadValue;
                 if (!a.E.Calc.TryNumber(read, out number))
                     return Value.BadValue;

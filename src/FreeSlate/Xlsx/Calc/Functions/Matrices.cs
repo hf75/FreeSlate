@@ -228,7 +228,7 @@ static partial class Functions
     /// <summary>
     /// SUMX2MY2, SUMX2PY2 and SUMXMY2: the sum of a term of each two items at one place of two arrays, counted row by
     /// row, whatever their shapes (measured: SUMX2MY2({1,2;3,4},{1,2,3,4}) is 0). The arguments are looked at in turn,
-    /// an error value given is the result, a single empty cell #VALUE! (SUMX2MY2(Z99,1/0) is #VALUE!, and so is
+    /// an error value given is the result, nothing at all #VALUE! (SUMX2MY2(Z99,1/0) is #VALUE!, and so is
     /// SUMX2MY2(A1:A2,Z99)); then arrays of different counts are #N/A (SUMX2MY2(D5:F5,{1,2}) though D5:F5 holds
     /// #DIV/0!); then an error value among the items of the first array, or a range among them #NUM!, then the same of
     /// the second (SUMX2MY2(OFFSET(A1,{0;1},0),{1;2}) is #NUM!). Two items of which one is no number are passed over
@@ -240,10 +240,8 @@ static partial class Functions
         var arrays = new ArrayValue[2];
         for (var i = 0; i < 2; i++)
         {
-            if (!a.E.ToArray(a[i], out arrays[i], out var failure))
+            if (!a.E.ToItems(a[i], out arrays[i], out var failure))
                 return failure;
-            if (a[i].Kind == Kind.Reference && a[i].Reference.IsSingleCell && arrays[i][0, 0].Kind == Kind.Empty)
-                return Value.BadValue;
         }
         var (xs, ys) = (arrays[0], arrays[1]);
         if (xs.Count != ys.Count)

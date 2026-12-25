@@ -10,9 +10,9 @@ static partial class Functions
             var rate = a.Number(0);
             if (a.Failed)
                 return a.Failure;
-            if (!FlowGroups(ref a, out var flows, out var starts, out var failure))
+            if (!Flows(ref a, out var flows, out var failure))
                 return failure;
-            return NetPresent(rate, flows, starts);
+            return NetPresent(rate, flows);
         });
         Set("IRR", static (ref Args a) =>
         {
@@ -44,25 +44,35 @@ static partial class Functions
         });
         Set("XNPV", static (ref Args a) =>
         {
+            // What is given for the cash flows and the dates is read first, the rate before it (measured: XNPV(0,#N/A,43831)
+            // is #N/A); a rate of 0 or less is #NUM! before the cash flows in it are looked at (XNPV(0,{-100,#N/A},...)).
             var rate = a.Number(0);
             if (a.Failed)
                 return a.Failure;
-            // measured: a rate of 0 or less is #NUM! before the cash flows are looked at (XNPV(0,{-100,#N/A},...)).
+            List<Value> values = [], dates = [];
+            if (!DatedItems(ref a, 1, values, out var failure) || !DatedItems(ref a, 2, dates, out failure))
+                return failure;
             if (rate <= 0)
                 return Value.BadNumber;
-            if (!DatedFlows(ref a, 1, strict: true, out var flows, out var days, out var failure))
+            if (!DatedFlows(a.E, values, dates, strict: true, out var flows, out var days, out failure))
                 return failure;
             return DatedSum(flows, days, rate, out var worth) ? Value.Of(worth) : Value.BadNumber;
         });
         Set("XIRR", static (ref Args a) =>
         {
-            if (!DatedFlows(ref a, 0, strict: false, out var flows, out var days, out var failure))
-                return failure;
             // A guess left out between commas is the 10% of one not written, an empty cell 0 (measured: both answer
-            // what the guess 0.1 does, and the guess 0 something else).
+            // what the guess 0.1 does, and the guess 0 something else). It is read before all else (XIRR(#NUM!,B1:B3,"x")
+            // is #VALUE!), and at -100% or below #NUM! before the cash flows are looked at (XIRR({-1,2},{1,"x"},-2)).
             var guess = a.Has(2) ? a.Number(2) : 0.1;
             if (a.Failed)
                 return a.Failure;
+            List<Value> values = [], dates = [];
+            if (!DatedItems(ref a, 0, values, out var failure) || !DatedItems(ref a, 1, dates, out failure))
+                return failure;
+            if (guess <= -1)
+                return Value.BadNumber;
+            if (!DatedFlows(a.E, values, dates, strict: false, out var flows, out var days, out failure))
+                return failure;
             if (flows.Count < 2)
                 return Value.NA;
             if (!flows.Exists(static flow => flow > 0) || !flows.Exists(static flow => flow < 0))
@@ -72,86 +82,57 @@ static partial class Functions
     }
 
     /// <summary>
-    /// The values NPV discounts, in the order of their periods, and where each group of them starts: the values
-    /// written as arguments one after another make one group, each rectangle of a range and each array another. As
-    /// SUM counts them: a number, a logical value or a text written as an argument counts (an empty argument as 0), in
-    /// a range or an array only numbers do.
+    /// The values NPV discounts, in the order of their periods, which run on from one argument to the next. As SUM
+    /// counts them: a number, a logical value or a text written as an argument counts (an empty argument as 0), in a
+    /// range or an array only numbers do.
     /// </summary>
-    static bool FlowGroups(ref Args a, out List<double> flows, out List<int> starts, out Value failure)
+    static bool Flows(ref Args a, out List<double> flows, out Value failure)
     {
         flows = [];
-        starts = [];
-        failure = default;
-        var written = false;
-        foreach (ref readonly var argument in a.From(1))
-        {
-            if (argument.IsReference)
-            {
-                written = false;
-                for (var area = argument.Reference; area != null; area = area.Next)
-                {
-                    starts.Add(flows.Count);
-                    var one = Value.Of(new Reference(area.Sheet, area.Range, area.LastSheet));
-                    if (!a.E.EachNumber(new ReadOnlySpan<Value>(in one), ref flows, static (ref List<double> list, double n) => list.Add(n), Evaluator.Counting.Plain, out failure))
-                        return false;
-                }
-                continue;
-            }
-            if (argument.IsArray || !written)
-                starts.Add(flows.Count);
-            written = !argument.IsArray;
-            if (!a.E.EachNumber(new ReadOnlySpan<Value>(in argument), ref flows, static (ref List<double> list, double n) => list.Add(n), Evaluator.Counting.Plain, out failure))
-                return false;
-        }
-        return true;
+        return a.E.EachNumber(a.From(1), ref flows, static (ref List<double> list, double n) => list.Add(n), Evaluator.Counting.Plain, out failure);
     }
 
     /// <summary>
-    /// NPV: the values discounted at the rate, the first by one period. Measured, Excel's digits are those of the
-    /// values taken from the last back to the first, each added and the sum divided by 1 + rate; a group of values
-    /// from a range of its own is discounted so on its own and then by the periods before it. But Excel fails with
-    /// #DIV/0! where the values grown forward at the rate, or that sum taken back period by period, pass the largest
-    /// number: NPV(1E+200,A1:A6) is #DIV/0! where NPV(1E+200,3000,4200) is 3E-197, and so are NPV(-0.5,SEQUENCE(2000))
-    /// and NPV(0.05,SEQUENCE(20000)), whose sums back from the end are ordinary numbers.
+    /// NPV: the values discounted at the rate, the first by one period. Measured to the last digit, where the values
+    /// come to nothing and only the rounding on the way is left: the first value stands as it is, each after it is
+    /// divided by the growth multiplied up to it, and the sum at last by one period more. The growth is multiplied up
+    /// even where its share is nothing, and past the largest number or down to zero it is #DIV/0!:
+    /// NPV(1E+200,3000,4200) is 3E-197, with a third value it is that error, and so are NPV(-0.5,SEQUENCE(2000)) and
+    /// NPV(0.05,SEQUENCE(20000)).
     /// </summary>
-    static Value NetPresent(double rate, List<double> flows, List<int> starts)
+    static Value NetPresent(double rate, List<double> flows)
     {
         var growth = 1 + rate;
         if (growth == 0)
             return Value.DivisionByZero;
-        var forward = 0.0;
-        foreach (var flow in flows)
-            forward = forward * growth + flow;
-        for (var i = 0; i < flows.Count && double.IsFinite(forward); i++)
-            forward /= growth;
-        if (!double.IsFinite(forward))
-            return Value.DivisionByZero;
-        var sum = 0.0;
-        for (var g = starts.Count - 1; g >= 0; g--)
+        var (sum, grown) = (0.0, 1.0);
+        for (var i = 0; i < flows.Count; i++)
         {
-            var end = g + 1 < starts.Count ? starts[g + 1] : flows.Count;
-            var part = 0.0;
-            for (var i = end - 1; i >= starts[g]; i--)
-                part = Arithmetic.Divide(Arithmetic.Add(part, flows[i]), growth);
-            sum = g == starts.Count - 1 ? part : Arithmetic.Add(part, Arithmetic.Divide(sum, FinanceMath.Power(growth, starts[g + 1] - starts[g])));
+            if (i > 0)
+                grown = Arithmetic.Multiply(grown, growth);
+            if (grown == 0 || !double.IsFinite(grown))
+                return Value.DivisionByZero;
+            sum += Arithmetic.Divide(flows[i], grown);
         }
-        return Value.Of(sum);
+        sum = Arithmetic.Divide(sum, growth);
+        return double.IsFinite(sum) ? Value.Of(sum) : Value.DivisionByZero;
     }
 
     /// <summary>
     /// The numbers of a range or an array of cash flows (IRR, MIRR): texts, logical values and empty cells are passed
     /// over; an error among them makes IRR's answer #VALUE! (measured: IRR(F1:F6) with #N/A in F3) and MIRR's that
     /// error (<paramref name="asIs"/>), a single value written in place of the range is one cash flow if it is a
-    /// number and none otherwise (IRR("abc") is #NUM!, MIRR("abc",0.1,0.1) #DIV/0!).
+    /// number and none otherwise (IRR("abc") is #NUM!, MIRR("abc",0.1,0.1) #DIV/0!), an argument left empty and an
+    /// empty value #VALUE!.
     /// </summary>
     static bool FlowsOf(ref Args a, int index, bool asIs, out List<double> flows, out Value failure)
     {
         flows = [];
         failure = default;
         var argument = a[index];
-        if (argument.IsError)
+        if (argument.IsError || argument.IsMissing || argument.IsEmpty)
         {
-            failure = argument;
+            failure = argument.IsError ? argument : Value.BadValue;
             return false;
         }
         if (!argument.IsReference && !argument.IsArray)
@@ -205,18 +186,16 @@ static partial class Functions
     /// #N/A); the two must be as many (measured: before anything in them is looked at, XIRR(C1:C2,{43831,44197,44562})
     /// with "abc" in C1 is #NUM!). A date is cut to its day. XIRR reads a text as a number or a date, an empty cell as 0
     /// and a logical value as #VALUE!; XNPV takes numbers only: anything else is #VALUE! in the first pair and #NUM!
-    /// after it (measured: XNPV(0.1,A1:A2,F1:F2) with a date written as a text in F1 is #VALUE!, with it in F2 #NUM!).
-    /// A single value written as an argument is read as a number, a text that reads as one too (XNPV(0.1,"100",43831)
-    /// is 100). The days run from 1 (XNPV; 0 for XIRR) to 2958465, the last day of 9999, and XNPV's not before the
+    /// after it (measured: XNPV(0.1,A1:A2,F1:F2) with a date written as a text in F1 is #VALUE!, with it in F2 #NUM!),
+    /// and past the first pair an error among its cash flows comes before the date's (XNPV(0.1,{-100,#N/A},{43831,"abc"})
+    /// is #N/A). The days run from 1 (XNPV; 0 for XIRR) to 2958465, the last day of 9999, and XNPV's not before the
     /// first (measured: XIRR takes a day before the first, XIRR({-100,110},{-0.5,365}) is #NUM!).
     /// </summary>
-    static bool DatedFlows(ref Args a, int index, bool strict, out List<double> flows, out List<double> days, out Value failure)
+    static bool DatedFlows(Evaluator e, List<Value> values, List<Value> dates, bool strict, out List<double> flows, out List<double> days, out Value failure)
     {
         flows = [];
         days = [];
-        List<Value> values = [], dates = [];
-        if (!DatedItems(ref a, index, values, out failure) || !DatedItems(ref a, index + 1, dates, out failure))
-            return false;
+        failure = default;
         if (values.Count != dates.Count)
         {
             failure = Value.BadNumber;
@@ -224,7 +203,12 @@ static partial class Functions
         }
         for (var i = 0; i < values.Count; i++)
         {
-            if (!DatedNumber(a.E, dates[i], strict, i == 0, out var day, out failure))
+            if (strict && i > 0 && values[i].IsError)
+            {
+                failure = values[i];
+                return false;
+            }
+            if (!DatedNumber(e, dates[i], strict, i == 0, out var day, out failure))
                 return false;
             day = Math.Floor(day);
             if (day < (strict ? 1 : 0) || day > 2958465 || strict && i > 0 && day < days[0])
@@ -232,7 +216,7 @@ static partial class Functions
                 failure = Value.BadNumber;
                 return false;
             }
-            if (!DatedNumber(a.E, values[i], strict, i == 0, out var flow, out failure))
+            if (!DatedNumber(e, values[i], strict, i == 0, out var flow, out failure))
                 return false;
             days.Add(day);
             flows.Add(flow);
@@ -240,16 +224,24 @@ static partial class Functions
         return true;
     }
 
-    /// <summary>The cash flows or dates of XNPV and XIRR as single values: the items of an array or the cells of one rectangle, row by row; several rectangles are #VALUE!, an argument left empty #N/A.</summary>
+    /// <summary>The cash flows or dates of XNPV and XIRR as single values: the items of an array or the cells of one rectangle, row by row; one cell is the value in it as if it were written, an empty one 0 (measured: XNPV(0.1,F2,1) with the text "100" in F2 is 100); several rectangles are #VALUE!, an argument left empty #N/A.</summary>
     static bool DatedItems(ref Args a, int index, List<Value> items, out Value failure)
     {
         failure = default;
         var argument = index < a.Count ? a[index] : Value.Missing;
+        if (argument.IsReference && argument.Reference.IsSingleCell)
+            argument = a.E.Spreadable(argument);
         switch (argument.Kind)
         {
             case Kind.Missing:
                 failure = Value.NA;
                 return false;
+            case Kind.Error:
+                failure = argument;
+                return false;
+            case Kind.Empty:
+                items.Add(Value.Zero);
+                return true;
             case Kind.Reference:
                 argument = a.E.ToArray(argument.Reference);
                 if (argument.IsError)
@@ -260,7 +252,7 @@ static partial class Functions
                 break;
             case Kind.Array:
                 break;
-            case Kind.Number or Kind.Error:
+            case Kind.Number:
                 items.Add(argument);
                 return true;
             default:

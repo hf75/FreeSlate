@@ -76,7 +76,13 @@ static partial class Functions
         var rootSlot = e.IsRoot(node);
         var arguments = new Value[written.Length];
         for (var i = 0; i < written.Length; i++)
+        {
             arguments[i] = e.Operand(written[i], FitClass(function.Class(i), written[i], e.Mode), state, rootSlot);
+            // An empty value is no array, nor is one left empty to FREQUENCY (measured: LINEST(D1:D3,+Z99) is #VALUE!,
+            // LINEST(D1:D3,Z99) #REF!).
+            if (function.Class(i) == 'A' && (arguments[i].IsEmpty || arguments[i].IsMissing && function.Name == "FREQUENCY"))
+                arguments[i] = Value.BadValue;
+        }
         e.Here = state;
         return e.Invoke(function, arguments);
     }
@@ -163,18 +169,16 @@ static partial class Functions
     static Value Paired(ref Args a, int first, Func<PairSums, Value> result)
     {
         // An error given as an argument decides before anything else (measured: CORREL("a",1/0) and CORREL(E1:E6,1/0)
-        // are #DIV/0!, though E3 is #N/A); an argument left out is #VALUE!.
+        // are #DIV/0!, though E3 is #N/A), and so does nothing given, an argument left out, an empty value or one empty
+        // cell, which is #VALUE!: the one written first (CORREL(Z99,1/0) is #VALUE!, CORREL(1/0,Z99) #DIV/0!).
         for (var i = first; i < first + 2; i++)
         {
             if (a[i].IsError)
                 return a[i];
-        }
-        for (var i = first; i < first + 2; i++)
-        {
-            if (!a.Has(i))
+            if (a.E.IsNoItem(a[i]))
                 return Value.BadValue;
         }
-        // Several ranges are no array (#VALUE!), the cells of several sheets a wrong reference (#REF!).
+        // Several ranges are no array (#VALUE!); the cells of several sheets are a wrong reference (#REF!).
         if (!a.E.ToArray(a[first], out var one, out var failure) || !a.E.ToArray(a[first + 1], out var two, out failure))
             return failure;
         if (one.Count != two.Count)

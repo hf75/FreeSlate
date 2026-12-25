@@ -13,21 +13,30 @@ static partial class Functions
         // What FILTER gives where nothing is left is given only then, an error too (measured: FILTER(A1:C4,E1:E4,1/0)
         // filters as if it were not there).
         Set("FILTER", Filter, FunctionFlags.TakesErrors);
-        Set("SORT", Sort);
-        Set("SORTBY", static (ref Args a) => Later(ref a, SortBy));
-        Set("UNIQUE", static (ref Args a) => Later(ref a, Unique));
+        Set("SORT", Sort, FunctionFlags.TakesNothing);
+        Set("SORTBY", SortBy, FunctionFlags.TakesNothing);
+        Set("UNIQUE", Unique, FunctionFlags.TakesNothing);
     }
 
     /// <summary>
-    /// SORTBY and UNIQUE calculated for several values of an argument that takes one: the first value gives the first
-    /// item of its result, every other one nothing but its error (measured: SORTBY(A1:A6,B1:B6,{1;-1;1}) is 2, empty,
-    /// empty; SORTBY(A1,B1,{1;2;3}) is 1, #VALUE!, #VALUE!).
+    /// What is left of an array SORT, SORTBY and UNIQUE were given where they are calculated for several values of an
+    /// argument that takes one: the first call that gets as far as the array uses it up, and the ones after it find one empty
+    /// value in its place (measured: UNIQUE(A1:B4,{TRUE,FALSE,TRUE}) is 4, empty, empty, UNIQUE(A1:B4,{"x",TRUE}) #VALUE!, 4).
     /// </summary>
-    static Value Later(ref Args a, Call call)
+    internal static Value Left(Evaluator e, in Value given) => e.Lifting && e.Spent > 0 ? Value.Empty : given;
+
+    /// <summary>What SORT, SORTBY and UNIQUE are given to work on is an error, itself or in a single cell: it is the result, and nothing is used up (measured: UNIQUE(N2,{TRUE,FALSE}) of a cell with #N/A is #N/A twice).</summary>
+    static bool IsFailed(Evaluator e, in Value given, out Value failure)
     {
-        var later = a.E.Lifting == 2;
-        var result = call(ref a);
-        return later && !result.IsError ? Value.Empty : result;
+        failure = given.IsReference && given.Reference.IsSingleCell ? e.One(given) : given;
+        return failure.IsError;
+    }
+
+    /// <summary>Notes that a call has used up its array.</summary>
+    static void Spend(Evaluator e)
+    {
+        if (e.Lifting && e.Spent < int.MaxValue)
+            e.Spent++;
     }
 
     /// <summary>
@@ -67,7 +76,10 @@ static partial class Functions
             }
         }
 
-        /// <summary>The lines of what a function was given; false with the error where it is no array (an error, several rectangles).</summary>
+        /// <summary>
+        /// The lines of what a function was given; false with the error where it is no array (an error, several rectangles).
+        /// Nothing at all is one empty item (measured: SORT(,1), UNIQUE(,) and SORTBY({3;1;2},) work, FILTER(,…) does not).
+        /// </summary>
         public static bool From(Evaluator e, in Value value, bool byColumn, out Lines lines, out Value failure)
         {
             ArrayValue array;
@@ -75,11 +87,6 @@ static partial class Functions
             {
                 (array, failure) = (new ArrayValue(1, 1), default);
                 array[0, 0] = value;
-            }
-            else if (value.IsMissing)
-            {
-                (lines, failure) = (default, Value.BadValue);
-                return false;
             }
             else if (!e.ToArray(value, out array, out failure))
             {
@@ -256,7 +263,9 @@ static partial class Functions
 
     /// <summary>
     /// Numbers for sort indices or orders: a single value, or every item of an array or range in its order, each read
-    /// the way the older functions read whole numbers (1.9999999 is 2, -0.5 is -1); left out, 1.
+    /// the way the older functions read whole numbers (1.9999999 is 2, -0.5 is -1); left out, 1. What is no number among the
+    /// items of an array, an error too, is #VALUE!, an error alone or in a single cell that error (measured:
+    /// SORT(A1:B4,{#N/A}) is #VALUE!, SORT(A1:B4,#N/A) #N/A).
     /// </summary>
     static bool Numbers(ref Args a, int index, List<int> numbers, out Value failure)
     {
@@ -288,7 +297,11 @@ static partial class Functions
         for (var k = 0; k < array.Count; k++)
         {
             if (!a.E.ToNumber(array.At(k), out var number, out failure))
+            {
+                if (value.IsArray || array.Count > 1)
+                    failure = Value.BadValue;
                 return false;
+            }
             numbers.Add(Evaluator.Whole(Arithmetic.Near(number)));
         }
         return true;
@@ -299,16 +312,15 @@ static partial class Functions
     /// index, upwards (1) or downwards (-1); one order serves every index, or each has its own. Indices beyond the array,
     /// more of them than it has columns, and orders other than 1 and -1 are #VALUE!; every argument is read before any
     /// of this is held against the array (measured: SORT(C1:E6,4,1/0) is #DIV/0!). Given several values for by column,
-    /// the first gives the first item of its result and the others #VALUE! (measured: SORT(A1:A6,1,1,{TRUE,FALSE})).
+    /// each call that comes to sort something makes the indices one less for the ones after it besides using up the array
+    /// (measured: SORT(D1:F3,1,1,{TRUE,FALSE}) is 1, #VALUE!, and SORT(D1:F3,2,1,{TRUE,FALSE,TRUE}) 1, empty, #VALUE!).
     /// </summary>
     static Value Sort(ref Args a)
     {
         var e = a.E;
-        if (e.Lifting == 2)
-            return Value.BadValue;
         var source = a[0];
-        if (source.IsError)
-            return source;
+        if (IsFailed(e, source, out var bad))
+            return bad;
         var indices = new List<int>();
         var orders = new List<int>();
         if (!Numbers(ref a, 1, indices, out var failure) || !Numbers(ref a, 2, orders, out failure))
@@ -316,8 +328,10 @@ static partial class Functions
         var byColumn = a.Has(3) && a.Bool(3);
         if (a.Failed)
             return a.Failure;
-        if (!Lines.From(e, source, byColumn, out var lines, out failure))
+        if (!Lines.From(e, Left(e, source), byColumn, out var lines, out failure))
             return failure;
+        for (var k = 0; e.Lifting && k < indices.Count; k++)
+            indices[k] = (int)Math.Max(indices[k] - (long)e.Spent, 0);
         if (orders.Count != 1 && orders.Count != indices.Count || indices.Count > lines.Length)
             return Value.BadValue;
         foreach (var index in indices)
@@ -330,6 +344,7 @@ static partial class Functions
             if (order is not (1 or -1))
                 return Value.BadValue;
         }
+        Spend(e);
         var each = new int[indices.Count];
         for (var k = 0; k < each.Length; k++)
             each[k] = orders.Count == 1 ? orders[0] : orders[k];
@@ -338,14 +353,16 @@ static partial class Functions
 
     /// <summary>
     /// SORTBY(array, by, order, by, order, …): the rows of an array in the order of the items of each by, a column as
-    /// long as the array (its columns, where by is a row as wide as it), upwards (1) or downwards (-1).
+    /// long as the array (its columns, where by is a row as wide as it), upwards (1) or downwards (-1). Of several calls the
+    /// first uses up the first by with the array, the other ones stay as long as they are (measured:
+    /// SORTBY(A1:B4,I1:I4,{1,-1}) is 4, empty, SORTBY(A1:B4,I1:I4,{1,-1},J1:J4,1) 4, #VALUE!).
     /// </summary>
     static Value SortBy(ref Args a)
     {
         var e = a.E;
         var source = a[0];
-        if (source.IsError)
-            return source;
+        if (IsFailed(e, source, out var bad))
+            return bad;
         var bys = new List<ArrayValue>();
         var orders = new List<int>();
         for (var i = 1; i < a.Count; i += 2)
@@ -353,18 +370,19 @@ static partial class Functions
             ref readonly var by = ref a[i];
             if (by.IsError)
                 return by;
-            if (by.IsLambda || by.IsMissing)
+            if (by.IsLambda)
                 return Value.BadValue;
-            if (!e.ToArray(by, out var array, out var failure))
+            if (!e.ToArray(i == 1 ? Left(e, by) : by, out var array, out var failure))
                 return failure;
             bys.Add(array);
             orders.Add(a.Has(i + 1) ? a.Near(i + 1) : 1);
             if (a.Failed)
                 return a.Failure;
         }
-        if (!Lines.From(e, source, false, out var rows, out var failed))
+        if (!Lines.From(e, Left(e, source), false, out var rows, out var failed))
             return failed;
-        // The first by decides whether rows or columns are put in order; every other one must agree.
+        // The first by decides whether rows or columns are put in order; every other one must agree, a single item too
+        // (measured: SORTBY(A1:A3,B1:B3,-1,5,1) is #VALUE!, and so with an empty cell or nothing given there).
         var byColumn = false;
         for (var k = 0; k < bys.Count; k++)
         {
@@ -378,7 +396,7 @@ static partial class Functions
                 return Value.BadValue;
             if (k == 0)
                 byColumn = columns;
-            else if (columns != byColumn && !(by.Rows == 1 && by.Columns == 1))
+            else if (columns != byColumn)
                 return Value.BadValue;
         }
         foreach (var order in orders)
@@ -386,6 +404,7 @@ static partial class Functions
             if (order is not (1 or -1))
                 return Value.BadValue;
         }
+        Spend(e);
         var lines = byColumn ? rows.Turned() : rows;
         return Arranged(e, lines, bys.Count, (k, line) => bys[k].Count == 1 ? bys[k][0, 0] : byColumn ? bys[k][0, line] : bys[k][line, 0], [.. orders]);
     }
@@ -400,14 +419,15 @@ static partial class Functions
     {
         var e = a.E;
         var source = a[0];
-        if (source.IsError)
-            return source;
+        if (IsFailed(e, source, out var bad))
+            return bad;
         var byColumn = a.Has(1) && a.Bool(1);
         var once = a.Has(2) && a.Bool(2);
         if (a.Failed)
             return a.Failure;
-        if (!Lines.From(e, source, byColumn, out var lines, out var failure))
+        if (!Lines.From(e, Left(e, source), byColumn, out var lines, out var failure))
             return failure;
+        Spend(e);
         var culture = e.Culture;
         // Lines of texts in ASCII alone are found by a hash of their items; any other is held against every distinct
         // line, since such texts may be the same as others of another length ("ß" and "ss").

@@ -70,7 +70,7 @@ static partial class Functions
             sheet.Shown(row, column, sheet.Workbook.Culture, braces: true, sheet.Workbook.ReferenceStyle) is { } text ? Value.Of(text) : Value.NA));
         Set("SHEET", static (ref Args a) =>
         {
-            if (!a.Has(0))
+            if (a.Count == 0)
                 return a.E.Sheet.Index + 1;
             if (a[0].IsReference)
                 return a[0].Reference.Sheet.Index + 1;
@@ -89,6 +89,12 @@ static partial class Functions
         });
         RegisterCellAndInfo();
     }
+
+    /// <summary>An error with Excel's number for the reason, which Excel tells beside the cell and files keep (measured, for the functions that have one).</summary>
+    static Value Behind(CellError error, int reason) => Value.Of(Rich.RichMaker.Error(error, reason));
+
+    /// <summary>#VALUE! for a function made by LAMBDA that is given too many or too few values, with the place of that function among the arguments, as Excel tells it (measured: 1 for MAP(A1:A2,LAMBDA(a,b,1)) and for one called itself, 2 for REDUCE and MAKEARRAY).</summary>
+    public static Value Miscalled(int argument) => Value.Of(Rich.RichMaker.Miscalled(argument));
 
     static Value TypeOf(in Value value) => value.Kind switch
     {
