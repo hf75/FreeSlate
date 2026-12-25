@@ -81,9 +81,12 @@ sealed class ExternalBook
     public bool Updated;
 
     // The kept values as the sheets of a workbook of their own, so that references to them are references like any others;
-    // those of the sheets the file keeps nothing of are null: a reference to one is #REF!.
+    // those of the sheets the file keeps nothing of are null (see Without).
     readonly List<Worksheet?> held = [];
     Workbook? holder;
+
+    // The sheets nothing is kept of, by their names, with the ranges of them that were read.
+    readonly Dictionary<string, (Worksheet Sheet, HashSet<RangeRef> Read)> lost = new(StringComparer.OrdinalIgnoreCase);
 
     // What was brought over since the workbook was opened: a cell there without a value is known to be empty.
     readonly List<(int Sheet, RangeRef Range)> taken = [];
@@ -114,7 +117,7 @@ sealed class ExternalBook
 
     public int SheetIndex(string name) => Sheets.FindIndex(s => string.Equals(s, name, StringComparison.OrdinalIgnoreCase));
 
-    /// <summary>The kept cells of a sheet by its number; null where a reference to it is #REF!.</summary>
+    /// <summary>The kept cells of a sheet by its number; null where nothing of it is kept.</summary>
     public Worksheet? Held(int sheet) => (uint)sheet < (uint)held.Count ? held[sheet] : null;
 
     /// <summary>
@@ -130,6 +133,35 @@ sealed class ExternalBook
             held.Add(null);
         }
         return held[sheet] ??= holder.Sheets[sheet];
+    }
+
+    /// <summary>
+    /// A sheet the file keeps nothing of or does not know: each cell of it is #REF!, but its ranges are ranges (measured:
+    /// ROW, COLUMNS, AREAS and ISREF say of one what they say of any other, COUNTA counts each cell, INDEX finds the cell).
+    /// The cells of a range are made when it is asked for, those of its first rows where there are very many.
+    /// </summary>
+    public Worksheet Without(string sheet, RangeRef range)
+    {
+        if (!lost.TryGetValue(sheet, out var known))
+        {
+            var alone = Workbook.Holder();
+            alone.Hold(sheet);
+            lost.Add(sheet, known = (alone.Sheets[0], []));
+        }
+        var cells = known.Sheet.Cells;
+        if (range.IsSingleCell)
+            cells.Ensure(range.Row, range.Column).SetValue(CellValue.From(CellError.Reference));
+        else if (known.Read.Add(range))
+        {
+            const int most = 1 << 16;
+            var last = Math.Min(range.LastRow, range.Row + Math.Max(1, most / range.Columns) - 1);
+            for (var r = range.Row; r <= last; r++)
+            {
+                for (var c = range.Column; c <= range.LastColumn; c++)
+                    cells.Ensure(r, c).SetValue(CellValue.From(CellError.Reference));
+            }
+        }
+        return known.Sheet;
     }
 
     /// <summary>A sheet formulas ask for: its number, at the end where the workbook is not known to have it.</summary>
@@ -260,8 +292,8 @@ sealed class ExternalBook
         {
             if (!int.TryParse((string?)data.Attribute("sheetId"), NumberStyles.None, CultureInfo.InvariantCulture, out var sheetId) || sheetId >= result.Sheets.Count)
                 continue;
-            // One that could not be read when the values were last brought over is #REF!, unless values of it were kept
-            // before (measured: 7 of a sheet marked so is 7).
+            // One that could not be read when the values were last brought over is a sheet of nothing but #REF!, unless
+            // values of it were kept before (measured: 7 of a sheet marked so is 7).
             if ((string?)data.Attribute("refreshError") is "1" or "true" && !data.HasElements)
             {
                 result.Lacks = true;

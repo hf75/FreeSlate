@@ -102,10 +102,16 @@ sealed class ExternalLinks
         public readonly Worksheet? Last = last;
     }
 
+    /// <summary>A sheet of another workbook nothing is kept of.</summary>
+    sealed class Lost(ExternalBook book, string sheet)
+    {
+        public Worksheet Of(RangeRef range) => book.Without(sheet, range);
+    }
+
     /// <summary>
-    /// A range of another workbook, or of several of its sheets, among the kept values: a cell without one is empty. #REF!
-    /// where the file does not know a sheet or keeps nothing of it (Excel's answer to both, measured; a sheet that is only
-    /// marked as kept, without a cell, has empty ones).
+    /// A range of another workbook, or of several of its sheets, among the kept values: a cell without one is empty. Where
+    /// the file does not know the sheet or keeps nothing of it, each cell is #REF! (Excel's answer to both, measured; a
+    /// sheet that is only marked as kept, without a cell, has empty ones); of several sheets with such a one all is #REF!.
     /// </summary>
     public Value Refer(SheetPrefix prefix, RangeRef range)
     {
@@ -114,14 +120,21 @@ sealed class ExternalLinks
             prefix.Bound = Find(prefix);
             prefix.BoundVersion = version;
         }
-        return prefix.Bound is Span span ? Value.Of(new Reference(span.First, range, span.Last)) : Value.BadReference;
+        return prefix.Bound switch
+        {
+            Span span => Value.Of(new Reference(span.First, range, span.Last)),
+            Lost lost => Value.Of(new Reference(lost.Of(range), range)),
+            _ => Value.BadReference,
+        };
     }
 
-    Span? Find(SheetPrefix prefix)
+    object? Find(SheetPrefix prefix)
     {
         if (Book(prefix.Book!) is not { } book || prefix.First == null)
             return null;
         var (first, last) = (book.SheetIndex(prefix.First), book.SheetIndex(prefix.Last ?? prefix.First));
+        if (first == last && book.Held(first) == null)
+            return new Lost(book, prefix.First);
         if (first < 0 || last < 0)
             return null;
         for (var i = Math.Min(first, last); i <= Math.Max(first, last); i++)

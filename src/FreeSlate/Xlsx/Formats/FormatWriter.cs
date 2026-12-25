@@ -219,8 +219,8 @@ struct FormatWriter(Culture culture, Numerals? numerals = null)
                 case TokenKind.Exponent:
                     // The sign stands right before the exponent's first place, behind what comes between them
                     // (measured: "0,0E+"x"0" shows 12345.6789 as "1,2Ex+4").
-                    text.Append('E');
-                    sign = exponent < 0 ? "-" : token.Text![1] == '+' ? "+" : "";
+                    text.Append(token.Text![0]);
+                    sign = exponent < 0 ? "-" : token.Text[1] == '+' ? "+" : "";
                     break;
                 case TokenKind.Comma:
                     break;

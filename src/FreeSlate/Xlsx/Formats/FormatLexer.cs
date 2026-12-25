@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Text;
 
 namespace FreeSlate.Xlsx.Formats;
 
@@ -104,7 +105,7 @@ static class FormatLexer
                         i += HalfOfDay.Length;
                         continue;
                     }
-                    else if (char.IsAsciiLetter(c) || c > 0x7F && (notation.IsDateLetter(c) || notation.GeneralAt(code.AsSpan(i)) > 0))
+                    else if (char.IsAsciiLetter(c) || c > 0x7F && (Meant(c, notation) != c || notation.IsDateLetter(c) || notation.GeneralAt(code.AsSpan(i)) > 0))
                     {
                         var taken = Letters(code, i, tokens, notation);
                         if (taken == 0)
@@ -149,10 +150,29 @@ static class FormatLexer
         return next == code.Length || code[next] is '0' or '#' or '?' or ';' or '"';
     }
 
+    /// <summary>
+    /// The letter a sign stands for: one with an accent or in a circle for the capital letter it is made of, unless it is one
+    /// of the language's own (measured in German: in TEXT, åååå is the day's name as AAAA is, šš the seconds, ḿḿḿḿ the month
+    /// as MMMM is and not the minutes as mmmm, É+00 an exponent that shows the accent, and "0 é" is refused as "0 E" is; one
+    /// that stands for nothing shows as it is written).
+    /// </summary>
+    internal static char Meant(char c, Notation notation)
+    {
+        if (c < 0xC0 || notation.IsDateLetter(c))
+            return c;
+        if (c is >= '\u24B6' and <= '\u24E9')
+            return (char)('A' + (c - '\u24B6') % 26);
+        if (!char.IsLetter(c))
+            return c;
+        var apart = c.ToString().Normalize(NormalizationForm.FormD);
+        return apart.Length > 1 && char.IsAsciiLetter(apart[0]) ? char.ToUpperInvariant(apart[0]) : c;
+    }
+
     /// <summary>Reads what begins with a letter: a word, a date token, or a letter that shows as it is. The count of characters taken; 0 where Excel refuses the letter.</summary>
     static int Letters(string code, int at, List<FormatToken> tokens, Notation notation)
     {
-        var c = code[at];
+        var written = code[at];
+        var c = Meant(written, notation);
         var lower = char.ToLowerInvariant(c);
         var rest = code.AsSpan(at);
         if (notation.GeneralAt(rest) is > 0 and var word)
@@ -173,9 +193,11 @@ static class FormatLexer
                 return 3;
             }
         }
-        // A run of the same letter; where capital and small letter mean different things, of the same case.
+        // A run of the same letter; where capital and small letter mean different things, of the same case. One with an accent
+        // counts with the others (TŤ is the day in two places), but not among the letters of the day in East Asia (AÅaä).
         var run = 1;
-        while (at + run < code.Length && (notation.MonthIsUpper && lower == notation.Month ? code[at + run] == c : char.ToLowerInvariant(code[at + run]) == lower))
+        while (at + run < code.Length && (notation.MonthIsUpper && lower == notation.Month ? Meant(code[at + run], notation) == c
+                   : notation.IsDateLetter(lower) ? char.ToLowerInvariant(Meant(code[at + run], notation)) == lower : char.ToLowerInvariant(code[at + run]) == char.ToLowerInvariant(written)))
             run++;
         var raw = code.Substring(at, run);
         TokenKind kind;
@@ -232,7 +254,7 @@ static class FormatLexer
                     tokens.Add(new FormatToken { Kind = TokenKind.Day, Count = Math.Min(run, 4), Raw = raw });
                     return run;
                 default:
-                    tokens.Add(new FormatToken { Kind = TokenKind.Literal, Text = c.ToString(), Raw = c.ToString() });
+                    tokens.Add(new FormatToken { Kind = TokenKind.Literal, Text = written.ToString(), Raw = written.ToString() });
                     return 1;
             }
         }
@@ -256,7 +278,9 @@ static class FormatLexer
             return true;
         }
         var first = char.ToLowerInvariant(content[0]);
-        if ((first == notation.Hour || first == notation.Minute || first == notation.Second) && content.All(c => char.ToLowerInvariant(c) == first))
+        if (content[0] > 0x7F)
+            first = char.ToLowerInvariant(Meant(content[0], notation));
+        if ((first == notation.Hour || first == notation.Minute || first == notation.Second) && content.All(c => char.ToLowerInvariant(c > 0x7F ? Meant(c, notation) : c) == first))
         {
             tokens.Add(new FormatToken
             {

@@ -74,7 +74,7 @@ public sealed partial class Culture
     /// </summary>
     /// <param name="file">
     /// Whether the text is read from a text file, as Excel opens a CSV file: the currency counts only where the culture
-    /// writes it, the euro anywhere, each bringing a format of its own (measured).
+    /// writes it, and it and the euro bring formats of their own (measured).
     /// </param>
     internal CellValue ReadEntry(string text, bool date1904, int year, bool slashIsDate, out EntryShape shape, bool file = false)
     {
@@ -94,7 +94,7 @@ public sealed partial class Culture
         }
         var span = text.AsSpan().Trim(' ');
         // A percentage of money is no number ("5%€", "€5%").
-        if (span.Length is 0 or > 255 || span.Contains('%') && (span.Contains(CurrencySymbol, StringComparison.Ordinal) || file && span.Contains('€')))
+        if (span.Length is 0 or > 255 || span.Contains('%') && (span.Contains(CurrencySymbol, StringComparison.Ordinal) || span.Contains('€')))
             return CellValue.From(text);
         span = OwnDigits(span);
         if (!slashIsDate && TryParseSlash(span, out var number, out shape))

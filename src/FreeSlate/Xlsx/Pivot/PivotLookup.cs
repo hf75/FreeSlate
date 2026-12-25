@@ -5,8 +5,8 @@ namespace FreeSlate.Xlsx.Pivot;
 
 /// <summary>
 /// Finds the cell of a pivot table that shows a value of given items, as GETPIVOTDATA does: by the lines of the table's
-/// definition, so that only what the table shows is found (measured: tests/corpus/xlsx/questions/pivot, p121 to p123 and
-/// p166 to p170).
+/// definition, so that only what the table shows is found (measured: tests/corpus/xlsx/questions/pivot, p121 to p123,
+/// p166 to p170 and p192 to p208).
 /// </summary>
 static partial class PivotLookup
 {
@@ -142,11 +142,14 @@ static partial class PivotLookup
             if (definition.PageFields.Find(p => p.Field == field) is not { } page || page.Item != place)
                 return Answer.NoReference;
         }
-        var row = Line(frame, frame.Rows, definition.RowFields, rows: true);
-        var column = Line(frame, frame.Columns, definition.ColumnFields, rows: false);
+        var row = Line(frame, frame.Rows, Laid(definition.RowFields), rows: true);
+        var column = Line(frame, frame.Columns, Laid(definition.ColumnFields), rows: false);
         if (row < 0 || column < 0)
             return Answer.NoReference;
         return new Answer(new CellRef(frame.Data.Row + row, frame.Data.Column + column), null);
+
+        // Other programs write the values field with one data field alone, where it has no lines of its own.
+        List<int> Laid(List<int> fields) => definition.DataFields.Count > 1 ? fields : fields.FindAll(f => f >= 0);
 
         int Line(PivotFrame frame, PivotFrame.Line[] lines, List<int> fields, bool rows)
         {
@@ -163,6 +166,8 @@ static partial class PivotLookup
             var own = innermost >= 0 && (innermost < fields.FindLastIndex(f => f >= 0) || Array.Exists(lines, l => l.Kind == PivotFrame.Kind.Subtotal && l.Items is [PivotLayout.NoItem, ..])) ? function : null;
             var path = new int[fields.Count];
             var found = -1;
+            // The lines inside the items asked for: they stand for them where these have no line of their own (see below).
+            var (inside, first) = (0, -1);
             for (var i = 0; i < lines.Length; i++)
             {
                 var line = lines[i];
@@ -188,19 +193,31 @@ static partial class PivotLookup
                     continue;
                 if (values >= 0 && last == values)
                     last--;
-                if (last != innermost)
+                if (last < innermost || innermost < 0 && last >= 0)
                     continue;
                 var fits = true;
                 for (var level = 0; level <= last && fits; level++)
                     fits = wanted[level] < 0 ? path[level] == PivotLayout.NoItem || bare?.Contains(fields[level]) != true : wanted[level] == path[level];
-                if (!fits || !Shows(i, last))
+                if (!fits)
+                    continue;
+                if (last > innermost)
+                {
+                    if (inside++ == 0)
+                        first = i;
+                    continue;
+                }
+                // It has a line of its own, with a value or without.
+                inside = int.MinValue;
+                if (!Shows(i, last))
                     continue;
                 // Items named without those around them have to be there once only.
                 if (found >= 0)
                     return -1;
                 found = i;
             }
-            return found;
+            // An item in tabular form without a subtotal begins in the first line of those inside it: the value of that line is
+            // its value where it is the only one (measured: p198 to p205; a subtotal of an item inside is a line too).
+            return found < 0 && inside == 1 && own == null && bare == null ? first : found;
 
             // Whether a line has values: the one of an item with others inside it only where its subtotal stands there.
             bool Shows(int at, int last)
@@ -227,7 +244,10 @@ static partial class PivotLookup
 
     /// <summary>
     /// The cell a text names: captions of items, of a data field, items with their field ("Region[East]", with a subtotal's
-    /// function "Region[East;Sum]"), in any order, between apostrophes where they are; nothing for the grand total.
+    /// function "Region[East;Sum]" or as "Region East"), the names of the fields that are summed up, in any order, between
+    /// apostrophes where they are; nothing for the grand total. A word that is several of these is the field first, then an
+    /// item, then a data field's caption (measured: p208), and one that begins or ends with a blank is found between
+    /// apostrophes only (p197).
     /// </summary>
     public static Answer Find(PivotTable table, string text)
     {
@@ -235,14 +255,20 @@ static partial class PivotLookup
             return new Answer(null, null, Unknown: true);
         var definition = table.Definition;
         var fields = definition.RowFields.Concat(definition.ColumnFields).Concat(definition.PageFields.Select(p => p.Field)).Where(f => f >= 0 && f < cache.Fields.Count).ToList();
-        var names = new List<(string Name, Action Chosen)>();
+        // Each with what it does where it is met: false where it is no more to be had.
+        var names = new List<(string Name, Func<bool> Take)>();
         var places = new Dictionary<int, int>();
-        var (data, twice) = (-1, false);
+        var (data, lost, waiting) = (-1, false, -1);
         PivotFunction? function = null;
-        for (var d = 0; d < definition.DataFields.Count; d++)
+        for (var f = 0; f < cache.Fields.Count && f < definition.Fields.Count; f++)
         {
-            var place = d;
-            names.Add((definition.DataFields[d].Name, () => data = place));
+            var field = f;
+            // The name of a field that is summed up stands for its data field, that of another for the item of it that follows.
+            var summed = definition.DataFields.FindIndex(d => d.Field == field);
+            Func<bool> take = summed >= 0 ? () => Data(summed) : () => Waits(field);
+            names.Add((cache.Fields[field].Name, take));
+            if (definition.Fields[field].Caption is { Length: > 0 } caption && !Same(caption, cache.Fields[field].Name))
+                names.Add((caption, take));
         }
         foreach (var field in fields)
         {
@@ -254,8 +280,13 @@ static partial class PivotLookup
                     continue;
                 var place = p;
                 var name = items[p].Caption ?? PivotText.Label((uint)items[p].Index < (uint)values.Count ? values[items[p].Index] : PivotValue.Missing, table.Workbook);
-                names.Add((name, () => twice |= !places.TryAdd(field, place)));
+                names.Add((name, () => Item(field, place)));
             }
+        }
+        for (var d = 0; d < definition.DataFields.Count; d++)
+        {
+            var place = d;
+            names.Add((definition.DataFields[d].Name, () => Data(place)));
         }
         var at = 0;
         while (true)
@@ -273,21 +304,46 @@ static partial class PivotLookup
             }
             // The longest name that ends where the text ends or with a space.
             var quoted = rest[0] == '\'' && rest[1..].IndexOf('\'') is > 0 and var end ? rest.Slice(1, end).ToString() : null;
-            (string Name, Action Chosen) best = ("", static () => { });
-            foreach (var name in names)
+            var best = quoted ?? "";
+            foreach (var (name, _) in names)
             {
-                if (quoted != null ? Same(name.Name, quoted) && best.Name.Length == 0
-                        : name.Name.Length > best.Name.Length && Begins(rest, name.Name) && (rest.Length == name.Name.Length || rest[name.Name.Length] == ' '))
+                if (quoted == null && name.Length > best.Length && name[0] != ' ' && name[^1] != ' ' && Begins(rest, name) && (rest.Length == name.Length || rest[name.Length] == ' '))
                     best = name;
             }
-            if (best.Name.Length == 0)
+            var meant = best.Length == 0 ? [] : names.FindAll(n => Same(n.Name, best));
+            // A field named twice (measured: "Region Region" is #N/A, where Region has an item of that name too).
+            if (meant.Count == 0 || waiting >= 0 && (Same(cache.Fields[waiting].Name, best) || Same(definition.Fields[waiting].Caption, best)))
                 return Answer.NotAvailable;
-            best.Chosen();
-            at += quoted != null ? quoted.Length + 2 : best.Name.Length;
+            if (!meant.Exists(n => n.Take()))
+                lost = true;
+            at += quoted != null ? quoted.Length + 2 : best.Length;
         }
         if (data < 0)
             data = definition.DataFields.Count == 1 ? 0 : -1;
-        return data < 0 || twice ? Answer.NoReference : Find(table, data, places, function);
+        return data < 0 || lost || waiting >= 0 ? Answer.NoReference : Find(table, data, places, function);
+
+        bool Data(int place)
+        {
+            if (data >= 0 || waiting >= 0)
+                return false;
+            data = place;
+            return true;
+        }
+
+        bool Waits(int field)
+        {
+            lost |= waiting >= 0;
+            waiting = field;
+            return true;
+        }
+
+        bool Item(int field, int place)
+        {
+            if (waiting >= 0 && waiting != field || !places.TryAdd(field, place))
+                return false;
+            waiting = -1;
+            return true;
+        }
 
         static bool Begins(ReadOnlySpan<char> text, string name) => text.StartsWith(name, StringComparison.OrdinalIgnoreCase);
 
@@ -304,12 +360,13 @@ static partial class PivotLookup
                     PivotFunction? of = null;
                     if (inside.LastIndexOf(';') is > 0 and var mark && Function(inside[(mark + 1)..].Trim()) is { } own)
                         (inside, of) = (inside[..mark], own);
-                    var place = Item(table, cache, field, PivotValue.FromText(inside.Trim('\'')));
+                    // Blanks around the item count between apostrophes only (measured: p197).
+                    var place = PivotLookup.Item(table, cache, field, PivotValue.FromText(inside.Trim(' ').Trim('\'')));
                     if (place < 0)
                         return (0, null);
                     return (name.Length + close + 1, () =>
                     {
-                        twice |= !places.TryAdd(field, place);
+                        lost |= !Item(field, place);
                         function = of ?? function;
                     });
                 }

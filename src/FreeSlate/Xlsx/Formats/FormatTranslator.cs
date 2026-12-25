@@ -208,8 +208,10 @@ static class FormatTranslator
     /// <param name="begun">A piece of the date stands before it.</param>
     static bool NeedsEscape(char c, Notation notation, bool date, bool begun)
     {
-        if (char.IsAsciiLetter(c))
-            return notation.IsDateLetter(c) || char.ToLowerInvariant(c) is 'e' or 'g' or 'b' or 'n' or 'a' or 'r';
+        // A letter with an accent is read as the one below it.
+        var letter = c > 0x7F ? FormatLexer.Meant(c, notation) : c;
+        if (char.IsAsciiLetter(letter))
+            return notation.IsDateLetter(letter) || char.ToLowerInvariant(letter) is 'e' or 'g' or 'b' or 'n' or 'a' or 'r';
         if (c > 0x7F && char.IsLetter(c))
             return notation.IsDateLetter(c) || notation.BeginsGeneral(c);
         // Within a date a point and a comma are written as they are, as Excel writes them: a point between the pieces

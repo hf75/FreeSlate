@@ -292,13 +292,11 @@ public sealed partial class Culture
 
     /// <summary>
     /// Takes the marks before the digits (a sign, the currency, a percent sign, each once, in any order, blanks
-    /// between) or the one after them (the currency or a percent sign); false where one comes twice.
+    /// between) or the one after them (the currency or a percent sign); false where one comes twice. Beside the
+    /// culture's own currency the euro is one everywhere, before the digits and after them (measured: "€5" and "5 €" are 5 in American
+    /// notation, where "£5" and "5$" are texts); <paramref name="euro"/> tells that it was it.
     /// </summary>
-    bool TakeMarks(ref ReadOnlySpan<char> text, bool front, ref bool negative, ref bool signed, ref bool money, ref bool percent) =>
-        TakeMarks(ref text, front, ref negative, ref signed, ref money, ref percent, file: false, out _);
-
-    /// <summary>The signs, percent signs and currencies before or after a number; read from a file, the euro too, which <paramref name="euro"/> tells.</summary>
-    bool TakeMarks(ref ReadOnlySpan<char> text, bool front, ref bool negative, ref bool signed, ref bool money, ref bool percent, bool file, out bool euro)
+    bool TakeMarks(ref ReadOnlySpan<char> text, bool front, ref bool negative, ref bool signed, ref bool money, ref bool percent, out bool euro)
     {
         var currency = CurrencySymbol.AsSpan();
         euro = false;
@@ -337,7 +335,7 @@ public sealed partial class Culture
                 if (!front)
                     return true;
             }
-            else if (file && c == '€')
+            else if (c == '€')
             {
                 if (money)
                     return false;
@@ -363,11 +361,11 @@ public sealed partial class Culture
         number = 0;
         shape = EntryShape.None;
         var (negative, signed, money, percent) = (false, false, false, false);
-        if (!TakeMarks(ref text, true, ref negative, ref signed, ref money, ref percent, file, out var euro))
+        if (!TakeMarks(ref text, true, ref negative, ref signed, ref money, ref percent, out var euro))
             return false;
         // Where the currency stands: before the digits or after them.
         var moneyBefore = money;
-        if (!TakeMarks(ref text, false, ref negative, ref signed, ref money, ref percent, file, out var euroAfter))
+        if (!TakeMarks(ref text, false, ref negative, ref signed, ref money, ref percent, out var euroAfter))
             return false;
         euro |= euroAfter;
         // Parentheses around the digits make the number negative; a sign beside or inside them is none. The currency
@@ -378,10 +376,10 @@ public sealed partial class Culture
                 return false;
             (negative, signed) = (true, true);
             text = text[1..^1];
-            if (!TakeMarks(ref text, true, ref negative, ref signed, ref money, ref percent, file, out var euroInside))
+            if (!TakeMarks(ref text, true, ref negative, ref signed, ref money, ref percent, out var euroInside))
                 return false;
             moneyBefore = money;
-            if (!TakeMarks(ref text, false, ref negative, ref signed, ref money, ref percent, file, out euroAfter))
+            if (!TakeMarks(ref text, false, ref negative, ref signed, ref money, ref percent, out euroAfter))
                 return false;
             euro |= euroInside | euroAfter;
         }
@@ -494,13 +492,15 @@ public sealed partial class Culture
     }
 
     /// <summary>
-    /// The format a currency brings: typed, the culture's where it stands as the culture writes it, none elsewhere;
-    /// read from a file, the euro's of its place where the culture writes it otherwise (measured).
+    /// The format a currency brings: typed, the culture's where it stands as the culture writes it, none elsewhere and
+    /// none for the euro of others; read from a file, the euro's of its place where the culture writes it otherwise (measured).
     /// </summary>
     EntryShape MoneyShape(bool before, bool euro, bool decimals, bool file)
     {
         if (file && euro && (before || !Words.CurrencyAfter))
             return before ? (decimals ? EntryShape.EuroBeforeDecimals : EntryShape.EuroBefore) : decimals ? EntryShape.EuroAfterDecimals : EntryShape.EuroAfter;
+        if (euro && CurrencySymbol != "€")
+            return EntryShape.None;
         return before == Words.CurrencyAfter ? EntryShape.None : decimals ? EntryShape.CurrencyDecimals : EntryShape.Currency;
     }
 
@@ -520,7 +520,7 @@ public sealed partial class Culture
         if (text.Length > 255 || !text.Contains('/'))
             return false;
         var (negative, signed, money, percent) = (false, false, false, false);
-        if (!TakeMarks(ref text, true, ref negative, ref signed, ref money, ref percent) || !TakeMarks(ref text, false, ref negative, ref signed, ref money, ref percent))
+        if (!TakeMarks(ref text, true, ref negative, ref signed, ref money, ref percent, out _) || !TakeMarks(ref text, false, ref negative, ref signed, ref money, ref percent, out _))
             return false;
         // In parentheses the whole is negative: "(1 1/2)".
         if (text.Length > 2 && text[0] == '(' && text[^1] == ')')
@@ -529,7 +529,7 @@ public sealed partial class Culture
                 return false;
             (negative, signed) = (true, true);
             text = text[1..^1];
-            if (!TakeMarks(ref text, true, ref negative, ref signed, ref money, ref percent) || !TakeMarks(ref text, false, ref negative, ref signed, ref money, ref percent))
+            if (!TakeMarks(ref text, true, ref negative, ref signed, ref money, ref percent, out _) || !TakeMarks(ref text, false, ref negative, ref signed, ref money, ref percent, out _))
                 return false;
         }
         var slash = text.IndexOf('/');
