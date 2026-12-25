@@ -526,7 +526,12 @@ sealed class SheetDrawings
             if (extended)
                 ExtendedValues.Fill(chartPart, sheet);
             else
+            {
                 ChartValues.Fill(chartPart, sheet);
+                // The shapes in it may show texts of cells, too.
+                if (book.Package.FirstRelationship(chart, "chartUserShapes") is { External: false } link && book.Package.Exists(link.Target) && presentation.Load(link.Target).Root is { } shapes)
+                    LinkedTexts.Renew(shapes, sheet);
+            }
             if (black)
                 BlackShapes.Chart(chartPart);
         }

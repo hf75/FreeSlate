@@ -150,6 +150,14 @@ static class LinkedTexts
             if ((shapes && Renew(renewed, sheet)) | (buttons && Buttons(renewed, sheet)))
                 yield return (part, new XDocument(renewed));
         }
+        foreach (var (part, sheet) in Shapes.ChartCanvas.Parts(book).ToList())
+        {
+            if (!Holds(book, part, "\"TxLink\""u8) || book.Parts.Find(part)?.Root is not { } root)
+                continue;
+            var renewed = new XElement(root);
+            if (Renew(renewed, sheet))
+                yield return (part, new XDocument(renewed));
+        }
     }
 
     static bool Holds(Workbook book, string part, ReadOnlySpan<byte> text) => book.Package.ReadBytes(part, keep: true).AsSpan().IndexOf(text) >= 0;

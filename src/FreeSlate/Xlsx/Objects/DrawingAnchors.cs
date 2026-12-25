@@ -13,7 +13,8 @@ static class DrawingAnchors
 {
     static readonly XName Alternate = MarkupCompatibility.Mc + "AlternateContent", Choice = MarkupCompatibility.Mc + "Choice";
 
-    static bool Is(XElement element) => element.Name.LocalName is "twoCellAnchor" or "oneCellAnchor" or "absoluteAnchor";
+    /// <summary>Whether an element is an anchor: by cells, by a place on the sheet, or in a chart.</summary>
+    public static bool Is(XElement element) => element.Name.LocalName is "twoCellAnchor" or "oneCellAnchor" or "absoluteAnchor" or "relSizeAnchor" or "absSizeAnchor";
 
     /// <summary>The anchors of the objects a drawing shows, in the order they lie.</summary>
     public static IEnumerable<XElement> Of(XElement root)

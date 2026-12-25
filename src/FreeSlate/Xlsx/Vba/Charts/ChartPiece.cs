@@ -106,7 +106,11 @@ abstract class ChartPiece(ChartObject chart) : SheetPart(chart.Sheet), IDrawn
     protected static void DescribePiece<T>(VbaTypeBuilder<T> t, Has has) where T : ChartPiece
     {
         t.Get("Format As ChartFormat", o => new ChartFormatObject(o));
-        t.Method("Select", async (o, _) => await o.Excel.SelectPieceAsync(o));
+        t.Method("Select", async (o, _) =>
+        {
+            await o.Excel.SelectPieceAsync(o);
+            return true;
+        });
         if (has.HasFlag(Has.Name))
             t.Get("Name As String", o => o.Named);
         if (has.HasFlag(Has.Border))

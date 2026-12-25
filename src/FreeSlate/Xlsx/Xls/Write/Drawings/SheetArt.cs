@@ -254,14 +254,15 @@ sealed partial class BookWriter
     {
         public static Spot Of(int left, int top, int right, int bottom) => new(true, 0, left, 0, top, 0, right, 0, bottom, 0);
 
-        public static Spot OnChart(int left, int top, int right, int bottom) => new(false, -1, left, 0, top, 0, right, 0, bottom, 0);
+        /// <param name="moving">Whether the shape goes with the chart's size (0) or keeps its own (2).</param>
+        public static Spot OnChart(int moving, int left, int top, int right, int bottom) => new(false, -1 - moving, left, 0, top, 0, right, 0, bottom, 0);
 
         public void Write(BiffWriter output)
         {
             const ushort ChildPlace = 0xF00F, CellPlace = 0xF010;
             if (Moving < 0)
             {
-                output.U16(0).U16(CellPlace).I32(18).U16(0).I32(Left).I32(Top).I32(Right).I32(Bottom);
+                output.U16(0).U16(CellPlace).I32(18).U16(-1 - Moving).I32(Left).I32(Top).I32(Right).I32(Bottom);
                 return;
             }
             if (Inner)

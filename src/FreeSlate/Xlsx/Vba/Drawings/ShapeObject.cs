@@ -3,8 +3,8 @@ using FreeSlate.Xlsx.Shapes;
 
 namespace FreeSlate.Xlsx.Vba;
 
-/// <summary>Shape: an object on a sheet.</summary>
-sealed partial class ShapeObject(SheetDrawing drawing) : ShapeSet(drawing.Sheet)
+/// <summary>Shape: an object on a sheet or in a chart.</summary>
+sealed partial class ShapeObject(SheetDrawing drawing) : ShapeSet(drawing.Home)
 {
     public static readonly VbaType Described = VbaType.Of<ShapeObject>("Shape", t =>
     {
@@ -13,8 +13,8 @@ sealed partial class ShapeObject(SheetDrawing drawing) : ShapeSet(drawing.Sheet)
         t.Property("Placement As XlPlacement", o => (int)o.Drawing.Placement + 1, (o, value) =>
             o.Drawing.Placement = value.ToInt32() is >= 1 and <= 3 and var number ? (DrawingPlacement)(number - 1) : throw ExcelErrors.Failed());
         t.Property("Locked As Boolean", o => o.Drawing.Locked, (o, value) => o.Drawing.Locked = value.ToBoolean());
-        t.Get("TopLeftCell As Range", o => new RangeObject(o.Sheet, new RangeRef(o.Drawing.Corners.First)));
-        t.Get("BottomRightCell As Range", o => new RangeObject(o.Sheet, new RangeRef(o.Drawing.Corners.Last)));
+        t.Get("TopLeftCell As Range", o => new RangeObject(o.OnCells, new RangeRef(o.Drawing.Corners.First)));
+        t.Get("BottomRightCell As Range", o => new RangeObject(o.OnCells, new RangeRef(o.Drawing.Corners.Last)));
         t.Get("DrawingObject As Object", o => OldObject.Of(o.Drawing));
         t.Hide("DrawingObject");
         t.Get("HasSmartArt As MsoTriState", o => o.Drawing.IsSmartArt ? -1 : 0);
@@ -23,7 +23,7 @@ sealed partial class ShapeObject(SheetDrawing drawing) : ShapeSet(drawing.Sheet)
         // The Excel that was asked, whose windows nobody sees, refused pictures too (questions/vba/vbaexcel3/16-rest); this follows the documentation.
         t.Method("PlacePictureInCell", async (o, _) =>
         {
-            var (sheet, excel) = (o.Drawing.Sheet, o.Excel);
+            var (sheet, excel) = (o.OnCells, o.Excel);
             var cell = sheet.PlacePictureInCell(o.Drawing) ?? throw ExcelErrors.MethodFailed("PlacePictureInCell", "Shape");
             await excel.Changed(sheet, new RangeRef(cell));
         });
@@ -39,6 +39,10 @@ sealed partial class ShapeObject(SheetDrawing drawing) : ShapeSet(drawing.Sheet)
     public SheetDrawing Drawing => Living(drawing);
 
     public override IReadOnlyList<SheetDrawing> Drawings => [Drawing];
+
+    /// <summary>The sheet over whose cells the object lies.</summary>
+    /// <exception cref="VbaException">Error 1004: it is one in a chart (measured).</exception>
+    Worksheet OnCells => Sheet.Canvas == null ? Sheet : throw ExcelErrors.Failed();
 
     public override VbaType Type => Described;
 
@@ -102,7 +106,7 @@ sealed partial class ShapeObject(SheetDrawing drawing) : ShapeSet(drawing.Sheet)
     public static int PlaceInOrder(SheetDrawing drawing)
     {
         var place = 0;
-        foreach (var other in drawing.Sheet.Drawings)
+        foreach (var other in drawing.Home.Drawings)
         {
             place++;
             if (other.Number == drawing.Number && drawing.Parent == null)
@@ -155,10 +159,10 @@ sealed partial class ShapeObject(SheetDrawing drawing) : ShapeSet(drawing.Sheet)
     public static void Rename(ExcelApplication excel, SheetDrawing drawing, string name)
     {
         drawing.Name = name;
-        excel.KeptOf((drawing.Sheet, drawing.Number, Named))["Name"] = true;
+        excel.KeptOf((drawing.Home, drawing.Number, Named))["Name"] = true;
     }
 
-    public static bool IsGiven(ExcelApplication excel, SheetDrawing drawing) => excel.KeptOf((drawing.Sheet, drawing.Number, Named)).ContainsKey("Name");
+    public static bool IsGiven(ExcelApplication excel, SheetDrawing drawing) => excel.KeptOf((drawing.Home, drawing.Number, Named)).ContainsKey("Name");
 
     /// <summary>Gives a shape another outline; a name it got when it was made follows it (measured: "Rectangle 1" is "Oval 1" then).</summary>
     public static void Reshape(SheetDrawing drawing, string preset)
@@ -171,10 +175,14 @@ sealed partial class ShapeObject(SheetDrawing drawing) : ShapeSet(drawing.Sheet)
             drawing.Name = name;
     }
 
-    /// <summary>Moves an object and gives it a size, never left of the sheet or above it, with the connectors that hang on it.</summary>
+    /// <summary>
+    /// Moves an object and gives it a size, never left of the sheet or above it, with the connectors that hang on it. In a chart one may lie before what macros count from, where a larger size took it: there
+    /// it stays (measured: a shape at -4, which got as wide as the chart, is at -4 also when it is narrow again).
+    /// </summary>
     public static void Put(SheetDrawing drawing, double left, double top, double width, double height)
     {
-        drawing.Place(Math.Max(0, left), Math.Max(0, top), width, height);
+        var (x, y) = drawing.Home.Canvas == null ? (0, 0) : (Math.Min(0, drawing.Left), Math.Min(0, drawing.Top));
+        drawing.Place(left == x ? x : Math.Max(0, left), top == y ? y : Math.Max(0, top), width, height);
         ConnectorObject.Follow(drawing);
     }
 
@@ -197,7 +205,7 @@ sealed partial class ShapeObject(SheetDrawing drawing) : ShapeSet(drawing.Sheet)
 
     public static void Delete(ExcelApplication excel, SheetDrawing drawing)
     {
-        var sheet = drawing.Sheet;
+        var sheet = drawing.Home;
         drawing.Delete();
         excel.Forget(sheet);
     }
@@ -211,7 +219,7 @@ sealed partial class ShapeObject(SheetDrawing drawing) : ShapeSet(drawing.Sheet)
         // A control goes along as macros have changed it by now.
         if (drawing.Kind == DrawingKind.ActiveX)
             drawing.Sheet.Workbook.Application?.KeepControls();
-        var made = drawing.CopyTo(drawing.Sheet, drawing.Left + Aside, drawing.Top + Aside);
+        var made = drawing.CopyTo(drawing.Home, drawing.Left + Aside, drawing.Top + Aside);
         // Two controls of a sheet cannot have one name: a copy has got its own.
         var wanted = drawing.Kind == DrawingKind.ActiveX ? made.Name : automatic ? ShapeNames.Made(made) ?? made.Name : name;
         if (made.Name != wanted)
@@ -220,7 +228,7 @@ sealed partial class ShapeObject(SheetDrawing drawing) : ShapeSet(drawing.Sheet)
     }
 }
 
-/// <summary>ShapeRange: some shapes of a sheet, to be changed together.</summary>
+/// <summary>ShapeRange: some shapes of a sheet or in a chart, to be changed together.</summary>
 sealed class ShapeRangeObject(Worksheet sheet, IReadOnlyList<SheetDrawing> drawings) : ShapeSet(sheet)
 {
     public static readonly VbaType Described = VbaType.Of<ShapeRangeObject>("ShapeRange", t =>
@@ -242,6 +250,9 @@ sealed class ShapeRangeObject(Worksheet sheet, IReadOnlyList<SheetDrawing> drawi
         t.Method("Distribute(DistributeCmd As MsoDistributeCmd, RelativeTo As MsoTriState)", (o, a) => o.Distribute(a[0].ToInt32(), LookPart.Flag(a[1])));
         t.Inherits(Shared);
     });
+
+    /// <summary>The sheet, also for shapes in a chart (measured).</summary>
+    public override VbaObject? Parent => Excel.ObjectOf(Sheet.Ground);
 
     int Count => drawings.Count;
 
@@ -303,7 +314,7 @@ sealed class ShapeRangeObject(Worksheet sheet, IReadOnlyList<SheetDrawing> drawi
 }
 
 /// <summary>GroupShapes: the members of a group.</summary>
-sealed class GroupShapesObject(SheetDrawing group) : SheetPart(group.Sheet)
+sealed class GroupShapesObject(SheetDrawing group) : SheetPart(group.Home)
 {
     public static readonly VbaType Described = VbaType.Of<GroupShapesObject>("GroupShapes", t =>
     {

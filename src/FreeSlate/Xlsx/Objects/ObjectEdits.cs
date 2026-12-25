@@ -67,15 +67,17 @@ static partial class ObjectEdits
                     changed.Add(kept);
             }
             SheetObjects.Save(sheet, changed);
-            Drawn(sheet, Follow);
+            Drawn(sheet, sheet.DrawingPart, Follow);
+            foreach (var chart in Shapes.ChartCanvas.Parts(sheet).ToList())
+                Drawn(sheet, chart, Follow);
         }
     }
 
-    /// <summary>The formulas in the sheet's drawing: a shape's textlink, the range of a picture of cells, the cell whose picture one shows (aif:imageFormula).</summary>
-    static void Drawn(Worksheet sheet, Func<string?, string?> follow)
+    /// <summary>The formulas in the sheet's drawing, or in that of a chart: a shape's textlink, the range of a picture of cells, the cell whose picture one shows (aif:imageFormula).</summary>
+    static void Drawn(Worksheet sheet, string? part, Func<string?, string?> follow)
     {
         var book = sheet.Workbook;
-        if (sheet.DrawingPart is not { } part || !Names(book.Package.ReadBytes(part, keep: true)) || book.Parts.Find(part) is not { } document)
+        if (part == null || !Names(book.Package.ReadBytes(part, keep: true)) || book.Parts.Find(part) is not { } document)
             return;
         var changed = false;
         foreach (var attribute in document.Root!.Descendants().Attributes().Where(a => (a.Name.LocalName is "textlink" or "cellRange" || a.Name.LocalName == "formula" && a.Parent!.Name.LocalName == "imageFormula") && a.Value.Length > 0))

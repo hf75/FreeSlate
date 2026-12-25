@@ -64,10 +64,10 @@ public sealed partial class Worksheet
     /// </summary>
     internal SheetDrawing Renumber(SheetDrawing picture)
     {
+        var number = NextShape(Workbook.Parts.Read(DrawingPart!).Root!);
         picture.Edit(e =>
         {
             var named = e.Elements().First().Elements().First(p => p.Name.LocalName == "cNvPr");
-            var number = (int)Dml.Number(named, "id", 0) + 1;
             named.SetAttributeValue("id", number.ToString(CultureInfo.InvariantCulture));
             named.SetAttributeValue("name", string.Create(CultureInfo.InvariantCulture, $"{ObjectNames.Picture(Workbook.Culture)} {number - 1}"));
         });

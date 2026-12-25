@@ -36,7 +36,11 @@ abstract class SheetObject(Worksheet sheet) : SheetPart(sheet)
         t.Get("Next As Object", o => o.Beside(1));
         t.Get("Previous As Object", o => o.Beside(-1));
         t.Method("Activate", async (o, _) => await o.ActivateAsync());
-        t.Method("Select([Replace])", async (o, a) => await o.Excel.SelectSheetsAsync([o.Sheet], a.Flag(0, true)));
+        t.Method("Select([Replace])", async (o, a) =>
+        {
+            await o.Excel.SelectSheetsAsync([o.Sheet], a.Flag(0, true));
+            return true;
+        });
         t.Method("Copy([Before], [After])", async (o, a) => await o.Excel.CopySheetsAsync([o.Sheet], a, type));
         t.Method("Move([Before], [After])", async (o, a) => await o.Excel.MoveSheetsAsync([o.Sheet], a, type));
         t.Method("Delete", async (o, _) => { await o.Excel.DeleteSheetsAsync([o.Sheet]); });

@@ -23,7 +23,7 @@ public sealed partial class ExcelApplication
     /// <summary>Objects that were pasted are selected, where their sheet is in front.</summary>
     internal async ValueTask SelectPastedAsync(Worksheet sheet, IReadOnlyList<SheetDrawing> made)
     {
-        if (sheet == ActiveSheet)
+        if (sheet.Ground == ActiveSheet)
             await SelectDrawingsAsync(sheet, made, true);
     }
 

@@ -216,9 +216,11 @@ public sealed partial class ExcelApplication
 
     // ---- Objects
 
-    /// <summary>The object macros know a sheet as: Worksheet, Chart for a chart sheet.</summary>
+    /// <summary>The object macros know a sheet as: Worksheet, Chart for a chart sheet and for what the shapes in a chart stand on.</summary>
     internal VbaObject ObjectOf(Worksheet sheet)
     {
+        if (sheet.Canvas is { } canvas)
+            return ChartObject.Of(canvas.Chart);
         VbaObject? made = null;
         MakeSheet(sheet, ref made);
         return made ?? sheet.Kind switch { SheetKind.Chart => new ChartSheetObject(sheet), SheetKind.Dialog => new DialogSheetObject(sheet), _ => new WorksheetObject(sheet) };

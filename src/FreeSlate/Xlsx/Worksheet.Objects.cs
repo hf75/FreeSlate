@@ -84,8 +84,8 @@ public sealed partial class Worksheet
     {
         ArgumentNullException.ThrowIfNull(objects);
         Drawable();
-        if (objects.Any(o => o.Parent != null || !ReferenceEquals(o.Sheet, this)))
-            throw new InvalidOperationException("The objects of a group stand on the sheet itself.");
+        if (objects.Any(o => o.Parent != null || !ReferenceEquals(o.Home, this)))
+            throw new InvalidOperationException(Canvas == null ? "The objects of a group stand on the sheet itself." : "The shapes of a group stand in the chart itself.");
         var held = Drawings.Where(d => objects.Any(o => o.IsSame(d))).ToList();
         if (held.Count < 2)
             throw new InvalidOperationException("A group has at least two objects.");

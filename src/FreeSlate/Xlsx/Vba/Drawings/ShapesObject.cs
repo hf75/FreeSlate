@@ -5,7 +5,7 @@ using FreeSlate.Xlsx.Shapes;
 
 namespace FreeSlate.Xlsx.Vba;
 
-/// <summary>Shapes: all objects on a sheet, and the making of new ones.</summary>
+/// <summary>Shapes: all objects on a sheet or in a chart, and the making of new ones.</summary>
 sealed partial class ShapesObject(Worksheet sheet) : SheetPart(sheet)
 {
     const string Box = "Left As Single, Top As Single, Width As Single, Height As Single", PictureFile = "Filename As String, LinkToFile As MsoTriState, SaveWithDocument As MsoTriState, " + Box;

@@ -19,7 +19,10 @@ static class DrawingsEngine
     {
         Chart Chart() => sheet.Charts.ElementAt(Whole(line.Get("chart") ?? "1") - 1);
         ChartSeries Series() => Chart().Series[Whole(line[0]) - 1];
-        SheetDrawing Object() => sheet.Drawings[Whole(line[0]) - 1];
+        // The shapes of the sheet, or those that stand in a chart on it: there Excel counts places from four points inside its edges.
+        var host = line.Get("in") is { } inside ? sheet.Charts.ElementAt(Whole(inside) - 1) : null;
+        var inset = host != null ? 4 : 0;
+        SheetDrawing Object(string? which = null) => (host?.Shapes ?? sheet.Drawings)[Whole(which ?? line[0]) - 1];
         bool? Rows() => line.Get("by") switch { "rows" => true, "columns" => false, _ => null };
         switch (line.Op)
         {
@@ -136,23 +139,27 @@ static class DrawingsEngine
                     var size = line[0].Split('x').Select(Whole).ToArray();
                     var at = Numbers(line.Get("at") ?? "0,0");
                     var given = line.Get("size") is { } wanted ? Numbers(wanted) : null;
-                    sheet.AddPicture(DrawingsExcel.Picture(size[0], size[1], (int)(line.Number_("dpi") ?? 96)), at[0], at[1], given?[0], given?[1]);
+                    var picture = DrawingsExcel.Picture(size[0], size[1], (int)(line.Number_("dpi") ?? 96));
+                    _ = host?.AddPicture(picture, at[0] + inset, at[1] + inset, given?[0], given?[1]) ?? sheet.AddPicture(picture, at[0], at[1], given?[0], given?[1]);
                     break;
                 }
             case "shape":
                 {
                     var at = Numbers(line[1]);
                     var text = line.Words.Count > 2 ? line[2] : null;
-                    _ = line[0] switch
+                    _ = (line[0], host) switch
                     {
-                        "textbox" => sheet.AddTextBox(text ?? "", at[0], at[1], at[2], at[3]),
-                        "line" => sheet.AddLine(at[0], at[1], at[2], at[3]),
-                        _ => sheet.AddShape(line[0], at[0], at[1], at[2], at[3], text),
+                        ("textbox", null) => sheet.AddTextBox(text ?? "", at[0], at[1], at[2], at[3]),
+                        ("line", null) => sheet.AddLine(at[0], at[1], at[2], at[3]),
+                        (var preset, null) => sheet.AddShape(preset, at[0], at[1], at[2], at[3], text),
+                        ("textbox", _) => host.AddTextBox(text ?? "", at[0] + inset, at[1] + inset, at[2], at[3]),
+                        ("line", _) => host.AddLine(at[0] + inset, at[1] + inset, at[2] + inset, at[3] + inset),
+                        var (preset, _) => host.AddShape(preset, at[0] + inset, at[1] + inset, at[2], at[3], text),
                     };
                     break;
                 }
             case "object":
-                Change(Object(), line);
+                Change(Object(), line, inset);
                 break;
             case "object-front":
                 Object().BringToFront();
@@ -163,6 +170,12 @@ static class DrawingsEngine
             case "object-delete":
                 Object().Delete();
                 break;
+            case "object-group":
+                {
+                    var members = line[0].Split(',').Select(n => Object(n)).ToArray();
+                    _ = host?.GroupShapes(members) ?? sheet.Group(members);
+                    break;
+                }
             default:
                 return false;
         }
@@ -300,7 +313,7 @@ static class DrawingsEngine
         }
     }
 
-    static void Change(SheetDrawing drawing, MakeLine line)
+    static void Change(SheetDrawing drawing, MakeLine line, int inset)
     {
         if (line.Get("name") is { } name)
             drawing.Name = name;
@@ -309,9 +322,9 @@ static class DrawingsEngine
         if (line.Get("placement") is { } placement)
             drawing.Placement = placement switch { "move" => DrawingPlacement.Move, "fixed" => DrawingPlacement.Fixed, _ => DrawingPlacement.MoveAndSize };
         if (line.Number_("left") is { } left)
-            drawing.Left = left;
+            drawing.Left = left + inset;
         if (line.Number_("top") is { } top)
-            drawing.Top = top;
+            drawing.Top = top + inset;
         if (line.Number_("width") is { } width)
             drawing.Width = width;
         if (line.Number_("height") is { } height)

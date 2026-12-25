@@ -449,7 +449,8 @@ static class ExtendedCharts
     /// <summary>
     /// Gives a chart another kind, where it or the new one is a newer one. Its series keep their cells, their names, and the
     /// colors and labels of their own; the chart its title and its legend. Excel's window does so, while a program gets a kind
-    /// known for long out of a newer one only, not the other way round.
+    /// known for long out of a newer one only, not the other way round. What was drawn in the chart goes with a newer kind, whose
+    /// part has no place for it (decided so).
     /// </summary>
     public static void Convert(Chart chart, ChartKind kind)
     {

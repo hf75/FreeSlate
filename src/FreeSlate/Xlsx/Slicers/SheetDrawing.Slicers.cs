@@ -15,10 +15,10 @@ public sealed partial class SheetDrawing
     internal string? TimelineName => Framed(SlicerMarkup.TimelineFrame, "timeslicer");
 
     /// <summary>The slicer of an object that is one; null for others.</summary>
-    public Slicer? Slicer => SlicerName is { } name ? Sheet.Slicer(name) : null;
+    public Slicer? Slicer => SlicerName is { } name ? Home.Slicer(name) : null;
 
     /// <summary>The timeline of an object that is one; null for others.</summary>
-    public Timeline? Timeline => TimelineName is { } name ? Sheet.Timeline(name) : null;
+    public Timeline? Timeline => TimelineName is { } name ? Home.Timeline(name) : null;
 
     /// <summary>Has the object of a slicer or a timeline name it by another name, which is the object's own.</summary>
     internal void Rename(string name) => Write(() =>
@@ -50,13 +50,13 @@ public sealed partial class SheetDrawing
     });
 
     /// <summary>Takes the object off the sheet, whatever protects it.</summary>
-    internal void Take() => Sheet.RemoveDrawing(part, Anchor);
+    internal void Take() => Home.RemoveDrawing(part, Anchor);
 
     /// <summary>Changes the drawing without asking whether the sheet is protected.</summary>
     void Write(Action change)
     {
         change();
-        Sheet.Workbook.Parts.Write(part, Sheet.Workbook.Parts.Read(part));
+        Home.Workbook.Parts.Write(part, Home.Workbook.Parts.Read(part));
     }
 
     /// <summary>The shape older programs show in the place of a slicer stands where the slicer does.</summary>

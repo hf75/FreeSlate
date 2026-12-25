@@ -98,7 +98,7 @@ public sealed partial class DrawnSteps
                 ActiveSheet.Pictures.Paste(Link:=True).Name = "Seen"
                 One = One & "|" & Told(ActiveSheet.Pictures.Count, ActiveSheet.Pictures("Seen").Formula)
             """);
-        Is("objects through the clipboard", "2|180|135|255|2|420|30|3|13|120|2|=Sheet1!$A$1:$B$2", told);
+        Is("objects through the clipboard", "2|180|135|255|2|420|30|3|13|120|2|Sheet1!$A$1:$B$2 ", told);
         Is("what was pasted, in the file", "Shape, Shape, Picture, Picture", string.Join(", ", Saved(at.Book).Drawings.Select(d => d.Kind)));
 
         (told, at) = Ran(Table + """

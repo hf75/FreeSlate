@@ -84,6 +84,9 @@ partial class ChartObject(SheetDrawing drawing) : SheetObject(drawing.Sheet), ID
 
     public override VbaObject? Parent => new ChartFrameObject(Drawing);
 
+    /// <summary>What the shapes in the chart stand on, where places count from as macros are told those of its other pieces.</summary>
+    public Worksheet Canvas => ChartCanvas.Of(Drawing, ChartCanvas.Told);
+
     public override VbaType Type => Described;
 
     /// <summary>Has the chart be the active one: its area is selected.</summary>

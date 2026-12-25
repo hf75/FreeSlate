@@ -17,9 +17,11 @@ static partial class DrawingClips
         kept = true;
     }
 
-    /// <summary>Where cells begin on their sheet, in points.</summary>
+    /// <summary>Where cells begin on their sheet, in points; in a chart, which has none, its corner.</summary>
     public static (double Left, double Top) PlaceOf(Worksheet sheet, RangeObject? to)
     {
+        if (sheet.Canvas != null)
+            return (0, 0);
         var cell = to?.Area.First ?? sheet.ActiveCell;
         var (x, y) = new DrawingEdits.Geometry(sheet).Place((cell.Column, 0, cell.Row, 0));
         return (x / 12700.0, y / 12700.0);

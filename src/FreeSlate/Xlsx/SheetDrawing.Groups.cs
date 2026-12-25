@@ -15,13 +15,13 @@ public sealed partial class SheetDrawing
     /// <summary>A member of a group: the object with this id among those right in it, the nth of several with the same.</summary>
     SheetDrawing(SheetDrawing parent, XElement shape, int nth)
     {
-        Sheet = parent.Sheet;
+        Home = parent.Home;
         part = parent.part;
         anchor = parent.anchor;
         this.parent = parent;
         this.nth = nth;
         id = IdOf(shape);
-        if (SheetObjects.StandsFor(shape) is > 0 and var number && Sheet.Objects.Find(number) != null)
+        if (SheetObjects.StandsFor(shape) is > 0 and var number && Home.Objects.Find(number) != null)
             stands = number;
     }
 
@@ -85,7 +85,7 @@ public sealed partial class SheetDrawing
 
     /// <summary>Whether another names the same object.</summary>
     internal bool IsSame(SheetDrawing other) =>
-        ReferenceEquals(Sheet, other.Sheet) && stands == other.stands
+        ReferenceEquals(Home, other.Home) && stands == other.stands
         && (stands != 0 || id == other.id && nth == other.nth && (parent == null ? other.parent == null : other.parent != null && parent.IsSame(other.parent)));
 
     /// <summary>
@@ -174,14 +174,14 @@ public sealed partial class SheetDrawing
     void Leave()
     {
         var (group, kept) = (parent!, Kept);
-        Sheet.RemoveMarkup(part, Alternative(Shape));
+        Home.RemoveMarkup(part, Alternative(Shape));
         if (kept != null)
-            Sheet.RemoveKept(kept);
+            Home.RemoveKept(kept);
         if (Held(group.Shape).Count() == 1)
             group.Dissolve();
         else
             group.Fit(new DrawingEdits.Geometry(Sheet));
-        Sheet.Workbook.Parts.Write(part, Sheet.Workbook.Parts.Read(part));
+        Home.Workbook.Parts.Write(part, Home.Workbook.Parts.Read(part));
     }
 
     /// <summary>Puts what a group holds in its place: on the sheet, or in the group it is in.</summary>
@@ -215,7 +215,7 @@ public sealed partial class SheetDrawing
             kept.Seat(new Corner(geometry.Marker(Math.Max(0, x), Math.Max(0, y))), new Corner(geometry.Marker(Math.Max(0, x) + width, Math.Max(0, y) + height)), kept.Corners()!.Value.Placement, geometry);
             moved.Add(kept);
         }
-        SheetObjects.Save(Sheet, moved);
+        SheetObjects.Save(Home, moved);
     }
 
     /// <summary>
@@ -228,7 +228,7 @@ public sealed partial class SheetDrawing
             throw new InvalidOperationException("Only a group can be taken apart.");
         if (parent != null)
             throw new InvalidOperationException("A group within a group is taken apart after that one.");
-        Sheet.Drawable();
+        Home.Drawable();
         var geometry = new DrawingEdits.Geometry(Sheet);
         var group = Frame(geometry);
         var whole = DrawingAnchors.Whole(Anchor);
@@ -249,12 +249,12 @@ public sealed partial class SheetDrawing
                 DrawingInk.Name(other, grouped: false);
             // A control goes on moving with its cells as it did before (measured), all else moves and grows with them.
             var placement = controls.TryGetValue(SheetObjects.StandsFor(shape), out var control) ? control.Corners()!.Value.Placement : DrawingPlacement.MoveAndSize;
-            made.Add(Anchored([other], Whole(frame.Box), geometry, placement));
+            made.Add(Anchored(Home, [other], Whole(frame.Box), geometry, placement));
         }
         var first = Index;
         whole.ReplaceWith(made.ToArray<object>());
-        Sheet.Workbook.Parts.Write(part, Sheet.Workbook.Parts.Read(part));
-        return [.. Sheet.Drawings.Skip(first).Take(made.Count)];
+        Home.Workbook.Parts.Write(part, Home.Workbook.Parts.Read(part));
+        return [.. Home.Drawings.Skip(first).Take(made.Count)];
     }
 
     static (double, double, double, double)? SpaceOf(XElement shape)
@@ -269,8 +269,10 @@ public sealed partial class SheetDrawing
     /// An anchor that holds an object at a place. That of a control, of a group with one in it and of a picture of cells
     /// stands in an alternative that versions before 2010 leave out: they have such an object from the VML.
     /// </summary>
-    static XElement Anchored(XElement[] held, (long X, long Y, long Width, long Height) box, DrawingEdits.Geometry geometry, DrawingPlacement placement)
+    internal static XElement Anchored(Worksheet home, XElement[] held, (long X, long Y, long Width, long Height) box, DrawingEdits.Geometry geometry, DrawingPlacement placement)
     {
+        if (home.Canvas is { } canvas)
+            return canvas.Anchor(held, box, placement);
         var anchor = new XElement(Xdr + "twoCellAnchor", placement switch { DrawingPlacement.Move => new XAttribute("editAs", "oneCell"), DrawingPlacement.Fixed => new XAttribute("editAs", "absolute"), _ => null },
             Corner("from", geometry.Marker(Math.Max(0, box.X), Math.Max(0, box.Y))), Corner("to", geometry.Marker(Math.Max(0, box.X) + box.Width, Math.Max(0, box.Y) + box.Height)), held, new XElement(Xdr + "clientData"));
         return held.Any(h => Painting.LivePictures.Camera(h) != null || h.DescendantsAndSelf().Any(e => e.Name.LocalName == "compatExt")) ? Newer(anchor) : anchor;
@@ -288,7 +290,7 @@ public sealed partial class SheetDrawing
     /// </summary>
     internal static SheetDrawing Join(Worksheet sheet, string part, IReadOnlyList<SheetDrawing> held)
     {
-        var geometry = new DrawingEdits.Geometry(sheet);
+        var geometry = new DrawingEdits.Geometry(sheet.Ground);
         var frames = held.Select(d => d.Frame(geometry)).ToList();
         var members = new List<XElement>();
         for (var i = 0; i < held.Count; i++)
@@ -303,7 +305,7 @@ public sealed partial class SheetDrawing
         }
         var document = sheet.Workbook.Parts.Read(part);
         var root = document.Root!;
-        var id = Worksheet.NextShape(root);
+        var id = sheet.NextShape(root);
         var box = Whole(ObjectFrame.Around(frames));
         var group = new XElement(Xdr + "grpSp",
             new XElement(Xdr + "nvGrpSpPr", new XElement(Xdr + "cNvPr", new XAttribute("id", id), new XAttribute("name", $"{Drawings.ObjectNames.Group(sheet.Workbook.Culture)} {(id - 1).ToString(CultureInfo.InvariantCulture)}")), new XElement(Xdr + "cNvGrpSpPr")),
@@ -312,7 +314,7 @@ public sealed partial class SheetDrawing
         var places = held.Select(d => DrawingAnchors.Whole(d.Anchor)).ToList();
         foreach (var lower in places.SkipLast(1))
             lower.Remove();
-        places[^1].ReplaceWith(Anchored([group], box, geometry, DrawingPlacement.MoveAndSize));
+        places[^1].ReplaceWith(Anchored(sheet, [group], box, geometry, DrawingPlacement.MoveAndSize));
         sheet.Workbook.Parts.Write(part, document);
         sheet.Touch();
         return sheet.Drawings.First(d => d.stands == 0 && d.id == id.ToString(CultureInfo.InvariantCulture));

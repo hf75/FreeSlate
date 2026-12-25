@@ -1,6 +1,7 @@
 using System.Xml;
 using System.Xml.Linq;
 using FreeSlate.Opc;
+using FreeSlate.Xlsx.Shapes;
 
 namespace FreeSlate.Xlsx.IO;
 
@@ -18,6 +19,7 @@ sealed class PartCache(OpcPackage package)
         if (kept.TryGetValue(part, out var known) && ReferenceEquals(known.Bytes, bytes))
             return known.Document;
         var document = package.ReadXml(part);
+        ChartCanvas.Enter(document);
         kept[part] = (bytes, document);
         return document;
     }
@@ -43,11 +45,17 @@ sealed class PartCache(OpcPackage package)
     /// <summary>Parts were given other bytes from elsewhere.</summary>
     public void Renewed() => Writes++;
 
+    /// <summary>
+    /// A part that goes, whose document may say otherwise by now than its bytes: a copy of the part it was a copy of could come
+    /// to stand in its place, with the same bytes.
+    /// </summary>
+    public void Forget(string part) => kept.Remove(part);
+
     /// <summary>Gives the package what a document says now.</summary>
     public void Write(string part, XDocument document)
     {
         Writes++;
-        var bytes = PackageParts.Bytes(document);
+        var bytes = PackageParts.Bytes(ChartCanvas.Leave(document));
         package.Replace(part, bytes);
         kept[part] = (bytes, document);
     }

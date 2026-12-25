@@ -317,6 +317,9 @@ public static class MakeFacts
                         else if (child.Name.LocalName is not ("AlternateContent" or "date1904" or "lang" or "printSettings" or "roundedCorners"))
                             facts.Add("chart " + Canonical(child));
                     }
+                    // What stands in it, told by parts of its width and its height; not the note in the chart that older programs get in place of one of a newer kind.
+                    foreach (var inside in Relations(zip, relation.Target).Values.Where(r => r.Type.EndsWith("/chartUserShapes", StringComparison.Ordinal) && !used.Parent!.Ancestors().Any(a => a.Name.LocalName == "Fallback")))
+                        Drawing(facts, zip, inside.Target);
                 }
                 else
                     facts.Add($"  {used.Name.LocalName} => {(relation.External ? relation.Raw : Path.GetExtension(relation.Target))}");
@@ -335,6 +338,10 @@ public static class MakeFacts
         root.Descendants().Attributes("altLang").ToList().ForEach(a => a.Remove());
         // Whether a dialog keeps the shape of an object: Excel says so of pictures the user puts in, not of those a program does.
         root.Descendants().Attributes("noChangeAspect").ToList().ForEach(a => a.Remove());
+        root.Descendants().Where(e => e.Name.LocalName == "spLocks" && e.Attributes().All(a => a.IsNamespaceDeclaration)).ToList().ForEach(e => e.Remove());
+        // Where a shape stands in a chart its anchor says; beside it Excel keeps the place and the size that were asked for, though they lead over the edge.
+        foreach (var one in root.Elements().Where(e => e.Name.LocalName is "relSizeAnchor" or "absSizeAnchor").Elements().Where(e => e.Name.LocalName is not "grpSp"))
+            one.Elements().Where(e => e.Name.LocalName == "spPr").Elements().Where(e => e.Name.LocalName == "xfrm").Elements().Remove();
         // The fields in the labels of a chart are numbered at random, and what stands in them until they are filled is in the program's language.
         foreach (var field in root.Descendants().Where(e => e.Name.LocalName == "fld" && e.Elements().Any(t => t.Name.LocalName == "t" && t.Value.StartsWith('['))).ToList())
         {
@@ -346,6 +353,8 @@ public static class MakeFacts
         // Places are in units of which 12700 are a point: one or two of them off is the same place.
         foreach (var element in root.Descendants().Where(e => e.Name.LocalName is "colOff" or "rowOff" && !e.HasElements).ToList())
             element.Value = Near(element.Value);
+        foreach (var part in root.Descendants().Where(e => e.Name.LocalName is "x" or "y" && e.Parent!.Name.LocalName is "from" or "to" && !e.HasElements).ToList())
+            part.Value = double.TryParse(part.Value, NumberStyles.Float, Invariant, out var value) ? Math.Round(value, 4).ToString(Invariant) : part.Value;
         foreach (var attribute in root.Descendants().Where(e => e.Name.LocalName is "off" or "ext").SelectMany(e => e.Attributes()).Where(a => a.Name.LocalName is "x" or "y" or "cx" or "cy").ToList())
             attribute.Value = Near(attribute.Value);
         static string Near(string text) => long.TryParse(text, NumberStyles.Integer, Invariant, out var value) ? ((long)Math.Round(value / 50.0) * 50).ToString(Invariant) : text;

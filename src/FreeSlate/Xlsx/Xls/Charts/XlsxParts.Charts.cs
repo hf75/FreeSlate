@@ -57,8 +57,9 @@ sealed partial class XlsxParts
     }
 
     /// <summary>
-    /// Writes the shapes that stand in a chart as a part of their own. The corners of each are given in parts of 4000 of the chart,
-    /// which has its size in the first of its records.
+    /// Writes the shapes that stand in a chart as a part of their own. The corners of each are given in parts of 4000 of the chart
+    /// without the four points at each side of it (measured from six charts Excel wrote), which has its size in the first of its
+    /// records; one that does not go with the chart's size has its own.
     /// </summary>
     /// <returns>The name of the part, or null where there are none.</returns>
     string? ChartShapes(XlsChart chart, int sheet)
@@ -74,22 +75,26 @@ sealed partial class XlsxParts
         {
             if (shape.Anchor is not { } anchor)
                 continue;
-            static double Part(int low, int high) => Math.Clamp((low | high << 16) / 4000.0, 0, 1);
-            var (left, top, right, bottom) = (Part(anchor.Column1, anchor.Dx1), Part(anchor.Row1, anchor.Dy1), Part(anchor.Column2, anchor.Dx2), Part(anchor.Row2, anchor.Dy2));
+            const double Margin = 4 * 12700;
+            static double Part(int low, int high, double size) => size <= 2 * Margin ? 0 : Math.Clamp((Margin + (low | high << 16) / 4000.0 * (size - 2 * Margin)) / size, 0, 1);
+            var (left, top, right, bottom) = (Part(anchor.Column1, anchor.Dx1, width), Part(anchor.Row1, anchor.Dy1, height), Part(anchor.Column2, anchor.Dx2, width), Part(anchor.Row2, anchor.Dy2, height));
             static string Corner(string name, double x, double y) => $"<cdr:{name}><cdr:x>{x.ToString("R", CultureInfo.InvariantCulture)}</cdr:x><cdr:y>{y.ToString("R", CultureInfo.InvariantCulture)}</cdr:y></cdr:{name}>";
-            anchors.Append("<cdr:relSizeAnchor>").Append(Corner("from", left, top)).Append(Corner("to", right, bottom))
-                .Append(markup.Shape(shape, left * width, top * height, Math.Max(right - left, 0) * width, Math.Max(bottom - top, 0) * height)).Append("</cdr:relSizeAnchor>");
+            var (wide, high) = (Math.Max(right - left, 0) * width, Math.Max(bottom - top, 0) * height);
+            var name = (anchor.Flags & 3) >= 2 ? "absSizeAnchor" : "relSizeAnchor";
+            anchors.Append($"<cdr:{name}>").Append(Corner("from", left, top))
+                .Append(name == "relSizeAnchor" ? Corner("to", right, bottom) : string.Create(CultureInfo.InvariantCulture, $"<cdr:ext cx=\"{(long)Math.Round(wide)}\" cy=\"{(long)Math.Round(high)}\"/>"))
+                .Append(markup.Shape(shape, left * width, top * height, wide, high)).Append($"</cdr:{name}>");
         }
         if (anchors.Length == 0)
             return null;
-        var name = "drawing" + (++drawings).ToString(CultureInfo.InvariantCulture) + ".xml";
-        Entry("xl/drawings/" + name, XmlOut.Declaration + "<c:userShapes xmlns:c=\"http://schemas.openxmlformats.org/drawingml/2006/chart\" xmlns:cdr=\"http://schemas.openxmlformats.org/drawingml/2006/chartDrawing\""
+        var part = "drawing" + (++drawings).ToString(CultureInfo.InvariantCulture) + ".xml";
+        Entry("xl/drawings/" + part, XmlOut.Declaration + "<c:userShapes xmlns:c=\"http://schemas.openxmlformats.org/drawingml/2006/chart\" xmlns:cdr=\"http://schemas.openxmlformats.org/drawingml/2006/chartDrawing\""
             + " xmlns:a=\"http://schemas.openxmlformats.org/drawingml/2006/main\" xmlns:r=\"" + OfficeRelationships + "\""
             + " xmlns:mc=\"http://schemas.openxmlformats.org/markup-compatibility/2006\" xmlns:a14=\"http://schemas.microsoft.com/office/drawing/2010/main\">" + anchors + "</c:userShapes>");
-        Override("/xl/drawings/" + name, "application/vnd.openxmlformats-officedocument.drawingml.chartshapes+xml");
-        if (relationships.Part is { } part)
-            Entry("xl/drawings/_rels/" + name + ".rels", part);
-        return name;
+        Override("/xl/drawings/" + part, "application/vnd.openxmlformats-officedocument.drawingml.chartshapes+xml");
+        if (relationships.Part is { } related)
+            Entry("xl/drawings/_rels/" + part + ".rels", related);
+        return part;
     }
 
     sealed partial class XlsxSheet

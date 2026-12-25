@@ -3,6 +3,7 @@ using System.Text;
 using System.Xml.Linq;
 using FreeSlate.Xlsx.Editing;
 using FreeSlate.Xlsx.Objects;
+using FreeSlate.Xlsx.Shapes;
 using FreeSlate.Xlsx.Styles;
 
 namespace FreeSlate.Xlsx;
@@ -44,7 +45,8 @@ public enum DrawingPlacement
 
 /// <summary>
 /// An object on a sheet: a picture, a chart, a shape. Places and sizes are in points (a pixel at 100 percent is three
-/// quarters of one), counted from the sheet's first corner.
+/// quarters of one), counted from the sheet's first corner. A shape drawn in a chart is one too (<see cref="InChart"/>):
+/// its places are counted from the chart's corner.
 /// </summary>
 public sealed partial class SheetDrawing
 {
@@ -61,7 +63,7 @@ public sealed partial class SheetDrawing
     /// <param name="nth">How many objects before it have the same id, which some files give several.</param>
     internal SheetDrawing(Worksheet sheet, string part, XElement anchor, int nth = 0)
     {
-        Sheet = sheet;
+        Home = sheet;
         this.part = part;
         this.anchor = anchor;
         this.nth = nth;
@@ -80,7 +82,14 @@ public sealed partial class SheetDrawing
 
     static XElement? NamedOf(XElement shape) => shape.Elements().FirstOrDefault()?.Elements().FirstOrDefault(e => e.Name.LocalName == "cNvPr");
 
-    public Worksheet Sheet { get; }
+    /// <summary>The sheet the object is on; of one drawn in a chart the one the chart is on.</summary>
+    public Worksheet Sheet => Home.Ground;
+
+    /// <summary>The chart the object is drawn in (<see cref="Chart.Shapes"/>); null for one that stands on the sheet itself.</summary>
+    public Chart? InChart => Home.Canvas?.Chart.Chart;
+
+    /// <summary>What the object stands on: its sheet, or the sheet of a chart's shapes.</summary>
+    internal Worksheet Home { get; }
 
     /// <summary>The object's element in the drawing as it is now: found again where the drawing was read anew.</summary>
     XElement Anchor
@@ -91,9 +100,9 @@ public sealed partial class SheetDrawing
                 return parent.Anchor;
             if (Kept is { } kept)
                 return kept.Anchor;
-            if (Sheet.DrawingPart is not { } at || at != part)
+            if (Home.DrawingPart is not { } at || at != part)
                 throw new InvalidOperationException("The object was deleted.");
-            var root = Sheet.Workbook.Parts.Read(part).Root!;
+            var root = Home.Workbook.Parts.Read(part).Root!;
             if (DrawingAnchors.Whole(anchor).Parent != root)
                 anchor = DrawingAnchors.Of(root).Where(e => Id(e) == id).ElementAtOrDefault(nth) ?? throw new InvalidOperationException("The object was deleted.");
             return anchor;
@@ -101,7 +110,7 @@ public sealed partial class SheetDrawing
     }
 
     /// <summary>Where the object stands among those of its sheet (Worksheet.Drawings).</summary>
-    internal int Index => Sheet.IndexOf(Anchor, stands);
+    internal int Index => Home.IndexOf(Anchor, stands);
 
     XElement Shape => (parent != null ? Held(parent.Shape).Where(e => IdOf(e) == id).ElementAtOrDefault(nth) : Object(Anchor)) ?? throw new InvalidOperationException("The object was deleted.");
 
@@ -116,19 +125,19 @@ public sealed partial class SheetDrawing
 
     void Change(Action change)
     {
-        Sheet.Drawable();
+        Home.Drawable();
         if (Kept is { } kept)
         {
             change();
-            if (kept.Shape is { } shape && (kept.Kind == KeptKind.Embedded || kept.ControlKind is ControlKind.CheckBox or ControlKind.OptionButton) && LegacyColors.Write(kept.Stand ?? kept.Anchor, shape, Sheet.Workbook, said: kept.Kind == KeptKind.Embedded))
+            if (kept.Shape is { } shape && (kept.Kind == KeptKind.Embedded || kept.ControlKind is ControlKind.CheckBox or ControlKind.OptionButton) && LegacyColors.Write(kept.Stand ?? kept.Anchor, shape, Home.Workbook, said: kept.Kind == KeptKind.Embedded))
                 kept.Changed("legacy");
             kept.Changed("drawing");
             kept.Write();
-            Sheet.MarkGroups(kept.ControlKind);
+            Home.MarkGroups(kept.ControlKind);
             return;
         }
         change();
-        Sheet.Workbook.Parts.Write(part, Sheet.Workbook.Parts.Read(part));
+        Home.Workbook.Parts.Write(part, Home.Workbook.Parts.Read(part));
     }
 
     public DrawingKind Kind => Kept?.Kind switch { KeptKind.Control => DrawingKind.Control, KeptKind.ActiveX => DrawingKind.ActiveX, KeptKind.Embedded => DrawingKind.Embedded, KeptKind.Picture => DrawingKind.Picture, _ => ShapeKind };
@@ -139,7 +148,7 @@ public sealed partial class SheetDrawing
         "sp" => DrawingKind.Shape,
         "cxnSp" => DrawingKind.Connector,
         "grpSp" => DrawingKind.Group,
-        "contentPart" when DrawingInk.PartOf(Sheet.Workbook, part, Shape) != null => DrawingKind.Ink,
+        "contentPart" when DrawingInk.PartOf(Home.Workbook, part, Shape) != null => DrawingKind.Ink,
         "graphicFrame" when Data()?.Attribute("uri")?.Value.Contains("/chart", StringComparison.Ordinal) == true => DrawingKind.Chart,
         "graphicFrame" when SlicerName != null => DrawingKind.Slicer,
         "graphicFrame" when TimelineName != null => DrawingKind.Timeline,
@@ -209,7 +218,7 @@ public sealed partial class SheetDrawing
     /// <summary>What the file says of printing and locking; a damaged one may leave it out, the usual holds then.</summary>
     XElement? Said => Anchor.Element(Xdr + "clientData");
 
-    /// <summary>Whether the object is printed with its sheet.</summary>
+    /// <summary>Whether the object is printed with its sheet. One drawn in a chart always is, as a file cannot say otherwise.</summary>
     public bool Prints
     {
         get => Kept?.Prints ?? (Said is not { } said || SheetSections.Flag(said, "fPrintsWithSheet", true));
@@ -218,12 +227,12 @@ public sealed partial class SheetDrawing
             // The hidden shape of a control in the drawing goes on saying what it did (measured).
             if (Kept is { } kept)
                 kept.Set("print", value ? null : "0", "PrintObject", value ? null : "False");
-            else
+            else if (Home.Canvas == null)
                 SheetSections.Flag(Client, "fPrintsWithSheet", value, true);
         });
     }
 
-    /// <summary>Whether the object cannot be changed while the sheet and its objects are protected.</summary>
+    /// <summary>Whether the object cannot be changed while the sheet and its objects are protected. One drawn in a chart always is locked: setting it changes nothing, as in Excel (measured).</summary>
     public bool Locked
     {
         get => Kept?.Locked ?? (Said is not { } said || SheetSections.Flag(said, "fLocksWithSheet", true));
@@ -235,17 +244,21 @@ public sealed partial class SheetDrawing
             {
                 if (Kept is { } kept)
                     kept.Set("locked", value ? null : "0", "Locked", value ? null : "False");
-                else
+                else if (Home.Canvas == null)
                     SheetSections.Flag(Client, "fLocksWithSheet", value, true);
             });
         }
     }
 
+    /// <summary>
+    /// What becomes of the object when the cells beneath it change; of one drawn in a chart, when the chart gets another size: it grows with it, or keeps its size
+    /// (<see cref="DrawingPlacement.Move"/>, which <see cref="DrawingPlacement.Fixed"/> is there, too).
+    /// </summary>
     public DrawingPlacement Placement
     {
         get => parent != null ? parent.Placement : Kept?.Corners() is { } kept ? kept.Placement : Anchor.Name.LocalName switch
         {
-            "oneCellAnchor" => DrawingPlacement.Move,
+            "oneCellAnchor" or "absSizeAnchor" => DrawingPlacement.Move,
             "absoluteAnchor" => DrawingPlacement.Fixed,
             _ => (string?)Anchor.Attribute("editAs") switch { "oneCell" => DrawingPlacement.Move, "absolute" => DrawingPlacement.Fixed, _ => DrawingPlacement.MoveAndSize },
         };
@@ -260,6 +273,8 @@ public sealed partial class SheetDrawing
     /// <summary>The object's place on the sheet in EMU: that of the box around it as it lies there turned.</summary>
     (long X, long Y, long Width, long Height) Box(DrawingEdits.Geometry geometry)
     {
+        if (Home.Canvas is { } canvas)
+            return canvas.Box(Anchor);
         var corners = Kept?.Corners();
         var from = corners?.From.Marker ?? DrawingEdits.Marker(Anchor, "from");
         var to = corners?.To.Marker ?? DrawingEdits.Marker(Anchor, "to");
@@ -277,6 +292,13 @@ public sealed partial class SheetDrawing
     /// <summary>Anchors the object by two cells at a place, in the way of its placement.</summary>
     void Seat((long X, long Y, long Width, long Height) box, DrawingPlacement placement)
     {
+        if (Home.Canvas is { } canvas)
+        {
+            var seated = canvas.Anchor(ChartCanvas.Held(Anchor), box, placement);
+            Anchor.ReplaceWith(seated);
+            anchor = seated;
+            return;
+        }
         var geometry = new DrawingEdits.Geometry(Sheet);
         var (from, to) = (geometry.Marker(Math.Max(0, box.X), Math.Max(0, box.Y)), geometry.Marker(Math.Max(0, box.X) + box.Width, Math.Max(0, box.Y) + box.Height));
         if (Kept is { } kept)
@@ -321,6 +343,13 @@ public sealed partial class SheetDrawing
 
     void Move(long x, long y, long width, long height, double degrees)
     {
+        if (Home.Canvas is { } canvas)
+        {
+            // In a chart the whole object stays within the edges.
+            var lies = Across(degrees);
+            var held = canvas.Held(lies ? (x + (width - height) / 2, y + (height - width) / 2, height, width) : (x, y, width, height));
+            (x, y, width, height) = lies ? (held.X - (held.Height - held.Width) / 2, held.Y - (held.Width - held.Height) / 2, held.Height, held.Width) : held;
+        }
         // The first corner stays on the sheet; of a turned object lying across that of the box it stands in.
         var aside = Across(degrees) ? (width - height) / 2 : 0;
         (x, y) = (Math.Max(0, x + aside) - aside, Math.Max(0, y - aside) + aside);
@@ -360,17 +389,31 @@ public sealed partial class SheetDrawing
         Change(() =>
         {
             var (_, _, width, height) = Now;
-            Move((long)Math.Round(left * Emu), (long)Math.Round(top * Emu), width, height, degrees);
+            Move(At(left), At(top), width, height, degrees);
         });
     }
 
     /// <summary>The object's own box, before it is turned: what Left, Top, Width and Height tell.</summary>
     (long X, long Y, long Width, long Height) Now => Frame(new DrawingEdits.Geometry(Sheet)) is var frame ? ((long)Math.Round(frame.X), (long)Math.Round(frame.Y), (long)Math.Round(frame.Width), (long)Math.Round(frame.Height)) : default;
 
-    /// <summary>How far the object lies from the sheet's left edge, in points.</summary>
-    public double Left { get => Now.X / Emu; set => Place(value, Top, Width, Height); }
+    /// <summary>How far in places are counted from: 0 but for macros' shapes in charts.</summary>
+    long Inset => Home.Canvas?.Inset ?? 0;
 
-    public double Top { get => Now.Y / Emu; set => Place(Left, value, Width, Height); }
+    /// <summary>A place in EMU from the corner of what the object stands on.</summary>
+    long At(double points) => (long)Math.Round(points * Emu) + Inset;
+
+    static long Whole(double points) => (long)Math.Round(points * Emu);
+
+    /// <summary>How far left and up the object can lie: 0, but for macros' shapes in charts.</summary>
+    internal double Edge => -Inset / Emu;
+
+    /// <summary>How large the object is, in EMU.</summary>
+    internal (long Width, long Height) Extent => Now is var now ? (now.Width, now.Height) : default;
+
+    /// <summary>How far the object lies from the sheet's left edge, in points; one drawn in a chart from the chart's.</summary>
+    public double Left { get => (Now.X - Inset) / Emu; set => Place(value, Top, Width, Height); }
+
+    public double Top { get => (Now.Y - Inset) / Emu; set => Place(Left, value, Width, Height); }
 
     /// <summary>The object's own width, before it is turned. A turned object grows along itself: the edge it begins with stays where it is.</summary>
     public double Width { get => Now.Width / Emu; set => Grow(value, Height); }
@@ -388,19 +431,21 @@ public sealed partial class SheetDrawing
         Change(() =>
         {
             var (had, turned) = (Now, Rotation);
-            var (wide, high) = ((long)Math.Round(width * Emu), (long)Math.Round(height * Emu));
+            var (wide, high) = (Whole(width), Whole(height));
             var (sin, cos) = Math.SinCos(turned * Math.PI / 180);
             var (along, down) = ((wide - had.Width) / 2.0, (high - had.Height) / 2.0);
             Move((long)Math.Round(had.X + along * (cos - 1) - down * sin), (long)Math.Round(had.Y + along * sin + down * (cos - 1)), wide, high, turned);
         });
     }
 
-    /// <summary>Gives the object a place and a size in points.</summary>
+    /// <summary>Gives the object a place and a size in points. One drawn in a chart stays within its edges: it is moved, or made as small as the chart, where that needs it.</summary>
     public void Place(double left, double top, double width, double height)
     {
-        foreach (var value in new[] { left, top, width, height })
-            ArgumentOutOfRangeException.ThrowIfNegative(value);
-        Change(() => Move((long)Math.Round(left * Emu), (long)Math.Round(top * Emu), (long)Math.Round(width * Emu), (long)Math.Round(height * Emu), Rotation));
+        ArgumentOutOfRangeException.ThrowIfLessThan(left, Edge);
+        ArgumentOutOfRangeException.ThrowIfLessThan(top, Edge);
+        ArgumentOutOfRangeException.ThrowIfNegative(width);
+        ArgumentOutOfRangeException.ThrowIfNegative(height);
+        Change(() => Move(At(left), At(top), Whole(width), Whole(height), Rotation));
     }
 
     /// <summary>Lays the object over cells, from the first one's corner to the last one's: F2:M17.</summary>
@@ -408,8 +453,12 @@ public sealed partial class SheetDrawing
     {
         var geometry = new DrawingEdits.Geometry(Sheet);
         var (x, y, width, height) = Sheet.Area(RangeRef.Parse(range), geometry);
-        Change(() => Move(x, y, width, height, Rotation));
+        var (left, top) = Corner(geometry);
+        Change(() => Move(x - left, y - top, width, height, Rotation));
     }
+
+    /// <summary>Where the corner lies on the sheet that the object's place is counted from: the chart's of one drawn in a chart.</summary>
+    (long X, long Y) Corner(DrawingEdits.Geometry geometry) => Home.Canvas is { } canvas && canvas.Chart.Frame(geometry) is var frame ? ((long)Math.Round(frame.X), (long)Math.Round(frame.Y)) : default;
 
     /// <summary>The cells the object lies over.</summary>
     public RangeRef Cells
@@ -418,7 +467,8 @@ public sealed partial class SheetDrawing
         {
             var geometry = new DrawingEdits.Geometry(Sheet);
             var box = parent != null ? Whole(Frame(geometry).Box) : Box(geometry);
-            var (from, to) = (geometry.Marker(box.X, box.Y), geometry.Marker(box.X + box.Width, box.Y + box.Height));
+            var (left, top) = Corner(geometry);
+            var (from, to) = (geometry.Marker(left + box.X, top + box.Y), geometry.Marker(left + box.X + box.Width, top + box.Y + box.Height));
             return new RangeRef(from.Row, from.Column, Math.Max(from.Row, to.RowOffset == 0 ? to.Row - 1 : to.Row), Math.Max(from.Column, to.ColumnOffset == 0 ? to.Column - 1 : to.Column));
         }
     }
@@ -483,7 +533,7 @@ public sealed partial class SheetDrawing
         }
         if (Kept is { Drawn: null } kept)
         {
-            kept.Raise(Sheet.Objects.All.Max(k => k.Level) + 1);
+            kept.Raise(Home.Objects.All.Max(k => k.Level) + 1);
             return;
         }
         var moved = DrawingAnchors.Whole(Anchor);
@@ -507,7 +557,7 @@ public sealed partial class SheetDrawing
         }
         if (Kept is { Drawn: null } kept)
         {
-            kept.Raise(Sheet.Objects.All.Min(k => k.Level) - 1);
+            kept.Raise(Home.Objects.All.Min(k => k.Level) - 1);
             return;
         }
         var moved = DrawingAnchors.Whole(Anchor);
@@ -529,7 +579,7 @@ public sealed partial class SheetDrawing
 
     void Drop()
     {
-        Sheet.Drawable();
+        Home.Drawable();
         // What a group holds may stand in other parts too.
         var group = Shape.Name.LocalName == "grpSp" ? Shape : null;
         var controls = group == null ? [] : ObjectCopies.Held(Sheet, group).Select(h => h.Kept).ToList();
@@ -537,17 +587,17 @@ public sealed partial class SheetDrawing
         if (parent != null)
             Leave();
         else if (Kept is { } kept)
-            Sheet.RemoveKept(kept);
+            Home.RemoveKept(kept);
         else
             Take();
         foreach (var control in controls)
-            Sheet.RemoveKept(control);
+            Home.RemoveKept(control);
         foreach (var (_, name, timeline) in filters)
         {
             if (timeline)
-                Sheet.Timeline(name)?.Delete();
+                Home.Timeline(name)?.Delete();
             else
-                Sheet.Slicer(name)?.Delete();
+                Home.Slicer(name)?.Delete();
         }
     }
 
@@ -559,7 +609,7 @@ public sealed partial class SheetDrawing
 
     Opc.Relationship? ChartRelationship =>
         (string?)Data()?.Elements().FirstOrDefault(e => e.Name.LocalName == "chart" && (e.Name.NamespaceName.EndsWith("/2006/chart", StringComparison.Ordinal) || e.Name.Namespace == Charts.ExtendedXml.Cx))?.Attribute(R + "id") is { } relation
-        && Sheet.Workbook.Package.Relationship(part, relation) is { External: false } link && Sheet.Workbook.Package.Exists(link.Target) ? link : null;
+        && Home.Workbook.Package.Relationship(part, relation) is { External: false } link && Home.Workbook.Package.Exists(link.Target) ? link : null;
 
     /// <summary>
     /// Puts another chart in the place of the one the object is, in a part and a frame of its own; the object keeps its place,
@@ -579,7 +629,7 @@ public sealed partial class SheetDrawing
             own.Write(frame.DescendantsAndSelf(Xdr + "graphicFrame").First());
         Alternative(held).ReplaceWith(frame);
         if (had != null)
-            SheetParts.Remove(Sheet.Workbook.Package, part, had);
+            SheetParts.Remove(Home.Workbook.Package, part, had);
     });
 
     /// <summary>The object's element for a drawing of another sheet, which names the chart's part by a relationship of its own.</summary>
@@ -588,7 +638,7 @@ public sealed partial class SheetDrawing
     {
         var link = ChartRelationship ?? throw new InvalidOperationException("The object is no chart.");
         var made = new XElement(Alternative(Shape));
-        var (package, culture) = (Sheet.Workbook.Package, Sheet.Workbook.Culture);
+        var (package, culture) = (Home.Workbook.Package, Home.Workbook.Culture);
         var id = SheetParts.Relate(package, drawing, link.Target, link.Type);
         var frame = made.DescendantsAndSelf(Xdr + "graphicFrame").First();
         if (parent != null)
@@ -623,11 +673,11 @@ public sealed partial class SheetDrawing
     internal void Release()
     {
         if (ChartRelationship is { } link)
-            RangeEditor.Unrelate(Sheet.Workbook.Package, part, link.Id);
+            RangeEditor.Unrelate(Home.Workbook.Package, part, link.Id);
         if (parent != null)
             Leave();
         else
-            Sheet.RemoveDrawing(part, Anchor);
+            Home.RemoveDrawing(part, Anchor);
     }
 
     /// <summary>Says which version of drawings a program has to know to show the object, by the prefix and the namespace files name it by.</summary>
@@ -640,14 +690,14 @@ public sealed partial class SheetDrawing
     });
 
     /// <summary>The handwriting of an object as the file has it, in InkML; null for other objects.</summary>
-    public byte[]? Ink => DrawingInk.PartOf(Sheet.Workbook, part, Shape) is { } ink ? Sheet.Workbook.Package.ReadBytes(ink) : null;
+    public byte[]? Ink => DrawingInk.PartOf(Home.Workbook, part, Shape) is { } ink ? Home.Workbook.Package.ReadBytes(ink) : null;
 
     /// <summary>The file of a picture as it was put in: PNG, JPEG, SVG and so on; of an embedded file, an ActiveX control and handwriting the picture that is kept of it. Null for other objects.</summary>
     public byte[]? Picture
     {
         get
         {
-            var package = Sheet.Workbook.Package;
+            var package = Home.Workbook.Package;
             string? source = part;
             var shape = Kept is { Kind: not KeptKind.Control } kept ? kept.Picture(out source) : DrawingInk.Older(Shape) ?? Shape;
             return source != null && shape?.Element(Xdr + "blipFill")?.Element(A + "blip")?.Attribute(R + "embed") is { } relation && package.Relationship(source, relation.Value) is { External: false } link && package.Exists(link.Target)
@@ -727,7 +777,7 @@ public sealed partial class SheetDrawing
             var at = name == "from" ? kept.From : kept.To;
             return (at.Row, at.Column, at.ColumnOffset / Emu, at.RowOffset / Emu);
         }
-        if (Anchor.Element(Xdr + name) is not { } corner)
+        if (Home.Canvas != null || Anchor.Element(Xdr + name) is not { } corner)
             return null;
         double Number(string part) => double.TryParse(corner.Element(Xdr + part)?.Value, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var value) ? value : 0;
         return (Math.Clamp((int)Number("row"), 0, Grid.Rows - 1), Math.Clamp((int)Number("col"), 0, Grid.Columns - 1), Number("colOff") / Emu, Number("rowOff") / Emu);
@@ -745,7 +795,7 @@ public sealed partial class SheetDrawing
         var result = new List<(string, string, Styles.CellFont)>();
         if (LinkedTexts.Shown(Shape, Sheet).Element(Xdr + "txBody") is not { } body)
             return result;
-        var styles = Sheet.Workbook.Styles;
+        var styles = Home.Workbook.Styles;
         var usual = (Shape.Element(Xdr + "style")?.Element(A + "fontRef") is { } shared ? ShapeColors.Read(shared) : null) ?? Styles.StyleColor.FromTheme(1);
         foreach (var paragraph in body.Elements(A + "p"))
         {

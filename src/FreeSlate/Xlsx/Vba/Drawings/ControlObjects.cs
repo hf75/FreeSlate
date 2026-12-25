@@ -164,7 +164,7 @@ static class ControlMembers
 }
 
 /// <summary>ControlFormat: what a form control holds.</summary>
-sealed class ControlFormatObject(ShapeObject shape) : SheetPart(shape.Drawing.Sheet)
+sealed class ControlFormatObject(ShapeObject shape) : SheetPart(shape.Drawing.Home)
 {
     public static readonly VbaType Described = VbaType.Of<ControlFormatObject>("ControlFormat", t =>
     {
@@ -188,7 +188,7 @@ sealed class ControlFormatObject(ShapeObject shape) : SheetPart(shape.Drawing.Sh
 }
 
 /// <summary>OLEFormat: what stands behind a control or an embedded file.</summary>
-sealed class OleFormatObject(ShapeObject shape) : SheetPart(shape.Drawing.Sheet)
+sealed class OleFormatObject(ShapeObject shape) : SheetPart(shape.Drawing.Home)
 {
     public static readonly VbaType Described = VbaType.Of<OleFormatObject>("OLEFormat", t =>
     {
@@ -210,7 +210,7 @@ sealed class OleFormatObject(ShapeObject shape) : SheetPart(shape.Drawing.Sheet)
 }
 
 /// <summary>LinkFormat: the link of a picture or an embedded file to the file it shows.</summary>
-sealed class LinkFormatObject(ShapeObject shape) : SheetPart(shape.Drawing.Sheet)
+sealed class LinkFormatObject(ShapeObject shape) : SheetPart(shape.Drawing.Home)
 {
     public static readonly VbaType Described = VbaType.Of<LinkFormatObject>("LinkFormat", t =>
     {
@@ -311,8 +311,9 @@ static partial class OldMembers
         t.Property("Enabled As Boolean", o => First(o).Control is { } control ? control.Enabled : throw ExcelErrors.Failed(), (o, value) =>
             Each(o, d => (d.Control ?? throw ExcelErrors.Failed()).Enabled = value.ToBoolean()));
         DrawingClips.Describe(t, o => o.Drawings);
+        // Read, it has no sign before it but a space behind it (measured with shapes, text boxes and pictures, on sheets and in charts).
         if (kind is "" or "Rectangle" or "Oval" or "Arc" or "TextBox" or "Picture" or "Drawing" or "Button")
-            t.Property("Formula As String", o => First(o).Formula is { Length: > 0 } formula ? "=" + formula : "", (o, value) => Each(o, d => d.Formula = value.ToText()));
+            t.Property("Formula As String", o => First(o).Formula is { Length: > 0 } formula ? formula + " " : "", (o, value) => Each(o, d => d.Formula = value.ToText()));
         if (kind.Length > 0 && !Enum.TryParse<ControlKind>(kind, out _))
             return;
         ControlMembers.Describe(t, o => [.. o.Drawings.Select(d => d.Control).OfType<SheetControl>()], kind.Length == 0 ? null : Enum.Parse<ControlKind>(kind));
@@ -328,7 +329,7 @@ static partial class OldMembers
             return;
         t.Method($"Add(Left As Double, Top As Double, Width As Double, Height As Double{(control == FreeSlate.Xlsx.ControlKind.DropDown ? ", [Editable]" : "")}) As {kind}", (o, a) =>
         {
-            var made = o.Sheet.AddControl(control, a[0].ToDouble(), a[1].ToDouble(), Math.Max(0, a[2].ToDouble()), Math.Max(0, a[3].ToDouble()));
+            var made = o.Sheet.Ground.AddControl(control, a[0].ToDouble(), a[1].ToDouble(), Math.Max(0, a[2].ToDouble()), Math.Max(0, a[3].ToDouble()));
             // Only a dialog sheet has lists with a field for a text.
             if (control == FreeSlate.Xlsx.ControlKind.DropDown && o.Sheet.Kind == SheetKind.Dialog && a.Flag(4, false))
                 made.IsEditable = true;

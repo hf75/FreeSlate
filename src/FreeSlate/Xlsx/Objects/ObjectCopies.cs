@@ -8,6 +8,7 @@ using FreeSlate.Xlsx.Drawings;
 using FreeSlate.Xlsx.Editing;
 using FreeSlate.Xlsx.IO;
 using FreeSlate.Xlsx.Pivot;
+using FreeSlate.Xlsx.Shapes;
 using FreeSlate.Xlsx.Slicers;
 
 namespace FreeSlate.Xlsx.Objects;
@@ -24,7 +25,11 @@ static partial class ObjectCopies
     static readonly XNamespace A = "http://schemas.openxmlformats.org/drawingml/2006/main";
 
     /// <summary>An object to copy as it is now: its sheet, its anchor, the part that is in, its copies in other parts where it has some, and where it lies.</summary>
-    public sealed record Taken(Worksheet Sheet, XElement Anchor, string Part, KeptObject? Kept, Corner From, Corner To, DrawingPlacement Placement, long Width, long Height);
+    public sealed record Taken(Worksheet Sheet, XElement Anchor, string Part, KeptObject? Kept, Corner From, Corner To, DrawingPlacement Placement, long Width, long Height)
+    {
+        /// <summary>Where the object lies in its chart, or is to lie in another; null for one that goes from cells to cells.</summary>
+        public (long X, long Y, long Width, long Height)? Charted { get; init; }
+    }
 
     /// <summary>
     /// Whether an object goes along with a block of cells that is copied or moved: it lies in the block, or reaches out of
@@ -219,9 +224,16 @@ static partial class ObjectCopies
         Put(target, objects, [.. objects.Select(o => Shifted(o, geometry, down, right))], geometry, moved);
     }
 
-    /// <summary>Puts a copy of one object on a sheet, as large as it is and as far from the sheet's corner.</summary>
-    public static void Put(Worksheet target, Worksheet sheet, string part, XElement anchor, KeptObject? kept)
+    /// <summary>Puts a copy of one object on a sheet or in a chart, as large as it is and as far from the corner.</summary>
+    /// <param name="box">Where the object lies now, as the box around it.</param>
+    public static void Put(Worksheet target, Worksheet sheet, string part, XElement anchor, KeptObject? kept, (long X, long Y, long Width, long Height) box, DrawingPlacement how)
     {
+        if (target.Canvas != null || sheet.Canvas != null)
+        {
+            var corner = new Corner((0, 0, 0, 0));
+            Put(target, [new Taken(sheet, anchor, part, null, corner, corner, how, box.Width, box.Height) { Charted = box }], [(corner, corner)], new DrawingEdits.Geometry(target.Ground));
+            return;
+        }
         var geometry = new DrawingEdits.Geometry(sheet);
         var (from, to, placement) = (kept != null ? kept.Corners() : Corners(anchor, () => geometry)) ?? (new Corner((0, 0, 0, 0)), new Corner((0, 0, 0, 0)), DrawingPlacement.Fixed);
         var ((x1, y1), (x2, y2)) = (geometry.Place(from.Marker), geometry.Place(to.Marker));
@@ -238,7 +250,7 @@ static partial class ObjectCopies
         var root = drawing == null ? null : book.Parts.Read(drawing).Root!;
         var (numbers, known, made) = (new Dictionary<string, string>(StringComparer.Ordinal), new Dictionary<string, string?>(StringComparer.Ordinal), new List<XElement>());
         var seats = new List<(int Id, Corner From, Corner To, DrawingPlacement Placement)>();
-        var next = root == null ? 0 : Worksheet.NextShape(root);
+        var next = root == null ? null : target.Numbering(root);
         for (var i = 0; i < objects.Count; i++)
         {
             var one = objects[i];
@@ -268,7 +280,7 @@ static partial class ObjectCopies
                     if (!given.TryGetValue(old, out var number))
                     {
                         // What stands for the object in older versions of Excel has the number 0 or that of the object.
-                        given[old] = number = old == "0" && given.Count > 0 ? old : next++.ToString(CultureInfo.InvariantCulture);
+                        given[old] = number = old == "0" && given.Count > 0 ? old : next!().ToString(CultureInfo.InvariantCulture);
                         numbers.TryAdd(old, number);
                     }
                     named.SetAttributeValue("id", number);
@@ -276,8 +288,13 @@ static partial class ObjectCopies
                         named.SetAttributeValue("name", stem + (int.Parse(number, CultureInfo.InvariantCulture) - 1).ToString(CultureInfo.InvariantCulture));
                 }
                 Enter(one.Sheet, target, whole, moved);
-                foreach (var anchor in Anchors(whole))
-                    Seat(anchor, places[i].From, places[i].To);
+                if (one.Charted is { } box)
+                    whole = Stood(whole, target, box, one.Placement, geometry);
+                else
+                {
+                    foreach (var anchor in Anchors(whole))
+                        Seat(anchor, places[i].From, places[i].To);
+                }
             }
             Relate(book.Package, one.Part, drawing!, whole, known);
             // A picture of cells may come to look otherwise than the one it is a copy of. It has no copy in the VML drawing.
@@ -314,7 +331,22 @@ static partial class ObjectCopies
         SheetObjects.Save(target, changed);
     }
 
-    static IEnumerable<XElement> Anchors(XElement whole) => whole.DescendantsAndSelf().Where(e => e.Name.LocalName is "twoCellAnchor" or "oneCellAnchor" or "absoluteAnchor");
+    static IEnumerable<XElement> Anchors(XElement whole) => whole.DescendantsAndSelf().Where(DrawingAnchors.Is);
+
+    /// <summary>A copy that comes from a chart or goes into one, with an anchor as that place has them.</summary>
+    static XElement Stood(XElement whole, Worksheet target, (long X, long Y, long Width, long Height) box, DrawingPlacement placement, DrawingEdits.Geometry geometry)
+    {
+        XElement Made(XElement anchor)
+        {
+            var held = ChartCanvas.Held(anchor).ToArray();
+            return SheetDrawing.Anchored(target, held, target.Canvas?.Held(box) ?? box, geometry, placement);
+        }
+        if (DrawingAnchors.Is(whole))
+            return Made(whole);
+        foreach (var anchor in Anchors(whole).ToList())
+            anchor.ReplaceWith(Made(anchor));
+        return whole;
+    }
 
     static void Seat(XElement anchor, Corner from, Corner to)
     {

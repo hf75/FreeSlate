@@ -74,17 +74,20 @@ abstract class BookPart(Workbook book) : ExcelObject
     public override VbaObject? Parent => new WorkbookObject(Book);
 }
 
-/// <summary>An object of a sheet, whose parent is the sheet where a class says nothing else. When the sheet is deleted, its members raise an error.</summary>
+/// <summary>
+/// An object of a sheet, whose parent is the sheet where a class says nothing else. When the sheet is deleted, its members raise an error. The shapes drawn in a chart are on a sheet of their own that no
+/// workbook lists (<see cref="Shapes.ChartCanvas"/>): the chart stands for it.
+/// </summary>
 abstract class SheetPart(Worksheet sheet) : BookPart(sheet.Workbook)
 {
     /// <summary>The sheet, whether it is still there or not.</summary>
     protected Worksheet OriginSheet { get; } = sheet;
 
     /// <exception cref="VbaException">The sheet was deleted, or its workbook is closed.</exception>
-    public Worksheet Sheet => Book.Sheets.Contains(OriginSheet) ? OriginSheet : throw ExcelErrors.Gone();
+    public Worksheet Sheet => Exists ? OriginSheet : throw ExcelErrors.Gone();
 
     /// <summary>Whether the sheet is still there and its workbook open.</summary>
-    public bool Exists => Origin.Application == Excel && Origin.Sheets.Contains(OriginSheet);
+    public bool Exists => Origin.Application == Excel && (OriginSheet.Canvas is { } canvas ? canvas.IsThere : Origin.Sheets.Contains(OriginSheet));
 
     public override VbaObject? Parent => Excel.ObjectOf(Sheet);
 

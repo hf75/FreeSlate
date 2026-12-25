@@ -40,6 +40,8 @@ public sealed partial class SheetDrawing
             }
             if (Kind == DrawingKind.Picture && Kept == null)
             {
+                if (InChart != null)
+                    throw new InvalidOperationException("A picture in a chart shows no cells here.");
                 Change(() => ShowCells(reference));
                 // From now on its size goes with that of its cells.
                 Sheet.Hold();

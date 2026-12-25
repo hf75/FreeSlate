@@ -10,21 +10,24 @@ public sealed partial class ExcelApplication
     internal ShapeModel? PickedUp { get; set; }
 
     /// <summary>Selects objects on the sheet in front: Selection is one of the old drawing objects then, or all of them together.</summary>
-    /// <param name="sheet">The sheet.</param>
+    /// <param name="sheet">The sheet, or what the shapes in a chart stand on.</param>
     /// <param name="drawings">The objects.</param>
     /// <param name="replace">Whether they take the place of what was selected, or come to it.</param>
     internal async ValueTask SelectDrawingsAsync(Worksheet sheet, IReadOnlyList<SheetDrawing> drawings, bool replace)
     {
-        if (sheet != ActiveSheet)
+        if (sheet.Ground != ActiveSheet)
             throw ExcelErrors.Failed("Select method of Shape class failed");
         if (drawings.Count == 0)
             return;
+        // What is hidden cannot be selected (measured).
+        if (drawings.Any(d => d.Hidden))
+            throw DrawingErrors.Denied();
         var all = new List<SheetDrawing>();
         if (!replace && SelectedObject is IDrawn { Drawings: var before })
             all.AddRange(before);
         foreach (var drawing in drawings)
         {
-            if (!all.Exists(d => d.Number == drawing.Number))
+            if (!all.Exists(d => d.Number == drawing.Number && d.Home == drawing.Home))
                 all.Add(drawing);
         }
         SelectedObject = all is [var one] ? OldObject.Selected(one) : new OldObjects(sheet, all);

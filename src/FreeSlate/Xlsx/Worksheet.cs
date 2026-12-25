@@ -54,6 +54,15 @@ public sealed partial class Worksheet
         Cells = new CellStore(this);
     }
 
+    /// <summary>What the shapes in a chart stand on: a sheet of its own kind that is not among those of the workbook (see <see cref="Shapes.ChartCanvas"/>).</summary>
+    internal Worksheet(Shapes.ChartCanvas canvas) : this(canvas.Chart.Sheet.Workbook, "", SheetKind.Chart, SheetVisibility.VeryHidden, canvas.Chart.ChartPart) => (Canvas, loaded) = (canvas, true);
+
+    /// <summary>The chart whose shapes stand on this sheet; null for a sheet of the workbook.</summary>
+    internal Shapes.ChartCanvas? Canvas { get; }
+
+    /// <summary>The sheet itself; for what the shapes in a chart stand on the sheet the chart is on.</summary>
+    internal Worksheet Ground => Canvas?.Chart.Sheet ?? this;
+
     public Workbook Workbook { get; }
     public string Name { get; internal set; }
     public SheetKind Kind { get; }

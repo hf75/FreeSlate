@@ -160,7 +160,7 @@ public sealed partial class Workbook : IDisposable
         if (Revision > 0)
         {
             foreach (var (drawing, renewed) in Xlsx.Objects.LinkedTexts.Stale(this))
-                parts[drawing] = PackageParts.Bytes(renewed);
+                parts[drawing] = PackageParts.Bytes(Xlsx.Shapes.ChartCanvas.Leave(renewed));
             foreach (var (image, renewed) in Xlsx.Objects.LinkedPictures.Stale(this))
                 parts[image] = renewed;
         }

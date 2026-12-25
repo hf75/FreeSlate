@@ -1,0 +1,137 @@
+# Shapes, text boxes, lines and pictures that stand in a chart: the file has them in a part of the chart's own.
+== a shape with a text
+data A1 "|Nord" "Q1|5" "Q2|8" "Q3|6"
+chart Column A1:B4
+shape rect 24,20,90,40 Hallo in=1
+== a text box
+data A1 "|Nord" "Q1|5" "Q2|8" "Q3|6"
+chart Column A1:B4
+shape textbox 100,30,80,25 "Ein Text" in=1
+== a line and shapes without a text
+data A1 "|Nord" "Q1|5" "Q2|8" "Q3|6"
+chart Line A1:B4
+shape line 20,60,120,110 in=1
+shape ellipse 60,40,80,30 in=1
+shape star5 200,100,50,50 in=1
+== turned
+data A1 "|Nord" "Q1|5" "Q2|8" "Q3|6"
+chart Column A1:B4
+shape rect 60,60,80,30 in=1
+object 1 in=1 rotation=30
+== turned upright
+data A1 "|Nord" "Q1|5" "Q2|8" "Q3|6"
+chart Column A1:B4
+shape rect 60,60,80,30 in=1
+object 1 in=1 rotation=90
+== turned and moved after it
+data A1 "|Nord" "Q1|5" "Q2|8" "Q3|6"
+chart Column A1:B4
+shape rightArrow 60,60,80,30 in=1
+object 1 in=1 rotation=270
+object 1 in=1 left=120 top=80
+== moved
+data A1 "|Nord" "Q1|5" "Q2|8" "Q3|6"
+chart Column A1:B4
+shape rect 24,20,90,40 in=1
+object 1 in=1 left=150 top=70
+== sized
+data A1 "|Nord" "Q1|5" "Q2|8" "Q3|6"
+chart Column A1:B4
+shape rect 24,20,90,40 in=1
+object 1 in=1 width=50 height=60
+== moved over the right and the lower edge
+data A1 "|Nord" "Q1|5" "Q2|8" "Q3|6"
+chart Column A1:B4
+shape rect 24,20,90,40 in=1
+object 1 in=1 left=1000
+object 1 in=1 top=1000
+== wider than the chart
+data A1 "|Nord" "Q1|5" "Q2|8" "Q3|6"
+chart Column A1:B4
+shape rect 24,20,90,40 in=1
+object 1 in=1 width=1000
+== placed otherwise
+data A1 "|Nord" "Q1|5" "Q2|8" "Q3|6"
+chart Column A1:B4
+shape rect 24,20,50,40 in=1
+shape rect 84,20,50,40 in=1
+shape rect 144,20,50,40 in=1
+object 2 in=1 placement=move
+object 3 in=1 placement=fixed
+== a picture
+data A1 "|Nord" "Q1|5" "Q2|8" "Q3|6"
+chart Column A1:B4
+picture 40x30 at=30,20 in=1
+== a picture of a given size
+data A1 "|Nord" "Q1|5" "Q2|8" "Q3|6"
+chart Column A1:B4
+picture 40x30 at=30,20 size=120,45 in=1
+== a picture cropped
+data A1 "|Nord" "Q1|5" "Q2|8" "Q3|6"
+chart Column A1:B4
+picture 40x30 at=30,20 in=1
+object 1 in=1 crop=3,2,6,4
+== looks
+data A1 "|Nord" "Q1|5" "Q2|8" "Q3|6"
+chart Column A1:B4
+shape roundRect 24,20,90,40 Bunt in=1
+object 1 in=1 fill=#FFC000 line=#C00000 weight=2.25
+shape textbox 130,20,90,40 Rahmen in=1
+object 2 in=1 line=#00B050
+== named, described and hidden
+data A1 "|Nord" "Q1|5" "Q2|8" "Q3|6"
+chart Column A1:B4
+shape rect 24,20,90,40 in=1
+object 1 in=1 name=Hinweis alt="Ein Kasten" hidden=1
+== order
+data A1 "|Nord" "Q1|5" "Q2|8" "Q3|6"
+chart Column A1:B4
+shape rect 24,20,90,40 in=1
+shape ellipse 34,30,90,40 in=1
+shape triangle 44,40,90,40 in=1
+object-front 1 in=1
+object-back 2 in=1
+== grouped
+data A1 "|Nord" "Q1|5" "Q2|8" "Q3|6"
+chart Column A1:B4
+shape rect 24,20,60,40 in=1
+shape ellipse 104,50,60,40 in=1
+shape triangle 44,100,60,40 in=1
+object-group 1,2 in=1
+== a group moved and sized
+data A1 "|Nord" "Q1|5" "Q2|8" "Q3|6"
+chart Column A1:B4
+shape rect 24,20,60,40 in=1
+shape ellipse 104,50,60,40 in=1
+object-group 1,2 in=1
+object 1 in=1 left=60 top=40
+object 1 in=1 width=70
+== one of two deleted
+data A1 "|Nord" "Q1|5" "Q2|8" "Q3|6"
+chart Column A1:B4
+shape rect 24,20,60,40 in=1
+shape ellipse 104,50,60,40 in=1
+object-delete 1 in=1
+== the only one deleted
+data A1 "|Nord" "Q1|5" "Q2|8" "Q3|6"
+chart Column A1:B4
+shape rect 24,20,60,40 in=1
+object-delete 1 in=1
+== in a chart that becomes another
+data A1 "|Nord" "Q1|5" "Q2|8" "Q3|6"
+chart Column A1:B4
+shape rect 24,20,60,40 bleibt in=1
+chart-kind Pie
+== in a chart that is made wider and higher
+data A1 "|Nord" "Q1|5" "Q2|8" "Q3|6"
+chart Column A1:B4
+shape rect 24,20,60,40 in=1
+shape rect 104,20,60,40 in=1
+object 2 in=1 placement=move
+object 1 width=600 height=300
+== in the second of two charts, and on the sheet
+data A1 "|Nord" "Q1|5" "Q2|8" "Q3|6"
+chart Column A1:B4
+chart Line A1:B4 at=F20:M35
+shape rect 24,20,60,40 innen in=2
+shape rect 24,120,60,40 aussen

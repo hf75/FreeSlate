@@ -10,7 +10,7 @@ namespace FreeSlate.Xlsx;
 public sealed partial class SheetDrawing
 {
     /// <summary>Where the fill, the line and the effects are said.</summary>
-    internal FormatPlace Formats => new ShapePlace(Sheet.Workbook, Sheet.DrawingPart, () => Shape, Change);
+    internal FormatPlace Formats => new ShapePlace(Home.Workbook, Home.DrawingPart, () => Shape, Change);
 
     /// <summary>Whether the object says a look of its own: a chart does not, whose area has one.</summary>
     internal bool HasFormats => Shape.Elements().Any(e => e.Name.LocalName is "spPr" or "grpSpPr");
@@ -73,7 +73,8 @@ public sealed partial class SheetDrawing
         {
             var geometry = new DrawingEdits.Geometry(Sheet);
             var box = Box(geometry);
-            var (from, to) = (geometry.Marker(box.X, box.Y), geometry.Marker(box.X + box.Width, box.Y + box.Height));
+            var (left, top) = Corner(geometry);
+            var (from, to) = (geometry.Marker(left + box.X, top + box.Y), geometry.Marker(left + box.X + box.Width, top + box.Y + box.Height));
             return (new CellRef(from.Row, from.Column), new CellRef(to.Row, to.Column));
         }
     }
@@ -141,7 +142,7 @@ public sealed partial class SheetDrawing
         if (Shape.Descendants(A + "blip").FirstOrDefault() is { } blip)
         {
             blip.SetAttributeValue(XName.Get("link", RangeEditor.RelationshipsNamespace),
-                RangeEditor.AddRelationship(Sheet.Workbook.Package, part, "http://schemas.openxmlformats.org/officeDocument/2006/relationships/image", "file:///" + path, true));
+                RangeEditor.AddRelationship(Home.Workbook.Package, part, "http://schemas.openxmlformats.org/officeDocument/2006/relationships/image", "file:///" + path, true));
         }
     });
 
@@ -181,7 +182,7 @@ public sealed partial class SheetDrawing
     {
         var (geometry, left, top, width, height) = ShapeOutline.Make(nodes, closed);
         Geometry?.ReplaceWith(geometry);
-        Move((long)Math.Round(left * Emu), (long)Math.Round(top * Emu), (long)Math.Round(width * Emu), (long)Math.Round(height * Emu), Rotation);
+        Move(At(left), At(top), Whole(width), Whole(height), Rotation);
     });
 
     // ---- The order the objects lie in
@@ -189,9 +190,8 @@ public sealed partial class SheetDrawing
     /// <summary>Lays the object over the next one that lies over it, or beneath the next one beneath.</summary>
     internal void Step(bool up) => Change(() =>
     {
-        static bool IsAnchor(XElement e) => e.Name.LocalName is "twoCellAnchor" or "oneCellAnchor" or "absoluteAnchor";
         var moved = Anchor;
-        var beside = up ? moved.ElementsAfterSelf().FirstOrDefault(IsAnchor) : moved.ElementsBeforeSelf().LastOrDefault(IsAnchor);
+        var beside = up ? moved.ElementsAfterSelf().FirstOrDefault(Objects.DrawingAnchors.Is) : moved.ElementsBeforeSelf().LastOrDefault(Objects.DrawingAnchors.Is);
         if (beside == null)
             return;
         moved.Remove();
@@ -214,7 +214,7 @@ public sealed partial class SheetDrawing
     }
 
     /// <summary>The text of a shape, to read and to change with all its looks.</summary>
-    internal DrawingText Words => new(Sheet.Workbook, () => Shape.Element(Xdr + "txBody"), () =>
+    internal DrawingText Words => new(Home.Workbook, () => Shape.Element(Xdr + "txBody"), () =>
     {
         if (Shape.Element(Xdr + "txBody") is { } there)
             return there;
@@ -389,8 +389,7 @@ public sealed partial class SheetDrawing
         transform.SetAttributeValue("rot", null);
         transform.SetAttributeValue("flipH", flipsAcross ? "1" : null);
         transform.SetAttributeValue("flipV", flipsDown ? "1" : null);
-        static long Whole(double value) => (long)Math.Round(value * Emu);
-        Move(Whole(middle.Item1 - width / 2), Whole(middle.Item2 - height / 2), Whole(width), Whole(height), way * 90);
+        Move(At(middle.Item1 - width / 2), At(middle.Item2 - height / 2), Whole(width), Whole(height), way * 90);
     });
 
     /// <summary>Draws a line or connector from one place to another, in points.</summary>
@@ -401,8 +400,7 @@ public sealed partial class SheetDrawing
         transform.SetAttributeValue("rot", null);
         transform.SetAttributeValue("flipH", to.X < from.X ? "1" : null);
         transform.SetAttributeValue("flipV", to.Y < from.Y ? "1" : null);
-        static long Whole(double value) => (long)Math.Round(value * Emu);
-        Move(Whole(Math.Min(from.X, to.X)), Whole(Math.Min(from.Y, to.Y)), Whole(Math.Abs(to.X - from.X)), Whole(Math.Abs(to.Y - from.Y)), 0);
+        Move(At(Math.Min(from.X, to.X)), At(Math.Min(from.Y, to.Y)), Whole(Math.Abs(to.X - from.X)), Whole(Math.Abs(to.Y - from.Y)), 0);
     });
 }
 

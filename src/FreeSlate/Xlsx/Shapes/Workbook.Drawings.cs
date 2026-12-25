@@ -15,6 +15,12 @@ public sealed partial class Workbook
             new XElement(ThemeNamespace + "fontScheme", new XAttribute("name", "Office"), Font("majorFont", "Aptos Display"), Font("minorFont", "Aptos Narrow"))));
     }
 
+    /// <summary>What the shapes in charts stand on, by the chart's part and how far in places are counted from (see <see cref="Xlsx.Shapes.ChartCanvas.Of"/>).</summary>
+    internal Dictionary<(string Chart, long Inset), Xlsx.Shapes.ChartCanvas> Canvases { get; } = [];
+
+    /// <summary>The number that was given last to a new object, of each sheet and of each chart on one by its number; none has 0.</summary>
+    internal Dictionary<(Xlsx.Worksheet Sheet, int Chart), int> GivenNumbers { get; } = [];
+
     (byte[]? Bytes, ColorContext Colors)? drawingColors;
 
     /// <summary>The colors, fonts and lists of looks of the workbook's theme, as drawings name them; read anew when the theme's part is another.</summary>

@@ -4,7 +4,7 @@ using FreeSlate.Xlsx.Shapes;
 namespace FreeSlate.Xlsx.Vba;
 
 /// <summary>
-/// One shape or several of a sheet: what Shape and ShapeRange have alike. What is read of several is the same of all, or the value that says they differ; what is set goes to all. A group tells and
+/// One shape or several of a sheet or in a chart: what Shape and ShapeRange have alike. What is read of several is the same of all, or the value that says they differ; what is set goes to all. A group tells and
 /// takes looks for its members (measured: questions/vba/vbaexcel3/05-ranges).
 /// </summary>
 abstract class ShapeSet(Worksheet sheet) : SheetPart(sheet)

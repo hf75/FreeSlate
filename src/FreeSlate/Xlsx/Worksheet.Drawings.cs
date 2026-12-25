@@ -22,6 +22,8 @@ public sealed partial class Worksheet
     {
         get
         {
+            if (Canvas is { } canvas)
+                return canvas.Part;
             Settle();
             return Part != null && Workbook.Package.FirstRelationship(Part, "drawing") is { External: false } relationship && Workbook.Package.Exists(relationship.Target) ? relationship.Target : null;
         }
@@ -45,7 +47,8 @@ public sealed partial class Worksheet
                     all.Add(new SheetDrawing(this, part, anchor, nth));
                 }
             }
-            all.AddRange(Objects.Undrawn.Select(k => new SheetDrawing(this, k)));
+            if (Canvas == null)
+                all.AddRange(Objects.Undrawn.Select(k => new SheetDrawing(this, k)));
             return all;
         }
     }
@@ -65,6 +68,11 @@ public sealed partial class Worksheet
     /// <summary>Refuses a change to an object where the sheet and its objects are protected.</summary>
     internal void Drawable()
     {
+        if (Canvas is { } canvas)
+        {
+            canvas.Chart.Sheet.Drawable();
+            return;
+        }
         // The chart of a sheet of its own can be changed, too.
         if (Kind != SheetKind.Chart)
             Reached();
@@ -82,15 +90,19 @@ public sealed partial class Worksheet
         return (x, y, right - x, bottom - y);
     }
 
-    static (long, long, long, long) Points(double left, double top, double width, double height)
+    /// <summary>A box in EMU from one in points; in a chart it stays within the edges of that.</summary>
+    (long, long, long, long) Points(double left, double top, double width, double height)
     {
-        foreach (var value in new[] { left, top, width, height })
+        // Where places in a chart are not counted from its corner, that has numbers below 0.
+        var first = -(Canvas?.Inset ?? 0) / EmuPerPoint;
+        foreach (var (value, least) in new[] { (left, first), (top, first), (width, 0), (height, 0) })
         {
-            if (!(value >= 0 && value < 1e7))
+            if (!(value >= least && value < 1e7))
                 throw new ArgumentOutOfRangeException(nameof(value), value, "A place on a sheet and a size are given in points, from 0 on.");
         }
         static long Emu(double value) => (long)Math.Round(value * EmuPerPoint);
-        return (Emu(left), Emu(top), Emu(width), Emu(height));
+        var box = (Emu(left), Emu(top), Emu(width), Emu(height));
+        return Canvas is { } canvas ? canvas.Held((box.Item1 + canvas.Inset, box.Item2 + canvas.Inset, box.Item3, box.Item4)) : box;
     }
 
     /// <summary>Puts a picture on the sheet: the bytes of a PNG, JPEG, GIF, BMP, TIFF, EMF or WMF file, at a place in points.</summary>
@@ -272,6 +284,13 @@ public sealed partial class Worksheet
         var ns = root.Name.Namespace;
         // Adding a part of its own may give the drawing a relationship, but no other markup.
         var made = make(part, id, $"{kind} {(id - 1).ToString(System.Globalization.CultureInfo.InvariantCulture)}");
+        if (Canvas is { } canvas)
+        {
+            var seat = canvas.Anchor([Shapes.ChartCanvas.Fresh(made)], box, DrawingPlacement.MoveAndSize);
+            root.Add(seat);
+            Workbook.Parts.Write(part, document);
+            return new SheetDrawing(this, part, seat);
+        }
         var anchor = new XElement(ns + "twoCellAnchor", editAs != null ? new XAttribute("editAs", editAs) : null, SheetDrawing.Corner("from", geometry.Marker(box.X, box.Y)),
             SheetDrawing.Corner("to", geometry.Marker(box.X + box.Width, box.Y + box.Height)), made, new XElement(ns + "clientData"));
         root.Add(anchor);
@@ -280,17 +299,32 @@ public sealed partial class Worksheet
     }
 
     /// <summary>
-    /// The number the next object of a drawing gets. The shapes that stand for controls have numbers of their own and are
-    /// not counted (measured: Button 1 has the id 1025, the shape made after it goes on from the shape before).
+    /// The number the next object gets: the first one from 2 on that none has and that was not given before, also where the object that got it is gone again (measured on sheets and in charts: behind 2 and 4
+    /// come 3, 5 and 6). The shapes that stand for controls have numbers of their own (Button 1 has the id 1025, the shape made after it goes on from the shape before).
     /// </summary>
-    internal static int NextShape(XElement root) =>
-        Math.Max(2, root.Descendants().Where(e => e.Name.LocalName == "cNvPr" && e.Parent?.Parent is { } shape && SheetObjects.StandsFor(shape) == 0).Select(e => (int)(SheetSections.Number(e, "id") ?? 0)).DefaultIfEmpty(1).Max() + 1);
+    internal int NextShape(XElement root) => Numbering(root)();
+
+    /// <summary>Gives the numbers of new objects, one after the other.</summary>
+    internal Func<int> Numbering(XElement root)
+    {
+        var taken = root.Descendants().Where(e => e.Name.LocalName == "cNvPr").Select(e => (int)(SheetSections.Number(e, "id") ?? 0)).ToHashSet();
+        var place = Canvas is { } canvas ? (canvas.Chart.Sheet, canvas.Chart.Number) : (this, 0);
+        return () =>
+        {
+            var next = Workbook.GivenNumbers.GetValueOrDefault(place, 1) + 1;
+            while (taken.Contains(next))
+                next++;
+            return Workbook.GivenNumbers[place] = next;
+        };
+    }
 
     /// <summary>The sheet's drawing part, made where the sheet has none.</summary>
     internal string MadeDrawing()
     {
         if (DrawingPart is { } part)
             return part;
+        if (Canvas is { } canvas)
+            return canvas.Make();
         part = SheetParts.Free(Workbook.Package, "/xl/drawings/drawing", ".xml");
         var relationship = SheetParts.Add(Workbook.Package, Part!, part, PackageParts.Bytes(DrawingMarkup.Empty()), OfficeRelationships + "/drawing", "application/vnd.openxmlformats-officedocument.drawing+xml");
         SheetSections.Change(this, "drawing", element => element.SetAttributeValue(XName.Get("id", OfficeRelationships), relationship));
@@ -302,7 +336,7 @@ public sealed partial class Worksheet
     {
         var drawn = DrawingPart is { } part && Workbook.Parts.Find(part)?.Root is { } root ? DrawingAnchors.Of(root).ToList() : [];
         var at = drawn.IndexOf(anchor);
-        return at >= 0 ? at : drawn.Count + Objects.Undrawn.Select(k => k.Id).ToList().IndexOf(shape);
+        return at >= 0 || Canvas != null ? at : drawn.Count + Objects.Undrawn.Select(k => k.Id).ToList().IndexOf(shape);
     }
 
     /// <summary>Takes an object off the sheet, with the parts it alone names; the last one takes the drawing with it.</summary>
@@ -325,6 +359,13 @@ public sealed partial class Worksheet
         var own = Named([anchor]).Distinct().ToList();
         LinkedPictures.RemoveCopies(this, [anchor]);
         anchor.Remove();
+        if (!root.HasElements)
+            Workbook.Parts.Forget(part);
+        if (!root.HasElements && Canvas is { } canvas)
+        {
+            canvas.Remove();
+            return;
+        }
         if (!root.HasElements)
         {
             var relationship = package.FirstRelationship(Part!, "drawing")!;

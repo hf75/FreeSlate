@@ -162,7 +162,7 @@ sealed class OldObject : OldSet
     readonly SheetDrawing drawing;
     readonly int number;
 
-    OldObject(SheetDrawing drawing, string kind) : base(drawing.Sheet, kind) => (this.drawing, number) = (drawing, drawing.Number);
+    OldObject(SheetDrawing drawing, string kind) : base(drawing.Home, kind) => (this.drawing, number) = (drawing, drawing.Number);
 
     /// <summary>The types of single objects, each with the name of what holds several.</summary>
     public static readonly (string Single, string Plural)[] Kinds =
@@ -177,8 +177,8 @@ sealed class OldObject : OldSet
         Describe(t, k.Single);
         t.Property("Name As String", o => ShapeNames.Told(o.Drawing), (o, value) => ShapeObject.Rename(o.Excel, o.Drawing, value.ToText() is { Length: > 0 } name ? name : throw ExcelErrors.CannotSet("Name", k.Single)));
         t.Get("Index As Long", o => OldObjects.All(o.Sheet, k.Plural).TakeWhile(d => d.Number != o.number).Count() + 1);
-        t.Get("TopLeftCell As Range", o => new RangeObject(o.Sheet, new RangeRef(o.Drawing.Corners.First)));
-        t.Get("BottomRightCell As Range", o => new RangeObject(o.Sheet, new RangeRef(o.Drawing.Corners.Last)));
+        t.Get("TopLeftCell As Range", o => new RangeObject(o.OnCells, new RangeRef(o.Drawing.Corners.First)));
+        t.Get("BottomRightCell As Range", o => new RangeObject(o.OnCells, new RangeRef(o.Drawing.Corners.Last)));
         t.Inherits(Shared);
     }));
 
@@ -199,6 +199,10 @@ sealed class OldObject : OldSet
     }
 
     public override IReadOnlyList<SheetDrawing> Drawings => [Drawing];
+
+    /// <summary>The sheet over whose cells the object lies.</summary>
+    /// <exception cref="VbaException">Error 1004: it is one in a chart.</exception>
+    Worksheet OnCells => Sheet.Canvas == null ? Sheet : throw ExcelErrors.Failed();
 
     public override VbaType Type => Described[Kind];
 
@@ -313,11 +317,11 @@ sealed class OldObjects(Worksheet sheet, IReadOnlyList<SheetDrawing>? some, stri
         }
         catch (VbaException e) when (e.Number == DrawingErrors.Bad().Number)
         {
-            throw ExcelErrors.CannotGet(Kind, "Worksheet");
+            throw ExcelErrors.CannotGet(Kind, Sheet.Canvas == null ? "Worksheet" : "Chart");
         }
     }
 
-    /// <summary>What a sheet gives for "Buttons" and "Buttons(1)".</summary>
+    /// <summary>What a sheet or a chart gives for "Rectangles" and "Rectangles(1)".</summary>
     public static VbaValue Of(Worksheet sheet, string kind, VbaArguments a) => new OldObjects(sheet, null, kind) is var all && a.Has(0) ? all.Find(a[0]) : all;
 
     VbaObject Add(int shape, VbaArguments a)
@@ -327,11 +331,14 @@ sealed class OldObjects(Worksheet sheet, IReadOnlyList<SheetDrawing>? some, stri
         return OldObject.Of(((ShapeObject)made.AsObject!).Drawing);
     }
 
-    /// <summary>A picture from a file, in its own size, with its corner at that of the cell that takes what is typed (measured). It keeps the relation of its sides and the way to its file.</summary>
+    /// <summary>
+    /// A picture from a file, in its own size, with its corner at that of the cell that takes what is typed, or in a chart at the chart's (measured). It keeps the relation of its sides and the way to its file.
+    /// </summary>
     VbaObject Insert(VbaArguments a)
     {
         var picture = ShapesObject.Read(Excel, a, a[0].ToText());
-        var (left, top, _, _) = Sheet.BoxOf(new RangeRef(Sheet.ActiveCell));
+        var corner = -ChartCanvas.Told / 12700.0;
+        var (left, top, _, _) = Sheet.Canvas == null ? Sheet.BoxOf(new RangeRef(Sheet.ActiveCell)) : (corner, corner, 0, 0);
         var made = Sheet.AddPicture(picture, left, top);
         made.LinkTo(ExcelApplication.PathOf(a, a[0].ToText()));
         return OldObject.Of(Sheet.Renumber(made));

@@ -40,7 +40,7 @@ sealed partial class BookWriter
                 var (right, bottom) = to != null ? (Part(to, "x"), Part(to, "y"))
                     : (left + Math.Clamp(Number(size, "cx") ?? 0, 0, 1e9) / Point / Math.Max(1, width), top + Math.Clamp(Number(size, "cy") ?? 0, 0, 1e9) / Point / Math.Max(1, height));
                 static int Whole(double value, double size) => (int)Math.Round((value * size - Margin) / Math.Max(1, size - 2 * Margin) * Parts, MidpointRounding.AwayFromZero);
-                var spot = Spot.OnChart(Whole(left, width), Whole(top, height), Whole(right, width), Whole(bottom, height));
+                var spot = Spot.OnChart(to != null ? 0 : 2, Whole(left, width), Whole(top, height), Whole(right, width), Whole(bottom, height));
                 Object(element, new Stand(spot, Math.Max(0, right - left) * width * Point, Math.Max(0, bottom - top) * height * Point, anchor, new(spot.Left, 0, spot.Top, 0, spot.Right, 0, spot.Bottom, 0), Usual));
             }
         }

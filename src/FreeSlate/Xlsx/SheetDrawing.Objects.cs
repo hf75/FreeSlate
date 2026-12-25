@@ -20,7 +20,7 @@ public sealed partial class SheetDrawing
     /// <summary>An object the drawing does not have: older files keep controls in the VML alone.</summary>
     internal SheetDrawing(Worksheet sheet, KeptObject kept)
     {
-        Sheet = sheet;
+        Home = sheet;
         part = "";
         id = "";
         stands = kept.Id;
@@ -41,7 +41,7 @@ public sealed partial class SheetDrawing
     }
 
     /// <summary>The object with its copies in the sheet's parts; null for one of the drawing alone.</summary>
-    internal KeptObject? Kept => stands == 0 ? null : Sheet.Objects.Find(stands) ?? throw new InvalidOperationException("The object was deleted.");
+    internal KeptObject? Kept => stands == 0 ? null : Home.Objects.Find(stands) ?? throw new InvalidOperationException("The object was deleted.");
 
     /// <summary>
     /// Puts a copy of the object on a sheet of the workbook, its own or another, over all others there, as large as the
@@ -54,18 +54,47 @@ public sealed partial class SheetDrawing
     /// A member of a group, which is copied whole; the frame of a dialog; a sheet of another workbook; a dialog sheet for
     /// an object of a sheet of cells, or the other way round; a protected sheet.
     /// </exception>
-    public SheetDrawing CopyTo(Worksheet sheet, double left, double top)
+    public SheetDrawing CopyTo(Worksheet sheet, double left, double top) => CopyTo(sheet, left, top, null);
+
+    /// <summary>Puts a copy of the object in a chart of the workbook, over all other shapes there, with its corner at a place in points from the chart's.</summary>
+    /// <exception cref="InvalidOperationException">
+    /// An object a chart does not take: another chart, a control, an embedded file, ink, a slicer, a picture of cells or a group with such; a chart of one of the kinds Excel 2016 brought, which take none; a
+    /// member of a group; a chart of another workbook or on a protected sheet.
+    /// </exception>
+    public SheetDrawing CopyTo(Chart chart, double left, double top)
+    {
+        ArgumentNullException.ThrowIfNull(chart);
+        return CopyTo(chart.Canvas, left, top, chart);
+    }
+
+    /// <summary>Whether a chart takes the object.</summary>
+    internal bool FitsChart => Kind switch
+    {
+        DrawingKind.Shape or DrawingKind.Connector => true,
+        DrawingKind.Picture => Kept == null && Painting.LivePictures.Reference(Shape) == null,
+        DrawingKind.Group => AllMembers.All(m => m.FitsChart),
+        _ => false,
+    };
+
+    SheetDrawing CopyTo(Worksheet sheet, double left, double top, Chart? chart)
     {
         ArgumentNullException.ThrowIfNull(sheet);
-        if (!ReferenceEquals(sheet.Workbook, Sheet.Workbook))
-            throw new InvalidOperationException($"The sheet {sheet.Name} belongs to another workbook.");
+        if (!ReferenceEquals(sheet.Workbook, Home.Workbook))
+            throw new InvalidOperationException($"The {(chart == null ? "sheet " + sheet.Name : "chart " + chart.Drawing.Name)} belongs to another workbook.");
         if (parent != null)
             throw new InvalidOperationException("The object is a member of a group, which is copied whole.");
-        if (Kept?.ControlKind == ControlKind.Dialog || (sheet.Kind == SheetKind.Dialog) != (Sheet.Kind == SheetKind.Dialog))
+        if (Kept?.ControlKind == ControlKind.Dialog || (sheet.Kind == SheetKind.Dialog) != (Home.Kind == SheetKind.Dialog))
             throw new InvalidOperationException("The frame of a dialog stays on its sheet, and dialog sheets and sheets of cells do not take each other's objects.");
-        Sheet.Reached();
+        if (chart != null)
+        {
+            chart.Classic("shapes");
+            if (!FitsChart)
+                throw new InvalidOperationException("A chart takes shapes, lines, pictures and groups of them, no other objects.");
+        }
+        if (Home.Canvas == null)
+            Home.Reached();
         sheet.Drawable();
-        ObjectCopies.Put(sheet, Sheet, part, Anchor, Kept);
+        ObjectCopies.Put(sheet, Home, part, Anchor, Kept, Box(new DrawingEdits.Geometry(Sheet)), Placement);
         var copy = Kept is { Drawn: null } ? sheet.Drawings[^1]
             : new SheetDrawing(sheet, sheet.DrawingPart!, DrawingAnchors.Of(sheet.Workbook.Parts.Read(sheet.DrawingPart!).Root!).Last());
         (copy.Left, copy.Top) = (left, top);
@@ -84,7 +113,7 @@ public sealed partial class SheetDrawing
     /// <exception cref="InvalidOperationException">The name of no macro, or a protected sheet.</exception>
     public string Macro
     {
-        get => MacroNames.Read(Kept is { } kept ? kept.Macro : (string?)Calling(Shape).Attribute("macro"), Sheet.Workbook);
+        get => MacroNames.Read(Kept is { } kept ? kept.Macro : (string?)Calling(Shape).Attribute("macro"), Home.Workbook);
         set
         {
             ArgumentNullException.ThrowIfNull(value);
@@ -92,12 +121,12 @@ public sealed partial class SheetDrawing
             {
                 if (Kept is { } kept)
                 {
-                    var macro = MacroNames.Write(value, kept.Macro, Sheet.Workbook, control: true);
+                    var macro = MacroNames.Write(value, kept.Macro, Home.Workbook, control: true);
                     kept.Set("macro", macro.Length > 0 ? macro : null, "FmlaMacro", macro.Length > 0 ? macro : null);
                     return;
                 }
                 foreach (var shape in Shape.Name.LocalName == "grpSp" ? Shape.Descendants().Where(e => e.Name.LocalName is "sp" or "pic" or "cxnSp" or "graphicFrame" or "contentPart").Select(Calling).ToList() : [Calling(Shape)])
-                    shape.SetAttributeValue("macro", MacroNames.Write(value, (string?)shape.Attribute("macro"), Sheet.Workbook, control: false));
+                    shape.SetAttributeValue("macro", MacroNames.Write(value, (string?)shape.Attribute("macro"), Home.Workbook, control: false));
             });
         }
     }
@@ -113,19 +142,19 @@ public sealed partial class SheetDrawing
     /// <exception cref="InvalidOperationException">A form control, or a protected sheet.</exception>
     public ObjectLink? Link
     {
-        get => Kept is { Kind: KeptKind.Control } ? null : ObjectLinks.Read(Sheet.Workbook.Package, part, Named);
+        get => Kept is { Kind: KeptKind.Control } ? null : ObjectLinks.Read(Home.Workbook.Package, part, Named);
         set
         {
             if (Kept != null)
                 throw new InvalidOperationException("A form control or an embedded object has no hyperlink.");
             Change(() =>
             {
-                ObjectLinks.Write(Sheet.Workbook.Package, part, Named, value);
-                ObjectLinks.Settle(Sheet.Workbook.Package, part, Anchor.AncestorsAndSelf().Last());
+                ObjectLinks.Write(Home.Workbook.Package, part, Named, value);
+                ObjectLinks.Settle(Home.Workbook.Package, part, Anchor.AncestorsAndSelf().Last());
             });
         }
     }
 
     /// <summary>The form control an object is; null for others.</summary>
-    public SheetControl? Control => Kept is { Kind: KeptKind.Control, ControlKind: not null } ? new SheetControl(Sheet, stands) : null;
+    public SheetControl? Control => Kept is { Kind: KeptKind.Control, ControlKind: not null } ? new SheetControl(Home, stands) : null;
 }

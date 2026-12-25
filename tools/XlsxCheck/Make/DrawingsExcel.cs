@@ -28,7 +28,9 @@ static class DrawingsExcel
     {
         dynamic Chart() => sheet.ChartObjects(int.Parse(line.Get("chart") ?? "1", CultureInfo.InvariantCulture)).Chart;
         dynamic Series() => Chart().SeriesCollection(int.Parse(line[0], CultureInfo.InvariantCulture));
-        dynamic Shape() => sheet.Shapes(int.Parse(line[0], CultureInfo.InvariantCulture));
+        // The shapes of the sheet, or those that stand in a chart on it.
+        dynamic Shapes() => line.Get("in") is { } around ? sheet.ChartObjects(int.Parse(around, CultureInfo.InvariantCulture)).Chart.Shapes : sheet.Shapes;
+        dynamic Shape() => Shapes().Item(int.Parse(line[0], CultureInfo.InvariantCulture));
         switch (line.Op)
         {
             case "chart-title":
@@ -151,7 +153,7 @@ static class DrawingsExcel
                     File.WriteAllBytes(file, Picture(size[0], size[1], (int)(line.Number_("dpi") ?? 96)));
                     var at = Numbers(line.Get("at") ?? "0,0");
                     var given = line.Get("size") is { } wanted ? Numbers(wanted) : [-1, -1];
-                    dynamic made = sheet.Shapes.AddPicture(file, false, true, at[0], at[1], given[0], given[1]);
+                    dynamic made = Shapes().AddPicture(file, false, true, at[0], at[1], given[0], given[1]);
                     break;
                 }
             case "shape":
@@ -159,9 +161,9 @@ static class DrawingsExcel
                     var at = Numbers(line[1]);
                     dynamic made = line[0] switch
                     {
-                        "textbox" => sheet.Shapes.AddTextbox(1, at[0], at[1], at[2], at[3]),
-                        "line" => sheet.Shapes.AddConnector(1, at[0], at[1], at[2], at[3]),
-                        _ => sheet.Shapes.AddShape(Presets[line[0]], at[0], at[1], at[2], at[3]),
+                        "textbox" => Shapes().AddTextbox(1, at[0], at[1], at[2], at[3]),
+                        "line" => Shapes().AddConnector(1, at[0], at[1], at[2], at[3]),
+                        _ => Shapes().AddShape(Presets[line[0]], at[0], at[1], at[2], at[3]),
                     };
                     if (line.Words.Count > 2)
                         made.TextFrame2.TextRange.Text = line[2].Replace('\n', '\r');
@@ -178,6 +180,9 @@ static class DrawingsExcel
                 break;
             case "object-delete":
                 Shape().Delete();
+                break;
+            case "object-group":
+                Shapes().Range(line[0].Split(',').Select(n => (object)int.Parse(n, CultureInfo.InvariantCulture)).ToArray()).Group();
                 break;
             default:
                 return false;

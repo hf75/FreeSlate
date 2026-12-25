@@ -146,11 +146,22 @@ partial class ChartObject
             return true;
         });
         t.Method("CopyPicture([Appearance As XlPictureAppearance = 1], [Format As XlCopyPictureFormat = -4147], [Size As XlPictureAppearance = 2])", async (o, _) => await DrawingClips.CopyAsync(o.Excel, [o.Drawing], false));
-        t.Refused("Paste", "takes a chart or cells from the clipboard");
-        t.Refused("Shapes", "shapes drawn inside a chart are kept but not told");
         t.Method("ChartObjects([Index]) As Object", (_, a) => a.Has(0) ? throw ExcelErrors.NoSuchMember() : throw ExcelErrors.NotDone("charts inside a chart"));
-        foreach (var name in new[] { "Arcs", "Buttons", "CheckBoxes", "Drawings", "DrawingObjects", "DropDowns", "GroupBoxes", "GroupObjects", "Labels", "Lines", "ListBoxes", "OptionButtons", "Ovals", "Pictures", "Rectangles", "ScrollBars", "Spinners", "TextBoxes" })
-            t.Refused(name, "shapes drawn inside a chart are kept but not told");
+
+        // The shapes drawn in it, also under the names of old: it has no controls, and does not even know the name of the buttons (measured). What was copied comes in at its corner (decided so).
+        t.Get("Shapes As Shapes", o => new ShapesObject(o.Canvas));
+        foreach (var plural in OldObject.Kinds.Select(k => k.Plural).Where(k => k is not ("EditBoxes" or "Buttons")).Append("DrawingObjects"))
+        {
+            var isDrawn = plural is "Arcs" or "Drawings" or "DrawingObjects" or "GroupObjects" or "Lines" or "Ovals" or "Pictures" or "Rectangles" or "TextBoxes";
+            t.Method(plural + "([Index]) As Object", (o, a) => isDrawn ? OldObjects.Of(o.Canvas, plural, a) : throw ExcelErrors.CannotGet(plural, "Chart"));
+            t.Hide(plural);
+        }
+        t.Method("Paste([Type])", async (o, _) =>
+        {
+            if (o.Excel.Clipping is not { IsOfCells: false } clipping)
+                throw ExcelErrors.NotDone("pasting cells into a chart");
+            await clipping.PasteAsync(o.Canvas, null, false);
+        });
         t.Method("Deselect", o => o.Excel.SelectedObject = null);
         t.Refused("GetChartElement", "asks what lies at a place of the screen");
         t.Refused("SetProperty, GetProperty", "names settings by texts Excel does not tell");

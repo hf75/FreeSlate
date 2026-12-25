@@ -37,7 +37,7 @@ sealed class AdjustmentsObject(ShapeSet shapes) : SheetPart(shapes.Sheet)
 }
 
 /// <summary>ShapeNodes: the points of an outline of its own.</summary>
-sealed class ShapeNodesObject(ShapeSet shape, SheetDrawing drawing) : SheetPart(drawing.Sheet)
+sealed class ShapeNodesObject(ShapeSet shape, SheetDrawing drawing) : SheetPart(drawing.Home)
 {
     public static readonly VbaType Described = VbaType.Of<ShapeNodesObject>("ShapeNodes", t =>
     {
@@ -122,9 +122,10 @@ sealed class FreeformBuilderObject(Worksheet sheet, bool corner, double left, do
             if (o.nodes.Count > 100_000)
                 throw DrawingErrors.Bad();
             var (curves, isCorner) = (ShapeNodesObject.Curves(a[0]), ShapeNodesObject.Corner(a[1]));
-            if (!curves && isCorner || curves && isCorner && !(a.Has(4) && a.Has(5) && a.Has(6) && a.Has(7)))
+            // A line takes both ways of editing, though it has no use for them (measured).
+            if (curves && isCorner && !(a.Has(4) && a.Has(5) && a.Has(6) && a.Has(7)))
                 throw DrawingErrors.Bad();
-            OutlineEdits.Add(o.nodes, o.nodes.Count, curves, isCorner, a[2].ToDouble(), a[3].ToDouble(), a.Number(4, 0), a.Number(5, 0), a.Number(6, 0), a.Number(7, 0));
+            OutlineEdits.Add(o.nodes, o.nodes.Count, curves, curves && isCorner, a[2].ToDouble(), a[3].ToDouble(), a.Number(4, 0), a.Number(5, 0), a.Number(6, 0), a.Number(7, 0));
         });
         t.Method("ConvertToShape As Shape", o =>
         {
@@ -266,7 +267,7 @@ sealed class ConnectorObject(ShapeSet shape) : SheetPart(shape.Sheet)
         { } bent when bent.StartsWith("bent", StringComparison.Ordinal) => 2, { } curved when curved.StartsWith("curved", StringComparison.Ordinal) => 3, _ => 1,
     };
 
-    SheetDrawing? Held(bool begins) => Drawing.Tied(begins) is { } tied ? drawingsOf(Drawing.Sheet).FirstOrDefault(d => d.Number == tied.Number) : null;
+    SheetDrawing? Held(bool begins) => Drawing.Tied(begins) is { } tied ? drawingsOf(Drawing.Home).FirstOrDefault(d => d.Number == tied.Number) : null;
 
     static IEnumerable<SheetDrawing> drawingsOf(Worksheet sheet) => sheet.Drawings.SelectMany(d => d.Kind == DrawingKind.Group ? d.AllMembers.Prepend(d) : [d]);
 
@@ -288,7 +289,7 @@ sealed class ConnectorObject(ShapeSet shape) : SheetPart(shape.Sheet)
     {
         if (KindOf(connector) == 1 || connector.Tied(true) is not { } begin || connector.Tied(false) is not { } end)
             return;
-        var all = drawingsOf(connector.Sheet).ToList();
+        var all = drawingsOf(connector.Home).ToList();
         if (all.Find(d => d.Number == begin.Number)?.Sites() is not { } from || all.Find(d => d.Number == end.Number)?.Sites() is not { } to || begin.Site >= from.Count || end.Site >= to.Count)
             return;
         var (a, b) = (from[begin.Site], to[end.Site]);
@@ -302,10 +303,10 @@ sealed class ConnectorObject(ShapeSet shape) : SheetPart(shape.Sheet)
     {
         if (!shape.HasTies)
             return;
-        var tied = drawingsOf(shape.Sheet).Where(d => d.Kind == DrawingKind.Connector && (d.Tied(true)?.Number == shape.Number || d.Tied(false)?.Number == shape.Number)).ToList();
+        var tied = drawingsOf(shape.Home).Where(d => d.Kind == DrawingKind.Connector && (d.Tied(true)?.Number == shape.Number || d.Tied(false)?.Number == shape.Number)).ToList();
         if (tied.Count == 0)
             return;
-        var all = drawingsOf(shape.Sheet).ToList();
+        var all = drawingsOf(shape.Home).ToList();
         foreach (var connector in tied)
         {
             foreach (var begins in new[] { true, false })
@@ -325,7 +326,7 @@ sealed class ConnectorObject(ShapeSet shape) : SheetPart(shape.Sheet)
             Reroute(drawing);
             return;
         }
-        foreach (var connector in drawingsOf(drawing.Sheet).Where(d => d.Kind == DrawingKind.Connector && d.Tied(true) != null && d.Tied(false) != null).ToList())
+        foreach (var connector in drawingsOf(drawing.Home).Where(d => d.Kind == DrawingKind.Connector && d.Tied(true) != null && d.Tied(false) != null).ToList())
         {
             if (connector.Tied(true)!.Value.Number == drawing.Number || connector.Tied(false)!.Value.Number == drawing.Number)
                 Reroute(connector);
@@ -337,7 +338,7 @@ sealed class ConnectorObject(ShapeSet shape) : SheetPart(shape.Sheet)
     {
         if (connector.Kind != DrawingKind.Connector || connector.Tied(true) is not { } begin || connector.Tied(false) is not { } end)
             throw DrawingErrors.Bad();
-        var all = drawingsOf(connector.Sheet).ToList();
+        var all = drawingsOf(connector.Home).ToList();
         if (all.Find(d => d.Number == begin.Number) is not { } from || all.Find(d => d.Number == end.Number) is not { } to)
             throw DrawingErrors.Bad();
         var (starts, ends) = (from.Sites(), to.Sites());

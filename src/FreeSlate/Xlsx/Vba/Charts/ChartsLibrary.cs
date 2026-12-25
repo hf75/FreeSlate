@@ -40,13 +40,15 @@ namespace FreeSlate.Xlsx.Vba
 
     sealed partial class ShapesObject
     {
+        // Asked of the shapes in a chart they come to lie on its sheet; only embedded files are refused there (measured).
         static partial void DescribeOthers(VbaTypeBuilder<ShapesObject> t)
         {
             t.Method("AddChart([XlChartType], [Left], [Top], [Width], [Height]) As Shape", (o, a) => o.AddChart(a, 0, false));
             t.Method("AddChart2([Style], [XlChartType], [Left], [Top], [Width], [Height], [NewLayout]) As Shape", (o, a) => o.AddChart(a, 1, true));
             t.Method("AddFormControl(Type As XlFormControl, Left As Long, Top As Long, Width As Long, Height As Long) As Shape", (o, a) =>
-                new ShapeObject(o.Sheet.AddControl(ControlMembers.Kinds.TryGet(a[0], out var kind) ? kind : throw ExcelErrors.Failed(), a[1].ToDouble(), a[2].ToDouble(), a[3].ToDouble(), a[4].ToDouble()).Drawing));
-            t.Method("AddOLEObject([ClassType], [Filename], [Link], [DisplayAsIcon], [IconFileName], [IconIndex], [IconLabel], [Left], [Top], [Width], [Height]) As Shape", (o, a) => new ShapeObject(EmbeddedObjects.Made(o.Sheet, o.Excel, a)));
+                new ShapeObject(o.Sheet.Ground.AddControl(ControlMembers.Kinds.TryGet(a[0], out var kind) ? kind : throw ExcelErrors.Failed(), a[1].ToDouble(), a[2].ToDouble(), a[3].ToDouble(), a[4].ToDouble()).Drawing));
+            t.Method("AddOLEObject([ClassType], [Filename], [Link], [DisplayAsIcon], [IconFileName], [IconIndex], [IconLabel], [Left], [Top], [Width], [Height]) As Shape", (o, a) =>
+                new ShapeObject(o.Sheet.Canvas == null ? EmbeddedObjects.Made(o.Sheet, o.Excel, a) : throw ExcelErrors.Failed()));
         }
 
         /// <summary>A chart of the cells that are selected, as the recorder writes it for the commands that insert one.</summary>
@@ -54,7 +56,7 @@ namespace FreeSlate.Xlsx.Vba
         {
             var (type, shape) = !a.Has(kind) || a[kind].ToInt32() == -1 ? (ChartKind.Column, null) : ChartChoices.KindOf(a[kind]) ?? throw ExcelErrors.MethodFailed(isNew ? "AddChart2" : "AddChart", "Shapes");
             double? At(int argument) => a.Has(argument) && !a[argument].IsEmpty ? a[argument].ToDouble() : null;
-            var made = ChartMaking.FromSelection(Excel, Sheet, type, At(kind + 1), At(kind + 2), At(kind + 3), At(kind + 4), isNew);
+            var made = ChartMaking.FromSelection(Excel, Sheet.Ground, type, At(kind + 1), At(kind + 2), At(kind + 3), At(kind + 4), isNew);
             if (shape is { } body)
             {
                 foreach (var series in made.Chart!.Series)
@@ -94,6 +96,7 @@ namespace FreeSlate.Xlsx
             {
                 ChartPiece piece when piece.Sheet == piece.Excel.ActiveSheet => piece.Holder,
                 ChartFrameObject frame when frame.Sheet == frame.Excel.ActiveSheet => ChartObject.Of(frame.Drawing),
+                OldSet { Sheet.Canvas: { } canvas } drawn when drawn.Sheet.Ground == drawn.Excel.ActiveSheet => ChartObject.Of(canvas.Chart),
                 _ => null,
             };
         }

@@ -1368,23 +1368,19 @@ public sealed class SlideRenderer(SlideContext slide, SvgPaint paint)
             var package = slide.Presentation.Package;
             if (package.FirstRelationship(chartRel.Target, "chartUserShapes")?.Target is { } shapesPart && package.Exists(shapesPart))
             {
-                // Their text defaults to the chart's text: its c:txPr, else 10 pt (measured).
-                var chartText = slide.Presentation.Load(chartRel.Target).Root?.Element(Ns.C + "txPr")?.Descendants(Ns.A + "defRPr").FirstOrDefault();
-                var defaults = new XElement(Ns.A + "defRPr", new XAttribute("sz", "1000"));
-                foreach (var attribute in chartText?.Attributes() ?? [])
-                    defaults.SetAttributeValue(attribute.Name, attribute.Value);
-                defaults.Add(chartText?.Elements());
-                textDefaults = new XElement(Ns.A + "lstStyle", Enumerable.Range(1, 9).Select(level => new XElement(Ns.A + $"lvl{level}pPr", new XElement(defaults))));
-                // PowerPoint cuts them at the chart's frame (measured: libreoffice/chart2/tdf106217, an ellipse whose 6 pt
-                // line and shadow reach 4 px below the frame end at its bottom edge, the pixel row it starts in drawn).
+                var outside = textDefaults;
+                textDefaults = ElevenPoints();
+                // They are cut at the chart's frame (measured in PowerPoint: libreoffice/chart2/tdf106217, an ellipse whose
+                // 6 pt line and shadow reach 4 px below the frame end at its bottom edge, the pixel row it starts in drawn;
+                // Excel and Word do the same with turned shapes and groups that stand out).
                 var onChart = new List<SceneItem>();
                 RenderUserShapes(slide.Presentation.Load(shapesPart).Root, shapesPart, onChart, placement, (x, y, w, h));
-                if (!slide.Presentation.Word && matrix.B == 0 && matrix.C == 0 && matrix.A > 0 && matrix.D > 0)
+                if (matrix.B == 0 && matrix.C == 0 && matrix.A > 0 && matrix.D > 0)
                     items.Add(new ClipItem(matrix.E / Units.EmuPerPoint, matrix.F / Units.EmuPerPoint,
                         bw * matrix.A / Units.EmuPerPoint, bh * matrix.D / Units.EmuPerPoint, onChart));
                 else
                     items.AddRange(onChart);
-                textDefaults = null;
+                textDefaults = outside;
             }
             return;
         }
@@ -1739,13 +1735,24 @@ public sealed class SlideRenderer(SlideContext slide, SvgPaint paint)
 
     static readonly XNamespace Cdr = "http://schemas.openxmlformats.org/drawingml/2006/chartDrawing";
 
-    /// <summary>Text defaults of the shapes being drawn (a chart's for its user shapes).</summary>
-    XElement? textDefaults;
+    /// <summary>Text defaults of the shapes being drawn, where they stand on a sheet or in a chart.</summary>
+    XElement? textDefaults = slide.Presentation.Excel ? ElevenPoints() : null;
+
+    /// <summary>
+    /// Text that says no size has 11 pt in the shapes of a chart (measured in Excel, PowerPoint and Word: the letters of the
+    /// chart, its c:txPr, are not passed on to it, with charts of 7, 9 and 14 pt, the last bold, slanted and red), and in those
+    /// of a sheet, whatever the workbook's own font (measured with one of 14 pt).
+    /// </summary>
+    static XElement ElevenPoints() =>
+        new(Ns.A + "lstStyle", Enumerable.Range(1, 9).Select(level => new XElement(Ns.A + $"lvl{level}pPr", new XElement(Ns.A + "defRPr", new XAttribute("sz", "1100")))));
 
     /// <summary>
     /// The shapes of a chart's drawing part: each anchor (relSizeAnchor: corners as fractions of the chart frame,
     /// absSizeAnchor: a corner and a size in EMU) puts its shape into the frame <paramref name="frame"/> (slide EMU);
-    /// the shapes are drawn like slide shapes.
+    /// the shapes are drawn like slide shapes. An anchor holds the box a shape stands in: of one turned by 45° to 135°
+    /// or by 225° to 315° its height is the width of the shape (measured in Excel, PowerPoint and Word with twenty shapes
+    /// of 60 by 24 pt turned from 0° to 330°). Word goes by a group's own place and size instead, in points from the
+    /// chart's corner, however large the chart is (measured with a chart of 230 by 160 pt shown at 229 by 202.5).
     /// </summary>
     void RenderUserShapes(XElement? root, string part, List<SceneItem> items, Placement placement, (double X, double Y, double W, double H) frame)
     {
@@ -1784,8 +1791,13 @@ public sealed class SlideRenderer(SlideContext slide, SvgPaint paint)
             }
             if (xfrm == null)
                 continue;
-            xfrm.Element(Ns.A + "off")?.Remove();
-            xfrm.Element(Ns.A + "ext")?.Remove();
+            var (off, own) = (xfrm.Element(Ns.A + "off"), xfrm.Element(Ns.A + "ext"));
+            if (slide.Presentation is { Word: true, Excel: false } && shape.Name.LocalName == "grpSp" && off != null && own != null)
+                (x, y, w, h) = (frame.X + (off.Long("x") ?? 0), frame.Y + (off.Long("y") ?? 0), own.Long("cx") ?? 0, own.Long("cy") ?? 0);
+            else if ((((xfrm.Long("rot") ?? 0) / 60000d % 180 + 180) % 180) is >= 45 and < 135)
+                (x, y, w, h) = (x + (w - h) / 2, y + (h - w) / 2, h, w);
+            off?.Remove();
+            own?.Remove();
             xfrm.AddFirst(new XElement(Ns.A + "off", new XAttribute("x", (long)Math.Round(x)), new XAttribute("y", (long)Math.Round(y))),
                 new XElement(Ns.A + "ext", new XAttribute("cx", (long)Math.Round(w)), new XAttribute("cy", (long)Math.Round(h))));
             tree.Add(converted);

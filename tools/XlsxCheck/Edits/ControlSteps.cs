@@ -282,7 +282,8 @@ public sealed class GroupSteps : SmallSteps
         Refused<InvalidOperationException>("a member's placement", () => group.Members[0].Placement = DrawingPlacement.Fixed);
         Refused<InvalidOperationException>("a member's lock", () => group.Members[0].Locked = false);
         group.Members[0].BringToFront();
-        Is("a member over the others", "Oval 2,Rectangle: Rounded Corners 3,Rectangle 1", string.Join(",", group.Members.Select(m => m.Name)));
+        // The numbers go on where those of the first shape ended, though it is gone (measured).
+        Is("a member over the others", "Oval 3,Rectangle: Rounded Corners 4,Rectangle 2", string.Join(",", group.Members.Select(m => m.Name)));
         Is("the group stays", 0, group.Index);
         group.Members[2].Delete();
         Is("one taken out", "130.4,27.73 150x90 turned 20 across", Where(group));
