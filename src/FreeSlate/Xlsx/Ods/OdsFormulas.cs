@@ -11,7 +11,8 @@ namespace FreeSlate.Xlsx.Ods;
 /// the union (~) a comma in parentheses, the intersection (!) a blank, array constants written with commas and
 /// semicolons, functions by Excel's names with the prefixes files give newer ones, named expressions ($$Name) by
 /// their names, blanks kept where they stand (measured: "DATE(2020; 3; 1)" is "DATE(2020, 3, 1)"), the implicit
-/// intersection (COM.MICROSOFT.SINGLE) left out, as a formula that is no dynamic array implies it.
+/// intersection (COM.MICROSOFT.SINGLE) left out, as a formula that is no dynamic array implies it. The names of a LET get
+/// their prefixes where another program wrote them without; Excel reads no such formula.
 /// </summary>
 static class OdsFormulas
 {
@@ -46,6 +47,8 @@ static class OdsFormulas
         {
             var translator = new Translator(text, sheets);
             var translated = translator.Translate();
+            if (translated.Contains("_xlfn.LET(", StringComparison.Ordinal))
+                translated = TypedFormula.Prefixed(translated);
             // Longer than a formula may be, Excel leaves it out (measured with one of some 8,500 characters).
             return translated.Length is 0 or > MaxLength ? null : translated;
         }

@@ -100,7 +100,7 @@ public sealed partial class Worksheet
         XNamespace main = MainNamespace;
         var made = new XElement(main + "cfRule");
         void Set(string name, string? value) => made.SetAttributeValue(name, value);
-        void Formula(string text) => made.Add(new XElement(main + "formula", TypedFormula.Prefixed(text, at.Row, at.Column)));
+        void Formula(string text) => made.Add(new XElement(main + "formula", Workbook.Prefixed(text, this, at.Row, at.Column)));
         // Three sets and the picking of icons came with Excel 2010, as did rules that name cells of other sheets: the newer part of the markup holds them.
         // A text that is a formula's stands there too, whatever cells it names (measured).
         var newer = NamesOthers(rule, at) || rule.Text is ['=', ..] || rule.Icons is { } icons && (IconSetLook.IsNewer(icons.Set) || icons.Picks.Count > 0);

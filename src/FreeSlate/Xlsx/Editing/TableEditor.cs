@@ -820,8 +820,7 @@ static partial class TableEditor
         formula = formula.StartsWith('=') ? formula[1..] : formula;
         if (FormulaParser.TryParse(formula, row, column) == null)
             throw new FormatException($"'{formula}' is no formula.");
-        formula = table.Sheet.Workbook.Numbered(TypedFormula.Prefixed(formula, row, column), row, column);
-        return table.Sheet.Workbook.Tables.Named(formula, table.Sheet, row, column, table);
+        return table.Sheet.Workbook.Completed(formula, table.Sheet, row, column, table);
     }
 
     /// <summary>Writes a column's formula into the table's part.</summary>

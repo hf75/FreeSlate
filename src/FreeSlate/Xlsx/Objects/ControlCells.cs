@@ -15,7 +15,7 @@ static class ControlCells
         var (prefix, address) = Painting.ChartValues.SheetOf(text);
         if (RangeRef.TryParse(address, out var range) && (prefix == null ? home : home.Workbook.Sheet(prefix)) is { HasCells: true } sheet)
             return (sheet, range);
-        if (FormulaParser.TryParse(text, 0, 0) is not { } parts)
+        if (home.Workbook.Outside(text, home) is not { } parts)
             return null;
         try
         {

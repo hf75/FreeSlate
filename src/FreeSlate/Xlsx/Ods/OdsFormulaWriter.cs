@@ -194,7 +194,9 @@ sealed class OdsFormulaWriter
 
     void Name(NameNode name)
     {
-        if (name.Name.StartsWith("_xleta.", StringComparison.OrdinalIgnoreCase) || name.Name.StartsWith("_xlop.", StringComparison.OrdinalIgnoreCase) || name.Sheet?.Book is not (null or "0"))
+        // The names of LET and functions named alone keep the prefixes they have in Excel's own files (measured: COM.MICROSOFT.LET(_xlpm.a;2;_xlpm.a*3)
+        // and TYPE(_xleta.SUM), written and read so; a LET without the prefixes Excel does not read).
+        if (name.Name.StartsWith("_xlop.", StringComparison.OrdinalIgnoreCase) || name.Sheet?.Book is not (null or "0"))
         {
             unknown = true;
             return;
@@ -202,7 +204,7 @@ sealed class OdsFormulaWriter
         if (name.Sheet is { First: { } first })
             text.Append('\'').Append(first.Replace("'", "''", StringComparison.Ordinal)).Append("'.$$").Append(name.Name);
         else
-            text.Append(Evaluator.Parameter(name.Name));
+            text.Append(name.Name);
     }
 
     void Table(TableRefNode node)

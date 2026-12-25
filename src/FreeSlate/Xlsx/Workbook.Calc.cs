@@ -218,7 +218,8 @@ public sealed partial class Workbook
     /// <summary>
     /// Calculates a formula as if it stood in a cell, without putting it there, the way today's Excel calculates
     /// (nothing is cut to one value unless the formula says so). Of a result of several values the first is given;
-    /// <see cref="EvaluateArray"/> gives all. The formula is written as files write it ("=SUM(A1:A3)*2").
+    /// <see cref="EvaluateArray"/> gives all. The formula is written as files write it ("=SUM(A1:A3)*2"); the prefixes files give
+    /// newer functions (_xlfn.) may be left out.
     /// </summary>
     /// <exception cref="FormatException">The text is no formula.</exception>
     /// <exception cref="NotSupportedException">The formula uses something the engine cannot calculate.</exception>
@@ -249,7 +250,7 @@ public sealed partial class Workbook
         ArgumentNullException.ThrowIfNull(formula);
         sheet ??= sheets.Find(s => s.HasCells) ?? throw new InvalidOperationException("The workbook has no sheet of cells.");
         var text = formula.StartsWith('=') ? formula[1..] : formula;
-        var parts = FormulaParser.Parse(text, row, column);
+        var parts = FormulaParser.Parse(Completed(text, sheet, row, column, alone: true), row, column);
         return Calculator.Evaluate(parts, sheet, row, column, FormulaKind.Dynamic, null, out var missing)
                ?? throw new NotSupportedException($"The formula uses what the engine cannot calculate: {missing}.");
     }

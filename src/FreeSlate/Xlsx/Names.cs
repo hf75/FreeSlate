@@ -292,7 +292,7 @@ public sealed partial class DefinedNames : IReadOnlyCollection<DefinedName>
         ArgumentException.ThrowIfNullOrEmpty(name);
         ArgumentNullException.ThrowIfNull(formula);
         CheckName(name);
-        return Put(name, book.Numbered(TypedFormula.Prefixed(Notation.Read(formula.StartsWith('=') ? formula[1..] : formula, 0, 0, style, other => Find(other, sheet) != null)), 0, 0), sheet);
+        return Put(name, book.Completed(Notation.Read(formula.StartsWith('=') ? formula[1..] : formula, 0, 0, style, other => Find(other, sheet) != null), sheet, 0, 0), sheet);
     }
 
     /// <summary>

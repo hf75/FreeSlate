@@ -108,7 +108,7 @@ public sealed partial class Worksheet
             foreach (var range in ranges)
                 CutValidations(range);
         }
-        string[] formulas = [TypedFormula.Prefixed(Long(rule.First), at.Row, at.Column), TypedFormula.Prefixed(rule.Second ?? "", at.Row, at.Column)];
+        string[] formulas = [Workbook.Prefixed(Long(rule.First), this, at.Row, at.Column), Workbook.Prefixed(rule.Second ?? "", this, at.Row, at.Column)];
         var trees = formulas.Select(f => f.Length > 0 ? FormulaParser.TryParse(f, at.Row, at.Column) ?? throw new FormatException($"'{f}' is no formula.") : null).ToArray();
         foreach (var formula in formulas)
             Workbook.CheckNoLink(formula, at.Row, at.Column);

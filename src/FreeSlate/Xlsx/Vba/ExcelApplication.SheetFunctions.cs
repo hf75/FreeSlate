@@ -52,6 +52,9 @@ public sealed partial class ExcelApplication
             result = Value.Of(new ArrayValue(1, 1, [result]));
         else if (function.Name is "Choose" or "IfError" or "IfNa" && result.Kind == Kind.Empty)
             result = Value.Of(0);
+        // One value turned is that value here, where formulas have an array of it (measured: Transpose(5) is 5).
+        else if (function.Name == "Transpose" && given[0].Kind != Kind.Array && result.Kind == Kind.Array && result.Array.Count == 1)
+            result = result.Array.First;
         var gives = Taken(result, passesOn >= 0 && (whole >> passesOn & 1) != 0);
         if (!isTyped || function.Result == VbaKind.Variant || gives.Kind == function.Result)
             return gives;

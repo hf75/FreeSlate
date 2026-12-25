@@ -26,7 +26,7 @@ sealed class CellBinder(Workbook book) : ICellBinder
         var sheet = from.ActiveSheet is { HasCells: true } front ? front : from.Sheets.FirstOrDefault(s => s.HasCells);
         if (sheet != null && RangeRef.TryParse(source, out var plain))
             return new RangeObject(sheet, plain);
-        return sheet != null && FormulaParser.TryParse(source, 0, 0) is { } parts && sheet.Workbook.Calculator.Refer(parts, sheet, 0, 0) is { } cells
+        return sheet != null && sheet.Workbook.Outside(source, sheet) is { } parts && sheet.Workbook.Calculator.Refer(parts, sheet, 0, 0) is { } cells
             && ExcelApplication.CellsOf(cells) is { Areas.Count: 1 } found ? found : throw FormErrors.Refused();
     }
 

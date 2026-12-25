@@ -69,17 +69,7 @@ public sealed partial class ExcelApplication
         if (text.StartsWith('='))
             text = text[1..];
         // Several areas are one operand only in parentheses. Newer functions are named as users name them, not as files do (_xlfn.XLOOKUP).
-        text = text.Contains(',') ? $"({text})" : text;
-        try
-        {
-            if (text.Contains('('))
-                text = TypedFormula.Prefixed(text);
-        }
-        catch (FormatException)
-        {
-            return null;
-        }
-        if (FormulaParser.TryParse(text, 0, 0) is not { } parts)
+        if (sheet.Workbook.Outside(text.Contains(',') ? $"({text})" : text, sheet) is not { } parts)
             return null;
         Settle(sheet.Workbook);
         var (before, failed) = (evaluating, failures);
@@ -111,6 +101,9 @@ public sealed partial class ExcelApplication
             return VbaValue.Error(2015);
         if (value.IsReference)
             return CellsOf(value.Reference) is { } found ? found : VbaValue.Error(2023);
+        // A function is no value here (measured: Evaluate("SUM") and Evaluate("LAMBDA(x,x+1)")).
+        if (value.Kind == Kind.Lambda)
+            return VbaValue.Error(2015);
         if (!value.IsArray)
             return value.IsError && value.Error == CellError.Name && IsByNumbers(text) ? VbaValue.Error(2015) : CellValues.Of(value.ToCell());
         var array = value.Array;

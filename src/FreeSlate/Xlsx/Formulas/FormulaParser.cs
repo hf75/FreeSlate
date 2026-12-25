@@ -264,13 +264,14 @@ sealed partial class FormulaParser
     /// <summary>
     /// Two cells joined by a colon with nothing between are one reference to an area. A name typed after the colon that
     /// has the letters of a column stands between parentheses behind another name, or it would read as one (measured:
-    /// =Total:A, where A is a name, is =Total:(A), and so is =x:y typed by numbers =x:(y); behind anything else it
-    /// stays as it is: =C:A by numbers is =D:D:A).
+    /// =Total:A, where A is a name, is =Total:(A), and so is =x:y typed by numbers =x:(y); behind anything else and
+    /// where a space is typed beside the colon it stays as it is: =C:A by numbers is =D:D:A). Where it is no name the
+    /// workbook has, they are taken off again (see <see cref="TypedFormula"/>).
     /// </summary>
     Node Fold(BinaryOp op, Node left, Node right, string space)
     {
-        if (op == BinaryOp.Range && syntax != Syntax.File && left is NameNode && right is NameNode { Sheet: null } letters && CellRef.ColumnIndex(letters.Name) >= 0)
-            right = new ParenNode(new NameNode(null, letters.Name), "") { Space = letters.Space };
+        if (op == BinaryOp.Range && syntax != Syntax.File && space.Length == 0 && left is NameNode && right is NameNode { Sheet: null, Space.Length: 0 } letters && CellRef.ColumnIndex(letters.Name) >= 0)
+            right = new ParenNode(letters, "") { Added = true };
         if (op == BinaryOp.Range && space.Length == 0 && left is RefNode { Kind: RefKind.Cell } first && right is RefNode { Kind: RefKind.Cell, Sheet: null, Space.Length: 0 } last)
         {
             first.Kind = RefKind.Area;

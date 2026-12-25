@@ -95,6 +95,9 @@ sealed class ParenNode(Node inner, string closeSpace) : Node
 {
     public readonly Node Inner = inner;
     public readonly string CloseSpace = closeSpace;
+
+    /// <summary>Whether the reader has put them there, around a name behind a colon (=Total:A), and nobody typed them.</summary>
+    public bool Added { get; init; }
 }
 
 /// <summary>An argument left out: the place between two commas.</summary>

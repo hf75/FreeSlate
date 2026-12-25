@@ -52,12 +52,13 @@ static class TypedFormula
     /// <param name="defined">Whether the workbook has a name or a table of that name, or the sheet of a name a name of its own.</param>
     /// <param name="table">A table by its name.</param>
     /// <param name="own">The table the cell lies in.</param>
+    /// <param name="column">The column of the cell the formula was read for.</param>
     /// <exception cref="FormulaException">A number is beyond what Excel keeps, or Excel does not take the formula (see <see cref="TypedRules"/>).</exception>
     public static ParsedFormula ForFile(ParsedFormula typed, Culture culture, Func<int, bool> kept, Func<string, string?, bool> defined, out int signs,
-        Func<string, string?>? sheet = null, Func<string, string>? spelled = null, Func<string, int>? place = null, Func<string, Table?>? table = null, Func<Table?>? own = null, bool macros = false)
+        Func<string, string?>? sheet = null, Func<string, string>? spelled = null, Func<string, int>? place = null, Func<string, Table?>? table = null, Func<Table?>? own = null, bool macros = false, int column = 0)
     {
         TypedRules.Check(typed.Root, macros);
-        var rewriter = new Rewriter(culture, kept, defined, sheet ?? (_ => null), spelled ?? (name => name), place ?? (_ => 0), table ?? (_ => null), own ?? (() => null), table != null);
+        var rewriter = new Rewriter(culture, kept, defined, sheet ?? (_ => null), spelled ?? (name => name), place ?? (_ => 0), table ?? (_ => null), own ?? (() => null), table != null, column);
         var root = rewriter.Node(typed.Root);
         signs = rewriter.Signs;
         return new ParsedFormula(root, typed.Trailing);
@@ -83,7 +84,7 @@ static class TypedFormula
     {
         try
         {
-            new Rewriter(Culture.EnUS, _ => true, (_, _) => false, _ => null, given => given, _ => 0, _ => null, () => null, false).Node(formula.Root);
+            new Rewriter(Culture.EnUS, _ => true, (_, _) => false, _ => null, given => given, _ => 0, _ => null, () => null, false, 0).Node(formula.Root);
             return false;
         }
         catch (FormulaException e)
@@ -93,15 +94,20 @@ static class TypedFormula
     }
 
     /// <summary>
-    /// A formula given in the grammar of files, with the prefixes files give the newer functions and the names of LET
-    /// and LAMBDA where they were left out: STDEV.S(A1:A9) is _xlfn.STDEV.S(A1:A9) there, and Excel takes the bare name
-    /// for a function of somebody else's.
+    /// A formula given in the grammar of files, with the prefixes files give the newer functions, the names of LET and
+    /// LAMBDA and the functions named alone where they were left out: STDEV.S(A1:A9) is _xlfn.STDEV.S(A1:A9) there,
+    /// GROUPBY(A2:A9,B2:B9,SUM) is _xlfn.GROUPBY(A2:A9,B2:B9,_xleta.SUM), and Excel takes the bare names for somebody else's.
     /// </summary>
+    /// <param name="defined">Whether the workbook has something of a name, which means that then and no function.</param>
+    /// <param name="anywhere">
+    /// Whether a function named alone is one wherever it stands, as where Excel reads a formula typed (TYPE(SUM)); without it only
+    /// where a function is wanted, since a program may define the names of its formulas (Rate, Price, Year) after them.
+    /// </param>
     /// <exception cref="FormatException">Beside the names of LET and LAMBDA stands one that is rows or columns by their numbers.</exception>
-    public static string Prefixed(string text, int row = 0, int column = 0)
+    public static string Prefixed(string text, int row = 0, int column = 0, Func<string, bool>? defined = null, bool anywhere = false)
     {
         System.Text.StringBuilder? made = null;
-        var kept = 0;
+        var (kept, named) = (0, false);
         for (var at = 0; at < text.Length;)
         {
             var c = text[at];
@@ -119,32 +125,48 @@ static class TypedFormula
             var start = at;
             while (at < text.Length && (char.IsLetterOrDigit(text[at]) || text[at] is '_' or '.' or '\\' or '?'))
                 at++;
-            if (at == text.Length || text[at] != '(' || start > 0 && text[start - 1] is '!' or '[' or '#' or '@')
+            if (start > 0 && text[start - 1] is '!' or '[' or '#' or '@')
                 continue;
             var name = text.AsSpan(start, at - start);
-            if (name.Equals("LET", StringComparison.OrdinalIgnoreCase) || name.Equals("LAMBDA", StringComparison.OrdinalIgnoreCase))
+            if (at == text.Length || text[at] != '(')
             {
-                // Its names get a prefix wherever they stand: the formula has to be read for that.
-                if (FormulaParser.TryParse(text, row, column) is not { } parsed)
-                    return text;
-                var rewriter = new Rewriter(Culture.EnUS, _ => true, (_, _) => false, _ => null, given => given, _ => 0, _ => null, () => null, false);
-                try
-                {
-                    return FormulaWriter.Write(new ParsedFormula(rewriter.Node(parsed.Root), parsed.Trailing), row, column);
-                }
-                catch (FormulaException e)
-                {
-                    throw new FormatException(e.Message, e);
-                }
+                named |= !named && Functions.Find(name.ToString()) != null && defined?.Invoke(name.ToString()) != true;
+                continue;
             }
+            named |= name.EndsWith("LET", StringComparison.OrdinalIgnoreCase) || name.EndsWith("LAMBDA", StringComparison.OrdinalIgnoreCase);
             var prefix = Later.Contains(name) ? "_xlfn." : LaterSheets.Contains(name) ? "_xlfn._xlws." : null;
             if (prefix == null)
                 continue;
             (made ??= new System.Text.StringBuilder(text.Length + 12)).Append(text, kept, start - kept).Append(prefix);
             kept = start;
         }
+        // Names get their prefixes wherever they stand: the formula has to be read for that.
+        if (named && FormulaParser.TryParse(text, row, column) is { } parsed)
+        {
+            var rewriter = new Rewriter(Culture.EnUS, _ => true, (name, _) => defined?.Invoke(name) == true, _ => null, given => given, _ => 0, _ => null, () => null, false, column) { Anywhere = anywhere };
+            try
+            {
+                var root = rewriter.Node(parsed.Root);
+                if (rewriter.Completed)
+                    return FormulaWriter.Write(new ParsedFormula(root, parsed.Trailing), row, column);
+            }
+            catch (FormulaException e)
+            {
+                throw new FormatException(e.Message, e);
+            }
+        }
         return made == null ? text : made.Append(text, kept, text.Length - kept).ToString();
     }
+
+    /// <summary>Which argument of a function is a function itself (MAP's last), by its name without a prefix; -1 for none.</summary>
+    static int Applied(string function, int arguments) => function.ToUpperInvariant() switch
+    {
+        "BYCOL" or "BYROW" => 1,
+        "GROUPBY" or "MAKEARRAY" or "REDUCE" or "SCAN" => 2,
+        "PIVOTBY" => 3,
+        "MAP" => arguments - 1,
+        _ => -1,
+    };
 
     /// <summary>The prefix files write before the names LET and LAMBDA give.</summary>
     const string Parameter = "_xlpm.";
@@ -155,13 +177,22 @@ static class TypedFormula
     /// <summary>The prefix files write before a function named without parentheses, given to another (MAP(A1:A3,_xleta.ABS)).</summary>
     const string Eta = "_xleta.";
 
-    sealed class Rewriter(Culture culture, Func<int, bool> kept, Func<string, string?, bool> defined, Func<string, string?> sheet, Func<string, string> spelled, Func<string, int> place, Func<string, Table?> table, Func<Table?> own, bool checks)
+    sealed class Rewriter(Culture culture, Func<int, bool> kept, Func<string, string?, bool> defined, Func<string, string?> sheet, Func<string, string> spelled, Func<string, int> place, Func<string, Table?> table, Func<Table?> own, bool checks, int column)
     {
         /// <summary>The names LET and LAMBDA give, where the part being rewritten stands, innermost last.</summary>
         readonly List<string> given = [];
 
         /// <summary>The at signs met so far.</summary>
         public int Signs;
+
+        /// <summary>Whether a function named alone is one wherever it stands, not only where a function is wanted.</summary>
+        public bool Anywhere = true;
+
+        /// <summary>Whether a name got a prefix it had not.</summary>
+        public bool Completed;
+
+        /// <summary>Whether a function is wanted where the part being rewritten stands (GROUPBY(A1:A9,B1:B9,HSTACK(SUM,MAX))).</summary>
+        bool wanted;
 
         public Node Node(Node node)
         {
@@ -212,6 +243,12 @@ static class TypedFormula
                         Column2 = reference.Column2, RowAbsolute1 = reference.RowAbsolute1, ColumnAbsolute1 = reference.ColumnAbsolute1,
                         RowAbsolute2 = reference.RowAbsolute2, ColumnAbsolute2 = reference.ColumnAbsolute2, Space = reference.Space,
                     };
+                case RefNode { Sheet: null, Kind: RefKind.Columns, ColumnAbsolute1: false, ColumnAbsolute2: false } columns
+                    when given.Count > 0 && Letters(columns.Column1) is var one && Given(one):
+                    // Columns of which the first is a name LET or LAMBDA gave are two names around a colon (measured:
+                    // LET(a,A1,b,B2,ROWS(a:b)) is 2, LET(a,A1,ROWS(a:b)) #NAME?, LET(b,B2,ROWS(a:b)) and LET(a,A1,b,B2,ROWS($a:b)) 1048576).
+                    Completed = true;
+                    return new BinaryNode(BinaryOp.Range, Node(new NameNode(null, one) { Space = columns.Space }), Node(new NameNode(null, Letters(columns.Column2))), "");
                 case PostfixNode { Op: '#' } spilled:
                     return new FunctionNode("_xlfn.ANCHORARRAY", [Node(spilled.Operand)], "") { Space = spilled.Space };
                 case PostfixNode postfix:
@@ -229,7 +266,12 @@ static class TypedFormula
                         var left = Node(first);
                         while (chain.TryPop(out var link))
                         {
-                            var right = Node(link.Right);
+                            // Behind a colon the reader puts a name of a column's letters between parentheses, but only one
+                            // the workbook has keeps them, and not beside a name the formula gives itself (measured:
+                            // Total:abc is Total:(abc) with a name abc and stays Total:abc without one, as do LET(xfe,A1,SUM(xfe:abc))
+                            // and LET(xfe,A1,xfd,B2,SUM(xfe:xfd)); parentheses somebody typed all stay).
+                            var right = Node(link.Right is ParenNode { Added: true, Inner: NameNode letters } && (Given(letters.Name) || !defined(letters.Name, null) || link.Left is NameNode { Sheet: null } own && Given(own.Name))
+                                ? letters : link.Right);
                             var opSpace = link.OpSpace;
                             // Two cells joined by the colon are one range to Excel, which keeps no whitespace around the
                             // colon there (measured: =A1 :A3 and =SUM(A1: A3) are =A1:A3 and =SUM(A1:A3)).
@@ -249,10 +291,11 @@ static class TypedFormula
                 case FunctionNode function:
                     return Function(function);
                 case CallNode call:
-                    return new CallNode(Node(call.Target), Arguments(call.Arguments), call.CloseSpace) { Gaps = call.Gaps, Space = call.Space };
+                    return new CallNode(Node(call.Target), Arguments(call.Arguments, i => call.Arguments[i] is NameNode), call.CloseSpace) { Gaps = call.Gaps, Space = call.Space };
                 case NameNode { Quoted: true, Sheet: not { Book: not null } } name when CellRef.TryParse(name.Name, out _) || !defined(name.Name, name.Sheet?.First):
                     throw Numbers(name.Name);
                 case NameNode { Sheet: null, Quoted: false } name when Given(name.Name):
+                    Completed |= !name.Name.StartsWith(Parameter, StringComparison.OrdinalIgnoreCase);
                     return new NameNode(null, Parameter + Declared(name.Name)) { Space = name.Space };
                 case NameNode { Sheet: null } name when given.Count > 0 && !defined(name.Name, null) && FormulaParser.Fields(name, Given) is { } fields:
                     return Node(fields);
@@ -265,13 +308,16 @@ static class TypedFormula
                     return new TableRefNode(alone.Name, "[]") { Space = name.Space };
                 case TableRefNode reference:
                     return Reference(reference);
-                case NameNode { Sheet: null, Quoted: false } name when !defined(name.Name, null) && FormulaParser.Called(name.Name, culture) is var called:
+                case NameNode { Sheet: null, Quoted: false } name when (Anywhere || wanted) && !defined(name.Name, null) && FormulaParser.Called(name.Name, culture) is var called:
                     // A function by its name in the language; by its English one it is a name nobody has defined where the
                     // language has another (measured: =SUM in German is #NAME? and stays =SUM in English, =SUMME is the
                     // function). Excel writes such a name as it is, and reads it with the prefix as the same.
-                    return called.StartsWith("_xludf.", StringComparison.Ordinal) ? new NameNode(null, called) { Space = name.Space }
-                        : Functions.Find(called) is { } real && !real.Is(FunctionFlags.Foreign) ? new NameNode(null, Eta + real.Name) { Space = name.Space }
-                        : node;
+                    if (called.StartsWith("_xludf.", StringComparison.Ordinal))
+                        return new NameNode(null, called) { Space = name.Space };
+                    if (Functions.Find(called) is not { } real || real.Is(FunctionFlags.Foreign))
+                        return node;
+                    Completed = true;
+                    return new NameNode(null, Eta + real.Name) { Space = name.Space };
                 default:
                     return node;
             }
@@ -372,7 +418,7 @@ static class TypedFormula
                         given.Add(Bare(name.Name));
                     }
                     else
-                        rewritten[i] = Node(arguments[i]);
+                        rewritten[i] = Node(arguments[i], i % 2 == 1 && (arguments[i] is NameNode || arguments[i] is FunctionNode { Name: { } chooses } && Functions.Plain(chooses).ToUpperInvariant() is "IF" or "IFS" or "CHOOSE" or "SWITCH"));
                 }
             }
             else if (plain.Equals("LAMBDA", StringComparison.OrdinalIgnoreCase))
@@ -392,16 +438,18 @@ static class TypedFormula
                         // A parameter that may be left out: typed in brackets, written with a prefix of its own.
                         rewritten[i] = new NameNode(null, Optional + inner) { Space = optional.Space };
                         given.Add(inner);
+                        Completed = true;
                     }
                     else
                         rewritten[i] = Node(arguments[i]);
                 }
                 if (arguments.Length > 0)
-                    rewritten[^1] = Node(arguments[^1]);
+                    rewritten[^1] = Node(arguments[^1], false);
             }
             else
             {
-                rewritten = Arguments(arguments);
+                var (own, applied) = (Given(function.Name) || Functions.Find(plain) == null && defined(function.Name, null), Applied(plain, arguments.Length));
+                rewritten = Arguments(arguments, i => wanted || i == applied || own && arguments[i] is NameNode);
                 // A function named alone is nothing a range could stand for (measured: =DCOUNTA(Base,"Name",A1:A2) is
                 // refused where nothing in the workbook is called Base).
                 if (checks && Functions.Find(plain) is { } known && rewritten.Where((n, i) => known.Class(i) is 'F' or 'G' && n is NameNode name && name.Name.StartsWith(Eta, StringComparison.Ordinal)).Any())
@@ -416,18 +464,37 @@ static class TypedFormula
             return new FunctionNode(called, rewritten, function.CloseSpace) { Gaps = function.Gaps, Space = function.Space };
         }
 
-        Node[] Arguments(Node[] arguments)
+        Node[] Arguments(Node[] arguments, Func<int, bool> functions)
         {
             var rewritten = new Node[arguments.Length];
             for (var i = 0; i < arguments.Length; i++)
-                rewritten[i] = Node(arguments[i]);
+                rewritten[i] = Node(arguments[i], functions(i));
             return rewritten;
         }
 
-        static NameNode Named(NameNode name) =>
-            new(null, name.Name.StartsWith(Parameter, StringComparison.OrdinalIgnoreCase) ? name.Name : Parameter + Unmarked(name.Name)) { Space = name.Space };
+        /// <summary>Rewrites a part where a function is wanted, or none.</summary>
+        Node Node(Node node, bool function)
+        {
+            var before = wanted;
+            wanted = function;
+            var made = Node(node);
+            wanted = before;
+            return made;
+        }
 
-        static string Bare(string name) => name.StartsWith(Parameter, StringComparison.OrdinalIgnoreCase) ? name[Parameter.Length..] : Unmarked(name);
+        NameNode Named(NameNode name)
+        {
+            if (name.Name.StartsWith(Parameter, StringComparison.OrdinalIgnoreCase) || name.Name.StartsWith(Optional, StringComparison.OrdinalIgnoreCase))
+                return new(null, name.Name) { Space = name.Space };
+            Completed = true;
+            return new(null, Parameter + Unmarked(name.Name)) { Space = name.Space };
+        }
+
+        /// <summary>The letters of a column written without a dollar sign.</summary>
+        string Letters(int distance) => CellRef.ColumnName(RefNode.At(distance, false, column, Grid.Columns));
+
+        static string Bare(string name) => name.StartsWith(Parameter, StringComparison.OrdinalIgnoreCase) || name.StartsWith(Optional, StringComparison.OrdinalIgnoreCase)
+            ? name[Parameter.Length..] : Unmarked(name);
 
         /// <summary>A name without the prefix files write before one that reads as a cell in A1 or a logical value (_xlnm.A1, _xlnm.TRUE).</summary>
         static string Unmarked(string name) => FormulaWriter.CellName(name) ?? name;

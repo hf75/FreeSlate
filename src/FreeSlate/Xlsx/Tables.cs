@@ -426,7 +426,7 @@ public sealed class Tables : IReadOnlyCollection<Table>
     public Table? this[string name] => All.Find(t => string.Equals(t.Name, name, StringComparison.OrdinalIgnoreCase));
 
     /// <summary>The table a cell lies in; null for a cell in none.</summary>
-    public Table? At(Worksheet sheet, int row, int column)
+    public Table? At(Worksheet? sheet, int row, int column)
     {
         foreach (var table in All)
         {
@@ -441,7 +441,7 @@ public sealed class Tables : IReadOnlyCollection<Table>
     /// since a name alone is a defined name's to Excel; and the cell's own table where a reference names none ([@Qty]
     /// is Sales[@Qty]), without which Excel opens no file.
     /// </summary>
-    internal string Named(string formula, Worksheet sheet, int row, int column, Table? own = null)
+    internal string Named(string formula, Worksheet? sheet, int row, int column, Table? own = null)
     {
         var any = formula.Contains('[');
         foreach (var table in All)

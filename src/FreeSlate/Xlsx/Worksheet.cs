@@ -474,9 +474,7 @@ public sealed partial class Worksheet
             throw new ArgumentException("The formula is empty.", nameof(formula));
         if (style is { } given)
             text = Notation.Read(text, row, column, given, name => Workbook.Names.Find(name, this) != null);
-        text = Workbook.Numbered(TypedFormula.Prefixed(text, row, column), row, column);
-        if (Workbook.Tables.Count > 0)
-            text = Workbook.Tables.Named(text, this, row, column);
+        text = Workbook.Completed(text, this, row, column);
         CheckTied(new RangeRef(row, column, row, column));
         Edited();
         ref var cell = ref Formatted(row, column);
