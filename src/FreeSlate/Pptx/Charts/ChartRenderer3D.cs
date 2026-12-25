@@ -374,7 +374,7 @@ public sealed partial class ChartRenderer
         var ordered = projection is Oblique oblique
             ? bars.OrderByDescending(b => b.Z0).ThenBy(b => oblique.Sx >= 0 ? b.X0 : -b.X1).ThenBy(b => oblique.Sy >= 0 ? b.Y0 : -b.Y1).ToList()
             : BackToFront(bars, b => (b.X0, b.Y0, b.Z0, b.X1, b.Y1, b.Z1), projection);
-        var svg = new StringBuilder();
+        var svg = new StringBuilder(BarCasts(frame, bars.Select(b => (b.X0, b.Y0, b.Z0, b.X1, b.Y1, b.Z1, b.Shape, b.Series, b.Point))));
         foreach (var bar in ordered)
         {
             svg.Append(Part(bar.Series, bar.Point, bar.Shape switch

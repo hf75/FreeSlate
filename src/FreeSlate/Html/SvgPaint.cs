@@ -439,7 +439,7 @@ public sealed class SvgPaint
     }
 
     /// <summary>The error function (Abramowitz and Stegun 7.1.26, error below 1.5e-7).</summary>
-    static double Erf(double x)
+    internal static double Erf(double x)
     {
         var sign = Math.Sign(x);
         x = Math.Abs(x);

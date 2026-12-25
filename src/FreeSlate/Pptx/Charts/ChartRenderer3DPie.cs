@@ -441,6 +441,8 @@ public sealed partial class ChartRenderer
         }
         if (!exploded)
             svg.Insert(0, beside).Append(tops).Append(over);
+        if (topUp)
+            svg.Insert(0, PieCasts(series, slices, -thickness / 2, camera));
 
         // Data labels go by their slices as they lie on the page.
         var texts = new List<PieText>();
