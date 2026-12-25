@@ -5,11 +5,15 @@ namespace FreeSlate.Xlsx.Calc;
 
 // Working with texts. A text's characters are counted as the workbook has it (Workbook.CompatibilityVersion): in
 // workbooks of the newer kind a character beyond the basic plane is one character, in older ones the two units of
-// UTF-16 it is written with. The longest text is counted in units always.
+// UTF-16 it is written with; LEFT and RIGHT alone take it as one in both (measured with every count,
+// edges/02-planes). The longest text is counted in units always.
 static partial class Functions
 {
     /// <summary>Whether a text's characters are to be counted apart from its units: the workbook counts pairs as one, and the text has some.</summary>
-    static bool Pairs(ref Args a, string text) => a.E.Book.CountsPairs && text.AsSpan().IndexOfAnyInRange('\uD800', '\uDBFF') >= 0;
+    static bool Pairs(ref Args a, string text) => a.E.Book.CountsPairs && HasPairs(text);
+
+    /// <summary>Whether a text has characters beyond the basic plane.</summary>
+    static bool HasPairs(string text) => text.AsSpan().IndexOfAnyInRange('\uD800', '\uDBFF') >= 0;
 
     /// <summary>The number of characters of a text.</summary>
     static int Characters(ReadOnlySpan<char> text, bool pairs)
@@ -41,19 +45,21 @@ static partial class Functions
         Set("LEN", static (ref Args a) =>
         {
             var text = a.Text(0);
-            return Characters(text, Pairs(ref a, text));
+            var pairs = Pairs(ref a, text);
+            // The first half of a pair is not counted where the text ends with it, but anywhere else (measured).
+            return Characters(text, pairs) - (pairs && char.IsHighSurrogate(text[^1]) ? 1 : 0);
         });
         Set("LEFT", static (ref Args a) =>
         {
             var (text, count) = (a.Text(0), a.Number(1, 1));
-            return count < 0 ? Value.BadValue : text[..Forward(text, 0, Arithmetic.Near(count), Pairs(ref a, text))];
+            return count < 0 ? Value.BadValue : text[..Forward(text, 0, Arithmetic.Near(count), HasPairs(text))];
         });
         Set("RIGHT", static (ref Args a) =>
         {
             var (text, count) = (a.Text(0), a.Number(1, 1));
             if (count < 0)
                 return Value.BadValue;
-            var pairs = Pairs(ref a, text);
+            var pairs = HasPairs(text);
             var before = Characters(text, pairs) - Arithmetic.Near(count);
             return before <= 0 ? text : text[Forward(text, 0, before, pairs)..];
         });
@@ -106,11 +112,13 @@ static partial class Functions
         });
         Set("CLEAN", static (ref Args a) =>
         {
+            // The control characters of both kinds go, U+0001 to U+001F and U+0080 to U+009F, and nothing else (measured
+            // with every character).
             var text = a.Text(0);
             var result = new StringBuilder(text.Length);
             foreach (var c in text)
             {
-                if (c >= 32)
+                if (c >= 32 && c is < '\u0080' or > '\u009F')
                     result.Append(c);
             }
             return result.ToString();
@@ -383,10 +391,14 @@ static partial class Functions
             found = a.E.Culture.IndexOf(within, find, from);
         else
         {
-            // With wildcards: the first place from which the pattern fits the beginning of what follows.
+            // With wildcards: the first place from which the pattern fits the beginning of what follows. Each ? is one
+            // unit of UTF-16 even where characters are counted, and a place within a pair is none (measured:
+            // SEARCH("?y","x😀y") is #VALUE!, SEARCH("??y","x😀y") 2, SEARCH("?y","x😀yay") 4).
             var pattern = new Wildcards(find, open: true);
             for (var at = from; at <= within.Length && found < 0; at++)
             {
+                if (pairs && at > 0 && at < within.Length && char.IsSurrogatePair(within[at - 1], within[at]))
+                    continue;
                 if (pattern.Match(within.AsSpan(at), a.E.Culture))
                     found = at;
             }

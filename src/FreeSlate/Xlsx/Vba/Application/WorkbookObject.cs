@@ -142,7 +142,8 @@ sealed partial class WorkbookObject(Workbook book) : BookPart(book)
                 throw ExcelErrors.CannotSet("AcceptLabelsInFormulas", "Workbook");
         });
         t.Kept("AccuracyVersion As Long", 0);
-        t.Kept("CompatibilityVersion As Long", 1);
+        t.Property("CompatibilityVersion As Long", o => o.Book.CompatibilityVersion, (o, value) =>
+            o.Book.CompatibilityVersion = value.ToInt32() is >= 1 and <= 2 and var version ? version : throw new VbaException(5));
         t.Kept("ExternalCodeServiceTimeout As Long", 0);
         t.Kept("WorkIdentity As String", "");
         t.Property("Final As Boolean", o => o.Book.IsFinal, (o, value) => o.Book.IsFinal = value.ToBoolean());

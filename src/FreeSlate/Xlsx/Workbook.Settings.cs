@@ -87,6 +87,53 @@ public sealed partial class Workbook
 
     bool date1904;
 
+    /// <summary>
+    /// The version of Excel's ways of calculating the workbook is calculated by, 1 or 2 (Excel's option "Compatibility
+    /// version"). Excel changes how some functions work only for workbooks that say they want it, so that old workbooks
+    /// calculate as they always did: in version 2 the text functions LEN, MID, FIND, SEARCH and REPLACE count a character
+    /// beyond the basic plane, an emoji, as the one character it is, in version 1 as the two units it is written with
+    /// (LEFT and RIGHT count it as one in both). Workbooks without the setting are of version 1; new ones are made with
+    /// the newest the engine knows. A change calculates all formulas anew the next time.
+    /// </summary>
+    public int CompatibilityVersion
+    {
+        get => compatibility;
+        set
+        {
+            if (value is not (1 or 2))
+                throw new ArgumentOutOfRangeException(nameof(value));
+            if (value == compatibility)
+                return;
+            // Version 1 is said by saying nothing.
+            var root = markup.Root!;
+            var main = root.Name.Namespace;
+            var extensions = SheetSections.Child(root, "extLst", WorkbookOrder);
+            extensions.Elements(main + "ext").Where(e => string.Equals((string?)e.Attribute("uri"), CompatibilityExtension, StringComparison.OrdinalIgnoreCase)).Remove();
+            if (value > 1)
+            {
+                extensions.Add(new XElement(main + "ext", new XAttribute("uri", CompatibilityExtension), new XAttribute(XNamespace.Xmlns + "xlwcv", Versions.NamespaceName),
+                    new XElement(Versions + "version", new XAttribute("warnBelowVersion", value), new XAttribute("setVersion", value))));
+            }
+            if (!extensions.HasElements)
+                extensions.Remove();
+            compatibility = value;
+            partChanged = true;
+            Touched();
+            Calculator.Stale = true;
+            Edited();
+        }
+    }
+
+    int compatibility = 1;
+
+    static readonly XNamespace Versions = "http://schemas.microsoft.com/office/spreadsheetml/2024/workbookCompatibilityVersion";
+
+    /// <summary>The extension of the workbook part that holds <see cref="CompatibilityVersion"/>.</summary>
+    internal const string CompatibilityExtension = "{D14903EA-33C4-47F7-8F05-3474C54BE107}";
+
+    /// <summary>Whether all functions count a character written with two units as one.</summary>
+    internal bool CountsPairs => compatibility >= 2;
+
     /// <summary>What of the objects on the sheets is shown and printed (Excel's option "For objects, show").</summary>
     public ObjectDisplay ObjectDisplay
     {

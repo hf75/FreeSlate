@@ -43,7 +43,7 @@ public sealed partial class Workbook : IDisposable
             if (string.Equals((string?)extension.Attribute("uri"), CompatibilityExtension, StringComparison.OrdinalIgnoreCase)
                 && extension.Elements().FirstOrDefault(e => e.Name.LocalName == "version") is { } version
                 && int.TryParse((string?)version.Attribute("setVersion"), out var set) && set > 0)
-                CompatibilityVersion = set;
+                compatibility = set;
         }
         foreach (var sheet in root.Element(main + "sheets")?.Elements(main + "sheet") ?? [])
         {
@@ -85,21 +85,6 @@ public sealed partial class Workbook : IDisposable
     internal PartCache Parts => pieces ??= new PartCache(Package);
 
     PartCache? pieces;
-
-    /// <summary>
-    /// The version of Excel's ways of calculating the workbook was made for. Excel changes how some functions work
-    /// only for workbooks that say they want it, so that old workbooks calculate as they always did: from version 2
-    /// on, the text functions (LEN, LEFT, MID, FIND, REPLACE and the like) count a character beyond the basic plane,
-    /// an emoji, as the one character it is; before, as the two units it is written with. Workbooks without the
-    /// setting are of version 1; new workbooks are made with the newest the engine knows.
-    /// </summary>
-    public int CompatibilityVersion { get; } = 1;
-
-    /// <summary>The extension of the workbook part that holds <see cref="CompatibilityVersion"/>.</summary>
-    internal const string CompatibilityExtension = "{D14903EA-33C4-47F7-8F05-3474C54BE107}";
-
-    /// <summary>Whether texts count a character written with two units as one.</summary>
-    internal bool CountsPairs => CompatibilityVersion >= 2;
 
     /// <summary>The sheets in the order of their tabs.</summary>
     public IReadOnlyList<Worksheet> Sheets => sheets;

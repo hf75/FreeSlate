@@ -5,8 +5,8 @@ namespace FreeSlate.Xlsx.Calc;
 // double bytes (Japanese, Chinese, Korean) is set up for editing. Measured without one (English interface, no East
 // Asian editing language; tests/corpus/xlsx/questions/text/15-bytes.txt), a byte is a unit of UTF-16: LENB counts the
 // units, MIDB, FINDB, SEARCHB and REPLACEB count places in units, so a character beyond the basic plane is two of
-// them and may be cut in half, while LEFTB and RIGHTB are LEFT and RIGHT, which count such a character as one where
-// the workbook does. ASC and DBCS leave a text as it is, PHONETIC has no reading to give.
+// them and may be cut in half, while LEFTB and RIGHTB are LEFT and RIGHT, which count such a character as one. ASC and
+// DBCS leave a text as it is, PHONETIC has no reading to give.
 static partial class Functions
 {
     /// <summary>
