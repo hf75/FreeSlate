@@ -1,5 +1,6 @@
 using FreeSlate.Vba;
 using FreeSlate.Xlsx.Pivot;
+using FreeSlate.Xlsx.Styles;
 
 namespace FreeSlate.Xlsx.Vba;
 
@@ -56,10 +57,8 @@ sealed partial class RangeObject
             t.Get(member, _ => throw ExcelErrors.CannotGet(member.Split(' ')[0], "Range"));
         foreach (var member in new[] { "AllocateChanges", "DiscardChanges", "ShowCard", "DialogBox" })
             t.Method(member, new Action<RangeObject>(_ => throw ExcelErrors.MethodFailed(member, "Range")));
-        t.Unsupported("""
-            AutoFormat([Format], [Number], [Font], [Alignment], [Border], [Pattern], [Width])
-            FunctionWizard
-            """, "Excel's command is not done here");
+        t.Method("AutoFormat([Format], [Number], [Font], [Alignment], [Border], [Pattern], [Width])", (o, a) => o.AutoFormat(a));
+        t.Refused("FunctionWizard", "Excel's command is not done here");
         t.Unsupported("""
             CreatePublisher([Edition], [Appearance], [ContainsPICT], [ContainsBIFF], [ContainsRTF], [ContainsVALU])
             EditionOptions(Type, Option, [Name], [Reference], [Appearance], [ChartSize], [Format])
@@ -85,6 +84,43 @@ sealed partial class RangeObject
 
     /// <summary>Pictures in cells, check boxes and data types.</summary>
     static partial void AddRichValues(VbaTypeBuilder<RangeObject> t);
+
+    /// <summary>The ready-made looks by Excel's numbers; those of its other lists look as the simple one does, and those for writing systems from right to left are none here (measured).</summary>
+    static RangeDesign Design(int number) => number switch
+    {
+        -4142 or 0 => RangeDesign.None,
+        1 => RangeDesign.Classic1,
+        2 => RangeDesign.Classic2,
+        3 => RangeDesign.Classic3,
+        4 => RangeDesign.Accounting1,
+        5 => RangeDesign.Accounting2,
+        6 => RangeDesign.Accounting3,
+        17 => RangeDesign.Accounting4,
+        7 => RangeDesign.Color1,
+        8 => RangeDesign.Color2,
+        9 => RangeDesign.Color3,
+        10 => RangeDesign.List1,
+        11 => RangeDesign.List2,
+        12 => RangeDesign.List3,
+        13 => RangeDesign.Raised1,
+        14 => RangeDesign.Raised2,
+        15 or 16 or 19 or 20 or < 0 and not -4154 => throw ExcelErrors.MethodFailed("AutoFormat", "Range"),
+        _ => RangeDesign.Simple,
+    };
+
+    VbaValue AutoFormat(VbaArguments a)
+    {
+        if (HasSeveral)
+            throw ExcelErrors.MethodFailed("AutoFormat", "Range");
+        var design = Design(a.Has(0) ? a[0].ToInt32() : -4154);
+        // One cell stands for the table around it; an empty one alone for none.
+        var area = Area.IsSingleCell ? Sheet.CurrentRegion(Area.Row, Area.Column) : Area;
+        if (area.IsSingleCell && !Sheet.Holds(area.Row, area.Column))
+            throw ExcelErrors.MethodFailed("AutoFormat", "Range");
+        FormatParts Part(int place, FormatParts part) => a.Flag(place, true) ? part : FormatParts.None;
+        Sheet.AutoFormat(area, design, Part(1, FormatParts.Number) | Part(2, FormatParts.Font) | Part(3, FormatParts.Alignment) | Part(4, FormatParts.Border) | Part(5, FormatParts.Fill), a.Flag(6, true));
+        return true;
+    }
 
     /// <summary>The cells that are printed; several areas are no page of their own here.</summary>
     RangeRef? Printed => HasSeveral ? throw ExcelErrors.NotDone("Several areas are not printed together here") : Area;

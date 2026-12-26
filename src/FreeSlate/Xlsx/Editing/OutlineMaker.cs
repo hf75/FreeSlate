@@ -1,5 +1,6 @@
 using System.Runtime.CompilerServices;
 using FreeSlate.Xlsx.Cells;
+using FreeSlate.Xlsx.Formulas;
 
 namespace FreeSlate.Xlsx.Editing;
 
@@ -19,13 +20,19 @@ sealed class OutlineMaker
     /// <summary>What a formula sums up: the first and the last line, and the side of it they lie on.</summary>
     readonly record struct Details(int First, int Last, bool After);
 
+    /// <summary>What sums up lines, in the order they stand: the groups, the lines the totals stand in, and the first line of the other direction with a total of these.</summary>
+    public readonly record struct Summary(IReadOnlyList<(int First, int Last)> Groups, IReadOnlyList<int> Lines, int Beside);
+
     readonly Worksheet sheet;
     readonly bool rows;
+
+    // Whether a function over one line sums it up, too, as it does for the looks of tables but not for an outline (measured).
+    readonly bool singles;
 
     // What the formulas read so far stand for; null for one that stands for nothing, and while it is read.
     readonly Dictionary<CellRef, Details?> known = [];
 
-    OutlineMaker(Worksheet sheet, bool rows) => (this.sheet, this.rows) = (sheet, rows);
+    OutlineMaker(Worksheet sheet, bool rows, bool singles = false) => (this.sheet, this.rows, this.singles) = (sheet, rows, singles);
 
     /// <summary>The groups the formulas of a range make, of rows and of columns; of all formulas without one.</summary>
     public static (Direction Rows, Direction Columns) Read(Worksheet sheet, RangeRef? range)
@@ -34,7 +41,21 @@ sealed class OutlineMaker
         return (new OutlineMaker(sheet, rows: true).Read(area), new OutlineMaker(sheet, rows: false).Read(area));
     }
 
-    Direction Read(RangeRef area)
+    /// <summary>What is summed up in the rows and in the columns of a table, for a look that tells totals from details.</summary>
+    public static (Summary Rows, Summary Columns) Totals(Worksheet sheet, RangeRef area)
+    {
+        return (Of(rows: true), Of(rows: false));
+
+        Summary Of(bool rows)
+        {
+            var (lines, beside) = (new SortedSet<int>(), int.MaxValue);
+            var direction = new OutlineMaker(sheet, rows, singles: true).Read(area, (total, across) => (_, beside) = (lines.Add(total), Math.Min(beside, across)));
+            return new Summary(direction.Groups, [.. lines], beside);
+        }
+    }
+
+    /// <param name="told">Hears of every total: the line it stands in, and the one of the other direction.</param>
+    Direction Read(RangeRef area, Action<int, int>? told = null)
     {
         // The side of the first total decides; totals on the other side stand for nothing.
         bool? after = null;
@@ -52,6 +73,7 @@ sealed class OutlineMaker
                 if (after != details.After)
                     continue;
                 var total = rows ? r : cell.Column;
+                told?.Invoke(total, rows ? cell.Column : r);
                 totals[total] = totals.TryGetValue(total, out var other) ? (Math.Min(other.First, details.First), Math.Max(other.Last, details.Last)) : (details.First, details.Last);
             }
         }
@@ -116,7 +138,7 @@ sealed class OutlineMaker
             one = from;
             lines.Add(Grown(range, from, to, before: to < at, depth));
         }
-        if (!several)
+        if (!several && !(singles && lines.Count > 0 && IsSum(formula)))
             return null;
         lines.Sort();
         var (first, last) = lines[0];
@@ -128,6 +150,9 @@ sealed class OutlineMaker
         }
         return known[place] = last < at ? new Details(first, at - 1, After: true) : new Details(at + 1, last, After: false);
     }
+
+    /// <summary>Whether a formula is a function over cells: a reference alone, or one with a sign before it, sums up nothing.</summary>
+    static bool IsSum(Formula formula) => FormulaText.Parts(formula) is { Root: FunctionNode { Arguments: [RefNode, ..] } };
 
     /// <summary>Lines with the details of the totals among them.</summary>
     (int From, int To) Grown(RangeRef range, int from, int to, bool before, int depth)

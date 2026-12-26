@@ -52,7 +52,7 @@ public sealed partial class Worksheet
             var first = View.TopLeft;
             var (rows, columns) = (0, 0);
             for (var height = 0.0; height + 0.5 < down && first.Row + rows < Grid.Rows; rows++)
-                height += RowHeight(first.Row + rows) * 4 / 3;
+                height += RowsHeight(first.Row + rows, first.Row + rows + 1);
             for (var width = 0.0; width + 0.5 < across && first.Column + columns < Grid.Columns; columns++)
                 width += IsColumnHidden(first.Column + columns) ? 0 : ColumnPixels(first.Column + columns);
             return (rows, columns);

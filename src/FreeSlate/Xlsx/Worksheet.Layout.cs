@@ -183,14 +183,16 @@ public sealed partial class Worksheet
     public double RowHeight(int row)
     {
         Check(row, 0);
-        if (IsRowHidden(row))
+        Load();
+        var line = Cells.Row(row);
+        if (line != null ? (line.Flags & RowFlags.Hidden) != 0 : Cells.HidesNew)
             return 0;
-        return Cells.Row(row) is { } line && !double.IsNaN(line.Height) ? line.Height : new Fitting(this).Row(row) * 0.75;
+        return line != null && !double.IsNaN(line.Height) ? line.Height : new Fitting(this).Row(row) * 0.75;
     }
 
     /// <summary>
-    /// Makes rows so many points high (0 to 409.5), as Excel does: to whole pixels of a screen of 96 dots per inch. 0
-    /// hides them, any other height shows hidden ones, and null lets their content decide again.
+    /// Makes rows so many points high (0 to 409.5). As Excel does, the sheet keeps the height in quarters of a point, and shows the whole pixels of a screen of 96 dots per inch in it. 0
+    /// hides the rows, any other height shows hidden ones, and null lets their content decide again.
     /// </summary>
     public void SetRowHeight(int first, int last, double? points)
     {
@@ -198,17 +200,25 @@ public sealed partial class Worksheet
         if (points is { } given && !(given >= 0 && given <= 409.5))
             throw new ArgumentOutOfRangeException(nameof(points), points, "A row is 0 to 409.5 points high.");
         Formattable("formatRows");
-        if (points == 0)
+        if (points < 0.075)
         {
             Hide(first, last, true);
             return;
         }
-        var height = points is { } own ? Math.Round(own * 4 / 3, MidpointRounding.AwayFromZero) * 0.75 : double.NaN;
+        var height = points is { } own ? Quarters(own) : double.NaN;
         ChangeRows(first, points == null ? Math.Min(last, Cells.RowCount - 1) : last, row =>
         {
             row.Height = height;
             row.Flags = row.Flags & ~(RowFlags.CustomHeight | RowFlags.Hidden) | (points != null ? RowFlags.CustomHeight : 0);
         });
+    }
+
+    /// <summary>A height as Excel keeps it: up to the next third of a pixel, but for the few twentieths of a point it takes for none (measured).</summary>
+    static double Quarters(double points)
+    {
+        var twentieths = (int)Math.Round(points * 20, MidpointRounding.AwayFromZero);
+        var over = twentieths % 15;
+        return (twentieths - over + over switch { <= 1 => 0, <= 5 => 5, <= 13 => 10, _ => 15 }) / 20d;
     }
 
     /// <summary>Makes the rows of a range ("2", "2:4") so many points high; null lets their content decide again.</summary>
@@ -230,7 +240,8 @@ public sealed partial class Worksheet
     {
         Check(row, 0);
         Load();
-        return Cells.Row(row) is { } line ? (line.Flags & RowFlags.Hidden) != 0 : Cells.HidesNew;
+        // A height of less than a pixel hides a row, too.
+        return Cells.Row(row) is { } line ? (line.Flags & RowFlags.Hidden) != 0 || !double.IsNaN(line.Height) && line.Pixels == 0 : Cells.HidesNew;
     }
 
     public void HideColumns(int first, int last) => SetColumnsHidden(first, last, true);

@@ -61,7 +61,7 @@ sealed partial class Fitting
     /// <summary>The width a column needs for a text that wraps and is turned in a row as high as it is.</summary>
     int TurnedColumn(in Content content, Look look, int row, int digit)
     {
-        var high = (int)Math.Round((sheet.Cells.Row(row) is { } own && !double.IsNaN(own.Height) ? own.Height * 4 / 3 : Row(row)) * zoom / 100, MidpointRounding.AwayFromZero);
+        var high = (int)Math.Round((sheet.Cells.Row(row) is { } own && !double.IsNaN(own.Height) ? own.Pixels : Row(row)) * zoom / 100, MidpointRounding.AwayFromZero);
         var (above, below) = Zoomed(content.Line);
         var line = above + below;
         if (look.Angle == Stacked)

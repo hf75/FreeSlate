@@ -163,7 +163,7 @@ abstract class SheetDevice
         var line = Sheet.Cells.Row(row);
         if (IsHidden(line))
             return 0;
-        return line != null && !double.IsNaN(line.Height) ? Math.Floor((Math.Round(line.Height * 20) + 1) / 15) : Fitted(row);
+        return line != null && !double.IsNaN(line.Height) ? line.Pixels : Fitted(row);
     }
 
     /// <summary>The sheet's conditional formats as they are drawn.</summary>

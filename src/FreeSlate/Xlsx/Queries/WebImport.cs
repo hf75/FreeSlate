@@ -155,7 +155,7 @@ sealed class WebImport : RangeSource
         if (!merged.Exists(m => m.Wraps))
             return;
         var fitting = new Fitting(sheet);
-        int Height(int row) => sheet.Cells.Row(row) is { } line && !double.IsNaN(line.Height) ? (int)Math.Round(line.Height * 4 / 3, MidpointRounding.AwayFromZero) : fitting.Apart(row);
+        int Height(int row) => sheet.Cells.Row(row) is { } line && !double.IsNaN(line.Height) ? line.Pixels : fitting.Apart(row);
         foreach (var (cells, _, wraps) in merged)
         {
             if (!wraps || fitting.Lines(cells.Row, cells.Column, Enumerable.Range(cells.Column, cells.Columns).Sum(sheet.OwnPixels)) is not (> 0 and var lines))

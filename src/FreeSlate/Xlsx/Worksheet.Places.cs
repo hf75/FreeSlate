@@ -288,7 +288,7 @@ public sealed partial class Worksheet
     }
 
     /// <summary>Whether a cell holds a value or a formula.</summary>
-    bool Holds(int row, int column)
+    internal bool Holds(int row, int column)
     {
         ref readonly var cell = ref Cells.Find(row, column);
         return !Unsafe.IsNullRef(in cell) && Filled(in cell);

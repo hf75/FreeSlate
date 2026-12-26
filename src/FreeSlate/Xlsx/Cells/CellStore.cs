@@ -207,6 +207,9 @@ abstract class Row
     /// <summary>The height in points, NaN where the row has none of its own.</summary>
     public double Height => height;
 
+    /// <summary>Its own height on a screen of 96 dots per inch: the whole pixels in it, of which a twentieth of a point may be missing (measured).</summary>
+    public int Pixels => (int)((Math.Round(height * 20) + 1) / 15);
+
     /// <summary>The distance from the text's baseline to the row's lower edge in points (x14ac:dyDescent), NaN where it is not given.</summary>
     public double Descent => descent;
 

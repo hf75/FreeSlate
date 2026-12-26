@@ -17,7 +17,7 @@ public sealed partial class Worksheet
             if (Cells.Row(r) is not { } row)
                 height += (fitting ??= new Fitting(this)).Unlisted;
             else if ((row.Flags & Xlsx.Cells.RowFlags.Hidden) == 0)
-                height += double.IsNaN(row.Height) ? (fitting ??= new Fitting(this)).Row(r) : (int)Math.Round(row.Height * 4 / 3, MidpointRounding.AwayFromZero);
+                height += double.IsNaN(row.Height) ? (fitting ??= new Fitting(this)).Row(r) : row.Pixels;
         }
         return height;
     }

@@ -279,7 +279,7 @@ sealed class DrawingEdits
                 return fitting.Unlisted;
             if ((row.Flags & Cells.RowFlags.Hidden) != 0)
                 return 0;
-            return double.IsNaN(row.Height) ? fitting.Row(r) : (int)Math.Round(row.Height * 4 / 3, MidpointRounding.AwayFromZero);
+            return double.IsNaN(row.Height) ? fitting.Row(r) : row.Pixels;
         }
 
         long Top(int row) => row < rowTop.Count ? rowTop[row] : rowTop[^1] + (long)(row - rowTop.Count + 1) * defaultRow * PixelEmus;
