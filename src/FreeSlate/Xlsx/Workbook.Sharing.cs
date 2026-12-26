@@ -193,6 +193,95 @@ public sealed partial class Workbook
         return count;
     });
 
+    /// <summary>
+    /// Takes over what was changed in a copy of this shared workbook (Compare and Merge Workbooks), behind what was changed here: where both changed a cell it
+    /// is then as in the copy. What was changed here since the workbook was saved is taken as saved first, as in Excel. The changes stay those of the people who made them
+    /// (<see cref="TrackedChanges"/>), and a copy that is merged again changes nothing more. Formulas are to be calculated afterwards.
+    /// </summary>
+    /// <param name="copy">The copy as it was saved: a workbook made of the same one after it was shared, both with a history that goes back to that day.</param>
+    /// <returns>How many changes were taken over.</returns>
+    /// <exception cref="InvalidOperationException">The two are no copies of one shared workbook.</exception>
+    public int MergeChanges(Workbook copy)
+    {
+        ArgumentNullException.ThrowIfNull(copy);
+        if (ReferenceEquals(copy, this) || !IsShared || copy.Tracked() is not { } theirs)
+            throw new InvalidOperationException("Only copies of one shared workbook can be merged.");
+        return Whole(() =>
+        {
+            Keep(null);
+            var log = ChangeLog.Read(Package, part) ?? throw new InvalidOperationException("The history of the workbook cannot be read.");
+            var (ours, known) = (log.Saves.Select(s => s.Id).ToHashSet(), theirs.Log.Saves.Select(s => s.Id).ToHashSet());
+            if (!ours.Overlaps(known))
+                throw new InvalidOperationException("The two workbooks are no copies of one, or their histories do not go back far enough.");
+            var merging = new Merging(this, SheetNumbers());
+            foreach (var record in log.Saves.Where(s => !known.Contains(s.Id)).SelectMany(s => s.Records))
+                merging.Known(record);
+            var count = 0;
+            foreach (var save in theirs.Log.Saves.Where(s => !ours.Contains(s.Id)))
+            {
+                count += theirs.Entries.Count(e => e.Record.Save == save && merging.Take(e));
+                Keep(save);
+            }
+            return count;
+        });
+    }
+
+    /// <summary>Makes what was changed since the workbook was saved a save of its history, of the user's or of the one who saved it elsewhere.</summary>
+    void Keep(ChangeLog.Save? of)
+    {
+        var parts = NoParts();
+        WriteHistory(parts, of);
+        Put(Package, parts);
+        (shared, written) = (new SharedState(With(SavedParts()), null), null);
+    }
+
+    /// <summary>
+    /// Forgets what was changed in a shared workbook, but for what was saved in the last days and the last save of all; the workbook itself stays as it is.
+    /// Changes that are forgotten cannot be rejected any more, and copies that were made before them cannot be merged.
+    /// </summary>
+    /// <returns>How many saves were forgotten.</returns>
+    /// <exception cref="InvalidOperationException">The workbook is not shared, or its history cannot be read.</exception>
+    public int ForgetChanges(int days)
+    {
+        ArgumentOutOfRangeException.ThrowIfLessThan(days, 1);
+        if (!IsShared)
+            throw new InvalidOperationException("The workbook is not shared: it keeps no changes.");
+        return Whole(() =>
+        {
+            Keep(null);
+            var log = ChangeLog.Read(Package, part, logs: false) ?? throw new InvalidOperationException("The history of the workbook cannot be read.");
+            var parts = NoParts();
+            var count = log.Forget(Package, parts, (Clock?.Invoke() ?? DateTime.Now).AddDays(-days));
+            Put(Package, parts);
+            (shared, written) = (new SharedState(With(SavedParts()), null), null);
+            return count;
+        });
+    }
+
+    /// <summary>
+    /// For how many days a shared workbook keeps who changed what (Review &gt; Share Workbook, Advanced), 30 at first: what was saved before leaves the
+    /// history when the workbook is saved with new changes. 0 for a workbook that is not shared.
+    /// </summary>
+    /// <exception cref="InvalidOperationException">Set while the workbook is not shared.</exception>
+    public int HistoryDays
+    {
+        get => IsShared && ChangeLog.Read(Package, part, logs: false) is { } log ? log.Days : 0;
+        set
+        {
+            ArgumentOutOfRangeException.ThrowIfLessThan(value, 1);
+            ArgumentOutOfRangeException.ThrowIfGreaterThan(value, 32767);
+            if (!IsShared || ChangeLog.Read(Package, part, logs: false) is not { } log)
+                throw new InvalidOperationException("The workbook is not shared: it keeps no changes.");
+            if (log.Days == value)
+                return;
+            log.Days = value;
+            var parts = NoParts();
+            log.WriteHeaders(parts);
+            Put(Package, parts);
+            Saved = false;
+        }
+    }
+
     // ---------------------------------------------------------------- the history
 
     SharedState shared = SharedState.Opened;
@@ -250,7 +339,7 @@ public sealed partial class Workbook
             return parts;
         try
         {
-            if (WriteHistory(parts) is { Count: > 0 } saves)
+            if (WriteHistory(parts, forgets: true) is { Count: > 0 } saves)
                 written = new SharedSaves(shared, With(parts), saves);
         }
         // A workbook whose changes cannot be told is saved all the same: its history says nothing of them.
@@ -262,7 +351,9 @@ public sealed partial class Workbook
     /// Writes what was changed since the history was written last as a save of the user's with its log, behind what was saved since then.
     /// None where nothing was changed that a history tells.
     /// </summary>
-    IReadOnlyList<ChangeLog.Save> WriteHistory(Dictionary<string, byte[]?> parts)
+    /// <param name="of">The save of a copy whose changes were made here; null for the user's own.</param>
+    /// <param name="forgets">Whether what is older than the days changes are kept for goes, as it does when the workbook is saved.</param>
+    IReadOnlyList<ChangeLog.Save> WriteHistory(Dictionary<string, byte[]?> parts, ChangeLog.Save? of = null, bool forgets = false)
     {
         if (ChangeLog.Read(Package, part, logs: false) is not { } log)
             return [];
@@ -275,13 +366,17 @@ public sealed partial class Workbook
         var numbers = Numbered();
         var before = new Workbook(then.Copy()) { quiet = true, Culture = Culture, Faces = Faces, fileName = fileName };
         var records = OwnChanges.Of(this, before, edits, log.Main, numbers, log.Last);
-        if (records.Count > 0)
+        if (records.Count > 0 || of != null)
         {
-            var save = log.Begin(UserName ?? "", Clock?.Invoke() ?? DateTime.Now, SheetIds(numbers));
+            var save = log.Begin(of?.User ?? UserName ?? "", of?.Time ?? Clock?.Invoke() ?? DateTime.Now, SheetIds(numbers));
+            if (of != null)
+                save.Header.SetAttributeValue("guid", of.Id);
             save.Records.AddRange(records.Select(r => new ChangeLog.Record(save, r)));
             log.Write(Package, parts, save);
             saves = [.. saves, save];
         }
+        if (forgets && saves.Count > 0)
+            log.Forget(Package, parts, (Clock?.Invoke() ?? DateTime.Now).AddDays(-log.Days));
         return saves;
     }
 

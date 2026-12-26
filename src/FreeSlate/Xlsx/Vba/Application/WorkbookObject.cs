@@ -166,6 +166,10 @@ sealed partial class WorkbookObject(Workbook book) : BookPart(book)
         t.Method("RecheckSmartTags", _ => { });
         t.Harmless("UserControl, CaseSensitive, UseWholeCellCriteria, UseWildcards, ConnectionsDisabled, EnableConnections, PasswordEncryptionProvider, PasswordEncryptionAlgorithm, PasswordEncryptionKeyLength, "
             + "PasswordEncryptionFileProperties, SetPasswordEncryptionOptions, Routed, CanCheckIn, AddToFavorites, ToggleFormsDesign, RecheckSmartTags, AutoUpdateSaveChanges, CommandBars, SharedWorkspace, SmartTagOptions");
+        t.Get("DocumentInspectors As DocumentInspectors", o => new DocumentInspectorsObject(o.Book));
+        t.Get("Signatures As SignatureSet", o => new SignatureSetObject(o.Book));
+        t.Get("Permission As Permission", o => new PermissionObject(o.Book));
+        t.Get("Research As Research", o => new ResearchObject(o.Book));
         t.Get("PublishObjects As PublishObjects", o => new PublishObjectsObject(o.Book));
         t.Method("ConvertComments", o => o.Book.ConvertNotes());
         t.Method("RemoveDocumentInformation(RemoveDocInfoType As XlRemoveDocInfoType)", (o, a) => o.Forget(a[0].ToInt32()));
@@ -173,8 +177,29 @@ sealed partial class WorkbookObject(Workbook book) : BookPart(book)
         t.Refused("CheckIn, CheckInWithVersion, LockServerFile, GetWorkflowTasks, GetWorkflowTemplates, ServerPolicy, ServerViewableItems, Sync, DocumentLibraryVersions, ContentTypeProperties, SensitivityLabel, "
             + "PublishToDocs, LookUpInDocs, PublishToPBI, SmartDocument, Post", NoServer);
         t.Refused("ForwardMailer, Mailer, Reply, ReplyAll, NextLetter, Route, RoutingSlip, SendMail, SendMailer, SendFaxOverInternet, SendForReview, ReplyWithChanges, EndReview", NoMail);
-        t.Refused("HTMLProject, WebPagePreview, ReloadAs, SetLinkOnData, Dummy16, Dummy17, Dummy26, Dummy27, sblt, CreateForecastSheet, PythonRuntime, Permission, DocumentInspectors, Research, "
-            + "Signatures", "is not done here");
+        t.Method("CreateForecastSheet(Timeline As Range, Values As Range, [ForecastStart], [ForecastEnd], [ConfInt], [Seasonality], [DataCompletion As XlForecastDataCompletion = 1], "
+            + "[Aggregation As XlForecastAggregation = 1], [ChartType As XlForecastChartType = 0], [ShowStatsTable])", async (o, a) =>
+        {
+            var (times, values) = (a.Range(0), a.Range(1));
+            if (values.Sheet != times.Sheet || times.Sheet.Workbook != o.Book || a.Whole(7, 1) is not (>= 1 and <= 7 and var joined))
+                throw ExcelErrors.MethodFailed("CreateForecastSheet", "Workbook");
+            try
+            {
+                var made = o.Book.AddForecastSheet(times.Sheet, times.Area, values.Area, new()
+                {
+                    Start = a.Has(2) ? a[2].ToDouble() : null, End = a.Has(3) ? a[3].ToDouble() : null, Confidence = a.Has(4) ? a[4].ToDouble() : 0.95, Seasonality = a.Whole(5, 1),
+                    MissingAsZero = a.Whole(6, 1) == 0, Aggregation = (ForecastAggregation)joined, Columns = a.Whole(8, 0) == 1, Statistics = a.Flag(9, false),
+                });
+                await o.Excel.ActivateAsync(made);
+            }
+            catch (Exception e) when (e is ArgumentException or InvalidOperationException)
+            {
+                throw ExcelErrors.MethodFailed("CreateForecastSheet", "Workbook");
+            }
+        });
+        // Only a workbook that was opened as a web page is read again in another encoding; none is here.
+        t.Method("ReloadAs(Encoding As MsoEncoding)", (_, _) => throw ExcelErrors.ObjectFailed("ReloadAs", "Workbook"));
+        t.Refused("HTMLProject, WebPagePreview, SetLinkOnData, Dummy16, Dummy17, Dummy26, Dummy27, sblt, PythonRuntime", "is not done here");
         AddSettings(t);
         AddSharing(t);
         AddCells(t);

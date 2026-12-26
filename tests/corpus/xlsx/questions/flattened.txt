@@ -1,0 +1,556 @@
+# How Excel 16 (German) lays XML documents out that have no schema (Workbooks.OpenXML, option 1). Each cell by its kind (n, t, b, e), what it holds,
+# its number format where it is not General, and an apostrophe where one stands before the text.
+== <r><a>1</a></r>
+|t/r
+|t/a
+|n1
+== <r><a>1</a><a>2</a></r>
+|t/r
+|t/a
+|n1
+|n2
+== <r><a>1</a><b>2</b><a>3</a></r>
+|t/r||
+|t/a|t/b|t/b/#agg
+|n1|n2|n2
+|n3|n2|
+== <r><a x="1">t</a><b>5</b></r>
+|t/r||
+|t/a|t/a/@x|t/b
+|tt|n1|n5
+== <r><i><n>1</n><v>10</v></i><i><n>2</n><v>20</v></i></r>
+|t/r|||
+|t/i/n|t/i/n/#agg|t/i/v|t/i/v/#agg
+|n1|n1|n10|n10
+|n2|n2|n20|n20
+== <r><i><n>1</n><v>10</v><s><t>1</t></s><s><t>2</t></s></i><i><n>2</n><v>20</v><s><t>3</t></s></i></r>
+|t/r||||||
+|t/i/#id|t/i/n|t/i/n/#agg|t/i/s/t|t/i/s/t/#agg|t/i/v|t/i/v/#agg
+|n1|n1|n1|n1|n1|n10|n10
+|n1|n1||n2|n2|n10|
+|n2|n2|n2|n3|n3|n20|n20
+== <r><i><n>1</n><v>10</v><s>1</s><s>2</s><u>7</u><u>8</u></i></r>
+|t/r|||||
+|t/i/n|t/i/n/#agg|t/i/s|t/i/u|t/i/v|t/i/v/#agg
+|n1|n1|n1||n10|n10
+|n1||n2||n10|
+|n1|||n7|n10|
+|n1|||n8|n10|
+== <r>text</r>
+|t/r
+|t/#text
+|ttext
+== <r>text<a>1</a>more</r>
+|t/r||
+|t/#text|t/a|t/a/#agg
+|ttext|n1|n1
+|tmore|n1|
+== <r><h><k>1</k></h><i><v>10</v></i><i><v>20</v></i></r>
+|t/r|||
+|t/h/k|t/h/k/#agg|t/i/v|t/i/v/#agg
+|n1|n1|n10|n10
+|n1||n20|n20
+== <r total="9"><i><v>10</v></i><i><v>20</v></i></r>
+|t/r|||
+|t/@total|t/@total/#agg|t/i/v|t/i/v/#agg
+|n9|n9|n10|n10
+|n9||n20|n20
+== <r><total>9</total><i><v>10</v></i><i><v>20</v></i></r>
+|t/r|||
+|t/i/v|t/i/v/#agg|t/total|t/total/#agg
+|n10|n10|n9|n9
+|n20|n20|n9|
+== <n:r xmlns:n="urn:one" xmlns="urn:two"><i n:q="5"><n:v>10</n:v></i><i><n:v>20</n:v></i></n:r>
+|t/n:r||
+|t/i/@n:q|t/i/n:v|t/i/n:v/#agg
+|n5|n10|n10
+||n20|n20
+== <r xmlns="urn:two"><i><v>10</v></i><i><v>20</v></i></r>
+|t/r
+|t/i/v
+|n10
+|n20
+== <r><i/><i><v>20</v></i><i><v/></i></r>
+|t/r
+|t/i/v
+|n20
+== <r><d>2024-03-01</d><d>2024-03-01T10:30:00</d><d>01.03.2024</d><d>true</d><d>007</d><d>1.5</d><d>1,5</d><d>=1+1</d><d> x </d></r>
+|t/r
+|t/d
+|n45352{m/d/yyyy}
+|n45352.4375{m/d/yyyy h:mm}
+|t01.03.2024{@}
+|ttrue
+|n7
+|n1.5
+|n1.5
+|t=1+1'
+|tx
+== <r><p><q><v>1</v></q><q><v>2</v></q></p><p><q><v>3</v></q></p></r>
+|t/r|
+|t/p/#id|t/p/q/v
+|n1|n1
+|n1|n2
+|n2|n3
+== <r><p id="1"><q id="a"><v>1</v><w>5</w></q><q id="b"><v>2</v></q></p><p id="2"><q id="c"><v>3</v></q></p><z>8</z></r>
+|t/r||||||||
+|t/p/#id|t/p/@id|t/p/q/@id|t/p/q/v|t/p/q/v/#agg|t/p/q/w|t/p/q/w/#agg|t/z|t/z/#agg
+|n1|n1|ta|n1|n1|n5|n5|n8|n8
+|n1|n1|tb|n2|n2|||n8|
+|n2|n2|tc|n3|n3|||n8|
+== <r><a><v>1</v></a><b><v>2</v></b></r>
+|t/r|
+|t/a/v|t/b/v
+|n1|n2
+== <r><a><v>1</v></a><b><v>2</v></b><a><v>3</v></a></r>
+|t/r|||
+|t/a/v|t/a/v/#agg|t/b/v|t/b/v/#agg
+|n1|n1|n2|n2
+|n3|n3|n2|
+== <r><i>one<k>1</k></i><i>two<k>2</k></i></r>
+|t/r||
+|t/i|t/i/k|t/i/k/#agg
+|tone|n1|n1
+|ttwo|n2|n2
+== <r><i>one</i><i>two</i></r>
+|t/r
+|t/i
+|tone
+|ttwo
+== <r><i k="1">5</i><i k="2">6</i></r>
+|t/r|
+|t/i|t/i/@k
+|n5|n1
+|n6|n2
+== <r><i k="1"/><i k="2"/></r>
+|t/r
+|t/i/@k
+|n1
+|n2
+== <r><i><n>1</n><n>2</n><m>3</m><m>4</m></i><i><n>5</n></i></r>
+|t/r||
+|t/i/#id|t/i/m|t/i/n
+|n1|n3|
+|n1|n4|
+|n1||n1
+|n1||n2
+|n2||n5
+== <r><i><cost>10</cost><part>a</part><part>b</part></i><i><cost>20</cost><part>c</part></i></r>
+|t/r|||
+|t/i/#id|t/i/cost|t/i/cost/#agg|t/i/part
+|n1|n10|n10|ta
+|n1|n10||tb
+|n2|n20|n20|tc
+== <r><i><cost>10</cost><part><p>a</p><q>1</q></part><part><p>b</p><q>2</q></part></i><i><cost>20</cost><part><p>c</p><q>3</q></part></i></r>
+|t/r|||||
+|t/i/#id|t/i/cost|t/i/cost/#agg|t/i/part/p|t/i/part/q|t/i/part/q/#agg
+|n1|n10|n10|ta|n1|n1
+|n1|n10||tb|n2|n2
+|n2|n20|n20|tc|n3|n3
+== <r><i c="10"><part>a</part><part>b</part></i><i c="20"><part>c</part></i></r>
+|t/r||
+|t/i/#id|t/i/@c|t/i/part
+|n1|n10|ta
+|n1|n10|tb
+|n2|n20|tc
+== <r><i><cost>10</cost><part>a</part></i><i><cost>20</cost><part>c</part></i></r>
+|t/r||
+|t/i/cost|t/i/cost/#agg|t/i/part
+|n10|n10|ta
+|n20|n20|tc
+== <r><i><cost>10</cost><name>n</name><part>a</part><part>b</part></i></r>
+|t/r|||
+|t/i/cost|t/i/cost/#agg|t/i/name|t/i/part
+|n10|n10|tn|ta
+|n10||tn|tb
+== <r><i><n>1</n><n>2</n><m>3</m></i><i><n>4</n><m>5</m><m>6</m></i></r>
+|t/r||
+|t/i/#id|t/i/m|t/i/n
+|n1|n3|
+|n1||n1
+|n1||n2
+|n2|n5|
+|n2|n6|
+|n2||n4
+== <r><p><q><v>1</v><v>2</v></q><q><v>3</v></q></p><p><q><v>4</v></q></p></r>
+|t/r||
+|t/p/#id|t/p/q/#id|t/p/q/v
+|n1|n1|n1
+|n1|n1|n2
+|n1|n2|n3
+|n2|n3|n4
+== <r><i><a>1</a><b>x</b></i><i><a>two</a><b>y</b></i></r>
+|t/r|
+|t/i/a|t/i/b
+|n1|tx
+|ttwo|ty
+== <r><i><d>2024-03-01</d><b>true</b><b2>x</b2></i><i><d>2024-03-02</d><b>false</b><b2>x</b2></i></r>
+|t/r||
+|t/i/b|t/i/b2|t/i/d
+|ttrue|tx|n45352{m/d/yyyy}
+|tfalse|tx|n45353{m/d/yyyy}
+== <r><i>one<k>1</k>uno</i><i>two</i></r>
+|t/r|||
+|t/i/#id|t/i|t/i/k|t/i/k/#agg
+|n1|tone|n1|n1
+|n1|tuno|n1|
+|n2|ttwo||
+== <r><b>1</b><B>2</B><a>3</a><A>4</A><_c>5</_c><a.b>6</a.b><a-b>7</a-b><a><c>8</c></a></r>
+|t/r||||||||||||||
+|t/_c|t/_c/#agg|t/a.b|t/a.b/#agg|t/a|t/A|t/A/#agg|t/a/c|t/a/c/#agg|t/a-b|t/a-b/#agg|t/b|t/B|t/b/#agg|t/B/#agg
+|n5|n5|n6|n6|n3|n4|n4|||n7|n7|n1|n2|n1|n2
+|n5||n6|||n4||n8|n8|n7||n1|n2||
+== <r><v>a\nb</v><v>a  b</v><v xml:space="preserve"> c </v><v>a\tb</v><v>&#160;d</v></r>
+|t/r|
+|t/v|t/v/@xml:space
+|ta\nb|
+|ta  b|
+|t c |tpreserve
+|ta\tb|
+|t\sd|
+== <r><h><k>1</k><l><m>2</m></l></h><g><v>10</v><v>11</v></g><i><v>20</v></i><i><v>21</v></i></r>
+|t/r||||||
+|t/g/v|t/h/k|t/h/k/#agg|t/h/l/m|t/h/l/m/#agg|t/i/v|t/i/v/#agg
+|n10|n1|n1|n2|n2||
+|n11|n1||n2|||
+||n1||n2||n20|n20
+||n1||n2||n21|n21
+== <r><i a="1" b="2"/><i a="3"/></r>
+|t/r|
+|t/i/@a|t/i/@b
+|n1|n2
+|n3|
+== <r><i><x>1</x></i><j><x>1</x></j><j><x>2</x></j><k><x>1</x></k><k><x>2</x></k><k><x>3</x></k></r>
+|t/r|||||
+|t/i/x|t/i/x/#agg|t/j/x|t/j/x/#agg|t/k/x|t/k/x/#agg
+|n1|n1|n1|n1||
+|n1||n2|n2||
+|n1||||n1|n1
+|n1||||n2|n2
+|n1||||n3|n3
+== <r><p id="1"><c><n>1</n></c><c><n>2</n></c><d><n>3</n></d><d><n>4</n></d></p><p id="2"><d><n>5</n></d></p></r>
+|t/r|||||
+|t/p/#id|t/p/@id|t/p/c/n|t/p/c/n/#agg|t/p/d/n|t/p/d/n/#agg
+|n1|n1|n1|n1||
+|n1|n1|n2|n2||
+|n1|n1|||n3|n3
+|n1|n1|||n4|n4
+|n2|n2|||n5|n5
+== <r a="t"/>
+|t/r
+|t/@a
+|tt
+== <r/>
+|t/r
+== <r><a/></r>
+|t/r
+|t/a
+== <r><i><n>1</n><v>10</v></i></r>
+|t/r|
+|t/i/n|t/i/v
+|n1|n10
+== <r><s><x>1</x><i><v>5</v></i><i><v>6</v></i></s><s><x>2</x><i><v>7</v></i></s></r>
+|t/r||||
+|t/s/#id|t/s/i/v|t/s/i/v/#agg|t/s/x|t/s/x/#agg
+|n1|n5|n5|n1|n1
+|n1|n6|n6|n1|
+|n2|n7|n7|n2|n2
+== <?xml-stylesheet type="text/xsl" href="x.xsl"?><r><a>1</a></r>
+|t/r
+|t/a
+|n1
+== <r xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"><i xsi:nil="true"/><i>5</i><j xsi:type="x">7</j></r>
+|t/r||||
+|t/i|t/i/@xsi:nil|t/j|t/j/#agg|t/j/@xsi:type
+||ttrue|n7|n7|tx
+|n5||n7||tx
+== <r><i><v>1</v></i><i><v>1</v></i><i><v>1</v></i></r>
+|t/r
+|t/i/v
+|n1
+|n1
+|n1
+== <r xmlns:n="u"><n:a>1</n:a><a xmlns="v">2</a></r>
+|t/r|
+|t/a|t/n:a
+|n2|n1
+== <r><v>1e5</v><v>12%</v><v>5 €</v><v>-3</v><v>+4</v><v>1.234,5</v><v>1,234.5</v><v>12345678901234567890</v><v>0.10</v><v>10:30</v><v>10:30:00</v><v>1/2</v></r>
+|t/r
+|t/v
+|n100000
+|n0.12{0%}
+|n5{$#,##0_);[Red]($#,##0)}
+|n-3
+|n4
+|n1234.5{#,##0.00}
+|n1234.5
+|n12345678901234600000
+|n0.1
+|t10:30{@}
+|t10:30:00{@}
+|t1/2{@}
+== <r><v>#N/A</v></r>
+|t/r
+|t/v
+|t#N/A
+== <r><v>=A1</v><v>+x</v><v>=)</v></r>
+|t/r
+|t/v
+|t=A1'
+|t+x
+|t=)'
+== <r><v>1,5</v><v>1.5</v><v>1,50</v><v>1.50</v><v>1e-3</v><v>INF</v><v>NaN</v><v>0x10</v><v>2024-03-01T10:30:00Z</v><v>2024-03-01T10:30:00.5</v><v>2024-3-1</v><v>1.3.24</v><v>März 24</v><v>5%</v><v>1E400</v><v>--5</v><v>1-2</v><v>1.2.3</v><v>00</v><v>-0</v><v>0</v><v>1 000</v><v>$5</v><v>€5</v></r>
+|t/r
+|t/v
+|n1.5
+|n1.5
+|n1.5
+|n1.5
+|n0.001
+|tINF
+|tNaN
+|t0x10
+|n45352.4375{m/d/yyyy h:mm}
+|n45352.437505787{m/d/yyyy h:mm}
+|t2024-3-1{@}
+|t1.3.24{@}
+|tMärz 24{@}
+|n0.05{0%}
+|t1E400{0.00E+00}
+|t--5
+|t1-2{@}
+|t1.2.3{@}
+|n0
+|n0
+|n0
+|t1 000
+|t$5
+|n5{[$€-2] #,##0;[Red]-[$€-2] #,##0}
+== <r><g><t>x</t><v>1</v><v>2</v></g><i><w>3</w></i><i><w>4</w></i></r>
+|t/r|||
+|t/g/t|t/g/v|t/i/w|t/i/w/#agg
+|tx|n1||
+|tx|n2||
+|||n3|n3
+|||n4|n4
+== <r><g><t>5</t><v>1</v><v>2</v></g><i><w>3</w></i><i><w>4</w></i></r>
+|t/r||||
+|t/g/t|t/g/t/#agg|t/g/v|t/i/w|t/i/w/#agg
+|n5|n5|n1||
+|n5||n2||
+||||n3|n3
+||||n4|n4
+== <r><s><g><t>5</t><v>1</v><v>2</v></g><x>9</x></s><s><g><t>6</t><v>3</v></g><x>8</x></s></r>
+|t/r|||||
+|t/s/#id|t/s/g/t|t/s/g/t/#agg|t/s/g/v|t/s/x|t/s/x/#agg
+|n1|n5|n5|n1|n9|n9
+|n1|n5||n2|n9|
+|n2|n6|n6|n3|n8|n8
+== <r><i><v>1</v><v>2</v></i><i><w>5</w></i><i/></r>
+|t/r|||
+|t/i/#id|t/i/v|t/i/w|t/i/w/#agg
+|n1|n1||
+|n1|n2||
+|n2||n5|n5
+|n3|||
+== <r>  <a>1</a>  <a>2</a>  tail </r>
+|t/r|
+|t/#text|t/a
+|ttail|n1
+|ttail|n2
+== <r><i><a>1</a></i><i><a></a></i><i><a>3</a></i><z>7</z></r>
+|t/r|||
+|t/i/a|t/i/a/#agg|t/z|t/z/#agg
+|n1|n1|n7|n7
+|||n7|
+|n3|n3|n7|
+== <r><a>1</a><b>01</b><c>x1</c><a>2</a><d>1,5</d></r>
+|t/r|||||
+|t/a|t/b|t/b/#agg|t/c|t/d|t/d/#agg
+|n1|n1|n1|tx1|n1.5|n1.5
+|n2|n1||tx1|n1.5|
+== <r><i><n>1</n><n>1</n></i><i><n>1</n></i><k>4</k><k>4</k></r>
+|t/r||
+|t/i/#id|t/i/n|t/k
+|n1|n1|
+|n1|n1|
+|n2|n1|
+|||n4
+|||n4
+== <r><v>@y</v></r>
+|t/r
+|t/v
+|t@y
+== <r><v>-x+1</v></r>
+|t/r
+|t/v
+|t-x+1
+== <r><v>1.234</v><v>1,234</v><v>1.234.567</v><v>1,234,567</v><v>1,2,3</v><v>12.345.678,9</v><v>12,345,678.9</v><v>1.23.4</v><v>1 234,5</v><v>5 %</v><v>%5</v><v>EUR 5</v><v>5 EUR</v><v>1,</v><v>+5%</v><v>-5 €</v><v>(5 €)</v><v>1e</v><v>e5</v><v>5e+3</v><v>1'000</v><v>٣</v><v>²</v></r>
+|t/r
+|t/v
+|n1.234
+|n1234
+|n1234567{#,##0}
+|n1234567
+|t1,2,3
+|n12345678.9{#,##0.00}
+|n12345678.9
+|t1.23.4
+|t1 234,5
+|n0.05{0%}
+|n0.05{0%}
+|tEUR 5
+|t5 EUR
+|n1
+|n0.05{0%}
+|n-5{$#,##0_);[Red]($#,##0)}
+|n-5{$#,##0_);[Red]($#,##0)}
+|t1e
+|te5
+|n5000
+|t1'000
+|n3
+|t²
+== <r><v>'5</v></r>
+|t/r
+|t/v
+|t'5'
+== <r><v>-x</v></r>
+|t/r
+|t/v
+|t-x
+== <r><v>(5)</v></r>
+|t/r
+|t/v
+|n-5
+== <r><v>1.000</v></r>
+|t/r
+|t/v
+|n1
+== <r><v>.5</v></r>
+|t/r
+|t/v
+|n0.5
+== <r><v>5.</v></r>
+|t/r
+|t/v
+|n5
+== <r><v>P1D</v></r>
+|t/r
+|t/v
+|tP1D
+== <r><v>2024-03</v></r>
+|t/r
+|t/v
+|t2024-03
+== <r><v>2024-13-01</v></r>
+|t/r
+|t/v
+|t2024-13-01
+== <r><v>1850-01-01</v></r>
+|t/r
+|t/v
+|t1850-01-01
+== <r><v>2024-03-01Z</v></r>
+|t/r
+|t/v
+|n45352{m/d/yyyy}
+== <r><v>TRUE</v></r>
+|t/r
+|t/v
+|tTRUE
+== <r><v>WAHR</v></r>
+|t/r
+|t/v
+|bTRUE
+== <r><v>2024-02-30T10:00:00</v></r>
+|t/r
+|t/v
+|t2024-02-30T10:00:00
+== <r><v>2024-03-01T25:00:00</v></r>
+|t/r
+|t/v
+|t2024-03-01T25:00:00
+== <r><v>1899-12-31</v></r>
+|t/r
+|t/v
+|t1899-12-31
+== <r><v>1900-02-29</v></r>
+|t/r
+|t/v
+|n60{m/d/yyyy}
+== <r><v>9999-12-31</v></r>
+|t/r
+|t/v
+|n2958465{m/d/yyyy}
+== <r><v>10000-01-01</v></r>
+|t/r
+|t/v
+|t10000-01-01
+== <r><v>2024-03-01+02:00</v></r>
+|t/r
+|t/v
+|t2024-03-01+02:00
+== <r><v>2024-03-01T10:30:00+02:00</v></r>
+|t/r
+|t/v
+|t2024-03-01T10:30:00+02:00
+== <r><v>2024-03-01T10:30</v></r>
+|t/r
+|t/v
+|n45352.4375{m/d/yyyy h:mm}
+== <r><v>T10:30:00</v></r>
+|t/r
+|t/v
+|tT10:30:00
+== <r><v>-0001-01-01</v></r>
+|t/r
+|t/v
+|t-0001-01-01
+== <r><h k="1"/><i><v>10</v></i><i><v>20</v></i></r>
+|t/r|||
+|t/h/@k|t/h/@k/#agg|t/i/v|t/i/v/#agg
+|n1|n1|n10|n10
+|n1||n20|n20
+== <r><i>one<k>1</k>uno<k>2</k></i></r>
+|t/r|
+|t/i|t/i/k
+||n1
+||n2
+|tone|
+|tuno|
+== <r><p>5%</p><q>5 €</q><d>2024-03-01</d><t>10:30</t><i><v>1</v></i><i><v>#N/A</v></i></r>
+|t/r||||||
+|t/d|t/i/v|t/p|t/p/#agg|t/q|t/q/#agg|t/t
+|n45352{m/d/yyyy}|n1|n0.05{0%}|n0.05{0%}|n5{$#,##0_);[Red]($#,##0)}|n5{$#,##0_);[Red]($#,##0)}|t10:30{@}
+|n45352{m/d/yyyy}|t#N/A|n0.05{0%}||n5{$#,##0_);[Red]($#,##0)}||t10:30{@}
+== <r><i>one<a>1</a>uno<a>2</a><b k="1"/><b k="2"/></i></r>
+|t/r||
+|t/i|t/i/a|t/i/b/@k
+||n1|
+||n2|
+|||n1
+|||n2
+|tone||
+|tuno||
+== <r><i><v>1</v><w/></i><i><v>2</v><w/></i></r>
+|t/r||
+|t/i/v|t/i/v/#agg|t/i/w
+|n1|n1|
+|n2|n2|
+== <r><i><v/><v/></i><i><v>1</v></i></r>
+|t/r|
+|t/i/#id|t/i/v
+|n1|
+|n1|
+|n2|n1
+== <r><h k="1" m="2"><j n="3"/></h><i><v>10</v></i><i><v>20</v></i></r>
+|t/r|||||||
+|t/h/@k|t/h/@k/#agg|t/h/@m|t/h/@m/#agg|t/h/j/@n|t/h/j/@n/#agg|t/i/v|t/i/v/#agg
+|n1|n1|n2|n2|n3|n3|n10|n10
+|n1||n2||n3||n20|n20
+== <r><i><h k="1"/><v>10</v></i><i><h k="4"/><v>20</v></i></r>
+|t/r|||
+|t/i/h/@k|t/i/h/@k/#agg|t/i/v|t/i/v/#agg
+|n1|n1|n10|n10
+|n4|n4|n20|n20

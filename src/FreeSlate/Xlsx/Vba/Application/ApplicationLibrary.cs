@@ -17,7 +17,9 @@ static partial class OfficeLibrary
         l.Refuses("COMAddIn, ContactCard, CustomTaskPane, DataPrivacyOptions, EncryptionProvider, LabelInfo, MetaProperties, MetaProperty, ODSOColumn, ODSOColumns, ODSOFilter, ODSOFilters, OfficeDataSourceObject, Permission, PickerDialog, "
             + "PickerField, PickerFields, PickerProperties, PickerProperty, PickerResult, PickerResults, PolicyItem, SensitivityLabel, SensitivityLabelInitInfo, SensitivityLabelPolicy, ServerPolicy, UserPermission, WorkflowTask, "
             + "WorkflowTasks, WorkflowTemplate, WorkflowTemplates", "needs a server or a program beside Excel");
-        l.Refuses("DocumentInspector, DocumentInspectors, Signature, SignatureInfo, SignatureProvider, SignatureSet, SignatureSetup", "is not done here");
+        l.Refuses("SignatureProvider, UserPermission", "is not done here");
+        l.Add(DocumentInspectorsObject.Described, DocumentInspectorObject.Described, PermissionObject.Described, SignatureSetObject.Described, SignatureObject.Described, SignatureSetupObject.Described,
+            SignatureInfoObject.Described);
         l.Add(XmlPartsObject.Described, XmlPartObject.Described, XmlNodesObject.Described, XmlNodeObject.Described, XmlPrefixesObject.Described, XmlPrefixObject.Described, XmlErrorsObject.Described, XmlErrorObject.Described,
             CustomXmlSchemasObject.Described, CustomXmlSchemaObject.Described);
         l.Add(ComAddInsObject.Described, LanguageSettingsObject.Described, WebPageFontsObject.Described, WebPageFontObject.Described, NewFileObject.Described, AssistanceObject.Described, AssistantObject.Described);
@@ -41,7 +43,8 @@ static partial class ExcelLibrary
         l.Add(DialogSheetObject.Described, DialogFrameObject.Described, ModuleObject.Described);
         l.Refuses("DialogSheets, DialogSheetView, FileExportConverter, Mailer, Modules, ModuleView, ODBCError, OLEDBError, ProtectedViewWindow, RoutingSlip, SmartTag, SmartTagAction, SmartTagActions, "
             + "SmartTagRecognizer, SmartTags, SmartTagOptions, TreeviewControl, UserAccess", "belongs to older versions of Excel");
-        l.Refuses("PublishedDoc, PublishedDocs, Research, ServerViewableItems", "is not done here");
+        l.Refuses("PublishedDoc, PublishedDocs, ServerViewableItems", "is not done here");
+        l.Add(ResearchObject.Described);
         l.Add(AllowEditRangesObject.Described, AllowEditRangeObject.Described, UserAccessListObject.Described, PublishObjectsObject.Described, PublishObjectObject.Described, CustomViewsObject.Described, CustomViewObject.Described);
     }
 }

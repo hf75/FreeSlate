@@ -37,6 +37,9 @@ sealed class ChangeLog
 
         public string User => (string?)Header.Attribute("userName") ?? "";
 
+        /// <summary>What a save is known by, also in copies of the workbook.</summary>
+        public string Id => (string?)Header.Attribute("guid") ?? "";
+
         /// <summary>When the workbook was saved, by the clock of the machine that saved it (the file names no time zone).</summary>
         public readonly DateTime Time = DateTime.TryParse((string?)header.Attribute("dateTime"), CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind, out var time) ? time : default;
 
@@ -171,6 +174,28 @@ sealed class ChangeLog
                 parts[links] = null;
             PackageParts.Remove(package, parts, book, link);
         }
+    }
+
+    /// <summary>For how many days changes are kept.</summary>
+    public int Days
+    {
+        get => int.TryParse((string?)Root.Attribute("preserveHistory"), NumberStyles.None, CultureInfo.InvariantCulture, out var days) ? days : 30;
+        set => Root.SetAttributeValue("preserveHistory", value == 30 ? null : value);
+    }
+
+    /// <summary>Takes out what was saved before a time, with its logs; the last save stays (measured). How many are gone.</summary>
+    public int Forget(OpcPackage package, Dictionary<string, byte[]?> parts, DateTime before)
+    {
+        var old = Saves.SkipLast(1).Where(s => s.Time < before).ToList();
+        foreach (var save in old)
+        {
+            save.Header.Remove();
+            Saves.Remove(save);
+            if (save.Part != null && package.Relationships(Part).FirstOrDefault(r => !r.External && string.Equals(r.Target, save.Part, StringComparison.OrdinalIgnoreCase)) is { } link)
+                PackageParts.Remove(package, parts, Part, link);
+        }
+        WriteHeaders(parts);
+        return old.Count;
     }
 
     static Relationship? UsersLink(OpcPackage package, string book) => package.Relationships(book).FirstOrDefault(r => r.Is("usernames") && !r.External && package.Exists(r.Target));

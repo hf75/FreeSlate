@@ -1,0 +1,408 @@
+forecast	A1	General		Month
+forecast	B1	General		Sold
+forecast	C1	General		Schätzer(Sold)
+forecast	D1	General		Untere Konfidenzgrenze(Sold)
+forecast	E1	General		Obere Konfidenzgrenze(Sold)
+forecast	G1	General		Statistik
+forecast	H1	General		Wert
+forecast	A2	m/d/yyyy		45292
+forecast	B2	General		10
+forecast	G2	General		Alpha
+forecast	H2	#,##0.00	FORECAST.ETS.STAT($B$2:$B$13,$A$2:$A$13,1,1,1)	0.251
+forecast	A3	m/d/yyyy		45323
+forecast	B3	General		14
+forecast	G3	General		Beta
+forecast	H3	#,##0.00	FORECAST.ETS.STAT($B$2:$B$13,$A$2:$A$13,2,1,1)	1E-3
+forecast	A4	m/d/yyyy		45352
+forecast	B4	General		19
+forecast	G4	General		Gamma
+forecast	H4	#,##0.00	FORECAST.ETS.STAT($B$2:$B$13,$A$2:$A$13,3,1,1)	1E-3
+forecast	A5	m/d/yyyy		45383
+forecast	B5	General		13
+forecast	G5	General		MASE
+forecast	H5	#,##0.00	FORECAST.ETS.STAT($B$2:$B$13,$A$2:$A$13,4,1,1)	0.14476514402560536
+forecast	A6	m/d/yyyy		45413
+forecast	B6	General		12
+forecast	G6	General		SMAPE
+forecast	H6	#,##0.00	FORECAST.ETS.STAT($B$2:$B$13,$A$2:$A$13,5,1,1)	3.5871214607588506E-2
+forecast	A7	m/d/yyyy		45444
+forecast	B7	General		16
+forecast	G7	General		MAE
+forecast	H7	#,##0.00	FORECAST.ETS.STAT($B$2:$B$13,$A$2:$A$13,6,1,1)	0.68246425040642533
+forecast	A8	m/d/yyyy		45474
+forecast	B8	General		22
+forecast	G8	General		RMSE
+forecast	H8	#,##0.00	FORECAST.ETS.STAT($B$2:$B$13,$A$2:$A$13,7,1,1)	0.75122811851510252
+forecast	A9	m/d/yyyy		45505
+forecast	B9	General		15
+forecast	A10	m/d/yyyy		45536
+forecast	B10	General		14
+forecast	A11	m/d/yyyy		45566
+forecast	B11	General		19
+forecast	A12	m/d/yyyy		45597
+forecast	B12	General		25
+forecast	A13	m/d/yyyy		45627
+forecast	B13	General		17
+forecast	C13	General		17
+forecast	D13	0.00		17
+forecast	E13	0.00		17
+forecast	A14	m/d/yyyy		45658
+forecast	C14	General	FORECAST.ETS(A14,$B$2:$B$13,$A$2:$A$13,1,1)	16.664289762556106
+forecast	D14	0.00	C14-FORECAST.ETS.CONFINT(A14,$B$2:$B$13,$A$2:$A$13,0.95,1,1)	15.611673087459824
+forecast	E14	0.00	C14+FORECAST.ETS.CONFINT(A14,$B$2:$B$13,$A$2:$A$13,0.95,1,1)	17.716906437652387
+forecast	A15	m/d/yyyy		45689
+forecast	C15	General	FORECAST.ETS(A15,$B$2:$B$13,$A$2:$A$13,1,1)	20.949638985926626
+forecast	D15	0.00	C15-FORECAST.ETS.CONFINT(A15,$B$2:$B$13,$A$2:$A$13,0.95,1,1)	19.864114036832376
+forecast	E15	0.00	C15+FORECAST.ETS.CONFINT(A15,$B$2:$B$13,$A$2:$A$13,0.95,1,1)	22.035163935020876
+forecast	A16	m/d/yyyy		45717
+forecast	C16	General	FORECAST.ETS(A16,$B$2:$B$13,$A$2:$A$13,1,1)	26.477391731895434
+forecast	D16	0.00	C16-FORECAST.ETS.CONFINT(A16,$B$2:$B$13,$A$2:$A$13,0.95,1,1)	25.359676872701435
+forecast	E16	0.00	C16+FORECAST.ETS.CONFINT(A16,$B$2:$B$13,$A$2:$A$13,0.95,1,1)	27.595106591089433
+forecast	A17	m/d/yyyy		45748
+forecast	C17	General	FORECAST.ETS(A17,$B$2:$B$13,$A$2:$A$13,1,1)	20.20554802861837
+forecast	D17	0.00	C17-FORECAST.ETS.CONFINT(A17,$B$2:$B$13,$A$2:$A$13,0.95,1,1)	19.056300294330654
+forecast	E17	0.00	C17+FORECAST.ETS.CONFINT(A17,$B$2:$B$13,$A$2:$A$13,0.95,1,1)	21.354795762906086
+fore-days	A1	General		Day
+fore-days	B1	General		Sold
+fore-days	C1	General		Schätzer(Sold)
+fore-days	D1	General		Untere Konfidenzgrenze(Sold)
+fore-days	E1	General		Obere Konfidenzgrenze(Sold)
+fore-days	A2	General		1
+fore-days	B2	General		20
+fore-days	A3	General		2
+fore-days	B3	General		23.25
+fore-days	A4	General		3
+fore-days	B4	General		26.5
+fore-days	A5	General		4
+fore-days	B5	General		29.75
+fore-days	A6	General		5
+fore-days	B6	General		33
+fore-days	A7	General		6
+fore-days	B7	General		36.25
+fore-days	A8	General		7
+fore-days	B8	General		39.5
+fore-days	A9	General		8
+fore-days	B9	General		21.75
+fore-days	A10	General		9
+fore-days	B10	General		25
+fore-days	A11	General		10
+fore-days	B11	General		28.25
+fore-days	A12	General		11
+fore-days	B12	General		31.5
+fore-days	A13	General		12
+fore-days	B13	General		34.75
+fore-days	A14	General		13
+fore-days	B14	General		38
+fore-days	A15	General		14
+fore-days	B15	General		41.25
+fore-days	A16	General		15
+fore-days	B16	General		23.5
+fore-days	A17	General		16
+fore-days	B17	General		26.75
+fore-days	A18	General		17
+fore-days	B18	General		30
+fore-days	A19	General		18
+fore-days	B19	General		33.25
+fore-days	A20	General		19
+fore-days	B20	General		36.5
+fore-days	A21	General		20
+fore-days	B21	General		39.75
+fore-days	A22	General		21
+fore-days	B22	General		43
+fore-days	A23	General		22
+fore-days	B23	General		25.25
+fore-days	A24	General		23
+fore-days	B24	General		28.5
+fore-days	A25	General		24
+fore-days	B25	General		31.75
+fore-days	A26	General		25
+fore-days	B26	General		35
+fore-days	A27	General		26
+fore-days	B27	General		38.25
+fore-days	A28	General		27
+fore-days	B28	General		41.5
+fore-days	A29	General		28
+fore-days	B29	General		44.75
+fore-days	A30	General		29
+fore-days	B30	General		27
+fore-days	A31	General		30
+fore-days	B31	General		30.25
+fore-days	C31	General		30.25
+fore-days	D31	0.00		30.25
+fore-days	E31	0.00		30.25
+fore-months	A1	General		Zeitachse
+fore-months	B1	General		Werte
+fore-months	C1	General		Schätzer
+fore-months	D1	General		Untere Konfidenzgrenze
+fore-months	E1	General		Obere Konfidenzgrenze
+fore-months	A2	m/d/yyyy		44927
+fore-months	B2	General		20
+fore-months	A3	m/d/yyyy		44958
+fore-months	B3	General		23.25
+fore-months	A4	m/d/yyyy		44986
+fore-months	B4	General		26.5
+fore-months	A5	m/d/yyyy		45017
+fore-months	B5	General		29.75
+fore-months	A6	m/d/yyyy		45047
+fore-months	B6	General		33
+fore-months	A7	m/d/yyyy		45078
+fore-months	B7	General		36.25
+fore-months	A8	m/d/yyyy		45108
+fore-months	B8	General		39.5
+fore-months	A9	m/d/yyyy		45139
+fore-months	B9	General		21.75
+fore-months	A10	m/d/yyyy		45170
+fore-months	B10	General		25
+fore-months	A11	m/d/yyyy		45200
+fore-months	B11	General		28.25
+fore-months	A12	m/d/yyyy		45231
+fore-months	B12	General		31.5
+fore-months	A13	m/d/yyyy		45261
+fore-months	B13	General		34.75
+fore-months	A14	m/d/yyyy		45292
+fore-months	B14	General		38
+fore-months	A15	m/d/yyyy		45323
+fore-months	B15	General		41.25
+fore-months	A16	m/d/yyyy		45352
+fore-months	B16	General		23.5
+fore-months	A17	m/d/yyyy		45383
+fore-months	B17	General		26.75
+fore-months	A18	m/d/yyyy		45413
+fore-months	B18	General		30
+fore-months	A19	m/d/yyyy		45444
+fore-months	B19	General		33.25
+fore-months	C19	General		33.25
+fore-months	D19	0.00		33.25
+fore-months	E19	0.00		33.25
+fore-early	A1	General		Day
+fore-early	B1	General		Sold
+fore-early	C1	General		Schätzer(Sold)
+fore-early	D1	General		Konfidenzintervall(Sold)
+fore-early	G1	General		Statistik
+fore-early	H1	General		Wert
+fore-early	A2	General		1
+fore-early	B2	General		20
+fore-early	G2	General		Alpha
+fore-early	H2	#,##0.00	FORECAST.ETS.STAT($B$2:$B$21,$A$2:$A$21,1,7,0)	0.751
+fore-early	A3	General		2
+fore-early	B3	General		23.25
+fore-early	G3	General		Beta
+fore-early	H3	#,##0.00	FORECAST.ETS.STAT($B$2:$B$21,$A$2:$A$21,2,7,0)	1E-3
+fore-early	A4	General		3
+fore-early	B4	General		26.5
+fore-early	G4	General		Gamma
+fore-early	H4	#,##0.00	FORECAST.ETS.STAT($B$2:$B$21,$A$2:$A$21,3,7,0)	1E-3
+fore-early	A5	General		4
+fore-early	B5	General		29.75
+fore-early	G5	General		MASE
+fore-early	H5	#,##0.00	FORECAST.ETS.STAT($B$2:$B$21,$A$2:$A$21,4,7,0)	0
+fore-early	A6	General		5
+fore-early	B6	General		33
+fore-early	G6	General		SMAPE
+fore-early	H6	#,##0.00	FORECAST.ETS.STAT($B$2:$B$21,$A$2:$A$21,5,7,0)	0
+fore-early	A7	General		6
+fore-early	B7	General		36.25
+fore-early	G7	General		MAE
+fore-early	H7	#,##0.00	FORECAST.ETS.STAT($B$2:$B$21,$A$2:$A$21,6,7,0)	0
+fore-early	A8	General		7
+fore-early	B8	General		39.5
+fore-early	G8	General		RMSE
+fore-early	H8	#,##0.00	FORECAST.ETS.STAT($B$2:$B$21,$A$2:$A$21,7,7,0)	0
+fore-early	A9	General		8
+fore-early	B9	General		21.75
+fore-early	A10	General		9
+fore-early	B10	General		25
+fore-early	A11	General		10
+fore-early	B11	General		28.25
+fore-early	A12	General		11
+fore-early	B12	General		31.5
+fore-early	A13	General		12
+fore-early	B13	General		34.75
+fore-early	A14	General		13
+fore-early	B14	General		38
+fore-early	A15	General		14
+fore-early	B15	General		41.25
+fore-early	A16	General		15
+fore-early	B16	General		23.5
+fore-early	A17	General		16
+fore-early	B17	General		26.75
+fore-early	A18	General		17
+fore-early	B18	General		30
+fore-early	A19	General		18
+fore-early	B19	General		33.25
+fore-early	A20	General		19
+fore-early	B20	General		36.5
+fore-early	A21	General		20
+fore-early	B21	General		39.75
+fore-early	A22	General		21
+fore-early	B22	General		43
+fore-early	C22	General	FORECAST.ETS(A22,$B$2:$B$21,$A$2:$A$21,7,0)	43
+fore-early	D22	General	FORECAST.ETS.CONFINT(A22,$B$2:$B$21,$A$2:$A$21,0.9,7,0)	0
+fore-early	A23	General		22
+fore-early	B23	General		25.25
+fore-early	C23	General	FORECAST.ETS(A23,$B$2:$B$21,$A$2:$A$21,7,0)	25.25
+fore-early	D23	General	FORECAST.ETS.CONFINT(A23,$B$2:$B$21,$A$2:$A$21,0.9,7,0)	0
+fore-early	A24	General		23
+fore-early	B24	General		28.5
+fore-early	C24	General	FORECAST.ETS(A24,$B$2:$B$21,$A$2:$A$21,7,0)	28.5
+fore-early	D24	General	FORECAST.ETS.CONFINT(A24,$B$2:$B$21,$A$2:$A$21,0.9,7,0)	0
+fore-early	A25	General		24
+fore-early	B25	General		31.75
+fore-early	C25	General	FORECAST.ETS(A25,$B$2:$B$21,$A$2:$A$21,7,0)	31.75
+fore-early	D25	General	FORECAST.ETS.CONFINT(A25,$B$2:$B$21,$A$2:$A$21,0.9,7,0)	0
+fore-early	A26	General		25
+fore-early	C26	General	FORECAST.ETS(A26,$B$2:$B$21,$A$2:$A$21,7,0)	35
+fore-early	D26	General	FORECAST.ETS.CONFINT(A26,$B$2:$B$21,$A$2:$A$21,0.9,7,0)	0
+fore-early	A27	General		26
+fore-early	C27	General	FORECAST.ETS(A27,$B$2:$B$21,$A$2:$A$21,7,0)	38.25
+fore-early	D27	General	FORECAST.ETS.CONFINT(A27,$B$2:$B$21,$A$2:$A$21,0.9,7,0)	0
+fore-early	A28	General		27
+fore-early	C28	General	FORECAST.ETS(A28,$B$2:$B$21,$A$2:$A$21,7,0)	41.5
+fore-early	D28	General	FORECAST.ETS.CONFINT(A28,$B$2:$B$21,$A$2:$A$21,0.9,7,0)	0
+fore-early	A29	General		28
+fore-early	C29	General	FORECAST.ETS(A29,$B$2:$B$21,$A$2:$A$21,7,0)	44.75
+fore-early	D29	General	FORECAST.ETS.CONFINT(A29,$B$2:$B$21,$A$2:$A$21,0.9,7,0)	0
+fore-early	A30	General		29
+fore-early	C30	General	FORECAST.ETS(A30,$B$2:$B$21,$A$2:$A$21,7,0)	27
+fore-early	D30	General	FORECAST.ETS.CONFINT(A30,$B$2:$B$21,$A$2:$A$21,0.9,7,0)	0
+fore-early	A31	General		30
+fore-early	C31	General	FORECAST.ETS(A31,$B$2:$B$21,$A$2:$A$21,7,0)	30.25
+fore-early	D31	General	FORECAST.ETS.CONFINT(A31,$B$2:$B$21,$A$2:$A$21,0.9,7,0)	0
+fore-twice	A1	General		Day
+fore-twice	B1	General		Sold
+fore-twice	C1	General		Schätzer(Sold)
+fore-twice	D1	General		Untere Konfidenzgrenze(Sold)
+fore-twice	E1	General		Obere Konfidenzgrenze(Sold)
+fore-twice	A2	0.0		1
+fore-twice	B2	#,##0.000		24
+fore-twice	A3	0.0		2
+fore-twice	B3	#,##0.000		57
+fore-twice	A4	0.0		3
+fore-twice	B4	#,##0.000		20
+fore-twice	A5	0.0		4
+fore-twice	B5	#,##0.000		27
+fore-twice	A6	0.0		5
+fore-twice	B6	#,##0.000		31
+fore-twice	A7	0.0		6
+fore-twice	B7	#,##0.000		0
+fore-twice	A8	0.0		7
+fore-twice	B8	#,##0.000		29
+fore-twice	A9	0.0		8
+fore-twice	B9	#,##0.000		33
+fore-twice	A10	0.0		9
+fore-twice	B10	#,##0.000		28
+fore-twice	A11	0.0		10
+fore-twice	B11	#,##0.000		32
+fore-twice	A12	0.0		11
+fore-twice	B12	#,##0.000		36
+fore-twice	A13	0.0		12
+fore-twice	B13	#,##0.000		31
+fore-twice	A14	0.0		13
+fore-twice	B14	#,##0.000		35
+fore-twice	A15	0.0		14
+fore-twice	B15	#,##0.000		39
+fore-twice	C15	#,##0.000		39
+fore-twice	D15	#,##0.000		39
+fore-twice	E15	#,##0.000		39
+fore-twice	A16	0.0		15
+fore-twice	C16	#,##0.000	FORECAST.ETS(A16,$B$2:$B$15,$A$2:$A$15,1,0)	17.784154290417625
+fore-twice	D16	#,##0.000	C16-FORECAST.ETS.CONFINT(A16,$B$2:$B$15,$A$2:$A$15,0.95,1,0)	-1.72071704719108
+fore-twice	E16	#,##0.000	C16+FORECAST.ETS.CONFINT(A16,$B$2:$B$15,$A$2:$A$15,0.95,1,0)	37.28902562802633
+fore-twice	A17	0.0		16
+fore-twice	C17	#,##0.000	FORECAST.ETS(A17,$B$2:$B$15,$A$2:$A$15,1,0)	32.053366205437236
+fore-twice	D17	#,##0.000	C17-FORECAST.ETS.CONFINT(A17,$B$2:$B$15,$A$2:$A$15,0.95,1,0)	12.391827029884954
+fore-twice	E17	#,##0.000	C17+FORECAST.ETS.CONFINT(A17,$B$2:$B$15,$A$2:$A$15,0.95,1,0)	51.714905380989521
+fore-twice	A18	0.0		17
+fore-twice	C18	#,##0.000	FORECAST.ETS(A18,$B$2:$B$15,$A$2:$A$15,1,0)	45.154492421599215
+fore-twice	D18	#,##0.000	C18-FORECAST.ETS.CONFINT(A18,$B$2:$B$15,$A$2:$A$15,0.95,1,0)	25.335076390636342
+fore-twice	E18	#,##0.000	C18+FORECAST.ETS.CONFINT(A18,$B$2:$B$15,$A$2:$A$15,0.95,1,0)	64.973908452562085
+fore-twice	A19	0.0		18
+fore-twice	C19	#,##0.000	FORECAST.ETS(A19,$B$2:$B$15,$A$2:$A$15,1,0)	18.807155982541758
+fore-twice	D19	#,##0.000	C19-FORECAST.ETS.CONFINT(A19,$B$2:$B$15,$A$2:$A$15,0.95,1,0)	-1.1738021503417038
+fore-twice	E19	#,##0.000	C19+FORECAST.ETS.CONFINT(A19,$B$2:$B$15,$A$2:$A$15,0.95,1,0)	38.788114115425216
+fore-across	A1	General		When
+fore-across	B1	General		Sold (net)
+fore-across	C1	General		Schätzer(Sold (net))
+fore-across	D1	General		Untere Konfidenzgrenze(Sold (net))
+fore-across	E1	General		Obere Konfidenzgrenze(Sold (net))
+fore-across	G1	General		Statistik
+fore-across	H1	General		Wert
+fore-across	A2	m/d/yyyy		45298
+fore-across	B2	General		23.142857142857142
+fore-across	G2	General		Alpha
+fore-across	H2	#,##0.00	FORECAST.ETS.STAT($B$2:$B$9,$A$2:$A$9,1,1,1)	0.1
+fore-across	A3	m/d/yyyy		45305
+fore-across	B3	General		26.285714285714285
+fore-across	G3	General		Beta
+fore-across	H3	#,##0.00	FORECAST.ETS.STAT($B$2:$B$9,$A$2:$A$9,2,1,1)	1E-3
+fore-across	A4	m/d/yyyy		45312
+fore-across	B4	General		29.428571428571427
+fore-across	G4	General		Gamma
+fore-across	H4	#,##0.00	FORECAST.ETS.STAT($B$2:$B$9,$A$2:$A$9,3,1,1)	2.2204460492503131E-16
+fore-across	A5	m/d/yyyy		45319
+fore-across	B5	General		20.571428571428573
+fore-across	G5	General		MASE
+fore-across	H5	#,##0.00	FORECAST.ETS.STAT($B$2:$B$9,$A$2:$A$9,4,1,1)	0.65990170309203011
+fore-across	A6	m/d/yyyy		45326
+fore-across	B6	General		23.714285714285715
+fore-across	G6	General		SMAPE
+fore-across	H6	#,##0.00	FORECAST.ETS.STAT($B$2:$B$9,$A$2:$A$9,5,1,1)	0.12590932866467178
+fore-across	A7	m/d/yyyy		45333
+fore-across	B7	General		26.857142857142858
+fore-across	G7	General		MAE
+fore-across	H7	#,##0.00	FORECAST.ETS.STAT($B$2:$B$9,$A$2:$A$9,6,1,1)	3.1513673168068372
+fore-across	A8	m/d/yyyy		45340
+fore-across	B8	General		30
+fore-across	G8	General		RMSE
+fore-across	H8	#,##0.00	FORECAST.ETS.STAT($B$2:$B$9,$A$2:$A$9,7,1,1)	3.7961357760622989
+fore-across	A9	m/d/yyyy		45347
+fore-across	B9	General		21.142857142857142
+fore-across	C9	General		21.142857142857142
+fore-across	D9	0.00		21.142857142857142
+fore-across	E9	0.00		21.142857142857142
+fore-across	A10	m/d/yyyy		45354
+fore-across	B10	General		24.285714285714285
+fore-across	C10	General	FORECAST.ETS(A10,$B$2:$B$9,$A$2:$A$9,1,1)	24.318287816831372
+fore-across	D10	0.00	C10-FORECAST.ETS.CONFINT(A10,$B$2:$B$9,$A$2:$A$9,0.95,1,1)	16.877998415325258
+fore-across	E10	0.00	C10+FORECAST.ETS.CONFINT(A10,$B$2:$B$9,$A$2:$A$9,0.95,1,1)	31.758577218337486
+fore-across	A11	m/d/yyyy		45361
+fore-across	B11	General		27.428571428571427
+fore-across	C11	General	FORECAST.ETS(A11,$B$2:$B$9,$A$2:$A$9,1,1)	24.329461326314643
+fore-across	D11	0.00	C11-FORECAST.ETS.CONFINT(A11,$B$2:$B$9,$A$2:$A$9,0.95,1,1)	16.851319018152285
+fore-across	E11	0.00	C11+FORECAST.ETS.CONFINT(A11,$B$2:$B$9,$A$2:$A$9,0.95,1,1)	31.807603634477001
+fore-across	A12	m/d/yyyy		45368
+fore-across	B12	General		30.571428571428573
+fore-across	C12	General	FORECAST.ETS(A12,$B$2:$B$9,$A$2:$A$9,1,1)	24.340634835797911
+fore-across	D12	0.00	C12-FORECAST.ETS.CONFINT(A12,$B$2:$B$9,$A$2:$A$9,0.95,1,1)	16.824082698076371
+fore-across	E12	0.00	C12+FORECAST.ETS.CONFINT(A12,$B$2:$B$9,$A$2:$A$9,0.95,1,1)	31.85718697351945
+fore-across	A13	m/d/yyyy		45375
+fore-across	B13	General		21.714285714285715
+fore-across	C13	General	FORECAST.ETS(A13,$B$2:$B$9,$A$2:$A$9,1,1)	24.351808345281178
+fore-across	D13	0.00	C13-FORECAST.ETS.CONFINT(A13,$B$2:$B$9,$A$2:$A$9,0.95,1,1)	16.796290621931426
+fore-across	E13	0.00	C13+FORECAST.ETS.CONFINT(A13,$B$2:$B$9,$A$2:$A$9,0.95,1,1)	31.90732606863093
+fore-across	A14	m/d/yyyy		45382
+fore-across	B14	General		24.857142857142858
+fore-across	C14	General	FORECAST.ETS(A14,$B$2:$B$9,$A$2:$A$9,1,1)	24.362981854764445
+fore-across	D14	0.00	C14-FORECAST.ETS.CONFINT(A14,$B$2:$B$9,$A$2:$A$9,0.95,1,1)	16.767944054776983
+fore-across	E14	0.00	C14+FORECAST.ETS.CONFINT(A14,$B$2:$B$9,$A$2:$A$9,0.95,1,1)	31.958019654751908
+fore-across	A15	m/d/yyyy		45389
+fore-across	B15	General		28
+fore-across	C15	General	FORECAST.ETS(A15,$B$2:$B$9,$A$2:$A$9,1,1)	24.374155364247716
+fore-across	D15	0.00	C15-FORECAST.ETS.CONFINT(A15,$B$2:$B$9,$A$2:$A$9,0.95,1,1)	16.739044356472014
+fore-across	E15	0.00	C15+FORECAST.ETS.CONFINT(A15,$B$2:$B$9,$A$2:$A$9,0.95,1,1)	32.009266372023419
+fore-across	A16	m/d/yyyy		45396
+fore-across	C16	General	FORECAST.ETS(A16,$B$2:$B$9,$A$2:$A$9,1,1)	24.385328873730984
+fore-across	D16	0.00	C16-FORECAST.ETS.CONFINT(A16,$B$2:$B$9,$A$2:$A$9,0.95,1,1)	16.709592978253418
+fore-across	E16	0.00	C16+FORECAST.ETS.CONFINT(A16,$B$2:$B$9,$A$2:$A$9,0.95,1,1)	32.061064769208549
+fore-across	A17	m/d/yyyy		45403
+fore-across	C17	General	FORECAST.ETS(A17,$B$2:$B$9,$A$2:$A$9,1,1)	24.396502383214251
+fore-across	D17	0.00	C17-FORECAST.ETS.CONFINT(A17,$B$2:$B$9,$A$2:$A$9,0.95,1,1)	16.679591459324669
+fore-across	E17	0.00	C17+FORECAST.ETS.CONFINT(A17,$B$2:$B$9,$A$2:$A$9,0.95,1,1)	32.113413307103833
+fore-across	A18	m/d/yyyy		45410
+fore-across	C18	General	FORECAST.ETS(A18,$B$2:$B$9,$A$2:$A$9,1,1)	24.407675892697522
+fore-across	D18	0.00	C18-FORECAST.ETS.CONFINT(A18,$B$2:$B$9,$A$2:$A$9,0.95,1,1)	16.649041423459959
+fore-across	E18	0.00	C18+FORECAST.ETS.CONFINT(A18,$B$2:$B$9,$A$2:$A$9,0.95,1,1)	32.166310361935089
+fore-across	A19	m/d/yyyy		45413
+fore-across	C19	General	FORECAST.ETS(A19,$B$2:$B$9,$A$2:$A$9,1,1)	24.412464539618924
+fore-across	D19	0.00	C19-FORECAST.ETS.CONFINT(A19,$B$2:$B$9,$A$2:$A$9,0.95,1,1)	16.635686069182306
+fore-across	E19	0.00	C19+FORECAST.ETS.CONFINT(A19,$B$2:$B$9,$A$2:$A$9,0.95,1,1)	32.189243010055542

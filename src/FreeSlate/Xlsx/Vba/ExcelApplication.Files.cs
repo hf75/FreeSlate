@@ -1,10 +1,12 @@
 using System.Globalization;
 using System.Security;
+using System.Xml.Linq;
 using FreeSlate.Fonts;
 using FreeSlate.Opc;
 using FreeSlate.Vba;
 using FreeSlate.Vba.Library;
 using FreeSlate.Xlsx.Vba;
+using FreeSlate.Xlsx.XmlData;
 
 namespace FreeSlate.Xlsx;
 
@@ -20,7 +22,10 @@ public sealed partial class ExcelApplication
     ];
 
     /// <summary>The number of the format a file with a name has, for one Excel opens; that of a text for any other name.</summary>
-    static int FormatOf(string path) => EndingOf(path) is { Length: > 0 } ending && formats.FirstOrDefault(f => f.Ending == ending) is { Ending: not null } known ? known.Number : -4158;
+    static int FormatOf(string path) => EndingOf(path) == XmlEnding ? 51 : EndingOf(path) is { Length: > 0 } ending && formats.FirstOrDefault(f => f.Ending == ending) is { Ending: not null } known ? known.Number : -4158;
+
+    /// <summary>The ending of a file that is an XML document, which is laid out flat on a sheet.</summary>
+    const string XmlEnding = ".xml";
 
     static string EndingOf(string path)
     {
@@ -171,9 +176,49 @@ public sealed partial class ExcelApplication
                 options = options with { Separator = separator, TabDelimited = false };
         }
         var book = Read(path, a.Text(4), options, "Open");
-        var known = await OpenedAsync(book, path, shows, isReadOnly: a.Flag(2, false));
+        var known = await OpenedAsync(book, path, shows, isReadOnly: a.Flag(2, false) || EndingOf(path) == XmlEnding);
         known.HasPassword = a.Text(4) is { Length: > 0 } && IsProtected(path);
         return book;
+    }
+
+    /// <summary>Workbooks.OpenXML: an XML document laid out flat on a sheet, as a table that is bound to a map of it, or with the map alone.</summary>
+    internal async ValueTask<Workbook> OpenXmlAsync(VbaArguments a)
+    {
+        var path = PathOf(a, a[0].ToText());
+        // xlXmlLoadPromptUser, xlXmlLoadOpenXml, xlXmlLoadImportToList, xlXmlLoadMapXml
+        var option = a.Count > 2 ? a.Whole(2, 1) : 1;
+        if (option is 0 or 1)
+        {
+            if (opened.Find(o => string.Equals(o.Book.FileName, path, StringComparison.OrdinalIgnoreCase)) is { } there)
+            {
+                await ActivateAsync(there.Book);
+                return there.Book;
+            }
+            var book = Read(path, null, null, "OpenXML");
+            await OpenedAsync(book, path, isReadOnly: EndingOf(path) == XmlEnding);
+            return book;
+        }
+        if (option is not (2 or 3))
+            throw ExcelErrors.MethodFailed("OpenXML", "Workbooks");
+        Workbook made;
+        try
+        {
+            var root = XmlText.Read(BytesOf(FilesNeeded(), path));
+            made = Workbook.Create(Workbook.SheetWord(Culture) + "1");
+            made.Culture = Culture;
+            if (option == 2)
+                XmlImporter.New(made.Sheets[0], default, root);
+            else
+                made.XmlMaps.Add(root.ToString());
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException or FormatException or InvalidOperationException or InvalidDataException)
+        {
+            throw ExcelErrors.Failed($"The file cannot be opened: {e.Message}");
+        }
+        await AddAsync(made, 51);
+        made.Saved = false;
+        Find(made).IsReadOnly = option == 3;
+        return made;
     }
 
     /// <summary>GetObject with a file: the workbook, which stays behind the others in a hidden window; null for a file that is none, or not there.</summary>
@@ -367,6 +412,15 @@ public sealed partial class ExcelApplication
         // A workbook is known by its first bytes, whatever the name says.
         if (!IsText(path) || bytes is [(byte)'P', (byte)'K', 3, 4, ..] or [0xD0, 0xCF, 0x11, 0xE0, ..])
             return Workbook.Open(bytes, password, Fonts);
+        if (EndingOf(path) == XmlEnding)
+        {
+            var root = XmlText.Read(bytes);
+            if (root.Name == XName.Get("Workbook", "urn:schemas-microsoft-com:office:spreadsheet"))
+                throw new InvalidDataException("Workbooks written in the XML of Excel 2003 are not read.");
+            var flat = Workbook.FlattenXml(root, SheetNameOf(path), Culture);
+            flat.Fonts = Fonts;
+            return flat;
+        }
         var book = Workbook.OpenCsv(bytes, SheetNameOf(path), options ?? new CsvOptions { TabDelimited = EndingOf(path) != ".csv" });
         book.Fonts = Fonts;
         return book;
@@ -579,6 +633,21 @@ public sealed partial class ExcelApplication
         await AskToReplaceAsync(path, book);
         if (a.Has(4))
             book.ReadOnlyRecommended = a[4].ToBoolean();
+        // xlShared and xlExclusive.
+        if (!isSheet && a.Whole(6, 1) is 2 or 3 && book.IsShared == (a[6].ToInt32() == 3))
+        {
+            try
+            {
+                if (book.IsShared)
+                    book.StopSharing();
+                else
+                    book.Share();
+            }
+            catch (InvalidOperationException)
+            {
+                throw ExcelErrors.ObjectFailed("SaveAs", "Workbook");
+            }
+        }
         // A text is written the American way unless Local says the user's.
         var isLocal = (isSheet ? 9 : 11) is var place && a.Count > place && a.Flag(place, false);
         try

@@ -52,10 +52,48 @@ sealed partial class WorkbookObject
         });
         t.Kept("ListChangesOnNewSheet As Boolean", false);
         t.Kept("KeepChangeHistory As Boolean", true);
-        t.Property("ChangeHistoryDuration As Long", o => o.Kept("KeepChangeHistory", true).ToBoolean() ? o.Kept("ChangeHistoryDuration", 0) : 0, (o, value) => o.Excel.KeptOf(o.KeptBy)["ChangeHistoryDuration"] = value.ToInt32());
+        t.Property("ChangeHistoryDuration As Long", o => !o.Kept("KeepChangeHistory", true).ToBoolean() ? 0 : o.Book.IsShared ? o.Book.HistoryDays : o.Kept("ChangeHistoryDuration", 0), (o, value) =>
+        {
+            o.Excel.KeptOf(o.KeptBy)["ChangeHistoryDuration"] = value.ToInt32();
+            if (o.Book.IsShared && value.ToInt32() is >= 1 and <= 32767 and var days)
+                o.Book.HistoryDays = days;
+        });
         t.Get("RevisionNumber As Long", _ => 0);
         t.Harmless("HighlightChangesOptions, RevisionNumber");
-        t.Refused("PurgeChangeHistoryNow, MergeWorkbook", "is not done here");
+        t.Method("PurgeChangeHistoryNow(Days As Long, [SharingPassword])", (o, a) =>
+        {
+            if (!o.Book.IsShared)
+                throw ExcelErrors.ObjectFailed("PurgeChangeHistoryNow", "Workbook");
+            // More days than Excel keeps a history for raise an error of their own (measured).
+            o.Book.ForgetChanges(a[0].ToInt32() is var days && days > 32767 ? throw ExcelErrors.Invalid() : days > 0 ? days : throw DrawingErrors.Bad());
+        });
+        t.Method("MergeWorkbook(Filename)", async (o, a) =>
+        {
+            Workbook copy;
+            try
+            {
+                copy = Workbook.Open(o.Excel.ReadFile(ExcelApplication.PathOf(a, a[0].ToText())));
+            }
+            catch (Exception e) when (e is InvalidDataException or VbaException or IOException)
+            {
+                throw ExcelErrors.ObjectFailed("MergeWorkbook", "Workbook");
+            }
+            using (copy)
+            {
+                if (!o.Book.IsShared || !copy.IsShared)
+                    throw ExcelErrors.ObjectFailed("MergeWorkbook", "Workbook");
+                try
+                {
+                    o.Book.MergeChanges(copy);
+                }
+                catch (InvalidOperationException)
+                {
+                    throw ExcelErrors.Failed("The two workbooks are no copies of one shared workbook, or their histories do not go back far enough.");
+                }
+            }
+            await o.Excel.Affected(o.Book);
+            o.Book.Saved = true;
+        });
     }
 
     /// <summary>Who has the workbook open: name, since when, 1 for alone and 2 for shared, by rows.</summary>

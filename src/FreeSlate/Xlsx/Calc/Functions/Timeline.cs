@@ -253,6 +253,9 @@ sealed class Timeline
         return steps + (time - begin) / (TimeAfter(steps + 1) - begin);
     }
 
+    /// <summary>The time of a step, counted from the last one: less than 0 for those before it.</summary>
+    public double TimeOf(int steps) => months > 0 ? TimeAfter(steps) : last + steps * Step;
+
     /// <summary>How many steps a time lies behind the last one, less than 0 for one before it; one that is nearly a whole number of steps away is that.</summary>
     public double StepsTo(double time)
     {

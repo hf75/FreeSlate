@@ -23,7 +23,8 @@ sealed class WorkbooksObject(ExcelApplication excel) : ExcelObject
         t.Harmless("CanCheckOut");
         t.Refused("CheckOut", "needs a server that holds the workbook");
         t.Refused("OpenDatabase", "needs a driver for databases");
-        t.Refused("OpenXML, _OpenXML", "is not done here: a workbook in XML is opened by Open");
+        t.Method("OpenXML(Filename As String, [Stylesheets], [LoadOption]) As Workbook", async (o, a) => (VbaValue)new WorkbookObject(await o.Excel.OpenXmlAsync(a)));
+        t.Method("_OpenXML(Filename As String, [Stylesheets]) As Workbook", async (o, a) => (VbaValue)new WorkbookObject(await o.Excel.OpenXmlAsync(a)));
         t.Inherits(Shared);
     });
 

@@ -750,6 +750,9 @@ public sealed partial class Culture
     /// </summary>
     internal int Compare(string a, string b) => Compare(compare, a, b, false, !UsualOrder);
 
+    /// <summary>The same with the case of letters counting too: between texts that are the same without it the small letter comes first.</summary>
+    internal int Compare(string a, string b, bool matchCase) => Compare(compare, a, b, matchCase, !UsualOrder);
+
     /// <summary>
     /// The same by the words of any region, and with the case of letters counting too where that is asked for, as the
     /// comparers of Power Query do: between texts that are the same without it the small letter comes first. A region
