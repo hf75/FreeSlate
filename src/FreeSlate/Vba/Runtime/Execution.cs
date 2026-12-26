@@ -412,14 +412,12 @@ sealed partial class Execution
         machine.Error.Line = frame.Procedure.LineAt(Math.Max(0, pc - 1));
         if (frame.Handler < 0)
         {
-            frame.Pc = NextStatement(frame.Procedure, frame.ErrorStatement);
+            frame.Pc = frame.Procedure.Behind(frame.ErrorStatement);
             return;
         }
         frame.Handling = true;
         frame.Pc = frame.Handler;
     }
-
-    static int NextStatement(Procedure procedure, int statement) => statement + 1 < procedure.Statements.Length ? procedure.Statements[statement + 1].Code : procedure.Code.Length - 1;
 
     /// <summary>Where the program stands, the innermost procedure first, those of the runs below behind.</summary>
     public List<VbaPlace> Places()
@@ -459,7 +457,7 @@ sealed partial class Execution
         frame.Handling = false;
         machine.Error.Clear();
         machine.Error.Line = 0;
-        return kind switch { 0 => frame.Procedure.Statements[Math.Max(0, frame.ErrorStatement)].Code, 1 => NextStatement(frame.Procedure, frame.ErrorStatement), _ => target };
+        return kind switch { 0 => frame.Procedure.Statements[Math.Max(0, frame.ErrorStatement)].Code, 1 => frame.Procedure.Behind(frame.ErrorStatement), _ => target };
     }
 
     /// <summary>The Error statement: an error by its number, with the text the language has for it.</summary>

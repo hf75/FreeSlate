@@ -890,7 +890,7 @@ sealed partial class VbaParser
 
     /// <summary>
     /// "If a Then b: c Else d" in one line; numbers instead of statements are lines to go to. It is a block whose end is the line's: in
-    /// "If a Then If b Then c Else d" the Else is the inner one's, and another Else behind it nobody's (measured).
+    /// "If a Then If b Then c Else d" the Else is the inner one's, and another behind it the outer one's, though not right behind the first (measured).
     /// </summary>
     Statement ReadLineIf(int start, Expression condition)
     {
@@ -908,8 +908,8 @@ sealed partial class VbaParser
                 var clause = Take();
                 clauses.Add(new IfClause(clause.Start, null, ReadLineStatements()) { ConditionEnd = clause.End });
             }
-            if (IsWord(VbaWord.Else))
-                throw Unexpected(VbaErrorCode.ElseWithoutIf);
+            if (IsWord(VbaWord.Else) && (tokens[at - 1].Word == VbaWord.Else || lineIfs == 1))
+                throw Unexpected(tokens[at - 1].Word == VbaWord.Else ? VbaErrorCode.ElseWithoutIf : VbaErrorCode.Syntax);
         }
         finally
         {

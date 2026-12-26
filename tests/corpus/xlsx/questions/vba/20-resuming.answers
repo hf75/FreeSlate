@@ -1,0 +1,286 @@
+# hash=B78E650DDC65742B excel=16.0.20625 asked=2026-12-26
+== Went_On
+$OneThen b5 g9 
+$OneThen2 b5 g9 
+$OneThen3 b5 g1 b6 g9 
+$OneElse b5 g2 g9 
+$OneAlone b5 g9 
+$OneAlone2 b5 g2 g9 
+$OneInner b5 g9 
+$OneInner2 b5 g9 
+$OneInner3 g1 b5 g9 
+$ForOne b5 g9 
+$ForOne2 b5 g1 b5 g2 b5 g3 g9 
+$ForOne3 g1 b5 g8 g9 
+$ForOne4 b5 b5 b5 g9 
+$ForOne5 b5 b5 b5 g9 
+$ForOne6 b5 b5 b5 g8 g9 
+$ForOne7 g1 b5 g3 g9 
+$ForTwo b5 g8 g9 
+$ForTwo2 b5 g9 
+$ForTwo3 b5 g1 b5 g2 g9 
+$EachOne b5 g9 
+$EachOne2 b5 g1 b5 g1 b5 g1 g9 
+$DoOne b5 g9 
+$DoOne2 b5 g9 
+$DoOne3 b5 g8 g9 
+$DoOne4 b5 g1 b5 g1 b5 g1 g9 
+$DoOne5 b5 b5 b5 g9 
+$WhileOne b5 g9 
+$WhileOne2 b5 g1 b5 g1 b5 g1 g8 g9 
+$WithOne b5 g8 g9 
+$SelectOne b5 g9 
+$SelectOne2 b5 g9 
+$SelectOne3 b5 g3 b6 g8 g9 
+$SelectLast b5 g9 
+$BlockThen b5 g9 
+$BlockThen2 b5 g9 
+$BlockThen3 g3 b5 g9 
+$BlockElse b5 g8 g9 
+$BlockEmpty b5 g9 
+$BlockLoop b5 g2 g9 
+$ThenExit b5 g2 
+$ThenGoTo b5 g9 
+$CondOne b5 g1 g9 
+$CondOne2 b5 g1 g9 
+$CondWhile b5 b5 b5 g9 
+$CondUntil b5 g9 
+$ForBad b5 g0 g9 
+$ForBad2 b5 g0 g9 
+$SelBad b5 g2 g8 g9 
+$SubLine f g1 g9 
+$LetLine b5 b6 g1 g9 
+$S1 b5 g9 
+$S2 b5 g1 g9 
+$S3 b5 g9 
+$S4 b5 g9 
+$S5 b5 g9 
+$S6 b5 g1 g9 
+$S7 b5 g1 g9 
+$S9 b5 g9 
+$S10 b5 g9 
+$S11 b5 g1 g9 
+$S12 b5 g9 
+$S13 g3 b5 g8 g9 
+$S14 b5 g9 
+$S15 b5 g9 
+$S16 b5 g1 g9 
+$L1 g1 b5 g8 g9 
+$L3 w5 g1 w5 g2 w5 g8 g9 
+$L4 w5 g1 w5 g2 w5 g8 g9 
+$L5 w5 g1 w5 g2 w5 g8 g9 
+$N1 b5 g9 
+$N2 b5 b5 b5 g8 g9 
+$N3 b5 g1 b5 g2 g9 
+$N4 b5 b5 g9 
+$N5 b5 b5 b5 b5 g9 
+$N6 b5 b5 b5 b5 g9 
+$N7 g1 b5 b5 g2 b5 b5 g9 
+$N8 g1 b5 g2 b5 g9 
+$N9 g1 b5 g2 b5 g9 
+$N10 b5 g8 g9 
+$N11 g1 b5 g8 g9 
+$I1 b5 g1 g9 
+$I2 b5 g1 b5 g1 g9 
+$I3 b5 g9 
+$I4 b5 g1 g9 
+$I5 b5 g2 g9 
+$I6 b5 g9 
+$D1 b5 b5 b5 g9 
+$G1 b5 g1 g9 
+$C1 b5 g1 g9 
+$X1 b5 
+$EE1 w5 g1 g8 g9 
+$EE2 w5 g1 g8 g9 
+$W1 w5 g1 g8 g9 
+$F1 w5 g1 g8 g9 
+== Handled
+$OneThen b5 ! g9 
+$OneThen2 b5 ! g9 
+$OneThen3 b5 ! g1 b6 ! g9 
+$OneElse b5 ! g2 g9 
+$OneAlone b5 ! g9 
+$OneAlone2 b5 ! g2 g9 
+$OneInner b5 ! g9 
+$OneInner2 b5 ! g9 
+$OneInner3 g1 b5 ! g9 
+$ForOne b5 ! g9 
+$ForOne2 b5 ! g1 b5 ! g2 b5 ! g3 g9 
+$ForOne3 g1 b5 ! g8 g9 
+$ForOne4 b5 ! b5 ! b5 ! g9 
+$ForOne5 b5 ! b5 ! b5 ! g9 
+$ForOne6 b5 ! b5 ! b5 ! g8 g9 
+$ForOne7 g1 b5 ! g3 g9 
+$ForTwo b5 ! g8 g9 
+$ForTwo2 b5 ! g9 
+$ForTwo3 b5 ! g1 b5 ! g2 g9 
+$EachOne b5 ! g9 
+$EachOne2 b5 ! g1 b5 ! g1 b5 ! g1 g9 
+$DoOne b5 ! g9 
+$DoOne2 b5 ! g9 
+$DoOne3 b5 ! g8 g9 
+$DoOne4 b5 ! g1 b5 ! g1 b5 ! g1 g9 
+$DoOne5 b5 ! b5 ! b5 ! g9 
+$WhileOne b5 ! g9 
+$WhileOne2 b5 ! g1 b5 ! g1 b5 ! g1 g8 g9 
+$WithOne b5 ! g8 g9 
+$SelectOne b5 ! g9 
+$SelectOne2 b5 ! g9 
+$SelectOne3 b5 ! g3 b6 ! g8 g9 
+$SelectLast b5 ! g9 
+$BlockThen b5 ! g9 
+$BlockThen2 b5 ! g9 
+$BlockThen3 g3 b5 ! g9 
+$BlockElse b5 ! g8 g9 
+$BlockEmpty b5 ! g9 
+$BlockLoop b5 ! g2 g9 
+$ThenExit b5 ! g2 
+$ThenGoTo b5 ! g9 
+$CondOne b5 ! g1 g9 
+$CondOne2 b5 ! g1 g9 
+$CondWhile b5 ! b5 ! b5 ! g9 
+$CondUntil b5 ! g9 
+$ForBad b5 ! g0 g9 
+$ForBad2 b5 ! g0 g9 
+$SelBad b5 ! g2 g8 g9 
+$SubLine f ! g1 g9 
+$LetLine b5 ! b6 ! g1 g9 
+$S1 b5 ! g9 
+$S2 b5 ! g1 g9 
+$S3 b5 ! g9 
+$S4 b5 ! g9 
+$S5 b5 ! g9 
+$S6 b5 ! g1 g9 
+$S7 b5 ! g1 g9 
+$S9 b5 ! g9 
+$S10 b5 ! g9 
+$S11 b5 ! g1 g9 
+$S12 b5 ! g9 
+$S13 g3 b5 ! g8 g9 
+$S14 b5 ! g9 
+$S15 b5 ! g9 
+$S16 b5 ! g1 g9 
+$L1 g1 b5 ! g8 g9 
+$L3 w5 ! g1 w5 ! g2 w5 g8 g9 
+$L4 w5 ! g1 w5 ! g2 w5 g8 g9 
+$L5 w5 ! g1 w5 ! g2 w5 g8 g9 
+$N1 b5 ! g9 
+$N2 b5 ! b5 ! b5 ! g8 g9 
+$N3 b5 ! g1 b5 ! g2 g9 
+$N4 b5 ! b5 ! g9 
+$N5 b5 ! b5 ! b5 ! b5 ! g9 
+$N6 b5 ! b5 ! b5 ! b5 ! g9 
+$N7 g1 b5 ! b5 ! g2 b5 ! b5 ! g9 
+$N8 g1 b5 ! g2 b5 ! g9 
+$N9 g1 b5 ! g2 b5 ! g9 
+$N10 b5 ! g8 g9 
+$N11 g1 b5 ! g8 g9 
+$I1 b5 ! g1 g9 
+$I2 b5 ! g1 b5 ! g1 g9 
+$I3 b5 ! g9 
+$I4 b5 ! g1 g9 
+$I5 b5 ! g2 g9 
+$I6 b5 ! g9 
+$D1 b5 ! b5 ! b5 ! g9 
+$G1 b5 ! g1 g9 
+$C1 b5 ! g1 g9 
+$X1 b5 ! 
+$EE1 w5 ! g1 ! g8 g9 
+$EE2 w5 ! g1 ! g8 g9 
+$W1 w5 ! g1 g8 g9 
+$F1 w5 ! g1 g8 g9 
+== Tried_Again
+$OneThen b5 ! b5 ! g9 
+$OneThen2 b5 ! b5 ! g9 
+$OneThen3 b5 ! b5 ! g1 b6 ! g9 
+$OneElse b5 ! b5 ! g2 g9 
+$OneAlone b5 ! b5 ! g9 
+$OneAlone2 b5 ! b5 ! g2 g9 
+$OneInner b5 ! b5 ! g9 
+$OneInner2 b5 ! b5 ! g9 
+$OneInner3 g1 b5 ! b5 ! g9 
+$ForOne b5 ! b5 ! g9 
+$ForOne2 b5 ! b5 ! g1 b5 ! g2 b5 ! g3 g9 
+$ForOne3 g1 b5 ! b5 ! g8 g9 
+$ForOne4 b5 ! b5 ! b5 ! b5 ! g9 
+$ForOne5 b5 ! b5 ! b5 ! b5 ! g9 
+$ForOne6 b5 ! b5 ! b5 ! b5 ! g8 g9 
+$ForOne7 g1 b5 ! b5 ! g3 g9 
+$ForTwo b5 ! b5 ! g8 g9 
+$ForTwo2 b5 ! b5 ! g9 
+$ForTwo3 b5 ! b5 ! g1 b5 ! g2 g9 
+$EachOne b5 ! b5 ! g9 
+$EachOne2 b5 ! b5 ! g1 b5 ! g1 b5 ! g1 g9 
+$DoOne b5 ! b5 ! g9 
+$DoOne2 b5 ! b5 ! g9 
+$DoOne3 b5 ! b5 ! g8 g9 
+$DoOne4 b5 ! b5 ! g1 b5 ! g1 b5 ! g1 g9 
+$DoOne5 b5 ! b5 ! b5 ! b5 ! g9 
+$WhileOne b5 ! b5 ! g9 
+$WhileOne2 b5 ! b5 ! g1 b5 ! g1 b5 ! g1 g8 g9 
+$WithOne b5 ! b5 ! g8 g9 
+$SelectOne b5 ! b5 ! g9 
+$SelectOne2 b5 ! b5 ! g9 
+$SelectOne3 b5 ! b5 ! g3 b6 ! g8 g9 
+$SelectLast b5 ! b5 ! g9 
+$BlockThen b5 ! b5 ! g9 
+$BlockThen2 b5 ! b5 ! g9 
+$BlockThen3 g3 b5 ! b5 ! g9 
+$BlockElse b5 ! b5 ! g8 g9 
+$BlockEmpty b5 ! b5 ! g9 
+$BlockLoop b5 ! b5 ! g2 g9 
+$ThenExit b5 ! b5 ! g2 
+$ThenGoTo b5 ! b5 ! g9 
+$CondOne b5 ! b5 ! g1 g9 
+$CondOne2 b5 ! b5 ! g1 g9 
+$CondWhile b5 ! b5 ! b5 ! b5 ! g9 
+$CondUntil b5 ! b5 ! g9 
+$ForBad b5 ! b5 ! g0 g9 
+$ForBad2 b5 ! b5 ! g0 g9 
+$SelBad b5 ! b5 ! g2 g8 g9 
+$SubLine f ! f ! g1 g9 
+$LetLine b5 ! b5 ! b6 ! g1 g9 
+$S1 b5 ! b5 ! g9 
+$S2 b5 ! b5 ! g1 g9 
+$S3 b5 ! b5 ! g9 
+$S4 b5 ! b5 ! g9 
+$S5 b5 ! b5 ! g9 
+$S6 b5 ! b5 ! g1 g9 
+$S7 b5 ! b5 ! g1 g9 
+$S9 b5 ! b5 ! g9 
+$S10 b5 ! b5 ! g9 
+$S11 b5 ! b5 ! g1 g9 
+$S12 b5 ! b5 ! g9 
+$S13 g3 b5 ! b5 ! g8 g9 
+$S14 b5 ! b5 ! g9 
+$S15 b5 ! b5 ! g9 
+$S16 b5 ! b5 ! g1 g9 
+$L1 g1 b5 ! g1 b5 ! g8 g9 
+$L3 w5 ! w5 ! g1 w5 g8 g9 
+$L4 w5 ! w5 ! g1 w5 g8 g9 
+$L5 w5 ! w5 ! g1 w5 g8 g9 
+$N1 b5 ! b5 ! g9 
+$N2 b5 ! b5 ! b5 ! b5 ! g8 g9 
+$N3 b5 ! b5 ! g1 b5 ! g2 g9 
+$N4 b5 ! b5 ! b5 ! g9 
+$N5 b5 ! b5 ! b5 ! b5 ! b5 ! g9 
+$N6 b5 ! b5 ! b5 ! b5 ! b5 ! g9 
+$N7 g1 b5 ! b5 ! b5 ! g2 b5 ! b5 ! g9 
+$N8 g1 b5 ! b5 ! g2 b5 ! g9 
+$N9 g1 b5 ! b5 ! g2 b5 ! g9 
+$N10 b5 ! b5 ! g8 g9 
+$N11 g1 b5 ! b5 ! g8 g9 
+$I1 b5 ! b5 ! g1 g9 
+$I2 b5 ! b5 ! g1 b5 ! g1 g9 
+$I3 b5 ! b5 ! g9 
+$I4 b5 ! b5 ! g1 g9 
+$I5 b5 ! b5 ! g2 g9 
+$I6 b5 ! b5 ! g9 
+$D1 b5 ! b5 ! b5 ! b5 ! g9 
+$G1 b5 ! b5 ! g1 g9 
+$C1 b5 ! b5 ! g1 g9 
+$X1 b5 ! b5 ! 
+$EE1 w5 ! w5 ! g1 ! g8 g9 
+$EE2 w5 ! w5 ! g1 ! g8 g9 
+$W1 w5 ! w5 ! g1 g8 g9 
+$F1 w5 ! w5 ! g1 g8 g9 

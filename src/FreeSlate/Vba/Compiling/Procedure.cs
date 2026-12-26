@@ -55,6 +55,24 @@ sealed class Procedure
     /// <summary>Where the statements begin in the code, in its order.</summary>
     public StatementPlace[] Statements { get; set; } = [];
 
+    /// <summary>
+    /// Where the parts of an If and the cases of a Select end, in the order of the code: "Resume Next" goes on there, behind the whole block, after an error in the last statement of a part.
+    /// </summary>
+    public int[] PartEnds { get; set; } = [];
+
+    /// <summary>Where the program goes on behind a statement, "Resume Next": at the next one, or where the part of the block ends that it stands in.</summary>
+    public int Behind(int statement)
+    {
+        var next = statement + 1 < Statements.Length ? Statements[statement + 1].Code : Code.Length - 1;
+        var from = statement < 0 ? 0 : Statements[statement].Code;
+        foreach (var end in PartEnds)
+        {
+            if (end > from)
+                return Math.Min(end, next);
+        }
+        return next;
+    }
+
     /// <summary>Where the numbers some lines have begin to count, in the order of the code.</summary>
     public (int Code, int Number)[] Lines { get; set; } = [];
 

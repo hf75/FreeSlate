@@ -39,6 +39,7 @@ sealed partial class ProcedureCompiler
     readonly List<object> links = [];
     readonly Dictionary<object, int> linkNumbers = new(ReferenceEqualityComparer.Instance);
     readonly List<StatementPlace> statements = [];
+    readonly List<int> partEnds = [];
     readonly List<(int Code, int Number)> lines = [];
 
     readonly Dictionary<string, VariableSymbol> variables = new(StringComparer.OrdinalIgnoreCase);
@@ -223,6 +224,7 @@ sealed partial class ProcedureCompiler
         target.Constants = [.. constants];
         target.Links = [.. links];
         target.Statements = [.. statements];
+        target.PartEnds = [.. partEnds];
         target.Lines = [.. lines];
     }
 
@@ -306,6 +308,26 @@ sealed partial class ProcedureCompiler
         // Between two statements no expression holds an object: here those nobody holds any more end.
         if (Counts)
             Emit(Op.Sweep);
+    }
+
+    /// <summary>
+    /// The word that ends a loop begins a statement of its own, unless the whole loop stands in one line: "Resume Next" leaves "For i = 1 To 3: Fails: Next" after the first round, and goes on with it
+    /// where anything stands between Fails and Next, or in lines of its own (measured).
+    /// </summary>
+    void BeginFoot(int loop, int start, int end)
+    {
+        if (!IsOneLine(loop, start))
+            Begin(start, end);
+    }
+
+    /// <summary>Whether two places of the text stand in one line, which may go on behind a "_".</summary>
+    bool IsOneLine(int from, int to) => module.Syntax.LineEndOf(from) >= to;
+
+    /// <summary>A part of an If or a Select ends here, and what follows jumps over the others.</summary>
+    int EndPart()
+    {
+        partEnds.Add(Here);
+        return EmitJump(Op.Jump);
     }
 
     // ---- Slots

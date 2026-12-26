@@ -486,7 +486,7 @@ sealed partial class ProcedureCompiler
             }
             CompileBlock(clause.Body);
             if (i < choice.Clauses.Count - 1)
-                ends.Add(EmitJump(Op.Jump));
+                ends.Add(EndPart());
         }
         if (next >= 0)
             Land(next);
@@ -511,11 +511,15 @@ sealed partial class ProcedureCompiler
         else
             Emit(Op.Move, value.Slot, read.Slot);
         top = firstTemp;
-        // With an error in the value it goes on behind the whole of it.
-        var known = EmitJump(Op.Jump);
-        Begin(select.FootStart, select.End);
-        var ends = new List<int> { EmitJump(Op.Jump) };
-        Land(known);
+        // With an error in the value it goes on behind the whole of it, but with the cases where all stands in one line (measured).
+        var ends = new List<int>();
+        if (!IsOneLine(select.Start, select.FootStart))
+        {
+            var known = EmitJump(Op.Jump);
+            Begin(select.FootStart, select.End);
+            ends.Add(EmitJump(Op.Jump));
+            Land(known);
+        }
         CompileBlock(select.Head);
         var next = new List<int>();
         for (var i = 0; i < select.Cases.Count; i++)
@@ -554,7 +558,7 @@ sealed partial class ProcedureCompiler
             }
             CompileBlock(clause.Body);
             if (i < select.Cases.Count - 1)
-                ends.Add(EmitJump(Op.Jump));
+                ends.Add(EndPart());
         }
         foreach (var jump in next)
             Land(jump);
@@ -644,7 +648,7 @@ sealed partial class ProcedureCompiler
         if (place.Variable != null)
             place.Variable.LoopDepth--;
         CheckNext(loop.NextVariable, loop.Variable);
-        Begin(loop.FootStart, loop.FootEnd);
+        BeginFoot(loop.Start, loop.FootStart, loop.FootEnd);
         if (isSlot && type.Kind is VbaKind.Long or VbaKind.Integer)
             Emit(Op.ForNextL, current, body, limit, single | (type.Kind == VbaKind.Integer ? 1 : 0));
         else if (isSlot && type.Kind == VbaKind.Double)
@@ -756,7 +760,7 @@ sealed partial class ProcedureCompiler
             place.Variable.LoopDepth--;
         CheckNext(loop.NextVariable, loop.Variable);
         // Next takes the next item itself: where the walk did not begin, for there was an error, the body ran once and this is error 92.
-        Begin(loop.FootStart, loop.FootEnd);
+        BeginFoot(loop.Start, loop.FootStart, loop.FootEnd);
         var end = Take();
         Emit(Op.JumpBack, body);
         // Behind the last item the variable is empty.
@@ -805,7 +809,7 @@ sealed partial class ProcedureCompiler
             Begin(loop.Start, loop.Start + 2);
         loops.Add((false, []));
         CompileBlock(loop.Body);
-        Begin(loop.FootStart, loop.End);
+        BeginFoot(loop.Start, loop.FootStart, loop.End);
         if (loop.Condition != null && loop.AtEnd)
         {
             exit = loop.IsUntil ? JumpWhere(loop.Condition) : JumpUnless(loop.Condition);

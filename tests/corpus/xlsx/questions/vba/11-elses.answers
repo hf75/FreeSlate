@@ -1,0 +1,45 @@
+# hash=3B5E4672EB7BB4BA excel=16.0.20625 asked=2026-12-26
+== Else1 64B8C811
+failed: Fehler beim Kompilieren: Else ohne If
+== Else2 3F78EBA6
+failed: Fehler beim Kompilieren: Else ohne If
+== Else3 C9FAC8A2
+ok
+== Else4 15B43821
+ok
+== Else5 6A525A82
+ok
+== Else6 BBC4DAF5
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Else7 2DE154F1
+ok
+== Else8 5A4FDE36
+ok
+== Else9 7FDBB218
+ok
+== Else10 5C499C04
+ok
+== Else11 A703AECF
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Else12 D46A98B8
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Else13 1AECF46B
+ok
+== Else14 59B71C31
+ok
+== Else15 8460FC96
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Else16 F995EB92
+ok
+== Else17 CC3B6BE3
+ok
+== Else18 E0BBEB2A
+failed: Fehler beim Kompilieren: Else ohne If
+== Else19 8CFEE1DC
+failed: Fehler beim Kompilieren: Else ohne If
+== Else20 8FC6D812
+ok
+== Else21 6A324906
+failed: Fehler beim Kompilieren: Syntaxfehler
+== Else22 407DBA6E
+failed: Fehler beim Kompilieren: Syntaxfehler
