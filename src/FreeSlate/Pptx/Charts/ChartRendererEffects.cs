@@ -56,15 +56,19 @@ public sealed partial class ChartRenderer
     /// <summary>The shadow and the glow of a drawing in a box: pictures of their own, so that the drawing stays what it is.</summary>
     (string Shadow, string Glow) Cast(XElement effectLst, string markup, Box box)
     {
-        var shadow = Filtered(effectLst, SvgEffects.Parts.Shadow, markup);
-        // One that is scaled or skewed is a changed copy, made about the drawing's box.
+        var (shadow, glow) = (Filtered(effectLst, SvgEffects.Parts.Shadow, markup), Filtered(effectLst, SvgEffects.Parts.Glow, markup));
+        // One that is scaled or skewed is a changed copy, made about the drawing's box, of the drawing with its glow, its blur
+        // and its soft edges.
         if (SvgEffects.Shadow(effectLst, colors, box.W * PxPerPt, box.H * PxPerPt, defs, reach: InkReach) is { } copy)
         {
             var (x, y) = (box.X * PxPerPt, box.Y * PxPerPt);
+            if (effectLst.Elements().Any(e => e.Name.LocalName is "glow" or "blur" or "softEdge")
+                && Filtered(effectLst, SvgEffects.Parts.Glow | SvgEffects.Parts.Shape | SvgEffects.Parts.SoftEdge, markup) is { Length: > 0 } formed)
+                markup = formed;
             shadow = $"<g transform=\"translate({Units.Css(x)} {Units.Css(y)})\"><g filter=\"url(#{copy.Filter})\">" +
                      $"<g transform=\"{copy.Transform.Then(Matrix.Translate(-x, -y)).Css()}\">{markup}</g></g></g>";
         }
-        return (shadow, Filtered(effectLst, SvgEffects.Parts.Glow, markup));
+        return (shadow, glow);
     }
 
     /// <summary>A drawing with what its effects do to itself: an inner shadow, a blur, soft edges.</summary>

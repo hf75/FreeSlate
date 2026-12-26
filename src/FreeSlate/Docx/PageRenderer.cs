@@ -380,14 +380,9 @@ public sealed partial class PageRenderer(DocumentContext context, Drawings? draw
             items.AddRange(drawn);
         if (blocks == null)
             return items;
-        // A turned shape turns its text with it, unless the text stands upright or the shape is flipped (docx/external/
-        // libreoffice/extras-ooxmlexport/TextFrameRotation: a VML text box turned by −90° reads upwards;
-        // core-exportdata-ooxml-pass/sdt-in-shape-with-textbox: one turned by 180° and flipped, which mirrors it top
-        // to bottom, keeps its page number upright).
-        var turn = Turn(shape, drawing.Body);
         if (drawing.Text is { Count: > 0 } || shape?.Element(Drawings.Wps + "linkedTxbx") != null)
             TextBox(laidOut != null ? laidOut.Text : boxes!.Lay(drawing.Text, drawing.Body, shape, drawing.Width, drawing.Height, page, scope.Settings, scope.StoryPage),
-                drawing.X, drawing.Y, drawing.Width, drawing.Height, turn, page, scope, items, deviceShift: drawing.DeviceShift, camera: Tilted(shape, drawing.Body));
+                drawing.X, drawing.Y, drawing.Width, drawing.Height, Drawings.TextTurn(shape, drawing.Body), page, scope, items, deviceShift: drawing.DeviceShift, camera: Tilted(shape, drawing.Body));
         // The text boxes of the shapes in a group or canvas, in their shapes' places (and turns).
         // Groups of DrawingML (wpg), not those of VML (docx/external/libreoffice/extras-ooxmlexport/tdf164065: a v:group's
         // text box's table borders lines in Word's PDF).
@@ -403,14 +398,14 @@ public sealed partial class PageRenderer(DocumentContext context, Drawings? draw
             if (Warped(child.Element(Drawings.Wps + "bodyPr")) is { } childWarp && WordArt(childText, childWarp) is { } childArt)
             {
                 var (l, t, r, b) = WarpInsets(childWarp, child, context.Theme);
-                var box = new PlacedDrawing(new XElement(Drawings.Wp + "anchor", new XElement(Ns.A + "graphic", new XElement(Ns.A + "graphicData", new XElement(child)))),
+                var box = new PlacedDrawing(new XElement(Drawings.Wp + "anchor", new XElement(Ns.A + "graphic", new XElement(Ns.A + "graphicData", Drawings.Alone(child)))),
                     drawing.Part, rect.X, rect.Y, rect.W, rect.H) { Behind = drawing.Behind, Order = drawing.Order };
                 items.AddRange(drawings.Render(drawings.WordArtText(childArt, box, l, t, r, b)));
                 continue;
             }
             TextBox(laidOut != null ? laidOut.Children[laidChild++]
                     : boxes!.Lay(childText, child.Element(Drawings.Wps + "bodyPr"), child, rect.W, rect.H, page, scope.Settings, scope.StoryPage),
-                rect.X, rect.Y, rect.W, rect.H, rect.Rotation, page, scope, items, grouped);
+                rect.X, rect.Y, rect.W, rect.H, Drawings.TextTurn(child, child.Element(Drawings.Wps + "bodyPr")), page, scope, items, grouped);
         }
         return items;
     }
@@ -420,20 +415,8 @@ public sealed partial class PageRenderer(DocumentContext context, Drawings? draw
     /// unless the body keeps the text flat (a:flatTx) or upright; null for others.
     /// </summary>
     static FreeSlate.Drawing.Camera? Tilted(XElement? shape, XElement? body) =>
-        body?.Element(Ns.A + "flatTx") == null && (string?)body?.Attribute("upright") is not ("1" or "true")
+        body?.Element(Ns.A + "flatTx") == null && !Drawings.Upright(body)
         && FreeSlate.Drawing.Camera.Read(shape?.Element(Drawings.Wps + "spPr")?.Element(Ns.A + "scene3d")) is { Flat: false } camera ? camera : null;
-
-    /// <summary>
-    /// How far a shape turns its text with it: by its turn, unless the text stands upright or the shape is flipped
-    /// (see ShapeOf).
-    /// </summary>
-    static double Turn(XElement? shape, XElement? body)
-    {
-        var xfrm = shape?.Element(Drawings.Wps + "spPr")?.Element(Ns.A + "xfrm");
-        return (long?)xfrm?.Attribute("rot") is { } rot && (string?)body?.Attribute("upright") is not ("1" or "true")
-               && (string?)xfrm!.Attribute("flipH") is not ("1" or "true") && (string?)xfrm.Attribute("flipV") is not ("1" or "true")
-            ? rot / 60000.0 : 0;
-    }
 
     /// <summary>
     /// A drawing's text boxes as LayBoxes laid them out before the page was drawn: the drawing fitted to its text (not
@@ -500,14 +483,15 @@ public sealed partial class PageRenderer(DocumentContext context, Drawings? draw
             drawing = boxes!.FittedChildren(drawing, page, scope.Settings);
         record.Fitted = drawing;
         if (drawing.Text is { Count: > 0 } || shape?.Element(Drawings.Wps + "linkedTxbx") != null)
-            record.Text = LayBox(drawing.Text, drawing.Body, shape, drawing.Width, drawing.Height, Turn(shape, drawing.Body), page, scope);
+            record.Text = LayBox(drawing.Text, drawing.Body, shape, drawing.Width, drawing.Height, Drawings.TextTurn(shape, drawing.Body), page, scope);
         foreach (var (child, childText) in drawing.ChildText ?? [])
         {
             if (Drawings.ChildRect(drawing.Drawing, child, drawing.X, drawing.Y, drawing.Width, drawing.Height) is not { } rect
                 || childText.Count == 0 && child.Element(Drawings.Wps + "linkedTxbx") == null
                 || Warped(child.Element(Drawings.Wps + "bodyPr")) is { } childWarp && WordArt(childText, childWarp) != null)
                 continue;
-            record.Children.Add(LayBox(childText, child.Element(Drawings.Wps + "bodyPr"), child, rect.W, rect.H, rect.Rotation, page, scope));
+            var body = child.Element(Drawings.Wps + "bodyPr");
+            record.Children.Add(LayBox(childText, body, child, rect.W, rect.H, Drawings.TextTurn(child, body), page, scope));
         }
     }
 
@@ -565,12 +549,6 @@ public sealed partial class PageRenderer(DocumentContext context, Drawings? draw
         return null;
     }
 
-    /// <summary>
-    /// A WordArt text box's text as a DrawingML text body for the slide renderer (wps:txbx3D, which the drawing's
-    /// conversion makes the shape's text body): the box's body properties with its warp, a paragraph per paragraph,
-    /// aligned as it is, a run per run in its font, size, bold and italic, underline, fill, outline and effects.
-    /// Null where there is no text.
-    /// </summary>
     /// <summary>A text box's body if it has a text warp or a 3D text camera (WordArt), else null.</summary>
     static XElement? Warped(XElement? body) =>
         (string?)body?.Element(Ns.A + "prstTxWarp")?.Attribute("prst") is { } warp && warp != "textNoShape"
@@ -592,6 +570,12 @@ public sealed partial class PageRenderer(DocumentContext context, Drawings? draw
         return (Inset("lIns", 7.2) + outline, Inset("tIns", 3.6) + outline, Inset("rIns", 7.2) + outline, Inset("bIns", 3.6) + outline);
     }
 
+    /// <summary>
+    /// A WordArt text box's text as a DrawingML text body for the slide renderer (wps:txbx3D, which the drawing's
+    /// conversion makes the shape's text body): the box's body properties with its warp, a paragraph per paragraph,
+    /// aligned as it is, a run per run in its font, size, bold and italic, underline, fill, outline and effects.
+    /// Null where there is no text.
+    /// </summary>
     XElement? WordArt(List<Block> text, XElement body)
     {
         var paragraphs = new List<XElement>();
@@ -734,6 +718,8 @@ public sealed partial class PageRenderer(DocumentContext context, Drawings? draw
             canvas.Items.Add(rotated);
             drawn = rotated.Items;
         }
+        var outerLight = boxLight;
+        boxLight = laid.Light;
         var selection = new List<SceneItem>();
         // Pictures and shapes in the box's lines, drawn over it (an unturned box's).
         var inner = new List<PlacedDrawing>();
@@ -782,11 +768,15 @@ public sealed partial class PageRenderer(DocumentContext context, Drawings? draw
             Lines(device ? turnedLines.Select(p => TurnedOnDots(p, x, w, y, h, t, b, context.Profile.TurnedLinesAsWord2010)) : turnedLines, drawn, selection, [],
                 onPage: device);
         }
+        boxLight = outerLight;
         drawn.AddRange(selection);
         items.Add(canvas);
         foreach (var drawing in inner)
             items.AddRange(Drawing(drawing, page, scope));
     }
+
+    /// <summary>The light of the text box whose lines are drawn: its 3D text stands in it, even with a light of its own (measured).</summary>
+    XElement? boxLight;
 
     /// <summary>
     /// Fills drawn in their order into one bitmap of 200 dpi with an alpha channel, stretched over the rectangle (in
@@ -1141,7 +1131,9 @@ public sealed partial class PageRenderer(DocumentContext context, Drawings? draw
                 if (piece.Style.Solid != null && drawings != null && !string.IsNullOrWhiteSpace(piece.Text))
                 {
                     var budget = context.Text3DBudget;
-                    var cached = drawings.Text3DCached(piece.Text, piece.Style, x, textBaseline, Positions(piece, device), piece.RightToLeft, ref budget);
+                    var style = boxLight is { } light && piece.Style.Solid is var (own, body3d)
+                        ? piece.Style with { Solid = (new XElement(own.Name, own.Element(Ns.A + "camera"), light), body3d) } : piece.Style;
+                    var cached = drawings.Text3DCached(piece.Text, style, x, textBaseline, Positions(piece, device), piece.RightToLeft, ref budget);
                     if (cached != null)
                     {
                         context.Text3DBudget = budget;
@@ -1154,7 +1146,7 @@ public sealed partial class PageRenderer(DocumentContext context, Drawings? draw
                         if (context.Text3DBudget >= cost)
                         {
                             context.Text3DBudget -= cost;
-                            front.Add(drawings.Text3D(piece.Text, piece.Style, x, textBaseline, piece.Width));
+                            front.Add(drawings.Text3D(piece.Text, style, x, textBaseline, piece.Width));
                             AddItem(selection, SelectionText(piece, x, textBaseline, device));
                         }
                         else if (browser)

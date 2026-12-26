@@ -8,8 +8,8 @@ namespace FreeSlate.Html;
 /// Builds SVG filters for DrawingML effect lists (catalog: effect.outerShadow, effect.innerShadow,
 /// effect.presetShadow, effect.glow, effect.softEdge) and reflections (catalog: effect.reflection).
 /// The constants come from radial profiles measured in PowerPoint renderings (generated/objects, slide 4):
-/// shadow σ = 0.35 × blurRad; glow = dilate r/2 then σ = r/6; soft edge = erode 0.85 r then σ = r/3; blur σ = r/3
-/// (generated/outlines).
+/// shadow σ = 0.35 × blurRad; glow = dilate r/2 then σ = r/6, r/3 in a 3D scene (measured from 4 to 64 px: 0.32 to 0.39 r);
+/// soft edge = erode 0.91 r then σ = r/3 (measured from 6 to 40 px); blur σ = r/3 (generated/outlines).
 /// </summary>
 public static class SvgEffects
 {
@@ -58,53 +58,89 @@ public static class SvgEffects
     /// <param name="text">Effects of a line of text: sized with its font (see <see cref="TextScale"/>); the glow is
     /// dilated by 0.46 r and blurred by r / 6 at the outer scale (measured).</param>
     /// <param name="flat">Outer effects of the flat shape (a 3D scene's backdrop), with a flat shape's glow.</param>
+    /// <param name="scene">Whether the drawing stands in a 3D scene, where its glow is narrower also without a body (measured).</param>
     public static string? Filter(XElement? effectLst, ColorContext colors, double width, double height, StringBuilder defs, bool boundingBox = false, double stroke = 0,
-        Parts parts = Parts.All, (double X, double Y, double W, double H)? region = null, Matrix? frame = null, TextScale? text = null, bool flat = false) =>
-        FilterOf(effectLst, colors, width, height, defs, boundingBox, stroke, parts, region, frame, text, flat)?.Id;
+        Parts parts = Parts.All, (double X, double Y, double W, double H)? region = null, Matrix? frame = null, TextScale? text = null, bool flat = false, bool scene = false) =>
+        FilterOf(effectLst, colors, width, height, defs, boundingBox, stroke, parts, region, frame, text, flat, scene)?.Id;
 
     /// <summary>Like <see cref="Filter"/>: the filter's id and what it draws.</summary>
     public static (string Id, EffectModel Model)? FilterOf(XElement? effectLst, ColorContext colors, double width, double height, StringBuilder defs,
         bool boundingBox = false, double stroke = 0, Parts parts = Parts.All, (double X, double Y, double W, double H)? region = null, Matrix? frame = null,
-        TextScale? text = null, bool flat = false)
+        TextScale? text = null, bool flat = false, bool scene = false)
     {
-        if (Model(effectLst, colors, stroke, parts, frame, text, flat) is not { } built)
+        if (Model(effectLst, colors, stroke, parts, frame, text, flat, scene) is not { } built)
             return null;
         var (model, extent) = built;
         var id = $"e{Interlocked.Increment(ref nextId)}";
+        var (rx, ry, rw, rh) = region ?? (0, 0, width, height);
+        if (model.Blur != null && effectLst!.Element(Ns.A + "blur").Bool("grow") == false && !boundingBox)
+            model = model with { BlurWithin = (rx - stroke / 2, ry - stroke / 2, rw + stroke, rh + stroke) };
         var steps = new StringBuilder();
         var merge = new List<string>();
-        var source = "SourceGraphic";
-        if (model.Blur is { } blur)
+        // The drawing as far as the effects have come, and what of it says where it is (the others take its alpha).
+        var (source, covered) = ("SourceGraphic", "SourceAlpha");
+        void Inner()
         {
-            steps.Append($"<feGaussianBlur in=\"SourceGraphic\" stdDeviation=\"{Units.Css(blur)}\" result=\"blur\"/>");
-            source = "blur";
+            if (model.InnerShadow is not { } inner)
+                return;
+            steps.Append("<feComponentTransfer in=\"SourceAlpha\" result=\"io\"><feFuncA type=\"table\" tableValues=\"1 0\"/></feComponentTransfer>");
+            steps.Append($"<feGaussianBlur in=\"io\" stdDeviation=\"{Units.Css(inner.Sigma)}\"/>");
+            steps.Append($"<feOffset dx=\"{Units.Css(inner.Dx)}\" dy=\"{Units.Css(inner.Dy)}\" result=\"ib\"/>");
+            steps.Append($"<feFlood flood-color=\"{inner.Color.ToHex()}\" flood-opacity=\"{Units.Css4(inner.Color.A)}\"/>");
+            steps.Append("<feComposite in2=\"ib\" operator=\"in\"/>");
+            steps.Append("<feComposite in2=\"SourceAlpha\" operator=\"in\" result=\"inner\"/>");
+        }
+        var formed = model.Blur != null || model.SoftEdge != null;
+        if (formed && model.InnerShadow != null)
+        {
+            Inner();
+            steps.Append("<feMerge result=\"lit\"><feMergeNode in=\"SourceGraphic\"/><feMergeNode in=\"inner\"/></feMerge>");
+            source = "lit";
         }
         if (model.SoftEdge is { } soft)
         {
-            steps.Append($"<feMorphology in=\"SourceAlpha\" operator=\"erode\" radius=\"{Units.Css(soft.Erode)}\" result=\"se\"/>");
-            steps.Append($"<feGaussianBlur in=\"se\" stdDeviation=\"{Units.Css(soft.Sigma)}\" result=\"sb\"/>");
+            // What is left of the whole silhouette fades the drawing, which keeps its own transparency (measured: a fill that
+            // fades out, a picture whose rim lets light through), shrunk round: what all four rectangles leave (see the glow).
+            steps.Append("<feComponentTransfer in=\"SourceAlpha\" result=\"sa\"><feFuncA type=\"linear\" slope=\"255\"/></feComponentTransfer>");
+            var left = "";
+            foreach (var (k, half) in Disc(soft.Erode).Index())
+            {
+                steps.Append($"<feMorphology in=\"sa\" operator=\"erode\" radius=\"{Units.Css(half.X)} {Units.Css(half.Y)}\" result=\"se{k}\"/>");
+                if (k > 0)
+                    steps.Append($"<feComposite in=\"se{k}\" in2=\"{left}\" operator=\"in\" result=\"sc{k}\"/>");
+                left = k > 0 ? $"sc{k}" : "se0";
+            }
+            steps.Append($"<feGaussianBlur in=\"{left}\" stdDeviation=\"{Units.Css(soft.Sigma)}\" result=\"sb\"/>");
             steps.Append($"<feComposite in=\"{source}\" in2=\"sb\" operator=\"in\" result=\"soft\"/>");
-            source = "soft";
+            source = covered = "soft";
+        }
+        if (model.Blur is { } blur)
+        {
+            var within = model.BlurWithin is var (wx, wy, ww, wh) ? $" x=\"{Units.Css(wx)}\" y=\"{Units.Css(wy)}\" width=\"{Units.Css(ww)}\" height=\"{Units.Css(wh)}\"" : "";
+            steps.Append($"<feGaussianBlur in=\"{source}\" stdDeviation=\"{Units.Css(blur)}\" result=\"blur\"{within}/>");
+            source = covered = "blur";
         }
         if (model.Glow is { } glow)
         {
-            steps.Append("<feComponentTransfer in=\"SourceAlpha\" result=\"ga\"><feFuncA type=\"linear\" slope=\"255\"/></feComponentTransfer>");
-            // Grown round, as a disc grows it (see Model): SVG dilates by rectangles only, so the union of four whose
-            // corners lie on the circle.
-            for (var k = 0; k < 4; k++)
-            {
-                var angle = (11.25 + 22.5 * k) * Math.PI / 180;
-                steps.Append($"<feMorphology in=\"ga\" operator=\"dilate\" radius=\"{Units.Css(glow.Dilate * Math.Cos(angle))} {Units.Css(glow.Dilate * Math.Sin(angle))}\" result=\"gd{k}\"/>");
-            }
+            steps.Append($"<feComponentTransfer in=\"{covered}\" result=\"ga\"><feFuncA type=\"linear\" slope=\"255\"/></feComponentTransfer>");
+            // Grown round, as a disc grows it (see Model).
+            foreach (var (k, half) in Disc(glow.Dilate).Index())
+                steps.Append($"<feMorphology in=\"ga\" operator=\"dilate\" radius=\"{Units.Css(half.X)} {Units.Css(half.Y)}\" result=\"gd{k}\"/>");
             steps.Append("<feMerge result=\"gd\"><feMergeNode in=\"gd0\"/><feMergeNode in=\"gd1\"/><feMergeNode in=\"gd2\"/><feMergeNode in=\"gd3\"/></feMerge>");
             steps.Append($"<feGaussianBlur in=\"gd\" stdDeviation=\"{Units.Css(glow.Sigma)}\" result=\"gb\"/>");
             steps.Append($"<feFlood flood-color=\"{glow.Color.ToHex()}\" flood-opacity=\"{Units.Css4(glow.Color.A)}\"/>");
             steps.Append("<feComposite in2=\"gb\" operator=\"in\" result=\"glow\"/>");
-            merge.Add("glow");
+            if (model.GlowDrawn)
+                merge.Add("glow");
         }
         if (model.Shadow is { } shadow)
         {
-            steps.Append($"<feGaussianBlur in=\"SourceAlpha\" stdDeviation=\"{Units.Css(shadow.Sigma)}\"/>");
+            if (model.Glow != null)
+            {
+                steps.Append($"<feMerge result=\"cast\"><feMergeNode in=\"glow\"/><feMergeNode in=\"{covered}\"/></feMerge>");
+                covered = "cast";
+            }
+            steps.Append($"<feGaussianBlur in=\"{covered}\" stdDeviation=\"{Units.Css(shadow.Sigma)}\"/>");
             steps.Append($"<feOffset dx=\"{Units.Css(shadow.Dx)}\" dy=\"{Units.Css(shadow.Dy)}\" result=\"so\"/>");
             steps.Append($"<feFlood flood-color=\"{shadow.Color.ToHex()}\" flood-opacity=\"{Units.Css4(shadow.Color.A)}\"/>");
             steps.Append("<feComposite in2=\"so\" operator=\"in\" result=\"shadow\"/>");
@@ -112,18 +148,12 @@ public static class SvgEffects
         }
         if (model.Source)
             merge.Add(source);
-        if (model.InnerShadow is { } inner)
+        if (!formed && model.InnerShadow != null)
         {
-            steps.Append("<feComponentTransfer in=\"SourceAlpha\" result=\"io\"><feFuncA type=\"table\" tableValues=\"1 0\"/></feComponentTransfer>");
-            steps.Append($"<feGaussianBlur in=\"io\" stdDeviation=\"{Units.Css(inner.Sigma)}\"/>");
-            steps.Append($"<feOffset dx=\"{Units.Css(inner.Dx)}\" dy=\"{Units.Css(inner.Dy)}\" result=\"ib\"/>");
-            steps.Append($"<feFlood flood-color=\"{inner.Color.ToHex()}\" flood-opacity=\"{Units.Css4(inner.Color.A)}\"/>");
-            steps.Append("<feComposite in2=\"ib\" operator=\"in\"/>");
-            steps.Append("<feComposite in2=\"SourceAlpha\" operator=\"in\" result=\"inner\"/>");
+            Inner();
             merge.Add("inner");
         }
 
-        var (rx, ry, rw, rh) = region ?? (0, 0, width, height);
         defs.Append(boundingBox
             ? $"<filter id=\"{id}\" x=\"-0.5\" y=\"-1\" width=\"2\" height=\"3\" color-interpolation-filters=\"sRGB\">"
             : $"<filter id=\"{id}\" filterUnits=\"userSpaceOnUse\" x=\"{Units.Css(rx - extent)}\" y=\"{Units.Css(ry - extent)}\" " +
@@ -134,10 +164,17 @@ public static class SvgEffects
     }
 
     /// <summary>
+    /// Half the sides of four rectangles that together make a disc: their corners lie on its circle (SVG's feMorphology and
+    /// Skia's filters grow and shrink by rectangles only).
+    /// </summary>
+    public static (double X, double Y)[] Disc(double radius) =>
+        [.. Enumerable.Range(0, 4).Select(k => Math.SinCos((11.25 + 22.5 * k) * Math.PI / 180)).Select(a => (radius * a.Cos, radius * a.Sin))];
+
+    /// <summary>
     /// What the effects of <paramref name="effectLst"/> draw (see <see cref="Filter"/> for the parameters), and how far
     /// beyond the drawing they reach (pixels), or null where they draw nothing.
     /// </summary>
-    static (EffectModel Model, double Extent)? Model(XElement? effectLst, ColorContext colors, double stroke, Parts parts, Matrix? frame, TextScale? text, bool flat)
+    static (EffectModel Model, double Extent)? Model(XElement? effectLst, ColorContext colors, double stroke, Parts parts, Matrix? frame, TextScale? text, bool flat, bool scene)
     {
         if (effectLst == null)
             return null;
@@ -148,14 +185,18 @@ public static class SvgEffects
         // Scaled, skewed or flipped shadows are drawn as a transformed copy of the shape (see Shadow).
         if (shadow != null && Transformed(shadow))
             shadow = null;
-        var glow = parts.HasFlag(Parts.Glow) ? effectLst.Element(Ns.A + "glow") : null;
-        var soft = own && parts.HasFlag(Parts.SoftEdge) ? effectLst.Element(Ns.A + "softEdge") : null;
+        // Each effect works on what the one before leaves (see EffectModel): a glow is in the shadow too, and a drawing that
+        // is blurred or has soft edges glows and casts its shadow as it is then; a 3D body has neither.
+        var glow = parts.HasFlag(Parts.Glow) || shadow != null ? effectLst.Element(Ns.A + "glow") : null;
+        var glows = glow != null && parts.HasFlag(Parts.Glow);
+        var soft = own && parts.HasFlag(Parts.SoftEdge) || flat ? effectLst.Element(Ns.A + "softEdge") : null;
         var inner = own ? effectLst.Element(Ns.A + "innerShdw") : null;
-        var blurEffect = own ? effectLst.Element(Ns.A + "blur") : null;
-        if (shadow == null && glow == null && soft == null && inner == null && blurEffect == null)
+        var blurEffect = own || flat ? effectLst.Element(Ns.A + "blur") : null;
+        if (shadow == null && !glows && (!own || soft == null && inner == null && blurEffect == null))
             return null;
 
-        var model = new EffectModel { Source = own };
+        var model = new EffectModel { Source = own, GlowDrawn = glows };
+        // How far what the effects make so far reaches beyond the drawing.
         var extent = 0.0;
         if (blurEffect != null)
         {
@@ -167,14 +208,16 @@ public static class SvgEffects
         if (soft != null)
         {
             var r = Units.ToPx(soft.Long("rad") ?? 0);
-            model = model with { SoftEdge = (r * 0.85, r / 3) };
+            // The four rectangles reach 0.98 of their circle's radius straight across. In a 3D scene the edges are two thirds as wide, as
+            // the glow is (measured on a tilted square).
+            model = model with { SoftEdge = (r * (scene ? 0.61 : 0.91) / Math.Cos(Math.PI / 16), r / (scene ? 4.2 : 3)) };
         }
         if (glow != null)
         {
             var r = Units.ToPx(glow.Long("rad") ?? 0);
             var color = colors.ResolveChild(glow) ?? RgbColor.Black;
-            // Around a 3D body (outer effects only) the glow is half as wide: dilated by r/4, σ = r/8 (measured).
-            var (dilate, sigma) = text is { } scale ? (0.46 * r * scale.Outer, r * scale.Outer / 6) : own || flat ? (r / 2, r / 6) : (r / 4, r / 8);
+            // Around a 3D body (outer effects only) and a flat drawing in a 3D scene the glow is narrower.
+            var (dilate, sigma) = text is { } scale ? (0.46 * r * scale.Outer, r * scale.Outer / 6) : (own || flat) && !scene ? (r / 2, r / 6) : (r / 3, r / 6);
             // The glow grows from the shape's whole silhouette, also where its fill is mostly transparent (Word's PDF of
             // docx/external/libreoffice/extras-ooxmlexport/fdo66688: a 5 pt glow around a white fill of 20 % alpha as
             // strong as around an opaque one), grown round, as a disc grows it: corners and slanted edges no further
@@ -182,7 +225,7 @@ public static class SvgEffects
             // around a turned rectangle the glow's half alpha 17.9 pt out, a square kernel's 23.2; docx/local/ggl-*:
             // round corners).
             model = model with { Glow = (dilate, sigma, color) };
-            extent = Math.Max(extent, r * 1.5);
+            extent += r * 1.5;
         }
         if (shadow != null)
         {
@@ -200,7 +243,7 @@ public static class SvgEffects
             model = model with { Shadow = (dx, dy, blur * 0.35, color) };
             // The outline's outer half casts its shadow too (docx/external/libreoffice/extras-ooxmlexport/n705956-2: a
             // 3 pt outline's shadow 1 pt off was cut at the box).
-            extent = Math.Max(extent, distance + blur * 2 + stroke / 2);
+            extent += distance + blur * 2 + stroke / 2;
         }
         if (inner != null)
         {
@@ -233,37 +276,29 @@ public static class SvgEffects
     /// whole ones); <paramref name="reach"/> is how far (pixels) what casts it reaches beyond the box.
     /// </summary>
     public static ShadowCopy? Shadow(XElement? effectLst, ColorContext colors, double width, double height, StringBuilder defs, Matrix? frame = null,
-        double scale = 1, bool moved = false, double reach = 0)
+        double scale = 1, bool moved = false, double reach = 0) =>
+        Shadow(effectLst, colors, (0, 0, width, height), defs, frame, scale, moved, reach);
+
+    /// <summary>
+    /// Like the other <see cref="Shadow(XElement?, ColorContext, double, double, StringBuilder, Matrix?, double, bool, double)"/>,
+    /// about the room of what casts it; <paramref name="held"/> turns that where the copy is drawn outside of it (the shapes of a
+    /// turned group, which lie on the slide).
+    /// </summary>
+    public static ShadowCopy? Shadow(XElement? effectLst, ColorContext colors, Extent extent, StringBuilder defs, Matrix? frame = null,
+        double scale = 1, bool moved = false, double reach = 0, Matrix? held = null)
     {
         var shadow = effectLst?.Element(Ns.A + "outerShdw");
         if (shadow == null || !moved && !Transformed(shadow))
             return null;
-        var sx = (shadow.Long("sx") ?? 100000) / 100000.0;
-        var sy = (shadow.Long("sy") ?? 100000) / 100000.0;
-        var kx = Math.Tan((shadow.Long("kx") ?? 0) / 60000.0 * Math.PI / 180);
-        var ky = Math.Tan((shadow.Long("ky") ?? 0) / 60000.0 * Math.PI / 180);
-        // A shadow that does not rotate with the shape is made on the slide, about the box around the turned shape.
-        var turn = frame is { } f && shadow.Bool("rotWithShape") == false ? f with { E = 0, F = 0 } : Matrix.Identity;
-        var (boxWidth, boxHeight) = (Math.Abs(turn.A) * width + Math.Abs(turn.C) * height, Math.Abs(turn.B) * width + Math.Abs(turn.D) * height);
-        var (ax, ay) = (shadow.Str("algn") ?? "b") switch
-        {
-            "tl" => (-0.5, -0.5), "t" => (0, -0.5), "tr" => (0.5, -0.5),
-            "l" => (-0.5, 0.0), "ctr" => (0, 0), "r" => (0.5, 0),
-            "bl" => (-0.5, 0.5), "br" => (0.5, 0.5), _ => (0, 0.5),
-        };
-        (ax, ay) = (ax * boxWidth, ay * boxHeight);
-        var distance = Units.ToPx(shadow.Long("dist") ?? 0) * scale;
-        var direction = (shadow.Long("dir") ?? 0) / 60000.0 * Math.PI / 180;
-        // About the box's center on the slide: p' = A + M·(p − A) + offset with M = [sx, tan kx; tan ky, sy], the skew
-        // not scaled (measured: a flipped shadow keeps its skew's direction); then back into the shape's coordinates.
-        var m = new Matrix(sx, ky, kx, sy, 0, 0);
-        var onSlide = Matrix.Translate(ax + distance * Math.Cos(direction), ay + distance * Math.Sin(direction)).Then(m).Then(Matrix.Translate(-ax, -ay));
-        var transform = Matrix.Translate(width / 2, height / 2).Then(turn.Invert()).Then(onSlide).Then(turn).Then(Matrix.Translate(-width / 2, -height / 2));
+        var transform = Cast(shadow, extent, frame, scale);
+        if (held is { } turned)
+            transform = turned.Then(transform).Then(turned.Invert());
         var blur = Units.ToPx(shadow.Long("blurRad") ?? 0) * scale;
         var color = colors.ResolveChild(shadow) ?? RgbColor.Black;
-        // The filter covers the transformed box with room for the blur.
-        (double X, double Y)[] corners = [(0, 0), (width, 0), (0, height), (width, height)];
-        var mapped = corners.Select(c => (X: transform.A * c.X + transform.C * c.Y + transform.E, Y: transform.B * c.X + transform.D * c.Y + transform.F)).ToList();
+        // The filter covers the transformed box, with its glow and its own blur, and room for the shadow's.
+        var box = extent.Box;
+        var lit = (Units.ToPx(effectLst!.Element(Ns.A + "glow").Long("rad") ?? 0) + Units.ToPx(effectLst.Element(Ns.A + "blur").Long("rad") ?? 0)) * 1.5 * Math.Max(1, scale);
+        var mapped = Corners((box.X - lit, box.Y - lit, box.W + 2 * lit, box.H + 2 * lit)).Select(c => transform.Map(held is { } corner ? corner.Map(c) : c)).ToList();
         var margin = blur * 2 + 2 + reach;
         var (minX, minY) = (mapped.Min(c => c.X) - margin, mapped.Min(c => c.Y) - margin);
         var (maxX, maxY) = (mapped.Max(c => c.X) + margin, mapped.Max(c => c.Y) + margin);
@@ -275,9 +310,134 @@ public static class SvgEffects
         return new ShadowCopy(id, transform, new EffectModel { Shadow = (0, 0, blur * 0.35, color), Source = false });
     }
 
+    public static (double X, double Y)[] Corners((double X, double Y, double W, double H) box) =>
+        [(box.X, box.Y), (box.X + box.W, box.Y), (box.X, box.Y + box.H), (box.X + box.W, box.Y + box.H)];
+
     /// <summary>
-    /// The markup with its reflection (a:reflection): a copy scaled by sx/sy and skewed by kx/ky about the alignment
-    /// point of <paramref name="box"/> (bl with sy = -100 % mirrors it about the bottom edge), moved by dist in
+    /// The room a drawing takes: the points of its outline, or its box's corners, and how far it reaches round them. What keeps
+    /// still while a shape turns goes by the box round its outline as that is turned, not by its box turned (measured: shadows
+    /// and reflections of triangles and ellipses at 30 to 300 degrees).
+    /// </summary>
+    public readonly record struct Extent(IReadOnlyList<(double X, double Y)> Outline, double Reach = 0)
+    {
+        public static implicit operator Extent((double X, double Y, double W, double H) box) => new(Corners(box));
+
+        public (double X, double Y, double W, double H) Box => Turned(Matrix.Identity);
+
+        /// <summary>The box round the drawing where <paramref name="turn"/> puts it.</summary>
+        public (double X, double Y, double W, double H) Turned(Matrix turn) => Around(Outline.Select(turn.Map), Reach);
+    }
+
+    /// <summary>The point of a box that an effect's algn names: a side, a corner or the middle, the middle of the lower edge by default.</summary>
+    static (double X, double Y) Anchor(XElement effect, (double X, double Y, double W, double H) box)
+    {
+        var (x, y) = (effect.Str("algn") ?? "b") switch
+        {
+            "tl" => (0.0, 0.0), "t" => (0.5, 0), "tr" => (1, 0),
+            "l" => (0, 0.5), "ctr" => (0.5, 0.5), "r" => (1, 0.5),
+            "bl" => (0, 1), "br" => (1, 1), _ => (0.5, 1),
+        };
+        return (box.X + x * box.W, box.Y + y * box.H);
+    }
+
+    /// <summary>Where an outer shadow puts what casts it (see <see cref="Shadow(XElement?, ColorContext, double, double, StringBuilder, Matrix?, double, bool, double)"/>).</summary>
+    static Matrix Cast(XElement shadow, Extent extent, Matrix? frame, double scale)
+    {
+        var sx = (shadow.Long("sx") ?? 100000) / 100000.0;
+        var sy = (shadow.Long("sy") ?? 100000) / 100000.0;
+        var kx = Math.Tan((shadow.Long("kx") ?? 0) / 60000.0 * Math.PI / 180);
+        var ky = Math.Tan((shadow.Long("ky") ?? 0) / 60000.0 * Math.PI / 180);
+        // A shadow that does not rotate with the shape is made on the slide, about the box around the turned shape.
+        var turn = Standing(shadow, extent, frame);
+        var (ax, ay) = Anchor(shadow, extent.Turned(turn));
+        var distance = Units.ToPx(shadow.Long("dist") ?? 0) * scale;
+        var direction = (shadow.Long("dir") ?? 0) / 60000.0 * Math.PI / 180;
+        // About the box's anchor on the slide: p' = A + M·(p − A) + offset with M = [sx, tan kx; tan ky, sy], the skew
+        // not scaled (measured: a flipped shadow keeps its skew's direction); then back into the shape's coordinates.
+        var m = new Matrix(sx, ky, kx, sy, 0, 0);
+        var onSlide = Matrix.Translate(ax + distance * Math.Cos(direction), ay + distance * Math.Sin(direction)).Then(m).Then(Matrix.Translate(-ax, -ay));
+        return turn.Invert().Then(onSlide).Then(turn);
+    }
+
+    /// <summary>
+    /// How an effect stands to the shape it belongs to: turned about the shape's middle as on the slide (<paramref name="frame"/>)
+    /// where it keeps still while the shape turns, else as the shape.
+    /// </summary>
+    static Matrix Standing(XElement? effect, Extent extent, Matrix? frame) =>
+        frame is { } turned && effect.Bool("rotWithShape") == false ? OnSlide(extent, turned) : Matrix.Identity;
+
+    /// <summary>A shape's turn and flips on the slide about the middle of its room.</summary>
+    static Matrix OnSlide(Extent extent, Matrix frame)
+    {
+        var box = extent.Box;
+        return (frame with { E = 0, F = 0 }).Then(Matrix.Translate(-(box.X + box.W / 2), -(box.Y + box.H / 2)));
+    }
+
+    /// <summary>The box round points, <paramref name="reach"/> larger on every side.</summary>
+    public static (double X, double Y, double W, double H) Around(IEnumerable<(double X, double Y)> points, double reach = 0)
+    {
+        var (left, top, right, bottom) = (double.MaxValue, double.MaxValue, double.MinValue, double.MinValue);
+        foreach (var (x, y) in points)
+            (left, top, right, bottom) = (Math.Min(left, x), Math.Min(top, y), Math.Max(right, x), Math.Max(bottom, y));
+        return (left - reach, top - reach, right - left + 2 * reach, bottom - top + 2 * reach);
+    }
+
+    /// <summary>
+    /// The box of a drawing with its glow, its shadow and its reflection, which a perspective camera looks at the middle of (see
+    /// Camera.Aim). A turned shape's shadow is boxed on the slide and that box boxed again in the
+    /// shape's coordinates, so it is larger than itself (measured: shadows that turn with a shape and that keep still, at 30
+    /// degrees).
+    /// </summary>
+    public static (double X, double Y, double W, double H) Covered(XElement? effectLst, Extent extent, Matrix? frame)
+    {
+        var points = new List<(double X, double Y)>(Corners(Lit(effectLst, extent.Box)));
+        var onSlide = OnSlide(extent, frame ?? Matrix.Identity);
+        var turned = Lit(effectLst, extent.Turned(onSlide));
+        foreach (var effect in new[] { effectLst?.Element(Ns.A + "outerShdw") ?? effectLst?.Element(Ns.A + "prstShdw"), effectLst?.Element(Ns.A + "reflection") })
+        {
+            if (effect == null)
+                continue;
+            var cast = Around(Corners(turned).Select(onSlide.Then(Cast(effect, extent, frame, 1)).Then(onSlide.Invert()).Map), Units.ToPx(effect.Long("blurRad") ?? 0));
+            points.AddRange(Corners(cast).Select(onSlide.Invert().Map));
+        }
+        return Around(points);
+    }
+
+    /// <summary>The box of a drawing with the glow and the blur round it.</summary>
+    static (double X, double Y, double W, double H) Lit(XElement? effectLst, (double X, double Y, double W, double H) box, double scale = 1)
+    {
+        double Radius(string effect) => effectLst?.Element(Ns.A + effect) is { } e && e.Bool("grow") != false ? Units.ToPx(e.Long("rad") ?? 0) * scale : 0;
+        var light = Radius("glow") + Radius("blur");
+        return light > 0 ? Around(Corners(box), light) : box;
+    }
+
+    /// <summary>
+    /// The corners of the box of a drawing with what its effects draw round it, all of which its reflection mirrors and fades
+    /// over (measured: a glow and a blur reach their radius beyond it, a shadow its blur's round where it falls). The box is as
+    /// upright as the reflection is made: on the slide where that keeps still while the shape turns (<paramref name="frame"/>), a
+    /// glow's radius added to the box round the turned shape (measured: reflections of glowing shapes turned by 20 to 90
+    /// degrees). <paramref name="letters"/> is the box of the text on it, which casts a shadow too, one that is only moved.
+    /// The effects of words pass the outer scale of their line (see <see cref="TextScale"/>).
+    /// </summary>
+    public static (double X, double Y)[] Reached(XElement? effectLst, Extent extent, Matrix? frame = null, (double X, double Y, double W, double H)? letters = null,
+        double scale = 1)
+    {
+        var upright = Standing(effectLst?.Element(Ns.A + "reflection"), extent, frame);
+        var lit = Lit(effectLst, extent.Turned(upright), scale);
+        var whole = letters is { } text ? Around([.. Corners(lit), .. Corners(text).Select(upright.Map)]) : lit;
+        if ((effectLst?.Element(Ns.A + "outerShdw") ?? effectLst?.Element(Ns.A + "prstShdw")) is { } shadow)
+        {
+            // Glow and all, it falls where its transform puts it.
+            var transform = upright.Then(Cast(shadow, extent, frame, scale)).Then(upright.Invert());
+            var cast = Around(Corners(Transformed(shadow) ? lit : whole).Select(transform.Map), Units.ToPx(shadow.Long("blurRad") ?? 0) * scale);
+            whole = Around([.. Corners(whole), .. Corners(cast)]);
+        }
+        return [.. Corners(whole).Select(upright.Invert().Map)];
+    }
+
+    /// <summary>
+    /// The markup over its reflection (a:reflection): a copy scaled by sx/sy and skewed by kx/ky about the alignment
+    /// point of <paramref name="extent"/> (bl with sy = -100 % mirrors it about the bottom edge), moved by dist in
     /// direction dir, faded along fadeDir (90° by default, top to bottom of the copy) from stA at stPos to endA at
     /// endPos (fractions of the copy's extent) and blurred by blurRad. A reflection that does not rotate with its
     /// shape (rotWithShape 0, given the shape's turn in <paramref name="frame"/>) mirrors the turned shape on the
@@ -285,31 +445,56 @@ public static class SvgEffects
     /// (<paramref name="original"/> false, effect graphs) only the reflection is returned. Text has its distance in
     /// the box and passes <paramref name="distanceScale"/> 0, and its blur scale (see <see cref="TextScale"/>).
     /// </summary>
-    public static string Reflection(XElement? effectLst, string markup, (double X, double Y, double W, double H) box, StringBuilder defs, Matrix? frame = null,
-        bool original = true, double distanceScale = 1, double blurScale = 1)
+    public static string Reflection(XElement? effectLst, string markup, Extent extent, StringBuilder defs, Matrix? frame = null,
+        bool original = true, double distanceScale = 1, double blurScale = 1, (double X, double Y)[]? reached = null)
     {
         if (effectLst?.Element(Ns.A + "reflection") == null || markup.Length == 0)
             return markup;
-        var reflection = ReflectionOf(effectLst, box, defs, frame, distanceScale, blurScale)!;
-        var reflected = Reflected(reflection.Id, reflection.Transform, reflection.Blurred);
+        var reflection = ReflectionOf(effectLst, extent, defs, frame, distanceScale, blurScale, reached)!;
+        var reflected = Reflected(reflection);
         if (original)
-            return $"<g id=\"rf{reflection.Id}\">{markup}</g>{reflected}";
-        defs.Append($"<g id=\"rf{reflection.Id}\">{markup}</g>");
+            return $"{reflected}{Mirroring(reflection)}{markup}</g>";
+        defs.Append($"{Mirroring(reflection)}{markup}</g>");
         return reflected;
     }
 
     /// <summary>
     /// A reflection's definitions (see <see cref="Reflection"/>), appended to <paramref name="defs"/>: its fade as a
     /// mask and its blur; returns the reflection with their number, or null without a reflection. What is reflected
-    /// is the group rf + number (see <see cref="Reflected"/>).
+    /// is the group rf + number (see <see cref="Reflected"/>). The fade runs over all that is reflected,
+    /// <paramref name="reached"/> where more is than the box (see <see cref="Reached"/>). A text's
+    /// (<paramref name="letters"/>) fades over its box whatever it casts, and mirrors only what stands above the box's bottom
+    /// (measured: of a glow round letters what lies below it is left out, a sharp edge there).
     /// </summary>
-    public static ReflectionModel? ReflectionOf(XElement? effectLst, (double X, double Y, double W, double H) box, StringBuilder defs,
-        Matrix? frame = null, double distanceScale = 1, double blurScale = 1)
+    public static ReflectionModel? ReflectionOf(XElement? effectLst, Extent extent, StringBuilder defs,
+        Matrix? frame = null, double distanceScale = 1, double blurScale = 1, (double X, double Y)[]? reached = null, bool letters = false)
+    {
+        if (Mirrored(effectLst, extent, frame, distanceScale, blurScale, reached) is not { } mirrored)
+            return null;
+        var (reflection, margin) = mirrored;
+        var box = extent.Box;
+        var n = Interlocked.Increment(ref nextId);
+        var all = reached != null ? Around(reached) : box;
+        var region = $"x=\"{Units.Css(all.X - margin)}\" y=\"{Units.Css(all.Y - margin)}\" width=\"{Units.Css(all.W + 2 * margin)}\" height=\"{Units.Css(all.H + 2 * margin)}\"";
+        defs.Append($"<linearGradient id=\"rg{n}\" gradientUnits=\"userSpaceOnUse\" x1=\"{Units.Css(reflection.From.X)}\" y1=\"{Units.Css(reflection.From.Y)}\" x2=\"{Units.Css(reflection.To.X)}\" y2=\"{Units.Css(reflection.To.Y)}\">" +
+                    $"<stop offset=\"0\" stop-color=\"#fff\" stop-opacity=\"{Units.Css4(reflection.FromAlpha)}\"/><stop offset=\"1\" stop-color=\"#fff\" stop-opacity=\"{Units.Css4(reflection.ToAlpha)}\"/></linearGradient>");
+        defs.Append($"<mask id=\"rm{n}\" maskUnits=\"userSpaceOnUse\" {region}><rect {region} fill=\"url(#rg{n})\"/></mask>");
+        if (reflection.Blurred)
+            defs.Append($"<filter id=\"rb{n}\" {(all == box ? "x=\"-0.2\" y=\"-0.2\" width=\"1.4\" height=\"1.4\"" : $"filterUnits=\"userSpaceOnUse\" {region}")}>" +
+                        $"<feGaussianBlur stdDeviation=\"{Units.Css(reflection.Sigma)}\"/></filter>");
+        (double X, double Y, double W, double H)? cut = letters ? (box.X - margin, box.Y - margin, box.W + 2 * margin, box.H + margin) : null;
+        if (cut is var (x, y, w, h))
+            defs.Append($"<clipPath id=\"rc{n}\"><rect x=\"{Units.Css(x)}\" y=\"{Units.Css(y)}\" width=\"{Units.Css(w)}\" height=\"{Units.Css(h)}\"/></clipPath>");
+        return reflection with { Id = n, Cut = cut };
+    }
+
+    /// <summary>What <see cref="ReflectionOf"/> defines, without a number, and how far (pixels) round what is reflected its reflection may lie.</summary>
+    public static (ReflectionModel Reflection, double Margin)? Mirrored(XElement? effectLst, Extent extent, Matrix? frame = null,
+        double distanceScale = 1, double blurScale = 1, (double X, double Y)[]? reached = null)
     {
         var reflection = effectLst?.Element(Ns.A + "reflection");
         if (reflection == null)
             return null;
-        var n = Interlocked.Increment(ref nextId);
         double Fraction(string name, double fallback) => (reflection.Long(name) ?? fallback * 100000) / 100000.0;
         double Angle(string name, double fallback) => (reflection.Long(name) ?? fallback * 60000) / 60000.0 * Math.PI / 180;
         var (sx, sy) = (Fraction("sx", 1), Fraction("sy", 1));
@@ -319,19 +504,11 @@ public static class SvgEffects
         var blur = Units.ToPx(reflection.Long("blurRad") ?? 0) * blurScale;
 
         // On the slide for reflections that keep still (about the box around the turned shape), else in the shape.
-        var turn = frame is { } f && reflection.Bool("rotWithShape") == false ? f with { E = 0, F = 0 } : Matrix.Identity;
-        var center = (X: box.X + box.W / 2, Y: box.Y + box.H / 2);
-        var (width, height) = (Math.Abs(turn.A) * box.W + Math.Abs(turn.C) * box.H, Math.Abs(turn.B) * box.W + Math.Abs(turn.D) * box.H);
-        var (ax, ay) = (reflection.Str("algn") ?? "b") switch
-        {
-            "tl" => (-0.5, -0.5), "t" => (0, -0.5), "tr" => (0.5, -0.5),
-            "l" => (-0.5, 0.0), "ctr" => (0, 0), "r" => (0.5, 0),
-            "bl" => (-0.5, 0.5), "br" => (0.5, 0.5), _ => (0, 0.5),
-        };
-        (ax, ay) = (ax * width, ay * height);
+        var turn = Standing(reflection, extent, frame);
+        var (ax, ay) = Anchor(reflection, extent.Turned(turn));
         var m = new Matrix(sx, ky, kx, sy, 0, 0);
         var onSlide = Matrix.Translate(ax + distance * Math.Cos(direction), ay + distance * Math.Sin(direction)).Then(m).Then(Matrix.Translate(-ax, -ay));
-        var transform = Matrix.Translate(center.X, center.Y).Then(turn.Invert()).Then(onSlide).Then(turn).Then(Matrix.Translate(-center.X, -center.Y));
+        var transform = turn.Invert().Then(onSlide).Then(turn);
 
         // The fade runs along fadeDir across the copy (on the slide when the reflection keeps still).
         var fade = Angle("fadeDir", 90);
@@ -339,22 +516,46 @@ public static class SvgEffects
         var (fx, fy) = (back.A * Math.Cos(fade) + back.C * Math.Sin(fade), back.B * Math.Cos(fade) + back.D * Math.Sin(fade));
         var length = Math.Sqrt(fx * fx + fy * fy);
         (fx, fy) = length > 1e-9 ? (fx / length, fy / length) : (0, 1);
-        (double X, double Y)[] corners = [(box.X, box.Y), (box.X + box.W, box.Y), (box.X, box.Y + box.H), (box.X + box.W, box.Y + box.H)];
-        var along = corners.Select(c => (transform.A * c.X + transform.C * c.Y + transform.E) * fx + (transform.B * c.X + transform.D * c.Y + transform.F) * fy).ToList();
+        var all = reached != null ? Around(reached) : extent.Box;
+        var along = (reached ?? Corners(extent.Box)).Select(transform.Map).Select(c => c.X * fx + c.Y * fy).ToList();
         var (low, span) = (along.Min(), Math.Max(1e-6, along.Max() - along.Min()));
         var (start, end) = (low + Fraction("stPos", 0) * span, low + Fraction("endPos", 1) * span);
         var (stA, endA) = (Fraction("stA", 1), Fraction("endA", 0));
-        var margin = box.W + box.H + blur * 3 + distance;
-        defs.Append($"<linearGradient id=\"rg{n}\" gradientUnits=\"userSpaceOnUse\" x1=\"{Units.Css(fx * start)}\" y1=\"{Units.Css(fy * start)}\" x2=\"{Units.Css(fx * end)}\" y2=\"{Units.Css(fy * end)}\">" +
-                    $"<stop offset=\"0\" stop-color=\"#fff\" stop-opacity=\"{Units.Css4(stA)}\"/><stop offset=\"1\" stop-color=\"#fff\" stop-opacity=\"{Units.Css4(endA)}\"/></linearGradient>");
-        defs.Append($"<mask id=\"rm{n}\" maskUnits=\"userSpaceOnUse\" x=\"{Units.Css(box.X - margin)}\" y=\"{Units.Css(box.Y - margin)}\" width=\"{Units.Css(box.W + 2 * margin)}\" height=\"{Units.Css(box.H + 2 * margin)}\">" +
-                    $"<rect x=\"{Units.Css(box.X - margin)}\" y=\"{Units.Css(box.Y - margin)}\" width=\"{Units.Css(box.W + 2 * margin)}\" height=\"{Units.Css(box.H + 2 * margin)}\" fill=\"url(#rg{n})\"/></mask>");
-        if (blur > 0)
-            defs.Append($"<filter id=\"rb{n}\" x=\"-0.2\" y=\"-0.2\" width=\"1.4\" height=\"1.4\"><feGaussianBlur stdDeviation=\"{Units.Css(blur * 0.35)}\"/></filter>");
-        return new ReflectionModel(n, transform, blur > 0, blur * 0.35, (fx * start, fy * start), (fx * end, fy * end), stA, endA);
+        return (new ReflectionModel(0, transform, blur > 0, blur * 0.35, (fx * start, fy * start), (fx * end, fy * end), stA, endA), all.W + all.H + blur * 3 + distance);
     }
 
+    /// <summary>
+    /// The start of the group a reflection copies. In the copy the browser finds the rules of the page's styles only by what the
+    /// group holds itself: its class stands for the page around it.
+    /// </summary>
+    public static string Mirroring(ReflectionModel reflection) => $"<g id=\"rf{reflection.Id}\" class=\"rf\">";
+
     /// <summary>The reflected copy of the group rf + number, through its definitions (see <see cref="ReflectionOf"/>).</summary>
-    public static string Reflected(int n, Matrix transform, bool blurred) =>
-        $"<g mask=\"url(#rm{n})\"><g{(blurred ? $" filter=\"url(#rb{n})\"" : "")}><g transform=\"{transform.Css()}\"><use href=\"#rf{n}\"/></g></g></g>";
+    public static string Reflected(ReflectionModel reflection)
+    {
+        var n = reflection.Id;
+        return $"<g mask=\"url(#rm{n})\"><g{(reflection.Blurred ? $" filter=\"url(#rb{n})\"" : "")}><g transform=\"{reflection.Transform.Css()}\"" +
+               $"{(reflection.Cut != null ? $" clip-path=\"url(#rc{n})\"" : "")}><use href=\"#rf{n}\"/></g></g></g>";
+    }
+
+    /// <summary>
+    /// The reflection of what stands in divs of its own (a group's shapes): a window over where it falls that fades it, in it
+    /// the drawing blurred and mirrored. Three divs, which <see cref="WindowEnd"/> closes after the drawing.
+    /// </summary>
+    public static string Window(ReflectionModel reflection, (double X, double Y, double W, double H) window)
+    {
+        // A CSS gradient's line runs through the middle of its box, as long as the box is across it.
+        var (x, y, w, h) = window;
+        var (dx, dy) = (reflection.To.X - reflection.From.X, reflection.To.Y - reflection.From.Y);
+        var length = Math.Sqrt(dx * dx + dy * dy);
+        (dx, dy) = length > 1e-6 ? (dx / length, dy / length) : (0, 1);
+        double Along((double X, double Y) p) => (p.X - x - w / 2) * dx + (p.Y - y - h / 2) * dy + (Math.Abs(w * dx) + Math.Abs(h * dy)) / 2;
+        var fade = $"linear-gradient({Units.Css4(Math.Atan2(dx, -dy) * 180 / Math.PI)}deg,rgba(0,0,0,{Units.Css4(reflection.FromAlpha)}) {Units.Css(Along(reflection.From))}px," +
+                   $"rgba(0,0,0,{Units.Css4(reflection.ToAlpha)}) {Units.Css(Along(reflection.To))}px)";
+        var blur = reflection.Blurred ? $";filter:blur({Units.Css(reflection.Sigma)}px)" : "";
+        return $"<div class=\"grp\" style=\"left:{Units.Css(x)}px;top:{Units.Css(y)}px;width:{Units.Css(w)}px;height:{Units.Css(h)}px;-webkit-mask-image:{fade};mask-image:{fade}\">" +
+               $"<div class=\"grp\" style=\"left:{Units.Css(-x)}px;top:{Units.Css(-y)}px{blur}\"><div class=\"grp\" style=\"transform:{reflection.Transform.Css()}\">";
+    }
+
+    public const string WindowEnd = "</div></div></div>";
 }

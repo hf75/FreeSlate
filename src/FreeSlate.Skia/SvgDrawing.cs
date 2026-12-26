@@ -13,7 +13,7 @@ namespace FreeSlate.Skia;
 /// converter writes them (see Metafiles.SvgWriter). It reads SVG 1.1's structure and painting (svg, g, a, switch, use,
 /// defs, symbol; path, rect, circle, ellipse, line, polyline, polygon; text and tspan with lists of places; image;
 /// clipPath; linear and radial gradients; patterns), presentation attributes, style attributes and style sheets of
-/// simple selectors (element, class, id); masks by luminance; blending (mix-blend-mode, isolation); filters of the
+/// simple selectors (element, class, id); masks by luminance or by alpha; blending (mix-blend-mode, isolation); filters of the
 /// primitives Office's effects are made of (see Painter.Graph). Markers and other filters are left out, what they apply
 /// to drawn as it is.
 /// </summary>
@@ -297,6 +297,9 @@ public sealed class SvgDrawing
         public bool Displayed { get; init; } = true;
         public string? ClipPath { get; init; }
         public string? Mask { get; init; }
+
+        /// <summary>Whether a mask cuts by what it covers (mask-type: alpha), not by how light it is there.</summary>
+        public bool ByAlpha { get; init; }
         public string? Filter { get; init; }
         public SKBlendMode Blend { get; init; } = SKBlendMode.SrcOver;
         public bool Isolated { get; init; }
@@ -328,26 +331,26 @@ public sealed class SvgDrawing
         /// <summary>The typeface text is drawn in, given the one found for its family and what it draws (see Fragment), or null.</summary>
         readonly Func<SKTypeface, IEnumerable<uint>, string, SKTypeface>? typefaces;
 
-        /// <param name="definitions">What the document names by id and does not define itself.</param>
-        /// <param name="sheet">A style sheet the document is drawn with before its own.</param>
-        /// <param name="pixels">The matrix the drawing lands on pixels under (see Fragment), or null.</param>
         /// <summary>The fonts text is drawn in before the installed ones (see Fragment), or null.</summary>
         readonly FontLocator? fonts;
 
+        /// <param name="definitions">What the document names by id and does not define itself.</param>
+        /// <param name="sheet">A style sheet the document is drawn with before its own.</param>
+        /// <param name="pixels">The matrix the drawing lands on pixels under (see Fragment), or null.</param>
         /// <param name="typefaces">The typeface text is drawn in (see Fragment), or null.</param>
         /// <param name="filtered">The matrix the drawing lands on the pixels of image filters under (see Fragment), or null.</param>
+        /// <param name="fonts">The fonts text is drawn in before the installed ones (see Fragment), or null.</param>
         public Painter(XDocument document, Func<string, XElement?>? definitions, string? sheet, SKMatrix? pixels = null,
             Func<SKTypeface, IEnumerable<uint>, string, SKTypeface>? typefaces = null, SKMatrix? filtered = null, FontLocator? fonts = null)
         {
-        /// <param name="fonts">The fonts text is drawn in before the installed ones (see Fragment), or null.</param>
             this.definitions = definitions;
             outer = pixels;
             this.filtered = filtered;
             this.typefaces = typefaces;
+            this.fonts = ReferenceEquals(fonts, FontLocator.Default) ? null : fonts;
             var order = 0;
             if (sheet != null)
                 Sheet(sheet, ref order);
-            this.fonts = ReferenceEquals(fonts, FontLocator.Default) ? null : fonts;
             foreach (var element in document.Descendants())
             {
                 if (element.Attribute("id")?.Value is { Length: > 0 } id)
@@ -420,7 +423,7 @@ public sealed class SvgDrawing
         {
             var style = parent with
             {
-                Opacity = 1, Displayed = true, ClipPath = null, Mask = null, Filter = null, Blend = SKBlendMode.SrcOver, Isolated = false, StopOpacity = 1,
+                Opacity = 1, Displayed = true, ClipPath = null, Mask = null, ByAlpha = false, Filter = null, Blend = SKBlendMode.SrcOver, Isolated = false, StopOpacity = 1,
                 StopColor = "black",
             };
             foreach (var (name, value) in Properties(element))
@@ -456,6 +459,7 @@ public sealed class SvgDrawing
                     "display" => style with { Displayed = value != "none" },
                     "clip-path" => style with { ClipPath = value },
                     "mask" => style with { Mask = value },
+                    "mask-type" => style with { ByAlpha = value == "alpha" },
                     "filter" => style with { Filter = value },
                     "mix-blend-mode" => style with { Blend = BlendMode(value) ?? SKBlendMode.SrcOver },
                     "isolation" => style with { Isolated = value == "isolate" },
@@ -592,7 +596,7 @@ public sealed class SvgDrawing
                     layer2 = true;
                 }
             }
-            // A mask: the element drawn on a layer of its own, which the mask's luminance then cuts.
+            // A mask: the element drawn on a layer of its own, which the mask's luminance, or what it covers, then cuts.
             if (mask != null)
                 canvas.SaveLayer();
             switch (name)
@@ -634,10 +638,11 @@ public sealed class SvgDrawing
             }
             if (mask != null)
             {
-                using (var luminance = new SKPaint { BlendMode = SKBlendMode.DstIn, ColorFilter = SKColorFilter.CreateLumaColor() })
+                var masked = Computed(mask, Style.Initial);
+                using (var cut = new SKPaint { BlendMode = SKBlendMode.DstIn, ColorFilter = masked.ByAlpha ? null : SKColorFilter.CreateLumaColor() })
                 {
-                    canvas.SaveLayer(luminance);
-                    Children(mask, canvas, Computed(mask, Style.Initial));
+                    canvas.SaveLayer(cut);
+                    Children(mask, canvas, masked);
                     canvas.Restore();
                 }
                 canvas.Restore();
@@ -689,6 +694,9 @@ public sealed class SvgDrawing
                     (float)Length(filter.Attribute("width")?.Value, 0), (float)Length(filter.Attribute("height")?.Value, 0))
                 : null;
             var results = new Dictionary<string, SKImageFilter?>(StringComparer.Ordinal);
+            // The colors of floods by what they are made as: within something a flood colors it, which needs no region (what a
+            // transform moves into a region is lost when Skia draws it from a recording: a 3D body's scaled shadow).
+            var floods = new Dictionary<SKImageFilter, SKColor>(ReferenceEqualityComparer.Instance);
             var silhouettes = new Dictionary<string, Silhouette>(StringComparer.Ordinal);
             if (source != null)
                 silhouettes["SourceAlpha"] = source;
@@ -729,7 +737,7 @@ public sealed class SvgDrawing
                         var (rx, ry) = ((float)radius[0], (float)(radius.Length > 1 ? radius[1] : radius[0]));
                         var grows = primitive.Attribute("operator")?.Value == "dilate";
                         if (silhouettes.TryGetValue(primitive.Attribute("in")?.Value ?? "", out var silhouette))
-                            made = grows ? silhouette.Grown((rx, ry)) : silhouette.Shrunk(rx, ry);
+                            made = grows ? silhouette.Grown((rx, ry)) : silhouette.Shrunk((rx, ry));
                         else
                             made = grows ? SKImageFilter.CreateDilate(rx, ry, input) : SKImageFilter.CreateErode(rx, ry, input);
                         break;
@@ -747,8 +755,10 @@ public sealed class SvgDrawing
                     {
                         var color = ParseColor(primitive.Attribute("flood-color")?.Value ?? "black") ?? SKColors.Black;
                         var opacity = Math.Clamp(Attribute(primitive, "flood-opacity", 1), 0, 1) * color.Alpha / 255;
-                        var flood = SKShader.CreateColor(color.WithAlpha((byte)Math.Round(opacity * 255)));
+                        color = color.WithAlpha((byte)Math.Round(opacity * 255));
+                        var flood = SKShader.CreateColor(color);
                         made = region is { } cut ? SKImageFilter.CreateShader(flood, false, cut) : SKImageFilter.CreateShader(flood);
+                        floods[made] = color;
                         break;
                     }
                     case "feMerge":
@@ -758,7 +768,9 @@ public sealed class SvgDrawing
                     {
                         var behind = Input(primitive.Attribute("in2")?.Value);
                         var mode = primitive.Attribute("operator")?.Value ?? "over";
-                        made = mode == "arithmetic"
+                        made = mode == "in" && input != null && floods.TryGetValue(input, out var tone)
+                            ? SKImageFilter.CreateColorFilter(SKColorFilter.CreateBlendMode(tone, SKBlendMode.SrcIn), behind)
+                            : mode == "arithmetic"
                             ? SKImageFilter.CreateArithmetic((float)Attribute(primitive, "k1", 0), (float)Attribute(primitive, "k2", 0), (float)Attribute(primitive, "k3", 0),
                                 (float)Attribute(primitive, "k4", 0), true, behind, input)
                             : SKImageFilter.CreateBlendMode(mode switch
@@ -946,6 +958,15 @@ public sealed class SvgDrawing
                         canvas.DrawPath(mapped, stroke);
                         canvas.Restore();
                     }
+                    else if (outer == null && filtered is { } seen && (seen.Persp0 != 0 || seen.Persp1 != 0) && stroke.GetFillPath(path, SKMatrix.CreateScale(4, 4)) is { } outline)
+                    {
+                        // Seen in perspective, Skia writes a stroke into a PDF as wide as it was before: its outline, filled.
+                        using (outline)
+                        {
+                            (stroke.Style, stroke.PathEffect) = (SKPaintStyle.Fill, null);
+                            canvas.DrawPath(outline, stroke);
+                        }
+                    }
                     else
                         canvas.DrawPath(path, stroke);
                 }
@@ -1102,7 +1123,7 @@ public sealed class SvgDrawing
         {
             if (depth > 8)
                 return;
-            using var union = new SKPath();
+            var outlines = new List<SKPath>();
             foreach (var child in clipPath.Elements())
             {
                 var childStyle = Computed(child, Computed(clipPath, style));
@@ -1111,16 +1132,14 @@ public sealed class SvgDrawing
                 var outline = child.Name.LocalName == "use" && Reference(child.Attribute(Xlink + "href")?.Value ?? child.Attribute("href")?.Value) is { } used ? Shape(used) : Shape(child);
                 if (outline == null)
                     continue;
-                using (outline)
-                {
-                    outline.FillType = childStyle.ClipRule == "evenodd" ? SKPathFillType.EvenOdd : SKPathFillType.Winding;
-                    if (Transform(child.Attribute("transform")?.Value) is { } transform)
-                        outline.Transform(transform);
-                    using var simple = outline.Simplify() ?? new SKPath(outline);
-                    union.AddPath(simple);
-                }
+                outline.FillType = childStyle.ClipRule == "evenodd" ? SKPathFillType.EvenOdd : SKPathFillType.Winding;
+                if (Transform(child.Attribute("transform")?.Value) is { } transform)
+                    outline.Transform(transform);
+                outlines.Add(outline);
             }
-            using var united = union.Simplify() ?? new SKPath(union);
+            // One outline cuts as it is: Skia's simplifying loses outlines that lie on each other.
+            using var united = outlines is [var single] ? new SKPath(single) : Union(outlines);
+            outlines.ForEach(o => o.Dispose());
             if (clipPath.Attribute("clipPathUnits")?.Value == "objectBoundingBox" && Shape(target) is { } shape)
             {
                 using (shape)
@@ -1132,6 +1151,17 @@ public sealed class SvgDrawing
             // A clip path cut at its own clip path.
             if (Computed(clipPath, style).ClipPath is { } outer && Reference(outer) is { Name.LocalName: "clipPath" } parent && parent != clipPath)
                 Clip(parent, target, canvas, style, depth + 1);
+        }
+
+        static SKPath Union(List<SKPath> outlines)
+        {
+            using var union = new SKPath();
+            foreach (var outline in outlines)
+            {
+                using var simple = outline.Simplify() ?? new SKPath(outline);
+                union.AddPath(simple);
+            }
+            return union.Simplify() ?? new SKPath(union);
         }
 
         /// <summary>

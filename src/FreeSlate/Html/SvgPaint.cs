@@ -4,7 +4,7 @@ using FreeSlate.Drawing;
 namespace FreeSlate.Html;
 
 /// <summary>Turns fills and outlines into SVG paint attributes; gradients, patterns and images go into defs.</summary>
-public sealed class SvgPaint
+public sealed partial class SvgPaint
 {
     int nextId;
 
@@ -194,7 +194,7 @@ public sealed class SvgPaint
     string Gradient(GradientFill g, double w, double h, StringBuilder defs, double shapeRotation, string? outline = null, (double X, double Y) offset = default)
     {
         var id = NewId("g");
-        var stops = StopMarkup(PowerPointStops(g.Stops, g.Bell));
+        var stops = StopMarkup(PowerPointStops(g));
         var shift = offset == default ? "" : $"translate({Units.Css(offset.X)} {Units.Css(offset.Y)}) ";
 
         var counterRotation = g.RotateWithShape ? "" : $" rotate({Units.Css(-shapeRotation)} {Units.Css(w / 2)} {Units.Css(h / 2)})";
@@ -241,14 +241,29 @@ public sealed class SvgPaint
         if (g.Path is "rect" or "shape")
             return RectGradient(g, id, w, h, defs, offset);
 
-        // Circle: the circle through the tile rectangle's corners (offset 1), round in any box, shrunk towards one point
-        // (offset 0), the point about which the tile rectangle shrinks to the focus rectangle; the focus rectangle's own
-        // size plays no part (measured: poi/ae.ac.uaeu.faculty_nafaachbili_GeomLec1, a background whose focus
-        // l=65 % b=98 % shades from the slide's top right corner along circles about the slide's middle shrunk towards
-        // that corner; LibreOffice's tdf94238, a focus point below its shape; tdf154858, no fillToRect; local/
-        // circgrad-probe in PowerPoint: backgrounds focused at 20/30/50/10, 60/10/10/60, 65/0/0/98 and the top right
-        // corner, shapes of 1:1, 4:1 and 2:1, one turned 30° with its gradient, an ellipse and tile rectangles reaching
-        // 50 and 100 % past the shape, each within 0.1 % of the gradient's length of the rule).
+        var ((cx, cy), r, (fx, fy)) = Circles(g, w, h);
+        var focal = (fx - cx) * (fx - cx) + (fy - cy) * (fy - cy) < 1e-12 ? "" : $" fx=\"{Units.Css(offset.X + fx)}\" fy=\"{Units.Css(offset.Y + fy)}\"";
+        defs.Append($"<radialGradient id=\"{id}\" gradientUnits=\"userSpaceOnUse\" cx=\"{Units.Css(offset.X + cx)}\" cy=\"{Units.Css(offset.Y + cy)}\" r=\"{Units.Css(r)}\"{focal}>{stops}</radialGradient>");
+        return id;
+    }
+
+    /// <summary>
+    /// The circles of a circle gradient in a box of w × h: the last one's middle and radius, and the point they shrink to.
+    /// </summary>
+    /// <remarks>
+    /// The circle through the tile rectangle's corners (offset 1), round in any box, shrunk towards one point
+    /// (offset 0), the point about which the tile rectangle shrinks to the focus rectangle; the focus rectangle's own
+    /// size plays no part (measured: poi/ae.ac.uaeu.faculty_nafaachbili_GeomLec1, a background whose focus
+    /// l=65 % b=98 % shades from the slide's top right corner along circles about the slide's middle shrunk towards
+    /// that corner; LibreOffice's tdf94238, a focus point below its shape; tdf154858, no fillToRect; local/
+    /// circgrad-probe in PowerPoint: backgrounds focused at 20/30/50/10, 60/10/10/60, 65/0/0/98 and the top right
+    /// corner, shapes of 1:1, 4:1 and 2:1, one turned 30° with its gradient, an ellipse and tile rectangles reaching
+    /// 50 and 100 % past the shape, each within 0.1 % of the gradient's length of the rule).
+    /// </remarks>
+    ((double X, double Y) Middle, double Radius, (double X, double Y) Focus) Circles(GradientFill g, double w, double h)
+    {
+        var (fl, ft, fr, fb) = g.FocusRect;
+        var (tl, tt, tr, tb) = g.TileRect;
         var tile = (L: w * tl, T: h * tt, R: w * (1 - tr), B: h * (1 - tb));
         var (cx, cy) = ((tile.L + tile.R) / 2, (tile.T + tile.B) / 2);
         var r = Math.Max(1, Math.Sqrt((tile.R - tile.L) * (tile.R - tile.L) + (tile.B - tile.T) * (tile.B - tile.T)) / 2);
@@ -259,10 +274,7 @@ public sealed class SvgPaint
         // inside, the error is half that of circles about the focus.
         var away = Math.Sqrt((fx - cx) * (fx - cx) + (fy - cy) * (fy - cy));
         var inside = away < 1e-6 ? 1 : Math.Min(1, (r - Math.Max(0.001 * r, 0.02)) / away);
-        (fx, fy) = (cx + (fx - cx) * inside, cy + (fy - cy) * inside);
-        var focal = away < 1e-6 ? "" : $" fx=\"{Units.Css(offset.X + fx)}\" fy=\"{Units.Css(offset.Y + fy)}\"";
-        defs.Append($"<radialGradient id=\"{id}\" gradientUnits=\"userSpaceOnUse\" cx=\"{Units.Css(offset.X + cx)}\" cy=\"{Units.Css(offset.Y + cy)}\" r=\"{Units.Css(r)}\"{focal}>{stops}</radialGradient>");
-        return id;
+        return ((cx, cy), r, (cx + (fx - cx) * inside, cy + (fy - cy) * inside));
     }
 
     /// <summary>
@@ -290,7 +302,7 @@ public sealed class SvgPaint
         var (tl, tt, tr, tb) = g.TileRect;
         var focus = (L: w * fl, T: h * ft, R: w * (1 - fr), B: h * (1 - fb));
         var tile = (L: w * tl, T: h * tt, R: w * (1 - tr), B: h * (1 - tb));
-        var stops = PowerPointStops(g.Stops, g.Bell);
+        var stops = PowerPointStops(g);
         var markup = StopMarkup(stops);
         var outer = stops[^1].Color;
         var inner = stops[0].Color;
@@ -331,7 +343,7 @@ public sealed class SvgPaint
     /// </summary>
     string ShapeGradient(GradientFill g, string id, double w, double h, string outline, StringBuilder defs, (double X, double Y) offset = default)
     {
-        var stops = PowerPointStops(g.Stops, g.Bell);
+        var stops = PowerPointStops(g);
         var (fl, ft, fr, fb) = g.FocusRect;
         var (tl, tt, tr, tb) = g.TileRect;
         var focus = (L: w * fl, T: h * ft, R: w * (1 - fr), B: h * (1 - fb));
@@ -393,28 +405,33 @@ public sealed class SvgPaint
     /// The stops as the browser should interpolate them to look like PowerPoint (measured with gradient strips and
     /// PowerPoint's own EMF export, catalog: fill.gradient). A two-color gradient (stops at 0 and 1) and a symmetric
     /// three-color one (A, B, A) are drawn like a GDI+ gradient with a sigma bell blend (normal distribution,
-    /// σ = 0.25, normalized to 0…1) mixed in linear light; every other gradient is interpolated linearly in sRGB,
-    /// which is what browsers do anyway.
+    /// σ = 0.25, normalized to 0…1) mixed in linear light, on shapes in a 3D scene every channel by itself from its lower
+    /// to its higher value. With translucent stops the alpha runs evenly and the colors as <see cref="Translucent"/> says.
+    /// Every other gradient is interpolated linearly in sRGB, which is what browsers do anyway.
     /// </summary>
-    public static List<GradientStop> PowerPointStops(List<GradientStop> stops, bool bell)
+    public static List<GradientStop> PowerPointStops(GradientFill gradient)
     {
-        if (stops.Count == 0 || !bell)
+        var stops = gradient.Stops;
+        if (!gradient.Lit && stops.Any(s => s.Color.A < 0.9995))
+            return Translucent(stops);
+        if (stops.Count == 0 || !gradient.Bell)
             return stops;
         var twoColor = stops.Count == 2;
         var symmetric = stops.Count == 3;
         if (!twoColor && !symmetric)
             return stops;
 
-        // A to B over [start, end] with the bell; the second half of a symmetric gradient runs back from B to A.
+        // A to B over [start, end] with the bell; the second half of a symmetric gradient runs back from B to A. The steps are
+        // short at the ends, where the colors next to a dark one change fastest.
         const int Steps = 32;
         var result = new List<GradientStop>();
         void Segment(RgbColor a, RgbColor b, double start, double end, bool back)
         {
             for (var k = 0; k <= Steps; k++)
             {
-                var u = (double)k / Steps;
+                var u = (1 - Math.Cos(Math.PI * k / Steps)) / 2;
                 var position = start + (end - start) * u;
-                result.Add(new GradientStop(position, Mix(a, b, Bell(back ? 1 - u : u))));
+                result.Add(new GradientStop(position, gradient.Lit ? MixLit(a, b, back ? 1 - u : u) : Mix(a, b, Bell(back ? 1 - u : u))));
             }
         }
         if (twoColor)
@@ -428,6 +445,59 @@ public sealed class SvgPaint
             Segment(stops[2].Color, stops[1].Color, focus, 1, back: true);
         }
         return result;
+    }
+
+    /// <summary>
+    /// The stops of a gradient with translucent ones: PowerPoint puts two more between each pair, a third and two thirds of
+    /// the way, and mixes the colors between neighbors by their alphas, so that a color fades with its alpha (measured over
+    /// white and black with alphas from 0 to 100 %, two to four stops, along a line and a circle).
+    /// </summary>
+    static List<GradientStop> Translucent(List<GradientStop> stops)
+    {
+        const int Steps = 4;
+        var result = new List<GradientStop> { stops[0] };
+        void Add(GradientStop stop)
+        {
+            if (result[^1] != stop)
+                result.Add(stop);
+        }
+        for (var i = 0; i + 1 < stops.Count; i++)
+        {
+            var (from, to) = (stops[i], stops[i + 1]);
+            static RgbColor Mixed(RgbColor x, RgbColor y, double t) =>
+                new(x.R + (y.R - x.R) * t, x.G + (y.G - x.G) * t, x.B + (y.B - x.B) * t, x.A + (y.A - x.A) * t);
+            if (Math.Abs(from.Color.A - to.Color.A) < 1e-6 || from.Color with { A = 1 } == to.Color with { A = 1 })
+            {
+                Add(to);
+                continue;
+            }
+            for (var third = 0; third < 3; third++)
+            {
+                var (a, b) = (Mixed(from.Color, to.Color, third / 3.0), Mixed(from.Color, to.Color, (third + 1) / 3.0));
+                for (var k = 0; k <= Steps; k++)
+                {
+                    var u = (double)k / Steps;
+                    var alpha = a.A + (b.A - a.A) * u;
+                    // How much of the second color shows; a color without any alpha does not.
+                    var share = alpha > 1e-9 ? b.A * u / alpha : a.A > 0 ? 0 : 1;
+                    Add(new GradientStop(from.Position + (to.Position - from.Position) * (third + u) / 3, Mixed(a, b, share) with { A = alpha }));
+                }
+            }
+            Add(to);
+        }
+        return result;
+    }
+
+    /// <summary>
+    /// The colors of a two-color gradient on a shape in a 3D scene: every channel runs from its lower value to its higher one as
+    /// from black to its difference, a cosine's way mixed in linear light (measured on bodies, tilted and flat shapes, 16 channels
+    /// between any values all within 0.01 of the way), the alpha evenly.
+    /// </summary>
+    static RgbColor MixLit(RgbColor a, RgbColor b, double t)
+    {
+        static double Way(double t) => Math.Pow((1 - Math.Cos(Math.PI * t)) / 2, 1 / 2.2);
+        double M(double x, double y) => x + (y - x) * (y > x ? Way(t) : 1 - Way(1 - t));
+        return new RgbColor(M(a.R, b.R), M(a.G, b.G), M(a.B, b.B), a.A + (b.A - a.A) * t);
     }
 
     /// <summary>GDI+ sigma bell blend: the normal distribution's CDF with σ = 0.25 around 0.5, scaled to 0…1.</summary>
@@ -448,12 +518,13 @@ public sealed class SvgPaint
         return sign * y;
     }
 
-    /// <summary>Mixes two colors in linear light.</summary>
+    /// <summary>
+    /// Mixes two colors in linear light, a plain power of 2.2 (measured: eight gradients within 0.35 of 255 on average, where the
+    /// curve of sRGB was up to 10 darker next to black).
+    /// </summary>
     static RgbColor Mix(RgbColor a, RgbColor b, double t)
     {
-        static double ToLinear(double c) => c <= 0.04045 ? c / 12.92 : Math.Pow((c + 0.055) / 1.055, 2.4);
-        static double ToSrgb(double c) => c <= 0.0031308 ? c * 12.92 : 1.055 * Math.Pow(Math.Max(c, 0), 1 / 2.4) - 0.055;
-        double M(double x, double y) => ToSrgb(ToLinear(x) + (ToLinear(y) - ToLinear(x)) * t);
+        double M(double x, double y) => Math.Pow(Math.Pow(Math.Clamp(x, 0, 1), 2.2) * (1 - t) + Math.Pow(Math.Clamp(y, 0, 1), 2.2) * t, 1 / 2.2);
         return new RgbColor(M(a.R, b.R), M(a.G, b.G), M(a.B, b.B), a.A + (b.A - a.A) * t);
     }
 

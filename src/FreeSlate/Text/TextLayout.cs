@@ -311,9 +311,12 @@ public sealed class LaidOutText
     /// The text block's height as PowerPoint measures it to fit text to its shape (TextRange.BoundHeight): to the last
     /// line's baseline and the descent it has at single spacing (measured with PowerPoint 365's object model: Aptos,
     /// Calibri, Arial and Times New Roman at 12, 24 and 48 pt, at 80, 100 and 150 % line spacing, all to 0.001 pt),
-    /// where Height takes the descent of its spacing.
+    /// where Height takes the descent of its spacing. By it a text stands in the middle or at the bottom of its shape, and
+    /// a table's row grows (measured from 80 to 200 % and with exact spacing: at the bottom the last line always stands alike).
     /// </summary>
-    public double Bound { get; set; }
+    public double Bound { get => bound ?? Height; set => bound = value; }
+
+    double? bound;
 
     /// <summary>The last paragraph's space after, which Height leaves out unless the body asks for it (bodyPr spcFirstLastPara).</summary>
     public double After { get; set; }

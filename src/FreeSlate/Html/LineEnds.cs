@@ -13,6 +13,9 @@ public static class LineEnds
 {
     static double Factor(string size) => size switch { "sm" => 2, "lg" => 5, _ => 3 };
 
+    /// <summary>The larger of a line end's length and width, in widths of its line; 0 for none.</summary>
+    public static double Reach(LineEnd? end) => end is { Type: not "none" } ? Math.Max(Factor(end.Width), Factor(end.Length)) : 0;
+
     /// <summary>
     /// The open arrow (type arrow) in widths: its wing ends lie 2.5, 3.5 or 5 apart and 2, 3 or 4.5 behind its bend
     /// (measured with LibreOffice's sd-data/tdf100491 on lines of 0 to 5.25 pt, generated/lines at 2.25 and 6 pt,

@@ -38,8 +38,8 @@ sealed class Silhouette
     {
         if (onto is not { Persp0: 0, Persp1: 0 } matrix)
             return null;
-        // A turned drawing is filtered as it lies on its own axes, in pixels of the same size, and turned afterwards.
-        if (matrix.SkewX != 0 || matrix.SkewY != 0)
+        // A turned or flipped drawing is filtered as it lies on its own axes, in pixels of the same size, and turned afterwards.
+        if (matrix.SkewX != 0 || matrix.SkewY != 0 || matrix.ScaleX < 0 || matrix.ScaleY < 0)
             matrix = SKMatrix.CreateScale(MathF.Sqrt(matrix.ScaleX * matrix.ScaleX + matrix.SkewY * matrix.SkewY), MathF.Sqrt(matrix.ScaleY * matrix.ScaleY + matrix.SkewX * matrix.SkewX));
         var seen = SKRect.Inflate(shown, (float)reach, (float)reach);
         if (!seen.IntersectsWith(picture.CullRect) || !matrix.IsInvertible)
@@ -101,22 +101,32 @@ sealed class Silhouette
             for (var y = 0; y < size.Height + 2 * ry; y++)
                 Extreme(made.AsSpan((y + most.Y - ry) * width + most.X - rx, size.Width + 2 * rx), run.Slice(y * w, size.Width + 2 * rx), least: false);
         }
-        return Filter(made, width, height, new SKPointI(origin.X - most.X, origin.Y - most.Y));
+        // With the drawing itself, which lies within it: Skia finds no bounds of a recorded filter that takes nothing, and
+        // leaves it out wherever a clip cuts the recording (a glow at the edge of a slide).
+        return SKImageFilter.CreateMerge([Filter(made, width, height, new SKPointI(origin.X - most.X, origin.Y - most.Y)),
+            SKImageFilter.CreateColorFilter(SKColorFilter.CreateColorMatrix([0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0]))]);
     }
 
-    /// <summary>The silhouette shrunk by a rectangle of these half sides; what lies round it is clear.</summary>
-    public SKImageFilter Shrunk(double x, double y)
+    /// <summary>The silhouette shrunk by rectangles of these half sides, by all of them; what lies round it is clear.</summary>
+    public SKImageFilter Shrunk(params ReadOnlySpan<(double X, double Y)> halves)
     {
-        var (rx, ry) = Pixels(x, y);
-        var (width, height) = (size.Width - 2 * rx, size.Height - 2 * ry);
-        if (width <= 0 || height <= 0)
-            return Filter(new byte[1], 1, 1, origin);
-        var run = alpha.ToArray();
-        Extremes(run, size.Width, size.Height, 2 * rx + 1, 2 * ry + 1, least: true);
-        var made = new byte[width * height];
-        for (var k = 0; k < height; k++)
-            run.AsSpan(k * size.Width, width).CopyTo(made.AsSpan(k * width));
-        return Filter(made, width, height, new SKPointI(origin.X + rx, origin.Y + ry));
+        var made = alpha.ToArray();
+        var run = new byte[made.Length];
+        var one = new byte[made.Length];
+        foreach (var half in halves)
+        {
+            var (rx, ry) = Pixels(half.X, half.Y);
+            var (width, height) = (size.Width - 2 * rx, size.Height - 2 * ry);
+            if (width <= 0 || height <= 0)
+                return Filter(new byte[1], 1, 1, origin);
+            alpha.CopyTo(run, 0);
+            Extremes(run, size.Width, size.Height, 2 * rx + 1, 2 * ry + 1, least: true);
+            Array.Clear(one);
+            for (var y = 0; y < height; y++)
+                run.AsSpan(y * size.Width, width).CopyTo(one.AsSpan((y + ry) * size.Width + rx));
+            Extreme(made, one, least: true);
+        }
+        return Filter(made, size.Width, size.Height, origin);
     }
 
     /// <summary>

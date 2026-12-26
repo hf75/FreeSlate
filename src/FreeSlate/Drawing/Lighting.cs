@@ -74,14 +74,14 @@ public sealed record Lighting
         var rigElement = scene3d?.Element(Ns.A + "lightRig");
         var rig = LightRigs.Get(rigElement?.Str("rig")) ?? Default;
         rig = LightRigs.WithMaterial(rig, sp3d?.Str("prstMaterial"), flat);
-        // The rig's direction turns it clockwise in 45° steps; a:rot adds a turn about the view axis (rev) and the
-        // other axes (lat, lon).
-        var turn = (rigElement?.Str("dir") ?? "t") switch
+        // The rig's direction turns it clockwise in 45° steps, unless a:rot says how it is turned about the view axis (rev) and
+        // the other axes (lat, lon), be it not at all (measured in PowerPoint and Word: harsh, flat, threePt and balanced rigs from
+        // eight sides with and without a rotation).
+        var rot = rigElement?.Element(Ns.A + "rot");
+        var rev = rot != null ? (rot.Long("rev") ?? 0) / 60000.0 : (rigElement?.Str("dir") ?? "t") switch
         {
             "tr" => 45, "r" => 90, "br" => 135, "b" => 180, "bl" => 225, "l" => 270, "tl" => 315, _ => 0,
         };
-        var rot = rigElement?.Element(Ns.A + "rot");
-        var rev = turn + (rot.Long("rev") ?? 0) / 60000.0;
         var lat = (rot.Long("lat") ?? 0) / 60000.0;
         var lon = (rot.Long("lon") ?? 0) / 60000.0;
         return rev == 0 && lat == 0 && lon == 0 ? rig : rig.Turned(lat, lon, rev);

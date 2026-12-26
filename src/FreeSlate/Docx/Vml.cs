@@ -1130,15 +1130,13 @@ public static class Vml
             var fits = textStyle.GetValueOrDefault("mso-fit-shape-to-text") is "t" or "true";
             // Text that runs down the box (layout-flow) turns as DrawingML's vertical text: a quarter clockwise, up from
             // the bottom with mso-layout-flow-alt bottom-to-top, East Asian upright (docx/external/libreoffice/
-            // extras-ooxmlexport/vml-text-vertical-adjust: "TEXT" down a sidebar's text box, its insets as given); in a
-            // turned shape the turn alone sets it (extras-ooxmlexport/TextFrameRotation: a box turned by −90° with
+            // extras-ooxmlexport/vml-text-vertical-adjust: "TEXT" down a sidebar's text box, its insets as given), however the
+            // shape stands: VML's text never turns with it (extras-ooxmlexport/TextFrameRotation: a box turned by −90° with
             // text flowing bottom to top reads upwards, not upside down).
-            var turned = Style((string?)shape.Attribute("style")).GetValueOrDefault("rotation") is { } rotation
-                && double.TryParse(rotation.TrimEnd('f', 'd'), NumberStyles.Float, CultureInfo.InvariantCulture, out var degrees) && degrees != 0;
             // mso-layout-flow-alt alone turns the text too, whatever layout-flow says but an ideographic flow (measured
             // with docx/local/vlf-alt, vlf-althor, vlf-alttop: bottom-to-top reads upwards, also beside layout-flow
             // horizontal; top-to-bottom downwards, its first line at the left; extras-ooxmlexport/layout-flow-alt-alone).
-            var vertical = turned ? null : (textStyle.GetValueOrDefault("layout-flow"), textStyle.GetValueOrDefault("mso-layout-flow-alt")) switch
+            var vertical = (textStyle.GetValueOrDefault("layout-flow"), textStyle.GetValueOrDefault("mso-layout-flow-alt")) switch
             {
                 ("vertical-ideographic", _) => "eaVert",
                 (_, "bottom-to-top") => "vert270",
@@ -1149,10 +1147,11 @@ public static class Vml
             // Text that does not wrap (mso-wrap-style:none) makes the shape as wide as its lines, as DrawingML's wrap none
             // (measured with docx/local/vws-vml-*; LibreOffice's extras-layout/shape-anchored-in-follow).
             var unwrapped = Style((string?)shape.Attribute("style")).GetValueOrDefault("mso-wrap-style") == "none";
+            var (left, top, right, bottom, stands) = Standing(shape, Inset(0, 7.2), Inset(1, 3.6), Inset(2, 7.2), Inset(3, 3.6));
             wsp.Add(new XElement(Drawings.Wps + "bodyPr", unwrapped ? new XAttribute("wrap", "none") : null,
-                new XAttribute("lIns", Emu(Inset(0, 7.2))), new XAttribute("tIns", Emu(Inset(1, 3.6))),
-                new XAttribute("rIns", Emu(Inset(2, 7.2))), new XAttribute("bIns", Emu(Inset(3, 3.6))), new XAttribute("anchor", anchor),
-                vertical != null ? new XAttribute("vert", vertical) : null,
+                new XAttribute("lIns", Emu(left)), new XAttribute("tIns", Emu(top)),
+                new XAttribute("rIns", Emu(right)), new XAttribute("bIns", Emu(bottom)), new XAttribute("anchor", anchor),
+                vertical != null ? new XAttribute("vert", vertical) : null, stands ? null : new XAttribute("upright", 1),
                 fits ? new XElement(Ns.A + "spAutoFit") : null));
         }
         // A DrawingML text body given with the shape is its text for the slide renderer (the text of PowerPoint's
@@ -1232,13 +1231,43 @@ public static class Vml
         return guides.Count >= 2 && guides.Count % 2 == 0 ? new XElement(Pptx.TextWarp.OwnPaths, new XElement(Ns.A + "pathLst", guides)) : null;
     }
 
+    /// <summary>
+    /// The insets of a shape's text box as it stands: Word turns them with the shape by whole quarters and flips them, the text
+    /// itself stays level (measured with insets of 20 and 10 px and shapes turned by 30 to 330 degrees and flipped); whether
+    /// it stands as given, neither turned nor flipped. Where the shape lies on its side they are those that give the
+    /// turned box's room when DrawingML turns the text's room about its own middle (see TextBoxLayout.Insets).
+    /// </summary>
+    static (double Left, double Top, double Right, double Bottom, bool AsGiven) Standing(XElement shape, double left, double top, double right, double bottom)
+    {
+        static (double Turn, bool FlipH, bool FlipV) Of(XElement e)
+        {
+            var xfrm = Xfrm(0, 0, Style((string?)e.Attribute("style")));
+            var (flipH, flipV) = (xfrm.Bool("flipH") == true, xfrm.Bool("flipV") == true);
+            return ((xfrm.Long("rot") ?? 0) / 60000.0 * (flipH != flipV ? -1 : 1), flipH, flipV);
+        }
+        var (turn, flipH, flipV) = Of(shape);
+        if (turn == 0 && !flipH && !flipV)
+            return (left, top, right, bottom, !shape.Ancestors(V + "group").Select(Of).Any(g => g.Turn != 0 || g.FlipH || g.FlipV));
+        var quarters = (int)Math.Floor(((turn % 360 + 360) % 360 + 45) / 90) % 4;
+        for (var k = 0; k < quarters; k++)
+            (left, top, right, bottom) = (bottom, left, top, right);
+        if (flipH)
+            (left, right) = (right, left);
+        if (flipV)
+            (top, bottom) = (bottom, top);
+        if (quarters % 2 != 0)
+            (left, top, right, bottom) = ((top + bottom + left - right) / 2, (left + right + top - bottom) / 2, (top + bottom - left + right) / 2, (left + right - top + bottom) / 2);
+        return (left, top, right, bottom, false);
+    }
+
     static XElement Xfrm(double width, double height, Dictionary<string, string> style)
     {
         var xfrm = new XElement(Ns.A + "xfrm",
             new XElement(Ns.A + "off", new XAttribute("x", 0), new XAttribute("y", 0)),
             new XElement(Ns.A + "ext", new XAttribute("cx", Emu(width)), new XAttribute("cy", Emu(height))));
-        var flip = style.GetValueOrDefault("flip") ?? "";
-        var (flipH, flipV) = (flip.Contains('x'), flip.Contains('y'));
+        // Both ways "x y": Word leaves a shape alone that says "xy" (measured).
+        var flip = (style.GetValueOrDefault("flip") ?? "").Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        var (flipH, flipV) = (flip.Contains("x"), flip.Contains("y"));
         // VML turns a shape first and flips it after, DrawingML flips first: under one flip the turn goes the other
         // way (measured with docx/local/vmlflip: right triangles and connectors turned 30° and 90° with flip:x, flip:y
         // and both; docx/external/libreoffice/extras-ooxmlexport/n751117, an arrow pointing right).

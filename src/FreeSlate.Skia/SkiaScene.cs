@@ -359,12 +359,6 @@ public static partial class SkiaScene
 
         static readonly Regex CssTransform = new(@"transform:\s*(matrix3d|matrix)\(([^)]*)\)", RegexOptions.Compiled);
 
-        /// <summary>
-        /// Markup of boxes (a 3D body's: divs of class sp, placed by CSS transforms, 3D ones projected by matrix3d) with
-        /// SVG in them: every box's transform taken onto the canvas as the homography it gives its plane (whose points
-        /// have z 0), its SVG drawn through SvgDrawing, a box with backface-visibility hidden not where it shows its back
-        /// (see <see cref="ShowsBack"/>); false where the markup is not such boxes.
-        /// </summary>
         readonly Dictionary<string, int> markupCounts = new(ReferenceEqualityComparer.Instance);
         readonly Dictionary<string, SKPicture> markupPictures = new(ReferenceEqualityComparer.Instance);
 
@@ -375,6 +369,12 @@ public static partial class SkiaScene
             markupPictures.Clear();
         }
 
+        /// <summary>
+        /// Markup of boxes (a 3D body's: divs of class sp, placed by CSS transforms, 3D ones projected by matrix3d) with
+        /// SVG in them: every box's transform taken onto the canvas as the homography it gives its plane (whose points
+        /// have z 0), its SVG drawn through SvgDrawing, a box with backface-visibility hidden not where it shows its back
+        /// (see <see cref="ShowsBack"/>); false where the markup is not such boxes.
+        /// </summary>
         bool Boxes(string html)
         {
             if (markupCounts.TryGetValue(html, out var count) && count >= 2)
@@ -405,6 +405,12 @@ public static partial class SkiaScene
             catch (System.Xml.XmlException)
             {
                 return false;
+            }
+            // Its drawings name each other's definitions, the later ones' too (a reflection behind a body the gradient of its face).
+            foreach (var element in holder.Descendants("defs").SelectMany(d => d.Elements()))
+            {
+                if (element.Attribute("id")?.Value is { Length: > 0 } id)
+                    definitions.TryAdd(id, element);
             }
             void Box(System.Xml.Linq.XElement element)
             {
@@ -684,15 +690,18 @@ public static partial class SkiaScene
                 case FilterCopyItem copied:
                 {
                     using var picture = Record(copied.Items);
-                    Effects(copied.Effects, picture);
-                    canvas.DrawPicture(picture);
+                    Effects(copied.Effects, picture, copied.Items);
+                    Plain(picture, copied.Items);
                     break;
                 }
                 case ReflectionItem reflected:
                 {
-                    using var picture = Record(reflected.Items);
-                    canvas.DrawPicture(picture);
+                    using var picture = Record(reflected.Reflected ?? reflected.Items);
                     Reflection(reflected.Reflection, picture);
+                    if (reflected.Reflected != null)
+                        Draw(reflected.Items);
+                    else
+                        Plain(picture, reflected.Items);
                     break;
                 }
                 case CurveItem curve:
@@ -730,9 +739,19 @@ public static partial class SkiaScene
                 case SvgItem svg:
                     Draw(svg.Items);
                     break;
+                case MirroredBoxItem mirrored:
+                {
+                    using var picture = Record(mirrored.Items);
+                    Reflection(mirrored.Reflection, picture);
+                    break;
+                }
                 case GroupBoxItem group:
-                    // A Word group's effects (a glow from the union of its shapes) on all of it.
+                    // A group's effects on all of it (a glow from the union of its shapes).
+                    canvas.Save();
+                    if (group.Transform is { } standing)
+                        Concat(Matrix(standing));
                     Effected(group.Effects, group.Items);
+                    canvas.Restore();
                     break;
                 case ShapePathItem { Transform: null, Effects: null } shapePath:
                     ShapePath(shapePath);
@@ -1477,7 +1496,19 @@ public static partial class SkiaScene
                 return;
             }
             using var picture = Record(items);
-            Effects(effects, picture);
+            Effects(effects, picture, items);
+        }
+
+        /// <summary>
+        /// Items as they are, by the picture recorded of them, or one by one where the page's links or places are asked for,
+        /// which a recording does not give.
+        /// </summary>
+        void Plain(SKPicture picture, List<SceneItem> items)
+        {
+            if (links != null || places != null)
+                Draw(items);
+            else
+                canvas.DrawPicture(picture);
         }
 
         /// <summary>
@@ -1485,59 +1516,81 @@ public static partial class SkiaScene
         /// its shadow and glow behind it, the picture itself, its inner shadow on it. The picture goes through a filter
         /// only where it is blurred or its edges are softened, so that its text and pictures stay what they are.
         /// </summary>
-        void Effects(EffectModel model, SKPicture picture)
+        void Effects(EffectModel model, SKPicture picture, List<SceneItem> items)
         {
+            // Skia draws nothing of a filter where what it takes lies outside the layer's bounds: with the glow in them the
+            // outermost of it shows alone too.
+            var around = model.Glow is { } round ? (float)(round.Dilate + 3 * round.Sigma) : 0;
+            var bounds = SKRect.Inflate(picture.CullRect, around, around);
             void Through(SKImageFilter? filter)
             {
                 if (filter == null)
                     return;
                 using var paint = new SKPaint { ImageFilter = filter };
-                canvas.DrawPicture(picture, paint);
+                canvas.SaveLayer(bounds, paint);
+                canvas.DrawPicture(picture);
+                canvas.Restore();
             }
-            Through(Outer(model, model.Glow is { } glow ? Silhouette.Of(picture, OnFiltered, canvas.LocalClipBounds, glow.Dilate + 3 * glow.Sigma)?.Solid() : null));
+            Silhouette? Whole(double reach) => Silhouette.Of(picture, OnFiltered, canvas.LocalClipBounds, reach)?.Solid();
+            var own = Own(model, model.SoftEdge is { } soft ? Whole(soft.Erode + 3 * soft.Sigma) : null);
+            Through(Outer(model, own, model.Glow is { } glow && own == null ? Whole(glow.Dilate + 3 * glow.Sigma) : null));
             if (model.Source)
             {
-                if (Own(model, model.SoftEdge is { } soft ? Silhouette.Of(picture, OnFiltered, canvas.LocalClipBounds, soft.Erode + 3 * soft.Sigma) : null) is { } own)
+                if (own != null)
                     Through(own);
                 else
-                    canvas.DrawPicture(picture);
+                    Plain(picture, items);
             }
-            Through(Inner(model));
+            // On a blurred or softened drawing it is part of what is blurred.
+            if (own == null)
+                Through(Inner(model));
         }
 
-        /// <summary>The filter of an effect list's shadow and glow, merged in this order; null without them.</summary>
-        static SKImageFilter? Outer(EffectModel model, Silhouette? silhouette)
+        /// <summary>
+        /// The filter of an effect list's shadow and glow, merged in this order, of the drawing as its own effects leave it
+        /// (<paramref name="own"/>, null for as it is); null without them.
+        /// </summary>
+        static SKImageFilter? Outer(EffectModel model, SKImageFilter? own, Silhouette? silhouette)
         {
             var layers = new List<SKImageFilter>();
-            if (model.Shadow is { } shadow)
-                layers.Add(SKImageFilter.CreateDropShadowOnly((float)shadow.Dx, (float)shadow.Dy, (float)shadow.Sigma, (float)shadow.Sigma, SkiaScene.Color(shadow.Color)));
             if (model.Glow is { } glow)
             {
-                // The silhouette made opaque wherever it is not clear, grown by four rectangles whose corners lie on a circle.
-                var solid = SKImageFilter.CreateColorFilter(SKColorFilter.CreateColorMatrix([0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 255, 0]));
-                var halves = new (double X, double Y)[4];
-                for (var k = 0; k < 4; k++)
-                {
-                    var angle = (11.25 + 22.5 * k) * Math.PI / 180;
-                    halves[k] = (glow.Dilate * Math.Cos(angle), glow.Dilate * Math.Sin(angle));
-                }
-                var grown = silhouette?.Grown(halves) ?? SKImageFilter.CreateMerge([.. halves.Select(h => SKImageFilter.CreateDilate((float)h.X, (float)h.Y, solid))]);
+                var halves = Html.SvgEffects.Disc(glow.Dilate);
+                var grown = silhouette?.Grown(halves) ?? SKImageFilter.CreateMerge([.. halves.Select(h => SKImageFilter.CreateDilate((float)h.X, (float)h.Y, Solid(own)))]);
                 layers.Add(Colored(glow.Color, SKImageFilter.CreateBlur((float)glow.Sigma, (float)glow.Sigma, grown)));
+            }
+            if (model.Shadow is { } shadow)
+            {
+                // The drawing casts it with its glow.
+                var cast = layers.Count > 0 ? SKImageFilter.CreateMerge([layers[0], own ?? SKImageFilter.CreateOffset(0, 0)]) : own;
+                var dropped = SKImageFilter.CreateDropShadowOnly((float)shadow.Dx, (float)shadow.Dy, (float)shadow.Sigma, (float)shadow.Sigma, SkiaScene.Color(shadow.Color), cast);
+                if (!model.GlowDrawn)
+                    layers.Clear();
+                layers.Insert(0, dropped);
             }
             return layers.Count switch { 0 => null, 1 => layers[0], _ => SKImageFilter.CreateMerge([.. layers]) };
         }
 
-        /// <summary>The filter of an effect list's blur and soft edges on the drawing itself; null without them.</summary>
+        /// <summary>The filter of an effect list's blur and soft edges on the drawing itself (with its inner shadow); null without them.</summary>
         static SKImageFilter? Own(EffectModel model, Silhouette? silhouette)
         {
             if (model.Blur == null && model.SoftEdge == null)
                 return null;
-            var own = model.Blur is { } blur ? SKImageFilter.CreateBlur((float)blur, (float)blur) : SKImageFilter.CreateOffset(0, 0);
+            // The drawing with its inner shadow on it.
+            var own = SKImageFilter.CreateOffset(0, 0);
+            if (Inner(model) is { } inner)
+                own = SKImageFilter.CreateMerge([own, inner]);
             if (model.SoftEdge is { } soft)
             {
-                var edge = SKImageFilter.CreateBlur((float)soft.Sigma, (float)soft.Sigma, silhouette?.Shrunk(soft.Erode, soft.Erode) ?? SKImageFilter.CreateErode((float)soft.Erode, (float)soft.Erode, Alpha()));
-                own = SKImageFilter.CreateBlendMode(SKBlendMode.SrcIn, edge, own);
+                var halves = Html.SvgEffects.Disc(soft.Erode);
+                var shrunk = silhouette?.Shrunk(halves) ?? halves.Select(h => SKImageFilter.CreateErode((float)h.X, (float)h.Y, Solid()))
+                    .Aggregate((one, two) => SKImageFilter.CreateBlendMode(SKBlendMode.SrcIn, one, two));
+                own = SKImageFilter.CreateBlendMode(SKBlendMode.SrcIn, SKImageFilter.CreateBlur((float)soft.Sigma, (float)soft.Sigma, shrunk), own);
             }
+            if (model.Blur is { } blur)
+                own = model.BlurWithin is var (x, y, w, h)
+                    ? SKImageFilter.CreateBlur((float)blur, (float)blur, own, SKRect.Create((float)x, (float)y, (float)w, (float)h))
+                    : SKImageFilter.CreateBlur((float)blur, (float)blur, own);
             return own;
         }
 
@@ -1555,6 +1608,10 @@ public static partial class SkiaScene
         static SKImageFilter Alpha() =>
             SKImageFilter.CreateColorFilter(SKColorFilter.CreateColorMatrix([0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0]));
 
+        /// <summary>The drawing's silhouette, or that of what is given: black and opaque wherever it is not clear.</summary>
+        static SKImageFilter Solid(SKImageFilter? input = null) =>
+            SKImageFilter.CreateColorFilter(SKColorFilter.CreateColorMatrix([0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 255, 0]), input);
+
         /// <summary>A color where the input is, as opaque as it is.</summary>
         static SKImageFilter Colored(RgbColor color, SKImageFilter input) =>
             SKImageFilter.CreateColorFilter(SKColorFilter.CreateBlendMode(SkiaScene.Color(color), SKBlendMode.SrcIn), input);
@@ -1570,7 +1627,13 @@ public static partial class SkiaScene
             bounds.Inflate((float)(3 * reflection.Sigma + 1), (float)(3 * reflection.Sigma + 1));
             canvas.SaveLayer(bounds, null);
             using (var blur = reflection.Blurred ? new SKPaint { ImageFilter = SKImageFilter.CreateBlur((float)reflection.Sigma, (float)reflection.Sigma) } : null)
+            {
+                canvas.Save();
+                if (reflection.Cut is var (x, y, w, h))
+                    canvas.ClipRect(transform.MapRect(SKRect.Create((float)x, (float)y, (float)w, (float)h)));
                 canvas.DrawPicture(picture, in transform, blur);
+                canvas.Restore();
+            }
             // The fade on a layer of its own that goes on the reflection DstIn: drawn with DstIn itself, Skia's PDF
             // loses it (the reflection stood whole there).
             using var fading = new SKPaint { BlendMode = SKBlendMode.DstIn };

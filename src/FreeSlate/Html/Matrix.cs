@@ -26,6 +26,9 @@ public readonly record struct Matrix(double A, double B, double C, double D, dou
         A * other.E + C * other.F + E,
         B * other.E + D * other.F + F);
 
+    /// <summary>Where the transform puts a point.</summary>
+    public (double X, double Y) Map((double X, double Y) point) => (A * point.X + C * point.Y + E, B * point.X + D * point.Y + F);
+
     public bool IsIdentity => this == Identity;
 
     /// <summary>The inverse transform (the identity for a singular one).</summary>

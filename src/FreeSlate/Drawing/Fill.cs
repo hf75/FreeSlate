@@ -16,6 +16,29 @@ public abstract record Fill
         SlideFill slide => MainColor(slide.Fill),
         _ => null,
     };
+
+    /// <summary>
+    /// The mean opacity of a fill that lets something of what lies behind it through, null for one that does not. A picture whose
+    /// file may leave parts of it transparent counts as such.
+    /// </summary>
+    public static double? Share(Fill fill) => fill switch
+    {
+        SolidFill { Color.A: < 0.999 and var alpha } => alpha,
+        GradientFill gradient when gradient.Stops.Exists(s => s.Color.A < 0.999) => gradient.Stops.Average(s => s.Color.A),
+        PatternFill pattern when Math.Min(pattern.Foreground.A, pattern.Background.A) < 0.999 => (pattern.Foreground.A + pattern.Background.A) / 2,
+        PictureFill picture when picture.Opacity < 0.999 || Rendering.Pictures.Transparent(picture.Image) => picture.Opacity,
+        SlideFill slide => Share(slide.Fill),
+        _ => null,
+    };
+
+    /// <summary>The fill with opaque colors.</summary>
+    public static Fill Opaque(Fill fill) => fill switch
+    {
+        SolidFill solid => new SolidFill(solid.Color.WithAlpha(1)),
+        GradientFill gradient => gradient with { Stops = gradient.Stops.ConvertAll(s => s with { Color = s.Color.WithAlpha(1) }) },
+        PatternFill pattern => pattern with { Foreground = pattern.Foreground.WithAlpha(1), Background = pattern.Background.WithAlpha(1) },
+        _ => fill,
+    };
 }
 
 public sealed record NoFill : Fill;
@@ -39,6 +62,9 @@ public sealed record GradientFill(
     /// stops A, B, A at 0, f, 1 (measured; other gradients interpolate linearly in sRGB).
     /// </summary>
     public bool Bell { get; init; }
+
+    /// <summary>Whether the shape stands in a 3D scene, where such a gradient runs differently (see <c>SvgPaint.PowerPointStops</c>).</summary>
+    public bool Lit { get; init; }
 
     /// <summary>
     /// For a gradient that does not turn with its shape (rotWithShape="0"): the slide's directions in the shape's
@@ -81,6 +107,9 @@ public sealed record PictureFill(string Image, (double L, double T, double R, do
 {
     /// <summary>SVG filter primitives for the blip's color effects (catalog: picture.effects), or null.</summary>
     public string? Filter { get; init; }
+
+    /// <summary>How opaque the blip's effects leave the whole picture (a:alphaModFix).</summary>
+    public double Opacity { get; init; } = 1;
 
     /// <summary>Tile placement (a:tile): offset in points, scale, flip and alignment; null when stretched.</summary>
     public TileSpec? Tiling { get; init; }
@@ -184,6 +213,7 @@ public static class FillReader
                 return new PictureFill(image, Rect(fill.Element(Ns.A + "srcRect")), Rect(stretch?.Element(Ns.A + "fillRect")), tile != null)
                 {
                     Filter = Html.BlipEffects.Filter(blip, colors),
+                    Opacity = (blip?.Element(Ns.A + "alphaModFix").Long("amt") ?? 100000) / 100000.0,
                     Tiling = tile == null ? null : new TileSpec(
                         (tile.Long("tx") ?? 0) / Units.EmuPerPoint, (tile.Long("ty") ?? 0) / Units.EmuPerPoint,
                         (tile.Long("sx") ?? 100000) / 100000.0, (tile.Long("sy") ?? 100000) / 100000.0,

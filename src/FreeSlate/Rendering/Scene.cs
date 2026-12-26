@@ -109,12 +109,25 @@ public sealed record BoxItem((double Width, double Height)? Size, Matrix? Transf
 /// <summary>A drawing surface in CSS pixels, Width by Height, with what is drawn on it (a shape's geometry, a chart, a table).</summary>
 public sealed record SvgItem(double Width, double Height, List<SceneItem> Items) : SceneItem, IHoldsItems;
 
-/// <summary>The shapes of a group (DrawingML grpSp), in HTML a div of class grp with the group's own attributes (in Word its effects' filter).</summary>
+/// <summary>
+/// The shapes of a group (DrawingML grpSp), in HTML a div of class grp with the group's own attributes; the group's effects
+/// are among them (a filter, a transform) and given besides. A group whose effects draw it more than once holds a group for
+/// each: its reflection (see MirroredBoxItem), its shadow and its glow, then its shapes themselves.
+/// </summary>
 public sealed record GroupBoxItem(string Attributes, List<SceneItem> Items) : SceneItem, IHoldsItems
 {
-    /// <summary>The effects the filter among its attributes draws (Word's group effects), or null.</summary>
+    /// <summary>The effects drawn on all of it together, or null.</summary>
     public EffectModel? Effects { get; init; }
+
+    /// <summary>Where its shapes are drawn (a copy that casts a scaled or skewed shadow), in pixels; or null, where they stand.</summary>
+    public Matrix? Transform { get; init; }
 }
+
+/// <summary>
+/// The reflection of a group's shapes, in place of them (see SlideRenderer.Layers): its items turned, scaled and skewed by the
+/// reflection's transform (in pixels), faded and blurred; it falls into Window, which in HTML fades it.
+/// </summary>
+public sealed record MirroredBoxItem(ReflectionModel Reflection, (double X, double Y, double W, double H) Window, List<SceneItem> Items) : SceneItem, IHoldsItems;
 
 /// <summary>
 /// A path of a shape's geometry, its SVG path data in CSS pixels, filled and outlined as DrawingML gives it (no fill,
@@ -605,7 +618,12 @@ public sealed record FilterCopyItem(string Id, string Filter, EffectModel Effect
 }
 
 /// <summary>
-/// Items with their reflection (a:reflection): a copy of them turned, scaled and skewed by the reflection's transform (in
-/// pixels), faded and blurred, in HTML by the page's definitions numbered with the reflection (see SvgEffects.ReflectionOf).
+/// Items over their reflection (a:reflection): behind them (measured: also where a shadow of theirs lies between) a copy of
+/// them turned, scaled and skewed by the reflection's transform (in pixels), faded and blurred, in HTML by the page's
+/// definitions numbered with the reflection (see SvgEffects.ReflectionOf).
 /// </summary>
-public sealed record ReflectionItem(ReflectionModel Reflection, List<SceneItem> Items) : SceneItem, IHoldsItems;
+public sealed record ReflectionItem(ReflectionModel Reflection, List<SceneItem> Items) : SceneItem, IHoldsItems
+{
+    /// <summary>What is reflected, where that is not the items as they stand: those of a lit shape without the light on them.</summary>
+    public List<SceneItem>? Reflected { get; init; }
+}

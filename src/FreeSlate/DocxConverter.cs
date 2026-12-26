@@ -26,8 +26,8 @@ public static class DocxConverter
         .page:target{margin:0}
         .page>svg,.sheet>svg{position:absolute;left:0;top:0;overflow:visible}
         .page>.sheet{position:absolute;left:0;top:0}
-        .page text{white-space:pre;font-variant-ligatures:none}
-        .page text.sel{fill-opacity:0}
+        .page text,.rf text{white-space:pre;font-variant-ligatures:none}
+        .page text.sel,.rf text.sel{fill-opacity:0}
         .glyphs{position:absolute;left:0;top:0}
         .page .sp{position:absolute;left:0;top:0;transform-origin:0 0}
         .page a.bm{position:absolute;width:0;height:0}

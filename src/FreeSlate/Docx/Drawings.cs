@@ -274,7 +274,6 @@ public sealed class Drawings(DocumentContext context, System.Globalization.Cultu
     /// <summary>What a text box's text is read from: where it stands in its part, which a change finds again (see TextEdits).</summary>
     public static XElement Source(XElement content) => content.Annotation<Copied>()?.Content ?? content;
 
-    /// <summary>The text box content element of a drawing's shape (wps:txbx/w:txbxContent), or null.</summary>
     /// <summary>
     /// Whether an 8 × 8 picture is one of Word's 48 patterns, its white bits a preset's (measured with Word's own
     /// documents of the 48 patterns: the presets of PatternPresets but horz, vert, cross, dnDiag, upDiag and diagCross).
@@ -283,6 +282,7 @@ public sealed class Drawings(DocumentContext context, System.Globalization.Cultu
         FreeSlate.Drawing.PatternPresets.Tiles.Where(p => p.Key is not ("horz" or "vert" or "cross" or "dnDiag" or "upDiag" or "diagCross"))
             .Any(p => Enumerable.Range(0, 8).All(y => Enumerable.Range(0, 8).All(x => white(x, y) == ((p.Value[y] >> (7 - x) & 1) == 1))));
 
+    /// <summary>The text box content element of a drawing's shape (wps:txbx/w:txbxContent), or null.</summary>
     public static XElement? TextBoxContent(XElement drawing) =>
         drawing.Element(Ns.A + "graphic")?.Element(Ns.A + "graphicData")?.Element(Wps + "wsp")?.Element(Wps + "txbx")?.Element(Wml.W + "txbxContent");
 
@@ -293,7 +293,10 @@ public sealed class Drawings(DocumentContext context, System.Globalization.Cultu
     public static (double Left, double Top, double Right, double Bottom) TextRect(XElement drawing, double width, double height) =>
         drawing.Element(Ns.A + "graphic")?.Element(Ns.A + "graphicData")?.Element(Wps + "wsp") is { } shape ? ShapeTextRect(shape, width, height) : default;
 
-    /// <summary>The text rectangle of a shape (wps:wsp) of the given size, as distances from its sides in points.</summary>
+    /// <summary>
+    /// The text rectangle of a shape (wps:wsp) of the given size, as distances from its sides in points; in one flipped it lies on
+    /// the other side (see TextTurn).
+    /// </summary>
     public static (double Left, double Top, double Right, double Bottom) ShapeTextRect(XElement shape, double width, double height)
     {
         var geometry = shape.Element(Wps + "spPr")?.Element(Ns.A + "prstGeom");
@@ -304,50 +307,110 @@ public sealed class Drawings(DocumentContext context, System.Globalization.Cultu
         var evaluated = Drawing.Geometry.GeometryEvaluator.Evaluate(definition, width * EmuPerPoint, height * EmuPerPoint, adjustments);
         // The evaluator works in pixels at 96 dpi.
         const double PointsPerPixel = 0.75;
-        return (evaluated.TextLeft * PointsPerPixel, evaluated.TextTop * PointsPerPixel,
-            width - evaluated.TextRight * PointsPerPixel, height - evaluated.TextBottom * PointsPerPixel);
+        var (left, right) = (evaluated.TextLeft * PointsPerPixel, width - evaluated.TextRight * PointsPerPixel);
+        var (top, bottom) = (evaluated.TextTop * PointsPerPixel, height - evaluated.TextBottom * PointsPerPixel);
+        var (_, flipH, flipV) = Standing(shape);
+        if (flipH)
+            (left, right) = (right, left);
+        if (flipV)
+            (top, bottom) = (bottom, top);
+        return (left, top, right, bottom);
+    }
+
+    /// <summary>How a shape stands on the page, the groups around it included: flipped, then turned (in degrees, 0 up to 360).</summary>
+    public static (double Turn, bool FlipH, bool FlipV) Standing(XElement? shape)
+    {
+        var (turn, flipH, flipV) = (0.0, false, false);
+        var groups = shape?.Ancestors().TakeWhile(a => a.Name.Namespace == Wpg || a.Name.Namespace == Wpc).Select(g => g.Element(Wpg + "grpSpPr")).Reverse() ?? [];
+        foreach (var properties in groups.Append(shape?.Element(Wps + "spPr")))
+        {
+            if (properties?.Element(Ns.A + "xfrm") is not { } xfrm)
+                continue;
+            // What stands in something flipped once turns the other way.
+            turn += (xfrm.Long("rot") ?? 0) / 60000.0 * (flipH != flipV ? -1 : 1);
+            (flipH, flipV) = (flipH ^ xfrm.Bool("flipH") == true, flipV ^ xfrm.Bool("flipV") == true);
+        }
+        return ((turn % 360 + 360) % 360, flipH, flipV);
     }
 
     /// <summary>
-    /// Where a shape of a group or canvas stands on the page when the drawing's extent lies at (x, y) with size w × h
-    /// points: groups map their children's space (a:chOff, a:chExt) onto their own box, nested groups again; a
-    /// canvas's children keep its coordinates. Null for a shape not in the drawing.
+    /// How far a text box turns its text (in degrees): with its shape, half a turn more where that is flipped from top to
+    /// bottom, unless it stands upright (measured in Word with shapes and groups turned and flipped in every way). The shape's
+    /// text rectangle lies on the other side in one flipped (see ShapeTextRect).
     /// </summary>
-    public static (double X, double Y, double W, double H, double Rotation)? ChildRect(XElement drawing, XElement shape, double x, double y, double w, double h)
+    public static double TextTurn(XElement? shape, XElement? body)
+    {
+        var (turn, _, flipV) = Standing(shape);
+        return Upright(body) ? 0 : flipV ? (turn + 180) % 360 : turn;
+    }
+
+    /// <summary>A copy of a group's shape by itself, turned and turned over as it stands in its groups.</summary>
+    public static XElement Alone(XElement child)
+    {
+        var (turn, flipH, flipV) = Standing(child);
+        var alone = new XElement(child);
+        if (alone.Element(Wps + "spPr")?.Element(Ns.A + "xfrm") is { } xfrm)
+        {
+            xfrm.SetAttributeValue("rot", turn != 0 ? (long)Math.Round(turn * 60000) : null);
+            xfrm.SetAttributeValue("flipH", flipH ? 1 : null);
+            xfrm.SetAttributeValue("flipV", flipV ? 1 : null);
+        }
+        return alone;
+    }
+
+    /// <summary>Whether a text box keeps its text level however its shape is turned (wps:bodyPr/@upright, always so in VML).</summary>
+    public static bool Upright(XElement? body) => body.Bool("upright") == true;
+
+    /// <summary>
+    /// Whether an upright text stands in a shape on its side, from 45 up to 135 degrees either way: the room of the text is
+    /// turned a quarter about its own middle then.
+    /// </summary>
+    public static bool OnItsSide(XElement? shape, XElement? body) => Upright(body) && Standing(shape).Turn is >= 45 and < 135 or >= 225 and < 315;
+
+    /// <summary>
+    /// Where a shape of a group or canvas stands on the page when the drawing's extent lies at (x, y) with size w × h
+    /// points, as it was before it was turned about its middle: groups map their children's space (a:chOff, a:chExt) onto
+    /// their own box and turn and flip it, nested groups again; a canvas's children keep its coordinates. Null for a shape
+    /// not in the drawing.
+    /// </summary>
+    public static (double X, double Y, double W, double H)? ChildRect(XElement drawing, XElement shape, double x, double y, double w, double h)
     {
         var content = drawing.Element(Ns.A + "graphic")?.Element(Ns.A + "graphicData")?.Elements().FirstOrDefault();
         if (content == null || !shape.Ancestors().Contains(content))
             return null;
         double Emu(XElement? e, string name, double fallback) =>
             double.TryParse((string?)e?.Attribute(name), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var v) ? v : fallback;
-        // Page = (tx + sx · child x, ty + sy · child y), child coordinates in EMU.
-        double sx = 1 / EmuPerPoint, sy = 1 / EmuPerPoint, tx = x, ty = y;
-        if (content.Name == Wpg + "wgp")
+        // Where a box in the coordinates of what holds it lies, as the slide renderer places it (see its Placement.Map).
+        var (toPage, offX, offY, sx, sy, fromX, fromY) = (Matrix.Identity, x, y, 1 / EmuPerPoint, 1 / EmuPerPoint, 0.0, 0.0);
+        (double X, double Y, double W, double H) Map(XElement? xfrm)
         {
-            var xfrm = content.Element(Wpg + "grpSpPr")?.Element(Ns.A + "xfrm");
-            var (ox, oy) = (Emu(xfrm?.Element(Ns.A + "chOff"), "x", 0), Emu(xfrm?.Element(Ns.A + "chOff"), "y", 0));
-            var (cw, ch) = (Emu(xfrm?.Element(Ns.A + "chExt"), "cx", w * EmuPerPoint), Emu(xfrm?.Element(Ns.A + "chExt"), "cy", h * EmuPerPoint));
-            (sx, sy) = (cw > 0 ? w / cw : sx, ch > 0 ? h / ch : sy);
-            (tx, ty) = (x - ox * sx, y - oy * sy);
+            var (bw, bh) = (Emu(xfrm?.Element(Ns.A + "ext"), "cx", 0), Emu(xfrm?.Element(Ns.A + "ext"), "cy", 0));
+            var (cx, cy) = (offX + (Emu(xfrm?.Element(Ns.A + "off"), "x", 0) + bw / 2 - fromX) * sx, offY + (Emu(xfrm?.Element(Ns.A + "off"), "y", 0) + bh / 2 - fromY) * sy);
+            (bw, bh) = (Emu(xfrm, "rot", 0) / 60000 % 180 + 180) % 180 is >= 45 and < 135 ? (bw * sy, bh * sx) : (bw * sx, bh * sy);
+            return (cx - bw / 2, cy - bh / 2, bw, bh);
         }
-        foreach (var group in shape.Ancestors().TakeWhile(a => a != content).Reverse().Where(a => a.Name == Wpg + "grpSp"))
+        void Into(XElement? xfrm, (double X, double Y, double W, double H) box, double wide, double high)
         {
-            var xfrm = group.Element(Wpg + "grpSpPr")?.Element(Ns.A + "xfrm");
-            var (gx, gy) = (Emu(xfrm?.Element(Ns.A + "off"), "x", 0), Emu(xfrm?.Element(Ns.A + "off"), "y", 0));
-            var (gw, gh) = (Emu(xfrm?.Element(Ns.A + "ext"), "cx", 0), Emu(xfrm?.Element(Ns.A + "ext"), "cy", 0));
+            var (cx, cy) = (box.X + box.W / 2, box.Y + box.H / 2);
+            toPage = toPage.Then(Matrix.Translate(cx, cy)).Then(Matrix.Rotate(Emu(xfrm, "rot", 0) / 60000))
+                .Then(Matrix.Scale(xfrm.Bool("flipH") == true ? -1 : 1, xfrm.Bool("flipV") == true ? -1 : 1)).Then(Matrix.Translate(-cx, -cy));
             // Without a:chOff the children's space begins at 0 0, so that the group's offset adds to theirs, nested
             // groups' too (docx/external/libreoffice/extras-ooxmlexport/dml-groupshape-childposition: shapes in a group
             // in a group, all without a:chOff and a:chExt, stand where the three offsets add up, within 0.1 pt).
-            var (ox, oy) = (Emu(xfrm?.Element(Ns.A + "chOff"), "x", 0), Emu(xfrm?.Element(Ns.A + "chOff"), "y", 0));
-            var (cw, ch) = (Emu(xfrm?.Element(Ns.A + "chExt"), "cx", gw), Emu(xfrm?.Element(Ns.A + "chExt"), "cy", gh));
-            var (kx, ky) = (cw > 0 ? gw / cw : 1, ch > 0 ? gh / ch : 1);
-            (tx, ty) = (tx + (gx - ox * kx) * sx, ty + (gy - oy * ky) * sy);
-            (sx, sy) = (sx * kx, sy * ky);
+            (fromX, fromY) = (Emu(xfrm?.Element(Ns.A + "chOff"), "x", 0), Emu(xfrm?.Element(Ns.A + "chOff"), "y", 0));
+            var (cw, ch) = (Emu(xfrm?.Element(Ns.A + "chExt"), "cx", wide), Emu(xfrm?.Element(Ns.A + "chExt"), "cy", high));
+            (offX, offY, sx, sy) = (box.X, box.Y, cw > 0 ? box.W / cw : 1 / EmuPerPoint, ch > 0 ? box.H / ch : 1 / EmuPerPoint);
         }
-        var own = shape.Element(Wps + "spPr")?.Element(Ns.A + "xfrm");
-        var rotation = Emu(own, "rot", 0) / 60000;
-        return (tx + Emu(own?.Element(Ns.A + "off"), "x", 0) * sx, ty + Emu(own?.Element(Ns.A + "off"), "y", 0) * sy,
-            Emu(own?.Element(Ns.A + "ext"), "cx", 0) * sx, Emu(own?.Element(Ns.A + "ext"), "cy", 0) * sy, rotation);
+        if (content.Name == Wpg + "wgp")
+            Into(content.Element(Wpg + "grpSpPr")?.Element(Ns.A + "xfrm"), (x, y, w, h), w * EmuPerPoint, h * EmuPerPoint);
+        foreach (var group in shape.Ancestors().TakeWhile(a => a != content).Reverse().Where(a => a.Name == Wpg + "grpSp"))
+        {
+            var xfrm = group.Element(Wpg + "grpSpPr")?.Element(Ns.A + "xfrm");
+            Into(xfrm, Map(xfrm), Emu(xfrm?.Element(Ns.A + "ext"), "cx", 0), Emu(xfrm?.Element(Ns.A + "ext"), "cy", 0));
+        }
+        var own = Map(shape.Element(Wps + "spPr")?.Element(Ns.A + "xfrm"));
+        var (middleX, middleY) = toPage.Map((own.X + own.W / 2, own.Y + own.H / 2));
+        return (middleX - own.W / 2, middleY - own.H / 2, own.W, own.H);
     }
 
     /// <summary>
@@ -817,7 +880,7 @@ public sealed class Drawings(DocumentContext context, System.Globalization.Cultu
 
     /// <summary>
     /// The bent text of a WordArt text box (catalog: drawing.textBoxes) as a shape without fill or line over it: the
-    /// box less its insets, turned and flipped as the box, its text body (wps:txbx3D) without insets of its own.
+    /// box less its insets, turned as its text is, its text body (wps:txbx3D) without insets of its own.
     /// </summary>
     public PlacedDrawing WordArtText(XElement body, PlacedDrawing box, double left, double top, double right, double bottom)
     {
@@ -828,9 +891,15 @@ public sealed class Drawings(DocumentContext context, System.Globalization.Cultu
             foreach (var inset in new[] { "lIns", "tIns", "rIns", "bIns" })
                 bodyPr.SetAttributeValue(inset, 0);
         }
-        var turn = box.Drawing.Element(Ns.A + "graphic")?.Element(Ns.A + "graphicData")?.Element(Wps + "wsp")?.Element(Wps + "spPr")?.Element(Ns.A + "xfrm");
+        // It stands as other text does, never mirrored, unlike PowerPoint's (measured with textPlain in shapes and groups turned
+        // and flipped in every way); an upright one the slide renderer turns back.
+        var shape = box.Drawing.Element(Ns.A + "graphic")?.Element(Ns.A + "graphicData")?.Element(Wps + "wsp");
+        var turn = Upright(text.Element(Ns.A + "bodyPr")) ? Standing(shape).Turn : TextTurn(shape, null);
+        var (sin, cos) = Math.SinCos(turn * Math.PI / 180);
+        var (dx, dy) = ((left - right) / 2, (top - bottom) / 2);
+        var (x, y) = (box.X + (box.Width - w) / 2 + dx * cos - dy * sin, box.Y + (box.Height - h) / 2 + dx * sin + dy * cos);
         var (cx, cy) = ((long)Math.Round(w * EmuPerPoint), (long)Math.Round(h * EmuPerPoint));
-        var xfrm = new XElement(Ns.A + "xfrm", turn?.Attributes().Where(a => a.Name.LocalName is "rot" or "flipH" or "flipV"),
+        var xfrm = new XElement(Ns.A + "xfrm", turn != 0 ? new XAttribute("rot", (long)Math.Round(turn * 60000)) : null,
             new XElement(Ns.A + "off", new XAttribute("x", 0), new XAttribute("y", 0)), new XElement(Ns.A + "ext", new XAttribute("cx", cx), new XAttribute("cy", cy)));
         var drawing = new XElement(Wp + "anchor",
             new XElement(Wp + "extent", new XAttribute("cx", cx), new XAttribute("cy", cy)),
@@ -840,7 +909,7 @@ public sealed class Drawings(DocumentContext context, System.Globalization.Cultu
                     new XElement(Wps + "spPr", xfrm, new XElement(Ns.A + "prstGeom", new XAttribute("prst", "rect"), new XElement(Ns.A + "avLst")),
                         new XElement(Ns.A + "noFill"), new XElement(Ns.A + "ln", new XElement(Ns.A + "noFill"))),
                     text))));
-        return new PlacedDrawing(drawing, box.Part, box.X + left, box.Y + top, w, h) { Behind = box.Behind, Order = box.Order };
+        return new PlacedDrawing(drawing, box.Part, x, y, w, h) { Behind = box.Behind, Order = box.Order };
     }
 
     /// <summary>

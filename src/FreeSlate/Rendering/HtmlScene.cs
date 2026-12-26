@@ -147,11 +147,11 @@ public static class HtmlScene
     }
 
     /// <summary>Whether an item is written as an element of HTML, or holds one.</summary>
-    static bool IsHtml(SceneItem item) => item is BoxItem or GroupBoxItem or CanvasItem or SvgItem or VectorCanvas or MarkupItem or WrappedItem or BackgroundItem or MissingPictureItem or AltTextItem or BookmarkItem or PlacesItem or TableRowItem
+    static bool IsHtml(SceneItem item) => item is BoxItem or GroupBoxItem or MirroredBoxItem or CanvasItem or SvgItem or VectorCanvas or MarkupItem or WrappedItem or BackgroundItem or MissingPictureItem or AltTextItem or BookmarkItem or PlacesItem or TableRowItem
         || item is IHoldsItems holder && holder.Items.Any(IsHtml);
 
     /// <summary>Whether an item holds boxes of HTML, such as the shapes of a sheet that is printed smaller: a group of SVG would show nothing of them.</summary>
-    static bool HoldsBoxes(IHoldsItems holder) => holder.Items.Any(i => i is BoxItem or GroupBoxItem || i is IHoldsItems and not (CanvasItem or SvgItem) && HoldsBoxes((IHoldsItems)i));
+    static bool HoldsBoxes(IHoldsItems holder) => holder.Items.Any(i => i is BoxItem or GroupBoxItem or MirroredBoxItem || i is IHoldsItems and not (CanvasItem or SvgItem) && HoldsBoxes((IHoldsItems)i));
 
     /// <summary>Items as HTML and SVG, in their order.</summary>
     public static void Write(IEnumerable<SceneItem> items, StringBuilder html)
@@ -207,6 +207,11 @@ public static class HtmlScene
                     html.Append($"<svg width=\"{Units.Css(svg.Width)}\" height=\"{Units.Css(svg.Height)}\" viewBox=\"0 0 {Units.Css(svg.Width)} {Units.Css(svg.Height)}\">");
                     InSvg(svg.Items, html);
                     html.Append("</svg>");
+                    break;
+                case MirroredBoxItem mirrored:
+                    html.Append(Html.SvgEffects.Window(mirrored.Reflection, mirrored.Window));
+                    Write(mirrored.Items, html);
+                    html.Append(Html.SvgEffects.WindowEnd);
                     break;
                 case GroupBoxItem group:
                     html.Append($"<div class=\"grp\"{group.Attributes}>");
@@ -347,9 +352,15 @@ public static class HtmlScene
                     html.Append("</g>");
                     break;
                 case ReflectionItem reflected:
-                    html.Append($"<g id=\"rf{reflected.Reflection.Id}\">");
-                    Write(reflected.Items, html);
-                    html.Append("</g>").Append(Html.SvgEffects.Reflected(reflected.Reflection.Id, reflected.Reflection.Transform, reflected.Reflection.Blurred));
+                    html.Append(Html.SvgEffects.Reflected(reflected.Reflection));
+                    html.Append(reflected.Reflected != null ? "<defs>" : "").Append(Html.SvgEffects.Mirroring(reflected.Reflection));
+                    Write(reflected.Reflected ?? reflected.Items, html);
+                    html.Append("</g>");
+                    if (reflected.Reflected != null)
+                    {
+                        html.Append("</defs>");
+                        Write(reflected.Items, html);
+                    }
                     break;
                 case AltTextItem alt:
                     html.Append($"<div class=\"alt\" role=\"img\" aria-label=\"{WebUtility.HtmlEncode(alt.Text)}\" style=\"left:{Px(alt.X)}px;top:{Px(alt.Y)}px;width:{Px(alt.Width)}px;height:{Px(alt.Height)}px\"></div>");

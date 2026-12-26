@@ -117,7 +117,7 @@ public sealed class TextRenderer(SlideContext slide, FontResolver fonts)
     /// When set, the outlines of the glyphs drawn (pixels, one entry per glyph) with their color are collected: 3D text
     /// (catalog: text.threeD) gives them a body.
     /// </summary>
-    public List<(List<List<(double X, double Y)>> Contours, RgbColor Color, bool Textured)>? Outlines { get; set; }
+    public List<(List<List<(double X, double Y)>> Contours, RgbColor Color, bool Textured, EdgeColors? Edges)>? Outlines { get; set; }
 
     /// <summary>Whether the text being rendered is drawn character by character (see <see cref="TextChain.Units"/>).</summary>
     bool units;
@@ -224,11 +224,11 @@ public sealed class TextRenderer(SlideContext slide, FontResolver fonts)
             if (Refit && autofit?.Name.LocalName == "spAutoFit"
                 && Layout(txBody, sources, Math.Max(0, height), wraps, fontScale, spacingReduction) is var turned)
                 Fitted = new TextFit(1, 0, (turned.Bound + Inset("lIns", 91440) + Inset("rIns", 91440)) * 517 / 512, Body("anchor") ?? "t", Body("vert"));
-            return RenderTurned(txBody, sources, Body("vert")!, left, top, width, height, wraps, fontScale, spacingReduction, Body("anchor") ?? "t",
-                Body("anchorCtr") is "1" or "true");
+            return Unflipped(() => RenderTurned(txBody, sources, Body("vert")!, left, top, width, height, wraps, fontScale, spacingReduction, Body("anchor") ?? "t",
+                Body("anchorCtr") is "1" or "true"));
         }
         if (Body("vert") is "wordArtVert" or "wordArtVertRtl")
-            return RenderStacked(Layout(txBody, sources, 1e6, false, fontScale, spacingReduction), Body("vert") == "wordArtVertRtl", left, top, width, height, Body("anchor") ?? "t");
+            return Unflipped(() => RenderStacked(Layout(txBody, sources, 1e6, false, fontScale, spacingReduction), Body("vert") == "wordArtVertRtl", left, top, width, height, Body("anchor") ?? "t"));
         // Columns (catalog: text.columns): the text is laid out at the column width and its lines are shared out
         // evenly over the columns (measured: 33 lines in three columns become 11, 11 and 11, even when they overflow).
         var columns = Math.Clamp(int.TryParse(Body("numCol"), out var columnCount) ? columnCount : 1, 1, 16);
@@ -272,8 +272,12 @@ public sealed class TextRenderer(SlideContext slide, FontResolver fonts)
         {
             var (whole, after) = (layout.Height, layout.After);
             layout = Columns(layout, columns, columnWidth, columnGap, Body("rtlCol") is "1" or "true", height);
+            // Lines that fit stand by their columns' height too (measured at 150 %, where at the bottom the last line stands
+            // as far above it as its spacing takes).
             var grows = layout.Height > height + 0.01;
             bound = grows ? layout.Bound : layout.Height + after;
+            if (!grows)
+                layout.Bound = layout.Height;
             fitted = grows || layout.Height >= whole - 0.01;
         }
         else if (Body("anchorCtr") is "1" or "true")
@@ -287,7 +291,7 @@ public sealed class TextRenderer(SlideContext slide, FontResolver fonts)
             var kept = layout.Lines.TakeWhile((l, i) => i == 0 || l.Baseline + l.Descent <= height + 0.01).ToList();
             if (kept.Count < layout.Lines.Count)
             {
-                var trimmed = new LaidOutText { Height = kept[^1].Baseline + kept[^1].Descent };
+                var trimmed = new LaidOutText { Height = kept[^1].Baseline + kept[^1].Descent, Bound = kept[^1].Baseline + kept[^1].SingleDescent };
                 trimmed.Lines.AddRange(kept);
                 if (Body("vertOverflow") == "ellipsis")
                     TextLayout.Ellipsize(kept[^1], width);
@@ -308,6 +312,23 @@ public sealed class TextRenderer(SlideContext slide, FontResolver fonts)
                 new SvgGroupItem($" clip-path=\"url(#{id})\"", items)];
         }
         return items;
+
+        // Vertical text turned back in a flipped shape as Emit turns horizontal text back: about the middle of its room.
+        List<SceneItem> Unflipped(Func<List<SceneItem>> draw)
+        {
+            if (!unflip)
+                return draw();
+            var back = new Matrix(-1, 0, 0, 1, boxWidth, 0);
+            turned = back;
+            try
+            {
+                return draw() is { Count: > 0 } drawn ? [new TransformItem(back, drawn)] : [];
+            }
+            finally
+            {
+                turned = Matrix.Identity;
+            }
+        }
     }
 
     /// <summary>
@@ -335,15 +356,16 @@ public sealed class TextRenderer(SlideContext slide, FontResolver fonts)
         {
             // The block's anchor and its lines are mirrored: the first line lies left.
             anchor = anchor switch { "t" => "b", "b" => "t", _ => anchor };
-            var total = layout.Height;
+            var total = layout.Bound;
             shift = line => total - 2 * line.Baseline - line.Descent + line.Ascent;
         }
         var (matrix, css) = mode == "vert270"
             ? (new Matrix(0, -1, 1, 0, left * PxPerPt, (top + height) * PxPerPt), $"matrix(0 -1 1 0 {Px(left)} {Px(top + height)})")
             : (new Matrix(0, 1, -1, 0, (left + width) * PxPerPt, top * PxPerPt), $"matrix(0 1 -1 0 {Px(left + width)} {Px(top)})");
         // Turned text's lines lie across the slide's pixels.
-        var grid = Grid;
+        var (grid, before) = (Grid, turned);
         Grid = null;
+        turned = before.Then(matrix);
         try
         {
             return [new TransformItem(matrix, Emit(layout, 0, 0, width, anchor, lineShift: shift)) { Css = css }];
@@ -351,8 +373,26 @@ public sealed class TextRenderer(SlideContext slide, FontResolver fonts)
         finally
         {
             Grid = grid;
+            turned = before;
         }
     }
+
+    /// <summary>How the text emitted is turned in its shape (see EmitTurned).</summary>
+    Matrix turned = Matrix.Identity;
+
+    /// <summary>
+    /// A line emitted, for the effects of the shape and the groups around it (see SlideRenderer.Gather), in pixels: how it is
+    /// turned in the shape, its box (as at single spacing: more or less of it leaves it where it is, measured), the size of its
+    /// largest letters (0 where the box is the letters' own), and what effects its words have, drawn at a scale (see
+    /// SvgEffects.TextScale).
+    /// </summary>
+    public sealed record LineBox(Matrix Placed, (double X, double Y, double W, double H) Box, double Size, List<XElement> Effects, double Scale);
+
+    /// <summary>Takes the boxes of the lines emitted; null where nothing asks for them.</summary>
+    public List<LineBox>? LineBoxes { get; set; }
+
+    /// <summary>The filter of what casts a scaled or skewed shadow, where that is more than the letters as they are (see EffectModel.CastsMore).</summary>
+    static (string Id, EffectModel Model)? Casting((string Id, EffectModel Model)? filter) => filter is { Model.CastsMore: true } ? filter : null;
 
     /// <summary>Splits runs so that East Asian characters stand alone as upright runs.</summary>
     static LaidOutText Upright(LaidOutText layout)
@@ -674,7 +714,11 @@ public sealed class TextRenderer(SlideContext slide, FontResolver fonts)
         var warped = TextWarp.Apply(definition, adjustments, box, glyphs, fromWordArt, Alignment, lines, word: slide.Presentation.Word && !fromWordArt);
         for (var i = 0; i < warped.Count && Outlines != null; i++)
             Outlines.Add((warped[i], (owners[i].Paint is { } warpedPaint ? Fill.MainColor(warpedPaint) : null) ?? owners[i].Color,
-                owners[i].Paint is not (null or SolidFill or NoFill)));
+                owners[i].Paint is not (null or SolidFill or NoFill), owners[i].Paint is { } along and not (SolidFill or NoFill) ? Paint.Edges(along, box.W, box.H, 0, (box.L, box.T)) : null));
+
+        // Warped text counts with its letters' own outlines (measured).
+        if (LineBoxes != null && warped.SelectMany(g => g).SelectMany(c => c).ToList() is { Count: > 0 } ink)
+            LineBoxes.Add(new LineBox(turned, SvgEffects.Around(ink), 0, [.. owners.Select(o => o.Effects).OfType<XElement>().Distinct()], 1));
 
         var warpedText = new SvgGroupItem(" data-tx=\"\"", []);
         var defs = new StringBuilder();
@@ -792,12 +836,18 @@ public sealed class TextRenderer(SlideContext slide, FontResolver fonts)
     public List<SceneItem> Emit(LaidOutText layout, double left, double top, double height, string anchor, double? unflipWidth = null,
         Func<LaidOutLine, double>? lineShift = null)
     {
-        var offset = anchor switch
+        var standing = turned;
+        if (unflipWidth is { } over)
+            standing = standing.Then(new Matrix(-1, 0, 0, 1, over, 0));
+        // The block's place in its box goes to whole pixels first, then every baseline from the block's top (measured
+        // on 550 boxes: PowerPoint's own pictures of Calibri and Aptos at 12 to 44 pt all follow it, one rounding of
+        // the sum misses a quarter; fonts hinted by the pixel, Arial and Times New Roman, are off by one now and then).
+        var offset = Snap(anchor switch
         {
-            "ctr" => (height - layout.Height) / 2,
-            "b" => height - layout.Height,
+            "ctr" => (height - layout.Bound) / 2,
+            "b" => height - layout.Bound,
             _ => 0,
-        };
+        });
 
         var defs = new StringBuilder();
         var filters = new Dictionary<(XElement, double), (string Id, EffectModel Model)?>();
@@ -864,6 +914,10 @@ public sealed class TextRenderer(SlideContext slide, FontResolver fonts)
             // casts the 120 pt run's shadow; see SvgEffects.TextScale).
             var effectSize = line.Runs.Count > 0 ? line.Runs.Max(r => r.Style.Size) : 0;
             var effectScale = SvgEffects.TextScale.Of(effectSize);
+            // An empty paragraph does not count (measured).
+            if (LineBoxes != null && line.Runs.Any(r => r.Picture != null || !string.IsNullOrWhiteSpace(r.Text)))
+                LineBoxes.Add(new LineBox(standing, ((lineLeft + line.Runs.Min(r => r.X)) * PxPerPt, (baseline - line.Ascent) * PxPerPt,
+                    line.Width * PxPerPt, (line.Ascent + line.SingleDescent) * PxPerPt), effectSize * PxPerPt, [.. line.Runs.Select(r => r.Style.Effects).OfType<XElement>().Distinct()], effectScale.Outer));
             TextStyle? formatStyle = null;
             double formatOrigin = 0, formatEnd = double.NaN;
             // Where each run's format run starts, from which the places of its characters count (see Places).
@@ -937,7 +991,7 @@ public sealed class TextRenderer(SlideContext slide, FontResolver fonts)
                         : ((lineLeft + run.X) * PxPerPt, (baseline - line.Ascent) * PxPerPt, run.Width * PxPerPt, line.Ascent * PxPerPt);
                     if (SvgEffects.Shadow(runEffects, Colors, bw, bh, defs, scale: effectScale.Outer) is { } copy)
                         items.Add(new TransformItem(Matrix.Translate(bx, by), [new FilterItem(copy.Filter, copy.Model, [new TransformItem(copy.Transform,
-                            [new TransformItem(Matrix.Translate(-bx, -by), Text(run, lineLeft + run.X, shifted, null, lineLeft + formatOrigin, box, defs))
+                            [new TransformItem(Matrix.Translate(-bx, -by), Text(run, lineLeft + run.X, shifted, Casting(filter), lineLeft + formatOrigin, box, defs))
                                 { Css = $"translate({Units.Css(-bx)} {Units.Css(-by)})" }])])]) { Css = $"translate({Units.Css(bx)} {Units.Css(by)})" });
                 }
                 var drawnRun = Text(run, lineLeft + run.X, shifted, filter, lineLeft + formatOrigin, box, defs, effectSize: effectSize);
@@ -1326,6 +1380,9 @@ public sealed class TextRenderer(SlideContext slide, FontResolver fonts)
         {
             var scale = style.Size * PxPerPt / data.UnitsPerEm;
             var units = new List<RunGlyph>();
+            var box = lineBox ?? (x, y - style.Size, run.Width, style.Size * 1.2);
+            var (bx, by, bw, bh) = (box.X * PxPerPt, box.Y * PxPerPt, Math.Max(1, box.W * PxPerPt), Math.Max(1, box.H * PxPerPt));
+            var edges = Outlines != null && style.Paint is { } along and not (SolidFill or NoFill) ? Paint.Edges(along, bw, bh, 0, (bx, by), (bx, by)) : null;
             var compoundLine = style.Line is { Compound: not "sng" } ? style.Line : null;
             var compoundGlyphs = compoundLine != null ? new List<List<List<(double X, double Y)>>>() : null;
             for (var i = 0; i < glyphs.Length; i++)
@@ -1337,7 +1394,7 @@ public sealed class TextRenderer(SlideContext slide, FontResolver fonts)
                     var contours = TextWarp.Contours(data.Outline(glyphs[i].Id), startPx + glyphX[i] + glyphs[i].OffsetX * style.Size * PxPerPt,
                         y * PxPerPt - glyphs[i].OffsetY * style.Size * PxPerPt, scale, fromTop: compoundGlyphs != null, subdivideLines: false);
                     Outlines?.Add((contours, (style.Paint is { } glyphPaint ? Fill.MainColor(glyphPaint) : null) ?? style.Color,
-                        style.Paint is not (null or SolidFill or NoFill)));
+                        style.Paint is not (null or SolidFill or NoFill), edges));
                     if (compoundGlyphs != null && contours.Count > 0)
                         compoundGlyphs.Add(contours);
                 }
@@ -1361,8 +1418,6 @@ public sealed class TextRenderer(SlideContext slide, FontResolver fonts)
             var local = defs ?? new StringBuilder();
             var stroke = compoundLine == null && style.Line is { } outline ? StrokeInFontUnits(Paint.Stroke(outline, 0, 0, local), scale) : "";
             var glyphRun = new GlyphRunItem(data, tx, ty, scale, units, style.Color) { Outline = compoundLine == null ? style.Line : null, StrokeAttributes = stroke };
-            var box = lineBox ?? (x, y - style.Size, run.Width, style.Size * 1.2);
-            var (bx, by, bw, bh) = (box.X * PxPerPt, box.Y * PxPerPt, Math.Max(1, box.W * PxPerPt), Math.Max(1, box.H * PxPerPt));
             if (style.Paint is { } textPaint and not NoFill and not SolidFill)
             {
                 // The paint fills the line box, clipped to the glyphs: gradients, patterns and pictures keep their
@@ -1470,7 +1525,7 @@ public sealed class TextRenderer(SlideContext slide, FontResolver fonts)
             var bottom = y * PxPerPt + below;
             var height = style.Size * PxPerPt * data.Ascent + below;
             return SvgEffects.ReflectionOf(style.Effects, (x * PxPerPt, bottom - height, run.Width * PxPerPt, height), into,
-                distanceScale: 0, blurScale: scale.ReflectionBlur) is { } model ? new ReflectionItem(model, content) : null;
+                distanceScale: 0, blurScale: scale.ReflectionBlur, letters: true) is { } model ? new ReflectionItem(model, content) : null;
         }
     }
 

@@ -16,31 +16,36 @@ namespace FreeSlate.Pptx;
 sealed class Solid(Camera camera, Lighting lighting, double w, double h, double rotation, bool flipH, bool flipV)
 {
     readonly Matrix plane = Matrix.Rotate(camera.TurnsPicture ? 0 : rotation).Then(Matrix.Scale(flipH ? -1 : 1, flipV ? -1 : 1)).Then(Matrix.Translate(-w / 2, -h / 2));
-    readonly List<(double Depth, string Style, string Path)> faces = [];
+    readonly List<Painted> faces = [];
     readonly StringBuilder defs = new();
     readonly StringBuilder contour = new();
+    RgbColor contourColor = RgbColor.Black;
     static int gradients;
+
+    /// <summary>
+    /// A painted piece of the body at its depth: its paint (SVG attributes) and its outline (path data). Pieces that let as much
+    /// through as each other are painted opaque and then made translucent as one picture, so that neither their seams nor those behind
+    /// them show; the ones seen from <paramref name="Within"/> are another picture, behind them. One with a <paramref name="Markup"/>
+    /// is that.
+    /// </summary>
+    readonly record struct Painted(double Depth, string Style, string Path, double Opacity = 1, bool Within = false, string? Markup = null);
 
     (double X, double Y) Scene((double X, double Y) p) => (plane.A * p.X + plane.C * p.Y + plane.E, plane.B * p.X + plane.D * p.Y + plane.F);
 
     /// <summary>
-    /// Whether the outlines of a call are one figure with holes (a glyph's): contours turning against the largest are
-    /// holes, their inside lies outside them, so they are inset the other way (the counters of B, e and o).
+    /// On which side of its outlines a figure lies: 1 for the right (y down), -1 for the left, as the largest of them turns. Its holes
+    /// turn the other way (the counters of B, e and o).
     /// </summary>
-    public bool Holes { get; init; }
+    static int Turn(List<List<(double X, double Y)>> outlines) =>
+        outlines.Count == 0 || Roof.Area(outlines.MaxBy(o => Math.Abs(Roof.Area(o)))!) >= 0 ? 1 : -1;
 
-    /// <summary>On which side of an outline its inside lies: its own turn, or the largest outline's for figures with holes.</summary>
-    int SideOf(List<(double X, double Y)> outline, List<List<(double X, double Y)>> all, bool scene) =>
-        (Holes ? SignedArea(scene ? all.MaxBy(o => Math.Abs(SignedArea(o)))!.Select(Scene).ToList() : all.MaxBy(o => Math.Abs(SignedArea(o)))!)
-            : SignedArea(outline)) >= 0 ? 1 : -1;
-
-    /// <summary>The turn of a figure with holes: of its largest outline (see <see cref="Inset(List{ValueTuple{double, double}}, double, int)"/>).</summary>
-    public static int Turn(List<List<(double X, double Y)>> outlines) =>
-        outlines.Count == 0 ? 1 : SignedArea(outlines.MaxBy(o => Math.Abs(SignedArea(o)))!) >= 0 ? 1 : -1;
+    /// <summary>The same in the scene, where a flipped shape turns the other way.</summary>
+    int SceneTurn(List<List<(double X, double Y)>> outlines) => Turn(outlines) * (plane.A * plane.D < plane.B * plane.C ? -1 : 1);
 
     /// <summary>
     /// The closed outlines of the filled paths in the shape's pixels, simplified where they barely turn and grown by
-    /// <paramref name="grow"/> pixels: a shape's line is part of its body, which reaches to the line's outer edge.
+    /// <paramref name="grow"/> pixels, into their holes too: a shape's line is part of its body, which reaches to the line's outer
+    /// edge. An outline within another of its path is a hole there, whichever way it is drawn, and turns to the left.
     /// </summary>
     public static List<List<(double X, double Y)>> Outlines(EvaluatedGeometry geometry, double grow = 0)
     {
@@ -49,6 +54,7 @@ sealed class Solid(Camera camera, Lighting lighting, double w, double h, double 
         // decorations flat and extrude their outline path, and those without one (can, cube) stay flat (measured).
         foreach (var path in geometry.Paths.Where(p => p.ExtrusionOk))
         {
+            var own = new List<List<(double X, double Y)>>();
             foreach (var (points, closed) in CompoundLines.Flatten(path.Segments))
             {
                 if (!closed && path.Fill == "none")
@@ -58,13 +64,18 @@ sealed class Solid(Camera camera, Lighting lighting, double w, double h, double 
                     outline.RemoveAt(outline.Count - 1);
                 outline = Simplify(outline);
                 if (outline.Count >= 3)
-                    result.Add(Inset(outline, -grow));
+                    own.Add(outline);
+            }
+            foreach (var outline in own)
+            {
+                var hole = own.Count(o => o != outline && Roof.Contains(o, outline[0])) % 2 == 1;
+                result.Add(Inset(Roof.Area(outline) < 0 == hole ? outline : [.. outline.AsEnumerable().Reverse()], -grow));
             }
         }
         return result;
     }
 
-    /// <summary>Drops points where the outline turns by less than 4° and the segments stay short.</summary>
+    /// <summary>Drops points where the outline turns by less than 4° and moves away from its way without them by less than 0.05 pixels.</summary>
     static List<(double X, double Y)> Simplify(List<(double X, double Y)> points)
     {
         if (points.Count < 8)
@@ -76,7 +87,7 @@ sealed class Solid(Camera camera, Lighting lighting, double w, double h, double 
             var angle1 = Math.Atan2(b.Y - a.Y, b.X - a.X);
             var angle2 = Math.Atan2(c.Y - b.Y, c.X - b.X);
             var turn = Math.Abs(Math.IEEERemainder(angle2 - angle1, 2 * Math.PI));
-            if (turn > 4 * Math.PI / 180 || Distance(a, c) > 24)
+            if (turn > 4 * Math.PI / 180 || Math.Sin(turn) * Distance(a, b) * Distance(b, c) > 0.05 * Distance(a, c))
                 kept.Add(b);
         }
         kept.Add(points[^1]);
@@ -84,99 +95,33 @@ sealed class Solid(Camera camera, Lighting lighting, double w, double h, double 
     }
 
     /// <summary>
-    /// The outline moved inwards by <paramref name="distance"/> pixels (outwards when negative): every vertex along its
-    /// corner's bisector so that both edges keep the distance (miters limited to four times the distance).
+    /// The outline moved by <paramref name="distance"/> pixels to its right (y down), where its figure lies, or away from it when negative:
+    /// every vertex along its corner's bisector so that both edges keep the distance (miters limited to four times the distance).
     /// </summary>
-    public static List<(double X, double Y)> Inset(List<(double X, double Y)> outline, double distance) =>
-        Inset(outline, distance, SignedArea(outline) >= 0 ? 1 : -1);
-
-    /// <summary>
-    /// The outline moved by <paramref name="distance"/> pixels to the side its figure's inside lies on: the right of
-    /// travel for a positive <paramref name="sign"/> (y down), else the left; a hole moves away from its own middle.
-    /// </summary>
-    public static List<(double X, double Y)> Inset(List<(double X, double Y)> outline, double distance, int sign) => Inset(outline, distance, sign, null);
-
-    /// <summary>
-    /// The outline inset as <see cref="Inset(List{ValueTuple{double, double}}, double, int)"/>, every vertex at most
-    /// as far as its <paramref name="reach"/> (see <see cref="Reach"/>), where given.
-    /// </summary>
-    static List<(double X, double Y)> Inset(List<(double X, double Y)> outline, double distance, int sign, double[]? reach)
+    static List<(double X, double Y)> Inset(List<(double X, double Y)> outline, double distance)
     {
         if (Math.Abs(distance) < 1e-9)
             return outline;
         var result = new List<(double X, double Y)>(outline.Count);
         for (var i = 0; i < outline.Count; i++)
         {
-            var (ox, oy) = Offset(outline, i, sign);
-            var d = reach == null ? distance : Math.Min(distance, reach[i]);
-            result.Add((outline[i].X + ox * d, outline[i].Y + oy * d));
+            var (prev, cur, next) = (outline[(i - 1 + outline.Count) % outline.Count], outline[i], outline[(i + 1) % outline.Count]);
+            var n1 = Inward(prev, cur, 1);
+            var n2 = Inward(cur, next, 1);
+            var dot = 1 + n1.X * n2.X + n1.Y * n2.Y;
+            var factor = distance * Math.Min(4, 2 / dot) / 2;
+            result.Add(dot < 1e-6 ? (cur.X + n1.X * distance, cur.Y + n1.Y * distance) : (cur.X + (n1.X + n2.X) * factor, cur.Y + (n1.Y + n2.Y) * factor));
         }
         return result;
     }
 
-    /// <summary>
-    /// Where a vertex of an outline moves when the outline is inset by one pixel: along its corner's bisector so that
-    /// both edges keep the distance (miters limited to four times the distance).
-    /// </summary>
-    static (double X, double Y) Offset(List<(double X, double Y)> outline, int i, int sign)
-    {
-        var (prev, cur, next) = (outline[(i - 1 + outline.Count) % outline.Count], outline[i], outline[(i + 1) % outline.Count]);
-        var n1 = Inward(prev, cur, sign);
-        var n2 = Inward(cur, next, sign);
-        var (mx, my) = (n1.X + n2.X, n1.Y + n2.Y);
-        var dot = 1 + n1.X * n2.X + n1.Y * n2.Y;
-        var factor = dot < 1e-6 ? 4 : Math.Min(4, 2 / dot);
-        return dot < 1e-6 ? n1 : (mx / 2 * factor, my / 2 * factor);
-    }
+    /// <summary>What a bevel <paramref name="distance"/> pixels wide leaves of a figure: the face inside it (see <see cref="Bevel"/>).</summary>
+    public static List<List<(double X, double Y)>> Inside(List<List<(double X, double Y)>> outlines, double distance) =>
+        distance < 0.01 ? outlines : new Roof(outlines, distance, Turn(outlines)).Rest;
 
-    /// <summary>
-    /// How far each vertex of an outline may be inset (in pixels of inset, see <see cref="Offset"/>) before it passes
-    /// the middle of its stroke: half the way along its move to the first outline of the figure the move meets.
-    /// </summary>
-    static double[] Reach(List<(double X, double Y)> outline, List<List<(double X, double Y)>> all, int sign)
-    {
-        var reach = new double[outline.Count];
-        for (var i = 0; i < outline.Count; i++)
-        {
-            var (ox, oy) = Offset(outline, i, sign);
-            var length = Math.Sqrt(ox * ox + oy * oy);
-            reach[i] = double.PositiveInfinity;
-            if (length < 1e-9)
-                continue;
-            var (dx, dy) = (ox / length, oy / length);
-            var (px, py) = outline[i];
-            var nearest = double.PositiveInfinity;
-            foreach (var other in all)
-            {
-                for (var k = 0; k < other.Count; k++)
-                {
-                    // Not the two edges the vertex joins.
-                    if (ReferenceEquals(other, outline) && (k == i || (k + 1) % other.Count == i))
-                        continue;
-                    var (a, b) = (other[k], other[(k + 1) % other.Count]);
-                    var (ex, ey) = (b.X - a.X, b.Y - a.Y);
-                    var denominator = dx * ey - dy * ex;
-                    if (Math.Abs(denominator) < 1e-12)
-                        continue;
-                    var (ax, ay) = (a.X - px, a.Y - py);
-                    var u = (ax * ey - ay * ex) / denominator;
-                    var s = (ax * dy - ay * dx) / denominator;
-                    if (u > 1e-6 && s >= -1e-9 && s <= 1 + 1e-9 && u < nearest)
-                        nearest = u;
-                }
-            }
-            if (!double.IsPositiveInfinity(nearest))
-                reach[i] = nearest / 2 / length;
-        }
-        return reach;
-    }
-
-    /// <summary>
-    /// The outline inset by <paramref name="distance"/> pixels, its vertices no further than the middle of their stroke
-    /// in the figure of <paramref name="all"/> outlines (see <see cref="Bevel"/>): the front face inside a bevel.
-    /// </summary>
-    public static List<(double X, double Y)> InsetToMiddle(List<(double X, double Y)> outline, List<List<(double X, double Y)>> all, double distance, int sign) =>
-        Inset(outline, distance, sign, Reach(outline, all, sign));
+    /// <summary>The line of a shape without a fill as a figure of its own, a frame: the outlines and, as holes, those <paramref name="width"/> pixels inside.</summary>
+    public static List<List<(double X, double Y)>> Frame(List<List<(double X, double Y)>> outlines, double width) =>
+        [.. outlines, .. Inside(outlines, width).Select(o => o.AsEnumerable().Reverse().ToList())];
 
     static (double X, double Y) Inward((double X, double Y) a, (double X, double Y) b, int sign)
     {
@@ -184,17 +129,6 @@ sealed class Solid(Camera camera, Lighting lighting, double w, double h, double 
         var length = Math.Sqrt(dx * dx + dy * dy);
         // Clockwise outlines on screen (positive area with y down) have the inside on the right of travel.
         return length < 1e-9 ? (0, 0) : (-sign * dy / length, sign * dx / length);
-    }
-
-    static double SignedArea(List<(double X, double Y)> outline)
-    {
-        var area = 0.0;
-        for (var i = 0; i < outline.Count; i++)
-        {
-            var (a, b) = (outline[i], outline[(i + 1) % outline.Count]);
-            area += a.X * b.Y - b.X * a.Y;
-        }
-        return area / 2;
     }
 
     (double X, double Y) Screen((double X, double Y, double Z) p)
@@ -209,34 +143,51 @@ sealed class Solid(Camera camera, Lighting lighting, double w, double h, double 
     }
 
     /// <summary>
-    /// Adds a scene polygon with its normal, lit in <paramref name="color"/>, if it faces the eye. With a second pair of
-    /// normals for its first two corners (a curved surface) the polygon is shaded smoothly between them.
+    /// Adds a scene polygon with its normal, lit, if it faces the eye, or if it turns away and is seen from <paramref name="within"/>.
+    /// Its <paramref name="colors"/> run from its first corner to its second, and with a normal for each of the two (a curved
+    /// surface) the light does too.
     /// </summary>
-    void Face(List<(double X, double Y, double Z)> polygon, (double X, double Y, double Z) normal, RgbColor color,
-        ((double X, double Y, double Z) A, (double X, double Y, double Z) B)? smooth = null)
+    void Face(List<(double X, double Y, double Z)> polygon, (double X, double Y, double Z) normal, IReadOnlyList<(double At, RgbColor Color)> colors,
+        ((double X, double Y, double Z) A, (double X, double Y, double Z) B)? smooth = null, List<Painted>? into = null, bool within = false)
     {
         var center = (X: polygon.Average(p => p.X), Y: polygon.Average(p => p.Y), Z: polygon.Average(p => p.Z));
         var view = camera.View(center);
-        if (normal.X * view.X + normal.Y * view.Y + normal.Z * view.Z <= 1e-9)
+        var towards = normal.X * view.X + normal.Y * view.Y + normal.Z * view.Z;
+        if ((within ? -towards : towards) <= 1e-9)
             return;
-        var opacity = lighting.OpacityAt(normal, view);
-        var lit = Lit(color, normal, view, opacity);
-        var fill = $"fill=\"{lit}\"";
-        var translucent = opacity < 1;
-        if (smooth is var (na, nb))
+        // Colors of one opacity make the piece translucent as a whole (see Painted), a material's and several go into its paint.
+        var opacity = lighting.Opacity == null && colors.All(c => c.Color.A == colors[0].Color.A) ? colors[0].Color.A : 1;
+        (string Color, double Opacity) Look(RgbColor color, (double X, double Y, double Z) n)
         {
-            var (oa, ob) = (lighting.OpacityAt(na, view), lighting.OpacityAt(nb, view));
-            var (ca, cb) = (Lit(color, na, view, oa), Lit(color, nb, view, ob));
-            if (ca != cb || Math.Abs(oa - ob) > 0.004)
+            var own = OpacityOf(color, n, view, within);
+            return (Lit(color, n, view, own, within), opacity < 1 ? 1 : own);
+        }
+        var (paint, share) = Look(colors[0].Color, normal);
+        var translucent = share < 1;
+        if (smooth != null || colors.Count > 1)
+        {
+            var looks = (colors.Count > 1 ? colors : [(0, colors[0].Color), (1, colors[0].Color)]).Select(c =>
+                (c.At, Look: Look(c.Color, smooth is var (a, b) ? Normalize((a.X + (b.X - a.X) * c.At, a.Y + (b.Y - a.Y) * c.At, a.Z + (b.Z - a.Z) * c.At)) : normal))).ToList();
+            if (looks.Exists(l => l.Look.Color != looks[0].Look.Color || Math.Abs(l.Look.Opacity - looks[0].Look.Opacity) > 0.004))
             {
-                var (pa, pb) = (Screen(polygon[0]), Screen(polygon[1]));
+                // Across the other two edges, along which nothing changes.
+                var (from, to, end, start) = (Screen(polygon[0]), Screen(polygon[1]), Screen(polygon[2]), Screen(polygon[^1]));
+                var along = (X: start.X - from.X + end.X - to.X, Y: start.Y - from.Y + end.Y - to.Y);
+                var length = along.X * along.X + along.Y * along.Y;
+                if (length > 1e-6)
+                {
+                    var across = ((to.X - from.X) * -along.Y + (to.Y - from.Y) * along.X) / length;
+                    if (Math.Abs(across) > 1e-6)
+                        to = (from.X - along.Y * across, from.Y + along.X * across);
+                }
                 var id = $"sg{++gradients}";
-                defs.Append($"<linearGradient id=\"{id}\" gradientUnits=\"userSpaceOnUse\" x1=\"{Units.Css(pa.X)}\" y1=\"{Units.Css(pa.Y)}\" x2=\"{Units.Css(pb.X)}\" y2=\"{Units.Css(pb.Y)}\">" +
-                            $"<stop offset=\"0\" stop-color=\"{ca}\"{StopOpacity(oa)}/><stop offset=\"1\" stop-color=\"{cb}\"{StopOpacity(ob)}/></linearGradient>");
-                fill = $"fill=\"url(#{id})\"";
-                lit = $"url(#{id})";
+                defs.Append($"<linearGradient id=\"{id}\" gradientUnits=\"userSpaceOnUse\" x1=\"{Units.Css(from.X)}\" y1=\"{Units.Css(from.Y)}\" x2=\"{Units.Css(to.X)}\" y2=\"{Units.Css(to.Y)}\">");
+                foreach (var (at, look) in looks)
+                    defs.Append($"<stop offset=\"{Units.Css4(at)}\" stop-color=\"{look.Color}\"{(look.Opacity < 1 ? $" stop-opacity=\"{Units.Css4(look.Opacity)}\"" : "")}/>");
+                defs.Append("</linearGradient>");
+                translucent = looks.Exists(l => l.Look.Opacity < 1);
                 // The gradient carries the opacity.
-                opacity = 1;
+                (paint, share) = ($"url(#{id})", 1);
             }
         }
         var d = new StringBuilder();
@@ -248,29 +199,38 @@ sealed class Solid(Camera camera, Lighting lighting, double w, double h, double 
         // A hairline in the face's color closes the seams between neighbouring faces; translucent faces go without (it
         // would show as a darker seam).
         var style = translucent
-            ? $"{fill}{(opacity < 1 ? $" opacity=\"{Units.Css4(opacity)}\"" : "")}"
-            : $"{fill} stroke=\"{lit}\" stroke-width=\"0.5\" stroke-linejoin=\"round\"";
-        faces.Add((camera.Place(center).Z, style, $"{d}Z"));
+            ? $"fill=\"{paint}\"{(share < 1 ? $" opacity=\"{Units.Css4(share)}\"" : "")}"
+            : $"fill=\"{paint}\" stroke=\"{paint}\" stroke-width=\"0.5\" stroke-linejoin=\"round\"";
+        (into ?? faces).Add(new Painted(camera.Place(center).Z, style, $"{d}Z", opacity, within));
     }
 
-    /// <summary>A color lit for a face with the given normal and opacity, as hex.</summary>
-    string Lit(RgbColor color, (double X, double Y, double Z) normal, (double X, double Y, double Z) view, double opacity) =>
-        Lighting.Apply(color, Lighting.Through(lighting.Shade(normal, view), opacity)).ToHex();
+    /// <summary>
+    /// A color lit for a face with the given normal and opacity, as hex. On one seen from <paramref name="within"/> the light falls from
+    /// outside and shows through, the highlights lie on its inner side (measured).
+    /// </summary>
+    string Lit(RgbColor color, (double X, double Y, double Z) normal, (double X, double Y, double Z) view, double opacity, bool within = false)
+    {
+        var shade = !within ? lighting.Shade(normal, view)
+            : (lighting.Shade(normal, (-view.X, -view.Y, -view.Z)).Diffuse, lighting.Shade((-normal.X, -normal.Y, -normal.Z), view).Specular);
+        return Lighting.Apply(color, Lighting.Through(shade, opacity)).ToHex();
+    }
 
-    static string StopOpacity(double opacity) => opacity < 1 ? $" stop-opacity=\"{Units.Css4(opacity)}\"" : "";
+    /// <summary>The opacity of a face: that of its material, which counts alone (measured), or that of its color.</summary>
+    double OpacityOf(RgbColor color, (double X, double Y, double Z) normal, (double X, double Y, double Z) view, bool within = false) =>
+        lighting.Opacity == null ? color.A : lighting.OpacityAt(within ? (-normal.X, -normal.Y, -normal.Z) : normal, view);
 
     /// <summary>
-    /// The extruded sides between z = <paramref name="front"/> and z = <paramref name="back"/>; an
-    /// <paramref name="open"/> body (no front face) shows the far sides from within too.
+    /// The extruded sides between z = <paramref name="front"/> and z = <paramref name="back"/>, in the colors the shape has along its
+    /// outlines. Where something of the body lets them <paramref name="through"/>, those on the far side show too, from within.
     /// </summary>
-    public void Extrusion(List<List<(double X, double Y)>> outlines, double front, double back, RgbColor color, bool open = false)
+    public void Extrusion(List<List<(double X, double Y)>> outlines, double front, double back, EdgeColors colors, bool through = false)
     {
         if (front - back < 0.01)
             return;
+        var sign = SceneTurn(outlines);
         foreach (var local in outlines)
         {
             var outline = local.Select(Scene).ToList();
-            var sign = SideOf(outline, outlines, scene: true);
             var count = outline.Count;
             var normals = Enumerable.Range(0, count).Select(i => Inward(outline[i], outline[(i + 1) % count], sign)).Select(n => (X: -n.X, Y: -n.Y)).ToList();
             // Corners where the outline turns by less than 25° belong to a curve: their normal is the mean of both edges.
@@ -286,7 +246,7 @@ sealed class Solid(Camera camera, Lighting lighting, double w, double h, double 
             for (var i = 0; i < count; i++)
             {
                 var (a, b) = (outline[i], outline[(i + 1) % count]);
-                if (normals[i] == (0, 0))
+                if (normals[i] == (0, 0) || colors(local[i], local[(i + 1) % count]) is not { } shown || shown.All(c => c.Color.A < 0.002))
                     continue;
                 var (nx, ny) = normals[i];
                 var startNormal = Corner(i, normals[i]);
@@ -294,10 +254,54 @@ sealed class Solid(Camera camera, Lighting lighting, double w, double h, double 
                 ((double X, double Y, double Z) A, (double X, double Y, double Z) B)? smooth = null;
                 if (startNormal != (nx, ny, 0) || endNormal != (nx, ny, 0))
                     smooth = (startNormal, endNormal);
-                Face([(a.X, a.Y, front), (b.X, b.Y, front), (b.X, b.Y, back), (a.X, a.Y, back)], (nx, ny, 0), color, smooth);
-                if (open)
-                    Face([(a.X, a.Y, front), (b.X, b.Y, front), (b.X, b.Y, back), (a.X, a.Y, back)], (-nx, -ny, 0), color,
-                        smooth is var (sa, sb) ? ((-sa.X, -sa.Y, -sa.Z), (-sb.X, -sb.Y, -sb.Z)) : null);
+                List<(double X, double Y, double Z)> side = [(a.X, a.Y, front), (b.X, b.Y, front), (b.X, b.Y, back), (a.X, a.Y, back)];
+                Face(side, (nx, ny, 0), shown, smooth);
+                if (through)
+                    Face(side, (nx, ny, 0), shown, smooth, within: true);
+            }
+        }
+    }
+
+    /// <summary>
+    /// The sides where they draw out a picture (the element of this id in the shape's pixels): on each side the half pixel of it along
+    /// the edge, stretched to the back, with the light over it.
+    /// </summary>
+    public void DrawnSides(List<List<(double X, double Y)>> outlines, double front, double back, string picture)
+    {
+        const double Strip = 0.5;
+        foreach (var local in outlines)
+        {
+            for (var i = 0; i < local.Count; i++)
+            {
+                var (p, q) = (local[i], local[(i + 1) % local.Count]);
+                var (a, b) = (Scene(p), Scene(q));
+                var (outwards, into, length) = (Inward(a, b, -SceneTurn(outlines)), Inward(p, q, Turn(outlines)), Distance(p, q));
+                (double X, double Y, double Z) normal = (outwards.X, outwards.Y, 0);
+                var view = camera.View(((a.X + b.X) / 2, (a.Y + b.Y) / 2, (front + back) / 2));
+                List<(double X, double Y)> side = [Screen((a.X, a.Y, front)), Screen((b.X, b.Y, front)), Screen((b.X, b.Y, back)), Screen((a.X, a.Y, back))];
+                if (normal.X * view.X + normal.Y * view.Y <= 1e-9 || length < 1e-6 || Math.Abs(Roof.Area(side)) < 0.01)
+                    continue;
+                // Along the edge as the edge lies on the screen, across it from the front to the back; the strip begins half of it inside the
+                // picture, whose rim is smoothed.
+                var along = (X: (q.X - p.X) / length, Y: (q.Y - p.Y) / length);
+                var (run, deep) = ((X: (side[1].X - side[0].X) / length, Y: (side[1].Y - side[0].Y) / length), (X: (side[3].X - side[0].X) / Strip, Y: (side[3].Y - side[0].Y) / Strip));
+                var stretch = new Matrix(run.X * along.X + deep.X * into.X, run.Y * along.X + deep.Y * into.X, run.X * along.Y + deep.X * into.Y, run.Y * along.Y + deep.Y * into.Y, 0, 0);
+                var start = stretch.Map((p.X + into.X * Strip / 2, p.Y + into.Y * Strip / 2));
+                stretch = stretch with { E = side[0].X - start.X, F = side[0].Y - start.Y };
+                if (Roof.Area(side) < 0)
+                    side.Reverse();
+                // A quarter of a pixel more all round closes the seams, as the lines round the other sides do.
+                var d = new StringBuilder();
+                foreach (var (x, y) in Inset(side, -0.25).Select(stretch.Invert().Map))
+                    d.Append(d.Length == 0 ? 'M' : 'L').Append(Units.Css4(x)).Append(' ').Append(Units.Css4(y));
+                var light = new Light(0);
+                Overlay(light, normal, view, $"{d}Z", null, Share ?? 1);
+                var clip = $"sg{++gradients}";
+                defs.Append($"<clipPath id=\"{clip}\"><path d=\"{d}Z\"/></clipPath>");
+                var drawing = $"<g style=\"isolation:isolate\"><use href=\"#{picture}\"/>{light.Markup()}</g>";
+                faces.Add(new Painted(camera.Place(((a.X + b.X) / 2, (a.Y + b.Y) / 2, (front + back) / 2)).Z, "", "", Markup:
+                    $"<g transform=\"matrix({Units.Css4(stretch.A)} {Units.Css4(stretch.B)} {Units.Css4(stretch.C)} {Units.Css4(stretch.D)} {Units.Css4(stretch.E)} {Units.Css4(stretch.F)})\">" +
+                    $"<g clip-path=\"url(#{clip})\">{(Share == null ? drawing : $"<g mask=\"url(#{picture}m)\">{drawing}</g>")}</g></g>"));
             }
         }
     }
@@ -310,11 +314,11 @@ sealed class Solid(Camera camera, Lighting lighting, double w, double h, double 
     {
         if (line is { } lineColor && lineWidth > 0.01)
         {
-            var inner = outlines.Select(o => Inset(o, lineWidth)).ToList();
+            var inner = Inside(outlines, lineWidth);
             // A translucent back shows the line's band only (even-odd), not the fill over the line; the fill lies over
             // the band from wherever the back is seen (both sorted by the depth of the band's center).
             var depth = Depth(outlines, z);
-            Area(lighting.Opacity != null ? [.. outlines, .. inner] : outlines, z, lineColor, depth);
+            Area(lighting.Opacity != null || color.A < 1 || lineColor.A < 1 ? [.. outlines, .. inner] : outlines, z, lineColor, depth);
             Area(inner, z, color, depth + 1e-6);
         }
         else
@@ -340,7 +344,7 @@ sealed class Solid(Camera camera, Lighting lighting, double w, double h, double 
         var view = camera.View(center);
         if (-view.Z <= 1e-9)
             return;
-        var opacity = lighting.OpacityAt((0, 0, -1), view);
+        var opacity = OpacityOf(color, (0, 0, -1), view);
         var lit = Lit(color, (0, 0, -1), view, opacity);
         var d = new StringBuilder();
         foreach (var outline in outlines)
@@ -356,144 +360,281 @@ sealed class Solid(Camera camera, Lighting lighting, double w, double h, double 
         var style = opacity < 1
             ? $"fill=\"{lit}\" fill-rule=\"evenodd\" opacity=\"{Units.Css4(opacity)}\""
             : $"fill=\"{lit}\" fill-rule=\"evenodd\" stroke=\"{lit}\" stroke-width=\"0.5\" stroke-linejoin=\"round\"";
-        faces.Add((depth, style, d.ToString()));
+        faces.Add(new Painted(depth, style, d.ToString()));
     }
 
     /// <summary>
-    /// A bevel <paramref name="width"/> pixels wide from the outline inwards along the preset's profile. The top bevel
-    /// rises <paramref name="height"/> pixels from the outline (behind) to the front face at z = <paramref name="z"/>;
-    /// the bottom bevel falls as far from the outline at z to the back face. The line, part of the body, colors the
-    /// outer band of its width (measured). Strips of one color are merged along the outline.
+    /// A bevel <paramref name="width"/> pixels wide from the outline inwards along the preset's profile, a <see cref="Roof"/> with
+    /// bent sides. The top bevel rises <paramref name="height"/> pixels from the outline (behind) to its crest at z =
+    /// <paramref name="z"/>, behind which some presets leave the front face lower (see <see cref="Sunk"/>); the bottom bevel falls as
+    /// far from the outline at z to the back face. Where it is wider than half a stroke of the figure (a ring's, a glyph's), its sides
+    /// meet in the middle, at the height the profile has there. The line, part of the body, colors the outer band of its width, a
+    /// translucent one with the fill under its inner half (measured). Strips of one color are merged along the outline.
     /// </summary>
     /// <remarks>
-    /// Without a color (pictures, gradients) the bevel is drawn as shading over the front face, which then must not be
-    /// clipped: a multiplied gray for the diffuse light and an added gray for the specular (and for diffuse light above
-    /// one), see <see cref="OverlayMarkup"/>.
+    /// Without a color (pictures, gradients) the bevel shows the shape's own drawing, lit as a plain color is, channel by channel
+    /// (measured under colored lights). Seen from the front the light is laid over the front face, which then must not be clipped
+    /// (see <see cref="OverlayMarkup"/>); tilted, or where the drawing lets something through (see <see cref="Share"/>), it is laid
+    /// on the bevel in bands (see <see cref="Bands"/>).
     /// </remarks>
-    /// <param name="middle">
-    /// Whether the bevel stops at the middle of the figure's strokes (a glyph's): where it is wider than half a stroke,
-    /// every point of its rings moves inwards only as far as the middle, at the height the profile has there, so that
-    /// the stroke is bevelled across its whole width up to a crest along its middle; else the rings are the outline
-    /// inset as far as the bevel is wide.
-    /// </param>
     public void Bevel(List<List<(double X, double Y)>> outlines, double width, double height, double[] profile, RgbColor? color,
-        double z = 0, bool bottom = false, RgbColor? line = null, double lineWidth = 0, bool middle = false)
+        double z = 0, bool bottom = false, RgbColor? line = null, double lineWidth = 0)
     {
         if (width < 0.01 || height < 0.01)
             return;
-        var strips = Math.Clamp((int)Math.Ceiling(Math.Max(width, height) * 2.0), 4, 20);
-        // The strips, split where the line's band ends.
+        // Strips of half a pixel on small bevels and of a pixel on larger ones, as many as the profiles have steps at most.
+        var size = Math.Max(width, height);
+        var strips = Math.Clamp((int)Math.Ceiling(size * 2), 4, (int)Math.Clamp(size, 20, 60));
+        // The strips, split where the line's band ends, at the crest of a profile that falls behind it and at both ends of a wall
+        // (divot, cross), which would else be as wide as a strip.
         var ts = Enumerable.Range(0, strips + 1).Select(k => (double)k / strips).ToList();
         var lineEnd = line != null && color != null ? lineWidth / width : 0;
-        if (lineEnd > 1e-4 && lineEnd < 1 - 1e-4 && ts.All(t => Math.Abs(t - lineEnd) > 1e-4))
+        var lineMiddle = line is { A: < 1 } ? lineEnd / 2 : lineEnd;
+        var hides = !bottom && !camera.Flat && Sunk(height, profile) > 0.01;
+        var crest = hides ? Array.FindLastIndex(profile, v => v > 0.999) / (profile.Length - 1.0) : 0;
+        var walls = Enumerable.Range(0, profile.Length - 1).Where(i => Math.Abs(profile[i + 1] - profile[i]) > 0.3 && i > 0)
+            .SelectMany(i => new[] { i / (profile.Length - 1.0), (i + 1) / (profile.Length - 1.0) });
+        foreach (var split in walls.Append(lineEnd).Append(lineMiddle).Append(crest))
         {
-            ts.Add(lineEnd);
-            ts.Sort();
+            if (split > 1e-4 && split < 1 - 1e-4 && ts.All(t => Math.Abs(t - split) > 1e-4))
+                ts.Add(split);
         }
-        double Depth(double t) => bottom ? z - height * BevelProfiles.At(profile, t) : z - height * (1 - BevelProfiles.At(profile, t));
-        foreach (var local in outlines)
+        ts.Sort();
+        double Rise(double t0, double t1) => height * (BevelProfiles.At(profile, t1) - BevelProfiles.At(profile, t0));
+        // The depth of a band the drawing is laid on (see Bands).
+        var bandDepth = Math.Max(1, height / 16);
+        if (color == null && !camera.Flat)
         {
-            var localSide = SideOf(local, outlines, scene: false);
-            var reach = middle ? Reach(local, outlines, localSide) : null;
-            var rings = ts.Select(t => Inset(local, width * t, localSide, reach).Select(Scene).ToList()).ToList();
-            // Each vertex at the depth of its own inset, which stops at the middle of its stroke (middle).
-            var depths = ts.Select(t => Enumerable.Range(0, local.Count).Select(i => Depth(reach == null ? t : Math.Min(t, reach[i] / width))).ToArray()).ToList();
-            var sign = Holes ? SideOf(local, outlines, scene: true) : SignedArea(rings[0]) >= 0 ? 1 : -1;
-            for (var k = 0; k + 1 < ts.Count; k++)
+            // Steep strips are split into bands.
+            ts = [.. ts.Zip(ts.Skip(1)).SelectMany(strip =>
             {
-                var (t0, t1) = (ts[k], ts[k + 1]);
-                var (z0, z1) = (Depth(t0), Depth(t1));
-                var slope = (z1 - z0) / (width * (t1 - t0));
-                var stripColor = t1 <= lineEnd + 1e-9 ? line : color;
-                var (outer, inner) = (rings[k], rings[k + 1]);
-                var (outerDepths, innerDepths) = (depths[k], depths[k + 1]);
-                // Neighbouring pieces of the strip with the same lit color become one polygon.
-                List<(double X, double Y, double Z)>? run = null;
-                List<(double X, double Y, double Z)>? back = null;
-                (double X, double Y, double Z) runNormal = default;
-                string? runColor = null;
-                void Flush()
+                var parts = Math.Max(1, (int)Math.Ceiling(Math.Abs(Rise(strip.First, strip.Second)) / bandDepth));
+                return Enumerable.Range(0, parts).Select(i => strip.First + (strip.Second - strip.First) * i / parts);
+            }), 1];
+        }
+        else
+        {
+            // Neighbours that rise alike are one strip.
+            double Angle(double t0, double t1) => Math.Atan2(Rise(t0, t1), width * (t1 - t0));
+            for (var k = ts.Count - 2; k > 0; k--)
+            {
+                if (Math.Abs(ts[k] - lineEnd) > 1e-4 && Math.Abs(ts[k] - lineMiddle) > 1e-4 && Math.Abs(ts[k] - crest) > 1e-4
+                    && Math.Abs(Angle(ts[k - 1], ts[k]) - Angle(ts[k], ts[k + 1])) < 0.004)
+                    ts.RemoveAt(k);
+            }
+        }
+        if (color == null && camera.Flat && Share == null)
+            (overlaid ??= []).AddRange(outlines);
+        double Depth(double t) => bottom ? z - height * BevelProfiles.At(profile, t) : z - height * (1 - BevelProfiles.At(profile, t));
+        var face = lighting.Shade((0, 0, 1), camera.View((0, 0, 0)));
+        var pieces = new List<Piece>();
+        var roof = new Roof(outlines, width, Turn(outlines));
+        for (var k = 0; k + 1 < ts.Count; k++)
+        {
+            var (t0, t1) = (ts[k], ts[k + 1]);
+            var (z0, z1) = (Depth(t0), Depth(t1));
+            var slope = (z1 - z0) / (width * (t1 - t0));
+            var stripColor = t1 <= lineMiddle + 1e-9 ? line : t1 <= lineEnd + 1e-9 ? Over(line!.Value, color!.Value) : color;
+            (double X, double Y, double Z) At(Roof.Corner corner, double inset)
+            {
+                var (x, y) = Scene(corner.At(inset));
+                return (x, y, z0 + slope * (inset - width * t0));
+            }
+            // Which way a piece faces, outwards and towards the front (top) or the back (bottom), whether it is on the side turned to
+            // the eye, where the bevel rises before the face, not behind it, and its light.
+            ((double X, double Y, double Z) Normal, bool Near, string Light) Look(Roof.Side side)
+            {
+                var (x, y) = (plane.A * side.Inward.X + plane.C * side.Inward.Y, plane.B * side.Inward.X + plane.D * side.Inward.Y);
+                var normal = bottom ? Normalize((x * slope, y * slope, -1)) : Normalize((-x * slope, -y * slope, 1));
+                var view = camera.View(At(side.Left, side.From));
+                var opacity = stripColor is { } own ? OpacityOf(own, normal, view) : 1;
+                var ((r, g, b), (sr, sg, sb)) = lighting.Shade(normal, view);
+                return (normal, x * view.X + y * view.Y < -1e-9, stripColor is { } c ? $"{Lit(c, normal, view, opacity)}/{opacity:F2}" : $"{r:F2} {g:F2} {b:F2}/{sr:F2} {sg:F2} {sb:F2}");
+            }
+            foreach (var (run, closed) in roof.Between(width * t0, width * t1))
+            {
+                // Neighbours with the same light become one polygon.
+                var looks = run.ConvertAll(Look);
+                for (int first = 0, end; first < run.Count; first = end)
                 {
-                    if (run == null)
-                        return;
-                    back!.Reverse();
+                    for (end = first + 1; end < run.Count && looks[end].Near == looks[first].Near && looks[end].Light == looks[first].Light;)
+                        end++;
+                    var (normal, near, _) = looks[first];
+                    var (outer, inner) = (new List<(double X, double Y, double Z)> { At(run[first].Left, run[first].From) },
+                        new List<(double X, double Y, double Z)> { At(run[first].Left, run[first].To) });
+                    foreach (var side in run.GetRange(first, end - first))
+                    {
+                        outer.Add(At(side.Right, side.From));
+                        inner.Add(At(side.Right, side.To));
+                    }
                     if (stripColor is { } solid)
-                        Face([.. run, .. back], runNormal, solid);
+                        Face([.. outer, .. inner.AsEnumerable().Reverse()], normal, [(0, solid)], into: hides && near && t1 <= crest + 1e-9 ? rims : null);
+                    else if (overlaid != null)
+                        Overlay(shading, normal, camera.View(outer[0]), Path(outer.Concat(inner.AsEnumerable().Reverse()).Select(Screen)), face);
                     else
-                        Overlay([.. run, .. back], runNormal);
-                    run = null;
-                }
-                for (var i = 0; i < outer.Count; i++)
-                {
-                    var j = (i + 1) % outer.Count;
-                    var inward = Inward(outer[i], outer[j], sign);
-                    if (inward == (0, 0))
-                        continue;
-                    (double X, double Y, double Z) a = (outer[i].X, outer[i].Y, outerDepths[i]), b = (outer[j].X, outer[j].Y, outerDepths[j]);
-                    (double X, double Y, double Z) e = (inner[j].X, inner[j].Y, innerDepths[j]), f = (inner[i].X, inner[i].Y, innerDepths[i]);
-                    // Outwards and towards the front (top) or the back (bottom); a piece with corners stopped at the
-                    // middle of their stroke is lit as the surface between its corners lies, and left out where it has
-                    // no width left.
-                    var stopped = a.Z != z0 || b.Z != z0 || e.Z != z1 || f.Z != z1;
-                    var normal = bottom ? Normalize((inward.X * slope, inward.Y * slope, -1)) : Normalize((-inward.X * slope, -inward.Y * slope, 1));
-                    if (stopped)
                     {
-                        (double X, double Y, double Z) p = (e.X - a.X, e.Y - a.Y, e.Z - a.Z), q = (f.X - b.X, f.Y - b.Y, f.Z - b.Z);
-                        (double X, double Y, double Z) across = (p.Y * q.Z - p.Z * q.Y, p.Z * q.X - p.X * q.Z, p.X * q.Y - p.Y * q.X);
-                        if (Math.Sqrt(across.X * across.X + across.Y * across.Y + across.Z * across.Z) < 1e-9)
+                        // On the far side with a little of what comes before and after it along the outline: the near side is painted
+                        // over it and closes the seam.
+                        if (!near && end - first < run.Count)
                         {
-                            Flush();
-                            continue;
+                            if (closed || end < run.Count)
+                            {
+                                var after = run[end % run.Count];
+                                outer.Add(Towards(outer[^1], At(after.Right, after.From)));
+                                inner.Add(Towards(inner[^1], At(after.Right, after.To)));
+                            }
+                            if (closed || first > 0)
+                            {
+                                var before = run[(first + run.Count - 1) % run.Count];
+                                outer.Insert(0, Towards(outer[0], At(before.Left, before.From)));
+                                inner.Insert(0, Towards(inner[0], At(before.Left, before.To)));
+                            }
                         }
-                        normal = Normalize((bottom ? across.Z > 0 : across.Z < 0) ? (-across.X, -across.Y, -across.Z) : across);
+                        pieces.Add(new Piece(k, near, outer, inner, normal));
                     }
-                    var view = camera.View((outer[i].X, outer[i].Y, a.Z));
-                    var shade = lighting.Shade(normal, view);
-                    var opacity = lighting.OpacityAt(normal, view);
-                    var hex = stripColor is { } c ? Lit(c, normal, view, opacity) + (opacity < 1 ? $"/{opacity:F2}" : "") : $"{shade.Diffuse.R:F2}/{shade.Specular.R:F2}";
-                    if (run != null && (hex != runColor || stopped))
-                        Flush();
-                    if (run == null)
-                    {
-                        run = [a];
-                        back = [f];
-                        runNormal = normal;
-                        runColor = hex;
-                    }
-                    run.Add(b);
-                    back!.Add(e);
-                    if (stopped)
-                        Flush();
                 }
-                Flush();
+            }
+        }
+        // The drawing on the bevel: rings no deeper than a band together. On the far side the inner ones hide some of the outer ones,
+        // on the near side the outer ones of the inner ones.
+        foreach (var near in new[] { false, true })
+        {
+            Band? band = null;
+            foreach (var ring in pieces.Where(p => p.Near == near).GroupBy(p => p.Ring).OrderBy(g => near ? -g.Key : g.Key))
+            {
+                var (t0, t1) = (ts[ring.Key], ts[ring.Key + 1]);
+                var (low, high) = camera.Flat ? (0, 0) : (Math.Min(Depth(t0), Depth(t1)), Math.Max(Depth(t0), Depth(t1)));
+                var before = near && hides && t1 <= crest + 1e-9;
+                if (band == null || band.Before != before || Math.Max(band.High, high) - Math.Min(band.Low, low) > bandDepth * 1.01)
+                    bands.Add(band = new Band(near != bottom, before) { Low = low, High = high });
+                (band.Low, band.High) = (Math.Min(band.Low, low), Math.Max(band.High, high));
+                band.Pieces.AddRange(ring);
             }
         }
     }
 
-    /// <summary>How steeply a bevel leaves the outline: its rise per pixel inwards over the first strip.</summary>
-    public static double Rise(double width, double height, double[] profile) =>
-        width < 0.01 || height < 0.01 ? 0 : height * (BevelProfiles.At(profile, 0.05) - BevelProfiles.At(profile, 0)) / (width * 0.05);
+    /// <summary>How far the front face lies behind the crest of a bevel <paramref name="height"/> pixels high.</summary>
+    public static double Sunk(double height, double[] profile) => height * (1 - profile[^1]);
+
+    /// <summary>A piece of a bevel that shows the shape's drawing: points along the outer side of its ring and those across from them.</summary>
+    sealed record Piece(int Ring, bool Near, List<(double X, double Y, double Z)> Outer, List<(double X, double Y, double Z)> Inner,
+        (double X, double Y, double Z) Normal);
+
+    /// <summary>The point half a pixel from one towards another, or the other where it is nearer.</summary>
+    static (double X, double Y, double Z) Towards((double X, double Y, double Z) from, (double X, double Y, double Z) to)
+    {
+        var length = Math.Sqrt(Math.Pow(to.X - from.X, 2) + Math.Pow(to.Y - from.Y, 2));
+        return length < 0.5 ? to : (from.X + (to.X - from.X) / length / 2, from.Y + (to.Y - from.Y) / length / 2, from.Z);
+    }
 
     /// <summary>
-    /// The contour (a:sp3d/@contourW): a tube of the given width around the body's rims and its edges along the
-    /// extrusion (creases and, on curved sides, the silhouette), drawn unlit over everything else. The tube shows
-    /// half its width outside an edge; inside, a face coming towards the eye from the edge at an angle α to the
-    /// screen covers all but r·cos α of it (measured: a circle bevel leaves only the outer half, a face seen from
-    /// the side a sliver). The rims lie at z = <paramref name="front"/> and <paramref name="back"/>; the faces beside
-    /// them leave the front rim rising <paramref name="frontRise"/> per pixel inwards (a top bevel) and the back
-    /// rim falling <paramref name="backRise"/>.
+    /// Pieces of about one depth on the side turned to the eye or the other; those <paramref name="before"/> the face hide some of it.
     /// </summary>
-    public void Contour(List<List<(double X, double Y)>> outlines, double front, double back, double width, double frontRise, double backRise)
+    sealed class Band(bool low, bool before)
+    {
+        public bool Before { get; } = before;
+
+        /// <summary>
+        /// The depth the drawing lies at, the least on the near side of a top bevel and on the far one of a bottom bevel: seen from the
+        /// eye every point of the band lies over the drawing there, none beside it.
+        /// </summary>
+        public double Z => low ? Low : High;
+        public double Low { get; set; }
+        public double High { get; set; }
+        public List<Piece> Pieces { get; } = [];
+    }
+
+    readonly List<Band> bands = [];
+
+    /// <summary>The mean opacity of the shape's drawing where it lets something through, null where it does not.</summary>
+    public double? Share { get; init; }
+
+    (double Z, string Shown, string Light)? sheet;
+
+    /// <summary>
+    /// The back at z = <paramref name="z"/> where it shows the shape's own drawing (measured: gradients and pictures, mirrored as seen
+    /// through the body, lit as a back is).
+    /// </summary>
+    public void DrawnBack(List<List<(double X, double Y)>> outlines, double z)
+    {
+        var (light, path) = (new Light(1), PathData(outlines));
+        Overlay(light, (0, 0, -1), camera.View((0, 0, z)), path, null, Share ?? 1);
+        sheet = (z, path, light.Markup());
+    }
+
+    /// <summary>
+    /// The bevels of a body with a drawing of its own, and its back, in the order they are painted: for each band the depth at
+    /// which the drawing lies on it, what of the drawing shows (path data) and the light on it (SVG), both in the shape's pixels;
+    /// those <paramref name="before"/> the front face, or those to be painted ahead of it.
+    /// </summary>
+    public IEnumerable<(double Z, string Shown, string Light)> Bands(bool before)
+    {
+        var local = plane.Invert();
+        // A little more under the band painted next closes the seam between them, half a pixel where nothing shows through.
+        var more = Share == null ? 0.5 : 0.1;
+        foreach (var band in bands.Where(b => b.Before == before))
+        {
+            var z = band.Z;
+            var shown = new StringBuilder();
+            var light = new Light(1);
+            foreach (var piece in band.Pieces)
+            {
+                var points = piece.Outer.Concat(piece.Inner).ToList();
+                var view = camera.View((points.Average(p => p.X), points.Average(p => p.Y), points.Average(p => p.Z)));
+                if (piece.Normal.X * view.X + piece.Normal.Y * view.Y + piece.Normal.Z * view.Z <= 1e-9)
+                    continue;
+                (double X, double Y, double Z) Beyond((double X, double Y, double Z) p, (double X, double Y, double Z) from)
+                {
+                    var length = Math.Sqrt(Math.Pow(p.X - from.X, 2) + Math.Pow(p.Y - from.Y, 2));
+                    return length < 1e-9 ? p : (p.X + (p.X - from.X) / length * more, p.Y + (p.Y - from.Y) / length * more, p.Z);
+                }
+                var outer = piece.Near && piece.Ring > 0 ? piece.Outer.Zip(piece.Inner, Beyond) : piece.Outer;
+                var inner = piece.Near ? piece.Inner : piece.Inner.Zip(piece.Outer, Beyond);
+                shown.Append(On(outer.Concat(inner.Reverse())));
+                Overlay(light, piece.Normal, view, On(piece.Outer.Concat(piece.Inner.AsEnumerable().Reverse())), null, Share ?? 1);
+            }
+
+            // Where the eye sees the points in the plane the drawing lies in.
+            string On(IEnumerable<(double X, double Y, double Z)> points) => Path(points.Select(p =>
+            {
+                var v = camera.View(p);
+                var way = (z - p.Z) / v.Z;
+                return local.Map((p.X + v.X * way, p.Y + v.Y * way));
+            }));
+            if (shown.Length > 0)
+                yield return (z, shown.ToString(), light.Markup());
+        }
+        if (!before && sheet is { } back)
+            yield return back;
+    }
+
+    /// <summary>
+    /// The contour (a:sp3d/@contourW): a tube of the given width around the body's rims and its edges along the extrusion (creases
+    /// and, on curved sides, the silhouette), in a <paramref name="color"/> no light changes. The tube shows half its width outside
+    /// an edge; inside, a face coming towards the eye from the edge at an angle α to the screen covers all but r·cos α of it
+    /// (measured: a circle bevel leaves only the outer half, a face seen from the side a sliver). The rims lie at z =
+    /// <paramref name="front"/> and <paramref name="back"/>; the <paramref name="top"/> bevel rises from the front rim, the
+    /// <paramref name="bottom"/> one falls from the back rim. The rim turned to the eye lies over everything, the others among the
+    /// body's faces, whose nearer ones hide them: of a rim whose bevel turns away from the eye what reaches beyond the bevel shows
+    /// (measured). Where these let something <paramref name="through"/>, all rims and edges show.
+    /// </summary>
+    public void Contour(List<List<(double X, double Y)>> outlines, double front, double back, double width, RgbColor color,
+        (double Width, double Height, double[] Profile) top, (double Width, double Height, double[] Profile) bottom, bool through = false)
     {
         var r = width / 2;
         if (r < 0.01)
             return;
+        contourColor = color;
+        // How steeply a bevel leaves the outline: its rise per pixel inwards over the first strip.
+        static double Rise((double Width, double Height, double[] Profile) bevel) => bevel.Width < 0.01 || bevel.Height < 0.01 ? 0
+            : bevel.Height * (BevelProfiles.At(bevel.Profile, 0.05) - BevelProfiles.At(bevel.Profile, 0)) / (bevel.Width * 0.05);
+        var (frontRise, backRise) = (Rise(top), Rise(bottom));
         var deep = front - back > 0.01;
+        var sign = SceneTurn(outlines);
         foreach (var local in outlines)
         {
             var outline = local.Select(Scene).ToList();
             var count = outline.Count;
-            var sign = SideOf(outline, outlines, scene: true);
             var inward = Enumerable.Range(0, count).Select(i => Inward(outline[i], outline[(i + 1) % count], sign)).ToList();
             (double X, double Y, double Z) At(int i, double z) => (outline[i].X, outline[i].Y, z);
             (double X, double Y, double Z) Middle(int i, double z) => ((outline[i].X + outline[(i + 1) % count].X) / 2, (outline[i].Y + outline[(i + 1) % count].Y) / 2, z);
@@ -503,6 +644,50 @@ sealed class Solid(Camera camera, Lighting lighting, double w, double h, double 
                 return normal.X * v.X + normal.Y * v.Y + normal.Z * v.Z > 1e-9;
             }
             var walls = Enumerable.Range(0, count).Select(i => deep && inward[i] != (0, 0) && Faces((-inward[i].X, -inward[i].Y, 0), Middle(i, (front + back) / 2))).ToList();
+            // Whether the outline turns by 25° or more at the start of a segment.
+            var creases = Enumerable.Range(0, count).Select(i =>
+            {
+                var before = inward[(i - 1 + count) % count];
+                return before == (0, 0) || inward[i] == (0, 0) || before.X * inward[i].X + before.Y * inward[i].Y < Math.Cos(25 * Math.PI / 180);
+            }).ToList();
+            // An edge lies just before the side it borders, a curved one as a whole.
+            var depths = Enumerable.Range(0, count).Select(i => camera.Place(Middle(i, (front + back) / 2)).Z + 0.002).ToList();
+            var start = Math.Max(0, creases.IndexOf(true));
+            for (int step = 0, length; step < count; step += length)
+            {
+                for (length = 1; step + length < count && !creases[(start + step + length) % count];)
+                    length++;
+                var side = Enumerable.Range(start + step, length).Select(k => k % count).ToList();
+                var nearest = side.Max(k => walls[k] ? depths[k] : double.MinValue);
+                foreach (var k in side)
+                    depths[k] = Math.Max(depths[k], nearest);
+            }
+            var facing = Faces((0, 0, 1), (0, 0, front));
+            // Where the outline turns into the body, how far across a segment the bevel on the other side of the notch reaches over it.
+            var notches = Enumerable.Range(0, count).Select(i =>
+            {
+                var (p, q, before) = (outline[i], outline[(i + 1) % count], inward[(i - 1 + count) % count]);
+                return before.X * (q.X - p.X) + before.Y * (q.Y - p.Y) < 0;
+            }).ToList();
+            double Beyond(int i)
+            {
+                var (bevel, z, away) = facing ? (top, front, 1) : (bottom, back, -1);
+                var (from, to, rim) = (Screen(At(i, z)), Screen(At((i + 1) % count, z)), Screen(Middle(i, z)));
+                var length = Distance(from, to);
+                if (length < 1e-6 || bevel.Width < 0.01)
+                    return 0;
+                var (x, y, _) = Middle(i, z);
+                var inner = Screen((x + inward[i].X, y + inward[i].Y, z));
+                var outwards = (X: (to.Y - from.Y) / length, Y: (from.X - to.X) / length);
+                if (outwards.X * (inner.X - rim.X) + outwards.Y * (inner.Y - rim.Y) > 0)
+                    outwards = (-outwards.X, -outwards.Y);
+                return Enumerable.Range(0, 21).Max(k =>
+                {
+                    var t = k / 20.0;
+                    var at = Screen((x + inward[i].X * bevel.Width * t, y + inward[i].Y * bevel.Width * t, z + away * bevel.Height * BevelProfiles.At(bevel.Profile, t)));
+                    return (at.X - rim.X) * outwards.X + (at.Y - rim.Y) * outwards.Y;
+                });
+            }
             (double X, double Y, double Z) Surface(int i, double rise) => Normalize((inward[i].X, inward[i].Y, rise));
             (double X, double Y, double Z) SurfaceNormal(int i, double rise) => Normalize((-inward[i].X * rise, -inward[i].Y * rise, 1));
 
@@ -519,7 +704,7 @@ sealed class Solid(Camera camera, Lighting lighting, double w, double h, double 
                 var backNormal = Normalize((-inward[i].X * backRise, -inward[i].Y * backRise, -1));
                 frontShown.Add(inward[i] != (0, 0) && (flat || walls[i] || Faces(SurfaceNormal(i, frontRise), Middle(i, front)) || !deep && Faces(backNormal, Middle(i, front))));
             }
-            Rim(Enumerable.Range(0, count).Select(i => At(i, front)).ToList(), frontSides, frontShown, r);
+            Rim(Enumerable.Range(0, count).Select(i => At(i, front)).ToList(), frontSides, frontShown, notches, Beyond, r, facing || !deep ? null : depths);
             if (!deep)
                 continue;
 
@@ -530,9 +715,9 @@ sealed class Solid(Camera camera, Lighting lighting, double w, double h, double 
             {
                 backSides.Add([(0, 0, 1), Surface(i, -backRise)]);
                 var backNormal = Normalize((-inward[i].X * backRise, -inward[i].Y * backRise, -1));
-                backShown.Add(inward[i] != (0, 0) && (walls[i] || Faces(backNormal, Middle(i, back))));
+                backShown.Add(inward[i] != (0, 0) && (through || walls[i] || Faces(backNormal, Middle(i, back))));
             }
-            Rim(Enumerable.Range(0, count).Select(i => At(i, back)).ToList(), backSides, backShown, r);
+            Rim(Enumerable.Range(0, count).Select(i => At(i, back)).ToList(), backSides, backShown, notches, Beyond, r, facing ? depths : null);
 
             // Along the extrusion: creases where the outline turns by 25° or more (drawn when a side beside them shows),
             // the silhouette where a curved side turns away.
@@ -541,14 +726,13 @@ sealed class Solid(Camera camera, Lighting lighting, double w, double h, double 
                 var previous = (i - 1 + count) % count;
                 if (inward[i] == (0, 0) || inward[previous] == (0, 0))
                     continue;
-                var turn = inward[previous].X * inward[i].X + inward[previous].Y * inward[i].Y;
-                var crease = turn < Math.Cos(25 * Math.PI / 180);
-                if (crease ? !(walls[previous] || walls[i]) : walls[previous] == walls[i])
+                if (creases[i] ? !(through || walls[previous] || walls[i]) : walls[previous] == walls[i])
                     continue;
                 var p = outline[i];
                 var (before, after) = (outline[previous], outline[(i + 1) % count]);
                 (double X, double Y, double Z) Along((double X, double Y) q) => Normalize((q.X - p.X, q.Y - p.Y, 0));
-                Tube([(p.X, p.Y, front), (p.X, p.Y, back)], [[Along(before), Along(after)]], closed: false, r);
+                var depth = Math.Max(walls[previous] ? depths[previous] : double.MinValue, walls[i] ? depths[i] : double.MinValue);
+                Tube([(p.X, p.Y, front), (p.X, p.Y, back)], [[Along(before), Along(after)]], closed: false, r, [depth]);
             }
         }
     }
@@ -589,39 +773,60 @@ sealed class Solid(Camera camera, Lighting lighting, double w, double h, double 
     RgbColor wireColor = RgbColor.Black;
     double wireWidth = 0.75;
 
-    /// <summary>The tube along a rim: the runs of segments that show, closed when all of them do.</summary>
-    void Rim(List<(double X, double Y, double Z)> points, List<(double X, double Y, double Z)[]> sides, List<bool> shown, double r)
+    /// <summary>
+    /// The tube along a rim: the runs of segments that show, closed when all of them do, as far as the bevel <paramref name="beyond"/>
+    /// a notch leaves them. The other runs of the rim nearest to the eye lie behind the bevel, each at its own depth.
+    /// </summary>
+    void Rim(List<(double X, double Y, double Z)> points, List<(double X, double Y, double Z)[]> sides, List<bool> shown, List<bool> notches, Func<int, double> beyond,
+        double r, List<double>? depths)
     {
         var count = points.Count;
         if (shown.All(s => s))
         {
-            Tube(points, sides, closed: true, r);
+            Tube(points, sides, closed: true, r, depths);
             return;
         }
-        var first = shown.IndexOf(false);
-        var run = new List<int>();
-        for (var step = 1; step <= count; step++)
+        var first = shown.FindIndex(s => !s);
+        if (shown.Contains(true))
         {
-            var i = (first + step) % count;
-            if (shown[i])
-            {
-                run.Add(i);
-                continue;
-            }
-            if (run.Count > 0)
-                Tube([.. run.Select(k => points[k]), points[(run[^1] + 1) % count]], run.Select(k => sides[k]).ToList(), closed: false, r);
-            run.Clear();
+            while (!shown[first])
+                first = (first + 1) % count;
+        }
+        for (int step = 0, length; step < count; step += length)
+        {
+            var start = (first + step) % count;
+            for (length = 1; step + length < count && shown[(start + length) % count] == shown[start];)
+                length++;
+            var run = Enumerable.Range(start, length).Select(k => k % count).ToList();
+            var end = (start + length) % count;
+            List<(double X, double Y, double Z)> line = [.. run.Select(k => points[k]), points[end]];
+            if (shown[start])
+                Tube(line, run.ConvertAll(k => sides[k]), closed: false, r, depths == null ? null : run.ConvertAll(k => depths[k]),
+                    startsBehind: notches[start] ? beyond((start + count - 1) % count) : null, endsBehind: notches[end] ? beyond(end) : null);
+            else if (depths == null)
+                Tube(line, run.ConvertAll(_ => Array.Empty<(double X, double Y, double Z)>()), closed: false, r,
+                    Enumerable.Range(0, length).Select(k => camera.Place(((line[k].X + line[k + 1].X) / 2, (line[k].Y + line[k + 1].Y) / 2, line[k].Z)).Z).ToList());
         }
     }
 
     /// <summary>
-    /// The visible band of a tube of radius <paramref name="r"/> along a polyline of the scene, with the faces beside
-    /// each segment (directions from the edge into them): mitered at the corners, square at open ends.
+    /// The visible band of a tube of radius <paramref name="r"/> along a polyline of the scene, with the faces beside each segment
+    /// (directions from the edge into them). Every segment is a tube of its own whose ends are half octagons turned with it (measured:
+    /// a corner of one cuts that of a square, two of them show at the tip of a triangle, and in the notches of a flat star the band is
+    /// as round on the face). Over everything, or at the <paramref name="depths"/> of its segments among the body's faces. An open end
+    /// may lie behind something that hides so many pixels of it.
     /// </summary>
-    void Tube(List<(double X, double Y, double Z)> points, List<(double X, double Y, double Z)[]> sides, bool closed, double r)
+    void Tube(List<(double X, double Y, double Z)> points, List<(double X, double Y, double Z)[]> sides, bool closed, double r, List<double>? depths,
+        double? startsBehind = null, double? endsBehind = null)
     {
         var segments = closed ? points.Count : points.Count - 1;
         var screen = points.Select(Screen).ToList();
+        static (double X, double Y) Shortened((double X, double Y) end, (double X, double Y) other, double by) =>
+            Distance(end, other) is var length && length <= by ? other : (end.X + (other.X - end.X) * by / length, end.Y + (other.Y - end.Y) * by / length);
+        if (startsBehind is { } hidden)
+            screen[0] = Shortened(screen[0], screen[1], hidden);
+        if (endsBehind is { } covered)
+            screen[^1] = Shortened(screen[^1], screen[^2], covered);
         var radius = points.Select(p => r * camera.Scale(camera.Place(p))).ToList();
         var normals = new (double X, double Y)[segments];
         var widths = new (double Plus, double Minus)[segments];
@@ -653,22 +858,37 @@ sealed class Solid(Camera camera, Lighting lighting, double w, double h, double 
             }
             widths[k] = (plus, minus);
         }
-        var d = new StringBuilder();
-        void Polygon(params (double X, double Y)[] corners)
+        const double Eighth = Math.PI / 4;
+        // How far a segment turns from the one before it, positive towards its normal; a quarter to both sides at an open end.
+        (double Plus, double Minus) Turn(int before, int after, bool atEnd)
         {
-            // One orientation for all pieces, so that their union fills with the nonzero rule.
-            var area = 0.0;
-            for (var i = 0; i < corners.Length; i++)
-                area += corners[i].X * corners[(i + 1) % corners.Length].Y - corners[(i + 1) % corners.Length].X * corners[i].Y;
-            if (Math.Abs(area) < 1e-9)
-                return;
-            if (area < 0)
-                Array.Reverse(corners);
-            for (var i = 0; i < corners.Length; i++)
-                d.Append(i == 0 ? 'M' : 'L').Append(Units.Css(corners[i].X)).Append(' ').Append(Units.Css(corners[i].Y));
-            d.Append('Z');
+            if ((before < 0 ? startsBehind : after >= segments ? endsBehind : null) != null)
+                return (0, 0);
+            if (before < 0 || after >= segments || normals[before] == (0, 0) || normals[after] == (0, 0))
+                return (Math.PI / 2, Math.PI / 2);
+            var (n, m) = (normals[before], normals[after]);
+            var angle = Math.Atan2(n.X * m.Y - n.Y * m.X, n.X * m.X + n.Y * m.Y);
+            // The octagons only cover the outer side of the turn; one of the two is enough where they have no corner there.
+            var size = Math.Abs(angle);
+            if (size * r < 0.05 || !atEnd && size <= Eighth)
+                return (0, 0);
+            return angle < 0 ? (size, 0) : (0, size);
         }
-        (double X, double Y) Offset((double X, double Y) p, (double X, double Y) n, double distance) => (p.X + n.X * distance, p.Y + n.Y * distance);
+        // Points round the end of a tube from its side towards its axis, as far as the angle.
+        static List<(double X, double Y)> Round((double X, double Y) center, double radius, (double X, double Y) side, (double X, double Y) axis, double angle)
+        {
+            (double X, double Y) At(double a, double share) =>
+                (center.X + (side.X * Math.Cos(a) + axis.X * Math.Sin(a)) * radius * share, center.Y + (side.Y * Math.Cos(a) + axis.Y * Math.Sin(a)) * radius * share);
+            var round = new List<(double X, double Y)> { At(0, 1) };
+            if (angle <= 0)
+                return round;
+            var corner = Eighth;
+            for (; corner < angle - 1e-6; corner += Eighth)
+                round.Add(At(corner, 1));
+            round.Add(At(angle, angle <= Eighth ? 1 : Math.Cos(Eighth / 2) / Math.Cos(corner - angle - Eighth / 2)));
+            round.Add(center);
+            return round;
+        }
         for (var k = 0; k < segments; k++)
         {
             var n = normals[k];
@@ -677,103 +897,173 @@ sealed class Solid(Camera camera, Lighting lighting, double w, double h, double 
             var (ia, ib) = (k, (k + 1) % points.Count);
             var (a, b) = (screen[ia], screen[ib]);
             var (plus, minus) = widths[k];
-            Polygon(Offset(a, n, radius[ia] * plus), Offset(b, n, radius[ib] * plus), Offset(b, n, -radius[ib] * minus), Offset(a, n, -radius[ia] * minus));
-            // Square ends: the tube reaches r beyond an open end.
-            var direction = (X: n.Y, Y: -n.X);
-            if (!closed && k == 0)
-            {
-                var back = Offset(a, direction, -radius[ia]);
-                Polygon(Offset(a, n, radius[ia] * plus), Offset(a, n, -radius[ia] * minus), Offset(back, n, -radius[ia] * minus), Offset(back, n, radius[ia] * plus));
-            }
-            if (!closed && k == segments - 1)
-            {
-                var ahead = Offset(b, direction, radius[ib]);
-                Polygon(Offset(b, n, radius[ib] * plus), Offset(ahead, n, radius[ib] * plus), Offset(ahead, n, -radius[ib] * minus), Offset(b, n, -radius[ib] * minus));
-            }
-            // Corners: the gap between this segment and the next, mitered up to twice the radius, else beveled.
-            if (closed || k < segments - 1)
-            {
-                var next = (k + 1) % segments;
-                var m = normals[next];
-                if (m == (0, 0))
-                    continue;
-                foreach (var side in new[] { 1, -1 })
-                {
-                    var (own, other) = side > 0 ? (plus, widths[next].Plus) : (minus, widths[next].Minus);
-                    var reach = radius[ib] * Math.Min(own, other);
-                    var p1 = Offset(b, n, side * radius[ib] * own);
-                    var p2 = Offset(b, m, side * radius[ib] * other);
-                    var bisector = (X: n.X + m.X, Y: n.Y + m.Y);
-                    var length = Math.Sqrt(bisector.X * bisector.X + bisector.Y * bisector.Y);
-                    var cos = length / 2;
-                    if (length > 1e-9 && cos > 0.5)
-                        Polygon(b, p1, Offset(b, (bisector.X / length, bisector.Y / length), side * reach / cos), p2);
-                    else
-                        Polygon(b, p1, p2);
-                }
-            }
+            var (against, axis, ahead) = ((X: -n.X, Y: -n.Y), (X: n.Y, Y: -n.X), (X: -n.Y, Y: n.X));
+            var start = Turn(closed ? (k - 1 + segments) % segments : k - 1, k, atEnd: false);
+            var end = Turn(k, closed ? (k + 1) % segments : k + 1, atEnd: true);
+            var corners = new List<(double X, double Y)>();
+            corners.AddRange(Round(a, radius[ia] * plus, n, ahead, start.Plus).AsEnumerable().Reverse());
+            corners.AddRange(Round(b, radius[ib] * plus, n, axis, end.Plus));
+            corners.AddRange(Round(b, radius[ib] * minus, against, axis, end.Minus).AsEnumerable().Reverse());
+            corners.AddRange(Round(a, radius[ia] * minus, against, ahead, start.Minus));
+            // One orientation for all pieces, so that their union fills with the nonzero rule.
+            var area = Roof.Area(corners);
+            if (Math.Abs(area) < 1e-9)
+                continue;
+            if (area < 0)
+                corners.Reverse();
+            var d = new StringBuilder();
+            foreach (var (x, y) in corners)
+                d.Append(d.Length == 0 ? 'M' : 'L').Append(Units.Css(x)).Append(' ').Append(Units.Css(y));
+            d.Append('Z');
+            // The pieces of a translucent contour are one, or they would show where they overlap.
+            if (depths != null && contourColor.A >= 1)
+                faces.Add(new Painted(depths[k], $"fill=\"{contourColor.ToHex()}\"", d.ToString()));
+            else
+                contour.Append(d);
         }
-        contour.Append(d);
     }
 
-    readonly List<(double Depth, string Style, string Path)> overlays = [];
+    /// <summary>What lies before the front face: the near side of a bevel up to its crest, where the face is lower.</summary>
+    readonly List<Painted> rims = [];
 
-    /// <summary>Shading of a scene polygon over a textured front face (multiplied diffuse, added specular).</summary>
-    void Overlay(List<(double X, double Y, double Z)> polygon, (double X, double Y, double Z) normal)
+    /// <summary>The light on a bevel seen from the front, over the unclipped front face, and the outlines it stays within.</summary>
+    readonly Light shading = new(0.5);
+    List<List<(double X, double Y)>>? overlaid;
+
+    /// <summary>
+    /// Light laid over a drawing by blending, m times the drawing plus p, in the modes browsers, pictures and PDF files all know
+    /// (adding is not one of a PDF's): the drawing times m / (1 - p), up to one and then beyond, screened with p; where p is
+    /// below zero, the drawing burnt by -p / m and then times m + p. Each step is a picture of its own, in which a line in the
+    /// color of its pieces, half of its <paramref name="width"/> beyond them, closes the seams between them.
+    /// </summary>
+    sealed class Light(double width)
     {
-        var center = (X: polygon.Average(p => p.X), Y: polygon.Average(p => p.Y), Z: polygon.Average(p => p.Z));
-        var view = camera.View(center);
-        if (normal.X * view.X + normal.Y * view.Y + normal.Z * view.Z <= 1e-9)
-            return;
-        var shade = lighting.Shade(normal, view);
-        // Textures are shaded in gray: the mean of the channels.
-        var diffuse = (shade.Diffuse.R + shade.Diffuse.G + shade.Diffuse.B) / 3;
-        var specular = (shade.Specular.R + shade.Specular.G + shade.Specular.B) / 3;
-        var d = new StringBuilder();
-        for (var i = 0; i < polygon.Count; i++)
+        static readonly string[] Modes = ["color-burn", "multiply", "color-dodge", "screen"];
+        readonly SortedDictionary<(int Mode, string Color), StringBuilder> parts = [];
+
+        public void Add((double R, double G, double B) times, (double R, double G, double B) plus, string path)
         {
-            var (x, y) = Screen(polygon[i]);
-            d.Append(i == 0 ? 'M' : 'L').Append(Units.Css(x)).Append(' ').Append(Units.Css(y));
+            const double Least = 0.004;
+            static double Burn(double m, double p) => p < 0 ? 1 + p / Math.Max(m, Least) : 1;
+            static double Times(double m, double p) => p < 0 ? m + p : m / Math.Max(1 - p, Least);
+            static double More(double m, double p) => Times(m, p) is > 1 and var beyond ? 1 - 1 / beyond : 0;
+            Put(0, Burn(times.R, plus.R), Burn(times.G, plus.G), Burn(times.B, plus.B));
+            Put(1, Times(times.R, plus.R), Times(times.G, plus.G), Times(times.B, plus.B));
+            Put(2, More(times.R, plus.R), More(times.G, plus.G), More(times.B, plus.B));
+            Put(3, plus.R, plus.G, plus.B);
+
+            void Put(int mode, double r, double g, double b)
+            {
+                var color = new RgbColor(Math.Clamp(r, 0, 1), Math.Clamp(g, 0, 1), Math.Clamp(b, 0, 1)).ToHex();
+                if (color == (mode < 2 ? RgbColor.White : RgbColor.Black).ToHex())
+                    return;
+                if (!parts.TryGetValue((mode, color), out var data))
+                    parts[(mode, color)] = data = new StringBuilder();
+                data.Append(path);
+            }
         }
-        d.Append('Z');
-        var path = d.ToString();
-        var z = camera.Place(center).Z;
-        if (diffuse < 0.999)
-        {
-            var multiply = new RgbColor(Math.Min(1, diffuse), Math.Min(1, diffuse), Math.Min(1, diffuse)).ToHex();
-            overlays.Add((z, $"fill=\"{multiply}\" style=\"mix-blend-mode:multiply\"", path));
-        }
-        var add = Math.Clamp(specular + Math.Max(0, diffuse - 1) * 0.6, 0, 1);
-        if (add > 0.004)
-            overlays.Add((z + 1e-5, $"fill=\"{new RgbColor(add, add, add).ToHex()}\" style=\"mix-blend-mode:plus-lighter\"", path));
+
+        /// <param name="within">The id of a clip path it is cut by. Cut together its steps would no longer blend with what lies below.</param>
+        public string Markup(string? within = null) => string.Concat(parts.GroupBy(p => p.Key.Mode).Select(mode =>
+            $"<g{(within == null ? "" : $" clip-path=\"url(#{within})\"")} style=\"mix-blend-mode:{Modes[mode.Key]}\" stroke-width=\"{Units.Css(width)}\" stroke-linejoin=\"round\">" +
+            string.Concat(mode.Select(p => $"<path d=\"{p.Value}\" fill=\"{p.Key.Color}\" stroke=\"{p.Key.Color}\"/>")) + "</g>"));
     }
 
-    /// <summary>Merges consecutive depth-sorted faces sharing identical paint attributes into a single SVG path.</summary>
-    static string MergePaths(List<(double Depth, string Style, string Path)> list)
+    /// <summary>
+    /// Adds the light on a piece with this normal, seen from here, on <paramref name="path"/>: for a drawing without light, or for one
+    /// lit as the front face is (<paramref name="lit"/>), of this mean opacity.
+    /// </summary>
+    void Overlay(Light light, (double X, double Y, double Z) normal, (double X, double Y, double Z) view, string path,
+        ((double R, double G, double B) Diffuse, (double R, double G, double B) Specular)? lit, double opacity = 1)
+    {
+        var (diffuse, specular) = Lighting.Through(lighting.Shade(normal, view), opacity);
+        if (lit is var (faceDiffuse, faceSpecular))
+        {
+            static double Times(double here, double there) => here / Math.Max(there, 0.02);
+            diffuse = (Times(diffuse.R, faceDiffuse.R), Times(diffuse.G, faceDiffuse.G), Times(diffuse.B, faceDiffuse.B));
+            specular = (specular.R - faceSpecular.R * diffuse.R, specular.G - faceSpecular.G * diffuse.G, specular.B - faceSpecular.B * diffuse.B);
+        }
+        light.Add(diffuse, specular, path);
+    }
+
+    /// <summary>A color laid over another.</summary>
+    static RgbColor Over(RgbColor top, RgbColor below)
+    {
+        var alpha = top.A + below.A * (1 - top.A);
+        double Mixed(double t, double b) => alpha < 1e-9 ? 0 : (t * top.A + b * below.A * (1 - top.A)) / alpha;
+        return new(Mixed(top.R, below.R), Mixed(top.G, below.G), Mixed(top.B, below.B), alpha);
+    }
+
+    /// <summary>The closed path through points, to a tenth of a pixel.</summary>
+    static string Path(IEnumerable<(double X, double Y)> points)
+    {
+        var d = new StringBuilder();
+        foreach (var (x, y) in points)
+            d.Append(d.Length == 0 ? 'M' : 'L').Append(Units.Css(Math.Round(x, 1))).Append(' ').Append(Units.Css(Math.Round(y, 1)));
+        return d.Append('Z').ToString();
+    }
+
+    /// <summary>
+    /// Pieces from the farthest to the nearest, those behind each other in one paint as a single path. The translucent ones of one
+    /// picture (see <see cref="Painted"/>) lie where the farthest of them does, those seen from within behind everything.
+    /// </summary>
+    static string MergePaths(List<Painted> list)
     {
         if (list.Count == 0)
             return "";
-        var ordered = list.OrderBy(f => Math.Round(f.Depth, 3)).ThenBy(f => f.Style, StringComparer.Ordinal).ToList();
+        var ordered = list.OrderBy(f => f.Within ? 0 : 1).ThenBy(f => Math.Round(f.Depth, 3)).ThenBy(f => f.Style, StringComparer.Ordinal).ToList();
         var sb = new StringBuilder(ordered.Count * 48);
-        for (var i = 0; i < ordered.Count;)
+        void Merge(List<Painted> pieces)
         {
-            var style = ordered[i].Style;
-            sb.Append("<path d=\"").Append(ordered[i].Path);
-            var j = i + 1;
-            while (j < ordered.Count && ordered[j].Style == style)
-                sb.Append(ordered[j++].Path);
-            sb.Append("\" ").Append(style).Append("/>");
-            i = j;
+            for (int i = 0, j; i < pieces.Count; i = j)
+            {
+                if (pieces[i].Markup is { } own)
+                {
+                    sb.Append(own);
+                    j = i + 1;
+                    continue;
+                }
+                sb.Append("<path d=\"");
+                for (j = i; j < pieces.Count && pieces[j].Style == pieces[i].Style; j++)
+                    sb.Append(pieces[j].Path);
+                sb.Append("\" ").Append(pieces[i].Style).Append("/>");
+            }
+        }
+        while (ordered.Count > 0)
+        {
+            var first = ordered[0];
+            var end = first.Opacity < 1 ? 0 : ordered.FindIndex(f => f.Opacity < 1) is var next and >= 0 ? next : ordered.Count;
+            if (end > 0)
+            {
+                Merge(ordered.GetRange(0, end));
+                ordered.RemoveRange(0, end);
+                continue;
+            }
+            bool Alike(Painted f) => f.Opacity == first.Opacity && f.Within == first.Within;
+            sb.Append($"<g opacity=\"{Units.Css4(first.Opacity)}\">");
+            Merge(ordered.FindAll(Alike));
+            sb.Append("</g>");
+            ordered.RemoveAll(Alike);
         }
         return sb.ToString();
     }
 
     /// <summary>The shading drawn over a textured front face, farthest first, and the contour over everything.</summary>
-    public string OverlayMarkup(RgbColor? contourColor = null) =>
-        MergePaths(overlays) +
-        (contour.Length > 0 && contourColor is { } color ? $"<path d=\"{contour}\" fill=\"{color.ToHex()}\"{(color.A < 1 ? $" fill-opacity=\"{Units.Css4(color.A)}\"" : "")}/>" : "") +
-        (wires.Length > 0 ? $"<path d=\"{wires}\" fill=\"none\" stroke=\"{wireColor.ToHex()}\"{(wireColor.A < 1 ? $" stroke-opacity=\"{Units.Css4(wireColor.A)}\"" : "")}" +
-            $" stroke-width=\"{Units.Css(wireWidth)}\" stroke-linejoin=\"round\"/>" : "");
+    public string OverlayMarkup()
+    {
+        var clip = "";
+        var light = "";
+        if (overlaid != null)
+        {
+            var id = $"sg{++gradients}";
+            clip = $"<defs><clipPath id=\"{id}\"><path d=\"{Projected(overlaid, 0).Data}\"/></clipPath></defs>";
+            light = shading.Markup(id);
+        }
+        return (light.Length > 0 ? clip + light : "") + MergePaths(rims) +
+            (contour.Length > 0 ? $"<path d=\"{contour}\" fill=\"{contourColor.ToHex()}\"{(contourColor.A < 1 ? $" fill-opacity=\"{Units.Css4(contourColor.A)}\"" : "")}/>" : "") +
+            (wires.Length > 0 ? $"<path d=\"{wires}\" fill=\"none\" stroke=\"{wireColor.ToHex()}\"{(wireColor.A < 1 ? $" stroke-opacity=\"{Units.Css4(wireColor.A)}\"" : "")}" +
+                $" stroke-width=\"{Units.Css(wireWidth)}\" stroke-linejoin=\"round\"/>" : "");
+    }
 
     /// <summary>The faces collected so far as SVG, farthest first.</summary>
     public string Markup() => (defs.Length > 0 ? $"<defs>{defs}</defs>" : "") + MergePaths(faces);

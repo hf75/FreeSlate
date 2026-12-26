@@ -18,6 +18,9 @@ public sealed record BoxText(List<PlacedLine> Lines, List<FillRect> Fills, List<
     /// </summary>
     public (double Top, double Bottom)? Clip { get; init; }
 
+    /// <summary>The light in the scene of the box's body (a:scene3d of wps:bodyPr), which falls on the 3D text in it.</summary>
+    internal XElement? Light { get; init; }
+
     /// <summary>
     /// Whether the text's lines or fills reach above or below where Word cuts it in a shape <paramref name="height"/>
     /// high (see Clip): only such text is cut, a box whose text fits is drawn as it is.
@@ -167,8 +170,9 @@ public sealed class TextBoxLayout(DocumentContext context, TableLayout blocks, D
     public static PlacedDrawing FitToText(PlacedDrawing drawing, List<Block> text, XElement body, XElement? shape, PageBox page, TableLayout blocks,
         TextSettings settings, Drawing.Theme? theme)
     {
-        // Once: insets that grow with the shape are those of the size it had (see FitToTextIn).
-        if (drawing.FittedToText)
+        // Once: insets that grow with the shape are those of the size it had (see FitToTextIn). A shape on its side keeps
+        // the size it was saved with where its text stands upright.
+        if (drawing.FittedToText || Drawings.OnItsSide(shape, body))
             return drawing;
         // As the box lays its text out (see TextBox): its whole width, not whole cells of the character grid.
         return FitToTextIn(drawing, text, body, shape, page, blocks, settings with { GridCell = null }, theme) with { FittedToText = true };
@@ -336,7 +340,11 @@ public sealed class TextBoxLayout(DocumentContext context, TableLayout blocks, D
                     fills[at] = box.Line > 0 && rect.Y > box.Bottom - box.Line - 0.01 ? rect with { Y = rect.Y + down } : rect with { Height = rect.Height + down };
             }
         }
-        return new BoxText(lines, fills, strokes, offset, vert, (l, t, r, b)) { Clip = Clip(body, shape) };
+        return new BoxText(lines, fills, strokes, offset, vert, (l, t, r, b))
+        {
+            Clip = Clip(body, shape),
+            Light = body?.Element(Ns.A + "scene3d")?.Element(Ns.A + "lightRig"),
+        };
     }
 
     /// <summary>
@@ -351,7 +359,7 @@ public sealed class TextBoxLayout(DocumentContext context, TableLayout blocks, D
     /// </summary>
     static (double Top, double Bottom)? Clip(XElement? body, XElement? shape)
     {
-        if ((string?)shape?.Element(Drawings.Wps + "spPr")?.Element(Ns.A + "prstGeom")?.Attribute("prst") is not (null or "rect")
+        if ((string?)shape?.Element(Drawings.Wps + "spPr")?.Element(Ns.A + "prstGeom")?.Attribute("prst") is not (null or "rect") || Drawings.OnItsSide(shape, body)
             || shape?.Element(Drawings.Wps + "spPr")?.Element(Ns.A + "custGeom") != null)
             return null;
         double Inset(string name, double fallback) => double.TryParse((string?)body?.Attribute(name), NumberStyles.Float, CultureInfo.InvariantCulture, out var v) ? v / 12700 : fallback;
@@ -374,7 +382,8 @@ public sealed class TextBoxLayout(DocumentContext context, TableLayout blocks, D
     /// not: the width of a:ln, else of the theme's line its style refers to (measured with docx/local/textboxes: a 6 pt
     /// outline moves the text 3 pt in; fref-inset: theme lines of 1, 1.5 and 2 pt half as far, also unfilled, a:ln's
     /// own 0.5 pt over the theme's, 2 pt lines unfilled or without a fill 1 pt; docx/external/libreoffice/
-    /// extras-ooxmlexport/textframe-in-shape).
+    /// extras-ooxmlexport/textframe-in-shape). An upright text in a shape on its side has its room turned a quarter about
+    /// its middle (measured with insets of 20 and 10 px in shapes turned by 30 to 330 degrees, alone and in turned groups).
     /// </summary>
     public static (double L, double T, double R, double B) Insets(XElement? body, XElement? shape, double w, double h, Drawing.Theme? theme)
     {
@@ -386,7 +395,12 @@ public sealed class TextBoxLayout(DocumentContext context, TableLayout blocks, D
         var themed = shape?.Element(Drawings.Wps + "style")?.Element(Ns.A + "lnRef") is { } lnRef
             && int.TryParse((string?)lnRef.Attribute("idx"), out var idx) && idx > 0 ? theme?.LineStyle(idx) : null;
         var outline = (Width(shape?.Element(Drawings.Wps + "spPr")?.Element(Ns.A + "ln")) ?? Width(themed) ?? 0) / 2;
-        return (l + gl + outline, t + gt + outline, r + gr + outline, b + gb + outline);
+        (l, t, r, b) = (l + gl + outline, t + gt + outline, r + gr + outline, b + gb + outline);
+        if (!Drawings.OnItsSide(shape, body))
+            return (l, t, r, b);
+        // An upright text in a shape on its side: its room turned a quarter about its middle.
+        var more = (w - l - r - (h - t - b)) / 2;
+        return (l + more, t - more, r + more, b - more);
     }
 
     /// <summary>Whether a text box's text runs vertically (wps:bodyPr/@vert): its lines turned a quarter.</summary>

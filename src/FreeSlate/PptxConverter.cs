@@ -30,8 +30,8 @@ public static class PptxConverter
         .sp{position:absolute;left:0;top:0;transform-origin:0 0}
         .grp{position:absolute;left:0;top:0}
         .sp>svg{position:absolute;left:0;top:0;overflow:visible}
-        .sp text{white-space:pre;font-variant-ligatures:none}
-        .sp text.sel{fill-opacity:0}
+        .sp text,.rf text{white-space:pre;font-variant-ligatures:none}
+        .sp text.sel,.rf text.sel{fill-opacity:0}
         .glyphs{position:absolute;left:0;top:0}
         .fs-media{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:fill;visibility:hidden}
         .fs-media.playing{visibility:visible}

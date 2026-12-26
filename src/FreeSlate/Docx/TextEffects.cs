@@ -56,9 +56,11 @@ public static class TextEffects
         var shape = DrawingML(props);
         shape.Name = Ns.A + "sp3d";
         // Text faces the viewer whatever camera the scene names (measured: a perspective camera draws as the front
-        // view); the light rig stays.
+        // view); the light rig stays, turned by its rotation but not by its direction (measured: a harsh rig from eight
+        // sides draws one picture).
         var light = format.Scene3D?.Element(Wml.W14 + "lightRig") is { } rig ? DrawingML(rig)
-            : new XElement(Ns.A + "lightRig", new XAttribute("rig", "threePt"), new XAttribute("dir", "t"));
+            : new XElement(Ns.A + "lightRig", new XAttribute("rig", "threePt"));
+        light.SetAttributeValue("dir", "t");
         var scene = new XElement(Ns.A + "scene3d", new XElement(Ns.A + "camera", new XAttribute("prst", "orthographicFront")), light);
         return (scene, shape);
     }

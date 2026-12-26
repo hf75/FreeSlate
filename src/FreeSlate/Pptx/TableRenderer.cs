@@ -42,7 +42,7 @@ public sealed class TableRenderer(SlideContext slide, SvgPaint paint, TextRender
             var c = 0;
             foreach (var tc in rows[r].Elements(Ns.A + "tc"))
             {
-                if (!(tc.Bool("hMerge") ?? false) && !(tc.Bool("vMerge") ?? false))
+                if (c < columns.Count && !(tc.Bool("hMerge") ?? false) && !(tc.Bool("vMerge") ?? false))
                     cells.Add(new Cell(tc, r, c, Math.Max(1, tc.Int("rowSpan") ?? 1), Math.Max(1, tc.Int("gridSpan") ?? 1)));
                 c++;
             }
@@ -65,7 +65,7 @@ public sealed class TableRenderer(SlideContext slide, SvgPaint paint, TextRender
             var layout = text.LayoutCell(cell.Element.Element(Ns.A + "txBody") ?? new XElement(Ns.A + "txBody"), TextStyles(style, Parts(cell, rows.Count, columns.Count, tblPr)),
                 turned != null ? Math.Max(1, stored - marT - marB) : width);
             layouts[cell] = layout;
-            var extent = turned != null ? (layout.Lines.Count == 0 ? 0 : layout.Lines.Max(l => l.Width)) : layout.Height;
+            var extent = turned != null ? (layout.Lines.Count == 0 ? 0 : layout.Lines.Max(l => l.Width)) : layout.Bound;
             if (cell.RowSpan == 1 && cell.Row < heights.Length)
                 heights[cell.Row] = Math.Max(heights[cell.Row], extent + marT + marB);
         }
@@ -76,11 +76,12 @@ public sealed class TableRenderer(SlideContext slide, SvgPaint paint, TextRender
         var defs = new StringBuilder();
         var fills = new List<SceneItem>();
         var borders = new List<SceneItem>();
+        // Beveled cells lie over the borders round them, diagonals over everything but the text (measured).
+        var bevels = new List<SceneItem>();
+        var diagonals = new List<Line>();
         var texts = new List<SceneItem>();
-        // Each edge is drawn once: of the two cells sharing it, the border with the higher priority wins (own cell
-        // borders over style parts, later style parts over earlier ones); measured on a total row's double top
-        // border, which the row above does not paint over.
-        var edges = new Dictionary<(bool Horizontal, double At, double From, double To), (Outline Outline, int Priority, double X1, double Y1, double X2, double Y2)>();
+        var covers = new Cell?[rows.Count, columns.Count];
+        var partsOf = new Dictionary<Cell, List<XElement>>();
 
         // The table background behind all cells: the table's own fill, else the style's tblBg (a fill or a
         // theme fill reference), visible through cells without a fill or with transparent ones.
@@ -93,7 +94,12 @@ public sealed class TableRenderer(SlideContext slide, SvgPaint paint, TextRender
         var rtl = tblPr.Bool("rtl") == true;
         foreach (var cell in cells)
         {
-            var parts = Parts(cell, rows.Count, columns.Count, tblPr).Select(p => style?.Element(Ns.A + p)).Where(p => p != null).Cast<XElement>().ToList();
+            var parts = partsOf[cell] = Parts(cell, rows.Count, columns.Count, tblPr).Select(p => style?.Element(Ns.A + p)).Where(p => p != null).Cast<XElement>().ToList();
+            for (var r = cell.Row; r < Math.Min(rows.Count, cell.Row + cell.RowSpan); r++)
+            {
+                for (var c = cell.Column; c < Math.Min(columns.Count, cell.Column + cell.ColumnSpan); c++)
+                    covers[r, c] = cell;
+            }
             var w = Span(xs, cell.Column, cell.ColumnSpan);
             var x = rtl ? xs[^1] - xs[cell.Column] - w : xs[cell.Column];
             var y = ys[cell.Row];
@@ -103,37 +109,15 @@ public sealed class TableRenderer(SlideContext slide, SvgPaint paint, TextRender
             var fill = CellFill(tcPr, parts);
             var cell3D = tcPr?.Element(Ns.A + "cell3D")
                          ?? Enumerable.Range(0, parts.Count).Reverse().Select(i => parts[i].Element(Ns.A + "tcStyle")?.Element(Ns.A + "cell3D")).FirstOrDefault(e => e != null);
-            if (fill is not NoFill && cell3D?.Element(Ns.A + "bevel") is { } bevel)
-                fills.Add(new MarkupItem(Beveled(cell3D, bevel, fill, x, y, w, h, defs)));
+            if (cell3D?.Element(Ns.A + "bevel") is { } bevel)
+                bevels.Add(new MarkupItem(Beveled(cell3D, bevel, fill, x, y, w, h, defs)));
             else if (fill is not NoFill)
                 fills.Add(new ShapeRectItem(x * PxPerPt, y * PxPerPt, w * PxPerPt, h * PxPerPt, fill, null, paint.Fill(fill, w * PxPerPt, h * PxPerPt, defs)));
 
-            // A style part's borders refer to its own region (a row, a column, a corner cell or the whole table):
-            // an edge on the region's outline takes top/bottom/left/right, an edge inside it insideH/insideV.
-            var lastRow = cell.Row + cell.RowSpan >= rows.Count;
-            var lastColumn = cell.Column + cell.ColumnSpan >= columns.Count;
-            static bool RowRegion(string part) => part is "band1H" or "band2H" or "firstRow" or "lastRow" || part.EndsWith("Cell", StringComparison.Ordinal);
-            static bool ColumnRegion(string part) => part is "band1V" or "band2V" or "firstCol" or "lastCol" || part.EndsWith("Cell", StringComparison.Ordinal);
-            string Side(string part, string outer, bool onTableEdge, bool horizontalEdge) =>
-                (horizontalEdge ? RowRegion(part) : ColumnRegion(part)) || onTableEdge ? outer : horizontalEdge ? "insideH" : "insideV";
-            void Edge(string own, Func<string, string> side, double x1, double y1, double x2, double y2)
-            {
-                if (Border(tcPr, parts, own, side) is not ({ } outline, var priority))
-                    return;
-                var horizontal = y1 == y2 && x1 != x2;
-                var key = horizontal ? (true, Math.Round(y1, 3), Math.Round(Math.Min(x1, x2), 3), Math.Round(Math.Max(x1, x2), 3))
-                    : x1 == x2 ? (false, Math.Round(x1, 3), Math.Round(Math.Min(y1, y2), 3), Math.Round(Math.Max(y1, y2), 3))
-                    : (false, double.NaN, x1 * 1000 + y1, x2 * 1000 + y2);   // diagonals are never shared
-                if (!edges.TryGetValue(key, out var existing) || priority >= existing.Priority)
-                    edges[key] = (outline, priority, x1, y1, x2, y2);
-            }
-            var (leftX, rightX) = rtl ? (x + w, x) : (x, x + w);
-            Edge("lnL", part => Side(part, "left", cell.Column == 0, false), leftX, y, leftX, y + h);
-            Edge("lnR", part => Side(part, "right", lastColumn, false), rightX, y, rightX, y + h);
-            Edge("lnT", part => Side(part, "top", cell.Row == 0, true), x, y, x + w, y);
-            Edge("lnB", part => Side(part, "bottom", lastRow, true), x, y + h, x + w, y + h);
-            Edge("lnTlToBr", _ => "tl2br", x, y, x + w, y + h);
-            Edge("lnBlToTr", _ => "tr2bl", x, y + h, x + w, y);
+            if ((Own(cell, "lnTlToBr") ?? Border(parts, _ => "tl2br").Outline) is { Visible: true } falling)
+                diagonals.Add(new Line(falling, x, y, x + w, y + h, default));
+            if ((Own(cell, "lnBlToTr") ?? Border(parts, _ => "tr2bl").Outline) is { Visible: true } rising)
+                diagonals.Add(new Line(rising, x, y + h, x + w, y, default));
 
             var (marL, marR, marT, marB) = Margins(cell.Element);
             if (rtl)
@@ -145,14 +129,12 @@ public sealed class TableRenderer(SlideContext slide, SvgPaint paint, TextRender
                 : text.Emit(layouts[cell], x + marL, y + marT, h - marT - marB, tcPr.Str("anchor") ?? "t"));
         }
 
-        // Solid borders cell edge by cell edge; a dashed one along the line of the table it lies on, its pattern running
-        // on across the cells, reaching over the table's corners and stopping at the borders it meets inside the table
-        // (see Lines, Reach and Draw).
-        foreach (var edge in edges.Values.Where(e => !Dashed(e.Outline)))
-            Draw(borders, defs, edge.Outline, edge.X1, edge.Y1, edge.X2, edge.Y2);
-        var all = edges.Values.Select(e => (e.Outline, e.X1, e.Y1, e.X2, e.Y2)).ToList();
-        foreach (var line in Lines(all.Where(e => Dashed(e.Outline))))
-            Draw(borders, defs, line.Outline, line.X1, line.Y1, line.X2, line.Y2, reach: Reach(line, all, xs[^1], ys[^1]));
+        var lines = Lines(Borders(covers, cell => partsOf[cell]), xs, ys, rtl);
+        foreach (var line in lines)
+            Draw(borders, defs, line);
+        borders.AddRange(bevels);
+        foreach (var line in diagonals)
+            Draw(borders, defs, line);
         // The table's effects (a:tblPr/a:effectLst): the cells' fills and borders cast its shadow and glow, the text
         // does not; translucent fills let the shadow show through (measured: LibreOffice's table-shadow-blur).
         List<SceneItem> cast = [.. fills, .. borders];
@@ -162,17 +144,17 @@ public sealed class TableRenderer(SlideContext slide, SvgPaint paint, TextRender
         // the browser (whole pixels there); the borders cast it from their own lines, not from the pixels they are
         // drawn on (see Draw); scaled, skewed or flipped about its alignment point as for shapes (measured:
         // LibreOffice's tdf150020-shadow-alignment, a black shadow 130 % the table's size about its center).
-        var widest = all.Select(e => e.Outline is { Visible: true } o ? Units.ToPx(o.WidthEmu) : 0).DefaultIfEmpty(0).Max();
+        var widest = lines.Concat(diagonals).Select(l => Width(l.Outline)).DefaultIfEmpty(0).Max();
         FilterItem? shadow = null;
         if (SvgEffects.Shadow(effects, slide.Colors, xs[^1] * PxPerPt, ys[^1] * PxPerPt, defs, moved: true, reach: widest) is { } copy)
         {
             // Moved only, the lines' samples are taken where the shadow lands.
             var t = copy.Transform;
             (double X, double Y)? moved = Math.Abs(t.A - 1) < 1e-9 && Math.Abs(t.B) < 1e-9 && Math.Abs(t.C) < 1e-9 && Math.Abs(t.D - 1) < 1e-9 ? (t.E, t.F) : null;
-            var lines = new List<SceneItem>();
-            foreach (var line in Lines(all))
-                Draw(lines, defs, line.Outline, line.X1, line.Y1, line.X2, line.Y2, shadow: true, moved: moved, reach: Reach(line, all, xs[^1], ys[^1]));
-            shadow = new FilterItem(copy.Filter, copy.Model, [new TransformItem(copy.Transform, [.. fills, .. lines])]);
+            var shadows = new List<SceneItem>();
+            foreach (var line in lines.Concat(diagonals))
+                Draw(shadows, defs, line, shadow: true, moved: moved);
+            shadow = new FilterItem(copy.Filter, copy.Model, [new TransformItem(copy.Transform, [.. fills, .. bevels, .. shadows])]);
             effects = new XElement(effects!);
             effects.Elements().Where(e => e.Name.LocalName is "outerShdw" or "prstShdw").Remove();
         }
@@ -248,27 +230,39 @@ public sealed class TableRenderer(SlideContext slide, SvgPaint paint, TextRender
             .Where(t => t != null).Cast<XElement>().ToList();
 
     /// <summary>
-    /// A beveled cell (a:cell3D, catalog: table.cells): the cell as a shape with a top bevel seen from the front, the
-    /// bevel's strips lit by the cell's light rig (three-point from the top by default) and material (plastic), the
-    /// fill on the face inside the bevel.
+    /// A beveled cell (a:cell3D, catalog: table.cells): the cell with its fill as a shape with a top bevel seen from the front, in the
+    /// cell's light, by default the flood from the top. Its material does not matter (measured: twelve of them look alike, as
+    /// warmMatte does), and a cell without a fill is a touch of black under the light.
     /// </summary>
     string Beveled(XElement cell3D, XElement bevel, Fill fill, double x, double y, double w, double h, StringBuilder defs)
     {
         var (pw, ph) = (w * PxPerPt, h * PxPerPt);
         var width = Math.Min(Units.ToPx(bevel.Long("w") ?? 76200), Math.Min(pw, ph) / 2);
         var height = Units.ToPx(bevel.Long("h") ?? 76200);
+        if (width < 0.01 || height < 0.01)
+            (width, height) = (0, 0);
         var scene = new XElement(Ns.A + "scene3d", new XElement(Ns.A + "camera", new XAttribute("prst", "orthographicFront")),
-            cell3D.Element(Ns.A + "lightRig") is { } rig ? new XElement(rig) : new XElement(Ns.A + "lightRig", new XAttribute("rig", "threePt"), new XAttribute("dir", "t")));
-        var material = new XElement(Ns.A + "sp3d", new XAttribute("prstMaterial", cell3D.Attribute("prstMaterial")?.Value ?? "plastic"));
+            cell3D.Element(Ns.A + "lightRig") is { } rig ? new XElement(rig) : new XElement(Ns.A + "lightRig", new XAttribute("rig", "flood"), new XAttribute("dir", "t")));
         var camera = Camera.Read(scene)!;
-        var lighting = Lighting.For(scene, material);
+        var lighting = Lighting.For(scene, null);
         var solid = new Solid(camera, lighting, pw, ph, 0, false, false);
-        solid.Bevel([[(0, 0), (pw, 0), (pw, ph), (0, ph)]], width, height, BevelProfiles.Get(bevel.Attribute("prst")?.Value), Fill.MainColor(fill) ?? RgbColor.FromHex("808080"));
-        // The face is lit too (measured: lighter under the three-point rig, darker as metal under the harsh one).
-        if (fill is SolidFill solidFill)
-            fill = new SolidFill(Lighting.Apply(solidFill.Color, lighting.Shade((0, 0, 1), camera.View((pw / 2, ph / 2, 0)))));
-        var (fw, fh) = (Math.Max(0, pw - 2 * width), Math.Max(0, ph - 2 * width));
-        return $"<g transform=\"translate({Px(x)} {Px(y)})\"><g transform=\"translate({Units.Css(width)} {Units.Css(width)})\"><rect width=\"{Units.Css(fw)}\" height=\"{Units.Css(fh)}\"{paint.Fill(fill, fw, fh, defs)}/></g>{solid.Markup()}</g>";
+        var light = lighting.Shade((0, 0, 1), camera.View((0, 0, 0)));
+        var color = fill switch { NoFill => new RgbColor(0, 0, 0, 20 / 255.0), SolidFill own => own.Color, _ => (RgbColor?)null };
+        if (fill is GradientFill gradient)
+            fill = gradient with { Lit = true };
+        solid.Bevel([[(0, 0), (pw, 0), (pw, ph), (0, ph)]], width, height, BevelProfiles.Get(bevel.Attribute("prst")?.Value), color);
+        string face;
+        if (color is { } plain)
+        {
+            // The face inside the bevel; a translucent one ends a little before the lines that close the seams of the bevel's strips.
+            var inset = width + (plain.A < 1 && width > 0 ? 0.25 : 0);
+            var (fw, fh) = (Math.Max(0, pw - 2 * inset), Math.Max(0, ph - 2 * inset));
+            var lit = new SolidFill(Lighting.Apply(plain, Lighting.Through(light, plain.A)));
+            face = $"<rect x=\"{Units.Css(inset)}\" y=\"{Units.Css(inset)}\" width=\"{Units.Css(fw)}\" height=\"{Units.Css(fh)}\"{paint.Fill(lit, fw, fh, defs)}/>";
+        }
+        else
+            face = $"<g filter=\"url(#{SlideRenderer.LitFilter(light, defs)})\"><rect width=\"{Units.Css(pw)}\" height=\"{Units.Css(ph)}\"{paint.Fill(fill, pw, ph, defs)}/></g>";
+        return $"<g transform=\"translate({Px(x)} {Px(y)})\">{face}{solid.Markup()}{solid.OverlayMarkup()}</g>";
     }
 
     Fill CellFill(XElement? tcPr, List<XElement> parts)
@@ -286,7 +280,6 @@ public sealed class TableRenderer(SlideContext slide, SvgPaint paint, TextRender
         return Fill.None;
     }
 
-    /// <summary>A cell border: the cell's own a:lnX, else the highest style part defining the side.</summary>
     /// <summary>The vertical text mode of a cell (tcPr vert), or null for horizontal text.</summary>
     static string? Turned(Cell cell) => cell.Element.Element(Ns.A + "tcPr").Str("vert") switch
     {
@@ -295,11 +288,61 @@ public sealed class TableRenderer(SlideContext slide, SvgPaint paint, TextRender
         _ => null,
     };
 
-    /// <summary>The border of a cell edge with its priority: own properties first, then the style parts, latest first.</summary>
-    (Outline? Outline, int Priority) Border(XElement? tcPr, List<XElement> parts, string own, Func<string, string> side)
+    /// <summary>
+    /// The borders on the table's grid: those left of its places and right of the last ones, and those above them and below the last
+    /// ones. Between two cells the one before the edge (left of it, or above) decides: its own border, one without a line too, else
+    /// the style's, of both cells' parts that of the latest; what the cell after the edge gives itself counts only at the table's left
+    /// and top edge and where it begins beside a merged cell that began before it; where both began before, the border goes on
+    /// (measured: borders given by either cell, against styles and beside merged cells; a total row's double top border, which the row
+    /// above does not paint over).
+    /// </summary>
+    (Outline?[,] Verticals, Outline?[,] Horizontals) Borders(Cell?[,] covers, Func<Cell, List<XElement>> parts)
     {
-        if (tcPr?.Element(Ns.A + own) is { } ownLine)
-            return (OutlineReader.Merge([(ownLine, slide.Colors)]), 1000);
+        var (rows, columns) = (covers.GetLength(0), covers.GetLength(1));
+        var (verticals, horizontals) = (new Outline?[rows, columns + 1], new Outline?[rows + 1, columns]);
+        for (var r = 0; r <= rows; r++)
+        {
+            for (var c = 0; c <= columns; c++)
+            {
+                var here = r < rows && c < columns ? covers[r, c] : null;
+                if (r < rows)
+                {
+                    var left = c > 0 ? covers[r, c - 1] : null;
+                    verticals[r, c] = left == here ? null : left?.Row < r && here?.Row < r ? verticals[r - 1, c]
+                        : Between(left, here, left?.Row < r, c == 0 || c == columns, "lnR", "lnL", "right", "left");
+                }
+                if (c < columns)
+                {
+                    var above = r > 0 ? covers[r - 1, c] : null;
+                    horizontals[r, c] = above == here ? null : above?.Column < c && here?.Column < c ? horizontals[r, c - 1]
+                        : Between(above, here, above?.Column < c, r == 0 || r == rows, "lnB", "lnT", "bottom", "top");
+                }
+            }
+        }
+        return (verticals, horizontals);
+
+        Outline? Between(Cell? before, Cell? after, bool began, bool outside, string own, string next, string end, string start)
+        {
+            if ((before != null && (after == null || !began) ? Own(before, own) : Own(after, next)) is { } given)
+                return given;
+            // A style part's borders refer to its own region (a row, a column, a corner cell or the whole table): an edge on the
+            // region's outline takes top/bottom/left/right, an edge inside it insideH/insideV.
+            string Side(string part, string outer) => outside || part.EndsWith("Cell", StringComparison.Ordinal) ||
+                (outer is "top" or "bottom" ? part is "band1H" or "band2H" or "firstRow" or "lastRow" : part is "band1V" or "band2V" or "firstCol" or "lastCol")
+                    ? outer : outer is "top" or "bottom" ? "insideH" : "insideV";
+            var first = before == null ? (null, -1) : Border(parts(before), part => Side(part, end));
+            var second = after == null ? (null, -1) : Border(parts(after), part => Side(part, start));
+            return second.Priority >= first.Priority ? second.Outline : first.Outline;
+        }
+    }
+
+    /// <summary>A border the cell's own properties give, also one without a line, or null.</summary>
+    Outline? Own(Cell? cell, string side) =>
+        cell?.Element.Element(Ns.A + "tcPr")?.Element(Ns.A + side) is { } line ? OutlineReader.Merge([(line, slide.Colors)]) : null;
+
+    /// <summary>The border the style's parts give a side of a cell, that of the latest of them, with its priority.</summary>
+    (Outline? Outline, int Priority) Border(List<XElement> parts, Func<string, string> side)
+    {
         for (var i = parts.Count - 1; i >= 0; i--)
         {
             var border = parts[i].Element(Ns.A + "tcStyle")?.Element(Ns.A + "tcBdr")?.Element(Ns.A + side(parts[i].Name.LocalName));
@@ -314,8 +357,7 @@ public sealed class TableRenderer(SlideContext slide, SvgPaint paint, TextRender
 
     /// <summary>
     /// A border, or with <paramref name="shadow"/> the line it casts the table's shadow with, moved by
-    /// <paramref name="moved"/> where the shadow only moves the table; a line of the table (see Lines) reaches
-    /// <paramref name="reach"/> pixels beyond its start and end (see Reach). PowerPoint draws a solid border thinner
+    /// <paramref name="moved"/> where the shadow only moves the table. PowerPoint draws a solid border thinner
     /// than 1.5 px one pixel wide (DrawnWidth), a dashed one in its own width (at least a pixel: thinner ones are not
     /// measured), its pattern repeating in that exact width rather than in whole pixels as shape outlines do and
     /// starting where the line starts, left to right and top to bottom whichever side of the cell it lies on (measured:
@@ -326,22 +368,17 @@ public sealed class TableRenderer(SlideContext slide, SvgPaint paint, TextRender
     /// borders drawn 1 px wide whose red shadow, 9.43 px off, is 1.33 px wide and reaches beyond the corners; the pixels
     /// about it within a level of that, but for a row whose sample lies 0.0003 px off the bottom line's edge).
     /// </summary>
-    void Draw(List<SceneItem> items, StringBuilder defs, Outline? outline, double x1, double y1, double x2, double y2, bool shadow = false,
-        (double X, double Y)? moved = null, (double Start, double End)? reach = null)
+    void Draw(List<SceneItem> items, StringBuilder defs, Line line, bool shadow = false, (double X, double Y)? moved = null)
     {
-        if (outline is not { Visible: true })
-            return;
+        var outline = line.Outline;
         var flat = outline with { Cap = "flat" };
-        var (px1, py1, px2, py2) = (x1 * PxPerPt, y1 * PxPerPt, x2 * PxPerPt, y2 * PxPerPt);
+        var (px1, py1, px2, py2) = (line.X1 * PxPerPt, line.Y1 * PxPerPt, line.X2 * PxPerPt, line.Y2 * PxPerPt);
         var exact = Units.ToPx(outline.WidthEmu);
         var dashed = Dashed(outline);
-        if (reach is var (before, after) && (px1 == px2 || py1 == py2))
-        {
-            if (py1 == py2)
-                (px1, px2) = (Math.Min(px1, px2) - before, Math.Max(px1, px2) + after);
-            else
-                (py1, py2) = (Math.Min(py1, py2) - before, Math.Max(py1, py2) + after);
-        }
+        if (py1 == py2)
+            (px1, px2) = (px1 - line.Reach.Start, px2 + line.Reach.End);
+        else if (px1 == px2)
+            (py1, py2) = (py1 - line.Reach.Start, py2 + line.Reach.End);
         if (CompoundLines.Parts(outline.Compound) != null)
         {
             // Double, thick-thin and triple borders (catalog: line.compound) as parallel strokes.
@@ -388,68 +425,65 @@ public sealed class TableRenderer(SlideContext slide, SvgPaint paint, TextRender
             ? outline with { Dash = "custom", CustomDash = [.. pattern.Select(d => d * Units.ToPx(outline.WidthEmu) / unit)] }
             : outline;
 
-    /// <summary>
-    /// How far (pixels) a line of the table (see Lines, in points) reaches beyond its start and end, less than nothing
-    /// where it stops short: at the table's edge half its own width, over the corner; inside the table it stops at the
-    /// near side of the borders across it there, half the widest of them short (measured: tests/corpus/pptx/generated/tables
-    /// slide 4, a cell's 2 pt dashed bottom between 1 pt borders: its dashes start 0.67 px after the left one, 2 px later
-    /// than half its width before it; sd/tableBorderLineStyle and sd/tdt142291 at the corners).
-    /// </summary>
-    static (double Start, double End) Reach((Outline Outline, double X1, double Y1, double X2, double Y2) line,
-        List<(Outline Outline, double X1, double Y1, double X2, double Y2)> edges, double width, double height)
-    {
-        if (line.X1 != line.X2 && line.Y1 != line.Y2)
-            return (0, 0);
-        var horizontal = line.Y1 == line.Y2;
-        var half = Units.ToPx(line.Outline.WidthEmu) / 2;
-        // The widest visible border across the line at a point of it, which it meets there.
-        double Across(double x, double y) => edges
-            .Where(e => e.Outline is { Visible: true } && (horizontal
-                ? e.X1 == e.X2 && e.Y1 != e.Y2 && Math.Abs(e.X1 - x) < 1e-3 && Math.Min(e.Y1, e.Y2) - 1e-3 <= y && y <= Math.Max(e.Y1, e.Y2) + 1e-3
-                : e.Y1 == e.Y2 && e.X1 != e.X2 && Math.Abs(e.Y1 - y) < 1e-3 && Math.Min(e.X1, e.X2) - 1e-3 <= x && x <= Math.Max(e.X1, e.X2) + 1e-3))
-            .Select(e => Units.ToPx(e.Outline.WidthEmu)).DefaultIfEmpty(0).Max();
-        var (from, to, end) = horizontal ? (line.X1, line.X2, width) : (line.Y1, line.Y2, height);
-        return (from <= 1e-3 ? half : -Across(line.X1, line.Y1) / 2, to >= end - 1e-3 ? half : -Across(line.X2, line.Y2) / 2);
-    }
+    /// <summary>A line of the table (points) and how far (pixels) it reaches beyond its start and end, less than nothing where it stops short.</summary>
+    readonly record struct Line(Outline Outline, double X1, double Y1, double X2, double Y2, (double Start, double End) Reach);
 
     /// <summary>
-    /// The table's lines: the edges on one row or column line that meet or overlap with the same outline as one line
-    /// (left to right, top to bottom), in the order of their first edges; diagonals alone.
+    /// The lines on the table's grid in the order they are drawn: between the columns, between the rows, the table's sides, its top and
+    /// bottom. Edges in a row with the same border are one line, a dashed one's pattern runs on across the cells. Where a line ends, half
+    /// the widest border across it there lies on either side: the line reaches over it, unless a border as wide follows, which it meets in
+    /// the middle, or a wider one, before which it stops (measured with thick borders in several colors). A dashed one stops at the near
+    /// side of what lies across it inside the table, and reaches half its own width over the table's corners (measured:
+    /// tests/corpus/pptx/generated/tables slide 4, a cell's 2 pt dashed bottom between 1 pt borders: its dashes start 0.67 px after the
+    /// left one, 2 px later than half its width before it; sd/tableBorderLineStyle and sd/tdt142291 at the corners).
     /// </summary>
-    static List<(Outline Outline, double X1, double Y1, double X2, double Y2)> Lines(IEnumerable<(Outline Outline, double X1, double Y1, double X2, double Y2)> edges)
+    static List<Line> Lines((Outline?[,] Verticals, Outline?[,] Horizontals) borders, double[] xs, double[] ys, bool rtl)
     {
-        var lines = new List<(Outline Outline, double X1, double Y1, double X2, double Y2)>();
-        foreach (var (outline, x1, y1, x2, y2) in edges)
-        {
-            if (outline is not { Visible: true })
-                continue;
-            if (x1 != x2 && y1 != y2)
-            {
-                lines.Add((outline, x1, y1, x2, y2));
-                continue;
-            }
-            // Joined with every line it meets (it may join two), in the place of the first of them.
-            var line = (Outline: outline, X1: Math.Min(x1, x2), Y1: Math.Min(y1, y2), X2: Math.Max(x1, x2), Y2: Math.Max(y1, y2));
-            var at = lines.Count;
-            for (var i = lines.Count - 1; i >= 0; i--)
-            {
-                if (!Meets(lines[i], line))
-                    continue;
-                line = (line.Outline, Math.Min(line.X1, lines[i].X1), Math.Min(line.Y1, lines[i].Y1), Math.Max(line.X2, lines[i].X2), Math.Max(line.Y2, lines[i].Y2));
-                lines.RemoveAt(i);
-                at = i;
-            }
-            lines.Insert(at, line);
-        }
+        var lines = new List<Line>();
+        var (rows, columns) = (ys.Length - 1, xs.Length - 1);
+        for (var c = 1; c < columns; c++)
+            Along(true, c);
+        for (var r = 1; r < rows; r++)
+            Along(false, r);
+        Along(true, 0);
+        Along(true, columns);
+        Along(false, 0);
+        Along(false, rows);
         return lines;
 
-        static bool Meets((Outline Outline, double X1, double Y1, double X2, double Y2) a, (Outline Outline, double X1, double Y1, double X2, double Y2) b) =>
-            Same(a.Outline, b.Outline) && (a.Y1 == a.Y2 && a.X1 != a.X2 && b.Y1 == b.Y2 && b.X1 != b.X2 && Math.Abs(a.Y1 - b.Y1) < 1e-3 && a.X1 <= b.X2 + 1e-3 && b.X1 <= a.X2 + 1e-3
-                                           || a.X1 == a.X2 && a.Y1 != a.Y2 && b.X1 == b.X2 && b.Y1 != b.Y2 && Math.Abs(a.X1 - b.X1) < 1e-3 && a.Y1 <= b.Y2 + 1e-3 && b.Y1 <= a.Y2 + 1e-3);
+        void Along(bool vertical, int line)
+        {
+            var (count, sides) = vertical ? (rows, columns) : (columns, rows);
+            Outline? At(int i) => i < 0 || i >= count ? null : vertical ? borders.Verticals[i, line] : borders.Horizontals[line, i];
+            Outline? Crossing(int point, int side) => side < 0 || side >= sides ? null : vertical ? borders.Horizontals[point, side] : borders.Verticals[side, point];
+            for (int first = 0, end; first < count; first = end)
+            {
+                end = first + 1;
+                if (At(first) is not { Visible: true } outline)
+                    continue;
+                while (end < count && At(end) is { Visible: true } next && Same(outline, next))
+                    end++;
+                double Reach(int point, Outline? beyond)
+                {
+                    var (own, other, across) = (Width(outline), Width(beyond), Math.Max(Width(Crossing(point, line - 1)), Width(Crossing(point, line))));
+                    return Dashed(outline) ? (point == 0 || point == count ? own : -across) / 2 : other < own ? across / 2 : other > own ? -across / 2 : 0;
+                }
+                var (from, to, reach) = vertical ? (ys[first], ys[end], (Reach(first, At(first - 1)), Reach(end, At(end))))
+                    : rtl ? (xs[^1] - xs[end], xs[^1] - xs[first], (Reach(end, At(end)), Reach(first, At(first - 1))))
+                    : (xs[first], xs[end], (Reach(first, At(first - 1)), Reach(end, At(end))));
+                if (to - from < 1e-6)
+                    continue;
+                var at = !vertical ? ys[line] : rtl ? xs[^1] - xs[line] : xs[line];
+                lines.Add(vertical ? new Line(outline, at, from, at, to, reach) : new Line(outline, from, at, to, at, reach));
+            }
+        }
 
         static bool Same(Outline a, Outline b) =>
             a == b || a with { CustomDash = null } == b with { CustomDash = null } && (a.CustomDash ?? []).SequenceEqual(b.CustomDash ?? []);
     }
+
+    /// <summary>The width of a border in pixels, nothing where there is none.</summary>
+    static double Width(Outline? outline) => outline is { Visible: true } ? Units.ToPx(outline.WidthEmu) : 0;
 
     /// <summary>
     /// The width PowerPoint draws a cell border with: at least a pixel, and below 1.5 px exactly one, where it is

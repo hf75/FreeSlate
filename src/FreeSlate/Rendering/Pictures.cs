@@ -112,6 +112,31 @@ public static class Pictures
         uri == null ? null : Of(uri) is { } picture ? picture.Type
             : uri.StartsWith("data:", StringComparison.Ordinal) && uri.IndexOf(";base64,", StringComparison.Ordinal) is var at and > 5 ? uri[5..at] : null;
 
+    /// <summary>
+    /// Whether parts of a picture may be transparent: all but photographs (JPEG), bitmaps and the PNG files without an alpha channel
+    /// and without transparent colors.
+    /// </summary>
+    public static bool Transparent(string? uri)
+    {
+        if (Type(uri) is not { } type || type is "image/jpeg" or "image/jpg" or "image/bmp")
+            return false;
+        if (type != "image/png" || Get(uri) is not var (_, bytes) || bytes.Length < 33)
+            return true;
+        if (bytes[25] is 4 or 6)
+            return true;
+        // The parts of the file before its pixels: length, name, content and four more bytes each.
+        for (var at = 33L; at + 8 <= bytes.Length;)
+        {
+            var name = bytes.AsSpan((int)at + 4, 4);
+            if (name.SequenceEqual("tRNS"u8))
+                return true;
+            if (name.SequenceEqual("IDAT"u8))
+                return false;
+            at += 12L + System.Buffers.Binary.BinaryPrimitives.ReadUInt32BigEndian(bytes.AsSpan((int)at));
+        }
+        return false;
+    }
+
     /// <summary>The data URI a token stands for; any other URI as it is.</summary>
     public static string DataUri(string uri) =>
         Of(uri) is { } picture && picture.Bytes() is { } bytes ? $"data:{picture.Type};base64,{Convert.ToBase64String(bytes)}" : uri;

@@ -37,7 +37,7 @@ public sealed partial class ChartRenderer
     sealed class Skin(Fill fill, double width, double height, Func<(double X, double Y, double Z), (double U, double V)> place)
     {
         /// <summary>The fill, a gradient with all the stops it takes to look like Office's.</summary>
-        public Fill Fill { get; } = fill is GradientFill gradient ? gradient with { Stops = SvgPaint.PowerPointStops(gradient.Stops, gradient.Bell), Bell = false } : fill;
+        public Fill Fill { get; } = fill is GradientFill gradient ? gradient with { Stops = SvgPaint.PowerPointStops(gradient), Bell = false } : fill;
         public double Width { get; } = width;
         public double Height { get; } = height;
         public Func<(double X, double Y, double Z), (double U, double V)> Place { get; } = place;
