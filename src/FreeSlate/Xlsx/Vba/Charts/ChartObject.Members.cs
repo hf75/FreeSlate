@@ -11,7 +11,13 @@ partial class ChartObject
     static void DescribeChart(VbaTypeBuilder<ChartObject> t)
     {
         // The kind and the data.
-        t.Property("ChartType As XlChartType", o => o.Chart.Groups.Count > 1 && !Charts.ChartMarkup.IsStock(o.Chart.Kind) ? ChartChoices.Combination : o.Chart.Series is [var leading, ..] && leading.Kind == o.Chart.Kind ? new SeriesObject(o, leading).Number : ChartChoices.NumberOf(o.Chart.Kind, ColumnShape.Box), (o, value) => o.Become(value, "ChartType"));
+        t.Property("ChartType As XlChartType", o => o.Chart.Groups.Count > 1 && !Charts.ChartMarkup.IsStock(o.Chart.Kind) ? ChartChoices.Combination : o.Chart.Series is [var leading, ..] && leading.Kind == o.Chart.Kind ? new SeriesObject(o, leading).Number : ChartChoices.NumberOf(o.Chart.Kind, ColumnShape.Box), async (o, value) =>
+        {
+            var before = o.Chart.Kind;
+            o.Become(value, "ChartType");
+            if (o.Chart.Kind != before)
+                await o.CalculatedAsync();
+        });
         t.Method("ApplyCustomType(ChartType As XlChartType, [TypeName])", (o, a) => o.Become(a[0], "ApplyCustomType"));
         t.Method("AutoFormat(Gallery As Long, [Format])", (o, a) => o.Chart.Kind = ChartGroupObject.OfType(a[0].ToInt32()) ?? ChartChoices.KindOf(a[0])?.Kind ?? throw ExcelErrors.MethodFailed("AutoFormat", "Chart"));
         t.Property("Type As Long", o => ChartGroupObject.TypeOf(o.Chart.Kind), (o, value) => o.Chart.Kind = ChartGroupObject.OfType(value.ToInt32()) ?? throw ExcelErrors.CannotSet("Type", "Chart"));
@@ -162,7 +168,8 @@ partial class ChartObject
                 throw ExcelErrors.NotDone("pasting cells into a chart");
             await clipping.PasteAsync(o.Canvas, null, false);
         });
-        t.Method("Deselect", o => o.Excel.SelectedObject = null);
+        // What is selected stays so, whatever the name says (measured).
+        t.Method("Deselect", _ => { });
         t.Method("GetChartElement(x As Long, y As Long, ByRef ElementID As Long, ByRef Arg1 As Long, ByRef Arg2 As Long)", (o, a) =>
         {
             var (element, first, second) = o.ElementAt(a[0].ToInt32(), a[1].ToInt32());

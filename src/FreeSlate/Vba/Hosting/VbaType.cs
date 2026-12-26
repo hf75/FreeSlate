@@ -563,6 +563,18 @@ public sealed class VbaTypeBuilder<T> where T : class
             Known(name).TakesObjects = true;
     }
 
+    /// <summary>Methods and properties, named with commas between, after which something follows when they are called or given a value: an event of the object.</summary>
+    public void After(string members, Func<T, ValueTask> then)
+    {
+        foreach (var member in members.Split(',', StringSplitOptions.TrimEntries).Select(Known))
+        {
+            if (member.method is { } method)
+                member.method = new FollowedCall<T>(method, then);
+            if (member.let is { } let)
+                member.let = new FollowedCall<T>(let, then);
+        }
+    }
+
     /// <summary>Members, named with commas between, that lists of members leave out.</summary>
     public void Hide(string members)
     {

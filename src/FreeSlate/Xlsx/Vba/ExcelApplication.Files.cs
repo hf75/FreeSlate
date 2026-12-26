@@ -16,6 +16,7 @@ public sealed partial class ExcelApplication
     [
         (51, ".xlsx"), (52, ".xlsm"), (50, ".xlsb"), (56, ".xls"), (54, ".xltx"), (53, ".xltm"), (55, ".xlam"), (17, ".xlt"), (18, ".xla"), (60, ".ods"), (6, ".csv"), (-4158, ".txt"),
         (-4143, ".xls"), (43, ".xls"), (39, ".xls"), (62, ".csv"), (23, ".csv"), (22, ".csv"), (24, ".csv"), (20, ".txt"), (19, ".txt"), (21, ".txt"), (42, ".txt"), (1, ".xls"),
+        (44, ".htm"), (44, ".html"), (45, ".mht"), (45, ".mhtml"),
     ];
 
     /// <summary>The number of the format a file with a name has, for one Excel opens; that of a text for any other name.</summary>
@@ -482,7 +483,10 @@ public sealed partial class ExcelApplication
             await CalculateAsync();
         var done = await save();
         if (done)
+        {
+            Republish(book);
             book.Saved = true;
+        }
         await RaiseAsync(book, "AfterSave", "WorkbookAfterSave", done);
         return done;
     }
@@ -490,7 +494,7 @@ public sealed partial class ExcelApplication
     static bool FormatIsText(int format) => format is 6 or 62 or 22 or 23 or 24 or -4158 or 19 or 20 or 21 or 42;
 
     /// <summary>The bytes of a file of a kind.</summary>
-    static byte[] Bytes(Opened known, int format, Culture culture)
+    byte[] Bytes(Opened known, int format, Culture culture)
     {
         var book = known.Book;
         if (FormatIsText(format))
@@ -503,7 +507,7 @@ public sealed partial class ExcelApplication
                 })
                 : throw new InvalidOperationException("A sheet without cells is not saved as a text.");
         }
-        return book.FileOf(formats.First(f => f.Number == format).Ending, known.Password);
+        return format is 44 or 45 ? PageOf(book, format == 45) : book.FileOf(formats.First(f => f.Number == format).Ending, known.Password);
     }
 
     static void Write(VbaFiles files, string path, byte[] bytes)

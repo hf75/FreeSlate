@@ -166,13 +166,14 @@ sealed partial class WorkbookObject(Workbook book) : BookPart(book)
         t.Method("RecheckSmartTags", _ => { });
         t.Harmless("UserControl, CaseSensitive, UseWholeCellCriteria, UseWildcards, ConnectionsDisabled, EnableConnections, PasswordEncryptionProvider, PasswordEncryptionAlgorithm, PasswordEncryptionKeyLength, "
             + "PasswordEncryptionFileProperties, SetPasswordEncryptionOptions, Routed, CanCheckIn, AddToFavorites, ToggleFormsDesign, RecheckSmartTags, AutoUpdateSaveChanges, CommandBars, SharedWorkspace, SmartTagOptions");
+        t.Get("PublishObjects As PublishObjects", o => new PublishObjectsObject(o.Book));
         t.Method("ConvertComments", o => o.Book.ConvertNotes());
         t.Method("RemoveDocumentInformation(RemoveDocInfoType As XlRemoveDocInfoType)", (o, a) => o.Forget(a[0].ToInt32()));
 
         t.Refused("CheckIn, CheckInWithVersion, LockServerFile, GetWorkflowTasks, GetWorkflowTemplates, ServerPolicy, ServerViewableItems, Sync, DocumentLibraryVersions, ContentTypeProperties, SensitivityLabel, "
             + "PublishToDocs, LookUpInDocs, PublishToPBI, SmartDocument, Post", NoServer);
         t.Refused("ForwardMailer, Mailer, Reply, ReplyAll, NextLetter, Route, RoutingSlip, SendMail, SendMailer, SendFaxOverInternet, SendForReview, ReplyWithChanges, EndReview", NoMail);
-        t.Refused("HTMLProject, WebPagePreview, ReloadAs, SetLinkOnData, Dummy16, Dummy17, Dummy26, Dummy27, sblt, CreateForecastSheet, PythonRuntime, PublishObjects, Permission, DocumentInspectors, Research, "
+        t.Refused("HTMLProject, WebPagePreview, ReloadAs, SetLinkOnData, Dummy16, Dummy17, Dummy26, Dummy27, sblt, CreateForecastSheet, PythonRuntime, Permission, DocumentInspectors, Research, "
             + "Signatures", "is not done here");
         AddSettings(t);
         AddSharing(t);

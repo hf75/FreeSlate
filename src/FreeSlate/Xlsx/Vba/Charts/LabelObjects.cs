@@ -120,6 +120,8 @@ sealed partial class SeriesObject
 /// <summary>DataLabels: the labels at the points of a series.</summary>
 sealed class DataLabelsObject(SeriesObject series) : ChartPiece(series.Holder)
 {
+    internal override (int Element, int First, int Second)? Picked => (0, series.Series.Index + 1, 0);
+
     public static readonly VbaType Described = VbaType.Of<DataLabelsObject>("DataLabels", t =>
     {
         DescribePiece(t, Has.Look | Has.Font | Has.Shadow | Has.Delete | Has.Properties);
@@ -243,6 +245,8 @@ abstract class DataLabelObject(ChartObject chart) : ChartWords(chart)
 /// <summary>The label at a point.</summary>
 sealed class PointLabelObject(SeriesObject series, int index) : DataLabelObject(series.Holder)
 {
+    internal override (int Element, int First, int Second)? Picked => (0, series.Series.Index + 1, index + 1);
+
     /// <summary>DataLabels(1) is given where the first point has no label, too: what is asked of it is the error (measured).</summary>
     internal override void Reach(VbaTypeMember member)
     {
@@ -407,6 +411,8 @@ sealed class TrendlinesObject(SeriesObject series) : SheetPart(series.Sheet)
 /// <summary>Trendline: a line that shows where the values of a series tend to.</summary>
 sealed class TrendlineObject(SeriesObject series, int index) : ChartPiece(series.Holder)
 {
+    internal override (int Element, int First, int Second)? Picked => (8, series.Series.Index + 1, index + 1);
+
     public static readonly VbaType Described = VbaType.Of<TrendlineObject>("Trendline", t =>
     {
         DescribePiece(t, Has.Border | Has.ClearFormats | Has.Delete | Has.Properties);
@@ -474,6 +480,8 @@ sealed class TrendlineObject(SeriesObject series, int index) : ChartPiece(series
 /// <summary>The label of a trend line: its equation and how well it fits, or words of its own.</summary>
 sealed class TrendLabelObject(TrendlineObject line) : DataLabelObject(line.Holder)
 {
+    internal override (int Element, int First, int Second)? Picked => line.Picked;
+
     public override VbaObject? Parent => line;
 
     protected override string Named => $"Text S{(line.Series.Index + 1).ToString(CultureInfo.InvariantCulture)}T{(line.Index + 1).ToString(CultureInfo.InvariantCulture)}";
@@ -546,6 +554,8 @@ sealed class TrendLabelObject(TrendlineObject line) : DataLabelObject(line.Holde
 /// <summary>ErrorBars: how far the values of a series may be off.</summary>
 sealed class ErrorBarsObject(SeriesObject series) : ChartPiece(series.Holder)
 {
+    internal override (int Element, int First, int Second)? Picked => (series.Series.Kind is >= ChartKind.Scatter and <= ChartKind.Bubble3D ? 11 : 9, series.Series.Index + 1, 0);
+
     public static readonly VbaType Described = VbaType.Of<ErrorBarsObject>("ErrorBars", t =>
     {
         DescribePiece(t, Has.Name | Has.Border | Has.ClearFormats | Has.Delete | Has.Properties);

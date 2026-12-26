@@ -17,6 +17,8 @@ sealed class SeriesSetObject(ChartObject chart, bool full, int? group = null) : 
         t.Method("Add(Source, [Rowcol As XlRowCol = -4105], [SeriesLabels], [CategoryLabels], [Replace]) As Series", (o, a) => o.Add(a));
         t.Method("Extend(Source, [Rowcol], [CategoryLabels])", (o, a) => o.Extend(a));
         t.Refused("Paste", "takes cells from the clipboard");
+        t.After("Add", o => o.Holder.CalculatedAsync(2));
+        t.After("Extend", o => o.Holder.CalculatedAsync());
     }), Full = VbaType.Of<SeriesSetObject>("FullSeriesCollection", Describe);
 
     static void Describe(VbaTypeBuilder<SeriesSetObject> t)
@@ -112,6 +114,8 @@ sealed class SeriesSetObject(ChartObject chart, bool full, int? group = null) : 
 /// <summary>Series: a series of a chart.</summary>
 sealed partial class SeriesObject(ChartObject chart, ChartSeries series) : ChartPiece(chart)
 {
+    internal override (int Element, int First, int Second)? Picked => (3, Series.Index + 1, -1);
+
     readonly int index = series.Index;
 
     public static readonly VbaType Described = VbaType.Of<SeriesObject>("Series", t =>
@@ -126,6 +130,15 @@ sealed partial class SeriesObject(ChartObject chart, ChartSeries series) : Chart
         t.TakesObjects("Values, XValues, BubbleSizes");
         t.Property("PlotOrder As Long", o => o.Place + 1, (o, value) => o.MoveTo(value.ToInt32() - 1));
         t.Property("AxisGroup As XlAxisGroup", o => o.Series.OnSecondAxis ? 2 : 1, (o, value) => Combined(() => o.Series.OnSecondAxis = o.Holder.IsDeep ? throw ExcelErrors.CannotSet("AxisGroup", "Series") : value.ToInt32() switch { 1 => false, 2 => true, _ => o.Series.OnSecondAxis }));
+        t.After("Name, Values, XValues, PlotOrder", o => o.Holder.CalculatedAsync());
+        t.After("Formula, FormulaR1C1, FormulaLocal, FormulaR1C1Local", async o =>
+        {
+            // Excel goes by the chart that is active, for which it makes this one for the while (measured).
+            await o.Excel.RaiseAsync(o.Holder, "Activate");
+            await o.Holder.CalculatedAsync(3);
+            await o.Excel.RaiseAsync(o.Holder, "Select", o.Picked!.Value.Element, o.Picked.Value.First, -1);
+        });
+        t.After("AxisGroup", async o => await o.Excel.RaiseAsync(o.Holder, "Select", o.Picked!.Value.Element, o.Picked.Value.First, -1));
         t.Property("ChartType As XlChartType", o => o.Number, (o, value) => o.Become(value));
         t.Method("ApplyCustomType(ChartType As XlChartType)", (o, a) => o.Become(a[0]));
         t.Property("Type As Long", o => ChartGroupObject.ToldTypeOf(o.Series.Kind), (o, value) => o.Series.Kind = ChartGroupObject.OfType(value.ToInt32()) ?? throw ExcelErrors.CannotSet("Type", "Series"));
@@ -527,6 +540,8 @@ sealed class PointsObject(SeriesObject series) : SheetPart(series.Sheet)
 /// <summary>Point: a point of a series, a column, a slice of a pie.</summary>
 sealed class PointObject(SeriesObject series, int index) : ChartPiece(series.Holder)
 {
+    internal override (int Element, int First, int Second)? Picked => (3, series.Series.Index + 1, index + 1);
+
     /// <summary>
     /// Where the chart draws the point: a column, a bubble or a solid body the box around it, the place of a point on a line or in a net, of an area from its edge down to its foot, of a slice the
     /// rectangle around its corners. Slices in three dimensions tell the corner of the chart (all measured in Excel).

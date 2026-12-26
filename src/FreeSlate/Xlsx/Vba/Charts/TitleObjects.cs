@@ -95,6 +95,8 @@ abstract class ChartWords(ChartObject chart) : ChartPiece(chart)
 /// <summary>ChartTitle: the title of a chart.</summary>
 sealed class ChartTitleObject(ChartObject chart) : ChartWords(chart)
 {
+    internal override (int Element, int First, int Second)? Picked => (4, 0, 0);
+
     public static readonly VbaType Described = VbaType.Of<ChartTitleObject>("ChartTitle", t =>
     {
         DescribePiece(t, Has.Look | Has.Font | Has.Shadow | Has.Delete | Has.Properties);
@@ -137,6 +139,8 @@ sealed class ChartTitleObject(ChartObject chart) : ChartWords(chart)
 /// <summary>AxisTitle: the title of an axis.</summary>
 sealed class AxisTitleObject(AxisObject axis) : ChartWords(axis.Holder)
 {
+    internal override (int Element, int First, int Second)? Picked => axis.Told(17);
+
     public static readonly VbaType Described = VbaType.Of<AxisTitleObject>("AxisTitle", t =>
     {
         DescribePiece(t, Has.Look | Has.Font | Has.Shadow | Has.Delete | Has.Properties);
@@ -181,6 +185,8 @@ sealed class AxisTitleObject(AxisObject axis) : ChartWords(axis.Holder)
 /// <summary>DisplayUnitLabel: what an axis says of the unit its numbers are in.</summary>
 sealed class DisplayUnitObject(AxisObject axis) : ChartWords(axis.Holder)
 {
+    internal override (int Element, int First, int Second)? Picked => axis.Told(30);
+
     public static readonly VbaType Described = VbaType.Of<DisplayUnitObject>("DisplayUnitLabel", t =>
     {
         DescribePiece(t, Has.Look | Has.Font | Has.Shadow | Has.Delete | Has.Properties);
@@ -219,6 +225,8 @@ sealed class DisplayUnitObject(AxisObject axis) : ChartWords(axis.Holder)
 /// <summary>Legend: what tells the series of a chart apart.</summary>
 sealed class LegendObject(ChartObject chart) : ChartPiece(chart)
 {
+    internal override (int Element, int First, int Second)? Picked => (24, 0, 0);
+
     public static readonly VbaType Described = VbaType.Of<LegendObject>("Legend", t =>
     {
         DescribePiece(t, Has.Look | Has.Font | Has.Shadow | Has.Delete | Has.Properties);
@@ -315,6 +323,8 @@ sealed class LegendEntriesObject(LegendObject legend) : SheetPart(legend.Sheet)
 /// <summary>LegendEntry: a line of a legend, by its place among all the legend could show and by what of the drawn chart it is.</summary>
 sealed class LegendEntryObject(LegendObject legend, int entry, ChartPart shown) : ChartPiece(legend.Holder)
 {
+    internal override (int Element, int First, int Second)? Picked => (12, Place + 1, 0);
+
     public static readonly VbaType Described = VbaType.Of<LegendEntryObject>("LegendEntry", t =>
     {
         DescribePiece(t, Has.Font | Has.Delete);
@@ -350,6 +360,8 @@ sealed class LegendEntryObject(LegendObject legend, int entry, ChartPart shown) 
 /// <summary>LegendKey: the sign of a series in the legend, which looks as the series does.</summary>
 sealed class LegendKeyObject(LegendEntryObject entry) : ChartPiece(entry.Holder)
 {
+    internal override (int Element, int First, int Second)? Picked => entry.Picked is var (_, first, second) ? (13, first, second) : null;
+
     public static readonly VbaType Described = VbaType.Of<LegendKeyObject>("LegendKey", t =>
     {
         DescribePiece(t, Has.Border | Has.Interior | Has.Shadow | Has.ClearFormats | Has.Delete);

@@ -122,22 +122,6 @@ namespace FreeSlate.Xlsx
             made = sheet;
         }
 
-        /// <summary>Selects a piece of a chart, whose chart is the active one then.</summary>
-        internal ValueTask SelectPieceAsync(ChartPiece piece)
-        {
-            if (piece.Sheet != ActiveSheet)
-                throw ExcelErrors.MethodFailed("Select", piece.Type.Name);
-            SelectedObject = piece;
-            return default;
-        }
-
-        /// <summary>A piece of a chart went: where it was selected, the chart's area is now.</summary>
-        internal void Leave(ChartPiece piece)
-        {
-            if (SelectedObject is ChartPiece selected && Equals(selected.Identity, piece.Identity))
-                SelectedObject = new ChartAreaObject(piece.Holder);
-        }
-
         /// <summary>Writes one of the host's files.</summary>
         internal void WriteFile(string path, byte[] bytes) => Write(FilesNeeded(), path, bytes);
     }

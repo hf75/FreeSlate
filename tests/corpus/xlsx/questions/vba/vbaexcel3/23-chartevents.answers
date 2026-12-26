@@ -1,0 +1,201 @@
+# hash=7E574167867121BD excel=16.0.20625 asked=2026-12-26
+== Events_
+
+value:
+same value:
+other cell:
+formula:
+through formula:
+kind: [in Calculate]
+title:
+refresh:
+source: [in Calculate] [in Calculate]
+values: [in Calculate]
+width: [in Resize]
+left:
+activate: [in Activate] [in Select 2 0 0]
+again: [in Deactivate] E1004
+area: [in Activate]
+plot: [in Deactivate] [in Activate] [in Select 19 0 0]
+plot again: [in Deactivate] [in Activate]
+series: [in Deactivate] [in Activate] [in Select 3 2 -1]
+point: [in Deactivate] [in Activate] [in Select 3 2 3]
+title: [in Deactivate] [in Activate] [in Select 4 0 0]
+legend: [in Deactivate] [in Activate] [in Select 24 0 0]
+entry: [in Deactivate] [in Activate] [in Select 12 1 0]
+axis: [in Deactivate] [in Activate] [in Select 21 1 2]
+gridlines: [in Deactivate] [in Activate] [in Select 15 1 2]
+labels: [in Deactivate] [in Activate] [in Select 0 1 0]
+label: [in Deactivate] [in Activate] [in Select 0 1 2]
+deselect: DataLabel Falsch
+calculate:
+leave: [in Deactivate]
+end:
+----
+value:
+same value:
+other cell:
+formula:
+through formula:
+kind: [sheet Calculate]
+title:
+refresh:
+source: [sheet Calculate] [sheet Calculate]
+values: [sheet Calculate]
+activate: [sheet Activate]
+again:
+area:
+plot: [sheet Select 19 0 0]
+plot again:
+series: [sheet Select 3 2 -1]
+point: [sheet Select 3 2 3]
+title: [sheet Select 4 0 0]
+legend: [sheet Select 24 0 0]
+entry: [sheet Select 12 1 0]
+axis: [sheet Select 21 1 2]
+gridlines: [sheet Select 15 1 2]
+labels: [sheet Select 0 1 0]
+label: [sheet Select 0 1 2]
+deselect: DataLabel Falsch
+calculate:
+leave: [sheet Deactivate]
+end:
+== Events_Seen
+
+value:
+same value:
+other cell:
+formula:
+through formula:
+kind: [in Calculate]
+title:
+refresh:
+source: [in Calculate] [in Calculate]
+values: [in Calculate]
+width: [in Resize]
+left:
+activate: [in Activate] [in Select 2 0 0]
+again: E1004
+area: [in Deactivate] [in Activate]
+plot: [in Deactivate] [in Activate] [in Select 19 0 0]
+plot again: [in Deactivate] [in Activate]
+series: [in Deactivate] [in Activate] [in Select 3 2 -1]
+point: [in Deactivate] [in Activate] [in Select 3 2 3]
+title: [in Deactivate] [in Activate] [in Select 4 0 0]
+legend: [in Deactivate] [in Activate] [in Select 24 0 0]
+entry: [in Deactivate] [in Activate] [in Select 12 1 0]
+axis: [in Deactivate] [in Activate] [in Select 21 1 2]
+gridlines: [in Deactivate] [in Activate] [in Select 15 1 2]
+labels: [in Deactivate] [in Activate] [in Select 0 1 0]
+label: [in Deactivate] [in Activate] [in Select 0 1 2]
+deselect: DataLabel Falsch
+calculate:
+leave: [in Deactivate]
+end:
+----
+value:
+same value:
+other cell:
+formula:
+through formula:
+kind: [sheet Calculate]
+title:
+refresh:
+source: [sheet Calculate] [sheet Calculate]
+values: [sheet Calculate]
+activate: [sheet Activate]
+again:
+area:
+plot: [sheet Select 19 0 0]
+plot again:
+series: [sheet Select 3 2 -1]
+point: [sheet Select 3 2 3]
+title: [sheet Select 4 0 0]
+legend: [sheet Select 24 0 0]
+entry: [sheet Select 12 1 0]
+axis: [sheet Select 21 1 2]
+gridlines: [sheet Select 15 1 2]
+labels: [sheet Select 0 1 0]
+label: [sheet Select 0 1 2]
+deselect: DataLabel Falsch
+calculate:
+leave: [sheet Deactivate]
+end:
+== Which_Ones
+
+same kind:
+PlotBy:
+same PlotBy:
+source by: [c Calculate] [c Calculate]
+same source: [c Calculate] [c Calculate]
+NewSeries:
+Add: [c Calculate] [c Calculate]
+Extend: [c Calculate]
+Delete:
+Name: [c Calculate]
+XValues: [c Calculate]
+Values: [c Calculate]
+Formula: [c Activate] [c Calculate] [c Calculate] [c Calculate] [c Select 3 1 -1]
+AxisGroup: [c Select 3 1 -1]
+series kind:
+HasLegend:
+HasTitle:
+HasAxis:
+MinimumScale:
+CategoryType:
+ApplyLayout:
+ChartStyle:
+HasDataTable:
+GapWidth:
+DisplayBlanksAs:
+PlotVisibleOnly: [c Calculate]
+ApplyDataLabels:
+Trendlines:
+ErrorBar:
+ClearToMatchStyle:
+ChartWizard: [c Calculate] [c Calculate]
+same width: [c Resize]
+height: [c Resize]
+shape:
+scale:
+top:
+area: [c Resize]
+column:
+format:
+Type:
+row hidden:
+PlotOrder: [c Calculate]
+chart color:
+AutoFormat:
+FullSeriesCollection:
+ChartObjects: [c Resize]
+both: [c Resize] [c Resize]
+name:
+rename sheet:
+delete column:
+move: [c Activate] [c Select 2 0 0]
+chart gone:
+== Coming_And_Going
+
+frame: [1 Activate] [1 Select 2 0 0] ChartObject active
+plot: [1 Deactivate] [1 Activate] [1 Select 19 0 0] PlotArea active
+cell: [1 Deactivate] Range -
+same cell: Range -
+activate: [1 Activate] [1 Select 2 0 0] ChartObject active
+activate again: [1 Deactivate] [1 Activate] ChartObject active
+frame of it: [1 Deactivate] [1 Activate] ChartObject active
+the other: [1 Deactivate] [2 Activate] [2 Select 2 0 0] ChartObject active
+shape: [2 Deactivate] [1 Activate] ChartObject active
+both: [1 Deactivate] [1 Activate] [1 Deactivate] DrawingObjects -
+one: [2 Activate] ChartObject active
+more: [2 Deactivate] DrawingObjects -
+same cell after: Range -
+in again: [1 Activate] ChartObject active
+other sheet: [1 Deactivate] Range -
+back: [1 Activate] ChartObject active
+in once more: [1 Deactivate] [1 Activate] ChartObject active
+new workbook: Range -
+back to it: ChartObject active
+closed: ChartObject active
+in for the last time: [1 Deactivate] [1 Calculate] [1 Activate] ChartObject active
+gone: [1 Deactivate] Range -

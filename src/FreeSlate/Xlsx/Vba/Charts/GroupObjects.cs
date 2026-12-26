@@ -95,7 +95,7 @@ sealed partial class ChartGroupObject(ChartObject chart, int place) : ChartPiece
             new ChartLineObject(o, name, _ => look(o.Group), _ => there(o.Group), _ => remove(o.Group)));
     });
 
-    int Place => place;
+    internal int Place => place;
 
     /// <summary>What was set of the group that its sort of chart has no place for in the file.</summary>
     static readonly System.Runtime.CompilerServices.ConditionalWeakTable<System.Xml.Linq.XElement, Dictionary<string, VbaValue>> Remembered = [];

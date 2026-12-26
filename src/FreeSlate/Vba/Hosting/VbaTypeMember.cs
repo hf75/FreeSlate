@@ -344,6 +344,25 @@ sealed class AsyncLetCall<T>(Func<T, VbaArguments, VbaValue, ValueTask> call) : 
 }
 
 /// <summary>A function of a library's module: there is no object.</summary>
+/// <summary>A call after which something follows, as an event of the object.</summary>
+sealed class FollowedCall<T>(MemberCall call, Func<T, ValueTask> then) : MemberCall where T : class
+{
+    public override bool GivesValue => call.GivesValue;
+
+    public override bool Invoke(VbaObject? target, in VbaArguments arguments, out VbaValue result, out ValueTask<VbaValue> waiting)
+    {
+        var isDone = call.Invoke(target, arguments, out result, out waiting);
+        return Await(Follow((T)(object)target!, isDone ? new(result) : waiting), out result, out waiting);
+    }
+
+    async ValueTask<VbaValue> Follow(T target, ValueTask<VbaValue> called)
+    {
+        var result = await called;
+        await then(target);
+        return result;
+    }
+}
+
 sealed class ModuleCall(Func<VbaArguments, VbaValue> call) : MemberCall
 {
     public override bool Invoke(VbaObject? target, in VbaArguments arguments, out VbaValue result, out ValueTask<VbaValue> waiting)

@@ -19,7 +19,6 @@ public sealed partial class ExcelApplication
             return;
         var before = active;
         Bring(book);
-        SelectedObject = null;
         if (before != null)
             await LeftAsync(before);
         await EnteredAsync(book);
@@ -42,7 +41,6 @@ public sealed partial class ExcelApplication
         windows.Remove(book);
         windows.Add(book);
         active = windows.Find(w => w.WindowShown);
-        SelectedObject = null;
         if (active != null)
             await EnteredAsync(active);
     }
@@ -103,11 +101,14 @@ public sealed partial class ExcelApplication
     /// <summary>The events of another sheet in front; the workbook has it there already.</summary>
     internal async ValueTask FrontAsync(Worksheet? before, Worksheet sheet)
     {
-        if (sheet.Workbook == active)
-            SelectedObject = null;
+        var (left, entered) = before != null && Listens("Activate") | Listens("Deactivate") ? (ActiveOn(before), ActiveOn(sheet)) : default;
+        if (left != null)
+            await RaiseAsync(left, "Deactivate");
         if (before != null)
             await RaiseAsync(before, "Deactivate", "SheetDeactivate");
         await RaiseAsync(sheet, "Activate", "SheetActivate");
+        if (entered != null)
+            await RaiseAsync(entered, "Activate");
     }
 
     /// <summary>Selects cells of a sheet, the first of which takes what is typed, and raises SelectionChange.</summary>
@@ -129,7 +130,7 @@ public sealed partial class ExcelApplication
         if (!same || sheet.ActiveCell != cell)
             sheet.Select(ranges, cell);
         if (sheet == ActiveSheet)
-            SelectedObject = null;
+            await LeaveObjectAsync();
         if (!same && Listens("SelectionChange", "SheetSelectionChange"))
             await RaiseAsync(sheet, "SelectionChange", "SheetSelectionChange", new RangeObject(sheet, [.. ranges]));
     }
@@ -177,8 +178,6 @@ public sealed partial class ExcelApplication
         await RaiseAsync(sheets.Contains(before) ? before : ordered[^1], "Deactivate", "SheetDeactivate");
         foreach (var sheet in ordered.Where(book.Sheets.Contains))
             book.DeleteSheet(sheet);
-        if (book == active && !book.Sheets.Contains(before))
-            SelectedObject = null;
         if (book.ActiveSheet != before)
             await RaiseAsync(book.ActiveSheet, "Activate", "SheetActivate");
         await Affected(book);

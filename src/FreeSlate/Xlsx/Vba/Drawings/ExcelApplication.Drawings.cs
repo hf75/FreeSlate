@@ -13,7 +13,8 @@ public sealed partial class ExcelApplication
     /// <param name="sheet">The sheet, or what the shapes in a chart stand on.</param>
     /// <param name="drawings">The objects.</param>
     /// <param name="replace">Whether they take the place of what was selected, or come to it.</param>
-    internal async ValueTask SelectDrawingsAsync(Worksheet sheet, IReadOnlyList<SheetDrawing> drawings, bool replace)
+    /// <param name="isFrame">Whether it is by their frames that charts are selected (<see cref="SelectPieceAsync"/>).</param>
+    internal async ValueTask SelectDrawingsAsync(Worksheet sheet, IReadOnlyList<SheetDrawing> drawings, bool replace, bool? isFrame = null)
     {
         if (sheet.Ground != ActiveSheet)
             throw ExcelErrors.Failed("Select method of Shape class failed");
@@ -30,14 +31,24 @@ public sealed partial class ExcelApplication
             if (!all.Exists(d => d.Number == drawing.Number && d.Home == drawing.Home))
                 all.Add(drawing);
         }
-        SelectedObject = all is [var one] ? OldObject.Selected(one) : new OldObjects(sheet, all);
-        await ValueTask.CompletedTask;
+        // A chart becomes the active one, the first of several for the moment until the next comes to it (measured).
+        if (all[0].Kind == DrawingKind.Chart && sheet.Canvas == null && (replace || all.Count == 1))
+            await SelectPieceAsync(new ChartAreaObject(ChartObject.Of(all[0])), isFrame);
+        else if (all.Count == 1)
+            await LeaveObjectAsync();
+        if (all.Count > 1)
+        {
+            await LeaveObjectAsync();
+            SelectedObject = new OldObjects(sheet, all);
+        }
+        else if (all[0].Kind != DrawingKind.Chart || sheet.Canvas != null)
+            SelectedObject = OldObject.Selected(all[0]);
     }
 
     /// <summary>Objects of a sheet went: what was selected of them is so no longer, and the cells are again.</summary>
     internal void Forget(Worksheet sheet)
     {
-        if (SelectedObject is not IDrawn drawn)
+        if (!selected.TryGetValue(sheet, out var one) || one is not IDrawn drawn)
             return;
         try
         {
@@ -46,7 +57,7 @@ public sealed partial class ExcelApplication
         }
         catch (Exception e) when (e is InvalidOperationException or FreeSlate.Vba.VbaException)
         {
-            SelectedObject = null;
+            selected.Remove(sheet);
         }
     }
 

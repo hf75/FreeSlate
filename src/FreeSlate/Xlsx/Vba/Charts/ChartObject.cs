@@ -29,7 +29,13 @@ partial class ChartObject(SheetDrawing drawing) : SheetObject(drawing.Sheet), ID
                 AsSheet.Find(name)!.Call(o, null, VbaMemberKinds.Let, [value]);
             });
         }
-        Done("Activate", async (o, _) => await o.PickAsync());
+        // The one that is active already refuses it (measured).
+        Done("Activate", async (o, _) =>
+        {
+            if (o.Excel.IsActive(o))
+                throw ExcelErrors.MethodFailed("Activate", "Chart");
+            await o.PickAsync();
+        });
         Done("Select([Replace])", async (o, _) => await o.PickAsync());
         foreach (var signature in new[] { "Copy([Before], [After])", "Move([Before], [After])", "Delete" })
             Done(signature, (_, _) => throw ExcelErrors.MethodFailed(signature.Split('(')[0], "Chart"));
@@ -38,8 +44,8 @@ partial class ChartObject(SheetDrawing drawing) : SheetObject(drawing.Sheet), ID
         foreach (var signature in new[] { $"PrintOut({WindowObject.PrintParameters})", "PrintPreview([EnableChanges])" })
             Done(signature, (_, _) => throw ExcelErrors.NotDone("printing a chart among cells by itself"));
         t.Get("PageSetup As PageSetup", o => o.IsSheet ? new PageSetupObject(o.Sheet) : throw ExcelErrors.NotDone("printing a chart among cells by itself"));
-        t.Raises("Activate, Deactivate");
         DescribeChart(t);
+        DescribeEvents(t);
         t.Inherits(Shared);
 
         void Told(string signature, Func<ChartObject, VbaValue> among)
@@ -124,9 +130,12 @@ sealed class ChartFrameObject(SheetDrawing drawing) : ChartFrames(drawing.Sheet)
         t.Get("TopLeftCell As Range", o => new RangeObject(o.Sheet, new RangeRef(o.Drawing.Corners.First)));
         t.Get("BottomRightCell As Range", o => new RangeObject(o.Sheet, new RangeRef(o.Drawing.Corners.Last)));
         t.Get("Chart As Chart", o => ChartObject.Of(o.Drawing));
-        t.Method("Activate", async (o, _) => await ChartObject.Of(o.Drawing).PickAsync());
+        t.Method("Activate", async (o, _) => await o.Excel.SelectPieceAsync(new ChartAreaObject(ChartObject.Of(o.Drawing)), true));
         t.Inherits(Shared);
     });
+
+    /// <summary>Whether the chart is still on its sheet.</summary>
+    internal bool IsThere => Exists && ShapeObject.IsAlive(drawing);
 
     public SheetDrawing Drawing => ShapeObject.Alive(drawing);
 
@@ -184,15 +193,26 @@ abstract class ChartFrames(Worksheet sheet) : SheetPart(sheet), IDrawn
             foreach (var drawing in o.Drawings.Reverse())
                 drawing.SendToBack();
         });
-        t.Method("Delete", o =>
+        t.Method("Delete", async (o, _) =>
         {
             foreach (var drawing in o.Drawings.ToList())
+            {
+                if (o.Excel.IsActive(ChartObject.Of(drawing)))
+                    await o.Excel.LeaveObjectAsync();
                 ShapeObject.Delete(o.Excel, drawing);
+            }
         });
-        t.Method("Select([Replace])", async (o, a) => await o.Excel.SelectDrawingsAsync(o.Sheet, o.Drawings, a.Flag(0, true)));
+        t.Method("Select([Replace])", async (o, a) => await o.Excel.SelectDrawingsAsync(o.Sheet, o.Drawings, a.Flag(0, true), true));
+        t.After("Width, Height", o => o.ResizedAsync());
         // Excel hands over the copy as a shape, not as a chart object (measured).
         t.Method("Duplicate As Object", o => new ShapeObject(ShapeObject.Doubled(o.Drawings is [var first, ..] ? first : throw ExcelErrors.Failed())));
         DrawingClips.Describe(t, o => o.Drawings);
+    }
+
+    async ValueTask ResizedAsync()
+    {
+        foreach (var drawing in Drawings)
+            await Excel.RaiseAsync(ChartObject.Of(drawing), "Resize");
     }
 
     LookPlaces Looks => new(Book, _ => [.. Drawings.Select(d => d.Chart!.Look.PlaceIn(Book))]);

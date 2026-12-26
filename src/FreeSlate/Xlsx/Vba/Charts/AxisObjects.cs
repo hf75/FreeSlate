@@ -68,6 +68,11 @@ sealed class AxesObject(ChartObject chart) : SheetPart(chart.Sheet)
 /// <summary>Axis: an axis of a chart.</summary>
 sealed class AxisObject(ChartObject chart, AxisSort sort, bool second) : ChartPiece(chart)
 {
+    internal override (int Element, int First, int Second)? Picked => Told(21);
+
+    /// <summary>The number of a piece of the axis with those of the axis itself.</summary>
+    internal (int Element, int First, int Second) Told(int element) => (element, IsSecond ? 2 : 1, (int)Sort);
+
     public static readonly VbaType Described = VbaType.Of<AxisObject>("Axis", t =>
     {
         DescribePiece(t, Has.Border | Has.Delete | Has.Properties);
@@ -191,7 +196,7 @@ sealed class AxisObject(ChartObject chart, AxisSort sort, bool second) : ChartPi
                 });
             });
             t.Get($"{sort}Gridlines As Gridlines", o =>
-                new ChartLineObject(o, "Gridlines", _ => has(o.Axis) ? look(o.Axis) : ChartLineObject.Aside(o.Chart, o.Axis.Element, name), _ => has(o.Axis), _ => show(o.Axis, false), tint));
+                new ChartLineObject(o, "Gridlines", _ => has(o.Axis) ? look(o.Axis) : ChartLineObject.Aside(o.Chart, o.Axis.Element, name), _ => has(o.Axis), _ => show(o.Axis, false), tint) { IsMinor = sort == "Minor" });
         }
 
         void Scaled(string name, Func<ChartAxis, double?> read, Action<ChartAxis, double?> write, Func<Pptx.Charts.AxisScale, double> found)
@@ -452,6 +457,8 @@ sealed class AxisObject(ChartObject chart, AxisSort sort, bool second) : ChartPi
 /// <summary>TickLabels: the labels of an axis.</summary>
 sealed class TickLabelsObject(AxisObject axis) : ChartPiece(axis.Holder)
 {
+    internal override (int Element, int First, int Second)? Picked => axis.Picked;
+
     public static readonly VbaType Described = VbaType.Of<TickLabelsObject>("TickLabels", t =>
     {
         DescribePiece(t, Has.Name | Has.Font | Has.Delete);
@@ -496,6 +503,16 @@ sealed class TickLabelsObject(AxisObject axis) : ChartPiece(axis.Holder)
 /// <param name="there">Whether the chart has such lines.</param>
 sealed class ChartLineObject(ChartPiece owner, string type, Func<Chart, ShapeLook> look, Func<Chart, bool> there, Action<Chart> remove, int tint = 75000) : ChartPiece(owner.Holder)
 {
+    internal override (int Element, int First, int Second)? Picked => type switch
+    {
+        "Gridlines" => ((AxisObject)owner).Told(IsMinor ? 16 : 15),
+        "LeaderLines" => (29, ((SeriesObject)owner).Series.Index + 1, 0),
+        _ => (type switch { "UpBars" => 18, "DownBars" => 20, "DropLines" => 26, "HiLoLines" => 25, "SeriesLines" => 22, _ => 27 }, ((ChartGroupObject)owner).Place + 1, 0),
+    };
+
+    /// <summary>Whether gridlines are those between the others.</summary>
+    public bool IsMinor { get; init; }
+
     static readonly System.Runtime.CompilerServices.ConditionalWeakTable<XElement, Dictionary<string, XElement>> Unseen = [];
 
     /// <summary>The look of lines the chart does not show, which macros can set all the same (measured). It is no part of the file.</summary>

@@ -155,6 +155,20 @@ sealed partial class ShapeObject(SheetDrawing drawing) : ShapeSet(drawing.Home)
     /// <summary>An object that is still on its sheet, as it is there now.</summary>
     public static SheetDrawing Alive(SheetDrawing drawing) => Living(drawing);
 
+    /// <summary>Whether an object is still on its sheet.</summary>
+    public static bool IsAlive(SheetDrawing drawing)
+    {
+        try
+        {
+            _ = drawing.Index;
+            return true;
+        }
+        catch (InvalidOperationException)
+        {
+            return false;
+        }
+    }
+
     /// <summary>Gives an object a name.</summary>
     public static void Rename(ExcelApplication excel, SheetDrawing drawing, string name)
     {

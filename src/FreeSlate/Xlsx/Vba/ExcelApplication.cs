@@ -233,7 +233,22 @@ public sealed partial class ExcelApplication
     /// What is selected on the sheet in front: some of its cells, or what a macro or the user selected on it (a shape, a chart), which
     /// whoever selects it says here. Selecting cells and activating another sheet end it.
     /// </summary>
-    internal VbaObject? SelectedObject { get; set; }
+    internal VbaObject? SelectedObject
+    {
+        get => ActiveSheet is { } sheet && selected.TryGetValue(sheet, out var one) ? one : null;
+        set
+        {
+            if (ActiveSheet is not { } sheet)
+                return;
+            if (value == null)
+                selected.Remove(sheet);
+            else
+                selected.AddOrUpdate(sheet, value);
+        }
+    }
+
+    /// <summary>What is selected on sheets beside their cells: it stays so while another sheet or workbook is in front (measured).</summary>
+    readonly System.Runtime.CompilerServices.ConditionalWeakTable<Worksheet, VbaObject> selected = [];
 
     /// <summary>What Selection gives: an object that was selected, else the cells of the sheet in front.</summary>
     internal VbaObject? Selection => SelectedObject ?? (ActiveSheet is { HasCells: true } sheet ? new RangeObject(sheet, sheet.Selection) : null);

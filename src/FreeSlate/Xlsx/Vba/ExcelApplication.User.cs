@@ -39,6 +39,7 @@ public sealed partial class ExcelApplication
         (undoing, repeating) = (null, null);
         var history = book.History;
         var isOwn = !history.IsKept && Listens("Change", "SheetChange");
+        var charts = ChartsShown();
         if (isOwn)
             history.Begin();
         try
@@ -47,6 +48,7 @@ public sealed partial class ExcelApplication
             RangeRef[] target = [.. cells];
             done = (sheet, target, book.Stamp);
             await Changed(sheet, target);
+            await DrawnAnewAsync(charts);
         }
         finally
         {

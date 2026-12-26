@@ -16,6 +16,9 @@ abstract class ChartPiece(ChartObject chart) : SheetPart(chart.Sheet), IDrawn
 
     public override VbaObject? Parent => chart;
 
+    /// <summary>The number of the piece and the two that say which one of its kind it is, as Select tells them (measured); null for what cannot be selected.</summary>
+    internal virtual (int Element, int First, int Second)? Picked => null;
+
     /// <summary>What it is called; Excel's words for the pieces, those of the language macros are written in.</summary>
     protected virtual string Named => Type.Name;
 
@@ -265,14 +268,24 @@ sealed class ChartColorObject(VbaObject owner, LookPlaces places, Func<FormatPla
 /// <summary>ChartArea: the chart as a whole.</summary>
 sealed class ChartAreaObject(ChartObject chart) : ChartPiece(chart)
 {
+    internal override (int Element, int First, int Second)? Picked => ChartObject.WholeArea;
+
     public static readonly VbaType Described = VbaType.Of<ChartAreaObject>("ChartArea", t =>
     {
         DescribePiece(t, Has.Look | Has.Font | Has.Shadow | Has.ClearFormats);
         // The area of a chart among cells has the place of its frame, counted from a corner four points outside (decided after the places of the pieces, which begin four points inside the frame).
         t.Property("Left As Double", o => o.Holder.IsSheet ? -Inset : o.Chart.Drawing.Left, (o, value) => o.Move(left: value.ToDouble()));
         t.Property("Top As Double", o => o.Holder.IsSheet ? -Inset : o.Chart.Drawing.Top, (o, value) => o.Move(top: value.ToDouble()));
-        t.Property("Width As Double", o => o.Chart.Drawing.Width - (o.Holder.IsSheet ? 0 : Rim), (o, value) => o.Move(width: value.ToDouble() + (o.Holder.IsSheet ? 0 : Rim)));
-        t.Property("Height As Double", o => o.Chart.Drawing.Height - (o.Holder.IsSheet ? 0 : Rim), (o, value) => o.Move(height: value.ToDouble() + (o.Holder.IsSheet ? 0 : Rim)));
+        t.Property("Width As Double", o => o.Chart.Drawing.Width - (o.Holder.IsSheet ? 0 : Rim), async (o, value) =>
+        {
+            o.Move(width: value.ToDouble() + (o.Holder.IsSheet ? 0 : Rim));
+            await o.Excel.RaiseAsync(o.Holder, "Resize");
+        });
+        t.Property("Height As Double", o => o.Chart.Drawing.Height - (o.Holder.IsSheet ? 0 : Rim), async (o, value) =>
+        {
+            o.Move(height: value.ToDouble() + (o.Holder.IsSheet ? 0 : Rim));
+            await o.Excel.RaiseAsync(o.Holder, "Resize");
+        });
         t.Property("RoundedCorners As Boolean", o => o.Chart.RoundedCorners, (o, value) => o.Chart.RoundedCorners = value.ToBoolean());
         t.Method("Clear", o =>
         {
@@ -324,6 +337,8 @@ sealed class ChartAreaObject(ChartObject chart) : ChartPiece(chart)
 /// <summary>PlotArea: the part of a chart its series are drawn in.</summary>
 sealed class PlotAreaObject(ChartObject chart) : ChartPiece(chart)
 {
+    internal override (int Element, int First, int Second)? Picked => (19, 0, 0);
+
     public static readonly VbaType Described = VbaType.Of<PlotAreaObject>("PlotArea", t =>
     {
         DescribePiece(t, Has.Look | Has.ClearFormats | Has.Properties);
@@ -392,6 +407,8 @@ sealed class PlotAreaObject(ChartObject chart) : ChartPiece(chart)
 /// <summary>Walls and Floor: the sides of a chart in three dimensions.</summary>
 sealed class ChartWallObject(ChartObject chart, string type, string name, Func<Chart, IReadOnlyList<ChartWall>> walls) : ChartPiece(chart)
 {
+    internal override (int Element, int First, int Second)? Picked => (type == "Floor" ? 23 : 5, 0, 0);
+
     public static readonly VbaType Walls = VbaType.Of<ChartWallObject>("Walls", t => Describe(t, 1)), Floor = VbaType.Of<ChartWallObject>("Floor", t => Describe(t, 1.0));
 
     static void Describe(VbaTypeBuilder<ChartWallObject> t, VbaValue laid)
@@ -452,6 +469,8 @@ sealed class CornersObject(ChartObject chart) : SheetPart(chart.Sheet)
 /// <summary>DataTable: the table of its values beneath a chart.</summary>
 sealed class DataTableObject(ChartObject chart) : ChartPiece(chart)
 {
+    internal override (int Element, int First, int Second)? Picked => (7, 0, 0);
+
     public static readonly VbaType Described = VbaType.Of<DataTableObject>("DataTable", t =>
     {
         DescribePiece(t, Has.Border | Has.Font | Has.Delete);

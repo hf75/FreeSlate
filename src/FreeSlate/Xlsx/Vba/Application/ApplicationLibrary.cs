@@ -41,7 +41,7 @@ static partial class ExcelLibrary
         l.Add(DialogSheetObject.Described, DialogFrameObject.Described, ModuleObject.Described);
         l.Refuses("DialogSheets, DialogSheetView, FileExportConverter, Mailer, Modules, ModuleView, ODBCError, OLEDBError, ProtectedViewWindow, RoutingSlip, SmartTag, SmartTagAction, SmartTagActions, "
             + "SmartTagRecognizer, SmartTags, SmartTagOptions, TreeviewControl, UserAccess", "belongs to older versions of Excel");
-        l.Refuses("PublishedDoc, PublishedDocs, PublishObject, PublishObjects, Research, ServerViewableItems", "is not done here");
-        l.Add(AllowEditRangesObject.Described, AllowEditRangeObject.Described, UserAccessListObject.Described, CustomViewsObject.Described, CustomViewObject.Described);
+        l.Refuses("PublishedDoc, PublishedDocs, Research, ServerViewableItems", "is not done here");
+        l.Add(AllowEditRangesObject.Described, AllowEditRangeObject.Described, UserAccessListObject.Described, PublishObjectsObject.Described, PublishObjectObject.Described, CustomViewsObject.Described, CustomViewObject.Described);
     }
 }
