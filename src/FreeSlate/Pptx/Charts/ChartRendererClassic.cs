@@ -18,8 +18,8 @@ public sealed partial class ChartRenderer
     /// <summary>Whether the chart is of such a kind.</summary>
     bool Classic => ex == null;
 
-    /// <summary>Whether a legend has lines and bars: the keys of the bars are then as wide as those of the lines (measured: 19.2 x 4.94 pt).</summary>
-    bool KeysBesideLines(List<LegendEntry> entries) => Classic && entries.Any(e => e.LineKey) && entries.Any(e => !e.LineKey && !e.MarkerOnly && !e.Circle);
+    /// <summary>Whether a legend has lines and others: the keys of bars are then as wide as those of the lines, and signs alone stand in their middle (measured: 19.2 x 4.94 pt).</summary>
+    bool KeysBesideLines(List<LegendEntry> entries) => Classic && entries.Any(e => e.LineKey) && entries.Any(e => !e.LineKey && !e.Circle);
 
     /// <summary>Whether the values of a group, or its x, stand on an axis of powers.</summary>
     bool OnPowers(ChartGroup group, bool alongX) =>

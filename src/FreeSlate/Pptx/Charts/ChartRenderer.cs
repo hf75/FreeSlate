@@ -151,6 +151,9 @@ public sealed partial class ChartRenderer(SlideContext slide, SvgPaint paint, Te
 
         /// <summary>Where the room the legend takes lies.</summary>
         public Box Space => Room ?? Box;
+
+        /// <summary>Whether a legend in the corner is so tall that the plot stands beside it and not below.</summary>
+        public bool Beside { get; set; }
     }
 
     sealed class AxisLayout
@@ -236,14 +239,24 @@ public sealed partial class ChartRenderer(SlideContext slide, SvgPaint paint, Te
         /// <summary>How the labels of an Office 2016 chart's category axis fit (see ExLabels).</summary>
         public ExLabelMode ExMode { get; set; }
 
+        /// <summary>The categories its values are places among, where points stand on such ones (see <see cref="PointsOnNames"/>).</summary>
+        public AxisLayout? Among { get; init; }
+
         /// <summary>The place of a value, which may lie beyond the ends of the axis.</summary>
-        public double Map(double value) => Math.Clamp(Start + Scale.Fraction(value) * (End - Start), -1e5, 1e5);
+        public double Map(double value) => Among is { } names ? names.PlaceOf(value) : Math.Clamp(Start + Scale.Fraction(value) * (End - Start), -1e5, 1e5);
+
+        /// <summary>Where a point stands among categories: at that of its number, the first at 1, or of its day.</summary>
+        double PlaceOf(double x)
+        {
+            var place = Groups.Select(g => g.DatePlace).FirstOrDefault(p => p != null) is { } day ? day(x) : x - 1;
+            return Math.Clamp(Between ? Boundary(place + 0.5) : Mark(place), -1e5, 1e5);
+        }
 
         /// <summary>A place on the axis, that beyond at its end.</summary>
         public double Held(double place) => Math.Clamp(place, Math.Min(Start, End), Math.Max(Start, End));
 
         /// <summary>Whether a value lies between the ends of the axis.</summary>
-        public bool Holds(double value) => Scale.Fraction(value) is >= -1e-9 and <= 1 + 1e-9;
+        public bool Holds(double value) => Among != null ? Math.Abs(Held(Map(value)) - Map(value)) < 1e-6 : Scale.Fraction(value) is >= -1e-9 and <= 1 + 1e-9;
 
         /// <summary>Category boundary <paramref name="i"/> (0 … n) along the axis.</summary>
         public double Boundary(double i) => Start + (i + Lead) * (End - Start) / Math.Max(1, Slots);
@@ -330,6 +343,9 @@ public sealed partial class ChartRenderer(SlideContext slide, SvgPaint paint, Te
                     case "t": top = legend.Space.Bottom; break;
                     case "l": left = legend.Space.Right; break;
                     case "r": right = legend.Space.X; break;
+                    case "tr" when legend.Beside:
+                        (right, top) = (legend.Space.X, top + EdgeGap);
+                        break;
                     case "tr":
                         // Next to a corner legend the plot area starts 5 pt below it and ends 17 pt above the bottom.
                         right = legend.Space.X;
@@ -372,6 +388,14 @@ public sealed partial class ChartRenderer(SlideContext slide, SvgPaint paint, Te
                 legend = banded;
             }
             body.Append(Grounded(threeD, solidGround ?? PlotBox(outer, square: false)));
+        }
+        if (Mixed && axisGroups.Count + radars.Count + pies.Count > 0)
+        {
+            if (pies.Count > 0)
+                outer = WithPies(outer);
+            if (axisGroups.Count == 0)
+                body.Append(Rounds(outer));
+            (radars, pies) = ([], []);
         }
         if (axisGroups.Count > 0)
             body.Append(AxisChart(axisGroups, outer, legend, title));
@@ -1397,7 +1421,7 @@ public sealed partial class ChartRenderer(SlideContext slide, SvgPaint paint, Te
             }
             // Pies list their first series' points whatever series follow it (docx/external/libreoffice/
             // writerfilter-dmapper/layout-in-cell-2: a 3D pie of two series, the second empty, lists its categories).
-            if (Varied(group) && group.Series.Count > 0)
+            if (Varied(group) && group.Series.Count > 0 && !Mixed)
             {
                 var series = group.Series[0];
                 for (var i = 0; i < series.Values.Count; i++, index++)
@@ -1407,7 +1431,8 @@ public sealed partial class ChartRenderer(SlideContext slide, SvgPaint paint, Te
                 }
                 continue;
             }
-            var list = group.Series.Select((s, k) => (s, k)).ToList();
+            // Beside others a pie is listed by the name of the series it shows, and rings by those of all.
+            var list = group.Series.Take(Mixed && group is { IsPie: true, Type: not "doughnutChart" } ? 1 : int.MaxValue).Select((s, k) => (s, k)).ToList();
             // Bars side by side, and stacked columns, lines and areas in a legend at the side, list their series in their
             // visual order (measured in all three programs on 36 kinds, and with LibreOffice's stacked-non-stacked-mix-y-axis, Series 3, 2, 1 at the right).
             if (SeenUpward(group) && (!group.Stacked || (ChartModel.Val(element, "legendPos") ?? "r") is "r" or "l"))
@@ -1590,7 +1615,10 @@ public sealed partial class ChartRenderer(SlideContext slide, SvgPaint paint, Te
             high += i < whole ? row : single;
         }
         var wide = Math.Min(entries.Max(e => LegendWidth(e, style, key)) + 2 * VerticalLegendPadding, most) + VerticalLegendExtra;
-        return new Box(layout.Position == "l" ? EdgeGap : width - EdgeGap - wide, layout.Position == "tr" ? top + EdgeGap : top + (height - top - high) / 2, wide, high);
+        // One in the corner that takes more than a third of the height has the plot beside it, and both stand 6 pt lower (measured in Excel on the heights of 64 charts that change it).
+        layout.Beside = layout.Position == "tr" && Classic && high > (height - top - EdgeGap) / 3;
+        return new Box(layout.Position == "l" ? EdgeGap : width - EdgeGap - wide,
+            layout.Position == "tr" ? top + (layout.Beside ? 2 : 1) * EdgeGap : top + (height - top - high) / 2, wide, high);
     }
 
     /// <summary>
@@ -1929,17 +1957,19 @@ public sealed partial class ChartRenderer(SlideContext slide, SvgPaint paint, Te
         }
         foreach (var layout in axes)
             layout.Side = LabelSide(layout, axes);
+        var onNames = PointsOnNames(groups, axes);
         foreach (var layout in axes.Where(a => !a.Axis.IsValue))
         {
             var crossing = axes.FirstOrDefault(a => a.Axis.Id == layout.Axis.CrossAxisId);
             layout.Between = crossing?.Axis.CrossBetween != "midCat";
-            var series = layout.Groups.SelectMany(g => g.Series).ToList();
+            var series = layout.Groups.Where(g => !g.IsScatter).SelectMany(g => g.Series).ToList();
             // As many categories as the series have values, more category names unseen (measured with docx/local/csx-*:
             // a line of 13 values with 15 cached categories at the 13 places of the columns beside it, its category axis
             // shown or not; LibreOffice's extras-layout/tdf138773).
             layout.Categories = series.Count == 0 ? 0 : series.Max(s => s.Values.Count > 0 ? s.Values.Count : s.Categories.Count);
             var withNames = series.FirstOrDefault(s => s.Categories.Count > 0);
             var (lead, ahead) = EmptyPeriods(layout);
+            ahead = Math.Max(ahead, AheadOfPoints(layout, onNames.Where(p => p.Value == layout).Select(p => p.Key)));
             layout.Labels = CategoryNames(layout.Axis, withNames, layout.Categories, ahead);
             (layout.Lead, layout.Ahead, layout.Categories) = (lead, ahead, layout.Categories + ahead);
             // Multi-level categories (catalog: chart.axes): the outer levels get rows of their own, every name
@@ -1963,7 +1993,8 @@ public sealed partial class ChartRenderer(SlideContext slide, SvgPaint paint, Te
         // primary one runs to 4500 for line values up to 3861, with the primary one deleted the secondary to 2500 for
         // columns up to 1925 and a line up to 1287, with both deleted the line on the columns' 0 to 2500; both shown,
         // each its own).
-        foreach (var direction in axes.Where(a => a.Axis.IsValue && a.Groups.All(g => !g.IsScatter)).GroupBy(a => a.Axis.Horizontal))
+        // So do those of points, whose second axis along the chart is seldom shown (measured: xlsx/print/k-mixed).
+        foreach (var direction in axes.Where(a => a.Axis.IsValue).GroupBy(a => a.Axis.Horizontal))
         {
             var pair = direction.ToList();
             if (pair.Count != 2 || pair.All(a => a.Visible))
@@ -2003,6 +2034,7 @@ public sealed partial class ChartRenderer(SlideContext slide, SvgPaint paint, Te
             outer = AboveTable(table, outer, untitled, lettered, placed);
 
         var plot = inner ?? outer;
+        var beneath = plot;
         // Bubbles measure against the smaller side of an automatic plot area with its labels and 6 pt around them, wherever this one is placed, or of the
         // box that one placed by hand is moved in (measured in Excel, titles of axes do not count in PowerPoint either: xlsx/print/c-placed).
         bubbleReference = ManualPlot() != null && placed is { } moved ? Math.Min(moved.W, moved.H) : Math.Min(room.W, room.H) + 2 * EdgeGap;
@@ -2015,6 +2047,9 @@ public sealed partial class ChartRenderer(SlideContext slide, SvgPaint paint, Te
             var next = ex != null
                 ? ExInnerPlot(outer, axes, legend is { Position: "t", Overlay: false })
                 : InnerPlot(outer, untitled, lettered, axes, plot, table, placed);
+            beneath = next;
+            if (Mixed)
+                next = SharedPlot(next, outer, axes);
             if (Math.Abs(next.W - plot.W) < 0.01 && Math.Abs(next.H - plot.H) < 0.01)
             {
                 plot = next;
@@ -2043,9 +2078,13 @@ public sealed partial class ChartRenderer(SlideContext slide, SvgPaint paint, Te
         var svg = new StringBuilder();
         // The outline of the plot area lies over the gridlines (measured: xlsx/print/c-outlines).
         string Ground(bool filled, bool lined) => Area(model.PlotArea?.Element(Ns.C + "spPr"), plot, snap: false, defaultFill: legacy != null ? LegacyPlotArea() : null, pixelOutline: PixelOutline.Within, filled: filled, lined: lined);
+        if (Mixed && Math.Min(outer.W, outer.H) is var side)
+            told = new Box(plot.X, plot.Y, side, side);
         svg.Append(Mark(ChartPartKind.PlotArea, Ground(true, !Classic) + Body(told ?? outer), plot));
         foreach (var layout in axes.Where(a => a.Visible || a.Axis.MajorGridlines != null))
             svg.Append(Gridlines(layout, axes, plot));
+        var net = Mixed && Nets is { Count: > 0 } nets ? Net(nets, inner != null ? outer : NetRoom(beneath, outer, axes)) : null;
+        svg.Append(net?.Lines);
         if (Classic)
             svg.Append(Ground(false, true));
 
@@ -2057,8 +2096,14 @@ public sealed partial class ChartRenderer(SlideContext slide, SvgPaint paint, Te
                 svg.Append(AxisLine(layout, axes, plot));
         }
 
-        foreach (var group in groups)
+        foreach (var group in Mixed ? model.Groups : groups)
         {
+            // Pies and nets are drawn in their turn among the others.
+            if (IsRound(group) && Mixed)
+            {
+                svg.Append(group.IsPie ? Shadowed(() => Pie(group, plot)) : net?.Series([group]));
+                continue;
+            }
             var categoryAxis = axes.FirstOrDefault(a => !a.Axis.IsValue && group.AxisIds.Contains(a.Axis.Id));
             var valueAxis = axes.FirstOrDefault(a => a.Axis.IsValue && group.AxisIds.Contains(a.Axis.Id) && a != categoryAxis);
             if (valueAxis == null)
@@ -2066,7 +2111,9 @@ public sealed partial class ChartRenderer(SlideContext slide, SvgPaint paint, Te
             SeriesFrame frame;
             if (group.IsScatter)
             {
-                var xAxis = axes.FirstOrDefault(a => a.Axis.IsValue && group.AxisIds.Contains(a.Axis.Id) && a.Axis.Horizontal);
+                var xAxis = onNames.TryGetValue(group, out var names)
+                    ? new AxisLayout { Axis = names.Axis, Groups = [group], Style = names.Style, Among = names, Start = names.Start, End = names.End }
+                    : axes.FirstOrDefault(a => a.Axis.IsValue && group.AxisIds.Contains(a.Axis.Id) && a.Axis.Horizontal);
                 var yAxis = axes.FirstOrDefault(a => a.Axis.IsValue && group.AxisIds.Contains(a.Axis.Id) && !a.Axis.Horizontal);
                 if (xAxis == null || yAxis == null)
                     continue;
@@ -2113,6 +2160,7 @@ public sealed partial class ChartRenderer(SlideContext slide, SvgPaint paint, Te
             var (left, right, top, bottom) = LabelEdges(layout, axes, plot);
             svg.Append(UnitLabelMarkup(layout, layout.Side switch { "l" => left, "r" => right, "t" => top, _ => bottom }, plot));
         }
+        svg.Append(net?.Axis);
         if (table != null)
             svg.Append(Mark(ChartPartKind.DataTable, DrawDataTable(table, plot)));
         foreach (var (layout, axisTitle) in titles)
@@ -4607,7 +4655,13 @@ public sealed partial class ChartRenderer(SlideContext slide, SvgPaint paint, Te
     /// labels, measured: the widest label plus 0.3056 s − 3.005 pt on either side and a line plus 0.3127 s − 5.248 pt
     /// above and below (s = label size), whatever the labels' positions.
     /// </summary>
-    string Radar(List<ChartGroup> groups, Box outer)
+    string Radar(List<ChartGroup> groups, Box outer) =>
+        Net(groups, outer) is { } net ? net.Ground + net.Lines + (Classic ? net.Frame : "") + net.Series(groups) + net.Axis : "";
+
+    /// <summary>What a net is drawn of: the ground of the plot area and its outline, the lines of its grid, its series, and its axis with the numbers and the names.</summary>
+    sealed record NetParts(string Ground, string Lines, string Frame, Func<IReadOnlyList<ChartGroup>, string> Series, string Axis);
+
+    NetParts? Net(List<ChartGroup> groups, Box outer)
     {
         var first = groups[0];
         var valueAxis = model.Axes.FirstOrDefault(a => a.IsValue && first.AxisIds.Contains(a.Id));
@@ -4615,7 +4669,7 @@ public sealed partial class ChartRenderer(SlideContext slide, SvgPaint paint, Te
         var all = groups.SelectMany(g => g.Series).ToList();
         var n = all.Count == 0 ? 0 : all.Max(s => Math.Max(s.Values.Count, s.Categories.Count));
         if (valueAxis == null || n == 0)
-            return "";
+            return null;
         var labels = CategoryNames(categoryAxis, all.Find(s => s.Categories.Count > 0), n);
         var categoryStyle = Style(categoryAxis?.TxPr, "categoryAxis");
         var value = new AxisLayout { Axis = valueAxis, Groups = groups, Style = Style(valueAxis.TxPr, "valueAxis") };
@@ -4669,7 +4723,7 @@ public sealed partial class ChartRenderer(SlideContext slide, SvgPaint paint, Te
         string Ground(bool filled, bool lined) => Area(model.PlotArea?.Element(Ns.C + "spPr"), new Box(cx - radius, cy - radius, 2 * radius, 2 * radius), snap: false, defaultFill: Classic && legacy != null ? LegacyPlotArea() : null, filled: filled, lined: lined);
         // With its names a net is told to begin where it does without them, as large as its room (measured in Excel).
         var whole = Math.Min(outer.W, outer.H) + (room != null ? 2 * EdgeGap : 0);
-        svg.Append(Mark(ChartPartKind.PlotArea, Ground(true, !Classic) + Body(new Box(square.X, square.Y, whole, whole)), square));
+        var ground = Mark(ChartPartKind.PlotArea, Ground(true, !Classic) + Body(new Box(square.X, square.Y, whole, whole)), square);
         foreach (var (element, minor) in new[] { (valueAxis.MinorGridlines, true), (valueAxis.MajorGridlines, false) })
         {
             if (element == null)
@@ -4682,13 +4736,13 @@ public sealed partial class ChartRenderer(SlideContext slide, SvgPaint paint, Te
                     svg.Append(Mark(Lines(minor), Polyline(Enumerable.Range(0, n).Select(i => At(i, r)).ToList(), outline, closed: true), valueAxis.Id));
             }
         }
-        if (Classic)
-            svg.Append(Ground(false, true));
+        var (grid, frame) = (svg.ToString(), Ground(false, true));
+        svg.Clear();
 
-        svg.Append(Shadowed(() =>
+        string Drawn(IReadOnlyList<ChartGroup> some) => Shadowed(() =>
         {
             var drawn = new StringBuilder();
-            foreach (var group in groups)
+            foreach (var group in some)
             {
                 foreach (var series in group.Series)
                 {
@@ -4736,7 +4790,7 @@ public sealed partial class ChartRenderer(SlideContext slide, SvgPaint paint, Te
                 }
             }
             return drawn.ToString();
-        }));
+        });
 
         if (!valueAxis.Deleted && AxisOutline(valueAxis) is { Visible: true } spokes)
         {
@@ -4783,7 +4837,7 @@ public sealed partial class ChartRenderer(SlideContext slide, SvgPaint paint, Te
             for (var i = 0; i < n; i++)
                 svg.Append(Mark(ChartPartKind.RadarLabels, NetName(wrapped[i], categoryStyle, At(i, radius * NetReach), Math.Sin(Angle(i)), Math.Cos(Angle(i))), PlaceOf(first)));
         }
-        return svg.ToString();
+        return new NetParts(ground, grid, frame, Drawn, svg.ToString());
     }
 
     /// <summary>A polyline (or polygon) with its vertices on the pixel grid like PowerPoint's chart lines.</summary>

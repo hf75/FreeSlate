@@ -1,0 +1,168 @@
+# Charts whose series change their kinds one after another, on first and second axes, and two kinds of one family.
+== a net on second axes
+data A1 "|Nord|Süd|Ost" "Q1|5|7|3" "Q2|8|3|6" "Q3|6|9|4" "Q4|9|4|8"
+chart Radar A1:D5
+chart-series 3 axis=2
+== a pie on second axes
+data A1 "|Nord|Süd|Ost" "Q1|5|7|3" "Q2|8|3|6" "Q3|6|9|4" "Q4|9|4|8"
+chart Pie A1:D5
+chart-series 3 axis=2
+== a ring on second axes
+data A1 "|Nord|Süd|Ost" "Q1|5|7|3" "Q2|8|3|6" "Q3|6|9|4" "Q4|9|4|8"
+chart Doughnut A1:D5
+chart-series 3 axis=2
+== a pie to columns, one by one
+data A1 "|Nord|Süd|Ost" "Q1|5|7|3" "Q2|8|3|6" "Q3|6|9|4" "Q4|9|4|8"
+chart Pie A1:D5
+chart-series 3 kind=Column
+chart-series 2 kind=Column
+chart-series 1 kind=Column
+== a net to columns, one by one
+data A1 "|Nord|Süd|Ost" "Q1|5|7|3" "Q2|8|3|6" "Q3|6|9|4" "Q4|9|4|8"
+chart Radar A1:D5
+chart-series 3 kind=Column
+chart-series 2 kind=Column
+chart-series 1 kind=Column
+== an area on second axes among columns
+data A1 "|Nord|Süd|Ost" "Q1|5|7|3" "Q2|8|3|6" "Q3|6|9|4" "Q4|9|4|8"
+chart Column A1:D5
+chart-series 3 axis=2
+chart-series 3 kind=Area
+== columns on second axes among lines
+data A1 "|Nord|Süd|Ost" "Q1|5|7|3" "Q2|8|3|6" "Q3|6|9|4" "Q4|9|4|8"
+chart Line A1:D5
+chart-series 3 axis=2
+chart-series 3 kind=Column
+== points among columns and back
+data A1 "|Nord|Süd|Ost" "Q1|5|7|3" "Q2|8|3|6" "Q3|6|9|4" "Q4|9|4|8"
+chart Column A1:D5
+chart-series 3 kind=Scatter
+chart-series 3 kind=Column
+== bars among columns and back
+data A1 "|Nord|Süd|Ost" "Q1|5|7|3" "Q2|8|3|6" "Q3|6|9|4" "Q4|9|4|8"
+chart Column A1:D5
+chart-series 3 kind=Bar
+chart-series 3 kind=Column
+== a net on the second axes of columns
+data A1 "|Nord|Süd|Ost" "Q1|5|7|3" "Q2|8|3|6" "Q3|6|9|4" "Q4|9|4|8"
+chart Column A1:D5
+chart-series 3 axis=2
+chart-series 3 kind=Radar
+== a pie on the second axes of columns
+data A1 "|Nord|Süd|Ost" "Q1|5|7|3" "Q2|8|3|6" "Q3|6|9|4" "Q4|9|4|8"
+chart Column A1:D5
+chart-series 3 axis=2
+chart-series 3 kind=Pie
+== points on the second axes of columns
+data A1 "|Nord|Süd|Ost" "Q1|5|7|3" "Q2|8|3|6" "Q3|6|9|4" "Q4|9|4|8"
+chart Column A1:D5
+chart-series 3 axis=2
+chart-series 3 kind=Scatter
+== bars on the second axes of columns
+data A1 "|Nord|Süd|Ost" "Q1|5|7|3" "Q2|8|3|6" "Q3|6|9|4" "Q4|9|4|8"
+chart Column A1:D5
+chart-series 3 axis=2
+chart-series 3 kind=Bar
+== two nets among columns
+data A1 "|Nord|Süd|Ost" "Q1|5|7|3" "Q2|8|3|6" "Q3|6|9|4" "Q4|9|4|8"
+chart Column A1:D5
+chart-series 3 kind=Radar
+chart-series 2 kind=RadarFilled
+== three pies of columns
+data A1 "|Nord|Süd|Ost" "Q1|5|7|3" "Q2|8|3|6" "Q3|6|9|4" "Q4|9|4|8"
+chart Column A1:D5
+chart-series 3 kind=Pie
+chart-series 2 kind=Doughnut
+chart-series 1 kind=PieOfPie
+== a ring and a pie among columns
+data A1 "|Nord|Süd|Ost" "Q1|5|7|3" "Q2|8|3|6" "Q3|6|9|4" "Q4|9|4|8"
+chart Column A1:D5
+chart-series 3 kind=Doughnut
+chart-series 2 kind=Pie
+== pies and rings
+data A1 "|Nord|Süd|Ost" "Q1|5|7|3" "Q2|8|3|6" "Q3|6|9|4" "Q4|9|4|8"
+chart Pie A1:D5
+chart-series 3 kind=Doughnut
+chart-series 2 kind=PieExploded
+== Column among prices
+data A1 "|Nord|Süd|Ost" "Q1|5|7|3" "Q2|8|3|6" "Q3|6|9|4" "Q4|9|4|8"
+chart StockHighLowClose A1:D5
+chart-series 3 kind=Column
+== Line among prices
+data A1 "|Nord|Süd|Ost" "Q1|5|7|3" "Q2|8|3|6" "Q3|6|9|4" "Q4|9|4|8"
+chart StockHighLowClose A1:D5
+chart-series 3 kind=Line
+== Area among prices
+data A1 "|Nord|Süd|Ost" "Q1|5|7|3" "Q2|8|3|6" "Q3|6|9|4" "Q4|9|4|8"
+chart StockHighLowClose A1:D5
+chart-series 3 kind=Area
+== Pie among prices
+data A1 "|Nord|Süd|Ost" "Q1|5|7|3" "Q2|8|3|6" "Q3|6|9|4" "Q4|9|4|8"
+chart StockHighLowClose A1:D5
+chart-series 3 kind=Pie
+== Radar among prices
+data A1 "|Nord|Süd|Ost" "Q1|5|7|3" "Q2|8|3|6" "Q3|6|9|4" "Q4|9|4|8"
+chart StockHighLowClose A1:D5
+chart-series 3 kind=Radar
+== Bar among prices
+data A1 "|Nord|Süd|Ost" "Q1|5|7|3" "Q2|8|3|6" "Q3|6|9|4" "Q4|9|4|8"
+chart StockHighLowClose A1:D5
+chart-series 3 kind=Bar
+== Scatter among prices
+data A1 "|Nord|Süd|Ost" "Q1|5|7|3" "Q2|8|3|6" "Q3|6|9|4" "Q4|9|4|8"
+chart StockHighLowClose A1:D5
+chart-series 3 kind=Scatter
+== ScatterSmooth within Scatter
+data A1 "|Nord|Süd|Ost" "Q1|5|7|3" "Q2|8|3|6" "Q3|6|9|4" "Q4|9|4|8"
+chart Scatter A1:D5
+chart-series 3 kind=ScatterSmooth
+== Scatter within ScatterLines
+data A1 "|Nord|Süd|Ost" "Q1|5|7|3" "Q2|8|3|6" "Q3|6|9|4" "Q4|9|4|8"
+chart ScatterLines A1:D5
+chart-series 3 kind=Scatter
+== ScatterSmooth within ScatterSmoothMarkers
+data A1 "|Nord|Süd|Ost" "Q1|5|7|3" "Q2|8|3|6" "Q3|6|9|4" "Q4|9|4|8"
+chart ScatterSmoothMarkers A1:D5
+chart-series 3 kind=ScatterSmooth
+== ScatterLinesMarkers within ScatterSmooth
+data A1 "|Nord|Süd|Ost" "Q1|5|7|3" "Q2|8|3|6" "Q3|6|9|4" "Q4|9|4|8"
+chart ScatterSmooth A1:D5
+chart-series 3 kind=ScatterLinesMarkers
+== LineMarkers within Line
+data A1 "|Nord|Süd|Ost" "Q1|5|7|3" "Q2|8|3|6" "Q3|6|9|4" "Q4|9|4|8"
+chart Line A1:D5
+chart-series 3 kind=LineMarkers
+== RadarMarkers within Radar
+data A1 "|Nord|Süd|Ost" "Q1|5|7|3" "Q2|8|3|6" "Q3|6|9|4" "Q4|9|4|8"
+chart Radar A1:D5
+chart-series 3 kind=RadarMarkers
+== BarOfPie within PieOfPie
+data A1 "|Nord|Süd|Ost" "Q1|5|7|3" "Q2|8|3|6" "Q3|6|9|4" "Q4|9|4|8"
+chart PieOfPie A1:D5
+chart-series 3 kind=BarOfPie
+== Doughnut within DoughnutExploded
+data A1 "|Nord|Süd|Ost" "Q1|5|7|3" "Q2|8|3|6" "Q3|6|9|4" "Q4|9|4|8"
+chart DoughnutExploded A1:D5
+chart-series 3 kind=Doughnut
+== Pie within PieExploded
+data A1 "|Nord|Süd|Ost" "Q1|5|7|3" "Q2|8|3|6" "Q3|6|9|4" "Q4|9|4|8"
+chart PieExploded A1:D5
+chart-series 3 kind=Pie
+== LineMarkersStacked within LineStacked
+data A1 "|Nord|Süd|Ost" "Q1|5|7|3" "Q2|8|3|6" "Q3|6|9|4" "Q4|9|4|8"
+chart LineStacked A1:D5
+chart-series 3 kind=LineMarkersStacked
+== ScatterLines within ScatterLinesMarkers
+data A1 "|Nord|Süd|Ost" "Q1|5|7|3" "Q2|8|3|6" "Q3|6|9|4" "Q4|9|4|8"
+chart ScatterLinesMarkers A1:D5
+chart-series 3 kind=ScatterLines
+== an exploded pie and back
+data A1 "|Nord|Süd|Ost" "Q1|5|7|3" "Q2|8|3|6" "Q3|6|9|4" "Q4|9|4|8"
+chart Pie A1:D5
+chart-series 3 kind=PieExploded
+chart-series 3 kind=Pie
+== columns stacked on second axes
+data A1 "|Nord|Süd|Ost" "Q1|5|7|3" "Q2|8|3|6" "Q3|6|9|4" "Q4|9|4|8"
+chart Column A1:D5
+chart-series 3 axis=2
+chart-series 3 kind=ColumnStacked

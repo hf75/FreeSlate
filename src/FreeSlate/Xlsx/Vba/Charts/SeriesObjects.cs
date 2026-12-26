@@ -125,21 +125,28 @@ sealed partial class SeriesObject(ChartObject chart, ChartSeries series) : Chart
         t.Property("BubbleSizes", o => o.Sizes, (o, value) => o.Show(SeriesPart.Sizes, value));
         t.TakesObjects("Values, XValues, BubbleSizes");
         t.Property("PlotOrder As Long", o => o.Place + 1, (o, value) => o.MoveTo(value.ToInt32() - 1));
-        t.Property("AxisGroup As XlAxisGroup", o => o.Series.OnSecondAxis ? 2 : 1, (o, value) => o.Series.OnSecondAxis = value.ToInt32() switch { 1 => false, 2 => true, _ => o.Series.OnSecondAxis });
+        t.Property("AxisGroup As XlAxisGroup", o => o.Series.OnSecondAxis ? 2 : 1, (o, value) => Combined(() => o.Series.OnSecondAxis = o.Holder.IsDeep ? throw ExcelErrors.CannotSet("AxisGroup", "Series") : value.ToInt32() switch { 1 => false, 2 => true, _ => o.Series.OnSecondAxis }));
         t.Property("ChartType As XlChartType", o => o.Number, (o, value) => o.Become(value));
         t.Method("ApplyCustomType(ChartType As XlChartType)", (o, a) => o.Become(a[0]));
-        t.Property("Type As Long", o => ChartGroupObject.TypeOf(o.Series.Kind), (o, value) => o.Series.Kind = ChartGroupObject.OfType(value.ToInt32()) ?? throw ExcelErrors.CannotSet("Type", "Series"));
+        t.Property("Type As Long", o => ChartGroupObject.ToldTypeOf(o.Series.Kind), (o, value) => o.Series.Kind = ChartGroupObject.OfType(value.ToInt32()) ?? throw ExcelErrors.CannotSet("Type", "Series"));
         t.Property("IsFiltered As Boolean", o => o.Series.Filtered, (o, value) => o.Series.Filtered = value.ToBoolean());
         t.Method("Points([Index]) As Object", (o, a) => PointsObject.Of(o, a));
         t.Get("PlotColorIndex As Long", o => o.Series.Index + 1);
 
         // How it is drawn.
-        DescribeMarks(t, o => o.HasSigns ? o.Series.Marker : MarkerSymbol.None, (o, v) => o.Series.Marker = v, o => o.HasSigns && o.Series.Marker == MarkerSymbol.Automatic ? AutomaticSize : o.Series.MarkerSize, (o, v) => o.Series.MarkerSize = v,
+        DescribeMarks(t, o => o.HasSigns ? o.Series.Marker : o.SetAside.GetValueOrDefault("Marker") as MarkerSymbol? ?? MarkerSymbol.None, (o, v) =>
+        {
+            // A filled net keeps it for the day it becomes one of lines.
+            if (o.Series.Kind == ChartKind.RadarFilled)
+                o.SetAside["Marker"] = v;
+            else
+                o.Series.Marker = v;
+        }, o => o.HasSigns && o.Series.Marker == MarkerSymbol.Automatic ? AutomaticSize : o.Series.MarkerSize, (o, v) => o.Series.MarkerSize = v,
             o => o.HasSigns || o.Series.Kind == ChartKind.RadarFilled ? o.MarkerPlaces : throw ExcelErrors.Failed(), o => o.Series.MarkerSaid);
         t.Property("Smooth As Boolean", o => IsLine(o.Series.Kind) && o.Series.Kind is not (ChartKind.Radar or ChartKind.RadarMarkers) || o.Series.Kind is >= ChartKind.Bubble and <= ChartKind.Bubble3D or >= ChartKind.Area and <= ChartKind.AreaPercent
             ? o.Series.Smooth : throw ExcelErrors.CannotGet("Smooth", "Series"), (o, value) => o.Series.Smooth = value.ToBoolean());
         t.Property("InvertIfNegative As Boolean", o => o.Series.InvertsNegative, (o, value) => o.Series.InvertsNegative = value.ToBoolean());
-        t.Property("Explosion As Long", o => o.Series.Explosion, (o, value) => o.Series.Explosion = value.ToInt32() is >= 0 and <= 400 and var percent ? percent : throw ExcelErrors.CannotSet("Explosion", "Series"));
+        t.Property("Explosion As Long", o => o.Series.Explosion, (o, value) => o.Series.Explosion = value.ToInt32() is >= 0 and <= 400 and var percent && o.IsOutermost ? percent : throw ExcelErrors.CannotSet("Explosion", "Series"));
         t.Property("BarShape As XlBarShape", o => ChartChoices.Shapes.Of(o.Body), (o, value) => o.Body = AxisObject.Known(ChartChoices.Shapes, value));
         t.Property("PictureType As XlChartPictureType", o => ChartChoices.Pictures.Of(o.Series.Look.PictureOptions.Layout), (o, value) =>
             o.Series.Look.LayPicture(ChartChoices.Pictures.Get(value, "PictureType", "Series"), o.Series.Look.PictureOptions.Unit));
@@ -318,6 +325,9 @@ sealed partial class SeriesObject(ChartObject chart, ChartSeries series) : Chart
     /// <summary>How large the signs of a line are that nobody gave one: Excel tells 9 (measured).</summary>
     internal const int AutomaticSize = 9;
 
+    /// <summary>Of rings only the outermost comes apart.</summary>
+    bool IsOutermost => Series.Kind is not (ChartKind.Doughnut or ChartKind.DoughnutExploded) || Chart.Groups.Any(g => g.Series is [.., var last] && last.Index == Series.Index);
+
     /// <summary>Whether it is drawn with a line that can have signs at its points.</summary>
     bool HasSigns => IsLine(Series.Kind);
 
@@ -349,14 +359,27 @@ sealed partial class SeriesObject(ChartObject chart, ChartSeries series) : Chart
             base.Clear();
     }
 
+    /// <summary>Does what kinds may forbid that cannot stand beside others.</summary>
+    internal static void Combined(Action change)
+    {
+        try
+        {
+            change();
+        }
+        catch (FreeSlate.Xlsx.Charts.UncombinedKindsException)
+        {
+            throw DrawingErrors.Uncombined();
+        }
+    }
+
     void Become(VbaValue number)
     {
         var (kind, shape) = ChartChoices.KindOf(number) ?? throw DrawingErrors.Failed();
-        // What cannot stand beside other kinds takes the whole chart along (measured: bubbles, charts in depth, surfaces).
-        if (Whole(kind) || Whole(Series.Kind))
+        // What cannot stand beside other kinds takes the whole chart along (measured: bubbles, charts in depth, surfaces); only of bubbles some can be balls.
+        if ((Whole(kind) || Whole(Series.Kind)) && !(kind is ChartKind.Bubble or ChartKind.Bubble3D && Series.Kind is ChartKind.Bubble or ChartKind.Bubble3D))
             Chart.Kind = kind;
         else
-            Series.Kind = kind;
+            Combined(() => Series.Kind = kind);
         static bool Whole(ChartKind kind) => ChartGroupObject.TypeOf(kind) is -4098 or -4099 or -4100 or -4101 or -4102 or -4103 || kind is ChartKind.Bubble or ChartKind.Bubble3D;
         if (shape is { } body)
             Series.Shape = body;

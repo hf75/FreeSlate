@@ -33,13 +33,13 @@ sealed partial class ChartGroupObject(ChartObject chart, int place) : ChartPiece
         {
             var second = value.ToInt32() switch { 1 => false, 2 => true, _ => throw ExcelErrors.CannotSet("AxisGroup", "ChartGroup") };
             foreach (var series in o.Group.Series.ToList())
-                series.OnSecondAxis = second;
+                SeriesObject.Combined(() => series.OnSecondAxis = second);
         });
         t.Method("SeriesCollection([Index]) As Object", (o, a) => SeriesSetObject.Of(o.Holder, a, false, o.Place));
         t.Method("CategoryCollection([Index]) As Object", (o, a) => CategoriesObject.Of(o, a, false));
         t.Method("FullCategoryCollection([Index]) As Object", (o, a) => CategoriesObject.Of(o, a, true));
-        t.Property("Type As Long", o => TypeOf(o.Group.Kind), (o, value) => o.Chart.Kind = OfType(value.ToInt32()) ?? throw ExcelErrors.CannotSet("Type", "ChartGroup"));
-        t.Property("SubType As Long", o => IsPercent(o.Group.Kind) ? 3 : IsStacked(o.Group.Kind) ? 2 : 1, (_, _) => throw ExcelErrors.CannotSet("SubType", "ChartGroup"));
+        t.Property("Type As Long", o => ToldTypeOf(o.Group.Kind), (o, value) => o.Chart.Kind = OfType(value.ToInt32()) ?? throw ExcelErrors.CannotSet("Type", "ChartGroup"));
+        t.Property("SubType As Long", o => SubTypeOf(o.Group.Kind), (_, _) => throw ExcelErrors.CannotSet("SubType", "ChartGroup"));
 
         // Columns, pies, rings, bubbles.
         // Excel keeps each of these for every sort of chart, as if it could become another: what the sort at hand has no use for is told as it was set (measured for twenty kinds).
@@ -148,6 +148,19 @@ sealed partial class ChartGroupObject(ChartObject chart, int place) : ChartPiece
     public static bool IsStacked(ChartKind kind) => kind is ChartKind.ColumnStacked or ChartKind.Column3DStacked or ChartKind.BarStacked or ChartKind.Bar3DStacked or ChartKind.LineStacked or ChartKind.LineMarkersStacked or ChartKind.AreaStacked or ChartKind.Area3DStacked;
 
     public static bool IsPercent(ChartKind kind) => kind is ChartKind.ColumnPercent or ChartKind.Column3DPercent or ChartKind.BarPercent or ChartKind.Bar3DPercent or ChartKind.LinePercent or ChartKind.LineMarkersPercent or ChartKind.AreaPercent or ChartKind.Area3DPercent;
+
+    /// <summary>The old numbers of what a sort of charts knows: side by side, stacked, shares of a hundred, one behind the other (measured for all kinds).</summary>
+    public static int SubTypeOf(ChartKind kind) => kind switch
+    {
+        ChartKind.Column3DDeep or ChartKind.ContourWireframe => 4,
+        ChartKind.Area3D or ChartKind.BarOfPie or ChartKind.Contour => 3,
+        ChartKind.Area3DPercent or ChartKind.PieOfPie or ChartKind.RadarFilled or ChartKind.Bubble or ChartKind.Bubble3D or ChartKind.SurfaceWireframe => 2,
+        ChartKind.Area3DStacked => 1,
+        _ => IsPercent(kind) ? 3 : IsStacked(kind) ? 2 : 1,
+    };
+
+    /// <summary>What macros are told of the sort of series: prices count as columns.</summary>
+    public static int ToldTypeOf(ChartKind kind) => Charts.ChartMarkup.IsStock(kind) ? 3 : TypeOf(kind);
 
     /// <summary>The old numbers of the sorts of charts, which name less than ChartType: xlColumn, xlLine, xlPie.</summary>
     public static int TypeOf(ChartKind kind) => kind switch

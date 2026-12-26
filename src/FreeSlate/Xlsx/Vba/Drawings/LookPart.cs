@@ -105,4 +105,11 @@ static class DrawingErrors
 
     /// <summary>The object has no such value now.</summary>
     public static VbaException Failed() => new(-2147467259, "Method failed.");
+
+    /// <summary>A chart of prices needs other series than there are.</summary>
+    public static VbaException Unpriced(ChartKind kind) => new(kind switch { ChartKind.StockHighLowClose => -1328086642, ChartKind.StockOpenHighLowClose => -1328086640, ChartKind.StockVolumeHighLowClose => -1328086641, _ => -1328086639 },
+        "To create this stock chart, arrange the data on your sheet in the order its parts have.");
+
+    /// <summary>A series cannot be of that kind, or stand on those axes, beside the others of its chart.</summary>
+    public static VbaException Uncombined() => new(-1328086636, "Some chart types cannot be combined with other chart types. Select a different chart type.");
 }

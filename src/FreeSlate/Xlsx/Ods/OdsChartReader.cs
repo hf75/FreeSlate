@@ -103,17 +103,18 @@ sealed class OdsChartReader
         }
         if (parts.Count == 0)
             return null;
+        // Areas one behind the other stand in the file from the front to the back.
+        if (parts.FindIndex(p => p.Class == "chart:area") is >= 0 and var front && parts.FindLastIndex(p => p.Class == "chart:area") is var back && !Yes(said, "stacked") && !Yes(said, "percentage") && !Yes(said, "three-dimensional")
+            && !parts.Exists(p => p.Class == "chart:area" && Style(p.Element).Chart is var own && (Yes(own, "stacked") || Yes(own, "percentage"))))
+            parts.Reverse(front, back - front + 1);
+        // Of several kinds the chart begins with one on the first axes, whose looks are read for them.
+        if (parts.Find(p => p.Class == kind) is not { Second: false } && parts.Find(p => !p.Second) is { } leading)
+            kind = leading.Class;
         var made = Kind(kind, said, parts.Where(p => p.Class == kind).ToList());
         if (made is >= ChartKind.StockHighLowClose and <= ChartKind.StockVolumeOpenHighLowClose && parts.Count != (made == ChartKind.StockHighLowClose ? 3 : 4))
             made = ChartKind.Line;
         var source = ChartSource.Of(sheet, parts.Select(p => new SeriesSource(p.Values, p.Name, p.Places, p.Sizes, p.Places == null ? CategoryKind.Texts : ChartSource.KindOf(sheet, p.Places))));
         var result = sheet.AddChart(made, source, (box.Left, box.Top, box.Width > 0 ? box.Width : 360, box.Height > 0 ? box.Height : 216));
-        Try(() => Whole(result, said, plot));
-        foreach (var (axis, of) in new[] { (Axis("x", false), result.CategoryAxis), (Axis("y", false), result.ValueAxis) })
-        {
-            if (of != null)
-                Try(() => Line(axis, of));
-        }
         var drawn = result.Series;
         for (var i = 0; i < drawn.Count && i < parts.Count; i++)
         {
@@ -128,6 +129,16 @@ sealed class OdsChartReader
                 if (part.Second)
                     series.OnSecondAxis = true;
             });
+        }
+        Try(() => Whole(result, said, plot));
+        foreach (var (axis, of) in new[] { (Axis("x", false), result.CategoryAxis), (Axis("y", false), result.ValueAxis) })
+        {
+            if (of != null)
+                Try(() => Line(axis, of));
+        }
+        for (var i = 0; i < drawn.Count && i < parts.Count; i++)
+        {
+            var (part, series) = (parts[i], drawn[i]);
             Try(() => Series(series, part));
         }
         if (parts.Exists(p => p.Second) && result.SecondValueAxis is { } beside)
@@ -172,8 +183,9 @@ sealed class OdsChartReader
                 }
             case "chart:bubble":
                 return ChartKind.Bubble;
+            // Excel tells filled nets by the fill of their series alone.
             case "chart:radar":
-                return marked ? ChartKind.RadarMarkers : ChartKind.Radar;
+                return parts.Exists(p => Style(p.Element).Graphic.GetValueOrDefault("fill") == "solid") ? ChartKind.RadarFilled : marked ? ChartKind.RadarMarkers : ChartKind.Radar;
             case "chart:filled-radar":
                 return ChartKind.RadarFilled;
             case "chart:surface":

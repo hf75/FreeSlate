@@ -32,6 +32,9 @@ public sealed partial class ChartAxis
 
     XElement Scaling => SheetSections.Child(Element, "scaling", Axis);
 
+    /// <summary>The groups of series that stand on the axis.</summary>
+    internal IEnumerable<ChartGroup> Groups => chart.Groups.Where(g => g.StandsOn(id));
+
     /// <summary>Whether the axis stands at the side of the chart, not beneath it.</summary>
     bool Upright => Val(Element, "axPos") is "l" or "r";
 
@@ -186,7 +189,7 @@ public sealed partial class ChartAxis
     }
 
     /// <summary>Puts an axis at the side across from where it stands.</summary>
-    static void Turn(XElement? axis)
+    internal static void Turn(XElement? axis)
     {
         if (axis != null)
             Set(axis, "axPos", Val(axis, "axPos") switch { "l" => "r", "r" => "l", "b" => "t", _ => "b" }, Axis);

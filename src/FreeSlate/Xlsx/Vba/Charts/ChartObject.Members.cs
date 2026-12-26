@@ -11,11 +11,11 @@ partial class ChartObject
     static void DescribeChart(VbaTypeBuilder<ChartObject> t)
     {
         // The kind and the data.
-        t.Property("ChartType As XlChartType", o => o.Chart.Series is [var leading, ..] && leading.Kind == o.Chart.Kind ? new SeriesObject(o, leading).Number : ChartChoices.NumberOf(o.Chart.Kind, ColumnShape.Box), (o, value) => o.Become(value, "ChartType"));
+        t.Property("ChartType As XlChartType", o => o.Chart.Groups.Count > 1 && !Charts.ChartMarkup.IsStock(o.Chart.Kind) ? ChartChoices.Combination : o.Chart.Series is [var leading, ..] && leading.Kind == o.Chart.Kind ? new SeriesObject(o, leading).Number : ChartChoices.NumberOf(o.Chart.Kind, ColumnShape.Box), (o, value) => o.Become(value, "ChartType"));
         t.Method("ApplyCustomType(ChartType As XlChartType, [TypeName])", (o, a) => o.Become(a[0], "ApplyCustomType"));
         t.Method("AutoFormat(Gallery As Long, [Format])", (o, a) => o.Chart.Kind = ChartGroupObject.OfType(a[0].ToInt32()) ?? ChartChoices.KindOf(a[0])?.Kind ?? throw ExcelErrors.MethodFailed("AutoFormat", "Chart"));
         t.Property("Type As Long", o => ChartGroupObject.TypeOf(o.Chart.Kind), (o, value) => o.Chart.Kind = ChartGroupObject.OfType(value.ToInt32()) ?? throw ExcelErrors.CannotSet("Type", "Chart"));
-        t.Property("SubType As Long", o => ChartGroupObject.IsPercent(o.Chart.Kind) ? 3 : ChartGroupObject.IsStacked(o.Chart.Kind) ? 2 : 1, (_, _) => throw ExcelErrors.CannotSet("SubType", "Chart"));
+        t.Property("SubType As Long", o => ChartGroupObject.SubTypeOf(o.Chart.Kind), (_, _) => throw ExcelErrors.CannotSet("SubType", "Chart"));
         t.Method("SetSourceData(Source As Range, [PlotBy])", (o, a) => o.Show(a.Range(0), ByRows(a, 1)));
         t.Property("PlotBy As XlRowCol", o => o.IsByRows ? 1 : 2, (o, value) =>
         {
@@ -60,7 +60,7 @@ partial class ChartObject
             (o, a, value) =>
             {
                 // A chart without series on second axes gets none, and says nothing of it (measured).
-                if (a.Whole(1, 1) != 2 || o.IsDeep || o.Chart.Groups.Any(g => g.OnSecondAxis))
+                if (a.Whole(1, 1) != 2 || o.Chart.SecondValueAxis != null)
                     ChartElements.ShowAxis(o.Chart, (AxisSort)a[0].ToInt32(), a.Whole(1, 1) == 2, value.ToBoolean());
             });
         t.Method("Axes([Type], [AxisGroup As XlAxisGroup = 1]) As Object", (o, a) => a.Has(0) ? AxesObject.Find(o, a[0].ToInt32(), a.Whole(1, 1)) : new AxesObject(o));
@@ -231,7 +231,15 @@ partial class ChartObject
     void Become(VbaValue number, string member)
     {
         var (kind, shape) = ChartChoices.KindOf(number) ?? throw (member == "ChartType" ? DrawingErrors.Failed() : ExcelErrors.MethodFailed(member, "Chart"));
-        Chart.Kind = kind;
+        try
+        {
+            Chart.Kind = kind;
+        }
+        catch (Exception e) when (e is InvalidOperationException or ArgumentException && Charts.ChartMarkup.IsStock(kind))
+        {
+            // Prices need as many series as they have parts, no more and no less.
+            throw DrawingErrors.Unpriced(kind);
+        }
         if (shape is not { } body)
             return;
         foreach (var series in Chart.Series)

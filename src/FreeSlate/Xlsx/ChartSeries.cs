@@ -130,11 +130,12 @@ public sealed partial class ChartSeries
 
     /// <summary>
     /// The kind of the series. Columns, lines, areas and points can stand in one chart; a stacked kind takes the other series
-    /// of its sort on the same axes with it.
+    /// of its sort on the same axes with it. Where a series cannot stand with the others on its axes, as a pie with columns, it goes to the other ones.
     /// </summary>
+    /// <exception cref="InvalidOperationException">A series of that kind can stand on neither axes beside the others.</exception>
     public ChartKind Kind
     {
-        get => Extended ? chart.Kind : KindOf(Group);
+        get => Extended ? chart.Kind : chart.KindOf(Group, Element);
         set
         {
             if (Filtered)
@@ -148,7 +149,11 @@ public sealed partial class ChartSeries
         }
     }
 
-    /// <summary>Whether the series stands on the second axes, the values' at the chart's far side.</summary>
+    /// <summary>
+    /// Whether the series stands on the second axes, the values' at the chart's far side. Where the last series of the first axes goes to the second, these become the first, as in Excel; an only series
+    /// stays where it is.
+    /// </summary>
+    /// <exception cref="InvalidOperationException">The series cannot share those axes with what stands on them.</exception>
     public bool OnSecondAxis
     {
         get => !Extended && ChartKinds.OnSecondAxis(chart, Group);

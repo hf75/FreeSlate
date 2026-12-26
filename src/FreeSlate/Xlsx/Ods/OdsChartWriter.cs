@@ -44,8 +44,8 @@ sealed class OdsChartWriter
         <= ChartKind.DoughnutExploded => "chart:ring",
         <= ChartKind.ScatterLinesMarkers => "chart:scatter",
         <= ChartKind.Bubble3D => "chart:bubble",
-        ChartKind.Radar or ChartKind.RadarMarkers => "chart:radar",
-        ChartKind.RadarFilled => "chart:filled-radar",
+        // Excel does not bear chart:filled-radar (it cannot save such a chart again): it tells the filled nets by the fill of their series, and writes them so itself.
+        ChartKind.Radar or ChartKind.RadarMarkers or ChartKind.RadarFilled => "chart:radar",
         <= ChartKind.StockVolumeOpenHighLowClose => "chart:stock",
         <= ChartKind.ContourWireframe => "chart:surface",
         _ => null,
@@ -71,17 +71,29 @@ sealed class OdsChartWriter
             body.Start("chart:legend").Attr("chart:legend-position", place switch { LegendPosition.Bottom => "bottom", LegendPosition.Top => "top", LegendPosition.Left => "start", LegendPosition.TopRight => "top-end", _ => "end" })
                 .Attr("chart:style-name", Style("", Area(chart.LegendLook, null, false), Font(chart.LegendText, 10))).End();
         }
-        var round = kind is >= ChartKind.Pie and <= ChartKind.DoughnutExploded;
+        static bool IsRound(ChartGroup group) => group.Kind is >= ChartKind.Pie and <= ChartKind.DoughnutExploded;
+        var round = groups.All(IsRound);
         body.Start("chart:plot-area").Attr("chart:style-name", Style("", Area(chart.PlotLook, null, false), ""));
-        var series = groups.SelectMany(g => g.Series.Select(s => (Group: g, Series: s))).ToList();
-        var points = kind is >= ChartKind.Scatter and <= ChartKind.Bubble3D;
+        // Areas one behind the other are written from the front to the back.
+        var series = groups.SelectMany(g => (g.Kind == ChartKind.Area ? g.Series.Reverse() : g.Series).Select(s => (Group: g, Series: s))).ToList();
+        // Pies among others stand on the other axes, which only say that they are there (measured: what Excel writes into .ods).
+        var first = groups.FirstOrDefault(g => !g.OnSecondAxis && (round || !IsRound(g))) ?? groups[0];
+        var points = first.Kind is >= ChartKind.Scatter and <= ChartKind.Bubble3D;
         Axis(body, "x", "primary-x", chart.CategoryAxis, points ? null : series.Select(s => Cells(s.Series.Categories)).FirstOrDefault(c => c != null), null);
         if (!round)
-            Axis(body, "y", "primary-y", chart.ValueAxis, null, groups[0]);
-        if (groups.FirstOrDefault(g => g.OnSecondAxis) is { } second)
-            Axis(body, "y", "secondary-y", chart.SecondValueAxis, null, second);
+            Axis(body, "y", "primary-y", chart.ValueAxis, null, first);
+        else
+            body.Start("chart:axis").Attr("chart:dimension", "y").Attr("chart:name", "primary-y").End();
+        bool IsSecond(ChartGroup group) => !round && (group.OnSecondAxis || IsRound(group));
+        if (groups.FirstOrDefault(IsSecond) is { } second)
+        {
+            if (IsRound(second))
+                body.Start("chart:axis").Attr("chart:dimension", "y").Attr("chart:name", "secondary-y").End();
+            else
+                Axis(body, "y", "secondary-y", chart.SecondValueAxis, null, second);
+        }
         foreach (var (group, one) in series)
-            Series(body, group, one, round);
+            Series(body, group, one, IsRound(group), IsSecond(group));
         body.Start("chart:wall").Attr("chart:style-name", Style("", Area(chart.PlotLook, null, false), "")).End();
         body.End().End().End();
 
@@ -157,7 +169,7 @@ sealed class OdsChartWriter
         body.End();
     }
 
-    void Series(Markup body, ChartGroup group, ChartSeries series, bool round)
+    void Series(Markup body, ChartGroup group, ChartSeries series, bool round, bool second)
     {
         var kind = group.Kind;
         var bubble = kind is ChartKind.Bubble or ChartKind.Bubble3D;
@@ -188,8 +200,8 @@ sealed class OdsChartWriter
             if (series.Smooth)
                 said.Append(" chart:interpolation=\"cubic-spline\"");
         }
-        if (group.Kind != chart.Groups[0].Kind)
-            said.Append($" chart:stacked=\"{Word(Says(kind, "Stacked"))}\" chart:percentage=\"{Word(Says(kind, "Percent"))}\"");
+        if (chart.Groups is { Count: > 1 } several && (kind != several[0].Kind || kind <= ChartKind.Bar3DPercent))
+            said.Append($" chart:stacked=\"{Word(Says(kind, "Stacked"))}\" chart:percentage=\"{Word(Says(kind, "Percent"))}\"{(kind <= ChartKind.Bar3DPercent ? $" chart:vertical=\"{Word(Horizontal(kind))}\"" : "")}");
         if (series.Labels is { } labels)
         {
             said.Append(" chart:data-label-number=\"").Append((labels.Value, labels.Percent) switch { (true, true) => "value-and-percentage", (_, true) => "percentage", (true, _) => "value", _ => "none" }).Append('"');
@@ -197,10 +209,10 @@ sealed class OdsChartWriter
         }
         if (round && series.Explosion > 0)
             said.Append($" chart:pie-offset=\"{series.Explosion.ToString(CultureInfo.InvariantCulture)}\"");
-        var look = lines ? (series.Look.Lined || kind != ChartKind.Scatter ? Line(series.Look, color) : " draw:stroke=\"none\"") + $" draw:fill=\"solid\" draw:fill-color=\"{OdsWriter.Hex(color)}\""
+        var look = lines ? (series.Look.Lined || kind != ChartKind.Scatter ? Line(series.Look, color) : " draw:stroke=\"none\"") + $" draw:fill=\"none\" draw:fill-color=\"{OdsWriter.Hex(color)}\""
             : Fill(series.Look, color) + (series.Look is { Lined: true, LineColor: not null } edged ? Line(edged, color) : " draw:stroke=\"none\"");
         body.Start("chart:series").Attr("chart:style-name", Style(said.ToString(), look, "")).Attr("chart:values-cell-range-address", values)
-            .Attr("chart:class", Class(kind)).Attr("chart:attached-axis", group.OnSecondAxis ? "secondary-y" : round ? null : "primary-y");
+            .Attr("chart:class", Class(kind)).Attr("chart:attached-axis", second ? "secondary-y" : "primary-y");
         if (Cells(series.NameFormula) is { } named)
             body.Attr("chart:label-cell-address", named);
         else if (series.Name.Length > 0)
@@ -235,7 +247,8 @@ sealed class OdsChartWriter
     {
         if (string.IsNullOrEmpty(reference) || Ranges(reference) is not { } ranges)
             return null;
-        return string.Join(" ", ranges.Select(r => OdsFormulaWriter.Address(r.Sheet, r.Range, absolute: true)));
+        // The sheet is named without a sign of fixed places, which Excel would take for a part of its name.
+        return string.Join(" ", ranges.Select(r => OdsFormulaWriter.Address(r.Sheet, r.Range, absolute: true)[1..].Replace(":$" + OdsFormulaWriter.Quoted(r.Sheet.Name) + ".", ":.", StringComparison.Ordinal)));
     }
 
     int Count(string? reference) => Ranges(reference ?? "") is { } ranges ? (int)Math.Min(ranges.Sum(r => r.Range.Count), int.MaxValue) : 0;

@@ -1,0 +1,341 @@
+# Series that go to the axes of others: whose settings stay, and what comes where nothing is left on the first axes.
+== all columns to second axes, one by one
+data A1 "|Nord|Süd|Ost" "Q1|5|7|3" "Q2|8|3|6" "Q3|6|9|4" "Q4|9|4|8"
+chart Column A1:D5
+chart-series 3 axis=2
+chart-series 2 axis=2
+chart-series 1 axis=2
+== all columns to second axes with scales and titles of their own
+data A1 "|Nord|Süd|Ost" "Q1|5|7|3" "Q2|8|3|6" "Q3|6|9|4" "Q4|9|4|8"
+chart Column A1:D5
+chart-series 3 axis=2
+chart-axis y min=-3 title=Eins
+chart-axis y2 min=-7 title=Zwei
+chart-series 2 axis=2
+chart-series 1 axis=2
+== columns take the gap of those they come from
+data A1 "|Nord|Süd|Ost" "Q1|5|7|3" "Q2|8|3|6" "Q3|6|9|4" "Q4|9|4|8"
+chart Column A1:D5
+chart-group 1 gap=50 overlap=10
+chart-series 3 axis=2
+chart-group 2 gap=120 overlap=20
+chart-series 2 axis=2
+== columns come back with their gap
+data A1 "|Nord|Süd|Ost" "Q1|5|7|3" "Q2|8|3|6" "Q3|6|9|4" "Q4|9|4|8"
+chart Column A1:D5
+chart-group 1 gap=50 overlap=10
+chart-series 3 axis=2
+chart-group 2 gap=120 overlap=20
+chart-series 3 axis=1
+== columns follow a line to its axes
+data A1 "|Nord|Süd|Ost" "Q1|5|7|3" "Q2|8|3|6" "Q3|6|9|4" "Q4|9|4|8"
+chart Column A1:D5
+chart-series 3 kind=Line axis=2
+chart-axis y2 min=-7
+chart-series 2 axis=2
+chart-series 1 axis=2
+== a line follows columns to their axes
+data A1 "|Nord|Süd|Ost" "Q1|5|7|3" "Q2|8|3|6" "Q3|6|9|4" "Q4|9|4|8"
+chart Column A1:D5
+chart-series 3 kind=Line
+chart-series 1 axis=2
+chart-series 2 axis=2
+chart-series 3 axis=2
+== an only series to second axes
+data A1 "|Nord" "Q1|5" "Q2|8" "Q3|6" "Q4|9"
+chart Column A1:B5
+chart-series 1 axis=2
+== points to second axes, all
+data A1 "|Nord|Süd" "1|5|7" "2|8|3" "3|6|9" "4|9|4"
+chart Scatter A1:C5
+chart-series 2 axis=2
+chart-series 1 axis=2
+== bubbles, one of them a ball
+data A1 "x|y|Größe" "1|5|7" "2|8|3" "3|6|9" "4|9|4"
+chart Bubble A1:C5
+chart-series 1 kind=Bubble3D
+== pies to columns, then all to the first axes
+data A1 "|Nord|Süd|Ost" "Q1|5|7|3" "Q2|8|3|6" "Q3|6|9|4" "Q4|9|4|8"
+chart Pie A1:D5
+chart-series 3 kind=Column
+chart-series 2 kind=Column
+chart-series 1 kind=Column
+chart-series 2 axis=1
+chart-series 3 axis=1
+== pies to columns, then the first to the others
+data A1 "|Nord|Süd|Ost" "Q1|5|7|3" "Q2|8|3|6" "Q3|6|9|4" "Q4|9|4|8"
+chart Pie A1:D5
+chart-series 3 kind=Column
+chart-series 2 kind=Column
+chart-series 1 kind=Column
+chart-series 1 axis=2
+== pies to columns, then one of them to the first
+data A1 "|Nord|Süd|Ost" "Q1|5|7|3" "Q2|8|3|6" "Q3|6|9|4" "Q4|9|4|8"
+chart Pie A1:D5
+chart-series 3 kind=Column
+chart-series 2 kind=Column
+chart-series 1 kind=Column
+chart-series 2 axis=1
+== the last pie away from columns
+data A1 "|Nord|Süd|Ost" "Q1|5|7|3" "Q2|8|3|6" "Q3|6|9|4" "Q4|9|4|8"
+chart Column A1:D5
+chart-series 3 kind=Pie
+chart-series 3 kind=Line
+== a pie among columns, the columns to it
+data A1 "|Nord|Süd|Ost" "Q1|5|7|3" "Q2|8|3|6" "Q3|6|9|4" "Q4|9|4|8"
+chart Column A1:D5
+chart-series 3 kind=Pie
+chart-series 1 kind=Pie
+chart-series 2 kind=Pie
+== a net among columns, the columns to it
+data A1 "|Nord|Süd|Ost" "Q1|5|7|3" "Q2|8|3|6" "Q3|6|9|4" "Q4|9|4|8"
+chart Column A1:D5
+chart-series 3 kind=Radar
+chart-series 1 kind=Radar
+chart-series 2 kind=Radar
+== columns taken away from a pie
+data A1 "|Nord|Süd|Ost" "Q1|5|7|3" "Q2|8|3|6" "Q3|6|9|4" "Q4|9|4|8"
+chart Column A1:D5
+chart-series 3 kind=Pie
+chart-remove 1
+chart-remove 1
+== the first of columns on two axes taken away
+data A1 "|Nord|Süd|Ost" "Q1|5|7|3" "Q2|8|3|6" "Q3|6|9|4" "Q4|9|4|8"
+chart Column A1:D5
+chart-series 2 axis=2
+chart-series 3 axis=2
+chart-axis y2 min=-7
+chart-remove 1
+== all columns to second axes with whole scales of their own
+data A1 "|Nord|Süd|Ost" "Q1|5|7|3" "Q2|8|3|6" "Q3|6|9|4" "Q4|9|4|8"
+chart Column A1:D5
+chart-series 3 axis=2
+chart-axis y min=-3 max=12 major=3 minor=1 format=0.0
+chart-axis y2 min=-8 max=32 major=8 minor=2 format=0.00 reversed=1
+chart-axis x2 visible=1 title=Oben
+chart-series 2 axis=2
+chart-series 1 axis=2
+== all columns to second axes, only the first with a scale
+data A1 "|Nord|Süd|Ost" "Q1|5|7|3" "Q2|8|3|6" "Q3|6|9|4" "Q4|9|4|8"
+chart Column A1:D5
+chart-series 2 axis=2
+chart-series 3 axis=2
+chart-axis y min=-3 max=12 major=3 minor=1 reversed=1
+chart-axis x reversed=1
+chart-series 1 axis=2
+== columns taken away from a net
+data A1 "|Nord|Süd|Ost" "Q1|5|7|3" "Q2|8|3|6" "Q3|6|9|4" "Q4|9|4|8"
+chart Column A1:D5
+chart-series 3 kind=Radar
+chart-remove 1
+chart-remove 1
+== columns taken away from bars
+data A1 "|Nord|Süd|Ost" "Q1|5|7|3" "Q2|8|3|6" "Q3|6|9|4" "Q4|9|4|8"
+chart Column A1:D5
+chart-series 3 kind=Bar
+chart-remove 1
+chart-remove 1
+== columns taken away from points
+data A1 "|Nord|Süd|Ost" "Q1|5|7|3" "Q2|8|3|6" "Q3|6|9|4" "Q4|9|4|8"
+chart Column A1:D5
+chart-series 3 kind=Scatter
+chart-remove 1
+chart-remove 1
+== columns become bars, one by one
+data A1 "|Nord|Süd|Ost" "Q1|5|7|3" "Q2|8|3|6" "Q3|6|9|4" "Q4|9|4|8"
+chart Column A1:D5
+chart-series 3 kind=Bar
+chart-series 2 kind=Bar
+chart-series 1 kind=Bar
+== columns become points, one by one
+data A1 "|Nord|Süd|Ost" "Q1|5|7|3" "Q2|8|3|6" "Q3|6|9|4" "Q4|9|4|8"
+chart Column A1:D5
+chart-series 3 kind=Scatter
+chart-series 2 kind=Scatter
+chart-series 1 kind=Scatter
+== columns become lines, one by one
+data A1 "|Nord|Süd|Ost" "Q1|5|7|3" "Q2|8|3|6" "Q3|6|9|4" "Q4|9|4|8"
+chart Column A1:D5
+chart-series 3 kind=LineMarkers
+chart-series 2 kind=LineMarkers
+chart-series 1 kind=LineMarkers
+== a second kind on second axes, whose kind the rest takes
+data A1 "|Nord|Süd|Ost" "Q1|5|7|3" "Q2|8|3|6" "Q3|6|9|4" "Q4|9|4|8"
+chart Column A1:D5
+chart-series 3 kind=Line axis=2
+chart-series 1 kind=Line
+chart-series 2 kind=Line
+== two bubbles, one of them a ball
+data A1 "x|y|Größe|z|Weite" "1|5|7|2|3" "2|8|3|4|4" "3|6|9|6|5" "4|9|4|3|6"
+chart Bubble A1:E5
+chart-series 2 kind=Bubble3D
+== two balls, one of them a bubble
+data A1 "x|y|Größe|z|Weite" "1|5|7|2|3" "2|8|3|4|4" "3|6|9|6|5" "4|9|4|3|6"
+chart Bubble3D A1:E5
+chart-series 1 kind=Bubble
+== pies become points, one by one
+data A1 "|Nord|Süd|Ost" "Q1|5|7|3" "Q2|8|3|6" "Q3|6|9|4" "Q4|9|4|8"
+chart Pie A1:D5
+chart-series 3 kind=Scatter
+chart-series 2 kind=Scatter
+chart-series 1 kind=Scatter
+== pies become nets, one by one
+data A1 "|Nord|Süd|Ost" "Q1|5|7|3" "Q2|8|3|6" "Q3|6|9|4" "Q4|9|4|8"
+chart Pie A1:D5
+chart-series 3 kind=Radar
+chart-series 2 kind=Radar
+chart-series 1 kind=Radar
+== pies become bars, one by one
+data A1 "|Nord|Süd|Ost" "Q1|5|7|3" "Q2|8|3|6" "Q3|6|9|4" "Q4|9|4|8"
+chart Pie A1:D5
+chart-series 3 kind=Bar
+chart-series 2 kind=Bar
+chart-series 1 kind=Bar
+== points of their own axes to those of columns
+data A1 "|Nord|Süd|Ost" "Q1|5|7|3" "Q2|8|3|6" "Q3|6|9|4" "Q4|9|4|8"
+chart Column A1:D5
+chart-series 3 kind=Scatter
+chart-series 3 axis=1
+== points to the axes of columns and back
+data A1 "|Nord|Süd|Ost" "Q1|5|7|3" "Q2|8|3|6" "Q3|6|9|4" "Q4|9|4|8"
+chart Column A1:D5
+chart-series 3 kind=Scatter
+chart-series 3 axis=1
+chart-series 3 axis=2
+== columns to the axes of points
+data A1 "|Nord|Süd|Ost" "Q1|5|7|3" "Q2|8|3|6" "Q3|6|9|4" "Q4|9|4|8"
+chart Column A1:D5
+chart-series 3 kind=Scatter
+chart-series 2 axis=2
+== one of the points to second axes
+data A1 "|Nord|Süd|Ost" "Q1|5|7|3" "Q2|8|3|6" "Q3|6|9|4" "Q4|9|4|8"
+chart Scatter A1:D5
+chart-series 3 axis=2
+== a column of points on its own axes comes to them
+data A1 "|Nord|Süd|Ost" "Q1|5|7|3" "Q2|8|3|6" "Q3|6|9|4" "Q4|9|4|8"
+chart Scatter A1:D5
+chart-series 3 kind=Column
+chart-series 3 axis=1
+== points of a chart of points come to a column
+data A1 "|Nord|Süd|Ost" "Q1|5|7|3" "Q2|8|3|6" "Q3|6|9|4" "Q4|9|4|8"
+chart Scatter A1:D5
+chart-series 3 kind=Column
+chart-series 2 axis=2
+== points that went to columns come back to their axes
+data A1 "|Nord|Süd|Ost" "Q1|5|7|3" "Q2|8|3|6" "Q3|6|9|4" "Q4|9|4|8"
+chart Column A1:D5
+chart-series 3 kind=Scatter
+chart-series 2 kind=Scatter
+chart-series 2 axis=1
+chart-series 1 axis=2
+== a line on second axes of columns becomes points
+data A1 "|Nord|Süd|Ost" "Q1|5|7|3" "Q2|8|3|6" "Q3|6|9|4" "Q4|9|4|8"
+chart Column A1:D5
+chart-series 3 kind=Line axis=2
+chart-series 2 kind=Line axis=2
+chart-series 3 kind=Scatter
+== points with columns before them and a line on the other axes
+data A1 "|Nord|Süd|Ost" "Q1|5|7|3" "Q2|8|3|6" "Q3|6|9|4" "Q4|9|4|8"
+chart Column A1:D5
+chart-series 3 kind=Line axis=2
+chart-series 2 kind=Scatter
+== points with columns before them and a pie on the other axes
+data A1 "|Nord|Süd|Ost" "Q1|5|7|3" "Q2|8|3|6" "Q3|6|9|4" "Q4|9|4|8"
+chart Column A1:D5
+chart-series 3 kind=Pie
+chart-series 2 kind=Scatter
+== points with columns before them and a net on the other axes
+data A1 "|Nord|Süd|Ost" "Q1|5|7|3" "Q2|8|3|6" "Q3|6|9|4" "Q4|9|4|8"
+chart Column A1:D5
+chart-series 3 kind=Radar
+chart-series 2 kind=Scatter
+== an only line on second axes becomes points
+data A1 "|Nord|Süd|Ost" "Q1|5|7|3" "Q2|8|3|6" "Q3|6|9|4" "Q4|9|4|8"
+chart Column A1:D5
+chart-series 3 kind=Line axis=2
+chart-series 3 kind=Scatter
+== an only column on second axes comes to points
+data A1 "|Nord|Süd|Ost" "Q1|5|7|3" "Q2|8|3|6" "Q3|6|9|4" "Q4|9|4|8"
+chart Scatter A1:D5
+chart-series 3 axis=2
+chart-series 3 kind=Column
+chart-series 3 axis=1
+== points go to a line on second axes
+data A1 "|Nord|Süd|Ost" "Q1|5|7|3" "Q2|8|3|6" "Q3|6|9|4" "Q4|9|4|8"
+chart Scatter A1:D5
+chart-series 3 axis=2
+chart-series 3 kind=Line
+chart-series 2 axis=2
+== an area becomes points with lines on second axes
+data A1 "|Nord|Süd|Ost|West" "Q1|5|7|3|4" "Q2|8|3|6|2" "Q3|6|9|4|7" "Q4|9|4|8|5"
+chart Area A1:E5
+chart-series 3 kind=Line axis=2
+chart-series 4 kind=Line axis=2
+chart-series 1 kind=Scatter
+chart-series 3 kind=Scatter
+chart-series 4 kind=Scatter
+== pies and columns, one of which becomes points
+data A1 "|Nord|Süd|Ost|West" "Q1|5|7|3|4" "Q2|8|3|6|2" "Q3|6|9|4|7" "Q4|9|4|8|5"
+chart Pie A1:E5
+chart-series 3 kind=Column
+chart-series 4 kind=Column
+chart-series 4 kind=Scatter
+chart-series 3 kind=Scatter
+== an area becomes points, and the first of two lines on second axes
+data A1 "|Nord|Süd|Ost|West" "Q1|5|7|3|4" "Q2|8|3|6|2" "Q3|6|9|4|7" "Q4|9|4|8|5"
+chart Area A1:E5
+chart-series 3 kind=Line axis=2
+chart-series 4 kind=Line axis=2
+chart-series 1 kind=Scatter
+chart-series 3 kind=Scatter
+== two columns become points among points on second axes
+data A1 "|Nord|Süd|Ost|West" "Q1|5|7|3|4" "Q2|8|3|6|2" "Q3|6|9|4|7" "Q4|9|4|8|5"
+chart Column A1:E5
+chart-series 4 kind=Scatter
+chart-series 3 kind=Scatter
+chart-series 2 kind=ScatterSmooth
+== columns on both axes become points one by one
+data A1 "|Nord|Süd|Ost|West" "Q1|5|7|3|4" "Q2|8|3|6|2" "Q3|6|9|4|7" "Q4|9|4|8|5"
+chart Column A1:E5
+chart-series 3 axis=2
+chart-series 4 axis=2
+chart-series 4 kind=Scatter
+chart-series 3 kind=Scatter
+chart-series 2 kind=Scatter
+== a line of points on both axes
+data A1 "|Nord|Süd|Ost|West" "Q1|5|7|3|4" "Q2|8|3|6|2" "Q3|6|9|4|7" "Q4|9|4|8|5"
+chart Scatter A1:E5
+chart-series 3 axis=2
+chart-series 4 axis=2
+chart-series 4 kind=Line
+chart-series 3 kind=Line
+chart-series 3 kind=Scatter
+== a column among points and back
+data A1 "|Nord|Süd|Ost" "Q1|5|7|3" "Q2|8|3|6" "Q3|6|9|4" "Q4|9|4|8"
+chart Scatter A1:D5
+chart-series 3 kind=Column
+chart-series 3 kind=Scatter
+== points with columns before them and a bar on the other axes
+data A1 "|Nord|Süd|Ost" "Q1|5|7|3" "Q2|8|3|6" "Q3|6|9|4" "Q4|9|4|8"
+chart Column A1:D5
+chart-series 3 kind=Bar
+chart-series 2 kind=Scatter
+== a bar with columns before it and points on the other axes
+data A1 "|Nord|Süd|Ost" "Q1|5|7|3" "Q2|8|3|6" "Q3|6|9|4" "Q4|9|4|8"
+chart Column A1:D5
+chart-series 3 kind=Scatter
+chart-series 2 kind=Bar
+== points to the axes of bars
+data A1 "|Nord|Süd|Ost" "Q1|5|7|3" "Q2|8|3|6" "Q3|6|9|4" "Q4|9|4|8"
+chart Bar A1:D5
+chart-series 3 kind=Scatter
+chart-series 3 axis=1
+== columns among points on both axes
+data A1 "|Nord|Süd|Ost|West" "Q1|5|7|3|4" "Q2|8|3|6|2" "Q3|6|9|4|7" "Q4|9|4|8|5"
+chart Scatter A1:E5
+chart-series 3 axis=2
+chart-series 4 axis=2
+chart-series 4 kind=Column
+chart-series 1 kind=Column
+chart-series 1 axis=2
+chart-series 4 axis=1

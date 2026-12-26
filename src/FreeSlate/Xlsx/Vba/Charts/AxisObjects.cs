@@ -41,17 +41,22 @@ sealed class AxesObject(ChartObject chart) : SheetPart(chart.Sheet)
     };
 
     /// <summary>Whether macros see the axis: the names around a net are none (measured).</summary>
-    public static bool Has(Chart chart, AxisSort sort, bool second) => Of(chart, sort, second) is { Visible: true } && !(sort == AxisSort.Category && chart.Groups.Any(g => g.OnSecondAxis == second && g.Kind is >= ChartKind.Radar and <= ChartKind.RadarFilled));
+    public static bool Has(Chart chart, AxisSort sort, bool second) => Of(chart, sort, second) is { Visible: true } axis && !(sort == AxisSort.Category && IsOfNet(axis));
+
+    /// <summary>Whether an axis is one of a net.</summary>
+    public static bool IsOfNet(ChartAxis axis) => axis.Groups.Any(g => g.Kind is >= ChartKind.Radar and <= ChartKind.RadarFilled);
 
     /// <summary>
     /// What a chart gives for "Axes(xlValue)": of its first axes also those that are not shown, and a pie gives three that raise an error at whatever is asked of them; on the second side only those it
-    /// shows (measured).
+    /// shows, the names around a net, and those of pies (measured).
     /// </summary>
     public static AxisObject Find(ChartObject chart, int type, int group)
     {
-        var bare = chart.Chart.CategoryAxis == null && chart.Chart.ValueAxis == null;
-        if (type is >= 1 and <= 3 && (group == 1 && (bare || Of(chart.Chart, (AxisSort)type, false) != null) || group == 2 && Has(chart.Chart, (AxisSort)type, true)))
-            return new AxisObject(chart, (AxisSort)type, group == 2);
+        var second = group == 2;
+        var axis = type is >= 1 and <= 3 ? Of(chart.Chart, (AxisSort)type, second) : null;
+        var bare = Of(chart.Chart, AxisSort.Category, second) == null && Of(chart.Chart, AxisSort.Value, second) == null && (!second || chart.Chart.Groups.Any(g => g.OnSecondAxis));
+        if (type is >= 1 and <= 3 && group is 1 or 2 && (bare && (!second || type < 3) || axis != null && (!second || axis.Visible)))
+            return new AxisObject(chart, (AxisSort)type, second);
         throw type == 3 && group == 1 ? ExcelErrors.Invalid() : DrawingErrors.Failed();
     }
 
@@ -230,7 +235,7 @@ sealed class AxisObject(ChartObject chart, AxisSort sort, bool second) : ChartPi
     public ChartAxis Axis => AxesObject.Of(Chart, sort, second) ?? throw ExcelErrors.Failed();
 
     /// <summary>Whether it is one of a net, which take no title.</summary>
-    bool IsOfNet => Chart.Groups.Any(g => g.OnSecondAxis == second && g.Kind is >= ChartKind.Radar and <= ChartKind.RadarFilled);
+    bool IsOfNet => AxesObject.Of(Chart, sort, second) is { } axis && AxesObject.IsOfNet(axis);
 
     /// <summary>A pie gives axes that raise an error at whatever is asked of them but their title; of those a chart does not show, and of the names around a net, the lines and the labels do.</summary>
     internal override void Reach(VbaTypeMember member)

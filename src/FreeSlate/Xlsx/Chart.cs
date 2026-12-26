@@ -140,9 +140,10 @@ public sealed partial class Chart
     }
 
     /// <summary>The kind of a group of series; that of a group without any is the one the chart had last.</summary>
-    internal ChartKind KindOf(XElement group)
+    /// <param name="series">The one of its series to tell the kind of; null for that of the group.</param>
+    internal ChartKind KindOf(XElement group, XElement? series = null)
     {
-        var said = ChartXml.KindOf(group, !Sheet.Workbook.Office2007);
+        var said = ChartXml.KindOf(group, series, !Sheet.Workbook.Office2007);
         return !ChartSeries.In(group).Any() && Sheet.Workbook.EmptyCharts.TryGetValue(Part, out var known) && known.Said == said ? known.Kind : said;
     }
 
@@ -537,8 +538,8 @@ public sealed partial class Chart
         var groups = Plot.Elements().Where(e => ChartXml.Groups.Contains(e.Name.LocalName) && e.Element(C + "axId") != null).ToList();
         if (groups.Count == 0)
             return null;
-        var first = groups[0].Elements(C + "axId").Select(e => (string?)e.Attribute("val")).ToList();
-        var ids = second ? groups.Select(g => g.Elements(C + "axId").Select(e => (string?)e.Attribute("val")).ToList()).FirstOrDefault(g => g.Count > 0 && !first.Contains(g[0])) : first;
+        var ids = ChartKinds.PairsOf(this) is [var first, var other, ..] ? second ? other : first
+            : groups.Find(g => ChartKinds.OnSecondAxis(this, g) == second)?.Elements(C + "axId").Select(e => (string?)e.Attribute("val") ?? "").ToList();
         return ids == null || ids.Count < 2 ? null : Plot.Elements().FirstOrDefault(e => e.Name.LocalName.EndsWith("Ax", StringComparison.Ordinal) && Val(e, "axId") == ids[values ? 1 : 0]);
     }
 
@@ -596,6 +597,8 @@ public sealed partial class ChartGroup
     public IReadOnlyList<ChartSeries> Series => Extended ? chart.Series : [.. element.Elements(C + "ser").Select(s => new ChartSeries(chart, s))];
 
     public bool OnSecondAxis => !Extended && ChartKinds.OnSecondAxis(chart, element);
+
+    internal bool StandsOn(string axis) => !Extended && element.Elements(C + "axId").Any(a => (string?)a.Attribute("val") == axis);
 
     int? Whole(string name) => (int?)Number(element, name);
 

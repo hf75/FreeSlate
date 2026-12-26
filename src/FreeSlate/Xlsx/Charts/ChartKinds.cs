@@ -5,6 +5,9 @@ namespace FreeSlate.Xlsx.Charts;
 
 using static ChartXml;
 
+/// <summary>A series cannot be of a kind beside those of its chart.</summary>
+sealed class UncombinedKindsException(ChartKind kind) : InvalidOperationException($"Some chart types cannot be combined with other chart types: {kind}.");
+
 /// <summary>Series that go from one kind of chart to another, and from one pair of axes to the other.</summary>
 static class ChartKinds
 {
@@ -12,22 +15,107 @@ static class ChartKinds
 
     static List<string> AxesOf(XElement group) => [.. group.Elements(C + "axId").Select(e => (string?)e.Attribute("val") ?? "")];
 
-    public static bool OnSecondAxis(Chart chart, XElement group) => AxesOf(group) is [var own, ..] && GroupsOf(chart).Select(AxesOf).FirstOrDefault(a => a.Count > 0) is { } first && !first.Contains(own);
+    /// <summary>
+    /// Where a group of series stands, noted while a chart is worked on. A file tells it by the order of the axes, and nothing of pies, which have none: columns put among pies stand on the second axes, but on the first once the
+    /// workbook was opened again, and the pies on the second (measured in Excel).
+    /// </summary>
+    sealed record Place(bool Second);
+
+    public static bool OnSecondAxis(Chart chart, XElement group)
+    {
+        var groups = GroupsOf(chart).ToList();
+        if (groups.Count < 2)
+            return false;
+        if (groups.TrueForAll(g => g.Annotation<Place>() != null) && groups.Exists(g => !g.Annotation<Place>()!.Second))
+            return group.Annotation<Place>() is { Second: true };
+        var pairs = groups.Select(AxesOf).Where(a => a.Count > 0).ToList();
+        if (pairs.Count == 0)
+            return group != groups[0];
+        var leading = AxesIn(chart).FirstOrDefault() is { } axis ? Val(axis, "axId") : null;
+        var first = pairs.Find(a => a.Contains(leading ?? "")) ?? pairs[0];
+        return AxesOf(group) is not [var own, ..] || !first.Contains(own);
+    }
+
+    /// <summary>
+    /// The pairs of axes, that of the categories before that of the values, the first one first: that whose axis the file lists before the others'. Groups can stand crosswise to them until the file is
+    /// opened again, as Excel has it when the last pie of a chart becomes columns.
+    /// </summary>
+    internal static List<List<string>> PairsOf(Chart chart)
+    {
+        var order = AxesIn(chart).Select(a => Val(a, "axId") ?? "").ToList();
+        int Place(string id) => order.IndexOf(id) is >= 0 and var place ? place : int.MaxValue;
+        return [.. GroupsOf(chart).Select(AxesOf).Where(a => a.Count > 1).DistinctBy(a => a[0]).OrderBy(a => Math.Min(Place(a[0]), Place(a[1])))];
+    }
+
+    /// <summary>
+    /// Has all series stand on the first axes, once those or the others have lost their last. The axes keep their looks; where the last series went to the others the scales of those come along (measured).
+    /// </summary>
+    static void Unite(Chart chart, bool scales)
+    {
+        if (PairsOf(chart) is not [var first, var other, ..])
+            return;
+        foreach (var id in GroupsOf(chart).Elements(C + "axId").ToList())
+        {
+            if (other.IndexOf((string?)id.Attribute("val") ?? "") is >= 0 and < 2 and var place)
+                id.SetAttributeValue("val", first[place]);
+        }
+        for (var i = 0; scales && i < 2; i++)
+        {
+            XElement? Of(string id) => AxesIn(chart).FirstOrDefault(a => Val(a, "axId") == id);
+            if (Of(first[i]) is not { } to || to.Element(C + "scaling") is not { } had || Of(other[i])?.Element(C + "scaling") is not { } said)
+                continue;
+            if ((Val(had, "orientation") == "maxMin") != (Val(said, "orientation") == "maxMin"))
+                ChartAxis.Turn(Of(first[1 - i]));
+            had.ReplaceWith(new XElement(said));
+        }
+    }
+
+    static IEnumerable<XElement> AxesIn(Chart chart) => chart.Plot.Elements().Where(e => e.Name.LocalName.EndsWith("Ax", StringComparison.Ordinal));
 
     /// <summary>The element a kind's series stand in.</summary>
     static string ElementOf(ChartKind kind) => ChartMarkup.Parse(ChartMarkup.Group(kind, [], "1", "2")).Name.LocalName;
 
-    /// <summary>The kinds whose series can share a chart with others.</summary>
+    /// <summary>What series must have in common to stand in one group: nets filled and empty, points joined smoothly and straight, pies whole and drawn apart are groups of their own (measured).</summary>
+    static (string, bool) SortOf(ChartKind kind) =>
+        (ElementOf(kind), kind is ChartKind.RadarFilled or ChartKind.ScatterSmooth or ChartKind.ScatterSmoothMarkers or ChartKind.BarOfPie or ChartKind.PieExploded or ChartKind.DoughnutExploded);
+
+    /// <summary>The kinds whose series can share a chart with those of others.</summary>
     static bool Combines(ChartKind kind) => kind is ChartKind.Column or ChartKind.ColumnStacked or ChartKind.ColumnPercent or >= ChartKind.Line and <= ChartKind.LineMarkersPercent
-        or ChartKind.Area or ChartKind.AreaStacked or ChartKind.AreaPercent or >= ChartKind.Scatter and <= ChartKind.ScatterLinesMarkers || IsLying(kind) || IsRound(kind);
+        or ChartKind.Area or ChartKind.AreaStacked or ChartKind.AreaPercent or >= ChartKind.Scatter and <= ChartKind.ScatterLinesMarkers || IsLying(kind) || IsRound(kind) || IsNet(kind);
+
+    /// <summary>Whether a series can be of a kind beside one of another: bubbles stand among themselves, and nothing becomes prices beside others (measured).</summary>
+    static bool Stands(ChartKind kind, ChartKind other) => IsBubble(kind) ? IsBubble(other) : Combines(kind) && (Combines(other) || ChartMarkup.IsStock(other));
 
     static bool IsLying(ChartKind kind) => kind is ChartKind.Bar or ChartKind.BarStacked or ChartKind.BarPercent;
 
-    /// <summary>The kinds that have no axes and can stand among others.</summary>
-    static bool IsRound(ChartKind kind) => kind is ChartKind.Pie or ChartKind.PieExploded or ChartKind.Doughnut or ChartKind.DoughnutExploded;
+    static bool IsBubble(ChartKind kind) => kind is ChartKind.Bubble or ChartKind.Bubble3D;
 
-    /// <summary>Whether series of a kind cannot share their axes with those of another: bars, whose categories stand at the side, and points among categories (measured).</summary>
-    static bool Clashes(ChartKind kind, ChartKind other) => !IsRound(kind) && !IsRound(other) && (IsLying(kind) != IsLying(other) || ChartMarkup.IsScatter(kind) && !ChartMarkup.IsScatter(other));
+    static bool IsNet(ChartKind kind) => kind is >= ChartKind.Radar and <= ChartKind.RadarFilled;
+
+    /// <summary>The kinds that have no axes and can stand among others.</summary>
+    static bool IsRound(ChartKind kind) => kind is ChartKind.Pie or ChartKind.PieExploded or ChartKind.PieOfPie or ChartKind.BarOfPie or ChartKind.Doughnut or ChartKind.DoughnutExploded;
+
+    /// <summary>
+    /// Whether series of a kind cannot share a place with those of another (measured): pies, nets and prices stand among their own, bars apart from what has its categories beneath.
+    /// </summary>
+    static bool Clashes(ChartKind kind, ChartKind other)
+    {
+        static int Family(ChartKind kind) => IsRound(kind) ? 0 : IsNet(kind) ? 1 : ChartMarkup.IsStock(kind) ? 2 : 3;
+        return Family(kind) != Family(other) || IsLying(kind) != IsLying(other);
+    }
+
+    static bool IsScatterGroup(XElement group) => group.Name.LocalName is "scatterChart" or "bubbleChart";
+
+    /// <summary>In which order the groups stand in a file: pies, areas, columns, lines, points (measured).</summary>
+    static int RankOf(XElement group) => group.Name.LocalName switch
+    {
+        "pieChart" or "doughnutChart" or "ofPieChart" => 0,
+        "areaChart" => 1,
+        "radarChart" => Val(group, "radarStyle") == "filled" ? 1 : 3,
+        "barChart" => 2,
+        "scatterChart" or "bubbleChart" => 4,
+        _ => 3,
+    };
 
     /// <summary>A series made anew in another kind: it keeps its name, its color where that is not the one of its place, its labels, trend lines and error bars.</summary>
     static XElement Reshape(Chart chart, ChartSeries series, ChartKind kind, int points)
@@ -38,6 +126,15 @@ static class ChartKinds
             Put(made, new XElement(name), Series);
         var target = ChartMarkup.Parse(ChartMarkup.Group(kind, [], "1", "2"));
         chart.HandOn(old, made, target);
+        // The line that points and prices do not show stays one, as wide as it was (measured: a pie among them has no white between its slices).
+        if (!chart.IsPlain && old.Element(C + "spPr")?.Element(A + "ln") is { } bare && bare.Element(A + "noFill") != null && bare.Attribute("w") is { } wide && target.Name.LocalName is not ("lineChart" or "scatterChart" or "stockChart") && kind is not (ChartKind.Radar or ChartKind.RadarMarkers))
+        {
+            var unseen = new XElement(A + "ln", new XAttribute("w", wide.Value), new XElement(A + "noFill"));
+            foreach (var look in made.Elements(C + "dPt").Append(made).Select(p => p.Element(C + "spPr")).OfType<XElement>().Where(l => l.Element(A + "ln") != null))
+                look.Element(A + "ln")!.ReplaceWith(new XElement(unseen));
+            if (made.Element(C + "spPr") == null && IsRound(kind))
+                Put(made, new XElement(C + "spPr", unseen), Series);
+        }
         // A plain series says nothing of its color but the one it was given.
         if (chart.IsPlain && series.Color is { } own && !ChartMarkup.IsPie(kind))
         {
@@ -251,62 +348,114 @@ static class ChartKinds
         static bool IsPie(string name) => name is "pieChart" or "pie3DChart" or "ofPieChart" or "doughnutChart";
     }
 
-    /// <summary>Moves a series to a group of a kind on the first or the second axes, making and taking away groups and axes as needed.</summary>
+    /// <summary>
+    /// Moves a series to a group of a kind on the first or the second axes, making and taking away groups and axes as needed. Among series it cannot stand with on its axes it goes to the other ones (measured).
+    /// </summary>
     public static void Move(Chart chart, ChartSeries series, ChartKind kind, bool second)
     {
         var group = series.Element.Parent!;
-        var (was, on) = (KindOf(group), OnSecondAxis(chart, group));
+        var (was, on) = (series.Kind, OnSecondAxis(chart, group));
         if (was == kind && on == second)
             return;
-        var others = chart.AllSeries.Where(s => s.Index != series.Index).ToList();
+        // Balls and circles are told apart for each series.
+        if (IsBubble(was) && IsBubble(kind) && on == second)
+        {
+            chart.Change(() => Set(series.Element, "bubble3D", kind == ChartKind.Bubble3D, Series), true);
+            return;
+        }
+        var others = chart.AllSeries.Where(s => s.Index != series.Index).Select(s => (s.Kind, Second: s.OnSecondAxis)).ToList();
         if (others.Count == 0 && !second)
         {
             Convert(chart, kind, chart.Series);
             return;
         }
-        // Bubbles and nets go to second axes among themselves.
-        var alike = kind is ChartKind.Bubble or >= ChartKind.Radar and <= ChartKind.RadarFilled && others.TrueForAll(o => ElementOf(o.Kind) == ElementOf(kind));
-        if (!alike && (!Combines(kind) || !others.TrueForAll(o => Combines(o.Kind))))
-            throw new InvalidOperationException($"Some chart types cannot be combined with other chart types: {(Combines(kind) ? others.Find(o => !Combines(o.Kind))!.Kind : kind)}.");
-        second = !IsRound(kind) && (second || others.Exists(o => !o.OnSecondAxis && Clashes(kind, o.Kind)));
-        if (second && others.TrueForAll(o => o.OnSecondAxis || IsRound(o.Kind)))
-            throw new InvalidOperationException("A chart needs a series on its first axes.");
-        var points = PointsOf(chart, series);
+        if (was == kind && !Stands(kind, kind))
+            throw new InvalidOperationException($"The series of a chart of the kind {kind} stand on one pair of axes.");
+        // What becomes points leaves the others of its place, and what is none comes to no place of points alone (measured).
+        var (asked, points) = (second, ChartMarkup.IsScatter(kind));
+        List<ChartKind> At(bool place) => [.. others.Where(o => o.Second == place).Select(o => o.Kind)];
+        if (was != kind && (points && !ChartMarkup.IsScatter(was) ? At(second).Count > 0 : At(second).Exists(o => Clashes(kind, o))))
+            second = !second;
+        if (!others.TrueForAll(o => Stands(kind, o.Kind)) || At(second).Exists(o => Clashes(kind, o)) || second != on && !points && At(second) is { Count: > 0 } met && met.TrueForAll(ChartMarkup.IsScatter))
+            throw new UncombinedKindsException(kind);
+        // An only series stands on the first axes, whatever is asked for.
+        if (others.Count == 0)
+            return;
+        var count = PointsOf(chart, series);
         chart.Change(() =>
         {
-            var plot = chart.Plot;
+            var places = GroupsOf(chart).ToDictionary(g => g, g => OnSecondAxis(chart, g));
             var name = ElementOf(kind);
             var moved = series.Element;
-            var fresh = chart.Made(ChartMarkup.Group(kind, [], "1", "2"));
-            if (Val(fresh, "gapWidth") != null)
-                Set(fresh, "gapWidth", chart.Said("gap") ?? (chart.IsPlain ? Val(fresh, "gapWidth") : "150"), Group);
-            var shaped = moved.Parent!.Name.LocalName == name && was.ToString().Replace("Stacked", "", StringComparison.Ordinal).Replace("Percent", "", StringComparison.Ordinal) == kind.ToString().Replace("Stacked", "", StringComparison.Ordinal).Replace("Percent", "", StringComparison.Ordinal)
-                ? new XElement(moved) : Reshape(chart, series, kind, points);
-            var ids = Axes(chart, second, series, kind);
-            var target = GroupsOf(chart).FirstOrDefault(g => g.Name.LocalName == name && AxesOf(g).SequenceEqual(ids));
-            if (target == null)
+            var target = GroupsOf(chart).FirstOrDefault(g => places[g] == second && SortOf(chart.KindOf(g)) == SortOf(kind) && (g != group || others.Count > 0 && ChartSeries.In(g).Count() > 1));
+            var made = target == null;
+            target ??= chart.Made(ChartMarkup.Group(kind, [], "1", "2"));
+            if (was == kind)
             {
-                target = fresh;
-                target.Elements(C + "axId").Remove();
-                target.Add(ids.Select(i => new XElement(C + "axId", new XAttribute("val", i))));
-                if (name == "lineChart")
-                    Set(target, "marker", true, Group);
-                // Those of the second axes lie over those of the first, areas beneath columns beneath lines.
-                (bool, int) Rank(XElement g) => (g == target ? second : OnSecondAxis(chart, g), Array.IndexOf(Groups, g.Name.LocalName));
-                var before = GroupsOf(chart).LastOrDefault(g => Rank(g).CompareTo(Rank(target)) <= 0);
-                target.Elements(C + "axId").Where(e => IsRound(kind)).Remove();
-                if (before != null)
-                    before.AddAfterSelf(target);
-                else
-                    GroupsOf(chart).First().AddBeforeSelf(target);
+                // On other axes the settings of its group go along, and hold for those it comes to.
+                foreach (var setting in new[] { "gapWidth", "overlap", "firstSliceAng", "holeSize", "secondPieSize", "splitType", "splitPos" })
+                    Set(target, setting, Val(group, setting), Group);
             }
-            else if (Val(fresh, "grouping") is { } grouping)
+            else if (made)
+            {
+                if (Val(target, "gapWidth") != null)
+                {
+                    var shared = ChartSeries.In(group).Count() > 1 ? Val(GroupsOf(chart).FirstOrDefault(g => g.Element(C + "gapWidth") != null), "gapWidth") ?? (IsRound(was) ? "100" : null) : null;
+                    Set(target, "gapWidth", Val(group, "gapWidth") ?? shared ?? chart.Said("gap") ?? (chart.IsPlain ? Val(target, "gapWidth") : "150"), Group);
+                }
+                if (Val(target, "grouping") == "clustered")
+                    target.Elements(C + "overlap").Remove();
+                if (Val(target, "holeSize") != null)
+                    Set(target, "holeSize", "50", Group);
+                if (kind == ChartKind.BarOfPie)
+                    target.Elements(C + "serLines").Remove();
+            }
+            else if (Val(chart.Made(ChartMarkup.Group(kind, [], "1", "2")), "grouping") is { } grouping)
             {
                 Set(target, "grouping", grouping, Group);
                 if (name == "barChart")
                     Set(target, "overlap", grouping == "clustered" ? Val(target, "overlap") == "100" ? chart.IsPlain ? "0" : "-27" : Val(target, "overlap") : "100", Group);
             }
+            // A net among whose rays another kind comes shows their lines from then on, whatever they were (measured).
+            foreach (var rays in made && was != kind ? GroupsOf(chart).Where(g => places[g] != second || g != target).Where(g => IsNet(chart.KindOf(g))).Select(g => AxesIn(chart).First(a => Val(a, "axId") == AxesOf(g)[0])).Where(a => a.Element(C + "majorGridlines") == null).ToList() : [])
+                Put(rays, chart.Made(ChartMarkup.Gridlines("majorGridlines", 15)), Axis);
+            var shaped = moved.Parent!.Name.LocalName == name && was.ToString().Replace("Stacked", "", StringComparison.Ordinal).Replace("Percent", "", StringComparison.Ordinal) == kind.ToString().Replace("Stacked", "", StringComparison.Ordinal).Replace("Percent", "", StringComparison.Ordinal)
+                ? new XElement(moved) : Reshape(chart, series, kind, count);
+            // Points without signs get some with a kind that has them.
+            if (kind is ChartKind.Scatter or ChartKind.ScatterLinesMarkers or ChartKind.ScatterSmoothMarkers && (was is ChartKind.ScatterLines or ChartKind.ScatterSmooth or ChartKind.Line or ChartKind.LineStacked or ChartKind.LinePercent || ChartMarkup.IsStock(was))
+                && chart.Made(ChartMarkup.Series(kind, series.Source, (int)(Number(moved, "order") ?? 0), count)).Element(C + "marker") is { } sign)
+                Put(shaped, sign, Series);
+            // The line points that came later do not show is a wider one (measured).
+            if (kind == ChartKind.Scatter && was != kind)
+                shaped.Element(C + "spPr")?.Element(A + "ln")?.SetAttributeValue("w", "25400");
+            var axes = Axes(chart, second, series, kind, places);
+            // Points left alone get the numbers of their x axis back.
+            if (second != asked && At(on) is { Count: > 0 } left && left.TrueForAll(ChartMarkup.IsScatter) && AxesOf(group) is [var across, var upward, ..] && AxesIn(chart).First(a => Val(a, "axId") == across) is { Name.LocalName: not "valAx" } words)
+            {
+                Numbered(chart, words, left[0]);
+                Set(AxesIn(chart).First(a => Val(a, "axId") == upward), "crossBetween", "midCat", Axis);
+            }
+            if (made)
+            {
+                target.Elements(C + "axId").Remove();
+                target.Add(axes.Select(i => new XElement(C + "axId", new XAttribute("val", i))));
+                // Each sort at its place, of one sort those of the first axes before the others. A new pie comes behind those there, but on the second axes before them (measured).
+                places[target] = second;
+                (int, bool) Rank(XElement g) => (RankOf(g), places[g]);
+                var before = GroupsOf(chart).LastOrDefault(g => Rank(g).CompareTo(Rank(target)) is var order && (order < 0 || order == 0 && !(second && IsRound(kind))));
+                if (before != null)
+                    before.AddAfterSelf(target);
+                else
+                    GroupsOf(chart).First().AddBeforeSelf(target);
+            }
             moved.Remove();
+            // Of axes nothing stands on any more those that came second go.
+            var staying = GroupsOf(chart).Where(g => g == target || ChartSeries.In(g).Any()).ToList();
+            if (staying.TrueForAll(g => places[g] == second))
+            {
+                Unite(chart, second);
+                staying.ForEach(g => places[g] = false);
+            }
             var order = Number(shaped, "order") ?? 0;
             if (target.Elements(C + "ser").LastOrDefault(s => Number(s, "order") < order) is { } previous)
                 previous.AddAfterSelf(shaped);
@@ -315,43 +464,63 @@ static class ChartKinds
             else
                 Put(target, shaped, Group);
             Tidy(chart);
+            var all = GroupsOf(chart).ToList();
+            foreach (var one in all)
+            {
+                one.RemoveAnnotations<Place>();
+                one.AddAnnotation(new Place(places[one]));
+                // Beside other groups lines say that they can have signs, alone only those that begin with some.
+                if (one.Name.LocalName == "lineChart" && (all.Count > 1 || chart.KindOf(one) is ChartKind.Line or ChartKind.LineStacked or ChartKind.LinePercent))
+                    Set(one, "marker", all.Count > 1 ? "1" : null, Group);
+            }
         }, true);
     }
 
-    /// <summary>The numbers of the first or the second pair of axes, the second made where the chart has none.</summary>
-    static List<string> Axes(Chart chart, bool second, ChartSeries series, ChartKind kind)
+    /// <summary>Makes an axis of categories one of x values.</summary>
+    static XElement Numbered(Chart chart, XElement axis, ChartKind kind)
+    {
+        var turned = chart.Made(ChartMarkup.ValueAxis(kind, Val(axis, "axId")!, Val(axis, "crossAx")!, Val(axis, "axPos") ?? "b", "General", "midCat", gridlines: false));
+        Turn(axis, turned);
+        axis.ReplaceWith(turned);
+        return turned;
+    }
+
+    /// <summary>The numbers of the axes at a place, made where it has none. A series that takes the place of others keeps their axes, whatever is measured along them now.</summary>
+    static List<string> Axes(Chart chart, bool second, ChartSeries series, ChartKind kind, Dictionary<XElement, bool> places)
     {
         if (IsRound(kind))
             return [];
         var plot = chart.Plot;
-        var all = GroupsOf(chart).Where(g => g != series.Element.Parent || ChartSeries.In(g).Count() > 1).Select(AxesOf).Where(a => a.Count > 0).ToList();
-        if (all.Count == 0)
+        var (lying, marked, net) = (IsLying(kind), ChartMarkup.IsScatter(kind), IsNet(kind));
+        XElement? Pair(bool place) => GroupsOf(chart).FirstOrDefault(g => places.TryGetValue(g, out var on) && on == place && AxesOf(g).Count > 0);
+        XElement Of(string id) => AxesIn(chart).First(a => Val(a, "axId") == id);
+        if (Pair(second) is { } there)
         {
-            // Among pies there are none yet.
-            var made = ChartMarkup.Barely(chart.Made(ChartMarkup.PlotArea(kind, ChartSource.Of(chart.Sheet, [series.Source]))));
-            var axes = made.Elements().Where(e => e.Name.LocalName.EndsWith("Ax", StringComparison.Ordinal)).ToList();
-            axes.Remove();
-            plot.Elements().Where(e => e.Name.LocalName.EndsWith("Ax", StringComparison.Ordinal)).Remove();
-            GroupsOf(chart).Last().AddAfterSelf(axes);
-            return [.. axes.Take(2).Select(a => Val(a, "axId")!)];
-        }
-        var first = all[0];
-        if (!second)
-        {
-            // The x axis of points becomes one of categories.
-            if (!ChartMarkup.IsScatter(kind) && chart.AxisElement(false, false) is { Name.LocalName: "valAx" } points)
+            var ids = AxesOf(there);
+            var (along, up) = (Of(ids[0]), Of(ids[1]));
+            var alone = !places.Any(p => p.Value == second && AxesOf(p.Key).Count > 0 && ChartSeries.In(p.Key).Any(s => s != series.Element));
+            // The x axis of points becomes one of categories, and the other way round where nothing else has them.
+            if (along.Name.LocalName != "valAx" && marked && alone)
+                along = Numbered(chart, along, kind);
+            else if (along.Name.LocalName == "valAx" && !marked)
             {
-                var named = chart.Made(ChartMarkup.CategoryAxis(ChartKind.Column, first[0], first[1], "b", null, false));
-                Turn(points, named);
-                points.ReplaceWith(named);
+                var turned = chart.Made(ChartMarkup.CategoryAxis(ChartKind.Column, ids[0], ids[1], Val(along, "axPos") ?? "b", null, false));
+                Turn(along, turned);
+                along.ReplaceWith(turned);
+                along = turned;
             }
             // The values of areas alone begin at the edge.
-            if (chart.AxisElement(true, false) is { } values && kind is not (ChartKind.Area or ChartKind.AreaStacked or ChartKind.AreaPercent) && !ChartMarkup.IsScatter(kind))
-                Set(values, "crossBetween", "between", Axis);
-            return first;
+            if (kind is not (ChartKind.Area or ChartKind.AreaStacked or ChartKind.AreaPercent) && (!marked || alone))
+                Set(up, "crossBetween", marked ? "midCat" : "between", Axis);
+            if (alone)
+            {
+                Set(along, "axPos", (lying, Val(along, "axPos")) switch { (true, "b") => "l", (true, "t") => "r", (false, "l") => "b", (false, "r") => "t", var (_, side) => side }, Axis);
+                Set(up, "axPos", net ? "l" : (lying, Val(up, "axPos")) switch { (true, "l") => "b", (true, "r") => "t", (false, "b") => "l", (false, "t") => "r", var (_, side) => side }, Axis);
+            }
+            if (net && !IsNet(series.Kind) && along.Element(C + "majorGridlines") == null)
+                Put(along, chart.Made(ChartMarkup.Gridlines("majorGridlines", 15)), Axis);
+            return ids;
         }
-        if (all.Find(a => !first.Contains(a[0])) is { } had)
-            return had;
         var used = plot.Descendants(C + "axId").Select(e => (string?)e.Attribute("val")).ToHashSet();
         var number = 111111104;
         string Free()
@@ -361,20 +530,70 @@ static class ChartKinds
             return number.ToString(CultureInfo.InvariantCulture);
         }
         var (category, value) = (Free(), Free());
-        var primary = chart.AxisElement(false, false)!;
-        var format = ChartSource.Of(chart.Sheet, [series.Source]).ValueFormat;
-        var lying = kind is >= ChartKind.Bar and <= ChartKind.Bar3DPercent;
-        var marked = ChartMarkup.IsScatter(kind);
-        var beside = chart.Made(ChartMarkup.ValueAxis(lying ? ChartKind.Bar : ChartKind.Column, value, category, lying ? "t" : "r", format, marked || kind is ChartKind.Area or ChartKind.AreaStacked or ChartKind.AreaPercent ? "midCat" : "between", "max", false));
-        Set(beside, "majorTickMark", "out", Axis);
-        // The hidden axis of the categories is one as the first: of categories, of dates, or of x values. Points among columns get one of their own that shows (measured: vbaexcel3/11, Mixed), but not among bars.
-        var along = marked || primary.Name.LocalName == "valAx"
-            ? chart.Made(ChartMarkup.ValueAxis(ChartKind.Scatter, category, value, "t", null, "midCat", "max", false))
-            : chart.Made(ChartMarkup.CategoryAxis(lying ? ChartKind.Bar : ChartKind.Column, category, value, lying ? "l" : "b", (string?)primary.Element(C + "numFmt")?.Attribute("formatCode"), primary.Name.LocalName == "dateAx", true));
-        if (marked)
-            Set(along, "majorTickMark", "out", Axis);
-        Set(along, "delete", !(marked && primary.Name.LocalName != "valAx" && Val(primary, "axPos") is not ("l" or "r")), Axis);
-        plot.Elements().Last(e => e.Name.LocalName.EndsWith("Ax", StringComparison.Ordinal)).AddAfterSelf(beside, along);
+        var source = ChartSource.Of(chart.Sheet, [series.Source]);
+        XElement across, upward;
+        // Nets beside areas have the values of those begin between two categories, too.
+        if (net && Pair(!second) is { } beneath)
+            Set(Of(AxesOf(beneath)[1]), "crossBetween", IsScatterGroup(beneath) ? "midCat" : "between", Axis);
+        if (Pair(!second) is not { } other)
+        {
+            // Among pies there are none yet: they look as those of new charts, and say nothing of where they cross.
+            var fresh = ChartMarkup.Barely(chart.Made(ChartMarkup.PlotArea(kind, source)));
+            var both = fresh.Elements().Where(e => e.Name.LocalName.EndsWith("Ax", StringComparison.Ordinal)).Take(2).ToList();
+            both.Remove();
+            (across, upward) = (both[0], both[1]);
+            // The x axis of points looks as that of values.
+            if (marked)
+            {
+                across = chart.Made(ChartMarkup.ValueAxis(ChartKind.Column, category, value, "b", source.CategoryFormat ?? "General", "midCat"));
+                Set(across, "majorTickMark", "out", Axis);
+                Put(across, ChartMarkup.Parse(ChartMarkup.Properties(ChartMarkup.Plain)), Axis);
+                if (across.Annotation<Looks.FreshLooks>() is { } looks)
+                    looks.Shape = null;
+            }
+            foreach (var (axis, own, cross) in new[] { (across, category, value), (upward, value, category) })
+            {
+                Set(axis, "axId", own, Axis);
+                Set(axis, "crossAx", cross, Axis);
+                axis.Elements(C + "crosses").Remove();
+            }
+            // The first net among pies has no lines between its rays, with the second they come (measured).
+            if (net)
+                across.Elements(C + "majorGridlines").Remove();
+        }
+        else
+        {
+            var primary = Of(AxesOf(other)[0]);
+            var (nets, prices) = (IsNet(chart.KindOf(other)), ChartMarkup.IsStock(chart.KindOf(other)));
+            var between = marked ? "midCat" : kind is ChartKind.Area or ChartKind.AreaStacked or ChartKind.AreaPercent ? Val(Of(AxesOf(other)[1]), "crossBetween") ?? "midCat" : "between";
+            // In a chart that began with points the axes of values have lines, whatever stands on them.
+            var lined = (string?)Of(AxesOf(other)[1]).Element(C + "spPr")?.Element(A + "ln")?.Element(A + "solidFill")?.Descendants(A + "lumMod").FirstOrDefault()?.Attribute("val") == "25000";
+            upward = chart.Made(ChartMarkup.ValueAxis(lined ? ChartKind.Scatter : ChartKind.Column, value, category, (lying, net || nets) switch { (true, false) => "t", (true, true) => "b", (false, true) => "l", _ => "r" }, source.ValueFormat, between, "max", false));
+            Set(upward, "majorTickMark", "out", Axis);
+            // The hidden axis of the categories is one as the first: of categories, of dates, or of x values. What becomes points among columns gets one of its own that shows (measured: vbaexcel3/11, Mixed), but not
+            // among bars, nets and prices.
+            var shown = net || marked && series.Kind != kind && primary.Name.LocalName != "valAx" && Val(primary, "axPos") is not ("l" or "r") && !nets && !prices;
+            var side = lying ? "l" : marked && shown ? "t" : "b";
+            across = marked || primary.Name.LocalName == "valAx" && !net
+                ? chart.Made(ChartMarkup.ValueAxis(ChartKind.Scatter, category, value, marked ? side : "t", null, "midCat", "max", false))
+                : chart.Made(ChartMarkup.CategoryAxis(net ? ChartKind.Radar : lying ? ChartKind.Bar : ChartKind.Column, category, value, side, (string?)primary.Element(C + "numFmt")?.Attribute("formatCode"), primary.Name.LocalName == "dateAx" && !net, !shown));
+            Set(across, "majorTickMark", marked || net ? "out" : Val(across, "majorTickMark"), Axis);
+            Set(across, "delete", !shown, Axis);
+            if (net)
+            {
+                Put(across, chart.Made(ChartMarkup.Gridlines("majorGridlines", 15)), Axis);
+                Set(across, "crosses", "max", Axis);
+            }
+            // Beside nets, and nets beside others, say nothing of where they cross.
+            if (nets != net)
+                upward.Elements(C + "crosses").Remove();
+            if (nets != net || !shown && (prices || nets || marked || primary.Element(C + "crosses") == null))
+                across.Elements(C + "crosses").Remove();
+        }
+        if (AxesIn(chart).LastOrDefault() is { } end)
+            end.AddAfterSelf(upward, across);
+        else
+            GroupsOf(chart).Last().AddAfterSelf(upward, across);
         return [category, value];
     }
 
@@ -412,7 +631,12 @@ static class ChartKinds
                 list.Remove();
         }
         else
+        {
+            var places = GroupsOf(chart).ToDictionary(g => g, g => OnSecondAxis(chart, g));
             series.Remove();
+            if (GroupsOf(chart).Where(g => ChartSeries.In(g).Any()).Select(g => places[g]).Distinct().Count() == 1)
+                Unite(chart, false);
+        }
         Tidy(chart);
         var place = 0;
         foreach (var left in chart.AllSeries)
