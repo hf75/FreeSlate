@@ -15,6 +15,35 @@ sealed class DialogSheetObject(Worksheet sheet) : SheetObject(sheet)
         t.Get("EnableSelection As XlEnableSelection", _ => 0);
         t.Get("ScrollArea As String", _ => "");
         t.Get("Shapes As Shapes", o => new ShapesObject(o.Sheet));
+        // Though it has no cells, it has much of what belongs to them, with nothing in it (measured).
+        t.Get("Names As Names", o => new NamesObject(o.Book, o.Sheet));
+        t.Get("Comments As Comments", o => new CommentsObject(o.Sheet));
+        t.Get("CommentsThreaded As CommentsThreaded", o => new ThreadsObject(o.Sheet, null));
+        t.Get("Hyperlinks As Hyperlinks", o => new HyperlinksObject(o.Sheet, null));
+        t.Get("HPageBreaks As HPageBreaks", o => new PageBreaksObject(o.Sheet, true));
+        t.Get("VPageBreaks As VPageBreaks", o => new PageBreaksObject(o.Sheet, false));
+        t.Get("QueryTables As QueryTables", o => new QueryTablesObject(o.Sheet));
+        t.Get("CustomProperties As CustomProperties", o => new CustomPropertiesObject(o.Sheet));
+        t.Get("Protection As Protection", o => new ProtectionObject(o.Sheet));
+        t.Get("SmartTags As SmartTags", o => new SmartTagsObject(o));
+        t.Method("OLEObjects([Index]) As Object", (o, a) => a.Has(0) ? OleObjects.At(o.Sheet, a[0]) : new OleObjects(o.Sheet));
+        t.Method("ChartObjects([Index]) As Object", (o, a) => ChartFramesObject.Of(o.Sheet, a));
+        foreach (var name in new[] { "AutoFilter", "_AutoFilter" })
+            t.Get(name + " As AutoFilter", _ => VbaValue.Nothing);
+        t.Fails("Sort, _Sort, _CheckSpelling", () => ExcelErrors.Failed());
+        t.Fails("NamedSheetViews", ExcelErrors.Invalid);
+        t.Method("ResetAllPageBreaks", o => o.Sheet.ClearPageBreaks());
+        t.Method("CircleInvalid", _ => { });
+        t.Method("ClearCircles", _ => { });
+        foreach (var name in new[] { "EnableCalculation", "EnableFormatConditionsCalculation", "DisplayPageBreaks" })
+            t.Kept(name + " As Boolean", true);
+        foreach (var name in new[] { "DisplayAutomaticPageBreaks", "EnableAutoFilter", "EnableOutlining", "EnablePivotTable" })
+            t.Kept(name + " As Boolean", false);
+        foreach (var name in new[] { "DisplayRightToLeft As Boolean", "_DisplayRightToLeft As Boolean" })
+            t.Property(name, o => o.Kept("DisplayRightToLeft", o.Sheet.View.RightToLeft), (o, value) => o.Keep("DisplayRightToLeft", value.ToBoolean()));
+        t.Method("Paste([Destination], [Link])", async (o, _) => await (o.Excel.Clipping ?? throw ExcelErrors.MethodFailed("Paste", "DialogSheet")).PasteAsync(o.Sheet, null, false));
+        foreach (var name in new[] { "PasteSpecial([Format], [Link], [DisplayAsIcon], [IconFileName], [IconIndex], [IconLabel], [NoHTMLFormatting])", "_PasteSpecial([Format], [Link], [DisplayAsIcon], [IconFileName], [IconIndex], [IconLabel])" })
+            t.Method(name, async (o, _) => await (o.Excel.Clipping ?? throw ExcelErrors.MethodFailed("PasteSpecial", "DialogSheet")).PasteAsync(o.Sheet, null, false));
         foreach (var plural in OldObject.Kinds.Select(k => k.Plural).Append("DrawingObjects"))
         {
             t.Method(plural + "([Index]) As Object", (o, a) => OldObjects.Of(o.Sheet, plural, a));
@@ -75,6 +104,7 @@ sealed class DialogFrameObject(SheetDrawing drawing) : SheetPart(drawing.Sheet)
         t.Method("Select([Replace])", async (o, a) => await o.Excel.SelectDrawingsAsync(o.Sheet, [o.Drawing], a.Flag(0, true)));
         t.Method("CheckSpelling([CustomDictionary], [IgnoreUppercase], [AlwaysSuggest], [SpellLang])", _ => { });
         t.Harmless("CheckSpelling");
+        t.Method("CopyPicture([Appearance As XlPictureAppearance = 1], [Format As XlCopyPictureFormat = -4147])", async (o, _) => await DrawingClips.CopyAsync(o.Excel, [o.Drawing], false));
         t.Inherits(Shared);
     });
 
@@ -137,10 +167,25 @@ static partial class OldMembers
             case "DropDown" or "ListBox":
                 t.Get("LinkedObject", _ => "");
                 break;
+            case "":
+                // Several objects have what the first of them has that knows it; where none does it is an error (measured).
+                foreach (var (names, kinds) in new[] { ("Accelerator, PhoneticAccelerator", "Button, CheckBox, OptionButton, Label, GroupBox"), ("DefaultButton, CancelButton, DismissButton, HelpButton", "Button"),
+                    ("MultiLine, DisplayVerticalScrollBar, InputType", "EditBox") })
+                {
+                    foreach (var name in names.Split(", "))
+                        t.Property(name, o => Fitting(o, kinds)[0].Call(name), (o, value) => Fitting(o, kinds).ForEach(one => one.Let(name, value)));
+                }
+                t.Fails("LinkCombo", () => ExcelErrors.Failed());
+                break;
             case "OptionButton":
                 t.Get("GroupBox As GroupBox", o => BoxAround(One(o)) is { } box ? OldObject.Of(box) : VbaValue.Nothing);
                 break;
         }
+
+        // Those within groups as well (measured).
+        static IEnumerable<SheetDrawing> Singles(SheetDrawing d) => d.Kind == DrawingKind.Group ? d.Members.SelectMany(Singles) : [d];
+
+        static List<VbaObject> Fitting(T o, string kinds) => o.Drawings.SelectMany(Singles).Where(d => kinds.Split(", ").Contains(OldObject.KindOf(d))).Select(OldObject.Of).ToList() is { Count: > 0 } found ? found : throw ExcelErrors.Failed();
 
         static IEnumerable<SheetControl> All(T o) => o.Drawings.Select(d => d.Control).OfType<SheetControl>();
 

@@ -19,7 +19,8 @@ public sealed partial class ExcelApplication
 
     void Allow(Opened known, bool allowed)
     {
-        if (known.AllowsMacros == allowed)
+        // A workbook made here may run macros before it has any: what runs them is made with the first ones it gets.
+        if (known.AllowsMacros == allowed && (!allowed || known.Machine?.Project == known.Book.Macros))
             return;
         known.AllowsMacros = allowed;
         if (allowed)

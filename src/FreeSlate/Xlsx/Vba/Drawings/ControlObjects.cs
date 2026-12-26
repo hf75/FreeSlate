@@ -172,6 +172,9 @@ sealed class ControlFormatObject(ShapeObject shape) : SheetPart(shape.Drawing.Ho
         t.Property("Enabled As Boolean", o => o.Control.Enabled, (o, value) => o.Control.Enabled = value.ToBoolean());
         t.Property("PrintObject As Boolean", o => o.Control.Drawing.Prints, (o, value) => o.Control.Drawing.Prints = value.ToBoolean());
         t.Property("LockedText As Boolean", o => o.Worded().Call("LockedText"), (o, value) => o.Worded().Let("LockedText", value));
+        t.Property("_Default", o => o.Call("Value") is var value && value.IsNumber ? value.ToDouble() : value, (o, value) => o.Let("Value", value));
+        t.Default("_Default");
+        t.Hide("_Default");
         t.Inherits(Shared);
     });
 
@@ -329,6 +332,8 @@ static partial class OldMembers
             return;
         t.Method($"Add(Left As Double, Top As Double, Width As Double, Height As Double{(control == FreeSlate.Xlsx.ControlKind.DropDown ? ", [Editable]" : "")}) As {kind}", (o, a) =>
         {
+            if (o.Sheet.Canvas != null)
+                throw ExcelErrors.NotDone($"{kind} on a sheet of a chart");
             var made = o.Sheet.Ground.AddControl(control, a[0].ToDouble(), a[1].ToDouble(), Math.Max(0, a[2].ToDouble()), Math.Max(0, a[3].ToDouble()));
             // Only a dialog sheet has lists with a field for a text.
             if (control == FreeSlate.Xlsx.ControlKind.DropDown && o.Sheet.Kind == SheetKind.Dialog && a.Flag(4, false))

@@ -1,0 +1,204 @@
+# hash=0FBA9BD7B358D4BB excel=16.0.20625 asked=2026-12-26
+== Drawn
+<Arc> D110 D20 D110 D70 SArc 1 L1
+D110 D70 D10 D20
+L25 L2 S-90 S0 L0 L10009
+<Drawing> D10 D100 D50 D50 L1
+(10|100) (60|150)
+(10|100) (60|150) (100|100)
+(10|100) (60|150) (100|100) (120|160)
+D10 D100 D110 D60
+(10|100) (60|150) (70|120) (100|100) (120|160)
+(5|95) (60|150) (70|120) (100|100) (120|160)
+(5|95) (60|150) (70|120) (100|100) (120|160)
+without E1004
+(5|95) (60|150) (70|120) (100|100) (120|160)
+beyond E1004
+(200|100) (260|150) (300|90)
+L-1 L5
+SArcs no
+no
+SDrawings no
+no
+SRectangles no
+no
+SOvals no
+no
+STextBoxes no
+no
+SButtons no
+no
+all reshape E1004
+all vertices E13
+== Rest
+D1
+L-4146
+named E438
+embedded E1004
+buttons E1004
+<Hyperlinks> L0
+<OLEObjects> L0
+<Buttons> L0
+<Hyperlinks> L0
+<Button> SButton 1 L1 L1
+<Nothing>
+L1 SWiz L0
+<Slicer> SBox
+<Rectangle> <Slicer> SBox
+<Nothing>
+no no
+yes yes
+no
+filter E424
+Fehler 2029
+<GroupObject>
+spelling E1004
+input E1004
+S
+lines E1004
+combo E1004
+button E1004
+help E1004
+cancel E1004
+dismiss E1004
+scroll E1004
+== OfDialogs
+SEnableCalculation yes
+ChartObjects E438
+SDisplayAutomaticPageBreaks no
+SEnableAutoFilter no
+SEnableOutlining no
+SEnablePivotTable no
+SNames <Names>
+L0
+SHPageBreaks <HPageBreaks>
+L0
+SVPageBreaks <VPageBreaks>
+L0
+SQueryTables <QueryTables>
+L0
+SDisplayPageBreaks yes
+SComments <Comments>
+L0
+SHyperlinks <Hyperlinks>
+L0
+S_DisplayRightToLeft no
+S_AutoFilter <Nothing>
+SDisplayRightToLeft no
+SCustomProperties <CustomProperties>
+L0
+SSmartTags <SmartTags>
+L0
+SProtection <Protection>
+SEnableFormatConditionsCalculation yes
+_Sort E1004
+SCommentsThreaded <CommentsThreaded>
+L0
+SAutoFilter <Nothing>
+Sort E1004
+NamedSheetViews E5
+SEnableSelection L0
+SScrollArea S
+StandardWidth E438
+UsedRange E438
+PivotTables E438
+Scenarios E438
+Outline E438
+ListObjects E438
+Cells E438
+SPrintedCommentPages L0
+SIndex L1
+Type E438
+SEnableCalculation yes
+SEnableCalculation no
+SDisplayAutomaticPageBreaks yes
+SDisplayAutomaticPageBreaks no
+SEnableAutoFilter yes
+SEnableAutoFilter no
+SEnableOutlining yes
+SEnableOutlining no
+SEnablePivotTable yes
+SEnablePivotTable no
+SDisplayPageBreaks yes
+SDisplayPageBreaks no
+SDisplayRightToLeft yes
+SDisplayRightToLeft no
+SEnableFormatConditionsCalculation yes
+SEnableFormatConditionsCalculation no
+S_DisplayRightToLeft yes
+SResetAllPageBreaks empty
+SClearCircles empty
+SCircleInvalid empty
+_CheckSpelling E1004
+<OLEObjects> L0
+chart E1004
+L0
+== OfTimesPast
+SSmartTags <SmartTags>
+L0
+SSmartTags <SmartTags>
+L0
+<SoundNote>
+SCount L0
+<Range>
+<Nothing>
+L0
+SSmartTagOptions <Nothing>
+ServerViewableItems E1004
+HTMLProject E1004
+DocumentLibraryVersions E440
+ContentTypeProperties E440
+ServerPolicy E440
+SSharedWorkspace <Nothing>
+FileSearch E445
+FileFind E445
+<Range>
+== RunCells
+D8
+D12
+D12
+D8
+empty
+empty cell E1004
+empty
+application, empty cell E1004
+empty
+application, name in a cell E1004
+Fehler 2015
+<PivotTables>
+<Workbook>
+== InBrackets
+ add 438 0 value Double0
+ name Error0 range Error0 a1 Range0 a1 7 0 set 9 0 set name Tabelle1 424 calculate 0 early String0 app Error0 Range0
+== Defaults
+ early 0 1 late 438 1 value 0 1 named 0 -4146 -4146 0 Error 0 Error 0 Nothing 0 Sort 0
+== Looks
+
+1: -1 9 5 0 1 1 2
+18: -1 9 5 0 1 1 13
+21: -1 9 5 0 1 1 2
+25: 0 10009 5 0 1 1 13
+28: -1 9 5 0 1 1 2
+29: 0 10009 5 0 1 1 13
+33: -1 9 5 0 1 1 2
+41: -1 9 5 0 1 1 13
+43: -1 9 5 0 1 1 2
+45: -1 9 5 0 1 1 13
+49: -1 9 5 0 1 1 2
+52: -1 9 5 0 1 1 13
+53: -1 9 5 0 1 1 2
+60: -1 9 5 0 1 1 13
+61: -1 9 5 0 1 1 2
+79: -1 9 5 0 1 1 13
+80: -1 9 5 0 1 1 2
+138: E1004
+139: -1 9 5 0 1 1 2
+141: -1 9 5 0 1 1 13
+143: -1 9 5 0 1 1 2
+158: -1 9 5 0 1 1 13
+160: -1 9 5 0 1 1 2
+167: -1 9 5 0 1 1 13
+172: -1 9 5 0 1 1 2
+176: -1 9 5 0 1 1 13
+179: -1 9 5 0 1 1 2
+183: 0 10009 5 0 1 1 13

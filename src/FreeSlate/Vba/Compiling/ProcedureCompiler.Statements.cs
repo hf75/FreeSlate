@@ -434,7 +434,7 @@ sealed partial class ProcedureCompiler
         {
             Discard(call.Arguments, DataType.Variant);
             // "[a b]" alone is worked out, and that is all.
-            if (call.Target is NameExpression { Bracketed: true } && place.Variable == null && !place.IsConstant && call.Arguments.Count == 0)
+            if (call.Target is NameExpression { Bracketed: true } && place.Variable == null && !place.IsConstant && call.Arguments.Count == 0 || call.Target is MemberExpression { Bracketed: true } && place.Kind == PlaceKind.Value)
                 return;
             // A library's constant is a property for Office, a constant of the program is none.
             if (place.IsConstant)

@@ -78,6 +78,8 @@ abstract class OldSet(Worksheet sheet, string kind) : SheetPart(sheet), IDrawn
                 t.Property("LockedText As Boolean", o => o.Told(d => (string?)d.Markup.Attribute("fLocksText") is not ("0" or "false")), (o, value) =>
                     o.Each(d => d.Edit(e => e.SetAttributeValue("fLocksText", value.ToBoolean() ? null : "0"))));
         }
+        if (kind == "GroupObject")
+            t.Fails("CheckSpelling", () => ExcelErrors.Failed());
         if (kind.Length == 0 || Styled.Contains(kind))
         {
             foreach (var name in new[] { "HorizontalAlignment", "VerticalAlignment", "ReadingOrder As Long", "AutoSize As Boolean" })
@@ -103,10 +105,49 @@ abstract class OldSet(Worksheet sheet, string kind) : SheetPart(sheet), IDrawn
             t.Property("ArrowHeadLength", o => o.End("EndArrowheadLength").ToInt32() switch { 1 => 1, 3 => 3, _ => -4138 }, (o, value) => o.SetEnd("EndArrowheadLength", value.ToInt32() switch { 1 => 1, 3 => 3, _ => 2 }));
             t.Property("ArrowHeadWidth", o => o.End("EndArrowheadWidth").ToInt32() switch { 1 => 1, 3 => 3, _ => -4138 }, (o, value) => o.SetEnd("EndArrowheadWidth", value.ToInt32() switch { 1 => 1, 3 => 3, _ => 2 }));
         }
+        // Letters never grow with an object since Excel 2007 (measured).
+        if (kind is "Rectangle" or "Oval" or "Arc" or "TextBox" or "Drawing" or "Button")
+        {
+            t.Property("AutoScaleFont As Boolean", _ => false, (_, _) => { });
+            t.Harmless("AutoScaleFont");
+        }
+        if (kind is "" or "Drawing")
+        {
+            t.Property("Vertices", o => ShapeObject.VerticesOf(o.Outlined()), (o, value) => throw ExcelErrors.CannotSet("Vertices", kind));
+            t.Method("Reshape(Vertex, Insert As Boolean, [Left], [Top])", (o, a) => o.Reshape(a));
+        }
+        if (kind == "Drawing")
+            t.Method("AddVertex(Left As Double, Top As Double)", (o, a) => o.Redraw(nodes => nodes.Add(new OutlineNode(a[0].ToDouble(), a[1].ToDouble(), false, true))));
         if (kind is "" or "GroupObject")
             t.Method("Ungroup As Object", o => new OldObjects(o.Sheet, new ShapeRangeObject(o.Sheet, o.Drawings).Call("Ungroup").AsObject is ShapeRangeObject range ? range.Drawings : []));
         OldMembers.DescribeLooks(t, kind);
         OldMembers.DescribeControls(t, kind);
+    }
+
+    /// <summary>The only object, which has an outline drawn by hand.</summary>
+    /// <exception cref="VbaException">Error 1004: it is of another kind, or there are several.</exception>
+    SheetDrawing Outlined() => Drawings is [{ Kind: DrawingKind.Shape, Preset: null } only] ? only : throw ExcelErrors.Failed();
+
+    void Redraw(Action<List<OutlineNode>> change)
+    {
+        var drawing = Outlined();
+        var nodes = drawing.DrawnNodes(out var closed);
+        change(nodes);
+        drawing.Reshape(nodes, closed);
+    }
+
+    /// <summary>Puts a point in behind one of an outline, or moves that one (measured).</summary>
+    void Reshape(VbaArguments a)
+    {
+        var (left, top) = a.Has(2) && a.Has(3) ? (a[2].ToDouble(), a[3].ToDouble()) : throw ExcelErrors.Failed();
+        Redraw(nodes =>
+        {
+            var place = a[0].ToInt32() is >= 1 and var given && given <= nodes.Count ? given : throw ExcelErrors.Failed();
+            if (a.Flag(1, false))
+                nodes.Insert(place, new OutlineNode(left, top, false, true));
+            else
+                nodes[place - 1] = nodes[place - 1] with { X = left, Y = top };
+        });
     }
 
     VbaObject Frame => new TextFrameObject(this, Book, () => Texts);
@@ -279,10 +320,15 @@ sealed class OldObjects(Worksheet sheet, IReadOnlyList<SheetDrawing>? some, stri
                 t.Method($"Add({Ends}) As Line", (o, a) => OldObject.Of(o.Sheet.AddConnector(0, Math.Max(0, a[0].ToDouble()), Math.Max(0, a[1].ToDouble()), Math.Max(0, a[2].ToDouble()), Math.Max(0, a[3].ToDouble()))));
                 break;
             case "Arc":
-                t.Refused("Add", "arcs are made by Shapes.AddShape(msoShapeArc, …)");
+                // Whatever the names say, the numbers are a corner and a size, the corner never left of the width (measured: Left is the greater of X1 and X2).
+                t.Method($"Add({Ends}) As Arc", (o, a) => OldObject.Of(((ShapeObject)new ShapesObject(o.Sheet).Call("AddShape", 25, Math.Max(a[0].ToDouble(), a[2].ToDouble()), a[1], a[2], a[3]).AsObject!).Drawing));
                 break;
             case "Drawing":
-                t.Refused("Add", "outlines are drawn by Shapes.BuildFreeform");
+                t.Method($"Add({Ends}, Closed As Boolean) As Drawing", (o, a) =>
+                {
+                    var made = o.Sheet.AddOutline([new OutlineNode(a[0].ToDouble(), a[1].ToDouble(), false, true), new OutlineNode(a[2].ToDouble(), a[3].ToDouble(), false, true)], a[4].ToBoolean());
+                    return OldObject.Of(made);
+                });
                 break;
             case "Picture":
                 t.Method("Insert(Filename As String, [Converter]) As Picture", (o, a) => o.Insert(a));

@@ -247,6 +247,9 @@ public sealed partial class ExcelApplication
         }
     }
 
+    /// <summary>What is selected on a sheet beside its cells, whichever is in front.</summary>
+    internal VbaObject? SelectedOn(Worksheet sheet) => selected.TryGetValue(sheet, out var one) ? one : null;
+
     /// <summary>What is selected on sheets beside their cells: it stays so while another sheet or workbook is in front (measured).</summary>
     readonly System.Runtime.CompilerServices.ConditionalWeakTable<Worksheet, VbaObject> selected = [];
 

@@ -39,7 +39,7 @@ namespace FreeSlate.Xlsx.Vba
         /// <summary>
         /// The old wizard: a new table of a source, or, where the active cell stands in a table and no source is given, a change of that one (the recorder of Excel 2003 moves a new table so).
         /// </summary>
-        async ValueTask<VbaValue> PivotAsync(VbaArguments a)
+        internal async ValueTask<VbaValue> PivotAsync(VbaArguments a)
         {
             var here = Excel.ActiveSheet == Sheet ? Sheet.PivotTableAt(Sheet.ActiveCell.Row, Sheet.ActiveCell.Column) : null;
             if (here == null && !a.Has(1) && Sheet.PivotTables is [var only])
@@ -72,6 +72,13 @@ namespace FreeSlate.Xlsx.Vba
         {
             t.Method("PivotCaches As PivotCaches", (o, _) => new PivotCachesObject(o.Book));
             t.Get("PivotTables As PivotTables", o => new SheetlessTablesObject(o.Book));
+            // That of the sheet in front, but it tells nothing of the table (measured).
+            t.Method("PivotTableWizard([SourceType], [SourceData], [TableDestination], [TableName], [RowGrand], [ColumnGrand], [SaveData], [HasAutoFormat], [AutoPage], [Reserved], [BackgroundQuery], [OptimizeCache], "
+                + "[PageFieldOrder], [PageFieldWrapCount], [ReadData], [Connection])", async (o, a) =>
+            {
+                await (o.Book.ActiveSheet is { HasCells: true } sheet ? new WorksheetObject(sheet) : throw ExcelErrors.MethodFailed("PivotTableWizard", "Workbook")).PivotAsync(a);
+                return VbaValue.Empty;
+            });
             t.Kept("ShowPivotTableFieldList As Boolean", true);
             t.Kept("ShowPivotChartActiveFields As Boolean", false);
             AddSlicers(t);

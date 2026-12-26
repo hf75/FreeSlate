@@ -174,7 +174,7 @@ sealed partial class WorkbookObject(Workbook book) : BookPart(book)
         t.Method("ConvertComments", o => o.Book.ConvertNotes());
         t.Method("RemoveDocumentInformation(RemoveDocInfoType As XlRemoveDocInfoType)", (o, a) => o.Forget(a[0].ToInt32()));
 
-        t.Refused("CheckIn, CheckInWithVersion, LockServerFile, GetWorkflowTasks, GetWorkflowTemplates, ServerPolicy, ServerViewableItems, Sync, DocumentLibraryVersions, ContentTypeProperties, SensitivityLabel, "
+        t.Refused("CheckIn, CheckInWithVersion, LockServerFile, GetWorkflowTasks, GetWorkflowTemplates, Sync, SensitivityLabel, "
             + "PublishToDocs, LookUpInDocs, PublishToPBI, SmartDocument, Post", NoServer);
         t.Refused("ForwardMailer, Mailer, Reply, ReplyAll, NextLetter, Route, RoutingSlip, SendMail, SendMailer, SendFaxOverInternet, SendForReview, ReplyWithChanges, EndReview", NoMail);
         t.Method("CreateForecastSheet(Timeline As Range, Values As Range, [ForecastStart], [ForecastEnd], [ConfInt], [Seasonality], [DataCompletion As XlForecastDataCompletion = 1], "
@@ -199,7 +199,12 @@ sealed partial class WorkbookObject(Workbook book) : BookPart(book)
         });
         // Only a workbook that was opened as a web page is read again in another encoding; none is here.
         t.Method("ReloadAs(Encoding As MsoEncoding)", (_, _) => throw ExcelErrors.ObjectFailed("ReloadAs", "Workbook"));
-        t.Refused("HTMLProject, WebPagePreview, SetLinkOnData, Dummy16, Dummy17, Dummy26, Dummy27, sblt, PythonRuntime", "is not done here");
+        // What Excel itself refuses for a workbook that lies on no server (measured).
+        t.Fails("ServerViewableItems, HTMLProject", () => ExcelErrors.Failed());
+        t.Fails("ServerPolicy", () => new VbaException(-2147023728));
+        t.Fails("DocumentLibraryVersions", () => new VbaException(-2147217328));
+        t.Fails("ContentTypeProperties", () => new VbaException(-2147216381));
+        t.Refused("WebPagePreview, SetLinkOnData, Dummy16, Dummy17, Dummy26, Dummy27, sblt, PythonRuntime", "is not done here");
         AddSettings(t);
         AddSharing(t);
         AddCells(t);

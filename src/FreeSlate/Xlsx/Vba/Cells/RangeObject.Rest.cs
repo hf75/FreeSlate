@@ -58,6 +58,9 @@ sealed partial class RangeObject
         foreach (var member in new[] { "AllocateChanges", "DiscardChanges", "ShowCard", "DialogBox" })
             t.Method(member, new Action<RangeObject>(_ => throw ExcelErrors.MethodFailed(member, "Range")));
         t.Method("AutoFormat([Format], [Number], [Font], [Alignment], [Border], [Pattern], [Width])", (o, a) => o.AutoFormat(a));
+        t.Get("SmartTags As SmartTags", o => new SmartTagsObject(o));
+        t.Get("SoundNote As SoundNote", o => new SoundNoteObject(o));
+        t.Method($"Run({Descriptions.Numbered("Arg", 1, 30)})", async (o, a) => await o.Excel.RunCellsAsync(o, a.From(0)) ?? throw ExcelErrors.CannotGet("Run", "Range"));
         t.Refused("FunctionWizard", "Excel's command is not done here");
         t.Unsupported("""
             CreatePublisher([Edition], [Appearance], [ContainsPICT], [ContainsBIFF], [ContainsRTF], [ContainsVALU])

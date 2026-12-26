@@ -58,7 +58,8 @@ sealed class QueryTableObject(QueryTable table) : SheetPart(table.Sheet)
         t.Property("CommandType As XlCmdType", o => (int)o.Asking("CommandType").CommandKind, (o, value) => ConnectionObject.SetCommandType(o.Asking("CommandType"), value));
         t.Get("Parameters As Parameters", o => new QueryParametersObject(o));
         t.Get("Recordset", _ => throw ExcelErrors.CannotGet("Recordset", "QueryTable"));
-        t.Get("Sort As Sort", _ => throw ExcelErrors.NoSuchMember());
+        t.Fails("Sort, _Sort", ExcelErrors.NoSuchMember);
+        t.Kept("TablesOnlyFromHTML As Boolean", true);
         t.Refused("SaveAsODC", "files that describe connections are not written here");
 
         // Text files.

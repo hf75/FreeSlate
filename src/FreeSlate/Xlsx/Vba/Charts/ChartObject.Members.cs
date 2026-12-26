@@ -175,6 +175,11 @@ partial class ChartObject
             t.Method(plural + "([Index]) As Object", (o, a) => isDrawn ? OldObjects.Of(o.Canvas, plural, a) : throw ExcelErrors.CannotGet(plural, "Chart"));
             t.Hide(plural);
         }
+        // A sheet of its own knows buttons, embedded files and links, though none stand there; one on a sheet knows them not (measured).
+        t.Method("OLEObjects([Index]) As Object", (o, a) => !o.IsSheet ? throw ExcelErrors.CannotGet("OLEObjects", "Chart") : a.Has(0) ? OleObjects.At(o.Canvas, a[0]) : new OleObjects(o.Canvas));
+        t.Method("Buttons([Index]) As Object", (o, a) => !o.IsSheet ? throw ExcelErrors.CannotGet("Buttons", "Chart") : OldObjects.Of(o.Canvas, "Buttons", a));
+        t.Hide("Buttons");
+        t.Get("Hyperlinks As Hyperlinks", o => new HyperlinksObject(o.Canvas, null));
         t.Method("Paste([Type])", async (o, a) => await o.PasteAsync(a));
         // What is selected stays so, whatever the name says (measured).
         t.Method("Deselect", _ => { });

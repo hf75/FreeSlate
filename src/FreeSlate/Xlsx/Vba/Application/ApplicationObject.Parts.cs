@@ -54,7 +54,8 @@ sealed partial class ApplicationObject
         t.Get("Dummy101 As Object", _ => throw ExcelErrors.ObjectFailed("Dummy101", "Application"));
         t.Get("VBE As VBE", o => o.Excel.Editor);
         t.Get("SensitivityLabelPolicy As SensitivityLabelPolicy", _ => throw new VbaException(-2147220725));
-        t.Refused("FileSearch, FileFind, Dummy22, Dummy23", "Excel has it no more");
+        t.Fails("FileSearch, FileFind", () => new VbaException(445));
+        t.Refused("Dummy22, Dummy23", "Excel has it no more");
         t.Refused("MailLogon, MailLogoff, NextLetter", "there is no mail here");
         t.Refused("ActivateMicrosoftApp, SharePointVersion", "there are no other programs here");
         t.Method("AddChartAutoFormat(Chart, Name As String, [Description])", (o, a) => o.Excel.ChartTemplates[a[1].ToText()] = (a[0].AsObject as ChartObject ?? throw ExcelErrors.Mismatch()).Template("AddChartAutoFormat"));

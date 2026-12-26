@@ -204,9 +204,7 @@ sealed partial class Execution
 
     VbaValue Evaluate(VbaObject? target, string name)
     {
-        // Behind an object the brackets may as well stand around the name of a member.
-        if (target != null && target.Type.Find(name) != null)
-            return target.Call(name);
+        // Behind an object of a type the program does not know the brackets never stand around the name of a member: o.[Name] is o.Evaluate("Name") (measured).
         target ??= machine.Evaluator ?? throw VbaErrors.Raise(VbaErrors.NoSuchMember);
         if (target is VbaInstance { Base: { } host })
             target = host;

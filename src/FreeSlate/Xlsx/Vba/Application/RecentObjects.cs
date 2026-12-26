@@ -200,6 +200,43 @@ sealed class SmartTagRecognizersObject(ExcelApplication excel) : ApplicationPart
     public override VbaType Type => Described;
 }
 
+/// <summary>SmartTags: what those programs found. There is none any more: one that is added is Nothing, without an error (measured).</summary>
+sealed class SmartTagsObject(ExcelObject holder) : ApplicationPart(holder.Excel)
+{
+    public static readonly VbaType Described = VbaType.Of<SmartTagsObject>("SmartTags", t =>
+    {
+        t.Get("Count As Long", _ => 0);
+        t.Get("_Default(Index) As SmartTag", (_, _) => throw ExcelErrors.OutOfRange());
+        t.Default("_Default");
+        t.Hide("_Default");
+        t.Each(_ => []);
+        t.Method("Add(SmartTagType As String) As SmartTag", (_, _) => VbaValue.Nothing);
+        t.Inherits(Shared);
+    });
+
+    public override VbaType Type => Described;
+
+    public override VbaObject? Parent => holder;
+
+    public override object Identity => (holder.Identity, "SmartTags");
+}
+
+/// <summary>SoundNote: the sound a cell could have up to Excel 95. It is there, but nothing it is asked to do has an effect (measured).</summary>
+sealed class SoundNoteObject(RangeObject cells) : ApplicationPart(cells.Excel)
+{
+    public static readonly VbaType Described = VbaType.Of<SoundNoteObject>("SoundNote", t =>
+    {
+        foreach (var signature in new[] { "Delete As Variant", "Import(Filename As String) As Variant", "Play As Variant", "Record As Variant" })
+            t.Method(signature, (_, _) => VbaValue.Empty);
+        t.Harmless("Delete, Import, Play, Record");
+        t.Inherits(Shared);
+    });
+
+    public override VbaType Type => Described;
+
+    public override VbaObject? Parent => cells;
+}
+
 /// <summary>QuickAnalysis: the small window beside a selection, which a program shows as it likes.</summary>
 sealed class QuickAnalysisObject(ExcelApplication excel) : ApplicationPart(excel)
 {

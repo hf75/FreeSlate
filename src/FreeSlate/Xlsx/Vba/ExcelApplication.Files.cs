@@ -61,7 +61,14 @@ public sealed partial class ExcelApplication
     {
         var word = Workbook.SheetWord(Culture);
         var book = Workbook.Create([.. Enumerable.Range(1, sheets ?? SheetsInNewWorkbook).Select(i => word + i.ToString(CultureInfo.InvariantCulture))]);
-        return await AddAsync(book, 51);
+        return Trusted(await AddAsync(book, 51));
+    }
+
+    /// <summary>A workbook made here, not from a file: it holds no macros but those it is given now, which may run (measured of macro sheets).</summary>
+    Workbook Trusted(Workbook book)
+    {
+        Find(book).AllowsMacros = true;
+        return book;
     }
 
     /// <summary>Takes in a workbook as a new one: it gets the name of a new one, whatever file it was made from.</summary>
@@ -111,9 +118,9 @@ public sealed partial class ExcelApplication
         }
         return a[0].ToInt32() switch
         {
-            -4167 => await AddAsync(Workbook.Create(Workbook.SheetWord(Culture) + "1"), 51, Workbook.SheetWord(Culture)),
-            -4109 => await AddAsync(Single(SheetKind.Chart), 51, Culture.Language.Name == "de" ? "Diagramm" : "Chart"),
-            3 or 4 => await AddAsync(Single(SheetKind.Macro, a[0].ToInt32() == 4), 51, Culture.Language.Name == "de" ? "Makro" : "Macro"),
+            -4167 => Trusted(await AddAsync(Workbook.Create(Workbook.SheetWord(Culture) + "1"), 51, Workbook.SheetWord(Culture))),
+            -4109 => Trusted(await AddAsync(Single(SheetKind.Chart), 51, Culture.Language.Name == "de" ? "Diagramm" : "Chart")),
+            3 or 4 => Trusted(await AddAsync(Single(SheetKind.Macro, a[0].ToInt32() == 4), 51, Culture.Language.Name == "de" ? "Makro" : "Macro")),
             _ => throw ExcelErrors.MethodFailed("Add", "Workbooks"),
         };
     }

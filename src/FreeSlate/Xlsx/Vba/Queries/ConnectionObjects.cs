@@ -8,8 +8,10 @@ sealed class ConnectionObject(WorkbookConnection connection) : BookPart(connecti
 {
     public static readonly VbaType Described = VbaType.Of<ConnectionObject>("WorkbookConnection", t =>
     {
-        t.Property("Name As String", o => o.Connection.Name, (o, value) => o.Connection.Name = value.ToText());
-        t.Default("Name");
+        foreach (var name in new[] { "Name", "_Default" })
+            t.Property(name + " As String", o => o.Connection.Name, (o, value) => o.Connection.Name = value.ToText());
+        t.Default("_Default");
+        t.Hide("_Default");
         t.Property("Description As String", o => o.Connection.Description, (o, value) => o.Connection.Description = value.ToText());
         t.Get("Type As XlConnectionType", o => ConnectionText.Types.Of(o.Connection.Kind));
         t.Property("RefreshWithRefreshAll As Boolean", o => o.Connection.RefreshWithAll, (o, value) => o.Connection.RefreshWithAll = value.ToBoolean());

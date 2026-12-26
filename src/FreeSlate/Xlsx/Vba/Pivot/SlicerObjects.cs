@@ -496,7 +496,8 @@ sealed class SlicerObject(Slicer? slicer, Timeline? timeline) : SheetPart(slicer
         t.Get("ActiveItem As SlicerItem", o => o.Box("ActiveItem").Items is [var first, ..] ? new SlicerItemObject(o.Cache, first.Caption) : throw ExcelErrors.CannotGet("ActiveItem", "Slicer"));
         t.Get("TimelineViewState As TimelineViewState", o => new TimelineViewStateObject(o, o.timeline ?? throw ExcelErrors.CannotGet("TimelineViewState", "Slicer")));
         t.Method("Delete", (o, _) => o.Delete());
-        t.Refused("Copy, Cut", "the clipboard");
+        t.Method("Copy", async (o, _) => await DrawingClips.CopyAsync(o.Excel, [o.Drawing], false));
+        t.Method("Cut", async (o, _) => await DrawingClips.CopyAsync(o.Excel, [o.Drawing], true));
         t.Inherits(Shared);
     });
 
@@ -506,6 +507,10 @@ sealed class SlicerObject(Slicer? slicer, Timeline? timeline) : SheetPart(slicer
     public override VbaType Type => Described;
 
     public string Name => slicer?.Name ?? timeline!.Name;
+
+    /// <summary>The slicer or timeline an object on a sheet shows; null for others.</summary>
+    public static SlicerObject? Of(SheetDrawing drawing) => drawing.Home.Slicers.FirstOrDefault(s => s.Drawing.Number == drawing.Number) is { } slicer ? new(slicer, null)
+        : drawing.Home.Timelines.FirstOrDefault(t => t.Drawing.Number == drawing.Number) is { } timeline ? new(null, timeline) : null;
 
     SheetDrawing Drawing => slicer?.Drawing ?? timeline!.Drawing;
 
@@ -601,6 +606,7 @@ sealed partial class WorkbookObject
     static partial void AddSlicers(VbaTypeBuilder<WorkbookObject> t)
     {
         t.Get("SlicerCaches As SlicerCaches", o => new SlicerCachesObject(o.Book));
+        t.Get("ActiveSlicer As Slicer", o => o.Excel.SelectedOn(o.Book.ActiveSheet) is IDrawn { Drawings: [{ IsSlicer: true } box] } && SlicerObject.Of(box) is { } slicer ? slicer : VbaValue.Nothing);
         // A name nobody knows is error 5 (measured).
         t.Property("DefaultSlicerStyle", o => new SlicerStyleObject(o.Book, o.Book.DefaultSlicerStyle), (o, value) => o.Book.DefaultSlicerStyle = SlicerStyleObject.Named(o.Book, value, false));
         t.Property("DefaultTimelineStyle", o => new SlicerStyleObject(o.Book, o.Book.DefaultTimelineStyle), (o, value) => o.Book.DefaultTimelineStyle = SlicerStyleObject.Named(o.Book, value, true));

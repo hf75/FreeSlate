@@ -42,9 +42,9 @@ static partial class ExcelLibrary
             ToolbarButtonsObject.Described, ToolbarButtonObject.Described);
         l.Add(DialogSheetObject.Described, DialogFrameObject.Described, ModuleObject.Described);
         l.Refuses("DialogSheets, DialogSheetView, FileExportConverter, Mailer, Modules, ModuleView, ODBCError, OLEDBError, ProtectedViewWindow, RoutingSlip, SmartTag, SmartTagAction, SmartTagActions, "
-            + "SmartTagRecognizer, SmartTags, SmartTagOptions, TreeviewControl, UserAccess", "belongs to older versions of Excel");
+            + "SmartTagRecognizer, SmartTagOptions, TreeviewControl, UserAccess", "belongs to older versions of Excel");
         l.Refuses("PublishedDoc, PublishedDocs, ServerViewableItems", "is not done here");
-        l.Add(ResearchObject.Described);
+        l.Add(ResearchObject.Described, SmartTagsObject.Described, SoundNoteObject.Described);
         l.Add(AllowEditRangesObject.Described, AllowEditRangeObject.Described, UserAccessListObject.Described, PublishObjectsObject.Described, PublishObjectObject.Described, CustomViewsObject.Described, CustomViewObject.Described);
     }
 }

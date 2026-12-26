@@ -13,7 +13,8 @@ static class LateErrors
     {
         unchecked((int)0x80070057) => VbaErrors.InvalidCall,
         unchecked((int)0x80070005) => VbaErrors.PermissionDenied,
-        unchecked((int)0x80004005) => VbaErrors.Automation,
+        // Whatever else the system says is an error of automation: not found, no such documents, no such types of content.
+        unchecked((int)0x80004005) or unchecked((int)0x80070490) or unchecked((int)0x80041050) or unchecked((int)0x80041403) => VbaErrors.Automation,
         _ => number,
     };
 

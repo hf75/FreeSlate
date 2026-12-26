@@ -68,7 +68,7 @@ abstract class SheetObject(Worksheet sheet) : SheetPart(sheet)
         t.Method("PrintPreview([EnableChanges])", async (o, _) => { await o.Excel.PreviewAsync([o.Sheet]); });
         t.Method($"ExportAsFixedFormat({Exporting}, [WorkIdentity])", async (o, a) => await o.Excel.ExportAsync([o.Sheet], a));
         t.Method($"_ExportAsFixedFormat({Exporting})", async (o, a) => await o.Excel.ExportAsync([o.Sheet], a));
-        t.Get("PrintedCommentPages As Long", _ => throw ExcelErrors.CannotGet("PrintedCommentPages", type));
+        t.Get("PrintedCommentPages As Long", _ => type == "DialogSheet" ? 0 : throw ExcelErrors.CannotGet("PrintedCommentPages", type));
         t.Harmless("PrintedCommentPages");
         // SaveAs of a sheet saves its workbook; a text file has the sheet itself in it.
         t.Method($"SaveAs({Saving}, [Local])", async (o, a) => await o.SaveAsAsync(a));
@@ -227,7 +227,8 @@ sealed partial class WorksheetObject(Worksheet sheet) : SheetObject(sheet)
             t.Get(name + " As String", o => o.Excel.MacroFor(o.OriginSheet, name));
             t.Let(name + " As String", (o, a, value) => o.Excel.SetMacroFor(o.OriginSheet, name, value.ToText(), o.Excel.BookOf(a.Caller)));
         }
-        t.Refused("SmartTags, LensGalleryRenderComplete, NamedSheetViews", "is not done here");
+        t.Get("SmartTags As SmartTags", o => new SmartTagsObject(o));
+        t.Refused("LensGalleryRenderComplete, NamedSheetViews", "is not done here");
         AddCells(t);
         AddDrawings(t);
         AddCharts(t);

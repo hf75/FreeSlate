@@ -18,8 +18,10 @@ sealed partial class WorksheetObject
         t.Method("PasteSpecial([Format], [Link], [DisplayAsIcon], [IconFileName], [IconIndex], [IconLabel], [NoHTMLFormatting])", Special);
         t.Method("_PasteSpecial([Format], [Link], [DisplayAsIcon], [IconFileName], [IconIndex], [IconLabel])", Special);
 
-        t.Get("Sort As Sort", o => new SortObject(o.Excel.SortOf(o.Sheet)));
-        t.Get("AutoFilter As AutoFilter", o => o.Sheet.AutoFilterRange == null ? VbaValue.Nothing : new AutoFilterObject(o.Sheet, null));
+        foreach (var name in new[] { "Sort", "_Sort" })
+            t.Get(name + " As Sort", o => new SortObject(o.Excel.SortOf(o.Sheet)));
+        foreach (var name in new[] { "AutoFilter", "_AutoFilter" })
+            t.Get(name + " As AutoFilter", o => o.Sheet.AutoFilterRange == null ? VbaValue.Nothing : new AutoFilterObject(o.Sheet, null));
         // A filter is turned on with a range; this turns it off.
         t.Get("AutoFilterMode As Boolean", o => o.Sheet.AutoFilterRange != null);
         t.Let("AutoFilterMode As Boolean", (o, _, value) =>
@@ -47,7 +49,8 @@ sealed partial class WorksheetObject
         t.Get("PageSetup As PageSetup", o => new PageSetupObject(o.Sheet));
         // Whether the window draws dashed lines where pages end: remembered, as Excel does while the workbook is open, and not drawn.
         t.Kept("DisplayPageBreaks As Boolean", false);
-        t.Harmless("DisplayPageBreaks");
+        t.Property("DisplayAutomaticPageBreaks As Boolean", o => o.Kept("DisplayPageBreaks", false), (o, value) => o.Excel.KeptOf(o.KeptBy)["DisplayPageBreaks"] = value.ToBoolean());
+        t.Harmless("DisplayPageBreaks, DisplayAutomaticPageBreaks");
         t.Get("HPageBreaks As HPageBreaks", o => new PageBreaksObject(o.Sheet, true));
         t.Get("VPageBreaks As VPageBreaks", o => new PageBreaksObject(o.Sheet, false));
         t.Method("ResetAllPageBreaks", o => o.Sheet.ClearPageBreaks());
