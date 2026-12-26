@@ -67,7 +67,7 @@ readonly record struct ChartCut(int Above, int Beside, bool InRows, bool Leads)
     }
 
     /// <summary>
-    /// The names around a block of values. An empty corner tells how many rows and columns of names there are; else the last row
+    /// The names around a block of values. An empty corner tells how many rows and columns of names there are, a side without any cell filled that there is one; else the last row
     /// tells the columns, up to the last text or date in it before its last cell, and the last column the rows: whatever stands
     /// above them, a column of three texts over a number names nothing, one of numbers over a text does.
     /// </summary>
@@ -83,6 +83,7 @@ readonly record struct ChartCut(int Above, int Beside, bool InRows, bool Leads)
                 above++;
             while (beside < n - 1 && Empty(0, beside))
                 beside++;
+            (above, beside) = (Empty(above, 0) ? 1 : above, Empty(0, beside) ? 1 : beside);
             // As many rows as columns of values are rows, but beneath more rows of names than there are columns of them.
             return new ChartCut(above, beside, byRows ?? (m <= n && m - above <= n - beside), false);
         }

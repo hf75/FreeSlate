@@ -211,6 +211,9 @@ public sealed partial class ChartSeries
         return made;
     }
 
+    /// <summary>Whether a point has a label that says something of its own.</summary>
+    internal bool HasOwnLabel(int index) => !Extended && OneLabel(index) is { } one && !Flag(one, "delete", false);
+
     /// <summary>A label with the looks of all, for one that gets a look of its own.</summary>
     XElement LookedLabel(int index)
     {
@@ -264,6 +267,46 @@ public sealed partial class ChartSeries
             else
                 labels.AddFirst(gone);
         }, LabelCells != null);
+    }
+
+    /// <summary>
+    /// Gives the label of a point to all points: the parts it shows, its look, words of its own, how far it was moved and its size. Where the point has none, none of them has one. (Excel: Clone Current Label.)
+    /// </summary>
+    internal void SpreadLabel(int index, int count)
+    {
+        chart.Classic("the label of one point given to all");
+        var labels = Element.Element(C + "dLbls") ?? throw new InvalidOperationException("The series has no labels.");
+        chart.Change(() =>
+        {
+            if (LabelOf(index) == null)
+            {
+                labels.Remove();
+                return;
+            }
+            var one = OneLabel(index);
+            labels.Elements(C + "dLbl").Remove();
+            if (one == null)
+                return;
+            foreach (var name in OnePieces.Where(n => n is not ("idx" or "delete" or "layout" or "tx" or "extLst")))
+            {
+                // Looks it does not say are those of all.
+                if (one.Element(C + name) == null && name is "spPr" or "txPr")
+                    continue;
+                labels.Elements(C + name).Remove();
+                if (one.Element(C + name) is { } piece)
+                    Put(labels, new XElement(piece), ChartXml.Labels);
+            }
+            // What the labels of all have no place for each says itself.
+            if (one.Element(C + "tx") == null && one.Element(C + "layout")?.HasElements != true && ChartExtensions.Find(one, "layout") == null)
+                return;
+            for (var i = count - 1; i >= 0; i--)
+            {
+                var copy = new XElement(one);
+                copy.Element(C + "idx")!.SetAttributeValue("val", i.ToString(CultureInfo.InvariantCulture));
+                copy.Descendants().Where(e => e.Name.LocalName == "uniqueId").Select(e => e.Parent!).ToList().ForEach(e => e.Remove());
+                labels.AddFirst(copy);
+            }
+        });
     }
 
     /// <summary>What a label says of its place or its size: two numbers, in shares of the chart.</summary>
@@ -337,8 +380,10 @@ public sealed partial class ChartSeries
             else
             {
                 var had = label.Element(C + "tx")?.Element(C + "rich");
-                var body = had?.Element(A + "bodyPr") ?? label.Element(C + "txPr")?.Element(A + "bodyPr") ?? new XElement(A + "bodyPr");
-                var look = had?.Element(A + "p")?.Element(A + "pPr") ?? label.Element(C + "txPr")?.Element(A + "p")?.Element(A + "pPr");
+                // The way the labels of all are turned it has to say itself.
+                var turned = LabelElement.Element(C + "txPr")?.Element(A + "bodyPr") is { } all && ((string?)all.Attribute("rot") is not (null or "0") || (string?)all.Attribute("vert") is not (null or "horz")) ? all : null;
+                var body = had?.Element(A + "bodyPr") ?? label.Element(C + "txPr")?.Element(A + "bodyPr") ?? turned ?? new XElement(A + "bodyPr");
+                var look = had != null ? had.Element(A + "p")?.Element(A + "pPr") : (label.Element(C + "txPr") ?? label.Element(C + "spPr")) != null ? Chart.UsualLetters(label) : null;
                 var letters = had?.Descendants(A + "rPr").FirstOrDefault() ?? new XElement(A + "rPr", new XAttribute("lang", "en-US"));
                 Put(label, new XElement(C + "tx", new XElement(C + "rich", new XElement(body), new XElement(A + "lstStyle"), text!.Replace("\r\n", "\n", StringComparison.Ordinal).Split('\n')
                     .Select(line => new XElement(A + "p", look == null ? null : new XElement(look), line.Length > 0 ? new XElement(A + "r", new XElement(letters), new XElement(A + "t", line)) : null)))), OnePieces);
@@ -397,16 +442,19 @@ public sealed partial class ChartSeries
         {
             Lettered(LookedLabel(index));
             c();
-        }), OnePieces) { Written = true };
+        }), OnePieces) { Written = true, Else = () => LabelElement };
 
-    /// <summary>A text of its own, which so far looks as the labels do, takes their letters over to have some of its own: the first line all of them.</summary>
+    /// <summary>
+    /// A text of its own, which so far looks as the labels do, takes their letters over once the label has a look of its own: the
+    /// first line all of them.
+    /// </summary>
     static void Lettered(XElement label)
     {
-        if (label.Element(C + "tx")?.Element(C + "rich") is not { } text || label.Element(C + "txPr") is not { } usual || text.Elements(A + "p").Any(p => p.Element(A + "pPr") != null))
+        if (label.Element(C + "tx")?.Element(C + "rich") is not { } text || text.Elements(A + "p").Any(p => p.Element(A + "pPr") != null))
             return;
-        if (usual.Element(A + "bodyPr") is { } body)
+        if (label.Element(C + "txPr")?.Element(A + "bodyPr") is { } body)
             text.Element(A + "bodyPr")?.ReplaceWith(new XElement(body));
-        var look = usual.Element(A + "p")?.Element(A + "pPr");
+        var look = label.Element(C + "txPr")?.Element(A + "p")?.Element(A + "pPr");
         foreach (var line in text.Elements(A + "p"))
         {
             line.AddFirst(look != null ? new XElement(look) : new XElement(A + "pPr", new XElement(A + "defRPr")));
@@ -422,7 +470,7 @@ public sealed partial class ChartSeries
         }), 9525, ExtendedXml.Labels) { Home = chart.Home }
         : new(() => OneLabel(index) ?? LabelElement, "spPr", c => chart.Change(() =>
         {
-            LookedLabel(index);
+            Lettered(LookedLabel(index));
             c();
         }), 9525, OnePieces) { Home = chart.Home };
 }
@@ -456,6 +504,8 @@ public sealed partial class ChartPoint
 
     /// <summary>How the letters of the point's label look.</summary>
     public ChartText LabelText => series.LabelTextOf(Index);
+
+    internal bool HasOwnLabel => series.HasOwnLabel(Index);
 
     public ShapeLook LabelLook => series.LabelLookOf(Index);
 

@@ -81,7 +81,7 @@ public sealed partial class VbaCommand : ICheckCommand
             try
             {
                 if (file.InWorkbook && !file.AsksCompiler && (book == null || file.IsEachAlone))
-                    book = new MacroWorkbook(DialogHands.ForEngine(file.Modules), file.AskedOn);
+                    book = new MacroWorkbook(DialogHands.ForEngine(file.Modules), file.AskedOn, file.Beside);
                 machine?.StepLimit = MostSteps;
                 got = VbaQuestions.Lines(file.AsksCompiler ? Compiled(file, module, function, wanted.FirstOrDefault() ?? "") : book != null ? book.Run(module + "." + function) : machine!.Run(module + "." + function).ToText());
             }
@@ -158,7 +158,7 @@ public sealed partial class VbaCommand : ICheckCommand
         {
             // What the compiler says to Excel's objects is asked in a workbook.
             if (file.InWorkbook)
-                return new MacroWorkbook(DialogHands.ForEngine(file.ModulesOf(module)), file.AskedOn).Run(module + "." + function);
+                return new MacroWorkbook(DialogHands.ForEngine(file.ModulesOf(module)), file.AskedOn, file.Beside).Run(module + "." + function);
             var machine = Machine(file.ModulesOf(module), file.AskedOn);
             machine.StepLimit = MostSteps;
             return machine.Run(module + "." + function).ToText();

@@ -382,7 +382,7 @@ public sealed partial class VbaMachine
             return CallOwn(null, document, own, kinds, arguments);
         var found = target.Type.Need(member, kinds);
         var hasValue = (kinds & (VbaMemberKinds.Let | VbaMemberKinds.Set)) != 0;
-        var call = found.Find(kinds) ?? throw VbaErrors.Raise(hasValue ? VbaErrors.CannotSetProperty : VbaErrors.NoSuchMember);
+        var call = (kinds == VbaMemberKinds.Get && found.IsOnlyMethod ? null : found.Find(kinds)) ?? throw VbaErrors.Raise(hasValue ? VbaErrors.CannotSetProperty : VbaErrors.NoSuchMember);
         var arranged = found.Arrange(hasValue && arguments.Length > 0 ? arguments.AsSpan(0, arguments.Length - 1) : arguments, hasValue ? 1 : 0);
         if (hasValue && arguments.Length > 0)
         {
@@ -397,6 +397,7 @@ public sealed partial class VbaMachine
             return default;
         try
         {
+            target.Reach(found);
             return call.Invoke(target, given, out var result, out var waiting) ? new(result) : waiting;
         }
         catch (VbaException e) when (LateErrors.IsOther(e, target))

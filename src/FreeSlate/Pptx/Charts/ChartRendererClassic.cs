@@ -4,6 +4,7 @@ using System.Xml.Linq;
 using FreeSlate.Drawing;
 using FreeSlate.Html;
 using FreeSlate.Text;
+using ChartPartKind = FreeSlate.Xlsx.ChartPartKind;
 
 namespace FreeSlate.Pptx.Charts;
 
@@ -197,7 +198,7 @@ public sealed partial class ChartRenderer
         var first = Math.Abs(sin) >= 1e-6 ? CenteredBaseline(style, at.Y) - (lines.Count - 1) * line / 2
             : cos > 0 ? at.Y - 2 * LabelRise(style) - Descent(style) - (lines.Count - 1) * line
             : at.Y + Ascent(style);
-        return string.Concat(lines.Select((l, i) => first + i * line < 0 ? "" : text.Label(l, style, center - Counted(l) / 2, first + i * line)));
+        return string.Concat(lines.Select((l, i) => first + i * line < 0 ? "" : Written(l, style, center - Counted(l) / 2, first + i * line)));
     }
 
     /// <summary>
@@ -237,9 +238,9 @@ public sealed partial class ChartRenderer
                 if (before >= 0 && ends[k, before] is { } start)
                 {
                     var (from, to) = (category.Boundary(before + 1) - gap, category.Boundary(i) + gap);
-                    svg.Append(Part(group.Series[k], i, group.Horizontal
+                    svg.Append(Part(group.Series[k], i, Mark(ChartPartKind.SeriesLines, group.Horizontal
                         ? Polyline([(start, from), (end, to)], outline, closed: false)
-                        : Polyline([(from, start), (to, end)], outline, closed: false)));
+                        : Polyline([(from, start), (to, end)], outline, closed: false), PlaceOf(group))));
                 }
                 before = i;
             }
@@ -255,6 +256,6 @@ public sealed partial class ChartRenderer
     string Grounded(string drawn, Box plot, bool over = true)
     {
         string Ground(bool filled, bool lined) => Area(model.PlotArea?.Element(Ns.C + "spPr"), plot, snap: false, filled: filled, lined: lined);
-        return Ground(true, !over) + drawn + (over ? Ground(false, true) : "");
+        return Mark(ChartPartKind.PlotArea, Ground(true, !over) + (flatPlot is { } inner ? Body(inner) : ""), plot) + drawn + (over ? Ground(false, true) : "");
     }
 }

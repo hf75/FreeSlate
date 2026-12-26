@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Xml.Linq;
 using FreeSlate.Vba;
 using FreeSlate.Xlsx.Charts;
 using FreeSlate.Xlsx.Formats;
@@ -42,9 +43,17 @@ sealed class AxesObject(ChartObject chart) : SheetPart(chart.Sheet)
     /// <summary>Whether macros see the axis: the names around a net are none (measured).</summary>
     public static bool Has(Chart chart, AxisSort sort, bool second) => Of(chart, sort, second) is { Visible: true } && !(sort == AxisSort.Category && chart.Groups.Any(g => g.OnSecondAxis == second && g.Kind is >= ChartKind.Radar and <= ChartKind.RadarFilled));
 
-    /// <summary>What a chart gives for "Axes(xlValue)": an axis that is not shown raises an error (measured).</summary>
-    public static AxisObject Find(ChartObject chart, int type, int group) => type is >= 1 and <= 3 && group is 1 or 2 && Has(chart.Chart, (AxisSort)type, group == 2)
-        ? new AxisObject(chart, (AxisSort)type, group == 2) : throw (chart.Chart.CategoryAxis == null && chart.Chart.ValueAxis == null ? new VbaException(-2147467261) : DrawingErrors.Failed());
+    /// <summary>
+    /// What a chart gives for "Axes(xlValue)": of its first axes also those that are not shown, and a pie gives three that raise an error at whatever is asked of them; on the second side only those it
+    /// shows (measured).
+    /// </summary>
+    public static AxisObject Find(ChartObject chart, int type, int group)
+    {
+        var bare = chart.Chart.CategoryAxis == null && chart.Chart.ValueAxis == null;
+        if (type is >= 1 and <= 3 && (group == 1 && (bare || Of(chart.Chart, (AxisSort)type, false) != null) || group == 2 && Has(chart.Chart, (AxisSort)type, true)))
+            return new AxisObject(chart, (AxisSort)type, group == 2);
+        throw type == 3 && group == 1 ? ExcelErrors.Invalid() : DrawingErrors.Failed();
+    }
 
     public override VbaObject? Parent => chart;
 
@@ -66,7 +75,8 @@ sealed class AxisObject(ChartObject chart, AxisSort sort, bool second) : ChartPi
         Scaled("MaximumScale", a => a.Maximum, (a, v) => a.Maximum = v, s => s.Max);
         Scaled("MajorUnit", a => a.MajorUnit, (a, v) => a.MajorUnit = v, s => s.MajorUnit);
         Scaled("MinorUnit", a => a.MinorUnit, (a, v) => a.MinorUnit = v, s => s.MinorUnit);
-        t.Property("ScaleType As XlScaleType", o => o.Valued("ScaleType").LogBase == null ? -4132 : -4133, (o, value) => o.Valued("ScaleType").LogBase = value.ToInt32() switch { -4132 => null, -4133 => o.Axis.LogBase ?? 10, _ => throw ExcelErrors.CannotSet("ScaleType", "Axis") });
+        // A number Excel does not know changes nothing here, and is an error elsewhere (measured, as for the others).
+        t.Property("ScaleType As XlScaleType", o => o.Valued("ScaleType").LogBase == null ? -4132 : -4133, (o, value) => o.Valued("ScaleType").LogBase = value.ToInt32() switch { -4132 => null, -4133 => o.Axis.LogBase ?? 10, _ => o.Axis.LogBase });
         t.Property("LogBase As Double", o => o.IsDated ? throw ExcelErrors.CannotGet("LogBase", "Axis") : o.Valued("LogBase").LogBase ?? throw ExcelErrors.CannotGet("LogBase", "Axis"), (o, value) => o.Valued("LogBase").LogBase = value.ToDouble());
         t.Property("ReversePlotOrder As Boolean", o => o.Axis.Reversed, (o, value) => o.Axis.Reversed = value.ToBoolean());
 
@@ -89,7 +99,7 @@ sealed class AxisObject(ChartObject chart, AxisSort sort, bool second) : ChartPi
                     o.Axis.CrossesAt ??= o.Sort == AxisSort.Category ? 1 : 0;
                     break;
                 default:
-                    throw ExcelErrors.CannotSet("Crosses", "Axis");
+                    throw DrawingErrors.Failed();
             }
         });
         t.Property("CrossesAt As Double", o => o.Sort == AxisSort.Series ? throw ExcelErrors.NotForIt() : o.Axis.CrossesAt ?? (o.Axis.CrossesAtMaximum ? o.Scale().Max : o.Sort == AxisSort.Category ? 0 : o.Axis.CrossesAtMinimum ? o.Scale().Min : o.Axis.LogBase != null ? Math.Clamp(1, o.Scale().Min, o.Scale().Max) : Math.Max(0, o.Scale().Min)), (o, value) => o.Axis.CrossesAt = value.ToDouble());
@@ -108,15 +118,17 @@ sealed class AxisObject(ChartObject chart, AxisSort sort, bool second) : ChartPi
         t.Property("HasTitle As Boolean", o => o.Axis.HasTitle, (o, value) =>
         {
             if (value.ToBoolean())
+            {
+                if (o.IsOfNet)
+                    throw DrawingErrors.Failed();
                 o.Axis.MakeTitle();
+            }
             else
                 o.Axis.Title = null;
         });
-        t.Get("AxisTitle As AxisTitle", o => o.Axis.HasTitle ? new AxisTitleObject(o) : throw ExcelErrors.Deleted());
-        t.Property("HasMajorGridlines As Boolean", o => o.Axis.GridLines, (o, value) => o.Axis.GridLines = value.ToBoolean());
-        t.Property("HasMinorGridlines As Boolean", o => o.Axis.MinorGridLines, (o, value) => o.Axis.MinorGridLines = value.ToBoolean());
-        t.Get("MajorGridlines As Gridlines", o => o.Axis.GridLines ? new ChartLineObject(o, "Gridlines", _ => o.Axis.GridLineLook, _ => o.Axis.GridLines = false) : throw DrawingErrors.Failed());
-        t.Get("MinorGridlines As Gridlines", o => o.Axis.MinorGridLines ? new ChartLineObject(o, "Gridlines", _ => o.Axis.MinorGridLineLook, _ => o.Axis.MinorGridLines = false, 50000) : throw DrawingErrors.Failed());
+        t.Get("AxisTitle As AxisTitle", o => new AxisTitleObject(o));
+        Grid("Major", a => a.GridLines, (a, on) => a.GridLines = on, a => a.GridLineLook, 75000);
+        Grid("Minor", a => a.MinorGridLines, (a, on) => a.MinorGridLines = on, a => a.MinorGridLineLook, 50000);
 
         // The categories.
         t.Property("CategoryNames", o => o.Sort == AxisSort.Series ? ChartReferences.Array([.. o.Chart.Series.Select(s => (VbaValue)new SeriesObject(o.Holder, s).Call("Name"))]) : o.Categorical("CategoryNames") is { } ? ChartReferences.Array(o.Names()) : VbaValue.Null, (o, value) =>
@@ -130,7 +142,8 @@ sealed class AxisObject(ChartObject chart, AxisSort sort, bool second) : ChartPi
         t.Property("BaseUnitIsAuto As Boolean", o => o.Categorical("BaseUnitIsAuto", false).BaseUnit == null, (o, value) => o.Categorical("BaseUnitIsAuto").BaseUnit = value.ToBoolean() ? null : o.IsDated ? o.Span().Unit : o.Axis.BaseUnit ?? AxisTimeUnit.Days);
         t.Property("MajorUnitScale As XlTimeUnit", o => o.Axis.ShowsDates ? ChartChoices.Times.Of(o.Categorical("MajorUnitScale", false).SaidTimeUnit(true) ?? o.Step().Unit) : throw ExcelErrors.NotForIt(), (o, value) => o.Categorical("MajorUnitScale").MajorTimeUnit = ChartChoices.Times.Get(value, "MajorUnitScale", "Axis"));
         t.Property("MinorUnitScale As XlTimeUnit", o => ChartChoices.Times.Of(o.Categorical("MinorUnitScale", false).SaidTimeUnit(false) ?? (o.Axis.ShowsDates ? o.Step().Unit : AxisTimeUnit.Days)), (o, value) => o.Categorical("MinorUnitScale").MinorTimeUnit = ChartChoices.Times.Get(value, "MinorUnitScale", "Axis"));
-        t.Refused("CategorySortOrder", "is not done here");
+        // No chart takes it, of whatever kind (measured).
+        t.Property("CategorySortOrder As XlCategorySortOrder", _ => throw ExcelErrors.NotDone("Excel itself refuses it"), (_, _) => throw ExcelErrors.NotDone("Excel itself refuses it"));
 
         // The unit its numbers are told in.
         t.Property("DisplayUnit As XlDisplayUnit", o => o.Unified("DisplayUnit").DisplayUnit is not { } unit ? -4142 : Array.IndexOf(ChartChoices.Units, unit) is >= 0 and var place ? place == 8 ? -10 : -2 - place : -4114, (o, value) =>
@@ -142,7 +155,7 @@ sealed class AxisObject(ChartObject chart, AxisSort sort, bool second) : ChartPi
                 -4114 => o.Axis.DisplayUnit ?? 1,
                 -10 => 1e12,
                 <= -2 and >= -9 => ChartChoices.Units[-2 - number],
-                _ => throw ExcelErrors.CannotSet("DisplayUnit", "Axis"),
+                _ => o.Axis.DisplayUnit,
             };
         });
         t.Property("DisplayUnitCustom As Double", o => o.Unified("DisplayUnitCustom").DisplayUnit ?? 1, (o, value) => o.Valued("DisplayUnitCustom").DisplayUnit = value.ToDouble());
@@ -153,6 +166,28 @@ sealed class AxisObject(ChartObject chart, AxisSort sort, bool second) : ChartPi
         foreach (var name in new[] { "Left", "Top", "Width", "Height" })
             t.Get(name + " As Double", o => o.Box(name));
         t.Inherits(Shared);
+
+        void Grid(string sort, Func<ChartAxis, bool> has, Action<ChartAxis, bool> show, Func<ChartAxis, ShapeLook> look, int tint)
+        {
+            var name = sort == "Major" ? "majorGridlines" : "minorGridlines";
+            t.Property($"Has{sort}Gridlines As Boolean", o => has(o.Axis), (o, value) =>
+            {
+                var (axis, on) = (o.Axis, value.ToBoolean());
+                if (has(axis) == on)
+                    return;
+                show(axis, on);
+                if (!on || ChartLineObject.Taken(axis.Element, name) is not { } said)
+                    return;
+                o.Chart.Change(() =>
+                {
+                    var lines = axis.Element.Element(axis.Element.Name.Namespace + name)!;
+                    lines.Element(said.Name)?.Remove();
+                    lines.AddFirst(said);
+                });
+            });
+            t.Get($"{sort}Gridlines As Gridlines", o =>
+                new ChartLineObject(o, "Gridlines", _ => has(o.Axis) ? look(o.Axis) : ChartLineObject.Aside(o.Chart, o.Axis.Element, name), _ => has(o.Axis), _ => show(o.Axis, false), tint));
+        }
 
         void Scaled(string name, Func<ChartAxis, double?> read, Action<ChartAxis, double?> write, Func<Pptx.Charts.AxisScale, double> found)
         {
@@ -184,7 +219,7 @@ sealed class AxisObject(ChartObject chart, AxisSort sort, bool second) : ChartPi
         }
     });
 
-    static T Known<T>(Choices<T> choices, VbaValue value) where T : notnull => choices.TryGet(value, out var known) ? known : throw DrawingErrors.Failed();
+    internal static T Known<T>(Choices<T> choices, VbaValue value) where T : notnull => choices.TryGet(value, out var known) ? known : throw DrawingErrors.Failed();
 
     static int Spaced(VbaValue value) => value.ToInt32() is >= 1 and <= 31999 and var every ? every : throw DrawingErrors.Failed();
 
@@ -193,6 +228,21 @@ sealed class AxisObject(ChartObject chart, AxisSort sort, bool second) : ChartPi
     public bool IsSecond => second;
 
     public ChartAxis Axis => AxesObject.Of(Chart, sort, second) ?? throw ExcelErrors.Failed();
+
+    /// <summary>Whether it is one of a net, which take no title.</summary>
+    bool IsOfNet => Chart.Groups.Any(g => g.OnSecondAxis == second && g.Kind is >= ChartKind.Radar and <= ChartKind.RadarFilled);
+
+    /// <summary>A pie gives axes that raise an error at whatever is asked of them but their title; of those a chart does not show, and of the names around a net, the lines and the labels do.</summary>
+    internal override void Reach(VbaTypeMember member)
+    {
+        if (AxesObject.Of(Chart, sort, second) == null)
+        {
+            if (member.Name != "AxisTitle")
+                throw new VbaException(-2147467261);
+        }
+        else if (member.Name == "TickLabels" && !AxesObject.Has(Chart, sort, second) || !Axis.Visible && member.Name is "Border" or "Format" or "Select" or "Delete")
+            throw DrawingErrors.Failed();
+    }
 
     /// <summary>Whether the axis runs from left to right: that of the categories, but in bars that of the values.</summary>
     public bool IsAcross => Chart.Groups.Any(g => g.Kind is >= ChartKind.Bar and <= ChartKind.Bar3DPercent) == (sort == AxisSort.Value);
@@ -360,22 +410,21 @@ sealed class AxisObject(ChartObject chart, AxisSort sort, bool second) : ChartPi
         }
     }
 
-    /// <summary>The room of the axis with its marks and labels, which begins six points beyond them (measured: vbaexcel3/12, Places).</summary>
+    /// <summary>The room of the axis with its marks and labels, which begins six points beyond them. Excel tells it in whole points (measured).</summary>
     double Box(string side)
     {
-        var plot = new PlotAreaObject(Holder);
-        double Inside(string name) => plot.Call("Inside" + name).ToDouble();
-        return (side, IsAcross) switch
+        var (plot, (widest, _, line)) = (new PlotAreaObject(Holder).Place(true), LabelSizes);
+        return Math.Round((side, IsAcross) switch
         {
-            ("Left", true) => Inside("Left"),
-            ("Left", false) => second ? Inside("Left") + Inside("Width") : Inside("Left") - LabelSizes.Widest - Gap,
-            ("Top", true) => second ? Inside("Top") - LabelSizes.Line - 8 : Inside("Top") + Inside("Height"),
-            ("Top", false) => Inside("Top"),
-            ("Width", true) => Inside("Width"),
-            ("Width", false) => LabelSizes.Widest + Gap,
-            ("Height", true) => LabelSizes.Line + 8,
-            _ => Inside("Height"),
-        };
+            ("Left", true) => plot.Left,
+            ("Left", false) => second ? plot.Left + plot.Width : plot.Left - widest - Gap,
+            ("Top", true) => second ? plot.Top - line - 8 : plot.Top + plot.Height,
+            ("Top", false) => plot.Top,
+            ("Width", true) => plot.Width,
+            ("Width", false) => widest + Gap,
+            ("Height", true) => line + 8,
+            _ => plot.Height,
+        });
     }
 
     protected override string Named => (sort, second) switch { (AxisSort.Category, false) => "Horizontal (Category) Axis", (AxisSort.Value, false) => "Vertical (Value) Axis", (AxisSort.Category, _) => "Secondary Horizontal (Category) Axis",
@@ -405,12 +454,12 @@ sealed class TickLabelsObject(AxisObject axis) : ChartPiece(axis.Holder)
         t.Property("NumberFormatLocal", o => NumberFormat.ToLocal(o.Axis.NumberFormat ?? o.OfCells, o.Book.Culture), (o, value) => o.Axis.NumberFormat = NumberFormat.FromLocal(value.ToText(), o.Book.Culture) ?? throw ExcelErrors.CannotSet("NumberFormatLocal", "TickLabels"));
         t.Property("NumberFormatLinked As Boolean", o => o.Axis.NumberFormat == null, (o, value) => o.Axis.NumberFormat = value.ToBoolean() ? null : o.Axis.NumberFormat ?? o.OfCells);
         t.Property("Orientation As XlTickLabelOrientation", o => o.Axis.Text.Stacked ? -4166 : o.Axis.Text.Rotation switch { null => -4105, 0 => -4128, 90 => -4171, -90 => -4170, { } degrees => degrees }, (o, value) =>
-            ChartReferences.Turn(o.Axis.Text, value, "TickLabels"));
+            ChartReferences.Turn(o.Axis.Text, value));
         t.Property("Offset As Long", o => o.Axis.LabelOffset, (o, value) => o.Axis.LabelOffset = value.ToInt32() is >= 0 and <= 1000 and var percent ? percent : throw ExcelErrors.CannotSet("Offset", "TickLabels"));
-        t.Property("Alignment As Long", o => ChartChoices.Alignments.Of(o.Names().LabelAlignment), (o, value) => o.Axis.LabelAlignment = ChartChoices.Alignments.Get(value, "Alignment", "TickLabels"));
+        t.Property("Alignment As Long", o => ChartChoices.Alignments.Of(o.Names().LabelAlignment), (o, value) => o.Axis.LabelAlignment = AxisObject.Known(ChartChoices.Alignments, value));
         t.Property("MultiLevel As Boolean", o => o.Names().ShowsLevels, (o, value) => o.Axis.ShowsLevels = value.ToBoolean());
         t.Get("Depth As Long", o => o.HasNames ? 1 : 0);
-        t.Kept("ReadingOrder As Long", -5002);
+        ChartReferences.ReadFrom(t, o => o.Axis.Text);
         t.Inherits(Shared);
     });
 
@@ -439,8 +488,33 @@ sealed class TickLabelsObject(AxisObject axis) : ChartPiece(axis.Holder)
 
 /// <summary>Lines of a chart that have a look and can go: the lines of an axis, those between and beneath the values.</summary>
 /// <param name="tint">How much of the black is left of lines between the values, in thousandths of a percent.</param>
-sealed class ChartLineObject(ChartPiece owner, string type, Func<Chart, ShapeLook> look, Action<Chart> remove, int tint = 75000) : ChartPiece(owner.Holder)
+/// <param name="there">Whether the chart has such lines.</param>
+sealed class ChartLineObject(ChartPiece owner, string type, Func<Chart, ShapeLook> look, Func<Chart, bool> there, Action<Chart> remove, int tint = 75000) : ChartPiece(owner.Holder)
 {
+    static readonly System.Runtime.CompilerServices.ConditionalWeakTable<XElement, Dictionary<string, XElement>> Unseen = [];
+
+    /// <summary>The look of lines the chart does not show, which macros can set all the same (measured). It is no part of the file.</summary>
+    public static ShapeLook Aside(Chart chart, XElement of, string name)
+    {
+        var all = Unseen.GetOrCreateValue(of);
+        var kept = all.TryGetValue(name, out var had) ? had : all[name] = new XElement(of.Name.Namespace + name);
+        return new ShapeLook(() => kept, "spPr", change => change(), 9525, ["spPr"]) { Home = chart.Home };
+    }
+
+    /// <summary>What was set of lines before they were shown, once.</summary>
+    public static XElement? Taken(XElement of, string name) => Unseen.TryGetValue(of, out var all) && all.Remove(name, out var kept) ? kept.Element(of.Name.Namespace + "spPr") : null;
+
+    /// <summary>A chart gives these objects whether it shows such lines or not. Those of its groups are as good as deleted then, gridlines have a look, but no name (measured).</summary>
+    internal override void Reach(VbaTypeMember member)
+    {
+        if (type == "LeaderLines" || there(Chart))
+            return;
+        if (type != "Gridlines")
+            throw ExcelErrors.Deleted();
+        if (member.Name is "Name" or "Select")
+            throw member.Name == "Name" ? DrawingErrors.Failed() : ExcelErrors.MethodFailed("Select", "Gridlines");
+    }
+
     public static readonly VbaType Grid = VbaType.Of<ChartLineObject>("Gridlines", t => { DescribePiece(t, Has.Name | Has.Border | Has.Delete | Has.Properties); t.Inherits(Shared); }),
         HighLow = LinesOf("HiLoLines"), Drop = LinesOf("DropLines"),
         Series = VbaType.Of<ChartLineObject>("SeriesLines", t => { DescribePiece(t, Has.Name | Has.Border | Has.Delete | Has.Properties); t.Inherits(Shared); }),
@@ -452,7 +526,11 @@ sealed class ChartLineObject(ChartPiece owner, string type, Func<Chart, ShapeLoo
 
     public override VbaObject? Parent => owner;
 
-    protected override string Named => type switch { "HiLoLines" => "High-Low Lines", "DropLines" => "Drop Lines", "SeriesLines" => "Series Lines", "UpBars" => "Up Bars", "DownBars" => "Down Bars", _ => type };
+    protected override string Named => type switch
+    {
+        "HiLoLines" => In("High-Low Lines ", "Spannweitenlinie ") + 1, "DropLines" => In("Drop Lines ", "Bezugslinie ") + 1, "SeriesLines" => In("Series Lines ", "Verbindungslinie ") + 1,
+        "UpBars" => In("Up Bars ", "Pos_Abweichung ") + 1, "DownBars" => In("Down Bars ", "Neg_Abweichung ") + 1, _ => type,
+    };
 
     protected override IReadOnlyList<ShapeLook> Fills => [look(Chart)];
 

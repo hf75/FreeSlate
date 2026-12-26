@@ -25,6 +25,11 @@ abstract class ChartPiece(ChartObject chart) : SheetPart(chart.Sheet), IDrawn
     /// <summary>The looks of the signs at the points of a line: they take the fill and the line that are given to it, but tell theirs by themselves (measured).</summary>
     protected virtual IReadOnlyList<ShapeLook> Signs => [];
 
+    /// <summary>The looks of what belongs to the piece and has one of its own, as single labels among those of a series: what is given to all is given to them, too, but the piece tells its own (measured).</summary>
+    protected virtual IReadOnlyList<ShapeLook> Single => [];
+
+    protected virtual IReadOnlyList<DrawingText> SingleTexts => [];
+
     /// <summary>Where the look is said that it has where it says nothing itself.</summary>
     protected virtual FormatPlace? Beneath => null;
 
@@ -74,14 +79,14 @@ abstract class ChartPiece(ChartObject chart) : SheetPart(chart.Sheet), IDrawn
     /// <summary>What a piece is called in the language of the workbook's program: the words Excel's macros knew already before VBA (SELECT("Plot")). The German ones are measured.</summary>
     protected string In(string english, string german) => Book.Culture.Name.StartsWith("de", StringComparison.OrdinalIgnoreCase) ? german : english;
 
-    public LookPlaces FillPlaces => new(Book, changes => [.. (changes ? [.. Fills, .. Signs] : Fills).Select(l => l.PlaceIn(Book, () => UsualFill, () => UsualLine))]) { Automatic = () => Automatic, Beneath = Beneath };
+    public LookPlaces FillPlaces => new(Book, changes => [.. (changes ? [.. Fills, .. Signs, .. Single] : Fills).Select(l => l.PlaceIn(Book, () => UsualFill, () => UsualLine))]) { Automatic = () => Automatic, Beneath = Beneath };
 
     public LookPlaces LinePlaces => FillPlaces;
 
     /// <summary>Where Border tells and changes the line: not at the signs of a line (measured).</summary>
-    LookPlaces EdgePlaces => new(Book, _ => [.. Fills.Select(l => l.PlaceIn(Book, () => UsualFill, () => UsualLine))]) { Automatic = () => Automatic, Beneath = Beneath };
+    LookPlaces EdgePlaces => new(Book, changes => [.. (changes ? [.. Fills, .. Single] : Fills).Select(l => l.PlaceIn(Book, () => UsualFill, () => UsualLine))]) { Automatic = () => Automatic, Beneath = Beneath };
 
-    public LookPlaces LetterPlaces => new(Book, changes => [.. Texts.SelectMany(t => t.Places(0, t.Length, changes))]);
+    public LookPlaces LetterPlaces => new(Book, changes => [.. (changes ? [.. Texts, .. SingleTexts] : Texts).SelectMany(t => t.Places(0, t.Length, changes))]);
 
     public IReadOnlyList<DrawingText> Words => Texts;
 
@@ -141,7 +146,7 @@ abstract class ChartPiece(ChartObject chart) : SheetPart(chart.Sheet), IDrawn
                 o.Excel.Leave(o);
             });
         if (has.HasFlag(Has.Properties))
-            t.Refused("SetProperty, GetProperty", "names settings by texts Excel does not tell");
+            NewerSettings.DescribeProperties(t);
     }
 
     /// <summary>Takes the piece away.</summary>
@@ -156,6 +161,11 @@ abstract class ChartPiece(ChartObject chart) : SheetPart(chart.Sheet), IDrawn
             place.Change(() => place.Properties?.Elements().Where(e => Dml.IsFill(e) || e.Name.LocalName is "ln" or "effectLst" or "effectDag" or "scene3d" or "sp3d").ToList().ForEach(e => e.Remove()));
         }
     }
+
+    /// <summary>The part of the drawn chart the piece is: of an axis where one is named, or a point, a label, an entry by its number.</summary>
+    protected ChartPart? Laid(ChartPartKind kind, ChartAxis? axis = null, ChartSeries? series = null, int number = -1) =>
+        axis != null ? Chart.Layout.Parts.FirstOrDefault(p => p.Kind == kind && p.Axis?.Element == axis.Element)
+        : Chart.Layout.Find(kind, series == null ? -1 : Chart.Series.TakeWhile(s => s.Element != series.Element).Count(), number);
 
     /// <summary>The place of a piece of a chart in points, from one in parts of the chart: Excel counts from a corner four points inside the chart's own (measured).</summary>
     protected const double Inset = 4;
@@ -342,75 +352,33 @@ sealed class PlotAreaObject(ChartObject chart) : ChartPiece(chart)
 
     protected override IReadOnlyList<ShapeLook> Fills => [Chart.PlotLook];
 
-    /// <summary>
-    /// The place in points. Where the chart lays the area out itself it is reckoned from what stands around it: the title, the legend, the labels of the axes (measured: vbaexcel3/12, Places). Labels that stand aslant take more room in Excel.
-    /// </summary>
+    /// <summary>The place in points as the chart is drawn, with the labels of the axes or without them.</summary>
     internal (double Left, double Top, double Width, double Height) Place(bool inside)
     {
-        var chart = Chart;
-        var (labelsLeft, labelsBelow, beyond) = Labels();
-        if (chart.PlotPlace is { } said)
-        {
-            var place = InPoints(said, Wide * 0.8, High * 0.7);
-            return said.Inside == inside ? place
-                : inside ? (place.Left + labelsLeft, place.Top, Math.Max(1, place.Width - labelsLeft), Math.Max(1, place.Height - labelsBelow))
-                : (place.Left - labelsLeft, place.Top, place.Width + labelsLeft, place.Height + labelsBelow);
-        }
-        var (left, top, right, bottom) = (Gap - Inset, Gap - Inset, Wide - Gap - Inset, High - Gap - Inset);
-        if (chart.ShowsTitle && !chart.TitleOverlay)
-            top += new ChartTitleObject(Holder).Bottom;
-        if (chart.Legend is { } legend && !chart.LegendOverlay)
-        {
-            var (wide, high) = new LegendObject(Holder).Extent;
-            switch (legend)
-            {
-                case LegendPosition.Bottom: bottom -= high + Edge; break;
-                case LegendPosition.Top: top += high + Edge; break;
-                case LegendPosition.Left: left += wide + Edge; break;
-                default: right -= wide + Edge; break;
-            }
-        }
-        // A round plot is as wide as it is high, and stands in the middle.
-        if (IsRound && Math.Min(right - left, bottom - top) is var side)
-            return ((left + right - side) / 2, (top + bottom - side) / 2, Math.Max(1, side), Math.Max(1, side));
-        if (!inside)
-            return (left, top, Math.Max(1, right - left), Math.Max(1, bottom - top));
-        // The names around a net leave it as much as they do when it is drawn.
-        if (chart.Series.Any() && chart.Groups.All(g => g.Kind is ChartKind.Radar or ChartKind.RadarMarkers or ChartKind.RadarFilled) && Painting.SheetDrawings.Net(chart) is { } net)
-            return (net.X - Inset, net.Y - Inset, net.Side, net.Side);
-        return (left + labelsLeft, top, Math.Max(1, right - left - labelsLeft - beyond), Math.Max(1, bottom - top - labelsBelow));
+        // A chart that draws nothing has a plot area all the same, as far from its edges as others.
+        if (Laid(ChartPartKind.PlotArea) is not { } drawn)
+            return (Gap - Inset, Gap - Inset, Math.Max(1, Wide - 2 * Gap), Math.Max(1, High - 2 * Gap));
+        // Of a flat chart the plot area is drawn within the axes, of one in three dimensions with their labels.
+        var isSolid = Chart.Groups.Count > 0 && IsSolid(Chart.Groups[0].Kind);
+        var (left, top, right, bottom) = drawn.Told is { } told && inside == isSolid ? told : (drawn.Left, drawn.Top, drawn.Left + drawn.Width, drawn.Top + drawn.Height);
+        return (left - Inset, top - Inset, Math.Max(1, right - left), Math.Max(1, bottom - top));
     }
+
+    static bool IsSolid(ChartKind kind) => kind is >= ChartKind.Column3D and <= ChartKind.Column3DDeep or >= ChartKind.Bar3D and <= ChartKind.Bar3DPercent or ChartKind.Line3D or >= ChartKind.Area3D and <= ChartKind.Area3DPercent
+        or >= ChartKind.Surface and <= ChartKind.ContourWireframe;
 
     bool IsRound => Chart.Groups.Count > 0 && Chart.Groups.All(g => g.Kind is >= ChartKind.Pie and <= ChartKind.DoughnutExploded);
-
-    /// <summary>The room the labels and titles of the axes take at the left and below, and what the last number of an axis across reaches beyond its end.</summary>
-    (double Left, double Below, double Beyond) Labels()
-    {
-        var chart = Chart;
-        if (IsRound)
-            return (0, 0, 0);
-        var (left, below, beyond) = (0.0, 0.0, 0.0);
-        foreach (var sort in new[] { AxisSort.Value, AxisSort.Category })
-        {
-            if (AxesObject.Of(chart, sort, false) is not { Visible: true } said)
-                continue;
-            var axis = new AxisObject(Holder, sort, false);
-            var (widest, last, line) = axis.LabelSizes;
-            var (none, title) = (said.Labels == TickLabels.None, said.HasTitle ? 18 : 0);
-            if (axis.IsAcross)
-                (below, beyond) = (below + (none ? 0 : line + 2) + title, axis.CountsAcross && !none ? last / 2 : 0);
-            else
-                left += (none ? 0 : widest + 5) + title;
-        }
-        return (left, below, beyond);
-    }
 
     void Move(bool inside, double? left = null, double? top = null, double? width = null, double? height = null)
     {
         var before = Place(inside);
-        // A round plot takes the smaller of two sides for both; no plot is moved beyond the chart's edge (measured: vbaexcel3/12, Places).
-        if (IsRound && (width ?? height) != null)
-            width = height = Math.Min(width ?? before.Width, height ?? before.Height);
+        // A round plot takes a side for both, each as far as the chart reaches, and stands in the middle of these; no plot is moved beyond the chart's edge (measured: vbaexcel3/12, Places).
+        if (IsRound && (width ?? height) is { } side)
+        {
+            if (Chart.PlotPlace is { } given)
+                before = before with { Left = given.Left * Wide - Inset, Top = given.Top * High - Inset };
+            (width, height) = (Math.Min(side, Wide - Inset - before.Left), Math.Min(side, High - Inset - before.Top));
+        }
         if (left is { } x)
             left = Math.Min(x, Math.Max(0, Wide - Inset - before.Width));
         if (top is { } y)
@@ -443,6 +411,13 @@ sealed class ChartWallObject(ChartObject chart, string type, string name, Func<C
 
     IReadOnlyList<ChartWall> Sides => walls(Chart);
 
+    /// <summary>A flat chart gives its walls, too, but what is asked of them is an error (measured).</summary>
+    internal override void Reach(VbaTypeMember member)
+    {
+        if (!Holder.IsDeep && member.Name != "Format")
+            throw ExcelErrors.CannotGet(member.Name, Type.Name);
+    }
+
     protected override string Named => name switch { "Walls" => In("Walls", "Wände"), "SideWall" => In("Side Wall", "Seitenwand"), "BackWall" => In("Back Wall", "Rückwand"), _ => In("Floor", "Boden") };
 
     protected override AutomaticLook Automatic => new(LookPart.MixedChoice, null);
@@ -455,10 +430,16 @@ sealed class ChartWallObject(ChartObject chart, string type, string name, Func<C
 /// <summary>Corners: those of the box a chart in three dimensions stands in, which one could turn it by.</summary>
 sealed class CornersObject(ChartObject chart) : SheetPart(chart.Sheet)
 {
+    ChartObject Holder => chart;
+
     public static readonly VbaType Described = VbaType.Of<CornersObject>("Corners", t =>
     {
         t.Get("Name As String", _ => "Corners");
-        t.Method("Select", _ => { });
+        t.Method("Select", o =>
+        {
+            if (!o.Holder.IsDeep)
+                throw DrawingErrors.Failed();
+        });
         t.Harmless("Select");
         t.Inherits(Shared);
     });

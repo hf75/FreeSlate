@@ -9,7 +9,7 @@ sealed class ColorObject(VbaObject owner, LookPlaces places, Func<FormatPlace, C
 {
     public static readonly VbaType Described = VbaType.Of<ColorObject>("ColorFormat", t =>
     {
-        t.Property("RGB As Long", o => o.Told(p => o.Automatic(p) is (true, var usual) ? usual ?? 0 : o.Slot(p).Value ?? MixedColor, MixedColor), (o, value) =>
+        t.Property("RGB As Long", o => o.Told(p => o.Automatic(p) is (true, var usual) ? usual is null or MixedChoice ? 0 : usual.Value : o.Slot(p).Value ?? MixedColor, MixedColor), (o, value) =>
         {
             var color = (int)((long)value.ToDouble() & 0xFFFFFF);
             o.Each(p => o.Slot(p).Set(DrawingColors.Rgb(color)));

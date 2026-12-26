@@ -90,6 +90,11 @@ public abstract class VbaObject
     /// <summary>Whether it has a default member.</summary>
     internal virtual bool HasDefault => Type.Default is { } member && !Array.Exists(member.ParameterList, static p => !p.IsOptional && !p.IsParamArray);
 
+    /// <summary>Called before a member of the object is: one that stands for something that is not there raises its error here.</summary>
+    internal virtual void Reach(VbaTypeMember member)
+    {
+    }
+
     /// <summary>What an object holds under a name of its own, which its type does not know: a page of a multipage, a control a program added to a dialog.</summary>
     internal virtual VbaObject? Inside(string name) => null;
 

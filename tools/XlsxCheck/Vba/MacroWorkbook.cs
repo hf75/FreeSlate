@@ -48,10 +48,13 @@ sealed class MacroWorkbook
         }
     }
 
-    public MacroWorkbook(IEnumerable<(string Name, string Source)> modules, DateTime now)
+    /// <param name="beside">Files of the corpus that lie in the workbook's folder.</param>
+    public MacroWorkbook(IEnumerable<(string Name, string Source)> modules, DateTime now, IReadOnlyList<string>? beside = null)
     {
         Surroundings = new Host(now);
         Surroundings.Disk.CreateFolder(Folder);
+        foreach (var file in beside ?? [])
+            Surroundings.Disk.Add($@"{Folder}\{Path.GetFileName(file)}", File.ReadAllBytes(file));
         Application = new ExcelApplication(Surroundings);
         var empty = Workbook.Create();
         empty.Culture = Culture.DeDE;

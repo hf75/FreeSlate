@@ -27,13 +27,17 @@ public static class MacroSession
     /// function leaves open is closed behind it.
     /// </param>
     /// <param name="after">Called after each function with its name and the number of Excel's process: dialogs it left open are there to be looked at.</param>
-    public static List<string> Run(ExcelSession excel, string folder, (string Name, string Source)[] modules, IReadOnlyList<string> functions, bool inWorkbook = false, Action<string, uint>? after = null)
+    /// <param name="beside">Files that lie in the workbook's folder meanwhile.</param>
+    public static List<string> Run(ExcelSession excel, string folder, (string Name, string Source)[] modules, IReadOnlyList<string> functions, bool inWorkbook = false, Action<string, uint>? after = null,
+        IReadOnlyList<string>? beside = null)
     {
         if (!OwnDesktop.IsHere)
             throw new InvalidOperationException("Programs in VBA run on a desktop of their own.");
         var own = Directory.CreateDirectory(Path.Combine(folder, Guid.NewGuid().ToString("N"))).FullName;
         var path = Path.Combine(own, inWorkbook ? "Questions.xlsm" : "macros.xlsm");
         File.WriteAllBytes(path, MacroBook.Make(modules));
+        foreach (var file in beside ?? [])
+            File.Copy(file, Path.Combine(own, Path.GetFileName(file)));
         var app = excel.Application;
         _ = GetWindowThreadProcessId(new IntPtr((int)app.Hwnd), out var process);
         object? book = null;
@@ -176,19 +180,24 @@ public sealed class VbaRunCommand : ICheckCommand
 {
     public string Name => "vba-run";
 
-    public string Help => "vba-run <file.bas> <function>… [--here]     runs functions of a module in VBA with Excel, or with the engine, and shows what they return";
+    public string Help => "vba-run <file.bas> <function>… [--here [--out=<folder>]]     runs functions of a module in VBA with Excel, or with the engine, and shows what they return; what the engine's lay in the module's folder goes to another";
 
     public int Run(List<string> words, List<string> options)
     {
         if (words.Count >= 2 && options.Remove("--here"))
         {
-            var here = new MacroWorkbook([("Module1", File.ReadAllText(words[0]).ReplaceLineEndings("\r\n"))], DateTime.Now);
+            var here = new MacroWorkbook([("Module1", File.ReadAllText(words[0]).ReplaceLineEndings("\r\n"))], DateTime.Now, VbaQuestions.BesideIt(File.ReadAllText(words[0])));
             // The folder of the module's file is there, empty.
             var path = Path.GetFullPath(words[0]);
             for (var end = path.IndexOf('\\') + 1; path.IndexOf('\\', end) is > 0 and var next; end = next + 1)
                 here.Surroundings.Disk.CreateFolder(path[..next]);
             foreach (var function in words.Skip(1))
                 Console.WriteLine($"{function}: {here.Run(function)}");
+            if (options.Find(o => o.StartsWith("--out=", StringComparison.Ordinal)) is { } said && options.Remove(said))
+            {
+                foreach (var file in here.Surroundings.Disk.Paths.Where(p => p.StartsWith(MacroWorkbook.Folder, StringComparison.OrdinalIgnoreCase)))
+                    File.WriteAllBytes(Path.Combine(Directory.CreateDirectory(said[6..]).FullName, Path.GetFileName(file)), here.Surroundings.Disk.Read(file));
+            }
             return 0;
         }
         if (!OperatingSystem.IsWindows() || words.Count < 2)
@@ -204,7 +213,7 @@ public sealed class VbaRunCommand : ICheckCommand
         var folder = Directory.CreateTempSubdirectory("freeslate-vba-").FullName;
         try
         {
-            foreach (var (function, answer) in words.Skip(1).Zip(MacroSession.Run(excel, folder, [("Module1", File.ReadAllText(words[0]))], words[1..])))
+            foreach (var (function, answer) in words.Skip(1).Zip(MacroSession.Run(excel, folder, [("Module1", File.ReadAllText(words[0]))], words[1..], beside: VbaQuestions.BesideIt(File.ReadAllText(words[0])))))
                 Console.WriteLine($"{function}: {answer}");
         }
         finally

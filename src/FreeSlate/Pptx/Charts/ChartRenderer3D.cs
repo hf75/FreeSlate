@@ -383,6 +383,8 @@ public sealed partial class ChartRenderer
                     Solid3D(projection, bar.X0, bar.Y0, bar.Z0, bar.X1, bar.Y1, bar.Z1, bar.Fill, bar.Outline, bar.Shape, frame.Columns, bar.Base, bar.Apex),
                 _ => Box3D(projection, bar.X0, bar.Y0, bar.Z0, bar.X1, bar.Y1, bar.Z1, bar.Fill, bar.Outline),
             }));
+            if (Marked)
+                svg.Append(BodySpot(bar.Series, bar.Point, new[] { bar.X0, bar.X1 }.SelectMany(x => new[] { bar.Y0, bar.Y1 }.SelectMany(y => new[] { bar.Z0, bar.Z1 }.Select(z => projection.Map(x, y, z)))).Select(p => (p.X, p.Y))));
         }
 
         // Data labels: 3 pt beyond the front edge of the bar's end (outEnd, the default; measured in Excel with letters of 5
@@ -545,6 +547,7 @@ public sealed partial class ChartRenderer
                 if (group.Stacked) stack[i] = to;
                 var (y0, y1) = (frame.ValuePos(from), frame.ValuePos(to));
                 points.Add((frame.CategoryCenter(i), Math.Min(y0, y1), Math.Max(y0, y1)));
+                svg.Append(FlatSpot(series[k], i, frame, frame.CategoryCenter(i), y1, y0));
             }
             var (zCenter, half) = (frame.RowCenter(k), frame.RowDepth / (1 + gapDepth) / 2);
             slabs.Add((k, zCenter - half, zCenter + half, points));
@@ -626,7 +629,11 @@ public sealed partial class ChartRenderer
             var thickness = half * 2 / 20;
             var points = new List<(double X, double Y)?>();
             for (var i = 0; i < frame.Categories; i++)
+            {
                 points.Add(series[k].Values.ElementAtOrDefault(i) is { } v ? (frame.CategoryCenter(i), frame.ValuePos(v)) : null);
+                if (points[i] is { } at)
+                    svg.Append(FlatSpot(series[k], i, frame, at.X, at.Y));
+            }
             var faces = new List<(double Depth, LitFace Face, int Point)>();
             for (var i = 0; i + 1 < points.Count; i++)
             {

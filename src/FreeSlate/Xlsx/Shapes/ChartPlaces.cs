@@ -65,8 +65,17 @@ public sealed partial class ChartText
             var ns = element.Name.Namespace;
             return element.Element(ns + "tx")?.Element(ns + "rich") ?? element.Element(ns + "txPr");
         }
-        // The chart's own letters are those of its root.
-        XElement? Above() => piece().Ancestors().LastOrDefault() is { } root ? root.Element(root.Name.Namespace + "txPr")?.Element(A + "p")?.Element(A + "pPr")?.Element(A + "defRPr") : null;
+        static XElement? LettersOf(XElement? of) => of?.Element(of.Name.Namespace + "txPr")?.Element(A + "p")?.Element(A + "pPr")?.Element(A + "defRPr");
+        // The chart's own letters are those of its root; those of the labels of a series come before them for a single one.
+        XElement? Above()
+        {
+            var chart = LettersOf(piece().Ancestors().LastOrDefault());
+            if (LettersOf(Else?.Invoke()) is not { } usual || chart == null)
+                return LettersOf(Else?.Invoke()) ?? chart;
+            var both = new XElement(usual);
+            both.Add(chart.Attributes().Where(a => both.Attribute(a.Name) == null), chart.Elements().Where(e => both.Element(e.Name) == null));
+            return both;
+        }
         return new DrawingText(book, Body, () =>
         {
             if (Body() is { } there)
@@ -125,13 +134,13 @@ public sealed partial class Chart
         }
         Change(() =>
         {
-            Put(Body, Made(ChartMarkup.Title()), ChartXml.Body);
+            Put(Body, NewTitle(), ChartXml.Body);
             Set(Body, "autoTitleDeleted", false, ChartXml.Body);
         });
     }
 
-    /// <summary>Whether a title stands above: the chart's own, or the name of its only series, which Excel shows of itself until somebody takes it away; macros learn of none then (measured: vbaexcel3/12, Titles).</summary>
-    internal bool ShowsTitle => HasTitle || !Extended && !Says(Body, "autoTitleDeleted") && Series is [{ IsNamed: true }];
+    /// <summary>Whether a title stands above: the chart's own, or the name of the series that names it, which Excel shows of itself until somebody takes it away; macros learn of none then (measured: vbaexcel3/12, Titles).</summary>
+    internal bool ShowsTitle => HasTitle || !Extended && !Says(Body, "autoTitleDeleted") && Namer is { IsNamed: true };
 
     /// <summary>The words the title shows, those Excel makes up included.</summary>
     internal string TitleShown => Title ?? (!HasTitle && ShowsTitle ? Series[0].Name : null) ?? ExtendedMarkup.TitleWords(Sheet.Workbook.Culture, false);

@@ -167,6 +167,7 @@ sealed partial class Execution
             stack.Slots[slot] = Fitted(default, member.Result);
             return true;
         }
+        target?.Reach(own);
         if (!call.Invoke(target, arguments, out var result, out var task))
         {
             (waiting, waitingSlot, waitingType) = (task, slot, call.GivesValue ? member.Result : DataType.Variant);
@@ -246,14 +247,7 @@ sealed partial class Execution
             }
             (call.Known, call.KnownType) = (known, type);
         }
-        try
-        {
-            return CallFound(call, (VbaTypeMember)call.Known!, target, i, slot);
-        }
-        catch (VbaException e) when (LateErrors.IsOther(e, target))
-        {
-            throw LateErrors.Of(e);
-        }
+        return CallFound(call, (VbaTypeMember)call.Known!, target, i, slot);
     }
 
     /// <summary>An instruction to be done when the procedure or the member called now has given what it works on.</summary>

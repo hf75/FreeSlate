@@ -1,0 +1,187 @@
+# hash=FBD7B0288D0C1D96 excel=16.0.20625 asked=2026-12-26
+== AxesNotThere
+51 get 0
+51 axis 1 1 type 0 group 0 title 0 grid 0 least -2147467259 labels 0 color 0 ticks 0 size 0 set 0 text 0
+51 get -2147467259
+51 axis 1 2 nothing
+51 get 0
+51 axis 2 1 type 0 group 0 title 0 grid 0 least 0 labels 0 color 0 ticks 0 size 0 set 0 text 0
+51 get -2147467259
+51 axis 2 2 nothing
+51 get 5
+51 axis 3 1 nothing
+51 get -2147467259
+51 axis 3 2 nothing
+51 get 4 -2147467259 off 0 get 0
+51 axis 1 off type 0 group 0 title 0 grid 0 least -2147467259 labels 0 color -2147467259 ticks -2147467259 size -2147467259 set 0 text 0 has Falsch count 1
+5 get 0
+5 axis 1 1 type -2147467261 group -2147467261 title -2147467261 grid -2147467261 least -2147467261 labels -2147467261 color -2147467261 ticks -2147467261 size -2147467261 set -2147467261 text 424
+5 get -2147467259
+5 axis 1 2 nothing
+5 get 0
+5 axis 2 1 type -2147467261 group -2147467261 title -2147467261 grid -2147467261 least -2147467261 labels -2147467261 color -2147467261 ticks -2147467261 size -2147467261 set -2147467261 text 424
+5 get -2147467259
+5 axis 2 2 nothing
+5 get 0
+5 axis 3 1 type -2147467261 group -2147467261 title -2147467261 grid -2147467261 least -2147467261 labels -2147467261 color -2147467261 ticks -2147467261 size -2147467261 set -2147467261 text 424
+5 get -2147467259
+5 axis 3 2 nothing
+5 get 4 -2147467259 off 0 get 0
+5 axis 1 off type -2147467261 group -2147467261 title -2147467261 grid -2147467261 least -2147467261 labels -2147467261 color -2147467261 ticks -2147467261 size -2147467261 set -2147467261 text 424 has Falsch count 0
+-4151 get 0
+-4151 axis 1 1 type 0 group 0 title 0 grid 0 least -2147467259 labels 0 color 0 ticks -2147467259 size -2147467259 set -2147467259 text 424
+-4151 get -2147467259
+-4151 axis 1 2 nothing
+-4151 get 0
+-4151 axis 2 1 type 0 group 0 title 0 grid 0 least 0 labels 0 color 0 ticks 0 size 0 set -2147467259 text 424
+-4151 get -2147467259
+-4151 axis 2 2 nothing
+-4151 get 5
+-4151 axis 3 1 nothing
+-4151 get -2147467259
+-4151 axis 3 2 nothing
+-4151 get 4 -2147467259 off 0 get 0
+-4151 axis 1 off type 0 group 0 title 0 grid 0 least -2147467259 labels 0 color -2147467259 ticks -2147467259 size -2147467259 set -2147467259 text 424 has Falsch count 1
+-4169 get 0
+-4169 axis 1 1 type 0 group 0 title 0 grid 0 least 0 labels 0 color 0 ticks 0 size 0 set 0 text 0
+-4169 get -2147467259
+-4169 axis 1 2 nothing
+-4169 get 0
+-4169 axis 2 1 type 0 group 0 title 0 grid 0 least 0 labels 0 color 0 ticks 0 size 0 set 0 text 0
+-4169 get -2147467259
+-4169 axis 2 2 nothing
+-4169 get 5
+-4169 axis 3 1 nothing
+-4169 get -2147467259
+-4169 axis 3 2 nothing
+-4169 get 4 -2147467259 off 0 get 0
+-4169 axis 1 off type 0 group 0 title 0 grid 0 least 0 labels 0 color -2147467259 ticks -2147467259 size -2147467259 set 0 text 0 has Falsch count 1
+54 get 0
+54 axis 1 1 type 0 group 0 title 0 grid 0 least -2147467259 labels 0 color 0 ticks 0 size 0 set 0 text 0
+54 get -2147467259
+54 axis 1 2 nothing
+54 get 0
+54 axis 2 1 type 0 group 0 title 0 grid 0 least 0 labels 0 color 0 ticks 0 size 0 set 0 text 0
+54 get -2147467259
+54 axis 2 2 nothing
+54 get 5
+54 axis 3 1 nothing
+54 get -2147467259
+54 axis 3 2 nothing
+54 get 4 -2147467259 off 0 get 0
+54 axis 1 off type 0 group 0 title 0 grid 0 least -2147467259 labels 0 color -2147467259 ticks -2147467259 size -2147467259 set 0 text 0 has Falsch count 1
+== LinesNotThere
+grid color 9013641 line -4105 weight 2 visible -1 fore 9013641 set  has Falsch color 255 color 255
+minor color 12369084 set  has Falsch delete  has Falsch
+51 leaders leads Wahr color 0 line -4105 weight 2 set  color 255 leads Wahr labels Falsch delete  leads Falsch
+51 labels leads Falsch color E-2147024809 set  leads Wahr color 0 delete  leads Falsch
+5 leaders leads Wahr color 0 line -4105 weight 2 set  color 255 leads Wahr labels Falsch delete  leads Falsch
+5 labels leads Falsch color E-2147024809 set  leads Wahr color 0 delete  leads Falsch
+== Alignments
+ChartTitle.HorizontalAlignment -4108= -4108 -4107=E440 -4117= -4117 -4130= -4130 -4131= -4131 -4152= -4152 -4160=E440 1= -4131 5= -4117 7= -4108 99=E440 -5002=E440 -5003=E440 -5004=E440 0=E440 45=E440 91=E440
+ChartTitle.VerticalAlignment -4108= -4108 -4107= -4108 -4117= -4108 -4130= -4108 -4131= -4108 -4152= -4108 -4160= -4108 1= -4108 5= -4108 7= -4108 99= -4108 -5002= -4108 -5003= -4108 -5004= -4108 0= -4108 45= -4108 91= -4108
+ChartTitle.ReadingOrder -4108=E440 -4107=E440 -4117=E440 -4130=E440 -4131=E440 -4152=E440 -4160=E440 1=E440 5=E440 7=E440 99=E440 -5002= -5002 -5003= -5003 -5004= -5004 0=E440 45=E440 91=E440
+ChartTitle.Orientation -4108=E440 -4107=E440 -4117=E440 -4130=E440 -4131=E440 -4152=E440 -4160=E440 1= 1 5= 5 7= 7 99=E440 -5002=E440 -5003=E440 -5004=E440 0= -4128 45= 45 91=E440
+ChartTitle.Alignment -4108=E438 -4107=E438 -4117=E438 -4130=E438 -4131=E438 -4152=E438 -4160=E438 1=E438 5=E438 7=E438 99=E438 -5002=E438 -5003=E438 -5004=E438 0=E438 45=E438 91=E438
+AxisTitle.HorizontalAlignment -4108= -4108 -4107= -4108 -4117= -4108 -4130= -4108 -4131= -4108 -4152= -4108 -4160= -4108 1= -4108 5= -4108 7= -4108 99= -4108 -5002= -4108 -5003= -4108 -5004= -4108 0= -4108 45= -4108 91= -4108
+AxisTitle.VerticalAlignment -4108= -4108 -4107= -4107 -4117= -4108 -4130= -4108 -4131=E440 -4152=E440 -4160= -4160 1=E440 5=E440 7=E440 99=E440 -5002=E440 -5003=E440 -5004=E440 0=E440 45=E440 91=E440
+AxisTitle.ReadingOrder -4108=E440 -4107=E440 -4117=E440 -4130=E440 -4131=E440 -4152=E440 -4160=E440 1=E440 5=E440 7=E440 99=E440 -5002= -5002 -5003= -5003 -5004= -5004 0=E440 45=E440 91=E440
+AxisTitle.Orientation -4108=E440 -4107=E440 -4117=E440 -4130=E440 -4131=E440 -4152=E440 -4160=E440 1= 1 5= 5 7= 7 99=E440 -5002=E440 -5003=E440 -5004=E440 0= -4128 45= 45 91=E440
+AxisTitle.Alignment -4108=E438 -4107=E438 -4117=E438 -4130=E438 -4131=E438 -4152=E438 -4160=E438 1=E438 5=E438 7=E438 99=E438 -5002=E438 -5003=E438 -5004=E438 0=E438 45=E438 91=E438
+DataLabels.HorizontalAlignment -4108= -4108 -4107=E440 -4117= -4117 -4130= -4130 -4131= -4131 -4152= -4152 -4160=E440 1= -4131 5= -4117 7= -4108 99=E440 -5002=E440 -5003=E440 -5004=E440 0=E440 45=E440 91=E440
+DataLabels.VerticalAlignment -4108= -4108 -4107= -4108 -4117= -4108 -4130= -4108 -4131= -4108 -4152= -4108 -4160= -4108 1= -4108 5= -4108 7= -4108 99= -4108 -5002= -4108 -5003= -4108 -5004= -4108 0= -4108 45= -4108 91= -4108
+DataLabels.ReadingOrder -4108=E440 -4107=E440 -4117=E440 -4130=E440 -4131=E440 -4152=E440 -4160=E440 1=E440 5=E440 7=E440 99=E440 -5002= -5002 -5003= -5003 -5004= -5004 0=E440 45=E440 91=E440
+DataLabels.Orientation -4108=E440 -4107=E440 -4117=E440 -4130=E440 -4131=E440 -4152=E440 -4160=E440 1= 1 5= 5 7= 7 99=E440 -5002=E440 -5003=E440 -5004=E440 0= -4128 45= 45 91=E440
+DataLabels.Alignment -4108=E438 -4107=E438 -4117=E438 -4130=E438 -4131=E438 -4152=E438 -4160=E438 1=E438 5=E438 7=E438 99=E438 -5002=E438 -5003=E438 -5004=E438 0=E438 45=E438 91=E438
+TickLabels.HorizontalAlignment -4108=E438 -4107=E438 -4117=E438 -4130=E438 -4131=E438 -4152=E438 -4160=E438 1=E438 5=E438 7=E438 99=E438 -5002=E438 -5003=E438 -5004=E438 0=E438 45=E438 91=E438
+TickLabels.VerticalAlignment -4108=E438 -4107=E438 -4117=E438 -4130=E438 -4131=E438 -4152=E438 -4160=E438 1=E438 5=E438 7=E438 99=E438 -5002=E438 -5003=E438 -5004=E438 0=E438 45=E438 91=E438
+TickLabels.ReadingOrder -4108=E440 -4107=E440 -4117=E440 -4130=E440 -4131=E440 -4152=E440 -4160=E440 1=E440 5=E440 7=E440 99=E440 -5002= -5002 -5003= -5003 -5004= -5004 0=E440 45=E440 91=E440
+TickLabels.Orientation -4108=E440 -4107=E440 -4117=E440 -4130=E440 -4131=E440 -4152=E440 -4160=E440 1= 1 5= 5 7= 7 99=E440 -5002=E440 -5003=E440 -5004=E440 0= -4128 45= 45 91=E440
+TickLabels.Alignment -4108= -4108 -4107=E440 -4117=E440 -4130=E440 -4131= -4131 -4152= -4152 -4160=E440 1=E440 5=E440 7=E440 99=E440 -5002=E440 -5003=E440 -5004=E440 0=E440 45=E440 91=E440
+== LabelsOfAllAndOne
+all DataLabels fill 0 inside -2 index -4142 fore 16777215 line 0 style -4142 size 10 format General place 2 names Falsch turn -4128 name Text S1
+one DataLabel fill 0 inside -2 index -4142 fore 16777215 line 0 style -4142 size 10 format General place 2 names Falsch turn -4128 name Text S1P1
+title ChartTitle fill -1 inside -2 index -4105 fore 0 line -1 style -4105 size 18 format E438 place -4105 names E438 turn -4128 name Titel
+axis AxisTitle fill -1 inside -2 index -4105 fore 0 line -1 style -4105 size 10 format E438 place -4105 names E438 turn -4171 name Text Achse 1
+trend DataLabel fill -1 inside -2 index -4105 fore 0 line -1 style -4105 size 10 format General place E-2147467259 names E-2147467259 turn -4128 name Text S1T1
+mixed DataLabels fill 0 inside -2 index -4142 fore 16777215 line 0 style -4142 size 10 format ;;; place 2 names Falsch turn -4128 name Text S1
+two DataLabel fill -1 inside 65535 index 6 fore 65535 line 0 style -4142 size 14 format #.#00 place 3 names Wahr turn 30 name Text S1P2
+size DataLabel fill -1 inside 65535 index 6 fore 65535 line 0 style -4142 size 20 format #.#00 place 3 names Wahr turn 30 name Text S1P2
+format DataLabel fill -1 inside 65535 index 6 fore 65535 line 0 style -4142 size 20 format 0.000 place 3 names Wahr turn 30 name Text S1P2
+place DataLabel fill -1 inside 65535 index 6 fore 65535 line 0 style -4142 size 20 format 0.000 place -4108 names Wahr turn 30 name Text S1P2
+fill DataLabel fill -1 inside 255 index 3 fore 255 line 0 style -4142 size 20 format 0.000 place -4108 names Wahr turn 30 name Text S1P2
+turn DataLabel fill -1 inside 255 index 3 fore 255 line 0 style -4142 size 20 format 0.000 place -4108 names Wahr turn 45 name Text S1P2
+names DataLabel fill -1 inside 255 index 3 fore 255 line 0 style -4142 size 20 format 0.000 place -4108 names Falsch turn 45 name Text S1P2
+own DataLabel fill -1 inside 255 index 3 fore 255 line 0 style -4142 size 20 format 0.000 place -4108 names Falsch turn 45 name Text S1P3 text Mine
+== Propagated
+ none E-2147467259
+one has Wahr | Wahr 7,WahrFalschFalsch,2,10,Falsch,0,0,-2,General,Wahr,-4128,1,Falsch | Wahr Q2; 4,WahrWahrFalsch,3,14,Wahr,255,-1,65535,General,Wahr,30,1,Falsch | Wahr 6,WahrFalschFalsch,2,10,Falsch,0,0,-2,General,Wahr,-4128,1,Falsch | Wahr 3,WahrFalschFalsch,2,10,Falsch,0,0,-2,General,Wahr,-4128,1,Falsch | Wahr 5,WahrFalschFalsch,2,10,Falsch,0,0,-2,General,Wahr,-4128,1,Falsch
+two has Wahr | Wahr Q1; 7,WahrWahrFalsch,3,14,Wahr,255,-1,65535,General,Wahr,30,1,Falsch | Wahr Q2; 4,WahrWahrFalsch,3,14,Wahr,255,-1,65535,General,Wahr,30,1,Falsch | Wahr Q3; 6,WahrWahrFalsch,3,14,Wahr,255,-1,65535,General,Wahr,30,1,Falsch | Wahr Q4; 3,WahrWahrFalsch,3,14,Wahr,255,-1,65535,General,Wahr,30,1,Falsch | Wahr Q5; 5,WahrWahrFalsch,3,14,Wahr,255,-1,65535,General,Wahr,30,1,Falsch
+three has Wahr | Wahr Mine,WahrWahrFalsch,3,14,Wahr,255,-1,65535,General,Falsch,30,1,Falsch | Wahr Mine,WahrWahrFalsch,3,14,Wahr,255,-1,65535,General,Falsch,30,1,Falsch | Wahr Mine,WahrWahrFalsch,3,14,Wahr,255,-1,65535,General,Falsch,30,1,Falsch | Wahr Mine,WahrWahrFalsch,3,14,Wahr,255,-1,65535,General,Falsch,30,1,Falsch | Wahr Mine,WahrWahrFalsch,3,14,Wahr,255,-1,65535,General,Falsch,30,1,Falsch
+wrong zero  nine E-2147024809 minus E-2147024809 text E13
+deleted has Wahr | Wahr Mine,WahrWahrFalsch,3,14,Wahr,255,-1,65535,General,Falsch,30,1,Falsch | Wahr Mine,WahrWahrFalsch,3,14,Wahr,255,-1,65535,General,Falsch,30,1,Falsch | Wahr Mine,WahrWahrFalsch,3,14,Wahr,255,-1,65535,General,Falsch,30,1,Falsch | Falsch | Wahr Mine,WahrWahrFalsch,3,14,Wahr,255,-1,65535,General,Falsch,30,1,Falsch
+gone has Falsch
+lone has Falsch
+spread has Wahr | Wahr 9,WahrFalschFalsch,2,16,Falsch,0,0,-2,General,Wahr,-4128,1,Falsch | Wahr 6,WahrFalschFalsch,2,16,Falsch,0,0,-2,General,Wahr,-4128,1,Falsch | Wahr 8,WahrFalschFalsch,2,16,Falsch,0,0,-2,General,Wahr,-4128,1,Falsch | Wahr 5,WahrFalschFalsch,2,16,Falsch,0,0,-2,General,Wahr,-4128,1,Falsch | Wahr 7,WahrFalschFalsch,2,16,Falsch,0,0,-2,General,Wahr,-4128,1,Falsch
+== LabelsByNumber
+ early E-2147467259 late E-2147467259 all E-2147467259 item E-2147467259 one  two  nine E-2147024809 zero  count 5
+== LabelOfATrend
+ AutoText Wahr HorizontalAlignment -4108 VerticalAlignment -4108 Orientation -4128 ReadingOrder -5002 NumberFormat General NumberFormatLinked Falsch Position E440 Separator E440 ShowBubbleSize E440 ShowCategoryName E440 ShowLegendKey Falsch ShowPercentage E440 ShowRange E440 ShowSeriesName E440 ShowValue E440 Type 4 Name Text S2T1 Position E-2147467259 ShowValue E-2147467259
+== ErrorsOfCalls
+ Shape.AutoShapeType= by name 5 early -2147024809 late -2147024809
+ Shape.ZOrder by name 5 early -2147024809 late -2147024809
+ Shape.Placement= by name 1004 early 1004 late 1004
+ Shape.Width= by name 0 early 0 late 0
+ Shape.ShapeStyle= by name 5 early -2147024809 late -2147024809
+ Shape.Flip by name 5 early -2147024809 late -2147024809
+ Shapes.Item by name 438 early -2147024809 late -2147024809
+ Shapes.Item by name 438 early -2147024809 late -2147024809
+ early 1004 late 1004
+ FillFormat.Transparency= by name 5 early -2147024809 late -2147024809
+ LineFormat.DashStyle= by name 5 early -2147024809 late -2147024809
+ LineFormat.Weight= by name 5 early -2147024809 late -2147024809
+ TextFrame2.Orientation= by name 5 early -2147024809 late -2147024809
+ TextFrame2.VerticalAnchor= by name 5 early -2147024809 late -2147024809
+ Adjustments.Item by name 5 early 5 late 5
+ Range.ColumnWidth= by name 1004 early 1004 late 1004
+ Range.Offset by name 438 early 1004 late 1004
+ CommandBars.Item by name 5 early 5 late 5
+ DocumentProperties.Item by name 5 late 5
+ DocumentProperties.Item by name 5 late 5
+ ThemeColorScheme.Colors by name 5 early -2147024809 late -2147024809
+ Hyperlinks.Item by name 9 early 9 late 9
+ SlicerCaches.Item by name 9 early 9 late 9
+ CustomXMLParts.Item by name 9 early 9 late 9
+== KindsOf2016
+bins 1 BinsType 0 BinWidthValue 18 BinsCountValue 4 BinsOverflowEnabled Falsch BinsOverflowValue 73 BinsUnderflowEnabled Falsch BinsUnderflowValue -12 GapWidth 0
+bins 2 BinsType 3 BinWidthValue 10 BinsCountValue 5 BinsOverflowEnabled Wahr BinsOverflowValue 50 BinsUnderflowEnabled Wahr BinsUnderflowValue 20 GapWidth 0
+bins 3 BinsType 1 BinWidthValue 6 BinsCountValue 5 BinsOverflowEnabled Falsch BinsOverflowValue 0 BinsUnderflowEnabled Falsch BinsUnderflowValue 0 GapWidth 0
+bins 4 BinsType 4 BinWidthValue 11,8 BinsCountValue 5 BinsOverflowEnabled Falsch BinsOverflowValue 73 BinsUnderflowEnabled Falsch BinsUnderflowValue -12 GapWidth 0
+shares set 0 0 is 0 set 1 0 is 1 set 2 0 is 2 set 3 5 is 2
+sorted 1 set 1 0 is 1 set 2 0 is 2 set 0 0 is 0 set 5 5 is 0
+sorted 3 set 1 0 is 1 set 2 0 is 2 set 0 0 is 0 set 5 5 is 0
+boxes set 0 one Wahr two Falsch
+steps 1 Falsch 2 Falsch 3 Falsch 4 Falsch 5 Wahr set 0 set 0 1 Falsch 2 Falsch 3 Wahr 4 Falsch 5 Falsch
+== NotOfThisKind
+group BinsType E445 BinWidthValue E445 BinsCountValue E445 BinsOverflowEnabled E445 BinsOverflowValue E445 BinsUnderflowEnabled E445 BinsUnderflowValue E445 GapWidth 150 type 445 width 445 over 445
+series ParentDataLabelOption E445 set 445 QuartileCalculationInclusiveMedian E445 set 445 ValueSortOrder E445 set 445 GeoProjectionType E445 set 445 GeoMappingLevel E445 set 445 RegionLabelOption E445 set 445 SeriesColorGradientStyle E445 set 445
+point set 445
+axis sorted E445 set 445 sorted E445 set 445
+property set -2147220480 get E-2147220480 get E-2147220480
+== Slices
+5 points  5 1 -5++++++-5-5-5-5 5 -5++++++-5-5-5-5 6 -1004-1004-1004-1004-1004-1004-1004-1004-1004-1004-1004 7 -1004-1004-1004-1004-1004-1004-1004-1004-1004-1004-1004
+69 points  5 1 -5++++++-5-5-5-5 5 -5++++++-5-5-5-5 6 -1004-1004-1004-1004-1004-1004-1004-1004-1004-1004-1004 7 -1004-1004-1004-1004-1004-1004-1004-1004-1004-1004-1004
+-4120 points  5 1 -5+++++++++-5 5 -5+++++++++-5 6 -1004-1004-1004-1004-1004-1004-1004-1004-1004-1004-1004 7 -1004-1004-1004-1004-1004-1004-1004-1004-1004-1004-1004
+80 points  5 1 -5+++++++++-5 5 -5+++++++++-5 6 -1004-1004-1004-1004-1004-1004-1004-1004-1004-1004-1004 7 -1004-1004-1004-1004-1004-1004-1004-1004-1004-1004-1004
+68 points  6 1 -5++++++-5-5-5-5 5 -5++++++-5-5-5-5 6 -5++++++-5-5-5-5 7 -1004-1004-1004-1004-1004-1004-1004-1004-1004-1004-1004
+71 points  6 1 -5++++++-5-5-5-5 5 -5-5-5-5-5-5-5-5-5-5-5 6 -5++++++-5-5-5-5 7 -1004-1004-1004-1004-1004-1004-1004-1004-1004-1004-1004
+-4102 points  5 1 -5++++++-5-5-5-5 5 -5++++++-5-5-5-5 6 -1004-1004-1004-1004-1004-1004-1004-1004-1004-1004-1004 7 -1004-1004-1004-1004-1004-1004-1004-1004-1004-1004-1004
+70 points  5 1 -5++++++-5-5-5-5 5 -5++++++-5-5-5-5 6 -1004-1004-1004-1004-1004-1004-1004-1004-1004-1004-1004 7 -1004-1004-1004-1004-1004-1004-1004-1004-1004-1004-1004
+51 points  5 1 -1004-1004-1004-1004-1004-1004-1004-1004-1004-1004-1004 5 -1004-1004-1004-1004-1004-1004-1004-1004-1004-1004-1004 6 -1004-1004-1004-1004-1004-1004-1004-1004-1004-1004-1004 7 -1004-1004-1004-1004-1004-1004-1004-1004-1004-1004-1004
+4 points  5 1 -1004-1004-1004-1004-1004-1004-1004-1004-1004-1004-1004 5 -1004-1004-1004-1004-1004-1004-1004-1004-1004-1004-1004 6 -1004-1004-1004-1004-1004-1004-1004-1004-1004-1004-1004 7 -1004-1004-1004-1004-1004-1004-1004-1004-1004-1004-1004
+== SidesOfNames
+both 1 =SERIES(Sheet1!$B$1,Sheet1!$A$2:$A$5,Sheet1!$B$2:$B$5,1) 2 =SERIES(Sheet1!$C$1,Sheet1!$A$2:$A$5,Sheet1!$C$2:$C$5,2) 3 =SERIES(Sheet1!$D$1,Sheet1!$A$2:$A$5,Sheet1!$D$2:$D$5,3)
+no corner 1 =SERIES(Sheet1!$B$1,Sheet1!$A$2:$A$5,Sheet1!$B$2:$B$5,1) 2 =SERIES(Sheet1!$C$1,Sheet1!$A$2:$A$5,Sheet1!$C$2:$C$5,2) 3 =SERIES(Sheet1!$D$1,Sheet1!$A$2:$A$5,Sheet1!$D$2:$D$5,3)
+no names 1 =SERIES(Sheet1!$B$1,Sheet1!$A$2:$A$5,Sheet1!$B$2:$B$5,1) 2 =SERIES(Sheet1!$C$1,Sheet1!$A$2:$A$5,Sheet1!$C$2:$C$5,2) 3 =SERIES(Sheet1!$D$1,Sheet1!$A$2:$A$5,Sheet1!$D$2:$D$5,3)
+no heads 1 =SERIES(Sheet1!$B$1,Sheet1!$A$2:$A$5,Sheet1!$B$2:$B$5,1) 2 =SERIES(Sheet1!$C$1,Sheet1!$A$2:$A$5,Sheet1!$C$2:$C$5,2) 3 =SERIES(Sheet1!$D$1,Sheet1!$A$2:$A$5,Sheet1!$D$2:$D$5,3)
+nothing 1 =SERIES(Sheet1!$B$1,Sheet1!$A$2:$A$5,Sheet1!$B$2:$B$5,1) 2 =SERIES(Sheet1!$C$1,Sheet1!$A$2:$A$5,Sheet1!$C$2:$C$5,2) 3 =SERIES(Sheet1!$D$1,Sheet1!$A$2:$A$5,Sheet1!$D$2:$D$5,3)

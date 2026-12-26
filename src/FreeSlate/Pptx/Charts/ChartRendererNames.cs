@@ -194,7 +194,7 @@ public sealed partial class ChartRenderer
         return $"<g transform=\"translate({Px(x)} {Px(y)}) rotate({Units.Css(layout.Rotation)})\">" + string.Concat(lines.Select((words, k) =>
         {
             var width = Width(k == lines.Length - 1 && layout.Cut.Contains(i) ? words[..^1] : words, style);
-            return text.Label(words, style, start + (widest - width) / 2, MiddleBaseline(style, 0) + (k - (lines.Length - 1) / 2.0) * line);
+            return Written(words, style, start + (widest - width) / 2, MiddleBaseline(style, 0) + (k - (lines.Length - 1) / 2.0) * line);
         })) + "</g>";
     }
 

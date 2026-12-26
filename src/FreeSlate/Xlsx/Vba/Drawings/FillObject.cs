@@ -77,7 +77,7 @@ sealed class FillObject(VbaObject owner, LookPlaces places) : LookPart(owner, pl
             var number = Whole(a[2], 1, FillFormat.PresetCount);
             o.Each(p => Fill(p).MakePreset(style, variant, number));
         });
-        t.Get("GradientStops As GradientStops", o => o.Places.Find(false) is [var place, ..] && Fill(place).Kind == FillSort.Gradient ? new GradientStopsObject(o, place) : throw DrawingErrors.Bad());
+        t.Get("GradientStops As GradientStops", o => o.Places.Find(false) is [var place, ..] ? new GradientStopsObject(o, place) : throw DrawingErrors.Bad());
 
         // Pictures and textures.
         t.Get("TextureType As MsoTextureType", _ => MixedChoice);
@@ -155,6 +155,13 @@ sealed class GradientStopsObject(FillObject fill, FormatPlace place) : BookPart(
     });
 
     public FillFormat Fill => new(place);
+
+    /// <summary>Every fill gives the object; of one that is no gradient whatever is asked of it is an error (measured).</summary>
+    internal override void Reach(VbaTypeMember member)
+    {
+        if (Fill.Kind != FillSort.Gradient)
+            throw DrawingErrors.Bad();
+    }
 
     IReadOnlyList<XElement> Stops => Fill.GradientStops;
 

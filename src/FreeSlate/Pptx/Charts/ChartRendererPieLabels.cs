@@ -1,5 +1,6 @@
 using FreeSlate.Drawing;
 using FreeSlate.Text;
+using ChartPartKind = FreeSlate.Xlsx.ChartPartKind;
 
 namespace FreeSlate.Pptx.Charts;
 
@@ -121,7 +122,7 @@ public sealed partial class ChartRenderer
         moved = moved with { X = Math.Clamp(moved.X, 0, Math.Max(0, width - moved.W)), Y = Math.Clamp(moved.Y, 0, Math.Max(0, height - moved.H)) };
         var labelStart = dataLabels.Length;
         if (spec.Manual != null && spec.Leader is { Visible: true } leader && Clear(slice.Outline, moved))
-            dataLabels.Append(PieLeader(slice.Outline, leader, spec, label, moved, cx + ray.X, cy + ray.Y));
+            dataLabels.Append(Mark(ChartPartKind.LeaderLines, PieLeader(slice.Outline, leader, spec, label, moved, cx + ray.X, cy + ray.Y), spec.Ser));
         DrawLabel(spec, label, moved.X, moved.Y, labelStart);
     }
 

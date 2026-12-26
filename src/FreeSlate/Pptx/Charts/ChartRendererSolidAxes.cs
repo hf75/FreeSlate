@@ -2,6 +2,7 @@ using System.Text;
 using System.Xml.Linq;
 using FreeSlate.Drawing;
 using FreeSlate.Text;
+using ChartPartKind = FreeSlate.Xlsx.ChartPartKind;
 
 namespace FreeSlate.Pptx.Charts;
 
@@ -349,6 +350,7 @@ public sealed partial class ChartRenderer
         }
         projection.LineUnit = plot.W / Math.Max(1e-9, frame.W);
         TakeEverySecond(value, plot.W);
+        flatPlot = plot;
         return DrawSolid(solid, table, titles, plot, svg =>
         {
             if (group.IsBar)
@@ -358,7 +360,7 @@ public sealed partial class ChartRenderer
             else if (group.IsLine)
                 svg.Append(LineSeries3D(group, frame, gapDepth));
             else if (group.IsSurface)
-                svg.Append(SurfaceSeries3D(group, frame, view.Contour));
+                svg.Append(Mark(ChartPartKind.Series, SurfaceSeries3D(group, frame, view.Contour), 0));
         });
 
         (double X, double Y) At((double X, double Y, double Z) p) => projection.Map(p.X, p.Y, p.Z);
@@ -665,29 +667,29 @@ public sealed partial class ChartRenderer
         var seriesLine = solid.Series is { Visible: true } depth && AxisOutline(depth.Axis) is { Visible: true } own ? own : null;
         if (categoryLine != null && !atFloor)
         {
-            svg.Append(SceneLine(projection, categoryLine, Farther(categoryEdge, solid.Opposite(categoryEdge)).Far));
+            svg.Append(Line(category, categoryLine, Farther(categoryEdge, solid.Opposite(categoryEdge)).Far));
             if (seriesLine != null)
-                svg.Append(SceneLine(projection, seriesLine, Across(frame.SideX)));
+                svg.Append(Line(solid.Series!, seriesLine, Across(frame.SideX)));
         }
         bodies(svg);
         if (categoryLine != null)
         {
             if (!atFloor && seriesLine != null)
-                svg.Append(SceneLine(projection, seriesLine, Across(frame.SideX == 0 ? w : 0)));
-            svg.Append(SceneLine(projection, categoryLine, atFloor ? categoryEdge : Farther(categoryEdge, solid.Opposite(categoryEdge)).Near));
+                svg.Append(Line(solid.Series!, seriesLine, Across(frame.SideX == 0 ? w : 0)));
+            svg.Append(Line(category, categoryLine, atFloor ? categoryEdge : Farther(categoryEdge, solid.Opposite(categoryEdge)).Near));
         }
         foreach (var layout in solid.Axes.Where(a => a != category && a.Visible && !Hidden(a)))
         {
             if (AxisOutline(layout.Axis) is { Visible: true } outline && !(layout == solid.Series && solid.FromBelow && !solid.SeriesFar))
-                svg.Append(SceneLine(projection, outline, solid.AxisEdge(layout)));
+                svg.Append(Line(layout, outline, solid.AxisEdge(layout)));
         }
 
         foreach (var layout in solid.Axes.Where(a => a.Visible && !Hidden(a) && !(a == solid.Series && solid.FromBelow && !solid.SeriesFar)))
-            svg.Append(SolidMarks(solid, layout));
+            svg.Append(Mark(ChartPartKind.Axis, SolidMarks(solid, layout), layout.Axis.Id));
         foreach (var layout in solid.Axes.Where(a => a.HasLabels && !Hidden(a) && !(a == solid.Series && solid.FromBelow && !solid.SeriesHigh)))
         {
             var (side, edge) = (solid.SeenSide(layout), solid.LabelEdge(layout));
-            svg.Append(Lent(layout, side, () => layout == solid.Series ? SeriesLabels(solid, layout, side, edge) : SolidLabels(solid, layout, side, edge)));
+            svg.Append(Mark(ChartPartKind.Axis, Lent(layout, side, () => layout == solid.Series ? SeriesLabels(solid, layout, side, edge) : SolidLabels(solid, layout, side, edge)), layout.Axis.Id));
         }
 
         if (table is { Apart: false })
@@ -697,10 +699,10 @@ public sealed partial class ChartRenderer
             if (category.Axis.Reversed)
                 (category.Start, category.End) = (category.End, category.Start);
             var (left, right) = (Math.Min(category.Start, category.End), Math.Max(category.Start, category.End));
-            svg.Append(DrawDataTable(table, new Box(left, Math.Max(At(edge.From).Y, At(edge.To).Y) - 1, Math.Max(1, right - left), 1)));
+            svg.Append(Mark(ChartPartKind.DataTable, DrawDataTable(table, new Box(left, Math.Max(At(edge.From).Y, At(edge.To).Y) - 1, Math.Max(1, right - left), 1))));
         }
         else if (table != null)
-            svg.Append(DrawDataTable(table, plot));
+            svg.Append(Mark(ChartPartKind.DataTable, DrawDataTable(table, plot)));
         foreach (var layout in solid.Axes.Where(a => a.Unit != null))
         {
             // The label of a unit stands at the end of the line where the numbers are highest.
@@ -713,9 +715,11 @@ public sealed partial class ChartRenderer
         foreach (var (layout, title) in titles)
         {
             title.Box = BesideAxis(solid, layout, title, table, plot) is var beside && PlotLayout() != null ? IntoChart(beside) : beside;
-            svg.Append(DrawAxisTitle(title));
+            svg.Append(DrawAxisTitle(layout, title));
         }
         return svg.ToString();
+
+        string Line(AxisLayout layout, Outline outline, SolidEdge edge) => Mark(ChartPartKind.Axis, SceneLine(projection, outline, edge), layout.Axis.Id);
 
         // The helpers of flat charts ask an axis for its side, which here is the seen one.
         static string Lent(AxisLayout layout, string side, Func<string> draw)
@@ -776,26 +780,27 @@ public sealed partial class ChartRenderer
                 return;
             var (wall, outline) = columns ? (floor, edge) : (model.Chart.Element(Ns.C + "sideWall"), null);
             (double, double, double)[] corners = [(0, 0, 0), (w, 0, 0), (w, 0, d), (0, 0, d)];
-            svg.Append(slabs.Below > 0
+            svg.Append(Mark(columns ? ChartPartKind.Floor : ChartPartKind.Walls, ZonePath(Quad(corners)) + (slabs.Below > 0
                 ? WallSlab(wall, projection, (x0, -slabs.Below, back0), (x1, 0, back1), outline)
-                : Wall(wall, Quad(corners), WallLight((0, 1, 0), (w / 2, 0, d / 2)), outline == null ? null : Around(outline, corners)));
+                : Wall(wall, Quad(corners), WallLight((0, 1, 0), (w / 2, 0, d / 2)), outline == null ? null : Around(outline, corners)))));
         }
         void Upright()
         {
             var (wall, outline) = columns ? (model.Chart.Element(Ns.C + "sideWall"), null) : (floor, edge);
             (double, double, double)[] corners = [(sideX, 0, 0), (sideX, 0, d), (sideX, h, d), (sideX, h, 0)];
-            svg.Append(slabs.Left + slabs.Right > 0
+            svg.Append(Mark(columns ? ChartPartKind.Walls : ChartPartKind.Floor, ZonePath(Quad(corners)) + (slabs.Left + slabs.Right > 0
                 ? WallSlab(wall, projection, (sideX == 0 ? -slabs.Left : w, 0, 0), (sideX == 0 ? 0 : w + slabs.Right, h, d), outline)
-                : Wall(wall, Quad(corners), WallLight((sideX == 0 ? 1 : -1, 0, 0), (sideX, h / 2, d / 2)), outline == null ? null : Around(outline, corners)));
+                : Wall(wall, Quad(corners), WallLight((sideX == 0 ? 1 : -1, 0, 0), (sideX, h / 2, d / 2)), outline == null ? null : Around(outline, corners)))));
         }
         string Around(Outline outline, (double X, double Y, double Z)[] corners) =>
             string.Concat(corners.Select((p, i) => SceneLine(projection, outline with { Cap = "rnd" }, p, corners[(i + 1) % corners.Length])));
 
         Level();
         var backWall = model.Chart.Element(Ns.C + "backWall");
-        svg.Append(slabs.Behind > 0
+        var behind = Quad((0, 0, solid.Back), (w, 0, solid.Back), (w, h, solid.Back), (0, h, solid.Back));
+        svg.Append(Mark(ChartPartKind.Walls, ZonePath(behind) + (slabs.Behind > 0
             ? WallSlab(backWall, projection, (x0, 0, Math.Min(solid.Back, solid.BackOuter)), (x1, h, Math.Max(solid.Back, solid.BackOuter)))
-            : Wall(backWall, Quad((0, 0, solid.Back), (w, 0, solid.Back), (w, h, solid.Back), (0, h, solid.Back)), WallLight((0, 0, solid.Behind ? 1 : -1), (w / 2, h / 2, solid.Back))));
+            : Wall(backWall, behind, WallLight((0, 0, solid.Behind ? 1 : -1), (w / 2, h / 2, solid.Back))))));
         Upright();
         return svg.ToString();
     }
@@ -834,7 +839,7 @@ public sealed partial class ChartRenderer
             if (outline is not { Visible: true })
                 continue;
             foreach (var t in minor ? solid.Value.Scale.MinorTicks() : solid.Value.Scale.Ticks())
-                svg.Append(columns ? Around(outline, frame.ValuePos(t)) : Along(outline, frame.ValuePos(t)));
+                svg.Append(Mark(Lines(minor), columns ? Around(outline, frame.ValuePos(t)) : Along(outline, frame.ValuePos(t)), solid.Value.Axis.Id));
         }
         foreach (var (element, minor) in new[] { (solid.Category.Axis.MinorGridlines, true), (solid.Category.Axis.MajorGridlines, false) })
         {
@@ -844,7 +849,7 @@ public sealed partial class ChartRenderer
             if (outline is not { Visible: true })
                 continue;
             foreach (var place in CategoryMarks(solid.Category, minor, lines: true))
-                svg.Append(columns ? Along(outline, CategoryMark(frame, place)) : Around(outline, CategoryMark(frame, place)));
+                svg.Append(Mark(Lines(minor), columns ? Along(outline, CategoryMark(frame, place)) : Around(outline, CategoryMark(frame, place)), solid.Category.Axis.Id));
         }
         if (solid.Series is { } series)
         {
@@ -858,7 +863,7 @@ public sealed partial class ChartRenderer
                 foreach (var place in CategoryMarks(series, minor, lines: true))
                 {
                     var z = frame.SeriesMark(place);
-                    svg.Append(solid.FromBelow ? SceneLine(projection, outline, (sideX, h, z), (sideX, 0, z)) : SceneLine(projection, outline, (sideX, h, z), (sideX, 0, z), (farX, 0, z)));
+                    svg.Append(Mark(Lines(minor), solid.FromBelow ? SceneLine(projection, outline, (sideX, h, z), (sideX, 0, z)) : SceneLine(projection, outline, (sideX, h, z), (sideX, 0, z), (farX, 0, z)), series.Axis.Id));
                 }
             }
         }
@@ -998,7 +1003,7 @@ public sealed partial class ChartRenderer
                 Math.Max(0, toRight ? end.X - at.X : at.X - end.X) * Math.Min(1, LineStep(style) / 2 / Math.Max(1e-9, Math.Abs(end.Y - at.Y)));
             var labelGap = LineStep(style) / 2 * steep + Math.Max(Reach(from), Reach(to));
             var left = toRight ? at.X + labelGap : at.X - labelGap - LabelWidth(layout, k);
-            svg.Append(text.Label(layout.Labels[k], style, left, MiddleBaseline(style, at.Y)));
+            svg.Append(Written(layout.Labels[k], style, left, MiddleBaseline(style, at.Y)));
         }
         return svg.ToString();
     }
@@ -1070,7 +1075,7 @@ public sealed partial class ChartRenderer
         return string.Concat(lines.Select((line, k) =>
         {
             var width = Width(Classic && k == lines.Length - 1 && layout.Cut.Contains(i) ? line[..^1] : line, style);
-            return text.Label(line, style, from + (block - width) / 2, MiddleBaseline(style, at.Y + (k - (lines.Length - 1) / 2.0) * LineStep(style)));
+            return Written(line, style, from + (block - width) / 2, MiddleBaseline(style, at.Y + (k - (lines.Length - 1) / 2.0) * LineStep(style)));
         }));
     }
 
@@ -1079,7 +1084,7 @@ public sealed partial class ChartRenderer
     {
         var lines = layout.Labels[i].Split('\n');
         var baseline = at.Y - NameGap(style) * offset - LabelWidth(layout, i) / 2 * slope - Descent(style) - (lines.Length - 1) * LineStep(style);
-        return string.Concat(lines.Select((line, k) => text.Label(line, style, at.X - Width(line, style) / 2, baseline + k * LineStep(style))));
+        return string.Concat(lines.Select((line, k) => Written(line, style, at.X - Width(line, style) / 2, baseline + k * LineStep(style))));
     }
 
     /// <summary>
@@ -1096,11 +1101,11 @@ public sealed partial class ChartRenderer
         if (layout.Rotation == 0)
             // Wrapped labels stack their lines, each centered.
             return string.Concat(lines.Select((line, k) =>
-                text.Label(line, style, at.X - Width(line, style) / 2, at.Y + gap + Ascent(style) + k * LineStep(style))));
+                Written(line, style, at.X - Width(line, style) / 2, at.Y + gap + Ascent(style) + k * LineStep(style))));
         var angle = Math.Abs(layout.Rotation) * Math.PI / 180;
         var anchorY = at.Y + gap + LabelHeight(style, lines.Length) / 2 * Math.Cos(angle);
         return $"<g transform=\"translate({Px(at.X)} {Px(anchorY)}) rotate({Units.Css(layout.Rotation)})\">" + string.Concat(lines.Select((line, k) =>
-            text.Label(line, style, (layout.Rotation < 0 ? -w : 0) + (lines.Length > 1 ? (w - Width(line, style)) / 2 : 0),
+            Written(line, style, (layout.Rotation < 0 ? -w : 0) + (lines.Length > 1 ? (w - Width(line, style)) / 2 : 0),
                 MiddleBaseline(style, 0) + (k - (lines.Length - 1) / 2.0) * LineStep(style)))) + "</g>";
     }
 }

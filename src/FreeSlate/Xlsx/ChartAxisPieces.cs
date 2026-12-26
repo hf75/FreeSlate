@@ -150,6 +150,17 @@ public sealed partial class ChartAxis
 
     XElement UnitText() => UnitElement?.Element(Element.Name.Namespace + (Extended ? "unitsLabel" : "dispUnitsLbl")) ?? throw new InvalidOperationException("The axis does not name its unit.");
 
+    /// <summary>The words somebody put at the axis in place of the name of its unit; null for this one.</summary>
+    public string? DisplayUnitWords
+    {
+        get => Chart.WordsOf(UnitText());
+        set
+        {
+            chart.Classic("words of one's own for a unit");
+            chart.Change(() => Chart.SetWords(UnitText(), value, UnitPieces));
+        }
+    }
+
     /// <summary>How the letters of the word look that names the axis' unit.</summary>
     public ChartText DisplayUnitText => new(UnitText, c => chart.Change(c), UnitPieces);
 

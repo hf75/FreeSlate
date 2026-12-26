@@ -24,7 +24,7 @@ sealed class ChartGroupsObject(ChartObject chart, Func<ChartKind, bool>? some = 
 }
 
 /// <summary>ChartGroup: series drawn alike on the same axes, and what they share.</summary>
-sealed class ChartGroupObject(ChartObject chart, int place) : ChartPiece(chart)
+sealed partial class ChartGroupObject(ChartObject chart, int place) : ChartPiece(chart)
 {
     public static readonly VbaType Described = VbaType.Of<ChartGroupObject>("ChartGroup", t =>
     {
@@ -75,7 +75,7 @@ sealed class ChartGroupObject(ChartObject chart, int place) : ChartPiece(chart)
         Piece("SeriesLines", g => g.SeriesLines, g => g.SeriesLineLook, g => g.SeriesLines = false);
         t.Property("HasRadarAxisLabels As Boolean", o => o.Radar.Labels != TickLabels.None, (o, value) => o.Radar.Labels = value.ToBoolean() ? TickLabels.NextTo : TickLabels.None);
         t.Get("RadarAxisLabels As TickLabels", o => o.Radar.Labels != TickLabels.None ? new TickLabelsObject(new AxisObject(o.Holder, AxisSort.Category, o.Group.OnSecondAxis)) : throw ExcelErrors.CannotGet("RadarAxisLabels", "ChartGroup"));
-        t.Refused("BinsType, BinWidthValue, BinsCountValue, BinsOverflowEnabled, BinsOverflowValue, BinsUnderflowEnabled, BinsUnderflowValue", "settings of the newer kinds are kept but not changed here");
+        DescribeBins(t);
         t.Inherits(Shared);
 
         void Counted(string name, Func<ChartGroup, int?> read, Action<ChartGroup, int?> write, int least, int most, Func<ChartGroup, int> usual, int error = 1004) => t.Property(name + " As Long",
@@ -92,7 +92,7 @@ sealed class ChartGroupObject(ChartObject chart, int place) : ChartPiece(chart)
         });
 
         void Piece(string name, Func<ChartGroup, bool> there, Func<ChartGroup, ShapeLook> look, Action<ChartGroup> remove) => t.Get($"{name} As {name}", o =>
-            there(o.Group) ? new ChartLineObject(o, name, _ => look(o.Group), _ => remove(o.Group)) : throw ExcelErrors.CannotGet(name, "ChartGroup"));
+            new ChartLineObject(o, name, _ => look(o.Group), _ => there(o.Group), _ => remove(o.Group)));
     });
 
     int Place => place;

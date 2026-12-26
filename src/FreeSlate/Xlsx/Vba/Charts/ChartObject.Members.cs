@@ -27,7 +27,7 @@ partial class ChartObject
         t.Method("SeriesCollection([Index]) As Object", (o, a) => SeriesSetObject.Of(o, a, false));
         t.Method("FullSeriesCollection([Index]) As Object", (o, a) => SeriesSetObject.Of(o, a, true));
         t.Property("PlotVisibleOnly As Boolean", o => !o.Chart.ShowsHiddenCells, (o, value) => o.Chart.ShowsHiddenCells = !value.ToBoolean());
-        t.Property("DisplayBlanksAs As XlDisplayBlanksAs", o => ChartChoices.Blanks.Of(o.Chart.EmptyCells), (o, value) => o.Chart.EmptyCells = ChartChoices.Blanks.Get(value, "DisplayBlanksAs", "Chart"));
+        t.Property("DisplayBlanksAs As XlDisplayBlanksAs", o => ChartChoices.Blanks.Of(o.Chart.EmptyCells), (o, value) => o.Chart.EmptyCells = ChartChoices.Blanks.TryGet(value, out var known) ? known : o.Chart.EmptyCells);
         t.Property("CategoryLabelLevel As XlCategoryLabelLevel", o => !o.Chart.ShowsCategoryNames ? -3 : o.Chart.CategoryNameLevel is { } level ? level : -1, (o, value) =>
         {
             var level = value.ToInt32();
@@ -70,7 +70,7 @@ partial class ChartObject
         Wall("SideWall", "Walls", c => [c.SideWall]);
         Wall("BackWall", "Walls", c => [c.BackWall]);
         Wall("Floor", "Floor", c => [c.Floor]);
-        t.Get("Corners As Corners", o => o.IsDeep ? new CornersObject(o) : throw ExcelErrors.CannotGet("Corners", "Chart"));
+        t.Get("Corners As Corners", o => new CornersObject(o));
         t.Method("ChartGroups([Index]) As Object", (o, a) => ChartGroupsObject.Of(o, a));
         foreach (var (name, some) in new (string, Func<ChartKind, bool>)[]
         {
@@ -110,7 +110,7 @@ partial class ChartObject
         t.Property("AutoScaling As Boolean", o => !o.IsDeep || o.Chart.HeightPercent == null, (o, value) => o.Deep("AutoScaling").HeightPercent = value.ToBoolean() ? null : o.Chart.HeightPercent ?? 100);
         t.Property("BarShape As XlBarShape", o => ChartChoices.Shapes.Of(o.IsDeep && o.Chart.Series is [var first, ..] ? new SeriesObject(o, first).Body : ColumnShape.Box), (o, value) =>
         {
-            var shape = ChartChoices.Shapes.Get(value, "BarShape", "Chart");
+            var shape = AxisObject.Known(ChartChoices.Shapes, value);
             foreach (var series in o.Deep("BarShape").Series)
                 new SeriesObject(o, series).Body = shape;
         });
@@ -163,8 +163,14 @@ partial class ChartObject
             await clipping.PasteAsync(o.Canvas, null, false);
         });
         t.Method("Deselect", o => o.Excel.SelectedObject = null);
-        t.Refused("GetChartElement", "asks what lies at a place of the screen");
-        t.Refused("SetProperty, GetProperty", "names settings by texts Excel does not tell");
+        t.Method("GetChartElement(x As Long, y As Long, ByRef ElementID As Long, ByRef Arg1 As Long, ByRef Arg2 As Long)", (o, a) =>
+        {
+            var (element, first, second) = o.ElementAt(a[0].ToInt32(), a[1].ToInt32());
+            a.Set(2, element);
+            a.Set(3, first);
+            a.Set(4, second);
+        });
+        NewerSettings.DescribeProperties(t);
         t.Refused("CreatePublisher, CopyChartBuild, Scripts, MailEnvelope", "is of times past");
         t.Get("HasHiddenContent As Boolean", _ => false);
         t.Method("DeleteHiddenContent", _ => { });
@@ -180,7 +186,7 @@ partial class ChartObject
         t.Kept("DisplayValueNotAvailableAsBlank As Boolean", true);
         t.Get("PivotLayout As PivotLayout", o => o.PivotLayoutOf());
 
-        void Wall(string name, string type, Func<Chart, IReadOnlyList<ChartWall>> walls) => t.Get($"{name} As {type}", o => o.IsDeep ? new ChartWallObject(o, type, name, walls) : throw ExcelErrors.CannotGet(name, "Chart"));
+        void Wall(string name, string type, Func<Chart, IReadOnlyList<ChartWall>> walls) => t.Get($"{name} As {type}", o => new ChartWallObject(o, type, name, walls));
 
         // A flat chart tells how it would stand (measured).
         void Turned(string signature, int flat, Func<Chart, int> read, Action<Chart, int> write)
@@ -208,7 +214,7 @@ partial class ChartObject
     }
 
     /// <summary>Whether the chart is one in three dimensions.</summary>
-    bool IsDeep => Chart.Root.Descendants(Charts.ChartXml.C + "view3D").Any();
+    internal bool IsDeep => Chart.Root.Descendants(Charts.ChartXml.C + "view3D").Any();
 
     Chart Deep(string member) => IsDeep ? Chart : throw ExcelErrors.CannotGet(member, "Chart");
 
@@ -321,7 +327,7 @@ partial class ChartObject
                 await moved.PickAsync();
                 return moved;
             default:
-                throw ExcelErrors.MethodFailed("Location", "Chart");
+                throw ExcelErrors.Mismatch();
         }
     }
 

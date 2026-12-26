@@ -20,7 +20,7 @@ public sealed partial class Chart
             if (title == "off")
                 Body.Elements(C + "title").Remove();
             else if (Body.Element(C + "title") == null)
-                Put(Body, Made(ChartMarkup.Title()), ChartXml.Body);
+                Put(Body, NewTitle(), ChartXml.Body);
             Set(Body, "autoTitleDeleted", title == "off", ChartXml.Body);
         }
         if (Body.Element(C + "legend") is { } legend)

@@ -110,8 +110,11 @@ public sealed partial class ChartText
         }
     }
 
+    /// <summary>What says how the letters are where the piece itself says nothing: the labels of a series for a single one of them.</summary>
+    internal Func<XElement>? Else { get; init; }
+
     /// <summary>What the letters say of themselves: the first piece of the text that says it, else the text to come.</summary>
-    T? Said<T>(Func<XElement, T?> read) => Looks(owner(), false).Select(read).FirstOrDefault(said => said != null);
+    T? Said<T>(Func<XElement, T?> read) => Looks(owner(), false).Concat(Else == null ? [] : Looks(Else(), false)).Select(read).FirstOrDefault(said => said != null);
 
     void Each(Action<XElement> set) => Each((look, _) => set(look));
 
@@ -220,4 +223,48 @@ public sealed partial class ChartText
             Turn(value, "horz");
         }
     }
+
+    /// <summary>
+    /// To which side of the longest line the others stand: left, centered, right, justified or distributed. <see cref="HorizontalAlignment.General"/> where the text does not say it; they are centered then. Of
+    /// a turned text the left is where its lines begin: below in one that is read upward.
+    /// </summary>
+    public HorizontalAlignment Alignment
+    {
+        get => Paragraphs(false).Select(p => (string?)p.Element(A + "pPr")?.Attribute("algn")).FirstOrDefault(s => s != null) is { } said && Array.Find(Sides, s => s.Said == said) is { Said: not null } known
+            ? known.Side : HorizontalAlignment.General;
+        set
+        {
+            var said = value == HorizontalAlignment.General ? null : Array.Find(Sides, s => s.Side == value).Said ?? throw new ArgumentOutOfRangeException(nameof(value), value, "Texts of a chart are not aligned like that.");
+            Say("algn", said);
+        }
+    }
+
+    /// <summary>Whether the text is read from right to left; null where its own letters decide.</summary>
+    public bool? RightToLeft
+    {
+        get => Paragraphs(false).Select(p => p.Element(A + "pPr")).FirstOrDefault(p => p?.Attribute("rtl") != null) is { } said ? SheetSections.Flag(said, "rtl", false) : null;
+        set => Say("rtl", value switch { true => "1", false => "0", _ => null });
+    }
+
+    static readonly (HorizontalAlignment Side, string Said)[] Sides =
+        [(HorizontalAlignment.Left, "l"), (HorizontalAlignment.Center, "ctr"), (HorizontalAlignment.Right, "r"), (HorizontalAlignment.Justify, "just"), (HorizontalAlignment.Distributed, "dist")];
+
+    /// <summary>The paragraphs of the text written out, or the one of the text to come.</summary>
+    IEnumerable<XElement> Paragraphs(bool make)
+    {
+        var element = owner();
+        if (make)
+            _ = Looks(element, true).Count();
+        var ns = element.Name.Namespace;
+        return (element.Element(ns + "tx")?.Element(ns + "rich") ?? element.Element(ns + "txPr"))?.Elements(A + "p") ?? [];
+    }
+
+    void Say(string name, string? value) => change(() =>
+    {
+        foreach (var paragraph in Paragraphs(value != null).ToList())
+        {
+            if (value != null || paragraph.Element(A + "pPr") != null)
+                SheetSections.Child(paragraph, "pPr", "pPr").SetAttributeValue(name, value);
+        }
+    });
 }

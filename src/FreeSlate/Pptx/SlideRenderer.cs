@@ -1465,7 +1465,7 @@ public sealed partial class SlideRenderer(SlideContext slide, SvgPaint paint)
     }
 
     /// <summary>What draws the chart of a part.</summary>
-    internal Charts.ChartRenderer Chart(string part) => new(slide, paint, text, part);
+    internal Charts.ChartRenderer Chart(string part, bool marks = false) => new(slide, paint, text, part) { Marked = marks };
 
     /// <summary>Graphic frames: SmartArt, charts and tables (OLE objects follow).</summary>
     void RenderGraphicFrame(XElement frame, string part, List<SceneItem> items, Placement placement, bool isSlide)

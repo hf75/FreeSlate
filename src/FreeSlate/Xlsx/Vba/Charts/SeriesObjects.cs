@@ -125,7 +125,7 @@ sealed partial class SeriesObject(ChartObject chart, ChartSeries series) : Chart
         t.Property("BubbleSizes", o => o.Sizes, (o, value) => o.Show(SeriesPart.Sizes, value));
         t.TakesObjects("Values, XValues, BubbleSizes");
         t.Property("PlotOrder As Long", o => o.Place + 1, (o, value) => o.MoveTo(value.ToInt32() - 1));
-        t.Property("AxisGroup As XlAxisGroup", o => o.Series.OnSecondAxis ? 2 : 1, (o, value) => o.Series.OnSecondAxis = value.ToInt32() switch { 1 => false, 2 => true, _ => throw ExcelErrors.CannotSet("AxisGroup", "Series") });
+        t.Property("AxisGroup As XlAxisGroup", o => o.Series.OnSecondAxis ? 2 : 1, (o, value) => o.Series.OnSecondAxis = value.ToInt32() switch { 1 => false, 2 => true, _ => o.Series.OnSecondAxis });
         t.Property("ChartType As XlChartType", o => o.Number, (o, value) => o.Become(value));
         t.Method("ApplyCustomType(ChartType As XlChartType)", (o, a) => o.Become(a[0]));
         t.Property("Type As Long", o => ChartGroupObject.TypeOf(o.Series.Kind), (o, value) => o.Series.Kind = ChartGroupObject.OfType(value.ToInt32()) ?? throw ExcelErrors.CannotSet("Type", "Series"));
@@ -140,7 +140,7 @@ sealed partial class SeriesObject(ChartObject chart, ChartSeries series) : Chart
             ? o.Series.Smooth : throw ExcelErrors.CannotGet("Smooth", "Series"), (o, value) => o.Series.Smooth = value.ToBoolean());
         t.Property("InvertIfNegative As Boolean", o => o.Series.InvertsNegative, (o, value) => o.Series.InvertsNegative = value.ToBoolean());
         t.Property("Explosion As Long", o => o.Series.Explosion, (o, value) => o.Series.Explosion = value.ToInt32() is >= 0 and <= 400 and var percent ? percent : throw ExcelErrors.CannotSet("Explosion", "Series"));
-        t.Property("BarShape As XlBarShape", o => ChartChoices.Shapes.Of(o.Body), (o, value) => o.Body = ChartChoices.Shapes.Get(value, "BarShape", "Series"));
+        t.Property("BarShape As XlBarShape", o => ChartChoices.Shapes.Of(o.Body), (o, value) => o.Body = AxisObject.Known(ChartChoices.Shapes, value));
         t.Property("PictureType As XlChartPictureType", o => ChartChoices.Pictures.Of(o.Series.Look.PictureOptions.Layout), (o, value) =>
             o.Series.Look.LayPicture(ChartChoices.Pictures.Get(value, "PictureType", "Series"), o.Series.Look.PictureOptions.Unit));
         t.Property("PictureUnit2 As Double", o => o.PictureUnit, (o, value) =>
@@ -151,15 +151,14 @@ sealed partial class SeriesObject(ChartObject chart, ChartSeries series) : Chart
             t.Property($"ApplyPictTo{side} As Boolean", _ => throw ExcelErrors.NotForIt(), (_, _) => throw ExcelErrors.NotForIt());
         t.Property("InvertColor As Long", o => o.Inverse, (o, value) => o.Inverse = DrawnColors.Of(value));
         t.Property("InvertColorIndex As Long", o => Colors.Nearest(o.Book, o.Inverse), (o, value) => o.Inverse = DrawnColors.OfIndex(o.Book, value, "Series"));
-        t.Refused("ParentDataLabelOption, QuartileCalculationInclusiveMedian, ValueSortOrder, GeoProjectionType, GeoMappingLevel, RegionLabelOption, SeriesColorGradientStyle, SeriesColorMinGradientStop, SeriesColorMidGradientStop, SeriesColorMaxGradientStop",
-            "settings of the newer kinds are kept but not changed here");
+        DescribeNewer(t);
 
         // Labels, trend lines, error bars.
         DescribeLabels(t, o => o.Series.Kind, o => o.Series.Labels, (o, labels) => o.Series.Labels = labels);
         t.Property("HasDataLabels As Boolean", o => ChartGroupObject.TypeOf(o.Series.Kind) == -4103 ? throw ExcelErrors.NotForIt() : o.Series.Labels != null, (o, value) => o.Series.Labels = value.ToBoolean() ? o.Series.Labels ?? new DataLabels() : null);
         t.Method("DataLabels([Index]) As Object", (o, a) => DataLabelsObject.Of(o, a));
         // Told as they were set, and as there as long as nobody set them, labels or none (measured).
-        t.Property("HasLeaderLines As Boolean", o => o.Series.LeaderLines || !o.SetAside.ContainsKey("HasLeaderLines"), (o, value) =>
+        t.Property("HasLeaderLines As Boolean", o => o.LeadsToLabels, (o, value) =>
         {
             o.SetAside.Remove("HasLeaderLines");
             if (!value.ToBoolean())
@@ -167,7 +166,8 @@ sealed partial class SeriesObject(ChartObject chart, ChartSeries series) : Chart
             if (o.Series.Labels != null)
                 o.Series.LeaderLines = value.ToBoolean();
         });
-        t.Get("LeaderLines As LeaderLines", o => o.Series.LeaderLines ? new ChartLineObject(o, "LeaderLines", _ => o.Series.LeaderLineLook, _ => o.Series.LeaderLines = false) : throw ExcelErrors.CannotGet("LeaderLines", "Series"));
+        t.Get("LeaderLines As LeaderLines", o => !o.LeadsToLabels ? throw DrawingErrors.Bad()
+            : new ChartLineObject(o, "LeaderLines", chart => o.Series.LeaderLines ? o.Series.LeaderLineLook : ChartLineObject.Aside(chart, o.Series.Element, "leaderLines"), _ => o.Series.LeaderLines, _ => o.Let("HasLeaderLines", false)));
         t.Method("Trendlines([Index]) As Object", (o, a) => TrendlinesObject.Of(o, a));
         t.Method("ErrorBar(Direction As XlErrorBarDirection, Include As XlErrorBarInclude, Type As XlErrorBarType, [Amount], [MinusValues])", (o, a) => ErrorBarsObject.Make(o, a));
         t.Property("HasErrorBars As Boolean", o => o.Upright != null || o.Across != null, (o, value) =>
@@ -217,6 +217,8 @@ sealed partial class SeriesObject(ChartObject chart, ChartSeries series) : Chart
     static readonly System.Runtime.CompilerServices.ConditionalWeakTable<XElement, Dictionary<string, object?>> Remembered = [];
 
     public Dictionary<string, object?> SetAside => Remembered.GetOrCreateValue(Series.Element);
+
+    bool LeadsToLabels => Series.LeaderLines || !SetAside.ContainsKey("HasLeaderLines");
 
     /// <summary>Whether its sort of chart keeps error bars in the file: pies, nets and charts in depth do not, but tell macros what they set all the same (measured).</summary>
     bool HasBars => ChartGroupObject.TypeOf(Series.Kind) is 1 or 2 or 3 or 4 or -4169 && Series.Kind is not (ChartKind.StockVolumeHighLowClose or ChartKind.StockVolumeOpenHighLowClose);
@@ -349,7 +351,7 @@ sealed partial class SeriesObject(ChartObject chart, ChartSeries series) : Chart
 
     void Become(VbaValue number)
     {
-        var (kind, shape) = ChartChoices.KindOf(number) ?? throw ExcelErrors.CannotSet("ChartType", "Series");
+        var (kind, shape) = ChartChoices.KindOf(number) ?? throw DrawingErrors.Failed();
         // What cannot stand beside other kinds takes the whole chart along (measured: bubbles, charts in depth, surfaces).
         if (Whole(kind) || Whole(Series.Kind))
             Chart.Kind = kind;
@@ -481,11 +483,18 @@ sealed class PointsObject(SeriesObject series) : SheetPart(series.Sheet)
         t.Inherits(Shared);
     });
 
-    int Count => SeriesValues.Of(Sheet, series.Series, SeriesPart.Values).Count;
+    /// <summary>The slice of a pie that stands for those in a second plot is a point as well, the last.</summary>
+    int Count => SeriesValues.Of(Sheet, series.Series, SeriesPart.Values).Count + (series.Series.Kind is ChartKind.PieOfPie or ChartKind.BarOfPie ? 1 : 0);
 
     VbaValue Find(VbaValue index) => index.ToInt32() is >= 1 and var place && place <= Math.Max(Count, 1) ? new PointObject(series, place - 1) : throw ExcelErrors.CannotGet("Points", "Series");
 
-    public static VbaValue Of(SeriesObject series, VbaArguments a) => new PointsObject(series) is var all && a.Has(0) ? all.Find(a[0]) : all;
+    public static VbaValue Of(SeriesObject series, VbaArguments a)
+    {
+        // The series of a surface have no points (measured).
+        if (series.Series.Kind is >= ChartKind.Surface and <= ChartKind.ContourWireframe)
+            throw DrawingErrors.Failed();
+        return new PointsObject(series) is var all && a.Has(0) ? all.Find(a[0]) : all;
+    }
 
     public override VbaObject? Parent => series;
 
@@ -496,68 +505,27 @@ sealed class PointsObject(SeriesObject series) : SheetPart(series.Sheet)
 sealed class PointObject(SeriesObject series, int index) : ChartPiece(series.Holder)
 {
     /// <summary>
-    /// Where the chart draws the point: a column or a bar from its foot to its end, the place of a point on a line, of a slice the rectangle around the middle and the two ends of its edge
-    /// (measured: vbaexcel3/12, Places). Charts in three dimensions, nets, surfaces and bubbles do not tell it here.
+    /// Where the chart draws the point: a column, a bubble or a solid body the box around it, the place of a point on a line or in a net, of an area from its edge down to its foot, of a slice the
+    /// rectangle around its corners. Slices in three dimensions tell the corner of the chart (all measured in Excel).
     /// </summary>
     (double Left, double Top, double Width, double Height) Box
     {
         get
         {
-            var (kind, own) = (series.Series.Kind, series.Series);
-            var values = SeriesValues.Numbers(Sheet, own, SeriesPart.Values);
-            double Value(IReadOnlyList<double?> numbers) => numbers.ElementAtOrDefault(index) ?? 0;
-            var plot = new PlotAreaObject(Holder).Place(true);
-            var group = Chart.Groups.First(g => g.OnSecondAxis == own.OnSecondAxis && g.Series.Any(s => s.Index == own.Index));
-            if (kind is ChartKind.Pie or ChartKind.PieExploded or ChartKind.Doughnut or ChartKind.DoughnutExploded)
-            {
-                var (sum, before, radius) = (values.Sum(v => Math.Abs(v ?? 0)), values.Take(index).Sum(v => Math.Abs(v ?? 0)), Math.Min(plot.Width, plot.Height) / 2);
-                var (x, y) = (plot.Left + plot.Width / 2, plot.Top + plot.Height / 2);
-                var turns = new[] { before, before + Math.Abs(Value(values)) }.Select(v => ((group.FirstSliceAngle ?? 0) / 360.0 + (sum > 0 ? v / sum : 0)) * 2 * Math.PI).ToList();
-                var (across, down) = (turns.Select(t => x + radius * Math.Sin(t)).Append(x).ToList(), turns.Select(t => y - radius * Math.Cos(t)).Append(y).ToList());
-                return (across.Min(), down.Min(), across.Max() - across.Min(), down.Max() - down.Min());
-            }
-            var points = kind is >= ChartKind.Scatter and <= ChartKind.ScatterLinesMarkers;
-            var (bars, columns) = (kind is ChartKind.Bar or ChartKind.BarStacked or ChartKind.BarPercent, kind is ChartKind.Column or ChartKind.ColumnStacked or ChartKind.ColumnPercent);
-            if (!points && !bars && !columns && kind is not (>= ChartKind.Line and <= ChartKind.LineMarkersPercent or ChartKind.Area or ChartKind.AreaStacked or ChartKind.AreaPercent))
-                throw ExcelErrors.NotDone("where the chart draws a point of this kind");
-            var (axis, names) = (new AxisObject(Holder, AxisSort.Value, own.OnSecondAxis), AxesObject.Of(Chart, AxisSort.Category, own.OnSecondAxis) ?? AxesObject.Of(Chart, AxisSort.Category, false));
-            var (scale, length) = (axis.Scale(), bars ? plot.Width : plot.Height);
-            // The way from the foot of the axis to a value.
-            double Way(double value, Pptx.Charts.AxisScale of, bool reversed)
-            {
-                var part = Math.Clamp(of.LogBase != null ? Math.Log(Math.Max(value, of.Min) / of.Min) / Math.Log(of.Max / of.Min) : (value - of.Min) / (of.Max - of.Min), 0, 1);
-                return reversed ? 1 - part : part;
-            }
-            var beneath = 0.0;
-            var top = Value(values);
-            if (ChartGroupObject.IsStacked(kind) || ChartGroupObject.IsPercent(kind))
-            {
-                var all = group.Series.Select(s => (s.Index, Value: Value(SeriesValues.Numbers(Sheet, s, SeriesPart.Values)))).ToList();
-                beneath = all.TakeWhile(s => s.Index != own.Index).Where(s => !(bars || columns) || s.Value < 0 == top < 0).Sum(s => s.Value);
-                var whole = ChartGroupObject.IsPercent(kind) ? Math.Max(1e-300, all.Sum(s => Math.Abs(s.Value))) : 1;
-                (beneath, top) = (beneath / whole, (beneath + top) / whole);
-            }
-            var end = Way(top, scale, axis.Axis.Reversed) * length;
-            if (points)
-            {
-                var along = new AxisObject(Holder, AxisSort.Category, own.OnSecondAxis);
-                var at = Way(SeriesValues.Numbers(Sheet, own, SeriesPart.Categories).ElementAtOrDefault(index) ?? index + 1, along.Scale(), along.Axis.Reversed) * plot.Width;
-                return (plot.Left + at, plot.Top + plot.Height - end, 0, 0);
-            }
-            var count = Math.Max(1, group.Series.Max(s => SeriesValues.Numbers(Sheet, s, SeriesPart.Values).Count));
-            var room = bars ? plot.Height : plot.Width;
-            double Turned(double from, double size) => names?.Reversed == true ? room - from - size : from;
-            if (!bars && !columns)
-                return (plot.Left + Turned(names?.BetweenMarks == false ? count > 1 ? room * index / (count - 1) : room / 2 : room * (index + 0.5) / count, 0), plot.Top + plot.Height - end, 0, 0);
-            var beside = kind is ChartKind.Bar or ChartKind.Column ? group.Series.Count : 1;
-            var overlap = beside > 1 ? (group.Overlap ?? 0) / 100.0 : 0;
-            var size = room / count / (beside - (beside - 1) * overlap + (group.GapWidth ?? 150) / 100.0);
-            var place = beside > 1 ? group.Series.ToList().FindIndex(s => s.Index == own.Index) : 0;
-            var start = Turned(room / count * index + size * (group.GapWidth ?? 150) / 200.0 + place * size * (1 - overlap), size);
-            var foot = Way(beneath != 0 || beside == 1 ? beneath : names?.CrossesAt ?? 0, scale, axis.Axis.Reversed) * length;
-            return bars ? (plot.Left + Math.Min(foot, end), plot.Top + plot.Height - start - size, Math.Abs(end - foot), size) : (plot.Left + start, plot.Top + plot.Height - Math.Max(foot, end), size, Math.Abs(end - foot));
+            if (Sort is ChartKind.Pie3D or ChartKind.Pie3DExploded)
+                return (-Inset, -Inset, 0, 0);
+            if (Drawn.Slice is not { } slice)
+                return Drawn is { Told: { } told } ? (told.Left - Inset, told.Top - Inset, told.Right - told.Left, told.Bottom - told.Top) : (Drawn.Left - Inset, Drawn.Top - Inset, Drawn.Width, Drawn.Height);
+            List<(double X, double Y)> ends = slice.Count > 6 ? [slice[0], slice[2], slice[6], slice[8]] : [slice[0], slice[2], slice[4]];
+            var (left, top) = (ends.Min(p => p.X), ends.Min(p => p.Y));
+            return (left - Inset, top - Inset, ends.Max(p => p.X) - left, ends.Max(p => p.Y) - top);
         }
     }
+
+    ChartKind Sort => series.Series.Kind;
+
+    /// <summary>The point as the chart draws it.</summary>
+    ChartPart Drawn => Laid(ChartPartKind.Series, null, series.Series, index) ?? throw ExcelErrors.CannotGet("Left", "Point");
 
     public static readonly VbaType Described = VbaType.Of<PointObject>("Point", t =>
     {
@@ -578,22 +546,31 @@ sealed class PointObject(SeriesObject series, int index) : ChartPiece(series.Hol
                 o.Point.Explosion = percent;
         });
         t.Property("InvertIfNegative As Boolean", o => o.Series.Series.InvertsNegative, (o, value) => o.Series.Series.InvertsNegative = value.ToBoolean());
-        t.Property("SecondaryPlot As Boolean", o => ChartGroupObject.TypeOf(o.Series.Series.Kind) == 5 ? o.Point.InSecondPlot : throw ExcelErrors.CannotGet("SecondaryPlot", "Point"), (o, value) => o.Point.InSecondPlot = value.ToBoolean());
+        t.Property("SecondaryPlot As Boolean", o => SeriesObject.HasShares(o.Sort) ? o.Point.InSecondPlot : throw ExcelErrors.CannotGet("SecondaryPlot", "Point"), (o, value) => o.Point.InSecondPlot = value.ToBoolean());
         SeriesObject.DescribeLabels(t, o => o.Series.Series.Kind, o => o.Point.Label, (o, labels) => o.Point.Label = labels);
         t.Property("HasDataLabel As Boolean", o => o.Point.Label != null, (o, value) => o.Point.Label = value.ToBoolean() ? o.Point.Label ?? o.Series.Series.Labels ?? new DataLabels() : null);
-        t.Get("DataLabel As DataLabel", o => o.Point.Label != null ? new PointLabelObject(o.Series, o.Index) : throw ExcelErrors.CannotGet("DataLabel", "Point"));
+        t.Get("DataLabel As DataLabel", o => o.Point.Label != null ? new PointLabelObject(o.Series, o.Index) : throw DrawingErrors.Failed());
         t.Property("PictureType As XlChartPictureType", o => o.Series.Call("PictureType"), (o, value) => o.Series.Let("PictureType", value));
         t.Property("PictureUnit As Long", o => o.Series.Call("PictureUnit"), (o, value) => o.Series.Let("PictureUnit", value));
         t.Property("PictureUnit2 As Double", o => o.Series.Call("PictureUnit2"), (o, value) => o.Series.Let("PictureUnit2", value));
         t.Property("Has3DEffect As Boolean", o => o.Series.Call("Has3DEffect"), (o, value) => o.Series.Let("Has3DEffect", value));
         foreach (var side in new[] { "Sides", "Front", "End" })
             t.Property($"ApplyPictTo{side} As Boolean", _ => throw ExcelErrors.NotForIt(), (_, _) => throw ExcelErrors.NotForIt());
-        t.Refused("IsTotal", "settings of the newer kinds are kept but not changed here");
+        t.Property("IsTotal As Boolean", o => NewerSettings.Of(o.Chart, ChartKind.Waterfall) != null ? o.Point.IsTotal : throw NewerSettings.NotOfThis(o.Chart), (o, value) =>
+            o.Point.IsTotal = NewerSettings.Of(o.Chart, ChartKind.Waterfall) != null ? value.ToBoolean() : throw NewerSettings.NotOfThis(o.Chart));
         t.Get("Left As Double", o => o.Box.Left);
         t.Get("Top As Double", o => o.Box.Top);
         t.Get("Width As Double", o => o.Box.Width);
         t.Get("Height As Double", o => o.Box.Height);
-        t.Refused("PieSliceLocation", "is where the chart draws a slice, which is not told here");
+        t.Method("PieSliceLocation(loc As XlPieSliceLocation, [Index As XlPieSliceIndex = 2]) As Double", (o, a) =>
+        {
+            if (o.Sort is not (>= ChartKind.Pie and <= ChartKind.DoughnutExploded))
+                throw ExcelErrors.Failed();
+            // The bars beside a pie are no slices, and only a ring has an inner edge; slices in three dimensions are told some six points further left and up (measured).
+            var place = o.Drawn.Slice?.ElementAtOrDefault(a.Whole(1, 2) - 1) is { } at && at != default ? at : throw ExcelErrors.Invalid();
+            var beyond = o.Sort is ChartKind.Pie3D or ChartKind.Pie3DExploded;
+            return a[0].ToInt32() switch { 1 => place.X - (beyond ? 10 : Inset), 2 => place.Y - (beyond ? 9.5 : Inset), _ => throw ExcelErrors.Invalid() };
+        });
         t.Method("Copy", async (o, _) => await DrawingClips.CopyAsync(o.Excel, o.Holder.Drawings, false));
         t.Refused("Paste", "takes a picture from the clipboard");
         t.Inherits(Shared);

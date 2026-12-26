@@ -2,6 +2,7 @@ using System.Text;
 using System.Xml.Linq;
 using FreeSlate.Html;
 using FreeSlate.Text;
+using ChartPartKind = FreeSlate.Xlsx.ChartPartKind;
 
 namespace FreeSlate.Pptx.Charts;
 
@@ -298,12 +299,12 @@ public sealed partial class ChartRenderer
             {
                 var top = box.Y + insets.L + From(high, column.High + column.Over, null);
                 foreach (var (letter, style, baseline, _) in column.Letters)
-                    svg.Append(text.Label(letter, style, left + (column.Wide - Width(letter, style)) / 2, top + baseline));
+                    svg.Append(Written(letter, style, left + (column.Wide - Width(letter, style)) / 2, top + baseline));
                 if (column.Over > 0)
                 {
                     // The ellipsis lies along the column.
                     var style = column.Letters[^1].Style;
-                    svg.Append($"<g transform=\"translate({Px(left + column.Wide / 2 - (Ascent(style) - Descent(style)) / 2)} {Px(top + column.High)}) rotate(90)\">{text.Label(Ellipsis, style, 0, 0)}</g>");
+                    svg.Append($"<g transform=\"translate({Px(left + column.Wide / 2 - (Ascent(style) - Descent(style)) / 2)} {Px(top + column.High)}) rotate(90)\">{Written(Ellipsis, style, 0, 0)}</g>");
                 }
                 left += column.Wide;
             }
@@ -361,7 +362,7 @@ public sealed partial class ChartRenderer
     /// bottom; it stays in the chart also where it was moved (measured with the frames of labels at the ends of the plot area
     /// and of long ones).
     /// </summary>
-    string TrendLabel(XElement? label, XElement words, (double X, double Y) end, Box plot)
+    (string Markup, Box Box) TrendLabel(XElement? label, XElement words, (double X, double Y) end, Box plot)
     {
         var (rich, txPr) = (label?.Element(Ns.C + "tx")?.Element(Ns.C + "rich"), label?.Element(Ns.C + "txPr"));
         List<XElement?> Under(XElement? own) => Layers(own, "trendlineLabel", new XElement(Ns.A + "defRPr", new XAttribute("sz", "1000")));
@@ -370,7 +371,7 @@ public sealed partial class ChartRenderer
             : (text.ChartRich(words, Under(DefRPr(txPr)), room, wrap), text.ChartStyle(Under(DefRPr(txPr)))));
         var (w, h) = block.Bounds;
         var box = InChart(Shifted(label, new Box(end.X - TrendLabelGap - w, Math.Max(plot.Y + TrendLabelGap, Math.Min(end.Y - h / 2, plot.Bottom - h)), w, h)));
-        return Draw(block, box.X + w / 2, box.Y + h / 2, label?.Element(Ns.C + "spPr"));
+        return (Draw(block, box.X + w / 2, box.Y + h / 2, label?.Element(Ns.C + "spPr")), box);
     }
 
     // ---------------------------------------------------------------- units
@@ -425,7 +426,7 @@ public sealed partial class ChartRenderer
         };
         var label = layout.Axis.Element.Element(Ns.C + "dispUnits")?.Element(Ns.C + "dispUnitsLbl");
         box = Shifted(label, box);
-        return Draw(unit, box.X + w / 2, box.Y + h / 2, label?.Element(Ns.C + "spPr"));
+        return Mark(ChartPartKind.UnitLabel, Draw(unit, box.X + w / 2, box.Y + h / 2, label?.Element(Ns.C + "spPr")), box, layout.Axis.Id);
     }
 
     /// <summary>A box moved by hand (c:layout/c:manualLayout: by fractions of the chart, or to a place in it), back into the chart where it would leave it.</summary>

@@ -247,6 +247,7 @@ public sealed class VbaType : IObjectType
             if (there.DeclaringType != this)
                 return;
             there.IsHidden |= isHidden;
+            there.IsOnlyMethod = kinds == VbaMemberKinds.Method;
             var lacking = ((there.Kinds & Reading) == 0 ? kinds & Reading : 0) | ((there.Kinds & Writing) == 0 ? kinds & Writing : 0);
             if (lacking == 0)
                 return;

@@ -94,8 +94,14 @@ static class ChartMarkup
         XNamespace c = C, a = A;
         foreach (var looks in made.DescendantsAndSelf().Where(e => e.Name == c + "spPr" || e.Name == c + "txPr").ToList())
         {
+            // Labels say all the same that they have no fill and no line, and how much room is around their letters (measured).
+            if (looks.Parent?.Name == c + "dLbls")
+            {
+                if (looks.Element(a + "bodyPr") is { } box)
+                    box.Attributes().Where(t => t.Name.LocalName is "rot" or "spcFirstLastPara" or "vertOverflow" or "vert" or "anchorCtr").Remove();
+            }
             // Points without a line between them say so.
-            if (looks.Parent is { } holder && holder.Name == c + "ser" && looks.Elements().First() is var first && first.Name == a + "ln" && first.Element(a + "noFill") != null)
+            else if (looks.Parent is { } holder && holder.Name == c + "ser" && looks.Elements().First() is var first && first.Name == a + "ln" && first.Element(a + "noFill") != null)
                 looks.ReplaceWith(new XElement(c + "spPr", new XElement(a + "ln", new XAttribute("w", "28575"), new XElement(a + "noFill"))));
             else if (looks != made)
                 looks.Remove();

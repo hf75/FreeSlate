@@ -104,9 +104,10 @@ public sealed partial class Chart
     }
 
     /// <summary>
-    /// Whether the chart has none of the looks new charts have since 2013, as those made before and those of Excel's older commands for macros: what is added to it has none either.
+    /// Whether the chart has none of the looks new charts have since 2013, as those made before and those of Excel's older commands for macros: what is added to it has none either. Labels tell nothing of it, for
+    /// those say in every chart that they have no effects.
     /// </summary>
-    internal bool IsPlain => !Extended && !Root.Descendants().Any(e => e.Name == A + "effectLst" && !e.HasElements && e.Parent!.Name == C + "spPr" || e.Name == A + "defRPr" && e.Attribute("kern") != null);
+    internal bool IsPlain => !Extended && !Root.Descendants().Any(e => e.Name == A + "effectLst" && !e.HasElements && e.Parent!.Name == C + "spPr" && e.Parent.Parent?.Name.LocalName is not ("dLbls" or "dLbl") || e.Name == A + "defRPr" && e.Attribute("kern") != null);
 
     /// <summary>A piece from its markup, with the looks new ones have in this chart.</summary>
     internal XElement Made(string markup)
@@ -291,16 +292,49 @@ public sealed partial class Chart
             Put(title, new XElement(C + "tx", new XElement(C + "strRef", new XElement(C + "f", formula))), ChartXml.Title);
             return;
         }
-        // The letters look as those the title had, or as the look it has for texts to come.
-        var had = title.Element(C + "tx")?.Element(C + "rich");
-        var body = had?.Element(A + "bodyPr") ?? title.Element(C + "txPr")?.Element(A + "bodyPr") ?? new XElement(A + "bodyPr");
-        var look = had?.Element(A + "p")?.Element(A + "pPr") ?? title.Element(C + "txPr")?.Element(A + "p")?.Element(A + "pPr");
+        Put(title, TextFor(title, text!), ChartXml.Title);
+    }
+
+    /// <summary>A text for a piece, line by line (c:tx): its letters look as those of the text the piece had, or as the look it has for texts to come.</summary>
+    internal static XElement TextFor(XElement piece, string text)
+    {
+        var had = piece.Element(C + "tx")?.Element(C + "rich");
+        var body = had?.Element(A + "bodyPr") ?? piece.Element(C + "txPr")?.Element(A + "bodyPr") ?? new XElement(A + "bodyPr");
+        var look = had != null ? had.Element(A + "p")?.Element(A + "pPr") : UsualLetters(piece);
         var letters = had?.Descendants(A + "rPr").FirstOrDefault() ?? new XElement(A + "rPr", new XAttribute("lang", "en-US"));
         var rich = new XElement(C + "rich", new XElement(body), new XElement(A + "lstStyle"));
-        foreach (var line in text!.Replace("\r\n", "\n", StringComparison.Ordinal).Split('\n'))
+        foreach (var line in text.Replace("\r\n", "\n", StringComparison.Ordinal).Split('\n', '\r'))
             rich.Add(new XElement(A + "p", look == null ? null : new XElement(look), line.Length > 0 ? new XElement(A + "r", new XElement(letters), new XElement(A + "t", line)) : null));
-        Put(title, new XElement(C + "tx", rich), ChartXml.Title);
+        return new XElement(C + "tx", rich);
     }
+
+    /// <summary>The words somebody put at a piece in place of those it says itself; null for these.</summary>
+    internal static string? WordsOf(XElement piece) => piece.Element(C + "tx")?.Element(C + "rich") is { } rich
+        ? string.Join("\n", rich.Elements(A + "p").Select(p => string.Concat(p.Descendants(A + "t").Select(t => t.Value)))) : null;
+
+    /// <summary>Puts words at such a piece, or takes them away.</summary>
+    internal static void SetWords(XElement piece, string? words, string[] order)
+    {
+        if (words != null)
+            Put(piece, TextFor(piece, words), order);
+        else
+            piece.Elements(C + "tx").Remove();
+    }
+
+    /// <summary>
+    /// How the letters of a text written into a piece begin: as the piece says of its texts to come. One that says nothing has to
+    /// say so with an empty look: without any, the letters are those of any drawing, Arial in 18 pt, not the piece's own.
+    /// </summary>
+    internal static XElement UsualLetters(XElement piece) =>
+        piece.Element(C + "txPr")?.Element(A + "p")?.Element(A + "pPr") ?? new XElement(A + "pPr", new XElement(A + "defRPr"));
+
+    /// <summary>The series whose name a chart has for its title by itself: the only one, or the first of a pie of several, which shows none of the others (measured); null where nothing does.</summary>
+    internal ChartSeries? Namer => Series switch
+    {
+        [var only] => only,
+        [var first, ..] when !Extended && Groups.Count == 1 && first.Kind is >= ChartKind.Pie and < ChartKind.Doughnut => first,
+        _ => null,
+    };
 
     /// <summary>
     /// The text of the title, its lines apart by line breaks; null for a chart without one. A new chart of one series
@@ -314,7 +348,7 @@ public sealed partial class Chart
                 return ExtendedXml.TextOf(Body.Element(ExtendedXml.Cx + "title"));
             if (Body.Element(C + "title") is not { } title)
                 return null;
-            return title.Element(C + "tx") != null ? TitleOf(Body) : Series is [var only] ? only.Name : null;
+            return title.Element(C + "tx") != null ? TitleOf(Body) : Namer?.Name;
         }
         set => Change(() =>
         {
@@ -323,7 +357,7 @@ public sealed partial class Chart
                 ExtendedCharts.SetTitle(this, Body, value, null, ExtendedXml.Body, ExtendedMarkup.Title);
                 return;
             }
-            SetTitle(Body, value, null, ChartXml.Body, () => Made(ChartMarkup.Title()));
+            SetTitle(Body, value, null, ChartXml.Body, NewTitle);
             Set(Body, "autoTitleDeleted", value == null, ChartXml.Body);
         }, Extended);
     }
@@ -342,10 +376,22 @@ public sealed partial class Chart
                     ExtendedCharts.SetTitle(this, Body, null, formula, ExtendedXml.Body, ExtendedMarkup.Title);
                     return;
                 }
-                SetTitle(Body, null, formula, ChartXml.Body, () => Made(ChartMarkup.Title()));
+                SetTitle(Body, null, formula, ChartXml.Body, NewTitle);
                 Set(Body, "autoTitleDeleted", formula == null, ChartXml.Body);
             }, true);
         }
+    }
+
+    /// <summary>A title made anew. Where the chart says how large its letters are, those are a fifth larger, whatever its style says (measured).</summary>
+    internal XElement NewTitle()
+    {
+        var title = Made(ChartMarkup.Title());
+        if (Text.FontSize is { } size)
+        {
+            foreach (var letters in title.Descendants(A + "defRPr").Where(e => e.Attribute("sz") != null))
+                letters.SetAttributeValue("sz", ((long)Math.Round(size * 120)).ToString(System.Globalization.CultureInfo.InvariantCulture));
+        }
+        return title;
     }
 
     XElement TitleElement => Body.Element(Body.Name.Namespace + "title") ?? throw new InvalidOperationException("The chart has no title.");

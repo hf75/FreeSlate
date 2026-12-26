@@ -510,7 +510,7 @@ public sealed partial class ChartRenderer
                 var own = i < layout.LabelColors.Count && layout.LabelColors[i] is { } color ? style with { Color = color } : style;
                 var label = layout.Labels[i];
                 var x = layout.Axis.Horizontal ? places[i] - Width(label, own) / 2 : layout.Axis.Position == "r" ? plot.Right + ExcelLabelGap : plot.X - ExcelLabelGap - Width(label, own) * ExcelTextRest;
-                svg.Append(text.Label(label, own, x, layout.Axis.Horizontal ? plot.Bottom + ExcelLabelGap + Ascent(own) : ExcelCentered(own, places[i])));
+                svg.Append(Written(label, own, x, layout.Axis.Horizontal ? plot.Bottom + ExcelLabelGap + Ascent(own) : ExcelCentered(own, places[i])));
             }
             if (!layout.Axis.Horizontal && layout.Labels.Count > 0)
                 svg.Append(ExUnitLabel(layout, layout.Axis.Position == "r" ? plot.Right : plot.X));
@@ -529,7 +529,7 @@ public sealed partial class ChartRenderer
                 foreach (var part in name.Lines)
                 {
                     var wide = name.Cut ? name.Width : Width(part, style);
-                    svg.Append(text.Label(part, style, name.Cut || several ? plot.X - ExcelLabelGap - fitted.Room / 2 - wide / 2 : plot.X - ExcelLabelGap - wide - 0.15, y));
+                    svg.Append(Written(part, style, name.Cut || several ? plot.X - ExcelLabelGap - fitted.Room / 2 - wide / 2 : plot.X - ExcelLabelGap - wide - 0.15, y));
                     y += line;
                 }
                 continue;
@@ -543,7 +543,7 @@ public sealed partial class ChartRenderer
                 foreach (var part in name.Lines)
                 {
                     var wide = name.Cut ? name.Width : Width(part, style);
-                    svg.Append(text.Label(part, style, name.Cut || several ? -fitted.Room / 2 - wide / 2 : -wide - 0.3, y));
+                    svg.Append(Written(part, style, name.Cut || several ? -fitted.Room / 2 - wide / 2 : -wide - 0.3, y));
                     y += line;
                 }
                 svg.Append("</g>");
@@ -552,7 +552,7 @@ public sealed partial class ChartRenderer
             var baseline = top + (layout.ExMode == ExLabelMode.Staggered && i % 2 == 0 ? line : 0) + Ascent(style);
             foreach (var part in name.Lines)
             {
-                svg.Append(text.Label(part, style, place - (name.Cut ? name.Width : Width(part, style)) / 2, baseline));
+                svg.Append(Written(part, style, place - (name.Cut ? name.Width : Width(part, style)) / 2, baseline));
                 baseline += line;
             }
         }
@@ -603,7 +603,7 @@ public sealed partial class ChartRenderer
         (x, y) = (x + insets.Left, y + insets.Top);
         foreach (var line in lines)
         {
-            svg.Append(text.Label(line, style, x + (wide - Width(line, style)) / 2, y + Ascent(style)));
+            svg.Append(Written(line, style, x + (wide - Width(line, style)) / 2, y + Ascent(style)));
             y += LineHeight(style);
         }
         return svg.ToString();
@@ -887,7 +887,7 @@ public sealed partial class ChartRenderer
             names.Append(ExcelLabelBox(label.Look, new Box(box.X + 3.75, y - roomTop, wide * ExcelTextRest + roomLeft + roomRight, high + roomTop + roomBottom)));
             foreach (var part in lines)
             {
-                names.Append(text.Label(part, style, box.X + 3.75 + roomLeft + Math.Max(0, wide - Width(part, style)) / 2, y + Ascent(style)));
+                names.Append(Written(part, style, box.X + 3.75 + roomLeft + Math.Max(0, wide - Width(part, style)) / 2, y + Ascent(style)));
                 y += line;
             }
         }

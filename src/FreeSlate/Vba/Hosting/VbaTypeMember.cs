@@ -140,6 +140,9 @@ public sealed class VbaTypeMember
     /// <summary>Whether the property is given an object itself and not what it is worth: "s.XValues = Range(...)" has a series show the cells.</summary>
     public bool TakesObjects { get; internal set; }
 
+    /// <summary>Whether it is a method in the library, whatever it is described as here, as Item of many collections: CallByName does not find it as a property.</summary>
+    internal bool IsOnlyMethod { get; set; }
+
     /// <summary>What can be done with it in the program whose library it is and not here: a property that can only be read here.</summary>
     public VbaMemberKinds Lacking { get; internal set; }
 
@@ -178,6 +181,7 @@ public sealed class VbaTypeMember
         var arguments = Arrange(hasValue ? given[..^1] : given, hasValue ? 1 : 0);
         if (hasValue)
             arguments[^1] = given[^1];
+        target?.Reach(this);
         if (!call.Invoke(target, new VbaArguments(machine, arguments, 0, arguments.Length), out var result, out var waiting))
             result = waiting.IsCompleted ? waiting.GetAwaiter().GetResult() : throw new InvalidOperationException($"The member {Name} waits: a program has to call it.");
         return result;

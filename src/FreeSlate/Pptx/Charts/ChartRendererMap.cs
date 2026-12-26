@@ -216,7 +216,7 @@ public sealed partial class ChartRenderer
                     {
                         var fill = new SolidFill(AutoColor(i));
                         svg.Append(Rect(new Box(cxPos, rowY + 0.66 * style.Size - keySize / 2, keySize, keySize), fill, null, snap: false));
-                        svg.Append(text.Label(categories[i]!, style, cxPos + keySize + keyGap, rowY + Ascent(style)));
+                        svg.Append(Written(categories[i]!, style, cxPos + keySize + keyGap, rowY + Ascent(style)));
                         cxPos += widths[i] + entryGap;
                     }
                     if (!legOverlay)
@@ -241,7 +241,7 @@ public sealed partial class ChartRenderer
                         var ry = startY + i * (lineHeight + 3);
                         var fill = new SolidFill(AutoColor(i));
                         svg.Append(Rect(new Box(x, ry + 0.66 * style.Size - keySize / 2, keySize, keySize), fill, null, snap: false));
-                        svg.Append(text.Label(categories[i]!, style, x + keySize + keyGap, ry + Ascent(style)));
+                        svg.Append(Written(categories[i]!, style, x + keySize + keyGap, ry + Ascent(style)));
                     }
                     if (!legOverlay)
                     {
@@ -269,13 +269,13 @@ public sealed partial class ChartRenderer
                     var rowY = legPos == "t" ? outer.Y - ExTitleGap + ExLegendGap : outer.Bottom - lineHeight - CreditSize - 10;
                     var midY = rowY + lineHeight / 2;
                     if (name.Length > 0)
-                        svg.Append(text.Label(name, style, x, ExCenteredBaseline(style, midY)));
+                        svg.Append(Written(name, style, x, ExCenteredBaseline(style, midY)));
                     var lx = x + nameW;
-                    svg.Append(text.Label(low, style, lx, ExCenteredBaseline(style, midY)));
+                    svg.Append(Written(low, style, lx, ExCenteredBaseline(style, midY)));
                     var bx = lx + lowW + ScaleLabelGap;
                     AppendScaleGradient(id, scale, vertical: false);
                     svg.Append($"<rect x=\"{Px(bx)}\" y=\"{Px(midY - hBarH / 2)}\" width=\"{Px(hBarW)}\" height=\"{Px(hBarH)}\" fill=\"url(#{id})\"/>");
-                    svg.Append(text.Label(high, style, bx + hBarW + ScaleLabelGap, ExCenteredBaseline(style, midY)));
+                    svg.Append(Written(high, style, bx + hBarW + ScaleLabelGap, ExCenteredBaseline(style, midY)));
                     if (!legOverlay)
                     {
                         if (legPos == "t") mapTop = rowY + lineHeight + ExLegendPlotGap;
@@ -296,17 +296,17 @@ public sealed partial class ChartRenderer
                         _ => outer.Y - ExTitleGap + ExLegendGap,
                     };
                     if (name.Length > 0)
-                        svg.Append(text.Label(name, style, x, lineTop + Ascent(style)));
+                        svg.Append(Written(name, style, x, lineTop + Ascent(style)));
                     var barTop = lineTop + (name.Length > 0 ? lineHeight + style.Size : 0);
                     // Measured across chartex-map..map4: bar sits 0.75 pt inside the legend column.
                     var barX = x + 0.75;
                     AppendScaleGradient(id, scale, vertical: true);
                     svg.Append($"<rect x=\"{Px(barX)}\" y=\"{Px(barTop)}\" width=\"{Px(ScaleBarWidth)}\" height=\"{Px(ScaleBarHeight)}\" fill=\"url(#{id})\"/>");
                     var labelX = barX + ScaleBarWidth + ScaleLabelGap;
-                    svg.Append(text.Label(high, style, labelX, ExCenteredBaseline(style, barTop)));
+                    svg.Append(Written(high, style, labelX, ExCenteredBaseline(style, barTop)));
                     if (midText != null)
-                        svg.Append(text.Label(midText, style, labelX, ExCenteredBaseline(style, barTop + ScaleBarHeight / 2)));
-                    svg.Append(text.Label(low, style, labelX, ExCenteredBaseline(style, barTop + ScaleBarHeight)));
+                        svg.Append(Written(midText, style, labelX, ExCenteredBaseline(style, barTop + ScaleBarHeight / 2)));
+                    svg.Append(Written(low, style, labelX, ExCenteredBaseline(style, barTop + ScaleBarHeight)));
                     if (!legOverlay)
                     {
                         if (legPos == "l") left = x + legendWidth + MapLegendGap;
@@ -328,11 +328,11 @@ public sealed partial class ChartRenderer
         var sources = cache is { Copyrights.Count: > 0 } ? "© " + string.Join(", ", cache.Copyrights) : "";
         if (sources.Length > 0 && Width(sources, credit) <= right - ExMargin)
         {
-            svg.Append(text.Label(sources, credit, right - Width(sources, credit), baseline));
+            svg.Append(Written(sources, credit, right - Width(sources, credit), baseline));
             baseline -= LineHeight(credit);
         }
         if ((string?)geography?.Attribute("attribution") is { Length: > 0 } attribution)
-            svg.Append(text.Label(attribution, credit, right - Width(attribution, credit), baseline));
+            svg.Append(Written(attribution, credit, right - Width(attribution, credit), baseline));
         return svg.ToString();
     }
 

@@ -444,6 +444,22 @@ public sealed partial class ChartRenderer
         if (topUp)
             svg.Insert(0, PieCasts(series, slices, -thickness / 2, camera));
 
+        foreach (var s in slices)
+        {
+            svg.Append(SliceSpot(series, s.Index, s.Start, s.End - s.Start, 0, (angle, way) =>
+            {
+                var (sin, cos) = Math.SinCos(angle * Math.PI / 180);
+                var p = camera.Map(sin * way + s.Dx, capY, cos * way + s.Dz);
+                return (p.X, p.Y);
+            }));
+        }
+        svg.Append(UnseenSlices(group, (unseen, i, from, sweep) => SliceSpot(unseen, i, from, sweep, 0, (angle, way) =>
+        {
+            var (sin, cos) = Math.SinCos(angle * Math.PI / 180);
+            var p = camera.Map(sin * way, capY, cos * way);
+            return (p.X, p.Y);
+        })));
+
         // Data labels go by their slices as they lie on the page.
         var texts = new List<PieText>();
         foreach (var s in slices.Concat(zeros).OrderBy(s => s.Index))

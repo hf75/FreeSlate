@@ -38,20 +38,17 @@ public sealed partial class ChartSeries
     /// <summary>How the letters of the equation look that a trend line shows.</summary>
     public ChartText TrendlineText(int index) => new(() => TrendElement(index).Element(C + "trendlineLbl") ?? throw new InvalidOperationException("The trend line shows no equation."), c => chart.Change(c), TrendTexts);
 
+    /// <summary>The look of the equation a trend line shows: what is behind the letters and around them.</summary>
+    public ShapeLook TrendlineTextLook(int index) => new(() => TrendElement(index).Element(C + "trendlineLbl") ?? throw new InvalidOperationException("The trend line shows no equation."), "spPr", c => chart.Change(c), 9525, TrendTexts) { Home = chart.Home };
+
     /// <summary>The words somebody put at a trend line instead of its equation; null for what it says itself.</summary>
-    public string? TrendlineWords(int index) => TrendElement(index).Element(C + "trendlineLbl")?.Element(C + "tx")?.Element(C + "rich") is { } rich
-        ? string.Join("\n", rich.Elements(A + "p").Select(p => string.Concat(p.Descendants(A + "t").Select(t => t.Value)))) : null;
+    public string? TrendlineWords(int index) => TrendElement(index).Element(C + "trendlineLbl") is { } label ? Chart.WordsOf(label) : null;
 
     /// <summary>Puts words at a trend line that shows its equation or how well it fits; null gives it back what it says itself.</summary>
     public void SetTrendlineWords(int index, string? words)
     {
         var label = TrendElement(index).Element(C + "trendlineLbl") ?? throw new InvalidOperationException("The trend line shows no equation.");
-        chart.Change(() =>
-        {
-            label.Elements(C + "tx").Remove();
-            if (words != null)
-                Put(label, new XElement(C + "tx", new XElement(C + "rich", new XElement(A + "bodyPr"), new XElement(A + "lstStyle"), words.Replace("\r\n", "\n", StringComparison.Ordinal).Split('\n', '\r').Select(line => new XElement(A + "p", new XElement(A + "r", new XElement(A + "t", line)))))), TrendTexts);
-        });
+        chart.Change(() => Chart.SetWords(label, words, TrendTexts));
     }
 
     /// <summary>The number format of the equation, in the notation of files; null for the usual one.</summary>

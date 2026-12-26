@@ -1,5 +1,6 @@
 using System.Xml.Linq;
 using FreeSlate.Drawing;
+using ChartPartKind = FreeSlate.Xlsx.ChartPartKind;
 
 namespace FreeSlate.Pptx.Charts;
 
@@ -54,11 +55,11 @@ public sealed partial class ChartRenderer
         static double Far(double at, double length) => Math.Pow(Math.Max(0, Math.Max(-at, at - length)), 2);
         var (middle, level) = (label.X + label.W / 2, label.Y + label.H / 2);
         if (x < label.X - LeaderStroke)
-            dataLabels.Append(LeaderLine(outline, [(x, y), (label.X - LeaderStroke, level), (label.X, level)]));
+            dataLabels.Append(Mark(ChartPartKind.LeaderLines, LeaderLine(outline, [(x, y), (label.X - LeaderStroke, level), (label.X, level)]), spec.Ser));
         else if (x > label.Right + LeaderStroke)
-            dataLabels.Append(LeaderLine(outline, [(x, y), (label.Right + LeaderStroke, level), (label.Right, level)]));
+            dataLabels.Append(Mark(ChartPartKind.LeaderLines, LeaderLine(outline, [(x, y), (label.Right + LeaderStroke, level), (label.Right, level)]), spec.Ser));
         else if (y < label.Y - LeaderStroke || y > label.Bottom + LeaderStroke)
-            dataLabels.Append(LeaderLine(outline, [(x, y), (middle, y < label.Y ? label.Y : label.Bottom)]));
+            dataLabels.Append(Mark(ChartPartKind.LeaderLines, LeaderLine(outline, [(x, y), (middle, y < label.Y ? label.Y : label.Bottom)]), spec.Ser));
     }
 
     /// <summary>

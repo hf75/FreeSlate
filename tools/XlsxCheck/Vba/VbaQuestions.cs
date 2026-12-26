@@ -16,7 +16,8 @@ namespace XlsxCheck.Vba;
 /// The files in folders under it are about Excel's objects: their modules are in a workbook, in Excel as in the engine, with one sheet ("Sheet1"). A
 /// module begun by "'== ThisWorkbook" or "'== Sheet1" is the code of the workbook or of the sheet, one begun by "'== Ask form" a dialog with its code
 /// (<see cref="DialogBook"/> says how its controls are named there). A file whose first line is "' Each in a workbook of its
-/// own" has a fresh one for every question; else they follow each other in the same.
+/// own" has a fresh one for every question; else they follow each other in the same. A line "' Beside it: print/k-bins.xlsx" before the first module
+/// names files of the corpus, of our own making, that lie in the workbook's folder.
 /// </para>
 /// </summary>
 public sealed partial class VbaQuestions
@@ -34,6 +35,16 @@ public sealed partial class VbaQuestions
 
     /// <summary>Whether each question has a workbook of its own.</summary>
     public required bool IsEachAlone { get; init; }
+
+    /// <summary>The files that lie in the workbook's folder.</summary>
+    public required IReadOnlyList<string> Beside { get; init; }
+
+    /// <summary>The files a module's text names for the folder of its workbook.</summary>
+    public static IReadOnlyList<string> BesideIt(string text) =>
+        [.. FilesBeside().Matches(text).SelectMany(m => m.Groups[1].Value.Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries)).Select(f => System.IO.Path.Combine(Repo.Corpus, f))];
+
+    [GeneratedRegex(@"^' Beside it: (.+?)\r?$", RegexOptions.Multiline)]
+    private static partial Regex FilesBeside();
 
     public string AnswersPath => System.IO.Path.ChangeExtension(Path, ".answers");
 
@@ -76,6 +87,7 @@ public sealed partial class VbaQuestions
         {
             Path = path, Modules = modules, Functions = functions, AsksCompiler = asksCompiler,
             IsEachAlone = text.StartsWith("' Each in a workbook of its own", StringComparison.Ordinal),
+            Beside = BesideIt(text),
             Hash = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(text)))[..16],
         };
 
@@ -234,7 +246,7 @@ public sealed class VbaAskCommand : ICheckCommand
                     else if (file.IsEachAlone)
                         rest = [rest[0]];
                     var modules = file.ModulesOf(rest[0].Module);
-                    var said = MacroSession.Run(excel, folder, modules, [.. rest.Select(f => f.Module + "." + f.Function)], file.InWorkbook);
+                    var said = MacroSession.Run(excel, folder, modules, [.. rest.Select(f => f.Module + "." + f.Function)], file.InWorkbook, beside: file.Beside);
                     // A module whose declarations are wrong has no macros for Excel: what is wrong with it is said where another module calls it.
                     if (file.AsksCompiler && said is [var none] && NoMacro(none))
                         said = MacroSession.Run(excel, folder, [.. modules, ("Caller", $"Public Function Called() As String\n    Called = {rest[0].Module}.{rest[0].Function}\nEnd Function\n")], ["Caller.Called"]);

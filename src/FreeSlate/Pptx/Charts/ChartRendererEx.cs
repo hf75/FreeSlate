@@ -277,7 +277,7 @@ public sealed partial class ChartRenderer
             if (!layout.Axis.Horizontal)
             {
                 var x = layout.Axis.Position == "r" ? plot.Right + ExLabelGap : plot.X - ExLabelGap - w;
-                svg.Append(text.Label(label, itemStyle, x, ExCenteredBaseline(itemStyle, p)));
+                svg.Append(Written(label, itemStyle, x, ExCenteredBaseline(itemStyle, p)));
                 continue;
             }
             var top = plot.Bottom + ExLabelGap;
@@ -287,15 +287,15 @@ public sealed partial class ChartRenderer
                 {
                     var anchorY = top + lineHeight / 2 * Math.Cos(-layout.Rotation * Math.PI / 180);
                     svg.Append($"<g transform=\"translate({Px(p)} {Px(anchorY)}) rotate({Units.Css(layout.Rotation)})\">");
-                    svg.Append(text.Label(label, itemStyle, -w, (Ascent(itemStyle) - Descent(itemStyle)) / 2));
+                    svg.Append(Written(label, itemStyle, -w, (Ascent(itemStyle) - Descent(itemStyle)) / 2));
                     svg.Append("</g>");
                     break;
                 }
                 case ExLabelMode.Staggered:
-                    svg.Append(text.Label(label, itemStyle, p - w / 2, top + (i % 2 == 0 ? lineHeight : 0) + Ascent(itemStyle)));
+                    svg.Append(Written(label, itemStyle, p - w / 2, top + (i % 2 == 0 ? lineHeight : 0) + Ascent(itemStyle)));
                     break;
                 default:
-                    svg.Append(text.Label(label, itemStyle, p - w / 2, top + Ascent(itemStyle)));
+                    svg.Append(Written(label, itemStyle, p - w / 2, top + Ascent(itemStyle)));
                     break;
             }
         }
@@ -408,7 +408,7 @@ public sealed partial class ChartRenderer
             // The keys of branches have the line of their parts.
             : Excel && ex!.Layout is "treemap" or "sunburst" ? ExExplicitOutline(ex.VisibleSeries.First().Element.Element(Cx + "spPr")) ?? BranchLine : null;
         return ExcelShaded(entry.Fill, outline, entry.Place, (f, o) => Rect(new Box(left, word ? rowCenter - key / 2 : lineTop + 0.66 * s - key / 2, key, key), f, o, snap: false))
-               + text.Label(entry.Text, style, left + (word ? WordExKey + WordExKeyGap : (ExKey + ExKeyGap) * s), lineTop + Ascent(style));
+               + Written(entry.Text, style, left + (word ? WordExKey + WordExKeyGap : (ExKey + ExKeyGap) * s), lineTop + Ascent(style));
     }
 
     static XElement C(string name, params object?[] content) => new(Ns.C + name, content);
@@ -577,7 +577,7 @@ public sealed partial class ChartRenderer
             var padY = 1.0;
             bg = Area(new XElement(Ns.C + "spPr", spPr.Elements()), new Box(x - padX, topY - padY, w + 2 * padX, h + 2 * padY), snap: false);
         }
-        return bg + text.Label(label, style, x, baselineOverride ?? (topY + Ascent(style)));
+        return bg + Written(label, style, x, baselineOverride ?? (topY + Ascent(style)));
     }
 
     /// <summary>Translates cx:dataLabels (and per-point overrides) to classic c:dLbls for histogram/Pareto series.</summary>
@@ -1200,18 +1200,7 @@ public sealed partial class ChartRenderer
         else if (int.TryParse((string?)binning.Element(Cx + "binCount")?.Attribute("val"), out var count) && count > 0)
             width = (max - min) / count;
         else
-        {
-            // Scott's normal reference rule: 3.5 sample standard deviations over the cube root of the count, to two
-            // significant digits (measured: 4.047 gives bins 4 wide, 3.3214 3.3, 2204.8 2200, 0.27623 0.28, 17.505 18).
-            var mean = values.Average();
-            var deviation = Math.Sqrt(values.Sum(v => (v - mean) * (v - mean)) / Math.Max(1, values.Count - 1));
-            width = 3.5 * deviation / Math.Cbrt(values.Count);
-            if (width > 0)
-            {
-                var magnitude = Math.Pow(10, Math.Floor(Math.Log10(width)) - 1);
-                width = Math.Round(width / magnitude, MidpointRounding.AwayFromZero) * magnitude;
-            }
-        }
+            width = Xlsx.Charts.Binning.Width(values);
         if (width <= 0 || double.IsNaN(width))
             width = Math.Max(1, max - min);
         // A file may say any width: more intervals than a chart has dots are made wider.
@@ -1708,7 +1697,7 @@ public sealed partial class ChartRenderer
             foreach (var line in lines)
             {
                 var x = centerLines ? box.X + (box.W - Width(line, style)) / 2 : box.X + inset;
-                labels.Append(text.Label(line, style, x, y + Ascent(style)));
+                labels.Append(Written(line, style, x, y + Ascent(style)));
                 y += lineHeight;
             }
         }
@@ -1877,7 +1866,7 @@ public sealed partial class ChartRenderer
                     var top = -lines.Count * lineHeight / 2;
                     foreach (var line in lines)
                     {
-                        labels.Append(text.Label(line, style, -Width(line, style) / 2, top + Ascent(style)));
+                        labels.Append(Written(line, style, -Width(line, style) / 2, top + Ascent(style)));
                         top += lineHeight;
                     }
                     labels.Append("</g>");

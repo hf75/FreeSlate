@@ -3,6 +3,7 @@ using FreeSlate.Vba;
 using FreeSlate.Xlsx.Charts;
 using FreeSlate.Xlsx.Formulas;
 using NumberFormat = FreeSlate.Xlsx.Formats.NumberFormat;
+using FreeSlate.Xlsx.Styles;
 
 namespace FreeSlate.Xlsx.Vba;
 
@@ -88,8 +89,32 @@ static class ChartReferences
     public static string? WordsOf(Worksheet sheet, string reference) =>
         ChartCells.Of(sheet, reference) is { } cells ? cells.Read(false).Filled is [var first, ..] ? ChartCells.Text(first, sheet.Workbook) : "" : null;
 
+    /// <summary>
+    /// HorizontalAlignment, VerticalAlignment and ReadingOrder of a text of a chart. Only the one along its lines says something: of a turned text that is VerticalAlignment, and what the other is given
+    /// changes nothing, whatever it is (measured).
+    /// </summary>
+    public static void Aligned<T>(VbaTypeBuilder<T> t, Func<T, ChartText> text) where T : VbaObject
+    {
+        t.Property("HorizontalAlignment", o => IsTurned(text(o)) ? -4108 : text(o).Alignment switch { HorizontalAlignment.Left => -4131, HorizontalAlignment.Right => -4152, HorizontalAlignment.Justify => -4130, HorizontalAlignment.Distributed => -4117, _ => -4108 }, (o, value) =>
+        {
+            if (!IsTurned(text(o)))
+                text(o).Alignment = value.ToInt32() switch { -4131 or 1 => HorizontalAlignment.Left, -4108 or 7 => HorizontalAlignment.Center, -4152 => HorizontalAlignment.Right, -4130 => HorizontalAlignment.Justify, -4117 or 5 => HorizontalAlignment.Distributed, _ => throw DrawingErrors.Failed() };
+        });
+        t.Property("VerticalAlignment", o => !IsTurned(text(o)) ? -4108 : text(o) is { Alignment: HorizontalAlignment.Left or HorizontalAlignment.Right } said ? said.Alignment == HorizontalAlignment.Left == said.Rotation > 0 ? -4107 : -4160 : -4108, (o, value) =>
+        {
+            if (IsTurned(text(o)))
+                text(o).Alignment = value.ToInt32() switch { -4108 or -4117 or -4130 => HorizontalAlignment.Center, -4107 => text(o).Rotation > 0 ? HorizontalAlignment.Left : HorizontalAlignment.Right, -4160 => text(o).Rotation > 0 ? HorizontalAlignment.Right : HorizontalAlignment.Left, _ => throw DrawingErrors.Failed() };
+        });
+        ReadFrom(t, text);
+
+        static bool IsTurned(ChartText text) => text.Rotation is 90 or -90;
+    }
+
+    public static void ReadFrom<T>(VbaTypeBuilder<T> t, Func<T, ChartText> text) where T : VbaObject =>
+        t.Property("ReadingOrder As Long", o => text(o).RightToLeft switch { true => -5004, false => -5003, _ => -5002 }, (o, value) => text(o).RightToLeft = value.ToInt32() switch { -5002 => null, -5003 => false, -5004 => true, _ => throw DrawingErrors.Failed() });
+
     /// <summary>Turns the letters of a piece: a number of degrees, upward, downward, one beneath the other.</summary>
-    public static void Turn(ChartText text, VbaValue value, string type)
+    public static void Turn(ChartText text, VbaValue value)
     {
         switch (value.ToInt32())
         {
@@ -112,7 +137,7 @@ static class ChartReferences
                 text.Rotation = degrees;
                 break;
             default:
-                throw type == "TickLabels" ? DrawingErrors.Failed() : ExcelErrors.CannotSet("Orientation", type);
+                throw DrawingErrors.Failed();
         }
     }
 
