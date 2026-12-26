@@ -136,7 +136,7 @@ sealed partial class RangeObject
             ? found.ShowDetail : throw ExcelErrors.CannotGet("ShowDetail", "Range");
 
     /// <summary>Shows or hides what lies inside an item, or the records behind a value on a sheet of their own; False for a value does nothing (measured).</summary>
-    async ValueTask ShowInsideAsync(PivotTable table, bool shown)
+    internal async ValueTask ShowInsideAsync(PivotTable table, bool shown)
     {
         var told = new PivotReport(table).Tell(Area.First);
         try

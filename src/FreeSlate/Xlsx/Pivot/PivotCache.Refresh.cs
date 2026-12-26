@@ -376,6 +376,27 @@ public sealed partial class PivotCache
     /// <summary>The formula of a calculated item.</summary>
     internal string? ItemFormula(int field, int item) => PivotMarkup.Decode((string?)FormulaOf(field, item)?.Attribute("formula"));
 
+    /// <summary>Gives a calculated item another formula.</summary>
+    internal void SetItemFormula(int field, int item, string formula)
+    {
+        FormulaOf(field, item)!.SetAttributeValue("formula", PivotMarkup.Encode(formula));
+        Write();
+    }
+
+    /// <summary>Puts the formula of a calculated item at another place in the order they are solved in, counted from 1.</summary>
+    internal void MoveItemFormula(int field, int item, int place)
+    {
+        var formula = FormulaOf(field, item)!;
+        var list = formula.Parent!;
+        formula.Remove();
+        var others = list.Elements(Main + "calculatedItem").ToList();
+        if (place > others.Count)
+            list.Add(formula);
+        else
+            others[place - 1].AddBeforeSelf(formula);
+        Write();
+    }
+
     /// <summary>The calculated items of all fields, in the order they are solved in: the field and the item by their places, and the formula.</summary>
     internal IEnumerable<(int Field, int Item, string Formula)> CalculatedItems =>
         from formula in Root.Element(Main + "calculatedItems")?.Elements(Main + "calculatedItem") ?? []

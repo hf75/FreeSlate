@@ -250,6 +250,14 @@ public sealed partial class Worksheet
     {
         if (kind is < ChartKind.Column or >= ChartKind.Other)
             throw new ArgumentOutOfRangeException(nameof(kind), kind, "A new chart is of a kind the list names.");
+        if (Pivot.PivotCharts.At(this, data) is { } table)
+        {
+            Pivot.ModelCharts.Check(kind);
+            var chart = AddChart(kind, ChartSource.Of(this, []), box);
+            Pivot.PivotCharts.Show(chart, table);
+            chart.Legend = LegendPosition.Right;
+            return chart;
+        }
         return AddChart(kind, ChartSource.Read(this, data, kind, seriesInRows), box);
     }
 

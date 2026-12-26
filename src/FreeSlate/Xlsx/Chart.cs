@@ -167,6 +167,7 @@ public sealed partial class Chart
     /// <param name="sizes">The cells of the sizes of bubbles.</param>
     public ChartSeries AddSeries(string values, string? name = null, string? categories = null, string? sizes = null)
     {
+        Free();
         var from = ChartSource.Line(Sheet, values);
         var labels = categories == null ? null : ChartSource.Absolute(Sheet, categories);
         var large = sizes == null ? null : ChartSource.Line(Sheet, sizes);
@@ -220,6 +221,12 @@ public sealed partial class Chart
     /// <param name="data">The cells with the names of their rows and columns (see <see cref="Worksheet.AddChart(ChartKind, string, string, bool?)"/>).</param>
     public void SetData(string data, bool? seriesInRows = null)
     {
+        if (!Extended && Pivot.PivotCharts.At(Sheet, data) is { } table)
+        {
+            Pivot.PivotCharts.Show(this, table);
+            return;
+        }
+        Free();
         // Read before anything changes, too: cells that are refused leave the chart its filters.
         _ = Read();
         Restore();

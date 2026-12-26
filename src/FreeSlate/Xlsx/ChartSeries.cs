@@ -58,6 +58,7 @@ public sealed partial class ChartSeries
 
     void Refer(string plain, string points, string? reference, bool categories)
     {
+        chart.Free();
         var formula = reference == null ? null : categories ? ChartSource.Absolute(chart.Sheet, reference) : ChartSource.Line(chart.Sheet, reference);
         if (Extended)
         {
@@ -82,11 +83,12 @@ public sealed partial class ChartSeries
     /// <summary>The name of the series, which the legend shows: a text, or with an equals sign the cell to take it from (=B1).</summary>
     public string Name
     {
-        get => NameReference is { } cell && Painting.ChartValues.Shown(chart.Sheet, cell) is { } shown ? shown
+        get => NameReference is { } cell && !chart.OfTable && Painting.ChartValues.Shown(chart.Sheet, cell) is { } shown ? shown
             : Extended ? ExtendedXml.TextOf(Element) ?? "" : (Element.Element(C + "tx") ?? ChartCaches.AsideOf(Element, "tx"))?.Descendants(C + "v").FirstOrDefault()?.Value ?? "";
         set
         {
             ArgumentNullException.ThrowIfNull(value);
+            chart.Free();
             var formula = value.StartsWith('=') ? ChartSource.Line(chart.Sheet, value) : null;
             if (Extended)
                 chart.Change(() => ExtendedCharts.SetName(chart, Element, formula == null ? value : null, formula), true);
@@ -138,6 +140,8 @@ public sealed partial class ChartSeries
         get => Extended ? chart.Kind : chart.KindOf(Group, Element);
         set
         {
+            if (chart.PivotTable != null)
+                Pivot.ModelCharts.Check(value);
             if (Filtered)
                 Unfiltered(() => Kind = value);
             else if (!Extended && !ExtendedMarkup.Is(value))
@@ -513,6 +517,7 @@ public sealed partial class ChartSeries
         var shown = chart.Series;
         if (place < 0 || place >= shown.Count)
             throw new ArgumentOutOfRangeException(nameof(place), place, "The chart has no such place.");
+        chart.Free();
         // Those that are filtered out keep their places between the others.
         var all = chart.AllSeries.ToList();
         chart.Change(() =>

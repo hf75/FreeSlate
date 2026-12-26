@@ -130,6 +130,8 @@ public sealed partial class Workbook
         LinkedTexts.Keep(this);
         var filling = QueryTableParts.Filling(sheet);
         ExtendedCharts.Unhook(this, sheet);
+        foreach (var table in sheet.PivotTables)
+            Xlsx.Pivot.PivotCharts.Leave(table, sheet);
         Xlsx.Slicers.SlicerEdits.Deleting(sheet);
         var change = new SheetChange(SheetChangeKind.Delete, sheet, sheets.ToList()) { Tables = TablesOf(sheet) };
         var rewriter = new SheetRewriter(change);
@@ -178,6 +180,7 @@ public sealed partial class Workbook
         SheetEdits.Names(this, Names, rewriter);
         SheetEdits.Charts(this, rewriter);
         SheetEdits.PivotSources(this, sheet.Name, name);
+        Xlsx.Pivot.PivotCharts.Renamed(this, sheet.Name, name);
         Consolidator.Renamed(this, sheet.Name, name);
         SheetsChanging();
         sheet.Name = name;
@@ -278,7 +281,9 @@ public sealed partial class Workbook
         }
         CopyModule(sheet, copy, codeName);
         SheetEdits.Sheets(this, [copy], rewriter);
-        SheetEdits.Charts(this, rewriter, copies.Values.Where(p => p.StartsWith("/xl/charts/chart", StringComparison.OrdinalIgnoreCase)));
+        var charts = copies.Values.Where(p => p.StartsWith("/xl/charts/chart", StringComparison.OrdinalIgnoreCase)).ToList();
+        SheetEdits.Charts(this, rewriter, charts);
+        Xlsx.Pivot.PivotCharts.Renamed(this, sheet.Name, name, null, charts);
         ObjectEdits.Renumber(copy);
         ObjectEdits.Formulas([copy], (parsed, _) => rewriter.Name(parsed));
         ExtendedNames.Copy(this, copies.Values, r => FormulaParser.TryParse(r, 0, 0) is { } parsed && rewriter.Name(parsed) is { } made ? FormulaWriter.Write(made, 0, 0) : null);

@@ -23,13 +23,13 @@ class PivotItemObject(PivotItem item) : PivotPart(item.Field.Table)
         t.Get("LabelRange As Range", o => o.Cells(o.Item.LabelRanges, "LabelRange"));
         t.Get("RecordCount As Long", o => o.Item.RecordCount);
         t.Get("IsCalculated As Boolean", o => o.Item.IsCalculated);
-        t.Property("Formula As String", o => o.Told is { } formula ? "=" + formula : throw ExcelErrors.CannotGet("Formula", "PivotItem"), (_, _) => throw ExcelErrors.NotDone("another formula for a calculated item"));
-        t.Property("StandardFormula As String", o => o.Told is { } formula ? "=" + formula : throw ExcelErrors.CannotGet("StandardFormula", "PivotItem"), (_, _) => throw ExcelErrors.NotDone("another formula for a calculated item"));
+        t.Property("Formula As String", o => o.Told is { } formula ? "=" + formula : throw ExcelErrors.CannotGet("Formula", "PivotItem"), (o, v) => o.Set("Formula", () => o.Item.Formula = v.ToText()));
+        t.Property("StandardFormula As String", o => o.Told is { } formula ? "=" + formula : throw ExcelErrors.CannotGet("StandardFormula", "PivotItem"), (o, v) => o.Set("StandardFormula", () => o.Item.Formula = v.ToText()));
         t.Method("Delete", (o, _) => o.Do("Delete", o.Item.Delete));
-        // The items grouped in it, and the group it is in.
-        t.Get("ChildItems([Index]) As Variant", (o, a) => PivotItemsObject.Of(o.Item.Field, PivotItemSet.All, a, "ChildItems"));
-        t.Get("ParentShowDetail", _ => VbaValue.Error(2042));
-        t.Refused("ParentItem", "the group an item is in");
+        // The items grouped in it, and the group it is in: one in none raises 1004, and has no details that could be shown there (measured).
+        t.Get("ChildItems([Index]) As Variant", (o, a) => PivotItemsObject.Of(o.Item, a, "ChildItems"));
+        t.Get("ParentShowDetail As Boolean", o => o.Item.Group is { } group ? group.ShowDetail : VbaValue.Error(2042));
+        t.Get("ParentItem As PivotItem", o => o.Item.Group is { } group ? new PivotItemObject(group) : throw ExcelErrors.CannotGet("ParentItem", "PivotItem"));
         // Refused of items of the data model, too (measured); PivotTable.DrillTo does it.
         t.Method("DrillTo(Field As String)", (_, _) => throw ExcelErrors.Failed());
         t.Inherits(Shared);
@@ -141,7 +141,7 @@ sealed class AllItemsObject(PivotField field) : PivotItemObject(field.Items.Coun
 enum PivotItemSet { All, Visible, Hidden, None }
 
 /// <summary>PivotItems: the items of a field, all of them, those shown or those hidden.</summary>
-sealed class PivotItemsObject(PivotField on, PivotItemSet set) : PivotPart(on.Table)
+sealed class PivotItemsObject(PivotField on, PivotItemSet set, PivotItem? group = null) : PivotPart(on.Table)
 {
     public static readonly VbaType Described = VbaType.Of<PivotItemsObject>("PivotItems", t =>
     {
@@ -152,7 +152,7 @@ sealed class PivotItemsObject(PivotField on, PivotItemSet set) : PivotPart(on.Ta
 
     public override VbaType Type => Described;
 
-    public override object Identity => (OriginTable, on.Index, set);
+    public override object Identity => (OriginTable, on.Index, set, group?.CacheIndex);
 
     public override VbaObject? Parent => new PivotFieldObject(on);
 
@@ -161,7 +161,7 @@ sealed class PivotItemsObject(PivotField on, PivotItemSet set) : PivotPart(on.Ta
         get
         {
             _ = Table;
-            return set == PivotItemSet.None ? [] : [.. on.Items.Where(i => set == PivotItemSet.All || (set == PivotItemSet.Visible) == new PivotItemObject(i).Shown)];
+            return set == PivotItemSet.None ? [] : group != null ? [.. group.Members] : [.. on.Items.Where(i => set == PivotItemSet.All || (set == PivotItemSet.Visible) == new PivotItemObject(i).Shown)];
         }
     }
 
@@ -189,6 +189,13 @@ sealed class PivotItemsObject(PivotField on, PivotItemSet set) : PivotPart(on.Ta
     {
         var all = new PivotItemsObject(field, set);
         return !a.Has(0) ? all : all.At(a[0]) is { } item ? new PivotItemObject(item) : throw ExcelErrors.CannotGet(property, "PivotField");
+    }
+
+    /// <summary>The items in a group, or one of them.</summary>
+    public static VbaValue Of(PivotItem group, VbaArguments a, string property)
+    {
+        var all = new PivotItemsObject(group.Field, PivotItemSet.All, group);
+        return !a.Has(0) ? all : all.At(a[0]) is { } item ? new PivotItemObject(item) : throw ExcelErrors.CannotGet(property, "PivotItem");
     }
 }
 

@@ -108,11 +108,18 @@ sealed class ChartCaches
         if (root.Name.Namespace == ExtendedXml.Cx)
             return Extended(root, sheet);
         // A pivot chart shows its pivot table's values, which the caches keep.
-        if (root.Name.Namespace != C || root.Element(C + "pivotSource") != null)
+        if (root.Name.Namespace != C || Pivot.PivotCharts.Is(root))
             return false;
         var renewal = new ChartCaches(root, sheet, saving);
         renewal.All();
         return renewal.changed;
+    }
+
+    /// <summary>Has the axes tell the number formats of the cells, as a chart of a pivot table whose values were put into it needs it.</summary>
+    public static void Formats(XElement chart, Worksheet sheet)
+    {
+        if (chart.Element(C + "chart")?.Element(C + "plotArea") is { } plot)
+            new ChartCaches(chart, sheet, false).Axes(plot);
     }
 
     void All()

@@ -174,7 +174,7 @@ sealed class ChartSource
     /// The rows and columns a reference takes in, areas beside one another (A1:A5,C1:C5) or beneath one another as one;
     /// whole columns and rows only as far as the sheet has cells.
     /// </summary>
-    static (Worksheet Sheet, List<int> Rows, List<int> Columns) Lines(Worksheet home, string data)
+    internal static (Worksheet Sheet, List<int> Rows, List<int> Columns) Lines(Worksheet home, string data)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(data);
         var text = data.Trim().TrimStart('=');

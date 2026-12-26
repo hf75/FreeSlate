@@ -56,8 +56,8 @@ sealed class PivotCacheObject : BookPart
         t.Kept("BackgroundQuery As Boolean", false);
         t.Kept("SavePassword As Boolean", false);
         t.Get("Version As XlPivotTableVersionList", o => PivotChoices.Version(o.Cache.Root, "createdVersion"));
-        t.Refused("Sql, Recordset, ResetTimer, LocalConnection, UseLocalConnection, ADOConnection, "
-            + "MakeConnection, SourceConnectionFile, SourceDataFile, RobustConnect, SaveAsODC", "a source outside the workbook");
+        t.Fails("Sql, Recordset, ResetTimer, LocalConnection, UseLocalConnection, ADOConnection, MakeConnection, SourceConnectionFile, SourceDataFile, RobustConnect", () => ExcelErrors.Failed());
+        t.Fails("SaveAsODC", ExcelErrors.Invalid);
         t.Inherits(Shared);
 
         void Flag(string name, Func<PivotCache, bool> read, Action<PivotCache, bool> write) =>

@@ -43,6 +43,8 @@ sealed partial class SeriesSetObject(ChartObject chart, bool full, int? group = 
     /// <summary>Series of cells: one for each row or column of them, with their names in the first cell where the macro says so or a text stands there.</summary>
     VbaValue Add(VbaArguments a)
     {
+        if (chart.Chart.OfTable)
+            throw DrawingErrors.Failed();
         if (ChartReferences.Literal(a[0]) is var (points, numbers))
         {
             var said = chart.Chart.AddSeries();
@@ -71,6 +73,8 @@ sealed partial class SeriesSetObject(ChartObject chart, bool full, int? group = 
     /// <summary>More points for the series there are: the cells that follow theirs.</summary>
     void Extend(VbaArguments a)
     {
+        if (chart.Chart.OfTable)
+            throw DrawingErrors.Failed();
         var range = a[0].AsObject as RangeObject ?? new RangeObject(Sheet, RangeRef.Parse(a[0].ToText().TrimStart('=')));
         var all = chart.Chart.Series;
         var area = range.Area;
@@ -417,6 +421,9 @@ sealed partial class SeriesObject(ChartObject chart, ChartSeries series) : Chart
     /// <summary>A name: a text, or a cell by "=Data!$B$1". A range gives its text.</summary>
     void Rename(VbaValue value)
     {
+        // A series of a pivot table is called as the table has it, whatever a macro says (measured).
+        if (Chart.OfTable)
+            return;
         var text = value.ToText();
         if (text.Length < 2 || text[0] != '=')
             Series.Name = text;
@@ -463,8 +470,8 @@ sealed partial class SeriesObject(ChartObject chart, ChartSeries series) : Chart
     string Write(ReferenceStyle style, bool local)
     {
         var series = Series;
-        // One that takes nothing from cells is told no formula (measured), but those of a pivot table.
-        if (Pivot.SheetlessCharts.TableOf(series.Holder) == null && series.NameFormula == null && series.IsNamed && series.Categories == null && series.Values == null && series.Literal(SeriesPart.Categories) != null)
+        // One that takes nothing from cells is told no formula (measured), but those of a pivot table, also of one that is gone.
+        if (Pivot.SheetlessCharts.TableOf(series.Holder) == null && !Pivot.PivotCharts.HasLost(series.Holder) && series.NameFormula == null && series.IsNamed && series.Categories == null && series.Values == null && series.Literal(SeriesPart.Categories) != null)
             throw ExcelErrors.CannotGet("Formula", "Series");
         var between = local ? Book.Culture.ListSeparator : ',';
         string Part(SeriesPart part, string? formula)

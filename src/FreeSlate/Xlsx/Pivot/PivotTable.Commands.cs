@@ -41,6 +41,23 @@ public sealed partial class PivotTable
         });
     }
 
+    /// <summary>Exchanges the fields of the rows with those of the columns, the data fields among them.</summary>
+    public void SwapAxes() => Change(() =>
+    {
+        var definition = Definition;
+        var (rows, columns) = (definition.RowFields.Where(f => f >= 0).ToList(), definition.ColumnFields.Where(f => f >= 0).ToList());
+        // Where data fields stand on an axis they keep their place among its fields.
+        var values = definition.DataFields.Count > 1 ? (Row: definition.RowFields.IndexOf(-2), Column: definition.ColumnFields.IndexOf(-2)) : (Row: -1, Column: -1);
+        foreach (var index in rows.Concat(columns))
+            Place(index, PivotAxis.None);
+        foreach (var index in columns)
+            Place(index, PivotAxis.Row);
+        foreach (var index in rows)
+            Place(index, PivotAxis.Column);
+        if (values != (-1, -1))
+            Place(-2, values.Row >= 0 ? PivotAxis.Column : PivotAxis.Row, Math.Max(values.Row, values.Column) + 1);
+    });
+
     /// <summary>
     /// Has this table summarize something else in the workbook, with a new cache of its own: it keeps the fields the new
     /// source has columns of the same names for, and what is set for the items it finds there. Other tables on its cache
@@ -208,6 +225,34 @@ public sealed partial class PivotTable
         Sheet.MarkupChanged();
         Sheet.Touch();
     }
+
+    /// <summary>
+    /// Lays the table out as Excel does a new one (the default layout of its options as it comes): compact with subtotals and grand totals, without empty lines, repeated or merged labels. Its style, its
+    /// texts for errors and empty values and its filters stay (measured).
+    /// </summary>
+    public void UseDefaultLayout() => Change(() =>
+    {
+        (ClassicLayout, MergeLabels, PrintTitles, RepeatItemsOnPrintedPages, FiltersAcross) = (false, false, false, true, false);
+        (RowGrandTotals, ColumnGrandTotals, AutoFit, PreserveFormatting, ShowErrorCaption, ShowValuesRow, ShowHeaders, ShowButtons) = (true, true, true, true, false, false, true, true);
+        CompactRowIndent = 1;
+        // Fields that stand on no axis keep the form they had (measured).
+        var others = Fields.Where(f => f.Orientation is not (PivotAxis.Row or PivotAxis.Column) && f.Definition?.Element is { } element).Select(f => (Field: f.Definition!.Element!, Compact: (string?)f.Definition!.Element!.Attribute("compact"),
+            Outline: (string?)f.Definition!.Element!.Attribute("outline"))).ToList();
+        SetForm(PivotForm.Compact);
+        foreach (var (field, compact, outline) in others)
+        {
+            field.SetAttributeValue("compact", compact);
+            field.SetAttributeValue("outline", outline);
+        }
+        RepeatLabels(false);
+        foreach (var field in RowFields.Concat(ColumnFields).Where(f => !f.IsValues).ToList())
+        {
+            field.Subtotals = [];
+            field.AutomaticSubtotal = true;
+            field.BlankLines = false;
+        }
+        PlaceSubtotals(true);
+    });
 
     /// <summary>
     /// Makes a sheet before the table's that lists the formulas of its calculated fields and items, in the order they are

@@ -242,6 +242,9 @@ public sealed partial class Chart
         return true;
     }
 
+    /// <summary>The look the chart's style gives a series at the place it has; null for a chart without a style that is known.</summary>
+    internal XElement? LookOf(XElement series) => Following() is { } look && LookSource.PieceOf(series) is { } piece ? look.Shape(piece, series) : null;
+
     /// <summary>Has a piece whose looks are those of new charts get the ones of the chart's style when the change is done.</summary>
     /// <param name="element">The piece.</param>
     /// <param name="chosen">Whether the sign of a line is one that was asked for.</param>

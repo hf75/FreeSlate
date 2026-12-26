@@ -1,0 +1,454 @@
+# hash=D1444D4E9D7764B1 excel=16.0.20625 asked=2026-12-26
+== OneField
+-- one data field: type 51, Wahr, 2 title Wahr legend Wahr
+ 2020 | =SERIES(Tabelle1!$I$3:$I$4,Tabelle1!$H$5:$H$11,Tabelle1!$I$5:$I$11,1)
+   North Aix,North Cork,South Bonn,South Derry,
+   10,14,12,16,
+ 2021 | =SERIES(Tabelle1!$J$3:$J$4,Tabelle1!$H$5:$H$11,Tabelle1!$J$5:$J$11,2)
+   North Aix,North Cork,South Bonn,South Derry,
+   5,7,6,8,
+-- collapsed: type 51, Wahr, 2 title Wahr legend Wahr
+ 2020 | =SERIES(Tabelle1!$I$3:$I$4,Tabelle1!$H$5:$H$9,Tabelle1!$I$5:$I$9,1)
+   North,South Bonn,South Derry,
+   24,12,16,
+ 2021 | =SERIES(Tabelle1!$J$3:$J$4,Tabelle1!$H$5:$H$9,Tabelle1!$J$5:$J$9,2)
+   North,South Bonn,South Derry,
+   12,6,8,
+-- tabular: type 51, Wahr, 2 title Wahr legend Wahr
+ 2020 | =SERIES(Tabelle1!$J$3:$J$4,Tabelle1!$H$5:$I$11,Tabelle1!$J$5:$J$11,1)
+   North Aix,North Cork,South Bonn,South Derry,
+   10,14,12,16,
+ 2021 | =SERIES(Tabelle1!$K$3:$K$4,Tabelle1!$H$5:$I$11,Tabelle1!$K$5:$K$11,2)
+   North Aix,North Cork,South Bonn,South Derry,
+   5,7,6,8,
+-- sorted: type 51, Wahr, 2 title Wahr legend Wahr
+ 2020 | =SERIES(Tabelle1!$J$3:$J$4,Tabelle1!$H$5:$I$11,Tabelle1!$J$5:$J$11,1)
+   North Cork,North Aix,South Derry,South Bonn,
+   14,10,16,12,
+ 2021 | =SERIES(Tabelle1!$K$3:$K$4,Tabelle1!$H$5:$I$11,Tabelle1!$K$5:$K$11,2)
+   North Cork,North Aix,South Derry,South Bonn,
+   7,5,8,6,
+-- filtered: type 51, Wahr, 1 title Wahr legend Wahr
+ 2021 | =SERIES(Tabelle1!$J$3:$J$4,Tabelle1!$H$5:$I$11,Tabelle1!$J$5:$J$11,1)
+   North Cork,North Aix,South Derry,South Bonn,
+   7,5,8,6,
+-- year to rows: type 51, Wahr, 1 title Wahr legend Wahr
+ Ergebnis | =SERIES(Tabelle1!$K$3,Tabelle1!$H$4:$J$18,Tabelle1!$K$4:$K$18,1)
+   North Cork 2020,North Cork 2021,North Aix 2020,North Aix 2021,South Derry 2020,South Derry 2021,South Bonn 2020,South Bonn 2021,
+   14,7,10,5,16,8,12,6,
+-- no columns: type 51, Wahr, 1 title Wahr legend Wahr
+ Ergebnis | =SERIES(Tabelle1!$J$3,Tabelle1!$H$4:$I$10,Tabelle1!$J$4:$J$10,1)
+   North Cork,North Aix,South Derry,South Bonn,
+   21,15,24,18,
+-- region alone: type 51, Wahr, 1 title Wahr legend Wahr
+ Ergebnis | =SERIES(Tabelle1!$I$3,Tabelle1!$H$4:$H$6,Tabelle1!$I$4:$I$6,1)
+   North,South,
+   36,42,
+-- nothing but data: type 51, Wahr, 1 title Wahr legend Wahr
+ Ergebnis | =SERIES(Tabelle1!$H$3,Tabelle1!$H$4,Tabelle1!$H$4,1)
+   Ergebnis,
+   78,
+-- region across: type 51, Wahr, 2 title Wahr legend Wahr
+ North | =SERIES(Tabelle1!$I$3:$I$4,Tabelle1!$H$5,Tabelle1!$I$5,1)
+   Ergebnis,
+   36,
+ South | =SERIES(Tabelle1!$J$3:$J$4,Tabelle1!$H$5,Tabelle1!$J$5,2)
+   Ergebnis,
+   42,
+== TwoFields
+-- two data fields: type 51, Wahr, 4 title Wahr legend Wahr
+ 2020 - Sum S | =SERIES(Tabelle1!$I$3:$I$5,Tabelle1!$H$6:$H$12,Tabelle1!$I$6:$I$12,1)
+   North Aix,North Cork,South Bonn,South Derry,
+   10,14,12,16,
+ 2020 - Max C | =SERIES(Tabelle1!$J$3:$J$5,Tabelle1!$H$6:$H$12,Tabelle1!$J$6:$J$12,2)
+   North Aix,North Cork,South Bonn,South Derry,
+   18,22,20,24,
+ 2021 - Sum S | =SERIES(Tabelle1!$K$3:$K$5,Tabelle1!$H$6:$H$12,Tabelle1!$K$6:$K$12,3)
+   North Aix,North Cork,South Bonn,South Derry,
+   5,7,6,8,
+ 2021 - Max C | =SERIES(Tabelle1!$L$3:$L$5,Tabelle1!$H$6:$H$12,Tabelle1!$L$6:$L$12,4)
+   North Aix,North Cork,South Bonn,South Derry,
+   10,14,12,16,
+-- values on rows: type 51, Wahr, 2 title Wahr legend Wahr
+ 2020 | =SERIES(Tabelle1!$I$3:$I$4,Tabelle1!$H$5:$H$24,Tabelle1!$I$5:$I$24,1)
+   North Aix Sum S,North Aix Max C,North Cork Sum S,North Cork Max C,South Bonn Sum S,South Bonn Max C,South Derry Sum S,South Derry Max C,
+   10,18,14,22,12,20,16,24,
+ 2021 | =SERIES(Tabelle1!$J$3:$J$4,Tabelle1!$H$5:$H$24,Tabelle1!$J$5:$J$24,2)
+   North Aix Sum S,North Aix Max C,North Cork Sum S,North Cork Max C,South Bonn Sum S,South Bonn Max C,South Derry Sum S,South Derry Max C,
+   5,10,7,14,6,12,8,16,
+-- values outside: type 51, Wahr, 4 title Wahr legend Wahr
+ Sum S - 2020 | =SERIES(Tabelle1!$I$3:$I$5,Tabelle1!$H$6:$H$12,Tabelle1!$I$6:$I$12,1)
+   North Aix,North Cork,South Bonn,South Derry,
+   10,14,12,16,
+ Sum S - 2021 | =SERIES(Tabelle1!$J$3:$J$5,Tabelle1!$H$6:$H$12,Tabelle1!$J$6:$J$12,2)
+   North Aix,North Cork,South Bonn,South Derry,
+   5,7,6,8,
+ Max C - 2020 | =SERIES(Tabelle1!$K$3:$K$5,Tabelle1!$H$6:$H$12,Tabelle1!$K$6:$K$12,3)
+   North Aix,North Cork,South Bonn,South Derry,
+   18,22,20,24,
+ Max C - 2021 | =SERIES(Tabelle1!$L$3:$L$5,Tabelle1!$H$6:$H$12,Tabelle1!$L$6:$L$12,4)
+   North Aix,North Cork,South Bonn,South Derry,
+   10,14,12,16,
+-- region across: type 51, Wahr, 8 title Wahr legend Wahr
+ Sum S - 2020 - North | =SERIES(Tabelle1!$I$3:$I$6,Tabelle1!$H$7:$H$11,Tabelle1!$I$7:$I$11,1)
+   Aix,Bonn,Cork,Derry,
+   10,,14,,
+ Sum S - 2020 - South | =SERIES(Tabelle1!$J$3:$J$6,Tabelle1!$H$7:$H$11,Tabelle1!$J$7:$J$11,2)
+   Aix,Bonn,Cork,Derry,
+   ,12,,16,
+ Sum S - 2021 - North | =SERIES(Tabelle1!$L$3:$L$6,Tabelle1!$H$7:$H$11,Tabelle1!$L$7:$L$11,3)
+   Aix,Bonn,Cork,Derry,
+   5,,7,,
+ Sum S - 2021 - South | =SERIES(Tabelle1!$M$3:$M$6,Tabelle1!$H$7:$H$11,Tabelle1!$M$7:$M$11,4)
+   Aix,Bonn,Cork,Derry,
+   ,6,,8,
+ Max C - 2020 - North | =SERIES(Tabelle1!$O$3:$O$6,Tabelle1!$H$7:$H$11,Tabelle1!$O$7:$O$11,5)
+   Aix,Bonn,Cork,Derry,
+   18,,22,,
+ Max C - 2020 - South | =SERIES(Tabelle1!$P$3:$P$6,Tabelle1!$H$7:$H$11,Tabelle1!$P$7:$P$11,6)
+   Aix,Bonn,Cork,Derry,
+   ,20,,24,
+ Max C - 2021 - North | =SERIES(Tabelle1!$R$3:$R$6,Tabelle1!$H$7:$H$11,Tabelle1!$R$7:$R$11,7)
+   Aix,Bonn,Cork,Derry,
+   10,,14,,
+ Max C - 2021 - South | =SERIES(Tabelle1!$S$3:$S$6,Tabelle1!$H$7:$H$11,Tabelle1!$S$7:$S$11,8)
+   Aix,Bonn,Cork,Derry,
+   ,12,,16,
+-- region a filter: type 51, Wahr, 4 title Wahr legend Wahr
+ Sum S - 2020 | =SERIES(Tabelle1!$I$3:$I$5,Tabelle1!$H$6:$H$10,Tabelle1!$I$6:$I$10,1)
+   Aix,Bonn,Cork,Derry,
+   10,12,14,16,
+ Sum S - 2021 | =SERIES(Tabelle1!$J$3:$J$5,Tabelle1!$H$6:$H$10,Tabelle1!$J$6:$J$10,2)
+   Aix,Bonn,Cork,Derry,
+   5,6,7,8,
+ Max C - 2020 | =SERIES(Tabelle1!$K$3:$K$5,Tabelle1!$H$6:$H$10,Tabelle1!$K$6:$K$10,3)
+   Aix,Bonn,Cork,Derry,
+   18,20,22,24,
+ Max C - 2021 | =SERIES(Tabelle1!$L$3:$L$5,Tabelle1!$H$6:$H$10,Tabelle1!$L$6:$L$10,4)
+   Aix,Bonn,Cork,Derry,
+   10,12,14,16,
+-- north: type 51, Wahr, 4 title Wahr legend Wahr
+ Sum S - 2020 | =SERIES(Tabelle1!$I$3:$I$5,Tabelle1!$H$6:$H$8,Tabelle1!$I$6:$I$8,1)
+   Aix,Cork,
+   10,14,
+ Sum S - 2021 | =SERIES(Tabelle1!$J$3:$J$5,Tabelle1!$H$6:$H$8,Tabelle1!$J$6:$J$8,2)
+   Aix,Cork,
+   5,7,
+ Max C - 2020 | =SERIES(Tabelle1!$K$3:$K$5,Tabelle1!$H$6:$H$8,Tabelle1!$K$6:$K$8,3)
+   Aix,Cork,
+   18,22,
+ Max C - 2021 | =SERIES(Tabelle1!$L$3:$L$5,Tabelle1!$H$6:$H$8,Tabelle1!$L$6:$L$8,4)
+   Aix,Cork,
+   10,14,
+-- one data field: type 51, Wahr, 2 title Wahr legend Wahr
+ 2020 | =SERIES(Tabelle1!$I$3:$I$4,Tabelle1!$H$5:$H$7,Tabelle1!$I$5:$I$7,1)
+   Aix,Cork,
+   10,14,
+ 2021 | =SERIES(Tabelle1!$J$3:$J$4,Tabelle1!$H$5:$H$7,Tabelle1!$J$5:$J$7,2)
+   Aix,Cork,
+   5,7,
+-- none: type 51, Wahr, 2 title Wahr legend Wahr
+ 2020 | =SERIES(Tabelle1!$I$3:$I$4,Tabelle1!$H$5:$H$7,Tabelle1!$I$5:$I$7,1)
+   Aix,Cork,
+   ,,
+ 2021 | =SERIES(Tabelle1!$J$3:$J$4,Tabelle1!$H$5:$H$7,Tabelle1!$J$5:$J$7,2)
+   Aix,Cork,
+   ,,
+-- another: type 51, Wahr, 2 title Wahr legend Wahr
+ 2020 | =SERIES(Tabelle1!$I$3:$I$4,Tabelle1!$H$5:$H$7,Tabelle1!$I$5:$I$7,1)
+   Aix,Cork,
+   20,28,
+ 2021 | =SERIES(Tabelle1!$J$3:$J$4,Tabelle1!$H$5:$H$7,Tabelle1!$J$5:$J$7,2)
+   Aix,Cork,
+   10,14,
+-- empty: type 51, Wahr, 0 title Wahr legend Wahr
+== Kinds
+-- kind 51: type 51, Wahr, 2 title Wahr legend Wahr
+ 2020 | =SERIES(Tabelle1!$I$3:$I$4,Tabelle1!$H$5:$H$11,Tabelle1!$I$5:$I$11,1)
+   North Aix,North Cork,South Bonn,South Derry,
+   10,14,12,16,
+ 2021 | =SERIES(Tabelle1!$J$3:$J$4,Tabelle1!$H$5:$H$11,Tabelle1!$J$5:$J$11,2)
+   North Aix,North Cork,South Bonn,South Derry,
+   5,7,6,8,
+no L2
+-- kind 4: type 4, Wahr, 2 title Wahr legend Wahr
+ 2020 | =SERIES(Tabelle1!$I$3:$I$4,Tabelle1!$H$5:$H$11,Tabelle1!$I$5:$I$11,1)
+   North Aix,North Cork,South Bonn,South Derry,
+   10,14,12,16,
+ 2021 | =SERIES(Tabelle1!$J$3:$J$4,Tabelle1!$H$5:$H$11,Tabelle1!$J$5:$J$11,2)
+   North Aix,North Cork,South Bonn,South Derry,
+   5,7,6,8,
+no L2
+-- kind 5: type 5, Wahr, 2 title Wahr legend Wahr
+ 2020 | =SERIES(Tabelle1!$I$3:$I$4,Tabelle1!$H$5:$H$11,Tabelle1!$I$5:$I$11,1)
+   North Aix,North Cork,South Bonn,South Derry,
+   10,14,12,16,
+ 2021 | =SERIES(Tabelle1!$J$3:$J$4,Tabelle1!$H$5:$H$11,Tabelle1!$J$5:$J$11,2)
+   North Aix,North Cork,South Bonn,South Derry,
+   5,7,6,8,
+no L2
+-- kind -4120: type -4120, Wahr, 2 title Wahr legend Wahr
+ 2020 | =SERIES(Tabelle1!$I$3:$I$4,Tabelle1!$H$5:$H$11,Tabelle1!$I$5:$I$11,1)
+   North Aix,North Cork,South Bonn,South Derry,
+   10,14,12,16,
+ 2021 | =SERIES(Tabelle1!$J$3:$J$4,Tabelle1!$H$5:$H$11,Tabelle1!$J$5:$J$11,2)
+   North Aix,North Cork,South Bonn,South Derry,
+   5,7,6,8,
+no L2
+-- kind -4151: type -4151, Wahr, 2 title Wahr legend Wahr
+ 2020 | =SERIES(Tabelle1!$I$3:$I$4,Tabelle1!$H$5:$H$11,Tabelle1!$I$5:$I$11,1)
+   North Aix,North Cork,South Bonn,South Derry,
+   10,14,12,16,
+ 2021 | =SERIES(Tabelle1!$J$3:$J$4,Tabelle1!$H$5:$H$11,Tabelle1!$J$5:$J$11,2)
+   North Aix,North Cork,South Bonn,South Derry,
+   5,7,6,8,
+no L2
+-- kind 1: type 1, Wahr, 2 title Wahr legend Wahr
+ 2020 | =SERIES(Tabelle1!$I$3:$I$4,Tabelle1!$H$5:$H$11,Tabelle1!$I$5:$I$11,1)
+   North Aix,North Cork,South Bonn,South Derry,
+   10,14,12,16,
+ 2021 | =SERIES(Tabelle1!$J$3:$J$4,Tabelle1!$H$5:$H$11,Tabelle1!$J$5:$J$11,2)
+   North Aix,North Cork,South Bonn,South Derry,
+   5,7,6,8,
+no L2
+-- kind 57: type 57, Wahr, 2 title Wahr legend Wahr
+ 2020 | =SERIES(Tabelle1!$I$3:$I$4,Tabelle1!$H$5:$H$11,Tabelle1!$I$5:$I$11,1)
+   North Aix,North Cork,South Bonn,South Derry,
+   10,14,12,16,
+ 2021 | =SERIES(Tabelle1!$J$3:$J$4,Tabelle1!$H$5:$H$11,Tabelle1!$J$5:$J$11,2)
+   North Aix,North Cork,South Bonn,South Derry,
+   5,7,6,8,
+no L2
+-- kind 52: type 52, Wahr, 2 title Wahr legend Wahr
+ 2020 | =SERIES(Tabelle1!$I$3:$I$4,Tabelle1!$H$5:$H$11,Tabelle1!$I$5:$I$11,1)
+   North Aix,North Cork,South Bonn,South Derry,
+   10,14,12,16,
+ 2021 | =SERIES(Tabelle1!$J$3:$J$4,Tabelle1!$H$5:$H$11,Tabelle1!$J$5:$J$11,2)
+   North Aix,North Cork,South Bonn,South Derry,
+   5,7,6,8,
+no L2
+-- kind 65: type 65, Wahr, 2 title Wahr legend Wahr
+ 2020 | =SERIES(Tabelle1!$I$3:$I$4,Tabelle1!$H$5:$H$11,Tabelle1!$I$5:$I$11,1)
+   North Aix,North Cork,South Bonn,South Derry,
+   10,14,12,16,
+ 2021 | =SERIES(Tabelle1!$J$3:$J$4,Tabelle1!$H$5:$H$11,Tabelle1!$J$5:$J$11,2)
+   North Aix,North Cork,South Bonn,South Derry,
+   5,7,6,8,
+no L2
+-- kind 54: type 54, Wahr, 2 title Wahr legend Wahr
+ 2020 | =SERIES(Tabelle1!$I$3:$I$4,Tabelle1!$H$5:$H$11,Tabelle1!$I$5:$I$11,1)
+   North Aix,North Cork,South Bonn,South Derry,
+   10,14,12,16,
+ 2021 | =SERIES(Tabelle1!$J$3:$J$4,Tabelle1!$H$5:$H$11,Tabelle1!$J$5:$J$11,2)
+   North Aix,North Cork,South Bonn,South Derry,
+   5,7,6,8,
+no L2
+-- kind 60: type 60, Wahr, 2 title Wahr legend Wahr
+ 2020 | =SERIES(Tabelle1!$I$3:$I$4,Tabelle1!$H$5:$H$11,Tabelle1!$I$5:$I$11,1)
+   North Aix,North Cork,South Bonn,South Derry,
+   10,14,12,16,
+ 2021 | =SERIES(Tabelle1!$J$3:$J$4,Tabelle1!$H$5:$H$11,Tabelle1!$J$5:$J$11,2)
+   North Aix,North Cork,South Bonn,South Derry,
+   5,7,6,8,
+no L2
+-- kind 83: type 83, Wahr, 2 title Wahr legend Wahr
+ 2020 | =SERIES(Tabelle1!$I$3:$I$4,Tabelle1!$H$5:$H$11,Tabelle1!$I$5:$I$11,1)
+   North Aix,North Cork,South Bonn,South Derry,
+   10,14,12,16,
+ 2021 | =SERIES(Tabelle1!$J$3:$J$4,Tabelle1!$H$5:$H$11,Tabelle1!$J$5:$J$11,2)
+   North Aix,North Cork,South Bonn,South Derry,
+   5,7,6,8,
+no L2
+== KeptLooks
+-- city off
+ 2020 red labels Falsch point red
+ 2021 own labels Wahr point own
+-- city back
+ 2020 red labels Falsch point red
+ 2021 own labels Wahr point own
+-- year off
+ Ergebnis own labels Falsch point own
+-- year back
+ 2020 own labels Falsch point own
+ 2021 own labels Falsch point own
+-- year turned
+ 2021 own labels Falsch point own
+ 2020 own labels Falsch point own
+-- deleted: type 51, Wahr, 1 title Wahr legend Wahr
+ 2020 | =SERIES(Tabelle1!$J$3:$J$4,Tabelle1!$H$5:$H$11,Tabelle1!$J$5:$J$11,1)
+   North Aix,North Cork,South Bonn,South Derry,
+   10,14,12,16,
+new E1004
+values E1004
+-- plotby: type 51, Wahr, 4 title Wahr legend Wahr
+ North - Aix | =SERIES(Tabelle1!$I$3:$I$5,Tabelle1!$H$6:$H$8,Tabelle1!$I$6:$I$8,1)
+   2021,2020,
+   5,10,
+ North - Cork | =SERIES(Tabelle1!$J$3:$J$5,Tabelle1!$H$6:$H$8,Tabelle1!$J$6:$J$8,2)
+   2021,2020,
+   7,14,
+ South - Bonn | =SERIES(Tabelle1!$L$3:$L$5,Tabelle1!$H$6:$H$8,Tabelle1!$L$6:$L$8,3)
+   2021,2020,
+   6,12,
+ South - Derry | =SERIES(Tabelle1!$M$3:$M$5,Tabelle1!$H$6:$H$8,Tabelle1!$M$6:$M$8,4)
+   2021,2020,
+   8,16,
+source E-2147467259
+-- gone: type 51, Falsch, 4 title Wahr legend Wahr
+ North - Aix | =SERIES("North - Aix",{"2021","2020"},{5,10},1)
+   2021,2020,
+   5,10,
+ North - Cork | =SERIES("North - Cork",{"2021","2020"},{7,14},2)
+   2021,2020,
+   7,14,
+ South - Bonn | =SERIES("South - Bonn",{"2021","2020"},{6,12},3)
+   2021,2020,
+   6,12,
+ South - Derry | =SERIES("South - Derry",{"2021","2020"},{8,16},4)
+   2021,2020,
+   8,16,
+no SNothing
+L1
+== Moved
+-- still: type 51, Wahr, 2 title Wahr legend Wahr
+ 2020 | =SERIES(Tabelle1!$I$3:$I$4,Tabelle1!$H$5:$H$11,Tabelle1!$I$5:$I$11,1)
+   North Aix,North Cork,South Bonn,South Derry,
+   10,14,12,16,
+ 2021 | =SERIES(Tabelle1!$J$3:$J$4,Tabelle1!$H$5:$H$11,Tabelle1!$J$5:$J$11,2)
+   North Aix,North Cork,South Bonn,South Derry,
+   5,7,6,8,
+-- moved: 51, 2
+ 2020 | North Aix North Cork South Bonn South Derry | 10 14 12 16
+ 2021 | North Aix North Cork South Bonn South Derry | 5 7 6 8
+-- renamed: 51, 2
+ 2020 | North Aix North Cork South Bonn South Derry | 10 14 12 16
+ 2021 | North Aix North Cork South Bonn South Derry | 5 7 6 8
+SOther
+-- row in: 51, 2
+ 2020 | North Aix North Cork South Bonn South Derry | 10 14 12 16
+ 2021 | North Aix North Cork South Bonn South Derry | 5 7 6 8
+-- sheet renamed: 51, 2
+ 2020 | North Aix North Cork South Bonn South Derry | 10 14 12 16
+ 2021 | North Aix North Cork South Bonn South Derry | 5 7 6 8
+-- copied sheet: 51, 2
+ 2020 | North Aix North Cork South Bonn South Derry | 10 14 12 16
+ 2021 | North Aix North Cork South Bonn South Derry | 5 7 6 8
+SData x (2) SOther
+cpc E1004
+SNothing
+names E91
+== Collapsed
+
+== Blanks
+-- blank: type 51, Wahr, 2 title Wahr legend Wahr
+ 2020 | =SERIES(Tabelle1!$I$3:$I$4,Tabelle1!$H$5:$H$24,Tabelle1!$I$5:$I$24,1)
+   North Aix Sum S,North Aix Max C,North Cork Sum S,North Cork Max C,South Bonn Sum S,South Bonn Max C,South Derry Sum S,South Derry Max C,
+   10,18,14,22,12,20,16,24,
+ 2021 | =SERIES(Tabelle1!$J$3:$J$4,Tabelle1!$H$5:$H$24,Tabelle1!$J$5:$J$24,2)
+   North Aix Sum S,North Aix Max C,North Cork Sum S,North Cork Max C,South Bonn Sum S,South Bonn Max C,South Derry Sum S,South Derry Max C,
+   5,10,7,14,6,12,8,16,
+-- all: type 51, Wahr, 2 title Wahr legend Wahr
+ 2020 | =SERIES(Tabelle1!$I$3:$I$4,Tabelle1!$H$5:$H$16,Tabelle1!$I$5:$I$16,1)
+   North Aix,North Bonn,North Cork,North Derry,South Aix,South Bonn,South Cork,South Derry,
+   10,,14,,,12,,16,
+ 2021 | =SERIES(Tabelle1!$J$3:$J$4,Tabelle1!$H$5:$H$16,Tabelle1!$J$5:$J$16,2)
+   North Aix,North Bonn,North Cork,North Derry,South Aix,South Bonn,South Cork,South Derry,
+   5,,7,,,6,,8,
+-- null text: type 51, Wahr, 2 title Wahr legend Wahr
+ 2020 | =SERIES(Tabelle1!$I$3:$I$4,Tabelle1!$H$5:$H$16,Tabelle1!$I$5:$I$16,1)
+   North Aix,North Bonn,North Cork,North Derry,South Aix,South Bonn,South Cork,South Derry,
+   10,0,14,0,0,12,0,16,
+ 2021 | =SERIES(Tabelle1!$J$3:$J$4,Tabelle1!$H$5:$H$16,Tabelle1!$J$5:$J$16,2)
+   North Aix,North Bonn,North Cork,North Derry,South Aix,South Bonn,South Cork,South Derry,
+   5,0,7,0,0,6,0,8,
+-- no null: type 51, Wahr, 2 title Wahr legend Wahr
+ 2020 | =SERIES(Tabelle1!$I$3:$I$4,Tabelle1!$H$5:$H$16,Tabelle1!$I$5:$I$16,1)
+   North Aix,North Bonn,North Cork,North Derry,South Aix,South Bonn,South Cork,South Derry,
+   10,0,14,0,0,12,0,16,
+ 2021 | =SERIES(Tabelle1!$J$3:$J$4,Tabelle1!$H$5:$H$16,Tabelle1!$J$5:$J$16,2)
+   North Aix,North Bonn,North Cork,North Derry,South Aix,South Bonn,South Cork,South Derry,
+   5,0,7,0,0,6,0,8,
+-- no title: type 51, Wahr, 2 title Falsch legend Wahr
+ 2020 | =SERIES(Tabelle1!$I$3:$I$4,Tabelle1!$H$5:$H$16,Tabelle1!$I$5:$I$16,1)
+   North Aix,North Bonn,North Cork,North Derry,South Aix,South Bonn,South Cork,South Derry,
+   10,0,14,0,0,12,0,16,
+ 2021 | =SERIES(Tabelle1!$J$3:$J$4,Tabelle1!$H$5:$H$16,Tabelle1!$J$5:$J$16,2)
+   North Aix,North Bonn,North Cork,North Derry,South Aix,South Bonn,South Cork,South Derry,
+   5,0,7,0,0,6,0,8,
+-- one: type 51, Wahr, 1 title Falsch legend Wahr
+ Ergebnis | =SERIES(Tabelle1!$I$3,Tabelle1!$H$4:$H$15,Tabelle1!$I$4:$I$15,1)
+   North Aix,North Bonn,North Cork,North Derry,South Aix,South Bonn,South Cork,South Derry,
+   15,0,21,0,0,18,0,24,
+== Touched
+SA1:J9 yes L2
+SF1:M20 yes L2
+SH2 yes L0
+SH3 yes L2
+SG3:H3 yes L2
+SL5 yes L0
+SH12:H13 yes L1
+SA1:B5,I5:I6 yes L2
+to xy E-2147467259
+L51
+L5 L2
+to stock E-2147467259
+L5
+to 118 E5
+L5
+L51 L4
+L2
+L51 L4 L2
+L51 L1
+L51 L51 L1
+S2020 S=SERIES(Tabelle1!$I$3:$I$4,Tabelle1!$H$5:$H$7,Tabelle1!$I$5:$I$7,1)
+xv E1004
+po E1004
+S2020
+formula E1004
+add E-2147467259
+extend E-2147467259
+L1
+Srefreshed L2
+Supdated L2
+Schanged L2
+-- new values: type 51, Wahr, 2 title Wahr legend Wahr
+ 2020 | =SERIES(Tabelle1!$I$3:$I$4,Tabelle1!$H$5:$H$11,Tabelle1!$I$5:$I$11,1)
+   North Aix,North Cork,South Bonn,South Derry,
+   109,14,12,16,
+ 2021 | =SERIES(Tabelle1!$J$3:$J$4,Tabelle1!$H$5:$H$11,Tabelle1!$J$5:$J$11,2)
+   North Aix,North Cork,South Bonn,South Derry,
+   5,7,6,8,
+== KindsKept
+L4 L51
+SNorth L51 L1
+SSouth L51 L1
+S2020 L51 L1
+S2021 L51 L1
+L51 L2 L51 L1
+SNorth L51 L1
+SSouth L51 L1
+SAix L51 L1
+SBonn L51 L1
+SCork L51 L1
+SDerry L51 L1
+SBonn L1 L1
+SCork L1 L1
+SDerry L1 L1
+SAix L1 L1
+SBonn L1 L1
+SCork L1 L1
+SDerry L1 L1
+== Buttons
+D2 L2
+D1 D2 L2 L4
+no yes yes yes yes yes
+no
+no
+SChart no SP1 L4
+SChart no
+dup E438
+dup E91
+other table E91
+o E91
+yes L0 SP2
+SChart yes

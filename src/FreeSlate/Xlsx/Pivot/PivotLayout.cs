@@ -394,7 +394,7 @@ sealed partial class PivotLayout
             Put(p, child);
         }
         if (definitionField.SortByData >= 0 && definitionField.SortType != "manual" && definitionField.SortByData < dataCount)
-            SortByValue(node, definitionField.SortByData, definitionField.SortType == "descending");
+            SortByValue(node, definitionField.SortByData, definitionField.SortItems, definitionField.SortType == "descending");
 
         void Put(int place, Node child)
         {
@@ -409,10 +409,10 @@ sealed partial class PivotLayout
 
     const int MaxNodes = 4_000_000;
 
-    /// <summary>Sorts a node's items by a data field's values (autoSortScope): their totals across the other axis.</summary>
-    void SortByValue(Node node, int data, bool descending)
+    /// <summary>Sorts a node's items by a data field's values (autoSortScope): their totals across the other axis, or those of one line of it.</summary>
+    void SortByValue(Node node, int data, List<(int Field, int Item)> items, bool descending)
     {
-        var keyed = node.Children.Select((child, index) => (child, index, value: SortValue(child, data))).ToList();
+        var keyed = node.Children.Select((child, index) => (child, index, value: SortValue(child, data, items))).ToList();
         keyed.Sort((a, b) =>
         {
             // Items with the same value turn round as well where the order is descending.
@@ -425,7 +425,8 @@ sealed partial class PivotLayout
         node.Children.AddRange(keyed.Select(k => k.child));
     }
 
-    double SortValue(Node node, int data) => DataTotal(ReferenceEquals(onRows, onColumns) ? node.Records : [.. Intersect(node.Records, Included)], data) is { IsNumber: true } value ? value.Number : double.NegativeInfinity;
+    double SortValue(Node node, int data, List<(int Field, int Item)> items) => DataTotal(ReferenceEquals(onRows, onColumns) && items.Count == 0 ? node.Records
+        : [.. (ReferenceEquals(onRows, onColumns) ? node.Records : Intersect(node.Records, Included)).Where(r => items.TrueForAll(i => (uint)i.Field < (uint)definition.Fields.Count && Places(i.Field)[r] == i.Item))], data) is { IsNumber: true } value ? value.Number : double.NegativeInfinity;
 
     /// <summary>A record's value of a field: its own, or for a field that groups another the group it falls in.</summary>
     internal PivotValue Value(int record, int field)

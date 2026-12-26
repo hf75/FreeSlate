@@ -260,6 +260,12 @@ sealed class UnsupportedCall(VbaTypeMember member, string? reason) : MemberCall
         throw new VbaException(VbaErrors.NoSuchAction, $"{VbaErrors.Text(VbaErrors.NoSuchAction)}: {member.DeclaringType.Name}.{member.Name} {reason ?? "is not done here"}.");
 }
 
+/// <summary>A member that raises one error, as it does in the program whose library it is.</summary>
+sealed class FailingCall(Func<VbaException> error) : MemberCall
+{
+    public override bool Invoke(VbaObject? target, in VbaArguments arguments, out VbaValue result, out ValueTask<VbaValue> waiting) => throw error();
+}
+
 sealed class GetCall<T>(Func<T, VbaValue> call) : MemberCall where T : class
 {
     public override bool Invoke(VbaObject? target, in VbaArguments arguments, out VbaValue result, out ValueTask<VbaValue> waiting)

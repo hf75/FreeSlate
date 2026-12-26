@@ -16,8 +16,11 @@ sealed class PivotCellObject(PivotTable table, CellRef cell) : PivotPart(table)
         t.Get("PivotItem As PivotItem", o => o.Item ?? throw ExcelErrors.CannotGet("PivotItem", "PivotCell"));
         t.Get("RowItems As PivotItemList", o => new PivotItemListObject(o.Table, o.ItemsOn(o.Table.RowFields, "RowItems"), "rows"));
         t.Get("ColumnItems As PivotItemList", o => new PivotItemListObject(o.Table, o.ItemsOn(o.Table.ColumnFields, "ColumnItems"), "columns"));
-        t.Refused("PivotRowLine, PivotColumnLine, CustomSubtotalFunction", "is not done here");
-        t.Refused("AllocateChange, DiscardChange, DataSourceValue, CellChanged, MDX, ServerActions", "only a table of a cube has it");
+        // Values are of the lines of the axis the data fields stand on; asked for the other one they raise 1004, and a cell above or beside the labels gives none (measured).
+        t.Get("PivotRowLine As PivotLine", o => o.LineOn(true));
+        t.Get("PivotColumnLine As PivotLine", o => o.LineOn(false));
+        t.Get("CustomSubtotalFunction As XlConsolidationFunction", o => PivotChoices.Functions.Of(new PivotReport(o.Table).FunctionAt(o.Place) ?? throw ExcelErrors.Failed()));
+        t.Fails("AllocateChange, DiscardChange, DataSourceValue, CellChanged, MDX, ServerActions", () => ExcelErrors.Failed());
         t.Inherits(Shared);
     });
 
@@ -34,6 +37,13 @@ sealed class PivotCellObject(PivotTable table, CellRef cell) : PivotPart(table)
     /// <exception cref="VbaException">Error 1004: it lies in none.</exception>
     public static PivotCellObject At(RangeObject range, string property) =>
         TableAt(range) is { } table && new PivotReport(table).Tell(range.Area.First) != null ? new PivotCellObject(table, range.Area.First) : throw ExcelErrors.CannotGet(property, "Range");
+
+    VbaValue LineOn(bool isRows) => new PivotReport(Table).LineAt(cell, isRows) switch
+    {
+        null => throw ExcelErrors.Failed(),
+        0 => VbaValue.Nothing,
+        { } line => new PivotLineObject(Table, isRows, line),
+    };
 
     PivotReport.Told Told => new PivotReport(Table).Tell(cell) ?? throw ExcelErrors.Failed();
 
@@ -120,7 +130,7 @@ sealed class PivotLayoutObject(PivotTable table) : PivotPart(table)
         }
         t.Method("AddFields([RowFields], [ColumnFields], [PageFields], [AppendField])", async (o, a) => await new PivotTableObject(o.Table).AddFieldsAsync(a));
         t.Hide("AddFields, PivotCache");
-        t.Refused("CubeFields, InnerDetail", "only a table of a cube has it");
+        t.Fails("CubeFields, InnerDetail", () => ExcelErrors.Failed());
         t.Inherits(Shared);
     });
 

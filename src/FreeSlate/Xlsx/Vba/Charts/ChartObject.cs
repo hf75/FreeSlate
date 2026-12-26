@@ -280,7 +280,11 @@ static class ChartMaking
     /// </summary>
     public static SheetDrawing FromSelection(ExcelApplication excel, Worksheet sheet, ChartKind kind, double? left, double? top, double? width, double? height, bool fresh)
     {
-        var data = DataAround(excel, sheet);
+        // A cell of a pivot table has the chart show the table, one without fields as well (measured).
+        var table = sheet == excel.ActiveSheet ? sheet.PivotTables.FirstOrDefault(t => sheet.Selection.Any(a => t.Filled.Exists(f => f.Intersects(a)))) : null;
+        var data = table != null ? null : DataAround(excel, sheet);
+        if (table != null)
+            Pivot.ModelCharts.Check(kind);
         var (wide, high) = (width ?? 360, height ?? 216);
         var place = left is { } l && top is { } o ? (l, o) : Middle(excel, sheet, wide, high);
         var made = sheet.AddChart(kind, data ?? FreeCell(sheet), Math.Max(0, left ?? place.Item1), Math.Max(0, top ?? place.Item2), Math.Max(1, wide), Math.Max(1, high));
@@ -291,6 +295,8 @@ static class ChartMaking
         }
         if (!fresh)
             made.Plain();
+        if (table != null)
+            Pivot.PivotCharts.Show(made, table);
         return made.Drawing;
     }
 

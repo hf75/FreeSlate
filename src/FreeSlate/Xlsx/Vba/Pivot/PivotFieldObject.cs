@@ -135,7 +135,27 @@ sealed partial class PivotFieldObject : PivotPart
             await o.UpdatedAsync();
             return default;
         });
-        t.Refused("DrillTo", "hierarchies are opened item by item here");
+        // The items of the field drilled to close, and those of the fields around it open, from this one on (measured: vbaexcel3/27).
+        t.Method("DrillTo(Field As String)", async (o, a) =>
+        {
+            var (own, name) = (o.Own, a[0].ToText());
+            if (own.Orientation is not (PivotAxis.Row or PivotAxis.Column))
+                throw ExcelErrors.Failed();
+            var axis = own.Orientation == PivotAxis.Row ? o.Table.RowFields : o.Table.ColumnFields;
+            var steps = axis.Where(f => o.Hierarchy.Exists(h => h.Index == f.Index)).ToList();
+            var to = steps.FindIndex(f => string.Equals(f.Caption, name, StringComparison.OrdinalIgnoreCase) || string.Equals(f.SourceName, name, StringComparison.OrdinalIgnoreCase));
+            if (steps.Count < 2 || to < 0)
+                throw new VbaException(-2147319765, "The method DrillTo of the PivotField object failed.");
+            o.Do("DrillTo", () => o.Table.Change(() =>
+            {
+                for (var step = steps.FindIndex(f => f.Index == own.Index); step < to; step++)
+                    steps[step].ShowDetail(true);
+                if (steps[to].Index != axis[^1].Index)
+                    steps[to].ShowDetail(false);
+            }));
+            await o.UpdatedAsync();
+            return default;
+        });
     }
 
     // ---- Where it stands
@@ -168,7 +188,7 @@ sealed partial class PivotFieldObject : PivotPart
         t.Get("ChildField As PivotField", o => o.Beside(1) is { } next ? new PivotFieldObject(next) : throw ExcelErrors.CannotGet("ChildField", "PivotField"));
         t.Get("ParentField As PivotField", o => o.Group(true) is { } outer ? new PivotFieldObject(outer) : throw ExcelErrors.CannotGet("ParentField", "PivotField"));
         t.Get("GroupLevel", o => o.Own.CacheField?.Group is { } group ? (int)group.By : throw ExcelErrors.CannotGet("GroupLevel", "PivotField"));
-        t.Get("TotalLevels", _ => 1.0);
+        t.Get("TotalLevels", o => (double)Math.Max(1, o.Hierarchy.Count));
     }
 
     /// <summary>The field that stands so many places further in on the same axis.</summary>
@@ -177,6 +197,18 @@ sealed partial class PivotFieldObject : PivotPart
         var all = Own.Orientation switch { PivotAxis.Row => Table.RowFields, PivotAxis.Column => Table.ColumnFields, _ => [] };
         var at = all.ToList().FindIndex(f => f.Index == Own.Index);
         return at >= 0 && at + step >= 0 && at + step < all.Count ? all[at + step] : null;
+    }
+
+    /// <summary>The field with those that group it, in steps of time or by hand: what Excel calls a hierarchy.</summary>
+    List<PivotField> Hierarchy
+    {
+        get
+        {
+            if (data != null || Own.IsValues)
+                return [];
+            var root = Own.CacheField?.Group is { BaseField: >= 0 and var from } ? from : Own.Index;
+            return [.. Table.Fields.Where(f => f.Index == root || f.CacheField?.Group is { } group && group.BaseField == root)];
+        }
     }
 
     PivotField? Group(bool outer) => Own.CacheField?.Group is { } group && (outer ? group.ParentField : group.BaseField) is >= 0 and var at && at != Own.Index ? Table.Fields[at] : null;
@@ -445,13 +477,26 @@ sealed partial class PivotFieldObject : PivotPart
 
     static void DescribeOrder(VbaTypeBuilder<PivotFieldObject> t)
     {
-        t.Method("AutoSort(Order As Long, Field As String, [PivotLine], [CustomSubtotal])", async (o, a) => { o.Sort(a[0], a[1].ToText()); await o.UpdatedAsync(); return default; });
+        t.Method("AutoSort(Order As Long, Field As String, [PivotLine], [CustomSubtotal])", async (o, a) =>
+        {
+            // One line of the values, of the other axis: anything else is error 5, as a subtotal without it (measured).
+            var line = a.Has(2) ? (a[2].AsObject as PivotLineObject ?? throw ExcelErrors.Invalid()).Line : a.Has(3) ? throw ExcelErrors.Invalid() : null;
+            if (line != null && line.IsRow == (o.Own.Orientation == PivotAxis.Row))
+                throw ExcelErrors.Invalid();
+            // By a line that shows another data field the items are not sorted at all, and nothing says so (measured).
+            if (line?.DataField is { } shown && !string.Equals(shown.Caption, a[1].ToText(), StringComparison.OrdinalIgnoreCase))
+                o.Items("AutoSort").Sort(PivotSortOrder.Manual);
+            else
+                o.Sort(a[0], a[1].ToText(), line);
+            await o.UpdatedAsync();
+            return default;
+        });
         t.Method("_AutoSort(Order As Long, Field As String)", async (o, a) => { o.Sort(a[0], a[1].ToText()); await o.UpdatedAsync(); return default; });
         t.Hide("_AutoSort");
         t.Get("AutoSortOrder As Long", o => PivotChoices.Orders.Of(o.Items("AutoSortOrder").SortOrder));
         t.Get("AutoSortField As String", o => o.Items("AutoSortField") is var own && own.SortedBy is { } by ? by.Caption : o.Unique ?? own.Caption);
         t.Get("AutoSortCustomSubtotal As Long", _ => 1);
-        t.Refused("AutoSortPivotLine", "sorting by one line of the values");
+        t.Get("AutoSortPivotLine As PivotLine", o => o.Items("AutoSortPivotLine").SortedByLine is { } line ? new PivotLineObject(o.Table, line.IsRow, line.Position) : VbaValue.Nothing);
         // The first or last items: a filter of its own in today's files.
         t.Method("AutoShow(Type As Long, Range As Long, Count As Long, Field As String)", async (o, a) =>
         {
@@ -475,7 +520,7 @@ sealed partial class PivotFieldObject : PivotPart
         t.Get("AutoShowField As String", o => Top(o, "AutoShowField")?.DataField?.Caption ?? "");
     }
 
-    void Sort(VbaValue order, string by)
+    void Sort(VbaValue order, string by, PivotLine? line = null)
     {
         var own = Items("AutoSort");
         Do("AutoSort", () =>
@@ -483,7 +528,11 @@ sealed partial class PivotFieldObject : PivotPart
             if (!PivotChoices.Orders.TryGet(order, out var direction))
                 throw new ArgumentException("no such order");
             var itself = string.Equals(by, own.Caption, StringComparison.OrdinalIgnoreCase) || string.Equals(by, own.SourceName, StringComparison.OrdinalIgnoreCase);
-            own.Sort(direction, itself && Table.DataField(by) == null ? null : Table.DataField(by) ?? throw new ArgumentException("no such field"));
+            var data = itself && Table.DataField(by) == null ? null : Table.DataField(by) ?? throw new ArgumentException("no such field");
+            if (data != null && line != null)
+                own.Sort(direction, data, line);
+            else
+                own.Sort(direction, data);
         });
     }
 }

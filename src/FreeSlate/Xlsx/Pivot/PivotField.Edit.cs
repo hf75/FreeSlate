@@ -368,21 +368,28 @@ public sealed partial class PivotField
                 table.CheckCalculatedItems();
             field = cache.Fields[index];
             var items = field.Items;
-            string Label(PivotValue value) => PivotText.Label(value, Table.Workbook);
-            if (items.Any(i => string.Equals(Label(i), name, StringComparison.OrdinalIgnoreCase)))
+            if (items.Any(i => string.Equals(PivotText.Label(i, Table.Workbook), name, StringComparison.OrdinalIgnoreCase)))
                 throw new InvalidOperationException("The field has an item of that name already.");
-            var written = PivotFormula.Items(formula.Trim().TrimStart('=').Trim(), (of, item) =>
-                of != null && !string.Equals(of, field.Name, StringComparison.OrdinalIgnoreCase) && !string.Equals(of, Caption, StringComparison.OrdinalIgnoreCase) ? null
-                : items.FirstOrDefault(i => string.Equals(Label(i), item, StringComparison.OrdinalIgnoreCase)) is { Kind: not PivotValueKind.Missing } found
-                    ? PivotFormula.Quoted(field.Name) + "[" + PivotFormula.Quoted(Label(found)) + "]" : null)
-                ?? throw new FormatException($"The formula {formula} names something that is no item of {Caption}.");
-            Table.Workbook.Evaluate("=" + PivotFormula.Items(written, (_, _) => "1"), Table.Sheet);
-            cache.AddCalculatedItem(index, name, written);
+            cache.AddCalculatedItem(index, name, WrittenFormula(formula));
             Table.Joined(PivotRemap.Same(cache.Fields.Count));
             foreach (var table in cache.PivotTables)
                 table.CheckCalculatedItems();
         });
         return Item(name)!;
+    }
+
+    /// <summary>The formula of a calculated item as files hold it: every item with the name of the field.</summary>
+    internal string WrittenFormula(string formula)
+    {
+        var (field, items) = (CacheField!, CacheField!.Items);
+        string Label(PivotValue value) => PivotText.Label(value, Table.Workbook);
+        var written = PivotFormula.Items(formula.Trim().TrimStart('=').Trim(), (of, item) =>
+            of != null && !string.Equals(of, field.Name, StringComparison.OrdinalIgnoreCase) && !string.Equals(of, Caption, StringComparison.OrdinalIgnoreCase) ? null
+            : items.FirstOrDefault(i => string.Equals(Label(i), item, StringComparison.OrdinalIgnoreCase)) is { Kind: not PivotValueKind.Missing } found
+                ? PivotFormula.Quoted(field.Name) + "[" + PivotFormula.Quoted(Label(found)) + "]" : null)
+            ?? throw new FormatException($"The formula {formula} names something that is no item of {Caption}.");
+        Table.Workbook.Evaluate("=" + PivotFormula.Items(written, (_, _) => "1"), Table.Sheet);
+        return written;
     }
 
     /// <summary>Takes a calculated field away from all tables on the cache.</summary>
@@ -463,7 +470,47 @@ public sealed partial class PivotItem
     }
 
     /// <summary>The formula of a calculated item, its field's items named as Region[East]; null for another one.</summary>
-    public string? Formula => IsCalculated ? Field.Table.Cache.ItemFormula(Field.Index, CacheIndex) : null;
+    /// <exception cref="InvalidOperationException">Set for an item that is of the source.</exception>
+    /// <exception cref="FormatException">Set to no formula, or to one that names something that is no item of the field.</exception>
+    public string? Formula
+    {
+        get => IsCalculated ? Field.Table.Cache.ItemFormula(Field.Index, CacheIndex) : null;
+        set
+        {
+            ArgumentNullException.ThrowIfNull(value);
+            if (!IsCalculated)
+                throw new InvalidOperationException("Only a calculated item has a formula: the others are of the source.");
+            var table = Field.Table;
+            var written = Field.WrittenFormula(value);
+            table.ChangeCache(() =>
+            {
+                table.Cache.SetItemFormula(Field.Index, CacheIndex, written);
+                table.Joined(PivotRemap.Same(table.Cache.Fields.Count));
+            });
+        }
+    }
+
+    /// <summary>
+    /// The place of a calculated item's formula in the order they are solved in, over all fields of the table, counted from 1; 0 for an item that is of the source. Where two of them
+    /// meet, the last one has the say.
+    /// </summary>
+    public int SolveOrder
+    {
+        get => IsCalculated ? Field.Table.Cache.CalculatedItems.TakeWhile(i => (i.Field, i.Item) != (Field.Index, CacheIndex)).Count() + 1 : 0;
+        set
+        {
+            var table = Field.Table;
+            if (!IsCalculated)
+                throw new InvalidOperationException("Only calculated items are solved in an order.");
+            if (value < 1 || value > table.Cache.CalculatedItems.Count())
+                throw new ArgumentOutOfRangeException(nameof(value), value, "There is no such place.");
+            table.ChangeCache(() =>
+            {
+                table.Cache.MoveItemFormula(Field.Index, CacheIndex, value);
+                table.Joined(PivotRemap.Same(table.Cache.Fields.Count));
+            });
+        }
+    }
 
     /// <summary>Takes a calculated item away from all tables on the cache.</summary>
     public void Delete()

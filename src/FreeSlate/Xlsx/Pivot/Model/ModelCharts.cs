@@ -60,9 +60,12 @@ namespace FreeSlate.Xlsx.Pivot
         /// <summary>Refuses the kinds that show no pivot table: points by two numbers, stocks and the kinds of 2016 (measured: make 58).</summary>
         public static void Check(ChartKind kind)
         {
-            if (kind is (>= ChartKind.Scatter and <= ChartKind.Bubble3D) || ChartMarkup.IsStock(kind) || ExtendedMarkup.Is(kind))
+            if (!Shows(kind))
                 throw new InvalidOperationException("This kind of chart cannot show the data of a PivotTable report.");
         }
+
+        /// <summary>Whether a chart of a kind can show a pivot table.</summary>
+        public static bool Shows(ChartKind kind) => kind is not (>= ChartKind.Scatter and <= ChartKind.Bubble3D) && !ChartMarkup.IsStock(kind) && !ExtendedMarkup.Is(kind);
 
         /// <summary>Adds a table without fields that the workbook names itself.</summary>
         static PivotTable Add(Workbook book, PivotCache cache, string name)

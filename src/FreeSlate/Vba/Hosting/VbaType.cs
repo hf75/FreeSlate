@@ -147,6 +147,9 @@ public sealed class VbaType : IObjectType
     /// <summary>What was said of members only the listing of the library describes: why they are not done, or null for an event that is raised.</summary>
     internal Dictionary<string, (VbaSupport Support, string? Reason)>? told;
 
+    /// <summary>Members of the listing that raise the error the program itself raises, by their names.</summary>
+    internal Dictionary<string, Func<VbaException>>? failing;
+
     /// <summary>Why nothing is done of what the listing names besides; null where nothing was said of that.</summary>
     internal string? rest;
 
@@ -265,6 +268,12 @@ public sealed class VbaType : IObjectType
             return;
         }
         var member = Add(signature, null, kinds);
+        if (failing?.TryGetValue(name, out var error) == true)
+        {
+            (member.IsHidden, member.Support) = (isHidden, VbaSupport.Works);
+            Refuse(member, new FailingCall(error));
+            return;
+        }
         var (support, reason) = told?.TryGetValue(name, out var known) == true ? known : (rest != null ? VbaSupport.Refused : VbaSupport.Missing, rest);
         (member.IsHidden, member.Support) = (isHidden, support);
         Refuse(member, reason);
@@ -273,9 +282,10 @@ public sealed class VbaType : IObjectType
     }
 
     /// <summary>A member that is only named raises error 445, whatever is done with it.</summary>
-    internal static void Refuse(VbaTypeMember member, string? reason)
+    internal static void Refuse(VbaTypeMember member, string? reason) => Refuse(member, new UnsupportedCall(member, reason));
+
+    static void Refuse(VbaTypeMember member, MemberCall refusal)
     {
-        var refusal = new UnsupportedCall(member, reason);
         if ((member.Kinds & VbaMemberKinds.Get) != 0)
             member.get = refusal;
         if ((member.Kinds & VbaMemberKinds.Let) != 0)
@@ -531,6 +541,18 @@ public sealed class VbaTypeBuilder<T> where T : class
     /// <param name="members">The names.</param>
     /// <param name="reason">What the text of the error says of them: "needs a printer".</param>
     public void Refused(string members, string reason) => Tell(members, VbaSupport.Refused, reason);
+
+    /// <summary>
+    /// Members of the listing that raise an error in the program itself, too, whatever is done with them, by their names with commas between: what only the cube of a server has, asked of a table of cells.
+    /// </summary>
+    /// <param name="members">The names.</param>
+    /// <param name="error">The error.</param>
+    public void Fails(string members, Func<VbaException> error)
+    {
+        type.failing ??= new(StringComparer.OrdinalIgnoreCase);
+        foreach (var name in members.Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries))
+            type.failing[name] = error;
+    }
 
     /// <summary>All that the listing of the library has besides what is described is not done, for one reason.</summary>
     /// <param name="reason">What the text of the error says: "needs a printer".</param>

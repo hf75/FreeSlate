@@ -202,6 +202,8 @@ public sealed partial class ChartRenderer
         var named = series.FirstOrDefault(s => s.Categories.Count > 0);
         (category.Categories, category.Between) = (nCat, !group.IsSurface && (!group.IsArea || valueAxis.CrossBetween != "midCat"));
         category.Labels = category.Names = CategoryNames(categoryAxis, named, nCat);
+        if (columns && LevelsOf(category, named) is { Count: > 0 } levels)
+            (category.Levels, category.Between) = (levels, !group.IsSurface);
         TakeDates(category, named);
         category.MaxLabelWidth = category.Labels.Max(l => Width(l, category.Style));
         var categoryNames = category.Labels;
@@ -631,6 +633,11 @@ public sealed partial class ChartRenderer
             : FitNames3D(category, length, room))
             return;
         category.Rotation = Rotation(category, length);
+        if (category.Levels.Count > 0)
+        {
+            FitLabels(category, length);
+            return;
+        }
         var slot = length / category.Categories;
         var wrapped = names.Select(l => WrapWords(l, category.Style, slot)).ToList();
         if (solid.LevelAt is { Under: false } || category.Rotation != -45 || HandTurn(category) != null
@@ -942,6 +949,22 @@ public sealed partial class ChartRenderer
                 "t" => NameAbove(layout, i, style, at, offset, slope),
                 _ => FloorLabel(layout, i, style, at, offset, slope),
             });
+        }
+        if (layout.Levels.Count > 0 && side == "b")
+        {
+            // The groups of the names in rows of their own beneath, without the lines of flat charts (measured in Excel: xlsx/print/k-pivots2).
+            var (style, gap) = (layout.Style, NameGap(layout.Style));
+            var row = gap * AxisLabelOffset(layout) + (layout.Rotation == 0 ? LabelHeight(style, layout.LabelLines) : layout.MaxLabelWidth);
+            foreach (var level in layout.Levels)
+            {
+                row += gap;
+                foreach (var (start, end, name) in level.Where(g => g.End <= places.Count))
+                {
+                    var at = OnEdge(solid, layout, edge, (places[start] + places[end - 1]) / 2);
+                    svg.Append(Written(name, style, at.X - Width(name, style) / 2, at.Y + row + Ascent(style)));
+                }
+                row += LineHeight(style);
+            }
         }
         return svg.ToString();
     }

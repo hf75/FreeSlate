@@ -37,8 +37,13 @@ static class PivotChange
             }
             PivotLayout.Apply([.. kept.Where(k => !k.Table.ManualUpdate).Select(k => (k.Table, (List<RangeRef>?)k.Before))]);
             SlicerSync.Finish(book, [.. kept.Select(k => k.Table)]);
-            foreach (var (table, _, _) in kept.Where(k => !k.Table.OnSheet))
-                SheetlessCharts.Follow(table);
+            foreach (var (table, _, _) in kept)
+            {
+                if (!table.OnSheet)
+                    SheetlessCharts.Follow(table);
+                else if (!table.ManualUpdate)
+                    PivotCharts.Follow(table);
+            }
         }
         catch
         {

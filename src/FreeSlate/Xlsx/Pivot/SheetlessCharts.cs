@@ -23,16 +23,19 @@ static class SheetlessCharts
         where TableName(chart) is { } name && name.Equals(table.Name, StringComparison.OrdinalIgnoreCase)
         select chart;
 
-    static string? TableName(Chart chart) =>
-        chart.Root.Element(C + "extLst")?.Descendants(C15 + "pivotSource").FirstOrDefault()?.Element(C15 + "name")?.Value is { } name ? name[(name.LastIndexOf(']') + 1)..] : null;
+    static string? TableName(Chart chart) => TableName(chart.Root);
+
+    static string? TableName(XElement chart) =>
+        chart.Element(C + "extLst")?.Descendants(C15 + "pivotSource").FirstOrDefault()?.Element(C15 + "name")?.Value is { } name ? name[(name.LastIndexOf(']') + 1)..] : null;
 
     /// <summary>The table a chart shows: one without a sheet, or one the chart names with its sheet, "[Book1.xlsx]Sheet2!PivotTable1"; null for a chart of cells.</summary>
-    public static PivotTable? TableOf(Chart chart)
+    public static PivotTable? TableOf(Chart chart) => TableOf(chart.Root, chart.Sheet.Workbook);
+
+    public static PivotTable? TableOf(XElement chart, Workbook book)
     {
-        var book = chart.Sheet.Workbook;
         if (TableName(chart) is { } behind)
             return book.SheetlessPivotTables.FirstOrDefault(t => t.Name.Equals(behind, StringComparison.OrdinalIgnoreCase));
-        if (chart.Root.Element(C + "pivotSource")?.Element(C + "name")?.Value is not { } name || name.LastIndexOf('!') is not (>= 0 and var bang))
+        if (chart.Element(C + "pivotSource")?.Element(C + "name")?.Value is not { } name || name.LastIndexOf('!') is not (>= 0 and var bang))
             return null;
         var sheet = name[..bang].Trim('\'').Replace("''", "'", StringComparison.Ordinal);
         return book.Sheet(sheet[(sheet.IndexOf(']') + 1)..])?.PivotTable(name[(bang + 1)..]);
@@ -69,7 +72,7 @@ static class SheetlessCharts
     {
         foreach (var chart in Of(table).ToList())
         {
-            var (names, categories, values, formats) = PivotLayout.Plotted(table);
+            var (names, categories, _, values, formats, _, _) = PivotLayout.Plotted(table);
             if (chart.Plot.Elements().Where(e => ChartXml.Groups.Contains(e.Name.LocalName)).ToList() is not [var group])
                 continue;
             var kind = chart.KindOf(group);

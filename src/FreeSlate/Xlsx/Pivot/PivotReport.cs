@@ -66,6 +66,10 @@ sealed partial class PivotReport
         columns = Read(false, definition.ColumnFields, frame.Columns);
     }
 
+    /// <summary>The table's cells but those of its filters, and those of its values among them.</summary>
+    public RangeRef Body => body;
+    public RangeRef ValuesArea => data;
+
     static Side Read(bool rows, List<int> fields, PivotFrame.Line[] lines)
     {
         var paths = new int[lines.Length][];

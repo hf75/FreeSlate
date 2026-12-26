@@ -44,14 +44,14 @@ sealed partial class PivotLayout
     /// What a chart shows of a table: the names of its series, one for each column but the totals, the names of its
     /// categories, one for each row but the totals, and the values and number formats of the series.
     /// </summary>
-    public static (List<string> Series, List<string> Categories, List<CellValue[]> Values, List<string> Formats) Plotted(PivotTable table)
+    public static PivotPlot Plotted(PivotTable table)
     {
         var layout = new PivotLayout(table);
         var (rows, columns) = (Plain(layout.Rows), Plain(layout.Columns));
         var (series, values, formats) = (new List<string>(), new List<CellValue[]>(), new List<string>());
         // Without values a chart shows the names of the fields' items where both the rows and the columns have some, and nothing else (measured: make 58).
         if (layout.dataCount == 0 && (layout.Rows.Fields.Count == 0 || layout.Columns.Fields.Count == 0))
-            return (series, [], values, formats);
+            return new(series, [], [], values, formats, [], []);
         foreach (var column in columns)
         {
             var data = layout.Rows.DataLevel >= 0 ? -1 : Math.Max(column.Data, 0);
@@ -63,7 +63,8 @@ sealed partial class PivotLayout
             formats.Add(layout.Styles.Code(format));
         }
         // Names of several fields stand below one another, the innermost first (measured: make 58, "two fields on the rows": Blue, 2022).
-        return (series, [.. rows.Select(r => r.Path.Count == 0 ? layout.words.TotalColumn : string.Join("\n", r.Path.Select(layout.StepText).Reverse()))], values, formats);
+        string[] Steps(Line line) => line.Path.Count == 0 ? [layout.words.TotalColumn] : [.. line.Path.Select(layout.StepText)];
+        return new(series, [.. rows.Select(r => string.Join("\n", Steps(r).Reverse()))], [.. rows.Select(Steps)], values, formats, [.. rows.Select(r => layout.Rows.Lines.IndexOf(r))], [.. columns.Select(c => layout.Columns.Lines.IndexOf(c))]);
 
         // The line of an item that has others inside it is a total, too, where it shows values (measured: make 58, "two fields on the rows").
         static List<Line> Plain(Axis axis) => [.. axis.Lines.Where((l, i) => l.Type == "data" && l.Values && !(axis.Lines.ElementAtOrDefault(i + 1) is { Type: "data" } next && Inside(next, l)))];

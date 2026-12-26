@@ -327,13 +327,14 @@ public sealed partial class ChartRenderer(SlideContext slide, SvgPaint paint, Te
         svg.Append(Mark(ChartPartKind.ChartArea, Area(model.ChartSpace.Element(Ns.C + "spPr"), new Box(0, 0, width, height), snap: false, rounded ? CornerRadius : 0, areaFill, areaLine,
             PixelOutline.Rounded), new Box(0, 0, width, height)));
 
+        PlaceButtons();
         var title = BuildTitle();
         var legend = BuildLegend(title);
 
         // Boundaries the plot area keeps its distance from: the chart edges, the title and the legend.
         Box OuterPlot(LegendLayout? legend)
         {
-            double top = 0, bottom = height, left = 0, right = width;
+            double top = above, bottom = Floor, left = beside, right = width;
             if (title is { Overlay: false }) top = title.Bottom;
             if (legend is { Overlay: false })
             {
@@ -350,7 +351,7 @@ public sealed partial class ChartRenderer(SlideContext slide, SvgPaint paint, Te
                         // Next to a corner legend the plot area starts 5 pt below it and ends 17 pt above the bottom.
                         right = legend.Space.X;
                         top = legend.Space.Bottom - 6;
-                        bottom = height - 6;
+                        bottom = Floor - 6;
                         break;
                 }
             }
@@ -422,6 +423,7 @@ public sealed partial class ChartRenderer(SlideContext slide, SvgPaint paint, Te
             svg.Append(DrawLegend(legend));
         if (title != null)
             svg.Append(DrawTitle(title));
+        svg.Append(DrawButtons(legend));
         CutFrom(svg, inside, new Box(0, 0, width, height));
         return (defs.Length > 0 ? $"<defs>{defs}</defs>" : "") + svg;
     }
@@ -812,11 +814,11 @@ public sealed partial class ChartRenderer(SlideContext slide, SvgPaint paint, Te
             var layers = Layers(own, "title", legacy != null
                 ? LegacyText("title", legacy.Plain ? 10 : 18)
                 : new XElement(Ns.A + "defRPr", new XAttribute("sz", "1400"), new XAttribute("b", "1")));
-            if (legacy != null && element == null && chartStyle != null && !slide.Presentation.Word)
+            if (legacy != null && element == null && chartStyle != null && (!slide.Presentation.Word || model.ChartSpace.Element(Ns.C + "pivotSource") != null))
             {
                 // A title PowerPoint makes up from the series' name (no c:title) takes the style part's look (measured:
                 // generated/charts, 18.62 pt regular in tx1 at 65 %), unlike a c:title without formatting of its own, and
-                // unlike those of Word and Excel.
+                // unlike those of Word and Excel; in Excel those of charts of pivot tables do, too (xlsx/print/k-pivots).
                 layers.Insert(2, StyleLayer("title"));
             }
             else if (legacy != null && DefRPr(model.ChartSpace.Element(Ns.C + "txPr")).Int("sz") is { } chartSize)
@@ -842,7 +844,7 @@ public sealed partial class ChartRenderer(SlideContext slide, SvgPaint paint, Te
         var (w, h) = block.Bounds;
         var exTop = (Excel ? ExcelTitleTop : ExTitleTop) - TitlePaddingY;
         // One in a single line that is too long begins where the longest one of several lines does.
-        var box = new Box((width - (ex == null ? Math.Min(w, TitleWide * width) : w)) / 2, ex != null ? exTop : EdgeGap, w, h);
+        var box = new Box((beside + width - (ex == null ? Math.Min(w, TitleWide * width) : w)) / 2, ex != null ? exTop : above + EdgeGap, w, h);
         if (ex?.Title is { } exTitle)
         {
             var titlePos = (string?)exTitle.Attribute("pos") ?? "t";
@@ -1050,7 +1052,7 @@ public sealed partial class ChartRenderer(SlideContext slide, SvgPaint paint, Te
                 "VALUE" or "YVALUE" => value is { } v ? Told(v, formatCode ?? series.FormatAt(point)) : null,
                 "XVALUE" => group.IsScatter && series.XValues.ElementAtOrDefault(point) is { } x
                     ? Told(x, "General")
-                    : series.Categories.ElementAtOrDefault(point),
+                    : FullName(series, point),
                 "CATEGORYNAME" => CategoryName(series, point),
                 "SERIESNAME" => series.Name,
                 "PERCENTAGE" => value is { } p ? Percent(series, point, p, series.Values.Sum(v => Math.Abs(v ?? 0)), formatCode) : null,
@@ -1115,7 +1117,7 @@ public sealed partial class ChartRenderer(SlideContext slide, SvgPaint paint, Te
         if (spec.Text == null && spec.Series) parts.Add(series.Name);
         if (spec.Text == null)
         {
-            if (spec.Category) parts.Add(series.Categories.ElementAtOrDefault(point) ?? RestName(series, point) ?? CategoryName(series, point));
+            if (spec.Category) parts.Add(FullName(series, point) ?? RestName(series, point) ?? CategoryName(series, point));
             if (spec.Value) parts.Add(Told(value, spec.FormatCode ?? series.FormatAt(point)));
             if (spec.Percent) parts.Add(Percent(series, point, value, total, spec.FormatCode));
             if (spec.BubbleSize) parts.Add(Told(BubbleSize(series, point), spec.FormatCode ?? "General"));
@@ -1478,7 +1480,7 @@ public sealed partial class ChartRenderer(SlideContext slide, SvgPaint paint, Te
 
         // An entry is [key/2][key][key/2][text]; square keys are 0.45 L wide, line keys 12 pt.
         double Key(LegendEntry e) => layout.LongKeys ? LongKeyText / 2 : e.LineKey || layout.WideKeys ? LegendLineKey : LegendKey * lineHeight;
-        var top = title is { Overlay: false } ? title.Bottom : 0;
+        var top = title is { Overlay: false } ? title.Bottom : above;
         var box = position is "t" or "b" ? FlatLegend(layout, top, Key) : UprightLegend(layout, top, Key);
         var manual = ManualPosition(element, box.W, box.H);
         layout.Box = manual ?? box;
@@ -1486,8 +1488,7 @@ public sealed partial class ChartRenderer(SlideContext slide, SvgPaint paint, Te
         // (Word: libreoffice/extras-layout/tdf132956, the plot 433.8 pt wide beside a legend placed across the chart;
         // legend-itemorder-min: below the plot an automatic row's height, the legend at the right; PowerPoint:
         // local/pielay-*, tdf122765's plot the same with its legend moved, also to the other side).
-        if (manual != null)
-            layout.Room = box;
+        layout.Room = WithButtons(layout, box) ?? (manual != null ? box : null);
         var word = manual != null && slide.Presentation.Word;
         var sized = element.Element(Ns.C + "layout")?.Element(Ns.C + "manualLayout") is { } sizedLayout
             && (ChartModel.Number(sizedLayout, "w") != null || ChartModel.Number(sizedLayout, "h") != null);
@@ -1549,7 +1550,8 @@ public sealed partial class ChartRenderer(SlideContext slide, SvgPaint paint, Te
     /// </summary>
     Box FlatLegend(LegendLayout layout, double top, Func<LegendEntry, double> key)
     {
-        var (style, most, room) = (layout.Style, 0.9 * width, height - top);
+        var row1 = InLegend.Count > 0 ? ButtonHigh : 0;
+        var (style, most, room) = (layout.Style, 0.9 * (width - beside) - (row1 > 0 ? 1.5 : 0), Floor - top);
         var line = LineHeight(style);
         var entries = LegendTexts(layout, key, most, (int)Math.Max(1, Math.Floor(room / 2 / line + 1e-6)));
         var widths = entries.Select(e => LegendWidth(e, style, key)).ToList();
@@ -1567,7 +1569,7 @@ public sealed partial class ChartRenderer(SlideContext slide, SvgPaint paint, Te
         var high = Frame(rows);
         if (rows > 1 && lines * line > room / 3.5)
             (columns, rows, high) = (1, 1, row);
-        else if (rows > 1 && Math.Max(1, (int)Math.Floor(room / 2 / (Math.Floor(lines * line / 0.75) * 0.75 + LegendRowPadding) + 0.8175)) is var shown && shown < rows)
+        else if (rows > 1 && Math.Max(1, (int)Math.Floor((room / 2 - (row1 > 0 ? row1 + 2 : 0)) / (Math.Floor(lines * line / 0.75) * 0.75 + LegendRowPadding) + 0.8175)) is var shown && shown < rows)
             (rows, high) = (shown, Frame(shown + 1));
         double wide, gap = 0;
         if (rows == 1)
@@ -1587,7 +1589,7 @@ public sealed partial class ChartRenderer(SlideContext slide, SvgPaint paint, Te
             var (down, along) = Math.DivRem(i, columns);
             layout.Placed.Add((entries[i], gap + Enumerable.Range(down * columns, along).Sum(j => widths[j] + gap), row * down + LegendRow(style, 1) / 2));
         }
-        return new Box((width - wide) / 2, layout.Position == "b" ? Math.Max(0, height - EdgeGap - high) : top + EdgeGap, wide, high);
+        return new Box((beside + width - wide) / 2, layout.Position == "b" ? Math.Max(0, Floor - EdgeGap - high) : top + EdgeGap + (row1 > 0 ? row1 + 0.75 : 0), wide, high);
     }
 
     /// <summary>
@@ -1598,13 +1600,13 @@ public sealed partial class ChartRenderer(SlideContext slide, SvgPaint paint, Te
     /// </summary>
     Box UprightLegend(LegendLayout layout, double top, Func<LegendEntry, double> key)
     {
-        var (style, most, room) = (layout.Style, width / 3, 0.9 * (height - top) + 3.42);
+        var (style, most, room) = (layout.Style, (width - beside) / 3, 0.9 * (Floor - top) + 3.42 - 2 * Stack);
         // What an entry of so many lines takes of the room, a little more than it is high when drawn.
         double Taken(int lines) => lines * LineHeight(style) + LegendRowPadding;
         var entries = LegendTexts(layout, key, most, (int)Math.Max(1, Math.Floor((room - LegendRowPadding) / LineHeight(style) + 1e-6)));
         var lines = entries.Max(e => e.Lines!.Count);
         var (row, single) = (LegendRow(style, lines), LegendRow(style, 1));
-        var whole = Math.Clamp((int)Math.Floor(room / Taken(lines) + 1e-6), 1, entries.Count);
+        var whole = Math.Clamp((int)Math.Floor(room / Taken(lines) + 1e-6), InLegend.Count > 0 ? 0 : 1, entries.Count);
         var (high, taken) = (0.0, 0.0);
         for (var i = 0; i < entries.Count; i++)
         {
@@ -1614,11 +1616,18 @@ public sealed partial class ChartRenderer(SlideContext slide, SvgPaint paint, Te
             layout.Placed.Add((entries[i], VerticalLegendPadding, high + single / 2));
             high += i < whole ? row : single;
         }
-        var wide = Math.Min(entries.Max(e => LegendWidth(e, style, key)) + 2 * VerticalLegendPadding, most) + VerticalLegendExtra;
+        // As wide as the widest entry, shown or not (measured: xlsx/print/k-dates), but under buttons as the widest that is shown (k-pivots2) and at least as these, which are no
+        // wider than its entries may be.
+        var shown = InLegend.Count > 0 && layout.Placed.Count > 0 ? layout.Placed.Select(p => p.Entry) : entries;
+        var wide = Math.Min(shown.Max(e => LegendWidth(e, style, key)) + 2 * VerticalLegendPadding, most) + VerticalLegendExtra;
+        wide = Math.Max(wide, Math.Min(InLegend.Select(ButtonWide).DefaultIfEmpty(0).Max(), most));
         // One in the corner that takes more than a third of the height has the plot beside it, and both stand 6 pt lower (measured in Excel on the heights of 64 charts that change it).
-        layout.Beside = layout.Position == "tr" && Classic && high > (height - top - EdgeGap) / 3;
-        return new Box(layout.Position == "l" ? EdgeGap : width - EdgeGap - wide,
-            layout.Position == "tr" ? top + (layout.Beside ? 2 : 1) * EdgeGap : top + (height - top - high) / 2, wide, high);
+        layout.Beside = layout.Position == "tr" && Classic && high > (Floor - top - EdgeGap) / 3;
+        // Buttons without an entry beneath stand as if there were a little of one.
+        if (layout.Placed.Count == 0)
+            high = 3.42;
+        var (left, down) = BesideButtons(layout, top, wide, high);
+        return new Box(left, down, wide, high);
     }
 
     /// <summary>
@@ -1919,13 +1928,47 @@ public sealed partial class ChartRenderer(SlideContext slide, SvgPaint paint, Te
     {
         string Number(double number, int i) => Told(number, axis?.OwnFormat ?? named!.CategoryFormats.GetValueOrDefault(i) ?? named.CategoryFormatCode);
         var numbers = named?.CategoryNumbers ?? [];
-        return [.. Enumerable.Range(0, count).Select(i => numbers.ElementAtOrDefault(i) is { } number ? Number(number, i) : CategoryName(named, i)),
+        return [.. Enumerable.Range(0, count).Select(i => numbers.ElementAtOrDefault(i) is { } number ? Number(number, i) : OwnName(named, i)),
             .. Enumerable.Range(count, ahead).Select(i => Following(named, count, i - count + 1) is { } day ? Number(day, i) : "")];
     }
 
     /// <summary>The name the file gives a point's category: empty where it only names others, the point's number where it names none.</summary>
-    string CategoryName(ChartSeries? series, int point) =>
+    string CategoryName(ChartSeries? series, int point) => FullName(series, point) ?? OwnName(series, point);
+
+    /// <summary>The same without the groups the point stands in, which an axis shows by themselves.</summary>
+    string OwnName(ChartSeries? series, int point) =>
         series?.Categories.ElementAtOrDefault(point) ?? (series?.Categories.Count > 0 ? "" : (point + 1).ToString(culture));
+
+    /// <summary>
+    /// A point's name with those of the groups it stands in before it where the names have several levels, "North Aix", as legends, labels and
+    /// nets tell it (measured in Excel: xlsx/print/k-pivots2); null for a point without any.
+    /// </summary>
+    static string? FullName(ChartSeries? series, int point)
+    {
+        var own = series?.Categories.ElementAtOrDefault(point);
+        if (series is not { OuterCategories.Count: > 0 } || point >= Math.Max(series.Categories.Count, series.OuterCategories[0].Count))
+            return own;
+        var (names, from) = (new List<string>(), 0);
+        foreach (var level in series.OuterCategories.AsEnumerable().Reverse())
+        {
+            // A group begins at its name and ends where the next one of its level or of one farther out does.
+            for (var i = Math.Min(point, level.Count - 1); i >= from; i--)
+            {
+                if (level[i] is not { Length: > 0 } name)
+                    continue;
+                from = i;
+                names.Add(name);
+                break;
+            }
+        }
+        if (own is { Length: > 0 })
+            names.Add(own);
+        return names.Count > 0 ? string.Join(' ', names) : own;
+    }
+
+    /// <summary>The names around a net.</summary>
+    List<string> NamesAround(ChartAxis? axis, ChartSeries? series, int count) =>
+        series is { OuterCategories.Count: > 0 } ? [.. Enumerable.Range(0, count).Select(i => CategoryName(series, i))] : CategoryNames(axis, series, count);
 
     /// <summary>The number of the day, month or year that comes so many of them after the last category of an axis of dates; null on others.</summary>
     double? Following(ChartSeries? named, int count, int places)
@@ -1961,13 +2004,16 @@ public sealed partial class ChartRenderer(SlideContext slide, SvgPaint paint, Te
         foreach (var layout in axes.Where(a => !a.Axis.IsValue))
         {
             var crossing = axes.FirstOrDefault(a => a.Axis.Id == layout.Axis.CrossAxisId);
-            layout.Between = crossing?.Axis.CrossBetween != "midCat";
             var series = layout.Groups.Where(g => !g.IsScatter).SelectMany(g => g.Series).ToList();
             // As many categories as the series have values, more category names unseen (measured with docx/local/csx-*:
             // a line of 13 values with 15 cached categories at the 13 places of the columns beside it, its category axis
             // shown or not; LibreOffice's extras-layout/tdf138773).
             layout.Categories = series.Count == 0 ? 0 : series.Max(s => s.Values.Count > 0 ? s.Values.Count : s.Categories.Count);
             var withNames = series.FirstOrDefault(s => s.Categories.Count > 0);
+            // Names of several levels stand between lines, so that every category has room of its own, whatever the axis says (measured in Excel: xlsx/print/k-pivots2).
+            var outerLevels = withNames?.OuterCategories ?? [];
+            var leveled = outerLevels.Count > 0 && !model.Says(layout.Axis.Element, "noMultiLvlLbl");
+            layout.Between = crossing?.Axis.CrossBetween != "midCat" || leveled;
             var (lead, ahead) = EmptyPeriods(layout);
             ahead = Math.Max(ahead, AheadOfPoints(layout, onNames.Where(p => p.Value == layout).Select(p => p.Key)));
             layout.Labels = CategoryNames(layout.Axis, withNames, layout.Categories, ahead);
@@ -1975,12 +2021,11 @@ public sealed partial class ChartRenderer(SlideContext slide, SvgPaint paint, Te
             // Multi-level categories (catalog: chart.axes): the outer levels get rows of their own, every name
             // centered over its group; with c:noMultiLvlLbl the names join the label of their group's first category
             // as further lines (measured: "Q1" over "2023").
-            var outerLevels = withNames?.OuterCategories ?? [];
-            if (outerLevels.Count > 0 && model.Says(layout.Axis.Element, "noMultiLvlLbl"))
+            if (outerLevels.Count > 0 && !leveled)
                 layout.Labels = layout.Labels.Select((label, i) => string.Join("\n",
                     new[] { label }.Concat(outerLevels.Select(level => level.ElementAtOrDefault(i) ?? "").Where(n => n.Length > 0)))).ToList();
             else if (outerLevels.Count > 0)
-                layout.Levels = outerLevels.Select(level => CategoryGroups(level, layout.Categories)).ToList();
+                layout.Levels = LevelsOf(layout, withNames);
             layout.Align = ChartModel.Val(layout.Axis.Element, "lblAlgn") ?? "ctr";
             TakeDates(layout, withNames);
             layout.MaxLabelWidth = layout.Labels.Count == 0 ? 0 : layout.Labels.Max(l => l.Split('\n').Max(line => Width(line, layout.Style)));
@@ -2761,10 +2806,18 @@ public sealed partial class ChartRenderer(SlideContext slide, SvgPaint paint, Te
         var style = layout.Style;
         layout.Labels = layout.Names;
         layout.MaxLabelWidth = layout.Names.Max(l => l.Split('\n').Max(line => Width(line, style)));
+        if (layout.Levels.Count > 0)
+            layout.NameStep = null;
         layout.Rotation = Rotation(layout, length);
-        if (layout.Rotation != -45 || layout.Levels.Count > 0 || HandTurn(layout) != null)
+        if (layout.Rotation != -45 || HandTurn(layout) != null)
             return;
         var slot = length / Math.Max(1, layout.Slots);
+        if (layout.Levels.Count > 0)
+        {
+            // Names above others stand upright where they do not fit, as many of them as there are lines beside one another (measured in Excel: xlsx/print/k-pivots2).
+            (layout.Rotation, layout.NameStep) = (-90, Math.Clamp((int)Math.Ceiling((LineHeight(style) + 1) / Math.Max(1, slot)), 1, Math.Max(1, layout.Slots)));
+            return;
+        }
         var wrapped = layout.Names.Select(name => name.Split('\n').SelectMany(line => WrapWords(line, style, slot)).ToList()).ToList();
         if (wrapped.Any(lines => lines.Any(line => Width(line, style) > slot)))
             return;
@@ -2852,6 +2905,11 @@ public sealed partial class ChartRenderer(SlideContext slide, SvgPaint paint, Te
 
     /// <summary>The turn somebody gave the labels of an axis, in degrees, null where the chart finds it.</summary>
     static double? HandTurn(AxisLayout layout) => layout.Axis.TxPr?.Element(Ns.A + "bodyPr").Long("rot") is { } turn && turn != -60000000 ? turn / 60000.0 : null;
+
+    /// <summary>The groups of the levels beyond the names of the categories, where the axis shows these in rows of their own; else none.</summary>
+    List<List<(int Start, int End, string Name)>> LevelsOf(AxisLayout layout, ChartSeries? named) =>
+        named is not { OuterCategories.Count: > 0 } || model.Says(layout.Axis.Element, "noMultiLvlLbl") ? []
+        : named.OuterCategories.Select(level => CategoryGroups(level, layout.Categories)).ToList();
 
     /// <summary>The groups of an outer category level: from each named category to the next one (or the end).</summary>
     static List<(int Start, int End, string Name)> CategoryGroups(List<string?> level, int categories)
@@ -3390,7 +3448,7 @@ public sealed partial class ChartRenderer(SlideContext slide, SvgPaint paint, Te
                 }
             }
         }
-        if (layout.Levels.Count > 0 && layout.Side is "b" or "t" && layout.Rotation == 0)
+        if (layout.Levels.Count > 0 && layout.Side is "b" or "t" && (layout.Rotation == 0 || layout.NameStep != null))
             svg.Append(CategoryLevels(layout, layout.Side == "b" ? bottom : top, gapScale));
         if (VerticalLevels(layout) > 0 && !layout.Inside)
             svg.Append(VerticalCategoryLevels(layout, left));
@@ -3460,7 +3518,8 @@ public sealed partial class ChartRenderer(SlideContext slide, SvgPaint paint, Te
         var gap = NameGap(style);
         var down = layout.Side == "b" ? 1 : -1;
         var outline = AxisOutline(layout.Axis);
-        var edge = gap * gapScale + LabelHeight(style, layout.LabelLines);   // from the axis to the end of the categories' row
+        // From the axis to the end of the categories' row.
+        var edge = gap * gapScale + (layout.Rotation == 0 ? LabelHeight(style, layout.LabelLines) : layout.MaxLabelWidth);
         foreach (var level in layout.Levels)
         {
             edge += gap;
@@ -4692,7 +4751,7 @@ public sealed partial class ChartRenderer(SlideContext slide, SvgPaint paint, Te
         var n = all.Count == 0 ? 0 : all.Max(s => Math.Max(s.Values.Count, s.Categories.Count));
         if (valueAxis == null || n == 0)
             return null;
-        var labels = CategoryNames(categoryAxis, all.Find(s => s.Categories.Count > 0), n);
+        var labels = NamesAround(categoryAxis, all.Find(s => s.Categories.Count > 0), n);
         var categoryStyle = Style(categoryAxis?.TxPr, "categoryAxis");
         var value = new AxisLayout { Axis = valueAxis, Groups = groups, Style = Style(valueAxis.TxPr, "valueAxis") };
         var showCategories = categoryAxis is { Deleted: false, TickLabelPosition: not "none" };

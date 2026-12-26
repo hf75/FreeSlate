@@ -18,8 +18,12 @@ sealed partial class PivotTableObject(PivotTable table) : PivotPart(table)
         DescribeSource(t);
         DescribeCommands(t);
         DescribeOthers(t);
-        const string Cubes = "only a table of a cube has it";
-        t.Refused("ChangeConnection, CreateCubeFile, AllocateChanges, CommitChanges, DiscardChanges, RefreshDataSourceValues, AllocationWeightExpression", Cubes);
+        // What only the cube of a server has, and the chart of a table that stands on no sheet, which Excel gives for none (measured).
+        t.Fails("ChangeConnection, CreateCubeFile, AllocateChanges, CommitChanges, DiscardChanges, RefreshDataSourceValues, AllocationWeightExpression, PivotChart", () => ExcelErrors.Failed());
+        t.Get("PivotRowAxis As PivotAxis", o => new PivotAxisObject(o.Table, true));
+        t.Get("PivotColumnAxis As PivotAxis", o => new PivotAxisObject(o.Table, false));
+        t.Method("PivotValueCell([rowline], [columnline]) As PivotValueCell", (o, a) => PivotValueCellObject.Of(o.Table, a));
+        t.Get("PivotFormulas As PivotFormulas", o => new PivotFormulasObject(o.Table));
         // "Quick Explore": the item by another field; what is no hierarchy has no levels to go up and down (measured).
         t.Method("DrillTo(PivotItem As PivotItem, CubeField As CubeField, [PivotLine])", async (o, a) =>
         {
@@ -322,8 +326,9 @@ sealed partial class PivotTableObject(PivotTable table) : PivotPart(table)
         t.Property("PageFieldWrapCount As Long", o => o.Table.FiltersPerLine, (o, v) => o.Set("PageFieldWrapCount", () => o.Table.FiltersPerLine = v.ToInt32()));
         t.Property("PageFieldOrder As Long", o => o.Table.FiltersAcross ? 2 : 1, (o, v) => o.Set("PageFieldOrder", () => o.Table.FiltersAcross = v.ToInt32() switch { 1 => false, 2 => true, _ => throw new ArgumentException("an order of filters") }));
         // Without a style it is a text of one character, the null one (measured).
-        t.Property("TableStyle2 As Variant", o => o.Table.StyleName ?? "\0", (o, v) => o.Set("TableStyle2", () => o.Table.StyleName = StyleOf(v)));
-        t.Property("TableStyle As String", o => o.Table.StyleName ?? "", (o, v) => o.Set("TableStyle", () => o.Table.StyleName = StyleOf(v)));
+        t.Property("TableStyle2 As Variant", o => o.Table.StyleName is { } style ? new TableStyleObject(o.Book, style) : "\0", (o, v) => o.Set("TableStyle2", () => o.Table.StyleName = o.StyleOf(v)));
+        // The older name tells nothing, whatever style there is (measured: vbaexcel3/27).
+        t.Property("TableStyle As String", _ => "", (o, v) => o.Set("TableStyle", () => o.Table.StyleName = o.StyleOf(v)));
         t.Hide("TableStyle");
         Cube("TotalsAnnotation", false);
         Cube("DisplayMemberPropertyTooltips", true);
@@ -346,7 +351,8 @@ sealed partial class PivotTableObject(PivotTable table) : PivotPart(table)
         t.Get("Version As XlPivotTableVersionList", o => PivotChoices.Version(o.Table.Root, "createdVersion"));
     }
 
-    static string? StyleOf(VbaValue value) => value.ToText() is { Length: > 0 } name ? name : null;
+    /// <summary>The style a macro names; none by a name that no style has, which Excel takes without an error (measured: vbaexcel3/27).</summary>
+    string? StyleOf(VbaValue value) => value.ToText() is { Length: > 0 } name && Book.Styles.TableStyle(name) != null ? name : null;
 
     // ---- Where it comes from
 
@@ -451,6 +457,11 @@ sealed partial class PivotTableObject(PivotTable table) : PivotPart(table)
             return true;
         });
         t.Method("ListFormulas", (o, _) => o.Do("ListFormulas", () => o.Table.ListFormulas()));
-        t.Refused("Format, ApplyLayout", "one of the old automatic formats");
+        t.Method("ApplyLayout", async o =>
+        {
+            o.Do("ApplyLayout", o.Table.UseDefaultLayout);
+            await o.UpdatedAsync();
+        });
+        t.Refused("Format", "one of the old automatic formats");
     }
 }

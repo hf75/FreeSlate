@@ -115,6 +115,9 @@ sealed class FieldDefinition
     /// <summary>The data field the items are sorted by (autoSortScope); -1 for their values.</summary>
     public int SortByData = -1;
 
+    /// <summary>The items of the line on the other axis whose values the items are sorted by, each with its field; none for the grand totals.</summary>
+    public List<(int Field, int Item)> SortItems = [];
+
     public List<ItemDefinition> Items = [];
 
     public XElement? Element;
@@ -382,6 +385,8 @@ sealed class PivotDefinition
             {
                 if ((string?)reference.Attribute("field") is "4294967294" or "-2" && reference.Element(main + "x") is { } x)
                     field.SortByData = PivotMarkup.Int(x, "v") ?? 0;
+                else if (PivotMarkup.Int(reference, "field") is >= 0 and var other && reference.Element(main + "x") is { } one)
+                    field.SortItems.Add((other, PivotMarkup.Int(one, "v") ?? 0));
             }
         }
         foreach (var item in element.Element(main + "items")?.Elements(main + "item") ?? [])

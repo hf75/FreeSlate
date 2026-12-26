@@ -119,6 +119,17 @@ sealed partial class PivotReport
         return new Told(PivotCellKind.Blank, -1, -1, -1, false);
     }
 
+    /// <summary>The item of an outer field in whose column a cell of a subtotal's line stands; null for one in the column of the subtotal's own.</summary>
+    Told? OuterOf(Side side, int line, int depth, CellRef cell)
+    {
+        for (var level = 0; level < depth; level++)
+        {
+            if (side.Fields[level] >= 0 && Label(side, level, line, line, wide: false) is var at && at.Contains(cell) && at != Label(side, depth, line, line, wide: false))
+                return new Told(PivotCellKind.Item, side.Fields[level], side.Paths[line][level], -1, true);
+        }
+        return null;
+    }
+
     /// <summary>What a cell among the labels of a line shows; null for one above them, in the row of the fields' names.</summary>
     Told? Labels(Side side, int line, CellRef cell)
     {
@@ -131,6 +142,9 @@ sealed partial class PivotReport
                 return new Told(PivotCellKind.Blank, -1, -1, -1, side.Rows);
             case Kind.Grand:
                 return new Told(PivotCellKind.GrandTotal, -1, -1, definition.DataFields.Count == 0 ? -1 : side.DataLevel >= 0 ? Math.Max(0, own.Data) : 0, side.Rows);
+            // Beside the names of outer items, which stand once, the cells are of these (measured).
+            case Kind.Subtotal when side.Rows && side.Depth(line) is > 0 and var depth && OuterOf(side, line, depth, cell) is { } around:
+                return around;
             case Kind.Subtotal when side.Depth(line) is >= 0 and var outer:
                 return new Told(own.Function == null ? PivotCellKind.Subtotal : PivotCellKind.CustomSubtotal, side.Fields[outer], path[outer], -1, side.Rows);
         }

@@ -385,14 +385,14 @@ public sealed partial class PivotTable
     }
 
     /// <summary>Sets what a field is sorted by, without bringing its items in order.</summary>
-    internal void Sorted(int index, PivotSortOrder order, int data)
+    internal void Sorted(int index, PivotSortOrder order, int data, IReadOnlyList<(int Field, int Item)>? items = null)
     {
+        XElement Reference(string field, int item) => new(Main + "reference", new XAttribute("field", field), new XAttribute("count", "1"), new XAttribute("selected", "0"), new XElement(Main + "x", new XAttribute("v", item)));
         var element = FieldElement(index);
         element.SetAttributeValue("sortType", order switch { PivotSortOrder.Ascending => "ascending", PivotSortOrder.Descending => "descending", _ => null });
         PivotMarkup.Replace(element, "autoSortScope", order == PivotSortOrder.Manual || data < 0 ? null
             : new XElement(Main + "autoSortScope", new XElement(Main + "pivotArea", new XAttribute("dataOnly", "0"), new XAttribute("outline", "0"), new XAttribute("fieldPosition", "0"),
-                new XElement(Main + "references", new XAttribute("count", "1"), new XElement(Main + "reference", new XAttribute("field", "4294967294"), new XAttribute("count", "1"), new XAttribute("selected", "0"),
-                    new XElement(Main + "x", new XAttribute("v", data)))))), PivotMarkup.FieldOrder);
+                new XElement(Main + "references", new XAttribute("count", 1 + (items?.Count ?? 0)), Reference("4294967294", data), items?.Select(i => Reference(PivotMarkup.Text(i.Field), i.Item))))), PivotMarkup.FieldOrder);
         Changed();
     }
 
@@ -454,6 +454,7 @@ public sealed partial class PivotTable
         if (Editing.Refusals.Protection(Sheet) != null)
             throw new InvalidOperationException(Editing.Refusals.Protected);
         Sheet.Load();
+        PivotCharts.Leave(this);
         var filled = Filled;
         if (Sheet.MergedRanges.Count > 0)
             Editing.RangeEditor.Unmerge(Sheet, m => filled.Exists(f => f.Contains(m)));

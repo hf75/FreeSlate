@@ -73,7 +73,7 @@ sealed class PivotFilterObject(PivotField on, int place) : PivotPart(on.Table)
             await o.UpdatedAsync();
             return default;
         });
-        t.Refused("DataCubeField, MemberPropertyField", "only a field of a cube has it");
+        t.Fails("DataCubeField, MemberPropertyField", () => ExcelErrors.Failed());
         t.Inherits(Shared);
     });
 

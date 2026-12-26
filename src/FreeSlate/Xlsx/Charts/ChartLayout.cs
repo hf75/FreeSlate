@@ -47,6 +47,8 @@ public enum ChartPartKind
     LegendKey,
     /// <summary>A shape somebody drew in the chart.</summary>
     Shape,
+    /// <summary>The button of a field, in the chart of a pivot table.</summary>
+    FieldButton,
 }
 
 /// <summary>A part of a chart where it is drawn (see <see cref="ChartLayout"/>). Places and sizes are in points from the chart's corner.</summary>
@@ -81,6 +83,9 @@ public sealed class ChartPart
 
     /// <summary>Which one of its kind it is, from 0: the entry of the legend among those shown, the trend line of its series, the shape of the chart; of error bars 1 for those along the x values. −1 for others.</summary>
     public int Index { get; internal init; } = -1;
+
+    /// <summary>For which fields of a pivot table a button stands, whose place among these <see cref="Index"/> tells; none for other parts.</summary>
+    public ChartFieldButtons Buttons { get; internal init; }
 
     /// <summary>Which of the trend lines of the chart an entry of the legend stands for; −1 for none.</summary>
     internal int Trend { get; init; } = -1;
@@ -340,7 +345,8 @@ public sealed class ChartLayout
             Axis = axis.Axis,
             OnSecondAxis = axis.Second,
             AxisSort = axis.Sort,
-            Group = belongs || axis.Axis != null ? -1 : of,
+            Group = belongs || axis.Axis != null || kind == ChartPartKind.FieldButton ? -1 : of,
+            Buttons = kind == ChartPartKind.FieldButton ? of switch { 1 => ChartFieldButtons.Axis, 2 => ChartFieldButtons.Legend, 3 => ChartFieldButtons.Filters, _ => ChartFieldButtons.Values } : ChartFieldButtons.None,
         };
         parts.Add(known[(kind, of, number)] = part);
         return part;

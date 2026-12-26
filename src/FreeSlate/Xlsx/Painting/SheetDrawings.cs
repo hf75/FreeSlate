@@ -528,6 +528,8 @@ sealed class SheetDrawings
             else
             {
                 ChartValues.Fill(chartPart, sheet);
+                if (chartPart.Root is { } root)
+                    Pivot.PivotCharts.Name(root, book);
                 // The shapes in it may show texts of cells, too.
                 if (book.Package.FirstRelationship(chart, "chartUserShapes") is { External: false } link && book.Package.Exists(link.Target) && presentation.Load(link.Target).Root is { } shapes)
                     LinkedTexts.Renew(shapes, sheet);

@@ -35,7 +35,10 @@ public sealed partial class Workbook
             foreach (var copy in copies.Values.Where(c => c.Part != null))
             {
                 var parts = SheetParts.Reachable(Package, copy.Part!, null).ToList();
-                SheetEdits.Charts(this, rewriter, parts.Where(p => p.StartsWith("/xl/charts/chart", StringComparison.OrdinalIgnoreCase)));
+                var charts = parts.Where(p => p.StartsWith("/xl/charts/chart", StringComparison.OrdinalIgnoreCase)).ToList();
+                SheetEdits.Charts(this, rewriter, charts);
+                foreach (var (original, copied) in copies)
+                    Xlsx.Pivot.PivotCharts.Renamed(this, original.Name, copied.Name, null, charts);
                 ExtendedNames.Copy(this, parts, r => FormulaParser.TryParse(r, 0, 0) is { } parsed && rewriter.Name(parsed) is { } made ? FormulaWriter.Write(made, 0, 0) : null);
             }
             ExtendedNames.Sweep(this);

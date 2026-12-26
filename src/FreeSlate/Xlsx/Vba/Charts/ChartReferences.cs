@@ -211,13 +211,15 @@ static class SeriesValues
     }
 
     /// <summary>Whether none of the cells of a series shows: Excel leaves it out of the series then (measured: vbaexcel3/11, OddCells).</summary>
-    public static bool AreHidden(Worksheet sheet, ChartSeries series) => !series.Holder.ShowsHiddenCells && series.Values is { } formula && ChartCells.Of(sheet, formula) is { } cells && (cells.Hides(true) || cells.Hides(false));
+    public static bool AreHidden(Worksheet sheet, ChartSeries series) => !series.Holder.ShowsHiddenCells && !series.Holder.OfTable && series.Values is { } formula && ChartCells.Of(sheet, formula) is { } cells && (cells.Hides(true) || cells.Hides(false));
 
     static IReadOnlyList<VbaValue> All(Worksheet sheet, ChartSeries series, SeriesPart part, bool told)
     {
         if (series.Literal(part) is var (numbers, points))
             return [.. points.Select(p => p == null ? default : told && part == SeriesPart.Categories && double.TryParse(p, NumberStyles.Float, CultureInfo.InvariantCulture, out var written)
                 ? (VbaValue)written.ToString(sheet.Workbook.Culture.Name.StartsWith("de", StringComparison.OrdinalIgnoreCase) ? CultureInfo.GetCultureInfo("de-DE") : CultureInfo.InvariantCulture) : numbers && double.TryParse(p, NumberStyles.Float, CultureInfo.InvariantCulture, out var number) ? (VbaValue)number : (VbaValue)p)];
+        if (series.Held(part) is { } kept)
+            return [.. kept.Select(p => part == SeriesPart.Categories ? (VbaValue)(p ?? "") : p != null && double.TryParse(p, NumberStyles.Float, CultureInfo.InvariantCulture, out var number) ? number : VbaValue.Empty)];
         if (FormulaOf(series, part) is not { } formula || ChartCells.Of(sheet, formula) is not { } cells)
             return part == SeriesPart.Categories ? [.. Enumerable.Range(1, Math.Max(1, All(sheet, series, SeriesPart.Values, false).Count)).Select(i => (VbaValue)i.ToString(CultureInfo.InvariantCulture))] : [];
         // Names of several levels are told in one text for each point (measured: "Q1 24").
@@ -255,5 +257,5 @@ static class SeriesValues
 
     /// <summary>The number format of the first cell a series shows.</summary>
     public static string FormatOf(Worksheet sheet, ChartSeries? series, SeriesPart part) =>
-        series != null && FormulaOf(series, part) is { } formula && ChartCells.Of(sheet, formula) is { } cells ? cells.Read(!series.Holder.ShowsHiddenCells).FirstFormat : "General";
+        series?.HeldFormat is { } kept ? part == SeriesPart.Values ? kept : "General" : series != null && FormulaOf(series, part) is { } formula && ChartCells.Of(sheet, formula) is { } cells ? cells.Read(!series.Holder.ShowsHiddenCells).FirstFormat : "General";
 }

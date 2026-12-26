@@ -32,6 +32,9 @@ sealed partial class PivotLayout
             (firstHeaderRow, firstDataRow) = (1, 1);
         else if (columnFields is [-2] && definition.HideValuesRow && !Classic)
             (firstHeaderRow, firstDataRow) = (0, 1);
+        // Without the captions of its fields a table has no row for them, unless the name of the one data field stands there (measured: vbaexcel3/27, Captions).
+        else if (!definition.ShowHeaders && !Classic && (dataCount != 1 || rowFields.Count == 0))
+            (firstHeaderRow, firstDataRow) = (0, columnFields.Count);
         else
             (firstHeaderRow, firstDataRow) = (1, 1 + columnFields.Count);
         // The filters stand above the table with a row between: where they have no room, the table moves down.
@@ -454,6 +457,8 @@ sealed partial class PivotLayout
                 {
                     if (definition.ShowMissing && definition.MissingCaption is { Length: > 0 } missing)
                         value = Caption(missing);
+                    else if (!definition.ShowMissing)
+                        value = 0;
                     // A cell without a value has the data field's number format all the same (measured with the corpus).
                     else if (format == 0)
                         continue;
@@ -466,9 +471,9 @@ sealed partial class PivotLayout
         return cells;
     }
 
-    /// <summary>A caption the table shows in place of a value: a number where it reads as one, else the text.</summary>
+    /// <summary>A caption the table shows in place of a value: a number where it is a whole one, 0 for a lone minus sign, else the text (measured: vbaexcel3/27, Captions).</summary>
     static CellValue Caption(string text) =>
-        double.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out var number) ? number : text;
+        text.Trim() is "-" ? 0 : long.TryParse(text, NumberStyles.Integer, CultureInfo.InvariantCulture, out var number) ? number : text;
 
     // ------------------------------------------------------------------------------------------------------------
     // Values

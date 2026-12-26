@@ -30,10 +30,16 @@ partial class ChartObject
         t.Property("Type As Long", o => ChartGroupObject.TypeOf(o.Chart.Kind), (o, value) => o.Chart.Kind = ChartGroupObject.OfType(value.ToInt32()) ?? throw ExcelErrors.CannotSet("Type", "Chart"));
         t.Property("SubType As Long", o => ChartGroupObject.SubTypeOf(o.Chart.Kind), (_, _) => throw ExcelErrors.CannotSet("SubType", "Chart"));
         t.Method("SetSourceData(Source As Range, [PlotBy])", (o, a) => o.Show(a.Range(0), ByRows(a, 1)));
-        t.Property("PlotBy As XlRowCol", o => o.IsByRows ? 1 : 2, (o, value) =>
+        t.Property("PlotBy As XlRowCol", o => !o.Chart.OfTable && o.IsByRows ? 1 : 2, (o, value) =>
         {
             var rows = value.ToInt32() switch { 1 => true, 2 => false, _ => throw ExcelErrors.CannotSet("PlotBy", "Chart") };
-            if (rows != o.IsByRows)
+            // The columns of a pivot table are the series whatever is said: its fields change places (measured).
+            if (o.Chart.OfTable)
+            {
+                if (rows)
+                    o.Chart.PivotTable!.SwapAxes();
+            }
+            else if (rows != o.IsByRows)
                 o.Chart.SetData(o.DataOf() ?? throw ExcelErrors.CannotSet("PlotBy", "Chart"), rows);
         });
         t.Method("ChartWizard([Source], [Gallery], [Format], [PlotBy], [CategoryLabels], [SeriesLabels], [HasLegend], [Title], [CategoryTitle], [ValueTitle], [ExtraTitle])", (o, a) => o.Wizard(a));
@@ -184,11 +190,34 @@ partial class ChartObject
         t.Get("HasHiddenContent As Boolean", _ => false);
         t.Method("DeleteHiddenContent", _ => { });
 
-        // Buttons of charts of pivot tables, and what is kept for macros that ask again.
-        foreach (var name in new[] { "ShowReportFilterFieldButtons", "ShowLegendFieldButtons", "ShowAxisFieldButtons", "ShowValueFieldButtons" })
-            t.Kept(name + " As Boolean", true);
-        foreach (var name in new[] { "ShowAllFieldButtons", "HasPivotFields", "ShowExpandCollapseEntireFieldButtons" })
-            t.Kept(name + " As Boolean", false);
+        // Buttons of charts of pivot tables; what macros say of them for other charts is kept for those that ask again.
+        foreach (var (name, button) in new[] { ("ShowReportFilterFieldButtons", ChartFieldButtons.Filters), ("ShowLegendFieldButtons", ChartFieldButtons.Legend), ("ShowAxisFieldButtons", ChartFieldButtons.Axis),
+            ("ShowValueFieldButtons", ChartFieldButtons.Values), ("ShowExpandCollapseEntireFieldButtons", ChartFieldButtons.Opening) })
+        {
+            // The signs that open and close are kept in no file while no button shows, and told as before.
+            t.Property(name + " As Boolean", o => o.Chart.PivotTable != null && (button != ChartFieldButtons.Opening || o.Chart.ShowsFieldButtons) ? o.Chart.FieldButtons.HasFlag(button)
+                : o.Remembered.TryGetValue(name, out var said) ? said : button != ChartFieldButtons.Opening || o.Chart.PivotTable != null, (o, value) =>
+            {
+                if (o.Chart.PivotTable == null || button == ChartFieldButtons.Opening)
+                    o.Remembered[name] = value.ToBoolean();
+                if (o.Chart.PivotTable != null)
+                    o.Chart.FieldButtons = value.ToBoolean() ? o.Chart.FieldButtons | button : o.Chart.FieldButtons & ~button;
+            });
+        }
+        foreach (var name in new[] { "ShowAllFieldButtons", "HasPivotFields" })
+        {
+            t.Property(name + " As Boolean", o => o.Chart.PivotTable != null ? o.Chart.ShowsFieldButtons : o.Remembered.TryGetValue(name, out var said) ? said : name == "HasPivotFields" && !o.WasOfTable && o.Book.PivotTables.Count > 0, (o, value) =>
+            {
+                if (o.Chart.PivotTable == null)
+                {
+                    o.Remembered[name] = value.ToBoolean();
+                    return;
+                }
+                o.Chart.ShowsFieldButtons = value.ToBoolean();
+                if (value.ToBoolean() && o.Remembered.TryGetValue("ShowExpandCollapseEntireFieldButtons", out var signs) && !signs)
+                    o.Chart.FieldButtons &= ~ChartFieldButtons.Opening;
+            });
+        }
         foreach (var name in new[] { "ProtectData", "ProtectFormatting", "ProtectGoalSeek", "ProtectSelection", "SizeWithWindow", "ShowWindow", "Dummy24", "Dummy25" })
             t.Kept(name + " As Boolean", false);
         t.Property("ShowDataLabelsOverMaximum As Boolean", o => o.Chart.LabelsBeyond, (o, value) => o.Chart.LabelsBeyond = value.ToBoolean());
@@ -231,8 +260,18 @@ partial class ChartObject
     /// Has the chart show other cells. Where nothing says whether their rows or their columns are the series, the shape tells it of cells whose first is empty, between names above and beside the values; of others it
     /// stays as it was, where the series tell that (measured: B2:D3 are three series after a chart by columns).
     /// </summary>
-    void Show(RangeObject cells, bool? byRows) =>
-        Chart.SetData(ChartReferences.Of(cells), byRows ?? (cells.Sheet[cells.Areas[0].Row, cells.Areas[0].Column].Kind == ValueKind.Empty ? null : Lie));
+    void Show(RangeObject cells, bool? byRows)
+    {
+        var data = ChartReferences.Of(cells);
+        var table = Pivot.PivotCharts.At(Sheet, data);
+        // A chart of a pivot table takes no other cells, and one of a kind that shows no pivot table none of those (measured).
+        if (table == null && Chart.OfTable || table != null && !Pivot.ModelCharts.Shows(Chart.Kind))
+            throw DrawingErrors.Failed();
+        Chart.SetData(data, byRows ?? (table != null || cells.Sheet[cells.Areas[0].Row, cells.Areas[0].Column].Kind == ValueKind.Empty ? null : Lie));
+    }
+
+    /// <summary>Whether the chart keeps what it showed of a pivot table that is gone.</summary>
+    bool WasOfTable => Chart.Root.Descendants(Charts.ChartXml.C + "ser").FirstOrDefault()?.Element(Charts.ChartXml.C + "cat")?.Element(Charts.ChartXml.C + "strLit") != null;
 
     /// <summary>PlotBy of SetSourceData: by rows, by columns, or what the shape of the cells says.</summary>
     static bool? ByRows(VbaArguments a, int argument) => !a.Has(argument) ? null : a[argument].ToInt32() switch { 1 => true, 2 => false, _ => null };
@@ -240,6 +279,8 @@ partial class ChartObject
     void Become(VbaValue number, string member)
     {
         var (kind, shape) = ChartChoices.KindOf(number) ?? throw (member == "ChartType" ? DrawingErrors.Failed() : ExcelErrors.MethodFailed(member, "Chart"));
+        if (Chart.PivotTable != null && !Pivot.ModelCharts.Shows(kind))
+            throw Charts.ExtendedMarkup.Is(kind) ? ExcelErrors.Invalid() : DrawingErrors.Failed();
         try
         {
             Chart.Kind = kind;
@@ -293,7 +334,8 @@ partial class ChartObject
     void Wizard(VbaArguments a)
     {
         var chart = Chart;
-        if (a.Has(0))
+        // A chart of a pivot table goes on showing it, and says nothing of other cells here (measured).
+        if (a.Has(0) && !chart.OfTable)
             Show(a.Range(0), ByRows(a, 3));
         if (a.Has(1))
         {

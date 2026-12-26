@@ -184,11 +184,35 @@ public sealed partial class ChartSeries
             throw new InvalidOperationException($"A series of a chart of the kind {Kind} takes its values from cells.");
         if (points.Count > 1 << 15)
             throw new InvalidOperationException("A series says no more than 32768 values itself.");
+        chart.Free();
         var held = new XElement(C + (numbers ? "numLit" : "strLit"), numbers ? new XElement(C + "formatCode", "General") : null,
             new XElement(C + "ptCount", new XAttribute("val", points.Count.ToString(CultureInfo.InvariantCulture))),
             points.Select((p, i) => p == null ? null : new XElement(C + "pt", new XAttribute("idx", i.ToString(CultureInfo.InvariantCulture)), new XElement(C + "v", p))));
         chart.Change(() => Put(Element, new XElement(C + PieceOf(part == SeriesPart.Values, part == SeriesPart.Sizes), held), Series));
     }
+
+    /// <summary>
+    /// What a series of a chart of a pivot table shows, which the chart keeps: its values in the way files write them, null for an empty one, or the names of its points, those of several fields in one
+    /// text. Null for a series of cells.
+    /// </summary>
+    internal IReadOnlyList<string?>? Held(SeriesPart part)
+    {
+        if (part == SeriesPart.Sizes || !chart.OfTable)
+            return null;
+        if (part == SeriesPart.Categories)
+            return Pivot.PivotCharts.PointNames(Element).ConvertAll(n => string.Join(" ", n.Split('\n').Reverse()));
+        var cache = Element.Element(C + "val");
+        var points = new string?[(int)Math.Clamp(Editing.SheetSections.Number(cache?.Descendants(C + "ptCount").FirstOrDefault(), "val") ?? 0, 0, 1 << 20)];
+        foreach (var point in cache?.Descendants(C + "pt") ?? [])
+        {
+            if (Editing.SheetSections.Number(point, "idx") is >= 0 and var index && index < points.Length)
+                points[(int)index] = point.Element(C + "v")?.Value;
+        }
+        return points;
+    }
+
+    /// <summary>The number format of the values the chart of a pivot table keeps; null for a series of cells.</summary>
+    internal string? HeldFormat => chart.OfTable ? Element.Element(C + "val")?.Descendants(C + "formatCode").FirstOrDefault()?.Value : null;
 
     /// <summary>What the series says itself of its values, categories or sizes; null where it has none or takes them from cells.</summary>
     internal (bool Numbers, IReadOnlyList<string?> Points)? Literal(SeriesPart part)

@@ -71,7 +71,7 @@ public sealed partial class ChartRenderer
         var values = model.Axes.Find(a => a.IsValue && groups[0].AxisIds.Contains(a.Id)) ?? model.Axes[0];
         var all = groups.SelectMany(g => g.Series).ToList();
         var count = all.Count == 0 ? 0 : all.Max(s => Math.Max(s.Values.Count, s.Categories.Count));
-        var names = categories is { Deleted: false, TickLabelPosition: not "none" } ? CategoryNames(categories, all.Find(s => s.Categories.Count > 0), count) : [];
+        var names = categories is { Deleted: false, TickLabelPosition: not "none" } ? NamesAround(categories, all.Find(s => s.Categories.Count > 0), count) : [];
         return (names, Style(categories?.TxPr, "categoryAxis"), new AxisLayout { Axis = values, Groups = groups, Style = Style(values.TxPr, "valueAxis") });
     }
 

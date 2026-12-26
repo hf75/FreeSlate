@@ -201,6 +201,8 @@ public sealed partial class PivotTable
             if (!string.Equals(value, Name, StringComparison.OrdinalIgnoreCase))
                 PivotMaker.CheckName(Sheet, value);
             Slicers.SlicerSync.Renamed(this, value);
+            if (OnSheet)
+                PivotCharts.Renamed(Workbook, Sheet.Name, Sheet.Name, (Name, value));
             Root.SetAttributeValue("name", PivotMarkup.Encode(value));
             Write();
             Workbook.QueryTableParts.Reports();
