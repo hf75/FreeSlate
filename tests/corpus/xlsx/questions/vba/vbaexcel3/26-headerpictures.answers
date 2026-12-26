@@ -1,0 +1,58 @@
+# hash=119986A6515799A6 excel=16.0.20625 asked=2026-12-26
+== Sizes
+E1004
+$Graphic | $PageSetup
+$_field.bmp | S36 | S24 | L-1 | L1 | S0,5 | S0,5
+S0 | S0 | S0 | S0
+$
+$_field.bmp | S45 | S30 | L-1 | L1 | S0,5 | S0,5
+S0 | S0 | S0 | S0
+$_field.bmp | S45 | S30 | L0 | L1 | S0,5 | S0,5
+S0 | S0 | S0 | S0
+$_field.bmp | S200,25 | S30 | L0 | L1 | S0,5 | S0,5
+S0 | S0 | S0 | S0
+$_field.bmp | S400,5 | S60 | L-1 | L1 | S0,5 | S0,5
+S0 | S0 | S0 | S0
+$_sign.bmp | S12 | S12 | L-1 | L1 | S0,5 | S0,5
+S0 | S0 | S0 | S0
+E1004
+$&G
+== Crops
+$_field.bmp | S36 | S24 | L-1 | L1 | S0,5 | S0,5
+S0 | S0 | S0 | S0
+$_field.bmp | S33 | S24 | L-1 | L1 | S0,5 | S0,5
+S3 | S0 | S0 | S0
+$_field.bmp | S33 | S21,75 | L-1 | L1 | S0,5 | S0,5
+S3 | S2 | S0 | S0
+$_field.bmp | S36,75 | S21,75 | L-1 | L1 | S0,5 | S0,5
+S3 | S2 | S-4,0002 | S0
+$_field.bmp | S36,75 | S21 | L-1 | L1 | S0,5 | S0,5
+S3 | S2 | S-4,0002 | S1
+$_field.bmp | S39,75 | S21 | L-1 | L1 | S0,5 | S0,5
+S0 | S2 | S-4,0002 | S1
+== Looks
+I2 | L2 | S0,5 | S0,5
+I3 | L3 | S0,5 | S0,5
+I4 | L2 | S0,85 | S0,15
+I1 | L1 | S0,5 | S0,5
+L-2 | S0,7 | S0,5
+L-2 | S0,25 | S0,5
+L1 | S0,5 | S0,5
+L-2 | S0,5 | S0,8
+L-2 | S0,5 | S0,2
+L1 | S0,5 | S0,5
+== Pages
+$_field.bmp | S33 | S24 | L-1 | L1 | S0,5 | S0,5
+S3 | S0 | S0 | S0
+$_sign.bmp | S12 | S12 | L-1 | L3 | S0,5 | S0,5
+S0 | S0 | S0 | S0
+$_sign.bmp | S45 | S45 | L-1 | L4 | S0,85 | S0,15
+S0 | S0 | S0 | S0
+$_sign.bmp | S45 | S45 | L-1 | L4 | S0,85 | S0,15
+S0 | S0 | S0 | S0
+$_field | S33 | S24 | L-1 | L1 | S0,5 | S0,5
+S3 | S0 | S0 | S0
+$_sign | S12 | S12 | L-1 | L3 | S0,5 | S0,5
+S0 | S0 | S0 | S0
+$_sign | S45 | S45 | L-1 | L4 | S0,85 | S0,15
+S0 | S0 | S0 | S0

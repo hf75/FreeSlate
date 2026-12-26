@@ -277,6 +277,10 @@ sealed class HeaderFooterObject(PageSetupObject setup, HeadedPages pages, Header
 
     HeaderPlace Place => place;
 
+    internal HeaderFooterPlace Section => (HeaderFooterPlace)(place.Part + (place.IsFooter ? 3 : 0));
+
+    internal HeaderFooterPages PagesOf => pages switch { HeadedPages.Even => HeaderFooterPages.Even, HeadedPages.First => HeaderFooterPages.First, _ => HeaderFooterPages.All };
+
     public override VbaType Type => Described;
 
     public override object Identity => (OriginSheet, "HeaderFooter", pages, place);
@@ -284,16 +288,65 @@ sealed class HeaderFooterObject(PageSetupObject setup, HeadedPages pages, Header
     public override VbaObject? Parent => setup;
 }
 
-/// <summary>The picture of a header or footer (&amp;G). Those of files are printed and kept; macros do not reach them yet.</summary>
+/// <summary>The picture of a header or footer (&amp;G), see <see cref="HeaderPicture"/>.</summary>
 sealed class GraphicObject(HeaderFooterObject text) : SheetPart(text.Sheet)
 {
     public static readonly VbaType Described = VbaType.Of<GraphicObject>("Graphic", t =>
     {
-        // Where there is no picture Excel raises error 1004 for its file (measured).
-        t.Property("Filename As String", _ => throw ExcelErrors.CannotGet("Filename", "Graphic"), (_, _) => throw ExcelErrors.NotDone("Pictures in headers and footers are not put in here"));
-        t.Refused("Brightness, ColorType, Contrast, CropBottom, CropLeft, CropRight, CropTop, Height, LockAspectRatio, Width", "Pictures in headers and footers are not changed here");
+        // Where there is no picture Excel raises error 1004 for its file (measured), and falls over what else is asked of it; so 1004 for all of it here.
+        t.Property("Filename As String", (o, _) => o.Excel.KeptOf(o.KeptBy).TryGetValue("Filename", out var file) && o.Picture("Filename") != null ? file : o.Picture("Filename").Name, (o, a, value) => o.Load(a, value.ToText()));
+        t.Property("Width As Single", o => (float)o.Picture("Width").Width, (o, value) => o.Change("Width", p => p.Width = value.ToDouble()));
+        t.Property("Height As Single", o => (float)o.Picture("Height").Height, (o, value) => o.Change("Height", p => p.Height = value.ToDouble()));
+        t.Property("LockAspectRatio As MsoTriState", o => o.Picture("LockAspectRatio").KeepsProportions ? -1 : 0, (o, value) => o.Change("LockAspectRatio", p => p.KeepsProportions = value.ToInt32() != 0));
+        t.Property("Brightness As Single", o => (float)o.Picture("Brightness").Brightness, (o, value) => o.Change("Brightness", p => p.Brightness = value.ToDouble()));
+        t.Property("Contrast As Single", o => (float)o.Picture("Contrast").Contrast, (o, value) => o.Change("Contrast", p => p.Contrast = value.ToDouble()));
+        // A picture with its own colors whose brightness or contrast was changed is of no kind (measured): msoPictureMixed.
+        t.Property("ColorType As MsoPictureColorType", o => o.Picture("ColorType") is var p && p.Colors == PictureColors.Own && (p.Brightness != 0.5 || p.Contrast != 0.5) ? -2 : (int)p.Colors,
+            (o, value) => o.Change("ColorType", p => p.Colors = (PictureColors)value.ToInt32()));
+        t.Property("CropLeft As Single", o => (float)o.Picture("CropLeft").Crop.Left, (o, value) => o.Change("CropLeft", p => p.Crop = p.Crop with { Left = value.ToDouble() }));
+        t.Property("CropTop As Single", o => (float)o.Picture("CropTop").Crop.Top, (o, value) => o.Change("CropTop", p => p.Crop = p.Crop with { Top = value.ToDouble() }));
+        t.Property("CropRight As Single", o => (float)o.Picture("CropRight").Crop.Right, (o, value) => o.Change("CropRight", p => p.Crop = p.Crop with { Right = value.ToDouble() }));
+        t.Property("CropBottom As Single", o => (float)o.Picture("CropBottom").Crop.Bottom, (o, value) => o.Change("CropBottom", p => p.Crop = p.Crop with { Bottom = value.ToDouble() }));
         t.Inherits(Shared);
     });
+
+    HeaderPicture Picture(string member) => Sheet.HeaderPicture(text.Section, text.PagesOf) ?? throw ExcelErrors.CannotGet(member, "Graphic");
+
+    void Change(string member, Action<HeaderPicture> change)
+    {
+        var picture = Sheet.HeaderPicture(text.Section, text.PagesOf) ?? throw ExcelErrors.CannotSet(member, "Graphic");
+        try
+        {
+            change(picture);
+        }
+        catch (ArgumentOutOfRangeException)
+        {
+            throw DrawingErrors.Bad();
+        }
+    }
+
+    /// <summary>Puts a picture of a file in; an empty name takes the picture away.</summary>
+    void Load(VbaArguments a, string file)
+    {
+        var kept = Excel.KeptOf(KeptBy);
+        if (file.Length == 0)
+        {
+            Sheet.HeaderPicture(text.Section, text.PagesOf)?.Delete();
+            kept.Remove("Filename");
+            return;
+        }
+        var path = ExcelApplication.PathOf(a, file);
+        try
+        {
+            var name = path[(path.LastIndexOfAny(['\\', '/']) + 1)..];
+            Sheet.SetHeaderPicture(text.Section, Excel.ReadFile(path), text.PagesOf, name.LastIndexOf('.') is > 0 and var dot ? name[..dot] : name);
+        }
+        catch (Exception e) when (e is ArgumentException or VbaException or IOException)
+        {
+            throw ExcelErrors.Failed("Application-defined or object-defined error");
+        }
+        kept["Filename"] = path;
+    }
 
     public override VbaType Type => Described;
 

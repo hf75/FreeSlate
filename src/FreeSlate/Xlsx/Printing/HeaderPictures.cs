@@ -88,7 +88,7 @@ sealed class HeaderPictures
     }
 
     /// <summary>The width and height of a VML shape's style in points.</summary>
-    static (double Width, double Height) Size(string? style)
+    internal static (double Width, double Height) Size(string? style)
     {
         double width = 0, height = 0;
         foreach (var declaration in (style ?? "").Split(';'))

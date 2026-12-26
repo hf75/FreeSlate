@@ -203,7 +203,7 @@ public sealed partial class ExcelApplication
         Workbook made;
         try
         {
-            var root = XmlText.Read(BytesOf(FilesNeeded(), path));
+            var root = ReadXml(BytesOf(FilesNeeded(), path));
             made = Workbook.Create(Workbook.SheetWord(Culture) + "1");
             made.Culture = Culture;
             if (option == 2)
@@ -406,6 +406,10 @@ public sealed partial class ExcelApplication
         return bytes.ToArray();
     }
 
+    /// <summary>A document of XML; the workbooks Excel 2003 wrote in it are no such document, which Excel opens as what they are whatever is asked for.</summary>
+    static XElement ReadXml(byte[] bytes) => XmlText.Read(bytes) is var root && root.Name == XName.Get("Workbook", "urn:schemas-microsoft-com:office:spreadsheet")
+        ? throw new InvalidDataException("Workbooks written in the XML of Excel 2003 are not read.") : root;
+
     Workbook Read(VbaFiles files, string path, string? password, CsvOptions? options)
     {
         var bytes = BytesOf(files, path);
@@ -414,10 +418,7 @@ public sealed partial class ExcelApplication
             return Workbook.Open(bytes, password, Fonts);
         if (EndingOf(path) == XmlEnding)
         {
-            var root = XmlText.Read(bytes);
-            if (root.Name == XName.Get("Workbook", "urn:schemas-microsoft-com:office:spreadsheet"))
-                throw new InvalidDataException("Workbooks written in the XML of Excel 2003 are not read.");
-            var flat = Workbook.FlattenXml(root, SheetNameOf(path), Culture);
+            var flat = Workbook.FlattenXml(ReadXml(bytes), SheetNameOf(path), Culture);
             flat.Fonts = Fonts;
             return flat;
         }

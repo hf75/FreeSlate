@@ -11,7 +11,7 @@ static class DrawingMarkup
 {
     public const string DrawingNamespace = "http://schemas.openxmlformats.org/drawingml/2006/spreadsheetDrawing";
     const string DrawingML = "http://schemas.openxmlformats.org/drawingml/2006/main";
-    const string OfficeRelationships = "http://schemas.openxmlformats.org/officeDocument/2006/relationships";
+    internal const string OfficeRelationships = "http://schemas.openxmlformats.org/officeDocument/2006/relationships";
     static readonly XNamespace A = DrawingML;
     static readonly XNamespace Xdr = DrawingNamespace;
 
