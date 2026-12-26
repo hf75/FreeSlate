@@ -1,8 +1,9 @@
 # Architecture
 
-FreeSlate turns a presentation or a Word document into one HTML document, draws it as images or PDF, and opens it for
-editing. This page follows a presentation through the engine and describes the parts it meets on the way, then a Word
-document, a workbook, the scenes all are drawn from, editing and large documents. Class and file names refer to `src/FreeSlate/`.
+FreeSlate turns a presentation or a Word document into one HTML document, draws it as images or PDF, and changes it for the
+programs built on it. This page follows a presentation through the engine and describes the parts it meets on the way, then
+a Word document, a workbook, the scenes all are drawn from, editing and large documents. Class and file names refer to
+`src/FreeSlate/`.
 
 ## Output
 
@@ -417,15 +418,16 @@ A Word document of thousands of pages opens with its first pages at once and gro
 
 ## The editor (`src/FreeSlate.Editor/`)
 
-The editor is a word processor of its own on top of the engine, the same on every platform: `FreeSlate.Editor` holds the
-interface, `FreeSlate.Editor.Desktop` and `FreeSlate.Editor.Browser` only start it (in the browser `Settings.Read` and `Write`
-go to the page's storage, and the engine gets the app's Inter as its only font). It opens on a new document
-(`WordDocument.New`) in `DocumentView`, which draws the sheets from their scenes with Skia and sends keys, typed text and an
-input method's text to an `EditSession`. It opens no files yet and has no command of its own to save one; Claude saves the document
-when asked to (`Asking/Saving.cs`). Text is selected as in Word: a double click takes
-the word, a triple click the paragraph, the pointer held on from there whole ones; Shift with the arrows, Home and End moves the
-selection's moving end, with Ctrl by words and paragraphs and to the text's start and end; without Shift an arrow leaves a
-selection at its start or end, and up and down keep the column they started from.
+The editor is one of the [sample programs](samples.md) and an experiment, a word processor of its own on top of the engine,
+the same on every platform: `FreeSlate.Editor` holds the interface, `FreeSlate.Editor.Desktop` and
+`FreeSlate.Editor.Browser` only start it (in the browser `Settings.Read` and `Write` go to the page's storage, and the
+engine gets the app's Inter as its only font). It opens on a new document (`WordDocument.New`) in `DocumentView`, which
+draws the sheets from their scenes with Skia and sends keys, typed text and an input method's text to an `EditSession`. It
+opens no files yet and has no command of its own to save one; Claude saves the document when asked to (`Asking/Saving.cs`).
+Text is selected as in Word: a double click takes the word, a triple click the paragraph, the pointer held on from there
+whole ones; Shift with the arrows, Home and End moves the selection's moving end, with Ctrl by words and paragraphs and to
+the text's start and end; without Shift an arrow leaves a selection at its start or end, and up and down keep the column
+they started from.
 
 A document says what its text means, not how it looks (`Writing/`): a meaning is a character style (`Meanings`), and a tone
 (`Tones`, the style sets in `Tones/*.xml`) gives the meanings and the paragraphs' levels their look, the whole document at once,

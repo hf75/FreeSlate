@@ -11,7 +11,7 @@ go through interfaces your program answers (`IVbaHost`, `IExcelHost`, `IConnecti
 - [Macros](#macros)
 - [Events](#events)
 - [Dialogs](#dialogs)
-- [An editor for macros](#an-editor-for-macros)
+- [Building an editor for macros](#building-an-editor-for-macros)
 - [Queries](#queries)
 - [Files, addresses, databases](#files-addresses-databases)
 - [Live values and Python](#live-values-and-python)
@@ -146,7 +146,7 @@ class Desk : IExcelHost
 
 `IExcelHost` also has the messages, questions, files, printing and links of macros, each with an answer that refuses.
 
-## An editor for macros
+## Building an editor for macros
 
 `Compile` tells every mistake with its place. `VbaMachine` stops at breakpoints and goes on in single steps, with the calls,
 their variables and lines evaluated where it stands (`VbaPause`); `VbaEditor` colors a line, writes it as Office's editor
