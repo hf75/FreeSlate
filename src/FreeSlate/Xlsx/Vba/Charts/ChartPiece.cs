@@ -5,7 +5,7 @@ using FreeSlate.Xlsx.Shapes;
 namespace FreeSlate.Xlsx.Vba;
 
 /// <summary>A piece of a chart: its area, a title, an axis, a series. Each can be selected, and its chart is the active one then.</summary>
-abstract class ChartPiece(ChartObject chart) : SheetPart(chart.Sheet), IDrawn
+abstract partial class ChartPiece(ChartObject chart) : SheetPart(chart.Sheet), IDrawn
 {
     /// <summary>The object of the chart it belongs to.</summary>
     public ChartObject Holder => chart;
@@ -422,7 +422,7 @@ sealed class ChartWallObject(ChartObject chart, string type, string name, Func<C
         });
         t.Kept("PictureType", laid);
         t.Kept("PictureUnit", 1);
-        t.Refused("Paste", "takes a picture from the clipboard");
+        t.Method("Paste", o => o.PastePicture());
         t.Inherits(Shared);
     }
 

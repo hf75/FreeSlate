@@ -57,7 +57,14 @@ sealed partial class ApplicationObject
         t.Refused("FileSearch, FileFind, Dummy22, Dummy23", "Excel has it no more");
         t.Refused("MailLogon, MailLogoff, NextLetter", "there is no mail here");
         t.Refused("ActivateMicrosoftApp, SharePointVersion", "there are no other programs here");
-        t.Refused("AddChartAutoFormat, DeleteChartAutoFormat, SetDefaultChart, SaveWorkspace, Support, _WSFunction, Dummy1, Dummy2, Dummy3, Dummy4, Dummy5, Dummy6, Dummy7, Dummy8, Dummy9, Dummy10, Dummy11, Dummy12, Dummy13, Dummy14, Dummy20",
+        t.Method("AddChartAutoFormat(Chart, Name As String, [Description])", (o, a) => o.Excel.ChartTemplates[a[1].ToText()] = (a[0].AsObject as ChartObject ?? throw ExcelErrors.Mismatch()).Template("AddChartAutoFormat"));
+        t.Method("DeleteChartAutoFormat(Name As String)", (o, a) =>
+        {
+            if (!o.Excel.ChartTemplates.Remove(a[0].ToText()))
+                throw ExcelErrors.MethodFailed("DeleteChartAutoFormat", "Application");
+        });
+        t.Method("SetDefaultChart([FormatName], [Gallery])", (o, a) => o.Excel.SetDefaultChart(a, a.Has(0) ? a[0] : 21));
+        t.Refused("SaveWorkspace, Support, _WSFunction, Dummy1, Dummy2, Dummy3, Dummy4, Dummy5, Dummy6, Dummy7, Dummy8, Dummy9, Dummy10, Dummy11, Dummy12, Dummy13, Dummy14, Dummy20",
             "it is not done here");
 
         foreach (var function in SheetFunction.All)

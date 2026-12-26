@@ -57,6 +57,8 @@ namespace FreeSlate.Xlsx.Vba
             var (type, shape) = !a.Has(kind) || a[kind].ToInt32() == -1 ? (ChartKind.Column, null) : ChartChoices.KindOf(a[kind]) ?? throw ExcelErrors.MethodFailed(isNew ? "AddChart2" : "AddChart", "Shapes");
             double? At(int argument) => a.Has(argument) && !a[argument].IsEmpty ? a[argument].ToDouble() : null;
             var made = ChartMaking.FromSelection(Excel, Sheet.Ground, type, At(kind + 1), At(kind + 2), At(kind + 3), At(kind + 4), isNew);
+            if (!a.Has(kind) || a[kind].ToInt32() == -1)
+                Excel.Begin(made.Chart!);
             if (shape is { } body)
             {
                 foreach (var series in made.Chart!.Series)
@@ -115,6 +117,7 @@ namespace FreeSlate.Xlsx
             var front = book.ActiveSheet;
             var home = front.HasCells ? front : book.Sheets.FirstOrDefault(s => s.HasCells) ?? throw ExcelErrors.Failed();
             var drawing = ChartMaking.FromSelection(excel, home, ChartKind.Column, 0, 0, null, null, false);
+            excel.Begin(drawing.Chart!);
             var sheet = drawing.Chart!.MoveToNewSheet();
             if (before != null || after != null)
                 book.MoveSheet(sheet, before, after);

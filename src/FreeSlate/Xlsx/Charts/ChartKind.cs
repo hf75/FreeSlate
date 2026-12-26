@@ -119,6 +119,9 @@ public enum MarkerSymbol
     Dot,
     Dash,
     Plus,
+
+    /// <summary>A picture: the marker is filled with it.</summary>
+    Picture,
 }
 
 /// <summary>The marks an axis has at its units.</summary>

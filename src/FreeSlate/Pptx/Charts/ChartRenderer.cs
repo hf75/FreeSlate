@@ -4119,8 +4119,17 @@ public sealed partial class ChartRenderer(SlideContext slide, SvgPaint paint, Te
             : seriesLine is { Visible: true } ? seriesLine with { WidthEmu = 9525, Dash = "solid" } : null;
         if (keySize is { } font && line != null)
             line = line with { WidthEmu = Math.Min(line.WidthEmu, KeyLine(font) * 12700) };
+        if (symbol == "picture")
+            return PictureMarker(marker, line, x, y, keySize);
         // A dot is a small circle half the marker size (measured).
         var r = symbol == "dot" ? size / 4 : size / 2;
+        // Picture patterns start at the marker's own origin: it is drawn there and moved into place.
+        var place = "";
+        if (fill is PictureFill)
+        {
+            place = $" transform=\"translate({Px(x - r)} {Px(y - r)})\"";
+            (x, y) = (r, r);
+        }
         string d = symbol switch
         {
             // A dot is the right half of a dash (measured in Excel: 1.44 x 0.6 pt at size 3).
@@ -4139,8 +4148,21 @@ public sealed partial class ChartRenderer(SlideContext slide, SvgPaint paint, Te
             return "";
         var open = symbol is "x" or "plus" or "star";
         return open
-            ? $"<path d=\"{d}\" fill=\"none\"{paint.Stroke(line ?? new Outline(9525, fill, "solid", "flat", "round", 8, "sng"), 0, 0, defs)}/>"
-            : $"<path d=\"{d}\"{FillOver(fill, (x - r, y - r, 2 * r, 2 * r))}{paint.Stroke(line, 0, 0, defs)}/>";
+            ? $"<path{place} d=\"{d}\" fill=\"none\"{paint.Stroke(line ?? new Outline(9525, fill, "solid", "flat", "round", 8, "sng"), 0, 0, defs)}/>"
+            : $"<path{place} d=\"{d}\"{FillOver(fill, (x - r, y - r, 2 * r, 2 * r))}{paint.Stroke(line, 0, 0, defs)}/>";
+    }
+
+    /// <summary>
+    /// A marker that is a picture has the picture's own size, whatever the file says of the marker's: its longer side is a point shorter, in the legend as long as other keys (measured in Excel: 29 by
+    /// 14.5 pt for 40 by 20 pixels, 149 by 74.5 for 200 by 100, both 6 by 3 beside names of 10 pt). One without a picture is not drawn.
+    /// </summary>
+    string PictureMarker(XElement marker, Outline? line, double x, double y, double? keySize)
+    {
+        if (FillReader.FindFill(marker.Element(Ns.C + "spPr")) is not { } own || ReadFill(own) is not PictureFill { NaturalSize: { W: > 0, H: > 0 } natural } picture)
+            return "";
+        var longer = keySize is { } key ? KeyMarker(key) : Math.Max(2, Math.Max(natural.W, natural.H) * 0.75 - 1);
+        var (w, h) = (longer * natural.W / Math.Max(natural.W, natural.H), longer * natural.H / Math.Max(natural.W, natural.H));
+        return Rect(new Box(x - w / 2, y - h / 2, w, h), picture, line, snap: false);
     }
 
     // ---------------------------------------------------------------- trendlines and error bars

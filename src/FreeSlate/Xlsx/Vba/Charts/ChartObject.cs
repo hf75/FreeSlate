@@ -229,7 +229,11 @@ sealed class ChartFramesObject(Worksheet sheet, IReadOnlyList<SheetDrawing>? som
         t.Default("Item");
         t.Each(o => o.Drawings.Select(d => (VbaValue)new ChartFrameObject(d)));
         t.Method("Add(Left As Double, Top As Double, Width As Double, Height As Double) As ChartObject", (o, a) =>
-            new ChartFrameObject(ChartMaking.Empty(o.Sheet, Math.Max(0, a[0].ToDouble()), Math.Max(0, a[1].ToDouble()), a[2].ToDouble(), a[3].ToDouble())));
+        {
+            var made = ChartMaking.Empty(o.Sheet, Math.Max(0, a[0].ToDouble()), Math.Max(0, a[1].ToDouble()), a[2].ToDouble(), a[3].ToDouble());
+            o.Excel.Begin(made.Chart!);
+            return new ChartFrameObject(made);
+        });
         t.Method("Group As GroupObject", o => OldObject.Of(o.Sheet.Group([.. o.Drawings])));
         t.Inherits(Shared);
     });

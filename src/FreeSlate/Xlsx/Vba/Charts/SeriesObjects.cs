@@ -8,7 +8,7 @@ using FreeSlate.Xlsx.Shapes;
 namespace FreeSlate.Xlsx.Vba;
 
 /// <summary>SeriesCollection: the series a chart shows, or those of a group; FullSeriesCollection: those that are filtered out as well.</summary>
-sealed class SeriesSetObject(ChartObject chart, bool full, int? group = null) : SheetPart(chart.Sheet)
+sealed partial class SeriesSetObject(ChartObject chart, bool full, int? group = null) : SheetPart(chart.Sheet)
 {
     public static readonly VbaType Shown = VbaType.Of<SeriesSetObject>("SeriesCollection", t =>
     {
@@ -16,7 +16,7 @@ sealed class SeriesSetObject(ChartObject chart, bool full, int? group = null) : 
         t.Method("NewSeries As Series", o => new SeriesObject(o.Holder, o.Holder.Chart.AddSeries()));
         t.Method("Add(Source, [Rowcol As XlRowCol = -4105], [SeriesLabels], [CategoryLabels], [Replace]) As Series", (o, a) => o.Add(a));
         t.Method("Extend(Source, [Rowcol], [CategoryLabels])", (o, a) => o.Extend(a));
-        t.Refused("Paste", "takes cells from the clipboard");
+        t.Method("Paste([Rowcol As XlRowCol = -4105], [SeriesLabels], [CategoryLabels], [Replace], [NewSeries]) As Variant", (o, a) => o.Paste(a));
         t.After("Add", o => o.Holder.CalculatedAsync(2));
         t.After("Extend", o => o.Holder.CalculatedAsync());
     }), Full = VbaType.Of<SeriesSetObject>("FullSeriesCollection", Describe);
@@ -50,14 +50,17 @@ sealed class SeriesSetObject(ChartObject chart, bool full, int? group = null) : 
             return new SeriesObject(chart, said);
         }
         var range = a[0].AsObject as RangeObject ?? new RangeObject(Sheet, RangeRef.Parse(a[0].ToText().TrimStart('=')));
-        var area = range.Area;
-        var rows = a.Whole(1, -4105) switch { 1 => true, 2 => false, _ => area.Columns > area.Rows };
-        var lines = rows ? area.Rows : area.Columns;
-        var from = range.Sheet;
-        CellRef At(int line, int place) => rows ? new CellRef(area.Row + line, area.Column + place) : new CellRef(area.Row + place, area.Column + line);
+        var areas = range.Areas;
+        var rows = a.Whole(1, -4105) switch { 1 => true, 2 => false, _ => areas.Sum(r => r.Columns) > areas[0].Rows };
+        // Several blocks are one where they have the same rows, or the same columns.
+        var all = areas.SelectMany(r => Enumerable.Range(0, rows ? r.Rows : r.Columns).Select(i => rows ? new RangeRef(r.Row + i, r.Column, r.Row + i, r.LastColumn) : new RangeRef(r.Row, r.Column + i, r.LastRow, r.Column + i))).ToList();
+        if (all.Exists(l => rows ? l.Column != all[0].Column || l.LastColumn != all[0].LastColumn : l.Row != all[0].Row || l.LastRow != all[0].LastRow))
+            throw ExcelErrors.Failed();
+        var (lines, from) = (all.Count, range.Sheet);
+        CellRef At(int line, int place) => rows ? new CellRef(all[line].Row, all[line].Column + place) : new CellRef(all[line].Row + place, all[line].Column);
         var labelled = a.Flag(2, !from[At(lines - 1, 0).Row, At(lines - 1, 0).Column].IsEmpty && from[At(lines - 1, 0).Row, At(lines - 1, 0).Column].Kind == ValueKind.Text);
         var categories = a.Flag(3, false) && lines > 1;
-        var length = rows ? area.Columns : area.Rows;
+        var length = rows ? all[0].Columns : all[0].Rows;
         string Cells(int line) => from.Absolute(new RangeRef(At(line, labelled ? 1 : 0).Row, At(line, labelled ? 1 : 0).Column, At(line, length - 1).Row, At(line, length - 1).Column));
         ChartSeries? made = null;
         for (var line = categories ? 1 : 0; line < lines; line++)
@@ -128,7 +131,7 @@ sealed partial class SeriesObject(ChartObject chart, ChartSeries series) : Chart
         Shows("XValues", SeriesPart.Categories);
         t.Property("BubbleSizes", o => o.Sizes, (o, value) => o.Show(SeriesPart.Sizes, value));
         t.TakesObjects("Values, XValues, BubbleSizes");
-        t.Property("PlotOrder As Long", o => o.Place + 1, (o, value) => o.MoveTo(value.ToInt32() - 1));
+        t.Property("PlotOrder As Long", o => o.Series.Filtered ? 0 : o.Place + 1, (o, value) => o.MoveTo(value.ToInt32() - 1));
         t.Property("AxisGroup As XlAxisGroup", o => o.Series.OnSecondAxis ? 2 : 1, (o, value) => Combined(() => o.Series.OnSecondAxis = o.Holder.IsDeep ? throw ExcelErrors.CannotSet("AxisGroup", "Series") : value.ToInt32() switch { 1 => false, 2 => true, _ => o.Series.OnSecondAxis }));
         t.After("Name, Values, XValues, PlotOrder", o => o.Holder.CalculatedAsync());
         t.After("Formula, FormulaR1C1, FormulaLocal, FormulaR1C1Local", async o =>
@@ -198,7 +201,11 @@ sealed partial class SeriesObject(ChartObject chart, ChartSeries series) : Chart
         });
         t.Get("ErrorBars As ErrorBars", o => o.Upright != null || o.Across != null ? new ErrorBarsObject(o) : throw DrawingErrors.Failed());
         t.Method("Copy", async (o, _) => await DrawingClips.CopyAsync(o.Excel, o.Holder.Drawings, false));
-        t.Refused("Paste", "takes a picture or formats from the clipboard");
+        t.Method("Paste As Variant", o =>
+        {
+            o.PastePicture();
+            return (VbaValue)true;
+        });
         t.Inherits(Shared);
 
         void Shows(string name, SeriesPart part) => t.Property(name, o => ChartReferences.Array(o.Told(part)), (o, value) => o.Show(part, value));
@@ -219,15 +226,18 @@ sealed partial class SeriesObject(ChartObject chart, ChartSeries series) : Chart
     /// <summary>The series drawn alike on the same axes; one that is filtered out is counted among all.</summary>
     IReadOnlyList<ChartSeries> Beside => Chart.Groups.Select(g => g.Series).FirstOrDefault(all => all.Any(s => s.Index == index)) ?? Chart.AllSeries;
 
-    /// <summary>Its place among those drawn alike on the same axes, from 0 (measured: a line among columns is the first of its own).</summary>
-    int Place => Beside.TakeWhile(s => s.Index != index).Count();
+    /// <summary>Its place among those drawn alike on the same axes, from 0 (measured: a line among columns is the first of its own, those filtered out are not counted).</summary>
+    int Place => Beside.TakeWhile(s => s.Index != index).Count(s => !s.Filtered);
+
+    /// <summary>Its place among all, from 0: the last its formula says (measured).</summary>
+    int Rank => Chart.AllSeries.TakeWhile(s => s.Index != index).Count();
 
     void MoveTo(int place)
     {
         var beside = Beside;
         if (place < 0 || place >= beside.Count)
             throw ExcelErrors.CannotSet("PlotOrder", "Series");
-        if (place != Place)
+        if (beside[place].Index != index)
             Series.MoveTo(Chart.Series.TakeWhile(s => s.Index != beside[place].Index).Count());
     }
 
@@ -327,6 +337,12 @@ sealed partial class SeriesObject(ChartObject chart, ChartSeries series) : Chart
     protected override IReadOnlyList<ShapeLook> Fills => [Series.Look];
 
     protected override IReadOnlyList<ShapeLook> Signs => IsLine(Series.Kind) && Series.Marker != MarkerSymbol.None ? [Series.MarkerLook] : [];
+
+    protected override void Mark()
+    {
+        if (HasSigns)
+            Series.Marker = MarkerSymbol.Picture;
+    }
 
     /// <summary>The color of negative columns, as macros tell colors.</summary>
     int Inverse
@@ -458,7 +474,7 @@ sealed partial class SeriesObject(ChartObject chart, ChartSeries series) : Chart
             return formula == null ? "" : ChartReferences.Told(Sheet, formula, style, local)[1..];
         }
         var name = series.NameFormula is { } cell ? ChartReferences.Told(Sheet, cell, style, local)[1..] : series.Name.Length > 0 ? $"\"{series.Name.Replace("\"", "\"\"", StringComparison.Ordinal)}\"" : "";
-        var parts = new List<string> { name, Part(SeriesPart.Categories, series.Categories), IsUntouched ? "" : Part(SeriesPart.Values, series.Values), (Place + 1).ToString(CultureInfo.InvariantCulture) };
+        var parts = new List<string> { name, Part(SeriesPart.Categories, series.Categories), IsUntouched ? "" : Part(SeriesPart.Values, series.Values), (Rank + 1).ToString(CultureInfo.InvariantCulture) };
         if (series.Kind is ChartKind.Bubble or ChartKind.Bubble3D)
             parts.Add(series.Sizes != null ? Part(SeriesPart.Sizes, series.Sizes) : "{" + string.Join(local ? Book.Culture.ArrayColumnSeparator : ',', SizesSaid) + "}");
         return $"={(local ? SeriesWord(Book.Culture) : "SERIES")}({string.Join(between, parts)})";
@@ -483,8 +499,11 @@ sealed partial class SeriesObject(ChartObject chart, ChartSeries series) : Chart
             Series.Unname();
         if (parts.Count > 4 && parts[4].Length > 0)
             Show(SeriesPart.Sizes, parts[4]);
-        if (parts.Count > 3 && int.TryParse(parts[3], NumberStyles.Integer, CultureInfo.InvariantCulture, out var place) && place - 1 != Place)
-            MoveTo(place - 1);
+        if (parts.Count > 3 && int.TryParse(parts[3], NumberStyles.Integer, CultureInfo.InvariantCulture, out var place) && place - 1 != Rank)
+        {
+            var (all, beside) = (Chart.AllSeries.Where(s => s.Index != index).ToList(), Beside.Select(s => s.Index).ToHashSet());
+            MoveTo(place < 1 || place > all.Count + 1 ? -1 : all.Take(place - 1).Count(s => beside.Contains(s.Index)));
+        }
     }
 
     /// <summary>Describes the signs at the points of lines, which a series and a point have alike.</summary>
@@ -610,7 +629,11 @@ sealed class PointObject(SeriesObject series, int index) : ChartPiece(series.Hol
             return a[0].ToInt32() switch { 1 => place.X - (beyond ? 10 : Inset), 2 => place.Y - (beyond ? 9.5 : Inset), _ => throw ExcelErrors.Invalid() };
         });
         t.Method("Copy", async (o, _) => await DrawingClips.CopyAsync(o.Excel, o.Holder.Drawings, false));
-        t.Refused("Paste", "takes a picture from the clipboard");
+        t.Method("Paste As Variant", o =>
+        {
+            o.PastePicture();
+            return (VbaValue)true;
+        });
         t.Inherits(Shared);
     });
 

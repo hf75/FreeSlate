@@ -18,7 +18,14 @@ partial class ChartObject
             if (o.Chart.Kind != before)
                 await o.CalculatedAsync();
         });
-        t.Method("ApplyCustomType(ChartType As XlChartType, [TypeName])", (o, a) => o.Become(a[0], "ApplyCustomType"));
+        t.Method("ApplyCustomType(ChartType As XlChartType, [TypeName])", (o, a) =>
+        {
+            // The kinds a user made have names (xlUserDefined).
+            if (a.Has(1) && a[1].ToText() is { Length: > 0 } name && a.Whole(0, 22) is 22 or 23)
+                o.Take(o.Excel.ReadTemplate(a, name) ?? throw ExcelErrors.MethodFailed("ApplyCustomType", "Chart"));
+            else
+                o.Become(a[0], "ApplyCustomType");
+        });
         t.Method("AutoFormat(Gallery As Long, [Format])", (o, a) => o.Chart.Kind = ChartGroupObject.OfType(a[0].ToInt32()) ?? ChartChoices.KindOf(a[0])?.Kind ?? throw ExcelErrors.MethodFailed("AutoFormat", "Chart"));
         t.Property("Type As Long", o => ChartGroupObject.TypeOf(o.Chart.Kind), (o, value) => o.Chart.Kind = ChartGroupObject.OfType(value.ToInt32()) ?? throw ExcelErrors.CannotSet("Type", "Chart"));
         t.Property("SubType As Long", o => ChartGroupObject.SubTypeOf(o.Chart.Kind), (_, _) => throw ExcelErrors.CannotSet("SubType", "Chart"));
@@ -139,7 +146,7 @@ partial class ChartObject
                     series.LeaderLines = true;
             }
         }, whole: true);
-        t.Refused("ApplyChartTemplate, SaveChartTemplate, SetDefaultChart", "are for templates of charts, which are not done here");
+        DescribeTemplates(t);
 
         // Its place, and what it is drawn as.
         t.Method("Location(Where As XlChartLocation, [Name]) As Chart", async (o, a) => await o.MoveAsync(a));
@@ -162,12 +169,7 @@ partial class ChartObject
             t.Method(plural + "([Index]) As Object", (o, a) => isDrawn ? OldObjects.Of(o.Canvas, plural, a) : throw ExcelErrors.CannotGet(plural, "Chart"));
             t.Hide(plural);
         }
-        t.Method("Paste([Type])", async (o, _) =>
-        {
-            if (o.Excel.Clipping is not { IsOfCells: false } clipping)
-                throw ExcelErrors.NotDone("pasting cells into a chart");
-            await clipping.PasteAsync(o.Canvas, null, false);
-        });
+        t.Method("Paste([Type])", async (o, a) => await o.PasteAsync(a));
         // What is selected stays so, whatever the name says (measured).
         t.Method("Deselect", _ => { });
         t.Method("GetChartElement(x As Long, y As Long, ByRef ElementID As Long, ByRef Arg1 As Long, ByRef Arg2 As Long)", (o, a) =>

@@ -127,5 +127,107 @@ public sealed partial class ExcelObjects
         Is("all sheets in one page", "1 1", $"{Times(book.ToWebPage(), "<table")} {Times(book.ToWebPage(), "id=\"Plan\"")}");
     }
 
+    // Pasting is written from the documentation: the clipboard is the user's, no question to Excel uses it.
+    const string Pasted = """
+        Private Function Told(h As Chart) As String
+            Dim i As Long
+            For i = 1 To h.SeriesCollection.Count
+                Told = Told & h.SeriesCollection(i).Name & " " & h.SeriesCollection(i).ChartType & " " & UBound(h.SeriesCollection(i).Values) & ";"
+            Next
+        End Function
+        Public Sub Cells()
+            Dim s As Worksheet, h As Chart, v As Variant
+            Set s = Worksheets(1)
+            Set h = s.ChartObjects.Add(300, 10, 320, 200).Chart
+            h.ChartType = 51: h.SetSourceData s.Range("A1:B5"), 2
+            s.Range("C1:C5").Copy: h.SeriesCollection.Paste 2, True, False, False, True
+            Debug.Print Told(h)
+            s.Range("A1:A5,D1:D5").Copy: h.SeriesCollection.Paste 2, True, True, True, True
+            v = h.SeriesCollection(1).XValues: Debug.Print Told(h) & v(1)
+            s.Range("E1:E5").Copy: h.Paste
+            Debug.Print Told(h)
+            s.Range("B6:E6").Copy: h.SeriesCollection.Paste 2, False, False, False, False
+            Debug.Print Told(h)
+        End Sub
+        Public Sub Charts()
+            Dim s As Worksheet, h As Chart, g As Chart
+            Set s = Worksheets(1): Set h = s.ChartObjects(1).Chart
+            Set g = s.ChartObjects.Add(300, 300, 320, 200).Chart
+            s.Range("A1:C5").Copy: g.Paste
+            g.SeriesCollection(2).ChartType = 4: g.SeriesCollection(2).Format.Line.ForeColor.RGB = 255
+            Do While h.SeriesCollection.Count > 1: h.SeriesCollection(2).Delete: Loop
+            s.ChartObjects(2).Copy
+            h.Paste -4123: Debug.Print Told(h)
+            h.Paste -4122: Debug.Print Told(h) & h.SeriesCollection(2).Format.Line.ForeColor.RGB
+            Do While h.SeriesCollection.Count > 0: h.SeriesCollection(1).Delete: Loop
+            h.Paste: Debug.Print Told(h) & h.SeriesCollection(2).Format.Line.ForeColor.RGB
+        End Sub
+        Public Sub Pictures()
+            Dim s As Worksheet, h As Chart
+            Set s = Worksheets(1): Set h = s.ChartObjects(1).Chart
+            s.Shapes.AddShape(9, 10, 200, 30, 20).Copy
+            h.SeriesCollection(1).Paste: Debug.Print h.SeriesCollection(1).Format.Fill.Type
+            h.SeriesCollection(2).MarkerStyle = 1: h.SeriesCollection(2).Paste: Debug.Print h.SeriesCollection(2).MarkerStyle
+            s.Range("A1:B2").CopyPicture: h.SeriesCollection(1).Points(3).Paste: Debug.Print h.SeriesCollection(1).Points(3).Format.Fill.Type
+            On Error Resume Next
+            s.Range("A1:B2").Copy: h.SeriesCollection(1).Paste: Debug.Print Err.Number: Err.Clear
+            Application.CutCopyMode = False: h.Paste: Debug.Print Err.Number: Err.Clear
+        End Sub
+        Public Sub Kinds()
+            Dim s As Worksheet, h As Chart, g As Chart
+            Set s = Worksheets(1): Set h = s.ChartObjects(2).Chart
+            Application.AddChartAutoFormat h, "Mine", "columns and a line"
+            Application.SetDefaultChart "Mine"
+            s.Range("A1:C5").Select
+            Set g = s.Shapes.AddChart.Chart: Debug.Print Told(g)
+            Application.SetDefaultChart 65: Set g = s.Shapes.AddChart.Chart: Debug.Print Told(g)
+            g.ApplyCustomType 22, "Mine": Debug.Print Told(g)
+            Application.DeleteChartAutoFormat "Mine"
+            On Error Resume Next
+            Application.DeleteChartAutoFormat "Mine": Debug.Print Err.Number: Err.Clear
+            Application.SetDefaultChart 21: Set g = s.Shapes.AddChart.Chart: Debug.Print Told(g)
+        End Sub
+        """;
+
+    void IntoCharts()
+    {
+        var host = new Host { Allows = true };
+        var excel = new ExcelApplication(host);
+        var book = Book("", "", Pasted);
+        var sheet = book.Sheets[0];
+        foreach (var (column, name, values) in new[] { (1, "North", new[] { 5, 8, 3, 6 }), (2, "South", [7, 4, 9, 5]), (3, "West", [3, 6, 5, 2]), (4, "East", [2, 3, 4, 7]) })
+        {
+            sheet[0, column] = name;
+            for (var i = 0; i < 4; i++)
+                (sheet[i + 1, 0], sheet[i + 1, column], sheet[5, column]) = ($"Q{i + 1}", values[i], column);
+        }
+        excel.Open(book);
+        excel.EnableMacros(book);
+        Wait(excel.RunAsync("Cells"));
+        Is("copied cells are more series, or more points", "North 51 4;South 51 4;;North 51 4;South 51 4;West 51 4;Q1;North 51 4;South 51 4;West 51 4;East 51 4;;North 51 5;South 51 5;West 51 5;East 51 5;;", host.Said());
+        Wait(excel.RunAsync("Charts"));
+        Is("of a copied chart its series, its looks, or both", "North 51 5;North 51 4;South 51 4;;North 51 5;North 4 4;South 51 4;255;North 51 4;South 4 4;255;", host.Said());
+        Wait(excel.RunAsync("Pictures"));
+        Is("objects and pictures fill what they are pasted into, cells do not", " 6 ;-4147 ; 6 ; 1004 ; 1004 ;", host.Said());
+        Wait(excel.RunAsync("Kinds"));
+        Is("the kind charts begin with, and one of the user's own", "North 51 4;South 4 4;;North 65 4;South 65 4;;North 51 4;South 4 4;; 1004 ;North 51 4;South 51 4;;", host.Said());
+
+        var chart = sheet.Charts.ElementAt(1);
+        var template = ChartTemplate.Open(chart.ToTemplate().ToArray());
+        Is("a template of two kinds", ChartKind.Other, template.Kind);
+        var other = sheet.AddChart(ChartKind.Pie, "A1:D5", 10, 600, 300, 200);
+        other.Title = "Its own";
+        other.Apply(template);
+        Is("another chart takes it over with its cells", "Column North, Line South, Column West", string.Join(", ", other.Series.Select(s => $"{s.Kind} {s.Name}")));
+        Is("and gives up the title the template has none for", true, other.Title == null);
+        chart.Title = "Of the template";
+        other.Title = "Its own";
+        other.Apply(chart.ToTemplate());
+        Is("or keeps its words", "Its own", other.Title);
+        Refused<InvalidDataException>("a file that is no template", () => ChartTemplate.Open("no template"u8.ToArray()));
+        using var again = Workbook.Open(book.ToArray());
+        Is("all kept in the file", "Column North, Line South, Column West", string.Join(", ", again.Sheets[0].Charts.Last().Series.Select(s => $"{s.Kind} {s.Name}")));
+    }
+
     static int Times(string text, string part) => text.Split(part).Length - 1;
 }

@@ -14,6 +14,14 @@ public sealed partial class Workbook
 
     string? ThemePart => Package.FirstRelationship(part, "theme") is { External: false } relationship && Package.Exists(relationship.Target) ? relationship.Target : null;
 
+    /// <summary>The colors, fonts and effects of the workbook's theme as a chart keeps them that is to look the same in other workbooks; null where it has none.</summary>
+    internal XElement? ThemeOverride()
+    {
+        XNamespace a = "http://schemas.openxmlformats.org/drawingml/2006/main";
+        return ThemePart is { } name && Package.ReadXml(name).Root?.Element(a + "themeElements") is { } elements
+            ? new XElement(a + "themeOverride", new XAttribute(XNamespace.Xmlns + "a", a.NamespaceName), elements.Elements().Where(e => e.Name.LocalName is "clrScheme" or "fontScheme" or "fmtScheme")) : null;
+    }
+
     /// <summary>
     /// The workbook's theme. Another one changes every color and font of cells, charts and shapes that names the theme;
     /// columns count in digits of the body font, and rows are fitted anew.

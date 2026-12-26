@@ -46,7 +46,7 @@ static class ChartChoices
     public static readonly Choices<EmptyCells> Blanks = new((EmptyCells.Gap, 1), (EmptyCells.Zero, 2), (EmptyCells.Connect, 3));
 
     /// <summary>The signs at the points of lines.</summary>
-    public static readonly Choices<MarkerSymbol> Markers = new((MarkerSymbol.Automatic, -4105), (MarkerSymbol.None, -4142), (MarkerSymbol.Circle, 8), (MarkerSymbol.Square, 1), (MarkerSymbol.Diamond, 2),
+    public static readonly Choices<MarkerSymbol> Markers = new((MarkerSymbol.Automatic, -4105), (MarkerSymbol.None, -4142), (MarkerSymbol.Picture, -4147), (MarkerSymbol.Circle, 8), (MarkerSymbol.Square, 1), (MarkerSymbol.Diamond, 2),
         (MarkerSymbol.Triangle, 3), (MarkerSymbol.Star, 5), (MarkerSymbol.Dot, -4118), (MarkerSymbol.Dash, -4115), (MarkerSymbol.Plus, 9), (MarkerSymbol.X, -4168));
 
     public static readonly Choices<TickMarks> Ticks = new((TickMarks.None, -4142), (TickMarks.Outside, 3), (TickMarks.Inside, 2), (TickMarks.Cross, 4));

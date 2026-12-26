@@ -15,6 +15,15 @@ abstract class Clipping
     /// <summary>Whether it is cells, which are forgotten with the next change of others, and which CutCopyMode tells of.</summary>
     public virtual bool IsOfCells => true;
 
+    /// <summary>The cells, where it is some.</summary>
+    public virtual RangeObject? Cells => null;
+
+    /// <summary>The objects, where it is some.</summary>
+    public virtual IReadOnlyList<SheetDrawing> Drawings => [];
+
+    /// <summary>It as a picture; null where it makes none.</summary>
+    public virtual byte[]? Picture => null;
+
     /// <summary>What was cut goes from its place, also where it was not put in: something else is copied, or the macro ends.</summary>
     public virtual void Leave()
     {
@@ -36,6 +45,8 @@ abstract class Clipping
 sealed class CellsClipping(RangeObject source, bool cut) : Clipping
 {
     public override bool IsCut => cut;
+
+    public override RangeObject? Cells => source;
 
     public override async ValueTask<SheetDrawing> PastePictureAsync(Worksheet sheet, bool link)
     {

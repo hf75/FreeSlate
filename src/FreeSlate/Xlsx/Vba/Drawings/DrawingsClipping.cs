@@ -37,6 +37,10 @@ sealed class DrawingsClipping(ExcelApplication excel, IReadOnlyList<SheetDrawing
 
     public override bool IsOfCells => false;
 
+    public override IReadOnlyList<SheetDrawing> Drawings => drawings;
+
+    public override byte[]? Picture => drawings is [var one] && Painting.ObjectPictures.File(one) is { } own ? own : Painting.ObjectPictures.Of(drawings[0].Sheet, drawings)?.Image;
+
     public override bool Stands => !left && drawings.All(IsThere);
 
     static bool IsThere(SheetDrawing drawing)
@@ -53,9 +57,11 @@ sealed class DrawingsClipping(ExcelApplication excel, IReadOnlyList<SheetDrawing
 
     public override async ValueTask<SheetDrawing> PastePictureAsync(Worksheet sheet, bool link)
     {
-        if (drawings is not [{ Kind: DrawingKind.Picture }])
-            throw ExcelErrors.NotDone("pasting a picture of objects");
-        return (await PutAsync(sheet, null, link))[0];
+        if (drawings is [{ Kind: DrawingKind.Picture }])
+            return (await PutAsync(sheet, null, link))[0];
+        if (link || Painting.ObjectPictures.Of(drawings[0].Sheet, drawings) is not var (picture, width, height))
+            throw ExcelErrors.MethodFailed("Paste", "Pictures");
+        return await new PictureClipping(excel, picture, width, height).PastePictureAsync(sheet, false);
     }
 
     public override async ValueTask PasteAsync(Worksheet sheet, RangeObject? to, bool link) => await PutAsync(sheet, to, link);
@@ -86,6 +92,8 @@ sealed class DrawingsClipping(ExcelApplication excel, IReadOnlyList<SheetDrawing
 /// <summary>A picture of cells that Range.CopyPicture took: it shows them as they were then.</summary>
 sealed class PictureClipping(ExcelApplication excel, byte[] picture, double width, double height) : Clipping
 {
+    public override byte[]? Picture => picture;
+
     public override bool IsOfCells => false;
 
     /// <summary>Takes a picture of cells, with the objects over them.</summary>

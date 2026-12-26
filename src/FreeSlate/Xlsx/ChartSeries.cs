@@ -278,7 +278,7 @@ public sealed partial class ChartSeries
     internal static MarkerSymbol SymbolOf(XElement? marker) => Val(marker, "symbol") switch
     {
         "none" => MarkerSymbol.None, "circle" => MarkerSymbol.Circle, "square" => MarkerSymbol.Square, "diamond" => MarkerSymbol.Diamond, "triangle" => MarkerSymbol.Triangle, "x" => MarkerSymbol.X,
-        "star" => MarkerSymbol.Star, "dot" => MarkerSymbol.Dot, "dash" => MarkerSymbol.Dash, "plus" => MarkerSymbol.Plus, _ => MarkerSymbol.Automatic,
+        "star" => MarkerSymbol.Star, "dot" => MarkerSymbol.Dot, "dash" => MarkerSymbol.Dash, "plus" => MarkerSymbol.Plus, "picture" => MarkerSymbol.Picture, _ => MarkerSymbol.Automatic,
     };
 
     /// <summary>The size of the markers in points, 2 to 72.</summary>

@@ -1,0 +1,151 @@
+# hash=C2DFD21DBB80281A excel=16.0.20625 asked=2026-12-26
+== Counts_
+B-1
+of A1:C4
+ChartType L-4111, HasTitle B-1, HasLegend B-1
+title [Titel] 21
+Position L-4160
+area 14540253
+Name $North, Formula $=SERIES(Data!$B$1,Data!$A$2:$A$4,Data!$B$2:$B$4,1), ChartType L51, AxisGroup L1, HasDataLabels B-1, PlotOrder L1
+fill 1 Wahr
+Name $South, Formula $=SERIES(Data!$C$1,Data!$A$2:$A$4,Data!$C$2:$C$4,2), ChartType L65, AxisGroup L2, HasDataLabels B0, PlotOrder L1
+MarkerStyle L1, MarkerSize L9
+fill -2 Falsch
+axis 1 Wahr Falsch
+HasTitle B0, HasMajorGridlines B-1
+NumberFormat $General, NumberFormatLinked B-1
+axis 2 Wahr Wahr
+HasTitle B-1, HasMajorGridlines B-1
+axis title [Titel] Wahr
+NumberFormat $0%, NumberFormatLinked B0
+MinimumScale D-2, MinimumScaleIsAuto B0, MaximumScaleIsAuto B-1
+L40
+L77
+L4097
+of A1:E4
+ChartType L-4111, HasTitle B-1, HasLegend B-1
+title [Titel] 21
+Position L-4160
+area 14540253
+Name $North, Formula $=SERIES(Data!$B$1,Data!$A$2:$A$4,Data!$B$2:$B$4,1), ChartType L51, AxisGroup L1, HasDataLabels B-1, PlotOrder L1
+fill 1 Wahr
+Name $South, Formula $=SERIES(Data!$C$1,Data!$A$2:$A$4,Data!$C$2:$C$4,2), ChartType L65, AxisGroup L2, HasDataLabels B0, PlotOrder L1
+MarkerStyle L1, MarkerSize L9
+fill -2 Falsch
+Name $West, Formula $=SERIES(Data!$D$1,Data!$A$2:$A$4,Data!$D$2:$D$4,3), ChartType L51, AxisGroup L1, HasDataLabels B0, PlotOrder L2
+fill -2 Falsch
+Name $East, Formula $=SERIES(Data!$E$1,Data!$A$2:$A$4,Data!$E$2:$E$4,4), ChartType L51, AxisGroup L1, HasDataLabels B0, PlotOrder L3
+fill -2 Falsch
+axis 1 Wahr Falsch
+HasTitle B0, HasMajorGridlines B-1
+NumberFormat $General, NumberFormatLinked B-1
+axis 2 Wahr Wahr
+HasTitle B-1, HasMajorGridlines B-1
+axis title [Titel] Wahr
+NumberFormat $0%, NumberFormatLinked B0
+MinimumScale D-2, MinimumScaleIsAuto B0, MaximumScaleIsAuto B-1
+L40
+L77
+L4097
+of A1:B4
+ChartType L51, HasTitle B-1, HasLegend B-1
+title [Titel] 21
+Position L-4160
+area 14540253
+Name $North, Formula $=SERIES(Data!$B$1,Data!$A$2:$A$4,Data!$B$2:$B$4,1), ChartType L51, AxisGroup L1, HasDataLabels B-1, PlotOrder L1
+fill 1 Wahr
+axis 1 Wahr Falsch
+HasTitle B0, HasMajorGridlines B-1
+NumberFormat $General, NumberFormatLinked B-1
+axis 2 Wahr Falsch
+HasTitle B-1, HasMajorGridlines B-1
+axis title [Titel] Wahr
+NumberFormat $0%, NumberFormatLinked B0
+MinimumScale D-2, MinimumScaleIsAuto B0, MaximumScaleIsAuto B-1
+L40
+L77
+L4097
+== Titles_
+ChartType L-4111, HasTitle B-1, HasLegend B-1
+title [Its own] 21
+Position L-4160
+area 14540253
+Name $North, Formula $=SERIES(Data!$B$1,Data!$A$2:$A$4,Data!$B$2:$B$4,1), ChartType L51, AxisGroup L1, HasDataLabels B-1, PlotOrder L1
+fill 1 Wahr
+Name $South, Formula $=SERIES(Data!$C$1,Data!$A$2:$A$4,Data!$C$2:$C$4,2), ChartType L65, AxisGroup L2, HasDataLabels B0, PlotOrder L1
+MarkerStyle L1, MarkerSize L9
+fill -2 Falsch
+axis 1 Wahr Falsch
+HasTitle B0, HasMajorGridlines B-1
+NumberFormat $General, NumberFormatLinked B-1
+axis 2 Wahr Wahr
+HasTitle B-1, HasMajorGridlines B-1
+axis title [Titel] Wahr
+NumberFormat $0%, NumberFormatLinked B0
+MinimumScale D-2, MinimumScaleIsAuto B0, MaximumScaleIsAuto B-1
+PlotVisibleOnly B-1, DisplayBlanksAs L1
+Name $Mine, Left D20, Top D90, Width D400, Height D240
+[North] North
+ChartType L5, HasTitle B0, HasLegend B-1
+Position L-4152
+area 16777215
+Name $North, Formula $=SERIES(Data!$B$1,Data!$A$2:$A$4,Data!$B$2:$B$4,1), ChartType L5, AxisGroup L1, HasDataLabels B0, PlotOrder L1
+fill -2 Falsch
+Name $South, Formula $=SERIES(Data!$C$1,Data!$A$2:$A$4,Data!$C$2:$C$4,2), ChartType L5, AxisGroup L1, HasDataLabels B0, PlotOrder L2
+fill -2 Falsch
+axis 1 Falsch Falsch
+axis 2 Falsch Falsch
+== Kinds_
+51 E0
+-4169 3 =SERIES(Data!$B$1,Data!$A$2:$A$4,Data!$B$2:$B$4,1)
+-4169 =SERIES(Data!$D$1,Data!$A$2:$A$4,Data!$D$2:$D$4,3)
+3
+5 E0
+-4169 3 =SERIES(Data!$B$1,Data!$A$2:$A$4,Data!$B$2:$B$4,1)
+-4169 =SERIES(Data!$D$1,Data!$A$2:$A$4,Data!$D$2:$D$4,3)
+3
+-4151 E0
+-4169 3 =SERIES(Data!$B$1,Data!$A$2:$A$4,Data!$B$2:$B$4,1)
+-4169 =SERIES(Data!$D$1,Data!$A$2:$A$4,Data!$D$2:$D$4,3)
+3
+76 E0
+-4169 3 =SERIES(Data!$B$1,Data!$A$2:$A$4,Data!$B$2:$B$4,1)
+-4169 =SERIES(Data!$D$1,Data!$A$2:$A$4,Data!$D$2:$D$4,3)
+3
+65 E0
+-4169 3 =SERIES(Data!$B$1,Data!$A$2:$A$4,Data!$B$2:$B$4,1)
+-4169 =SERIES(Data!$D$1,Data!$A$2:$A$4,Data!$D$2:$D$4,3)
+3
+== Files_
+one.txt E0 one.txt.crtx
+two.CRTX E0 two.crtx
+!1004
+folder E1004
+!-2147467259
+missing E-2147467259
+!-2134163456
+words E-2134163456
+one.txt.crtx E0
+51 2
+== Others_
+ChartType L-4111, HasTitle B-1, HasLegend B-1
+title [Titel] 21
+Position L-4160
+area 14540253
+Name $North, Formula $=SERIES(Data!$B$1,Data!$A$2:$A$4,Data!$B$2:$B$4,1), ChartType L51, AxisGroup L1, HasDataLabels B-1, PlotOrder L1
+fill 1 Wahr
+Name $South, Formula $=SERIES(Data!$C$1,Data!$A$2:$A$4,Data!$C$2:$C$4,2), ChartType L65, AxisGroup L2, HasDataLabels B0, PlotOrder L1
+MarkerStyle L1, MarkerSize L9
+fill -2 Falsch
+axis 1 Wahr Falsch
+HasTitle B0, HasMajorGridlines B-1
+NumberFormat $General, NumberFormatLinked B-1
+axis 2 Wahr Wahr
+HasTitle B-1, HasMajorGridlines B-1
+axis title [Titel] Wahr
+NumberFormat $0%, NumberFormatLinked B0
+MinimumScale D-2, MinimumScaleIsAuto B0, MaximumScaleIsAuto B-1
+empty E0
+2 Wahr
+data E0
+2 51 65
