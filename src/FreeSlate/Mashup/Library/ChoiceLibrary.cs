@@ -1,24 +1,9 @@
 namespace FreeSlate.Mashup;
 
-/// <summary>
-/// The names this Excel's library has and this one has no function for: a formula may name them, their types are known, and
-/// a call is an error that says what is missing. It comes first of all groups, so a group that makes one of them replaces
-/// what stands here. The signatures are Excel's answers (questions/m/signatures.txt).
-/// </summary>
-static class MissingLibrary
+/// <summary>What the functions of tables, web pages and databases are given as choices, and names of types that no other group has.</summary>
+static class ChoiceLibrary
 {
     public static void Add(LibraryBuilder to)
-    {
-        foreach (var line in Signatures.AsSpan().EnumerateLines())
-        {
-            var end = line.IndexOf('(');
-            to.Missing(line[..end].ToString(), line[end..].ToString());
-        }
-        Names(to);
-    }
-
-    /// <summary>What the functions of tables, web pages and databases are given as choices, and some types.</summary>
-    static void Names(LibraryBuilder to)
     {
         to.Choices("JoinKind", "Inner", "LeftOuter", "RightOuter", "FullOuter", "LeftAnti", "RightAnti", "LeftSemi", "RightSemi");
         to.Choices("JoinSide", "Left", "Right");
@@ -45,8 +30,4 @@ static class MissingLibrary
         foreach (var name in (string[])["Excel.RichDocument", "Office.InferChartPropertiesGenerator", "PowerPoint.Presentation"])
             to.Value(name, MNull.Value);
     }
-
-    const string Signatures = """
-        Pdf.Tables(pdf as binary, optional options as nullable [optional Implementation = nullable text, optional StartPage = nullable Int32.Type, optional EndPage = nullable Int32.Type, optional MultiPageTables = nullable logical, optional EnforceBorderLines = nullable logical]) as table [Id = text, Name = text, Kind = text, Data = table] key Id
-        """;
 }

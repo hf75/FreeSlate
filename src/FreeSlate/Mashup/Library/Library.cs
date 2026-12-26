@@ -12,7 +12,7 @@ delegate MValue LibraryCode(Call call);
 static class Library
 {
     /// <summary>The groups, in the order they are added.</summary>
-    static readonly Action<LibraryBuilder>[] Groups = [MissingLibrary.Add, LanguageLibrary.Add, ValueLibrary.Add, TypeLibrary.Add, RecordLibrary.Add, TextLibrary.Add, TextFunctionLibrary.Add, NumberLibrary.Add, ListLibrary.Add, DateLibrary.Add, BinaryLibrary.Add, BinaryFormatLibrary.Add, JsonLibrary.Add, SurroundingsLibrary.Add, GeographyLibrary.Add, ViewLibrary.Add, TableLibrary.Add, SourceLibrary.Add];
+    static readonly Action<LibraryBuilder>[] Groups = [ChoiceLibrary.Add, LanguageLibrary.Add, ValueLibrary.Add, TypeLibrary.Add, RecordLibrary.Add, TextLibrary.Add, TextFunctionLibrary.Add, NumberLibrary.Add, ListLibrary.Add, DateLibrary.Add, BinaryLibrary.Add, BinaryFormatLibrary.Add, JsonLibrary.Add, SurroundingsLibrary.Add, GeographyLibrary.Add, ViewLibrary.Add, TableLibrary.Add, SourceLibrary.Add];
 
     static readonly LibraryBuilder Members = Build();
 
@@ -64,10 +64,6 @@ sealed class LibraryBuilder
 
     /// <summary>A value that depends on the run.</summary>
     public void Value(string name, Func<MashupEngine, MValue> value) => members[name] = (engine, _) => value(engine);
-
-    /// <summary>A function of the library that is not made yet: its name means something, a call of it is an error that says so.</summary>
-    public void Missing(string name, string signature) =>
-        Function(name, signature, _ => throw MException.Expression($"The function {name} is not there yet.", MText.Of(name)));
 
     /// <summary>Names of numbers that stand for a choice, counted from 0 (JoinKind.Inner is 0), and the type they are named after.</summary>
     public void Choices(string group, params ReadOnlySpan<string> names)

@@ -43,7 +43,9 @@ sealed partial class Interpreter
         glyphs.Add(new(g.Text,g.Id,position.E,position.F)
         {
             UnicodeSource = g.Source, CharacterCode = g.Code, CodeLength = g.CodeLength,
-            Font = s.Font.Characteristics, FontSize = CharacterProperties.Height(position)
+            Font = s.Font.Characteristics, FontSize = CharacterProperties.Height(position),
+            AdvanceX = vertical ? g.AdvanceY * position.C : g.Width * position.A,
+            AdvanceY = vertical ? g.AdvanceY * position.D : g.Width * position.B
         });
     }
 

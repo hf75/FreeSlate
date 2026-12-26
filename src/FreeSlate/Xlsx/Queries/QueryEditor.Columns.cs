@@ -1,3 +1,4 @@
+using System.Globalization;
 using FreeSlate.Mashup;
 using FreeSlate.Mashup.Syntax;
 
@@ -91,6 +92,42 @@ public sealed class StepAggregate
 }
 
 // The commands that split, merge, group and turn columns, and those that bring other queries in.
+/// <summary>How alike texts have to be that count as the same ("Fuzzy matching options").</summary>
+public sealed class FuzzyMatching
+{
+    /// <summary>How alike, from 0 to 1; null for 0.8, which the functions take by themselves.</summary>
+    public double? Threshold { get; init => field = value is null or >= 0 and <= 1 ? value : throw new ArgumentOutOfRangeException(nameof(value)); }
+
+    /// <summary>Whether capitals and small letters are the same.</summary>
+    public bool IgnoresCase { get; init; } = true;
+
+    /// <summary>Whether words that stand apart are found where they are written together ("Match by combining text parts").</summary>
+    public bool CombinesParts { get; init; } = true;
+
+    /// <summary>How many rows of the other table a row gets at most; null for all. Only for merging.</summary>
+    public int? MostMatches { get; init; }
+
+    /// <summary>A query with the columns From and To: words that stand for others.</summary>
+    public Query? Replacements { get; init; }
+
+    /// <summary>The name of a column that tells how alike they are; null for none.</summary>
+    public string? SimilarityColumn { get; init; }
+
+    internal string Said(Func<Query, string?> named)
+    {
+        var said = new List<string> { $"IgnoreCase={(IgnoresCase ? "true" : "false")}", $"IgnoreSpace={(CombinesParts ? "true" : "false")}" };
+        if (MostMatches is { } most)
+            said.Add("NumberOfMatches=" + most.ToString(CultureInfo.InvariantCulture));
+        if (SimilarityColumn != null)
+            said.Add("SimilarityColumnName=" + MWriter.TextText(SimilarityColumn));
+        if (Threshold is { } threshold)
+            said.Add("Threshold=" + threshold.ToString(CultureInfo.InvariantCulture));
+        if (Replacements != null)
+            said.Add("TransformationTable=" + (named(Replacements) ?? throw new InvalidOperationException("A query cannot say itself which words stand for others.")));
+        return $"[{string.Join(", ", said)}]";
+    }
+}
+
 public sealed partial class QueryEditor
 {
     // --- Splitting -----------------------------------------------------------------------------------------------------------
@@ -233,7 +270,19 @@ public sealed partial class QueryEditor
     /// <summary>Makes one row of all that have the same values ("Group By").</summary>
     /// <param name="keys">The columns whose values make a group.</param>
     /// <param name="aggregates">The new columns.</param>
-    public QueryStep GroupBy(IReadOnlyList<string> keys, params StepAggregate[] aggregates)
+    public QueryStep GroupBy(IReadOnlyList<string> keys, params StepAggregate[] aggregates) => Grouped(keys, null, aggregates);
+
+    /// <summary>The same for values that are only alike ("Use fuzzy grouping").</summary>
+    /// <param name="keys">The columns whose values make a group.</param>
+    /// <param name="fuzzy">How alike they have to be.</param>
+    /// <param name="aggregates">The new columns.</param>
+    public QueryStep GroupBy(IReadOnlyList<string> keys, FuzzyMatching fuzzy, params StepAggregate[] aggregates)
+    {
+        ArgumentNullException.ThrowIfNull(fuzzy);
+        return Grouped(keys, fuzzy, aggregates);
+    }
+
+    QueryStep Grouped(IReadOnlyList<string> keys, FuzzyMatching? fuzzy, StepAggregate[] aggregates)
     {
         ArgumentNullException.ThrowIfNull(aggregates);
         var names = ListOf(keys.Count == 0 ? keys : Checked(keys));
@@ -245,7 +294,18 @@ public sealed partial class QueryEditor
             _ = aggregate.Column == null ? null : Checked(aggregate.Column);
         var all = Columns;
         var made = string.Join(", ", aggregates.Select(a => $"{{{Quoted(a.Name)}, {a.Of(a.Column == null ? null : Known(a.Column), all)}}}"));
-        return Write(Word("Grouped Rows", "Gruppierte Zeilen"), input => $"Table.Group({input}, {names}, {{{made}}})");
+        return Write(Word("Grouped Rows", "Gruppierte Zeilen"), input => fuzzy == null ? $"Table.Group({input}, {names}, {{{made}}})" : $"Table.FuzzyGroup({input}, {names}, {{{made}}}, {fuzzy.Said(Named)})");
+    }
+
+    /// <summary>Adds a column in which texts that are alike are one of them ("Cluster values").</summary>
+    /// <param name="column">The column with the texts.</param>
+    /// <param name="fuzzy">How alike they have to be; null for what the dialog begins with.</param>
+    /// <param name="name">The name of the new column.</param>
+    public QueryStep AddClusterColumn(string column, FuzzyMatching? fuzzy = null, string? name = null)
+    {
+        var known = Checked(column);
+        name = NewColumn(name ?? Word("Cluster", "Cluster"));
+        return Write(Word("Clustered Values", "Gruppierte Werte"), input => $"Table.AddFuzzyClusterColumn({input}, {Quoted(known)}, {Quoted(name)}, {(fuzzy ?? new()).Said(Named)})");
     }
 
     /// <summary>Makes a column of each value of a column ("Pivot Column").</summary>
@@ -381,7 +441,8 @@ public sealed partial class QueryEditor
     /// <param name="otherColumns">Those of the other, each with the one at its place; null for the same names.</param>
     /// <param name="kind">Which rows are kept.</param>
     /// <param name="name">The name of the new column; null for that of the query.</param>
-    public QueryStep MergeQuery(Query other, IReadOnlyList<string> columns, IReadOnlyList<string>? otherColumns = null, MergeKind kind = MergeKind.LeftOuter, string? name = null)
+    /// <param name="fuzzy">How alike texts have to be ("Use fuzzy matching"); null where they have to be the same.</param>
+    public QueryStep MergeQuery(Query other, IReadOnlyList<string> columns, IReadOnlyList<string>? otherColumns = null, MergeKind kind = MergeKind.LeftOuter, string? name = null, FuzzyMatching? fuzzy = null)
     {
         var table = Named(other);
         var names = Checked(columns);
@@ -389,7 +450,8 @@ public sealed partial class QueryEditor
         if (otherColumns.Count != names.Count)
             throw new InvalidOperationException("Each column is compared with one of the other table.");
         name = NewColumn(name ?? other.Name);
-        return Write(Word("Merged Queries", "Zusammengeführte Abfragen"), input => $"Table.NestedJoin({input}, {ListOf(names)}, {table ?? input}, {ListOf(otherColumns)}, {Quoted(name)}, JoinKind.{kind})");
+        return Write(Word("Merged Queries", "Zusammengeführte Abfragen"), input =>
+            $"Table.{(fuzzy == null ? "" : "Fuzzy")}NestedJoin({input}, {ListOf(names)}, {table ?? input}, {ListOf(otherColumns)}, {Quoted(name)}, JoinKind.{kind}{(fuzzy == null ? "" : ", " + fuzzy.Said(Named))})");
     }
 
     /// <summary>Puts the rows of other queries beneath those of the table ("Append Queries").</summary>

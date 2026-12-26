@@ -208,6 +208,11 @@ public sealed record PdfGlyph(string Text, uint Id, double X, double Y)
     public PdfFontCharacteristics? Font { get; init; }
     /// <summary>Transformed em height in page points. Zero for a collapsed em.</summary>
     public double FontSize { get; init; }
+    /// <summary>How far the glyph itself takes the pen, in page points: along the line and, where that is turned, down the
+    /// page. The room a document adds between characters and words is not in it.</summary>
+    public double AdvanceX { get; init; }
+    /// <inheritdoc cref="AdvanceX"/>
+    public double AdvanceY { get; init; }
     public PdfUnicodeSource UnicodeSource { get; init; }
     public uint CharacterCode { get; init; }
     public int CodeLength { get; init; }

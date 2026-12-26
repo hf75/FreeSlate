@@ -515,11 +515,76 @@ sealed class QueryEditorSteps : SmallSteps
             await editor.LookAsync();
             return editor.DrillInto(1, "Data").Name;
         }));
+        source.All[@"C:\in\d.pdf"] = File.ReadAllBytes(Path.Combine(Mashup.MashupFiles.Folder, "tables.pdf"));
+        query = loop.Run(() => book.Queries.AddFromPdfAsync(@"C:\in\d.pdf", "Table001"));
+        Is("of a table of a PDF", """Table001 let Source = Pdf.Tables(File.Contents("C:\in\d.pdf"), [Implementation="1.3"]), Table001 = Source{[Id="Table001"]}[Data], #"Promoted Headers" = Table.PromoteHeaders(Table001, [PromoteAllScalars=true]), #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"Name", type text}, {"City", type text}, {"Amount", Int64.Type}}) in #"Changed Type" """,
+            $"{query.Name} {Flat(query)} ");
+        query = loop.Run(() => book.Queries.AddFromPdfAsync(@"C:\in\d.pdf", null));
+        list = loop.Run(() => query.PreviewAsync());
+        Is("the list of its pages and tables", "d Page001 Table001 Source{[Id=\"Table001\"]}[Data]", $"{query.Name} {string.Join(' ', list.Rows.Take(2).Select(r => r[0].Text))} {list.Link(1, 3)}");
         Is("of a folder", """in let Source = Folder.Files("C:\in") in Source""", $"{book.Queries.AddFromFolder(@"C:\in").Name} {Flat(book.Queries["in"]!)}");
+        query = book.Queries.AddFromValues(["Name", "How many"], [["Pens", "5"], ["\"Ink\" ä", null]]);
+        Is("of values", "Table Pens|5 \"Ink\" ä|null Int64.Type", $"{query.Name} {Cells(query)} {(query.Formula.Contains("{\"How many\", Int64.Type}", StringComparison.Ordinal) ? "Int64.Type" : "")}");
+        Is("which stand in its formula", true, query.Formula.Contains("let _t = ((type nullable text) meta [Serialized.Text = true]) in type table [Name = _t, #\"How many\" = _t])", StringComparison.Ordinal));
+        Refused<ArgumentException>("rows of another length", () => book.Queries.AddFromValues(["a"], [["1", "2"]]));
+
+        // The files of a folder in one table.
+        var host = new Folder(book);
+        book.Queries.Host = host;
+        host.All[@"C:\in\files\a.csv"] = "Item;Count\r\nPens;5\r\nInk;2\r\n"u8.ToArray();
+        host.All[@"C:\in\files\b.csv"] = "Item;Count\r\nCups;7\r\n"u8.ToArray();
+        query = book.Queries.AddFromFiles(@"C:\in\files");
+        Is("of the files of a folder", "files a.csv|Pens|5 a.csv|Ink|2 b.csv|Cups|7", $"{query.Name} {Cells(query)}");
+        Is("its steps", """Source, Filtered Hidden Files1, Invoke Custom Function1, Renamed Columns1, Removed Other Columns1, Expanded Table Column1, Changed Type""", string.Join(", ", query.Steps.Select(s => s.Name)));
+        Is("what helps it", "Sample File, Parameter1, Transform Sample File, Transform File", string.Join(", ", book.Queries.Skip(book.Queries.Count - 4).Select(q => q.Name)));
+        Is("in groups", "Transform File from files: Transform Sample File; Helper Queries: Sample File, Parameter1, Transform File", string.Join("; ", book.Queries.Groups.Select(g => $"{g.Name}: {string.Join(", ", g.Queries.Select(q => q.Name))}")));
+        Is("the example", """let Source = Csv.Document(Parameter1,[Delimiter=";", Columns=2, Encoding=65001, QuoteStyle=QuoteStyle.None]), #"Promoted Headers" = Table.PromoteHeaders(Source, [PromoteAllScalars=true]) in #"Promoted Headers" """, Flat(book.Queries["Transform Sample File"]!) + " ");
+        var before = book.Queries.Count;
+        host.All.Clear();
+        host.All[@"C:\in\files\x.pdf"] = File.ReadAllBytes(Path.Combine(Mashup.MashupFiles.Folder, "tables.pdf"));
+        query = book.Queries.AddFromFiles(@"C:\in\files", null, "Papers");
+        Is("of PDFs", "x.pdf|Anna|Berlin|12 x.pdf|Bert|Hamburg|345 x.pdf|Carla|Munich|6", Cells(query));
+        Is("with a parameter of its own", "Sample File (2), Parameter2, Transform Sample File (2), Transform File (2)", string.Join(", ", book.Queries.Skip(book.Queries.Count - 4).Select(q => q.Name)));
+        host.All.Clear();
+        Refused<InvalidOperationException>("an empty folder", () => book.Queries.AddFromFiles(@"C:\in\files"));
+        Is("leaves nothing behind", before + 5, book.Queries.Count);
+        book.Queries.Host = null;
+
+        // Texts that are only alike.
+        var left = book.Queries.AddFromValues(["Fruit"], [["Apple"], ["aple"], ["Pear"], ["Plum"]], "Left");
+        var right = book.Queries.AddFromValues(["Name", "Price"], [["apple", "1"], ["pear", "2"]], "Right");
+        var fuzzy = left.Edit();
+        fuzzy.Look();
+        fuzzy.MergeQuery(right, ["Fruit"], ["Name"], fuzzy: new() { Threshold = 0.6 });
+        Is("merged by likeness", """Table.FuzzyNestedJoin(#"Changed Type", {"Fruit"}, Right, {"Name"}, "Right", JoinKind.LeftOuter, [IgnoreCase=true, IgnoreSpace=true, Threshold=0.6])""", fuzzy.Step!.Formula);
+        fuzzy.Look();
+        fuzzy.ExpandColumn("Right", ["Price"]);
+        Is("what it finds", "Apple|1 aple|1 Pear|2 Plum|null", Cells(left));
+        fuzzy = book.Queries.AddReference(right, "Groups").Edit();
+        fuzzy.Look();
+        fuzzy.GroupBy(["Name"], new FuzzyMatching { CombinesParts = false }, StepAggregate.CountRows("Count"));
+        Is("grouped by likeness", """Table.FuzzyGroup(Source, {"Name"}, {{"Count", each Table.RowCount(_), Int64.Type}}, [IgnoreCase=true, IgnoreSpace=false])""", fuzzy.Step!.Formula);
+        fuzzy.Look();
+        fuzzy.AddClusterColumn("Name");
+        Is("clusters", "apple|1|apple pear|1|pear", Cells(fuzzy.Query));
+
         Refused<InvalidOperationException>("a file nobody gives", () => loop.Run(() => book.Queries.AddFromTextAsync(@"C:\none.csv")));
         Is("nothing ran on another thread", false, source.IsElsewhere);
 
         static string Flat(Query query) => string.Join(' ', query.Formula.Split("\r\n").Select(l => l.Trim()));
+    }
+
+    static string Cells(Query query) => query.Preview() is { Error: null } table ? string.Join(' ', table.Rows.Select(r => string.Join('|', r.Select(c => c.Text)))) : query.Preview().Error!.ToString();
+
+    /// <summary>A folder of files that are there at once.</summary>
+    sealed class Folder(Workbook book) : QueryHost(book)
+    {
+        public SortedDictionary<string, byte[]> All { get; } = new(StringComparer.Ordinal);
+
+        public override ValueTask<byte[]> ReadFile(string path, CancellationToken cancel) => new(All[path]);
+
+        public override ValueTask<IReadOnlyList<FreeSlate.Mashup.MashupFile>> ReadFolder(string path, CancellationToken cancel) =>
+            new([.. All.Where(f => f.Key.StartsWith(path + "\\", StringComparison.Ordinal)).Select(f => new FreeSlate.Mashup.MashupFile(f.Key) { Size = f.Value.Length })]);
     }
 
     /// <summary>Files that come late.</summary>

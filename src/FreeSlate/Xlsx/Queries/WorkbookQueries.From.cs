@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.IO.Compression;
 using System.Text;
 using FreeSlate.Mashup;
 using FreeSlate.Mashup.Syntax;
@@ -63,13 +64,19 @@ public sealed partial class WorkbookQueries
         {
             throw new InvalidOperationException($"The file {path} cannot be read. {error.Message}", error);
         }
+        var (file, looks) = Parted($"File.Contents({MWriter.TextText(path)})", bytes, delimiter, codePage);
+        return await Asked(name ?? Usable(NameOf(path)), file, null, hasHeaders, looks, cancel).ConfigureAwait(true);
+    }
+
+    /// <summary>The step that reads a file of texts, and whether it can have a row of names.</summary>
+    static (string Step, bool Looks) Parted(string file, byte[] bytes, string? delimiter, int? codePage)
+    {
         var code = codePage ?? CodeOf(bytes);
         var start = Start(bytes, code);
         delimiter ??= DelimiterOf(start);
         var columns = Math.Max(1, start.Take(200).Select(l => Parts(l, delimiter)).DefaultIfEmpty(1).Max());
         var quotes = start.Take(200).Any(l => l.Count(c => c == '"') % 2 != 0) ? "Csv" : "None";
-        var file = $"Csv.Document(File.Contents({MWriter.TextText(path)}),[Delimiter={MWriter.TextText(delimiter)}, Columns={Said(columns)}, Encoding={Said(code)}, QuoteStyle=QuoteStyle.{quotes}])";
-        return await Asked(name ?? Usable(NameOf(path)), file, null, hasHeaders, delimiter.Length > 0 && start.Count > 1, cancel).ConfigureAwait(true);
+        return ($"Csv.Document({file},[Delimiter={MWriter.TextText(delimiter)}, Columns={Said(columns)}, Encoding={Said(code)}, QuoteStyle=QuoteStyle.{quotes}])", delimiter.Length > 0 && start.Count > 1);
     }
 
     /// <summary>Does what <see cref="AddFromTextAsync"/> does and waits for it.</summary>
@@ -100,6 +107,28 @@ public sealed partial class WorkbookQueries
     /// <summary>Does what <see cref="AddFromWorkbookAsync"/> does and waits for it.</summary>
     public Query AddFromWorkbook(string path, string? item, string kind = "Sheet", string? name = null, bool hasHeaders = true) => Refreshing.Wait(() => AddFromWorkbookAsync(path, item, kind, name, hasHeaders));
 
+    /// <summary>
+    /// Makes a query of a page of a PDF or of a table on it ("From PDF"): the file, the step into it, its first row as names of
+    /// the columns where it looks like that, and the types.
+    /// </summary>
+    /// <param name="path">The path of the file.</param>
+    /// <param name="item">What the column Id of the list says: "Table001" or "Page001"; null for the list, with which the query ends then.</param>
+    /// <param name="name">The name of the query; null for that of the item.</param>
+    /// <param name="hasHeaders">Whether the first row holds names; null for what it looks like, as with texts.</param>
+    /// <param name="cancel">Ends it: nothing is changed then.</param>
+    public Task<Query> AddFromPdfAsync(string path, string? item, string? name = null, bool? hasHeaders = null, CancellationToken cancel = default)
+    {
+        ArgumentException.ThrowIfNullOrEmpty(path);
+        if (name != null)
+            Check(name);
+        var file = $"Pdf.Tables(File.Contents({MWriter.TextText(path)}), [Implementation=\"1.3\"])";
+        return item == null ? Task.FromResult(Written(name ?? Usable(NameOf(path)), file, null))
+            : Asked(name ?? Usable(item), file, (item, $"{{[Id={MWriter.TextText(item)}]}}[Data]"), hasHeaders, true, cancel);
+    }
+
+    /// <summary>Does what <see cref="AddFromPdfAsync"/> does and waits for it.</summary>
+    public Query AddFromPdf(string path, string? item, string? name = null, bool? hasHeaders = null) => Refreshing.Wait(() => AddFromPdfAsync(path, item, name, hasHeaders));
+
     /// <summary>Makes a query with the files of a folder and the folders in it ("From Folder"): a row for each with its content, name and dates.</summary>
     /// <param name="path">The path of the folder.</param>
     /// <param name="name">The name of the query; null for that of the folder.</param>
@@ -108,6 +137,40 @@ public sealed partial class WorkbookQueries
         ArgumentException.ThrowIfNullOrEmpty(path);
         var folder = path.TrimEnd('\\', '/');
         return Written(name ?? Usable(folder[(folder.LastIndexOfAny(['\\', '/']) + 1)..]), $"Folder.Files({MWriter.TextText(path)})", null);
+    }
+
+    /// <summary>
+    /// Makes a query of texts somebody types ("Enter Data"): the formula holds them, and the columns get the types they look like.
+    /// </summary>
+    /// <param name="columns">The names of the columns.</param>
+    /// <param name="rows">The rows, each with a text or null for every column.</param>
+    /// <param name="name">The name of the query; null for "Table", with a number where it is taken.</param>
+    public Query AddFromValues(IReadOnlyList<string> columns, IReadOnlyList<IReadOnlyList<string?>> rows, string? name = null)
+    {
+        ArgumentNullException.ThrowIfNull(columns);
+        ArgumentNullException.ThrowIfNull(rows);
+        if (columns.Count == 0 || columns.Distinct(StringComparer.Ordinal).Count() != columns.Count)
+            throw new ArgumentException("The columns need names, each another.", nameof(columns));
+        if (rows.FirstOrDefault(r => r.Count != columns.Count) is { } other)
+            throw new ArgumentException($"A row has {Said(other.Count)} values and not {Said(columns.Count)}.", nameof(rows));
+        // The rows as JSON, packed, as the editor writes them, which can open its dialog with them again.
+        var said = new StringBuilder("[").AppendJoin(',', rows.Select(r => $"[{string.Join(',', r.Select(Quoted))}]")).Append(']');
+        var packed = new MemoryStream();
+        using (var deflate = new DeflateStream(packed, CompressionLevel.Optimal, leaveOpen: true))
+            deflate.Write(Encoding.UTF8.GetBytes(said.ToString()));
+        var kinds = string.Join(", ", columns.Select(c => $"{MashupNames.Text(c)} = _t"));
+        return Begun(name ?? Numbered(book.Culture.Language.Name == "de" ? "Tabelle" : "Table"),
+            $"Table.FromRows(Json.Document(Binary.Decompress(Binary.FromText(\"{Convert.ToBase64String(packed.GetBuffer(), 0, (int)packed.Length)}\", BinaryEncoding.Base64), Compression.Deflate)), let _t = ((type nullable text) meta [Serialized.Text = true]) in type table [{kinds}])", null);
+
+        static string Quoted(string? text)
+        {
+            if (text == null)
+                return "null";
+            var made = new StringBuilder("\"");
+            foreach (var c in text)
+                _ = c is '"' or '\\' ? made.Append('\\').Append(c) : c < ' ' ? made.Append(CultureInfo.InvariantCulture, $"\\u{(int)c:x4}") : made.Append(c);
+            return made.Append('"').ToString();
+        }
     }
 
     /// <summary>Makes a query that goes on where another ends ("Reference").</summary>
@@ -150,7 +213,9 @@ public sealed partial class WorkbookQueries
     /// <summary>A query with the steps that follow the source: headers and types, as far as the source gives a table now.</summary>
     /// <param name="hasHeaders">Whether the first row holds the names; null for what it looks like.</param>
     /// <param name="looks">Whether it can look like that at all.</param>
-    async Task<Query> Asked(string name, string source, (string, string)? next, bool? hasHeaders, bool looks, CancellationToken cancel)
+    /// <param name="cancel">Ends it: the query is not there then.</param>
+    /// <param name="types">Whether a step gives the columns the types their values have.</param>
+    async Task<Query> Asked(string name, string source, (string, string)? next, bool? hasHeaders, bool looks, CancellationToken cancel, bool types = true)
     {
         Check(name);
         var query = Written(name, source, next);
@@ -165,7 +230,8 @@ public sealed partial class WorkbookQueries
                 editor.PromoteHeaders(detectTypes: false);
                 await editor.LookAsync(null, cancel).ConfigureAwait(true);
             }
-            editor.AddTypes();
+            if (types)
+                editor.AddTypes();
             return query;
         }
         catch (OperationCanceledException)

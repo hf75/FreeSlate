@@ -717,6 +717,21 @@ foreach (var file in doc.Attachments)
 * For `ETSI.RFC3161`, inspect `ImprintMatches` and `ImprintAlgorithm`. An imprint can use a different digest from the enclosing CMS. `SignatureTimestamps` contains independent checks over the signature octets. `TimestampUtc` and `TimestampPolicy` are claims. `VerifySignatureHistory` checks the historical evidence using an explicit trust policy.
 * The reader checks supported signing certificate identifiers and [CMSAlgorithmProtection](https://www.rfc-editor.org/rfc/rfc6211) attributes. `DocumentSecurityStore` lists validation material with revision and object identities. `LegalAttestation` compares the author's declared counts with the selected save.
 
+### Tables
+
+`FindTables` puts the texts of the pages in rows and columns and finds the tables among them, with lines round their cells or
+without. It goes by where texts and lines stand, needs no tags, and joins a table that goes on over several pages. Queries
+in workbooks use it for `Pdf.Tables`.
+
+```cs
+foreach (var table in doc.FindTables(new() { FirstPage = 2, LastPage = 5 }).Where(t => !t.IsPage))
+    foreach (var row in table.Rows)
+        Console.WriteLine(string.Join(" | ", row));
+```
+
+* For each page there is one with all of its texts (`IsPage`, `Page002`) and then those of its tables (`Table001`), whose `Name` tells their pages. A cell between lines that holds nothing is an empty text; null stands where nothing is.
+* The rules were measured with Excel, which finds the same in 561 of 599 files made for that and, table by table, in most documents of Word, Excel and other programs. Pictures are written as `[image]`, raised and lowered letters as `^{1}` and `_{2}`. Text in pictures is not read.
+
 ## Implementation and sources
 
 * [PDF specification archive](https://pdfa.org/resource/pdf-specification-archive/) including [Adobe's copy of PDF 1.7](https://opensource.adobe.com/dc-acrobat-sdk-docs/standards/pdfstandards/pdf/PDF32000_2008.pdf), [ISO 32000-2:2020](https://pdfa.org/sponsored-standards/) and [approved errata](https://pdf-issues.pdfa.org/32000-2-2020/).

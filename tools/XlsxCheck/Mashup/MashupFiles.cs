@@ -35,6 +35,7 @@ static class MashupFiles
         Names().Save(Path.Combine(Folder, "names.xlsx"));
         Sizes(Path.Combine(Folder, "sizes.xlsx"));
         More().Save(Path.Combine(Folder, "more.xlsx"));
+        MashupPdfs.Make(Folder);
         var inner = Directory.CreateDirectory(Path.Combine(Folder, "folder", "inner")).FullName;
         File.WriteAllText(Path.Combine(Folder, "folder", "one.txt"), "one\r\ntwo\r\n", new UTF8Encoding(false));
         File.WriteAllText(Path.Combine(Folder, "folder", "Two.CSV"), "a,b\r\n1,2\r\n3,4\r\n", new UTF8Encoding(false));

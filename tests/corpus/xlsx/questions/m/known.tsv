@@ -99,13 +99,6 @@ sources-others.txt	SqlExpression.ToExpression("select a from n", [n = n])	Excel 
 sources-others.txt	SqlExpression.ToExpression("select a from n", [n = SqlExpression.SchemaFrom(n)])	Excel numbers the names of the steps on and on, and names what has no name by chance; the engine begins with 1 and names it after the statement
 sources-others.txt	SqlExpression.ToExpression("select a, b from n where a > 1 order by b", [n = n])	Excel numbers the names of the steps on and on, and names what has no name by chance; the engine begins with 1 and names it after the statement
 sources-others.txt	SqlExpression.ToExpression("select b, sum(a) as s from n group by b", [n = n])	Excel numbers the names of the steps on and on, and names what has no name by chance; the engine begins with 1 and names it after the statement
-sources-others.txt	Pdf.Tables(#binary({}))	Pdf.Tables is not there yet
-sources-others.txt	Pdf.Tables(#binary({1, 2, 3}))	Pdf.Tables is not there yet
-sources-others.txt	Pdf.Tables(#binary({}), [Other = 1])	Pdf.Tables is not there yet
-sources-others.txt	Pdf.Tables(#binary({}), [Implementation = "9"])	Pdf.Tables is not there yet
-sources-others.txt	Pdf.Tables(#binary({}), [StartPage = 0])	Pdf.Tables is not there yet
-sources-others.txt	Pdf.Tables(#binary({}), [StartPage = 2, EndPage = 1])	Pdf.Tables is not there yet
-sources-others.txt	Pdf.Tables(#binary({}), [MultiPageTables = 1])	Pdf.Tables is not there yet
 sources-others.txt	Progress.DataSourceProgress()	Excel tells of the source it read for the question before
 sources-web.txt	Lines.FromBinary(Web.Contents("%WEB%/answer?latin=%C3%A4&type=text/plain;%20charset=iso-8859-1"))	a character cut off at the end is dropped by Excel when it reads lines
 sources-web.txt	got("/answer?text=a", [Query = null, RelativePath = null, Headers = null, Timeout = null, IsRetry = null, ManualStatusHandling = null, ExcludedFromCacheKey = null, Content = null])	Excel refuses null for one of the lists among the options

@@ -193,8 +193,10 @@ query.Steps["Kept"].Formula = "Table.SelectRows(Source, each [Count] < 10)";
 Console.WriteLine($"{table.Refresh().Rows}: {orders["D2"].Text}");  // 1: Ink
 ```
 
-`Edit` writes steps as Excel's editor does, and a preview shows them before anything is loaded: its columns with their
-profiles, its first rows, and what is wrong in a cell.
+The first steps are written as "Get Data" does it: `AddFromTable`, `AddFromName`, `AddFromText`, `AddFromWorkbook`,
+`AddFromPdf` for a table or page of a PDF, `AddFromFolder` for a list of files, `AddFromFiles` for all of them in one table
+("Combine Files"), and `AddFromValues` for what somebody types. `Edit` writes further steps as Excel's editor does, and a
+preview shows them before anything is loaded: its columns with their profiles, its first rows, and what is wrong in a cell.
 
 ```csharp
 var shop = book.AddSheet("Shop");
@@ -361,8 +363,9 @@ Excel was asked 98,000 questions about the macro language, the dialogs, its obje
 - Macro sheets: the commands of charts, pivot tables, menus and toolbars, `DIALOG.BOX`, and commands that open a dialog
   (`FORMULA.FIND?`). `CALL`, `REGISTER`, DDE, files opened by `FOPEN`, mail and printing are always refused.
 - Dialogs: controls that are not Microsoft's own.
-- Queries: `Pdf.Tables`; nothing is handed to a server to calculate, all steps run here. The commands "Combine Files", "Column
-  From Examples", "Enter Data" and fuzzy matching. SQL over tables of the workbook has no `EXISTS`, `EXCEPT` and `INTERSECT`.
+- Queries: nothing is handed to a server to calculate, all steps run here. The command "Column From Examples". `Pdf.Tables`
+  finds the tables of most files as Excel does; where texts stand without lines round them, in forms and in charts, some
+  columns and rows are divided otherwise.
 - Data models: calculation groups, the functions for weeks that need a calendar of the model, pictures of key figures, sets
   that hold measures, tables a connection without a query fills.
 - Databases, services on the web and Python are asked through the program around the engine only.
