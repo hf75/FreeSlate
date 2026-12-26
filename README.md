@@ -177,12 +177,7 @@ engine comes along), else to `src/FreeSlate/FreeSlate.csproj`.
 dotnet add reference ../FreeSlate/src/FreeSlate.Skia/FreeSlate.Skia.csproj
 ```
 
-On Linux your program also needs HarfBuzz's native library, which does not come along by itself yet, and Skia needs the
-system's `libfontconfig1`, which small container images lack:
-
-```sh
-dotnet add package HarfBuzzSharp.NativeAssets.Linux --version 14.2.1.301
-```
+On Linux, Skia needs the system's `libfontconfig1`, which small container images lack.
 
 ### Fonts
 
@@ -203,6 +198,7 @@ using FreeSlate.Fonts;
 // First the folders of installed fonts, which a browser finds by their names, then those whose fonts go into the HTML.
 var fonts = new FontLocator(["/usr/share/fonts"], ["fonts"]);
 DocxConverter.ToFile("report.docx", "report.html", fonts: fonts);
+XlsxConverter.ToFile("book.xlsx", "book.html", fonts: fonts);
 ```
 
 ### Converting a presentation
@@ -578,14 +574,12 @@ downloaded on demand and stay out of git.
 - Slides and pages look like Office's where the fonts they use are available: installed, embedded in the document,
   or in Office's cloud font cache. Elsewhere metric twins keep the lines and pages, in letters of slightly other shapes
   (see [Fonts](#fonts)); text in a font without a twin is set in a substitute with different metrics.
-- Workbooks, and the labels of charts in pictures and PDF files, are set in installed fonts only, not yet in those given
-  as `fonts`.
 - Everything is measured on Windows and against Office for Windows (Microsoft 365); other versions differ in details.
 - Word documents are laid out as pages, as Word prints them; FreeSlate does not reflow them to the window.
 - A few rare cases still differ visibly, among them pies whose outside labels make PowerPoint shrink them, the axis
   intervals of some radar charts, text on circular WordArt paths, ActiveX controls, modern oblique 3D cameras with a
-  rotation of their own, effects given to a group of shapes as a whole, and some of the places where Word divides a word at
-  a line's end. The feature catalogs list the known deviations per feature.
+  rotation of their own, and some of the places where Word divides a word at a line's end. The feature catalogs list the
+  known deviations per feature.
 - On slides, text, paragraphs and their formatting, shapes and slides can be changed. Not yet: masters and layouts, the
   text of charts and SmartArt, notes, comments, the rows and columns of tables, pictures, bullets and animations.
 - In Word documents, what fields compute is not typed into; page numbers and references are worked out anew, but not which
