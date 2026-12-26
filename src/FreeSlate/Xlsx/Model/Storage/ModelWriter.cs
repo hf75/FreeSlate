@@ -141,11 +141,16 @@ sealed partial class ModelWriter
         else
             measureGroup = new WrittenDefinition((BackupGroup.MeasureGroup, "MeasureGroup"), Definitions.MeasureGroup(database, id, table.Name, CountName(table.Name), asked, now), $"{cube.Folder}\\{id}.0.det.xml", $"{cube.Folder}\\{id}.0.det");
         if (before is { Partition: { } source, PartitionGroup: { } part })
+        {
             partition = new WrittenDefinition(part, source, "Partition");
+            // Another statement; the same one stays as it was written.
+            if (table.IsOutside && partition.Object.Child("Source") is { } binding && binding.Text("QueryDefinition").Trim() != table.Command)
+                binding.Put("QueryDefinition", table.Command);
+        }
         else
         {
             var definition = Definitions.Partition(database, id, table.Name, now);
-            partition = new WrittenDefinition((BackupGroup.Partition, "Partition"), asked ? definition.Asking(Reach(table), table.Source!) : definition, $"{measureGroup.Folder}\\{id}.1.prt.xml", $"{measureGroup.Folder}\\{id}.0.prt");
+            partition = new WrittenDefinition((BackupGroup.Partition, "Partition"), asked ? definition.Asking(Reach(table), table.Asked!) : definition, $"{measureGroup.Folder}\\{id}.1.prt.xml", $"{measureGroup.Folder}\\{id}.0.prt");
         }
 
         var result = new WrittenTable
@@ -212,7 +217,7 @@ sealed partial class ModelWriter
         foreach (var group in stored?.Backup.Groups ?? [])
         {
             if (group.Kind == BackupGroup.DataSource && IsUsed(group))
-                yield return group;
+                yield return Renewed(group);
         }
         foreach (var source in sources)
             yield return source.ToGroup([]);

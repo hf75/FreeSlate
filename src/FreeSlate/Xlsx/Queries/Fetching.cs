@@ -120,6 +120,29 @@ static class Fetching
         }
     }
 
+    /// <summary>Asks for the rows of a table of the data model that comes from outside of the workbook.</summary>
+    /// <param name="connection">The connection that fills it; null where the workbook has none of the name.</param>
+    public static async Task<Fetched> Fetch(Model.ModelTable table, WorkbookConnection? connection, CancellationToken cancel)
+    {
+        var book = table.Model.Book!;
+        try
+        {
+            var reached = table.Reached ?? throw new InvalidOperationException($"The data model does not tell how the source of the table {table.Name} is reached.");
+            var name = table.InSource;
+            var request = new ConnectionRequest(connection, reached, name?.Asked ?? table.Command ?? "", []) { CommandKind = name == null ? CommandKind.Sql : CommandKind.Table };
+            foreach (var source in book.Connections.Sources)
+            {
+                if (await source.Read(request, cancel).ConfigureAwait(true) is { } given)
+                    return new Fetched { Workbook = book, Connection = connection, Table = new SourceTable(given.Columns, given.Rows.ToList()) { References = given.References }, Time = Now(book) };
+            }
+            throw new InvalidOperationException($"No source of Workbook.Connections.Sources answers for the connection {connection?.Name ?? table.Connection}.");
+        }
+        catch (Exception e) when (!Cancelled(e, cancel))
+        {
+            return new Fetched { Workbook = book, Connection = connection, Error = e.Message, Time = Now(book) };
+        }
+    }
+
     static bool Cancelled(Exception e, CancellationToken cancel) => e is OperationCanceledException && cancel.IsCancellationRequested;
 
     internal static DateTime Now(Workbook book) => (book.Clock?.Invoke() ?? DateTime.Now).ToUniversalTime();
@@ -137,7 +160,7 @@ static class Fetching
         var address = connection.FullConnectionString;
         if (web != null)
             address = Placed(address, values);
-        var request = new ConnectionRequest(connection, address, web?.Post is { } post ? Placed(post, values) : connection.Command, [.. values.Select(v => v.Value)]);
+        var request = new ConnectionRequest(connection, address, web?.Post is { } post ? Placed(post, values) : connection.Command, [.. values.Select(v => v.Value)]) { CommandKind = connection.CommandKind };
         if (kind == ConnectionKind.XmlMap)
         {
             foreach (var source in book.Connections.Sources)

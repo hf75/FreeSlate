@@ -1,6 +1,7 @@
 using System.Buffers.Binary;
 using System.Numerics;
 using System.Security.Cryptography;
+using System.Text;
 
 namespace FreeSlate.Xlsx.Model.Storage;
 
@@ -17,6 +18,41 @@ static class ModelKey
     static readonly Guid Mark = new("5d21bc98-8d2d-4ee6-a8e5-d038aac94441");
 
     const int HeaderSize = 48, KeySize = 24, PaddedSize = 64, BlobSize = 12 + PaddedSize + 4, MarkSize = 16;
+
+    /// <summary>What stands before and behind a text that is locked.</summary>
+    const string Locked = "[EncryptedDataStart]", End = "[EncryptedDataEnd]";
+
+    /// <summary>The bytes before what is locked, which say how, and those of the salt in it.</summary>
+    const int LockedHeaderSize = 8, SaltSize = 8;
+
+    /// <summary>
+    /// Reads a text the database has locked: UTF-16 with a zero behind it, a salt of eight bytes before it, all in triple DES by blocks. (Found with workbooks
+    /// Excel made for this.) A text that is not locked is given as it is.
+    /// </summary>
+    /// <param name="file">The file with the key.</param>
+    /// <returns>Null where the text or the key is damaged, or the platform has no triple DES, as a browser.</returns>
+    public static string? Open(string text, ReadOnlySpan<byte> file)
+    {
+        if (!text.StartsWith(Locked, StringComparison.Ordinal) || !text.EndsWith(End, StringComparison.Ordinal))
+            return text;
+        var size = file.Length < HeaderSize ? 0 : BinaryPrimitives.ReadInt32LittleEndian(file[(MarkSize + 4)..]);
+        if (size is < MarkSize or > 255 || file.Length < size + 12 + PaddedSize || BinaryPrimitives.ReadInt32LittleEndian(file[(size + 4)..]) != 0x6603)
+            return null;
+        var key = file.Slice(size + 12, KeySize).ToArray();
+        Array.Reverse(key);
+        try
+        {
+            var bytes = Convert.FromBase64String(text[Locked.Length..^End.Length]);
+            using var des = TripleDES.Create();
+            des.Key = key;
+            var plain = des.DecryptCbc(bytes.AsSpan(LockedHeaderSize), stackalloc byte[8]);
+            return Encoding.Unicode.GetString(plain.AsSpan(SaltSize)).TrimEnd('\0');
+        }
+        catch (Exception e) when (e is CryptographicException or FormatException or ArgumentException or PlatformNotSupportedException)
+        {
+            return null;
+        }
+    }
 
     /// <summary>The file of a new key for triple DES.</summary>
     public static byte[] Create()

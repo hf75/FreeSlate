@@ -16,13 +16,15 @@ sealed class ModelObject(Workbook book) : BookPart(book)
         t.Get("ModelMeasures As ModelMeasures", o => new ModelMeasuresObject(o));
         // A workbook gets the connection with its first table.
         t.Get("DataModelConnection As WorkbookConnection", o => o.Book.Connections[ModelParts.ModelConnection] is { } connection ? new ConnectionObject(connection) : throw ExcelErrors.CannotGet("DataModelConnection", "Model"));
-        t.Method("Refresh", (o, _) => { o.Refresh(null); });
+        t.Method("Refresh", (o, _) => o.RefreshAsync(null));
         t.Method("Initialize", _ => { });
         t.Harmless("Initialize");
         t.Method("CreateModelWorkbookConnection(ModelTable) As WorkbookConnection", (o, a) =>
             (a[0].AsObject is ModelTableObject given ? given.Table : o.Book.Model[a[0].ToText()] ?? throw ExcelErrors.OutOfRange()) is var table && table.Connection is { } name && o.Book.Connections[name] is { } connection
                 ? new ConnectionObject(connection) : throw ExcelErrors.MethodFailed("CreateModelWorkbookConnection", "Model"));
-        t.Unsupported("AddConnection(ConnectionToDataSource As WorkbookConnection) As WorkbookConnection", "a table of a database is loaded into the model by the program (QueryLoading), not by macros");
+        // The model gets a connection of its own, and the one given stays as it is (measured).
+        t.Method("AddConnection(ConnectionToDataSource As WorkbookConnection) As WorkbookConnection", async (o, a) => a[0].AsObject is ConnectionObject { Connection: { } given } && given.Workbook == o.Book
+            ? new ConnectionObject(await o.LoadAsync(() => given.Query is { } query ? query.LoadAsync(LoadPlace.Model) : ModelLoading.Load(given, isRelated: false, isCopied: true, null, default))) : throw ExcelErrors.Failed());
         foreach (var kind in ModelFormatObject.Kinds)
             t.Get(kind.Signature, (o, a) => ModelFormatObject.Make(o, kind.Name, a));
         t.Inherits(Shared);
@@ -30,14 +32,36 @@ sealed class ModelObject(Workbook book) : BookPart(book)
 
     public override VbaType Type => Described;
 
-    /// <summary>Reads tables of the model anew; all of the sheets without one named.</summary>
-    public void Refresh(ModelTable? table)
+    /// <summary>Reads the tables of the model anew, or one of them, from where they come.</summary>
+    public async ValueTask RefreshAsync(ModelTable? table)
     {
-        Excel.Settle(Book);
-        Book.Model.Refresh();
-        Excel.Pend(Book);
-        // What pivot tables show of it is another matter: they are refreshed on their own.
-        _ = table;
+        var through = Book.Connections[table?.Connection ?? ModelParts.ModelConnection];
+        if (through == null || table is { SourceKind: ModelSourceKind.Worksheet })
+        {
+            Excel.Settle(Book);
+            Book.Model.Refresh();
+            Excel.Pend(Book);
+        }
+        else
+            await HostSource.RefreshAsync(Excel, Book, () => through.RefreshAsync());
+    }
+
+    /// <summary>Loads what a connection gives into the model, and gives the connection that fills it from then on.</summary>
+    public async ValueTask<WorkbookConnection> LoadAsync(Func<Task<RefreshResult>> load)
+    {
+        RefreshResult? made = null;
+        await HostSource.RefreshAsync(Excel, Book, async () =>
+        {
+            try
+            {
+                return [made = await load()];
+            }
+            catch (Exception e) when (e is InvalidOperationException or NotSupportedException)
+            {
+                throw ExcelErrors.Failed(e.Message);
+            }
+        });
+        return made!.Connection!;
     }
 }
 
@@ -95,12 +119,12 @@ sealed class ModelTableObject(ModelObject model, ModelTable table) : ModelPart(m
     public static readonly VbaType Described = VbaType.Of<ModelTableObject>("ModelTable", t =>
     {
         t.Get("Name As String", o => o.Table.Name);
-        // What a database calls it; a table of a sheet has none (measured).
-        t.Get("SourceName As String", o => o.Table.SourceKind == ModelSourceKind.Worksheet ? "" : o.Table.Source ?? "");
+        // What a database calls it, for the rows of a statement the table's own name; a table of a sheet has none (measured).
+        t.Get("SourceName As String", o => o.Table.SourceKind == ModelSourceKind.Worksheet ? "" : o.Table.IsOutside && o.Table.InSource == null ? o.Table.Name : o.Table.Source ?? "");
         t.Get("RecordCount As Long", o => o.Table.Rows);
         t.Get("ModelTableColumns As ModelTableColumns", o => new ModelColumnsObject(o));
         t.Get("SourceWorkbookConnection As WorkbookConnection", o => o.Table.Connection is { } name && o.Book.Connections[name] is { } connection ? new ConnectionObject(connection) : VbaValue.Nothing);
-        t.Method("Refresh", (o, _) => { o.Model.Refresh(o.Table); });
+        t.Method("Refresh", (o, _) => o.Model.RefreshAsync(o.Table));
         t.Method("Dummy1(NewName As String)", _ => { });
         t.Hide("Dummy1");
         t.Harmless("Dummy1");

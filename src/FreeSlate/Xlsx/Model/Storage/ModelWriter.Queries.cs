@@ -10,8 +10,8 @@ sealed partial class ModelWriter
     /// <summary>For new tables of queries the objects that say how the queries are reached.</summary>
     readonly List<WrittenDefinition> sources = [];
 
-    /// <summary>Whether the rows of a new table are to come from a query. Of other sources outside of the workbook too little is known to ask them.</summary>
-    static bool IsQuery(ModelTable table) => table is { SourceKind: ModelSourceKind.Query, Source.Length: > 0 };
+    /// <summary>Whether the engine behind Excel is to ask for the rows of a new table: a query, or a source outside of the workbook the model knows how to reach.</summary>
+    static bool IsQuery(ModelTable table) => table.Asked != null && (table.SourceKind == ModelSourceKind.Query || table.Reached != null);
 
     /// <summary>Whether the engine asks for the rows a definition stands for.</summary>
     static bool IsQuery(WrittenDefinition partition) => partition.Object.Child("Source").TypeOf() == "QueryBinding";
@@ -20,11 +20,24 @@ sealed partial class ModelWriter
     string Reach(ModelTable table)
     {
         var id = table.DataSourceId ??= Guid.NewGuid().ToString("D");
+        // Several tables of a database are reached in one way.
+        if (sources.Exists(s => s.Object.Text("ID") == id) || Others(BackupGroup.DataSource).Any(g => g.Id == id))
+            return id;
         // Brackets do not belong into the name of such an object (measured: "Query - Data (1)" is "Query - Data  1").
         var name = string.Concat((table.Connection is { Length: > 0 } known ? known : ModelParts.QueryConnection(table.Source!)).Select(c => "()[]{}<>/\\:*?|\"".Contains(c) ? ' ' : c)).Trim();
-        sources.Add(new WrittenDefinition((BackupGroup.DataSource, "DataSource"), Definitions.DataSource(database, id, name, ModelParts.ConnectionString(table.Source!), now),
+        sources.Add(new WrittenDefinition((BackupGroup.DataSource, "DataSource"), Definitions.DataSource(database, id, name, table.SourceKind == ModelSourceKind.Query ? ModelParts.ConnectionString(table.Source!) : table.Reached!, now),
             $"{owner.Folder}\\{id}.0.ds.xml", $"{owner.Folder}\\{id}.0.ds"));
         return id;
+    }
+
+    /// <summary>The object that says how a source is reached, as the model has it now.</summary>
+    BackupGroup Renewed(BackupGroup source)
+    {
+        if (model.Tables.FirstOrDefault(t => t.DataSourceId == source.Id && t.IsOutside)?.Reached is not { } reached || reached == stored!.Reached.GetValueOrDefault(source.Id))
+            return source;
+        var definition = new WrittenDefinition(source, DefinitionText.Read(source.Files.Find(WrittenDefinition.IsDefinition)!), "DataSource");
+        definition.Object.Put("ConnectionString", reached);
+        return definition.ToGroup();
     }
 
     /// <summary>The table and the column a query gives for a column of a model; null for a column whose values no query gives.</summary>
@@ -80,8 +93,11 @@ sealed partial class ModelWriter
             {
                 if (table.Stored != null)
                     continue;
-                list.Add(element = Definitions.ViewTable(table.Id, table.Table.Name, SourceOf(table) == main ? null : SourceOf(table), table.Table.Source!));
+                var called = table.Table.SourceKind == ModelSourceKind.Query ? table.Table.Source : table.Table.InSource?.Last;
+                list.Add(element = Definitions.ViewTable(table.Id, table.Table.Name, SourceOf(table) == main ? null : SourceOf(table), table.Table.Asked!, called, table.Table.InSource != null ? "Table" : "View"));
             }
+            else if (table.Table.IsOutside)
+                Definitions.Ask(element, table.Table.Command);
             if (Definitions.Columns(element) is not { } columns)
                 continue;
             var known = columns.Elements().Select(Definitions.ViewName).ToHashSet(StringComparer.Ordinal);

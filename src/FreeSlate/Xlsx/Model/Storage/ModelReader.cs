@@ -23,6 +23,13 @@ static class ModelReader
         var language = Number(DefinitionText.Object(database, "Database").Text("Language"));
         var model = new DataModel { Language = language > 0 ? language : backup.Language, Stored = stored };
 
+        var key = groups[BackupGroup.Database].SelectMany(g => g.Files).FirstOrDefault(f => f.Name.EndsWith(ModelKey.FileName, StringComparison.OrdinalIgnoreCase))?.Bytes() ?? [];
+        foreach (var source in groups[BackupGroup.DataSource])
+        {
+            if (source.Files.Exists(WrittenDefinition.IsDefinition) && ModelKey.Open(DefinitionText.Object(Definition(source), "DataSource").Text("ConnectionString"), key) is { Length: > 0 } reached)
+                stored.Reached[source.Id] = reached;
+        }
+
         // The cube tells the order of the tables, their names, and what of them field lists show.
         var shown = DefinitionText.Object(cube, "Cube").Items("Dimensions").ToList();
         foreach (var dimension in shown)
@@ -71,7 +78,9 @@ static class ModelReader
             {
                 table.SourceKind = ModelSourceKind.External;
                 table.DataSourceId = source.Text("DataSourceID");
-                table.Source = Queried(source.Text("QueryDefinition"));
+                table.Command = source.Text("QueryDefinition").Trim();
+                table.Source = Queries.SourceName.Of(table.Command)?.Plain ?? table.Command;
+                table.Reached = stored.Reached.GetValueOrDefault(table.DataSourceId);
             }
             ReadColumns(storage, dimension, shownAs);
             ReadHierarchies(storage, dimension, shownAs);
@@ -181,17 +190,6 @@ static class ModelReader
                 }
             }
         }
-    }
-
-    /// <summary>What a query of a whole table asks for: Types in "SELECT [Types].* FROM [Types]", as Excel writes it for its own queries; any other query as it is.</summary>
-    static string Queried(string query)
-    {
-        var words = query.Trim();
-        var from = words.LastIndexOf(" FROM [", StringComparison.OrdinalIgnoreCase);
-        if (from < 0 || words[^1] != ']')
-            return words;
-        var name = words[(from + 6)..];
-        return words[..from].TrimEnd() == $"SELECT {name}.*" ? name[1..^1].Replace("]]", "]") : words;
     }
 
     /// <summary>The document that defines the object of a group: its first file.</summary>

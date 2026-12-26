@@ -37,7 +37,7 @@ public sealed partial class Workbook
         // The tables of the data model: all, or those of the connections asked for.
         List<Xlsx.Model.ModelTable> modeled = [];
         if (HasModel)
-            modeled = [.. (options?.Which is { } which ? Connections.Where(which).SelectMany(ModelLoading.Tables) : Model.Tables.Where(t => t.SourceKind is Xlsx.Model.ModelSourceKind.Worksheet or Xlsx.Model.ModelSourceKind.Query)).Distinct()];
+            modeled = [.. (options?.Which is { } which ? Connections.Where(which).SelectMany(ModelLoading.Tables) : Model.Tables.Where(t => ModelLoading.CanFill(t) && Connections[t.Connection ?? ""]?.RefreshWithAll != false)).Distinct()];
         var rows = await ModelLoading.Fetch(this, modeled, options, said, cancel).ConfigureAwait(true);
         cancel.ThrowIfCancellationRequested();
         if (options?.Step is { } step)

@@ -9,6 +9,12 @@ namespace FreeSlate.Xlsx.Queries;
 /// <param name="Parameters">The values of the command's parameters, in their order.</param>
 public sealed record ConnectionRequest(WorkbookConnection? Connection, string ConnectionString, string Command, IReadOnlyList<CellValue> Parameters)
 {
+    /// <summary>
+    /// What <see cref="Command"/> is, a statement or the name of a table, with that of its schema before it in quotation marks ("dbo"."Orders"). A connection
+    /// that names several tables for the data model asks for them one by one.
+    /// </summary>
+    public CommandKind CommandKind { get; init; } = CommandKind.Sql;
+
     /// <summary>The function by which a query's formula asks, "File.Contents", "Web.Contents", "Sql.Database", or a cell's, "WEBSERVICE"; null where a connection does.</summary>
     public string? Function { get; init; }
 

@@ -30,6 +30,12 @@ public sealed record SourceColumn(string Name, SourceType Type = SourceType.Any)
     internal byte? Code { get; init; }
 }
 
+/// <summary>A column of a table from outside that holds keys of another table there.</summary>
+/// <param name="Column">The column with the keys.</param>
+/// <param name="Table">The name of the other table, as the connection's command names it.</param>
+/// <param name="Key">The column there whose values are unique.</param>
+public sealed record SourceReference(string Column, string Table, string Key);
+
 /// <summary>An error in place of a value of a table from outside: its cell stays empty, and the rows with errors are counted.</summary>
 public sealed record SourceError(string Message);
 
@@ -48,6 +54,12 @@ public sealed class SourceTable(IReadOnlyList<SourceColumn> columns, IEnumerable
 
     /// <summary>What kind of value the table was made of, where a query gave no table but, say, a number.</summary>
     public QueryResult Result { get; init; } = QueryResult.Table;
+
+    /// <summary>
+    /// The columns by which its rows belong to those of other tables of the same source, as a database's foreign keys say. Tables that are loaded into the
+    /// data model together are related by them, where that is wanted (<see cref="LoadPlace.RelatedModel"/>).
+    /// </summary>
+    public IReadOnlyList<SourceReference> References { get; init; } = [];
 }
 
 /// <summary>What calculates the queries of a workbook.</summary>

@@ -63,9 +63,11 @@ static class ModelParts
                 continue;
             if (KindOf(connection) != Worksheet)
             {
-                // Excel calls the connections of its queries "Query - Sales", in the user's language: "Abfrage - Sales".
-                table.SourceKind = table.Source is { Length: > 0 } source && name.TrimEnd("0123456789".ToCharArray()) is var plain && (name.EndsWith(" - " + source, StringComparison.OrdinalIgnoreCase) || plain.EndsWith(" - " + source, StringComparison.OrdinalIgnoreCase)) && Extension(connection)?.HasElements != true
+                // The model tells how the source is reached; else its name does: Excel calls the connections of its queries "Query - Sales", in the user's language: "Abfrage - Sales".
+                table.SourceKind = table.Reached is { } reached ? Queries.ConnectionWords.QueryOf(reached) != null ? ModelSourceKind.Query : ModelSourceKind.External : table.Source is { Length: > 0 } source && name.TrimEnd("0123456789".ToCharArray()) is var plain && (name.EndsWith(" - " + source, StringComparison.OrdinalIgnoreCase) || plain.EndsWith(" - " + source, StringComparison.OrdinalIgnoreCase)) && Extension(connection)?.HasElements != true
                     ? ModelSourceKind.Query : ModelSourceKind.External;
+                if (table.SourceKind == ModelSourceKind.Query)
+                    (table.Command, table.Reached) = (null, null);
                 continue;
             }
             // A range or a table of the workbook has a hidden name that means it: "Data!$A$1:$C$4", "Sales[]".

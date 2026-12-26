@@ -55,7 +55,9 @@ static class Loading
     {
         var book = connection.Workbook;
         if (place.Kind == LoadPlace.Kinds.Model)
-            throw new NotSupportedException("Only queries load into the data model: make one of the connection.");
+            return await ModelLoading.Load(connection, place.IsRelated, connection.Used || connection.Modeled.Count > 0, options, cancel).ConfigureAwait(true);
+        if (connection.Modeled.Count > 0)
+            throw new InvalidOperationException($"The connection {connection.Name} fills tables of the data model: a sheet needs one of its own.");
         if (place.Kind == LoadPlace.Kinds.ConnectionOnly)
             throw new InvalidOperationException("A connection is one already.");
         options?.Progress?.Report(connection);

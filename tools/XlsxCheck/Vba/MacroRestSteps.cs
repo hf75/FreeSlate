@@ -5,8 +5,8 @@ using FreeSlate.Xlsx;
 namespace XlsxCheck.Vba;
 
 /// <summary>
-/// Smaller things of old macros: modules made as sheets, workbooks of one sheet that is no worksheet, and the records of a set the program gives. What is wanted was measured with macros in Excel, the records with a
-/// set made in memory; the questions about modules are in questions/vba/macrorest (08).
+/// Smaller things of old macros: modules made as sheets, workbooks of one sheet that is no worksheet, the records of a set the program gives, and tables of a database in the data model. What is wanted was measured
+/// with macros in Excel, the records with a set made in memory, the tables with a database for its provider; the questions about modules are in questions/vba/macrorest (08).
 /// </summary>
 public sealed class MacroRestSteps : SmallSteps
 {
@@ -14,7 +14,7 @@ public sealed class MacroRestSteps : SmallSteps
 
     public override void Run(string folder)
     {
-        foreach (var steps in new[] { Modules, Kinds, Records })
+        foreach (var steps in new[] { Modules, Kinds, Records, Outside })
         {
             try
             {
@@ -89,6 +89,57 @@ public sealed class MacroRestSteps : SmallSteps
     {
         (book.Macros ?? book.AddMacros()).Add(VbaModuleKind.Standard, "Steps", code.ReplaceLineEndings("\r\n"));
         return excel.RunAsync("Steps.Ask", arguments).AsTask().GetAwaiter().GetResult();
+    }
+
+    void Outside()
+    {
+        var excel = new ExcelApplication(new Quiet());
+        var book = Workbook.Create("Data");
+        excel.Open(book);
+        book.Connections.Sources.Add(new Queries.ModelSourceSteps.Shop());
+        Is("tables of a database", "shop 1 True 2 \"Goods\",\"Orders\" 6 OLEDB;Provider=Shop.1;Data Source=shop.db False|Orders Goods|Goods 3 shop|Orders 3 shop|5 5 1004 1 2|\"Orders\" Orders 1 0|0 0", Run(excel, book, """"""
+            Function Ask()
+                Dim c As WorkbookConnection, t As ModelTable, r As ModelRelationship, n As Long
+                Const Way = "OLEDB;Provider=Shop.1;Data Source=shop.db"
+                Set c = ActiveWorkbook.Connections.Add2("shop", "The shop", Way, """Goods"",""Orders""", xlCmdTableCollection, True, True)
+                Ask = c.Name & " " & c.Type & " " & c.InModel & " " & c.ModelTables.Count & " " & c.OLEDBConnection.CommandText & " " & c.OLEDBConnection.CommandType & " " & c.OLEDBConnection.Connection & " " & c.OLEDBConnection.RefreshOnFileOpen
+                For Each r In ActiveWorkbook.Model.ModelRelationships
+                    Ask = Ask & "|" & r.ForeignKeyTable.Name & " " & r.PrimaryKeyTable.Name
+                Next
+                For Each t In ActiveWorkbook.Model.ModelTables
+                    Ask = Ask & "|" & t.SourceName & " " & t.RecordCount & " " & t.SourceWorkbookConnection.Name
+                Next
+                On Error Resume Next
+                ActiveWorkbook.Connections.Add2 "odbc", "", "ODBC;DSN=x", "SELECT 1", xlCmdSql, True, False
+                Ask = Ask & "|" & Err.Number: Err.Clear
+                ActiveWorkbook.Connections.Add2 "any", "", Way, "Goods", xlCmdDefault, True, False
+                Ask = Ask & " " & Err.Number: Err.Clear
+                ActiveWorkbook.Connections.Add2 "none", "", Way, "Nothing", xlCmdTable, True, False
+                Ask = Ask & " " & Err.Number & " " & (Err.Description Like "*'Nothing' was not found*") * -1 & " " & ActiveWorkbook.Connections.Count: Err.Clear
+                On Error GoTo 0
+                c.OLEDBConnection.CommandText = """Orders"""
+                c.Refresh
+                Ask = Ask & "|" & c.OLEDBConnection.CommandText & " " & ActiveWorkbook.Model.ModelTables(1).Name & " " & c.ModelTables.Count & " " & ActiveWorkbook.Model.ModelRelationships.Count
+                c.Delete
+                Ask = Ask & "|" & ActiveWorkbook.Model.ModelTables.Count & " " & ActiveWorkbook.Connections.Count
+            End Function
+            """""").ToText());
+        book = Workbook.Create("Data");
+        excel.Open(book);
+        book.Connections.Sources.Add(new Queries.ModelSourceSteps.Shop());
+        Is("a connection of its own for the model, and a query as the recorder writes it", "plain 0|plain1 1 Goods|Query - Sales 1 Sales 2 It|4", Run(excel, book, """"""
+            Function Ask()
+                Dim c As WorkbookConnection, m As WorkbookConnection
+                Const Way = "OLEDB;Provider=Shop.1;Data Source=shop.db"
+                Set c = ActiveWorkbook.Connections.Add2("plain", "", Way, "Goods", xlCmdTable, False, False)
+                Set m = ActiveWorkbook.Model.AddConnection(c)
+                Ask = c.Name & " " & c.ModelTables.Count & "|" & m.Name & " " & m.ModelTables.Count & " " & m.ModelTables(1).Name
+                ActiveWorkbook.Queries.Add "Sales", "#table(type table [A = number], {{1}, {2}})"
+                ActiveWorkbook.Connections.Add2 "Query - Sales", "It", "OLEDB;Provider=Microsoft.Mashup.OleDb.1;Data Source=$Workbook$;Location=Sales;Extended Properties=""""", """Sales""", 6, True, False
+                Set c = ActiveWorkbook.Connections("Query - Sales")
+                Ask = Ask & "|" & c.Name & " " & c.ModelTables.Count & " " & c.ModelTables(1).Name & " " & c.ModelTables(1).RecordCount & " " & c.Description & "|" & ActiveWorkbook.Connections.Count
+            End Function
+            """""").ToText());
     }
 
     void Modules()

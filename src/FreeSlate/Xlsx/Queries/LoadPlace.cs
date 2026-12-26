@@ -23,7 +23,7 @@ public sealed class LoadPlace
     /// The same place with something set on its table or range before the rows come, as the button Properties of Excel's
     /// dialog "Import Data" does: <c>LoadPlace.Range(sheet, cell).With(t => t.Headers = false)</c>.
     /// </summary>
-    public LoadPlace With(Action<QueryTable> settings) => new(Kind, Sheet, Cell, Name, settings);
+    public LoadPlace With(Action<QueryTable> settings) => new(Kind, Sheet, Cell, Name, settings) { IsRelated = IsRelated };
 
     /// <summary>A table on a sheet of its own, named like the query and put before the one in front, as Excel loads a query.</summary>
     public static LoadPlace NewSheet { get; } = new(Kinds.NewSheet);
@@ -56,8 +56,19 @@ public sealed class LoadPlace
     /// <summary>Nowhere: other queries use it. The tables a query filled are taken away.</summary>
     public static LoadPlace ConnectionOnly { get; } = new(Kinds.ConnectionOnly);
 
-    /// <summary>The workbook's data model.</summary>
+    /// <summary>
+    /// The workbook's data model. The command of a connection names the tables of its source ("Goods","Orders") or is a statement whose rows are a table.
+    /// </summary>
     public static LoadPlace Model { get; } = new(Kinds.Model);
+
+    /// <summary>
+    /// The workbook's data model, where the tables of a connection are related to each other as the source says (<see cref="SourceTable.References"/>):
+    /// "Import relationships between selected tables".
+    /// </summary>
+    public static LoadPlace RelatedModel { get; } = new(Kinds.Model) { IsRelated = true };
+
+    /// <summary>Whether tables of the model are related as their source says.</summary>
+    internal bool IsRelated { get; private init; }
 
     static Worksheet Checked(Worksheet sheet, CellRef cell)
     {

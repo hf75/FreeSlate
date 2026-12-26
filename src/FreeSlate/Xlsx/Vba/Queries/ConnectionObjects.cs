@@ -22,21 +22,12 @@ sealed class ConnectionObject(WorkbookConnection connection) : BookPart(connecti
         t.Method("Refresh", async (o, _) =>
         {
             if (o.Connection.Kind is ConnectionKind.Model or ConnectionKind.Worksheet)
-                new ModelObject(o.Book).Refresh(null);
+                await new ModelObject(o.Book).RefreshAsync(null);
             else
                 await HostSource.RefreshAsync(o.Excel, o.Book, () => o.Connection.RefreshAsync());
         });
-        t.Method("Delete", o =>
-        {
-            // A connection that fills a table of the model takes it along (measured).
-            if (o.Connection.Kind == ConnectionKind.Worksheet && o.Book.Model.Tables.FirstOrDefault(x => string.Equals(x.Connection, o.Connection.Name, StringComparison.OrdinalIgnoreCase)) is { } filled)
-            {
-                o.Book.Model.Remove(filled);
-                o.Book.SettleModel();
-            }
-            else
-                o.Connection.Delete();
-        });
+        // A connection that fills tables of the model takes them along (measured).
+        t.Method("Delete", o => o.Connection.Delete());
         t.Inherits(Shared);
     });
 
@@ -85,7 +76,8 @@ sealed class ConnectionPartObject(ConnectionObject owner, string kind) : BookPar
             return;
         }
         t.Property("CommandText", o => o.Own.Command, (o, value) => o.Own.Command = ConnectionText.Joined(value));
-        t.Property("CommandType As XlCmdType", o => (int)o.Own.CommandKind, (o, value) => ConnectionObject.SetCommandType(o.Own, value));
+        // One that fills tables of the model asks for tables, whatever it asks for (measured).
+        t.Property("CommandType As XlCmdType", o => (int)(o.Own.Modeled.Count > 0 ? CommandKind.Tables : o.Own.CommandKind), (o, value) => ConnectionObject.SetCommandType(o.Own, value));
         if (k is "OLEDBConnection" or "ODBCConnection" or "DataFeedConnection")
         {
             // A connection alone cannot be refreshed: what it fills can (measured: False).
@@ -195,13 +187,38 @@ sealed class ConnectionsObject(Workbook book) : BookPart(book)
     /// <summary>Those that lead somewhere: one that was deleted while a table uses it stays in the file, but is counted no more, so that a loop over the first one ends (measured).</summary>
     List<WorkbookConnection> All => [.. Book.Connections.Where(c => c.Kind != ConnectionKind.None).OrderBy(c => c.Name, StringComparer.OrdinalIgnoreCase)];
 
-    VbaValue Add(VbaArguments a)
+    async ValueTask<VbaValue> Add(VbaArguments a)
     {
-        if (ConnectionText.Joined(a[2]).StartsWith("WORKSHEET;", StringComparison.OrdinalIgnoreCase))
+        var source = ConnectionText.Joined(a[2]);
+        if (source.StartsWith("WORKSHEET;", StringComparison.OrdinalIgnoreCase))
             return Load(ConnectionText.Joined(a[3]));
-        if (a.Flag(5, false))
-            throw ExcelErrors.NotDone("Connections.Add2 of a database into the data model");
-        return new ConnectionObject(ConnectionText.Make(Book, a[0].ToText(), ConnectionText.Joined(a[2]), ConnectionText.Joined(a[3]), a.Whole(4, 0), a[1].ToText()));
+        var (isOfModel, isRelated) = (a.Flag(5, false), a.Flag(6, false));
+        var isKnown = ConnectionText.Read(source, out var kind, out var reached);
+        // The model takes statements and the names of tables from providers of OLE DB alone (measured).
+        if (isOfModel && (!isKnown || kind != ConnectionKind.OleDb || (CommandKind)a.Whole(4, (int)CommandKind.Sql) is not (CommandKind.Sql or CommandKind.Table or CommandKind.Tables)))
+            throw ExcelErrors.Invalid();
+        if (isOfModel && ConnectionWords.QueryOf(reached) is { } asked)
+        {
+            // As the recorder writes a query that is loaded into the model.
+            var query = Book.Queries[asked] ?? throw ExcelErrors.Failed();
+            var filled = await new ModelObject(Book).LoadAsync(() => query.LoadAsync(LoadPlace.Model));
+            if (a[0].ToText() is { Length: > 0 } name && (Book.Connections[name] ?? filled) == filled)
+                filled.Name = name;
+            filled.Description = a[1].ToText();
+            return new ConnectionObject(filled);
+        }
+        var made = ConnectionText.Make(Book, a[0].ToText(), source, ConnectionText.Joined(a[3]), a.Whole(4, 0), a[1].ToText());
+        if (!isOfModel)
+            return new ConnectionObject(made);
+        try
+        {
+            return new ConnectionObject(await new ModelObject(Book).LoadAsync(() => ModelLoading.Load(made, isRelated, isCopied: false, null, default)));
+        }
+        catch (VbaException)
+        {
+            made.Delete();
+            throw;
+        }
     }
 
     /// <summary>

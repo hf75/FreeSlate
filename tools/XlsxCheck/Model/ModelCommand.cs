@@ -12,7 +12,7 @@ sealed class ModelCommand : ICheckCommand
 {
     public string Name => "model";
 
-    public string Help => "model [names…]            data models: Excel's, read, against its answers; model make [names…] [--redo] has Excel make and tell them; model write [names…] has it open the engine's; model corpora those of other projects' workbooks";
+    public string Help => "model [names…]            data models: Excel's, read, against its answers; model make [names…] [--redo] has Excel make and tell them; model write [names…] has it open the engine's; model outside tables that come from files, both ways; model parts <workbook> <folder> writes the definitions a workbook has as XML; model corpora those of other projects' workbooks";
 
     public int Run(List<string> words, List<string> options)
     {
@@ -20,9 +20,23 @@ sealed class ModelCommand : ICheckCommand
             return Make(words[1..], options.Contains("--redo"));
         if (words is ["write", ..] && OperatingSystem.IsWindows())
             return ModelWritten.Run(words[1..], options.Contains("--verbose"));
+        if (words is ["outside"] && OperatingSystem.IsWindows())
+            return ModelOutside.Run(options.Contains("--verbose"));
+        if (words is ["parts", var workbook, var folder])
+            return Parts(workbook, folder);
         if (words is ["corpora"] && OperatingSystem.IsWindows())
             return Corpora(options.Contains("--verbose"));
         return Read(words, options.Contains("--verbose"));
+    }
+
+    /// <summary>Writes the definitions of a workbook's model into a folder, to be read.</summary>
+    static int Parts(string workbook, string folder)
+    {
+        Directory.CreateDirectory(folder);
+        File.WriteAllLines(Path.Combine(folder, "facts.txt"), ModelFacts.Of(ModelFile.Read(Part(workbook))));
+        foreach (var file in FreeSlate.Xlsx.Model.Storage.Backup.Read(Part(workbook)).Groups.SelectMany(g => g.Files).Where(f => f.Name.EndsWith(".xml", StringComparison.OrdinalIgnoreCase)))
+            File.WriteAllText(Path.Combine(folder, file.Name.Split('\\')[^1]), FreeSlate.Xlsx.Model.Storage.DefinitionText.Read(file).ToString());
+        return 0;
     }
 
     /// <summary>The part with the model of a workbook.</summary>

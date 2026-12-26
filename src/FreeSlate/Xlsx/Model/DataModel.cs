@@ -51,7 +51,8 @@ public sealed partial class DataModel
 
     /// <summary>Adds a table without columns. Blanks at the ends of its name are left out, here and with columns and hierarchies.</summary>
     /// <exception cref="InvalidOperationException">
-    /// There is one of the name, it has more than 100 characters, or it is "Measures", which all measures of a model stand under.
+    /// There is one of the name, it has more than 100 characters or a sign no table of a model has in its name, or it is "Measures", which all measures of a
+    /// model stand under.
     /// </exception>
     public ModelTable AddTable(string name)
     {
@@ -59,7 +60,7 @@ public sealed partial class DataModel
         if (this[name] != null)
             throw new InvalidOperationException($"The model has a table {name}.");
         // Excel refuses a file with such a table; the table Measures of a sheet it calls "A" in the model.
-        if (Same(name, "Measures"))
+        if (Same(name, "Measures") || name.AsSpan().IndexOfAny(Signs) >= 0)
             throw new InvalidOperationException($"A table of a data model cannot be called {name}.");
         return Add(name);
     }
@@ -298,7 +299,7 @@ public sealed partial class ModelTable
 
     /// <summary>
     /// What it is called where they come from: the workbook's table ("Sales") or range ("Data!$A$1:$C$4"), where it is now; the query, the table of
-    /// the database.
+    /// the database, or the statement where one gives its rows.
     /// </summary>
     public string? Source
     {
@@ -312,6 +313,28 @@ public sealed partial class ModelTable
 
     /// <summary>The source as it was given or read.</summary>
     internal string? SaidSource { get; set; }
+
+    /// <summary>For a table from outside of the workbook what is asked of its source, as a rule in SQL ("SELECT [Goods].*   FROM [Goods]"); null for others.</summary>
+    public string? Command
+    {
+        get;
+        internal set
+        {
+            field = value;
+            Model.Changed();
+        }
+    }
+
+    /// <summary>How that source is reached, as its provider reads it, a password included; null where the model does not tell.</summary>
+    internal string? Reached
+    {
+        get;
+        set
+        {
+            field = value;
+            Model.Changed();
+        }
+    }
 
     /// <summary>
     /// The column of dates that makes the table one of dates, over which functions of time reckon; null for others. A refresh may bring a day twice

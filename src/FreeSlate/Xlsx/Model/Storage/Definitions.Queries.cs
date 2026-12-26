@@ -48,20 +48,14 @@ static partial class Definitions
 
     /// <summary>Makes the definition of where a new table's rows come from ask a query.</summary>
     /// <param name="source">The number of the object that says how the query is reached.</param>
+    /// <param name="query">What is asked, a statement.</param>
     public static XElement Asking(this XElement document, string source, string query)
     {
         var partition = DefinitionText.Object(document, "Partition");
         partition.Child("Description")!.AddAfterSelf(EditorNotes());
         partition.Child("ProcessingPriority")!.AddAfterSelf(Errors());
-        partition.Child("AggregationDesignID")!.AddAfterSelf(Typed("Source", "QueryBinding", New("DataSourceID", source), New("QueryDefinition", Select(query))));
+        partition.Child("AggregationDesignID")!.AddAfterSelf(Typed("Source", "QueryBinding", New("DataSourceID", source), New("QueryDefinition", query)));
         return document;
-    }
-
-    /// <summary>"SELECT [Sales].*   FROM [Sales]", with the blanks Excel writes.</summary>
-    static string Select(string query)
-    {
-        var name = $"[{query.Replace("]", "]]", StringComparison.Ordinal)}]";
-        return $"SELECT {name}.*   FROM {name}";
     }
 
     /// <summary>How the engine reaches a query of the workbook.</summary>
@@ -94,10 +88,13 @@ static partial class Definitions
 
     /// <summary>A table in a view.</summary>
     /// <param name="source">The number of the object that says how its query is reached; null for that of the view itself.</param>
-    public static XElement ViewTable(string id, string name, string? source, string query) =>
+    /// <param name="query">What is asked: a statement.</param>
+    /// <param name="table">The name of a table of the source, where nothing is asked but that; null for a statement of somebody.</param>
+    /// <param name="kind">"Table" for one of a database, "View" for all else.</param>
+    public static XElement ViewTable(string id, string name, string? source, string query, string? table, string kind) =>
         new(Xs + "element", new XAttribute("name", XmlConvert.EncodeLocalName(id)), new XAttribute(SetOf + "Locale", ""), source == null ? null : new XAttribute(Extra + "DataSourceID", source),
-            new XAttribute(Extra + "IsLogical", "True"), new XAttribute(Extra + "QueryDefinition", $"     {Select(query)} "), new XAttribute(Extra + "FriendlyName", name), new XAttribute(Extra + "TableType", "View"),
-            new XAttribute(Extra + "DbTableName", query), new XAttribute(Extra + "Description", name), new XElement(Xs + "complexType", new XElement(Xs + "sequence")));
+            new XAttribute(Extra + "IsLogical", "True"), new XAttribute(Extra + "QueryDefinition", table == null ? query : $"     {query} "), new XAttribute(Extra + "FriendlyName", name), new XAttribute(Extra + "TableType", kind),
+            new XAttribute(Extra + "DbTableName", table ?? name), new XAttribute(Extra + "Description", name), new XElement(Xs + "complexType", new XElement(Xs + "sequence")));
 
     /// <summary>A column of a table in a view.</summary>
     /// <param name="type">The engine's name of the type of its values.</param>
@@ -110,6 +107,13 @@ static partial class Definitions
         if (type == "WChar")
             column.Add(new XElement(Xs + "simpleType", new XElement(Xs + "restriction", new XAttribute("base", "xs:string"), new XElement(Xs + "maxLength", new XAttribute("value", LongestText)))));
         return column;
+    }
+
+    /// <summary>Has a table of a view say what is asked now.</summary>
+    public static void Ask(XElement table, string query)
+    {
+        if (table.Attribute(Extra + "QueryDefinition") is { } said && said.Value.Trim() != query)
+            said.Value = query;
     }
 
     /// <summary>What a view calls a table or a column.</summary>

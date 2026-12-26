@@ -49,6 +49,9 @@ sealed class StoredModel
     public required XElement Script { get; init; }
     public List<StoredTable> Tables { get; } = [];
 
+    /// <summary>How the sources of tables are reached, by the numbers of the objects that tell it; none for those that cannot be read.</summary>
+    public Dictionary<string, string> Reached { get; } = new(StringComparer.Ordinal);
+
     /// <summary>The measures with what the file calls them.</summary>
     public Dictionary<ModelMeasure, string> Measures { get; } = [];
 }

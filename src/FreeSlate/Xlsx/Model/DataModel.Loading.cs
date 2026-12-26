@@ -1,4 +1,3 @@
-using System.Globalization;
 using FreeSlate.Xlsx.Pivot;
 
 namespace FreeSlate.Xlsx.Model;
@@ -56,16 +55,7 @@ public sealed partial class DataModel
 
     ModelTable Load(string name, string source, List<(string Name, ModelData Data)> columns, ModelSourceKind kind = ModelSourceKind.Worksheet)
     {
-        // The name all measures of a model stand under is none for a table: Excel calls the table Measures of a sheet "A".
-        if (Same(name, "Measures"))
-            name = "A";
-        var free = name = name.Length > LongestName ? name[..LongestName] : name;
-        for (var number = 1; this[free] != null; number++)
-        {
-            var behind = " " + number.ToString(CultureInfo.InvariantCulture);
-            free = name[..Math.Min(name.Length, LongestName - behind.Length)] + behind;
-        }
-        var table = AddTable(free);
+        var table = AddTable(Free(name));
         table.Take(columns);
         (table.SourceKind, table.Source) = (kind, source);
         if (kind == ModelSourceKind.Query)
@@ -181,7 +171,7 @@ public sealed partial class ModelTable
     public void Refresh()
     {
         if (SourceKind != ModelSourceKind.Worksheet)
-            throw new InvalidOperationException($"The rows of the table {Name} do not come from a sheet of the workbook.");
+            throw new InvalidOperationException($"The rows of the table {Name} do not come from a sheet of the workbook: refresh the connection {Connection}.");
         if (Model.Refresh([this]) is [var fault, ..])
             throw new InvalidOperationException(fault.Reason);
     }

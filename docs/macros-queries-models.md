@@ -327,6 +327,29 @@ var periods = view.AddPivotChart(ChartKind.Column, book.Model, "J2").PivotTable!
 Console.WriteLine(string.Join(", ", periods.Select(f => f.Caption)));   // Day (Year), Day (Quarter), Day (Month)
 ```
 
+Tables of a database, a feed or a file go into the model without a query and without a sheet. The connection names them, or
+has a statement; your source answers for each and may say which columns point to another table. What it names later comes with
+the next refresh.
+
+```csharp
+book.Connections.Sources.Add(new Shop());
+var outside = book.Connections.Add("Shop", ConnectionKind.OleDb, "Provider=Shop;Data Source=shop", "\"Products\",\"Sales\"", CommandKind.Tables);
+outside.Load(LoadPlace.RelatedModel);                   // LoadPlace.Model leaves the relationships out
+Console.WriteLine(string.Join(", ", outside.ModelTables.Select(t => $"{t.Name}: {t.Rows}")));   // Products: 2, Sales: 3
+Console.WriteLine($"{book.Model.Calculate("SUMX(Sales, Sales[Pieces] * RELATED(Products[Price]))")}");   // 46
+
+class Shop : IConnectionSource
+{
+    public ValueTask<SourceTable?> Read(ConnectionRequest asked, CancellationToken cancel) => new(asked.Command switch
+    {
+        "Products" => new SourceTable([new("Name", SourceType.Text), new("Price", SourceType.Number)], [["Pen", 2], ["Cup", 6]]),
+        "Sales" => new SourceTable([new("Name", SourceType.Text), new("Pieces", SourceType.WholeNumber)], [["Pen", 5], ["Cup", 4], ["Pen", 6]])
+            { References = [new("Name", "Products", "Name")] },
+        _ => null,
+    });
+}
+```
+
 Cube functions and pivot tables of a server ask `book.CubeProvider`, which is yours.
 
 ## DAX
@@ -367,5 +390,5 @@ Excel was asked 98,000 questions about the macro language, the dialogs, its obje
   finds the tables of most files as Excel does; where texts stand without lines round them, in forms and in charts, some
   columns and rows are divided otherwise.
 - Data models: calculation groups, the functions for weeks that need a calendar of the model, pictures of key figures, sets
-  that hold measures, tables a connection without a query fills.
+  that hold measures.
 - Databases, services on the web and Python are asked through the program around the engine only.

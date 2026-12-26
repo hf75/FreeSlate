@@ -11,12 +11,13 @@ public sealed partial class DataModel
         public required int Language { get; init; }
         public required ModelTable.Kept[] Tables { get; init; }
         public required (ModelRelationship Relationship, bool Active)[] Relationships { get; init; }
+        public required IReadOnlyDictionary<string, IReadOnlyList<Queries.SourceName>> Wanted { get; init; }
     }
 
     /// <summary>What the model says now; the moment before, where it says the same.</summary>
     internal Kept Take(Kept? before) => before != null && before.Version == Version ? before : new Kept
     {
-        Version = Version, Language = Language, Tables = [.. tables.Select(t => t.Take())], Relationships = [.. relationships.Select(r => (r, r.Active))],
+        Version = Version, Language = Language, Tables = [.. tables.Select(t => t.Take())], Relationships = [.. relationships.Select(r => (r, r.Active))], Wanted = Wanted,
     };
 
     /// <summary>Lets the model say again what it said: its tables, columns and measures are the same objects as then.</summary>
@@ -24,7 +25,7 @@ public sealed partial class DataModel
     {
         if (kept.Version == Version)
             return;
-        Language = kept.Language;
+        (Language, Wanted) = (kept.Language, kept.Wanted);
         tables.Clear();
         foreach (var table in kept.Tables)
         {
@@ -44,15 +45,15 @@ public sealed partial class DataModel
 public sealed partial class ModelTable
 {
     internal sealed record Kept(ModelTable Table, string Name, string? Id, string? DataSourceId, string Description, bool Hidden, string? Formula, ModelSourceKind SourceKind, string? Connection,
-        string? Source, ModelColumn? DateColumn, ModelColumn.Kept[] Columns, ModelMeasure.Kept[] Measures, ModelHierarchy.Kept[] Hierarchies);
+        string? Source, string? Command, string? Reached, ModelColumn? DateColumn, ModelColumn.Kept[] Columns, ModelMeasure.Kept[] Measures, ModelHierarchy.Kept[] Hierarchies);
 
-    internal Kept Take() => new(this, Name, Id, DataSourceId, Description, Hidden, Formula, SourceKind, Connection, SaidSource, DateColumn,
+    internal Kept Take() => new(this, Name, Id, DataSourceId, Description, Hidden, Formula, SourceKind, Connection, SaidSource, Command, Reached, DateColumn,
         [.. columns.Select(c => c.Take())], [.. measures.Select(m => m.Take())], [.. hierarchies.Select(h => h.Take())]);
 
     internal void Restore(Kept kept)
     {
         (Name, Id, DataSourceId, Description, Hidden, Formula) = (kept.Name, kept.Id, kept.DataSourceId, kept.Description, kept.Hidden, kept.Formula);
-        (SourceKind, Connection, SaidSource, dateColumn) = (kept.SourceKind, kept.Connection, kept.Source, kept.DateColumn);
+        (SourceKind, Connection, SaidSource, Command, Reached, dateColumn) = (kept.SourceKind, kept.Connection, kept.Source, kept.Command, kept.Reached, kept.DateColumn);
         columns.Clear();
         foreach (var column in kept.Columns)
         {

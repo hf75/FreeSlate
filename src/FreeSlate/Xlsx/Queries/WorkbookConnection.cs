@@ -126,7 +126,9 @@ public sealed partial class WorkbookConnection
                 return;
             if (value.Length == 0 || connections[value] is { } other && other != this)
                 throw new InvalidOperationException(value.Length == 0 ? "A connection has a name." : $"There is a connection {value}.");
+            var old = Known;
             Set("name", value);
+            Renamed(old, value);
         }
     }
 
@@ -203,6 +205,12 @@ public sealed partial class WorkbookConnection
         set
         {
             ArgumentNullException.ThrowIfNull(value);
+            if (Modeled is { Count: > 0 } tables)
+            {
+                foreach (var table in tables)
+                    table.Reached = value;
+                return;
+            }
             Change(element =>
             {
                 var (source, attribute) = Source(element);
@@ -215,16 +223,26 @@ public sealed partial class WorkbookConnection
     }
 
     /// <summary>The string with the password, for what connects.</summary>
-    internal string FullConnectionString => Source(Now) is (var element, var attribute) && element != null ? Said(element, attribute) ?? "" : "";
+    internal string FullConnectionString => Source(Now) is (var element, var attribute) && element != null ? Said(element, attribute) ?? "" : Modeled is [{ Reached: { } reached }, ..] ? reached : "";
 
     /// <summary>Whether the file keeps a password in the connection string: anyone who can open the file can read it.</summary>
     public bool HasPassword => Kind is ConnectionKind.OleDb or ConnectionKind.Odbc or ConnectionKind.DataFeed or ConnectionKind.Other && ConnectionWords.HasPassword(FullConnectionString);
 
-    /// <summary>What is asked of the source, in its own language; empty for a file or a page.</summary>
+    /// <summary>
+    /// What is asked of the source, in its own language; empty for a file or a page. A connection that fills tables of the data model has their names
+    /// in quotation marks ("Goods","Orders"), or a statement; what is set there comes with the next refresh.
+    /// </summary>
     public string Command
     {
-        get => Said(Child("dbPr"), "command") ?? Said(Child2("dbCommand"), "text") ?? string.Join(',', Newer?.Descendants().Where(e => e.Name.LocalName == "dbTable").Select(e => Said(e, "name")) ?? []);
-        set => ChangeCommand(command => command.SetAttributeValue("command", string.IsNullOrEmpty(value) ? null : XString.Encode(value)));
+        get => Said(Child("dbPr"), "command") ?? Said(Child2("dbCommand"), "text") ?? (Modeled is { Count: > 0 } tables ? CommandOf(tables)
+            : string.Join(',', Newer?.Descendants().Where(e => e.Name.LocalName == "dbTable").Select(e => Said(e, "name")) ?? []));
+        set
+        {
+            if (Modeled is { Count: > 0 } tables)
+                Ask(tables, value);
+            else
+                ChangeCommand(command => command.SetAttributeValue("command", string.IsNullOrEmpty(value) ? null : XString.Encode(value)));
+        }
     }
 
     XElement? Child2(string name) => Newer?.Descendants().FirstOrDefault(e => e.Name.LocalName == name);
@@ -232,7 +250,7 @@ public sealed partial class WorkbookConnection
     /// <summary>What <see cref="Command"/> is: a statement, the name of a table, a cube.</summary>
     public CommandKind CommandKind
     {
-        get => Number(Child("dbPr"), "commandType", 2) is >= 1 and <= 8 and var kind ? (CommandKind)kind : CommandKind.Default;
+        get => Modeled is { Count: > 0 } tables ? tables[0].InSource == null ? CommandKind.Sql : CommandKind.Tables : Number(Child("dbPr"), "commandType", 2) is >= 1 and <= 8 and var kind ? (CommandKind)kind : CommandKind.Default;
         set => ChangeCommand(command => command.SetAttributeValue("commandType", value == CommandKind.Sql ? null : (int)value));
     }
 
@@ -402,10 +420,12 @@ public sealed partial class WorkbookConnection
 
     /// <summary>
     /// Takes the connection out of the workbook. What was filled through it keeps its rows but cannot be refreshed any more;
-    /// the file keeps an empty connection for it, as Excel's does.
+    /// the file keeps an empty connection for it, as Excel's does. Tables of the data model leave it with their connection.
     /// </summary>
     public void Delete()
     {
+        if (LeaveModel())
+            return;
         if (Kind == ConnectionKind.XmlMap && Used)
         {
             // That of an XML map still says where the document was (measured).
