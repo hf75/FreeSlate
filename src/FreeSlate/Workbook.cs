@@ -75,9 +75,11 @@ public sealed partial class Workbook : IDisposable
     /// Opens a workbook file of any kind (see <see cref="WorkbookFormat"/>), a password-protected one with its password.
     /// The file is read into memory and stays free.
     /// </summary>
+    /// <param name="fonts">Where its fonts are; the computer's when null (see <see cref="Fonts"/>).</param>
     /// <exception cref="PasswordException">The file needs a password, or the password is wrong.</exception>
     /// <exception cref="InvalidDataException">The file is no workbook, or it is damaged.</exception>
-    public static Workbook Open(string path, string? password = null) => Open(File.ReadAllBytes(path), password, SheetNameOfFile(path));
+    public static Workbook Open(string path, string? password = null, Fonts.FontLocator? fonts = null) =>
+        Open(File.ReadAllBytes(path), password, SheetNameOfFile(path), fonts);
 
     internal OpcPackage Package { get; }
 

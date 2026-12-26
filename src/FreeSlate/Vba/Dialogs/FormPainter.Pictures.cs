@@ -3,6 +3,7 @@ using FreeSlate.Html;
 using FreeSlate.Metafiles;
 using FreeSlate.Rendering;
 using FreeSlate.Vba.Forms;
+using FreeSlate.Xlsx;
 
 namespace FreeSlate.Vba.Dialogs;
 
@@ -20,9 +21,12 @@ sealed class FormPicture
     /// <summary>The pixels, red, green, blue and alpha, of a bitmap or a GIF; null for others.</summary>
     internal (int Width, int Height, byte[] Rgba)? Pixels { get; private init; }
 
-    internal static FormPicture? Of(VbaPicture picture) => picture is { Kind: 0 } or { Width: <= 0 } or { Height: <= 0 } ? null : known.GetValue(picture, Read);
+    /// <param name="picture">The picture.</param>
+    /// <param name="fonts">The fonts of the dialog it is shown in, which the texts of a metafile are set in.</param>
+    internal static FormPicture? Of(VbaPicture picture, BookFonts fonts) =>
+        picture is { Kind: 0 } or { Width: <= 0 } or { Height: <= 0 } ? null : known.GetValue(picture, p => Read(p, fonts));
 
-    static FormPicture Read(VbaPicture picture)
+    static FormPicture Read(VbaPicture picture, BookFonts fonts)
     {
         var data = picture.Data.ToArray();
         var (width, height) = (Math.Max(1, FormSizes.PixelsOf(picture.Width)), Math.Max(1, FormSizes.PixelsOf(picture.Height)));
@@ -35,7 +39,7 @@ sealed class FormPicture
             else if (Gif.IsGif(data))
                 pixels = Gif.Decode(data);
             if (picture.Kind == 2)
-                (data, type) = (System.Text.Encoding.UTF8.GetBytes(MetafileConverter.ToSvg(data, "p", width) ?? throw new InvalidDataException()), "image/svg+xml");
+                (data, type) = (System.Text.Encoding.UTF8.GetBytes(MetafileConverter.ToSvg(data, "p", width, fonts: fonts.Resolver) ?? throw new InvalidDataException()), "image/svg+xml");
             else if (pixels is var (wide, high, all))
                 data = Png.Encode(wide, high, all);
             else if (data is [0xFF, 0xD8, ..])
@@ -55,7 +59,7 @@ sealed partial class FormPainter
     /// <summary>More tiles than this are not drawn: a picture of one pixel on a large ground.</summary>
     const int MostTiles = 20_000;
 
-    static FormPicture? PictureOf(FormControl control) => control.Picture is { } picture ? FormPicture.Of(picture) : null;
+    static FormPicture? PictureOf(FormControl control) => control.Picture is { } picture ? FormPicture.Of(picture, control.Site.Fonts) : null;
 
     /// <summary>
     /// The picture of a dialog, a frame, a page or an Image in its room: as large as it is, stretched (PictureSizeMode 1) or as large as it can be with its proportions (3), at a

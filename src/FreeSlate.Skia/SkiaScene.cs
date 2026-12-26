@@ -66,7 +66,7 @@ public static partial class SkiaScene
         using var paper = new SKPaint { Color = SKColors.White, Style = SKPaintStyle.Fill };
         canvas.DrawRect(0, 0, Px(scene.Width), Px(scene.Height), paper);
         var drawer = new Drawer(canvas, statistics ?? new SkiaStatistics(), glyphs: scene.Glyphs, exactDashes: scene.ExactDashes, links: links,
-            pixels: vector ? null : SKMatrix.Identity, subsets: fonts, places: places, shown: pictureScale,
+            pixels: vector ? null : SKMatrix.Identity, subsets: fonts, places: places, shown: pictureScale, located: scene.Fonts,
             filtered: canvas is not SKNoDrawCanvas && (vector || canvas.Surface != null) ? SKMatrix.Identity : null);
         try
         {
@@ -265,7 +265,7 @@ public static partial class SkiaScene
     /// <summary>The fonts as Skia's typefaces, made once; null where Skia cannot read one (its glyphs are drawn from outlines).</summary>
     static readonly ConditionalWeakTable<FontData, SKTypeface?[]> typefaces = [];
 
-    static SKTypeface? Typeface(FontData font) => typefaces.GetValue(font, f =>
+    internal static SKTypeface? Typeface(FontData font) => typefaces.GetValue(font, f =>
         [f.Memory is { } bytes ? SKTypeface.FromData(SKData.CreateCopy(bytes.Span), f.Index) : SKTypeface.FromFile(f.Path, f.Index)])[0];
 
     /// <summary>The outlines of a font's glyphs as paths in font units (see FontData.Outline), made once.</summary>
@@ -309,10 +309,11 @@ public static partial class SkiaScene
     /// ShownPictures), or null.</param>
     /// <param name="filtered">The matrix under which what the canvas draws lands on the pixels image filters work in (in a
     /// PDF those of its pictures; a recording's, its parent's), or null for a recording that is drawn later at any size.</param>
+    /// <param name="located">Where the fonts are that markup names (see PageScene.Fonts).</param>
     sealed class Drawer(SKCanvas canvas, SkiaStatistics statistics, SKMatrix? onPage = null, Dictionary<string, Drawer.Decoded>? cache = null,
         GlyphCache? glyphs = null, Dictionary<string, System.Xml.Linq.XElement>? defined = null, bool exactDashes = false,
         List<(SKRect Area, string Target)>? links = null, SKMatrix? pixels = null, PdfFonts? subsets = null,
-        List<(SKMatrix ToPage, PlacesItem Line)>? places = null, double? shown = null, SKMatrix? filtered = null)
+        List<(SKMatrix ToPage, PlacesItem Line)>? places = null, double? shown = null, SKMatrix? filtered = null, Fonts.FontLocator? located = null)
     {
         /// <summary>The typeface a font's glyphs are drawn in: into a PDF its subset (see PdfFonts), else its own.</summary>
         SKTypeface? TypefaceFor(FontData font, IEnumerable<uint> drawn, string? text) =>
@@ -349,7 +350,7 @@ public static partial class SkiaScene
                 return Boxes(html);
             if (!start.StartsWith("<") || start.StartsWith("<div") || start.StartsWith("<section") || start.StartsWith("<span"))
                 return false;
-            using var picture = SvgDrawing.Fragment(html, Definition, OnPixels, Typefaces, OnFiltered);
+            using var picture = SvgDrawing.Fragment(html, Definition, OnPixels, Typefaces, OnFiltered, located);
             if (picture == null)
                 return false;
             canvas.DrawPicture(picture);
@@ -382,7 +383,7 @@ public static partial class SkiaScene
                 {
                     using var recorder = new SKPictureRecorder();
                     var recording = recorder.BeginRecording(SKRect.Create(-1e6f, -1e6f, 2e6f, 2e6f), useRTree: true);
-                    var child = new Drawer(recording, statistics, SKMatrix.Identity, pictures, glyphs, definitions, exactDashes, pixels: OnPixels, subsets: subsets, shown: shown, filtered: OnFiltered);
+                    var child = new Drawer(recording, statistics, SKMatrix.Identity, pictures, glyphs, definitions, exactDashes, pixels: OnPixels, subsets: subsets, shown: shown, filtered: OnFiltered, located: located);
                     if (!child.BoxesDirect(html))
                         return false;
                     cached = recorder.EndRecording();
@@ -439,7 +440,7 @@ public static partial class SkiaScene
                         // The style sheet shows what a box's SVG draws beyond it (.sp>svg, overflow visible).
                         if (element.Parent is { Name.LocalName: "div" } box && (box.Attribute("class")?.Value.Split(' ').Contains("sp") ?? false))
                             element.SetAttributeValue("overflow", "visible");
-                        using (var picture = SvgDrawing.Fragment(element.ToString(System.Xml.Linq.SaveOptions.DisableFormatting), Definition, OnPixels, Typefaces, OnFiltered))
+                        using (var picture = SvgDrawing.Fragment(element.ToString(System.Xml.Linq.SaveOptions.DisableFormatting), Definition, OnPixels, Typefaces, OnFiltered, located))
                         {
                             if (picture != null)
                                 canvas.DrawPicture(picture);
@@ -1230,7 +1231,7 @@ public static partial class SkiaScene
                 return null;
             var opacity = Regex.Match(attributes, "(?<![\\w-])" + property + "-opacity=\"([^\"]+)\"") is { Success: true } given
                 && double.TryParse(given.Groups[1].Value, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var o) ? o : 1;
-            return SvgDrawing.Shader(server, bounds, opacity, Definition) is { } shader
+            return SvgDrawing.Shader(server, bounds, opacity, Definition, located) is { } shader
                 ? new SKPaint { Shader = origin.IsEmpty ? shader : shader.WithLocalMatrix(SKMatrix.CreateTranslation(origin.X, origin.Y)), Style = SKPaintStyle.Fill, IsAntialias = true }
                 : null;
         }
@@ -1463,7 +1464,7 @@ public static partial class SkiaScene
             // The recording starts at this canvas's origin; patterns still align to the page.
             var at = page.TryInvert(out var inverse) ? inverse.PreConcat(canvas.TotalMatrix) : canvas.TotalMatrix;
             var origin = at.TryInvert(out var back) ? back : SKMatrix.Identity;
-            new Drawer(recording, statistics, origin, pictures, glyphs, definitions, exactDashes, pixels: OnPixels, subsets: subsets, shown: shown, filtered: OnFiltered).Draw(items);
+            new Drawer(recording, statistics, origin, pictures, glyphs, definitions, exactDashes, pixels: OnPixels, subsets: subsets, shown: shown, filtered: OnFiltered, located: located).Draw(items);
             return recorder.EndRecording();
         }
 
@@ -1834,7 +1835,7 @@ public static partial class SkiaScene
         Decoded Picture(string uri)
         {
             if (!pictures.TryGetValue(uri, out var decoded))
-                pictures[uri] = decoded = Decode(uri, Typefaces);
+                pictures[uri] = decoded = Decode(uri, Typefaces, located);
             return decoded;
         }
 
@@ -1842,13 +1843,13 @@ public static partial class SkiaScene
         /// A picture of its token or a data URI (see Rendering.Pictures): an image in a format Skia decodes, or an SVG
         /// picture (a document's own, a metafile as the converter writes it, see SvgDrawing); neither for other formats.
         /// </summary>
-        static Decoded Decode(string uri, Func<SKTypeface, IEnumerable<uint>, string, SKTypeface>? typefaces)
+        static Decoded Decode(string uri, Func<SKTypeface, IEnumerable<uint>, string, SKTypeface>? typefaces, Fonts.FontLocator? located)
         {
             if (Rendering.Pictures.Get(uri) is not var (type, data))
                 return default;
             if (type != "image/svg+xml")
                 return new Decoded(SKImage.FromEncodedData(data), null);
-            return SvgDrawing.Load(data, typefaces) is { } drawing ? new Decoded(null, drawing) : default;
+            return SvgDrawing.Load(data, typefaces, located) is { } drawing ? new Decoded(null, drawing) : default;
         }
     }
 }

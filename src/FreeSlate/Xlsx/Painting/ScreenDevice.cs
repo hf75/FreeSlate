@@ -72,7 +72,7 @@ sealed partial class ScreenDevice(Worksheet sheet, double zoom, double dpi, Scre
         return line;
     }
 
-    FontData Data(CellFont font) => PrintMetrics.Font(PrintMetrics.FamilyOf(font, Sheet.Workbook.Styles), font.Family, font.Bold, font.Italic).Data;
+    FontData Data(CellFont font) => Sheet.Workbook.Styles.Face(font).Data;
 
     /// <summary>
     /// How far below the line above its cell the baseline of a text at the top stands: its font's size at the zoom, or its

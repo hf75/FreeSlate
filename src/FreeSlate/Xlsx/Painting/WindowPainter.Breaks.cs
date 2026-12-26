@@ -48,7 +48,7 @@ sealed partial class WindowPainter
             var size = (int)Math.Round(Math.Min((right - left) * NumberAcross * 1000 / Math.Max(1, device.Widths("Arial", 2, 1000, false, false).Width(text)), (bottom - top) * NumberDown));
             if (size < 2)
                 continue;
-            var font = PrintMetrics.Font("Arial", 2, false, false);
+            var font = device.Sheet.Workbook.Faces.Font("Arial", 2, false, false);
             var widths = device.Widths("Arial", 2, size, false, false, size);
             var wide = widths.Width(text);
             // Centered by its characters' widths across the page, its baseline 0.285 of its size below the middle.

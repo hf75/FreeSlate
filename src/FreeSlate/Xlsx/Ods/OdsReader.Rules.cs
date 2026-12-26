@@ -16,10 +16,10 @@ sealed partial class OdsReader
     const int MaxStretches = 100_000;
 
     /// <summary>Opens an OpenDocument spreadsheet as a workbook, with all of it the engine has words for.</summary>
-    public static Workbook Open(byte[] bytes, Func<OpcPackage, Workbook> make)
+    public static Workbook Open(byte[] bytes, BookFonts fonts, Func<OpcPackage, Workbook> make)
     {
         using var package = OdsPackage.Open(bytes);
-        var reader = new OdsReader(package);
+        var reader = new OdsReader(package, fonts);
         try
         {
             var book = make(OpcPackage.Open(reader.Read()));

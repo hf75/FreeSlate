@@ -1,3 +1,4 @@
+using FreeSlate.Fonts;
 using FreeSlate.Xlsx;
 using FreeSlate.Xlsx.Styles;
 
@@ -36,13 +37,26 @@ public sealed partial class Workbook
 
     /// <summary>
     /// What measures the texts cells show: how much of a number fits a column depends on the widths of its font's
-    /// characters on the screen. <see cref="TextMeasurer.Default"/> unless the workbook is given its own.
+    /// characters on the screen. <see cref="TextMeasurer.Default"/>, or one for the workbook's own <see cref="Fonts"/>, unless
+    /// it is given another.
     /// </summary>
     public TextMeasurer TextMeasurer
     {
-        get => measurer ?? TextMeasurer.Default;
+        get => measurer ?? Faces.Measurer;
         set => measurer = value ?? throw new ArgumentNullException(nameof(value));
     }
+
+    /// <summary>
+    /// Where the fonts are that the workbook is measured, shown and printed in, with its charts, shapes and dialogs: the
+    /// computer's (<see cref="FontLocator.Default"/>), or those a program brings. It is set before the workbook is shown.
+    /// </summary>
+    public FontLocator Fonts
+    {
+        get => Faces.Locator;
+        set => Faces = BookFonts.Of(value ?? throw new ArgumentNullException(nameof(value)));
+    }
+
+    internal BookFonts Faces { get; private set; } = BookFonts.Default;
 
     /// <summary>Writes the styles part where the workbook gained formats.</summary>
     void SaveStyles(Dictionary<string, byte[]?> parts)

@@ -51,7 +51,7 @@ sealed class PrintMetrics
         var measurer = book.TextMeasurer;
         ScreenDigit = Math.Max(1, measurer.Font(font.Name, font.Family, font.Size, font.Bold, font.Italic).DigitWidth);
         PrinterDigit = Math.Max(1, measurer.Font(FontName, font.Family, PrinterSize(font.Size) * 0.75, font.Bold, font.Italic).DigitWidth);
-        var data = Font(FontName, font.Family, font.Bold, font.Italic).Data;
+        var data = book.Faces.Font(FontName, font.Family, font.Bold, font.Italic).Data;
         PrinterRow = PrinterLine(data, PrinterSize(font.Size));
         var (above, below) = ScreenLine(data, TextMeasurer.PixelsPerEm(font.Size));
         ScreenRow = above + below;
@@ -154,17 +154,6 @@ sealed class PrintMetrics
         var leading = Math.Max(0, hhea.LineGap - (data.WinAscent + data.WinDescent - (hhea.Ascender + hhea.Descender)));
         return (ascent, descent, (int)Math.Round(leading * pixels, MidpointRounding.AwayFromZero));
     }
-
-    /// <summary>The default row's height on the printer at 100 percent of a font at a size in points.</summary>
-    public static int RowOf(string family, double points, bool bold, bool italic) => PrinterLine(Font(family, 0, bold, italic).Data, PrinterSize(points));
-
-    /// <summary>
-    /// The font Excel prints a family in: the family, or a font with its widths, else the one Windows gives Excel in its
-    /// place, Arial, or Courier New for a font whose characters are all of one width (kind 3), as Excel measures them
-    /// (see TextMeasurer): LibreOffice's Liberation Sans prints in Arial (chart2-xlsx/testSecondaryAxis).
-    /// </summary>
-    public static ResolvedFont Font(string family, int kind, bool bold, bool italic) =>
-        FontResolver.Default.TryResolveFamily(family, bold, italic) ?? FontResolver.Default.Resolve(kind == 3 ? "Courier New" : "Arial", bold, italic);
 
     /// <summary>A row's height on the printer at 100 percent, from its height in points (NaN for the default row).</summary>
     public int Row(double points)

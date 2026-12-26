@@ -17,6 +17,7 @@ sealed partial class OdsReader
     const long MaxCells = 20_000_000;
 
     readonly OdsPackage package;
+    readonly BookFonts fonts;
     readonly OdsStyles styles = new();
     readonly XlsxStyles xlsx = new();
     readonly OdsCellFormats formats;
@@ -33,9 +34,9 @@ sealed partial class OdsReader
     /// <summary>The day the file counts dates from (table:null-date): 30 December 1899 unless it says otherwise.</summary>
     DateTime nullDate = new(1899, 12, 30);
 
-    OdsReader(OdsPackage package)
+    OdsReader(OdsPackage package, BookFonts fonts)
     {
-        this.package = package;
+        (this.package, this.fonts) = (package, fonts);
         formats = new OdsCellFormats(styles, xlsx);
     }
 

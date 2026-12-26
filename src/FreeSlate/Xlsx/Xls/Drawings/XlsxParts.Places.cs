@@ -15,7 +15,7 @@ sealed partial class XlsxParts
             {
                 columnEdges = new int[257];
                 var font = owner.styles.Normal;
-                var digit = TextMeasurer.Default.Font(font.Name, font.Size, font.Bold, font.Italic).DigitWidth;
+                var digit = owner.fonts.Measurer.Font(font.Name, font.Size, font.Bold, font.Italic).DigitWidth;
                 int Pixels(int width) => (int)Math.Truncate((width + Math.Truncate(128.0 / digit)) / 256 * digit);
                 var standard = Pixels(DefaultWidth() is >= 0 and var width ? width : ComputedWidth());
                 var widths = new int[256];

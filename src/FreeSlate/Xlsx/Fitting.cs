@@ -154,7 +154,7 @@ sealed partial class Fitting
     (int Above, int Below) Line(CellFont font) => Line(font, styles);
 
     static (int Above, int Below) Line(CellFont font, Stylesheet styles) =>
-        PrintMetrics.ScreenLine(PrintMetrics.Font(PrintMetrics.FamilyOf(font, styles), font.Family, font.Bold, font.Italic).Data, font);
+        PrintMetrics.ScreenLine(styles.Face(font).Data, font);
 
     /// <summary>The range a cell is merged into; null for one that is not merged.</summary>
     RangeRef? Merged(int row, int column) => sheet.MergedAt(row, column);
@@ -174,14 +174,14 @@ sealed partial class Fitting
             return [new TextSpan(text, widths, widths.Lean)];
         var size = font.VerticalAlign == FontVerticalAlign.Baseline ? font.Size : font.Size * 2 / 3;
         var pixels = TextMeasurer.PixelsPerEm(size * zoom / 100);
-        var data = PrintMetrics.Font(PrintMetrics.FamilyOf(font, styles), font.Family, font.Bold, font.Italic).Data;
-        if (MissingGlyphs.Pieces(text, data, font.Bold, font.Italic) is not { } pieces)
+        var data = styles.Face(font).Data;
+        if (MissingGlyphs.Pieces(text, data, font.Bold, font.Italic, book.Faces) is not { } pieces)
             return [new TextSpan(text, widths, widths.Lean, ShapedWidths.Of(text, data, widths, pixels))];
         return pieces.Select((piece, k) =>
         {
             var part = text.Substring(piece.Start, piece.Length);
             var own = piece.Family is { } family ? book.TextMeasurer.Shown(family, size, font.Bold, font.Italic, zoom, font.Family) : widths;
-            var face = piece.Family is { } other ? PrintMetrics.Font(other, font.Family, font.Bold, font.Italic).Data : data;
+            var face = piece.Family is { } other ? book.Faces.Font(other, font.Family, font.Bold, font.Italic).Data : data;
             return new TextSpan(part, own, k == pieces.Count - 1 ? widths.Lean : 0, ShapedWidths.Of(part, face, own, pixels));
         });
     }

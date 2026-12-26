@@ -30,7 +30,7 @@ sealed class SheetForm
     /// <summary>The controls of a sheet whose macros do not run, or that has none: they do what the user does with them, and nobody hears of it.</summary>
     internal static SheetForm Quiet(Worksheet sheet)
     {
-        var machine = new VbaMachine(new VbaProject(), new Alone(), sheet.Workbook.Culture);
+        var machine = new VbaMachine(new VbaProject(), new Alone(), sheet.Workbook.Culture) { Fonts = sheet.Workbook.Fonts };
         var form = new SheetForm(sheet, machine, Nobody.Instance) { isQuiet = true };
         machine.Answering = form.AnswerAsync;
         return form;

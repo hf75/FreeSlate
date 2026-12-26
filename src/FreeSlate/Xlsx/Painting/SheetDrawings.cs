@@ -469,7 +469,7 @@ sealed class SheetDrawings
         if (renderer is { } made && ReferenceEquals(made.Paint, paint))
             return made.Renderer;
         var package = book.Package;
-        presentation = new PresentationContext(package)
+        presentation = new PresentationContext(package, book.Fonts)
         {
             Word = true, Excel = true, Blends = window, Culture = Language(book.Culture), Glyphs = book.Glyphs, UsedFonts = book.DrawnFonts,
             Date1904 = book.Date1904, Office2007 = book.Office2007,

@@ -10,15 +10,16 @@ namespace FreeSlate.Vba.Dialogs;
 /// </summary>
 sealed class FormFont
 {
-    static readonly System.Collections.Concurrent.ConcurrentDictionary<(string Name, int Pixels, bool Bold, bool Italic), FormFont> known = new();
+    static readonly System.Runtime.CompilerServices.ConditionalWeakTable<BookFonts,
+        System.Collections.Concurrent.ConcurrentDictionary<(string Name, int Pixels, bool Bold, bool Italic), FormFont>> known = [];
 
     readonly FontWidths widths;
 
-    FormFont(string name, int pixels, bool bold, bool italic)
+    FormFont(BookFonts fonts, string name, int pixels, bool bold, bool italic)
     {
         (Name, Pixels, IsBold, IsItalic) = (name, pixels, bold, italic);
-        widths = TextMeasurer.Default.Font(name, pixels * 0.75, bold, italic);
-        Face = PrintMetrics.Font(name, 0, bold, italic);
+        widths = fonts.Measurer.Font(name, pixels * 0.75, bold, italic);
+        Face = fonts.Font(name, 0, bold, italic);
         (Ascent, Descent, _) = PrintMetrics.Vertical(Face.Data, pixels);
     }
 
@@ -38,15 +39,14 @@ sealed class FormFont
     /// <summary>The height of a line.</summary>
     internal int Height => Ascent + Descent;
 
-    /// <summary>The font of a control in its own pixels: a zoom enlarges what is laid out with it.</summary>
-    internal static FormFont Of(FormControl control) => Of(control.Font);
-
-    /// <param name="font">The font as programs know it.</param>
+    /// <summary>The font of a control, in its own pixels where a zoom enlarges what is laid out with it.</summary>
+    /// <param name="control">The control.</param>
     /// <param name="zoom">How much larger it is drawn.</param>
-    internal static FormFont Of(VbaFont font, double zoom = 1)
+    internal static FormFont Of(FormControl control, double zoom = 1)
     {
+        var (font, fonts) = (control.Font, control.Site.Fonts);
         var pixels = Math.Clamp((int)Math.Round(font.Size * zoom * 96 / 72, MidpointRounding.AwayFromZero), 1, 2000);
-        return known.GetOrAdd((font.Name, pixels, font.IsBold, font.IsItalic), key => new FormFont(key.Name, key.Pixels, key.Bold, key.Italic));
+        return known.GetValue(fonts, _ => new()).GetOrAdd((font.Name, pixels, font.IsBold, font.IsItalic), key => new FormFont(fonts, key.Name, key.Pixels, key.Bold, key.Italic));
     }
 
     internal int Width(ReadOnlySpan<char> text)

@@ -42,7 +42,13 @@ public sealed record FontFace(string Family, bool Bold, bool Italic, string Path
 /// </summary>
 public sealed class FontLocator
 {
-    public static FontLocator Default { get; } = new(SystemDirectories(), CloudDirectories());
+    public static FontLocator Default { get; } = new(SystemDirectories(), CloudDirectories()) { Computer = true };
+
+    /// <summary>
+    /// Whether the fonts are the computer's, its system's and those of Office's cache (<see cref="Default"/>, also with a
+    /// document's embedded ones), rather than folders a program names.
+    /// </summary>
+    internal bool Computer { get; private init; }
 
     readonly Lazy<List<FontFace>> faces;
     readonly bool embeddedFirst;
@@ -66,7 +72,8 @@ public sealed class FontLocator
     /// without those fonts).
     /// </summary>
     public FontLocator With(IReadOnlyCollection<FontFace> embedded, bool embeddedFirst = false) =>
-        embedded.Count == 0 && !embeddedFirst ? this : new(new Lazy<List<FontFace>>(() => faces.Value.Concat(embedded).ToList()), embeddedFirst);
+        embedded.Count == 0 && !embeddedFirst ? this
+            : new(new Lazy<List<FontFace>>(() => faces.Value.Concat(embedded).ToList()), embeddedFirst) { Computer = Computer };
 
     public bool IsInstalled(string family) => faces.Value.Any(f => f.System && f.Matches(family));
 

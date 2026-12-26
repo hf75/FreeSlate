@@ -175,7 +175,7 @@ sealed class SheetPrint : SheetDevice
     {
         var styles = Sheet.Workbook.Styles;
         return font.Name == styles.DefaultFont.Name && font.Size == styles.DefaultFont.Size
-            ? Metrics.PrinterRow : PrintMetrics.RowOf(PrintMetrics.FamilyOf(font, styles), font.Size, font.Bold, font.Italic);
+            ? Metrics.PrinterRow : PrintMetrics.PrinterLine(styles.Faces.Font(PrintMetrics.FamilyOf(font, styles), 0, font.Bold, font.Italic).Data, PrintMetrics.PrinterSize(font.Size));
     }
 
     /// <summary>
@@ -187,7 +187,7 @@ sealed class SheetPrint : SheetDevice
         var (above, below, last) = (0, 0, 0);
         foreach (var font in fonts)
         {
-            var data = PrintMetrics.Font(PrintMetrics.FamilyOf(font, Sheet.Workbook.Styles), font.Family, font.Bold, font.Italic).Data;
+            var data = Sheet.Workbook.Styles.Face(font).Data;
             var (height, line) = (LineHeight(font), Line100(font));
             var gap = Gap(data, font, FontPixels(font.Size), height);
             (above, below) = (Math.Max(above, height - gap), Math.Max(below, gap));
@@ -209,7 +209,7 @@ sealed class SheetPrint : SheetDevice
     /// </summary>
     public override (int Height, int Below, int Last) StackedLine(CellFont font)
     {
-        var data = PrintMetrics.Font(PrintMetrics.FamilyOf(font, Sheet.Workbook.Styles), font.Family, font.Bold, font.Italic).Data;
+        var data = Sheet.Workbook.Styles.Face(font).Data;
         var pixels = FontPixels(font.Size);
         var line = Scale == 100 ? Line100(font) : PrintMetrics.PrinterLine(data, pixels);
         var gap = Gap(data, font, pixels, line);
@@ -231,7 +231,7 @@ sealed class SheetPrint : SheetDevice
         var gap = Metrics.Baseline(Below(row, lowered));
         foreach (var font in lowered)
         {
-            var data = PrintMetrics.Font(PrintMetrics.FamilyOf(font, Sheet.Workbook.Styles), font.Family, font.Bold, font.Italic).Data;
+            var data = Sheet.Workbook.Styles.Face(font).Data;
             gap = Math.Max(gap, Gap(data, font, PrintMetrics.PrinterSize(font.Size), Line100(font)) + Lowered(font));
         }
         return PrintMetrics.ScaledBaseline(gap, Scale);
@@ -287,7 +287,7 @@ sealed class SheetPrint : SheetDevice
         if (!Settings.Headings)
             return 0;
         var font = Sheet.Workbook.Styles.DefaultFont;
-        return PrintMetrics.PrinterLine(PrintMetrics.Font(FontName, font.Family, font.Bold, font.Italic).Data, PrintMetrics.Scaled(PrintMetrics.PrinterSize(font.Size), scale));
+        return PrintMetrics.PrinterLine(Sheet.Workbook.Faces.Font(FontName, font.Family, font.Bold, font.Italic).Data, PrintMetrics.Scaled(PrintMetrics.PrinterSize(font.Size), scale));
     }
 
     public int HeadingWidth => HeadingWidthAt(Scale);
@@ -423,13 +423,13 @@ sealed class SheetPrint : SheetDevice
         if (MissingGlyphs.None(text))
             return widths.Width(text);
         var pixels = PrintMetrics.PrinterSize(font.Size);
-        var data = PrintMetrics.Font(PrintMetrics.FamilyOf(font, Sheet.Workbook.Styles), font.Family, font.Bold, font.Italic).Data;
-        var pieces = MissingGlyphs.Pieces(text, data, font.Bold, font.Italic) ?? [(0, text.Length, null)];
+        var data = Sheet.Workbook.Styles.Face(font).Data;
+        var pieces = MissingGlyphs.Pieces(text, data, font.Bold, font.Italic, Sheet.Workbook.Faces) ?? [(0, text.Length, null)];
         return pieces.Sum(piece =>
         {
             var part = text.Substring(piece.Start, piece.Length);
             var (own, face) = piece.Family is { } family
-                ? (Widths(family, font.Family, pixels, font.Bold, font.Italic), PrintMetrics.Font(family, font.Family, font.Bold, font.Italic).Data) : (widths, data);
+                ? (Widths(family, font.Family, pixels, font.Bold, font.Italic), Sheet.Workbook.Faces.Font(family, font.Family, font.Bold, font.Italic).Data) : (widths, data);
             return ShapedWidths.Of(part, face, own, pixels)?.Sum() ?? own.Width(part);
         });
     }

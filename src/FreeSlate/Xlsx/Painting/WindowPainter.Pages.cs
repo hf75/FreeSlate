@@ -66,7 +66,7 @@ sealed partial class WindowPainter
     TextItem Hint(string text, double? from, double? middle, double place, double size, bool about = false)
     {
         var pixels = Math.Max(1, (int)Math.Round(size));
-        var font = PrintMetrics.Font("Segoe UI", 2, false, false);
+        var font = device.Sheet.Workbook.Faces.Font("Segoe UI", 2, false, false);
         var widths = device.Widths("Segoe UI", 2, pixels, false, false);
         var wide = widths.Width(text);
         var (ascent, descent, _) = device.Vertical(font.Data, pixels);
@@ -87,7 +87,7 @@ sealed partial class WindowPainter
         var whole = pages.Unit * 600 / (inches ? 1 : 2.54);
         var step = ((int[])[1, 2, 5, 10, 20, 50]).FirstOrDefault(s => s * whole >= 30, 100);
         const int pixels = 10;
-        var font = PrintMetrics.Font("Segoe UI", 2, false, false);
+        var font = device.Sheet.Workbook.Faces.Font("Segoe UI", 2, false, false);
         var widths = device.Widths("Segoe UI", 2, pixels, false, false);
         foreach (var rows in new[] { false, true })
         {

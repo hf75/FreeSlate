@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Security;
+using FreeSlate.Fonts;
 using FreeSlate.Opc;
 using FreeSlate.Vba;
 using FreeSlate.Vba.Library;
@@ -37,6 +38,15 @@ public sealed partial class ExcelApplication
 
     Culture? culture;
 
+    /// <summary>Where the fonts of workbooks are that macros make and open (<see cref="Workbook.Fonts"/>). Those of the workbook opened first until the program says something else.</summary>
+    public FontLocator Fonts
+    {
+        get => fonts ?? (opened.Count > 0 ? opened[0].Book.Fonts : FontLocator.Default);
+        set => fonts = value ?? throw new ArgumentNullException(nameof(value));
+    }
+
+    FontLocator? fonts;
+
     // ---- New ones
 
     /// <summary>Makes a workbook with empty sheets and brings it to the front: NewWorkbook, then what follows bringing it there.</summary>
@@ -52,7 +62,7 @@ public sealed partial class ExcelApplication
     /// <param name="word">What it is called with a number behind; null for what new workbooks are called.</param>
     async ValueTask<Workbook> AddAsync(Workbook book, int format, string? word = null)
     {
-        book.Culture = Culture;
+        (book.Culture, book.Fonts) = (Culture, Fonts);
         book.Clock = () => Host.Now;
         GiveOptions(book);
         var before = active;
@@ -243,7 +253,7 @@ public sealed partial class ExcelApplication
             lines.RemoveRange(Grid.Rows, lines.Count - Grid.Rows);
         var book = Workbook.Create(SheetNameOf(path));
         // Days are read the American way unless Local says the user's, but the point of numbers is the user's all the same (measured in German: 1,5 is a number, 01.02.2020 and 3.4 are texts).
-        book.Culture = a.Flag(17, false) ? Culture : Culture.EnUS;
+        (book.Culture, book.Fonts) = (a.Flag(17, false) ? Culture : Culture.EnUS, Fonts);
         book.Clock = () => Host.Now;
         var sheet = book.Sheets[0];
         for (var row = 0; row < lines.Count; row++)
@@ -350,13 +360,15 @@ public sealed partial class ExcelApplication
         return bytes.ToArray();
     }
 
-    static Workbook Read(VbaFiles files, string path, string? password, CsvOptions? options)
+    Workbook Read(VbaFiles files, string path, string? password, CsvOptions? options)
     {
         var bytes = BytesOf(files, path);
         // A workbook is known by its first bytes, whatever the name says.
-        return !IsText(path) || bytes is [(byte)'P', (byte)'K', 3, 4, ..] or [0xD0, 0xCF, 0x11, 0xE0, ..]
-            ? Workbook.Open(bytes, password)
-            : Workbook.OpenCsv(bytes, SheetNameOf(path), options ?? new CsvOptions { TabDelimited = EndingOf(path) != ".csv" });
+        if (!IsText(path) || bytes is [(byte)'P', (byte)'K', 3, 4, ..] or [0xD0, 0xCF, 0x11, 0xE0, ..])
+            return Workbook.Open(bytes, password, Fonts);
+        var book = Workbook.OpenCsv(bytes, SheetNameOf(path), options ?? new CsvOptions { TabDelimited = EndingOf(path) != ".csv" });
+        book.Fonts = Fonts;
+        return book;
     }
 
     /// <summary>Reads a workbook for a macro, which gets error 1004 for all that can go wrong.</summary>

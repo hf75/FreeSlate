@@ -1,3 +1,4 @@
+using FreeSlate.Xlsx;
 using System.Globalization;
 using FreeSlate.Vba.Forms;
 
@@ -20,6 +21,9 @@ interface IFormSite
 
     /// <summary>The object of the program a control's Parent is where it stands in nothing else.</summary>
     VbaObject? Outside { get; }
+
+    /// <summary>The fonts the control is drawn in.</summary>
+    BookFonts Fonts { get; }
 }
 
 /// <summary>The cells a control is bound to: those of the workbook a program belongs to.</summary>

@@ -1,3 +1,4 @@
+using FreeSlate.Fonts;
 using FreeSlate.Vba.Compiling;
 using FreeSlate.Vba.Library;
 using FreeSlate.Vba.Syntax;
@@ -57,6 +58,15 @@ public sealed partial class VbaMachine
     public IVbaHost Host { get; }
 
     public Culture Culture { get; }
+
+    /// <summary>Where the fonts of its dialogs are: the computer's (<see cref="FontLocator.Default"/>), a workbook's (<see cref="Workbook.Fonts"/>) or a program's own.</summary>
+    public FontLocator Fonts
+    {
+        get => Faces.Locator;
+        set => Faces = BookFonts.Of(value ?? throw new ArgumentNullException(nameof(value)));
+    }
+
+    internal BookFonts Faces { get; private set; } = BookFonts.Default;
 
     internal VbaRegion Region { get; }
 

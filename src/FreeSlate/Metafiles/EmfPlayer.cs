@@ -52,12 +52,13 @@ public sealed class EmfPlayer
 
     /// <param name="box">Where the picture lies on the output: its GDI brushes lie on the output's pixels (see PixelBox).</param>
     /// <param name="placed">Whether the picture has such brushes, which depend on the box.</param>
-    public static string? ToSvg(byte[] data, string idPrefix, double? displayWidth, bool word, PixelBox? box, out bool placed)
+    /// <param name="fonts">The fonts its text is measured with; the installed ones when null.</param>
+    public static string? ToSvg(byte[] data, string idPrefix, double? displayWidth, bool word, PixelBox? box, out bool placed, Text.FontResolver? fonts = null)
     {
         placed = false;
         if (!IsEmf(data))
             return null;
-        var player = new EmfPlayer(data, idPrefix) { displayWidth = displayWidth, word = word, box = box };
+        var player = new EmfPlayer(data, idPrefix) { displayWidth = displayWidth, word = word, box = box, fonts = fonts ?? Text.FontResolver.Default };
         player.Play();
         if (player.gdi is not null)
             player.gdi.FlushXor();
@@ -67,6 +68,7 @@ public sealed class EmfPlayer
     }
 
     PixelBox? box;
+    Text.FontResolver fonts = Text.FontResolver.Default;
 
     ReadOnlySpan<byte> Span(int offset, int length) =>
         offset >= 0 && length >= 0 && offset + length <= data.Length ? data.AsSpan(offset, length) : ReadOnlySpan<byte>.Empty;
@@ -125,6 +127,7 @@ public sealed class EmfPlayer
             UnitsPerPixel = displayWidth is > 0 ? w / displayWidth.Value : (pxPerMmX + pxPerMmY) / 2 * 25.4 / 96,
             BrushGrid = box is { Width: > 0, Height: > 0 } placedBox ? placedBox.BrushGrid((x, y, w, h)) : null,
             DevicePixels = true,
+            Fonts = fonts,
         };
 
         var offset = 0;
@@ -659,7 +662,7 @@ public sealed class EmfPlayer
     string GlyphText(int o, int count)
     {
         var font = gdi.State.Font;
-        var resolved = Text.FontResolver.Default.Resolve(font.Face, font.Weight >= 600, font.Italic);
+        var resolved = fonts.Resolve(font.Face, font.Weight >= 600, font.Italic);
         var map = resolved.Data.GlyphToChar();
         var sb = new StringBuilder();
         for (var i = 0; i < count; i++)

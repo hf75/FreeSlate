@@ -236,7 +236,7 @@ sealed partial class LaterParts
             return RangeRef.TryParse(text[(text.LastIndexOf('!') + 1)..].Replace("$", ""), out var range) ? range : null;
         }
 
-        Worksheet Finished => (owner.finished ??= FreeSlate.Workbook.Open(owner.before)).Sheets.First(s => s.Name == Sheet.Name);
+        Worksheet Finished => (owner.finished ??= FreeSlate.Workbook.Open(owner.before, fonts: owner.parts.Fonts.Locator)).Sheets.First(s => s.Name == Sheet.Name);
 
         /// <summary>How many twentieths of a point a number of columns with a part of the last is wide, from a column on.</summary>
         double Wide(double columns, int first)

@@ -1,3 +1,4 @@
+using FreeSlate.Fonts;
 using FreeSlate.Opc;
 using FreeSlate.Xlsx;
 using FreeSlate.Xlsx.Xls;
@@ -9,13 +10,13 @@ namespace FreeSlate;
 public sealed partial class Workbook
 {
     /// <summary>
-    /// Opens a workbook of Excel 2003 or older (.xls) as <see cref="OpenXls(byte[], string?)"/> describes; the sheet of a
+    /// Opens a workbook of Excel 2003 or older (.xls) as <see cref="OpenXls(byte[], string?, FontLocator?)"/> describes; the sheet of a
     /// file that is a single sheet (Excel 2, 3 and 4) gets the file's name, as in Excel.
     /// </summary>
-    public static Workbook OpenXls(string path, string? password = null)
+    public static Workbook OpenXls(string path, string? password = null, FontLocator? fonts = null)
     {
         ArgumentNullException.ThrowIfNull(path);
-        return OpenXls(File.ReadAllBytes(path), password, SheetNameOfFile(path));
+        return OpenXls(File.ReadAllBytes(path), password, SheetNameOfFile(path), fonts);
     }
 
     /// <summary>
@@ -30,16 +31,19 @@ public sealed partial class Workbook
     /// obfuscation of Excel 95) opens with its password, or without one where Excel's default password opens it
     /// (workbooks whose structure a password protects).
     /// </summary>
+    /// <param name="fonts">Where its fonts are, which its columns are measured in; the computer's when null (see <see cref="Fonts"/>).</param>
     /// <exception cref="InvalidDataException">The bytes are no .xls workbook, or the file is damaged.</exception>
     /// <exception cref="PasswordException">The workbook is encrypted and the password does not open it.</exception>
-    public static Workbook OpenXls(byte[] bytes, string? password = null) => OpenXls(bytes, password, "Sheet1");
+    public static Workbook OpenXls(byte[] bytes, string? password = null, FontLocator? fonts = null) => OpenXls(bytes, password, "Sheet1", fonts);
 
-    static Workbook OpenXls(byte[] bytes, string? password, string sheetName)
+    static Workbook OpenXls(byte[] bytes, string? password, string sheetName, FontLocator? fonts)
     {
         ArgumentNullException.ThrowIfNull(bytes);
         var book = XlsFile.Read(bytes, password, sheetName);
-        return new Workbook(OpcPackage.Open(XlsxParts.Write(book)))
+        var faces = BookFonts.Of(fonts);
+        return new Workbook(OpcPackage.Open(XlsxParts.Write(book, faces)))
         {
+            Faces = faces,
             Format = book.Version < 0x0600 ? WorkbookFormat.OlderExcel : WorkbookFormat.Excel97,
         };
     }

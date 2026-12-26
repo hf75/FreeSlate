@@ -371,7 +371,7 @@ sealed partial class WindowPainter
         var byNumbers = device.Sheet.Workbook.ReferenceStyle == ReferenceStyle.R1C1;
         var font = device.Sheet.Workbook.Styles.DefaultFont;
         var pixels = device.FontPixels(font.Size);
-        var resolved = PrintMetrics.Font(device.FontName, font.Family, font.Bold, font.Italic);
+        var resolved = device.Sheet.Workbook.Faces.Font(device.FontName, font.Family, font.Bold, font.Italic);
         var widths = device.Widths(device.FontName, font.Family, pixels, font.Bold, font.Italic);
         var descent = device.Vertical(resolved.Data, pixels).Descent;
         var (left, top, cellsLeft, cellsTop) = (at.Left, at.Top, at.CellsLeft, at.CellsTop);
@@ -612,7 +612,7 @@ sealed partial class WindowPainter
             }
             const int pixels = 12;
             var font = device.Sheet.Workbook.Styles.DefaultFont;
-            var resolved = PrintMetrics.Font(device.FontName, font.Family, false, false);
+            var resolved = device.Sheet.Workbook.Faces.Font(device.FontName, font.Family, false, false);
             var widths = device.Widths(device.FontName, font.Family, pixels, false, false);
             items.Add(SheetPainter.Text(label, flow.X(x, unit) + (unit + 1 - widths.Width(label)) / 2, y + (unit - 6) / 2 + 8, widths, resolved, pixels, pt, Rgb(colors.ButtonText), false, false));
         }

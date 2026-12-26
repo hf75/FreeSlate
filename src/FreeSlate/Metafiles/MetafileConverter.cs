@@ -1,3 +1,5 @@
+using FreeSlate.Text;
+
 namespace FreeSlate.Metafiles;
 
 /// <summary>
@@ -33,22 +35,23 @@ public static class MetafileConverter
     /// <summary>The picture as an SVG document, or null when the data is not a metafile we can read.</summary>
     /// <param name="displayWidth">Display width in pixels; hatch patterns are sized in output pixels.</param>
     /// <param name="word">Whether the picture is a Word document's, whose EMF frames map as Word maps them (see EmfPlayer).</param>
-    public static string? ToSvg(byte[] data, string idPrefix = "m", double? displayWidth = null, bool word = false) =>
-        ToSvg(data, idPrefix, displayWidth, word, null, out _);
+    /// <param name="fonts">The fonts its text is measured with; the installed ones when null.</param>
+    public static string? ToSvg(byte[] data, string idPrefix = "m", double? displayWidth = null, bool word = false, FontResolver? fonts = null) =>
+        ToSvg(data, idPrefix, displayWidth, word, null, out _, fonts);
 
     /// <summary>
     /// The picture as an SVG document whose pattern and hatch brushes lie on the pixels of <paramref name="box"/> (see
     /// PixelBox); <paramref name="placed"/> tells whether the document has such brushes, which depend on the box.
     /// </summary>
-    public static string? ToSvg(byte[] data, string idPrefix, double? displayWidth, bool word, PixelBox? box, out bool placed)
+    public static string? ToSvg(byte[] data, string idPrefix, double? displayWidth, bool word, PixelBox? box, out bool placed, FontResolver? fonts = null)
     {
         placed = false;
         try
         {
             if (EmfPlayer.IsEmf(data))
-                return EmfPlayer.ToSvg(data, idPrefix, displayWidth, word, box, out placed);
+                return EmfPlayer.ToSvg(data, idPrefix, displayWidth, word, box, out placed, fonts);
             if (WmfPlayer.IsWmf(data))
-                return WmfPlayer.ToSvg(data, idPrefix, displayWidth, box, out placed);
+                return WmfPlayer.ToSvg(data, idPrefix, displayWidth, box, out placed, fonts);
         }
         catch (Exception e) when (e is IndexOutOfRangeException or ArgumentException or InvalidOperationException or OverflowException)
         {

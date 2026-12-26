@@ -13,6 +13,7 @@ namespace FreeSlate.Xlsx.Xls;
 sealed class XlsxStyles
 {
     readonly XlsBook book;
+    readonly BookFonts faces;
     readonly (string Major, string Minor) themeFonts;
     readonly List<string> fonts = [];
     readonly Dictionary<string, int> fontIndex = [];
@@ -30,10 +31,11 @@ sealed class XlsxStyles
     int cellCount, styleCount;
 
     /// <param name="book">The workbook read.</param>
+    /// <param name="faces">The fonts its lines are measured in.</param>
     /// <param name="themeFonts">The names of the theme's fonts for headings and for body text.</param>
-    public XlsxStyles(XlsBook book, (string Major, string Minor) themeFonts)
+    public XlsxStyles(XlsBook book, BookFonts faces, (string Major, string Minor) themeFonts)
     {
-        (this.book, this.themeFonts) = (book, themeFonts);
+        (this.book, this.faces, this.themeFonts) = (book, faces, themeFonts);
         Add(fills, fillIndex, "<fill><patternFill patternType=\"none\"/></fill>");
         Add(fills, fillIndex, "<fill><patternFill patternType=\"gray125\"/></fill>");
         cellIndex = new int[book.Xfs.Count];
@@ -189,7 +191,7 @@ sealed class XlsxStyles
             return line;
         var record = Array.IndexOf(cellIndex, index) is >= 0 and var at ? book.Xfs[at] : null;
         var font = (record == null ? null : Font(record.Font)) ?? new XlsFont();
-        var data = PrintMetrics.Font(SchemeOf(record, font).Name ?? font.Name, font.Family, font.Weight >= 700, font.Italic).Data;
+        var data = faces.Font(SchemeOf(record, font).Name ?? font.Name, font.Family, font.Weight >= 700, font.Italic).Data;
         var (above, below) = PrintMetrics.ScreenLine(data, TextMeasurer.PixelsPerEm(font.Height / 20.0));
         return lines[index] = (above, below, record == null || record.Vertical == 2);
     }

@@ -37,13 +37,13 @@ static partial class HeaderFooter
         var run = piece.Run;
         if (run.Picture != null || MissingGlyphs.None(run.Text))
             return [piece];
-        var parts = MissingGlyphs.Pieces(run.Text, piece.Font.Data, run.Bold, run.Italic) ?? [(0, run.Text.Length, null)];
+        var parts = MissingGlyphs.Pieces(run.Text, piece.Font.Data, run.Bold, run.Italic, print.Sheet.Workbook.Faces) ?? [(0, run.Text.Length, null)];
         return parts.Select((part, k) =>
         {
             var text = run.Text.Substring(part.Start, part.Length);
             var (font, widths) = (piece.Font, piece.Widths);
             if (part.Family is { } family)
-                (font, widths) = (PrintMetrics.Font(family, 0, run.Bold, run.Italic), print.Metrics.Widths(family, 0, piece.Pixels, run.Bold, run.Italic));
+                (font, widths) = (print.Sheet.Workbook.Faces.Font(family, 0, run.Bold, run.Italic), print.Metrics.Widths(family, 0, piece.Pixels, run.Bold, run.Italic));
             var advances = ShapedWidths.Of(text, font.Data, widths, piece.Pixels);
             return piece with { Run = run with { Text = text }, Font = font, Widths = widths, Advances = advances, Advance = advances?.Sum() ?? widths.Width(text), Lean = k == parts.Count - 1 ? piece.Lean : 0 };
         });

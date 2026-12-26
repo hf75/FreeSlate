@@ -50,7 +50,7 @@ static class SlicerFormats
     public static double Header(Stylesheet styles, Slicer slicer) => SlicerLayout.HeaderHeight(Points(styles, Of(styles, StyleOf(slicer, styles), SlicerStylePart.Header, paper: false).Font));
 
     /// <summary>The whole points a line of a font is high (<see cref="SlicerLayout.Points"/>).</summary>
-    public static int Points(Stylesheet styles, CellFont font) => SlicerLayout.Points(PrintMetrics.Font(PrintMetrics.FamilyOf(font, styles), font.Family, font.Bold, font.Italic).Data, font.Size);
+    public static int Points(Stylesheet styles, CellFont font) => SlicerLayout.Points(styles.Face(font).Data, font.Size);
 
     /// <summary>
     /// The height of a new slicer, and that of its items, by the workbook's font in the sizes its usual style gives the header
@@ -85,12 +85,12 @@ static class SlicerFormats
     public static double TileWidth(Stylesheet styles, Timeline timeline, TimelineLevel level)
     {
         var font = Of(styles, StyleOf(timeline, styles), SlicerStylePart.PeriodLabel2).Font;
-        var data = TimeFont(font).Data;
+        var data = TimeFont(styles, font).Data;
         return 2 * Math.Floor(TimelineWords.For(timeline.Sheet.Workbook.Culture).Sample(level).Max(t => data.Width(t, kerning: false)) * font.Size * 96 / 72 + 3);
     }
 
     /// <summary>The font of a timeline's texts, whatever the workbook's is.</summary>
-    public static ResolvedFont TimeFont(CellFont font) => PrintMetrics.Font("Aptos Narrow", 2, font.Bold, font.Italic);
+    public static ResolvedFont TimeFont(Stylesheet styles, CellFont font) => styles.Faces.Font("Aptos Narrow", 2, font.Bold, font.Italic);
 
     /// <summary>Where the parts of a timeline lie whose box begins and ends at places of the device, as those of a slicer.</summary>
     public static TimelineLayout Layout(SheetDevice device, Stylesheet styles, Timeline timeline, double left, double top, double right, double bottom, (int X, int Y) cells, SlicerView? view)

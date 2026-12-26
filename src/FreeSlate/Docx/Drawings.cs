@@ -105,9 +105,9 @@ public sealed class Drawings(DocumentContext context, System.Globalization.Cultu
     /// How far an outlined plain WordArt's line reaches left of its ink in a shape of <paramref name="width"/> by
     /// <paramref name="height"/> pt, miters included, rounded up to whole pixels of 0.75 pt, the line at least 0.75 pt.
     /// </summary>
-    static double OutlineReach(OutlinedArt art, double width, double height)
+    static double OutlineReach(OutlinedArt art, double width, double height, FreeSlate.Fonts.FontLocator fonts)
     {
-        if (PlainWordArt(art.Text, art.Style, false, width, height) is not { } plain)
+        if (PlainWordArt(art.Text, art.Style, false, width, height, fonts) is not { } plain)
             return 0;
         var line = Math.Max(0.75, ((double?)art.Line.Attribute("w") ?? 9525) / 12700);
         var limit = 2 * ((double?)art.Line.Attribute(Vml.MiterLimit) ?? 8);
@@ -479,7 +479,7 @@ public sealed class Drawings(DocumentContext context, System.Globalization.Cultu
             return [];
         var docPr = placed.Drawing.Element(Wp + "docPr");
         var (w, h) = (placed.Width, placed.Height);
-        var element = Convert(content, docPr, graphic);
+        var element = Convert(content, docPr, graphic, context.FontLocator);
         if (element == null)
             return [];
         Place(element, placed.X, placed.Y, w, h);
@@ -496,7 +496,7 @@ public sealed class Drawings(DocumentContext context, System.Globalization.Cultu
             // tdf138739's "xxxx" in Impact at the column's edge 1.5, 1.5, 2.25, 3.75 and 7.5 pt right with outlines of
             // 0.25, 1, 1.5, 3 and 6 pt, as the miters of Impact's x reach 1.25 lines left; unoutlined, shadowed or
             // not wrapped alike; in the text the outline's half counts instead, Vml.Room).
-            if (placed.Drawing.Name.LocalName == "anchor" && element.Annotation<OutlinedArt>() is { } outlined && OutlineReach(outlined, w, h) is var reach and > 0)
+            if (placed.Drawing.Name.LocalName == "anchor" && element.Annotation<OutlinedArt>() is { } outlined && OutlineReach(outlined, w, h, context.FontLocator) is var reach and > 0)
                 dx += reach * ((string?)xfrm?.Attribute("flipH") is "1" or "true" ? -1 : 1);
             var (cx, cy) = (placed.X + w / 2 + Math.Cos(rotation) * dx - Math.Sin(rotation) * dy, placed.Y + h / 2 + Math.Sin(rotation) * dx + Math.Cos(rotation) * dy);
             var (width, height) = (w - left - right, h - top - bottom);
@@ -594,14 +594,15 @@ public sealed class Drawings(DocumentContext context, System.Globalization.Cultu
 
     /// <summary>
     /// The first VML shape of a container as a PresentationML element in the box (x, y, w, h) points: VML outside Word
-    /// documents (PowerPoint's legacy drawings), converted as Word's; null where nothing can be drawn.
+    /// documents (PowerPoint's legacy drawings), converted as Word's, WordArt in <paramref name="fonts"/> (the installed ones
+    /// when null); null where nothing can be drawn.
     /// </summary>
-    public static XElement? FromVml(XElement container, double x, double y, double w, double h)
+    public static XElement? FromVml(XElement container, double x, double y, double w, double h, FreeSlate.Fonts.FontLocator? fonts = null)
     {
-        foreach (var drawing in Vml.ToDrawings(container))
+        foreach (var drawing in Vml.ToDrawings(container, fonts))
         {
             var graphic = drawing.Element(Ns.A + "graphic")?.Element(Ns.A + "graphicData");
-            if (graphic?.Elements().FirstOrDefault() is not { } content || Convert(content, drawing.Element(Wp + "docPr"), graphic) is not { } element)
+            if (graphic?.Elements().FirstOrDefault() is not { } content || Convert(content, drawing.Element(Wp + "docPr"), graphic, fonts) is not { } element)
                 continue;
             Place(element, x, y, w, h);
             return element;
@@ -610,7 +611,7 @@ public sealed class Drawings(DocumentContext context, System.Globalization.Cultu
     }
 
     /// <summary>A Word drawing element in PresentationML names, or null for content the slide renderer cannot draw.</summary>
-    static XElement? Convert(XElement e, XElement? docPr, XElement graphicData)
+    static XElement? Convert(XElement e, XElement? docPr, XElement graphicData, FreeSlate.Fonts.FontLocator? fonts)
     {
         // A graphic frame in a group or canvas (charts): a frame in its group's coordinates (docx/external/libreoffice/
         // extras-ooxmlimport/tdf124398: a bar chart under a text box in a group).
@@ -643,7 +644,7 @@ public sealed class Drawings(DocumentContext context, System.Globalization.Cultu
             if (e.Element(Wps + "style") is { } style)
                 shape.Add(new XElement(Ns.P + "style", Copy(style)));
             if (e.Element(Wps + "txbxWordArt") is { } art)
-                WordArt(shape, art, docPr, graphicData);
+                WordArt(shape, art, docPr, graphicData, fonts);
             if (e.Element(Wps + "txbx3D") is { } solid)
                 shape.Add(new XElement(Ns.P + "txBody", solid.Elements()));
             return shape;
@@ -666,7 +667,7 @@ public sealed class Drawings(DocumentContext context, System.Globalization.Cultu
             {
                 if (child.Name.LocalName is "cNvPr" or "cNvGrpSpPr" or "grpSpPr")
                     continue;
-                if (Convert(child, null, graphicData) is { } converted)
+                if (Convert(child, null, graphicData, fonts) is { } converted)
                     group.Add(converted);
             }
             return group;
@@ -695,7 +696,7 @@ public sealed class Drawings(DocumentContext context, System.Globalization.Cultu
             {
                 if (child.Name.LocalName is "bg" or "whole")
                     continue;
-                if (Convert(child, null, graphicData) is { } converted)
+                if (Convert(child, null, graphicData, fonts) is { } converted)
                     group.Add(converted);
             }
             return group;
@@ -847,7 +848,7 @@ public sealed class Drawings(DocumentContext context, System.Globalization.Cultu
     /// of the shape type (textPlain stretched over it), text converted from old WordArt, a paragraph per line, filled
     /// as the shape was; the shape itself is not drawn.
     /// </summary>
-    static void WordArt(XElement shape, XElement art, XElement? docPr, XElement graphicData)
+    static void WordArt(XElement shape, XElement art, XElement? docPr, XElement graphicData, FreeSlate.Fonts.FontLocator? fonts)
     {
         var spPr = shape.Element(Ns.P + "spPr")!;
         // Pictures fill the glyphs too (docx/external/libreoffice/tdf153258_VML_import_WordArt_detection: a purple
@@ -863,11 +864,11 @@ public sealed class Drawings(DocumentContext context, System.Globalization.Cultu
         spPr.Add(new XElement(Ns.A + "noFill"), new XElement(Ns.A + "ln", new XElement(Ns.A + "noFill")));
         var (family, bold, italic) = WordArtFont((string?)art.Attribute("style"));
         var warp = (string?)art.Attribute("warp") ?? "textPlain";
-        var font = WordArtTypeface(family, bold, italic).Data;
+        var font = WordArtTypeface(family, bold, italic, fonts).Data;
         family = font.Family;
         var lines = art.Value.Split('\n');
         // The warp ignores insets (as PowerPoint's), so the shape itself shrinks to the ink once it is placed.
-        if (warp == "textPlain" && art.Attribute("trim") == null && PlainWordArt(art.Value, (string?)art.Attribute("style"), false, 1, 1) is { } plain)
+        if (warp == "textPlain" && art.Attribute("trim") == null && PlainWordArt(art.Value, (string?)art.Attribute("style"), false, 1, 1, fonts) is { } plain)
         {
             shape.SetAttributeValue(WordArtInk, string.Join(" ", plain.Shares.Select(v => v.ToString("R", System.Globalization.CultureInfo.InvariantCulture))));
             if (outline != null)
@@ -905,11 +906,15 @@ public sealed class Drawings(DocumentContext context, System.Globalization.Cultu
     /// VML WordArt's typeface: its family where it is installed, else Arial, as GDI maps names it lacks (docx/external/
     /// libreoffice/extras-uiwriter/watermark: "DejaVu Sans Light" in Arial, not in Verdana as PowerPoint takes the name;
     /// extras-ooxmlexport/watermark-font: "DejaVu Serif" in Arial too); GDI does not see Office's cloud fonts
-    /// (extras-ooxmlexport/fdo74110: "Noto Sans", there only in Office's font cache, in Arial).
+    /// (extras-ooxmlexport/fdo74110: "Noto Sans", there only in Office's font cache, in Arial). Fonts a program gives count as
+    /// installed, and a family that is not there at all may have a metric twin.
     /// </summary>
-    static FreeSlate.Text.ResolvedFont WordArtTypeface(string family, bool bold, bool italic) =>
-        (FreeSlate.Fonts.FontLocator.Default.IsInstalled(family) ? FreeSlate.Text.FontResolver.Default.TryResolveFamily(family, bold, italic) : null)
-        ?? FreeSlate.Text.FontResolver.Default.Resolve("Arial", bold, italic);
+    static FreeSlate.Text.ResolvedFont WordArtTypeface(string family, bool bold, bool italic, FreeSlate.Fonts.FontLocator? fonts)
+    {
+        var (locator, resolver) = (fonts ?? FreeSlate.Fonts.FontLocator.Default, FreeSlate.Text.FontResolver.Of(fonts));
+        var seen = !locator.Computer || locator.IsInstalled(family) || !locator.Faces(family).Any();
+        return (seen ? resolver.TryResolveFamily(family, bold, italic) : null) ?? resolver.Resolve("Arial", bold, italic);
+    }
 
     /// <summary>Whether VML WordArt's text path style kerns its text (v-text-kern:t, its last).</summary>
     static bool Kerned(string? style) => (style ?? "").Split(';').LastOrDefault(part => part.Split(':') is [var name, _]
@@ -948,10 +953,10 @@ public sealed class Drawings(DocumentContext context, System.Globalization.Cultu
     /// 1.330 em apart; vwa-plain: trimmed ink filling the shape).
     /// </summary>
     internal static (double[] Shares, List<(double X, double Y)> Outline, List<List<(double X, double Y)>> Contours)? PlainWordArt(string text, string? style,
-        bool trim, double width, double height)
+        bool trim, double width, double height, FreeSlate.Fonts.FontLocator? fonts)
     {
         var (family, bold, italic) = WordArtFont(style);
-        var font = WordArtTypeface(family, bold, italic).Data;
+        var font = WordArtTypeface(family, bold, italic, fonts).Data;
         var lines = text.Split('\n');
         var (units, pitch, descent) = ((double)font.UnitsPerEm, font.WinAscent + font.WinDescent, font.WinDescent);
         var shaped = lines.Select(line => font.Glyphs(line, false)).ToList();
@@ -996,7 +1001,7 @@ public sealed class Drawings(DocumentContext context, System.Globalization.Cultu
     /// as the text body's runs: its glyphs' outlines bent along the warp in a shape of <paramref name="width"/> by
     /// <paramref name="height"/> (contours, points from its top left corner); null for other warps or without ink.
     /// </summary>
-    internal static List<List<(double X, double Y)>>? PathWordArt(XElement art, double width, double height)
+    internal static List<List<(double X, double Y)>>? PathWordArt(XElement art, double width, double height, FreeSlate.Fonts.FontLocator? fonts)
     {
         const double Size = 36, PxPerPt = 96.0 / 72;
         var warp = new XElement(Ns.A + "prstTxWarp", new XAttribute("prst", (string?)art.Attribute("warp") ?? "textPlain"),
@@ -1005,7 +1010,7 @@ public sealed class Drawings(DocumentContext context, System.Globalization.Cultu
             return null;
         var style = (string?)art.Attribute("style");
         var (family, bold, italic) = WordArtFont(style);
-        var font = WordArtTypeface(family, bold, italic).Data;
+        var font = WordArtTypeface(family, bold, italic, fonts).Data;
         var (kerned, scale, pitch) = (Kerned(style), Size * PxPerPt / font.UnitsPerEm, (font.WinAscent + font.WinDescent) * Size * PxPerPt);
         var glyphs = new List<Pptx.TextWarp.Glyph>();
         var widths = new List<double>();

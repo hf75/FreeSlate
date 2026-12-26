@@ -137,12 +137,12 @@ sealed partial class XlsxParts
         /// in six sizes): beside it a quarter of the width of a digit and one more pixel, three at least; above and below it
         /// two pixels and what the font has below its line, by halves. Letters one below the other have none above or below.
         /// </summary>
-        static (int Left, int Top, int Right, int Bottom) Margins(XlsFont? font, int horizontal, int vertical, int rotation)
+        (int Left, int Top, int Right, int Bottom) Margins(XlsFont? font, int horizontal, int vertical, int rotation)
         {
             font ??= new XlsFont();
             var size = font.Height / 20.0;
-            var digit = TextMeasurer.Default.Font(font.Name, size, font.Weight >= 600, font.Italic).DigitWidth;
-            var below = Printing.PrintMetrics.Vertical(Printing.PrintMetrics.Font(font.Name, font.Family, font.Weight >= 600, font.Italic).Data, TextMeasurer.PixelsPerEm(size)).Descent;
+            var digit = owner.fonts.Measurer.Font(font.Name, size, font.Weight >= 600, font.Italic).DigitWidth;
+            var below = Printing.PrintMetrics.Vertical(owner.fonts.Font(font.Name, font.Family, font.Weight >= 600, font.Italic).Data, TextMeasurer.PixelsPerEm(size)).Descent;
             int beside = Math.Max(3, 1 + (int)Math.Ceiling(digit / 4.0)) * 9144, above = (below + 2) * 4572;
             // Lowered letters reach a fifth of their size further down.
             if (font.Script == 2)

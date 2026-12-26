@@ -78,7 +78,8 @@ class Quiet : IExcelHost;                               // a host that allows no
 ## Events
 
 `ExcelApplication` is the program a macro sees, with all workbooks open in it. Tell it what the user does, and the
-procedures for it run. Macros of a file run only where the program allows it.
+procedures for it run. Macros of a file run only where the program allows it. Workbooks that macros make or open are set
+in the fonts of the workbook opened first, or in those of `ExcelApplication.Fonts`.
 
 ```csharp
 var desk = new Desk();                                  // answers what reaches beyond the workbook: see below

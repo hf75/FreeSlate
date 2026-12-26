@@ -37,12 +37,13 @@ public sealed class WmfPlayer
 
     /// <param name="box">Where the picture lies on the output: its brushes lie on the output's pixels (see PixelBox).</param>
     /// <param name="placed">Whether the picture has such brushes, which depend on the box.</param>
-    public static string? ToSvg(byte[] data, string idPrefix, double? displayWidth, PixelBox? box, out bool placed)
+    /// <param name="fonts">The fonts its text is measured with; the installed ones when null.</param>
+    public static string? ToSvg(byte[] data, string idPrefix, double? displayWidth, PixelBox? box, out bool placed, FreeSlate.Text.FontResolver? fonts = null)
     {
         placed = false;
         if (!IsWmf(data))
             return null;
-        var player = new WmfPlayer(data, idPrefix) { displayWidth = displayWidth, box = box };
+        var player = new WmfPlayer(data, idPrefix) { displayWidth = displayWidth, box = box, fonts = fonts ?? FreeSlate.Text.FontResolver.Default };
         var svg = player.Play();
         placed = player.placedEmf || player.gdi is { Placed: true };
         return svg;
@@ -50,6 +51,7 @@ public sealed class WmfPlayer
 
     double? displayWidth;
     PixelBox? box;
+    FreeSlate.Text.FontResolver fonts = FreeSlate.Text.FontResolver.Default;
     bool placedEmf;
 
     short I16(int o) => o + 2 <= data.Length ? BinaryPrimitives.ReadInt16LittleEndian(data.AsSpan(o)) : (short)0;
@@ -75,7 +77,7 @@ public sealed class WmfPlayer
         var offset = start + headerWords * 2;
 
         // An embedded EMF (META_ESCAPE_ENHANCED_METAFILE) is a better picture than the WMF records.
-        if (EmbeddedEmf(offset) is { } emf && EmfPlayer.ToSvg(emf, svg.NewId() + "e", null, false, box, out var emfPlaced) is { } emfSvg)
+        if (EmbeddedEmf(offset) is { } emf && EmfPlayer.ToSvg(emf, svg.NewId() + "e", null, false, box, out var emfPlaced, fonts) is { } emfSvg)
         {
             placedEmf = emfPlaced;
             return emfSvg;
@@ -93,6 +95,7 @@ public sealed class WmfPlayer
         {
             UnitsPerPixel = displayWidth is > 0 ? w / displayWidth.Value : inch / 96,
             BrushGrid = box is { Width: > 0, Height: > 0 } placedBox ? placedBox.BrushGrid((x, y, w, h)) : null,
+            Fonts = fonts,
         };
         var s = gdi.State;
         s.MapMode = 8;

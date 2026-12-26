@@ -1,4 +1,5 @@
 using FreeSlate.Vba.Forms;
+using FreeSlate.Xlsx;
 
 namespace FreeSlate.Vba.Dialogs;
 
@@ -36,6 +37,8 @@ sealed partial class Dialog : IFormSite
     public ICellBinder? Cells { get; }
 
     public VbaObject? Outside => Document;
+
+    public BookFonts Fonts => all.Machine.Faces;
 
     internal DialogStack Stack => all;
 

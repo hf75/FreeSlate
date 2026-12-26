@@ -2,6 +2,8 @@ using System.Globalization;
 using System.Text.RegularExpressions;
 using System.Xml;
 using System.Xml.Linq;
+using FreeSlate.Fonts;
+using FreeSlate.Text;
 using SkiaSharp;
 
 namespace FreeSlate.Skia;
@@ -37,10 +39,11 @@ public sealed class SvgDrawing
     /// <paramref name="typefaces"/>, the typeface text is drawn in, given the one found for its family, the glyphs it draws
     /// and its text (into a PDF, the font cut down to what the PDF draws). With <paramref name="filtered"/>, the matrix it
     /// is drawn under onto the pixels image filters work in (in a PDF, too), glows and soft edges are made for these; without
-    /// it Skia makes them, more slowly, whenever the picture is drawn.
+    /// it Skia makes them, more slowly, whenever the picture is drawn. The families text names are looked for in
+    /// <paramref name="fonts"/> first (a document's, see PageScene.Fonts), then among the installed ones.
     /// </summary>
     public static SKPicture? Fragment(string markup, Func<string, XElement?>? definitions = null, SKMatrix? pixels = null,
-        Func<SKTypeface, IEnumerable<uint>, string, SKTypeface>? typefaces = null, SKMatrix? filtered = null)
+        Func<SKTypeface, IEnumerable<uint>, string, SKTypeface>? typefaces = null, SKMatrix? filtered = null, FontLocator? fonts = null)
     {
         XDocument document;
         try
@@ -57,7 +60,7 @@ public sealed class SvgDrawing
             return null;
         using var recorder = new SKPictureRecorder();
         var canvas = recorder.BeginRecording(SKRect.Create(-1e6f, -1e6f, 2e6f, 2e6f), useRTree: true);
-        var painter = new Painter(document, definitions, "text.sel{fill-opacity:0}", pixels, typefaces, filtered);
+        var painter = new Painter(document, definitions, "text.sel{fill-opacity:0}", pixels, typefaces, filtered, fonts);
         painter.Children(document.Root!, canvas, Style.Initial);
         return recorder.EndRecording();
     }
@@ -69,10 +72,11 @@ public sealed class SvgDrawing
 
     /// <summary>
     /// The shader of an SVG paint server (a gradient or a pattern) over a box, as it paints an element there, what it
-    /// refers to found among <paramref name="definitions"/>; null where it is none.
+    /// refers to found among <paramref name="definitions"/>, its text in <paramref name="fonts"/> (see Fragment); null
+    /// where it is none.
     /// </summary>
-    public static SKShader? Shader(XElement server, SKRect bounds, double opacity, Func<string, XElement?> definitions) =>
-        new Painter(new XDocument(new XElement(Svg + "svg")), definitions, null).Server(server, bounds, opacity);
+    public static SKShader? Shader(XElement server, SKRect bounds, double opacity, Func<string, XElement?> definitions, FontLocator? fonts = null) =>
+        new Painter(new XDocument(new XElement(Svg + "svg")), definitions, null, fonts: fonts).Server(server, bounds, opacity);
 
     /// <summary>
     /// The fill and the stroke that SVG presentation attributes give (the scene's paints of text: a color, a gradient or
@@ -220,8 +224,11 @@ public sealed class SvgDrawing
         return SKImage.FromPixelCopy(new SKImageInfo(width, height, SKColorType.Rgba8888, SKAlphaType.Premul), bytes, width * 4);
     }
 
-    /// <summary>Reads and records an SVG picture, or null where it is not one; its text in <paramref name="typefaces"/>' (see Fragment).</summary>
-    public static SvgDrawing? Load(byte[] data, Func<SKTypeface, IEnumerable<uint>, string, SKTypeface>? typefaces = null)
+    /// <summary>
+    /// Reads and records an SVG picture, or null where it is not one; its text in <paramref name="typefaces"/>', found in
+    /// <paramref name="fonts"/> (see Fragment).
+    /// </summary>
+    public static SvgDrawing? Load(byte[] data, Func<SKTypeface, IEnumerable<uint>, string, SKTypeface>? typefaces = null, FontLocator? fonts = null)
     {
         XDocument document;
         try
@@ -249,7 +256,7 @@ public sealed class SvgDrawing
                 (float)(height > 0 ? height : width > 0 ? width * boxHeight / boxWidth : boxHeight));
         using var recorder = new SKPictureRecorder();
         var canvas = recorder.BeginRecording(SKRect.Create(size));
-        var painter = new Painter(document, null, null, typefaces: typefaces);
+        var painter = new Painter(document, null, null, typefaces: typefaces, fonts: fonts);
         painter.Viewport(root, canvas, size.Width, size.Height, Style.Initial, outermost: true);
         return new SvgDrawing(recorder.EndRecording(), size, sized);
     }
@@ -324,11 +331,15 @@ public sealed class SvgDrawing
         /// <param name="definitions">What the document names by id and does not define itself.</param>
         /// <param name="sheet">A style sheet the document is drawn with before its own.</param>
         /// <param name="pixels">The matrix the drawing lands on pixels under (see Fragment), or null.</param>
+        /// <summary>The fonts text is drawn in before the installed ones (see Fragment), or null.</summary>
+        readonly FontLocator? fonts;
+
         /// <param name="typefaces">The typeface text is drawn in (see Fragment), or null.</param>
         /// <param name="filtered">The matrix the drawing lands on the pixels of image filters under (see Fragment), or null.</param>
         public Painter(XDocument document, Func<string, XElement?>? definitions, string? sheet, SKMatrix? pixels = null,
-            Func<SKTypeface, IEnumerable<uint>, string, SKTypeface>? typefaces = null, SKMatrix? filtered = null)
+            Func<SKTypeface, IEnumerable<uint>, string, SKTypeface>? typefaces = null, SKMatrix? filtered = null, FontLocator? fonts = null)
         {
+        /// <param name="fonts">The fonts text is drawn in before the installed ones (see Fragment), or null.</param>
             this.definitions = definitions;
             outer = pixels;
             this.filtered = filtered;
@@ -336,6 +347,7 @@ public sealed class SvgDrawing
             var order = 0;
             if (sheet != null)
                 Sheet(sheet, ref order);
+            this.fonts = ReferenceEquals(fonts, FontLocator.Default) ? null : fonts;
             foreach (var element in document.Descendants())
             {
                 if (element.Attribute("id")?.Value is { Length: > 0 } id)
@@ -1266,40 +1278,48 @@ public sealed class SvgDrawing
         }
 
         /// <summary>
-        /// The font of a style: the first family of its list that the system has, or that is found as a file of Office's
-        /// cloud fonts (charts' text in Aptos was drawn in Skia's default font, its letters apart where it stands at
-        /// Aptos's places), in its weight and slant.
+        /// The font of a style: the first family of its list that is there, in its weight and slant, a family that is not
+        /// there as its metric twin (see MetricTwins), which it was measured with. The fonts a program gives come before those
+        /// of the computer; on a machine without fonts it is any that the document's fonts have.
         /// </summary>
-        static SKFont Font(Style style)
+        SKFont Font(Style style)
         {
-            var slant = style.Italic ? SKFontStyleSlant.Italic : SKFontStyleSlant.Upright;
-            var fontStyle = new SKFontStyle(style.Bold ? SKFontStyleWeight.Bold : SKFontStyleWeight.Normal, SKFontStyleWidth.Normal, slant);
-            SKTypeface? typeface = null;
-            foreach (var raw in style.FontFamily.Split(','))
-            {
-                var family = raw.Trim().Trim('\'', '"');
-                family = family switch { "serif" => "Times New Roman", "sans-serif" => "Arial", "monospace" => "Courier New", _ => family };
-                if (family.Length > 0 && (SKFontManager.Default.MatchFamily(family, fontStyle) ?? FileTypeface(family, style.Bold, style.Italic)) is { } match)
-                {
-                    typeface = match;
-                    break;
-                }
-            }
+            var families = style.FontFamily.Split(',').Select(raw => raw.Trim().Trim('\'', '"'))
+                .Select(family => family switch { "serif" => "Times New Roman", "sans-serif" => "Arial", "monospace" => "Courier New", _ => family })
+                .Where(family => family.Length > 0).ToList();
+            var typeface = fonts is { Computer: false }
+                && families.Select(family => FontResolver.Of(fonts).TryResolveFamily(family, style.Bold, style.Italic)).FirstOrDefault(found => found != null) is { } given
+                ? SkiaScene.Typeface(given.Data) : null;
+            typeface ??= families.SelectMany(family => MetricTwins.Of(family).Select(twin => twin.Family).Prepend(family))
+                .Select(family => Typeface(family, style.Bold, style.Italic)).FirstOrDefault(found => found != null);
+            if (typeface == null && fonts?.SystemDefault is { } any && SKFontManager.Default.FontFamilyCount == 0)
+                typeface = Typeface(any, style.Bold, style.Italic);
             return new SKFont(typeface ?? SKTypeface.Default, (float)style.FontSize) { Subpixel = true, Edging = SKFontEdging.Antialias, LinearMetrics = true };
         }
 
-        static readonly System.Collections.Concurrent.ConcurrentDictionary<(string Family, bool Bold, bool Italic), SKTypeface?> fileTypefaces = new();
-
         /// <summary>
-        /// A family the system does not name but that is found as a font file, in its face nearest the style; made once: Office's cloud fonts,
-        /// and families of a single weight, which the system only knows as faces of a larger one (Calibri Light, Segoe UI Semibold, Arial Black).
+        /// A family's typeface: from the document's own fonts, which its text was measured with, else the one the system has by
+        /// that name, else the file of one it does not name: Office's cloud fonts (charts' text in Aptos was drawn in Skia's
+        /// default font, its letters apart where it stands at Aptos's places), and families of a single weight, which the system
+        /// only knows as faces of a larger one (Calibri Light, Segoe UI Semibold, Arial Black).
         /// </summary>
-        static SKTypeface? FileTypeface(string family, bool bold, bool italic) => fileTypefaces.GetOrAdd((family, bold, italic), key =>
-        {
-            var faces = Fonts.FontLocator.Default.Faces(key.Family).Where(f => f.Embedded == null && f.Variations == null).ToList();
-            var face = faces.FirstOrDefault(f => f.Bold == key.Bold && f.Italic == key.Italic) ?? faces.FirstOrDefault(f => f.Italic == key.Italic) ?? faces.FirstOrDefault();
-            return face == null ? null : SKTypeface.FromFile(face.Path, face.Index);
-        });
+        SKTypeface? Typeface(string family, bool bold, bool italic) =>
+            (fonts != null ? FileTypeface(fonts, family, bold, italic) : null)
+            ?? SKFontManager.Default.MatchFamily(family, new SKFontStyle(bold ? SKFontStyleWeight.Bold : SKFontStyleWeight.Normal, SKFontStyleWidth.Normal,
+                italic ? SKFontStyleSlant.Italic : SKFontStyleSlant.Upright))
+            ?? FileTypeface(FontLocator.Default, family, bold, italic);
+
+        static readonly System.Runtime.CompilerServices.ConditionalWeakTable<FontLocator,
+            System.Collections.Concurrent.ConcurrentDictionary<(string Family, bool Bold, bool Italic), SKTypeface?>> fileTypefaces = [];
+
+        /// <summary>The typeface of a family found as a file, or embedded in the document, in its face nearest the style; made once.</summary>
+        static SKTypeface? FileTypeface(FontLocator fonts, string family, bool bold, bool italic) =>
+            fileTypefaces.GetValue(fonts, _ => new()).GetOrAdd((family, bold, italic), key =>
+            {
+                var faces = fonts.Faces(key.Family).Where(f => f.Variations == null && (f.Embedded == null || f.Embedded.Value != null)).ToList();
+                var face = faces.FirstOrDefault(f => f.Bold == key.Bold && f.Italic == key.Italic) ?? faces.FirstOrDefault(f => f.Italic == key.Italic) ?? faces.FirstOrDefault();
+                return face == null ? null : face.Embedded?.Value is { } bytes ? SKTypeface.FromData(SKData.CreateCopy(bytes)) : SKTypeface.FromFile(face.Path, face.Index);
+            });
 
         /// <summary>An image: a picture of a data URI (another SVG among them) placed in its box as preserveAspectRatio asks.</summary>
         void Image(XElement image, SKCanvas canvas, Style style)
@@ -1338,7 +1358,7 @@ public sealed class SvgDrawing
             canvas.Save();
             if (svg)
             {
-                if (Load(data) is { } drawing)
+                if (Load(data, fonts: fonts) is { } drawing)
                 {
                     var (iw, ih) = (w > 0 ? w : drawing.Size.Width, h > 0 ? h : drawing.Size.Height);
                     canvas.Translate((float)x, (float)y);

@@ -1,6 +1,7 @@
 using FreeSlate.Drawing;
 using FreeSlate.Rendering;
 using FreeSlate.Vba.Forms;
+using FreeSlate.Xlsx;
 using FreeSlate.Xlsx.Painting;
 
 namespace FreeSlate.Vba.Dialogs;
@@ -12,6 +13,7 @@ namespace FreeSlate.Vba.Dialogs;
 sealed partial class FormPainter
 {
     readonly Dialog? dialog;
+    readonly BookFonts fonts;
     readonly double unit;
     List<SceneItem> items = [];
 
@@ -19,11 +21,11 @@ sealed partial class FormPainter
     int left, top, width, height;
     double zoom = 1;
 
-    FormPainter(Dialog? dialog, double scale) => (this.dialog, unit) = (dialog, 0.75 * scale);
+    FormPainter(Dialog? dialog, BookFonts fonts, double scale) => (this.dialog, this.fonts, unit) = (dialog, fonts, 0.75 * scale);
 
     internal static PageScene Render(Dialog dialog, double scale)
     {
-        var painter = new FormPainter(dialog, Math.Clamp(scale, 0.01, 100));
+        var painter = new FormPainter(dialog, dialog.Fonts, Math.Clamp(scale, 0.01, 100));
         var (wide, high) = FormSizes.SizeOf(dialog.Root);
         painter.Paint(dialog.Root);
         return painter.Scene(wide, high);
@@ -32,7 +34,7 @@ sealed partial class FormPainter
     /// <summary>The list a combo box has dropped, from its own left top.</summary>
     internal static PageScene RenderList(Dialog dialog, FormControl control, double scale)
     {
-        var painter = new FormPainter(dialog, Math.Clamp(scale, 0.01, 100));
+        var painter = new FormPainter(dialog, dialog.Fonts, Math.Clamp(scale, 0.01, 100));
         var place = FormSizes.ListInWindow(control);
         (painter.zoom, painter.width, painter.height) = (FormSizes.Placed(control).Scale, place.Width, place.Height);
         painter.Dropped(control);
@@ -42,7 +44,7 @@ sealed partial class FormPainter
     /// <summary>One control alone, from its own left top: one that stands on a sheet.</summary>
     internal static PageScene RenderAlone(FormControl control, double scale)
     {
-        var painter = new FormPainter(control.Dialog, Math.Clamp(scale, 0.01, 100));
+        var painter = new FormPainter(control.Dialog, control.Site.Fonts, Math.Clamp(scale, 0.01, 100));
         var (wide, high) = FormSizes.SizeOf(control);
         painter.PaintAt(control, new FormArea(0, 0, wide, high), 1);
         return painter.Scene(wide, high);
@@ -50,7 +52,7 @@ sealed partial class FormPainter
 
     PageScene Scene(int wide, int high)
     {
-        var scene = new PageScene { Number = 1, Paper = "dialog", Width = wide * unit, Height = high * unit };
+        var scene = new PageScene { Number = 1, Paper = "dialog", Width = wide * unit, Height = high * unit, Fonts = fonts.Locator };
         scene.Items.AddRange(items);
         return scene;
     }
@@ -293,7 +295,7 @@ sealed partial class FormPainter
     // ---------------------------------------------------------------- texts
 
     /// <summary>The font of a control as large as it is drawn.</summary>
-    FormFont Font(FormControl control) => FormFont.Of(control.Font, zoom);
+    FormFont Font(FormControl control) => FormFont.Of(control, zoom);
 
     /// <summary>A line of text from a place, its upper edge given.</summary>
     /// <param name="control">The control whose font it has.</param>

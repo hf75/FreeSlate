@@ -33,6 +33,12 @@ public sealed class FontResolver(FontLocator locator, bool word = false)
 
     public static FontResolver Default { get; } = new(FontLocator.Default);
 
+    static readonly System.Runtime.CompilerServices.ConditionalWeakTable<FontLocator, FontResolver> resolvers = [];
+
+    /// <summary>The resolver of these fonts, one for each locator; <see cref="Default"/> for the installed ones, or null.</summary>
+    internal static FontResolver Of(FontLocator? fonts) =>
+        fonts == null || ReferenceEquals(fonts, FontLocator.Default) ? Default : resolvers.GetValue(fonts, locator => new FontResolver(locator));
+
     /// <summary>
     /// The resolver of Word's documents: the same fonts, with bold simulated where and as Word simulates it (measured with Word
     /// 16 on Windows 11: docx/local/bf-*, paragraphs with room for the text's exact width and a few tenths of a point more or

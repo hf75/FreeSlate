@@ -99,6 +99,7 @@ sealed partial class PagePainter : SheetPainter
         var scene = new PageScene
         {
             Number = number, Paper = paper, Width = page.Sheet.PageWidth * Point, Height = page.Sheet.PageHeight * Point, Glyphs = painter.sheet.Workbook.Glyphs,
+            Fonts = painter.sheet.Workbook.Fonts,
         };
         painter.Draw();
         scene.Items.AddRange(painter.items);
@@ -197,7 +198,7 @@ sealed partial class PagePainter : SheetPainter
         var font = styles.DefaultFont;
         var family = PrintMetrics.FamilyOf(font, styles);
         var pixels = print.FontPixels(font.Size);
-        var resolved = PrintMetrics.Font(family, font.Family, font.Bold, font.Italic);
+        var resolved = styles.Faces.Font(family, font.Family, font.Bold, font.Italic);
         var widths = print.Metrics.Widths(family, font.Family, pixels, font.Bold, font.Italic);
         // The row numbers stand where the texts of their rows do, the column letters where the font of the size they print
         // in stands with its top 4 pixels under that of their row (scales, c-linescale).

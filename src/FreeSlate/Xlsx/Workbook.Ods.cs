@@ -1,3 +1,4 @@
+using FreeSlate.Fonts;
 using FreeSlate.Opc;
 using FreeSlate.Xlsx;
 using FreeSlate.Xlsx.Ods;
@@ -7,11 +8,11 @@ namespace FreeSlate;
 // OpenDocument spreadsheets (.ods) as Excel 16 opens and saves them (measured, XlsxCheck ods).
 public sealed partial class Workbook
 {
-    /// <summary>Opens an OpenDocument spreadsheet (.ods) as Excel does; see <see cref="OpenOds(byte[])"/>.</summary>
-    public static Workbook OpenOds(string path)
+    /// <summary>Opens an OpenDocument spreadsheet (.ods) as Excel does; see <see cref="OpenOds(byte[], FontLocator?)"/>.</summary>
+    public static Workbook OpenOds(string path, FontLocator? fonts = null)
     {
         ArgumentNullException.ThrowIfNull(path);
-        return OpenOds(File.ReadAllBytes(path));
+        return OpenOds(File.ReadAllBytes(path), fonts);
     }
 
     /// <summary>
@@ -23,10 +24,12 @@ public sealed partial class Workbook
     /// are kept, and the table in front, frozen panes, the zoom and the grid as the file's settings say. A file with a
     /// password cannot be opened (<see cref="PasswordException"/>); a damaged one ends in <see cref="InvalidDataException"/>.
     /// </summary>
-    public static Workbook OpenOds(byte[] bytes)
+    /// <param name="fonts">Where its fonts are, which its columns are measured in; the computer's when null (see <see cref="Fonts"/>).</param>
+    public static Workbook OpenOds(byte[] bytes, FontLocator? fonts = null)
     {
         ArgumentNullException.ThrowIfNull(bytes);
-        return OdsReader.Open(bytes, package => new Workbook(package) { Format = WorkbookFormat.OpenDocument });
+        var faces = BookFonts.Of(fonts);
+        return OdsReader.Open(bytes, faces, package => new Workbook(package) { Format = WorkbookFormat.OpenDocument, Faces = faces });
     }
 
     /// <summary>Saves the workbook as an OpenDocument spreadsheet (.ods); see <see cref="ToOds"/>.</summary>

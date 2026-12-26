@@ -470,6 +470,10 @@ using (var pdf = File.Create("sales.pdf"))
 Notes are printed as they are shown or on pages at the end, as `PageSetup.Notes` says. A chart on a sheet of its own has
 the page setup of that sheet. `XlsxConverter.ToFile` writes the same pages into one HTML file.
 
+A workbook is measured, shown and printed in the computer's fonts. A program that brings its own names them when it opens
+the workbook, `Workbook.Open("book.xlsx", fonts: fonts)`, or sets `Workbook.Fonts` before it shows the workbook; the
+README tells how to [give fonts](../README.md#fonts). `XlsxConverter` and `PdfExport.FromXlsx` take them as well.
+
 ## Other formats
 
 An `.xls` file holds 65,536 rows and 256 columns and knows less than Excel does today. `CompatibilityIssues` tells before

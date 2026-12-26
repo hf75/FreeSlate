@@ -26,7 +26,7 @@ static class MissingGlyphs
     /// cell's own; null for a text whose font has them all. Spaces stay in the cell's font, marks and what joins to a
     /// character in that character's.
     /// </summary>
-    public static List<(int Start, int Length, string? Family)>? Pieces(string text, FontData font, bool bold, bool italic)
+    public static List<(int Start, int Length, string? Family)>? Pieces(string text, FontData font, bool bold, bool italic, BookFonts fonts)
     {
         if (None(text))
             return null;
@@ -39,8 +39,8 @@ static class MissingGlyphs
             var c = rune.Value;
             var family = pieces.Count > 0 && (joined || Joins(rune)) ? pieces[^1].Family
                 : c < First || Rune.IsWhiteSpace(rune) || Rune.GetUnicodeCategory(rune) is UnicodeCategory.Format or UnicodeCategory.Control or UnicodeCategory.PrivateUse ? null
-                : at + length < text.Length && text[at + length] == '\uFE0F' ? Family(c, font, bold, italic, emoji: true)
-                : font.HasGlyph(c) ? null : Family(c, font, bold, italic);
+                : at + length < text.Length && text[at + length] == '\uFE0F' ? Family(c, font, bold, italic, fonts, emoji: true)
+                : font.HasGlyph(c) ? null : Family(c, font, bold, italic, fonts);
             joined = c == 0x200D;
             missing |= family != null;
             if (pieces.Count > 0 && pieces[^1].Family == family)
@@ -57,11 +57,11 @@ static class MissingGlyphs
         || Rune.GetUnicodeCategory(rune) is UnicodeCategory.NonSpacingMark or UnicodeCategory.EnclosingMark or UnicodeCategory.SpacingCombiningMark;
 
     /// <summary>The first family that has a character in a style, null where none has: the cell's font then shows what it has for it.</summary>
-    static string? Family(int c, FontData font, bool bold, bool italic, bool emoji = false)
+    static string? Family(int c, FontData font, bool bold, bool italic, BookFonts fonts, bool emoji = false)
     {
         foreach (var family in emoji ? Emoji : Families(c, font))
         {
-            if (FontResolver.Default.TryResolveFamily(family, bold, italic) is { } found && found.Data.HasGlyph(c))
+            if (fonts.Resolver.TryResolveFamily(family, bold, italic) is { } found && found.Data.HasGlyph(c))
                 return family;
         }
         return null;

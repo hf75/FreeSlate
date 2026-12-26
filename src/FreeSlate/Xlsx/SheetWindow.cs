@@ -715,14 +715,14 @@ public sealed partial class SheetWindow
     {
         if (Sheet.Kind == SheetKind.Chart)
         {
-            var shown = new PageScene { Number = 1, Paper = "window", Width = width * 72 / dpi, Height = height * 72 / dpi, Glyphs = Sheet.Workbook.Glyphs };
+            var shown = new PageScene { Number = 1, Paper = "window", Width = width * 72 / dpi, Height = height * 72 / dpi, Glyphs = Sheet.Workbook.Glyphs, Fonts = Sheet.Workbook.Fonts };
             PaintChart(shown, 72 / dpi);
             return shown;
         }
         var at = Current;
         _ = PanelsOf(at);
         var point = at.Device.Point;
-        var scene = new PageScene { Number = 1, Paper = "window", Width = width * point, Height = height * point, Glyphs = Sheet.Workbook.Glyphs };
+        var scene = new PageScene { Number = 1, Paper = "window", Width = width * point, Height = height * point, Glyphs = Sheet.Workbook.Glyphs, Fonts = Sheet.Workbook.Fonts };
         WindowPainter.Paint(scene, at, paint, Colors, ShowSelection && Sheet.HasCells ? Selection : [], ActiveCell, Pointed(at), Pressed, Live(at));
         scene.Items.AddRange(OpenItems());
         scene.Items.AddRange(DroppedItems(at));

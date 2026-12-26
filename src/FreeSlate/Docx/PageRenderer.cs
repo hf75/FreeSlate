@@ -60,7 +60,7 @@ public sealed partial class PageRenderer(DocumentContext context, Drawings? draw
     /// </summary>
     public PageScene Sketch(PageBox page, string paper) =>
         context.Markup && MarkupPane ? throw new InvalidOperationException("A page with the markup pane is sized as it is drawn.")
-            : new PageScene { Number = page.Number, Paper = paper, Width = page.PaperWidth, Height = page.PaperHeight, Glyphs = context.Glyphs, ExactDashes = true, Drawn = false };
+            : new PageScene { Number = page.Number, Paper = paper, Width = page.PaperWidth, Height = page.PaperHeight, Glyphs = context.Glyphs, Fonts = context.FontLocator, ExactDashes = true, Drawn = false };
 
     public PageScene Scene(PageBox page, string paper)
     {
@@ -77,11 +77,11 @@ public sealed partial class PageRenderer(DocumentContext context, Drawings? draw
             {
                 Number = page.Number, Paper = paper, Width = MarkupWidth(page), Height = page.PaperHeight,
                 Sheet = (page.PaperWidth, scale, (paperHeight * PxPerPt - page.PaperHeight * PxPerPt * scale) / 2), Glyphs = context.Glyphs,
-                ExactDashes = true,
+                Fonts = context.FontLocator, ExactDashes = true,
             };
         }
         else
-            scene = new PageScene { Number = page.Number, Paper = paper, Width = page.PaperWidth, Height = page.PaperHeight, Glyphs = context.Glyphs, ExactDashes = true };
+            scene = new PageScene { Number = page.Number, Paper = paper, Width = page.PaperWidth, Height = page.PaperHeight, Glyphs = context.Glyphs, Fonts = context.FontLocator, ExactDashes = true };
         paperSize = (page.PaperWidth, page.PaperHeight);
         var items = scene.Items;
         // A page of vertical text is laid out turned a quarter: its body is turned back onto the page, its drawings

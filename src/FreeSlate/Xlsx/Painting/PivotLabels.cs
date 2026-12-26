@@ -33,7 +33,7 @@ readonly record struct PivotButton(int Before, int Size, int After, int Step)
     public static PivotButton OnScreen(Worksheet sheet, double zoom)
     {
         var font = sheet.Workbook.Styles.DefaultFont;
-        var (above, below) = PrintMetrics.ScreenLine(PrintMetrics.Font(PrintMetrics.FamilyOf(font, sheet.Workbook.Styles), font.Family, font.Bold, font.Italic).Data, font);
+        var (above, below) = PrintMetrics.ScreenLine(sheet.Workbook.Styles.Face(font).Data, font);
         var line = (above + below) * zoom / 100;
         var size = line switch
         {
@@ -59,7 +59,7 @@ readonly record struct PivotButton(int Before, int Size, int After, int Step)
     {
         var font = device.Sheet.Workbook.Styles.DefaultFont;
         var pixels = device.FontPixels(font.Size);
-        var (ascent, descent, _) = device.Vertical(PrintMetrics.Font(device.FontName, font.Family, font.Bold, font.Italic).Data, pixels);
+        var (ascent, descent, _) = device.Vertical(device.Sheet.Workbook.Faces.Font(device.FontName, font.Family, font.Bold, font.Italic).Data, pixels);
         var size = (ascent + descent + Scaled(8) + Math.Max(0, ascent - pixels)) / 2;
         return new PivotButton(-Scaled(8), size, Scaled(32), device.IndentStep + size / 2);
 

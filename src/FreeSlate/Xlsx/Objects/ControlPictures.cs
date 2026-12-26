@@ -12,13 +12,15 @@ namespace FreeSlate.Xlsx.Objects;
 static class ControlPictures
 {
     /// <summary>What a control stands in that only shows itself: no program hears of it, and nothing follows from what changes.</summary>
-    sealed class Still(ICellBinder cells) : IFormSite
+    sealed class Still(ICellBinder cells, BookFonts fonts) : IFormSite
     {
         public VbaMachine? Machine => null;
 
         public ICellBinder Cells => cells;
 
         public VbaObject? Outside => null;
+
+        public BookFonts Fonts => fonts;
 
         public ValueTask RaiseAsync(FormControl control, string name, params VbaValue[] arguments) => default;
 
@@ -33,7 +35,7 @@ static class ControlPictures
     /// <param name="rows">The cells its list comes from; empty for none.</param>
     public static byte[] Of(Worksheet sheet, VbaControl design, double width, double height, string rows)
     {
-        var control = new FormControl(new Still(new ControlBinder(sheet)), design.Kind);
+        var control = new FormControl(new Still(new ControlBinder(sheet), sheet.Workbook.Faces), design.Kind);
         control.Begin(design);
         (control.Width, control.Height) = (control.OwnWidth, control.OwnHeight) = (FormControl.Measure(width), FormControl.Measure(height));
         if (control.Rows is { } list && rows.Length > 0)

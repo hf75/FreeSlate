@@ -503,7 +503,7 @@ abstract partial class SheetPainter
     /// <summary>The width of a text in a timeline's font, in pixels.</summary>
     double WidthOf(string text, CellFont font) => TimeFont(font).Data.Width(text, kerning: false) * SizeOf(font);
 
-    static ResolvedFont TimeFont(CellFont font) => SlicerFormats.TimeFont(font);
+    ResolvedFont TimeFont(CellFont font) => SlicerFormats.TimeFont(styles, font);
 
     /// <summary>The size of a font in the device's pixels, not rounded.</summary>
     double SizeOf(CellFont font) => font.Size / Pt * device.Percent / 100;

@@ -65,6 +65,7 @@ public sealed partial class ExcelApplication
             machine.Add(ExcelLibrary.Library, Global);
             machine.Add(OfficeLibrary.Library);
         }
+        machine.Fonts = known.Book.Fonts;
         KnowProjects(machine);
         if (known.Book.CodeName is { } name && project[name] != null)
             machine.Attach(name, new WorkbookObject(known.Book));

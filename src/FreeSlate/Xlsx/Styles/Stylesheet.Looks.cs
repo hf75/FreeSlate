@@ -55,8 +55,14 @@ public sealed partial class Stylesheet
         return string.Concat(parts.Select(p => p.ToString(SaveOptions.DisableFormatting)));
     }
 
-    /// <summary>The workbook the formats are those of, for the language its Excel writes them in.</summary>
+    /// <summary>The workbook the formats are those of, for the language its Excel writes them in and the fonts it has.</summary>
     internal Workbook? Owner;
+
+    /// <summary>The fonts the formats' cells are shown in.</summary>
+    internal BookFonts Faces => Owner?.Faces ?? BookFonts.Default;
+
+    /// <summary>The font Excel draws a cell's font in (see BookFonts.Font).</summary>
+    internal Text.ResolvedFont Face(CellFont font) => Faces.Font(Printing.PrintMetrics.FamilyOf(font, this), font.Family, font.Bold, font.Italic);
 
     /// <summary>
     /// The code of one of Excel's own formats as a differential format has it, which is the one of the workbook's language: only

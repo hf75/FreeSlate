@@ -138,6 +138,9 @@ public sealed class GdiContext(SvgWriter svg, double pixelsPerMm)
     /// </summary>
     public Xform? BrushGrid { get; init; }
 
+    /// <summary>The fonts text is measured with.</summary>
+    public FontResolver Fonts { get; init; } = FontResolver.Default;
+
     /// <summary>Whether a pattern or hatch brush was drawn on the BrushGrid, which depends on the picture's place.</summary>
     public bool Placed { get; private set; }
 
@@ -714,7 +717,7 @@ public sealed class GdiContext(SvgWriter svg, double pixelsPerMm)
         if ((s.TextAlign & 1) != 0)
             (x, y) = s.Position;
 
-        var resolved = FontResolver.Default.Resolve(font.Face, font.Weight >= 600, font.Italic);
+        var resolved = Fonts.Resolve(font.Face, font.Weight >= 600, font.Italic);
         var data = resolved.Data;
         var winSum = data.WinAscent + data.WinDescent;
         var emLogical = font.Height < 0 ? -font.Height : font.Height > 0 ? font.Height / (winSum > 0 ? winSum : 1.2) : 12;
@@ -781,7 +784,7 @@ public sealed class GdiContext(SvgWriter svg, double pixelsPerMm)
             ? $" transform=\"translate({SvgWriter.Num(px)} {SvgWriter.Num(py)}) rotate({SvgWriter.Num(angle)})\""
             : $" transform=\"translate({SvgWriter.Num(px)} {SvgWriter.Num(py)})\"";
         var decoration = ((font.Underline ? " underline" : "") + (font.StrikeOut ? " line-through" : "")).Trim();
-        var element = $"<text x=\"{xs}\" y=\"0\"{transform} font-family=\"{SvgWriter.Escape(Family(font.Face))}\" font-size=\"{SvgWriter.Num(size)}\"" +
+        var element = $"<text x=\"{xs}\" y=\"0\"{transform} font-family=\"{SvgWriter.Escape(Family(font.Face, data.Family))}\" font-size=\"{SvgWriter.Num(size)}\"" +
                       (font.Weight >= 600 ? " font-weight=\"bold\"" : "") + (font.Italic ? " font-style=\"italic\"" : "") +
                       (decoration.Length > 0 ? $" text-decoration=\"{decoration}\"" : "") +
                       $" fill=\"{SvgWriter.Color(Resolve(s.TextColor))}\" xml:space=\"preserve\">{SvgWriter.Escape(text)}</text>";
@@ -794,13 +797,17 @@ public sealed class GdiContext(SvgWriter svg, double pixelsPerMm)
         }
     }
 
-    /// <summary>A CSS font family list with generic fallbacks for well-known Windows faces.</summary>
-    public static string Family(string face)
+    /// <summary>
+    /// A CSS font family list with generic fallbacks for well-known Windows faces; where the text is measured with a metric twin
+    /// of the face (<paramref name="drawn"/>, see MetricTwins), the twin comes after it.
+    /// </summary>
+    public static string Family(string face, string? drawn = null)
     {
         var generic = face.Contains("Courier", StringComparison.OrdinalIgnoreCase) || face.Contains("Consolas", StringComparison.OrdinalIgnoreCase) ? "monospace"
             : face.Contains("Times", StringComparison.OrdinalIgnoreCase) || face.Contains("Georgia", StringComparison.OrdinalIgnoreCase) || face.Contains("Cambria", StringComparison.OrdinalIgnoreCase) ? "serif"
             : "sans-serif";
-        return $"'{face.Replace("'", "")}', {generic}";
+        var twin = drawn != null && FreeSlate.Fonts.MetricTwins.Of(face).Any(t => t.Family == drawn) ? $"'{drawn}', " : "";
+        return $"'{face.Replace("'", "")}', {twin}{generic}";
     }
 
     // ------------------------------------------------------------------ images

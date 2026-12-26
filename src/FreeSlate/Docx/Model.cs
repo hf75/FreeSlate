@@ -2764,7 +2764,7 @@ public sealed partial class ModelReader(DocumentContext context)
                     // Legacy VML drawings, converted to Word drawings (catalog: vml.shapes, vml.ole, vml.watermarks); an
                     // object may show itself as a Word drawing instead (docx/external/openxml-sdk/Strict01: w:object
                     // holding w:drawing and w:objectEmbed, an EMF of 362 by 146 pt).
-                    foreach (var d in Vml.ToDrawings(e).Concat(e.Elements(Wml.W + "drawing").SelectMany(drawing => drawing.Elements())))
+                    foreach (var d in Vml.ToDrawings(e, context.FontLocator).Concat(e.Elements(Wml.W + "drawing").SelectMany(drawing => drawing.Elements())))
                     {
                         var text = TextBox(d);
                         var children = ChildTextBoxes(d);

@@ -53,9 +53,9 @@ public static class PdfExport
     /// <exception cref="PasswordException">The workbook needs a password, or the password is wrong.</exception>
     /// <exception cref="ArgumentException">The workbook prints no page: its sheets hold nothing.</exception>
     public static void FromXlsx(string xlsxPath, Stream output, string? password = null, CultureInfo? culture = null, string? sheet = null,
-        bool ignorePrintAreas = false, DateTime? printed = null, bool archive = false)
+        bool ignorePrintAreas = false, DateTime? printed = null, bool archive = false, FontLocator? fonts = null)
     {
-        var scenes = XlsxConverter.ToScenes(xlsxPath, password, culture, sheet, ignorePrintAreas, printed);
+        var scenes = XlsxConverter.ToScenes(xlsxPath, password, culture, sheet, ignorePrintAreas, printed, fonts);
         SkiaScene.Pdf(scenes, output, metadata: Metadata(xlsxPath, password, archive));
     }
 

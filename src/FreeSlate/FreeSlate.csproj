@@ -50,6 +50,8 @@
     <PackageReference Include="ZXing.Net" Version="0.16.11" />
     <PackageReference Include="BouncyCastle.Cryptography" Version="2.7.0" />
     <PackageReference Include="HarfBuzzSharp" Version="14.2.1.301" />
+    <!-- HarfBuzzSharp itself brings its native library for Windows and macOS only. -->
+    <PackageReference Include="HarfBuzzSharp.NativeAssets.Linux" Version="14.2.1.301" />
   </ItemGroup>
 
 </Project>

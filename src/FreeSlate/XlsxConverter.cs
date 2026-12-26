@@ -41,11 +41,12 @@ public static class XlsxConverter
     /// <param name="sheet">The name of the one sheet to print, hidden or not; all visible sheets when null.</param>
     /// <param name="ignorePrintAreas">Whether sheets print what they hold whatever print areas they set.</param>
     /// <param name="printed">The time the workbook prints at, which the date and time of headers and footers show; now when null.</param>
+    /// <param name="fonts">Where fonts are found; <see cref="FontLocator.Default"/> when null.</param>
     /// <exception cref="PasswordException">The workbook needs a password, or the password is wrong.</exception>
     public static List<PageScene> ToScenes(string xlsxPath, string? password = null, CultureInfo? culture = null, string? sheet = null,
-        bool ignorePrintAreas = false, DateTime? printed = null)
+        bool ignorePrintAreas = false, DateTime? printed = null, FontLocator? fonts = null)
     {
-        using var book = Opened(xlsxPath, password, culture);
+        using var book = Opened(xlsxPath, password, culture, fonts);
         return Scenes(book, xlsxPath, sheet, ignorePrintAreas, printed);
     }
 
@@ -63,9 +64,9 @@ public static class XlsxConverter
     /// </param>
     /// <inheritdoc cref="ToScenes"/>
     public static string ToHtml(string xlsxPath, string? password = null, CultureInfo? culture = null, string? sheet = null,
-        bool ignorePrintAreas = false, DateTime? printed = null, double paperExtra = 0)
+        bool ignorePrintAreas = false, DateTime? printed = null, double paperExtra = 0, FontLocator? fonts = null)
     {
-        using var book = Opened(xlsxPath, password, culture);
+        using var book = Opened(xlsxPath, password, culture, fonts);
         return Html(book, Scenes(book, xlsxPath, sheet, ignorePrintAreas, printed), Path.GetFileNameWithoutExtension(xlsxPath), paperExtra);
     }
 
@@ -76,15 +77,15 @@ public static class XlsxConverter
     /// <summary>Writes the HTML document of a workbook's printed pages to a file.</summary>
     /// <inheritdoc cref="ToScenes"/>
     public static void ToFile(string xlsxPath, string htmlPath, string? password = null, CultureInfo? culture = null, string? sheet = null,
-        bool ignorePrintAreas = false, DateTime? printed = null)
+        bool ignorePrintAreas = false, DateTime? printed = null, FontLocator? fonts = null)
     {
         Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(htmlPath))!);
-        File.WriteAllText(htmlPath, ToHtml(xlsxPath, password, culture, sheet, ignorePrintAreas, printed));
+        File.WriteAllText(htmlPath, ToHtml(xlsxPath, password, culture, sheet, ignorePrintAreas, printed, fonts: fonts));
     }
 
-    static Workbook Opened(string path, string? password, CultureInfo? culture)
+    static Workbook Opened(string path, string? password, CultureInfo? culture, FontLocator? fonts)
     {
-        var book = Workbook.Open(path, password);
+        var book = Workbook.Open(path, password, fonts);
         book.Culture = Culture.Get((culture ?? CultureInfo.CurrentCulture).Name);
         return book;
     }
@@ -108,7 +109,7 @@ public static class XlsxConverter
         var html = new StringBuilder();
         html.Append("<!DOCTYPE html>\n<html>\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">\n");
         html.Append($"<title>{WebUtility.HtmlEncode(title)}</title>\n<meta name=\"generator\" content=\"FreeSlate\">\n");
-        html.Append("<style>\n").Append(PptxConverter.FontFaces(families, FontLocator.Default)).Append(Css).Append('\n').Append(paperCss).Append("</style>\n</head>\n<body>\n");
+        html.Append("<style>\n").Append(PptxConverter.FontFaces(families, book.Fonts)).Append(Css).Append('\n').Append(paperCss).Append("</style>\n</head>\n<body>\n");
         html.Append(book.Glyphs.Svg());
         html.Append("<main class=\"document\">\n").Append(body).Append("</main>\n</body>\n</html>\n");
         return html.ToString();

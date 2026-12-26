@@ -888,7 +888,7 @@ abstract partial class SheetPainter
         var font = run.Font;
         var family = other ?? PrintMetrics.FamilyOf(font, styles);
         var pixels = shrunk ?? device.FontPixels(font.VerticalAlign == FontVerticalAlign.Baseline ? font.Size : font.Size * 2 / 3);
-        var resolved = PrintMetrics.Font(family, font.Family, font.Bold, font.Italic);
+        var resolved = styles.Faces.Font(family, font.Family, font.Bold, font.Italic);
         var widths = device.Widths(family, font.Family, pixels, font.Bold, font.Italic, shrunk ?? device.FontPixels(font.Size));
         var advances = ShapedWidths.Of(run.Text, resolved.Data, widths, pixels);
         return new Laid(run, family, pixels, resolved, widths, advances?.Sum() ?? widths.Width(run.Text), leans ? widths.Lean : 0, advances);
@@ -900,7 +900,7 @@ abstract partial class SheetPainter
         var laid = new List<Laid>();
         foreach (var run in runs)
         {
-            if (MissingGlyphs.Pieces(run.Text, Resolved(run.Font).Data, run.Font.Bold, run.Font.Italic) is not { } pieces)
+            if (MissingGlyphs.Pieces(run.Text, Resolved(run.Font).Data, run.Font.Bold, run.Font.Italic, styles.Faces) is not { } pieces)
                 laid.Add(Lay(run));
             else
                 laid.AddRange(pieces.Select((p, k) => Lay(run with { Text = run.Text.Substring(p.Start, p.Length) }, null, p.Family, k == pieces.Count - 1)));
@@ -908,7 +908,7 @@ abstract partial class SheetPainter
         return laid;
     }
 
-    ResolvedFont Resolved(CellFont font) => PrintMetrics.Font(PrintMetrics.FamilyOf(font, styles), font.Family, font.Bold, font.Italic);
+    ResolvedFont Resolved(CellFont font) => styles.Face(font);
 
     /// <summary>
     /// How far a font's baseline stands below the top of its cell at the least: what the line above takes, the font's

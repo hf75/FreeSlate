@@ -129,19 +129,19 @@ public static class Vml
     }
 
     /// <summary>The drawings of a w:pict or w:object: one per top-level VML shape.</summary>
-    public static IEnumerable<XElement> ToDrawings(XElement pict)
+    public static IEnumerable<XElement> ToDrawings(XElement pict, Fonts.FontLocator? fonts = null)
     {
         var types = Types(pict);
         foreach (var shape in pict.Elements())
         {
             if (shape.Name.Namespace != V || shape.Name.LocalName == "shapetype")
                 continue;
-            if (Drawing(shape, types) is { } drawing)
+            if (Drawing(shape, types, fonts) is { } drawing)
                 yield return drawing;
         }
     }
 
-    static XElement? Drawing(XElement shape, Dictionary<string, XElement> types)
+    static XElement? Drawing(XElement shape, Dictionary<string, XElement> types, Fonts.FontLocator? fonts)
     {
         var style = Style((string?)shape.Attribute("style"));
         if (style.GetValueOrDefault("visibility") == "hidden")
@@ -194,7 +194,7 @@ public static class Vml
         var overhang = shape.Name == V + "group" && style.GetValueOrDefault("position") != "absolute" ? Overhang(content, width, height)
             : (L: before, T: 0.0, R: 0.0, B: 0.0);
         // Inline WordArt along a path takes the room of its glyphs instead (see WordArtRoom).
-        if (shape.Name != V + "group" && style.GetValueOrDefault("position") != "absolute" && WordArtRoom(content, width, height) is { } glyphRoom)
+        if (shape.Name != V + "group" && style.GetValueOrDefault("position") != "absolute" && WordArtRoom(content, width, height, fonts) is { } glyphRoom)
             (room, overhang) = ((0, 0), glyphRoom);
         // Not where the shape is sized in percent, which takes its line out of the share in ways not measured through
         // (docx/local/vlj-*: a rectangle 40 % of the margins wide 2 px narrower with a 0.75 pt line, centered, 5 px with
@@ -258,7 +258,7 @@ public static class Vml
             docPr, graphic,
             RelativeSize(style, "width", true), RelativeSize(style, "height", false));
         anchor.AddAnnotation(new Origin(shape));
-        if (TurnedSides(content, style, width, height) is { } turned)
+        if (TurnedSides(content, style, width, height, fonts) is { } turned)
             anchor.SetAttributeValue(TurnedBox, string.Join(" ", new[] { turned.L, turned.T, turned.R, turned.B }.Select(v => v.ToString("R", CultureInfo.InvariantCulture))));
         else if (reach is { } line)
             anchor.SetAttributeValue(LineReachBox, string.Join(" ", new[] { line.L, line.T, line.R, line.B }.Select(v => v.ToString("R", CultureInfo.InvariantCulture))));
@@ -294,7 +294,7 @@ public static class Vml
     }
 
     /// <summary>What alignment counts of a turned shape beyond its box (see <see cref="TurnedBox"/>); null unless turned.</summary>
-    static (double L, double T, double R, double B)? TurnedSides(XElement content, Dictionary<string, string> style, double width, double height)
+    static (double L, double T, double R, double B)? TurnedSides(XElement content, Dictionary<string, string> style, double width, double height, Fonts.FontLocator? fonts)
     {
         var text = style.GetValueOrDefault("rotation")?.Trim();
         if (text == null || !double.TryParse(text.TrimEnd('f', 'd', 'e', 'g'), NumberStyles.Float, CultureInfo.InvariantCulture, out var degrees))
@@ -314,7 +314,7 @@ public static class Vml
         {
             // WordArt by its glyphs, which its flips do not mirror.
             if ((string?)art.Attribute("warp") == "textPlain"
-                && Drawings.PlainWordArt(art.Value, (string?)art.Attribute("style"), art.Attribute("trim") != null, width, height) is { } plain)
+                && Drawings.PlainWordArt(art.Value, (string?)art.Attribute("style"), art.Attribute("trim") != null, width, height, fonts) is { } plain)
                 (outline, flips) = (plain.Outline, false);
         }
         else if (content.Element(Drawings.Wps + "spPr") is { } spPr)
@@ -706,9 +706,9 @@ public static class Vml
     /// at the room's right, the next line below the shape, the glyphs' tops the line's top within 0.17 pt); null
     /// for other shapes.
     /// </summary>
-    static (double L, double T, double R, double B)? WordArtRoom(XElement content, double width, double height)
+    static (double L, double T, double R, double B)? WordArtRoom(XElement content, double width, double height, Fonts.FontLocator? fonts)
     {
-        if (content.Element(Drawings.Wps + "txbxWordArt") is not { } art || Drawings.PathWordArt(art, width, height) is not { } glyphs)
+        if (content.Element(Drawings.Wps + "txbxWordArt") is not { } art || Drawings.PathWordArt(art, width, height, fonts) is not { } glyphs)
             return null;
         var ln = content.Element(Drawings.Wps + "spPr")?.Element(Ns.A + "ln");
         var line = ln != null && ln.Element(Ns.A + "noFill") == null ? Math.Max(0.75, ((double?)ln.Attribute("w") ?? 9525) / 12700) : 0;

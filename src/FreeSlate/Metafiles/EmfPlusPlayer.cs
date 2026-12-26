@@ -701,7 +701,7 @@ public sealed class EmfPlusPlayer(byte[] data, GdiContext gdi, SvgWriter svg)
             var metafileType = I32(o + 8);
             var dataSize = I32(o + 12);
             var bytes = data.AsSpan(o + 16, Math.Max(0, Math.Min(dataSize, data.Length - o - 16))).ToArray();
-            var inner = metafileType is 1 or 2 ? WmfPlayer.ToSvg(bytes, svg.NewId() + "w") : EmfPlayer.ToSvg(bytes, svg.NewId() + "e");
+            var inner = metafileType is 1 or 2 ? WmfPlayer.ToSvg(bytes, svg.NewId() + "w", null, null, out _, gdi.Fonts) : EmfPlayer.ToSvg(bytes, svg.NewId() + "e", null, false, null, out _, gdi.Fonts);
             if (inner == null) return null;
             return new PlusImage { Uri = "data:image/svg+xml;base64," + Convert.ToBase64String(Encoding.UTF8.GetBytes(inner)), Width = 0, Height = 0 };
         }
@@ -1157,7 +1157,8 @@ public sealed class EmfPlusPlayer(byte[] data, GdiContext gdi, SvgWriter svg)
     (double Size, string Attributes) FontAttributes(PlusFont font)
     {
         var size = font.EmSize * (font.Unit is 0 ? 1 : UnitFactor(font.Unit, false) / Math.Max(1e-9, UnitFactor(pageUnit, false) * pageScale));
-        var sb = new StringBuilder($" font-family=\"{SvgWriter.Escape(GdiContext.Family(font.Family))}\"");
+        var drawn = gdi.Fonts.Resolve(font.Family, (font.Style & 1) != 0, (font.Style & 2) != 0).Data.Family;
+        var sb = new StringBuilder($" font-family=\"{SvgWriter.Escape(GdiContext.Family(font.Family, drawn))}\"");
         if ((font.Style & 1) != 0) sb.Append(" font-weight=\"bold\"");
         if ((font.Style & 2) != 0) sb.Append(" font-style=\"italic\"");
         var decoration = ((font.Style & 4) != 0 ? "underline " : "") + ((font.Style & 8) != 0 ? "line-through" : "");
@@ -1176,7 +1177,7 @@ public sealed class EmfPlusPlayer(byte[] data, GdiContext gdi, SvgWriter svg)
         var text = Encoding.Unicode.GetString(data.AsSpan(o + 28, Math.Max(0, Math.Min(length * 2, data.Length - o - 28))));
         var paint = (flags & 0x8000) != 0 ? $" fill=\"{Rgb(brush)}\"{Opacity(brush, "fill")}" : objects.GetValueOrDefault((int)brush) is Brush b ? BrushPaint(b) : " fill=\"#000\"";
         var (size, attributes) = FontAttributes(font);
-        var resolved = Text.FontResolver.Default.Resolve(font.Family, (font.Style & 1) != 0, (font.Style & 2) != 0);
+        var resolved = gdi.Fonts.Resolve(font.Family, (font.Style & 1) != 0, (font.Style & 2) != 0);
         var data2 = resolved.Data;
         var lineHeight = size * (data2.WinAscent + data2.WinDescent);
 
@@ -1237,7 +1238,7 @@ public sealed class EmfPlusPlayer(byte[] data, GdiContext gdi, SvgWriter svg)
         for (var i = 0; i < count; i++) glyphs[i] = U16(o + 16 + i * 2);
         var positions = o + 16 + count * 2;
         var text = new StringBuilder();
-        var resolved = Text.FontResolver.Default.Resolve(font.Family, (font.Style & 1) != 0, (font.Style & 2) != 0);
+        var resolved = gdi.Fonts.Resolve(font.Family, (font.Style & 1) != 0, (font.Style & 2) != 0);
         IReadOnlyDictionary<ushort, char>? map = (options & 1) != 0 ? null : resolved.Data.GlyphToChar();
         foreach (var g in glyphs) text.Append(map == null ? (char)g : map.TryGetValue(g, out var c) ? c : ' ');
         var xs = new StringBuilder();

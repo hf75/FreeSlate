@@ -510,7 +510,7 @@ public sealed partial class PresentationDocument : IEditableDocument
         if (slide.Scene == null)
         {
             var (width, height, items) = new SlideRenderer(new SlideContext(context, slide.Part, index + 1), paint).Scene();
-            var scene = new PageScene { Number = index + 1, Paper = "", Width = width * 72 / 96, Height = height * 72 / 96, Glyphs = context.Glyphs };
+            var scene = new PageScene { Number = index + 1, Paper = "", Width = width * 72 / 96, Height = height * 72 / 96, Glyphs = context.Glyphs, Fonts = context.FontLocator };
             scene.Items.AddRange(items);
             scene.Keeps = Rendering.Pictures.Taken(context);
             slide.Scene = scene;
@@ -646,7 +646,7 @@ public sealed partial class PresentationDocument : IEditableDocument
         if (changed == null)
         {
             // As drawn: the scene drawn to fit is the slide's.
-            var scene = new PageScene { Number = index + 1, Paper = "", Width = width * 72 / 96, Height = height * 72 / 96, Glyphs = context.Glyphs };
+            var scene = new PageScene { Number = index + 1, Paper = "", Width = width * 72 / 96, Height = height * 72 / 96, Glyphs = context.Glyphs, Fonts = context.FontLocator };
             scene.Items.AddRange(items);
             scene.Keeps = Rendering.Pictures.Taken(context);
             slide.Scene = scene;

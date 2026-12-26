@@ -135,7 +135,7 @@ static class ControlText
     {
         var pixels = TextMeasurer.PixelsPerEm(font.Size);
         var digit = book.TextMeasurer.Font(font.Name, font.Family, font.Size, font.Bold, font.Italic).DigitWidth;
-        var (ascent, descent, leading) = Printing.PrintMetrics.Vertical(Printing.PrintMetrics.Font(font.Name, font.Family, font.Bold, font.Italic).Data, pixels);
+        var (ascent, descent, leading) = Printing.PrintMetrics.Vertical(book.Faces.Font(font.Name, font.Family, font.Bold, font.Italic).Data, pixels);
         return (9144 * Math.Max(3, (digit + 3) / 4 + 1), 4572 * Math.Max(4, Math.Max(ascent + descent - pixels, descent) + (pixels < 10 ? 1 : Math.Max(2, leading))));
     }
 

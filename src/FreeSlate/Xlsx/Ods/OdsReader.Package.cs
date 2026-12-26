@@ -23,7 +23,7 @@ sealed partial class OdsReader
         var family = OdsCellFormats.FontName(defaultText) ?? OdsCellFormats.DefaultFont;
         var size = OdsUnits.Points(defaultText.GetValueOrDefault("fo:font-size")) ?? 11;
         var kind = defaultText.GetValueOrDefault("style:font-family-generic") switch { "roman" => 1, "swiss" => 2, "modern" => 3, "script" => 4, "decorative" => 5, _ => 0 };
-        var digit = TextMeasurer.Default.Font(family, kind, size, false, false).DigitWidth;
+        var digit = fonts.Measurer.Font(family, kind, size, false, false).DigitWidth;
         var layout = new SheetLayout(digit, DefaultRowHeight(family, size));
 
         var active = settings.ActiveTable is { } activeName ? sheets.FindIndex(s => s.Source == activeName) : 0;

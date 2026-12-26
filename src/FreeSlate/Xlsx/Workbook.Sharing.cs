@@ -273,7 +273,7 @@ public sealed partial class Workbook
             log.Write(Package, parts, save);
         }
         var numbers = Numbered();
-        var before = new Workbook(then.Copy()) { quiet = true, Culture = Culture, fileName = fileName };
+        var before = new Workbook(then.Copy()) { quiet = true, Culture = Culture, Faces = Faces, fileName = fileName };
         var records = OwnChanges.Of(this, before, edits, log.Main, numbers, log.Last);
         if (records.Count > 0)
         {

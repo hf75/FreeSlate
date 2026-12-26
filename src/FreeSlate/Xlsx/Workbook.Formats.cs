@@ -39,32 +39,34 @@ namespace FreeSlate
         /// .fods), told apart by what the file begins with and holds. <see cref="Format"/> says which it was. Text files
         /// are opened with <see cref="OpenCsv(byte[], string, CsvOptions?)"/>: nothing in them tells how they are to be read.
         /// </summary>
+        /// <param name="fonts">Where its fonts are; the computer's when null (see <see cref="Fonts"/>).</param>
         /// <exception cref="PasswordException">The file needs a password, or the password is wrong.</exception>
         /// <exception cref="InvalidDataException">The file is no workbook of these kinds, or it is damaged.</exception>
-        public static Workbook Open(byte[] bytes, string? password = null) => Open(bytes, password, "Sheet1");
+        public static Workbook Open(byte[] bytes, string? password = null, Fonts.FontLocator? fonts = null) => Open(bytes, password, "Sheet1", fonts);
 
         /// <summary>Opens a workbook; <paramref name="sheetName"/> is what the sheet of a file is called that is a single sheet and does not name it (Excel 2, 3 and 4).</summary>
-        static Workbook Open(byte[] bytes, string? password, string sheetName)
+        static Workbook Open(byte[] bytes, string? password, string sheetName, Fonts.FontLocator? fonts)
         {
             ArgumentNullException.ThrowIfNull(bytes);
             if (CompoundFile.IsCompoundFile(bytes))
             {
                 // A compound file is a workbook of Excel 5.0 to 2003 or holds a package encrypted with a password.
                 if (!OpcPackage.IsEncrypted(bytes))
-                    return OpenXls(bytes, password);
+                    return OpenXls(bytes, password, fonts);
                 bytes = OpcPackage.Decrypt(bytes, password);
             }
             else if (bytes is not [(byte)'P', (byte)'K', ..])
             {
                 // A flat OpenDocument file is one XML document; the older kinds of .xls are record streams without a file around them.
-                return Xlsx.Xls.XlsFile.IsRecords(bytes) ? OpenXls(bytes, password, sheetName)
-                    : IsFlatDocument(bytes) ? OpenOds(bytes)
+                return Xlsx.Xls.XlsFile.IsRecords(bytes) ? OpenXls(bytes, password, sheetName, fonts)
+                    : IsFlatDocument(bytes) ? OpenOds(bytes, fonts)
                     : throw new InvalidDataException("The file is no workbook: it is neither a package nor a compound file.");
             }
             var package = OpcPackage.Open(bytes);
             if (XlsbPackage.Is(package))
-                return OpenXlsb(bytes);
-            return package.FirstRelationship("/", "officeDocument") == null && package.Exists("/content.xml") ? OpenOds(bytes) : new Workbook(package);
+                return OpenXlsb(bytes, fonts);
+            return package.FirstRelationship("/", "officeDocument") == null && package.Exists("/content.xml") ? OpenOds(bytes, fonts)
+                : new Workbook(package) { Faces = BookFonts.Of(fonts) };
         }
 
         /// <summary>

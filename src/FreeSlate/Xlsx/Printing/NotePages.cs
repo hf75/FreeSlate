@@ -101,7 +101,7 @@ static class NotePages
     public static int Pitch(SheetPrint print)
     {
         var font = Font(print);
-        return PrintMetrics.PrinterLine(PrintMetrics.Font(print.FontName, font.Family, font.Bold, font.Italic).Data, print.FontPixels(font.Size));
+        return PrintMetrics.PrinterLine(print.Sheet.Workbook.Faces.Font(print.FontName, font.Family, font.Bold, font.Italic).Data, print.FontPixels(font.Size));
     }
 
     /// <summary>How wide the column of the words before the texts is, a blank behind each: as the widest of those a sheet's pages may have.</summary>
@@ -122,15 +122,15 @@ static class NotePages
     /// <summary>A text in the default font at the sheet's scale, in pieces of one font each where that lacks some of its characters.</summary>
     static List<TextSpan> Spans(SheetPrint print, string text)
     {
-        var font = Font(print);
+        var (font, faces) = (Font(print), print.Sheet.Workbook.Faces);
         var pixels = print.FontPixels(font.Size);
         TextSpan Span(string part, string family)
         {
             var widths = print.Widths(family, font.Family, pixels, font.Bold, font.Italic);
-            return new TextSpan(part, widths, 0, ShapedWidths.Of(part, PrintMetrics.Font(family, font.Family, font.Bold, font.Italic).Data, widths, pixels));
+            return new TextSpan(part, widths, 0, ShapedWidths.Of(part, faces.Font(family, font.Family, font.Bold, font.Italic).Data, widths, pixels));
         }
-        var data = PrintMetrics.Font(print.FontName, font.Family, font.Bold, font.Italic).Data;
-        return MissingGlyphs.Pieces(text, data, font.Bold, font.Italic) is { } pieces
+        var data = faces.Font(print.FontName, font.Family, font.Bold, font.Italic).Data;
+        return MissingGlyphs.Pieces(text, data, font.Bold, font.Italic, faces) is { } pieces
             ? [.. pieces.Select(p => Span(text.Substring(p.Start, p.Length), p.Family ?? print.FontName))] : [Span(text, print.FontName)];
     }
 

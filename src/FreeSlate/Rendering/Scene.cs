@@ -1,5 +1,6 @@
 using System.Xml.Linq;
 using FreeSlate.Drawing;
+using FreeSlate.Fonts;
 using FreeSlate.Html;
 using FreeSlate.Text;
 
@@ -30,6 +31,12 @@ public sealed class PageScene
 
     /// <summary>The outlines the glyph ids of the scene's items name (in HTML the document's definitions).</summary>
     public GlyphCache? Glyphs { get; init; }
+
+    /// <summary>
+    /// Where the fonts are that text held as markup names (a chart's labels, a metafile's text): the fonts the page is laid
+    /// out with, a program's or a file's own among them; the installed ones when null.
+    /// </summary>
+    public FontLocator? Fonts { get; init; }
 
     /// <summary>What keeps the pictures the scene's items name (see Pictures) where the package they come from is closed.</summary>
     public object? Keeps { get; set; }

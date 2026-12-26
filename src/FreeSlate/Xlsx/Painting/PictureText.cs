@@ -13,7 +13,7 @@ readonly struct PictureText(Workbook book, string family, double pixels, bool bo
 
     // A face without serifs stands in where the family is missing.
     readonly FontWidths widths = book.TextMeasurer.Font(family, 2, pixels * Point, bold, false);
-    readonly ResolvedFont font = PrintMetrics.Font(family, 2, bold, false);
+    readonly ResolvedFont font = book.Faces.Font(family, 2, bold, false);
 
     public double Width(string text) => widths.Width(text);
 

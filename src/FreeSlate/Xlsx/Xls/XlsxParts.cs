@@ -19,6 +19,11 @@ sealed partial class XlsxParts
     const string PackageRelationships = "http://schemas.openxmlformats.org/package/2006/relationships";
 
     readonly XlsBook book;
+    readonly BookFonts fonts;
+
+    /// <summary>The fonts its columns and texts are measured in.</summary>
+    internal BookFonts Fonts => fonts;
+
     readonly XlsxStyles styles;
     readonly FormulaDecoder decoder;
     readonly ZipArchive zip;
@@ -41,12 +46,11 @@ sealed partial class XlsxParts
     /// </summary>
     readonly int[] tabs;
 
-    XlsxParts(XlsBook book, ZipArchive zip)
+    XlsxParts(XlsBook book, BookFonts fonts, ZipArchive zip)
     {
-        this.book = book;
-        this.zip = zip;
+        (this.book, this.fonts, this.zip) = (book, fonts, zip);
         themePart = ThemeOf(book);
-        styles = new XlsxStyles(book, ThemeFonts(themePart));
+        styles = new XlsxStyles(book, fonts, ThemeFonts(themePart));
 
         strings = [.. book.Strings];
         var number = 0;
@@ -81,13 +85,15 @@ sealed partial class XlsxParts
     static string A1(int row, int column) => new CellRef(row, column).ToString();
 
     /// <summary>The package of a workbook read from a BIFF file, as the bytes of a zip archive.</summary>
-    public static byte[] Write(XlsBook book)
+    /// <param name="book">The workbook read.</param>
+    /// <param name="fonts">The fonts its columns and texts are measured in; the computer's where null.</param>
+    public static byte[] Write(XlsBook book, BookFonts? fonts = null)
     {
         using var buffer = new MemoryStream();
         XlsxParts parts;
         using (var zip = new ZipArchive(buffer, ZipArchiveMode.Create, leaveOpen: true))
         {
-            parts = new XlsxParts(book, zip);
+            parts = new XlsxParts(book, fonts ?? BookFonts.Default, zip);
             parts.Write();
         }
         return LaterParts.Add(book, parts, buffer.ToArray());
@@ -1018,7 +1024,7 @@ sealed partial class XlsxParts
         int ComputedWidth()
         {
             var font = owner.styles.Normal;
-            var digit = TextMeasurer.Default.Font(font.Name, font.Size, font.Bold, font.Italic).DigitWidth;
+            var digit = owner.fonts.Measurer.Font(font.Name, font.Size, font.Bold, font.Italic).DigitWidth;
             var pixels = Worksheet.BasePixels(sheet.DefaultColumnWidth ?? 8, digit);
             return (int)(pixels * 256L / digit);
         }

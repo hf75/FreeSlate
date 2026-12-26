@@ -320,7 +320,7 @@ sealed partial class ControlPainter
             (this.painter, look, Text) = (painter, run.Font, run.Text);
             var book = painter.device.Sheet.Workbook;
             var name = PrintMetrics.FamilyOf(look, book.Styles);
-            font = PrintMetrics.Font(name, look.Family, look.Bold, look.Italic);
+            font = book.Faces.Font(name, look.Family, look.Bold, look.Italic);
             var small = look.VerticalAlign == FontVerticalAlign.Baseline ? 1 : 2.0 / 3;
             var full = look.Size * 96 / 72 * painter.zoom;
             if (outlines)

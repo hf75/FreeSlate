@@ -1350,7 +1350,7 @@ public sealed class SlideRenderer(SlideContext slide, SvgPaint paint)
             && LegacyDrawing.Shape(slide.Presentation, part, legacyDrawing.Str("spid")) is var (vmlPart, container))
         {
             var (x, y, w, h, _, _, _) = ReadTransform(xfrm);
-            if (Docx.Drawings.FromVml(container, x / Units.EmuPerPoint, y / Units.EmuPerPoint, w / Units.EmuPerPoint, h / Units.EmuPerPoint) is { } converted)
+            if (Docx.Drawings.FromVml(container, x / Units.EmuPerPoint, y / Units.EmuPerPoint, w / Units.EmuPerPoint, h / Units.EmuPerPoint, slide.Presentation.FontLocator) is { } converted)
                 RenderTree(new XElement(Ns.P + "spTree", converted), vmlPart, items, placement, isSlide: false);
             return;
         }

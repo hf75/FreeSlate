@@ -161,13 +161,13 @@ static partial class HeaderFooter
             var wide = PrintMetrics.Scaled(print.Metrics.Column((int)Math.Round(picture.Width * 4 / 3, MidpointRounding.AwayFromZero)), scale);
             var drawn = print.Metrics.Column((int)Math.Round(picture.Width * 4 / 3 * scale / 100, MidpointRounding.AwayFromZero));
             var high = print.Metrics.High((int)Math.Round(picture.Height * 4 / 3 * scale / 100, MidpointRounding.AwayFromZero));
-            var normal = PrintMetrics.Font(run.Family, 0, run.Bold, run.Italic);
+            var normal = print.Sheet.Workbook.Faces.Font(run.Family, 0, run.Bold, run.Italic);
             return new Piece(run, normal, print.Metrics.Widths(run.Family, 0, 1, false, false), high, wide, 0, 0, high, 0, drawn);
         }
         var full = PrintMetrics.Scaled(PrintMetrics.PrinterSize(run.Size), scale);
         var shifted = run.Shift != FontVerticalAlign.Baseline;
         var pixels = shifted ? (int)Math.Round(full * 2 / 3.0, MidpointRounding.AwayFromZero) : full;
-        var font = PrintMetrics.Font(run.Family, 0, run.Bold, run.Italic);
+        var font = print.Sheet.Workbook.Faces.Font(run.Family, 0, run.Bold, run.Italic);
         var widths = print.Metrics.Widths(run.Family, 0, pixels, run.Bold, run.Italic);
         var lean = (shifted ? print.Metrics.Widths(run.Family, 0, full, run.Bold, run.Italic) : widths).Lean;
         var rise = run.Shift switch
