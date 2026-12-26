@@ -1635,11 +1635,6 @@ public sealed class TableLayout(DocumentContext context, ParagraphLayout paragra
     static double Width(BorderLine? line) => line is { Visible: true } ? line.Total : 0;
 
     /// <summary>
-    /// A border's strokes across its total width: one for single and thick lines, two for double (line, gap, line),
-    /// three for triple; thin and thick lines with 0.75 pt for thin lines and small gaps (measured with
-    /// docx/local/tbl-features).
-    /// </summary>
-    /// <summary>
     /// The strokes of a line with their colors: embossed and engraved lines in their shades top to bottom and left to
     /// right on every side (see BorderLine.Shades); others all in the line's color.
     /// </summary>
@@ -1657,6 +1652,11 @@ public sealed class TableLayout(DocumentContext context, ParagraphLayout paragra
             yield return (offset, width, line.Color);
     }
 
+    /// <summary>
+    /// A border's strokes across its total width: one for single and thick lines, two for double (line, gap, line),
+    /// three for triple; thin and thick lines with 0.75 pt for thin lines and small gaps (measured with
+    /// docx/local/tbl-features).
+    /// </summary>
     internal static IEnumerable<(double Offset, double Width)> Stripes(BorderLine line)
     {
         var w = line.Width;
@@ -2454,8 +2454,13 @@ public sealed class TableLayout(DocumentContext context, ParagraphLayout paragra
         return (min, max);
     }
 
-    /// <summary>The shading of the last paragraph of the blocks laid out last (<see cref="Blocks"/>), one of their fills, or null.</summary>
-    public FillRect? LastShading { get; private set; }
+    /// <summary>
+    /// The shading and the borders of a last paragraph, among its blocks' fills, where they end and how high its bottom line is.
+    /// </summary>
+    internal sealed record LastBox(List<FillRect> Rects, double Bottom, double Line);
+
+    /// <summary>The box of the last paragraph of the blocks laid out last (<see cref="Blocks"/>), or null.</summary>
+    internal LastBox? Last { get; private set; }
 
     /// <summary>
     /// Blocks laid out in a width as in a table cell or a text box: lines, fills and strokes relative to their top
@@ -2470,7 +2475,7 @@ public sealed class TableLayout(DocumentContext context, ParagraphLayout paragra
         if (direction is { } turned)
             settings = settings with { Vertical = turned.Vertical, TurnEastAsian = turned.Turn };
         var content = Content(new Scope(settings), blocks, width, fields);
-        LastShading = content.LastShading;
+        Last = content.LastBox;
         return (content.Lines, content.Fills, content.Strokes, content.Height);
     }
 
@@ -2509,7 +2514,7 @@ public sealed class TableLayout(DocumentContext context, ParagraphLayout paragra
         public double Lowering(object item, double lowered) => Floated?.Contains(item) == true ? 0 : lowered;
 
         /// <summary>The shading of the content's last paragraph, where it is the last block and shaded (one of the fills).</summary>
-        public FillRect? LastShading { get; init; }
+        public LastBox? LastBox { get; init; }
 
         /// <summary>Where the parts after the cuts through the content's nested tables begin (see Content's cuts).</summary>
         public List<CellBoundary> Boundaries { get; init; } = [];
@@ -2810,10 +2815,8 @@ public sealed class TableLayout(DocumentContext context, ParagraphLayout paragra
         }
         var placedFloats = new Dictionary<int, PinnedFloat>();
         var reachesBack = false;
-        // The border box of the paragraphs that share their borders, from the first one's top.
         Paginator.Frame? previousFrame = null;
-        var boxTop = 0.0;
-        FillRect? lastShading = null;
+        LastBox? lastBox = null;
         // With cuts through the nested tables: where each part after one begins, the next cut to make, where the part
         // being laid out begins and whether the text goes on at the top of a part after a floating table's cut.
         var boundaries = new List<CellBoundary>();
@@ -2862,12 +2865,9 @@ public sealed class TableLayout(DocumentContext context, ParagraphLayout paragra
                     var nextContinues = frame != null && b + 1 < blocks.Count && blocks[b + 1] is ParagraphBlock followingParagraph
                         && frame.Same(Paginator.Frame.Read(followingParagraph.Format));
                     double? betweenAt = null;
+                    var boxTop = continues || frame is { OpenAbove: true } ? paragraphTop : y + (frame?.TopShadow ?? 0);
                     if (frame != null && !continues)
-                    {
-                        y += frame.TopShadow;
-                        boxTop = y;
-                        y += frame.Top is { Visible: true } frameTop ? frameTop.Space + frameTop.Total : 0;
-                    }
+                        y += frame.TopShadow + (frame.Top is { Visible: true } frameTop ? frameTop.Space + frameTop.Total : 0);
                     else if (frame?.Between is { Visible: true } between)
                     {
                         betweenAt = y + between.Space;
@@ -2904,14 +2904,22 @@ public sealed class TableLayout(DocumentContext context, ParagraphLayout paragra
                         });
                         y += line.Height;
                     }
+                    // At the cell's end a list item keeps its auto space after, other paragraphs none (measured with
+                    // docx/local/acl-list, acl-mixed, acl-14: numbered items 14 pt above the cell's bottom line, plain
+                    // paragraphs on it; docx/external/libreoffice/extras-ooxmlexport/tdf132802).
+                    ownAfter = paragraph.Format.AfterAuto == true && autoSpacing
+                        ? (b == blocks.Count - 1 ? (paragraph.Label != null ? 14 : 0)
+                            : blocks[b + 1] is ParagraphBlock nextParagraph && ListPair(paragraph, nextParagraph) ? 0 : 14)
+                        : paragraph.Format.After ?? 0;
+                    after = !spaced && following == style ? 0 : ownAfter;
                     if (frame != null)
                     {
                         if (!nextContinues)
                             y += frame.Bottom is { Visible: true } bottomLine ? bottomLine.Space + bottomLine.Total : 0;
-                        var shadedAt = fills.Count;
-                        frame.Draw(fills, fills, 0, width, boxTop, y, top: !continues, bottom: !nextContinues, between: betweenAt);
-                        if (b == blocks.Count - 1 && frame.Fill != null && fills.Count > shadedAt)
-                            lastShading = fills[shadedAt];
+                        var (drawnFrom, boxBottom) = (fills.Count, y + (nextContinues || frame.OpenBelow ? after : 0));
+                        frame.Draw(fills, fills, 0, width, boxTop, boxBottom, top: !continues, bottom: !nextContinues, between: betweenAt);
+                        if (b == blocks.Count - 1)
+                            lastBox = new LastBox(fills.GetRange(drawnFrom, fills.Count - drawnFrom), boxBottom, Width(frame.Bottom));
                         if (!nextContinues)
                             y += frame.BottomShadow;
                     }
@@ -2934,14 +2942,6 @@ public sealed class TableLayout(DocumentContext context, ParagraphLayout paragra
                                 floatBottom = Math.Max(floatBottom, reach.Bottom);
                         }
                     }
-                    // At the cell's end a list item keeps its auto space after, other paragraphs none (measured with
-                    // docx/local/acl-list, acl-mixed, acl-14: numbered items 14 pt above the cell's bottom line, plain
-                    // paragraphs on it; docx/external/libreoffice/extras-ooxmlexport/tdf132802).
-                    ownAfter = paragraph.Format.AfterAuto == true && autoSpacing
-                        ? (b == blocks.Count - 1 ? (paragraph.Label != null ? 14 : 0)
-                            : blocks[b + 1] is ParagraphBlock nextParagraph && ListPair(paragraph, nextParagraph) ? 0 : 14)
-                        : paragraph.Format.After ?? 0;
-                    after = !spaced && following == style ? 0 : ownAfter;
                     // A frame in a cell stands out of the text's flow: the paragraph after it begins a split row's
                     // continuation with what its space before has more than the space after the paragraph above the
                     // frame (measured with docx/local/spg3-12, -14, -15: 12 pt before after a framed paragraph with no
@@ -3071,7 +3071,7 @@ public sealed class TableLayout(DocumentContext context, ParagraphLayout paragra
         return new CellContent(lines, fills, strokes, Math.Max(y + after, floatBottom))
         {
             Anchors = anchors, Reach = Math.Max(Math.Max(y + after, floatBottom), extent), Floated = floated.Count > 0 ? floated : null,
-            LastShading = lastShading, Boundaries = boundaries,
+            LastBox = lastBox, Boundaries = boundaries,
         };
 
         // The rows of a nested table (block b) from top down, left at left, and the line below the last: where the cuts

@@ -234,7 +234,7 @@ public sealed class TextBoxLayout(DocumentContext context, TableLayout blocks, D
         List<FillRect> fills = [];
         List<Stroke> strokes = [];
         double height;
-        FillRect? lastShading = null;
+        TableLayout.LastBox? lastBox = null;
         // The settings and width the text is laid out under, for a cut through a table (see below).
         TextSettings settings;
         double width;
@@ -264,7 +264,7 @@ public sealed class TextBoxLayout(DocumentContext context, TableLayout blocks, D
                 settings = settings with { AlignIn = (1e5, Math.Max(1, areaWidth)) };
             width = unwrapped ? 1e5 : Math.Max(1, areaWidth);
             (lines, fills, strokes, height) = blocks.Blocks(text, width, settings, fields);
-            lastShading = blocks.LastShading;
+            lastBox = blocks.Last;
         }
         else
             return null;
@@ -303,7 +303,7 @@ public sealed class TextBoxLayout(DocumentContext context, TableLayout blocks, D
                 continued[(story!, seq + 1)] = [((TableBlock)text[index]) with { Resume = cut.Resume }, .. text.Skip(index + 1)];
                 (lines, fills, strokes) = (cut.Lines, cut.Fills, cut.Strokes);
                 height = Math.Max(lines.Count > 0 ? lines.Max(p => p.Top + p.Line.Height) : 0, fills.Count > 0 ? fills.Max(f => f.Y + f.Height) : 0);
-                (lastShading, overflows) = (null, false);
+                (lastBox, overflows) = (null, false);
                 break;
             }
         }
@@ -326,9 +326,16 @@ public sealed class TextBoxLayout(DocumentContext context, TableLayout blocks, D
         // leaves room below it (measured with docx/local/grr-h, grr-k, grr-l, grr-n: a shaded last paragraph, also with
         // 6 pt after, also alone in a box 27.5 pt high, shaded down to 3.6 pt above the box's bottom; grr-i, grr-o: one
         // before another paragraph not; grr-g, grr-m in a group; docx/external/libreoffice/extras-ooxmlexport/
-        // testWPGZOrder: a line of 15.5 pt with 10 pt after in a box of 19.5 pt shaded 15.5 pt).
-        if (lastShading is { } shade && free > 0.01 && fills.IndexOf(shade) is >= 0 and var at)
-            fills[at] = shade with { Height = Math.Max(shade.Height, areaHeight - offset - shade.Y) };
+        // testWPGZOrder: a line of 15.5 pt with 10 pt after in a box of 19.5 pt shaded 15.5 pt). So do its side lines, shaded or
+        // not, and its bottom line goes down there (measured with VML boxes of 70 pt of room and one line).
+        if (lastBox is { } box && free > 0.01 && areaHeight - offset - box.Bottom is > 0.01 and var down)
+        {
+            foreach (var rect in box.Rects)
+            {
+                if (rect.Y + rect.Height > box.Bottom - box.Line - 0.01 && fills.IndexOf(rect) is >= 0 and var at)
+                    fills[at] = box.Line > 0 && rect.Y > box.Bottom - box.Line - 0.01 ? rect with { Y = rect.Y + down } : rect with { Height = rect.Height + down };
+            }
+        }
         return new BoxText(lines, fills, strokes, offset, vert, (l, t, r, b)) { Clip = Clip(body, shape) };
     }
 

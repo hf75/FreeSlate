@@ -1276,7 +1276,7 @@ public sealed class Paginator(DocumentContext context, ParagraphLayout layout, M
         var lineTop = top + spaceTop + borderTop;
         var boxTops = new double[boxes.Count];
         var boxBottoms = new double[boxes.Count];
-        boxTops[0] = top + spaceTop;
+        boxTops[0] = top + (frameBorders is { OpenAbove: true } ? 0 : spaceTop);
         // A turned frame's paragraphs: where each begins across the frame and where its first glyph stands along it.
         var parts = new List<(double Start, double Glyph)>();
         for (var k = 0; k < group.Count; k++)
@@ -1285,9 +1285,11 @@ public sealed class Paginator(DocumentContext context, ParagraphLayout layout, M
             if (k > 0 && opening > 0)
             {
                 // A new box: the one before closes below its last line, this one opens below the space between.
-                boxBottoms[opening - 1] = lineTop + Closing(boxes[opening - 1].Box);
-                lineTop = boxBottoms[opening - 1] + Between(group[k - 1], group[k]);
-                boxTops[opening] = lineTop;
+                var (closed, between) = (lineTop + Closing(boxes[opening - 1].Box), Between(group[k - 1], group[k]));
+                var below = closed + Math.Min(between, SpaceAfter(group[k - 1], group[k]));
+                boxBottoms[opening - 1] = boxes[opening - 1].Box is { OpenBelow: true } ? below : closed;
+                lineTop = closed + between;
+                boxTops[opening] = boxes[opening].Box is { OpenAbove: true } ? below : lineTop;
                 lineTop += Opening(boxes[opening].Box);
             }
             else if (k > 0)
@@ -3557,7 +3559,6 @@ public sealed class Paginator(DocumentContext context, ParagraphLayout layout, M
         var first = true;
         var blocks = reader!.Story(part);
         // Paragraph borders and shading as in the body: paragraphs with the same frame share one box.
-        var boxTop = 0.0;
         Frame? previousFrame = null;
         // Lines of text frames placed on the page itself (vAnchor margin or page), not moving with the story.
         var placed = new List<PlacedLine>();
@@ -3653,7 +3654,7 @@ public sealed class Paginator(DocumentContext context, ParagraphLayout layout, M
                 if (turn != null && frameBorders != null)
                     DrawTurned(frameBorders, frameBox.Shading, frameBox.Borders, turn, x, frameWidth, frameTop, frameHeight, spaceTop, frameWidth, parts);
                 else
-                    frameBorders?.Draw(frameBox.Shading, frameBox.Borders, x, frameWidth, frameTop + spaceTop, frameTop + Math.Max(given, frameHeight),
+                    frameBorders?.Draw(frameBox.Shading, frameBox.Borders, x, frameWidth, frameTop + (frameBorders.OpenAbove ? 0 : spaceTop), frameTop + Math.Max(given, frameHeight),
                         top: true, bottom: true, between: null);
                 // The body's text goes around a frame standing on the page, as around a floating table there (measured
                 // with docx/local/fh-1: a header's frame on the top margin in mode 15 puts the body's first line beside it),
@@ -3743,12 +3744,9 @@ public sealed class Paginator(DocumentContext context, ParagraphLayout layout, M
                 var continues = frame != null && frame.Same(previousFrame);
                 var nextContinues = frame != null && b + 1 < blocks.Count && blocks[b + 1] is ParagraphBlock following && frame.Same(Frame.Read(following.Format));
                 double? betweenAt = null;
+                var boxTop = continues || frame is { OpenAbove: true } ? paragraphTop : y + (frame?.TopShadow ?? 0);
                 if (frame != null && !continues)
-                {
-                    y += frame.TopShadow;
-                    boxTop = y;
-                    y += frame.Top is { Visible: true } t ? t.Space + t.Total : 0;
-                }
+                    y += frame.TopShadow + (frame.Top is { Visible: true } t ? t.Space + t.Total : 0);
                 else if (frame?.Between is { Visible: true } between)
                 {
                     betweenAt = y + between.Space;
@@ -3796,7 +3794,8 @@ public sealed class Paginator(DocumentContext context, ParagraphLayout layout, M
                 {
                     if (!nextContinues)
                         y += frame.Bottom is { Visible: true } bottomLine ? bottomLine.Space + bottomLine.Total : 0;
-                    frame.Draw(box.Shading, box.Borders, left, width, boxTop, y, top: !continues, bottom: !nextContinues, between: betweenAt);
+                    frame.Draw(box.Shading, box.Borders, left, width, boxTop, y + (nextContinues || frame.OpenBelow ? OwnAfter(paragraph) : 0),
+                        top: !continues, bottom: !nextContinues, between: betweenAt);
                     if (!nextContinues)
                         y += frame.BottomShadow;
                 }
@@ -5213,6 +5212,16 @@ public sealed class Paginator(DocumentContext context, ParagraphLayout layout, M
 
         public double BottomShadow => Bottom is { Visible: true, Shadow: true } b ? b.Total : 0;
 
+        /// <summary>
+        /// Whether the side lines run through the paragraph's space before, and through its space after: without shading they do where no
+        /// top line, or bottom line, closes the box; with shading they are as long as it (measured with a hundred paragraphs of one to
+        /// four lines, with and without shading and spaces, alone, two alike and beside others, in cells, frames and text boxes and at the
+        /// ends of pages; at a page's top they reach above it by what the space before has more than the space after above it).
+        /// </summary>
+        public bool OpenAbove => Fill == null && Top is not { Visible: true };
+
+        public bool OpenBelow => Fill == null && Bottom is not { Visible: true };
+
         /// <summary>Whether the frame has a line to show.</summary>
         bool Lined => Top is { Visible: true } || Left is { Visible: true } || Bottom is { Visible: true } || Right is { Visible: true }
                       || Between is { Visible: true };
@@ -5237,7 +5246,9 @@ public sealed class Paginator(DocumentContext context, ParagraphLayout layout, M
         /// <summary>
         /// The box from <paramref name="boxTop"/> to <paramref name="boxBottom"/>: shading, then the sides, the top or
         /// between line and the bottom line. The shading reaches 1.4 pt left and 1.55 pt right of the text, the side
-        /// lines stand their space outside it (measured with docx/local/pbdr).
+        /// lines stand their space outside it (measured with docx/local/pbdr). It goes on to a right line, but to a left one
+        /// only where there is a right one too; else a gap as wide as the line's space stays (measured: the fifteen
+        /// combinations of lines, spaces of 0 to 31 pt, lines of 0.5 to 6 pt, indented and hanging paragraphs).
         /// </summary>
         public void Draw(PageBox page, double columnLeft, double columnWidth, ParagraphFormat format, double boxTop, double boxBottom, bool top, bool bottom, double? between,
             IReadOnlyList<(double Top, double Bottom, List<(double Start, double End)> Segments)>? cuts = null) =>
@@ -5265,6 +5276,7 @@ public sealed class Paginator(DocumentContext context, ParagraphLayout layout, M
             var right = innerRight + (Right is { Visible: true } r ? r.Total : 0);
             if (Fill is { } fill)
             {
+                var fillLeft = Right is { Visible: true } ? innerLeft : columnLeft + indentLeft - 1.4;
                 // Between the top and the bottom line, which leave their strokes' gaps unshaded (measured with
                 // docx/local/bsp2-other: a double line's 3 pt between its strokes white).
                 var from = boxTop + (top && Top is { Visible: true } shadedTop ? shadedTop.Total : 0);
@@ -5272,10 +5284,10 @@ public sealed class Paginator(DocumentContext context, ParagraphLayout layout, M
                 foreach (var (cutTop, cutBottom, segments) in cuts ?? [])
                 {
                     if (cutTop > from + 0.01)
-                        shadings.Add(new FillRect(innerLeft, from, innerRight - innerLeft, cutTop - from, fill));
+                        shadings.Add(new FillRect(fillLeft, from, innerRight - fillLeft, cutTop - from, fill));
                     foreach (var (start, end) in segments)
                     {
-                        var segmentLeft = start <= indentLeft + 0.01 ? innerLeft : columnLeft + start - 1.4;
+                        var segmentLeft = start <= indentLeft + 0.01 ? fillLeft : columnLeft + start - 1.4;
                         var segmentRight = end >= columnWidth - indentRight - 0.01 ? innerRight : columnLeft + end + 1.55;
                         if (segmentRight > segmentLeft)
                             shadings.Add(new FillRect(segmentLeft, cutTop, segmentRight - segmentLeft, cutBottom - cutTop, fill));
@@ -5283,20 +5295,43 @@ public sealed class Paginator(DocumentContext context, ParagraphLayout layout, M
                     from = Math.Max(from, cutBottom);
                 }
                 if (to > from + 0.01)
-                    shadings.Add(new FillRect(innerLeft, from, innerRight - innerLeft, to - from, fill));
+                    shadings.Add(new FillRect(fillLeft, from, innerRight - fillLeft, to - from, fill));
             }
             // Double and thin-and-thick lines in their strokes, as tables draw them (docx/external/poi/FancyFoot: a
             // thin-thick top line, 3 pt above 0.75 pt).
-            // Embossed and engraved lines in their shades (docx/local/b3d-*).
-            void Across(BorderLine line, double y)
+            // Embossed and engraved lines in their shades (docx/local/b3d-*). At the corners the strokes of both lines meet as
+            // frames in one another (measured: boxes of double and of thick and thin lines).
+            void Across(BorderLine line, double y, bool bottomLine = false)
             {
-                foreach (var (offset, thickness, color) in TableLayout.Painted(line))
-                    lines.Add(new FillRect(left, y + offset, right - left, thickness, color));
+                var strokes = TableLayout.Painted(line).ToList();
+                for (var i = 0; i < strokes.Count; i++)
+                {
+                    var (offset, thickness, color) = strokes[i];
+                    var stroke = bottomLine ? strokes.Count - 1 - i : i;
+                    var (from, to) = (left + Inside(Left, stroke, strokes.Count, false), right - Inside(Right, stroke, strokes.Count, true));
+                    lines.Add(new FillRect(from, y + offset, to - from, thickness, color));
+                }
             }
-            void Down(BorderLine line, double x)
+            void Down(BorderLine line, double x, bool rightLine = false)
             {
-                foreach (var (offset, thickness, color) in TableLayout.Painted(line))
-                    lines.Add(new FillRect(x + offset, boxTop, thickness, boxBottom - boxTop, color));
+                var strokes = TableLayout.Painted(line).ToList();
+                for (var i = 0; i < strokes.Count; i++)
+                {
+                    var (offset, thickness, color) = strokes[i];
+                    var stroke = rightLine ? strokes.Count - 1 - i : i;
+                    var (from, to) = (boxTop + Inside(top ? Top : null, stroke, strokes.Count, false), boxBottom - Inside(bottom ? Bottom : null, stroke, strokes.Count, true));
+                    lines.Add(new FillRect(x + offset, from, thickness, to - from, color));
+                }
+            }
+            // How far inside the box's edge a line's stroke, counted from outside, begins where another line crosses it.
+            static double Inside(BorderLine? across, int stroke, int count, bool atEnd)
+            {
+                if (stroke == 0 || across is not { Visible: true })
+                    return 0;
+                var strokes = TableLayout.Painted(across).ToList();
+                var k = strokes.Count == count ? stroke : strokes.Count - 1;
+                var (offset, thickness, _) = strokes[atEnd ? strokes.Count - 1 - k : k];
+                return atEnd ? across.Total - offset - thickness : offset;
             }
             // Shadows under the lines, black bands of a line's width as page borders have them: right of a shadowed
             // right line from below the top line down through the bottom line's width, below a shadowed bottom line from
@@ -5312,13 +5347,13 @@ public sealed class Paginator(DocumentContext context, ParagraphLayout layout, M
             if (Left is { Visible: true } leftLine)
                 Down(leftLine, left);
             if (Right is { Visible: true } rightLine)
-                Down(rightLine, right - rightLine.Total);
+                Down(rightLine, right - rightLine.Total, rightLine: true);
             if (top && Top is { Visible: true } topLine)
                 Across(topLine, boxTop);
             if (between is { } betweenY && Between is { Visible: true } betweenLine)
                 Across(betweenLine, betweenY);
             if (bottom && Bottom is { Visible: true } bottomLine)
-                Across(bottomLine, boxBottom - bottomLine.Total);
+                Across(bottomLine, boxBottom - bottomLine.Total, bottomLine: true);
         }
     }
 
@@ -5532,8 +5567,9 @@ public sealed class Paginator(DocumentContext context, ParagraphLayout layout, M
         // The box of a paragraph that goes on with the one before begins below that one's space after, which lies in
         // the box before (bsp2-gap: 8 pt after "A" in its shading, the 22 pt more before "B" in B's); at the top of a
         // column the space before it dropped lies above the column (bsp-end, bsp2-flow: "B" at the top margin, its
-        // shading 22 pt above it).
-        var boxTop = !continues ? y : columnEmpty ? y - Math.Max(0, spacing.Between - pendingAfter - gap) : y + pendingAfter;
+        // shading 22 pt above it). So do side lines without shading and a top line (see Frame.OpenAbove).
+        var fromAbove = continues || !bare && frame is { OpenAbove: true };
+        var boxTop = !fromAbove ? y : columnEmpty ? y - Math.Max(0, spacing.Between - pendingAfter - gap) : y + pendingAfter;
         // The paragraph's top for drawings placed relative to it: its own space before lies inside it.
         var ownBefore = columnEmpty ? gap : Math.Max(0, gap - pendingAfter);
         // HTML divisions with borders frame their paragraphs like paragraph borders, at the division's indents; a
@@ -5563,7 +5599,8 @@ public sealed class Paginator(DocumentContext context, ParagraphLayout layout, M
             else if (!continues)
             {
                 y += frame.TopShadow;
-                boxTop = y;
+                if (!fromAbove)
+                    boxTop = y;
                 y += frame.Top is { Visible: true } t ? t.Space + t.Total : 0;
             }
             else if (frame.Between is { Visible: true } between && !columnEmpty)
@@ -5628,8 +5665,8 @@ public sealed class Paginator(DocumentContext context, ParagraphLayout layout, M
             paragraphTop = (page!, y);
         if (frame != null && !bare && !wasEmpty && columnEmpty)
         {
-            boxTop = continues ? y - spacing.Excess : y + frame.TopShadow;
-            if (!continues)
+            boxTop = fromAbove ? y - spacing.Excess : y + frame.TopShadow;
+            if (!fromAbove)
                 y = boxTop + (frame.Top is { Visible: true } opening ? opening.Space + opening.Total : 0);
             betweenLine = null;
         }
@@ -5872,7 +5909,7 @@ public sealed class Paginator(DocumentContext context, ParagraphLayout layout, M
         // with docx/local/abx-*: a top border of space 6 over 8.5 pt Verdana at least 12 and 24 pt 1.68 and 13.68 pt
         // lower, its text where it was; exact and auto lines keep it at the top; docx/external/powertools/
         // DB-HeadersFooters-Dest/Fax (content control)).
-        if (frame != null && !bare && !continues && format.LineRule == "atLeast" && lines.Count > 0)
+        if (frame != null && !bare && !fromAbove && format.LineRule == "atLeast" && lines.Count > 0)
             partTop += Math.Max(0, lines[0].Height - lines[0].Above - lines[0].Below - lines[0].RaisedAbove - lines[0].LoweredBelow);
         var partBottoms = new List<double>();
         var boxDone = false;
@@ -5894,7 +5931,7 @@ public sealed class Paginator(DocumentContext context, ParagraphLayout layout, M
             if (frame == null || bare || !partFirst)
                 return;
             betweenLine = null;
-            if (continues)
+            if (fromAbove)
                 partTop = y - spacing.Excess;
             else
             {
@@ -5909,7 +5946,7 @@ public sealed class Paginator(DocumentContext context, ParagraphLayout layout, M
             boxDone = true;
             if (frame == null)
                 return;
-            var reach = nextContinues ? SpaceAfter(paragraph, index + 1 < blocks.Count ? blocks[index + 1] : null) : 0;
+            var reach = nextContinues || frame.OpenBelow ? SpaceAfter(paragraph, index + 1 < blocks.Count ? blocks[index + 1] : null) : 0;
             if (bare)
             {
                 frame.DrawBare(page!, left + Mirror(format), width, partTop, y + reach);
