@@ -30,6 +30,7 @@ Rows and columns count from 0 (`sheet[0, 0]` is A1); most methods also take name
 
 ```csharp
 using FreeSlate;
+using FreeSlate.Drawing;
 using FreeSlate.Skia;
 using FreeSlate.Vba;
 using FreeSlate.Xlsx;
@@ -270,6 +271,19 @@ desk.Leave();
 Console.WriteLine($"{order["A1"]} {order["A2"]}");            // TRUE With love
 ```
 
+Notes are boxes beside their cells. `SetNote` writes one, `NoteBox` places and dresses it: all outlines of Excel's older
+shapes, fills, lines, shadows, margins, turned text. They show when the mouse is over their cell, or always (`Drawn`).
+
+```csharp
+sheet.SetNote("B2", "Was 3.90 until May", author: "Ann");
+var note = sheet.NoteBox("B2")!;
+(note.Outline, note.FitsText, note.Drawn) = ("cloudCallout", true, true);
+note.Fill = RgbColor.FromHex("E2F0D9");
+note.Margins = (12, 9, 12, 9);
+note.BringToFront();
+Console.WriteLine($"{note.Cell} {note.Outline}: {sheet.Note(1, 1)!.Text}");   // B2 cloudCallout: Was 3.90 until May
+```
+
 ## Editing
 
 Every change takes along what refers to the cells: formulas on all sheets, names, conditional formats, validations,
@@ -338,7 +352,8 @@ var written = shop.XmlMaps[0].Export(out var fits);     // <shop> with its three
 Console.WriteLine($"{written.Split('\n').Length} lines, fits its schema: {fits}");   // 14 lines, fits its schema: True
 ```
 
-`XmlMap.Export` writes what the cells and tables of a map hold as a document of its schema again, `ExportFile` as the bytes
+`Workbook.FlattenXml` lays a document out without a map, a column for each path in it, as Excel does when it opens one "as a
+read-only workbook". `XmlMap.Export` writes what the cells and tables of a map hold as a document of its schema again, `ExportFile` as the bytes
 of a file. `IsExportable` says whether that can be done, `ExportProblem` why not: a list within a list, for one, has no
 place in a table. `XmlMap.Source` is the address a map's data comes from; `Refresh` asks the program's sources for the document
 ([files, addresses, databases](macros-queries-models.md#files-addresses-databases)) and fills the table anew. Programs
@@ -368,7 +383,8 @@ Console.WriteLine(sheet.Accepts(1, 2, -1));             // False
 Console.WriteLine(sheet.DisplayFormat("B2").Font.Italic);   // True
 ```
 
-`Style` tells the format a cell has, `DisplayFormat` the one it shows, with the looks of tables and conditional formats.
+`AutoFormat` dresses a whole range as Excel's galleries of old did (`RangeDesign.List2`), and
+`SetNamedStyle` takes a style of the workbook. `Style` tells the format a cell has, `DisplayFormat` the one it shows, with the looks of tables and conditional formats.
 
 ## Tables, pivot tables, charts
 
@@ -415,6 +431,12 @@ Console.WriteLine(string.Join(", ", slicer.Items.Where(i => i.Chosen).Select(i =
 slicer.Cache.ClearFilter();
 ```
 
+`RowLines` and `ColumnLines` tell what each line of a pivot table stands for; a field is sorted by the values of one of them,
+and `SwapAxes` turns the table.
+
+A table whose filter buttons are switched off leaves its slicers out of date (`Cache.IsOutOfDate`): they show a bar with a
+button instead of items until a click on it, or `Cache.Refresh`, brings the filter back.
+
 Charts of all kinds of Excel are made and changed, the newer ones too, with the numbered styles and color schemes of
 Excel's galleries and with shapes of their own. A saved file keeps the values its charts show; they are written anew where
 cells changed.
@@ -436,6 +458,31 @@ sheet.AddSparklines("I2", "B2:D2", SparklineType.Line);
 sheet.AddComment("A2", "Is this price right?", "Ann").Reply("Yes, since May.", "Ben");
 ```
 
+A series can have a kind and an axis of its own. The looks of a chart are kept as a template (`.crtx`) and given to
+others. A chart of a pivot table changes with it, with a table on a sheet or, on the data model, without one. `AddForecastSheet`
+makes the sheet of Excel's command: the values, their forecasts with bounds, and a chart.
+
+```csharp
+var template = chart.ToTemplate().ToArray();            // the bytes of a .crtx file
+var mixed = sheet.AddChart(ChartKind.Column, "A1:C4", "R2:X16");
+mixed.Apply(ChartTemplate.Open(template));
+(mixed.Series[1].Kind, mixed.Series[1].OnSecondAxis) = (ChartKind.Line, true);
+mixed.Series[0].Labels = new DataLabels { Value = true };
+mixed.Series[0].LabelOutline = "wedgeRectCallout";      // in callouts
+var totals = rates.AddPivotChart(ChartKind.Column, pivot, "J2:P16");
+Console.WriteLine($"{mixed.Series.Count} series, one a {mixed.Series[1].Kind}; {totals.PivotTable!.Name}, buttons: {totals.ShowsFieldButtons}");   // 2 series, one a Line; PivotTable1, buttons: True
+
+var visits = book.AddSheet("Visits");
+visits.PasteText("A1", "Month\tVisits");
+for (var month = 1; month <= 12; month++)
+    (visits[month, 0], visits[month, 1]) = (month, 100 + 10 * month);
+var ahead = book.AddForecastSheet(visits, "A2:A13", "B2:B13", new ForecastOptions { End = 15 });
+book.Recalculate();
+Console.WriteLine($"{ahead.Charts.Count()} chart, month 15: {ahead["C16"].Number:0}");   // 1 chart, month 15: 250
+```
+
+`Chart.Layout` tells where the title, the plot, each column and each label lie, and which of them is at a point.
+
 ## Working together
 
 A shared workbook keeps who changed what. `TrackedChanges` lists it as Excel's sheet "History" does; `AcceptChanges` and
@@ -456,6 +503,15 @@ shared.RejectChanges(new TrackedChangeFilter { Who = "Ann" });
 Console.WriteLine(shared.Sheets[0]["B2"].Number);       // 1.2
 ```
 
+`MergeChanges` takes over what was changed in a copy of a shared workbook, `HistoryDays` and `ForgetChanges` say how long
+the history goes back. Before a workbook is handed on, `CountUnseen` tells what its reader would not see, and `RemoveUnseen`
+takes it out: hidden sheets, lines and objects, headers and footers, XML of programs.
+
+```csharp
+stock.HideRows(1, 1);
+Console.WriteLine($"{common.CountUnseen(UnseenContent.HiddenLines)} hidden");   // 1 hidden
+```
+
 `VerifySignatures` says who signed a file and whether it is still what was signed; the program names the roots it trusts.
 The same works for documents and presentations. The engine does not sign. `ReserveWriting` and `CheckWriting` keep and test
 the password for writing, `IsFinal` marks a workbook as final.
@@ -471,7 +527,7 @@ using (var pdf = File.Create("sales.pdf"))
     PdfExport.FromWorkbook(book, pdf);
 ```
 
-Notes are printed as they are shown or on pages at the end, as `PageSetup.Notes` says. A chart on a sheet of its own has
+`SetHeaderPicture` puts a picture into a header or a footer, with its size, crop and colors. Notes are printed as they are shown or on pages at the end, as `PageSetup.Notes` says. A chart on a sheet of its own has
 the page setup of that sheet. `XlsxConverter.ToFile` writes the same pages into one HTML file.
 
 A workbook is measured, shown and printed in the computer's fonts. A program that brings its own names them when it opens
@@ -496,6 +552,16 @@ using (var saved = Workbook.Open("sales.xlsb", password: "wide open"))
     Console.WriteLine($"{saved.Format}: {saved.Sheets[0].Formula("E1")} is {saved.Sheets[0]["E1"].Number}");   // Binary: =SUMPRODUCT(B2:B4,C2:C4) is 123.75
 using (var saved = Workbook.Open("sales.xls"))
     Console.WriteLine($"{saved.Format}: {saved.Sheets[0].Formula("E1")} is {saved.Sheets[0]["E1"].Number}");   // Excel97: =SUMPRODUCT(B2:B4,C2:C4) is 123.75
+```
+
+A workbook is also published: `ToWebPage` gives all of it as one web page, `Publish` notes which part (a sheet, a range, a
+chart) goes to which file and is written anew with each saving. `SaveThemeScheme` and `ApplyThemeScheme` carry the colors,
+fonts and effects of a theme from one workbook to another.
+
+```csharp
+var part = sheet.Publish(PublishedKind.Range, "prices.htm", "A1:C4", title: "Prices");
+Console.WriteLine(part.ToHtml().Contains("Copy paper"));   // True
+rates.Workbook.ApplyThemeScheme(ThemeScheme.Colors, book.SaveThemeScheme(ThemeScheme.Colors, "House"));
 ```
 
 ## Functions of your own
@@ -535,13 +601,11 @@ What a file has of all this is kept in it, unless something else is said.
 - Calculation: with some data `FORECAST.ETS` finds another season than Excel.
 - Cells: data types have one icon for all kinds, and the card of their fields is the program's to show; pictures in the
   format `.ico`; dates typed in East Asian calendars, and the moon calendars before 1960 and after 2050.
-- Charts: templates (`.crtx`); maps whose borders are not in the file; pictures of cells inside a chart. Labels of the
+- Charts: maps whose borders are not in the file; pictures of cells inside a chart. Labels of the
   newer kinds have no texts, places and sizes of their own, as in Excel. Shapes inside a chart are not written into `.ods`
   files, and Excel may show those of an `.xls` file up to 5 points off.
 - Objects: making 3-D models and the documents of other programs. ActiveX controls that are not Microsoft's own are shown
-  by their pictures, and so are those in the groups of Excel 2007 and in `.xls` files with a password. In the window the
-  wheel, the right button and Tab do nothing in a control.
+  by their pictures. In the window the wheel and the right button do nothing in a control.
 - Pivot tables: what-if analysis on OLAP servers, member properties, the table formats of Excel 2003.
-- Windows: a workbook has one selection and one set of panes for each sheet, however many windows show it.
 - Services: Microsoft's own (stocks, geography, translation, Copilot, Python) answer only through the program around the
   engine.

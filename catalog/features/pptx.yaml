@@ -2085,7 +2085,8 @@ areas:
         status: done
         strategy: >-
           Reproduce Office's automatic minimum, maximum and major unit; number formats need an Excel number-format
-          engine; date axes, logarithmic and reversed scales.
+          engine; date axes, logarithmic and reversed scales. Categories with names of several levels (c:multiLvlStrRef)
+          have a line of names for each level, with lines between the groups (measured in Excel).
         office: >-
           Measured: zero is included unless all values lie in the top sixth of their maximum; the maximum gets
           5 % headroom; with a fixed maximum and an automatic minimum the ticks count down from the maximum
@@ -2193,7 +2194,10 @@ areas:
         priority: P1
         difficulty: 4
         status: done
-        strategy: Label text from values, categories, series names, percentages or cell ranges; automatic placement and leader lines.
+        strategy: >-
+          Label text from values, categories, series names, percentages or cell ranges; automatic placement and leader
+          lines. Labels in the form of a shape (c15:spPr) are drawn in it, with the tail of a callout at what the label
+          belongs to (Pptx/Charts/ChartRendererLabelForms, measured in Excel).
         office: >-
           Data labels wrap at a fifth of the chart's width, box, insets and legend key included; a word longer
           than a line breaks between characters (measured: 'Wwwwwwwwww; 1' reads 'Wwwwwwwww' and 'w; 1'). The
@@ -3102,8 +3106,9 @@ areas:
         difficulty: 4
         status: done
         strategy: >-
-          Prefer the DrawingML fallback (the picture of an OLE object or control); legacy diagrams go through the
-          Word engine's VML converter.
+          Prefer the DrawingML fallback (the picture of an OLE object or control); legacy diagrams go through the Word
+          engine's VML converter. Paths know the arcs (ar, at, wr, wa, ae, al) and the point at which a shape stretches
+          (limo).
         office: >-
           PowerPoint 2007 saved the pictures of OLE objects and ActiveX controls only in a VML drawing part of
           the slide: p:oleObj and p:control name their VML shape (spid), whose v:imagedata (o:relid or r:id,

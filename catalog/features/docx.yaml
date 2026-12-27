@@ -4644,7 +4644,9 @@ areas:
         priority: P1
         difficulty: 4
         status: done
-        strategy: Shared DrawingML renderer, as pptx `chart.axes` (done).
+        strategy: >-
+          Shared DrawingML renderer, as pptx `chart.axes` (done). Categories with names of several levels
+          (c:multiLvlStrRef) have a line of names for each level, with lines between the groups (measured in Excel).
         office: >-
           Word drawings reach the renderer shared with PowerPoint as their PresentationML counterparts (wps:wsp as
           p:sp, pic:pic as p:pic, wpg as p:grpSp, charts and diagrams as p:graphicFrame) with the document's theme and
@@ -4676,7 +4678,10 @@ areas:
         priority: P1
         difficulty: 4
         status: done
-        strategy: Shared DrawingML renderer, as pptx `chart.labels` (done).
+        strategy: >-
+          Shared DrawingML renderer, as pptx `chart.labels` (done). Labels in the form of a shape (c15:spPr) are drawn
+          in it, with the tail of a callout at what the label belongs to (Pptx/Charts/ChartRendererLabelForms, measured
+          in Excel).
         office: >-
           Word drawings reach the renderer shared with PowerPoint as their PresentationML counterparts (wps:wsp as
           p:sp, pic:pic as p:pic, wpg as p:grpSp, charts and diagrams as p:graphicFrame) with the document's theme and
@@ -5045,7 +5050,8 @@ areas:
         status: done
         strategy: >-
           The VML renderer of pptx `legacy.vml` (done), positioned in the text flow by the style attribute
-          (mso-position-*) and w10:wrap; VML text boxes hold WordprocessingML like wps text boxes.
+          (mso-position-*) and w10:wrap; VML text boxes hold WordprocessingML like wps text boxes. Paths know the arcs
+          (ar, at, wr, wa, ae, al) and the point at which a shape stretches (limo).
         office: >-
           VML shapes (w:pict) are converted to Word drawings: rectangles, rounded rectangles (their corners arcsize
           times the shorter side, not half of it as the VML spec says, 0.2 of it without one: docx/local/vrr-arc;

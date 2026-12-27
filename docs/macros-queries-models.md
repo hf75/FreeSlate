@@ -59,8 +59,10 @@ Macros see Excel's objects: ranges, formats, tables, filters, shapes, charts, pi
 setup. A member that is not there raises error 445 and names itself. A run is one step of the workbook's history, once that
 has begun (`book.History.Begin()`).
 
-Macro sheets of Excel 4 run as well: a name tells where a macro begins, `RETURN` ends it. `RunsMacroSheets = false` turns
-them off.
+Macro sheets of Excel 4 run as well: a name tells where a macro begins, `RETURN` ends it. Their commands work on cells, charts
+(`GALLERY.LINE`), pivot tables (`PIVOT.ADD.FIELDS`), drawn objects (`CREATE.OBJECT`), menus and toolbars (`ADD.BAR`), and dialogs
+described in cells (`DIALOG.BOX`), which reach the host as those of modules do (`ShowForm`). A command with a question mark asks the
+host for Excel's own dialog (`ShowDialog`). `RunsMacroSheets = false` turns all of it off.
 
 ```csharp
 using var old = Workbook.Create("Data");
@@ -115,6 +117,10 @@ Console.WriteLine($"{report.PivotTables.Count} pivot table, {report.Drawings.Cou
 `SelectAsync`, `ActivateAsync`, `DoubleClickAsync`, `SaveAsync`, `CloseAsync` and their like raise the events of what they
 do; `ClickAsync` runs the macro of an object, `PressAsync` that of a key, `RunDueAsync` what `OnTime` asked for. A macro that
 does not end is stopped by a `CancellationToken` or `StepLimit`.
+
+Charts and windows have such calls as well: `SelectAsync(chart, part)`, `MouseAsync`, `DoubleClickAsync` and `ResizedAsync` for
+the events of a chart, `ActivateAsync(book, window)` where a workbook has several windows. `DefaultChart` and `ChartTemplates` are
+what macros take as the user's own chart kinds.
 
 ## Dialogs
 
@@ -233,7 +239,8 @@ class Files : IConnectionSource                         // what the workbook may
 }
 ```
 
-`Read` answers with the rows of a database, `Fetch` with the bytes of a file or a page.
+`Read` answers with the rows of a database, `Fetch` with the bytes of a file or a page. `ToConnectionFile` gives a connection as
+an `.odc` file, `Connections.AddFile` takes one.
 
 ## Live values and Python
 
@@ -350,6 +357,10 @@ class Shop : IConnectionSource
 }
 ```
 
+Where a pivot table shows columns of tables no relationship joins, `book.Model.DetectRelationships(pivot)` finds one by names and
+values, as Excel's "Auto-Detect" does. Slicers filter pivot tables on sheets and those behind charts, and a hierarchy gets one
+slicer for each level.
+
 Cube functions and pivot tables of a server ask `book.CubeProvider`, which is yours.
 
 ## DAX
@@ -379,12 +390,11 @@ Excel was asked 98,000 questions about the macro language, the dialogs, its obje
 
 ## What is missing
 
-- Macros: `Shapes.AddSmartArt`, `Range.AutoFormat`, publishing, permissions and research; the windows, bars and add-ins of the
-  editor. XML of one's own is not checked against schemas.
-- Charts in macros: bars, pies, doughnuts and nets for some of the series only, templates, the settings of the kinds since
-  2016. Where titles, legends and plots stand is reckoned and can lie a point or two beside Excel's.
-- Macro sheets: the commands of charts, pivot tables, menus and toolbars, `DIALOG.BOX`, and commands that open a dialog
-  (`FORMULA.FIND?`). `CALL`, `REGISTER`, DDE, files opened by `FOPEN`, mail and printing are always refused.
+- Macros: `Shapes.AddSmartArt`, `Shapes.Add3DModel`, `PivotTable.Format` with the reports of Excel 2003, permissions and
+  research, new documents of other programs. XML of one's own is not checked against schemas.
+- Charts in macros: where titles, legends and plots stand is reckoned and can lie a point or two beside Excel's.
+- Macro sheets: `CALL`, `REGISTER`, DDE, files opened by `FOPEN`, mail, printing and the editions of the Macintosh are always
+  refused. Menus, toolbars and dialogs described in cells follow the documentation; they were not compared with Excel.
 - Dialogs: controls that are not Microsoft's own.
 - Queries: nothing is handed to a server to calculate, all steps run here. The command "Column From Examples". `Pdf.Tables`
   finds the tables of most files as Excel does; where texts stand without lines round them, in forms and in charts, some

@@ -317,7 +317,8 @@ areas:
           ChecksCompatibility, AutoRecovers, ChartsTrackCells, DefaultThemeVersion (read only), CompatibilityVersion and
           CodeName. RemovesPersonalInformation (Workbook.Privacy.cs) leaves the people out of every saved file; checked
           by the steps `XlsxCheck small privacy`. What asks the user, keeps the backup or saves for recovery is up to
-          the program.
+          the program. Workbook.CountUnseen and RemoveUnseen do what the document inspector does with XML of programs,
+          headers and footers, hidden lines, sheets and objects.
         office: >-
           A setting at its default leaves nothing in the file. The others: `showObjects` `placeholders` or `none`,
           `updateLinks` `never` or `always`, `saveExternalLinkValues="0"` (the links' parts lose their `sheetDataSet`),
@@ -1914,37 +1915,45 @@ areas:
                    x15:slicerCachePivotTables, sle:slicer]
         priority: P2
         difficulty: 4
-        status: partial
+        status: done
         strategy: >-
           Worksheet.AddSlicer and Slicers, Workbook.SlicerCaches, SlicerCache (the filter with its items), SlicerItem
           and Slicer (Slicers/*, Workbook.Slicers.cs, Worksheet.Slicers.cs), for columns of tables and fields of pivot
-          tables. Choosing filters the table or all reports tied to the cache (Choose, ClearFilter,
-          SlicerItem.Chosen), a filter set there changes the slicer, other slicers show which items still have data
-          (CrossFilter). SheetWindow says what lies under a point and carries out clicks, drags and the wheel (Click,
-          Drag, Wheel); Painting/SheetPainter.Slicers.cs draws them in the window and on paper. Renaming, copying,
-          moving and deleting of the table, its columns, the report and the sheets are followed. Measured with 145
-          questions (scripts make/27-slicers and make/28-pivot-slicers, answered alike), 255 steps of `XlsxCheck small
-          slicers`, and print/l-slicers in the window at 18 zooms and on pages. On the data model
-          (Slicers/SlicerCache.Model, steps in `XlsxCheck small modelpivots`): made for a column or for a hierarchy
-          with a slicer for each level, chosen in, tied to several reports, given to cube functions by their names. On
-          other OLAP sources they are shown from what the file keeps, choosing is refused. Not done: the bar that
-          calls a slicer out of date whose table has no filter buttons (it has no items then);
-          x15:slicerCachePivotTables and x15:slicerCacheOlapLevelName are only kept. Other than Excel: an item that
-          stands for several dates ("2025" of a column in yyyy) is written with all of them, Excel writes the first;
-          hidden items, pages, periods and label filters of other fields count for "with data" at once.
+          tables. Choosing filters the table or all reports tied to the cache (Choose, ClearFilter, SlicerItem.Chosen),
+          a filter set there changes the slicer, other slicers show which items still have data (CrossFilter).
+          SheetWindow says what lies under a point and carries out clicks, drags and the wheel (Click, Drag, Wheel);
+          Painting/SheetPainter.Slicers.cs draws them in the window and on paper. Renaming, copying, moving and deleting
+          of the table, its columns, the report and the sheets are followed. Measured with 145 questions (scripts
+          make/27-slicers and make/28-pivot-slicers, answered alike), 270 steps of `XlsxCheck small slicers`, and
+          print/l-slicers in the window at 18 zooms and on pages. On the data model (Slicers/SlicerCache.Model, steps in
+          `XlsxCheck small modelpivots`): made for a column or for a hierarchy with a slicer for each level, chosen in,
+          tied to several reports, given to cube functions by their names. On other OLAP sources they are shown from
+          what the file keeps, choosing is refused. A slicer whose table shows no filter buttons has no items but a bar
+          that says so, with the button that brings them back (SlicerCache.IsOutOfDate and Refresh,
+          WindowPart.RefreshButton, print/k-slicers-old). Reports behind charts are tied like those of sheets
+          (x15:slicerCachePivotTables, `XlsxCheck small modelmore`), and each level of a hierarchy has an order and a
+          way with items without data of its own. Other than Excel: an item that stands for several dates ("2025" of a
+          column in yyyy) is written with all of them, Excel writes the first; hidden items, pages, periods and label
+          filters of other fields count for "with data" at once.
         office: >-
-          A slicer of a table keeps no items: they are the values of the column, their state that of the table's
-          filter. One of a pivot table keeps its items in the order shown, and its field has sorted items also off the
-          axes. The cache is listed in the workbook's extension {46BE6895-7355-4a93-B00E-2C351335B9C9} (tables) or
+          A slicer of a table keeps no items: they are the values of the column, their state that of the table's filter.
+          One of a pivot table keeps its items in the order shown, and its field has sorted items also off the axes. The
+          cache is listed in the workbook's extension {46BE6895-7355-4a93-B00E-2C351335B9C9} (tables) or
           {BBE1A952-AA13-448e-AADC-164F8A28A991} (reports), with a name defined as #N/A ("Slicer_Region", in German
           "Datenschnitt_Region"), and goes with its last slicer, its name too; the filter stays. A new slicer is 144
-          points wide and 198.75 high for Calibri of 11 points, its items 19. In the window it begins and ends at
-          whole EMU counted from the cells of its pane; its items' room is rounded twice, its columns share the pixels
-          left over. Printed without a window its rows keep their size, printed from a window at 96 pixels per inch
-          they are as much lower as the cells. A second slicer of a column shares the filter of the first. Refused: a
-          calculated field, a second filter of a field of the same report, a report of another pivot cache, choosing
-          on a protected sheet that does not allow filtering, and in a shared workbook every change, choice and
-          deletion, of timelines too (styles for them can be made there). Measured with Excel 16.0.20625.
+          points wide and 198.75 high for Calibri of 11 points, its items 19. In the window it begins and ends at whole
+          EMU counted from the cells of its pane; its items' room is rounded twice, its columns share the pixels left
+          over. Printed without a window its rows keep their size, printed from a window at 96 pixels per inch they are
+          as much lower as the cells. A second slicer of a column shares the filter of the first. Refused: a calculated
+          field, a second filter of a field of the same report, a report of another pivot cache, choosing on a protected
+          sheet that does not allow filtering, and in a shared workbook every change, choice and deletion, of timelines
+          too (styles for them can be made there). Measured with Excel 16.0.20625. The bar of a slicer out of date is 35
+          pixels high below the header (on pages it takes the place of the header's line), #FCF7B6 between lines of
+          #89D8D7, with a word in 8 points; in the window it has a button of 71 by 19 pixels at the right that shows the
+          table's filter buttons again. Opened anew such a slicer has no items; choosing, clearing and sorting do
+          nothing. A report behind a chart is named in an extension with the greatest number there is for its sheet; a
+          level of the data model carries its order and what becomes of items without data itself, the level of the
+          member of all none of it.
 
       - id: pivot.timelines
         title: Timelines
@@ -2063,9 +2072,10 @@ areas:
           data model with a table behind it (Chart.PivotTable, Pivot/Model/ModelCharts), whose fields, filters, sets and
           groups change as those of a table on a sheet; the model calculates the values, a refresh renews them, and the
           chart gets its series and categories. The table goes with its last chart. A binary workbook holds the values
-          and formats in the records Excel writes (Xlsb/Shapes/PivotValues). Held against Excel by
-          make/58-model-charts, whose files Excel opens and saves with the same content. Left: the numbers under which
-          Excel keeps the looks of series that come back (x:chartFormats), a copied chart shows the table of the first.
+          and formats in the records Excel writes (Xlsb/Shapes/PivotValues). Held against Excel by make/58-model-charts,
+          whose files Excel opens and saves with the same content. Left: the numbers under which Excel keeps the looks
+          of series that come back (x:chartFormats), a copied chart shows the table of the first. Slicers and timelines
+          filter such tables as well.
         office: >-
           Excel makes one for a chart on the data model that has no table on a sheet; for a cache of a range it
           refuses a chart without a table. The workbook names the part in x15:pivotTableReferences and its cache in
@@ -2225,7 +2235,9 @@ areas:
           document. XmlMap.Export and ExportFile write what is bound as a document of the schema, IsExportable and
           ExportProblem say whether that can be done; a document is held against the whole schema, order and number of
           its elements, own types with their lists of values, patterns, lengths and bounds included. Held against Excel
-          by question file vbaexcel3/38 (2,026 answers), `XlsxCheck small xml` for the public side.
+          by question file vbaexcel3/38 (2,026 answers), `XlsxCheck small xml` for the public side. Workbook.FlattenXml
+          lays a document out without a map, as Excel opens one "as a read-only workbook": a column for each path,
+          elements that repeat in lines of their own.
         office: >-
           Tables grow over empty cells below them first and move only as many cells down as are missing; a shorter
           document clears the rest and leaves the cells below. An import that is appended leaves single cells alone. The
@@ -2305,7 +2317,7 @@ areas:
           (Objects/NoteBox, LegacyForm; xlsx/print/k-notes, k-notes2 and k-notes3, `XlsxCheck small noteboxes`, macros:
           questions 30, 472 answers, all as Excel). In .xls files they keep all of it.
         office: >-
-          A new note is written in Segoe UI 9 and has a shadow. Boxes lie one above the other by their z-index and
+          A new note is written in bold Segoe UI 9 and has a shadow. Boxes lie one above the other by their z-index and
           behind all other shapes. Excel knows the outline of a box by the number at the shape itself (o:spt), writes
           patterns as pictures of one bit and colors of the system by numbers ("infoBackground [80]"); a shadow without
           a color is gray. A box prints only on pages whose cells it touches.
@@ -2471,41 +2483,46 @@ areas:
         elements: [x:control, x:controlPr, xvml:MapOCX]
         priority: P3
         difficulty: 2
-        status: partial
+        status: done
         strategy: >-
           The picture the file keeps is drawn on screen and paper. That of a control nobody changes stays the one Excel
           made; a control that is changed, by a program or a macro, or gets another size is drawn anew from its
           properties by the painter of dialogs, and the drawing goes into the file as an enhanced metafile
-          (ControlPictures). ActiveXControl names the kind, the program and, by
-          their names, the properties of the controls of Forms 2.0, read and written through Vba/Forms (VbaControl):
-          caption, value, linked cell, input range, whether it is enabled and so on; a value set goes to the linked
-          cell, and the option buttons of a group switch each other off. Checked by small embedded with the check
-          boxes and option buttons of four workbooks of the collections, 27 properties each. In a workbook with
-          macros they run: ExcelApplication.ControlsOf gives the controls of a sheet as a FormWindow, drawn from their
-          properties by the painter of dialogs, to be laid over the sheet, with the mouse and the keys as a dialog has
-          them (engine.seam.vba). The procedures of the sheet's module hear them (Go_Click), so do classes
-          (WithEvents), and macros reach them as Sheet1.Go, Me.Go and OLEObjects("Go").Object. The linked cell and the
-          input range go both ways; what macros and the user change goes into the file at the end of the run, within
-          the same step of the history. New ones are made by Worksheet.AddActiveX, and by OLEObjects.Add and
-          Shapes.AddOLEObject with a class of Microsoft Forms: the eleven kinds of Excel's menu, with the font, the
-          colors and the group the controls in workbooks of the collections have. A copy has parts of its own, and a name
-          of its own where the sheet has the control's already; the lines of the sheet's module that name its controls
-          (Attribute VB_Control) come, change and go with them. In the window of a sheet they work with macros and without
-          (SheetWindow.Press, Move, Release, Repeat, Key, Type): boxes and buttons turn, lists drop and scroll, texts are
-          typed, with their linked cells, as a step of the history each; the one that has the keys, or whose cell has got
-          another value, is drawn as it is then, the others by their pictures. Where an application allows the workbook its
-          macros, those hear what is done. Controls in groups are controls as well, those of .xls files too. Checked by
-          small sheet-forms and small activex. Still to do: groups of Excel 2007, which stand in the older drawing alone;
-          the controls of .xls files with a password, which stay pictures. The tab key does not go from one control of a
-          sheet to the next.
+          (ControlPictures). ActiveXControl names the kind, the program and, by their names, the properties of the
+          controls of Forms 2.0, read and written through Vba/Forms (VbaControl): caption, value, linked cell, input
+          range, whether it is enabled and so on; a value set goes to the linked cell, and the option buttons of a group
+          switch each other off. Checked by small embedded with the check boxes and option buttons of four workbooks of
+          the collections, 27 properties each. In a workbook with macros they run: ExcelApplication.ControlsOf gives the
+          controls of a sheet as a FormWindow, drawn from their properties by the painter of dialogs, to be laid over
+          the sheet, with the mouse and the keys as a dialog has them (engine.seam.vba). The procedures of the sheet's
+          module hear them (Go_Click), so do classes (WithEvents), and macros reach them as Sheet1.Go, Me.Go and
+          OLEObjects("Go").Object. The linked cell and the input range go both ways; what macros and the user change
+          goes into the file at the end of the run, within the same step of the history. New ones are made by
+          Worksheet.AddActiveX, and by OLEObjects.Add and Shapes.AddOLEObject with a class of Microsoft Forms: the
+          eleven kinds of Excel's menu, with the font, the colors and the group the controls in workbooks of the
+          collections have. A copy has parts of its own, and a name of its own where the sheet has the control's
+          already; the lines of the sheet's module that name its controls (Attribute VB_Control) come, change and go
+          with them. In the window of a sheet they work with macros and without (SheetWindow.Press, Move, Release,
+          Repeat, Key, Type): boxes and buttons turn, lists drop and scroll, texts are typed, with their linked cells,
+          as a step of the history each; the one that has the keys, or whose cell has got another value, is drawn as it
+          is then, the others by their pictures. Where an application allows the workbook its macros, those hear what is
+          done. Controls in groups are controls as well, those of .xls files too. Checked by small sheet-forms and small
+          activex. Groups of Excel 2007, which stand in the older drawing alone, give their controls as single ones in
+          the places Excel shows (poi's 45540_form_Header.xlsx, all 40), and stay groups in the file. The controls of
+          .xls files with a password are read and written too. The tab key goes to the control that has the keys, as the
+          documentation of Excel says it does on sheets: a macro that hears it moves on (KeyDown, Activate).
         office: >-
-          Excel opens workbooks with new controls of every kind, copies of them, new pictures, controls that were worked and
-          a group of them without a repair and keeps them, in .xlsx, .xlsb and .xls (activex make, activex ask). Not
-          measured is how it works them: the Excel at hand starts no ActiveX controls. Beside the pictures Excel kept in 32
-          workbooks, 557 of 725 tiles over 94 controls look the same; the rest is mostly the colors and letters of the
-          Windows versions they were made with (activex looks). What the values mean follows [MS-OFORMS]; looks, events and
-          their order are those measured in dialogs, with GotFocus and LostFocus, which Microsoft's documentation names,
-          where a dialog has Enter and Exit.
+          Excel opens workbooks with new controls of every kind, copies of them, new pictures, controls that were worked
+          and a group of them without a repair and keeps them, in .xlsx, .xlsb and .xls (activex make, activex ask). Not
+          measured is how it works them: the Excel at hand starts no ActiveX controls. Beside the pictures Excel kept in
+          32 workbooks, 557 of 725 tiles over 94 controls look the same; the rest is mostly the colors and letters of
+          the Windows versions they were made with (activex looks). What the values mean follows [MS-OFORMS]; looks,
+          events and their order are those measured in dialogs, with GotFocus and LostFocus, which Microsoft's
+          documentation names, where a dialog has Enter and Exit. With a password that enciphers with CryptoAPI an .xls
+          file has the controls (Ctls), the storages of embedded objects and the links in one stream, "encryption":
+          eight bytes that say where its list is, the pieces, each with the key of its block, and the list with that of
+          block 0. Excel draws no object at all of a file whose first eight bytes are plain; with the older ways to
+          encipher these streams stay plain.
 
       - id: control.oleObjects
         title: OLE objects
@@ -2735,7 +2752,7 @@ areas:
           describe their part; the names of the 109 macro functions and 395 commands are in catalog/format/functions.md.
         priority: P3
         difficulty: 2
-        status: partial
+        status: done
         strategy: >-
           Shown as a grid of formulas in columns twice as wide, as Excel shows them, with the names of the macro
           functions and commands in the workbook's language where it is German (Languages/MacroNames, 439 names) and
@@ -2745,26 +2762,36 @@ areas:
           modules (Application.Run, ExecuteExcel4Macro). IF, ELSE.IF, ELSE and END.IF, FOR, FOR.CELL, WHILE, NEXT,
           BREAK, GOTO, SET.NAME, SET.VALUE, ARGUMENT, RESULT, CALLER, ERROR, RETURN, HALT and calls of other macros
           work, the questions (GET.CELL, GET.DOCUMENT, GET.WORKBOOK, GET.WINDOW, GET.WORKSPACE ...) also in names, and
-          some 150 commands on cells, looks, names, sheets, windows and files. Files, programs and keys are asked of
-          the host, which refuses by default; CALL, REGISTER, DDE, FOPEN and its like, mail and
-          printing are refused always. ExcelApplication.MacroSheetStepLimit and a token end what does not end, and
-          RunsMacroSheets turns all of it off. A run is one step of the history. Sheets.Add and Workbooks.Add make
-          the international kind as well (type 4). Checked by small macro-sheets and the questions in
-          questions/vba/macrorest (1,025 of 1,050 answers about them as Excel gives them). Missing: the
-          commands of charts, pivot tables, menus and toolbars, DIALOG.BOX, and the forms of commands that open
-          Excel's own dialogs (FORMULA.FIND?); these raise an error that names them.
+          of the 395 commands all but some fifty: on cells, looks, names, sheets, windows and files, charts
+          (GALLERY.LINE, SELECT("Axis 1"), PATTERNS), pivot tables, drawn objects and controls (CREATE.OBJECT,
+          GET.OBJECT), menus and toolbars (ADD.BAR, ADD.COMMAND, ADD.TOOLBAR), outlines, styles, scenarios, views and
+          options. DIALOG.BOX shows a table of cells as a dialog, which the host gets like one of modules (ShowForm),
+          and puts what the user did back into the table; a command with a question mark hands its arguments to the
+          host's own dialog (IExcelHost.ShowDialog). Files, programs and keys are asked of the host, which refuses by
+          default; CALL, REGISTER, DDE, FOPEN and its like, mail and printing are refused always.
+          ExcelApplication.MacroSheetStepLimit and a token end what does not end, and RunsMacroSheets turns all of it
+          off. A run is one step of the history. Sheets.Add and Workbooks.Add make the international kind as well (type
+          4). Checked by small macro-sheets and the questions in questions/vba/macrorest (3,192 of 3,251 answers about
+          them as Excel gives them). Menus, toolbars and dialogs follow the documentation and are not measured, for
+          Excel keeps them for its user; so are the commands today's Excel ends itself at (FORMAT.MAIN,
+          MAIN.CHART.TYPE), which do here what is written of them. What is left out are commands of other programs,
+          services and devices and those no version of today knows (EDITION.OPTIONS, SOUND.NOTE, SUBSCRIBE.TO); they
+          raise an error that names them.
         office: >-
           Formulas are shown in the language of Excel and struck through while the workbook calculates by hand. A
-          question or a function of worksheets is calculated when it is entered, a command or a call of a macro is
-          not: it is FALSE until it runs. y=5 typed without an equals sign gives a name its value and stays shown that
-          way (bx in files). An IF of a block is TRUE; FOR leaves the first value too much; a missing argument is
-          #N/A, and a text for a number #VALUE!. HALT ends the macro of a module that called, too, with error 40040. A
-          command that fails is #VALUE!, and with ERROR(FALSE) the macro goes on. Application.Run gives whole numbers
-          back as Double. !B2 is the cell of the active sheet, and only macro sheets and names may have it. Macros
-          hear that a macro sheet was made, and of nothing else that happens on it (NewSheet, but no Activate, Change or
-          SelectionChange). Excel
-          refuses a name with GET.CELL when it is given with A1 cells (error 1004) and takes it with R1C1 cells; here
-          both are taken.
+          question or a function of worksheets is calculated when it is entered, a command or a call of a macro is not:
+          it is FALSE until it runs. y=5 typed without an equals sign gives a name its value and stays shown that way
+          (bx in files). An IF of a block is TRUE; FOR leaves the first value too much; a missing argument is #N/A, and
+          a text for a number #VALUE!. HALT ends the macro of a module that called, too, with error 40040. A command
+          that fails is #VALUE!, and with ERROR(FALSE) the macro goes on. Application.Run gives whole numbers back as
+          Double. !B2 is the cell of the active sheet, and only macro sheets and names may have it. Macros hear that a
+          macro sheet was made, and of nothing else that happens on it (NewSheet, but no Activate, Change or
+          SelectionChange). Excel refuses a name with GET.CELL when it is given with A1 cells (error 1004) and takes it
+          with R1C1 cells; here both are taken. GALLERY commands switch on the gridlines they name and leave legend,
+          titles and axes; an unknown number is #VALUE!. ExecuteExcel4Macro takes references by numbers only
+          (!R1C1:R9C3), macro sheets the letters of the user's language in texts (Z1S1). Objects are named in the user's
+          language ("Rechteck 1"), and found only after one of them was selected (here always). A command that acts on
+          objects while cells are selected ends today's Excel; here it is #VALUE!.
 
   - id: richvalue
     title: Rich values
@@ -3868,13 +3895,17 @@ areas:
         difficulty: 2
         status: done
         strategy: >-
-          Shared DrawingML renderer, as pptx `chart.data`, fed with live values from the referenced cells
-          instead of the caches (ChartValues). When a workbook is saved, ChartCaches writes what charts keep of
-          their cells anew where cells changed, also through calculation, on sheets, chart sheets and in groups;
-          all other parts stay byte for byte. ChartCut cuts a selection into names, categories and series (1,707
-          selections as in Excel). AllSeries, Filtered, FilterCategory, FilteredCategories, ShowsSeriesNames,
-          ShowsCategoryNames and CategoryNameLevel leave series and categories out as the button beside a chart
-          does. Held against Excel by script 38.
+          Shared DrawingML renderer, as pptx `chart.data`, fed with live values from the referenced cells instead of the
+          caches (ChartValues). When a workbook is saved, ChartCaches writes what charts keep of their cells anew where
+          cells changed, also through calculation, on sheets, chart sheets and in groups; all other parts stay byte for
+          byte. ChartCut cuts a selection into names, categories and series (1,707 selections as in Excel). AllSeries,
+          Filtered, FilterCategory, FilteredCategories, ShowsSeriesNames, ShowsCategoryNames and CategoryNameLevel leave
+          series and categories out as the button beside a chart does. Held against Excel by script 38. A series can
+          have a kind and an axis of its own (ChartSeries.Kind, OnSecondAxis): series of one kind and axis share a
+          group, and the renderer draws the groups one above the other, areas first, then columns, lines and points
+          (Pptx/Charts/ChartRendererMixed). An ExcelApplication tells macros of what a user does in a chart
+          (SelectAsync, MouseAsync, DoubleClickAsync, ResizedAsync), and Chart.Layout says what lies where. Checked by
+          questions 21 and 23 of the macros.
         office: >-
           A cache counts the cells that show and says the format of the second of them; a point with another
           format says its own. Empty cells have no point, texts count as 0, TRUE as 1, #N/A stands, other errors
@@ -4065,13 +4096,14 @@ areas:
         difficulty: 3
         status: done
         strategy: >-
-          Shared DrawingML renderer, as pptx `chart.titleLegend`; a legend at the side breaks long
-          names, and keys of bars beside those of lines are as wide. Chart.TitlePlace, PlotPlace, LegendPlace
-          (ChartPlace), HiddenLegendEntries, ChartAxis.TitlePlace. A title Excel makes up of the name of the only
-          series, which the file says nothing of, has letters and a look to read; it becomes the chart's own once
-          something about it changes, and is written into .ods as it shows (steps "looks of charts in .ods").
-          Titles, legends and plot areas are held against Excel's pages in xlsx/print/c-titles, c-longtexts,
-          c-turnedtexts, c-longlegends, c-longnames, c-keys, c-chartfonts, c-axissides and c-placed.
+          Shared DrawingML renderer, as pptx `chart.titleLegend`; a legend at the side breaks long names, and keys of
+          bars beside those of lines are as wide. Chart.TitlePlace, PlotPlace, LegendPlace (ChartPlace),
+          HiddenLegendEntries, ChartAxis.TitlePlace. A title Excel makes up of the name of the only series, which the
+          file says nothing of, has letters and a look to read; it becomes the chart's own once something about it
+          changes, and is written into .ods as it shows (steps "looks of charts in .ods"). Titles, legends and plot
+          areas are held against Excel's pages in xlsx/print/c-titles, c-longtexts, c-turnedtexts, c-longlegends,
+          c-longnames, c-keys, c-chartfonts, c-axissides and c-placed. A legend in the corner takes its room at the
+          right and begins at the top edge.
         office: >-
           A key and its name take at most a third of the chart at the side; a longer name goes on in the next
           line, and every entry then takes the height of the highest. Where not all entries have room at the
@@ -4104,12 +4136,13 @@ areas:
         difficulty: 3
         status: done
         strategy: >-
-          Shared DrawingML renderer, as pptx `chart.formatting`. ShapeLook has Pattern (PatternFill), Gradient,
-          Picture with PictureOptions (PictureLayout) and Transparency for every piece; ChartText.Stacked. Chart.Style
-          (1 to 48 and 201 to 497), ColorScheme (1 to 26), StylesFor a kind, ResetLooks and ResetColors give a chart
-          the looks of Excel's numbered styles and of "Change Colors" (Charts/Looks, the styles measured and told in
-          our own notation in chartStyles.txt; 108 questions of script 61, the workbooks c-chartstyles*,
-          c-chartpatterns, c-ownstyles); templates (.crtx) are left out.
+          Shared DrawingML renderer, as pptx `chart.formatting`. ShapeLook has Pattern (PatternFill), Gradient, Picture
+          with PictureOptions (PictureLayout) and Transparency for every piece; ChartText.Stacked. Chart.Style (1 to 48
+          and 201 to 497), ColorScheme (1 to 26), StylesFor a kind, ResetLooks and ResetColors give a chart the looks of
+          Excel's numbered styles and of "Change Colors" (Charts/Looks, the styles measured and told in our own notation
+          in chartStyles.txt; 108 questions of script 61, the workbooks c-chartstyles*, c-chartpatterns, c-ownstyles);
+          Chart.ToTemplate and Apply write and take templates (.crtx; ChartTemplate, macros: questions 24), and a marker
+          can be a picture (MarkerSymbol.Picture).
         office: >-
           Letters set for a whole chart go to all its pieces, titles times 1.2. A pattern said without colors
           takes that of the piece on white. A style of 201 and more writes looks, gaps and labels into the chart and the
@@ -4669,9 +4702,11 @@ areas:
           Calc/Functions, each held against Excel's answers to questions about it (tests/corpus/xlsx/questions).
           FORECAST.ETS and its three companions (Smoothing, SmoothingModel, Timeline, SeasonFinder) were taken apart
           from Excel's answers to some 25,000 series; 995 questions in questions/ets agree to 12 digits and more. Not
-          exact: the season found where none is given (98 % of 10,000 series, most of them made to lie on its limits;
-          97 % of 1,100 with a pattern, a trend and noise), the step of times that mix months with distances of 28
-          days, and which parameters are told where two of them fit to the last bit.
+          exact: the season found where none is given (98 % of 10,000 series, most of them made to lie on its limits; 97
+          % of 1,100 with a pattern, a trend and noise), the step of times that mix months with distances of 28 days,
+          and which parameters are told where two of them fit to the last bit. Workbook.AddForecastSheet makes the sheet
+          of the command "Forecast Sheet": a table with the values, forecasts and bounds, and its chart as lines or
+          columns (`XlsxCheck small forecasts`).
         office: >-
           Excel smooths with an additive error, trend and season. It keeps the last points back (two fifths of them, at
           most ten, two seasons or a fifth) and takes the first of a fixed list of parameters (alpha .9, .5, .1, .002 and
