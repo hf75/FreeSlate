@@ -129,7 +129,7 @@ sealed partial class OdtWriter
                     var mode = cell.Format.TextDirection switch { "tbRl" or "tbRlV" => "tb-rl", "btLr" => "bt-lr", "tbLrV" => "tb-lr", _ => null };
                     var properties = new XElement(Style("table-cell-properties"), Edges(Line, "", cell: true, padding: side => side switch { "top" => top, "left" => left, "bottom" => bottom, _ => right }),
                         new XAttribute(Fo("background-color"), ground is { } color ? Hex(color) : "transparent"), new XAttribute(Style("vertical-align"), cell.Format.VerticalAlign switch { "center" => "middle", "bottom" => "bottom", _ => "top" }),
-                        mode != null ? new XAttribute(mode == "bt-lr" ? Loext("writing-mode") : Style("writing-mode"), mode) : null, mode == "bt-lr" ? new XAttribute(Style("writing-mode"), mode) : null,
+                        mode != null ? new XAttribute(mode == "bt-lr" ? Loext("writing-mode") : Style("writing-mode"), mode) : null,
                         cell.Format.NoWrap ? new XAttribute(Fo("wrap-option"), "no-wrap") : null, cell.Format.FitText ? new XAttribute(Style("shrink-to-fit"), "true") : null,
                         Diagonal(cell.CellBorders.TopLeftToBottomRight, "tl-br"), Diagonal(cell.CellBorders.TopRightToBottomLeft, "bl-tr"));
                     var written = new XElement(OdfNs.Table + "table-cell", new XAttribute(OdfNs.Table + "style-name", output.Styles.Style("table-cell", properties)), wide > 1 ? new XAttribute(OdfNs.Table + "number-columns-spanned", wide) : null,

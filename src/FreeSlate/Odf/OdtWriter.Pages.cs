@@ -182,8 +182,12 @@ sealed partial class OdtWriter
 
     static bool Bordered(SectionProperties section) => section.Element.Child("pgBorders") is { } borders && Sides.Any(s => BorderLine.Read(borders.Child(s)) is { Visible: true });
 
-    /// <summary>What a header takes at least: a tenth of a centimeter.</summary>
-    const double LeastArea = 2.835;
+    /// <summary>What a header takes at least: the smallest height LibreOffice lays anything out in.</summary>
+    const double LeastArea = 1.15;
+
+    /// <summary>Whether headers take next to no height: those that only hold what stands elsewhere on the page.</summary>
+    bool Slight(IEnumerable<string> parts) => parts.All(part => context.Load(part).Root is { } root
+        && root.Elements().Sum(e => e.Name == W + "p" && e.Child("pPr").Child("spacing") is { } spacing && spacing.Attr("lineRule") == "exact" ? spacing.Twips("line") ?? 100 : e.Name.LocalName.StartsWith("bookmark", StringComparison.Ordinal) ? 0 : 100) < LeastArea);
 
     string Layout(SectionProperties section, double left, double right, bool columned, bool header, bool footer, string? usage, bool bordered)
     {
@@ -191,8 +195,10 @@ sealed partial class OdtWriter
         BorderLine? Line(string side) => BorderLine.Read(borders.Child(side)) is { Visible: true } line ? line : null;
         var fromPage = borders.Attr("offsetFrom") == "page";
         var (above, below) = (header ? section.Header : section.Top, footer ? section.Footer : section.Bottom);
-        if (header && section.TopFixed && above > section.Top - LeastArea)
+        if (header && above > section.Top - LeastArea && (section.TopFixed || Slight(section.Headers.Values)))
             above = Math.Max(0, section.Top - LeastArea);
+        if (footer && below > section.Bottom - LeastArea && Slight(section.Footers.Values))
+            below = Math.Max(0, section.Bottom - LeastArea);
         var gutterTop = Set("gutterAtTop");
         (above, left, right) = gutterTop ? (above + section.Gutter, left, right) : section.Element.Child("rtlGutter").OnOff() == true ? (above, left, right + section.Gutter) : (above, left + section.Gutter, right);
         // The room between the page's edge and the text: outside of its line, and within.
@@ -216,7 +222,7 @@ sealed partial class OdtWriter
             Sides.Select(s => new XAttribute(Fo("margin-" + s), Points(margins[s].Outside))), borders != null ? Edges(Line, "", padding: s => margins[s].Within) : null,
             shadow != null ? new XAttribute(Style("shadow"), $"#000000 {Points(shadow.Total)} {Points(shadow.Total)}") : null,
             new XAttribute(Style("writing-mode"), section.TextDirection switch { "tbRl" or "btLr" or "tbRlV" => "tb-rl", "tbLrV" => "tb-lr", _ => section.Element.Child("bidi").OnOff() == true ? "rl-tb" : "lr-tb" }),
-            section.VerticalAlign is "center" or "bottom" or "both" ? new XAttribute(W + "vAlign", section.VerticalAlign) : null, Grid(section), new XAttribute(Style("footnote-max-height"), "0pt"), PageColor is { Length: > 0 } color ? new[] { new XAttribute(Fo("background-color"), color), new(OdfNs.Draw + "fill", "solid"), new(OdfNs.Draw + "fill-color", color) } : null, columned ? Columns(section) : null, Separator(TextWidth(section)));
+            section.VerticalAlign is "center" or "bottom" or "both" ? new XAttribute(W + "vAlign", section.VerticalAlign) : null, Grid(section), new XAttribute(Style("footnote-max-height"), "0pt"), PageColor is { Length: > 0 } color ? new XAttribute(Fo("background-color"), color) : null, columned ? Columns(section) : null, Separator(TextWidth(section)));
         XElement? Area(string kind, bool there, double room, bool fix)
         {
             if (!there)
@@ -253,18 +259,32 @@ sealed partial class OdtWriter
     /// <summary>The line above the footnotes: two inches long, in a line of its own of the text.</summary>
     XElement? Separator(double width)
     {
-        var (_, notes) = NotesOf(endnote: false);
-        var separator = notes.Values.FirstOrDefault(n => n.Attr("type") == "separator");
+        // A document without footnotes has the line of its endnotes.
+        XElement? SeparatorOf(bool endnote) => NotesOf(endnote) is var (_, notes) && (endnote || notes.Values.Any(n => n.Attr("type") is null or "normal")) ? notes.Values.FirstOrDefault(n => n.Attr("type") == "separator") : null;
+        var separator = SeparatorOf(endnote: false) ?? SeparatorOf(endnote: true) ?? NotesOf(endnote: false).Item2.Values.FirstOrDefault(n => n.Attr("type") == "separator");
+        (ParagraphFormat Format, double Line, double Height) Measured(XElement? paragraph)
+        {
+            var direct = new ParagraphFormat();
+            direct.Apply(paragraph.Child("pPr"));
+            var format = styles.Paragraph(direct.Style, direct);
+            var size = styles.Run(styles.ParagraphStyleOf(direct.Style), null, null).Size ?? 10;
+            var line = format.Line is > 0 and var given ? given : 240;
+            return (format, line, format.LineRule switch { "exact" => line / 20, "atLeast" => Math.Max(line / 20, size * 1.2), _ => size * 1.2 * line / 240 });
+        }
         if (separator != null && !separator.Descendants(W + "separator").Any())
-            return new XElement(Style("footnote-sep"), new XAttribute(Style("width"), "0pt"), new XAttribute(Style("line-style"), "none"), new XAttribute(Style("distance-before-sep"), "0pt"), new XAttribute(Style("distance-after-sep"), "0pt"),
-                new XAttribute(Style("adjustment"), "left"), new XAttribute(Style("rel-width"), "0%"), new XAttribute(Style("color"), "#000000"));
-        var paragraph = separator.Child("p");
-        var direct = new ParagraphFormat();
-        direct.Apply(paragraph.Child("pPr"));
-        var format = styles.Paragraph(direct.Style, direct);
-        var size = styles.Run(styles.ParagraphStyleOf(direct.Style), null, null).Size ?? 10;
-        var line = format.Line is > 0 and var given ? given : 240;
-        var height = format.LineRule switch { "exact" => line / 20, "atLeast" => Math.Max(line / 20, size * 1.2), _ => size * 1.2 * line / 240 };
+        {
+            // Paragraphs of the document's own, of which the last may have a line below.
+            var own = separator.Elements(W + "p").Select(p => (Paragraph: p, Look: Measured(p))).ToList();
+            var (last, look) = own.LastOrDefault();
+            var rule = BorderLine.Read(last.Child("pPr").Child("pBdr").Child("bottom")) is { Visible: true } drawn ? drawn : null;
+            var above = own.Sum(p => (p.Look.Format.Before ?? 0) + p.Look.Height) + own.SkipLast(1).Sum(p => p.Look.Format.After ?? 0);
+            var (from, to) = last == null ? (0.0, 0.0) : (look.Format.Left ?? 0, look.Format.Right ?? 0);
+            var edge = rule != null ? Edge.Of(rule, "bottom") : default;
+            return new XElement(Style("footnote-sep"), new XAttribute(Style("width"), Points(rule != null ? edge.Width : 0)), new XAttribute(Style("line-style"), rule == null ? "none" : rule.Style switch { "dotted" => "dotted", "dashed" or "dashSmallGap" => "dash", _ => "solid" }),
+                new XAttribute(Style("distance-before-sep"), Points(above + (rule?.Space ?? 0))), new XAttribute(Style("distance-after-sep"), Points(look.Format?.After ?? 0)), new XAttribute(Style("adjustment"), from <= 0.05 ? "left" : to <= 0.05 ? "right" : "center"),
+                new XAttribute(Style("rel-width"), OdfUnits.PercentText(rule == null ? 0 : Math.Clamp((width - from - to) / width, 0, 1))), new XAttribute(Style("color"), rule != null ? Hex(rule.Color) : "#000000"));
+        }
+        var (format, line, height) = Measured(separator.Child("p"));
         var backwards = format.Bidi == true;
         return new XElement(Style("footnote-sep"), new XAttribute(Style("width"), "0.5pt"), new XAttribute(Style("line-style"), "solid"), new XAttribute(Style("distance-before-sep"), Points((format.Before ?? 0) + height * 0.62)),
             new XAttribute(Style("distance-after-sep"), Points((format.After ?? 0) + Math.Max(0, height * 0.38 - 0.5))), new XAttribute(Style("adjustment"), backwards ? "right" : "left"), new XAttribute(Style("rel-width"), OdfUnits.PercentText(Math.Min(1, 144 / width))),

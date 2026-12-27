@@ -359,9 +359,13 @@ sealed partial class OdtWriter
                 if (OdfUnits.Whole((string?)body?.Attribute("numCol")) is > 1 and var columns)
                     room = (room - (columns - 1) * Inset("spcCol", 0)) / columns;
                 var flow = new Flow(writer, Part, FlowKind.Box, room, this);
+                // Black is what letters without a color are anyway.
+                var outside = writer.ink;
+                writer.ink = writer.drawings.Colors.ResolveChild(source.Element(Drawings.Wps + "style")?.Element(Ns.A + "fontRef")) is { } color && color.R + color.G + color.B > 0.01 ? color : null;
                 if (content != null)
                     flow.Walk(content.Elements());
                 flow.Finish();
+                writer.ink = outside;
                 said.Add(new XElement(Ns.A + "p"));
                 one.Add(said);
                 one.AddAnnotation(new OdfShapeWriter.Told([.. flow.Root.Elements()]));
@@ -497,7 +501,7 @@ sealed partial class OdtWriter
                 (vertical, below) = stand == "center" ? ("middle", below) : ("bottom", 0);
             var properties = new XElement(Style("graphic-properties"), Bare(), Room(left, above, right, below), new XAttribute(Style("horizontal-pos"), horizontal), new XAttribute(Style("horizontal-rel"), across),
                 new XAttribute(Style("vertical-pos"), vertical), new XAttribute(Style("vertical-rel"), down), new XAttribute(Style("wrap"), place.Attr("wrap") switch { "notBeside" => "none", "none" => "run-through", _ => "parallel" }),
-                new XAttribute(Style("run-through"), "foreground"), new XAttribute(Style("flow-with-text"), "false"), !turned ? null : direction == "btLr" ? new[] { new XAttribute(Style("writing-mode"), "bt-lr"), new(Loext("writing-mode"), "bt-lr") }
+                new XAttribute(Style("run-through"), "foreground"), new XAttribute(Style("flow-with-text"), "false"), !turned ? null : direction == "btLr" ? new[] { new XAttribute(Loext("writing-mode"), "bt-lr") }
                     : [new(Style("writing-mode"), "tb-rl"), new(Loext("writing-mode"), "tb-rl90")]);
             beside.Add(new XElement(Draw("frame"), new XAttribute(Draw("style-name"), output.Styles.Style("graphic", properties)), new XAttribute(Draw("name"), writer.FrameName(null, "Frame")), new XAttribute(Text("anchor-type"), "paragraph"),
                 new XAttribute(Svg("x"), Points(x)), new XAttribute(Svg("y"), Points(Twips("y"))), slim ? null : new XAttribute(Svg("width"), Points(width)), exact && high > 0 ? new XAttribute(Svg("height"), Points(high)) : null,

@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Xml.Linq;
 using FreeSlate.Docx;
+using FreeSlate.Drawing;
 
 namespace FreeSlate.Odf;
 
@@ -85,13 +86,35 @@ sealed partial class OdtWriter
         }
 
         /// <summary>The paragraphs that would run on in the next stand by themselves where no paragraph follows.</summary>
-        void Settle()
+        /// <param name="follows">Whether something does.</param>
+        void Settle(bool follows = false)
         {
             if (waiting.Count == 0)
                 return;
+            if ((follows || any) && waiting.All(w => w.Hidden && !Shows(w.Paragraph)))
+            {
+                Hide();
+                return;
+            }
             var last = waiting[^1].Paragraph;
             waiting.RemoveAt(waiting.Count - 1);
             Write(last);
+        }
+
+        /// <summary>Paragraphs of which nothing is seen take no room: what they say is a hidden part of the text.</summary>
+        void Hide()
+        {
+            var told = waiting.Select(w => w.Paragraph).Where(p => p.Descendants(W + "t").Any(t => t.Value.Length > 0)).Select(p => new XElement(p)).ToList();
+            between.AddRange(waiting.Select(w => w.Paragraph).Where(p => !p.Descendants(W + "t").Any(t => t.Value.Length > 0)).SelectMany(p => p.Elements().Where(e => e.Name.LocalName is "bookmarkStart" or "bookmarkEnd")));
+            waiting.Clear();
+            if (told.Count == 0)
+                return;
+            foreach (var mark in told.Select(p => p.Child("pPr").Child("rPr")))
+                mark?.Elements(W + "vanish").Remove();
+            var inner = new Flow(writer, Part, FlowKind.Frame, Width, this);
+            inner.Walk(told);
+            inner.Finish();
+            Put(new XElement(Text("section"), new XAttribute(Text("name"), "Hidden " + (++writer.hidden).ToString(CultureInfo.InvariantCulture)), new XAttribute(Text("display"), "none"), inner.Root.Elements()));
         }
 
         void Block(XElement e)
@@ -107,7 +130,7 @@ sealed partial class OdtWriter
                     if (ModelReader.Gone(e, markup: false))
                         break;
                     EndFrame();
-                    Settle();
+                    Settle(follows: true);
                     LoneCapital();
                     Table(e);
                     break;
@@ -528,19 +551,28 @@ sealed partial class OdtWriter
         }
     }
 
-    readonly Dictionary<(string? Style, RunFormat? Table), Dictionary<string, (RunFormat Format, OdfSaid Said)>> looks = [];
+    readonly Dictionary<(string? Style, RunFormat? Table, RgbColor? Ink), Dictionary<string, (RunFormat Format, OdfSaid Said)>> looks = [];
+
+    /// <summary>How many hidden parts the text has.</summary>
+    int hidden;
+
+    /// <summary>The color letters have without one of their own, where the shape they stand in gives it; null for the text's.</summary>
+    RgbColor? ink;
 
     /// <summary>The format of letters by their style and their own properties, and all that is to be said of it.</summary>
     (RunFormat Format, OdfSaid Said) LooksOf(string? styleId, XElement? properties, RunFormat? table)
     {
-        if (!looks.TryGetValue((styleId, table), out var known))
-            looks[(styleId, table)] = known = new(StringComparer.Ordinal);
+        if (!looks.TryGetValue((styleId, table, ink), out var known))
+            looks[(styleId, table, ink)] = known = new(StringComparer.Ordinal);
         var key = properties == null ? "" : string.Concat(properties.Elements().Where(e => e.Name.LocalName is not ("rPrChange" or "ins" or "del" or "moveFrom" or "moveTo")).Select(e => e.ToString(SaveOptions.DisableFormatting)));
         if (known.TryGetValue(key, out var look))
             return look;
         var direct = new RunFormat();
         direct.Apply(properties);
         var format = styles.Run(styleId, direct.Style, direct, table);
-        return known[key] = (format, Letters(format));
+        var said = Letters(format);
+        if (ink is { } color && Plain(format) == null && TextEffects.Fill(format) == null && Shading.Color(format.ShadingPattern, format.ShadingColor, format.ShadingFill) == null)
+            said.Say("color", new XAttribute(Fo("color"), Hex(color)), new XAttribute(Loext("opacity"), "100%"));
+        return known[key] = (format, said);
     }
 }

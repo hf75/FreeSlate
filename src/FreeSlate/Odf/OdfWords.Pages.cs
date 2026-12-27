@@ -163,6 +163,13 @@ sealed partial class OdfWords
             var bottom = Math.Min(page.Bottom, Math.Min(oddPage.Bottom, evenPage.Bottom));
             var above = Math.Min(page.Above, Math.Min(oddPage.Above, evenPage.Above));
             var below = Math.Min(page.Below, Math.Min(oddPage.Below, evenPage.Below));
+            // An area that holds nothing, or only what is painted on the page, leaves the text where it is.
+            XElement?[] masters = [first, even, odd];
+            bool Bare(string kind) => masters.Any(m => m == null || Area(m, kind) == null) && masters.Any(m => m != null && (Area(m, kind) != null || kind == "header" && PageShape(m) != null));
+            if (Bare("header"))
+                above = Math.Max(0, Math.Min(above, top - 1.1));
+            if (Bare("footer"))
+                below = Math.Max(0, Math.Min(below, bottom - 1.1));
             var own = first != null && (Area(first, "header-first") ?? Area(first, "footer-first")) != null;
             var title = own || first != odd || first != even && evenHeaders;
             foreach (var kind in new[] { "header", "footer" })
@@ -330,7 +337,7 @@ sealed partial class OdfWords
             if (gap > 0.05)
                 Distance(content, kind == "header", gap);
         }
-        if (shift > 0.1)
+        if (shift > 0.1 && source != null)
             Distance(content, kind != "header", shift);
         if (room > 0.1)
             content[0].Add(new XElement(W + "r", Filler(kind, master)));

@@ -252,7 +252,7 @@ sealed partial class OdfShapeWriter
         // A frame whose lines do not break takes their width everywhere but in Office: only one that has it anyhow is a frame.
         var frame = plain && words != null && (held || shape.Element(Ns.P + "nvSpPr")?.Element(Ns.P + "cNvSpPr").Bool("txBox") == true && !(single && !grows)) && Turned(shape, words, look) is null;
         var properties = new XElement(OdfNs.Style + "graphic-properties", paint.Fill(line ? Fill.None : look.Fill, width, height, look.Turn, look.Mirrored), paint.Line(look.Outline, ends || line),
-            OdfPaintWriter.Effects(look.Effects, colors, look.Turn, look.Mirrored), words != null ? Body(words, frame, Unseen(shape, look)) : null, Decorative(shape));
+            OdfPaintWriter.Effects(look.Effects, colors, look.Turn, look.Mirrored), words != null ? Body(words, frame, Unseen(shape, look), Spare(shape)) : null, Decorative(shape));
         var direction = words != null ? Direction(words) : null;
         if (frame)
         {
@@ -336,14 +336,18 @@ sealed partial class OdfShapeWriter
         look.Outline is { Visible: false, WidthEmu: > 0 and var width } && shape.Annotation<Docx.Drawings.Shaped>() != null
         && (shape.Element(Ns.P + "spPr")?.Element(Ns.A + "ln")?.Attribute("w") != null || shape.Element(Ns.P + "style")?.Element(Ns.A + "lnRef").Int("idx") is > 0) ? width / OdfUnits.EmuPerPoint / 2 : 0;
 
+    /// <summary>How much wider the words of a diagram may be: their size is chosen so that they just fit, by letters as wide as they are, not as a printer sets them.</summary>
+    static double Spare(XElement shape) => shape.Name.LocalName == "sp" && shape.Name.Namespace != Ns.P ? 0.25 : 0;
+
     /// <summary>How a text stands in its shape.</summary>
     /// <param name="frame">Whether the shape is a frame, whose lines break unless it grows with them.</param>
     /// <param name="more">How much further from its edges it stands.</param>
-    public static IEnumerable<XObject> Body(TextRenderer.Looks words, bool frame, double more = 0)
+    /// <param name="spare">How much its lines may go beyond that on either side.</param>
+    public static IEnumerable<XObject> Body(TextRenderer.Looks words, bool frame, double more = 0, double spare = 0)
     {
-        XAttribute Room(string side, string name, long otherwise) => new(OdfNs.Fo + ("padding-" + side), OdfUnits.Text(words.Inset(name, otherwise) + more) + "pt");
-        yield return Room("left", "lIns", 91440);
-        yield return Room("right", "rIns", 91440);
+        XAttribute Room(string side, string name, long otherwise, double less = 0) => new(OdfNs.Fo + ("padding-" + side), OdfUnits.Text(Math.Max(Math.Min(0, words.Inset(name, otherwise)), words.Inset(name, otherwise) + more - less)) + "pt");
+        yield return Room("left", "lIns", 91440, spare);
+        yield return Room("right", "rIns", 91440, spare);
         yield return Room("top", "tIns", 45720);
         yield return Room("bottom", "bIns", 45720);
         yield return new XAttribute(Draw("textarea-vertical-align"), words.Attribute("anchor") switch { "ctr" => "middle", "b" => "bottom", "just" or "dist" => "justify", _ => "top" });
@@ -460,7 +464,7 @@ sealed partial class OdfShapeWriter
         {
             // In a text the line round a picture is its frame's, which holds it.
             properties.Attributes().Where(a => a.Name == Draw("stroke") || a.Name.Namespace == OdfNs.Svg && a.Name.LocalName.StartsWith("stroke", StringComparison.Ordinal)).Remove();
-            properties.Add(new XAttribute(Draw("stroke"), "none"), line, Thrown(effects));
+            properties.Add(thick > 0 ? null : new XAttribute(Draw("stroke"), "none"), line, Thrown(effects));
             var more = thick * OdfUnits.EmuPerPoint;
             box = (box.X - more / 2, box.Y - more / 2, box.W + more, box.H + more);
         }

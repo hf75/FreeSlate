@@ -271,7 +271,7 @@ sealed partial class OdfWords
             var nested = cell.Elements(OdfNs.Table + "table").Any(t => (string?)t.Attribute(OdfNs.Table + "is-sub-table") == "true");
             double Room(string side) => nested ? 0 : Padding(look, side);
             var borders = new XElement(W + "tcBorders", new[] { "top", "left", "bottom", "right" }.Select(s => EdgeOf(look, s) is { } edge ? edge.Word(s, 0) : null));
-            var direction = look[Style("writing-mode")] switch { "tb-rl" or "tb" => "tbRl", "bt-lr" => "btLr", "tb-lr" => "tbLrV", _ => null };
+            var direction = (look[OdfNs.Loext + "writing-mode"] ?? look[Style("writing-mode")]) switch { "tb-rl" or "tb" => "tbRl", "bt-lr" => "btLr", "tb-lr" => "tbLrV", _ => null };
             var properties = new XElement(W + "tcPr", new XElement(W + "tcW", new XAttribute(W + "w", width), new XAttribute(W + "type", "dxa")),
                 span > 1 ? Said("gridSpan", span.ToString(CultureInfo.InvariantCulture)) : null, down > 1 ? Said("vMerge", "restart") : null, borders.HasElements ? borders : null,
                 (words.Ground(look) ?? ground) is { } color ? Shading(color) : null,

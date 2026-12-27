@@ -247,20 +247,17 @@ sealed partial class OdfWords
                 var name = (string?)element.Attribute(Text("name")) ?? "";
                 var said = new string([.. name.Select(c => char.IsLetterOrDigit(c) || c == '_' ? c : '_')]);
                 var refers = (string?)element.Attribute(Text("ref-name"));
-                // References may mean the number with the word before it.
-                if (refers != null && words.asked.Contains("all:" + refers))
-                {
-                    var id = ++words.marks;
-                    root.AddFirst(new XElement(W + "bookmarkStart", new XAttribute(W + "id", id), new XAttribute(W + "name", words.MarkName("all:" + refers))));
-                    Coded("SEQ " + said + Written((string?)element.Attribute(Style("num-format")) ?? "1"), tone, show);
-                    holder.Add(new XElement(W + "bookmarkEnd", new XAttribute(W + "id", id)));
-                    return;
-                }
+                // References may mean the number with the word before it, too.
+                var all = refers != null && words.asked.Contains("all:" + refers) ? ++words.marks : 0;
+                if (all > 0)
+                    root.AddFirst(new XElement(W + "bookmarkStart", new XAttribute(W + "id", all), new XAttribute(W + "name", words.MarkName("all:" + refers))));
                 if (refers != null)
                     Begin("seq:" + refers);
                 Coded("SEQ " + said + Written((string?)element.Attribute(Style("num-format")) ?? "1"), tone, show);
                 if (refers != null)
                     End("seq:" + refers);
+                if (all > 0)
+                    holder.Add(new XElement(W + "bookmarkEnd", new XAttribute(W + "id", all)));
             }
 
             string? Reference(XElement element)

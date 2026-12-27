@@ -100,7 +100,7 @@ sealed partial class OdfShapeWriter
     static XAttribute[] Upright(string? direction) => direction switch
     {
         "vert" => [new(OdfNs.Style + "writing-mode", "tb-rl"), new(OdfNs.Loext + "writing-mode", "tb-rl90")],
-        "vert270" => [new(OdfNs.Style + "writing-mode", "bt-lr"), new(OdfNs.Loext + "writing-mode", "bt-lr")],
+        "vert270" => [new(OdfNs.Loext + "writing-mode", "bt-lr")],
         "eaVert" or "wordArtVert" or "wordArtVertRtl" => [new(OdfNs.Style + "writing-mode", "tb-rl")],
         "mongolianVert" => [new(OdfNs.Style + "writing-mode", "tb-lr")],
         _ => [],
@@ -130,7 +130,8 @@ sealed partial class OdfShapeWriter
         var count = int.TryParse(words.Attribute("numCol"), NumberStyles.Integer, CultureInfo.InvariantCulture, out var said) ? said : 1;
         var properties = new XElement(OdfNs.Style + "graphic-properties", paint.Fill(look.Fill, width, height),
             look.Fill switch { SolidFill { Color: var color } when color.A > 0.995 => new XAttribute(OdfNs.Fo + "background-color", color.ToHex()), NoFill => new XAttribute(OdfNs.Fo + "background-color", "transparent"), _ => null },
-            new XAttribute(Draw("stroke"), "none"), line, Room("left", "lIns", 91440), Room("right", "rIns", 91440), Room("top", "tIns", 45720), Room("bottom", "bIns", 45720), effects, Thrown(effects) ?? new XAttribute(OdfNs.Style + "shadow", "none"),
+            // The border is all the line a frame has: Word takes none for no border either.
+            thick > 0 ? null : new XAttribute(Draw("stroke"), "none"), line, Room("left", "lIns", 91440), Room("right", "rIns", 91440), Room("top", "tIns", 45720), Room("bottom", "bIns", 45720), effects, Thrown(effects) ?? new XAttribute(OdfNs.Style + "shadow", "none"),
             new XAttribute(Draw("textarea-vertical-align"), words.Attribute("anchor") switch { "ctr" => "middle", "b" => "bottom", _ => "top" }), upright, Decorative(shape), stands(half),
             count > 1 ? new XElement(OdfNs.Style + "columns", new XAttribute(OdfNs.Fo + "column-count", count), new XAttribute(OdfNs.Fo + "column-gap", Length(words.Inset("spcCol", 0)))) : null);
         return Named(new XElement(Draw("frame"), new XAttribute(Draw("style-name"), output.Styles.Style("graphic", properties)), single ? null : new XAttribute(Svg("width"), Length(width + thick)),
