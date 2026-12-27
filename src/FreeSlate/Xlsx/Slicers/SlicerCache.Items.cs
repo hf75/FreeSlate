@@ -44,7 +44,7 @@ public sealed partial class SlicerCache
         if (!lists.TryGetValue(level, out var items))
         {
             var all = OfTable ? TableItems() : IsOlap ? OlapItems(level) : PivotItems();
-            var (hides, lost) = (CrossFilter == SlicerCrossFilter.Hidden, !ShowsLostItems);
+            var (hides, lost) = (HidesItems(level), !ShowsLostItems);
             lists[level] = items = (all, hides || lost ? all.FindAll(i => (!hides || i.HasData) && (!lost || !i.IsLost)) : all);
         }
         return items;
@@ -57,7 +57,7 @@ public sealed partial class SlicerCache
     /// around it alike), as the list of the table's filter has them. Chosen are those the column's filter names; a filter
     /// of another kind (a condition, the top ones, a color) chooses none (measured: with more than 5 all items of the
     /// column are bare). With data are those in a row that all other columns' filters let through. A table without the
-    /// buttons of its filter has no items for slicers (Excel shows a bar in their place that calls the slicer out of date).
+    /// buttons of its filter has no items for slicers (<see cref="IsOutOfDate"/>).
     /// </summary>
     List<SlicerItem> TableItems()
     {

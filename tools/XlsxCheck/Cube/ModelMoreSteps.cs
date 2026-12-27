@@ -23,6 +23,7 @@ sealed partial class ModelMoreSteps : SmallSteps
         Grouped();
         Sets();
         Charts();
+        SlicedCharts();
         Typed();
         Jumps();
         Unlisted();

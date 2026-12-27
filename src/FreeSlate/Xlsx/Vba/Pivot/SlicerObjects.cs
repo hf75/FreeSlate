@@ -57,8 +57,8 @@ sealed class SlicerCachesObject(Workbook book) : BookPart(book)
 /// <summary>SlicerCache: the filter slicers show, or the period of timelines.</summary>
 sealed class SlicerCacheObject(Workbook book, SlicerCache? slicer, TimelineCache? timeline) : BookPart(book)
 {
-    static readonly Choices<SlicerSortOrder> Orders = new((SlicerSortOrder.Source, 1), (SlicerSortOrder.Ascending, 2), (SlicerSortOrder.Descending, 3));
-    static readonly Choices<SlicerCrossFilter> Crossings = new((SlicerCrossFilter.None, 1), (SlicerCrossFilter.WithDataFirst, 2), (SlicerCrossFilter.InPlace, 3), (SlicerCrossFilter.Hidden, 4));
+    public static readonly Choices<SlicerSortOrder> Orders = new((SlicerSortOrder.Source, 1), (SlicerSortOrder.Ascending, 2), (SlicerSortOrder.Descending, 3));
+    public static readonly Choices<SlicerCrossFilter> Crossings = new((SlicerCrossFilter.None, 1), (SlicerCrossFilter.WithDataFirst, 2), (SlicerCrossFilter.InPlace, 3), (SlicerCrossFilter.Hidden, 4));
 
     public static readonly VbaType Described = VbaType.Of<SlicerCacheObject>("SlicerCache", t =>
     {
@@ -133,18 +133,6 @@ sealed class SlicerCacheObject(Workbook book, SlicerCache? slicer, TimelineCache
         await FilteredAsync();
     }
 
-    public VbaValue Sorted
-    {
-        get => Orders.Of(slicer!.SortOrder);
-        set => slicer!.SortOrder = Orders.Get(value, "SortItems", "SlicerCacheLevel");
-    }
-
-    public VbaValue Crossed
-    {
-        get => Crossings.Of(slicer!.CrossFilter);
-        set => slicer!.CrossFilter = Crossings.Get(value, "CrossFilterType", "SlicerCacheLevel");
-    }
-
     void Rename(string name)
     {
         try
@@ -183,26 +171,28 @@ sealed class SlicerCacheObject(Workbook book, SlicerCache? slicer, TimelineCache
     }
 }
 
-/// <summary>SlicerCacheLevels: the levels of a hierarchy of the data model; a column has one, and those of hierarchies made of several are filtered by their first here.</summary>
+/// <summary>SlicerCacheLevels: the levels of a hierarchy of the data model without that of the member of all; a column has one.</summary>
 sealed class SlicerLevelsObject(SlicerCacheObject cache) : BookPart(cache.Book)
 {
     public static readonly VbaType Described = VbaType.Of<SlicerLevelsObject>("SlicerCacheLevels", t =>
     {
-        t.Get("Count As Long", _ => 1);
+        t.Get("Count As Long", o => o.Count);
         t.Get("Item([Level]) As SlicerCacheLevel", (o, a) => o.At(a));
         t.Get("_Default([Level]) As SlicerCacheLevel", (o, a) => o.At(a));
         t.Default("_Default");
         t.Hide("_Default");
-        t.Each(o => [new SlicerLevelObject(o.Cache)]);
+        t.Each(o => Enumerable.Range(1, o.Count).Select(l => (VbaValue)new SlicerLevelObject(o.Cache, l)));
         t.Inherits(Shared);
     });
 
     SlicerCacheObject Cache => cache;
 
+    int Count => Math.Max(1, cache.Slicer!.Levels.Count - 1);
+
     SlicerLevelObject At(VbaArguments a)
     {
-        var level = new SlicerLevelObject(cache);
-        return !a.Has(0) || (a[0].IsText ? string.Equals(a[0].ToText(), level.Name, StringComparison.OrdinalIgnoreCase) : a[0].ToInt32() == 1) ? level : throw ExcelErrors.OutOfRange();
+        var levels = Enumerable.Range(1, Count).Select(l => new SlicerLevelObject(cache, l));
+        return levels.FirstOrDefault(l => !a.Has(0) || (a[0].IsText ? string.Equals(a[0].ToText(), l.Name, StringComparison.OrdinalIgnoreCase) : a[0].ToInt32() == l.Ordinal)) ?? throw ExcelErrors.OutOfRange();
     }
 
     public override VbaType Type => Described;
@@ -211,23 +201,27 @@ sealed class SlicerLevelsObject(SlicerCacheObject cache) : BookPart(cache.Book)
 }
 
 /// <summary>SlicerCacheLevel: the items of one level.</summary>
-sealed class SlicerLevelObject(SlicerCacheObject cache) : BookPart(cache.Book)
+sealed class SlicerLevelObject(SlicerCacheObject cache, int ordinal) : BookPart(cache.Book)
 {
     public static readonly VbaType Described = VbaType.Of<SlicerLevelObject>("SlicerCacheLevel", t =>
     {
         t.Get("Name As String", o => o.Name);
-        t.Get("Count As Long", o => o.Cache.Slicer!.Items.Count);
-        t.Get("Ordinal As Long", _ => 1);
-        t.Get("SlicerItems As SlicerItems", o => new SlicerItemsObject(o.Cache, o.Cache.Slicer!.Items));
-        t.Property("CrossFilterType As XlSlicerCrossFilterType", o => o.Cache.Crossed, (o, value) => o.Cache.Crossed = value);
-        t.Property("SortItems As XlSlicerSort", o => o.Cache.Sorted, (o, value) => o.Cache.Sorted = value);
+        t.Get("Count As Long", o => o.Slicer.ItemsOf(o.Ordinal).Count);
+        t.Get("Ordinal As Long", o => o.Ordinal);
+        t.Get("SlicerItems As SlicerItems", o => new SlicerItemsObject(o.Cache, o.Slicer.ItemsOf(o.Ordinal)));
+        t.Property("CrossFilterType As XlSlicerCrossFilterType", o => SlicerCacheObject.Crossings.Of(o.Slicer.CrossFilterOf(o.Ordinal)), (o, value) => o.Slicer.SetCrossFilter(o.Ordinal, SlicerCacheObject.Crossings.Get(value, "CrossFilterType", "SlicerCacheLevel")));
+        t.Property("SortItems As XlSlicerSort", o => SlicerCacheObject.Orders.Of(o.Slicer.SortOrderOf(o.Ordinal)), (o, value) => o.Slicer.SetSortOrder(o.Ordinal, SlicerCacheObject.Orders.Get(value, "SortItems", "SlicerCacheLevel")));
         t.Get("VisibleSlicerItemsList", o => CellValues.List([.. o.Cache.Visible.Select(n => (VbaValue)n)]));
         t.Inherits(Shared);
     });
 
     SlicerCacheObject Cache => cache;
 
-    public string Name => ModelFields.Of(Book)[cache.Slicer!.SourceName]?.Field(1) ?? cache.Slicer!.SourceName;
+    SlicerCache Slicer => cache.Slicer!;
+
+    public int Ordinal => ordinal;
+
+    public string Name => ModelFields.Of(Book)[Slicer.SourceName]?.Field(ordinal) ?? Slicer.SourceName;
 
     public override VbaType Type => Described;
 
@@ -460,7 +454,7 @@ sealed class SlicerObject(Slicer? slicer, Timeline? timeline) : SheetPart(slicer
         });
         t.Get("SlicerCache As SlicerCache", o => o.Cache);
         t.Get("SlicerCacheType As XlSlicerCacheType", o => o.timeline != null ? 2 : 1);
-        t.Get("SlicerCacheLevel As SlicerCacheLevel", o => o.Cache is { Slicer.IsOlap: true } own ? new SlicerLevelObject(own) : throw ExcelErrors.CannotGet("SlicerCacheLevel", "Slicer"));
+        t.Get("SlicerCacheLevel As SlicerCacheLevel", o => o.Cache is { Slicer.IsOlap: true } own ? new SlicerLevelObject(own, Math.Max(1, o.slicer!.Level)) : throw ExcelErrors.CannotGet("SlicerCacheLevel", "Slicer"));
         t.Get("Shape As Shape", o => new ShapeObject(o.Drawing));
         t.Get("ActiveItem As SlicerItem", o => o.Box("ActiveItem").Items is [var first, ..] ? new SlicerItemObject(o.Cache, first.Caption) : throw ExcelErrors.CannotGet("ActiveItem", "Slicer"));
         t.Get("TimelineViewState As TimelineViewState", o => new TimelineViewStateObject(o, o.timeline ?? throw ExcelErrors.CannotGet("TimelineViewState", "Slicer")));

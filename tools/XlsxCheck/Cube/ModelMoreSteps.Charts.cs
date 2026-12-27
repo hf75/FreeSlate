@@ -3,6 +3,7 @@ using System.Xml.Linq;
 using FreeSlate;
 using FreeSlate.Xlsx;
 using FreeSlate.Xlsx.Pivot;
+using FreeSlate.Xlsx.Slicers;
 
 namespace XlsxCheck.Cube;
 
@@ -74,6 +75,71 @@ sealed partial class ModelMoreSteps
         Is("the other stays", "Second", string.Join(", ", book.SheetlessPivotTables.Select(t => t.Name)));
         book.DeleteSheet(sheet);
         Is("a sheet takes the tables of its charts with it", 0, book.SheetlessPivotTables.Count);
+    }
+
+    /// <summary>Slicers of a chart without a table of a sheet, beside such a table and alone, and the settings of a hierarchy's levels.</summary>
+    void SlicedCharts()
+    {
+        var (book, sheet) = Orders(700);
+        var orders = book.Model.Tables[0];
+        orders.AddHierarchy("Path", orders["Item"]!, orders["Day"]!);
+        var table = sheet.AddPivotTable("A3", book.Model, "First");
+        table.AddRowField("Orders[Item]");
+        table.AddDataField("Orders[Amount]");
+        var chart = sheet.AddPivotChart(ChartKind.Column, book.Model, "E2:L17");
+        chart.PivotTable!.AddRowField("Orders[Item]");
+        chart.PivotTable!.AddDataField("Orders[Amount]");
+        const string all = "Total: Ink=767, Pen=413";
+        var filter = sheet.AddSlicer(table, "Orders[Item]", 300, 300).Cache;
+        filter.Choose("Pen");
+        Is("a chart no slicer is tied to", all, Plotted(chart));
+        filter.AddPivotTable(chart.PivotTable!);
+        Is("tied: it shows what is chosen", ("First PivotChartTable1", "Total: Pen=413"), (Tied(filter), Plotted(chart)));
+        filter.Choose("Ink");
+        Is("another choice", "Total: Ink=767", Plotted(chart));
+        XNamespace x15 = "http://schemas.microsoft.com/office/spreadsheetml/2010/11/main";
+        foreach (var format in (WorkbookFormat[])[WorkbookFormat.OpenXml, WorkbookFormat.Binary])
+        {
+            using var again = Workbook.Open(book.ToArray(format));
+            var (cache, shown) = (again.SlicerCaches[0], again.Sheets[0].Charts.Single());
+            Is($"{format}: both are tied", "First PivotChartTable1", Tied(cache));
+            Is($"{format}: the entry", "4294967295 PivotChartTable1", string.Join(" ", cache.Root.Descendants(x15 + "slicerCachePivotTables").Single().Elements().Single().Attributes().Select(a => a.Value)));
+            cache.Choose("Pen");
+            Is($"{format}: chosen there", "Total: Pen=413", Plotted(shown));
+            cache.RemovePivotTable(shown.PivotTable!);
+            // It keeps hidden what the slicer hid as long as it shows the field, as a table of a sheet does.
+            Is($"{format}: let go", ("First", "Total: Pen=413", 0), (Tied(cache), Plotted(shown), cache.Root.Descendants(x15 + "slicerCachePivotTables").Count()));
+            cache.ClearFilter();
+            Is($"{format}: on its own", "Total: Pen=413", Plotted(shown));
+        }
+
+        // One the chart's table has alone, which goes with neither of them.
+        var own = sheet.AddSlicer(chart.PivotTable!, "Orders[Day]", 300, 500).Cache;
+        Is("of the chart alone", "PivotChartTable1", Tied(own));
+        chart.Drawing.Delete();
+        Is("the chart is gone", ("First", "", 0), (Tied(filter), Tied(own), book.SheetlessPivotTables.Count));
+
+        // Each level of a hierarchy has its own order and its own way with what is without data.
+        var path = book.AddSlicerCache(table, "Orders[Path]");
+        var (items, days) = (sheet.AddSlicer(path, 500, 10, level: 1), sheet.AddSlicer(path, 500, 200, level: 2));
+        path.CrossFilter = SlicerCrossFilter.Hidden;
+        filter.Choose("Pen");
+        Is("the items with data", ("Pen", 14), (string.Join(' ', items.Items.Select(i => i.Caption)), days.Items.Count));
+        path.SetCrossFilter(1, SlicerCrossFilter.WithDataFirst);
+        path.SetSortOrder(1, SlicerSortOrder.Descending);
+        Is("one level shows them again", ("Pen Ink-", 14), (string.Join(' ', items.Items.Select(i => i.Caption + (i.HasData ? "" : "-"))), days.Items.Count));
+        Is("what each says", (SlicerCrossFilter.WithDataFirst, SlicerCrossFilter.Hidden, SlicerSortOrder.Descending, SlicerSortOrder.Source), (path.CrossFilterOf(1), path.CrossFilterOf(2), path.SortOrderOf(1), path.SortOrderOf(2)));
+        foreach (var format in (WorkbookFormat[])[WorkbookFormat.OpenXml, WorkbookFormat.Binary])
+        {
+            using var again = Workbook.Open(book.ToArray(format));
+            var cache = again.SlicerCaches.Single(c => c.SourceName == "[Orders].[Path]");
+            Is($"{format}: the levels", (1, 26, 0), (cache.Root.Descendants(x15 + "slicerCacheOlapLevelName").Count(), (int)cache.Root.Descendants(x15 + "slicerCacheOlapLevelName").Single().Attribute("count")!, cache.Root.Descendants().First(e => e.Name.LocalName == "level").Attributes().Count(a => a.Name.LocalName is "sortOrder" or "crossFilter")));
+            Is($"{format}: and what they show", ("Pen Ink", 14), (string.Join(' ', again.Sheets[0].Slicers.First(s => s.Cache.Name == cache.Name && s.Level == 1).Items.Select(i => i.Caption)), again.Sheets[0].Slicers.First(s => s.Cache.Name == cache.Name && s.Level == 2).Items.Count));
+        }
+        path.CrossFilter = SlicerCrossFilter.None;
+        Is("all levels at once", (SlicerCrossFilter.None, SlicerCrossFilter.None, 0), (path.CrossFilterOf(1), path.CrossFilterOf(2), path.Root.Descendants(x15 + "slicerCacheOlapLevelName").Count()));
+
+        static string Tied(SlicerCache cache) => string.Join(' ', cache.PivotTables.Select(t => t.Name));
     }
 
     static IEnumerable<string> Categories(Chart chart) => chart.Root.Descendants().First(e => e.Name.LocalName == "cat").Descendants().Where(e => e.Name.LocalName == "v").Select(e => e.Value);

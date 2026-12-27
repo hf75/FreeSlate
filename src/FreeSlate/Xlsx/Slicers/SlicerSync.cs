@@ -55,9 +55,8 @@ static class SlicerSync
         var book = table.Workbook;
         if (None(book))
             return [];
-        var (id, name) = (book.IdOf(table.Sheet), table.Name);
         return [.. book.SlicerCaches.Select(c => (c.Part, c.Root)).Concat(book.TimelineCaches.Select(c => (c.Part, c.Root)))
-            .SelectMany(c => c.Root.Child("pivotTables").Children("pivotTable").Where(e => PivotMarkup.Int(e, "tabId") == id && SlicerMarkup.Text(e, "name") == name).Select(e => (c.Part, e)))];
+            .SelectMany(c => SlicerParts.Entries(book, c.Root, table).Select(e => (c.Part, e)))];
     }
 
     /// <summary>A table is about to get another name: its filters name it by that.</summary>
@@ -79,10 +78,7 @@ static class SlicerSync
         foreach (var (part, entry) in Entries(table))
         {
             var document = entry.Document!;
-            var list = entry.Parent!;
-            entry.Remove();
-            if (!list.HasElements)
-                list.Remove();
+            SlicerParts.Drop(entry);
             table.Workbook.Parts.Write(part, document);
         }
     }

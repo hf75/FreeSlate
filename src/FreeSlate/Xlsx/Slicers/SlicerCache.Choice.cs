@@ -108,6 +108,9 @@ public sealed partial class SlicerCache
 
     void SetTable(HashSet<int> chosen)
     {
+        // A table without filter buttons is left as it is (measured).
+        if (IsOutOfDate)
+            return;
         if (Column is not { } column || Table is not { } table)
             throw new InvalidOperationException($"The table of the filter {Name} is gone.");
         var items = Items;

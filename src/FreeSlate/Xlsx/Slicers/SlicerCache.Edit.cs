@@ -11,7 +11,7 @@ public sealed partial class SlicerCache
 
     void Write() => Workbook.Parts.Write(Part, Root.Document!);
 
-    void Set(string name, string? value)
+    void Set(string name, string? value, int? only = null)
     {
         Changeable();
         if (Settings is not { } settings)
@@ -21,8 +21,12 @@ public sealed partial class SlicerCache
             // The members of the model have no lists they come in the order of, and none is lost.
             if (name is "customListSort" or "showMissing")
                 throw new InvalidOperationException("The items of a filter of the data model have no such setting.");
-            foreach (var level in Data.Child("levels").Children("level"))
-                level.SetAttributeValue(name, value);
+            // The level of the member of all has none of them (measured).
+            foreach (var (at, level) in Data.Child("levels").Children("level").Index())
+            {
+                if (at > 0 && (only == null || only == at))
+                    level.SetAttributeValue(name, value);
+            }
             Write();
             RenewMembers();
             return;
@@ -47,26 +51,53 @@ public sealed partial class SlicerCache
 
     const string HidesUri = "{470722E0-AACD-4C17-9CDC-17EF765DBC7E}";
 
-    /// <summary>Has the slicers leave out the items without data, which is an extension of the part, or show them.</summary>
-    void Hide(bool value)
+    /// <summary>Has the slicers leave out the items without data, which is an extension of the part, or show them; of a hierarchy at one level or at all of them.</summary>
+    void Hide(bool value, int? only)
     {
         var root = Root;
-        if (value == HidesItems)
+        if (IsOlap)
+        {
+            var levels = Data.Child("levels").Children("level").Index().Skip(1).Where(l => only != null && only != l.Index ? HidesItems(l.Index) : value).Select(l => (string)l.Item.Attribute("uniqueName")!).ToList();
+            if (Hides is { } before)
+                SlicerParts.Drop(before);
+            if (levels.Count > 0)
+            {
+                Extend().Add(new XAttribute("count", levels.Count), levels.Select(l => new XElement(SlicerMarkup.X15 + HiddenLevel, new XAttribute("uniqueName", l), new XAttribute("count", 0))));
+                CountHidden();
+            }
+        }
+        else if (value == (Hides != null))
             return;
-        if (value)
+        else if (value)
+            Extend();
+        else
+            SlicerParts.Drop(Hides!);
+        Write();
+
+        XElement Extend()
         {
             var list = root.Child("extLst");
             if (list == null)
                 root.Add(list = new XElement(root.Name.Namespace + "extLst"));
-            list.Add(new XElement(SlicerMarkup.Main + "ext", new XAttribute("uri", HidesUri), new XAttribute(XNamespace.Xmlns + "x15", SlicerMarkup.X15.NamespaceName), new XElement(SlicerMarkup.X15 + "slicerCacheHideItemsWithNoData")));
+            var made = new XElement(SlicerMarkup.X15 + "slicerCacheHideItemsWithNoData");
+            list.Add(new XElement(SlicerMarkup.Main + "ext", new XAttribute("uri", HidesUri), new XAttribute(XNamespace.Xmlns + "x15", SlicerMarkup.X15.NamespaceName), made));
+            return made;
         }
-        else
+    }
+
+    /// <summary>Says at each level whose items without data are left out how many these are; whether any number was another.</summary>
+    bool CountHidden()
+    {
+        var changed = false;
+        foreach (var named in Hides.Children(HiddenLevel).ToList())
         {
-            root.Child("extLst").Children("ext").Where(e => e.Child("slicerCacheHideItemsWithNoData") != null).ToList().ForEach(e => e.Remove());
-            if (root.Child("extLst") is { HasElements: false } empty)
-                empty.Remove();
+            var count = Level(LevelOf(named)).Child("ranges").Children("range").SelectMany(r => r.Children("i")).Count(i => PivotMarkup.Flag(i, "nd", false));
+            if (PivotMarkup.Int(named, "count") == count)
+                continue;
+            named.SetAttributeValue("count", count);
+            changed = true;
         }
-        Write();
+        return changed;
     }
 
     // ---------------------------------------------------------------- pivot tables

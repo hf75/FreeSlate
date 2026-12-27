@@ -141,8 +141,7 @@ static class SlicerMaker
     static string Tied(PivotTable table, FilterKind kind, XElement root, uint id, Action prepare)
     {
         var book = table.Workbook;
-        root.AddFirst(new XElement(root.Name.Namespace + "pivotTables", new XElement(root.Name.Namespace + "pivotTable",
-            new XAttribute("tabId", PivotMarkup.Text(book.IdOf(table.Sheet))), new XAttribute("name", PivotMarkup.Encode(table.Name)))));
+        SlicerParts.Enter(book, root, table);
         var part = SlicerParts.AddCache(book, kind, root);
         try
         {

@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Xml.Linq;
 using FreeSlate;
+using FreeSlate.Rendering;
 using FreeSlate.Xlsx;
 using FreeSlate.Xlsx.Formats;
 using FreeSlate.Xlsx.Pivot;
@@ -22,6 +23,7 @@ public sealed class SlicerSteps : SmallSteps
     public override void Run(string folder)
     {
         Items();
+        OutOfDate();
         Columns();
         Scrolling();
         Protected();
@@ -78,6 +80,41 @@ public sealed class SlicerSteps : SmallSteps
 
     // The items of a slicer at 15 and 15 points begin 71 pixels below the window's top, one is 25 high, the next one 3 below.
     static int Row(int item) => 71 + 28 * item + 12;
+
+    /// <summary>A slicer whose table shows no filter buttons any more: it has no items, a bar says so, and the button in the bar brings them back (measured).</summary>
+    void OutOfDate()
+    {
+        using var book = Book();
+        var sheet = book.Sheets[2];
+        var table = book.Sheets[0].Tables.First();
+        var slicer = sheet.AddSlicer(table, "Region", 15, 15);
+        slicer.Cache.Choose("East");
+        Is("not out of date", (false, 5), (slicer.Cache.IsOutOfDate, slicer.Items.Count));
+        slicer.Cache.Refresh();
+        Is("nothing to bring back", "East", Chosen(slicer.Cache));
+        table.RemoveAutoFilter();
+        Is("out of date", (true, 0, 0), (slicer.Cache.IsOutOfDate, slicer.Items.Count, Enumerable.Range(1, 40).Count(r => book.Sheets[0].IsRowHidden(r))));
+        slicer.Cache.ClearFilter();
+        Is("clearing it does nothing", true, slicer.Cache.IsOutOfDate);
+        static IEnumerable<string> Words(IEnumerable<SceneItem> items) => items.SelectMany(i => i switch { TextItem text => [text.Text], IHoldsItems inner => Words(inner.Items), _ => Enumerable.Empty<string>() });
+        var window = new SheetWindow(sheet, 1400, 800);
+        Is("the bar", "Region|Out of date|Refresh", string.Join('|', Words(window.Paint().Items).Where(w => w.Any(char.IsLower))));
+        Is("on paper it has no button", "Region|Out of date", string.Join('|', book.Pages("Out").SelectMany(p => Words(p.Items)).Where(w => w.Any(char.IsLower))));
+        Is("where an item was", WindowPart.Drawing, window.HitTest(140, Row(3)).Part);
+        Is("over the button in the bar", WindowPart.RefreshButton, window.HitTest(195, 83).Part);
+        Is("beside it", WindowPart.Drawing, window.HitTest(120, 83).Part);
+        Is("a click beside it", (false, true), (window.Click(120, 83), slicer.Cache.IsOutOfDate));
+        book.Culture = Culture.Get("de-DE");
+        Is("the bar in German", "Region|Veraltet", string.Join('|', Words(window.Paint().Items).Where(w => w.Any(char.IsLower))));
+        Is("a click on the button", (true, false), (window.Click(195, 83), slicer.Cache.IsOutOfDate));
+        Is("the items are back, all chosen", (5, "all"), (slicer.Items.Count, Chosen(slicer.Cache)));
+        Is("the bar is gone", WindowPart.SlicerItem, window.HitTest(195, 83).Part);
+        // A narrow one: the word is cut, the button stays.
+        slicer.Columns = 1;
+        table.RemoveAutoFilter();
+        slicer.ShowHeader = false;
+        Is("without a header the bar begins at the top", (WindowPart.RefreshButton, WindowPart.Drawing), (window.HitTest(195, 56).Part, window.HitTest(195, 83).Part));
+    }
 
     /// <summary>Clicks on items, with the button for several items and without.</summary>
     void Items()

@@ -15,6 +15,8 @@ namespace FreeSlate.Xlsx.Slicers;
 /// pixels, and the next one stands 3 below: 5 at 150 percent.</item>
 /// <item>Where not all rows fit, a scroll bar 17 wide takes 22 of the room. Its thumb runs between two arrows, for which
 /// 19 are kept at both ends, and is as much of the way long as whole rows are in sight.</item>
+/// <item>A slicer that is out of date has a bar of 35 right below its header, with a word 7 from the left and a button of 71 by
+/// 19 that ends 7 from the right. What the word has room for is 84 less than the slicer is wide.</item>
 /// </list>
 /// On paper the box is as wide and high as its cells are printed; the header, the room around the items and their rows keep
 /// their sizes (19 points and 2.25 between them), so that a row less or a part of one may be in sight. That is how Excel
@@ -22,7 +24,7 @@ namespace FreeSlate.Xlsx.Slicers;
 /// </summary>
 sealed class SlicerLayout
 {
-    const double Margin = 9, Space = 3, Bar = 17, BarRoom = 22;
+    const double Margin = 9, Space = 3, Bar = 17, BarRoom = 22, NoticeHeight = 35;
 
     readonly double unit;
     readonly bool paper;
@@ -58,6 +60,15 @@ sealed class SlicerLayout
     public int ItemsRight { get; }
     public int ItemsTop { get; }
     public int ItemsBottom { get; }
+
+    /// <summary>The bar that says the slicer is out of date, its lines above and below among it; null where it is not.</summary>
+    public (int Top, int Bottom)? Notice { get; }
+
+    /// <summary>Where the word in that bar begins and how far it may reach, and the button behind it.</summary>
+    public (double From, double To) NoticeText => (paper ? left + 7 * unit : Math.Round(left + 7 * unit), right - 77 * unit);
+
+    public (int Left, int Top, int Right, int Bottom) NoticeButton => Notice is var (from, _)
+        ? ((int)Math.Round(right - 78 * unit), (int)Math.Round(from + 8 * unit), (int)Math.Round(right - 7 * unit), (int)Math.Round(from + 27 * unit)) : default;
 
     /// <summary>The slicer's columns, the rows of all its items, the first of them in sight and how many are in sight as a whole.</summary>
     public int Columns { get; }
@@ -104,6 +115,12 @@ sealed class SlicerLayout
             HeaderEnd = Math.Min(Bottom, (int)Math.Round(top + (header + 0.36) * unit));
             (ItemsLeft, ItemsTop) = ((int)Math.Floor(left + Margin * unit), (int)Math.Floor(top + head * unit));
             ItemsBottom = Math.Max(ItemsTop + 1, (int)Math.Ceiling(bottom - Margin * unit));
+            if (slicer.CacheOrNull?.IsOutOfDate == true)
+            {
+                // It begins where the header's line would.
+                var from = HasHeader ? HeaderEnd - (int)Math.Round(unit * 1.44) : Top;
+                Notice = (from, Math.Min(Bottom, from + (int)Math.Round((NoticeHeight + 0.2) * unit)));
+            }
         }
         else
         {
@@ -111,6 +128,8 @@ sealed class SlicerLayout
             HeaderEnd = Math.Min(Bottom, down.End(y0 + Math.Round(header * ScreenPlaces.Pixel)));
             (ItemsLeft, ItemsTop) = (across.First(x0 + Margin * ScreenPlaces.Pixel), down.RoomFirst(y0 + Math.Round(head * ScreenPlaces.Pixel)));
             ItemsBottom = Math.Max(ItemsTop + 1, down.RoomEnd(y1 - Margin * ScreenPlaces.Pixel));
+            if (slicer.CacheOrNull?.IsOutOfDate == true)
+                Notice = (HasHeader ? HeaderEnd : Top, Math.Min(Bottom, down.End(y0 + Math.Round(((HasHeader ? header : 0) + NoticeHeight) * ScreenPlaces.Pixel))));
         }
         Columns = slicer.Columns;
         Rows = (count + Columns - 1) / Columns;

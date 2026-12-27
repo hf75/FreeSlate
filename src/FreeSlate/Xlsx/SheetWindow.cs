@@ -140,6 +140,8 @@ public enum WindowPart
     SeveralButton,
     /// <summary>The button of the header of a slicer or a timeline that clears the filter.</summary>
     ClearButton,
+    /// <summary>The button in the bar of a slicer that is out of date (<see cref="Slicers.SlicerCache.Refresh"/>).</summary>
+    RefreshButton,
     /// <summary>The scroll bar of a slicer or a timeline, its arrows too.</summary>
     ScrollBar,
     /// <summary>A tile of a timeline; the day is its first one.</summary>

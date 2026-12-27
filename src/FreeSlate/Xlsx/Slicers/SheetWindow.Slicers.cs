@@ -66,6 +66,7 @@ public sealed partial class SheetWindow
         {
             return buttons.HasHeader && SlicerLayout.IsOver(buttons.Several, x, y) ? hit with { Part = WindowPart.SeveralButton }
                 : buttons.HasHeader && SlicerLayout.IsOver(buttons.Clear, x, y) ? hit with { Part = WindowPart.ClearButton }
+                : OnRefresh(buttons, x, y) ? hit with { Part = WindowPart.RefreshButton }
                 : buttons.ItemAt(x, y) is >= 0 and var item ? hit with { Part = WindowPart.SlicerItem, Item = slicer.Items[item] }
                 : OnBar(buttons, x, y) ? hit with { Part = WindowPart.ScrollBar }
                 : hit;
@@ -78,6 +79,8 @@ public sealed partial class SheetWindow
             : timeline.ShowTimeLevel && x >= tiles.LevelEnd - 50 * tiles.Unit && x < tiles.ContentRight && y >= tiles.LevelBaseline - 14 * tiles.Unit && y < tiles.LevelBaseline + 6 * tiles.Unit ? hit with { Part = WindowPart.TimelineLevel }
             : hit;
     }
+
+    static bool OnRefresh(SlicerLayout layout, double x, double y) => layout.NoticeButton is var (left, top, right, bottom) && x >= left && x < right && y >= top && y < bottom;
 
     static bool OnBar(SlicerLayout layout, double x, double y) => layout.HasBar && x >= layout.BarLeft && x < layout.BarRight && y >= layout.ItemsTop && y < layout.ItemsBottom;
 
@@ -119,7 +122,8 @@ public sealed partial class SheetWindow
     /// Does what a click does on a slicer or a timeline, whose tables are filtered at once: an item is chosen alone, or,
     /// with Ctrl or while the button for several items is pressed, chosen beside the others or not any more; with Shift all
     /// items from the one clicked last are. The button that clears the filter does so, that for several items is pressed or
-    /// let go, the scroll bar scrolls, the tile of a timeline is chosen as its period.
+    /// let go, the scroll bar scrolls, the tile of a timeline is chosen as its period. That of a slicer which is out of date
+    /// lets its table show the filter buttons again.
     /// </summary>
     /// <returns>False where nothing of a slicer answers at the place, but the cells or the object as such: its caption is one too, by which it is moved.</returns>
     /// <exception cref="InvalidOperationException">The filter cannot be changed: the sheet of a table is protected, or the items are those of an OLAP source.</exception>
@@ -158,6 +162,11 @@ public sealed partial class SheetWindow
         {
             if (cache.IsFiltered)
                 cache.ClearFilter();
+            return true;
+        }
+        if (OnRefresh(layout, fromX, fromY))
+        {
+            cache.Refresh();
             return true;
         }
         if (OnBar(layout, fromX, fromY))

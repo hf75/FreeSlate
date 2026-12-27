@@ -143,15 +143,59 @@ static class SlicerParts
             throw new InvalidOperationException(PivotTable.NoData);
     }
 
-    /// <summary>Adds a pivot table to those a filter's part names: by its sheet's number and its name.</summary>
+    /// <summary>Adds a pivot table to those a filter's part names.</summary>
     public static void Tie(Workbook book, string part, XElement root, PivotTable table)
     {
-        var ns = root.Name.Namespace;
-        var list = root.Child("pivotTables");
-        if (list == null)
-            root.AddFirst(list = new XElement(ns + "pivotTables"));
-        list.Add(new XElement(ns + "pivotTable", new XAttribute("tabId", PivotMarkup.Text(book.IdOf(table.Sheet))), new XAttribute("name", PivotMarkup.Encode(table.Name))));
+        Enter(book, root, table);
         book.Parts.Write(part, root.Document!);
+    }
+
+    const string SheetlessUri = "{03082B11-2C62-411c-B77F-237D8FCFBE4C}";
+
+    /// <summary>The list of pivot tables on no sheet, behind charts, that a slicers' part has in an extension; null for none.</summary>
+    static XElement? Sheetless(XElement root) => root.Child("extLst").Children("ext").Select(e => e.Child("slicerCachePivotTables")).FirstOrDefault(l => l != null);
+
+    /// <summary>All entries for pivot tables a filter's part has: with the numbers of their sheets and their names; Excel gives one on no sheet the greatest number there is.</summary>
+    public static IEnumerable<XElement> Entries(XElement root) => root.Child("pivotTables").Children("pivotTable").Concat(Sheetless(root).Children("pivotTable"));
+
+    /// <summary>The entries for a pivot table.</summary>
+    public static IEnumerable<XElement> Entries(Workbook book, XElement root, PivotTable table)
+    {
+        var (id, name) = (table.OnSheet ? book.IdOf(table.Sheet) : default(int?), table.Name);
+        return Entries(root).Where(e => PivotMarkup.Int(e, "tabId") == id && SlicerMarkup.Text(e, "name") == name);
+    }
+
+    /// <summary>Names a pivot table in the markup of a filter's part.</summary>
+    public static void Enter(Workbook book, XElement root, PivotTable table)
+    {
+        var ns = root.Name.Namespace;
+        // A timeline has one list for all tables.
+        var among = table.OnSheet || ns == X15;
+        var list = among ? root.Child("pivotTables") : Sheetless(root);
+        if (list == null && among)
+        {
+            root.AddFirst(list = new XElement(ns + "pivotTables"));
+        }
+        else if (list == null)
+        {
+            var extensions = root.Child("extLst");
+            if (extensions == null)
+                root.Add(extensions = new XElement(ns + "extLst"));
+            extensions.AddFirst(new XElement(SlicerMarkup.Main + "ext", new XAttribute("uri", SheetlessUri), new XAttribute(XNamespace.Xmlns + "x15", X15.NamespaceName), list = new XElement(X15 + "slicerCachePivotTables")));
+        }
+        list.Add(new XElement(ns + "pivotTable", new XAttribute("tabId", table.OnSheet ? PivotMarkup.Text(book.IdOf(table.Sheet)) : "4294967295"), new XAttribute("name", PivotMarkup.Encode(table.Name))));
+    }
+
+    /// <summary>Takes an entry out of its list, and with the last one the list and the extension it stands in.</summary>
+    public static void Drop(XElement entry)
+    {
+        XElement? emptied = entry.Parent;
+        entry.Remove();
+        while (emptied is { HasElements: false, Parent: { } above })
+        {
+            emptied.Remove();
+            emptied = above;
+        }
     }
 
     /// <summary>Takes pivot tables from those a filter's part names, and lays out anew those the filter kept records from.</summary>
@@ -164,14 +208,8 @@ static class SlicerParts
 
         void Go()
         {
-            var list = root.Child("pivotTables");
-            foreach (var table in tables)
-            {
-                var (id, name) = (book.IdOf(table.Sheet), table.Name);
-                list.Children("pivotTable").Where(e => PivotMarkup.Int(e, "tabId") == id && SlicerMarkup.Text(e, "name") == name).ToList().ForEach(e => e.Remove());
-            }
-            if (list is { HasElements: false })
-                list.Remove();
+            foreach (var entry in tables.SelectMany(t => Entries(book, root, t)).ToList())
+                Drop(entry);
             book.Parts.Write(part, root.Document!);
         }
     }

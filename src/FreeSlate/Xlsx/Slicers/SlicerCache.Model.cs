@@ -64,7 +64,7 @@ public sealed partial class SlicerCache
         if (names.Count > 0)
             shown.Add(ModelRenewal.LevelOf(entry, names[0]));
         var views = tables.Select(t => ModelView.Read(t, fields)).ToList();
-        var (ns, order, cross) = (data.Name.Namespace, (string?)Level(0)?.Attribute("sortOrder"), (string?)Level(0)?.Attribute("crossFilter"));
+        var ns = data.Name.Namespace;
         var levels = new XElement(ns + "levels", new XAttribute("count", entry.Depth + 1), Described(0, 0));
         for (var level = 1; level <= entry.Depth; level++)
         {
@@ -74,7 +74,8 @@ public sealed partial class SlicerCache
                 continue;
             }
             var members = PivotTable.Members(Workbook, entry, level);
-            var found = WithData(level);
+            var (order, cross) = ((string?)Level(level)?.Attribute("sortOrder"), (string?)Level(level)?.Attribute("crossFilter"));
+            var found = cross == "none" ? null : WithData(level);
             if (except && names.Count > 0 && ModelRenewal.LevelOf(entry, names[0]) == level)
                 names = [.. members.Select(m => m.UniqueName).Where(n => !names.Contains(n))];
             string Caption(Model.MdxMember member) => member.Caption.Length > 0 ? member.Caption : words.Blank;
@@ -113,6 +114,7 @@ public sealed partial class SlicerCache
             return;
         data.Elements().Remove();
         data.Add(levels, selections);
+        CountHidden();
         Write();
         // Cube functions may name the filter.
         Workbook.Edited();
@@ -121,8 +123,8 @@ public sealed partial class SlicerCache
         {
             var element = new XElement(ns + "level", new XAttribute("uniqueName", PivotMarkup.Encode(level == 0 ? entry.Unique + ".[(All)]" : entry.Field(level))),
                 new XAttribute("sourceCaption", PivotMarkup.Encode(level == 0 ? "(All)" : entry.FieldCaption(level))), new XAttribute("count", count));
-            element.SetAttributeValue("sortOrder", order);
-            element.SetAttributeValue("crossFilter", cross);
+            foreach (var setting in (string[])["sortOrder", "crossFilter"])
+                element.SetAttributeValue(setting, level == 0 ? null : (string?)Level(level)?.Attribute(setting));
             return element;
         }
 
@@ -136,7 +138,7 @@ public sealed partial class SlicerCache
         // The members any of the tables has values of; null where all count as such.
         HashSet<string>? WithData(int level)
         {
-            if (views.Count == 0 || cross == "none")
+            if (views.Count == 0)
                 return null;
             var found = new HashSet<string>(StringComparer.Ordinal);
             foreach (var view in views)

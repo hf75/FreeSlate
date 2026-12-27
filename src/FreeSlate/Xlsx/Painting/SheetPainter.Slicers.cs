@@ -100,6 +100,7 @@ abstract partial class SheetPainter
     // ---------------------------------------------------------------- slicers
 
     static readonly RgbColor BarGround = Rgb(0xF0F0F0), BarThumb = Rgb(0x858585), BarThumbEnd = Rgb(0x929292), White = new(1, 1, 1);
+    static readonly RgbColor NoticeGround = Rgb(0xFCF7B6), NoticeLine = Rgb(0x89D8D7), NoticeFrame = Rgb(0x999999), NoticeShine = Rgb(0xFAEEA8), NoticeUpper = Rgb(0xF9E87F), NoticeLower = Rgb(0xFCF6DE);
 
     void SlicerPanel(Slicer slicer, SlicerLayout layout, SlicerView? view, (double X, double Y)? pointer)
     {
@@ -119,7 +120,7 @@ abstract partial class SheetPainter
             if (written && style[SlicerStylePart.Header]?.Fill != null)
                 Filled(header.Fill, layout.Left, layout.Top, layout.Right, layout.HeaderEnd, cut: false);
             var line = EdgeOf(header.Border.Bottom);
-            if (written && !boxed)
+            if (written && !boxed && layout.Notice == null)
                 Outlined(() => Side(EdgeOf(header.Border.Bottom), true, layout.HeaderEnd - Math.Max(line.Width, 1), layout.HeaderLine.From, layout.HeaderLine.To));
             var (roomTop, roomBottom) = layout.CaptionRoom(EdgeOf(whole.Border.Top).Width, Math.Max(line.Width, 1));
             var from = layout.TextLeft;
@@ -204,7 +205,52 @@ abstract partial class SheetPainter
             if (boxed)
                 Frame(header.Border, layout.Left, layout.Top, layout.Right, layout.HeaderEnd, cut: false);
         });
+        OutOfDate(layout, whole.Border);
     }
+
+    /// <summary>
+    /// The bar over a slicer that is out of date, between the lines of its frame, over the one above where it has no header:
+    /// in 8 points of the workbook's font, with a button in the window only (measured in pictures and on pages).
+    /// </summary>
+    void OutOfDate(SlicerLayout layout, CellBorder frame)
+    {
+        if (layout.Notice is not var (top, bottom) || bottom <= top)
+            return;
+        var words = SlicerWords.For(sheet.Workbook.Culture);
+        var (left, right) = (layout.Left + EdgeOf(frame.Left).Width, layout.Right - EdgeOf(frame.Right).Width);
+        var line = device.OnPaper ? (int)Math.Round(layout.Unit * 1.28) : 1;
+        Rect(left, top, right - left, bottom - top, NoticeGround);
+        Rect(left, top, right - left, Math.Min(line, bottom - top), NoticeLine);
+        if (bottom < layout.Bottom)
+            Rect(left, bottom - line, right - left, line, NoticeLine);
+        var font = styles.DefaultFont with { Size = 8, Color = null };
+        var written = new List<SceneItem>();
+        var end = top + 35 * layout.Unit;
+        Label(words.OutOfDate, font, layout.NoticeText.From, layout.NoticeText.To, top, end, written);
+        if (!device.OnPaper)
+        {
+            var button = layout.NoticeButton;
+            var (rows, wide) = (button.Bottom - button.Top, button.Right - button.Left);
+            for (var row = 1; row < rows - 1; row++)
+            {
+                var part = (row - 3.0) / Math.Max(1, rows - 5);
+                Rect(button.Left + 1, button.Top + row, wide - 2, 1, row == 1 ? NoticeShine : part <= 0 ? NoticeUpper : Between(NoticeUpper, NoticeLower, part));
+            }
+            var had = items;
+            items = written;
+            var (x, y, across, down, round) = ((flow.X(button.Left, wide) + 0.5) * Pt, (button.Top + 0.5) * Pt, (wide - 1) * Pt, (rows - 1) * Pt, 2 * layout.Unit * Pt);
+            items.Add(new PathsItem([new PathItem(string.Create(CultureInfo.InvariantCulture, $"M{x + round:0.###} {y:0.###}h{across - 2 * round:0.###}q{round:0.###} 0 {round:0.###} {round:0.###}v{down - 2 * round:0.###}q0 {round:0.###} {-round:0.###} {round:0.###}")
+                + string.Create(CultureInfo.InvariantCulture, $"h{2 * round - across:0.###}q{-round:0.###} 0 {-round:0.###} {-round:0.###}v{2 * round - down:0.###}q0 {-round:0.###} {round:0.###} {-round:0.###}z"), null, NoticeFrame, Pt)]));
+            items = had;
+            // The caption stands in the middle of its button, cut where it is wider than 43 pixels.
+            var caption = Fitted(words.Refresh, Lay(new RichTextRun(words.Refresh, font)), 43 * layout.Unit);
+            var width = Lay(new RichTextRun(caption, font)).Advance;
+            Label(caption, font, Math.Round((button.Left + button.Right - width) / 2.0), button.Right, button.Top, button.Bottom, written);
+        }
+        Cut(layout.Left, top, layout.Right, bottom, written);
+    }
+
+    static RgbColor Between(RgbColor from, RgbColor to, double part) => new(from.R + (to.R - from.R) * part, from.G + (to.G - from.G) * part, from.B + (to.B - from.B) * part);
 
     /// <summary>What lies in a box, cut there.</summary>
     void Cut(double x0, double y0, double x1, double y1, List<SceneItem> drawn)
