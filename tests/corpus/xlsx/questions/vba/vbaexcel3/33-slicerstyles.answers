@@ -1,0 +1,46 @@
+# hash=F3808A65FA8623C9 excel=16.0.20625 asked=2026-12-27
+== Styles
+own: SlicerStyleLight1 Wahr table Falsch pivot Falsch slicer Wahr timeline Falsch
+own 43: 0 1 28 29 30 31 32 33 34 35
+timelines: TimeSlicerStyleLight1 Wahr table Falsch pivot Falsch slicer Falsch timeline Wahr
+timelines 43: 0 1 36 37 38 39 40 41 42
+delete an own one E1004
+new: New Falsch table Falsch pivot Falsch slicer Falsch timeline Falsch
+new 43:
+new: New Falsch table Falsch pivot Falsch slicer Wahr timeline Falsch
+new for timelines E5
+new: New Falsch table Falsch pivot Falsch slicer Wahr timeline Falsch
+new for tables E5
+new: New Falsch table Falsch pivot Falsch slicer Wahr timeline Falsch
+L1 SNew
+now: Mine Falsch table Falsch pivot Falsch slicer Falsch timeline Falsch
+now: Mine Falsch table Wahr pivot Falsch slicer Falsch timeline Falsch
+for slicers E5
+now: Mine Falsch table Wahr pivot Falsch slicer Falsch timeline Falsch
+second: Second Falsch table Falsch pivot Falsch slicer Falsch timeline Wahr
+third for both E5
+third: Third Falsch table Wahr pivot Falsch slicer Falsch timeline Falsch
+SNew
+SSecond
+== Parts
+mine 43: 0 1 28 30
+0: Wahr fill 65280 font Wahr Falsch 255 14 Arial line 1 -4142 0
+1: Wahr fill 255 font null null null 16 null line 1 -4142 16711680
+2: Falsch
+28: Wahr fill 65535 font Falsch Wahr null null null line 1 1 0
+29: Falsch
+30: Wahr fill 0 font Wahr Falsch null null null line 0
+28: Falsch
+0: Falsch
+28: Wahr fill 16777215 font null null 0 null null line 1 1 13421772
+of an own one E5
+table 43: 0 1 2 3 4 5 7
+table: Table Falsch table Wahr pivot Falsch slicer Falsch timeline Falsch
+== Used
+STableStyle SSlicerStyleLight1
+SMine
+SMine
+one of tables E450
+SMine
+SNone
+SNone

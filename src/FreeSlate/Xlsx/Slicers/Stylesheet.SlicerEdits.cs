@@ -105,6 +105,45 @@ public sealed partial class Stylesheet
         return style;
     }
 
+    /// <summary>Makes a style that is offered for nothing yet one of slicers or of timelines, with what it says of the whole and of the header.</summary>
+    internal SlicerStyle TurnTableStyle(TableStyle from, bool timeline)
+    {
+        KeepTableStyles();
+        KeepSlicerStyles();
+        var style = new SlicerStyle(from.Name, timeline) { Owner = this, Changed = true };
+        foreach (var (part, other) in new[] { (SlicerStylePart.Whole, TableStylePart.WholeTable), (SlicerStylePart.Header, TableStylePart.HeaderRow) })
+        {
+            if (from[other] is { } format)
+                (style[part], style.Markup[(int)part]) = (format, DifferentialMarkup(Changes(format, this)));
+        }
+        var list = timeline ? timelineStyles : slicerStyles;
+        list.Add(style);
+        list.Sort((a, b) => string.Compare(a.Name, b.Name, StringComparison.OrdinalIgnoreCase));
+        from.Owner = null;
+        tableStyles.Remove(from);
+        tableStyles.Add(new TableStyle(from.Name).Offered(false, false));
+        ShareSlicerStyles();
+        return style;
+    }
+
+    /// <summary>Makes a style of slicers or timelines that is offered for them no more one of tables, with what it says of the whole and of the header.</summary>
+    internal TableStyle TurnSlicerStyle(SlicerStyle from)
+    {
+        KeepTableStyles();
+        KeepSlicerStyles();
+        (from.ForTimelines ? timelineStyles : slicerStyles).Remove(from);
+        tableStyles.RemoveAll(t => string.Equals(t.Name, from.Name, StringComparison.OrdinalIgnoreCase));
+        from.Owner = null;
+        var style = new TableStyle(from.Name) { Owner = this, Changed = true }.Offered(false, false);
+        foreach (var (part, other) in new[] { (SlicerStylePart.Whole, TableStylePart.WholeTable), (SlicerStylePart.Header, TableStylePart.HeaderRow) })
+        {
+            if (from.Markup[(int)part] is { } markup)
+                Set(style, other, new XElement(markup));
+        }
+        tableStyles.Add(style);
+        return style;
+    }
+
     XElement DifferentialMarkup(FormatChange look) => XElement.Parse($"<dxf xmlns=\"{Main}\">{Differential(look, this)}</dxf>");
 
     internal void Format(SlicerStyle style, SlicerStylePart part, FormatChange? look)

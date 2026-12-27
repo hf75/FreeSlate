@@ -1,4 +1,5 @@
 using FreeSlate.Vba;
+using FreeSlate.Xlsx.Slicers;
 using FreeSlate.Xlsx.Styles;
 
 namespace FreeSlate.Xlsx.Vba;
@@ -26,44 +27,96 @@ sealed class TableStylesObject(Workbook book) : BookPart(book)
     {
         // Those of slicers and timelines are found by their names (measured).
         if (index.IsText)
-            return Book.Styles.TableStyle(index.ToText()) is { } style ? new TableStyleObject(Book, style.Name) : SlicerStyleObject.Find(Book, index.ToText()) is { } other ? new SlicerStyleObject(Book, other.Name) : throw ExcelErrors.OutOfRange();
+            return (Book.Styles.TableStyle(index.ToText())?.Name ?? TableStyleObject.PanelOf(Book, index.ToText())?.Name) is { } known ? new TableStyleObject(Book, known) : throw ExcelErrors.OutOfRange();
         return index.ToInt32() is >= 1 and var number && Names is var names && number <= names.Count ? new TableStyleObject(Book, names[number - 1]) : throw ExcelErrors.OutOfRange();
     }
 
     public override VbaType Type => Described;
 }
 
-/// <summary>A style for tables or pivot tables.</summary>
+/// <summary>A style for tables, pivot tables, slicers or timelines.</summary>
 sealed class TableStyleObject(Workbook book, string name) : BookPart(book)
 {
     public static readonly VbaType Described = VbaType.Of<TableStyleObject>("TableStyle", t =>
     {
-        t.Get("Name As String", o => o.Own.Name);
-        t.Get("_Default As String", o => o.Own.Name);
+        t.Get("Name As String", o => o.Called);
+        t.Get("_Default As String", o => o.Called);
         t.Default("_Default");
-        t.Get("NameLocal As String", o => o.Own.Builtin ? Local(o.Own.Name, o.Book.Culture) : o.Own.Name);
-        t.Get("BuiltIn As Boolean", o => o.Own.Builtin);
-        t.Property("ShowAsAvailableTableStyle As Boolean", o => o.Own.ForTables, (o, value) => o.Own.ForTables = value.ToBoolean());
-        t.Property("ShowAsAvailablePivotTableStyle As Boolean", o => o.Own.ForPivotTables, (o, value) => o.Own.ForPivotTables = value.ToBoolean());
-        t.Get("ShowAsAvailableSlicerStyle As Boolean", _ => false);
-        t.Get("ShowAsAvailableTimelineStyle As Boolean", _ => false);
+        t.Get("NameLocal As String", o => o.IsBuiltin ? Local(o.Called, o.Book.Culture) : o.Called);
+        t.Get("BuiltIn As Boolean", o => o.IsBuiltin);
+        t.Property("ShowAsAvailableTableStyle As Boolean", o => o.Side == null && o.Own.ForTables, (o, value) => o.OfTables(value).ForTables = value.ToBoolean());
+        t.Property("ShowAsAvailablePivotTableStyle As Boolean", o => o.Side == null && o.Own.ForPivotTables, (o, value) => o.OfTables(value).ForPivotTables = value.ToBoolean());
+        t.Property("ShowAsAvailableSlicerStyle As Boolean", o => o.Side is { ForTimelines: false, Offered: true }, (o, value) => o.Offer(false, value.ToBoolean()));
+        t.Property("ShowAsAvailableTimelineStyle As Boolean", o => o.Side is { ForTimelines: true, Offered: true }, (o, value) => o.Offer(true, value.ToBoolean()));
         t.Get("TableStyleElements As TableStyleElements", o => new TableStyleElementsObject(o));
-        // Tables that have it get the one new ones have (measured).
-        t.Method("Delete", o => o.Book.DeleteTableStyle(o.Own));
+        // Tables and slicers that have it get the one new ones have (measured).
+        t.Method("Delete", o =>
+        {
+            if (o.IsBuiltin)
+                throw ExcelErrors.Failed();
+            if (o.Side is { } side)
+                o.Book.DeleteSlicerStyle(side);
+            else
+                o.Book.DeleteTableStyle(o.Own);
+        });
         // Without a name Excel makes a style nobody can ask for; here it is numbered.
         t.Method("Duplicate([NewTableStyleName]) As TableStyle", (o, a) =>
         {
             var name = a.Text(0, "");
             for (var n = 2; name.Length == 0; n++)
             {
-                var numbered = o.Own.Name + " " + n.ToString(System.Globalization.CultureInfo.InvariantCulture);
-                if (o.Book.Styles.TableStyle(numbered) == null)
+                var numbered = o.Called + " " + n.ToString(System.Globalization.CultureInfo.InvariantCulture);
+                if (o.Book.Styles.TableStyle(numbered) == null && PanelOf(o.Book, numbered) == null)
                     name = numbered;
             }
-            return new TableStyleObject(o.Book, o.Book.AddTableStyle(name, o.Own).Name);
+            return new TableStyleObject(o.Book, o.Side is not { } side ? o.Book.AddTableStyle(name, o.Own).Name : side.ForTimelines ? o.Book.AddTimelineStyle(name, side).Name : o.Book.AddSlicerStyle(name, side).Name);
         });
         t.Inherits(Shared);
     });
+
+    // ---- Slicers and timelines
+
+    /// <summary>The style of slicers or of timelines of a name; null where there is none.</summary>
+    public static SlicerStyle? PanelOf(Workbook book, string name) => book.Styles.SlicerStyle(name) ?? book.Styles.TimelineStyle(name);
+
+    /// <summary>The style a macro names for new slicers, or new timelines.</summary>
+    /// <exception cref="VbaException">Error 5: there is no such style.</exception>
+    public static string Panel(Workbook book, VbaValue value, bool timelines) =>
+        (value.AsObject is TableStyleObject given ? given.Side : PanelOf(book, value.ToText())) is { } style && style.ForTimelines == timelines ? style.Name : throw ExcelErrors.Invalid();
+
+    /// <summary>The style as one of slicers or timelines; null where it is one of tables, or of nothing yet.</summary>
+    public SlicerStyle? Side => PanelOf(Book, name);
+
+    string Called => Side?.Name ?? Own.Name;
+
+    bool IsBuiltin => Side?.Builtin ?? Own.Builtin;
+
+    /// <summary>The style as one of tables. A style is offered for one kind of objects: for another it is error 5 (measured).</summary>
+    TableStyle OfTables(VbaValue value) => !value.ToBoolean() || Side is not { } side ? Own : side.Builtin || side.Offered ? throw ExcelErrors.Invalid() : Book.Styles.TurnSlicerStyle(side);
+
+    void Offer(bool timelines, bool on)
+    {
+        if (IsBuiltin)
+            throw ExcelErrors.Invalid();
+        if (Side is { } side)
+        {
+            if (side.ForTimelines == timelines)
+                side.Offered = on;
+            else if (on && side.Offered)
+                throw ExcelErrors.Invalid();
+            else if (on)
+                Book.Styles.TurnTableStyle(Book.Styles.TurnSlicerStyle(side), timelines);
+        }
+        else if (on)
+        {
+            Turned(timelines);
+        }
+    }
+
+    /// <summary>The style as one of slicers or of timelines: one that is offered for nothing becomes one.</summary>
+    /// <exception cref="VbaException">Error 5: it is one of tables.</exception>
+    public SlicerStyle Turned(bool timelines) => Side is { } side ? side.ForTimelines == timelines ? side : throw ExcelErrors.Invalid()
+        : Own is { Builtin: false, ForTables: false, ForPivotTables: false } own ? Book.Styles.TurnTableStyle(own, timelines) : throw ExcelErrors.Invalid();
 
     /// <summary>The style new tables, or new pivot tables, get, as the workbook has it: a style, or where they get none the user's word for that (measured: "Keine").</summary>
     public static VbaValue Usual(Workbook book, string? name) => name != null ? new TableStyleObject(book, name) : book.Culture.Name.StartsWith("de", StringComparison.Ordinal) ? "Keine" : "None";
@@ -109,7 +162,7 @@ sealed class TableStyleObject(Workbook book, string name) : BookPart(book)
         return style.IsText && book.Styles.TableStyle(style.ToText()) is { } found ? found.Name : throw new VbaException(450);
     }
 
-    /// <exception cref="VbaException">Error 424: the style was deleted.</exception>
+    /// <exception cref="VbaException">Error 91: the style was deleted.</exception>
     public TableStyle Own => Book.Styles.TableStyle(name) ?? throw ExcelErrors.Deleted();
 
     public override VbaType Type => Described;
@@ -160,17 +213,38 @@ sealed class TableStyleElementObject(TableStyleObject style, int number) : BookP
 
     TableStylePart? Part => number < TableStyle.PartCount ? (TableStylePart)number : null;
 
+    /// <summary>The parts of slicers and timelines in the order of their numbers for macros, from 28 on.</summary>
+    static readonly SlicerStylePart[] Panels =
+    [
+        SlicerStylePart.UnselectedItemWithData, SlicerStylePart.UnselectedItemWithNoData, SlicerStylePart.SelectedItemWithData, SlicerStylePart.SelectedItemWithNoData, SlicerStylePart.HoveredUnselectedItemWithData,
+        SlicerStylePart.HoveredSelectedItemWithData, SlicerStylePart.HoveredUnselectedItemWithNoData, SlicerStylePart.HoveredSelectedItemWithNoData, SlicerStylePart.SelectionLabel, SlicerStylePart.TimeLevel,
+        SlicerStylePart.PeriodLabel1, SlicerStylePart.PeriodLabel2, SlicerStylePart.SelectedTimeBlock, SlicerStylePart.UnselectedTimeBlock, SlicerStylePart.SelectedTimeBlockSpace,
+    ];
+
+    /// <summary>The part of slicers and timelines: the whole and the header are parts of tables as well.</summary>
+    SlicerStylePart? Panel => number is 0 or 1 ? (SlicerStylePart)number : number >= TableStyle.PartCount && number - TableStyle.PartCount < Panels.Length ? Panels[number - TableStyle.PartCount] : null;
+
     TableStylePart? Stripe => Part is >= TableStylePart.FirstRowStripe and <= TableStylePart.SecondColumnStripe and var part ? part : null;
 
-    DifferentialFormat? Format => Part is { } part ? style.Own[part] : null;
+    DifferentialFormat? Format => style.Side is { } side && Panel is { } panel ? side[panel] : Part is { } part && style.Side is not { Builtin: true } ? style.Own[part] : null;
 
     ChangeLook Look => new(Book, this, () => Format is { } format ? Stylesheet.Changes(format, Book.Styles) : new FormatChange(), Give);
 
     /// <summary>Has the part look so and no otherwise.</summary>
     void Give(FormatChange look)
     {
+        if (Panel is { } panel && (style.Side != null || Part == null))
+        {
+            var side = style.Side ?? style.Turned(panel >= SlicerStylePart.SelectionLabel);
+            if (side.Builtin)
+                throw ExcelErrors.Invalid();
+            side.Format(panel, null);
+            if (look.Parts != FormatParts.None)
+                side.Format(panel, look);
+            return;
+        }
         if (Part is not { } part)
-            throw ExcelErrors.NotDone("The parts of styles for slicers and timelines are not changed here");
+            throw ExcelErrors.Failed();
         if ((look.Parts & ~(FormatParts.Font | FormatParts.Fill | FormatParts.Border)) != 0 || look.FontName != null || look.FontSize != null || look.FontScheme != null || look.VerticalAlign != null)
             throw ExcelErrors.Failed("A table style does not change this.");
         style.Own.Format(part, null);

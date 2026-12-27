@@ -234,44 +234,6 @@ sealed class SlicerLevelObject(SlicerCacheObject cache) : BookPart(cache.Book)
     public override VbaObject? Parent => cache;
 }
 
-/// <summary>A style of slicers or timelines, which macros find among those of tables: another description of TableStyle.</summary>
-sealed class SlicerStyleObject(Workbook book, string name) : BookPart(book)
-{
-    public static readonly VbaType Described = VbaType.Of<SlicerStyleObject>("TableStyle", t =>
-    {
-        t.Get("Name As String", o => o.Own.Name);
-        t.Get("_Default As String", o => o.Own.Name);
-        t.Default("_Default");
-        t.Get("NameLocal As String", o => o.Own.Builtin ? TableStyleObject.Local(o.Own.Name, o.Book.Culture) : o.Own.Name);
-        t.Get("BuiltIn As Boolean", o => o.Own.Builtin);
-        t.Get("ShowAsAvailableTableStyle As Boolean", _ => false);
-        t.Get("ShowAsAvailablePivotTableStyle As Boolean", _ => false);
-        t.Get("ShowAsAvailableSlicerStyle As Boolean", o => !o.Own.ForTimelines);
-        t.Get("ShowAsAvailableTimelineStyle As Boolean", o => o.Own.ForTimelines);
-        t.Unsupported("TableStyleElements As TableStyleElements", OfProgram);
-        t.Unsupported("Duplicate([NewTableStyleName]) As TableStyle", OfProgram);
-        t.Method("Delete", (o, _) => o.Delete());
-        t.Inherits(Shared);
-    });
-
-    const string OfProgram = "cannot be done: styles of slicers are made and changed by the program here (Workbook.AddSlicerStyle)";
-
-    SlicerStyle Own => Find(Book, name) ?? throw ExcelErrors.Deleted();
-
-    void Delete() => throw ExcelErrors.NotDone("TableStyle.Delete of a style of slicers");
-
-    public static SlicerStyle? Find(Workbook book, string name) => book.Styles.SlicerStyle(name) ?? book.Styles.TimelineStyle(name);
-
-    /// <summary>The style a macro names for new slicers, or new timelines.</summary>
-    /// <exception cref="VbaException">Error 5: there is no such style.</exception>
-    public static string Named(Workbook book, VbaValue value, bool timelines) =>
-        (value.AsObject is SlicerStyleObject given ? given.Own : Find(book, value.ToText())) is { } style && style.ForTimelines == timelines ? style.Name : throw ExcelErrors.Invalid();
-
-    public override VbaType Type => Described;
-
-    public override object Identity => (Origin, "slicers", name.ToUpperInvariant());
-}
-
 /// <summary>SlicerPivotTables: the pivot tables a filter works on.</summary>
 sealed class SlicerPivotTablesObject(SlicerCacheObject cache) : BookPart(cache.Book)
 {
@@ -488,7 +450,14 @@ sealed class SlicerObject(Slicer? slicer, Timeline? timeline) : SheetPart(slicer
         });
         t.Property("DisableMoveResizeUI As Boolean", o => o.slicer?.LockedPosition ?? false, (o, value) => o.Box("DisableMoveResizeUI").LockedPosition = value.ToBoolean());
         t.Property("Locked As Boolean", o => o.Drawing.Locked, (o, value) => o.Drawing.Locked = value.ToBoolean());
-        t.Property("Style", o => StyleOf(o.Book, o.StyleName), (o, value) => o.Set("Style", () => o.StyleName = value.AsObject is { } style ? style.Call("Name").ToText() : value.ToText()));
+        t.Property("Style", o => StyleOf(o.Book, o.StyleName), (o, value) =>
+        {
+            // A name nobody knows is error 450, and so is that of a style for other objects (measured).
+            var name = value.AsObject is { } style ? style.Call("Name").ToText() : value.ToText();
+            if (TableStyleObject.PanelOf(o.Book, name) is not { Offered: true } known || known.ForTimelines != (o.slicer == null))
+                throw new VbaException(450);
+            o.Set("Style", () => o.StyleName = known.Name);
+        });
         t.Get("SlicerCache As SlicerCache", o => o.Cache);
         t.Get("SlicerCacheType As XlSlicerCacheType", o => o.timeline != null ? 2 : 1);
         t.Get("SlicerCacheLevel As SlicerCacheLevel", o => o.Cache is { Slicer.IsOlap: true } own ? new SlicerLevelObject(own) : throw ExcelErrors.CannotGet("SlicerCacheLevel", "Slicer"));
@@ -533,7 +502,7 @@ sealed class SlicerObject(Slicer? slicer, Timeline? timeline) : SheetPart(slicer
     /// <summary>A style by its name as the object Excel gives for it; the name where there is no such object.</summary>
     internal static VbaValue StyleOf(Workbook book, string name)
     {
-        return SlicerStyleObject.Find(book, name) is { } style ? new SlicerStyleObject(book, style.Name) : name;
+        return TableStyleObject.PanelOf(book, name) is { } style ? new TableStyleObject(book, style.Name) : name;
     }
 
     void Set(string property, Action change)
@@ -593,7 +562,7 @@ static partial class ExcelLibrary
         foreach (var type in new[]
         {
             SlicerCachesObject.Described, SlicerCacheObject.Described, SlicerPivotTablesObject.Described, SlicerItemsObject.Described, SlicerItemObject.Described, SlicersObject.Described,
-            SlicerObject.Described, TimelineStateObject.Described, TimelineViewStateObject.Described, SlicerLevelsObject.Described, SlicerLevelObject.Described, SlicerStyleObject.Described,
+            SlicerObject.Described, TimelineStateObject.Described, TimelineViewStateObject.Described, SlicerLevelsObject.Described, SlicerLevelObject.Described,
         })
         {
             l.Add(type);
@@ -608,8 +577,8 @@ sealed partial class WorkbookObject
         t.Get("SlicerCaches As SlicerCaches", o => new SlicerCachesObject(o.Book));
         t.Get("ActiveSlicer As Slicer", o => o.Excel.SelectedOn(o.Book.ActiveSheet) is IDrawn { Drawings: [{ IsSlicer: true } box] } && SlicerObject.Of(box) is { } slicer ? slicer : VbaValue.Nothing);
         // A name nobody knows is error 5 (measured).
-        t.Property("DefaultSlicerStyle", o => new SlicerStyleObject(o.Book, o.Book.DefaultSlicerStyle), (o, value) => o.Book.DefaultSlicerStyle = SlicerStyleObject.Named(o.Book, value, false));
-        t.Property("DefaultTimelineStyle", o => new SlicerStyleObject(o.Book, o.Book.DefaultTimelineStyle), (o, value) => o.Book.DefaultTimelineStyle = SlicerStyleObject.Named(o.Book, value, true));
+        t.Property("DefaultSlicerStyle", o => new TableStyleObject(o.Book, o.Book.DefaultSlicerStyle), (o, value) => o.Book.DefaultSlicerStyle = TableStyleObject.Panel(o.Book, value, false));
+        t.Property("DefaultTimelineStyle", o => new TableStyleObject(o.Book, o.Book.DefaultTimelineStyle), (o, value) => o.Book.DefaultTimelineStyle = TableStyleObject.Panel(o.Book, value, true));
     }
 }
 

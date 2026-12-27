@@ -77,6 +77,9 @@ public sealed class SlicerStyle
     /// <summary>Whether the style says otherwise than the file.</summary>
     internal bool Changed { get; set; }
 
+    /// <summary>Whether macros tell it as offered for what it is for: they can take that back.</summary>
+    internal bool Offered { get; set; } = true;
+
     /// <summary>
     /// Changes how a part of the style looks: what the change leaves out stays as it was, and what the style never said
     /// about the part is as in the whole. With null the part has no format of its own any more. Slicers and timelines with
