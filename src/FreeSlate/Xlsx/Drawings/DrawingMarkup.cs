@@ -35,13 +35,18 @@ static class DrawingMarkup
 
     static string Reference(string name, string index, string color) => $"<a:{name} idx=\"{index}\">{color}</a:{name}>";
 
+    /// <summary>Whether shapes of a kind, by its number for macros, look like lines at first: arcs, brackets and braces.</summary>
+    static bool IsLine(int number) => number is 25 or 26 or 27 or 29 or 30 or 31 or 32 or 183;
+
+    public static bool IsLine(string preset) => IsLine(Shapes.ShapeKinds.Of(preset)?.Number ?? 0);
+
     /// <summary>A shape in the style Excel gives new ones, or a text box: white with a thin grey line.</summary>
-    public static XElement Shape(int id, string name, string preset, (long X, long Y, long Width, long Height) box, string? text, bool textBox)
+    public static XElement Shape(int id, string name, string preset, (long X, long Y, long Width, long Height) box, bool textBox)
     {
         const string Accent = "<a:schemeClr val=\"accent1\"/>", Black = "<a:scrgbClr r=\"0\" g=\"0\" b=\"0\"/>", Dark = "<a:schemeClr val=\"tx1\"/>";
         // Arcs, brackets and braces begin as lines, and shapes with no room for a text within them write in the color of the sheet's letters (measured for every kind).
         var number = textBox ? 0 : Shapes.ShapeKinds.Of(preset)?.Number ?? 0;
-        var isLine = number is 25 or 26 or 27 or 29 or 30 or 31 or 32 or 183;
+        var isLine = IsLine(number);
         var isHollow = number is 18 or 19 or 20 or 41 or 42 or 45 or 46 or 47 or 48 or 52 or 60 or 79 or 141 or 142 or 158 or 159 or 167 or 168 or 169 or 170 or 171 or 176 or 177 or 178;
         var style = isLine ? Reference("lnRef", "2", Accent) + Reference("fillRef", "0", Accent) + Reference("effectRef", "1", Accent) + Reference("fontRef", "minor", Dark) : textBox
             ? Reference("lnRef", "0", Black) + Reference("fillRef", "0", Black) + Reference("effectRef", "0", Black) + Reference("fontRef", "minor", "<a:schemeClr val=\"dk1\"/>")
@@ -49,8 +54,6 @@ static class DrawingMarkup
         var look = textBox ? "<a:solidFill><a:schemeClr val=\"lt1\"/></a:solidFill><a:ln w=\"9525\" cmpd=\"sng\"><a:solidFill><a:schemeClr val=\"lt1\"><a:shade val=\"50000\"/></a:schemeClr></a:solidFill></a:ln>" : "";
         var shape = Parse($"<xdr:sp macro=\"\" textlink=\"\"><xdr:nvSpPr>{Named(id, name)}<xdr:cNvSpPr{(textBox ? " txBox=\"1\"" : "")}/></xdr:nvSpPr><xdr:spPr>{Box(box)}<a:prstGeom prst=\"{preset}\"><a:avLst/></a:prstGeom>{look}</xdr:spPr>"
             + $"<xdr:style>{style}</xdr:style><xdr:txBody><a:bodyPr vertOverflow=\"clip\" horzOverflow=\"clip\"{(textBox ? " vert=\"horz\"" : "")} rtlCol=\"0\" anchor=\"t\"/><a:lstStyle/><a:p>{(textBox ? "" : "<a:pPr algn=\"l\"/>")}<a:endParaRPr lang=\"en-US\" sz=\"1100\">{(isHollow ? $"<a:solidFill>{Dark}</a:solidFill>" : "")}</a:endParaRPr></a:p></xdr:txBody></xdr:sp>");
-        if (!string.IsNullOrEmpty(text))
-            Write(shape, text);
         return shape;
     }
 

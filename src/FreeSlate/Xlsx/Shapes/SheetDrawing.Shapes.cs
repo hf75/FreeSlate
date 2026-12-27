@@ -261,6 +261,70 @@ public sealed partial class SheetDrawing
 
     internal ShapeModel Model => new(Shape);
 
+    /// <summary>
+    /// Makes the look of the shape that of all new ones (Set as Default Shape, Text Box or Line): its fill, line, effects, margins and letters. The workbook's theme keeps it for shapes, text boxes
+    /// and lines apart, so that Excel goes by it as well as <see cref="Worksheet.AddShape"/>, <see cref="Worksheet.AddTextBox"/> and <see cref="Worksheet.AddLine"/> do.
+    /// </summary>
+    /// <exception cref="InvalidOperationException">The object is no shape: pictures, charts and groups have no such looks.</exception>
+    public void SetAsDefault()
+    {
+        if (Kind is not (DrawingKind.Shape or DrawingKind.Connector))
+            throw new InvalidOperationException("Only shapes, text boxes and lines give new ones their look.");
+        var paragraph = Shape.Element(Xdr + "txBody")?.Element(A + "p");
+        var letters = paragraph?.Elements().Select(e => e.Name.LocalName is "r" or "fld" ? e.Element(A + "rPr") : e.Name.LocalName == "endParaRPr" ? e : null).FirstOrDefault(e => e != null);
+        // What names another part of the file, a picture or an address, does not go along.
+        XElement? Kept(XElement? part) => part == null || part.DescendantsAndSelf().Any(e => e.Attributes().Any(a => a.Name.NamespaceName == Drawings.DrawingMarkup.OfficeRelationships)) ? null : new XElement(part);
+        Home.Workbook.SetObjectDefault(new XElement(A + (Shape.Name.LocalName == "cxnSp" ? "lnDef" : IsTextBox ? "txDef" : "spDef"),
+            new XElement(A + "spPr", Shape.Element(Xdr + "spPr")?.Elements().Where(ShapeModel.IsLook).Select(Kept)),
+            Kept(Shape.Element(Xdr + "txBody")?.Element(A + "bodyPr")) ?? new XElement(A + "bodyPr"),
+            new XElement(A + "lstStyle", paragraph == null ? null : new XElement(A + "defPPr", paragraph.Element(A + "pPr")?.Attributes(), paragraph.Element(A + "pPr")?.Elements().Where(e => e.Name.LocalName != "defRPr").Select(Kept),
+                letters == null ? null : new XElement(A + "defRPr", letters.Attributes().Where(a => a.Name.LocalName is not ("lang" or "altLang" or "dirty" or "err" or "bmk")), letters.Elements().Select(Kept)))),
+            Shape.Element(Xdr + "style") is { } style ? new XElement(A + "style", style.Elements()) : null));
+    }
+
+    /// <summary>Gives a new shape the look the workbook's theme says new ones have, where it says one.</summary>
+    /// <param name="made">The shape.</param>
+    /// <param name="book">The workbook.</param>
+    /// <param name="isLine">Whether it is an arc, a bracket or an open outline, which look as lines do (measured).</param>
+    internal static XElement Dressed(XElement made, Workbook book, bool isLine = false)
+    {
+        var isBox = made.Elements().FirstOrDefault()?.Element(Xdr + "cNvSpPr") is { } box && SheetSections.Flag(box, "txBox", false);
+        if (book.ObjectDefault(isLine || made.Name.LocalName == "cxnSp" ? "lnDef" : isBox ? "txDef" : "spDef") is not { } look || made.Element(Xdr + "spPr") is not { } own)
+            return made;
+        own.Elements().Where(ShapeModel.IsLook).Remove();
+        foreach (var part in look.Element(A + "spPr")?.Elements().Where(e => ShapeModel.IsLook(e) && e.Name.LocalName != "blipFill") ?? [])
+            Dml.Put(own, new XElement(part), Dml.ShapeOrder);
+        if (look.Element(A + "style") is { } style)
+        {
+            made.Element(Xdr + "style")?.Remove();
+            own.AddAfterSelf(new XElement(Xdr + "style", style.Elements()));
+        }
+        if (made.Element(Xdr + "txBody") is not { } words || words.Element(A + "p") is not { } paragraph)
+            return made;
+        if (look.Element(A + "bodyPr") is { HasAttributes: true } frame && words.Element(A + "bodyPr") is { } had)
+        {
+            // A label stays as large as its text.
+            var fits = had.Element(A + "spAutoFit");
+            had.ReplaceWith(had = new XElement(frame));
+            if (fits != null && had.Element(A + "spAutoFit") == null)
+            {
+                had.Elements().Where(e => e.Name.LocalName is "noAutofit" or "normAutofit").Remove();
+                had.Add(new XElement(fits));
+            }
+        }
+        if (look.Element(A + "lstStyle")?.Element(A + "defPPr") is { } lines)
+        {
+            paragraph.Element(A + "pPr")?.Remove();
+            paragraph.AddFirst(new XElement(A + "pPr", lines.Attributes(), lines.Elements().Where(e => e.Name.LocalName != "defRPr")));
+            if (lines.Element(A + "defRPr") is { } letters)
+            {
+                paragraph.Elements(A + "endParaRPr").Remove();
+                paragraph.Add(new XElement(A + "endParaRPr", new XAttribute("lang", "en-US"), letters.Attributes(), letters.Elements()));
+            }
+        }
+        return made;
+    }
+
     // ---- Connectors
 
     /// <summary>The places of the object connectors dock at, on the sheet in points.</summary>

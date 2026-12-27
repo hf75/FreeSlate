@@ -14,12 +14,15 @@ abstract class FramePart(VbaObject owner, Workbook book, Func<IReadOnlyList<Draw
 
     public override VbaObject? Parent => owner;
 
-    public IReadOnlyList<DrawingText> Texts => texts();
+    /// <summary>The texts there are; lines, charts and pictures have none, of which nothing can be told or said (measured).</summary>
+    public IReadOnlyList<DrawingText> Texts => texts() is { Count: > 0 } all ? all : throw DrawingErrors.Bad();
+
+    public bool HasNone => texts().Count == 0;
 
     protected VbaValue Told(Func<DrawingText, VbaValue> read, VbaValue mixed)
     {
         VbaValue? told = null;
-        foreach (var text in texts())
+        foreach (var text in Texts)
         {
             var next = read(text);
             if (told is { } before && before.ToDouble() != next.ToDouble())
@@ -35,7 +38,7 @@ abstract class FramePart(VbaObject owner, Workbook book, Func<IReadOnlyList<Draw
 
     protected void Each(Action<DrawingText> change)
     {
-        foreach (var text in texts())
+        foreach (var text in Texts)
             change(text);
     }
 
@@ -91,7 +94,7 @@ sealed class TextFrame2Object(VbaObject owner, Workbook book, Func<IReadOnlyList
     public static readonly VbaType Described = VbaType.Of<TextFrame2Object>("TextFrame2", t =>
     {
         DescribeFrame(t);
-        t.Get("HasText As MsoTriState", o => o.Tri(text => text.Length > 0));
+        t.Get("HasText As MsoTriState", o => o.HasNone ? 0 : o.Tri(text => text.Length > 0));
         t.Get("TextRange As TextRange2", o => new TextRange2Object(o, o.Book, [.. o.Texts.Select(text => new TextSpan(text))]));
         t.Method("DeleteText", o => o.Each(text => text.Replace(0, text.Length, "")));
         t.Property("HorizontalAnchor As MsoHorizontalAnchor", o => o.Choice(text => Flagged(text, "anchorCtr") ? 2 : 1), (o, value) =>

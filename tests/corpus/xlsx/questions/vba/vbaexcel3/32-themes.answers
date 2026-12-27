@@ -1,0 +1,46 @@
+# hash=ABA9AEEABA4BF8A6 excel=16.0.20625 asked=2026-12-27
+== Schemes
+Sfreeslate-colors.xml Sfreeslate-fonts.xml
+loaded: 5F50A AEB14 FE11E 14D728 19CD32 1EC33C 23B946 28AF50 2DA55A 329B64 37916E 3C8778
+no
+SGeorgia SVerdana
+SVerdana
+colors from fonts E-2147024809
+fonts from colors E-2147024809
+effects from colors E-2147024809
+colors from nothing E432
+fonts from nothing E432
+effects from nothing E-2147024809
+into no folder E76
+== Defaults
+kind 1: -1 FF00, line -1 4 5550F 4, shadow -1, letters 20 -1 FF 2, frame 20 3 0 0 E0
+S0 S
+kind 9: -1 FF00, line -1 4 5550F 4, shadow -1, letters 20 -1 FF 2, frame 20 3 0 0 E0
+S0 S
+kind 25: 0 , line -1 thin 19CD32 1, shadow 0, letters 11 0 5F50A 1, frame 7,2 1 -1 0 E0
+S0 S
+kind 18: -1 FF00, line -1 4 5550F 4, shadow -1, letters 20 -1 FF 2, frame 20 3 0 0 E0
+S0 S
+kind 60: -1 FF00, line -1 4 5550F 4, shadow -1, letters 20 -1 FF 2, frame 20 3 0 0 E0
+S0 S
+kind 183: 0 , line -1 thin 19CD32 1, shadow 0, letters 11 0 5F50A 1, frame 7,2 1 -1 0 E0
+S0 S
+text box: -1 AEB14, line -1 0,75 5AD0B 1, shadow 0, letters 11 0 5F50A 1, frame 7,2 1 -1 0 E0
+label: 0 , line 0 -2,147484E+09 FFFFFF -2, shadow 0, letters 11 0 5F50A 1, frame 7,2 1 -1 0 E0
+line: 0 , line -1 thin 19CD32 1, shadow 0 0 E-2147024809
+connector: 0 , line -1 thin 19CD32 1, shadow 0 0 E-2147024809
+open outline: 0 , line -1 thin 19CD32 1, shadow 0, letters 11 0 5F50A 1, frame 7,2 1 -1 0 E0
+closed outline: -1 FF00, line -1 4 5550F 4, shadow -1, letters 20 -1 FF 2, frame 20 3 0 0 E0
+on another sheet: -1 FF00, line -1 4 5550F 4, shadow -1, letters 20 -1 FF 2, frame 20 3 0 0 E0
+text box: -1 FF, line -1 0,75 5AD0B 1, shadow 0, letters 30 0 5F50A 1, frame 7,2 1 -1 0 E0
+label: -1 FF, line -1 0,75 5AD0B 1, shadow 0, letters 30 0 5F50A 1, frame 7,2 1 -1 0 E0
+shape: -1 FF00, line -1 4 5550F 4, shadow -1, letters 20 -1 FF 2, frame 20 3 0 0 E0
+line: 0 , line -1 6 FF 1, shadow 0 0 E-2147024809
+connector: 0 , line -1 6 FF 1, shadow 0 0 E-2147024809
+shape: -1 FF00, line -1 4 5550F 4, shadow -1, letters 20 -1 FF 2, frame 20 3 0 0 E0
+line: 0 , line -1 6 FF 1, shadow 0 0 E-2147024809
+shape: 0 , line -1 9 FF 1, shadow 0, letters 11 0 5F50A 1, frame 7,2 1 -1 0 E0
+arc: 0 , line -1 6 FF 1, shadow 0, letters 11 0 5F50A 1, frame 7,2 1 -1 0 E0
+of a group E-2147024809
+of two E-2147024809
+of a chart E-2147024809

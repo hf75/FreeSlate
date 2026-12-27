@@ -173,7 +173,14 @@ abstract class ShapeSet(Worksheet sheet) : SheetPart(sheet)
             foreach (var drawing in Leaves(o.Drawings))
                 drawing.TakeLook(look);
         });
-        t.Refused("SetShapesDefaultProperties", "new shapes get the look Excel gives them");
+        t.Method("SetShapesDefaultProperties", o =>
+        {
+            if (o.Drawings is not [{ } one] || one.Kind is not (DrawingKind.Shape or DrawingKind.Connector or DrawingKind.Control))
+                throw DrawingErrors.Bad();
+            // Buttons and the like do not say no, but nothing comes of it (measured).
+            if (one.Kind != DrawingKind.Control)
+                one.SetAsDefault();
+        });
 
         // Its text and its outline.
         t.Get("TextFrame As TextFrame", o => new TextFrameObject(o, o.Book, () => o.Texts));

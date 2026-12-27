@@ -31,3 +31,16 @@ public sealed record WorkbookTheme
         return this with { Colors = colors };
     }
 }
+
+/// <summary>The parts of a theme that also stand in files of their own (<see cref="Workbook.SaveThemeScheme"/>, <see cref="Workbook.ApplyThemeScheme"/>).</summary>
+public enum ThemeScheme
+{
+    /// <summary>The twelve colors.</summary>
+    Colors,
+
+    /// <summary>The fonts of headings and of all else.</summary>
+    Fonts,
+
+    /// <summary>The fills, lines and effects shapes take from the theme.</summary>
+    Effects,
+}

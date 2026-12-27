@@ -13,6 +13,31 @@ sealed class ThemeObject(Workbook book) : BookPart(book)
         t.Inherits(Shared);
     });
 
+    /// <summary>Takes a part of the theme from a file of its own.</summary>
+    public static async ValueTask Load(BookPart part, ThemeScheme scheme, VbaArguments a)
+    {
+        var file = part.Excel.FileOf(ExcelApplication.PathOf(a, a[0].ToText())) ?? throw (scheme == ThemeScheme.Effects ? DrawingErrors.Bad() : new VbaException(432));
+        try
+        {
+            part.Book.ApplyThemeScheme(scheme, file);
+        }
+        catch (InvalidDataException)
+        {
+            throw DrawingErrors.Bad();
+        }
+        await part.Excel.Affected(part.Book);
+    }
+
+    /// <summary>Writes a part of the theme into a file of its own, which is called as the file is.</summary>
+    public static void Save(BookPart part, ThemeScheme scheme, VbaArguments a)
+    {
+        var path = ExcelApplication.PathOf(a, a[0].ToText());
+        if (!part.Excel.HasFolderOf(path))
+            throw new VbaException(76);
+        var name = path[(path.LastIndexOfAny(['\\', '/']) + 1)..];
+        part.Excel.WriteFile(path, part.Book.SaveThemeScheme(scheme, name.LastIndexOf('.') is > 0 and var dot ? name[..dot] : name));
+    }
+
     public override VbaType Type => Described;
 }
 
@@ -31,7 +56,8 @@ sealed class ThemeColorsObject(ThemeObject theme) : BookPart(theme.Book)
         t.Default("Colors");
         t.Each(o => Enumerable.Range(1, Places.Length).Select(i => (VbaValue)new ThemeColorObject(o, i)));
         t.Method("GetCustomColor(Name As String) As Long", (_, _) => throw DrawingErrors.Bad());
-        t.Refused("Load, Save", "themes are not read from files of their own");
+        t.Method("Load(FileName As String)", (o, a) => ThemeObject.Load(o, ThemeScheme.Colors, a));
+        t.Method("Save(FileName As String)", (o, a) => ThemeObject.Save(o, ThemeScheme.Colors, a));
         t.Inherits(Shared);
     });
 
@@ -82,7 +108,8 @@ sealed class ThemeFontSchemeObject(ThemeObject theme) : BookPart(theme.Book)
     {
         t.Get("MajorFont As ThemeFonts", o => new ThemeFontsObject(o, true));
         t.Get("MinorFont As ThemeFonts", o => new ThemeFontsObject(o, false));
-        t.Refused("Load, Save", "themes are not read from files of their own");
+        t.Method("Load(FileName As String)", (o, a) => ThemeObject.Load(o, ThemeScheme.Fonts, a));
+        t.Method("Save(FileName As String)", (o, a) => ThemeObject.Save(o, ThemeScheme.Fonts, a));
         t.Inherits(Shared);
     });
 
@@ -138,7 +165,7 @@ sealed class ThemeEffectsObject(ThemeObject theme) : BookPart(theme.Book)
 {
     public static readonly VbaType Described = VbaType.Of<ThemeEffectsObject>("ThemeEffectScheme", t =>
     {
-        t.Refused("Load", "themes are not read from files of their own");
+        t.Method("Load(FileName As String)", (o, a) => ThemeObject.Load(o, ThemeScheme.Effects, a));
         t.Inherits(Shared);
     });
 

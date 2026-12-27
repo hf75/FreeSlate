@@ -32,7 +32,7 @@ public sealed partial class Worksheet
             made.Element(Xdr + "spPr")!.Element(Dm + "prstGeom")!.SetAttributeValue("prst", kind == 0 ? "line" : Connectors[kind - 1]);
             made.Element(Xdr + "style")!.Element(Dm + "lnRef")!.SetAttributeValue("idx", "2");
             made.Element(Xdr + "style")!.Element(Dm + "effectRef")!.SetAttributeValue("idx", "1");
-            return made;
+            return SheetDrawing.Dressed(made, Workbook);
         });
     }
 
@@ -42,13 +42,13 @@ public sealed partial class Worksheet
         var box = Points(left, top, width, height);
         return AddObject(box, "oneCell", ObjectNames.TextBox(Workbook.Culture), (_, id, name) =>
         {
-            var made = DrawingMarkup.Shape(id, name, "rect", box, null, true);
+            var made = DrawingMarkup.Shape(id, name, "rect", box, true);
             var properties = made.Element(Xdr + "spPr")!;
             properties.Elements().Where(e => Dml.IsFill(e) || e.Name.LocalName == "ln").Remove();
             properties.Add(new XElement(Dm + "noFill"));
             made.Element(Xdr + "style")!.Element(Dm + "fontRef")!.Element(Dm + "schemeClr")!.SetAttributeValue("val", "tx1");
             made.Element(Xdr + "txBody")!.Element(Dm + "bodyPr")!.Add(new XElement(Dm + "spAutoFit"));
-            return made;
+            return SheetDrawing.Dressed(made, Workbook);
         });
     }
 
@@ -95,7 +95,7 @@ public sealed partial class Worksheet
         var box = Points(Math.Max(0, left), Math.Max(0, top), width, height);
         return AddObject(box, null, Workbook.Culture.Name.StartsWith("de", StringComparison.OrdinalIgnoreCase) ? "Freihandform: Form" : "Freeform: Shape", (_, id, name) =>
         {
-            var made = DrawingMarkup.Shape(id, name, "rect", box, null, false);
+            var made = DrawingMarkup.Shape(id, name, "rect", box, false);
             made.Element(Xdr + "spPr")!.Element(Dm + "prstGeom")!.ReplaceWith(geometry);
             if (!closed)
             {
@@ -104,7 +104,7 @@ public sealed partial class Worksheet
                 line.Element(Dm + "effectRef")!.SetAttributeValue("idx", "1");
                 made.Element(Xdr + "style")!.ReplaceWith(line);
             }
-            return made;
+            return SheetDrawing.Dressed(made, Workbook, !closed);
         });
     }
 }

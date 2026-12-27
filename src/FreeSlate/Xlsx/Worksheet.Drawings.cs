@@ -209,7 +209,7 @@ public sealed partial class Worksheet
         if (PresetGeometries.Get(preset) == null)
             throw new ArgumentException($"There is no shape '{preset}'.", nameof(preset));
         var box = Points(left, top, width, height);
-        return AddObject(box, null, ObjectNames.Shape(Workbook.Culture, preset), (_, id, name) => DrawingMarkup.Shape(id, name, preset, box, text, false));
+        return AddObject(box, null, ObjectNames.Shape(Workbook.Culture, preset), (_, id, name) => Worded(SheetDrawing.Dressed(DrawingMarkup.Shape(id, name, preset, box, false), Workbook, DrawingMarkup.IsLine(preset)), text));
     }
 
     /// <summary>Puts a text box on the sheet, at a place and in a size given in points.</summary>
@@ -217,14 +217,21 @@ public sealed partial class Worksheet
     {
         ArgumentNullException.ThrowIfNull(text);
         var box = Points(left, top, width, height);
-        return AddObject(box, null, ObjectNames.TextBox(Workbook.Culture), (_, id, name) => DrawingMarkup.Shape(id, name, "rect", box, text, true));
+        return AddObject(box, null, ObjectNames.TextBox(Workbook.Culture), (_, id, name) => Worded(SheetDrawing.Dressed(DrawingMarkup.Shape(id, name, "rect", box, true), Workbook), text));
+    }
+
+    static XElement Worded(XElement shape, string? text)
+    {
+        if (!string.IsNullOrEmpty(text))
+            DrawingMarkup.Write(shape, text);
+        return shape;
     }
 
     /// <summary>Draws a straight line from one place to another, in points.</summary>
     public SheetDrawing AddLine(double fromLeft, double fromTop, double toLeft, double toTop)
     {
         var box = Points(Math.Min(fromLeft, toLeft), Math.Min(fromTop, toTop), Math.Abs(toLeft - fromLeft), Math.Abs(toTop - fromTop));
-        return AddObject(box, null, ObjectNames.Connector(Workbook.Culture), (_, id, name) => DrawingMarkup.Line(id, name, box, toLeft < fromLeft, toTop < fromTop));
+        return AddObject(box, null, ObjectNames.Connector(Workbook.Culture), (_, id, name) => SheetDrawing.Dressed(DrawingMarkup.Line(id, name, box, toLeft < fromLeft, toTop < fromTop), Workbook));
     }
 
     /// <summary>Puts a chart of cells on the sheet over cells: sheet.AddChart(ChartKind.Column, "A1:C5", "E2:L17").</summary>
