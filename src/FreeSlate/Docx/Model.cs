@@ -2743,8 +2743,13 @@ public sealed partial class ModelReader(DocumentContext context)
                 case "drawing":
                     if (!field.Hidden && format.Vanish != true)
                     {
-                        foreach (var d in e.Elements())
+                        foreach (var own in e.Elements())
                         {
+                            var d = own;
+                            // A picture that floats within a text box stands in its line there, whatever its place and
+                            // wrapping say (measured with probes: nine pictures of every wrapping).
+                            if (own.Name == Drawings.Wp + "anchor" && Drawings.IsPicture(own) && e.Ancestors(Wml.W + "txbxContent").Any() && own.Element(Drawings.Wp + "docPr")?.Attribute("hidden")?.Value is not ("1" or "true"))
+                                d = Drawings.InLine(own);
                             var text = TextBox(d);
                             var children = ChildTextBoxes(d);
                             // From Word 2010 on a drawing turned across its line swaps its box's sides (Drawings.Box).

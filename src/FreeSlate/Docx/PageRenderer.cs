@@ -527,10 +527,10 @@ public sealed partial class PageRenderer(DocumentContext context, Drawings? draw
                 if (piece.IsTab || piece.Separator || piece.Ruby != null || piece.Combined != null && layout != null || piece.CheckBox != null
                     || piece.Equation != null || piece.Drawing is not { } inline)
                     continue;
-                var (w, h) = Drawings.Extent(inline.Drawing);
+                var (w, h) = inline.Size;
                 if (piece.Rule is { } rule)
                     w = rule.Width;
-                yield return new PlacedDrawing(inline.Drawing, inline.Part, 0, 0, w, h) { Text = inline.Text, ChildText = inline.ChildText };
+                yield return new PlacedDrawing(inline.Drawing, inline.Part, 0, 0, w, h) { Text = inline.Text, ChildText = inline.ChildText, FittedToText = inline.Grown != null };
             }
         }
     }
@@ -725,9 +725,9 @@ public sealed partial class PageRenderer(DocumentContext context, Drawings? draw
         var inner = new List<PlacedDrawing>();
         // Text that does not fit an unturned box of horizontal text is cut as Word cuts it (TextBoxLayout.Clip), inside
         // the box's canvas (in SVG a nested viewport at its exact place, see HtmlScene).
-        if (vert == null && level && laid.Clip is (var clipTop, var clipBottom) && h - clipTop - clipBottom > 0 && laid.Overflows(h))
+        if (vert == null && level && laid.Clip is (var clipLeft, var clipTop, var clipRight, var clipBottom) && w - clipLeft - clipRight > 0 && h - clipTop - clipBottom > 0 && laid.Overflows(h))
         {
-            var cut = new ClipItem(x, y + clipTop, w, h - clipTop - clipBottom, []);
+            var cut = new ClipItem(x + clipLeft, y + clipTop, w - clipLeft - clipRight, h - clipTop - clipBottom, []);
             canvas.Items.Add(cut);
             drawn = cut.Items;
         }
@@ -1075,7 +1075,7 @@ public sealed partial class PageRenderer(DocumentContext context, Drawings? draw
                     var shape = kind == Drawings.Wps + "wsp" || kind == Drawings.Wpg + "wgp";
                     if (context.Profile.ShapesShiftedByEffects && shape && inline.Drawing.Attribute(Vml.Converted) == null)
                         (dx, dy) = (2 * dx, 2 * dy);
-                    var (w, h) = Drawings.Extent(inline.Drawing);
+                    var (w, h) = inline.Size;
                     var top = inline.Drawing.Attribute(Vml.Hangs) != null ? placed.HangTop ?? placed.Top : baseline - inline.Box.Height - piece.Lift;
                     if (piece.Rule is { } rule)
                         (w, top) = (rule.Width, baseline + rule.Bottom - h);
@@ -1090,7 +1090,7 @@ public sealed partial class PageRenderer(DocumentContext context, Drawings? draw
                     {
                         // Its text box's text counts from where it stood before its line moved onto the device and the
                         // PDF's growth moved it (TextBox).
-                        Text = inline.Text, ChildText = inline.ChildText,
+                        Text = inline.Text, ChildText = inline.ChildText, FittedToText = inline.Grown != null,
                         DeviceShift = placed.InlineOrigin == null ? placed.DeviceShift + x - (placed.Left + piece.X) : 0,
                     });
                     continue;

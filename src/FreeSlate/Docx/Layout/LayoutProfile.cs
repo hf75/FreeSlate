@@ -91,9 +91,10 @@ public sealed class LayoutProfile(DocumentContext context, int mode)
 
     /// <summary>
     /// Whether runs kern by the fonts' GPOS tables, with OpenType features, rather than their kern tables: from Word
-    /// 2013 on, in Word 2010's mode where w:compatSetting enableOpenTypeFeatures says so (see RunStyles.Create).
+    /// 2013 on unless w:compatSetting enableOpenTypeFeatures says no (measured: as in the OpenDocument texts Word opens),
+    /// in Word 2010's mode where it says so (see RunStyles.Create).
     /// </summary>
-    public bool OpenTypeKerning { get; } = mode >= 15 || mode == 14 && context.CompatSetting("enableOpenTypeFeatures") is "1" or "true" or "on";
+    public bool OpenTypeKerning { get; } = mode >= 14 && (context.CompatSetting("enableOpenTypeFeatures") ?? (mode >= 15 ? "1" : "0")) is "1" or "true" or "on";
 
     /// <summary>
     /// Whether runs take no OpenType features (ligatures, alternates, number forms, stylistic sets): before Word 2010
@@ -245,6 +246,13 @@ public sealed class LayoutProfile(DocumentContext context, int mode)
     /// w:noColumnBalance.
     /// </summary>
     public bool BalancesColumns { get; } = !(mode < 15 && context.Compat("noColumnBalance"));
+
+    /// <summary>
+    /// Whether a column break leaves the columns of its section on the page as they are: neither the text before it nor the text after
+    /// it is shared out, and the next section begins below the longest column (measured in sections of two and three columns; mode 14
+    /// balances them all the same, docx/local/hbu-14-*).
+    /// </summary>
+    public bool BreaksKeepColumns { get; } = mode >= 15;
 
     /// <summary>
     /// Whether balancing the columns of a section that begins at the page's top breaks a paragraph where it must

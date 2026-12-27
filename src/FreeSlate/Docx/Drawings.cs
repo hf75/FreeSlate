@@ -14,8 +14,27 @@ public sealed record DrawingInline(XElement Drawing, string Part, RunFormat Form
     /// <summary>The text boxes of the shapes in a group or canvas (catalog: drawing.groups, drawing.canvas), by shape.</summary>
     public IReadOnlyList<(XElement Shape, List<Block> Text)>? ChildText { get; init; }
 
+    /// <summary>
+    /// The size a text box has with its text where it resizes to it or does not wrap (ParagraphLayout.Grow), in points; null
+    /// for other drawings.
+    /// </summary>
+    public (double Width, double Height)? Grown { get; set; }
+
+    /// <summary>How wide and high it is drawn, in points.</summary>
+    public (double Width, double Height) Size => Grown ?? Drawings.Extent(Drawing);
+
     /// <summary>The box the drawing takes in the line: its extent with the effect extents around it, in points.</summary>
-    public (double Width, double Height) Box => Drawings.Box(Drawing);
+    public (double Width, double Height) Box
+    {
+        get
+        {
+            var (width, height) = Drawings.Box(Drawing);
+            if (Grown is not var (wide, high))
+                return (width, height);
+            var (saved, tall) = Drawings.Extent(Drawing);
+            return (width + wide - saved, height + high - tall);
+        }
+    }
 
     /// <summary>
     /// Whether the drawing is a field's result (a complex or a simple field's, a hyperlink's) or an OLE object, which is
@@ -295,16 +314,30 @@ public sealed class Drawings(DocumentContext context, System.Globalization.Cultu
 
     /// <summary>
     /// The text rectangle of a shape (wps:wsp) of the given size, as distances from its sides in points; in one flipped it lies on
-    /// the other side (see TextTurn).
+    /// the other side (see TextTurn). A shape with an outline of its own (a:custGeom) has the rectangle that names (measured with a
+    /// probe: a:rect from 20 to 80 and 10 to 40 pt in a shape of 100 by 50).
     /// </summary>
     public static (double Left, double Top, double Right, double Bottom) ShapeTextRect(XElement shape, double width, double height)
     {
-        var geometry = shape.Element(Wps + "spPr")?.Element(Ns.A + "prstGeom");
-        if ((string?)geometry?.Attribute("prst") is not { } preset || Drawing.Geometry.PresetGeometries.Get(preset) is not { } definition)
+        var properties = shape.Element(Wps + "spPr");
+        var geometry = properties?.Element(Ns.A + "prstGeom");
+        Drawing.Geometry.EvaluatedGeometry evaluated;
+        if (properties?.Element(Ns.A + "custGeom") is { } custom)
+        {
+            if (custom.Element(Ns.A + "rect") == null)
+                return default;
+            evaluated = Drawing.Geometry.GeometryEvaluator.Evaluate(Drawing.Geometry.GeometryDefinition.Parse(custom), width * EmuPerPoint, height * EmuPerPoint);
+            if (evaluated.TextRight - evaluated.TextLeft < 1 || evaluated.TextBottom - evaluated.TextTop < 1)
+                return default;
+        }
+        else if ((string?)geometry?.Attribute("prst") is { } preset && Drawing.Geometry.PresetGeometries.Get(preset) is { } definition)
+        {
+            var adjustments = geometry.Element(Ns.A + "avLst")?.Elements(Ns.A + "gd")
+                .Select(g => new Drawing.Geometry.Guide((string?)g.Attribute("name") ?? "", (string?)g.Attribute("fmla") ?? "")).ToList();
+            evaluated = Drawing.Geometry.GeometryEvaluator.Evaluate(definition, width * EmuPerPoint, height * EmuPerPoint, adjustments);
+        }
+        else
             return default;
-        var adjustments = geometry.Element(Ns.A + "avLst")?.Elements(Ns.A + "gd")
-            .Select(g => new Drawing.Geometry.Guide((string?)g.Attribute("name") ?? "", (string?)g.Attribute("fmla") ?? "")).ToList();
-        var evaluated = Drawing.Geometry.GeometryEvaluator.Evaluate(definition, width * EmuPerPoint, height * EmuPerPoint, adjustments);
         // The evaluator works in pixels at 96 dpi.
         const double PointsPerPixel = 0.75;
         var (left, right) = (evaluated.TextLeft * PointsPerPixel, width - evaluated.TextRight * PointsPerPixel);
@@ -457,6 +490,13 @@ public sealed class Drawings(DocumentContext context, System.Globalization.Cultu
 
     /// <summary>Whether an inline drawing's box swaps its sides (see <see cref="Box"/>).</summary>
     public static bool InlineSwapped(XElement drawing) => drawing.Attribute(SwappedTurn) != null;
+
+    /// <summary>Whether a drawing is a picture.</summary>
+    public static bool IsPicture(XElement drawing) => drawing.Element(Ns.A + "graphic")?.Element(Ns.A + "graphicData")?.Element(Pic + "pic") != null;
+
+    /// <summary>A drawing beside the text as one in the line, with nothing kept free around it.</summary>
+    public static XElement InLine(XElement drawing) => new(Wp + "inline", new XAttribute("distT", 0), new XAttribute("distB", 0), new XAttribute("distL", 0), new XAttribute("distR", 0),
+        drawing.Elements().Where(e => e.Name.LocalName is "extent" or "effectExtent" or "docPr" or "cNvGraphicFramePr" or "graphic"));
 
     /// <summary>Whether an inline drawing is turned by 45 degrees up to 135, or 225 up to 315.</summary>
     public static bool TurnedAcross(XElement drawing)

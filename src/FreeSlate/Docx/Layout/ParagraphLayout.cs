@@ -1043,6 +1043,7 @@ public sealed class ParagraphLayout(DocumentContext context, RunStyles styles)
     public List<Line> Layout(ParagraphBlock paragraph, double width, TextSettings settings, PageFields? fields = null, Func<LineSlot, LineRoom>? room = null,
         int from = 0, bool unhyphenated = false)
     {
+        Grow(paragraph.Content, settings, fields);
         var outer = this.settings;
         this.settings = settings;
         try
@@ -1078,6 +1079,45 @@ public sealed class ParagraphLayout(DocumentContext context, RunStyles styles)
             if (own.Count > 0)
                 own[^1] = own[^1].Copy();
             return own;
+        }
+    }
+
+    /// <summary>What lays out the text of the boxes in the lines (see Grow), one for each box within another.</summary>
+    readonly List<TableLayout> boxLayouts = [];
+    int boxesDeep;
+
+    /// <summary>
+    /// The text boxes in a paragraph's lines that resize to their text (a:spAutoFit) or do not wrap: the line gives them the
+    /// room they have with their text, whether they were saved higher or lower (measured with probes in modes 14 and 15: a box
+    /// of one line saved 90 pt high takes 21 pt, one of five lines saved 20 pt high 76 pt, one that does not wrap saved 240 pt
+    /// wide 56 pt, the lines below following each).
+    /// </summary>
+    void Grow(List<Inline> content, TextSettings settings, PageFields? fields)
+    {
+        foreach (var inline in content)
+        {
+            if (inline is FieldInline { Cached: { Count: > 0 } cached })
+                Grow(cached, settings, fields);
+            if (inline is not DrawingInline { Text: { Count: > 0 } text } drawing || Drawings.InlineSwapped(drawing.Drawing)
+                || drawing.Drawing.Element(Ns.A + "graphic")?.Element(Ns.A + "graphicData")?.Element(Drawings.Wps + "wsp") is not { } shape
+                || shape.Element(Drawings.Wps + "bodyPr") is not { } body || body.Element(Ns.A + "spAutoFit") == null && (string?)body.Attribute("wrap") != "none"
+                || (string?)body.Element(Ns.A + "prstTxWarp")?.Attribute("prst") is not (null or "textNoShape"))
+                continue;
+            var (width, height) = Drawings.Extent(drawing.Drawing);
+            if (boxLayouts.Count == boxesDeep)
+                boxLayouts.Add(new TableLayout(context, this));
+            boxesDeep++;
+            try
+            {
+                var own = settings with { InCell = false, Vertical = false, TurnEastAsian = false, Unaligned = false, AlignIn = null, Background = null, ColumnWidth = null, PushedSpace = 0, BreakUnseen = null };
+                var fitted = TextBoxLayout.FitToText(new PlacedDrawing(drawing.Drawing, drawing.Part, 0, 0, width, height), text, body, shape, fields ?? new PageFields(1, "decimal", 0, 0),
+                    boxLayouts[boxesDeep - 1], own, context.Theme);
+                drawing.Grown = (fitted.Width, fitted.Height);
+            }
+            finally
+            {
+                boxesDeep--;
+            }
         }
     }
 
@@ -1412,6 +1452,19 @@ public sealed class ParagraphLayout(DocumentContext context, RunStyles styles)
             while (i < text.Length)
             {
                 var c = text[i];
+                // A line break beside a floating object goes on in the line's next segment, on the object's other side (measured
+                // with probes: "Line 7" and a break left of a picture, "Line 8 of" right of it on the same line, "the paragraph"
+                // on the next).
+                if (c == '\n' && segment + 1 < segments.Count && !clears.ContainsKey(i))
+                {
+                    segment++;
+                    i++;
+                    jumps[i] = segments[segment].Start;
+                    x = segments[segment].Start;
+                    limit = segments[segment].End;
+                    (end, lastFit) = (i, i);
+                    continue;
+                }
                 if (c is '\n' or '\f' or '\v')
                 {
                     end = i + 1;
@@ -1874,6 +1927,8 @@ public sealed class ParagraphLayout(DocumentContext context, RunStyles styles)
     public (double Min, double Max) Widths(ParagraphBlock paragraph, TextSettings settings, PageFields? fields = null, bool pictures = false, bool empty = true,
         bool deleted = false)
     {
+        if (pictures)
+            Grow(paragraph.Content, settings, fields);
         var outer = this.settings;
         this.settings = settings;
         try

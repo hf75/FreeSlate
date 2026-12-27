@@ -13,22 +13,23 @@ public sealed record BoxText(List<PlacedLine> Lines, List<FillRect> Fills, List<
     (double L, double T, double R, double B) Insets)
 {
     /// <summary>
-    /// How far below the shape's top and above its bottom Word cuts the text (see TextBoxLayout.Clip); null where it is not
-    /// cut (shapes other than rectangles).
+    /// How far in from the shape's sides Word cuts the text (see TextBoxLayout.Clip); null where it is not cut.
     /// </summary>
-    public (double Top, double Bottom)? Clip { get; init; }
+    public (double Left, double Top, double Right, double Bottom)? Clip { get; init; }
 
     /// <summary>The light in the scene of the box's body (a:scene3d of wps:bodyPr), which falls on the 3D text in it.</summary>
     internal XElement? Light { get; init; }
 
     /// <summary>
     /// Whether the text's lines or fills reach above or below where Word cuts it in a shape <paramref name="height"/>
-    /// high (see Clip): only such text is cut, a box whose text fits is drawn as it is.
+    /// high (see Clip), or their room beyond its sides: only such text is cut, a box whose text fits is drawn as it is.
     /// </summary>
     public bool Overflows(double height)
     {
-        if (Clip is not (var top, var bottom))
+        if (Clip is not (var left, var top, var right, var bottom))
             return false;
+        if (Insets.L < left - 0.01 || Insets.R < right - 0.01)
+            return true;
         // The cut in the lines' room, which starts at the top inset and the text's offset from it.
         var (from, to) = (top - Insets.T - Offset - 0.01, height - bottom - Insets.T - Offset + 0.01);
         return Lines.Any(p => p.Top < from || p.Top + p.Line.Height > to) || Fills.Any(f => f.Y < from || f.Y + f.Height > to)
@@ -168,6 +169,12 @@ public sealed class TextBoxLayout(DocumentContext context, TableLayout blocks, D
     /// <summary>The fitting of <see cref="Fitted"/>, which the paginator applies too before text wraps around the box.</summary>
     /// <param name="settings">The settings the box's text is laid out under (see TextSettings).</param>
     public static PlacedDrawing FitToText(PlacedDrawing drawing, List<Block> text, XElement body, XElement? shape, PageBox page, TableLayout blocks,
+        TextSettings settings, Drawing.Theme? theme) =>
+        FitToText(drawing, text, body, shape, new PageFields(page.DisplayNumber, page.Section.PageNumberFormat, 0, 0) { Chapter = page.ChapterPrefix }, blocks, settings, theme);
+
+    /// <summary>The same for a box whose page is not known yet: one in a line that is being laid out.</summary>
+    /// <param name="fields">What the page's fields in the box say.</param>
+    public static PlacedDrawing FitToText(PlacedDrawing drawing, List<Block> text, XElement body, XElement? shape, PageFields fields, TableLayout blocks,
         TextSettings settings, Drawing.Theme? theme)
     {
         // Once: insets that grow with the shape are those of the size it had (see FitToTextIn). A shape on its side keeps
@@ -175,10 +182,10 @@ public sealed class TextBoxLayout(DocumentContext context, TableLayout blocks, D
         if (drawing.FittedToText || Drawings.OnItsSide(shape, body))
             return drawing;
         // As the box lays its text out (see TextBox): its whole width, not whole cells of the character grid.
-        return FitToTextIn(drawing, text, body, shape, page, blocks, settings with { GridCell = null }, theme) with { FittedToText = true };
+        return FitToTextIn(drawing, text, body, shape, fields, blocks, settings with { GridCell = null }, theme) with { FittedToText = true };
     }
 
-    static PlacedDrawing FitToTextIn(PlacedDrawing drawing, List<Block> text, XElement body, XElement? shape, PageBox page, TableLayout blocks,
+    static PlacedDrawing FitToTextIn(PlacedDrawing drawing, List<Block> text, XElement body, XElement? shape, PageFields fields, TableLayout blocks,
         TextSettings settings, Drawing.Theme? theme)
     {
         var autofit = body.Element(Ns.A + "spAutoFit") != null;
@@ -189,18 +196,16 @@ public sealed class TextBoxLayout(DocumentContext context, TableLayout blocks, D
         if (Vertical(body) && autofit)
         {
             var (vl, vt, vr, vb) = Insets(body, shape, drawing.Width, drawing.Height, theme);
-            var verticalFields = new PageFields(page.DisplayNumber, page.Section.PageNumberFormat, 0, 0) { Chapter = page.ChapterPrefix };
             // Laid out with vertical lines, as the box draws them (docx/external/libreoffice/core-layout/
             // textbox-autogrow-vertical: twelve lines of the vertical pitch).
             var vert = (string?)body.Attribute("vert");
-            var (_, _, _, thickness) = blocks.Blocks(text, Math.Max(1, drawing.Height - vt - vb), settings, verticalFields,
+            var (_, _, _, thickness) = blocks.Blocks(text, Math.Max(1, drawing.Height - vt - vb), settings, fields,
                 direction: (true, vert is "eaVert" or "mongolianVert" or "wordArtVert" or "wordArtVertRtl"));
             return drawing with { Width = thickness + vl + vr };
         }
         if (!autofit && !unwrapped || Vertical(body))
             return drawing;
         var (l, t, r, b) = Insets(body, shape, drawing.Width, drawing.Height, theme);
-        var fields = new PageFields(page.DisplayNumber, page.Section.PageNumberFormat, 0, 0) { Chapter = page.ChapterPrefix };
         // Lines measured where they begin: a right aligned line's length is its text's, not its place in the unwrapped
         // width (docx/external/libreoffice/extras-ooxmlexport/testWordArtWithinDraingtool: WordArt right aligned in a
         // box that does not wrap stood 100,000 pt to the right).
@@ -342,7 +347,7 @@ public sealed class TextBoxLayout(DocumentContext context, TableLayout blocks, D
         }
         return new BoxText(lines, fills, strokes, offset, vert, (l, t, r, b))
         {
-            Clip = Clip(body, shape),
+            Clip = Clip(body, shape, w, h),
             Light = body?.Element(Ns.A + "scene3d")?.Element(Ns.A + "lightRig"),
         };
     }
@@ -355,15 +360,17 @@ public sealed class TextBoxLayout(DocumentContext context, TableLayout blocks, D
     /// linked chain shows the one line that fits of three; tbc-lines-12 and -15, a clip rectangle in the PDF around
     /// every box's text, also its first line where that alone is taller than the box, a table's rows, a group's box, a
     /// VML box and a box in the header, in compatibility modes 12 and 15; LibreOffice's multiple-group-shapes: "Fly2"
-    /// its descender short). Only rectangles: other shapes' text areas are not measured.
+    /// its descender short). In other shapes at the text rectangle of their geometry, across it all (measured with probes:
+    /// ellipses, rounded rectangles, triangles and outlines of their own, also with insets below zero, whose text begins beyond
+    /// the rectangle and is cut there too).
     /// </summary>
-    static (double Top, double Bottom)? Clip(XElement? body, XElement? shape)
+    static (double Left, double Top, double Right, double Bottom)? Clip(XElement? body, XElement? shape, double width, double height)
     {
-        if ((string?)shape?.Element(Drawings.Wps + "spPr")?.Element(Ns.A + "prstGeom")?.Attribute("prst") is not (null or "rect") || Drawings.OnItsSide(shape, body)
-            || shape?.Element(Drawings.Wps + "spPr")?.Element(Ns.A + "custGeom") != null)
+        if (Drawings.OnItsSide(shape, body))
             return null;
-        double Inset(string name, double fallback) => double.TryParse((string?)body?.Attribute(name), NumberStyles.Float, CultureInfo.InvariantCulture, out var v) ? v / 12700 : fallback;
-        return (Inset("tIns", 3.6), Inset("bIns", 3.6));
+        double Inset(string name, double fallback) => Math.Max(0, double.TryParse((string?)body?.Attribute(name), NumberStyles.Float, CultureInfo.InvariantCulture, out var v) ? v / 12700 : fallback);
+        var (left, top, right, bottom) = shape != null ? Drawings.ShapeTextRect(shape, width, height) : default;
+        return (left, top + Inset("tIns", 3.6), right, bottom + Inset("bIns", 3.6));
     }
 
     /// <summary>
