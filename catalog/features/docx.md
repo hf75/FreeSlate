@@ -2501,7 +2501,7 @@ The content type behind a:blip/@r:embed.
 
 `picture.model3d` · P2 · difficulty 1 · done
 
-**Rendering:** Shared DrawingML renderer, as pptx `picture.model3d` (done).
+**Rendering:** Shared DrawingML renderer, as pptx `picture.model3d` (done). Programs add models in a line with WordDocument.InsertModel, turn and reset them with SetModel and ResetModel.
 
 **Office behaviour:** Word drawings reach the renderer shared with PowerPoint as their PresentationML counterparts (wps:wsp as p:sp, pic:pic as p:pic, wpg as p:grpSp, charts and diagrams as p:graphicFrame) with the document's theme and w:clrSchemeMapping; drawn as pptx picture.model3d (done). 3D models with their poster picture.
 

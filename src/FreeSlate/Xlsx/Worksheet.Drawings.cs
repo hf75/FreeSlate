@@ -129,6 +129,35 @@ public sealed partial class Worksheet
         return AddPicture(picture, range.IsSingleCell ? (area.X, area.Y, (long)Math.Round(w * EmuPerPoint), (long)Math.Round(h * EmuPerPoint)) : area);
     }
 
+    /// <summary>
+    /// Puts a 3D model on the sheet, at a place in points: <see cref="SheetDrawing.Model3D"/> tells how it stands, and turns it.
+    /// </summary>
+    /// <param name="model">A binary glTF 2.0 file (.glb).</param>
+    /// <param name="width">The frame's width; without it as Excel makes it, or as goes with the height given.</param>
+    /// <param name="pose">How it stands (see <see cref="ModelConverter.Pose"/>); without it seen from the front.</param>
+    /// <exception cref="ArgumentException">The bytes are no model file, or have nothing to see.</exception>
+    public SheetDrawing AddModel(byte[] model, double left, double top, double? width = null, double? height = null, ModelPose? pose = null)
+    {
+        // Excel's own size: the room a new model may fill is three inches.
+        var stands = Models.StandingModel.New(model, Models.ModelMarkup.ExcelRoom);
+        if (pose != null)
+            stands.Set(pose);
+        if (width != null || height != null)
+            stands.Size(width * EmuPerPoint, height * EmuPerPoint);
+        return AddModel(model, stands, left, top);
+    }
+
+    internal SheetDrawing AddModel(byte[] model, Models.StandingModel stands, double left, double top)
+    {
+        var (x, y, w, h) = Points(left, top, stands.View.Frame.Width / EmuPerPoint, stands.View.Frame.Height / EmuPerPoint);
+        return AddObject((x, y, w, h), null, ObjectNames.Model(Workbook.Culture), (part, id, name) =>
+        {
+            var package = Workbook.Package;
+            var link = SheetParts.Add(package, part, SheetParts.Free(package, "/xl/media/model3d", ".glb"), model, Models.ModelMarkup.Relationship, Models.ModelMarkup.ContentType);
+            return Models.ModelMarkup.OnSheet(id, name, stands.View, link, DrawingMarkup.AddPicture(package, part, stands.Picture()), stands.Length, x, y);
+        });
+    }
+
     /// <summary>A picture's own size in points, at 96 pixels an inch.</summary>
     internal static (double Width, double Height) PictureSize(byte[] picture)
     {

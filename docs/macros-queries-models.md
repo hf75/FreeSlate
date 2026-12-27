@@ -390,7 +390,7 @@ Excel was asked 98,000 questions about the macro language, the dialogs, its obje
 
 ## What is missing
 
-- Macros: `Shapes.AddSmartArt`, `Shapes.Add3DModel`, `PivotTable.Format` with the reports of Excel 2003, permissions and
+- Macros: `Shapes.AddSmartArt`, `PivotTable.Format` with the reports of Excel 2003, permissions and
   research, new documents of other programs. XML of one's own is not checked against schemas.
 - Charts in macros: where titles, legends and plots stand is reckoned and can lie a point or two beside Excel's.
 - Macro sheets: `CALL`, `REGISTER`, DDE, files opened by `FOPEN`, mail, printing and the editions of the Macintosh are always

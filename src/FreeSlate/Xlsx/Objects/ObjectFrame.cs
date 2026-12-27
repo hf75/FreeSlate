@@ -37,9 +37,28 @@ readonly record struct ObjectFrame(double X, double Y, double Width, double Heig
     }
 
     /// <summary>The element that has an object's place, size and turning; null for one that has none.</summary>
-    public static XElement? Transform(XElement shape) => shape.Name.LocalName is "graphicFrame" or "contentPart"
+    public static XElement? Transform(XElement shape) => Model(shape) != null && DrawingInk.Older(shape) is { } picture ? Transform(picture)
+        : shape.Name.LocalName is "graphicFrame" or "contentPart"
         ? shape.Elements().FirstOrDefault(e => e.Name.LocalName == "xfrm")
         : shape.Elements().FirstOrDefault(e => e.Name.LocalName is "spPr" or "grpSpPr")?.Element(A + "xfrm");
+
+    /// <summary>The 3D model a frame shows; null for others. Its picture for programs that know no models says where it is (measured: the frame itself says it in groups only).</summary>
+    public static XElement? Model(XElement shape) => shape.Name.LocalName == "graphicFrame"
+        ? shape.Elements().LastOrDefault(e => e.Name.LocalName == "graphic")?.Elements().FirstOrDefault()?.Elements().FirstOrDefault(e => e.Name.LocalName == "model3d") : null;
+
+    /// <summary>Has a 3D model say of its size and its turn in the plane what its picture says.</summary>
+    public static void Settle(XElement shape)
+    {
+        if (Model(shape) is not { } model || Transform(shape) is not { } said || model.Elements().FirstOrDefault(e => e.Name.LocalName == "spPr")?.Element(A + "xfrm") is not { } own)
+            return;
+        own.ReplaceAttributes(said.Attributes());
+        own.Element(A + "ext")?.ReplaceAttributes(said.Element(A + "ext")?.Attributes());
+        if (shape.Elements().FirstOrDefault(e => e.Name.LocalName == "xfrm") is not { } frame)
+            return;
+        var member = shape.Ancestors().Any(e => e.Name.LocalName == "grpSp");
+        frame.ReplaceAttributes(member ? said.Attributes() : null);
+        frame.ReplaceNodes(member ? said.Elements() : [new XElement(A + "off", new XAttribute("x", 0), new XAttribute("y", 0)), new XElement(A + "ext", new XAttribute("cx", 0), new XAttribute("cy", 0))]);
+    }
 
     static double Number(XElement? element, string name) => SheetSections.Number(element, name) is { } value && double.IsFinite(value) ? value : 0;
 
@@ -165,5 +184,6 @@ readonly record struct ObjectFrame(double X, double Y, double Width, double Heig
         transform.AddFirst(new XElement(A + "off", new XAttribute("x", Emu(X)), new XAttribute("y", Emu(Y))), new XElement(A + "ext", new XAttribute("cx", Emu(Width)), new XAttribute("cy", Emu(Height))),
             shape.Name.LocalName != "grpSp" ? null : (space ?? had) is var (x, y, width, height)
                 ? new object[] { new XElement(A + "chOff", new XAttribute("x", Emu(x)), new XAttribute("y", Emu(y))), new XElement(A + "chExt", new XAttribute("cx", Emu(width)), new XAttribute("cy", Emu(height))) } : null);
+        Settle(shape);
     }
 }

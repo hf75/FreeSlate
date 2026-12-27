@@ -271,6 +271,16 @@ desk.Leave();
 Console.WriteLine($"{order["A1"]} {order["A2"]}");            // TRUE With love
 ```
 
+`AddModel` puts a 3D model (a binary glTF 2.0 file) on a sheet. Its `Pose` turns it and moves its camera, and its frame
+goes with it as in Excel: as large as the model shows, or a window on it once the camera was moved or `AutoFit` is off.
+
+```csharp
+var chair = order.AddModel(File.ReadAllBytes("chair.glb"), 320, 20);
+chair.Model3D!.Pose = chair.Model3D.Pose with { RotationX = 20, RotationY = 35 };
+chair.Model3D.Pose = chair.Model3D.Pose.Turned('Z', 10);      // about its own axis
+File.WriteAllBytes("chair.png", chair.Picture!);              // what programs show that know no models
+```
+
 Notes are boxes beside their cells. `SetNote` writes one, `NoteBox` places and dresses it: all outlines of Excel's older
 shapes, fills, lines, shadows, margins, turned text. They show when the mouse is over their cell, or always (`Drawn`).
 
@@ -604,7 +614,7 @@ What a file has of all this is kept in it, unless something else is said.
 - Charts: maps whose borders are not in the file; pictures of cells inside a chart. Labels of the
   newer kinds have no texts, places and sizes of their own, as in Excel. Shapes inside a chart are not written into `.ods`
   files, and Excel may show those of an `.xls` file up to 5 points off.
-- Objects: making 3-D models and the documents of other programs. ActiveX controls that are not Microsoft's own are shown
+- Objects: making the documents of other programs. ActiveX controls that are not Microsoft's own are shown
   by their pictures. In the window the wheel and the right button do nothing in a control.
 - Pivot tables: what-if analysis on OLAP servers, member properties, the table formats of Excel 2003.
 - Services: Microsoft's own (stocks, geography, translation, Copilot, Python) answer only through the program around the

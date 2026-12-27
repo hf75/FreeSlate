@@ -1,4 +1,5 @@
 using System.Xml.Linq;
+using FreeSlate.Models;
 using FreeSlate.Opc;
 using FreeSlate.Xlsx;
 using FreeSlate.Xlsx.Objects;
@@ -162,14 +163,13 @@ sealed partial class OdfPresentation
         }
     }
 
+    /// <summary>A scene in three dimensions as a model that can be turned as it can in its own program.</summary>
     IEnumerable<XElement> Scene(XElement scene, Sheet sheet, XElement? click)
     {
         var place = OdfPlace.Of(scene);
-        if (OdfScene.Picture(scene, place.Width, place.Height, shape => LookOf(shape, sheet.Master), Paint(sheet)) is not { } picture)
+        if (OdfScene.Body(scene, place.Width, place.Height, shape => LookOf(shape, sheet.Master), Paint(sheet)) is not var (file, view, image))
             yield break;
-        yield return new XElement(P + "pic",
-            new XElement(P + "nvPicPr", Named(scene, sheet, "Scene", click), new XElement(P + "cNvPicPr", new XElement(A + "picLocks", new XAttribute("noChangeAspect", 1))), new XElement(P + "nvPr")),
-            new XElement(P + "blipFill", new XElement(A + "blip", new XAttribute(R + "embed", parts.Picture(sheet.Part, picture))), new XElement(A + "stretch", new XElement(A + "fillRect"))),
-            new XElement(P + "spPr", place.Transform(), Preset("rect")));
+        var (model, picture) = (parts.Relate(sheet.Part, ModelMarkup.Relationship, parts.Media(file, "model3d", "glb", ModelMarkup.ContentType)), parts.Picture(sheet.Part, image));
+        yield return ModelMarkup.OnSlide(Named(scene, sheet, "Scene", click), place.Transform(), ModelMarkup.Element(view, model, picture), picture);
     }
 }

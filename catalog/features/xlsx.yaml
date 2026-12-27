@@ -3638,7 +3638,11 @@ areas:
         priority: P3
         difficulty: 1
         status: done
-        strategy: Shared DrawingML renderer, as pptx `picture.model3d`.
+        strategy: >-
+          Shared DrawingML renderer, as pptx `picture.model3d`. Programs add models with Worksheet.AddModel and turn
+          them through SheetDrawing.Model3D (its Pose, Reset), macros with Shapes.Add3DModel and Shape.Model3D
+          (questions vbaexcel3/39); turned flat, mirrored and in groups the frame, the model and the picture for older
+          programs say the same. In .xls and .ods the picture stays. Checked by small "models".
 
       - id: picture.sources
         title: Picture sources and formulas
@@ -5132,8 +5136,8 @@ areas:
           ConvertToFormulas; QueryTables, Connections, Queries and RefreshAll; XmlMaps with import and Range.XPath,
           themes, several windows of a workbook. What a macro draws, charts, pivots and queries is one step of the
           history, once that has begun (History.Begin). A member that is not done raises error 445 with its name, and
-          XlsxCheck vba-members counts them. Checked by the questions in questions/vba/vbaexcel3 (36 files, 15,420
-          answers as Excel gives them, 376 otherwise: details, and lines behind one that differs) and small "drawn by
+          XlsxCheck vba-members counts them. Checked by the questions in questions/vba/vbaexcel3 (39 files, 17,550
+          answers as Excel gives them, 368 otherwise: details, and lines behind one that differs) and small "drawn by
           macros". A text file of a query table is read from the files the host has for macros, any other source answers
           through Connections.Sources, and Chart.Export asks the host (IExcelHost.DrawChart). Charts for macros have
           their parts and places (GetChartElement, PointsToPixels, Position), shapes inside, series of mixed kinds, the
@@ -5143,7 +5147,7 @@ areas:
           CreateForecastSheet, publishing as web pages, pictures of headers, document inspectors, signatures as far as
           they are read, merging and purging the history of a shared workbook, OpenXML, theme colors, fonts and effects
           from files, connection files (.odc), DetectRelationships and a sheet in front, a selection and panes for each
-          window are done as well (questions 20 to 37). Missing for macros: SmartArt, 3-D models, documents of other
+          window are done as well (questions 20 to 37). Missing for macros: SmartArt, documents of other
           programs made anew, PivotTable.Format with the reports of old, texts of shapes on the clipboard, and what is
           another program, a service or a device: mail, DDE, signing, rights, SharePoint, the Assistant. The interpreter
           is in src/FreeSlate/Vba (Syntax, Compiling, Runtime), the objects are in src/FreeSlate/Xlsx/Vba. Checked by

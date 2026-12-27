@@ -993,7 +993,24 @@ static partial class TextEdits
                 if (inline is not (DrawingInline or AnchorInline) || stretch.Find(inline.Xml) is not { } drawing || !In(drawing, parts)
                     || drawing.Elements().FirstOrDefault(e => e.Name.LocalName is "inline" or "anchor") is not { } own)
                     break;
-                own.ReplaceWith(new XElement(drawn));
+                var made = new XElement(drawn);
+                // A 3D model stands beside its picture (see MarkupCompatibility.AnnotateModels): it is placed like it.
+                var model = made.Descendants(MarkupCompatibility.Annotation + "model3d").Elements().FirstOrDefault();
+                made.DescendantsAndSelf().Attributes().Where(a => a.Name.Namespace == MarkupCompatibility.Annotation).Remove();
+                made.Descendants().Where(e => e.Name.Namespace == MarkupCompatibility.Annotation).ToList().ForEach(e => e.Remove());
+                if (model != null && drawing.Parent is { Name.LocalName: "Fallback", Parent: { } both } && both.Elements(MarkupCompatibility.Mc + "Choice").Descendants(model.Name).FirstOrDefault() is { } stands
+                    && stands.Ancestors().FirstOrDefault(e => e.Name.LocalName is "inline" or "anchor") is { } beside)
+                {
+                    stands.ReplaceWith(new XElement(model));
+                    var placed = new XElement(made);
+                    foreach (var name in (string[])["cNvGraphicFramePr", "graphic"])
+                    {
+                        if (placed.Elements().FirstOrDefault(e => e.Name.LocalName == name) is { } its && beside.Elements().FirstOrDefault(e => e.Name.LocalName == name) is { } kept)
+                            its.ReplaceWith(new XElement(kept));
+                    }
+                    beside.ReplaceWith(placed);
+                }
+                own.ReplaceWith(made);
                 var part = PartOf(drawing, parts);
                 return stretch.Written([(part, [part])]);
             }

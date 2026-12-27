@@ -726,7 +726,7 @@
       gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
       // PowerPoint draws the model only inside its viewport, a square of viewportSz about the frame's center (measured).
       const frame = this.spec.frame, viewport = this.spec.viewport;
-      if (viewport && (viewport < frame.w || viewport < frame.h)) {
+      if (viewport && !this.spec.window && (viewport < frame.w || viewport < frame.h)) {
         const left = Math.max(0, (frame.w - viewport) / 2 / frame.w * width), bottom = Math.max(0, (frame.h - viewport) / 2 / frame.h * height);
         gl.enable(gl.SCISSOR_TEST);
         gl.scissor(Math.round(left), Math.round(bottom), Math.round(width - 2 * left), Math.round(height - 2 * bottom));

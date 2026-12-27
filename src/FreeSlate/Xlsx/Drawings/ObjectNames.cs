@@ -15,6 +15,8 @@ static class ObjectNames
 
     public static string Ink(Culture culture) => German(culture) ? "Freihand" : "Ink";
 
+    public static string Model(Culture culture) => German(culture) ? "3D-Modell" : "3D Model";
+
     public static string Group(Culture culture) => German(culture) ? "Gruppieren" : "Group";
 
     /// <summary>What a control is called: English in every Excel, unlike its text.</summary>

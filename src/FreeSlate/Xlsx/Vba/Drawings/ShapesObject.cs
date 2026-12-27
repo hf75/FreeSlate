@@ -43,7 +43,7 @@ sealed partial class ShapesObject(Worksheet sheet) : SheetPart(sheet)
         t.Method($"AddPicture({PictureFile}) As Shape", (o, a) => new ShapeObject(o.AddPicture(a)));
         t.Method($"AddPicture2({PictureFile}, Compress As MsoPictureCompress) As Shape", (o, a) => new ShapeObject(o.AddPicture(a)));
         t.Refused("AddDiagram, AddCanvas", "is of diagrams and canvases of old, which Excel has no longer");
-        t.Refused("Add3DModel", "models in three dimensions are kept, but not made");
+        t.Method($"Add3DModel(Filename As String, [LinkToFile As MsoTriState = 0], [SaveWithDocument As MsoTriState = -1], [Left As Single = -1], [Top As Single = -1], [Width As Single = -1], [Height As Single = -1]) As Shape", (o, a) => new ShapeObject(o.AddModel(a)));
         t.Refused("AddSmartArt", "SmartArt is kept and shown, but not made");
         DescribeOthers(t);
         t.Inherits(Shared);
@@ -209,6 +209,43 @@ sealed partial class ShapesObject(Worksheet sheet) : SheetPart(sheet)
         if (LookPart.Flag(a[1]))
             made.LinkTo(ExcelApplication.PathOf(a, a[0].ToText()));
         return Sheet.Renumber(made);
+    }
+
+    SheetDrawing AddModel(VbaArguments a)
+    {
+        byte[] file;
+        try
+        {
+            file = Excel.ReadFile(ExcelApplication.PathOf(a, a[0].ToText()));
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException or SecurityException or ArgumentException)
+        {
+            throw ExcelErrors.Failed("The specified file wasn't found.");
+        }
+        if (a.Has(2) && !LookPart.Flag(a[2]))
+            throw ExcelErrors.Failed();
+        double Number(int argument) => a.Has(argument) ? a[argument].ToDouble() : -1;
+        try
+        {
+            var stands = Models.StandingModel.New(file, Models.ModelMarkup.ExcelRoom);
+            var (own, sized) = (stands.View.Frame, Number(5) >= 0 || Number(6) >= 0);
+            // Where one side is given only the other stays as it would be, and the frame is not tied to its proportions (measured).
+            if (sized)
+                stands.Size(Math.Max(1, Number(5) >= 0 ? Number(5) * 12700 : own.Width), Math.Max(1, Number(6) >= 0 ? Number(6) * 12700 : own.Height));
+            var (left, top) = Number(3) >= 0 && Number(4) >= 0 ? (Number(3), Number(4)) : ChartMaking.Middle(Excel, Sheet, stands.View.Frame.Width / 12700, stands.View.Frame.Height / 12700);
+            var made = Sheet.AddModel(file, stands, left, top);
+            if (sized)
+                made.KeepsRatio = false;
+            if (LookPart.Flag(a[1]))
+                made.LinkTo(ExcelApplication.PathOf(a, a[0].ToText()));
+            made = Sheet.Renumber(made);
+            Excel.UnseenModels.Add((Sheet, made.Number));
+            return made;
+        }
+        catch (ArgumentException)
+        {
+            throw ExcelErrors.Failed("The specified file wasn't found.");
+        }
     }
 
     /// <summary>The bytes of a picture's file.</summary>

@@ -31,6 +31,8 @@ public enum DrawingKind
     Slicer,
     /// <summary>A timeline (<see cref="SheetDrawing.Timeline"/>).</summary>
     Timeline,
+    /// <summary>A 3D model (<see cref="SheetDrawing.Model3D"/>).</summary>
+    Model3D,
 }
 
 /// <summary>What becomes of an object when the cells beneath it move or change their size.</summary>
@@ -152,6 +154,7 @@ public sealed partial class SheetDrawing
         "graphicFrame" when Data()?.Attribute("uri")?.Value.Contains("/chart", StringComparison.Ordinal) == true => DrawingKind.Chart,
         "graphicFrame" when SlicerName != null => DrawingKind.Slicer,
         "graphicFrame" when TimelineName != null => DrawingKind.Timeline,
+        "graphicFrame" when ModelPart != null => DrawingKind.Model3D,
         _ => DrawingKind.Other,
     };
 
@@ -335,13 +338,20 @@ public sealed partial class SheetDrawing
         return new XElement(Xdr + name, new XElement(Xdr + "col", Text(marker.Column)), new XElement(Xdr + "colOff", Text(marker.ColumnOffset)), new XElement(Xdr + "row", Text(marker.Row)), new XElement(Xdr + "rowOff", Text(marker.RowOffset)));
     }
 
-    /// <summary>The transform of a picture, a shape, a connector or a group; null for a control and for the frame of a chart, which cannot be turned.</summary>
-    XElement? Transform => Kept != null || Shape.Name.LocalName == "graphicFrame" ? null : ObjectFrame.Transform(Shape);
+    /// <summary>The transform of a picture, a shape, a connector, a 3D model or a group; null for a control and for the frame of a chart, which cannot be turned.</summary>
+    XElement? Transform => Kept != null || Shape.Name.LocalName == "graphicFrame" && ObjectFrame.Model(Shape) == null ? null : ObjectFrame.Transform(Shape);
 
     /// <summary>Whether a turned object lies more across than along: Excel anchors the box it then stands in.</summary>
     static bool Across(double degrees) => ObjectFrame.Lies(degrees);
 
     void Move(long x, long y, long width, long height, double degrees)
+    {
+        var was = ModelElement != null ? Now : default;
+        Lay(x, y, width, height, degrees);
+        Refit(was.Width, was.Height, width, height);
+    }
+
+    void Lay(long x, long y, long width, long height, double degrees)
     {
         if (Home.Canvas is { } canvas)
         {
@@ -373,11 +383,12 @@ public sealed partial class SheetDrawing
             transform.Element(A + "ext")?.ReplaceAttributes(new XAttribute("cx", width), new XAttribute("cy", height));
         }
         // What programs show that do not know the object lies where it does.
-        foreach (var instead in Anchor.Elements().Where(e => e.Name.LocalName == "AlternateContent").Elements().Where(e => e.Name.LocalName == "Fallback").Elements(Xdr + "sp").Elements(Xdr + "spPr").Elements(A + "xfrm"))
+        foreach (var instead in Anchor.Elements().Where(e => e.Name.LocalName == "AlternateContent").Elements().Where(e => e.Name.LocalName == "Fallback").Elements().Where(e => e.Name == Xdr + "sp" || e.Name == Xdr + "pic").Elements(Xdr + "spPr").Elements(A + "xfrm"))
         {
             instead.Element(A + "off")?.ReplaceAttributes(new XAttribute("x", x), new XAttribute("y", y));
             instead.Element(A + "ext")?.ReplaceAttributes(new XAttribute("cx", width), new XAttribute("cy", height));
         }
+        ObjectFrame.Settle(Shape);
         Seat(Across(degrees) ? (x + (width - height) / 2, y + (height - width) / 2, height, width) : (x, y, width, height), Placement);
     }
 
@@ -492,7 +503,7 @@ public sealed partial class SheetDrawing
     /// <summary>Charts and controls cannot be turned, nor can a group with one in it (measured).</summary>
     void Turnable()
     {
-        if (Transform == null || Shape is { Name.LocalName: "grpSp" } group && group.Descendants().Any(e => e.Name.LocalName == "graphicFrame" || SheetObjects.StandsFor(e) > 0))
+        if (Transform == null || Shape is { Name.LocalName: "grpSp" } group && group.Descendants().Any(e => e.Name.LocalName == "graphicFrame" && ObjectFrame.Model(e) == null || SheetObjects.StandsFor(e) > 0))
             throw new InvalidOperationException("This object cannot be turned.");
     }
 

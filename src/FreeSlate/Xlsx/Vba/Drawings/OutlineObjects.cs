@@ -8,7 +8,7 @@ sealed class AdjustmentsObject(ShapeSet shapes) : SheetPart(shapes.Sheet)
 {
     public static readonly VbaType Described = VbaType.Of<AdjustmentsObject>("Adjustments", t =>
     {
-        t.Get("Count As Long", o => o.Shapes.Drawings is [var first, ..] ? first.Adjustments.Count : 0);
+        t.Get("Count As Long", o => o.Shapes.Drawings is not [var first, ..] ? 0 : first.Kind == DrawingKind.Model3D ? throw ExcelErrors.Invalid() : first.Adjustments.Count);
         t.Property("Item(Index As Long) As Single", (o, a) =>
         {
             // One behind the last is error 5, one before the first the number of the system's (measured).

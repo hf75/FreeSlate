@@ -4184,7 +4184,9 @@ areas:
         priority: P2
         difficulty: 1
         status: done
-        strategy: Shared DrawingML renderer, as pptx `picture.model3d` (done).
+        strategy: >-
+          Shared DrawingML renderer, as pptx `picture.model3d` (done). Programs add models in a line with
+          WordDocument.InsertModel, turn and reset them with SetModel and ResetModel.
         office: >-
           Word drawings reach the renderer shared with PowerPoint as their PresentationML counterparts (wps:wsp as
           p:sp, pic:pic as p:pic, wpg as p:grpSp, charts and diagrams as p:graphicFrame) with the document's theme and

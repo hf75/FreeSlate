@@ -147,7 +147,13 @@ public sealed partial class PresentationDocument : IEditableDocument
     /// <exception cref="PasswordException">The presentation needs a password, or the password is wrong.</exception>
     public static PresentationDocument Open(string path, string? password = null, FontLocator? fonts = null, CultureInfo? culture = null,
         bool embeddedFontsFirst = false) =>
-        new(OpcPackage.Open(File.ReadAllBytes(path), password), fonts, culture ?? CultureInfo.CurrentCulture, embeddedFontsFirst);
+        Open(File.ReadAllBytes(path), password, fonts, culture, embeddedFontsFirst);
+
+    /// <summary>Opens a presentation from its bytes, as Open opens a file.</summary>
+    /// <exception cref="PasswordException">The presentation needs a password, or the password is wrong.</exception>
+    public static PresentationDocument Open(byte[] bytes, string? password = null, FontLocator? fonts = null, CultureInfo? culture = null,
+        bool embeddedFontsFirst = false) =>
+        new(OpcPackage.Open(bytes, password), fonts, culture ?? CultureInfo.CurrentCulture, embeddedFontsFirst);
 
     /// <summary>The slides in their order, with their text bodies as the presentation reads now.</summary>
     public IReadOnlyList<DeckSlide> Slides =>
@@ -401,6 +407,12 @@ public sealed partial class PresentationDocument : IEditableDocument
             throw new ArgumentOutOfRangeException(nameof(width), "A shape is placed at a point and is at least empty.");
         var s = SlideOf(slide);
         var read = ShapeOf(s, shape);
+        if (Transform(s, read)?.Element(Ns.A + "ext") is { } size && width > 0 && height > 0 && (size.Long("cx") != Emu(width) || size.Long("cy") != Emu(height)) && Standing(s, shape) != null)
+        {
+            // A 3D model goes with its frame.
+            Remodel(slide, shape, m => m.Size(Emu(width), Emu(height)), (Emu(x), Emu(y)));
+            return;
+        }
         var inherited = Transform(s, read);
         var raw = Parse(s);
         // Each alternative of markup compatibility the shape stands in, placed alike.

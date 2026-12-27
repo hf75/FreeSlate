@@ -198,7 +198,7 @@ abstract class ShapeSet(Worksheet sheet) : SheetPart(sheet)
         t.Get("HasChart As MsoTriState", o => o.Tri(d => d.Kind == DrawingKind.Chart));
         t.Get("Chart As Chart", o => ShapeObject.ChartOf(o.One) ?? throw DrawingErrors.Bad());
         t.Refused("HasDiagram, HasDiagramNode, Diagram, DiagramNode, CanvasItems, CanvasCropLeft, CanvasCropTop, CanvasCropRight, CanvasCropBottom", "is of diagrams and canvases of old, which Excel has no longer");
-        t.Refused("Model3D", "models in three dimensions are kept, but show their picture only");
+        t.Get("Model3D As Model3DFormat", o => new Model3DObject(o));
 
         // What becomes of it.
         t.Method("Delete", o =>

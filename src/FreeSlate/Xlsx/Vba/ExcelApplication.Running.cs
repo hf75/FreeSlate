@@ -215,6 +215,7 @@ public sealed partial class ExcelApplication
         if (--running > 0 || calling != null)
             return;
         KeepControls();
+        UnseenModels.Clear();
         clipping?.Leave();
         foreach (var known in opened.ToArray())
             Settle(known.Book);

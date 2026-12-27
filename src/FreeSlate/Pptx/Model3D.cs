@@ -14,7 +14,7 @@ namespace FreeSlate.Pptx;
 static class Model3D
 {
     public static readonly XNamespace Am3d = "http://schemas.microsoft.com/office/drawing/2017/model3d";
-    static readonly XNamespace A3dAnim = "http://schemas.microsoft.com/office/drawing/2018/animation/model3d";
+    public static readonly XNamespace A3dAnim = "http://schemas.microsoft.com/office/drawing/2018/animation/model3d";
 
     /// <summary>The canvas of a picture that stands for a 3D model (its fallback), or "" for other pictures.</summary>
     public static string Canvas(XElement pic, string part, SlideContext slide)
@@ -63,6 +63,8 @@ static class Model3D
         spec["trans"] = transform;
         // An object viewport has its size; a window viewport is the frame, its field of view across the height.
         spec["viewport"] = model.Element(Am3d + "objViewport").Long("viewportSz") is { } viewport ? viewport : height;
+        if (model.Element(Am3d + "objViewport") == null)
+            spec["window"] = true;
         if (model.Element(Am3d + "ambientLight") is { } ambient)
             spec["ambient"] = new JsonObject
             {
@@ -116,7 +118,7 @@ static class Model3D
     static JsonArray Vector(XElement? element, string x, string y, string z, long[] fallback) =>
         new(element.Long(x) ?? (element == null ? fallback[0] : 0), element.Long(y) ?? (element == null ? fallback[1] : 0), element.Long(z) ?? (element == null ? fallback[2] : 0));
 
-    static double? Ratio(XElement? element) =>
+    public static double? Ratio(XElement? element) =>
         element.Long("n") is { } n && element.Long("d") is { } d && d != 0 ? (double)n / d : null;
 
     /// <summary>A light's color (am3d:clr), linear like PowerPoint's scRGB.</summary>

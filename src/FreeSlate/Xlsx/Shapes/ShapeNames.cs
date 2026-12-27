@@ -16,6 +16,7 @@ static class ShapeNames
     {
         DrawingKind.Chart => ("Diagramm", "Chart"),
         DrawingKind.Picture => ("Grafik", "Picture"),
+        DrawingKind.Model3D => ("3D-Modell", "3D Model"),
         DrawingKind.Group => ("Gruppieren", "Group"),
         DrawingKind.Connector => drawing.Preset switch
         {

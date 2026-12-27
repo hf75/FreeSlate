@@ -6,9 +6,9 @@ using System.Xml.Linq;
 namespace FreeSlate.Odf;
 
 /// <summary>
-/// A scene in three dimensions (dr3d:scene) as a picture: its cubes, spheres, extruded and turned outlines, seen by the
-/// camera and lit by the lights the scene says. Office has nothing alike, so it is kept as it looks. What bodies are
-/// covered with besides a color (pictures, gradients) is their mean color, and edges are not rounded.
+/// A scene in three dimensions (dr3d:scene) as a picture and as a model that can be turned: its cubes, spheres, extruded
+/// and turned outlines, seen by the camera and lit by the lights the scene says. What bodies are covered with besides a
+/// color (pictures, gradients) is their mean color, and edges are not rounded.
 /// </summary>
 sealed partial class OdfScene
 {
@@ -273,8 +273,19 @@ sealed partial class OdfScene
         }
     }
 
-    /// <summary>The faces as the camera sees them, those in front over those behind, in a picture with nothing around them.</summary>
-    byte[]? Draw(double width, double height)
+    /// <summary>What the scene's camera sees: which way each thing lies from it, and the box round all bodies, which fills the scene's room.</summary>
+    /// <param name="Way">A direction as the camera has it: across, up and toward it.</param>
+    /// <param name="Seen">A place as the camera has it.</param>
+    /// <param name="Own">What turns the directions of the scene's bodies.</param>
+    /// <param name="Far">Whether what is far away is smaller.</param>
+    /// <param name="Box">The box in the picture: where it begins and how large it is, down the picture.</param>
+    sealed record Sight(Func<Vector3, Vector3> Way, Func<Vector3, Vector3> Seen, Matrix4x4 Own, bool Far, (float Left, float Top, float Wide, float Tall) Box)
+    {
+        /// <summary>Across, down and how near: the last linear over the picture in both ways of looking.</summary>
+        public Vector3 Flat(Vector3 seen) => Far ? new(seen.X / -seen.Z, seen.Y / seen.Z, 1 / -seen.Z) : new(seen.X, -seen.Y, seen.Z);
+    }
+
+    Sight? Looked()
     {
         // The camera: where it stands, what way is to it and what way is up.
         var eye = Point(scene, "vrp", new(0, 0, 10000));
@@ -291,24 +302,51 @@ sealed partial class OdfScene
         var points = faces.SelectMany(f => f.Outlines).SelectMany(o => o).ToList();
         var (low, high) = (points.Aggregate(Vector3.Min), points.Aggregate(Vector3.Max));
         var corners = Enumerable.Range(0, 8).Select(i => Seen(new((i & 1) == 0 ? low.X : high.X, (i & 2) == 0 ? low.Y : high.Y, (i & 4) == 0 ? low.Z : high.Z))).ToList();
-        var far = (string?)scene.Attribute(OdfNs.Dr3d + "projection") != "parallel" && corners.All(c => c.Z < -1);
-        // Across, down and how near: the last linear over the picture in both ways of looking.
-        Vector3 Flat(Vector3 p) => far ? new(p.X / -p.Z, p.Y / p.Z, 1 / -p.Z) : new(p.X, -p.Y, p.Z);
-        var flat = corners.Select(Flat).ToList();
-        var (left, top, wide, tall) = (flat.Min(c => c.X), flat.Min(c => c.Y), flat.Max(c => c.X) - flat.Min(c => c.X), flat.Max(c => c.Y) - flat.Min(c => c.Y));
-        if (wide <= 0 || tall <= 0 || !float.IsFinite(wide) || !float.IsFinite(tall))
-            return null;
+        var sight = new Sight(Way, Seen, own, (string?)scene.Attribute(OdfNs.Dr3d + "projection") != "parallel" && corners.All(c => c.Z < -1), default);
+        var flat = corners.Select(sight.Flat).ToList();
+        var (left, top) = (flat.Min(c => c.X), flat.Min(c => c.Y));
+        var (wide, tall) = (flat.Max(c => c.X) - left, flat.Max(c => c.Y) - top);
+        return wide <= 0 || tall <= 0 || !float.IsFinite(wide) || !float.IsFinite(tall) ? null : sight with { Box = (left, top, wide, tall) };
+    }
 
+    /// <summary>The light a body throws to the viewer that looks this way, as the camera has it.</summary>
+    Func<Matter, Vector3, Vector3> Lit()
+    {
+        var lights = Lights();
+        var ambient = OdfUnits.Color((string?)scene.Attribute(OdfNs.Dr3d + "ambient-color")) is { } said ? Light(said) : new Vector3(0.4f);
+        return (matter, way) =>
+        {
+            var color = matter.Glow + matter.Color * ambient;
+            foreach (var (direction, light, shines) in lights)
+            {
+                var straight = Vector3.Dot(way, direction);
+                if (straight <= 0)
+                    continue;
+                color += matter.Color * light * straight;
+                // The light a glossy body throws to the viewer.
+                if (shines && 2 * straight * way.Z - direction.Z is > 0 and var gleam)
+                    color += matter.Shine * MathF.Pow(gleam, matter.Shininess);
+            }
+            return Vector3.Clamp(color, Vector3.Zero, Vector3.One);
+        };
+    }
+
+    /// <summary>The faces as the camera sees them, those in front over those behind, in a picture with nothing around them.</summary>
+    byte[]? Draw(double width, double height)
+    {
+        if (Looked() is not { } sight)
+            return null;
+        var (far, own) = (sight.Far, sight.Own);
+        var (left, top, wide, tall) = sight.Box;
         const int Fine = 3;
         var scale = Math.Min(3, 1600 / Math.Max(width, height));
         var (columns, rows) = (Math.Max(1, (int)Math.Round(width * scale)), Math.Max(1, (int)Math.Round(height * scale)));
         var (w, h) = (columns * Fine, rows * Fine);
-        Vector3 Placed(Vector3 seen) => Flat(seen) is var f ? new((f.X - left) / wide * w, (f.Y - top) / tall * h, f.Z) : default;
+        Vector3 Placed(Vector3 seen) => sight.Flat(seen) is var f ? new((f.X - left) / wide * w, (f.Y - top) / tall * h, f.Z) : default;
         var near = new float[w * h];
         Array.Fill(near, float.NegativeInfinity);
         var colors = new Vector4[w * h];
-        var lights = Lights();
-        var ambient = OdfUnits.Color((string?)scene.Attribute(OdfNs.Dr3d + "ambient-color")) is { } said ? Light(said) : new Vector3(0.4f);
+        var lit = Lit();
 
         foreach (var solid in (bool[])[true, false])
         {
@@ -319,7 +357,7 @@ sealed partial class OdfScene
 
         void Paint(Face face)
         {
-            var seen = face.Outlines.Select(o => o.Select(Seen).ToArray()).ToArray();
+            var seen = face.Outlines.Select(o => o.Select(sight.Seen).ToArray()).ToArray();
             var placed = seen.Select(o => o.Select(Placed).ToArray()).ToArray();
             var normal = Normal(seen);
             if (face.Matter.Opacity > 0)
@@ -329,7 +367,7 @@ sealed partial class OdfScene
                 var area = (b.X - a.X) * (c.Y - a.Y) - (c.X - a.X) * (b.Y - a.Y);
                 if (Math.Abs(area) > 1e-6f)
                 {
-                    var directions = face.Normals?.Select(n => Way(Vector3.TransformNormal(n, own))).ToArray();
+                    var directions = face.Normals?.Select(n => sight.Way(Vector3.TransformNormal(n, own))).ToArray();
                     var center = seen[0].Aggregate(Vector3.Zero, (x, y) => x + y) / seen[0].Length;
                     Fill(placed, (x, y, at) =>
                     {
@@ -342,7 +380,7 @@ sealed partial class OdfScene
                         // Faces are lit on the side one sees.
                         if (Vector3.Dot(normal, far ? -center : Vector3.UnitZ) < 0 && directions == null || directions != null && way.Z < 0 && Vector3.Dot(way, far ? -center : Vector3.UnitZ) < 0)
                             way = -way;
-                        Put(at, depth, new(Lit(face.Matter, way), 1), face.Matter.Opacity);
+                        Put(at, depth, new(lit(face.Matter, way), 1), face.Matter.Opacity);
                     });
                 }
             }
@@ -408,22 +446,6 @@ sealed partial class OdfScene
                 if (depth + over >= near[at])
                     Put(at, depth, color, 1);
             });
-        }
-
-        Vector3 Lit(Matter matter, Vector3 way)
-        {
-            var color = matter.Glow + matter.Color * ambient;
-            foreach (var (direction, light, shines) in lights)
-            {
-                var straight = Vector3.Dot(way, direction);
-                if (straight <= 0)
-                    continue;
-                color += matter.Color * light * straight;
-                // The light a glossy body throws to the viewer.
-                if (shines && 2 * straight * way.Z - direction.Z is > 0 and var gleam)
-                    color += matter.Shine * MathF.Pow(gleam, matter.Shininess);
-            }
-            return Vector3.Clamp(color, Vector3.Zero, Vector3.One);
         }
 
         byte[] Shrunk()

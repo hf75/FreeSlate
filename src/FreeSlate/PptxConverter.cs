@@ -77,7 +77,7 @@ public static class PptxConverter
     static readonly Lazy<string> Player = new(() => Script("player.js"));
 
     /// <summary>The glTF reader and WebGL renderer of 3D models (catalog: picture.model3d), in documents that have one.</summary>
-    static readonly Lazy<string> Models = new(() => Script("model3d.js"));
+    internal static readonly Lazy<string> Models = new(() => Script("model3d.js"));
 
     static string Script(string name)
     {

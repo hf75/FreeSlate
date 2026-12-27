@@ -178,7 +178,14 @@ public sealed partial class WordDocument
         if (DrawingAt(p, offset) is not { } own)
             throw new NotSupportedException("No drawing stands at that place.");
         var drawn = Drawn(own, format, () => WhereItStands(paragraph, offset));
-        Change(top, top, (stretch, _) => TextEdits.Redraw(stretch, p, offset, drawn));
+        // A 3D model goes with its frame.
+        Dictionary<string, byte[]?>? changes = null;
+        if ((format.Width != null || format.Height != null) && Drawings.Extent(drawn) is var (width, height) && (width, height) != Drawings.Extent(own) && ModelIn(own, PartOf(top)) is var (_, stands))
+        {
+            stands.Size(width * Units.EmuPerPoint, height * Units.EmuPerPoint);
+            Show(drawn, stands, top, changes = new Dictionary<string, byte[]?>(StringComparer.OrdinalIgnoreCase));
+        }
+        Change(top, top, (stretch, _) => TextEdits.Redraw(stretch, p, offset, drawn), changes: changes);
     }
 
     /// <summary>

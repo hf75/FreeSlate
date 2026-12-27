@@ -72,7 +72,7 @@ sealed partial class OdsWriter
         switch (drawing.Kind)
         {
             // Of what only another program can draw the picture that is kept of it goes along.
-            case DrawingKind.Picture or DrawingKind.Embedded or DrawingKind.ActiveX or DrawingKind.Ink:
+            case DrawingKind.Picture or DrawingKind.Embedded or DrawingKind.ActiveX or DrawingKind.Ink or DrawingKind.Model3D:
                 {
                     if (drawing.Picture is not { Length: > 8 } bytes)
                         return;

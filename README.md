@@ -94,7 +94,8 @@ fonts' hinting, FreeSlate draws glyph outlines; the lines and glyphs stand where
   rendering would differ, embedded fonts (including Embedded OpenType with MicroType Express compression), WordArt
   warps and 3D text, equations (OMML).
 - **Pictures and media**: PNG, JPEG, GIF, BMP, WebP, SVG, TIFF, JPEG XR, EMF, EMF+ and WMF (with an own metafile
-  player), cropping, recoloring and picture effects, audio, video and online video, 3D models (glTF), ink.
+  player), cropping, recoloring and picture effects, audio, video and online video, 3D models (glTF) that can be added
+  and turned, ink.
 - **Tables**: the built-in table styles (custom ones drawn as PowerPoint draws them), merged cells, borders and
   diagonals.
 - **Charts**: bar, column, line, area, pie and doughnut, scatter and bubble, radar, stock and surface charts, their
@@ -365,6 +366,19 @@ a group scales its shapes), takes shapes away with their animations and adds tex
 of their notes, charts and diagrams), adds them from layouts, moves them and takes them away (with their sections,
 custom shows and the links to them), undoes and redoes each change, and keeps the paragraphs' ids. A change is made in the XML of its slide, which is read and drawn again; the slides it draws
 (`Scenes`) know where each character stands, as Word documents' pages do.
+
+3D models (binary glTF 2.0 files) are added, turned and seen from elsewhere in all three kinds of documents; their frames
+follow them as in Office, and the picture older programs show is drawn anew each time.
+
+```csharp
+var chair = File.ReadAllBytes("chair.glb");
+var model = deck.AddModel(deck.Slides[0].Id, chair, x: 40, y: 120, width: 300);
+var pose = deck.ModelOf(deck.Slides[0].Id, model)!;
+deck.SetModel(deck.Slides[0].Id, model, pose with { RotationX = 20, RotationY = 35 });
+using var report = WordDocument.Open("report.docx");
+report.InsertModel(report.Beginning!.Value, 0, chair);                     // in the line, before its first character
+File.WriteAllBytes("chair.png", ModelConverter.ToPng(chair, 800, 600));    // a model on its own
+```
 
 ### Working with workbooks
 

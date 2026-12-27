@@ -134,11 +134,12 @@ public sealed partial class SheetDrawing
 
     /// <summary>Gives a shape another outline, by the name files give it; its numbers are those the new one begins with.</summary>
     /// <summary>Whether a picture says which file outside it was taken from and follows.</summary>
-    internal bool IsLinked => Kind == DrawingKind.Picture && Shape.Descendants(A + "blip").FirstOrDefault()?.Attribute(XName.Get("link", RangeEditor.RelationshipsNamespace)) != null;
+    internal bool IsLinked => ModelElement?.Attribute(XName.Get("link", RangeEditor.RelationshipsNamespace)) != null || Kind == DrawingKind.Picture && Shape.Descendants(A + "blip").FirstOrDefault()?.Attribute(XName.Get("link", RangeEditor.RelationshipsNamespace)) != null;
 
     /// <summary>Notes with a picture the file it was taken from, beside the bytes that are in the workbook.</summary>
     internal void LinkTo(string path) => Change(() =>
     {
+        ModelElement?.SetAttributeValue(XName.Get("link", RangeEditor.RelationshipsNamespace), RangeEditor.AddRelationship(Home.Workbook.Package, part, Models.ModelMarkup.Relationship, "file:///" + path, external: true));
         if (Shape.Descendants(A + "blip").FirstOrDefault() is { } blip)
         {
             blip.SetAttributeValue(XName.Get("link", RangeEditor.RelationshipsNamespace),

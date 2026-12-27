@@ -65,6 +65,7 @@ sealed partial class ShapeObject(SheetDrawing drawing) : ShapeSet(drawing.Home)
         DrawingKind.ActiveX => 12,
         DrawingKind.Embedded => drawing.Embedded?.IsLinked == true ? 10 : 7,
         DrawingKind.Ink => 22,
+        DrawingKind.Model3D => drawing.IsLinked ? 31 : 30,
         _ => drawing.IsSmartArt ? 24 : drawing.IsSlicer ? 25 : 1,
     };
 

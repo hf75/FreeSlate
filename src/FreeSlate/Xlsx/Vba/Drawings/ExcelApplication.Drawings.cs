@@ -9,6 +9,12 @@ public sealed partial class ExcelApplication
     /// <summary>The look Shape.PickUp took, for Shape.Apply.</summary>
     internal ShapeModel? PickedUp { get; set; }
 
+    /// <summary>
+    /// The 3D models macros put on sheets since the user last saw them: Excel has not drawn them yet, and turns them for the
+    /// first time within the frame they have (measured: vbaexcel3/39-models); after that their frames follow them.
+    /// </summary>
+    internal HashSet<(Worksheet Sheet, int Number)> UnseenModels { get; } = [];
+
     /// <summary>Selects objects on the sheet in front: Selection is one of the old drawing objects then, or all of them together.</summary>
     /// <param name="sheet">The sheet, or what the shapes in a chart stand on.</param>
     /// <param name="drawings">The objects.</param>

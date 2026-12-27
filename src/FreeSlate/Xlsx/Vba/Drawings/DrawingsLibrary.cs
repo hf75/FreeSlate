@@ -25,6 +25,7 @@ static partial class ExcelLibrary
         l.Add(AdjustmentsObject.Described);
         l.Add(ConnectorObject.Described);
         l.Add(CalloutObject.Described);
+        l.Add(Model3DObject.Described);
         l.Add(PictureFormatObject.Described);
         l.Add(TextEffectObject.Described);
         l.Add(ColorObject.Described);
@@ -49,7 +50,7 @@ static partial class OfficeLibrary
         {
             ColorObject.Described, FillObject.Described, LineObject.Described, ShadowObject.Described, DepthObject.Described, TextFrame2Object.Described, AdjustmentsObject.Described, CalloutObject.Described,
             ConnectorObject.Described, FreeformBuilderObject.Described, GroupShapesObject.Described, PictureFormatObject.Described, ShapeObject.Described, ShapeNodeObject.Described, ShapeNodesObject.Described,
-            ShapeRangeObject.Described, ShapesObject.Described, TextEffectObject.Described,
+            ShapeRangeObject.Described, ShapesObject.Described, TextEffectObject.Described, Model3DObject.Described,
         })
         {
             type.Library = ExcelLibrary.Library;

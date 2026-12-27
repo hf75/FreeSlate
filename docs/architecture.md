@@ -17,7 +17,9 @@ The renderers do not write this HTML themselves: they lay out each slide and pag
 `Rendering/HtmlScene` writes.
 
 Two scripts are embedded: `Resources/player.js`, the slide show player (transitions, animations, media, hyperlinks,
-zoom, presenter view), and, in documents with 3D models, `Resources/model3d.js`, a glTF reader and WebGL2 renderer.
+zoom, presenter view), and, in documents with 3D models, `Resources/model3d.js`, a glTF reader and WebGL2 renderer, which
+draws them while the show animates them. `Models/` is the same renderer in C#: it draws the pictures documents keep of
+their models and frames them (`StandingModel`).
 Fonts the browser cannot find by name (fonts embedded in the presentation, Office cloud fonts) are embedded as
 `@font-face` data.
 
