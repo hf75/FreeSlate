@@ -1,0 +1,936 @@
+using System.Globalization;
+using System.Xml.Linq;
+using FreeSlate.Docx;
+using FreeSlate.Drawing;
+using FreeSlate.Drawing.Geometry;
+using FreeSlate.Models;
+
+namespace FreeSlate.Odf;
+
+/// <summary>What stands beside the text or in its lines: frames of text, pictures, shapes, charts, formulas, objects.</summary>
+sealed partial class OdfWords
+{
+    static readonly XNamespace P = Ns.P, Wp = Drawings.Wp, Wps = Drawings.Wps, Wpg = Drawings.Wpg, Pic = Drawings.Pic, Mc = Opc.MarkupCompatibility.Mc;
+
+    const string ShapeUri = "http://schemas.microsoft.com/office/word/2010/wordprocessingShape", GroupUri = "http://schemas.microsoft.com/office/word/2010/wordprocessingGroup", PictureUri = "http://schemas.openxmlformats.org/drawingml/2006/picture";
+
+    /// <summary>Where a drawing stands beside the text, measured from what, in points; or how it is aligned there.</summary>
+    sealed record Standing(string FromAcross, double Across, string? AlignedAcross, string FromDown, double Down, string? AlignedDown)
+    {
+        public bool Behind { get; init; }
+        public XElement? Wrap { get; init; }
+
+        /// <summary>How far the text keeps from it: left, top, right, bottom.</summary>
+        public (double Left, double Top, double Right, double Bottom) Room { get; init; }
+        public long Order { get; init; }
+        public bool Overlaps { get; init; } = true;
+        public bool Cell { get; init; } = true;
+    }
+
+    /// <summary>
+    /// A shape or box that stands in the text of a frame: Word's boxes hold only pictures, and these in their lines (it stops at
+    /// anything else), so it becomes the box's neighbour in a group.
+    /// </summary>
+    /// <param name="Shape">The shape as a group has it, its left and top those within the text of the frame.</param>
+    /// <param name="OfFrame">Whether they are those within the frame itself, with its lines and paddings.</param>
+    sealed record Lifted(XElement Shape, bool Behind, bool OfFrame = false);
+
+    /// <summary>Such a shape before it has its place there.</summary>
+    /// <param name="Below">How far the text keeps from it below.</param>
+    sealed record Floater(XElement Shape, double Width, double Height, double Below, Standing? Stands);
+
+    /// <summary>A drawing as one of a group.</summary>
+    static XElement Neighbour(XElement graphic, XElement named, double width, double height)
+    {
+        var content = graphic.Element(A + "graphicData")!.Elements().First();
+        XElement Name(XName name) => new(name, named.Attributes(), named.Elements());
+        if (content.Name == Pic + "pic")
+            return content;
+        if (content.Name == Wps + "wsp")
+        {
+            content.AddFirst(Name(Wps + "cNvPr"));
+            return content;
+        }
+        if (content.Name == Wpg + "wgp")
+            return new XElement(Wpg + "grpSp", Name(Wpg + "cNvPr"), content.Elements());
+        return new XElement(Wpg + "graphicFrame", Name(Wpg + "cNvPr"), new XElement(Wpg + "cNvFrPr"),
+            new XElement(Wpg + "xfrm", new XElement(A + "off", new XAttribute("x", 0), new XAttribute("y", 0)), new XElement(A + "ext", new XAttribute("cx", OdfUnits.Emu(width)), new XAttribute("cy", OdfUnits.Emu(height)))), graphic);
+    }
+
+    /// <summary>Moves one of a group.</summary>
+    static void Move(XElement shape, double x, double y)
+    {
+        foreach (var off in shape.Elements().Where(e => e.Name.LocalName is "spPr" or "grpSpPr").Elements(A + "xfrm").Concat(shape.Elements(Wpg + "xfrm")).Take(1).Elements(A + "off"))
+        {
+            off.SetAttributeValue("x", OdfUnits.Emu(x) + (long?)off.Attribute("x") ?? 0);
+            off.SetAttributeValue("y", OdfUnits.Emu(y) + (long?)off.Attribute("y") ?? 0);
+        }
+    }
+
+    /// <summary>A box or shape with what stood in its text as a group.</summary>
+    XElement Together(XElement shape, double width, double height, double left, double top, List<Lifted> lifts)
+    {
+        foreach (var lift in lifts.Where(l => !l.OfFrame))
+            Move(lift.Shape, left, top);
+        var box = Box(width, height)[0];
+        box.Add(new XElement(A + "chOff", new XAttribute("x", 0), new XAttribute("y", 0)), new XElement(A + "chExt", box.Element(A + "ext")!.Attributes()));
+        return Graphic(GroupUri, new XElement(Wpg + "wgp", new XElement(Wpg + "cNvGrpSpPr"), new XElement(Wpg + "grpSpPr", box), lifts.Where(l => l.Behind).Select(l => l.Shape),
+            Neighbour(Graphic(ShapeUri, shape), new XElement(Wp + "docPr", new XAttribute("id", ++drawings + 10_000), new XAttribute("name", "Text Box")), width, height), lifts.Where(l => !l.Behind).Select(l => l.Shape)));
+    }
+
+    static XElement[] Box(double width, double height) =>
+    [
+        new XElement(A + "xfrm", new XElement(A + "off", new XAttribute("x", 0), new XAttribute("y", 0)), new XElement(A + "ext", new XAttribute("cx", OdfUnits.Emu(width)), new XAttribute("cy", OdfUnits.Emu(height)))),
+        new XElement(A + "prstGeom", new XAttribute("prst", "rect"), new XElement(A + "avLst")),
+    ];
+
+    /// <summary>A shape without words as Word's graphic.</summary>
+    static XElement Plain(XElement properties) => Graphic(ShapeUri, new XElement(Wps + "wsp", new XElement(Wps + "cNvSpPr"), properties, new XElement(Wps + "bodyPr")));
+
+    static XElement Graphic(string uri, XElement content) => new(A + "graphic", new XElement(A + "graphicData", new XAttribute("uri", uri), content));
+
+    XElement Anchored(string name, double width, double height, XElement graphic, Standing at) => Anchored(new XElement(Wp + "docPr", new XAttribute("id", ++drawings + 10_000), new XAttribute("name", name)), width, height, default, graphic, at);
+
+    /// <summary>A drawing beside the text (wp:anchor).</summary>
+    static XElement Anchored(XElement named, double width, double height, (double Left, double Top, double Right, double Bottom) around, XElement graphic, Standing at)
+    {
+        XElement Position(string name, string from, double offset, string? aligned) => new(Wp + name, new XAttribute("relativeFrom", from), aligned != null ? new XElement(Wp + "align", aligned) : new XElement(Wp + "posOffset", Math.Clamp(OdfUnits.Emu(offset), int.MinValue, int.MaxValue)));
+        long Room(double points) => Math.Max(0, OdfUnits.Emu(points));
+        return Drawing(graphic, new XElement(Wp + "anchor", new XAttribute("distT", Room(at.Room.Top)), new XAttribute("distB", Room(at.Room.Bottom)), new XAttribute("distL", Room(at.Room.Left)), new XAttribute("distR", Room(at.Room.Right)),
+            new XAttribute("simplePos", 0), new XAttribute("relativeHeight", at.Order), new XAttribute("behindDoc", at.Behind ? 1 : 0), new XAttribute("locked", 0), new XAttribute("layoutInCell", at.Cell ? 1 : 0), new XAttribute("allowOverlap", at.Overlaps ? 1 : 0),
+            new XElement(Wp + "simplePos", new XAttribute("x", 0), new XAttribute("y", 0)), Position("positionH", at.FromAcross, at.Across, at.AlignedAcross), Position("positionV", at.FromDown, at.Down, at.AlignedDown),
+            Extent(width, height), Around(around), at.Wrap ?? new XElement(Wp + "wrapNone"), named, new XElement(Wp + "cNvGraphicFramePr"), graphic));
+    }
+
+    /// <summary>A drawing in the line (wp:inline).</summary>
+    static XElement InLine(XElement named, double width, double height, (double Left, double Top, double Right, double Bottom) around, XElement graphic) => Drawing(graphic,
+        new XElement(Wp + "inline", ((string[])["distT", "distB", "distL", "distR"]).Select(d => new XAttribute(d, 0)), Extent(width, height), Around(around), named, new XElement(Wp + "cNvGraphicFramePr"), graphic));
+
+    static XElement Extent(double width, double height) => new(Wp + "extent", new XAttribute("cx", Math.Max(0, OdfUnits.Emu(width))), new XAttribute("cy", Math.Max(0, OdfUnits.Emu(height))));
+
+    static XElement Around((double Left, double Top, double Right, double Bottom) around) => new(Wp + "effectExtent", new XAttribute("l", Math.Max(0, OdfUnits.Emu(around.Left))), new XAttribute("t", Math.Max(0, OdfUnits.Emu(around.Top))),
+        new XAttribute("r", Math.Max(0, OdfUnits.Emu(around.Right))), new XAttribute("b", Math.Max(0, OdfUnits.Emu(around.Bottom))));
+
+    /// <summary>Word's own shapes and groups are for programs that know them.</summary>
+    static XElement Drawing(XElement graphic, XElement place)
+    {
+        var drawing = new XElement(W + "drawing", place);
+        var needs = (string?)graphic.Element(A + "graphicData")!.Attribute("uri") switch { ShapeUri => "wps", GroupUri => "wpg", _ => null };
+        return needs == null ? drawing : new XElement(Mc + "AlternateContent", new XElement(Mc + "Choice", new XAttribute("Requires", needs), drawing));
+    }
+
+    // Shapes.
+
+    static XElement Renamed(XElement element, XName name) => new(name, element.Attributes(), element.Elements());
+
+    /// <summary>A slide's shape as Word has it.</summary>
+    /// <param name="grouped">Whether it stands in a group, where it has a name of its own.</param>
+    XElement? Shaped(XElement shape, bool grouped, Place place)
+    {
+        var named = shape.Descendants(P + "cNvPr").FirstOrDefault();
+        switch (shape.Name.LocalName)
+        {
+            case "sp" or "cxnSp":
+                var speech = shape.Element(P + "txBody");
+                var body = speech?.Element(A + "bodyPr") is { } said ? Renamed(said, Wps + "bodyPr") : new XElement(Wps + "bodyPr");
+                var made = new XElement(Wps + "wsp", grouped && named != null ? Renamed(named, Wps + "cNvPr") : null,
+                    shape.Name.LocalName == "cxnSp" ? new XElement(Wps + "cNvCnPr") : new XElement(Wps + "cNvSpPr", shape.Element(P + "nvSpPr")?.Element(P + "cNvSpPr")?.Attribute("txBox")),
+                    Renamed(shape.Element(P + "spPr")!, Wps + "spPr"), speech != null ? Words(speech, shape, place) : null, body);
+                // Word makes a shape as wide as text that does not wrap, and cuts what lies beside it.
+                if (byOffice || (string?)body.Attribute("wrap") != "none" || body.Element(A + "prstTxWarp") != null || speech!.Annotation<OdfPresentation.Speech>() is not { } spoken)
+                    return made;
+                body.SetAttributeValue("wrap", "square");
+                return Wide(made, shapes.Look(spoken.Shape, place.Master)[OdfNs.Draw + "textarea-horizontal-align"], grouped, named) ?? made;
+            case "pic":
+                return new XElement(Pic + "pic", new XElement(Pic + "nvPicPr", named != null ? Renamed(named, Pic + "cNvPr") : null, new XElement(Pic + "cNvPicPr", new XElement(A + "picLocks", new XAttribute("noChangeAspect", 1)))),
+                    Renamed(shape.Element(P + "blipFill")!, Pic + "blipFill"), Renamed(shape.Element(P + "spPr")!, Pic + "spPr"));
+            case "grpSp":
+                var children = shape.Elements().Skip(2).Select(c => Shaped(c, true, place)).Where(c => c != null).ToList();
+                return new XElement(Wpg + (grouped ? "grpSp" : "wgp"), grouped && named != null ? Renamed(named, Wpg + "cNvPr") : null, new XElement(Wpg + "cNvGrpSpPr"), Renamed(shape.Element(P + "grpSpPr")!, Wpg + "grpSpPr"), children);
+            case "graphicFrame" when shape.Element(A + "graphic") is { } graphic:
+                return grouped ? new XElement(Wpg + "graphicFrame", named != null ? Renamed(named, Wpg + "cNvPr") : null, new XElement(Wpg + "cNvFrPr"), Renamed(shape.Element(P + "xfrm")!, Wpg + "xfrm"), new XElement(graphic)) : new XElement(graphic);
+            case "AlternateContent":
+                return shape.Element(Mc + "Fallback")?.Elements().FirstOrDefault() is { } other ? Shaped(other, grouped, place) : null;
+            default:
+                return null;
+        }
+    }
+
+    /// <summary>
+    /// A shape whose words do not wrap and are wider than it: the words in a box of their own over it, as a group with it. Null
+    /// where they have room in it.
+    /// </summary>
+    /// <param name="stands">Where the words stand across the shape (draw:textarea-horizontal-align).</param>
+    XElement? Wide(XElement shape, string? stands, bool grouped, XElement? named)
+    {
+        if (shape.Element(Wps + "txbx") is not { } words || shape.Element(Wps + "spPr") is not { } properties || properties.Element(A + "xfrm") is not { } standing || shape.Element(Wps + "bodyPr") is not { } body
+            || (string?)body.Attribute("vert") is not (null or "horz"))
+            return null;
+        double Number(string element, string name) => ((double?)standing.Element(A + element)?.Attribute(name) ?? 0) / 12700;
+        double Inset(string name) => ((double?)body.Attribute(name) ?? 0) / 12700;
+        var (width, height) = (Number("ext", "cx"), Number("ext", "cy"));
+        var area = Drawings.ShapeTextRect(shape, width, height);
+        var (left, top) = (area.Left + Inset("lIns"), area.Top + Inset("tIns"));
+        var (wide, high) = (width - left - area.Right - Inset("rIns"), height - top - area.Bottom - Inset("bIns"));
+        var paragraphs = words.Descendants(W + "p").ToList();
+        double Size(XElement paragraph) => Math.Max(2, paragraph.Descendants(W + "sz").Select(s => (double?)s.Attribute(W + "val") ?? 0).DefaultIfEmpty(SizeOf(standard.Text) * 2).Max() / 2);
+        var longest = paragraphs.Max(p => p.Descendants(W + "t").Sum(t => t.Value.Length) * Size(p) * 0.55);
+        if (longest <= wide || words.Descendants(W + "tbl").Any())
+            return null;
+
+        var room = longest * 1.1 + 8;
+        var tall = Math.Max(high, Estimated([.. words.Element(W + "txbxContent")!.Elements()], room) * 1.1);
+        var x = stands switch { "left" => left, "right" => left + wide - room, _ => left + (wide - room) / 2 };
+        var y = (string?)body.Attribute("anchor") switch { "ctr" => top + (high - tall) / 2, "b" => top + high - tall, _ => top };
+        if (paragraphs.Count == 1)
+        {
+            var lines = paragraphs[0].Element(W + "pPr");
+            if (lines == null)
+                paragraphs[0].AddFirst(lines = new XElement(W + "pPr"));
+            lines.Elements(W + "jc").Remove();
+            lines.Add(Said("jc", stands switch { "left" => "left", "right" => "right", _ => "center" }));
+            Order(lines, ParagraphOrder);
+        }
+
+        var box = new XElement(Wps + "bodyPr", body.Attributes().Where(a => a.Name.LocalName is not ("rot" or "lIns" or "tIns" or "rIns" or "bIns")), new XAttribute("lIns", 0), new XAttribute("tIns", 0), new XAttribute("rIns", 0), new XAttribute("bIns", 0), new XElement(A + "noAutofit"));
+        words.Remove();
+        XElement Name(XName name, string said) => new(name, new XAttribute("id", ++drawings + 10_000), new XAttribute("name", said));
+        var both = new XElement(A + "xfrm", standing.Attribute("rot"), standing.Elements(), new XElement(A + "chOff", standing.Element(A + "off")?.Attributes()), new XElement(A + "chExt", standing.Element(A + "ext")?.Attributes()));
+        standing.SetAttributeValue("rot", null);
+        shape.Elements(Wps + "cNvPr").Remove();
+        shape.AddFirst(Name(Wps + "cNvPr", "Shape"));
+        var over = Box(room, tall);
+        foreach (var off in over[0].Elements(A + "off"))
+        {
+            off.SetAttributeValue("x", OdfUnits.Emu(Number("off", "x") + x));
+            off.SetAttributeValue("y", OdfUnits.Emu(Number("off", "y") + y));
+        }
+        return new XElement(Wpg + (grouped ? "grpSp" : "wgp"), grouped ? named != null ? new XElement(Wpg + "cNvPr", named.Attributes(), named.Elements()) : Name(Wpg + "cNvPr", "Group") : null, new XElement(Wpg + "cNvGrpSpPr"), new XElement(Wpg + "grpSpPr", both), shape,
+            new XElement(Wps + "wsp", Name(Wps + "cNvPr", "Text"), new XElement(Wps + "cNvSpPr", new XAttribute("txBox", 1)), new XElement(Wps + "spPr", over, new XElement(A + "noFill"), new XElement(A + "ln", new XElement(A + "noFill"))), words, box));
+    }
+
+    /// <summary>The words of a shape: those of the file, or what its picture of a form's field says.</summary>
+    XElement? Words(XElement body, XElement shape, Place place)
+    {
+        var insets = body.Element(A + "bodyPr");
+        double Inset(string name) => ((double?)insets?.Attribute(name) ?? (name[0] is 'l' or 'r' ? 91440 : 45720)) / 12700;
+        List<XElement> content;
+        if (body.Annotation<OdfPresentation.Speech>() is var (source, holder))
+        {
+            if (!holder.Elements().Any(e => e.Name == Text("list") || (e.Name == Text("p") || e.Name == Text("h")) && (e.Value.Length > 0 || e.HasElements)))
+                return null;
+            double Extent(string name) => ((double?)shape.Element(P + "spPr")?.Element(A + "xfrm")?.Element(A + "ext")?.Attribute(name) ?? 0) / 12700;
+            var across = Extent("cx");
+            var area = shape.Element(P + "spPr") is { } geometry ? Drawings.ShapeTextRect(new XElement("shape", Renamed(geometry, Wps + "spPr")), across, Extent("cy")) : default;
+            across -= area.Left + area.Right;
+            var below = shapes.Letters(source, place.Master);
+            var story = new Story(this, new Place { Part = place.Part, Master = place.Master, Width = Math.Max(5, across - Inset("lIns") - Inset("rIns")), Hidden = place.Hidden, Framed = place.Framed + 1, Below = below });
+            story.Walk(new XElement("words", holder.Elements().Where(e => e.Name.Namespace == OdfNs.Text && e.Name.LocalName is "p" or "h" or "list" or "section" || e.Name.Namespace == OdfNs.Table)));
+            story.Finish();
+            content = story.Result;
+            if (insets?.Element(A + "prstTxWarp") != null && body.Annotation<OdfLook>() is null)
+                Painted(content, shapes.Look(source, place.Master), place);
+        }
+        else
+        {
+            content = [.. body.Elements(A + "p").Select(p => new XElement(W + "p", new XElement(W + "pPr", new XElement(W + "spacing", new XAttribute(W + "before", 0), new XAttribute(W + "after", 0), new XAttribute(W + "line", 240), new XAttribute(W + "lineRule", "auto")),
+                    (string?)p.Element(A + "pPr")?.Attribute("algn") == "ctr" ? OdfWords.Said("jc", "center") : null),
+                p.Elements(A + "r").Select(r => new XElement(W + "r", new XElement(W + "rPr", OdfWords.Said("color", (string?)r.Descendants(A + "srgbClr").FirstOrDefault()?.Attribute("val") ?? "000000"), OdfWords.Said("sz", Whole(((double?)r.Element(A + "rPr")?.Attribute("sz") ?? 1000) / 50))), Spelled((string?)r.Element(A + "t") ?? "")))))];
+            if (content.All(p => p.Value.Length == 0))
+                return null;
+        }
+        return new XElement(Wps + "txbx", new XElement(W + "txbxContent", content));
+    }
+
+    /// <summary>The letters of a word art painted as their shape is: with its filling and line.</summary>
+    void Painted(List<XElement> content, OdfLook look, Place place)
+    {
+        var paint = shapes.Paint(place.Part, place.Master);
+        XElement Whole14(XElement element, string? name = null)
+        {
+            var result = new XElement(Wml.W14 + (name ?? element.Name.LocalName), element.Attributes().Select(a => new XAttribute(Wml.W14 + a.Name.LocalName, a.Value)));
+            result.Add(element.Elements().Select(e => Whole14(e)));
+            return result;
+        }
+        // Word has no pictures in letters: colors that run as the picture's do.
+        var fill = look[OdfNs.Draw + "fill"] == "bitmap" && styles.Paint("fill-image", look[OdfNs.Draw + "fill-image-name"]) is { } picture ? Blend(picture) : paint.Fill(look, 100, 100, "solid");
+        var line = paint.Line(look, "solid", ends: false);
+        foreach (var run in content.Descendants(W + "r").ToList())
+        {
+            var properties = run.Element(W + "rPr");
+            if (properties == null)
+                run.AddFirst(properties = new XElement(W + "rPr"));
+            properties.Elements().Where(e => e.Name.LocalName is "color").Remove();
+            if (OdfUnits.Color(look[OdfNs.Draw + "fill-color"]) is { } color)
+                properties.Add(OdfWords.Said("color", color));
+            Order(properties, LetterOrder);
+            if (line != null)
+                properties.Add(Whole14(line, "textOutline"));
+            if (fill != null && fill.Name.LocalName is "solidFill" or "gradFill" or "noFill")
+                properties.Add(new XElement(Wml.W14 + "textFill", Whole14(fill)));
+        }
+    }
+
+    // Where things stand.
+
+    /// <summary>The place of a frame or shape beside the text, as its style says it.</summary>
+    /// <param name="at">Its box, turned about its middle, its left and top measured from what the style names.</param>
+    /// <param name="inset">What its paragraph takes at the left and right and above itself.</param>
+    Standing StandingOf(XElement frame, OdfLook look, OdfPlace at, Place place, string anchor, (double Left, double Right, double Before) inset)
+    {
+        // Word leaves out how far the text keeps from its shapes, and takes an eighth of an inch at the sides again.
+        double Beside(string side) => OdfUnits.Points(look[Fo("margin-" + side)]) ?? (byOffice && side is "left" or "right" ? 9 : 0);
+        var room = (Left: Beside("left"), Top: Beside("top"), Right: Beside("right"), Bottom: Beside("bottom"));
+        // A turned picture is placed as if it stood upright, a turned shape by the room it takes.
+        var (left, top, right, bottom) = frame.Name == OdfNs.Draw + "frame" && frame.Element(OdfNs.Draw + "text-box") == null ? (at.X, at.Y, at.X + at.Width, at.Y + at.Height) : at.Bounds;
+        var (width, height) = (right - left, bottom - top);
+        // Turned shapes keep the box they have without the turn.
+        var (moreX, moreY) = (at.X - left, at.Y - top);
+        var page = PageOf(sections.Count > 0 ? sections[^1].Master : null);
+
+        var across = look[Style("horizontal-rel")] ?? (anchor == "page" ? "page" : anchor == "char" ? "char" : "paragraph");
+        var where = look[Style("horizontal-pos")] ?? "from-left";
+        // What it is measured from, how far that lies from Word's column or page, and how wide it is.
+        var (from, start, free) = across switch
+        {
+            "page" => ("page", 0.0, page.Width),
+            "page-content" => ("margin", 0.0, page.Width - page.Left - page.Right),
+            "page-start-margin" => ("page", 0.0, page.Left),
+            "page-end-margin" => ("page", page.Width - page.Right, page.Right),
+            "char" => ("character", 0.0, 0.0),
+            "paragraph-content" or "frame-content" => ("column", inset.Left, place.Width - inset.Left - inset.Right),
+            "paragraph-start-margin" => ("column", 0.0, inset.Left),
+            "paragraph-end-margin" => ("column", place.Width - inset.Right, inset.Right),
+            _ => ("column", 0.0, place.Width),
+        };
+        double x;
+        string? alignedX = null;
+        switch (where)
+        {
+            case "left" or "inside":
+                x = start + room.Left;
+                if (where == "inside" && from is "page" or "margin")
+                    alignedX = "inside";
+                break;
+            case "right" or "outside":
+                x = start + free - width - room.Right;
+                if (where == "outside" && from is "page" or "margin")
+                    alignedX = "outside";
+                break;
+            case "center":
+                x = start + (free + room.Left - room.Right - width) / 2;
+                break;
+            default:
+                x = start + left;
+                break;
+        }
+
+        var down = look[OdfNs.Loext + "vertical-rel"] ?? look[Style("vertical-rel")] ?? (anchor == "page" ? "page" : anchor == "char" ? "char" : "paragraph");
+        var rests = look[Style("vertical-pos")] ?? "from-top";
+        var (below, begin, high) = down switch
+        {
+            "page" => ("page", 0.0, page.Height),
+            "page-content" => ("page", page.Top, page.Height - page.Top - page.Bottom),
+            "page-content-top" => ("page", 0.0, page.Top),
+            "page-content-bottom" => ("page", page.Height - page.Bottom, page.Bottom),
+            "paragraph-content" or "frame-content" => ("paragraph", inset.Before, 0.0),
+            "char" or "text" or "line" or "baseline" => ("line", 0.0, 0.0),
+            _ => ("paragraph", 0.0, 0.0),
+        };
+        var y = rests switch
+        {
+            "top" or "inside" => begin + room.Top,
+            "bottom" or "outside" => high > 0 ? begin + high - height - room.Bottom : begin + 14 - height - room.Bottom,
+            "middle" => high > 0 ? begin + (high + room.Top - room.Bottom - height) / 2 : begin + 7 - height / 2,
+            "below" => begin + 14 + room.Top,
+            _ => begin + top,
+        };
+
+        // LibreOffice keeps what stands beside the text on the page.
+        if (!byOffice && Math.Abs(at.Turn) < 0.01)
+        {
+            double Kept(double value, double least, double most) => Math.Max(least, Math.Min(value, most));
+            if (from == "page" && alignedX == null)
+                x = Kept(x, 0, page.Width - width);
+            else if (from is "column" or "margin" && place is { Flows: true, Celled: false } && sections.Count > 0 && sections[^1].Columns == null)
+                x = Kept(x, -page.Left - place.Left, page.Width - page.Left - place.Left - width);
+            if (below == "page")
+                y = Kept(y, 0, page.Height - height);
+        }
+
+        var wrap = look[Style("wrap")] ?? (frame.Name == OdfNs.Draw + "frame" || byOffice ? "parallel" : "run-through");
+        var side = wrap switch { "left" => "left", "right" => "right", "dynamic" or "biggest" => "largest", _ => "bothSides" };
+        if (wrap == "dynamic" && !byOffice && from is "column" or "margin" or "page")
+        {
+            // LibreOffice's best way round: a side takes text from two centimeters on, and of a frame wider than one and a half only the wider side does.
+            var edge = from == "page" ? page.Left + place.Left : 0;
+            var (before, after) = (x - room.Left - edge, edge + place.Width - x - width - room.Right);
+            var least = document.Setting("SurroundTextWrapSmall") == "true" ? 15 : 56.7;
+            if (width + room.Left + room.Right > 42.5)
+                (before, after) = before < after ? (0.0, after) : (before, 0.0);
+            (before, after) = (before < least ? 0 : before, after < least ? 0 : after);
+            (wrap, side) = before > 0 ? (wrap, after > 0 ? "bothSides" : "left") : after > 0 ? (wrap, "right") : ("none", side);
+        }
+        XElement? around = wrap switch { "none" => new XElement(Wp + "wrapTopAndBottom"), "run-through" => null, _ => new XElement(Wp + "wrapSquare", new XAttribute("wrapText", side)) };
+        if (around?.Name.LocalName == "wrapSquare" && look[Style("wrap-contour")] == "true" && (Contour(frame, at) ?? Silhouette(frame, at, place)) is { } outline)
+            around = new XElement(Wp + (look[Style("wrap-contour-mode")] == "full" ? "wrapThrough" : "wrapTight"), new XAttribute("wrapText", side), outline);
+        var order = OdfUnits.Whole((string?)frame.Attribute(OdfNs.Draw + "z-index")) ?? drawings;
+        return new Standing(from, x + moreX, alignedX, below, y + moreY, null)
+        {
+            Wrap = around, Room = room, Behind = wrap == "run-through" && look[Style("run-through")] == "background", Order = order >= 1 << 24 ? order : 251658240 + 1024L * Math.Clamp(order, 0, 1_000_000),
+            Overlaps = look[OdfNs.Loext + "allow-overlap"] != "false", Cell = !place.Celled || look[Style("flow-with-text")] != "false" || from is not ("page" or "margin"),
+        };
+    }
+
+    /// <summary>
+    /// The table a frame is there for alone, so that it stands beside the text and may still run over pages: so LibreOffice has the
+    /// tables that float in Word. Null for all other frames.
+    /// </summary>
+    static XElement? Floating(XElement frame, Place place) =>
+        (string?)frame.Attribute(OdfNs.Loext + "may-break-between-pages") == "true" && place.Framed == 0 && place.Part is not (Footnotes or Endnotes or Comments)
+        && frame.Element(OdfNs.Draw + "text-box") is { } box && box.Elements().ToList() is [var only] && only.Name == OdfNs.Table + "table" ? only : null;
+
+    /// <summary>Where such a table stands (w:tblpPr).</summary>
+    XElement Floats(XElement frame, Place place, (double Left, double Right, double Before) inset)
+    {
+        var stands = StandingOf(frame, shapes.Look(frame, place.Master), OdfPlace.Of(frame), place, "paragraph", inset);
+        return new XElement(W + "tblpPr", new XAttribute(W + "leftFromText", Twips(stands.Room.Left)), new XAttribute(W + "rightFromText", Twips(stands.Room.Right)), new XAttribute(W + "topFromText", Twips(stands.Room.Top)),
+            new XAttribute(W + "bottomFromText", Twips(stands.Room.Bottom)), new XAttribute(W + "vertAnchor", stands.FromDown == "page" ? "page" : "text"), new XAttribute(W + "horzAnchor", stands.FromAcross is "page" or "margin" ? stands.FromAcross : "text"),
+            new XAttribute(W + "tblpX", Twips(stands.Across)), new XAttribute(W + "tblpY", Twips(stands.Down)));
+    }
+
+    /// <summary>The outline of a drawn shape itself, as far as it is seen from the left and the right.</summary>
+    XElement? Silhouette(XElement frame, OdfPlace at, Place place)
+    {
+        if (frame.Name.LocalName is "frame" or "g" || at.Width <= 0 || at.Height <= 0 || shapes.Shapes(frame, place.Part, place.Master, null).FirstOrDefault() is not { } shape)
+            return null;
+        var properties = shape.Element(P + "spPr");
+        var geometry = properties?.Element(A + "custGeom") is { } own ? GeometryDefinition.Parse(own)
+            : (string?)properties?.Element(A + "prstGeom")?.Attribute("prst") is { } preset && preset != "rect" ? PresetGeometries.Get(preset) : null;
+        if (geometry == null)
+            return null;
+        var adjusted = properties!.Element(A + "prstGeom")?.Element(A + "avLst")?.Elements(A + "gd").Select(g => new Guide((string?)g.Attribute("name") ?? "", (string?)g.Attribute("fmla") ?? "")).ToList();
+        const int bands = 24;
+        var (lefts, rights) = (Enumerable.Repeat(double.MaxValue, bands + 1).ToArray(), Enumerable.Repeat(double.MinValue, bands + 1).ToArray());
+        var (width, height) = (at.Width * 96 / 72, at.Height * 96 / 72);
+        void Seen(double x1, double y1, double x2, double y2)
+        {
+            for (var k = 0; k <= bands; k++)
+            {
+                var y = height * k / bands;
+                if (y < Math.Min(y1, y2) - 0.01 || y > Math.Max(y1, y2) + 0.01)
+                    continue;
+                foreach (var x in Math.Abs(y2 - y1) < 0.02 ? [x1, x2] : new[] { x1 + (x2 - x1) * Math.Clamp((y - y1) / (y2 - y1), 0, 1) })
+                    (lefts[k], rights[k]) = (Math.Min(lefts[k], x), Math.Max(rights[k], x));
+            }
+        }
+        foreach (var path in GeometryEvaluator.Evaluate(geometry, at.Width * 12700, at.Height * 12700, adjusted).Paths)
+        {
+            var (x, y, startX, startY) = (0.0, 0.0, 0.0, 0.0);
+            foreach (var (command, v) in path.Segments.Select(s => (s.Command, s.Values)))
+            {
+                if (command == 'M')
+                    (startX, startY) = (v[0], v[1]);
+                else if (command == 'Z')
+                    Seen(x, y, startX, startY);
+                else if (command is 'C' or 'Q')
+                {
+                    var (lastX, lastY) = (x, y);
+                    for (var i = 1; i <= 12; i++)
+                    {
+                        var (t, u) = (i / 12.0, 1 - i / 12.0);
+                        var (nextX, nextY) = command == 'C' ? (u * u * u * x + 3 * u * u * t * v[0] + 3 * u * t * t * v[2] + t * t * t * v[4], u * u * u * y + 3 * u * u * t * v[1] + 3 * u * t * t * v[3] + t * t * t * v[5])
+                            : (u * u * x + 2 * u * t * v[0] + t * t * v[2], u * u * y + 2 * u * t * v[1] + t * t * v[3]);
+                        Seen(lastX, lastY, nextX, nextY);
+                        (lastX, lastY) = (nextX, nextY);
+                    }
+                }
+                else if (v.Length >= 2)
+                    Seen(x, y, v[^2], v[^1]);
+                (x, y) = command == 'Z' ? (startX, startY) : v.Length >= 2 ? (v[^2], v[^1]) : (x, y);
+            }
+        }
+        var seen = Enumerable.Range(0, bands + 1).Where(k => lefts[k] <= rights[k]).ToList();
+        if (seen.Count < 2)
+            return null;
+        XElement Point(string name, double x, int k) => new(Wp + name, new XAttribute("x", (long)Math.Round(x / width * 21600)), new XAttribute("y", 21600L * k / bands));
+        return new XElement(Wp + "wrapPolygon", new XAttribute("edited", 0), Point("start", lefts[seen[0]], seen[0]), seen.Skip(1).Select(k => Point("lineTo", lefts[k], k)), Enumerable.Reverse(seen).Select(k => Point("lineTo", rights[k], k)), Point("lineTo", lefts[seen[0]], seen[0]));
+    }
+
+    /// <summary>The outline the text keeps to, as Word has it: in shares of the drawing (21600).</summary>
+    static XElement? Contour(XElement frame, OdfPlace at)
+    {
+        if (frame.Elements().FirstOrDefault(e => e.Name.Namespace == OdfNs.Draw && e.Name.LocalName is "contour-polygon" or "contour-path") is not { } contour || at.Width <= 0 || at.Height <= 0)
+            return null;
+        List<(double X, double Y)> points;
+        if (contour.Name.LocalName == "contour-polygon")
+            points = OdfPath.Points((string?)contour.Attribute(OdfNs.Draw + "points"));
+        else
+        {
+            points = [];
+            foreach (var part in OdfPath.Svg((string?)contour.Attribute(OdfNs.Svg + "d") ?? "").Parts)
+                points.AddRange(part.Steps.Where(s => s.Points.Length > 1).Select(s => (s.Points[^2], s.Points[^1])));
+        }
+        var box = ((string?)contour.Attribute(OdfNs.Svg + "viewBox") ?? "").Split([' ', ','], StringSplitOptions.RemoveEmptyEntries).Select(b => OdfUnits.Number(b) ?? 0).ToArray();
+        if (box.Length != 4 || box[2] <= 0 || box[3] <= 0 || points.Count < 3)
+            return null;
+        (long X, long Y) Share((double X, double Y) p) => ((long)Math.Round((p.X - box[0]) / box[2] * 21600), (long)Math.Round((p.Y - box[1]) / box[3] * 21600));
+        var shares = points.Select(Share).ToList();
+        XElement Point(string name, (long X, long Y) p) => new(Wp + name, new XAttribute("x", p.X), new XAttribute("y", p.Y));
+        return new XElement(Wp + "wrapPolygon", new XAttribute("edited", 1), Point("start", shares[0]), shares.Skip(1).Select(p => Point("lineTo", p)), Point("lineTo", shares[0]));
+    }
+
+    /// <summary>How far a turned drawing reaches beyond its box.</summary>
+    static (double Left, double Top, double Right, double Bottom) Beyond(OdfPlace at)
+    {
+        var (left, top, right, bottom) = at.Bounds;
+        return at.Turn == 0 ? default : (Math.Max(0, at.X - left), Math.Max(0, at.Y - top), Math.Max(0, right - at.X - at.Width), Math.Max(0, bottom - at.Y - at.Height));
+    }
+
+    /// <summary>How many points an object in the line stands over the baseline with its foot.</summary>
+    static double Raise(OdfLook look, double y, double height, double size)
+    {
+        var (to, how) = (look[Style("vertical-rel")] ?? "baseline", look[Style("vertical-pos")] ?? "top");
+        var letters = to is "text" or "char" or "line" or "paragraph" or "paragraph-content";
+        return how switch
+        {
+            "from-top" => -(y + height),
+            "middle" => -height / 2 + (letters ? size * 0.3 : 0),
+            "bottom" => letters ? -size * 0.22 : -height,
+            _ => letters ? size * 0.9 - height : 0,
+        };
+    }
+
+    // Frames.
+
+    readonly Dictionary<string, (int Chain, int Place)> chains = new(StringComparer.Ordinal);
+    bool chained;
+
+    /// <summary>Which frame of a row of frames that one text runs through this is; null for one by itself.</summary>
+    (int Chain, int Place)? Chain(XElement frame)
+    {
+        if (!chained)
+        {
+            chained = true;
+            var next = document.Body.Descendants(OdfNs.Draw + "text-box").Select(b => (From: (string?)b.Parent?.Attribute(OdfNs.Draw + "name"), To: (string?)b.Attribute(OdfNs.Draw + "chain-next-name"))).Where(b => b.From != null && b.To != null).DistinctBy(b => b.From).ToDictionary(b => b.From!, b => b.To!, StringComparer.Ordinal);
+            var number = 0;
+            foreach (var begin in next.Keys.Where(k => !next.ContainsValue(k)).ToList())
+            {
+                number++;
+                var at = 0;
+                for (var name = begin; name != null && chains.TryAdd(name, (number, at++)); name = next.GetValueOrDefault(name))
+                {
+                }
+            }
+        }
+        return (string?)frame.Attribute(OdfNs.Draw + "name") is { } own && chains.TryGetValue(own, out var chain) ? chain : null;
+    }
+
+    /// <summary>A frame of text as a text box: its lines and paddings lie within its size, which Word's do not.</summary>
+    (XElement Graphic, double Width, double Height, double Inside)? TextFrame(XElement frame, XElement box, OdfLook look, Place place)
+    {
+        double? Size(XElement element, XName name, double whole) => (string?)element.Attribute(name) is { } said ? OdfUnits.IsPercent(said) ? whole * OdfUnits.Percent(said) : OdfUnits.Points(said) : null;
+        var (edges, page) = (new[] { "left", "top", "right", "bottom" }.Select(s => EdgeOf(look, s)).ToArray(), PageOf(sections.Count > 0 ? sections[^1].Master : null));
+        var least = Size(box, Fo("min-height"), page.Height);
+        var slim = Size(box, Fo("min-width"), place.Width);
+        var width = Size(frame, OdfNs.Svg + "width", place.Width) ?? (OdfUnits.Percent((string?)frame.Attribute(Style("rel-width"))) is { } share ? place.Width * share : slim ?? 100);
+        var height = Size(frame, OdfNs.Svg + "height", page.Height) ?? least ?? 20;
+        if (least is { } low && low > height)
+            height = low;
+        double Padded(string side) => Padding(look, side);
+        double Thick(int side) => edges[side]?.Width ?? 0;
+        // Office's own lines run along the edge of the box, and the paddings begin there.
+        double Inner(string side, int at) => Padded(side) + (byOffice ? 0 : Thick(at));
+        var insets = (Left: Inner("left", 0), Top: Inner("top", 1), Right: Inner("right", 2), Bottom: Inner("bottom", 3));
+        var room = Math.Max(5, width - insets.Left - insets.Right);
+
+        List<Lifted> lifts = [];
+        var story = new Story(this, new Place { Part = place.Part, Master = place.Master, Width = room, Hidden = place.Hidden, Framed = place.Framed + 1, Lifts = lifts });
+        story.Walk(box);
+        story.Finish();
+
+        // One line all round is the shape's own, drawn on its edge; others are painted as a path.
+        var line = edges.FirstOrDefault(e => e != null);
+        var same = edges.All(e => e != null && e == line);
+        var half = same && !byOffice ? line!.Value.Width / 2 : 0;
+        var (across, down) = (Math.Max(1, width - 2 * half), Math.Max(1, height - 2 * half));
+        var paint = shapes.Paint(place.Part, place.Master);
+        XElement[] geometry = Box(across, down);
+        if (line != null && !same)
+        {
+            var path = new OdfPath();
+            path.Current.NoStroke = true;
+            path.Move(0, 0);
+            path.Line(across, 0);
+            path.Line(across, down);
+            path.Line(0, down);
+            path.Close();
+            path.Next();
+            path.Current.NoFill = true;
+            var (l, t, r, b) = (Thick(0) / 2, Thick(1) / 2, across - Thick(2) / 2, down - Thick(3) / 2);
+            foreach (var (edge, x1, y1, x2, y2) in new[] { (edges[0], l, 0.0, l, down), (edges[1], 0.0, t, across, t), (edges[2], r, 0.0, r, down), (edges[3], 0.0, b, across, b) })
+            {
+                if (edge == null)
+                    continue;
+                path.Move(x1, y1);
+                path.Line(x2, y2);
+            }
+            var drawn = path.Custom(across, down, (x, y) => (x, y));
+            geometry = [geometry[0], drawn];
+        }
+        var fill = Backing(look, across, down, paint);
+        var properties = new XElement(Wps + "spPr", geometry, fill, line is { } drawnLine ? drawnLine.Line() : new XElement(A + "ln", new XElement(A + "noFill")), Shadow(look) ?? paint.Effects(look));
+
+        var chain = Chain(frame);
+        var grows = least != null || slim != null;
+        // A box lower than it is said to be at least stays as high as that; Word's would shrink to its text.
+        var tall = grows && (chain == null) && (slim != null || Estimated(story.Result, room) + insets.Top + insets.Bottom > height * 0.8);
+        var mode = look[OdfNs.Loext + "writing-mode"] ?? look[Style("writing-mode")];
+        var columns = look.Child(Style("columns"));
+        var count = OdfUnits.Whole((string?)columns?.Attribute(Fo("column-count"))) ?? 1;
+        var body = new XElement(Wps + "bodyPr", new XAttribute("rot", 0), new XAttribute("vert", mode switch { "tb-rl" or "tb" => "eaVert", "tb-lr" => "mongolianVert", "bt-lr" or "sideways-lr" => "vert270", "tb-rl90" or "sideways-rl" => "vert", _ => "horz" }),
+            new XAttribute("wrap", slim != null ? "none" : "square"), new XAttribute("lIns", OdfUnits.Emu(insets.Left - half)), new XAttribute("tIns", OdfUnits.Emu(insets.Top - half)), new XAttribute("rIns", OdfUnits.Emu(insets.Right - half)), new XAttribute("bIns", OdfUnits.Emu(insets.Bottom - half)),
+            count > 1 ? new XAttribute("numCol", Math.Min(count, 16)) : null, count > 1 ? new XAttribute("spcCol", OdfUnits.Emu(OdfUnits.Points((string?)columns!.Attribute(Fo("column-gap"))) ?? 0)) : null,
+            new XAttribute("anchor", look[OdfNs.Draw + "textarea-vertical-align"] switch { "middle" => "ctr", "bottom" => "b", _ => "t" }), new XAttribute("anchorCtr", 0), new XElement(A + (tall ? "spAutoFit" : "noAutofit")));
+        XElement words = chain is { Place: > 0 } later ? new XElement(Wps + "linkedTxbx", new XAttribute("id", later.Chain), new XAttribute("seq", later.Place))
+            : new XElement(Wps + "txbx", chain is { } own ? new XAttribute("id", own.Chain) : null, new XElement(W + "txbxContent", story.Result));
+        var shape = new XElement(Wps + "wsp", new XElement(Wps + "cNvSpPr", new XAttribute("txBox", 1)), properties, words, body);
+        var over = (string?)body.Attribute("anchor") is "ctr" or "b" ? Math.Max(0, height - insets.Top - insets.Bottom - Estimated(story.Result, room)) / ((string?)body.Attribute("anchor") == "b" ? 1 : 2) : 0;
+        return (lifts.Count > 0 ? Together(shape, across, down, insets.Left - half, insets.Top - half + over, lifts) : Graphic(ShapeUri, shape), across, down, half);
+    }
+
+    /// <summary>About how high a text gets, in points: its letters half as wide as high, its lines a bit higher than they.</summary>
+    double Estimated(List<XElement> content, double width)
+    {
+        var result = 0.0;
+        foreach (var block in content)
+        {
+            foreach (var paragraph in block.DescendantsAndSelf(W + "p").Where(p => p.Ancestors(W + "txbxContent").FirstOrDefault() == null))
+            {
+                var size = Math.Max(2, paragraph.Descendants(W + "sz").Select(s => (double?)s.Attribute(W + "val") ?? 0).DefaultIfEmpty(SizeOf(standard.Text) * 2).Max() / 2);
+                var letters = paragraph.Descendants(W + "t").Sum(t => t.Value.Length);
+                result += Math.Ceiling(Math.Max(1, letters * size * 0.45 / width)) * size * 1.15 + paragraph.Descendants(Wp + "inline").Sum(i => ((double?)i.Element(Wp + "extent")?.Attribute("cy") ?? 0) / 12700);
+                if (paragraph.Annotation<Room>() is var (before, after))
+                    result += before + after;
+            }
+        }
+        return result;
+    }
+
+    /// <summary>The shadow of a frame ("#808080 0.18cm 0.18cm"); null for none.</summary>
+    static XElement? Shadow(OdfLook look)
+    {
+        if (look[Style("shadow")] is not { } said || said == "none")
+            return null;
+        var words = said.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        var far = words.Select(w => OdfUnits.Points(w)).Where(p => p != null).Select(p => p!.Value).ToList();
+        if (far.Count < 2 || far[0] == 0 && far[1] == 0)
+            return null;
+        var angle = Math.Atan2(far[1], far[0]) * 180 / Math.PI;
+        return new XElement(A + "effectLst", new XElement(A + "outerShdw", new XAttribute("blurRad", far.Count > 2 ? Math.Max(0, OdfUnits.Emu(far[2])) : 0), new XAttribute("dist", OdfUnits.Emu(Math.Sqrt(far[0] * far[0] + far[1] * far[1]))), new XAttribute("dir", (long)Math.Round((angle + 360) % 360 * 60000)),
+            new XAttribute("algn", "tl"), new XAttribute("rotWithShape", 0), OdfPaint.Color(words.Select(OdfUnits.Color).FirstOrDefault(c => c != null) ?? "808080")));
+    }
+
+    XElement? Drawing(XElement frame, Place place, Tone? tone, bool standing) => Drawn(frame, place, tone, standing ? "page" : null, default)?.Content;
+
+    /// <summary>A frame, picture, shape or object as what stands in a run, and how far the run is raised for it.</summary>
+    /// <param name="anchor">What it stands at, where the frame does not say it itself.</param>
+    /// <param name="inset">What its paragraph takes at the left and right and above itself.</param>
+    (XElement Content, double Raise)? Drawn(XElement frame, Place place, Tone? tone, string? anchor, (double Left, double Right, double Before) inset)
+    {
+        string? link = null;
+        while (frame.Name == OdfNs.Draw + "a")
+        {
+            link = (string?)frame.Attribute(OdfNs.XLink + "href");
+            if (frame.Elements().FirstOrDefault(e => e.Name.Namespace == OdfNs.Draw || e.Name.Namespace == OdfNs.Dr3d) is not { } inner)
+                return null;
+            frame = inner;
+        }
+        var look = shapes.Look(frame, place.Master);
+        var at = OdfPlace.Of(frame);
+        anchor = (string?)frame.Attribute(Text("anchor-type")) ?? look[Text("anchor-type")] ?? anchor ?? (place.Framed > 0 && frame.Attribute(OdfNs.Svg + "x") == null ? "as-char" : "paragraph");
+        // Notes have only what stands in their lines, and so have pictures in the text of frames.
+        var stood = anchor == "as-char";
+        var framed = place.Framed > 0 && !stood && (Shows(frame) == "image" && look[Style("wrap")] != "run-through" || Shows(frame) is "object" or "object-ole" && !Charted(frame));
+        var inline = stood || framed || place.Part is Footnotes or Endnotes or Comments;
+        var click = link is { Length: > 0 } ? new XElement(A + "hlinkClick", new XAttribute(R + "id", parts.Relate(place.Part, "hyperlink", Aim(link) is var (name, kind) ? "#" + MarkName(kind.Length == 0 ? name : link) : link.StartsWith("../", StringComparison.Ordinal) ? link[3..] : link, external: true))) : null;
+        XElement Named(string usual)
+        {
+            var said = shapes.Named(frame, place.Part, place.Master, usual, click);
+            var result = new XElement(Wp + "docPr", said.Attributes(), said.Elements());
+            drawings++;
+            return result;
+        }
+        var size = tone != null ? SizeOf(tone.Look) : 12;
+
+        (XElement, double)? Placed(XElement graphic, string usual, OdfPlace shown, double inside = 0, bool turned = true)
+        {
+            double Beside(string side) => OdfUnits.Points(look[Fo("margin-" + side)]) ?? 0;
+            var beyond = turned ? Beyond(shown) : default;
+            if (!inline && graphic.Element(A + "graphicData")?.Elements().FirstOrDefault()?.Elements().FirstOrDefault(e => e.Name.LocalName == "spPr")?.Element(A + "ln") is { } edge && edge.Element(A + "noFill") == null && (double?)edge.Attribute("w") is > 0 and var thick)
+            {
+                // The text keeps from the line round a shape; Word counts all of it at the right and below.
+                var (before, after) = byOffice ? (0, thick / 12700) : (thick / 25400, thick / 25400);
+                beyond = (beyond.Left + before, beyond.Top + before, beyond.Right + after, beyond.Bottom + after);
+            }
+            if (place.Framed > 0 && !(inline && (string?)graphic.Element(A + "graphicData")?.Attribute("uri") == PictureUri))
+            {
+                if (place.Lifts == null)
+                    return null;
+                var lift = new XElement("lift");
+                var beside = inline ? null : StandingOf(frame, look, shown, place, anchor!, inset);
+                lift.AddAnnotation(new Floater(Neighbour(graphic, Named(usual), shown.Width, shown.Height), shown.Width, shown.Height, Beside("bottom"), beside));
+                return (lift, 0);
+            }
+            if (inline)
+            {
+                // What it keeps free around it belongs to its line there.
+                var around = (Beside("left") + inside + beyond.Left, Beside("top") + inside + beyond.Top, Beside("right") + inside + beyond.Right, Beside("bottom") + inside + beyond.Bottom);
+                return (InLine(Named(usual), shown.Width, shown.Height, around, graphic), framed ? 0 : Raise(look, OdfUnits.Points((string?)frame.Attribute(OdfNs.Svg + "y")) ?? 0, shown.Height + 2 * inside, size));
+            }
+            var box = shown with { X = shown.X - inside, Y = shown.Y - inside, Width = shown.Width + 2 * inside, Height = shown.Height + 2 * inside };
+            var stands = StandingOf(frame, look, box, place, anchor!, inset);
+            stands = stands with { Across = stands.Across + inside, Down = stands.Down + inside };
+            return (Anchored(Named(usual), shown.Width, shown.Height, beyond, graphic, stands), 0);
+        }
+
+        var content = frame.Name.LocalName == "frame" ? frame.Elements().FirstOrDefault(e => (e.Name.Namespace == OdfNs.Draw || e.Name.Namespace == OdfNs.Table) && e.Name.LocalName is "text-box" or "image" or "object" or "object-ole" or "table" or "plugin" or "floating-frame" or "applet") : null;
+        switch (content?.Name.LocalName)
+        {
+            case "text-box":
+                // In a frame the words of a box in the line stand there themselves, as they do where nobody knows its place: in a cell.
+                if (place.Framed > 0 && (place.Lifts == null || place.Celled || stood && new[] { "left", "top", "right", "bottom" }.All(s => EdgeOf(look, s) == null) && Ground(look) == null))
+                    return null;
+                return TextFrame(frame, content, look, place) is var (text, width, height, half) ? Placed(text, "Frame", at with { X = at.X + half, Y = at.Y + half, Width = width, Height = height, Turn = 0 }, half) : null;
+            case "object" when document.Object(content) is { Kind: OdfKind.Formula } formula:
+                if (inline && tone != null && Formula(formula, frame, tone) is { } math)
+                    return (math, 0);
+                break;
+            case "object" when document.Object(content) is { Kind: OdfKind.Chart } chart:
+                var own = chart.Body.Element(OdfNs.Chart + "chart");
+                var (wide, high) = (OdfUnits.Points((string?)own?.Attribute(OdfNs.Svg + "width")) ?? 0, OdfUnits.Points((string?)own?.Attribute(OdfNs.Svg + "height")) ?? 0);
+                var scale = !byOffice && wide > 0 && high > 0 && at is { Width: > 0, Height: > 0 } ? Math.Sqrt(at.Width / wide * at.Height / high) : 1;
+                if (OdfChart.Add(parts, "/word", place.Part, chart, scale) is { } id)
+                    return Placed(Graphic("http://schemas.openxmlformats.org/drawingml/2006/chart", new XElement(Ns.C + "chart", new XAttribute(XNamespace.Xmlns + "c", Ns.C.NamespaceName), new XAttribute(R + "id", id))), "Chart", at);
+                break;
+            case "object" or "object-ole" when shapes.Shapes(frame, place.Part, place.Master, click).FirstOrDefault(s => s.Name == P + "pic") is { } picture && shapes.Embedded(content, place.Part) is var (program, object1):
+                return (Embedded(picture, program, object1, at, inline ? null : StandingOf(frame, look, at, place, anchor, inset)), inline && !framed ? Raise(look, OdfUnits.Points((string?)frame.Attribute(OdfNs.Svg + "y")) ?? 0, at.Height, size) : 0);
+        }
+        if (frame.Name == OdfNs.Dr3d + "scene" && shapes.Model(frame, at, place.Part, place.Master) is var (view, model, shown1))
+        {
+            // The model for programs that know it, and its picture for all others.
+            var both = ModelMarkup.Graphics(view, model, shown1);
+            return Placed(both.Model, "Scene", at) is var (first, up) && Placed(both.Picture, "Scene", at) is var (second, _)
+                ? (new XElement(Mc + "AlternateContent", new XElement(Mc + "Choice", new XAttribute(XNamespace.Xmlns + "am3d", Pptx.Model3D.Am3d.NamespaceName), new XAttribute("Requires", "am3d"), first), new XElement(Mc + "Fallback", second)), up) : null;
+        }
+
+        foreach (var shape in shapes.Shapes(frame, place.Part, place.Master, null))
+        {
+            if (Shaped(shape, false, place) is not { } graphic)
+                continue;
+            var transform = shape.Descendants(A + "xfrm").FirstOrDefault() ?? shape.Descendants(P + "xfrm").FirstOrDefault();
+            if (transform == null)
+                continue;
+            double Number(string element, string name1) => ((double?)transform.Element(A + element)?.Attribute(name1) ?? 0) / 12700;
+            var where = new OdfPlace(Number("off", "x"), Number("off", "y"), Number("ext", "cx"), Number("ext", "cy"), ((double?)transform.Attribute("rot") ?? 0) / 60000);
+            foreach (var off in graphic.Descendants(A + "xfrm").Take(1).Elements(A + "off"))
+            {
+                off.SetAttributeValue("x", 0);
+                off.SetAttributeValue("y", 0);
+            }
+            var inside = 0.0;
+            if (shape.Name == P + "pic" && frame.Name.LocalName == "frame")
+                (inside, where) = Bordered(graphic, look, where);
+            var usual = (string?)shape.Descendants(P + "cNvPr").FirstOrDefault()?.Attribute("name") ?? "Shape";
+            var uri = graphic.Name.Namespace == Pic ? PictureUri : graphic.Name.Namespace == Wpg ? GroupUri : graphic.Name.Namespace == Wps ? ShapeUri : null;
+            return Placed(uri != null ? Graphic(uri, graphic) : graphic, usual, where, inside);
+        }
+        return null;
+    }
+
+    /// <summary>Whether a frame shows a chart.</summary>
+    bool Charted(XElement frame) => frame.Element(OdfNs.Draw + "object") is { } held && document.Object(held) is { Kind: OdfKind.Chart };
+
+    /// <summary>What a frame holds: "image", "text-box", "object" …; null for a shape.</summary>
+    static string? Shows(XElement frame) =>
+        frame.Name.LocalName == "frame" ? frame.Elements().FirstOrDefault(e => (e.Name.Namespace == OdfNs.Draw || e.Name.Namespace == OdfNs.Table) && e.Name.LocalName is "text-box" or "image" or "object" or "object-ole" or "table" or "plugin" or "applet" or "floating-frame")?.Name.LocalName : null;
+
+    /// <summary>The line round a picture: it lies within the frame there, with the padding between it and the picture.</summary>
+    (double Inside, OdfPlace Shown) Bordered(XElement picture, OdfLook look, OdfPlace at)
+    {
+        var line = EdgeOf(look, "left") ?? EdgeOf(look, "top");
+        double[] pads = [Padding(look, "left"), Padding(look, "top"), Padding(look, "right"), Padding(look, "bottom")];
+        var properties = picture.Element(Pic + "spPr")!;
+        if (Shadow(look) is { } shadow && properties.Element(A + "effectLst") == null)
+            (properties.Elements().LastOrDefault(e => e.Name.LocalName is not ("scene3d" or "sp3d" or "extLst")) ?? properties.Elements().Last()).AddAfterSelf(shadow);
+        if (line == null && pads.All(p => p < 0.05))
+            return (0, at);
+        // Office's own lines run along the edge of the picture.
+        var half = byOffice ? 0 : (line?.Width ?? 0) / 2;
+        var (width, height) = (Math.Max(1, at.Width - 2 * half), Math.Max(1, at.Height - 2 * half));
+        foreach (var extent in properties.Elements(A + "xfrm").Elements(A + "ext"))
+        {
+            extent.SetAttributeValue("cx", OdfUnits.Emu(width));
+            extent.SetAttributeValue("cy", OdfUnits.Emu(height));
+        }
+        if (line is { } edge)
+        {
+            properties.Elements(A + "ln").Remove();
+            (properties.Elements().LastOrDefault(e => e.Name.LocalName is "prstGeom" or "custGeom" or "solidFill" or "noFill" or "gradFill" or "blipFill" or "pattFill") ?? properties.Elements().Last()).AddAfterSelf(edge.Line());
+        }
+        if (pads.Any(p => p > 0.05) && picture.Element(Pic + "blipFill")?.Element(A + "stretch") is { } stretch)
+        {
+            string Share(double pad, double whole) => ((long)Math.Round((pad + half) / whole * 100000)).ToString(CultureInfo.InvariantCulture);
+            stretch.ReplaceNodes(new XElement(A + "fillRect", new XAttribute("l", Share(pads[0], width)), new XAttribute("t", Share(pads[1], height)), new XAttribute("r", Share(pads[2], width)), new XAttribute("b", Share(pads[3], height))));
+        }
+        return (half, at with { X = at.X + half, Y = at.Y + half, Width = width, Height = height });
+    }
+
+    /// <summary>A formula in the line, its letters as large as the frame shows them.</summary>
+    XElement? Formula(OdfDocument formula, XElement frame, Tone tone)
+    {
+        double Set(string name) => OdfUnits.Number(formula.Setting(name)) ?? 0;
+        var place = OdfPlace.Of(frame);
+        var size = SizeOf(tone.Look);
+        if (!byOffice && Set("BaseFontHeight") is > 0 and var points)
+        {
+            var (width, height) = (Set("ViewAreaWidth") * 72 / 2540, Set("ViewAreaHeight") * 72 / 2540);
+            size = points * (width > 0 && height > 0 && place is { Width: > 0, Height: > 0 } ? Math.Min(place.Width / width, place.Height / height) : 1);
+        }
+        XElement Run(string? color)
+        {
+            var result = new XElement(W + "rPr", new XElement(W + "rFonts", new XAttribute(W + "ascii", "Cambria Math"), new XAttribute(W + "hAnsi", "Cambria Math")));
+            if ((color ?? OdfUnits.Color(tone.Look[Fo("color")])) is { } said)
+                result.Add(Said("color", said));
+            result.Add(Said("sz", Whole(size * 2)), Said("szCs", Whole(size * 2)));
+            return result;
+        }
+        return OdfPresentation.Bare(formula.Body, Run);
+    }
+
+    /// <summary>Another program's document in the text: the picture that shows it, and the document beside it.</summary>
+    XElement Embedded(XElement picture, string program, string id, OdfPlace at, Standing? stands)
+    {
+        var number = (++drawings).ToString(CultureInfo.InvariantCulture);
+        var name = "_x0000_s2" + number.PadLeft(3, '0');
+        static string Points(double value) => Math.Round(value, 2).ToString(CultureInfo.InvariantCulture) + "pt";
+        var style = $"width:{Points(at.Width)};height:{Points(at.Height)}";
+        XElement? wrap = null;
+        if (stands != null)
+        {
+            string From(string from) => from switch { "column" => "text", "paragraph" => "text", "character" => "char", _ => from };
+            style = $"position:absolute;margin-left:{Points(stands.Across)};margin-top:{Points(stands.Down)};{style};z-index:{(stands.Behind ? -1 : 1) * Math.Max(1, stands.Order - 251658240)};mso-position-horizontal-relative:{From(stands.FromAcross)};mso-position-vertical-relative:{From(stands.FromDown)}"
+                + $";mso-wrap-distance-left:{Points(stands.Room.Left)};mso-wrap-distance-top:{Points(stands.Room.Top)};mso-wrap-distance-right:{Points(stands.Room.Right)};mso-wrap-distance-bottom:{Points(stands.Room.Bottom)}";
+            wrap = stands.Wrap?.Name.LocalName switch
+            {
+                "wrapTopAndBottom" => new XElement(Vml.W10 + "wrap", new XAttribute("type", "topAndBottom")),
+                "wrapSquare" or "wrapTight" => new XElement(Vml.W10 + "wrap", new XAttribute("type", "square"), (string?)stands.Wrap.Attribute("wrapText") is ("left" or "right" or "largest") and var side ? new XAttribute("side", side) : null),
+                _ => null,
+            };
+        }
+        return new XElement(W + "object", new XAttribute(W + "dxaOrig", Twips(at.Width)), new XAttribute(W + "dyaOrig", Twips(at.Height)),
+            new XElement(Vml.V + "shape", new XAttribute("id", name), new XAttribute("style", style), new XAttribute("coordsize", "21600,21600"), new XAttribute("path", "m,l,21600r21600,l21600,xe"), new XAttribute("filled", "f"), new XAttribute("stroked", "f"), new XAttribute(Vml.O + "ole", ""),
+                new XElement(Vml.V + "imagedata", picture.Descendants(A + "blip").FirstOrDefault()?.Attribute(R + "embed") is { } shown ? new XAttribute(R + "id", shown.Value) : null, new XAttribute(Vml.O + "title", "")), wrap),
+            new XElement(Vml.O + "OLEObject", new XAttribute("Type", "Embed"), new XAttribute("ProgID", program), new XAttribute("ShapeID", name), new XAttribute("DrawAspect", "Content"), new XAttribute("ObjectID", "_1" + number.PadLeft(9, '0')), new XAttribute(R + "id", id)));
+    }
+
+    sealed partial class Story
+    {
+        sealed partial class Line
+        {
+            /// <summary>What the paragraph takes at the left and right and above itself.</summary>
+            public (double Left, double Right, double Before) Inset { get; set; }
+
+            /// <summary>How its paragraph is aligned.</summary>
+            public string? Aligned { get; set; }
+
+            /// <summary>The paragraphs before this one that hold the pictures which stand over its text in a frame.</summary>
+            public List<XElement> Heads { get; } = [];
+
+            /// <summary>How much room the shapes that stand over its text in a frame take from it.</summary>
+            public double Above { get; private set; }
+
+            /// <summary>Gives a shape in the text of a frame its place beside the frame's own box.</summary>
+            void Raised(Floater lift)
+            {
+                var begin = words.Estimated(story.Result, place.Width);
+                var x = lift.Stands?.Across ?? Inset.Left + (place.Width - Inset.Left - Inset.Right - lift.Width) * Aligned switch { "center" => 0.5, "end" or "right" => 1, _ => 0 };
+                var y = lift.Stands?.Down ?? Inset.Before + Above;
+                Move(lift.Shape, x, begin + y);
+                place.Lifts!.Add(new Lifted(lift.Shape, lift.Stands is { Behind: true }));
+                if (lift.Stands == null || lift.Stands.Wrap?.Name.LocalName == "wrapTopAndBottom")
+                    Above = Math.Max(Above, y + lift.Height + lift.Below - Inset.Before);
+            }
+
+            /// <summary>The paragraph of a picture that stands over the text of a frame.</summary>
+            XElement Head(XElement content, OdfLook look, XElement frame)
+            {
+                var (where, from) = (look[Style("horizontal-pos")] ?? "from-left", look[Style("horizontal-rel")] ?? "paragraph");
+                var own = from is "paragraph-content" or "frame-content";
+                double Said(string name) => OdfUnits.Points((string?)frame.Attribute(OdfNs.Svg + name)) ?? 0;
+                var before = Heads.Count > 0 ? 0 : (look[Style("vertical-rel")] == "paragraph-content" ? Inset.Before : 0) + (look[Style("vertical-pos")] is null or "from-top" ? Math.Max(0, Said("y")) : 0);
+                var left = (own ? Inset.Left : 0) + (where is "center" or "right" or "outside" or "left" or "inside" ? 0 : Said("x"));
+                var properties = new XElement(W + "pPr", new XElement(W + "keepNext"), new XElement(W + "spacing", new XAttribute(W + "before", Twips(before)), new XAttribute(W + "after", 0), new XAttribute(W + "line", 240), new XAttribute(W + "lineRule", "auto")),
+                    new XElement(W + "ind", new XAttribute(W + "left", Twips(left)), new XAttribute(W + "right", Twips(own ? Inset.Right : 0)), new XAttribute(W + "firstLine", 0)),
+                    OdfWords.Said("jc", where switch { "center" => "center", "right" or "outside" => "right", _ => "left" }), new XElement(W + "rPr", OdfWords.Said("sz", "2"), OdfWords.Said("szCs", "2")));
+                return new XElement(W + "p", properties, new XElement(W + "r", content));
+            }
+
+            /// <summary>Puts a frame, picture, shape or object in the line, or beside the text at this place.</summary>
+            public void Stand(XElement frame, Tone tone)
+            {
+                if (Floating(frame, place) != null)
+                    return;
+                if (words.Drawn(frame, place, tone, null, Inset) is not var (content, raise))
+                {
+                    // A box within a box: its words stand here themselves.
+                    if (place.Framed > 0 && frame.DescendantsAndSelf(OdfNs.Draw + "text-box").FirstOrDefault() is { } box)
+                    {
+                        var several = false;
+                        foreach (var p in box.Descendants().Where(e => (e.Name == Text("p") || e.Name == Text("h")) && e.Ancestors(OdfNs.Draw + "text-box").First() == box))
+                        {
+                            if (several)
+                                Put(new XElement(W + "br"), tone);
+                            several = true;
+                            var style = words.styles.Find("paragraph", (string?)p.Attribute(Text("style-name")), place.Master);
+                            Inline(p, new Tone(words.LooksOf(style).Text, null, "c:" + (style?.Name ?? "")));
+                        }
+                    }
+                    return;
+                }
+                if (content.Annotation<Floater>() is { } lift)
+                {
+                    Raised(lift);
+                    return;
+                }
+                if (place.Framed > 0 && Shows(frame) is "image" or "object" or "object-ole" && words.shapes.Look(frame, place.Master) is var look && look[Style("wrap")] == "none" && ((string?)frame.Attribute(Text("anchor-type")) ?? look[Text("anchor-type")]) is not (null or "as-char"))
+                {
+                    Heads.Add(Head(content, look, frame));
+                    return;
+                }
+                if (content.Name.Namespace == OdfMath.M)
+                {
+                    holder.Add(content);
+                    space = false;
+                    return;
+                }
+                if (Math.Abs(raise) > 0.4)
+                {
+                    var raised = tone with { Look = tone.Look, Key = tone.Key };
+                    var run = Run(raised, "", false);
+                    var properties = run.Element(W + "rPr");
+                    if (properties == null)
+                        run.AddFirst(properties = new XElement(W + "rPr"));
+                    properties.Elements(W + "position").Remove();
+                    properties.Add(Said("position", Whole(raise * 2)));
+                    Order(properties, LetterOrder);
+                    run.Add(content);
+                    Add(run);
+                }
+                else
+                    Put(content, tone);
+                space = false;
+            }
+        }
+    }
+}

@@ -1,0 +1,495 @@
+using System.Globalization;
+using System.Xml.Linq;
+
+namespace FreeSlate.Odf;
+
+/// <summary>What letters and paragraphs look like: OpenDocument's properties as Word's (w:rPr, w:pPr).</summary>
+sealed partial class OdfWords
+{
+    static XName Fo(string name) => OdfNs.Fo + name;
+    static XName Style(string name) => OdfNs.Style + name;
+    static XName Text(string name) => OdfNs.Text + name;
+
+    static string Whole(double value) => ((long)Math.Round(value, MidpointRounding.AwayFromZero)).ToString(CultureInfo.InvariantCulture);
+
+    static string Twips(double points) => Whole(Math.Clamp(points, -31000, 31000) * 20);
+
+    static XAttribute Val(string value) => new(W + "val", value);
+
+    static XElement Said(string name, string value) => new(W + name, Val(value));
+
+    /// <summary>A property that is on or off (w:b, w:keepNext).</summary>
+    static XElement Flag(string name, bool on) => new(W + name, on ? null : Val("0"));
+
+    static bool Bold(string? weight) => weight == "bold" || OdfUnits.Number(weight) is >= 600;
+
+    /// <summary>A line round or beside something, as fo:border says it: its width with all of its lines in points, its kind and color.</summary>
+    internal readonly record struct Edge(double Width, string Kind, string Color, double Inner = 0, double Gap = 0, double Outer = 0)
+    {
+        /// <summary>The line of one side; null for none.</summary>
+        /// <param name="lines">The widths of a double line: the inner one, what lies between, the outer one.</param>
+        public static Edge? Of(string? border, string? lines = null)
+        {
+            if (border is null or "none" or "hidden" or "")
+                return null;
+            double? width = null;
+            var (kind, color) = ("solid", "000000");
+            foreach (var word in border.Split(' ', StringSplitOptions.RemoveEmptyEntries))
+            {
+                if (OdfUnits.Color(word) is { } said)
+                    color = said;
+                else if (OdfUnits.Points(word) is { } points)
+                    width = points;
+                else if (word is "thin" or "medium" or "thick")
+                    width = word switch { "thin" => 0.75, "medium" => 1.5, _ => 3 };
+                else if (word is "none" or "hidden")
+                    return null;
+                else if (word != "transparent")
+                    kind = word;
+            }
+            if (width is not > 0)
+                return null;
+            var parts = lines?.Split(' ', StringSplitOptions.RemoveEmptyEntries).Select(p => OdfUnits.Points(p) ?? 0).ToArray();
+            return parts is [var inner, var gap, var outer] && kind.StartsWith("double", StringComparison.Ordinal) ? new Edge(Math.Max(width.Value, inner + gap + outer), kind, color, inner, gap, outer) : new Edge(width.Value, kind, color);
+        }
+
+        /// <summary>The line as the outline of a shape (a:ln).</summary>
+        public XElement Line() => new(A + "ln", new XAttribute("w", OdfUnits.Emu(Width)), Kind.StartsWith("double", StringComparison.Ordinal) ? new XAttribute("cmpd", Outer > Inner * 1.5 && Inner > 0 ? "thickThin" : Inner > Outer * 1.5 && Outer > 0 ? "thinThick" : "dbl") : null,
+            new XElement(A + "solidFill", OdfPaint.Color(Color)), Kind switch { "dotted" => "sysDot", "dashed" => "dash", "fine-dashed" => "sysDash", "dash-dot" => "dashDot", "dash-dot-dot" => "lgDashDotDot", _ => null } is { } dash ? new XElement(A + "prstDash", new XAttribute("val", dash)) : null, new XElement(A + "miter", new XAttribute("lim", 800000)));
+
+        /// <summary>The line as a border of Word's.</summary>
+        /// <param name="space">How far it stands off the text, in points; null where the border has no word for it.</param>
+        public XElement Word(string name, double? space, bool shadow = false)
+        {
+            var both = Kind.StartsWith("double", StringComparison.Ordinal);
+            var line = both ? Outer > 0 && Inner > 0 ? Math.Max(Inner, Outer) : Width / 3 : Width;
+            var said = Kind switch
+            {
+                "dotted" => "dotted",
+                "dashed" => "dashed",
+                "fine-dashed" => "dashSmallGap",
+                "dash-dot" => "dotDash",
+                "dash-dot-dot" => "dotDotDash",
+                "groove" => "threeDEngrave",
+                "ridge" => "threeDEmboss",
+                "inset" => "inset",
+                "outset" => "outset",
+                _ when both => Outer > Inner * 1.5 && Inner > 0 ? "thickThin" + Between() : Inner > Outer * 1.5 && Outer > 0 ? "thinThick" + Between() : "double",
+                _ => "single",
+            };
+            return new XElement(W + name, Val(said), new XAttribute(W + "sz", Whole(Math.Clamp(line * 8, 2, 96))), new XAttribute(W + "space", Whole(Math.Clamp(space ?? 0, 0, 31))),
+                new XAttribute(W + "color", Color), shadow ? new XAttribute(W + "shadow", 1) : null);
+        }
+
+        string Between() => Gap >= Math.Max(Inner, Outer) * 0.9 ? "LargeGap" : Gap > Math.Min(Inner, Outer) * 1.5 ? "MediumGap" : "SmallGap";
+    }
+
+    static Edge? EdgeOf(OdfLook look, string side) => Edge.Of(look[Fo("border-" + side)], look[Style("border-line-width-" + side)]);
+
+    static double Padding(OdfLook look, string side) => Math.Max(0, OdfUnits.Points(look[Fo("padding-" + side)]) ?? 0);
+
+    static XElement Shading(string color) => new(W + "shd", Val("clear"), new XAttribute(W + "color", "auto"), new XAttribute(W + "fill", color));
+
+    /// <summary>The color a fill comes down to where only one can be had: a gradient's middle.</summary>
+    string? Ground(OdfLook look)
+    {
+        switch (look[OdfNs.Draw + "fill"])
+        {
+            case "solid" when OdfUnits.Percent(look[OdfNs.Draw + "opacity"]) is not < 0.05:
+                return OdfUnits.Color(look[OdfNs.Draw + "fill-color"]) ?? OdfUnits.Color(look[Fo("background-color")]);
+            case "gradient" when styles.Paint("gradient", look[OdfNs.Draw + "fill-gradient-name"]) is { } gradient:
+                var (start, end) = (OdfUnits.Color((string?)gradient.Attribute(OdfNs.Draw + "start-color")), OdfUnits.Color((string?)gradient.Attribute(OdfNs.Draw + "end-color")));
+                if (start == null || end == null)
+                    return start ?? end;
+                int Part(string color, int at) => int.Parse(color.AsSpan(at, 2), NumberStyles.HexNumber, CultureInfo.InvariantCulture);
+                return string.Concat(new[] { 0, 2, 4 }.Select(at => ((Part(start, at) + Part(end, at)) / 2).ToString("X2", CultureInfo.InvariantCulture)));
+            case "none":
+                return null;
+            case "bitmap" when styles.Paint("fill-image", look[OdfNs.Draw + "fill-image-name"]) is { } image && look[OdfNs.Style + "repeat"] is null or "repeat" or "stretch":
+                return Average(image) ?? OdfUnits.Color(look[Fo("background-color")]);
+            default:
+                return OdfUnits.Color(look[Fo("background-color")]) ?? (look.Child(Style("background-image")) is { } tile && (string?)tile.Attribute(Style("repeat")) != "no-repeat" ? Average(tile) : null);
+        }
+    }
+
+    readonly Dictionary<string, string?> tones = [];
+
+    /// <summary>The color a picture has on the whole: Word has no pictures behind paragraphs, cells and sections.</summary>
+    string? Average(XElement picture)
+    {
+        var key = (string?)picture.Attribute(OdfNs.XLink + "href") ?? "";
+        if (key.Length > 0 && tones.TryGetValue(key, out var known))
+            return known;
+        var result = document.Bytes(picture) is { } bytes && Metafiles.PicturePixels.Decode(bytes) is var (width, height, pixels) && width * height > 0 ? Average(pixels, width, 0, 0, width, height) : null;
+        return tones[key] = result;
+    }
+
+    /// <summary>The color a part of a picture has on the whole, on white paper.</summary>
+    static string Average(byte[] pixels, int width, int left, int top, int right, int bottom)
+    {
+        var (red, green, blue, all) = (0L, 0L, 0L, 0L);
+        for (var y = top; y < bottom; y++)
+            for (var i = (y * width + left) * 4; i < (y * width + right) * 4; i += 4)
+            {
+                var opaque = pixels[i + 3];
+                (red, green, blue, all) = (red + pixels[i] * opaque + 255 * (255 - opaque), green + pixels[i + 1] * opaque + 255 * (255 - opaque), blue + pixels[i + 2] * opaque + 255 * (255 - opaque), all + 255);
+            }
+        return string.Concat(new[] { red, green, blue }.Select(c => (c / Math.Max(1, all)).ToString("X2", CultureInfo.InvariantCulture)));
+    }
+
+    /// <summary>A gradient whose colors run as those of a picture do, across or down, whichever tells more of it; a:gradFill, a:solidFill for one of a single color.</summary>
+    XElement? Blend(XElement picture)
+    {
+        const int Steps = 9;
+        if (document.Bytes(picture) is not { } bytes || Metafiles.PicturePixels.Decode(bytes) is not var (width, height, pixels) || width * height == 0)
+            return null;
+        static double Far(string a, string b) => Enumerable.Range(0, 3).Sum(c => Math.Abs(Convert.ToInt32(a.Substring(2 * c, 2), 16) - Convert.ToInt32(b.Substring(2 * c, 2), 16)));
+        List<string> Run(bool down) => Enumerable.Range(0, Steps).Select(n =>
+        {
+            var (from, to) = ((down ? height : width) * n / Steps, Math.Max((down ? height : width) * (n + 1) / Steps, (down ? height : width) * n / Steps + 1));
+            return down ? Average(pixels, width, 0, Math.Min(from, height - 1), width, Math.Min(to, height)) : Average(pixels, width, Math.Min(from, width - 1), 0, Math.Min(to, width), height);
+        }).ToList();
+        static double Changes(List<string> run) => run.Zip(run.Skip(1), Far).Sum();
+        var (across, down) = (Run(false), Run(true));
+        var best = Changes(across) >= Changes(down) ? across : down;
+        return Changes(best) < 12
+            ? new XElement(A + "solidFill", OdfPaint.Color(best[Steps / 2]))
+            : new XElement(A + "gradFill", new XAttribute("rotWithShape", 1), new XElement(A + "gsLst", best.Select((color, n) => new XElement(A + "gs", new XAttribute("pos", 100_000 * n / (Steps - 1)), OdfPaint.Color(color)))),
+                new XElement(A + "lin", new XAttribute("ang", best == across ? 0 : 5_400_000), new XAttribute("scaled", 0)));
+    }
+
+    // Letters.
+
+    /// <summary>The order Word keeps the properties of letters in.</summary>
+    static readonly string[] LetterOrder =
+    [
+        "rStyle", "rFonts", "b", "bCs", "i", "iCs", "caps", "smallCaps", "strike", "dstrike", "outline", "shadow", "emboss", "imprint", "noProof", "vanish", "color", "spacing", "w", "kern", "position", "sz", "szCs",
+        "highlight", "u", "effect", "bdr", "shd", "vertAlign", "rtl", "cs", "em", "lang", "eastAsianLayout", "textFill",
+    ];
+
+    static bool On(XElement? flag) => flag != null && (string?)flag.Attribute(W + "val") is not ("0" or "false");
+
+    /// <summary>How far a text is raised, as a share of its size, and how large it then is; null for one on the line.</summary>
+    static (double Rise, double Size, bool Usual)? Raised(string? position)
+    {
+        var said = position?.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        if (said is not { Length: > 0 })
+            return null;
+        var size = said.Length > 1 ? OdfUnits.Percent(said[1]) ?? 0.58 : 0.58;
+        // Raised by itself a text ends where the letters around it do, above or below.
+        if (said[0] is "super" or "sub")
+            return size is >= 0.5 and <= 0.7 ? (said[0] == "super" ? 0.33 : -0.33, size, true) : (said[0] == "super" ? 0.89 * (1 - size) : -0.22 * (1 - size), size, false);
+        var rise = OdfUnits.Percent(said[0]) ?? 0;
+        return Math.Abs(rise) < 0.005 && size > 0.995 ? null : (rise, size, Math.Abs(rise) is >= 0.2 and <= 0.4 && size is >= 0.5 and <= 0.7);
+    }
+
+    static string Underline(OdfLook look)
+    {
+        var (style, type) = (look[Style("text-underline-style")], look[Style("text-underline-type")]);
+        if (style is null or "none" && type is null or "none")
+            return "none";
+        var heavy = look[Style("text-underline-width")] is "bold" or "thick" or "medium" || OdfUnits.Points(look[Style("text-underline-width")]) is > 1.5;
+        var both = type == "double";
+        return style switch
+        {
+            "dotted" => heavy ? "dottedHeavy" : "dotted",
+            "dash" => heavy ? "dashedHeavy" : "dash",
+            "long-dash" => heavy ? "dashLongHeavy" : "dashLong",
+            "dot-dash" => heavy ? "dashDotHeavy" : "dotDash",
+            "dot-dot-dash" => heavy ? "dashDotDotHeavy" : "dotDotDash",
+            "wave" or "small-wave" => both ? "wavyDouble" : heavy ? "wavyHeavy" : "wave",
+            _ => both ? "double" : heavy ? "thick" : look[Style("text-underline-mode")] == "skip-white-space" ? "words" : "single",
+        };
+    }
+
+    /// <summary>A look's properties of letters as Word's: every one said, or only those the look says itself.</summary>
+    /// <param name="script">"" for the Latin side of the look, "-asian" or "-complex" for letters of those scripts, which may have a size and weight of their own.</param>
+    XElement Letters(OdfLook t, string script = "", bool partial = false)
+    {
+        var result = new XElement(W + "rPr");
+        bool Says(params ReadOnlySpan<XName> names)
+        {
+            foreach (var name in names)
+            {
+                if (t[name] != null)
+                    return true;
+            }
+            return !partial;
+        }
+        XName Scripted(string property, string side) => side.Length == 0 ? Fo(property) : Style(property + side);
+
+        var (latin, asian, complex) = (styles.Family(t), styles.Family(t, "-asian"), styles.Family(t, "-complex"));
+        if (!partial)
+        {
+            latin ??= "Times New Roman";
+            (asian, complex) = (asian ?? latin, complex ?? latin);
+        }
+        if ((latin ?? asian ?? complex) != null)
+        {
+            result.Add(new XElement(W + "rFonts", latin != null ? new XAttribute(W + "ascii", latin) : null, asian != null ? new XAttribute(W + "eastAsia", asian) : null, latin != null ? new XAttribute(W + "hAnsi", latin) : null,
+                complex != null ? new XAttribute(W + "cs", complex) : null));
+        }
+        var side = script == "-asian" ? script : "";
+        if (Says(Scripted("font-weight", side)))
+            result.Add(Flag("b", Bold(t[Scripted("font-weight", side)])));
+        if (Says(Style("font-weight-complex")))
+            result.Add(Flag("bCs", Bold(t[Style("font-weight-complex")])));
+        if (Says(Scripted("font-style", side)))
+            result.Add(Flag("i", t[Scripted("font-style", side)] is "italic" or "oblique"));
+        if (Says(Style("font-style-complex")))
+            result.Add(Flag("iCs", t[Style("font-style-complex")] is "italic" or "oblique"));
+        if (Says(Fo("text-transform")))
+            result.Add(Flag("caps", t[Fo("text-transform")] == "uppercase"));
+        if (Says(Fo("font-variant")))
+            result.Add(Flag("smallCaps", t[Fo("font-variant")] == "small-caps"));
+        if (Says(Style("text-line-through-style"), Style("text-line-through-type")))
+        {
+            var struck = t[Style("text-line-through-style")] is { } through ? through != "none" : t[Style("text-line-through-type")] is "single" or "double";
+            var twice = struck && t[Style("text-line-through-type")] == "double";
+            result.Add(Flag("strike", struck && !twice), Flag("dstrike", twice));
+        }
+        if (Says(Style("text-outline")))
+            result.Add(Flag("outline", t[Style("text-outline")] == "true"));
+        if (Says(Fo("text-shadow")))
+            result.Add(Flag("shadow", t[Fo("text-shadow")] is not (null or "none" or "")));
+        if (Says(Style("font-relief")))
+            result.Add(Flag("emboss", t[Style("font-relief")] == "embossed"), Flag("imprint", t[Style("font-relief")] == "engraved"));
+        if (Says(Text("display")))
+            result.Add(Flag("vanish", t[Text("display")] is "none"));
+        if (Says(Fo("color"), Style("use-window-font-color")))
+        {
+            var color = t[Style("use-window-font-color")] == "true" ? null : OdfUnits.Color(t[Fo("color")]);
+            result.Add(Said("color", color ?? "auto"));
+            // What is seen through stands beside it, in the words of Word 2010.
+            if (color != null && OdfUnits.Percent(t[OdfNs.Loext + "opacity"]) is < 0.995 and var opacity)
+            {
+                var w14 = Docx.Wml.W14;
+                result.Add(new XElement(w14 + "textFill", new XElement(w14 + "solidFill", new XElement(w14 + "srgbClr", new XAttribute(w14 + "val", color), new XElement(w14 + "alpha", new XAttribute(w14 + "val", Whole((1 - opacity) * 100000)))))));
+            }
+        }
+        if (Says(Fo("letter-spacing")))
+            result.Add(Said("spacing", Twips(OdfUnits.Points(t[Fo("letter-spacing")]) ?? 0)));
+        if (Says(Style("text-scale")))
+            result.Add(Said("w", Whole(Math.Clamp(OdfUnits.Percent(t[Style("text-scale")]) ?? 1, 0.01, 6) * 100)));
+        if (Says(Style("letter-kerning")))
+            result.Add(Said("kern", t[Style("letter-kerning")] == "true" ? "2" : "0"));
+
+        var size = OdfUnits.Points(t[Scripted("font-size", side)]) ?? OdfUnits.Points(t[Fo("font-size")]);
+        var raised = Raised(t[Style("text-position")]);
+        // Other heights than Word's own two need the size they are a share of.
+        var free = raised is { Usual: false };
+        if (!partial || free && size != null)
+            result.Add(Said("position", Whole(free ? raised!.Value.Rise * (size ?? 12) * 2 : 0)));
+        static string Half(double points) => Whole(Math.Clamp(points * 2, 2, 3276));
+        if (Says(Scripted("font-size", side)) && (size != null || !partial))
+            result.Add(Said("sz", Half((size ?? 12) * (free ? raised!.Value.Size : 1))));
+        if (Says(Style("font-size-complex")))
+            result.Add(Said("szCs", Half((OdfUnits.Points(t[Style("font-size-complex")]) ?? size ?? 12) * (free ? raised!.Value.Size : 1))));
+        if (Says(Style("text-underline-style"), Style("text-underline-type")))
+            result.Add(new XElement(W + "u", Val(Underline(t)), OdfUnits.Color(t[Style("text-underline-color")]) is { } line ? new XAttribute(W + "color", line) : null));
+        if (Says(Style("text-blinking")))
+            result.Add(Said("effect", t[Style("text-blinking")] == "true" ? "blinkBackground" : "none"));
+        var border = t[OdfNs.Loext + "border"] ?? t[Fo("border-top")] ?? t[OdfNs.Loext + "border-top"];
+        if (border != null || !partial)
+        {
+            result.Add(Edge.Of(border) is { } edge ? edge.Word("bdr", OdfUnits.Points(t[OdfNs.Loext + "padding"] ?? t[Fo("padding-left")]) ?? 0, (t[OdfNs.Loext + "shadow"] ?? "none") != "none")
+                : new XElement(W + "bdr", Val("none"), new XAttribute(W + "sz", 0), new XAttribute(W + "space", 0), new XAttribute(W + "color", "auto")));
+        }
+        if (Says(Fo("background-color")))
+            result.Add(Shading(OdfUnits.Color(t[Fo("background-color")]) ?? "auto"));
+        if (Says(Style("text-position")))
+            result.Add(Said("vertAlign", raised is { Usual: true } high ? high.Rise > 0 ? "superscript" : "subscript" : "baseline"));
+        if (Says(Style("text-emphasize")))
+        {
+            result.Add(Said("em", t[Style("text-emphasize")] is { } mark && mark != "none"
+                ? mark.Contains("below", StringComparison.Ordinal) ? "underDot" : mark.StartsWith("accent", StringComparison.Ordinal) ? "comma" : mark.StartsWith("circle", StringComparison.Ordinal) ? "circle" : "dot" : "none"));
+        }
+        string? Language(string which)
+        {
+            var (language, country) = which.Length == 0 ? (t[Fo("language")], t[Fo("country")]) : (t[Style("language" + which)], t[Style("country" + which)]);
+            return language is null ? null : language is "none" or "zxx" ? "x-none" : country is { Length: > 0 } and not "none" ? language + "-" + country : language;
+        }
+        var (own, east, right) = (Language(""), Language("-asian"), Language("-complex"));
+        if ((own ?? east ?? right) != null)
+            result.Add(new XElement(W + "lang", own != null ? Val(own) : null, east != null ? new XAttribute(W + "eastAsia", east) : null, right != null ? new XAttribute(W + "bidi", right) : null));
+        if (Says(Style("text-combine")) && t[Style("text-combine")] is { } combined && (combined == "lines" || !partial && combined != "none"))
+        {
+            var (open, close) = (t[Style("text-combine-start-char")], t[Style("text-combine-end-char")]);
+            result.Add(new XElement(W + "eastAsianLayout", new XAttribute(W + "id", 1), combined == "lines" ? new XAttribute(W + "combine", 1) : new XAttribute(W + "vert", 1),
+                combined == "lines" && (open ?? close) is { Length: > 0 } ? new XAttribute(W + "combineBrackets", open switch { "[" => "square", "<" => "angle", "{" => "curly", _ => "round" }) : null,
+                combined != "lines" ? new XAttribute(W + "vertCompress", 1) : null));
+        }
+        return result;
+    }
+
+    static void Order(XElement properties, string[] order)
+    {
+        var elements = properties.Elements().ToList();
+        properties.RemoveNodes();
+        properties.Add(elements.OrderBy(e => Array.IndexOf(order, e.Name.LocalName)));
+    }
+
+    /// <summary>What a character style makes of the letters of a paragraph's style, as Word reckons it.</summary>
+    static XElement Upon(XElement paragraph, XElement character)
+    {
+        var result = new XElement(paragraph);
+        foreach (var said in character.Elements())
+        {
+            var known = result.Element(said.Name);
+            if (known == null)
+                result.Add(new XElement(said));
+            else if (Toggles.Contains(said.Name.LocalName))
+                known.ReplaceWith(Flag(said.Name.LocalName, On(known) != On(said)));
+            else if (said.Name.LocalName is "rFonts" or "lang")
+            {
+                foreach (var attribute in said.Attributes())
+                    known.SetAttributeValue(attribute.Name, attribute.Value);
+            }
+            else
+                known.ReplaceWith(new XElement(said));
+        }
+        return result;
+    }
+
+    /// <summary>What properties say beyond what is known without them.</summary>
+    static XElement Less(XElement all, XElement? known)
+    {
+        if (known == null)
+            return all;
+        foreach (var child in all.Elements().ToList())
+        {
+            if (known.Element(child.Name) is not { } same)
+                continue;
+            if (XNode.DeepEquals(same, child))
+                child.Remove();
+            else if (child.Name.LocalName is "rFonts" or "lang")
+            {
+                foreach (var attribute in child.Attributes().ToList())
+                {
+                    if ((string?)same.Attribute(attribute.Name) == attribute.Value)
+                        attribute.Remove();
+                }
+                if (!child.HasAttributes)
+                    child.Remove();
+            }
+        }
+        return all;
+    }
+
+    // Paragraphs.
+
+    static readonly string[] ParagraphOrder =
+    [
+        "pStyle", "keepNext", "keepLines", "pageBreakBefore", "framePr", "widowControl", "numPr", "suppressLineNumbers", "pBdr", "shd", "tabs", "suppressAutoHyphens", "kinsoku", "wordWrap", "overflowPunct",
+        "topLinePunct", "autoSpaceDE", "autoSpaceDN", "bidi", "adjustRightInd", "snapToGrid", "spacing", "ind", "contextualSpacing", "mirrorIndents", "suppressOverlap", "jc", "textDirection", "textAlignment",
+        "textboxTightWrap", "outlineLvl", "divId", "cnfStyle", "rPr", "sectPr", "pPrChange",
+    ];
+
+    /// <summary>Whether tab stops count from the paragraph's indent, as OpenOffice has them, rather than from the edge of the text.</summary>
+    readonly bool tabsFromIndent;
+
+    /// <summary>A paragraph's indents in points: of its text, with what a line beside it takes.</summary>
+    static (double Left, double Right, double First) Indents(OdfLook p)
+    {
+        double Room(string side) => (EdgeOf(p, side)?.Width ?? 0) + (EdgeOf(p, side) != null || p[Fo("padding-" + side)] != null && Lined(p) ? Padding(p, side) : 0);
+        return ((OdfUnits.Points(p[Fo("margin-left")]) ?? 0) + Room("left"), (OdfUnits.Points(p[Fo("margin-right")]) ?? 0) + Room("right"), OdfUnits.Points(p[Fo("text-indent")]) ?? 0);
+    }
+
+    static bool Lined(OdfLook p) => EdgeOf(p, "left") != null || EdgeOf(p, "right") != null || EdgeOf(p, "top") != null || EdgeOf(p, "bottom") != null;
+
+    static XElement Indent((double Left, double Right, double First) indents) => new(W + "ind", new XAttribute(W + "left", Twips(indents.Left)), new XAttribute(W + "right", Twips(indents.Right)),
+        indents.First < 0 ? new XAttribute(W + "hanging", Twips(-indents.First)) : new XAttribute(W + "firstLine", Twips(indents.First)));
+
+    /// <summary>A look's properties of paragraphs as Word's, every one said.</summary>
+    /// <param name="indents">The indents to take in place of the look's own: those of a paragraph in a list.</param>
+    XElement Paragraph(OdfLook p, OdfLook t, (double Left, double Right, double First)? indents = null)
+    {
+        var result = new XElement(W + "pPr");
+        result.Add(Flag("keepNext", p[Fo("keep-with-next")] == "always"));
+        result.Add(Flag("keepLines", p[Fo("keep-together")] == "always"));
+        result.Add(Flag("pageBreakBefore", p[Fo("break-before")] == "page"));
+        result.Add(Flag("widowControl", OdfUnits.Whole(p[Fo("widows")]) is > 0 || OdfUnits.Whole(p[Fo("orphans")]) is > 0));
+        result.Add(Flag("suppressLineNumbers", p[Text("number-lines")] == "false"));
+        var borders = new XElement(W + "pBdr");
+        var shadow = p[Style("shadow")] is not (null or "none");
+        foreach (var side in new[] { "top", "left", "bottom", "right" })
+            borders.Add(EdgeOf(p, side) is { } edge ? edge.Word(side, Padding(p, side), shadow) : new XElement(W + side, Val("nil")));
+        result.Add(borders);
+        result.Add(Shading(Ground(p) ?? "auto"));
+
+        var (left, right, first) = indents ?? Indents(p);
+        var tabs = new XElement(W + "tabs");
+        foreach (var stop in p.Child(Style("tab-stops"))?.Elements(Style("tab-stop")) ?? [])
+        {
+            if (OdfUnits.Points((string?)stop.Attribute(Style("position"))) is not { } position)
+                continue;
+            var leader = (string?)stop.Attribute(Style("leader-style")) ?? "none";
+            var sign = (string?)stop.Attribute(Style("leader-text")) ?? (string?)stop.Attribute(Style("leader-char"));
+            tabs.Add(new XElement(W + "tab", Val((string?)stop.Attribute(Style("type")) switch { "center" => "center", "right" => "right", "char" => "decimal", _ => "left" }),
+                leader != "none" || sign is { Length: > 0 } and not " " ? new XAttribute(W + "leader", sign switch { "-" => "hyphen", "_" => "underscore", "·" or "•" => "middleDot", "." or "…" => "dot", _ => leader is "solid" ? "underscore" : leader is "dash" ? "hyphen" : "dot" }) : null,
+                new XAttribute(W + "pos", Twips(position + (tabsFromIndent ? left : 0)))));
+        }
+        result.Add(tabs);
+        result.Add(Flag("suppressAutoHyphens", !byOffice && t[Fo("hyphenate")] != "true"));
+        result.Add(Flag("kinsoku", p[Style("line-break")] != "normal"));
+        result.Add(Flag("overflowPunct", p[Style("punctuation-wrap")] != "simple"));
+        var spaced = p[Style("text-autospace")] != "none";
+        result.Add(Flag("autoSpaceDE", spaced), Flag("autoSpaceDN", spaced));
+        var rtl = p[Style("writing-mode")] is "rl-tb" or "rl" || p[Style("writing-mode")] is null or "page" && backwards;
+        result.Add(Flag("bidi", rtl));
+        result.Add(Flag("snapToGrid", p[Style("snap-to-layout-grid")] != "false"));
+
+        var spacing = new XElement(W + "spacing", new XAttribute(W + "before", Twips(Math.Clamp(OdfUnits.Points(p[Fo("margin-top")]) ?? 0, 0, 1584))),
+            new XAttribute(W + "after", Twips(Math.Clamp(OdfUnits.Points(p[Fo("margin-bottom")]) ?? 0, 0, 1584))));
+        var (height, least) = (p[Fo("line-height")], OdfUnits.Points(p[Style("line-height-at-least")]));
+        var (line, rule) = OdfUnits.Percent(height) is { } share ? (share * 240, "auto") : OdfUnits.Points(height) is > 0 and var exact ? (exact * 20, "exact") : least is > 0 ? (least.Value * 20, "atLeast")
+            : OdfUnits.Points(p[Style("line-spacing")]) is > 0 and var lead ? (240 * (1 + lead / (1.17 * (OdfUnits.Points(t[Fo("font-size")]) ?? 12))), "auto") : (240, "auto");
+        spacing.Add(new XAttribute(W + "line", Whole(Math.Clamp(line, 1, 31680))), new XAttribute(W + "lineRule", rule));
+        result.Add(spacing);
+        if (p[Style("auto-text-indent")] == "true" && indents == null)
+            first = OdfUnits.Points(t[Fo("font-size")]) ?? 12;
+        result.Add(Indent((left, right, first)));
+        result.Add(Flag("contextualSpacing", (p[Style("contextual-spacing")] ?? p[OdfNs.Loext + "contextual-spacing"]) == "true"));
+        // Word's left and right are the beginning and the end of the lines, wherever those are; LibreOffice's start and end are the left and the right of the page.
+        result.Add(Said("jc", p[Fo("text-align")] switch
+        {
+            "center" => "center",
+            "end" when byOffice => "right",
+            null or "start" when byOffice => "left",
+            "end" => rtl ? "left" : "right",
+            null or "start" => rtl ? "right" : "left",
+            "right" => rtl ? "left" : "right",
+            "left" => rtl ? "right" : "left",
+            "justify" => p[Fo("text-align-last")] == "justify" ? "distribute" : "both",
+            _ => "left",
+        }));
+        result.Add(Said("textAlignment", p[Style("vertical-align")] switch { "top" => "top", "middle" => "center", "bottom" => "bottom", "baseline" => "baseline", _ => "auto" }));
+        return result;
+    }
+
+    /// <summary>What a paragraph's properties say beyond what is known without them; tab stops that are known and not wanted are taken away.</summary>
+    static XElement LessParagraph(XElement all, XElement? known)
+    {
+        if (known != null && all.Element(W + "tabs") is { } tabs && known.Element(W + "tabs") is { } before)
+        {
+            foreach (var stop in before.Elements())
+            {
+                var same = tabs.Elements().FirstOrDefault(t => (string?)t.Attribute(W + "pos") == (string?)stop.Attribute(W + "pos"));
+                if (same == null)
+                    tabs.Add(new XElement(W + "tab", Val("clear"), new XAttribute(stop.Attribute(W + "pos")!)));
+                else if (XNode.DeepEquals(same, stop))
+                    same.Remove();
+            }
+            if (!tabs.HasElements)
+                tabs.Remove();
+        }
+        else if (known == null && all.Element(W + "tabs") is { HasElements: false } none)
+            none.Remove();
+        foreach (var child in all.Elements().ToList())
+        {
+            if (child.Name.LocalName != "tabs" && known?.Element(child.Name) is { } same && XNode.DeepEquals(same, child))
+                child.Remove();
+        }
+        return all;
+    }
+}

@@ -40,6 +40,9 @@ sealed class OdfDocument
     {
         (this.package, Folder) = (package, folder);
         var office = OdfNs.Office;
+        Settle(content);
+        if (styles != null)
+            Settle(styles);
         Meta = (meta ?? content).Element(office + "meta");
         Settings = (settings ?? content).Element(office + "settings");
         Scripts = content.Element(office + "scripts");
@@ -68,6 +71,19 @@ sealed class OdfDocument
             "database" => OdfKind.Database,
             _ => OdfKind.Unknown,
         };
+    }
+
+    /// <summary>LibreOffice has names of its own for what the standard has at other places only: a table within a shape, the header of a first page.</summary>
+    static void Settle(XElement root)
+    {
+        foreach (var element in root.Descendants().Where(e => e.Name.Namespace == OdfNs.Loext).ToList())
+        {
+            var name = element.Name.LocalName;
+            if (name.StartsWith("table", StringComparison.Ordinal) || name == "covered-table-cell")
+                element.Name = OdfNs.Table + name;
+            else if (name is "header-first" or "footer-first")
+                element.Name = OdfNs.Style + name;
+        }
     }
 
     /// <summary>The document of a file, or of a folder within it.</summary>

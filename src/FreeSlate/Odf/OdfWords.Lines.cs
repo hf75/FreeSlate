@@ -1,0 +1,752 @@
+using System.Globalization;
+using System.Text;
+using System.Xml.Linq;
+using FreeSlate.Docx;
+
+namespace FreeSlate.Odf;
+
+/// <summary>What stands in the lines of the text: letters, links, marks, notes, comments, changes.</summary>
+sealed partial class OdfWords
+{
+    /// <summary>A change somebody made and others may accept (text:changed-region).</summary>
+    sealed record Change(string Id, string Kind, string Author, string? Date, XElement? Gone, Change? Within)
+    {
+        public XElement Markup(string name, int id) => new(W + name, new XAttribute(W + "id", id), new XAttribute(W + "author", Author.Length > 0 ? Author : "Unknown"), Date != null ? new XAttribute(W + "date", Date + "Z") : null);
+    }
+
+    readonly Dictionary<string, Change> changes = new(StringComparer.Ordinal);
+
+    /// <summary>What links lead to and has no name in the text itself: the paragraph and the name it gets.</summary>
+    readonly Dictionary<XElement, string> targets = [];
+
+    void ReadChanges()
+    {
+        foreach (var region in document.Body.Descendants(Text("changed-region")))
+        {
+            if (((string?)region.Attribute(Text("id")) ?? (string?)region.Attribute(OdfNs.Xml + "id")) is not { } id)
+                continue;
+            Change? made = null;
+            // What was inserted and taken away again says both, the last one first.
+            foreach (var kind in region.Elements().Reverse())
+            {
+                var said = kind.Element(OdfNs.Office + "change-info");
+                var author = (string?)said?.Element(OdfNs.Dc + "creator") ?? (string?)said?.Attribute(OdfNs.Office + "chg-author") ?? "";
+                var date = OdfProperties.Date((string?)said?.Element(OdfNs.Dc + "date") ?? (string?)said?.Attribute(OdfNs.Office + "chg-date-time"));
+                made = new Change(id, kind.Name.LocalName, author, date, kind.Name.LocalName == "deletion" ? kind : null, made);
+            }
+            if (made != null)
+                changes[id] = made;
+        }
+        foreach (var declared in document.Body.Descendants(Text("user-field-decl")))
+        {
+            if ((string?)declared.Attribute(Text("name")) is { Length: > 0 } name)
+                variables[name] = ((string?)declared.Attribute(OdfNs.Office + "string-value") ?? (string?)declared.Attribute(OdfNs.Office + "value") ?? (string?)declared.Attribute(OdfNs.Office + "date-value") ?? (string?)declared.Attribute(OdfNs.Office + "boolean-value") ?? "");
+        }
+        foreach (var reference in document.Body.Descendants(Text("sequence-ref")))
+        {
+            if ((string?)reference.Attribute(Text("reference-format")) == "category-and-value")
+                asked.Add("all:" + (string?)reference.Attribute(Text("ref-name")));
+        }
+        ReadTargets();
+    }
+
+    /// <summary>Finds what links lead to by the words of a heading or the name of a table or frame ("#1.Title|outline").</summary>
+    void ReadTargets()
+    {
+        foreach (var link in document.Body.DescendantsAndSelf().Attributes(OdfNs.XLink + "href"))
+        {
+            if (Aim(link.Value) is not var (name, kind) || kind.Length == 0)
+                continue;
+            XElement? found = null;
+            switch (kind)
+            {
+                case "outline":
+                    found = document.Body.Descendants(Text("h")).FirstOrDefault(h => string.Concat(h.DescendantNodes().OfType<XText>().Select(t => t.Value)).Trim() is { Length: > 0 } words && name.EndsWith(words, StringComparison.Ordinal));
+                    break;
+                case "table":
+                    found = document.Body.Descendants(OdfNs.Table + "table").FirstOrDefault(t => (string?)t.Attribute(OdfNs.Table + "name") == name)?.Descendants(Text("p")).FirstOrDefault();
+                    break;
+                case "region":
+                    found = document.Body.Descendants(Text("section")).FirstOrDefault(t => (string?)t.Attribute(Text("name")) == name)?.Descendants().FirstOrDefault(e => e.Name == Text("p") || e.Name == Text("h"));
+                    break;
+                case "frame" or "graphic" or "ole":
+                    found = document.Body.Descendants().FirstOrDefault(f => f.Name.Namespace == OdfNs.Draw && (string?)f.Attribute(OdfNs.Draw + "name") == name)?.Ancestors().FirstOrDefault(e => e.Name == Text("p") || e.Name == Text("h"));
+                    break;
+            }
+            if (found != null)
+                targets.TryAdd(found, link.Value);
+        }
+    }
+
+    /// <summary>What a link within the document aims at: its name and its kind, "" for a mark; null for a link that leads out.</summary>
+    static (string Name, string Kind)? Aim(string href)
+    {
+        if (!href.StartsWith('#'))
+            return null;
+        var name = Uri.UnescapeDataString(href[1..]);
+        var bar = name.LastIndexOf('|');
+        return bar > 0 ? (name[..bar], name[(bar + 1)..]) : (name, "");
+    }
+
+    readonly Dictionary<string, string> markNames = new(StringComparer.Ordinal);
+    readonly HashSet<string> markTaken = new(StringComparer.OrdinalIgnoreCase);
+    readonly Dictionary<string, int> openMarks = new(StringComparer.Ordinal);
+
+    /// <summary>A mark's name as Word allows it: letters, digits and "_", at most 40, a letter first.</summary>
+    string MarkName(string name)
+    {
+        if (markNames.TryGetValue(name, out var known))
+            return known;
+        var said = new string([.. name.TrimStart('#').Select(c => char.IsLetterOrDigit(c) || c == '_' ? c : '_')]);
+        if (said.Length == 0 || !char.IsLetter(said[0]) && said[0] != '_')
+            said = "_" + said;
+        var result = said.Length > 40 ? said[..40] : said;
+        for (var i = 1; !markTaken.Add(result); i++)
+        {
+            var number = "_" + i.ToString(CultureInfo.InvariantCulture);
+            result = (said.Length + number.Length > 40 ? said[..(40 - number.Length)] : said) + number;
+        }
+        return markNames[name] = result;
+    }
+
+    // Notes and comments.
+
+    readonly List<XElement> footnotes = [], endnotes = [], comments = [];
+    readonly List<(string Paragraph, string? Parent, bool Done)> threads = [];
+    readonly Dictionary<string, (int Id, string Paragraph)> commentNames = new(StringComparer.Ordinal);
+
+    const string Footnotes = "/word/footnotes.xml", Endnotes = "/word/endnotes.xml", Comments = "/word/comments.xml";
+
+    XElement? Notes(string kind) => styles.Settings.TryGetValue(Text("notes-configuration"), out var list) ? list.FirstOrDefault(n => ((string?)n.Attribute(Text("note-class")) ?? "footnote") == kind) : null;
+
+    XElement? NoteSettings(string kind)
+    {
+        var said = Notes(kind);
+        var result = new XElement(W + (kind + "Pr"));
+        if (said != null)
+        {
+            if (kind == "endnote" ? false : (string?)said.Attribute(Text("footnotes-position")) == "document")
+                result.Add(Said("pos", "beneathText"));
+            result.Add(Said("numFmt", FormatOf((string?)said.Attribute(Style("num-format")) ?? (kind == "endnote" ? "i" : "1")).Format));
+            // OpenOffice counts from nought here.
+            if (OdfUnits.Whole((string?)said.Attribute(Text("start-value"))) is > 0 and var start)
+                result.Add(Said("numStart", (start + 1).ToString(CultureInfo.InvariantCulture)));
+            if ((string?)said.Attribute(Text("start-numbering-at")) is ("page" or "chapter") and var at)
+                result.Add(Said("numRestart", at == "page" && kind != "endnote" ? "eachPage" : "eachSect"));
+        }
+        if ((kind == "footnote" ? footnotes : endnotes).Count > 0)
+            result.Add(new XElement(W + kind, new XAttribute(W + "id", -1)), new XElement(W + kind, new XAttribute(W + "id", 0)));
+        return result.HasElements ? result : null;
+    }
+
+    void AddNotes()
+    {
+        foreach (var (kind, part, notes) in new[] { ("footnote", Footnotes, footnotes), ("endnote", Endnotes, endnotes) })
+        {
+            if (notes.Count == 0)
+                continue;
+            // The line over the notes: as wide, thick and far from them as the page style says, drawn as the border of a paragraph without letters.
+            var page = sections[0].Master;
+            var line = (string?)page?.Attribute(Style("page-layout-name")) is { } name && styles.PageLayouts.TryGetValue(name, out var layout) ? layout.Descendants(Style("footnote-sep")).FirstOrDefault() : null;
+            var separator = new XElement(W + "p", new XElement(W + "pPr", new XElement(W + "spacing", new XAttribute(W + "after", 0), new XAttribute(W + "line", 240), new XAttribute(W + "lineRule", "auto"))), new XElement(W + "r", new XElement(W + "separator")));
+            if (line != null && !byOffice)
+            {
+                double Length(string said) => OdfUnits.Points((string?)line.Attribute(Style(said))) ?? 0;
+                var width = PageOf(page) is var p ? p.Width - p.Left - p.Right : 0;
+                var free = width * (1 - Math.Clamp(OdfUnits.Percent((string?)line.Attribute(Style("rel-width"))) ?? 0.25, 0, 1));
+                var (left, right) = (string?)line.Attribute(Style("adjustment")) switch { "center" => (free / 2, free / 2), "right" => (free, 0.0), _ => (0.0, free) };
+                var thick = Length("width");
+                var drawn = thick > 0 && (string?)line.Attribute(Style("line-style")) != "none";
+                separator = new XElement(W + "p", new XElement(W + "pPr",
+                    drawn ? new XElement(W + "pBdr", new Edge(thick, (string?)line.Attribute(Style("line-style")) switch { "dotted" => "dotted", "dash" => "dashed", _ => "solid" }, OdfUnits.Color((string?)line.Attribute(Style("color"))) ?? "000000").Word("bottom", 0)) : null,
+                    new XElement(W + "spacing", new XAttribute(W + "before", Twips(Length("distance-before-sep"))), new XAttribute(W + "after", Twips(Length("distance-after-sep"))), new XAttribute(W + "line", 20), new XAttribute(W + "lineRule", "exact")),
+                    Indent((left, right, 0)), new XElement(W + "rPr", Said("sz", "2"))));
+            }
+            XElement Rule(int id, string type, XElement content) => new(W + kind, new XAttribute(W + "type", type), new XAttribute(W + "id", id), content);
+            var plain = new XElement(W + "p", new XElement(W + "pPr", new XElement(W + "spacing", new XAttribute(W + "after", 0), new XAttribute(W + "line", 240), new XAttribute(W + "lineRule", "auto"))), new XElement(W + "r", new XElement(W + "continuationSeparator")));
+            parts.Relate(Main, kind + "s", part);
+            parts.Add(part, Kind + kind + "s+xml", Root(kind + "s", Rule(-1, "separator", separator), Rule(0, "continuationSeparator", line != null && !byOffice ? new XElement(separator) : plain), notes));
+        }
+    }
+
+    void AddComments()
+    {
+        if (comments.Count == 0)
+            return;
+        parts.Relate(Main, "comments", Comments);
+        parts.Add(Comments, Kind + "comments+xml", Root("comments", comments));
+        if (threads.All(t => t.Parent == null && !t.Done))
+            return;
+        XNamespace w15 = "http://schemas.microsoft.com/office/word/2012/wordml";
+        parts.Relate(Main, "http://schemas.microsoft.com/office/2011/relationships/commentsExtended", "/word/commentsExtended.xml");
+        parts.Add("/word/commentsExtended.xml", Kind + "commentsExtended+xml", new XElement(w15 + "commentsEx", new XAttribute(XNamespace.Xmlns + "w15", w15.NamespaceName),
+            threads.Select(t => new XElement(w15 + "commentEx", new XAttribute(w15 + "paraId", t.Paragraph), t.Parent != null ? new XAttribute(w15 + "paraIdParent", t.Parent) : null, new XAttribute(w15 + "done", t.Done ? 1 : 0)))));
+    }
+
+    /// <summary>The style a note's sign has in the text or before the note.</summary>
+    Tone Noted(string kind, string attribute, Tone tone) => (string?)Notes(kind)?.Attribute(Text(attribute)) is { } name && styles.Find("text", name) is { } style
+        ? new Tone(styles.Over(tone.Look, style, "text", withParents: true), letters.GetValueOrDefault(name) ?? tone.Style, tone.Key + "|" + name) : tone;
+
+    sealed partial class Story
+    {
+        /// <summary>
+        /// What was taken away, where it stood: the paragraphs of it that end are ended here, their marks gone too. Between
+        /// paragraphs it stands for itself.
+        /// </summary>
+        void Removed(Change change, Place place)
+        {
+            var before = gone;
+            gone = change;
+            var at = Result.Count;
+            Walk(change.Gone?.Elements().Where(e => e.Name.Namespace != OdfNs.Office) ?? [], place with { Flows = false });
+            gone = before;
+            foreach (var paragraph in Result.Skip(at).Where(r => r.Name == W + "p"))
+                MarkGone(paragraph, change);
+        }
+
+        void MarkGone(XElement paragraph, Change change)
+        {
+            var properties = paragraph.Element(W + "pPr");
+            if (properties == null)
+                paragraph.AddFirst(properties = new XElement(W + "pPr"));
+            var mark = properties.Element(W + "rPr");
+            if (mark == null)
+            {
+                properties.Add(mark = new XElement(W + "rPr"));
+                Order(properties, ParagraphOrder);
+            }
+            if (mark.Element(W + "del") == null)
+                mark.AddFirst(change.Markup("del", ++words.revisions));
+        }
+
+        /// <summary>The deletion the text being written belongs to.</summary>
+        Change? gone;
+
+        /// <summary>The runs of one paragraph.</summary>
+        sealed partial class Line
+        {
+            readonly Story story;
+            readonly OdfWords words;
+            readonly Place place;
+            readonly Named named;
+            readonly string? ground;
+            readonly XElement root = new("line");
+            XElement holder;
+            bool space = true;
+            string last = "";
+            bool linked;
+
+            /// <summary>How many letters the drop cap before the paragraph has taken.</summary>
+            public int Skip { get; set; }
+
+            public Line(Story story, Place place, Named named, string? ground)
+            {
+                (this.story, words, this.place, this.named, this.ground) = (story, story.words, place, named, ground);
+                holder = root;
+            }
+
+            /// <summary>The paragraph's content.</summary>
+            public List<XElement> Finish()
+            {
+                var result = root.Elements().ToList();
+                root.RemoveNodes();
+                return result;
+            }
+
+            /// <summary>The properties of the paragraph being written: a deletion within it may have ended the one before.</summary>
+            public XElement? Properties => paragraph;
+            XElement? paragraph;
+
+            public void Inline(XElement p, Tone tone, XElement properties)
+            {
+                paragraph = properties;
+                foreach (var node in p.Nodes())
+                    Node(node, tone);
+            }
+
+            void Inline(XElement within, Tone tone)
+            {
+                foreach (var node in within.Nodes())
+                    Node(node, tone);
+            }
+
+            void Node(XNode node, Tone tone)
+            {
+                switch (node)
+                {
+                    case XText characters:
+                        Write(Collapsed(characters.Value), tone);
+                        break;
+                    case XElement element when element.Name.Namespace == OdfNs.Text:
+                        Element(element, tone);
+                        break;
+                    case XElement element when element.Name.Namespace == OdfNs.Draw || element.Name.Namespace == OdfNs.Dr3d:
+                        Stand(element, tone);
+                        break;
+                    case XElement element when element.Name.Namespace == OdfNs.Office:
+                        if (element.Name.LocalName == "annotation")
+                            Comment(element, tone);
+                        else if (element.Name.LocalName == "annotation-end" && words.commentNames.TryGetValue((string?)element.Attribute(OdfNs.Office + "name") ?? "", out var said))
+                            EndComment(said.Id, tone);
+                        break;
+                    case XElement element when element.Name == OdfNs.Loext + "content-control":
+                        Control(element, tone);
+                        break;
+                    case XElement element when element.Name.Namespace == OdfNs.Field:
+                        FieldMark(element, tone);
+                        break;
+                    case XElement element when element.Name.Namespace == OdfNs.Loext:
+                        Element(element, tone);
+                        break;
+                    case XElement element when element.Name.Namespace == OdfNs.Presentation:
+                        Inline(element, tone);
+                        break;
+                }
+            }
+
+            /// <summary>White space as OpenDocument counts it: a run of it is one space, and none stands at a paragraph's start.</summary>
+            string Collapsed(string value)
+            {
+                var result = new StringBuilder(value.Length);
+                foreach (var c in value)
+                {
+                    if (c is ' ' or '\t' or '\r' or '\n')
+                    {
+                        if (!space)
+                            result.Append(' ');
+                        space = true;
+                    }
+                    else
+                    {
+                        result.Append(c);
+                        space = false;
+                    }
+                }
+                return result.ToString();
+            }
+
+            Tone Spanned(Tone tone, string? name)
+            {
+                if (words.styles.Find("text", name, place.Master) is not { } style)
+                    return tone;
+                var common = words.styles.Chain(style).FirstOrDefault(s => !s.Automatic);
+                return new Tone(words.styles.Over(tone.Look, style, "text", withParents: true), common != null && words.letters.TryGetValue(common.Name, out var letters) ? letters : tone.Style, tone.Key + "|" + name);
+            }
+
+            void Element(XElement element, Tone tone)
+            {
+                switch (element.Name.LocalName)
+                {
+                    case "span":
+                        Inline(element, Spanned(tone, (string?)element.Attribute(Text("style-name"))));
+                        break;
+                    case "s":
+                        Write(new string(' ', Math.Clamp(OdfUnits.Whole((string?)element.Attribute(Text("c"))) ?? 1, 0, 10_000)), tone);
+                        space = false;
+                        break;
+                    case "tab":
+                        Put(new XElement(W + "tab"), tone);
+                        space = false;
+                        break;
+                    case "line-break":
+                        var clear = (string?)element.Attribute(OdfNs.Loext + "clear");
+                        Put(new XElement(W + "br", clear is "left" or "right" or "all" ? [new XAttribute(W + "type", "textWrapping"), new XAttribute(W + "clear", clear)] : null), tone);
+                        space = true;
+                        break;
+                    case "a":
+                        Link(element, tone);
+                        break;
+                    case "ruby":
+                        Ruby(element, tone);
+                        break;
+                    case "note":
+                        Note(element, tone);
+                        break;
+                    case "bookmark" or "reference-mark":
+                        if ((string?)element.Attribute(Text("name")) is { } name)
+                            Mark((element.Name.LocalName == "bookmark" ? "" : "ref:") + name, []);
+                        break;
+                    case "bookmark-start" or "reference-mark-start":
+                        if ((string?)element.Attribute(Text("name")) is { } begins)
+                            Begin((element.Name.LocalName == "bookmark-start" ? "" : "ref:") + begins);
+                        break;
+                    case "bookmark-end" or "reference-mark-end":
+                        if ((string?)element.Attribute(Text("name")) is { } ends)
+                            End((element.Name.LocalName == "bookmark-end" ? "" : "ref:") + ends);
+                        break;
+                    case "change-start":
+                        if (words.changes.TryGetValue((string?)element.Attribute(Text("change-id")) ?? "", out var change))
+                            story.open.Add(change);
+                        break;
+                    case "change-end":
+                        story.open.RemoveAll(c => c.Id == (string?)element.Attribute(Text("change-id")));
+                        break;
+                    case "change":
+                        if (words.changes.TryGetValue((string?)element.Attribute(Text("change-id")) ?? "", out var removed) && removed.Gone != null)
+                            Removed(removed, tone);
+                        break;
+                    case "soft-page-break" or "hidden-paragraph" or "script":
+                        break;
+                    default:
+                        Field(element, tone);
+                        break;
+                }
+            }
+
+            // Letters.
+
+            void Write(string value, Tone tone)
+            {
+                if (Skip > 0 && value.Length > 0)
+                {
+                    var less = Math.Min(Skip, value.Length);
+                    Skip -= less;
+                    value = value[less..];
+                }
+                if (value.Length == 0)
+                    return;
+                value = tone.Look[Fo("text-transform")] switch
+                {
+                    "lowercase" => value.ToLowerInvariant(),
+                    "capitalize" => CultureInfo.InvariantCulture.TextInfo.ToTitleCase(value),
+                    _ => value,
+                };
+                // Letters the file's program keeps in its own symbol font are written as those everybody has.
+                if (value.AsSpan().ContainsAnyInRange('\uE000', '\uEFFF') && words.styles.Family(tone.Look) is { } family)
+                    value = string.Concat(value.Select(c => OdfSymbols.Common(c.ToString(), family) is (var common, not null) ? common : c.ToString()));
+                foreach (var (part, script, rtl) in Parts(value, tone.Look))
+                {
+                    var from = 0;
+                    for (var i = 0; i <= part.Length; i++)
+                    {
+                        if (i < part.Length && part[i] is not ('\u00AD' or '\u2011'))
+                            continue;
+                        if (i > from)
+                            Add(Spelled(part[from..i]), tone, script, rtl);
+                        if (i < part.Length)
+                            Add(new XElement(W + (part[i] == '\u00AD' ? "softHyphen" : "noBreakHyphen")), tone, script, rtl);
+                        from = i + 1;
+                    }
+                    last = script;
+                }
+            }
+
+            /// <summary>A text in its parts by script: complex letters say that they are, and those of Asia may have a size and weight of their own.</summary>
+            IEnumerable<(string Text, string Script, bool Rtl)> Parts(string value, OdfLook look)
+            {
+                if (!value.AsSpan().ContainsAnyExceptInRange('\0', '\u058F'))
+                {
+                    yield return (value, "", false);
+                    yield break;
+                }
+                string Said(string script) => script == "-asian" ? (look[Style("font-size-asian")] ?? look[Fo("font-size")]) + "|" + (Bold(look[Style("font-weight-asian")] ?? look[Fo("font-weight")]) ? "b" : "") + "|" + (look[Style("font-style-asian")] ?? look[Fo("font-style")])
+                    : look[Fo("font-size")] + "|" + (Bold(look[Fo("font-weight")]) ? "b" : "") + "|" + look[Fo("font-style")];
+                static string Kind(Rune rune, string script) => script != "-complex" ? script : rune.Value is >= 0x0590 and <= 0x08FF or >= 0xFB1D and <= 0xFEFF ? "rtl" : "-complex";
+                var (start, at) = (0, 0);
+                string? running = null;
+                foreach (var rune in value.EnumerateRunes())
+                {
+                    if (OdfText.Script(rune) is { } script && Kind(rune, script) is var kind && kind != running)
+                    {
+                        if (running != null && (kind is "rtl" or "-complex" || running is "rtl" or "-complex" || Said(kind) != Said(running)))
+                        {
+                            yield return (value[start..at], running == "rtl" ? "-complex" : running, running == "rtl");
+                            start = at;
+                        }
+                        running = kind;
+                    }
+                    at += rune.Utf16SequenceLength;
+                }
+                if (start < value.Length)
+                    yield return (value[start..], running == "rtl" ? "-complex" : running ?? last, running == "rtl");
+            }
+
+            /// <summary>Puts something that is no letter in the line.</summary>
+            public void Put(XElement content, Tone tone) => Add(content, tone, "", false);
+
+            XElement Run(Tone tone, string script, bool rtl)
+            {
+                var look = words.RunLook(named, tone, script, rtl);
+                if (place.Hidden && look.Element(W + "vanish") == null)
+                {
+                    look.Add(new XElement(W + "vanish"));
+                    Order(look, LetterOrder);
+                }
+                if (story.open.LastOrDefault(c => c.Kind == "format-change") is { } changed)
+                {
+                    var markup = changed.Markup("rPrChange", ++words.revisions);
+                    markup.Add(new XElement(W + "rPr"));
+                    look.Add(markup);
+                }
+                return new XElement(W + "r", look.HasElements ? look : null);
+            }
+
+            void Add(XElement content, Tone tone, string script, bool rtl)
+            {
+                var run = Run(tone, script, rtl);
+                run.Add(content);
+                if (story.gone != null)
+                {
+                    foreach (var text in run.Elements(W + "t").ToList())
+                        text.Name = W + "delText";
+                    foreach (var code in run.Elements(W + "instrText").ToList())
+                        code.Name = W + "delInstrText";
+                }
+                Add(run);
+            }
+
+            void Add(XElement run)
+            {
+                var within = holder;
+                // What was inserted and what was taken away of it lie within one another.
+                var stack = new List<(Change Change, string Name)>();
+                if (story.gone is { } gone)
+                {
+                    for (var inner = gone.Within; inner != null; inner = inner.Within)
+                    {
+                        if (inner.Kind == "insertion")
+                            stack.Add((inner, "ins"));
+                    }
+                }
+                if (stack.Count == 0 && story.open.LastOrDefault(c => c.Kind == "insertion") is { } inserted)
+                    stack.Add((inserted, "ins"));
+                if (story.gone != null)
+                    stack.Add((story.gone, "del"));
+                foreach (var (change, name) in stack)
+                {
+                    if (within.LastNode is XElement same && same.Name == W + name && same.Annotation<Change>() == change)
+                        within = same;
+                    else
+                    {
+                        var markup = change.Markup(name, ++words.revisions);
+                        markup.AddAnnotation(change);
+                        within.Add(markup);
+                        within = markup;
+                    }
+                }
+                // Letters that look alike stand together.
+                if (within.LastNode is XElement before && before.Name == W + "r" && run.Elements().Count(e => e.Name != W + "rPr") == 1 && run.LastNode is XElement text && (text.Name == W + "t" || text.Name == W + "delText")
+                    && before.LastNode is XElement also && also.Name == text.Name && XNode.DeepEquals(before.Element(W + "rPr"), run.Element(W + "rPr")))
+                {
+                    also.Value += text.Value;
+                    return;
+                }
+                within.Add(run);
+            }
+
+            // Marks and links.
+
+            public void Mark(string name, IEnumerable<XElement> content)
+            {
+                var id = ++words.marks;
+                holder.Add(new XElement(W + "bookmarkStart", new XAttribute(W + "id", id), new XAttribute(W + "name", words.MarkName(name))), content, new XElement(W + "bookmarkEnd", new XAttribute(W + "id", id)));
+            }
+
+            void Begin(string name)
+            {
+                if (words.openMarks.ContainsKey(name))
+                    return;
+                var id = words.openMarks[name] = ++words.marks;
+                holder.Add(new XElement(W + "bookmarkStart", new XAttribute(W + "id", id), new XAttribute(W + "name", words.MarkName(name))));
+            }
+
+            void End(string name)
+            {
+                if (words.openMarks.Remove(name, out var id))
+                    holder.Add(new XElement(W + "bookmarkEnd", new XAttribute(W + "id", id)));
+            }
+
+            /// <summary>Lets what is written stand within an element.</summary>
+            void Within(XElement element, Action write)
+            {
+                var before = holder;
+                holder.Add(element);
+                holder = element;
+                write();
+                holder = before;
+                // Nothing within: nothing at all.
+                if (!element.HasElements)
+                    element.Remove();
+            }
+
+            void Link(XElement element, Tone tone)
+            {
+                var styled = Spanned(tone, (string?)element.Attribute(Text("style-name")) ?? (words.byOffice ? null : "Internet_20_link"));
+                if (linked || (string?)element.Attribute(OdfNs.XLink + "href") is not { Length: > 0 } href || Target(href) is not { } target)
+                {
+                    Inline(element, styled);
+                    return;
+                }
+                linked = true;
+                Within(new XElement(W + "hyperlink", target, (string?)element.Attribute(OdfNs.Office + "title") is { Length: > 0 } title ? new XAttribute(W + "tooltip", title) : null,
+                    (string?)element.Attribute(OdfNs.Office + "target-frame-name") is { Length: > 0 } frame ? new XAttribute(W + "tgtFrame", frame) : null, new XAttribute(W + "history", 1)), () => Inline(element, styled));
+                linked = false;
+            }
+
+            XAttribute? Target(string href)
+            {
+                if (Aim(href) is var (name, kind))
+                    return new XAttribute(W + "anchor", words.MarkName(kind.Length == 0 ? name : href));
+                // Files beside the document stand beside its package, not within it.
+                if (href.StartsWith("../", StringComparison.Ordinal))
+                    href = href[3..];
+                return Uri.TryCreate(href, UriKind.RelativeOrAbsolute, out _) ? new XAttribute(R + "id", words.parts.Relate(place.Part, "hyperlink", href, external: true)) : null;
+            }
+
+            void Ruby(XElement element, Tone tone)
+            {
+                if (element.Element(Text("ruby-base")) is not { } below || element.Element(Text("ruby-text")) is not { } above)
+                    return;
+                var size = SizeOf(tone.Look);
+                var letters = Spanned(tone, (string?)above.Attribute(Text("style-name")));
+                var small = letters == tone ? size / 2 : SizeOf(letters.Look);
+                var look = words.styles.Look("ruby", (string?)element.Attribute(Text("style-name")), "ruby", place.Master);
+                List<XElement> Written(XElement holder, Tone tone)
+                {
+                    var line = new Line(story, place, named, ground) { linked = true };
+                    line.Inline(holder, tone);
+                    return line.Finish();
+                }
+                var text = Written(above, letters);
+                foreach (var run in text.Where(t => t.Name == W + "r"))
+                {
+                    var properties = run.Element(W + "rPr");
+                    if (properties == null)
+                        run.AddFirst(properties = new XElement(W + "rPr"));
+                    properties.Elements(W + "sz").Remove();
+                    properties.Add(Said("sz", Whole(small * 2)));
+                    Order(properties, LetterOrder);
+                }
+                Put(new XElement(W + "ruby",
+                    new XElement(W + "rubyPr", Said("rubyAlign", look[Style("ruby-align")] switch { "left" => "left", "right" => "right", "distribute-letter" => "distributeLetter", "distribute-space" => "distributeSpace", _ => "center" }),
+                        Said("hps", Whole(small * 2)), Said("hpsRaise", Whole(Math.Max(2, size * 2 * 0.9))), Said("hpsBaseText", Whole(size * 2)), Said("lid", tone.Look[Style("language-asian")] is { Length: > 0 } language and not "none" ? language + "-" + tone.Look[Style("country-asian")] : "ja-JP")),
+                    new XElement(W + "rt", text), new XElement(W + "rubyBase", Written(below, tone))), tone);
+                space = false;
+            }
+
+            // Notes and comments.
+
+            void Note(XElement note, Tone tone)
+            {
+                var kind = (string?)note.Attribute(Text("note-class")) == "endnote" ? "endnote" : "footnote";
+                var notes = kind == "footnote" ? words.footnotes : words.endnotes;
+                var label = (string?)note.Element(Text("note-citation"))?.Attribute(Text("label"));
+                var made = new XElement(W + kind);
+                notes.Add(made);
+                var id = notes.Count;
+                made.SetAttributeValue(W + "id", id);
+                var sign = words.Noted(kind, "citation-body-style-name", tone);
+                if ((string?)note.Attribute(Text("id")) is { } name)
+                    Begin("note:" + name);
+                var reference = Run(sign, "", false);
+                reference.Add(new XElement(W + (kind + "Reference"), label != null ? new XAttribute(W + "customMarkFollows", 1) : null, new XAttribute(W + "id", id)), label != null ? Spelled(label) : null);
+                Add(reference);
+                if ((string?)note.Attribute(Text("id")) is { } same)
+                    End("note:" + same);
+                space = false;
+
+                var part = kind == "footnote" ? Footnotes : Endnotes;
+                var page = words.PageOf(words.sections[^1].Master);
+                var inner = new Story(words, new Place { Part = part, Width = page.Width - page.Left - page.Right, Hidden = place.Hidden });
+                if (note.Element(Text("note-body")) is { } body)
+                    inner.Walk(body);
+                if (inner.Result.FirstOrDefault()?.Name != W + "p")
+                    inner.Result.Insert(0, Tiny());
+                made.Add(inner.Result);
+                // The note's number stands before its first letters; OpenOffice sets it where the paragraph begins, and the letters at its indent.
+                var first = inner.Result[0];
+                var before = note.Element(Text("note-body"))?.Elements().FirstOrDefault();
+                var style = words.styles.Find("paragraph", (string?)before?.Attribute(Text("style-name")), place.Master);
+                var (lines, letters) = words.LooksOf(style);
+                var look = words.RunLook(words.NamedOf(style), words.Noted(kind, "citation-style-name", new Tone(letters, null, "note:" + (style?.Name ?? ""))), "", false);
+                XElement Signed(params object?[] content) => new(W + "r", look.HasElements ? new XElement(look) : null, content);
+                var settings = words.Notes(kind);
+                var number = new List<XElement>();
+                if ((string?)settings?.Attribute(Style("num-prefix")) is { Length: > 0 } prefix && label == null)
+                    number.Add(Signed(Spelled(prefix)));
+                number.Add(label != null ? Signed(Spelled(label)) : Signed(new XElement(W + (kind + "Ref"))));
+                if ((string?)settings?.Attribute(Style("num-suffix")) is { Length: > 0 } suffix && label == null)
+                    number.Add(Signed(Spelled(suffix)));
+                if (!words.byOffice && Indents(lines).First < -2)
+                    number.Add(Signed(new XElement(W + "tab")));
+                if (first.Element(W + "pPr") is { } properties)
+                    properties.AddAfterSelf(number);
+                else
+                    first.AddFirst(number);
+            }
+
+            void Comment(XElement note, Tone tone)
+            {
+                if (place.Part is Footnotes or Endnotes or Comments || place.Part != Main)
+                    return;
+                var id = words.comments.Count;
+                var name = (string?)note.Attribute(OdfNs.Office + "name") ?? "";
+                var paragraph = (0x10000000 + id).ToString("X8", CultureInfo.InvariantCulture);
+                var author = ((string?)note.Element(OdfNs.Dc + "creator") ?? "").Trim();
+                var initials = (string?)note.Element(OdfNs.Meta + "creator-initials") ?? (string?)note.Element(OdfNs.Loext + "sender-initials") ?? string.Concat(author.Split(' ', StringSplitOptions.RemoveEmptyEntries).Select(n => n[0]));
+                var said = new Story(words, new Place { Part = Comments, Width = 200 });
+                said.Walk(new XElement("note", note.Elements().Where(e => e.Name.Namespace == OdfNs.Text)));
+                said.Finish();
+                // Answers and what is settled go by the last paragraph of a comment.
+                said.Result[^1].SetAttributeValue(Wml.W14 + "paraId", paragraph);
+                var date = OdfProperties.Date((string?)note.Element(OdfNs.Dc + "date"));
+                words.comments.Add(new XElement(W + "comment", new XAttribute(W + "id", id), new XAttribute(W + "author", author), date != null ? new XAttribute(W + "date", date + "Z") : null, new XAttribute(W + "initials", initials), said.Result));
+                var parent = (string?)note.Attribute(OdfNs.Loext + "parent-name") is { } answered && words.commentNames.TryGetValue(answered, out var thread) ? thread.Paragraph : null;
+                words.threads.Add((paragraph, parent, (string?)note.Attribute(OdfNs.Loext + "resolved") == "true"));
+                holder.Add(new XElement(W + "commentRangeStart", new XAttribute(W + "id", id)));
+                if (name.Length > 0)
+                    words.commentNames[name] = (id, paragraph);
+                if (name.Length == 0 || !note.Ancestors().Last().Descendants(OdfNs.Office + "annotation-end").Any(e => (string?)e.Attribute(OdfNs.Office + "name") == name))
+                    EndComment(id, tone);
+            }
+
+            void EndComment(int id, Tone tone)
+            {
+                holder.Add(new XElement(W + "commentRangeEnd", new XAttribute(W + "id", id)));
+                Put(new XElement(W + "commentReference", new XAttribute(W + "id", id)), tone);
+            }
+
+            /// <summary>What was taken away within the paragraph: the paragraphs that ended there end here, their marks gone too.</summary>
+            void Removed(Change change, Tone tone)
+            {
+                var (before, all) = (story.gone, change.Gone!.Elements().Where(e => e.Name.Namespace != OdfNs.Office).ToList());
+                story.gone = change;
+                for (var i = 0; i < all.Count; i++)
+                {
+                    var block = all[i];
+                    var plain = block.Name == Text("p") || block.Name == Text("h");
+                    if (!plain)
+                    {
+                        if (block.Name == Text("change-start") || block.Name == Text("change-end"))
+                            continue;
+                        // A table or list stands between paragraphs: the one before it ends.
+                        Close(tone, change);
+                        var at = story.Result.Count;
+                        story.Walk([block], place with { Flows = false });
+                        foreach (var paragraph in story.Result.Skip(at).Where(r => r.Name == W + "p"))
+                            story.MarkGone(paragraph, change);
+                        continue;
+                    }
+                    var style = words.styles.Find("paragraph", (string?)block.Attribute(Text("style-name")), place.Master);
+                    Inline(block, new Tone(words.LooksOf(style).Text, null, "c:" + (style?.Name ?? "")));
+                    if (i + 1 < all.Count)
+                        Close(tone, change);
+                }
+                story.gone = before;
+            }
+
+            /// <summary>Ends the paragraph being written, its mark taken away, and goes on in one more like it.</summary>
+            void Close(Tone tone, Change change)
+            {
+                holder = root;
+                story.Result.Add(story.Closed(this, paragraph ?? new XElement(W + "pPr"), named, tone, place, change));
+                // Only the first of them begins a page or has a number.
+                if (paragraph != null)
+                {
+                    paragraph = new XElement(paragraph);
+                    paragraph.Elements(W + "pageBreakBefore").Remove();
+                }
+            }
+        }
+    }
+}

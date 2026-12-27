@@ -16,6 +16,7 @@ var rest = args.Skip(1).Where(a => !a.StartsWith("--", StringComparison.Ordinal)
     .SelectMany(a => a.StartsWith('@') ? File.ReadAllLines(a[1..]).Select(l => l.Trim()).Where(l => l.Length > 0) : [a]).ToList();
 var force = args.Contains("--force");
 Pipeline.Skia = args.Contains("--skia");
+Pipeline.Quick = args.Contains("--quick");
 var decks = Repo.Select(rest);
 
 switch (command)
@@ -191,6 +192,8 @@ switch (command)
               compare [deck…]      compare screenshots with the references, write artifacts/fidelity/report.html
                 --skia             (run, render, compare) the Skia backend instead of the browser: documents drawn
                                    into a PDF, slides into pictures; output and report in artifacts/fidelity/skia
+                --quick            (render) for a look only: the first pages as small pictures, many files at a time,
+                                   in artifacts/fidelity/quick
               @file                the names in a file, one a line, wherever names are given
               generate [deck…]     create the generated test decks with PowerPoint, the generated documents
                                    ("docx/generated/<name>", "docx" for all) with Word (Windows)

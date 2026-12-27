@@ -75,15 +75,17 @@ sealed class OdfPackage : IDisposable
     public static bool Is(ReadOnlySpan<byte> bytes) => IsPackage(bytes) || IsFlat(bytes);
 
     /// <summary>
-    /// Whether a ZIP archive begins with the entry "mimetype" of a kind OpenDocument names; or has it further on, as the
-    /// archives have that somebody unpacked and packed again.
+    /// Whether a ZIP archive begins with the entry "mimetype" of a kind OpenDocument names; or has it packed or further on, as
+    /// the archives have that somebody unpacked and packed again, or a manifest and a content alone.
     /// </summary>
     static bool IsPackage(ReadOnlySpan<byte> bytes)
     {
         if (bytes.Length <= 80 || bytes[0] != 'P' || bytes[1] != 'K')
             return false;
-        return bytes[30..].StartsWith("mimetype"u8) ? bytes[38..Math.Min(bytes.Length, 160)].IndexOf("application/vnd.oasis.opendocument"u8) >= 0
-            : !BeginsAsOffice(bytes) && (bytes.IndexOf("mimetypeapplication/vnd.oasis.opendocument"u8) >= 0 || Lists(bytes, "mimetype"u8) && Lists(bytes, "content.xml"u8));
+        if (bytes[30..].StartsWith("mimetype"u8) && bytes[38..Math.Min(bytes.Length, 160)].IndexOf("application/vnd.oasis.opendocument"u8) >= 0)
+            return true;
+        return !BeginsAsOffice(bytes) && (bytes.IndexOf("mimetypeapplication/vnd.oasis.opendocument"u8) >= 0
+            || Lists(bytes, "content.xml"u8) && (Lists(bytes, "mimetype"u8) || Lists(bytes, "META-INF/manifest.xml"u8)));
     }
 
     /// <summary>Whether the directory at an archive's end names an entry.</summary>
@@ -273,8 +275,20 @@ sealed class OdfPackage : IDisposable
     /// <summary>An entry as XML, its white space kept.</summary>
     public static XDocument Xml(byte[] bytes)
     {
-        using var reader = XmlReader.Create(new MemoryStream(bytes, writable: false), Lenient);
-        return XDocument.Load(reader, LoadOptions.PreserveWhitespace);
+        try
+        {
+            using var reader = XmlReader.Create(new MemoryStream(bytes, writable: false), Lenient);
+            return XDocument.Load(reader, LoadOptions.PreserveWhitespace);
+        }
+        catch (XmlException) when (Array.Exists(OdfNs.Usual, n => bytes.AsSpan().IndexOf(System.Text.Encoding.UTF8.GetBytes("xmlns:" + n.Prefix + "=")) < 0))
+        {
+            // Without the declarations of the usual prefixes the text itself may still be whole.
+            var known = new XmlNamespaceManager(new NameTable());
+            foreach (var (prefix, name) in OdfNs.Usual)
+                known.AddNamespace(prefix, name.NamespaceName);
+            using var reader = XmlReader.Create(new MemoryStream(bytes, writable: false), Lenient, new XmlParserContext(null, known, null, XmlSpace.None));
+            return XDocument.Load(reader, LoadOptions.PreserveWhitespace);
+        }
     }
 
     public void Dispose() => zip?.Dispose();

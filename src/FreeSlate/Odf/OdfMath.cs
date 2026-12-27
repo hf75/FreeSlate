@@ -8,7 +8,7 @@ namespace FreeSlate.Odf;
 /// Formulas between MathML, which OpenDocument keeps them in, and the markup of Office's equations (m:oMath). Both ways take
 /// the forms Office and LibreOffice write, and what else the presentation elements of MathML mean.
 /// </summary>
-sealed class OdfMath
+sealed partial class OdfMath
 {
     public static readonly XNamespace M = "http://schemas.openxmlformats.org/officeDocument/2006/math";
     static readonly XNamespace L = OdfNs.Math;

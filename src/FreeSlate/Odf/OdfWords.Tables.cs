@@ -1,0 +1,271 @@
+using System.Globalization;
+using System.Xml.Linq;
+
+namespace FreeSlate.Odf;
+
+/// <summary>The tables of the text.</summary>
+sealed partial class OdfWords
+{
+    sealed partial class Story
+    {
+        /// <summary>What the table before has below it in points, until the next block takes it.</summary>
+        double under;
+
+        /// <summary>A cell that reaches down over more rows: how many are left, how many columns it takes, and its properties.</summary>
+        sealed class Reaching(int left, int span, XElement properties)
+        {
+            public int Left { get; set; } = left;
+            public int Span { get; } = span;
+            public XElement Properties { get; } = properties;
+        }
+
+        static IEnumerable<(XElement Row, bool Header)> Rows(XElement holder, bool header = false)
+        {
+            foreach (var element in holder.Elements())
+            {
+                if (element.Name.Namespace != OdfNs.Table)
+                    continue;
+                switch (element.Name.LocalName)
+                {
+                    case "table-row":
+                        for (var i = Math.Clamp(OdfUnits.Whole((string?)element.Attribute(OdfNs.Table + "number-rows-repeated")) ?? 1, 1, 1000); i > 0; i--)
+                            yield return (element, header);
+                        break;
+                    case "table-header-rows":
+                        foreach (var row in Rows(element, header: true))
+                            yield return row;
+                        break;
+                    case "table-rows" or "table-row-group":
+                        foreach (var row in Rows(element, header))
+                            yield return row;
+                        break;
+                }
+            }
+        }
+
+        /// <summary>The widths of a table's columns, as shares or in points.</summary>
+        List<(double? Width, double? Share)> ColumnsOf(XElement table, Place place)
+        {
+            var result = new List<(double?, double?)>();
+            foreach (var column in table.Descendants(OdfNs.Table + "table-column").Where(c => c.Ancestors(OdfNs.Table + "table").First() == table))
+            {
+                var look = styles.Look("table-column", (string?)column.Attribute(OdfNs.Table + "style-name"), "table-column", place.Master);
+                var said = (OdfUnits.Points(look[Style("column-width")]), OdfUnits.Number(look[Style("rel-column-width")]?.TrimEnd('*')));
+                for (var i = Math.Clamp(OdfUnits.Whole((string?)column.Attribute(OdfNs.Table + "number-columns-repeated")) ?? 1, 1, 1000); i > 0 && result.Count < 1000; i--)
+                    result.Add(said);
+            }
+            return result;
+        }
+
+        /// <param name="floats">Where it stands beside the text (w:tblpPr); null for a table in the text.</param>
+        /// <param name="begins">Whether a table beside the text begins a page.</param>
+        void Table(XElement table, Place place, XElement? floats = null, bool begins = false)
+        {
+            var rows = Rows(table).ToList();
+            if (rows.Count == 0)
+                return;
+            var style = styles.Find("table", (string?)table.Attribute(OdfNs.Table + "style-name"), place.Master);
+            var look = style != null ? styles.Look(style, "table") : styles.DefaultLook("table", "table");
+            var broken = floats != null ? begins : Break(style, look, place);
+            if (floats == null)
+                breaks = null;
+            var nested = (string?)table.Attribute(OdfNs.Table + "is-sub-table") == "true";
+
+            // How wide it is, and where it stands.
+            double Beside(string side) => nested ? 0 : OdfUnits.Points(look[Fo("margin-" + side)]) ?? 0;
+            var align = nested ? "margins" : look[OdfNs.Table + "align"] ?? "margins";
+            var (left, right) = (Beside("left"), Beside("right"));
+            var said = OdfUnits.Percent(look[Style("rel-width")]) is > 0 and var share ? place.Width * share : OdfUnits.Points(look[Style("width")]);
+            var free = Math.Max(10, place.Width - left - right);
+            var width = nested || align == "margins" && !words.byOffice || said is not > 1 ? free : said.Value;
+            var columns = ColumnsOf(table, place);
+            var most = rows.Max(r => r.Row.Elements().Where(c => c.Name.Namespace == OdfNs.Table).Sum(c => Math.Max(1, OdfUnits.Whole((string?)c.Attribute(OdfNs.Table + "number-columns-repeated")) ?? 1)));
+            while (columns.Count < Math.Min(most, 200))
+                columns.Add((null, null));
+            var shares = columns.All(c => c.Share is > 0) && !words.byOffice ? columns.Select(c => c.Share!.Value).ToList() : columns.All(c => c.Width is > 0) ? columns.Select(c => c.Width!.Value).ToList() : columns.Select(c => c.Width ?? width / columns.Count).ToList();
+            var sum = Math.Max(1e-6, shares.Sum());
+            if (words.byOffice && columns.All(c => c.Width is > 0) || said == null && align != "margins" && columns.All(c => c.Width is > 0))
+                width = columns.Sum(c => c.Width!.Value);
+            var edges = new long[columns.Count + 1];
+            var running = 0.0;
+            for (var i = 0; i < columns.Count; i++)
+            {
+                running += shares[i];
+                edges[i + 1] = (long)Math.Round(running / sum * width * 20);
+            }
+
+            var result = new XElement(W + "tbl");
+            var backwards = look[Style("writing-mode")] is "rl-tb" or "rl" || look[Style("writing-mode")] is null or "page" && words.backwards;
+            var properties = new XElement(W + "tblPr", floats, backwards ? new XElement(W + "bidiVisual") : null, new XElement(W + "tblW", new XAttribute(W + "w", edges[^1]), new XAttribute(W + "type", "dxa")),
+                align is "center" or "right" ? Said("jc", align) : null, align is "center" or "right" || floats != null ? null : new XElement(W + "tblInd", new XAttribute(W + "w", Twips(left + place.Left)), new XAttribute(W + "type", "dxa")),
+                new XElement(W + "tblLayout", new XAttribute(W + "type", "fixed")),
+                (string?)table.Element(OdfNs.Table + "title") is { Length: > 0 } title ? Said("tblCaption", title) : null, (string?)table.Element(OdfNs.Table + "desc") is { Length: > 0 } described ? Said("tblDescription", described) : null);
+            result.Add(properties, new XElement(W + "tblGrid", Enumerable.Range(0, columns.Count).Select(i => new XElement(W + "gridCol", new XAttribute(W + "w", edges[i + 1] - edges[i])))));
+
+            var reaching = new Reaching?[columns.Count + 1];
+            var whole = look[Style("may-break-between-rows")] == "false";
+            var follows = look[Fo("keep-with-next")] == "always";
+            var ground = words.Ground(look);
+            var first = true;
+            for (var r = 0; r < rows.Count; r++)
+            {
+                var made = Row(rows[r].Row, rows[r].Header, place, edges, reaching, ground, first && broken);
+                if (made == null)
+                    continue;
+                if (follows || whole && r + 1 < rows.Count)
+                {
+                    foreach (var paragraph in made.Descendants(W + "p").Where(p => p.Ancestors(W + "txbxContent").FirstOrDefault() == null))
+                    {
+                        var lines = paragraph.Element(W + "pPr");
+                        if (lines == null)
+                            paragraph.AddFirst(lines = new XElement(W + "pPr"));
+                        lines.Elements(W + "keepNext").Remove();
+                        lines.Add(new XElement(W + "keepNext"));
+                        Order(lines, ParagraphOrder);
+                    }
+                }
+                result.Add(made);
+                first = false;
+            }
+            page += table.Descendants(Text("soft-page-break")).Count();
+            if (first)
+                return;
+            if (floats != null)
+            {
+                Result.Add(result);
+                any = true;
+                return;
+            }
+
+            // The distances above and below: Word's tables have none of their own.
+            var (above, below) = nested ? (0, 0) : (OdfUnits.Points(look[Fo("margin-top")]) ?? 0, OdfUnits.Points(look[Fo("margin-bottom")]) ?? 0);
+            if (Result.LastOrDefault() is { } last && last.Name == W + "tbl")
+                Result.Add(Tiny(Math.Max(1, words.Sums ? under + above : Math.Max(under, above))));
+            else if (above > 0.05 && Result.LastOrDefault() is { } before && before.Name == W + "p" && any && before.Annotation<Room>() is { } room)
+            {
+                var more = words.Sums ? above : Math.Max(0, above - room.After);
+                if (more > 0.05)
+                    Distance(Result, after: true, more);
+            }
+            else if (above > 0.5 && !broken)
+                Result.Add(Tiny(above));
+            under = below;
+            Result.Add(result);
+            any = true;
+            if (place.Flows && look[Fo("break-after")] is "page" or "column")
+                breaks = look[Fo("break-after")];
+        }
+
+        XElement? Row(XElement row, bool header, Place place, long[] edges, Reaching?[] reaching, string? ground, bool broken)
+        {
+            var look = styles.Look("table-row", (string?)row.Attribute(OdfNs.Table + "style-name"), "table-row", place.Master);
+            var cells = new List<XElement>();
+            foreach (var cell in row.Elements())
+            {
+                if (cell.Name != OdfNs.Table + "table-cell" && cell.Name != OdfNs.Table + "covered-table-cell")
+                    continue;
+                for (var n = Math.Clamp(OdfUnits.Whole((string?)cell.Attribute(OdfNs.Table + "number-columns-repeated")) ?? 1, 1, edges.Length); n > 0; n--)
+                    cells.Add(cell);
+            }
+            static bool Covered(XElement cell) => cell.Name.LocalName == "covered-table-cell";
+            var columns = edges.Length - 1;
+            var result = new XElement(W + "tr");
+            var properties = new XElement(W + "trPr");
+            var rowGround = words.Ground(look) ?? ground;
+            if (look[Fo("keep-together")] == "always")
+                properties.Add(new XElement(W + "cantSplit"));
+            var (least, exact) = (OdfUnits.Points(look[Style("min-row-height")]), OdfUnits.Points(look[Style("row-height")]));
+            if (exact is > 0 && look[Style("use-optimal-row-height")] != "true")
+                properties.Add(new XElement(W + "trHeight", new XAttribute(W + "val", Twips(exact.Value)), new XAttribute(W + "hRule", "exact")));
+            else if (least is > 0)
+                properties.Add(new XElement(W + "trHeight", new XAttribute(W + "val", Twips(least.Value))));
+            if (header)
+                properties.Add(new XElement(W + "tblHeader"));
+            if (open.LastOrDefault(c => c.Kind == "insertion") is { } inserted)
+                properties.Add(inserted.Markup("ins", ++words.revisions));
+            if (gone != null)
+                properties.Add(gone.Markup("del", ++words.revisions));
+
+            XElement Going(Reaching area)
+            {
+                area.Left--;
+                var copy = new XElement(area.Properties);
+                copy.Element(W + "vMerge")!.ReplaceWith(new XElement(W + "vMerge"));
+                return new XElement(W + "tc", copy, new XElement(W + "p", new XElement(W + "pPr", new XElement(W + "spacing", new XAttribute(W + "before", 0), new XAttribute(W + "after", 0), new XAttribute(W + "line", 20), new XAttribute(W + "lineRule", "exact")))));
+            }
+            var (c, i) = (0, 0);
+            void Eat(int count)
+            {
+                for (; count > 0 && i < cells.Count && Covered(cells[i]); count--)
+                    i++;
+            }
+            while (c < columns && (i < cells.Count || reaching[c] is { Left: > 0 }))
+            {
+                if (reaching[c] is { Left: > 0 } area)
+                {
+                    result.Add(Going(area));
+                    c += area.Span;
+                    Eat(area.Span);
+                    continue;
+                }
+                var cell = cells[i++];
+                var hidden = Covered(cell);
+                var span = hidden ? 1 : Math.Clamp(OdfUnits.Whole((string?)cell.Attribute(OdfNs.Table + "number-columns-spanned")) ?? 1, 1, columns - c);
+                var down = hidden ? 1 : Math.Clamp(OdfUnits.Whole((string?)cell.Attribute(OdfNs.Table + "number-rows-spanned")) ?? 1, 1, 10_000);
+                var made = Cell(cell, row, place, edges[c + span] - edges[c], span, down, rowGround, hidden, broken && c == 0);
+                result.Add(made);
+                if (down > 1)
+                    reaching[c] = new Reaching(down - 1, span, made.Element(W + "tcPr")!);
+                c += span;
+                if (!hidden)
+                    Eat(span - 1);
+            }
+            if (!result.HasElements)
+                return null;
+            if (c < columns)
+                properties.AddFirst(new XElement(W + "gridAfter", Val((columns - c).ToString(CultureInfo.InvariantCulture))), new XElement(W + "wAfter", new XAttribute(W + "w", edges[^1] - edges[c]), new XAttribute(W + "type", "dxa")));
+            // A row nobody is to see any of is not there.
+            var marks = result.Descendants(W + "p").ToList();
+            if (marks.All(p => p.Element(W + "pPr")?.Element(W + "rPr")?.Element(W + "vanish") != null) && result.Descendants(W + "r").All(r => r.Element(W + "rPr")?.Element(W + "vanish") != null))
+                properties.Add(new XElement(W + "hidden"));
+            if (properties.HasElements)
+                result.AddFirst(properties);
+            return result;
+        }
+
+        XElement Cell(XElement cell, XElement row, Place place, long width, int span, int down, string? ground, bool hidden, bool broken)
+        {
+            var look = styles.Look("table-cell", (string?)cell.Attribute(OdfNs.Table + "style-name") ?? (string?)row.Attribute(OdfNs.Table + "default-cell-style-name"), "table-cell", place.Master);
+            var nested = cell.Elements(OdfNs.Table + "table").Any(t => (string?)t.Attribute(OdfNs.Table + "is-sub-table") == "true");
+            double Room(string side) => nested ? 0 : Padding(look, side);
+            var borders = new XElement(W + "tcBorders", new[] { "top", "left", "bottom", "right" }.Select(s => EdgeOf(look, s) is { } edge ? edge.Word(s, 0) : null));
+            var direction = look[Style("writing-mode")] switch { "tb-rl" or "tb" => "tbRl", "bt-lr" => "btLr", "tb-lr" => "tbLrV", _ => null };
+            var properties = new XElement(W + "tcPr", new XElement(W + "tcW", new XAttribute(W + "w", width), new XAttribute(W + "type", "dxa")),
+                span > 1 ? Said("gridSpan", span.ToString(CultureInfo.InvariantCulture)) : null, down > 1 ? Said("vMerge", "restart") : null, borders.HasElements ? borders : null,
+                (words.Ground(look) ?? ground) is { } color ? Shading(color) : null,
+                new XElement(W + "tcMar", new[] { "top", "left", "bottom", "right" }.Select(s => new XElement(W + s, new XAttribute(W + "w", Twips(Room(s))), new XAttribute(W + "type", "dxa")))),
+                direction != null ? Said("textDirection", direction) : null,
+                look[Style("vertical-align")] switch { "middle" => Said("vAlign", "center"), "bottom" => Said("vAlign", "bottom"), _ => null });
+            double Line(string side) => EdgeOf(look, side)?.Width ?? 0;
+            var inner = Within(place with
+            {
+                Width = Math.Max(5, width / 20.0 - Room("left") - Room("right") - (Line("left") + Line("right")) / 2), Left = 0, Right = 0, Flows = false, Celled = true, Ground = null, Hidden = place.Hidden || hidden, Backwards = Runs(look) ?? place.Backwards,
+            });
+            inner.gone = gone;
+            var content = cell.Elements().Any(e => e.Name.Namespace == OdfNs.Text && e.Name.LocalName is not "soft-page-break" || e.Name == OdfNs.Table + "table") ? cell : new XElement(cell.Name, cell.Elements(), new XElement(Text("p")));
+            inner.Walk(content);
+            inner.Finish();
+            if (broken && inner.Result.FirstOrDefault(p => p.Name == W + "p") is { } first)
+            {
+                var lines = first.Element(W + "pPr");
+                if (lines == null)
+                    first.AddFirst(lines = new XElement(W + "pPr"));
+                lines.Elements(W + "pageBreakBefore").Remove();
+                lines.Add(new XElement(W + "pageBreakBefore"));
+                Order(lines, ParagraphOrder);
+            }
+            // What lies below the text of a cell at its foot counts here, as it does there.
+            return new XElement(W + "tc", properties, inner.Result);
+        }
+    }
+}

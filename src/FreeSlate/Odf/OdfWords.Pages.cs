@@ -1,0 +1,486 @@
+using System.Globalization;
+using System.Xml.Linq;
+using FreeSlate.Docx;
+
+namespace FreeSlate.Odf;
+
+/// <summary>
+/// The pages of the text: OpenDocument's page styles, which follow one another by name, as Word's sections with their headers for the
+/// first, the odd and the even pages.
+/// </summary>
+sealed partial class OdfWords
+{
+    /// <summary>What a page style says of its pages: its layout, and over it the drawing style in which newer files say how far the background reaches.</summary>
+    OdfLook PageLook(XElement? master)
+    {
+        var look = (string?)master?.Attribute(Style("page-layout-name")) is { } name && styles.PageLayouts.TryGetValue(name, out var layout) ? OdfLook.Empty.With(layout.Element(Style("page-layout-properties"))) : OdfLook.Empty;
+        return styles.Find("drawing-page", (string?)master?.Attribute(OdfNs.Draw + "style-name"), true) is { } drawn ? look.With(drawn.Element.Element(Style("drawing-page-properties"))) : look;
+    }
+
+    OdfLook AreaLook(XElement master, string kind) => (string?)master.Attribute(Style("page-layout-name")) is { } name && styles.PageLayouts.TryGetValue(name, out var layout)
+        ? OdfLook.Empty.With(layout.Element(Style(kind + "-style"))?.Element(Style("header-footer-properties"))) : OdfLook.Empty;
+
+    /// <summary>The measures of a page style's pages in points.</summary>
+    /// <param name="Top">Where the text begins, below the least the header takes.</param>
+    /// <param name="Above">Where the header begins.</param>
+    /// <param name="Below">How far over the page's end the footer ends.</param>
+    readonly record struct Page(double Width, double Height, double Left, double Right, double Top, double Bottom, double Above, double Below, bool FixedTop, bool FixedBottom);
+
+    readonly Dictionary<XElement, Page> pages = [];
+
+    static XElement? Area(XElement master, string kind) => master.Element(Style(kind)) is { } area && (string?)area.Attribute(Style("display")) != "false" ? area
+        : master.Element(OdfNs.Loext + kind) is { } other && (string?)other.Attribute(Style("display")) != "false" ? other : null;
+
+    Page PageOf(XElement? master)
+    {
+        if (master == null)
+            return new Page(595.3, 841.9, 56.7, 56.7, 56.7, 56.7, 35.4, 35.4, false, false);
+        if (pages.TryGetValue(master, out var known))
+            return known;
+        var look = PageLook(master);
+        double Edge(string side) => (OdfUnits.Points(look[Fo("margin-" + side)]) ?? 56.7) + (EdgeOf(look, side)?.Width ?? 0) + Padding(look, side);
+        var (width, height) = (OdfUnits.Points(look[Fo("page-width")]) ?? 595.3, OdfUnits.Points(look[Fo("page-height")]) ?? 841.9);
+        var (above, below) = (Edge("top"), Edge("bottom"));
+        var (top, bottom, fixedTop, fixedBottom) = (above, below, false, false);
+        // What a header takes at least counts its distance to the text.
+        foreach (var kind in new[] { "header", "footer" })
+        {
+            if (Area(master, kind) == null)
+                continue;
+            var area = AreaLook(master, kind);
+            var least = OdfUnits.Points(area[Fo("min-height")]);
+            var fix = least == null && OdfUnits.Points(area[OdfNs.Svg + "height"]) is > 0;
+            var room = least ?? OdfUnits.Points(area[OdfNs.Svg + "height"]) ?? 0;
+            if (kind == "header")
+                (top, fixedTop) = (top + room, fix);
+            else
+                (bottom, fixedBottom) = (bottom + room, fix);
+        }
+        return pages[master] = new Page(Math.Clamp(width, 8, 1584), Math.Clamp(height, 8, 1584), Edge("left"), Edge("right"), top, bottom, above, below, fixedTop, fixedBottom);
+    }
+
+    /// <summary>A section of the text: which page style it begins with, how, and in which columns its text runs.</summary>
+    sealed class Section
+    {
+        public XElement? Master { get; set; }
+        public string Type { get; init; } = "nextPage";
+        public int? Number { get; set; }
+
+        /// <summary>The columns of a part of the text; null for those of the page.</summary>
+        public XElement? Columns { get; init; }
+
+        /// <summary>The width its columns share, in points; null for the page's.</summary>
+        public (double Left, double Right) Room { get; init; }
+
+        public XElement Properties { get; } = new(W + "sectPr");
+    }
+
+    readonly List<Section> sections = [];
+    bool evenHeaders, mirrored;
+
+    XElement? Next(XElement? master) => styles.MasterPage((string?)master?.Attribute(Style("next-style-name"))) ?? master;
+
+    static bool Alike(Page a, Page b) => Math.Abs(a.Width - b.Width) < 0.6 && Math.Abs(a.Height - b.Height) < 0.6 && Math.Abs(a.Left - b.Left) < 0.6 && Math.Abs(a.Right - b.Right) < 0.6;
+
+    static bool Mirrors(Page a, Page b) => Math.Abs(a.Left - a.Right) > 0.6 && Math.Abs(a.Width - b.Width) < 0.6 && Math.Abs(a.Height - b.Height) < 0.6 && Math.Abs(a.Left - b.Right) < 0.6 && Math.Abs(a.Right - b.Left) < 0.6;
+
+    /// <summary>Whether the pages after a section's first are of another size or have other margins, so that they need a section of their own.</summary>
+    bool Differs(XElement? master)
+    {
+        var next = Next(master);
+        return next != master && PageOf(master) is var a && PageOf(next) is var b && !Alike(a, b) && !(Next(next) == master && Mirrors(a, b));
+    }
+
+    /// <summary>The body with its sections, each one's properties in its last paragraph and the last one's at the end.</summary>
+    List<XElement> Flow(XElement body)
+    {
+        var usual = styles.MasterPage("Standard") ?? styles.MasterPages.FirstOrDefault();
+        sections.Add(new Section { Master = usual });
+        var page = PageOf(usual);
+        var story = new Story(this, new Place { Part = Main, Width = page.Width - page.Left - page.Right, Flows = true });
+        story.Walk(body);
+        story.Finish();
+        story.Result.Add(sections[^1].Properties);
+        FinishSections();
+        return story.Result;
+    }
+
+    /// <summary>Ends the section the text stands in and begins another one.</summary>
+    /// <param name="any">Whether anything stands in the section yet: else it is itself another one.</param>
+    void Begin(Section section, List<XElement> text, bool any)
+    {
+        var last = sections[^1];
+        if (!any)
+        {
+            sections[^1] = new Section { Master = section.Master, Type = sections.Count > 1 && last.Type != "continuous" ? last.Type : section.Type, Number = section.Number ?? last.Number, Columns = section.Columns, Room = section.Room };
+            return;
+        }
+        if (text.LastOrDefault() is not { } holder || holder.Name != W + "p" || holder.Element(W + "pPr")?.Element(W + "sectPr") != null)
+            text.Add(holder = Tiny());
+        var properties = holder.Element(W + "pPr");
+        if (properties == null)
+            holder.AddFirst(properties = new XElement(W + "pPr"));
+        if (properties.Element(W + "pPrChange") is { } change)
+            change.AddBeforeSelf(last.Properties);
+        else
+            properties.Add(last.Properties);
+        sections.Add(section);
+    }
+
+    /// <summary>A paragraph nobody sees: where Word needs one and the text has none.</summary>
+    static XElement Tiny(double height = 1) => new(W + "p", new XElement(W + "pPr", new XElement(W + "widowControl", Val("0")), new XElement(W + "spacing", new XAttribute(W + "before", 0), new XAttribute(W + "after", 0),
+        new XAttribute(W + "line", Twips(Math.Max(0.1, height))), new XAttribute(W + "lineRule", "exact")), new XElement(W + "rPr", Said("sz", "2"), Said("szCs", "2"))));
+
+    void FinishSections()
+    {
+        // Which page styles the first, the odd and the even pages of each section are of.
+        var plans = sections.Select(s =>
+        {
+            var first = s.Master;
+            var second = Next(first);
+            // Pages of another size begin a section of their own where the text says so; until then all are like the first.
+            if (Differs(first))
+                second = first;
+            var third = Next(second);
+            if (Differs(second))
+                third = second;
+            return s.Number is { } n && n % 2 == 0 && third != second ? (First: first, Even: third, Odd: second) : (First: first, Even: second, Odd: third);
+        }).ToList();
+        evenHeaders = plans.Any(p => p.Even != p.Odd || p.Even != null && (Area(p.Even, "header-left") ?? Area(p.Even, "footer-left")) != null);
+        mirrored = sections.Any(s => PageUsage(s.Master) == "mirrored") || plans.Any(p => p.Even != p.Odd && Mirrors(PageOf(p.Even), PageOf(p.Odd)));
+        var said = new HashSet<string>(StringComparer.Ordinal);
+        for (var i = 0; i < sections.Count; i++)
+        {
+            var (section, plan) = (sections[i], plans[i]);
+            var properties = section.Properties;
+            var (first, even, odd) = plan;
+            var page = PageOf(first);
+            var (firstPage, oddPage, evenPage) = (page, PageOf(odd), PageOf(even));
+            // The pages after the first may begin their text higher or lower: what they have less is the page's margin, and the rest is taken by the header.
+            var top = Math.Min(page.Top, Math.Min(oddPage.Top, evenPage.Top));
+            var bottom = Math.Min(page.Bottom, Math.Min(oddPage.Bottom, evenPage.Bottom));
+            var above = Math.Min(page.Above, Math.Min(oddPage.Above, evenPage.Above));
+            var below = Math.Min(page.Below, Math.Min(oddPage.Below, evenPage.Below));
+            var own = first != null && (Area(first, "header-first") ?? Area(first, "footer-first")) != null;
+            var title = own || first != odd || first != even && evenHeaders;
+            foreach (var kind in new[] { "header", "footer" })
+            {
+                void Refer(string type, XElement? master, string area)
+                {
+                    var on = PageOf(master);
+                    var shift = kind == "header" ? (Above: on.Above - above, Room: on.Top - top) : (Above: on.Below - below, Room: on.Bottom - bottom);
+                    var source = master == null ? null : Area(master, area) ?? Area(master, kind);
+                    var part = AreaPart(kind, master, source, shift.Above, shift.Room);
+                    if (part == null && !said.Contains(kind + type))
+                        return;
+                    said.Add(kind + type);
+                    properties.Add(new XElement(W + (kind + "Reference"), new XAttribute(W + "type", type), new XAttribute(R + "id", parts.Relate(Main, kind, part ?? Nothing(kind)))));
+                }
+                if (title)
+                    Refer("first", first, kind + "-first");
+                if (evenHeaders)
+                    Refer("even", even, kind + "-left");
+                Refer("default", odd, kind);
+            }
+            if (section.Type != "nextPage" || i > 0)
+                properties.Add(Said("type", section.Type == "nextPage" ? PageUsage(first) switch { "left" => "evenPage", "right" => "oddPage", _ => "nextPage" } : section.Type));
+            var look = PageLook(first);
+            properties.Add(new XElement(W + "pgSz", new XAttribute(W + "w", Twips(page.Width)), new XAttribute(W + "h", Twips(page.Height)), page.Width > page.Height ? new XAttribute(W + "orient", "landscape") : null));
+            // With mirrored margins left is the inner one, which a page style made for left pages has at its right.
+            var (left, right) = mirrored && (PageUsage(first) == "left" || even != odd && first == even && Mirrors(evenPage, oddPage)) ? (page.Right, page.Left) : (page.Left, page.Right);
+            properties.Add(new XElement(W + "pgMar", new XAttribute(W + "top", Twips(page.FixedTop ? -top : top)), new XAttribute(W + "right", Twips(right + section.Room.Right)), new XAttribute(W + "bottom", Twips(page.FixedBottom ? -bottom : bottom)),
+                new XAttribute(W + "left", Twips(left + section.Room.Left)), new XAttribute(W + "header", Twips(above)), new XAttribute(W + "footer", Twips(below + Lift(odd, "footer", oddPage))), new XAttribute(W + "gutter", Twips(OdfUnits.Points(look[OdfNs.Loext + "margin-gutter"]) ?? 0))));
+            if (PageBorders(look) is { } borders)
+                properties.Add(borders);
+            if (styles.Setting(Text("linenumbering-configuration")) is { } lines && (string?)lines.Attribute(Text("number-lines")) == "true")
+            {
+                properties.Add(new XElement(W + "lnNumType", new XAttribute(W + "countBy", Math.Max(1, OdfUnits.Whole((string?)lines.Attribute(Text("increment"))) ?? 1)),
+                    OdfUnits.Points((string?)lines.Attribute(Text("offset"))) is > 0 and var offset ? new XAttribute(W + "distance", Twips(offset)) : null,
+                    new XAttribute(W + "restart", (string?)lines.Attribute(Text("restart-on-page")) == "true" ? "newPage" : "continuous")));
+            }
+            var format = FormatOf(look[Style("num-format")] ?? "1").Format;
+            if (section.Number != null || format is not ("decimal" or "none"))
+                properties.Add(new XElement(W + "pgNumType", format is not ("decimal" or "none") ? new XAttribute(W + "fmt", format) : null, section.Number is { } number ? new XAttribute(W + "start", number) : null));
+            properties.Add(Columns(section.Columns ?? look.Child(Style("columns")), page.Width - page.Left - page.Right - section.Room.Left - section.Room.Right));
+            if (title)
+                properties.Add(new XElement(W + "titlePg"));
+            var mode = look[Style("writing-mode")];
+            if (mode is "tb-rl" or "tb")
+                properties.Add(Said("textDirection", "tbRl"));
+            else if (mode == "tb-lr")
+                properties.Add(Said("textDirection", "tbLrV"));
+            if (mode is "rl-tb" or "rl")
+                properties.Add(new XElement(W + "bidi"));
+            properties.Add(Grid(look));
+        }
+    }
+
+    string? PageUsage(XElement? master) => (string?)master?.Attribute(Style("page-layout-name")) is { } name && styles.PageLayouts.TryGetValue(name, out var layout) ? (string?)layout.Attribute(Style("page-usage")) : null;
+
+    /// <summary>The lines and characters Asian text is set on; Word's plain one where there are none.</summary>
+    static XElement Grid(OdfLook look)
+    {
+        var height = (OdfUnits.Points(look[Style("layout-grid-base-height")]) ?? 0) + (OdfUnits.Points(look[Style("layout-grid-ruby-height")]) ?? 0);
+        return look[Style("layout-grid-mode")] switch
+        {
+            "line" when height > 0 => new XElement(W + "docGrid", new XAttribute(W + "type", "lines"), new XAttribute(W + "linePitch", Twips(height))),
+            "both" when height > 0 => new XElement(W + "docGrid", new XAttribute(W + "type", look[Style("layout-grid-snap-to")] == "true" ? "snapToChars" : "linesAndChars"), new XAttribute(W + "linePitch", Twips(height)),
+                OdfUnits.Points(look[Style("layout-grid-base-width")]) is > 0 and var cell && OdfUnits.Points(look[Style("layout-grid-base-height")]) is > 0 and var letter ? new XAttribute(W + "charSpace", Whole((cell - letter) * 4096)) : null),
+            _ => new XElement(W + "docGrid", new XAttribute(W + "linePitch", 360)),
+        };
+    }
+
+    /// <param name="width">What the columns share.</param>
+    static XElement Columns(XElement? said, double width)
+    {
+        var count = Math.Clamp(OdfUnits.Whole((string?)said?.Attribute(Fo("column-count"))) ?? 1, 1, 45);
+        var gap = OdfUnits.Points((string?)said?.Attribute(Fo("column-gap")));
+        var each = said?.Elements(Style("column")).ToList() ?? [];
+        var result = new XElement(W + "cols", count > 1 ? new XAttribute(W + "num", count) : null, new XAttribute(W + "space", Twips(gap ?? 0)));
+        // Word writes the line between columns without saying what it is like.
+        if (count > 1 && said!.Element(Style("column-sep")) is { } line && (OdfUnits.Points((string?)line.Attribute(Style("width"))) ?? 1) > 0 && (string?)line.Attribute(Style("style")) != "none")
+            result.SetAttributeValue(W + "sep", 1);
+        if (count == 1 || each.Count < count)
+            return result;
+        static double Of(XElement column, string name) => OdfUnits.Points((string?)column.Attribute(Fo(name))) ?? 0;
+        var shares = each.Take(count).Select(c => OdfUnits.Number(((string?)c.Attribute(Style("rel-width")))?.TrimEnd('*')) is > 0 and var share ? share : 1).ToList();
+        var sum = shares.Sum();
+        var texts = new List<(double Width, double After)>();
+        for (var i = 0; i < count; i++)
+            texts.Add((Math.Max(1, width * shares[i] / sum - Of(each[i], "start-indent") - Of(each[i], "end-indent")), i + 1 < count ? Of(each[i], "end-indent") + Of(each[i + 1], "start-indent") : 0));
+        if (texts.All(t => Math.Abs(t.Width - texts[0].Width) < 0.8) && texts.Take(count - 1).All(t => Math.Abs(t.After - texts[0].After) < 0.8))
+            result.SetAttributeValue(W + "space", Twips(texts[0].After));
+        else
+        {
+            result.SetAttributeValue(W + "equalWidth", 0);
+            result.Add(texts.Select((t, i) => new XElement(W + "col", new XAttribute(W + "w", Twips(t.Width)), i + 1 < count ? new XAttribute(W + "space", Twips(t.After)) : null)));
+        }
+        return result;
+    }
+
+    static XElement? PageBorders(OdfLook look)
+    {
+        var sides = new[] { "top", "left", "bottom", "right" }.Select(s => (Side: s, Edge: EdgeOf(look, s))).ToList();
+        if (sides.All(s => s.Edge == null))
+            return null;
+        // Word's border stands off the text or off the page's edge, by 31 points at most.
+        var far = sides.Any(s => s.Edge != null && Padding(look, s.Side) > 31);
+        var shadow = look[Style("shadow")] is not (null or "none");
+        return new XElement(W + "pgBorders", new XAttribute(W + "offsetFrom", far ? "page" : "text"),
+            sides.Select(s => s.Edge?.Word(s.Side, far ? OdfUnits.Points(look[Fo("margin-" + s.Side)]) : Padding(look, s.Side), shadow)));
+    }
+
+    // Headers and footers.
+
+    readonly Dictionary<(XElement?, XElement?, string, double, double), string?> areas = [];
+    int headers, footers;
+
+    string NewArea(string kind) => $"/word/{kind}{(kind == "header" ? ++headers : ++footers).ToString(CultureInfo.InvariantCulture)}.xml";
+
+    void AddArea(string part, string kind, List<XElement> content) => parts.Add(part, Kind + kind + "+xml", Root(kind == "header" ? "hdr" : "ftr", content));
+
+    readonly Dictionary<string, string> nothing = [];
+
+    /// <summary>A header without anything, for pages that have none after some that do.</summary>
+    string Nothing(string kind)
+    {
+        if (!nothing.TryGetValue(kind, out var part))
+        {
+            nothing[kind] = part = NewArea(kind);
+            AddArea(part, kind, [Tiny()]);
+        }
+        return part;
+    }
+
+    /// <summary>The part of a header or footer of a page style; null where its pages have none.</summary>
+    /// <param name="shift">How much farther from the page's edge it begins than the section says.</param>
+    /// <param name="room">How much more the text's margin is on its pages than the section says.</param>
+    string? AreaPart(string kind, XElement? master, XElement? source, double shift, double room)
+    {
+        var painted = master != null && kind == "header" ? PageShape(master) : null;
+        if (source == null && painted == null && room < 0.1)
+            return null;
+        var key = (master, source, kind, Math.Round(shift, 1), Math.Round(room, 1));
+        if (areas.TryGetValue(key, out var known))
+            return known;
+        var part = NewArea(kind);
+        areas[key] = part;
+        var page = PageOf(master);
+        var look = master == null ? OdfLook.Empty : AreaLook(master, kind);
+        double Beside(string side) => (OdfUnits.Points(look[Fo("margin-" + side)]) ?? 0) + (EdgeOf(look, side)?.Width ?? 0) + Padding(look, side);
+        List<XElement> content = [Tiny()];
+        if (source != null)
+        {
+            var place = new Place { Part = part, Master = true, Width = page.Width - page.Left - page.Right - Beside("left") - Beside("right"), Left = Beside("left"), Right = Beside("right") };
+            var story = new Story(this, place);
+            story.Walk(source);
+            story.Finish();
+            content = story.Result;
+            Frame(content, look);
+            // The distance to the text belongs to the header.
+            var gap = look[Style("dynamic-spacing")] == "true" || byOffice ? 0 : OdfUnits.Points(look[Fo(kind == "header" ? "margin-bottom" : "margin-top")]) ?? 0;
+            if (gap > 0.05)
+                Distance(content, kind == "header", gap);
+        }
+        if (shift > 0.1)
+            Distance(content, kind != "header", shift);
+        if (room > 0.1)
+            content[0].Add(new XElement(W + "r", Filler(kind, master)));
+        if (painted != null)
+        {
+            var first = content.FirstOrDefault(c => c.Name == W + "p");
+            if (first == null)
+                content.Insert(0, first = Tiny());
+            first.Add(painted(part));
+        }
+        AddArea(part, kind, content);
+        return part;
+    }
+
+    /// <summary>Adds a distance after the last paragraph of a text, or before the first.</summary>
+    static void Distance(List<XElement> content, bool after, double gap)
+    {
+        var holder = after ? content.LastOrDefault() : content.FirstOrDefault();
+        if (holder == null || holder.Name != W + "p")
+        {
+            holder = Tiny(gap);
+            content.Insert(after ? content.Count : 0, holder);
+            return;
+        }
+        var properties = holder.Element(W + "pPr");
+        if (properties == null)
+            holder.AddFirst(properties = new XElement(W + "pPr"));
+        var spacing = properties.Element(W + "spacing");
+        if (spacing == null)
+        {
+            properties.Add(spacing = new XElement(W + "spacing"));
+            Order(properties, ParagraphOrder);
+        }
+        var name = W + (after ? "after" : "before");
+        var room = holder.Annotation<Room>() ?? new Room(((double?)spacing.Attribute(W + "before") ?? 0) / 20, ((double?)spacing.Attribute(W + "after") ?? 0) / 20);
+        room = after ? room with { After = room.After + gap } : room with { Before = room.Before + gap };
+        holder.RemoveAnnotations<Room>();
+        holder.AddAnnotation(room);
+        spacing.SetAttributeValue(name, Twips(after ? room.After : room.Before));
+    }
+
+    /// <summary>What a paragraph has above and below it in points, whether its style says it or it does itself.</summary>
+    sealed record Room(double Before, double After);
+
+    /// <summary>The lines round a header and its color: Word has them for paragraphs only.</summary>
+    void Frame(List<XElement> content, OdfLook look)
+    {
+        var (ground, edges) = (Ground(look), new[] { "top", "left", "bottom", "right" }.Select(s => (Side: s, Edge: EdgeOf(look, s))).ToList());
+        var lines = content.Where(c => c.Name == W + "p").ToList();
+        if (ground == null && edges.All(e => e.Edge == null) || lines.Count == 0)
+            return;
+        foreach (var paragraph in lines)
+        {
+            var properties = paragraph.Element(W + "pPr");
+            if (properties == null)
+                paragraph.AddFirst(properties = new XElement(W + "pPr"));
+            if (ground != null && properties.Element(W + "shd") == null)
+                properties.Add(Shading(ground));
+            if (properties.Element(W + "pBdr") == null && edges.Any(e => e.Edge != null))
+            {
+                properties.Add(new XElement(W + "pBdr", edges.Where(e => e.Edge != null && (e.Side != "top" || paragraph == lines[0]) && (e.Side != "bottom" || paragraph == lines[^1]))
+                    .Select(e => e.Edge!.Value.Word(e.Side, Padding(look, e.Side)))));
+            }
+            Order(properties, ParagraphOrder);
+        }
+    }
+
+    /// <summary>How much higher than the page style's margin a footer ends: it stands at the top of its room there, and at the bottom in Word.</summary>
+    double Lift(XElement? master, string kind, Page page)
+    {
+        if (master == null || byOffice || Area(master, kind) is not { } source || source.Elements().Any(e => e.Name != Text("p")) || source.Descendants().Any(e => e.Name.Namespace == OdfNs.Draw))
+            return 0;
+        var look = AreaLook(master, kind);
+        var content = 0.0;
+        foreach (var p in source.Elements(Text("p")))
+        {
+            var style = styles.Find("paragraph", (string?)p.Attribute(Text("style-name")), true);
+            var (lines, letters) = style == null ? (standard.Paragraph, standard.Text) : (styles.Look(style, "paragraph"), styles.Look(style, "text"));
+            var size = OdfUnits.Points(letters[Fo("font-size")]) ?? 12;
+            content += (OdfUnits.Points(lines[Fo("margin-top")]) ?? 0) + (OdfUnits.Points(lines[Fo("margin-bottom")]) ?? 0) + (OdfUnits.Points(lines[Fo("line-height")]) ?? size * 1.15 * (OdfUnits.Percent(lines[Fo("line-height")]) ?? 1));
+        }
+        return Math.Max(0, page.Bottom - page.Below - (OdfUnits.Points(look[Fo("margin-top")]) ?? 0) - (EdgeOf(look, "top")?.Width ?? 0) - (EdgeOf(look, "bottom")?.Width ?? 0) - Padding(look, "top") - Padding(look, "bottom") - content);
+    }
+
+    // What lies behind the text of the pages.
+
+    string? pageColor;
+
+    /// <summary>Whether a page's fill covers its margins too; pages of older files are filled within them.</summary>
+    static bool Fully(OdfLook look) => look[OdfNs.Draw + "background-size"] == "full";
+
+    static bool Filled(OdfLook look) => look[OdfNs.Draw + "fill"] is { } fill ? fill != "none" && !(fill == "solid" && OdfUnits.Color(look[OdfNs.Draw + "fill-color"]) == "FFFFFF")
+        : OdfUnits.Color(look[Fo("background-color")]) is not (null or "FFFFFF") || look.Child(Style("background-image")) is { } picture && (picture.Attribute(OdfNs.XLink + "href") != null || picture.HasElements);
+
+    /// <summary>The color of all pages, where they have one and the same all over.</summary>
+    XElement? PageColor()
+    {
+        var used = sections.SelectMany(s => new[] { s.Master, Next(s.Master) }).Where(m => m != null).Distinct().Select(m => PageLook(m)).ToList();
+        if (used.Count == 0 || used.Any(l => l[OdfNs.Draw + "fill"] is not (null or "solid") || l.Child(Style("background-image")) is { HasAttributes: true } image && image.Attribute(OdfNs.XLink + "href") != null || !Fully(l) && !byOffice))
+            return null;
+        var colors = used.Select(l => l[OdfNs.Draw + "fill"] == "solid" ? OdfUnits.Color(l[OdfNs.Draw + "fill-color"]) : OdfUnits.Color(l[Fo("background-color")])).Distinct().ToList();
+        if (colors is not [{ } color] || color == "FFFFFF")
+            return null;
+        pageColor = color;
+        return new XElement(W + "background", new XAttribute(W + "color", color));
+    }
+
+    /// <summary>The paint of a page style's pages as a shape behind the text of its header; null where they have none or all pages have the same color.</summary>
+    Func<string, XElement>? PageShape(XElement master)
+    {
+        var look = PageLook(master);
+        if (!Filled(look) || pageColor != null || PageColor() != null)
+            return null;
+        var page = PageOf(master);
+        double Margin(string side) => Fully(look) || byOffice ? 0 : OdfUnits.Points(look[Fo("margin-" + side)]) ?? 56.7;
+        var (left, top) = (Margin("left"), Margin("top"));
+        var (width, height) = (page.Width - left - Margin("right"), page.Height - top - Margin("bottom"));
+        return part =>
+        {
+            var paint = new OdfPaint(document, bytes => parts.Picture(part, OdfPictures.Shown(bytes)));
+            var fill = Backing(look, width, height, paint);
+            return new XElement(W + "r", Anchored("Background", width, height, Plain(new XElement(Drawings.Wps + "spPr", Box(width, height), fill, new XElement(A + "ln", new XElement(A + "noFill")))),
+                new Standing("page", left, null, "page", top, null) { Behind = true }));
+        };
+    }
+
+    /// <summary>What a page or frame is filled with: as its drawing properties say it, or in the older words, a picture or color behind its text.</summary>
+    XElement Backing(OdfLook look, double width, double height, OdfPaint paint)
+    {
+        // Where both say a picture, the older words are the ones LibreOffice shows.
+        if (look[OdfNs.Draw + "fill"] is { } kind && !(kind == "bitmap" && (string?)look.Child(Style("background-image"))?.Attribute(Style("repeat")) == "stretch"))
+            return paint.Fill(look, width, height) ?? new XElement(A + "noFill");
+        if (look.Child(Style("background-image")) is { } image && document.Bytes(image) is { Length: > 0 } bytes && paint.Picture(bytes) is { } id)
+        {
+            var blip = new XElement(A + "blip", new XAttribute(R + "embed", id));
+            var way = (string?)image.Attribute(Style("repeat")) ?? "repeat";
+            if (way == "no-repeat" && OdfPictures.Size(OdfPictures.Shown(bytes)) is var (wide, high) && wide > 0 && high > 0)
+            {
+                // Once, where it is said to stand.
+                var place = ((string?)image.Attribute(Style("position")) ?? "center").Split(' ', StringSplitOptions.RemoveEmptyEntries);
+                var (across, down) = (place.Contains("left") ? 0 : place.Contains("right") ? 1 : 0.5, place.Contains("top") ? 0 : place.Contains("bottom") ? 1 : 0.5);
+                string Share(double value) => ((long)Math.Round(value * 100000)).ToString(CultureInfo.InvariantCulture);
+                var (left, top) = ((width - wide) * across / width, (height - high) * down / height);
+                return new XElement(A + "blipFill", blip, new XElement(A + "stretch", new XElement(A + "fillRect", new XAttribute("l", Share(left)), new XAttribute("t", Share(top)), new XAttribute("r", Share(1 - left - wide / width)), new XAttribute("b", Share(1 - top - high / height)))));
+            }
+            return new XElement(A + "blipFill", blip, way == "stretch" ? new XElement(A + "stretch", new XElement(A + "fillRect"))
+                : new XElement(A + "tile", new XAttribute("tx", 0), new XAttribute("ty", 0), new XAttribute("sx", 100000), new XAttribute("sy", 100000), new XAttribute("flip", "none"), new XAttribute("algn", "tl")));
+        }
+        return Ground(look) is { } ground ? new XElement(A + "solidFill", OdfPaint.Color(ground, look[Style("background-transparency")] is { } clear ? 1 - (OdfUnits.Percent(clear) ?? 0) : 1)) : new XElement(A + "noFill");
+    }
+
+    /// <summary>A shape nobody sees that keeps the text of a page off its margin, where the first page's is wider than the others'.</summary>
+    XElement Filler(string kind, XElement? master)
+    {
+        var page = PageOf(master);
+        var top = kind == "header" ? 0 : page.Height - page.Bottom;
+        var height = kind == "header" ? page.Top : page.Bottom;
+        return Anchored("Margin", page.Width, height, Plain(new XElement(Drawings.Wps + "spPr", Box(page.Width, height), new XElement(A + "noFill"), new XElement(A + "ln", new XElement(A + "noFill")))),
+            new Standing("page", 0, null, "page", top, null) { Wrap = new XElement(Drawings.Wp + "wrapTopAndBottom"), Behind = true });
+    }
+}

@@ -24,6 +24,7 @@ static class OdfReader
         return document.Kind switch
         {
             OdfKind.Presentation or OdfKind.Drawing => OdfPresentation.Translate(document),
+            OdfKind.Text or OdfKind.Master => OdfWords.Translate(document),
             _ => null,
         };
     }

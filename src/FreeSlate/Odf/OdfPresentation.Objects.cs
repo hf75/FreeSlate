@@ -22,7 +22,12 @@ sealed partial class OdfPresentation
             yield break;
         }
         var picture = Picture(frame, sheet, click, held);
-        if (within?.Kind == OdfKind.Formula && Formula(frame, within, sheet, click, picture) is { } formula)
+        if (silent)
+        {
+            if (picture != null)
+                yield return picture;
+        }
+        else if (within?.Kind == OdfKind.Formula && Formula(frame, within, sheet, click, picture) is { } formula)
             yield return formula;
         else if (picture?.Name == P + "pic" && Embedded(content, within) is var (program, name, type, bytes))
         {
@@ -66,6 +71,8 @@ sealed partial class OdfPresentation
         {
             case OdfKind.Spreadsheet when within.Folder.Length > 0:
                 return ("Excel.Sheet.12", "Microsoft_Excel_Worksheet.xlsx", office + "spreadsheetml.sheet", Workbook.Open(within.Package!.Part(within.Folder)).ToArray(WorkbookFormat.OpenXml));
+            case OdfKind.Text:
+                return ("Word.Document.12", "Microsoft_Word_Document.docx", office + "wordprocessingml.document", OdfWords.Translate(within));
             case OdfKind.Presentation or OdfKind.Drawing:
                 return ("PowerPoint.Show.12", "Microsoft_PowerPoint_Presentation.pptx", office + "presentationml.presentation", Translate(within));
             default:
@@ -80,7 +87,7 @@ sealed partial class OdfPresentation
         var (width, height) = (OdfUnits.Points((string?)own?.Attribute(OdfNs.Svg + "width")) ?? 0, OdfUnits.Points((string?)own?.Attribute(OdfNs.Svg + "height")) ?? 0);
         // LibreOffice shows a chart of another size as a picture that is made larger or smaller, letters and all.
         var scale = !document.ByOffice && width > 0 && height > 0 && place.Width > 0 && place.Height > 0 ? Math.Sqrt(place.Width / width * place.Height / height) : 1;
-        return OdfChart.Add(parts, "/ppt", sheet.Part, chart, scale) is { } id
+        return OdfChart.Add(parts, folder, sheet.Part, chart, scale) is { } id
             ? GraphicFrame(frame, sheet, click, held, place, "Chart", ChartUri, new XElement(Ns.C + "chart", new XAttribute(XNamespace.Xmlns + "c", Ns.C), new XAttribute(Ns.R + "id", id))) : null;
     }
 

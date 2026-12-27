@@ -163,7 +163,7 @@ sealed partial class OdfPresentation
         if (look.Child(OdfNs.Style + "columns") is { } columns && OdfUnits.Whole((string?)columns.Attribute(OdfNs.Fo + "column-count")) is > 1 and var count)
             body.Add(new XAttribute("numCol", Math.Min(count, 16)), new XAttribute("spcCol", OdfUnits.Emu(OdfUnits.Points((string?)columns.Attribute(OdfNs.Fo + "column-gap")) ?? 0)));
         if (warped)
-            body.Add(new XElement(A + "prstTxWarp", new XAttribute("prst", custom!.Warp), new XElement(A + "avLst")));
+            body.Add(new XElement(A + "prstTxWarp", new XAttribute("prst", custom!.Warp), new XElement(A + "avLst", custom.WarpValues().Select(v => new XElement(A + "gd", new XAttribute("name", v.Name), new XAttribute("fmla", "val " + v.Value.ToString(System.Globalization.CultureInfo.InvariantCulture)))))));
         var shrinks = look[OdfNs.Style + "shrink-to-fit"] == "true" || look[OdfNs.Draw + "fit-to-size"] == "shrink-to-fit";
         var tall = look[OdfNs.Draw + "auto-grow-height"] is { } said ? said == "true" : usual == "grow";
         if (look[OdfNs.Draw + "fit-to-size"] is "true" or "all" && !warped)
@@ -178,6 +178,12 @@ sealed partial class OdfPresentation
         if (warped && solid is var (scene, depth))
             body.Add(scene, depth);
 
+        if (silent)
+        {
+            var spoken = new XElement(P + "txBody", body);
+            spoken.AddAnnotation(new Speech(shape, holder));
+            return spoken;
+        }
         var ground = OwnGround(look) ?? sheet.Ground;
         var place = new TextPlace
         {

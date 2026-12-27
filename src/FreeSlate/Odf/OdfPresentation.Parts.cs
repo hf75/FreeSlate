@@ -6,9 +6,6 @@ namespace FreeSlate.Odf;
 /// <summary>The parts around the slides: masters and layouts, notes, comments, themes, the presentation itself and what it says of its show.</summary>
 sealed partial class OdfPresentation
 {
-    static readonly XNamespace Cp = "http://schemas.openxmlformats.org/package/2006/metadata/core-properties", Dc = "http://purl.org/dc/elements/1.1/", Terms = "http://purl.org/dc/terms/",
-        Xsi = "http://www.w3.org/2001/XMLSchema-instance", App = "http://schemas.openxmlformats.org/officeDocument/2006/extended-properties";
-
     static readonly string[] Outline = ["First level", "Second level", "Third level", "Fourth level", "Fifth level"];
 
     /// <summary>The placeholder a class of shape is one of, each once: a page's second text takes the second place for texts.</summary>
@@ -268,15 +265,7 @@ sealed partial class OdfPresentation
             root.Add(new XElement(P + "embeddedFontLst", families.Values));
     }
 
-    void AddProperties()
-    {
-        var core = new XElement(Cp + "coreProperties", new XAttribute(XNamespace.Xmlns + "cp", Cp.NamespaceName), new XAttribute(XNamespace.Xmlns + "dc", Dc.NamespaceName), new XAttribute(XNamespace.Xmlns + "dcterms", Terms.NamespaceName), new XAttribute(XNamespace.Xmlns + "xsi", Xsi.NamespaceName));
-        OdfProperties.Core(document, core);
-        parts.Relate("/", "http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties", "/docProps/core.xml");
-        parts.Add("/docProps/core.xml", "application/vnd.openxmlformats-package.core-properties+xml", core);
-        parts.Relate("/", "extended-properties", "/docProps/app.xml");
-        parts.Add("/docProps/app.xml", "application/vnd.openxmlformats-officedocument.extended-properties+xml", new XElement(App + "Properties", new XElement(App + "Slides", slides.Count)));
-    }
+    void AddProperties() => OdfProperties.Add(document, parts, "Slides", slides.Count);
 
     string? notesMaster;
 

@@ -120,6 +120,13 @@ static class ModelMarkup
                 new XElement(A + "graphicFrameLocks", ((string[])["noGrp", "noDrilldown", "noSelect", "noChangeAspect", "noMove", "noResize"]).Select(l => new XAttribute(l, 1)))));
     }
 
+    /// <summary>A model and the picture that stands for it, each as a drawing's graphic.</summary>
+    public static (XElement Model, XElement Picture) Graphics(ModelView view, string model, string picture)
+    {
+        XNamespace pic = "http://schemas.openxmlformats.org/drawingml/2006/picture";
+        return (Graphic(Am3d, Element(view, model, picture)), Graphic(pic, Picture(pic, new XElement(pic + "cNvPr", new XAttribute("id", 0), new XAttribute("name", "")), Placed(view.Frame), picture)));
+    }
+
     /// <summary>A model on a sheet: the model for programs that know them, and its picture for all others.</summary>
     public static XElement OnSheet(int id, string name, ModelView view, string model, string picture, long? length, long x, long y)
     {

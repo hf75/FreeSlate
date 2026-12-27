@@ -27,6 +27,9 @@ public static class Pipeline
     /// </summary>
     public static bool Skia { get; set; }
 
+    /// <summary>Whether documents and slides are only drawn for a look (--quick): their first pages, many files at a time, into artifacts/fidelity/quick.</summary>
+    public static bool Quick { get; set; }
+
     /// <summary>Where the report and the renderings go.</summary>
     public static string ReportDir => Skia ? Path.Combine(Repo.Artifacts, "skia") : Repo.Artifacts;
 
@@ -55,8 +58,44 @@ public static class Pipeline
         return new FreeSlate.Rendering.PixelGrid(1, height / h * (w / width), Text: width / w);
     }
 
+    /// <summary>The first pages of documents and presentations straight into pictures of 48 dots an inch, without references or reports.</summary>
+    static void Look(IReadOnlyCollection<string> decks)
+    {
+        const int Most = 3;
+        var (drawn, failed, watch) = (0, 0, Stopwatch.StartNew());
+        Parallel.ForEach(Partitioner.Create(decks, EnumerablePartitionerOptions.NoBuffering), new ParallelOptions { MaxDegreeOfParallelism = Math.Max(2, Environment.ProcessorCount / 2) }, deck =>
+        {
+            var dir = Path.Combine(Repo.Artifacts, "quick", deck);
+            var own = Stopwatch.StartNew();
+            try
+            {
+                Directory.CreateDirectory(dir);
+                foreach (var old in Directory.GetFiles(dir, "*.png"))
+                    File.Delete(old);
+                var scenes = Repo.IsDocument(deck) ? DocxConverter.ToScenes(Repo.DeckFile(deck), password: Repo.DeckPassword(deck), culture: Repo.Regional, markup: Repo.Markup(deck))
+                    : PptxConverter.ToScenes(Repo.DeckFile(deck), password: Repo.DeckPassword(deck), embeddedFontsFirst: true, culture: Repo.Regional, hidden: true);
+                for (var i = 0; i < Math.Min(Most, scenes.Count); i++)
+                    File.WriteAllBytes(Path.Combine(dir, References.ImageName(deck, i + 1)), SkiaScene.Png(scenes[i], 0.5));
+                Interlocked.Increment(ref drawn);
+                if (own.ElapsedMilliseconds > 5000)
+                    Console.WriteLine($"  {own.Elapsed.TotalSeconds,6:0.0} s  {deck}: {scenes.Count} pages");
+            }
+            catch (Exception e) when (e is not OutOfMemoryException)
+            {
+                Interlocked.Increment(ref failed);
+                Console.WriteLine($"  failed    {deck}: {(Trace ? e : $"{e.GetType().Name}: {e.Message.Split('\n')[0].Trim()}")}");
+            }
+        });
+        Console.WriteLine($"{drawn} drawn, {failed} failed, {watch.Elapsed.TotalSeconds:0.0} s");
+    }
+
     public static void Render(IEnumerable<string> decks)
     {
+        if (Quick)
+        {
+            Look([.. decks]);
+            return;
+        }
         if (Skia)
         {
             RenderSkia(decks);

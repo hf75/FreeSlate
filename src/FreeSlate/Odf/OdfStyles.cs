@@ -40,6 +40,7 @@ sealed class OdfLook
 
     static readonly XName[] Sides = [OdfNs.Fo + "margin", OdfNs.Fo + "padding", OdfNs.Fo + "border", OdfNs.Style + "border-line-width"];
     static readonly string[] Edges = ["-left", "-right", "-top", "-bottom"];
+    static readonly XName[] Heights = [OdfNs.Fo + "line-height", OdfNs.Style + "line-height-at-least", OdfNs.Style + "line-spacing"];
     static readonly string[] Scripts = ["", "-asian", "-complex"];
 
     static readonly HashSet<XName> Relative =
@@ -60,6 +61,12 @@ sealed class OdfLook
             // A color said later puts an end to the automatic one, and a family to a declared font, as the other way round.
             if (element.Attribute(OdfNs.Fo + "color") != null)
                 result.values.Remove(OdfNs.Style + "use-window-font-color");
+            // The three ways to say how high lines are put an end to one another.
+            if (Array.Exists(Heights, h => element.Attribute(h) != null))
+            {
+                foreach (var height in Heights)
+                    result.values.Remove(height);
+            }
             foreach (var script in Scripts)
             {
                 var (named, family) = (OdfNs.Style + ("font-name" + script), script.Length == 0 ? OdfNs.Fo + "font-family" : OdfNs.Style + ("font-family" + script));
@@ -90,6 +97,15 @@ sealed class OdfLook
                 result.children[child.Name] = child;
         }
         return result ?? this;
+    }
+
+    /// <summary>The look without some of its properties.</summary>
+    public OdfLook Without(params ReadOnlySpan<XName> names)
+    {
+        var result = Copy();
+        foreach (var name in names)
+            result.values.Remove(name);
+        return result;
     }
 
     OdfLook Copy()

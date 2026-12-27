@@ -37,4 +37,36 @@ static class OdfProperties
         When("modified", document.Property(OdfNs.Dc + "date"));
         Say(Dc + "language", document.Property(OdfNs.Dc + "language"));
     }
+
+    /// <summary>Writes all a document says of itself into an Office document: its core properties, how many pages it has, and its own ones.</summary>
+    /// <param name="counted">What the program's own properties count: "Slides" or "Pages".</param>
+    public static void Add(OdfDocument document, OfficeParts parts, string counted, int? count)
+    {
+        XNamespace app = "http://schemas.openxmlformats.org/officeDocument/2006/extended-properties", custom = "http://schemas.openxmlformats.org/officeDocument/2006/custom-properties", vt = "http://schemas.openxmlformats.org/officeDocument/2006/docPropsVTypes";
+        var core = new XElement(Cp + "coreProperties", new XAttribute(XNamespace.Xmlns + "cp", Cp.NamespaceName), new XAttribute(XNamespace.Xmlns + "dc", Dc.NamespaceName), new XAttribute(XNamespace.Xmlns + "dcterms", Terms.NamespaceName), new XAttribute(XNamespace.Xmlns + "xsi", Xsi.NamespaceName));
+        Core(document, core);
+        parts.Relate("/", "http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties", "/docProps/core.xml");
+        parts.Add("/docProps/core.xml", "application/vnd.openxmlformats-package.core-properties+xml", core);
+        parts.Relate("/", "extended-properties", "/docProps/app.xml");
+        parts.Add("/docProps/app.xml", "application/vnd.openxmlformats-officedocument.extended-properties+xml", new XElement(app + "Properties", count is { } pages ? new XElement(app + counted, pages) : null));
+
+        var own = new List<XElement>();
+        foreach (var said in document.Meta?.Elements(OdfNs.Meta + "user-defined") ?? [])
+        {
+            if ((string?)said.Attribute(OdfNs.Meta + "name") is not { Length: > 0 } name || own.Any(o => string.Equals((string?)o.Attribute("name"), name, StringComparison.OrdinalIgnoreCase)))
+                continue;
+            var value = (string?)said.Attribute(OdfNs.Meta + "value-type") switch
+            {
+                "float" or "percentage" or "currency" when OdfUnits.Number(said.Value) is { } number => number == Math.Floor(number) && Math.Abs(number) <= int.MaxValue ? new XElement(vt + "i4", (int)number) : new XElement(vt + "r8", number),
+                "boolean" => new XElement(vt + "bool", said.Value.Trim() == "true"),
+                "date" when Date(said.Value) is { } date => new XElement(vt + "filetime", date + "Z"),
+                _ => new XElement(vt + "lpwstr", said.Value),
+            };
+            own.Add(new XElement(custom + "property", new XAttribute("fmtid", "{D5CDD505-2E9C-101B-9397-08002B2CF9AE}"), new XAttribute("pid", own.Count + 2), new XAttribute("name", name), value));
+        }
+        if (own.Count == 0)
+            return;
+        parts.Relate("/", "custom-properties", "/docProps/custom.xml");
+        parts.Add("/docProps/custom.xml", "application/vnd.openxmlformats-officedocument.custom-properties+xml", new XElement(custom + "Properties", new XAttribute(XNamespace.Xmlns + "vt", vt.NamespaceName), own));
+    }
 }

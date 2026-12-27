@@ -30,7 +30,12 @@ sealed class OdfCustomShape
         modifiers = [.. ((string?)geometry.Attribute(OdfNs.Draw + "modifiers") ?? "").Split([' ', ','], StringSplitOptions.RemoveEmptyEntries).Select(m => OdfUnits.Number(m) ?? 0)];
         // The size in hundredths of a millimeter, which LibreOffice's shapes from PowerPoint count in.
         (logicWidth, logicHeight) = (w * 2540 / 72, h * 2540 / 72);
-        var box = ((string?)geometry.Attribute(OdfNs.Svg + "viewBox") ?? "0 0 21600 21600").Split([' ', ','], StringSplitOptions.RemoveEmptyEntries).Select(b => OdfUnits.Number(b) ?? 0).ToArray();
+        // Shapes from Word may say the size of their parts' coordinates only; those of the first one count.
+        var parts = ((string?)geometry.Attribute(OdfNs.DrawOoo + "sub-view-size") ?? "").Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        var viewed = (string?)geometry.Attribute(OdfNs.Svg + "viewBox");
+        if (viewed is "0 0 0 0" && parts.Length >= 2)
+            viewed = $"0 0 {parts[0]} {parts[1]}";
+        var box = (viewed ?? "0 0 21600 21600").Split([' ', ','], StringSplitOptions.RemoveEmptyEntries).Select(b => OdfUnits.Number(b) ?? 0).ToArray();
         (left, top, width, height) = box.Length >= 4 ? (box[0], box[1], box[2], box[3]) : (0, 0, 21600, 21600);
         if (width <= 0)
             width = logicWidth > 0 ? logicWidth : 1;
@@ -112,6 +117,27 @@ sealed class OdfCustomShape
         "mso-spt174" => "textCanUp", "mso-spt175" => "textCanDown",
         _ => Kind.StartsWith("ooxml-text", StringComparison.Ordinal) ? Kind["ooxml-".Length..] : Kind.StartsWith("text", StringComparison.Ordinal) ? Kind : "textPlain",
     };
+
+    /// <summary>
+    /// What the file says of how far the warp bends its text, in DrawingML's numbers: shares of the box where the file counts to
+    /// 21600, angles and the inner circle's radius for texts along circles; none where it says nothing.
+    /// </summary>
+    public IReadOnlyList<(string Name, long Value)> WarpValues()
+    {
+        if (modifiers.Length == 0 || Warp == "textPlain" && Kind != "fontwork-plain-text")
+            return [];
+        if (Kind.StartsWith("ooxml-", StringComparison.Ordinal) || Kind.StartsWith("text", StringComparison.Ordinal))
+            return modifiers.Length == 1 ? [("adj", (long)Math.Round(modifiers[0]))] : [.. modifiers.Select((m, n) => ("adj" + (n + 1).ToString(CultureInfo.InvariantCulture), (long)Math.Round(m)))];
+        static long Share(double value) => (long)Math.Round(value / 21600 * 100_000);
+        var circular = Kind.StartsWith("fontwork-arch-", StringComparison.Ordinal) || Kind.Contains("circle-", StringComparison.Ordinal);
+        if (circular)
+        {
+            var angle = (long)Math.Round((modifiers[0] % 360 + 360) % 360 * 60_000);
+            return Kind.EndsWith("-pour", StringComparison.Ordinal) ? [("adj1", angle), ("adj2", modifiers.Length > 1 ? Math.Clamp(2 * Share(modifiers[1]), 0, 99_000) : 50_000)] : [("adj", angle)];
+        }
+        return Warp is "textWave1" or "textWave2" or "textDoubleWave1" or "textWave4"
+            ? [("adj1", Share(modifiers[0])), ("adj2", modifiers.Length > 1 ? Share(modifiers[1] - 10800) : 0)] : [("adj", Share(modifiers[0]))];
+    }
 
     /// <summary>The shape's geometry in DrawingML.</summary>
     public XElement Drawn()

@@ -1,0 +1,438 @@
+using System.Globalization;
+using System.Text.RegularExpressions;
+using System.Xml.Linq;
+using FreeSlate.Docx;
+using ListLevel = FreeSlate.Odf.OdfText.ListLevel;
+
+namespace FreeSlate.Odf;
+
+/// <summary>
+/// The lists of the text: a list style becomes a numbering of Word's with its nine levels. OpenDocument says of every list whether
+/// it begins anew, goes on or starts at a number; Word counts along by itself, so what it would count is followed here, and
+/// a new start is written wherever it would come to another number.
+/// </summary>
+sealed partial class OdfWords
+{
+    /// <summary>A list style as Word's numbering: its levels, where they start, and which numbers above their own they show.</summary>
+    sealed class Numbering
+    {
+        public required string Id { get; init; }
+
+        /// <summary>The instance paragraphs name as long as nothing starts over.</summary>
+        public required string Num { get; init; }
+        public required XElement Element { get; init; }
+        public required ListLevel?[] Levels { get; init; }
+        public int[] Starts { get; } = [1, 1, 1, 1, 1, 1, 1, 1, 1];
+        public bool[] Counts { get; } = new bool[9];
+        public int[] Shows { get; } = new int[9];
+        public XElement?[] Indents { get; } = new XElement?[9];
+    }
+
+    readonly Dictionary<(XElement List, double Size), Numbering> numberings = [];
+    readonly List<XElement> abstracts = [], instances = [], pictureBullets = [];
+
+    static ListLevel? LevelOf(XElement? list, int level) => list?.Elements().FirstOrDefault(l => OdfUnits.Whole((string?)l.Attribute(Text("level"))) == level
+        && (l.Name.LocalName.StartsWith("list-level-style", StringComparison.Ordinal) || l.Name.LocalName == "outline-level-style")) is { } element ? new ListLevel(element) : null;
+
+    /// <summary>Whether a list style has labels whose size is a share of the text's.</summary>
+    bool Relative(XElement list) => list.Elements().Any(l => OdfUnits.IsPercent((string?)l.Element(Style("text-properties"))?.Attribute(Fo("font-size")))
+        || (string?)l.Attribute(Text("style-name")) is { } named && styles.Chain(styles.Find("text", named)).Any(s => OdfUnits.IsPercent((string?)s.Element.Element(Style("text-properties"))?.Attribute(Fo("font-size")))));
+
+    /// <summary>The numbering of a list style, for paragraphs whose letters have a size.</summary>
+    Numbering NumberingOf(XElement list, double size)
+    {
+        var key = (list, Relative(list) ? Math.Round(size, 1) : 0);
+        if (numberings.TryGetValue(key, out var known))
+            return known;
+        var result = Made(new XElement(W + "abstractNum"), [.. Enumerable.Range(1, 9).Select(l => LevelOf(list, l))]);
+        for (var i = 0; i < 9; i++)
+            result.Counts[i] = result.Levels[i]?.Element is { } element && element.Name.LocalName is "list-level-style-number" or "outline-level-style" && FormatOf((string?)element.Attribute(Style("num-format"))).Format != "none";
+        for (var i = 0; i < 9; i++)
+            result.Element.Add(LevelMarkup(result, i, size));
+        return numberings[key] = result;
+    }
+
+    Numbering Made(XElement element, ListLevel?[] levels)
+    {
+        var id = abstracts.Count.ToString(CultureInfo.InvariantCulture);
+        element.SetAttributeValue(W + "abstractNumId", id);
+        element.Elements(W + "nsid").Remove();
+        element.AddFirst(Said("nsid", (0x4F440000 + abstracts.Count).ToString("X8", CultureInfo.InvariantCulture)));
+        if (element.Element(W + "multiLevelType") == null)
+            element.Element(W + "nsid")!.AddAfterSelf(Said("multiLevelType", "multilevel"));
+        abstracts.Add(element);
+        return new Numbering { Id = id, Num = Instance(id, null), Element = element, Levels = levels };
+    }
+
+    /// <summary>A new instance of a numbering, one level of it started over where asked for.</summary>
+    string Instance(string id, (int Level, int Start)? over)
+    {
+        var num = (instances.Count + 1).ToString(CultureInfo.InvariantCulture);
+        instances.Add(new XElement(W + "num", new XAttribute(W + "numId", num), Said("abstractNumId", id),
+            over is var (level, start) ? new XElement(W + "lvlOverride", new XAttribute(W + "ilvl", level), Said("startOverride", start.ToString(CultureInfo.InvariantCulture))) : null));
+        return num;
+    }
+
+    /// <summary>The numbering once more, beginning at other numbers: for a list whose upper levels stand elsewhere than Word has counted them.</summary>
+    Numbering Copy(Numbering numbering, int level, int[] wanted)
+    {
+        var element = new XElement(numbering.Element);
+        var result = Made(element, numbering.Levels);
+        numbering.Starts.CopyTo(result.Starts, 0);
+        numbering.Counts.CopyTo(result.Counts, 0);
+        numbering.Shows.CopyTo(result.Shows, 0);
+        numbering.Indents.CopyTo(result.Indents, 0);
+        for (var i = 0; i <= level; i++)
+        {
+            result.Starts[i] = wanted[i];
+            element.Elements(W + "lvl").First(l => (int?)l.Attribute(W + "ilvl") == i).Element(W + "start")!.SetAttributeValue(W + "val", wanted[i]);
+        }
+        return result;
+    }
+
+    /// <summary>Word's name for a way of writing numbers, and for one it only knows by its first numbers those.</summary>
+    static (string Format, string? Custom) FormatOf(string? format) => format switch
+    {
+        null or "" => ("none", null),
+        "a" => ("lowerLetter", null),
+        "A" => ("upperLetter", null),
+        "i" => ("lowerRoman", null),
+        "I" => ("upperRoman", null),
+        "1st" or "1st, 2nd, 3rd, ..." => ("ordinal", null),
+        "One" or "One, Two, Three, ..." => ("cardinalText", null),
+        "First" or "First, Second, Third, ..." => ("ordinalText", null),
+        "Native Numbering" => ("decimal", null),
+        _ when format.StartsWith("01,", StringComparison.Ordinal) => ("decimalZero", null),
+        ['0', ..] => ("custom", format),
+        ['①', ..] => ("decimalEnclosedCircle", null),
+        ['⒈', ..] => ("decimalEnclosedFullstop", null),
+        ['⑴', ..] => ("decimalEnclosedParen", null),
+        ['１', ..] => ("decimalFullWidth", null),
+        ['一', ..] => ("ideographDigital", null),
+        ['壹', ..] => ("chineseLegalSimplified", null),
+        ['壱', ..] => ("ideographLegalTraditional", null),
+        ['甲', ..] => ("ideographTraditional", null),
+        ['子', ..] => ("ideographZodiac", null),
+        ['㈠', ..] or ['㊀', ..] => ("ideographEnclosedCircle", null),
+        ['ア', ..] or ['㋐', ..] => ("aiueoFullWidth", null),
+        ['ｱ', ..] => ("aiueo", null),
+        ['イ', ..] or ['㋑', ..] => ("irohaFullWidth", null),
+        ['ｲ', ..] => ("iroha", null),
+        ['가', ..] or ['㉮', ..] or ['㈎', ..] => ("ganada", null),
+        ['ㄱ', ..] or ['㉠', ..] or ['㈀', ..] => ("chosung", null),
+        ['일', ..] => ("koreanCounting", null),
+        ['א', ..] => (format.Contains('י', StringComparison.Ordinal) ? "hebrew1" : "hebrew2", null),
+        ['أ', ..] or ['آ', ..] => (format.Contains('ت', StringComparison.Ordinal) || format.Contains('پ', StringComparison.Ordinal) ? "arabicAlpha" : "arabicAbjad", null),
+        ['ก', ..] => ("thaiLetters", null),
+        ['๑', ..] => ("thaiNumbers", null),
+        ['अ', ..] => ("hindiVowels", null),
+        ['क', ..] => ("hindiConsonants", null),
+        ['१', ..] => ("hindiNumbers", null),
+        ['а', ..] => ("russianLower", null),
+        ['А', ..] => ("russianUpper", null),
+        _ => ("decimal", null),
+    };
+
+    [GeneratedRegex("%([0-9]+)%")]
+    private static partial Regex NumberSigns();
+
+    /// <summary>A level's label with "%1" for the number of a level, as Word writes it.</summary>
+    static string Pattern(XElement element, int level, bool[] counts)
+    {
+        if (((string?)element.Attribute(OdfNs.Loext + "num-list-format") ?? (string?)element.Attribute(Style("num-list-format"))) is { } pattern)
+            return NumberSigns().Replace(pattern, m => OdfUnits.Whole(m.Groups[1].Value) is >= 1 and <= 9 and var k && counts[k - 1] ? "%" + k.ToString(CultureInfo.InvariantCulture) : "");
+        var shown = Math.Clamp(OdfUnits.Whole((string?)element.Attribute(Text("display-levels"))) ?? 1, 1, level + 1);
+        return (string?)element.Attribute(Style("num-prefix")) + string.Join('.', Enumerable.Range(level + 1 - shown, shown).Where(k => counts[k]).Select(k => "%" + (k + 1).ToString(CultureInfo.InvariantCulture)))
+            + (string?)element.Attribute(Style("num-suffix"));
+    }
+
+    XElement LevelMarkup(Numbering numbering, int index, double size)
+    {
+        var result = new XElement(W + "lvl", new XAttribute(W + "ilvl", index));
+        if (numbering.Levels[index] is not { } level)
+        {
+            result.Add(Said("start", "1"), Said("numFmt", "none"), Said("suff", "nothing"), new XElement(W + "lvlText", Val("")), Said("lvlJc", "left"));
+            return result;
+        }
+        var element = level.Element;
+        var start = OdfUnits.Whole((string?)element.Attribute(Text("start-value"))) is >= 0 and <= 32767 and var first ? first : 1;
+        numbering.Starts[index] = start;
+        result.Add(Said("start", start.ToString(CultureInfo.InvariantCulture)));
+
+        // The label's letters: a size in percent is one of the paragraph's.
+        var sizes = OdfUnits.PointText(size);
+        var look = OdfLook.Empty.With(new XElement(Style("text-properties"), new XAttribute(Fo("font-size"), sizes), new XAttribute(Style("font-size-asian"), sizes), new XAttribute(Style("font-size-complex"), sizes)));
+        var named = styles.Find("text", (string?)element.Attribute(Text("style-name")));
+        look = styles.Over(look, named, "text", withParents: true).With(element.Element(Style("text-properties")));
+        var sized = styles.Chain(named).Select(s => s.Element).Append(element).Any(e => e.Element(Style("text-properties")) is { } said && (said.Attribute(Fo("font-size")) ?? said.Attribute(Style("font-size-asian"))) != null);
+        var scale = 1.0;
+        string? family = null, picture = null;
+        var (format, custom, text) = ("none", (string?)null, "");
+        switch (element.Name.LocalName)
+        {
+            case "list-level-style-bullet":
+                text = (string?)element.Attribute(Text("bullet-char")) ?? "";
+                if (OdfSymbols.Bullet(text, styles.Family(look)) is var (common, other, larger) && other != null)
+                    (text, family, scale) = (common, other, larger);
+                format = "bullet";
+                break;
+            case "list-level-style-image":
+                (format, text) = ("bullet", "");
+                if (document.Bytes(element) is { } bytes && parts.Picture(Lists, OdfPictures.Shown(bytes)) is { } id)
+                {
+                    picture = PictureBullet(id, level);
+                    // Word sets the picture as high as the label's letters, less two points.
+                    (size, scale, sized) = (((level.Height ?? 12) + 1.97) / 0.996, 1, true);
+                    look = look.With(new XElement(Style("text-properties"), new XAttribute(Fo("font-size"), OdfUnits.PointText(size))));
+                    text = "\u2022";
+                }
+                break;
+            default:
+                (format, custom) = FormatOf((string?)element.Attribute(Style("num-format")));
+                text = Pattern(element, index, numbering.Counts);
+                for (var k = 0; k < index; k++)
+                {
+                    if (text.Contains("%" + (k + 1).ToString(CultureInfo.InvariantCulture), StringComparison.Ordinal))
+                        numbering.Shows[index] |= 1 << k;
+                }
+                break;
+        }
+        result.Add(custom == null ? Said("numFmt", format) : new XElement(Opc.MarkupCompatibility.Mc + "AlternateContent",
+            new XElement(Opc.MarkupCompatibility.Mc + "Choice", new XAttribute("Requires", "w14"), new XElement(W + "numFmt", Val(format), new XAttribute(W + "format", custom))),
+            new XElement(Opc.MarkupCompatibility.Mc + "Fallback", Said("numFmt", "decimal"))));
+
+        var (left, hanging, side, after) = Stand(level);
+        result.Add(Said("suff", text.Length == 0 && picture == null ? "nothing" : after));
+        result.Add(new XElement(W + "lvlText", Val(text)));
+        if (picture != null)
+            result.Add(Said("lvlPicBulletId", picture));
+        result.Add(Said("lvlJc", side));
+        numbering.Indents[index] = Indent((left, 0, -hanging));
+        var lines = new XElement(W + "pPr");
+        if (level.Margin != null && after == "tab" && OdfUnits.Points((string?)element.Descendants(Style("list-level-label-alignment")).FirstOrDefault()?.Attribute(Text("list-tab-stop-position"))) is { } stop
+            && !(hanging > 0 && Math.Abs(stop - left) < 0.06))
+            lines.Add(new XElement(W + "tabs", new XElement(W + "tab", Val("num"), new XAttribute(W + "pos", Twips(stop)))));
+        var indent = new XElement(numbering.Indents[index]!);
+        indent.Attribute(W + "right")!.Remove();
+        lines.Add(indent);
+        result.Add(lines);
+
+        var letters = Letters(look, partial: true);
+        if (!sized && scale == 1)
+        {
+            letters.Element(W + "sz")?.Remove();
+            letters.Element(W + "szCs")?.Remove();
+        }
+        else if (scale != 1)
+        {
+            foreach (var name in new[] { "sz", "szCs" })
+            {
+                if (letters.Element(W + name) is { } said && (double?)said.Attribute(W + "val") is { } half)
+                    said.SetAttributeValue(W + "val", Whole(Math.Max(2, half * scale)));
+            }
+        }
+        letters.Element(W + "lang")?.Remove();
+        if (family != null)
+        {
+            letters.Element(W + "rFonts")?.Remove();
+            if (family.Length > 0)
+                letters.Add(new XElement(W + "rFonts", new XAttribute(W + "ascii", family), new XAttribute(W + "hAnsi", family), new XAttribute(W + "cs", family)));
+        }
+        if (format == "bullet" && letters.Element(W + "rFonts") is { } fonts)
+            fonts.SetAttributeValue(W + "hint", "default");
+        Order(letters, LetterOrder);
+        if (letters.HasElements)
+            result.Add(letters);
+        return result;
+    }
+
+    /// <summary>Where a level's text and label stand: the text's indent, how far before it the label does, to which side it is set there, and what follows it.</summary>
+    static (double Left, double Hanging, string Side, string After) Stand(ListLevel level)
+    {
+        var properties = level.Element.Element(Style("list-level-properties"));
+        var side = (string?)properties?.Attribute(Fo("text-align")) switch { "end" or "right" => "right", "center" => "center", _ => "left" };
+        if (level.Margin is { } margin)
+        {
+            var alignment = properties!.Element(Style("list-level-label-alignment"))!;
+            var follows = (string?)alignment.Attribute(OdfNs.Loext + "label-followed-by") == "newline" ? "nothing" : (string?)alignment.Attribute(Text("label-followed-by")) switch { "space" => "space", "nothing" => "nothing", _ => "tab" };
+            return (margin, -level.Indent, side, follows);
+        }
+        // The older way: the label lies in a box before the text, at one of its sides.
+        var gap = OdfUnits.Points((string?)properties?.Attribute(Text("min-label-distance"))) ?? 0;
+        var left = level.Space + level.Width;
+        return side switch
+        {
+            "right" => (left, gap, side, gap > 0 ? "tab" : "nothing"),
+            "center" => (left, level.Width / 2, side, "tab"),
+            _ => (left, level.Width, side, level.Width > 0 ? "tab" : gap > 0 ? "space" : "nothing"),
+        };
+    }
+
+    const string Lists = "/word/numbering.xml";
+
+    string PictureBullet(string relation, ListLevel level)
+    {
+        var id = pictureBullets.Count.ToString(CultureInfo.InvariantCulture);
+        var width = OdfUnits.Points((string?)level.Element.Element(Style("list-level-properties"))?.Attribute(Fo("width"))) ?? level.Height ?? 12;
+        pictureBullets.Add(new XElement(W + "numPicBullet", new XAttribute(W + "numPicBulletId", id), new XElement(W + "pict",
+            new XElement(Vml.V + "shape", new XAttribute("id", "_x0000_i" + (1025 + pictureBullets.Count).ToString(CultureInfo.InvariantCulture)), new XAttribute("style", $"width:{OdfUnits.PointText(width)};height:{OdfUnits.PointText(level.Height ?? 12)}"),
+                new XAttribute(Vml.O + "bullet", "t"), new XElement(Vml.V + "imagedata", new XAttribute(R + "id", relation), new XAttribute(Vml.O + "title", ""))))));
+        return id;
+    }
+
+    void AddNumbering()
+    {
+        if (abstracts.Count == 0)
+            return;
+        parts.Relate(Main, "numbering", Lists);
+        parts.Add(Lists, Kind + "numbering+xml", Root("numbering", pictureBullets, abstracts, instances));
+    }
+
+    // Styles whose paragraphs stand in lists.
+
+    readonly Dictionary<Named, (string Num, int Level)?> listed = [];
+
+    /// <summary>The numbering of the headings.</summary>
+    XElement? Outline => styles.Setting(Text("outline-style"));
+
+    /// <summary>Whether the headings of a level have numbers.</summary>
+    bool Numbers(int level) => LevelOf(Outline, level) is { } said && (FormatOf((string?)said.Element.Attribute(Style("num-format"))).Format != "none" || Pattern(said.Element, Math.Min(level, 9) - 1, new bool[9]).Trim().Length > 0);
+
+    readonly Dictionary<Named, XElement> listedBy = [];
+
+    /// <summary>The list style that numbers a named style's paragraphs.</summary>
+    XElement? ListedBy(Named style) => ListOf(style) == null ? null : listedBy.GetValueOrDefault(style);
+
+    /// <summary>The level of a list a named style's paragraphs stand at.</summary>
+    ListLevel? LevelOf(Named style) => ListOf(style) is var (_, level) ? LevelOf(ListedBy(style), level + 1) : null;
+
+    /// <summary>The list a named style puts its paragraphs in, itself or by a parent.</summary>
+    (string Num, int Level)? ListOf(Named style)
+    {
+        if (listed.TryGetValue(style, out var known))
+            return known;
+        listed[style] = null;
+        foreach (var step in styles.Chain(style.Source))
+        {
+            if (step.Attribute(Style("list-style-name")) is { Length: > 0 } name && styles.List(name) is { } list)
+            {
+                var level = Math.Clamp(OdfUnits.Whole(step.Attribute(Style("list-level")) ?? step.Attribute(OdfNs.Loext + "list-level")) ?? 1, 1, 9) - 1;
+                listedBy[style] = list;
+                return listed[style] = (NumberingOf(list, SizeOf(style.Text)).Num, level);
+            }
+            if (Outlined(step) is { } outline and <= 9 && Outline is { } headings)
+            {
+                if (!Numbers(outline))
+                    return null;
+                listedBy[style] = headings;
+                return listed[style] = (NumberingOf(headings, SizeOf(style.Text)).Num, outline - 1);
+            }
+            if (step.Attribute(Style("list-style-name")) == "")
+                return null;
+        }
+        return null;
+    }
+
+    static double SizeOf(OdfLook text) => OdfUnits.Points(text[Fo("font-size")]) ?? 12;
+
+    static XElement NumPr(string num, int level) => new(W + "numPr", Said("ilvl", level.ToString(CultureInfo.InvariantCulture)), Said("numId", num));
+
+    /// <summary>What a style's own properties say of the list its paragraphs stand in; null for nothing beyond its parent's.</summary>
+    XElement? Numbered(Named style)
+    {
+        var (own, parent) = (ListOf(style), ParentOf(style.Source, paragraphs) is { } below ? ListOf(below) : null);
+        return own == parent ? null : own is var (num, level) ? NumPr(num, level) : NumPr("0", 0);
+    }
+
+    /// <summary>Whether what a paragraph's styles say of an indent stands over what the level of its list says.</summary>
+    bool Owns(OdfStyle? style, string property)
+    {
+        static bool InList(OdfStyle step) => step.Attribute(Style("list-style-name")) is { Length: > 0 } || Outlined(step) != null;
+        static bool Says(OdfStyle step, string property) => step.Element.Element(Style("paragraph-properties")) is { } said && (said.Attribute(Fo(property)) != null || property.StartsWith("margin", StringComparison.Ordinal) && said.Attribute(Fo("margin")) != null);
+        var chain = styles.Chain(style).ToList();
+        // A list the text itself puts the paragraph in stands over all but what the paragraph says for itself.
+        if (!chain.Any(InList))
+            return chain is [{ Automatic: true } first, ..] && Says(first, property);
+        foreach (var step in chain)
+        {
+            if (Says(step, property))
+                return true;
+            if (InList(step))
+                return false;
+        }
+        return false;
+    }
+
+    /// <summary>The indents of a paragraph in a list: the level's, or its own where it says some.</summary>
+    /// <param name="labelled">Whether it has the item's label: the later paragraphs of an item have none.</param>
+    (double Left, double Right, double First) Indents(OdfStyle? style, OdfLook p, ListLevel level, bool labelled)
+    {
+        var (left, right, first) = Indents(p);
+        var (listLeft, hanging, _, _) = Stand(level);
+        // In the older way Office's programs only repeat at the level what the paragraph says.
+        if (level.Margin != null || byOffice)
+        {
+            if (!Owns(style, "margin-left"))
+                left += listLeft - (OdfUnits.Points(p[Fo("margin-left")]) ?? 0);
+            if (!labelled)
+                first = 0;
+            else if (!Owns(style, "text-indent"))
+                first = -hanging;
+        }
+        else
+        {
+            left += listLeft;
+            first = labelled ? (document.Setting("IgnoreFirstLineIndentInNumbering") == "true" ? 0 : first) - hanging : 0;
+        }
+        return (left, right, first);
+    }
+
+    /// <summary>What Word has counted of a numbering in one story: the body, a header, the text of a frame.</summary>
+    sealed class Counted(string num)
+    {
+        public int[] Values { get; } = new int[9];
+        public bool[] Used { get; } = new bool[9];
+        public string Num { get; set; } = num;
+    }
+
+    /// <summary>The numbers of one story, as OpenDocument means them and as Word comes to them.</summary>
+    sealed class Counter(OdfWords words)
+    {
+        readonly Dictionary<Numbering, Counted> counted = [];
+        readonly Dictionary<Numbering, Numbering> copies = [];
+
+        /// <summary>The instance under which Word counts the next paragraph of a level as it is meant.</summary>
+        /// <param name="wanted">The numbers of the levels up to the paragraph's.</param>
+        public string Next(Numbering numbering, int level, int[] wanted)
+        {
+            while (copies.TryGetValue(numbering, out var copy))
+                numbering = copy;
+            if (!counted.TryGetValue(numbering, out var state))
+                counted[numbering] = state = new Counted(numbering.Num);
+            for (var k = 0; k < level; k++)
+            {
+                if ((numbering.Shows[level] & 1 << k) == 0 || (state.Used[k] ? state.Values[k] : numbering.Starts[k]) == wanted[k])
+                    continue;
+                var other = words.Copy(numbering, level, wanted);
+                copies[numbering] = other;
+                counted[numbering = other] = state = new Counted(other.Num);
+                break;
+            }
+            var next = state.Used[level] ? state.Values[level] + 1 : numbering.Starts[level];
+            if (numbering.Counts[level] && next != wanted[level])
+            {
+                next = wanted[level];
+                state.Num = words.Instance(numbering.Id, (level, next));
+            }
+            (state.Values[level], state.Used[level]) = (next, true);
+            for (var d = level + 1; d < 9; d++)
+                state.Used[d] = false;
+            for (var k = 0; k < level; k++)
+            {
+                if ((numbering.Shows[level] & 1 << k) != 0 && !state.Used[k])
+                    (state.Values[k], state.Used[k]) = (numbering.Starts[k], true);
+            }
+            return state.Num;
+        }
+    }
+}

@@ -432,7 +432,21 @@ sealed partial class OdfPresentation
     OdfStyle? StyleOf(XElement shape, bool master) =>
         styles.Find("presentation", (string?)shape.Attribute(OdfNs.Presentation + "style-name"), master) ?? styles.Find("graphic", (string?)shape.Attribute(OdfNs.Draw + "style-name"), master);
 
-    OdfLook LookOf(XElement shape, bool master) => StyleOf(shape, master) is { } style ? LookOf(style, "graphic") : styles.DefaultLook("graphic", "graphic");
+    OdfLook LookOf(XElement shape, bool master)
+    {
+        var style = StyleOf(shape, master);
+        // The drawn shapes of a text know nothing of the styles its frames stand on, even where theirs name one.
+        if (silent && !document.ByOffice && style is { Automatic: true } && shape.Name.LocalName != "frame")
+            return OdfStyles.Over(styles.DefaultLook("graphic", "graphic"), style, "graphic");
+        var look = style != null ? LookOf(style, "graphic") : styles.DefaultLook("graphic", "graphic");
+        if (!silent || shape.Name.LocalName != "frame")
+            return look;
+        // The frames of a text are filled and have lines only where their own styles say so: the default one is that of drawn shapes.
+        bool Says(string name) => style != null && styles.Chain(style).Any(s => s.Element.Element(OdfNs.Style + "graphic-properties")?.Attribute(OdfNs.Draw + name) != null);
+        if (!Says("fill"))
+            look = look.Without(OdfNs.Draw + "fill", OdfNs.Draw + "fill-color");
+        return Says("stroke") ? look : look.Without(OdfNs.Draw + "stroke");
+    }
 
     /// <summary>A style's look; what stands below the presentation's own styles is what all shapes stand on.</summary>
     OdfLook LookOf(OdfStyle style, string kind)

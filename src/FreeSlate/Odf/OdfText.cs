@@ -432,7 +432,7 @@ sealed class OdfText(OdfDocument document, OfficeParts parts, Func<string, strin
     }
 
     /// <summary>The script a letter belongs to, as OpenDocument tells them apart; null for those that go with the letters before them.</summary>
-    static string? Script(Rune rune)
+    internal static string? Script(Rune rune)
     {
         var c = rune.Value;
         if (c < 0x80)
