@@ -216,7 +216,7 @@ sealed partial class OdsWriter
             {
                 if (segment is { Command: 'A', Values: var v })
                 {
-                    foreach (var (c1, c2, to) in Arc(at, v[0], v[1], v[3] != 0, v[4] != 0, (v[5], v[6])))
+                    foreach (var (c1, c2, to) in Metafiles.PathBuilder.ArcTo(at, v[0], v[1], v[3] != 0, v[4] != 0, (v[5], v[6])))
                         Add('C', c1.X, c1.Y, c2.X, c2.Y, to.X, to.Y);
                 }
                 else
@@ -236,26 +236,5 @@ sealed partial class OdsWriter
         if (drawing.Flipped.Down)
             output.Attr("draw:mirror-vertical", "true");
         output.End();
-    }
-
-    /// <summary>An arc given by its end as SVG gives it (its ellipse not turned) as Bézier curves.</summary>
-    static IEnumerable<((double X, double Y) C1, (double X, double Y) C2, (double X, double Y) P)> Arc((double X, double Y) from, double rx, double ry, bool large, bool sweep, (double X, double Y) to)
-    {
-        var (x, y) = ((from.X - to.X) / 2, (from.Y - to.Y) / 2);
-        if (rx <= 0 || ry <= 0 || x == 0 && y == 0)
-            return [(from, to, to)];
-        var reach = x * x / (rx * rx) + y * y / (ry * ry);
-        if (reach > 1)
-            (rx, ry) = (rx * Math.Sqrt(reach), ry * Math.Sqrt(reach));
-        var over = rx * rx * y * y + ry * ry * x * x;
-        var away = Math.Sqrt(Math.Max(0, (rx * rx * ry * ry - over) / over)) * (large == sweep ? -1 : 1);
-        var (cx, cy) = (away * rx * y / ry, -away * ry * x / rx);
-        var (start, end) = (Math.Atan2((y - cy) / ry, (x - cx) / rx), Math.Atan2((-y - cy) / ry, (-x - cx) / rx));
-        var swept = end - start;
-        if (sweep && swept < 0)
-            swept += 2 * Math.PI;
-        else if (!sweep && swept > 0)
-            swept -= 2 * Math.PI;
-        return Metafiles.PathBuilder.ArcBeziers(cx + (from.X + to.X) / 2, cy + (from.Y + to.Y) / 2, rx, ry, start, swept);
     }
 }

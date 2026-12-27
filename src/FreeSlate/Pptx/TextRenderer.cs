@@ -67,7 +67,7 @@ public sealed record TextOverride(bool? Bold, bool? Italic, bool? Underline, str
 /// Renders a text body: resolves the text style cascade (catalog: text.styles), lays the text out with our own
 /// engine (catalog: engine.textLayout) and emits every line as SVG text on its exact baseline.
 /// </summary>
-public sealed class TextRenderer(SlideContext slide, FontResolver fonts)
+public sealed partial class TextRenderer(SlideContext slide, FontResolver fonts)
 {
     /// <summary>The part whose relationships the runs' hyperlinks refer to.</summary>
     string? linkPart;
@@ -832,12 +832,7 @@ public sealed class TextRenderer(SlideContext slide, FontResolver fonts)
     /// <summary>Lays out the text of a table cell; <paramref name="tableStyles"/> are the cell's a:tcTxStyle elements, highest priority first.</summary>
     public LaidOutText LayoutCell(XElement txBody, IReadOnlyList<XElement> tableStyles, double width)
     {
-        var sources = new List<Source>();
-        if (txBody.Element(Ns.A + "lstStyle") is { } own) sources.Add(new ListStyleSource(own));
-        sources.AddRange(tableStyles.Select(t => new TableTextSource(t)));
-        if (slide.Master?.Root?.Element(Ns.P + "txStyles")?.Element(Ns.P + "otherStyle") is { } other) sources.Add(new ListStyleSource(other));
-        if (slide.Presentation.DefaultTextStyle is { } defaults) sources.Add(new ListStyleSource(defaults));
-        return Layout(txBody, sources, Math.Max(0, width), wrap: true, 1, 0);
+        return Layout(txBody, CellSources(txBody, tableStyles), Math.Max(0, width), wrap: true, 1, 0);
     }
 
     /// <summary>The scene items of a laid-out text block placed in a box (points); anchor t, ctr or b.</summary>
@@ -2063,11 +2058,12 @@ public sealed class TextRenderer(SlideContext slide, FontResolver fonts)
         switch (kind?.Name.LocalName)
         {
             case "buBlip" when (kind.Descendants(Ns.Asvg + "svgBlip").FirstOrDefault()?.Attribute(Ns.R + "embed") ?? kind.Element(Ns.A + "blip")?.Attribute(Ns.R + "embed"))?.Value is { } embed
-                               && slide.Images(linkPart ?? slide.SlidePart)(embed) is { } picture:
+                               && (slide.Presentation.Holder(kind) ?? linkPart ?? slide.SlidePart) is var holder && slide.Images(holder)(embed) is { } picture:
             {
+                // The relationship is one of the part that says so: a master's for a slide's text too.
                 // A picture bullet (catalog: text.bullets).
                 counters.Reset(level);
-                var (w, h) = slide.ImageSizes(linkPart ?? slide.SlidePart)(embed, 0);
+                var (w, h) = slide.ImageSizes(holder)(embed, 0);
                 var pictureSize = ParagraphElement(pPr, sources, level, "buSzTx", "buSzPct", "buSzPts");
                 var factor = pictureSize?.Name.LocalName == "buSzPct" ? (pictureSize.Long("val") ?? 100000) / 100000.0 : 1;
                 return new Bullet("", textStyle with { Size = textStyle.Size * factor }, picture, w > 0 && h > 0 ? w / h : 1);

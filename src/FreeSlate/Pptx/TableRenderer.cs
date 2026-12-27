@@ -12,7 +12,7 @@ namespace FreeSlate.Pptx;
 /// rows grow to fit their text, and every cell gets fill, borders and text from its own properties and from the
 /// table style parts that apply to it.
 /// </summary>
-public sealed class TableRenderer(SlideContext slide, SvgPaint paint, TextRenderer text)
+public sealed partial class TableRenderer(SlideContext slide, SvgPaint paint, TextRenderer text)
 {
     const double PxPerPt = 96.0 / 72;
 
@@ -35,40 +35,9 @@ public sealed class TableRenderer(SlideContext slide, SvgPaint paint, TextRender
 
         var style = Style(tblPr);
 
-        // Cells with their spans; hMerge/vMerge cells are covered by another cell and not drawn.
-        var cells = new List<Cell>();
-        for (var r = 0; r < rows.Count; r++)
-        {
-            var c = 0;
-            foreach (var tc in rows[r].Elements(Ns.A + "tc"))
-            {
-                if (c < columns.Count && !(tc.Bool("hMerge") ?? false) && !(tc.Bool("vMerge") ?? false))
-                    cells.Add(new Cell(tc, r, c, Math.Max(1, tc.Int("rowSpan") ?? 1), Math.Max(1, tc.Int("gridSpan") ?? 1)));
-                c++;
-            }
-        }
-
-        var xs = new double[columns.Count + 1];
-        for (var c = 0; c < columns.Count; c++)
-            xs[c + 1] = xs[c] + columns[c];
-
-        // Row heights: the stored height is a minimum; rows grow to fit the text of their single-row cells.
-        var heights = rows.Select(r => (r.Long("h") ?? 0) / Units.EmuPerPoint).ToArray();
-        var layouts = new Dictionary<Cell, LaidOutText>();
-        foreach (var cell in cells)
-        {
-            var (marL, marR, marT, marB) = Margins(cell.Element);
-            var width = Span(xs, cell.Column, cell.ColumnSpan) - marL - marR;
-            // Vertical cell text (tcPr vert) wraps at the row's height and makes the row as long as its longest line.
-            var turned = Turned(cell);
-            var stored = Enumerable.Range(cell.Row, Math.Min(cell.RowSpan, heights.Length - cell.Row)).Sum(r => heights[r]);
-            var layout = text.LayoutCell(cell.Element.Element(Ns.A + "txBody") ?? new XElement(Ns.A + "txBody"), TextStyles(style, Parts(cell, rows.Count, columns.Count, tblPr)),
-                turned != null ? Math.Max(1, stored - marT - marB) : width);
-            layouts[cell] = layout;
-            var extent = turned != null ? (layout.Lines.Count == 0 ? 0 : layout.Lines.Max(l => l.Width)) : layout.Bound;
-            if (cell.RowSpan == 1 && cell.Row < heights.Length)
-                heights[cell.Row] = Math.Max(heights[cell.Row], extent + marT + marB);
-        }
+        var cells = CellsOf(rows, columns.Count);
+        var xs = Edges(columns);
+        var (heights, layouts) = Heights(rows, columns, cells, style, tblPr);
         var ys = new double[rows.Count + 1];
         for (var r = 0; r < rows.Count; r++)
             ys[r + 1] = ys[r] + heights[r];
@@ -94,7 +63,7 @@ public sealed class TableRenderer(SlideContext slide, SvgPaint paint, TextRender
         var rtl = tblPr.Bool("rtl") == true;
         foreach (var cell in cells)
         {
-            var parts = partsOf[cell] = Parts(cell, rows.Count, columns.Count, tblPr).Select(p => style?.Element(Ns.A + p)).Where(p => p != null).Cast<XElement>().ToList();
+            var parts = partsOf[cell] = PartsOf(cell, rows.Count, columns.Count, tblPr, style);
             for (var r = cell.Row; r < Math.Min(rows.Count, cell.Row + cell.RowSpan); r++)
             {
                 for (var c = cell.Column; c < Math.Min(columns.Count, cell.Column + cell.ColumnSpan); c++)
@@ -167,6 +136,59 @@ public sealed class TableRenderer(SlideContext slide, SvgPaint paint, TextRender
         items.AddRange(texts);
         return (items, xs[^1] * PxPerPt, ys[^1] * PxPerPt);
     }
+
+    /// <summary>The cells with their spans; hMerge/vMerge cells are covered by another cell and not drawn.</summary>
+    static List<Cell> CellsOf(List<XElement> rows, int columns)
+    {
+        var cells = new List<Cell>();
+        for (var r = 0; r < rows.Count; r++)
+        {
+            var c = 0;
+            foreach (var tc in rows[r].Elements(Ns.A + "tc"))
+            {
+                if (c < columns && !(tc.Bool("hMerge") ?? false) && !(tc.Bool("vMerge") ?? false))
+                    cells.Add(new Cell(tc, r, c, Math.Max(1, tc.Int("rowSpan") ?? 1), Math.Max(1, tc.Int("gridSpan") ?? 1)));
+                c++;
+            }
+        }
+        return cells;
+    }
+
+    /// <summary>Where the columns begin, and the last one ends.</summary>
+    static double[] Edges(IReadOnlyList<double> columns)
+    {
+        var xs = new double[columns.Count + 1];
+        for (var c = 0; c < columns.Count; c++)
+            xs[c + 1] = xs[c] + columns[c];
+        return xs;
+    }
+
+    /// <summary>The rows' heights and the cells' laid-out texts: the stored height is a minimum; rows grow to fit the text of their single-row cells.</summary>
+    (double[] Heights, Dictionary<Cell, LaidOutText> Layouts) Heights(List<XElement> rows, IReadOnlyList<double> columns, List<Cell> cells, XElement? style, XElement? tblPr)
+    {
+        var xs = Edges(columns);
+        var heights = rows.Select(r => (r.Long("h") ?? 0) / Units.EmuPerPoint).ToArray();
+        var layouts = new Dictionary<Cell, LaidOutText>();
+        foreach (var cell in cells)
+        {
+            var (marL, marR, marT, marB) = Margins(cell.Element);
+            var width = Span(xs, cell.Column, cell.ColumnSpan) - marL - marR;
+            // Vertical cell text (tcPr vert) wraps at the row's height and makes the row as long as its longest line.
+            var turned = Turned(cell);
+            var stored = Enumerable.Range(cell.Row, Math.Min(cell.RowSpan, heights.Length - cell.Row)).Sum(r => heights[r]);
+            var layout = text.LayoutCell(cell.Element.Element(Ns.A + "txBody") ?? new XElement(Ns.A + "txBody"), TextStyles(style, Parts(cell, rows.Count, columns.Count, tblPr)),
+                turned != null ? Math.Max(1, stored - marT - marB) : width);
+            layouts[cell] = layout;
+            var extent = turned != null ? (layout.Lines.Count == 0 ? 0 : layout.Lines.Max(l => l.Width)) : layout.Bound;
+            if (cell.RowSpan == 1 && cell.Row < heights.Length)
+                heights[cell.Row] = Math.Max(heights[cell.Row], extent + marT + marB);
+        }
+        return (heights, layouts);
+    }
+
+    /// <summary>The parts of the table's style that apply to a cell, lowest priority first.</summary>
+    static List<XElement> PartsOf(Cell cell, int rowCount, int columnCount, XElement? tblPr, XElement? style) =>
+        [.. Parts(cell, rowCount, columnCount, tblPr).Select(p => style?.Element(Ns.A + p)).Where(p => p != null).Cast<XElement>()];
 
     Fill TableBackground(XElement? tblPr, XElement? style)
     {

@@ -169,28 +169,7 @@ public sealed partial class SlideRenderer
             return;
         }
 
-        var (x, y, w, h, rotation, flipH, flipV) = ReadTransform(xfrm);
-        var (bx, by, bw, bh) = placement.Map(x, y, w, h, rotation);
-        var chOff = xfrm.Element(Ns.A + "chOff");
-        var chExt = xfrm.Element(Ns.A + "chExt");
-        var chW = chExt.Long("cx") ?? w;
-        var chH = chExt.Long("cy") ?? h;
-
-        var (cx, cy) = (bx + bw / 2, by + bh / 2);
-        var rotFlip = Matrix.Translate(cx, cy).Then(Matrix.Rotate(rotation)).Then(Matrix.Scale(flipH ? -1 : 1, flipV ? -1 : 1)).Then(Matrix.Translate(-cx, -cy));
-
-        var groupFill = FillReader.FindFill(spPr) is { } f ? FillReader.Read(f, slide.Colors, slide.Images(part), slide.ImageSizes(part)) : null;
-        if (groupFill is GroupFill)
-            groupFill = placement.GroupFill;
-
-        var child = new Placement(
-            placement.Transform.Then(rotFlip),
-            bx, by,
-            chW != 0 ? bw / chW : 1,
-            chH != 0 ? bh / chH : 1,
-            chOff.Long("x") ?? x,
-            chOff.Long("y") ?? y,
-            groupFill ?? placement.GroupFill);
+        var child = Inside(group, part, placement);
         var effects = GroupEffects(spPr);
         if (effects == null)
         {
@@ -230,7 +209,7 @@ public sealed partial class SlideRenderer
             whole.Items.AddRange(shapes);
             return;
         }
-        whole.Items.AddRange(Layers(copy == Copy.None ? effects : Bare(effects)!, own, ToPx(placement.OnSlide(placement.Transform.Then(rotFlip))), shapes, Drawn));
+        whole.Items.AddRange(Layers(copy == Copy.None ? effects : Bare(effects)!, own, ToPx(placement.OnSlide(child.Transform)), shapes, Drawn));
     }
 
     /// <summary>The effects a group draws, or null for none.</summary>

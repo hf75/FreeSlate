@@ -31,7 +31,7 @@ public sealed partial class SlideRenderer(SlideContext slide, SvgPaint paint)
 
     /// <summary>Whether they shrink as LibreOffice's texts do (see TextRenderer.Finely).</summary>
     public bool RefittingFinely { get; init; }
-    TableRenderer Tables => tables ??= new TableRenderer(slide, paint, text);
+    internal TableRenderer Tables => tables ??= new TableRenderer(slide, paint, text);
     TableRenderer? tables;
 
     /// <summary>
@@ -61,7 +61,7 @@ public sealed partial class SlideRenderer(SlideContext slide, SvgPaint paint)
     Dictionary<string, List<TextOverride>>? restyled;
 
     /// <summary>Maps child coordinates of a group to slide coordinates (EMU); Transform holds rotations and flips.</summary>
-    readonly record struct Placement(Matrix Transform, double OffX, double OffY, double ScaleX, double ScaleY, double ChildX, double ChildY, Fill? GroupFill)
+    internal readonly record struct Placement(Matrix Transform, double OffX, double OffY, double ScaleX, double ScaleY, double ChildX, double ChildY, Fill? GroupFill)
     {
         public static readonly Placement Root = new(Matrix.Identity, 0, 0, 1, 1, 0, 0, null);
 
@@ -1780,7 +1780,7 @@ public sealed partial class SlideRenderer(SlideContext slide, SvgPaint paint)
     }
 
     /// <summary>A picture that takes the frame's position when it has none of its own (OLE and control previews).</summary>
-    static XElement WithFrameTransform(XElement pic, XElement frameXfrm)
+    internal static XElement WithFrameTransform(XElement pic, XElement frameXfrm)
     {
         if (pic.Element(Ns.P + "spPr")?.Element(Ns.A + "xfrm")?.Element(Ns.A + "ext") != null)
             return pic;
@@ -1807,13 +1807,65 @@ public sealed partial class SlideRenderer(SlideContext slide, SvgPaint paint)
     /// </summary>
     void RenderDiagram(XElement relIds, XElement frame, string part, List<SceneItem> items, Placement placement, bool isSlide)
     {
+        var (x, y, w, h, _, _, _) = ReadTransform(frame.Element(Ns.P + "xfrm")!);
+        var (bx, by, bw, bh) = placement.Map(x, y, w, h);
+        if (DiagramShapes(relIds, part, bw, bh) is not var (shapes, shapesPart, dataModel, dataPart, styling))
+            return;
+        var box = placement.Transform.Then(Matrix.Translate(bx, by));
+        var flat = new Placement(Matrix.Identity, 0, 0, 1, 1, 0, 0, placement.GroupFill) { Container = placement.OnSlide(box) };
+        var diagramBox = new BoxItem((Units.ToPx(bw), Units.ToPx(bh)), ToPx(box), Accessibility(frame, isSlide, part), []);
+        items.Add(diagramBox);
+
+        // The diagram's own background and outline: a rectangle over the frame, each an element of its own, which
+        // the animation of the diagram's background targets (a:dgm bldStep="bg").
+        void Whole(bool outline)
+        {
+            if (DiagramGround(dataModel, bw, bh, outline) is not { } shape)
+                return;
+            var backgroundBox = new BoxItem((Units.ToPx(bw), Units.ToPx(bh)), null, " data-dgm-bg=\"\"", []);
+            diagramBox.Items.Add(backgroundBox);
+            RenderShape(shape, dataPart, backgroundBox.Items, flat, isSlide: false);
+        }
+        Whole(outline: false);
+        // The quick style's 3D scene holds the whole diagram (measured: 3D styles turn the diagram as one).
+        var inner = styling.DiagramScene is { } diagramScene && Camera.Read(diagramScene) is { Flat: false }
+            ? flat with { Scene = (diagramScene, bw / 2, bh / 2) }
+            : flat;
+        RenderTree(shapes, shapesPart, diagramBox.Items, inner, isSlide: false);
+        Whole(outline: true);
+    }
+
+    /// <summary>A diagram's own background, or its outline, as a rectangle over its frame; null where it has none.</summary>
+    static XElement? DiagramGround(XElement dataModel, double width, double height, bool outline)
+    {
+        var formatting = dataModel.Element(dataModel.Name.Namespace + (outline ? "whole" : "bg"));
+        if (formatting == null || !formatting.HasElements)
+            return null;
+        var spPr = new XElement(Ns.P + "spPr",
+            new XElement(Ns.A + "xfrm", new XElement(Ns.A + "off", new XAttribute("x", 0), new XAttribute("y", 0)),
+                new XElement(Ns.A + "ext", new XAttribute("cx", (long)Math.Round(width)), new XAttribute("cy", (long)Math.Round(height)))),
+            new XElement(Ns.A + "prstGeom", new XAttribute("prst", "rect"), new XElement(Ns.A + "avLst")),
+            outline ? new XElement(Ns.A + "noFill") : formatting.Elements().Where(e => e.Name.LocalName.EndsWith("Fill", StringComparison.Ordinal)),
+            outline ? formatting.Element(Ns.A + "ln") : new XElement(Ns.A + "ln", new XElement(Ns.A + "noFill")),
+            formatting.Element(Ns.A + "effectLst"), formatting.Element(Ns.A + "effectDag"));
+        return new XElement(Ns.P + "sp",
+            new XElement(Ns.P + "nvSpPr", new XElement(Ns.P + "cNvPr", new XAttribute("id", 0), new XAttribute("name", "")),
+                new XElement(Ns.P + "cNvSpPr"), new XElement(Ns.P + "nvPr")), spPr);
+    }
+
+    /// <summary>
+    /// The shapes a diagram is drawn with, those saved with it or, without any, laid out anew in the size given (EMU); the
+    /// parts they and its data stand in, and its data and styles. Null where there is nothing to draw it by.
+    /// </summary>
+    (XElement Shapes, string Part, XElement DataModel, string DataPart, SmartArt.Styling Styling)? DiagramShapes(XElement relIds, string part, double width, double height)
+    {
         var package = slide.Presentation.Package;
         var dataPart = relIds.Attribute(Ns.R + "dm") is { } dm ? package.Relationship(part, dm.Value)?.Target : null;
         if (dataPart == null || !package.Exists(dataPart))
-            return;
+            return null;
         var dataModel = slide.Presentation.Load(dataPart).Root;
         if (dataModel == null)
-            return;
+            return null;
         var drawingId = dataModel.Descendants(Dsp + "dataModelExt").FirstOrDefault()?.Str("relId");
         var drawingPart = drawingId != null ? package.Relationship(part, drawingId)?.Target : null;
         var tree = drawingPart != null && package.Exists(drawingPart) ? slide.Presentation.Load(drawingPart).Root?.Element(Dsp + "spTree") : null;
@@ -1828,49 +1880,14 @@ public sealed partial class SlideRenderer(SlideContext slide, SvgPaint paint)
         var layoutDef = DiagramPart("lo");
         // Without a saved drawing the layout engine lays the diagram out (catalog: smartart.layout).
         if (tree == null && layoutDef == null)
-            return;
-        var (x, y, w, h, _, _, _) = ReadTransform(frame.Element(Ns.P + "xfrm")!);
-        var (bx, by, bw, bh) = placement.Map(x, y, w, h);
-        var box = placement.Transform.Then(Matrix.Translate(bx, by));
-        var flat = new Placement(Matrix.Identity, 0, 0, 1, 1, 0, 0, placement.GroupFill) { Container = placement.OnSlide(box) };
-        var diagramBox = new BoxItem((Units.ToPx(bw), Units.ToPx(bh)), ToPx(box), Accessibility(frame, isSlide, part), []);
-        items.Add(diagramBox);
-
-        // The diagram's own background and outline: a rectangle over the frame, each an element of its own, which
-        // the animation of the diagram's background targets (a:dgm bldStep="bg").
-        void Whole(XElement? formatting, bool outline)
-        {
-            if (formatting == null || !formatting.HasElements)
-                return;
-            var spPr = new XElement(Ns.P + "spPr",
-                new XElement(Ns.A + "xfrm", new XElement(Ns.A + "off", new XAttribute("x", 0), new XAttribute("y", 0)),
-                    new XElement(Ns.A + "ext", new XAttribute("cx", (long)Math.Round(bw)), new XAttribute("cy", (long)Math.Round(bh)))),
-                new XElement(Ns.A + "prstGeom", new XAttribute("prst", "rect"), new XElement(Ns.A + "avLst")),
-                outline ? new XElement(Ns.A + "noFill") : formatting.Elements().Where(e => e.Name.LocalName.EndsWith("Fill", StringComparison.Ordinal)),
-                outline ? formatting.Element(Ns.A + "ln") : new XElement(Ns.A + "ln", new XElement(Ns.A + "noFill")),
-                formatting.Element(Ns.A + "effectLst"), formatting.Element(Ns.A + "effectDag"));
-            var shape = new XElement(Ns.P + "sp",
-                new XElement(Ns.P + "nvSpPr", new XElement(Ns.P + "cNvPr", new XAttribute("id", 0), new XAttribute("name", "")),
-                    new XElement(Ns.P + "cNvSpPr"), new XElement(Ns.P + "nvPr")), spPr);
-            var backgroundBox = new BoxItem((Units.ToPx(bw), Units.ToPx(bh)), null, " data-dgm-bg=\"\"", []);
-            diagramBox.Items.Add(backgroundBox);
-            RenderShape(shape, dataPart, backgroundBox.Items, flat, isSlide: false);
-        }
-        var dgm = dataModel.Name.Namespace;
-        Whole(dataModel.Element(dgm + "bg"), outline: false);
+            return null;
         var styling = new SmartArt.Styling(DiagramPart("cs"), DiagramPart("qs"), slide.Colors);
-        // The quick style's 3D scene holds the whole diagram (measured: 3D styles turn the diagram as one).
-        var inner = styling.DiagramScene is { } diagramScene && Camera.Read(diagramScene) is { Flat: false }
-            ? flat with { Scene = (diagramScene, bw / 2, bh / 2) }
-            : flat;
         var model = new SmartArt.DataModel(dataModel);
         var listStyle = SmartArt.Styling.ListStyle(layoutDef);
         if (tree == null)
         {
-            var root = SmartArt.Engine.Layout(layoutDef!, model, bw / Units.EmuPerPoint, bh / Units.EmuPerPoint, (body, width) => text.LayoutCell(body, [], width));
-            RenderTree(SmartArt.Output.Shapes(root, styling, listStyle), dataPart, diagramBox.Items, inner, isSlide: false);
-            Whole(dataModel.Element(dgm + "whole"), outline: true);
-            return;
+            var root = SmartArt.Engine.Layout(layoutDef!, model, width / Units.EmuPerPoint, height / Units.EmuPerPoint, (body, room) => text.LayoutCell(body, [], room));
+            return (SmartArt.Output.Shapes(root, styling, listStyle), dataPart, dataModel, dataPart, styling);
         }
         var shapes = ToPresentationMl(tree);
         SmartArt.LayoutTree? layoutTree = null;
@@ -1924,8 +1941,7 @@ public sealed partial class SlideRenderer(SlideContext slide, SvgPaint paint)
                     SmartArt.Styling.ApplyListStyle(body, node.Text, listStyle);
             }
         }
-        RenderTree(shapes, drawingPart!, diagramBox.Items, inner, isSlide: false);
-        Whole(dataModel.Element(dgm + "whole"), outline: true);
+        return (shapes, drawingPart!, dataModel, dataPart, styling);
     }
 
     /// <summary>The diagram drawing uses its own namespace for sp, spPr, style and txBody; map it to PresentationML.</summary>
@@ -1980,7 +1996,11 @@ public sealed partial class SlideRenderer(SlideContext slide, SvgPaint paint)
     /// of 60 by 24 pt turned from 0° to 330°). Word goes by a group's own place and size instead, in points from the
     /// chart's corner, however large the chart is (measured with a chart of 230 by 160 pt shown at 229 by 202.5).
     /// </summary>
-    void RenderUserShapes(XElement? root, string part, List<SceneItem> items, Placement placement, (double X, double Y, double W, double H) frame)
+    void RenderUserShapes(XElement? root, string part, List<SceneItem> items, Placement placement, (double X, double Y, double W, double H) frame) =>
+        RenderTree(PlacedOnChart(root, frame), part, items, placement, isSlide: false);
+
+    /// <summary>The shapes that lie on a chart as those of a slide, each in its place.</summary>
+    XElement PlacedOnChart(XElement? root, (double X, double Y, double W, double H) frame)
     {
         var tree = new XElement(Ns.P + "spTree");
         foreach (var anchor in root?.Elements() ?? [])
@@ -2028,7 +2048,7 @@ public sealed partial class SlideRenderer(SlideContext slide, SvgPaint paint)
                 new XElement(Ns.A + "ext", new XAttribute("cx", (long)Math.Round(w)), new XAttribute("cy", (long)Math.Round(h))));
             tree.Add(converted);
         }
-        RenderTree(tree, part, items, placement, isSlide: false);
+        return tree;
     }
 
     /// <summary>

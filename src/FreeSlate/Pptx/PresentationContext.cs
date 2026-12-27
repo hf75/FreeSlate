@@ -26,7 +26,8 @@ public sealed class PresentationContext : IDisposable
         PresentationPart = package.FirstRelationship("/", "officeDocument")?.Target
                            ?? throw new InvalidDataException("No presentation part (officeDocument relationship) in the package.");
         var root = Presentation.Root!;
-        FontLocator = (fonts ?? FontLocator.Default).With(EmbeddedFonts(root), embeddedFontsFirst);
+        Carried = EmbeddedFonts(root);
+        FontLocator = (fonts ?? FontLocator.Default).With(Carried, embeddedFontsFirst);
         Fonts = ReferenceEquals(FontLocator, FontLocator.Default) ? FontResolver.Default : new FontResolver(FontLocator);
 
         var size = root.Element(Ns.P + "sldSz");
@@ -207,6 +208,9 @@ public sealed class PresentationContext : IDisposable
         return int.TryParse(value?.Split('.')[0].Trim(), System.Globalization.NumberStyles.Integer, System.Globalization.CultureInfo.InvariantCulture, out var major) ? major : null;
     }
 
+    /// <summary>The fonts the presentation carries with it.</summary>
+    internal IReadOnlyList<FontFace> Carried { get; }
+
     /// <summary>
     /// The fonts embedded in the presentation (p:embeddedFontLst, catalog: text.embeddedFonts), one face per style:
     /// Embedded OpenType as PowerPoint writes it, or a plain TrueType/OpenType font; decoded when first used.
@@ -261,6 +265,9 @@ public sealed class PresentationContext : IDisposable
         }
         return document;
     }
+
+    /// <summary>The part an element was read from, by which its relationships count; null for one of no part read here.</summary>
+    public string? Holder(XElement element) => element.Document is { } document ? documents.FirstOrDefault(d => ReferenceEquals(d.Value, document)).Key : null;
 
     /// <summary>Forgets a part read before, which the next Load reads anew from the package (after it was given new bytes).</summary>
     public void Changed(string part) => documents.Remove(part);

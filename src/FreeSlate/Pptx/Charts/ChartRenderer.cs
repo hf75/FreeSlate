@@ -795,7 +795,8 @@ public sealed partial class ChartRenderer(SlideContext slide, SvgPaint paint, Te
 
     // ---------------------------------------------------------------- title
 
-    TitleLayout? BuildTitle()
+    /// <summary>What the title says where it has no text of its own: the name of the only series, or Office's words; null for a chart without a title.</summary>
+    string? TitleWords()
     {
         var element = model.Title;
         // The only series names the chart, and so does the first of a pie of several, which shows none of the others (measured in
@@ -804,39 +805,45 @@ public sealed partial class ChartRenderer(SlideContext slide, SvgPaint paint, Te
         var single = isNamed && model.AllSeries.First() is { IsNamed: true } only ? only : null;
         if (element == null && (model.AutoTitleDeleted || single == null || string.IsNullOrEmpty(single.Name)))
             return null;
+        // A single series names the chart; one without a name leaves the default title (scratch/triage/
+        // 2026-10-14_agents AA-2: docx/external/libreoffice/extras-ooxmlexport/chart-size, Word "Diagrammtitel").
+        var named = element == null || isNamed ? single?.Name : null;
+        return element?.Element(Ns.C + "tx")?.Element(Ns.C + "strRef")?.Descendants(Ns.C + "v").FirstOrDefault()?.Value
+            ?? (string.IsNullOrEmpty(named) ? null : named)
+            ?? (culture.TwoLetterISOLanguageName == "de" ? "Diagrammtitel" : "Chart Title");
+    }
 
-        var txPr = element?.Element(Ns.C + "txPr");
-        // Without a size of its own a title has 1.2 times that of the chart where it has one (measured: 16.8 pt with 14 pt),
-        // else 18 pt where Office 2010 marked the chart with a style or Office 2007 saved it, and the 10 pt of a chart in the
-        // files of others (measured in all three programs: xlsx/print/c-titles).
-        List<XElement?> Under(XElement? own)
+    /// <summary>
+    /// The layers of the title's letters under its own. Without a size of its own a title has 1.2 times that of the chart where it has one
+    /// (measured: 16.8 pt with 14 pt), else 18 pt where Office 2010 marked the chart with a style or Office 2007 saved it, and the 10 pt of
+    /// a chart in the files of others (measured in all three programs: xlsx/print/c-titles).
+    /// </summary>
+    List<XElement?> TitleLayers(XElement? own)
+    {
+        var layers = Layers(own, "title", legacy != null
+            ? LegacyText("title", legacy.Plain ? 10 : 18)
+            : new XElement(Ns.A + "defRPr", new XAttribute("sz", "1400"), new XAttribute("b", "1")));
+        if (legacy != null && model.Title == null && chartStyle != null && (!slide.Presentation.Word || model.ChartSpace.Element(Ns.C + "pivotSource") != null))
         {
-            var layers = Layers(own, "title", legacy != null
-                ? LegacyText("title", legacy.Plain ? 10 : 18)
-                : new XElement(Ns.A + "defRPr", new XAttribute("sz", "1400"), new XAttribute("b", "1")));
-            if (legacy != null && element == null && chartStyle != null && (!slide.Presentation.Word || model.ChartSpace.Element(Ns.C + "pivotSource") != null))
-            {
-                // A title PowerPoint makes up from the series' name (no c:title) takes the style part's look (measured:
-                // generated/charts, 18.62 pt regular in tx1 at 65 %), unlike a c:title without formatting of its own, and
-                // unlike those of Word and Excel; in Excel those of charts of pivot tables do, too (xlsx/print/k-pivots).
-                layers.Insert(2, StyleLayer("title"));
-            }
-            else if (legacy != null && DefRPr(model.ChartSpace.Element(Ns.C + "txPr")).Int("sz") is { } chartSize)
-                layers.Insert(1, new XElement(Ns.A + "defRPr", new XAttribute("sz", ((int)Math.Round(chartSize * 1.2)).ToString(CultureInfo.InvariantCulture))));
-            return layers;
+            // A title PowerPoint makes up from the series' name (no c:title) takes the style part's look (measured:
+            // generated/charts, 18.62 pt regular in tx1 at 65 %), unlike a c:title without formatting of its own, and
+            // unlike those of Word and Excel; in Excel those of charts of pivot tables do, too (xlsx/print/k-pivots).
+            layers.Insert(2, StyleLayer("title"));
         }
+        else if (legacy != null && DefRPr(model.ChartSpace.Element(Ns.C + "txPr")).Int("sz") is { } chartSize)
+            layers.Insert(1, new XElement(Ns.A + "defRPr", new XAttribute("sz", ((int)Math.Round(chartSize * 1.2)).ToString(CultureInfo.InvariantCulture))));
+        return layers;
+    }
+
+    TitleLayout? BuildTitle()
+    {
+        var element = model.Title;
+        if (TitleWords() is not { } value)
+            return null;
+        var txPr = element?.Element(Ns.C + "txPr");
+        List<XElement?> Under(XElement? own) => TitleLayers(own);
         // Office 2016 charts give their title the chart's width less its margins (measured: 115 pt in a 130 pt chart).
         var rich = element?.Element(Ns.C + "tx")?.Element(Ns.C + "rich");
-        var value = "";
-        if (rich == null)
-        {
-            // A single series names the chart; one without a name leaves the default title (scratch/triage/
-            // 2026-10-14_agents AA-2: docx/external/libreoffice/extras-ooxmlexport/chart-size, Word "Diagrammtitel").
-            var named = element == null || isNamed ? single?.Name : null;
-            value = element?.Element(Ns.C + "tx")?.Element(Ns.C + "strRef")?.Descendants(Ns.C + "v").FirstOrDefault()?.Value
-                    ?? (string.IsNullOrEmpty(named) ? null : named)
-                    ?? (culture.TwoLetterISOLanguageName == "de" ? "Diagrammtitel" : "Chart Title");
-        }
         // The titles of the newer kinds are not turned, and may be as high as they are.
         var block = ex == null ? OwnBlock(rich, value, txPr, Under, 0, TitleWide * width, TitleHigh * height)
             : Boxed(null, 0, width - 2 * ExMargin + 2 * TitlePaddingX, double.PositiveInfinity, [], (room, wrap) => rich != null ? OwnText(rich, txPr, Under, room, wrap)
@@ -1386,21 +1393,28 @@ public sealed partial class ChartRenderer(SlideContext slide, SvgPaint paint, Te
         public required (double W, double H) Room { get; init; }
     }
 
+    /// <summary>The layers of the letters of an axis's title: bold 10 pt, white in the black chart area of a legacy style's level 5 (powertools/CU001: "Vehicles").</summary>
+    List<XElement?> AxisTitleLayers(XElement? own)
+    {
+        var fallback = new XElement(Ns.A + "defRPr", new XAttribute("sz", "1000"), new XAttribute("b", "1"));
+        if (legacy is { Level: 5 })
+            fallback.Add(new XElement(Ns.A + "solidFill", Scheme("bg1")));
+        return Layers(own, "axisTitle", fallback);
+    }
+
+    /// <summary>What the title of an axis says without a text of its own: that of a cell, else Office's words for it.</summary>
+    string AxisTitleWords(XElement element) => element.Element(Ns.C + "tx")?.Element(Ns.C + "strRef")?.Descendants(Ns.C + "v").FirstOrDefault()?.Value
+        ?? (culture.TwoLetterISOLanguageName == "de" ? "Achsentitel" : "Axis Title");
+
     AxisTitle? BuildAxisTitle(ChartAxis axis)
     {
         // A deleted axis keeps its title (powertools/CU008, CU013: "Achsentitel" beside a 3D bar chart whose value
         // axis is deleted).
         if (axis.Title is not { } element)
             return null;
-        // Bold 10 pt, white in the black chart area of a legacy style's level 5 (powertools/CU001: "Vehicles").
-        var fallback = new XElement(Ns.A + "defRPr", new XAttribute("sz", "1000"), new XAttribute("b", "1"));
-        if (legacy is { Level: 5 })
-            fallback.Add(new XElement(Ns.A + "solidFill", Scheme("bg1")));
-        List<XElement?> Under(XElement? own) => Layers(own, "axisTitle", fallback);
+        List<XElement?> Under(XElement? own) => AxisTitleLayers(own);
         var rich = element.Element(Ns.C + "tx")?.Element(Ns.C + "rich");
-        // Without a text of its own it shows that of a cell, else Office's words for it.
-        var words = element.Element(Ns.C + "tx")?.Element(Ns.C + "strRef")?.Descendants(Ns.C + "v").FirstOrDefault()?.Value
-                    ?? (culture.TwoLetterISOLanguageName == "de" ? "Achsentitel" : "Axis Title");
+        var words = AxisTitleWords(element);
         var (wide, high) = axis.Horizontal ? (TitleWide * width, AxisTitleHigh * height) : (AxisTitleHigh * width, TitleWide * height);
         var block = OwnBlock(rich, words, element.Element(Ns.C + "txPr"), Under, axis.Horizontal ? 0 : -90, wide, high);
         var (w, h) = block.Bounds;

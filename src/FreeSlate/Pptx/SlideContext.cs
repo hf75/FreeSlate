@@ -39,6 +39,29 @@ public sealed class SlideContext
     }
 
     /// <summary>
+    /// A context for a page that stands on a master alone: a layout, a master itself, a page of notes. <paramref name="master"/> is
+    /// what is read of the master, where that is not its part as it stands.
+    /// </summary>
+    internal SlideContext(PresentationContext presentation, string part, string masterPart, XDocument? master = null, int number = 0)
+    {
+        Presentation = presentation;
+        Number = number;
+        SlidePart = part;
+        Slide = presentation.Load(part);
+        MasterPart = masterPart;
+        Master = master ?? presentation.Load(masterPart);
+        Theme = presentation.ThemeOf(masterPart);
+        if (presentation.Package.FirstRelationship(part, "themeOverride")?.Target is { } target && presentation.Package.Exists(target) && presentation.Load(target).Root is { } themeOverride)
+            Theme = Theme.WithOverride(themeOverride, target);
+        var map = new Dictionary<string, string>(StringComparer.Ordinal);
+        foreach (var a in Master.Root?.Element(Ns.P + "clrMap")?.Attributes() ?? [])
+            map[a.Name.LocalName] = a.Value;
+        foreach (var a in Slide.Root?.Element(Ns.P + "clrMapOvr")?.Element(Ns.A + "overrideClrMapping")?.Attributes() ?? [])
+            map[a.Name.LocalName] = a.Value;
+        Colors = new ColorContext(Theme, map) { Slides = !presentation.Word };
+    }
+
+    /// <summary>
     /// A context for the drawings of another kind of document (a Word document's part): its theme and color map, no
     /// layout or master (catalog: drawing.inline, shapes drawn by the slide renderer).
     /// </summary>

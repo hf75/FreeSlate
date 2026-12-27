@@ -77,6 +77,9 @@ static class Ink
         return (traces, 96 / 2.54 / Resolution(contexts.Values.FirstOrDefault()));
     }
 
+    /// <summary>How far the ink's strokes reach over the points they follow: half the widest pen, in pixels.</summary>
+    internal static double Reach(XDocument ink) => ink.Root is { } root ? Traces(root).Traces.Select(t => t.Brush.Width * 48 / 2.54).DefaultIfEmpty(0).Max() : 0;
+
     /// <summary>
     /// An InkML part drawn into a box of <paramref name="width"/> × <paramref name="height"/> pixels: each trace a path,
     /// stroked with its brush, or one with the pen's pressure filled as its tapered outline.
