@@ -567,7 +567,7 @@ public sealed partial class ModelReader(DocumentContext context)
     /// in one paragraph or three, plain or rich text, two block controls and an inline one "Block one"; controls not
     /// showing their placeholder take no part, nor those of another docPart or of none; docx/external/poi/55966).
     /// </summary>
-    XElement Shown(XElement sdt, XElement content, bool block)
+    internal XElement Shown(XElement sdt, XElement content, bool block)
     {
         if (sdt.Child("sdtPr") is not { } properties || properties.Child("showingPlcHdr") == null
             || properties.Child("placeholder").Child("docPart").Attr("val") is not { } part)
@@ -765,7 +765,7 @@ public sealed partial class ModelReader(DocumentContext context)
     /// space stays, "a\tb" shows "a b"; xml:space on w:body, the paragraph or the run does not count, on w:document it
     /// does; docx/external/libreoffice/extras-ooxmlimport/xml_space, tdf124670).
     /// </summary>
-    static string Text(XElement t)
+    internal static string Text(XElement t)
     {
         var space = t.Attribute(XNamespace.Xml + "space")?.Value ?? t.Document?.Root?.Attribute(XNamespace.Xml + "space")?.Value;
         var value = Value(t);
@@ -1370,7 +1370,7 @@ public sealed partial class ModelReader(DocumentContext context)
     /// extras-ooxmlimport/tdf111550: "[outer:A2]" and a line break, then an inner table, in a cell: the inner table's
     /// text a line below, the outer row ending below the inner table).
     /// </summary>
-    IEnumerable<XElement> SplitTables(IEnumerable<XElement> elements)
+    internal IEnumerable<XElement> SplitTables(IEnumerable<XElement> elements)
     {
         foreach (var e in elements)
         {
@@ -1419,7 +1419,7 @@ public sealed partial class ModelReader(DocumentContext context)
         }
     }
 
-    IEnumerable<XElement> JoinedFields(IEnumerable<XElement> elements)
+    internal IEnumerable<XElement> JoinedFields(IEnumerable<XElement> elements)
     {
         var list = elements as IList<XElement> ?? elements.ToList();
         for (var i = 0; i < list.Count; i++)
@@ -1694,7 +1694,7 @@ public sealed partial class ModelReader(DocumentContext context)
     /// document's own formatting; plain text a paragraph per line in Courier New 10.5 pt without spacing; HTML through
     /// <see cref="HtmlImport"/>; RTF through <see cref="RtfImport"/>.
     /// </summary>
-    XElement AltChunk(string part)
+    internal XElement AltChunk(string part)
     {
         var container = new XElement(Wml.W + "body");
         var bytes = context.Package.ReadBytes(part);
@@ -1805,7 +1805,7 @@ public sealed partial class ModelReader(DocumentContext context)
     /// Whether a field's begin character has no end in its story: the body, a header or footer, a note, a comment or a
     /// text box's content, whose own fields are counted apart.
     /// </summary>
-    bool Unclosed(XElement begin)
+    internal bool Unclosed(XElement begin)
     {
         var w = Wml.W;
         var story = begin.Ancestors().FirstOrDefault(a => a.Name == w + "txbxContent" || a.Name == w + "body" || a.Name == w + "hdr" || a.Name == w + "ftr"
@@ -2325,7 +2325,7 @@ public sealed partial class ModelReader(DocumentContext context)
     /// The m:oMath of a paragraph that holds nothing else: no text, no math paragraph, only marks of ranges, proofing
     /// marks and empty runs beside them; else none.
     /// </summary>
-    static List<XElement> LoneMath(XElement p)
+    internal static List<XElement> LoneMath(XElement p)
     {
         var maths = new List<XElement>();
         foreach (var e in p.Elements())

@@ -4945,7 +4945,7 @@ public sealed class Paginator(DocumentContext context, ParagraphLayout layout, M
         }
     }
 
-    static PlacedDrawing Anchored(AnchorInline anchor, PageBox page, double paragraphTop, double lineTop, double columnLeft, double columnWidth,
+    internal static PlacedDrawing Anchored(AnchorInline anchor, PageBox page, double paragraphTop, double lineTop, double columnLeft, double columnWidth,
         CellAnchor? cell = null, double? character = null, bool legacy = false, double? marginTop = null)
     {
         var element = anchor.Anchor;

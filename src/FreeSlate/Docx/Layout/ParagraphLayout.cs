@@ -931,10 +931,9 @@ public sealed class ParagraphLayout(DocumentContext context, RunStyles styles)
     /// <summary>Equations laid out once for every layout of their paragraph at a width: their lines.</summary>
     readonly System.Runtime.CompilerServices.ConditionalWeakTable<MathInline, Tuple<double, List<Equations.Equation>>> laidEquations = new();
 
-    /// <summary>The document's math settings (m:mathPr).</summary>
-    System.Xml.Linq.XElement? MathSettings => context.Settings?.Element(Equations.MathLayout.M + "mathPr");
-
-    string? MathSetting(string name) => (string?)MathSettings?.Element(Equations.MathLayout.M + name)?.Attribute(Equations.MathLayout.M + "val");
+    /// <summary>One of the document's math settings (m:mathPr).</summary>
+    static string? MathSetting(DocumentContext context, string name) =>
+        (string?)context.Settings?.Element(Equations.MathLayout.M + "mathPr")?.Element(Equations.MathLayout.M + name)?.Attribute(Equations.MathLayout.M + "val");
 
     /// <summary>
     /// The lines of an equation (catalog: math.equations, math.settings): one inline, those of a display equation
@@ -945,6 +944,15 @@ public sealed class ParagraphLayout(DocumentContext context, RunStyles styles)
     {
         if (laidEquations.TryGetValue(math, out var known) && (known.Item1 == width || !math.Display))
             return known.Item2;
+        var lines = EquationLines(context, styles, math, width);
+        laidEquations.AddOrUpdate(math, Tuple.Create(width, lines));
+        return lines;
+    }
+
+    /// <summary>The lines of an equation of a document, whatever paragraph it stands in.</summary>
+    internal static List<Equations.Equation> EquationLines(DocumentContext context, RunStyles styles, MathInline math, double width)
+    {
+        string? MathSetting(string name) => ParagraphLayout.MathSetting(context, name);
         var mathFont = MathSetting("mathFont") is { Length: > 0 } family && context.Fonts.TryResolveFamily(family, false, false) is { } resolved
             && Equations.MathTable.Of(resolved.Data) is { } own
             ? (resolved.Data, own)
@@ -962,19 +970,17 @@ public sealed class ParagraphLayout(DocumentContext context, RunStyles styles)
             NaryLimits = MathSetting("naryLim") ?? "undOvr",
         };
         var items = math.Display
-            ? layout.EquationLines(math.Element, width, WrapIndent, MathSetting("brkBin") ?? "before", MathSetting("brkBinSub") ?? "--")
+            ? layout.EquationLines(math.Element, width, WrapIndent(context), MathSetting("brkBin") ?? "before", MathSetting("brkBinSub") ?? "--")
             : [layout.Equation(math.Element, false)];
-        var lines = items.Select(item => new Equations.Equation(item)).ToList();
-        laidEquations.AddOrUpdate(math, Tuple.Create(width, lines));
-        return lines;
+        return [.. items.Select(item => new Equations.Equation(item))];
     }
 
     /// <summary>A math setting in twips as points, 0 where not given.</summary>
     double MathTwips(string name) =>
-        double.TryParse(MathSetting(name), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var twips) ? twips / 20 : 0;
+        double.TryParse(MathSetting(context, name), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var twips) ? twips / 20 : 0;
 
     /// <summary>How far the continuation lines of a broken display equation are indented (m:wrapIndent, 1 inch by default).</summary>
-    double WrapIndent => double.TryParse(MathSetting("wrapIndent"), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var twips) ? twips / 20 : 72;
+    static double WrapIndent(DocumentContext context) => double.TryParse(MathSetting(context, "wrapIndent"), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var twips) ? twips / 20 : 72;
 
     /// <summary>The floating drawings of the paragraph being laid out, by their place in its text.</summary>
     readonly List<(int Index, AnchorInline Anchor)> anchored = [];
@@ -2235,9 +2241,9 @@ public sealed class ParagraphLayout(DocumentContext context, RunStyles styles)
                     // A display equation's lines, placed by its justification: centered as a group (the lines left
                     // aligned in it, the continuations indented; measured: Word centers the widest line), each
                     // centered, at the left or right; m:wrapRight puts the continuations at the right.
-                    var indent = WrapIndent;
+                    var indent = WrapIndent(context);
                     var group = lines.Count > 0 ? lines.Select((l, k) => l.Width + (k > 0 ? indent : 0)).Max() : 0;
-                    var right = MathSetting("wrapRight") is "1" or "on" or "true" || MathSettings?.Element(Equations.MathLayout.M + "wrapRight") is { } wrapRight && wrapRight.Attribute(Equations.MathLayout.M + "val") == null;
+                    var right = MathSetting(context, "wrapRight") is "1" or "on" or "true" || context.Settings?.Element(Equations.MathLayout.M + "mathPr")?.Element(Equations.MathLayout.M + "wrapRight") is { } wrapRight && wrapRight.Attribute(Equations.MathLayout.M + "val") == null;
                     var available = displayWidth == double.MaxValue ? group : Math.Max(1, displayWidth - mathLeft - mathRight);
                     for (var k = 0; k < lines.Count; k++)
                     {

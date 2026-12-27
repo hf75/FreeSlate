@@ -833,6 +833,19 @@ public sealed class TableLayout(DocumentContext context, ParagraphLayout paragra
         return box;
     }
 
+    /// <summary>The widths a table's columns come to in a room of a width, as laying it out finds them.</summary>
+    internal double[] Widths(TableModel table, double available, bool nested)
+    {
+        var scope = new Scope(new TextSettings(), nested);
+        var rows = table.Rows.Where(r => !r.Format.Hidden).ToList();
+        var columns = ColumnsOf(table, rows);
+        return (rows.Count > 0 ? rows[0].Format.CellSpacing ?? table.Format.CellSpacing : table.Format.CellSpacing) is { } spacing
+            ? SpacedGrid(scope, table, rows, columns, available, spacing, null) : Grid(scope, table, rows, columns, Meeting(table.Format, rows, columns).Vertical, available, null);
+    }
+
+    static int ColumnsOf(TableModel table, List<RowModel> rows) =>
+        Math.Max(1, Math.Max(table.Grid.Count, rows.Count == 0 ? 0 : rows.Max(r => r.Cells.Count == 0 ? 0 : r.Cells.Max(c => c.Column + c.Format.GridSpan) + r.Format.GridAfter)));
+
     TableBox Laid(Scope scope, TableModel table, double available, PageFields? fields, string? before,
         IReadOnlyList<(double From, double To, BorderLine? Line)>? joined = null)
     {
@@ -843,33 +856,9 @@ public sealed class TableLayout(DocumentContext context, ParagraphLayout paragra
             : Shading.Color(cell.Format.Shading) ?? Shading.Color(row.ShadingException) ?? Shading.Color(format.Shading);
         var rows = table.Rows.Where(r => !r.Format.Hidden).ToList();
         var neighbors = Neighbors(rows, before);
-        var columns = Math.Max(table.Grid.Count, rows.Count == 0 ? 0 : rows.Max(r => r.Cells.Count == 0 ? 0 : r.Cells.Max(c => c.Column + c.Format.GridSpan) + r.Format.GridAfter));
-        columns = Math.Max(1, columns);
+        var columns = ColumnsOf(table, rows);
 
-        // Every cell's place in the grid and the rows a vertical merge spans.
-        var at = new CellModel?[rows.Count, columns];
-        for (var r = 0; r < rows.Count; r++)
-        {
-            foreach (var cell in rows[r].Cells)
-            {
-                for (var k = cell.Column; k < Math.Min(columns, cell.Column + cell.Format.GridSpan); k++)
-                    at[r, k] = cell;
-            }
-        }
-        var origin = new Dictionary<CellModel, (int Row, CellModel Cell)>();
-        var span = new Dictionary<CellModel, int>();
-        for (var r = 1; r < rows.Count; r++)
-        {
-            foreach (var cell in rows[r].Cells)
-            {
-                if (cell.MergedAbove && cell.Column < columns && at[r - 1, cell.Column] is { } above)
-                {
-                    (int Row, CellModel Cell) start = origin.TryGetValue(above, out var o) ? o : (r - 1, above);
-                    origin[cell] = start;
-                    span[start.Cell] = r - start.Row + 1;
-                }
-            }
-        }
+        var (at, origin, span, horizontal, inMargin, vertical) = Meeting(format, rows, columns);
         CellModel? Owner(CellModel? cell) => cell != null && origin.TryGetValue(cell, out var o) ? o.Cell : cell;
 
         // Cell spacing, even of nothing, keeps the table's frame and the cells' borders apart (measured with
@@ -879,85 +868,7 @@ public sealed class TableLayout(DocumentContext context, ParagraphLayout paragra
         if (spacingSet != null)
             return Spaced(scope, table, rows, columns, at, available, spacing, fields, neighbors, origin, span);
 
-        // Borders: for each row boundary (0 … rows) and grid column the horizontal line, for each row and grid line
-        // the vertical one; a cell's own border wins over the table's, two cells' borders are resolved by weight.
-        var horizontal = new BorderLine?[rows.Count + 1, columns];
-        // Where the line at a row's top lies in the row's top margin, taking room only as far as it is wider: where
-        // only the cell above brings it with its bottom border, the row's own cells and the table bringing none
-        // (measured with docx/local/cellhlines, cellhlines2: rows of cells with bottom borders alone are their content
-        // and margins high, with top borders or the table's inside lines a line higher; a 3 pt line above margins of
-        // 2.75 pt takes 0.25 pt, a 0.5 pt one above none 0.5 pt; docx/external/libreoffice/core-layout/rtl-table).
-        var inMargin = new bool[rows.Count + 1, columns];
-        var vertical = new BorderLine?[rows.Count, columns + 1];
-        for (var r = 0; r <= rows.Count; r++)
-        {
-            for (var k = 0; k < columns; k++)
-            {
-                var above = r > 0 ? Owner(at[r - 1, k]) : null;
-                var below = r < rows.Count ? Owner(at[r, k]) : null;
-                // Inside a vertical merge there is no line, nor where no cell is (rows that skip grid columns).
-                if (above == below)
-                    continue;
-                // The table's top and bottom lines at its first row's top and its last row's bottom only; between rows the
-                // inside line, also where a cell has none above or below it (w:gridBefore, w:gridAfter; measured with
-                // docx/local/gaf-1: 0.5 pt inside lines below and above the cells a row leaves out, 3 pt outer lines;
-                // docx/external/libreoffice/extras-ooxmlexport/tdf134609_gridAfter).
-                var tableLine = r == 0 ? TableBorder(rows[0], format, b => b.Top)
-                    : r == rows.Count ? TableBorder(rows[r - 1], format, b => b.Bottom)
-                    : TableBorder(rows[below != null ? r : r - 1], format, b => b.InsideH);
-                // Between rows each cell brings its own row's inside line, the row's exceptions over the table's
-                // (measured with docx/local/rowex: a row whose w:tblPrEx makes the inside lines red and double has
-                // them above and below it; docx/external/powertools/RP/RP033-Table-Prop-Ex-Change).
-                var aboveLine = above != null && below != null ? TableBorder(rows[r - 1], format, b => b.InsideH) : tableLine;
-                // A merge's bottom line is its last row's cell's (docx/external/libreoffice/extras-ooxmlexport/
-                // tdf132898_missingBorder: a bottom border set on the last cell of a vertical merge alone).
-                var last = r > 0 ? at[r - 1, k] ?? above : above;
-                horizontal[r, k] = Edge(last?.CellBorders.Bottom, below?.CellBorders.Top, tableLine, above != null && below != null, aboveLine);
-                inMargin[r, k] = above != null && below != null && below.CellBorders.Top == null && tableLine is not { Visible: true };
-            }
-        }
-        for (var r = 0; r < rows.Count; r++)
-        {
-            for (var k = 0; k <= columns; k++)
-            {
-                var left = k > 0 ? at[r, k - 1] : null;
-                var right = k < columns ? at[r, k] : null;
-                if (left == right)
-                    continue;
-                var tableLine = k == 0 || left == null ? TableBorder(rows[r], format, b => b.Left)
-                    : k == columns || right == null ? TableBorder(rows[r], format, b => b.Right)
-                    : TableBorder(rows[r], format, b => b.InsideV);
-                // Each row of a vertical merge takes its side lines from its own cell (tdf132898_extraBorder: a 5 pt right
-                // border set on the merge's continuing cells drawn beside them).
-                vertical[r, k] = Edge(left?.CellBorders.Right, right?.CellBorders.Left, tableLine, left != null && right != null);
-            }
-        }
-
-        // Column widths: the saved grid for fixed tables, Word's autofit for the others.
-        var allowance = rows.Count > 0 ? (Width(vertical[0, 0]) + Width(vertical[0, columns])) / 2 : 0;
-        // Older modes let a table as wide as its column end its last cell's text at the column's right edge, the
-        // cell's margin and the line's middle beyond it, as its first cell's text begins at the indent (measured with
-        // docx/local/tw-12-*, tw-14-*: margins of 0.5 and 8.5 pt reach 0.5 and 8.5 pt past the right margin, in mode 15
-        // none; docx/external/libreoffice/core-ooxml-pass/fdo78904_fileHang: 432 pt between the margins, 440.7 pt).
-        var reach = 0.0;
-        if (Legacy(scope) && format.Justification is not ("center" or "right" or "end") && rows.Count > 0 && rows[0].Cells.Count > 0)
-        {
-            var firstLeft = Margins(rows[0], rows[0].Cells[0], format).Left;
-            reach = allowance + Margins(rows[0], rows[0].Cells[^1], format).Right
-                + (format.Indent == null ? 0 : Math.Max(firstLeft, Width(vertical[0, 0]) / 2));
-        }
-        // A centered or right-aligned one of automatic width by both its outer cell margins, its first cell's text at
-        // the left margin and its last cell's at the right one (measured with docx/local/tac-14: cells of 2 × 6000
-        // twips centered or right aligned span the column and both margins of 5.4 or 10 pt, tac-15 the column;
-        // docx/external/libreoffice/extras-ooxmlexport/tdf79329); one of 100 % stays the column's width
-        // (extras-ooxmlexport/sdt-company-multipara).
-        else if (Legacy(scope) && !format.BidiVisual && format.Justification is "center" or "right" or "end" && format.Width is not { Type: "dxa" or "pct", Value: > 0 }
-            && rows.Count > 0 && rows[0].Cells.Count > 0)
-            reach = allowance + Margins(rows[0], rows[0].Cells[0], format).Left + Margins(rows[0], rows[0].Cells[^1], format).Right;
-        // A percentage width is of the column's width, whatever the indent (measured with docx/local/tpi-1 to tpi-6:
-        // 100 % indented -15.9 or 36 pt is 450.8 pt wide, in modes 14 and 15; docx/external/poi/bug65649).
-        var grid = Grid(scope, table, rows, columns, available - (format.Justification is "center" or "right" or "end" ? 0 : format.Indent ?? 0), allowance, fields,
-            widthBase: available, lines: vertical, reach: reach);
+        var grid = Grid(scope, table, rows, columns, vertical, available, fields);
         var x = new double[grid.Length + 1];
         for (var k = 0; k < grid.Length; k++)
             x[k + 1] = x[k] + grid[k];
@@ -1423,23 +1334,17 @@ public sealed class TableLayout(DocumentContext context, ParagraphLayout paragra
         }
     }
 
-    /// <summary>
-    /// A table with cell spacing (w:tblCellSpacing, measured with docx/local/tbl-features): the table's frame, twice
-    /// the spacing, then the cells, each with its own borders, twice the spacing apart; text starts after a cell's
-    /// whole border and its margin.
-    /// </summary>
-    TableBox Spaced(Scope scope, TableModel table, List<RowModel> rows, int columns, CellModel?[,] at, double available, double spacing, PageFields? fields,
-        Dictionary<CellModel, (string? Before, string? After)> neighbors, Dictionary<CellModel, (int Row, CellModel Cell)> origin,
-        Dictionary<CellModel, int> span)
+    /// <summary>The widths of the columns of a table with cell spacing: of the cells within their own lines.</summary>
+    double[] SpacedGrid(Scope scope, TableModel table, List<RowModel> rows, int columns, double available, double spacing, PageFields? fields)
     {
         var format = table.Format;
         var gap = 2 * spacing;
         BorderLine? Visible(BorderLine? b) => b is { Visible: true } ? b : null;
-        var outer = (Top: Visible(format.Borders.Top), Left: Visible(format.Borders.Left), Bottom: Visible(format.Borders.Bottom), Right: Visible(format.Borders.Right));
+        var outer = (Left: Visible(format.Borders.Left), Right: Visible(format.Borders.Right));
+        var sized = format.Width is { Type: "dxa" or "pct" } tw && tw.Value > 0;
         // A table of a width holds its gaps and half its frame within it, the cells their own borders (measured with
         // docx/local/altchunk-tables: a 300 px HTML table is 225.75 pt wide over its frame).
         var extras = gap * (columns + 1) + (Width(outer.Left) + Width(outer.Right)) / 2;
-        var sized = format.Width is { Type: "dxa" or "pct" } tw && tw.Value > 0;
         // Autofit columns of cells without preferred widths hold the cells' own borders too, which every spaced cell
         // draws on both sides (HTML tables Word imports, docx/local/altchunk, altchunk-tables): a cell's own, else the
         // table's inside line or side; they take their room from what the columns may have, so a table its text fills
@@ -1466,6 +1371,24 @@ public sealed class TableLayout(DocumentContext context, ParagraphLayout paragra
             for (var k = 0; k < grid.Length && k < edges.Length; k++)
                 grid[k] += edges[k];
         }
+        return grid;
+    }
+
+    /// <summary>
+    /// A table with cell spacing (w:tblCellSpacing, measured with docx/local/tbl-features): the table's frame, twice
+    /// the spacing, then the cells, each with its own borders, twice the spacing apart; text starts after a cell's
+    /// whole border and its margin.
+    /// </summary>
+    TableBox Spaced(Scope scope, TableModel table, List<RowModel> rows, int columns, CellModel?[,] at, double available, double spacing, PageFields? fields,
+        Dictionary<CellModel, (string? Before, string? After)> neighbors, Dictionary<CellModel, (int Row, CellModel Cell)> origin,
+        Dictionary<CellModel, int> span)
+    {
+        var format = table.Format;
+        var gap = 2 * spacing;
+        BorderLine? Visible(BorderLine? b) => b is { Visible: true } ? b : null;
+        var outer = (Top: Visible(format.Borders.Top), Left: Visible(format.Borders.Left), Bottom: Visible(format.Borders.Bottom), Right: Visible(format.Borders.Right));
+        var sized = format.Width is { Type: "dxa" or "pct" } tw && tw.Value > 0;
+        var grid = SpacedGrid(scope, table, rows, columns, available, spacing, fields);
         var x = new double[grid.Length + 1];
         for (var k = 0; k < grid.Length; k++)
             x[k + 1] = x[k] + grid[k];
@@ -1752,6 +1675,95 @@ public sealed class TableLayout(DocumentContext context, ParagraphLayout paragra
     }
 
     /// <summary>
+    /// How a table's cells stand on its grid: which cell has each place, where a vertical merge begins and how many rows it spans, and the
+    /// lines where cells meet, with those that lie in the margin of the row below.
+    /// </summary>
+    internal static (CellModel?[,] At, Dictionary<CellModel, (int Row, CellModel Cell)> Origin, Dictionary<CellModel, int> Span, BorderLine?[,] Horizontal, bool[,] InMargin, BorderLine?[,] Vertical)
+        Meeting(TableFormat format, List<RowModel> rows, int columns)
+    {
+        // Every cell's place in the grid and the rows a vertical merge spans.
+        var at = new CellModel?[rows.Count, columns];
+        for (var r = 0; r < rows.Count; r++)
+        {
+            foreach (var cell in rows[r].Cells)
+            {
+                for (var k = cell.Column; k < Math.Min(columns, cell.Column + cell.Format.GridSpan); k++)
+                    at[r, k] = cell;
+            }
+        }
+        var origin = new Dictionary<CellModel, (int Row, CellModel Cell)>();
+        var span = new Dictionary<CellModel, int>();
+        for (var r = 1; r < rows.Count; r++)
+        {
+            foreach (var cell in rows[r].Cells)
+            {
+                if (cell.MergedAbove && cell.Column < columns && at[r - 1, cell.Column] is { } above)
+                {
+                    (int Row, CellModel Cell) start = origin.TryGetValue(above, out var o) ? o : (r - 1, above);
+                    origin[cell] = start;
+                    span[start.Cell] = r - start.Row + 1;
+                }
+            }
+        }
+        CellModel? Owner(CellModel? cell) => cell != null && origin.TryGetValue(cell, out var o) ? o.Cell : cell;
+
+        // Borders: for each row boundary (0 … rows) and grid column the horizontal line, for each row and grid line
+        // the vertical one; a cell's own border wins over the table's, two cells' borders are resolved by weight.
+        var horizontal = new BorderLine?[rows.Count + 1, columns];
+        // Where the line at a row's top lies in the row's top margin, taking room only as far as it is wider: where
+        // only the cell above brings it with its bottom border, the row's own cells and the table bringing none
+        // (measured with docx/local/cellhlines, cellhlines2: rows of cells with bottom borders alone are their content
+        // and margins high, with top borders or the table's inside lines a line higher; a 3 pt line above margins of
+        // 2.75 pt takes 0.25 pt, a 0.5 pt one above none 0.5 pt; docx/external/libreoffice/core-layout/rtl-table).
+        var inMargin = new bool[rows.Count + 1, columns];
+        var vertical = new BorderLine?[rows.Count, columns + 1];
+        for (var r = 0; r <= rows.Count; r++)
+        {
+            for (var k = 0; k < columns; k++)
+            {
+                var above = r > 0 ? Owner(at[r - 1, k]) : null;
+                var below = r < rows.Count ? Owner(at[r, k]) : null;
+                // Inside a vertical merge there is no line, nor where no cell is (rows that skip grid columns).
+                if (above == below)
+                    continue;
+                // The table's top and bottom lines at its first row's top and its last row's bottom only; between rows the
+                // inside line, also where a cell has none above or below it (w:gridBefore, w:gridAfter; measured with
+                // docx/local/gaf-1: 0.5 pt inside lines below and above the cells a row leaves out, 3 pt outer lines;
+                // docx/external/libreoffice/extras-ooxmlexport/tdf134609_gridAfter).
+                var tableLine = r == 0 ? TableBorder(rows[0], format, b => b.Top)
+                    : r == rows.Count ? TableBorder(rows[r - 1], format, b => b.Bottom)
+                    : TableBorder(rows[below != null ? r : r - 1], format, b => b.InsideH);
+                // Between rows each cell brings its own row's inside line, the row's exceptions over the table's
+                // (measured with docx/local/rowex: a row whose w:tblPrEx makes the inside lines red and double has
+                // them above and below it; docx/external/powertools/RP/RP033-Table-Prop-Ex-Change).
+                var aboveLine = above != null && below != null ? TableBorder(rows[r - 1], format, b => b.InsideH) : tableLine;
+                // A merge's bottom line is its last row's cell's (docx/external/libreoffice/extras-ooxmlexport/
+                // tdf132898_missingBorder: a bottom border set on the last cell of a vertical merge alone).
+                var last = r > 0 ? at[r - 1, k] ?? above : above;
+                horizontal[r, k] = Edge(last?.CellBorders.Bottom, below?.CellBorders.Top, tableLine, above != null && below != null, aboveLine);
+                inMargin[r, k] = above != null && below != null && below.CellBorders.Top == null && tableLine is not { Visible: true };
+            }
+        }
+        for (var r = 0; r < rows.Count; r++)
+        {
+            for (var k = 0; k <= columns; k++)
+            {
+                var left = k > 0 ? at[r, k - 1] : null;
+                var right = k < columns ? at[r, k] : null;
+                if (left == right)
+                    continue;
+                var tableLine = k == 0 || left == null ? TableBorder(rows[r], format, b => b.Left)
+                    : k == columns || right == null ? TableBorder(rows[r], format, b => b.Right)
+                    : TableBorder(rows[r], format, b => b.InsideV);
+                // Each row of a vertical merge takes its side lines from its own cell (tdf132898_extraBorder: a 5 pt right
+                // border set on the merge's continuing cells drawn beside them).
+                vertical[r, k] = Edge(left?.CellBorders.Right, right?.CellBorders.Left, tableLine, left != null && right != null);
+            }
+        }
+        return (at, origin, span, horizontal, inMargin, vertical);
+    }
+
+    /// <summary>
     /// The line where two cells meet (measured with docx/local/nilborder-* and rowborder-k, -l): each side brings its
     /// cell's own border, else the table's, and nothing where it is nil or none, so the other side's line still shows
     /// (a row of nil sides below a bottom line keeps it, and its room); two lines are resolved by weight, style and
@@ -1771,11 +1783,42 @@ public sealed class TableLayout(DocumentContext context, ParagraphLayout paragra
         (row.BorderExceptions != null ? side(row.BorderExceptions) : null) ?? side(format.Borders);
 
     /// <summary>A cell's margins: its own over the row's exceptions over the table's.</summary>
-    static (double Top, double Left, double Bottom, double Right) Margins(RowModel row, CellModel cell, TableFormat format)
+    internal static (double Top, double Left, double Bottom, double Right) Margins(RowModel row, CellModel cell, TableFormat format)
     {
         var m = format.Margins.Overlay(row.MarginExceptions).Overlay(cell.Format.Margins);
         var side = format.Styled ? 0 : DefaultMargin;
         return (m.Top ?? 0, m.Left ?? side, m.Bottom ?? 0, m.Right ?? side);
+    }
+
+    /// <summary>Column widths: the saved grid for fixed tables, Word's autofit for the others.</summary>
+    /// <param name="vertical">The vertical lines where cells meet.</param>
+    double[] Grid(Scope scope, TableModel table, List<RowModel> rows, int columns, BorderLine?[,] vertical, double available, PageFields? fields)
+    {
+        var format = table.Format;
+        var allowance = rows.Count > 0 ? (Width(vertical[0, 0]) + Width(vertical[0, columns])) / 2 : 0;
+        // Older modes let a table as wide as its column end its last cell's text at the column's right edge, the
+        // cell's margin and the line's middle beyond it, as its first cell's text begins at the indent (measured with
+        // docx/local/tw-12-*, tw-14-*: margins of 0.5 and 8.5 pt reach 0.5 and 8.5 pt past the right margin, in mode 15
+        // none; docx/external/libreoffice/core-ooxml-pass/fdo78904_fileHang: 432 pt between the margins, 440.7 pt).
+        var reach = 0.0;
+        if (Legacy(scope) && format.Justification is not ("center" or "right" or "end") && rows.Count > 0 && rows[0].Cells.Count > 0)
+        {
+            var firstLeft = Margins(rows[0], rows[0].Cells[0], format).Left;
+            reach = allowance + Margins(rows[0], rows[0].Cells[^1], format).Right
+                + (format.Indent == null ? 0 : Math.Max(firstLeft, Width(vertical[0, 0]) / 2));
+        }
+        // A centered or right-aligned one of automatic width by both its outer cell margins, its first cell's text at
+        // the left margin and its last cell's at the right one (measured with docx/local/tac-14: cells of 2 × 6000
+        // twips centered or right aligned span the column and both margins of 5.4 or 10 pt, tac-15 the column;
+        // docx/external/libreoffice/extras-ooxmlexport/tdf79329); one of 100 % stays the column's width
+        // (extras-ooxmlexport/sdt-company-multipara).
+        else if (Legacy(scope) && !format.BidiVisual && format.Justification is "center" or "right" or "end" && format.Width is not { Type: "dxa" or "pct", Value: > 0 }
+            && rows.Count > 0 && rows[0].Cells.Count > 0)
+            reach = allowance + Margins(rows[0], rows[0].Cells[0], format).Left + Margins(rows[0], rows[0].Cells[^1], format).Right;
+        // A percentage width is of the column's width, whatever the indent (measured with docx/local/tpi-1 to tpi-6:
+        // 100 % indented -15.9 or 36 pt is 450.8 pt wide, in modes 14 and 15; docx/external/poi/bug65649).
+        return Grid(scope, table, rows, columns, available - (format.Justification is "center" or "right" or "end" ? 0 : format.Indent ?? 0), allowance, fields,
+            widthBase: available, lines: vertical, reach: reach);
     }
 
     /// <param name="allowance">What the outer vertical lines take of the available width.</param>
@@ -1872,6 +1915,29 @@ public sealed class TableLayout(DocumentContext context, ParagraphLayout paragra
                 return widths.Select(w => w * (available - allowance) / sum).ToArray();
             return widths;
         }
+    }
+
+    /// <summary>
+    /// A table's column widths as far as the document says them, without setting any text: the saved grid, which is what Word last came to, else
+    /// the cells' own widths, else equal shares; as wide as the table asks for where its columns are fixed.
+    /// </summary>
+    internal static double[] Columns(TableModel table, List<RowModel> rows, int columns, double available)
+    {
+        var grid = Enumerable.Range(0, columns).Select(k => k < table.Grid.Count ? Math.Max(0, table.Grid[k]) : 0).ToArray();
+        if (table.Grid.Count < columns && Edges(table, columns, available) is { } edges)
+            grid = edges;
+        foreach (var cell in rows.SelectMany(r => r.Cells))
+        {
+            if (cell.Format.GridSpan == 1 && cell.Column < columns && grid[cell.Column] <= 0 && cell.Format.Width?.Resolve(available) is > 0 and var own)
+                grid[cell.Column] = own;
+        }
+        if (grid.Count(w => w <= 0) is > 0 and var missing)
+        {
+            var share = Math.Max(10, (available - grid.Sum()) / missing);
+            grid = [.. grid.Select(w => w > 0 ? w : share)];
+        }
+        var asked = table.Format.Width is { Type: "dxa" or "pct" } width ? width.Resolve(available) : null;
+        return table.Format.Layout == "fixed" && asked is > 0 ? [.. grid.Select(w => w * asked.Value / grid.Sum())] : grid;
     }
 
     /// <summary>

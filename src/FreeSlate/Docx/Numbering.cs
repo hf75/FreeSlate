@@ -358,6 +358,9 @@ public sealed class ListCounter(NumberingDefinitions definitions)
     /// </summary>
     public bool Count(string? numId, int ilvl, int? start = null) => Advance(numId, ilvl, start) != null;
 
+    /// <summary>Counts as <see cref="Count"/> does and gives the numbers of all levels as they are then; null for a paragraph without a number.</summary>
+    internal int[]? Values(string? numId, int ilvl) => Advance(numId, ilvl, null) is var (_, counters, _) ? [.. counters.Values] : null;
+
     /// <summary>The counters moved on for the next paragraph of a numbering instance at a level (see Next), or null where it has no number.</summary>
     (NumberingDefinitions.Instance Instance, Counters Counters, NumberingLevel Level)? Advance(string? numId, int ilvl, int? start)
     {

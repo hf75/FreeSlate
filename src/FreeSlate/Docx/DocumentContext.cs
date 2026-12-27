@@ -116,7 +116,8 @@ public sealed class DocumentContext : IDisposable
         Styles = new StyleSheet(Related("styles"), Settings.Child("linkStyles").OnOff() == true && Settings.Child("attachedTemplate") == null,
             Related("stylesWithEffects"));
         Styles.TableStyleOverridesNormal = TableStyleOverridesNormal();
-        FontLocator = (fonts ?? FontLocator.Default).With(EmbeddedFonts());
+        Carried = EmbeddedFonts();
+        FontLocator = (fonts ?? FontLocator.Default).With(Carried);
         Fonts = ReferenceEquals(FontLocator, FontLocator.Default) ? FontResolver.Word : new FontResolver(FontLocator, word: true);
         // Word keeps the default tab stop in 16 bits: 65536 twips are none, 66256 half an inch (measured with
         // docx/local/dts-*; docx/external/libreoffice/extras-ooxmlexport/tdf168607_tabstopZero: 65536, tabs of no width).
@@ -236,6 +237,9 @@ public sealed class DocumentContext : IDisposable
     /// <summary>The font table, which decides the fonts for families the machine lacks (catalog: font.table).</summary>
     public FontTable FontTable { get; }
     public FontLocator FontLocator { get; }
+
+    /// <summary>The fonts the document itself carries.</summary>
+    internal IReadOnlyList<FontFace> Carried { get; }
     public FontResolver Fonts { get; }
 
     /// <summary>

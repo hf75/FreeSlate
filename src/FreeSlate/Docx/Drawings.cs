@@ -436,7 +436,8 @@ public sealed class Drawings(DocumentContext context, System.Globalization.Cultu
         }
         if (content.Name == Wpg + "wgp")
             Into(content.Element(Wpg + "grpSpPr")?.Element(Ns.A + "xfrm"), (x, y, w, h), w * EmuPerPoint, h * EmuPerPoint);
-        foreach (var group in shape.Ancestors().TakeWhile(a => a != content).Reverse().Where(a => a.Name == Wpg + "grpSp"))
+        // The groups of a canvas are named as those that stand alone.
+        foreach (var group in shape.Ancestors().TakeWhile(a => a != content).Reverse().Where(a => a.Name == Wpg + "grpSp" || a.Name == Wpg + "wgp"))
         {
             var xfrm = group.Element(Wpg + "grpSpPr")?.Element(Ns.A + "xfrm");
             Into(xfrm, Map(xfrm), Emu(xfrm?.Element(Ns.A + "ext"), "cx", 0), Emu(xfrm?.Element(Ns.A + "ext"), "cy", 0));
@@ -565,26 +566,33 @@ public sealed class Drawings(DocumentContext context, System.Globalization.Cultu
     {
         if (placed.Drawing.Attribute(Cached3D)?.Value is { } cacheKey && text3dCache.TryGetValue(cacheKey, out var cached))
             return [new BoxItem(null, Matrix.Translate(placed.X * 96 / 72, placed.Y * 96 / 72), "", cached)];
+        if (Element(placed) is not { } element || element.Name != Ns.P + "contentPart" && placed.Drawing.Element(Wp + "docPr")?.Attribute("hidden")?.Value is "1" or "true")
+            return [];
+        return Renderer(placed.Part).RenderItems(element, placed.Part);
+    }
+
+    /// <summary>What the slide renderer draws a drawing from: its element in PresentationML, standing where the drawing is placed; null for one it cannot draw.</summary>
+    internal XElement? Element(PlacedDrawing placed)
+    {
         // Ink (w14:contentPart, catalog: drawing.ink) drawn by the ink renderer shared with PowerPoint into the box.
         var inkPart = (placed.Drawing.Element(Ns.A + "graphic")?.Element(Ns.A + "graphicData")?.Elements() ?? placed.Drawing.Elements())
             .FirstOrDefault(e => e.Name.LocalName == "contentPart") ?? placed.Drawing.Elements().FirstOrDefault(e => e.Name.LocalName == "contentPart");
         if (inkPart is { } ink && ink.Attribute(Ns.R + "id") is { } inkId)
         {
-            var part = new XElement(Ns.P + "contentPart", new XAttribute(Ns.R + "id", inkId.Value),
+            return new XElement(Ns.P + "contentPart", new XAttribute(Ns.R + "id", inkId.Value),
                 new XElement(P14 + "xfrm",
                     new XElement(Ns.A + "off", new XAttribute("x", (long)Math.Round(placed.X * EmuPerPoint)), new XAttribute("y", (long)Math.Round(placed.Y * EmuPerPoint))),
                     new XElement(Ns.A + "ext", new XAttribute("cx", (long)Math.Round(placed.Width * EmuPerPoint)), new XAttribute("cy", (long)Math.Round(placed.Height * EmuPerPoint)))));
-            return Renderer(placed.Part).RenderItems(part, placed.Part);
         }
         var graphic = placed.Drawing.Element(Ns.A + "graphic")?.Element(Ns.A + "graphicData");
         var content = graphic?.Elements().FirstOrDefault();
         if (graphic == null || content == null)
-            return [];
+            return null;
         var docPr = placed.Drawing.Element(Wp + "docPr");
         var (w, h) = (placed.Width, placed.Height);
         var element = Convert(content, docPr, graphic, context.FontLocator);
         if (element == null)
-            return [];
+            return null;
         Place(element, placed.X, placed.Y, w, h);
         // VML WordArt: the box shrinks to the ink's share of the text's em boxes and advances, about the same turned
         // (and flipped) center.
@@ -606,14 +614,16 @@ public sealed class Drawings(DocumentContext context, System.Globalization.Cultu
             Place(element, cx - width / 2, cy - height / 2, width, height);
             element.Attribute(WordArtInk)?.Remove();
         }
-        if (docPr?.Attribute("hidden")?.Value is "1" or "true")
-            return [];
-        return Renderer(placed.Part).RenderItems(element, placed.Part);
+        return element;
     }
+
+    /// <summary>Marks a shape made of one of Word's (wps:wsp) with that one, whose text it does not have.</summary>
+    internal sealed record Shaped(XElement Shape);
 
     static readonly XNamespace P14 = "http://schemas.microsoft.com/office/powerpoint/2010/main";
 
-    SlideRenderer Renderer(string part)
+    /// <summary>What draws the shapes of a part.</summary>
+    internal SlideRenderer Renderer(string part)
     {
         if (!renderers.TryGetValue(part, out var renderer))
         {
@@ -744,6 +754,7 @@ public sealed class Drawings(DocumentContext context, System.Globalization.Cultu
                 : new XElement(Ns.P + "nvSpPr", CNvPr(e.Element(Wps + "cNvPr"), docPr), new XElement(Ns.P + "cNvSpPr", Copy(e.Element(Wps + "cNvSpPr"))), new XElement(Ns.P + "nvPr"));
             var shape = new XElement(connector ? Ns.P + "cxnSp" : Ns.P + "sp", nonVisual,
                 new XElement(Ns.P + "spPr", e.Element(Wps + "spPr")?.Attributes(), Copy(e.Element(Wps + "spPr"))));
+            shape.AddAnnotation(new Shaped(e));
             if (e.Element(Wps + "style") is { } style)
                 shape.Add(new XElement(Ns.P + "style", Copy(style)));
             if (e.Element(Wps + "txbxWordArt") is { } art)

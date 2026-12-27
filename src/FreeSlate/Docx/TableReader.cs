@@ -30,7 +30,9 @@ public sealed partial class ModelReader
         };
     }
 
-    TableBlock Table(XElement tbl)
+    /// <summary>A table with what its style, its own properties and those of its rows and cells come to.</summary>
+    /// <param name="cells">What takes the cells' contents instead of their being read: each with the formats its text stands in.</param>
+    internal TableBlock Table(XElement tbl, Action<XElement, CellModel, ParagraphFormat, RunFormat>? cells = null)
     {
         var model = new TableModel();
         var tblPr = tbl.Child("tblPr");
@@ -147,8 +149,13 @@ public sealed partial class ModelReader
                 // In the markup view a deleted or inserted row's text is marked as its change.
                 if (context.Markup && rows[r].Child("trPr") is { } trPr && (trPr.Child("del") ?? trPr.Child("ins")) is { } rowChange)
                     revision = new RevisionMark(rowChange.Name.LocalName, context.Author(rowChange.Attr("author")));
-                ReadBlocks(cellElements[c], cell.Blocks);
-                JoinHidden(cell.Blocks, cell: true);
+                if (cells != null)
+                    cells(cellElements[c], cell, paragraph, run);
+                else
+                {
+                    ReadBlocks(cellElements[c], cell.Blocks);
+                    JoinHidden(cell.Blocks, cell: true);
+                }
                 // A cell's last paragraph whose mark is gone, deleted or moved away, joins the cell's end, which has the
                 // document defaults' and the table style's paragraph properties, not the paragraph's style or its own;
                 // in the row's last cell it joins the row's end, which has the document defaults' alone; the mark's own
@@ -206,7 +213,7 @@ public sealed partial class ModelReader
     }
 
     /// <summary>The floating table position (w:tblpPr) that frame properties (w:framePr) give a table in the frame.</summary>
-    XElement Floating(XElement frame)
+    internal XElement Floating(XElement frame)
     {
         var position = new XElement(Wml.W + "tblpPr");
         void Set(string to, string? value)
@@ -279,7 +286,7 @@ public sealed partial class ModelReader
     /// Whether a table is gone from the document without markup: every row of it deleted as a tracked change, so
     /// that a paragraph before it whose mark was deleted joins the one after it.
     /// </summary>
-    static bool Gone(XElement tbl, bool markup) => !markup && !Rows(tbl, markup).Any();
+    internal static bool Gone(XElement tbl, bool markup) => !markup && !Rows(tbl, markup).Any();
 
     static IEnumerable<XElement> Rows(XElement tbl, bool markup)
     {

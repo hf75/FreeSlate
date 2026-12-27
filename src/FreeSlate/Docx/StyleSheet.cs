@@ -26,6 +26,9 @@ public sealed class StyleSheet
 {
     readonly Dictionary<string, StyleDefinition> styles = new(StringComparer.Ordinal);
 
+    /// <summary>All of them, each once.</summary>
+    internal IEnumerable<StyleDefinition> All => styles.Values.Distinct();
+
     public RunFormat DefaultRun { get; } = new();
     public ParagraphFormat DefaultParagraph { get; } = new();
 
