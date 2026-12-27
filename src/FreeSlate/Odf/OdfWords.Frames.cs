@@ -133,6 +133,17 @@ sealed partial class OdfWords
             case "sp" or "cxnSp":
                 var speech = shape.Element(P + "txBody");
                 var body = speech?.Element(A + "bodyPr") is { } said ? Renamed(said, Wps + "bodyPr") : new XElement(Wps + "bodyPr");
+                if ((double?)body.Attribute("rot") / 60000 is { } turn)
+                {
+                    // Word's text turns with its shape, by quarters against it, or stands level.
+                    body.SetAttributeValue("rot", null);
+                    var whole = turn + ((double?)shape.Element(P + "spPr")?.Element(A + "xfrm")?.Attribute("rot") ?? 0) / 60000;
+                    static bool Near(double angle, double wanted) => Math.Abs(((angle - wanted) % 360 + 540) % 360 - 180) < 1;
+                    if (Near(whole, 0) && !Near(turn, 0))
+                        body.SetAttributeValue("upright", 1);
+                    else if ((string?)body.Attribute("vert") is null or "horz" && (Near(turn, 90) || Near(turn, 270)))
+                        body.SetAttributeValue("vert", Near(turn, 90) ? "vert" : "vert270");
+                }
                 var made = new XElement(Wps + "wsp", grouped && named != null ? Renamed(named, Wps + "cNvPr") : null,
                     shape.Name.LocalName == "cxnSp" ? new XElement(Wps + "cNvCnPr") : new XElement(Wps + "cNvSpPr", shape.Element(P + "nvSpPr")?.Element(P + "cNvSpPr")?.Attribute("txBox")),
                     Renamed(shape.Element(P + "spPr")!, Wps + "spPr"), speech != null ? Words(speech, shape, place) : null, body);
@@ -396,7 +407,9 @@ sealed partial class OdfWords
         var stands = StandingOf(frame, shapes.Look(frame, place.Master), OdfPlace.Of(frame), place, "paragraph", inset);
         return new XElement(W + "tblpPr", new XAttribute(W + "leftFromText", Twips(stands.Room.Left)), new XAttribute(W + "rightFromText", Twips(stands.Room.Right)), new XAttribute(W + "topFromText", Twips(stands.Room.Top)),
             new XAttribute(W + "bottomFromText", Twips(stands.Room.Bottom)), new XAttribute(W + "vertAnchor", stands.FromDown == "page" ? "page" : "text"), new XAttribute(W + "horzAnchor", stands.FromAcross is "page" or "margin" ? stands.FromAcross : "text"),
-            new XAttribute(W + "tblpX", Twips(stands.Across)), new XAttribute(W + "tblpY", Twips(stands.Down)));
+            new XAttribute(W + "tblpX", Twips(stands.Across)),
+            // Before Word 2013 a table right at the top of the page stood with the text.
+            new XAttribute(W + "tblpY", older && stands.FromDown == "page" && Math.Abs(stands.Down) < 0.05 ? "1" : Twips(stands.Down)));
     }
 
     /// <summary>The outline of a drawn shape itself, as far as it is seen from the left and the right.</summary>
@@ -443,6 +456,21 @@ sealed partial class OdfWords
                             : (u * u * x + 2 * u * t * v[0] + t * t * v[2], u * u * y + 2 * u * t * v[1] + t * t * v[3]);
                         Seen(lastX, lastY, nextX, nextY);
                         (lastX, lastY) = (nextX, nextY);
+                    }
+                }
+                else if (command == 'A')
+                {
+                    var last = (X: x, Y: y);
+                    foreach (var (c1, c2, p) in Metafiles.PathBuilder.ArcTo(last, v[0], v[1], v[3] != 0, v[4] != 0, (v[5], v[6])))
+                    {
+                        var from = last;
+                        for (var i = 1; i <= 12; i++)
+                        {
+                            var (t, u) = (i / 12.0, 1 - i / 12.0);
+                            var next = (X: u * u * u * from.X + 3 * u * u * t * c1.X + 3 * u * t * t * c2.X + t * t * t * p.X, Y: u * u * u * from.Y + 3 * u * u * t * c1.Y + 3 * u * t * t * c2.Y + t * t * t * p.Y);
+                            Seen(last.X, last.Y, next.X, next.Y);
+                            last = next;
+                        }
                     }
                 }
                 else if (v.Length >= 2)

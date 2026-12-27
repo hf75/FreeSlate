@@ -12,6 +12,16 @@ using FreeSlate.Rendering;
 
 namespace FreeSlate;
 
+/// <summary>The kinds of files a document is given out as (see WordDocument.ToArray).</summary>
+public enum WordFormat
+{
+    /// <summary>Word's own (.docx).</summary>
+    OpenXml,
+
+    /// <summary>A text of OpenDocument (.odt).</summary>
+    OpenDocument,
+}
+
 /// <summary>
 /// A Word document opened to change it and to save it (catalog: package.opc): its paragraphs by the ids the reader gives
 /// them (Block.Id, which the places of its pages name, see PlacesItem) and keep through changes; text replaced at places
@@ -1715,16 +1725,62 @@ public sealed partial class WordDocument : IEditableDocument
         return values;
     }
 
-    /// <summary>Saves the document as a DOCX file, over the one it was opened from too.</summary>
-    public void Save(string target)
+    /// <summary>
+    /// Saves the document as a file of the kind its name says, over the one it was opened from too: .odt, .ott (a template) and .fodt
+    /// (one XML file) are texts of OpenDocument, .odm a master text of it; any other name gives a DOCX file.
+    /// </summary>
+    /// <exception cref="NotSupportedException">The name says a presentation, a drawing or a spreadsheet of OpenDocument.</exception>
+    public void Save(string target) => Save(target, null);
+
+    /// <summary>Saves the document as a file of the kind its name says, encrypted with a password, which is asked for on opening; null or empty for none.</summary>
+    /// <exception cref="NotSupportedException">The name says a presentation, a drawing or a spreadsheet of OpenDocument, or one XML file with a password.</exception>
+    public void Save(string target, string? password)
     {
         target = Path.GetFullPath(target);
         var directory = Path.GetDirectoryName(target)!;
         Directory.CreateDirectory(directory);
         var temporary = Path.Combine(directory, $"~{Path.GetFileName(target)}.{Guid.NewGuid():N}.tmp");
+        var other = Odf.OdfWriter.Of(Path.GetExtension(target)) is { } kind ? Written(kind.Kind, kind.Template, kind.Flat, password) : string.IsNullOrEmpty(password) ? null : ToArray(WordFormat.OpenXml, password);
         using (var stream = File.Create(temporary))
-            Save(stream);
+        {
+            if (other != null)
+                stream.Write(other);
+            else
+                Save(stream);
+        }
         File.Move(temporary, target, overwrite: true);
+    }
+
+    /// <summary>The document as the bytes of a file of a kind.</summary>
+    /// <param name="password">A password the file is encrypted with; it is asked for on opening.</param>
+    public byte[] ToArray(WordFormat format = WordFormat.OpenXml, string? password = null)
+    {
+        switch (format)
+        {
+            case WordFormat.OpenXml:
+                using (var buffer = new MemoryStream())
+                {
+                    Save(buffer);
+                    return string.IsNullOrEmpty(password) ? buffer.ToArray() : OfficeCrypto.Encrypt(buffer.ToArray(), password);
+                }
+            case WordFormat.OpenDocument:
+                return Written(Odf.OdfKind.Text, template: false, flat: false, password);
+            default:
+                throw new ArgumentOutOfRangeException(nameof(format));
+        }
+    }
+
+    /// <summary>The document as it reads now in OpenDocument.</summary>
+    byte[] Written(Odf.OdfKind kind, bool template, bool flat, string? password)
+    {
+        if (kind is not (Odf.OdfKind.Text or Odf.OdfKind.Master))
+            throw new NotSupportedException("A text is saved as a text of OpenDocument, not as a presentation, a drawing, a spreadsheet or a page of the web.");
+        if (flat && !string.IsNullOrEmpty(password))
+            throw new NotSupportedException("An OpenDocument file that is one XML document cannot be encrypted.");
+        // Read afresh from what a DOCX file of it holds: the document itself stays as it is.
+        using var written = new Docx.DocumentContext(OpcPackage.Open(ToArray()), fonts) { Culture = culture };
+        var file = Odf.OdtWriter.Write(written, kind, template, flat ? null : password);
+        return flat ? Odf.OdfFlat.Write(file) : file;
     }
 
     public void Dispose() => package.Dispose();

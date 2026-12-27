@@ -149,7 +149,9 @@ sealed partial class OdfWords
             var page = sections[0].Master;
             var line = (string?)page?.Attribute(Style("page-layout-name")) is { } name && styles.PageLayouts.TryGetValue(name, out var layout) ? layout.Descendants(Style("footnote-sep")).FirstOrDefault() : null;
             var separator = new XElement(W + "p", new XElement(W + "pPr", new XElement(W + "spacing", new XAttribute(W + "after", 0), new XAttribute(W + "line", 240), new XAttribute(W + "lineRule", "auto"))), new XElement(W + "r", new XElement(W + "separator")));
-            if (line != null && !byOffice)
+            if (line != null && document.Ours && line.Attribute(W + "line") != null)
+                separator.Element(W + "pPr")!.Element(W + "spacing")!.ReplaceAttributes(line.Attributes().Where(a => a.Name.Namespace == W));
+            else if (line != null && !byOffice)
             {
                 double Length(string said) => OdfUnits.Points((string?)line.Attribute(Style(said))) ?? 0;
                 var width = PageOf(page) is var p ? p.Width - p.Left - p.Right : 0;
@@ -157,15 +159,18 @@ sealed partial class OdfWords
                 var (left, right) = (string?)line.Attribute(Style("adjustment")) switch { "center" => (free / 2, free / 2), "right" => (free, 0.0), _ => (0.0, free) };
                 var thick = Length("width");
                 var drawn = thick > 0 && (string?)line.Attribute(Style("line-style")) != "none";
+                // The paragraph that draws it takes a point for its own line.
+                var (before, after) = (Length("distance-before-sep"), Length("distance-after-sep"));
+                (before, after) = (Math.Max(0, before - 1), Math.Max(0, after - Math.Max(0, 1 - before)));
                 separator = new XElement(W + "p", new XElement(W + "pPr",
                     drawn ? new XElement(W + "pBdr", new Edge(thick, (string?)line.Attribute(Style("line-style")) switch { "dotted" => "dotted", "dash" => "dashed", _ => "solid" }, OdfUnits.Color((string?)line.Attribute(Style("color"))) ?? "000000").Word("bottom", 0)) : null,
-                    new XElement(W + "spacing", new XAttribute(W + "before", Twips(Length("distance-before-sep"))), new XAttribute(W + "after", Twips(Length("distance-after-sep"))), new XAttribute(W + "line", 20), new XAttribute(W + "lineRule", "exact")),
+                    new XElement(W + "spacing", new XAttribute(W + "before", Twips(before)), new XAttribute(W + "after", Twips(after)), new XAttribute(W + "line", 20), new XAttribute(W + "lineRule", "exact")),
                     Indent((left, right, 0)), new XElement(W + "rPr", Said("sz", "2"))));
             }
             XElement Rule(int id, string type, XElement content) => new(W + kind, new XAttribute(W + "type", type), new XAttribute(W + "id", id), content);
             var plain = new XElement(W + "p", new XElement(W + "pPr", new XElement(W + "spacing", new XAttribute(W + "after", 0), new XAttribute(W + "line", 240), new XAttribute(W + "lineRule", "auto"))), new XElement(W + "r", new XElement(W + "continuationSeparator")));
             parts.Relate(Main, kind + "s", part);
-            parts.Add(part, Kind + kind + "s+xml", Root(kind + "s", Rule(-1, "separator", separator), Rule(0, "continuationSeparator", line != null && !byOffice ? new XElement(separator) : plain), notes));
+            parts.Add(part, Kind + kind + "s+xml", Root(kind + "s", Rule(-1, "separator", separator), Rule(0, "continuationSeparator", line != null && !byOffice && !separator.Descendants(W + "separator").Any() ? new XElement(separator) : plain), notes));
         }
     }
 
@@ -619,7 +624,7 @@ sealed partial class OdfWords
                 }
                 Put(new XElement(W + "ruby",
                     new XElement(W + "rubyPr", Said("rubyAlign", look[Style("ruby-align")] switch { "left" => "left", "right" => "right", "distribute-letter" => "distributeLetter", "distribute-space" => "distributeSpace", _ => "center" }),
-                        Said("hps", Whole(small * 2)), Said("hpsRaise", Whole(Math.Max(2, size * 2 * 0.9))), Said("hpsBaseText", Whole(size * 2)), Said("lid", tone.Look[Style("language-asian")] is { Length: > 0 } language and not "none" ? language + "-" + tone.Look[Style("country-asian")] : "ja-JP")),
+                        Said("hps", Whole(small * 2)), Said("hpsRaise", words.document.Ours && OdfUnits.Whole((string?)element.Attribute(W + "hpsRaise")) is > 0 and var raised ? Whole(raised) : Whole(Math.Max(2, size * 2 * 0.9))), Said("hpsBaseText", Whole(size * 2)), Said("lid", tone.Look[Style("language-asian")] is { Length: > 0 } language and not "none" ? language + "-" + tone.Look[Style("country-asian")] : "ja-JP")),
                     new XElement(W + "rt", text), new XElement(W + "rubyBase", Written(below, tone))), tone);
                 space = false;
             }
@@ -650,11 +655,14 @@ sealed partial class OdfWords
                 var inner = new Story(words, new Place { Part = part, Width = page.Width - page.Left - page.Right, Hidden = place.Hidden });
                 if (note.Element(Text("note-body")) is { } body)
                     inner.Walk(body);
-                if (inner.Result.FirstOrDefault()?.Name != W + "p")
-                    inner.Result.Insert(0, Tiny());
+                // The note's number stands before its first letters, in our own files those of the table it begins with; OpenOffice sets it where the
+                // paragraph begins, and the letters at its indent.
+                var first = inner.Result.FirstOrDefault();
+                if (first?.Name == W + "tbl" && words.document.Ours && first.Descendants(W + "p").FirstOrDefault() is { } within)
+                    first = within;
+                else if (first?.Name != W + "p")
+                    inner.Result.Insert(0, first = Tiny());
                 made.Add(inner.Result);
-                // The note's number stands before its first letters; OpenOffice sets it where the paragraph begins, and the letters at its indent.
-                var first = inner.Result[0];
                 var before = note.Element(Text("note-body"))?.Elements().FirstOrDefault();
                 var style = words.styles.Find("paragraph", (string?)before?.Attribute(Text("style-name")), place.Master);
                 var (lines, letters) = words.LooksOf(style);
@@ -667,7 +675,7 @@ sealed partial class OdfWords
                 number.Add(label != null ? Signed(Spelled(label)) : Signed(new XElement(W + (kind + "Ref"))));
                 if ((string?)settings?.Attribute(Style("num-suffix")) is { Length: > 0 } suffix && label == null)
                     number.Add(Signed(Spelled(suffix)));
-                if (!words.byOffice && Indents(lines).First < -2)
+                if (!words.byOffice && Indents(lines).First < -2 && (string?)note.Element(Text("note-body"))?.Attribute(W + "tab") != "0")
                     number.Add(Signed(new XElement(W + "tab")));
                 if (first.Element(W + "pPr") is { } properties)
                     properties.AddAfterSelf(number);

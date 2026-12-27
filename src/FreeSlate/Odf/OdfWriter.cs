@@ -32,6 +32,11 @@ static class OdfWriter
             return Workbook.Open(bytes).ToArray(WorkbookFormat.OpenDocument);
         if (kind.Main.Contains("presentationml", StringComparison.Ordinal))
             return OdpWriter.Write(new Pptx.PresentationContext(OpcPackage.Open(bytes)), drawing: false, template: false, password: null, depth);
+        if (kind.Main.Contains("wordprocessingml", StringComparison.Ordinal))
+        {
+            using var text = new Docx.DocumentContext(OpcPackage.Open(bytes));
+            return OdtWriter.Write(text, OdfKind.Text, template: false, password: null, depth);
+        }
         return null;
     }
 }

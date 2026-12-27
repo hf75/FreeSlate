@@ -318,7 +318,7 @@ sealed partial class OdfWords
                 switch (element.Name.LocalName)
                 {
                     case "fieldmark" when type == "FORMCHECKBOX":
-                        Char("begin", Data(new XElement(W + "checkBox", new XElement(W + "sizeAuto"), Said("default", Param("Checkbox_Checked") == "true" ? "1" : "0"))));
+                        Char("begin", Data(new XElement(W + "checkBox", OdfUnits.Whole(Param("Checkbox_Size")) is > 0 and var high ? Said("size", high.ToString(CultureInfo.InvariantCulture)) : new XElement(W + "sizeAuto"), Said("default", Param("Checkbox_Checked") == "true" ? "1" : "0"))));
                         Put(Instruction(" FORMCHECKBOX "), tone);
                         Char("end");
                         space = false;

@@ -115,7 +115,9 @@ sealed partial class OdfWords
             sections[^1] = new Section { Master = section.Master, Type = sections.Count > 1 && last.Type != "continuous" ? last.Type : section.Type, Number = section.Number ?? last.Number, Columns = section.Columns, Room = section.Room };
             return;
         }
-        if (text.LastOrDefault() is not { } holder || holder.Name != W + "p" || holder.Element(W + "pPr")?.Element(W + "sectPr") != null)
+        // Word leaves out an empty paragraph with the end of a section where the next one goes on on the page: another one behind it is.
+        if (text.LastOrDefault() is not { } holder || holder.Name != W + "p" || holder.Element(W + "pPr")?.Element(W + "sectPr") != null
+            || section.Type == "continuous" && holder.Element(W + "pPr")?.Element(W + "numPr") == null && holder.Elements().All(e => e.Name == W + "pPr" || e.Name.LocalName is "bookmarkStart" or "bookmarkEnd"))
             text.Add(holder = Tiny());
         var properties = holder.Element(W + "pPr");
         if (properties == null)
@@ -190,7 +192,11 @@ sealed partial class OdfWords
             var (left, right) = mirrored && (PageUsage(first) == "left" || even != odd && first == even && Mirrors(evenPage, oddPage)) ? (page.Right, page.Left) : (page.Left, page.Right);
             properties.Add(new XElement(W + "pgMar", new XAttribute(W + "top", Twips(page.FixedTop ? -top : top)), new XAttribute(W + "right", Twips(right + section.Room.Right)), new XAttribute(W + "bottom", Twips(page.FixedBottom ? -bottom : bottom)),
                 new XAttribute(W + "left", Twips(left + section.Room.Left)), new XAttribute(W + "header", Twips(above)), new XAttribute(W + "footer", Twips(below + Lift(odd, "footer", oddPage))), new XAttribute(W + "gutter", Twips(OdfUnits.Points(look[OdfNs.Loext + "margin-gutter"]) ?? 0))));
-            if (PageBorders(look) is { } borders)
+            // Lines around the first page alone, or around all but the first.
+            var (around, later) = (PageBorders(look), first != odd && title ? PageBorders(PageLook(odd)) : null);
+            if (first != odd && title && around == null != (later == null))
+                (around ?? later)!.SetAttributeValue(W + "display", around != null ? "firstPage" : "notFirstPage");
+            if ((around ?? later) is { } borders)
                 properties.Add(borders);
             if (styles.Setting(Text("linenumbering-configuration")) is { } lines && (string?)lines.Attribute(Text("number-lines")) == "true")
             {
@@ -204,6 +210,8 @@ sealed partial class OdfWords
             properties.Add(Columns(section.Columns ?? look.Child(Style("columns")), page.Width - page.Left - page.Right - section.Room.Left - section.Room.Right));
             if (title)
                 properties.Add(new XElement(W + "titlePg"));
+            if (document.Ours && look[W + "vAlign"] is ("center" or "bottom" or "both") and var stands)
+                properties.Add(Said("vAlign", stands));
             var mode = look[Style("writing-mode")];
             if (mode is "tb-rl" or "tb")
                 properties.Add(Said("textDirection", "tbRl"));

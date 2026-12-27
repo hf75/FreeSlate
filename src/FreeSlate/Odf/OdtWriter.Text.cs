@@ -1,0 +1,546 @@
+using System.Globalization;
+using System.Xml.Linq;
+using FreeSlate.Docx;
+
+namespace FreeSlate.Odf;
+
+// Flows of text: their paragraphs, the lists these stand in, and what else stands between them.
+sealed partial class OdtWriter
+{
+    enum FlowKind { Body, Header, Note, Comment, Cell, Box, Frame }
+
+    /// <summary>A text that runs on by itself: the body, a header, a note, the text of a box or a cell.</summary>
+    sealed partial class Flow
+    {
+        readonly OdtWriter writer;
+        readonly StyleSheet styles;
+        readonly OdfOutput output;
+
+        /// <summary>The numbers of its lists: those of the cells count on with the text round them.</summary>
+        readonly Count count;
+
+        /// <summary>What the style of the table it stands in says of its text.</summary>
+        readonly ParagraphFormat? tableParagraph;
+        readonly RunFormat? tableRun;
+
+        public Flow(OdtWriter writer, string part, FlowKind kind, double width, Flow? around = null, (ParagraphFormat Paragraph, RunFormat Run)? table = null)
+        {
+            (this.writer, styles, output, Part, Kind, Width) = (writer, writer.styles, writer.output, part, kind, Math.Max(1, width));
+            count = around != null && kind is FlowKind.Cell or FlowKind.Frame ? around!.count : kind == FlowKind.Header ? writer.stories ??= new Count(writer.context.Numbering) : new Count(writer.context.Numbering);
+            (tableParagraph, tableRun) = (table?.Paragraph, table?.Run);
+            // Changes are kept in the text itself; elsewhere what they come to stands.
+            tracks = around != null ? around.tracks && kind != FlowKind.Box : kind == FlowKind.Body;
+            Holder = Root;
+        }
+
+        /// <summary>The part of the package its relationships stand in.</summary>
+        public string Part { get; }
+
+        public FlowKind Kind { get; }
+
+        /// <summary>How wide the room of its lines is, in points.</summary>
+        public double Width { get; set; }
+
+        /// <summary>All it comes to.</summary>
+        public XElement Root { get; } = new("flow");
+
+        /// <summary>What its blocks are put into now: itself, a section or an index.</summary>
+        XElement Holder { get; set; }
+
+        /// <summary>The paragraphs whose end is hidden or taken away: they run on in the next one.</summary>
+        readonly List<(XElement Paragraph, bool Hidden)> waiting = [];
+
+        /// <summary>What stands beside the text and waits for the paragraph it belongs to.</summary>
+        readonly List<XElement> beside = [];
+
+        /// <summary>Whether any of that stands where the paragraph does.</summary>
+        bool leaning;
+
+        /// <summary>What the next paragraph or table begins: a page of a master page, with a number of its own, or a page or column.</summary>
+        string? master, breaks;
+        int? pageNumber;
+
+        /// <summary>Whether anything stands in it yet.</summary>
+        bool any;
+
+        public void Walk(IEnumerable<XElement> elements)
+        {
+            foreach (var element in writer.reader.JoinedFields(writer.reader.SplitTables(elements)))
+                Block(element);
+        }
+
+        /// <summary>Ends the flow: what still waits stands by itself.</summary>
+        public Flow Finish()
+        {
+            EndFrame();
+            Settle();
+            LoneCapital();
+            if (beside.Count > 0 || breaks != null || !any)
+                Write(new XElement(W + "p", Kind == FlowKind.Body ? null : new XElement(W + "pPr")));
+            CloseIndex(null);
+            foreach (var field in fields)
+                field.Marker?.Remove();
+            CloseChanges();
+            return this;
+        }
+
+        /// <summary>The paragraphs that would run on in the next stand by themselves where no paragraph follows.</summary>
+        void Settle()
+        {
+            if (waiting.Count == 0)
+                return;
+            var last = waiting[^1].Paragraph;
+            waiting.RemoveAt(waiting.Count - 1);
+            Write(last);
+        }
+
+        void Block(XElement e)
+        {
+            if (e.Name.Namespace != W)
+                return;
+            switch (e.Name.LocalName)
+            {
+                case "p":
+                    Paragraph(e);
+                    break;
+                case "tbl":
+                    if (ModelReader.Gone(e, markup: false))
+                        break;
+                    EndFrame();
+                    Settle();
+                    LoneCapital();
+                    Table(e);
+                    break;
+                case "sdt" when e.Child("sdtContent") is { } content:
+                    if (e.Child("sdtPr") is { } said && new DataBinding(writer.context).Text(said) is { } bound && content.Descendants(W + "p").FirstOrDefault() is { } first)
+                    {
+                        // A control bound to the document's data shows those.
+                        var shown = new XElement(first);
+                        var look = shown.Descendants(W + "r").FirstOrDefault().Child("rPr");
+                        shown.Elements().Where(c => c.Name != W + "pPr").Remove();
+                        shown.Add(new XElement(W + "r", look != null ? new XElement(look) : null, new XElement(W + "t", new XAttribute(XNamespace.Xml + "space", "preserve"), bound)));
+                        Paragraph(shown);
+                        break;
+                    }
+                    Walk(content.Elements());
+                    break;
+                case "customXml" or "smartTag" or "ins" or "moveTo":
+                    Walk(e.Elements());
+                    break;
+                case "br" or "bookmarkStart" or "bookmarkEnd" or "commentRangeStart" or "commentRangeEnd":
+                    between.Add(e);
+                    break;
+                case "altChunk" when e.Attr(Wml.R + "id") is { } id && writer.context.Package.Relationship(Part, id) is { External: false } chunk && writer.context.Package.Exists(chunk.Target):
+                    Walk(Unsectioned(writer.reader.AltChunk(chunk.Target)));
+                    break;
+                case "subDoc" when e.Attr(Wml.R + "id") is { } id && writer.context.Package.Relationship(Part, id) is { } document:
+                    Settle();
+                    Write(new XElement(W + "p", new XElement(W + "hyperlink", new XAttribute(Target, document.Target), new XElement(W + "r", new XElement(W + "t", Uri.UnescapeDataString(document.Target))))));
+                    break;
+            }
+        }
+
+        /// <summary>
+        /// The blocks of another document put in here: its sections are none of this one's, and those that begin a page begin one as a
+        /// break does.
+        /// </summary>
+        static List<XElement> Unsectioned(XElement chunk)
+        {
+            var ends = chunk.Elements(W + "p").Where(p => p.Child("pPr").Child("sectPr") != null).ToList();
+            var kinds = ends.Select(p => p.Child("pPr").Child("sectPr").Child("type").Val()).ToList();
+            for (var i = 0; i < ends.Count; i++)
+            {
+                ends[i].Child("pPr")!.Elements(W + "sectPr").Remove();
+                if (i + 1 < ends.Count && kinds[i + 1] != "continuous")
+                    ends[i].Add(new XElement(W + "r", new XElement(W + "br", new XAttribute(W + "type", "page"))));
+            }
+            return [.. chunk.Elements()];
+        }
+
+        /// <summary>Where a link leads that no relationship of the document names.</summary>
+        static readonly XName Target = "target";
+
+        /// <summary>What stands between the paragraphs and belongs to the beginning of the next.</summary>
+        readonly List<XElement> between = [];
+
+        void Paragraph(XElement p)
+        {
+            var properties = p.Child("pPr");
+            if (properties.Child("sectPr") == null)
+            {
+                var mark = properties.Child("rPr");
+                if ((mark.Child("del") ?? mark.Child("moveFrom")) != null)
+                {
+                    waiting.Add((p, false));
+                    return;
+                }
+                if (mark != null && MarkOf(p, StyleOf(p)).Format.Vanish == true)
+                {
+                    waiting.Add((p, true));
+                    return;
+                }
+            }
+            if (Framed(p))
+                return;
+            EndFrame();
+            if (OnlyEnds(p))
+                return;
+            Write(p);
+        }
+
+        /// <summary>Whether text has stood in the section since it began.</summary>
+        bool flowed;
+
+        /// <summary>How far the paragraphs before and after the end of a section stand from each other: what the one before and the end itself have below them.</summary>
+        (double Lower, double End)? parted;
+
+        /// <summary>
+        /// An empty paragraph with the end of a section takes no room in Word where the text goes on on the page, nor where the break before
+        /// it has begun a page already: it is left out.
+        /// </summary>
+        bool OnlyEnds(XElement p)
+        {
+            if (Kind != FlowKind.Body || p.Child("pPr").Child("sectPr") == null || waiting.Count > 0 || beside.Count > 0 || capital != null || writer.section + 1 >= writer.Sections.Count
+                || p.Elements().Any(e => e.Name != W + "pPr" && e.Name.LocalName is not ("bookmarkStart" or "bookmarkEnd" or "permStart" or "permEnd" or "proofErr"))
+                || writer.Set("trackRevisions") && p.Child("pPr").Child("rPr").Child("ins") != null)
+                return false;
+            var goesOn = !BeginsPage(writer.Sections[writer.section], writer.Sections[writer.section + 1]);
+            if (goesOn ? !flowed || breaks != null || master != null : breaks != "page")
+                return false;
+            between.AddRange(p.Elements().Where(e => e.Name.LocalName is "bookmarkStart" or "bookmarkEnd"));
+            if (goesOn)
+            {
+                var direct = Direct(p);
+                parted = (lower, writer.Lines(styles.Paragraph(direct.Style, direct), false).Said("below", Fo("margin-bottom")) is { } end ? OdfUnits.Points(end.Value) ?? 0 : 0);
+            }
+            Leaving(p);
+            return true;
+        }
+
+        string? StyleOf(XElement p) => styles.ParagraphStyleOf(p.Child("pPr").Child("pStyle").Val());
+
+        (RunFormat Format, OdfSaid Said) MarkOf(XElement p, string? styleId) => writer.LooksOf(styleId, p.Child("pPr").Child("rPr"), tableRun);
+
+        /// <summary>Whether a paragraph has anything to show.</summary>
+        bool Shows(XElement p)
+        {
+            var style = StyleOf(p);
+            return p.Descendants(W + "r").Any(r => r.Elements().Any(c => c.Name.LocalName is "t" or "tab" or "drawing" or "pict" or "object" or "sym" or "br" or "fldChar") && writer.LooksOf(style, r.Child("rPr"), tableRun).Format.Vanish != true);
+        }
+
+        /// <summary>A paragraph's format as the engine reckons it, and its place in a list.</summary>
+        /// <param name="Said">All that is to be said of it.</param>
+        /// <param name="Known">What its style says without it.</param>
+        sealed record Look(ParagraphFormat Format, Named Style, string? StyleId, OdfSaid Said, OdfSaid Known, OdfSaid Mark, (string Num, int Level)? Listed);
+
+        Look LookOf(XElement p, bool first, bool numbers)
+        {
+            var properties = p.Child("pPr");
+            var direct = new ParagraphFormat();
+            direct.Apply(properties);
+            var styleId = styles.ParagraphStyleOf(direct.Style);
+            var format = styles.Paragraph(direct.Style, direct, table: tableParagraph);
+            // Numbering switched off in the paragraph itself leaves it the indents of its own alone.
+            if (direct.NumberingId == "0")
+                (format.Left, format.FirstLine, format.LeftChars, format.FirstLineChars) = (direct.Left, direct.FirstLine, direct.LeftChars, direct.FirstLineChars);
+            var named = styleId != null && writer.paragraphs.TryGetValue(styleId, out var known) ? known : writer.standard;
+            var listed = numbers && writer.LevelOf(format, null) is { } level ? (format.NumberingId!, level) : ((string Num, int Level)?)null;
+            var below = named.Lines;
+            if (listed is var (num, at))
+            {
+                format = styles.Paragraph(direct.Style, direct, writer.context.Numbering.Find(num)!.Levels[at]!.ParagraphProperties, tableParagraph, numberingUnderStyle: direct.NumberingId == null);
+                // The level's indents stand over those of the style, unless the style is in a list itself and says its own.
+                below = named.Indented && (named.Listed != null || named.Outlined) ? below.Where(part => part != Indent) : below.With(writer.IndentsOf(num, at));
+            }
+            writer.CharacterIndents(format, direct.Style);
+            if (format.FirstLineChars is { } characters && characters != 0 && p.Descendants(W + "r").FirstOrDefault(r => r.Elements(W + "t").Any(t => t.Value.Length > 0)) is { } run
+                && writer.LooksOf(styleId, run.Child("rPr"), tableRun).Format is { Size: { } size } letter)
+                format.ApplyCharacterUnits(styles.Run(styles.DefaultParagraphStyle, null, null).Size ?? 10, size + (letter.Spacing ?? 0) * (writer.context.Profile.BalanceSpaces ? 2 : 1));
+            if (writer.context.Divs.Chain(format.DivId) is { Count: > 0 } divisions)
+            {
+                format.Left = (format.Left ?? 0) + divisions.Sum(d => d.Left);
+                format.Right = (format.Right ?? 0) + divisions.Sum(d => d.Right);
+            }
+            var said = writer.Lines(format, first);
+            if (!writer.context.Profile.AddsSpacing && (format.BeforeAuto == true || format.AfterAuto == true))
+            {
+                // Distances of Word's own are none between the items of one list, nor at the end of a cell but below an item.
+                static XElement? Beside(XNode? node, Func<XNode, XNode?> next)
+                {
+                    while (node is not null and not XElement { Name.LocalName: "p" or "tbl" or "sdt" or "sectPr" })
+                        node = next(node);
+                    return node as XElement;
+                }
+                var (own, above, below1) = (ItemOf(p), Beside(p.PreviousNode, n => n.PreviousNode), Beside(p.NextNode, n => n.NextNode));
+                if (format.BeforeAuto == true && own != null && ItemOf(above) == own)
+                    said = Without(said, "above", new XAttribute(Fo("margin-top"), "0pt"));
+                if (format.AfterAuto == true && (own != null ? ItemOf(below1) == own : Kind == FlowKind.Cell && below1 == null))
+                    said = Without(said, "below", new XAttribute(Fo("margin-bottom"), "0pt"));
+            }
+            var mark = MarkOf(p, styleId).Said;
+            return new Look(format, named, styleId, said, below, mark, listed);
+        }
+
+        /// <summary>The list a paragraph is an item of, whatever numbers it.</summary>
+        string? ItemOf(XElement? p)
+        {
+            if (p?.Name != W + "p")
+                return null;
+            var direct = Direct(p);
+            var format = styles.Paragraph(direct.Style, direct, table: tableParagraph);
+            return writer.LevelOf(format, null) != null ? writer.context.Numbering.Find(format.NumberingId)?.AbstractId : null;
+        }
+
+        /// <summary>Whether its first paragraph's other lines begin further in than the first.</summary>
+        public bool Hangs { get; private set; }
+
+        /// <summary>What the paragraph written last has below it, in points: Word takes it off what stands above the next at the top of a page.</summary>
+        double lower;
+
+        /// <summary>The automatic style of a paragraph, or the name of its common one where that says it all.</summary>
+        string Styled(Look look, OdfSaid said, params XObject?[] own)
+        {
+            var lines = said.Less(look.Known).Element(Style("paragraph-properties"));
+            // Whether its end is hidden is a matter of the lines that run on, which are written so.
+            var letters = look.Mark.Where(part => part != "hidden").Less(look.Style.Letters.Where(part => part != "hidden"));
+            var hyphens = writer.Hyphens(look.Format);
+            if (look.Style.Letters.Says("hyphens"))
+            {
+                var known = new OdfSaid();
+                known.Say("hyphens", hyphens);
+                letters = known.Alike(look.Style.Letters, "hyphens") ? letters : letters.With(known);
+            }
+            var attributes = own.Where(o => o != null).ToList();
+            // A style in a list whose paragraph is in none says so.
+            if (look.Style.Listed != null && look.Listed == null)
+                attributes.Add(new XAttribute(Style("list-style-name"), ""));
+            var text = letters.Element(Style("text-properties"));
+            return lines == null && text == null && attributes.Count == 0 ? look.Style.Name
+                : output.Styles.Style("paragraph", [new XAttribute(Style("parent-style-name"), look.Style.Name), .. attributes, lines, text]);
+        }
+
+        /// <summary>Writes a paragraph, with those before it that run on in it.</summary>
+        void Write(XElement last)
+        {
+            var parts = waiting.Append((Paragraph: last, Hidden: false)).ToList();
+            waiting.Clear();
+            var formed = parts.FirstOrDefault(p => p.Hidden && Shows(p.Paragraph)).Paragraph ?? last;
+            var properties = formed.Child("pPr");
+            // A paragraph of nothing but the end of a section takes no number.
+            var numbers = last.Child("pPr").Child("sectPr") == null || last.Elements().Where(e => e.Name != W + "pPr").SelectMany(e => e.DescendantsAndSelf())
+                .Any(e => e.Name.LocalName is "t" or "tab" or "br" or "cr" or "drawing" or "pict" or "object" or "sym" or "ptab" or "fldChar" or "fldSimple" or "noBreakHyphen" or "softHyphen");
+            var look = LookOf(formed, !any, numbers);
+            var level = look.Format.OutlineLevel is >= 0 and <= 8 and var deep ? deep + 1 : (int?)null;
+            XElement Begun() => level != null ? new XElement(Text("h"), new XAttribute(Text("outline-level"), level.Value)) : new XElement(Text("p"));
+            OpenIndex(parts);
+            var line = new Line(this, look, Begun);
+            foreach (var frame in beside)
+                line.Stand(frame);
+            beside.Clear();
+            leaning = false;
+            Reopen(line);
+            var dropped = capital;
+            capital = null;
+            foreach (var stray in between)
+            {
+                if (stray.Name.LocalName == "br")
+                    Run(new XElement(W + "r", new XElement(stray)), line);
+                else
+                    Mark(stray, line);
+            }
+            between.Clear();
+            if (dropped is var (letter, _))
+                Dropped(letter, line);
+            foreach (var (part, hidden) in parts)
+            {
+                if (Equation(part, line))
+                    continue;
+                Inlines(part.Elements().Where(e => e.Name != W + "pPr"), line);
+                if (part == last)
+                    break;
+                if (!hidden)
+                    Joined(part, line);
+            }
+            Ended(last, line);
+
+            // The paragraph itself, in as many pieces as pages or columns begin in it.
+            var said = look.Said;
+            if (!any)
+                Hangs = OdfUnits.Points((string?)said.Said(Indent, Fo("text-indent"))) is < -2;
+            if (look.Format.PageBreakBefore == true && Kind != FlowKind.Body)
+                said = Broken(said, null);
+            var begins = breaks ?? line.Begins;
+            if (begins != null && Kind == FlowKind.Body)
+                said = Without(said, "break", new XAttribute(Fo("break-before"), begins), new XAttribute(W + "br", breaks != null ? "last" : "first"));
+            if (Kind == FlowKind.Body && any && (begins != null || master != null || look.Format.PageBreakBefore == true) && OdfUnits.Points((string?)said.Said("above", Fo("margin-top"))) is > 0 and var before)
+            {
+                // Programs count all that stands above a paragraph where a page begins with it; Word none of it after a break, or what is
+                // more than the paragraph before has below it.
+                var profile = writer.context.Profile;
+                var counts = master == null && (breaks != null || line.Begins == null && !profile.PageBreakKeepsSpaceBefore) ? 0 : profile.AddsSpacing ? before : Math.Max(0, before - lower);
+                if (before - counts > 0.01)
+                    said = Without(said, "above", new XAttribute(Fo("margin-top"), Points(counts)), new XAttribute(W + "before", (int)Math.Round(before * 20)));
+            }
+            else if (parted is var (above, ended) && !writer.context.Profile.AddsSpacing && OdfUnits.Points((string?)said.Said("above", Fo("margin-top"))) is > 0 and var own1
+                && above + Math.Max(0, own1 - ended) is var apart && Math.Abs(apart - Math.Max(above, own1)) > 0.01)
+                said = Without(said, "above", new XAttribute(Fo("margin-top"), Points(apart)));
+            (parted, flowed) = (null, true);
+            lower = OdfUnits.Points((string?)said.Said("below", Fo("margin-bottom"))) ?? 0;
+            if (line.Stops is { } stops)
+                said = Without(said, "tabs", writer.Stops(stops));
+            var own = new List<XObject?>();
+            if (Kind == FlowKind.Body && master != null)
+            {
+                own.Add(new XAttribute(Style("master-page-name"), master));
+                if (pageNumber != null)
+                    said = Without(said, "page number", new XAttribute(Style("page-number"), pageNumber.Value));
+                if (breaks == null)
+                    said = Broken(said, "auto");
+            }
+            (master, breaks, pageNumber) = (null, null, null);
+            if (dropped is var (_, frame1) && CapitalOf(dropped.Value.Paragraph, frame1, line) is { } cap)
+                said = Without(said, "capital", cap);
+            if (line.Aligned is { } side)
+                said = Without(said, "align", new XAttribute(Fo("text-align"), side));
+            line.Paragraph.SetAttributeValue(Text("style-name"), null);
+            var pieces = line.Pieces;
+            for (var i = 0; i < pieces.Count; i++)
+            {
+                var (piece, kind) = pieces[i];
+                var now = said;
+                if (i > 0)
+                {
+                    // What goes on on another page goes on in the middle of the paragraph.
+                    now = Broken(Without(said, "above", new XAttribute(Fo("margin-top"), "0pt")), kind);
+                    var (left, _) = (look.Format.Left ?? 0, 0);
+                    var whole = new OdfSaid();
+                    SayIndents(whole, left, 0);
+                    now = now.With(whole);
+                }
+                if (i + 1 < pieces.Count)
+                    now = Without(now, "below", new XAttribute(Fo("margin-bottom"), "0pt"));
+                var name = Styled(look, now, i == 0 ? [.. own] : []);
+                piece.ReplaceAttributes(new XAttribute(Text("style-name"), name), piece.Attributes());
+                if (i > 0 && level != null)
+                    piece.SetAttributeValue(Text("is-list-header"), "true");
+                Place(piece, look.Listed, labelled: i == 0);
+            }
+            // What was taken from it looks like it.
+            foreach (var gone in plain)
+                gone.SetAttributeValue(Text("style-name"), (string?)pieces[0].Piece.Attribute(Text("style-name")));
+            plain.Clear();
+            breaks = line.Left;
+            any = true;
+            CloseIndex(last);
+            Leaving(last);
+        }
+
+        static OdfSaid Without(OdfSaid said, string part, params XObject?[] instead)
+        {
+            var other = new OdfSaid();
+            other.Say(part, instead);
+            return said.With(other);
+        }
+
+        static OdfSaid Broken(OdfSaid said, string? kind) => Without(said, "break", new XAttribute(Fo("break-before"), kind ?? "auto"));
+
+        // Lists.
+
+        /// <summary>The lists the text stands in now, from the outer to the inner, each with its last item.</summary>
+        readonly List<(XElement List, XElement? Item)> lists = [];
+
+        /// <summary>The style of the outer one.</summary>
+        string? listed;
+
+        /// <summary>Puts a block that is in no list where the text has come to.</summary>
+        void Put(XElement block)
+        {
+            lists.Clear();
+            Holder.Add(block);
+        }
+
+        /// <summary>Puts a paragraph where the text has come to, into its list where it is in one.</summary>
+        /// <param name="labelled">Whether it is an item of its own; else it goes on in the last one.</param>
+        void Place(XElement paragraph, (string Num, int Level)? at, bool labelled)
+        {
+            if (at is not var (num, level) || writer.ListOf(num) is not { } style)
+            {
+                Put(paragraph);
+                return;
+            }
+            if (!labelled && lists.Count > 0)
+            {
+                (lists[^1].Item ?? lists[^1].List).Add(paragraph);
+                return;
+            }
+            var instance = writer.context.Numbering.Find(num)!;
+            var counts = instance.Levels.Take(level + 1).Any(l => l is { Format: not "bullet" });
+            var wanted = labelled ? count.Word.Values(num, level) : null;
+            count.Lists.TryGetValue(instance.AbstractId, out var state);
+            if (lists.Count == 0 || listed != style)
+            {
+                lists.Clear();
+                var root = new XElement(Text("list"));
+                if (counts)
+                {
+                    var id = "list" + (++writer.listIds).ToString(CultureInfo.InvariantCulture);
+                    root.Add(new XAttribute(OdfNs.Xml + "id", id), new XAttribute(Text("style-name"), style), state.Id != null ? new XAttribute(Text("continue-list"), state.Id) : null);
+                    count.Lists[instance.AbstractId] = state = (state.Numbers ?? new int[9], id);
+                }
+                else
+                    root.Add(new XAttribute(Text("style-name"), style));
+                Holder.Add(root);
+                lists.Add((root, null));
+                listed = style;
+            }
+            while (lists.Count > level + 1)
+                lists.RemoveAt(lists.Count - 1);
+            while (lists.Count < level + 1)
+            {
+                var (list, last) = lists[^1];
+                if (last == null)
+                {
+                    list.Add(last = new XElement(Text("list-item")));
+                    lists[^1] = (list, last);
+                }
+                var inner = new XElement(Text("list"));
+                last.Add(inner);
+                lists.Add((inner, null));
+            }
+            var item = new XElement(Text("list-item"), paragraph);
+            if (counts && wanted != null && state.Numbers is { } numbers)
+            {
+                // A reader goes on by one, or begins where the level does.
+                int Start(int l) => Math.Max(0, instance.Levels[l]?.Start ?? 1);
+                var next = numbers[level] == 0 ? Start(level) : numbers[level] + 1;
+                if (instance.Levels[level]!.Format != "bullet" && next != wanted[level] && wanted[level] >= 0)
+                    item.Add(new XAttribute(Text("start-value"), next = wanted[level]));
+                numbers[level] = next;
+                Array.Clear(numbers, level + 1, 8 - level);
+                for (var l = 0; l < level; l++)
+                {
+                    if (numbers[l] == 0)
+                        numbers[l] = Start(l);
+                }
+            }
+            lists[^1].List.Add(item);
+            lists[^1] = (lists[^1].List, item);
+        }
+    }
+
+    readonly Dictionary<(string? Style, RunFormat? Table), Dictionary<string, (RunFormat Format, OdfSaid Said)>> looks = [];
+
+    /// <summary>The format of letters by their style and their own properties, and all that is to be said of it.</summary>
+    (RunFormat Format, OdfSaid Said) LooksOf(string? styleId, XElement? properties, RunFormat? table)
+    {
+        if (!looks.TryGetValue((styleId, table), out var known))
+            looks[(styleId, table)] = known = new(StringComparer.Ordinal);
+        var key = properties == null ? "" : string.Concat(properties.Elements().Where(e => e.Name.LocalName is not ("rPrChange" or "ins" or "del" or "moveFrom" or "moveTo")).Select(e => e.ToString(SaveOptions.DisableFormatting)));
+        if (known.TryGetValue(key, out var look))
+            return look;
+        var direct = new RunFormat();
+        direct.Apply(properties);
+        var format = styles.Run(styleId, direct.Style, direct, table);
+        return known[key] = (format, Letters(format));
+    }
+}

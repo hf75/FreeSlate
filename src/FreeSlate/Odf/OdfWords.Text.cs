@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Text;
 using System.Xml.Linq;
 using FreeSlate.Docx;
+using FreeSlate.Equations;
 using ListLevel = FreeSlate.Odf.OdfText.ListLevel;
 
 namespace FreeSlate.Odf;
@@ -305,9 +306,11 @@ sealed partial class OdfWords
             if (hidden != place.Hidden)
                 place = place with { Hidden = hidden };
 
+            var (parted, lower) = (words.sections.Count, Result.LastOrDefault()?.Annotation<Room>()?.After ?? 0);
             var broken = Break(style, look, place);
+            parted = words.sections.Count - parted;
             var (left, right, _) = Indents(look);
-            var inset = (left + place.Left, right + place.Right, OdfUnits.Points(look[Fo("margin-top")]) ?? 0);
+            var inset = (left + place.Left, right + place.Right, words.Above(look));
             // Tables that float stand before the paragraph they belong to.
             foreach (var frame in p.Descendants(OdfNs.Draw + "frame").Where(f => f.Ancestors().First(a => a.Name == Text("p") || a.Name == Text("h")) == p).ToList())
             {
@@ -318,17 +321,29 @@ sealed partial class OdfWords
                 broken = false;
             }
             var properties = Lines(place, style, named, look, text, item);
-            if (broken && properties.Element(W + "pageBreakBefore") == null)
-                properties.Add(new XElement(W + "pageBreakBefore"));
+            // Programs but Word keep what stands above a paragraph where a page begins with it: so does Word where the break stands in the text.
+            var column = breaks == "column" || place.Flows && look[Fo("break-before")] == "column";
+            var keeps = !words.byOffice && !words.document.Ours && words.SpacesStart && words.Above(look) > 0.05;
+            var how = !broken && !column ? null : words.document.Ours ? look[W + "br"] : keeps && broken && words.Ground(look) == null && !Lined(look) ? "first" : null;
+            var begins = broken && how == null;
+            properties.Elements(W + "pageBreakBefore").Remove();
+            if (begins != (named.Lines.Element(W + "pageBreakBefore") is { } always && On(always)))
+                properties.Add(Flag("pageBreakBefore", begins));
             var levels = styles.Chain(style).Select(Outlined).FirstOrDefault(l => l != null);
-            if (outlined is { } own ? named.Outline != own && levels != own : named.Outline != null && p.Name == Text("p") && !words.byOffice && place.Flows)
+            if (outlined is { } own ? named.Outline != own && levels != own : (named.Outline ?? levels) is <= 9 && p.Name == Text("p") && !words.byOffice && place.Flows)
                 properties.Add(Said("outlineLvl", outlined is <= 9 and { } deep ? (deep - 1).ToString(CultureInfo.InvariantCulture) : "9"));
 
             var paint = words.Ground(look) ?? place.Ground;
             var tone = new Tone(text, null, (place.Master ? "m:" : "c:") + (style?.Name ?? ""));
             var line = new Line(this, place, named, paint);
-            if (breaks == "column" || place.Flows && look[Fo("break-before")] == "column")
-                line.Put(new XElement(W + "br", new XAttribute(W + "type", "column")), tone);
+            if (how != null || column)
+            {
+                var stop = new XElement(W + "br", new XAttribute(W + "type", column ? "column" : "page"));
+                if (how == "last" && Result.LastOrDefault() is { } ended && ended.Name == W + "p")
+                    ended.Add(new XElement(W + "r", stop));
+                else
+                    line.Put(stop, tone);
+            }
             breaks = null;
             if (place.Flows && waiting.Count > 0)
             {
@@ -345,7 +360,9 @@ sealed partial class OdfWords
             line.Inline(p, tone, properties);
 
             var holder = Closed(line, line.Properties ?? properties, named, tone, place);
-            var before = OdfUnits.Points(look[Fo("margin-top")]) ?? 0;
+            var before = words.Above(look);
+            if (keeps && lower > 0.05 && !words.Sums && (how != null || parted > 0))
+                Distance([holder], after: false, lower);
             holder.AddAnnotation(new Room(before, OdfUnits.Points(look[Fo("margin-bottom")]) ?? 0));
             if (before > 0 && !words.SpacesStart && (broken || !any))
             {
@@ -387,7 +404,12 @@ sealed partial class OdfWords
             if (mark.HasElements)
                 properties.Add(mark);
             Order(properties, ParagraphOrder);
-            return new XElement(W + "p", properties.HasElements ? properties : null, line.Finish());
+            var content = line.Finish();
+            // A formula alone in its paragraph Word sets in the middle, wherever the paragraph's lines stand: it says itself where it does.
+            if (!words.byOffice && content.FindIndex(e => e.Name == MathLayout.M + "oMath") is >= 0 and var at && content.All(e => e == content[at] || e.Name.LocalName is "bookmarkStart" or "bookmarkEnd"))
+                content[at] = new XElement(MathLayout.M + "oMathPara", new XElement(MathLayout.M + "oMathParaPr", new XElement(MathLayout.M + "jc", new XAttribute(MathLayout.M + "val",
+                    line.Aligned switch { "center" => "center", "end" or "right" => "right", _ => "left" }))), content[at]);
+            return new XElement(W + "p", properties.HasElements ? properties : null, content);
         }
 
         /// <summary>The page breaks before a paragraph or table: a new section where a page style is named; whether it begins a page itself.</summary>
@@ -446,7 +468,7 @@ sealed partial class OdfWords
             var usual = words.ListOf(named);
             if (item is { Labelled: true })
             {
-                var numbering = words.NumberingOf(item.List, SizeOf(text));
+                var numbering = words.NumberingOf(item.List, SizeOf(text), hangs: place.Below != null && first < 0);
                 var num = counter.Next(numbering, item.Level, item.Wanted);
                 if (usual != (num, item.Level))
                 {
@@ -545,7 +567,7 @@ sealed partial class OdfWords
             }
             var type = breaks == "page" ? "nextPage" : "continuous";
             if (any || words.sections.Count > 1 || type == "nextPage")
-                words.Begin(new Section { Master = words.sections[^1].Master, Type = any ? type : "nextPage", Columns = columns, Room = (inner.Left, inner.Right) }, Result, any);
+                words.Begin(new Section { Master = words.sections[^1].Master, Type = any || words.sections[^1].Type == "continuous" ? type : "nextPage", Columns = columns, Room = (inner.Left, inner.Right) }, Result, any);
             else
                 words.sections[^1] = new Section { Master = before.Master, Number = before.Number, Columns = columns, Room = (inner.Left, inner.Right) };
             breaks = null;

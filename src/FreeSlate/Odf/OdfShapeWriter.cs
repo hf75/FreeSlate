@@ -50,6 +50,9 @@ sealed partial class OdfShapeWriter
         /// <summary>The shapes by their numbers, for the connectors that hold on to them.</summary>
         public Dictionary<string, ShapeLook> Known { get; } = new(StringComparer.Ordinal);
 
+        /// <summary>Where a link on a shape of a text leads: there it stands round the shape; null for pages, where a click does what it says.</summary>
+        public Func<XElement, string?>? Leads { get; init; }
+
         /// <summary>The name of a shape for others, by its number.</summary>
         public string? Name(string? id) => Prefix != null && id != null ? Prefix + id : null;
     }
@@ -96,11 +99,17 @@ sealed partial class OdfShapeWriter
 
     IEnumerable<XElement> Shape(XElement shape, SlideRenderer.Placement placement)
     {
+        var made = Made(shape, placement);
+        return sheet.Leads is { } leads && SlideRenderer.Identity(shape)?.Element(Ns.A + "hlinkClick") is { } link && leads(link) is { } to
+            ? made.Select(e => new XElement(Draw("a"), new XAttribute(OdfNs.XLink + "type", "simple"), new XAttribute(OdfNs.XLink + "href", to), e)) : made;
+    }
+
+    IEnumerable<XElement> Made(XElement shape, SlideRenderer.Placement placement)
+    {
         switch (shape.Name.LocalName)
         {
             case "grpSp":
-                var children = Shapes(SlideRenderer.Members(shape), sheet.Renderer.Inside(shape, sheet.Part, placement));
-                return children.Count > 0 ? [Named(new XElement(Draw("g"), children), shape, first: true)] : [];
+                return Together(shape, () => Shapes(SlideRenderer.Members(shape), sheet.Renderer.Inside(shape, sheet.Part, placement))) is { } group ? [group] : [];
             case "pic":
                 return Picture(shape, placement) is { } picture ? [picture] : [];
             case "sp" or "cxnSp":
@@ -131,7 +140,7 @@ sealed partial class OdfShapeWriter
         [
             said.Str("title") is { Length: > 0 } title ? new XElement(Svg("title"), title) : null, said.Str("descr") is { Length: > 0 } description ? new XElement(Svg("desc"), description) : null,
         ];
-        var clicks = Clicks(said?.Element(Ns.A + "hlinkClick"));
+        var clicks = sheet.Leads == null ? Clicks(said?.Element(Ns.A + "hlinkClick")) : null;
         if (first)
             made.AddFirst(words, clicks);
         else
@@ -181,7 +190,14 @@ sealed partial class OdfShapeWriter
     IEnumerable<XAttribute> Styled(XElement shape, bool empty, params XObject?[] properties)
     {
         if (!sheet.Classes || Class(shape) is not { } kind)
+        {
+            if (standing is { } stands)
+            {
+                properties.OfType<XElement>().First(p => p.Name == OdfNs.Style + "graphic-properties").Add(stands(null));
+                standing = null;
+            }
             return [new XAttribute(Draw("style-name"), output.Styles.Style("graphic", properties))];
+        }
         // A text on a slide is one of the outline whatever the place could have held.
         if (!sheet.Pattern && kind == "object" && shape.Name.LocalName == "sp")
             kind = "outline";
@@ -217,7 +233,8 @@ sealed partial class OdfShapeWriter
         var (width, height) = (look.Box.W / OdfUnits.EmuPerPoint, look.Box.H / OdfUnits.EmuPerPoint);
         var line = look.Preset != null && Lines.Contains(look.Preset);
         var words = sheet.Renderer.TextOf(look, sheet.Held);
-        var speaks = words != null && words.Holder.Descendants().Any(e => e.Name == Ns.A + "t" && e.Value.Length > 0 || e.Name == Ns.A + "fld" || e.Name == Equations.Equation.A14 + "m");
+        var told = shape.Annotation<Told>()?.Content;
+        var speaks = told != null ? told.Any(e => e.HasElements || e.Value.Length > 0) : words != null && words.Holder.Descendants().Any(e => e.Name == Ns.A + "t" && e.Value.Length > 0 || e.Name == Ns.A + "fld" || e.Name == Equations.Equation.A14 + "m");
         if (line && !speaks || shape.Name.LocalName == "cxnSp" && look.Preset != null && (look.Preset.StartsWith("bentConnector", StringComparison.Ordinal) || look.Preset.StartsWith("curvedConnector", StringComparison.Ordinal)))
         {
             if (Connector(shape, look) is { } connector)
@@ -235,18 +252,21 @@ sealed partial class OdfShapeWriter
         // A frame whose lines do not break takes their width everywhere but in Office: only one that has it anyhow is a frame.
         var frame = plain && words != null && (held || shape.Element(Ns.P + "nvSpPr")?.Element(Ns.P + "cNvSpPr").Bool("txBox") == true && !(single && !grows)) && Turned(shape, words, look) is null;
         var properties = new XElement(OdfNs.Style + "graphic-properties", paint.Fill(line ? Fill.None : look.Fill, width, height, look.Turn, look.Mirrored), paint.Line(look.Outline, ends || line),
-            OdfPaintWriter.Effects(look.Effects, colors, look.Turn, look.Mirrored), words != null ? Body(words, frame) : null, Decorative(shape));
+            OdfPaintWriter.Effects(look.Effects, colors, look.Turn, look.Mirrored), words != null ? Body(words, frame, Unseen(shape, look)) : null, Decorative(shape));
         var direction = words != null ? Direction(words) : null;
         if (frame)
         {
             var said = Styled(shape, empty: !speaks && !sheet.Pattern && held, properties, direction);
-            return Named(new XElement(Draw("frame"), said, Place(look.Box, look.Turn), Scale(words!), new XElement(Draw("text-box"), Words(shape, words!))), shape, first: false);
+            return Named(new XElement(Draw("frame"), said, Place(look.Box, look.Turn), Scale(words!), new XElement(Draw("text-box"), told ?? Words(shape, words!))), shape, first: false);
         }
         var (box, turn) = words != null ? Turned(shape, words, look) ?? (null, 0) : (null, 0);
         properties.Add(OdfSolidWriter.Sides(look.Solid, colors));
         var geometry = OdfGeometryWriter.Write(look, box, turn);
         OdfSolidWriter.Deepen(geometry, look.Scene, look.Solid, colors);
-        return Named(new XElement(Draw("custom-shape"), Styled(shape, empty: false, properties, direction), Place(look.Box, look.Turn), words != null ? Scale(words) : null, words != null ? Words(shape, words) : null,
+        // The words of a shape are paragraphs and lists; whatever else stands in them stands in a frame over it.
+        if (told?.Any(e => e.DescendantsAndSelf().Any(d => d.Name.Namespace == OdfNs.Table || d.Name.Namespace == OdfNs.Draw || d.Name == OdfNs.Text + "note")) == true)
+            return Covered(shape, look, words!, told, properties, geometry);
+        return Named(new XElement(Draw("custom-shape"), Styled(shape, empty: false, properties, direction), Place(look.Box, look.Turn), words != null ? Scale(words) : null, words != null ? told ?? Words(shape, words) : null,
             geometry), shape, first: true);
     }
 
@@ -311,11 +331,17 @@ sealed partial class OdfShapeWriter
             yield return new XAttribute(Ns.A + "lnSpcReduction", closer);
     }
 
+    /// <summary>Half the width of a line around a shape of Word's that is not drawn: Word keeps its text away from it all the same.</summary>
+    static double Unseen(XElement shape, ShapeLook look) =>
+        look.Outline is { Visible: false, WidthEmu: > 0 and var width } && shape.Annotation<Docx.Drawings.Shaped>() != null
+        && (shape.Element(Ns.P + "spPr")?.Element(Ns.A + "ln")?.Attribute("w") != null || shape.Element(Ns.P + "style")?.Element(Ns.A + "lnRef").Int("idx") is > 0) ? width / OdfUnits.EmuPerPoint / 2 : 0;
+
     /// <summary>How a text stands in its shape.</summary>
     /// <param name="frame">Whether the shape is a frame, whose lines break unless it grows with them.</param>
-    public static IEnumerable<XObject> Body(TextRenderer.Looks words, bool frame)
+    /// <param name="more">How much further from its edges it stands.</param>
+    public static IEnumerable<XObject> Body(TextRenderer.Looks words, bool frame, double more = 0)
     {
-        XAttribute Room(string side, string name, long otherwise) => new(OdfNs.Fo + ("padding-" + side), OdfUnits.Text(words.Inset(name, otherwise)) + "pt");
+        XAttribute Room(string side, string name, long otherwise) => new(OdfNs.Fo + ("padding-" + side), OdfUnits.Text(words.Inset(name, otherwise) + more) + "pt");
         yield return Room("left", "lIns", 91440);
         yield return Room("right", "rIns", 91440);
         yield return Room("top", "tIns", 45720);
@@ -330,7 +356,7 @@ sealed partial class OdfShapeWriter
         yield return new XAttribute(Draw("auto-grow-width"), frame && single ? "true" : "false");
         yield return new XAttribute(OdfNs.Style + "shrink-to-fit", fit == "normAutofit" ? "true" : "false");
         if (fit == "normAutofit")
-            yield return new XAttribute(Draw("fit-to-size"), "shrink-to-fit");
+            yield return new XAttribute(Draw("fit-to-size"), "false");
         if (int.TryParse(words.Attribute("numCol"), NumberStyles.Integer, CultureInfo.InvariantCulture, out var count) && count > 1)
             yield return new XElement(OdfNs.Style + "columns", new XAttribute(OdfNs.Fo + "column-count", count), new XAttribute(OdfNs.Fo + "column-gap", OdfUnits.PointText(words.Inset("spcCol", 0))));
     }
@@ -429,7 +455,16 @@ sealed partial class OdfShapeWriter
         else
             pictures.AddRange(new[] { drawing, bytes }.OfType<byte[]>().DistinctBy(b => b.Length));
         var properties = Pictured(look, shown, tones ?? [], colors, effects, shape);
-        return Named(new XElement(Draw("frame"), Styled(named, empty: false, properties), Place(look.Box, look.Turn), media,
+        var box = look.Box;
+        if (standing != null && Framing(look.Outline) is var (line, thick))
+        {
+            // In a text the line round a picture is its frame's, which holds it.
+            properties.Attributes().Where(a => a.Name == Draw("stroke") || a.Name.Namespace == OdfNs.Svg && a.Name.LocalName.StartsWith("stroke", StringComparison.Ordinal)).Remove();
+            properties.Add(new XAttribute(Draw("stroke"), "none"), line, Thrown(effects));
+            var more = thick * OdfUnits.EmuPerPoint;
+            box = (box.X - more / 2, box.Y - more / 2, box.W + more, box.H + more);
+        }
+        return Named(new XElement(Draw("frame"), Styled(named, empty: false, properties), Place(box, look.Turn), media,
             pictures.Select(p => new XElement(Draw("image"), OdfOutput.Link(output.Picture(p))))), named, first: false);
     }
 

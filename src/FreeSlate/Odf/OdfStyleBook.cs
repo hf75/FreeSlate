@@ -123,6 +123,15 @@ sealed class OdfOutput(string mediaType, int depth = 0)
 
     readonly List<XElement> faces = [];
 
+    /// <summary>Declares a font by its family, with what is known of it.</summary>
+    public void Face(string family, IEnumerable<XObject?> said)
+    {
+        var face = faces.Find(f => string.Equals((string?)f.Attribute(OdfNs.Style + "name"), family, StringComparison.OrdinalIgnoreCase));
+        if (face == null)
+            faces.Add(face = new XElement(OdfNs.Style + "font-face", new XAttribute(OdfNs.Style + "name", family), new XAttribute(OdfNs.Svg + "font-family", family.Contains(' ', StringComparison.Ordinal) ? $"'{family}'" : family)));
+        face.Add(said);
+    }
+
     /// <summary>Puts fonts into the package that a document of Office carried with it, but those that say nobody may.</summary>
     public void Carry(IEnumerable<FontFace> carried)
     {
@@ -140,8 +149,7 @@ sealed class OdfOutput(string mediaType, int depth = 0)
                     new XAttribute(OdfNs.XLink + "href", name), new XAttribute(OdfNs.XLink + "type", "simple"), new XElement(OdfNs.Svg + "font-face-format", new XAttribute(OdfNs.Svg + "string", kind))));
             }
             if (sources.Count > 0)
-                faces.Add(new XElement(OdfNs.Style + "font-face", new XAttribute(OdfNs.Style + "name", family.Key), new XAttribute(OdfNs.Svg + "font-family", family.Key.Contains(' ', StringComparison.Ordinal) ? $"'{family.Key}'" : family.Key),
-                    new XElement(OdfNs.Svg + "font-face-src", sources)));
+                Face(family.Key, [new XElement(OdfNs.Svg + "font-face-src", sources)]);
         }
     }
 
@@ -238,7 +246,8 @@ sealed class OdfOutput(string mediaType, int depth = 0)
         Package.Add("content.xml", Root("document-content", Holder("font-face-decls", faces), Holder("automatic-styles", Pages.Made), new XElement(OdfNs.Office + "body", body)));
         Package.Add("styles.xml", Root("document-styles", Holder("font-face-decls", faces.Select(f => new XElement(f))), new XElement(OdfNs.Office + "styles", Definitions, Common), Holder("automatic-styles", MasterPages.Made), Holder("master-styles", masters)));
         Package.Add("meta.xml", Root("document-meta", meta));
-        Package.Add("settings.xml", Root("document-settings", settings));
+        if (settings.HasElements)
+            Package.Add("settings.xml", Root("document-settings", settings));
         return Package.ToArray(password);
     }
 }

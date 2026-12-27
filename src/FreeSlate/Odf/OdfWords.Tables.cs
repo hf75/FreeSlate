@@ -96,8 +96,12 @@ sealed partial class OdfWords
 
             var result = new XElement(W + "tbl");
             var backwards = look[Style("writing-mode")] is "rl-tb" or "rl" || look[Style("writing-mode")] is null or "page" && words.backwards;
+            // In a table that runs from right to left Word's right is the end, at the left.
+            var side = align switch { "center" => "center", "right" => backwards && !words.byOffice ? null : "right", "left" when backwards && !words.byOffice => "right", _ => null };
             var properties = new XElement(W + "tblPr", floats, backwards ? new XElement(W + "bidiVisual") : null, new XElement(W + "tblW", new XAttribute(W + "w", edges[^1]), new XAttribute(W + "type", "dxa")),
-                align is "center" or "right" ? Said("jc", align) : null, align is "center" or "right" || floats != null ? null : new XElement(W + "tblInd", new XAttribute(W + "w", Twips(left + place.Left)), new XAttribute(W + "type", "dxa")),
+                side != null ? Said("jc", side) : null,
+                words.document.Ours && OdfUnits.Whole(look[W + "tblCellSpacing"]) is > 0 and var gap ? new XElement(W + "tblCellSpacing", new XAttribute(W + "w", gap), new XAttribute(W + "type", "dxa")) : null,
+                side != null || floats != null ? null : new XElement(W + "tblInd", new XAttribute(W + "w", Twips(backwards && !words.byOffice ? right + place.Right : left + place.Left)), new XAttribute(W + "type", "dxa")),
                 new XElement(W + "tblLayout", new XAttribute(W + "type", "fixed")),
                 (string?)table.Element(OdfNs.Table + "title") is { Length: > 0 } title ? Said("tblCaption", title) : null, (string?)table.Element(OdfNs.Table + "desc") is { Length: > 0 } described ? Said("tblDescription", described) : null);
             result.Add(properties, new XElement(W + "tblGrid", Enumerable.Range(0, columns.Count).Select(i => new XElement(W + "gridCol", new XAttribute(W + "w", edges[i + 1] - edges[i])))));
@@ -127,6 +131,8 @@ sealed partial class OdfWords
                 result.Add(made);
                 first = false;
             }
+            if (words.older && !place.Celled && side == null)
+                Older(result);
             page += table.Descendants(Text("soft-page-break")).Count();
             if (first)
                 return;
@@ -139,7 +145,9 @@ sealed partial class OdfWords
 
             // The distances above and below: Word's tables have none of their own.
             var (above, below) = nested ? (0, 0) : (OdfUnits.Points(look[Fo("margin-top")]) ?? 0, OdfUnits.Points(look[Fo("margin-bottom")]) ?? 0);
-            if (Result.LastOrDefault() is { } last && last.Name == W + "tbl")
+            if (words.document.Ours && under + above < 0.05 && Result.LastOrDefault()?.Name == W + "tbl")
+                broken = false;
+            else if (Result.LastOrDefault() is { } last && last.Name == W + "tbl")
                 Result.Add(Tiny(Math.Max(1, words.Sums ? under + above : Math.Max(under, above))));
             else if (above > 0.05 && Result.LastOrDefault() is { } before && before.Name == W + "p" && any && before.Annotation<Room>() is { } room)
             {
@@ -154,6 +162,20 @@ sealed partial class OdfWords
             any = true;
             if (place.Flows && look[Fo("break-after")] is "page" or "column")
                 breaks = look[Fo("break-after")];
+        }
+
+        /// <summary>Before Word 2013 the text of a table's first cell stands where the table is to stand, not its edge: how far that is within it goes on top.</summary>
+        static void Older(XElement table)
+        {
+            var (properties, cell) = (table.Element(W + "tblPr")!, table.Element(W + "tr")?.Element(W + "tc")?.Element(W + "tcPr"));
+            static double Said(XElement? e, string name) => OdfUnits.Number((string?)e?.Attribute(W + name)) ?? 0;
+            var (line, margin) = (Said(cell?.Element(W + "tcBorders")?.Element(W + "left"), "sz") / 8, Said(cell?.Element(W + "tcMar")?.Element(W + "left"), "w") / 20);
+            var gap = Said(properties.Element(W + "tblCellSpacing"), "w") / 20;
+            var within = gap > 0 ? 2 * gap + line / 2 + margin : line / 2 + Math.Max(margin, line / 2);
+            if (properties.Element(W + "tblpPr")?.Attribute(W + "tblpX") is { } across)
+                across.Value = Twips(Said(across.Parent, "tblpX") / 20 + within);
+            else if (properties.Element(W + "tblInd")?.Attribute(W + "w") is { } indent)
+                indent.Value = Twips(Said(indent.Parent, "w") / 20 + within);
         }
 
         XElement? Row(XElement row, bool header, Place place, long[] edges, Reaching?[] reaching, string? ground, bool broken)
@@ -193,7 +215,7 @@ sealed partial class OdfWords
                 copy.Element(W + "vMerge")!.ReplaceWith(new XElement(W + "vMerge"));
                 return new XElement(W + "tc", copy, new XElement(W + "p", new XElement(W + "pPr", new XElement(W + "spacing", new XAttribute(W + "before", 0), new XAttribute(W + "after", 0), new XAttribute(W + "line", 20), new XAttribute(W + "lineRule", "exact")))));
             }
-            var (c, i) = (0, 0);
+            var (c, i, skipped) = (0, 0, 0);
             void Eat(int count)
             {
                 for (; count > 0 && i < cells.Count && Covered(cells[i]); count--)
@@ -209,6 +231,14 @@ sealed partial class OdfWords
                     continue;
                 }
                 var cell = cells[i++];
+                if (words.document.Ours && cell.Attribute(W + "gridAfter") != null)
+                    break;
+                if (words.document.Ours && cell.Attribute(W + "gridBefore") != null && !result.HasElements)
+                {
+                    c++;
+                    skipped = c;
+                    continue;
+                }
                 var hidden = Covered(cell);
                 var span = hidden ? 1 : Math.Clamp(OdfUnits.Whole((string?)cell.Attribute(OdfNs.Table + "number-columns-spanned")) ?? 1, 1, columns - c);
                 var down = hidden ? 1 : Math.Clamp(OdfUnits.Whole((string?)cell.Attribute(OdfNs.Table + "number-rows-spanned")) ?? 1, 1, 10_000);
@@ -222,6 +252,8 @@ sealed partial class OdfWords
             }
             if (!result.HasElements)
                 return null;
+            if (skipped > 0)
+                properties.AddFirst(new XElement(W + "gridBefore", Val(skipped.ToString(CultureInfo.InvariantCulture))), new XElement(W + "wBefore", new XAttribute(W + "w", edges[skipped]), new XAttribute(W + "type", "dxa")));
             if (c < columns)
                 properties.AddFirst(new XElement(W + "gridAfter", Val((columns - c).ToString(CultureInfo.InvariantCulture))), new XElement(W + "wAfter", new XAttribute(W + "w", edges[^1] - edges[c]), new XAttribute(W + "type", "dxa")));
             // A row nobody is to see any of is not there.

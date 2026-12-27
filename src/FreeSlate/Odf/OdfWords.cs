@@ -29,6 +29,8 @@ sealed partial class OdfWords
     {
         (this.document, styles, byOffice) = (document, document.Styles, document.ByOffice);
         tabsFromIndent = !byOffice && document.Setting("TabsRelativeToIndent") != "false";
+        compatibility = document.Ours ? document.Setting(Compatibility)?.Split(' ', StringSplitOptions.RemoveEmptyEntries).Where(w => char.IsAsciiLetter(w[0]) && w.All(c => char.IsAsciiLetterOrDigit(c) || c is '=' or '-' or '.')).ToArray() ?? [] : [];
+        older = compatibility.FirstOrDefault(w => w.StartsWith("compatibilityMode=", StringComparison.Ordinal)) is { } mode && OdfUnits.Whole(mode[18..]) is < 15;
         shapes = OdfPresentation.Within(document, parts);
         var first = styles.MasterPages.FirstOrDefault(m => (string?)m.Attribute(Style("name")) == "Standard") ?? styles.MasterPages.FirstOrDefault();
         backwards = PageLook(first)[Style("writing-mode")] is "rl-tb" or "rl";
@@ -110,7 +112,7 @@ sealed partial class OdfWords
     // Styles.
 
     /// <summary>The names OpenOffice's own styles have in Word.</summary>
-    static readonly Dictionary<string, string> Usual = new(StringComparer.OrdinalIgnoreCase)
+    internal static readonly Dictionary<string, string> Usual = new(StringComparer.OrdinalIgnoreCase)
     {
         ["Standard"] = "Normal", ["Default Paragraph Style"] = "Normal", ["Default Style"] = "Normal", ["Text body"] = "Body Text", ["Title"] = "Title", ["Subtitle"] = "Subtitle", ["Header"] = "header", ["Footer"] = "footer",
         ["Caption"] = "caption", ["Footnote"] = "footnote text", ["Endnote"] = "endnote text", ["Contents Heading"] = "TOC Heading", ["Index Heading"] = "index heading", ["List"] = "List", ["Signature"] = "Signature",
@@ -118,7 +120,7 @@ sealed partial class OdfWords
         ["Illustration Index 1"] = "table of figures", ["Bibliography 1"] = "Bibliography", ["Table of Authorities"] = "table of authorities",
     };
 
-    static readonly Dictionary<string, string> UsualLetters = new(StringComparer.OrdinalIgnoreCase)
+    internal static readonly Dictionary<string, string> UsualLetters = new(StringComparer.OrdinalIgnoreCase)
     {
         ["Internet link"] = "Hyperlink", ["Visited Internet Link"] = "FollowedHyperlink", ["Footnote anchor"] = "footnote reference", ["Endnote anchor"] = "endnote reference", ["Page Number"] = "page number",
         ["Emphasis"] = "Emphasis", ["Strong Emphasis"] = "Strong", ["Line numbering"] = "line number", ["Placeholder"] = "Placeholder Text", ["Citation"] = "HTML Cite", ["Source Text"] = "HTML Code",
@@ -194,7 +196,8 @@ sealed partial class OdfWords
         return display.Length > 0 ? display : style.Name;
     }
 
-    static int? Outlined(OdfStyle? style) => OdfUnits.Whole(style?.Attribute(Style("default-outline-level"))) is >= 1 and <= 10 and var level ? level : null;
+    /// <summary>The level of the headings a style is for, 10 for one that says it is for none.</summary>
+    static int? Outlined(OdfStyle? style) => style?.Attribute(Style("default-outline-level")) is not { } said ? null : said.Length == 0 ? 10 : OdfUnits.Whole(said) is >= 1 and <= 10 and var level ? level : null;
 
     void ReadStyles()
     {
@@ -211,7 +214,7 @@ sealed partial class OdfWords
         Named Lines(OdfStyle? style)
         {
             var (p, t) = style != null ? (styles.Look(style, "paragraph"), styles.Look(style, "text")) : (styles.DefaultLook("paragraph", "paragraph"), styles.DefaultLook("paragraph", "text"));
-            var name = Sole(style != null ? Called(style, Outlined(style), Usual) : "Normal");
+            var name = Sole(style != null ? Called(style, Outlined(style) is <= 9 and var level ? level : null, Usual) : "Normal");
             return new Named { Id = Id(name), Name = name, Source = style, Paragraph = p, Text = t, Lines = Paragraph(p, t), Letters = Letters(t), Outline = Outlined(style) };
         }
         // The style of paragraphs that name none goes first: no other may take its name.
@@ -324,8 +327,15 @@ sealed partial class OdfWords
                 continue;
             if (!known.TryGetValue(font.Family, out var entry))
             {
-                known[font.Family] = entry = new XElement(W + "font", new XAttribute(W + "name", font.Family), Said("charset", font.Charset == "x-symbol" ? "02" : "00"),
-                    Said("family", font.Generic is "roman" or "swiss" or "modern" or "script" or "decorative" ? font.Generic : "auto"), Said("pitch", font.Pitch is "fixed" or "variable" ? font.Pitch : "default"));
+                string? Own(string name) => document.Ours ? (string?)font.Element.Attribute(W + name) : null;
+                // A font nothing was known of stays one.
+                if (document.Ours && font is { Generic: null, Pitch: null, Charset: null } && !font.Element.HasElements && Own("charset") == null)
+                    continue;
+                var panose = ((string?)font.Element.Attribute(OdfNs.Svg + "panose-1"))?.Split(' ', StringSplitOptions.RemoveEmptyEntries).Select(n => byte.TryParse(n, NumberStyles.Integer, CultureInfo.InvariantCulture, out var b) ? b : (byte)0).ToArray();
+                known[font.Family] = entry = new XElement(W + "font", new XAttribute(W + "name", font.Family), Own("altName") is { } other ? Said("altName", other) : null,
+                    panose is { Length: 10 } ? Said("panose1", Convert.ToHexString(panose)) : null, Said("charset", Own("charset") ?? (font.Charset == "x-symbol" ? "02" : "00")),
+                    Said("family", font.Generic is "roman" or "swiss" or "modern" or "script" or "decorative" ? font.Generic : "auto"), Said("pitch", font.Pitch is "fixed" or "variable" ? font.Pitch : "default"),
+                    (Own("usb0") ?? Own("csb0")) != null ? new XElement(W + "sig", new[] { "usb0", "usb1", "usb2", "usb3", "csb0", "csb1" }.Select(n => new XAttribute(W + n, Own(n) ?? "00000000"))) : null);
                 root.Add(entry);
             }
             foreach (var uri in font.Element.Descendants(OdfNs.Svg + "font-face-uri"))
@@ -349,6 +359,24 @@ sealed partial class OdfWords
         parts.Relate(Main, "fontTable", Table);
         parts.Add(Table, Kind + "fontTable+xml", root);
     }
+
+    /// <summary>The setting that keeps how Word lays a document out for this engine's own reading.</summary>
+    internal const string Compatibility = "WordCompatibility";
+
+    /// <summary>What a document of Word that is read from OpenDocument says of it.</summary>
+    internal static readonly string[] UsualCompatibility =
+    [
+        "compatibilityMode=15", "overrideTableStyleFontSizeAndJustification=1", "enableOpenTypeFeatures=1", "doNotFlipMirrorIndents=1", "differentiateMultirowTableHeaders=1", "useWord2013TrackBottomHyphenation=0",
+    ];
+
+    readonly string[] compatibility;
+
+    /// <summary>Whether Word lays the document out as it did before Word 2013.</summary>
+    readonly bool older;
+
+    /// <summary>Whether anything in the document may be hyphenated.</summary>
+    bool Hyphenating => hyphenating ??= document.Roots.Any(p => p.Descendants(Style("text-properties")).Any(t => (string?)t.Attribute(Fo("hyphenate")) == "true"));
+    bool? hyphenating;
 
     /// <summary>Whether the distance below a paragraph and the one above the next add up; else the wider of the two counts.</summary>
     bool Sums => !byOffice && document.Setting("AddParaTableSpacing") != "false";
@@ -380,12 +408,22 @@ sealed partial class OdfWords
         if (NoteSettings("endnote") is { } endnotes)
             root.Add(endnotes);
         var compat = new XElement(W + "compat");
-        if (Sums)
-            compat.Add(new XElement(W + "doNotUseHTMLParagraphAutoSpacing"));
-        if (document.Setting("DoNotJustifyLinesWithManualBreak") == "true")
-            compat.Add(new XElement(W + "doNotExpandShiftReturn"));
-        foreach (var (name, value) in new[] { ("compatibilityMode", "15"), ("overrideTableStyleFontSizeAndJustification", "1"), ("enableOpenTypeFeatures", byOffice ? "0" : "1"), ("doNotFlipMirrorIndents", "1"), ("differentiateMultirowTableHeaders", "1") })
-            compat.Add(new XElement(W + "compatSetting", new XAttribute(W + "name", name), new XAttribute(W + "uri", "http://schemas.microsoft.com/office/word"), Val(value)));
+        XElement Set(string name, string value) => new(W + "compatSetting", new XAttribute(W + "name", name), new XAttribute(W + "uri", "http://schemas.microsoft.com/office/word"), Val(value));
+        if (compatibility.Length > 0)
+        {
+            // The words of the document this file was made of.
+            foreach (var word in compatibility)
+                compat.Add(word.Split('=', 2) is [var name, var value] ? Set(name, value) : new XElement(W + word));
+        }
+        else
+        {
+            if (Sums)
+                compat.Add(new XElement(W + "doNotUseHTMLParagraphAutoSpacing"));
+            if (document.Setting("DoNotJustifyLinesWithManualBreak") == "true")
+                compat.Add(new XElement(W + "doNotExpandShiftReturn"));
+            foreach (var (name, value) in new[] { ("compatibilityMode", "15"), ("overrideTableStyleFontSizeAndJustification", "1"), ("enableOpenTypeFeatures", byOffice ? "0" : "1"), ("doNotFlipMirrorIndents", "1"), ("differentiateMultirowTableHeaders", "1") })
+                compat.Add(Set(name, value));
+        }
         root.Add(compat);
         if (variables.Count > 0)
             root.Add(new XElement(W + "docVars", variables.Select(v => new XElement(W + "docVar", new XAttribute(W + "name", v.Key), Val(v.Value)))));

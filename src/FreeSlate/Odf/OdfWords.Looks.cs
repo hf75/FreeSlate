@@ -26,6 +26,9 @@ sealed partial class OdfWords
     /// <summary>A line round or beside something, as fo:border says it: its width with all of its lines in points, its kind and color.</summary>
     internal readonly record struct Edge(double Width, string Kind, string Color, double Inner = 0, double Gap = 0, double Outer = 0)
     {
+        /// <summary>Word's own kind of line in a file of ours, and its width in eighths of a point.</summary>
+        public (string Kind, string Size)? Own { get; init; }
+
         /// <summary>The line of one side; null for none.</summary>
         /// <param name="lines">The widths of a double line: the inner one, what lies between, the outer one.</param>
         public static Edge? Of(string? border, string? lines = null)
@@ -77,14 +80,19 @@ sealed partial class OdfWords
                 _ when both => Outer > Inner * 1.5 && Inner > 0 ? "thickThin" + Between() : Inner > Outer * 1.5 && Outer > 0 ? "thinThick" + Between() : "double",
                 _ => "single",
             };
-            return new XElement(W + name, Val(said), new XAttribute(W + "sz", Whole(Math.Clamp(line * 8, 2, 96))), new XAttribute(W + "space", Whole(Math.Clamp(space ?? 0, 0, 31))),
+            return new XElement(W + name, Val(Own?.Kind ?? said), new XAttribute(W + "sz", Own?.Size ?? Whole(Math.Clamp(line * 8, 2, 96))), new XAttribute(W + "space", Whole(Math.Clamp(space ?? 0, 0, 31))),
                 new XAttribute(W + "color", Color), shadow ? new XAttribute(W + "shadow", 1) : null);
         }
 
         string Between() => Gap >= Math.Max(Inner, Outer) * 0.9 ? "LargeGap" : Gap > Math.Min(Inner, Outer) * 1.5 ? "MediumGap" : "SmallGap";
     }
 
-    static Edge? EdgeOf(OdfLook look, string side) => Edge.Of(look[Fo("border-" + side)], look[Style("border-line-width-" + side)]);
+    static Edge? EdgeOf(OdfLook look, string side)
+    {
+        var edge = Edge.Of(look[Fo("border-" + side)], look[Style("border-line-width-" + side)]);
+        return edge is { } line && look[W + ("border-" + side)]?.Split('|', 2) is [var own, var said] && said == look[Fo("border-" + side)] && own.Split(' ') is [var kind, var size] && kind.All(char.IsAsciiLetterOrDigit) && size.All(char.IsAsciiDigit)
+            ? line with { Own = (kind, size) } : edge;
+    }
 
     static double Padding(OdfLook look, string side) => Math.Max(0, OdfUnits.Points(look[Fo("padding-" + side)]) ?? 0);
 
@@ -224,9 +232,10 @@ sealed partial class OdfWords
             latin ??= "Times New Roman";
             (asian, complex) = (asian ?? latin, complex ?? latin);
         }
-        if ((latin ?? asian ?? complex) != null)
+        var hint = document.Ours ? t[W + "hint"] : null;
+        if ((latin ?? asian ?? complex ?? hint) != null)
         {
-            result.Add(new XElement(W + "rFonts", latin != null ? new XAttribute(W + "ascii", latin) : null, asian != null ? new XAttribute(W + "eastAsia", asian) : null, latin != null ? new XAttribute(W + "hAnsi", latin) : null,
+            result.Add(new XElement(W + "rFonts", hint != null ? new XAttribute(W + "hint", hint) : null, latin != null ? new XAttribute(W + "ascii", latin) : null, asian != null ? new XAttribute(W + "eastAsia", asian) : null, latin != null ? new XAttribute(W + "hAnsi", latin) : null,
                 complex != null ? new XAttribute(W + "cs", complex) : null));
         }
         var side = script == "-asian" ? script : "";
@@ -280,7 +289,7 @@ sealed partial class OdfWords
         var free = raised is { Usual: false };
         if (!partial || free && size != null)
             result.Add(Said("position", Whole(free ? raised!.Value.Rise * (size ?? 12) * 2 : 0)));
-        static string Half(double points) => Whole(Math.Clamp(points * 2, 2, 3276));
+        static string Half(double points) => Whole(Math.Clamp(points * 2, 1, 3276));
         if (Says(Scripted("font-size", side)) && (size != null || !partial))
             result.Add(Said("sz", Half((size ?? 12) * (free ? raised!.Value.Size : 1))));
         if (Says(Style("font-size-complex")))
@@ -307,7 +316,8 @@ sealed partial class OdfWords
         string? Language(string which)
         {
             var (language, country) = which.Length == 0 ? (t[Fo("language")], t[Fo("country")]) : (t[Style("language" + which)], t[Style("country" + which)]);
-            return language is null ? null : language is "none" or "zxx" ? "x-none" : country is { Length: > 0 } and not "none" ? language + "-" + country : language;
+            var written = which.Length == 0 ? t[Fo("script")] : t[Style("script" + which)];
+            return language is null ? null : language is "none" or "zxx" ? "x-none" : language + (written is { Length: 4 } ? "-" + written : "") + (country is { Length: > 0 } and not "none" ? "-" + country : "");
         }
         var (own, east, right) = (Language(""), Language("-asian"), Language("-complex"));
         if ((own ?? east ?? right) != null)
@@ -319,6 +329,15 @@ sealed partial class OdfWords
                 combined == "lines" && (open ?? close) is { Length: > 0 } ? new XAttribute(W + "combineBrackets", open switch { "[" => "square", "<" => "angle", "{" => "curly", _ => "round" }) : null,
                 combined != "lines" ? new XAttribute(W + "vertCompress", 1) : null));
         }
+        // The looks of Word's newer letters stand in our own files in its words.
+        if (document.Ours)
+        {
+            foreach (var word in t.Children.Where(c => c.Name.Namespace == Docx.Wml.W14))
+            {
+                result.Elements(word.Name).Remove();
+                result.Add(new XElement(word));
+            }
+        }
         return result;
     }
 
@@ -326,7 +345,8 @@ sealed partial class OdfWords
     {
         var elements = properties.Elements().ToList();
         properties.RemoveNodes();
-        properties.Add(elements.OrderBy(e => Array.IndexOf(order, e.Name.LocalName)));
+        // What Word 2010 brought stands behind all else.
+        properties.Add(elements.OrderBy(e => e.Name.Namespace == Docx.Wml.W14 ? order.Length : Array.IndexOf(order, e.Name.LocalName)));
     }
 
     /// <summary>What a character style makes of the letters of a paragraph's style, as Word reckons it.</summary>
@@ -400,6 +420,9 @@ sealed partial class OdfWords
     static XElement Indent((double Left, double Right, double First) indents) => new(W + "ind", new XAttribute(W + "left", Twips(indents.Left)), new XAttribute(W + "right", Twips(indents.Right)),
         indents.First < 0 ? new XAttribute(W + "hanging", Twips(-indents.First)) : new XAttribute(W + "firstLine", Twips(indents.First)));
 
+    /// <summary>What stands above a paragraph, in points; in our own files what it has beyond that where a page begins with it.</summary>
+    double Above(OdfLook p) => document.Ours && OdfUnits.Whole(p[W + "before"]) is { } own ? own / 20.0 : OdfUnits.Points(p[Fo("margin-top")]) ?? 0;
+
     /// <summary>A look's properties of paragraphs as Word's, every one said.</summary>
     /// <param name="indents">The indents to take in place of the look's own: those of a paragraph in a list.</param>
     XElement Paragraph(OdfLook p, OdfLook t, (double Left, double Right, double First)? indents = null)
@@ -430,7 +453,8 @@ sealed partial class OdfWords
                 new XAttribute(W + "pos", Twips(position + (tabsFromIndent ? left : 0)))));
         }
         result.Add(tabs);
-        result.Add(Flag("suppressAutoHyphens", !byOffice && t[Fo("hyphenate")] != "true"));
+        if (byOffice || Hyphenating)
+            result.Add(Flag("suppressAutoHyphens", !byOffice && t[Fo("hyphenate")] != "true"));
         result.Add(Flag("kinsoku", p[Style("line-break")] != "normal"));
         result.Add(Flag("overflowPunct", p[Style("punctuation-wrap")] != "simple"));
         var spaced = p[Style("text-autospace")] != "none";
@@ -439,8 +463,13 @@ sealed partial class OdfWords
         result.Add(Flag("bidi", rtl));
         result.Add(Flag("snapToGrid", p[Style("snap-to-layout-grid")] != "false"));
 
-        var spacing = new XElement(W + "spacing", new XAttribute(W + "before", Twips(Math.Clamp(OdfUnits.Points(p[Fo("margin-top")]) ?? 0, 0, 1584))),
+        var spacing = new XElement(W + "spacing", new XAttribute(W + "before", Twips(Math.Clamp(Above(p), 0, 1584))),
             new XAttribute(W + "after", Twips(Math.Clamp(OdfUnits.Points(p[Fo("margin-bottom")]) ?? 0, 0, 1584))));
+        foreach (var name in document.Ours ? new[] { "beforeAutospacing", "afterAutospacing" } : [])
+        {
+            if (p[W + name] is ("0" or "1") and var own)
+                spacing.Add(new XAttribute(W + name, own));
+        }
         var (height, least) = (p[Fo("line-height")], OdfUnits.Points(p[Style("line-height-at-least")]));
         var (line, rule) = OdfUnits.Percent(height) is { } share ? (share * 240, "auto") : OdfUnits.Points(height) is > 0 and var exact ? (exact * 20, "exact") : least is > 0 ? (least.Value * 20, "atLeast")
             : OdfUnits.Points(p[Style("line-spacing")]) is > 0 and var lead ? (240 * (1 + lead / (1.17 * (OdfUnits.Points(t[Fo("font-size")]) ?? 12))), "auto") : (240, "auto");

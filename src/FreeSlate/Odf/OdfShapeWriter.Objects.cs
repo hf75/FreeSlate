@@ -160,12 +160,12 @@ sealed partial class OdfShapeWriter
         geometry.Add(new XAttribute(Draw("text-path"), "true"), new XAttribute(Draw("text-path-mode"), TextWarp.FollowsPaths(bent.Definition) ? "path" : "shape"),
             new XAttribute(Draw("text-path-scale"), TextWarp.FollowsPaths(bent.Definition) ? "shape" : "path"), new XAttribute(Draw("text-path-same-letter-heights"), "false"), new XElement(warp));
         OdfSolidWriter.Deepen(geometry, words.Element("scene3d"), words.Element("sp3d"), sheet.Slide.Colors);
-        var lettered = new XElement(Draw("custom-shape"), Styled(shape, empty: false, properties, Direction(words)), Place(look.Box, look.Turn), text.Paragraphs(words), geometry);
+        XElement Lettered() => new(Draw("custom-shape"), Styled(shape, empty: false, properties, Direction(words)), Place(look.Box, look.Turn), text.Paragraphs(words), geometry);
         if (look.Fill is NoFill && look.Outline is not { Visible: true })
-            return Named(lettered, shape, first: true);
+            return Named(Lettered(), shape, first: true);
         // The shape itself stands behind its letters.
-        return Named(new XElement(Draw("g"), new XElement(Draw("custom-shape"), new XAttribute(Draw("style-name"), output.Styles.Style("graphic", new XElement(OdfNs.Style + "graphic-properties",
-            paint.Fill(look.Fill, width, height, look.Turn, look.Mirrored), paint.Line(look.Outline, ends: false)))), Place(look.Box, look.Turn), OdfGeometryWriter.Write(look)), lettered), shape, first: true);
+        return Together(shape, () => [new XElement(Draw("custom-shape"), new XAttribute(Draw("style-name"), output.Styles.Style("graphic", new XElement(OdfNs.Style + "graphic-properties",
+            paint.Fill(look.Fill, width, height, look.Turn, look.Mirrored), paint.Line(look.Outline, ends: false)))), Place(look.Box, look.Turn), OdfGeometryWriter.Write(look)), Lettered()])!;
     }
 
     /// <summary>What stands in a frame: a table, a chart, a diagram, another document; of anything else a picture.</summary>
@@ -180,8 +180,8 @@ sealed partial class OdfShapeWriter
         if (sheet.Renderer.DiagramOf(frame, sheet.Part) is var (group, drawing))
         {
             // The shapes of a diagram count for themselves: nobody calls them.
-            var children = Within(sheet with { Part = drawing, Held = false, Prefix = null, Classes = false }, () => Shapes(SlideRenderer.Members(group), sheet.Renderer.Inside(group, drawing, placement)));
-            return children.Count > 0 ? [Named(new XElement(Draw("g"), children), frame, first: true)] : [];
+            return Together(frame, () => Within(sheet with { Part = drawing, Held = false, Prefix = null, Classes = false }, () => Shapes(SlideRenderer.Members(group), sheet.Renderer.Inside(group, drawing, placement)))) is { } diagram
+                ? [diagram] : [];
         }
         if (data.Element(Ns.P + "oleObj") is { } ole)
             return Object(frame, ole, box, placement) is { } held ? [held] : [];
@@ -221,7 +221,7 @@ sealed partial class OdfShapeWriter
     }
 
     /// <summary>A document within the package as an object of the new one; null for one that cannot be read.</summary>
-    XElement? Embedded(string part, string program)
+    public XElement? Embedded(string part, string program)
     {
         var bytes = context.Package.ReadBytes(part);
         try

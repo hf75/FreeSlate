@@ -28,7 +28,7 @@ sealed partial class OdfWords
         public XElement?[] Indents { get; } = new XElement?[9];
     }
 
-    readonly Dictionary<(XElement List, double Size), Numbering> numberings = [];
+    readonly Dictionary<(XElement List, double Size, bool Hangs), Numbering> numberings = [];
     readonly List<XElement> abstracts = [], instances = [], pictureBullets = [];
 
     static ListLevel? LevelOf(XElement? list, int level) => list?.Elements().FirstOrDefault(l => OdfUnits.Whole((string?)l.Attribute(Text("level"))) == level
@@ -39,9 +39,10 @@ sealed partial class OdfWords
         || (string?)l.Attribute(Text("style-name")) is { } named && styles.Chain(styles.Find("text", named)).Any(s => OdfUnits.IsPercent((string?)s.Element.Element(Style("text-properties"))?.Attribute(Fo("font-size")))));
 
     /// <summary>The numbering of a list style, for paragraphs whose letters have a size.</summary>
-    Numbering NumberingOf(XElement list, double size)
+    /// <param name="hangs">Whether the text of the paragraphs begins where their indent is, however little room the list says its labels have: in drawn shapes.</param>
+    Numbering NumberingOf(XElement list, double size, bool hangs = false)
     {
-        var key = (list, Relative(list) ? Math.Round(size, 1) : 0);
+        var key = (list, Relative(list) ? Math.Round(size, 1) : 0, hangs);
         if (numberings.TryGetValue(key, out var known))
             return known;
         var result = Made(new XElement(W + "abstractNum"), [.. Enumerable.Range(1, 9).Select(l => LevelOf(list, l))]);
@@ -49,6 +50,11 @@ sealed partial class OdfWords
             result.Counts[i] = result.Levels[i]?.Element is { } element && element.Name.LocalName is "list-level-style-number" or "outline-level-style" && FormatOf((string?)element.Attribute(Style("num-format"))).Format != "none";
         for (var i = 0; i < 9; i++)
             result.Element.Add(LevelMarkup(result, i, size));
+        if (hangs)
+        {
+            foreach (var follows in result.Element.Elements(W + "lvl").Where(l => (string?)l.Element(W + "lvlText")?.Attribute(W + "val") is { Length: > 0 }).Elements(W + "suff"))
+                follows.SetAttributeValue(W + "val", "tab");
+        }
         return numberings[key] = result;
     }
 
@@ -202,7 +208,7 @@ sealed partial class OdfWords
             new XElement(Opc.MarkupCompatibility.Mc + "Fallback", Said("numFmt", "decimal"))));
 
         var (left, hanging, side, after) = Stand(level);
-        result.Add(Said("suff", text.Length == 0 && picture == null ? "nothing" : after));
+        result.Add(Said("suff", text.Length == 0 && picture == null && !document.Ours ? "nothing" : after));
         result.Add(new XElement(W + "lvlText", Val(text)));
         if (picture != null)
             result.Add(Said("lvlPicBulletId", picture));
@@ -347,7 +353,7 @@ sealed partial class OdfWords
     /// <summary>Whether what a paragraph's styles say of an indent stands over what the level of its list says.</summary>
     bool Owns(OdfStyle? style, string property)
     {
-        static bool InList(OdfStyle step) => step.Attribute(Style("list-style-name")) is { Length: > 0 } || Outlined(step) != null;
+        static bool InList(OdfStyle step) => step.Attribute(Style("list-style-name")) is { Length: > 0 } || Outlined(step) is <= 9;
         static bool Says(OdfStyle step, string property) => step.Element.Element(Style("paragraph-properties")) is { } said && (said.Attribute(Fo(property)) != null || property.StartsWith("margin", StringComparison.Ordinal) && said.Attribute(Fo("margin")) != null);
         var chain = styles.Chain(style).ToList();
         // A list the text itself puts the paragraph in stands over all but what the paragraph says for itself.

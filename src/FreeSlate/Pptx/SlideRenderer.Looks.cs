@@ -47,6 +47,9 @@ public sealed partial class SlideRenderer
     /// <summary>Whether a shape holds no text at all.</summary>
     internal static bool Empty(XElement shape) => !shape.Descendants().Any(e => e.Name == Ns.A + "t" && e.Value.Length > 0 || e.Name == Ns.A + "fld" || e.Name == Equations.Equation.A14 + "m");
 
+    /// <summary>The slide it draws.</summary>
+    internal SlideContext Page => slide;
+
     /// <summary>A shape's name, number and description (p:cNvPr).</summary>
     internal static XElement? Identity(XElement shape) => NonVisual(shape);
 

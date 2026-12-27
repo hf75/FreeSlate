@@ -361,7 +361,7 @@ sealed partial class OdfPresentation
                     if (!custom.TextPath)
                     {
                         geometry = custom.Drawn();
-                        if ((string?)geometry.Attribute("prst") != null)
+                        if ((string?)geometry.Attribute("prst") != null || custom.TextBox() != null && custom.HasOriginal)
                         {
                             var box = custom.TextBox();
                             if (custom.Mirrored && box is var (l, t, r, b))
@@ -433,7 +433,7 @@ sealed partial class OdfPresentation
     /// <summary>How far the text's box of DrawingML's preset stands off the one the file means, which the insets make up for.</summary>
     static (double Left, double Top, double Right, double Bottom) Moved(XElement geometry, (double Left, double Top, double Right, double Bottom)? wanted, OdfPlace place)
     {
-        if (place.Width <= 0 || place.Height <= 0 || PresetGeometries.Get((string?)geometry.Attribute("prst") ?? "") is not { } preset)
+        if (place.Width <= 0 || place.Height <= 0 || (geometry.Name.LocalName == "custGeom" ? GeometryDefinition.Parse(geometry) : PresetGeometries.Get((string?)geometry.Attribute("prst") ?? "")) is not { } preset)
             return default;
         var values = geometry.Element(A + "avLst")?.Elements(A + "gd").Select(g => new Guide((string)g.Attribute("name")!, (string)g.Attribute("fmla")!));
         var drawn = GeometryEvaluator.Evaluate(preset, OdfUnits.Emu(place.Width), OdfUnits.Emu(place.Height), values);

@@ -169,7 +169,7 @@ sealed class OdfTextWriter(OdfOutput output)
     }
 
     /// <summary>A font's name for a side of the letters, and that its signs are its own where they are.</summary>
-    static IEnumerable<XAttribute> Family(string font, string side, bool own = false)
+    internal static IEnumerable<XAttribute> Family(string font, string side, bool own = false)
     {
         yield return new XAttribute(side.Length == 0 ? Fo("font-family") : Style("font-family" + side), font.Contains(' ', StringComparison.Ordinal) || font.Any(c => !char.IsAsciiLetterOrDigit(c)) ? "'" + font.Replace("'", "", StringComparison.Ordinal) + "'" : font);
         if (own || font is "Symbol" or "Webdings" || font.StartsWith("Wingdings", StringComparison.Ordinal))

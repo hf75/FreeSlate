@@ -81,6 +81,9 @@ sealed class OdfCustomShape
         }
     }
 
+    /// <summary>Whether it is drawn as its file says it in DrawingML.</summary>
+    public bool HasOriginal => Original != null;
+
     /// <summary>Whether that shape is mirrored from left to right, as the path already is.</summary>
     public bool Mirrored => geometry.Element(Ns.A + "xfrm").Bool("flipH") == true && Original != null;
 
