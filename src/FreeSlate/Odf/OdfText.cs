@@ -113,7 +113,7 @@ sealed class OdfText(OdfDocument document, OfficeParts parts, Func<string, strin
     {
         var rtl = paragraph[Style("writing-mode")] is "rl-tb" or "rl";
         var (left, first) = (OdfUnits.Points(paragraph[Fo("margin-left")]) ?? 0, OdfUnits.Points(paragraph[Fo("text-indent")]) ?? 0);
-        var (own, listed) = (first, 0.0);
+        var own = first;
         if (level != null)
         {
             if (level.Margin is { } margin)
@@ -125,17 +125,14 @@ sealed class OdfText(OdfDocument document, OfficeParts parts, Func<string, strin
             }
             // Office writes the places both ways, and old files say them in the paragraph's style once more: they count once.
             else if (!byOffice && !(Math.Abs(left - level.Space - level.Width) < 0.3 && Math.Abs(first + level.Width) < 0.3 && left > 0.3))
-            {
                 (left, first) = (left + level.Space + level.Width, first - level.Width);
-                listed = level.Space + level.Width;
-            }
             if (!labelled && !byOffice)
                 first = own;
             else if (!labelled || Faint(level))
                 first = 0;
         }
         // The first line cannot begin before the text's box; the numbers PowerPoint writes are its own.
-        if (left + first < 0 && !byOffice)
+        if (left + first < 0 && !byOffice && !document.Ours)
             first = -left;
         var result = new XElement(name, new XAttribute("marL", OdfUnits.Emu(Math.Max(0, left))), new XAttribute("marR", OdfUnits.Emu(Math.Max(0, OdfUnits.Points(paragraph[Fo("margin-right")]) ?? 0))),
             new XAttribute("indent", OdfUnits.Emu(first)),
@@ -154,6 +151,8 @@ sealed class OdfText(OdfDocument document, OfficeParts parts, Func<string, strin
             result.Add(new XAttribute("fontAlgn", align));
         if (paragraph[Style("punctuation-wrap")] is { } hanging)
             result.Add(new XAttribute("hangingPunct", hanging == "hanging" ? 1 : 0));
+        if (paragraph[Style("line-break")] == "normal")
+            result.Add(new XAttribute("eaLnBrk", 0));
 
         XElement Spacing(string which, string? value) => new(A + which, OdfUnits.Percent(value) is { } share
             ? new XElement(A + "spcPct", new XAttribute("val", Whole(share * 100000))) : new XElement(A + "spcPts", new XAttribute("val", Whole(Math.Clamp(OdfUnits.Points(value) ?? 0, 0, 1584) * 100))));
@@ -170,7 +169,8 @@ sealed class OdfText(OdfDocument document, OfficeParts parts, Func<string, strin
         var stops = paragraph.Child(Style("tab-stops"))?.Elements(Style("tab-stop")).ToList();
         if (stops is { Count: > 0 })
         {
-            result.Add(new XElement(A + "tabLst", stops.Take(32).Select(s => new XElement(A + "tab", new XAttribute("pos", OdfUnits.Emu((OdfUnits.Points((string?)s.Attribute(Style("position"))) ?? 0) + listed)),
+            // They are counted from the indent.
+            result.Add(new XElement(A + "tabLst", stops.Take(32).Select(s => new XElement(A + "tab", new XAttribute("pos", OdfUnits.Emu(Math.Max(0, (OdfUnits.Points((string?)s.Attribute(Style("position"))) ?? 0) + Math.Max(0, left)))),
                 new XAttribute("algn", (string?)s.Attribute(Style("type")) switch { "center" => "ctr", "right" => "r", "char" => "dec", _ => "l" })))));
         }
         return result;

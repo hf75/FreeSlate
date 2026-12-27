@@ -126,6 +126,9 @@ sealed partial class OdfPresentation
         /// <summary>The paragraphs that have a name of their own, for effects on them.</summary>
         public Dictionary<string, (uint Shape, int Paragraph)> Paragraphs { get; } = new(StringComparer.Ordinal);
 
+        /// <summary>The films and sounds on the page that run in circles or without a sound.</summary>
+        public List<OdfTimeline.Medium> Media { get; } = [];
+
         public uint Next() => Within?.Next() ?? ++last;
 
         /// <summary>The number of a shape by its name, which is kept for it where it comes later.</summary>
@@ -196,7 +199,7 @@ sealed partial class OdfPresentation
             if (fits.Count > 0)
                 wanting.Add((slide, fits));
         }
-        if (document.ByOffice || wanting.Count == 0)
+        if (document.ByOffice || document.Ours || wanting.Count == 0)
             return false;
         using var package = OpcPackage.Open(made);
         var context = new PresentationContext(package);
@@ -258,7 +261,7 @@ sealed partial class OdfPresentation
             if (OfficeLayout().Match(name) is { Success: true } known && byNumber.TryGetValue(known.Groups[1].Value, out var group))
             {
                 var type = known.Groups[3].Value;
-                AddLayout(group, name, page, type is "cust" ? null : type, known.Groups[4].Value.Replace('-', ' '));
+                AddLayout(group, name, page, type is "cust" ? null : type, document.Ours && (string?)page.Attribute(OdfNs.Style + "display-name") is { Length: > 0 } called ? called : known.Groups[4].Value.Replace('-', ' '));
                 continue;
             }
             var number = (masters.Count + 1).ToString(CultureInfo.InvariantCulture);

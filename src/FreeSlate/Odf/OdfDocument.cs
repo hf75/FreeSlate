@@ -34,6 +34,12 @@ sealed class OdfDocument
     /// <summary>Whether PowerPoint, Word or Excel wrote the file: some things they write otherwise than the standard means them.</summary>
     public bool ByOffice => Generator.StartsWith("MicrosoftOffice", StringComparison.Ordinal);
 
+    /// <summary>
+    /// Whether this engine wrote it. What such a file says means the same as in any other; only what other programs leave open
+    /// is known here: that the numbers are Office's own, and how it mixes the colors of a gradient.
+    /// </summary>
+    public bool Ours => Generator.StartsWith(OdfOutput.Generator, StringComparison.Ordinal);
+
     public OdfPackage? Package => package;
 
     OdfDocument(OdfPackage? package, string folder, XElement content, XElement? styles, XElement? meta, XElement? settings, OdfKind kind)

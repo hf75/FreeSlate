@@ -60,6 +60,36 @@ sealed class OdfCustomShape
     public bool FlipH => Attribute("mirror-horizontal") == "true";
     public bool FlipV => Attribute("mirror-vertical") == "true";
 
+    /// <summary>The shape as its file says it in DrawingML beside its path: by its name or its own path, with its handles; null where it does not.</summary>
+    XElement? Original
+    {
+        get
+        {
+            var said = geometry.Elements().FirstOrDefault(e => e.Name == Ns.A + "prstGeom" || e.Name == Ns.A + "custGeom");
+            if (said == null)
+                return null;
+            if (said.Name.LocalName == "prstGeom")
+                return Drawing.Geometry.PresetGeometries.Get((string?)said.Attribute("prst") ?? "") != null ? said : null;
+            try
+            {
+                return Drawing.Geometry.GeometryDefinition.Parse(said).Paths.Count > 0 ? said : null;
+            }
+            catch (Exception e) when (e is FormatException or ArgumentException or InvalidOperationException or OverflowException)
+            {
+                return null;
+            }
+        }
+    }
+
+    /// <summary>Whether that shape is mirrored from left to right, as the path already is.</summary>
+    public bool Mirrored => geometry.Element(Ns.A + "xfrm").Bool("flipH") == true && Original != null;
+
+    /// <summary>How the text is bent, as the file says it in DrawingML's words beside its own; null where it does not.</summary>
+    public XElement? Bent => geometry.Element(Ns.A + "prstTxWarp") is { } warp && (string?)warp.Attribute("prst") is { } preset && Pptx.TextWarp.Definition(preset) != null ? warp : null;
+
+    /// <summary>Whether the file says the depth of the shape in DrawingML's words beside its own.</summary>
+    public bool Told => geometry.Element(Ns.A + "scene3d") != null && geometry.Element(Ns.A + "sp3d") != null;
+
     /// <summary>Whether the text runs along the path, as Fontwork's does.</summary>
     public bool TextPath => Attribute("text-path") == "true";
 
@@ -114,7 +144,7 @@ sealed class OdfCustomShape
         "fontwork-chevron-up" => "textChevron", "fontwork-chevron-down" => "textChevronInverted", "mso-spt142" => "textRingInside", "mso-spt143" => "textRingOutside",
         "mso-spt157" => "textWave2", "mso-spt158" => "textDoubleWave1", "mso-spt159" => "textWave4", "mso-spt161" => "textDeflate", "mso-spt162" => "textInflateBottom",
         "mso-spt163" => "textDeflateBottom", "mso-spt164" => "textInflateTop", "mso-spt165" => "textDeflateTop", "mso-spt166" => "textDeflateInflate", "mso-spt167" => "textDeflateInflateDeflate",
-        "mso-spt174" => "textCanUp", "mso-spt175" => "textCanDown",
+        "mso-spt154" => "textCascadeUp", "mso-spt155" => "textCascadeDown", "mso-spt174" => "textCanUp", "mso-spt175" => "textCanDown",
         _ => Kind.StartsWith("ooxml-text", StringComparison.Ordinal) ? Kind["ooxml-".Length..] : Kind.StartsWith("text", StringComparison.Ordinal) ? Kind : "textPlain",
     };
 
@@ -143,6 +173,8 @@ sealed class OdfCustomShape
     public XElement Drawn()
     {
         XNamespace a = Ns.A;
+        if (Original is { } original)
+            return new XElement(original);
         if (Preset() is var (preset, values))
         {
             return new XElement(a + "prstGeom", new XAttribute("prst", preset),
@@ -268,6 +300,8 @@ sealed class OdfCustomShape
     /// </summary>
     public (XElement Scene, XElement Solid)? Solid(OdfLook look)
     {
+        if (Told)
+            return (geometry.Element(Ns.A + "scene3d")!, geometry.Element(Ns.A + "sp3d")!);
         if (Attribute("extrusion") != "true")
             return null;
         XNamespace a = Ns.A;

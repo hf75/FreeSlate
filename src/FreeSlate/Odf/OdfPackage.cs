@@ -177,6 +177,9 @@ sealed class OdfPackage : IDisposable
 
     public IEnumerable<string> Names => entries.Keys;
 
+    /// <summary>The folders the manifest names, those of the documents within.</summary>
+    public IEnumerable<string> Folders => types.Keys.Where(k => k.Length > 1 && k.EndsWith('/'));
+
     /// <summary>The media type the mimetype entry names, or else the manifest; null where the package says none.</summary>
     public string? MediaType => Exists(MimeName) ? Encoding.ASCII.GetString(Read(MimeName)).Trim() : types.GetValueOrDefault("/");
 

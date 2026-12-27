@@ -68,7 +68,7 @@ static class OdfEffects
 
     public static string? Attribute(string? smil) => Array.Find(attributes, a => a.Smil == smil || a.Other == smil && smil != null).Office;
 
-    public static string? Smil(string? office) => office switch { "ppt_r" or "r" => "rotate", "fill.color" => "fill-color", _ => Array.Find(attributes, a => a.Office == office).Smil };
+    public static string? Smil(string? office) => office switch { "ppt_r" or "r" => "rotate", "fill.color" => "fill-color", "fill.on" => "fill", _ => Array.Find(attributes, a => string.Equals(a.Office, office, StringComparison.OrdinalIgnoreCase)).Smil };
 
     /// <summary>The filters by which a shape appears: SMIL's kind, its subtype and whether it runs backwards, and PresentationML's.</summary>
     static readonly (string Type, string? Subtype, bool Back, string Filter)[] filters =
@@ -114,12 +114,30 @@ sealed partial class OdfTimeline(OdfDocument document, OfficeParts parts, string
     static string? Said(XElement node, XName name) => (string?)node.Attribute(name);
     XAttribute Next() => new("id", ++last);
 
+    /// <summary>A film or sound of the page.</summary>
+    /// <param name="Volume">How loud it is, in PowerPoint's thousandths of a percent.</param>
+    public sealed record Medium(uint Shape, bool Sound, bool Loops, bool Mute, int Volume);
+
+    /// <summary>The films and sounds of the page: PowerPoint plays those alone that its timing knows.</summary>
+    public IReadOnlyList<Medium> Media { get; init; } = [];
+
+    /// <summary>A loudness in decibels as PowerPoint counts it, whose usual one is the file's own.</summary>
+    public static int Volume(double decibels) => (int)Math.Clamp(Math.Round(80000 * Math.Pow(10, decibels / 20) / 5000) * 5000, 0, 100000);
+
+    /// <summary>And back, in whole decibels.</summary>
+    public static double Decibels(double volume) => volume < 1000 ? -40 : Math.Round(20 * Math.Log10(volume / 80000));
+
     /// <summary>The timing of a slide; null where nothing on the page moves.</summary>
-    public XElement? Make(XElement root)
+    public XElement? Make(XElement? root)
     {
+        root ??= new XElement(Anim + "par");
         after = root.Descendants().Where(e => e.Attribute(Pres + "master-element") != null).ToLookup(e => Said(e, Pres + "master-element")!, StringComparer.Ordinal);
         var top = new XElement(P + "cTn", Next(), new XAttribute("dur", "indefinite"), new XAttribute("restart", "never"), new XAttribute("nodeType", "tmRoot"));
         var made = root.Elements(Anim + "seq").Select(Sequence).Where(s => s != null).ToList();
+        made.AddRange(Media.Select(m => new XElement(P + (m.Sound ? "audio" : "video"), new XElement(P + "cMediaNode", new XAttribute("vol", m.Volume), m.Mute ? new XAttribute("mute", 1) : null,
+            new XElement(P + "cTn", Next(), m.Loops ? new XAttribute("repeatCount", "indefinite") : null, new XAttribute("fill", "hold"), new XAttribute("display", 0), new XElement(P + "stCondLst", new XElement(P + "cond", new XAttribute("delay", "indefinite"))),
+                m.Sound ? new XElement(P + "endCondLst", new XElement(P + "cond", new XAttribute("evt", "onStopAudio"), new XAttribute("delay", 0), new XElement(P + "tgtEl", new XElement(P + "sldTgt")))) : null),
+            new XElement(P + "tgtEl", new XElement(P + "spTgt", new XAttribute("spid", m.Shape)))))));
         if (made.Count == 0)
             return null;
         top.Add(new XElement(P + "childTnLst", made));
@@ -172,7 +190,7 @@ sealed partial class OdfTimeline(OdfDocument document, OfficeParts parts, string
             case "set":
             {
                 var name = Said(node, Smil + "attributeName");
-                return Said(node, Smil + "to") is { } to && Behavior(node, target, null, OdfEffects.Attribute(name)) is { } common ? new XElement(P + "set", common, new XElement(P + "to", Value(name == "stroke" ? to == "none" ? "false" : "true" : to, colors: name))) : null;
+                return Said(node, Smil + "to") is { } to && Behavior(node, target, null, OdfEffects.Attribute(name)) is { } common ? new XElement(P + "set", common, new XElement(P + "to", Value(name is "stroke" or "text-underline" or "charUnderline" ? to is "none" or "false" ? "false" : "true" : to, colors: name))) : null;
             }
             case "animate":
                 return Animated(node, target);
@@ -230,7 +248,7 @@ sealed partial class OdfTimeline(OdfDocument document, OfficeParts parts, string
         {
             var group = OdfUnits.Whole(Said(node, Pres + "group-id")) ?? 0;
             var moved = children.Descendants(P + "spTgt").FirstOrDefault();
-            if (moved != null && moved.Element(P + "bg") == null && (uint?)moved.Attribute("spid") is { } shape)
+            if (type != "mediacall" && moved != null && moved.Element(P + "bg") == null && (uint?)moved.Attribute("spid") is { } shape)
             {
                 // Each shape's effects are numbered in the groups they were put on it.
                 while (built.Contains((shape, group, moved.HasElements)) && !moved.HasElements)
@@ -238,7 +256,7 @@ sealed partial class OdfTimeline(OdfDocument document, OfficeParts parts, string
                 built.Add((shape, group, moved.HasElements));
                 cTn.SetAttributeValue("grpId", group);
             }
-            var end = (Said(node, OdfNs.Xml + "id") ?? Said(node, Anim + "id")) is { } name ? after[name].Select(a => After(a, target)).Where(a => a != null).ToList() : [];
+            var end = (Said(node, OdfNs.Xml + "id") ?? Said(node, Anim + "id")) is { } name ? after[name].Select(a => After(a, target, node, (int)cTn.Attribute("id")!)).Where(a => a != null).ToList() : [];
             end.AddRange(node.Elements(Anim + "audio").Select(a => Sound(a, (int)cTn.Attribute("id")!)));
             if (end.Any(e => e != null))
                 cTn.Add(new XElement(P + "subTnLst", end));
@@ -257,9 +275,10 @@ sealed partial class OdfTimeline(OdfDocument document, OfficeParts parts, string
     }
 
     /// <summary>What happens to a shape once its effect is over: it takes one color, or goes away.</summary>
-    XElement? After(XElement node, string? target)
+    XElement? After(XElement node, string? target, XElement effect, int number)
     {
         var name = Said(node, Smil + "attributeName");
+        target = Said(node, Smil + "targetElement") ?? target;
         if (Behavior(node, target, "1", name == "dim" ? "ppt_c" : OdfEffects.Attribute(name)) is not { } common || Said(node, Smil + "to") is not { } to)
             return null;
         common.SetAttributeValue("override", "childStyle");
@@ -267,7 +286,11 @@ sealed partial class OdfTimeline(OdfDocument document, OfficeParts parts, string
         cTn.Elements().Remove();
         cTn.SetAttributeValue("fill", "hold");
         cTn.SetAttributeValue("display", 0);
-        cTn.SetAttributeValue("masterRel", Said(node, Smil + "begin") is "next" or "indefinite" ? "nextClick" : "sameClick");
+        // What waits for the next click stands among what that one brings.
+        var next = Said(node, Smil + "begin") is "next" or "indefinite" || name == "dim" || node.Parent != effect.Parent;
+        cTn.SetAttributeValue("masterRel", next ? "nextClick" : "sameClick");
+        if (!next)
+            cTn.Add(new XElement(P + "stCondLst", new XElement(P + "cond", new XAttribute("evt", "end"), new XAttribute("delay", 0), new XElement(P + "tn", new XAttribute("val", number)))));
         cTn.SetAttributeValue("afterEffect", 1);
         Ordered(cTn);
         return name == "dim" ? new XElement(P + "animClr", new XAttribute("clrSpc", "rgb"), new XAttribute("dir", "cw"), common, new XElement(P + "to", Color(to))) : new XElement(P + "set", common, new XElement(P + "to", Value(to, name)));

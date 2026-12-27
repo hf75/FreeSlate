@@ -119,17 +119,24 @@ sealed partial class OdfPresentation
 
     /// <summary>A shape's place, geometry and paint (p:spPr).</summary>
     /// <param name="held">Whether it is a placeholder: what it does not have, those below it could have.</param>
-    /// <param name="solid">The scene and the body of a shape with a depth, which has no line round its front.</param>
-    XElement Properties(Sheet sheet, OdfLook look, OdfPlace place, XElement geometry, string fill, string stroke, bool held, bool ends = false, (XElement Scene, XElement Solid)? solid = null)
+    /// <param name="solid">The scene and the body of a shape with a depth.</param>
+    /// <param name="lined">Whether such a shape has a line round its front all the same.</param>
+    XElement Properties(Sheet sheet, OdfLook look, OdfPlace place, XElement geometry, string fill, string stroke, bool held, bool ends = false, (XElement Scene, XElement Solid)? solid = null, bool lined = false)
     {
         var paint = Paint(sheet);
         var result = new XElement(P + "spPr", place.Transform(), geometry);
         var filled = look[OdfNs.Loext + "fill-use-slide-background"] == "true" ? new XElement(A + "grpFill") : paint.Fill(look, place.Width, place.Height, fill);
         if (filled?.Name.LocalName == "grpFill")
-            filled = Background(sheet.Page, false, "", paint);
+        {
+            // What lies behind all shapes shows through: the shape itself says so.
+            filled = null;
+            result.AddAnnotation(new Through());
+        }
+        else if (filled != null && !document.ByOffice && (place.FlipH || place.FlipV))
+            OdfPaint.Mirror(filled, place.FlipH, place.FlipV);
         if (filled != null && (held || filled.Name.LocalName != "noFill"))
             result.Add(filled);
-        var line = solid != null && filled?.Name.LocalName is not (null or "noFill") ? null : paint.Line(look, stroke, ends);
+        var line = solid != null && !lined && filled?.Name.LocalName is not (null or "noFill") ? null : paint.Line(look, stroke, ends);
         if (line != null && (held || line.Element(A + "noFill") == null))
             result.Add(line);
         if (paint.Effects(look) is { } effects)
@@ -138,6 +145,9 @@ sealed partial class OdfPresentation
             result.Add(scene, body);
         return result;
     }
+
+    /// <summary>Marks the properties of a shape that shows the slide's background (p:sp/@useBgFill).</summary>
+    sealed record Through;
 
     /// <summary>The text of a shape with the way it stands in it (p:txBody).</summary>
     /// <param name="levels">What the text's placeholder says of its levels; null for a shape that is none.</param>
@@ -163,7 +173,7 @@ sealed partial class OdfPresentation
         if (look.Child(OdfNs.Style + "columns") is { } columns && OdfUnits.Whole((string?)columns.Attribute(OdfNs.Fo + "column-count")) is > 1 and var count)
             body.Add(new XAttribute("numCol", Math.Min(count, 16)), new XAttribute("spcCol", OdfUnits.Emu(OdfUnits.Points((string?)columns.Attribute(OdfNs.Fo + "column-gap")) ?? 0)));
         if (warped)
-            body.Add(new XElement(A + "prstTxWarp", new XAttribute("prst", custom!.Warp), new XElement(A + "avLst", custom.WarpValues().Select(v => new XElement(A + "gd", new XAttribute("name", v.Name), new XAttribute("fmla", "val " + v.Value.ToString(System.Globalization.CultureInfo.InvariantCulture)))))));
+            body.Add(custom!.Bent is { } bent ? new XElement(bent) : new XElement(A + "prstTxWarp", new XAttribute("prst", custom.Warp), new XElement(A + "avLst", custom.WarpValues().Select(v => new XElement(A + "gd", new XAttribute("name", v.Name), new XAttribute("fmla", "val " + v.Value.ToString(System.Globalization.CultureInfo.InvariantCulture)))))));
         var shrinks = look[OdfNs.Style + "shrink-to-fit"] == "true" || look[OdfNs.Draw + "fit-to-size"] == "shrink-to-fit";
         var tall = look[OdfNs.Draw + "auto-grow-height"] is { } said ? said == "true" : usual == "grow";
         if (look[OdfNs.Draw + "fit-to-size"] is "true" or "all" && !warped)
@@ -173,7 +183,8 @@ sealed partial class OdfPresentation
             shrinks = false;
         }
         var scale = OdfUnits.Percent((string?)shape.Attribute(OdfNs.Loext + "fit-to-size-font-scale") ?? look[OdfNs.Loext + "fit-to-size-font-scale"] ?? look[OdfNs.Draw + "fit-to-size-font-scale"]);
-        body.Add(shrinks ? new XElement(A + "normAutofit", scale is < 0.9995 and > 0.01 ? new XAttribute("fontScale", (long)Math.Round(scale.Value * 100000)) : null) : new XElement(A + (tall && !warped ? "spAutoFit" : "noAutofit")));
+        body.Add(shrinks ? new XElement(A + "normAutofit", scale is < 0.9995 and > 0.01 ? new XAttribute("fontScale", (long)Math.Round(scale.Value * 100000)) : null,
+            (long?)shape.Attribute(A + "lnSpcReduction") is > 0 and <= 20000 and var closer ? new XAttribute("lnSpcReduction", closer) : null) : new XElement(A + (tall && !warped ? "spAutoFit" : "noAutofit")));
         var solid = custom?.Solid(look);
         if (warped && solid is var (scene, depth))
             body.Add(scene, depth);
@@ -199,7 +210,7 @@ sealed partial class OdfPresentation
             {
                 run.Elements(A + "solidFill").Remove();
                 run.Elements(A + "ln").Remove();
-                run.AddFirst(solid == null ? paint.Line(look, "solid", ends: false) : null, paint.Fill(look, 100, 100, "solid"));
+                run.AddFirst(solid == null || custom!.Told ? paint.Line(look, "solid", ends: false) : null, paint.Fill(look, 100, 100, "solid"));
                 run.SetAttributeValue("kern", null);
             }
         }
@@ -234,6 +245,8 @@ sealed partial class OdfPresentation
     /// <summary>Remembers which shape a text's named paragraphs stand in.</summary>
     static XElement Known(XElement shape, Sheet sheet)
     {
+        if (shape.Element(P + "spPr")?.Annotation<Through>() != null)
+            shape.SetAttributeValue("useBgFill", 1);
         if ((uint?)shape.Descendants(P + "cNvPr").FirstOrDefault()?.Attribute("id") is { } id)
         {
             foreach (var (name, place) in sheet.Paragraphs.ToList())
@@ -349,7 +362,16 @@ sealed partial class OdfPresentation
                     {
                         geometry = custom.Drawn();
                         if ((string?)geometry.Attribute("prst") != null)
-                            moved = Moved(geometry, custom.TextBox(), place);
+                        {
+                            var box = custom.TextBox();
+                            if (custom.Mirrored && box is var (l, t, r, b))
+                                box = (place.Width - r, t, place.Width - l, b);
+                            moved = Moved(geometry, box, place);
+                            if (custom.Mirrored)
+                                moved = (moved.Right, moved.Top, moved.Left, moved.Bottom);
+                        }
+                        if (custom.Mirrored)
+                            place = place with { FlipH = !place.FlipH };
                     }
                 }
                 break;
@@ -392,13 +414,16 @@ sealed partial class OdfPresentation
                 (geometry, ends) = Outlined(shape, place, ref fill);
                 break;
         }
-        var properties = custom is { TextPath: true } ? Properties(sheet, Bare(look), place, geometry, fill, stroke, held: false, ends) : Properties(sheet, look, place, geometry, fill, stroke, held: false, ends, custom?.Solid(look));
+        var properties = custom is { TextPath: true } ? Properties(sheet, Bare(look), place, geometry, fill, stroke, held: false, ends) : Properties(sheet, look, place, geometry, fill, stroke, held: false, ends, custom?.Solid(look), custom is { Told: true });
         var (kind, held) = ((string?)shape.Attribute(OdfNs.Presentation + "class"), (Holder?)null);
         if (kind != null)
             held = sheet.Holds?.Invoke(kind);
+        var body = Body(shape, sheet, held?.Levels, "none", custom, moved);
+        if (sheet.Masters && held?.Levels is { } levels)
+            body.Element(A + "lstStyle")?.ReplaceWith(ListStyle(levels, BelowMaster(sheet, held)));
         return Known(new XElement(P + "sp",
-            new XElement(P + "nvSpPr", Named(shape, sheet, name, click), new XElement(P + "cNvSpPr"), new XElement(P + "nvPr", held != null ? Held(held) : null)),
-            properties, Body(shape, sheet, held?.Levels, "none", custom, moved)), sheet);
+            new XElement(P + "nvSpPr", Named(shape, sheet, name, click), new XElement(P + "cNvSpPr", held != null ? new XElement(A + "spLocks", new XAttribute("noGrp", 1)) : null), new XElement(P + "nvPr", held != null ? Held(held) : null)),
+            properties, body), sheet);
     }
 
     static readonly XElement Nothing = new(OdfNs.Style + "graphic-properties", new XAttribute(OdfNs.Draw + "fill", "none"), new XAttribute(OdfNs.Draw + "stroke", "none"));
@@ -684,6 +709,9 @@ sealed partial class OdfPresentation
         // What stands for the two in the picture's own properties.
         foreach (var wrapper in picture.Descendants(P + "media").ToList())
             wrapper.ReplaceWith(wrapper.Nodes());
+        string? Says(string name) => plugin.Elements(OdfNs.Draw + "param").Where(p => Said(p, "name") == name).Select(p => Said(p, "value")).FirstOrDefault();
+        if (media != null && (uint?)picture.Descendants(P + "cNvPr").FirstOrDefault()?.Attribute("id") is { } number)
+            sheet.Media.Add(new OdfTimeline.Medium(number, sound, Says("Loop") == "true", Says("Mute") == "true", OdfTimeline.Volume(OdfUnits.Number(Says("VolumeDB")) ?? 0)));
         return picture;
     }
 

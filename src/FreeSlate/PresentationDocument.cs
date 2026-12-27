@@ -8,6 +8,19 @@ using FreeSlate.Rendering;
 
 namespace FreeSlate;
 
+/// <summary>The kinds of files a presentation is written as.</summary>
+public enum PresentationFormat
+{
+    /// <summary>PowerPoint's own (.pptx).</summary>
+    OpenXml,
+
+    /// <summary>A presentation of OpenDocument (.odp).</summary>
+    OpenDocument,
+
+    /// <summary>A drawing of OpenDocument (.odg), whose pages show the slides.</summary>
+    OpenDocumentDrawing,
+}
+
 /// <summary>
 /// A slide of a presentation document: its id in the presentation (p:sldId/@id, which it keeps when slides move), its
 /// part, whether the slide show leaves it out, and its text bodies in the order of its XML.
@@ -36,7 +49,8 @@ public sealed record DeckText(uint Shape, (int Row, int Column)? Cell, IReadOnly
 /// these changes (see Pptx.SlideEdits); shapes placed, taken away and text boxes added (see Pptx.SlideShapes); slides
 /// duplicated, added from layouts, moved and taken away (see Pptx.SlideList); each change undone and done again; its
 /// slides as scenes with the places of their text (see PlacesItem); and the presentation saved as PPTX: what a change
-/// touched written anew in the XML it was read from, every other byte of the package as it was. A change is made in the
+/// touched written anew in the XML it was read from, every other byte of the package as it was; or written in OpenDocument
+/// (see Odf.OdpWriter). A change is made in the
 /// XML of its parts, parsed afresh; the parts are read again and the slides drawn anew, the unit of reading and drawing
 /// anew.
 /// </summary>
@@ -94,9 +108,13 @@ public sealed partial class PresentationDocument : IEditableDocument
         public PageScene? Scene { get; set; }
     }
 
+    readonly FontLocator? fonts;
+    readonly bool carriedFirst;
+
     PresentationDocument(OpcPackage package, FontLocator? fonts, CultureInfo culture, bool embeddedFontsFirst)
     {
         this.package = package;
+        (this.fonts, carriedFirst) = (fonts, embeddedFontsFirst);
         context = new PresentationContext(package, fonts, embeddedFontsFirst, lines: true) { Culture = culture, Paragraphs = ids };
         versions.Add(new Version(new Dictionary<string, byte[]?>(), new Dictionary<string, List<List<int>>>()));
         Order();
@@ -547,16 +565,64 @@ public sealed partial class PresentationDocument : IEditableDocument
     /// <summary>The digital signatures the presentation was opened with, held against the file as it was opened (see Workbook.VerifySignatures).</summary>
     public IReadOnlyList<PackageSignature> VerifySignatures(SignatureTrust? trust = null) => PackageSignatures.Read(package, trust);
 
-    /// <summary>Saves the presentation as a PPTX file, over the one it was opened from too.</summary>
-    public void Save(string target)
+    /// <summary>
+    /// Saves the presentation as a file of the kind its name says, over the one it was opened from too: .odp, .otp (a template) and .fodp
+    /// (one XML file) are presentations of OpenDocument, .odg, .otg and .fodg drawings of it, whose pages show the slides; any other
+    /// name gives a PPTX file.
+    /// </summary>
+    /// <exception cref="NotSupportedException">The name says a text or a spreadsheet of OpenDocument.</exception>
+    public void Save(string target) => Save(target, null);
+
+    /// <summary>Saves the presentation as a file of the kind its name says, encrypted with a password, which is asked for on opening; null or empty for none.</summary>
+    /// <exception cref="NotSupportedException">The name says a text or a spreadsheet of OpenDocument, or one XML file with a password.</exception>
+    public void Save(string target, string? password)
     {
         target = Path.GetFullPath(target);
         var directory = Path.GetDirectoryName(target)!;
         Directory.CreateDirectory(directory);
         var temporary = Path.Combine(directory, $"~{Path.GetFileName(target)}.{Guid.NewGuid():N}.tmp");
+        var other = Odf.OdfWriter.Of(Path.GetExtension(target)) is { } kind ? Written(kind.Kind, kind.Template, kind.Flat, password) : string.IsNullOrEmpty(password) ? null : ToArray(PresentationFormat.OpenXml, password);
         using (var stream = File.Create(temporary))
-            Save(stream);
+        {
+            if (other != null)
+                stream.Write(other);
+            else
+                Save(stream);
+        }
         File.Move(temporary, target, overwrite: true);
+    }
+
+    /// <summary>The presentation as the bytes of a file of a kind.</summary>
+    /// <param name="password">A password the file is encrypted with; it is asked for on opening.</param>
+    public byte[] ToArray(PresentationFormat format = PresentationFormat.OpenXml, string? password = null)
+    {
+        switch (format)
+        {
+            case PresentationFormat.OpenXml:
+                using (var buffer = new MemoryStream())
+                {
+                    Save(buffer);
+                    return string.IsNullOrEmpty(password) ? buffer.ToArray() : OfficeCrypto.Encrypt(buffer.ToArray(), password);
+                }
+            case PresentationFormat.OpenDocument:
+                return Written(Odf.OdfKind.Presentation, template: false, flat: false, password);
+            case PresentationFormat.OpenDocumentDrawing:
+                return Written(Odf.OdfKind.Drawing, template: false, flat: false, password);
+            default:
+                throw new ArgumentOutOfRangeException(nameof(format));
+        }
+    }
+
+    /// <summary>The presentation as it reads now in OpenDocument.</summary>
+    byte[] Written(Odf.OdfKind kind, bool template, bool flat, string? password)
+    {
+        if (kind is not (Odf.OdfKind.Presentation or Odf.OdfKind.Drawing))
+            throw new NotSupportedException("A presentation is saved as a presentation or a drawing of OpenDocument, not as a text or a spreadsheet.");
+        // Read afresh from the package: what is drawn of the slides meanwhile stays as it is.
+        var file = Odf.OdpWriter.Write(new PresentationContext(package, fonts, carriedFirst) { Culture = context.Culture }, kind == Odf.OdfKind.Drawing, template, flat ? null : password);
+        if (!flat)
+            return file;
+        return string.IsNullOrEmpty(password) ? Odf.OdfFlat.Write(file) : throw new NotSupportedException("An OpenDocument file that is one XML document cannot be encrypted.");
     }
 
     public void Dispose() => context.Dispose();

@@ -170,7 +170,7 @@ sealed class OdfChart
                     if (cell.Element(OdfNs.Draw + "g")?.Element(OdfNs.Svg + "desc") is { Value.Length: > 0 } address)
                         Copied.TryAdd(address.Value, (row, column));
                     if (cell.Element(OdfNs.Text + "list") is { } levels)
-                        Levels[(row, column)] = [.. levels.Elements(OdfNs.Text + "list-item").Select(i => string.Concat(i.Elements(OdfNs.Text + "p").Select(p => p.Value)))];
+                        Levels[(row, column)] = [.. levels.Elements(OdfNs.Text + "list-item").Select(i => string.Concat(i.Elements(OdfNs.Text + "p").Select(Plain)))];
                     if (Read(cell) is { } said && Cells.Count < 1 << 20)
                     {
                         filled = true;
@@ -205,7 +205,7 @@ sealed class OdfChart
 
         static (double?, string, bool)? Read(XElement cell)
         {
-            var said = string.Join(" ", cell.Elements(OdfNs.Text + "p").Select(p => p.Value));
+            var said = string.Join(" ", cell.Elements(OdfNs.Text + "p").Select(Plain));
             switch ((string?)cell.Attribute(OdfNs.Office + "value-type"))
             {
                 case "float" or "percentage" or "currency":
@@ -347,7 +347,14 @@ sealed class OdfChart
     {
         var result = new List<Series>();
         Cells? shared = null;
-        foreach (var element in plot.Elements(H + "series"))
+        var elements = plot.Elements(H + "series").ToList();
+        // The prices of a stock come here with the lowest before the highest; Office wants them the other way round.
+        if (!byOffice && elements.Where(e => ((string?)e.Attribute(H + "class") ?? kind) == "chart:stock").ToList() is { Count: 3 or 4 } prices)
+        {
+            var (low, high) = (elements.IndexOf(prices[^3]), elements.IndexOf(prices[^2]));
+            (elements[low], elements[high]) = (elements[high], elements[low]);
+        }
+        foreach (var element in elements)
         {
             var own = (string?)element.Attribute(H + "class") ?? kind;
             var name = Find((string?)element.Attribute(H + "label-cell-address"), label: true);
@@ -448,10 +455,11 @@ sealed class OdfChart
         if (kind is "chart:bar" or "chart:bubble")
             result.Add(Value("invertIfNegative", 0));
         // Office piles pictures up in a bar that repeats them.
-        if (byOffice && kind == "chart:bar" && series.Graphic[OdfNs.Draw + "fill"] == "bitmap" && (series.Graphic[OdfNs.Style + "repeat"] ?? "repeat") == "repeat" && result.Element(C + "spPr")?.Element(A + "blipFill")?.Element(A + "tile") is { } tiles)
+        if ((byOffice || document.Ours) && kind == "chart:bar" && series.Graphic[OdfNs.Draw + "fill"] == "bitmap" && (series.Graphic[OdfNs.Style + "repeat"] ?? "repeat") == "repeat" && result.Element(C + "spPr")?.Element(A + "blipFill")?.Element(A + "tile") is { } tiles)
         {
             tiles.ReplaceWith(new XElement(A + "stretch", new XElement(A + "fillRect")));
-            result.Add(new XElement(C + "pictureOptions", Value("pictureFormat", "stack")));
+            result.Add(new XElement(C + "pictureOptions", Value("pictureFormat", series.Chart[C + "pictureFormat"] is "stackScale" ? "stackScale" : "stack"),
+                Number(series.Chart[C + "pictureStackUnit"]) is > 0 and var many ? Value("pictureStackUnit", many) : null));
         }
         if (Lined(kind))
             result.Add(Marker(series.Chart, series.Graphic, series, color));
@@ -505,16 +513,19 @@ sealed class OdfChart
     {
         var result = new List<XElement>();
         var round = series.Class is "chart:circle" or "chart:ring";
-        var (at, count) = (0, series.Values.Places.Count);
+        var (at, count) = (0, series.Values.Places.Count + (Split != null ? 1 : 0));
         var alone = new List<XElement>();
         foreach (var point in series.Element.Elements(H + "data-point"))
         {
             var times = Math.Clamp(OdfUnits.Whole((string?)point.Attribute(H + "repeated")) ?? 1, 1, 1 << 20);
             var named = (string?)point.Attribute(H + "style-name") is { } name ? styles.Find("chart", name) : null;
             var written = (string?)point.Attribute(OdfNs.Loext + "custom-label-field");
+            // How far its label was moved from where it would stand, in shares of the chart.
+            var (along, down) = (Number((string?)point.Attribute(OdfNs.Loext + "custom-label-pos-x")), Number((string?)point.Attribute(OdfNs.Loext + "custom-label-pos-y")));
+            var moved = along == null && down == null ? null : new XElement(C + "layout", new XElement(C + "manualLayout", Value("x", along ?? 0), Value("y", down ?? 0)));
             for (var i = 0; i < times && at < Math.Min(count, 4096); i++, at++)
             {
-                if (named == null && !round && !point.HasElements && written == null)
+                if (named == null && !round && !point.HasElements && written == null && moved == null)
                     continue;
                 var graphic = Over(series.Graphic, named, "graphic");
                 var said = Over(series.Chart, named, "chart");
@@ -536,11 +547,11 @@ sealed class OdfChart
                     made.Add(SeriesLook(series, graphic, its));
                     result.Add(made);
                 }
-                if (named != null || point.HasElements || written != null)
+                if (named != null || point.HasElements || written != null || moved != null)
                 {
                     var words = written is { Length: > 0 } ? new XElement("label", new XElement(OdfNs.Text + "p", written)) : point.Element(H + "data-label") is { } label && label.Elements(OdfNs.Text + "p").Any(p => p.Value.Length > 0) ? label : null;
-                    if (Label(said, Over(Said(series.Element, "text"), named, "text"), graphic, series, words) is { } one && (words != null || !Same(one, labels)))
-                        alone.Add(new XElement(C + "dLbl", Value("idx", at), words != null ? Rich("tx", words, Over(Said(series.Element, "text"), named, "text"), null) : null, one.Elements()));
+                    if (Label(said, Over(Said(series.Element, "text"), named, "text"), graphic, series, words) is { } one && (words != null || moved != null || !Same(one, labels)))
+                        alone.Add(new XElement(C + "dLbl", Value("idx", at), moved, words != null ? Rich("tx", words, Over(Said(series.Element, "text"), named, "text"), null) : null, one.Elements()));
                 }
             }
         }
@@ -557,8 +568,8 @@ sealed class OdfChart
 
     static OdfLook Over(OdfLook look, OdfStyle? style, string kind) => style?.Element.Element(OdfNs.Style + kind + "-properties") is { } own ? look.With(own) : look;
 
-    static XElement[] Shown(bool key, bool value, bool category, bool series, bool percent) =>
-        [Value("showLegendKey", key), Value("showVal", value), Value("showCatName", category), Value("showSerName", series), Value("showPercent", percent), Value("showBubbleSize", false)];
+    static XElement[] Shown(bool key, bool value, bool category, bool series, bool percent, bool size = false) =>
+        [Value("showLegendKey", key), Value("showVal", value), Value("showCatName", category), Value("showSerName", series), Value("showPercent", percent), Value("showBubbleSize", size)];
 
     /// <summary>What a series' labels are (c:dLbls), empty where it has none.</summary>
     XElement Labels(Series series, Group group)
@@ -566,7 +577,7 @@ sealed class OdfChart
         var made = Label(series.Chart, Said(series.Element, "text"), series.Graphic, series, null);
         var result = new XElement(C + "dLbls", made?.Elements());
         if (made != null && series.Class is "chart:circle" or "chart:ring")
-            result.Add(Value("showLeaderLines", series.Class == "chart:circle"));
+            result.Add(Value("showLeaderLines", series.Class == "chart:circle" && Of(series.Chart, "custom-leader-lines") != "false"));
         return result;
     }
 
@@ -601,7 +612,7 @@ sealed class OdfChart
         return new XElement(C + "dLbl",
             own ? new XElement(C + "numFmt", new XAttribute("formatCode", code), new XAttribute("sourceLinked", 0)) : null,
             line, words == null ? Letters(letters, Turned(said)) : null, position != null ? Value("dLblPos", position) : null,
-            Shown(key, number is "value" or "value-and-percentage" && series.Sizes == null, category, name, percent), separator is { Length: > 0 } ? new XElement(C + "separator", separator) : null);
+            Shown(key, number is "value" or "value-and-percentage" && series.Sizes == null, category, name, percent, !byOffice && series.Sizes != null && number is "value" or "value-and-percentage"), separator is { Length: > 0 } ? new XElement(C + "separator", separator) : null);
     }
 
     /// <summary>A paragraph's letters without looks: its blanks, tabs and breaks as they are meant.</summary>
@@ -672,6 +683,9 @@ sealed class OdfChart
 
     bool Deep => Yes(whole, "three-dimensional");
 
+    /// <summary>Whether a pie has a second one ("pie") or a bar ("bar") of its last points beside it; null for none.</summary>
+    string? Split => (string?)chart.Attribute(OdfNs.Loext + "sub-bar") == "true" ? "bar" : (string?)chart.Attribute(OdfNs.Loext + "sub-pie") == "true" ? "pie" : null;
+
     XElement? Space()
     {
         var kind = (string?)chart.Attribute(H + "class") ?? "chart:bar";
@@ -692,7 +706,7 @@ sealed class OdfChart
         foreach (var series in all)
         {
             if (groups.Find(g => g.Class == series.Class && g.Second == series.Second) is not { } group)
-                groups.Add(group = new Group { Class = series.Class, Second = series.Second, Look = series.Class == leading ? whole : series.Chart });
+                groups.Add(group = new Group { Class = series.Class, Second = series.Second, Look = series.Class != leading ? series.Chart : document.Ours && Of(series.Chart, "stacked") != null ? series.Chart : whole });
             group.Series.Add(series);
         }
         // The kinds of areas come before bars, and lines over both, as they are drawn.
@@ -732,7 +746,7 @@ sealed class OdfChart
         }
         drawn.Add(area, Legend(all), Value("plotVisOnly", !Yes(whole, "include-hidden-cells")), Value("dispBlanksAs", Of(whole, "treat-empty-cells") switch { "use-zero" => "zero", "ignore" => "span", _ => "gap" }));
         return new XElement(C + "chartSpace", new XAttribute(XNamespace.Xmlns + "c", C), new XAttribute(XNamespace.Xmlns + "a", A), new XAttribute(XNamespace.Xmlns + "r", R),
-            Value("date1904", 0), Value("roundedCorners", 0), drawn, Look(Said(chart, "graphic"), "none", "none"), Letters(Said(chart, "text"), 0));
+            Value("date1904", 0), Value("roundedCorners", document.Ours && chart.Attribute(C + "roundedCorners") != null), drawn, Look(Said(chart, "graphic"), "none", "none"), Letters(Said(chart, "text"), 0));
     }
 
     /// <summary>Where the axes' box is, in shares of the chart: as the file says it.</summary>
@@ -763,9 +777,18 @@ sealed class OdfChart
     {
         if (chart.Element(H + "legend") is not { } legend || Of(Said(legend, "chart"), "visible") == "false")
             return null;
-        var hidden = all.Where(s => (string?)s.Element.Attribute(OdfNs.Loext + "hide-legend") == "true").ToList();
+        // Of a pie the legend lists the points.
+        var hidden = all.Where(s => (string?)s.Element.Attribute(OdfNs.Loext + "hide-legend") == "true").Select(s => s.Index).ToList();
+        var at = 0;
+        foreach (var point in all.Count > 0 && all[0].Class is "chart:circle" or "chart:ring" ? all[0].Element.Elements(H + "data-point") : [])
+        {
+            var times = Math.Clamp(OdfUnits.Whole((string?)point.Attribute(H + "repeated")) ?? 1, 1, 1 << 16);
+            if ((string?)point.Attribute(OdfNs.Loext + "hide-legend") == "true")
+                hidden.AddRange(Enumerable.Range(at, times));
+            at += times;
+        }
         return new XElement(C + "legend", Value("legendPos", (string?)legend.Attribute(H + "legend-position") switch { "start" => "l", "top" => "t", "bottom" => "b", "top-end" => "tr", _ => "r" }),
-            hidden.Select(s => new XElement(C + "legendEntry", Value("idx", s.Index), Value("delete", 1))), Placed(legend), Value("overlay", (string?)legend.Attribute(OdfNs.Loext + "overlay") == "true"),
+            hidden.Select(i => new XElement(C + "legendEntry", Value("idx", i), Value("delete", 1))), Placed(legend), Value("overlay", (string?)legend.Attribute(OdfNs.Loext + "overlay") == "true"),
             Look(Said(legend, "graphic"), "none", "none"), Letters(Said(legend, "text"), 0));
     }
 
@@ -823,6 +846,13 @@ sealed class OdfChart
             case "chart:area":
                 return new XElement(C + (Deep ? "area3DChart" : "areaChart"), Value("grouping", how ?? "standard"), Value("varyColors", 0), series, ids, Deep ? Value("axId", 105) : null);
             case "chart:circle":
+                if (Split is { } split)
+                {
+                    var apart = ((string?)chart.Attribute(C + "custSplit"))?.Split(' ', StringSplitOptions.RemoveEmptyEntries).Select(i => OdfUnits.Whole(i)).OfType<int>().ToList();
+                    return new XElement(C + "ofPieChart", Value("ofPieType", split), Value("varyColors", 1), series, Value("gapWidth", (int)Math.Clamp(Number((string?)chart.Attribute(C + "gapWidth")) ?? 100, 0, 500)),
+                        Value("splitType", apart != null ? "cust" : "pos"), apart != null ? new XElement(C + "custSplit", apart.Select(i => Value("secondPiePt", i))) : Value("splitPos", OdfUnits.Whole((string?)chart.Attribute(OdfNs.Loext + "split-position")) ?? 2),
+                        Value("secondPieSize", (int)Math.Clamp(Number((string?)chart.Attribute(C + "secondPieSize")) ?? 75, 5, 200)), new XElement(C + "serLines"));
+                }
                 return new XElement(C + (Deep ? "pie3DChart" : "pieChart"), Value("varyColors", 1), series, Deep ? null : Value("firstSliceAng", Start()), Direction());
             case "chart:ring":
                 return new XElement(C + "doughnutChart", Value("varyColors", 1), series, Value("firstSliceAng", Start()), Value("holeSize", (int)Math.Clamp(Math.Round(Number(Of(whole, "hole-size")) ?? 50), 1, 90)), Direction());
@@ -831,7 +861,7 @@ sealed class OdfChart
             case "chart:bubble":
                 return new XElement(C + "bubbleChart", Value("varyColors", 0), series, Value("bubbleScale", 100), Value("showNegBubbles", 0), ids);
             case "chart:radar" or "chart:filled-radar":
-                var filled = group.Class == "chart:filled-radar" || group.Series.Exists(s => s.Graphic[OdfNs.Draw + "fill"] == "solid" && byOffice);
+                var filled = group.Class == "chart:filled-radar" || (byOffice || document.Ours) && group.Series.Exists(s => (s.Graphic[OdfNs.Draw + "fill"] ?? "none") != "none");
                 if (filled)
                 {
                     foreach (var (made, from) in series.Zip(group.Series))
@@ -844,7 +874,8 @@ sealed class OdfChart
             case "chart:surface":
                 foreach (var made in series)
                     made.Elements().Where(e => e.Name == C + "dPt" || e.Name == C + "spPr" && byOffice).Remove();
-                return new XElement(C + (Deep ? "surface3DChart" : "surfaceChart"), Value("wireframe", 0), series, Bands(first), ids, Value("axId", 105));
+                // Seen from straight above it is a map.
+                return new XElement(C + (Deep && Math.Abs(Turn().X) < 89.5 ? "surface3DChart" : "surfaceChart"), Value("wireframe", 0), series, Bands(first), ids, Value("axId", 105));
             default:
                 var deep = Deep && Yes(look, "deep") && how == null;
                 var bars = new XElement(C + (Deep ? "bar3DChart" : "barChart"), Value("barDir", Yes(whole, "vertical") ? "bar" : "col"), Value("grouping", how ?? (deep ? "standard" : "clustered")), Value("varyColors", 0), series,
@@ -941,20 +972,24 @@ sealed class OdfChart
         var logarithmic = Yes(said, "logarithmic");
         // An axis across of numbers begins and ends beside them in LibreOffice, not at zero.
         double? auto = null;
-        if (numbers && !byOffice && !logarithmic && most == null && least == null && side is "b" or "t" && groups[0].Class is "chart:scatter" or "chart:bubble" && Range(groups) is var (from, to, every))
+        if (numbers && !byOffice && !document.Ours && !logarithmic && most == null && least == null && side is "b" or "t" && groups[0].Class is "chart:scatter" or "chart:bubble" && Range(groups) is var (from, to, every))
             (least, most, auto) = (from, to, every);
         var result = new XElement(C + type, Value("axId", id),
-            new XElement(C + "scaling", numbers && logarithmic ? Value("logBase", 10) : null, Value("orientation", Yes(said, "reverse-direction") ? "maxMin" : "minMax"), numbers && most is { } top ? Value("max", top) : null, numbers && least is { } low ? Value("min", low) : null),
+            new XElement(C + "scaling", numbers && logarithmic ? Value("logBase", Number((string?)axis?.Attribute(C + "logBase")) ?? 10) : null, Value("orientation", Yes(said, "reverse-direction") ? "maxMin" : "minMax"), numbers && most is { } top ? Value("max", top) : null, numbers && least is { } low ? Value("min", low) : null),
             Value("delete", hidden), Value("axPos", side));
         foreach (var (kind, name) in new[] { ("major", "majorGridlines"), ("minor", "minorGridlines") })
         {
             if (axis?.Elements(H + "grid").FirstOrDefault(g => ((string?)g.Attribute(H + "class") ?? "major") == kind) is { } grid)
                 result.Add(new XElement(C + name, new XElement(C + "spPr", paint.Line(Said(grid, "graphic"), "solid", ends: false))));
         }
-        if (axis?.Element(H + "title") is { } title)
+        // The name of a unit stands as a title where an axis has none; for this engine it is remarked what it is.
+        var divided = !document.Ours || axis?.Attribute(C + "builtInUnit") is null && axis?.Attribute(C + "custUnit") is null ? null : new XElement(C + "dispUnits",
+            axis.Attribute(C + "builtInUnit") is { } known ? Value("builtInUnit", known.Value) : Value("custUnit", axis.Attribute(C + "custUnit")!.Value),
+            axis.Attribute(C + "dispUnitsLbl") == null ? null : new XElement(C + "dispUnitsLbl", axis.Element(H + "title") is { } naming && naming.Attribute(C + "dispUnitsLbl") != null ? Letters(Said(naming, "text"), Turned(Said(naming, "chart"))) : null));
+        if (axis?.Element(H + "title") is { } title && (divided == null || title.Attribute(C + "dispUnitsLbl") == null))
             // Office does not say that the title of an axis that stands is turned.
             result.Add(Title(title, null, byOffice && side is ("l" or "r") && Said(title, "chart")[OdfNs.Style + "rotation-angle"] == null ? -90 : null));
-        var code = Code(axis);
+        var code = divided != null && (string?)axis!.Attribute(C + "formatCode") is { } shown ? shown : Code(axis);
         // The shares of a chart of percentages are written as such.
         if (numbers && groups.Exists(g => Yes(g.Look, "percentage")) && !code.Contains('%', StringComparison.Ordinal))
             code = "0%";
@@ -970,12 +1005,16 @@ sealed class OdfChart
         result.Add(new XElement(C + "spPr", paint.Line(graphic, "solid", ends: false)), Letters(Said(axis, "text"), said[OdfNs.Style + "rotation-angle"] == null ? -1000 : Turned(said), Of(said, "direction") == "ttb" || said[OdfNs.Style + "direction"] == "ttb"));
         result.Add(Value("crossAx", cross));
         var place = Of(said, "axis-position");
-        result.Add(place is "end" ? Value("crosses", "max") : place is "start" or null ? Value("crosses", second && place == null ? "max" : "autoZero") : Number(place) is { } at && at != 0 ? Value("crossesAt", at) : Value("crosses", "autoZero"));
+        // Office says "start" for its own zero; the standard means the beginning of the axis, which only lies elsewhere on one of numbers.
+        if (place == "start" && document.Ours && (id is 101 or 103 || groups[0].Class is "chart:scatter" or "chart:bubble"))
+            result.Add(Value("crosses", "min"));
+        else
+            result.Add(place is "end" ? Value("crosses", "max") : place is "start" or null ? Value("crosses", second && place == null ? "max" : "autoZero") : Number(place) is { } at && at != 0 ? Value("crossesAt", at) : Value("crosses", "autoZero"));
         switch (type)
         {
             case "valAx":
                 // Bars stand between the ticks; lines and areas begin at the axis, unless something with bars is there too.
-                var between = barred || byOffice && groups.Exists(g => g.Class == "chart:line") || Of(Said(other, "chart"), "tick-mark-position") == "at-labels-between";
+                var between = document.Ours ? axis?.Attribute(C + "crossBetween")?.Value != "midCat" : barred || byOffice && groups.Exists(g => g.Class == "chart:line") || Of(Said(other, "chart"), "tick-mark-position") == "at-labels-between";
                 result.Add(Value("crossBetween", groups[0].Class is "chart:scatter" or "chart:bubble" ? "midCat" : between ? "between" : "midCat"));
                 if ((Number(Of(said, "interval-major")) ?? auto) is > 0 and var step)
                 {
@@ -983,10 +1022,11 @@ sealed class OdfChart
                     if (Number(Of(said, "interval-minor-divisor")) is > 0 and var parts)
                         result.Add(Value("minorUnit", step / parts));
                 }
+                result.Add(divided);
                 break;
             case "catAx":
                 result.Add(Value("auto", 0), Value("lblAlgn", "ctr"), Value("lblOffset", 100));
-                if (byOffice && OdfUnits.Whole(Of(said, "interval-major")) is > 1 and var names)
+                if ((byOffice || document.Ours) && OdfUnits.Whole(Of(said, "interval-major")) is > 1 and var names)
                     result.Add(Value("tickLblSkip", Math.Min(names, 65535)), Value("tickMarkSkip", Math.Min(names, 65535)));
                 result.Add(Value("noMultiLvlLbl", 0));
                 break;

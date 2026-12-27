@@ -127,7 +127,7 @@ sealed class OdfPaint(OdfDocument document, Func<byte[], string?> picture)
             stops = [.. stops.Select(s => (s.Offset, s.Color, At(s.Offset)))];
         }
         // Between two colors DrawingML goes by their light, OpenDocument's programs by their numbers: a stop in the middle holds the difference down.
-        if (!document.ByOffice && !veil)
+        if (!document.ByOffice && !document.Ours && !veil)
             stops = [.. stops.SelectMany((s, i) => i > 0 && Between(stops[i - 1], s) is { } middle ? [middle, s] : new[] { s })];
         List<(double Offset, string Color, double Opacity)> placed;
         if (style == "axial")
@@ -165,6 +165,30 @@ sealed class OdfPaint(OdfDocument document, Func<byte[], string?> picture)
                 new XElement(A + "fillToRect", new XAttribute("l", Thousandths(cx)), new XAttribute("t", Thousandths(cy)), new XAttribute("r", Thousandths(1 - cx)), new XAttribute("b", Thousandths(1 - cy)))));
     }
 
+    /// <summary>
+    /// Turns a filling round for a shape that is mirrored: there a gradient keeps its directions, while DrawingML mirrors it with the shape.
+    /// </summary>
+    public static void Mirror(XElement fill, bool across, bool down)
+    {
+        if (fill.Element(A + "lin") is { } line && (long?)line.Attribute("ang") is { } angle)
+        {
+            angle = across ? 10800000 - angle : angle;
+            line.SetAttributeValue("ang", (((down ? -angle : angle) % 21600000) + 21600000) % 21600000);
+        }
+        if (fill.Element(A + "path")?.Element(A + "fillToRect") is not { } focus)
+            return;
+        void Swap(string one, string other)
+        {
+            var (first, second) = ((string?)focus.Attribute(one), (string?)focus.Attribute(other));
+            focus.SetAttributeValue(one, second);
+            focus.SetAttributeValue(other, first);
+        }
+        if (across)
+            Swap("l", "r");
+        if (down)
+            Swap("t", "b");
+    }
+
     /// <summary>A hatch as the pattern of DrawingML next to it: by its lines' direction and how close they are.</summary>
     static XElement Hatch(XElement hatch, string? ground, double opacity)
     {
@@ -194,7 +218,15 @@ sealed class OdfPaint(OdfDocument document, Func<byte[], string?> picture)
     /// <summary>A filling of a picture: stretched, laid side by side, or once in its own size.</summary>
     XElement? Bitmap(OdfLook look, double width, double height, double opacity)
     {
-        if (document.Styles.Paint("fill-image", look[Draw("fill-image-name")]) is not { } image || document.Bytes(image) is not { } bytes || picture(bytes) is not { } id)
+        if (document.Styles.Paint("fill-image", look[Draw("fill-image-name")]) is not { } image || document.Bytes(image) is not { } bytes)
+            return null;
+        // Eight by eight dots of two colors, laid side by side in their own size, are one of Office's patterns.
+        if ((look[OdfNs.Style + "repeat"] ?? "repeat") == "repeat" && OdfPixels.Pattern(bytes) is var (preset, set, clear) && OdfUnits.Points(look[Draw("fill-image-width")]) is null or <= 0 or (> 4 and < 9))
+        {
+            return new XElement(A + "pattFill", new XAttribute("prst", preset), new XElement(A + "fgClr", Color(set.Color, set.Opacity * opacity)),
+                new XElement(A + "bgClr", Color(clear.Color, clear.Opacity * opacity)));
+        }
+        if (picture(bytes) is not { } id)
             return null;
         var blip = new XElement(A + "blip", new XAttribute(R + "embed", id), opacity < 0.9995 ? new XElement(A + "alphaModFix", new XAttribute("amt", Thousandths(opacity))) : null);
         var fill = new XElement(A + "blipFill", new XAttribute("dpi", 0), new XAttribute("rotWithShape", 1), blip, new XElement(A + "srcRect"));

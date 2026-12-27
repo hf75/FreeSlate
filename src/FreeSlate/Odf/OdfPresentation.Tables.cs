@@ -122,6 +122,11 @@ sealed partial class OdfPresentation
                 if (line != null || office == null)
                     properties.Add(line ?? new XElement(A + name, new XElement(A + "noFill")));
             }
+            foreach (var (name, way) in new[] { ("lnTlToBr", "tl-br"), ("lnBlToTr", "bl-tr") })
+            {
+                if (Border(box[OdfNs.Style + ("diagonal-" + way)], A + name) is { } across && across.Element(A + "noFill") == null)
+                    properties.Add(across);
+            }
             var fill = OdfUnits.Color(box[OdfNs.Fo + "background-color"]) is { } ground ? new XElement(A + "solidFill", OdfPaint.Color(ground))
                 : graphic[OdfNs.Draw + "fill"] != null || graphic[OdfNs.Draw + "fill-color"] != null ? paint.Fill(graphic, columns.Skip(column).Take(cell.Columns).Sum(c => c.Width), rows[row].Height, "solid") : null;
             if (fill != null)

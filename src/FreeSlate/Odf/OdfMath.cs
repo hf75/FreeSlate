@@ -200,7 +200,7 @@ sealed partial class OdfMath
             yield break;
         }
         yield return new XElement(M + "nary",
-            new XElement(M + "naryPr", chr != "∫" ? Value("chr", chr) : null, Value("limLoc", beside ? "subSup" : "undOvr"), below == null ? Value("subHide", "1") : null, above == null ? Value("supHide", "1") : null),
+            new XElement(M + "naryPr", chr != "∫" ? Value("chr", chr) : null, Value("limLoc", beside ? "subSup" : "undOvr"), Said(sign, "stretchy") == "true" ? Value("grow", "1") : null, below == null ? Value("subHide", "1") : null, above == null ? Value("supHide", "1") : null),
             Part("sub", below, look), Part("sup", above, look), Part("e", operand, look));
     }
 
@@ -243,6 +243,11 @@ sealed partial class OdfMath
                 return [Enclosed(Said(element, "notation") ?? "longdiv", inner, look)];
             case "mtable":
                 return [Table(element, inner, look)];
+            case "mpadded" when inner.Count > 0 && new[] { ("width", "zeroWid"), ("height", "zeroAsc"), ("depth", "zeroDesc") } is var sides && sides.All(s => Said(element, s.Item1) is null or "0"):
+                // As Office writes a box, and an expression that takes no room to one side.
+                var none = sides.Where(s => Said(element, s.Item1) != null).Select(s => Value(s.Item2, "1")).ToList();
+                return [none.Count == 0 ? new XElement(M + "box", new XElement(M + "e", Row(inner, look)))
+                    : new XElement(M + "phant", new XElement(M + "phantPr", Value("show", "1"), none), new XElement(M + "e", Row(inner, look)))];
             case "mphantom":
                 return [new XElement(M + "phant", new XElement(M + "phantPr", Value("show", "0")), new XElement(M + "e", Row(inner, look)))];
             case "maction" or "semantics":
@@ -327,11 +332,14 @@ sealed partial class OdfMath
         };
     }
 
+    /// <summary>How wide the writer says a blank is that is typed into an equation.</summary>
+    const string Typed = "0.22em";
+
     /// <summary>Blanks as wide as a space says, in eighteenths of the font's size.</summary>
     static string Blank(string? width)
     {
-        if (width == null)
-            return "";
+        if (width is null or Typed)
+            return width == null ? "" : " ";
         var ems = width switch
         {
             "veryverythinmathspace" => 1 / 18.0, "verythinmathspace" => 2 / 18.0, "thinmathspace" => 3 / 18.0, "mediummathspace" => 4 / 18.0, "thickmathspace" => 5 / 18.0, "verythickmathspace" => 6 / 18.0, "veryverythickmathspace" => 7 / 18.0,

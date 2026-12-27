@@ -94,6 +94,8 @@ sealed partial class OdfPresentation
         var root = Root("presentation", FirstNumber(pages) is var first && first != 1 ? new XAttribute("firstSlideNum", first) : null, new XAttribute("saveSubsetFonts", 1), list);
         if (notesMaster != null)
             root.Add(new XElement(P + "notesMasterIdLst", new XElement(P + "notesMasterId", new XAttribute(R + "id", parts.Relate(Main, "notesMaster", notesMaster)))));
+        if (HandoutMaster() is { } handouts)
+            root.Add(new XElement(P + "handoutMasterIdLst", new XElement(P + "handoutMasterId", new XAttribute(R + "id", parts.Relate(Main, "handoutMaster", handouts)))));
         var ordered = new XElement(P + "sldIdLst");
         long number = 256;
         foreach (var slide in slides)
@@ -316,6 +318,27 @@ sealed partial class OdfPresentation
         return notesMaster;
     }
 
+    /// <summary>The page handouts are printed on, where the file says anything of it but the places of the slides.</summary>
+    string? HandoutMaster()
+    {
+        if (styles.Handout is not { } page || !page.Elements().Any(e => e.Name.Namespace == OdfNs.Draw && e.Name.LocalName != "page-thumbnail"))
+            return null;
+        const string Part = "/ppt/handoutMasters/handoutMaster1.xml";
+        var theme = $"/ppt/theme/theme{(masters.Count + 2).ToString(CultureInfo.InvariantCulture)}.xml";
+        parts.Relate(Part, "theme", theme);
+        parts.Add(theme, ThemeKind, Theme(masters[0]));
+        var holders = new List<Holder>();
+        foreach (var shape in page.Elements())
+        {
+            if ((string?)shape.Attribute(OdfNs.Presentation + "class") is { } kind && Placeholder(kind) is ("hdr" or "dt" or "ftr" or "sldNum") and var type && holders.All(h => h.Type != type))
+                holders.Add(new Holder { Type = type, Index = type switch { "dt" => 1, "ftr" => 2, "sldNum" => 3, _ => 0 }, Place = OdfPlace.Of(shape), Source = shape, Levels = Levels(shape, true, masters[0].Name, Part, null) });
+        }
+        var sheet = new Sheet { Part = Part, Master = true, Page = page, Look = OdfLook.Empty, Family = masters[0].Name, Holds = Places([.. holders]), Masters = true };
+        parts.Add(Part, Kind + "handoutMaster+xml", Root("handoutMaster", new XElement(P + "cSld", Painted(new XElement(A + "solidFill", OdfPaint.Color("FFFFFF"))),
+            Tree(Shapes(page.Elements().Where(e => e.Name.LocalName != "page-thumbnail"), sheet, null).ToList())), Mapping()));
+        return Part;
+    }
+
     static XElement Thumbnail(Sheet sheet, Holder holder, OdfPlace? place) => new(P + "sp",
         new XElement(P + "nvSpPr", new XElement(P + "cNvPr", new XAttribute("id", sheet.Next()), new XAttribute("name", "Slide Image Placeholder")), new XElement(P + "cNvSpPr", new XElement(A + "spLocks", new XAttribute("noGrp", 1), new XAttribute("noRot", 1), new XAttribute("noChangeAspect", 1))),
             new XElement(P + "nvPr", Held(holder))),
@@ -361,7 +384,13 @@ sealed partial class OdfPresentation
     XElement? Click(string part, string href)
     {
         var link = new XElement(A + "hlinkClick");
-        if (href.StartsWith('#') || Page(href) != null)
+        const string jump = "#action?jump=";
+        if (href.StartsWith(jump, StringComparison.Ordinal))
+        {
+            // A step of the show, as LibreOffice writes PowerPoint's.
+            link.Add(new XAttribute(R + "id", ""), new XAttribute("action", "ppaction://hlinkshowjump?jump=" + href[jump.Length..]));
+        }
+        else if (href.StartsWith('#') || Page(href) != null)
         {
             var target = Page(Uri.UnescapeDataString(href.TrimStart('#')));
             if (target == null)

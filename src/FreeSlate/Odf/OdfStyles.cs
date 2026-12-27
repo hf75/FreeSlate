@@ -36,6 +36,8 @@ sealed class OdfLook
 
     public XElement? Child(XName name) => children.GetValueOrDefault(name);
 
+    public IEnumerable<XElement> Children => children.Values;
+
     public IReadOnlyDictionary<XName, string> Values => values;
 
     static readonly XName[] Sides = [OdfNs.Fo + "margin", OdfNs.Fo + "padding", OdfNs.Fo + "border", OdfNs.Style + "border-line-width"];

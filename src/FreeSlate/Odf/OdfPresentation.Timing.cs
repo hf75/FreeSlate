@@ -6,7 +6,7 @@ namespace FreeSlate.Odf;
 sealed partial class OdfPresentation
 {
     /// <summary>The transition a page's style says; null for none.</summary>
-    static XElement? Transition(Sheet sheet)
+    XElement? Transition(Sheet sheet)
     {
         string? Said(string name) => sheet.Look[OdfNs.Presentation + name];
         string? Smil(string name) => sheet.Look[OdfNs.Smil + name];
@@ -43,34 +43,70 @@ sealed partial class OdfPresentation
             "" => Old(Said("transition-style")),
             _ => Named("fade"),
         };
+        // Our own files say besides which of PowerPoint's newer ones it was.
+        if (document.Ours && sheet.Look.Children.FirstOrDefault(c => newest.ContainsKey(c.Name.Namespace)) is { } own)
+            kind = new XElement(own.Name, own.Attributes().Where(a => !a.IsNamespaceDeclaration));
         var after = Said("transition-type") == "automatic" ? OdfUnits.Seconds(Said("duration")) ?? 0 : (double?)null;
-        if (kind == null && after == null)
+        // LibreOffice says among what moves on the page how long it takes to come, and with which sound.
+        var coming = sheet.Page.Element(OdfNs.Animation + "par")?.Elements(OdfNs.Animation + "par").FirstOrDefault(e => ((string?)e.Attribute(OdfNs.Smil + "begin"))?.EndsWith(".begin", StringComparison.Ordinal) == true);
+        var sound = Sounding(sheet, sheet.Look.Child(OdfNs.Presentation + "sound") ?? coming?.Element(OdfNs.Animation + "audio"));
+        if (kind == null && after == null && sound == null)
             return null;
-        var result = new XElement(P + "transition", new XAttribute("spd", Said("transition-speed") switch { "fast" => "fast", "medium" => "med", _ => "slow" }), after != null ? new XAttribute("advTm", (long)Math.Round(after.Value * 1000)) : null, kind);
-        XNamespace p14 = "http://schemas.microsoft.com/office/powerpoint/2010/main", mc = "http://schemas.openxmlformats.org/markup-compatibility/2006";
-        if (kind?.Name.Namespace != p14)
+        var (speed, usual) = Said("transition-speed") switch { "fast" => ("fast", 500), "medium" => ("med", 750), _ => ("slow", 1000) };
+        var lasts = OdfUnits.Seconds((string?)coming?.Element(OdfNs.Animation + "transitionFilter")?.Attribute(OdfNs.Smil + "dur")) is { } seconds and > 0 ? (int)Math.Round(Math.Min(seconds, 1000) * 1000) : usual;
+        var result = new XElement(P + "transition", new XAttribute("spd", speed), after != null ? new XAttribute("advTm", (long)Math.Round(after.Value * 1000)) : null, kind,
+            sound != null ? new XElement(P + "sndAc", new XElement(P + "stSnd", sound)) : null);
+        XNamespace mc = "http://schemas.openxmlformats.org/markup-compatibility/2006";
+        var newer = kind != null && kind.Name.Namespace != P ? kind.Name.Namespace : null;
+        if (newer == null && lasts == usual)
             return result;
+        // What older versions do not know stands beside what they do.
         var plain = new XElement(result);
-        plain.Element(kind.Name)!.ReplaceWith(new XElement(P + "fade"));
-        return new XElement(mc + "AlternateContent", new XAttribute(XNamespace.Xmlns + "mc", mc.NamespaceName), new XElement(mc + "Choice", new XAttribute(XNamespace.Xmlns + "p14", p14.NamespaceName), new XAttribute("Requires", "p14"), result), new XElement(mc + "Fallback", plain));
+        if (newer != null)
+            plain.Element(kind!.Name)!.ReplaceWith(new XElement(P + "fade"));
+        if (lasts != usual)
+            result.Add(new XAttribute(P14 + "dur", lasts));
+        var needed = newest[newer ?? P14];
+        return new XElement(mc + "AlternateContent", new XAttribute(XNamespace.Xmlns + "mc", mc.NamespaceName), new XElement(mc + "Choice", new XAttribute(XNamespace.Xmlns + "p14", P14.NamespaceName),
+            needed != "p14" ? new XAttribute(XNamespace.Xmlns + needed, newer!.NamespaceName) : null, new XAttribute("Requires", needed), result), new XElement(mc + "Fallback", plain));
+    }
+
+    static readonly XNamespace P14 = "http://schemas.microsoft.com/office/powerpoint/2010/main", P15 = "http://schemas.microsoft.com/office/powerpoint/2012/main";
+
+    /// <summary>The namespaces the newer transitions are in, with the prefixes PowerPoint asks for them by.</summary>
+    static readonly Dictionary<XNamespace, string> newest = new() { [P14] = "p14", [P15] = "p15", ["http://schemas.microsoft.com/office/powerpoint/2015/09/main"] = "p159" };
+
+    /// <summary>A sound that comes with something, where the file holds it (p:snd).</summary>
+    XElement? Sounding(Sheet sheet, XElement? said)
+    {
+        if (said == null || document.Bytes(said) is not { Length: > 0 } bytes)
+            return null;
+        var href = (string?)said.Attribute(OdfNs.XLink + "href") ?? "";
+        var ending = Path.GetExtension(href).TrimStart('.').ToLowerInvariant() is { Length: > 0 and < 6 } known ? known : "wav";
+        return new XElement(P + "snd", new XAttribute(R + "embed", parts.Relate(sheet.Part, "audio", parts.Media(bytes, "audio", ending, "audio/" + ending))), new XAttribute("name", Path.GetFileName(href)));
     }
 
     /// <summary>LibreOffice's transitions in three dimensions as the newer ones of PowerPoint that look alike.</summary>
-    static XElement? Newer(string subtype)
+    static XElement Newer(string subtype) => subtype switch
     {
-        XNamespace p14 = "http://schemas.microsoft.com/office/powerpoint/2010/main";
-        return subtype switch
-        {
-            // Turned over, a cube from outside and from inside, falling tiles, a page that falls, one that turns over, ripples, honeycombs.
-            "leftToRight" or "topToBottom" => new XElement(p14 + "flip", new XAttribute("dir", "r")),
-            "cornersOut" => new XElement(p14 + "prism"),
-            "cornersIn" => new XElement(p14 + "prism", new XAttribute("isInverted", 1)),
-            "horizontal" => new XElement(p14 + "glitter", new XAttribute("pattern", "hexagon")),
-            "diamond" => new XElement(p14 + "ripple"),
-            "vertical" => new XElement(p14 + "vortex"),
-            _ => new XElement(P + "fade"),
-        };
-    }
+        // Tiles and slats that turn over, which PowerPoint's own chessboard and blinds do too.
+        "across" => new XElement(P + "checker"),
+        "fanOutHorizontal" or "topCenter" => new XElement(P + "blinds"),
+        "bottomLeft" => new XElement(P + "blinds", new XAttribute("dir", "vert")),
+        // A cube from outside and from inside, a page that turns over, one that falls, two that change places.
+        "cornersOut" => new XElement(P14 + "prism"),
+        "cornersIn" => new XElement(P14 + "prism", new XAttribute("isInverted", 1)),
+        "topToBottom" => new XElement(P14 + "flip", new XAttribute("dir", "r")),
+        "leftToRight" or "topRight" => new XElement(P15 + "prstTrans", new XAttribute("prst", "fallOver")),
+        "bottomRight" => new XElement(P14 + "switch", new XAttribute("dir", "r")),
+        "vertical" => new XElement(P14 + "vortex"),
+        "horizontal" => new XElement(P14 + "ripple"),
+        "diamond" => new XElement(P14 + "glitter", new XAttribute("pattern", "hexagon")),
+        "heart" => new XElement(P14 + "honeycomb"),
+        "circle" or "topLeft" => new XElement(P + "circle"),
+        "rightCenter" or "bottomCenter" => new XElement(P + "dissolve"),
+        _ => new XElement(P + "fade"),
+    };
 
     /// <summary>The names transitions had before OpenDocument took those of SMIL, which PowerPoint still writes for some.</summary>
     static XElement? Old(string? style) => style switch
@@ -112,10 +148,8 @@ sealed partial class OdfPresentation
     /// <summary>What moves on a page, by the nodes the page holds or by the effects files had before those.</summary>
     XElement? Timing(Sheet sheet)
     {
-        var timeline = new OdfTimeline(document, parts, sheet.Part, sheet.Shapes, sheet.Paragraphs);
-        if (sheet.Page.Element(OdfNs.Animation + "par") is { } root)
-            return timeline.Make(root);
-        return sheet.Page.Element(OdfNs.Presentation + "animations") is { } older && Earlier(older) is { } nodes ? timeline.Make(nodes) : null;
+        var timeline = new OdfTimeline(document, parts, sheet.Part, sheet.Shapes, sheet.Paragraphs) { Media = sheet.Media };
+        return timeline.Make(sheet.Page.Element(OdfNs.Animation + "par") ?? (sheet.Page.Element(OdfNs.Presentation + "animations") is { } older ? Earlier(older) : null));
     }
 
     /// <summary>The effects of OpenDocument before it took SMIL's (presentation:animations), one after the other, as such nodes.</summary>

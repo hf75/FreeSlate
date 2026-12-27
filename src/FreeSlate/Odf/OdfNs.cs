@@ -35,6 +35,7 @@ static class OdfNs
         Field = "urn:openoffice:names:experimental:ooo-ms-interop:xmlns:field:1.0",
         DrawOoo = "http://openoffice.org/2010/draw",
         OfficeOoo = "http://openoffice.org/2009/office",
+        ChartOoo = "http://openoffice.org/2010/chart",
         Xml = XNamespace.Xml;
 
     /// <summary>The prefixes all programs use: some files leave their declarations out.</summary>
