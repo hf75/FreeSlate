@@ -155,6 +155,19 @@ public sealed class WorkbookConnections : IReadOnlyList<WorkbookConnection>
         });
     }
 
+    /// <summary>
+    /// Adds the connection a file of Office describes (.odc). One that loads a query brings the query and those it uses along: a query the workbook has with the same formula is used, another of its
+    /// name stays and the new one gets a number behind it. Nothing is fetched: refresh the connection, or what loads through it.
+    /// </summary>
+    /// <param name="file">What the file holds.</param>
+    /// <param name="path">Where it lies: the connection remembers it (<see cref="WorkbookConnection.ConnectionFile"/>); null for nowhere.</param>
+    /// <exception cref="InvalidDataException">The file describes no connection.</exception>
+    public WorkbookConnection AddFile(byte[] file, string? path = null)
+    {
+        ArgumentNullException.ThrowIfNull(file);
+        return OdcFile.Read(book, file, path);
+    }
+
     /// <summary>Adds a connection with what its element says beside its name.</summary>
     internal WorkbookConnection Add(string name, int type, string description, Action<XElement, XNamespace> fill)
     {

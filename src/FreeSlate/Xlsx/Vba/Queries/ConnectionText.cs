@@ -42,6 +42,15 @@ static class ConnectionText
         connection.ConnectionString = source;
     }
 
+    /// <summary>Writes the file that describes a connection (SaveAsODC): the name, a description and words to find it by.</summary>
+    public static void Save(ExcelApplication excel, WorkbookConnection connection, VbaArguments a)
+    {
+        var path = ExcelApplication.PathOf(a, a[0].ToText());
+        if (!excel.HasFolderOf(path))
+            throw new VbaException(76);
+        excel.WriteFile(path, connection.ToConnectionFile(a.Text(1) ?? "", a.Text(2) ?? ""));
+    }
+
     /// <summary>A text, or the pieces of a long one in an array, as the recorder writes them.</summary>
     public static string Joined(VbaValue value) => value.IsArray ? string.Concat(Enumerable.Range(0, value.AsArray!.Length).Select(i => value.AsArray.ElementAt(i).ToText())) : value.ToText();
 

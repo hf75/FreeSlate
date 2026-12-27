@@ -21,6 +21,13 @@ sealed class ModelSet(string unique, string caption, string mdx, string folder, 
     /// <summary>Whether its members come as the expression gives them; else in the model's order, each once.</summary>
     public bool KeepsOrder { get; } = keepsOrder;
 
+    /// <summary>Whether members of several levels of a hierarchy show in fields of their own.</summary>
+    public bool SeparatesLevels { get; init; } = true;
+
+    /// <summary>The same set with something said otherwise.</summary>
+    public ModelSet With(string? caption = null, bool? keepsOrder = null, bool? separatesLevels = null) =>
+        new(Unique, caption ?? Caption, Mdx, Folder, keepsOrder ?? KeepsOrder) { SeparatesLevels = separatesLevels ?? SeparatesLevels };
+
     /// <summary>The hierarchies its tuples are of; none where the model no longer has what it names.</summary>
     public List<ModelEntry> Hierarchies = [];
 
@@ -40,7 +47,10 @@ sealed class ModelSet(string unique, string caption, string mdx, string folder, 
             var more = member.Descendants(X14 + "calculatedMember").FirstOrDefault();
             var listed = cache.Root.Element(main + "cacheHierarchies")?.Elements(main + "cacheHierarchy").FirstOrDefault(h => PivotMarkup.Flag(h, "set", false) && Cube.Same(PivotMarkup.Decode((string?)h.Attribute("uniqueName")) ?? "", name));
             sets.Add(new ModelSet(name, PivotMarkup.Decode((string?)listed?.Attribute("caption")) ?? name.Trim('[', ']'), PivotMarkup.Decode((string?)member.Attribute("mdx") ?? (string?)more?.Attribute("mdxLong")) ?? "",
-                PivotMarkup.Decode((string?)more?.Attribute("displayFolder")) ?? "", more != null && !PivotMarkup.Flag(more, "hierarchizeDistinct", true)));
+                PivotMarkup.Decode((string?)more?.Attribute("displayFolder")) ?? "", more != null && !PivotMarkup.Flag(more, "hierarchizeDistinct", true))
+            {
+                SeparatesLevels = more == null || PivotMarkup.Flag(more, "flattenHierarchies", true),
+            });
         }
         return sets;
     }
@@ -49,9 +59,9 @@ sealed class ModelSet(string unique, string caption, string mdx, string folder, 
     public XElement Markup(XNamespace main)
     {
         var member = new XElement(main + "calculatedMember", new XAttribute("name", PivotMarkup.Encode(Unique)), new XAttribute("mdx", PivotMarkup.Encode(Mdx)), new XAttribute("set", "1"));
-        if (Folder.Length > 0 || KeepsOrder)
+        if (Folder.Length > 0 || KeepsOrder || !SeparatesLevels)
             member.Add(new XElement(main + "extLst", new XElement(main + "ext", new XAttribute("uri", "{0C70D0D5-359C-4a49-802D-23BBF952B5CE}"), new XAttribute(XNamespace.Xmlns + "x14", X14.NamespaceName),
-                new XElement(X14 + "calculatedMember", Folder.Length > 0 ? new XAttribute("displayFolder", PivotMarkup.Encode(Folder)) : null, KeepsOrder ? new XAttribute("hierarchizeDistinct", "0") : null))));
+                new XElement(X14 + "calculatedMember", Folder.Length > 0 ? new XAttribute("displayFolder", PivotMarkup.Encode(Folder)) : null, SeparatesLevels ? null : new XAttribute("flattenHierarchies", "0"), KeepsOrder ? new XAttribute("hierarchizeDistinct", "0") : null))));
         return member;
     }
 
@@ -144,7 +154,7 @@ sealed partial class ModelFields
             element.Add(new XElement(main + "fieldsUsage", new XAttribute("count", fields.Count), fields.Select(p => new XElement(main + "fieldUsage", new XAttribute("x", p)))));
         if (set.Hierarchies.Count > 0)
             element.Add(new XElement(main + "extLst", new XElement(main + "ext", new XAttribute("uri", "{8CF416AD-EC4C-4aba-99F5-12A058AE0983}"), new XAttribute(XNamespace.Xmlns + "x14", PivotDefinition.X14.NamespaceName),
-                new XElement(PivotDefinition.X14 + "cacheHierarchy", set.KeepsOrder ? new XAttribute("hierarchizeDistinct", "0") : null, new XElement(PivotDefinition.X14 + "setLevels", new XAttribute("count", set.Hierarchies.Count),
+                new XElement(PivotDefinition.X14 + "cacheHierarchy", set.SeparatesLevels ? null : new XAttribute("flattenHierarchies", "0"), set.KeepsOrder ? new XAttribute("hierarchizeDistinct", "0") : null, new XElement(PivotDefinition.X14 + "setLevels", new XAttribute("count", set.Hierarchies.Count),
                     set.Hierarchies.Select(h => new XElement(PivotDefinition.X14 + "setLevel", new XAttribute("hierarchy", Place(h.Unique)))))))));
         return element;
     }
@@ -181,7 +191,18 @@ public sealed class PivotSet
         set
         {
             if (Entry.Set!.KeepsOrder != value)
-                Table.ChangeCache(() => Table.WriteSets([.. ModelFields.Of(Table.Cache).Sets.Select(s => s.Unique == UniqueName ? new ModelSet(s.Unique, s.Caption, s.Mdx, s.Folder, value) : s)]));
+                Table.ChangeCache(() => Table.WriteSets([.. ModelFields.Of(Table.Cache).Sets.Select(s => s.Unique == UniqueName ? s.With(keepsOrder: value) : s)]));
+        }
+    }
+
+    /// <summary>Whether members of several levels of a hierarchy show in fields of their own, as at first; else they stand in one.</summary>
+    public bool SeparatesLevels
+    {
+        get => Entry.Set!.SeparatesLevels;
+        set
+        {
+            if (Entry.Set!.SeparatesLevels != value)
+                Table.ChangeCache(() => Table.WriteSets([.. ModelFields.Of(Table.Cache).Sets.Select(s => s.Unique == UniqueName ? s.With(separatesLevels: value) : s)]));
         }
     }
 
@@ -205,7 +226,7 @@ public sealed class PivotSet
     {
         foreach (var listed in Table.Cache.Root.Element(Table.Cache.Main + "cacheHierarchies")?.Elements().Where(h => PivotMarkup.Decode((string?)h.Attribute("uniqueName")) == UniqueName) ?? [])
             listed.SetAttributeValue("caption", PivotMarkup.Encode(caption));
-        Table.WriteSets([.. ModelFields.Of(Table.Cache).Sets.Select(s => s.Unique == UniqueName ? new ModelSet(s.Unique, caption, s.Mdx, s.Folder, s.KeepsOrder) : s)]);
+        Table.WriteSets([.. ModelFields.Of(Table.Cache).Sets.Select(s => s.Unique == UniqueName ? s.With(caption) : s)]);
     });
 
     /// <summary>The fields the set has in the table while it shows there: one for each column or hierarchy of its members.</summary>

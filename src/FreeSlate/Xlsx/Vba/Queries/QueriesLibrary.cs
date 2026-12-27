@@ -10,7 +10,7 @@ static partial class ExcelLibrary
     {
         foreach (var type in new[]
         {
-            QueryTableObject.Described, QueryTablesObject.Described, QueryParametersObject.Described, QueryParameterObject.Described, ConnectionObject.Described, ConnectionsObject.Described, ConnectionRangesObject.Described,
+            QueryTableObject.Described, QueryTablesObject.Described, QueryParametersObject.Described, QueryParameterObject.Described, ConnectionObject.Described, ConnectionsObject.Described, NoCalculatedMembersObject.Described, ConnectionRangesObject.Described,
             QueriesObject.Described, QueryObject.Described,
             ModelObject.Described, ModelTablesObject.Described, ModelTableObject.Described, ModelColumnsObject.Described, ModelColumnObject.Described, ModelRelationshipsObject.Described,
             ModelRelationshipObject.Described, ModelMeasuresObject.Described, ModelMeasureObject.Described,

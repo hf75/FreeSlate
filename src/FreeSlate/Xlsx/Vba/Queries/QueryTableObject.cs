@@ -60,7 +60,7 @@ sealed class QueryTableObject(QueryTable table) : SheetPart(table.Sheet)
         t.Get("Recordset", _ => throw ExcelErrors.CannotGet("Recordset", "QueryTable"));
         t.Fails("Sort, _Sort", ExcelErrors.NoSuchMember);
         t.Kept("TablesOnlyFromHTML As Boolean", true);
-        t.Refused("SaveAsODC", "files that describe connections are not written here");
+        t.Method("SaveAsODC(ODCFileName As String, [Description], [Keywords])", (o, a) => ConnectionText.Save(o.Excel, o.Connection, a));
 
         // Text files.
         t.Property("TextFilePlatform As Long", o => PlatformOf(o.Text("TextFilePlatform")), (o, value) => SetPlatform(o.Text("TextFilePlatform"), value.ToInt32()));
@@ -241,7 +241,7 @@ sealed class QueryParametersObject(QueryTableObject table) : SheetPart(table.She
         });
         t.Method("Add(Name As String, [iDataType]) As Parameter", (o, a) =>
         {
-            o.Owner.Connection.AddParameter(a[0].ToText());
+            o.Owner.Connection.AddParameter(a[0].ToText()).SqlType = a.Whole(1, 0);
             return new QueryParameterObject(o, o.All.Count - 1);
         });
         t.Method("Delete", o => o.Owner.Connection.ClearParameters());

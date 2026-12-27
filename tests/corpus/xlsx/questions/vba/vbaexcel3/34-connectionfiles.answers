@@ -1,0 +1,84 @@
+# hash=8C6BAF45BB5B66A6 excel=16.0.20625 asked=2026-12-27
+== Kinds
+1: <odc:ConnectionString>Provider=SQLOLEDB.1;Data Source=none</odc:ConnectionString><odc:CommandType>Cube</odc:CommandType><odc:CommandText>What 1</odc:CommandText>
+  <o:Name>Kind 1</o:Name>
+  ODC.Cube
+2: <odc:ConnectionString>Provider=SQLOLEDB.1;Data Source=none</odc:ConnectionString><odc:CommandType>SQL</odc:CommandType><odc:CommandText>What 2</odc:CommandText>
+  described, <o:Name>Kind 2</o:Name>
+  ODC.Table
+3: <odc:ConnectionString>Provider=SQLOLEDB.1;Data Source=none</odc:ConnectionString><odc:CommandType>Table</odc:CommandType><odc:CommandText>What 3</odc:CommandText>
+  <o:Name>Kind 3</o:Name><o:Keywords>one two</o:Keywords>
+  ODC.Table
+4: <odc:ConnectionString>Provider=SQLOLEDB.1;Data Source=none</odc:ConnectionString><odc:CommandType>Default</odc:CommandType><odc:CommandText>What 4</odc:CommandText>
+  <o:Name>Kind 4</o:Name>
+  ODC.Table
+5: <odc:ConnectionString>Provider=SQLOLEDB.1;Data Source=none</odc:ConnectionString><odc:CommandType>List</odc:CommandType><odc:CommandText>What 5</odc:CommandText>
+  <o:Name>Kind 5</o:Name>
+  ODC.Table
+SKind 1 S L1 no
+SOLEDB;Provider=SQLOLEDB.1;Data Source=none
+SWhat 1 L1
+yes
+told E5
+SKind 2 SA <description> & more L1 no
+SOLEDB;Provider=SQLOLEDB.1;Data Source=none
+SWhat 2 L2
+Sfreeslate-k2.odc no L0 no no yes L0 S
+yes
+SKind 3 S L1 no
+SOLEDB;Provider=SQLOLEDB.1;Data Source=none
+SWhat 3 L3
+Sfreeslate-k3.odc no L0 no no yes L0 S
+yes
+SKind 4 S L1 no
+SOLEDB;Provider=SQLOLEDB.1;Data Source=none
+SWhat 4 L4
+Sfreeslate-k4.odc no L0 no no yes L0 S
+yes
+SKind 5 S L1 no
+SOLEDB;Provider=SQLOLEDB.1;Data Source=none
+SWhat 5 L5
+Sfreeslate-k5.odc no L0 no no yes L0 S
+yes
+== Settings
+S
+no folder E76
+s1: <odc:ConnectionString>Provider=SQLOLEDB.1;Data Source=none</odc:ConnectionString><odc:CommandType>SQL</odc:CommandType><odc:CommandText>SELECT 1</odc:CommandText><odc:SSOApplicationID>App &lt;1&gt;</odc:SSOApplicationID><odc:CredentialsMethod>Stored</odc:CredentialsMethod><odc:AlwaysUseConnectionFile/>
+  <o:Name>Set</o:Name>
+  ODC.Table
+SSet1 S L1 no
+SOLEDB;Provider=SQLOLEDB.1;Data Source=none
+SSELECT 1 L2
+Sfreeslate-s1.odc yes L0 no no yes L2 SApp <1>
+yes
+s2: <odc:ConnectionString>Provider=SQLOLEDB.1;Data Source=none</odc:ConnectionString><odc:CommandType>SQL</odc:CommandType><odc:CommandText>SELECT 1</odc:CommandText><odc:CredentialsMethod>None</odc:CredentialsMethod>
+  <o:Name>Set</o:Name>
+  ODC.Table
+SSet2 S L1 no
+SOLEDB;Provider=SQLOLEDB.1;Data Source=none
+SSELECT 1 L2
+Sfreeslate-s2.odc no L0 no no yes L1 S
+yes
+== Drivers
+d1: <odc:ConnectionString>DSN=none;UID=me;</odc:ConnectionString><odc:CommandText>SELECT *&#13;&#10;FROM T&#10;WHERE A&lt;'x'</odc:CommandText>
+  <o:Name>Lines</o:Name><o:Keywords>k</o:Keywords>
+  ODC.Table
+SLines1 S L2 no
+SODBC;DSN=none;UID=me;
+SSELECT *\x0D
+FROM T
+WHERE A<'x' L2
+Sfreeslate-d1.odc no L0 no no yes L0 S
+d2: <odc:ConnectionString>DSN=none</odc:ConnectionString><odc:Parameter><odc:Name>First</odc:Name><odc:DataType>4</odc:DataType></odc:Parameter><odc:Parameter><odc:Name>Second</odc:Name><odc:DataType>12</odc:DataType></odc:Parameter><odc:CommandText>SELECT * FROM T WHERE A=? AND B=?</odc:CommandText>
+  described, <o:Name>Asked</o:Name>
+  ODC.Table
+SAsked1 SOf a table L2 no
+SODBC;DSN=none
+SSELECT * FROM T WHERE A=? AND B=? L2
+Sfreeslate-d2.odc no L0 no no yes L0 S
+== Queries
+SQuery - Twice L1 SSELECT * FROM [Twice] L2
+SOLEDB;Provider=Microsoft.Mashup.OleDb.1;Data Source=$Workbook$;Location=Twice;Extended Properties=""
+L2
+SNumbers SWhat it gives Slet Source = #table({"A"}, {{1}, {2}}) in Source
+STwice S Slet Source = Table.Combine({Numbers, Numbers}) in Source

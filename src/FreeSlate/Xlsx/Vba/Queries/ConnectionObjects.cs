@@ -96,11 +96,12 @@ sealed class ConnectionPartObject(ConnectionObject owner, string kind) : BookPar
             t.Method("CancelRefresh", _ => { });
             t.Harmless("CancelRefresh");
             t.Method("Refresh", (o, _) => HostSource.RefreshAsync(o.Excel, o.Book, () => o.Own.RefreshAsync()));
-            t.Refused("SaveAsODC", "files that describe connections are not written here");
+            t.Method("SaveAsODC(ODCFileName As String, [Description], [Keywords])", (o, a) => ConnectionText.Save(o.Excel, o.Own, a));
         }
         if (k is "OLEDBConnection" or "ODBCConnection")
         {
-            t.Property("BackgroundQuery As Boolean", o => o.Own.InBackground, (o, value) => o.Own.InBackground = value.ToBoolean());
+            // A cube is never asked in the background (measured).
+            t.Property("BackgroundQuery As Boolean", o => o.Own.CommandKind == CommandKind.Cube ? throw ExcelErrors.Invalid() : o.Own.InBackground, (o, value) => o.Own.InBackground = value.ToBoolean());
             t.Property("ServerSSOApplicationID As String", o => o.Own.SignOnId ?? "", (o, value) => o.Own.SignOnId = Said(value));
             t.Kept("RobustConnect As XlRobustConnect", 0, o => o.Excel.KeptOf(o.Identity));
         }
@@ -121,6 +122,12 @@ sealed class ConnectionPartObject(ConnectionObject owner, string kind) : BookPar
         }
         if (k is "ModelConnection")
             t.Refused("ADOConnection", "opens a database, which is the program's to do");
+        // The model's connection has the sets of its pivot tables; that of a cube has none here, as nobody asks it, and others have no such thing (measured: 1004).
+        if (k is "ModelConnection" or "OLEDBConnection")
+        {
+            t.Get("CalculatedMembers As CalculatedMembers", o => k is "ModelConnection" && CalculatedMembersObject.Of(o.Book, o) is { } sets ? sets
+                : k is "ModelConnection" || o.Own.CommandKind == CommandKind.Cube ? new NoCalculatedMembersObject(o) : throw ExcelErrors.CannotGet("CalculatedMembers", k));
+        }
         t.Inherits(Shared);
     }));
 
@@ -170,6 +177,24 @@ sealed class ConnectionPartObject(ConnectionObject owner, string kind) : BookPar
     public override object Identity => (owner.Identity, kind);
 }
 
+/// <summary>The calculated members of a connection no pivot table shows: none, and none can be made.</summary>
+sealed class NoCalculatedMembersObject(ConnectionPartObject connection) : BookPart(connection.Book)
+{
+    public static readonly VbaType Described = VbaType.Of<NoCalculatedMembersObject>("CalculatedMembers", t =>
+    {
+        t.Collection("CalculatedMember", _ => 0, (_, _) => throw ExcelErrors.Invalid());
+        t.Method("Add(Name As String, Formula, [SolveOrder], [Type], [Dynamic], [DisplayFolder], [HierarchizeDistinct]) As CalculatedMember", (_, _) => throw ExcelErrors.Failed());
+        t.Method("_Add(Name As String, Formula As String, [SolveOrder], [Type]) As CalculatedMember", (_, _) => throw ExcelErrors.Failed());
+        t.Method("AddCalculatedMember(Name As String, Formula, [SolveOrder], [Type], [DisplayFolder], [MeasureGroup], [ParentHierarchy], [ParentMember], [NumberFormat]) As CalculatedMember",
+            (_, _) => throw ExcelErrors.Failed());
+        t.Inherits(Shared);
+    });
+
+    public override VbaType Type => Described;
+
+    public override VbaObject? Parent => connection;
+}
+
 /// <summary>Connections: the connections of a workbook in the order of their names (measured).</summary>
 sealed class ConnectionsObject(Workbook book) : BookPart(book)
 {
@@ -182,7 +207,8 @@ sealed class ConnectionsObject(Workbook book) : BookPart(book)
         });
         t.Method("Add2(Name As String, Description As String, ConnectionString, CommandText, [lCmdtype], [CreateModelConnection], [ImportRelationships]) As WorkbookConnection", (o, a) => o.Add(a));
         t.Method("Add(Name As String, Description As String, ConnectionString, CommandText, [lCmdtype]) As WorkbookConnection", (o, a) => o.Add(a));
-        t.Refused("AddFromFile, _AddFromFile", "files that describe connections are not read here");
+        t.Method("AddFromFile(Filename As String, [CreateModelConnection], [ImportRelationships]) As WorkbookConnection", (o, a) => o.AddFile(a));
+        t.Method("_AddFromFile(Filename As String) As WorkbookConnection", (o, a) => o.AddFile(a));
         t.Inherits(Shared);
     });
 
@@ -210,8 +236,33 @@ sealed class ConnectionsObject(Workbook book) : BookPart(book)
             return new ConnectionObject(filled);
         }
         var made = ConnectionText.Make(Book, a[0].ToText(), source, ConnectionText.Joined(a[3]), a.Whole(4, 0), a[1].ToText());
-        if (!isOfModel)
+        return isOfModel ? await LoadAsync(made, isRelated) : new ConnectionObject(made);
+    }
+
+    /// <summary>Adds the connection a file describes. One that is no such file, or not there, is error 1004.</summary>
+    async ValueTask<VbaValue> AddFile(VbaArguments a)
+    {
+        var path = ExcelApplication.PathOf(a, a[0].ToText());
+        var file = Excel.FileOf(path) ?? throw ExcelErrors.Failed();
+        WorkbookConnection made;
+        try
+        {
+            made = Book.Connections.AddFile(file, path);
+        }
+        catch (InvalidDataException)
+        {
+            throw ExcelErrors.Failed();
+        }
+        if (!a.Flag(1, false))
             return new ConnectionObject(made);
+        if (made.Query is { } query)
+            return new ConnectionObject(await new ModelObject(Book).LoadAsync(() => query.LoadAsync(LoadPlace.Model)));
+        return await LoadAsync(made, a.Flag(2, false));
+    }
+
+    /// <summary>Loads what a new connection leads to into the data model; without its rows there is no connection either.</summary>
+    async ValueTask<VbaValue> LoadAsync(WorkbookConnection made, bool isRelated)
+    {
         try
         {
             return new ConnectionObject(await new ModelObject(Book).LoadAsync(() => ModelLoading.Load(made, isRelated, isCopied: false, null, default)));

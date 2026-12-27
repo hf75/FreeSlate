@@ -242,15 +242,24 @@ sealed class CubeFieldObject(PivotTable table, string unique) : PivotPart(table)
     public override object Identity => (OriginTable, "cube", unique.ToUpperInvariant());
 }
 
-/// <summary>CalculatedMembers: what a workbook adds to a cube. On the data model those are named sets of members alone; it has measures for all else, and Excel refuses others (measured: 1004).</summary>
-sealed class CalculatedMembersObject(PivotTable table) : PivotPart(table)
+/// <summary>
+/// CalculatedMembers: what a workbook adds to a cube. On the data model those are named sets of members alone; it has measures for all else, and Excel refuses others (measured: 1004). The model's
+/// connection has the same ones as the pivot tables over it.
+/// </summary>
+sealed class CalculatedMembersObject(PivotTable table, ExcelObject? connection = null) : PivotPart(table)
 {
+    /// <summary>The sets of the data model that belong to its connection (measured: ModelConnection.CalculatedMembers).</summary>
+    public static CalculatedMembersObject? Of(Workbook book, ExcelObject connection) =>
+        book.Sheets.SelectMany(s => s.PivotTables).Concat(book.SheetlessPivotTables).FirstOrDefault(t => t.IsOnModel) is { } table ? new CalculatedMembersObject(table, connection) : null;
+
+    public override VbaObject? Parent => connection ?? base.Parent;
+
     public static readonly VbaType Described = VbaType.Of<CalculatedMembersObject>("CalculatedMembers", t =>
     {
         t.Collection("CalculatedMember", o => o.Table.Sets.Count, (o, index) =>
         {
             var sets = o.Table.Sets;
-            return ArgumentReading.Place(index, sets.Count, i => sets[i].UniqueName) is >= 0 and var at ? new CalculatedMemberObject(o.Table, sets[at].UniqueName) : throw ExcelErrors.Invalid();
+            return ArgumentReading.Place(index, sets.Count, i => sets[i].UniqueName) is >= 0 and var at ? new CalculatedMemberObject(o.Table, sets[at].UniqueName, o.Connection) : throw ExcelErrors.Invalid();
         });
         t.Method("Add(Name As String, Formula, [SolveOrder], [Type], [Dynamic], [DisplayFolder], [HierarchizeDistinct]) As CalculatedMember", (o, a) => o.Add(a, a.Text(5), a.Flag(6, true)));
         t.Method("_Add(Name As String, Formula As String, [SolveOrder], [Type]) As CalculatedMember", (o, a) => o.Add(a, null, true));
@@ -270,17 +279,21 @@ sealed class CalculatedMembersObject(PivotTable table) : PivotPart(table)
         PivotSet? made = null;
         Do("Add", () => made = Table.AddSet(a[0].ToText(), ConnectionText.Joined(a[1]), null, folder, keepOrder: !isDistinct));
         CubeFieldsObject.Waiting(Excel, Table)[made!.UniqueName.ToUpperInvariant()] = true;
-        return new CalculatedMemberObject(Table, made.UniqueName);
+        return new CalculatedMemberObject(Table, made.UniqueName, connection);
     }
+
+    ExcelObject? Connection => connection;
 
     public override VbaType Type => Described;
 
-    public override object Identity => (OriginTable, nameof(CalculatedMembersObject));
+    public override object Identity => (OriginTable, nameof(CalculatedMembersObject), connection?.Identity);
 }
 
 /// <summary>CalculatedMember: a named set of members (measured: that of a data model has a formula and a folder, but no source).</summary>
-sealed class CalculatedMemberObject(PivotTable table, string unique) : PivotPart(table)
+sealed class CalculatedMemberObject(PivotTable table, string unique, ExcelObject? connection = null) : PivotPart(table)
 {
+    public override VbaObject? Parent => connection ?? base.Parent;
+
     public static readonly VbaType Described = VbaType.Of<CalculatedMemberObject>("CalculatedMember", t =>
     {
         t.Get("_Default As String", o => o.NamedSet.UniqueName);
@@ -291,6 +304,7 @@ sealed class CalculatedMemberObject(PivotTable table, string unique) : PivotPart
         t.Get("Dynamic As Boolean", _ => false);
         t.Get("DisplayFolder As String", o => o.NamedSet.Folder);
         t.Property("HierarchizeDistinct As Boolean", o => !o.NamedSet.KeepsOrder, (o, value) => o.Set("HierarchizeDistinct", () => o.NamedSet.KeepsOrder = !value.ToBoolean()));
+        t.Property("FlattenHierarchies As Boolean", o => o.NamedSet.SeparatesLevels, (o, value) => o.Set("FlattenHierarchies", () => o.NamedSet.SeparatesLevels = value.ToBoolean()));
         t.Get("IsValid As Boolean", o => ModelFields.Of(o.Table.Cache)[o.NamedSet.UniqueName]?.Depth > 0);
         t.Get("SourceName As String", _ => throw ExcelErrors.CannotGet("SourceName", "CalculatedMember"));
         foreach (var name in new[] { "MeasureGroup", "ParentHierarchy", "ParentMember" })

@@ -49,7 +49,11 @@ public sealed class ConnectionParameter
     public string? Cell => Text("cell");
 
     /// <summary>The type the value is given to the driver in, one of ODBC's numbers; 0 where the driver decides.</summary>
-    public int SqlType => Whole("sqlType") ?? 0;
+    public int SqlType
+    {
+        get => Whole("sqlType") ?? 0;
+        set => connection.Change(element => One(element).SetAttributeValue("sqlType", value == 0 ? null : value));
+    }
 
     /// <summary>Whether a new value in the cell refreshes the connection.</summary>
     public bool RefreshOnChange => (string?)Now.Attribute("refreshOnChange") is "1" or "true";
@@ -87,12 +91,14 @@ public sealed class ConnectionParameter
 
     void Change(ParameterSource source, Action<XElement> change) => connection.Change(element =>
     {
-        var one = element.Elements().First(e => e.Name.LocalName == "parameters").Elements().Where(e => e.Name.LocalName == "parameter").ElementAt(index);
+        var one = One(element);
         foreach (var attribute in new[] { "refreshOnChange", "prompt", "boolean", "double", "integer", "string", "cell" })
             one.SetAttributeValue(attribute, null);
         one.SetAttributeValue("parameterType", source switch { ParameterSource.Value => "value", ParameterSource.Cell => "cell", _ => null });
         change(one);
     });
+
+    XElement One(XElement element) => element.Elements().First(e => e.Name.LocalName == "parameters").Elements().Where(e => e.Name.LocalName == "parameter").ElementAt(index);
 
     public override string ToString() => Name;
 }

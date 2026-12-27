@@ -521,5 +521,19 @@ public sealed partial class WorkbookConnection
         connections.Change(root => change(root.Elements().First(e => e.Name.LocalName == "connection" && (string?)e.Attribute("id") == id)));
     }
 
+    /// <summary>
+    /// The connection as a file of its own (.odc), from which other workbooks take it (<see cref="WorkbookConnections.AddFile"/>), as Excel's "Export Connection File" writes one. One that loads a
+    /// query of the workbook holds the query and those it uses. A password of an ODBC connection goes along only where <see cref="SavePassword"/> says so.
+    /// </summary>
+    /// <param name="description">What the file says the connection is for; it has a place of its own beside <see cref="Description"/>.</param>
+    /// <param name="keywords">Words to find the file by.</param>
+    /// <exception cref="InvalidOperationException">The connection leads to no database: files of connections describe those alone.</exception>
+    public byte[] ToConnectionFile(string description = "", string keywords = "")
+    {
+        ArgumentNullException.ThrowIfNull(description);
+        ArgumentNullException.ThrowIfNull(keywords);
+        return OdcFile.Write(this, description, keywords);
+    }
+
     public override string ToString() => Known;
 }

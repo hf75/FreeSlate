@@ -1,0 +1,60 @@
+# hash=C65E39427DCA1FE5 excel=16.0.20625 asked=2026-12-27
+== By_Name
+L1
+$Orders.City | $Towns.City | B-1
+== By_Values
+L0
+== With_Gaps
+L0
+== With_Many_Gaps
+L0
+== Neither_Alone
+L0
+== By_Numbers
+L0
+== By_Small_Numbers
+L1
+$Orders.TownId | $Towns.Id | B-1
+== Over_A_Third
+L2
+$Orders.City | $Towns.City | B-1
+$Towns.Country | $Lands.Country | B-1
+== Three_Shown
+L2
+$Orders.City | $Towns.City | B-1
+$Towns.Country | $Lands.Country | B-1
+== Two_Ways
+L1
+$Orders.City | $Towns.City | B-1
+== Two_Keys
+L1
+$Orders.City | $Towns.City | B-1
+== Both_Alone
+L1
+$Orders.City | $Towns.City | B-1
+== The_Other_Way
+L0
+== Other_Letters
+L1
+$Orders.City | $Towns.City | B-1
+== Nothing_Alike
+L0
+== One_Table
+L0
+== Sets_Of_The_Connection
+L0
+L1
+L1
+$[Some] | ${[Orders].[City].&[Aix], [Orders].[City].&[Cork]} | L1
+$ModelConnection
+$ModelConnection
+B-1
+B-1
+B-1
+B0
+L2
+L2
+L1
+E1004
+E1004
+L0

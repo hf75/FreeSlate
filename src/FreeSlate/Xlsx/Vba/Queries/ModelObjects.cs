@@ -196,7 +196,14 @@ sealed class ModelRelationshipsObject(ModelObject model) : ModelPart(model)
             o.Do(() => made = o.Book.Model.Relate(from.Column, to.Column, !between), () => ExcelErrors.Invalid());
             return new ModelRelationshipObject(o.Model, made!);
         });
-        t.Unsupported("DetectRelationships(PivotTable As PivotTable)", "relationships are not looked for here: Add makes them");
+        t.Method("DetectRelationships(PivotTable As PivotTable)", async (o, a) =>
+        {
+            var table = (a.Object<PivotTableObject>(0) ?? throw ExcelErrors.Invalid()).Table;
+            var made = 0;
+            o.Do(() => made = o.Book.Model.DetectRelationships(table).Count, () => ExcelErrors.Invalid());
+            if (made > 0)
+                await o.Excel.Affected(o.Book);
+        });
         t.Inherits(Shared);
     });
 
