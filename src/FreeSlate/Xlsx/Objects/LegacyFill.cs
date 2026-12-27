@@ -3,6 +3,7 @@ using System.Text.RegularExpressions;
 using System.Xml.Linq;
 using FreeSlate.Docx;
 using FreeSlate.Drawing;
+using FreeSlate.Metafiles;
 using FreeSlate.Xlsx.Drawings;
 using FreeSlate.Xlsx.Painting;
 using FreeSlate.Xlsx.Shapes;

@@ -1,4 +1,5 @@
 using System.Xml.Linq;
+using FreeSlate.Metafiles;
 using FreeSlate.Opc;
 using FreeSlate.Xlsx.Editing;
 

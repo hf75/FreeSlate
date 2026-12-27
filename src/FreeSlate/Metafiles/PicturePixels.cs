@@ -1,12 +1,11 @@
 using System.Buffers.Binary;
 using System.IO.Compression;
 using FreeSlate.Html;
-using FreeSlate.Metafiles;
 using FreeSlate.Pdf;
 
-namespace FreeSlate.Xlsx.Xls;
+namespace FreeSlate.Metafiles;
 
-/// <summary>The pixels of a picture, for the few places of the format that hold nothing but a bitmap.</summary>
+/// <summary>The pixels of a picture, for the few places of a format that hold nothing but a bitmap or a color.</summary>
 static class PicturePixels
 {
     /// <summary>The most pixels taken apart.</summary>
