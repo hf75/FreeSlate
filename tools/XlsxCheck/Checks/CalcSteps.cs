@@ -20,7 +20,26 @@ public sealed class CalcSteps : SmallSteps
         Circles();
         Money();
         Alone();
+        TooFew();
         Modes(folder);
+    }
+
+    /// <summary>
+    /// A file may hold calls with fewer or more arguments than a function takes, which nobody could type: each gives an error value,
+    /// and none stops the calculation of the others.
+    /// </summary>
+    void TooFew()
+    {
+        var book = Workbook.Create("Few");
+        var sheet = book.Sheets[0];
+        var functions = FreeSlate.Xlsx.Calc.Functions.All.OrderBy(f => f.Name, StringComparer.Ordinal).ToList();
+        for (var i = 0; i < functions.Count; i++)
+        {
+            for (var c = 0; c < 4; c++)
+                sheet.SetFormula(i, c, $"{functions[i].Name}({string.Join(',', Enumerable.Repeat("1", c < 3 ? Math.Min(c, Math.Max(0, functions[i].Least - 1)) : Math.Min(functions[i].Most + 1, 255)))})");
+        }
+        book.Recalculate();
+        Is("none is without an answer", "", string.Join(' ', Enumerable.Range(0, functions.Count).Where(r => sheet[r, 0].IsEmpty).Select(r => functions[r].Name)));
     }
 
     /// <summary>

@@ -26,6 +26,11 @@ public sealed partial class ExcelApplication
 
     bool runsMacroSheets = true;
 
+    /// <summary>The cells SCENARIO.CELLS named for the scenarios of a sheet, and the scenario a command showed last.</summary>
+    internal Dictionary<Worksheet, RangeRef> ScenarioCells { get; } = [];
+
+    internal Dictionary<Worksheet, string> ShownScenarios { get; } = [];
+
     /// <summary>How many cells a run of macro sheets may work out, after which it ends with an <see cref="OperationCanceledException"/>; 0 for as many as it wants. At first ten million.</summary>
     public long MacroSheetStepLimit { get; set; } = 10_000_000;
 
@@ -78,10 +83,17 @@ public sealed partial class ExcelApplication
         }
     }
 
+    /// <summary>What TEXT.TO.COLUMNS split at the last time: whether marks beside each other are one, tabs, semicolons, commas, blanks, another character.</summary>
+    internal bool[] SplitMarks { get; } = [false, true, false, false, false, false];
+
+    /// <summary>The polygon CREATE.OBJECT has just made, which EXTEND.POLYGON goes on with.</summary>
+    internal SheetDrawing? StartedPolygon { get; set; }
+
     /// <summary>Cells a macro of Excel 4 names in a text: "R1C1", "R[1]C:R[3]C[2]" from a cell on, "Sheet1!R1C1", "!R1C1", a name; null for others.</summary>
     /// <param name="text">The text.</param>
     /// <param name="from">The cell others are counted from; the active one where none is given.</param>
-    internal RangeObject? MacroSheetCells(string text, RangeObject? from = null)
+    /// <param name="letters">The language of the letters; the user's where none is given.</param>
+    internal RangeObject? MacroSheetCells(string text, RangeObject? from = null, Culture? letters = null)
     {
         var sheet = from?.Sheet ?? ActiveSheet;
         if (sheet is not { HasCells: true } && !text.Contains('!'))
@@ -94,7 +106,7 @@ public sealed partial class ExcelApplication
         try
         {
             // The letters are those of the user's language, and no others (measured: a German Excel knows no "R1C6").
-            return FormulaParser.TryParse(sheet.AsTyped(own, at.Row, at.Column, ReferenceStyle.R1C1, Culture)[1..], at.Row, at.Column) is { Root: RefNode or NameNode or ParenNode or BinaryNode { Op: BinaryOp.Union or BinaryOp.Intersect } } parsed
+            return FormulaParser.TryParse(sheet.AsTyped(own, at.Row, at.Column, ReferenceStyle.R1C1, letters ?? Culture)[1..], at.Row, at.Column) is { Root: RefNode or NameNode or ParenNode or BinaryNode { Op: BinaryOp.Union or BinaryOp.Intersect } } parsed
                 && Refer(parsed, at, sheet) is { IsReference: true } value ? CellsOf(value.Reference) : null;
         }
         catch (FormatException)
@@ -205,6 +217,20 @@ public sealed partial class ExcelApplication
             folder += "\\";
         return [.. FilesNeeded().List(folder).Where(f => !f.IsFolder && System.IO.Enumeration.FileSystemName.MatchesSimpleExpression(name == "*.*" ? "*" : name, f.Name)).Select(f => f.Name).Order(StringComparer.OrdinalIgnoreCase).Take(256)];
     }
+
+    /// <summary>The folders in a folder and the drives, as lists of old dialogs write them: "[..]", "[Data]", "[-c-]".</summary>
+    internal string[] FoldersIn(string folder)
+    {
+        var files = FilesNeeded();
+        var isRoot = folder.Length <= 3;
+        return [.. isRoot ? [] : new[] { "[..]" }, .. files.List(isRoot ? folder[..2] + "\\" : folder).Where(f => f.IsFolder).Select(f => $"[{f.Name}]").Order(StringComparer.OrdinalIgnoreCase),
+            .. files.Drives.Select(d => $"[-{char.ToLowerInvariant(d[0])}-]")];
+    }
+
+    /// <summary>The machine that shows the dialogs of a workbook's macro sheets: that of its project, or one without a program.</summary>
+    internal VbaMachine DialogMachine(Workbook book) => Machine(book) ?? (dialogMachine ??= new VbaMachine(new VbaProject(), machineHost, book.Culture) { Fonts = book.Fonts });
+
+    VbaMachine? dialogMachine;
 
     /// <summary>SAVE.AS with a format: the workbook under a name, of the kind the number says and not the ending.</summary>
     internal ValueTask<bool> SaveWithAsync(Workbook book, string path, int format, string? password) => SaveAsAsync(Find(book), path, format, password, null, Culture);

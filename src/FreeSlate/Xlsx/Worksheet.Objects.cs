@@ -96,6 +96,21 @@ public sealed partial class Worksheet
         return SheetDrawing.Join(this, DrawingPart!, held);
     }
 
+    /// <summary>The number of the last of the sheet's controls and of the shapes that count with them (0 without any).</summary>
+    int LastOfControls() => Drawings.Where(d => d.Number > LegacyDrawing.Block).Select(d => d.Number % LegacyDrawing.Block).DefaultIfEmpty(0).Max();
+
+    /// <summary>
+    /// Counts a new shape with the sheet's controls: Line 1, Line 2 and Button 3 are what commands of macro sheets make one after the other, where shapes made in
+    /// another way count on their own (measured). Gives the shape anew.
+    /// </summary>
+    internal SheetDrawing CountWithControls(SheetDrawing drawing)
+    {
+        var block = LegacyDrawing.Of(this) is { } legacy ? legacy.NextId() / LegacyDrawing.Block : LegacyDrawing.FreeBlock(Workbook);
+        var (number, place) = (block * LegacyDrawing.Block + LastOfControls() + 1, drawing.Index);
+        drawing.Edit(shape => shape.Descendants().First(e => e.Name.LocalName == "cNvPr").SetAttributeValue("id", number));
+        return Drawings[place];
+    }
+
     /// <summary>Makes a control in a box in EMU; its number.</summary>
     internal int AddControl(ControlKind kind, (long X, long Y, long Width, long Height) box, KeptObject? like)
     {
@@ -112,7 +127,9 @@ public sealed partial class Worksheet
         // The parts first: a drawing of its own takes the block of ids the control is numbered in.
         var drawing = MadeDrawing();
         var legacy = LegacyDrawing.Make(this);
+        // Its number goes on behind those of shapes too that commands of macro sheets made, but not behind those of others.
         var id = legacy.NextId();
+        id = Math.Max(id, id / LegacyDrawing.Block * LegacyDrawing.Block + LastOfControls() + 1);
         var number = id % 1024;
         var draft = new ObjectDraft(id, $"{ObjectNames.Control(kind)} {number.ToString(CultureInfo.InvariantCulture)}", from, to, kind is ControlKind.Button or ControlKind.Spinner or ControlKind.Label ? DrawingPlacement.MoveAndSize : DrawingPlacement.Move)
         {

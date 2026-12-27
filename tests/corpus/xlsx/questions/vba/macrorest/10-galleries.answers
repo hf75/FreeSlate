@@ -1,0 +1,529 @@
+# hash=47B7CEEC6FC97DAF excel=16.0.20625 asked=2026-12-27
+== GArea
+B-1
+$1: 76 legend-4152 a11 a21G | N76 S76 W76
+B-1
+$2: 77 legend-4152 a11 a21G | N77 S77 W77
+B-1
+$3: 76 legend-4152 a11 a21G | drop N76 S76 W76
+B-1
+$4: 76 legend-4152 a11G a21G | N76 S76 W76
+B-1
+$5: 76 legend-4152 a11 a21G | N76 S76 W76
+err 2015
+$6: 51 legend-4152 a11 a21G |gap150 over0 N51 S51 W51
+== GBar
+B-1
+$1: 57 legend-4152 a11 a21G view15/20/30/F/T |gap150 over0 N57 S57 W57
+B-1
+$2: 57 legend-4152 a11 a21G view15/20/30/F/T |gap150 over0 vary N57 S57 W57
+B-1
+$3: 58 legend-4152 a11 a21G view15/20/30/F/T |gap150 over-100 N58 S58 W58
+B-1
+$4: 57 legend-4152 a11 a21G view15/20/30/F/T |gap150 over-30 N57 S57 W57
+B-1
+$5: 59 legend-4152 a11 a21G view15/20/30/F/T |gap150 over-100 N59 S59 W59
+B-1
+$6: 57 legend-4152 a11G a21G view15/20/30/F/T |gap150 over0 N57 S57 W57
+B-1
+$7: 57 legend-4152 a11 a21G view15/20/30/F/T |gap150 over0 N57 S57 W57
+B-1
+$8: 57 legend-4152 a11 a21G view15/20/30/F/T |gap0 over0 N57 S57 W57
+B-1
+$9: 58 legend-4152 a11 a21G view15/20/30/F/T |gap150 over-100 lines N58 S58 W58
+B-1
+$10: 59 legend-4152 a11 a21G view15/20/30/F/T |gap150 over-100 lines N59 S59 W59
+err 2015
+$11: 51 legend-4152 a11 a21G |gap150 over0 N51 S51 W51
+== GColumn
+B-1
+$1: 51 legend-4152 a11 a21G |gap150 over0 N51 S51 W51
+B-1
+$2: 51 legend-4152 a11 a21G |gap150 over0 vary N51 S51 W51
+B-1
+$3: 52 legend-4152 a11 a21G |gap150 over-100 N52 S52 W52
+B-1
+$4: 51 legend-4152 a11 a21G |gap150 over-30 N51 S51 W51
+B-1
+$5: 53 legend-4152 a11 a21G |gap150 over-100 N53 S53 W53
+B-1
+$6: 51 legend-4152 a11G a21G |gap150 over0 N51 S51 W51
+B-1
+$7: 51 legend-4152 a11 a21G |gap150 over0 N51 S51 W51
+B-1
+$8: 51 legend-4152 a11 a21G |gap0 over0 N51 S51 W51
+B-1
+$9: 52 legend-4152 a11 a21G |gap150 over-100 lines N52 S52 W52
+B-1
+$10: 53 legend-4152 a11 a21G |gap150 over-100 lines N53 S53 W53
+err 2015
+$11: 51 legend-4152 a11 a21G |gap150 over0 N51 S51 W51
+== GColumnOne
+B-1
+$2: 51 legend-4152 a11 a21G |gap150 over0 vary N51
+== GLine
+B-1
+$1: lined legend-4152 a11 a21G | Nlined m1 Slined m1 Wlined m1
+B-1
+$2: lined legend-4152 a11 a21G | Nlined m0 Slined m0 Wlined m0
+B-1
+$3: lined legend-4152 a11 a21G | Nlined m1 bare Slined m1 bare Wlined m1 bare
+B-1
+$4: lined legend-4152 a11 a21G | Nlined m0 Slined m0 Wlined m0
+B-1
+$5: lined legend-4152 a11G a21G | Nlined m0 Slined m0 Wlined m0
+B-1
+$6: lined legend-4152 a11 a21Glog | Nlined m0 Slined m0 Wlined m0
+B-1
+$7: lined legend-4152 a11 a21G | hilo Nlined m0 Slined m0 Wlined m0
+B-1
+$8: 88 legend-4152 a11 a21G | hilo N88 m0 S88 m0 W88 m1
+err 2015
+$9: 51 legend-4152 a11 a21G |gap150 over0 N51 S51 W51
+B-1
+$10: lined legend-4152 a11 a21G | Nlined m0 Slined m0 Wlined m0
+err 2015
+$11: 51 legend-4152 a11 a21G |gap150 over0 N51 S51 W51
+== GLineFour
+B-1
+$9: 89 legend-4152 a11 a21G | hilo updown N89 m0 S89 m0 W89 m0 X89 m0
+== GPie
+B-1
+$1: 5 legend-4152 | vary N5 S5 W5 x0/0
+B-1
+$2: 5 legend-4152 | vary N5 S5 W5 x0/0
+B-1
+$5: 5 legend-4152 | vary N5 S5 W5 x0/0
+B-1
+$6: 5 legend-4152 | vary N5 S5 W5 x0/0
+B-1
+$7: 5 legend-4152 | vary N5 S5 W5 x0/0
+err 2015
+$8: 51 legend-4152 a11 a21G |gap150 over0 N51 S51 W51
+== GRadar
+B-1
+$1: lined legend-4152 a21G | radarT Nlined Slined Wlined
+B-1
+$2: lined legend-4152 a21G | radarF Nlined Slined Wlined
+B-1
+$3: lined legend-4152 a21G | radarF Nlined Slined Wlined
+B-1
+$4: lined legend-4152 a21G | radarF Nlined Slined Wlined
+B-1
+$5: lined legend-4152 a21G | radarF Nlined Slined Wlined
+B-1
+$6: 82 legend-4152 a21G | radarT N82 S82 W82
+err 2015
+$7: 51 legend-4152 a11 a21G |gap150 over0 N51 S51 W51
+== GScatter
+B-1
+$1: lined legend-4152 a11 a21G | Nlined m1 bare Slined m1 bare Wlined m1 bare
+B-1
+$2: lined legend-4152 a11 a21G | Nlined m0 Slined m0 Wlined m0
+B-1
+$3: lined legend-4152 a11 a21G | Nlined m1 bare Slined m1 bare Wlined m1 bare
+B-1
+$4: lined legend-4152 a11Gg a21Glog | Nlined m1 bare Slined m1 bare Wlined m1 bare
+B-1
+$5: lined legend-4152 a11Gglog a21Gglog | Nlined m1 bare Slined m1 bare Wlined m1 bare
+B-1
+$6: lined legend-4152 a11 a21G | Nlined m0 smooth Slined m0 smooth Wlined m0 smooth
+err 2015
+$7: 51 legend-4152 a11 a21G |gap150 over0 N51 S51 W51
+== GRing
+B-1
+$1: 5 legend-4152 | vary N5 S5 W5 x0/0
+B-1
+$2: 5 legend-4152 | vary N5 S5 W5 x0/0
+B-1
+$5: 5 legend-4152 | vary N5 S5 W5 x0/0
+B-1
+$6: 5 legend-4152 | vary N5 S5 W5 x0/0
+B-1
+$7: 5 legend-4152 | vary N5 S5 W5 x0/0
+err 2015
+$8: 51 legend-4152 a11 a21G |gap150 over0 N51 S51 W51
+== GArea3
+B-1
+$1: 78 legend-4152 a11 a21G view15/20/30/F/T | N78 S78 W78
+B-1
+$2: 78 legend-4152 a11 a21G view15/20/30/F/T | N78 S78 W78
+B-1
+$3: 78 legend-4152 a11 a21G view15/20/30/F/T | drop N78 S78 W78
+B-1
+$4: 78 legend-4152 a11G a21G view15/20/30/F/T | N78 S78 W78
+B-1
+$5: -4098 legend-4152 a11 a21G a31 view15/20/30/F/T | N-4098 S-4098 W-4098
+B-1
+$6: -4098 legend-4152 a11G a21G a31G view15/20/30/F/T | N-4098 S-4098 W-4098
+B-1
+$7: -4098 legend-4152 a11G a21G a31G view15/20/30/F/T | N-4098 S-4098 W-4098
+B-1
+$8: 78 legend-4152 a11 a21G view15/20/30/F/T | N78 S78 W78
+err 2015
+$9: 51 legend-4152 a11 a21G |gap150 over0 N51 S51 W51
+== GBar3
+B-1
+$1: 60 legend-4152 a11 a21G view15/20/30/F/T |gap150 N60 S60 W60
+B-1
+$2: 61 legend-4152 a11 a21G view15/20/30/F/T |gap150 N61 S61 W61
+B-1
+$3: 62 legend-4152 a11 a21G view15/20/30/F/T |gap150 N62 S62 W62
+B-1
+$4: 60 legend-4152 a11G a21 view15/20/30/F/T |gap150 N60 S60 W60
+B-1
+$5: 60 legend-4152 a11G a21 view15/20/30/F/T |gap150 N60 S60 W60
+err 2015
+$6: 51 legend-4152 a11 a21G |gap150 over0 N51 S51 W51
+== GColumn3
+B-1
+$1: 54 legend-4152 a11 a21G view15/20/30/F/T |gap150 N54 S54 W54
+B-1
+$2: 55 legend-4152 a11 a21G view15/20/30/F/T |gap150 N55 S55 W55
+B-1
+$3: 56 legend-4152 a11 a21G view15/20/30/F/T |gap150 N56 S56 W56
+B-1
+$4: 54 legend-4152 a11 a21G view15/20/30/F/T |gap150 N54 S54 W54
+B-1
+$5: -4100 legend-4152 a11 a21G a31 view15/20/30/F/T | N-4100 S-4100 W-4100
+B-1
+$6: -4100 legend-4152 a11G a21G a31G view15/20/30/F/T | N-4100 S-4100 W-4100
+B-1
+$7: -4100 legend-4152 a11G a21 a31G view15/20/30/F/T | N-4100 S-4100 W-4100
+B-1
+$8: 54 legend-4152 a11G a21 view15/20/30/F/T |gap150 N54 S54 W54
+err 2015
+$9: 51 legend-4152 a11 a21G |gap150 over0 N51 S51 W51
+== GLine3
+B-1
+$1: -4101 legend-4152 a11 a21G a31 view15/20/30/F/T | N-4101 S-4101 W-4101
+B-1
+$2: -4101 legend-4152 a11G a21G a31G view15/20/30/F/T | N-4101 S-4101 W-4101
+B-1
+$3: -4101 legend-4152 a11G a21 a31G view15/20/30/F/T | N-4101 S-4101 W-4101
+B-1
+$4: -4101 legend-4152 a11G a21glog a31G view15/20/30/F/T | N-4101 S-4101 W-4101
+err 2015
+$5: 51 legend-4152 a11 a21G |gap150 over0 N51 S51 W51
+== GPie3
+B-1
+$1: -4102 legend-4152 view15/0/30/F/T | vary N-4102 S-4102 W-4102 x0/0
+B-1
+$2: -4102 legend-4152 view15/0/30/F/T | vary N-4102 S-4102 W-4102 x0/0
+B-1
+$5: -4102 legend-4152 view15/0/30/F/T | vary N-4102 S-4102 W-4102 x0/0
+B-1
+$6: -4102 legend-4152 view15/0/30/F/T | vary N-4102 S-4102 W-4102 x0/0
+B-1
+$7: -4102 legend-4152 view15/0/30/F/T | vary N-4102 S-4102 W-4102 x0/0
+err 2015
+$8: 51 legend-4152 a11 a21G |gap150 over0 N51 S51 W51
+== GSurface
+B-1
+$1: 83 legend-4152 a11 a21G a31 view15/20/30/F/T | N83 S83 W83
+err 2015
+$2: 83 legend-4152 a11 a21G a31 view15/20/30/F/T | N83 S83 W83
+err 2015
+$3: 83 legend-4152 a11 a21G a31 view15/20/30/F/T | N83 S83 W83
+err 2015
+$4: 83 legend-4152 a11 a21G a31 view15/20/30/F/T | N83 S83 W83
+err 2015
+$5: 51 legend-4152 a11 a21G |gap150 over0 N51 S51 W51
+== Combined
+B-1
+$1: -4111 legend-4152 a11 a21 |gap150 over0 | N51 S51 Wlined m1
+B-1
+$2: -4111 legend-4152 a11 a21 a22 |gap150 over0 | N51 S51 Wlined' m1
+B-1
+$3: -4111 legend-4152 a11 a21 a22 | | Nlined m1 Slined m1 Wlined' m1
+B-1
+$4: -4111 legend-4152 a11 a21 | |gap150 over0 N76 S76 W51
+err 2015
+$5: 51 legend-4152 a11 a21G |gap150 over0 N51 S51 W51
+err 2015
+$6: 51 legend-4152 a11 a21G |gap150 over0 N51 S51 W51
+== CombinedOther
+B-1
+$1: 51 legend-4152 a11 a21 |gap150 over0 N51
+B-1
+$1: -4111 legend-4152 a11 a21 |gap150 over0 | N51 S51 Wlined m1 Xlined m1
+B-1
+$2: -4111 legend-4152 a11 a21 a22 |gap150 over0 | N51 S51 Wlined' m1 Xlined' m1
+B-1
+$3: -4111 legend-4152 a11 a21 a22 | | Nlined m1 Slined m1 Wlined' m1 Xlined' m1
+B-1
+$4: -4111 legend-4152 a11 a21 | |gap150 over0 N76 S76 W51 X51
+B-1
+$5: 90 legend-4152 a11 a21G a22 |gap150 over0 | hilo N51 S88' m0 bare W88' m0 bare X88' m1 bare
+B-1
+$1: -4111 legend-4152 a11 a21 |gap150 over0 | N51 S51 W51 Xlined m1 Ylined m1
+B-1
+$2: -4111 legend-4152 a11 a21 a22 |gap150 over0 | N51 S51 W51 Xlined' m1 Ylined' m1
+B-1
+$3: -4111 legend-4152 a11 a21 a22 | | Nlined m1 Slined m1 Wlined m1 Xlined' m1 Ylined' m1
+B-1
+$4: -4111 legend-4152 a11 a21 | |gap150 over0 N76 S76 W76 X51 Y51
+err 2015
+$5: 51 legend-4152 a11 a21G |gap150 over0 N51 S51 W51 X51 Y51
+B-1
+$6: 91 legend-4152 a11 a21G a22 |gap150 over0 | hilo updown N51 S89' m0 bare W89' m0 bare X89' m0 bare Y89' m0 bare
+== Overlaid
+B-1
+$-4111 legend-4152 a11 a21G a12 |gap150 over0 | N51 S51 Wlined' m1
+B-1
+$51 legend-4152 a11 a21G |gap150 over0 N51 S51 W51
+B-1
+B-1
+$-4111 legend-4152 a11 a21G a12 |gap150 over0 | N51 S51 W51 Xlined' m1 Ylined' m1
+== WArea
+$1: 76 legend-4152 a11 a21 | N76 S76 W76
+$2: 77 legend-4152 a11 a21 | N77 S77 W77
+$3: 76 legend-4152 a11 a21 | drop N76 S76 W76
+$4: 76 legend-4152 a11G a21G | N76 S76 W76
+$5: 76 legend-4152 a11 a21 | N76 Ls S76 Ls W76 Ls
+$6: 1 legend-4152 a11 a21G | N1 S1 W1
+== WBar
+$1: 57 legend-4152 a11 a21 view15/20/30/F/T |gap150 over0 N57 S57 W57
+$2: 57 legend-4152 a11 a21 view15/20/30/F/T |gap150 over0 N57 S57 W57
+$3: 58 legend-4152 a11 a21G view15/20/30/F/T |gap150 over100 N58 S58 W58
+$4: 57 legend-4152 a11 a21G view15/20/30/F/T |gap150 over30 N57 S57 W57
+$5: 59 legend-4152 a11 a21G view15/20/30/F/T |gap150 over100 N59 S59 W59
+$6: 57 legend-4152 a11 a21G view15/20/30/F/T |gap150 over0 N57 S57 W57
+$7: 57 legend-4152 a11 a21 view15/20/30/F/T |gap150 over0 N57 Lv S57 Lv W57 Lv
+$8: 57 legend-4152 a11 a21 view15/20/30/F/T |gap0 over0 N57 S57 W57
+$9: 58 legend-4152 a11 a21 view15/20/30/F/T |gap150 over100 lines N58 S58 W58
+$10: 59 legend-4152 a11 a21 view15/20/30/F/T |gap150 over100 lines N59 S59 W59
+$11: 57 legend-4152 a11 a21G view15/20/30/F/T |gap150 over0 N57 S57 W57
+== WColumn
+$1: 51 legend-4152 a11 a21 |gap150 over0 N51 S51 W51
+$2: 51 legend-4152 a11 a21 |gap150 over0 N51 S51 W51
+$3: 52 legend-4152 a11 a21G |gap150 over100 N52 S52 W52
+$4: 51 legend-4152 a11 a21G |gap150 over30 N51 S51 W51
+$5: 53 legend-4152 a11 a21G |gap150 over100 N53 S53 W53
+$6: 51 legend-4152 a11 a21G |gap150 over0 N51 S51 W51
+$7: 51 legend-4152 a11 a21 |gap150 over0 N51 Lv S51 Lv W51 Lv
+$8: 51 legend-4152 a11 a21 |gap0 over0 N51 S51 W51
+$9: 52 legend-4152 a11 a21 |gap150 over100 lines N52 S52 W52
+$10: 53 legend-4152 a11 a21 |gap150 over100 lines N53 S53 W53
+$11: 51 legend-4152 a11 a21G |gap150 over0 N51 S51 W51
+== WLine
+$1: lined legend-4152 a11 a21 | Nlined m1 Slined m1 Wlined m1
+$2: lined legend-4152 a11 a21 | Nlined m0 Slined m0 Wlined m0
+$3: lined legend-4152 a11 a21 | Nlined m1 bare Slined m1 bare Wlined m1 bare
+$4: lined legend-4152 a11 a21G | Nlined m1 Slined m1 Wlined m1
+$5: lined legend-4152 a11G a21G | Nlined m1 Slined m1 Wlined m1
+$6: lined legend-4152 a11 a21Gglog | Nlined m1 Slined m1 Wlined m1
+$7: lined legend-4152 a11 a21 | hilo Nlined m1 bare Slined m1 bare Wlined m1 bare
+$8: 88 legend-4152 a11 a21G | hilo N88 m0 bare S88 m0 bare W88 m1 bare
+$9: lined legend-4152 a11 a21G | Nlined m1 Slined m1 Wlined m1
+$10: lined legend-4152 a11 a21 | Nlined m0 smooth Slined m0 smooth Wlined m0 smooth
+$11: lined legend-4152 a11 a21G | Nlined m1 Slined m1 Wlined m1
+== WPie
+$1: 5 legend-4152 | vary N5 S5 W5 x0/0
+$2: 5 legend-4152 | vary N5 Lc S5 Lc W5 Lc x0/0
+$3: 5 legend-4152 | vary N5 S5 W5 x25/0
+$4: 69 legend-4152 | vary N69 S69 W69 x25/25
+$5: 5 legend-4152 | vary N5 Lc S5 Lc W5 Lc x0/0
+$6: 5 legend-4152 | vary N5 Lp S5 Lp W5 Lp x0/0
+$7: 5 legend-4152 | vary N5 Lcp S5 Lcp W5 Lcp x0/0
+$8: 5 legend-4152 | vary N5 S5 W5 x0/0
+== WRadar
+$1: lined legend-4152 a21 | radarT Nlined Slined Wlined
+$2: lined legend-4152 a21 | radarT Nlined Slined Wlined
+$3: lined legend-4152 a21 | radarT Nlined Slined Wlined
+$4: lined legend-4152 a21G | radarT Nlined Slined Wlined
+$5: lined legend-4152 a21Gglog | radarT Nlined Slined Wlined
+$6: 82 legend-4152 a21 | radarT N82 S82 W82
+$7: lined legend-4152 a21G | radarT Nlined Slined Wlined
+== WPoints
+$1: lined legend-4152 a11 a21 | Nlined m1 bare Slined m1 bare Wlined m1 bare
+$2: lined legend-4152 a11 a21 | Nlined m1 Slined m1 Wlined m1
+$3: lined legend-4152 a11G a21G | Nlined m1 bare Slined m1 bare Wlined m1 bare
+$4: lined legend-4152 a11 a21Gglog | Nlined m1 bare Slined m1 bare Wlined m1 bare
+$5: lined legend-4152 a11Gglog a21Gglog | Nlined m1 bare Slined m1 bare Wlined m1 bare
+$6: lined legend-4152 a11G a21 | Nlined m0 Slined m0 Wlined m0
+$7: lined legend-4152 a11 a21G | Nlined m1 smooth Slined m1 smooth Wlined m1 smooth
+== WArea3
+$1: 78 legend-4152 a11 a21 view15/20/30/T/T | N78 S78 W78
+$2: 78 legend-4152 a11 a21 view15/20/30/T/T | N78 Ls S78 Ls W78 Ls
+$3: 78 legend-4152 a11 a21 view15/20/30/T/T | drop N78 S78 W78
+$4: 78 legend-4152 a11G a21G view15/20/30/T/T | N78 S78 W78
+$5: 78 legend-4152 a11 a21 view15/20/30/F/T | N78 S78 W78
+$6: 78 legend-4152 a11G a21G view15/20/30/F/T | N78 S78 W78
+$7: 78 legend-4152 a11G a21 view15/20/30/F/T | N78 S78 W78
+$8: 78 legend-4152 a11 a21 view15/20/30/T/T | N78 S78 W78
+$9: 78 legend-4152 a11 a21G view15/20/30/F/T | N78 S78 W78
+== WBar3
+$1: 60 legend-4152 a11 a21 view15/20/30/T/T |gap150 N60 S60 W60
+$2: 61 legend-4152 a11 a21 view15/20/30/T/T |gap150 N61 S61 W61
+$3: 62 legend-4152 a11 a21 view15/20/30/T/T |gap150 N62 S62 W62
+$4: 60 legend-4152 a11 a21G view15/20/30/T/T |gap150 N60 S60 W60
+$5: 60 legend-4152 a11 a21 view15/20/30/T/T |gap150 N60 S60 W60
+$6: 60 legend-4152 a11 a21G view15/20/30/F/T |gap150 N60 S60 W60
+== WColumn3
+$1: 54 legend-4152 a11 a21 view15/20/30/T/T |gap150 N54 S54 W54
+$2: 55 legend-4152 a11 a21 view15/20/30/T/T |gap150 N55 S55 W55
+$3: 56 legend-4152 a11 a21 view15/20/30/T/T |gap150 N56 S56 W56
+$4: 54 legend-4152 a11 a21G view15/20/30/T/T |gap150 N54 S54 W54
+$5: -4100 legend-4152 a11 a21 a31 view15/20/30/F/T | N-4100 S-4100 W-4100
+$6: -4100 legend-4152 a11G a21G a31G view15/20/30/F/T | N-4100 S-4100 W-4100
+$7: -4100 legend-4152 a11G a21 a31G view15/20/30/F/T | N-4100 S-4100 W-4100
+$8: 54 legend-4152 a11 a21 view15/20/30/T/T |gap150 N54 S54 W54
+$9: 54 legend-4152 a11 a21G view15/20/30/F/T |gap150 N54 S54 W54
+== WLine3
+$1: -4101 legend-4152 a11 a21 a31 view15/20/30/F/T | N-4101 S-4101 W-4101
+$2: -4101 legend-4152 a11G a21G a31 view15/20/30/F/T | N-4101 S-4101 W-4101
+$3: -4101 legend-4152 a11G a21 a31 view15/20/30/F/T | N-4101 S-4101 W-4101
+$4: -4101 legend-4152 a11 a21Gglog a31 view15/20/30/F/T | N-4101 S-4101 W-4101
+$5: -4101 legend-4152 a11 a21 a31 view15/20/30/F/T | N-4101 S-4101 W-4101
+== WPie3
+$1: -4102 legend-4152 view15/0/30/F/T | vary N-4102 S-4102 W-4102 x0/0
+$2: -4102 legend-4152 view15/0/30/F/T | vary N-4102 Lc S-4102 Lc W-4102 Lc x0/0
+$3: -4102 legend-4152 view15/0/30/F/T | vary N-4102 S-4102 W-4102 x25/0
+$4: 70 legend-4152 | vary N70 S70 W70 x25/25
+$5: -4102 legend-4152 view15/0/30/F/T | vary N-4102 Lc S-4102 Lc W-4102 Lc x0/0
+$6: -4102 legend-4152 view15/0/30/F/T | vary N-4102 Lp S-4102 Lp W-4102 Lp x0/0
+$7: -4102 legend-4152 view15/0/30/F/T | vary N-4102 Lcp S-4102 Lcp W-4102 Lcp x0/0
+$8: 70 legend-4152 | vary N70 S70 W70 x25/25
+== WSurface
+$1: 83 legend-4152 a11 a21G a31 view15/20/30/F/T | N83 S83 W83
+$2: 84 legend-4152 a11 a21G a31 | N84 S84 W84
+$3: 85 legend-4152 a11 a21G a31 | N85 S85 W85
+$4: 86 legend-4152 a11 a21G a31 | N86 S86 W86
+$5: 83 legend-4152 a11 a21G a31 view15/20/30/F/T | N83 S83 W83
+== WCombined
+$1: -4111 legend-4152 a11 a21 |gap150 over0 | N51 S51 Wlined m1
+$2: -4111 legend-4152 a11 a21 a22 |gap150 over0 | N51 S51 Wlined' m1
+$3: -4111 legend-4152 a11 a21 a22 | | Nlined m1 Slined m1 Wlined' m1
+$4: -4111 legend-4152 a11 a21 | |gap150 over0 N76 S76 W51
+$5: 51 legend-4152 a11 a21G |gap150 over0 N51 S51 W51
+$6: 51 legend-4152 a11 a21G |gap150 over0 N51 S51 W51
+$7: 51 legend-4152 a11 a21G |gap150 over0 N51 S51 W51
+== WRing
+$1: 80 legend-4152 | vary N80 S80 W80 x25/25
+$2: 80 legend-4152 | vary N80 Lc S80 Lc W80 Lc x25/25
+$3: 80 legend-4152 | vary N80 S80 W80 x25/25
+$4: 80 legend-4152 | vary N80 S80 W80 x25/25
+$5: 80 legend-4152 | vary N80 Lc S80 Lc W80 Lc x25/25
+$6: 80 legend-4152 | vary N80 Lp S80 Lp W80 Lp x25/25
+$7: 80 legend-4152 | vary N80 Lcp S80 Lcp W80 Lcp x25/25
+$8: 80 legend-4152 | vary N80 S80 W80 x25/25
+== WOne
+$1: 51 legend-4152 a11 a21 |gap150 over0 N51
+$2: 51 legend-4152 a11 a21 |gap150 over0 N51
+$1: 76 legend-4152 a11 a21 | N76
+$2: 5 legend-4152 | vary N5 Lc x0/0
+$3: 5 legend-4152 | vary N5 x25/0
+$1: 51 legend-4152 a11 a21 |gap150 over0 N51
+== WMore
+$8: lined legend-4152 a11 a21G | Nlined m1 Slined m1 Wlined m1 Xlined m1
+$9: 89 legend-4152 a11 a21G | hilo updown N89 m0 bare S89 m0 bare W89 m0 bare X89 m0 bare
+$9: lined legend-4152 a11 a21G | Nlined m1 Slined m1 Wlined m1 Xlined m1 Ylined m1
+$1: -4111 legend-4152 a11 a21 |gap150 over0 | N51 S51 Wlined m1 Xlined m1
+$2: -4111 legend-4152 a11 a21 a22 |gap150 over0 | N51 S51 Wlined' m1 Xlined' m1
+$3: -4111 legend-4152 a11 a21 a22 | | Nlined m1 Slined m1 Wlined' m1 Xlined' m1
+$4: -4111 legend-4152 a11 a21 | |gap150 over0 N76 S76 W51 X51
+$5: 90 legend-4152 a11 a21G a22 |gap150 over0 | hilo N51 S88' m0 bare W88' m0 bare X88' m1 bare
+$6: 51 legend-4152 a11 a21G |gap150 over0 N51 S51 W51 X51
+$2: -4111 legend-4152 a11 a21 a22 |gap150 over0 | N51 S51 W51 Xlined' m1 Ylined' m1
+$3: -4111 legend-4152 a11 a21 a22 | | Nlined m1 Slined m1 Wlined m1 Xlined' m1 Ylined' m1
+$4: -4111 legend-4152 a11 a21 | |gap150 over0 N76 S76 W76 X51 Y51
+$5: 51 legend-4152 a11 a21G |gap150 over0 N51 S51 W51 X51 Y51
+$6: 91 legend-4152 a11 a21G a22 |gap150 over0 | hilo updown N51 S89' m0 bare W89' m0 bare X89' m0 bare Y89' m0 bare
+== WNoFormat
+$1: 76 legend-4152 a11 a21 | N76 S76 W76
+$2: 57 legend-4152 a11 a21 view15/20/30/F/T |gap150 over0 N57 S57 W57
+$3: 51 legend-4152 a11 a21 |gap150 over0 N51 S51 W51
+$4: lined legend-4152 a11 a21 | Nlined m1 Slined m1 Wlined m1
+$5: 5 legend-4152 | vary N5 S5 W5 x0/0
+$-4151: lined legend-4152 a21 | radarT Nlined Slined Wlined
+$-4169: lined legend-4152 a11 a21 | Nlined m1 bare Slined m1 bare Wlined m1 bare
+$-4098: 78 legend-4152 a11 a21 view15/20/30/T/T | N78 S78 W78
+$-4099: 60 legend-4152 a11 a21 view15/20/30/T/T |gap150 N60 S60 W60
+$-4100: 54 legend-4152 a11 a21 view15/20/30/T/T |gap150 N54 S54 W54
+$-4101: -4101 legend-4152 a11 a21 a31 view15/20/30/F/T | N-4101 S-4101 W-4101
+$-4102: -4102 legend-4152 view15/0/30/F/T | vary N-4102 S-4102 W-4102 x0/0
+$-4103: 83 legend-4152 a11 a21G a31 view15/20/30/F/T | N83 S83 W83
+== AColumn
+$1: 51 legend-4152 a11 a21 |gap150 over0 N51 S51 W51
+$2: 51 legend-4152 a11 a21 |gap150 over0 N51 S51 W51
+$3: 52 legend-4152 a11 a21G |gap150 over100 N52 S52 W52
+$4: 51 legend-4152 a11 a21G |gap150 over30 N51 S51 W51
+$5: 53 legend-4152 a11 a21G |gap150 over100 N53 S53 W53
+$6: 51 legend-4152 a11 a21G |gap150 over0 N51 S51 W51
+$7: 51 legend-4152 a11 a21 |gap150 over0 N51 Lv S51 Lv W51 Lv
+$8: 51 legend-4152 a11 a21 |gap0 over0 N51 S51 W51
+$9: 52 legend-4152 a11 a21 |gap150 over100 lines N52 S52 W52
+$10: 53 legend-4152 a11 a21 |gap150 over100 lines N53 S53 W53
+E1004
+$0: 51 legend-4152 a11 a21G |gap150 over0 N51 S51 W51
+E1004
+$11: 51 legend-4152 a11 a21G |gap150 over0 N51 S51 W51
+$-1: 51 legend-4152 a11 a21 |gap150 over0 N51 S51 W51
+== ABar
+$1: 57 legend-4152 a11 a21 view15/20/30/F/T |gap150 over0 N57 S57 W57
+$3: 58 legend-4152 a11 a21G view15/20/30/F/T |gap150 over100 N58 S58 W58
+$7: 57 legend-4152 a11 a21 view15/20/30/F/T |gap150 over0 N57 Lv S57 Lv W57 Lv
+$10: 59 legend-4152 a11 a21 view15/20/30/F/T |gap150 over100 lines N59 S59 W59
+$-1: 57 legend-4152 a11 a21 view15/20/30/F/T |gap150 over0 N57 S57 W57
+$1: 60 legend-4152 a11 a21 view15/20/30/T/T |gap150 N60 S60 W60
+$2: 61 legend-4152 a11 a21 view15/20/30/T/T |gap150 N61 S61 W61
+$3: 62 legend-4152 a11 a21 view15/20/30/T/T |gap150 N62 S62 W62
+$4: 60 legend-4152 a11 a21G view15/20/30/T/T |gap150 N60 S60 W60
+$5: 60 legend-4152 a11 a21 view15/20/30/T/T |gap150 N60 S60 W60
+E1004
+$6: 60 legend-4152 a11 a21G view15/20/30/F/T |gap150 N60 S60 W60
+$-1: 60 legend-4152 a11 a21 view15/20/30/T/T |gap150 N60 S60 W60
+== AOthers
+$4: 1 legend-4152 a11 a21G | N1 S1 W1
+$-1: 1 legend-4152 a11 a21G | N1 S1 W1
+$4: lined legend-4152 a11 a21G | Nlined m0 Slined m0 Wlined m0
+$-1: lined legend-4152 a11 a21G | Nlined m0 Slined m0 Wlined m0
+$4: 5 legend-4152 | vary N5 S5 W5 x0/0
+$-1: 5 legend-4152 | vary N5 S5 W5 x0/0
+$4: -4120 legend-4152 | vary N-4120 S-4120 W-4120 x0/0
+$-1: -4120 legend-4152 | vary N-4120 S-4120 W-4120 x0/0
+$4: lined legend-4152 a21G | radarT Nlined Slined Wlined
+$-1: lined legend-4152 a21G | radarT Nlined Slined Wlined
+$4: lined legend-4152 a11 a21G | Nlined m1 bare Slined m1 bare Wlined m1 bare
+$-1: lined legend-4152 a11 a21G | Nlined m1 bare Slined m1 bare Wlined m1 bare
+$4: -4098 legend-4152 a11 a21G a31 view15/20/30/F/T | N-4098 S-4098 W-4098
+$-1: -4098 legend-4152 a11 a21G a31 view15/20/30/F/T | N-4098 S-4098 W-4098
+$4: -4100 legend-4152 a11 a21G a31 view15/20/30/F/T | N-4100 S-4100 W-4100
+$-1: -4100 legend-4152 a11 a21G a31 view15/20/30/F/T | N-4100 S-4100 W-4100
+$4: -4101 legend-4152 a11 a21G a31 view15/20/30/F/T | N-4101 S-4101 W-4101
+$-1: -4101 legend-4152 a11 a21G a31 view15/20/30/F/T | N-4101 S-4101 W-4101
+$4: -4102 legend-4152 view15/0/30/F/T | vary N-4102 S-4102 W-4102 x0/0
+$-1: -4102 legend-4152 view15/0/30/F/T | vary N-4102 S-4102 W-4102 x0/0
+$4: 83 legend-4152 a11 a21G a31 view15/20/30/F/T | N83 S83 W83
+$-1: 83 legend-4152 a11 a21G a31 view15/20/30/F/T | N83 S83 W83
+E1004
+$4: 51 legend-4152 a11 a21G |gap150 over0 N51 S51 W51
+E1004
+$-1: 51 legend-4152 a11 a21G |gap150 over0 N51 S51 W51
+== CByCommand
+B-1
+$lined legend-4152 a11 a21Gglog | Nlined m1 Slined m1 Wlined m1
+B-1
+$80 legend-4152 | vary N80 S80 W80 x25/25
+B-1
+$-4111 legend-4152 a11 a21 a22 |gap150 over0 | N51 S51 Wlined' m1
+B-1
+$84 legend-4152 a11 a21G a31 | N84 S84 W84
+B-1
+$lined legend-4152 a21 | radarT Nlined Slined Wlined
+B-1
+$51 legend-4152 a11 a21 |gap150 over0 N51 S51 W51
+B-1
+$51 legend-4152 a11 a21 |gap150 over0 N51 S51 W51
+err 2015
+$51 legend-4152 a11 a21G |gap150 over0 N51 S51 W51
+B-1
+$51 legend-4152 a11 a21G |gap150 over0 N51 S51 W51
+== CWhole
+B-1
+$51 title=Title a11=X a21=Y |gap150 over0 N51 S51
+B-1
+$lined legend-4152 a11 a21 | Q1lined m0 Q2lined m0 Q3lined m0 Q4lined m0
+B-1
+$76 legend-4152 a11 a21 | drop N76 S76 W76

@@ -755,6 +755,9 @@ sealed partial class Evaluator
     {
         if (Bind(node) is not { } function)
             return CallNamed(node, state);
+        // Nobody can type a call with fewer arguments than the function takes, but a file may hold one.
+        if (node.Arguments.Length < function.Least)
+            return Value.BadValue;
         if (function.Form != null)
             return function.Form(this, node, state, single);
         if (function.Call == null)

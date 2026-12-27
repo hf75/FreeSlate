@@ -26,13 +26,16 @@ sealed class DialogObject(ExcelApplication excel, int number) : ApplicationPart(
 {
     public static readonly VbaType Described = VbaType.Of<DialogObject>("Dialog", t =>
     {
-        t.Method($"Show({Descriptions.Numbered("Arg", 1, 30)}) As Boolean", async (o, a) => (VbaValue)await o.Excel.Host.ShowDialog(o.Excel, o.Number, a.From(0)));
+        t.Method($"Show({Descriptions.Numbered("Arg", 1, 30)}) As Boolean", async (o, a) => (VbaValue)await o.Excel.Host.ShowDialog(o.Excel, o.Number, Given(a.From(0))));
         t.Inherits(Shared);
     });
 
     int Number => number;
 
     public override VbaType Type => Described;
+
+    /// <summary>The arguments up to the last that is there.</summary>
+    static VbaValue[] Given(VbaValue[] all) => all[..(Array.FindLastIndex(all, v => !v.IsMissing) + 1)];
 }
 
 /// <summary>

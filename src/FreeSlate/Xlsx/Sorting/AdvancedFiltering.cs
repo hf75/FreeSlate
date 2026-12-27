@@ -67,6 +67,13 @@ static class AdvancedFiltering
             Filtering.Done(copySheet);
     }
 
+    /// <summary>The rows of a list that meet criteria.</summary>
+    internal static List<int> Matching(Worksheet sheet, RangeRef list, Worksheet criteriaSheet, RangeRef criteria)
+    {
+        var test = Criteria(sheet, list, criteriaSheet, criteria);
+        return [.. Enumerable.Range(list.Row + 1, Math.Max(0, Filtering.Last(sheet, list) - list.Row)).Where(test)];
+    }
+
     /// <summary>The rows of which no row before is alike in the columns given (letters in either case alike, numbers as values).</summary>
     static List<int> Unique(Worksheet sheet, List<int> rows, List<int> columns)
     {

@@ -1,29 +1,12 @@
 using FreeSlate.Vba;
 using FreeSlate.Xlsx.Formulas;
+using static FreeSlate.Xlsx.Vba.MemberCalls;
 
 namespace FreeSlate.Xlsx.Vba;
 
 // The commands of macro sheets: each does what the member of the objects does that took its place. What reaches beyond the workbook goes through the host, which refuses it where it says nothing else.
 sealed partial class MacroSheetRun
 {
-    /// <summary>Calls a member of an object, which may take its time.</summary>
-    static async ValueTask<VbaValue> Do(VbaObject target, string member, params VbaValue[] given)
-    {
-        const VbaMemberKinds kinds = VbaMemberKinds.Method | VbaMemberKinds.Get;
-        var known = target.Type.Need(member, kinds);
-        var arguments = known.Arrange(given);
-        return known.Find(kinds)!.Invoke(target, new VbaArguments(null, arguments, 0, arguments.Length), out var result, out var waiting) ? result : await waiting;
-    }
-
-    static async ValueTask Put(VbaObject target, string member, VbaValue value)
-    {
-        const VbaMemberKinds kinds = VbaMemberKinds.Let | VbaMemberKinds.Set;
-        var known = target.Type.Need(member, kinds);
-        VbaValue[] arguments = [.. known.Arrange([], 1)[..^1], value];
-        if (!known.Find(kinds)!.Invoke(target, new VbaArguments(null, arguments, 0, arguments.Length), out _, out var waiting))
-            await waiting;
-    }
-
     /// <summary>Gives properties of an object the values of arguments that were given.</summary>
     static async ValueTask PutEach(VbaObject target, Arguments a, int first, params string[] members)
     {
@@ -33,8 +16,6 @@ sealed partial class MacroSheetRun
                 await Put(target, members[i], await a.Value(first + i));
         }
     }
-
-    static VbaObject Part(VbaObject target, string member, params VbaValue[] given) => target.Call(member, given).AsObject ?? throw ExcelErrors.Failed();
 
     Worksheet Front => excel.ActiveSheet ?? throw ExcelErrors.Failed("No sheet is there.");
 
@@ -50,6 +31,20 @@ sealed partial class MacroSheetRun
     {
         if (excel.IsCalculatingMacro && commands.Contains(name))
             throw ExcelErrors.Failed("A function a formula calls changes nothing.");
+        if (await ChartCommandAsync(name, a) is { } charted)
+            return charted;
+        if (name.StartsWith("PIVOT.", StringComparison.Ordinal))
+            return await PivotCommandAsync(name, a);
+        if (await MenuCommandAsync(name, a) is { } listed)
+            return listed;
+        if (await DialogCommandAsync(name, a) is { } asked)
+            return asked;
+        if (await ObjectCommandAsync(name, a) is { } drawn)
+            return drawn;
+        if (await SheetCommandAsync(name, a) is { } done)
+            return done;
+        if (await ProgramCommandAsync(name, a) is { } set)
+            return set;
         switch (name)
         {
             // ---- Messages
@@ -76,10 +71,15 @@ sealed partial class MacroSheetRun
                     if (!a.Has(0) && !a.Has(1))
                         return true;
                     var what = await a.At(0);
-                    if (what.IsText && excel.MacroSheetCells(what.ToText()) == null)
+                    if (what.IsText && CellsIn(what.ToText()) == null)
                     {
-                        // The name of an object of the sheet.
-                        await Do(Part(excel.ObjectOf(Front), "Shapes", what), "Select");
+                        // Names of objects of the sheet, with commas between them; the second argument says whether they take the place of what was selected.
+                        var replaces = !a.Has(1) || await a.Flag(1);
+                        foreach (var one in Objects(what.ToText()).ToList())
+                        {
+                            await Do(OldObject.Of(one), "Select", replaces);
+                            replaces = false;
+                        }
                         return true;
                     }
                     var cells = what.IsMissing ? Selection() : Cells(what);
@@ -187,8 +187,6 @@ sealed partial class MacroSheetRun
             case "TABLE":
                 await Do(Selection(), "Table", a.Has(0) ? await a.Cells(0) : VbaValue.Missing, a.Has(1) ? await a.Cells(1) : VbaValue.Missing);
                 return true;
-            case "SELECT.CHART" or "SELECT.PLOT.AREA":
-                throw ExcelErrors.NotDone($"{name} of macro sheets");
 
             // ---- The clipboard
             case "COPY" or "CUT":
@@ -210,59 +208,22 @@ sealed partial class MacroSheetRun
                 return true;
             case "FORMAT.FONT" or "FONT.PROPERTIES":
                 {
-                    var font = Part(Selection(), "Font");
-                    if (name == "FONT.PROPERTIES")
-                    {
-                        // font, font_style, size, strikethrough, superscript, subscript, outline, shadow, underline, color
-                        await PutEach(font, a, 0, "Name", "FontStyle", "Size", "Strikethrough", "Superscript", "Subscript", "", "", "");
-                        if (a.Has(8))
-                            await Put(font, "Underline", await a.Whole(8) switch { 2 => 2, 3 => -4119, 4 => 4, 5 => 5, _ => -4142 });
-                        if (a.Has(9))
-                            await Put(font, "ColorIndex", Color(await a.Whole(9)));
-                        return true;
-                    }
-                    // name_text, size_num, bold, italic, underline, strike, color
-                    await PutEach(font, a, 0, "Name", "Size", "Bold", "Italic", "", "Strikethrough");
-                    if (a.Has(4))
-                        await Put(font, "Underline", await a.Flag(4) ? 2 : -4142);
-                    if (a.Has(6))
-                        await Put(font, "ColorIndex", Color(await a.Whole(6)));
+                    // For an object: its name and which of its letters stand behind the rest.
+                    var letters = name == "FORMAT.FONT" && a.Has(9) ? OldObject.Of(Objects(await a.Text(9)).First()) : Target();
+                    if (name == "FORMAT.FONT" && (a.Has(10) || a.Has(11)))
+                        letters = Part(letters, "Characters", await a.Whole(10, 1), a.Has(11) ? await a.Whole(11) : VbaValue.Missing);
+                    await FontAsync(Part(letters, "Font"), a, 0, name == "FONT.PROPERTIES");
                     return true;
                 }
             case "ALIGNMENT":
-                {
-                    // horiz_align, wrap, vert_align, orientation, add_indent
-                    var cells = Selection();
-                    if (a.Has(0))
-                        await Put(cells, "HorizontalAlignment", await a.Whole(0) switch { 2 => -4131, 3 => -4108, 4 => -4152, 5 => 5, 6 => -4130, 7 => 7, 8 => -4117, _ => 1 });
-                    if (a.Has(1))
-                        await Put(cells, "WrapText", await a.Flag(1));
-                    if (a.Has(2))
-                        await Put(cells, "VerticalAlignment", await a.Whole(2) switch { 1 => -4160, 2 => -4108, 4 => -4130, 5 => -4117, _ => -4107 });
-                    if (a.Has(3))
-                        await Put(cells, "Orientation", await a.Whole(3) switch { 1 => -4166, 2 => -4171, 3 => -4170, _ => -4128 });
-                    return true;
-                }
+                await AlignAsync(Target(), a, 0);
+                return true;
             case "BORDER":
                 await BorderAsync(a);
                 return true;
             case "PATTERNS":
-                {
-                    // apattern, afore, aback, newui
-                    var interior = Part(Selection(), "Interior");
-                    var pattern = await a.Whole(0, 1);
-                    if (pattern == 0)
-                        await Put(interior, "Pattern", -4142);
-                    else
-                    {
-                        await Put(interior, "Pattern", pattern switch { 2 => 9, 3 => -4126, 4 => -4124, 5 => -4128, 6 => -4166, 7 => -4121, 8 => -4162, >= 10 and <= 18 => pattern, _ => 1 });
-                        if (a.Has(1))
-                            await Put(interior, pattern == 1 ? "ColorIndex" : "PatternColorIndex", Color(await a.Whole(1)));
-                        if (a.Has(2) && pattern != 1)
-                            await Put(interior, "ColorIndex", Color(await a.Whole(2)));
-                    }
-                    return true;
-                }
+                await PatternAsync(Part(Selection(), "Interior"), a, 0);
+                return true;
             case "APPLY.STYLE":
                 await Put(Selection(), "Style", await a.Text(0));
                 return true;
@@ -352,9 +313,18 @@ sealed partial class MacroSheetRun
 
             // ---- Workbooks and windows
             case "NEW":
-                if (await a.Whole(0, 1) is not (1 or 5))
-                    throw ExcelErrors.NotDone("NEW of this kind");
-                await excel.AddAsync();
+                {
+                    // type_num: 1 worksheet, 2 chart of the selected cells, 3 macro sheet, 4 one that speaks English everywhere, 5 workbook; add_logical puts it into the workbook in front
+                    var kind = await a.Whole(0, 5);
+                    if (kind == 2)
+                        await Do(Part(excel.Object, "Charts"), "Add");
+                    else if (await a.Flag(2))
+                        await Do(Part(new WorkbookObject(FrontBook), "Sheets"), "Add", VbaValue.Missing, VbaValue.Missing, VbaValue.Missing, kind switch { 3 => 3, 4 => 4, _ => -4167 });
+                    else if (kind is 3 or 4)
+                        await Do(Part(excel.Object, "Workbooks"), "Add", kind);
+                    else
+                        await excel.AddAsync();
+                }
                 return true;
             case "OPEN":
                 await excel.OpenAsync(excel.WholePath(await a.Text(0)), a.Has(4) ? await a.Text(4) : null);
@@ -370,9 +340,15 @@ sealed partial class MacroSheetRun
                         await excel.SaveWithAsync(FrontBook, excel.WholePath(await a.Text(0)), kind switch { 1 => 56, 2 => 2, 3 => -4158, 6 => 6, 9 => 9, 51 => 51, 52 => 52, 50 => 50, 56 => 56, _ => throw ExcelErrors.NotDone($"SAVE.AS in the format {kind}") }, a.Has(2) ? await a.Text(2) : null);
                     return true;
                 }
-            case "SAVE.WORKBOOK" or "SAVE.WORKSPACE" or "SAVE.NEW.OBJECT":
+            case "SAVE.WORKSPACE" or "SAVE.NEW.OBJECT":
                 throw ExcelErrors.NotDone($"{name} of macro sheets");
             case "FILE.CLOSE" or "CLOSE":
+                // One closes the workbook, the other its window, and the workbook with the last one.
+                if (name == "CLOSE" && FrontBook.Windows.Count > 1)
+                {
+                    await Do(Window, "Close");
+                    return true;
+                }
                 return await excel.CloseAsync(FrontBook, a.Has(0) ? await a.Flag(0) : null);
             case "CLOSE.ALL":
                 foreach (var book in excel.Workbooks.Where(b => b != Now.Sheet.Workbook).ToArray())
@@ -397,9 +373,7 @@ sealed partial class MacroSheetRun
             case "WINDOW.MAXIMIZE" or "WINDOW.MINIMIZE" or "WINDOW.RESTORE":
                 await Put(Window, "WindowState", name switch { "WINDOW.MAXIMIZE" => -4137, "WINDOW.MINIMIZE" => -4140, _ => -4143 });
                 return true;
-            case "HIDE" or "UNHIDE" or "ARRANGE.ALL" or "NEW.WINDOW" or "WINDOW.SIZE" or "WINDOW.MOVE":
-                if (name is "ARRANGE.ALL" or "NEW.WINDOW" or "UNHIDE")
-                    throw ExcelErrors.NotDone($"{name} of macro sheets");
+            case "HIDE" or "WINDOW.SIZE" or "WINDOW.MOVE":
                 if (name == "HIDE")
                     await Put(Window, "Visible", false);
                 else if (name == "WINDOW.SIZE")
@@ -481,10 +455,14 @@ sealed partial class MacroSheetRun
         + "FILL.LEFT INSERT EDIT.DELETE NOTE DATA.SERIES SORT GOAL.SEEK TABLE COPY CUT PASTE PASTE.SPECIAL CANCEL.COPY FORMAT.NUMBER FORMAT.FONT FONT.PROPERTIES ALIGNMENT BORDER PATTERNS APPLY.STYLE COLUMN.WIDTH ROW.HEIGHT CELL.PROTECTION "
         + "DEFINE.NAME DELETE.NAME CREATE.NAMES WORKBOOK.ACTIVATE WORKBOOK.SELECT WORKBOOK.NEXT WORKBOOK.PREV WORKBOOK.INSERT WORKBOOK.DELETE WORKBOOK.NAME WORKBOOK.HIDE WORKBOOK.UNHIDE WORKBOOK.COPY WORKBOOK.MOVE WORKBOOK.PROTECT "
         + "PROTECT.DOCUMENT NEW OPEN SAVE SAVE.AS FILE.CLOSE CLOSE CLOSE.ALL ACTIVATE ACTIVATE.NEXT ACTIVATE.PREV WINDOW.MAXIMIZE WINDOW.MINIMIZE WINDOW.RESTORE HIDE WINDOW.SIZE WINDOW.MOVE DISPLAY ZOOM FREEZE.PANES HSCROLL VSCROLL "
-        + "CALCULATE.NOW CALCULATE.DOCUMENT CALCULATION PRECISION EXEC SEND.KEYS APP.ACTIVATE FILE.DELETE QUIT").Split(' '), StringComparer.Ordinal);
+        + "CALCULATE.NOW CALCULATE.DOCUMENT CALCULATION PRECISION EXEC SEND.KEYS APP.ACTIVATE FILE.DELETE QUIT "
+        + "GALLERY.AREA GALLERY.BAR GALLERY.COLUMN GALLERY.LINE GALLERY.PIE GALLERY.RADAR GALLERY.SCATTER GALLERY.DOUGHNUT GALLERY.3D.AREA GALLERY.3D.BAR GALLERY.3D.COLUMN GALLERY.3D.LINE GALLERY.3D.PIE GALLERY.3D.SURFACE GALLERY.CUSTOM "
+        + "COMBINATION CHART.WIZARD PREFERRED SET.PREFERRED ADD.CHART.AUTOFORMAT DELETE.CHART.AUTOFORMAT ADD.OVERLAY DELETE.OVERLAY FORMAT.MAIN FORMAT.OVERLAY FORMAT.CHART FORMAT.CHARTTYPE MAIN.CHART.TYPE MAIN.CHART OVERLAY LEGEND "
+        + "FORMAT.LEGEND AXES GRIDLINES ATTACH.TEXT VIEW.3D OPTIONS.CHART EDIT.SERIES ERRORBAR.X ERRORBAR.Y SCALE SELECT.CHART SELECT.PLOT.AREA COPY.CHART ADD.ARROW DATA.LABEL CHART.TREND SERIES.AXES SERIES.ORDER SERIES.X SERIES.Y "
+        + "INSERT.TITLE FORMAT.TEXT CHART.ADD.DATA INSERTDATATABLE FORMAT.MOVE FORMAT.SIZE DELETE.FORMAT " + PivotCommands + " " + MenuCommands + " " + DialogCommands + " " + ObjectCommands + " " + SheetCommands + " " + ProgramCommands).Split(' '), StringComparer.Ordinal);
 
     /// <summary>Whether macro sheets know a name as one of their functions or commands.</summary>
-    public static bool Knows(string name) => commands.Contains(name) || harmless.Contains(name);
+    public static bool Knows(string name) => commands.Contains(name.TrimEnd('?')) || harmless.Contains(name);
 
     async ValueTask Shifted(string member, int way)
     {
@@ -493,10 +471,61 @@ sealed partial class MacroSheetRun
     }
 
     /// <summary>BORDER(outline, left, right, top, bottom, shade, outline_color, left_color, right_color, top_color, bottom_color).</summary>
+    /// <summary>A line of cells by the numbers of BORDER.</summary>
+    static (int Style, int Weight) Line(int number) => number switch { 2 => (1, -4138), 3 => (-4115, 2), 4 => (-4118, 2), 5 => (1, 4), 6 => (-4119, 4), 7 => (1, 1), _ => (1, 2) };
+
+    /// <summary>What FORMAT.FONT takes from an argument on: name, size, bold, italic, underlined, struck through, color; or what FONT.PROPERTIES does.</summary>
+    static async ValueTask FontAsync(VbaObject font, Arguments a, int first, bool isLong)
+    {
+        if (isLong)
+        {
+            // font, font_style, size, strikethrough, superscript, subscript, outline, shadow, underline, color
+            await PutEach(font, a, first, "Name", "FontStyle", "Size", "Strikethrough", "Superscript", "Subscript");
+            if (a.Has(first + 8))
+                await Put(font, "Underline", await a.Whole(first + 8) switch { 2 => 2, 3 => -4119, 4 => 4, 5 => 5, _ => -4142 });
+            if (a.Has(first + 9))
+                await Put(font, "ColorIndex", Color(await a.Whole(first + 9)));
+            return;
+        }
+        await PutEach(font, a, first, "Name", "Size", "Bold", "Italic", "", "Strikethrough");
+        if (a.Has(first + 4))
+            await Put(font, "Underline", await a.Flag(first + 4) ? 2 : -4142);
+        if (a.Has(first + 6))
+            await Put(font, "ColorIndex", Color(await a.Whole(first + 6)));
+    }
+
+    /// <summary>What ALIGNMENT takes from an argument on: across, wrapped, down, turned.</summary>
+    static async ValueTask AlignAsync(VbaObject target, Arguments a, int first)
+    {
+        if (a.Has(first))
+            await Put(target, "HorizontalAlignment", await a.Whole(first) switch { 2 => -4131, 3 => -4108, 4 => -4152, 5 => 5, 6 => -4130, 7 => 7, 8 => -4117, _ => 1 });
+        if (a.Has(first + 1) && target is not IDrawn)
+            await Put(target, "WrapText", await a.Flag(first + 1));
+        if (a.Has(first + 2))
+            await Put(target, "VerticalAlignment", await a.Whole(first + 2) switch { 1 => -4160, 2 => -4108, 4 => -4130, 5 => -4117, _ => -4107 });
+        if (a.Has(first + 3))
+            await Put(target, "Orientation", await a.Whole(first + 3) switch { 1 => -4166, 2 => -4171, 3 => -4170, _ => -4128 });
+    }
+
+    /// <summary>What PATTERNS takes for cells from an argument on: the pattern, its color, that of the ground. A plain area has the first color.</summary>
+    static async ValueTask PatternAsync(VbaObject interior, Arguments a, int first)
+    {
+        var pattern = await a.Whole(first, 1);
+        if (pattern == 0)
+        {
+            await Put(interior, "Pattern", -4142);
+            return;
+        }
+        await Put(interior, "Pattern", PatternOf(pattern));
+        if (a.Has(first + 1))
+            await Put(interior, pattern == 1 ? "ColorIndex" : "PatternColorIndex", Color(await a.Whole(first + 1)));
+        if (a.Has(first + 2) && pattern != 1)
+            await Put(interior, "ColorIndex", Color(await a.Whole(first + 2)));
+    }
+
     async ValueTask BorderAsync(Arguments a)
     {
         var cells = Selection();
-        (int Style, int Weight) Line(int number) => number switch { 2 => (1, -4138), 3 => (-4115, 2), 4 => (-4118, 2), 5 => (1, 4), 6 => (-4119, 4), 7 => (1, 1), _ => (1, 2) };
         if (a.Has(0) && await a.Whole(0) is > 0 and var around)
             await Do(cells, "BorderAround", Line(around).Style, Line(around).Weight, a.Has(6) ? Color(await a.Whole(6)) : -4105);
         int[][] sides = [[7, 11], [10, 11], [8, 12], [9, 12]];

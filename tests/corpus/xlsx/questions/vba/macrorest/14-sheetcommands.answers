@@ -1,0 +1,381 @@
+# hash=EEBC8485A217F3F1 excel=16.0.20625 asked=2026-12-27
+== Outlines_
+$DEMOTE() = T
+$122211111
+$DEMOTE(1) = T
+$133311111
+$PROMOTE(1) = T
+$122211111
+$DEMOTE(2) = T
+D2
+$PROMOTE(2) = T
+D1
+$SHOW.DETAIL(1,5,FALSE) = T
+$1---11111
+$SHOW.DETAIL(1,5) = T
+$122211111
+$SHOW.LEVELS(1) = T
+$1---11111
+$SHOW.LEVELS(2) = T
+$122211111
+$SHOW.LEVELS() = Fehler 2015
+$SHOW.LEVELS(,1) = T
+$OUTLINE(TRUE,FALSE,FALSE) = T
+$T0-4131
+$OUTLINE(FALSE,TRUE,TRUE) = T
+$F1-4152
+$CLEAR.OUTLINE() = T
+$111111111
+$AUTO.OUTLINE() = T
+$12222222211
+$OUTLINE(,,,2) = T
+$Normal
+== Subtotals_
+$SUBTOTAL.CREATE(1,1,3) = T
+$13332333233211
+$Region;Kind;Sales;/East;a;10;/East;b;17;/East;a;24;/East Ergebnis;;=SUBTOTAL(9,R[-3]C:R[-1]C);/North;b;31;/North;a;38;/North;b;45;/North Ergebnis;;=SUBTOTAL(9,R[-3]C:R[-1]C);/West;a;12;/West;b;19;/West Ergebnis;;=SUBTOTAL(9,R[-2]C:R[-1]C);/Gesamtergebnis;;=SUBTOTAL(9,R[-11]C:R[-2]C);/;;;
+$SUBTOTAL.REMOVE() = T
+$11111111111111
+$Region;Kind;Sales;/East;a;10;/East;b;17;/East;a;24;/North;b;31;/North;a;38;/North;b;45;/West;a;12;/West;b;19;/;;;
+$SUBTOTAL.CREATE(1,3,{3},TRUE,FALSE,FALSE) = T
+$11233323332332
+$Region;Kind;Sales;/Gesamtmittelwert;;=SUBTOTAL(1,R[2]C:R[19]C);/East Mittelwert;;=SUBTOTAL(1,R[1]C:R[3]C);/East;a;10;/East;b;17;
+$SUBTOTAL.CREATE(1,2,{2,3},FALSE) = T
+$111223332233322332
+$Region;Kind;Sales;/Gesamtanzahl;=SUBTOTAL(3,R[4]C:R[27]C);=SUBTOTAL(3,R[4]C:R[27]C);/Gesamtmittelwert;;=SUBTOTAL(1,R[3]C:R[26]C);/East Anzahl;=SUBTOTAL(3,R[2]C:R[4]C);=SUBTOTAL(3,R[2]C:R[4]C);/East Mittelwert;;=SUBTOTAL(1,R[1]C:R[3]C);/East;a;10;/East;b;17;/East;a;24;
+$SUBTOTAL.REMOVE() = T
+$Region;Kind;Sales;/East;a;10;/East;b;17;/East;a;24;
+$SUBTOTAL.CREATE(1,12,3) = Fehler 2015
+$SUBTOTAL.CREATE(9,1,3) = Fehler 2015
+== Filters_
+$FILTER() = T
+B-1
+$111111111
+$FILTER(1,"North") = T
+$1---111--
+$FILTER(3,">15",1,"<40") = T
+$1---11---
+$FILTER(1,"East",2,"West") = T
+$1-11----1
+$FILTER(1) = T
+$1-1111--1
+$FILTER.SHOW.ALL() = T
+$111111111
+$FILTER.SHOW.ALL() = Fehler 2015
+$FILTER() = T
+B0
+$FILTER.ADVANCED(1,"R1C1:R9C3","R1C5:R2C5") = T
+$1-1-1-1-1
+$FILTER.SHOW.ALL() = T
+$FILTER.ADVANCED(2,!R1C1:R9C3,!R1C5:R2C5,!R1C7,FALSE) = T
+$Region;Kind;Sales;/East;b;17;/North;b;31;/North;b;45;/West;b;19;
+$FILTER.ADVANCED(1,!R1C1:R9C3,!R1C5:R2C5) = T
+$1-1-1-1-1
+$FILTER.SHOW.ALL() = T
+$FILTER.ADVANCED(2,!R1C1:R9C1,,!R1C11,TRUE) = T
+$Region;/;/;/;/;
+== Databases_
+$SET.DATABASE() = T
+$11
+$Data!Database =Data!$A$1:$C$9
+$SET.CRITERIA() = T
+L2
+$SET.EXTRACT() = T
+$EXTRACT(FALSE) = T
+$Sales;Region;/17;East;/31;North;/45;North;/19;West;/;;
+$DATA.FIND(TRUE) = T
+$$A$3:$C$3
+$DATA.FIND.NEXT() = T
+$$A$5:$C$5
+$DATA.FIND.PREV() = T
+$$A$3:$C$3
+$DATA.FIND(FALSE) = T
+$$A$3:$C$3
+$DATA.DELETE() = T
+$Region;Kind;Sales;/East;a;10;/East;a;24;/North;a;38;/West;a;12;/;;;
+== Texts_
+$TEXT.TO.COLUMNS("R1C7",1,1,FALSE,FALSE,FALSE,TRUE,TRUE) = T
+$a;b;c;;/1;2;3;;/x;;y;z;
+$TEXT.TO.COLUMNS(!R1C11,1,1,TRUE,FALSE,FALSE,FALSE,TRUE) = T
+$a;b,c;;;/1;2.3;;;/x;y,z;;;
+$TEXT.TO.COLUMNS(,1,1,FALSE,FALSE,FALSE,TRUE) = T
+$a;b;c;/1;2;3;/x;;y;
+$PARSE("[ab][12][cd]",!R1C18) = T
+$ab;12;cd;/ef;34;gh;
+$PARSE(,!R1C22) = Fehler 2015
+$;;;/;;;
+$JUSTIFY() = T
+$one two three;/four five six;/seven eight;/nine;/;/;
+== Fills_
+$FILL.AUTO(!R1C5:R5C5,0) = T
+$5;/7;/9;/11;/13; E1:E5
+$FILL.AUTO(!R1C5:R5C5,0) = Fehler 2023
+$FILL.AUTO(!R1C5:R5C5,1) = T
+$5;/7;/5;/7;/5; E1:E5
+$FILL.AUTO(!R1C5:R5C5,4) = T
+$5;/7;/9;/11;/13; E1:E5
+$FILL.AUTO(!R1C5:R5C5,10) = T
+$5;/7;/9.8;/13.72;/19.208; E1:E5
+$FILL.AUTO(!R1C5:R5C5,9) = T
+$5;/7;/9;/11;/13; E1:E5
+$FILL.AUTO(!R1C5:R5C5,2) = T
+$5;/7;/9;/11;/13; E1:E5
+$WahrWahr
+$FILL.AUTO(!R1C5:R5C5,3) = T
+$5;/7;/;/;/; E1:E5
+$WahrWahr
+$FILL.AUTO(!R1C5:R5C5) = T
+$5;/7;/9;/11;/13; E1:E5
+$FILL.AUTO(!R1C5:R5C5,TRUE) = T
+$5;/7;/5;/7;/5; E1:E5
+$FILL.AUTO(!R1C5:R5C5,FALSE) = T
+$5;/7;/9;/11;/13; E1:E5
+$FILL.AUTO(!R1C5:R5C5,12) = T
+$5;/7;/5;/7;/5; E1:E5
+$FILL.AUTO(!R1C6:R4C6,0) = T
+$45322;/45323;/45324;/45325; F1:F4
+$FILL.AUTO(!R1C6:R4C6,1) = T
+$45322;/45322;/45322;/45322; F1:F4
+$FILL.AUTO(!R1C6:R4C6,5) = T
+$45322;/45323;/45324;/45325; F1:F4
+$FILL.AUTO(!R1C6:R4C6,6) = T
+$45322;/45323;/45324;/45327; F1:F4
+$FILL.AUTO(!R1C6:R4C6,7) = T
+$45322;/45351;/45382;/45412; F1:F4
+$FILL.AUTO(!R1C6:R4C6,8) = T
+$45322;/45688;/46053;/46418; F1:F4
+$FILL.GROUP(1) = T
+$East
+$FILL.GROUP(4) = Fehler 2015
+$UNGROUP.SHEETS() = T
+L1
+$SELECT.ALL() = T
+L2
+$UNGROUP.SHEETS() = T
+$WORKGROUP({"Data"}) = T
+L1
+== Consolidates_
+$CONSOLIDATE({"Data!R1C1:R9C3"},9,TRUE,TRUE,FALSE) = T
+$;Kind;Sales;/East;;51;/North;;114;/West;;31;/;;;
+$CONSOLIDATE({"Data!R1C1:R9C3"},4,TRUE,TRUE) = T
+$;Kind;Sales;/East;;24;/North;;45;/West;;19;
+$CONSOLIDATE({"Data!R1C1:R9C3"},,TRUE,TRUE) = T
+$;Kind;Sales;/East;;24;/North;;45;/West;;19;
+$CONSOLIDATE({"Data!R1C1:R9C3"},14,TRUE,TRUE) = Fehler 2015
+== Styles_
+$DEFINE.STYLE("Mine",TRUE,TRUE,FALSE,FALSE,FALSE,FALSE) = T
+$TTFFFF 0.0 T
+$DEFINE.STYLE("Mine",2,"0.00") = T
+$0.00
+$DEFINE.STYLE("Mine",3,"Courier New",12,FALSE,TRUE,TRUE,FALSE,3) = T
+$Courier New12!23
+$DEFINE.STYLE("Mine",4,3,TRUE,2) = T
+$-4108T-4108
+$DEFINE.STYLE("Mine",5,1,2,0,6) = T
+$1 -4138 -4142 -4119
+$DEFINE.STYLE("Mine",6,1,6) = T
+$6 1
+$DEFINE.STYLE("Mine",7,FALSE,TRUE) = T
+$FT
+$DEFINE.STYLE("Plain") = T
+$T
+$APPLY.STYLE("Mine") = T
+$Mine
+$DELETE.STYLE("Mine") = T
+$Normal
+$DELETE.STYLE("Nope") = Fehler 2015
+$FORMAT.AUTO(1) = T
+$Falsch1
+$FORMAT.AUTO(0) = T
+B0
+$FORMAT.AUTO(20) = Fehler 2015
+$STANDARD.WIDTH(12) = T
+D12
+$STYLE(TRUE,TRUE) = T
+$WahrWahr
+$ACTIVE.CELL.FONT("Courier New","Bold",14,,,,,,2,3,,,2,3) = T
+$ArialCourier New14Falsch
+== Pages_
+$PAGE.SETUP("&LOne&RTwo","Foot &P",0.5,0.6,0.7,0.8,TRUE,TRUE,TRUE,FALSE,2,9,80,3,2,TRUE,,0.2,0.3,TRUE,TRUE) = T
+$One||Two||Foot &P
+$36 43,2 50,4 57,6 14,4 21,6
+$TTTF29 80 3 2TTT
+$PAGE.SETUP(,,,,,,,,,,1) = T
+$80 1 1 3 2
+$PAGE.SETUP(,,,,,,,,,,,,{2,3}) = T
+$F 2 3 3 2
+$PAGE.SETUP(,,,,,,,,,,,,,"auto") = Fehler 2015
+$F 2 3 3 2
+$PAGE.SETUP(,,,,,,,,,,,,,,1) = T
+$F 2 3 3 1
+$PAGE.SETUP(,,,,,,,,,,,,,7,2) = T
+$F 2 3 7 2
+$PAGE.SETUP(,,,,,,,,,,1,,{2,3},"auto",1) = Fehler 2015
+$F 2 3 7 2
+$PAGE.SETUP(,,,,,,,,,,,,{2,#N/A}) = T
+$F 2 F
+$PAGE.SETUP(,,,,,,,,,,,,TRUE) = T
+$F 1 1
+$PAGE.SETUP(,,,,,,,,,,,,100) = T
+$100
+$SET.PRINT.AREA(!R1C1:R5C3) = T
+$$A$1:$C$5
+$SET.PRINT.AREA() = T
+$$A$1:$B$3
+$SET.PRINT.AREA("") = T
+$
+$SET.PRINT.TITLES(!R1C1:R2C2) = T
+$$1:$2|
+$SET.PRINT.TITLES(,!C1) = T
+$$1:$2|$A:$A
+$SET.PRINT.TITLES(!R1:R2) = T
+$$1:$2|$A:$A
+$SET.PRINT.TITLES("","") = T
+$|
+$SET.PAGE.BREAK() = T
+$11
+$REMOVE.PAGE.BREAK() = T
+$00
+$SET.PAGE.BREAK() = T
+$10
+$REMOVE.PAGE.BREAK() = T
+$00
+== Scenarios_
+$SCENARIO.GET(1) = Fehler 2042
+$SCENARIO.CELLS(!R2C3:R3C3) = T
+$SCENARIO.ADD("Low",{1,2}) = T
+L1
+$SCENARIO.ADD("High",{100,200},!R2C3:R3C3,"Best",FALSE,TRUE) = T
+L2
+$SCENARIO.GET(1) = Low
+$SCENARIO.GET(2,"High") = $C$2:$C$3
+$SCENARIO.GET(3) = Fehler 2023
+$SCENARIO.GET(4,"High") = 1
+$SCENARIO.GET(5,"High") = Best
+$SCENARIO.GET(6,"High") = F
+$SCENARIO.GET(7,"High") = T
+$SCENARIO.GET(9,"High") = Fehler 2042
+$SCENARIO.SHOW("High") = T
+$100;/200;
+$SCENARIO.SHOW.NEXT() = T
+$1;/2;
+$SCENARIO.SHOW.NEXT() = T
+$100;/200;
+$SCENARIO.EDIT("Low","Lower",{3,4}) = T
+$Lower
+$SCENARIO.SHOW("Lower") = T
+$3;/4;
+$SCENARIO.SHOW("Nope") = Fehler 2015
+$SCENARIO.SUMMARY(!R10C3,1) = T
+$Szenariobericht $B$1:$F$12
+$SCENARIO.DELETE("Lower") = T
+L1
+== Arrows_
+$TRACER.DISPLAY(TRUE,TRUE) = T
+L2
+$TRACER.NAVIGATE(TRUE,1,1) = T
+$$C$2:$C$9
+$TRACER.DISPLAY(FALSE,TRUE) = T
+L3
+$TRACER.CLEAR() = T
+L0
+$TRACER.ERROR() = T
+$$D$10
+$TRACER.CLEAR() = T
+== Notes_
+$TRAVERSE.NOTES() = T
+$$A$1
+$HIDECURR.NOTE() = T
+$WahrFalsch
+$HIDECURR.NOTE() = T
+B0
+$HIDEALL.NOTES() = T
+$WahrWahr
+$HIDEALL.NOTES() = T
+$FalschFalsch
+$DELETE.NOTE() = T
+L1
+$UNLOCKED.NEXT() = T
+$$A$1
+$UNLOCKED.NEXT() = T
+$$A$1
+$UNLOCKED.NEXT() = T
+$$A$1
+$UNLOCKED.PREV() = T
+$$A$1
+$FORMULA.FIND("West",2,1,1) = T
+$$A$8
+$FORMULA.FIND.NEXT() = T
+$$A$9
+$FORMULA.FIND.PREV() = T
+$$A$8
+$SHOW.ACTIVE.CELL() = T
+== Names_
+$APPLY.NAMES({"Costs"}) = Fehler 2015
+$=SUM(Data!$C$2:$C$9)
+$LIST.NAMES() = T
+$Costs;=Data!$C$2:$C$9;/;;
+$SUMMARY.INFO("T","S","A","K","C") = T
+$
+$EDIT.COLOR(5,10,20,30) = T
+D1971210
+$COLOR.PALETTE("") = T
+D16711680
+$EDIT.COLOR(60,1,2,3) = Fehler 2015
+$VIEW.DEFINE("One",TRUE,FALSE) = T
+L1
+$VIEW.GET(1) = One
+$VIEW.GET(2,"One") = T
+$VIEW.GET(3,"One") = F
+$VIEW.SHOW("One") = T
+$VIEW.SHOW("Two") = Fehler 2015
+$VIEW.DELETE("One") = T
+L0
+$VIEW.GET(1) = Fehler 2042
+$LINKS() = Fehler 2042
+$LINKS() = C:\\nothing\\Other.xlsx
+$GET.LINK.INFO("C:\\nothing\\Other.xlsx",1) = Fehler 2042
+$OPTIONS.LISTS.GET(1) = Mon
+$OPTIONS.LISTS.GET({"Nope","Nay"}) = F
+$OPTIONS.LISTS.GET(99) = F
+== Windows_
+$NEW.WINDOW() = T
+L2
+$WINDOW.TITLE("Mine") = T
+$Mine
+$WORKBOOK.TAB.SPLIT(0.4) = T
+D0,4
+== Options_
+$OPTIONS.CALCULATION(3,TRUE,50,0.01,FALSE,FALSE,TRUE) = T
+$-4135Wahr500,01Wahr
+$OPTIONS.CALCULATION(1,FALSE,100,0.001,TRUE,FALSE,FALSE) = T
+$-4105Falsch1000,001Falsch
+$OPTIONS.VIEW(,,,,,,TRUE,FALSE,3,FALSE,FALSE,FALSE,FALSE,FALSE,FALSE) = T
+$WahrFalsch3FalschFalschFalschFalschFalschFalsch
+$WORKBOOK.OPTIONS("Data",,"Facts") = T
+$Facts
+== News_
+$NEW(1,,TRUE) = T
+L2
+$NEW(5) = T
+B0
+== Handlers_
+$ON.KEY("{F5}","Nothing_") = T
+$ON.KEY("{F5}") = T
+$ON.SHEET("Data","Nothing_",TRUE) = T
+$
+$ON.SHEET("Data") = T
+$
+$ON.ENTRY("Data","Nothing_") = T
+$
+$ON.ENTRY("Data") = T
+$
+$ON.DOUBLECLICK("Data","Nothing_") = T
+$
+$ON.DOUBLECLICK("Data") = T
+$ON.RECALC("Data","Nothing_") = T
+$
+$ON.RECALC("Data") = T
+$ON.DATA("Data","Nothing_") = T
+$
+$ON.DATA("Data") = T

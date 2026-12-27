@@ -89,7 +89,7 @@ public sealed partial class ExcelApplication
     static (string Name, string[] Arguments)? CallIn(string text)
     {
         var open = text.IndexOf('(');
-        if (open <= 0 || !text.EndsWith(')') || !text.AsSpan(0, open).TrimEnd().ToString().All(c => char.IsAsciiLetterOrDigit(c) || c == '.'))
+        if (open <= 0 || !text.EndsWith(')') || !text.AsSpan(0, open).TrimEnd().ToString().All(c => char.IsAsciiLetterOrDigit(c) || c is '.' or '?'))
             return null;
         var arguments = new List<string>();
         var (depth, begin, quote) = (0, open + 1, '\0');
@@ -222,20 +222,28 @@ public sealed partial class ExcelApplication
             case "GET.WINDOW":
                 return active == null ? VbaValue.Error(2042) : await Whole(0) switch { 1 => $"[{NameOf(active)}]{active.ActiveSheet.Name}", 2 => VbaValue.Double(1), _ => VbaValue.Error(2042) };
             case "GET.CELL":
+                if (a.Length < 2 && ActiveSheet is { HasCells: false })
+                    return VbaValue.Error(2042);
                 return CellFact(await Whole(0), a.Length > 1 ? Cells(a[1]) : new RangeObject(ActiveSheet ?? throw Excel4Failed(), new RangeRef(ActiveSheet.ActiveCell)));
-            case "GET.TOOLBAR":
-                return true;
+            case "GET.TOOLBAR" or "SHOW.TOOLBAR" or "SHOW.BAR":
+                // Macros hide the ribbon with these, which is no toolbar here.
+                return RunsMacroSheets && !a.Any(t => t.Trim('"').Equals("Ribbon", StringComparison.OrdinalIgnoreCase)) ? null : true;
             case "ACTIVE.CELL" or "SELECTION":
+                // Pieces of charts and objects have names, which the macro sheets' own commands know.
+                if (RunsMacroSheets && (ActiveSheet is { Kind: SheetKind.Chart } || name == "SELECTION" && SelectedObject != null))
+                    return null;
                 return Here(name) is { } at ? at.Area.IsSingleCell ? CellsValue(at) : VbaValue.Error(2015) : VbaValue.Error(2042);
             case "REFTEXT":
                 return Named(CallIn(a[0]) is ("ACTIVE.CELL" or "SELECTION", _) && Here(CallIn(a[0])!.Value.Name) is { } here ? here : Cells(a[0]), a.Length > 1 && (await Excel4ValueAsync(a[1])).ToBoolean());
             case "SELECT":
+                if (RunsMacroSheets && a.Length > 0 && !a[0].StartsWith('"'))
+                    return null;
                 if (a.Length > 0 && ActiveSheet is { HasCells: true } front && RangeReader.Of((await Excel4ValueAsync(a[0])).ToText()) is { } wanted)
                     await SelectAsync(front, wanted);
                 else
-                    throw Excel4Failed();
+                    return RunsMacroSheets ? null : throw Excel4Failed();
                 return true;
-            case "FORMULA":
+            case "FORMULA" when a.Length > 1 || SelectedObject == null && ActiveSheet is { HasCells: true }:
                 {
                     var target = a.Length > 1 ? Cells(a[1]) : Here("ACTIVE.CELL") ?? throw Excel4Failed();
                     var value = await Excel4ValueAsync(a[0]);
@@ -264,8 +272,6 @@ public sealed partial class ExcelApplication
                 return Host.Files?.Start.TrimEnd('\\') ?? "C:";
             case "EVALUATE":
                 return await Excel4ValueAsync((await Excel4ValueAsync(a[0])).ToText());
-            case "SHOW.TOOLBAR" or "SHOW.BAR":
-                return true;
             default:
                 return null;
         }

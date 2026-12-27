@@ -184,6 +184,9 @@ public sealed partial class ExcelApplication
     /// <summary>The bars of menus Excel 5 had beside those of worksheets and charts, which are empty (MenuBars).</summary>
     internal IReadOnlyList<ExcelCommandBar> OldBars { get; } = [.. Enumerable.Range(0, 7).Select(_ => new ExcelCommandBar("", ExcelCommandBarKind.MenuBar, true, 1))];
 
+    /// <summary>The menu bars macro sheets made, by the numbers ADD.BAR gave them.</summary>
+    internal SortedDictionary<int, ExcelCommandBar> NumberedBars { get; } = [];
+
     /// <summary>The command whose macro runs (CommandBars.ActionControl).</summary>
     internal ExcelCommand? Clicked { get; private set; }
 
@@ -372,6 +375,9 @@ static class ExcelBars
             command.Menu!.Put(MakeCommand(inside, inGerman), command.Menu.Commands.Count);
         return command;
     }
+
+    /// <summary>The numbers of all commands known here and what is written on them in English and German.</summary>
+    public static IEnumerable<(int Id, string English, string German)> Captions => Known.Select(k => (k.Id, k.English, k.German));
 
     /// <summary>The name programs with a ribbon have for one of Excel's own commands ("Copy"); its number for others.</summary>
     public static string NameOf(int id) => Array.Find(Known, k => k.Id == id).Name ?? id.ToString(System.Globalization.CultureInfo.InvariantCulture);

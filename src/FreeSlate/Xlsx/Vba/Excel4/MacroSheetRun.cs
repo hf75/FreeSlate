@@ -40,6 +40,9 @@ sealed partial class MacroSheetRun(ExcelApplication excel, CancellationToken tok
         public readonly Stack<Loop> Loops = [];
         public bool IsOver;
         public VbaValue Result = VbaValue.Error(2042);
+
+        /// <summary>Whether it is a formula a macro in VBA gave ExecuteExcel4Macro: its texts name cells in English letters, "R1C1", those of macro sheets in the user's (measured).</summary>
+        public bool IsAsked { get; init; }
     }
 
     readonly Stack<Frame> frames = [];
@@ -225,11 +228,18 @@ sealed partial class MacroSheetRun(ExcelApplication excel, CancellationToken tok
     /// <summary>Works out one formula that stands in no cell, as if it stood in the first of a sheet.</summary>
     public async ValueTask<VbaValue> ExecuteAsync(Worksheet sheet, ParsedFormula formula)
     {
-        frames.Push(new Frame(sheet, default, []));
+        frames.Push(new Frame(sheet, default, []) { IsAsked = true });
         try
         {
             Count();
-            return Plain(await ValueAsync(formula.Root));
+            // Of several values the first (measured).
+            var value = Plain(await ValueAsync(formula.Root));
+            return value.AsArray is { Length: > 0 } values ? values.ElementAt(0) : value;
+        }
+        catch (Exception e) when ((e as VbaException ?? Execution.Translated(e)) is { Number: not (445 or 70 or 18) })
+        {
+            // A command that fails is a value there, no error (measured). What is not done here, or not allowed, is said.
+            return VbaValue.Error(2015);
         }
         finally
         {
@@ -352,7 +362,13 @@ sealed partial class MacroSheetRun(ExcelApplication excel, CancellationToken tok
     async ValueTask<RangeObject> CellsAsync(Node node) => Cells(await ValueAsync(node));
 
     /// <summary>The cells a value names: cells, or a text as "R2C3", which counts from the active cell.</summary>
-    RangeObject Cells(VbaValue value) => value.AsObject as RangeObject ?? (value.IsText ? excel.MacroSheetCells(value.ToText()) : null) ?? throw ExcelErrors.Mismatch();
+    RangeObject Cells(VbaValue value) => value.AsObject as RangeObject ?? (value.IsText ? CellsIn(value.ToText()) : null) ?? throw ExcelErrors.Mismatch();
+
+    /// <summary>The language of texts that name cells.</summary>
+    Culture Letters => frames.Count > 0 && Now.IsAsked ? Culture.EnUS : excel.Culture;
+
+    /// <summary>The cells a text names; null for others.</summary>
+    RangeObject? CellsIn(string text, RangeObject? from = null) => excel.MacroSheetCells(text, from, Letters);
 
     RangeObject Selection() => excel.ActiveSheet is { HasCells: true } sheet ? new RangeObject(sheet, sheet.Selection) : throw ExcelErrors.Failed("No cells are selected.");
 
@@ -441,7 +457,8 @@ sealed partial class MacroSheetRun(ExcelApplication excel, CancellationToken tok
     };
 
     /// <summary>Whether a function is one of macro sheets, or a macro: the calculation of the workbook knows neither.</summary>
-    static bool IsOwn(FunctionNode function) => Functions.Find(function.Name) == null;
+    /// <remarks>FILTER and SORT are commands there, not today's functions (measured).</remarks>
+    static bool IsOwn(FunctionNode function) => Functions.Find(function.Name) == null || TypedRules.IsOlder(function.Name);
 
     /// <summary>A value as a part of a formula.</summary>
     Node NodeOf(VbaValue value)

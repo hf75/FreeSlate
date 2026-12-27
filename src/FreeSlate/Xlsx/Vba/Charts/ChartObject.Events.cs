@@ -29,9 +29,14 @@ partial class ChartObject
     /// <summary>Whether the chart is still on its sheet.</summary>
     internal virtual bool IsThere => Exists && ShapeObject.IsAlive(drawing);
 
+    /// <summary>Whether a member is at work that says itself how often the chart was calculated.</summary>
+    bool isInStep;
+
     /// <summary>The chart shows other data than before. Excel says so once for each step in which it takes them in.</summary>
     internal async ValueTask CalculatedAsync(int times = 1)
     {
+        if (isInStep)
+            return;
         for (var i = 0; i < times; i++)
             await Excel.RaiseAsync(this, "Calculate");
     }

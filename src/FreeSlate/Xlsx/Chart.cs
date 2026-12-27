@@ -648,7 +648,7 @@ public sealed partial class ChartGroup
     /// <summary>Whether each point of a single series has a color of its own.</summary>
     public bool VariesColors
     {
-        get => Extended ? Kind is ChartKind.Treemap or ChartKind.Sunburst : chart.Says(element, "varyColors");
+        get => Extended ? Kind is ChartKind.Treemap or ChartKind.Sunburst : element.Name.LocalName != "stockChart" && chart.Says(element, "varyColors");
         set
         {
             if (value == VariesColors)

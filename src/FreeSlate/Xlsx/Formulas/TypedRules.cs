@@ -125,7 +125,10 @@ static class TypedRules
     }
 
     /// <summary>Whether a function is one of macro sheets there: IF with a condition alone begins a block of a macro.</summary>
-    static bool IsMacro(FunctionNode function) => Macro.Contains(function.Name) || function.Arguments is [not MissingNode] && function.Name.Equals("IF", StringComparison.OrdinalIgnoreCase);
+    static bool IsMacro(FunctionNode function) => Macro.Contains(function.Name) || IsOlder(function.Name) || function.Arguments is [not MissingNode] && function.Name.Equals("IF", StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>Whether macro sheets have a command by the name of a function of today: FILTER and SORT are the older ones there (measured).</summary>
+    internal static bool IsOlder(string name) => Functions.Plain(name) is var plain && (plain.Equals("FILTER", StringComparison.OrdinalIgnoreCase) || plain.Equals("SORT", StringComparison.OrdinalIgnoreCase));
 
     static void Function(FunctionNode function, Stack<Node> waiting)
     {

@@ -1,0 +1,618 @@
+# hash=5E09F84257787136 excel=16.0.20625 asked=2026-12-27
+== Selecting
+B-1
+$Chart
+$ChartArea
+B-1
+$Plot
+$PlotArea
+B-1
+$Legend
+$Legend
+B-1
+$Axis 1
+$Axis
+B-1
+$Axis 2
+$Axis
+err 2015
+$Chart
+$ChartArea
+err 2015
+$Chart
+$ChartArea
+B-1
+$S2
+$Series
+B-1
+$S2
+$Series
+B-1
+$S2
+$Series
+err 2015
+$Chart
+$ChartArea
+B-1
+$S1
+$Series
+B-1
+$Gridline 1
+$Gridlines
+err 2015
+$Chart
+$ChartArea
+err 2015
+$Legend
+$Legend
+err 2015
+$Legend
+$Legend
+err 2015
+$Chart
+$ChartArea
+B-1
+$Floor
+$Floor
+err 2015
+$Chart
+$ChartArea
+err 2015
+$Chart
+$ChartArea
+B-1
+$Chart
+$ChartArea
+== SelectingPoints
+B-1
+$S1P2
+$Point
+err 2015
+$Chart
+$ChartArea
+B-1
+$Chart
+$ChartArea
+err 2015
+$Chart
+$ChartArea
+== SelectingDeep
+B-1
+$Plot
+$Walls
+B-1
+$Floor
+$Floor
+B-1
+$Axis 3
+$Axis
+B-1
+$Chart
+$ChartArea
+== SelectingMore
+B-1
+B-1
+$Gridline 2
+$51 legend-4152 a11G a21Gg |gap150 over0 N51 S51 W51
+$Gridlines
+B-1
+B-1
+$Gridline 3
+$51 legend-4152 a11G a21Gg |gap150 over0 N51 S51 W51
+$Gridlines
+B-1
+err 2015
+$Chart
+$51 legend-4152 a11G a21Gg |gap150 over0 N51 S51 W51
+$ChartArea
+B-1
+B-1
+$HiLoline 1
+$lined legend-4152 a11 a21G | hilo Nlined m0 Slined m0 Wlined m0
+$HiLoLines
+B-1
+B-1
+$Dropline 1
+$76 legend-4152 a11 a21G | drop N76 S76 W76
+$DropLines
+B-1
+B-1
+$Seriesline 1
+$52 legend-4152 a11 a21G |gap150 over-100 lines N52 S52 W52
+$SeriesLines
+B-1
+B-1
+$Seriesline 1
+$52 legend-4152 a11 a21G |gap150 over-100 lines N52 S52 W52
+$SeriesLines
+B-1
+B-1
+$Axis 4
+$-4111 legend-4152 a11 a21G a12 |gap150 over0 | N51 S51 Wlined' m1
+$Axis
+B-1
+$Chart
+$51 legend-4152 a11 a21G |gap150 over0 N51 S51 W51
+$ChartArea
+B-1
+$Plot
+$51 legend-4152 a11 a21G |gap150 over0 N51 S51 W51
+$PlotArea
+== Attached
+B-1
+$Title
+$51 title=Diagrammtitel legend-4152 a11 a21G |gap150 over0 N51 S51 W51
+$ChartTitle Text=Diagrammtitel
+B-1
+$DispUnitLabel 1
+$51 legend-4152 a11 a21=AchsentitelG |gap150 over0 N51 S51 W51
+$AxisTitle Text=Achsentitel
+B-1
+$DispUnitLabel 2
+$51 legend-4152 a11=Achsentitel a21G |gap150 over0 N51 S51 W51
+$AxisTitle Text=Achsentitel
+B-1
+$Text S2P3
+$51 legend-4152 a11 a21G |gap150 over0 N51 S51 Lv W51
+$DataLabel Text=7
+err 2015
+$Chart
+$51 legend-4152 a11 a21G |gap150 over0 N51 S51 W51
+$ChartArea Text=!
+err 2015
+$Chart
+$51 legend-4152 a11 a21G |gap150 over0 N51 S51 W51
+$ChartArea Text=!
+err 2015
+$Chart
+$51 legend-4152 a11 a21G |gap150 over0 N51 S51 W51
+$ChartArea Text=!
+err 2015
+$Chart
+$51 legend-4152 a11 a21G |gap150 over0 N51 S51 W51
+$ChartArea Text=!
+B-1
+B-1
+$51 title=Diagrammtitel legend-4152 a11 a21G |gap150 over0 N51 S51 W51
+$ChartTitle
+== AttachedAgain
+B-1
+B-1
+B-1
+$Title
+$51 title=Diagrammtitel legend-4152 a11 a21G |gap150 over0 N51 S51 W51
+$ChartTitle
+B-1
+B-1
+$DispUnitLabel 1
+$51 legend-4152 a11 a21=AchsentitelG |gap150 over0 N51 S51 W51
+$AxisTitle
+B-1
+B-1
+$DispUnitLabel 2
+$51 legend-4152 a11=Achsentitel a21G |gap150 over0 N51 S51 W51
+$AxisTitle
+B-1
+B-1
+$Text S2
+$51 legend-4152 a11 a21G |gap150 over0 N51 S51 Lv W51
+$DataLabels
+B-1
+B-1
+$Text S2
+$51 legend-4152 a11 a21G |gap150 over0 N51 S51 Lv W51
+$DataLabels
+== AttachedDeep
+B-1
+$-4100 legend-4152 a11 a21=AchsentitelG a31 view15/20/30/F/T | N-4100 S-4100 W-4100
+$AxisTitle Text=Achsentitel
+B-1
+$-4100 legend-4152 a11 a21G a31=Achsentitel view15/20/30/F/T | N-4100 S-4100 W-4100
+$AxisTitle Text=Achsentitel
+B-1
+$-4100 legend-4152 a11=Achsentitel a21G a31 view15/20/30/F/T | N-4100 S-4100 W-4100
+$AxisTitle Text=Achsentitel
+B-1
+$-4100 legend-4152 a11 a21G a31 view15/20/30/F/T | N-4100 Lv S-4100 W-4100
+$DataLabel Text=4
+== Legends
+B-1
+B-1
+$51 legend-4107 a11 a21G |gap150 over0 N51 S51 W51
+$Legend Position=-4107
+B-1
+B-1
+$51 legend2 a11 a21G |gap150 over0 N51 S51 W51
+$Legend Position=2
+B-1
+B-1
+$51 legend-4160 a11 a21G |gap150 over0 N51 S51 W51
+$Legend Position=-4160
+B-1
+B-1
+$51 legend-4152 a11 a21G |gap150 over0 N51 S51 W51
+$Legend Position=-4152
+B-1
+B-1
+$51 legend-4131 a11 a21G |gap150 over0 N51 S51 W51
+$Legend Position=-4131
+err 2015
+$51 legend-4152 a11 a21G |gap150 over0 N51 S51 W51
+$ChartArea
+B-1
+$Legend
+$51 legend-4152 a11 a21G |gap150 over0 N51 S51 W51
+$Legend
+B-1
+B-1
+$Legend
+$51 legend-4152 a11 a21G |gap150 over0 N51 S51 W51
+$Legend
+B-1
+B-1
+$Chart
+$51 a11 a21G |gap150 over0 N51 S51 W51
+$ChartArea
+== AxesShown
+B-1
+$51 legend-4152 |gap150 over0 N51 S51 W51
+$ChartArea
+B-1
+$51 legend-4152 a21G |gap150 over0 N51 S51 W51
+$ChartArea
+B-1
+$51 legend-4152 a11 |gap150 over0 N51 S51 W51
+$ChartArea
+B-1
+$-4100 legend-4152 a11 a21G view15/20/30/F/T | N-4100 S-4100 W-4100
+$ChartArea
+B-1
+B-1
+$51 legend-4152 |gap150 over0 N51 S51 W51
+$ChartArea
+== Grids
+B-1
+$51 legend-4152 a11 a21G |gap150 over0 N51 S51 W51
+$ChartArea
+B-1
+$51 legend-4152 a11 a21 |gap150 over0 N51 S51 W51
+$ChartArea
+B-1
+B-1
+$51 legend-4152 a11 a21 |gap150 over0 N51 S51 W51
+$ChartArea
+B-1
+B-1
+$51 legend-4152 a11G a21 |gap150 over0 N51 S51 W51
+$ChartArea
+B-1
+B-1
+$51 legend-4152 a11G a21Gg |gap150 over0 N51 S51 W51
+$ChartArea
+B-1
+B-1
+$lined legend-4152 a11G a21Gg | Nlined m1 Slined m1 Wlined m1
+$ChartArea
+B-1
+B-1
+$-4100 legend-4152 a11G a21Gg a31 view15/20/30/F/T | N-4100 S-4100 W-4100
+$ChartArea
+B-1
+$-4100 legend-4152 a11G a21G a31G view15/20/30/F/T | N-4100 S-4100 W-4100
+$ChartArea
+== GalleryKeeps
+B-1
+B-1
+$51 a11 a21G |gap150 over0 N51 S51 W51
+$ChartArea
+B-1
+B-1
+$51 title=Diagrammtitel legend-4152 a11 a21G |gap150 over0 N51 S51 W51
+$ChartTitle
+B-1
+B-1
+$lined legend-4152 a11 a21=AchsentitelG | Nlined m1 Slined m1 Wlined m1
+$AxisTitle
+B-1
+B-1
+$51 legend-4152 a11 a21 |gap150 over0 N51 S51 W51
+$ChartArea
+B-1
+B-1
+$-4111 legend-4152 a11 a21 |gap150 over0 | N51 S51 Wlined m1
+$ChartArea
+B-1
+B-1
+$-4111 legend-4152 a11 a21 |gap150 over0 | N51 S51 Wlined m1
+$ChartArea
+B-1
+B-1
+$-4111 legend-4152 a11 a21 |gap150 over-100 | N58 S58 Wlined m1
+$ChartArea
+== Scales
+B-1
+B-1
+$51 legend-4152 a11 a21G |gap150 over0 N51 S51 W51
+$Axis MinimumScale=0 MaximumScale=20 MajorUnit=5 MinorUnit=1 CrossesAt=2 Crosses=-4114 ReversePlotOrder=T ScaleType=-4132
+B-1
+B-1
+$51 legend-4152 a11 a21Glog |gap150 over0 N51 S51 W51
+$Axis MinimumScale=1 MaximumScale=10 MajorUnit=10 ScaleType=-4133
+B-1
+B-1
+$51 legend-4152 a11 a21G |gap150 over0 N51 S51 W51
+$Axis MinimumScale=0 MaximumScale=30 MajorUnit=5 Crosses=2 ReversePlotOrder=F ScaleType=-4132
+B-1
+B-1
+$51 legend-4152 a11 a21G |gap150 over0 N51 S51 W51
+$Axis CrossesAt=2 Crosses=-4114 ReversePlotOrder=T TickLabelSpacing=2 TickMarkSpacing=1 AxisBetweenCategories=T
+B-1
+B-1
+$51 legend-4152 a11 a21G |gap150 over0 N51 S51 W51
+$Axis Crosses=2 ReversePlotOrder=F TickLabelSpacing=1 TickMarkSpacing=1 AxisBetweenCategories=F
+err 2015
+$51 legend-4152 a11 a21G |gap150 over0 N51 S51 W51
+$ChartArea
+== PatternsOfAxes
+B-1
+B-1
+$51 legend-4152 a11 a21G |gap150 over0 N51 S51 W51
+$Axis Border.LineStyle=1 Border.ColorIndex=3 Border.Weight=-4138 MajorTickMark=4 MinorTickMark=2 TickLabelPosition=-4127
+B-1
+B-1
+$51 legend-4152 a11 a21G |gap150 over0 N51 S51 W51
+$Axis Border.LineStyle=-4142 MajorTickMark=3 MinorTickMark=-4142 TickLabelPosition=4
+B-1
+B-1
+$51 legend-4152 a11 a21G |gap150 over0 N51 S51 W51
+$Gridlines Border.LineStyle=-4115 Border.ColorIndex=5 Border.Weight=1
+== PatternsOfAreas
+B-1
+B-1
+$51 legend-4152 a11 a21G |gap150 over0 N51 S51 W51
+$Series Border.LineStyle=1 Border.ColorIndex=3 Border.Weight=-4138 Interior.ColorIndex=5 Interior.Pattern=1 Shadow=F
+B-1
+B-1
+$51 legend-4152 a11 a21G |gap150 over0 N51 S51 W51
+$Series Shadow=T Interior.ColorIndex=-4142
+B-1
+B-1
+$51 legend-4152 a11 a21G |gap150 over0 N51 S51 W51
+$Series Border.LineStyle=4 Border.ColorIndex=5 Border.Weight=2 Interior.ColorIndex=3 Interior.Pattern=-4124 Interior.PatternColorIndex=6 InvertIfNegative=F
+B-1
+B-1
+$51 legend-4152 a11 a21G |gap150 over0 N51 S51 W51
+$PlotArea Border.LineStyle=1 Border.ColorIndex=3 Border.Weight=-4138 Interior.ColorIndex=5 Interior.Pattern=1
+B-1
+B-1
+$51 legend-4152 a11 a21G |gap150 over0 N51 S51 W51
+$ChartArea Border.LineStyle=1 Border.ColorIndex=3 Border.Weight=-4138 Interior.ColorIndex=5 Interior.Pattern=1 Shadow=T
+== PatternsOfLines
+B-1
+B-1
+$lined legend-4152 a11 a21G | Nlined m1 Slined m1 Wlined m1
+$Series MarkerStyle=2 MarkerForegroundColorIndex=4 MarkerBackgroundColorIndex=5 Border.LineStyle=1 Border.ColorIndex=3 Border.Weight=-4138
+B-1
+B-1
+$lined legend-4152 a11 a21G | Nlined m0 Slined m1 Wlined m1
+$Series MarkerStyle=-4142 Border.LineStyle=-4118 Border.ColorIndex=3 Border.Weight=4
+B-1
+B-1
+$lined legend-4152 a11 a21G | Nlined m1 bare Slined m1 Wlined m1
+$Series MarkerStyle=9 MarkerForegroundColorIndex=3 Border.LineStyle=-4142
+== Letters
+B-1
+B-1
+$51 title=Diagrammtitel legend-4152 a11 a21G |gap150 over0 N51 S51 W51
+$ChartTitle Font.Name=Arial Font.Size=20 Font.Bold=T Font.Italic=T Font.Underline=2 Font.Strikethrough=F
+B-1
+B-1
+$51 legend-4152 a11 a21G |gap150 over0 N51 S51 W51
+$Legend Font.Name=Arial Font.Size=14
+B-1
+err 2015
+$51 legend-4152 a11 a21G |gap150 over0 N51 S51 W51
+$Series
+B-1
+B-1
+$51 legend-4152 a11 a21G |gap150 over0 N51 S51 W51
+$ChartArea Font.Name=Arial Font.Size=14
+B-1
+B-1
+$51 legend-4152 a11 a21G |gap150 over0 N51 S51 W51
+$Legend Font.Name=Aptos Narrow
+== Texts
+B-1
+err 2015
+$51 title=Diagrammtitel legend-4152 a11 a21G |gap150 over0 N51 S51 W51
+$ChartTitle Text=Diagrammtitel
+B-1
+B-1
+$51 legend-4152 a11 a21G |gap150 over0 N51 S51 W51
+$ChartTitle Text=N
+B-1
+err 2015
+$51 title=Diagrammtitel legend-4152 a11 a21G |gap150 over0 N51 S51 W51
+$ChartTitle Text=Diagrammtitel
+B-1
+err 2015
+$51 title=Diagrammtitel legend-4152 a11 a21G |gap150 over0 N51 S51 W51
+$ChartTitle
+B-1
+err 2015
+$51 title=Diagrammtitel legend-4152 a11 a21G |gap150 over0 N51 S51 W51
+$ChartTitle
+== Views
+B-1
+$-4100 legend-4152 a11 a21G a31 view20/60/80/F/F | N-4100 S-4100 W-4100
+$ChartArea
+B-1
+$-4100 legend-4152 a11 a21G a31 view20/60/30/T/T | N-4100 S-4100 W-4100
+$ChartArea
+B-1
+$-4100 legend-4152 a11 a21G a31 view45/20/30/F/T | N-4100 S-4100 W-4100
+$ChartArea
+err 2015
+$-4100 legend-4152 a11 a21G a31 view15/20/30/F/T | N-4100 S-4100 W-4100
+$ChartArea
+B-1
+$-4100 legend-4152 a11 a21G a31 view15/20/30/F/T | N-4100 S-4100 W-4100
+$ChartArea
+B-1
+$-4100 legend-4152 a11 a21G a31 view15/20/30/F/T | N-4100 S-4100 W-4100
+$ChartArea
+err 2015
+$51 legend-4152 a11 a21G |gap150 over0 N51 S51 W51
+$ChartArea
+== ErrorBars
+B-1
+B-1
+$51 legend-4152 a11 a21G |gap150 over0 N51 E S51 W51
+$Series HasErrorBars=T
+B-1
+B-1
+$51 legend-4152 a11 a21G |gap150 over0 N51 E S51 W51
+$Series HasErrorBars=T
+B-1
+B-1
+$51 legend-4152 a11 a21G |gap150 over0 N51 S51 W51
+$Series HasErrorBars=F
+B-1
+B-1
+$51 legend-4152 a11 a21G |gap150 over0 N51 E S51 W51
+$Series HasErrorBars=T
+B-1
+B-1
+$51 legend-4152 a11 a21G |gap150 over0 N51 E S51 W51
+$Series HasErrorBars=T
+B-1
+err 2015
+$51 legend-4152 a11 a21G |gap150 over0 N51 S51 W51
+$Series HasErrorBars=F
+err 2015
+$51 legend-4152 a11 a21G |gap150 over0 N51 S51 W51
+$ChartArea
+== SeriesEdited
+B-1
+$N =SERIES(Data!$B$1,Data!$A$2:$A$5,Data!$B$2:$B$5,1)
+$S =SERIES(Data!$C$1,Data!$A$2:$A$5,Data!$E$2:$E$5,2)
+$W =SERIES(Data!$D$1,Data!$A$2:$A$5,Data!$D$2:$D$5,3)
+B-1
+$N =SERIES(Data!$B$1,Data!$A$2:$A$5,Data!$B$2:$B$5,1)
+$S =SERIES(Data!$C$1,Data!$A$2:$A$5,Data!$C$2:$C$5,2)
+$W =SERIES(Data!$D$1,Data!$A$2:$A$5,Data!$D$2:$D$5,3)
+$New =SERIES("New",,Data!$E$2:$E$5,4)
+B-1
+$New =SERIES("New",,Data!$E$2:$E$5,1)
+$N =SERIES(Data!$B$1,Data!$A$2:$A$5,Data!$B$2:$B$5,2)
+$S =SERIES(Data!$C$1,Data!$A$2:$A$5,Data!$C$2:$C$5,3)
+$W =SERIES(Data!$D$1,Data!$A$2:$A$5,Data!$D$2:$D$5,4)
+B-1
+$N =SERIES(Data!$B$1,Data!$A$2:$A$5,Data!$B$2:$B$5,1)
+$Two =SERIES("Two",Data!$A$2:$A$5,Data!$C$2:$C$5,2)
+$W =SERIES(Data!$D$1,Data!$A$2:$A$5,Data!$D$2:$D$5,3)
+B-1
+$N =SERIES(Data!$B$1,Data!$E$2:$E$5,Data!$B$2:$B$5,1)
+$S =SERIES(Data!$C$1,Data!$A$2:$A$5,Data!$C$2:$C$5,2)
+$W =SERIES(Data!$D$1,Data!$A$2:$A$5,Data!$D$2:$D$5,3)
+B-1
+$N =SERIES(Data!$B$1,Data!$A$2:$A$5,Data!$B$2:$B$5,1)
+$S =SERIES(Data!$C$1,Data!$A$2:$A$5,Data!$C$2:$C$5,2)
+$W =SERIES(Data!$D$1,Data!$A$2:$A$5,Data!$D$2:$D$5,3)
+err 2015
+$N =SERIES(Data!$B$1,Data!$A$2:$A$5,Data!$B$2:$B$5,1)
+$S =SERIES(Data!$C$1,Data!$A$2:$A$5,Data!$C$2:$C$5,2)
+$W =SERIES(Data!$D$1,Data!$A$2:$A$5,Data!$D$2:$D$5,3)
+== Gone
+B-1
+err 2015
+$51 legend-4152 a11 a21G |gap150 over0 N51 S51 W51
+$Series
+B-1
+err 2015
+$51 legend-4152 a11 a21G |gap150 over0 N51 S51 W51
+$Series
+B-1
+err 2015
+$51 legend-4152 a11 a21G |gap150 over0 N51 S51 W51
+$Series
+err 2015
+$51 legend-4152 a11 a21G |gap150 over0 N51 S51 W51
+$ChartArea
+err 2015
+$51 legend-4152 a11 a21G |gap150 over0 N51 S51 W51
+$ChartArea
+B-1
+err 2015
+$51 legend-4152 a11 a21G |gap150 over0 N51 S51 W51
+$Legend
+B-1
+err 2015
+$51 legend-4152 a11 a21G |gap150 over0 N51 S51 W51
+$Legend
+err 2015
+$51 legend-4152 a11 a21G |gap150 over0 N51 S51 W51
+$ChartArea
+err 2015
+$51 legend-4152 a11 a21G |gap150 over0 N51 S51 W51
+$ChartArea
+err 2029
+$51 legend-4152 a11 a21G |gap150 over0 N51 S51 W51
+$ChartArea
+err 2029
+$51 legend-4152 a11 a21G |gap150 over0 N51 S51 W51
+$ChartArea
+B-1
+err 2029
+$51 legend-4152 a11 a21G |gap150 over0 N51 S51 W51
+$Series
+B-1
+err 2015
+$51 legend-4152 a11 a21G |gap150 over0 N51 S51 W51
+$Legend
+B-1
+err 2015
+$51 legend-4152 a11 a21G |gap150 over0 N51 S51 W51
+$Legend
+B-1
+err 2015
+$51 legend-4152 a11 a21G |gap150 over0 N51 S51 W51
+$Axis
+== Cleared
+B-1
+B0
+$51 legend-4152 a11 a21G |gap150 over0 N51 S51 W51
+$Series
+B-1
+B0
+$51 legend-4152 a11 a21G |gap150 over0 N51 S51 W51
+$Series
+B-1
+B0
+$51 legend-4152 a11 a21G |gap150 over0 N51 S51 W51
+$Legend
+B-1
+B0
+$51 title=Diagrammtitel legend-4152 a11 a21G |gap150 over0 N51 S51 W51
+$ChartTitle
+B-1
+B0
+$51 legend-4152 a11 a21G |gap150 over0 N51 S51 W51
+$ChartArea
+== OnAChart
+B-1
+$51 legend-4152 a11 a21G |gap150 over0 N51 S51 W51
+$ChartArea
+B-1
+$51 legend-4152 a11 a21G |gap150 over0 N51 S51 W51
+$ChartArea
+D0
+$51 legend-4152 a11 a21G |gap150 over0 N51 S51 W51
+$ChartArea
+err 2042
+$51 legend-4152 a11 a21G |gap150 over0 N51 S51 W51
+$ChartArea
+err 2015
+err 2015
+$51 legend-4152 a11 a21G |gap150 over0 N51 S51 W51
+$ChartArea

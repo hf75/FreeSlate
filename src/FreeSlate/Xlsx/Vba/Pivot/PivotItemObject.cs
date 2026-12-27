@@ -74,8 +74,8 @@ class PivotItemObject(PivotItem item) : PivotPart(item.Field.Table)
 
     protected virtual string Named => Item.Name;
 
-    /// <summary>Whether the table shows it: a filter above the table that shows one item hides the others.</summary>
-    public virtual bool Shown => Item.Visible && (Item.Field.Orientation != PivotAxis.Page || Item.Field.ChosenItem is not { } chosen || string.Equals(chosen, Item.Name, StringComparison.OrdinalIgnoreCase));
+    /// <summary>Whether the table shows it: of a filter above the table the one item that is chosen, none where it shows all of them, unless it takes several (measured).</summary>
+    public virtual bool Shown => Item.Visible && (Item.Field.Orientation != PivotAxis.Page || Item.Field.MultipleItems || Item.Field.ChosenItem is { } chosen && string.Equals(chosen, Item.Name, StringComparison.OrdinalIgnoreCase));
 
     /// <summary>Gives it another caption; one another item has is error 5 (measured).</summary>
     void Rename(string caption)

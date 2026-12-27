@@ -31,13 +31,31 @@ static class ShapeNames
         _ => ("", ""),
     };
 
+    /// <summary>The words of old for what commands of Excel 4 make, and for controls: the one a German Excel files and the one macros are told (measured: questions/vba/macrorest/13-objectcommands).</summary>
+    static readonly (string Filed, string Told)[] olds =
+    [
+        ("Linie", "Line"), ("Bogen", "Arc"), ("Text", "Text"), ("Drawing", "Drawing"), ("Rechteck", "Rectangle"), ("Ellipse", "Oval"), ("Grafik", "Picture"), ("Diagramm", "Chart"), ("Schaltfläche", "Button"),
+        ("Kontrollkästchen", "Check Box"), ("Optionsfeld", "Option Button"), ("Bearbeitungsfeld", "Edit Box"), ("Bezeichnung", "Label"), ("Drehfeld", "Spinner"), ("Bildlaufleiste", "Scroll Bar"),
+        ("Listenfeld", "List Box"), ("Gruppenfeld", "Group Box"), ("Dropdown", "Drop Down"),
+    ];
+
+    static string OldNumber(SheetDrawing drawing) => (drawing.Number > 1024 ? drawing.Number % 1024 : drawing.Number - 1L).ToString(CultureInfo.InvariantCulture);
+
+    /// <summary>The name a command of Excel 4 gives a new object: the word of old for its kind in the user's language, and its number.</summary>
+    public static string OfOld(SheetDrawing drawing, string word) =>
+        $"{(IsGerman(drawing.Sheet.Workbook) ? olds.FirstOrDefault(o => o.Told == word).Filed ?? word : word)} {OldNumber(drawing)}";
+
     static string Number(SheetDrawing drawing) => (drawing.Number - 1L).ToString(CultureInfo.InvariantCulture);
 
     /// <summary>The name of an object as macros are told it.</summary>
     public static string Told(SheetDrawing drawing)
     {
         var name = drawing.Name;
-        return IsGerman(drawing.Sheet.Workbook) && Words(drawing) is { Filed.Length: > 0 } words && name == $"{words.Filed} {Number(drawing)}" ? $"{words.Told} {Number(drawing)}" : name;
+        if (!IsGerman(drawing.Sheet.Workbook))
+            return name;
+        if (Words(drawing) is { Filed.Length: > 0 } words && name == $"{words.Filed} {Number(drawing)}")
+            return $"{words.Told} {Number(drawing)}";
+        return name.LastIndexOf(' ') is > 0 and var end && name[(end + 1)..] == OldNumber(drawing) && olds.FirstOrDefault(o => name.AsSpan(0, end).SequenceEqual(o.Filed)).Told is { } old ? $"{old} {OldNumber(drawing)}" : name;
     }
 
     /// <summary>Whether an object still has the name it got when it was made.</summary>
@@ -72,7 +90,9 @@ static class ShapeNames
         {
             var drawing = drawings[i];
             if (IsGerman(drawing.Sheet.Workbook) && Words(drawing) is { Filed.Length: > 0 } words && drawing.Name.StartsWith(words.Filed + " ", StringComparison.OrdinalIgnoreCase)
-                && string.Equals(words.Told + drawing.Name[words.Filed.Length..], name, StringComparison.OrdinalIgnoreCase) && !given(drawing))
+                && (string.Equals(words.Told + drawing.Name[words.Filed.Length..], name, StringComparison.OrdinalIgnoreCase)
+                    // A line is found by the name lines had before they were connectors, too (measured).
+                    || drawing.Kind == DrawingKind.Connector && string.Equals("Line" + drawing.Name[words.Filed.Length..], name, StringComparison.OrdinalIgnoreCase)) && !given(drawing))
                 return i;
         }
         return -1;

@@ -258,7 +258,14 @@ sealed partial class PivotFieldObject : PivotPart
     static void DescribeValues(VbaTypeBuilder<PivotFieldObject> t)
     {
         t.Property("Function As XlConsolidationFunction", o => PivotChoices.Functions.Of(o.Summed("Function").Function), (o, v) => o.Set("Function", () =>
-            o.Summed("Function", true).Function = PivotChoices.Functions.TryGet(v, out var function) ? function : throw new ArgumentException("no such function")));
+        {
+            var summed = o.Summed("Function", true);
+            var (function, before, name) = (PivotChoices.Functions.TryGet(v, out var chosen) ? chosen : throw new ArgumentException("no such function"), summed.Function, summed.Caption);
+            summed.Function = function;
+            // A macro gives it Excel's own name again, whatever it was called (measured: "Revenue" becomes "Count of Sales").
+            if (function != before && summed.Caption == name && !o.Table.IsOnModel)
+                summed.Caption = PivotSource.Unique(PivotWords.For(o.Book.Culture).Caption(function, summed.SourceField.SourceName), [.. o.Table.DataFields.Where(d => d != summed).Select(d => d.Caption)]);
+        }));
         t.Property("NumberFormat As String", o => (o.data is { } summed ? summed.NumberFormat : o.Items("NumberFormat").NumberFormat)
             ?? (o.data == null && o.KindOfData == -4158 ? throw ExcelErrors.CannotGet("NumberFormat", "PivotField") : o.data == null && o.KindOfData == 2 ? "m/d/yyyy" : "General"), (o, v) => o.Set("NumberFormat", () =>
         {
@@ -283,6 +290,21 @@ sealed partial class PivotFieldObject : PivotPart
         t.Method("Delete", (o, _) => o.Do("Delete", o.Own.Delete));
     }
 
+    /// <summary>The values of a field whose items the table does not list, as it lies nowhere: those of the records, in their order.</summary>
+    internal IReadOnlyList<PivotValue> Unlisted
+    {
+        get
+        {
+            if (Source is not { IsValues: false, CacheField: { Items.Count: 0 } own } || Table.IsOnModel)
+                return [];
+            var records = Table.Cache.Records;
+            var index = 0;
+            while (index < Table.Cache.Fields.Count && Table.Cache.Fields[index] != own)
+                index++;
+            return records.Holds(index) ? [.. Enumerable.Range(0, records.Count).Select(r => records.Value(r, index, own.Items))] : [];
+        }
+    }
+
     /// <summary>What its values are, as XlPivotFieldDataType numbers it: dates 2, numbers -4145, texts and all others -4158.</summary>
     int KindOfData
     {
@@ -291,7 +313,7 @@ sealed partial class PivotFieldObject : PivotPart
             _ = Table;
             if (Source is not { IsValues: false } own)
                 return -4158;
-            var kinds = own.CacheField?.Items.Select(i => i.Kind).Where(k => k != PivotValueKind.Missing).Distinct().ToArray() ?? [];
+            var kinds = (own.CacheField is { Items.Count: > 0 } listed ? listed.Items : Unlisted).Select(i => i.Kind).Where(k => k != PivotValueKind.Missing).Distinct().ToArray();
             return kinds is [PivotValueKind.Date] ? 2 : kinds is [PivotValueKind.Number] or [] ? -4145 : -4158;
         }
     }

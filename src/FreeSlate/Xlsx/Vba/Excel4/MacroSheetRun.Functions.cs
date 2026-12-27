@@ -2,6 +2,7 @@ using System.Globalization;
 using FreeSlate.Vba;
 using FreeSlate.Xlsx.Cells;
 using FreeSlate.Xlsx.Formulas;
+using FreeSlate.Xlsx.Shapes;
 
 namespace FreeSlate.Xlsx.Vba;
 
@@ -42,7 +43,8 @@ sealed partial class MacroSheetRun
     RangeObject ActiveCell() => excel.ActiveSheet is { HasCells: true } sheet ? new RangeObject(sheet, new RangeRef(sheet.ActiveCell)) : throw ExcelErrors.Failed("There is no active cell.");
 
     /// <summary>The functions a name of a workbook may use as well: they ask for something and change nothing.</summary>
-    static readonly HashSet<string> questions = new("GET.CELL GET.DOCUMENT GET.WORKBOOK GET.WORKSPACE GET.WINDOW GET.NOTE GET.FORMULA GET.NAME GET.DEF NAMES DOCUMENTS WINDOWS FILES FILE.EXISTS DIRECTORY EVALUATE ACTIVE.CELL SELECTION CALLER REFTEXT TEXTREF DEREF ABSREF RELREF".Split(' '),
+    static readonly HashSet<string> questions = new(("GET.CELL GET.DOCUMENT GET.WORKBOOK GET.WORKSPACE GET.WINDOW GET.NOTE GET.FORMULA GET.NAME GET.DEF NAMES DOCUMENTS WINDOWS FILES FILE.EXISTS DIRECTORY EVALUATE ACTIVE.CELL SELECTION CALLER REFTEXT TEXTREF DEREF ABSREF RELREF "
+        + "GET.CHART.ITEM GET.PIVOT.TABLE GET.PIVOT.FIELD GET.PIVOT.ITEM GET.OBJECT GET.BAR GET.TOOL GET.TOOLBAR GET.LINK.INFO LINKS VIEW.GET SCENARIO.GET OPTIONS.LISTS.GET").Split(' '),
         StringComparer.OrdinalIgnoreCase);
 
     /// <summary>Whether a name is that of a function which names of a workbook may use: =GET.CELL(38, Sheet1!A1).</summary>
@@ -65,12 +67,14 @@ sealed partial class MacroSheetRun
         }
     }
 
-    ValueTask<VbaValue> FunctionAsync(FunctionNode function) => FunctionAsync(function.Name.ToUpperInvariant(), new Arguments(this, function.Arguments), function);
+    ValueTask<VbaValue> FunctionAsync(FunctionNode function) => FunctionAsync(Calc.Functions.Plain(function.Name).ToUpperInvariant(), new Arguments(this, function.Arguments), function);
 
     /// <summary>What a function of macro sheets gives, or a macro it names.</summary>
     async ValueTask<VbaValue> FunctionAsync(string name, Arguments a, FunctionNode? function)
     {
         Count();
+        if (name is not ("CREATE.OBJECT" or "EXTEND.POLYGON"))
+            excel.StartedPolygon = null;
         var frame = Now;
         switch (name)
         {
@@ -173,8 +177,13 @@ sealed partial class MacroSheetRun
 
             // ---- Cells
             case "ACTIVE.CELL":
-                return ActiveCell();
+                return OpenChart is { IsSheet: true } ? VbaValue.Double(0) : ActiveCell();
             case "SELECTION":
+                if (OpenChart != null)
+                    return Called(ChosenPiece);
+                // Objects by their names in the user's language; more than one with commas between them (measured).
+                if (excel.SelectedObject is IDrawn { Drawings: { Count: > 0 } chosen })
+                    return string.Join(',', chosen.Select(d => d.Name));
                 return excel.ActiveSheet is { HasCells: true } ? Selection() : VbaValue.Error(2042);
             case "CALLER":
                 return frame.Sheet == null ? VbaValue.Error(2023) : excel.CallerNow;
@@ -189,22 +198,22 @@ sealed partial class MacroSheetRun
                     var byLetters = await a.Flag(1);
                     // The cells of the macro sheet itself have no name before them (measured).
                     var holder = cells.Sheet == frame.Sheet ? "" : $"[{excel.NameOf(cells.Book)}]{cells.Sheet.Name}!";
-                    return string.Join(',', cells.Areas.Select(area => $"{holder}{cells.Sheet.Address(area, style: byLetters ? ReferenceStyle.A1 : ReferenceStyle.R1C1, culture: excel.Culture)}"));
+                    return string.Join(',', cells.Areas.Select(area => $"{holder}{cells.Sheet.Address(area, style: byLetters ? ReferenceStyle.A1 : ReferenceStyle.R1C1, culture: Letters)}"));
                 }
             case "TEXTREF":
                 {
                     var text = await a.Text(0);
-                    return (await a.Flag(1) ? excel.CellsOf(excel.ActiveSheet ?? frame.Sheet, text) : excel.MacroSheetCells(text)) is { } found ? found : VbaValue.Error(2023);
+                    return (await a.Flag(1) ? excel.CellsOf(excel.ActiveSheet ?? frame.Sheet, text) : CellsIn(text)) is { } found ? found : VbaValue.Error(2023);
                 }
             case "ABSREF":
                 {
                     var from = await a.Cells(1);
-                    return excel.MacroSheetCells(await a.Text(0), First(from)) is { } found ? found : VbaValue.Error(2023);
+                    return CellsIn(await a.Text(0), First(from)) is { } found ? found : VbaValue.Error(2023);
                 }
             case "RELREF":
                 {
                     var (cells, from) = (await a.Cells(0), (await a.Cells(1)).Area.First);
-                    return cells.Sheet.Address(cells.Area, false, false, ReferenceStyle.R1C1, relativeTo: from, culture: excel.Culture);
+                    return cells.Sheet.Address(cells.Area, false, false, ReferenceStyle.R1C1, relativeTo: from, culture: Letters);
                 }
             case "EVALUATE":
                 {
@@ -225,7 +234,17 @@ sealed partial class MacroSheetRun
 
             // ---- What there is to know
             case "GET.CELL":
-                return Cell(await a.Whole(0), First(a.Has(1) ? await a.Cells(1) : ActiveCell()));
+                return !a.Has(1) && OpenChart is { IsSheet: true } ? VbaValue.Error(2042) : Cell(await a.Whole(0), First(a.Has(1) ? await a.Cells(1) : ActiveCell()));
+            case "SCENARIO.GET":
+                return await ScenarioFactAsync(a);
+            case "LINKS" or "GET.LINK.INFO" or "VIEW.GET" or "OPTIONS.LISTS.GET":
+                return await ProgramFactAsync(name, a);
+            case "GET.OBJECT":
+                return await ObjectFactAsync(a);
+            case "GET.BAR" or "GET.TOOL" or "GET.TOOLBAR":
+                return await BarFactAsync(name, a);
+            case "GET.PIVOT.TABLE" or "GET.PIVOT.FIELD" or "GET.PIVOT.ITEM":
+                return await PivotFactAsync(name, a);
             case "GET.WORKSPACE" or "GET.DOCUMENT" or "GET.WORKBOOK" or "GET.WINDOW":
                 {
                     var kind = await a.Whole(0);
@@ -233,7 +252,7 @@ sealed partial class MacroSheetRun
                 }
         }
         if (name.EndsWith('?'))
-            throw ExcelErrors.NotDone($"{name} shows a dialog of Excel's");
+            return await AskedAsync(name, a);
         if (await CommandAsync(name, a) is { } done)
             return done;
         if (function == null)
@@ -248,9 +267,9 @@ sealed partial class MacroSheetRun
     }
 
     /// <summary>A formula as macros of Excel 4 say it, by numbers and in the user's language, cells of the sheet itself without its name (measured): "R1C1", "Data!R1C1".</summary>
-    static string ByNumbers(Worksheet sheet, string formula)
+    string ByNumbers(Worksheet sheet, string formula)
     {
-        var text = sheet.FormulaToLocal("=" + formula, default, null, ReferenceStyle.R1C1)[1..];
+        var text = sheet.FormulaToLocal("=" + formula, default, null, ReferenceStyle.R1C1, Letters)[1..];
         var own = sheet.Workbook.Culture.SheetName(sheet.Name) + "!";
         return text.StartsWith(own, StringComparison.OrdinalIgnoreCase) ? text[own.Length..] : text;
     }
@@ -269,7 +288,9 @@ sealed partial class MacroSheetRun
     /// <summary>A sheet by the name an argument gives ("[Book1]Sheet1", "Sheet1", "Book1"); the one in front where it is left out.</summary>
     async ValueTask<Worksheet> SheetAsync(Arguments a, int index) => a.Has(index) ? Sheet(await a.Text(index)) : excel.ActiveSheet ?? Now.Sheet;
 
-    Worksheet Sheet(string text)
+    Worksheet Sheet(string text) => SheetOrNull(text) ?? throw ExcelErrors.Failed($"There is no sheet {text}.");
+
+    Worksheet? SheetOrNull(string text)
     {
         var book = excel.ActiveWorkbook ?? Now.Sheet.Workbook;
         var name = text;
@@ -278,8 +299,7 @@ sealed partial class MacroSheetRun
             book = Book(text[1..end]);
             name = text[(end + 1)..];
         }
-        return book.Sheets.FirstOrDefault(s => s.Name.Equals(name, StringComparison.OrdinalIgnoreCase)) ?? excel.Workbooks.FirstOrDefault(b => string.Equals(excel.NameOf(b), text, StringComparison.OrdinalIgnoreCase))?.ActiveSheet
-            ?? throw ExcelErrors.Failed($"There is no sheet {text}.");
+        return book.Sheets.FirstOrDefault(s => s.Name.Equals(name, StringComparison.OrdinalIgnoreCase)) ?? excel.Workbooks.FirstOrDefault(b => string.Equals(excel.NameOf(b), text, StringComparison.OrdinalIgnoreCase))?.ActiveSheet;
     }
 
     Workbook Book(string name) => excel.Workbooks.FirstOrDefault(b => string.Equals(excel.NameOf(b), name, StringComparison.OrdinalIgnoreCase)) ?? throw ExcelErrors.Failed($"No workbook {name} is open.");

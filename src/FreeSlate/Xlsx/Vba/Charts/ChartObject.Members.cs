@@ -26,7 +26,24 @@ partial class ChartObject
             else
                 o.Become(a[0], "ApplyCustomType");
         });
-        t.Method("AutoFormat(Gallery As Long, [Format])", (o, a) => o.Chart.Kind = ChartGroupObject.OfType(a[0].ToInt32()) ?? ChartChoices.KindOf(a[0])?.Kind ?? throw ExcelErrors.MethodFailed("AutoFormat", "Chart"));
+        t.Method("AutoFormat(Gallery As Long, [Format])", async (o, a) =>
+        {
+            var type = a[0].ToInt32();
+            // Bars and columns alone have their formats here; of the others it is the type (measured).
+            if (type is 2 or 3 or -4099)
+            {
+                var number = a.Whole(1, 1);
+                if (type == -4099 && number == 6)
+                    o.Chart.Kind = ChartKind.Bar3D;
+                if (number < 1 || number > (type == -4099 ? 5 : 10))
+                    throw ExcelErrors.MethodFailed("AutoFormat", "Chart");
+                await ChartGalleries.FormatAsync(o, type, number);
+            }
+            else if (type == -4100)
+                o.Chart.Kind = ChartKind.Column3DDeep;
+            else
+                o.Chart.Kind = ChartGroupObject.OfType(type) ?? ChartChoices.KindOf(a[0])?.Kind ?? throw ExcelErrors.MethodFailed("AutoFormat", "Chart");
+        });
         t.Property("Type As Long", o => ChartGroupObject.TypeOf(o.Chart.Kind), (o, value) => o.Chart.Kind = ChartGroupObject.OfType(value.ToInt32()) ?? throw ExcelErrors.CannotSet("Type", "Chart"));
         t.Property("SubType As Long", o => ChartGroupObject.SubTypeOf(o.Chart.Kind), (_, _) => throw ExcelErrors.CannotSet("SubType", "Chart"));
         t.Method("SetSourceData(Source As Range, [PlotBy])", (o, a) => o.Show(a.Range(0), ByRows(a, 1)));
@@ -42,7 +59,7 @@ partial class ChartObject
             else if (rows != o.IsByRows)
                 o.Chart.SetData(o.DataOf() ?? throw ExcelErrors.CannotSet("PlotBy", "Chart"), rows);
         });
-        t.Method("ChartWizard([Source], [Gallery], [Format], [PlotBy], [CategoryLabels], [SeriesLabels], [HasLegend], [Title], [CategoryTitle], [ValueTitle], [ExtraTitle])", (o, a) => o.Wizard(a));
+        t.Method("ChartWizard([Source], [Gallery], [Format], [PlotBy], [CategoryLabels], [SeriesLabels], [HasLegend], [Title], [CategoryTitle], [ValueTitle], [ExtraTitle])", (o, a) => o.WizardAsync(a));
         t.Method("SeriesCollection([Index]) As Object", (o, a) => SeriesSetObject.Of(o, a, false));
         t.Method("FullSeriesCollection([Index]) As Object", (o, a) => SeriesSetObject.Of(o, a, true));
         t.Property("PlotVisibleOnly As Boolean", o => !o.Chart.ShowsHiddenCells, (o, value) => o.Chart.ShowsHiddenCells = !value.ToBoolean());
@@ -336,7 +353,7 @@ partial class ChartObject
     }
 
     /// <summary>ChartWizard: many settings of a chart in one call, each of them only where it is given.</summary>
-    void Wizard(VbaArguments a)
+    async ValueTask WizardAsync(VbaArguments a)
     {
         var chart = Chart;
         // A chart of a pivot table goes on showing it, and says nothing of other cells here (measured).
@@ -344,10 +361,20 @@ partial class ChartObject
             Show(a.Range(0), ByRows(a, 3));
         if (a.Has(1))
         {
-            chart.Kind = ChartGroupObject.OfType(a[1].ToInt32()) ?? ChartChoices.KindOf(a[1])?.Kind ?? throw ExcelErrors.MethodFailed("ChartWizard", "Chart");
-            // The formats of the wizard of old: the first ones of lines have signs at their points (measured: the fourth is a line with markers).
-            if (chart.Kind == ChartKind.Line && a.Whole(2, 1) is 1 or 4 or 5 or 6)
-                chart.Kind = ChartKind.LineMarkers;
+            if (ChartGalleries.Has(a[1].ToInt32()))
+            {
+                isInStep = true;
+                try
+                {
+                    await ChartGalleries.FormatAsync(this, a[1].ToInt32(), a.Whole(2, 1));
+                }
+                finally
+                {
+                    isInStep = false;
+                }
+            }
+            else
+                chart.Kind = ChartChoices.KindOf(a[1])?.Kind ?? throw ExcelErrors.MethodFailed("ChartWizard", "Chart");
         }
         if (a.Has(6))
             chart.Legend = a[6].ToBoolean() ? chart.Legend ?? LegendPosition.Right : null;

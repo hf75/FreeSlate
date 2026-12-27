@@ -1,0 +1,314 @@
+# hash=7AB0E04C6537265B excel=16.0.20625 asked=2026-12-27
+== Creates_
+$CREATE.OBJECT(1,"R2C2",0,0,"R5C4",0,0) = Linie 1
+$Line Line 1 0,0 0,0
+$CREATE.OBJECT(2,"R2C2",0,0,"R5C4",0,0) = Rechteck 2
+$Rectangle Rectangle 2 0,0 0,0
+$CREATE.OBJECT(3,"R2C2",0,0,"R5C4",0,0) = Ellipse 3
+$Oval Oval 3 0,0 0,0
+$CREATE.OBJECT(4,"R2C2",0,0,"R5C4",0,0) = Bogen 4
+$Drawing Arc 4 0,0 0,0
+$CREATE.OBJECT(6,"R2C2",0,0,"R5C4",0,0) = Text 5
+$TextBox Text 5 0,0 0,0
+$CREATE.OBJECT(7,"R2C2",0,0,"R5C4",0,0) = Schaltfläche 6
+$Button Button 6 0,0 0,0
+$CREATE.OBJECT(11,"R2C2",0,0,"R5C4",0,0) = Kontrollkästchen 7
+$CheckBox Check Box 7 0,0 0,0
+$CREATE.OBJECT(12,"R2C2",0,0,"R5C4",0,0) = Optionsfeld 8
+$OptionButton Option Button 8 0,0 0,0
+$CREATE.OBJECT(13,"R2C2",0,0,"R5C4",0,0) = Fehler 2015
+$OptionButton Option Button 8 0,0 0,0
+$CREATE.OBJECT(14,"R2C2",0,0,"R5C4",0,0) = Bezeichnung 9
+$Label Label 9 0,0 0,0
+$CREATE.OBJECT(16,"R2C2",0,0,"R5C4",0,0) = Drehfeld 10
+$Spinner Spinner 10 0,0 0,0
+$CREATE.OBJECT(17,"R2C2",0,0,"R5C4",0,0) = Bildlaufleiste 11
+$ScrollBar Scroll Bar 11 0,0 0,0
+$CREATE.OBJECT(18,"R2C2",0,0,"R5C4",0,0) = Listenfeld 12
+$ListBox List Box 12 0,0 0,-3
+$CREATE.OBJECT(19,"R2C2",0,0,"R5C4",0,0) = Gruppenfeld 13
+$GroupBox Group Box 13 0,0 0,0
+$CREATE.OBJECT(20,"R2C2",0,0,"R5C4",0,0) = Dropdown 14
+$DropDown Drop Down 14 0,0 0,0
+$DropDown
+== CreateMore_
+$CREATE.OBJECT(2,"R2C2",3,4,"R5C4",-5,6) = Rechteck 1
+$Rectangle Rectangle 1 3,3,8 -5,2,6
+$CREATE.OBJECT(2,"R5C4",0,0,"R2C2",0,0) = Rechteck 2
+$Rectangle Rectangle 2 0,0 0,0
+$CREATE.OBJECT(1,"R5C4",0,0,"R2C2",0,0) = Linie 3
+$Line Line 3 0,0 0,0
+$CREATE.OBJECT(3,"R2C2",0,0,"R5C4",0,0,,FALSE) = Ellipse 4
+$-4142
+$CREATE.OBJECT(3,"R2C2",0,0,"R5C4",0,0,,TRUE) = Ellipse 5
+$-4105
+$CREATE.OBJECT(6,"R2C2",0,0,"R5C4",0,0,"Hello") = Text 6
+$Hello
+$CREATE.OBJECT(7,"R2C2",0,0,"R5C4",0,0,"Press") = Schaltfläche 7
+$Press
+$CREATE.OBJECT(11,"R2C2",0,0,"R5C4",0,0,"Check") = Kontrollkästchen 8
+$Check
+$CREATE.OBJECT(21,"R2C2",0,0,"R5C4",0,0) = Fehler 2015
+$CREATE.OBJECT(0,"R2C2",0,0,"R5C4",0,0) = Fehler 2015
+$CREATE.OBJECT(2,"R2C2") = Fehler 2015
+$CheckBox Check Box 8 0,0 0,0
+$CREATE.OBJECT(2) = E1004
+== Polygons_
+$CREATE.OBJECT(9,"R2C2",0,0,"R5C4",0,0,{0,0;10,0;10,10;0,10}) = Drawing 1
+$Drawing Drawing 1 0,0 0,0
+L4
+$CREATE.OBJECT(10,"R2C2",0,0,"R5C4",0,0,{0,0;10,0;10,10;0,10}) = Drawing 2
+$Drawing Drawing 2 0,0 0,0
+L4
+$GET.OBJECT(46) = Fehler 2042
+$GET.OBJECT(46) = Fehler 2042
+$GET.OBJECT(1) = 10
+$GET.OBJECT(47) = Fehler 2042
+$EXTEND.POLYGON({200,100;220,140}) = T
+L4
+$FORMAT.SHAPE(2,FALSE,"R2C2",30,10) = T
+$FORMAT.SHAPE(2,TRUE,"R2C2",40,20) = T
+L5
+$FORMAT.SHAPE(1,FALSE) = T
+L4
+== RectangleFacts_
+$ 1:2 2:T 3:1 4:R2C2 5:1,5 6:3 7:R4C3 8:42 9:12,8 10:F 11:1 12:Some words 13:Aptos Narrow
+$ 14:11 15:T 16:F 17:F 18:F 19:Fehler 2042 20:Fehler 2042 21:0 22:1 23:1 24:0 25:F 26:T
+$ 27:0 28:1 29:Fehler 2042 30:3 31:0 32:1 33:Fehler 2042 34:Fehler 2042 35:Fehler 2042 36:Fehler 2042 37:Fehler 2042 38:F 39:F
+$ 40:T 41:T 46:Fehler 2042 47:Fehler 2042 48:F 50:Rechteck 51:Rechteck 1 52:61,5
+$ 53:18 54:100,5 55:39,8 56:T 57:Fehler 2042 58:Fehler 2042 59:Fehler 2042 60:Fehler 2042 61:Fehler 2042 62:Fehler 2042 63:Fehler 2042 64:Fehler 2042 65:Fehler 2042
+$ 66:Fehler 2042 67:Fehler 2042 68:Fehler 2042 69:Fehler 2042 70:Fehler 2042 71:Fehler 2042 72:Fehler 2042 73:Fehler 2042 74:Fehler 2042 75:Fehler 2042 76:Fehler 2042 77:Fehler 2042 78:Fehler 2042
+$ 79:Fehler 2042
+== LineFacts_
+$ 1:1 2:T 3:1 4:R2C2 5:0 6:0 7:R5C4 8:0 9:0 10:F 11:1 12:Fehler 2042 13:Fehler 2042
+$ 14:Fehler 2042 15:Fehler 2042 16:Fehler 2042 17:Fehler 2042 18:Fehler 2042 19:Fehler 2042 20:Fehler 2042 21:Fehler 2042 22:Fehler 2042 23:Fehler 2042 24:Fehler 2042 25:Fehler 2042 26:T
+$ 27:0 28:1 29:Fehler 2042 30:3 31:1 32:1 33:57 34:57 35:2 36:2 37:3 38:F 39:F
+$ 40:T 41:T 46:Fehler 2042 47:Fehler 2042 48:F 50:Gerader 51:Gerader Verbinder 1 52:60
+$ 53:15 54:120 55:45 56:T 57:Fehler 2042 58:Fehler 2042 59:Fehler 2042 60:Fehler 2042 61:Fehler 2042 62:Fehler 2042 63:Fehler 2042 64:Fehler 2042 65:Fehler 2042
+$ 66:Fehler 2042 67:Fehler 2042 68:Fehler 2042 69:Fehler 2042 70:Fehler 2042 71:Fehler 2042 72:Fehler 2042 73:Fehler 2042 74:Fehler 2042 75:Fehler 2042 76:Fehler 2042 77:Fehler 2042 78:Fehler 2042
+$ 79:Fehler 2042
+== ButtonFacts_
+$ 1:7 2:T 3:1 4:R2C2 5:0 6:0 7:R4C3 8:30 9:0 10:Questions.xlsm!Module1.Nothing_ 11:1 12:Press 13:Arial
+$ 14:10 15:F 16:F 17:F 18:F 19:F 20:F 21:1 22:2 23:2 24:0 25:F 26:T
+$ 27:0 28:1 29:1 30:2 31:0 32:1 33:0 34:0 35:Fehler 2042 36:Fehler 2042 37:Fehler 2042 38:Fehler 2042 39:Fehler 2042
+$ 40:T 41:F 46:Fehler 2042 47:Fehler 2042 48:F 50:Button 51:Button 1 52:60
+$ 53:15 54:90 55:30 56:T 57:F 58:F 59:F 60:F 61:F 62:Fehler 2042 63:Fehler 2042 64:Fehler 2042 65:Fehler 2042
+$ 66:Fehler 2042 67:Fehler 2042 68:Fehler 2042 69:Fehler 2042 70:Fehler 2042 71:Fehler 2042 72:Fehler 2042 73:Fehler 2042 74:Fehler 2042 75:Fehler 2042 76:F 77:Fehler 2042 78:Fehler 2042
+$ 79:Fehler 2015
+== ListFacts_
+$ 1:18 2:T 3:1 4:R2C2 5:0 6:0 7:R6C3 8:30 9:1,5 10:F 11:2 12:Fehler 2042 13:Fehler 2042
+$ 14:Fehler 2042 15:Fehler 2042 16:Fehler 2042 17:Fehler 2042 18:Fehler 2042 19:Fehler 2042 20:Fehler 2042 21:Fehler 2042 22:Fehler 2042 23:Fehler 2042 24:Fehler 2042 25:Fehler 2042 26:T
+$ 27:1 28:1 29:0 30:2 31:Fehler 2042 32:Fehler 2042 33:Fehler 2042 34:Fehler 2042 35:Fehler 2042 36:Fehler 2042 37:Fehler 2042 38:Fehler 2042 39:Fehler 2042
+$ 40:Fehler 2042 41:T 46:Fehler 2042 47:Fehler 2042 48:Data!$C$1 50:List 51:List Box 1 52:60
+$ 53:15 54:90 55:61,5 56:T 57:Fehler 2042 58:Fehler 2042 59:Fehler 2042 60:Fehler 2042 61:Fehler 2042 62:2 63:Fehler 2042 64:Fehler 2042 65:Fehler 2042
+$ 66:Fehler 2042 67:Fehler 2042 68:Fehler 2042 69:Fehler 2042 70:F 71:4 72:red 73:Data!$A$1:$A$4 74:Fehler 2042 75:F 76:Fehler 2042 77:0 78:F
+$ 79:Fehler 2015
+== CheckFacts_
+$ 1:11 2:T 3:1 4:R2C2 5:0 6:0 7:R3C3 8:30 9:4,5 10:F 11:2 12:Yes 13:Segoe UI
+$ 14:8 15:F 16:F 17:F 18:F 19:F 20:F 21:0 22:1 23:2 24:0 25:F 26:T
+$ 27:2 28:0 29:0 30:1 31:Fehler 2042 32:0 33:0 34:0 35:Fehler 2042 36:Fehler 2042 37:Fehler 2042 38:Fehler 2042 39:Fehler 2042
+$ 40:T 41:T 46:Fehler 2042 47:Fehler 2042 48:Data!$C$1 50:Check 51:Check Box 1 52:60
+$ 53:15 54:90 55:19,5 56:T 57:F 58:Fehler 2042 59:Fehler 2042 60:Fehler 2042 61:Fehler 2042 62:1 63:Fehler 2042 64:Fehler 2042 65:Fehler 2042
+$ 66:Fehler 2042 67:Fehler 2042 68:Fehler 2042 69:Fehler 2042 70:Fehler 2042 71:Fehler 2042 72:Fehler 2042 73:Fehler 2042 74:Fehler 2042 75:F 76:F 77:Fehler 2042 78:Fehler 2042
+$ 79:Fehler 2015
+== ScrollFacts_
+$ 1:17 2:T 3:1 4:R2C2 5:0 6:0 7:R3C3 8:30 9:4,5 10:F 11:2 12:Fehler 2042 13:Fehler 2042
+$ 14:Fehler 2042 15:Fehler 2042 16:Fehler 2042 17:Fehler 2042 18:Fehler 2042 19:Fehler 2042 20:Fehler 2042 21:Fehler 2042 22:Fehler 2042 23:Fehler 2042 24:Fehler 2042 25:Fehler 2042 26:T
+$ 27:0 28:1 29:1 30:2 31:Fehler 2042 32:Fehler 2042 33:Fehler 2042 34:Fehler 2042 35:Fehler 2042 36:Fehler 2042 37:Fehler 2042 38:Fehler 2042 39:Fehler 2042
+$ 40:Fehler 2042 41:T 46:Fehler 2042 47:Fehler 2042 48:F 50:Scroll 51:Scroll Bar 1 52:60
+$ 53:15 54:90 55:19,5 56:T 57:Fehler 2042 58:Fehler 2042 59:Fehler 2042 60:Fehler 2042 61:Fehler 2042 62:9 63:5 64:50 65:1
+$ 66:7 67:Fehler 2042 68:Fehler 2042 69:Fehler 2042 70:Fehler 2042 71:Fehler 2042 72:Fehler 2042 73:Fehler 2042 74:Fehler 2042 75:T 76:Fehler 2042 77:Fehler 2042 78:Fehler 2042
+$ 79:Fehler 2015
+== DropFacts_
+$ 1:20 2:T 3:1 4:R2C2 5:0 6:0 7:R3C3 8:30 9:4,5 10:F 11:2 12:Fehler 2042 13:Fehler 2042
+$ 14:Fehler 2042 15:Fehler 2042 16:Fehler 2042 17:Fehler 2042 18:Fehler 2042 19:Fehler 2042 20:Fehler 2042 21:Fehler 2042 22:Fehler 2042 23:Fehler 2042 24:Fehler 2042 25:Fehler 2042 26:T
+$ 27:1 28:1 29:0 30:2 31:Fehler 2042 32:Fehler 2042 33:Fehler 2042 34:Fehler 2042 35:Fehler 2042 36:Fehler 2042 37:Fehler 2042 38:Fehler 2042 39:Fehler 2042
+$ 40:Fehler 2042 41:T 46:Fehler 2042 47:Fehler 2042 48:F 50:Drop 51:Drop Down 1 52:60
+$ 53:15 54:90 55:19,5 56:T 57:Fehler 2042 58:Fehler 2042 59:Fehler 2042 60:Fehler 2042 61:Fehler 2042 62:0 63:Fehler 2042 64:Fehler 2042 65:Fehler 2042
+$ 66:Fehler 2042 67:Fehler 2042 68:Fehler 2042 69:Fehler 2042 70:F 71:4 72:red 73:Data!$A$1:$A$4 74:5 75:F 76:Fehler 2042 77:Fehler 2042 78:Fehler 2042
+$ 79:Fehler 2015
+== Names_
+$Rectangle 1|Oval 2|Straight Connector 3
+$SELECT("Ellipse 2") = T
+$Oval
+$Ellipse 2
+$SELECT("Rechteck 1, Ellipse 2") = T
+$DrawingObjects
+$Rechteck 1,Ellipse 2
+$SELECT("Rechteck 1") = T
+$SELECT("Gerader Verbinder 3",FALSE) = T
+$DrawingObjects
+$Rechteck 1,Gerader Verbinder 3
+$SELECT("2") = Fehler 2015
+$DrawingObjects
+$Rechteck 1,Gerader Verbinder 3
+$SELECT("Nothing 9") = Fehler 2015
+$DrawingObjects
+$Rechteck 1,Gerader Verbinder 3
+$SELECT("R1C1") = T
+$Range
+$red
+$GET.OBJECT(1) = Fehler 2015
+$GET.OBJECT(1,"Ellipse 2") = 3
+$GET.OBJECT(51,"Ellipse 2") = Ellipse 2
+$GET.OBJECT(1,"Oval 9") = Fehler 2015
+$SELECT("Ellipse 2") = T
+$RENAME.OBJECT("Egg") = T
+$Egg
+$SELECT("Egg") = T
+== Order_
+$SELECT("Rechteck 1") = T
+$BRING.TO.FRONT() = T
+L3
+$SEND.TO.BACK() = T
+L1
+$DUPLICATE() = T
+L4
+$Rectangle Rectangle 4 -38,7 -108,-18
+$SELECT("Rechteck 1, Ellipse 2") = T
+$GROUP() = Gruppieren 5
+$GroupObject
+$Gruppieren 5
+$UNGROUP() = T
+$DrawingObjects
+$Rechteck 1,Ellipse 2
+$SELECT("Ellipse 2") = T
+$UNGROUP() = Fehler 2015
+$HIDE.OBJECT() = T
+$Falsch
+$HIDE.OBJECT("Ellipse 2",FALSE) = T
+$Wahr
+$HIDE.OBJECT("Ellipse 2, Gerader Verbinder 3",TRUE) = T
+$Falsch
+$SELECT("Rechteck 1") = T
+$OBJECT.PROPERTIES(3,FALSE) = T
+$3Falsch
+$OBJECT.PROTECTION(FALSE,FALSE) = T
+$FalschFalsch
+$ASSIGN.TO.OBJECT("Nothing_") = T
+$Nothing_
+$ASSIGN.TO.OBJECT() = T
+$
+$EDIT.DELETE() = Fehler 2015
+L4
+$SELECT("R1C1") = T
+== Looks_
+$SELECT("Rechteck 1") = T
+$PATTERNS(0,1,3,3,TRUE,0,1,5,6,TRUE) = T
+$1 3 4 Wahr 1 6 Wahr
+$PATTERNS(0,2,4,1,FALSE,0,3,5,6,FALSE) = T
+$-4118 4 1 Falsch -4126 1 1 Falsch
+$PATTERNS(2,,,,,2) = T
+$-4142 -4142
+$PATTERNS(1,,,,,1) = T
+$1 -4105
+$SELECT("Gerader Verbinder 2") = T
+$PATTERNS(0,1,3,4,3,1,3) = T
+$3 4 3 1 3
+$PATTERNS(,,,,1,3,2) = T
+$1 3 2
+$PATTERNS(,,,,2,2,1) = T
+$-4138 -4138 -4142
+== Texts_
+$SELECT("Textfeld 1") = Fehler 2015
+$TextBox 1
+$TEXT.BOX("Four",,5,3) = Fehler 2015
+$One Four three
+$TEXT.BOX("New") = Fehler 2015
+$New
+$TEXT.BOX(" more",,4,0) = Fehler 2015
+$New more
+$GET.OBJECT(12) = New more
+$GET.OBJECT(12,,2,3) = ew 
+$FORMAT.FONT("Courier New",14,TRUE,TRUE,TRUE,FALSE,3) = T
+$Courier New 14 Bold Italic 2 !
+$FORMAT.FONT(,20,,,,,,,,,1,3) = T
+$20 14
+$ALIGNMENT(3,,2) = T
+$-4108 -4108
+$ALIGNMENT(4,,3,3) = T
+$-4152 -4107 -4170
+== Moves_
+$FORMAT.MOVE(5,6,"R3C3") = Fehler 2015
+$Rectangle Rectangle 1 0,0 -70,-25
+$FORMAT.MOVE(5,6) = T
+$Rectangle Rectangle 1 -55,-9 -125,-34
+$FORMAT.SIZE(70,40) = T
+$Rectangle Rectangle 1 -55,-9 -105,-14
+$FORMAT.SIZE(5,6,"R9C6") = Fehler 2015
+$Rectangle Rectangle 1 -55,-9 -105,-14
+$FORMAT.SIZE(5,6,"R1C1") = Fehler 2015
+$Rectangle Rectangle 1 -55,-9 -105,-14
+== Controls_
+$CHECKBOX.PROPERTIES(1,"R1C3","y",,TRUE) = T
+$1   Wahr
+$CHECKBOX.PROPERTIES(2) = T
+$2
+$CHECKBOX.PROPERTIES(FALSE) = T
+$-4146
+$CHECKBOX.PROPERTIES(#N/A) = Fehler 2015
+$-4146
+$LISTBOX.PROPERTIES("R1C1:R4C1","R2C3",,1,TRUE) = T
+$  -4142 0
+$LISTBOX.PROPERTIES(,,,0) = Fehler 2015
+$-4142
+$SET.CONTROL.VALUE(3) = Fehler 2015
+$0
+$ADD.LIST.ITEM("pink") = T
+$1
+$ADD.LIST.ITEM("pink") = T
+$2
+$ADD.LIST.ITEM("lilac",1) = T
+$3lilac
+$SET.LIST.ITEM("mint",2) = T
+$mint
+$SELECT.LIST.ITEM(2) = T
+$2
+$REMOVE.LIST.ITEM(1) = T
+$2
+$REMOVE.LIST.ITEM(0) = Fehler 2015
+$2
+$LISTBOX.PROPERTIES("R1C1:R4C1","R3C3",5) = T
+$  5
+$SCROLLBAR.PROPERTIES(7,2,40,3,9,"R4C3",TRUE) = T
+$7 2 40 3 9 
+$PUSHBUTTON.PROPERTIES(TRUE,FALSE,FALSE,FALSE,"p") = T
+$
+$ENABLE.OBJECT(,FALSE) = T
+$Falsch
+$LABEL.PROPERTIES("l") = Fehler 2015
+$
+== MovesTo_
+$FORMAT.MOVE(5,6,!R3C3) = T
+$Rectangle Rectangle 1 65,21 -5,-4
+$FORMAT.SIZE(5,6,!R9C6) = T
+$Rectangle Rectangle 1 65,21 125,66
+$FORMAT.SIZE(5,6,!R1C1) = T
+$Rectangle Rectangle 1 -55,-9 -55,-24
+$FORMAT.MOVE(,,!R2C2) = T
+$Rectangle Rectangle 1 -55,-9 -55,-24
+$FORMAT.MOVE(7) = T
+$Rectangle Rectangle 1 -53,-9 -53,-24
+$FORMAT.SIZE(33) = T
+$Rectangle Rectangle 1 -53,-9 -140,-24
+== Linked_
+$CHECKBOX.PROPERTIES(1,!R1C3) = T
+$1 
+$LISTBOX.PROPERTIES(!R1C1:R4C1,!R2C3,,2) = T
+$green  -4154 0
+$LISTBOX.PROPERTIES(,,,3) = T
+$3
+$GET.OBJECT(77) = 2
+$GET.OBJECT(78) = Fehler 2042
+$LISTBOX.PROPERTIES(,,,1) = T
+$-4142
+$GET.OBJECT(77) = 0
+$GET.OBJECT(72,,2) = Fehler 2015
+$GET.OBJECT(72,,3,4) = Fehler 2015
+$SET.CONTROL.VALUE(3) = Fehler 2015
+$0
+$GET.OBJECT(62) = 0
+$LISTBOX.PROPERTIES(!R1C1:R4C1,!R3C3,5) = T
+$green  5
+$SCROLLBAR.PROPERTIES(7,2,40,3,9,!R4C3,TRUE) = T
+$7 2 40 
