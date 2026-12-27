@@ -54,6 +54,7 @@ sealed partial class LegacyDrawing
         (this.book, Part) = (book, part);
         names = NamesOf(text);
         var at = 0;
+        var groups = new Stack<XElement>();
         for (var (from, kind) = Find(text, 0); from >= 0; (from, kind) = Find(text, at))
         {
             var (end, closed) = Tag(text, from);
@@ -67,8 +68,16 @@ sealed partial class LegacyDrawing
                     break;
                 end += close.Length;
             }
+            foreach (var group in GroupTag().EnumerateMatches(text.AsSpan(at, from - at)))
+            {
+                var tag = text.Substring(at + group.Index, group.Length);
+                if (tag[1] != '/')
+                    groups.Push(Parse(tag.TrimEnd('>', '/') + "/>") ?? new XElement(V + "group"));
+                else
+                    groups.TryPop(out _);
+            }
             between.Add(text[at..from]);
-            shapes.Add(new LegacyShape(this, text[from..end]));
+            shapes.Add(new LegacyShape(this, text[from..end]) { Groups = [.. groups] });
             at = end;
         }
         between.Add(text[at..]);
@@ -133,15 +142,17 @@ sealed partial class LegacyDrawing
     /// <summary>A sheet's VML drawing; null for a sheet without one.</summary>
     public static LegacyDrawing? Of(Worksheet sheet) => PartOf(sheet) is { } part ? sheet.Workbook.Legacy.Read(part) : null;
 
+    /// <summary>A block of shape ids for a drawing of its own: one past those of the workbook's other drawings.</summary>
+    internal static int FreeBlock(Workbook book) => 1 + book.Package.PartNames.Where(n => n.EndsWith(".vml", StringComparison.OrdinalIgnoreCase))
+        .SelectMany(n => Blocks(Encoding.UTF8.GetString(book.Package.ReadBytes(n)))).DefaultIfEmpty(0).Max();
+
     /// <summary>A sheet's VML drawing, made where the sheet has none.</summary>
     public static LegacyDrawing Make(Worksheet sheet)
     {
         if (Of(sheet) is { } made)
             return made;
         var package = sheet.Workbook.Package;
-        // A block of shape ids of its own: one past those of the workbook's other drawings.
-        var block = 1 + package.PartNames.Where(n => n.EndsWith(".vml", StringComparison.OrdinalIgnoreCase))
-            .SelectMany(n => Blocks(Encoding.UTF8.GetString(package.ReadBytes(n)))).DefaultIfEmpty(0).Max();
+        var block = FreeBlock(sheet.Workbook);
         var part = SheetParts.Free(package, "/xl/drawings/vmlDrawing", ".vml");
         var markup = $"<xml xmlns:v=\"{V}\"\r\n xmlns:o=\"{O}\"\r\n xmlns:x=\"{X}\">\r\n <o:shapelayout v:ext=\"edit\">\r\n  <o:idmap v:ext=\"edit\" data=\"{block.ToString(CultureInfo.InvariantCulture)}\"/>\r\n </o:shapelayout></xml>";
         var id = SheetParts.Add(package, sheet.Part!, part, Encoding.UTF8.GetBytes(markup), RelationshipTypes + "/vmlDrawing", "application/vnd.openxmlformats-officedocument.vmlDrawing");
@@ -151,6 +162,9 @@ sealed partial class LegacyDrawing
         sheet.Touch();
         return Of(sheet)!;
     }
+
+    [GeneratedRegex(@"<v:group\b[^>]*>|</v:group>")]
+    private static partial Regex GroupTag();
 
     [GeneratedRegex(@"<o:idmap\b[^>]*\bdata\s*=\s*[""']([\d,\s]*)[""']")]
     internal static partial Regex IdMap();
@@ -260,13 +274,13 @@ sealed partial class LegacyDrawing
     [GeneratedRegex(@"<br\s*/?>", RegexOptions.IgnoreCase)]
     private static partial Regex Break();
 
-    /// <summary>A shape's markup as an element; null where it cannot be read.</summary>
+    /// <summary>The markup of a shape, or the tag of a group, as an element; null where it cannot be read.</summary>
     internal XElement? Parse(string markup, bool isType = false)
     {
         try
         {
             var element = XElement.Parse("<xml" + names + ">" + Break().Replace(markup, "<br/>").Replace("&nbsp;", "&#160;", StringComparison.Ordinal) + "</xml>", LoadOptions.PreserveWhitespace);
-            return element.Elements().Count() == 1 && element.Elements().First() is { } shape && shape.Name.Namespace == V && (isType ? shape.Name.LocalName == "shapetype" : Kinds.Contains(shape.Name.LocalName)) ? shape : null;
+            return element.Elements().Count() == 1 && element.Elements().First() is { } shape && shape.Name.Namespace == V && (isType ? shape.Name.LocalName == "shapetype" : shape.Name.LocalName == "group" || Kinds.Contains(shape.Name.LocalName)) ? shape : null;
         }
         catch (XmlException)
         {
@@ -375,6 +389,66 @@ sealed partial class LegacyShape
 
     public LegacyDrawing Drawing => drawing;
 
+    /// <summary>The groups the shape stands in, the innermost first: their elements without what they hold.</summary>
+    public IReadOnlyList<XElement> Groups { get; init; } = [];
+
+    /// <summary>
+    /// Where a shape of a group lies, in points from the corner of the sheet: Excel 2007 kept groups of controls in this drawing alone, their members without an
+    /// anchor, in the group's own units. Null for a shape that stands alone, and where a group does not say its own place.
+    /// </summary>
+    public (double Left, double Top, double Width, double Height)? InGroup
+    {
+        get
+        {
+            if (Groups.Count == 0 || Element is not { } shape || Box(shape, "left", "top") is not { } place)
+                return null;
+            for (var i = 0; i < Groups.Count; i++)
+            {
+                var outermost = i == Groups.Count - 1;
+                if (Box(Groups[i], outermost ? "margin-left" : "left", outermost ? "margin-top" : "top") is not { } box || Pair(Groups[i], "coordsize", 1000) is not (> 0 and var across, > 0 and var down))
+                    return null;
+                var (x, y) = Pair(Groups[i], "coordorigin", 0);
+                var (wide, high) = (box.Width / across, box.Height / down);
+                place = (box.Left + (place.Left - x) * wide, box.Top + (place.Top - y) * high, place.Width * wide, place.Height * high);
+            }
+            return place;
+        }
+    }
+
+    /// <summary>Puts a shape of a group to another place, in points from the corner of the sheet, in the units of its group.</summary>
+    public void PutInGroup(double left, double top, double width, double height)
+    {
+        for (var i = Groups.Count - 1; i >= 0; i--)
+        {
+            var outermost = i == Groups.Count - 1;
+            if (Box(Groups[i], outermost ? "margin-left" : "left", outermost ? "margin-top" : "top") is not { Width: > 0, Height: > 0 } box)
+                return;
+            var ((across, down), (x, y)) = (Pair(Groups[i], "coordsize", 1000), Pair(Groups[i], "coordorigin", 0));
+            (left, top, width, height) = (x + (left - box.Left) * across / box.Width, y + (top - box.Top) * down / box.Height, width * across / box.Width, height * down / box.Height);
+        }
+        foreach (var (name, value) in new[] { ("left", left), ("top", top), ("width", width), ("height", height) })
+            Style(name, Math.Round(value).ToString(CultureInfo.InvariantCulture));
+    }
+
+    static (double Left, double Top, double Width, double Height)? Box(XElement of, string left, string top) =>
+        Length(of, left) is { } x && Length(of, top) is { } y && Length(of, "width") is { } width && Length(of, "height") is { } height ? (x, y, width, height) : null;
+
+    static (double X, double Y) Pair(XElement of, string name, double usual)
+    {
+        var parts = ((string?)of.Attribute(name) ?? "").Split(',');
+        double Part(int i) => i < parts.Length && double.TryParse(parts[i].Trim(), NumberStyles.Float, CultureInfo.InvariantCulture, out var number) ? number : usual;
+        return (Part(0), Part(1));
+    }
+
+    /// <summary>A length of an element's style: in points where it has a unit, as the number it is where it has none.</summary>
+    static double? Length(XElement of, string name)
+    {
+        if (StyleOf(of, name) is not { } text)
+            return null;
+        var unit = text.Length > 2 ? text[^2..].ToLowerInvariant() switch { "pt" => 1, "in" => 72, "cm" => 72 / 2.54, "mm" => 72 / 25.4, "pc" => 12, "px" => 0.75, _ => 0 } : 0;
+        return double.TryParse(unit == 0 ? text : text[..^2], NumberStyles.Float, CultureInfo.InvariantCulture, out var number) ? number * (unit == 0 ? 1 : unit) : null;
+    }
+
     /// <summary>The shape's element, null where its markup cannot be read. Who changes it calls Changed.</summary>
     public XElement? Element
     {
@@ -441,8 +515,10 @@ sealed partial class LegacyShape
     }
 
     /// <summary>A property of the shape's style; null for one it does not name.</summary>
-    public string? Style(string name) =>
-        ((string?)Element?.Attribute("style"))?.Split(';').Select(p => p.Split(':', 2)).FirstOrDefault(p => p.Length == 2 && p[0].Trim().Equals(name, StringComparison.OrdinalIgnoreCase))?[1].Trim();
+    public string? Style(string name) => StyleOf(Element, name);
+
+    static string? StyleOf(XElement? of, string name) =>
+        ((string?)of?.Attribute("style"))?.Split(';').Select(p => p.Split(':', 2)).FirstOrDefault(p => p.Length == 2 && p[0].Trim().Equals(name, StringComparison.OrdinalIgnoreCase))?[1].Trim();
 
     public void Style(string name, string? value)
     {

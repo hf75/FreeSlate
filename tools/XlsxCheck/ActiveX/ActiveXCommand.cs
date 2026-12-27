@@ -37,7 +37,7 @@ sealed class ActiveXCommand : ICheckCommand
                         foreach (var control in book.Sheets.SelectMany(s => s.Drawings).Select(d => d.ActiveX).OfType<ActiveXControl>())
                             control.Draw();
                     }
-                    File.WriteAllBytes(to, book.ToArray(Path.GetExtension(to).ToLowerInvariant() switch { ".xls" => WorkbookFormat.Excel97, ".xlsb" => WorkbookFormat.Binary, _ => WorkbookFormat.OpenXml }));
+                    File.WriteAllBytes(to, book.ToArray(Path.GetExtension(to).ToLowerInvariant() switch { ".xls" => WorkbookFormat.Excel97, ".xlsb" => WorkbookFormat.Binary, _ => WorkbookFormat.OpenXml }, to.Contains("secret", StringComparison.Ordinal) ? "abc" : null));
                 }
                 return 0;
             case "make" when words is [_, var folder]:
@@ -51,6 +51,7 @@ sealed class ActiveXCommand : ICheckCommand
                     book.CopySheet(sheet);
                     foreach (var (extension, format) in new[] { ("xlsx", WorkbookFormat.OpenXml), ("xlsb", WorkbookFormat.Binary), ("xls", WorkbookFormat.Excel97) })
                         File.WriteAllBytes(Path.Combine(folder, "ax-made." + extension), book.ToArray(format));
+                    File.WriteAllBytes(Path.Combine(folder, "ax-secret.xls"), book.ToArray(WorkbookFormat.Excel97, "abc"));
                 }
                 using (var book = ActiveXSteps.Used())
                 {
@@ -170,7 +171,7 @@ sealed class ActiveXCommand : ICheckCommand
     {
         try
         {
-            using var book = Workbook.Open(File.ReadAllBytes(file));
+            using var book = Workbook.Open(File.ReadAllBytes(file), file.Contains("secret", StringComparison.Ordinal) ? "abc" : null);
             if (book.Macros == null)
                 return true;
             Console.WriteLine($"{Path.GetFileName(file)}: has macros, not asked");
@@ -229,7 +230,7 @@ sealed class ActiveXCommand : ICheckCommand
     [SupportedOSPlatform("windows")]
     static int Look(ExcelSession excel, string file, bool all)
     {
-        dynamic book = excel.Open(file);
+        dynamic book = excel.Open(file, file.Contains("secret", StringComparison.Ordinal) ? "abc" : null);
         try
         {
             var repaired = Excel.Edits.Repaired(book) as string;
@@ -252,6 +253,7 @@ sealed class ActiveXCommand : ICheckCommand
             {
                 Save(book, file + ".excel.xlsb", 50);
                 Save(book, file + ".excel.xls", 56);
+                Save(book, file + ".secret.excel.xls", 56, "abc");
             }
             return repaired == null ? 0 : 1;
         }
@@ -262,9 +264,9 @@ sealed class ActiveXCommand : ICheckCommand
     }
 
     [SupportedOSPlatform("windows")]
-    static void Save(dynamic book, string to, int format)
+    static void Save(dynamic book, string to, int format, string? password = null)
     {
         File.Delete(to);
-        ExcelSession.Call((object)book, "SaveAs", [("Filename", to), ("FileFormat", format)]);
+        ExcelSession.Call((object)book, "SaveAs", password == null ? [("Filename", to), ("FileFormat", format)] : [("Filename", to), ("FileFormat", format), ("Password", password)]);
     }
 }

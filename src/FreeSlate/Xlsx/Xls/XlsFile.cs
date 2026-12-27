@@ -26,7 +26,7 @@ static class XlsFile
             return XlsReader.Read(XlsCrypto.Decrypt(bytes, password), sheetName);
         var stream = XlsCrypto.Decrypt(Stream(bytes, out _), password);
         var book = XlsReader.Read(stream, sheetName);
-        var root = new Lazy<CompoundStorage?>(() => Storages(bytes));
+        var root = new Lazy<CompoundStorage?>(() => Opened(Storages(bytes), stream, password));
         book.Storage = name => root.Value?.Storage(name);
         book.Stream = name => root.Value?.Stream(name);
         if (book.Version < 0x0600)
@@ -58,6 +58,27 @@ static class XlsFile
         {
             return null;
         }
+    }
+
+    /// <summary>
+    /// The storages with those a password of the later kind hides ([MS-XLS] 2.2.10) in their places: the controls, the objects
+    /// of other programs, the properties. The project of the macros is never hidden.
+    /// </summary>
+    static CompoundStorage? Opened(CompoundStorage? file, byte[] stream, string? password)
+    {
+        if (file?.Stream(XlsCrypto.Seal.Hidden) is not { } hidden || XlsCrypto.Seal.Of(stream, password) is not { } seal)
+            return file;
+        foreach (var (name, data, isStream) in seal.Open(hidden))
+        {
+            if (isStream)
+                file.Set(name, data);
+            else if (CompoundFile.IsCompoundFile(data) && Storages(data) is { } storage)
+            {
+                file.Remove(name);
+                file.Add(storage.As(name));
+            }
+        }
+        return file;
     }
 
     /// <summary>

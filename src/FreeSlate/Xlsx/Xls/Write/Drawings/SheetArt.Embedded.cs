@@ -13,9 +13,18 @@ sealed partial class BookWriter
     /// <summary>What the controls of ActiveX keep, one behind the other in a stream for all of them.</summary>
     readonly BiffWriter controls = new();
 
-    /// <summary>Puts the content of embedded objects and controls into the file.</summary>
+    /// <summary>Puts the content of embedded objects and controls into the file, in one with a password into the stream that encrypts them.</summary>
     void Storages(CompoundStorage file)
     {
+        if (!string.IsNullOrEmpty(password) && seal != null)
+        {
+            List<(string, byte[], bool)> pieces = [.. embedded.Select(s => (s.Name, s.As(CompoundStorage.RootName).ToArray(), false))];
+            if (controls.Length > 0)
+                pieces.Add(("Ctls", controls.ToArray(), true));
+            if (pieces.Count > 0)
+                file.Set(XlsCrypto.Seal.Hidden, seal.Close(pieces));
+            return;
+        }
         foreach (var storage in embedded)
             file.Add(storage);
         if (controls.Length > 0)
@@ -29,10 +38,6 @@ sealed partial class BookWriter
     /// </summary>
     int? Embed(byte[] content)
     {
-        // In a file with a password such contents belong into an encrypted stream of their own ([MS-XLS] 2.2.10), which is not
-        // written: as they are, everybody could read them.
-        if (!string.IsNullOrEmpty(password))
-            return null;
         CompoundStorage storage;
         var number = embedded.Count + 1;
         var name = $"MBD{number:X8}";
@@ -161,7 +166,7 @@ sealed partial class BookWriter
                 var data = RelationshipId(control) is { } content && owner.book.Package.Relationship(target, content) is { External: false } part && owner.Exists(part.Target) ? owner.Bytes(part.Target) : null;
                 // One whose part has its properties as texts gets the stream that says the same.
                 data ??= owner.StreamOf(control, target);
-                if (data != null && data.Length > 0 && string.IsNullOrEmpty(owner.password))
+                if (data != null && data.Length > 0)
                 {
                     marks |= IsControl;
                     var (place1, size) = (owner.controls.Length, data.Length);

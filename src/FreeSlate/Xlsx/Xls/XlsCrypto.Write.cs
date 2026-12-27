@@ -146,5 +146,58 @@ static partial class XlsCrypto
 
         /// <summary>Bytes encrypted as one piece, with the key of a block.</summary>
         public byte[] Encrypt(ReadOnlySpan<byte> data, int block) => new Rc4(key(block)).Transform(data);
+
+        /// <summary>The name of the stream that holds what else a file with a password encrypts ([MS-XLS] 2.1.7.6).</summary>
+        public const string Hidden = "encryption";
+
+        /// <summary>
+        /// The streams and storages in the encrypted stream of a file ([MS-OFFCRYPTO] 2.3.5.4): the place and the size of a list,
+        /// the pieces, each encrypted with the key of the block the list says, and the list. Place and size, and the list, are
+        /// encrypted each as one with the key of the first block (measured: Excel draws nothing of a file that has the former
+        /// plain). A storage is the compound file it would be on its own. What a damaged list says of places outside is passed over.
+        /// </summary>
+        public List<(string Name, byte[] Data, bool IsStream)> Open(byte[] hidden)
+        {
+            var found = new List<(string, byte[], bool)>();
+            if (hidden.Length < 12)
+                return found;
+            (uint At, uint Size) Head(ReadOnlySpan<byte> head) => (BinaryPrimitives.ReadUInt32LittleEndian(head), BinaryPrimitives.ReadUInt32LittleEndian(head[4..]));
+            bool IsInside((uint At, uint Size) list) => list.At >= 8 && list.At <= hidden.Length - 4 && list.Size <= hidden.Length;
+            var (at, size) = Head(Encrypt(hidden.AsSpan(0, 8), 0)) is var own && IsInside(own) ? own : Head(hidden);
+            if (!IsInside((at, size)))
+                return found;
+            var list = Encrypt(hidden.AsSpan((int)at, (int)Math.Min(size, hidden.Length - at)), 0);
+            var place = 4;
+            for (var left = list.Length < 4 ? 0 : BinaryPrimitives.ReadUInt32LittleEndian(list); left > 0 && place <= list.Length - 16; left--)
+            {
+                var (from, length) = (BinaryPrimitives.ReadUInt32LittleEndian(list.AsSpan(place)), BinaryPrimitives.ReadUInt32LittleEndian(list.AsSpan(place + 4)));
+                var block = BinaryPrimitives.ReadUInt16LittleEndian(list.AsSpan(place + 8));
+                var (letters, isStream) = (list[place + 10] * 2, (list[place + 11] & 1) != 0);
+                place += 16;
+                if (letters > list.Length - place)
+                    break;
+                var name = Encoding.Unicode.GetString(list, place, letters);
+                place += letters + 2;
+                if (from >= 8 && from <= hidden.Length && length <= hidden.Length - from)
+                    found.Add((name, Encrypt(hidden.AsSpan((int)from, (int)length), block), isStream));
+            }
+            return found;
+        }
+
+        /// <summary>The encrypted stream of a file with such pieces: what <see cref="Open"/> reads.</summary>
+        public byte[] Close(IReadOnlyList<(string Name, byte[] Data, bool IsStream)> pieces)
+        {
+            var (body, list) = (new BiffWriter(), new BiffWriter());
+            list.I32(pieces.Count);
+            for (var i = 0; i < pieces.Count; i++)
+            {
+                var (name, data, isStream) = pieces[i];
+                list.I32(8 + body.Length).I32(data.Length).U16(i).U8(name.Length).U8(isStream ? 1 : 0).I32(0).Bytes(Encoding.Unicode.GetBytes(name + "\0"));
+                body.Bytes(Encrypt(data, i));
+            }
+            var head = new BiffWriter();
+            head.I32(8 + body.Length).I32(list.Length);
+            return [.. Encrypt(head.ToArray(), 0), .. body.ToArray(), .. Encrypt(list.ToArray(), 0)];
+        }
     }
 }

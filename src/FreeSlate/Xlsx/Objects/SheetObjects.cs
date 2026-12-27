@@ -344,6 +344,12 @@ sealed class KeptObject(Worksheet sheet, int id, KeptKind kind, XElement? entry,
             return (begin, end,
                 Shape.Flag("MoveWithCells", false) ? DrawingPlacement.Fixed : Shape.Flag("SizeWithCells", false) ? DrawingPlacement.Move : DrawingPlacement.MoveAndSize);
         }
+        if (Shape?.InGroup is { } place)
+        {
+            var geometry = new DrawingEdits.Geometry(Sheet);
+            Corner At(double x, double y) => new(geometry.Marker((long)Math.Round(Math.Max(0, x) * 12700), (long)Math.Round(Math.Max(0, y) * 12700)));
+            return (At(place.Left, place.Top), At(place.Left + place.Width, place.Top + place.Height), DrawingPlacement.MoveAndSize);
+        }
         if (Drawn is { } drawn && DrawingEdits.Marker(drawn, "from") is { } first && DrawingEdits.Marker(drawn, "to") is { } last)
             return (new Corner(first), new Corner(last), (string?)drawn.Attribute("editAs") switch { "oneCell" => DrawingPlacement.Move, "absolute" => DrawingPlacement.Fixed, _ => DrawingPlacement.MoveAndSize });
         return null;
@@ -494,7 +500,13 @@ sealed class KeptObject(Worksheet sheet, int id, KeptKind kind, XElement? entry,
             anchor.SetAttributeValue("sizeWithCells", placement == DrawingPlacement.MoveAndSize ? "1" : null);
             written.Add("entry");
         }
-        if (Shape is { } shape)
+        if (Shape is { Groups.Count: > 0 } member)
+        {
+            var ((x, y), (right, bottom)) = (geometry.Place(from.Marker), geometry.Place(to.Marker));
+            member.PutInGroup(x / 12700.0, y / 12700.0, (right - x) / 12700.0, (bottom - y) / 12700.0);
+            written.Add("legacy");
+        }
+        else if (Shape is { } shape)
         {
             shape.Set("Anchor", string.Join(", ", new[] { from, to }.SelectMany(c => new[] { c.Column, c.ColumnOffset / Pixel, c.Row, c.RowOffset / Pixel }).Select(n => n.ToString(CultureInfo.InvariantCulture))));
             shape.Set("MoveWithCells", placement == DrawingPlacement.Fixed ? [""] : null);

@@ -27,7 +27,9 @@ public sealed partial class ActiveXSteps : SmallSteps
         Worked();
         Bound();
         Heard();
+        Tabbed();
         Grouped();
+        GroupedBefore2010();
     }
 
     static string Text(FormattableString text) => text.ToString(CultureInfo.InvariantCulture);
@@ -100,9 +102,22 @@ public sealed partial class ActiveXSteps : SmallSteps
             Is($"the stream of all controls {what}", left, controls.Count);
             controls.ForEach(c => _ = Said(c));
         }
-        // Behind a password the contents of controls are not written, for everybody could read them.
-        using var secret = Workbook.Open(made.Book.ToArray(WorkbookFormat.Excel97, "secret"), "secret");
-        Is("a file with a password", 0, Controls(secret.Sheets[0]).Count);
+        // Behind a password the stream of all controls lies encrypted in another one, as Excel finds it there.
+        var secret = made.Book.ToArray(WorkbookFormat.Excel97, "secret");
+        using (var opened = Workbook.Open(secret, "secret"))
+        {
+            opened.Culture = made.Book.Culture;
+            Alike("the controls behind a password", said, Said(opened.Sheets[0]));
+        }
+        var locked = CompoundStorage.Read(secret);
+        Is("what such a file holds", ("Workbook encryption", -1, true), (string.Join(' ', locked.Streams.Select(s => s.Name).Where(n => n[0] >= ' ').Order(StringComparer.Ordinal)), secret.AsSpan().IndexOf("words"u8), old.AsSpan().IndexOf("words"u8) > 0));
+        foreach (var (what, change) in ((string, Func<byte[], byte[]>)[])[("empty", _ => []), ("cut off in its head", b => b[..6]), ("cut off within", b => b[..(b.Length / 2)]), ("without its list", b => b[..^40]), ("of zeros", b => new byte[b.Length])])
+        {
+            var damaged = CompoundStorage.Read(secret);
+            damaged.Set("encryption", change(damaged.Stream("encryption")!));
+            using var read = Workbook.Open(damaged.ToArray(), "secret");
+            Is($"the encrypted stream {what}", (1, 0), (read.Sheets.Count, Controls(read.Sheets[0]).Count));
+        }
     }
 
     static IEnumerable<SceneItem> All(IEnumerable<SceneItem> items) => items.SelectMany(item => item is IHoldsItems inner ? All(inner.Items) : [item]);
