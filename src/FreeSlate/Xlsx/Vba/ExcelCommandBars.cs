@@ -171,6 +171,16 @@ public sealed partial class ExcelApplication
     /// <summary>All of them as macros count them: between those that are known here lie others of Excel's, which have no name and no commands, so that each has the number it has in Excel.</summary>
     internal List<ExcelCommandBar> Bars => bars ??= ExcelBars.Make(Culture.Language.Name == "de");
 
+    List<ExcelCommandBar>? editorBars;
+
+    /// <summary>The bars and menus of the editor of macros (VBE.CommandBars), which extensions of it put commands on; Excel's own have no commands here.</summary>
+    public IReadOnlyList<ExcelCommandBar> EditorCommandBars => EditorBars;
+
+    internal List<ExcelCommandBar> EditorBars => editorBars ??= ExcelBars.MakeEditor(Culture.Language.Name == "de");
+
+    /// <summary>The bars a bar is one of.</summary>
+    internal List<ExcelCommandBar> BarsWith(ExcelCommandBar bar) => editorBars?.Contains(bar) == true ? editorBars : Bars;
+
     /// <summary>The bars of menus Excel 5 had beside those of worksheets and charts, which are empty (MenuBars).</summary>
     internal IReadOnlyList<ExcelCommandBar> OldBars { get; } = [.. Enumerable.Range(0, 7).Select(_ => new ExcelCommandBar("", ExcelCommandBarKind.MenuBar, true, 1))];
 
@@ -192,7 +202,10 @@ public sealed partial class ExcelApplication
             {
                 var refused = new VbaValue[] { target, false };
                 await RaiseAsync(target, "Click", refused);
-                if (refused[1].ToBoolean() && command.IsBuiltIn)
+                // Extensions of the editor hear of it by an object of its own (VBE.Events.CommandBarEvents).
+                var heard = new VbaValue[] { target, refused[1], false };
+                await RaiseAsync(new CommandBarEventsObject(this, command), "Click", heard);
+                if ((heard[1].ToBoolean() || heard[2].ToBoolean()) && command.IsBuiltIn)
                     return;
             }
             else if (command.Kind is ExcelCommandKind.ComboBox or ExcelCommandKind.DropDown)
@@ -282,7 +295,7 @@ static class ExcelBars
     [
         (30002, "File", "&File", "&Datei"), (30003, "Edit", "&Edit", "&Bearbeiten"), (30004, "View", "&View", "&Ansicht"), (30005, "Insert", "&Insert", "&Einfügen"), (30006, "Format", "F&ormat", "Forma&t"),
         (30007, "Tools", "&Tools", "E&xtras"), (30011, "Data", "&Data", "Date&n"), (30009, "Window", "&Window", "&Fenster"), (30010, "Help", "&Help", "&?"),
-        (30017, "Macro", "&Macro", "&Makro"),
+        (30017, "Macro", "&Macro", "&Makro"), (30165, "Debug", "&Debug", "&Testen"), (30012, "Run", "&Run", "A&usführen"), (30038, "AddIns", "&Add-Ins", "&Add-Ins"),
         (2520, "FileNewDefault", "&New", "&Neu"), (23, "FileOpen", "&Open...", "Ö&ffnen..."), (3, "FileSave", "&Save", "&Speichern"), (748, "FileSaveAs", "Save &As...", "Speichern &unter..."), (106, "FileClose", "&Close", "S&chließen"),
         (4, "FilePrint", "&Print...", "&Drucken..."), (109, "FilePrintPreview", "Print Pre&view", "Seiten&ansicht"), (752, "FileExit", "E&xit", "&Beenden"), (2, "Spelling", "&Spelling...", "&Rechtschreibung..."),
         (21, "Cut", "Cu&t", "&Ausschneiden"), (19, "Copy", "&Copy", "&Kopieren"), (22, "Paste", "&Paste", "E&infügen"), (755, "PasteSpecialDialog", "Paste &Special...", "I&nhalte einfügen..."), (108, "FormatPainter", "&Format Painter", "Format ü&bertragen"),
@@ -322,6 +335,23 @@ static class ExcelBars
         foreach (var bar in bars.Values)
             Fill(bar, inGerman);
         return [.. bars.Values];
+    }
+
+    /// <summary>The bars and menus of the editor of macros, as its documentation names them.</summary>
+    public static List<ExcelCommandBar> MakeEditor(bool inGerman)
+    {
+        var menus = new ExcelCommandBar("Menu Bar", ExcelCommandBarKind.MenuBar, true, 1) { IsVisible = true };
+        foreach (var id in new[] { 30002, 30003, 30004, 30005, 30006, 30165, 30012, 30007, 30038, 30009, 30010 })
+        {
+            var known = Array.Find(Known, k => k.Id == id);
+            menus.Put(new ExcelCommand(ExcelCommandKind.Popup, id, inGerman ? known.German : known.English) { FaceId = id }, menus.Commands.Count);
+        }
+        var all = new List<ExcelCommandBar> { menus };
+        foreach (var name in new[] { "Standard", "Edit", "Debug", "UserForm" })
+            all.Add(new ExcelCommandBar(name, ExcelCommandBarKind.Toolbar, true, name == "Standard" ? 1 : 4) { IsVisible = name == "Standard" });
+        foreach (var name in new[] { "Code Window", "Code Window (Break)", "Project Window", "Project Window (Break)", "Immediate Window", "Watch Window", "Locals Window", "Object Browser", "MSForms", "MSForms Control", "MSForms Control Group" })
+            all.Add(new ExcelCommandBar(name, ExcelCommandBarKind.Menu, true, 5));
+        return all;
     }
 
     /// <summary>Puts its own commands on a bar, in the place of all others.</summary>

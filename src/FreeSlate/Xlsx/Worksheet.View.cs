@@ -27,6 +27,8 @@ public sealed partial class Worksheet
     internal (CellRef Selected, CellRef TopLeft) Viewed()
     {
         Load();
+        if (Workbook.FrontWindow > 0)
+            return (ActiveCell, View.TopLeft);
         var (selected, topLeft) = (default(CellRef), default(CellRef));
         foreach (var section in Sections)
         {

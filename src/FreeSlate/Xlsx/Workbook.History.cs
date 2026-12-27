@@ -192,7 +192,7 @@ public sealed partial class Workbook
             Package = Package.Changes, Root = kept.Value.Root, Rest = kept.Value.Quiet,
             Names = before != null && names.AsSpan().SequenceEqual(before.Names) ? before.Names : names,
             Sheets = before != null && looks.AsSpan().SequenceEqual(before.Sheets) ? before.Sheets : looks,
-            Front = ActiveSheet, Entries = sheetEntries?.ToDictionary(e => e.Key, e => new XElement(e.Value)), Active = activeSheet,
+            Front = FirstFront, Entries = sheetEntries?.ToDictionary(e => e.Key, e => new XElement(e.Value)), Active = activeSheet,
             Flags = (namesChanged, sheetsChanged, partChanged, FormulasChanged), Shared = shared, Macros = TakeMacros(before?.Macros), Model = data,
             Links = links == null ? linkStories : links.Tell(), Windows = windowsVersion,
         };
@@ -299,8 +299,8 @@ public sealed partial class Workbook
         shared = state.Shared;
         RestoreMacros(state.Macros, parts.Any(p => string.Equals(p, MacrosPart, StringComparison.OrdinalIgnoreCase)));
         RestoreModel(state.Model, parts.Any(p => string.Equals(p, ModelParts.PartOf(Package, part), StringComparison.OrdinalIgnoreCase)));
-        if (window != null && ActiveSheet != window.Front && sheets.Contains(window.Front) && window.Front.Visibility == SheetVisibility.Visible)
-            ToFront(window.Front);
+        if (window != null && FirstFront != window.Front && sheets.Contains(window.Front) && window.Front.Visibility == SheetVisibility.Visible)
+            ToFirst(window.Front);
         Revision++;
         if (other)
             Edited();

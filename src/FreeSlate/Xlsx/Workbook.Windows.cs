@@ -23,10 +23,27 @@ public sealed partial class Workbook
     }
 
     /// <summary>
-    /// The windows of the workbook in the order of their numbers, one at least. <see cref="ActiveSheet"/>, <see cref="TabsShown"/>
-    /// and each sheet's <see cref="Worksheet.View"/> are those of the first; a <see cref="SheetWindow"/> is given the number of the one it draws.
+    /// The windows of the workbook in the order of their numbers, one at least. <see cref="ActiveSheet"/> and each sheet's <see cref="Worksheet.View"/>, selection
+    /// and panes are those of the <see cref="FrontWindow"/>, <see cref="TabsShown"/> is of the first; a <see cref="SheetWindow"/> is given the number of the one it draws.
     /// </summary>
     public IReadOnlyList<BookWindow> Windows => WindowElements is { Count: > 0 } elements ? [.. elements.Select(Read)] : [new BookWindow()];
+
+    /// <summary>
+    /// The window in front among those of the workbook, by its place in <see cref="Windows"/>: <see cref="ActiveSheet"/>, <see cref="SelectedSheets"/> and the <see cref="Worksheet.View"/>,
+    /// the selection and the panes of a sheet are told of it and given to it. The first one, unless the program or a macro brings another one to the front; no file says which it was.
+    /// Where macros run, <see cref="ExcelApplication.ActivateAsync(Workbook, int)"/> tells them too.
+    /// </summary>
+    public int FrontWindow
+    {
+        get => frontWindow == 0 ? 0 : Math.Min(frontWindow, WindowCount - 1);
+        set
+        {
+            CheckWindow(value, WindowCount);
+            frontWindow = value;
+        }
+    }
+
+    int frontWindow;
 
     /// <summary>How many windows the workbook has.</summary>
     internal int WindowCount => Math.Max(1, WindowElements.Count);
@@ -120,14 +137,15 @@ public sealed partial class Workbook
         EnsureWindow();
         WriteSheets();
         // What was in front in the first window is said by the workbook too.
-        var front = index == 0 ? FrontOf(1) : null;
+        var (front, selected) = index == 0 ? (FrontOf(1), SelectedSheetsIn(1)) : (null, null);
+        frontWindow = FrontWindow is var there && index < there ? there - 1 : Math.Min(there, elements.Count - 2);
         elements[index].Remove();
         fronts?.RemoveAt(Math.Max(0, index - 1));
         windowsVersion++;
         foreach (var sheet in sheets)
             sheet.RemoveView(index);
         if (front != null)
-            ToFront(front, SelectedSheets);
+            ToFirst(front, selected);
         Touched();
     }
 
@@ -223,7 +241,7 @@ public sealed partial class Workbook
 
     // ---------------------------------------------------------------- the sheets in front
 
-    /// <summary>The sheet in front in one of the workbook's windows; <see cref="ActiveSheet"/> is that of the first.</summary>
+    /// <summary>The sheet in front in one of the workbook's windows; <see cref="ActiveSheet"/> is that of the <see cref="FrontWindow"/>.</summary>
     public Worksheet ActiveSheetIn(int window)
     {
         CheckWindow(window, Windows.Count);
@@ -236,7 +254,7 @@ public sealed partial class Workbook
     Worksheet FrontOf(int window)
     {
         if (window == 0)
-            return ActiveSheet;
+            return FirstFront;
         if (fronts != null && window <= fronts.Count && fronts[window - 1] is var front && sheets.Contains(front) && front.Visibility == SheetVisibility.Visible)
             return front;
         return Seen((int)Math.Clamp(SheetSections.Number(WindowElements[window], "activeTab") ?? 0, 0, sheets.Count - 1));
@@ -251,7 +269,7 @@ public sealed partial class Workbook
     Worksheet Seen(int at) =>
         sheets.Skip(at).FirstOrDefault(s => s.Visibility == SheetVisibility.Visible) ?? sheets.Take(at).LastOrDefault(s => s.Visibility == SheetVisibility.Visible) ?? sheets[Math.Min(at, sheets.Count - 1)];
 
-    /// <summary>The sheets whose tabs are selected in one of the workbook's windows, in their order; <see cref="SelectedSheets"/> are those of the first.</summary>
+    /// <summary>The sheets whose tabs are selected in one of the workbook's windows, in their order; <see cref="SelectedSheets"/> are those of the <see cref="FrontWindow"/>.</summary>
     public IReadOnlyList<Worksheet> SelectedSheetsIn(int window)
     {
         var front = ActiveSheetIn(window);
@@ -262,7 +280,7 @@ public sealed partial class Workbook
     {
         if (window == 0)
         {
-            ToFront(sheet, selected);
+            ToFirst(sheet, selected);
             return;
         }
         Quietly(() =>

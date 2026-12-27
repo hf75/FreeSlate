@@ -86,6 +86,7 @@ sealed class ReferencesObject(Workbook book) : ProjectPart(book)
         Excel.ProjectChanged(Book);
         var added = new ReferenceObject(Book, reference, false);
         await a.Machine.RaiseAsync(this, "ItemAdded", added);
+        await TellAsync("ItemAdded", added);
         return added;
     }
 
@@ -96,6 +97,14 @@ sealed class ReferencesObject(Workbook book) : ProjectPart(book)
         Open.RemoveReference(reference.Reference);
         Excel.ProjectChanged(Book);
         await a.Machine.RaiseAsync(this, "ItemRemoved", reference);
+        await TellAsync("ItemRemoved", reference);
+    }
+
+    /// <summary>Tells those that listen by the editor (VBE.Events.ReferencesEvents): to this project, and to all.</summary>
+    async ValueTask TellAsync(string what, VbaValue reference)
+    {
+        await Excel.RaiseAsync(new ReferencesEventsObject(Excel, Book), what, reference);
+        await Excel.RaiseAsync(new ReferencesEventsObject(Excel, null), what, reference);
     }
 }
 

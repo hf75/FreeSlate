@@ -16,6 +16,8 @@ sealed class ComponentPropertiesObject(Workbook book, ComponentObject component)
         t.Default("Item");
         t.Each(o => o.Names.Select(o.Of));
         t.Get("Parent As Object", o => o.Component);
+        t.Get("Application As Application", o => new EditorProgramObject(o.Excel));
+        t.Hide("Application");
         t.Get("VBE As VBE", o => new EditorObject(o.Excel));
     });
 
@@ -83,7 +85,8 @@ sealed class ComponentPropertyObject(Workbook book, ComponentPropertiesObject al
         t.Property("IndexedValue(Index1, [Index2], [Index3], [Index4])", (_, _) => throw ExcelErrors.Invalid(), (_, _, _) => throw ExcelErrors.Invalid());
         t.Get("Collection As Properties", o => o.All);
         t.Get("Parent As Properties", o => o.All);
-        t.Hide("Parent");
+        t.Get("Application As Application", o => new EditorProgramObject(o.Excel));
+        t.Hide("Parent, Application");
         t.Get("VBE As VBE", o => new EditorObject(o.Excel));
     });
 

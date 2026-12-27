@@ -66,10 +66,11 @@ public sealed partial class Worksheet
     static readonly string[] ModeNames = ["normal", "pageBreakPreview", "pageLayout"];
     static readonly string[] ZoomNames = ["zoomScaleNormal", "zoomScaleSheetLayoutView", "zoomScalePageLayoutView"];
 
-    XElement? ViewElement => SheetSections.Find(this, "sheetViews")?.Elements().FirstOrDefault(e => e.Name.LocalName == "sheetView");
-
     /// <summary>What the file says of how a window shows the sheet: of the first window its first view, whatever number that has; null where it says nothing.</summary>
-    XElement? ViewElementIn(int window) => window == 0 ? ViewElement : ViewsElement?.Elements().FirstOrDefault(e => Of(e, window));
+    XElement? ViewElementIn(int window) => ViewsElement?.Elements().FirstOrDefault(e => window == 0 ? e.Name.LocalName == "sheetView" : Of(e, window));
+
+    /// <summary>The window the members speak of that name none: the one in front.</summary>
+    int FrontWindow => Workbook.FrontWindow;
 
     /// <summary>
     /// How the window shows the sheet: <c>sheet.View = sheet.View with { Zoom = 80, GridLines = false }</c>. A sheet
@@ -78,8 +79,8 @@ public sealed partial class Worksheet
     /// </summary>
     public SheetView View
     {
-        get => ReadView(ViewElement);
-        set => ChangeView(0, value);
+        get => ReadView(ViewElementIn(FrontWindow));
+        set => ChangeView(FrontWindow, value);
     }
 
     void CheckView(SheetView value)
@@ -139,13 +140,13 @@ public sealed partial class Worksheet
     }
 
     /// <param name="selecting">Whether only what is selected changes: what the sheet is drawn from stays as it is.</param>
-    /// <param name="window">The window whose view changes.</param>
-    internal void ChangeView(Action<XElement> change, bool selecting = false, int window = 0)
+    /// <param name="window">The window whose view changes; the one in front where none is given.</param>
+    internal void ChangeView(Action<XElement> change, bool selecting = false, int? window = null)
     {
         var chart = Kind == SheetKind.Chart;
         SheetSections.Change(this, "sheetViews", views =>
         {
-            var view = ViewAmong(views, window);
+            var view = ViewAmong(views, window ?? FrontWindow);
             change(view);
             // A chart sheet knows no more of its view than its zoom, whether that is the window's, and whether its tab is chosen.
             if (chart)
@@ -154,25 +155,25 @@ public sealed partial class Worksheet
         if (selecting || chart)
             return;
         LoadColumns();
-        showZeros = SheetSections.Flag(ViewElement, "showZeros", true);
+        showZeros = SheetSections.Flag(ViewElementIn(0), "showZeros", true);
         Workbook.Touched();
     }
 
     // ---------------------------------------------------------------- panes
 
     /// <summary>The number of rows that stay in place while the others are scrolled; 0 for none.</summary>
-    public int FrozenRows => FrozenIn(0).Rows;
+    public int FrozenRows => FrozenIn(FrontWindow).Rows;
 
     /// <summary>The number of columns that stay in place while the others are scrolled; 0 for none.</summary>
-    public int FrozenColumns => FrozenIn(0).Columns;
+    public int FrozenColumns => FrozenIn(FrontWindow).Columns;
 
     internal (int Rows, int Columns) FrozenIn(int window) => Pane(true, window) is { } pane ? ((int)(SheetSections.Number(pane, "ySplit") ?? 0), (int)(SheetSections.Number(pane, "xSplit") ?? 0)) : (0, 0);
 
-    XElement? Pane(bool frozen, int window = 0) =>
+    XElement? Pane(bool frozen, int window) =>
         ViewElementIn(window)?.Elements().FirstOrDefault(e => e.Name.LocalName == "pane") is { } pane && (string?)pane.Attribute("state") is "frozen" or "frozenSplit" == frozen ? pane : null;
 
     /// <summary>The first cell of the part of the window that scrolls: behind frozen rows and columns, else the window's first.</summary>
-    internal CellRef ScrolledCell => ScrolledIn(0);
+    internal CellRef ScrolledCell => ScrolledIn(FrontWindow);
 
     internal CellRef ScrolledIn(int window) =>
         CellRef.TryParse((string?)(Pane(true, window) ?? Pane(false, window))?.Attribute("topLeftCell"), out var cell) ? cell : ReadView(ViewElementIn(window)).TopLeft;
@@ -181,7 +182,7 @@ public sealed partial class Worksheet
     const int HeadingPixels = 20, NumberPixels = 26;
 
     /// <summary>The pixels at 100 percent the upper and the left panes of a split window show of the cells; 0 where it is not split.</summary>
-    internal (double Down, double Across) SplitPixels => SplitPixelsIn(0);
+    internal (double Down, double Across) SplitPixels => SplitPixelsIn(FrontWindow);
 
     internal (double Down, double Across) SplitPixelsIn(int window)
     {
@@ -194,7 +195,7 @@ public sealed partial class Worksheet
     /// Freezes the first rows and columns of the sheet: they stay in place while the others are scrolled. 0 and 0 let
     /// all of them move again.
     /// </summary>
-    public void FreezePanes(int rows, int columns) => FreezeIn(0, rows, columns);
+    public void FreezePanes(int rows, int columns) => FreezeIn(FrontWindow, rows, columns);
 
     internal void FreezeIn(int window, int rows, int columns)
     {
@@ -211,7 +212,7 @@ public sealed partial class Worksheet
     /// Splits the window below a number of rows and right of a number of columns into panes that are scrolled each on
     /// its own; 0 and 0 make it one again.
     /// </summary>
-    public void SplitPanes(int rows, int columns) => SplitIn(0, rows, columns);
+    public void SplitPanes(int rows, int columns) => SplitIn(FrontWindow, rows, columns);
 
     internal void SplitIn(int window, int rows, int columns)
     {
@@ -269,13 +270,13 @@ public sealed partial class Worksheet
     }
 
     /// <summary>The ranges selected in the sheet's window.</summary>
-    public IReadOnlyList<RangeRef> Selection => SelectionIn(0);
+    public IReadOnlyList<RangeRef> Selection => SelectionIn(FrontWindow);
 
     internal IReadOnlyList<RangeRef> SelectionIn(int window) =>
         (string?)Selected(ViewElementIn(window))?.Attribute("sqref") is { } text && RangeRef.TryParseList(text, out var ranges) && ranges.Count > 0 ? ranges : [new RangeRef(0, 0, 0, 0)];
 
     /// <summary>The cell that takes what is typed: one of the cells selected.</summary>
-    public CellRef ActiveCell => ActiveCellIn(0);
+    public CellRef ActiveCell => ActiveCellIn(FrontWindow);
 
     internal CellRef ActiveCellIn(int window) => CellRef.TryParse((string?)Selected(ViewElementIn(window))?.Attribute("activeCell"), out var cell) ? cell : default;
 
@@ -289,7 +290,7 @@ public sealed partial class Worksheet
     }
 
     /// <summary>Selects ranges, one of whose cells is the active cell, the one that takes what is typed.</summary>
-    public void Select(IReadOnlyList<RangeRef> ranges, CellRef active) => SelectIn(0, ranges, active);
+    public void Select(IReadOnlyList<RangeRef> ranges, CellRef active) => SelectIn(FrontWindow, ranges, active);
 
     internal void SelectIn(int window, IReadOnlyList<RangeRef> ranges, CellRef active)
     {
@@ -371,13 +372,10 @@ public sealed partial class Worksheet
     /// <summary>Brings the sheet to the front of one of the workbook's windows, by its place in <see cref="FreeSlate.Workbook.Windows"/>; the others keep the sheets they show.</summary>
     public void Activate(int window) => Workbook.SelectSheets([this], this, window);
 
-    /// <summary>Whether the sheet's own view says that its tab is selected.</summary>
-    internal bool IsTabSelected => IsTabSelectedIn(0);
-
     internal bool IsTabSelectedIn(int window) => HasCells && SheetSections.Flag(ViewElementIn(window), "tabSelected", false);
 
     /// <summary>Says in the sheet's own view of a window whether its tab is one of those selected there.</summary>
-    internal void SelectTab(bool selected, int window = 0)
+    internal void SelectTab(bool selected, int window)
     {
         if (!HasCells || IsTabSelectedIn(window) == selected)
             return;

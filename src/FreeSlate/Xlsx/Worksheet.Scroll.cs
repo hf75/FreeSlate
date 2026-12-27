@@ -15,7 +15,7 @@ public sealed partial class Worksheet
     /// the first one behind them there.
     /// </summary>
     /// <exception cref="ArgumentOutOfRangeException">There is no such cell.</exception>
-    public void ScrollTo(CellRef cell) => ScrollIn(0, cell);
+    public void ScrollTo(CellRef cell) => ScrollIn(FrontWindow, cell);
 
     internal void ScrollIn(int window, CellRef cell)
     {
@@ -35,30 +35,27 @@ public sealed partial class Worksheet
     /// <summary>
     /// Scrolls the panes of a divided window that lie above and to the left; a window that is not divided has none, and what is frozen is scrolled by nobody.
     /// </summary>
-    internal void ScrollFirstPane(CellRef cell)
+    internal void ScrollFirstPane(int window, CellRef cell)
     {
         Check(cell.Row, cell.Column);
-        Workbook.Quietly(() => View = View with { TopLeft = cell });
+        Workbook.Quietly(() => ChangeView(window, ViewIn(window) with { TopLeft = cell }));
     }
 
     /// <summary>The rows and columns whose first ones the window shows in the panes above and to the left; 0 for a window that is not divided there.</summary>
-    internal (int Rows, int Columns) Divided
+    internal (int Rows, int Columns) DividedIn(int window)
     {
-        get
-        {
-            if (Pane(true) != null)
-                return (FrozenRows, FrozenColumns);
-            var (down, across) = SplitPixels;
-            var first = View.TopLeft;
-            var (rows, columns) = (0, 0);
-            for (var height = 0.0; height + 0.5 < down && first.Row + rows < Grid.Rows; rows++)
-                height += RowsHeight(first.Row + rows, first.Row + rows + 1);
-            for (var width = 0.0; width + 0.5 < across && first.Column + columns < Grid.Columns; columns++)
-                width += IsColumnHidden(first.Column + columns) ? 0 : ColumnPixels(first.Column + columns);
-            return (rows, columns);
-        }
+        if (IsFrozenIn(window))
+            return FrozenIn(window);
+        var (down, across) = SplitPixelsIn(window);
+        var first = ViewIn(window).TopLeft;
+        var (rows, columns) = (0, 0);
+        for (var height = 0.0; height + 0.5 < down && first.Row + rows < Grid.Rows; rows++)
+            height += RowsHeight(first.Row + rows, first.Row + rows + 1);
+        for (var width = 0.0; width + 0.5 < across && first.Column + columns < Grid.Columns; columns++)
+            width += IsColumnHidden(first.Column + columns) ? 0 : ColumnPixels(first.Column + columns);
+        return (rows, columns);
     }
 
     /// <summary>Whether rows or columns are frozen.</summary>
-    internal bool IsFrozen => Pane(true) != null;
+    internal bool IsFrozenIn(int window) => Pane(true, window) != null;
 }

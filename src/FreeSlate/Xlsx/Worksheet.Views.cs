@@ -9,7 +9,7 @@ public sealed partial class Worksheet
 {
     static bool Of(XElement view, int window) => view.Name.LocalName == "sheetView" && (int)(SheetSections.Number(view, "workbookViewId") ?? 0) == window;
 
-    /// <summary>How one of the workbook's windows (<see cref="FreeSlate.Workbook.Windows"/>) shows the sheet; the first, 0, shows it as <see cref="View"/> says. What is selected in the others, and their panes, a <see cref="SheetWindow"/> of theirs tells and changes.</summary>
+    /// <summary>How one of the workbook's windows (<see cref="FreeSlate.Workbook.Windows"/>) shows the sheet; the one in front shows it as <see cref="View"/> says. What is selected in the others, and their panes, a <see cref="SheetWindow"/> of theirs tells and changes.</summary>
     public SheetView ViewIn(int window)
     {
         CheckWindow(window);

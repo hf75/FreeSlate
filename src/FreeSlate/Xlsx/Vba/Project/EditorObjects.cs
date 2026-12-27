@@ -21,8 +21,9 @@ sealed class EditorObject(ExcelApplication excel) : ApplicationPart(excel)
         t.Get("Windows As Windows", o => new EditorWindowsObject(o.Excel));
         t.Get("MainWindow As Window", o => new EditorWindowObject(o.Excel, 12, null));
         t.Get("ActiveWindow As Window", o => o.Shown is { } shown ? new EditorWindowObject(o.Excel, 0, shown.Module) : VbaValue.Nothing);
-        t.Refused("CommandBars, Events", "needs the window of the editor");
-        t.Refused("Addins", "is for programs that extend the editor");
+        t.Get("CommandBars As CommandBars", o => new CommandBarsObject(o.Excel, ofEditor: true));
+        t.Get("Events As Events", o => new EditorEventsObject(o.Excel));
+        t.Get("Addins As Addins", o => new EditorAddInsObject(o.Excel));
         t.Harmless("Windows, MainWindow, ActiveWindow");
     });
 
@@ -110,7 +111,7 @@ sealed class EditorWindowObject(ExcelApplication excel, int kind, VbaModule? mod
         t.Get("LinkedWindowFrame As Window", _ => VbaValue.Nothing);
         t.Get("HWnd As Long", _ => 0);
         t.Hide("HWnd");
-        t.Refused("LinkedWindows", "needs the window of the editor");
+        t.Get("LinkedWindows As LinkedWindows", o => new LinkedWindowsObject(o));
         t.Harmless("Caption, Type, Close, SetFocus, LinkedWindowFrame, HWnd");
     });
 
@@ -123,4 +124,87 @@ sealed class EditorWindowObject(ExcelApplication excel, int kind, VbaModule? mod
     public override object KeptBy => (Type, kind, module);
 
     public override object Identity => (Excel, Type, kind, module);
+}
+
+/// <summary>The windows docked in another one (Window.LinkedWindows): there are none, whatever a macro wants to dock.</summary>
+sealed class LinkedWindowsObject(EditorWindowObject window) : ApplicationPart(window.Excel)
+{
+    public static readonly VbaType Described = VbaType.Of<LinkedWindowsObject>("LinkedWindows", t =>
+    {
+        t.Get("Count As Long", _ => 0);
+        t.Get("Item(index) As Window", (_, _) => throw ExcelErrors.OutOfRange());
+        t.Default("Item");
+        t.Each(_ => []);
+        t.Method("Add(Window As Window)", (_, _) => { });
+        t.Method("Remove(Window As Window)", (_, _) => { });
+        t.Get("Parent As Window", o => o.Window);
+        t.Get("VBE As VBE", o => new EditorObject(o.Excel));
+        t.Hide("Parent");
+        t.Harmless("Count, Item, Add, Remove");
+    });
+
+    EditorWindowObject Window => window;
+
+    public override VbaType Type => Described;
+}
+
+/// <summary>The programs that extend the editor (VBE.Addins): none do here.</summary>
+sealed class EditorAddInsObject(ExcelApplication excel) : ApplicationPart(excel)
+{
+    public static readonly VbaType Described = VbaType.Of<EditorAddInsObject>("Addins", t =>
+    {
+        t.Get("Count As Long", _ => 0);
+        t.Get("Item(index) As AddIn", (_, _) => throw ExcelErrors.OutOfRange());
+        t.Default("Item");
+        t.Each(_ => []);
+        t.Method("Update", _ => { });
+        t.Get("Parent As Object", o => new EditorObject(o.Excel));
+        t.Get("VBE As VBE", o => new EditorObject(o.Excel));
+        t.Harmless("Count, Item, Update");
+    });
+
+    public override VbaType Type => Described;
+}
+
+/// <summary>The program the editor is one of, as its objects tell it: the version alone.</summary>
+sealed class EditorProgramObject(ExcelApplication excel) : ApplicationPart(excel)
+{
+    public static readonly VbaType Described = VbaType.Of<EditorProgramObject>("Application", t => t.Get("Version As String", _ => "7.01"));
+
+    public override VbaType Type => Described;
+}
+
+/// <summary>Where extensions of the editor get the objects whose events they listen to (VBE.Events).</summary>
+sealed class EditorEventsObject(ExcelApplication excel) : ApplicationPart(excel)
+{
+    public static readonly VbaType Described = VbaType.Of<EditorEventsObject>("Events", t =>
+    {
+        // Without a project (Nothing) those of all.
+        t.Get("ReferencesEvents(VBProject As VBProject) As ReferencesEvents", (o, a) => new ReferencesEventsObject(o.Excel, a[0].As<ProjectObject>()?.Book));
+        t.Get("CommandBarEvents(CommandBarControl As Object) As CommandBarEvents", (o, a) => new CommandBarEventsObject(o.Excel, a[0].As<CommandBarControlObject>()?.Command ?? throw ExcelErrors.Mismatch()));
+    });
+
+    public override VbaType Type => Described;
+}
+
+/// <summary>Says when references of a project are added and removed.</summary>
+/// <param name="excel">The application.</param>
+/// <param name="book">The workbook with the project; null for all.</param>
+sealed class ReferencesEventsObject(ExcelApplication excel, Workbook? book) : ApplicationPart(excel)
+{
+    public static readonly VbaType Described = VbaType.Of<ReferencesEventsObject>("ReferencesEvents", t => t.Raises("ItemAdded, ItemRemoved"));
+
+    public override VbaType Type => Described;
+
+    public override object Identity => (Excel, "ReferencesEvents", book);
+}
+
+/// <summary>Says when the user chooses a command of a bar or menu.</summary>
+sealed class CommandBarEventsObject(ExcelApplication excel, ExcelCommand command) : ApplicationPart(excel)
+{
+    public static readonly VbaType Described = VbaType.Of<CommandBarEventsObject>("CommandBarEvents", t => t.Raises("Click"));
+
+    public override VbaType Type => Described;
+
+    public override object Identity => (Excel, "CommandBarEvents", command);
 }

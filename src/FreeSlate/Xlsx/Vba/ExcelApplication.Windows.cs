@@ -2,8 +2,8 @@ using FreeSlate.Xlsx.Vba;
 
 namespace FreeSlate.Xlsx;
 
-// The windows of a workbook that has several (Window.NewWindow). Each shows the sheets in its own way: zoom, gridlines, page breaks. The sheet in front, what is selected on it and its panes
-// are those of the workbook, whichever of its windows is in front.
+// The windows of a workbook that has several (Window.NewWindow). Each has a sheet of its own in front and shows the sheets in its own way: what is selected on them, their panes, zoom,
+// gridlines, page breaks. What a macro asks the workbook or a sheet for is told of the window in front (Workbook.FrontWindow).
 public sealed partial class ExcelApplication
 {
     /// <summary>Counts how often a window of a workbook came to the front.</summary>
@@ -21,7 +21,7 @@ public sealed partial class ExcelApplication
     }
 
     /// <summary>The windows of a workbook, the one that was in front last first.</summary>
-    internal IReadOnlyList<OpenWindow> ByFront(Workbook book) => WindowsOf(book) is var open && open.Count > 1 ? [.. open.OrderByDescending(w => w.Turn)] : open;
+    internal IReadOnlyList<OpenWindow> ByFront(Workbook book) => WindowsOf(book) is var open && open.Count > 1 ? [.. open.OrderByDescending(w => w == open[book.FrontWindow]).ThenByDescending(w => w.Turn)] : open;
 
     /// <summary>The windows as Windows counts them: the one in front first, those of a workbook together. Add-ins have none (measured).</summary>
     internal IReadOnlyList<OpenWindow> AllWindows => [.. BooksByWindow.SelectMany(ByFront)];
@@ -40,10 +40,23 @@ public sealed partial class ExcelApplication
     {
         var (book, open) = (window.Book, WindowsOf(window.Book));
         var front = active == book && ByFront(book)[0] == window;
+        var next = ByFront(book).First(w => w != window);
         book.CloseWindow(open.IndexOf(window));
         open.Remove(window);
+        if (front || !open.Contains(next))
+            book.FrontWindow = open.IndexOf(next);
         if (front && Listens("WindowActivate"))
             await RaiseAsync(book, "WindowActivate", "WindowActivate", new WindowObject(book));
+    }
+
+    /// <summary>Brings one of the windows of a workbook to the front, as the user does with a click into it, and with it the workbook.</summary>
+    /// <param name="window">The window by its place in <see cref="Workbook.Windows"/>.</param>
+    /// <exception cref="InvalidOperationException">The workbook is not open in this application.</exception>
+    public ValueTask ActivateAsync(Workbook book, int window)
+    {
+        ArgumentNullException.ThrowIfNull(book);
+        var open = WindowsOf(book);
+        return (uint)window < (uint)open.Count ? ActivateAsync(open[window]) : throw new ArgumentOutOfRangeException(nameof(window), window, "The workbook has no such window.");
     }
 
     internal async ValueTask ActivateAsync(OpenWindow window)
@@ -51,6 +64,7 @@ public sealed partial class ExcelApplication
         var book = window.Book;
         var before = active == book ? ByFront(book)[0] : window;
         window.Turn = ++turns;
+        book.FrontWindow = window.Number;
         if (before == window)
         {
             await ActivateAsync(book);
@@ -77,6 +91,8 @@ public sealed partial class ExcelApplication
             window.Turn = -++turns;
             if (next.Book != window.Book)
             {
+                if (WindowsOf(window.Book) is { Count: > 1 } open)
+                    window.Book.FrontWindow = open.IndexOf(open.MaxBy(w => w.Turn)!);
                 windows.Remove(window.Book);
                 windows.Add(window.Book);
             }

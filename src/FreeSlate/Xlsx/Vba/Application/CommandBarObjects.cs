@@ -2,16 +2,16 @@ using FreeSlate.Vba;
 
 namespace FreeSlate.Xlsx.Vba;
 
-/// <summary>CommandBars: the bars and menus of commands (<see cref="ExcelApplication.CommandBars"/>).</summary>
-sealed class CommandBarsObject(ExcelApplication excel) : ApplicationPart(excel)
+/// <summary>CommandBars: the bars and menus of commands (<see cref="ExcelApplication.CommandBars"/>), or those of the editor of macros (VBE.CommandBars).</summary>
+sealed class CommandBarsObject(ExcelApplication excel, bool ofEditor = false) : ApplicationPart(excel)
 {
     public static readonly VbaType Described = VbaType.Of<CommandBarsObject>("CommandBars", t =>
     {
-        t.Get("Count As Long", o => o.Excel.Bars.Count);
+        t.Get("Count As Long", o => o.Bars.Count);
         t.Get("Item(Index) As CommandBar", (o, a) => o.Find(a[0]));
         t.Default("Item");
-        t.Each(o => o.Excel.Bars.Select(b => (VbaValue)new CommandBarObject(o.Excel, b)).ToArray());
-        t.Get("ActiveMenuBar As CommandBar", o => new CommandBarObject(o.Excel, o.Excel.Bars.Find(b => b.Kind == ExcelCommandBarKind.MenuBar && b.IsVisible) ?? o.Excel.Bars[0]));
+        t.Each(o => o.Bars.Select(b => (VbaValue)new CommandBarObject(o.Excel, b)).ToArray());
+        t.Get("ActiveMenuBar As CommandBar", o => new CommandBarObject(o.Excel, o.Bars.Find(b => b.Kind == ExcelCommandBarKind.MenuBar && b.IsVisible) ?? o.Bars[0]));
         t.Get("ActionControl As CommandBarControl", o => o.Excel.Clicked is { } command ? CommandBarControlObject.Of(o.Excel, command) : VbaValue.Nothing);
         t.Method("Add([Name], [Position], [MenuBar], [Temporary]) As CommandBar", (o, a) => o.Add(a));
         t.Method("AddEx([TbidOrName], [Position], [MenuBar], [Temporary], [TbtrProtection]) As CommandBar", (o, a) => o.Add(a));
@@ -37,10 +37,12 @@ sealed class CommandBarsObject(ExcelApplication excel) : ApplicationPart(excel)
         t.Inherits(Shared);
     });
 
+    List<ExcelCommandBar> Bars => ofEditor ? Excel.EditorBars : Excel.Bars;
+
     VbaValue Find(VbaValue index)
     {
-        if ((!index.IsText || index.ToText().Length > 0) && ArgumentReading.Place(index, Excel.Bars.Count, i => Excel.Bars[i].Name) is >= 0 and var place)
-            return new CommandBarObject(Excel, Excel.Bars[place]);
+        if ((!index.IsText || index.ToText().Length > 0) && ArgumentReading.Place(index, Bars.Count, i => Bars[i].Name) is >= 0 and var place)
+            return new CommandBarObject(Excel, Bars[place]);
         // Both measured.
         throw index.IsText ? ExcelErrors.Invalid() : ExcelErrors.OutOfRange();
     }
@@ -48,7 +50,7 @@ sealed class CommandBarsObject(ExcelApplication excel) : ApplicationPart(excel)
     VbaValue Add(VbaArguments a)
     {
         // Name, Position (floating where none is given), MenuBar, Temporary
-        var bars = Excel.Bars;
+        var bars = Bars;
         var name = a.Text(0, "")!;
         if (name.Length == 0)
         {
@@ -71,19 +73,21 @@ sealed class CommandBarsObject(ExcelApplication excel) : ApplicationPart(excel)
     List<ExcelCommand> FindAll(VbaArguments a)
     {
         var found = new List<ExcelCommand>();
-        foreach (var bar in Excel.Bars)
+        foreach (var bar in Bars)
             CommandBarObject.Search(bar, a, true, found);
         // One of Excel's own that is on no bar here is made for whoever asks, so that a macro can switch it off.
-        if (found.Count == 0 && a.Has(1) && a[1].ToInt32() is var id && ExcelBars.NameOf(id) is { Length: > 0 } name && !char.IsAsciiDigit(name[0]) && !a.Has(2) && !a.Has(0))
+        if (found.Count == 0 && !ofEditor && a.Has(1) && a[1].ToInt32() is var id && ExcelBars.NameOf(id) is { Length: > 0 } name && !char.IsAsciiDigit(name[0]) && !a.Has(2) && !a.Has(0))
         {
             var command = ExcelBars.MakeCommand(id, Excel.Culture.Language.Name == "de");
-            Excel.Bars.Find(b => b.Name == "Built-in Menus")!.Put(command, int.MaxValue);
+            Bars.Find(b => b.Name == "Built-in Menus")!.Put(command, int.MaxValue);
             found.Add(command);
         }
         return found;
     }
 
     public override VbaType Type => Described;
+
+    public override object KeptBy => (Excel, "CommandBars", ofEditor);
 }
 
 /// <summary>CommandBar: a bar or a menu.</summary>
@@ -93,7 +97,7 @@ sealed class CommandBarObject(ExcelApplication excel, ExcelCommandBar bar) : App
     {
         t.Property("Name As String", o => o.Name, (o, value) => o.Bar.Name = o.Free(value.ToText()));
         t.Property("NameLocal As String", o => o.Name, (o, value) => o.Bar.Name = o.Free(value.ToText()));
-        t.Get("Index As Long", o => o.Excel.Bars.IndexOf(o.Bar) + 1);
+        t.Get("Index As Long", o => o.Excel.BarsWith(o.Bar).IndexOf(o.Bar) + 1);
         t.Get("Type As MsoBarType", o => o.Bar.Kind switch { ExcelCommandBarKind.MenuBar => 1, ExcelCommandBarKind.Menu => 2, _ => 0 });
         t.Get("BuiltIn As Boolean", o => o.Bar.IsBuiltIn);
         t.Get("Controls As CommandBarControls", o => new CommandBarControlsObject(o.Excel, o.Bar, null));
@@ -116,7 +120,7 @@ sealed class CommandBarObject(ExcelApplication excel, ExcelCommandBar bar) : App
         t.Kept("Context As String", "");
         t.Kept("AdaptiveMenu As Boolean", false);
         t.Kept("Height, Width, Left, Top", "Long", 0);
-        t.Get("Id As Long", o => o.Bar.IsBuiltIn ? o.Excel.Bars.IndexOf(o.Bar) + 1 : 1);
+        t.Get("Id As Long", o => o.Bar.IsBuiltIn ? o.Excel.BarsWith(o.Bar).IndexOf(o.Bar) + 1 : 1);
         t.Get("InstanceId As Long", o => o.Number);
         t.Get("InstanceIdPtr", o => o.Number);
         t.Method("Delete", o =>
@@ -125,7 +129,7 @@ sealed class CommandBarObject(ExcelApplication excel, ExcelCommandBar bar) : App
             if (bar.IsBuiltIn)
                 throw Failed();
             bar.IsDeleted = true;
-            o.Excel.Bars.Remove(bar);
+            o.Excel.BarsWith(bar).Remove(bar);
             o.Tell();
         });
         t.Method("Reset", o =>
@@ -158,7 +162,7 @@ sealed class CommandBarObject(ExcelApplication excel, ExcelCommandBar bar) : App
 
     int Number => System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(bar);
 
-    string Free(string name) => name.Length > 0 && !Bar.IsBuiltIn && !Excel.Bars.Exists(b => b != bar && b.Name.Equals(name, StringComparison.OrdinalIgnoreCase)) ? name : throw ExcelErrors.Invalid();
+    string Free(string name) => name.Length > 0 && !Bar.IsBuiltIn && !Excel.BarsWith(bar).Exists(b => b != bar && b.Name.Equals(name, StringComparison.OrdinalIgnoreCase)) ? name : throw ExcelErrors.Invalid();
 
     internal void Tell() => Excel.Host.SettingChanged(Excel, "CommandBars");
 
@@ -377,7 +381,7 @@ sealed class CommandBarControlObject : ApplicationPart
     public static CommandBarControlObject Of(ExcelApplication excel, ExcelCommand command) => new(excel, command);
 
     /// <summary>The command, which must be on a bar still.</summary>
-    ExcelCommand Command => command.Bar is { IsDeleted: false } ? command : throw ExcelErrors.Deleted();
+    internal ExcelCommand Command => command.Bar is { IsDeleted: false } ? command : throw ExcelErrors.Deleted();
 
     /// <summary>The bar and the place a copy or the command itself is to go to: at the end where no place is given.</summary>
     (ExcelCommandBar Bar, int Place) Target(VbaArguments a)

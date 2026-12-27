@@ -41,16 +41,10 @@ public sealed partial class Workbook
         return view;
     }
 
-    /// <summary>The sheet in front, which the workbook's window shows. A hidden sheet cannot be.</summary>
+    /// <summary>The sheet in front, which the workbook's window shows; of several windows the one that is in front itself (<see cref="FrontWindow"/>). A hidden sheet cannot be.</summary>
     public Worksheet ActiveSheet
     {
-        get
-        {
-            if (sheetEntries != null && activeSheet != null && sheets.Contains(activeSheet))
-                return activeSheet;
-            var front = (int)(SheetSections.Number(WindowElement, "activeTab") ?? 0);
-            return (uint)front < (uint)sheets.Count ? sheets[front] : sheets[0];
-        }
+        get => FrontOf(FrontWindow);
         set
         {
             ArgumentNullException.ThrowIfNull(value);
@@ -61,8 +55,22 @@ public sealed partial class Workbook
         }
     }
 
+    /// <summary>The sheet in front in the first of the windows.</summary>
+    Worksheet FirstFront
+    {
+        get
+        {
+            if (sheetEntries != null && activeSheet != null && sheets.Contains(activeSheet))
+                return activeSheet;
+            var front = (int)(SheetSections.Number(WindowElement, "activeTab") ?? 0);
+            return (uint)front < (uint)sheets.Count ? sheets[front] : sheets[0];
+        }
+    }
+
     /// <summary>Puts a sheet in front, whether its tab shows or not: a macro can activate a hidden sheet, which a user cannot (measured).</summary>
-    internal void ToFront(Worksheet sheet, IReadOnlyList<Worksheet>? selected = null) => Quietly(() =>
+    internal void ToFront(Worksheet sheet, IReadOnlyList<Worksheet>? selected = null) => ToFront(FrontWindow, sheet, selected);
+
+    void ToFirst(Worksheet sheet, IReadOnlyList<Worksheet>? selected = null) => Quietly(() =>
     {
         var index = sheets.IndexOf(sheet);
         EnsureWindow().SetAttributeValue("activeTab", index == 0 ? null : index.ToString(CultureInfo.InvariantCulture));
@@ -70,7 +78,7 @@ public sealed partial class Workbook
             activeSheet = sheet;
         // Each sheet says of itself whether its tab is selected: of several selected Excel would change all at once.
         foreach (var other in sheets)
-            other.SelectTab(other == sheet || selected != null && selected.Contains(other));
+            other.SelectTab(other == sheet || selected != null && selected.Contains(other), 0);
         Touched();
     });
 
@@ -78,7 +86,7 @@ public sealed partial class Workbook
     internal void Show(Worksheet sheet, SheetVisibility visibility)
     {
         CheckStructure();
-        var front = ActiveSheet;
+        var front = FirstFront;
         if (visibility != SheetVisibility.Visible && sheet.Visibility == SheetVisibility.Visible && sheets.Count(s => s.Visibility == SheetVisibility.Visible) == 1)
             throw new InvalidOperationException("A workbook must keep at least one visible sheet.");
         SheetsChanging();
@@ -88,7 +96,7 @@ public sealed partial class Workbook
         foreach (var window in seen)
             ToFront(window, Seen(sheets.IndexOf(sheet)));
         if (visibility != SheetVisibility.Visible && front == sheet)
-            ToFront(sheets.Skip(sheets.IndexOf(sheet)).FirstOrDefault(s => s.Visibility == SheetVisibility.Visible) ?? sheets.Last(s => s.Visibility == SheetVisibility.Visible));
+            ToFirst(sheets.Skip(sheets.IndexOf(sheet)).FirstOrDefault(s => s.Visibility == SheetVisibility.Visible) ?? sheets.Last(s => s.Visibility == SheetVisibility.Visible));
         Edited();
     }
 
