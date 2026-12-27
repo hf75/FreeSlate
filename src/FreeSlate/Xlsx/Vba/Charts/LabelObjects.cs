@@ -171,6 +171,8 @@ sealed class DataLabelsObject(SeriesObject series) : ChartPiece(series.Holder)
 
     protected override IReadOnlyList<DrawingText> Texts => [Series.LabelText.TextIn(Book, 10)];
 
+    internal override IReadOnlyList<LabelForm> Forms => [new LabelForm(Series, -1), .. Own.Select(p => new LabelForm(Series, p.Index))];
+
     protected override void Remove() => Series.Labels = null;
 
     int Count => SeriesValues.Of(Sheet, Series, SeriesPart.Values).Count;
@@ -315,6 +317,8 @@ sealed class PointLabelObject(SeriesObject series, int index) : DataLabelObject(
     protected override XElement? UsualFill => new FillFormat(Beneath!).Said;
 
     protected override XElement? UsualLine => new LineFormat(Beneath!).Said;
+
+    internal override IReadOnlyList<LabelForm> Forms => [new LabelForm(series.Series, index)];
 
     /// <summary>
     /// The point, for what labels of the newer kinds have not: a text, a place and a size of their own. Their files have no room

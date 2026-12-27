@@ -4,12 +4,12 @@ using FreeSlate.Xlsx.Shapes;
 
 namespace FreeSlate.Xlsx.Vba;
 
-/// <summary>PictureFormat: how a picture is colored and cut off.</summary>
-sealed class PictureFormatObject(ShapeSet shapes) : SheetPart(shapes.Sheet)
+/// <summary>The colors of a picture as PictureFormat has them, of one on a sheet or one that fills a piece of a chart.</summary>
+abstract class PictureColoring(Workbook book) : BookPart(book)
 {
     static readonly XNamespace A = Dml.A;
 
-    public static readonly VbaType Described = VbaType.Of<PictureFormatObject>("PictureFormat", t =>
+    protected static void DescribeColors<T>(VbaTypeBuilder<T> t) where T : PictureColoring
     {
         // Half is the picture as it is; files say how far it is from there, to both sides.
         foreach (var (name, attribute) in new[] { ("Brightness", "bright"), ("Contrast", "contrast") })
@@ -18,8 +18,6 @@ sealed class PictureFormatObject(ShapeSet shapes) : SheetPart(shapes.Sheet)
             t.Method($"Increment{name}(Increment As Single)", (o, a) => o.Light(attribute, Math.Clamp(o.Lit(attribute) + a[0].ToDouble(), 0, 1)));
         }
         t.Property("ColorType As MsoPictureColorType", o => o.ColorType, (o, value) => o.SetColorType(value.ToInt32()));
-        foreach (var (name, side) in new[] { ("CropLeft", 0), ("CropTop", 1), ("CropRight", 2), ("CropBottom", 3) })
-            t.Property(name + " As Single", o => (float)o.Cut(side), (o, value) => o.Crop(side, value.ToDouble()));
         t.Property("TransparencyColor As Long", o => o.Clear is { } clear && Dml.Color(clear.Element(A + "clrFrom")) is { } color ? o.Colored(color) : LookPart.MixedColor, (o, value) =>
         {
             var color = value.ToInt32() is >= 0 and <= 0xFFFFFF and var number ? number : throw DrawingErrors.Bad();
@@ -29,32 +27,34 @@ sealed class PictureFormatObject(ShapeSet shapes) : SheetPart(shapes.Sheet)
             clear.Add(new XElement(A + "alpha", new XAttribute("val", "0")));
             o.Effect("clrChange", new XElement(A + "clrChange", new XElement(A + "clrFrom", Said()), new XElement(A + "clrTo", clear)));
         });
-        t.Property("TransparentBackground As MsoTriState", o => o.Clear != null || !o.wasCleared ? -1 : 0, (o, value) =>
+        t.Property("TransparentBackground As MsoTriState", o => o.Clear != null || o.ClearAtFirst && !o.wasCleared ? -1 : 0, (o, value) =>
         {
             o.wasCleared = !LookPart.Flag(value);
             if (o.wasCleared)
                 o.Effect("clrChange", null);
         });
-        t.Get("Crop As Crop", o => new CropObject(o));
-        t.Inherits(Shared);
-    });
+    }
 
     bool wasCleared;
 
-    /// <summary>The picture; what is none has no such parts (measured: -2147024809 for a rectangle's).</summary>
-    public SheetDrawing Drawing => shapes.Drawings is [{ Kind: DrawingKind.Picture } picture, ..] ? picture : throw DrawingErrors.Bad();
+    /// <summary>Whether its ground counts as clear before anybody says so (measured of pictures on sheets).</summary>
+    protected virtual bool ClearAtFirst => true;
 
-    XElement? Blip => Drawing.Markup.Elements().FirstOrDefault(b => b.Name.LocalName == "blipFill")?.Element(A + "blip");
+    /// <summary>The picture in its file, null where the file has none.</summary>
+    protected abstract XElement? Blip { get; }
+
+    protected abstract void Alter(Action<XElement> change);
+
+    /// <summary>Makes several changes one.</summary>
+    protected abstract void Together(Action change);
 
     XElement? Clear => Blip?.Element(A + "clrChange");
 
     int Colored(XElement color) => DrawingColors.Value(Book.DrawingColors, color);
 
     /// <summary>Changes one of what is done to the picture's colors; these stand before the picture's extensions, in the order they were given.</summary>
-    void Effect(string name, XElement? effect) => Drawing.Edit(e =>
+    void Effect(string name, XElement? effect) => Alter(blip =>
     {
-        if (e.Elements().FirstOrDefault(b => b.Name.LocalName == "blipFill")?.Element(A + "blip") is not { } blip)
-            return;
         blip.Elements(A + name).Remove();
         if (effect == null)
             return;
@@ -88,13 +88,44 @@ sealed class PictureFormatObject(ShapeSet shapes) : SheetPart(shapes.Sheet)
     {
         if (type is < 1 or > 4)
             throw DrawingErrors.Bad();
-        Drawing.Together(() =>
+        Together(() =>
         {
             Effect("grayscl", type == 2 ? new XElement(A + "grayscl") : null);
             Effect("biLevel", type == 3 ? new XElement(A + "biLevel", new XAttribute("thresh", "50000")) : null);
             Effect("lum", type == 4 ? new XElement(A + "lum", new XAttribute("bright", "70000"), new XAttribute("contrast", "-70000")) : null);
         });
     }
+
+}
+
+/// <summary>PictureFormat: how a picture is colored and cut off.</summary>
+sealed class PictureFormatObject(ShapeSet shapes) : PictureColoring(shapes.Book)
+{
+    static readonly XNamespace A = Dml.A;
+
+    public static readonly VbaType Described = VbaType.Of<PictureFormatObject>("PictureFormat", t =>
+    {
+        DescribeColors(t);
+        foreach (var (name, side) in new[] { ("CropLeft", 0), ("CropTop", 1), ("CropRight", 2), ("CropBottom", 3) })
+            t.Property(name + " As Single", o => (float)o.Cut(side), (o, value) => o.Crop(side, value.ToDouble()));
+        t.Get("Crop As Crop", o => new CropObject(o));
+        t.Inherits(Shared);
+    });
+
+    /// <summary>The picture; what is none has no such parts (measured: -2147024809 for a rectangle's).</summary>
+    public SheetDrawing Drawing => shapes.Drawings is [{ Kind: DrawingKind.Picture } picture, ..] ? picture : throw DrawingErrors.Bad();
+
+    static XElement? Pictured(XElement markup) => markup.Elements().FirstOrDefault(b => b.Name.LocalName == "blipFill")?.Element(A + "blip");
+
+    protected override XElement? Blip => Pictured(Drawing.Markup);
+
+    protected override void Alter(Action<XElement> change) => Drawing.Edit(e =>
+    {
+        if (Pictured(e) is { } blip)
+            change(blip);
+    });
+
+    protected override void Together(Action change) => Drawing.Together(change);
 
     // ---- Cutting off: in points of the picture's own size (measured: a picture drawn twice as large loses twice as much of the sheet)
 

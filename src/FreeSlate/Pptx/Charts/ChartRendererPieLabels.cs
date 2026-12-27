@@ -123,8 +123,11 @@ public sealed partial class ChartRenderer
         var labelStart = dataLabels.Length;
         if (spec.Manual != null && spec.Leader is { Visible: true } leader && Clear(slice.Outline, moved))
             dataLabels.Append(Mark(ChartPartKind.LeaderLines, PieLeader(slice.Outline, leader, spec, label, moved, cx + ray.X, cy + ray.Y), spec.Ser));
-        DrawLabel(spec, label, moved.X, moved.Y, labelStart);
+        DrawLabel(spec, label, moved.X, moved.Y, labelStart, OnRim(slice));
     }
+
+    /// <summary>The middle of a slice's outer edge, in space that of its upper face, where the tail of its label points.</summary>
+    static (double X, double Y) OnRim(PieSlice slice) => (slice.Tip.X + slice.Ray.X, slice.Tip.Y + slice.Ray.Y);
 
     /// <summary>Whether a box keeps so far from a pie.</summary>
     static bool Clear(PieOutline outline, Box box, double apart = PieBesidePushed)
@@ -137,7 +140,15 @@ public sealed partial class ChartRenderer
     /// A label at its best fit in or beside a pie: its lines and the middle (X, Y) and the size of its text as it was reckoned,
     /// with the key of the legend but without insets. The lines are drawn from its upper left corner.
     /// </summary>
-    sealed record PieText(LabelSpec Spec, LabelLines Label, PieOutline Pie, double W, double H, double X, double Y);
+    /// <param name="Spec">The label.</param>
+    /// <param name="Label">Its lines.</param>
+    /// <param name="Pie">The outline of the pie.</param>
+    /// <param name="W">The width of its text.</param>
+    /// <param name="H">The height of its text.</param>
+    /// <param name="X">The middle of its text.</param>
+    /// <param name="Y">The middle of its text.</param>
+    /// <param name="Tip">The middle of the slice's edge, where the tail of a callout points.</param>
+    sealed record PieText(LabelSpec Spec, LabelLines Label, PieOutline Pie, double W, double H, double X, double Y, (double X, double Y) Tip);
 
     /// <summary>
     /// The best fit: the text broken at a fifth of the chart's width goes into the slice if it has room there (see <see cref="InSlice"/>),
@@ -152,6 +163,7 @@ public sealed partial class ChartRenderer
         var plain = spec.Turn == 0 && spec.Given == null && label.Block == null;
         var breaks = plain && !double.IsInfinity(spec.MaxWidth);
         var widest = breaks ? Math.Floor((spec.MaxWidth + edges) / Pixel + 1e-6) : 0;
+        var tip = OnRim(slice);
         PieText? first = null;
         for (var n = 0; n < (breaks ? PieFitTries : 1); n++)
         {
@@ -173,11 +185,14 @@ public sealed partial class ChartRenderer
                 lines = [new Box(-w / 2, -h / 2, w, h)];
             }
             var (wide, high) = (lines.Max(l => l.W) + key, lines[^1].Bottom - lines[0].Y);
-            if (key > 0)
+            // Of a label in the form of a shape the whole shape counts.
+            if (spec.Form != null)
+                (wide, high) = LabelSize(spec, drawn);
+            if (key > 0 || spec.Form != null)
                 lines = [new Box(-wide / 2, -high / 2, wide, high)];
             if (InSlice(lines, slice) is { } place)
-                return (new PieText(spec, drawn, slice.Outline, wide, high, place.X, place.Y), true);
-            first ??= new PieText(spec, drawn, slice.Outline, wide, high, 0, 0);
+                return (new PieText(spec, drawn, slice.Outline, wide, high, place.X, place.Y, tip), true);
+            first ??= new PieText(spec, drawn, slice.Outline, wide, high, 0, 0, tip);
         }
         var ((cx, cy), ray) = slice.Edge(PieBesideAxis);
         var length = Math.Sqrt(ray.X * ray.X + ray.Y * ray.Y);
@@ -301,8 +316,9 @@ public sealed partial class ChartRenderer
     void Draw(PieText text, double x, double y)
     {
         var (w, h) = LabelSize(text.Spec, text.Label);
-        var box = new Box(x - text.W / 2 - (text.Spec.Key == null ? text.Spec.Insets.L : 0), y - text.H / 2 - text.Spec.Insets.T, w, h);
+        var box = text.Spec.Form != null ? new Box(x - w / 2, y - h / 2, w, h)
+            : new Box(x - text.W / 2 - (text.Spec.Key == null ? text.Spec.Insets.L : 0), y - text.H / 2 - text.Spec.Insets.T, w, h);
         box = box.W <= width ? InChart(box) : box;
-        DrawLabel(text.Spec, text.Label, box.X, box.Y);
+        DrawLabel(text.Spec, text.Label, box.X, box.Y, tip: text.Tip);
     }
 }

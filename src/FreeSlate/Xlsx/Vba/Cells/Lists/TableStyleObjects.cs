@@ -162,7 +162,7 @@ sealed class TableStyleObject(Workbook book, string name) : BookPart(book)
         return style.IsText && book.Styles.TableStyle(style.ToText()) is { } found ? found.Name : throw new VbaException(450);
     }
 
-    /// <exception cref="VbaException">Error 91: the style was deleted.</exception>
+    /// <exception cref="VbaException">Error 424: the style was deleted.</exception>
     public TableStyle Own => Book.Styles.TableStyle(name) ?? throw ExcelErrors.Deleted();
 
     public override VbaType Type => Described;

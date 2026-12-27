@@ -152,6 +152,9 @@ abstract partial class ChartPiece(ChartObject chart) : SheetPart(chart.Sheet), I
             NewerSettings.DescribeProperties(t);
     }
 
+    /// <summary>The outlines the piece has: labels have one, and those of all their single ones with looks of their own.</summary>
+    internal virtual IReadOnlyList<LabelForm> Forms => [];
+
     /// <summary>Takes the piece away.</summary>
     protected virtual void Remove() => throw ExcelErrors.MethodFailed("Delete", Type.Name);
 
@@ -206,12 +209,20 @@ sealed class ChartFormatObject(ChartPiece piece) : BookPart(piece.Book)
         t.Get("SoftEdge As SoftEdgeFormat", o => new SoftEdgeObject(o, o.Piece.FillPlaces));
         t.Get("ThreeD As ThreeDFormat", o => new DepthObject(o, o.Piece.FillPlaces));
         t.Get("TextFrame2 As TextFrame2", o => o.Piece.Words.Count > 0 ? new TextFrame2Object(o, o.Book, () => o.Piece.Words) : throw DrawingErrors.Bad());
-        t.Refused("PictureFormat", "is not done for the fills of charts");
-        t.Refused("Adjustments, AutoShapeType", "belong to labels in the form of a shape, which are kept but not made here");
+        t.Get("PictureFormat As PictureFormat", o => new PieceFillObject(o, o.Piece.FillPlaces));
+        t.Property("AutoShapeType As MsoAutoShapeType", o => o.Forms[0].Kind, (o, value) =>
+        {
+            foreach (var form in o.Forms)
+                form.Become(value.ToInt32());
+        });
+        t.Get("Adjustments As Adjustments", o => new LabelAdjustmentsObject(o, o.Forms));
         t.Inherits(Shared);
     });
 
     ChartPiece Piece => piece;
+
+    /// <summary>The outlines of labels; no other piece has any (measured: vbaexcel3/36, Forms).</summary>
+    IReadOnlyList<LabelForm> Forms => piece.Forms is { Count: > 0 } forms ? forms : throw DrawingErrors.Failed();
 
     public override VbaObject? Parent => piece;
 

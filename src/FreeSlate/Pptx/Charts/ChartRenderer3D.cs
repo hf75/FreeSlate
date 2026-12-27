@@ -438,8 +438,10 @@ public sealed partial class ChartRenderer
             List<(double X, double Y)> corners = frame.Columns
                 ? [projection.Map(x0, low, front), projection.Map(x1, low, front), projection.Map(x1, high, front), projection.Map(x0, high, front)]
                 : [projection.Map(low, y0, front), projection.Map(high, y0, front), projection.Map(high, y1, front), projection.Map(low, y1, front)];
-            LeaderTo(spec, placed, [.. corners.Select((c, i) => corners[(i + 1) % 4] is var next ? ((c.X + next.X) / 2, (c.Y + next.Y) / 2) : c)], corners);
-            DrawLabel(spec, label, placed.X, placed.Y, start);
+            List<(double X, double Y)> middles = [.. corners.Select((c, i) => corners[(i + 1) % 4] is var next ? ((c.X + next.X) / 2, (c.Y + next.Y) / 2) : c)];
+            LeaderTo(spec, placed, middles, corners);
+            var (one, other) = frame.Columns ? (middles[3], middles[1]) : (middles[0], middles[2]);
+            DrawLabel(spec, label, placed.X, placed.Y, start, BarTip(group.Stacked, placed, startPoint, endPoint, (frame.Columns ? one.X <= other.X : one.Y <= other.Y) ? (one, other) : (other, one)));
         }
         return svg.ToString();
     }

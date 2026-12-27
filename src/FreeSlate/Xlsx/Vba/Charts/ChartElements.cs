@@ -1,3 +1,4 @@
+using System.Xml.Linq;
 using FreeSlate.Xlsx.Shapes;
 
 namespace FreeSlate.Xlsx.Vba;
@@ -5,6 +6,11 @@ namespace FreeSlate.Xlsx.Vba;
 /// <summary>What macros switch on and off by one number: Chart.SetElement, what the recorder writes for the commands that add titles, axes, lines and labels; and the layouts of a chart.</summary>
 static class ChartElements
 {
+    /// <summary>The fill and the line of labels that are callouts.</summary>
+    const string CalloutLook = """
+        <c:spPr xmlns:c="http://schemas.openxmlformats.org/drawingml/2006/chart" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><a:solidFill><a:sysClr val="window" lastClr="FFFFFF"/></a:solidFill><a:ln><a:solidFill><a:sysClr val="windowText" lastClr="000000"><a:lumMod val="65000"/><a:lumOff val="35000"/></a:sysClr></a:solidFill></a:ln><a:effectLst/></c:spPr>
+        """;
+
     /// <summary>Shows an axis or takes it away. Axes of a second pair are there only while a series uses them.</summary>
     public static void ShowAxis(Chart chart, AxisSort sort, bool second, bool shown)
     {
@@ -65,6 +71,17 @@ static class ChartElements
                     {
                         Category = true, Value = !round, Percent = round, Position = type == 5 ? DataLabelPosition.OutsideEnd : DataLabelPosition.Automatic,
                     };
+                    if (chart.Extended)
+                        continue;
+                    // White boxes with a gray line and a tail (measured).
+                    series.LabelOutline = "wedgeRectCallout";
+                    var place = series.LabelLook.PlaceIn(chart.Sheet.Workbook);
+                    place.Change(() =>
+                    {
+                        var look = place.Made;
+                        look.Elements().Where(e => Dml.IsFill(e) || e.Name.LocalName is "ln" or "effectLst" or "effectDag").Remove();
+                        look.Add(XElement.Parse(CalloutLook).Elements());
+                    });
                 }
                 break;
             case >= 300 and <= 305:

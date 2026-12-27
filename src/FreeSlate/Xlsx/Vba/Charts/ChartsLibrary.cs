@@ -12,7 +12,7 @@ namespace FreeSlate.Xlsx.Vba
         {
             foreach (var type in new[]
             {
-                ChartObject.Described, ChartFrameObject.Described, ChartFramesObject.Described, ChartFormatObject.Described, ChartFillObject.Described, ChartColorObject.Described, ChartAreaObject.Described,
+                ChartObject.Described, ChartFrameObject.Described, ChartFramesObject.Described, ChartFormatObject.Described, LabelAdjustmentsObject.Described, PieceFillObject.Described, ChartFillObject.Described, ChartColorObject.Described, ChartAreaObject.Described,
                 PlotAreaObject.Described, ChartWallObject.Walls, ChartWallObject.Floor, CornersObject.Described, DataTableObject.Described, ChartTitleObject.Described, AxisTitleObject.Described,
                 DisplayUnitObject.Described, LegendObject.Described, LegendEntriesObject.Described, LegendEntryObject.Described, LegendKeyObject.Described, AxesObject.Described, AxisObject.Described,
                 TickLabelsObject.Described, ChartLineObject.Grid, ChartLineObject.HighLow, ChartLineObject.Drop, ChartLineObject.Series, ChartLineObject.Leader, ChartLineObject.Up, ChartLineObject.Down,

@@ -936,6 +936,9 @@ public sealed partial class ChartRenderer(SlideContext slide, SvgPaint paint, Te
 
         /// <summary>The size somebody gave its box, else null.</summary>
         public (double W, double H)? Given { get; init; }
+
+        /// <summary>The shape it has (a:prstGeom or a:custGeom), null for a plain box (see <see cref="Shaped"/>).</summary>
+        public XElement? Form { get; init; }
     }
 
     /// <summary>The lines of a data label. Those of one cut short end in an ellipsis, which hangs over its box.</summary>
@@ -1028,7 +1031,7 @@ public sealed partial class ChartRenderer(SlideContext slide, SvgPaint paint, Te
             formatCode, style, Child("spPr"), insets, maxWidth,
             Show("showLegendKey") ? Entry(group, series, point, "") : null, manual, leader, own, string.IsNullOrEmpty(rangeText) ? null : rangeText, plotOrder.GetValueOrDefault(series), point)
         {
-            Block = block, Body = body, Turn = turn, Given = given, Side = SidesOf(rich ?? txPr).FirstOrDefault(), Clips = body.Str("vertOverflow") == "clip",
+            Block = block, Body = body, Turn = turn, Given = given, Form = LabelForm(layers), Side = SidesOf(rich ?? txPr).FirstOrDefault(), Clips = body.Str("vertOverflow") == "clip",
             MaxHeight = body.Str("vertOverflow") == "overflow" ? double.PositiveInfinity : most.H - insets.Item2 - insets.Item4,
         };
     }
@@ -1229,11 +1232,21 @@ public sealed partial class ChartRenderer(SlideContext slide, SvgPaint paint, Te
 
     static double LabelKey(LegendEntry key, TextStyle style) => key.LineKey ? LegendLineKey : LegendKey * LineHeight(style);
 
-    /// <summary>The size of a data label's box before it is turned.</summary>
+    /// <summary>The size of a data label's box, or of the shape it has, before it is turned.</summary>
     static (double W, double H) LabelBox(LabelSpec spec, LabelLines label)
     {
         if (spec.Given is { } given)
             return given;
+        var (w, h) = PlainBox(spec, label);
+        if (spec.Form is not { } form)
+            return (w, h);
+        var shape = Shaped(form, w, h);
+        return (shape.W, shape.H);
+    }
+
+    /// <summary>The size of the box around a label's text with its insets.</summary>
+    static (double W, double H) PlainBox(LabelSpec spec, LabelLines label)
+    {
         if (label.Block is { } block)
             return block.Box;
         var over = label.Cut ? Width(Ellipsis, spec.Style) : 0;
@@ -1246,7 +1259,13 @@ public sealed partial class ChartRenderer(SlideContext slide, SvgPaint paint, Te
     /// stands upright outside of the label's box beside its first line, however the label is turned, then the box and the lines, in the middle unless
     /// the label says otherwise.
     /// </summary>
-    void DrawLabel(LabelSpec spec, LabelLines label, double x, double y, int start = -1)
+    /// <param name="spec">The label.</param>
+    /// <param name="label">Its lines.</param>
+    /// <param name="x">Its left edge.</param>
+    /// <param name="y">Its top edge.</param>
+    /// <param name="start">Where in the markup of the labels its line to its point begins.</param>
+    /// <param name="tip">Where the tail of a label in the form of a callout points.</param>
+    void DrawLabel(LabelSpec spec, LabelLines label, double x, double y, int start = -1, (double X, double Y)? tip = null)
     {
         start = start >= 0 ? start : dataLabels.Length;
         var (w, h) = LabelBox(spec, label);
@@ -1263,14 +1282,25 @@ public sealed partial class ChartRenderer(SlideContext slide, SvgPaint paint, Te
         {
             var (wide, high) = Around((w, h), spec.Turn);
             dataLabels.Append($"<g transform=\"translate({Px(x + wide / 2)} {Px(y + high / 2)}) rotate({Units.Css(spec.Turn)})\">");
+            if (tip is { } at)
+            {
+                var (dx, dy, turned) = (at.X - x - wide / 2, at.Y - y - high / 2, -spec.Turn * Math.PI / 180);
+                tip = (dx * Math.Cos(turned) - dy * Math.Sin(turned), dx * Math.Sin(turned) + dy * Math.Cos(turned));
+            }
             (x, y) = (-w / 2, -h / 2);
         }
         var lineHeight = BoxedLine(spec.Style);
+        if (spec.Form is { } form)
+        {
+            dataLabels.Append(FormedArea(spec, form, new Box(x, y, w, h), tip));
+            (x, y, w, h) = TextRoom(spec, label, new Box(x, y, w, h));
+        }
         if (label.Block is { } block)
-            dataLabels.Append(Draw(block, new Box(x, y, w, h), spec.SpPr));
+            dataLabels.Append(Draw(block, new Box(x, y, w, h), spec.Form == null ? spec.SpPr : null));
         else
         {
-            dataLabels.Append(Area(spec.SpPr, new Box(x, y, w, h), snap: false));
+            if (spec.Form == null)
+                dataLabels.Append(Area(spec.SpPr, new Box(x, y, w, h), snap: false));
             var left = x + spec.Insets.L;
             var room = Math.Max(w - spec.Insets.L - spec.Insets.R, label.Lines.Max(line => Width(line, spec.Style)));
             var baseline = y + spec.Insets.T + BoxedAscent(spec.Style) + (h - spec.Insets.T - spec.Insets.B - label.Lines.Count * lineHeight) / 2;
@@ -1317,7 +1347,7 @@ public sealed partial class ChartRenderer(SlideContext slide, SvgPaint paint, Te
         var box = Moved(spec, new Box(lx, ly, w, h));
         var start = dataLabels.Length;
         LeaderTo(spec, box, [point ?? (x, y)], shape);
-        DrawLabel(spec, label, box.X, box.Y, start);
+        DrawLabel(spec, label, box.X, box.Y, start, point ?? (x, y));
     }
 
     /// <summary>
@@ -3652,7 +3682,10 @@ public sealed partial class ChartRenderer(SlideContext slide, SvgPaint paint, Te
                     var start = dataLabels.Length;
                     var (corners, middles) = Frame(box);
                     LeaderTo(spec, placed, middles, corners);
-                    DrawLabel(spec, label, placed.X, placed.Y, start);
+                    var (half, low, high) = ((v0 + v1) / 2, Math.Min(c0, c1), Math.Max(c0, c1));
+                    DrawLabel(spec, label, placed.X, placed.Y, start, group.Horizontal
+                        ? BarTip(group.Stacked, placed, (v0, across), (v1, across), ((half, low), (half, high)))
+                        : BarTip(group.Stacked, placed, (across, v0), (across, v1), ((low, half), (high, half))));
                 }
             }
             return svg.ToString();
@@ -3852,7 +3885,7 @@ public sealed partial class ChartRenderer(SlideContext slide, SvgPaint paint, Te
                 var placed = Moved(spec, new Box(x - w / 2, y - h / 2, w, h));
                 var start = dataLabels.Length;
                 LeaderTo(spec, placed, [horizontal ? (at.X, value.Held(at.Y)) : (value.Held(at.X), at.Y)]);
-                DrawLabel(spec, label, placed.X, placed.Y, start);
+                DrawLabel(spec, label, placed.X, placed.Y, start, group.Stacked ? (x, y) : horizontal ? (at.X, value.Held(at.Y)) : (value.Held(at.X), at.Y));
             }
             if (group.Stacked)
             {
@@ -5020,7 +5053,7 @@ public sealed partial class ChartRenderer(SlideContext slide, SvgPaint paint, Te
                         var placed = Moved(spec, new Box(x - w / 2, y - h / 2, w, h));
                         var start = dataLabels.Length;
                         LeaderTo(spec, placed, [(x, y)], RingPart(cx + ox, cy + oy, outer, inner, angle, sweep));
-                        DrawLabel(spec, label, placed.X, placed.Y, start);
+                        DrawLabel(spec, label, placed.X, placed.Y, start, (x, y));
                     }
                     else
                         PieLabel(spec, series, i, value, total, FlatSlice(cx + ox, cy + oy, outer, angle, sweep), beside);
@@ -5150,7 +5183,7 @@ public sealed partial class ChartRenderer(SlideContext slide, SvgPaint paint, Te
                     var start = dataLabels.Length;
                     var (corners, middles) = Frame(new Box(secondLeft, y, w, h));
                     LeaderTo(spec, placed, middles, corners);
-                    DrawLabel(spec, text, placed.X, placed.Y, start);
+                    DrawLabel(spec, text, placed.X, placed.Y, start, (secondLeft + w, y + h / 2));
                 }
                 y += h;
             }

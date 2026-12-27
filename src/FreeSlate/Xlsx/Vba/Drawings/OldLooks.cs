@@ -186,6 +186,8 @@ sealed class DrawnInteriorObject(VbaObject owner, LookPlaces places) : LookPart(
                 case 1:
                     o.Each(p => new FillFormat(p).MakeSolid());
                     break;
+                case 4000 or 4001:
+                    throw ExcelErrors.Invalid();
                 default:
                     var number = value.ToInt32();
                     var name = FillFormat.PatternName(Array.Find(Patterns, p => p.Number == number).Drawn) ?? throw ExcelErrors.CannotSet("Pattern", "Interior");
@@ -220,8 +222,8 @@ sealed class DrawnInteriorObject(VbaObject owner, LookPlaces places) : LookPart(
             if (o.Owner.Type.Find("InvertIfNegative") != null)
                 o.Owner.Let("InvertIfNegative", value.ToBoolean());
         });
-        t.Refused("PatternThemeColor, PatternTintAndShade", "is said through Format.Fill for what is drawn");
-        t.Refused("Gradient", "is said through Format.Fill for what is drawn");
+        // Excel has them for the fills of cells alone (measured: vbaexcel3/36, Grounds).
+        t.Fails("PatternThemeColor, PatternTintAndShade, Gradient", () => ExcelErrors.Failed());
         t.Inherits(Shared);
     });
 

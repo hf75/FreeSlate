@@ -17,7 +17,7 @@ static class ChartExtensions
     const string OfLabels = "{CE6537A1-D6FC-4f65-9D91-7224C49458BB}";
 
     /// <summary>The order Excel writes the pieces of the one extension of labels in.</summary>
-    static readonly string[] LabelPieces = ["layout", "dlblFieldTable", "xForSave", "showDataLabelsRange", "showLeaderLines", "leaderLines"];
+    static readonly string[] LabelPieces = ["spPr", "layout", "dlblFieldTable", "xForSave", "showDataLabelsRange", "showLeaderLines", "leaderLines"];
 
     public static IEnumerable<XElement> All(XElement? element, string name) => element?.Elements(C + "extLst").Elements(C + "ext").Elements(C15 + name) ?? [];
 

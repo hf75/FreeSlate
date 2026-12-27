@@ -97,6 +97,7 @@ public sealed partial class ChartRenderer
     /// </summary>
     static List<(double Left, double Right, double Base, double Top, double Bottom)> LinesIn(LabelSpec spec, LabelLines label, Box box)
     {
+        box = TextRoom(spec, label, box);
         var block = label.Block;
         var insets = block?.Insets ?? spec.Insets;
         var sized = spec.Given != null;

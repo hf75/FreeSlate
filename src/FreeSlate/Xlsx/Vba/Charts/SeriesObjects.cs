@@ -168,11 +168,7 @@ sealed partial class SeriesObject(ChartObject chart, ChartSeries series) : Chart
         t.Property("InvertIfNegative As Boolean", o => o.Series.InvertsNegative, (o, value) => o.Series.InvertsNegative = value.ToBoolean());
         t.Property("Explosion As Long", o => o.Series.Explosion, (o, value) => o.Series.Explosion = value.ToInt32() is >= 0 and <= 400 and var percent && o.IsOutermost ? percent : throw ExcelErrors.CannotSet("Explosion", "Series"));
         t.Property("BarShape As XlBarShape", o => ChartChoices.Shapes.Of(o.Body), (o, value) => o.Body = AxisObject.Known(ChartChoices.Shapes, value));
-        t.Property("PictureType As XlChartPictureType", o => ChartChoices.Pictures.Of(o.Series.Look.PictureOptions.Layout), (o, value) =>
-            o.Series.Look.LayPicture(ChartChoices.Pictures.Get(value, "PictureType", "Series"), o.Series.Look.PictureOptions.Unit));
-        t.Property("PictureUnit2 As Double", o => o.PictureUnit, (o, value) =>
-            o.Series.Look.LayPicture(PictureLayout.StackByUnit, value.ToDouble() is > 0 and var unit ? unit : throw ExcelErrors.CannotSet("PictureUnit2", "Series")));
-        t.Property("PictureUnit As Long", o => o.PictureUnit, (o, value) => o.Let("PictureUnit2", value));
+        DescribePictures(t, o => o.Series.Look);
         t.Property("Has3DEffect As Boolean", o => o.Series.Kind == ChartKind.Bubble3D, (o, value) => o.Series.Kind = value.ToBoolean() ? ChartKind.Bubble3D : ChartKind.Bubble);
         foreach (var side in new[] { "Sides", "Front", "End" })
             t.Property($"ApplyPictTo{side} As Boolean", _ => throw ExcelErrors.NotForIt(), (_, _) => throw ExcelErrors.NotForIt());
@@ -296,7 +292,31 @@ sealed partial class SeriesObject(ChartObject chart, ChartSeries series) : Chart
 
     bool HasBodies => ChartGroupObject.TypeOf(Series.Kind) is -4099 or -4100;
 
-    double PictureUnit => Series.Look.Picture == null ? 0 : Series.Look.PictureOptions.Unit;
+    /// <summary>
+    /// Describes how the picture that fills a series, a point or a legend's key lies in it. A fill that is no picture refuses to be told, and there is a unit
+    /// only where pictures are stacked by it, at first 1 (measured: vbaexcel3/36, Pictures).
+    /// </summary>
+    internal static void DescribePictures<T>(VbaTypeBuilder<T> t, Func<T, ShapeLook> look) where T : VbaObject
+    {
+        t.Property("PictureType As XlChartPictureType", o => ChartChoices.Pictures.Of(look(o).PictureOptions.Layout), (o, value) =>
+        {
+            var layout = ChartChoices.Pictures.Get(value, "PictureType", o.Type.Name);
+            Lay(o, layout, look(o).PictureOptions is (PictureLayout.StackByUnit, var had) && layout == PictureLayout.StackByUnit ? had : 1);
+        });
+        t.Property("PictureUnit As Long", o => Unit(o), LetUnit);
+        t.Property("PictureUnit2 As Double", o => Unit(o), LetUnit);
+
+        double Unit(T o) => look(o) is { Picture: not null, PictureOptions: (PictureLayout.StackByUnit, var unit) } ? unit : 0;
+
+        void LetUnit(T o, VbaValue value) => Lay(o, PictureLayout.StackByUnit, value.ToDouble() is var unit && (unit > 0 || look(o).Picture == null) ? unit : throw ExcelErrors.CannotSet("PictureUnit2", o.Type.Name));
+
+        void Lay(T o, PictureLayout layout, double unit)
+        {
+            if (look(o) is not { Picture: not null } pictured)
+                throw DrawingErrors.Failed();
+            pictured.LayPicture(layout, unit);
+        }
+    }
 
     /// <summary>The sizes of its bubbles, as Excel tells them: ones where nobody gave any (measured).</summary>
     VbaValue Sizes => Series.Kind is not (ChartKind.Bubble or ChartKind.Bubble3D) ? throw ExcelErrors.Invalid() : Series.Sizes is { } cells ? cells : "{" + string.Join(",", SizesSaid) + "}";
@@ -614,9 +634,7 @@ sealed class PointObject(SeriesObject series, int index) : ChartPiece(series.Hol
         SeriesObject.DescribeLabels(t, o => o.Series.Series.Kind, o => o.Point.Label, (o, labels) => o.Point.Label = labels);
         t.Property("HasDataLabel As Boolean", o => o.Point.Label != null, (o, value) => o.Point.Label = value.ToBoolean() ? o.Point.Label ?? o.Series.Series.Labels ?? new DataLabels() : null);
         t.Get("DataLabel As DataLabel", o => o.Point.Label != null ? new PointLabelObject(o.Series, o.Index) : throw DrawingErrors.Failed());
-        t.Property("PictureType As XlChartPictureType", o => o.Series.Call("PictureType"), (o, value) => o.Series.Let("PictureType", value));
-        t.Property("PictureUnit As Long", o => o.Series.Call("PictureUnit"), (o, value) => o.Series.Let("PictureUnit", value));
-        t.Property("PictureUnit2 As Double", o => o.Series.Call("PictureUnit2"), (o, value) => o.Series.Let("PictureUnit2", value));
+        SeriesObject.DescribePictures(t, o => o.Point.Look);
         t.Property("Has3DEffect As Boolean", o => o.Series.Call("Has3DEffect"), (o, value) => o.Series.Let("Has3DEffect", value));
         foreach (var side in new[] { "Sides", "Front", "End" })
             t.Property($"ApplyPictTo{side} As Boolean", _ => throw ExcelErrors.NotForIt(), (_, _) => throw ExcelErrors.NotForIt());

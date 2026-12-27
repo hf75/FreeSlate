@@ -1,0 +1,136 @@
+# hash=4CB6871FE6D447F6 excel=16.0.20625 asked=2026-12-27
+== Forms
+area kind E-2147467259
+area count E-2147467259
+area first E-2147467259
+series kind E-2147467259
+series count E-2147467259
+series first E-2147467259
+point kind E-2147467259
+point count E-2147467259
+point first E-2147467259
+Slabels L0
+L0
+labels first E5
+Slabel L0
+L0
+label first E5
+Slabels L105
+L2
+S-0,20833
+Slabel L105
+L2
+S-0,20833
+S0,3 S0,3
+Slabels L105
+L2
+S0,3
+Sfirst L105
+L2
+S0,3
+Ssecond L9
+L0
+second first E5
+L1 L1 L0
+L5 L5 L1
+L108 L108 L2
+L109 L109 L4
+L33 L33 L2
+L21 L21 L0
+L92 L92 L3
+kind -2 E5
+L-2 L92 L3
+kind 138 E-2147418113
+L138 L92 L3
+kind 0 E-2147024809
+I0 L92 L3
+kind 200 E-2147024809
+I200 L92 L3
+area's E-2147467259
+series' E-2147467259
+title kind E-2147467259
+title count E-2147467259
+title first E-2147467259
+title's E-2147467259
+legend kind E-2147467259
+legend count E-2147467259
+legend first E-2147467259
+plot kind E-2147467259
+plot count E-2147467259
+plot first E-2147467259
+== Grounds
+plain theme E1004
+plain tint E1004
+plain gradient E1004
+set theme E1004
+set tint E1004
+gray theme E1004
+gray tint E1004
+gray gradient E1004
+set theme E1004
+read theme E1004
+set tint E1004
+read tint E1004
+linear E5
+linear theme E1004
+linear tint E1004
+linear gradient E1004
+rectangular E5
+rectangular theme E1004
+rectangular tint E1004
+rectangular gradient E1004
+two colors theme E1004
+two colors tint E1004
+two colors gradient E1004
+set degree E1004
+read degree E1004
+set stop E1004
+L255
+add stop E1004
+count E1004
+clear E1004
+L2
+area theme E1004
+area tint E1004
+area gradient E1004
+shape theme E1004
+shape tint E1004
+shape gradient E1004
+shape's theme E1004
+shape's tint E1004
+shape's gradient E1004
+set degree E1004
+S90
+== Pictures
+plain light E-2147467259
+plain type E-2147467259
+plain crop E-2147467259
+plain transparent E-2147467259
+area light E-2147467259
+area type E-2147467259
+area crop E-2147467259
+area transparent E-2147467259
+set on plain E-2147467259
+Spicture SChartFormat S0,5 S0,5
+L1
+S0 S0
+L0 L-2147483648
+Spoint SChartFormat S0,5 S0,5
+L1
+S0 S0
+L0 L-2147483648
+Slighter SChartFormat S0,7 S0,3
+L1
+S0 S0
+L0 L-2147483648
+L2
+crop E-2147024809
+S0
+S0,6
+L1 D0 D0
+L2 L2
+L3 D2,5 D2,5
+D3 D3
+L1 D0 D0
+stretch second E-2147467259
+L1

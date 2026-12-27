@@ -2401,7 +2401,7 @@ public sealed partial class SlideRenderer(SlideContext slide, SvgPaint paint)
     }
 
     /// <summary>Path fill modes of preset geometries that shade the fill (e.g. the top of a cylinder).</summary>
-    static Fill Shade(Fill fill, string mode)
+    internal static Fill Shade(Fill fill, string mode)
     {
         if (mode == "norm")
             return fill;

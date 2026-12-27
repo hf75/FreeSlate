@@ -223,6 +223,8 @@ public sealed partial class ChartSeries
             if (made.Element(C + name) == null && Element.Element(C + "dLbls")!.Element(C + name) is { } usual)
                 Put(made, new XElement(usual), OnePieces);
         }
+        if (ChartExtensions.Find(made, "spPr") == null && ChartExtensions.Find(Element.Element(C + "dLbls"), "spPr") is { } form)
+            ChartExtensions.PutLabel(made, new XElement(form));
         return made;
     }
 
@@ -296,6 +298,10 @@ public sealed partial class ChartSeries
                 if (one.Element(C + name) is { } piece)
                     Put(labels, new XElement(piece), ChartXml.Labels);
             }
+            if (ChartExtensions.Find(one, "spPr") is { } form)
+                ChartExtensions.PutLabel(labels, new XElement(form));
+            else if (one.Element(C + "spPr") != null)
+                ChartExtensions.Remove(labels, "spPr");
             // What the labels of all have no place for each says itself.
             if (one.Element(C + "tx") == null && one.Element(C + "layout")?.HasElements != true && ChartExtensions.Find(one, "layout") == null)
                 return;

@@ -371,7 +371,7 @@ sealed class LegendKeyObject(LegendEntryObject entry) : ChartPiece(entry.Holder)
             var member = name.Split(' ')[0];
             t.Property(name, o => o.Told(member), (o, value) => o.Shown.Let(member, value));
         }
-        t.Refused("PictureType, PictureUnit, PictureUnit2", "is not done for the fills of charts");
+        SeriesObject.DescribePictures(t, o => o.Fills is [var look, ..] ? look : throw ExcelErrors.Failed());
         t.Get("Left As Double", o => o.Box.Left);
         t.Get("Top As Double", o => o.Box.Top);
         t.Get("Width As Double", o => o.Box.Width);
