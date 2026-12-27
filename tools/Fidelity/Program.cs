@@ -43,6 +43,14 @@ switch (command)
     case "reference" when OperatingSystem.IsWindows():
         References.Render(decks, force);
         break;
+    case "odf" when OperatingSystem.IsWindows() && rest.FirstOrDefault() is "make" or "back" or "read":
+        if (rest[0] == "read")
+            Fidelity.Odf.OdfCommand.Read(Repo.Select(rest.Skip(1).ToList()));
+        else if (rest[0] == "make")
+            Fidelity.Odf.OdfCommand.Make(Repo.Select(rest.Skip(1).ToList()), force);
+        else
+            Fidelity.Odf.OdfCommand.Return(Repo.Select(rest.Skip(1).ToList()), force);
+        break;
     case "reraster" when OperatingSystem.IsWindows():
         References.Rerasterize(decks);
         break;
@@ -61,8 +69,10 @@ switch (command)
         CmykHarvest.Run();
         break;
     case "fetch":
-        // Other projects' test decks, or with "docx" their Word documents.
-        if (rest.Contains("docx"))
+        // Other projects' test decks, or with "docx" their Word documents, with "odf" their OpenDocument files.
+        if (rest.Contains("odf"))
+            ExternalDocuments.FetchOdf();
+        else if (rest.Contains("docx"))
             ExternalDocuments.Fetch();
         else
             ExternalDecks.Fetch();
@@ -197,6 +207,10 @@ switch (command)
               harvest-cmyk         measure PowerPoint's colors of profile-less CMYK pictures (Windows)
               fetch                download other projects' test decks (spec/downloads/testdecks, decks "external/…")
               fetch docx           download other projects' Word documents (spec/downloads/testdocs, "docx/external/…")
+              fetch odf            download other projects' OpenDocument files (spec/downloads/testodf, "odf/external/…")
+              odf make [name…]     have PowerPoint and Word save decks and documents as OpenDocument ("odf/made/…")
+              odf back <odf name…> have them save OpenDocument files as .pptx and .docx (artifacts/odf/back)
+              odf read <odf name…> what the engine makes of OpenDocument files, as .pptx and .docx ("odf/ours/…")
             """);
         break;
 }

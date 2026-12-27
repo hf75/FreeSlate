@@ -94,6 +94,22 @@ public sealed class PowerPointSession : IDisposable
         Close(presentation);
     }
 
+    /// <summary>Opens a presentation and saves it as another file in a format (PpSaveAsFileType).</summary>
+    public void SaveAs(string path, string target, int format, string? password = null)
+    {
+        var presentation = Step(() => Open(path, password));
+        try
+        {
+            if (File.Exists(target))
+                File.Delete(target);
+            Step(() => { presentation.SaveAs(Path.GetFullPath(target), format); return 0; });
+        }
+        finally
+        {
+            Close(presentation);
+        }
+    }
+
     public static void Close(dynamic presentation)
     {
         presentation.Close();

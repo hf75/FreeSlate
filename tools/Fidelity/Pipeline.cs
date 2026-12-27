@@ -30,6 +30,9 @@ public static class Pipeline
     /// <summary>Where the report and the renderings go.</summary>
     public static string ReportDir => Skia ? Path.Combine(Repo.Artifacts, "skia") : Repo.Artifacts;
 
+    /// <summary>Whether failures are told with the places they come from (the environment variable FIDELITY_TRACE).</summary>
+    static readonly bool Trace = Environment.GetEnvironmentVariable("FIDELITY_TRACE") is { Length: > 0 };
+
     public static string OutputDir(string deck) => Path.Combine(ReportDir, deck);
 
     /// <summary>
@@ -89,7 +92,7 @@ public static class Pipeline
             catch (Exception e) when (e is not OutOfMemoryException)
             {
                 // Damaged and encrypted decks among the downloaded ones; the others go on.
-                Console.WriteLine($"  failed    {deck}: {e.GetType().Name}: {e.Message.Split('\n')[0].Trim()}");
+                Console.WriteLine($"  failed    {deck}: {(Trace ? e : $"{e.GetType().Name}: {e.Message.Split('\n')[0].Trim()}")}");
                 continue;
             }
             var convertTime = watch.ElapsedMilliseconds;
@@ -231,6 +234,8 @@ public static class Pipeline
                     var pixels = reference != null ? PowerPointPixels(deck, width, height) : null;
                     var scenes = PptxConverter.ToScenes(Repo.DeckFile(deck), password: Repo.DeckPassword(deck), embeddedFontsFirst: true,
                         culture: Repo.Regional, hidden: true, pixels: pixels);
+                    if (reference == null && scenes.Count > 0)
+                        height = (int)Math.Round(width * scenes[0].Height / scenes[0].Width);
                     for (var i = 0; i < scenes.Count; i++)
                     {
                         // On PowerPoint's pixels each axis as they scale, else the width's scale for both.
@@ -242,7 +247,7 @@ public static class Pipeline
             }
             catch (Exception e) when (e is not OutOfMemoryException)
             {
-                Console.WriteLine($"  failed    {deck}: {e.GetType().Name}: {e.Message.Split('\n')[0].Trim()}");
+                Console.WriteLine($"  failed    {deck}: {(Trace ? e : $"{e.GetType().Name}: {e.Message.Split('\n')[0].Trim()}")}");
             }
         }
     }

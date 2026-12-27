@@ -32,6 +32,21 @@ public static class Repo
     /// <summary>Word's Open XML formats: document, macro-enabled document and their templates.</summary>
     public static readonly string[] DocumentExtensions = [".docx", ".docm", ".dotx", ".dotm"];
 
+    /// <summary>OpenDocument's formats of presentations and drawings, and those of texts.</summary>
+    public static readonly string[] OdfDeckExtensions = [".odp", ".otp", ".fodp", ".odg", ".otg", ".fodg"], OdfDocumentExtensions = [".odt", ".ott", ".fodt", ".odm"];
+
+    /// <summary>
+    /// Prefix of the names of OpenDocument files, which keep their extension: "odf/made/generated/fills.odp" is one Office made
+    /// (artifacts/odf/made), "odf/own/…" one of the corpus (tests/corpus/odf).
+    /// </summary>
+    public const string OdfPrefix = "odf/";
+
+    /// <summary>OpenDocument files of other projects, downloaded by `fetch odf` (not committed), named "odf/external/&lt;source&gt;/…".</summary>
+    public static string ExternalOdf => Path.Combine(Root, "spec", "downloads", "testodf");
+
+    /// <summary>Our own OpenDocument files, named "odf/own/…".</summary>
+    public static string OdfCorpus => Path.Combine(Root, "tests", "corpus", "odf");
+
     const string ExternalPrefix = "external/";
 
     /// <summary>Prefix of the names of other projects' Word documents, e.g. "docx/external/poi/sample".</summary>
@@ -41,9 +56,20 @@ public static class Repo
     public const string DocumentPrefix = "docx/";
 
     /// <summary>Whether a deck name stands for a Word document (pages) rather than a presentation (slides).</summary>
-    public static bool IsDocument(string deck) =>
+    public static bool IsDocument(string deck) => IsOdf(deck) ? OdfDocumentExtensions.Contains(Path.GetExtension(deck), StringComparer.OrdinalIgnoreCase) || deck.EndsWith(".docx", StringComparison.Ordinal) :
         deck.StartsWith(DocumentPrefix, StringComparison.Ordinal) ||
         DocumentExtensions.Contains(Path.GetExtension(DeckFile(deck)), StringComparer.OrdinalIgnoreCase);
+
+    public static bool IsOdf(string deck) => deck.StartsWith(OdfPrefix, StringComparison.Ordinal);
+
+    /// <summary>The OpenDocument files there are, our own and those Office made.</summary>
+    static IEnumerable<string> OdfFiles() =>
+        new[] { ("own/", OdfCorpus), ("made/", Path.Combine(Root, "artifacts", "odf", "made")), ("local/", Path.Combine(Root, "artifacts", "odf", "local")), ("external/", ExternalOdf), ("ours/", Path.Combine(Root, "artifacts", "odf", "ours")) }
+            .Where(p => Directory.Exists(p.Item2))
+            .SelectMany(p => Directory.GetFiles(p.Item2, "*", SearchOption.AllDirectories)
+                .Where(f => OdfDeckExtensions.Concat(OdfDocumentExtensions).Concat(p.Item1 == "ours/" ? [".pptx", ".docx"] : []).Contains(Path.GetExtension(f), StringComparer.OrdinalIgnoreCase) && !Path.GetFileName(f).StartsWith("~$", StringComparison.Ordinal))
+                .Select(f => OdfPrefix + p.Item1 + Path.GetRelativePath(p.Item2, f).Replace('\\', '/')))
+            .Order(StringComparer.Ordinal);
 
     /// <summary>All decks of the corpus as paths relative to <see cref="Corpus"/> without extension, e.g. "generated/fills".</summary>
     public static List<string> Decks() =>
@@ -98,6 +124,8 @@ public static class Repo
         var all = Decks().Concat(Documents()).Concat(ExternalDecks()).ToList();
         if (names.Any(n => n.StartsWith(ExternalDocumentPrefix.TrimEnd('/'), StringComparison.Ordinal)))
             all.AddRange(ExternalDocumentNames());
+        if (names.Any(IsOdf) || names.Contains("odf"))
+            all.AddRange(OdfFiles());
         var result = new List<string>();
         foreach (var name in names)
         {
@@ -114,6 +142,13 @@ public static class Repo
 
     public static string DeckFile(string deck)
     {
+        if (IsOdf(deck))
+        {
+            var rest = deck[OdfPrefix.Length..];
+            return rest.StartsWith("own/", StringComparison.Ordinal) ? Path.Combine(OdfCorpus, rest["own/".Length..])
+                : rest.StartsWith("external/", StringComparison.Ordinal) ? Path.Combine(ExternalOdf, rest["external/".Length..])
+                : Path.Combine(Root, "artifacts", "odf", rest);
+        }
         if (deck.StartsWith(ExternalDocumentPrefix, StringComparison.Ordinal))
         {
             var external = Path.Combine(ExternalDocuments, deck[ExternalDocumentPrefix.Length..]);

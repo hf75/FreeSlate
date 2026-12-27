@@ -79,6 +79,22 @@ public sealed class WordSession : IDisposable
         Close(document);
     }
 
+    /// <summary>Opens a document and saves it as another file in a format (WdSaveFormat).</summary>
+    public void SaveAs(string path, string target, int format, string? password = null)
+    {
+        var document = Step(() => Open(path, password));
+        try
+        {
+            if (File.Exists(target))
+                File.Delete(target);
+            Step(() => { document.SaveAs2(FileName: Path.GetFullPath(target), FileFormat: format, AddToRecentFiles: false); return 0; });
+        }
+        finally
+        {
+            Close(document);
+        }
+    }
+
     public static void Close(dynamic document)
     {
         document.Close(DoNotSaveChanges);

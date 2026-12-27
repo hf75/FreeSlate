@@ -29,7 +29,8 @@ public static class References
         DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingDefault,
     };
 
-    public static string Dir(string deck) => Path.Combine(Repo.References, deck);
+    /// <summary>Where a deck's reference images lie; those of OpenDocument files are not committed.</summary>
+    public static string Dir(string deck) => Repo.IsOdf(deck) ? Path.Combine(Repo.Root, "artifacts", "odf", "reference", deck[Repo.OdfPrefix.Length..]) : Path.Combine(Repo.References, deck);
 
     /// <summary>The file name of the reference image (and of our screenshot) of slide or page <paramref name="number"/>.</summary>
     public static string ImageName(string deck, int number) => Repo.IsDocument(deck) ? $"page-{number:000}.png" : $"slide-{number:000}.png";
@@ -297,7 +298,7 @@ public static class References
         try
         {
             using var zip = System.IO.Compression.ZipFile.OpenRead(path);
-            return zip.GetEntry("[Content_Types].xml") == null ? "no [Content_Types].xml" : null;
+            return zip.GetEntry("[Content_Types].xml") == null && zip.GetEntry("content.xml") == null ? "no [Content_Types].xml" : null;
         }
         catch (InvalidDataException)
         {
