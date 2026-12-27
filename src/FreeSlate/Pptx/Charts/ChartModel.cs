@@ -134,6 +134,9 @@ public sealed class ChartGroup
     public double GapWidth { get; init; } = 150;
     public double Overlap { get; init; }
     public double FirstSliceAngle { get; init; }
+
+    /// <summary>Whether a pie goes against the clock, as OpenDocument's do unless they are told otherwise.</summary>
+    public bool Backwards { get; init; }
     public double HoleSize { get; init; }
     public List<ChartSeries> Series { get; init; } = [];
     public List<int> AxisIds { get; init; } = [];
@@ -288,6 +291,7 @@ public sealed class ChartModel
             GapWidth = Number(element, "gapWidth") ?? 150,
             Overlap = Number(element, "overlap") ?? (Val(element, "grouping") is "stacked" or "percentStacked" ? 100 : 0),
             FirstSliceAngle = Number(element, "firstSliceAng") ?? 0,
+            Backwards = ChartRemarks.Read(element, "direction") == "counterClockwise",
             HoleSize = Number(element, "holeSize") ?? (element.Element(Ns.C + "holeSize") != null ? 10 : 0),
             // As the file lists them: what c:order says counts in none of the programs (measured).
             Series = element.Elements(Ns.C + "ser").Select(s => ReadSeries(s, culture, date1904)).ToList(),

@@ -96,6 +96,9 @@ public sealed class TextRenderer(SlideContext slide, FontResolver fonts)
     public bool Refit { get; set; }
     public TextFit? Fitted { get; set; }
 
+    /// <summary>Whether text shrinks as LibreOffice's does: by hundredths of its size, and lines that stand further apart than usual a fifth closer.</summary>
+    public bool Finely { get; set; }
+
     int nextClip;
 
     static readonly XNamespace HyperlinkColor = "http://schemas.microsoft.com/office/drawing/2018/hyperlinkcolor";
@@ -1269,10 +1272,27 @@ public sealed class TextRenderer(SlideContext slide, FontResolver fonts)
     (double Scale, double Reduction) Fit(XElement txBody, List<Source> sources, double width, bool wrap, bool spaceFirstLast, double height,
         (int Count, double Gap, bool RightToLeft)? columns = null)
     {
-        foreach (var step in FitSteps)
+        bool Fits((double Scale, double Reduction) step)
         {
             var layout = Layout(txBody, sources, width, wrap, step.Scale, step.Reduction, spaceFirstLast);
-            if ((columns is var (count, gap, rightToLeft) ? Columns(layout, count, width, gap, rightToLeft, height).Height : layout.Bound) <= height + 0.01)
+            return (columns is var (count, gap, rightToLeft) ? Columns(layout, count, width, gap, rightToLeft, height).Height : layout.Bound) <= height + 0.01;
+        }
+        if (Finely)
+        {
+            if (Fits((1, 0)))
+                return (1, 0);
+            var closer = txBody.Descendants(Ns.A + "lnSpc").Any(l => (l.Element(Ns.A + "spcPct")?.Long("val") ?? 0) > 105000) ? 0.2 : 0;
+            var (small, large) = (25, 100);
+            while (large - small > 1)
+            {
+                var middle = (small + large) / 2;
+                (small, large) = Fits((middle / 100.0, closer)) ? (middle, large) : (small, middle);
+            }
+            return (small / 100.0, closer);
+        }
+        foreach (var step in FitSteps)
+        {
+            if (Fits(step))
                 return step;
         }
         return FitSteps[^1];
@@ -2042,7 +2062,7 @@ public sealed class TextRenderer(SlideContext slide, FontResolver fonts)
         string? wingdings = null;
         switch (kind?.Name.LocalName)
         {
-            case "buBlip" when kind.Element(Ns.A + "blip")?.Attribute(Ns.R + "embed")?.Value is { } embed
+            case "buBlip" when (kind.Descendants(Ns.Asvg + "svgBlip").FirstOrDefault()?.Attribute(Ns.R + "embed") ?? kind.Element(Ns.A + "blip")?.Attribute(Ns.R + "embed"))?.Value is { } embed
                                && slide.Images(linkPart ?? slide.SlidePart)(embed) is { } picture:
             {
                 // A picture bullet (catalog: text.bullets).

@@ -1,0 +1,197 @@
+using System.Xml;
+using System.Xml.Linq;
+
+namespace FreeSlate.Odf;
+
+/// <summary>
+/// A document of an OpenDocument file as its readers see it: its content, its styles, what it says of itself and how it was
+/// looked at last, whether the file is a package or one flat XML document; an object within it (a chart, a formula, a text) is a
+/// document of its own.
+/// </summary>
+sealed class OdfDocument
+{
+    readonly OdfPackage? package;
+
+    /// <summary>The folder of the package an object lies in, "Object 1/"; empty for the document itself.</summary>
+    public string Folder { get; }
+
+    public OdfKind Kind { get; private set; }
+
+    /// <summary>What the document holds: office:text, office:presentation, office:chart …; for a formula the MathML itself.</summary>
+    public XElement Body { get; }
+
+    public OdfStyles Styles { get; } = new();
+    public XElement? Meta { get; }
+    public XElement? Settings { get; }
+    public XElement? Scripts { get; }
+
+    /// <summary>The program that wrote the file.</summary>
+    public string Generator { get; private set; }
+
+    /// <summary>The parts of the document that hold styles: styles.xml before content.xml.</summary>
+    public IReadOnlyList<XElement> Roots { get; }
+
+    /// <summary>Whether PowerPoint, Word or Excel wrote the file: some things they write otherwise than the standard means them.</summary>
+    public bool ByOffice => Generator.StartsWith("MicrosoftOffice", StringComparison.Ordinal);
+
+    public OdfPackage? Package => package;
+
+    OdfDocument(OdfPackage? package, string folder, XElement content, XElement? styles, XElement? meta, XElement? settings, OdfKind kind)
+    {
+        (this.package, Folder) = (package, folder);
+        var office = OdfNs.Office;
+        Meta = (meta ?? content).Element(office + "meta");
+        Settings = (settings ?? content).Element(office + "settings");
+        Scripts = content.Element(office + "scripts");
+        Generator = (string?)Meta?.Element(OdfNs.Meta + "generator") ?? "";
+        Roots = styles != null ? [styles, content] : [content];
+        if (content.Name.Namespace == OdfNs.Math || content.Name.LocalName == "math")
+        {
+            (Body, Kind) = (content, OdfKind.Formula);
+            return;
+        }
+        if (styles != null)
+            Styles.Read(styles, ofMaster: true);
+        Styles.Read(content, ofMaster: false);
+        if (content.Name == office + "document")
+            Styles.ShareAutomatic();
+        Body = content.Element(office + "body")?.Elements().FirstOrDefault(e => e.Name.Namespace == office)
+            ?? throw new InvalidDataException("The OpenDocument file has no content.");
+        Kind = kind is not OdfKind.Unknown ? kind : Body.Name.LocalName switch
+        {
+            "text" => (string?)Body.Attribute(OdfNs.Text + "global") == "true" ? OdfKind.Master : OdfKind.Text,
+            "spreadsheet" => OdfKind.Spreadsheet,
+            "presentation" => OdfKind.Presentation,
+            "drawing" => OdfKind.Drawing,
+            "chart" => OdfKind.Chart,
+            "image" => OdfKind.Image,
+            "database" => OdfKind.Database,
+            _ => OdfKind.Unknown,
+        };
+    }
+
+    /// <summary>The document of a file, or of a folder within it.</summary>
+    /// <exception cref="InvalidDataException">The document's markup cannot be read.</exception>
+    public static OdfDocument Open(OdfPackage package, string folder = "")
+    {
+        try
+        {
+            if (package.Flat)
+                return Flat(OdfPackage.Xml(package.Whole).Root!, package);
+            XElement? Part(string name)
+            {
+                if (package.TryRead(folder + name) is not { Length: > 0 } bytes)
+                    return null;
+                try
+                {
+                    return OdfPackage.Xml(bytes).Root;
+                }
+                catch (XmlException) when (name != "content.xml")
+                {
+                    // What a document says of itself or how it was looked at may be damaged: its text is not.
+                    return null;
+                }
+            }
+            var content = Part("content.xml") ?? throw new InvalidDataException("The OpenDocument file has no content.");
+            var type = folder.Length == 0 ? package.MediaType : package.TypeOf(folder);
+            return new OdfDocument(package, folder, content, Part("styles.xml"), Part("meta.xml"), Part("settings.xml"), OdfPackage.KindOf(type));
+        }
+        catch (XmlException e)
+        {
+            throw new InvalidDataException("The OpenDocument file's markup cannot be read: " + e.Message, e);
+        }
+    }
+
+    /// <summary>The document of one XML element with everything in it: a flat file, or an object within one.</summary>
+    static OdfDocument Flat(XElement root, OdfPackage? package) =>
+        new(package, "", root, null, null, null, OdfPackage.KindOf((string?)root.Attribute(OdfNs.Office + "mimetype")));
+
+    /// <summary>
+    /// An object a frame holds (draw:object): a folder of the package, or the document written within the element; null where it
+    /// is neither, as a link to another file.
+    /// </summary>
+    public OdfDocument? Object(XElement element)
+    {
+        try
+        {
+            if (element.Elements().FirstOrDefault(e => e.Name == OdfNs.Office + "document" || e.Name.LocalName == "math") is { } within)
+                return Within(Flat(within, package));
+            if (Entry((string?)element.Attribute(OdfNs.XLink + "href")) is not { } name || package == null)
+                return null;
+            name = name.TrimEnd('/');
+            return package.Exists(name + "/content.xml") ? Within(Open(package, name + "/")) : null;
+        }
+        catch (Exception e) when (e is InvalidDataException or XmlException)
+        {
+            return null;
+        }
+    }
+
+    /// <summary>An object that does not say which program wrote it is of the one that wrote the document.</summary>
+    OdfDocument Within(OdfDocument held)
+    {
+        if (held.Generator.Length == 0)
+            held.Generator = Generator;
+        return held;
+    }
+
+    /// <summary>The name of the package's entry an address within the document means; null for one outside.</summary>
+    public string? Entry(string? href)
+    {
+        if (string.IsNullOrEmpty(href) || package == null || package.Flat)
+            return null;
+        var name = href.StartsWith("./", StringComparison.Ordinal) ? href[2..] : href.StartsWith("vnd.sun.star.Package:", StringComparison.Ordinal) ? href["vnd.sun.star.Package:".Length..] : href;
+        if (name.Contains(':', StringComparison.Ordinal) || name.StartsWith("../", StringComparison.Ordinal) || name.StartsWith('/'))
+            return null;
+        name = Folder + name;
+        if (package.Exists(name) || package.Names.Any(n => n.StartsWith(name.TrimEnd('/') + "/", StringComparison.Ordinal)))
+            return name;
+        var plain = Uri.UnescapeDataString(name);
+        return package.Exists(plain) ? plain : null;
+    }
+
+    /// <summary>The bytes a picture, object or sound element holds: an entry of the package, or written within it in base 64; null where it is elsewhere.</summary>
+    public byte[]? Bytes(XElement element)
+    {
+        if (element.Element(OdfNs.Office + "binary-data") is { } data)
+        {
+            try
+            {
+                return Convert.FromBase64String(data.Value);
+            }
+            catch (FormatException)
+            {
+                return null;
+            }
+        }
+        var href = (string?)element.Attribute(OdfNs.XLink + "href");
+        if (href?.StartsWith("data:", StringComparison.Ordinal) == true && href.IndexOf(";base64,", StringComparison.Ordinal) is > 0 and var comma)
+        {
+            try
+            {
+                return Convert.FromBase64String(href[(comma + 8)..]);
+            }
+            catch (FormatException)
+            {
+                return null;
+            }
+        }
+        if (Entry(href) is not { } name)
+            return null;
+        try
+        {
+            return package!.TryRead(name);
+        }
+        catch (InvalidDataException)
+        {
+            return null;
+        }
+    }
+
+    /// <summary>A setting the program that wrote the file kept with it ("ShowChanges"), of its view or its configuration.</summary>
+    public string? Setting(string name) =>
+        Settings?.Descendants(OdfNs.Config + "config-item").FirstOrDefault(i => (string?)i.Attribute(OdfNs.Config + "name") == name)?.Value;
+
+    /// <summary>A piece of what the document says of itself (dc:title, meta:keyword …).</summary>
+    public string? Property(XName name) => (string?)Meta?.Element(name) is { Length: > 0 } text ? text : null;
+}

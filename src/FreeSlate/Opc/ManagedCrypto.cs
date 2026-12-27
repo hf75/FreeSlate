@@ -157,6 +157,16 @@ static class ManagedCrypto
         return plain;
     }
 
+    /// <summary>Whole blocks encrypted in ECB mode, without padding.</summary>
+    public static byte[] EncryptEcb(byte[] key, ReadOnlySpan<byte> data)
+    {
+        var keys = Expand(key);
+        var cipher = data[..(data.Length / 16 * 16)].ToArray();
+        for (var offset = 0; offset < cipher.Length; offset += 16)
+            Encrypt(keys, cipher.AsSpan(offset, 16));
+        return cipher;
+    }
+
     /// <summary>Whole blocks decrypted in CBC mode, without padding.</summary>
     public static byte[] DecryptCbc(byte[] key, byte[] iv, ReadOnlySpan<byte> data)
     {

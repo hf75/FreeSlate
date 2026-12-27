@@ -41,6 +41,16 @@ public sealed class Theme
         return theme;
     }
 
+    /// <summary>A theme part of the same colors and effects with fonts of its own names, for documents that have none (a:theme).</summary>
+    internal static XElement Part(string name, string major, string minor)
+    {
+        var elements = XElement.Parse(WordDefaultElements);
+        elements.Attribute(XNamespace.Xmlns + "a")?.Remove();
+        XElement Font(string kind, string face) => new(Ns.A + kind, new XElement(Ns.A + "latin", new XAttribute("typeface", face)), new XElement(Ns.A + "ea", new XAttribute("typeface", "")), new XElement(Ns.A + "cs", new XAttribute("typeface", "")));
+        elements.Element(Ns.A + "clrScheme")!.AddAfterSelf(new XElement(Ns.A + "fontScheme", new XAttribute("name", name), Font("majorFont", major), Font("minorFont", minor)));
+        return new XElement(Ns.A + "theme", new XAttribute(XNamespace.Xmlns + "a", Ns.A.NamespaceName), new XAttribute("name", name), elements);
+    }
+
     const string WordDefaultElements = """
         <a:themeElements xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main">
         <a:clrScheme name="Office"><a:dk1><a:sysClr val="windowText" lastClr="000000"/></a:dk1><a:lt1><a:sysClr val="window" lastClr="FFFFFF"/></a:lt1>

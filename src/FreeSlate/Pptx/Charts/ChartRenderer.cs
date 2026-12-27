@@ -4222,7 +4222,20 @@ public sealed partial class ChartRenderer(SlideContext slide, SvgPaint paint, Te
             place = $" transform=\"translate({Px(x - r)} {Px(y - r)})\"";
             (x, y) = (r, r);
         }
-        string d = symbol switch
+        string d = ChartRemarks.Read(marker, "symbol") switch
+        {
+            // The marks other programs have.
+            "arrow-down" => $"M{Px(x - r)} {Px(y - r)}L{Px(x + r)} {Px(y - r)}L{Px(x)} {Px(y + r)}Z",
+            "arrow-right" => $"M{Px(x - r)} {Px(y - r)}L{Px(x + r)} {Px(y)}L{Px(x - r)} {Px(y + r)}Z",
+            "arrow-left" => $"M{Px(x + r)} {Px(y - r)}L{Px(x + r)} {Px(y + r)}L{Px(x - r)} {Px(y)}Z",
+            "bow-tie" => $"M{Px(x - r)} {Px(y - r)}L{Px(x)} {Px(y)}L{Px(x + r)} {Px(y - r)}L{Px(x + r)} {Px(y + r)}L{Px(x)} {Px(y)}L{Px(x - r)} {Px(y + r)}Z",
+            "hourglass" => $"M{Px(x - r)} {Px(y - r)}L{Px(x + r)} {Px(y - r)}L{Px(x)} {Px(y)}L{Px(x + r)} {Px(y + r)}L{Px(x - r)} {Px(y + r)}L{Px(x)} {Px(y)}Z",
+            "star" => $"M{Px(x)} {Px(y - r)}L{Px(x + r / 4)} {Px(y - r / 4)}L{Px(x + r)} {Px(y)}L{Px(x + r / 4)} {Px(y + r / 4)}L{Px(x)} {Px(y + r)}L{Px(x - r / 4)} {Px(y + r / 4)}L{Px(x - r)} {Px(y)}L{Px(x - r / 4)} {Px(y - r / 4)}Z",
+            "vertical-bar" => $"M{Px(x - size / 10)} {Px(y - r)}h{Px(size / 5)}v{Px(size)}h{Px(-size / 5)}Z",
+            _ => "",
+        };
+        if (d.Length == 0)
+            d = symbol switch
         {
             // A dot is the right half of a dash (measured in Excel: 1.44 x 0.6 pt at size 3).
             "dot" when Classic => $"M{Px(x)} {Px(y - size / 10)}h{Px(size / 2)}v{Px(size / 5)}h{Px(-size / 2)}Z",
@@ -5035,6 +5048,8 @@ public sealed partial class ChartRenderer(SlideContext slide, SvgPaint paint, Te
                 if (series.Values[i] is not { } value)
                     continue;
                 var sweep = Math.Abs(value) / total * 360;
+                if (group.Backwards)
+                    angle -= sweep;
                 var explosion = (series.Points.TryGetValue(i, out var dPt) ? ChartModel.Number(dPt, "explosion") : null) ?? together;
                 var mid = (angle + sweep / 2) * Math.PI / 180;
                 var (ox, oy) = (Math.Sin(mid) * outer * explosion / 100, -Math.Cos(mid) * outer * explosion / 100);
@@ -5058,7 +5073,8 @@ public sealed partial class ChartRenderer(SlideContext slide, SvgPaint paint, Te
                     else
                         PieLabel(spec, series, i, value, total, FlatSlice(cx + ox, cy + oy, outer, angle, sweep), beside);
                 }
-                angle += sweep;
+                if (!group.Backwards)
+                    angle += sweep;
             }
             DrawBeside(beside);
         }

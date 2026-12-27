@@ -1,0 +1,30 @@
+namespace FreeSlate.Odf;
+
+/// <summary>
+/// Reads OpenDocument files by making Office Open XML packages of them in memory: presentations and drawings become
+/// presentations, texts become text documents. Everything that opens, draws, searches, edits and saves those files works with
+/// OpenDocument's as well. Workbooks have a reader of their own (Xlsx/Ods), which fills cells without a package in between.
+/// </summary>
+static class OdfReader
+{
+    /// <summary>How many bytes of a file tell whether it is one of OpenDocument's.</summary>
+    public const int Head = 16384;
+
+    /// <summary>The package a document becomes; null for a file that is no OpenDocument file, and for a spreadsheet.</summary>
+    /// <exception cref="PasswordException">The file is encrypted, and the password is missing or a wrong one.</exception>
+    /// <exception cref="InvalidDataException">The file's archive or markup cannot be read.</exception>
+    public static byte[]? Package(byte[] bytes, string? password)
+    {
+        if (!OdfPackage.Is(bytes))
+            return null;
+        using var package = OdfPackage.Open(bytes, password);
+        if (OdfPackage.KindOf(package.MediaType) is OdfKind.Spreadsheet)
+            return null;
+        var document = OdfDocument.Open(package);
+        return document.Kind switch
+        {
+            OdfKind.Presentation or OdfKind.Drawing => OdfPresentation.Translate(document),
+            _ => null,
+        };
+    }
+}

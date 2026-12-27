@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Xml.Linq;
+using FreeSlate.Odf;
 using FreeSlate.Xlsx.Charts;
 using FreeSlate.Xlsx.Styles;
 
@@ -46,7 +47,7 @@ sealed class OdsChartReader
     {
         static XElement Root(byte[] part)
         {
-            using var reader = OdsPackage.Reader(part);
+            using var reader = OdfPackage.Reader(part);
             return XDocument.Load(reader).Root!;
         }
         var root = Root(content);

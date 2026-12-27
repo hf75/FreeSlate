@@ -2,6 +2,7 @@ using System.Globalization;
 using System.IO.Compression;
 using System.Text;
 using System.Xml.Linq;
+using FreeSlate.Odf;
 
 namespace FreeSlate.Xlsx.Ods;
 
@@ -192,7 +193,7 @@ sealed partial class OdsReader
         {
             try
             {
-                using var reader = OdsPackage.Reader(meta);
+                using var reader = OdfPackage.Reader(meta);
                 var root = XDocument.Load(reader).Root?.Element(OdsNs.XOffice + "meta");
                 string? Text(XNamespace ns, string name) => root?.Element(ns + name)?.Value is { Length: > 0 } value ? value : null;
                 void Add(string element, string? value, string? attributes = null)

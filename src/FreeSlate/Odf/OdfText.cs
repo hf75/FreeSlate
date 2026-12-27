@@ -1,0 +1,847 @@
+using System.Globalization;
+using System.Text;
+using System.Xml.Linq;
+
+namespace FreeSlate.Odf;
+
+/// <summary>Where a text of a shape stands: whose styles it names, what lies below its own looks, and which part its links belong to.</summary>
+sealed class TextPlace
+{
+    /// <summary>The part of the package that holds the text.</summary>
+    public required string Part { get; init; }
+
+    /// <summary>Whether its automatic styles are those of the master pages.</summary>
+    public bool Master { get; init; }
+
+    /// <summary>What a paragraph looks like before anything of its own, by the level of its list (0 for one in no list).</summary>
+    public required Func<int, (OdfLook Paragraph, OdfLook Text)> Below { get; init; }
+
+    /// <summary>The list style of a text whose lists name none.</summary>
+    public XElement? List { get; init; }
+
+    /// <summary>What the text's place says already, by DrawingML's level (0 to 8): the paragraph's and the run's properties.</summary>
+    public Func<int, (XElement Paragraph, XElement Run)>? Known { get; init; }
+
+    /// <summary>The color behind the text, which decides the automatic color of its letters.</summary>
+    public string? Ground { get; init; }
+
+    /// <summary>What a field of a page says that stands on it: the footer's text, the page's name; null for one the text itself says.</summary>
+    public Func<XElement, IEnumerable<XNode>?>? Field { get; init; }
+
+    /// <summary>Whether what no style of the text says of its letters is left unsaid: the table that holds it has a style that decides it.</summary>
+    public bool Styled { get; init; }
+
+    /// <summary>The page's number, for the fields that say it.</summary>
+    public int Page { get; init; }
+
+    /// <summary>Whether each paragraph stands for a level of its own, as in the texts of masters: no distance to one before it counts.</summary>
+    public bool Apart { get; init; }
+}
+
+/// <summary>
+/// The text of shapes: OpenDocument's paragraphs and lists as DrawingML's paragraphs with levels and bullets. What a paragraph
+/// or run looks like is put together from all styles it stands on, and what its place says already is left out.
+/// </summary>
+sealed class OdfText(OdfDocument document, OfficeParts parts, Func<string, string, XElement?> link)
+{
+    static readonly XNamespace A = Ns.A, R = Ns.R;
+
+    readonly OdfStyles styles = document.Styles;
+    readonly Func<string, string, XElement?> link = link;
+    readonly bool byOffice = document.ByOffice;
+
+    /// <summary>Whether the distances below a paragraph and above the next add up: in Office's files, and where the settings say so. Else the wider one counts.</summary>
+    readonly bool sums = document.ByOffice || document.Setting("IsSummationOfParagraphs") == "true";
+
+    /// <summary>What an object that stands in a line becomes there; null for none. It is given a maker of the look the letters around it have.</summary>
+    public Func<XElement, Func<XElement>, XElement?>? Held { get; set; }
+
+    static XName Fo(string name) => OdfNs.Fo + name;
+    static XName Style(string name) => OdfNs.Style + name;
+    static XName Text(string name) => OdfNs.Text + name;
+
+    static string Whole(double value) => ((long)Math.Round(value)).ToString(CultureInfo.InvariantCulture);
+
+    /// <summary>The paragraphs of a holder (a text box, a shape, a table cell), at least one.</summary>
+    public List<XElement> Paragraphs(XElement holder, TextPlace place)
+    {
+        var work = new Work(this, place);
+        work.Walk(holder);
+        if (work.Result.Count == 0)
+            work.Paragraph(new XElement(OdfNs.Text + "p"), 0, null, null);
+        return work.Result;
+    }
+
+    /// <summary>One level of a list style: its element and where the label and the text stand.</summary>
+    internal sealed class ListLevel
+    {
+        public ListLevel(XElement element)
+        {
+            Element = element;
+            var properties = element.Element(Style("list-level-properties"));
+            Space = OdfUnits.Points((string?)properties?.Attribute(Text("space-before"))) ?? 0;
+            Width = OdfUnits.Points((string?)properties?.Attribute(Text("min-label-width"))) ?? 0;
+            Height = OdfUnits.Points((string?)properties?.Attribute(Fo("height")));
+            if ((string?)properties?.Attribute(Text("list-level-position-and-space-mode")) == "label-alignment" && properties?.Element(Style("list-level-label-alignment")) is { } alignment)
+            {
+                Margin = OdfUnits.Points((string?)alignment.Attribute(Fo("margin-left"))) ?? 0;
+                Indent = OdfUnits.Points((string?)alignment.Attribute(Fo("text-indent"))) ?? 0;
+            }
+            Look = OdfLook.Empty.With(element.Element(Style("text-properties")));
+        }
+
+        public XElement Element { get; }
+        public double Space { get; }
+        public double Width { get; }
+        public double? Height { get; }
+
+        /// <summary>Where the text and its first line stand, by the newer way of saying it.</summary>
+        public double? Margin { get; }
+        public double Indent { get; }
+
+        /// <summary>How the label's letters look: the font, size and color.</summary>
+        public OdfLook Look { get; }
+    }
+
+    static ListLevel? Level(XElement? list, int level) =>
+        list?.Elements().FirstOrDefault(l => l.Name.LocalName.StartsWith("list-level-style", StringComparison.Ordinal) && OdfUnits.Whole((string?)l.Attribute(Text("level"))) == level) is { } element ? new ListLevel(element) : null;
+
+    /// <summary>A paragraph's properties with every one of them said (a:pPr, or a level of a list style).</summary>
+    /// <param name="level">The level of its list; null where it is in none.</param>
+    /// <param name="labelled">Whether the paragraph has the list's label itself: the later ones of an item have none.</param>
+    XElement Properties(XName name, OdfLook paragraph, OdfLook text, ListLevel? level, bool labelled, int number, string part, double above = 0)
+    {
+        var rtl = paragraph[Style("writing-mode")] is "rl-tb" or "rl";
+        var (left, first) = (OdfUnits.Points(paragraph[Fo("margin-left")]) ?? 0, OdfUnits.Points(paragraph[Fo("text-indent")]) ?? 0);
+        var (own, listed) = (first, 0.0);
+        if (level != null)
+        {
+            if (level.Margin is { } margin)
+            {
+                if (paragraph[Fo("margin-left")] == null || Math.Abs(left) < 0.01)
+                    left = margin;
+                if (paragraph[Fo("text-indent")] == null || Math.Abs(first) < 0.01)
+                    first = level.Indent;
+            }
+            // Office writes the places both ways, and old files say them in the paragraph's style once more: they count once.
+            else if (!byOffice && !(Math.Abs(left - level.Space - level.Width) < 0.3 && Math.Abs(first + level.Width) < 0.3 && left > 0.3))
+            {
+                (left, first) = (left + level.Space + level.Width, first - level.Width);
+                listed = level.Space + level.Width;
+            }
+            if (!labelled && !byOffice)
+                first = own;
+            else if (!labelled || Faint(level))
+                first = 0;
+        }
+        // The first line cannot begin before the text's box; the numbers PowerPoint writes are its own.
+        if (left + first < 0 && !byOffice)
+            first = -left;
+        var result = new XElement(name, new XAttribute("marL", OdfUnits.Emu(Math.Max(0, left))), new XAttribute("marR", OdfUnits.Emu(Math.Max(0, OdfUnits.Points(paragraph[Fo("margin-right")]) ?? 0))),
+            new XAttribute("indent", OdfUnits.Emu(first)),
+            new XAttribute("algn", paragraph[Fo("text-align")] switch
+            {
+                "center" => "ctr",
+                "end" => rtl ? "l" : "r",
+                "right" => "r",
+                "left" => "l",
+                "justify" => paragraph[Fo("text-align-last")] == "justify" ? "dist" : "just",
+                _ => rtl ? "r" : "l",
+            }),
+            new XAttribute("defTabSz", OdfUnits.Emu(OdfUnits.Points(paragraph[OdfNs.Loext + "tab-stop-distance"]) is > 0 and var stop ? stop : OdfUnits.Points(paragraph[Style("tab-stop-distance")]) is > 0 and var tab ? tab : 72)),
+            new XAttribute("rtl", rtl ? 1 : 0));
+        if (paragraph[Style("vertical-align")] is { } vertical && vertical switch { "top" => "t", "middle" => "ctr", "bottom" => "b", "baseline" => "base", _ => null } is { } align)
+            result.Add(new XAttribute("fontAlgn", align));
+        if (paragraph[Style("punctuation-wrap")] is { } hanging)
+            result.Add(new XAttribute("hangingPunct", hanging == "hanging" ? 1 : 0));
+
+        XElement Spacing(string which, string? value) => new(A + which, OdfUnits.Percent(value) is { } share
+            ? new XElement(A + "spcPct", new XAttribute("val", Whole(share * 100000))) : new XElement(A + "spcPts", new XAttribute("val", Whole(Math.Clamp(OdfUnits.Points(value) ?? 0, 0, 1584) * 100))));
+        var height = paragraph[Fo("line-height")];
+        var size = OdfUnits.Points(text[Fo("font-size")]) ?? 18;
+        if (height is null or "normal" && OdfUnits.Points(paragraph[Style("line-height-at-least")]) is { } least && least > size * 1.2)
+            height = OdfUnits.PointText(least);
+        else if (height is null or "normal" && OdfUnits.Points(paragraph[Style("line-spacing")]) is > 0 and var lead)
+            height = OdfUnits.PointText(size * 1.17 + lead);
+        result.Add(Spacing("lnSpc", height is null or "normal" ? "100%" : height));
+        result.Add(Spacing("spcBef", OdfUnits.PointText(Math.Max(0, (OdfUnits.Points(paragraph[Fo("margin-top")]) ?? 0) - above))));
+        result.Add(Spacing("spcAft", OdfUnits.PointText(OdfUnits.Points(paragraph[Fo("margin-bottom")]) ?? 0)));
+        result.Add(Label(level, labelled && paragraph[Text("enable-numbering")] != "false", number, text, part));
+        var stops = paragraph.Child(Style("tab-stops"))?.Elements(Style("tab-stop")).ToList();
+        if (stops is { Count: > 0 })
+        {
+            result.Add(new XElement(A + "tabLst", stops.Take(32).Select(s => new XElement(A + "tab", new XAttribute("pos", OdfUnits.Emu((OdfUnits.Points((string?)s.Attribute(Style("position"))) ?? 0) + listed)),
+                new XAttribute("algn", (string?)s.Attribute(Style("type")) switch { "center" => "ctr", "right" => "r", "char" => "dec", _ => "l" })))));
+        }
+        return result;
+    }
+
+    /// <summary>Whether a list's label is set so small that nobody sees it: DrawingML has none below a quarter of the text's size.</summary>
+    static bool Faint(ListLevel level) => OdfUnits.Percent((string?)level.Element.Element(Style("text-properties"))?.Attribute(Fo("font-size"))) is < 0.1;
+
+    /// <summary>The label of a paragraph in a list: its color, size and font, and the bullet, number or picture itself.</summary>
+    IEnumerable<XElement> Label(ListLevel? level, bool labelled, int number, OdfLook text, string part)
+    {
+        if (level == null || !labelled || Faint(level))
+        {
+            yield return new XElement(A + "buNone");
+            yield break;
+        }
+        var look = level.Look;
+        var element = level.Element;
+        XElement? sign = null;
+        string? font = null;
+        var scale = 1.0;
+        switch (element.Name.LocalName)
+        {
+            case "list-level-style-bullet":
+                var bullet = (string?)element.Attribute(Text("bullet-char")) ?? "";
+                font = styles.Family(look) ?? ((string?)element.Attribute(Text("style-name")) is { } named ? styles.Family(styles.Look("text", named, "text")) : null);
+                if (OdfSymbols.Bullet(bullet, font) is var (common, other, larger) && other != null)
+                    (bullet, font, scale) = (common, other.Length == 0 ? null : other, larger);
+                if (bullet.Trim().Length > 0 || bullet.Length > 0 && bullet[0] >= 0xE000)
+                    sign = new XElement(A + "buChar", new XAttribute("char", bullet));
+                break;
+            case "list-level-style-number":
+                var scheme = Scheme(element);
+                if (scheme != null)
+                    sign = new XElement(A + "buAutoNum", new XAttribute("type", scheme), number > 1 ? new XAttribute("startAt", Math.Clamp(number, 1, 32767)) : null);
+                font = look[Fo("font-family")] != null || look[Style("font-name")] != null ? styles.Family(look) : null;
+                break;
+            case "list-level-style-image":
+                if (document.Bytes(element) is { } bytes && OdfPictures.Blip(parts, part, bytes) is { } blip)
+                    sign = new XElement(A + "buBlip", blip);
+                break;
+        }
+        if (sign == null)
+        {
+            yield return new XElement(A + "buNone");
+            yield break;
+        }
+        yield return OdfUnits.Color(look[Fo("color")]) is { } color && look[Style("use-window-font-color")] != "true" ? new XElement(A + "buClr", OdfPaint.Color(color)) : new XElement(A + "buClrTx");
+        var size = element.Element(Style("text-properties"))?.Attribute(Fo("font-size"))?.Value;
+        if (sign.Name.LocalName == "buBlip" && level.Height is { } height)
+            size = OdfUnits.PercentText(Pictured(height, OdfUnits.Points(text[Fo("font-size")]) ?? 18));
+        yield return OdfUnits.Percent(size) is { } share ? new XElement(A + "buSzPct", new XAttribute("val", Whole(Math.Clamp(share * scale, 0.25, 4) * 100000)))
+            : OdfUnits.Points(size) is { } points ? new XElement(A + "buSzPts", new XAttribute("val", Whole(Math.Clamp(points * scale, 1, 4000) * 100))) : new XElement(A + "buSzPct", new XAttribute("val", Whole(scale * 100000)));
+        yield return font is { Length: > 0 } ? new XElement(A + "buFont", new XAttribute("typeface", font), look[Style("font-charset")] == "x-symbol" ? new XAttribute("charset", 2) : null) : new XElement(A + "buFontTx");
+        yield return sign;
+    }
+
+    /// <summary>The share of the letters' size at which a picture that stands for a bullet is so high: at all of it, it is as high as 0.7 of them.</summary>
+    static double Pictured(double height, double letters) => Math.Clamp(height / (0.7 * letters), 0.25, 4);
+
+    /// <summary>DrawingML's name for a way of numbering, the next like it where it has none; null for no number.</summary>
+    static string? Scheme(XElement level)
+    {
+        var (before, after) = (((string?)level.Attribute(Style("num-prefix")) ?? "").Trim(), ((string?)level.Attribute(Style("num-suffix")) ?? "").Trim());
+        var frame = before.EndsWith('(') && after.StartsWith(')') ? "ParenBoth" : after.StartsWith(')') ? "ParenR" : after.StartsWith('.') || after.Length > 0 ? "Period" : "Plain";
+        var framed = frame == "Plain" ? "Period" : frame;
+        var format = (string?)level.Attribute(Style("num-format")) ?? "";
+        // The kinds without a letter of their own are named by their first numbers ("一, 二, 三, ...").
+        return format switch
+        {
+            "" => null,
+            "a" => "alphaLc" + framed,
+            "A" => "alphaUc" + framed,
+            "i" => "romanLc" + framed,
+            "I" => "romanUc" + framed,
+            ['①', ..] => "circleNumDbPlain",
+            ['⒈', ..] => "arabicDbPeriod",
+            ['１', ..] => frame == "Period" ? "arabicDbPeriod" : "arabicDbPlain",
+            ['一', ..] => after == "．" ? "ea1JpnChsDbPeriod" : frame == "Period" ? "ea1JpnKorPeriod" : "ea1JpnKorPlain",
+            ['א', ..] => "hebrew2Minus",
+            ['أ', ..] => format.Contains('ت', StringComparison.Ordinal) ? "arabic1Minus" : "arabic2Minus",
+            ['ก', ..] => "thaiAlpha" + framed,
+            ['๑', ..] => "thaiNum" + framed,
+            ['अ', ..] => "hindiAlphaPeriod",
+            ['क', ..] => "hindiAlpha1Period",
+            ['१', ..] => frame == "ParenR" ? "hindiNumParenR" : "hindiNumPeriod",
+            _ => "arabic" + frame,
+        };
+    }
+
+    /// <summary>A run's properties with every one of them said.</summary>
+    /// <param name="script">"" for the Latin side of the look, "-asian" or "-complex" for letters of those scripts.</param>
+    public XElement Run(XName name, OdfLook look, string? ground, string script = "")
+    {
+        string? Scripted(string property) => script.Length == 0 ? look[Fo(property)] : look[Style(property + script)] ?? look[Fo(property)];
+        var size = OdfUnits.Points(Scripted("font-size")) ?? 18;
+        var result = new XElement(name);
+        var (language, country) = (Scripted("language"), Scripted("country"));
+        if (language is { Length: > 0 } and not ("none" or "zxx"))
+            result.Add(new XAttribute("lang", country is { Length: > 0 } and not "none" ? language + "-" + country : language));
+        result.Add(new XAttribute("sz", Whole(Math.Clamp(size, 1, 4000) * 100)));
+        result.Add(new XAttribute("b", Bold(Scripted("font-weight")) ? 1 : 0));
+        result.Add(new XAttribute("i", Scripted("font-style") is "italic" or "oblique" ? 1 : 0));
+        result.Add(new XAttribute("u", Underline(look)));
+        result.Add(new XAttribute("strike", look[Style("text-line-through-style")] is { } through && through != "none" || look[Style("text-line-through-type")] is "single" or "double"
+            ? look[Style("text-line-through-type")] == "double" ? "dblStrike" : "sngStrike" : "noStrike"));
+        result.Add(new XAttribute("kern", look[Style("letter-kerning")] == "false" ? 0 : 1200));
+        result.Add(new XAttribute("cap", look[Fo("font-variant")] == "small-caps" ? "small" : look[Fo("text-transform")] == "uppercase" ? "all" : "none"));
+        result.Add(new XAttribute("spc", Whole(Math.Clamp(OdfUnits.Points(look[Fo("letter-spacing")]) ?? 0, -4000, 4000) * 100)));
+        result.Add(new XAttribute("baseline", Whole(Raised(look[Style("text-position")]) * 100000)));
+
+        var automatic = look[Style("use-window-font-color")] == "true" || OdfUnits.Color(look[Fo("color")]) == null;
+        var color = automatic ? Contrast(ground) : OdfUnits.Color(look[Fo("color")])!;
+        var opacity = automatic ? 1 : OdfUnits.Percent(look[OdfNs.Loext + "opacity"]) ?? 1;
+        if (look[Style("text-outline")] == "true")
+        {
+            // Hollow letters: their outline alone in the text's color.
+            result.Add(new XElement(A + "ln", new XAttribute("w", OdfUnits.Emu(Math.Max(0.25, size / 40))), new XElement(A + "solidFill", OdfPaint.Color(color, opacity))));
+            result.Add(new XElement(A + "solidFill", OdfPaint.Color("FFFFFF")));
+        }
+        else
+            result.Add(new XElement(A + "solidFill", OdfPaint.Color(color, opacity)));
+        if (Shadow(look[Fo("text-shadow")]) is { } shadow)
+            result.Add(new XElement(A + "effectLst", shadow));
+        else if (OdfUnits.Points(look[OdfNs.Loext + "glow-text-radius"]) is > 0 and var glow)
+        {
+            result.Add(new XElement(A + "effectLst", new XElement(A + "glow", new XAttribute("rad", OdfUnits.Emu(glow)),
+                OdfPaint.Color(OdfUnits.Color(look[OdfNs.Loext + "glow-text-color"]) ?? "000000", 1 - (OdfUnits.Percent(look[OdfNs.Loext + "glow-text-transparency"]) ?? 0)))));
+        }
+        if (OdfUnits.Color(look[Fo("background-color")]) is { } behind)
+            result.Add(new XElement(A + "highlight", OdfPaint.Color(behind)));
+        result.Add(OdfUnits.Color(look[Style("text-underline-color")]) is { } line ? new XElement(A + "uFill", new XElement(A + "solidFill", OdfPaint.Color(line))) : new XElement(A + "uFillTx"));
+        foreach (var (element, side) in new[] { ("latin", ""), ("ea", "-asian"), ("cs", "-complex") })
+        {
+            if (styles.Family(look, side) is { Length: > 0 } family)
+                result.Add(new XElement(A + element, new XAttribute("typeface", family), element == "latin" && look[Style("font-charset")] == "x-symbol" ? new XAttribute("charset", 2) : null));
+        }
+        return result;
+    }
+
+    /// <summary>The properties of a run at a place.</summary>
+    XElement Run(XName name, OdfLook look, TextPlace place, string script)
+    {
+        var result = Run(name, look, place.Ground, script);
+        if (!place.Styled)
+            return result;
+        void Left(string attribute, params ReadOnlySpan<string> properties)
+        {
+            foreach (var property in properties)
+            {
+                if (look[Fo(property)] != null || look[Style(property)] != null)
+                    return;
+            }
+            result.Attribute(attribute)?.Remove();
+            result.Element(A + attribute)?.Remove();
+        }
+        Left("sz", "font-size");
+        Left("b", "font-weight");
+        Left("i", "font-style");
+        Left("u", "text-underline-style", "text-underline-type");
+        Left("strike", "text-line-through-style", "text-line-through-type");
+        Left("kern", "letter-kerning");
+        Left("cap", "font-variant", "text-transform");
+        Left("spc", "letter-spacing");
+        Left("baseline", "text-position");
+        Left("solidFill", "color", "use-window-font-color");
+        Left("uFillTx", "text-underline-color");
+        return result;
+    }
+
+    static bool Bold(string? weight) => weight == "bold" || OdfUnits.Number(weight) is >= 600;
+
+    static string Underline(OdfLook look)
+    {
+        var (style, type) = (look[Style("text-underline-style")], look[Style("text-underline-type")]);
+        if (style is null or "none" && type is null or "none")
+            return "none";
+        var heavy = look[Style("text-underline-width")] is "bold" or "thick" or "medium" || OdfUnits.Points(look[Style("text-underline-width")]) is > 1.5;
+        var both = type == "double";
+        return style switch
+        {
+            "dotted" => heavy ? "dottedHeavy" : "dotted",
+            "dash" => heavy ? "dashHeavy" : "dash",
+            "long-dash" => heavy ? "dashLongHeavy" : "dashLong",
+            "dot-dash" => heavy ? "dotDashHeavy" : "dotDash",
+            "dot-dot-dash" => heavy ? "dotDotDashHeavy" : "dotDotDash",
+            "wave" => both ? "wavyDbl" : heavy ? "wavyHeavy" : "wavy",
+            _ => both ? "dbl" : heavy ? "heavy" : look[Style("text-underline-mode")] == "skip-white-space" ? "words" : "sng",
+        };
+    }
+
+    /// <summary>How far a text is raised or lowered, as a share of its size.</summary>
+    static double Raised(string? position)
+    {
+        var first = position?.Split(' ', StringSplitOptions.RemoveEmptyEntries).FirstOrDefault();
+        return first switch { null => 0, "super" => 0.3, "sub" => -0.25, _ => OdfUnits.Percent(first) ?? 0 };
+    }
+
+    static XElement? Shadow(string? shadow)
+    {
+        if (shadow is null or "none" or "")
+            return null;
+        var said = shadow.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        var lengths = said.Select(s => OdfUnits.Points(s)).Where(p => p != null).Select(p => p!.Value).ToList();
+        var color = said.Select(s => OdfUnits.Color(s)).FirstOrDefault(c => c != null);
+        var (x, y) = lengths.Count >= 2 ? (lengths[0], lengths[1]) : (1, 1);
+        // Letters with a shadow and nothing said of it but that they have one: the one Office's button gives.
+        return color == null ? new XElement(A + "outerShdw", new XAttribute("blurRad", 38100), new XAttribute("dist", 38100), new XAttribute("dir", 2700000), new XAttribute("algn", "tl"), OdfPaint.Color("000000", 0.43137))
+            : new XElement(A + "outerShdw", new XAttribute("blurRad", OdfUnits.Emu(lengths.Count > 2 ? lengths[2] : 0)), new XAttribute("dist", OdfUnits.Emu(Math.Sqrt(x * x + y * y))),
+                new XAttribute("dir", (long)Math.Round((Math.Atan2(y, x) * 180 / Math.PI + 360) % 360 * 60000)), new XAttribute("algn", "tl"), OdfPaint.Color(color));
+    }
+
+    /// <summary>The automatic color of letters: black, or white on a dark ground.</summary>
+    static string Contrast(string? ground)
+    {
+        if (ground is not { Length: 6 })
+            return "000000";
+        int Part(int at) => int.Parse(ground.AsSpan(at, 2), NumberStyles.HexNumber, CultureInfo.InvariantCulture);
+        return (Part(4) * 29 + Part(2) * 151 + Part(0) * 76) >> 8 <= 60 ? "FFFFFF" : "000000";
+    }
+
+    /// <summary>A level of a master's or a presentation's text styles (a:lvl1pPr …), every property said.</summary>
+    /// <param name="list">The list style of the level's look, where it has one: the text's own lists name theirs.</param>
+    public XElement Styled(int level, OdfLook paragraph, OdfLook text, XElement? list, string part)
+    {
+        var name = A + $"lvl{level.ToString(CultureInfo.InvariantCulture)}pPr";
+        var result = Properties(name, paragraph, text, Level(list, level), labelled: true, 1, part);
+        result.Add(Run(A + "defRPr", text, null));
+        result.Element(A + "defRPr")!.Attribute("lang")?.Remove();
+        return result;
+    }
+
+    static readonly Dictionary<string, string> Groups = new(StringComparer.Ordinal)
+    {
+        ["buClr"] = "bullet color", ["buClrTx"] = "bullet color", ["buSzPct"] = "bullet size", ["buSzPts"] = "bullet size", ["buSzTx"] = "bullet size", ["buFont"] = "bullet font", ["buFontTx"] = "bullet font",
+        ["buNone"] = "bullet", ["buChar"] = "bullet", ["buAutoNum"] = "bullet", ["buBlip"] = "bullet",
+        ["noFill"] = "fill", ["solidFill"] = "fill", ["gradFill"] = "fill", ["uFill"] = "underline fill", ["uFillTx"] = "underline fill",
+    };
+
+    static string Group(XElement element) => Groups.GetValueOrDefault(element.Name.LocalName, element.Name.LocalName);
+
+    /// <summary>What properties say beyond what their place says already.</summary>
+    public static XElement Less(XElement all, XElement? known)
+    {
+        if (known == null)
+            return all;
+        foreach (var attribute in all.Attributes().ToList())
+        {
+            if (known.Attribute(attribute.Name)?.Value == attribute.Value)
+                attribute.Remove();
+        }
+        // An attribute only the place says would shine through: the value it stands for when nobody says it.
+        foreach (var child in all.Elements().ToList())
+        {
+            if (known.Elements().FirstOrDefault(k => Group(k) == Group(child)) is { } same && XNode.DeepEquals(same, child))
+                child.Remove();
+        }
+        return all;
+    }
+
+    /// <summary>The script a letter belongs to, as OpenDocument tells them apart; null for those that go with the letters before them.</summary>
+    static string? Script(Rune rune)
+    {
+        var c = rune.Value;
+        if (c < 0x80)
+            return Rune.IsLetter(rune) ? "" : null;
+        return c switch
+        {
+            >= 0x0590 and <= 0x08FF or >= 0x0900 and <= 0x109F or >= 0x1780 and <= 0x17FF or >= 0xFB1D and <= 0xFDFF or >= 0xFE70 and <= 0xFEFF => "-complex",
+            >= 0x1100 and <= 0x11FF or >= 0x2E80 and <= 0xA4CF or >= 0xAC00 and <= 0xD7FF or >= 0xF900 and <= 0xFAFF or >= 0xFE30 and <= 0xFE4F or >= 0xFF00 and <= 0xFFEF or >= 0x20000 and <= 0x3FFFF => "-asian",
+            >= 0x2000 and <= 0x2BFF => null,
+            _ => "",
+        };
+    }
+
+    /// <summary>The paragraphs of one text, one after the other: the numbers of its lists run through it.</summary>
+    sealed class Work(OdfText text, TextPlace place)
+    {
+        public List<XElement> Result { get; } = [];
+
+        readonly Dictionary<string, int[]> lists = new(StringComparer.Ordinal);
+        int[] counters = new int[11];
+        string? running;
+
+        /// <summary>What DrawingML itself would count to at each level: the scheme and the last number.</summary>
+        readonly (string? Scheme, int Start, int Count)[] counted = new (string?, int, int)[10];
+        double below;
+
+        public void Walk(XElement holder)
+        {
+            foreach (var child in holder.Elements())
+            {
+                if (child.Name == Text("p") || child.Name == Text("h"))
+                    Paragraph(child, 0, null, null);
+                else if (child.Name == Text("list"))
+                    List(child, 1, null);
+                else if (child.Name == Text("section") || child.Name == Text("numbered-paragraph"))
+                    Walk(child);
+            }
+        }
+
+        void List(XElement list, int depth, XElement? outer)
+        {
+            var style = text.styles.List((string?)list.Attribute(Text("style-name")), place.Master) ?? outer ?? place.List;
+            if (depth == 1)
+            {
+                var name = (string?)list.Attribute(Text("style-name"));
+                if ((string?)list.Attribute(Text("continue-list")) is { } before && lists.TryGetValue(before, out var kept))
+                    counters = kept;
+                else if ((string?)list.Attribute(Text("continue-numbering")) != "true" && !(text.byOffice && Same(running, name)))
+                    counters = new int[11];
+                running = name;
+                if ((string?)list.Attribute(OdfNs.Xml + "id") is { } id)
+                    lists[id] = counters;
+            }
+            foreach (var item in list.Elements())
+            {
+                var header = item.Name == Text("list-header");
+                if (!header && item.Name != Text("list-item"))
+                    continue;
+                var first = !header;
+                foreach (var child in item.Elements())
+                {
+                    if (child.Name == Text("p") || child.Name == Text("h"))
+                    {
+                        Paragraph(child, Math.Min(depth, 9), style, first ? item : null);
+                        first = false;
+                    }
+                    else if (child.Name == Text("list"))
+                        List(child, depth + 1, style);
+                }
+            }
+        }
+
+        /// <summary>Whether two lists of a file by Office, which writes each paragraph as a list of its own, are one list.</summary>
+        bool Same(string? a, string? b)
+        {
+            if (a == b)
+                return true;
+            string? Said(string? name) => text.styles.List(name, place.Master) is { } list ? string.Concat(list.Elements().Select(e => e.ToString(SaveOptions.DisableFormatting))) : null;
+            return Said(a) is { } one && one == Said(b);
+        }
+
+        /// <param name="depth">The level of its list, from 1; 0 for one in no list.</param>
+        /// <param name="item">The list's item whose label the paragraph has; null for none.</param>
+        public void Paragraph(XElement p, int depth, XElement? list, XElement? item)
+        {
+            var styles = text.styles;
+            var (paragraph, look) = place.Below(depth);
+            var style = styles.Find("paragraph", (string?)p.Attribute(Text("style-name")), place.Master);
+            if (style != null)
+            {
+                paragraph = styles.Over(paragraph, style, "paragraph", withParents: true);
+                look = styles.Over(look, style, "text", withParents: true);
+            }
+            var level = depth > 0 ? Level(list, depth) : null;
+            var number = 1;
+            if (item != null && level != null)
+            {
+                if (OdfUnits.Whole((string?)item.Attribute(Text("start-value"))) is { } set)
+                    counters[depth] = set;
+                else if (counters[depth] == 0)
+                    counters[depth] = OdfUnits.Whole((string?)level.Element.Attribute(Text("start-value"))) ?? 1;
+                else
+                    counters[depth]++;
+                number = counters[depth];
+                for (var i = depth + 1; i < counters.Length; i++)
+                    counters[i] = 0;
+            }
+            var pPr = text.Properties(A + "pPr", paragraph, look, level, item != null || depth == 0, number, place.Part, below);
+            below = text.sums || place.Apart ? 0 : OdfUnits.Points(paragraph[Fo("margin-bottom")]) ?? 0;
+            Count(pPr, Math.Max(0, depth - 1), number);
+            var ground = place.Ground;
+            var runs = new Runs(text, place, look);
+            runs.Inline(p, look, null);
+            // The size of a picture before the text is one of its own here, and a share of the first letters' in DrawingML.
+            if (pPr.Element(A + "buBlip") != null && level?.Height is { } high && runs.First is > 0 and var letters)
+                pPr.Element(A + "buSzPct")?.SetAttributeValue("val", Whole(Pictured(high, letters) * 100000));
+            var at = Math.Max(0, depth - 1);
+            var known = place.Known?.Invoke(at);
+            pPr = Less(pPr, known?.Paragraph);
+            if (at > 0)
+                pPr.SetAttributeValue("lvl", at);
+            var result = new XElement(A + "p", pPr.HasAttributes || pPr.HasElements ? pPr : null);
+            var made = runs.Finish(known?.Run).ToList();
+            // An equation alone in its paragraph takes lines of its own.
+            if (made is [{ Name.LocalName: "m" } alone] && alone.Element(OdfMath.M + "oMath") is { } equation)
+                equation.ReplaceWith(new XElement(OdfMath.M + "oMathPara", equation));
+            result.Add(made);
+            result.Add(Less(text.Run(A + "endParaRPr", look, place, runs.Last), known?.Run));
+            Result.Add(result);
+        }
+
+        /// <summary>
+        /// DrawingML counts paragraphs of one numbering itself, from the number the first of them starts at: that one is said
+        /// where it would count otherwise.
+        /// </summary>
+        void Count(XElement pPr, int level, int number)
+        {
+            for (var i = level + 1; i < counted.Length; i++)
+                counted[i] = default;
+            if (pPr.Element(A + "buAutoNum") is not { } sign)
+            {
+                // A paragraph without a number ends the counting, unless it is one of a deeper level.
+                counted[level] = default;
+                return;
+            }
+            var scheme = (string?)sign.Attribute("type");
+            sign.Attribute("startAt")?.Remove();
+            var (before, start, count) = counted[level];
+            if (before == scheme && start + count == number)
+                counted[level] = (scheme, start, count + 1);
+            else
+                counted[level] = (scheme, start = number, 1);
+            if (start != 1)
+                sign.SetAttributeValue("startAt", Math.Clamp(start, 1, 32767));
+        }
+    }
+
+    /// <summary>The runs of one paragraph.</summary>
+    sealed class Runs(OdfText text, TextPlace place, OdfLook own)
+    {
+        readonly List<XElement> result = [];
+        bool space = true;
+
+        /// <summary>The script of the last letters.</summary>
+        public string Last { get; private set; } = "";
+
+        /// <summary>The size of the first letters in points; 0 for no text.</summary>
+        public double First => result.Count > 0 && (double?)(result[0].Element(A + "rPr") ?? result[0]).Attribute("sz") is { } size ? size / 100 : 0;
+
+        public void Inline(XElement holder, OdfLook look, XElement? click)
+        {
+            foreach (var node in holder.Nodes())
+                Node(node, look, click);
+        }
+
+        void Node(XNode node, OdfLook look, XElement? click)
+        {
+            switch (node)
+            {
+                case XText characters:
+                    Write(Collapsed(characters.Value), look, click);
+                    break;
+                case XElement element when element.Name.Namespace == OdfNs.Text:
+                    Element(element, look, click);
+                    break;
+                case XElement element when element.Name.Namespace == OdfNs.Presentation:
+                    Field(element, look, click);
+                    break;
+                case XElement element when element.Name.Namespace == OdfNs.Draw:
+                    // An object that stands in the line as a letter does.
+                    if (text.Held?.Invoke(element, () => text.Run(A + "rPr", look, place, Last)) is { } held)
+                    {
+                        result.Add(held);
+                        space = false;
+                    }
+                    break;
+                case XElement element when element.Name == OdfNs.Loext + "content-control" || element.Name == OdfNs.Field + "fieldmark" || element.Name.Namespace == OdfNs.Loext && element.HasElements:
+                    Inline(element, look, click);
+                    break;
+            }
+        }
+
+        /// <summary>White space as OpenDocument counts it: a run of it is one space, and none stands at a paragraph's start.</summary>
+        string Collapsed(string value)
+        {
+            var result = new StringBuilder(value.Length);
+            foreach (var c in value)
+            {
+                if (c is ' ' or '\t' or '\r' or '\n')
+                {
+                    if (!space)
+                        result.Append(' ');
+                    space = true;
+                }
+                else
+                {
+                    result.Append(c);
+                    space = false;
+                }
+            }
+            return result.ToString();
+        }
+
+        void Element(XElement element, OdfLook look, XElement? click)
+        {
+            switch (element.Name.LocalName)
+            {
+                case "span":
+                    Inline(element, text.styles.Over(look, text.styles.Find("text", (string?)element.Attribute(Text("style-name")), place.Master), "text", withParents: true), click);
+                    break;
+                case "s":
+                    Write(new string(' ', Math.Clamp(OdfUnits.Whole((string?)element.Attribute(Text("c"))) ?? 1, 0, 10_000)), look, click);
+                    space = false;
+                    break;
+                case "tab":
+                    Write("\t", look, click);
+                    space = false;
+                    break;
+                case "line-break":
+                    result.Add(new XElement(A + "br", text.Run(A + "rPr", look, place, Last)));
+                    space = true;
+                    break;
+                case "a":
+                    var styled = text.styles.Over(look, text.styles.Find("text", (string?)element.Attribute(Text("style-name")), place.Master), "text", withParents: true);
+                    Inline(element, styled, (string?)element.Attribute(OdfNs.XLink + "href") is { Length: > 0 } href ? text.link(place.Part, href) ?? click : click);
+                    break;
+                case "ruby":
+                    if (element.Element(Text("ruby-base")) is { } ruby)
+                        Inline(ruby, look, click);
+                    break;
+                case "page-number" or "date" or "time":
+                    Field(element, look, click);
+                    break;
+                // What is no text of the paragraph itself.
+                case "soft-page-break" or "bookmark" or "bookmark-start" or "bookmark-end" or "reference-mark" or "reference-mark-start" or "reference-mark-end"
+                    or "note" or "alphabetical-index-mark" or "toc-mark" or "user-index-mark" or "change" or "change-start" or "change-end":
+                    break;
+                default:
+                    if (place.Field?.Invoke(element) is { } said)
+                    {
+                        foreach (var node in said)
+                            Node(node, look, click);
+                    }
+                    else
+                        Inline(element, look, click);
+                    break;
+            }
+        }
+
+        void Field(XElement element, OdfLook look, XElement? click)
+        {
+            if (place.Field?.Invoke(element) is { } said)
+            {
+                foreach (var node in said)
+                    Node(node, look, click);
+                return;
+            }
+            var type = element.Name.LocalName switch
+            {
+                "page-number" when (string?)element.Attribute(Text("select-page")) is null or "current" => "slidenum",
+                "date" or "time" when (string?)element.Attribute(Text("fixed")) != "true" => DateField(text.styles.Data((string?)element.Attribute(OdfNs.Style + "data-style-name"), place.Master), element.Name.LocalName == "time"),
+                "date-time" => "datetime1",
+                _ => null,
+            };
+            if (type == null)
+            {
+                Inline(element, look, click);
+                return;
+            }
+            var shown = type == "slidenum" && place.Page > 0 ? place.Page.ToString(CultureInfo.InvariantCulture) : element.Value;
+            var properties = text.Run(A + "rPr", look, place, "");
+            if (click != null)
+                Place(properties, click);
+            result.Add(new XElement(A + "fld", new XAttribute("id", Guid(type, result.Count)), new XAttribute("type", type), properties, new XElement(A + "t", shown.Length > 0 ? shown : "‹#›")));
+            space = false;
+        }
+
+        /// <summary>A field's id, made of what it is and where: the same file reads the same each time.</summary>
+        string Guid(string type, int index)
+        {
+            var hash = System.Security.Cryptography.SHA256.HashData(Encoding.UTF8.GetBytes(place.Part + type + index.ToString(CultureInfo.InvariantCulture)));
+            return new Guid(hash.AsSpan(0, 16)).ToString("B").ToUpperInvariant();
+        }
+
+        void Write(string value, OdfLook look, XElement? click)
+        {
+            if (value.Length == 0 || look[Text("display")] == "none")
+                return;
+            value = look[Fo("text-transform")] switch
+            {
+                "lowercase" => value.ToLowerInvariant(),
+                "capitalize" => CultureInfo.InvariantCulture.TextInfo.ToTitleCase(value),
+                _ => value,
+            };
+            // Letters the file's program keeps in its own symbol font are written as those everybody has.
+            if (value.AsSpan().ContainsAnyInRange('\uE000', '\uEFFF') && text.styles.Family(look) is { } family)
+                value = string.Concat(value.Select(c => OdfSymbols.Common(c.ToString(), family) is (var common, not null) ? common : c.ToString()));
+            foreach (var (part, script) in Parts(value, look))
+            {
+                var properties = text.Run(A + "rPr", look, place, script);
+                if (click != null)
+                    Place(properties, click);
+                if (result.Count > 0 && result[^1] is { } last && last.Name == A + "r" && XNode.DeepEquals(last.Element(A + "rPr"), properties))
+                    last.Element(A + "t")!.Value += part;
+                else
+                    result.Add(new XElement(A + "r", properties, new XElement(A + "t", part)));
+                Last = script;
+            }
+        }
+
+        /// <summary>A text in its parts by script, where the look has another size or weight for them: DrawingML's runs have one.</summary>
+        IEnumerable<(string Text, string Script)> Parts(string value, OdfLook look)
+        {
+            string Said(string script) => script.Length == 0 ? look[Fo("font-size")] + "|" + look[Fo("font-weight")] + "|" + look[Fo("font-style")]
+                : (look[Style("font-size" + script)] ?? look[Fo("font-size")]) + "|" + (look[Style("font-weight" + script)] ?? look[Fo("font-weight")]) + "|" + (look[Style("font-style" + script)] ?? look[Fo("font-style")]);
+            var plain = true;
+            foreach (var c in value)
+            {
+                if (c >= 0x590)
+                {
+                    plain = false;
+                    break;
+                }
+            }
+            if (plain)
+            {
+                yield return (value, value.AsSpan().Trim().Length > 0 ? "" : Last);
+                yield break;
+            }
+            var start = 0;
+            var at = 0;
+            string? running = null;
+            foreach (var rune in value.EnumerateRunes())
+            {
+                var script = Script(rune);
+                if (script != null && script != running)
+                {
+                    if (running != null && Said(script) != Said(running))
+                    {
+                        yield return (value[start..at], running);
+                        start = at;
+                    }
+                    running = script;
+                }
+                at += rune.Utf16SequenceLength;
+            }
+            if (start < value.Length)
+                yield return (value[start..], running ?? Last);
+        }
+
+        static void Place(XElement properties, XElement click)
+        {
+            // Links stand after the fonts, before what is an extension.
+            properties.Add(new XElement(click));
+        }
+
+        /// <summary>The runs without what their place says already.</summary>
+        public IEnumerable<XElement> Finish(XElement? known)
+        {
+            foreach (var run in result)
+            {
+                if (run.Element(A + "rPr") is { } properties)
+                    Less(properties, known);
+                yield return run;
+            }
+            _ = own;
+        }
+    }
+
+    /// <summary>PowerPoint's kind of date field that shows a date as a data style does.</summary>
+    static string DateField(XElement? style, bool time)
+    {
+        if (style == null)
+            return time ? "datetime10" : "datetime1";
+        bool Has(string name) => style.Elements(OdfNs.Number + name).Any();
+        bool Long(string name) => style.Elements(OdfNs.Number + name).Any(e => (string?)e.Attribute(OdfNs.Number + "style") == "long");
+        var written = style.Elements(OdfNs.Number + "month").Any(e => (string?)e.Attribute(OdfNs.Number + "textual") == "true");
+        if (!Has("day") && !Has("month") && !Has("year"))
+            return Has("am-pm") ? Has("seconds") ? "datetime13" : "datetime12" : Has("seconds") ? "datetime11" : "datetime10";
+        if (Has("hours"))
+            return Has("seconds") ? "datetime9" : "datetime8";
+        if (Has("day-of-week"))
+            return "datetime2";
+        if (!Has("day"))
+            return Long("month") ? "datetime6" : "datetime7";
+        if (!written)
+            return "datetime1";
+        if (!Long("month"))
+            return "datetime5";
+        return style.Elements().First(e => e.Name.LocalName is "day" or "month").Name.LocalName == "day" ? "datetime3" : "datetime4";
+    }
+}

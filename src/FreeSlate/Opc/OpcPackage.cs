@@ -93,20 +93,24 @@ public sealed class OpcPackage : IDisposable
     /// <summary>
     /// Opens a package file; a password-protected one (a compound file with an encrypted package) is decrypted
     /// first with the password, or with Office's default password when none is given (catalog: package.encryption).
+    /// An OpenDocument text, presentation or drawing opens as the package it becomes (see Odf/OdfReader).
     /// </summary>
     /// <exception cref="PasswordException">The file needs a password, or the password is wrong.</exception>
     public static OpcPackage Open(string path, string? password = null)
     {
         // A file Word, Excel or PowerPoint has open is read all the same, as they read one another program has open.
         var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
-        Span<byte> head = stackalloc byte[8];
-        if (stream.Read(head) < 8 || head[0] != 0xD0 || head[1] != 0xCF)
-        {
-            stream.Position = 0;
+        var head = new byte[Odf.OdfReader.Head];
+        var length = stream.ReadAtLeast(head, head.Length, throwOnEndOfStream: false);
+        stream.Position = 0;
+        if (!(length >= 8 && head[0] == 0xD0 && head[1] == 0xCF) && !Odf.OdfPackage.Might(head.AsSpan(0, length)))
             return new OpcPackage(stream);
+        using (stream)
+        {
+            var bytes = new byte[stream.Length];
+            stream.ReadExactly(bytes);
+            return Open(bytes, password);
         }
-        stream.Dispose();
-        return Decrypted(File.ReadAllBytes(path), password);
     }
 
     /// <summary>
@@ -114,8 +118,13 @@ public sealed class OpcPackage : IDisposable
     /// the package is open.
     /// </summary>
     /// <exception cref="PasswordException">The file needs a password, or the password is wrong.</exception>
-    public static OpcPackage Open(byte[] bytes, string? password = null) =>
-        bytes is [0xD0, 0xCF, _, _, _, _, _, _, ..] ? Decrypted(bytes, password) : new OpcPackage(new MemoryStream(bytes, writable: false)) { origin = bytes };
+    public static OpcPackage Open(byte[] bytes, string? password = null)
+    {
+        if (bytes is [0xD0, 0xCF, _, _, _, _, _, _, ..])
+            return Decrypted(bytes, password);
+        bytes = Odf.OdfReader.Package(bytes, password) ?? bytes;
+        return new OpcPackage(new MemoryStream(bytes, writable: false)) { origin = bytes };
+    }
 
     static OpcPackage Decrypted(byte[] bytes, string? password)
     {

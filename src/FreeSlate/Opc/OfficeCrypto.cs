@@ -174,11 +174,7 @@ public static class OfficeCrypto
                 plain.CopyTo(whole);
                 plain = whole;
             }
-            if (Managed)
-                return ManagedCrypto.EncryptCbc(key, iv, plain);
-            using var aes = Aes.Create();
-            aes.Key = key;
-            return aes.EncryptCbc(plain, iv, PaddingMode.None);
+            return EncryptCbc(key, iv, plain);
         }
         static byte[] Numbers(params ReadOnlySpan<int> values)
         {
@@ -295,6 +291,36 @@ public static class OfficeCrypto
         using var aes = Aes.Create();
         aes.Key = key;
         return aes.DecryptEcb(data, PaddingMode.None);
+    }
+
+    /// <summary>Whole blocks encrypted with AES in ECB mode, without padding.</summary>
+    internal static byte[] EncryptEcb(byte[] key, ReadOnlySpan<byte> data)
+    {
+        if (Managed)
+            return ManagedCrypto.EncryptEcb(key, data);
+        using var aes = Aes.Create();
+        aes.Key = key;
+        return aes.EncryptEcb(data, PaddingMode.None);
+    }
+
+    /// <summary>Whole blocks decrypted with AES in CBC mode, without padding.</summary>
+    internal static byte[] DecryptCbc(byte[] key, byte[] iv, ReadOnlySpan<byte> data)
+    {
+        if (Managed)
+            return ManagedCrypto.DecryptCbc(key, iv, data);
+        using var aes = Aes.Create();
+        aes.Key = key;
+        return aes.DecryptCbc(data, iv, PaddingMode.None);
+    }
+
+    /// <summary>Whole blocks encrypted with AES in CBC mode, without padding.</summary>
+    internal static byte[] EncryptCbc(byte[] key, byte[] iv, ReadOnlySpan<byte> data)
+    {
+        if (Managed)
+            return ManagedCrypto.EncryptCbc(key, iv, data);
+        using var aes = Aes.Create();
+        aes.Key = key;
+        return aes.EncryptCbc(data, iv, PaddingMode.None);
     }
 
     /// <summary>Bytes cut or padded with 0x36 to the given length ([MS-OFFCRYPTO] 2.3.4.11).</summary>

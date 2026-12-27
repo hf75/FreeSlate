@@ -28,6 +28,9 @@ public sealed partial class SlideRenderer(SlideContext slide, SvgPaint paint)
     /// </summary>
     public IReadOnlySet<uint>? Refitting { get; init; }
     public Dictionary<uint, TextFit> Fitted { get; } = [];
+
+    /// <summary>Whether they shrink as LibreOffice's texts do (see TextRenderer.Finely).</summary>
+    public bool RefittingFinely { get; init; }
     TableRenderer Tables => tables ??= new TableRenderer(slide, paint, text);
     TableRenderer? tables;
 
@@ -838,7 +841,7 @@ public sealed partial class SlideRenderer(SlideContext slide, SvgPaint paint)
             // and 3D text and a Word page's drawings leave them in the box.
             text.Grid = textCamera == null && !solidBody && righting.IsIdentity && Math.Abs(textTurn) < 1e-9 ? Grid(slideMatrix) : null;
             var refitted = shapeId != null && uint.TryParse(shapeId, out var refit) && Refitting?.Contains(refit) == true ? refit : (uint?)null;
-            text.Refit = refitted != null;
+            (text.Refit, text.Finely) = (refitted != null, RefittingFinely);
             // A text in a group that is turned over is no more mirrored than one in a shape that is, and it is turned back about
             // the middle of its own room, which goes with the shape (measured in Excel and in PowerPoint with shapes and groups
             // turned over in every way: the text of a homePlate whose point is at the left begins behind the point).

@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Xml;
 using System.Xml.Linq;
+using FreeSlate.Odf;
 
 namespace FreeSlate.Xlsx.Ods;
 
@@ -25,7 +26,7 @@ sealed class OdsSettings
         var settings = new OdsSettings();
         try
         {
-            using var reader = OdsPackage.Reader(bytes);
+            using var reader = OdfPackage.Reader(bytes);
             var root = XDocument.Load(reader).Root;
             if (root == null)
                 return settings;

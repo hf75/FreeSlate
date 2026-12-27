@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Xml.Linq;
+using FreeSlate.Odf;
 using FreeSlate.Opc;
 using FreeSlate.Xlsx.Editing;
 using FreeSlate.Xlsx.Formulas;
@@ -18,7 +19,7 @@ sealed partial class OdsReader
     /// <summary>Opens an OpenDocument spreadsheet as a workbook, with all of it the engine has words for.</summary>
     public static Workbook Open(byte[] bytes, BookFonts fonts, Func<OpcPackage, Workbook> make)
     {
-        using var package = OdsPackage.Open(bytes);
+        using var package = OdfPackage.Open(bytes);
         var reader = new OdsReader(package, fonts);
         try
         {

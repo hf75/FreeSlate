@@ -200,10 +200,13 @@ public sealed partial class ChartRenderer
             if (series.Values[i] == null)
                 continue;
             var sweep = values[i] / total * 360;
+            if (group.Backwards)
+                angle -= sweep;
             var middle = (angle + sweep / 2) * Math.PI / 180;
             var e = Explosion(i);
             (sweep > 0 ? slices : zeros).Add((i, angle, angle + sweep, e * Math.Sin(middle), e * Math.Cos(middle)));
-            angle += sweep;
+            if (!group.Backwards)
+                angle += sweep;
         }
         (double X, double Y, double Z) Rim(double degrees, double y, (double Dx, double Dz) offset) =>
             (Math.Sin(degrees * Math.PI / 180) + offset.Dx, y, Math.Cos(degrees * Math.PI / 180) + offset.Dz);

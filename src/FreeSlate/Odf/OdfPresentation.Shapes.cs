@@ -1,0 +1,739 @@
+using System.Globalization;
+using System.Xml.Linq;
+using FreeSlate.Drawing.Geometry;
+
+namespace FreeSlate.Odf;
+
+/// <summary>The shapes of a page: frames with text, pictures, tables and objects, drawn shapes, lines and connectors, groups.</summary>
+sealed partial class OdfPresentation
+{
+    static string? Said(XElement element, string name) => (string?)element.Attribute(OdfNs.Draw + name);
+
+    static double Length(XElement element, string name, double otherwise = 0) => OdfUnits.Points((string?)element.Attribute(OdfNs.Svg + name)) ?? otherwise;
+
+    /// <summary>The shapes of a page in the order they lie one over the other.</summary>
+    IEnumerable<XElement> Shapes(IEnumerable<XElement> elements, Sheet sheet, XElement? click)
+    {
+        var list = elements.Where(e => e.Name.Namespace == OdfNs.Draw || e.Name.Namespace == OdfNs.Dr3d).ToList();
+        if (list.Any(e => Said(e, "z-index") != null))
+            list = [.. list.OrderBy(e => OdfUnits.Whole(Said(e, "z-index")) ?? 0)];
+        return list.SelectMany(e => Shape(e, sheet, click));
+    }
+
+    IEnumerable<XElement> Shape(XElement shape, Sheet sheet, XElement? click)
+    {
+        if (shape.Name.Namespace == OdfNs.Dr3d)
+            return shape.Name.LocalName == "scene" ? Scene(shape, sheet, click) : [];
+        switch (shape.Name.LocalName)
+        {
+            case "a":
+                return Shapes(shape.Elements(), sheet, (string?)shape.Attribute(OdfNs.XLink + "href") is { Length: > 0 } href ? Click(sheet.Part, href) ?? click : click);
+            case "g":
+                return Group(shape, sheet, click) is { } group ? [group] : [];
+            case "frame":
+                return Frame(shape, sheet, click);
+            case "custom-shape" or "rect" or "ellipse" or "circle" or "polygon" or "polyline" or "path" or "regular-polygon" or "caption":
+                return [Drawn(shape, sheet, click)];
+            case "line":
+                return [Line(shape, sheet, click)];
+            case "connector":
+                return [Connector(shape, sheet, click)];
+            case "measure":
+                return [Measure(shape, sheet, click)];
+            case "control":
+                return Control(shape, sheet, click) is { } control ? [control] : [];
+            case "page-thumbnail":
+                return sheet.Holds?.Invoke("page") is { } holder ? [Thumbnail(sheet, holder, OdfPlace.Of(shape))] : [];
+            default:
+                return [];
+        }
+    }
+
+    HashSet<string>? hiddenLayers;
+
+    bool Hidden(XElement shape)
+    {
+        hiddenLayers ??= [.. (styles.Setting(OdfNs.Draw + "layer-set")?.Elements(OdfNs.Draw + "layer") ?? []).Where(l => Said(l, "display") is "none" or "printer").Select(l => Said(l, "name") ?? "")];
+        return Said(shape, "layer") is { } layer && (hiddenLayers.Contains(layer) || document.ByOffice && layer == "Invisible") || Said(shape, "display") is "none" or "printer";
+    }
+
+    /// <summary>A shape's number, name, description and what a click on it does (p:cNvPr).</summary>
+    XElement Named(XElement shape, Sheet sheet, string usual, XElement? click)
+    {
+        var (first, second) = ((string?)shape.Attribute(OdfNs.Xml + "id"), Said(shape, "id"));
+        var id = (first ?? second) is { } name ? sheet.Numbered(name) : sheet.Next();
+        if (second != null)
+            sheet.Shapes[second] = id;
+        var result = new XElement(P + "cNvPr", new XAttribute("id", id), new XAttribute("name", Said(shape, "name") is { Length: > 0 } own ? own : $"{usual} {id.ToString(CultureInfo.InvariantCulture)}"));
+        if ((string?)shape.Element(OdfNs.Svg + "desc") is { Length: > 0 } description)
+            result.Add(new XAttribute("descr", description));
+        if (Hidden(shape))
+            result.Add(new XAttribute("hidden", 1));
+        if ((string?)shape.Element(OdfNs.Svg + "title") is { Length: > 0 } title)
+            result.Add(new XAttribute("title", title));
+        foreach (var act in shape.Element(OdfNs.Office + "event-listeners")?.Elements(OdfNs.Presentation + "event-listener").Select(l => Act(l, sheet.Part)) ?? [])
+        {
+            if (act != null)
+                click = act;
+        }
+        if (click != null)
+        {
+            var own2 = new XElement(click);
+            own2.Element(A + "extLst")?.Remove();
+            result.Add(own2);
+        }
+        if (LookOf(shape, sheet.Master) is var look && (look[OdfNs.Loext + "decorative"] == "true" || look[OdfNs.Draw + "decorative"] == "true"))
+        {
+            XNamespace adec = "http://schemas.microsoft.com/office/drawing/2017/decorative";
+            result.Add(new XElement(A + "extLst", new XElement(A + "ext", new XAttribute("uri", "{C183D7F6-B498-43B3-948B-1728B52AA6E4}"), new XElement(adec + "decorative", new XAttribute(XNamespace.Xmlns + "adec", adec.NamespaceName), new XAttribute("val", 1)))));
+        }
+        return result;
+    }
+
+    /// <summary>What happens at a click on a shape, in PowerPoint's words.</summary>
+    XElement? Act(XElement listener, string part)
+    {
+        var href = (string?)listener.Attribute(OdfNs.XLink + "href") ?? "";
+        XElement Jump(string to) => new(A + "hlinkClick", new XAttribute(R + "id", ""), new XAttribute("action", "ppaction://hlinkshowjump?jump=" + to));
+        var result = (string?)listener.Attribute(OdfNs.Presentation + "action") switch
+        {
+            "previous-page" => Jump("previousslide"),
+            "next-page" => Jump("nextslide"),
+            "first-page" => Jump("firstslide"),
+            "last-page" => Jump("lastslide"),
+            "last-visited-page" => Jump("lastslideviewed"),
+            "stop" => Jump("endshow"),
+            "show" => href.Length > 0 ? Click(part, href) : null,
+            "execute" when href.Length > 0 => new XElement(A + "hlinkClick", new XAttribute(R + "id", parts.Relate(part, "hyperlink", href, external: true)), new XAttribute("action", "ppaction://program")),
+            "verb" => new XElement(A + "hlinkClick", new XAttribute(R + "id", ""), new XAttribute("action", "ppaction://ole?verb=" + ((string?)listener.Attribute(OdfNs.Presentation + "verb") ?? "0"))),
+            "sound" => new XElement(A + "hlinkClick", new XAttribute(R + "id", ""), new XAttribute("action", "ppaction://noaction")),
+            _ => null,
+        };
+        if (listener.Element(OdfNs.Presentation + "sound") is { } sound && document.Bytes(sound) is { } bytes)
+        {
+            result ??= new XElement(A + "hlinkClick", new XAttribute(R + "id", ""), new XAttribute("action", "ppaction://noaction"));
+            result.AddFirst(new XElement(A + "snd", new XAttribute(R + "embed", parts.Relate(part, "audio", parts.Media(bytes, "audio", "wav", "audio/x-wav"))), new XAttribute("name", Path.GetFileName((string?)sound.Attribute(OdfNs.XLink + "href") ?? "sound.wav"))));
+        }
+        return result;
+    }
+
+    /// <summary>A shape's place, geometry and paint (p:spPr).</summary>
+    /// <param name="held">Whether it is a placeholder: what it does not have, those below it could have.</param>
+    /// <param name="solid">The scene and the body of a shape with a depth, which has no line round its front.</param>
+    XElement Properties(Sheet sheet, OdfLook look, OdfPlace place, XElement geometry, string fill, string stroke, bool held, bool ends = false, (XElement Scene, XElement Solid)? solid = null)
+    {
+        var paint = Paint(sheet);
+        var result = new XElement(P + "spPr", place.Transform(), geometry);
+        var filled = look[OdfNs.Loext + "fill-use-slide-background"] == "true" ? new XElement(A + "grpFill") : paint.Fill(look, place.Width, place.Height, fill);
+        if (filled?.Name.LocalName == "grpFill")
+            filled = Background(sheet.Page, false, "", paint);
+        if (filled != null && (held || filled.Name.LocalName != "noFill"))
+            result.Add(filled);
+        var line = solid != null && filled?.Name.LocalName is not (null or "noFill") ? null : paint.Line(look, stroke, ends);
+        if (line != null && (held || line.Element(A + "noFill") == null))
+            result.Add(line);
+        if (paint.Effects(look) is { } effects)
+            result.Add(effects);
+        if (solid is var (scene, body))
+            result.Add(scene, body);
+        return result;
+    }
+
+    /// <summary>The text of a shape with the way it stands in it (p:txBody).</summary>
+    /// <param name="levels">What the text's placeholder says of its levels; null for a shape that is none.</param>
+    /// <param name="usual">Whether a shape whose look says nothing of it grows with its text: "grow", or "none".</param>
+    XElement Body(XElement shape, Sheet sheet, (XElement Paragraph, XElement Run)[]? levels, string usual, OdfCustomShape? custom = null, (double Left, double Top, double Right, double Bottom) moved = default)
+    {
+        var holder = shape.Element(OdfNs.Draw + "text-box") ?? shape;
+        var look = LookOf(shape, sheet.Master);
+        XAttribute Inset(string name, string side, double otherwise, double more) => new(name, OdfUnits.Emu((OdfUnits.Points(look[OdfNs.Fo + ("padding-" + side)]) ?? otherwise) + more));
+        var mode = look[OdfNs.Loext + "writing-mode"] ?? look[OdfNs.Style + "writing-mode"] ?? (StyleOf(shape, sheet.Master) is { } own ? LookOf(own, "paragraph")[OdfNs.Style + "writing-mode"] : null) ?? styles.Look("paragraph", Said(shape, "text-style-name"), "paragraph", sheet.Master)[OdfNs.Style + "writing-mode"];
+        // Frames of text break their lines whatever is said of it, but those that grow with their text; other shapes as they say. Office asks its own property alone.
+        var frame = shape.Element(OdfNs.Draw + "text-box") != null;
+        var single = document.ByOffice || !frame ? look[OdfNs.Fo + "wrap-option"] == "no-wrap" : look[OdfNs.Draw + "auto-grow-width"] == "true";
+        // How the lines stand in the block is the paragraphs' affair; where the block stands is said by Office's files as the first paragraph's.
+        var centered = !document.ByOffice && look[OdfNs.Draw + "textarea-horizontal-align"] == "center";
+        var warped = custom is { TextPath: true };
+        var body = new XElement(A + "bodyPr",
+            custom != null && Math.Abs(custom.TextTurn % 360) > 0.01 ? new XAttribute("rot", (long)Math.Round(custom.TextTurn * 60000)) : null,
+            new XAttribute("vert", mode switch { "tb-rl" or "tb" => "eaVert", "tb-lr" => "mongolianVert", "sideways-rl" or "tb-rl90" => "vert", "sideways-lr" or "bt-lr" => "vert270", _ => "horz" }),
+            new XAttribute("wrap", single && !warped ? "none" : "square"),
+            Inset("lIns", "left", 7.0866, moved.Left), Inset("tIns", "top", 3.5433, moved.Top), Inset("rIns", "right", 7.0866, moved.Right), Inset("bIns", "bottom", 3.5433, moved.Bottom),
+            new XAttribute("anchor", look[OdfNs.Draw + "textarea-vertical-align"] switch { "middle" => "ctr", "bottom" => "b", "justify" => "just", _ => "t" }), new XAttribute("anchorCtr", centered ? 1 : 0));
+        if (look.Child(OdfNs.Style + "columns") is { } columns && OdfUnits.Whole((string?)columns.Attribute(OdfNs.Fo + "column-count")) is > 1 and var count)
+            body.Add(new XAttribute("numCol", Math.Min(count, 16)), new XAttribute("spcCol", OdfUnits.Emu(OdfUnits.Points((string?)columns.Attribute(OdfNs.Fo + "column-gap")) ?? 0)));
+        if (warped)
+            body.Add(new XElement(A + "prstTxWarp", new XAttribute("prst", custom!.Warp), new XElement(A + "avLst")));
+        var shrinks = look[OdfNs.Style + "shrink-to-fit"] == "true" || look[OdfNs.Draw + "fit-to-size"] == "shrink-to-fit";
+        var tall = look[OdfNs.Draw + "auto-grow-height"] is { } said ? said == "true" : usual == "grow";
+        if (look[OdfNs.Draw + "fit-to-size"] is "true" or "all" && !warped)
+        {
+            // Letters pulled to the size of their box: a warp that bends nothing does the same.
+            body.Add(new XElement(A + "prstTxWarp", new XAttribute("prst", "textPlain"), new XElement(A + "avLst")));
+            shrinks = false;
+        }
+        var scale = OdfUnits.Percent((string?)shape.Attribute(OdfNs.Loext + "fit-to-size-font-scale") ?? look[OdfNs.Loext + "fit-to-size-font-scale"] ?? look[OdfNs.Draw + "fit-to-size-font-scale"]);
+        body.Add(shrinks ? new XElement(A + "normAutofit", scale is < 0.9995 and > 0.01 ? new XAttribute("fontScale", (long)Math.Round(scale.Value * 100000)) : null) : new XElement(A + (tall && !warped ? "spAutoFit" : "noAutofit")));
+        var solid = custom?.Solid(look);
+        if (warped && solid is var (scene, depth))
+            body.Add(scene, depth);
+
+        var ground = OwnGround(look) ?? sheet.Ground;
+        var place = new TextPlace
+        {
+            Part = sheet.Part, Master = sheet.Master, Below = Below(shape, sheet.Master, sheet.Family), List = ListOf(shape, sheet.Master), Ground = ground, Page = sheet.Number, Field = sheet.Field,
+            Known = level => (levels ?? common)[Math.Clamp(level, 0, 8)],
+        };
+        var paragraphs = text.Paragraphs(holder, place);
+        if (warped)
+        {
+            // The letters are painted as the shape: with its filling and line.
+            var paint = Paint(sheet);
+            foreach (var run in paragraphs.Descendants().Where(r => r.Name == A + "rPr" || r.Name == A + "endParaRPr").ToList())
+            {
+                run.Elements(A + "solidFill").Remove();
+                run.Elements(A + "ln").Remove();
+                run.AddFirst(solid == null ? paint.Line(look, "solid", ends: false) : null, paint.Fill(look, 100, 100, "solid"));
+                run.SetAttributeValue("kern", null);
+            }
+        }
+        // Paragraphs that effects call by their names.
+        var at = 0;
+        foreach (var paragraph in holder.Descendants(OdfNs.Text + "p").Concat(holder.Descendants(OdfNs.Text + "h")))
+        {
+            if (((string?)paragraph.Attribute(OdfNs.Xml + "id") ?? (string?)paragraph.Attribute(OdfNs.Text + "id")) is { } id)
+                sheet.Paragraphs[id] = (0, at);
+            at++;
+        }
+        return new XElement(P + "txBody", body, new XElement(A + "lstStyle"), paragraphs);
+    }
+
+    /// <summary>The color a shape's own filling puts behind its text; null for none, or one that is seen through.</summary>
+    string? OwnGround(OdfLook look)
+    {
+        switch (look[OdfNs.Draw + "fill"])
+        {
+            case "solid":
+                return OdfUnits.Percent(look[OdfNs.Draw + "opacity"]) is < 0.5 ? null : OdfUnits.Color(look[OdfNs.Draw + "fill-color"]);
+            case "gradient":
+                return Mean(new OdfPaint(document, _ => null).Fill(look, 100, 100));
+            default:
+                return null;
+        }
+    }
+
+    /// <summary>Whether a shape says any text.</summary>
+    static bool Speaks(XElement shape) => shape.Descendants(OdfNs.Text + "p").Any(p => p.Value.Length > 0 || p.HasElements);
+
+    /// <summary>Remembers which shape a text's named paragraphs stand in.</summary>
+    static XElement Known(XElement shape, Sheet sheet)
+    {
+        if ((uint?)shape.Descendants(P + "cNvPr").FirstOrDefault()?.Attribute("id") is { } id)
+        {
+            foreach (var (name, place) in sheet.Paragraphs.ToList())
+            {
+                if (place.Shape == 0)
+                    sheet.Paragraphs[name] = (id, place.Paragraph);
+            }
+        }
+        return shape;
+    }
+
+    IEnumerable<XElement> Frame(XElement frame, Sheet sheet, XElement? click)
+    {
+        var content = frame.Elements().FirstOrDefault(e => (e.Name.Namespace == OdfNs.Draw || e.Name.Namespace == OdfNs.Table) && e.Name.LocalName is "text-box" or "image" or "object" or "object-ole" or "table" or "plugin" or "floating-frame" or "applet");
+        var kind = (string?)frame.Attribute(OdfNs.Presentation + "class");
+        var holder = kind != null ? sheet.Holds?.Invoke(kind) : null;
+        if (content == null || content.Name.LocalName == "text-box")
+        {
+            yield return Boxed(frame, sheet, click, holder);
+            yield break;
+        }
+        // An empty place for a picture or chart is a placeholder that waits for one.
+        if ((string?)frame.Attribute(OdfNs.Presentation + "placeholder") == "true")
+        {
+            if (holder != null)
+                yield return Boxed(new XElement(frame.Name, frame.Attributes(), new XElement(OdfNs.Draw + "text-box")), sheet, click, holder);
+            yield break;
+        }
+        var held = holder != null ? Held(holder) : null;
+        switch (content.Name.LocalName)
+        {
+            case "table":
+                yield return Table(frame, content, sheet, click, held);
+                break;
+            case "object" or "object-ole":
+                foreach (var shape in Object(frame, content, sheet, click, held))
+                    yield return shape;
+                break;
+            case "plugin":
+                yield return Media(frame, content, sheet, click, held);
+                break;
+            default:
+                if (Picture(frame, sheet, click, held) is { } picture)
+                    yield return picture;
+                break;
+        }
+    }
+
+    /// <summary>A frame of text.</summary>
+    XElement Boxed(XElement frame, Sheet sheet, XElement? click, Holder? holder)
+    {
+        var look = LookOf(frame, sheet.Master);
+        var place = OdfPlace.Of(frame);
+        var least = OdfUnits.Points(look[OdfNs.Fo + "min-height"]) ?? 0;
+        if (place.Height <= 0 && least > 0)
+            place = place with { Height = least };
+        var radius = OdfUnits.Points((string?)frame.Element(OdfNs.Draw + "text-box")?.Attribute(OdfNs.Draw + "corner-radius") ?? Said(frame, "corner-radius") ?? look[OdfNs.Draw + "corner-radius"]) ?? 0;
+        var geometry = radius > 0 && Math.Min(place.Width, place.Height) > 0 ? Preset("roundRect", ("adj", (long)Math.Clamp(radius * 100000 / Math.Min(place.Width, place.Height), 0, 50000))) : Preset("rect");
+        var properties = Properties(sheet, look, place, geometry, "none", "none", holder != null);
+        // A placeholder where its layout has it needs no place of its own.
+        if (holder != null && !sheet.Masters && holder.Place is { } usual && Near(usual, place))
+        {
+            properties.Element(A + "xfrm")!.Remove();
+            properties.Element(A + "prstGeom")!.Remove();
+        }
+        var body = Body(frame, sheet, holder?.Levels, "grow");
+        if (sheet.Masters && holder?.Levels is { } levels)
+            body.Element(A + "lstStyle")!.ReplaceWith(ListStyle(levels, BelowMaster(sheet, holder)));
+        return Known(new XElement(P + "sp",
+            new XElement(P + "nvSpPr", Named(frame, sheet, holder?.Type switch { null => "TextBox", "title" or "ctrTitle" => "Title", "subTitle" => "Subtitle", "dt" => "Date Placeholder", "ftr" => "Footer Placeholder", "sldNum" => "Slide Number Placeholder", _ => "Text Placeholder" }, click),
+                new XElement(P + "cNvSpPr", holder == null ? new XAttribute("txBox", 1) : null, holder != null ? new XElement(A + "spLocks", new XAttribute("noGrp", 1)) : null), new XElement(P + "nvPr", holder != null ? Held(holder) : null)),
+            properties, body), sheet);
+    }
+
+    static bool Near(OdfPlace a, OdfPlace b) => Math.Abs(a.X - b.X) < 0.05 && Math.Abs(a.Y - b.Y) < 0.05 && Math.Abs(a.Width - b.Width) < 0.05 && Math.Abs(a.Height - b.Height) < 0.05 && a.Turn == b.Turn && a.FlipH == b.FlipH && a.FlipV == b.FlipV;
+
+    /// <summary>What a placeholder of a master or layout stands on: the master's text styles, or its placeholder of the same kind.</summary>
+    (XElement Paragraph, XElement Run)[]? BelowMaster(Sheet sheet, Holder holder)
+    {
+        var master = masters.FirstOrDefault(m => m.Part == sheet.Part || m.Layouts.Any(l => l.Part == sheet.Part));
+        if (master == null)
+            return holder.Type == "body" ? holder.Levels : common;
+        var type = holder.Type switch { "title" or "ctrTitle" => "title", "dt" or "ftr" or "sldNum" => holder.Type, _ => "body" };
+        var known = master.Holders.FirstOrDefault(h => h.Type == type);
+        return master.Part == sheet.Part && type is "dt" or "ftr" or "sldNum" ? common : known?.Levels ?? common;
+    }
+
+    static XElement Preset(string name, params (string Name, long Value)[] values) => new(A + "prstGeom", new XAttribute("prst", name),
+        new XElement(A + "avLst", values.Select(v => new XElement(A + "gd", new XAttribute("name", v.Name), new XAttribute("fmla", "val " + v.Value.ToString(CultureInfo.InvariantCulture))))));
+
+    /// <summary>A drawn shape: a named one, a custom one, or a path.</summary>
+    XElement Drawn(XElement shape, Sheet sheet, XElement? click)
+    {
+        var look = LookOf(shape, sheet.Master);
+        var place = OdfPlace.Of(shape);
+        var (fill, stroke) = ("solid", "solid");
+        var (geometry, name, ends) = (Preset("rect"), "Rectangle", false);
+        OdfCustomShape? custom = null;
+        var moved = default((double Left, double Top, double Right, double Bottom));
+        switch (shape.Name.LocalName)
+        {
+            case "custom-shape":
+                name = "Shape";
+                if (shape.Element(OdfNs.Draw + "enhanced-geometry") is { } enhanced)
+                {
+                    custom = new OdfCustomShape(enhanced, place.Width, place.Height);
+                    // The mirrors come after the turn, in DrawingML before it: a shape mirrored once turns the other way round there.
+                    if (custom.FlipH != custom.FlipV)
+                        place = place with { Turn = (360 - place.Turn) % 360 };
+                    place = place with { FlipH = place.FlipH != custom.FlipH, FlipV = place.FlipV != custom.FlipV };
+                    ends = true;
+                    if (!custom.TextPath)
+                    {
+                        geometry = custom.Drawn();
+                        if ((string?)geometry.Attribute("prst") != null)
+                            moved = Moved(geometry, custom.TextBox(), place);
+                    }
+                }
+                break;
+            case "rect":
+                var radius = OdfUnits.Points(Said(shape, "corner-radius") ?? (string?)shape.Attribute(OdfNs.Svg + "rx") ?? look[OdfNs.Draw + "corner-radius"]) ?? 0;
+                if (radius > 0 && Math.Min(place.Width, place.Height) is > 0 and var side)
+                {
+                    geometry = Preset("roundRect", ("adj", (long)Math.Clamp(radius * 100000 / side, 0, 50000)));
+                    moved = Moved(geometry, null, place);
+                }
+                break;
+            case "ellipse" or "circle":
+                name = "Ellipse";
+                if (place.Width <= 0 && (OdfUnits.Points((string?)shape.Attribute(OdfNs.Svg + "r")) ?? OdfUnits.Points((string?)shape.Attribute(OdfNs.Svg + "rx"))) is { } rx)
+                {
+                    var ry = OdfUnits.Points((string?)shape.Attribute(OdfNs.Svg + "ry")) ?? rx;
+                    place = new OdfPlace(Length(shape, "cx") - rx, Length(shape, "cy") - ry, 2 * rx, 2 * ry);
+                }
+                geometry = Round(shape, place, ref fill);
+                moved = Moved(geometry, null, place);
+                break;
+            case "regular-polygon":
+                name = "Polygon";
+                geometry = Regular(shape, place);
+                break;
+            case "caption":
+                name = "Callout";
+                var (tipX, tipY) = (OdfUnits.Points(Said(shape, "caption-point-x")) ?? 0, OdfUnits.Points(Said(shape, "caption-point-y")) ?? 0);
+                if (place is { Width: > 0, Height: > 0 })
+                {
+                    // The line begins at the side of the box next to its tip.
+                    var fromX = tipX < 0 ? 0 : tipX > place.Width ? place.Width : place.Width / 2;
+                    var fromY = tipX >= 0 && tipX <= place.Width ? tipY < 0 ? 0 : place.Height : place.Height / 2;
+                    long Share(double value, double whole) => (long)Math.Round(value * 100000 / whole);
+                    geometry = Preset("borderCallout1", ("adj1", Share(fromY, place.Height)), ("adj2", Share(fromX, place.Width)), ("adj3", Share(tipY, place.Height)), ("adj4", Share(tipX, place.Width)));
+                }
+                break;
+            default:
+                name = "Freeform";
+                (geometry, ends) = Outlined(shape, place, ref fill);
+                break;
+        }
+        var properties = custom is { TextPath: true } ? Properties(sheet, Bare(look), place, geometry, fill, stroke, held: false, ends) : Properties(sheet, look, place, geometry, fill, stroke, held: false, ends, custom?.Solid(look));
+        var (kind, held) = ((string?)shape.Attribute(OdfNs.Presentation + "class"), (Holder?)null);
+        if (kind != null)
+            held = sheet.Holds?.Invoke(kind);
+        return Known(new XElement(P + "sp",
+            new XElement(P + "nvSpPr", Named(shape, sheet, name, click), new XElement(P + "cNvSpPr"), new XElement(P + "nvPr", held != null ? Held(held) : null)),
+            properties, Body(shape, sheet, held?.Levels, "none", custom, moved)), sheet);
+    }
+
+    static readonly XElement Nothing = new(OdfNs.Style + "graphic-properties", new XAttribute(OdfNs.Draw + "fill", "none"), new XAttribute(OdfNs.Draw + "stroke", "none"));
+
+    static OdfLook Bare(OdfLook look) => look.With(Nothing);
+
+    /// <summary>How far the text's box of DrawingML's preset stands off the one the file means, which the insets make up for.</summary>
+    static (double Left, double Top, double Right, double Bottom) Moved(XElement geometry, (double Left, double Top, double Right, double Bottom)? wanted, OdfPlace place)
+    {
+        if (place.Width <= 0 || place.Height <= 0 || PresetGeometries.Get((string?)geometry.Attribute("prst") ?? "") is not { } preset)
+            return default;
+        var values = geometry.Element(A + "avLst")?.Elements(A + "gd").Select(g => new Guide((string)g.Attribute("name")!, (string)g.Attribute("fmla")!));
+        var drawn = GeometryEvaluator.Evaluate(preset, OdfUnits.Emu(place.Width), OdfUnits.Emu(place.Height), values);
+        var (left, top, right, bottom) = wanted ?? (0, 0, place.Width, place.Height);
+        double Off(double meant, double pixels) => Math.Abs(meant - pixels * 0.75) < 0.75 ? 0 : meant - pixels * 0.75;
+        return (Off(left, drawn.TextLeft), Off(top, drawn.TextTop), -Off(right, drawn.TextRight), -Off(bottom, drawn.TextBottom));
+    }
+
+    /// <summary>An ellipse, or the piece of one between two angles: a sector, a segment or an arc.</summary>
+    static XElement Round(XElement shape, OdfPlace place, ref string fill)
+    {
+        var kind = Said(shape, "kind") ?? "full";
+        var (start, end) = (OdfUnits.Degrees(Said(shape, "start-angle"), 1), OdfUnits.Degrees(Said(shape, "end-angle"), 1));
+        if (kind == "full" || start == null && end == null)
+            return Preset("ellipse");
+        var (from, to) = (start ?? 0, end ?? 0);
+        var sweep = ((to - from) % 360 + 360) % 360;
+        if (sweep == 0)
+            sweep = 360;
+        var path = new OdfPath();
+        var (rx, ry) = (place.Width / 2, place.Height / 2);
+        path.Arc(rx, ry, rx, ry, -from * Math.PI / 180, -sweep * Math.PI / 180, move: true);
+        if (kind == "section")
+            path.Line(rx, ry);
+        if (kind is "section" or "cut")
+            path.Close();
+        else
+        {
+            path.Current.NoFill = true;
+            fill = "none";
+        }
+        return path.Custom(place.Width, place.Height, (x, y) => (x, y));
+    }
+
+    static XElement Regular(XElement shape, OdfPlace place)
+    {
+        var corners = Math.Clamp(OdfUnits.Whole(Said(shape, "corners")) ?? 3, 3, 1000);
+        var sharp = Said(shape, "concave") == "true" ? 1 - Math.Clamp(OdfUnits.Percent(Said(shape, "sharpness")) ?? 0.5, 0, 1) : 1;
+        var points = Said(shape, "concave") == "true" ? corners * 2 : corners;
+        var path = new OdfPath();
+        for (var i = 0; i < points; i++)
+        {
+            var angle = i * 2 * Math.PI / points;
+            var radius = i % 2 == 1 && points != corners ? sharp : 1;
+            var (x, y) = (place.Width / 2 * (1 + radius * Math.Sin(angle)), place.Height / 2 * (1 - radius * Math.Cos(angle)));
+            if (i == 0)
+                path.Move(x, y);
+            else
+                path.Line(x, y);
+        }
+        path.Close();
+        return path.Custom(place.Width, place.Height, (x, y) => (x, y));
+    }
+
+    /// <summary>A polygon, polyline or path in the coordinates of its view box.</summary>
+    static (XElement Geometry, bool Open) Outlined(XElement shape, OdfPlace place, ref string fill)
+    {
+        OdfPath path;
+        if (shape.Name.LocalName == "path")
+            path = OdfPath.Svg((string?)shape.Attribute(OdfNs.Svg + "d") ?? "");
+        else
+        {
+            path = new OdfPath();
+            var points = OdfPath.Points(Said(shape, "points"));
+            for (var i = 0; i < points.Count; i++)
+            {
+                if (i == 0)
+                    path.Move(points[i].X, points[i].Y);
+                else
+                    path.Line(points[i].X, points[i].Y);
+            }
+            if (shape.Name.LocalName == "polygon")
+                path.Close();
+        }
+        var open = path.Parts.All(p => p.Steps.All(s => s.Step != OdfPath.Step.Close));
+        if (open)
+        {
+            foreach (var part in path.Parts)
+                part.NoFill = true;
+            fill = "none";
+        }
+        if (path.Parts.All(p => p.Steps.Count == 0))
+            return (Preset("rect"), false);
+        var box = ((string?)shape.Attribute(OdfNs.Svg + "viewBox") ?? "").Split([' ', ','], StringSplitOptions.RemoveEmptyEntries).Select(b => OdfUnits.Number(b) ?? 0).ToArray();
+        if (box.Length != 4 || box[2] <= 0 && box[3] <= 0)
+            box = path.Bounds() is var (l, t, r, b) ? [l, t, r - l, b - t] : [0, 0, 1, 1];
+        var (x, y) = (box[2] > 0 ? place.Width / box[2] : 1, box[3] > 0 ? place.Height / box[3] : 1);
+        return (path.Custom(place.Width, place.Height, (px, py) => ((px - box[0]) * x, (py - box[1]) * y)), open);
+    }
+
+    /// <summary>The place of a line between two points: from its start to its end, mirrored where it runs the other way.</summary>
+    static OdfPlace Between(double x1, double y1, double x2, double y2) => new(Math.Min(x1, x2), Math.Min(y1, y2), Math.Abs(x2 - x1), Math.Abs(y2 - y1), 0, x2 < x1, y2 < y1);
+
+    XElement Line(XElement line, Sheet sheet, XElement? click)
+    {
+        var look = LookOf(line, sheet.Master);
+        var (x1, y1, x2, y2) = (Length(line, "x1"), Length(line, "y1"), Length(line, "x2"), Length(line, "y2"));
+        if ((string?)line.Attribute(OdfNs.Draw + "transform") is { Length: > 0 } transform)
+        {
+            var matrix = OdfMatrix.Parse(transform);
+            ((x1, y1), (x2, y2)) = (matrix.Apply(x1, y1), matrix.Apply(x2, y2));
+        }
+        var place = Between(x1, y1, x2, y2);
+        if (Speaks(line))
+        {
+            return Known(new XElement(P + "sp", new XElement(P + "nvSpPr", Named(line, sheet, "Line", click), new XElement(P + "cNvSpPr"), new XElement(P + "nvPr")),
+                Properties(sheet, look, place, Preset("line"), "none", "solid", false, ends: true), Body(line, sheet, null, "none")), sheet);
+        }
+        return new XElement(P + "cxnSp", new XElement(P + "nvCxnSpPr", Named(line, sheet, "Line", click), new XElement(P + "cNvCxnSpPr"), new XElement(P + "nvPr")),
+            Properties(sheet, Unfilled(look), place, Preset("line"), "none", "solid", false, ends: true));
+    }
+
+    static readonly XElement Empties = new(OdfNs.Style + "graphic-properties", new XAttribute(OdfNs.Draw + "fill", "none"));
+
+    static OdfLook Unfilled(OdfLook look) => look.With(Empties);
+
+    /// <summary>A dimension line: the line beside what it measures, its two guides, and the length written on it.</summary>
+    XElement Measure(XElement measure, Sheet sheet, XElement? click)
+    {
+        var look = LookOf(measure, sheet.Master);
+        var (x1, y1, x2, y2) = (Length(measure, "x1"), Length(measure, "y1"), Length(measure, "x2"), Length(measure, "y2"));
+        var length = Math.Sqrt((x2 - x1) * (x2 - x1) + (y2 - y1) * (y2 - y1));
+        var (ux, uy) = length > 0 ? ((x2 - x1) / length, (y2 - y1) / length) : (1, 0);
+        double Told(string name, double otherwise) => OdfUnits.Points(look[OdfNs.Draw + name]) ?? otherwise;
+        var (off, over, gap) = (Told("line-distance", 14.17), Told("guide-overhang", 7.09), Told("guide-distance", 2.83));
+        if (look[OdfNs.Draw + "placing"] == "below")
+            (off, over, gap) = (-off, -over, -gap);
+        // Beside the line on its left hand, seen from its start.
+        var (nx, ny) = (uy, -ux);
+        (double X, double Y) At(double x, double y, double way) => (x + nx * way, y + ny * way);
+        var plain = Unfilled(look);
+        XElement Stroke((double X, double Y) a, (double X, double Y) b, bool ends) => new(P + "cxnSp",
+            new XElement(P + "nvCxnSpPr", new XElement(P + "cNvPr", new XAttribute("id", sheet.Next()), new XAttribute("name", "Line")), new XElement(P + "cNvCxnSpPr"), new XElement(P + "nvPr")),
+            Properties(sheet, plain, Between(a.X, a.Y, b.X, b.Y), Preset("line"), "none", "solid", false, ends));
+        var names = Named(measure, sheet, "Dimension Line", click);
+        var (from, to) = (At(x1, y1, off), At(x2, y2, off));
+        var shapes = new List<XElement> { Stroke(from, to, true), Stroke(At(x1, y1, gap + Told("start-guide", 0)), At(x1, y1, off + over), false), Stroke(At(x2, y2, gap + Told("end-guide", 0)), At(x2, y2, off + over), false) };
+        var unit = look[OdfNs.Draw + "unit"] ?? "cm";
+        var (size, digits) = (unit switch { "mm" => 25.4 / 72, "m" => 0.0254 / 72, "km" => 0.0000254 / 72, "pt" => 1.0, "pc" => 1 / 12.0, "inch" or "in" => 1 / 72.0, "ft" => 1 / 864.0, "mi" => 1 / 864.0 / 5280, _ => 2.54 / 72 }, Math.Clamp(OdfUnits.Whole(look[OdfNs.Draw + "decimal-places"]) ?? 2, 0, 10));
+        var said = Math.Round(length * size, digits).ToString("F" + digits.ToString(CultureInfo.InvariantCulture), CultureInfo.InvariantCulture) + (look[OdfNs.Draw + "show-unit"] == "false" ? "" : unit is "automatic" ? "cm" : unit);
+        if (measure.Elements(OdfNs.Text + "p").FirstOrDefault() is { } own)
+        {
+            // The measure stands as a field in the text, which holds it as it was.
+            if (own.Value.Trim().Length > 0)
+                said = own.Value.Trim();
+            var turn = Math.Atan2(uy, ux) * 180 / Math.PI;
+            if (turn is > 90 or <= -90)
+                turn += 180;
+            var letters = Below(measure, sheet.Master, "")(0).Text;
+            var high = (OdfUnits.Points(letters[OdfNs.Fo + "font-size"]) ?? 18) * 1.3;
+            var (mx, my) = At((x1 + x2) / 2, (y1 + y2) / 2, off + high / 2);
+            shapes.Add(new XElement(P + "sp", new XElement(P + "nvSpPr", new XElement(P + "cNvPr", new XAttribute("id", sheet.Next()), new XAttribute("name", "Dimension")), new XElement(P + "cNvSpPr", new XAttribute("txBox", 1)), new XElement(P + "nvPr")),
+                new XElement(P + "spPr", new OdfPlace(mx - length / 2, my - high / 2, Math.Max(length, 1), high, (turn + 360) % 360).Transform(), Preset("rect")),
+                new XElement(P + "txBody", new XElement(A + "bodyPr", new XAttribute("wrap", "none"), new XAttribute("lIns", 0), new XAttribute("tIns", 0), new XAttribute("rIns", 0), new XAttribute("bIns", 0), new XAttribute("anchor", "b"), new XAttribute("anchorCtr", 1)),
+                    new XElement(A + "lstStyle"), new XElement(A + "p", new XElement(A + "pPr", new XAttribute("algn", "ctr")), new XElement(A + "r", OdfText.Less(text.Run(A + "rPr", letters, sheet.Ground), common[0].Run), new XElement(A + "t", said))))));
+        }
+        return Grouped(names, shapes);
+    }
+
+    XElement? Group(XElement group, Sheet sheet, XElement? click)
+    {
+        var names = Named(group, sheet, "Group", click);
+        var shapes = Shapes(group.Elements(), sheet, null).ToList();
+        return shapes.Count == 0 ? null : Grouped(names, shapes);
+    }
+
+    /// <summary>Shapes as one group, whose box is the one around them.</summary>
+    static XElement Grouped(XElement names, List<XElement> shapes)
+    {
+        var (left, top, right, bottom) = (double.MaxValue, double.MaxValue, double.MinValue, double.MinValue);
+        foreach (var shape in shapes)
+        {
+            if (((shape.Element(P + "spPr") ?? shape.Element(P + "grpSpPr"))?.Element(A + "xfrm") ?? shape.Element(P + "xfrm")) is not { } transform)
+                continue;
+            double Number(string element, string name) => (double?)transform.Element(A + element)?.Attribute(name) ?? 0;
+            var place = new OdfPlace(Number("off", "x"), Number("off", "y"), Number("ext", "cx"), Number("ext", "cy"), ((double?)transform.Attribute("rot") ?? 0) / 60000);
+            var (l, t, r, b) = place.Bounds;
+            (left, top, right, bottom) = (Math.Min(left, l), Math.Min(top, t), Math.Max(right, r), Math.Max(bottom, b));
+        }
+        if (left > right)
+            (left, top, right, bottom) = (0, 0, 0, 0);
+        XElement Pair(string name, string x, string y, double a, double b) => new(A + name, new XAttribute(x, (long)Math.Round(a)), new XAttribute(y, (long)Math.Round(b)));
+        return new XElement(P + "grpSp", new XElement(P + "nvGrpSpPr", names, new XElement(P + "cNvGrpSpPr"), new XElement(P + "nvPr")),
+            new XElement(P + "grpSpPr", new XElement(A + "xfrm", Pair("off", "x", "y", left, top), Pair("ext", "cx", "cy", right - left, bottom - top), Pair("chOff", "x", "y", left, top), Pair("chExt", "cx", "cy", right - left, bottom - top))), shapes);
+    }
+
+    /// <summary>The picture of a frame: the first of its images Office shows, a drawing with the plain picture beside it as its stand-in.</summary>
+    XElement? Picture(XElement frame, Sheet sheet, XElement? click, XElement? held, XElement? media = null, OdfPlace? where = null)
+    {
+        var place = where ?? OdfPlace.Of(frame);
+        var look = LookOf(frame, sheet.Master);
+        if (look[OdfNs.Style + "mirror"] is { } mirror)
+        {
+            if (mirror.Contains("horizontal", StringComparison.Ordinal))
+                place = place with { FlipH = !place.FlipH };
+            if (mirror.Contains("vertical", StringComparison.Ordinal))
+                place = place with { FlipV = !place.FlipV };
+        }
+        var (id, vector, bytes) = Image(frame, sheet);
+        if (id == null && media != null)
+            id = parts.Picture(sheet.Part, Poster(media.Elements().Any(e => e.Name.LocalName == "audioFile")));
+        if (id == null && media == null)
+            return Speaks(frame) || click != null ? Drawn(new XElement(OdfNs.Draw + "rect", frame.Attributes(), frame.Elements().Where(e => e.Name.Namespace == OdfNs.Text), frame.Elements(OdfNs.Draw + "image").Elements(OdfNs.Text + "p")), sheet, click) : null;
+        var blip = new XElement(A + "blip", id != null ? new XAttribute(R + "embed", id) : null, OdfPaint.Tones(look));
+        if (vector != null)
+            blip.Add(OdfPictures.Vector(vector));
+        if (media == null && held == null && Speaks(frame))
+        {
+            // A picture with a text over it: a shape that is filled with the picture.
+            var written = Drawn(new XElement(OdfNs.Draw + "rect", frame.Attributes(), frame.Elements().Where(e => e.Name.Namespace != OdfNs.Draw), frame.Elements(OdfNs.Draw + "image").Elements(OdfNs.Text + "p")), sheet, click);
+            var properties = written.Element(P + "spPr")!;
+            properties.Elements().Where(e => e.Name.LocalName is "solidFill" or "gradFill" or "pattFill" or "blipFill" or "noFill").Remove();
+            properties.Element(A + "prstGeom")!.AddAfterSelf(new XElement(A + "blipFill", new XAttribute("rotWithShape", 1), blip, bytes != null ? OdfPaint.Clip(look, bytes) : null, new XElement(A + "stretch", new XElement(A + "fillRect"))));
+            return written;
+        }
+        var paint = Paint(sheet);
+        var line = paint.Line(look, "none", ends: false);
+        var fill = paint.Fill(look, place.Width, place.Height);
+        return new XElement(P + "pic", new XElement(P + "nvPicPr", Named(frame, sheet, "Picture", click), new XElement(P + "cNvPicPr", new XElement(A + "picLocks", new XAttribute("noChangeAspect", 1))), new XElement(P + "nvPr", held, media)),
+            new XElement(P + "blipFill", blip, bytes != null ? OdfPaint.Clip(look, bytes) : null, new XElement(A + "stretch", new XElement(A + "fillRect"))),
+            new XElement(P + "spPr", place.Transform(), Preset("rect"), fill?.Name.LocalName == "noFill" ? null : fill, line?.Element(A + "noFill") != null ? null : line, paint.Effects(look)));
+    }
+
+    /// <summary>The relationships of a frame's picture: the plain picture's and the drawing's (SVG), and the bytes of the one shown.</summary>
+    (string? Id, string? Vector, byte[]? Bytes) Image(XElement frame, Sheet sheet)
+    {
+        string? id = null, vector = null;
+        byte[]? shown = null;
+        foreach (var image in frame.Elements(OdfNs.Draw + "image"))
+        {
+            if (document.Bytes(image) is not { Length: > 0 } bytes)
+                continue;
+            bytes = OdfPictures.Shown(bytes);
+            var (ending, _) = OfficeParts.Kind(bytes);
+            if (ending == "svg" && vector == null)
+            {
+                vector = parts.Picture(sheet.Part, bytes);
+                shown ??= bytes;
+            }
+            else if (ending != null && ending != "svg" && id == null)
+            {
+                id = parts.Picture(sheet.Part, bytes);
+                shown ??= bytes;
+            }
+        }
+        // A drawing alone is its own stand-in.
+        return (id ?? vector, vector, shown);
+    }
+
+    /// <summary>A film or sound, with the picture it shows before it runs.</summary>
+    XElement Media(XElement frame, XElement plugin, Sheet sheet, XElement? click, XElement? held)
+    {
+        var type = Said(plugin, "mime-type") ?? "";
+        var href = (string?)plugin.Attribute(OdfNs.XLink + "href") ?? "";
+        var ending = Path.GetExtension(href).TrimStart('.').ToLowerInvariant();
+        var sound = type.StartsWith("audio/", StringComparison.Ordinal) || ending is "mp3" or "wav" or "ogg" or "wma" or "m4a" or "aac" or "flac" or "mid" or "au" or "aiff";
+        XElement? media = null;
+        if (document.Bytes(plugin) is { } bytes)
+        {
+            if (!type.Contains('/', StringComparison.Ordinal) || type.StartsWith("application/", StringComparison.Ordinal))
+                type = (sound ? "audio/" : "video/") + (ending switch { "mp3" => "mpeg", "avi" => "avi", "wmv" => "x-ms-wmv", "mov" => "quicktime", "" => "mp4", _ => ending });
+            var part = parts.Media(bytes, "media", ending.Length is > 0 and < 6 ? ending : sound ? "mp3" : "mp4", type);
+            var link = parts.Relate(sheet.Part, sound ? "audio" : "video", part);
+            var embed = parts.Relate(sheet.Part, "http://schemas.microsoft.com/office/2007/relationships/media", part);
+            XNamespace p14 = "http://schemas.microsoft.com/office/powerpoint/2010/main";
+            media = new XElement(P + "media", new XElement(A + (sound ? "audioFile" : "videoFile"), new XAttribute(R + "link", link)),
+                new XElement(P + "extLst", new XElement(P + "ext", new XAttribute("uri", "{DAA4B4D4-6D71-4841-9C94-3DE7FCFB9230}"), new XElement(p14 + "media", new XAttribute(XNamespace.Xmlns + "p14", p14.NamespaceName), new XAttribute(R + "embed", embed)))));
+        }
+        else if (Uri.TryCreate(href, UriKind.Absolute, out _))
+            media = new XElement(P + "media", new XElement(A + (sound ? "audioFile" : "videoFile"), new XAttribute(R + "link", parts.Relate(sheet.Part, sound ? "audio" : "video", href, external: true))));
+        var picture = Picture(frame, sheet, click ?? (media != null ? new XElement(A + "hlinkClick", new XAttribute(R + "id", ""), new XAttribute("action", "ppaction://media")) : null), held, media)
+            ?? Boxed(new XElement(frame.Name, frame.Attributes()), sheet, click, null);
+        // What stands for the two in the picture's own properties.
+        foreach (var wrapper in picture.Descendants(P + "media").ToList())
+            wrapper.ReplaceWith(wrapper.Nodes());
+        return picture;
+    }
+
+    /// <summary>
+    /// What stands for a film or sound that brings no picture: a dark screen with the sign to start it, or a loudspeaker.
+    /// </summary>
+    static byte[] Poster(bool sound)
+    {
+        var (width, height) = sound ? (240, 240) : (320, 180);
+        var pixels = new byte[width * height * 4];
+        // Four by four points in each pixel, for smooth edges.
+        for (var y = 0; y < height; y++)
+        {
+            for (var x = 0; x < width; x++)
+            {
+                var hit = 0;
+                for (var i = 0; i < 16; i++)
+                {
+                    var (px, py) = ((x + (i % 4 + 0.5) / 4 - width / 2.0) / 60, (y + (i / 4 + 0.5) / 4 - height / 2.0) / 60);
+                    hit += (sound ? Speaker(px, py) : px > -0.45 && Math.Abs(py) < (0.75 - px) / 2) ? 1 : 0;
+                }
+                var at = (y * width + x) * 4;
+                byte Mixed(int ground, int sign) => (byte)(ground + (sign - ground) * hit / 16);
+                (pixels[at], pixels[at + 1], pixels[at + 2], pixels[at + 3]) = sound ? ((byte)0x59, (byte)0x59, (byte)0x59, (byte)(hit * 255 / 16)) : (Mixed(0x1F, 0xE6), Mixed(0x1F, 0xE6), Mixed(0x1F, 0xE6), (byte)255);
+            }
+        }
+        return Metafiles.Png.Encode(width, height, pixels);
+
+        static bool Speaker(double x, double y)
+        {
+            // Its body and cone, and two waves before it.
+            if (x is > -1.4 and < -0.8 && Math.Abs(y) < 0.45 || x is >= -0.8 and < -0.1 && Math.Abs(y) < 0.45 + (x + 0.8) * 1.0)
+                return true;
+            var far = Math.Sqrt((x + 0.1) * (x + 0.1) + y * y);
+            return x > 0.1 && Math.Abs(y) < (x + 0.1) * 0.9 && (far is > 0.62 and < 0.78 || far is > 1.05 and < 1.21);
+        }
+    }
+
+    /// <summary>A control of a form as it looks: its box and its label.</summary>
+    XElement? Control(XElement control, Sheet sheet, XElement? click)
+    {
+        var id = Said(control, "control");
+        var form = document.Body.Descendants().FirstOrDefault(e => e.Name.Namespace == OdfNs.Form && ((string?)e.Attribute(OdfNs.Xml + "id") == id || (string?)e.Attribute(OdfNs.Form + "id") == id));
+        if (form == null)
+            return null;
+        var kind = form.Name.LocalName;
+        var label = (string?)form.Attribute(OdfNs.Form + "label") ?? (string?)form.Attribute(OdfNs.Form + "current-value") ?? (string?)form.Attribute(OdfNs.Form + "value") ?? "";
+        if (kind is "hidden")
+            return null;
+        var place = OdfPlace.Of(control);
+        var (fill, line) = kind is "button" ? ("E1E1E1", "ADADAD") : kind is "checkbox" or "radio" or "fixed-text" ? (null, (string?)null) : ("FFFFFF", "7A7A7A");
+        var on = (string?)form.Attribute(OdfNs.Form + "current-state") == "checked" || (string?)form.Attribute(OdfNs.Form + "current-selected") == "true";
+        var sign = kind switch { "checkbox" => on ? "☑ " : "☐ ", "radio" => on ? "◉ " : "○ ", _ => "" };
+        return new XElement(P + "sp", new XElement(P + "nvSpPr", Named(control, sheet, "Control", click), new XElement(P + "cNvSpPr"), new XElement(P + "nvPr")),
+            new XElement(P + "spPr", place.Transform(), Preset("rect"), fill != null ? new XElement(A + "solidFill", OdfPaint.Color(fill)) : null, line != null ? new XElement(A + "ln", new XAttribute("w", 9525), new XElement(A + "solidFill", OdfPaint.Color(line))) : null),
+            new XElement(P + "txBody", new XElement(A + "bodyPr", new XAttribute("lIns", 25400), new XAttribute("tIns", 0), new XAttribute("rIns", 25400), new XAttribute("bIns", 0), new XAttribute("anchor", kind is "textarea" or "listbox" ? "t" : "ctr")), new XElement(A + "lstStyle"),
+                new XElement(A + "p", new XElement(A + "pPr", new XAttribute("algn", kind == "button" ? "ctr" : "l")), new XElement(A + "r", new XElement(A + "rPr", new XAttribute("sz", 1000), new XElement(A + "solidFill", OdfPaint.Color("000000"))), new XElement(A + "t", sign + label)))));
+    }
+}

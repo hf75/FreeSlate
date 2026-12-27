@@ -1,0 +1,354 @@
+using System.IO.Compression;
+using System.Text;
+using System.Xml;
+using System.Xml.Linq;
+using FreeSlate.Opc;
+
+namespace FreeSlate.Odf;
+
+/// <summary>What an OpenDocument file holds.</summary>
+enum OdfKind
+{
+    Unknown, Text, Master, Web, Spreadsheet, Presentation, Drawing, Chart, Image, Formula, Database,
+}
+
+/// <summary>
+/// The files of an OpenDocument package (ODF 1.3 part 2): a ZIP archive whose first entry, the stored "mimetype",
+/// says what the document is, with content.xml, styles.xml, meta.xml and settings.xml, the pictures, and the objects
+/// (charts, formulas) in folders of their own; or a flat document, one XML file with everything in it, which reads here as
+/// a package of one entry. Entries are read with bounds: a damaged or hostile archive ends in an
+/// <see cref="InvalidDataException"/>, not in memory beyond reason. Entries enciphered with a password are opened with it.
+/// </summary>
+sealed class OdfPackage : IDisposable
+{
+    /// <summary>The most one entry may unpack to, and all together.</summary>
+    const long MaxEntry = 512L << 20, MaxTotal = 1L << 30;
+
+    /// <summary>The most entries an archive may have.</summary>
+    const int MaxEntries = 100_000;
+
+    const string ManifestName = "META-INF/manifest.xml", MimeName = "mimetype", WholeName = "encrypted-package";
+
+    readonly ZipArchive? zip;
+    readonly Dictionary<string, ZipArchiveEntry> entries = new(StringComparer.Ordinal);
+    readonly Dictionary<string, OdfCrypto.Seal> seals = new(StringComparer.Ordinal);
+    readonly Dictionary<string, string> types = new(StringComparer.Ordinal);
+    readonly OdfCrypto.Keys? keys;
+    readonly byte[]? flat;
+    long unpacked;
+
+    OdfPackage(byte[] flat) => this.flat = flat;
+
+    OdfPackage(ZipArchive zip, string? password)
+    {
+        this.zip = zip;
+        if (zip.Entries.Count > MaxEntries)
+            throw new InvalidDataException("The file has more entries than a document has.");
+        foreach (var entry in zip.Entries)
+            entries.TryAdd(entry.FullName.Replace('\\', '/').TrimStart('/'), entry);
+        if (!Exists(ManifestName))
+            return;
+        try
+        {
+            var manifest = Xml(Read(ManifestName)).Root;
+            foreach (var file in manifest?.Elements(OdfNs.Manifest + "file-entry") ?? [])
+            {
+                if ((string?)file.Attribute(OdfNs.Manifest + "full-path") is not { } path)
+                    continue;
+                types.TryAdd(path, (string?)file.Attribute(OdfNs.Manifest + "media-type") ?? "");
+                if (OdfCrypto.Seal.Of(file) is { } seal)
+                    seals.TryAdd(path, seal);
+            }
+        }
+        catch (XmlException)
+        {
+            // A manifest that is no XML tells nothing; the document reads without it.
+        }
+        if (seals.Count == 0)
+            return;
+        if (string.IsNullOrEmpty(password))
+            throw new PasswordException("The OpenDocument file is encrypted with a password.");
+        keys = new OdfCrypto.Keys(password);
+    }
+
+    /// <summary>Whether bytes begin as an OpenDocument package does, or a flat document of the kind.</summary>
+    public static bool Is(ReadOnlySpan<byte> bytes) => IsPackage(bytes) || IsFlat(bytes);
+
+    /// <summary>
+    /// Whether a ZIP archive begins with the entry "mimetype" of a kind OpenDocument names; or has it further on, as the
+    /// archives have that somebody unpacked and packed again.
+    /// </summary>
+    static bool IsPackage(ReadOnlySpan<byte> bytes)
+    {
+        if (bytes.Length <= 80 || bytes[0] != 'P' || bytes[1] != 'K')
+            return false;
+        return bytes[30..].StartsWith("mimetype"u8) ? bytes[38..Math.Min(bytes.Length, 160)].IndexOf("application/vnd.oasis.opendocument"u8) >= 0
+            : !BeginsAsOffice(bytes) && (bytes.IndexOf("mimetypeapplication/vnd.oasis.opendocument"u8) >= 0 || Lists(bytes, "mimetype"u8) && Lists(bytes, "content.xml"u8));
+    }
+
+    /// <summary>Whether the directory at an archive's end names an entry.</summary>
+    static bool Lists(ReadOnlySpan<byte> bytes, ReadOnlySpan<byte> name)
+    {
+        for (var at = bytes.IndexOf("PK\x01\x02"u8); at >= 0 && at + 46 + name.Length <= bytes.Length;)
+        {
+            if (bytes[(at + 46)..].StartsWith(name) && bytes[at + 28] == name.Length && bytes[at + 29] == 0)
+                return true;
+            var next = bytes[(at + 4)..].IndexOf("PK\x01\x02"u8);
+            at = next < 0 ? -1 : at + 4 + next;
+        }
+        return false;
+    }
+
+    /// <summary>Whether a ZIP archive's first entry is one of those the programs of Office Open XML begin with.</summary>
+    static bool BeginsAsOffice(ReadOnlySpan<byte> bytes)
+    {
+        var name = bytes[30..];
+        return name.StartsWith("[Content_Types].xml"u8) || name.StartsWith("_rels/"u8) || name.StartsWith("docProps/"u8) || name.StartsWith("word/"u8) || name.StartsWith("ppt/"u8)
+            || name.StartsWith("xl/"u8) || name.StartsWith("customXml/"u8);
+    }
+
+    /// <summary>Whether a file could be one of OpenDocument's, by its first bytes: all of them tell.</summary>
+    public static bool Might(ReadOnlySpan<byte> bytes) => bytes.Length > 80 && bytes[0] == 'P' && bytes[1] == 'K' ? !BeginsAsOffice(bytes) : IsFlat(bytes);
+
+    /// <summary>Whether bytes begin as an XML document of OpenDocument does.</summary>
+    public static bool IsFlat(ReadOnlySpan<byte> bytes)
+    {
+        if (bytes.Length < 2 || bytes[0] is not ((byte)'<' or 0xEF or 0xFE or 0xFF or (byte)' ' or (byte)'\n' or (byte)'\r' or (byte)'\t'))
+            return false;
+        var start = bytes[..Math.Min(bytes.Length, 16384)];
+        var head = (start[0] == 0xFE ? Encoding.BigEndianUnicode : start[0] == 0xFF ? Encoding.Unicode : Encoding.UTF8).GetString(start).TrimStart('\uFEFF', ' ', '\t', '\r', '\n');
+        return head.StartsWith('<') && head.Contains("urn:oasis:names:tc:opendocument:xmlns:office:1.0", StringComparison.Ordinal);
+    }
+
+    /// <summary>
+    /// Opens the bytes of an OpenDocument file. A file that is no ZIP archive and no flat document, or that has no
+    /// content.xml, is refused.
+    /// </summary>
+    /// <exception cref="PasswordException">The file is encrypted, and the password is missing or a wrong one.</exception>
+    public static OdfPackage Open(byte[] bytes, string? password = null)
+    {
+        ArgumentNullException.ThrowIfNull(bytes);
+        if (IsFlat(bytes))
+            return new OdfPackage(bytes);
+        if (bytes is not [(byte)'P', (byte)'K', ..])
+            throw new InvalidDataException("The file is no OpenDocument file: it is not a ZIP archive.");
+        ZipArchive zip;
+        try
+        {
+            zip = new ZipArchive(new MemoryStream(bytes, writable: false), ZipArchiveMode.Read);
+        }
+        catch (Exception e) when (e is InvalidDataException or ArgumentException or IOException or NotSupportedException)
+        {
+            throw new InvalidDataException("The file is no OpenDocument file: its archive cannot be read.", e);
+        }
+        OdfPackage? package = null;
+        try
+        {
+            package = new OdfPackage(zip, password);
+            if (package.seals.ContainsKey(WholeName))
+            {
+                var inner = package.Read(WholeName);
+                package.Dispose();
+                return Open(inner);
+            }
+            if (!package.Exists("content.xml"))
+                throw new InvalidDataException("The file is no OpenDocument file: it has no content.xml.");
+            return package;
+        }
+        catch
+        {
+            if (package != null)
+                package.Dispose();
+            else
+                zip.Dispose();
+            throw;
+        }
+    }
+
+    /// <summary>Whether the document is one XML file.</summary>
+    public bool Flat => flat != null;
+
+    /// <summary>The bytes of a flat document.</summary>
+    public byte[] Whole => flat ?? [];
+
+    public bool Exists(string name) => entries.ContainsKey(name.TrimStart('/'));
+
+    public IEnumerable<string> Names => entries.Keys;
+
+    /// <summary>The media type the mimetype entry names, or else the manifest; null where the package says none.</summary>
+    public string? MediaType => Exists(MimeName) ? Encoding.ASCII.GetString(Read(MimeName)).Trim() : types.GetValueOrDefault("/");
+
+    /// <summary>The media type the manifest gives an entry or a folder; empty where it says none.</summary>
+    public string TypeOf(string name) => types.GetValueOrDefault(name) ?? "";
+
+    /// <summary>What kind of document a media type names.</summary>
+    public static OdfKind KindOf(string? type)
+    {
+        const string Start = "application/vnd.oasis.opendocument.";
+        if (type == null || !type.StartsWith(Start, StringComparison.Ordinal))
+            return type == "application/vnd.oasis.opendocument.base" ? OdfKind.Database : OdfKind.Unknown;
+        var name = type[Start.Length..];
+        if (name.EndsWith("-template", StringComparison.Ordinal) && name != "text-master-template")
+            name = name[..^"-template".Length];
+        return name switch
+        {
+            "text" => OdfKind.Text,
+            "text-master" or "text-master-template" => OdfKind.Master,
+            "text-web" => OdfKind.Web,
+            "spreadsheet" => OdfKind.Spreadsheet,
+            "presentation" => OdfKind.Presentation,
+            "graphics" => OdfKind.Drawing,
+            "chart" => OdfKind.Chart,
+            "image" => OdfKind.Image,
+            "formula" => OdfKind.Formula,
+            "database" or "base" => OdfKind.Database,
+            _ => OdfKind.Unknown,
+        };
+    }
+
+    /// <summary>An entry's bytes, unpacked within the bounds and opened with the password.</summary>
+    public byte[] Read(string name)
+    {
+        name = name.TrimStart('/');
+        if (!entries.TryGetValue(name, out var entry))
+            throw new KeyNotFoundException($"The package has no entry {name}.");
+        if (entry.Length > MaxEntry)
+            throw new InvalidDataException($"The entry {name} is larger than a document's part may be.");
+        byte[] bytes;
+        try
+        {
+            using var stream = entry.Open();
+            using var buffer = new MemoryStream();
+            var chunk = new byte[81920];
+            int read;
+            while ((read = stream.Read(chunk, 0, chunk.Length)) > 0)
+            {
+                buffer.Write(chunk, 0, read);
+                unpacked += read;
+                if (buffer.Length > MaxEntry || unpacked > MaxTotal)
+                    throw new InvalidDataException($"The entry {name} unpacks to more than a document's part may be.");
+            }
+            bytes = buffer.ToArray();
+        }
+        catch (Exception e) when (e is IOException or NotSupportedException)
+        {
+            throw new InvalidDataException($"The entry {name} cannot be unpacked.", e);
+        }
+        if (keys == null || !seals.TryGetValue(name, out var seal))
+            return bytes;
+        if (name == WholeName)
+            return OdfCrypto.OpenWhole(seal, keys, bytes, MaxTotal) ?? throw Wrong();
+        return OdfCrypto.Open(seal, keys, bytes, MaxEntry) ?? throw Wrong();
+
+        static PasswordException Wrong() => new("The password does not open the OpenDocument file.", wrongPassword: true);
+    }
+
+    /// <summary>An entry's bytes, null where the package does not have it.</summary>
+    public byte[]? TryRead(string name) => Exists(name) ? Read(name) : null;
+
+    /// <summary>A document that lies in a folder of the package, "Object 1/", as a file of its own.</summary>
+    public byte[] Part(string folder)
+    {
+        var writer = new OdfPackageWriter(TypeOf(folder) is { Length: > 0 } type ? type : MediaType ?? "");
+        foreach (var name in Names.Where(n => n.Length > folder.Length && n.StartsWith(folder, StringComparison.Ordinal) && !n.EndsWith('/')).ToList())
+            writer.Add(name[folder.Length..], TypeOf(name), Read(name));
+        return writer.ToArray();
+    }
+
+    /// <summary>How entries are read as XML: no document type definitions, no entities from outside, nothing resolved.</summary>
+    public static readonly XmlReaderSettings Settings = new()
+    {
+        DtdProcessing = DtdProcessing.Prohibit, XmlResolver = null, IgnoreComments = true, IgnoreProcessingInstructions = true,
+        CheckCharacters = false, MaxCharactersFromEntities = 0,
+    };
+
+    static readonly XmlReaderSettings Lenient = new()
+    {
+        // Old files name the document type of MathML and of OpenOffice's own markup; the name is passed over.
+        DtdProcessing = DtdProcessing.Ignore, XmlResolver = null, IgnoreComments = true, IgnoreProcessingInstructions = true, CheckCharacters = false,
+    };
+
+    public static XmlReader Reader(byte[] bytes) => XmlReader.Create(new MemoryStream(bytes, writable: false), Settings);
+
+    /// <summary>An entry as XML, its white space kept.</summary>
+    public static XDocument Xml(byte[] bytes)
+    {
+        using var reader = XmlReader.Create(new MemoryStream(bytes, writable: false), Lenient);
+        return XDocument.Load(reader, LoadOptions.PreserveWhitespace);
+    }
+
+    public void Dispose() => zip?.Dispose();
+}
+
+/// <summary>Puts an OpenDocument package together: the type first and stored, the manifest of all parts last; or a flat document.</summary>
+sealed class OdfPackageWriter(string mediaType)
+{
+    readonly List<(string Name, string Type, byte[] Bytes)> parts = [];
+    readonly HashSet<string> names = new(StringComparer.Ordinal);
+    readonly List<(string Name, string Type)> folders = [];
+
+    public const string Version = "1.3";
+
+    public string MediaType { get; } = mediaType;
+
+    public bool Has(string name) => names.Contains(name);
+
+    public void Add(string name, string type, byte[] bytes)
+    {
+        if (names.Add(name))
+            parts.Add((name, type, bytes));
+    }
+
+    public void Add(string name, XElement root) => Add(name, "text/xml", Bytes(root));
+
+    /// <summary>Names a folder that is a document of its own, "Object 1/", with its type.</summary>
+    public void Folder(string name, string type) => folders.Add((name, type));
+
+    /// <summary>An XML part as bytes: UTF-8 without a byte order mark, no white space of its own, which OpenDocument would read as text.</summary>
+    public static byte[] Bytes(XElement root)
+    {
+        using var buffer = new MemoryStream();
+        using (var writer = XmlWriter.Create(buffer, new XmlWriterSettings { Encoding = new UTF8Encoding(false), Indent = false, CheckCharacters = false, NewLineHandling = NewLineHandling.Entitize }))
+            root.Save(writer);
+        return buffer.ToArray();
+    }
+
+    /// <summary>The package's bytes, its parts enciphered where a password is given.</summary>
+    public byte[] ToArray(string? password = null)
+    {
+        var m = OdfNs.Manifest;
+        var manifest = new XElement(m + "manifest", new XAttribute(XNamespace.Xmlns + "manifest", m.NamespaceName), new XAttribute(m + "version", Version),
+            new XElement(m + "file-entry", new XAttribute(m + "full-path", "/"), new XAttribute(m + "version", Version), new XAttribute(m + "media-type", MediaType)));
+        foreach (var (name, type) in folders)
+            manifest.Add(new XElement(m + "file-entry", new XAttribute(m + "full-path", name), new XAttribute(m + "version", Version), new XAttribute(m + "media-type", type)));
+        var (key, salt) = string.IsNullOrEmpty(password) ? (null, null) : OdfCrypto.NewKey(password);
+        using var buffer = new MemoryStream();
+        using (var zip = new ZipArchive(buffer, ZipArchiveMode.Create, leaveOpen: true))
+        {
+            void Put(string name, byte[] bytes, CompressionLevel level)
+            {
+                var entry = zip.CreateEntry(name, level);
+                // The same document gives the same bytes: no time of day.
+                entry.LastWriteTime = new DateTimeOffset(1980, 1, 1, 0, 0, 0, TimeSpan.Zero);
+                using var stream = entry.Open();
+                stream.Write(bytes);
+            }
+            Put("mimetype", Encoding.ASCII.GetBytes(MediaType), CompressionLevel.NoCompression);
+            foreach (var (name, type, bytes) in parts)
+            {
+                var entry = new XElement(m + "file-entry", new XAttribute(m + "full-path", name), new XAttribute(m + "media-type", type));
+                if (key != null)
+                {
+                    var (data, sealing) = OdfCrypto.Close(key, salt!, bytes);
+                    entry.Add(new XAttribute(m + "size", bytes.Length), sealing);
+                    Put(name, data, CompressionLevel.NoCompression);
+                }
+                else
+                    Put(name, bytes, type.StartsWith("image/", StringComparison.Ordinal) && !type.Contains("svg", StringComparison.Ordinal) && bytes.Length > 0 && !type.Contains("bmp", StringComparison.Ordinal) ? CompressionLevel.Fastest : CompressionLevel.Optimal);
+                manifest.Add(entry);
+            }
+            Put("META-INF/manifest.xml", Bytes(manifest), CompressionLevel.Optimal);
+        }
+        return buffer.ToArray();
+    }
+}

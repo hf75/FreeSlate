@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Text;
 using System.Xml;
 using System.Xml.Linq;
+using FreeSlate.Odf;
 
 namespace FreeSlate.Xlsx.Ods;
 
@@ -16,7 +17,7 @@ sealed partial class OdsReader
     /// <summary>The most cells a file may give the workbook: a hostile file repeats rows and cells to no end.</summary>
     const long MaxCells = 20_000_000;
 
-    readonly OdsPackage package;
+    readonly OdfPackage package;
     readonly BookFonts fonts;
     readonly OdsStyles styles = new();
     readonly XlsxStyles xlsx = new();
@@ -34,7 +35,7 @@ sealed partial class OdsReader
     /// <summary>The day the file counts dates from (table:null-date): 30 December 1899 unless it says otherwise.</summary>
     DateTime nullDate = new(1899, 12, 30);
 
-    OdsReader(OdsPackage package, BookFonts fonts)
+    OdsReader(OdfPackage package, BookFonts fonts)
     {
         (this.package, this.fonts) = (package, fonts);
         formats = new OdsCellFormats(styles, xlsx);
@@ -45,7 +46,7 @@ sealed partial class OdsReader
     {
         if (package.TryRead("styles.xml") is { } stylesPart)
         {
-            using var reader = OdsPackage.Reader(stylesPart);
+            using var reader = OdfPackage.Reader(stylesPart);
             var document = XDocument.Load(reader, LoadOptions.PreserveWhitespace);
             if (document.Root != null)
                 styles.Read(document.Root, content: false);
@@ -81,7 +82,7 @@ sealed partial class OdsReader
 
     void ReadContent(byte[] content)
     {
-        using var reader = OdsPackage.Reader(content);
+        using var reader = OdfPackage.Reader(content);
         reader.MoveToContent();
         if (reader.LocalName != "document-content" || reader.NamespaceURI != OdsNs.Office)
             throw new InvalidDataException("The file's content.xml holds no document.");

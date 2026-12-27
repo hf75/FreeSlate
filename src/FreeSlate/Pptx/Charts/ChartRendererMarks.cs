@@ -85,8 +85,11 @@ sealed partial class ChartRenderer
             for (var i = 0; total > 0 && i < series.Values.Count; i++)
             {
                 var sweep = Math.Abs(series.Values[i] ?? 0) / total * 360;
+                if (group.Backwards)
+                    angle -= sweep;
                 told.Append(spot(series, i, angle, sweep));
-                angle += sweep;
+                if (!group.Backwards)
+                    angle += sweep;
             }
         }
         return told.ToString();
