@@ -115,6 +115,8 @@ switch (command)
         return 0;
     case "xlsdump" when filters.Count >= 1:
         return XlsxCheck.Xls.XlsDump.Run(filters[0], filters.Skip(1).ToList());
+    case "xlsshapes" when filters.Count == 1:
+        return XlsxCheck.Xls.XlsDump.Shapes(filters[0], rest.Contains("--notes"));
     case "xlstruth" when OperatingSystem.IsWindows():
         return XlsxCheck.Xls.XlsTruth.Run(filters, rest.Contains("--redo"), !rest.Contains("--corpus"), !rest.Contains("--projects"));
     case "edits" when rest.Contains("--list"):

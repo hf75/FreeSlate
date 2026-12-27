@@ -410,6 +410,8 @@ public sealed class VbaLibrary
     /// </summary>
     public IReadOnlyList<string> Check()
     {
+        // A method that gives nothing is a Variant where it is only named.
+        static string Shape(VbaTypeMember member) => member.ToString() is var told && told.EndsWith(" As Variant", StringComparison.Ordinal) ? told[..^" As Variant".Length] : told;
         var wrong = new List<string>();
         foreach (var type in Types.SelectMany(t => t.All))
         {
@@ -418,7 +420,7 @@ public sealed class VbaLibrary
             {
                 foreach (var member in type.Members)
                 {
-                    if (member.Support != VbaSupport.Missing && first.Find(member.Name) is { Support: not VbaSupport.Missing } same && same.ToString() != member.ToString())
+                    if (member.Support != VbaSupport.Missing && first.Find(member.Name) is { Support: not VbaSupport.Missing } same && Shape(same) != Shape(member))
                         wrong.Add($"{type.Name}: {member} is {same} elsewhere");
                 }
             }

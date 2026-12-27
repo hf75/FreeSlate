@@ -122,7 +122,7 @@ sealed class SheetPrint : SheetDevice
     /// does the objects of the sheet, but has the pages for both (n-notes given that option).
     /// </summary>
     public IEnumerable<SheetNotes.Box> PrintedBoxes =>
-        Settings.Notes == PrintedNotes.AsDisplayed && Sheet.Workbook.ObjectDisplay != ObjectDisplay.None && Boxes is { } boxes ? boxes.Boxes.Where(b => b.Shown) : [];
+        Settings.Notes == PrintedNotes.AsDisplayed && Sheet.Workbook.ObjectDisplay != ObjectDisplay.None && Boxes is { } boxes ? boxes.Boxes.Where(b => b is { Shown: true, Prints: true }) : [];
 
     /// <summary>A column's width in printer pixels at 100 percent; none for a hidden column.</summary>
     public int Column100(int column)

@@ -1,0 +1,485 @@
+# hash=2CBE45F630AAA924 excel=16.0.20625 asked=2026-12-27
+== Outlines
+L1 L4 L8
+1:1; 2:2 0,25; 3:3 0,25; 4:4
+5:5 0,1667; 6:6 0,2929; 7:7 0,5; 8:8
+9:9; 10:10 0,25; 11:11 0,25; 12:12
+13:13 0,25; 14:14 0,25; 15:15 0,125; 16:16 0,875
+17:17 0,8111; 18:18 0,25; 19:19 0,125; 20:20 -180 0,25
+21:21; 22:22; 23:23 0,25; 24:24 0,5
+25:25 90 0; 26:26 0,1667; 27:27 0,0833; 28:28 0,1667
+29:29 0,0833; 30:30 0,0833; 31:31 0,0833 0,5; 32:32 0,0833 0,5
+33:33 0,75 0,25; 34:34 0,25 0,25; 35:35 0,25 0,25; 36:36 0,75 0,25
+37:37 0,2 0,25; 38:38 0,25 0,2; 39:39 0,3 0,4 0,2; 40:40 0,3 0,4 0,2857
+41:41 0,7003 0,1348; 42:42; 43:43 0,4286 0,8571 0,2857; 44:44 0,4286 0,8571 0,3333
+45:45 0,6 0,9 0,6667; 46:46 0,6 0,9 0,3333; 47:47 0,6 0,9 0,3333; 48:48 0,6 0,9 0,6667
+49:49 0,75 0,25; 50:50 0,75 0,25; 51:51 0,75; 52:52 0,75
+53:53 0,6667 0,25 0,8333 0,375; 54:54 0,3333 0,25 0,1667 0,375; 55:55 0,3333 0,25 0,1667 0,375; 56:56 0,6667 0,25 0,8333 0,375
+57:57 0,25 0,25 0,125 0,375; 58:58 0,25 0,25 0,125 0,375; 59:59 0,25 0,375 0,125 0,4375; 60:60 -180 0 0,25
+61:61; 62:62; 63:63; 64:64
+65:65; 66:66; 67:67; 68:68
+69:69; 70:70; 71:71; 72:72
+73:73; 74:74; 75:75; 76:76
+77:77; 78:78; 79:79; 80:80
+81:81; 82:82; 83:83; 84:84
+85:85; 86:86; 87:87; 88:88
+89:89; 90:90; 91:91 0,375; 92:92
+93:93 0,1175; 94:94 0,125; 95:95 0,125; 96:96 0,125
+97:97 0,25 0,875; 98:98 0,25 0,125; 99:99 0,25 0,75 0,125; 100:100 0,25 0,25 0,875
+101:101 0,125; 102:102 0,125; 103:103 0,13 0,5; 104:104 0,065 0,5
+105:105 0,0625 1,2; 106:106 0,0625 1,2; 107:107 0,0625 1,2; 108:108 0,0625 1,2
+109:109; 110:110; 111:111; 112:112
+113:113; 114:114; 115:115; 116:116
+117:117; 118:118; 119:119; 120:120
+121:121; 122:122; 123:123; 124:124
+125:125 0,0625; 126:126 0,0625; 127:127 0,0625; 128:128 0,0625
+129:129 0,0625; 130:130 0,0625; 131:131 0,0625; 132:132 0,0625
+133:133 0,0625; 134:134 0,0625; 135:135 0,0625; 136:136 0,0625
+137:137 0,0833; kind 0 E-2147024809
+L137
+kind 138 E-2147024809
+L137
+kind 160 E-2147024809
+L137
+kind 183 E-2147024809
+L137
+kind -2 E-2147024809
+L137
+place 0 E-2147024809
+place 2 E70
+place 9 E-2147024809
+== Limits
+2: 0,1 0,4 0,7 1 0
+3: 0,1 0,4 0,5 0,5 0
+4: E70 E70 E70 E70 E70
+5: 0,1 0,4 0,5 0,5 0
+6: 0,1 0,4 0,5 0,5 0
+7: 0,1 0,4 0,7 1 0
+11: 0,1 0,4 0,5 0,5 0
+13: 0,1 0,4 0,5 0,5 0
+14: 0,1 0,4 0,7 1 0
+15: 0,1 0,4 0,5 0,5 0
+16: 0,5 0,5 0,7 1 0,5
+17: 0,7181 0,7181 0,7181 0,8111 0,7181
+18: 0,1 0,4 0,5 0,5 0
+21: E70 E70 E70 E70 E70
+23: 0,125 0,4 0,4688 0,4688 0,125
+26: 0,1 0,4 0,5 0,5 0
+31: 0,1 0,25 0,25 0,25 0
+33: 0,1 0,4 0,7 1 0
+36: 0,1 0,4 0,7 1 0
+41: 0,5753 0,5753 0,7 1 0,5753
+45: 0,5177 0,5177 0,7 0,7941 0,5177
+57: 0,125 0,4 0,5 0,5 0,125
+60: 0,1 0,4 0,7 3 -3
+91: 0,1 0,4 0,5 0,5 0
+93: 0,1 0,4 0,5 0,5 0
+97: 0,125 0,375 0,375 0,375 0,125
+99: 0,125 0,3748 0,3748 0,3748 0,125
+105: 0,1 0,4 0,7 3 -3
+== Gradients
+new: -1 1 E1FFFF E1FFFF 0 -2 -2 0 E70 -2 -2 -2
+colors: -1 1 FF FFFF 0 -2 -2 0 E70 -2 -2 -2
+1 1: -1 3 FF FFFF 0 2 1 1 E70 -2 -2 -2
+1 2: -1 3 FF FFFF 0 2 1 2 E70 -2 -2 -2
+1 3: -1 3 FF FFFF 0 2 1 3 E70 -2 -2 -2
+1 4: -1 3 FF FFFF 0 2 1 4 E70 -2 -2 -2
+two 1 5 E-2147024809
+1 5: -1 1 FF FFFF 0 -2 -2 0 E70 -2 -2 -2
+2 1: -1 3 FF FFFF 0 2 2 1 E70 -2 -2 -2
+2 2: -1 3 FF FFFF 0 2 2 2 E70 -2 -2 -2
+2 3: -1 3 FF FFFF 0 2 2 3 E70 -2 -2 -2
+2 4: -1 3 FF FFFF 0 2 2 4 E70 -2 -2 -2
+two 2 5 E-2147024809
+2 5: -1 1 FF FFFF 0 -2 -2 0 E70 -2 -2 -2
+3 1: -1 3 FF FFFF 0 2 3 1 E70 -2 -2 -2
+3 2: -1 3 FF FFFF 0 2 3 2 E70 -2 -2 -2
+3 3: -1 3 FF FFFF 0 2 3 3 E70 -2 -2 -2
+3 4: -1 3 FF FFFF 0 2 3 4 E70 -2 -2 -2
+two 3 5 E-2147024809
+3 5: -1 1 FF FFFF 0 -2 -2 0 E70 -2 -2 -2
+4 1: -1 3 FF FFFF 0 2 4 1 E70 -2 -2 -2
+4 2: -1 3 FF FFFF 0 2 4 2 E70 -2 -2 -2
+4 3: -1 3 FF FFFF 0 2 4 3 E70 -2 -2 -2
+4 4: -1 3 FF FFFF 0 2 4 4 E70 -2 -2 -2
+two 4 5 E-2147024809
+4 5: -1 1 FF FFFF 0 -2 -2 0 E70 -2 -2 -2
+5 1: -1 3 FF FFFF 0 2 5 1 E70 -2 -2 -2
+5 2: -1 3 FF FFFF 0 2 5 2 E70 -2 -2 -2
+5 3: -1 3 FF FFFF 0 2 5 3 E70 -2 -2 -2
+5 4: -1 3 FF FFFF 0 2 5 4 E70 -2 -2 -2
+two 5 5 E-2147024809
+5 5: -1 1 FF FFFF 0 -2 -2 0 E70 -2 -2 -2
+6 1: -1 3 FF FFFF 0 2 7 1 E70 -2 -2 -2
+6 2: -1 3 FF FFFF 0 2 7 2 E70 -2 -2 -2
+6 3: -1 3 FF FFFF 0 2 7 0 E70 -2 -2 -2
+6 4: -1 3 FF FFFF 0 2 7 0 E70 -2 -2 -2
+two 6 5 E-2147024809
+6 5: -1 1 FF FFFF 0 -2 -2 0 E70 -2 -2 -2
+7 1: -1 3 FF FFFF 0 2 7 1 E70 -2 -2 -2
+7 2: -1 3 FF FFFF 0 2 7 2 E70 -2 -2 -2
+two 7 3 E-2147024809
+7 3: -1 1 FF FFFF 0 -2 -2 0 E70 -2 -2 -2
+two 7 4 E-2147024809
+7 4: -1 1 FF FFFF 0 -2 -2 0 E70 -2 -2 -2
+two 7 5 E-2147024809
+7 5: -1 1 FF FFFF 0 -2 -2 0 E70 -2 -2 -2
+two 0 1 E-2147024809
+0 1: -1 1 FF FFFF 0 -2 -2 0 E70 -2 -2 -2
+two 0 2 E-2147024809
+0 2: -1 1 FF FFFF 0 -2 -2 0 E70 -2 -2 -2
+two 0 3 E-2147024809
+0 3: -1 1 FF FFFF 0 -2 -2 0 E70 -2 -2 -2
+two 0 4 E-2147024809
+0 4: -1 1 FF FFFF 0 -2 -2 0 E70 -2 -2 -2
+two 0 5 E-2147024809
+0 5: -1 1 FF FFFF 0 -2 -2 0 E70 -2 -2 -2
+one 0: -1 3 FF0000 1F0 0 1 1 1 0 -2 -2 -2
+one 0,2: -1 3 FF0000 6601F0 0 1 1 1 0,2 -2 -2 -2
+one 0,5: -1 3 FF0000 FF00F0 0 1 1 1 0,5 -2 -2 -2
+one 0,75: -1 3 FF0000 8002F0 0 1 1 1 0,749 -2 -2 -2
+one 1: -1 3 FF0000 2F0 0 1 1 1 1 -2 -2 -2
+one 1,5 E-2147024809
+one 1,5: -1 1 FF0000 FFFFFF 0 -2 -2 0 E70 -2 -2 -2
+1: 3 820000 82FF 2 2
+2: 3 0 BFFF 3 3
+3: 3 0 913D8C 4 4
+4: 3 FF9E5E FAEBFF 5 1
+5: 3 F5EBDC 1C2655 1 2
+6: 3 CB9FFC 49B0F8 2 3
+7: 3 A8D403 BF5C00 3 4
+8: 3 FFCCCC FFCCCC 4 1
+9: 3 F2FF 8084D 5 2
+10: 3 C48884 94AB96 1 3
+11: 3 CFEBDD 136B15 2 4
+12: 3 FF9933 996600 3 1
+13: 3 C7EAFB F2E7FE 4 2
+14: 3 D1EFFF 9FC3D1 5 3
+15: 3 9CB1D6 123066 1 4
+16: 3 AB03A6 AB03A6 2 1
+17: 3 9933FF FF6633 3 2
+18: 3 ACDCE6 ACDCE6 4 3
+19: 3 AEE4FB B7E3FA 5 4
+20: 3 5682 A8FF 1 1
+21: 3 FFFFFF 7F7F7F 2 2
+22: 3 CBCBCB EAEAEA 3 3
+23: 3 FFFFFF E6E6E6 4 4
+24: 3 820000 FF4700 5 1
+preset 25 E-2147024809
+25: 1 820000 FF4700 -2 0
+== Patterns
+pattern 1: -1 2 E1FFFF E1FFFF 0 -2 -2 0 E70 -2 1 1
+pattern 2: -1 2 E1FFFF E1FFFF 0 -2 -2 0 E70 -2 2 1
+pattern 17: -1 2 E1FFFF E1FFFF 0 -2 -2 0 E70 -2 17 1
+pattern 33: -1 2 E1FFFF E1FFFF 0 -2 -2 0 E70 -2 33 1
+pattern 48: -1 2 E1FFFF E1FFFF 0 -2 -2 0 E70 -2 48 1
+pattern 49 E-2147024809
+pattern 49: -1 1 E1FFFF E1FFFF 0 -2 -2 0 E70 -2 -2 -2
+pattern 54 E-2147024809
+pattern 54: -1 1 E1FFFF E1FFFF 0 -2 -2 0 E70 -2 -2 -2
+pattern 0 E-2147024809
+pattern 0: -1 1 E1FFFF E1FFFF 0 -2 -2 0 E70 -2 -2 -2
+colored: -1 2 FF CCFFFF 0 -2 -2 0 E70 -2 5 1
+clear: -1 2 FF CCFFFF 0,25 -2 -2 0 E70 -2 5 1
+hidden: 0 2 FF CCFFFF 0,25 -2 -2 0 E70 -2 5 1
+seen: -1 2 FF CCFFFF 0,25 -2 -2 0 E70 -2 5 1
+Background E70
+set GradientAngle E445
+GradientAngle E445
+set RotateWithObject E445
+RotateWithObject E445
+set TextureTile E445
+TextureTile E445
+set TextureOffsetX E445
+TextureOffsetX E445
+set TextureHorizontalScale E445
+TextureHorizontalScale E445
+set TextureAlignment E445
+TextureAlignment E445
+GradientStops E445
+PictureEffects E445
+missing picture E-2147024809
+== Margins
+yes S7,2 S3,6 S7,2 S3,6 no L1 L27 L-4131 L-4160
+yes S20 S3,6
+no S20 S3,6
+S0 S2000
+right E-2147024809
+S7,2
+yes S20 S0 S7,2 S2000
+L1
+L2
+L3
+L4
+L5
+L6
+orientation 0 E-2147024809
+L6
+orientation 7 E-2147024809
+L6
+L-4108
+L-4152
+L-4130
+L-4117
+L-4131
+L-4117
+L-4108
+L-4107
+L-4130
+L-4117
+L-4160
+L-4117
+L27
+L27
+L27
+== Fitted
+Tahoma 7: 39 x 13,5
+Tahoma 1: 9,75 x 13,5
+Tahoma 65: 284,25 x 13,5
+Tahoma 18: 66 x 24,75
+Tahoma 4: 9,75 x 36
+Arial 7: 37,5 x 14,25
+Arial 1: 10,5 x 14,25
+Arial 65: 274,5 x 14,25
+Arial 18: 66 x 26,25
+Arial 4: 9 x 38,25
+Segoe UI 7: 36 x 14,25
+Segoe UI 1: 9,75 x 14,25
+Segoe UI 65: 271,5 x 14,25
+Segoe UI 18: 62,25 x 26,25
+Segoe UI 4: 9,75 x 38,25
+size 8: 26,25 x 12,75
+size 10: 36,75 x 15
+size 11: 39,75 x 16,5
+size 12: 45 x 17,25
+size 14: 51 x 20,25
+size 18: 65,25 x 24,75
+size 24: 84,75 x 32,25
+new: 96 x 64,5
+no
+fitted: 271,5 x 14,25
+width: 200,25 x 14,25
+no
+text: 26,25 x 14,25
+yes
+more text: 66,75 x 14,25
+font: 146,25 x 33
+characters: 58,5 x 33
+margin: 58,5 x 33
+margin above: 58,5 x 33
+turned: 34,5 x 57
+stacked: 39 x 156
+back: 58,5 x 33
+oval: 82,5 x 46,5
+round: 62,25 x 36,75
+plain: 58,5 x 33
+thick line: 63,75 x 38,25
+yes
+scaled: 127,5 x 38,25
+no
+== Words
+added: one --- Segoe UI 9
+Text: two --- Segoe UI 9
+inserted: twfouro ------- Segoe UI 9
+Characters: other ----- Segoe UI 9
+NoteText: by note ------- Segoe UI 9
+one bold: abc -B- Segoe UI 9
+text after: xyz --- Segoe UI 9
+text after all bold: x B Segoe UI 9
+further: xabc BBBB Segoe UI 9
+deleted: xbc BBB Segoe UI 9
+none of them: xzz BBB Segoe UI 9
+over 1 E5
+over 1: abcdef ------ Segoe UI 9
+from 0 E5
+from 0: abcdef ------ Segoe UI 9
+from 3: abXYZ ----- Segoe UI 9
+at 9: abXYZXYZ -------- Segoe UI 9
+nothing: abXYZXYZ -------- Segoe UI 9
+from the third: abQ --- Segoe UI 9
+beyond the end: aR -- Segoe UI 9
+behind the end: aRS --- Segoe UI 9
+before the first: TRS --- Segoe UI 9
+== Order
+new: S=1 C=2 A=3 B=4 / A B C
+C 0: S=1 A=2 B=3 C=4 / A B C
+C 1: S=1 C=2 A=3 B=4 / A B C
+C 2: S=1 A=2 C=3 B=4 / A B C
+C 3: S=1 C=2 A=3 B=4 / A B C
+C 4: S=1 C=2 A=3 B=4 / A B C
+C 5: S=1 C=2 A=3 B=4 / A B C
+A front: S=1 C=2 B=3 A=4 / A B C
+S front: S=1 C=2 B=3 A=4 / A B C
+without B: S=1 C=2 A=3 / A C
+with B: S=1 C=2 A=3 B=4 / A B C
+row above: S=1 C=2 A=3 B=4 / A B C
+L3 L1 SC SComment 4
+Rectangle 1; Comment 1; Comment 2; Comment 4; 
+== Shadows
+L0 L-2 L0 S2 S2 S0 L-1
+L-1 L14 L0 S2 S2 S0 L-1
+L-1 L-2 L255 S5 S3 S0,5 L-1
+L0 L-1
+Size E445
+Blur E445
+Style E445
+L0 L-2 L255 S5
+== Chosen
+hidden E-2147467259
+<Range>
+<TextBox>
+SName SComment 1
+SIndex L1
+SPlacement L3
+SPrintObject yes
+SLocked yes
+SLockedText yes
+SAddIndent no
+SAutoSize no
+SCaption SFirst note
+SText SFirst note
+Formula E1004
+SHorizontalAlignment L-4131
+SVerticalAlignment L-4160
+SOrientation L-4128
+SReadingOrder L27
+SRoundedCorners no
+SShadow no
+SVisible yes
+SEnabled yes
+SOnAction S
+SSegoe UI D9 no D14811135 D0 D1 D2 SFirst note
+L73 L74 L74 L1 D0
+D14 yes D255
+L65535
+weight 1 E1004
+S0,75 D2
+weight 2 E1004
+S0,75 D2
+weight -4138 E1004
+S0,75 D2
+weight 4 E1004
+S0,75 D2
+dash E1004
+border's theme E1004
+D16711680 L5 D1
+L255
+D16711680 L5
+L-4142 L0
+L-4105 D16777215 L-1
+D16777215
+L-4108 L-4107
+L2 L-4171
+L3 L-4170
+L5 L-4166
+L1 L-4128
+L5
+L1
+SNew
+SOther
+SMine
+S199,5 S99,75 S90 S49,5
+L1 no no
+no no
+yes yes
+formula E1004
+macro E1004
+S
+L1 SMine
+SRectangle
+SRange
+SRectangle L1
+<TextBox> SMine
+SRange L0 L1
+== Members
+SHasDiagram L0
+SHasDiagramNode L0
+SConnectionSiteCount L0
+SConnector L0
+SHasChart L0
+HasTable E438
+HasSmartArt E445
+SChild L0
+SVerticalFlip L0
+SHorizontalFlip L0
+SRotation S0
+SLockAspectRatio L0
+SBlackWhiteMode L1
+SAlternativeText STextfeld: one
+SType L4
+SOnAction S
+Title E445
+Decorative E445
+GraphicStyle E445
+ShapeStyle E445
+BackgroundStyle E445
+Callout E70
+Nodes E70
+PictureFormat E70
+TextEffect E5
+ConnectorFormat E1004
+GroupItems E1004
+ParentGroup E5
+TextFrame2 E445
+Glow E445
+SoftEdge E445
+Reflection E445
+Chart E445
+SmartArt E445
+bw 0 E-2147024809
+L1
+L1
+L2
+L3
+L4
+L5
+L6
+L7
+L8
+L9
+L10
+bw 11 E-2147024809
+L10
+Rotation E70
+S0
+Duplicate E70
+Ungroup E70
+PickUp E70
+Apply E70
+Duplicate E70
+Ungroup E70
+PickUp E70
+Apply E70
+PictureFormat E-2147024891
+Callout E-2147024891
+Nodes E-2147024891
+Vertices E-2147024891
+TextEffect E-2147024809
+S0 L0
+S192 S129
+Swords
+== Saved
+ arrow one color middle turned shadow line gradient
+L33 S0,6
+gradient: -1 3 FF FFFF 0 2 3 2 E70 -2 -2 -2
+one color: -1 3 FF0000 6601F0 0 1 1 1 0,2 -2 -2 -2
+middle: -1 3 FF FFFF 0 2 7 2 E70 -2 -2 -2
+L2 S20 S3,6 yes
+L-1 L255 S5 S2
+S3 L4 L255 S0,5
+ arrow one color middle turned shadow line gradient
+L33 S0,6
+gradient: -1 3 FF FFFF 0 2 3 2 E70 -2 -2 -2
+one color: -1 3 FF0000 6601F0 0 1 1 1 0,2 -2 -2 -2
+middle: -1 3 FF FFFF 0 2 7 2 E70 -2 -2 -2
+L2 S20 S3,6 yes
+L-1 L255 S5 S2
+S3 L4 L255 S0,5
+ arrow one color middle turned shadow line gradient
+L33 S0,6
+gradient: -1 3 FF FFFF 0 2 3 2 E70 -2 -2 -2
+one color: -1 3 FF0000 6601F0 0 1 1 1 0,2 -2 -2 -2
+middle: -1 3 FF FFFF 0 2 7 2 E70 -2 -2 -2
+L2 S20 S3,6 yes
+L-1 L255 S5 S2
+S3 L4 L255 S0,5

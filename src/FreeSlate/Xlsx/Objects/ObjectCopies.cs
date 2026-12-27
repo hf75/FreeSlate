@@ -384,7 +384,7 @@ static partial class ObjectCopies
     }
 
     /// <summary>A part's relationship to what another part names by one of its own; null where that names nothing.</summary>
-    static string? Related(OpcPackage package, string source, string part, string id)
+    internal static string? Related(OpcPackage package, string source, string part, string id)
     {
         if (package.Relationship(source, id) is not { } link)
             return null;
@@ -476,5 +476,5 @@ static partial class ObjectCopies
     private static partial Regex ShapeId();
 
     [GeneratedRegex(@"\btype\s*=\s*[""']#([^""']+)[""']")]
-    private static partial Regex TypeName();
+    internal static partial Regex TypeName();
 }

@@ -26,20 +26,33 @@ sealed class FillObject(VbaObject owner, LookPlaces places) : LookPart(owner, pl
             var part = Within(value, 0, 1);
             o.Each(p => Fill(p).Transparency = part);
         });
-        t.Method("Solid", o => o.Each(p => Fill(p).MakeSolid()));
-        t.Method("Background", o => o.Each(p => Fill(p).Set(new XElement(Dml.A + "noFill"))));
+        t.Method("Solid", o => o.Each(p =>
+        {
+            // The second color of a gradient that was made of one is not kept for the box of a note (measured: vbaexcel3/30, Gradients).
+            var made = p.IsNote && Fill(p).ColorType == 1;
+            Fill(p).MakeSolid();
+            if (made)
+                Fill(p).Back.Set(DrawingColors.Rgb(0xFFFFFF));
+        }));
+        t.Method("Background", o =>
+        {
+            if (o.IsOfNote)
+                throw new VbaException(VbaErrors.PermissionDenied);
+            o.Each(p => Fill(p).Set(new XElement(Dml.A + "noFill")));
+        });
         t.Hide("Background");
 
         // Patterns.
         t.Get("Pattern As MsoPatternType", o => o.Choice(p => Fill(p).Pattern is > 0 and var number ? number : MixedChoice));
         t.Method("Patterned(Pattern As MsoPatternType)", (o, a) =>
         {
-            var name = FillFormat.PatternName(a[0].ToInt32()) ?? throw DrawingErrors.Bad();
+            const int OfOldDrawings = 48;
+            var name = a[0].ToInt32() is var number && o.IsOfNote && number > OfOldDrawings ? throw DrawingErrors.Bad() : FillFormat.PatternName(number) ?? throw DrawingErrors.Bad();
             o.Each(p => Fill(p).MakePattern(name));
         });
 
         // Gradients.
-        t.Get("GradientColorType As MsoGradientColorType", o => o.Choice(p => Fill(p) is { Kind: FillSort.Gradient } fill ? fill.Preset > 0 ? 3 : fill.Degree != null && fill.GradientStops.Count == 2 ? 1 : 2 : MixedChoice));
+        t.Get("GradientColorType As MsoGradientColorType", o => o.Choice(p => Fill(p).ColorType is > 0 and var number ? number : MixedChoice));
         t.Get("GradientStyle As MsoGradientStyle", o => o.Choice(p => Fill(p).Way?.Style ?? MixedChoice));
         t.Get("GradientVariant As Long", o => o.Choice(p => Fill(p).Way?.Variant ?? 0));
         t.Get("GradientDegree As Single", o => o.Number(p => Fill(p).Preset == 0 && Fill(p).Degree is { } degree ? degree : throw DrawingErrors.Denied()));
@@ -56,7 +69,7 @@ sealed class FillObject(VbaObject owner, LookPlaces places) : LookPart(owner, pl
         });
         t.Method("OneColorGradient(Style As MsoGradientStyle, Variant As Long, Degree As Single)", (o, a) =>
         {
-            var (style, variant) = Way(a);
+            var (style, variant) = o.Way(a);
             var degree = Within(a[2], 0, 1);
             o.Each(p =>
             {
@@ -68,19 +81,20 @@ sealed class FillObject(VbaObject owner, LookPlaces places) : LookPart(owner, pl
         });
         t.Method("TwoColorGradient(Style As MsoGradientStyle, Variant As Long)", (o, a) =>
         {
-            var (style, variant) = Way(a);
+            var (style, variant) = o.Way(a);
             o.Each(p => Fill(p).MakeGradient(style, variant));
         });
         t.Method("PresetGradient(Style As MsoGradientStyle, Variant As Long, PresetGradientType As MsoPresetGradientType)", (o, a) =>
         {
-            var (style, variant) = Way(a);
+            var (style, variant) = o.Way(a);
             var number = Whole(a[2], 1, FillFormat.PresetCount);
             o.Each(p => Fill(p).MakePreset(style, variant, number));
         });
         t.Get("GradientStops As GradientStops", o => o.Places.Find(false) is [var place, ..] ? new GradientStopsObject(o, place) : throw DrawingErrors.Bad());
 
         // Pictures and textures.
-        t.Get("TextureType As MsoTextureType", _ => MixedChoice);
+        // The pattern of a note's box counts as a texture of Office's own (measured).
+        t.Get("TextureType As MsoTextureType", o => o.IsOfNote ? o.Choice(p => Fill(p).Kind switch { FillSort.Patterned => 1, FillSort.Textured or FillSort.Picture => 2, _ => MixedChoice }) : MixedChoice);
         t.Get("PresetTexture As MsoPresetTexture", _ => MixedChoice);
         t.Get("TextureName As String", _ => throw DrawingErrors.Denied());
         t.Property("TextureTile As MsoTriState", o => o.Tri(p => Tile(p) != null || (Picture(p) ?? throw DrawingErrors.Bad()) == null), (o, value) =>
@@ -107,8 +121,8 @@ sealed class FillObject(VbaObject owner, LookPlaces places) : LookPart(owner, pl
             var on = Flag(value);
             o.Each(p => Fill(p).Turns = on);
         });
-        t.Method("UserPicture(PictureFile As String)", (o, a) => { o.Paint(ShapesObject.Read(o.Excel, a, a[0].ToText()), false); });
-        t.Method("UserTextured(TextureFile As String)", (o, a) => { o.Paint(ShapesObject.Read(o.Excel, a, a[0].ToText()), true); });
+        t.Method("UserPicture(PictureFile As String)", (o, a) => { o.Paint(o.PictureOf(a), false); });
+        t.Method("UserTextured(TextureFile As String)", (o, a) => { o.Paint(o.PictureOf(a), true); });
         t.Refused("PresetTextured", "the pictures of Office's textures do not belong to this engine");
         t.Refused("PictureEffects", "effects on pictures are kept, but not changed");
         t.Inherits(Shared);
@@ -116,6 +130,17 @@ sealed class FillObject(VbaObject owner, LookPlaces places) : LookPart(owner, pl
 
 
     static FillFormat Fill(FormatPlace place) => new(place);
+
+    /// <summary>The picture a program names. For the box of a note one that is not there is a wrong argument; other shapes say whether the file or its folder is missing (measured).</summary>
+    byte[] PictureOf(VbaArguments a)
+    {
+        const int NoFile = unchecked((int)0x80070002), NoPath = unchecked((int)0x80070003);
+        var name = a[0].ToText();
+        var path = ExcelApplication.PathOf(a, name);
+        if (!Excel.HasFile(path))
+            throw IsOfNote ? DrawingErrors.Bad() : new VbaException(Excel.HasFolderOf(path) ? NoFile : NoPath);
+        return ShapesObject.Read(Excel, a, name);
+    }
 
     /// <summary>Fills everything with a picture, stretched or side by side.</summary>
     public void Paint(byte[] picture, bool tiled) => Each(p => Fill(p).MakePicture(picture, tiled));
@@ -126,11 +151,35 @@ sealed class FillObject(VbaObject owner, LookPlaces places) : LookPart(owner, pl
 
     void AlterTile(Action<XElement> change) => Each(p => Fill(p).Alter(fill => change(fill.Element(Dml.A + "tile") ?? throw DrawingErrors.Bad())));
 
-    static (int Style, int Variant) Way(VbaArguments a) => a[0].ToInt32() is var style and (>= 1 and <= 5 or 7) ? (style, Whole(a[1], 1, 4)) : throw DrawingErrors.Bad();
+    /// <summary>What the boxes of notes know of, which stand in the old drawing of a sheet; whatever else is asked of their fill is no member of it (measured: vbaexcel3/30, Patterns).</summary>
+    static readonly HashSet<string> Newer = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "GradientAngle", "GradientStops", "RotateWithObject", "TextureTile", "TextureOffsetX", "TextureOffsetY", "TextureHorizontalScale", "TextureVerticalScale", "TextureAlignment", "PictureEffects",
+    };
 
-    ColorObject Fore => new(this, Places, p => Fill(p).Fore, automatic: p => Places.FillOf(p) is { } usual ? (true, usual.Fill) : (false, null));
+    internal override void Reach(VbaTypeMember member)
+    {
+        if (Newer.Contains(member.Name) && IsOfNote)
+            throw ExcelErrors.NotDone(member.Name + " of the box of a note");
+    }
 
-    ColorObject Back => new(this, Places, p => Fill(p).Back);
+    /// <summary>The way a gradient runs. That from the middle has two variants for the box of a note, which takes the way from the title (6) for it, with four (measured: vbaexcel3/30, Gradients).</summary>
+    (int Style, int Variant) Way(VbaArguments a)
+    {
+        const int FromTitle = 6, FromMiddle = 7;
+        var (style, variant) = (a[0].ToInt32(), Whole(a[1], 1, 4));
+        return style switch
+        {
+            FromTitle when IsOfNote => (FromMiddle, variant),
+            FromMiddle when variant > 2 && IsOfNote => throw DrawingErrors.Bad(),
+            >= 1 and <= 5 or FromMiddle => (style, variant),
+            _ => throw DrawingErrors.Bad(),
+        };
+    }
+
+    ColorObject Fore => new(this, Places, p => Fill(p).Fore, automatic: p => Places.FillOf(p) is { } usual ? (true, usual.Fill) : (false, null), ofNote: NoteBox.Painted.Ground);
+
+    ColorObject Back => new(this, Places, p => Fill(p).Back, ofNote: NoteBox.Painted.Behind);
 
     public override VbaType Type => Described;
 }

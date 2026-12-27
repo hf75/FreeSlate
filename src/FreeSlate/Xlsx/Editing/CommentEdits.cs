@@ -65,14 +65,14 @@ static partial class CommentEdits
             package.Replace(part, PackageParts.Bytes(document));
     }
 
-    [GeneratedRegex(@"<v:shape\b.*?</v:shape>", RegexOptions.Singleline | RegexOptions.IgnoreCase)]
+    [GeneratedRegex(@"<v:(shape|rect|roundrect|oval)\b.*?</v:\1>", RegexOptions.Singleline | RegexOptions.IgnoreCase)]
     private static partial Regex Shape();
 
     [GeneratedRegex(@"\bid=""_x0000_s(\d+)""", RegexOptions.IgnoreCase)]
     private static partial Regex ShapeId();
 
-    /// <summary>A note of a cell as a copy takes it: the comment with its text and author, and the shape of its box.</summary>
-    internal sealed record Note(CellRef Cell, XElement Comment, string? Author, string Shape);
+    /// <summary>A note of a cell as a copy takes it: the comment with its text and author, the shape of its box, and the part that stands in with the types and the pictures it names.</summary>
+    internal sealed record Note(CellRef Cell, XElement Comment, string? Author, string Shape, string Part);
 
     const string Main = "http://schemas.openxmlformats.org/spreadsheetml/2006/main";
     const string RelationshipTypes = "http://schemas.openxmlformats.org/officeDocument/2006/relationships";
@@ -109,7 +109,7 @@ static partial class CommentEdits
                 && index >= 0 && index < authors.Count ? authors[index] : null;
             if (author != null && author.StartsWith("tc=", StringComparison.Ordinal))
                 continue;
-            notes.Add(new Note(cell, new XElement(comment), author, shape));
+            notes.Add(new Note(cell, new XElement(comment), author, shape, drawing.Target));
         }
         return notes;
     }
@@ -136,9 +136,11 @@ static partial class CommentEdits
         if (authors == null)
             document.Root.AddFirst(authors = new XElement(main + "authors"));
         var text = Encoding.UTF8.GetString(package.ReadBytes(drawing));
-        var next = sheet.Workbook.Legacy.Read(drawing).NextId() - 1;
+        var next = sheet.Workbook.Legacy.NoteIds(drawing, notes.Count) - 1;
+        var level = sheet.Workbook.Legacy.Read(drawing).NextLevel(next + 1);
         var (from, to) = (new DrawingEdits.Geometry(source), new DrawingEdits.Geometry(sheet));
         var shapes = new StringBuilder();
+        var named = new List<(int Id, Note Note)>();
         foreach (var note in notes)
         {
             var cell = new CellRef(note.Cell.Row + down, note.Cell.Column + right);
@@ -149,6 +151,8 @@ static partial class CommentEdits
                 comment.SetAttributeValue("authorId", Author(authors, note.Author ?? ""));
             list.Add(comment);
             var shape = ShapeId().Replace(note.Shape, $"id=\"_x0000_s{(++next).ToString(CultureInfo.InvariantCulture)}\"", 1);
+            // They lie over those that are there already, as new ones do (measured).
+            shape = Level().Replace(shape, "z-index:" + level++.ToString(CultureInfo.InvariantCulture), 1);
             shape = Field().Replace(shape, field =>
             {
                 var tag = field.Groups[1].Value;
@@ -160,10 +164,43 @@ static partial class CommentEdits
                 };
             });
             shapes.Append(shape);
+            if (!string.Equals(note.Part, drawing, StringComparison.OrdinalIgnoreCase) || !ReferenceEquals(source.Workbook, sheet.Workbook))
+                named.Add((next, note));
         }
         package.Replace(comments, PackageParts.Bytes(document));
         var end = text.LastIndexOf("</xml>", StringComparison.OrdinalIgnoreCase);
         package.Replace(drawing, Encoding.UTF8.GetBytes(end < 0 ? text + shapes : text[..end] + shapes + text[end..]));
+        if (named.Count > 0)
+            Bring(source.Workbook, sheet.Workbook, drawing, named);
+    }
+
+    /// <summary>Brings what the boxes of copied notes name to the drawing they stand in now: the types of their outlines and the pictures they are filled with.</summary>
+    static void Bring(Workbook from, Workbook book, string drawing, List<(int Id, Note Note)> notes)
+    {
+        var legacy = book.Legacy.Read(drawing);
+        var changed = false;
+        foreach (var (id, note) in notes)
+        {
+            if (Objects.ObjectCopies.TypeName().Match(note.Shape) is { Success: true } type && legacy.TypeMarkup(type.Groups[1].Value) == null && from.Legacy.Read(note.Part).TypeMarkup(type.Groups[1].Value) is { } markup)
+            {
+                legacy.AddType(type.Groups[1].Value, markup);
+                changed = true;
+            }
+            if (!note.Shape.Contains("relid", StringComparison.OrdinalIgnoreCase) || legacy.Shapes.FirstOrDefault(s => s.Id == id) is not { Element: { } element } shape)
+                continue;
+            foreach (var picture in element.Descendants().Attributes(Objects.LegacyDrawing.O + "relid").ToList())
+            {
+                if (ReferenceEquals(from, book))
+                    picture.Value = Objects.ObjectCopies.Related(book.Package, note.Part, drawing, picture.Value) ?? "";
+                else
+                    picture.Value = from.Package.Relationship(note.Part, picture.Value) is { External: false } link && from.Package.Exists(link.Target)
+                        ? Drawings.DrawingMarkup.AddPicture(book.Package, drawing, from.Package.ReadBytes(link.Target)) : "";
+            }
+            shape.Changed();
+            changed = true;
+        }
+        if (changed)
+            legacy.Write();
     }
 
     /// <summary>The index of an author in a list of authors, added where the list has no such author.</summary>
@@ -179,6 +216,9 @@ static partial class CommentEdits
 
     [GeneratedRegex(@"<o:idmap\b[^>]*\bdata=""(\d+)", RegexOptions.IgnoreCase)]
     private static partial Regex IdMap();
+
+    [GeneratedRegex(@"\bz-index\s*:\s*-?\d+", RegexOptions.IgnoreCase)]
+    private static partial Regex Level();
 
     /// <summary>
     /// The VML drawing with a sheet's notes: the one the sheet names for its objects, which its controls share. Another may

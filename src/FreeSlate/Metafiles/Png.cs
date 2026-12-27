@@ -84,6 +84,33 @@ public static class Png
         return output.ToArray();
     }
 
+    /// <summary>Encodes rows of one bit a pixel, each beginning at a byte of its own, as a PNG file: a set bit is white.</summary>
+    internal static byte[] EncodeBits(int width, int height, ReadOnlySpan<byte> bits)
+    {
+        using var output = new MemoryStream();
+        output.Write([0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A]);
+        var header = new byte[13];
+        BinaryPrimitives.WriteInt32BigEndian(header, width);
+        BinaryPrimitives.WriteInt32BigEndian(header.AsSpan(4), height);
+        header[8] = 1;   // bit depth; the color type 0 is gray
+        Chunk(output, "IHDR", header);
+        using (var raw = new MemoryStream())
+        {
+            using (var zlib = new ZLibStream(raw, CompressionLevel.Optimal, leaveOpen: true))
+            {
+                var stride = (width + 7) / 8;
+                for (var y = 0; y < height; y++)
+                {
+                    zlib.WriteByte(0);   // no filter
+                    zlib.Write(bits.Slice(y * stride, stride));
+                }
+            }
+            Chunk(output, "IDAT", raw.ToArray());
+        }
+        Chunk(output, "IEND", []);
+        return output.ToArray();
+    }
+
     // For large PDF images, write the incoming samples directly into the final
     // compressed PNG. A fixed filter avoids storing the previous row and five
     // alternatives. The source supplies all channels, including unassociated alpha.

@@ -1,3 +1,4 @@
+using System.Globalization;
 using FreeSlate.Drawing;
 using FreeSlate.Rendering;
 using FreeSlate.Xlsx.Painting;
@@ -10,22 +11,26 @@ namespace FreeSlate.Xlsx.Printing;
 /// </summary>
 sealed partial class PagePainter
 {
-    /// <summary>The boxes of notes over the page's cells, cut where its drawings are.</summary>
+    /// <summary>
+    /// The boxes of notes that lie over the page's cells, whole, beyond the page's last row and column and over its margins too; of one beside them not even the arrow to its cell shows (measured
+    /// with n-notes and k-notes). One has no arrow where the corner it leads to is not on the page (measured with k-notes3).
+    /// </summary>
     void Boxes()
     {
         if (rows.Length == 0 || columns.Length == 0 || print.Settings.Draft || !print.PrintedBoxes.Any())
             return;
-        var (pageLeft, pageTop, pageRight, pageBottom) = (xs[0] - 4, ys[0] - 4, xs[^1] + 4, ys[^1] + 4);
         double At(double from, double to) => flow.X(from, to - from) + DrawingsAside;
         foreach (var box in print.PrintedBoxes)
         {
             if (Place(device, box, rows, ys, columns, xs, Shift) is not var (left, top, right, bottom, corner))
                 continue;
             (left, top, right, bottom) = (Math.Round(left), Math.Round(top), Math.Round(right), Math.Round(bottom));
-            var drawn = new List<SceneItem>();
-            Note(device.Boxes!, box, At(left, right), top, At(left, right) + right - left, bottom, (flow.X(corner.X), corner.Y), drawn);
-            Keep(box.Look.Special != null ? device.Boxes!.Pictures : null);
-            items.Add(new ClipItem(At(pageLeft, pageRight) * Pt, pageTop * Pt, (pageRight - pageLeft) * Pt, (pageBottom - pageTop) * Pt, drawn));
+            if (left >= xs[^1] || right <= xs[0] || top >= ys[^1] || bottom <= ys[0])
+                continue;
+            if (corner.X < xs[0] || corner.X > xs[^1] || corner.Y < ys[0] || corner.Y > ys[^1])
+                corner = (double.NaN, double.NaN);
+            Note(device.Boxes!, box, At(left, right), top, At(left, right) + right - left, bottom, (flow.X(corner.X), corner.Y), items);
+            Keep(SheetNotes.IsDrawn(box.Look) ? device.Boxes!.Pictures : null);
         }
     }
 
@@ -46,6 +51,12 @@ sealed partial class PagePainter
     protected override (double Across, double Down) NoteTip => (3, 5);
 
     protected override (double Long, double Wide, double Short) NoteHead => (6 / Pt * print.Scale / 100, 6 / Pt * print.Scale / 100, 4 / Pt * print.Scale / 100);
+
+    protected override double NotePoints(double points) => Math.Round(points / Pt * print.Scale / 100, MidpointRounding.AwayFromZero);
+
+    /// <summary>The line in one, as Excel writes it, so that its corners stay closed.</summary>
+    protected override void NoteBorder(double left, double top, double right, double bottom, NoteFrame line, RgbColor color, List<SceneItem> drawn) =>
+        drawn.Add(new PathsItem([new PathItem(string.Create(CultureInfo.InvariantCulture, $"M{left * Pt:0.###} {top * Pt:0.###}H{right * Pt:0.###}V{bottom * Pt:0.###}H{left * Pt:0.###}Z"), null, color, (line.Out + line.In) * Pt)]));
 
     protected override double NoteShadow(double edge, double points) => edge + Math.Round(points / Pt * print.Scale / 100, MidpointRounding.AwayFromZero);
 

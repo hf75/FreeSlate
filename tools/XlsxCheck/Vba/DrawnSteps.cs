@@ -170,7 +170,7 @@ public sealed partial class DrawnSteps : SmallSteps
                 ActiveSheet.Shapes(1).Fill.UserPicture "C:\none.bmp"
                 One = One & "|" & Err.Number
             """);
-        Is("a picture as a fill", "6|4|-1|1|1004", told);
+        Is("a picture as a fill", "6|4|-1|1|-2147024894", told);
         using var zip = new System.IO.Compression.ZipArchive(new MemoryStream(at.Book.ToArray()));
         Is("the picture in the file", "image1.bmp 58", string.Join(" ", zip.Entries.Where(e => e.FullName.StartsWith("xl/media/", StringComparison.Ordinal)).Select(e => $"{e.Name} {e.Length}")));
     }

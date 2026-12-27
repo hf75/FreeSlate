@@ -1215,7 +1215,7 @@ public static class Vml
     {
         if (((string?)shape.Attribute("path") ?? (string?)type?.Attribute("path")) is not { } path
             || Path(path, (string?)shape.Attribute("coordsize") ?? (string?)type?.Attribute("coordsize"),
-                (string?)shape.Attribute("coordorigin") ?? (string?)type?.Attribute("coordorigin"), Formulas(shape, type, width, height)) is not { } geometry)
+                (string?)shape.Attribute("coordorigin") ?? (string?)type?.Attribute("coordorigin"), Formulas(shape, type, width, height), Stretch(shape, type, width, height)) is not { } geometry)
             return null;
         var guides = new List<XElement>();
         foreach (var figure in geometry.Element(Ns.A + "pathLst")!.Elements(Ns.A + "path"))
@@ -1287,7 +1287,7 @@ public static class Vml
     }
 
     /// <summary>The geometry: the shape's preset (VML element or o:spt number), else its path as a custom geometry.</summary>
-    static XElement Geometry(XElement shape, XElement? type, string? spt, double width, double height)
+    internal static XElement Geometry(XElement shape, XElement? type, string? spt, double width, double height)
     {
         var preset = shape.Name.LocalName switch
         {
@@ -1331,7 +1331,7 @@ public static class Vml
              || preset == "hexagon")
             && ((string?)shape.Attribute("path") ?? (string?)type?.Attribute("path")) is { } path
             && Path(path, (string?)shape.Attribute("coordsize") ?? (string?)type?.Attribute("coordsize"),
-                (string?)shape.Attribute("coordorigin") ?? (string?)type?.Attribute("coordorigin"), Formulas(shape, type, width, height)) is { } custom)
+                (string?)shape.Attribute("coordorigin") ?? (string?)type?.Attribute("coordorigin"), Formulas(shape, type, width, height), Stretch(shape, type, width, height)) is { } custom)
             return custom;
         var geometry = new XElement(Ns.A + "prstGeom", new XAttribute("prst", preset ?? "rect"), new XElement(Ns.A + "avLst"));
         if (preset == "roundRect" && (shape.Attribute("arcsize") != null || shape.Name.LocalName == "roundrect"))
@@ -1353,7 +1353,7 @@ public static class Vml
     /// A shape's adjustments (adj): its own values in place of its type's, one left out (",10800") keeping the type's,
     /// in 65536ths for values given as fractions (f).
     /// </summary>
-    static List<double> Adjustments(XElement shape, XElement? type)
+    internal static List<double> Adjustments(XElement shape, XElement? type)
     {
         var (own, defaults) = (((string?)shape.Attribute("adj") ?? "").Split(','), ((string?)type?.Attribute("adj") ?? "").Split(','));
         static double? Parse(string[] values, int i)
@@ -1374,7 +1374,7 @@ public static class Vml
     /// extras-ooxmlexport/fdo74110: textInflateTop's top curve from @0 at the sides to −@1 between). Null without
     /// formulas.
     /// </summary>
-    static List<double>? Formulas(XElement shape, XElement? type, double width, double height)
+    internal static List<double>? Formulas(XElement shape, XElement? type, double width, double height)
     {
         if ((shape.Element(V + "formulas") ?? type?.Element(V + "formulas")) is not { } formulas)
             return null;
@@ -1384,6 +1384,8 @@ public static class Vml
         double Part(string[] parts, int i, double fallback) =>
             i < parts.Length && double.TryParse(parts[i].Trim(), NumberStyles.Float, CultureInfo.InvariantCulture, out var v) ? v : fallback;
         var (cw, ch, ox, oy) = (Part(size, 0, 21600), Part(size, 1, 21600), Part(origin, 0, 0), Part(origin, 1, 0));
+        if (Stretch(shape, type, width, height) is var (_, _, wide, high))
+            (cw, ch) = (wide, high);
         var values = new List<double>();
         double Argument(string token) => token switch
         {
@@ -1435,12 +1437,29 @@ public static class Vml
     }
 
     /// <summary>
+    /// How a shape whose type names a point to stretch it at (limo) counts its coordinates: alike across and down, so that corners, borders and signs keep their proportions, with the longer side counting
+    /// as many more as it is longer. Numbers of the path beyond the point move out by what the side counts more; width and height in formulas are the sides so counted (measured with
+    /// tests/corpus/xlsx/print/k-notes2: a plus of 72 by 54 pt has arms of a quarter of its height, the house of a button stands in its middle and keeps its form). Null without such a point.
+    /// </summary>
+    internal static (double X, double Y, double Width, double Height)? Stretch(XElement shape, XElement? type, double width, double height)
+    {
+        var limo = (string?)shape.Element(V + "path")?.Attribute("limo") ?? (string?)type?.Element(V + "path")?.Attribute("limo");
+        if (limo == null || !(width > 0 && height > 0) || Two(limo) is not var (x, y) || Two((string?)shape.Attribute("coordsize") ?? (string?)type?.Attribute("coordsize") ?? "21600,21600") is not var (cw, ch) || !(cw > 0 && ch > 0))
+            return null;
+        var unit = Math.Min(width / cw, height / ch);
+        return (x, y, width / unit, height / unit);
+
+        static (double, double)? Two(string text) => text.Split(',') is [var a, var b] && double.TryParse(a, NumberStyles.Float, CultureInfo.InvariantCulture, out var one)
+            && double.TryParse(b, NumberStyles.Float, CultureInfo.InvariantCulture, out var two) ? (one, two) : null;
+    }
+
+    /// <summary>
     /// A VML path (m, l, c, v, t, r, x, e, nf, ns, the arcs ar, at, wa, wr, qx, qy, ae, al) as a custom geometry in its
     /// coordinate size, each figure a path of its own, its points counted from the coordinate origin (docx/external/
     /// libreoffice/dml-groupshape-polygon: a polygon of coordorigin 420,11929 drawn from m420,12666, its corner at the
     /// shape's).
     /// </summary>
-    static XElement? Path(string path, string? coordsize, string? coordorigin = null, IReadOnlyList<double>? values = null)
+    static XElement? Path(string path, string? coordsize, string? coordorigin = null, IReadOnlyList<double>? values = null, (double X, double Y, double Width, double Height)? stretch = null)
     {
         var size = (coordsize ?? "21600,21600").Split(',');
         long cw = size.Length > 0 && long.TryParse(size[0], out var a) ? a : 21600, ch = size.Length > 1 && long.TryParse(size[1], out var b) ? b : 21600;
@@ -1500,7 +1519,8 @@ public static class Vml
 
         // Each figure the path ends (e) is a path of its own, nf and ns leaving it unfilled or unstroked (docx/external/
         // libreoffice/extras-ooxmlexport/tdf104115: an arc drawn, its pie filled but not drawn).
-        XElement NewPath() => new(Ns.A + "path", new XAttribute("w", cw), new XAttribute("h", ch));
+        var (wide, high) = stretch is { } longer ? ((long)Math.Round(longer.Width), (long)Math.Round(longer.Height)) : (cw, ch);
+        XElement NewPath() => new(Ns.A + "path", new XAttribute("w", wide), new XAttribute("h", high));
         var pathElement = NewPath();
         var paths = new List<XElement> { pathElement };
         string? command = null;
@@ -1564,8 +1584,9 @@ public static class Vml
                     paths.Add(pathElement);
                     break;
                 // Arcs of the ellipse in a box (x1, y1, x2, y2) from its ray through (x3, y3) to the one through (x4, y4):
-                // ar and at counterclockwise, wa and wr clockwise; ar and wa begin a new figure there, at and wr draw
-                // a line to it (docx/external/libreoffice/extras-ooxmlexport/cloud, tdf104115).
+                // ar and at counterclockwise, wa and wr clockwise; ar and wr begin a new figure there, at and wa draw
+                // a line to it, as does every arc after the first of a command (xlsx/print/k-notes2: ribbons and bent
+                // arrows are filled between their arcs).
                 case "ar" or "at" or "wa" or "wr":
                     for (var i = 0; i + 7 < numbers.Count; i += 8)
                     {
@@ -1580,7 +1601,7 @@ public static class Vml
                         if (Math.Abs(sweep) < 1e-9)
                             sweep = clockwise ? 2 * Math.PI : -2 * Math.PI;
                         var (sx, sy) = ((long)Math.Round(cx + rx * Math.Cos(start)), (long)Math.Round(cy + ry * Math.Sin(start)));
-                        To(sx, sy, command is "at" or "wr");
+                        To(sx, sy, command is "at" or "wa" || i > 0);
                         Arc(cx, cy, rx, ry, start, sweep);
                     }
                     break;
@@ -1609,16 +1630,17 @@ public static class Vml
                     break;
                 }
                 // Ellipses about a center (x, y) with radii (w, h) from an angle through a sweep, both in 65536ths of a
-                // degree: al begins a new figure, ae draws a line to its start (extras-ooxmlimport/WordArt).
+                // degree and counted against the clock (xlsx/print/k-notes2: block arcs and turning arrows stand up): al
+                // begins a new figure, ae and every further ellipse of a command draw a line to their start.
                 case "ae" or "al":
                     for (var i = 0; i + 5 < numbers.Count; i += 6)
                     {
                         var (cx, cy, rx, ry) = ((double)numbers[i], (double)numbers[i + 1], (double)numbers[i + 2], (double)numbers[i + 3]);
                         if (rx <= 0 || ry <= 0)
                             continue;
-                        var (start, sweep) = (numbers[i + 4] / 65536.0 * Math.PI / 180, numbers[i + 5] / 65536.0 * Math.PI / 180);
+                        var (start, sweep) = (-numbers[i + 4] / 65536.0 * Math.PI / 180, -numbers[i + 5] / 65536.0 * Math.PI / 180);
                         var (sx, sy) = ((long)Math.Round(cx + rx * Math.Cos(start)), (long)Math.Round(cy + ry * Math.Sin(start)));
-                        To(sx, sy, command == "ae");
+                        To(sx, sy, command == "ae" || i > 0);
                         Arc(cx, cy, rx, ry, start, sweep);
                     }
                     break;
@@ -1664,9 +1686,9 @@ public static class Vml
                 continue;
             }
             if (long.TryParse(token, NumberStyles.Integer, CultureInfo.InvariantCulture, out var n))
-                numbers.Add(n);
+                numbers.Add(Stretched(n));
             else if (double.TryParse(token, NumberStyles.Float, CultureInfo.InvariantCulture, out var d))
-                numbers.Add((long)Math.Round(d));
+                numbers.Add(Stretched((long)Math.Round(d)));
             // A formula's value (@n).
             else if (token[0] == '@' && int.TryParse(token[1..], NumberStyles.Integer, CultureInfo.InvariantCulture, out var k))
                 numbers.Add(values != null && k >= 0 && k < values.Count ? (long)Math.Round(values[k]) : 0);
@@ -1680,6 +1702,9 @@ public static class Vml
             new XElement(Ns.A + "pathLst", paths));
 
         XElement Pt(long x, long y) => new(Ns.A + "pt", new XAttribute("x", x - ox), new XAttribute("y", y - oy));
+
+        // A number of the path itself beyond the point the shape is stretched at; those of formulas are stretched already.
+        long Stretched(long n) => stretch is not { } at ? n : numbers.Count % 2 == 0 ? n > at.X ? n + wide - cw : n : n > at.Y ? n + high - ch : n;
     }
 
     /// <summary>
@@ -1719,7 +1744,7 @@ public static class Vml
     /// (gradientRadial) from its focus position outwards; o:opacity2 the opacity at color2; pictures stretched or
     /// tiled.
     /// </summary>
-    static XElement Fill(XElement shape, XElement? type)
+    internal static XElement Fill(XElement shape, XElement? type)
     {
         var fill = shape.Element(V + "fill") ?? type?.Element(V + "fill");
         var color = Color((string?)shape.Attribute("fillcolor") ?? (string?)type?.Attribute("fillcolor")) ?? "FFFFFF";
@@ -2112,7 +2137,7 @@ public static class Vml
     /// lighten(n) after it scale it by n/255 towards black and white (Word's one-color gradients, measured with
     /// docx/local/bgpreset-one-*).
     /// </summary>
-    static string? Color(string? value, string? fill = null)
+    internal static string? Color(string? value, string? fill = null)
     {
         if (string.IsNullOrWhiteSpace(value) || value == "none")
             return null;
@@ -2151,12 +2176,14 @@ public static class Vml
             "yellow" => "FFFF00", "silver" => "C0C0C0", "gray" or "grey" => "808080", "maroon" => "800000",
             "purple" => "800080", "fuchsia" => "FF00FF", "lime" => "00FF00", "olive" => "808000", "navy" => "000080",
             "teal" => "008080", "aqua" => "00FFFF",
+            // The colors of Windows a note of Excel names for its box.
+            "infobackground" => "FFFFE1", "infotext" or "windowtext" => "000000", "window" => "FFFFFF",
             _ => null,
         };
     }
 
     /// <summary>A VML fraction: "0.5", "50%" or "32768f" (in 65536ths).</summary>
-    static double? Fraction(string? value)
+    internal static double? Fraction(string? value)
     {
         if (string.IsNullOrWhiteSpace(value))
             return null;

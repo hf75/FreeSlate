@@ -6,6 +6,9 @@ namespace FreeSlate.Xlsx.Vba;
 /// <summary>ShadowFormat: the shadow something throws.</summary>
 sealed class ShadowObject(VbaObject owner, LookPlaces places) : LookPart(owner, places)
 {
+    /// <summary>The number of the shadow new notes have, two points to the right and down (measured).</summary>
+    const int OldShadow = 14;
+
     public static readonly VbaType Described = VbaType.Of<ShadowObject>("ShadowFormat", t =>
     {
         t.Property("Visible As MsoTriState", o => o.Tri(p => Effects(p).HasShadow), (o, value) =>
@@ -13,7 +16,7 @@ sealed class ShadowObject(VbaObject owner, LookPlaces places) : LookPart(owner, 
             var on = Flag(value);
             o.Each(p => Effects(p).HasShadow = on);
         });
-        t.Property("Type As MsoShadowType", o => o.Choice(p => Effects(p).HasShadow && Effects(p).ShadowNumber is > 0 and var number ? number : MixedChoice), (o, value) =>
+        t.Property("Type As MsoShadowType", o => o.Choice(p => !Effects(p).HasShadow ? MixedChoice : p.IsNote ? Shift(p, Effects(p).Offset.X) == 2 && Shift(p, Effects(p).Offset.Y) == 2 ? OldShadow : MixedChoice : Effects(p).ShadowNumber is > 0 and var number ? number : MixedChoice), (o, value) =>
         {
             var number = Whole(value, 1, EffectFormat.ShadowCount);
             o.Each(p => Effects(p).ShadowNumber = number);
@@ -30,8 +33,8 @@ sealed class ShadowObject(VbaObject owner, LookPlaces places) : LookPart(owner, 
             var points = Within(value, 0, 1584);
             o.Each(p => Effects(p).Blur = points);
         });
-        t.Property("OffsetX As Single", o => o.Number(p => Shift(Effects(p).Offset.X)), (o, value) => { var points = Within(value, -1584, 1584); o.Each(p => Effects(p).Offset = (points, Effects(p).Offset.Y)); });
-        t.Property("OffsetY As Single", o => o.Number(p => Shift(Effects(p).Offset.Y)), (o, value) => { var points = Within(value, -1584, 1584); o.Each(p => Effects(p).Offset = (Effects(p).Offset.X, points)); });
+        t.Property("OffsetX As Single", o => o.Number(p => Shift(p, Effects(p).Offset.X)), (o, value) => { var points = Within(value, -1584, 1584); o.Each(p => Effects(p).Offset = (points, Effects(p).Offset.Y)); });
+        t.Property("OffsetY As Single", o => o.Number(p => Shift(p, Effects(p).Offset.Y)), (o, value) => { var points = Within(value, -1584, 1584); o.Each(p => Effects(p).Offset = (Effects(p).Offset.X, points)); });
         t.Method("IncrementOffsetX(Increment As Single)", (o, a) => { var points = a[0].ToDouble(); o.Each(p => Effects(p).Offset = (Effects(p).Offset.X + points, Effects(p).Offset.Y)); });
         t.Method("IncrementOffsetY(Increment As Single)", (o, a) => { var points = a[0].ToDouble(); o.Each(p => Effects(p).Offset = (Effects(p).Offset.X, Effects(p).Offset.Y + points)); });
         t.Property("Transparency As Single", o => o.Number(p => Effects(p).KnowsShadow ? Effects(p).ShadowTransparency : null), (o, value) =>
@@ -60,9 +63,17 @@ sealed class ShadowObject(VbaObject owner, LookPlaces places) : LookPart(owner, 
     static EffectFormat Effects(FormatPlace place) => new(place);
 
     /// <summary>A shift that is nothing where an angle left a hair of it.</summary>
-    static double Shift(double points) => Math.Abs(points) < 1e-6 ? 0 : points;
+    /// <summary>What a shadow is moved by. The markup of new shapes has its length and its way, which the old one of notes is laid into: there it is told as it was given.</summary>
+    static double Shift(FormatPlace place, double points) => Math.Abs(points) < 1e-6 ? 0 : place.IsNote ? Math.Round(points, 3) : points;
 
-    ColorObject Fore => new(this, Places, p => Effects(p).ShadowColor);
+    /// <summary>A shadow of the old drawings is as large as its shape, sharp and outside (measured: vbaexcel3/30, Shadows).</summary>
+    internal override void Reach(VbaTypeMember member)
+    {
+        if (member.Name is "Size" or "Blur" or "Style" && IsOfNote)
+            throw ExcelErrors.NotDone(member.Name + " of a note's shadow");
+    }
+
+    ColorObject Fore => new(this, Places, p => Effects(p).ShadowColor, ofNote: NoteBox.Painted.Shade);
 
     public override VbaType Type => Described;
 }

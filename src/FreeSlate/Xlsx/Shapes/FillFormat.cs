@@ -54,6 +54,73 @@ sealed class FillFormat(FormatPlace place)
 
     XElement? Own => Dml.Fill(place.Properties);
 
+    // ---- The boxes of notes
+
+    /// <summary>The colors in front and behind that the fill of a note's box keeps beside what it shows, as attributes of its properties.</summary>
+    internal const string ForeName = "fore", BackName = "back";
+
+    /// <summary>The attribute of a gradient in a note's box that says which of the numbered ways it goes.</summary>
+    const string WayName = "way";
+
+    /// <summary>One of the gradients that have numbers.</summary>
+    /// <param name="Colors">Of how many colors it is: one that gets lighter or darker, two, or 3 for one of the ready ones.</param>
+    /// <param name="Degree">How dark or light the only color gets.</param>
+    internal sealed record NumberedWay(int Style, int Variant, int Colors, double Degree);
+
+    internal static NumberedWay? WayOf(XElement? fill) => ((string?)fill?.Attribute(WayName))?.Split(' ') is [var style, var variant, var colors, var degree]
+        ? new NumberedWay(int.Parse(style, CultureInfo.InvariantCulture), int.Parse(variant, CultureInfo.InvariantCulture), int.Parse(colors, CultureInfo.InvariantCulture), double.Parse(degree, CultureInfo.InvariantCulture)) : null;
+
+    static XElement Numbered(XElement gradient, NumberedWay way)
+    {
+        gradient.SetAttributeValue(WayName, string.Create(CultureInfo.InvariantCulture, $"{way.Style} {way.Variant} {way.Colors} {way.Degree:R}"));
+        return gradient;
+    }
+
+    /// <summary>A gradient of two colors, or of one that gets darker or lighter, in a note's box.</summary>
+    internal static XElement Numbered(int style, int variant, XElement fore, XElement back, double? degree) =>
+        Numbered(Gradient(style, variant, Two(style, variant, fore, back)), new NumberedWay(style, variant, degree != null ? 1 : 2, degree ?? 0));
+
+    /// <summary>A gradient of many colors in a note's box.</summary>
+    internal static XElement Numbered(int style, int variant, XElement[] stops) => Numbered(Gradient(style, variant, stops), new NumberedWay(style, variant, 3, 0));
+
+    XElement? Kept(string name) => (int?)place.Properties?.Attribute(name) is { } color ? DrawingColors.Rgb(color) : null;
+
+    /// <summary>Gives the fill of a note's box another color in front or behind, whether it shows it or not.</summary>
+    void Keep(string name, XElement color)
+    {
+        place.Made.SetAttributeValue(name, DrawingColors.Value(place.Colors, color));
+        var fore = name == ForeName;
+        if (Said is { Name.LocalName: "pattFill" } pattern)
+            Write(Recolored(pattern, fore ? "fgClr" : "bgClr", color));
+        else if (Said is { Name.LocalName: "gradFill" } gradient && WayOf(gradient) is { Colors: 1 or 2 } way)
+        {
+            var one = way.Colors == 1 && fore;
+            var (front, behind) = (Color(Fore), one ? new XElement(color) : Color(Back));
+            if (one)
+                DrawingColors.SetTint(behind, way.Degree * 2 - 1);
+            Write(Numbered(way.Style, way.Variant, front, behind, one ? way.Degree : null));
+        }
+        else if (fore && Said is null or { Name.LocalName: "solidFill" })
+            Write(Solid(color));
+    }
+
+    /// <summary>What is kept of a fill that is not seen.</summary>
+    internal static XElement? Unseen(XElement properties) => Dml.Fill(Dml.Extension(properties, HiddenFill));
+
+    /// <summary>Puts a fill into the properties of a shape: in its place, or where Excel keeps one that is not seen.</summary>
+    internal static void Lay(XElement properties, XElement fill, bool seen)
+    {
+        Clear(properties);
+        Dml.Put(properties, seen ? fill : new XElement(A + "noFill"), Dml.ShapeOrder);
+        if (!seen)
+            Hide(properties, fill, Dml.ShapeOrder);
+    }
+
+    static void Hide(XElement properties, XElement fill, string[] order) =>
+        Dml.Extend(properties, HiddenFill, new XElement(Dml.A14 + "hiddenFill", new XAttribute(XNamespace.Xmlns + "a14", Dml.A14.NamespaceName), fill), order);
+
+    // ---- What is said
+
     /// <summary>The fill as it is said, or kept while it is not seen, or given by the style; null where there is none at all.</summary>
     public XElement? Said => Own is { } own
         ? own.Name.LocalName != "noFill" ? own : Dml.Fill(Dml.Extension(place.Properties, HiddenFill))
@@ -79,7 +146,7 @@ sealed class FillFormat(FormatPlace place)
                     Clear(properties);
                     Dml.Put(properties, new XElement(A + "noFill"), place.Order);
                     if (kept != null && !place.IsText)
-                        Dml.Extend(properties, HiddenFill, new XElement(Dml.A14 + "hiddenFill", new XAttribute(XNamespace.Xmlns + "a14", Dml.A14.NamespaceName), kept), place.Order);
+                        Hide(properties, kept, place.Order);
                 }
             });
         }
@@ -136,7 +203,7 @@ sealed class FillFormat(FormatPlace place)
     };
 
     /// <summary>The color in front: of a gradient that of its first stop.</summary>
-    public ColorSlot Fore => new(place, () => Said is not { } fill ? null : fill.Name.LocalName switch
+    public ColorSlot Fore => place.IsNote ? new(place, () => Kept(ForeName), color => Keep(ForeName, color)) : new(place, () => Said is not { } fill ? null : fill.Name.LocalName switch
     {
         "solidFill" => Dml.Color(fill),
         "pattFill" => Dml.Color(fill.Element(A + "fgClr")),
@@ -163,7 +230,7 @@ sealed class FillFormat(FormatPlace place)
     });
 
     /// <summary>The color behind: a pattern's, or that of a gradient's last stop, which is the first color again where the gradient comes back to it. A solid fill has none: it is told to be white, and does not take another.</summary>
-    public ColorSlot Back => new(place, () => Said is not { } fill ? null : fill.Name.LocalName switch
+    public ColorSlot Back => place.IsNote ? new(place, () => Kept(BackName), color => Keep(BackName, color)) : new(place, () => Said is not { } fill ? null : fill.Name.LocalName switch
     {
         "pattFill" => Dml.Color(fill.Element(A + "bgClr")),
         "gradFill" => Dml.Color(Stops(fill).LastOrDefault()),
@@ -246,17 +313,22 @@ sealed class FillFormat(FormatPlace place)
     /// <summary>The stops of a gradient as the file lists them: Excel counts them so, not by their places.</summary>
     public IReadOnlyList<XElement> GradientStops => Said is { Name.LocalName: "gradFill" } fill ? [.. Stops(fill)] : [];
 
-    static XElement Stop(double position, XElement color) => new(A + "gs", new XAttribute("pos", Dml.Text(position * 100000)), color);
+    internal static XElement Stop(double position, XElement color) => new(A + "gs", new XAttribute("pos", Dml.Text(position * 100000)), color);
 
     /// <summary>Fills with two colors that go over into one another.</summary>
     /// <param name="style">How: 1 from top to bottom, 2 from side to side, 3 and 4 aslant, 5 from a corner, 7 from the middle (MsoGradientStyle).</param>
     /// <param name="variant">Which of the four ways the style has.</param>
     /// <param name="second">The other color; the one behind where it is left out.</param>
-    public void MakeGradient(int style, int variant, XElement? second = null) => MakeGradient(style, variant, Color(Fore), second ?? Color(Back));
-
-    void MakeGradient(int style, int variant, XElement fore, XElement back)
+    public void MakeGradient(int style, int variant, XElement? second = null)
     {
-        XElement[] stops = (style, variant) switch
+        var (fore, back) = (Color(Fore), second ?? Color(Back));
+        if (place.IsNote)
+            Set(Numbered(style, variant, fore, back, second != null ? (1 + DrawingColors.Tint(second)) / 2 : null));
+        else
+            Set(Gradient(style, variant, Two(style, variant, fore, back)));
+    }
+
+    static XElement[] Two(int style, int variant, XElement fore, XElement back) => (style, variant) switch
         {
             // From the middle the second way is the first with the colors exchanged, and from a corner all four have two.
             (7, 2) => [Stop(1, fore), Stop(0, back)],
@@ -264,14 +336,21 @@ sealed class FillFormat(FormatPlace place)
             (_, 3) => [Stop(0, fore), Stop(0.5, back), Stop(1, new XElement(fore))],
             _ => [Stop(0.5, fore), Stop(0, back), Stop(1, new XElement(back))],
         };
-        Set(Gradient(style, variant, stops));
-    }
 
     /// <summary>One of the gradients that have numbers.</summary>
     public void MakePreset(int style, int variant, int preset)
     {
         var text = Presets[preset - 1].Split(' ');
-        Set(Gradient(style, variant, [.. Enumerable.Range(0, text.Length / 2).Select(i => new XElement(A + "gs", new XAttribute("pos", text[i * 2]), new XElement(A + "srgbClr", new XAttribute("val", text[i * 2 + 1]))))]));
+        XElement[] stops = [.. Enumerable.Range(0, text.Length / 2).Select(i => new XElement(A + "gs", new XAttribute("pos", text[i * 2]), new XElement(A + "srgbClr", new XAttribute("val", text[i * 2 + 1]))))];
+        if (!place.IsNote)
+            Set(Gradient(style, variant, stops));
+        else
+            place.Change(() =>
+            {
+                place.Made.SetAttributeValue(ForeName, DrawingColors.Value(place.Colors, Dml.Color(stops[0])!));
+                place.Made.SetAttributeValue(BackName, DrawingColors.Value(place.Colors, Dml.Color(stops[^1])!));
+                Write(Numbered(style, style == 7 && variant > 2 ? 0 : variant, stops));
+            });
     }
 
     public static int PresetCount => Presets.Length;
@@ -319,6 +398,8 @@ sealed class FillFormat(FormatPlace place)
         {
             if (Said is not { Name.LocalName: "gradFill" } fill)
                 return null;
+            if (WayOf(fill) is { } way)
+                return (way.Style, way.Variant);
             var stops = GradientStops;
             // Which way the stops go: three of them, the first in the middle of the list's places, is the fourth way.
             var (three, first) = (stops.Count == 3 && Dml.Color(stops[0])?.ToString() is { } color && (color == Dml.Color(stops[2])?.ToString() || Dml.Color(stops[1])?.ToString() == Dml.Color(stops[2])?.ToString()),
@@ -357,6 +438,8 @@ sealed class FillFormat(FormatPlace place)
     {
         get
         {
+            if (WayOf(Said) is { } way)
+                return way.Colors == 1 ? way.Degree : null;
             var stops = GradientStops;
             if (stops.Count is not (2 or 3) || Dml.Color(stops[0]) is not { } first || Dml.Color(stops[^1]) is not { } second || first.Name != second.Name || (string?)first.Attribute("val") != (string?)second.Attribute("val"))
                 return null;
@@ -364,6 +447,9 @@ sealed class FillFormat(FormatPlace place)
             return (1 + change) / 2;
         }
     }
+
+    /// <summary>Of how many colors the gradient is (MsoGradientColorType): one that gets darker or lighter, two, or 3 for one of the ready ones; 0 for no gradient.</summary>
+    public int ColorType => Kind != FillSort.Gradient ? 0 : WayOf(Said) is { } way ? way.Colors : Preset > 0 ? 3 : Degree != null && GradientStops.Count == 2 ? 1 : 2;
 
     /// <summary>Adds a stop at a place of the list, at its end where none is given.</summary>
     public void Insert(XElement color, double position, int index) => Alter(fill =>

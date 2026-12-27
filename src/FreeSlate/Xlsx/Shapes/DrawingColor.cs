@@ -22,11 +22,15 @@ static class DrawingColors
     /// <summary>The number of the theme's color, 0 for one that is none of the theme's.</summary>
     public static int ThemeNumber(XElement? color) => color?.Name.LocalName == "schemeClr" ? Array.IndexOf(Names, (string?)color.Attribute("val")) + 1 : 0;
 
+    /// <summary>The colors Windows gives what it draws itself, from 67 on, as the boxes of notes may name them (measured on Windows 11).</summary>
+    static readonly int[] OfWindows = [0xF0F0F0, 0, 0xFFFFFF, 0xA0A0A0, 0xD47800, 0, 0xC8C8C8, 0x373737, 0xFFFFFF, 0x646464, 0, 0xFFFFFF, 0, 0xE1FFFF];
+
     /// <summary>A color of the workbook's palette by its number as shapes count them, which the file keeps beside the color.</summary>
-    public static XElement? Scheme(Workbook book, int number)
+    /// <param name="ofNote">For the box of a note, which knows more colors of Windows.</param>
+    public static XElement? Scheme(Workbook book, int number, bool ofNote = false)
     {
         // 0 to 7 are 8 to 15 once more, then the palette, black and white of the window and a dark grey (measured).
-        int? color = number switch { >= 0 and < 8 => Of(number), >= 8 and < 64 => Of(number - 8), 64 => 0, 65 => 0xFFFFFF, 66 => 0x646464, _ => null };
+        int? color = number switch { >= 0 and < 8 => Of(number), >= 8 and < 64 => Of(number - 8), 64 => 0, 65 => 0xFFFFFF, 66 => 0x646464, >= 67 and <= 80 when ofNote => OfWindows[number - 67], _ => null };
         if (color is not { } rgb)
             return null;
         var made = Rgb(rgb);

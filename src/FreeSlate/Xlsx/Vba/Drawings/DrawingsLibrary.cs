@@ -14,6 +14,9 @@ static partial class ExcelLibrary
         l.Add(ShapesObject.Described);
         l.Add(ShapeObject.Described);
         l.Add(NoteShapeObject.Described);
+        l.Add(NoteShapeObject.Ranged);
+        l.Add(NoteAdjustmentsObject.Described);
+        l.Add(NoteTextBoxObject.Described);
         l.Add(ShapeRangeObject.Described);
         l.Add(GroupShapesObject.Described);
         l.Add(FreeformBuilderObject.Described);

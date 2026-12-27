@@ -266,14 +266,11 @@ sealed class ShapeLooks(ShapeProperties properties, ColorContext colors, Func<st
                 bits.U8(~rows[row % rows.Length] & 0xFF).Zeros(3);
             return bits.ToArray();
         }
-        var rgba = new byte[8 * 8 * 4];
-        for (var i = 0; i < 64; i++)
-        {
-            var ink = (rows[(i / 8) % rows.Length] & 0x80 >> i % 8) != 0;
-            rgba[i * 4] = rgba[i * 4 + 1] = rgba[i * 4 + 2] = ink ? (byte)0xFF : (byte)0;
-            rgba[i * 4 + 3] = 0xFF;
-        }
-        return Png.Encode(8, 8, rgba);
+        // One bit a pixel: of a picture with colors Excel tells the pattern, but paints it in the one color or the other (measured).
+        var ink = new byte[8];
+        for (var row = 0; row < 8; row++)
+            ink[row] = (byte)rows[row % rows.Length];
+        return Png.EncodeBits(8, 8, ink);
     }
 
     /// <summary>A picture that fills the shape; false for one that is not there or cannot be kept.</summary>

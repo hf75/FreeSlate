@@ -5,15 +5,32 @@ using FreeSlate.Drawing;
 using FreeSlate.Xlsx.Editing;
 using FreeSlate.Xlsx.Objects;
 using FreeSlate.Xlsx.Painting;
+using FreeSlate.Xlsx.Shapes;
 using FreeSlate.Xlsx.Styles;
 
 namespace FreeSlate.Xlsx;
+
+/// <summary>Which way the lines of text in the box of a note run.</summary>
+public enum NoteDirection
+{
+    Across,
+    /// <summary>Turned to the left: from below upwards, one line right of the other.</summary>
+    Upward,
+    /// <summary>Turned to the right: from above downwards, one line left of the other.</summary>
+    Downward,
+    /// <summary>Downwards, with the letters of East Asia upright.</summary>
+    DownwardEastAsian,
+    /// <summary>One upright letter below the other.</summary>
+    Stacked,
+    /// <summary>Across, with the letters of East Asia turned.</summary>
+    AcrossEastAsian,
+}
 
 /// <summary>
 /// The box a note's text stands in (<see cref="Worksheet.NoteBox(int, int)"/>): where it lies over the sheet, how large it is, how it is filled and outlined and how the text stands in it.
 /// Lengths are points; the file keeps places in whole pixels (measured). What is read is as it is now; what is set can be undone as every change of the sheet.
 /// </summary>
-public sealed class NoteBox
+public sealed partial class NoteBox
 {
     const long Pixel = 9525;
     static readonly XNamespace V = LegacyDrawing.V, O = LegacyDrawing.O;
@@ -86,8 +103,24 @@ public sealed class NoteBox
         }
     }
 
-    /// <summary>Moves the box and gives it a size, never left of the sheet or above it.</summary>
+    /// <summary>Moves the box and gives it a size, never left of the sheet or above it. One of another size than its text wants fits that no longer (measured).</summary>
     public void Place(double left, double top, double width, double height)
+    {
+        var fitted = FitsText;
+        var before = Bounds;
+        Put(left, top, width, height);
+        if (fitted && Bounds is var now && (now.Width != before.Width || now.Height != before.Height))
+            Change(shape => Say(shape, "mso-fit-shape-to-text", null));
+    }
+
+    /// <summary>Gives a box that fits its text the size that text wants now.</summary>
+    internal void Refit()
+    {
+        if (FitsText && ScreenPainter.FittedNote(Sheet, Cell) is var (width, height) && Bounds is var now && (now.Width != width || now.Height != height))
+            Put(now.Left, now.Top, width, height);
+    }
+
+    void Put(double left, double top, double width, double height)
     {
         if (!double.IsFinite(left) || !double.IsFinite(top) || !double.IsFinite(width) || !double.IsFinite(height))
             throw new ArgumentOutOfRangeException(nameof(left), "A place on a sheet is told by numbers.");
@@ -117,6 +150,34 @@ public sealed class NoteBox
             shape.Set("SizeWithCells", value == DrawingPlacement.MoveAndSize ? null : [""]);
         });
     }
+
+    /// <summary>Whether the box is printed where the sheet prints notes as it shows them.</summary>
+    public bool Prints
+    {
+        get => Shape.Flag("PrintObject", true);
+        set => Change(shape => shape.Set("PrintObject", value ? null : ["False"]));
+    }
+
+    /// <summary>Lays the box over those of all other notes; notes lie over all other objects of the sheet.</summary>
+    public void BringToFront() => Order(int.MaxValue);
+
+    /// <summary>Lays the box under those of all other notes.</summary>
+    public void SendToBack() => Order(int.MinValue);
+
+    /// <summary>The boxes of a sheet's notes from the one furthest behind on, which is the order Excel counts them in (measured).</summary>
+    internal static List<LegacyShape> Ordered(Worksheet sheet) => LegacyDrawing.Of(sheet) is not { } drawing ? []
+        : LegacyDrawing.InOrder(drawing.Shapes.Where(s => s.Type == "Note" && s.Element != null), s => s.Style("z-index"));
+
+    /// <summary>Moves the box so many places forward, or backward, as far as there are others.</summary>
+    internal void Order(int places) => Change(shape =>
+    {
+        var order = Ordered(Sheet);
+        var at = order.IndexOf(shape);
+        order.RemoveAt(at);
+        order.Insert((int)Math.Clamp((long)at + places, 0, order.Count), shape);
+        for (var i = 0; i < order.Count; i++)
+            order[i].Style("z-index", (i + 1).ToString(CultureInfo.InvariantCulture));
+    });
 
     // ---- What it is called
 
@@ -159,140 +220,116 @@ public sealed class NoteBox
         set => Change(shape => shape.Style("visibility", value ? "visible" : "hidden"));
     }
 
-    // ---- Its look
-
-    SheetNotes.Look Look => SheetNotes.LookOf(Shape.Element!);
-
-    static string Hex(RgbColor color) => "#" + color.ToHex().TrimStart('#').ToLowerInvariant()[..6];
-
-    /// <summary>A child of the shape with an attribute given or taken away; made where it says something new.</summary>
-    static void Say(LegacyShape shape, string child, string attribute, string? value)
-    {
-        var element = shape.Element!.Elements(V + child).FirstOrDefault();
-        if (element == null)
-        {
-            if (value == null)
-                return;
-            element = new XElement(V + child);
-            if (child == "stroke" && shape.Element.Elements(V + "fill").LastOrDefault() is { } fill)
-                fill.AddAfterSelf(element);
-            else
-                shape.Element.AddFirst(element);
-        }
-        if ((string?)element.Attribute(attribute) == value)
-            return;
-        element.SetAttributeValue(attribute, value);
-        shape.Changed();
-    }
-
-    /// <summary>The color the box is filled with; null for one that is not filled.</summary>
-    public RgbColor? Fill
-    {
-        get => Look.Fill;
-        set => Change(shape =>
-        {
-            shape.Put("filled", value == null ? "f" : null);
-            Say(shape, "fill", "on", null);
-            if (value is not { } color)
-                return;
-            shape.Put("fillcolor", Hex(color));
-            foreach (var name in new[] { "color", "type" })
-                Say(shape, "fill", name, null);
-        });
-    }
-
-    /// <summary>How much of what lies below shows through the fill, from 0 to 1.</summary>
-    public double FillTransparency
-    {
-        get => 1 - Look.Opacity;
-        set
-        {
-            if (value is not (>= 0 and <= 1))
-                throw new ArgumentOutOfRangeException(nameof(value), value, "A part is between 0 and 1.");
-            Change(shape => Say(shape, "fill", "opacity", value == 0 ? null : ((long)Math.Round((1 - value) * 65536)).ToString(CultureInfo.InvariantCulture) + "f"));
-        }
-    }
-
-    /// <summary>The color of the outline; null for a box without one, to which no arrow leads either.</summary>
-    public RgbColor? Line
-    {
-        get => Look.Line;
-        set => Change(shape =>
-        {
-            shape.Put("stroked", value == null ? "f" : null);
-            Say(shape, "stroke", "on", null);
-            if (value is not { } color)
-                return;
-            shape.Put("strokecolor", Hex(color));
-            Say(shape, "stroke", "color", null);
-        });
-    }
-
-    /// <summary>How wide the outline is.</summary>
-    public double LineWidth
-    {
-        get => Look.Weight;
-        set
-        {
-            if (value is not (>= 0 and <= 1584))
-                throw new ArgumentOutOfRangeException(nameof(value), value, "An outline is up to 1584 points wide.");
-            Change(shape =>
-            {
-                shape.Put("strokeweight", Points(value));
-                Say(shape, "stroke", "weight", null);
-            });
-        }
-    }
-
-    /// <summary>How the outline is broken, as DrawingML names it ("dash", "sysDot"); null for a solid one.</summary>
-    public string? LineDash
-    {
-        get => Look.Dash;
-        set => Change(shape => Say(shape, "stroke", "dashstyle", value switch
-        {
-            null or "solid" => null,
-            "sysDash" => "shortdash",
-            "sysDot" => "shortdot",
-            "sysDashDot" => "shortdashdot",
-            "sysDashDotDot" => "shortdashdotdot",
-            "dot" => "dot",
-            "dashDot" => "dashdot",
-            "lgDash" => "longdash",
-            "lgDashDot" => "longdashdot",
-            "lgDashDotDot" => "longdashdotdot",
-            _ => "dash",
-        }));
-    }
-
-    public bool HasShadow
-    {
-        get => Look.Shadow != null;
-        set => Change(shape =>
-        {
-            Say(shape, "shadow", "on", value ? "t" : "f");
-            if (value && shape.Element!.Elements(V + "shadow").First().Attribute("color") is null or { Value: "none" or "none [81]" })
-                Say(shape, "shadow", "color", "black");
-        });
-    }
-
     // ---- Its text
 
     static XElement? Words(LegacyShape shape) => shape.Element!.Elements(V + "textbox").FirstOrDefault();
 
-    /// <summary>Whether the box is as large as its text. (It is so for whoever draws it; <see cref="Width"/> and <see cref="Height"/> stay what the file says.)</summary>
+    static string? Said(LegacyShape shape, string property) => ((string?)Words(shape)?.Attribute("style"))?.Split(';').Select(p => p.Split(':', 2))
+        .FirstOrDefault(p => p.Length == 2 && p[0].Trim().Equals(property, StringComparison.OrdinalIgnoreCase))?[1].Trim();
+
+    /// <summary>Lets the style of the text say something, or nothing of it any more (null).</summary>
+    static void Say(LegacyShape shape, string property, string? value)
+    {
+        if (Words(shape) is not { } words)
+            return;
+        var parts = ((string?)words.Attribute("style") ?? "").Split(';').Select(p => p.Trim()).Where(p => p.Length > 0 && !p.Split(':')[0].Trim().Equals(property, StringComparison.OrdinalIgnoreCase)).ToList();
+        if (value != null)
+            parts.Add(property + ":" + value);
+        words.SetAttributeValue("style", string.Join(";", parts));
+        shape.Changed();
+    }
+
+    /// <summary>Whether the box is as large as its text, whatever that and the look of the box become. Giving it another size ends it.</summary>
     public bool FitsText
     {
-        get => (string?)Words(Shape)?.Attribute("style") is { } style && style.Replace(" ", "", StringComparison.Ordinal).Contains("mso-fit-shape-to-text:t", StringComparison.OrdinalIgnoreCase);
-        set => Change(shape =>
+        get => string.Equals(Said(Shape, "mso-fit-shape-to-text"), "t", StringComparison.OrdinalIgnoreCase);
+        set
         {
-            if (Words(shape) is not { } words)
-                return;
-            var parts = ((string?)words.Attribute("style") ?? "").Split(';').Select(p => p.Trim()).Where(p => p.Length > 0 && !p.StartsWith("mso-fit-shape-to-text", StringComparison.OrdinalIgnoreCase)).ToList();
-            if (value)
-                parts.Add("mso-fit-shape-to-text:t");
-            words.SetAttributeValue("style", string.Join(";", parts));
-            shape.Changed();
-        });
+            Change(shape => Say(shape, "mso-fit-shape-to-text", value ? "t" : null));
+            Refit();
+        }
+    }
+
+    /// <summary>What the text keeps from the edges of the box in points; null where that is left to Excel, as in a new one.</summary>
+    public (double Left, double Top, double Right, double Bottom)? Margins
+    {
+        get => UsualMargins ? null : MarginsKept;
+        set
+        {
+            if (value is var (left, top, right, bottom) && new[] { left, top, right, bottom }.Any(m => m is not (>= 0 and <= 169056)))
+                throw new ArgumentOutOfRangeException(nameof(value), value, "A margin is not less than nothing.");
+            Change(shape =>
+            {
+                shape.Put(O + "insetmode", value == null ? "auto" : null);
+                if (value is { } margins)
+                    Keep(shape, margins);
+            });
+            Refit();
+        }
+    }
+
+    /// <summary>Whether Excel chooses what the text keeps from the edges, whatever the box says of it.</summary>
+    internal bool UsualMargins
+    {
+        get => (string?)Shape.Element!.Attribute(O + "insetmode") == "auto";
+        set => Change(shape => shape.Put(O + "insetmode", value ? "auto" : null));
+    }
+
+    /// <summary>What the box says of its margins, also where Excel does not go by it; 7.2 points at the sides, 3.6 above and below where it says nothing.</summary>
+    internal (double Left, double Top, double Right, double Bottom) MarginsKept
+    {
+        get
+        {
+            var sides = ((string?)Words(Shape)?.Attribute("inset") ?? "").Split(',');
+            double Side(int i, double usual) => i < sides.Length && sides[i].Trim() is { Length: > 0 } side && Docx.Vml.Length(side) is { } points ? points : usual;
+            return (Side(0, 7.2), Side(1, 3.6), Side(2, 7.2), Side(3, 3.6));
+        }
+        set
+        {
+            Change(shape => Keep(shape, value));
+            Refit();
+        }
+    }
+
+    static void Keep(LegacyShape shape, (double Left, double Top, double Right, double Bottom) margins)
+    {
+        if (Words(shape) is not { } words)
+            return;
+        words.SetAttributeValue("inset", margins == (7.2, 3.6, 7.2, 3.6) ? null : string.Join(",", Points(margins.Left), Points(margins.Top), Points(margins.Right), Points(margins.Bottom)));
+        shape.Changed();
+    }
+
+    /// <summary>Which way the lines of the text run.</summary>
+    public NoteDirection Direction
+    {
+        get => (Said(Shape, "layout-flow"), Said(Shape, "mso-layout-flow-alt")) switch
+        {
+            (_, "bottom-to-top") => NoteDirection.Upward,
+            (_, "top-to-bottom") => NoteDirection.Stacked,
+            ("vertical", _) => NoteDirection.Downward,
+            ("vertical-ideographic", _) => NoteDirection.DownwardEastAsian,
+            ("horizontal-ideographic", _) => NoteDirection.AcrossEastAsian,
+            _ => NoteDirection.Across,
+        };
+        set
+        {
+            var (flow, other) = value switch
+            {
+                NoteDirection.Across => (null, null),
+                NoteDirection.Upward => ("vertical", "bottom-to-top"),
+                NoteDirection.Downward => ("vertical", null),
+                NoteDirection.DownwardEastAsian => ("vertical-ideographic", null),
+                NoteDirection.Stacked => ("vertical", "top-to-bottom"),
+                NoteDirection.AcrossEastAsian => ("horizontal-ideographic", (string?)null),
+                _ => throw new ArgumentOutOfRangeException(nameof(value), value, "There is no such direction."),
+            };
+            Change(shape =>
+            {
+                Say(shape, "layout-flow", flow);
+                Say(shape, "mso-layout-flow-alt", other);
+            });
+            Refit();
+        }
     }
 
     public HorizontalAlignment HorizontalAlignment

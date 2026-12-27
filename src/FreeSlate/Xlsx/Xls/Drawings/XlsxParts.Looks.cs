@@ -419,8 +419,8 @@ sealed partial class XlsxParts
         /// <summary>The form of a shape of a size, and whether its corners are round.</summary>
         static (string Markup, bool Round) Form(ArtShape shape, double width, double height)
         {
-            if (shape.Form == 0)
-                return (ArtPath.Of(shape.Properties), true);
+            if (shape.Form == 0 || ArtPath.Moved(shape.Form, shape.Properties) != null)
+                return (ArtPath.Of(shape.Properties, shape.Form), true);
             if (ArtForms.Of(shape.Form) is { } form)
                 return ("<a:prstGeom prst=\"" + form.Name + "\">" + ArtForms.Proportions(form, shape.Properties, width, height) + "</a:prstGeom>", form.Round);
             return ArtPath.Of(shape.Form, shape.Properties) is { } path ? (path, shape.Form is 19 or 23) : ("<a:prstGeom prst=\"rect\"><a:avLst/></a:prstGeom>", false);

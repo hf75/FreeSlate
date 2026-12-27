@@ -113,10 +113,10 @@ sealed class SheetDrawings
     /// <summary>What draws shapes made for a sheet, whose pictures are those another part of the workbook names.</summary>
     public static SheetDrawings Of(Worksheet sheet, string part, bool black = false) => new(sheet, part) { black = black };
 
-    /// <summary>A rectangle with a fill and an outline (a:ln) for <see cref="Render"/>.</summary>
-    public static XElement Rectangle(XElement fill, XElement line) => new(Xdr + "sp",
+    /// <summary>A rectangle, or a shape of another outline, with a fill and a line (a:ln) for <see cref="Render"/>.</summary>
+    public static XElement Rectangle(XElement fill, XElement line, XElement? geometry = null) => new(Xdr + "sp",
         new XElement(Xdr + "nvSpPr", new XElement(Xdr + "cNvPr", new XAttribute("id", 1), new XAttribute("name", "")), new XElement(Xdr + "cNvSpPr")),
-        new XElement(Xdr + "spPr", new XElement(Ns.A + "prstGeom", new XAttribute("prst", "rect"), new XElement(Ns.A + "avLst")), fill, line));
+        new XElement(Xdr + "spPr", geometry ?? new XElement(Ns.A + "prstGeom", new XAttribute("prst", "rect"), new XElement(Ns.A + "avLst")), fill, line));
 
     /// <summary>A sheet's drawing, or null for a sheet without one or without an object that prints.</summary>
     public static SheetDrawings? Read(SheetDevice device)

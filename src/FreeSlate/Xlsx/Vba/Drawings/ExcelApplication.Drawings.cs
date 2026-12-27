@@ -48,7 +48,11 @@ public sealed partial class ExcelApplication
     /// <summary>Objects of a sheet went: what was selected of them is so no longer, and the cells are again.</summary>
     internal void Forget(Worksheet sheet)
     {
-        if (!selected.TryGetValue(sheet, out var one) || one is not IDrawn drawn)
+        if (!selected.TryGetValue(sheet, out var one))
+            return;
+        if (one is NoteTextBoxObject { IsAlive: false })
+            selected.Remove(sheet);
+        if (one is not IDrawn drawn)
             return;
         try
         {

@@ -895,7 +895,7 @@ abstract partial class SheetPainter
     }
 
     /// <summary>The runs of a text laid out, one whose font lacks some of its characters in pieces of one font each.</summary>
-    List<Laid> LayAll(List<RichTextRun> runs)
+    protected List<Laid> LayAll(List<RichTextRun> runs)
     {
         var laid = new List<Laid>();
         foreach (var run in runs)

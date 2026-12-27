@@ -18,8 +18,24 @@ sealed partial class LegacyDrawing
     internal static readonly XNamespace V = "urn:schemas-microsoft-com:vml", O = "urn:schemas-microsoft-com:office:office", X = "urn:schemas-microsoft-com:office:excel";
 
     const string RelationshipTypes = "http://schemas.openxmlformats.org/officeDocument/2006/relationships";
-    /// <summary>What the elements of shapes are named: a drop-down list whose field can be typed into is a rectangle.</summary>
-    static readonly string[] Kinds = ["shape", "rect"];
+    /// <summary>
+    /// What the elements of shapes are named: a drop-down list whose field can be typed into is a rectangle, and the box of a note is one, one with round corners or an ellipse where it got that
+    /// outline (measured).
+    /// </summary>
+    static readonly string[] Kinds = ["shape", "rect", "roundrect", "oval"];
+
+    /// <summary>
+    /// Shapes from the one furthest behind on, by what their styles say of it (z-index), in the order of the file where they say the same. A number less than nothing counts from the other end: -2 are
+    /// two that lie before it (measured with notes).
+    /// </summary>
+    internal static List<T> InOrder<T>(IEnumerable<T> shapes, Func<T, string?> level)
+    {
+        var all = shapes.Select(s => (Shape: s, At: int.TryParse(level(s), NumberStyles.AllowLeadingSign | NumberStyles.AllowLeadingWhite | NumberStyles.AllowTrailingWhite, CultureInfo.InvariantCulture, out var at) ? at : 0)).ToList();
+        var order = all.Where(s => s.At >= 0).OrderBy(s => s.At).Select(s => s.Shape).ToList();
+        foreach (var (shape, at) in all.Where(s => s.At < 0))
+            order.Insert((int)Math.Max(0, (long)order.Count + at), shape);
+        return order;
+    }
 
     /// <summary>The shapes a block of ids has: Excel gives each sheet's drawing blocks of its own.</summary>
     internal const int Block = 1024;
@@ -150,6 +166,9 @@ sealed partial class LegacyDrawing
         return Math.Max(first, shapes.Select(s => s.Id).DefaultIfEmpty(0).Max()) + 1;
     }
 
+    /// <summary>The level (z-index) that lies over all shapes there are: the number of the new shape in its block of ids, or more.</summary>
+    public int NextLevel(int id) => Math.Max(id % Block, shapes.Select(s => int.TryParse(s.Style("z-index"), NumberStyles.None, CultureInfo.InvariantCulture, out var level) && level < int.MaxValue ? level + 1 : 0).DefaultIfEmpty(0).Max());
+
     /// <summary>Puts a shape over all others, with the type it names where the drawing does not hold it yet.</summary>
     public LegacyShape Add(string markup, string typeId, string type)
     {
@@ -185,6 +204,18 @@ sealed partial class LegacyDrawing
             return text.IndexOf(end, at, StringComparison.Ordinal) is >= 0 and var to ? text[from..(to + end.Length)] : null;
         }
         return null;
+    }
+
+    readonly Dictionary<string, XElement> types = new(StringComparer.Ordinal);
+
+    /// <summary>The type a shape names, which says what the shape does not; null where it names none the drawing holds.</summary>
+    public XElement? TypeOf(XElement shape)
+    {
+        if ((string?)shape.Attribute("type") is not ['#', .. var id])
+            return null;
+        if (!types.TryGetValue(id, out var type) && TypeMarkup(id) is { } markup && Parse(markup, isType: true) is { } read)
+            types[id] = type = read;
+        return type;
     }
 
     /// <summary>Takes a shape out.</summary>
@@ -230,12 +261,12 @@ sealed partial class LegacyDrawing
     private static partial Regex Break();
 
     /// <summary>A shape's markup as an element; null where it cannot be read.</summary>
-    internal XElement? Parse(string markup)
+    internal XElement? Parse(string markup, bool isType = false)
     {
         try
         {
             var element = XElement.Parse("<xml" + names + ">" + Break().Replace(markup, "<br/>").Replace("&nbsp;", "&#160;", StringComparison.Ordinal) + "</xml>", LoadOptions.PreserveWhitespace);
-            return element.Elements().Count() == 1 && element.Elements().First() is { } shape && shape.Name.Namespace == V && Kinds.Contains(shape.Name.LocalName) ? shape : null;
+            return element.Elements().Count() == 1 && element.Elements().First() is { } shape && shape.Name.Namespace == V && (isType ? shape.Name.LocalName == "shapetype" : Kinds.Contains(shape.Name.LocalName)) ? shape : null;
         }
         catch (XmlException)
         {
@@ -286,6 +317,15 @@ sealed partial class LegacyDrawing
 sealed class LegacyDrawings(Workbook book)
 {
     readonly Dictionary<string, (byte[] Bytes, LegacyDrawing Drawing)> kept = new(StringComparer.OrdinalIgnoreCase);
+    readonly Dictionary<string, int> noted = new(StringComparer.OrdinalIgnoreCase);
+
+    /// <summary>The first of the ids new notes get. Those of notes that were taken away are not given again while the workbook is open (measured by their names: after "Comment 3" was deleted the next is "Comment 4").</summary>
+    public int NoteIds(string part, int count = 1)
+    {
+        var first = Math.Max(Read(part).NextId(), noted.GetValueOrDefault(part) + 1);
+        noted[part] = first + count - 1;
+        return first;
+    }
 
     public LegacyDrawing Read(string part)
     {

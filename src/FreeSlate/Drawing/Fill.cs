@@ -142,7 +142,7 @@ public static class FillReader
     /// <summary>An 8 × 8 picture (its token, see Rendering.Pictures) as pattern bits: its light pixels set; null for other pictures.</summary>
     static byte[]? PatternBits(string? uri)
     {
-        if (Rendering.Pictures.Get(uri) is not var (_, data) || Html.Gif.Decode(data) is not var (width, height, rgba) || width != 8 || height != 8)
+        if (Rendering.Pictures.Get(uri) is not var (_, data) || Xlsx.Xls.PicturePixels.Decode(data) is not var (width, height, rgba) || width != 8 || height != 8)
             return null;
         var bits = new byte[8];
         for (var y = 0; y < 8; y++)

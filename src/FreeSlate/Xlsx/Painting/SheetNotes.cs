@@ -8,6 +8,7 @@ using FreeSlate.Rendering;
 using FreeSlate.Text;
 using FreeSlate.Xlsx.Cells;
 using FreeSlate.Xlsx.Editing;
+using FreeSlate.Xlsx.Objects;
 using FreeSlate.Xlsx.Strings;
 using FreeSlate.Xlsx.Styles;
 
@@ -26,7 +27,8 @@ sealed partial class SheetNotes
     /// <param name="Turn">How its text is turned: 0, 90 (from bottom to top), -90 (from top to bottom) or 255 (stacked).</param>
     /// <param name="Fitted">Whether the box is as large as its text rather than as its anchor says; its lines do not wrap then.</param>
     /// <param name="Plain">Whether some of the text says nothing of its font: the blanks its lines break after take room then (measured).</param>
-    public sealed record Box(CellRef Cell, SheetDrawings.Anchor Anchor, bool Shown, List<RichTextRun> Runs, HorizontalAlignment Horizontal, VerticalAlignment Vertical, int Turn, bool Fitted, bool Plain, Look Look);
+    /// <param name="Prints">Whether it is printed where the sheet shows it.</param>
+    public sealed record Box(CellRef Cell, SheetDrawings.Anchor Anchor, bool Shown, List<RichTextRun> Runs, HorizontalAlignment Horizontal, VerticalAlignment Vertical, int Turn, bool Fitted, bool Plain, Look Look, bool Prints = true);
 
     /// <summary>How a box looks.</summary>
     /// <param name="Fill">Its color; null for a box that is not filled.</param>
@@ -36,8 +38,12 @@ sealed partial class SheetNotes
     /// <param name="Dash">How the outline is broken, as DrawingML names it; null for a solid one.</param>
     /// <param name="Shadow">Its shadow, black whatever color the file gives it (measured), or as much of it as covers what lies below; null without one.</param>
     /// <param name="Across">How far the shadow lies right of the box and below it, in points.</param>
-    /// <param name="Special">A fill that is no plain color, in DrawingML: of two colors or a picture.</param>
-    public sealed record Look(RgbColor? Fill, double Opacity, RgbColor? Line, double Weight, string? Dash, RgbColor? Shadow, double Across, double Down, XElement? Special);
+    /// <param name="Special">A fill that is no plain color, in DrawingML: a gradient, a pattern or a picture.</param>
+    /// <param name="Form">Its outline.</param>
+    /// <param name="Inset">What its text keeps from the edges in points, where it is not what is usual.</param>
+    /// <param name="Shade">The color of its shadow, whether one sees it or not.</param>
+    public sealed record Look(RgbColor? Fill, double Opacity, RgbColor? Line, double Weight, string? Dash, RgbColor? Shadow, double Across, double Down, XElement? Special, LegacyForm Form,
+        (double Left, double Top, double Right, double Bottom)? Inset, RgbColor Shade);
 
     const double Emu = 9525;
 
@@ -56,24 +62,24 @@ sealed partial class SheetNotes
 
     SheetNotes(SheetDrawings? special) => this.special = special;
 
-    /// <summary>The boxes of a sheet's notes; null for a sheet without any.</summary>
-    public static SheetNotes? Read(Worksheet sheet)
+    /// <summary>The boxes of a sheet's notes, or that of the note of one cell; null for a sheet without any.</summary>
+    public static SheetNotes? Read(Worksheet sheet, CellRef? only = null)
     {
-        if (!sheet.HasCells || sheet.Part is not { } part)
+        if (!sheet.HasCells || sheet.Part == null)
             return null;
-        var notes = CommentEdits.Notes(sheet, new RangeRef(0, 0, Grid.Rows - 1, Grid.Columns - 1));
+        var notes = CommentEdits.Notes(sheet, only is { } one ? new RangeRef(one) : new RangeRef(0, 0, Grid.Rows - 1, Grid.Columns - 1));
         if (notes.Count == 0)
             return null;
-        var drawing = sheet.Workbook.Package.Relationships(part).FirstOrDefault(r => r.Is("vmlDrawing") && !r.External)?.Target;
-        var read = new SheetNotes(drawing == null ? null : SheetDrawings.Of(sheet, drawing));
+        var types = LegacyDrawing.Of(sheet);
+        var read = new SheetNotes(SheetDrawings.Of(sheet, notes[0].Part));
         var font = sheet.Workbook.Styles.DefaultFont;
-        var order = new List<(int At, Box Box)>();
+        var order = new List<(string? At, Box Box)>();
         foreach (var note in notes)
         {
-            if (Parse(note.Shape) is { } shape && BoxOf(note, shape, font) is { } box)
-                order.Add((ZOrder(shape), box));
+            if (Parse(note.Shape) is { } shape && BoxOf(note, shape, types?.TypeOf(shape), font) is { } box)
+                order.Add((Style(shape, "z-index"), box));
         }
-        read.Boxes.AddRange(order.OrderBy(b => b.At).Select(b => b.Box));
+        read.Boxes.AddRange(LegacyDrawing.InOrder(order, b => b.At).Select(b => b.Box));
         return read.Boxes.Count > 0 ? read : null;
     }
 
@@ -96,8 +102,6 @@ sealed partial class SheetNotes
         }
     }
 
-    static int ZOrder(XElement shape) => Style(shape, "z-index") is { } text && int.TryParse(text, NumberStyles.Integer, CultureInfo.InvariantCulture, out var at) ? at : 0;
-
     /// <summary>What an element's style says of a property; null where it says nothing.</summary>
     static string? Style(XElement? element, string property)
     {
@@ -109,7 +113,7 @@ sealed partial class SheetNotes
         return null;
     }
 
-    static Box? BoxOf(CommentEdits.Note note, XElement shape, CellFont font)
+    static Box? BoxOf(CommentEdits.Note note, XElement shape, XElement? type, CellFont font)
     {
         if (shape.Elements(X + "ClientData").FirstOrDefault() is not { } data)
             return null;
@@ -122,7 +126,8 @@ sealed partial class SheetNotes
         {
             "bottom-to-top" => 90,
             "top-to-bottom" => 255,
-            _ => flow is "vertical" or "vertical-ideographic" ? -90 : 0,
+            // Letters of the East and of the West alike stand one below the other in what is meant for those of the East (measured by its size).
+            _ => flow switch { "vertical" => -90, "vertical-ideographic" => 255, _ => 0 },
         };
         return new Box(note.Cell, anchor, data.Elements(X + "Visible").FirstOrDefault() is { } visible && visible.Value.Trim() is not ("False" or "f"), Runs(note.Comment, font),
             Field("TextHAlign") switch
@@ -142,7 +147,8 @@ sealed partial class SheetNotes
                 _ => VerticalAlignment.Top,
             },
             turn, Style(text, "mso-fit-shape-to-text") is "t" or "true",
-            !note.Comment.Descendants().Where(e => e.Name.LocalName == "r").All(r => r.Elements().Any(e => e.Name.LocalName == "rPr")) || !note.Comment.Descendants().Any(e => e.Name.LocalName == "r"), LookOf(shape));
+            !note.Comment.Descendants().Where(e => e.Name.LocalName == "r").All(r => r.Elements().Any(e => e.Name.LocalName == "rPr")) || !note.Comment.Descendants().Any(e => e.Name.LocalName == "r"), LookOf(shape, type),
+            Field("PrintObject") is not ("False" or "f"));
     }
 
     /// <summary>An anchor as VML writes it, the column and row of each corner and the pixels into them ("2, 15, 1, 10, 4, 15, 5, 14"); null for another text.</summary>
@@ -213,6 +219,8 @@ sealed partial class SheetNotes
         }
         uint? known = name switch
         {
+            // The color of the letters of hints, which Excel writes without its name.
+            "none" when text.EndsWith("[81]", StringComparison.Ordinal) => 0x000000,
             "infobackground" => 0xFFFFE1, "infotext" or "windowtext" or "black" or "auto" => 0x000000, "window" or "white" => 0xFFFFFF, "red" => 0xFF0000, "yellow" => 0xFFFF00, "blue" => 0x0000FF,
             "green" => 0x008000, "lime" => 0x00FF00, "gray" => 0x808080, "silver" => 0xC0C0C0, "navy" => 0x000080, "maroon" => 0x800000, "olive" => 0x808000, "purple" => 0x800080,
             "teal" => 0x008080, "fuchsia" => 0xFF00FF, "aqua" => 0x00FFFF, "buttonface" => 0xF0F0F0, "buttontext" => 0x000000,
@@ -223,15 +231,21 @@ sealed partial class SheetNotes
 
     static RgbColor Rgb(uint rgb) => new((rgb >> 16 & 0xFF) / 255.0, (rgb >> 8 & 0xFF) / 255.0, (rgb & 0xFF) / 255.0);
 
-    internal static Look LookOf(XElement shape)
+    /// <summary>The fill of a note's box as Excel wrote it up to 2007.</summary>
+    internal const string Older = "#ffffe1";
+
+    internal static Look LookOf(XElement shape, XElement? type)
     {
         XElement? Child(string name) => shape.Elements(V + name).FirstOrDefault();
         var (fill, stroke, shadow) = (Child("fill"), Child("stroke"), Child("shadow"));
-        var filled = Flag((string?)fill?.Attribute("on")) ?? Flag((string?)shape.Attribute("filled")) ?? true;
+        var form = new LegacyForm(shape, type);
+        var filled = Flag((string?)fill?.Attribute("on")) ?? Flag((string?)shape.Attribute("filled")) ?? !form.IsOpen;
         var color = Color((string?)shape.Attribute("fillcolor")) ?? Color((string?)fill?.Attribute("color")) ?? RgbColor.White;
         var opacity = Math.Clamp(Part((string?)fill?.Attribute("opacity")) ?? 1, 0, 1);
         var lined = Flag((string?)stroke?.Attribute("on")) ?? Flag((string?)shape.Attribute("stroked")) ?? true;
-        var line = Color((string?)shape.Attribute("strokecolor")) ?? Color((string?)stroke?.Attribute("color")) ?? RgbColor.Black;
+        // A box in the color older versions wrote has the usual colors, whatever is said of its line and its shadow (measured).
+        var usual = ((string?)shape.Attribute("fillcolor") ?? "").Equals(Older, StringComparison.OrdinalIgnoreCase);
+        var line = usual ? RgbColor.Black : Color((string?)shape.Attribute("strokecolor")) ?? Color((string?)stroke?.Attribute("color")) ?? RgbColor.Black;
         var weight = Math.Clamp(Length((string?)shape.Attribute("strokeweight")) ?? Length((string?)stroke?.Attribute("weight")) ?? 0.75, 0, 100);
         var dash = (string?)stroke?.Attribute("dashstyle") switch
         {
@@ -250,58 +264,65 @@ sealed partial class SheetNotes
         // A shadow lies 2 points off its shape where it does not say how far (measured).
         var offsets = ((string?)shadow?.Attribute("offset"))?.Split(',').Select(Length).ToArray();
         var cast = Flag((string?)shadow?.Attribute("on")) ?? false;
+        var shade = (usual ? RgbColor.Black : Color((string?)shadow?.Attribute("color")) ?? (shadow == null ? RgbColor.Black : Rgb(0x808080))).WithAlpha(Part((string?)shadow?.Attribute("opacity")) ?? 1);
         return new Look(filled ? color : null, opacity, lined ? line : null, weight, dash,
-            cast ? RgbColor.Black.WithAlpha(Part((string?)shadow!.Attribute("opacity")) ?? 1) : null, offsets is [{ } across, ..] ? across : 2, offsets is [_, { } down, ..] ? down : 2,
-            filled ? Special(fill, color, Color((string?)fill?.Attribute("color2")) ?? RgbColor.White) : null);
+            cast ? shade : null, offsets is [{ } across, ..] ? across : 2, offsets is [_, { } down, ..] ? down : 2,
+            filled ? Special(shape, type, (string?)fill?.Attribute("type")) : null, form, InsetOf(shape), shade);
     }
 
-    /// <summary>
-    /// A fill that is no plain color, as DrawingML writes it: from the second color at the top to the first at the bottom
-    /// where it names no angle, or a picture stretched over the box (measured); null for a plain one.
-    /// </summary>
-    static XElement? Special(XElement? fill, RgbColor first, RgbColor second)
+    /// <summary>What the text keeps from the edges where the box does not leave it to Excel (o:insetmode), in points: a side the file leaves out keeps the usual distance.</summary>
+    static (double, double, double, double)? InsetOf(XElement shape)
     {
-        XElement Named(RgbColor color) => new(A + "srgbClr", new XAttribute("val", color.ToHex().TrimStart('#')));
-        switch ((string?)fill?.Attribute("type"))
-        {
-            case "gradient" or "gradientUnscaled":
-            {
-                // The angle counts from the bottom up, turning as a clock's hand does not; a focus puts the second color between two of the first.
-                var angle = Part((string?)fill!.Attribute("angle")) ?? 0;
-                var focus = ((string?)fill.Attribute("focus"))?.TrimEnd('%') is { } text && double.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out var percent) ? Math.Clamp(percent, -100, 100) : 0;
-                var (from, to) = (second, first);
-                var stops = new List<(double At, RgbColor Color)>();
-                if (focus is 0 or 100 or -100)
-                    stops.AddRange(focus == 0 ? [(0, from), (100, to)] : [(0, to), (100, from)]);
-                else
-                    stops.AddRange(focus > 0 ? [(0, to), (focus, from), (100, to)] : [(0, from), (-focus, to), (100, from)]);
-                var degrees = ((90 + angle) % 360 + 360) % 360;
-                return new XElement(A + "gradFill", new XElement(A + "gsLst", stops.Select(s => new XElement(A + "gs", new XAttribute("pos", (long)(s.At * 1000)), Named(s.Color)))),
-                    new XElement(A + "lin", new XAttribute("ang", (long)(degrees * 60000)), new XAttribute("scaled", 0)));
-            }
-            case "frame" or "tile" when ((string?)fill!.Attribute(O + "relid") ?? (string?)fill.Attribute(R + "id")) is { } id:
-                return new XElement(A + "blipFill", new XElement(A + "blip", new XAttribute(R + "embed", id)),
-                    (string?)fill.Attribute("type") == "tile" ? new XElement(A + "tile", new XAttribute("sx", 100000), new XAttribute("sy", 100000), new XAttribute("flip", "none"), new XAttribute("algn", "tl"))
-                        : new XElement(A + "stretch", new XElement(A + "fillRect")));
-            default:
-                return null;
-        }
+        if ((string?)shape.Attribute(O + "insetmode") == "auto" || (string?)shape.Element(V + "textbox")?.Attribute("inset") is not { } text)
+            return null;
+        var sides = text.Split(',');
+        double Side(int i, double usual) => i < sides.Length && Length(sides[i].Trim() is { Length: > 0 } side ? side : null) is { } points ? Math.Clamp(points, 0, 1584) : usual;
+        return (Side(0, 7.2), Side(1, 3.6), Side(2, 7.2), Side(3, 3.6));
     }
 
     /// <summary>
-    /// A box filled with more than a plain color, or with an outline that is broken, without its text: drawn as a shape of
-    /// the sheet at a rectangle in points.
+    /// A fill that is no plain color, as DrawingML writes it: a gradient, the bits of a pattern, or a picture stretched over the box or laid side by side. Excel draws them as Word does (measured with
+    /// tests/corpus/xlsx/print/k-notes: the turned focus of its presets, their lists of colors, gradients from a corner and from the middle); null for a plain one.
     /// </summary>
-    public List<SceneItem> Render(Box box, SvgPaint paint, double x, double y, double width, double height, double weight)
+    static XElement? Special(XElement shape, XElement? type, string? kind)
+    {
+        if (kind is null or "solid" or "background")
+            return null;
+        var fill = Docx.Vml.Fill(shape, type);
+        return fill.Name.LocalName == "solidFill" ? null : fill;
+    }
+
+    /// <summary>Whether a box is more than a rectangle with a plain color and a line, which <see cref="Render"/> draws then.</summary>
+    public static bool IsDrawn(Look look) => look.Special != null || look.Dash != null || !look.Form.IsPlain;
+
+    /// <summary>
+    /// A box filled with more than a plain color, with an outline that is broken or with another outline, without its text: drawn as a shape of the sheet at a rectangle in points.
+    /// </summary>
+    /// <param name="weight">How wide its line is, in points.</param>
+    /// <param name="bit">How large a bit of a pattern is, in points: a pixel of the printer or the screen, at every scale (measured on paper).</param>
+    public List<SceneItem> Render(Box box, SvgPaint paint, double x, double y, double width, double height, double weight, double bit)
+    {
+        var look = box.Look;
+        var fill = look.Special != null ? new XElement(look.Special) : look.Fill is { } color ? Solid(color, look.Opacity) : new XElement(A + "noFill");
+        if (fill.Attribute(FillReader.PatternCell) is { } cell)
+            cell.Value = Units.Css4(bit * 96 / 72);
+        return Render(box, fill, look.Line is { } line ? new XElement(A + "ln", new XAttribute("w", (long)Math.Round(weight * 12700)), Solid(line, 1),
+            look.Dash is { } dash ? new XElement(A + "prstDash", new XAttribute("val", dash)) : null) : new XElement(A + "ln", new XElement(A + "noFill")), paint, x, y, width, height);
+    }
+
+    /// <summary>The shadow of a box that is no rectangle: its outline once more, all in the color of the shadow.</summary>
+    public List<SceneItem> Shade(Box box, RgbColor shade, SvgPaint paint, double x, double y, double width, double height, double weight) =>
+        Render(box, box.Look.Fill != null ? Solid(shade, shade.A) : new XElement(A + "noFill"),
+            box.Look.Line != null ? new XElement(A + "ln", new XAttribute("w", (long)Math.Round(weight * 12700)), Solid(shade, shade.A)) : new XElement(A + "ln", new XElement(A + "noFill")), paint, x, y, width, height);
+
+    static XElement Solid(RgbColor color, double opacity) => new(A + "solidFill", new XElement(A + "srgbClr", new XAttribute("val", color.ToHex().TrimStart('#')[..6]),
+        opacity < 1 ? new XElement(A + "alpha", new XAttribute("val", (long)Math.Round(opacity * 100000))) : null));
+
+    List<SceneItem> Render(Box box, XElement fill, XElement line, SvgPaint paint, double x, double y, double width, double height)
     {
         if (special == null)
             return [];
-        var look = box.Look;
-        XElement Solid(RgbColor color, double opacity) => new(A + "solidFill", new XElement(A + "srgbClr", new XAttribute("val", color.ToHex().TrimStart('#')),
-            opacity < 1 ? new XElement(A + "alpha", new XAttribute("val", (long)Math.Round(opacity * 100000))) : null));
-        var shape = SheetDrawings.Rectangle(look.Special != null ? new XElement(look.Special) : look.Fill is { } fill ? Solid(fill, look.Opacity) : new XElement(A + "noFill"),
-            look.Line is { } line ? new XElement(A + "ln", new XAttribute("w", (long)Math.Round(weight * 12700)), Solid(line, 1), look.Dash is { } dash ? new XElement(A + "prstDash", new XAttribute("val", dash)) : null, new XElement(A + "miter", new XAttribute("lim", 800000)))
-                : new XElement(A + "ln", new XElement(A + "noFill")));
-        return special.Render(box.Anchor with { Shape = shape }, paint, x, y, width, height);
+        var geometry = box.Look.Form.IsPlain ? null : box.Look.Form.Geometry(width, height);
+        return special.Render(box.Anchor with { Shape = SheetDrawings.Rectangle(fill, line, geometry) }, paint, x, y, width, height);
     }
 }

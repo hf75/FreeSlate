@@ -80,7 +80,7 @@ sealed class LineObject(VbaObject owner, LookPlaces places, bool ends = false) :
 
     bool Ends => ends;
 
-    ColorObject Fore => new(this, Places, p => Line(p).Fore, automatic: p => Places.LineOf(p) is { } usual ? (true, usual.Line) : Places.Automatic != null && !Line(p).Visible ? (true, 0xFFFFFF) : (false, null));
+    ColorObject Fore => new(this, Places, p => Line(p).Fore, automatic: p => Places.LineOf(p) is { } usual ? (true, usual.Line) : Places.Automatic != null && !Line(p).Visible ? (true, 0xFFFFFF) : (false, null), ofNote: NoteBox.Painted.Line);
 
     ColorObject Back => new(this, Places, p => Line(p).Back);
 

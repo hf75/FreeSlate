@@ -27,15 +27,27 @@ sealed class ArtPath
 
     ArtPath(double width, double height) => (this.width, this.height) = (width, height);
 
+    /// <summary>The number of the form of an arc, and what is done with its points where they were moved: the line from one to the other along the ellipse, and the field without a line.</summary>
+    public const int Arch = 19;
+    static readonly int[] ArchSteps = [0xAA00, 0xA604, 0x8000, 0xAB00, 0xA604, 0x0001, 0x6001, 0x8000];
+
+    /// <summary>
+    /// The nine points of an arc whose ends were moved, which Excel writes without saying what they are: the corners of its ellipse, where it begins and where it ends, all that a second time, and the
+    /// middle; null for another shape.
+    /// </summary>
+    public static (double X, double Y)[]? Moved(int form, ArtProperties properties) =>
+        form == Arch && properties.Data(0x146) == null && Points(properties.Data(0x145), properties[0x140] ?? 0, properties[0x141] ?? 0) is { Length: 9 } points ? points : null;
+
     /// <summary>The outline of a freeform; a rectangle where the shape has no points.</summary>
-    public static string Of(ArtProperties properties)
+    /// <param name="form">The shape's form, whose points say what they are.</param>
+    public static string Of(ArtProperties properties, int form = 0)
     {
         int left = properties[0x140] ?? 0, top = properties[0x141] ?? 0, right = properties[0x142] ?? 21600, bottom = properties[0x143] ?? 21600;
         var path = new ArtPath(Math.Max((double)right - left, 0), Math.Max((double)bottom - top, 0));
         var corners = Points(properties.Data(0x145), left, top);
         if (corners.Length == 0)
             return "<a:prstGeom prst=\"rect\"><a:avLst/></a:prstGeom>";
-        path.Follow(corners, properties[0x144] ?? 1, Numbers(properties.Data(0x146)));
+        path.Follow(corners, properties[0x144] ?? 1, Moved(form, properties) != null ? ArchSteps : Numbers(properties.Data(0x146)));
         return path.Markup();
     }
 

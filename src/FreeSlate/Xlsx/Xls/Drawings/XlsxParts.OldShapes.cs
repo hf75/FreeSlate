@@ -15,6 +15,12 @@ sealed partial class XlsxParts
         /// <summary>A color as the older markup writes it; one of the palette is followed by its number there.</summary>
         string OldColor(ArtProperties p, int value)
         {
+            // One made from another of the shape is told by how it is made, and changes with that.
+            if ((value & 0x1000_00FF) is 0x1000_00F0 or 0x1000_00F2 && (value >> 8 & 0x0F) is <= 2 and var made)
+            {
+                var of = (value & 0xFF) == 0xF0 ? "fill" : "line";
+                return made == 0 ? of : of + (made == 1 ? " darken(" : " lighten(") + (value >> 16 & 0xFF).ToString(CultureInfo.InvariantCulture) + ")";
+            }
             var (color, index, _, _) = Color(p, value);
             var name = index switch
             {
@@ -44,8 +50,12 @@ sealed partial class XlsxParts
             var p = shape.Properties;
             var control = shape.Form == 201;
             var frame = shape.Form == 75;
-            var markup = new StringBuilder("<v:shape id=\"").Append(active != null ? active + "\" o:spid=\"" : "").Append("_x0000_s").Append(shape.Id).Append("\" type=\"#_x0000_t").Append(shape.Form)
-                .Append("\" style=\"position:absolute;margin-left:").Append(Points(box.Left)).Append(";margin-top:").Append(Points(box.Top))
+            const int Callouts = 0x37F, Inner = 4;
+            var markup = new StringBuilder("<v:shape id=\"").Append(active != null ? active + "\" o:spid=\"" : "").Append("_x0000_s").Append(shape.Id).Append("\" type=\"#_x0000_t").Append(shape.Form);
+            var isFormed = !control && !frame && shape.Form != ShapeForms.TextBox;
+            if (isFormed)
+                Formed(markup, shape);
+            markup.Append("\" style=\"position:absolute;margin-left:").Append(Points(box.Left)).Append(";margin-top:").Append(Points(box.Top))
                 .Append(";width:").Append(Points(box.Width)).Append(";height:").Append(Points(box.Height)).Append(";z-index:").Append(order);
             if (!frame && !control)
                 markup.Append(hidden ? ";visibility:hidden" : ";visibility:visible");
@@ -58,7 +68,8 @@ sealed partial class XlsxParts
             if (p.Switch(0x3BF, 15) == false)
                 markup.Append(" o:allowincell=\"f\"");
             // The frame of a picture has neither fill nor line of its own accord, the others have both.
-            if (p.Switch(0x1BF, 4) is { } filled && filled == frame)
+            // Nor has an outline that is more a line than a field a fill, unless it says so.
+            if (p.Switch(0x1BF, 4) is { } filled && filled == (frame || isFormed && ArtForms.IsOpen(shape.Form)))
                 markup.Append(filled ? " filled=\"t\"" : " filled=\"f\"");
             if (p[0x181] is { } fill)
                 markup.Append(" fillcolor=\"").Append(OldColor(p, fill)).Append('"');
@@ -74,7 +85,7 @@ sealed partial class XlsxParts
             markup.Append('>');
 
             OldFill(markup, p);
-            var stroke = (p[0x1CE] is > 0 and <= 10 and var dash ? " dashstyle=\"" + oldDashes[dash] + "\"" : "") + (p[0x1CD] is > 0 and <= 4 and var compound ? " linestyle=\"" + oldCompounds[compound] + "\"" : "");
+            var stroke = (p[0x1C1] is { } through ? " opacity=\"" + Share(through) + "\"" : "") + (p[0x1CE] is > 0 and <= 10 and var dash ? " dashstyle=\"" + oldDashes[dash] + "\"" : "") + (p[0x1CD] is > 0 and <= 4 and var compound ? " linestyle=\"" + oldCompounds[compound] + "\"" : "");
             if (stroke.Length > 0)
                 markup.Append("<v:stroke").Append(stroke).Append("/>");
             if (p.Has(0x23F) && !frame || p.Switch(0x23F, 1) == true)
@@ -84,6 +95,10 @@ sealed partial class XlsxParts
                     markup.Append(" on=\"t\"");
                 if (p[0x201] is { } shadow)
                     markup.Append(" color=\"").Append(OldColor(p, shadow)).Append('"');
+                if (p[0x204] is { } pale)
+                    markup.Append(" opacity=\"").Append(Share(pale)).Append('"');
+                if (p.Has(0x205) || p.Has(0x206))
+                    markup.Append(" offset=\"").Append(Inch(p[0x205] ?? 25400)).Append(',').Append(Inch(p[0x206] ?? 25400)).Append('"');
                 if (p.Switch(0x23F, 0) == true)
                     markup.Append(" obscured=\"t\"");
                 markup.Append("/>");
@@ -101,14 +116,25 @@ sealed partial class XlsxParts
             if (!frame && (!control || shape.Text != null))
             {
                 markup.Append("<v:textbox");
-                var (either, fits) = (p[0x08B] == 2, p.Switch(0x0BF, 1) == true);
-                if (either || fits)
-                    markup.Append(" style=\"").Append(either ? "mso-direction-alt:auto" : "").Append(either && fits ? ";" : "").Append(fits ? "mso-fit-shape-to-text:t" : "").Append('"');
-                if (!automatic && (p.Has(0x081) || p.Has(0x082) || p.Has(0x083) || p.Has(0x084)))
+                // Which way the lines of the text run says the shape or, where it does not, the record of its text.
+                var flow = (p[0x088] ?? (shape.Text?.Rotation ?? 0) switch { 1 => 5, 2 => 2, 3 => 3, _ => 0 }) switch
                 {
-                    static string Inch(int size) => (size / 12700.0).ToString("0.##", CultureInfo.InvariantCulture) + "pt";
-                    markup.Append(" inset=\"").Append(Inch(p[0x081] ?? 91440)).Append(',').Append(Inch(p[0x082] ?? 45720)).Append(',').Append(Inch(p[0x083] ?? 91440)).Append(',').Append(Inch(p[0x084] ?? 45720)).Append('"');
-                }
+                    1 => "layout-flow:vertical-ideographic",
+                    2 => "layout-flow:vertical;mso-layout-flow-alt:bottom-to-top",
+                    3 => "layout-flow:vertical",
+                    4 => "layout-flow:horizontal-ideographic",
+                    5 => "layout-flow:vertical;mso-layout-flow-alt:top-to-bottom",
+                    _ => "",
+                };
+                var styled = string.Join(';', new[] { control ? "" : flow, p[0x08B] == 2 ? "mso-direction-alt:auto" : "", p.Switch(0x0BF, 1) == true ? "mso-fit-shape-to-text:t" : "" }.Where(s => s.Length > 0));
+                if (styled.Length > 0)
+                    markup.Append(" style=\"").Append(styled).Append('"');
+                // The four sides, those at the end left out of which nothing is said.
+                var sides = Enumerable.Range(0x081, Inner).Select(id => p[id] is { } side ? Inch(side) : "").ToList();
+                while (sides.Count > 0 && sides[^1].Length == 0)
+                    sides.RemoveAt(sides.Count - 1);
+                if (sides.Count > 0)
+                    markup.Append(" inset=\"").AppendJoin(',', sides).Append('"');
                 if (control)
                     markup.Append(" o:singleclick=\"f\"");
                 markup.Append("><div style=\"text-align:").Append((shape.Text?.Horizontal ?? 1) switch { 2 => "center", 3 => "right", 4 => "justify", 7 => "distribute", _ => "left" }).Append("\">");
@@ -117,20 +143,53 @@ sealed partial class XlsxParts
                     OldText(markup, shape.Text!);
                 markup.Append("</div></v:textbox>");
             }
+            if (p.Switch(Callouts, 2) == true || p.Switch(Callouts, 3) == true)
+                markup.Append("<o:callout v:ext=\"edit\"").Append(p.Switch(Callouts, 3) == true ? " minusx=\"t\"" : "").Append(p.Switch(Callouts, 2) == true ? " minusy=\"t\"" : "").Append("/>");
             return markup.Append(data).Append("</v:shape>").ToString();
+        }
+
+        static string Inch(int size) => (size / 12700.0).ToString("0.##", CultureInfo.InvariantCulture) + "pt";
+
+        /// <summary>A part of a whole in 65,536ths: ".25", or with an f behind where it is not so round.</summary>
+        static string Share(int part) => part % 655.36 == 0 || part * 100L % 65536 == 0 ? (part / 65536.0).ToString("0.##", CultureInfo.InvariantCulture) : part.ToString(CultureInfo.InvariantCulture) + "f";
+
+        /// <summary>What a shape says of its outline, behind the type it names: the number of the form, by which Excel knows it whatever the type says (measured), its proportions, or a way of its own.</summary>
+        static void Formed(StringBuilder markup, ArtShape shape)
+        {
+            var p = shape.Properties;
+            markup.Append("\" o:spt=\"").Append(shape.Form);
+            var numbers = Enumerable.Range(0x147, 8).Select(id => p[id]?.ToString(CultureInfo.InvariantCulture) ?? "").ToList();
+            while (numbers.Count > 0 && numbers[^1].Length == 0)
+                numbers.RemoveAt(numbers.Count - 1);
+            if (numbers.Count > 0)
+                markup.Append("\" adj=\"").AppendJoin(',', numbers);
+            if (ArtPath.Moved(shape.Form, p) is { } moved)
+            {
+                string At(int i) => string.Create(CultureInfo.InvariantCulture, $"{moved[i].X:0.##},{moved[i].Y:0.##}");
+                string Along(int i) => "wr" + string.Join(',', Enumerable.Range(i, 4).Select(At));
+                markup.Append(CultureInfo.InvariantCulture, $"\" coordsize=\"{(p[0x142] ?? 21600) - (p[0x140] ?? 0)},{(p[0x143] ?? 21600) - (p[0x141] ?? 0)}\" path=\"{Along(0)}nfe{Along(4)}l{At(8)}nsxe");
+            }
+            else if (p.Has(0x145) && System.Xml.Linq.XElement.Parse("<x xmlns:a=\"" + Ns.A + "\">" + ArtPath.Of(p) + "</x>").Elements().First() is { Name.LocalName: "custGeom" } own)
+                markup.Append("\" coordsize=\"21600,21600\" path=\"").Append(Objects.LegacyKinds.Path(Drawing.Geometry.GeometryDefinition.Parse(own)));
         }
 
         /// <summary>The fill of a shape but for its plain color: the second color, a shade, a picture.</summary>
         void OldFill(StringBuilder markup, ArtProperties p)
         {
             var inside = new StringBuilder();
+            var center = "";
+            if (p[0x182] is { } through)
+                inside.Append(" opacity=\"").Append(Share(through)).Append('"');
             if (p[0x183] is { } back)
                 inside.Append(" color2=\"").Append(OldColor(p, back)).Append('"');
+            if (p[0x184] is { } through2)
+                inside.Append(" o:opacity2=\"").Append(Share(through2)).Append('"');
             var kind = p[0x180] ?? 0;
             if (kind is 1 or 2 or 3 && Blip(p, 0x186) is { } picture)
             {
                 inside.Append(" o:relid=\"").Append(Embed(picture)).Append("\" o:title=\"").Append(XmlOut.Escape(Clean(p.Text(0x187) ?? ""), attribute: true))
-                    .Append("\" recolor=\"t\" type=\"").Append(kind switch { 1 => "pattern", 2 => "tile", _ => "frame" }).Append('"');
+                    .Append('"').Append(p.Switch(0x1BF, 6) == true ? " recolor=\"t\"" : "").Append(p.Switch(0x1BF, 5) is { } turns ? turns ? " rotate=\"t\"" : " rotate=\"f\"" : "")
+                    .Append(" type=\"").Append(kind switch { 1 => "pattern", 2 => "tile", _ => "frame" }).Append('"');
             }
             else if (kind is >= 4 and <= 7)
             {
@@ -138,12 +197,33 @@ sealed partial class XlsxParts
                     inside.Append(" angle=\"").Append(Whole(angle / 65536.0)).Append('"');
                 if (p[0x18C] is { } focus && focus != 0)
                     inside.Append(" focus=\"").Append(focus).Append("%\"");
+                // The inner field a gradient begins or ends at has its four sides here, a corner and a size there.
+                var (left, top, right, bottom) = (p[0x18D] ?? 0, p[0x18E] ?? 0, p[0x18F] ?? 0, p[0x190] ?? 0);
+                if ((left, top, right, bottom) != (0, 0, 0, 0))
+                    inside.Append(" focusposition=\"").Append(Two(left, top)).Append("\" focussize=\"").Append(Two(right - left, bottom - top)).Append('"');
+                if (Shades(p) is { Length: > 0 } shades)
+                    inside.Append(" colors=\"").Append(shades).Append('"');
+                if (p[0x19C] is { } way)
+                    inside.Append(" method=\"").Append((way & 3) switch { 0 => "none", 1 => "linear", 2 => "sigma", _ => "linear sigma" }).Append('"');
                 inside.Append(kind is 5 or 6 ? " type=\"gradientRadial\"" : " type=\"gradient\"");
+                if (kind is 4 or 5)
+                    center = "<o:fill v:ext=\"view\" type=\"" + (kind == 4 ? "gradientUnscaled" : "gradientCenter") + "\"/>";
+                static string Two(int x, int y) => (x == 0 ? "" : Share(x)) + (y == 0 ? "" : "," + Share(y));
             }
             if (p.Switch(0x1BF, 0) == true)
                 inside.Append(" o:detectmouseclick=\"t\"");
             if (inside.Length > 0)
-                markup.Append("<v:fill").Append(inside).Append("/>");
+                markup.Append("<v:fill").Append(inside).Append(center.Length > 0 ? ">" + center + "</v:fill>" : "/>");
+        }
+
+        /// <summary>The colors of a gradient that has more than two, each with its place: "0 #03d4a8;.25 #21d6e0;1 #005cbf".</summary>
+        string Shades(ArtProperties p)
+        {
+            if (p.Data(0x197) is not { Length: > 6 } data || System.Buffers.Binary.BinaryPrimitives.ReadUInt16LittleEndian(data.AsSpan(4)) != 8)
+                return "";
+            var count = Math.Min(System.Buffers.Binary.BinaryPrimitives.ReadUInt16LittleEndian(data), (data.Length - 6) / 8);
+            int Number(int at) => System.Buffers.Binary.BinaryPrimitives.ReadInt32LittleEndian(data.AsSpan(at));
+            return string.Join(';', Enumerable.Range(0, count).Select(i => Share(Number(10 + i * 8)) + " " + OldColor(p, Number(6 + i * 8))));
         }
 
         /// <summary>The text of a control, each part of it in its font, whose color is a number of the palette.</summary>

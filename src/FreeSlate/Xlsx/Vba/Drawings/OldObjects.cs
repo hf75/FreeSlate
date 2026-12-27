@@ -306,10 +306,10 @@ sealed class OldObjects(Worksheet sheet, IReadOnlyList<SheetDrawing>? some, stri
     {
         var (single, plural) = k;
         Describe(t, single);
-        t.Get("Count As Long", o => o.Drawings.Count);
+        t.Get("Count As Long", o => o.Drawings.Count + o.Notes.Count);
         t.Method("Item(Index) As Object", (o, a) => o.Find(a[0]));
         t.Default("Item");
-        t.Each(o => o.Drawings.Select(d => (VbaValue)OldObject.Of(d)));
+        t.Each(o => [.. o.Drawings.Select(d => (VbaValue)OldObject.Of(d)), .. o.Notes.Select(n => (VbaValue)new NoteTextBoxObject(n))]);
         t.Method("Group As GroupObject", o => OldObject.Of(o.Sheet.Group([.. o.Drawings])));
         switch (single)
         {
@@ -354,9 +354,20 @@ sealed class OldObjects(Worksheet sheet, IReadOnlyList<SheetDrawing>? some, stri
     public override VbaType Type => Described[Kind];
 
     /// <summary>One of them by its place or its name, or several by an array.</summary>
+    /// <summary>The boxes of a sheet's notes: they count as its text boxes, behind the others, though not as its drawing objects (measured).</summary>
+    List<NoteShapeObject> Notes => Kind == "TextBoxes" && some == null && Sheet.Canvas == null ? [.. NoteShapeObject.All(Sheet).Select(n => new NoteShapeObject(n, true))] : [];
+
     VbaValue Find(VbaValue index)
     {
         var all = Drawings;
+        if (!index.IsArray && Notes is { Count: > 0 } notes)
+        {
+            var noted = index.IsText
+                ? all.Any(d => ShapeNames.Told(d).Equals(index.ToText(), StringComparison.OrdinalIgnoreCase)) ? null : notes.Find(n => n.Box.Name.Equals(index.ToText(), StringComparison.OrdinalIgnoreCase))
+                : index.ToInt32() - all.Count is >= 1 and var place && place <= notes.Count ? notes[place - 1] : null;
+            if (noted != null)
+                return new NoteTextBoxObject(noted);
+        }
         try
         {
             return index.IsArray ? new OldObjects(Sheet, ShapesObject.Several(index, i => ShapesObject.Find(Excel, all, i))) : OldObject.Of(ShapesObject.Find(Excel, all, index));

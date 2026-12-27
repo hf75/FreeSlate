@@ -1,6 +1,8 @@
 using System.Buffers.Binary;
 using System.Text;
+using System.Text.RegularExpressions;
 using System.Xml.Linq;
+using FreeSlate.Drawing.Geometry;
 using FreeSlate.Opc;
 using FreeSlate.Xlsx.Editing;
 using FreeSlate.Xlsx.Strings;
@@ -92,10 +94,10 @@ sealed partial class BookWriter
             if (sheet.Part == null || owner.Related(sheet.Part, "comments") is not { } list || owner.Root(list) is not { } root)
                 return;
             var boxes = new Dictionary<CellRef, (VmlShape Shape, int Order)>();
-            foreach (var shape in old == null ? [] : OldShapes(old))
+            foreach (var shape in old == null ? [] : FreeSlate.Xlsx.Objects.LegacyDrawing.InOrder(OldShapes(old).Where(s => s.Kind == "Note"), s => s.Style("z-index")))
             {
-                if (shape.Kind == "Note" && Index(shape.Fact("Row")) is { } row && Index(shape.Fact("Column")) is { } column)
-                    boxes.TryAdd(new CellRef(row, column), (shape, Index(shape.Style("z-index")) ?? 0));
+                if (Index(shape.Fact("Row")) is { } row && Index(shape.Fact("Column")) is { } column)
+                    boxes.TryAdd(new CellRef(row, column), (shape, boxes.Count));
             }
             var threads = CommentThreads.All(sheet).ToLookup(t => t.Cell, t => t.Id);
             var authors = Children(Child(root, "authors"), "author").Select(a => a.Value).ToList();
@@ -200,6 +202,11 @@ sealed partial class BookWriter
             box.Set(properties, id => Named(old, id));
             if (NameOf(box) is { } name)
                 properties.Text(Name, name);
+            // A way of its own, as Excel writes one for an arc that was changed, goes before that of its form.
+            if (box.Form == ArtPath.Arch && MovedArc().Match(box.Attribute("path") ?? "") is { Success: true } arc)
+                Moved(properties, box, arc);
+            else if (box.Attribute("path") is { Length: > 0 } && box.Size is { Width: > 0, Height: > 0 } size)
+                ShapePath.Set(properties, GeometryDefinition.Parse(Docx.Vml.Geometry(box.Element, box.Type, "", size.Width / 12700, size.Height / 12700)), [], size.Width, size.Height, text: false);
             var id = NewShape(HereOf(box));
             properties.Set(0x80, id);
             var output = new BiffWriter();
@@ -208,6 +215,29 @@ sealed partial class BookWriter
             var known = Known(Kind, box.Marks, o => o.U16(0x0D).U16(0x16).Bytes(uid.ToByteArray()).U16(0).U32(0x10));
             Add(id, box.Form is > 0 and var form ? form : TextBox, Typed | (across ? FlippedH : 0) | (down ? FlippedV : 0), properties, PlaceOf(box) ?? Beside(cell), known, output.ToArray());
             notes.Add(new Note(cell.Row, cell.Column, box.Is("Visible"), objects, Cut(author, LongestAuthor)));
+        }
+
+        [GeneratedRegex(@"^wr((?:-?\d*,){7}-?\d*)nfewr((?:-?\d*,){7}-?\d*)l(-?\d*,-?\d*)nsxe$")]
+        private static partial Regex MovedArc();
+
+        /// <summary>An arc whose ends were moved: the nine points its way names, and nothing of what they are, as Excel has it (<see cref="ArtPath.Moved"/>).</summary>
+        static void Moved(ShapeProperties properties, VmlShape box, Match arc)
+        {
+            const int Right = 0x142, Bottom = 0x143, Kind = 0x144, Points = 0x145, Sites = 0x151, Complex = 4, Pair = 8;
+            static int[] Numbers(string text) => [.. text.Split(',', ';').Select(n => int.TryParse(n, System.Globalization.NumberStyles.AllowLeadingSign, System.Globalization.CultureInfo.InvariantCulture, out var number) ? number : 0)];
+            void List(int id, int[] numbers)
+            {
+                var list = new BiffWriter();
+                foreach (var number in numbers)
+                    list.I32(number);
+                properties.List(id, numbers.Length / 2, Pair, list.Written);
+            }
+            if (Numbers(box.Attribute("coordsize") ?? "") is [var width, var height])
+                properties.Set(Right, width).Set(Bottom, height);
+            properties.Set(Kind, Complex);
+            List(Points, Numbers(string.Join(',', arc.Groups[1].Value, arc.Groups[2].Value, arc.Groups[3].Value)));
+            if (box.Child("path")?.Attributes().FirstOrDefault(a => a.Name.LocalName == "connectlocs")?.Value is { Length: > 0 } sites && Numbers(sites) is { } places && places.Length % 2 == 0)
+                List(Sites, places);
         }
 
         /// <summary>The name of a shape of the older markup; null for one of those Excel makes of a shape's number.</summary>

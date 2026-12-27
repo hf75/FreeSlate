@@ -173,6 +173,11 @@ sealed partial class XlsxParts
         {
             foreach (var form in forms.Order())
             {
+                if (form is not ShapeForms.TextBox && Objects.LegacyKinds.OfForm(form) is { } kind)
+                {
+                    markup.Append(Objects.LegacyKinds.Type(kind));
+                    continue;
+                }
                 markup.Append("<v:shapetype id=\"_x0000_t").Append(form).Append("\" coordsize=\"21600,21600\" o:spt=\"").Append(form).Append("\" path=\"")
                     .Append(form == 75 ? "m@4@5l@4@11@9@11@9@5xe\" o:preferrelative=\"t\" filled=\"f\" stroked=\"f\"" : "m,l,21600r21600,l21600,xe\"").Append("><v:stroke joinstyle=\"miter\"/>").Append(form switch
                     {

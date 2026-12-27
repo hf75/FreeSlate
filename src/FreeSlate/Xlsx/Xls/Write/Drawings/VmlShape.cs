@@ -14,12 +14,13 @@ sealed class VmlShape
 {
     const int Turn = 0x04, Lock = 0x7F, Left = 0x81, Top = 0x82, Right = 0x83, Bottom = 0x84, Wrap = 0x85, Anchor = 0x87, Flow = 0x88, Direction = 0x8B, TextMarks = 0xBF,
         CropTop = 0x100, CropBottom = 0x101, CropLeft = 0x102, CropRight = 0x103, Blip = 0x104, BlipName = 0x105, Contrast = 0x108, Brightness = 0x109, BlipMarks = 0x13F,
-        Sites = 0x158, Outline = 0x17F,
-        FillType = 0x180, FillColor = 0x181, FillOpacity = 0x182, FillBack = 0x183, FillBackOpacity = 0x184, FillMade = 0x185, FillBlip = 0x186, FillName = 0x187, FillAngle = 0x18B, FillFocus = 0x18C, FillMarks = 0x1BF,
+        Adjust = 0x147, Sites = 0x158, Outline = 0x17F,
+        FillType = 0x180, FillColor = 0x181, FillOpacity = 0x182, FillBack = 0x183, FillBackOpacity = 0x184, FillMade = 0x185, FillBlip = 0x186, FillName = 0x187, FillAngle = 0x18B, FillFocus = 0x18C, FillToLeft = 0x18D, FillToTop = 0x18E, FillToRight = 0x18F, FillToBottom = 0x190,
+        FillShades = 0x197, FillShadeType = 0x19C, FillMarks = 0x1BF,
         LineColor = 0x1C0, LineOpacity = 0x1C1, LineMade = 0x1C3, LineWidth = 0x1CB, LineStyle = 0x1CD, LineDash = 0x1CE, LineStart = 0x1D0, LineEnd = 0x1D1,
         LineStartWidth = 0x1D2, LineStartLength = 0x1D3, LineEndWidth = 0x1D4, LineEndLength = 0x1D5, LineJoin = 0x1D6, LineCap = 0x1D7, LineMarks = 0x1FF,
         ShadowColor = 0x201, ShadowMade = 0x203, ShadowOpacity = 0x204, ShadowX = 0x205, ShadowY = 0x206, ShadowMarks = 0x23F,
-        ShapeMarks = 0x33F, Description = 0x381, GroupMarks = 0x3BF;
+        ShapeMarks = 0x33F, CalloutMarks = 0x37F, Description = 0x381, GroupMarks = 0x3BF;
 
     /// <summary>Colors by their places among those of the workbook: the text and background of notes, and what the format calls the color itself.</summary>
     const int Scheme = 0x0800_0000, NoteBack = Scheme | 80, NoteText = Scheme | 81, Itself = 0x1000_00F4;
@@ -55,8 +56,12 @@ sealed class VmlShape
     /// <summary>What Excel takes it for: Note, Button, Checkbox, Pict, ...; null for a shape of no kind of its own.</summary>
     public string? Kind => BookWriter.Text(Client, "ObjectType");
 
-    /// <summary>The number of its form.</summary>
-    public int Form => (Number(Attribute("spt")) ?? Number(Local(Type, "spt")) ?? Number(Attribute("type")?.Split("_t")[^1])) is >= 1 and <= 202 and var form ? (int)form : 0;
+    /// <summary>The number of its form. A rectangle, one with round corners and an ellipse are elements of their own.</summary>
+    public int Form => Element.Name.LocalName switch { "rect" => ShapeForms.Rectangle, "roundrect" => Rounded, "oval" => ShapeForms.Ellipse, _ => Numbered };
+
+    const int Rounded = 2;
+
+    int Numbered => (Number(Attribute("spt")) ?? Number(Local(Type, "spt")) ?? Number(Attribute("type")?.Split("_t")[^1])) is >= 1 and <= 202 and var form ? (int)form : 0;
 
     /// <summary>What an object of the workbook names it by: the number of its shape.</summary>
     public string Name => Attribute("spid") ?? Attribute("id") ?? "";
@@ -172,6 +177,8 @@ sealed class VmlShape
                 digits = string.Concat(digits.Select(c => new string(c, 2)));
             return digits.Length == 6 && int.TryParse(digits, NumberStyles.HexNumber, CultureInfo.InvariantCulture, out var rgb) ? (rgb & 0xFF) << 16 | rgb & 0xFF00 | rgb >> 16 : null;
         }
+        if (text == "fill")
+            return 0x1000_00F0;
         // A color made from another one of the shape: "fill darken(118)".
         if (text.Split(' ') is [("fill" or "line" or "this") and var of, var made] && made.IndexOf('(') is > 0 and var open && Number(made[(open + 1)..].TrimEnd(')')) is >= 0 and <= 255 and var by
             && made[..open] switch { "darken" => 1, "lighten" => 2, "add" => 3, "subtract" => 4, "reversesubtract" => 5, "blackwhite" => 6, _ => 0 } is > 0 and var how)
@@ -234,8 +241,12 @@ sealed class VmlShape
         get
         {
             var box = StyleOf(Child("textbox"));
-            return box.GetValueOrDefault("layout-flow") is not { } flow || !flow.StartsWith("vertical", StringComparison.Ordinal) ? 0
-                : box.GetValueOrDefault("mso-layout-flow-alt") switch { "top-to-bottom" => 1, "bottom-to-top" => 2, _ => 3 };
+            return (box.GetValueOrDefault("layout-flow"), box.GetValueOrDefault("mso-layout-flow-alt")) switch
+            {
+                ("vertical-ideographic", _) => 1,
+                ({ } flow, var other) when flow.StartsWith("vertical", StringComparison.Ordinal) => other switch { "top-to-bottom" => 1, "bottom-to-top" => 2, _ => 3 },
+                _ => 0,
+            };
         }
     }
 
@@ -427,6 +438,7 @@ sealed class VmlShape
             properties.Set(Turn, (int)Math.Round(degrees % 360 * 65_536));
         Locks(properties);
         Words(properties);
+        Proportions(properties);
         Paths(properties);
         // The box of a note as older versions of Excel and most others write it is the usual one, whatever else they say of its colors.
         var usual = Kind == "Note" && (Attribute("fillcolor") ?? "").Equals("#ffffe1", StringComparison.OrdinalIgnoreCase);
@@ -468,14 +480,16 @@ sealed class VmlShape
             properties.Set(Wrap, wraps);
         if (Style("v-text-anchor") is { } anchor && anchor switch { "middle" => 1, "bottom" => 2, "top-center" => 3, "middle-center" => 4, "bottom-center" => 5, _ => 0 } is > 0 and var place)
             properties.Set(Anchor, place);
-        if (Turned is > 0 and var turned)
-            properties.Set(Flow, turned switch { 1 => 5, 2 => 2, _ => 3 });
         var box = Child("textbox");
         var look = StyleOf(box);
+        // The two ways of the Far East count apart (measured).
+        if (look.GetValueOrDefault("layout-flow") switch { "vertical-ideographic" => 1, "horizontal-ideographic" => 4, _ => Turned switch { 0 => 0, 1 => 5, 2 => 2, _ => 3 } } is > 0 and var flow)
+            properties.Set(Flow, flow);
         if (look.GetValueOrDefault("mso-direction-alt") == "auto")
             properties.Set(Direction, 2);
         var insets = Attribute("insetmode");
-        if (insets != "auto" && Local(box, "inset") is { } inset)
+        // Those a box says stay with it also where Excel does not go by them (measured).
+        if (Local(box, "inset") is { } inset)
         {
             var sides = inset.Split(',');
             foreach (var (at, number) in ((int, int)[])[(0, Left), (1, Top), (2, Right), (3, Bottom)])
@@ -490,6 +504,31 @@ sealed class VmlShape
             properties.Marks(TextMarks, 0x0002_0002);
         if (Yes(Local(box, "singleclick")) is { } single)
             properties.Marks(TextMarks, single ? 0x0010_0010u : 0x0010_0000u);
+    }
+
+    /// <summary>The numbers that say the proportions of its form, where it has other ones than those the form has of its own accord, and to which side a line of a callout runs.</summary>
+    void Proportions(ShapeProperties properties)
+    {
+        if (Element.Name.LocalName == "roundrect")
+        {
+            const int Usual = 3600;
+            if (Part(Attribute("arcsize")) is { } arc && (int)Math.Round(Math.Clamp(arc, 0, 0.5) * 21_600) is var round && round != Usual)
+                properties.Set(Adjust, round);
+        }
+        else
+        {
+            var numbers = (Attribute("adj") ?? "").Split(',');
+            for (var i = 0; i < Math.Min(numbers.Length, 8); i++)
+            {
+                if (Number(numbers[i]) is >= int.MinValue and <= int.MaxValue and var number)
+                    properties.Set(Adjust + i, (int)number);
+            }
+        }
+        foreach (var (name, mark) in ((string, uint)[])[("minusy", 0x04), ("minusx", 0x08)])
+        {
+            if (Yes(Local(Child("callout"), name)) is { } other)
+                properties.Marks(CalloutMarks, mark << 16 | (other ? mark : 0));
+        }
     }
 
     void Paths(ShapeProperties properties)
@@ -525,7 +564,10 @@ sealed class VmlShape
         var type = Local(fill, "type");
         if ((type is "frame" or "tile" or "pattern") && (Local(fill, "relid") ?? Local(fill, "id")) is { } relationship && picture(relationship) is > 0 and var number)
         {
-            properties.Set(FillType, type switch { "frame" => 3, "tile" => 2, _ => 1 }).Picture(FillBlip, number).Text(FillName, Local(fill, "title") is { Length: > 0 } title ? title : relationship);
+            properties.Set(FillType, type switch { "frame" => 3, "tile" => 2, _ => 1 }).Picture(FillBlip, number);
+            // One that is said to have no name has none, one of which nothing is said is called as its part is (measured).
+            if ((Local(fill, "title") ?? relationship) is { Length: > 0 } title)
+                properties.Text(FillName, title);
             if (Yes(Local(fill, "recolor")) == true)
                 properties.Marks(FillMarks, 0x0040_0040, recent: true);
             if (Yes(Local(fill, "rotate")) is { } turns)
@@ -540,11 +582,49 @@ sealed class VmlShape
                 properties.Set(FillAngle, (int)Math.Round(Math.Clamp(angle, -32_767, 32_767) * 65_536));
             if (Part(Local(fill, "focus")) is { } focus && focus != 0)
                 properties.Set(FillFocus, (int)Math.Round(Math.Clamp(focus, -1, 1) * 100));
+            // The inner field a gradient begins or ends at: its corner and its size here, its four sides there.
+            var (corner, size) = (Two(Local(fill, "focusposition")), Two(Local(fill, "focussize")));
+            foreach (var (id, side) in ((int, double)[])[(FillToLeft, corner.X), (FillToTop, corner.Y), (FillToRight, corner.X + size.X), (FillToBottom, corner.Y + size.Y)])
+            {
+                if (side != 0)
+                    properties.Set(id, (int)Math.Round(Math.Clamp(side, -100, 100) * 65_536));
+            }
+            Shades(properties, Local(fill, "colors"));
+            // How the colors between are reckoned: evenly, or as Office does, which knows of one color that gets darker or lighter besides.
+            const int Evenly = 0, Usual = 0x4000_0003, OfOneColor = 0x08;
+            if (Local(fill, "method") == "none")
+                properties.Set(FillShadeType, Evenly);
+            else if (Color(Local(fill, "color2")) is { } made && (made & 0x1000_00FF) == 0x1000_00F0)
+                properties.Set(FillShadeType, Usual | OfOneColor);
         }
         if ((Yes(Local(fill, "on")) ?? Yes(Attribute("filled"))) is { } filled)
             properties.Marks(FillMarks, filled ? 0x0010_0010u : 0x0010_0000u);
         if (Yes(Local(fill, "detectmouseclick")) is { } hit)
             properties.Marks(FillMarks, hit ? 0x0001_0001u : 0x0001_0000u);
+    }
+
+    /// <summary>Two parts of a whole, of which nothing said is nothing: "1", ",.5".</summary>
+    static (double X, double Y) Two(string? text)
+    {
+        var parts = (text ?? "").Split(',');
+        return (Part(parts[0].Trim()) ?? 0, parts.Length > 1 ? Part(parts[1].Trim()) ?? 0 : 0);
+    }
+
+    /// <summary>The colors of a gradient of more than two and where each stands: "0 #03d4a8;.25 #21d6e0;1 #005cbf".</summary>
+    static void Shades(ShapeProperties properties, string? colors)
+    {
+        var list = new BiffWriter();
+        var count = 0;
+        foreach (var shade in (colors ?? "").Split(';', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries))
+        {
+            if (count < 1000 && shade.Split(' ', 2) is [var at, var name] && Part(at) is { } place && Color(name) is { } color)
+            {
+                list.I32(color).I32((int)Math.Round(Math.Clamp(place, 0, 1) * 65_536));
+                count++;
+            }
+        }
+        if (count > 0)
+            properties.List(FillShades, count, 8, list.Written);
     }
 
     void Line(ShapeProperties properties, bool usual)

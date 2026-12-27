@@ -155,8 +155,8 @@ sealed class DrawnInteriorObject(VbaObject owner, LookPlaces places) : LookPart(
 
     public static readonly VbaType Described = VbaType.Of<DrawnInteriorObject>("Interior", t =>
     {
-        t.Property("Color", o => o.Told(p => o.Places.FillOf(p) is { } usual ? usual.Fill ?? 0xFFFFFF : o.Places.Automatic != null && !new FillFormat(p).Visible ? MixedChoice : Ground(p).Value ?? MixedColor, MixedColor), (o, value) => o.Paint(DrawnColors.Of(value)));
-        t.Property("ColorIndex", o => o.Told(p => o.Places.FillOf(p) != null ? Colors.Automatic : new FillFormat(p) is not { Visible: true } ? Colors.None : p.Properties is { } said && Dml.Fill(said) == null ? Colors.Automatic
+        t.Property("Color", o => o.Counted(o.Told(p => o.Places.FillOf(p) is { } usual ? usual.Fill ?? 0xFFFFFF : o.Places.Automatic != null && !new FillFormat(p).Visible ? MixedChoice : Ground(p).Value ?? MixedColor, MixedColor)), (o, value) => o.Paint(DrawnColors.Of(value)));
+        t.Property("ColorIndex", o => o.Told(p => o.Places.FillOf(p) != null ? Colors.Automatic : new FillFormat(p) is not { Visible: true } ? Colors.None : p is NotePlace { Box.HasHintFill: true } ? HintGround : p is NotePlace { Box.HasPaperFill: true } ? Colors.Automatic : p.Properties is { } said && Dml.Fill(said) == null ? Colors.Automatic
             : DrawnColors.IndexOf(p.Book, Ground(p), true) ?? Colors.None, Colors.None), (o, value) =>
         {
             switch (value.ToInt32())
@@ -206,12 +206,14 @@ sealed class DrawnInteriorObject(VbaObject owner, LookPlaces places) : LookPart(
         t.Let("ThemeColor", (o, value) =>
         {
             var number = value.ToInt32();
-            o.Each(p => Ground(p).Set(DrawingColors.Theme(number) ?? throw ExcelErrors.CannotSet("ThemeColor", "Interior")));
+            if (!o.IsOfNote)
+                o.Each(p => Ground(p).Set(DrawingColors.Theme(number) ?? throw ExcelErrors.CannotSet("ThemeColor", "Interior")));
         });
-        t.Property("TintAndShade", o => o.Number(p => DrawingColors.Tint(Ground(p).Element)), (o, value) =>
+        t.Property("TintAndShade", o => o.IsOfNote ? 0d : o.Number(p => DrawingColors.Tint(Ground(p).Element)), (o, value) =>
         {
             var tint = value.ToDouble() is >= -1 and <= 1 and var given ? given : throw ExcelErrors.CannotSet("TintAndShade", "Interior");
-            o.Each(p => Ground(p).Alter(c => DrawingColors.SetTint(c, tint)));
+            if (!o.IsOfNote)
+                o.Each(p => Ground(p).Alter(c => DrawingColors.SetTint(c, tint)));
         });
         t.Property("InvertIfNegative", o => o.Owner.Type.Find("InvertIfNegative") != null && o.Owner.Call("InvertIfNegative").ToBoolean(), (o, value) =>
         {
@@ -223,8 +225,21 @@ sealed class DrawnInteriorObject(VbaObject owner, LookPlaces places) : LookPart(
         t.Inherits(Shared);
     });
 
-    /// <summary>Takes away what is said of a fill: the style or the chart gives it.</summary>
-    static void Automatic(FormatPlace place) => place.Change(() => Dml.Fill(place.Properties)?.Remove());
+    /// <summary>The colors Windows has for the ground and the letters of hints, which the box of a new note has: among the numbers of colors (measured: vbaexcel3/30, Chosen).</summary>
+    internal const int HintGround = 73, HintInk = 74;
+
+    /// <summary>Takes away what is said of a fill: the style or the chart gives it. The box of a note has the color of paper then (measured).</summary>
+    static void Automatic(FormatPlace place)
+    {
+        if (place.IsNote)
+            {
+            new FillFormat(place).Visible = true;
+            new FillFormat(place).MakeSolid();
+            ((NotePlace)place).Box.PaintPaper();
+        }
+        else
+            place.Change(() => Dml.Fill(place.Properties)?.Remove());
+    }
 
     /// <summary>The color of the fill, or of the lines of its pattern.</summary>
     static ColorSlot Ground(FormatPlace place) => new FillFormat(place).Fore;
@@ -256,8 +271,8 @@ sealed class DrawnBorderObject(VbaObject owner, LookPlaces places, bool charted 
 
     public static readonly VbaType Described = VbaType.Of<DrawnBorderObject>("Border", t =>
     {
-        t.Property("Color", o => o.Told(p => o.Places.LineOf(p) is { } usual ? usual.Line ?? MixedChoice : o.Places.Automatic != null && !new LineFormat(p).Visible ? MixedChoice : new LineFormat(p).Fore.Value ?? 0, MixedColor), (o, value) => o.Paint(DrawnColors.Of(value)));
-        t.Property("ColorIndex", o => o.Told(p => o.Places.LineOf(p) != null ? Colors.Automatic : !new LineFormat(p).Visible ? Colors.None : Dml.Fill(p.Properties?.Element(Dml.A + "ln")) == null ? Colors.Automatic
+        t.Property("Color", o => o.Counted(o.Told(p => o.Places.LineOf(p) is { } usual ? usual.Line ?? MixedChoice : o.Places.Automatic != null && !new LineFormat(p).Visible ? MixedChoice : new LineFormat(p).Fore.Value ?? 0, MixedColor)), (o, value) => o.Paint(DrawnColors.Of(value)));
+        t.Property("ColorIndex", o => o.Told(p => o.Places.LineOf(p) != null ? Colors.Automatic : !new LineFormat(p).Visible ? Colors.None : p is NotePlace { Box.HasHintLine: true } ? DrawnInteriorObject.HintInk : Dml.Fill(p.Properties?.Element(Dml.A + "ln")) == null ? Colors.Automatic
             : DrawnColors.IndexOf(p.Book, new LineFormat(p).Fore, true) ?? Colors.None, Colors.None), (o, value) =>
         {
             switch (value.ToInt32())
@@ -273,9 +288,10 @@ sealed class DrawnBorderObject(VbaObject owner, LookPlaces places, bool charted 
                     break;
             }
         });
-        t.Property("LineStyle", o => o.Told(p => o.Places.LineOf(p) != null && p.Properties?.Element(Dml.A + "ln")?.Element(Dml.A + "prstDash") == null ? Colors.Automatic : new LineFormat(p) is var line && !line.Visible ? Colors.None : line.Dash is { } dash && Array.FindIndex(Styles, s => s.Dash == dash) is >= 0 and var place ? Styles[place].Style : 1, Colors.None),
+        t.Property("LineStyle", o => o.Counted(o.Told(p => o.Places.LineOf(p) != null && p.Properties?.Element(Dml.A + "ln")?.Element(Dml.A + "prstDash") == null ? Colors.Automatic : new LineFormat(p) is var line && !line.Visible ? Colors.None : line.Dash is { } dash && Array.FindIndex(Styles, s => s.Dash == dash) is >= 0 and var place ? Styles[place].Style : 1, Colors.None)),
             (o, value) =>
         {
+            o.Refuse("LineStyle");
             var number = value.Kind == VbaKind.Boolean ? value.ToBoolean() ? 1 : Colors.None : value.ToInt32();
             switch (number)
             {
@@ -296,8 +312,9 @@ sealed class DrawnBorderObject(VbaObject owner, LookPlaces places, bool charted 
                     break;
             }
         });
-        t.Property("Weight", o => o.Told(p => (p.Properties?.Element(Dml.A + "ln")?.Attribute("w") == null && o.Places.LineOf(p) is { } usual ? usual.Weight : new LineFormat(p).Weight ?? (Dml.Number(p.Properties?.Element(Dml.A + "ln"), "w") is { } width ? width / 12700 : 0.75)) switch { < 0.5 => 1, <= 1.2 => 2, <= 2.1 => -4138, _ => 4 }, 2), (o, value) =>
+        t.Property("Weight", o => o.Told(p => (p.Properties?.Element(Dml.A + "ln")?.Attribute("w") == null && o.Places.LineOf(p) is { } usual ? usual.Weight : new LineFormat(p).Weight ?? (Dml.Number(p.Properties?.Element(Dml.A + "ln"), "w") is { } width ? width / 12700 : 0.75)) switch { < 0.5 => 1, <= 1.2 => 2, <= 2.1 => -4138, _ => 4 }, 2) is var weight && o.IsOfNote ? 2d : weight, (o, value) =>
         {
+            o.Refuse("Weight");
             // A line of a chart is as wide as those of files of old, which know the same four widths; for shapes one was measured (xlMedium, 1.35 points), the others lie around it.
             var points = value.ToInt32() switch { 1 => 0.25, 2 => o.Charted ? 1 : 0.75, -4138 => o.Charted ? 2 : 1.35, 4 => o.Charted ? 3 : 2.25, _ => throw ExcelErrors.CannotSet("Weight", "Border") };
             o.Each(p =>
@@ -311,6 +328,7 @@ sealed class DrawnBorderObject(VbaObject owner, LookPlaces places, bool charted 
         t.Get("ThemeColor", o => o.Told(p => DrawingColors.ThemeNumber(new LineFormat(p).Fore.Element) is > 0 and var number ? number : throw ExcelErrors.CannotGet("ThemeColor", "Border"), MixedChoice));
         t.Let("ThemeColor", (o, value) =>
         {
+            o.Refuse("ThemeColor");
             var number = value.ToInt32();
             o.Each(p => new LineFormat(p).Fore.Set(DrawingColors.Theme(number) ?? throw ExcelErrors.CannotSet("ThemeColor", "Border")));
         });
@@ -323,6 +341,13 @@ sealed class DrawnBorderObject(VbaObject owner, LookPlaces places, bool charted 
     });
 
     bool Charted => charted;
+
+    /// <summary>The line of a note's box takes nothing but a color through the old object (measured: vbaexcel3/30, Chosen).</summary>
+    void Refuse(string member)
+    {
+        if (IsOfNote)
+            throw ExcelErrors.CannotSet(member, "Border");
+    }
 
     static void Automatic(FormatPlace place) => place.Change(() => place.Properties?.Elements(Dml.A + "ln").Remove());
 
@@ -361,11 +386,11 @@ sealed class DrawnCharactersObject(VbaObject owner, Workbook book, IReadOnlyList
         t.Inherits(Shared);
     });
 
-    /// <summary>Characters([Start], [Length]) of some texts.</summary>
+    /// <summary>Characters([Start], [Length]) of some texts; no length at all are all that follow, as in Excel (measured), unlike in cells.</summary>
     public static VbaObject Of(VbaObject owner, Workbook book, IReadOnlyList<DrawingText> texts, VbaArguments a)
     {
         var start = Math.Max(0, a.Whole(0, 1) - 1);
-        return new DrawnCharactersObject(owner, book, [.. texts.Select(text => new TextSpan(text, start, a.Has(1) ? Math.Max(0, a.Whole(1, 0)) : null))]);
+        return new DrawnCharactersObject(owner, book, [.. texts.Select(text => new TextSpan(text, start, a.Whole(1, 0) is > 0 and var length ? length : null))]);
     }
 
     TextSpan First => spans is [var first, ..] ? first : throw ExcelErrors.Failed();

@@ -22,6 +22,18 @@ sealed partial class ScreenPainter
         }
     }
 
+    /// <summary>How large the box of a cell's note is where it fits its text, in points of whole pixels; null for a cell without a note.</summary>
+    public static (double Width, double Height)? FittedNote(Worksheet sheet, CellRef cell)
+    {
+        if (SheetNotes.Read(sheet, cell) is not { Boxes: [var box, ..] } notes)
+            return null;
+        var device = new ScreenDevice(sheet, 100, 96);
+        var painter = new ScreenPainter(device, new SvgPaint(), new SheetWindowColors(), new SheetFlow(false, 0), [], [], 0, 0);
+        var laid = painter.LayAll(box.Runs);
+        var (wide, high) = painter.NoteSize(box, laid, painter.NotePadding(box, laid), painter.NoteLine(box.Look.Line != null ? box.Look.Weight : null), painter.NoteBlanks(notes), out _, out _);
+        return (Math.Round(wide) * 0.75, Math.Round(high) * 0.75);
+    }
+
     /// <summary>The boxes that show over a pane's cells.</summary>
     public static List<SceneItem> Notes(ScreenDevice device, SvgPaint paint, SheetFlow flow, Track rows, Track columns, out object? keeps)
     {
@@ -97,6 +109,8 @@ sealed partial class ScreenPainter
     protected override (double Across, double Down) NoteTip => (1, 2);
 
     protected override (double Long, double Wide, double Short) NoteHead => (5.5 * device.Percent / 100, 6.4 * device.Percent / 100, 3.5 * device.Percent / 100);
+
+    protected override double NotePoints(double points) => Math.Round(points * device.Percent / 75);
 
     protected override double NoteShadow(double edge, double points) => Math.Floor(edge + 0.5 + points * device.Percent / 75);
 

@@ -135,6 +135,13 @@ static partial class ObjectEdits
             return;
         foreach (var id in ids.Keys.ToList())
             ids[id] = id + (block - first) * LegacyDrawing.Block;
+        // The boxes of notes are counted anew where there is nothing else: they are named by it (measured).
+        var notes = NoteBox.Ordered(copy);
+        if (notes.Count == ids.Count && notes.TrueForAll(n => ids.ContainsKey(n.Id)))
+        {
+            for (var i = 0; i < notes.Count; i++)
+                ids[notes[i].Id] = block * LegacyDrawing.Block + 1 + i;
+        }
         string Given(string number) => int.TryParse(number, NumberStyles.None, CultureInfo.InvariantCulture, out var id) && ids.TryGetValue(id, out var made) ? made.ToString(CultureInfo.InvariantCulture) : number;
         text = ShapeName().Replace(text, m => m.Value[..^m.Groups[1].Length] + Given(m.Groups[1].Value));
         text = LegacyDrawing.IdMap().Replace(text, m => m.Value.Replace("\"" + m.Groups[1].Value + "\"",

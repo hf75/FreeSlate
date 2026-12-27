@@ -68,8 +68,7 @@ sealed partial class OdsReader
             shapes.Append("<v:shape id=\"_x0000_s").Append((++shapeId).ToString(CultureInfo.InvariantCulture))
                 .Append("\" type=\"#_x0000_t202\" style='position:absolute;margin-left:59.25pt;margin-top:1.5pt;width:108pt;height:59.25pt;z-index:")
                 .Append((shapeId - 1024 * number).ToString(CultureInfo.InvariantCulture)).Append(";visibility:").Append(shown ? "visible" : "hidden")
-                .Append("' fillcolor=\"#ffffe1\" o:insetmode=\"auto\"><v:fill color2=\"#ffffe1\"/><v:shadow on=\"t\" color=\"black\" obscured=\"t\"/>")
-                .Append("<v:path o:connecttype=\"none\"/><v:textbox style='mso-direction-alt:auto'><div style='text-align:left'></div></v:textbox>")
+                .Append("' ").Append(Editing.CommentEdits.NewBox)
                 .Append("<x:ClientData ObjectType=\"Note\"><x:MoveWithCells/><x:SizeWithCells/><x:Anchor>").Append(anchor).Append("</x:Anchor><x:AutoFill>False</x:AutoFill>")
                 .Append("<x:Row>").Append(row.ToString(CultureInfo.InvariantCulture)).Append("</x:Row><x:Column>").Append(column.ToString(CultureInfo.InvariantCulture)).Append("</x:Column>");
             if (shown)

@@ -7,16 +7,19 @@ using FreeSlate.Xlsx.Styles;
 namespace FreeSlate.Xlsx.Painting;
 
 /// <summary>
-/// The boxes of notes over the cells: a rectangle with its shadow, the arrow from it to its cell, and its text. Measured
-/// in Excel's PDFs and in pictures of its window (n-notes):
+/// The boxes of notes over the cells: a rectangle or another shape with its shadow, the arrow from it to its cell, and its
+/// text. Measured in Excel's PDFs and in pictures of its window (n-notes, k-notes):
 /// <list type="bullet">
 /// <item>A box lies as the objects of the sheet do; its line stands on its edge, half inside and half outside.</item>
 /// <item>The shadow is the box again, 2 points right of it and below, seen only outside of it.</item>
 /// <item>The arrow is a hairline from a corner of the box to the corner of the cell its mark is in: from the top left
 /// where the cell's corner is left of the box, else from the right, the bottom right where that corner lies below the box.
-/// A box over its cell's corner and one without a line have none. The head is filled.</item>
+/// A box over its cell's corner and one without a line have none. The head is filled. From a box that is no text box but
+/// another shape it leads from its middle, beneath the shape.</item>
 /// <item>The text keeps from the box's edges half the line and, at the sides, what the text of a cell keeps from its own;
-/// it is broken into lines as that of a cell, whose lines are as far apart as a cell's, and cut at that room.</item>
+/// it is broken into lines as that of a cell, whose lines are as far apart as a cell's, and cut at that room. In a shape it
+/// stands in the rectangle the shape has for it; margins of the box's own count from the line.</item>
+/// <item>On paper no box is cut where its page's cells end: what reaches over their edge shows on both pages.</item>
 /// </list>
 /// </summary>
 abstract partial class SheetPainter
@@ -44,6 +47,9 @@ abstract partial class SheetPainter
 
     /// <summary>How long a note's arrow's head is, how wide, and the pixels its line ends before the point.</summary>
     protected abstract (double Long, double Wide, double Short) NoteHead { get; }
+
+    /// <summary>So many points in pixels.</summary>
+    protected abstract double NotePoints(double points);
 
     /// <summary>The edge of a shadow so many points off the edge of its box.</summary>
     protected abstract double NoteShadow(double edge, double points);
@@ -82,25 +88,23 @@ abstract partial class SheetPainter
         var look = box.Look;
         var line = NoteLine(look.Line != null ? look.Weight : null);
         var laid = LayAll(box.Runs);
-        var padding = laid.Count > 0 ? (laid[0].Widths.DigitWidth + 3) / 4 : 0;
+        var padding = NotePadding(box, laid);
+        var (insetLeft, insetTop, insetRight, insetBottom) = look.Inset is var (il, it, ir, ib) ? (NotePoints(il), NotePoints(it), NotePoints(ir), NotePoints(ib)) : (0, 0, 0, 0);
         var blanks = NoteBlanks(notes);
         List<TextLine>? lines = null;
         List<(int Height, int Below, int Last)>? heights = null;
-        if (box.Fitted && box.Turn == 0)
-        {
-            (lines, heights) = NoteLines(box, laid, int.MaxValue / 4, blanks);
-            // Two and a half pixels of the screen more than the text and what it keeps from the edges.
-            var more = Math.Floor(1.875 / Pt * device.Percent / 100) + line.Near + line.Far;
-            if (lines.Count > 0)
-                (right, bottom) = (left + lines.Max(l => l.Width) + 2 * padding + more, top + heights.Sum(h => h.Height) + more);
-        }
+        if (box.Fitted && NoteSize(box, laid, padding, line, blanks, out lines, out heights) is var (wider, higher))
+            (right, bottom) = (left + wider, top + higher);
         void Rect(double x0, double y0, double x1, double y1, RgbColor color)
         {
             if (x1 > x0 && y1 > y0)
                 drawn.Add(new RectItem(x0 * Pt, y0 * Pt, (x1 - x0) * Pt, (y1 - y0) * Pt, color));
         }
 
-        if (look.Shadow is { } shade)
+        var width = (line.Out + line.In) * Pt;
+        if (look.Shadow is { } shadow && !look.Form.IsPlain)
+            drawn.AddRange(notes.Shade(box, shadow, paint, NoteShadow(left, look.Across) * Pt, NoteShadow(top, look.Down) * Pt, (right - left) * Pt, (bottom - top) * Pt, width));
+        else if (look.Shadow is { } shade)
         {
             // What of the moved box lies above, below, left and right of the box itself.
             var (x0, y0, x1, y1) = (NoteShadow(left, look.Across), NoteShadow(top, look.Down), NoteShadow(right, look.Across), NoteShadow(bottom, look.Down));
@@ -111,28 +115,33 @@ abstract partial class SheetPainter
             Rect(Math.Max(x0, right), from, x1, to, shade);
         }
         if (look.Line is { } ink && !double.IsNaN(corner.X + corner.Y))
-            Arrow(left, top, right, bottom, corner, ink, drawn);
-        if (look.Special != null || look.Dash != null)
-            drawn.AddRange(notes.Render(box, paint, left * Pt, top * Pt, (right - left) * Pt, (bottom - top) * Pt, (line.Out + line.In) * Pt));
+            Arrow(left, top, right, bottom, corner, !look.Form.IsTextBox, ink, drawn);
+        if (SheetNotes.IsDrawn(look))
+            drawn.AddRange(notes.Render(box, paint, left * Pt, top * Pt, (right - left) * Pt, (bottom - top) * Pt, width, Pt));
         else
         {
             if (look.Fill is { } fill)
                 Rect(left, top, right, bottom, fill.WithAlpha(look.Opacity));
             if (look.Line is { } color)
-            {
-                // The line as four bars, the upper and the lower one with the corners.
-                var (o, i) = (line.Out, line.In);
-                Rect(left - o, top - o, right + i, top + i, color);
-                Rect(left - o, bottom - o, right + i, bottom + i, color);
-                Rect(left - o, top + i, left + i, bottom - o, color);
-                Rect(right - o, top + i, right + i, bottom - o, color);
-            }
+                NoteBorder(left, top, right, bottom, line, color, drawn);
         }
         if (laid.Count == 0 || !box.Runs.Exists(r => r.Text.Length > 0))
             return;
 
         var text = new List<SceneItem>();
-        (left, top, right, bottom) = (left + line.Near, top + line.Near, right - line.Far, bottom - line.Far);
+        if (!look.Form.IsPlain)
+        {
+            var (wide, high) = (right - left, bottom - top);
+            var room = look.Form.Room(wide * Pt, high * Pt);
+            (left, top, right, bottom) = (left + room.Left * wide, top + room.Top * high, right - room.Right * wide, bottom - room.Bottom * high);
+        }
+        (left, top, right, bottom) = (left + line.Near + insetLeft, top + line.Near + insetTop, right - line.Far - insetRight, bottom - line.Far - insetBottom);
+        if (lines != null && heights != null && !look.Form.IsPlain)
+        {
+            // A text that is wider or higher than the room its margins leave in the outline made for it stands beyond that evenly (measured for the most part).
+            var (wide, high) = (Math.Max(0, lines.Max(l => l.Width) + 2 * padding - (right - left)) / 2, Math.Max(0, heights.Sum(h => h.Height) - (bottom - top)) / 2);
+            (left, top, right, bottom) = (left - wide, top - high, right + wide, bottom + high);
+        }
         if (box.Turn is 90 or -90)
         {
             // Turned, the text lies in a box as wide as this is high, whose middle is this one's. What is up, and where a
@@ -174,8 +183,74 @@ abstract partial class SheetPainter
         }
     }
 
+    /// <summary>
+    /// How large a box is that fits its text (measured on the screen and on paper): the text with what it keeps from the edges and two and a half pixels of the screen more, in another outline than a
+    /// rectangle so much as gives it that room; margins of the box's own take the place of both, around the shape.
+    /// </summary>
+    /// <param name="lines">The lines of a text that is not turned, and their heights.</param>
+    protected (double Wide, double High) NoteSize(SheetNotes.Box box, List<Laid> laid, int padding, NoteFrame line, bool blanks, out List<TextLine>? lines, out List<(int Height, int Below, int Last)>? heights)
+    {
+        var look = box.Look;
+        var more = look.Inset != null ? 0 : Math.Floor(1.875 / Pt * device.Percent / 100);
+        (lines, heights) = (null, null);
+        double wide, high;
+        if (box.Turn == 255)
+        {
+            // Every paragraph has a column of its own, of which each is as wide as a line is high.
+            var letter = laid.Count > 0 ? laid.Max(l => device.LineOf([l.Run.Font]).Height) : device.LineOf([Worksheet.NoteFont]).Height;
+            var columns = string.Concat(box.Runs.Select(r => r.Text)).Split('\n');
+            (wide, high) = (columns.Length * letter + 2 * padding + more, columns.Max(c => new StringInfo(c).LengthInTextElements) * letter + more);
+        }
+        else
+        {
+            (lines, heights) = NoteLines(box, laid, int.MaxValue / 4, blanks);
+            (wide, high) = lines.Count > 0 ? (lines.Max(l => l.Width), heights.Sum(h => h.Height)) : (0, device.LineOf([Worksheet.NoteFont]).Height);
+            if (box.Turn == 0)
+                (wide, high) = (wide + 2 * padding + more, high + more);
+            else
+            {
+                // Across the lines it is four pixels of the screen, whatever the letters.
+                (wide, high) = (high + 2 * more, wide + 2 * padding);
+                (lines, heights) = (null, null);
+            }
+        }
+        if (!look.Form.IsPlain)
+        {
+            // What the outline leaves the text depends on the size that is looked for.
+            var (across, down) = (wide, high);
+            for (var i = 0; i < 4; i++)
+            {
+                var (l, t, r, b) = look.Form.Room(across * Pt, down * Pt);
+                (across, down) = (wide / Math.Max(0.01, 1 - l - r), high / Math.Max(0.01, 1 - t - b));
+            }
+            (wide, high) = (across, down);
+        }
+        if (look.Inset is var (il, it, ir, ib))
+            (wide, high) = (wide + NotePoints(il) + NotePoints(ir), high + NotePoints(it) + NotePoints(ib));
+        return (wide + line.Near + line.Far, high + line.Near + line.Far);
+    }
+
+    /// <summary>What a text keeps from the sides, by the font it begins with.</summary>
+    protected int NotePadding(SheetNotes.Box box, List<Laid> laid) =>
+        box.Look.Inset != null ? 0 : ((laid.Count > 0 ? laid[0] : LayAll([new RichTextRun("0", Worksheet.NoteFont)])[0]).Widths.DigitWidth + 3) / 4;
+
+    /// <summary>The line of a rectangle: four bars, the upper and the lower one with the corners.</summary>
+    protected virtual void NoteBorder(double left, double top, double right, double bottom, NoteFrame line, RgbColor color, List<SceneItem> drawn)
+    {
+        var (o, i) = (line.Out, line.In);
+        void Bar(double x0, double y0, double x1, double y1)
+        {
+            if (x1 > x0 && y1 > y0)
+                drawn.Add(new RectItem(x0 * Pt, y0 * Pt, (x1 - x0) * Pt, (y1 - y0) * Pt, color));
+        }
+        Bar(left - o, top - o, right + i, top + i);
+        Bar(left - o, bottom - o, right + i, bottom + i);
+        Bar(left - o, top + i, left + i, bottom - o);
+        Bar(right - o, top + i, right + i, bottom - o);
+    }
+
     /// <summary>The line and the head of the arrow from a box to its cell, with the head's point at the corner.</summary>
-    void Arrow(double left, double top, double right, double bottom, (double X, double Y) corner, RgbColor color, List<SceneItem> drawn)
+    void Arrow(double left, double top, double right, double bottom, (double X, double Y) corner, bool fromMiddle, RgbColor color, List<SceneItem> drawn)
     {
         var (across, down) = NoteTip;
         var tip = (X: corner.X + flow.Step * across, Y: corner.Y + down);
@@ -183,7 +258,7 @@ abstract partial class SheetPainter
             return;
         var beside = flow.FromRight ? tip.X > right : tip.X < left;
         var (near, far) = flow.FromRight ? (right, left) : (left, right);
-        var (fromX, fromY) = beside ? (near, top) : (far, tip.Y > bottom ? bottom : top);
+        var (fromX, fromY) = fromMiddle ? ((left + right) / 2, (top + bottom) / 2) : beside ? (near, top) : (far, tip.Y > bottom ? bottom : top);
         var length = Math.Sqrt((fromX - tip.X) * (fromX - tip.X) + (fromY - tip.Y) * (fromY - tip.Y));
         var head = NoteHead;
         if (length < 1)
@@ -243,7 +318,7 @@ abstract partial class SheetPainter
         if (room < 1 || bottom - top < 1)
             return;
         if (lines == null || heights == null)
-            (lines, heights) = NoteLines(box, laid, (int)Math.Floor(room), blanks);
+            (lines, heights) = NoteLines(box, laid, (int)Math.Floor(room) + (box.Turn == 0 ? Slack : 0), blanks);
         if (lines.Count == 0)
             return;
         var reading = Reading.Of(string.Concat(box.Runs.Select(r => r.Text)), new CellAlignment());

@@ -35,4 +35,34 @@ public static class XlsDump
         }
         return 0;
     }
+
+    /// <summary>Lists what the shapes of an .xls file say of themselves: each with its sheet, the cell of its note, its form and all its properties, those with data by their length and first bytes.</summary>
+    public static int Shapes(string path, bool onlyNotes)
+    {
+        var book = XlsFile.Read(File.ReadAllBytes(path), null);
+        var number = 0;
+        foreach (var sheet in book.Sheets)
+        {
+            number++;
+            var notes = sheet.Notes.GroupBy(n => n.ObjectId).ToDictionary(g => g.Key, g => g.First());
+            List(sheet.Drawing.Shapes());
+
+            void List(List<ArtShape> shapes)
+            {
+                foreach (var shape in shapes)
+                {
+                    var note = shape.Object is { Kind: XlsObject.Note } o ? notes.GetValueOrDefault(o.Id) : null;
+                    if (note != null || !onlyNotes)
+                    {
+                        var said = Enumerable.Range(0, 0x4000).Where(shape.Properties.Has).Select(id =>
+                            $"{id:X3}={(shape.Properties.Data(id) is { } data ? $"<{data.Length}:{Convert.ToHexString(data.AsSpan(0, Math.Min(data.Length, 200)))}>" : shape.Properties[id]!.Value.ToString("X", CultureInfo.InvariantCulture))}");
+                        Console.WriteLine($"{number} {(note != null ? new FreeSlate.Xlsx.CellRef(note.Row, note.Column).ToString() : "-")} form {shape.Form} {string.Join(' ', said)}");
+                    }
+                    if (shape.Shapes != null)
+                        List(shape.Shapes);
+                }
+            }
+        }
+        return 0;
+    }
 }

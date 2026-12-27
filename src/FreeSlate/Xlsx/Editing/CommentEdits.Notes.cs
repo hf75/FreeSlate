@@ -14,15 +14,17 @@ static partial class CommentEdits
         return text == null ? "" : string.Concat(text.Descendants().Where(e => e.Name.LocalName == "t" && e.Parent!.Name.LocalName != "rPh").Select(e => e.Value));
     }
 
-    /// <summary>Gives a cell a note of a text, in the font Excel writes notes in (measured), or its note another text.</summary>
+    /// <summary>Gives a cell a note of a text, in the font Excel writes notes in, or its note another text, in the font of the first character it had (both measured).</summary>
     public static void Set(Worksheet sheet, CellRef cell, string text, string? author, double? width, double? height)
     {
         Unthreaded(sheet, cell);
+        var first = Notes(sheet, new RangeRef(cell)) is [{ Comment: var comment }, ..]
+            ? comment.Elements().FirstOrDefault(e => e.Name.LocalName == "text")?.Elements().FirstOrDefault(e => e.Name.LocalName == "r")?.Elements().FirstOrDefault(e => e.Name.LocalName == "rPr") : null;
         Put(sheet, cell, main =>
         {
             XElement Value(string name, string value) => new(main + name, new XAttribute("val", value));
             return new XElement(main + "text", text.Length == 0 ? null : new XElement(main + "r",
-                new XElement(main + "rPr", new XElement(main + "b"), Value("sz", "9"), new XElement(main + "color", new XAttribute("indexed", "81")), Value("rFont", "Segoe UI"), Value("family", "2")),
+                first != null ? new XElement(first) : new XElement(main + "rPr", Value("sz", "9"), new XElement(main + "color", new XAttribute("indexed", "81")), Value("rFont", "Segoe UI"), Value("family", "2")),
                 new XElement(main + "t", text.Trim() != text || text.Contains('\n') ? new XAttribute(XNamespace.Xml + "space", "preserve") : null, text)));
         }, author, width, height);
     }
@@ -80,6 +82,7 @@ static partial class CommentEdits
             if (author != null)
                 comment.SetAttributeValue("authorId", Author(authors, author));
             package.Replace(comments, PackageParts.Bytes(document));
+            new NoteBox(sheet, cell).Refit();
             return;
         }
         // The notes stand in the order of their cells, row by row.
@@ -92,13 +95,11 @@ static partial class CommentEdits
         package.Replace(comments, PackageParts.Bytes(document));
 
         var shapes = Encoding.UTF8.GetString(package.ReadBytes(drawing));
-        var block = IdMap().Match(shapes) is { Success: true } map && int.TryParse(map.Groups[1].Value, NumberStyles.Integer, CultureInfo.InvariantCulture, out var b) ? b : 1;
-        var id = sheet.Workbook.Legacy.Read(drawing).NextId();
+        var id = sheet.Workbook.Legacy.NoteIds(drawing);
         var (wide, high) = (Pixels(width, 128), Pixels(height, 86));
         string Number(double value) => value.ToString("0.##", CultureInfo.InvariantCulture);
         var shape = $"<v:shape id=\"_x0000_s{id.ToString(CultureInfo.InvariantCulture)}\" type=\"#_x0000_t202\" style='position:absolute;margin-left:59.25pt;margin-top:1.5pt;"
-            + $"width:{Number(wide * 0.75)}pt;height:{Number(high * 0.75)}pt;z-index:{(id - block * 1024).ToString(CultureInfo.InvariantCulture)};visibility:hidden' fillcolor=\"#ffffe1\" o:insetmode=\"auto\">"
-            + "<v:fill color2=\"#ffffe1\"/><v:shadow on=\"t\" color=\"black\" obscured=\"t\"/><v:path o:connecttype=\"none\"/><v:textbox style='mso-direction-alt:auto'><div style='text-align:left'></div></v:textbox>"
+            + $"width:{Number(wide * 0.75)}pt;height:{Number(high * 0.75)}pt;z-index:{sheet.Workbook.Legacy.Read(drawing).NextLevel(id).ToString(CultureInfo.InvariantCulture)};visibility:hidden' {NewBox}"
             + $"<x:ClientData ObjectType=\"Note\"><x:MoveWithCells/><x:SizeWithCells/><x:Anchor>{Beside(cell, wide, high, new DrawingEdits.Geometry(sheet))}</x:Anchor><x:AutoFill>False</x:AutoFill>"
             + $"<x:Row>{cell.Row.ToString(CultureInfo.InvariantCulture)}</x:Row><x:Column>{cell.Column.ToString(CultureInfo.InvariantCulture)}</x:Column></x:ClientData></v:shape>";
         var end = shapes.LastIndexOf("</xml>", StringComparison.OrdinalIgnoreCase);
@@ -106,6 +107,13 @@ static partial class CommentEdits
 
         static int Pixels(double? points, int usual) => points is { } given ? Math.Max(1, (int)Math.Round(given * 4 / 3, MidpointRounding.AwayFromZero)) : usual;
     }
+
+    /// <summary>
+    /// How the box of a new note looks, as Excel writes it: the colors Windows has for hints, and a shadow that is not seen. (To a box with the color "#ffffe1", which older versions wrote, Excel gives
+    /// its usual colors, whatever is said of its line and its shadow; measured.)
+    /// </summary>
+    internal const string NewBox = "fillcolor=\"infoBackground [80]\" strokecolor=\"none [81]\" o:insetmode=\"auto\"><v:fill color2=\"infoBackground [80]\"/><v:shadow color=\"none [81]\" obscured=\"t\"/>"
+        + "<v:path o:connecttype=\"none\"/><v:textbox style='mso-direction-alt:auto'><div style='text-align:left'></div></v:textbox>";
 
     /// <summary>
     /// Where a new note's box lies: 15 pixels right of its cell and 10 above it, 2 pixels from the sheet's top at least

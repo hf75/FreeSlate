@@ -114,6 +114,9 @@ class FormatPlace(Workbook book, Func<XElement?> properties, Func<XElement> made
     /// <summary>Whether a line that is not seen says of itself how wide it would be, and is seen when it gets a color, as those of the pieces of charts (measured).</summary>
     public virtual bool IsOfChart => false;
 
+    /// <summary>Whether it is the box of a note, whose fill keeps two colors whatever it shows, and knows by numbers which way its gradient goes (measured).</summary>
+    public virtual bool IsNote => false;
+
     /// <summary>What an entry of the theme's lists is with a style's color in the place of the placeholder.</summary>
     static XElement Applied(XElement entry, XElement? color)
     {

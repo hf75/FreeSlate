@@ -12,7 +12,11 @@ sealed class CommentObject(RangeObject cell) : SheetPart(cell.Sheet)
         t.Get("Author As String", o => o.Note.Author ?? "");
         t.Property("Visible As Boolean", o => o.Note.Visible, (o, value) => o.Sheet.ShowNote(o.Note.Cell.Row, o.Note.Cell.Column, value.ToBoolean()));
         t.Method("Text([Text], [Start], [Overwrite]) As String", (o, a) => o.Text(a));
-        t.Method("Delete", o => o.Sheet.RemoveNote(o.Note.Cell.Row, o.Note.Cell.Column));
+        t.Method("Delete", o =>
+        {
+            o.Sheet.RemoveNote(o.Note.Cell.Row, o.Note.Cell.Column);
+            o.Excel.Forget(o.Sheet);
+        });
         t.Get("Shape As Shape", o => new NoteShapeObject(o));
         t.Method("Next As Comment", o => o.Beside(1));
         t.Method("Previous As Comment", o => o.Beside(-1));
@@ -49,11 +53,12 @@ sealed class CommentObject(RangeObject cell) : SheetPart(cell.Sheet)
                 Sheet.SetNote(place.Row, place.Column, given);
             return Note.Text;
         }
+        // What follows is replaced where nothing is said of it; to say so is an error (measured).
         var start = a[1].ToInt32() - 1;
-        if (start < 0)
-            throw ExcelErrors.MethodFailed("Text", "Comment");
+        if (start < 0 || a.Flag(2, false))
+            throw ExcelErrors.Invalid();
         start = Math.Min(start, now.Length);
-        Sheet.ReplaceNoteText(place.Row, place.Column, start, a.Flag(2, true) ? now.Length - start : 0, given);
+        Sheet.ReplaceNoteText(place.Row, place.Column, start, a.Has(2) ? 0 : now.Length - start, given);
         return Note.Text;
     }
 

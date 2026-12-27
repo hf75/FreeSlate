@@ -54,6 +54,12 @@ abstract class LookPart(VbaObject owner, LookPlaces places) : BookPart(places.Bo
 
     public override VbaObject? Parent => owner;
 
+    /// <summary>Whether it is the look of a note's box, which stands in the old drawing of a sheet and has less than other shapes.</summary>
+    protected bool IsOfNote => places.Find(false) is [{ IsNote: true }, ..];
+
+    /// <summary>A number of the old objects as the box of a note tells it, which has them of the kind Double (measured: vbaexcel3/30, Chosen).</summary>
+    protected VbaValue Counted(VbaValue told) => IsOfNote ? told.ToDouble() : told;
+
     /// <summary>What is the same at all places.</summary>
     /// <param name="read">Reads it at one.</param>
     /// <param name="mixed">What is told where it differs, or where there is no place at all.</param>

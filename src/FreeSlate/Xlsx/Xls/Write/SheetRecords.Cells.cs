@@ -48,7 +48,9 @@ sealed partial class BookWriter
         void Columns(int widths)
         {
             Place(widths, Output.Length);
-            Output.Record(Rt.DefColWidth, sheet.Workbook.Culture.Words.ColumnDigits);
+            // The digits the sheet says and the width below say the same: an Excel that finds the width of its own new sheets there goes by the digits (measured with a German one, whose sheets have
+            // ten and which showed columns of ten digits eight wide where the digits were those of an English one).
+            Output.Record(Rt.DefColWidth, Section("sheetFormatPr") is { } format && Number(format, "defaultColWidth") == null ? Whole(format, "baseColWidth", 0, 255) ?? 8 : sheet.Workbook.Culture.Words.ColumnDigits);
             // A width of the sheet's own for columns nothing is said of stands with those, too (measured): what does not know
             // the record for it sees it there, and Excel holds columns of another width against it.
             var usual = OwnWidth() is { } own && own != UsualWidth() ? own : (int?)null;

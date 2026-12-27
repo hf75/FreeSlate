@@ -140,6 +140,22 @@ sealed class EffectFormat(FormatPlace place)
         }
     }
 
+    /// <summary>Puts a shadow into the properties of a shape: in its place, or where Excel keeps one that is not seen.</summary>
+    /// <param name="obscured">Whether it is seen only outside of the shape.</param>
+    internal static void Lay(XElement properties, XElement shadow, bool seen, bool obscured)
+    {
+        if (obscured)
+            Dml.Extend(properties, Obscured, ObscuredMark(), Dml.ShapeOrder);
+        if (seen)
+            PutShadow(Dml.Child(properties, "effectLst", Dml.ShapeOrder), shadow);
+        else
+            Dml.Extend(properties, HiddenEffects, new XElement(Dml.A14 + "hiddenEffects", new XAttribute(XNamespace.Xmlns + "a14", Dml.A14.NamespaceName), new XElement(A + "effectLst", shadow)), Dml.ShapeOrder);
+    }
+
+    /// <summary>The shadow in the properties of a shape, seen or not.</summary>
+    internal static (XElement? Shadow, bool IsSeen) Laid(XElement properties) =>
+        Shadow(properties.Element(A + "effectLst")) is { } seen ? (seen, true) : (Shadow(Dml.Extension(properties, HiddenEffects)?.Element(A + "effectLst")), false);
+
     static void PutShadow(XElement list, XElement shadow)
     {
         Shadow(list)?.Remove();
@@ -248,10 +264,13 @@ sealed class EffectFormat(FormatPlace place)
     /// <summary>Whether the shadow is as if the shape were filled, though it is not: said in an extension beside the effects.</summary>
     public bool ShadowObscured
     {
-        get => (string?)Dml.Extension(place.Properties, Obscured)?.Attribute("val") is "1" or "true";
-        set => place.Change(() => Dml.Extend(place.Made, Obscured,
-            value ? new XElement(Dml.A14 + "shadowObscured", new XAttribute(XNamespace.Xmlns + "a14", Dml.A14.NamespaceName), new XAttribute("val", "1")) : null, place.Order));
+        get => IsObscured(place.Properties);
+        set => place.Change(() => Dml.Extend(place.Made, Obscured, value ? ObscuredMark() : null, place.Order));
     }
+
+    internal static bool IsObscured(XElement? properties) => (string?)Dml.Extension(properties, Obscured)?.Attribute("val") is "1" or "true";
+
+    static XElement ObscuredMark() => new(Dml.A14 + "shadowObscured", new XAttribute(XNamespace.Xmlns + "a14", Dml.A14.NamespaceName), new XAttribute("val", "1"));
 
     public ColorSlot ShadowColor => new(place, () => Dml.Color(Shade), color => AlterColor(color), null);
 

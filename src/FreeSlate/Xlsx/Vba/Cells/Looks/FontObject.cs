@@ -10,6 +10,10 @@ sealed class FontObject(LookTarget target) : BookPart(target.Book)
 
     static readonly Choices<FontScheme> Schemes = new((FontScheme.None, 0), (FontScheme.Major, 1), (FontScheme.Minor, 2));
 
+    /// <summary>The color of the letters of hints among those of the palette, which notes begin with; the numbers macros see are seven less (measured: 74).</summary>
+    const uint HintInk = 81;
+    const int Special = 7;
+
     public static readonly VbaType Described = VbaType.Of<FontObject>("Font", t =>
     {
         Switch(t, "Bold", l => l.Bold, on => new FormatChange { Bold = on });
@@ -56,7 +60,7 @@ sealed class FontObject(LookTarget target) : BookPart(target.Book)
             if (!value.IsNull)
                 o.Change("Color", new FormatChange { FontColor = LookTarget.ColorOf(value) });
         });
-        t.Property("ColorIndex", o => o.Look.Read(l => l.FontColor, color => LookTarget.IsAutomatic(color) ? Automatic : o.Look.Nearest(color)), (o, value) =>
+        t.Property("ColorIndex", o => o.Look.Read(l => l.FontColor, color => color is { Kind: ColorKind.Indexed, Value: HintInk } ? (int)HintInk - Special : LookTarget.IsAutomatic(color) ? Automatic : o.Look.Nearest(color)), (o, value) =>
         {
             if (value.IsNull)
                 return;

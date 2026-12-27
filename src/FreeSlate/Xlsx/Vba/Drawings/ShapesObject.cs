@@ -101,8 +101,11 @@ sealed partial class ShapesObject(Worksheet sheet) : SheetPart(sheet)
         return found;
     }
 
-    ShapeRangeObject Range(VbaValue indexes)
+    VbaObject Range(VbaValue indexes)
     {
+        // The box of a note has a range of its own alone.
+        if (indexes is not { IsArray: true, AsArray.Length: not 1 } && NoteAt(indexes.IsArray ? indexes.AsArray!.ElementAt(0) : indexes) is NoteShapeObject note)
+            return note.Range;
         try
         {
             return new ShapeRangeObject(Sheet, Several(indexes, index => Find(Excel, Sheet.Drawings, index)));
