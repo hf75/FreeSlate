@@ -178,7 +178,7 @@ Function Notes_As_Shapes() As String
     s.AutoShapeType = msoShapeRoundedRectangle: Note: P s.AutoShapeType: Er: P s.Type: Er
     s.Name = "Mine": Note: P s.Name: Er: P ws.Shapes("Mine").Type: Er: P c.Shape.Name: Er
     s.AlternativeText = "says": Note: P s.AlternativeText: Er
-    P s.TextFrame.Characters.Text: Er: s.TextFrame.Characters.Text = "other": Note: P c.Text: Er: s.TextFrame.Characters(2, 2).Font.Bold = True: Note: P s.TextFrame.Characters(2, 1).Font.Bold: Er: P s.TextFrame.Characters(4, 1).Font.Bold: Er
+    P s.TextFrame.Characters.Text: Er: s.TextFrame.Characters.Text = "other": s.TextFrame.Characters.Font.Bold = False: Note: P c.Text: Er: s.TextFrame.Characters(2, 2).Font.Bold = True: Note: P s.TextFrame.Characters(2, 1).Font.Bold: Er: P s.TextFrame.Characters(4, 1).Font.Bold: Er
     P s.TextFrame.Characters.Count: Er: s.TextFrame.Characters.Font.Size = 12: Note: P s.TextFrame.Characters.Font.Size: Er: P s.TextFrame2.TextRange.Text: Er
     P c.Shape Is s: Er: P s.ID > 0: Er
     s.Delete: Note: Ps ws.Comments.Count, ws.Shapes.Count, ws.Range("B3").Comment Is Nothing

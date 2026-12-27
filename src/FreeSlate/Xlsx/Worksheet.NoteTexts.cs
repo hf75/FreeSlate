@@ -8,8 +8,11 @@ namespace FreeSlate.Xlsx;
 // The texts of notes, whose pieces have fonts of their own as those of cells do.
 public sealed partial class Worksheet
 {
-    /// <summary>The font Excel gives the text of a new note (measured; only the name of its author, which Excel itself puts before the text people enter, is bold).</summary>
-    internal static readonly CellFont NoteFont = new() { Name = "Segoe UI", Size = 9, Color = new StyleColor(ColorKind.Indexed, 81), Family = 2 };
+    /// <summary>
+    /// The font Excel gives the text of a new note that a program or a macro makes: bold, as the name of the author, which Excel itself puts before the text people
+    /// enter (measured in a hidden Excel; one on a desktop of its own does not know the fonts of Windows' windows and leaves the letters light).
+    /// </summary>
+    internal static readonly CellFont NoteFont = new() { Name = "Segoe UI", Size = 9, Bold = true, Color = new StyleColor(ColorKind.Indexed, 81), Family = 2 };
 
     /// <summary>The pieces of the text of a cell's note, each in its font; none for a cell without a note.</summary>
     public IReadOnlyList<RichTextRun> NoteRuns(int row, int column)

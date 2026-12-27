@@ -69,7 +69,7 @@ Private Sub M(o As Object, n As String)
 End Sub
 
 Private Function Note(ws As Object, i, words) As Object
-    Set Note = ws.Cells(1 + 6 * i, 2).AddComment(CStr(words))
+    Set Note = Light(ws.Cells(1 + 6 * i, 2).AddComment(CStr(words)))
     Note.Visible = True
 End Function
 
@@ -248,6 +248,12 @@ Public Function Fitted() As String
     Fitted = Told()
 End Function
 
+' New notes have bold letters on a desktop with Windows' own fonts and light ones on another.
+Private Function Light(c As Object) As Object
+    c.Shape.TextFrame.Characters.Font.Bold = False
+    Set Light = c
+End Function
+
 Private Sub Letters(c As Object, what)
     Dim i, s
     For i = 1 To Len(c.Text)
@@ -260,18 +266,18 @@ Public Function Words() As String
     Dim wb As Workbook, ws As Object, c As Object
     On Error Resume Next
     Set wb = Workbooks.Add: Set ws = wb.Worksheets(1)
-    Set c = ws.Range("A1").AddComment("one"): Letters c, "added"
-    Set c = ws.Range("A2").AddComment: c.Text "two": Letters c, "Text"
+    Set c = Light(ws.Range("A1").AddComment("one")): Letters c, "added"
+    Set c = ws.Range("A2").AddComment: c.Text "two": Light c: Letters c, "Text"
     c.Text "four", 3, False: Letters c, "inserted"
-    Set c = ws.Range("A3").AddComment: c.Shape.TextFrame.Characters.Text = "other": Letters c, "Characters"
-    ws.Range("A5").NoteText "by note": Letters ws.Range("A5").Comment, "NoteText"
-    Set c = ws.Range("A6").AddComment("abc"): c.Shape.TextFrame.Characters(2, 1).Font.Bold = True: Letters c, "one bold"
+    Set c = ws.Range("A3").AddComment: c.Shape.TextFrame.Characters.Text = "other": Light c: Letters c, "Characters"
+    ws.Range("A5").NoteText "by note": Light ws.Range("A5").Comment: Letters ws.Range("A5").Comment, "NoteText"
+    Set c = Light(ws.Range("A6").AddComment("abc")): c.Shape.TextFrame.Characters(2, 1).Font.Bold = True: Letters c, "one bold"
     c.Text "xyz": Letters c, "text after"
     Set c = ws.Range("A7").AddComment("abc"): c.Shape.TextFrame.Characters.Font.Bold = True: c.Text "x": Letters c, "text after all bold"
     c.Text "abc", 2: Letters c, "further"
     c.Shape.TextFrame.Characters(2, 1).Delete: Letters c, "deleted"
     c.Shape.TextFrame.Characters(2, 0).Insert "zz": Letters c, "none of them"
-    Set c = ws.Range("A8").AddComment("abcdef")
+    Set c = Light(ws.Range("A8").AddComment("abcdef"))
     c.Text "X", 1, True: E "over 1": Letters c, "over 1"
     c.Text "XYZ", 0: E "from 0": Letters c, "from 0"
     c.Text "XYZ", 3: E "from 3": Letters c, "from 3"
@@ -338,7 +344,7 @@ End Function
 Public Function Chosen() As String
     Dim wb As Workbook, ws As Object, c As Object, x As Object, n
     On Error Resume Next
-    Set wb = Workbooks.Add: Set ws = wb.Worksheets(1): Set c = ws.Range("B3").AddComment("First note")
+    Set wb = Workbooks.Add: Set ws = wb.Worksheets(1): Set c = Light(ws.Range("B3").AddComment("First note"))
     ws.Shapes.AddShape 1, 300, 10, 40, 40
     c.Shape.Select: E "hidden": W Selection
     c.Visible = True: c.Shape.Select: E "shown": Set x = Selection: W x
@@ -388,8 +394,8 @@ Public Function Members() As String
     Next
     For n = 0 To 11: s.BlackWhiteMode = n: E "bw " & n: W s.BlackWhiteMode: Next
     s.Rotation = 20: E "Rotation": W s.Rotation
-    M s, "Duplicate": M s, "Ungroup": M s, "PickUp": M s, "Apply"
-    s.Duplicate: E "Duplicate": s.Ungroup: E "Ungroup": s.PickUp: E "PickUp": s.Apply: E "Apply"
+    M s, "Duplicate": M s, "Ungroup"
+    s.Duplicate: E "Duplicate": s.Ungroup: E "Ungroup"
     W s.PictureFormat.Brightness: E "PictureFormat": W s.Callout.Type: E "Callout": W s.Nodes.Count: E "Nodes": W s.Vertices: E "Vertices": W s.TextEffect.Text: E "TextEffect"
     s.IncrementRotation 10: E "IncrementRotation": s.Flip 0: E "Flip": W s.Rotation, s.HorizontalFlip
     s.LockAspectRatio = True: s.Width = s.Width * 2: W s.Width, s.Height

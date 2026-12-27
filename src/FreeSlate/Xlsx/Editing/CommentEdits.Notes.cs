@@ -24,7 +24,7 @@ static partial class CommentEdits
         {
             XElement Value(string name, string value) => new(main + name, new XAttribute("val", value));
             return new XElement(main + "text", text.Length == 0 ? null : new XElement(main + "r",
-                first != null ? new XElement(first) : new XElement(main + "rPr", Value("sz", "9"), new XElement(main + "color", new XAttribute("indexed", "81")), Value("rFont", "Segoe UI"), Value("family", "2")),
+                first != null ? new XElement(first) : new XElement(main + "rPr", new XElement(main + "b"), Value("sz", "9"), new XElement(main + "color", new XAttribute("indexed", "81")), Value("rFont", "Segoe UI"), Value("family", "2")),
                 new XElement(main + "t", text.Trim() != text || text.Contains('\n') ? new XAttribute(XNamespace.Xml + "space", "preserve") : null, text)));
         }, author, width, height);
     }

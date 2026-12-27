@@ -121,7 +121,7 @@ Public Function Notes_Further() As String
     P ws.Range("A1").NoteText(""): Er: P ws.Range("A1").Comment Is Nothing: Er
     P ws.Range("A1").NoteText("abc", 5): Er: P ws.Range("A1").Comment.Text: Er: P ws.Range("A1").NoteText("", 1): Er: P ws.Range("A1").Comment.Text: Er
     P ws.Range("E1:E2").NoteText("two"): Er: P ws.Range("E1").Comment Is Nothing: Er: P ws.Range("E2").Comment Is Nothing: Er: P ws.Range("A1:A2").Comment Is Nothing: Er
-    ws.Range("A5").AddComment "x": P Len(ws.Range("A5").Comment.Author) > 0: Er
+    ws.Range("A5").AddComment "x": ws.Range("A5").Comment.Shape.TextFrame.Characters.Font.Bold = False: P Len(ws.Range("A5").Comment.Author) > 0: Er
     P ws.Range("A5").Comment.Shape.TextFrame.Characters.Text: Er: P ws.Range("A5").Comment.Shape.TextFrame.Characters(1, 1).Font.Bold: Er: P ws.Range("A5").Comment.Shape.TextFrame.Characters.Font.Name: Er: P ws.Range("A5").Comment.Shape.TextFrame.Characters.Font.Size: Er
     P ws.Range("A5").Comment.Shape.Width: Er: P ws.Range("A5").Comment.Shape.Height: Er: P ws.Range("A5").Comment.Shape.Visible: Er: P ws.Range("A5").Comment.Shape.Type: Er: P ws.Shapes.Count: Er
     Set c = ws.Range("D1").AddCommentThreaded("ask"): Set a = c.AddReply("one"): Note
