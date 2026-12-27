@@ -152,6 +152,9 @@ sealed class DrawingText(Workbook book, Func<XElement?> body, Func<XElement> mad
                 (near, _) = (near ?? paragraph, 0);
             if (pieces.Count == 0 && length > 0 && begins >= start && begins < start + length)
                 found.Add(paragraph);
+            // The end of a paragraph has the look of the letters before it, but where it has one of its own, which it is given alone (measured: vbaexcel3/31-textplaces, Marks).
+            if (pieces.Count > 0 && !Charted && length > 0 && at >= start && at < start + length && (at == start || paragraph.Element(A + "endParaRPr") != null))
+                found.Add(paragraph);
             at++;
         }
         if (found.Count == 0 && near != null)
@@ -171,20 +174,30 @@ sealed class DrawingText(Workbook book, Func<XElement?> body, Func<XElement> mad
         return rest;
     }
 
-    /// <summary>The properties of the letters of a piece; null where none are said.</summary>
-    public static XElement? Look(XElement piece) => piece.Element(A + (piece.Name.LocalName == "p" ? "endParaRPr" : "rPr"));
+    /// <summary>The properties of the letters of a piece, of a paragraph those of its end; null where none are said.</summary>
+    public static XElement? Look(XElement piece) => piece.Name.LocalName == "p" ? piece.Element(A + "endParaRPr") ?? piece.Elements().LastOrDefault(IsPiece)?.Element(A + "rPr") : piece.Element(A + "rPr");
 
     /// <summary>The same, made where there are none.</summary>
     public static XElement MadeLook(XElement piece)
     {
-        if (Look(piece) is { } look)
-            return look;
-        look = new XElement(A + (piece.Name.LocalName == "p" ? "endParaRPr" : "rPr"));
+        var said = Look(piece);
+        if (said?.Parent == piece)
+            return said;
+        var look = said != null ? Named(said, "endParaRPr") : new XElement(A + (piece.Name.LocalName == "p" ? "endParaRPr" : "rPr"));
         if (piece.Name.LocalName == "p")
             piece.Add(look);
         else
             piece.AddFirst(look);
         return look;
+    }
+
+    /// <summary>Takes the look of a paragraph's end away that is the one of the letters before it, as Excel leaves it out; called within a change.</summary>
+    /// <param name="piece">What was changed: the paragraph or a piece of it.</param>
+    public static void Settle(XElement piece)
+    {
+        var paragraph = piece.Name.LocalName == "p" ? piece : piece.Parent;
+        if (paragraph?.Element(A + "endParaRPr") is { } end && paragraph.Elements().LastOrDefault(IsPiece) is { } last && Same(end, last.Element(A + "rPr")))
+            end.Remove();
     }
 
     /// <summary>The properties of a paragraph, made where there are none.</summary>
@@ -237,6 +250,9 @@ sealed class DrawingText(Workbook book, Func<XElement?> body, Func<XElement> mad
             length = Math.Clamp(length, 0, Length - start);
             var look = Pieces(start, length).FirstOrDefault() is { } like ? Look(like) : null;
             var paragraphs = Paragraphs(start, length);
+            // Where the end of a paragraph goes, what follows it joins it.
+            if (All.ToList() is var all && all.IndexOf(paragraphs[^1]) is var final && final < all.Count - 1 && Lines()[final] is var (from, count) && start + length > from + count)
+                paragraphs = [.. paragraphs, all[final + 1]];
             var first = paragraphs[0];
             var begins = Lines()[All.TakeWhile(p => p != first).Count()].Start;
             // The characters before the place and those behind it, cut out of the paragraphs they are in.
@@ -256,6 +272,7 @@ sealed class DrawingText(Workbook book, Func<XElement?> body, Func<XElement> mad
                 at++;
             }
             var properties = first.Element(A + "pPr");
+            var ends = Charted ? null : Look(paragraphs[^1]);
             var last = first;
             var lines = text.Split('\r');
             for (var i = 0; i < lines.Length; i++)
@@ -274,7 +291,10 @@ sealed class DrawingText(Workbook book, Func<XElement?> body, Func<XElement> mad
                 if (i == lines.Length - 1)
                     pieces.AddRange(behind);
                 Join(pieces);
-                var paragraph = new XElement(A + "p", properties == null ? null : new XElement(properties), pieces.Count > 0 ? pieces : look == null ? null : Named(look, "endParaRPr"));
+                // The last paragraph ends as the one did in which the characters ended, the others as what is put in looks.
+                var end = i == lines.Length - 1 && ends != null ? ends : look;
+                var paragraph = new XElement(A + "p", properties == null ? null : new XElement(properties), pieces,
+                    end == null || pieces.Count > 0 && (Charted || Same(end, pieces[^1].Element(A + "rPr"))) ? null : Named(end, "endParaRPr"));
                 last.AddAfterSelf(paragraph);
                 last = paragraph;
             }
@@ -306,7 +326,10 @@ sealed class DrawingText(Workbook book, Func<XElement?> body, Func<XElement> mad
         }
     }
 
-    static bool Alike(XElement one, XElement other) => (Look(one), Look(other)) switch { (null, null) => true, ({ } a, { } b) => XNode.DeepEquals(a, b), _ => false };
+    static bool Alike(XElement one, XElement other) => Same(Look(one), Look(other));
+
+    /// <summary>Whether two looks are the same, that of a run and that of a paragraph's end, too.</summary>
+    static bool Same(XElement? one, XElement? other) => (one, other) switch { (null, null) => true, ({ } a, { } b) => XNode.DeepEquals(Named(a, "rPr"), Named(b, "rPr")), _ => false };
 
     /// <summary>Joins the runs of the whole text that look the same; called within a change.</summary>
     public void Join()
@@ -346,6 +369,15 @@ sealed class DrawingText(Workbook book, Func<XElement?> body, Func<XElement> mad
                 }
                 at = end;
             }
+            // The end of a paragraph belongs to the run before it, or is one of its own where it looks otherwise.
+            if (at >= start && at < start + length && !Charted)
+            {
+                if (before != null && Alike(before, paragraph))
+                    found[^1] = (found[^1].Start, at + 1 - found[^1].Start);
+                else
+                    found.Add((at, 1));
+                before = paragraph;
+            }
             at++;
         }
         return found;
@@ -384,6 +416,9 @@ sealed class DrawingText(Workbook book, Func<XElement?> body, Func<XElement> mad
                 if (!held.Elements(A + "p").Any())
                     held.Add(new XElement(A + "p"));
                 pieces = Pieces(start, length, true);
+                // What is said of the whole text is said of its last end, too, where that has a look of its own.
+                if (!Charted && start <= 0 && start + length >= Length && All.LastOrDefault() is { } last && last.Elements().Any(IsPiece) && last.Element(A + "endParaRPr") != null && !pieces.Contains(last))
+                    pieces = [.. pieces, last];
             });
         }
         else
@@ -400,13 +435,17 @@ sealed class DrawingText(Workbook book, Func<XElement?> body, Func<XElement> mad
 /// <param name="piece">What the letters are in: a run, or the paragraph where it has none.</param>
 /// <param name="usual">Whether it is said for a whole paragraph, whose letters take it over.</param>
 sealed class LetterPlace(DrawingText text, XElement piece, bool usual = false) : FormatPlace(text.Book, () => usual ? piece.Element(Dml.A + "pPr")?.Element(Dml.A + "defRPr") : DrawingText.Look(piece),
-    () => usual ? DrawingText.MadeUsual(piece) : DrawingText.MadeLook(piece), text.Change, Dml.LetterOrder)
+    () => usual ? DrawingText.MadeUsual(piece) : DrawingText.MadeLook(piece), usual || text.Charted ? text.Change : change => text.Change(() =>
+    {
+        change();
+        DrawingText.Settle(piece);
+    }), Dml.LetterOrder)
 {
     static readonly XNamespace A = Dml.A;
 
     public DrawingText Text => text;
 
-    /// <summary>What the look is of: a run, a break, a field, or an empty paragraph.</summary>
+    /// <summary>What the look is of: a run, a break, a field, or a paragraph for its end.</summary>
     public XElement Piece => piece;
 
     public override bool IsText => true;

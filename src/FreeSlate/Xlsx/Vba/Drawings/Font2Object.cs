@@ -21,31 +21,31 @@ sealed class Font2Object(VbaObject owner, LookPlaces places) : LookPart(owner, p
         // One of the choices as something that is on or off.
         foreach (var (name, attribute, words, place) in new[] { ("StrikeThrough", "strike", Strikes, 1), ("DoubleStrikeThrough", "strike", Strikes, 2), ("Smallcaps", "cap", Caps, 1), ("Allcaps", "cap", Caps, 2) })
         {
-            t.Property(name + " As MsoTriState", o => o.Tri(p => Said(p, attribute) == words[place]), (o, value) =>
+            t.Property(name + " As MsoTriState", o => o.FirstIs(p => Said(p, attribute) == words[place]), (o, value) =>
             {
                 var on = Flag(value);
                 o.Say(p => attribute, p => on ? words[place] : words[0]);
             });
         }
-        t.Property("BaselineOffset As Single", o => o.Number(p => (Number(p, "baseline") ?? 0) / 100000), (o, value) =>
+        t.Property("BaselineOffset As Single", o => o.First(p => (Number(p, "baseline") ?? 0) / 100000), (o, value) =>
         {
             var part = Within(value, -4, 4);
             o.Say(p => "baseline", p => Dml.Text(part * 100000));
         });
         foreach (var (name, offset) in new[] { ("Superscript", 30000), ("Subscript", -25000) })
         {
-            t.Property(name + " As MsoTriState", o => o.Tri(p => Math.Sign(Number(p, "baseline") ?? 0) == Math.Sign(offset)), (o, value) =>
+            t.Property(name + " As MsoTriState", o => o.FirstIs(p => Math.Sign(Number(p, "baseline") ?? 0) == Math.Sign(offset)), (o, value) =>
             {
                 var on = Flag(value);
                 o.Say(p => "baseline", p => Dml.Text(on ? offset : 0));
             });
         }
-        t.Property("Size As Single", o => o.Number(p => ((LetterPlace)p).Size), (o, value) =>
+        t.Property("Size As Single", o => o.First(p => p.Size), (o, value) =>
         {
             var points = Within(value, 1, 4000);
             o.Say(p => "sz", p => Dml.Text(((LetterPlace)p).SizeIn(points)));
         });
-        t.Property("Spacing As Single", o => o.Number(p => (Number(p, "spc") ?? 0) / 100), (o, value) => { var points = Within(value, -1584, 1584); o.Say(p => "spc", p => Dml.Text(points * 100)); });
+        t.Property("Spacing As Single", o => o.First(p => (Number(p, "spc") ?? 0) / 100), (o, value) => { var points = Within(value, -1584, 1584); o.Say(p => "spc", p => Dml.Text(points * 100)); });
         t.Property("Kerning As Single", o => o.Number(p => (Number(p, "kern") ?? 0) / 100), (o, value) => { var points = Within(value, 0, 4000); o.Say(p => "kern", p => Dml.Text(points * 100)); });
 
         // Fonts. That of the latin letters is told by its name, the others as the text has them.
@@ -64,7 +64,9 @@ sealed class Font2Object(VbaObject owner, LookPlaces places) : LookPart(owner, p
         t.Get("Shadow As ShadowFormat", o => new ShadowObject(o, o.Places));
         t.Get("Glow As GlowFormat", o => new GlowObject(o, o.Places));
         t.Get("Reflection As ReflectionFormat", o => new ReflectionObject(o, o.Places));
-        t.Get("Highlight As ColorFormat", o => new ColorObject(o, o.Places, p => Colored(p, "highlight")));
+        // Letters without a ground of their own tell black for it, whose kind is none (measured).
+        t.Get("Highlight As ColorFormat", o => new ColorObject(o, new LookPlaces(o.Book, changes => changes || o.Places.Find(false) is not [.., LetterPlace last] ? o.Places.Find(changes)
+            : [o.Places.Find(false).OfType<LetterPlace>().First(p => p.Text == last.Text)]), p => Colored(p, "highlight"), automatic: p => (Colored(p, "highlight").Element == null, null)));
         t.Get("UnderlineColor As ColorFormat", o => new ColorObject(o, o.Places, p => Colored(p, "uFill")));
         t.Property("SoftEdgeFormat As MsoSoftEdgeType", o => o.Choice(p => new EffectFormat(p).SoftEdgeNumber), (o, value) =>
         {
@@ -85,12 +87,26 @@ sealed class Font2Object(VbaObject owner, LookPlaces places) : LookPart(owner, p
             o.Say(p => attribute, p => on ? "1" : "0");
         });
 
-        void Choice(string signature, string attribute, string[] words) => t.Property(signature, o => o.Choice(p => Math.Max(0, Array.IndexOf(words, Said(p, attribute)))), (o, value) =>
+        void Choice(string signature, string attribute, string[] words) => t.Property(signature, o => o.OfFirst(p => Math.Max(0, Array.IndexOf(words, Said(p, attribute))), MixedChoice), (o, value) =>
         {
             var word = words[Whole(value, 0, words.Length - 1)];
             o.Say(p => attribute, p => word);
         });
     });
+
+    /// <summary>
+    /// What the first of the letters says, of several shapes that of the last one: so are sizes, spaces, lines beneath and through letters, capitals and raised letters told, however many there are of them
+    /// (measured: vbaexcel3/31-textplaces, Mixed).
+    /// </summary>
+    VbaValue OfFirst(Func<LetterPlace, VbaValue> read, VbaValue none)
+    {
+        var found = Places.Find(false);
+        return found is [.., LetterPlace last] ? read(found.OfType<LetterPlace>().First(p => p.Text == last.Text)) : none;
+    }
+
+    VbaValue First(Func<LetterPlace, double> read) => OfFirst(p => (float)read(p), MixedNumber);
+
+    VbaValue FirstIs(Func<LetterPlace, bool> read) => OfFirst(p => read(p) ? -1 : 0, MixedChoice);
 
     static string? Said(FormatPlace place, string name) => ((LetterPlace)place).Said(name);
 

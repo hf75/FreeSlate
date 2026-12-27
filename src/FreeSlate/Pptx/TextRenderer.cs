@@ -133,7 +133,7 @@ public sealed class TextRenderer(SlideContext slide, FontResolver fonts)
     public PixelGrid Pixels { get; set; } = PixelGrid.Css;
 
     /// <summary>The pixels text snaps to: the device's (Pixels) where it stands on the slide's (Grid), else its frame's own.</summary>
-    PixelGrid Device => Grid != null ? Pixels : PixelGrid.Css;
+    PixelGrid Device => slide.Presentation.Told ? PixelGrid.Fine : Grid != null ? Pixels : PixelGrid.Css;
 
     /// <summary>
     /// Whether letters stand where their advances put them instead of on whole pixels: on the pages Excel prints (measured in
@@ -157,6 +157,9 @@ public sealed class TextRenderer(SlideContext slide, FontResolver fonts)
     /// <summary>Whether the runs being rendered advance as their fonts give them: a Word document's WordArt and the texts of charts (see TextStyle.Unrounded).</summary>
     bool unrounded;
 
+    /// <summary>Whether the lines of the text being rendered are as high as their fonts say (see TextStyle.Natural).</summary>
+    bool natural;
+
     public List<SceneItem> Render(TextChain chain, EvaluatedGeometry geometry, double boxWidth, bool unflip)
     {
         units = chain.Units;
@@ -178,7 +181,7 @@ public sealed class TextRenderer(SlideContext slide, FontResolver fonts)
         {
             units = false;
             runOverride = null;
-            unrounded = false;
+            (unrounded, natural) = (false, false);
             Grid = grid;
         }
     }
@@ -215,6 +218,8 @@ public sealed class TextRenderer(SlideContext slide, FontResolver fonts)
         // A placeholder without width does not wrap its text (measured: one line in footer, body and title
         // placeholders 0 wide; text boxes and shapes 0 wide, and placeholders 1 pt wide, wrap every character).
         var wraps = Body("wrap") != "none" && !(boxWidth == 0 && Placeholders.Ph(chain.Shapes[0].Element) != null);
+        // Excel lays all text of its shapes out on the font's own advances (TextStyle.Unrounded), in lines as high as the fonts say.
+        natural = unrounded = slide.Presentation.Excel;
         // Vertical text (catalog: text.vertical); the insets stay with the shape's sides. A shape that grows to it grows
         // across its lines, as wide as the text's height turned and its left and right insets (measured with PowerPoint
         // 365's object model: text boxes of vertical text 29.08 and 58.16 pt wide take 14.54 pt more for a line of
@@ -240,8 +245,8 @@ public sealed class TextRenderer(SlideContext slide, FontResolver fonts)
         var warp = bodies.Select(b => b?.Element(Ns.A + "prstTxWarp")).FirstOrDefault(e => e != null);
         var warpDefinition = warp != null ? TextWarp.Definition(warp) : null;
         var wrap = wraps && !(warpDefinition != null && TextWarp.FollowsPaths(warpDefinition));
-        // Word lays its WordArt's text out on the font's own advances (TextStyle.Unrounded).
-        unrounded = slide.Presentation.Word && warpDefinition != null;
+        // So does Word with the text of its WordArt.
+        unrounded = natural || slide.Presentation.Word && warpDefinition != null;
         // Space before the first paragraph and after the last counts only when the body asks for it (measured).
         var spaceFirstLast = Body("spcFirstLastPara") is "1" or "true";
         // Warped text keeps its size and scale (measured with PowerPoint 365's object model: WordArt growing to its text
@@ -286,7 +291,7 @@ public sealed class TextRenderer(SlideContext slide, FontResolver fonts)
             Fitted = new TextFit(1, 0, (bound + Inset("tIns", 45720) + Inset("bIns", 45720)) * 517 / 512, Body("anchor") ?? "t");
         // Text that does not fit the height loses its last lines with vertOverflow ellipsis (an ellipsis ends the
         // last line kept) or clip; the remaining lines are anchored as usual (measured).
-        if (Body("vertOverflow") is "ellipsis" or "clip" && layout.Height > height + 0.01 && layout.Lines.Count > 1)
+        if (Body("vertOverflow") is "ellipsis" or "clip" && !slide.Presentation.Told && layout.Height > height + 0.01 && layout.Lines.Count > 1)
         {
             var kept = layout.Lines.TakeWhile((l, i) => i == 0 || l.Baseline + l.Descent <= height + 0.01).ToList();
             if (kept.Count < layout.Lines.Count)
@@ -1073,7 +1078,7 @@ public sealed class TextRenderer(SlideContext slide, FontResolver fonts)
             ends.Add(at);
             formats.Add(lastFormat);
         }
-        return new PlacesItem(id, baseline - line.Ascent, baseline + line.Descent, [.. offsets], [.. starts], [.. ends]) { Formats = [.. formats] };
+        return new PlacesItem(id, baseline - line.Ascent, baseline + line.Descent, [.. offsets], [.. starts], [.. ends]) { Formats = [.. formats], SingleBottom = baseline + line.SingleDescent };
     }
 
     /// <summary>
@@ -2271,6 +2276,7 @@ public sealed class TextRenderer(SlideContext slide, FontResolver fonts)
             HoverLink = rPr?.Element(Ns.A + "hlinkMouseOver") is { } mouseOver && linkPart != null ? Links.Resolve(mouseOver, linkPart, slide.Presentation) : null,
             UprightDigits = R("kumimoji") is "1" or "true",
             Unrounded = unrounded,
+            Natural = natural,
         };
     }
 

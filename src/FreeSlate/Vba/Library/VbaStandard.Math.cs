@@ -95,7 +95,8 @@ static partial class VbaStandard
     {
         var power = Powers[digits];
         var product = number * power;
-        return double.IsFinite(product) ? Math.Round(product, MidpointRounding.ToEven) / power : number;
+        // What rounds to nothing is 0, not the -0 of a number below it, which would be written with its sign (measured).
+        return double.IsFinite(product) ? Math.Round(product, MidpointRounding.ToEven) / power + 0.0 : number;
     }
 
     /// <summary>The powers of ten a double holds exactly.</summary>

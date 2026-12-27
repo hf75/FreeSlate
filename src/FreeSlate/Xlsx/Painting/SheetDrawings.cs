@@ -436,6 +436,37 @@ sealed class SheetDrawings
         }
     }
 
+    /// <summary>The lines of a shape's text where it lies on its sheet: each with the way from its own points to the sheet's.</summary>
+    /// <param name="shape">The shape, which is changed by it.</param>
+    /// <param name="ids">The numbers the lines call the paragraphs by.</param>
+    public List<(Matrix Place, PlacesItem Line)> Placed(XElement shape, IReadOnlyDictionary<XElement, int> ids, double left, double top, double width, double height)
+    {
+        const double Px = 96.0 / 72;
+        var paint = new SvgPaint();
+        Renderer(paint);
+        (presentation!.Paragraphs, presentation.Told) = (ids, true);
+        var found = new List<(Matrix, PlacesItem)>();
+        Walk(Drawn(shape, paint, left, top, width, height), Matrix.Identity);
+        return found;
+
+        void Walk(List<SceneItem> items, Matrix at)
+        {
+            foreach (var item in items)
+            {
+                if (item is PlacesItem line)
+                    found.Add((Matrix.Scale(1 / Px, 1 / Px).Then(at).Then(Matrix.Scale(Px, Px)), line));
+                else if (item is IHoldsItems holder)
+                    Walk(holder.Items, item switch
+                    {
+                        TransformItem turned => at.Then(turned.Transform),
+                        BoxItem { Transform: { } placed } => at.Then(placed),
+                        SvgGroupItem { Transform: { } flipped } => at.Then(flipped),
+                        _ => at,
+                    });
+            }
+        }
+    }
+
     /// <summary>The objects as they were rendered last for a window.</summary>
     readonly Dictionary<Anchor, (double Width, double Height, double Screen, PatternGrid? Patterns, List<SceneItem> Drawn)> shown = new(ReferenceEqualityComparer.Instance);
 

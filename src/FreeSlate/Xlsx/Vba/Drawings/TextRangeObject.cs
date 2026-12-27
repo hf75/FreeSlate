@@ -1,6 +1,7 @@
 using System.Text;
 using System.Xml.Linq;
 using FreeSlate.Vba;
+using FreeSlate.Xlsx.Painting;
 using FreeSlate.Xlsx.Shapes;
 
 namespace FreeSlate.Xlsx.Vba;
@@ -28,11 +29,16 @@ sealed class TextSpan(DrawingText text, int start = 0, int? length = null)
     public string Read() => Now is var (from, count) ? text.Text.Substring(from, count) : "";
 
     /// <summary>Puts a text in the place of the characters, which it then stands for.</summary>
-    public void Write(string value)
+    /// <param name="value">The text.</param>
+    /// <param name="keepsEnd">
+    /// Whether the end of a paragraph that is the last of the characters stays, with its look, as it does where a macro gives a part of a text another one and does not delete it; only an end alone takes its
+    /// place (measured).
+    /// </param>
+    public void Write(string value, bool keepsEnd = false)
     {
         var (from, count) = Now;
         var before = text.Length;
-        text.Replace(from, count, value);
+        text.Replace(from, keepsEnd && Length != null && value is not ("\r" or "\r\n") && count > 0 && text.Text[from + count - 1] == '\n' ? count - 1 : count, value);
         if (Length != null)
             Length = count + text.Length - before;
     }
@@ -46,11 +52,11 @@ sealed class TextSpan(DrawingText text, int start = 0, int? length = null)
 sealed class TextRange2Object(VbaObject parent, Workbook book, IReadOnlyList<TextSpan> spans, TextRange2Object.Unit unit = TextRange2Object.Unit.None) : BookPart(book)
 {
     /// <summary>The pieces a text is taken apart into.</summary>
-    public enum Unit { None, Paragraph, Sentence, Word, Character, Line, Run }
+    public enum Unit { None, Paragraph, Sentence, Word, Character, Line, Run, Formula }
 
     public static readonly VbaType Described = VbaType.Of<TextRange2Object>("TextRange2", t =>
     {
-        t.Property("Text As String", o => o.Text, (o, value) => o.Each(s => s.Write(value.ToText())));
+        t.Property("Text As String", o => o.Text, (o, value) => o.Each(s => s.Write(value.ToText(), true)));
         t.Default("Text");
         t.Get("Length As Long", o => o.First.Now.Length);
         t.Get("Start As Long", o => o.First.Now.Start + 1);
@@ -106,9 +112,23 @@ sealed class TextRange2Object(VbaObject parent, Workbook book, IReadOnlyList<Tex
         t.Method("Select", _ => { });
         t.Harmless("Select");
         t.Refused("Cut, Copy, Paste, PasteSpecial", "texts within shapes have no clipboard here");
-        t.Refused("MathZones", "formulas within shapes are kept, but not changed");
-        t.Refused("InsertChartField", "fields within the labels of charts are kept, but not made");
-        t.Refused("BoundLeft, BoundTop, BoundWidth, BoundHeight, RotatedBounds", "where the lines of a text lie is not told");
+        t.Get("MathZones([Start As Long = -1], [Length As Long = -1]) As TextRange2", o => o.Part(o.First.Now.Start, 0, Unit.Formula));
+        t.Method("InsertChartField(ChartFieldType As MsoChartFieldType, [Formula As String = \"\"], [Position As Long = -1]) As TextRange2", (_, _) => throw DrawingErrors.Bad());
+
+        // Where it lies on its sheet.
+        t.Get("BoundLeft As Single", o => (float)o.Around.Left);
+        t.Get("BoundTop As Single", o => (float)o.Around.Top);
+        t.Get("BoundWidth As Single", o => (float)o.Around.Width);
+        t.Get("BoundHeight As Single", o => (float)o.Around.Height);
+        t.Method("RotatedBounds(ByRef X1 As Single, ByRef Y1 As Single, ByRef X2 As Single, ByRef Y2 As Single, ByRef X3 As Single, ByRef Y3 As Single, ByRef x4 As Single, ByRef y4 As Single)", (o, a) =>
+        {
+            var corners = o.Reach is var (start, end) ? o.Drawn.Turned(start, end) ?? throw DrawingErrors.Failed() : [];
+            for (var i = 0; i < corners.Length; i++)
+            {
+                a.Set(i * 2, (float)corners[i].X);
+                a.Set(i * 2 + 1, (float)corners[i].Y);
+            }
+        });
         t.Inherits(Shared);
     });
 
@@ -121,6 +141,28 @@ sealed class TextRange2Object(VbaObject parent, Workbook book, IReadOnlyList<Tex
     Unit Kind => unit;
 
     TextSpan First => spans.Count > 0 ? spans[0] : throw DrawingErrors.Bad();
+
+    /// <summary>The shape that shows the text; nothing where that is a part of a chart, or are several shapes.</summary>
+    SheetDrawing? Shown
+    {
+        get
+        {
+            for (VbaObject? owner = parent; owner is ExcelObject held && !ReferenceEquals(held, held.Parent); owner = held.Parent)
+            {
+                if (owner is ShapeSet set)
+                    return set.Drawings is [{ Kind: DrawingKind.Shape } drawing] ? drawing : null;
+            }
+            return null;
+        }
+    }
+
+    /// <summary>The lines of the text as they are drawn; only shapes tell where theirs are.</summary>
+    DrawnLetters Drawn => Shown is { } drawing ? new DrawnLetters(drawing) : throw DrawingErrors.Failed();
+
+    /// <summary>The characters among those of the drawn text; the whole text has the end of its last paragraph too (measured).</summary>
+    (int Start, int End) Reach => First is { Start: 0, Length: null } all ? (0, all.Now.Length + 1) : (First.Now.Start, First.Now.Start + First.Now.Length);
+
+    (double Left, double Top, double Width, double Height) Around => Reach is var (start, end) && end > start ? Drawn.Around(start, end) ?? throw DrawingErrors.Failed() : throw DrawingErrors.Failed();
 
     void Each(Action<TextSpan> change)
     {
@@ -143,6 +185,12 @@ sealed class TextRange2Object(VbaObject parent, Workbook book, IReadOnlyList<Tex
         var text = First.Text;
         switch (unit)
         {
+            case Unit.Formula:
+                return [];
+            case Unit.Line:
+                // Lines are those drawn, each with the end of the line or paragraph that ends it; an empty one at the end of the text is none (measured).
+                return [.. (Shown is { } drawing ? new DrawnLetters(drawing) : throw new VbaException(-2147418113, "Catastrophic failure")).Lines.Select(l => (Start: Math.Max(l.Start, start), End: Math.Min(l.End, start + length)))
+                    .Where(l => l.End > l.Start).Select(l => (l.Start, l.End - l.Start))];
             case Unit.Run:
                 return [.. text.Runs(start, length)];
             case Unit.Character:
@@ -162,16 +210,10 @@ sealed class TextRange2Object(VbaObject parent, Workbook book, IReadOnlyList<Tex
             if (IsBreak(said[at]))
             {
                 at++;
-                if (unit == Unit.Line && (at == said.Length || IsBreak(said[at])))
-                    found.Add((start + at, 0));
                 continue;
             }
             switch (unit)
             {
-                case Unit.Line:
-                    while (at < said.Length && !IsBreak(said[at]))
-                        at++;
-                    break;
                 case Unit.Sentence:
                     while (at < said.Length && !IsBreak(said[at]) && said[at] is not ('.' or '!' or '?'))
                         at++;
@@ -203,7 +245,7 @@ sealed class TextRange2Object(VbaObject parent, Workbook book, IReadOnlyList<Tex
     {
         if (from == -1 && count == -1)
             return new TextRange2Object(parent, Book, [.. spans.Select(s => new TextSpan(s.Text, s.Start, s.Length))], unit);
-        var pieces = Pieces(unit);
+        var pieces = unit == Unit.Line && Shown == null ? throw DrawingErrors.Bad() : Pieces(unit);
         (from, count) = (from == -1 ? 1 : from, count == -1 ? 1 : count);
         if (from < 1 || count < 0 || from - 1 + count > pieces.Count)
             throw DrawingErrors.Bad();

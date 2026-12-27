@@ -32,7 +32,7 @@ public sealed class PresentationContext : IDisposable
         var size = root.Element(Ns.P + "sldSz");
         SlideWidth = size.Long("cx") ?? 12192000;
         SlideHeight = size.Long("cy") ?? 6858000;
-        DefaultTextStyle = root.Element(Ns.P + "defaultTextStyle") ?? BuiltInTextStyle;
+        ownTextStyle = root.Element(Ns.P + "defaultTextStyle");
         ReadSlides();
     }
 
@@ -78,17 +78,22 @@ public sealed class PresentationContext : IDisposable
     public XDocument Presentation => Load(PresentationPart);
     public long SlideWidth { get; }
     public long SlideHeight { get; }
-    public XElement? DefaultTextStyle { get; }
+    public XElement? DefaultTextStyle => ownTextStyle ?? (Excel ? BuiltInTextStyles.OfExcel : BuiltInTextStyles.OfPowerPoint);
+
+    readonly XElement? ownTextStyle;
 
     /// <summary>
     /// PowerPoint's own default text style for presentations without one (p:defaultTextStyle, as other programs write
-    /// them), Office's default: the theme's fonts, kerning from 12 pt and half an inch more indent at every level
+    /// them), Office's default: the theme's fonts, kerning from 12 pt (not in the shapes of Excel's sheets, whose files
+    /// ask for none and whose letters stand unkerned) and half an inch more indent at every level
     /// (measured: LibreOffice's Calibri text kerned without any kern attribute; levels 1 to 3 of a text box added to
     /// LibreOffice's tdf160487 start 36 pt apart in the theme's Calibri, where a defaultTextStyle without fonts gives
     /// them Arial).
     /// </summary>
-    static readonly XElement BuiltInTextStyle = XElement.Parse(
-        $"<p:defaultTextStyle {StyleNamespaces}>{string.Concat(Enumerable.Range(1, 9).Select(DefaultLevel))}</p:defaultTextStyle>");
+    static readonly (XElement OfPowerPoint, XElement OfExcel) BuiltInTextStyles = (BuiltInTextStyle(DefaultLevel), BuiltInTextStyle(level => DefaultLevel(level).Replace(" kern=\"1200\"", "")));
+
+    static XElement BuiltInTextStyle(Func<int, string> level) => XElement.Parse(
+        $"<p:defaultTextStyle {StyleNamespaces}>{string.Concat(Enumerable.Range(1, 9).Select(level))}</p:defaultTextStyle>");
 
     static string DefaultLevel(int level) => $"""
         <a:lvl{level}pPr marL="{457200 * (level - 1)}" algn="l" defTabSz="914400"><a:defRPr sz="1800" kern="1200"><a:solidFill>
@@ -169,6 +174,9 @@ public sealed class PresentationContext : IDisposable
     /// wide); 0 on paper.
     /// </summary>
     public double Screen { get; set; }
+
+    /// <summary>Whether text is only asked where it lies: it is laid out as its fonts measure it then, on no pixels of any device.</summary>
+    internal bool Told { get; set; }
 
     /// <summary>Whether the lines and boxes of charts keep their exact places, as Word prints them.</summary>
     public bool Exact => Word && Screen == 0;

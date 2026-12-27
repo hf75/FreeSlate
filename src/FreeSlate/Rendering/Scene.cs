@@ -503,6 +503,9 @@ public sealed record PlacesItem(int Block, double Top, double Bottom, int[] Offs
 
     public const byte Bold = 1, Italic = 2, Underlined = 4;
 
+    /// <summary>The bottom the line would have at single spacing, to which a text of a slide reaches that ends with it; 0 where nobody asks for it.</summary>
+    public double SingleBottom { get; init; }
+
     /// <summary>
     /// For the places of drawings in the line (by their index), the drawing's box as the page shows it, in the line's units
     /// (as Top and Bottom, the starts and ends): a picture's own, which the line's height and the character's width need not

@@ -61,8 +61,17 @@ public sealed record TextStyle(
     /// </summary>
     public bool Unrounded { get; init; }
 
+    /// <summary>
+    /// Whether lines are as high as the font says, its gap between lines above the letters, as Excel lays out the text of its shapes, rather than 1.2 times its size as PowerPoint does it whatever
+    /// the font (measured with eight fonts, in Excel's TextRange2.BoundHeight and in its PDF files: Segoe UI at 12 points makes lines of 15.96 points, Georgia of 13.63).
+    /// </summary>
+    public bool Natural { get; init; }
+
     /// <summary>A length of the run's layout (an advance, kerning, letter spacing): on PowerPoint's master units, or as it is where the run is Unrounded.</summary>
-    public double Rounded(double points) => Unrounded ? points : FontData.MasterUnits(points);
+    public double Rounded(double points) => Natural ? Units(points) : Unrounded ? points : FontData.MasterUnits(points);
+
+    /// <summary>A length on Excel's units, 1/14400 inch (see Natural).</summary>
+    public static double Units(double points) => Math.Round(points * 200, MidpointRounding.AwayFromZero) / 200;
 
     /// <summary>The advances of <paramref name="text"/>'s UTF-16 code units in points (FontData.LayoutAdvances, or as the font gives them where the run is Unrounded).</summary>
     public double[] Advances(string text, bool kerning)
@@ -71,13 +80,14 @@ public sealed record TextStyle(
             return Font.Data.LayoutAdvances(text, Size, kerning, LetterSpacing);
         var advances = Font.Data.Advances(text, kerning);
         for (var i = 0; i < advances.Length; i++)
-            advances[i] = char.IsLowSurrogate(text[i]) ? 0 : advances[i] * Size + LetterSpacing;
+            advances[i] = char.IsLowSurrogate(text[i]) ? 0 : (Natural ? Units(advances[i] * Size) : advances[i] * Size) + LetterSpacing;
         return advances;
     }
 
     /// <summary>The width of <paramref name="text"/> in points (FontData.LayoutWidth, or as the font gives it where the run is Unrounded).</summary>
     public double Width(string text, bool kerning, bool spacing = true) => text.Length == 0 ? 0
         : !Unrounded ? Font.Data.LayoutWidth(text, Size, kerning, spacing ? LetterSpacing : 0)
+        : Natural ? Advances(text, kerning).Sum() - (spacing ? 0 : LetterSpacing * text.Count(c => !char.IsLowSurrogate(c)))
         : Font.Data.Width(text, kerning) * Size + (spacing ? LetterSpacing * text.Count(c => !char.IsLowSurrogate(c)) : 0);
 }
 
@@ -118,6 +128,9 @@ public readonly record struct ParagraphSpace(bool Percent, double Value)
     public static readonly ParagraphSpace None = new(false, 0);
 
     public double Points(double fontSize) => Percent ? Value * 1.2 * fontSize : Value;
+
+    /// <summary>The space beside a line that is so high at single spacing.</summary>
+    public double Of(double line) => Percent ? Value * line : Value;
 }
 
 /// <summary>A bullet: text in its own style, or a picture (data URI) with its width-to-height ratio.</summary>
@@ -232,6 +245,9 @@ public sealed class LaidOutLine
 
     /// <summary>The descent the line would have at single spacing, which its glyphs reach below its baseline (see LaidOutText.Bound).</summary>
     public double SingleDescent { get; init; }
+
+    /// <summary>How high the line would be at single spacing.</summary>
+    public double Single { get; init; }
     public double Width { get; init; }
 
     /// <summary>The paragraph's alignment (l, ctr, r, just …).</summary>
@@ -353,11 +369,13 @@ public static class TextLayout
         {
             var paragraph = paragraphs[p];
             var firstSize = paragraph.Runs.FirstOrDefault(r => r.Text != "\n")?.Style.Size ?? paragraph.EndStyle.Size;
+            var natural = paragraph.EndStyle.Natural;
+            var lines = natural ? BreakLines(paragraph, width, wrap, trailingSpaces).ToList() : BreakLines(paragraph, width, wrap, trailingSpaces);
             if (p > 0 || spaceFirstLast)
-                cursor += pendingAfter + paragraph.SpaceBefore.Points(firstSize);
-            pendingAfter = paragraph.SpaceAfter.Points(firstSize);
+                cursor += pendingAfter + (natural ? paragraph.SpaceBefore.Of(((List<LaidOutLine>)lines)[0].Single) : paragraph.SpaceBefore.Points(firstSize));
+            pendingAfter = natural ? paragraph.SpaceAfter.Of(((List<LaidOutLine>)lines)[^1].Single) : paragraph.SpaceAfter.Points(firstSize);
 
-            foreach (var line in BreakLines(paragraph, width, wrap, trailingSpaces))
+            foreach (var line in lines)
             {
                 line.Paragraph = p;
                 line.Id = paragraph.Id;
@@ -373,8 +391,28 @@ public static class TextLayout
     }
 
     /// <summary>Ascent and descent of a run per PowerPoint's line model.</summary>
-    public static (double Ascent, double Descent) Metrics(TextStyle style, LineSpacing spacing) =>
-        Metrics(style.Size, style.Font.Data.AscentRatio, spacing);
+    public static (double Ascent, double Descent) Metrics(TextStyle style, LineSpacing spacing)
+    {
+        if (!style.Natural)
+            return Metrics(1.2 * style.Size, style.Font.Data.AscentRatio, spacing, false);
+        var (above, below) = Single(style);
+        return Metrics(above + below, above / (above + below), spacing, true);
+    }
+
+    /// <summary>What a run takes above and below its baseline at single spacing.</summary>
+    static (double Above, double Below) Single(TextStyle style)
+    {
+        if (style.Natural)
+        {
+            // The gap between lines, the letters above and below their line each in units of 1/14400 inch (measured in TextRange2.BoundHeight: six lines of Arial at 12 points are 82.83 high, of Times New Roman 82.8).
+            var font = style.Font.Data;
+            var (whole, down) = Docx.Layout.WordFonts.LineMetrics(font, style.Size);
+            var gap = Math.Max(0, font.Typo is { Use: true } typo ? typo.LineGap * style.Size : whole - Docx.Layout.WordFonts.LineMetrics(font, style.Size, Docx.Layout.LineHeights.NoLeading).Above);
+            return (TextStyle.Units(gap) + TextStyle.Units(whole - gap), TextStyle.Units(down));
+        }
+        var (single, ratio) = (1.2 * style.Size, style.Font.Data.AscentRatio);
+        return (single * ratio, single * (1 - ratio));
+    }
 
     /// <summary>
     /// Ascent and descent of a line of text in <paramref name="styles"/> per PowerPoint's line model (catalog:
@@ -404,18 +442,18 @@ public static class TextLayout
         var (above, below) = (0.0, 0.0);
         foreach (var style in fonts)
         {
-            var single = 1.2 * style.Size;
-            above = Math.Max(above, single * style.Font.Data.AscentRatio);
-            below = Math.Max(below, single * (1 - style.Font.Data.AscentRatio));
+            var (a, b) = Single(style);
+            (above, below) = (Math.Max(above, a), Math.Max(below, b));
         }
-        return Metrics(styles.Max(s => s.Size), above / (above + below), spacing);
+        // Where lines are as high as their fonts say, that is all of them together.
+        var natural = styles[0].Natural;
+        return Metrics(natural ? above + below : 1.2 * styles.Max(s => s.Size), above / (above + below), spacing, natural);
     }
 
-    /// <summary>Ascent and descent of a line as high as text of <paramref name="size"/> whose baseline divides it at <paramref name="ratio"/>.</summary>
-    static (double Ascent, double Descent) Metrics(double size, double ratio, LineSpacing spacing)
+    /// <summary>Ascent and descent of a line that is <paramref name="single"/> high at single spacing, where its baseline divides it at <paramref name="ratio"/>.</summary>
+    static (double Ascent, double Descent) Metrics(double single, double ratio, LineSpacing spacing, bool natural)
     {
-        var single = 1.2 * size;
-        var height = spacing.Exact ? Math.Round(spacing.Value) : single * Math.Max(0.01, spacing.Value);
+        var height = spacing.Exact ? Math.Round(spacing.Value, natural ? MidpointRounding.AwayFromZero : MidpointRounding.ToEven) : single * Math.Max(0.01, spacing.Value);
         var capped = Math.Min(0.75, ratio);
         var ascent = height <= single + 1e-9
             ? Math.Max(single * ratio - (single - height), height * capped)
@@ -643,14 +681,14 @@ public static class TextLayout
         var characters = pieces.Where(p => p.End > p.Start).SelectMany(p => Enumerable.Range(p.Start, p.End - p.Start))
             .Where(i => i < styles.Count).ToList();
         var lineStyles = characters.Select(i => styles[i]).Distinct().ToList();
-        double ascent, descent, singleDescent;
+        double ascent, descent, singleAscent, singleDescent;
         TextStyle? blank = null;
         if (lineStyles.Count == 0)
         {
             lineStyles = pieces.Count > 0 && pieces[0].Start < styles.Count ? [styles[pieces[0].Start]] : [paragraph.EndStyle];
             blank = lineStyles[0];
             (ascent, descent) = Metrics(blank, paragraph.Spacing);
-            (_, singleDescent) = Metrics(blank, LineSpacing.Single);
+            (singleAscent, singleDescent) = Metrics(blank, LineSpacing.Single);
         }
         else
         {
@@ -661,7 +699,7 @@ public static class TextLayout
                 (lineStyles, terminator) = ([.. lineStyles, character], null);
             var ending = terminator is { } end ? end with { Size = styles[characters[^1]].Size } : null;
             (ascent, descent) = LineMetrics(lineStyles, ending, paragraph.Spacing);
-            (_, singleDescent) = LineMetrics(lineStyles, ending, LineSpacing.Single);
+            (singleAscent, singleDescent) = LineMetrics(lineStyles, ending, LineSpacing.Single);
         }
         // An equation in the line makes room for itself.
         foreach (var style in lineStyles)
@@ -675,7 +713,7 @@ public static class TextLayout
 
         if (paragraph.RightToLeft || pieces.Any(p => Enumerable.Range(p.Start, p.End - p.Start).Any(i => i < levels.Length && levels[i] > 0)))
         {
-            var turned = BuildBidiLine(paragraph, all, styles, levels, pieces, lineStart, width, first, last, bulletWidth, ascent, descent, singleDescent);
+            var turned = BuildBidiLine(paragraph, all, styles, levels, pieces, lineStart, width, first, last, bulletWidth, ascent, descent, singleAscent, singleDescent);
             turned.Blank = blank;
             return turned;
         }
@@ -697,7 +735,7 @@ public static class TextLayout
 
         var line = new LaidOutLine
         {
-            Ascent = ascent, Descent = descent, SingleDescent = singleDescent, Width = lineWidth, Align = paragraph.Align, Start = lineStart, Origin = lineStart + offset,
+            Ascent = ascent, Descent = descent, SingleDescent = singleDescent, Single = singleAscent + singleDescent, Width = lineWidth, Align = paragraph.Align, Start = lineStart, Origin = lineStart + offset,
             Blank = blank,
         };
         if (first && paragraph.Bullet is { } bullet)
@@ -740,7 +778,7 @@ public static class TextLayout
     /// </summary>
     static LaidOutLine BuildBidiLine(ParagraphInput paragraph, string all, List<TextStyle> styles, byte[] levels,
         List<(int Start, int End, double X)> pieces, double lineStart, double width, bool first, bool last, double bulletWidth,
-        double ascent, double descent, double singleDescent)
+        double ascent, double descent, double singleAscent, double singleDescent)
     {
         var justify = (paragraph.Align is "just" or "justLow" && !last) || paragraph.Align is "dist" or "thaiDist";
         // Logical items without the line's trailing spaces.
@@ -794,7 +832,7 @@ public static class TextLayout
 
         var line = new LaidOutLine
         {
-            Ascent = ascent, Descent = descent, SingleDescent = singleDescent, Width = used, Align = paragraph.Align, Start = lineStart, Origin = paragraph.RightToLeft ? x + used : x,
+            Ascent = ascent, Descent = descent, SingleDescent = singleDescent, Single = singleAscent + singleDescent, Width = used, Align = paragraph.Align, Start = lineStart, Origin = paragraph.RightToLeft ? x + used : x,
         };
         if (first && paragraph.Bullet is { } bullet)
         {

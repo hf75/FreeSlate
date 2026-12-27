@@ -15,6 +15,9 @@ public readonly record struct PixelGrid(double X, double Y, double Text = 1)
     /// <summary>The slide's own pixels.</summary>
     public static PixelGrid Css { get; } = new(1, 1);
 
+    /// <summary>Pixels so small that nothing stands beside its place.</summary>
+    internal static PixelGrid Fine { get; } = new(1 << 20, 1 << 20);
+
     public bool IsCss => X == 1 && Y == 1 && Text == 1;
 
     /// <summary>The pixels text and tables stand on (see Text).</summary>
